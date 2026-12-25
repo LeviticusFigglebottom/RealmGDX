@@ -128,6 +128,46 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 	return {}
 
 
+## What `r` says first to a player they have had to do with: `mem` one row of TownMemory.to_tell. "" when no line of voices.json "remember" fits
+## that has not been said here today.
+static func recall(facts: Dictionary, r: Dictionary, mem: Dictionary, day: int, said: Dictionary, seed: int) -> String:
+	var n := int(mem["n"])
+	var days := int(mem["days"])
+	var rows := (doc().get("remember", []) as Array).filter(func(x: Dictionary) -> bool:
+		var span: Array = x.get("days", [0, 1000000])
+		return String(x["kind"]) == String(mem["kind"]) and (x["who"] as Array).has(String(r["age_band"])) and n >= int(x.get("least", 1)) and n <= int(x.get("most", 1000000)) \
+			and days >= int(span[0]) and days <= int(span[1]))
+	return _first_unsaid(rows, facts, r, {"n": _number(n), "what": String(mem["what"]), "ago": _since(days)}, day, said, seed)
+
+
+## How `r` says good day in their own way, "" when every such line has been heard here today (voices.json "greet").
+static func greet(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, said: Dictionary, seed: int) -> String:
+	var rows := (doc().get("greet", []) as Array).filter(func(x: Dictionary) -> bool: return _fits(x, facts, r, now))
+	return _first_unsaid(rows, facts, r, {}, day, said, seed)
+
+
+static func _first_unsaid(rows: Array, facts: Dictionary, r: Dictionary, more: Dictionary, day: int, said: Dictionary, seed: int) -> String:
+	var own := _own(facts, r)
+	own.merge(more, true)
+	if rows.is_empty():
+		return ""
+	var who := RealmRng.hash_string(String(r["id"])) & 0x7FFFFFFF
+	var from := RealmRng.draw_int_range(seed, who, S_VOICE, day * 64 + 63, 5, 0, rows.size() - 1)
+	for i in rows.size():
+		var row: Dictionary = rows[(from + i) % rows.size()]
+		if String(row["t"]).contains("{what") and String(more.get("what", "")) == "":
+			continue
+		var text := _say(row, facts, own, seed, who, day * 64 + 63, said)
+		if text != "" and not said.has("t:" + text):
+			said["t:" + text] = true
+			return text
+	return ""
+
+
+static func _since(days: int) -> String:
+	return ["earlier today", "yesterday", "two days ago"][maxi(days, 0)] if days <= 2 else TownFalls.ago(days)
+
+
 ## The next day's `said`: only what each of them said last is still remembered, so that they do not begin with it again.
 static func next_day(said: Dictionary) -> Dictionary:
 	var out := {}

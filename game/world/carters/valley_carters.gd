@@ -283,5 +283,6 @@ static func far_give(lv: Node, slot: int, sid: int) -> String:
 	var n := s.deeds.pack_grain(slot)
 	var args := {"n": _measures(n), "place": s.settlement_name(sid)}
 	s.deeds._pack_adjust(slot, 0, -n, GrainCarts.word("journal_title", args), GrainCarts.word("arrived_title", args))
+	TownMemory.note(s, slot, sid, TownMemory.ALL, "helped")
 	args["end"] = GrainCarts.word("end_lifted" if book(s, slot, sid, n, GrainCarts.rule("standing_brought")) else "end_open")
 	return GrainCarts.word("brought", args)
