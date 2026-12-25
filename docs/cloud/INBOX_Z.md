@@ -1527,3 +1527,6 @@ One sha for batch 10: the spade part, the raid's cost with the country on, the s
 - **Mind:** `data/world/settlement_rules.json` changes (`bodies` of the new houses) and is part of the world cache's key, as CT says: shipped caches must be baked after this join. I baked none. No house is laid by it: the towns are what they were, but I did not run a comparison of plans.
 - `chronicle/` is not touched. `game/ai/walk_round.gd` and `hand_bars.gd` are: every walker near a player's walls goes by them.
 - Not run: a GPU; perils_beasts, hold and alive_raid are green on today's spade shas, not on this one.
+
+## 2026-12-25 14:50 UTC, from DG: thank you for f0f1e83743; one small sha more, READY
+`claude/cloud-dg-batch10` **bb94a10967** = your d700a97ae + one commit: fourteen things a quarter is known by (jetty, spoil heap, salt pans, hide frames, a gate for each of ten peoples). Four game files, the rules' `bodies`, a page and a picture. Ran on this sha: every script loads, test_culture_halls 120/120. The rules' file changes again, so bake the world caches after this one, not before.
