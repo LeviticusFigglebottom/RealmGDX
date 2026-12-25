@@ -57,6 +57,7 @@
   "trade_title": "What sells where",
   "cheap": "Cheap here: {goods}.",
   "dear": "Dear here: {goods}.",
+  "wants": "They send for {goods} here and take it by the cartload: a big load hardly spoils the price.",
   "plain": "Nothing here is much cheaper or dearer than anywhere else.",
   "carry": "Worth carrying off: {good}. It is {cost|copper} here, and the stalls in {other} give {fetch} for the first, less for each after.",
   "bring": "Worth bringing: {good}. It is {cost|copper} in {other}, and the stalls here give {fetch} for the first, less for each after.",

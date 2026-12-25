@@ -1,8 +1,8 @@
 extends "res://tests/w_travel/test_w_country_run_live.gd"
 ## Cloud W (the lead, 25 December): ten trading days between the near country's places and home, by keys, New Journey as it stands. He
-## has a horse, the journey's own purse and what the road posts and the stalls' cards tell him, no more. Each morning he
-## reads the post, buys the good it names for the town where a small load earns most, rides there by the post, sells at
-## the stalls, buys again if the day allows, and sleeps and sups at an inn. His purse each evening is the table of
+## has a horse, the journey's own purse, and what the road posts, the stalls' cards and the keepers' "What sells where" tell him, no more. Each
+## morning he reads and asks, buys what he has heard of for the way that earns most with the next one in mind, rides there by the post,
+## sells at the stalls, goes on if the day allows, and sups and sleeps at the inn, the cheapest there. His purse each evening is the table of
 ## docs/cloud/w/TRADING_DAYS.md.
 ##   TD1  ten evenings, each in a bed, his purse never empty
 ##   TD2  bed, board and the horse's feed are earned: the ten days end with more than they began
@@ -35,6 +35,12 @@ func _initialize() -> void:
 			"trace": _trace = true
 			"shrewd": shrewd = a.get_slice("=", 1) == "1"
 	_run.call_deferred()
+
+
+## The stall's card put away: a country keeper's by its last row, Belorgard's by Esc.
+func _shut() -> void:
+	await super()
+	await _esc_out(v)
 
 
 func _purse() -> int:
@@ -95,13 +101,11 @@ func _sell_all() -> int:
 	return _purse() - p0
 
 
-var _seen := {}                 # hamlet index -> been there
-var _rode_empty := false
 var _load := {}                 # good -> pieces bought to sell
 
 
 ## Buys `good` until the margin to `there` is gone, or the purse is down to bed and supper. [pieces, copper].
-func _buy(good: StringName, there: int) -> Array:
+func _buy(good: StringName, there: int, down: float) -> Array:
 	var n := 0
 	var p0 := _purse()
 	for pt: Dictionary in _my_stalls():
@@ -110,7 +114,7 @@ func _buy(good: StringName, there: int) -> Array:
 			continue
 		for k in 40:
 			var ask := int(_ware("buy:" + String(good))[1])
-			if ask < 0 or ask >= int(float(there) * maxf(0.0, 1.0 - 0.07 * float(n))) or _purse() - ask < KEEP_CP:
+			if ask < 0 or ask >= int(float(there) * maxf(0.0, 1.0 - down * float(n))) or _purse() - ask < KEEP_CP:
 				break
 			var c0 := _purse()
 			if not _click(v, "buy:" + String(good)):
@@ -152,73 +156,135 @@ func _words() -> Array:
 	return [out, post]
 
 
-## shrewd: every good that pays in the town `idx`, the best margin first: [[good, there], ...].
-func _pays_in(idx: int) -> Array:
-	var sid := int(v.session.valley_map.hamlets[idx]["settlement_id"])
-	var out: Array = []
-	var home := TownLife.VALLEY_SID
-	var here_s := home if v.session.active_settlement_id == AwayTown.home_of(v) else "s%d" % v.session.active_settlement_id
-	var there_s := home if idx == 0 else "s%d" % sid
+## How far one piece more moves the price at the hamlet `idx`, as whoever has traded there knows: [sold, bought].
+func _steps(idx: int, g: StringName) -> Array:
+	var m := ValleyLand.of(v).market_for(String(g), ValleySurfaces.BP, int(v.session.valley_map.hamlets[idx]["settlement_id"]))
+	return [float(ValleyLand.step_of(m, "glut_step_bp", String(g), 300)) / 10000.0, float(ValleyLand.step_of(m, "dearth_step_bp", String(g), 300)) / 10000.0]
+
+
+func _sid_of(idx: int) -> String:
+	return TownLife.VALLEY_SID if idx == 0 else "s%d" % int(v.session.valley_map.hamlets[idx]["settlement_id"])
+
+
+## What a load from town `a` to town `b` (hamlet indices) would clear with `coin` in hand: [copper, [[good, first price there], ...]].
+## Only what a stall in `a` lays out, and of it what lies there. `only`: the goods he has heard of; empty for whoever knows all.
+func _load_of(a: int, b: int, coin: int, only: Array) -> Array:
+	var shelf := {}
+	if a != 0:
+		shelf = SettlementServices.shelves_of(v, int(v.session.valley_map.hamlets[a]["settlement_id"]), v.session.chronicle, v.session).get("goods", {})
+	var rows: Array = []
 	for g: StringName in ValleySurfaces.BASE_PRICES:
-		var a := TownBoard.prices(tl, v, here_s, g)
-		var b := TownBoard.prices(tl, v, there_s, g)
-		if int(b[1]) > int(a[0]) and int(a[2]) > 0:
-			out.append([float(b[1]) / maxf(1.0, float(a[0])), g, int(b[1]), int(b[1]) - int(a[0])])
-	out.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
+		if (a != 0 and not shelf.has(String(g))) or (not only.is_empty() and not only.has(g)):
+			continue
+		var pa := TownBoard.prices(tl, v, _sid_of(a), g)
+		var pb := TownBoard.prices(tl, v, _sid_of(b), g)
+		var sum := 0
+		var cost := 0
+		var up := float(_steps(a, g)[1])
+		var down := float(_steps(b, g)[0])
+		for k in mini(24, int(pa[2])):
+			var ask := int(int(pa[0]) * (1.0 + up * k))
+			var give := int(int(pb[1]) * maxf(0.0, 1.0 - down * k))
+			if give <= ask or cost + ask > coin:
+				break
+			cost += ask
+			sum += give - ask
+		if sum > 0:
+			rows.append([sum, g, int(pb[1]), cost])
+	rows.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) / float(x[3]) > float(y[0]) / float(y[3]))
+	var all := 0
+	var left := coin
+	var out: Array = []
+	for r: Array in rows:
+		var part := minf(1.0, float(left) / float(r[3]))
+		all += int(float(r[0]) * part)
+		left -= int(float(r[3]) * part)
+		out.append([r[1], r[2]])
+		if left <= 0:
+			break
+	return [all, out]
+
+
+## The goods he has heard of for the way from `a` to `b`: the post's word where he stands, and the keepers' "What sells where" (TownBoard;
+## test_town_near_places asks it by keys) of the places he has been in: what is worth carrying off and what worth bringing.
+func _heard(a: int, b: int) -> Array:
+	var out: Array = []
+	for t: Array in _told:
+		if t[0] == a and t[1] == b and not out.has(t[2]):
+			out.append(t[2])
 	return out
 
 
-## One leg: read, buy, go, sell. False when nothing pays or the day is too short for the road.
+var _told: Array = []           # [from, to, good]
+
+
+func _ask_here(rows: Array) -> void:
+	var here := v.world.hamlet_index_at(v.player_actor.global_position)
+	for r: Dictionary in rows:
+		_told.append([here, int(r["idx"]), r["good"]])
+	for g: String in LandWorth.wants(int(v.session.valley_map.hamlets[here]["settlement_id"])):      # "They send for iron here": from any place that lives by it
+		for k in v.session.valley_map.hamlets.size():
+			if k != here and g in ((v.session.place_lands.get(int(v.session.valley_map.hamlets[k]["settlement_id"]), {}) as Dictionary).get("goods", []) as Array):
+				_told.append([k, here, StringName(g)])
+	var tr := TownBoard.trade_of(tl, v, _sid_of(here))
+	for w: String in ["carry", "bring"]:
+		var t: Dictionary = tr.get(w, {})
+		for i in v.session.valley_map.hamlets.size():
+			if not t.is_empty() and _sid_of(i) == String(t["sid"]):
+				_told.append([here, i, StringName(t["id"])] if w == "carry" else [i, here, StringName(t["id"])])
+
+
+## One leg: read, ask, buy, go, sell; the way is chosen with the next one in mind. False when the day is too short or nothing is to be had.
 func _leg(log: PackedStringArray) -> bool:
 	var w: Array = await _words()
-	var rows: Array = w[0]
-	if shrewd:
-		for r: Dictionary in rows:
-			var most := 0.0
-			for x: Array in _pays_in(int(r["idx"])):
-				most += float(x[3])
-			r["score"] = most / maxf(1.0, float(r["hours"]))
-		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["score"]) > float(b["score"]))
-	for r: Dictionary in rows:
-		if _hour() + float(r["hours"]) > 17.4 or int(r["gain"]) <= 0:
-			continue
-		var from := _here_name()
-		var got := PackedStringArray()
-		var loads: Array = _pays_in(int(r["idx"])) if shrewd else [[0.0, r["good"], r["there"], 0]]
-		for x: Array in loads:
-			var b := await _buy(x[1], int(x[2]))
-			if int(b[0]) > 0:
-				got.append("%d %s for %d" % [b[0], ValleySurfaces.display_name(x[1]).to_lower(), b[1]])
-		if got.is_empty():
-			continue
-		var h0 := _hour()
-		var ok := await _trip_via_waystone(v, int(r["idx"]))
-		var enc := String((ok.get("trip", {}) as Dictionary).get("stage", "")) if bool(ok.get("ok", false)) else ""
-		await _settle_road(v, ValleyRoadTravel.find(v), v.local_slot)
-		if enc != "":
-			_met.append(enc)
-		await _frames(20)
-		var arrived := _hour()
-		var p1 := _purse()
-		var sold: int = await _sell_all() if arrived < 17.9 else 0
-		log.append("%s to %s, %.1f to %.1f h: %s, sold for %d (said %d)%s" % [from, r["name"], h0, arrived, ", ".join(got), sold, int(r["there"]), ("; met " + enc) if enc != "" else ""])
-		return bool(ok.get("ok", false)) and p1 >= 0
-	# Nothing is worth carrying from here: once a day he rides on with an empty cart, to the nearest place he has not seen, else the nearest.
 	var post: Dictionary = w[1]
-	var to := -1
+	_ask_here(w[0])
+	var here := v.world.hamlet_index_at(v.player_actor.global_position)
+	var coin := _purse() - KEEP_CP
+	var pick := {}
 	for i: int in post:
-		if _hour() + float(post[i]["hours"]) <= 17.4 and (to < 0 or [_seen.has(i), post[i]["hours"]] < [_seen.has(to), post[to]["hours"]]):
-			to = i
-	if to < 0 or _rode_empty:
+		var h := float(post[i]["hours"])
+		if _hour() + h > 17.4:
+			continue
+		var only := _heard(here, i)
+		var now: Array = _load_of(here, i, coin, [] if shrewd else only) if shrewd or not only.is_empty() else [0, []]
+		var then := 0.0
+		for k in v.session.valley_map.hamlets.size():
+			if k == i or (_hour() + h * 2.0 > 17.4 and k == here):
+				continue
+			var only2 := _heard(i, k)
+			if shrewd or not only2.is_empty():
+				then = maxf(then, float(_load_of(i, k, coin + int(now[0]), [] if shrewd else only2)[0]))
+		var score := (float(now[0]) + then) / (h * (2.0 if then > 0.0 else 1.0))
+		if score > 0.0 and (pick.is_empty() or score > float(pick["score"])):
+			pick = {"score": score, "idx": i, "load": now[1], "name": post[i]["name"]}
+	if pick.is_empty():
 		return false
-	_rode_empty = true
-	var from2 := _here_name()
-	var h1 := _hour()
-	var went := await _trip_via_waystone(v, to)
+	var got := PackedStringArray()
+	var from := _here_name()
+	for x: Array in (pick["load"] as Array):
+		var b := await _buy(x[0], int(x[1]), float(_steps(int(pick["idx"]), x[0])[0]))
+		if int(b[0]) > 0:
+			got.append("%d %s for %d" % [b[0], ValleySurfaces.display_name(x[0]).to_lower(), b[1]])
+	var h0 := _hour()
+	var ok := await _trip_via_waystone(v, int(pick["idx"]))
+	if not bool(ok.get("ok", false)):
+		print("    no trip: %s, prompt '%s'" % [str(ok).left(300), v.interact_prompt()])
+	var enc := String((ok.get("trip", {}) as Dictionary).get("stage", "")) if bool(ok.get("ok", false)) else ""
 	await _settle_road(v, ValleyRoadTravel.find(v), v.local_slot)
+	if enc != "":
+		_met.append(enc)
 	await _frames(20)
-	log.append("%s to %s, %.1f to %.1f h, empty" % [from2, post[to]["name"], h1, _hour()])
-	return bool(went.get("ok", false))
+	var arrived := _hour()
+	var sold: int = await _sell_all() if arrived < 17.9 else 0
+	log.append("%s to %s, %.1f to %.1f h: %s%s" % [from, pick["name"], h0, arrived, "%s, sold for %d" % [", ".join(got), sold] if not got.is_empty() else "empty", ("; met " + enc) if enc != "" else ""])
+	return bool(ok.get("ok", false))
+
+
+func _text_of(id: String) -> String:
+	var c: Control = v.hud_orchestrator.interaction_card
+	var b: Button = c.call(&"choice_button", id) as Button
+	return b.text if b != null else ""
 
 
 ## Supper and a bed where he is, by the inn's own card. Copper paid, -1 when he found no bed.
@@ -246,13 +312,24 @@ func _night() -> int:
 		return -1
 	await D.click("buy")
 	var bed := ""
-	for id: String in Array(D.card_ids()):           # supper first, then the cheapest bed he may have
+	var food := ""
+	var least_bed := 1 << 30
+	var least_food := 1 << 30
+	for id: String in Array(D.card_ids()):           # the cheapest supper, then the cheapest bed
 		if id.begins_with("buy:"):
 			var use: Dictionary = TownModel.row_of(b, id.substr(4)).get("use", {})
-			if use.has("sleep"):
-				bed = id if bed == "" else bed
-			elif use.has("eat") and _purse() - p0 == 0:
-				await D.click(id)
+			var rx := RegEx.create_from_string("(\\d+) copper").search(_text_of(id))
+			var asks := int(rx.get_string(1)) if rx != null else 999
+			if use.has("sleep") and asks < least_bed:
+				bed = id
+				least_bed = asks
+			elif use.has("eat") and asks < least_food:
+				food = id
+				least_food = asks
+	if food != "":
+		await D.click(food)
+	if _trace:
+		print("    %s: supper %s %d, bed %s %d" % [b["name"], food, least_food, bed, least_bed])
 	if bed == "" or not await D.click(bed):
 		await D.click("back")
 		for id2: String in Array(D.card_ids()):
@@ -304,9 +381,7 @@ func _run() -> void:
 			var late: int = await _sell_all()
 			if late > 0:
 				log.append("sold the rest for %d" % late)
-		_rode_empty = false
 		for _l in 3:
-			_seen[v.world.hamlet_index_at(v.player_actor.global_position)] = true
 			if not await _leg(log):
 				break
 		places[_here_name()] = true
