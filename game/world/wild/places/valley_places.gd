@@ -299,7 +299,7 @@ func _plan_country(lv: Node) -> void:
 	var bare := WildCountry.RegionTerrain.new(region.get(&"design"), t.hamlet_places)
 	country_list = _country_places(wp, bare, _seed(lv), plan_list)
 	_country_base = country_list
-	country_nests = wcn.plan(_seed(lv), t, country_list)
+	country_nests = wcn.plan(_seed(lv), t, CampRounds.all_grounds(country_list))      # off every ground a camp will move to as well (Z: WN1, seed 11)
 	wc.stats["ms"] = float(_country_kept.get("ms", 0.0))
 	wc.stats["roads_m"] = float(_country_kept.get("roads_m", 0.0))
 	wn.set_country(country_nests)
