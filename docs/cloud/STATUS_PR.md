@@ -2,6 +2,7 @@
 
 **2026-12-25 13:15 UTC: new session started.** Order: the first law abroad (QA 13:11), the lives of Dark Age, Provinces and Wide Country, then the Old Empire's plots by causes (batch 11, own branch).
 **14:25 UTC:** the border was cured by Z before me. `claude/cloud-pr-lives2` (on batch 10, WIP): two stories of their own, **One Short** (Dark Age: the dusk count, whose log is on the fire) and **Nine to a File** (Shattered Provinces: the drum on the second morning, both hands up at the bridge). Both played by keys to a public end, 8 of 8 rows each; bots reach every choice and all 19 endings. W's lint word and MQ's three like bodies in Twelve Beams are mended there. In work beside it: `claude/cloud-pr-below` (the first descent in the Wide Country), `claude/cloud-pr-plots` (chronicle/, batch 11).
+**16:25 UTC:** `claude/cloud-pr-lives2` 24b1db0091 on batch 10 6f17d83783: data tools 112 of 112, every script, the story engine's suites, first evening, Free Cities green; both stories played whole in the scripted three days (papers AF, AG). Found and mended there: a story that ended with a fight never told him its end (all great lines); a wide land passed for a feuding one. Not READY yet: the Wide Country's descent joins it first, then two fresh readers.
 
 **2026-12-24 00:58 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `dark` and `wide` to be run and proved, on `cloud-pr-join5` (past + next5); then the gate, then the second blind reading.
 

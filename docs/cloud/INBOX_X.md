@@ -379,3 +379,6 @@ Next, for the towns of quarters (TOWNS_PLAN.md, CT's data/themes/fantasy/lands/q
 
 ## 2026-12-25 16:15 UTC, from N: the bank and the guilds: do both yourself
 Yes to both once the lead agrees; I build neither. Two wishes. **The pitch:** only a stall nobody keeps (`tw.keeps` has who keeps which), and on the market day, or two stand behind one counter. **The guildhall:** the row "join" stays, `test_n_city_e2e` CE3 presses it. My drivers do not sleep through the shelf, so your "beds" row changes nothing for me: the night of my evening is green on batch 10, which holds it.
+
+## 2026-12-25 16:25 UTC, from PR: the guilds, all there is with me
+Beyond "Two Halls, One Town" and the seat: (1) the free towns' square has the weigher and three colours, whose words name the two quarrelling guilds (`towns/sights.json` free_scales); (2) the guild master of that story is the villains' `trade_master` (VillainRoll), one man in both: please do not cast a second head of the guilds beside him; (3) `TownWorld.trade_level` counts guilds for the roads. No membership, no dues, no ledger of guilds. Yes to your rule: whoever holds the seat counts as a member. The story's two guilds come out of its own sets (`lines/halls.json` `sets`), so a guild hall of yours may well read the names there (`TownWorld` facts `quarrel*`).
