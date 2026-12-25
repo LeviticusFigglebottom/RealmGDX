@@ -9,9 +9,10 @@ extends SceneTree
 ##   Q6  the file cannot be written: that is said, and the play counts as not kept
 ##   Q7  the plain way (leaving, a house's door) while one is written: it stands after it
 ##   Q8  pressed and the window closed in the same frame: it is there and whole
+##   Q10 the skill book, which the people's talk only asks, is not written with them, and is the session's own after the way back
 ##   Q9  the program killed while the new file is half written, whole beside the old one, or being put in its place: the old save or the
 ##       new one is there, whole
-## Run: godot --headless --path game --script res://scenes/valley/tests/test_quick_save_behind_play.gd
+## Run: godot --headless --path game --script res://scenes/valley/tests/test_quick_save_behind_play.gd [-- part=moment (Q1, Q2) | killed (Q9)]
 
 var checks := 0
 var failures := 0
@@ -37,7 +38,20 @@ func _initialize() -> void:
 		if arg.begins_with("kill="):
 			_child_kill.call_deferred(arg.trim_prefix("kill=").split("|"))
 			return
+		if arg == "part=killed":
+			_killed.call_deferred()
+			return
+		_first_only = _first_only or arg == "part=moment"
 	_run.call_deferred()
+
+
+var _first_only := false
+
+
+func _end() -> void:
+	print("QUICK SAVE BEHIND PLAY: %s (%d/%d)" % ["PASS" if failures == 0 else "FAIL", checks - failures, checks])
+	print("RESULT quick_save_behind_play %s" % ("ALL_PASS" if failures == 0 else "%d FAILED" % failures))
+	quit(0 if failures == 0 else 1)
 
 
 func _boot(dir: String) -> LivingValley:
@@ -83,15 +97,38 @@ func _parts(path: String) -> Dictionary:
 	return out
 
 
+func _holds(text: PackedByteArray, word: String) -> bool:
+	return text.get_string_from_ascii().contains(word)
+
+
 func _apart(a: Dictionary, b: Dictionary) -> Array:
 	var out: Array = []
 	for tag: String in a:
 		if not b.has(tag) or a[tag] != b[tag]:
-			out.append(tag)
+			out.append("%s %s" % [tag, _first_apart(a[tag], b.get(tag, PackedByteArray()))])
 	for tag: String in b:
 		if not a.has(tag):
 			out.append(tag)
 	return out
+
+
+## Where two payloads part: some words before it in the one, and what the other has there.
+func _first_apart(a: PackedByteArray, b: PackedByteArray) -> String:
+	var lo := 0
+	var hi := mini(a.size(), b.size())
+	while lo < hi:
+		var mid := (lo + hi + 1) >> 1
+		if a.slice(0, mid) == b.slice(0, mid):
+			lo = mid
+		else:
+			hi = mid - 1
+	var end := 0
+	while end < mini(a.size(), b.size()) - lo and a[a.size() - 1 - end] == b[b.size() - 1 - end]:
+		end += 1
+	var ea := a.size() - end
+	var eb := b.size() - end
+	return "%d of %d and %d bytes: ...%s | %s, and up to %s | %s" % [lo, a.size(), b.size(), a.slice(maxi(0, lo - 90), lo + 50).get_string_from_ascii(), b.slice(maxi(0, lo - 20), lo + 50).get_string_from_ascii(),
+		a.slice(maxi(0, ea - 60), ea + 30).get_string_from_ascii(), b.slice(maxi(0, eb - 60), eb + 30).get_string_from_ascii()]
 
 
 ## The save of this very moment as the plain way writes it, in a file of its own. Nothing moves meanwhile (one frame, the tree paused).
@@ -110,7 +147,7 @@ func _live(lv: LivingValley, much := true) -> void:
 	if much:
 		lv.session.advance_world_days(2)
 	lv.session.surfaces.credit_coin(lv.local_slot, 777)
-	lv.player_actor.vitals.health = maxf(1.0, lv.player_actor.vitals.health * 0.6)
+	lv.player_actor.vitals.hp = maxf(1.0, lv.player_actor.vitals.hp * 0.6)
 	lv.player_actor.global_position += Vector3(37.0, 0.0, 11.0)
 	lv.road_encounters.rumour_sim.command_history.append({"later": 1})
 
@@ -120,7 +157,8 @@ func _run() -> void:
 	var lv := await _boot(dir)
 	var quick := lv.quick_save_path()
 	SaveGame.at_step = _gate
-	# --- Q1, Q2
+	# --- Q1, Q2 (the land writes its day's stock on the board each half second, and with every save: both saves after its first)
+	await create_timer(ValleyLand.TICK_S + 0.2).timeout
 	paused = true
 	lv._unsaved_s = 100.0
 	var want := _plain(lv, dir.path_join("want/a.rlmsav"))
@@ -151,6 +189,9 @@ func _run() -> void:
 		"the file is the moment of the press in all its %d parts %s %s; planted, afterwards %d parts are another's (%d frames more, %.0f ms at the press)" % [want.size(), apart, heads, planted.size(), frames, press_ms])
 	_ok("Q2", not there and at_press == LivingValley.SAVING_WORDS and before != "Journey saved." and _toast(lv) == "Journey saved." and unsaved >= 100.0 and lv._unsaved_s < 60.0,
 		"'%s' at the press, '%s' while it is written, '%s' once it is there; unsaved %.0f s, then %.0f" % [at_press, before, _toast(lv), unsaved, lv._unsaved_s])
+	if _first_only:
+		_end()
+		return
 	# --- Q3
 	var told: Array = []
 	shut = true
@@ -175,6 +216,15 @@ func _run() -> void:
 	_ok("Q4", bool(r4.get("ok", false)) and _state(lv) == here and gone != here, "the key back at once waits for the save: %s, not %s" % [_state(lv), gone])
 	for _i in 6:
 		await physics_frame
+	# --- Q10
+	var crim := PackedByteArray()
+	for sec: Dictionary in SaveGame.unpack_sections(_parts(quick).get("CRIM", PackedByteArray()))["sections"]:
+		crim.append_array(sec["payload"])
+	var svc: Object = lv.session.deeds.dialogue
+	var with_it := JSON.stringify(ValleyPeopleSave.capture(svc, ["store", "grammar"]))
+	_ok("Q10", _holds(crim, "deed_surfacing") and not _holds(crim, "skill_book") and _holds(with_it.to_ascii_buffer(), "skill_book") \
+			and svc.get(&"skill_book") != null and svc.get(&"skill_book") == lv.session.surfaces.skill_book,
+		"the people's part (%d bytes) goes without the skill book their talk asks, which is the session's own again after the way back; planted, the book in it is %d bytes more" % [crim.size(), with_it.length()])
 	# --- Q5
 	shut = true
 	var auto_state := _state(lv)
@@ -222,7 +272,11 @@ func _run() -> void:
 	_program("close=" + dir8, dir8)
 	var q8 := _parts(dir8.path_join("quick/quick.rlmsav"))
 	_ok("Q8", FileAccess.file_exists(dir8.path_join("under_way.txt")) and q8.size() >= 10 and strays.is_empty(), "the window closed in the frame of the press: %d parts, nothing left lying about %s" % [q8.size(), strays])
-	# --- Q9
+	_killed()
+
+
+func _killed() -> void:
+	var dir := OS.get_user_data_dir().path_join("quick_behind_%d" % OS.get_process_id())
 	var whole: Array = []
 	for k in 4:
 		var dir9 := dir + "_kill%d" % k
@@ -233,9 +287,7 @@ func _run() -> void:
 		var died := FileAccess.get_file_as_string(dir9.path_join("died.txt"))
 		whole.append([died, bool(rec["ok"]), FileAccess.get_md5(String(rec.get("path", ""))) == first])
 	_ok("Q9", whole.size() == 4 and whole.all(func(w: Array) -> bool: return w[0] != "" and w[1]) and bool(whole[0][2]) and bool(whole[1][2]), "killed while it is written: at what step, whole, the old one: %s" % [whole])
-	print("QUICK SAVE BEHIND PLAY: %s (%d/%d)" % ["PASS" if failures == 0 else "FAIL", checks - failures, checks])
-	print("RESULT quick_save_behind_play %s" % ("ALL_PASS" if failures == 0 else "%d FAILED" % failures))
-	quit(0 if failures == 0 else 1)
+	_end()
 
 
 func _held_in(v: Dictionary) -> bool:
