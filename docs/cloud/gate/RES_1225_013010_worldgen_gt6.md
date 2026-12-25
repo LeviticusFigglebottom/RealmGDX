@@ -15,6 +15,12 @@ Taken by GT6, 25 December 01:33 UTC. First, unasked, f3bd0f7e with REALM_REGION=
 
 **Tried and ruled out:** the new rule that leaves out crowns hanging into a clearing (`_clear_places`, 234a3370f). With only that switched off on b3ca605a the numbers stay e49e... and 958a...
 
+## The cause, tried: commit 234a3370f, "a way does not begin behind a landmark", and it was meant
+- Of the 15 clearings of Belorgard's wild places one alone differs between 48dea1b8 and b3ca605a: the way to `alder_boar_wallow` (-140, 100) begins at (-150.6, 42.0) instead of (-153.7, 42.7), since something built stood across the old one. The lane that is kept free of trees moved with it, and two trees fewer stand in the live world.
+- **The trial:** on b3ca605a with only `ValleySight.built_across` switched off (it returns false), both digests are the test's own again, ba7fc91e1d7def84/11126 and 707b5885e203055b/6198, and row A is green.
+
+**So the pins may be renewed with that reason:** `BEL_DIGEST` e49e11a9e773e9be/11126, `LIVE_DIGEST` 958a15b216946b3b/6196 (test_biome_flora.gd:26 and 34). It has nothing to do with the switch, nor with the shipped caches.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_biome_flora (digest_only_country_off) | f3bd0f7e | pass | 54 | 3.7 | 0 |
