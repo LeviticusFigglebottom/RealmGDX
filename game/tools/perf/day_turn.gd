@@ -66,7 +66,7 @@ func _run() -> void:
 				jobs.append("%s %.1f" % [j, d / 1000.0])
 		frames.append([s, ms])
 		var rs: ValleyResidents = lv.ai_director.residents if lv.ai_director != null else null
-		if rs != null and (int(rs._fs.get("path_us", 0)) > 5000 or int(rs._fs.get("begin", 0)) > 0):
+		if rs != null and (int(rs._fs.get("begin", 0)) > 0 or ["path_us", "build_us", "settle_us", "pose_us"].any(func(k: String) -> bool: return int(rs._fs.get(k, 0)) > 5000)):
 			print("PEOPLE at %.1f s: %s" % [s, rs._fs])
 		var h := floori(ck.rig.get_hour())
 		if h != hour:
