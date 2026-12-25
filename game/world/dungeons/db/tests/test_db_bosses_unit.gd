@@ -543,6 +543,21 @@ func _initialize() -> void:
 	var steep: Array = cliffs(dw.health, 1.5) + cliffs(dw.damage, 1.34) + cliffs(top.call(bb.health), 1.5) + cliffs(top.call(bb.damage), 1.34)
 	_ok(steep.is_empty(), "BU17 from tier to tier dwellers and lords grow by a slope: at most half as much health again, a third more damage %s" % str(steep))
 	_ok(cliffs([80, 125, 160], 1.5).size() == 1 and cliffs([15, 24, 26], 1.34).size() == 1, "BU17 planted: the steps of before (80 to 125 health, a lord's 15 to 24) are told")
+	# ---------------------------------------------------------------- BU18
+	var hall := func(sp: String, role: String, setting := "") -> Array:
+		var q := {seed = 5, tier = 3, preset = "", occupants = {packs = [{level = 0, room = "boss", role = role, species = sp, count = [3, 3]}, {level = 0, room = "boss", role = "guard", species = "skeleton", count = [1, 1]}]}}
+		if setting != "":
+			q = DelveNumbers.packs_for(q, DelveSettings.profile(setting))
+		return SiteDungeonOccupants.plan(q, 0, wide.built, wide.reach).occupants
+	var big: Array = hall.call("kurgan_guardian", "guard")
+	var hard: Array = hall.call("kurgan_guardian", "guard", "no_quarter")
+	DelveNumbers.keep_crowd = false
+	var all3: Array = hall.call("kurgan_guardian", "guard")
+	DelveNumbers.keep_crowd = true
+	var kept := all3.filter(func(o: Dictionary) -> bool: return big.any(func(x: Dictionary) -> bool: return x.id == o.id and x.cell == o.cell and x.yaw == o.yaw))
+	_ok(big.size() == 3 and (hall.call("skeleton", "guard") as Array).size() == 4 and hard.size() > big.size(),
+		"BU18 of bodies as strong as the place two come at once and not three (three small ones do, and more on a harder setting): %d, %d, %d" % [big.size() - 1, 3, hard.size() - 1])
+	_ok(all3.size() == 4 and kept.size() == big.size(), "BU18 planted: without the rule all three come; whoever stays stands where he stood (%d of %d)" % [kept.size(), big.size()])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
 

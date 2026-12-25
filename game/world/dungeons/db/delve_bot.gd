@@ -24,6 +24,7 @@ const MAX_ACTIONS := 4000           # a runaway guard: decisions per run
 var world: DelveBotWorld
 var sd: ValleySiteDungeons
 var session: ValleySession
+var _purse0 := 0                  # what he had on him before
 var save: SiteDungeonSave
 var slot := 1
 var site_id := ""
@@ -117,6 +118,7 @@ func _init(p_world: DelveBotWorld, p_site_id: String, p_skill_id: String, p_cfg:
 	skill = (cfg.get("skills", {}) as Dictionary).get(skill_id, {})
 	setting = p_setting
 	pslot = int(cfg.get("player_slot", 0))
+	_purse0 = session.purse.coin(pslot) if session.purse != null else 0
 	# the place is in the draw too: with the row's seed alone every place gave a skill the same luck (no steady bot
 	# ever brought the weapon the town had named)
 	R = SiteRng.new(seed_v ^ (RealmRng.hash_string("%s|%s|%d" % [String(plan.get("kind", "")), String(plan.get("size", "")), int(plan.get("tier", 0))]) & 0x3fffffff), RealmRng.hash_string("delve_bot:" + skill_id) & 0x7fffffff)
@@ -143,7 +145,7 @@ func _blank_result() -> Dictionary:
 		cleared = false, boss_reached = false, boss_slain = false, has_boss = false, minutes = 0.0, deaths = 0, retreats = 0,
 		downtime_h = 0.0, supplies_used = 0, supplies_found = 0, dead_ends = 0, longest_dead_end = 0, revisits = 0,
 		rooms_seen = 0, empty_in_a_row = 0, puzzles = 0, puzzles_solved = 0, puzzles_forced = 0, puzzles_skipped = 0, puzzles_far = 0, own_used = 0,
-		clues_read = 0, secrets_found = 0, traps_sprung = 0, traps_disarmed = 0, loot_found = 0, kill_loot = 0,
+		clues_read = 0, secrets_found = 0, traps_sprung = 0, traps_disarmed = 0, loot_found = 0, kill_loot = 0, kill_cp = 0, purse_cp = 0,
 		blows_taken = 0, blows_parried = 0, blows_blocked = 0, untold_hits = 0, untold_deaths = 0, unexplained_hp = 0.0,
 		kills = 0, faction = "", packs = [], weapon = "", armoured = false, swings = 0, swing_hits = 0, ended = "", first_fight = {}, spent = {}, posts = [], notes = []}
 
@@ -603,7 +605,8 @@ func _hook_best() -> void:
 	b.enemy_attack_resolved.connect(func(ev: Dictionary) -> void: _blows.append(ev))
 	b.loot_rolled.connect(func(d: Dictionary) -> void:
 		if int(d.get("slot", pslot)) == pslot and bool(d.get("ok", false)):
-			out.kill_loot = int(out.kill_loot) + 1)
+			out.kill_loot = int(out.kill_loot) + 1
+			out.kill_cp = int(out.kill_cp) + int(d.get("coin_cp", 0)))
 	b.combat_hit.connect(func(h: Dictionary) -> void:
 		if bool(h.get("defeated", false)):
 			_hops = 0                             # something happened: the shuttling guard starts again
@@ -2124,6 +2127,7 @@ func _finish() -> void:
 	out.cleared = int(st.get("cleared", 0)) == 1
 	out.boss_slain = int(st.get("boss_slain", 0)) == 1
 	out.minutes = snappedf(t / 60.0, 0.1)
+	out.purse_cp = session.purse.coin(pslot) - _purse0 if session.purse != null else 0
 	for k: String in ["walk", "fight", "solve", "use", "look", "mend", "wait"]:
 		(out.spent as Dictionary)[k] = roundi(float(_spent.get(k, 0.0)))
 	out.loot_found = (save.slot_state(pslot, site_id).get("rewards_taken", []) as Array).size()   # chests and what puzzles gave

@@ -41,6 +41,7 @@ static func packs_for(plan: Dictionary, profile: Dictionary, players := 1) -> Di
 		var pk: Dictionary = (pk_v as Dictionary).duplicate()
 		held["%d/%s" % [int(pk.get("level", 0)), String(pk.get("room", ""))]] = true
 		pk["count"] = scale_range(pk.get("count", [1, 1]), m)
+		pk["crowd_k"] = maxf(1.0, m)
 		if String(pk.get("role", "")) == "boss":
 			var e: Array = pk.get("escort", [0, 0])
 			pk["escort"] = [maxi(0, int(e[0]) + esc_add), maxi(0, int(e[1]) + esc_add)]
@@ -101,13 +102,26 @@ static func _wanderers(plan: Dictionary, n: int, held: Dictionary, m: float) -> 
 	return out
 
 
+static var keep_crowd := true    # (a test plants false)
+
+## How many of a pack come at most: of a species as strong as the place or stronger (its tier against the site's) no more than
+## site_rules tier_rules.crowd, whatever the plan drew; more only as the setting and the party grow the packs. The proof bots:
+## three at once with all the band allows beat the hero who fits the tier and the one two tiers better dressed alike, four
+## falls in one room (a kurgan's guardians, fire elementals). The lord and his escort have their own numbers.
+static func crowd(pk: Dictionary, tier: int) -> int:
+	var most := int((SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("crowd", 0))
+	if not keep_crowd or most < 1 or String(pk.get("role", "")) == "boss" or SiteDungeonPlanner.species_tier(String(pk.get("species", ""))) < tier:
+		return 1 << 20
+	return roundi(float(most) * float(pk.get("crowd_k", 1.0)))
+
+
 ## Bodies a plan fields on `level` (the top of every count range, with escorts): what the reading counts.
 static func bodies_top(plan: Dictionary, level := -1) -> int:
 	var n := 0
 	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
 		if level >= 0 and int(pk.get("level", 0)) != level:
 			continue
-		n += int((pk.get("count", [1, 1]) as Array)[1])
+		n += mini(int((pk.get("count", [1, 1]) as Array)[1]), crowd(pk, int(plan.get("tier", 1))))
 		if String(pk.get("role", "")) == "boss":
 			n += int((pk.get("escort", [0, 0]) as Array)[1])
 	return n
@@ -240,5 +254,5 @@ static func worst_pack(plan: Dictionary, arm := "") -> float:
 	var worst := 0.0
 	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
 		if String(pk.get("role", "")) != "boss":
-			worst = maxf(worst, pack_cost(String(pk.get("species", "")), int((pk.get("count", [1, 1]) as Array)[1]), tier, arm))
+			worst = maxf(worst, pack_cost(String(pk.get("species", "")), mini(int((pk.get("count", [1, 1]) as Array)[1]), crowd(pk, tier)), tier, arm))
 	return maxf(1.0, worst / maxf(full, 1.0))
