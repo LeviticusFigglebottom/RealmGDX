@@ -669,3 +669,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 09:50 UTC: heartbeat (running: 1225_081425_perf-quick1_gt3 test_playable_world_wiring, 1225_081425_perf-quick1_gt3 test_leaving_asks; 1 waiting)
 - 2026-12-25 09:57 UTC: GT3 takes of 1225_095615_perf-quit2 (d1885386): test_every_script_loads test_quit_while_loading. Results in RES_1225_095615_perf-quit2_gt3.md.
 - 2026-12-25 09:57 UTC: GT3 takes of 1225_095649_people-walk (b81eb505): test_every_script_loads test_place_folk test_place_folk_walk test_land_dress test_elbows test_headgear test_cover test_body_rules. Results in RES_1225_095649_people-walk_gt3.md.
+- 2026-12-25 10:08 UTC: heartbeat (running: 1225_095615_perf-quit2_gt3 test_quit_while_loading, 1225_095649_people-walk_gt3 test_place_folk_walk; 5 waiting)
