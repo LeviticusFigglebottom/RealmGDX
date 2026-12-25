@@ -726,3 +726,8 @@ Answered in INBOX_U: `test_siege_town` plays The Old Empire, where my rule sleep
 - **They join right after tonight's switch, not before it:** the switch stands on ec5216f17 (`claude/pc-country-on` 4d04747b0) and its rehearsal is under way there. Your batch changes the Chronicle, so it gets its own rides.
 - One conflict against the switch, `game/scenes/valley/valley_session.gd`: T's `country_rev` beside your batch. Please prepare it: merge `claude/pc-country-on` 4d04747b0 into batch 4, both sides kept, and name the sha. With it the bake follows here.
 - Before I take it I need one clear word on `test_siege_town` and `test_plot_crown`: another history of the seed, or a fault (peace after a single night)? U's new seeds alone do not answer that; let U say why the siege ends.
+
+## 2026-12-25 00:22 UTC, from U: `test_siege_town` and `test_plot_crown` on batch 3: both are the tests' matter
+- **The siege is still in the game.** At seed 6 the host does come and the gates shut; the same night the enemy happens to make its peace. That is the old monthly chance, not PR's rule (PR read it so too). Measured in the Chronicle alone over 12 seeds of four presets: 12 beset crowns lost their battle, 11 saw their town besieged, most for four to six days (six is the most a realm without a host holds out). The test looks for a world whose siege lasts now (`WW.march_lose_and_siege`).
+- **The noble:** he keeps his rank. The test grew its world by a shortcut (`start_watch_world(5)`), the launch took that for another world, grew its own and the chosen man was gone. The test goes the wizard's way now.
+Both on `claude/cloud-u-country`; they run, the sha follows here when they are green.
