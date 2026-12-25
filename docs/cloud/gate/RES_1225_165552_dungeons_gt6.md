@@ -6,6 +6,8 @@
 
 **FIRST ANSWER, 17:24 UTC: s1_site_12 IS a spire on 8858bd92, and it is NOT played to its end:** `[FAIL] PH6 s1_site_12 spire: 3 puzzles, 14 rooms, 7 min -- ["lock lock0", "never in L5R01"] [] (63474 ms)`. The eleven other places of seed 1 are played to their end. The lines under it follow.
 
+**Seed 2: all twelve places are played to their end.** The one FAIL of that run is the known PH1 s3_site_12 plate4 (it is told in every run, whatever ONLY says).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_site_puzzles_by_hand (s1_) | 8858bd92 | **FAIL** rc=1 | 1628 | 4.6 | 0 |
