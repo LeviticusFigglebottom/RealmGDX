@@ -9,6 +9,7 @@ extends SceneTree
 ##   HH5  whoever keeps beasts is with them in the morning and in the evening
 ##   HH6  by day, in every hour from six to six, somebody of the place is about out of doors at some work of his, also where there is no field
 ##   HH7  on a working day somebody walks to the next place and back, for a reason he can say, and is missed at home and met there
+##   HH8  whoever comes into view while he walks stands where the clock has him, not somewhere behind (planted: "twice")
 ##   godot --headless --path game --script res://world/region/tests/test_hamlet_hours.gd [-- seeds=1,2,3] [table=1] [plant=still]
 ## Planted: VillageDay.planted "still" (the village's day without its beasts, its trade's hands, its rest and its walkers): HH3 to HH7 red.
 
@@ -68,8 +69,9 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	VillageDay.planted = String(args.get("plant", ""))
+	SettlementCrowd.planted = String(args.get("plant", ""))
 	var bad := {}
-	for k in range(1, 8):
+	for k in range(1, 9):
 		bad[k] = PackedStringArray()
 	var places := 0
 	for sv: int in Array(String(args.get("seeds", "1,2,3")).split(",")).map(func(x: String) -> int: return int(x)):
@@ -100,6 +102,7 @@ func _run() -> void:
 	_ok(bad[5].is_empty(), "HH5 the beasts are seen to, morning and evening", bad[5])
 	_ok(bad[6].is_empty(), "HH6 somebody at work out of doors in every hour of the day", bad[6])
 	_ok(bad[7].is_empty(), "HH7 somebody walks to the next place and back, for a reason", bad[7])
+	_ok(bad[8].is_empty(), "HH8 whoever comes into view on his way is where the clock has him", bad[8])
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -153,6 +156,26 @@ func _place(tw: SettlementCrowd.Town, who: String, sv: int, bad: Dictionary, tab
 	var gathered := sc.roster_at(11 * 60.0 + 30.0).filter(func(x: Dictionary) -> bool: return x["phase"] == "at" and x["kind"] in ["centre", "rite"]).size()
 	if gathered * 3 < own.size():
 		bad[4].append("%s: %d of %d together at half past eleven" % [who, gathered, own.size()])
+	# ---- into view, at an hour when many are on their way
+	_give(tw, "plain")
+	for m: float in [6 * 60.0 + 20.0, 12 * 60.0 + 20.0, 17 * 60.0 + 25.0]:
+		clock.set_minute(m)
+		var due := {}
+		for x: Dictionary in sc.roster_at(m):
+			if x["phase"] == "walk":
+				due[x["key"]] = x["pos"]
+		sc._rebuild_all([])
+		var c: Vector2 = tw.rec["pos"]
+		for _i in 40:
+			clock.set_minute(m)
+			sc.tick(0.001, [Vector3(c.x, 0.0, c.y)])
+		for id: String in due:
+			var a := sc.agent(id)
+			if a != null and a.drawn and a.pos2.distance_to(due[id]) > 2.0:
+				bad[8].append("%s: %s is %.0f m from where he is due at %d:%02d" % [who, a.name, a.pos2.distance_to(due[id]), int(m) / 60, int(m) % 60])
+	for o: SettlementCrowd.Town in sc.towns:      # (the neighbours woke too, for their walkers near by)
+		if o != tw:
+			sc._sleep(o)
 	# ---- the way between, on three days running
 	for d in range(3, 6):
 		_give(tw, "plain", d)

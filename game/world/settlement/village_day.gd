@@ -50,12 +50,12 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 	ctx["blaze"] = CityDay.fire_of(ctx["pieces"])
 	ctx["well"] = ""
 	for w: String in _r("well").get("pieces", []):
-		if ctx["well"] == "" and pieces.has(w):
+		if String(ctx["well"]) == "" and pieces.has(w):
 			ctx["well"] = w
 	ctx["mourn"] = ""
 	for k: String in _r("sorrow").get("kinds", []):
 		for b: Dictionary in rec.get("buildings", []):
-			if ctx["mourn"] == "" and String(b["type"]).contains(k):
+			if String(ctx["mourn"]) == "" and String(b["type"]).contains(k):
 				ctx["mourn"] = String(b["id"])
 	ctx["sellers"] = {}
 	for s: Dictionary in cast.get("stalls", []):

@@ -42,6 +42,8 @@ const DAYS_PER_FRAME := 8
 const SETTLE_S := 4.0
 ## Every so often a living town with houses that were not grown when it woke asks for their doorways again.
 const DOORS_S := 3.0
+## So often it is asked whether a player is near somebody on his way to another place.
+const WALK_ASK_S := 0.3
 ## Main-thread microseconds a frame for the residents of a town that is waking (_wake_some).
 const WAKE_US := 800
 ## Street graph searches the scan may start in one frame (each is one Dijkstra over a few hundred nodes, then cached).
@@ -107,6 +109,7 @@ class Town extends RefCounted:
 	var day_asked := 0
 	var lay_rev := 0
 	var pieces := {}               # building id -> its record, while live
+	var walker_by := false         # a player is near one of those on their way (walker_near, asked WALK_ASK_S apart)
 	var walks := {}                # who walks to the next place today (NeighbourWalk.gone): the town is awake while a player is near one of them
 	var arms := {}                 # gate -> the road outside it: Array of Vector2, nearest first
 	var keeps := {}                # lane N: which of the cast's residents (ri) -> the centre piece that is his stall
@@ -171,6 +174,9 @@ class Agent extends RefCounted:
 	var draws := 0
 
 
+## Planted fault for the tests: "twice" (whoever comes into view on his way is set down as far back as he has come).
+static var planted := ""
+
 var world: Object = null
 var clock: ValleyClock = null
 var seed_val := 1
@@ -194,7 +200,9 @@ var _torn_down := false
 var _design: Object = null
 var guests := {}              # lane N: town index -> {village record id: {resident id: true}} who go to its market
 var _errands := {}            # town index -> its errands to the next places (errands_of)
-var _net := {}                # the country's roads as a net (NeighbourWalk.net)
+var _errands_asked := false
+var _errand_task := -1
+var _walk_wait := 0.0
 var _day_budget := 0
 var _settling := SETTLE_S     # so long after a leap of the clock (a sleep, a load) a new day finds people where they are due
 ## Cloud WE: what the weather asks of whoever is out of doors (WeatherActs.shelter), what it asked before, and the clock
@@ -593,6 +601,9 @@ func teardown() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
+	if _errand_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_errand_task)
+		_errand_task = -1
 	for tw: Town in towns:
 		_sleep(tw)
 	towns.clear()
@@ -617,17 +628,45 @@ static func of_world(w: Object) -> SettlementCrowd:
 
 ## The errands the place `idx` could send somebody on to the next ones (NeighbourWalk.rows), asked once a world.
 func errands_of(idx: int) -> Array:
-	if not _errands.has(idx):
-		var tw: Town = towns[idx]
-		_errands[idx] = []
-		if VillageDay.has_day(tw.rec) and _design is RegionDesign:
-			if _net.is_empty():
-				_net = NeighbourWalk.net(_design as RegionDesign)
-			var ctx: Dictionary = tw.ctx if not tw.ctx.is_empty() else VillageDay.context(tw.rec, tw.cast, seed_val)
-			_errands[idx] = NeighbourWalk.rows(_net, towns.map(func(t: Town) -> Dictionary: return t.rec), towns.map(func(t: Town) -> Dictionary: return t.cast), idx, ctx)
-			for row: Dictionary in _errands[idx]:
-				row["key"] = "%d/%d" % [idx, int(row["row"])]
-	return _errands[idx]
+	if not errands_ready():
+		WorkerThreadPool.wait_for_task_completion(_errand_task)
+		_errand_task = -1
+	return _errands.get(idx, [])
+
+
+## Whether they are known; asked for the first time they are laid out on a worker (some milliseconds a place).
+func errands_ready() -> bool:
+	if not _errands_asked:
+		_errands_asked = true
+		var out := _errands
+		if _threads():
+			_errand_task = WorkerThreadPool.add_task(_lay_errands.bind(out), false, "who walks to the next place")
+		else:
+			_lay_errands(out)
+	if _errand_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_errand_task):
+			return false
+		WorkerThreadPool.wait_for_task_completion(_errand_task)
+		_errand_task = -1
+	return true
+
+
+## Worker: it reads the plan, the records and the casts, which stay as they are.
+func _lay_errands(out: Dictionary) -> void:
+	if not _design is RegionDesign:
+		return
+	var net := NeighbourWalk.net(_design as RegionDesign)
+	var recs: Array = []
+	var casts: Array = []
+	for t: Town in towns:
+		recs.append(t.rec)
+		casts.append(t.cast)
+	for i in recs.size():
+		if VillageDay.has_day(recs[i]):
+			var rows := NeighbourWalk.rows(net, recs, casts, i, VillageDay.context(recs[i], casts[i], seed_val))
+			for row: Dictionary in rows:
+				row["key"] = "%d/%d" % [i, int(row["row"])]
+			out[i] = rows
 
 
 ## Who of the place `idx` walks to the next one on `day`: {resident id: his errand}, for a village's day `st.walkers`.
@@ -665,8 +704,13 @@ func tick(dt: float, viewers: Array) -> void:
 	_day_budget = DAYS_PER_FRAME
 	# Level of detail: O(settlements).
 	var changed := false
+	_walk_wait -= dt
+	if _walk_wait <= 0.0:
+		_walk_wait = WALK_ASK_S
+		for tw0: Town in towns:
+			tw0.walker_by = not tw0.walks.is_empty() and walker_near(tw0, viewers)
 	for tw: Town in towns:
-		var want := SettlementPeople.lod(tw.rec, viewers, DROP_M if tw.live else LIVE_M) == "live" or (not tw.walks.is_empty() and walker_near(tw, viewers))
+		var want := SettlementPeople.lod(tw.rec, viewers, DROP_M if tw.live else LIVE_M) == "live" or tw.walker_by
 		if want and not tw.live:
 			# P1 perf: a city's street graph is laid on a worker and its residents come a few a frame: some 60 people
 			# and 30 streets in one frame was a hitch as a rider neared the walls. With nothing drawn, or a caller that asked
@@ -938,7 +982,7 @@ func _follow(a: Agent, dt: float, minute: float) -> void:
 		a.walk_key = -1
 		var p0 := _plan(a, minute, false)
 		if p0.has("route"):
-			_set_out(a, p0, a.pos2)
+			_set_out(a, p0, a.pos2 if planted == "twice" else ((p0["route"] as Dictionary)["pts"] as PackedVector2Array)[0])      # from the way's beginning: he is moved on along it, and from where he is now that stretch counted twice
 			a.walk.seek(float(p0["walked"]), _pace(a))
 			a.base = a.walk.pos
 			a.pos2 = a.base

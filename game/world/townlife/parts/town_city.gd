@@ -77,10 +77,13 @@ func look(tl: TownLife, lv: Node) -> void:
 		fire.queue_free()                    # he has ridden away from it
 		fire = null
 	var day := day_index(TownLife.now_min(lv))
+	var ready := crowd.errands_ready()
+	var far_given := false                   # one far place a look: a day of the calendar and its context cost a few milliseconds
 	for tw: SettlementCrowd.Town in crowd.towns:
 		if not tw.live and at.distance_to(tw.rec["pos"]) - float(tw.rec.get("reach_m", 0.0)) > SettlementCrowd.LIVE_M + NEAR_M:
-			if int(_walk_day.get(tw.idx, -1)) != day and VillageDay.has_day(tw.rec):      # far off: but who of it is on the road today is to be met there
+			if ready and not far_given and int(_walk_day.get(tw.idx, -1)) != day and VillageDay.has_day(tw.rec):      # far off: but who of it is on the road today is to be met there
 				_walk_day[tw.idx] = day
+				far_given = true
 				_give_village(tl, lv, crowd, tw, day)
 			continue
 		if CityDay.has_day(tw.rec):
@@ -212,7 +215,8 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 		_dead[tw.idx] = dead_of(lv, int(tw.rec.get("settlement_id", 0)))
 	var dead: Array = _dead.get(tw.idx, [])
 	var lost := lost_of(lv, tw)
-	var key := "%d|%d|%s|%s|%s" % [day, absent.size(), ",".join(PackedStringArray(crises)), str(dead), str(lost.keys())]
+	var ready := crowd.errands_ready()
+	var key := "%d|%s|%d|%s|%s|%s" % [day, ready, absent.size(), ",".join(PackedStringArray(crises)), str(dead), str(lost.keys())]
 	if _given.get(tw.idx, "") == key:
 		return
 	_given[tw.idx] = key
@@ -222,7 +226,7 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 		ctx = VillageDay.context(tw.rec, tw.cast, crowd.seed_val)
 	crowd.day_of_town(tw.idx, {"absent": absent, "season": maxi(0, SEASONS.find(String(rh.get("season", "summer")))), "feast": String(rh.get("feast", "")) != "",
 		"feast_name": String(rh.get("feast_name", "")), "sorrow": not dead.is_empty(), "dead": dead,
-		"walkers": crowd.walkers_of(tw.idx, day), "rest": bool(rh.get("rest_day", false)), "market": bool(rh.get("market_day", false)), "crises": crises.duplicate(), "lost": lost}, ctx)
+		"walkers": crowd.walkers_of(tw.idx, day) if ready else {}, "rest": bool(rh.get("rest_day", false)), "market": bool(rh.get("market_day", false)), "crises": crises.duplicate(), "lost": lost}, ctx)
 
 
 ## Whom of its people nobody can meet now (LostPeople), read once an hour.

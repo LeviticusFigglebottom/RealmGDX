@@ -129,7 +129,7 @@ static func rows(n: Dictionary, recs: Array, casts: Array, i: int, ctx: Dictiona
 			if at != "" and _has(mine, casts[i], need["kinds"]) == "":
 				found.append({"place": ["work", at], "why": String(need["id"]), "thing": ""})
 		var made: Array = mine.get("goods", [])
-		var other := (there.get("goods", []) as Array).filter(func(x: Variant) -> bool: return not x in made)
+		var other := (there.get("goods", []) as Array).filter(func(x: Variant) -> bool: return not made.has(x))
 		if not other.is_empty():
 			var stalls := (there.get("centre_pieces", []) as Array).any(func(p: Dictionary) -> bool: return String(p["type"]) == SettlementStall.TYPE)
 			var at2 := _has(there, casts[j2], c["goods_at"])
