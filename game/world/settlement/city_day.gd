@@ -10,7 +10,7 @@ extends RefCounted
 ##   visitors(rec, town_cast, near, seed)   people of the nearest villages, to be added to a town's cast
 ##
 ## `st`, the town's day (TownCity gives it): {market, rest, feast, crier (bools), curfew_from (hour or -1), crises, rhythm (TownRhythm's
-## day), absent {resident id: true} (villagers gone to market),
+## day), absent {resident id: true} (villagers gone to market), lost {resident id: true} (LostPeople: nowhere to be met),
 ## fire_at (the house that burns, "" for none)}. Pure: same record, seed and state, same day; no node, no clock, no save.
 ## Place kinds beside the schedule's own (home, work, centre, inn): "inside" (within the house he works in), "post"
 ## ("gate:<i>", "b:<building>" or "square"), "queue" (in line before a door), "away" (down the road from gate <i>).
@@ -280,6 +280,11 @@ static func _any(st: Dictionary, of: Array) -> bool:
 
 ## The place of each hour, [[kind, id], ...] x 24. `st.called` (SettlementCrowd.call_out) goes over whatever the day would have.
 static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary) -> Array:
+	if (st.get("lost", {}) as Dictionary).has(String(r["id"])):      # missing, or dead since the town was peopled: at no hour, not even at home
+		var nowhere: Array = []
+		for _h in DAY_H:
+			nowhere.append(["lost", String(r["home"])])
+		return nowhere
 	var out := _own_day(r, ri, ctx, st)
 	for c: Array in (st.get("called", {}) as Dictionary).get(String(r["id"]), []):
 		for h in DAY_H:

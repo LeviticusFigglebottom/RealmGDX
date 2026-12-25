@@ -844,6 +844,9 @@ $godotSuites = @(
     # Cloud U, the open country: the Chronicle's parties on its roads, the places war makes, and both met by keys (REALM_REGION=1 by the test).
     @{ Name = "test_road_routes"; Script = "res://tests/roadlife/test_road_routes.gd" },
     @{ Name = "test_country_rumours"; Script = "res://tests/rumours/test_country_rumours.gd" },
+    @{ Name = "test_lost_people"; Script = "res://tests/people/test_lost_people.gd" },
+    @{ Name = "test_world_errands"; Script = "res://tests/roadlife/test_world_errands.gd" },
+    @{ Name = "test_errand_met"; Script = "res://tests/roadlife/test_errand_met.gd" },
     @{ Name = "test_country_parties"; Script = "res://tests/roadlife/test_country_parties.gd" },
     @{ Name = "test_war_places"; Script = "res://tests/war/test_war_places.gd" },
     @{ Name = "test_roadside_clear"; Script = "res://tests/wayside/test_roadside_clear.gd" },
