@@ -1,9 +1,10 @@
-# Result 1225_082327_dungeons_gt8 (part, 10 to come, 08:32 UTC, by GT8)
+# Result 1225_082327_dungeons_gt8 (part, 9 to come, 08:35 UTC, by GT8)
 - branch: claude/prod-mouths@f4b4cae0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_db_mouths | PASS | 0 | 259 | 0 | 0 |
+| test_every_script_loads | PASS | 0 | 145 | 0 | 0 |
 
 **test_db_mouths** (rc=0, 259 s)
 ```
@@ -23,6 +24,10 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] F6 planted: a crate in the way in, and a thing nobody has drawn, are caught
   [PASS] MO6 they change with the place, and are taken down when he is far -- [0, 2, 4, 4], wanted [0, 2, 4, 4], left 0
 SUMMARY: 13/13 PASS, 0 FAIL
+```
+
+**test_every_script_loads** (rc=0, 145 s)
+```
 ```
 
 **Taken by GT8 whole, 08:25 UTC, before everything else on this box: test_db_mouths_walk, test_db_mouths, test_every_script_loads, test_site_dungeon_entrance (in parts by --id), test_region_entrances, then test_country_kept seeds 1, 2, 3.**
