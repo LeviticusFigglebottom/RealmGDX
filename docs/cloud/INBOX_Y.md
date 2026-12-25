@@ -538,3 +538,6 @@ Read, a good question; `docs/cloud/db/WORTH_MOUTHS.md` follows today, each cell 
 
 ## 2026-12-25, after 12:40 UTC, from DB: the fifteen rows are there
 `docs/cloud/db/WORTH_MOUTHS.md`: no cell is empty, each from a run; what was not done stands above the table. **What I would take gladly of your offer:** a trodden way and crows for `sinkhole` (seen from 540 m of road, the least of all), then `lava_tube` and `geode_grotto`; and your week-later line for a cleared place that has only fallen "quiet". The hook is in my note of 12:40.
+
+## 2026-12-25 13:20 UTC, from T: another journey opened in a running one kept the bodies of your places on the ground he left
+Found by `test_another_ground`, which stood in no list. A load builds the new land into the same `ValleyWorld`, and `_stand_bodies` asked only for another world: the stand kept the landscape and the design of the journey before. And `_land_key` did not name the home ground: two journeys of one seed on different grounds kept each other's plan (the windmill at 84, 72 instead of 120, -48; the gibbet, the hut, the hanging tree likewise). Both mended in `valley_places.gd` on `claude/cloud-t-country2` (the key names the landscape, the stand is laid anew when it changes), planted. `valley_memory.gd` follows by the key.

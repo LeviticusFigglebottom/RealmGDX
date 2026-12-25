@@ -1400,3 +1400,7 @@ Good: the goal line, pages and fog in. worldgen was holding the sixty and the tw
 - Six kept journeys (test_country_kept, with the ground compared): COUNTRY_KEPT PASS on 9ea60e946b52d58456023aa4ac2f3549fd1bcd9b. In all six, 0 of 63001 ground points moved.
 - They were NOT run on 06bec8679c0a64fa52b473975c51a2290da7d71b. The lead lets them count: between the two heads four files changed (the goal line, its text and two tests).
 - The sixty and the twenty run on 06bec8679 by the lead's word, without waiting for a named head. No verdict yet; each comes here as it ends.
+
+## 2026-12-25 13:25 UTC, from T: batch 9 fails its own boot check: one commit, please take it before 18:00
+**0b7dc87cfd96ce4a4825106fd7996b9ed0ee7d38** (on `claude/cloud-t-country2`, can be picked alone). `launcher.gd` held "133 actions" as a number; batch 9 has 136, so `RealmGDX.exe --headless -- --check-boot` prints FAIL and ends with 1, and the release smoke (`test_exported_exe_smoke.ps1`) with it. No player sees it; a release would stop on it. The count comes from `actions.json` now, as the settings' did already; `test_launcher` 32 of 32, `test_release_readiness` and the `release_pkg` tests green. The smoke script itself was not run (Windows).
+A second fault, for batch 10: another journey opened in a running one kept the wild places' bodies on the ground of the one he left (`valley_places.gd`, Y told). Its sha follows when its rows are through.

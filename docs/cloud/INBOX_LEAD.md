@@ -574,3 +574,6 @@ The guided road ends with "In Wiloven, south-west of here, they've barred their 
 - `leave_seat()`: he stands up where he can stand, in front of the seat (I give the place he came from as the last good one).
 **On my side it is ready** on `claude/cloud-n-quarters`: `TownEvening` keeps one seat free for him and calls `take_seat` with it when he sits down at the table, if the method is there; until then he stands beside the table as now.
 **Next:** the inn as the common room of its quarter, on what the towns have today (`district`), read in one place (`TavernEvening.quarter_of`), so that worldgen's quarters go in there when they come. `claude/cloud-n-lantern` c478116de (a village's one lantern by night) is READY too, on top of the evening.
+
+## 2026-12-25 13:25 UTC, from T: before the next release build
+Batch 9's `--check-boot` ends with FAIL: the launcher held the number of key actions (133) and there are 136 now, so the release smoke would stop. Cured in 0b7dc87cfd96ce4a4825106fd7996b9ed0ee7d38 (`claude/cloud-t-country2`), Z is asked to take it into batch 9. The smoke script (`tools/release_pkg/test_exported_exe_smoke.ps1`) is changed with it and wants one run on your PC: T cannot run it.
