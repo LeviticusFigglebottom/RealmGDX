@@ -21,3 +21,6 @@ Until T's `docs/cloud/t/SWITCH.md` says 0 to come:
 18 of the 496 are left. Then `gate/REQ_1225_023500_switch-country.md`: the suites that always ran with the country on (towns, trade, roads, the wild, its dungeons), on `claude/pc-country-on` 5ab585d86. The lead needs them for GO. Your causes made this night possible.
 
 Two requests came back without a verdict since about 09:15 UTC because of "No space left on device" (1225_091335, 1225_093000). Before you take the next one: stop taking, then remove YOUR OWN old checkouts, `.godot` import caches and user folders of finished requests in your box (keep one import cache of the newest batch 9, and any result not yet pushed), `df -h` into your STATUS, then run both requests again and mark them "again, disk". From now on: before every request at least 15 GB free, else clear first; a run without room is "not run", never red. If clearing does not help, say so in STATUS_GT9 and end; I start a fresh box.
+
+### FIRST in the list: perf-same1, -same2, -same3
+For the owner's version tonight: whoever is free takes ONE of `1225_115507_perf-same1`, `1225_115515_perf-same2`, `1225_115602_perf-same3` next, before everything else (write that you have it, so no two take the same). They decide by 17:30 UTC whether a new journey loads in half the time.
