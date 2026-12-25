@@ -17,6 +17,8 @@ var opt := {"preset": "old_empire", "seed": "1", "seasons": "spring,summer,autum
 var said: Array[String] = []
 var met := {}                        # what -> {state: how many different ones}
 var ids := {}
+var roofs := {}                       # the roofs passed in foul weather
+var most := {"wet": 0.0, "cold": 0.0}
 
 
 func _initialize() -> void:
@@ -115,8 +117,21 @@ func _look() -> void:
 		var kind := String(pl.bodies.rows[id]["kind"])
 		if not (pl.bodies.made_of(id).get("flames", []) as Array).is_empty():
 			_count("place's fire", "%s at damp %.1f" % [kind, damp], id)
-		if not ValleyShelter.dry_spots(pl.bodies, id).is_empty():
+		var dry := ValleyShelter.dry_spots(pl.bodies, id)
+		if not dry.is_empty():
 			_count("roof", kind, id)
+			if ValleyShelter.asks(v) != &"":
+				var d := _xz(dry[0]["pos"]).distance_to(_xz(me))
+				var seen := pl.sees(v, dry[0]["pos"], 160.0 * WeatherActs.sight(v, -1.0), PoiBody.tall_m(kind))
+				var r: Dictionary = roofs.get_or_add(id, {"kind": kind, "least_m": INF, "seen": 0, "why": {}, "asked_in": ValleyShelter._asked_in(pl, id)})
+				r["least_m"] = minf(r["least_m"], roundf(d))
+				if bool(seen["seen"]):
+					r["seen"] += 1
+					var sky := ValleyOpenSky.of(v)
+					var not_told := "in town" if ValleyShelter._in_town(v) else ("under a roof" if bool(ValleyShelter.of(v).now["roof"]) else ("a sign just before" if sky._quiet > 0.0 else ("other words up" if sky._others_speak(v) else "")))
+					r[not_told] = int(r.get(not_told, 0)) + 1
+				else:
+					r["why"][seen.get("why", "")] = true
 
 
 func _ground() -> String:
@@ -155,7 +170,7 @@ func _what_holds() -> Dictionary:
 		parties.append("%s %s" % [p["sid"], p["state"]])
 	parties.sort()
 	return {"land": ws.surface_land(), "state": WeatherActs.state(v), "ground": Array(ws.ground_seen(ws.surface_land())), "minute": ValleyOrientation.visible_minute(v), "parties": parties,
-		"river": WeatherActs.river01(v), "asks": String(v.ai_director.weather_life.shelter)}
+		"river": WeatherActs.river01(v), "turns_in": ws.land_turn_tick - ws.current_tick if ws.land_turn_tick > 0 else 0, "asks": String(v.ai_director.weather_life.shelter)}
 
 
 func _run() -> void:
@@ -217,6 +232,8 @@ func _day(season: String, way: Array, m: ValleyMounts) -> void:
 	v.session.needs.warm_and_dry(v.local_slot)
 	met.clear()
 	ids.clear()
+	roofs.clear()
+	most = {"wet": 0.0, "cold": 0.0}
 	said.clear()
 	var pts: PackedVector2Array = way[0]
 	LJ.stand(v, Vector3(pts[0].x, 0, pts[0].y))
@@ -257,10 +274,13 @@ func _day(season: String, way: Array, m: ValleyMounts) -> void:
 		low = minf(low, a.vitals.hp)
 		if n % 30 == 0:
 			_look()
+			var ns: Dictionary = v.session.needs.state_of(v.local_slot)
+			most["wet"] = maxf(most["wet"], float(ns["wetness"]))
+			most["cold"] = maxf(most["cold"], float(ns["cold"]))
 			var st := "%s %s" % [ws.surface_land(), WeatherActs.state(v)]
 			if not states.has(st):
 				states[st] = roundi(ridden)
-		if not loaded and ridden > total * 0.5:
+		if not loaded and ridden > total * 0.38:
 			loaded = true
 			Input.action_release(&"move_forward")
 			Input.action_release(&"sprint")
@@ -294,7 +314,8 @@ func _day(season: String, way: Array, m: ValleyMounts) -> void:
 	for what: String in met:
 		print("     met, %s: %s" % [what, met[what]])
 	var st2: Dictionary = v.session.needs.state_of(v.local_slot)
-	print("     he is: wet %.0f, cold %.0f" % [float(st2["wetness"]), float(st2["cold"])])
+	print("     he is: wet %.0f, cold %.0f; at the most %s" % [float(st2["wetness"]), float(st2["cold"]), most])
+	print("     roofs passed in foul weather: ", roofs.values())
 	for t: String in said:
 		print("     told: ", t.replace("\n", " / "))
 

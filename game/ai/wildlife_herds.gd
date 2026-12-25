@@ -753,7 +753,7 @@ func _answer_sky() -> void:
 		return
 	for _i in mini(_to_move.size(), _to_move.size() if sheltered_at_once else LEE_A_TICK):
 		var a: Animal = _to_move.pop_back()
-		_in_or_out(a, sheltered_at_once or a.drawn_at == Vector2.INF)
+		_in_or_out(a, sheltered_at_once or a.away != INF and a.away > float(DRAW_RADIUS_M[a.species]))
 
 
 func _in_or_out(a: Animal, at_once: bool) -> void:
@@ -784,7 +784,14 @@ func _in_or_out(a: Animal, at_once: bool) -> void:
 	a.home = to
 	a.stand_yaw = INF
 	a.head_down = false
-	if at_once or not AMBLE.has(a.species):
+	if not at_once and not AMBLE.has(a.species):      # a songbird does not walk there: it flies
+		a.state = FLEE
+		a.flee_to = to
+		a.flee_speed = 7.0
+		a.t = 0.0
+		a.delay = 0.0
+		a.walk_to = Vector2.INF
+	elif at_once:
 		a.pos = to
 		a.y = _ground(to.x, to.y)
 		a.walk_to = Vector2.INF

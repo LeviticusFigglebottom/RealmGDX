@@ -445,7 +445,7 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 	# What is coming here, as the land shows it.
 	var c := WeatherActs.coming(ws, int(WeOpenSky.rules("signs").get("coming_h", 6)))
 	if not c.is_empty():
-		_sign(lv, "coming:" + String(c["state"]), (now + roundi(float(c["in_hours"]) * 60.0)) / 60,
+		_sign(lv, "coming:" + String(c["state"]), roundi((float(now) + float(c["in_hours"]) * 60.0) / 360.0),      # the turn of the weather that brings it: by the hour one front was told twice
 			String(_row("coming").get(String(c["state"]), "")).format([WeWeatherLife.when_word(float(posmod(now, 1440)), float(c["in_hours"]))]))
 	elif hour >= 17.0 and WeOpenSky.mist_ahead(ws):
 		_sign(lv, "mist", day, word("mist_evening"))

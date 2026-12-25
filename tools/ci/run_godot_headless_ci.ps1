@@ -365,6 +365,7 @@ $godotSuites = @(
     # Cloud WE: the open country's sky by the player's keys, F5 and F9 (REALM_REGION set in the test).
     @{ Name = "test_we_open_sky_journey"; Script = "res://tests/we/test_we_open_sky_journey.gd" },
     @{ Name = "test_we_road_ahead_e2e"; Script = "res://tests/we/test_we_road_ahead_e2e.gd" },
+    @{ Name = "test_we_country_sky"; Script = "res://tests/we/test_we_country_sky.gd" },
     # QA PLAY_1: a waystone trip's card says a calendar date and the HUD names the town arrived in (about 5 min).
     @{ Name = "test_arrival_truth"; Script = "res://tests/w_travel/test_arrival_truth.gd" },
     @{ Name = "test_w_lord_live"; Script = "res://tests/w_travel/test_w_lord_live.gd" },

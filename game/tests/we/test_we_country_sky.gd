@@ -96,6 +96,19 @@ func _count() -> Array:
 	return [under, out, all]
 
 
+## HARNESS: without a picture no wood is grown, only its trunks' places are missing here: a tree by every second herd, 14 m from it.
+func _plant_trees() -> void:
+	var ow := v.world.overworld as VoxelOverworld
+	var done := {}
+	for a: WildlifeHerds.Animal in _herds().animals:
+		if done.has(a.herd) or a.herd % 2 == 1 or _tree(a.home, 20.0) != Vector2.INF:
+			continue
+		done[a.herd] = true
+		var at := a.home + Vector2(14.0, 0.0)
+		var ck := Vector2i(floori(at.x / VoxelOverworld.SHADOW_CELL_M), floori(at.y / VoxelOverworld.SHADOW_CELL_M))
+		(ow._tree_hash.get_or_add("oak_0", {}) as Dictionary).get_or_add(ck, []).append(Transform3D(Basis.IDENTITY, Vector3(at.x, v.world.ground_y_at(at.x, at.y), at.y)))
+
+
 ## A spot in the country with trees and herds round it, off roads and villages: a tree of a wooded page some 60 m from a road.
 func _spot() -> Vector2:
 	var roads := (ValleyLife.of(v).provider("roadlife") as RoadLife).roads(v)
@@ -125,6 +138,7 @@ func _story() -> void:
 	await _frames(240)
 	Input.action_release(&"move_forward")
 	await _frames(60)
+	_plant_trees()
 	var c0 := _count()
 	_gate("CK1", was.distance_to(_me()) > 5.0 and int(c0[0]) == 0 and int(c0[1]) >= 3, "he walks a clear forenoon; beasts graze with trees near", "%.0f m, [under, out by a tree, all] %s" % [was.distance_to(_me()), c0])
 	# the storm
@@ -180,6 +194,10 @@ func _story() -> void:
 	await _frames(40)
 	await LJ.press(self, v, &"quick_load")
 	await _until(func() -> bool: return v.session.chronicle != null and v.session.chronicle.get_instance_id() != ch and v._ready_done and not v.world.is_held(v.player_actor), 60.0)
+	await _frames(180)                                     # the herds round him are placed a few a tick
+	_plant_trees()
+	v.ai_director.wildlife._asked_in = false              # HARNESS: they were asked before those trees stood
+	v.ai_director.wildlife.sheltered_at_once = true
 	await _frames(240)
 	var c2 := _count()
 	_gate("CK4", int(c2[0]) >= 3 and int(c2[1]) <= int(c2[0]) / 3 and v.ai_director.roadside_travellers.waits, "F5 and F9 in it: they stand there", c2)
@@ -200,6 +218,13 @@ func _story() -> void:
 	v.session.weather_sim.knob_consequences = 1.0
 	_sky("clear")
 	await _frames(30)
+
+
+func _text(n: Node) -> String:
+	var out := String(n.get(&"text")) + " " if n is Label or n is RichTextLabel else ""
+	for c in n.get_children():
+		out += _text(c)
+	return out
 
 
 ## Where the first of every group of the roads' roster is now.
@@ -243,7 +268,9 @@ func _fires() -> void:
 			await _frames(20)
 			var sc2 := wl.scene_by_id(v, String(camp["id"]))
 			if not sc2.is_empty():
-				said[st2] = String(wl.open_card(v, sc2).get("body", ""))
+				wl.open_card(v, sc2)
+				await _frames(4)
+				said[st2] = _text(v.hud_orchestrator.interaction_card)
 				await LJ.press(self, v, &"ui_cancel")
 		_gate("CK6", said.size() == 3 and String(said["clear"]) != String(said["rain"]) and String(said["rain"]) != String(said["storm"]) and not String(said["rain"]).contains("A fire is lit"), "the camp's card says so", said)
 	# a place's fire: under the sky and under a slab

@@ -155,11 +155,20 @@ func horse_dry(hb: HorseBody) -> bool:
 	return planted != "open" and WeShelter.over(hb.get_world_3d().direct_space_state, hb.global_position + Vector3(0.0, 0.6, 0.0))
 
 
-## In a town there are doors to knock at: no fire of his own between the houses.
+## In a town there are doors to knock at: no fire of his own between the houses. Home's town is its houses and not its whole valley (the
+## country's towns are asked by their own edge): no roof was told between the fields of home, and no fire allowed there.
+const HOME_TOWN_M := 85.0
+
 static func _in_town(host: Node) -> bool:
 	var w := host.get(&"world") as ValleyWorld
 	var a := host.get(&"player_actor") as Node3D
-	return w == null or a == null or w.hamlet_containing(a.global_position) >= 0
+	if w == null or a == null:
+		return true
+	var at := w.hamlet_containing(a.global_position)
+	if at < 0:
+		return false
+	var home := w.region != null and at == w.built_hamlet_idx and ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(Vector2(a.global_position.x, a.global_position.z))
+	return not home or Vector2(a.global_position.x, a.global_position.z).length() < HOME_TOWN_M
 
 
 ## What ValleyRest's card says of where he sits, and the choices that come of it: {body, facts, choices}, {} in fair weather with nothing to dry.
