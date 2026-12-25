@@ -1,5 +1,12 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-25 00:59 UTC. READY, the bodies' second sha: `claude/cloud-y-bodies` `760f0e99d2bfb05220cd30780f76817d280b0ad9`, 73 of the 88 kinds.** Merges with Z's batch 4 a8fcd89ef and batch 5 ba61b8a88 without a conflict. Game files only, no C++.
+- **On this very sha:** hero's walk 536/536 for all 73; contract 761/761 for CT, W, Y, SK, DG and 77/84 for CREATURES; G32 28/28; places_journey 13/13; 3,040 scripts load; the script error of the region pager cured (RO1, red on the old code); theme, land, copy and op lints clean. **One commit before:** country_places 7/8 (WC0, U's cure), places_apart 4/4, beast_lairs 18/18.
+- **In the open country by keys, seeds 1 and 11:** the newest and steepest kinds, no SCRIPT ERROR, nobody through the floor. The oracle's cave, the grotto, the tower, the tor, the pit and the shepherd's hut are whole.
+- **Red, and whose:** CREATURES: six kinds too alike (PB13), the dragon's spot inside its ribs (PB9; a rider stands blocked there). DG: on steep ground nobody gets into `hillfort`, `cliff_dwellings` (its rooms, 4 m up), `drowned_village` and `stilt_village_ruin`; the last two stood on borrowed dry fells of 3 to 11 m, where the country never puts them. `beast_places` BP10.
+- **Not run on it:** `data_tools_ci` whole, places_reach and places_change, WE's journey (asked of the runners, who have the switch before them).
+- **Next:** DB's fifteen kinds with their mouths (31ca4fe0b, READY) go on top now.
+
 **2026-12-24 23:57 UTC. The second sha grows on `claude/cloud-y-bodies` 0cd55ee88 (not READY): 73 of the 88 kinds.** The first, 41141e880, stays as named.
 - **New in it:** DG's eight more (contract 94/94, walk 66/66), CREATURES' seven (walk 43/43; dens are bodies, the beasts at home are live foes). All scripts are being loaded again.
 - **A SCRIPT ERROR of the trunk, cured:** `region_pager._drop_site_out` met nodes a load had freed (GT7, after 35 minutes and many loads; the line is of 17 December, so it is in the first sha and in next6 too). `test_region_site_out` plants it; its run is still to come.
