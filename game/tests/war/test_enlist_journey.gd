@@ -26,7 +26,7 @@ const PlayerWords := preload("res://ui/kit/player_words.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const STUCK_MAX := 12                      # tries at the inn with no hour gone by before _wait gives up
-const WAR_SEED := 7                   # the town's own realm besieges an enemy town
+const WAR_SEED := 12                  # his own realm besieges an enemy town 1.6 km off: three hours on the road, so F5 falls into the march
 const WW := preload("res://tests/war/war_worlds.gd")
 const CAP_DAYS := 40                 # how long he waits for the drum
 
