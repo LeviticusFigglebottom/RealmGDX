@@ -394,7 +394,7 @@ func _go() -> void:
 	await _frames(2)
 	u.check(hung_up == before + 1 and _sheets_kept(v.world) == before and before == 0, "CM14: a sheet nobody holds any more takes its picture out of the world", [before, hung_up, _sheets_kept(v.world)])
 	u.check(ear.heard.is_empty(), "CM14: and nothing cried out on the way", ear.heard.slice(0, 4))
-	ear.call(&"_log_error", "f", "chart_ground.gd", 1, "planted", "", false, Logger.ERROR_TYPE_SCRIPT, [])
+	ear.call(&"_log_error", "f", "chart_ground.gd", 1, "planted", "", false, Logger.ERROR_TYPE_SCRIPT, [] as Array[ScriptBacktrace])
 	u.check(ear.heard.size() > 0, "CM14 planted: a script's error is heard")
 	OS.remove_logger(ear)
 	quit(u.finish())
