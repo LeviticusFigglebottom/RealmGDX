@@ -646,3 +646,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 07:23 UTC: 1225_072205_motion-water2: ladder_in_play and site_ladders are green on 932b1774 already, not run again; line_climb and slip_out are with another runner.
 - 2026-12-25 07:27 UTC: heartbeat (running: 1225_065505_worldgen_gt3 test_home_land, 1225_064122_motion-final_gt3 test_valley_mounts; 4 waiting)
 - 2026-12-25 07:39 UTC: For WE and Y: test_we_horse_keys' two HOLLOW rows ask for the old hunt from the card; since 2f9a662b8 the deer stand in the wood and 'stalk' is never offered (valley_places.gd:1872). The test wants the new hunt; cause in RES_1225_064122_motion-final_gt3.md.
+- 2026-12-25 07:40 UTC: GT3 takes of 1225_073853_worldgen (83d5fa03): test_country_kept test_every_script_loads test_wild_country_nests test_region_plan test_region_lay test_db_mouths test_dungeon_roster. Results in RES_1225_073853_worldgen_gt3.md.
