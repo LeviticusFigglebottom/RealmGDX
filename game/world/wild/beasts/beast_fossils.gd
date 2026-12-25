@@ -129,8 +129,8 @@ func _fossil_bed() -> void:
 	hooks["use"] = Vector3.ZERO
 	hooks["dig"] = on(cx + s * (half - 1.6), face + 2.6)
 	hooks["pray"] = on(cx + s * (half - 3.6), face + 3.0)
-	hooks["read"] = on(tent.x + s * 2.0, tent.y + 0.15)      # the open side of his table, towards the dig: before it a post and the table make a corner to be caught in
-	_done(on(cx + s * (half - 1.6), face + 1.5), on(cx + s * (half - 3.6), face + 2.2), on(tent.x + s * 0.45, tent.y + 0.3, 0.82), 0.0)
+	hooks["read"] = on(tent.x, tent.y + 0.55)
+	_done(on(cx + s * (half - 1.6), face + 1.5), on(cx + s * (half - 3.6), face + 2.2), on(tent.x + s * 0.45, tent.y - 0.45, 0.82), 0.0)
 
 
 ## The scholar's cut: over its width the hill stands in one clean face as high as he could reach from a ladder, and above that it is
@@ -211,16 +211,14 @@ func _ribs_down(line: PackedVector3Array, from: float, to: float, count: int, le
 		var q := along(line, lerpf(from, to, t))
 		var l := length * lerpf(0.55, 1.0, sin(PI * lerpf(0.18, 0.86, t)))
 		var e := q + Vector3(back * l * 0.55, -minf(l, q.y - gy(q.x, q.z) - 0.08), 0.0)
-		q.z = e.z + 0.0
 		var bow := Vector3(-back * l * 0.26, 0, 0.045)
 		var h := VoxelVolume.hash3(i, 13, sd + 77)
 		var whole := curve(q + Vector3(0, -0.05, 0.0), e, bow, 0.078, 0.044, "fossil", 5, 5) if h > 0.36 else PackedVector3Array()
 		if whole.is_empty():                           # broken off short, and the rest of it a print
 			var m := q.lerp(e, 0.42 + h * 0.4)
 			curve(q + Vector3(0, -0.05, 0.0), m + bow * 0.8, bow * 0.35, 0.078, 0.062, "fossil", 5, 3)
-			for k in 4:
-				var w := lerpf(0.62, 0.98, float(k) / 3.0)
-				_print_of(q.lerp(e, w) + bow * 4.0 * w * (1.0 - w) * 0.8 + Vector3(0, 0, 0.03), Vector2(0.05, l * 0.055))
+			var groove := Vector3(0, 0, -0.022)            # one shallow run of dark stone, no deeper than a finger
+			curve(q.lerp(e, 0.60) + bow * 0.85 + groove, e + groove, bow * 0.35, 0.052, 0.034, "beddark", 5, 4, 0.02)
 
 
 ## A chain of bones thrown out from a joint: arm, two bones, a hand of `fingers`.
@@ -341,21 +339,21 @@ func _beast_hunter(f: Callable) -> void:
 ## His table under an awning, crates in straw, drawings.
 func _scholar(at_p: Vector3, s: float, dug: bool) -> void:
 	_put(at_p, 0.25 * s, func() -> void:
-		for q: Vector3 in [Vector3(-1.2, 0, -0.9), Vector3(1.2, 0, -0.9), Vector3(-1.2, 0, 0.9), Vector3(1.2, 0, 0.9)]:
+		for q: Vector3 in [Vector3(-1.2, 0, -0.9), Vector3(1.2, 0, -0.9), Vector3(-1.35, 0, 1.35), Vector3(1.35, 0, 1.35)]:      # room to walk in before the table and out at either hand
 			limb(PackedVector3Array([q - Vector3(0, 0.2, 0), q + Vector3(0, 2.05 if q.z > 0 else 2.35, 0)]), PackedFloat32Array([0.045, 0.04]), "wood", 5)
 			_solid(q + Vector3(0, 1.0, 0), Vector3(0.16, 2.0, 0.16))
-		cloth(Vector3(1.45, 2.38, -1.1), Vector3(-1.45, 2.38, -1.1), Vector3(-1.5, 2.02, 1.2), Vector3(1.5, 2.02, 1.2), "linen", -0.12, 8, 0.12)
-		box(Vector3(0, 0.76, 0.1), Vector3(1.7, 0.06, 0.8), "plank")
+		cloth(Vector3(1.45, 2.38, -1.1), Vector3(-1.45, 2.38, -1.1), Vector3(-1.62, 2.02, 1.65), Vector3(1.62, 2.02, 1.65), "linen", -0.12, 8, 0.12)
+		box(Vector3(0, 0.76, -0.55), Vector3(1.7, 0.06, 0.8), "plank")
 		for e: float in [-0.75, 0.75]:
-			box(Vector3(e, 0.37, 0.1), Vector3(0.08, 0.74, 0.6), "wood")
-		_solid(Vector3(0, 0.4, 0.1), Vector3(1.7, 0.8, 0.8))
-		box(Vector3(-0.35, 0.80, 0.1), Vector3(0.6, 0.012, 0.42), "linen", 0.1)
+			box(Vector3(e, 0.37, -0.55), Vector3(0.08, 0.74, 0.6), "wood")
+		_solid(Vector3(0, 0.4, -0.6), Vector3(2.4, 0.8, 0.8))      # to the posts behind it: no gap
+		box(Vector3(-0.35, 0.80, -0.55), Vector3(0.6, 0.012, 0.42), "linen", 0.1)
 		if not dug:
-			skull(Vector3(0.45, 0.80, 0.1), 0.6, 0.55, "fossil", 0.0)
+			skull(Vector3(0.45, 0.80, -0.55), 0.6, 0.55, "fossil", 0.0)
 		for k in 3:
-			box(Vector3(-s * (1.25 + 0.1 * float(k)), 0.25 + (0.5 if k == 2 else 0.0), -0.4 + 0.75 * float(posmod(k, 2))), Vector3(0.62, 0.48, 0.62), "plank", rr(-0.2, 0.2))
-		_solid(Vector3(-s * 1.25, 0.4, 0.0), Vector3(1.0, 0.9, 1.4))      # hard by the table, away from the dig: no gap to be caught in
-		bough(Vector3(s * 1.5, 0.0, 0.7), Vector3(s * 1.25, 1.1, 0.75), 0.03, 0.03, "wood", 5))
+			box(Vector3(-s * (1.25 + 0.1 * float(k)), 0.25 + (0.5 if k == 2 else 0.0), -0.75 + 0.68 * float(posmod(k, 2))), Vector3(0.62, 0.48, 0.62), "plank", rr(-0.2, 0.2))
+		_solid(Vector3(-s * 1.4, 0.4, -0.4), Vector3(1.0, 0.9, 1.4))      # hard by the table, away from the dig: no gap to be caught in
+		bough(Vector3(s * 1.55, 0.0, -0.75), Vector3(s * 1.28, 1.1, -0.85), 0.03, 0.03, "wood", 5))
 
 
 ## A snail of the old sea: a coil of ribs, lying or half on its edge.
