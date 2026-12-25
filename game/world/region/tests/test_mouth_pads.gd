@@ -130,7 +130,7 @@ func _run() -> void:
 				if rev == 2:
 					for p in range(0, (st["pads"] as PackedFloat64Array).size(), 8):
 						whole = whole and st["pads"][p + 4] == floorf(st["pads"][p + 4]) and is_equal_approx(st["pads"][p + 3], snappedf(st["pads"][p + 3], 0.25))
-				var pg := RegionGrid.page_at((st["mouth"] as Vector2).x, (st["mouth"] as Vector2).y)
+				var pg := RegionGrid.page_at((st["pos"] as Vector2).x, (st["pos"] as Vector2).y)
 				if not pages.has(pg):
 					var f := RegionPageField.new()
 					f.setup_page(d, pg, sv)
