@@ -867,6 +867,9 @@ $godotSuites = @(
     @{ Name = "test_lost_people"; Script = "res://tests/people/test_lost_people.gd" },
     @{ Name = "test_world_errands"; Script = "res://tests/roadlife/test_world_errands.gd" },
     @{ Name = "test_errand_met"; Script = "res://tests/roadlife/test_errand_met.gd" },
+    # Cloud U: the seat of the realm and the nearest city, pure over ten worlds, and as told by a board, a post, travellers and a keeper; planted faults (about 4 min).
+    @{ Name = "test_seat_ways"; Script = "res://tests/roadlife/test_seat_ways.gd" },
+    @{ Name = "test_seat_told"; Script = "res://tests/roadlife/test_seat_told.gd" },
     @{ Name = "test_missing_woman"; Script = "res://tests/people/test_missing_woman.gd" },
     @{ Name = "test_country_parties"; Script = "res://tests/roadlife/test_country_parties.gd" },
     @{ Name = "test_war_places"; Script = "res://tests/war/test_war_places.gd" },

@@ -72,6 +72,7 @@ var _errands: Dictionary = {}        # WorldErrands' id -> its record on each ro
 var _hear_t := 0.0
 var _errand_seed := 0
 var _errand_days: Dictionary = {}    # what WorldErrands.under_way keeps of the days
+var _way_told: Dictionary = {}       # sid -> how many he had asked the way before this one (SeatWays)
 var _world_names: Dictionary = {}    # WildWorldRead's words: realm, enemy, place, home
 
 
@@ -1079,7 +1080,8 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 				return {"ok": false, "error": "they will not talk to you"}
 			out["text"] = _news(lv, p, v)
 		"way":
-			out["text"] = fill(String(td.get("reply_way", "")), v)
+			var nth := int(_way_told.get_or_add(String(p["sid"]), _way_told.size()))      # who he asks next says it otherwise
+			out["text"] = SeatWays.way_line(fill(String(td.get("reply_way", "")), v), lv, p.get("pos", Vector3.ZERO), nth)
 		"sky":                                               # cloud WE: what truly comes, and over the land ahead
 			if harmed:
 				return {"ok": false, "error": "they will not talk to you"}

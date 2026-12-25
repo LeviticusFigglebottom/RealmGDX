@@ -687,9 +687,10 @@ func _read_fingerpost(lv: Node, post: Dictionary) -> Dictionary:
 			mk.mark(slot, {"id": id, "kind": "sign", "pos": Vector3(p.x, 0.0, p.y), "words": String(a["place"]), "source": "sign", "state": "known", "tick": _tick(lv)})
 			marks += 1
 	var list := "; ".join(said)
-	_toast(lv, RumourMill.fill(String(sg["post_toast"]), {"arms": list}))
-	_journal(lv, String(sg.get("journal_title", "")), RumourMill.fill(String(sg["post_body"]), {"arms": list}))
-	last_sign = {"cells": cells, "marks": marks, "arms": said}
+	var small := SeatWays.post_line(lv, post)      # the seat of the realm and the nearest city, if a road from here goes there: read off now, not planned with the post
+	_toast(lv, (RumourMill.fill(String(sg["post_toast"]), {"arms": list}) + " " + small).strip_edges())
+	_journal(lv, String(sg.get("journal_title", "")), (RumourMill.fill(String(sg["post_body"]), {"arms": list}) + " " + small).strip_edges())
+	last_sign = {"cells": cells, "marks": marks, "arms": said, "small": small}
 	return last_sign
 
 
