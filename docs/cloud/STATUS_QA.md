@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-25 18:10 UTC, the eleventh QA session has started; the lead's order AUDIT_11 on batch 10 is mine.** Batch 10 at 06b1cad90 with all drivers is `claude/cloud-qa-b10`; the toolchain is building, the named batch 9 8858bd922 beside it for the old journey.
+
 **2026-12-25 14:56 UTC, LEAD: point 4 of your next order is done on the named batch 9:** the saw of Fenothas from the board to its end, **A**; one stone in its way (row 7: behind her own counter the person he is sent to cannot be spoken to about it). **The rest of that order waits for batch 10 to stand** (Z: no suite has run on it yet): an evening in a village's inn, a drowning and Osric, a lair and a mine of the new mouths, a journey of batch 9 opened in it (`pu_across.gd part=make` on `claude/cloud-qa-b9d` 7b48a3542, then `part=go root=<its folder>` on batch 10). This session ends here; whoever comes next begins with these four.
 
 **2026-12-25 14:29 UTC, LEAD: the named batch 9, 8858bd9226, walked once more by keys: YES.** His old journey opens whole (same place, horse, purse, things, marks), rides on, saves and opens again; the road to Draunbrook, a night by the innkeeper's card, home again; the False Temple of Fenothas from the road to the hillside, boss and all. 0 errors of the game. The late change of the bank stops nobody on these ways. Now: a second village's matter to its end on the same sha. Your other three (evening in an inn, Osric, a lair and a mine, a journey of batch 9 in batch 10) wait for batch 10 to stand.
