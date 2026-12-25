@@ -12,6 +12,7 @@ const ZONE := "inn_tables"             # Belorgard's benches at tables (belorgar
 var _t := 0.0
 var _key := 0
 var _root: Node3D = null
+var _small: Array = []                 # [the room's benches, its small tables]: found once for a room
 var _things: Array = []                # what is to be laid, while its bodies are made: one in a frame, the first time each is seen
 
 
@@ -34,7 +35,13 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 	if key == _key and (key == 0 or is_instance_valid(_root)):
 		return
 	_key = key
-	_things = [] if key == 0 else TableSets.plan(here["sitters"], top_of(lv, float(here["sitters"][0]["pos"].y), _solid()), h, here["people"], here["wealth"], int(here["seed"]), here["seats"], int(here["day"]))
+	if key == 0:
+		_things = []
+	else:
+		var feel := top_of(lv, float(here["sitters"][0]["pos"].y), _solid())
+		if _small.is_empty() or _small[0] != here["seats"]:
+			_small = [here["seats"], TableSets.stands(here["seats"], feel, here["people"])]
+		_things = TableSets.plan(here["sitters"], feel, h, here["people"], here["wealth"], int(here["seed"]), here["seats"], int(here["day"]), _small[1])
 	if _things.is_empty():
 		_draw(lv, [])
 
