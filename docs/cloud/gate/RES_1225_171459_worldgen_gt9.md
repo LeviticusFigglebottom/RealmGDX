@@ -8,6 +8,7 @@
 - test_region_plan, 73 of 76: the three goldens named in the request (seed1_default, seed7_default, seed424242_tiny_cold) and no other; both values are below.
 - test_settlement_planner, one row: the plant "hamlets that string out along the road are found" finds 1 only; a hamlet laid out as quarters no longer strings out as the plant expects. The real rows are green.
 - test_hamlets_whole, one row: scraps of grass of 2 to 4 m2 on the greens of hamlets; the list is below.
+- **test_quarters: seeds 1 to 8 green, eight faults in seeds 9 to 20:** six times one kind, a log_pile that stands alone 3.1 to 4.6 m from any way (seeds 9, 12, 14, 15, 16, 19); seed 13 hamlet_1 has a farm without a field; seed 14 hamlet_3's posting yard has a notice board for its middle and not its hitching rail.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
