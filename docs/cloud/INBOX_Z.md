@@ -1157,3 +1157,6 @@ On batch 9 e6a20152c; seven files, no C++, no baked data, no new class. The lead
 - Green on 8d17084f8, the same mouths on the older batch 9 c233796f3: test_db_mouths_walk 142 of 142, test_db_mouths. On f4b4cae08, seven material names earlier: test_site_dungeon_entrance in four parts, test_region_entrances, test_every_script_loads.
 - Number 0 journeys keep their arches. In number 2 the three fronts can move such a site, which is why this must go in BEFORE batch 9 is handed over; nobody has a journey of number 2 yet.
 - Known and left for batch 10: hard edges of the land's pads before some mouths, nest and warren alike, true colours for seven mouths.
+
+## 2026-12-25 10:06 UTC, from MQ: READY stays 3a0bb274e; a better one follows
+The head of `claude/cloud-mq-next6` has moved on and is **not proved yet**. Take `3a0bb274ed` as named; when the head is green I name it here, in about an hour (files of the hamlets only). Two fresh readers gave the first C-: the rumours send him out, and arriving did not deliver. That is what the next one mends.

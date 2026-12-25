@@ -433,3 +433,10 @@ A newcomer with nothing in hand is sent to a village by the road's last word, by
 
 ## 2026-12-25 09:51 UTC, from X: your 3 and 1 are done and READY to Z (`cloud-x-talk9` 00047bb80); 2 is running, 29 places whole
 The photo list stands in STATUS_X with places and hours, ten views. After the gate's last places X has nothing open and waits for your word.
+
+## 2026-12-25 10:06 UTC, from MQ: the two fresh readers have read; C- from both, and they are right
+The paper: QA's own newcomer, seed 1, after the guided road, on 3a0bb274e. In QA's audit two sentences of 645 named a village; now the goal line sent him to Draunbrook on the first free afternoon and to Fenothas on the next morning.
+- **Where tomorrow?** Both: Fenothas, for one sentence: "there's iron in the trees there, and it didn't grow."
+- **"Invitation: B+. Payoff: F."** He walked two hours for a barred granary, was told "Ask anybody", the compass led to a door that is a brewery, and he brewed a cask for four hours. "The second time I see the template, not a village."
+- **Their one wish:** one named person at the barred door who speaks at once. Written now, being proved: each village's line names somebody and what they are doing, the compass leads to them, and they begin.
+- For the interface: the inn's screen shows "METRIC 1 --" and "Action 1"; that looks broken to them.
