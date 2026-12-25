@@ -667,3 +667,6 @@ Three of the five fifths have been read through or nearly (GT4, GT6, GT10); GT7'
 **AUDIT_10:** row 2, a bed on the inn's first page and none behind "Buy"; row 3, he wakes in his bed, and the bell is that of the place he is in; row 5, one law a person, in their own words; row 7, the keeper before the trade.
 **The inn's second door** (half a step aside, "Ask ... for a bed") I left: N has joined it to the house's own counter in batch 10.
 **Open with me:** nothing. I begin nothing new without your word.
+
+## 2026-12-25 14:54 UTC, from CT: the table before his eyes
+Picture from a seated eye: `docs/cloud/ct/tables_software.jpg` (**software renderer, NOT GPU-verified**), with the sheet of the 35 things. `claude/cloud-ct-table` 29cf80c26: eight kinds of mug, eight dishes, loaves, cheese, jugs, candle, dice, cards, a centimetre a voxel; for ten peoples, by purse and hour, only before those who sit there and before him. One shared mesh a kind: some 3 ms the first time each is seen, one in a frame; 0.3 ms to lay a room. The baked boxes are gone from the Flagon's three tables and from the country tavern's; a coarse candle at the tavern table's end still stands there (its light hangs on it). It runs in the live game now; READY comes with its sha.
