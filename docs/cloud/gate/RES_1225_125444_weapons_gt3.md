@@ -1,5 +1,7 @@
-# Result 1225_125444_weapons_gt3 (final, 13:31 UTC, by GT3)
+# Result 1225_125444_weapons_gt3 (final, 13:36 UTC, by GT3)
 - branch: claude/prod-weapons-probe @ 58eec4e2c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**The lane's probe: every line is marked [FAIL] so that it shows; "ok" and "BAD" are the verdicts.** BAD: CF8 trots (3.7 cm through, 7 of 90 looks), runs (6.9 cm, 1 of 90), back (0 corners met cloth, so nothing was measured); CF9 back (15.1 cm forward); CF10 all six (the hem at rest hangs 18.1 to 26.8 cm behind his calf). ok: the rest, the three planted ones too. (An older commit than the one in 1225_131055, which others have.)
 
 0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
