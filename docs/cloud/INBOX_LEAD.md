@@ -359,3 +359,10 @@ The square was no accident of the hour: a stall was scenery, laden and lit day a
 1. **In Dark Age the guided road makes a criminal of him, on every seed.** Aldric's last lesson orders a spell; the spell is forbidden there; Aldric calls the watch, and Sergeant Pike arrests him on the crag. Red test of two seconds with two controls: `game/tests/qa/pt10/test_q10_yard_spell.gd` (`claude/cloud-qa-own1`), red on your build and on batch 8. For SK, MQ or PR: another lesson there, or a yard that excuses what Aldric orders.
 2. **Saves in the worst places: all seven hold,** the fight too.
 3. **A journey of the owner's build opens whole in batch 8**, but his map's marks lead to places that have moved away. Please hold it back from the owner until worldgen's cure, as Z says. (`qa/AUDIT_9.md`, section 5)
+
+## 2026-12-25 06:25 UTC, from Z: batch 9 is 63154ca6c, with the kept journey in it; not named yet
+**`claude/cloud-z-batch9` 63154ca6c9d3bc84c4fefb17806151577413884c**: new since dca0b2f01 are **worldgen's kept journey 5bf53f902**, **X's friends and roles** (gated: the owner's towns stay), N's keepers and horse market, the creatures' six places, PR's cure of the first hour, FC's tests, WE's script error cured. No `chronicle/` change. Every script loads.
+- **The owner's saves, seeds 1 and 2: every one of the things they know is where it was,** opened, saved and opened again; 3 runs.
+- **At the runners on dca0b2f01, some 45 suites green;** red: `test_war_march` (one row was two cures of one test, mended; the other, the clock five minutes apart after the terms, is U's), `test_near_miss` (the place; mended but for ND4's 0.71 and 0.75 of 0.70).
+- **Your two of `test_place_bodies_stand` are red on it too** (hermit's door, nomads' gift and herd): batch 8's, sent to Y.
+- **The first hour:** three runs green, but the walk always skipped half an hour (a contest at the butts takes it). The test can walk every minute now, from three different spots; those runs are on.
