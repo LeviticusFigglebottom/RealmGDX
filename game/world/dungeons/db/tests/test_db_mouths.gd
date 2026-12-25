@@ -304,8 +304,14 @@ func _walk(designs: Dictionary) -> void:
 		_ok(not _way_in(kept[0], kept[1], b3.volume, b3).is_empty(), "F4 planted: a stair with its floor out is caught")
 
 
+## What the key picks (the game's own rule) from `at`, looking along `fwd`, of a mouth said to be at `spot`.
+static func _picked(spot: Vector3, at: Vector3, fwd: Vector3) -> Dictionary:
+	return InteractPick.choose([{"id": "mouth", "pos": Vector3(spot.x, at.y, spot.z), "reach": SettlementEntrances.REACH_M, "fixed": true}], at, fwd)
+
+
 func _prompt(d: RegionDesign) -> void:
 	var bad: Array = []
+	var stood_off := 0
 	for e: Dictionary in d.entrances:
 		var m: Vector2 = e["mouth"]
 		var door: Vector3 = e.get("door", Vector3(m.x, float(e.y), m.y))
@@ -313,10 +319,15 @@ func _prompt(d: RegionDesign) -> void:
 			bad.append("%s: not at its mouth" % e.poi)
 		if String(SettlementEntrances.nearest(d.entrances, door).get("id", "")) != String(e.id):
 			bad.append("%s: not at the foot of its stair" % e.poi)
+		var inward := Vector3(-(e["out"] as Vector2).x, 0.0, -(e["out"] as Vector2).y)
+		if _picked(SettlementEntrances.spot(e, door), door, inward).is_empty():
+			bad.append("%s: the key finds nothing at the foot of its stair" % e.poi)
+		stood_off += 1 if _picked(Vector3(m.x, float(e.y), m.y), door, inward).is_empty() else 0
 		var o: Vector2 = e["out"]
 		var far := m + o * (SettlementEntrances.REACH_M + 0.5)
 		if not SettlementEntrances.nearest([e], Vector3(far.x, float(e.y), far.y)).is_empty():
 			bad.append("%s: from the road already" % e.poi)
+	_ok(stood_off > 0, "F5 planted: a mouth said to be at its forecourt only leaves him without a key at the foot of %d stairs" % stood_off)
 	_ok(bad.is_empty() and not d.entrances.is_empty(), "MO5 the prompt is at the mouth and at the foot of the stair, not on the road", str(bad) if not bad.is_empty() else "")
 
 

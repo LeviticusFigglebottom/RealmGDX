@@ -5,6 +5,7 @@ extends SceneTree
 ##   HO2  the free goal line at home names that village and the compass has its place; no goal breaks off in the middle of a sentence
 ##   HO3  the board's card has a notice from a village among its five; clicked, the journal, the goal and the compass lead there
 ##   HO4  on the road and in the village the free goal line knows where he is
+##   HO4c on the road to the village that called, neither line nor compass turns to one that lies nearer (seed 2 has such places)
 ##   HO4b in the village the line names one person, the compass leads there, and they begin of themselves; the counters have heard of it
 ##   HO5  whoever the notice names is met there and speaks of it
 ##   HO6  a day later another notice; a small errand taken is done by a word to somebody of a village, paid once, and saved (F5, F9)
@@ -118,6 +119,25 @@ func _all() -> void:
 	var who := String(HamletBook.goal(run)["who"])
 	var rec: Dictionary = ValleyHamlets.town(p.v, String(run["id"])).rec
 	var arr := Vector3(rec["arrival"].x, 0.0, rec["arrival"].y)
+	# from home to that village and round about: wherever another one lies nearer, the line and the compass keep to the one that called
+	var hero: Node3D = p.v.player_actor
+	var stood := hero.global_position
+	var others := 0
+	var turned: Array = []
+	var way: Vector2 = rec["pos"]
+	for k in range(4, 10):
+		for side: float in [-0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6]:
+			var q := way * float(k) / 10.0 + way.orthogonal() * side
+			if q.length() < ValleyHamlets.HOME_M or q.length() > way.length() or q.distance_to(way) < 200.0:
+				continue
+			hero.global_position = Vector3(q.x, stood.y, q.y)
+			others += int(String(ValleyHamlets._by_nearness(p.v, q)[0].rec["hamlet_id"]) != String(run["id"]))
+			var says := ValleyHamlets.free_goal(p.v)
+			var to := ValleyHamlets.free_point(p.v, says)
+			if not says.contains(village) or Vector2(to.x, to.z).distance_to(way) > float(rec["radius"]):
+				turned.append("(%.0f, %.0f) %s" % [q.x, q.y, says])
+	hero.global_position = stood
+	_gate("HO4c", turned.is_empty(), "%s keeps the line on the road, also at the %d places where another is nearer" % [village, others], "%d turned: %s" % [turned.size(), str(turned.slice(0, 3))])
 	await p.travel(arr * 0.6, 20.0, 400.0)
 	var road := ValleyHamlets.free_goal(p.v)
 	var road_at := ValleyHamlets.free_point(p.v, road)

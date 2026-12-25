@@ -61,7 +61,7 @@
  "jobs": [
   {
    "id": "lamp",
-   "deep": 1,
+   "deep": 3,
    "from_day": 0,
    "door": "barrow",
    "goal": "lamp",
@@ -111,7 +111,7 @@
   },
   {
    "id": "map",
-   "deep": 2,
+   "deep": 3,
    "from_day": 0,
    "door": "vault",
    "goal": "been",

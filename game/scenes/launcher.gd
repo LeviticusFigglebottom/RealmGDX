@@ -484,7 +484,7 @@ func run_boot_check() -> Dictionary:
 		for rec: Dictionary in input_binder.actions_ordered:
 			if InputMap.has_action(StringName(String(rec["id"]))):
 				mapped_n += 1
-	var input_ok := actions_n == 133 and mapped_n == 133
+	var input_ok := actions_n > 0 and actions_n == actions_in_data() and mapped_n == actions_n
 
 	var prefs_n := prefs_store.pref_count() if prefs_store != null else 0
 	var prefs_want := prefs_in_data()
@@ -529,6 +529,13 @@ func run_boot_check() -> Dictionary:
 	])
 	boot_checked.emit(report)
 	return report
+
+
+## How many key actions data/input/actions.json holds. As with the settings below: three new keys made a written 133 fail the boot
+## check of a whole game (25 December 2026).
+static func actions_in_data() -> int:
+	var doc: Variant = DataRoot.load_json("input/actions.json")
+	return ((doc as Dictionary).get("actions", []) as Array).size() if doc is Dictionary else 0
 
 
 ## How many client prefs data/config/client_prefs.json holds, in all and by scope. The store is checked against the
@@ -1108,7 +1115,8 @@ func _build_then_calm(job: Callable) -> void:
 
 
 ## Behind the card: waits until the plants and houses the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S and
-## HOUSES_WAIT_S), so the card never lifts off bare ground or on half a town.
+## HOUSES_WAIT_S), so the card never lifts off bare ground or on half a town. Each frame of the wait builds one more piece of the
+## player's pages, which otherwise stop his first ride; the card never waits for them.
 func _ground_grown() -> void:
 	var w: Variant = active_world.get(&"world") if active_world != null and is_instance_valid(active_world) else null
 	var who: Variant = active_world.get(&"player_actor") if w is ValleyWorld else null
@@ -1121,7 +1129,15 @@ func _ground_grown() -> void:
 		if plants and (w as ValleyWorld).houses_stand(at):
 			return
 		loading_veil().call(&"tell", (w as ValleyWorld).houses_words(at))
+		_page_behind_card()
 		await get_tree().process_frame
+
+
+func _page_behind_card() -> void:
+	var hud: Variant = active_world.get(&"hud_orchestrator") if is_instance_valid(active_world) else null
+	var host: Variant = (hud as Object).get(&"screens_host") if is_instance_valid(hud) else null
+	if host is PlayerScreensHost:
+		(host as PlayerScreensHost).build_one_more()
 
 
 ## FlagonDoor's hand-off (deferred): through the door behind the card.

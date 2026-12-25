@@ -636,7 +636,7 @@ func open_inn_card(pt: Dictionary) -> Dictionary:
 	var res := _card.present(_with_material({"title": word("bed_title"), "subtitle": place_name(rec),
 		"body": (word("bed_body") % keeper) if keeper != "" else word("bed_body_anon"),
 		"facts": [{"k": word("fact_night"), "v": word("money") % rate}, {"k": word("fact_purse"), "v": word("money") % sf.coin_of(_slot())}],
-		"choices": [
+		"choices": TownEvening.door_rows(host, String((pt["service"] as Dictionary).get("building", ""))) + [      # lane N: who sits there, and the house's own counter
 			{"id": "sleep", "text": word("sleep"), "enabled": sf.coin_of(_slot()) >= rate,
 				"hint": word("sleep_hint")},
 			{"id": "chest", "text": word("chest"), "enabled": host != null and host.get(&"valley_gear") is ValleyGear, "hint": word("chest_hint")},
@@ -684,6 +684,10 @@ func _on_choice(id: String) -> void:
 	if id == "sleep":
 		close_card()
 		rest_here(pt)
+		return
+	if id.begins_with(TownEvening.PART + ":"):
+		close_card()
+		TownEvening.from_door(host, String((pt["service"] as Dictionary).get("building", "")), id)
 		return
 	var op := id.get_slice(":", 0)
 	var good := id.get_slice(":", 1)

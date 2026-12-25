@@ -4,6 +4,8 @@ extends SceneTree
 ##   BT1  the hero stands and loses: the bout ends the moment he is down, Aldric steps back, he gets up whole and is let be
 ##   BT2  a cut at Aldric after it starts no new bout and hurts nobody; asking does
 ##   BT3  a bout nobody wins ends by the clock; one the hero walks away from ends too
+##   BT4  while a lesson on the straw men is open, a shot that strikes him is no assault: he steps out of the line, and goes back
+##        to his post when it is learnt (planted: without a lesson the third cut calls the watch)
 ##   GD1  a whole bout's ten blows on a heater held to them cost at most 15 health, and stamina; the same on each shield
 ##   GD2  the sword alone lets more through than any shield; no guard takes them all
 ##   GD3  a guard with no stamina left breaks; a shield slung on the back stops nothing
@@ -58,6 +60,7 @@ func _run() -> void:
 	ce.set_duelist_present(true)
 	await _guards()
 	await _bouts()
+	await _pupil()
 	_names()
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
@@ -233,6 +236,47 @@ func _bouts() -> void:
 			break
 		await physics_frame
 	_ok("BT3", off > 5.0 and (_aldric()["pos"] as Vector3).distance_to(_aldric()["home_pos"]) < 1.5, "and Ser Aldric walks back to his post (%.0f m off when it ended, %.1f m now)" % [off, (_aldric()["pos"] as Vector3).distance_to(_aldric()["home_pos"])])
+
+
+## Four shots along one line at Ser Aldric at his post: {watch: how often he called it, said, off: metres out of the line}.
+func _shots(pupil: bool) -> Dictionary:
+	var f := _aldric()
+	f["pos"] = f["home_pos"]
+	f["state"] = "idle"
+	f.erase("strays")
+	f.erase("aside_at")
+	ce.pupil_fn = func() -> bool: return pupil
+	var out := {"watch": 0, "said": []}
+	var hear := func(t: String, w: bool) -> void:
+		out["watch"] = int(out["watch"]) + int(w)
+		(out["said"] as Array).append(t)
+	ce.duelist_said.connect(hear)
+	var dir := Vector3(0.6, 0.0, 0.8)
+	for _i in 4:
+		if (Vector3((f["pos"] as Vector3) - (f["home_pos"] as Vector3)).cross(dir)).length() < 0.6:      # the shot flies where he stood
+			ce._apply_damage_to_target(f, {"raw_damage": 20.0, "source": "arrow", "hit_stop_ms": 0, "hit_dir": dir, "attacker_slot": lv.local_slot})
+		await _phys(60 * 2)
+	ce.duelist_said.disconnect(hear)
+	var gone := (f["pos"] as Vector3) - (f["home_pos"] as Vector3)
+	gone.y = 0.0
+	out["off"] = gone.cross(dir).length()
+	return out
+
+
+func _pupil() -> void:
+	var asks := ce.pupil_fn.is_valid()
+	var was := ce.pupil_fn
+	var planted := await _shots(false)
+	var got := await _shots(true)
+	ce.pupil_fn = func() -> bool: return false
+	for _k in 60 * 10:
+		if (_aldric()["pos"] as Vector3).distance_to(_aldric()["home_pos"]) < 1.2:
+			break
+		await physics_frame
+	var home := (_aldric()["pos"] as Vector3).distance_to(_aldric()["home_pos"])
+	ce.pupil_fn = was
+	_ok("BT4", asks and int(got["watch"]) == 0 and (got["said"] as Array).size() == 1 and float(got["off"]) > 2.0 and home < 1.2 and int(planted["watch"]) == 1,
+		"a shot of the lesson at him: %s; back at his post %.1f m; planted, no lesson: %s" % [got, home, planted])
 
 
 ## BLOWS of BLOW on the raised guard, one at a time with the wind back: {lost, stamina, results}.

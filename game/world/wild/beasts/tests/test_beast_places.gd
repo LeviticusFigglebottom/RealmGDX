@@ -11,6 +11,7 @@ extends SceneTree
 ##   BP6  through a day and night they come and go: nobody leaps, all but the stay-at-homes are gone at some hour and all are back at
 ##        another, each clip it asks for is one the beast has; no young where the season has none
 ##   BP11 a den whose own words name what it lies under lies under that
+##   BP12 the hill the bones lie in comes out of the land: its back in the rising ground, earth against it on the flat
 ##   BP14 who lives there is drawn there, wherever in the world the den stands
 ##   BP7  whoever goes out of sight does so at the end of a way
 ## Run: godot --headless --path game --script res://world/wild/beasts/tests/test_beast_places.gd
@@ -28,6 +29,7 @@ func _initialize() -> void:
 		_place(id)
 	_shades()
 	_told()
+	_out_of_the_land()
 	await _drawn_at_home()
 	print("BEAST PLACES: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAIL", _ok, _bad])
 	quit(0 if _bad == 0 else 1)
@@ -173,6 +175,48 @@ func _told() -> void:
 	_gate("BP11", wrong.is_empty() and left_alone > 0, "a den whose words name what it lies under lies under that (planted: with no word of it the seed decides)", "%s; %d otherwise without" % [str(wrong), left_alone])
 
 
+## The hill of the fossil bed comes out of the land: laid with its back to the higher ground whichever way that lies; on flat ground earth
+## lies against its back.
+func _out_of_the_land() -> void:
+	var wrong: Array[String] = []
+	var other := 0
+	for k in 8:
+		var a := TAU * k / 8.0 + 0.2
+		var t := Slope.new(Vector2(cos(a), sin(a)))
+		for kind: String in ["fossil_bed", "termite_cathedral"]:      # theme-lint: ok (ids of data/surfacing/bodies/cr.json)
+			var lie := PoiBody.site(t, kind, {"pos": Vector3(0, 0, 0)})
+			var back: Vector2 = PoiBody.turn(Vector2(0, -1), float(lie["yaw"]))
+			if back.dot(t.up) < 0.7:
+				if kind == "fossil_bed":                      # theme-lint: ok (an id)
+					wrong.append("%d: %.2f" % [k, back.dot(t.up)])
+				else:
+					other += 1
+	var steps: Array[String] = []
+	for p in 4:
+		var made := BeastPlaces.grow("fossil_bed", 7 + p * 40, _hill, {"plan": p})      # theme-lint: ok (an id)
+		var best := 0.0
+		for x: float in [-6.0, -5.0, -4.0, -3.0, 3.0, 4.0, 5.0, 6.0]:
+			best = maxf(best, _floor_at(made["faces"], x, -11.6) - _hill(x, -11.6))
+		if best < 0.9:
+			steps.append("%d: %.1f" % [p, best])
+	# No hill is open at the top: over the middle of each rock one stands on its uppermost bed.
+	var open: Array[String] = []
+	for key in 24:
+		var made := BeastPlaces.grow("fossil_bed", key, _hill, {"plan": posmod(key, 4)})      # theme-lint: ok (an id)
+		var c: Vector3 = (made["solids"][0] as Array)[0]
+		var up := c.y - _hill(c.x, c.z)                    # its wall's middle: 0.45 of its height
+		if _floor_at(made["faces"], c.x, c.z) - _hill(c.x, c.z) < up * 1.9:
+			open.append("%d: %.1f of %.1f" % [key, _floor_at(made["faces"], c.x, c.z) - _hill(c.x, c.z), up / 0.45])
+		var dig: Vector3 = made["hooks"]["dig"]                 # and nothing stands before what lies in the rock
+		var to := signf((made["hooks"]["pray"] as Vector3).x - dig.x)
+		for i in 7:
+			var x := dig.x + to * float(i) * 0.9
+			if _floor_at(made["faces"], x, dig.z - 2.1) - _hill(x, dig.z - 2.1) > 0.7:
+				open.append("%d: earth before the bones" % key)
+				break
+	_gate("BP12", wrong.is_empty() and steps.is_empty() and open.is_empty() and other > 0, "the fossil hill has its back in the rising ground, and earth lies against it behind (planted: a place that does not ask lies otherwise)", "%s %s %s; %d of 8" % [str(wrong), str(steps), str(open), other])
+
+
 ## Who lives there is drawn there: the den stands somewhere in the world and is turned, and its beasts are told places in the world.
 func _drawn_at_home() -> void:
 	var den := Node3D.new()
@@ -191,6 +235,14 @@ func _drawn_at_home() -> void:
 	var at_zero := is_instance_valid(home._si) and home._si.global_transform.is_equal_approx(Transform3D.IDENTITY)
 	_gate("BP14", at_zero and moved.global_transform.is_equal_approx(Transform3D.IDENTITY) and not plain.global_transform.is_equal_approx(Transform3D.IDENTITY), "its beasts are drawn where the den stands (planted: hung under the den, they were drawn twice as far out)")
 	den.queue_free()
+
+
+class Slope extends WildPlaces.Terrain:
+	var up: Vector2
+	func _init(p_up: Vector2) -> void:
+		up = p_up
+	func height(x: float, z: float) -> float:
+		return up.dot(Vector2(x, z)) * 0.08
 
 
 static func _nests(v: Variant) -> Array:

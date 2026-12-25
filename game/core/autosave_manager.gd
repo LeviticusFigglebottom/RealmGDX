@@ -713,6 +713,55 @@ func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
 var _job: Dictionary = {}
 var _task := -1
 static var _at_work: Array[AutosaveManager] = []
+var _waiting: Array[Dictionary] = []           # quick saves read off while another save is written: after it, in their order
+
+
+## A quick save behind play: `session` is read off now, whole, and written to `path` on a worker, after the save at work if there is one.
+## `after` (static: the worker calls it) has the last word on the written file; `done` is told the result, on the main thread and once
+## the file is on the disk. Asked again while an earlier one still waits, the later moment takes its place and both are told of it.
+func save_behind(session: GameSession, path: String, opts: Dictionary, chron_tmp: String, after: Callable, done: Callable) -> Dictionary:
+	var taken := session.take_for_save(chron_tmp, opts, true)
+	if not bool(taken.get("ok", false)):
+		return taken
+	SaveGame.spec_of("PLYR")                    # the tables are made here, not by two threads at once
+	var told: Array[Callable] = [done]
+	for older: Dictionary in _waiting:
+		told = (older["told"] as Array[Callable]) + told
+		_drop_taken(older)
+	_waiting.clear()
+	_waiting.append({"quick": true, "path": path, "opts": opts, "taken": taken, "after": after, "told": told})
+	if _task < 0:
+		_next_waiting()
+	return {"ok": true, "code": "", "started": true, "error": ""}
+
+
+## Whether a quick save is being written or waits to be.
+func is_saving_quick() -> bool:
+	return not _waiting.is_empty() or (_task >= 0 and _job.has("quick"))
+
+
+func _next_waiting() -> void:
+	if _waiting.is_empty():
+		return
+	_job = _waiting.pop_front()
+	_in_flight = true
+	if not _at_work.has(self):
+		_at_work.append(self)
+	_task = WorkerThreadPool.add_task(_write_quick.bind(_job), true, "quick save")      # before the scenery: F9 and quitting wait for it
+
+
+func _write_quick(job: Dictionary) -> void:
+	var taken: Dictionary = job["taken"]
+	job.erase("taken")                         # the copy of the whole session goes as soon as it is in the file's words
+	var r := GameSession.write_taken(String(job["path"]), taken, job["opts"])
+	var after: Callable = job["after"]
+	job["result"] = after.call(r) if bool(r.get("ok", false)) and after.is_valid() else r
+
+
+static func _drop_taken(job: Dictionary) -> void:
+	var left: Dictionary = job.get("taken", {})
+	if left.has("chronicle_file"):
+		DirAccess.remove_absolute(String(left["chronicle_file"]))
 
 
 ## True when no save is being written behind play. Finishes one that is done (the signals, the history): once a tick.
@@ -722,7 +771,7 @@ func poll() -> bool:
 	if not WorkerThreadPool.is_task_completed(_task):
 		return false
 	settle()
-	return true
+	return _task < 0
 
 
 ## Waits for the save being written behind play, if there is one.
@@ -734,7 +783,14 @@ func settle() -> void:
 	_at_work.erase(self)
 	var job := _job
 	_job = {}
-	_finish_job(job)
+	if job.has("quick"):
+		_in_flight = false
+		for told: Callable in job["told"]:
+			if told.is_valid():
+				told.call(job["result"])
+	else:
+		_finish_job(job)
+	_next_waiting()
 
 
 static func settle_all() -> void:
@@ -781,7 +837,8 @@ func _finish_job(job: Dictionary) -> Dictionary:
 			"trigger": trigger,
 		}
 
-	_clean_stray_tmps(String(job["wdir"]))
+	if _waiting.is_empty():                     # (a quick save that waits has its Chronicle beside it as such a file)
+		_clean_stray_tmps(String(job["wdir"]))
 	_last_save_s = _clock_s
 	_has_saved_once = true
 
