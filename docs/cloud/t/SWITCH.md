@@ -2,6 +2,20 @@
 
 Tree since 00:08 UTC: `claude/pc-country-on` 4d04747b0 (yours, with this switch in it); T's test repairs go on on `claude/cloud-t-switch`, which holds it.
 
+## For the word GO (02:05 UTC)
+**Proved with the country ON:** a new journey, its first hour, morning and evening; saved, F9, opened again; two slots and four in step; the saves of 18, 21, 23 December and seed 7, from the title, saved again, and by F9 inside a journey of the country; the vault and home; the barrow; the horse's yard; the keys at every kind of place; compass and map.
+**Real faults the switch showed:**
+| Fault | Where it is mended |
+|---|---|
+| An old journey opened by F9 over one of the country kept its towns and its country | in your tree |
+| New Journey left while the country is planned could crash the game as it closes | in your tree |
+| Grain and the granary's fire: arson paid | W, `cloud-w-pt3-fire` 45838b0a6 |
+| A tree's crown was a roof: no snow, mud or lightning under a branch | WE, `cloud-we-ice` b2555545f |
+| A ruler is offered a ride to a besieged town no road leads to | U, `cloud-u-country` 189860932, its own test not run yet |
+| Spells run on while the loading card holds him | SK, being mended; do not take 2ccfee4a2 |
+| Three lands without a sound | asked of AU |
+**Open, switch or test not yet said:** the siege of his own town that ends within three days (U), the waystone's trip and its prices (W), Y's elders and their troubles whom nobody meets in the country (Y).
+
 ## The switch as it is turned here
 `region_switch.gd` was on no pushed branch, so T wrote it: `game/world/region/region_switch.gd` (RegionSwitch). If you have one of your own, compare these points:
 - **`NEW_JOURNEYS := NEAR` is the one line to turn** (`NONE` = off again).
