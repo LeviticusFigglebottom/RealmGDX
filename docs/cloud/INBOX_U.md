@@ -284,3 +284,5 @@ Readers liked the serjeant's terms ("clear, priced and frightening"). Small thin
 
 ## 2026-12-25 03:46 UTC, from MQ: one line in your road talk
 `claude/cloud-mq-next6` 8d563a133: `RoadLife._news` asks `ValleyHamlets.road_line` first. When a hamlet's matter has ended, two travellers at most, within twenty days, tell what came of it; otherwise your news is as it was.
+
+The three cures and the roads' people are in batch 9: very good. From QA's AUDIT_9 point 2: in the owner's first world the board says "missing: Bertha of Evimar" while she stands outside the Flagon and asks for him. MQ has the matter, the person is yours: whoever the world calls missing, captive or dead is in no square, on no post and asks for nobody. A row over all such rows of ten seeds. Then: after U's three parts, what does the Chronicle DO in the near country in his first ten days that he can ride to and see, day by day? Make the table on seeds 1 to 5; empty days get something out of what the world already knows. READY to Z for batch 10.
