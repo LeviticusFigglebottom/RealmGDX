@@ -32,3 +32,6 @@ SCRIPT ERROR: Invalid access to property or key 'design' on a base object of typ
 SCRIPT ERROR: Invalid access to property or key 'landscape' on a base object of type 'previously freed'.
 HEALTH AND MINUTE: FAIL (6 checks, 1 failed)
 ```
+
+## Notes
+- test_health_and_minute on 5088f937: **HM6, the cure's own row, is green. HM3 is red: saved beaten and loaded, he is up with 25 health where the row wants 40** (the save's 23 is kept as it should be); the plant's run, under way, will say whether the cure brought that. The two SCRIPT ERRORs are the map's: chart_ground.gd:302 and 303, _draw_trees, reads the valley's landscape after a load has freed that valley. claude/prod-ui-country-map 0acb6255 ('a map sheet stops when its valley goes') was written against that. test_defeat_frame: DF3 is a time (cpu 136 ms, 100 allowed) with two games beside; once more alone.
