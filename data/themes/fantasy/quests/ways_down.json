@@ -96,7 +96,8 @@
    "go": "find the brass lamp in Hollowbone Barrow, south of town, under the crag.",
    "below": {
     "prompt": "[@interact] Take up the brass lamp",
-    "text": "The lamp stands upright on the floor, with a dent in its side and the wick trimmed for a long wait. A rope hangs beside it. The end of the rope is not frayed. It was cut, in one pull. Somebody has scratched four strokes into the wall, one for each day, and has begun a fifth."
+    "text": "The lamp stands upright on the floor, with a dent in its side and the wick trimmed for a long wait. A rope hangs beside it. The end of the rope is not frayed. It was cut, in one pull. Somebody has scratched four strokes into the wall, one for each day, and has begun a fifth.",
+    "seen": "You lift the lamp. In the dark behind you something small says one word, and something else answers."
    },
    "back": {
     "title": "A Brass Lamp",
@@ -117,7 +118,7 @@
      "body": "{mate} has sat by the arch so long that the grass lies flat. \"You're going for {lost}'s lamp. I'm one of the two who came up.\" The palms of both hands are skinned. \"You'll find the rope down there. I'd sooner you had it from me.\"",
      "bodies": [
       {"if": {"said": "mate:hear", "state": "found"}, "text": "{mate} looks at the lamp, and gets up, and sits down again. You say that there were four strokes on the wall. \"Four,\" says {mate}. \"He never called out. We thought that meant something.\" It is some time before anybody says anything else. \"You'll tell her what you like. I would.\""},
-      {"if": {"said": "mate:hear"}, "text": "\"That's all of it,\" says {mate}. \"There are goblins in the first rooms. They don't like a light held high.\""},
+      {"if": {"said": "mate:hear"}, "text": "\"That's all of it,\" says {mate}. \"There are goblins in the first rooms. They don't like a light in anybody's hand but theirs.\""},
       {"if": {"said": "mate:pass"}, "text": "{mate} moves over to let you by, though there is plenty of room."},
       {"if": {"state": "found"}, "text": "{mate} looks at the lamp and not at you. \"Upright?\" You nod. \"Then you've seen the rope,\" says {mate}. \"I'd like to tell you about it before you tell her.\""}
      ],
@@ -127,11 +128,11 @@
      ]
     },
     {
-     "id": "her_cut", "ends": ["cut"], "at": [-19.0, 4.5], "holds": "lantern",
+     "id": "her_cut", "ends": ["cut"], "at": [-19.0, 4.5], "hours": [17, 23], "holds": "lantern",
      "look": {"role": "commoner", "sex": "f", "wealth": "poor", "age_band": "adult"},
      "prompt": "[@interact] Speak with {who}",
      "title": "A Light in the Lane",
-     "body": "{who} has lit the brass lamp and stands holding it, although it isn't dark. \"They came along like lambs. {mate} even held the gate.\" She turns the lamp until the dent faces her. \"I thought I'd feel something. I feel that it's a good lamp.\""
+     "body": "{who} has lit the brass lamp and stands with it at the side of the lane, where somebody coming home late would see it. \"They came along like lambs. {mate} even held the gate.\" She turns the lamp until the dent faces her. \"I thought I'd feel something. I feel that it's a good lamp.\""
     },
     {
      "id": "mother", "ends": ["cut"], "after": "next", "at": [1.6, 12.6], "hours": [7, 22], "days": 3,
@@ -146,11 +147,11 @@
      ]
     },
     {
-     "id": "her_fetched", "ends": ["fetched"], "at": [-19.0, 4.5], "holds": "lantern",
+     "id": "her_fetched", "ends": ["fetched"], "at": [-19.0, 4.5], "hours": [17, 23], "holds": "lantern",
      "look": {"role": "commoner", "sex": "f", "wealth": "poor", "age_band": "adult"},
      "prompt": "[@interact] Speak with {who}",
      "title": "A Light in the Lane",
-     "body": "{who} is measuring her rope along the wall, arm by arm, with the brass lamp lit beside her. \"Forty ells. It'll hold four. I asked three people, and then I hung the neighbour from it.\" She begins again from the other end. \"They didn't say a word, in there. {mate} just moved over on the bench.\"",
+     "body": "{who} is measuring her rope along the wall, arm by arm, with the brass lamp hung over her elbow, lit. \"Forty ells. It'll hold four. I asked three people, and then I hung the neighbour from it.\" She begins again from the other end. \"They didn't say a word, in there. {mate} just moved over on the bench.\"",
      "bodies": [{"if": {"next": true}, "text": "{who} has earth up to the elbows. \"They dug it as well. I didn't ask them to.\" The lamp stands on her step, and it is lit. \"I don't forgive them. {mate} asked. I said, come on Thursday, there's the roof.\""}]
     },
     {
@@ -161,7 +162,7 @@
      "body": "{mate} has earth on both boots and a loaf that somebody has given him. He doesn't seem to know what to do with it. \"She went in front, with the lamp. All the way down and all the way up.\" Two people cross the road so as not to pass him. \"That's fair,\" he says. \"You could have said less, you know. It would have been the lock-up. That's only walls.\""
     },
     {
-     "id": "her_worn", "ends": ["worn"], "at": [-19.0, 4.5], "holds": "lantern",
+     "id": "her_worn", "ends": ["worn"], "at": [-19.0, 4.5], "hours": [17, 23], "holds": "lantern",
      "look": {"role": "commoner", "sex": "f", "wealth": "poor", "age_band": "adult"},
      "prompt": "[@interact] Speak with {who}",
      "title": "A Light in the Lane",
@@ -179,7 +180,7 @@
      ]
     },
     {
-     "id": "her_alone", "ends": ["alone"], "at": [-19.0, 4.5], "holds": "lantern",
+     "id": "her_alone", "ends": ["alone"], "at": [-19.0, 4.5], "hours": [7, 23], "holds": "lantern",
      "look": {"role": "commoner", "sex": "f", "wealth": "poor", "age_band": "adult"},
      "prompt": "[@interact] Speak with {who}",
      "title": "She Went Herself",

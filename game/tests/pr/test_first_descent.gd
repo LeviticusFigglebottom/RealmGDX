@@ -115,7 +115,7 @@ func _to(s: S, state: String, heard := false) -> S:
 	return s
 
 
-func _ids(s: S, hour := 12.0) -> Array:
+func _ids(s: S, hour := 18.0) -> Array:
 	return WaysDown.folk(s, 0, hour).map(func(f: Dictionary) -> String: return String(f["id"]))
 
 
@@ -129,6 +129,9 @@ func _waits() -> void:
 	var near: Array = said.map(func(x: Array) -> bool: return not x.is_empty() and not _bare(str(x)))
 	u.check(near == [true, true, true] and str(said[0]).contains("the day after tomorrow") and str(said[1]).contains("noon tomorrow") and str(said[2]).contains("noon today"),
 		"FD01 the notice says until when, and it comes nearer", said)
+	s = _at(_fresh(), 1, 16)
+	var left: Array = WaysDown.notices(s, 0).map(func(x: Dictionary) -> int: return int(x["days_said"]))
+	u.check(left == [2, -1], "FD01 nobody says a day is left where it is two, or where there is no day at all", left)
 	for was: String in ["", "heard", "taken", "refused"]:
 		s = _to(_fresh(), was)
 		_at(s, 3, 11)
@@ -186,9 +189,10 @@ func _ends() -> void:
 		var again := WaysDown.overdue(s, 0, deep)
 		var night := _ids(s, 23.5)
 		var words := str([r, next]) + "".join(PackedStringArray((_job()["folk"] as Array).map(func(f: Dictionary) -> String: return WaysDown.folk_body(s, 0, "lamp", String(f["id"])))))
+		var noon := _ids(s, 12.0)
 		_at(s, 9, 12)
 		u.check(bool(r["ok"]) and int(r["pay"]) == 24 and evening == [c[2]] and same.is_empty() and before == [c[2]] and next.size() == 1 and String(next[0]["toast"]) != "" and after == [c[2], c[3]]
-			and again.is_empty() and night == [c[2]] and _ids(s) == [c[2]] and not _bare(words), "FD04 the end '%s' is there that evening and goes on the next day" % c[1], [evening, same, before, next, after, _ids(s)])
+			and again.is_empty() and night.is_empty() and noon == [c[3]] and _ids(s) == [c[2]] and not _bare(words), "FD04 the end '%s' is there that evening and goes on the next day" % c[1], [evening, same, before, next, after, _ids(s)])
 	u.check(_ids(_to(_fresh(), "heard")).is_empty() and _ids(_to(_fresh(), "taken")) == ["mate"], "FD04 the man sits at the arch for him who goes there", _ids(_to(_fresh(), "taken")))
 
 
@@ -217,6 +221,8 @@ func _talk() -> void:
 			out.append(WaysDown.town_line(s, 0, npc))
 		return out.filter(func(t: String) -> bool: return t != "")
 	var one: Array = day.call()
+	_at(s, 3, 8)
+	var early: Array = day.call()
 	_at(s, 3, 10)
 	WaysDown.overdue(s, 0, deep)
 	var two: Array = day.call()
@@ -226,7 +232,7 @@ func _talk() -> void:
 	for t: String in one:
 		uniq[t] = true
 	var news: Array = _job()["ends"]["worn"]["next"]["town"]
-	u.check(one.size() == 3 and uniq.size() == 3 and two.size() == 3 and String(two[0]) == WaysDown.say(s, "lamp", news[0]) and later.size() == 1, "FD06 three speak of it at first, each something else", [one, two, later])
+	u.check(one.size() == 3 and uniq.size() == 3 and early.size() == 3 and two.size() == 3 and String(two[0]) == WaysDown.say(s, "lamp", news[0]) and later.size() == 1, "FD06 three speak of it at first, each something else", [one, two, later])
 
 
 func _rail() -> void:
@@ -250,6 +256,13 @@ func _rail() -> void:
 			bad.append([k, w])
 		said[w] = true
 	u.check(bad.is_empty() and said.size() == 6, "FD07 the rail has a word for every state", [bad, said.keys()])
+	bad.clear()
+	for k: String in ["cut", "fetched", "worn"]:            # and it goes on having one when the next day has come
+		WaysDown.overdue(_at(states[k], 3, 13), 0, deep)
+		var w := TownSights.below_words(states[k], 0, row["below"])
+		if WaysDown.seen_state(states[k], 0, "lamp") != k + ":next" or w == "" or _bare(w):
+			bad.append([k, w])
+	u.check(bad.is_empty(), "FD07 and the day after", bad)
 	var s := _fresh()
 	var rec := TownSights.record(s, 0)
 	var tied := bool(TownSights.take(s, 0, "tie", 0)["ok"])

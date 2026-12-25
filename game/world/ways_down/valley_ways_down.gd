@@ -24,9 +24,12 @@ const ASK := "below:ask"
 const ASK_DEEP := 2
 const LAMP_REACH_M := 2.2
 const LAMP_META := &"ways_down_lamp"
+const SEEN_N := 2
+const SEEN_WAY_M := 21.0           # less than a body's leash by the way it goes (DungeonBestiary.LEASH_M): further off it gives up at once
 const LAMP_ALONG := 0.4            # how far along the way from the stair to the hero's room the lamp stands
 
 var last_text := ""                # the last words a card or the dark told him (tests read it)
+var seen: Array[String] = []       # who saw the light he took up below (their ids, DungeonBestiary)
 var _poll_t := 0.0
 var _card: InteractionCardPresenter = null
 var _lv_ref: WeakRef = null
@@ -388,6 +391,9 @@ static func below_use(lv: LivingValley) -> bool:
 	if below_prompt(lv) != "":
 		var self_w := of(lv)
 		self_w.last_text = WaysDown.take_up(s, slot, "lamp")
+		self_w.seen = seen_by(lv, slot)
+		if not self_w.seen.is_empty():
+			self_w.last_text += " " + WaysDown.say(s, "lamp", String((WaysDown.job("lamp")["below"] as Dictionary).get("seen", "")))
 		self_w._show_lamp(lv, false)
 		WaysDown.write_journal(s, slot)
 		lv.hud.show_toast(self_w.last_text, 9.0)
@@ -396,6 +402,30 @@ static func below_use(lv: LivingValley) -> bool:
 		WaysDown.been(s, slot, "stone")
 		WaysDown.write_journal(s, slot)
 	return false
+
+
+## Who takes up a light down there is seen by it: the nearest who live in the rooms about (never the lord of the place or his
+## leaders, who keep to their halls), SEEN_N at most and no further off than SEEN_WAY_M by the way they must go, come for him.
+## Their ids ([] = nobody was near).
+static func seen_by(lv: LivingValley, slot: int) -> Array[String]:
+	var out: Array[String] = []
+	var b: DungeonBestiary = lv.world.dungeon_bestiary
+	if b == null or b.paths == null:
+		return out
+	var at := b.world_to_cell(lv.player_actor.global_position)
+	var near: Array = []
+	for rec: Dictionary in b.occupants:
+		if not bool(rec.alive) or bool(rec.get("dormant", false)) or bool(rec.get("lurk", false)) or bool(rec.get("leads", false)) or rec.has("db_boss") or rec.has("post") \
+				or (rec.cell as Vector3).distance_to(at) * DungeonBestiary.S > SEEN_WAY_M:
+			continue
+		var way := b.paths.way(rec.cell, at)
+		if not way.is_empty() and way[-1].distance_to(at) * DungeonBestiary.S < 2.0 and DungeonPaths.length_of(way) * DungeonBestiary.S <= SEEN_WAY_M:
+			near.append([DungeonPaths.length_of(way), String(rec.id), rec])
+	near.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0] if x[0] != y[0] else x[1] < y[1])
+	for n: Array in near.slice(0, SEEN_N):
+		(n[2] as Dictionary)["called_slot"] = slot
+		out.append(String(n[1]))
+	return out
 
 
 func _show_lamp(lv: LivingValley, on: bool) -> void:
@@ -421,7 +451,11 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 	if opening:
 		var t := WaysDown.town_line(s, _slot(lv), npc)
 		if t != "":
-			(out["lines"] as Array).append({"who": npc, "text": t, "kind": "town"})
+			var at := 0                                       # said first, straight after the greeting: it is what he is known for today
+			for i in (out["lines"] as Array).size():
+				if String((out["lines"][i] as Dictionary).get("kind", "")) == "greet":
+					at = i + 1
+			(out["lines"] as Array).insert(at, {"who": npc, "text": t, "kind": "town"})
 	if TownWorld.deep_of(s) >= ASK_DEEP:
 		out["menu"] = _with_ask(out.get("menu", []), (WaysDown.state(s, _slot(lv))["known"] as Array).size() > 0)
 	return out

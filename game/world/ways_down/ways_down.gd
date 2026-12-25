@@ -302,6 +302,7 @@ static func overdue(session: Object, slot: int, deep: int) -> Array:
 		if not next.is_empty() and not bool(run.get("next", false)) and now >= (int(run["day"]) + int(next["days"])) * TICKS_PER_DAY + int(next["hour"]) * 60:
 			run["next"] = true
 			run["told"] = 0
+			state(session, slot)["told_by"] = []            # news again: whoever spoke of it this morning has more to say
 			out_.append(_news(session, id, next))
 	return out_
 
@@ -441,6 +442,7 @@ static func notices(session: Object, slot: int) -> Array:
 		var s := job_state(session, slot, id)
 		rows.append({"quest_id": quest_id(id), "source": "below", "title": say(session, id, String(n["title"]), slot), "offer": say(session, id, String(n["text"]), slot),
 			"objective": say(session, id, String(n["objective"])), "clock": word("clock_taken") if s != "" else word("clock_self" if job(id).has("self") else "clock", args_of(session, id, slot)), "days_remaining": 1, "stage": "simmer",
+			"days_said": int(args_of(session, id, slot)["days"]) if job(id).has("self") else -1,         # the board's order goes by days_remaining; nobody may say of these "there's a day left"
 			"settlement_id": sid, "settlement_name": String(session.call(&"settlement_name", sid)), "local": true, "accepted": s != ""})
 	return rows
 

@@ -706,6 +706,8 @@ func go_down() -> void:
 	p.log_row("up", "below %d s, in dungeon %s" % [(Time.get_ticks_msec() - t0) / 1000, str(v._in_dungeon)], "key")
 	await p.idle(2.5)
 	await close()
+	if not v._in_dungeon and WaysDown.job_state(v.session, v.local_slot, "lamp") == "found":
+		await folk_round(v.world.barrow_pos, 25.0)      # who sat there as he went in sees him come up
 	if bool(TownSights.record(v.session, v.local_slot).get("tied", false)):
 		await read_square(true)
 

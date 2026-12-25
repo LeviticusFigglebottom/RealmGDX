@@ -139,7 +139,8 @@ static func below_words(session: Object, slot: int, below: Dictionary) -> String
 	if below.is_empty() or session == null:
 		return ""
 	var id := String(below["job"])
-	var t := String((below["said"] as Dictionary).get(WaysDown.seen_state(session, slot, id), ""))
+	var now := WaysDown.seen_state(session, slot, id)
+	var t := String((below["said"] as Dictionary).get(now, (below["said"] as Dictionary).get(now.trim_suffix(":next"), "")))
 	return WaysDown.say(session, id, t, slot) if t != "" else ""
 
 

@@ -16,6 +16,7 @@ extends SceneTree
 ##   WD12 0 SCRIPT ERROR
 ##   WD13 before the arch sits one of the two who came up; E, and he tells what he did: a third answer waits at the telling;
 ##        to stand at the arch is not to have been below
+##   WD15 the light he lifts below is seen, and one or two of those who live there come for him
 ##   WD14 the next morning the end has gone on by itself: the board has it, and somebody new stands in the town and is answered
 ##        (by the rules alone, and with nobody going down: test_first_descent.gd)
 ##   godot --headless --path game --script res://tests/pr/test_wide_country_down.gd   (exit = failures)
@@ -212,7 +213,7 @@ func _the_other() -> void:
 
 
 func _next_day() -> void:
-	var evening: Array = ValleyWaysDown.of(v).folk(v).map(func(f: Dictionary) -> String: return String(f["folk"]))
+	var evening: Array = WaysDown.folk(v.session, v.local_slot, 18.0).map(func(f: Dictionary) -> String: return String(f["id"]))
 	var slept := 0
 	for _k in 3:
 		slept += await p.sleep_flagon("the night after")
@@ -295,6 +296,17 @@ func _lamp() -> void:
 	await p.key(KEY_E)
 	await p.frames(6)
 	var took := _state("lamp")
+	var foes := v.world.dungeon_bestiary
+	var seen: Array = ValleyWaysDown.of(v).seen
+	print("  about the lamp: %s" % str(foes.occupants.map(func(r: Dictionary) -> Array: return [r.id, r.alive, r.leads, snappedf((r.cell as Vector3).distance_to(foes.world_to_cell(at)) * DungeonBestiary.S, 0.1),
+		snappedf(DungeonPaths.length_of(foes.paths.way(r.cell, foes.world_to_cell(at))) * DungeonBestiary.S, 0.1)])))
+	var came: Array = []
+	for _k in 12:
+		await p.idle(0.5)
+		for id: String in seen:
+			if not came.has(id) and (bool(foes.find(id).get("awake", false)) or not bool(foes.find(id).get("alive", true))):
+				came.append(id)
+	u.check(seen.size() in [1, 2] and came.size() == seen.size() and ValleyWaysDown.of(v).last_text.contains("something else answers"), "WD15 whoever lifts a light down there is seen by it, and they come", [seen, came])
 	p.step("E at the lamp (%.1f m from the stair, %.1f short, health %d of %d)" % [p._flat(at, from), left, v.player_actor.hp, hp0], ValleyWaysDown.of(v).last_text)
 	left = await _by_the_ways(from, 1.0)
 	p.look_at(from)
