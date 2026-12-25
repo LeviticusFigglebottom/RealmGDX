@@ -4,6 +4,8 @@
 
 **Taken by GT9, 09:14 UTC: test_aim_clear, test_near_miss, test_throwing, test_projectile_aim.** What is not named here is free.
 
+**test_aim_clear, test_near_miss, test_throwing and test_projectile_aim: again, disk.** Their first start at 09:14 UTC found no room and was no run.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_aim_clear [--fixed-fps 60] | 1a44d5f3 | **FAIL** rc=1 | 2 | 0.0 | 1 |
