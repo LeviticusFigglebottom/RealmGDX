@@ -1,4 +1,4 @@
-# Result 1225_151335_perf-key_gt8 (part, 1 to come, 15:23 UTC, by GT8)
+# Result 1225_151335_perf-key_gt8 (final, 15:26 UTC, by GT8)
 - branch: claude/prod-perf-key@07719068; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_band_view_asks | PASS | 0 | 35 | 0 | 0 |
 | test_band_view_asks_planted_always | **FAIL** | 1 | 34 | 0 | 0 |
 | test_band_view_asks_planted_still | **FAIL** | 1 | 35 | 0 | 0 |
+| test_every_script_loads | PASS | 0 | 132 | 0 | 0 |
 
 **test_band_view_asks** (rc=0, 35 s)
 ```
@@ -29,6 +30,10 @@ BAND VIEW ASKS: FAIL
   [FAIL] AS5 :: and nothing is lost when a player comes -- 0.017 s
 BAND VIEW ASKS: 8 passed, 2 failed
 BAND VIEW ASKS: FAIL
+```
+
+**test_every_script_loads** (rc=0, 132 s)
+```
 ```
 
 **Taken by GT8, 15:19 UTC: test_every_script_loads, test_band_view_asks, test_n_band_e2e, test_sellsword_muster_journey.** What is not named here is not mine.
