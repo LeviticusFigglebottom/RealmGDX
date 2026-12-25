@@ -767,6 +767,7 @@ func _register_session_subsystems() -> void:
 	StoryEngine.register(self)  # cloud MQ: the great stories, shared marks and per-slot runs (LAIR, stories)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
+	HamletBook.register(self)  # cloud MQ: what is going on in the hamlets of the near country, per slot (PLYR, hamlets)
 	PleaBook.register(self)  # cloud MQ: what people ask of him and how he ended it, per slot (PLYR, pleas)
 	OnwardLog.register(self)  # cloud Y: the threads of days two to four, per slot (PLYR, onward)
 	RoadLifeLog.register(self)  # cloud U: the road's people met, per slot (PLYR, road_life)
@@ -3261,6 +3262,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyHamletSave.begin_load(self)  # lane DG
 	RegionLay.begin_load(self)      # a save from before the country has no record, and must not inherit the running journey's
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
+	HamletBook.begin_load(self)  # cloud MQ, the same for the hamlets
 	PleaBook.begin_load(self)  # cloud MQ: a save from before the pleas keeps none of the journey being left
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)

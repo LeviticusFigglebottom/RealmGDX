@@ -130,7 +130,8 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 	var cries: Array = _news[tw.idx]
 	var burning := burning_house(lv, tw, crises)
 	_see_fire(lv, crowd, tw, burning)
-	var key := "%d|%s|%s|%s" % [day, ",".join(PackedStringArray(crises)), "cry" if not cries.is_empty() else "", String(burning.get("id", ""))]
+	var asked := ValleyHamlets.bidden(lv, tw)          # cloud MQ: those a matter here concerns keep hours for it
+	var key := "%d|%s|%s|%s|%d" % [day, ",".join(PackedStringArray(crises)), "cry" if not cries.is_empty() else "", String(burning.get("id", "")), asked.hash()]
 	if _given.get(tw.idx, "") == key:
 		return
 	var ctx := {}
@@ -138,7 +139,7 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 		_ctx[tw.idx] = CityDay.context(tw.rec, tw.cast, shops_of(tl, lv, sid), crowd.seed_val)
 		ctx = _ctx[tw.idx]
 	_given[tw.idx] = key
-	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty(), "fire_at": String(burning.get("id", ""))}), ctx)
+	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty(), "fire_at": String(burning.get("id", "")), "bidden": asked}), ctx)
 
 
 ## building id -> kind of business in it, as the town's cards have it.
@@ -183,11 +184,12 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 			_held[hk] = market_held(tl, lv, sid_of(crowd.towns[ti]), day)
 		if bool(_held[hk]):
 			absent.merge(of)
-	var key := "%d|%d" % [day, absent.size()]
+	var asked := ValleyHamlets.bidden(lv, tw)          # cloud MQ, as above
+	var key := "%d|%d|%d" % [day, absent.size(), asked.hash()]
 	if _given.get(tw.idx, "") == key:
 		return
 	_given[tw.idx] = key
-	crowd.day_of_town(tw.idx, {"absent": absent})
+	crowd.day_of_town(tw.idx, {"absent": absent, "bidden": asked})
 
 
 ## Market day in the town, and nothing that keeps the villagers away.

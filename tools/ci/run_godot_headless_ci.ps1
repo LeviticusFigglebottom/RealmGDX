@@ -958,6 +958,8 @@ $godotSuites = @(
     @{ Name = "test_story_marks"; Script = "res://tests/stories/test_story_marks.gd" },
     # Cloud MQ: the meeting at the standing stones, twenty metres from the wolves' den: the pack leaves him alone till it is held (planted: it does not; about 3 min).
     @{ Name = "test_story_den"; Script = "res://tests/stories/test_story_den.gd" },
+    # Cloud MQ: the matters of the hamlets by the book: seven trades, five seeds, every end, 9 planted faults (about 4 min).
+    @{ Name = "test_hamlet_book"; Script = "res://tests/hamlets/test_hamlet_book.gd" },
     # Cloud MQ: a theme's words for the lines (data/themes/<theme>/stories): real keys, valid placeholders, full coverage, no fantasy words, 6 planted faults (seconds).
     @{ Name = "test_story_theme_words"; Script = "res://tests/stories/test_story_theme_words.gd" },
     # Cloud MQ, "the world draws him in": the rules of the town's quarrels (about 5 s), then in the walked valley: overheard, joined, saved, ended, a
@@ -1437,6 +1439,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_town_crisis_unrest"; Script = "res://tests/townlife/test_town_crisis_unrest.gd" },
         # Cloud Y (G128): the same unrest, found on walking into the town: opened once, told by the first townsman, lived to its end (~20 min).
         @{ Name = "test_place_troubles_journey"; Script = "res://tests/wild/test_place_troubles_journey.gd" },
+        # Cloud MQ: one hamlet's matter lived by keys from New Journey to a week after its end (about 20 min).
+        @{ Name = "test_hamlet_play"; Script = "res://tests/hamlets/test_hamlet_play.gd" },
         @{ Name = "test_place_troubles_journey_2"; Script = "res://tests/wild/test_place_troubles_journey_2.gd" },
         @{ Name = "test_town_crisis_over"; Script = "res://tests/townlife/test_town_crisis_over.gd" },
         @{ Name = "test_quickload_lets_go"; Script = "res://tests/townlife/test_quickload_lets_go.gd" },

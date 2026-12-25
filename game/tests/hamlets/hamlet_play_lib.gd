@@ -1,0 +1,162 @@
+extends "res://tests/stories/story_play_lib.gd"
+## Cloud MQ: the hands of a player who rides out to the hamlets (story_play_lib.gd's keys, and the country's roads). Not a test.
+## He follows the roads by held W, asks with E, answers with the number keys, and goes where the journal's goal sends him.
+
+var roads: AStar2D = null
+var walked_m := 0.0
+var stopped := 0                      # how often somebody or something on the way had to be answered
+var heard: Array[String] = []         # every line a resident of a hamlet said to him
+
+
+func hamlets() -> ValleyHamlets:
+	return ValleyHamlets.of(v)
+
+
+func runs() -> Dictionary:
+	return ValleyHamlets.book(v).runs(v.local_slot)
+
+
+func recs() -> Array:
+	return SettlementServices.design_of(v).settlement_recs
+
+
+func _lay_roads() -> void:
+	roads = AStar2D.new()
+	var d: RegionDesign = v.world.region.design
+	var ends: Array = []
+	var n := 0
+	for id: String in d.road_splines:
+		var poly: PackedVector2Array = d.road_splines[id]
+		for i in poly.size():
+			roads.add_point(n, poly[i])
+			if i > 0:
+				roads.connect_points(n - 1, n)
+			if i == 0 or i == poly.size() - 1:
+				ends.append(n)
+			n += 1
+	for a: int in ends:                       # roads meet at their ends, or run into the side of another
+		var pa := roads.get_point_position(a)
+		roads.set_point_disabled(a, true)
+		for b: int in ends:
+			if b != a and roads.get_point_position(b).distance_to(pa) < 9.0:
+				roads.connect_points(a, b)
+		var c := roads.get_closest_point(pa)
+		roads.set_point_disabled(a, false)
+		if c >= 0 and roads.get_point_position(c).distance_to(pa) < 9.0:
+			roads.connect_points(a, c)
+
+
+## To `to` by the roads when it is far, across country for the rest. The distance left.
+func travel(to: Vector3, stop := 3.0, max_s := 420.0) -> float:
+	if roads == null:
+		_lay_roads()
+	var t0 := Time.get_ticks_msec()
+	var me := Vector2(pos().x, pos().z)
+	var goal2 := Vector2(to.x, to.z)
+	var pts: Array[Vector2] = []
+	if me.distance_to(goal2) > 60.0:
+		var a := roads.get_closest_point(me)
+		var b := roads.get_closest_point(goal2)
+		var path := roads.get_point_path(a, b)
+		var last := Vector2.INF
+		for q: Vector2 in path:
+			if last == Vector2.INF or q.distance_to(last) >= 12.0:
+				pts.append(q)
+				last = q
+		while pts.size() > 1 and pts[0].distance_to(me) + pts[0].distance_to(pts[1]) > me.distance_to(pts[1]) * 1.4:
+			pts.pop_front()
+	for q: Vector2 in pts:
+		await _leg(Vector3(q.x, 0.0, q.y), 4.0, t0, max_s)
+	return await _leg(to, stop, t0, max_s)
+
+
+func _leg(to: Vector3, stop: float, t0: int, max_s: float) -> float:
+	var left := INF
+	for _i in 6:
+		if Time.get_ticks_msec() - t0 > int(max_s * 1000.0):
+			break
+		var was := pos()
+		left = await walk_keys(to, stop, 40.0)
+		walked_m += pos().distance_to(was)
+		if left <= stop + 0.5:
+			break
+		if v._is_any_modal_open():
+			stopped += 1
+			if not await LJ.answer_official(tree, v):
+				await close_all()
+		elif v.world.has_method(&"is_held") and bool(v.world.call(&"is_held", v.player_actor)):
+			await idle(1.0)                   # the ground is still coming in
+		else:
+			left = await seek(to, stop, 30.0)
+			if left <= stop + 0.5:
+				break
+	return left
+
+
+## The talk window of the country's people, {} when it is shut.
+func rows() -> Dictionary:
+	var tk := SettlementTalk.of(v)
+	var out := {}
+	if tk != null and tk.is_open():
+		for b: Button in tk.panel.choice_buttons():
+			if b.is_visible_in_tree() or true:
+				out[String(b.get_meta(&"choice_id", ""))] = b
+	return out
+
+
+## Chooses the row `id` by its number key, or by a click where it has none.
+func say(id: String) -> String:
+	var rs := rows()
+	if not rs.has(id):
+		return ""
+	var n := rs.keys().find(id)
+	if n < 9:
+		await key((KEY_1 + n) as Key)
+	else:
+		keys_used["click"] = int(keys_used.get("click", 0)) + 1
+		(rs[id] as Button).pressed.emit()
+	await frames(6)
+	var tk := SettlementTalk.of(v)
+	var said := ""
+	for l: Dictionary in tk.last_response.get("lines", []):
+		said += String(l["text"]) + " "
+	heard.append(said.strip_edges())
+	return said.strip_edges()
+
+
+## Walks up to the resident `aid` and presses E until the talk that opens is theirs.
+func talk_with(aid: String) -> bool:
+	for _try in 14:
+		var a := ValleyHamlets.agent(v, aid)
+		if a == null or a.phase == SettlementCrowd.PH_INDOORS or not a.drawn:
+			await idle(1.0)
+			continue
+		await _leg(a.pos, 1.4, Time.get_ticks_msec(), 25.0)
+		look_at(a.pos)
+		await frames(20)
+		await key(KEY_E)
+		await frames(8)
+		var tk := SettlementTalk.of(v)
+		if tk.is_open():
+			if tk.talking_key == aid:
+				for l: Dictionary in tk.last_response.get("lines", []):
+					heard.append(String(l["text"]))
+				return true
+			tk.close()
+			await frames(6)
+			var off := pos() - a.pos            # somebody else stands nearer: round to the other side
+			await walk_keys(a.pos - off.normalized() * 1.5, 0.5, 4.0)
+		else:
+			await close_all()
+	return false
+
+
+## Waits by the wait key until it is day enough to meet people.
+func to_daytime(from := 8.5, until := 16.5) -> void:
+	for _i in 12:
+		var h := WildEncounters.hour_of(v)
+		if h >= from and h < until:
+			return
+		await close_all()
+		if await wait_key() == "":
+			await idle(3.0)

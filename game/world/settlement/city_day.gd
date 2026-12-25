@@ -235,6 +235,15 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 		plain.append([String(e[1]), String(e[2])])
 	var id := String(r["id"])
 	var home: Array = ["home", String(r["home"])]
+	if (st.get("bidden", {}) as Dictionary).has(id):           # cloud MQ (ValleyHamlets): to be met at these hours; [] has gone away
+		var spans: Array = st["bidden"][id]
+		for h2 in DAY_H:
+			if spans.is_empty():
+				plain[h2] = home
+			for sp: Array in spans:
+				if _in(h2, int(sp[0]), int(sp[1])):
+					plain[h2] = [String(sp[2]), String(sp[3])]
+		return plain
 	if (st.get("absent", {}) as Dictionary).has(id):           # a villager gone to market in the town: not to be met at home
 		var gone: Array = []
 		for h1 in DAY_H:
