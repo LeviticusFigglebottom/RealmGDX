@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 02:22 UTC, by GT5; 52 of 53)
+# Result 1224_233500_switch-mixed-1_gt5 (final, 02:49 UTC, by GT5; 53 of 53)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -56,8 +56,9 @@
 | test_db_own | PASS | 252 | 4.0 | 0 | 0 |
 | test_failed_quick_load_keeps_band | PASS | 258 | 3.9 | 0 | 1 |
 | test_ai_round_three_alone | **red** (exit 1) | 342 | 3.7 | 0 | 2 |
+| test_ai_round_three_REGION_0 | **red** (exit 1) | 259 | 3.7 | 0 | 2 |
 
-Still to come: test_ai_round_three_REGION_0
+
 
 
 
@@ -161,6 +162,11 @@ TEST living_den FAIL (13 checks, 2 failed)
 ### test_ai_round_three_alone: failing lines
 ```
   [FAIL] [R3-PERF-02] The AI director's tick holds its headless budget: p95 <= 4 ms and p99 <= 8 ms without a rig build, p95 <= 16 ms with one -- steady={ "n": 21118, "mean": 6.819, "p50": 6.106, "p95": 11.307, "p99": 13.139, "max": 77.162 } with_build={ "n": 32, "mean": 20.84, "p50": 18.198, "p95": 31.994, "p99": 34.275, "max": 34.275 } residents={ "n": 21150, "mean": 2.996, "p50": 2.533, "p95": 5.356, "p99": 6.46, "max": 42.542 } traffic={ "n": 21150, "mean": 2.041, "p50": 1.934, "p95": 3.683, "p99": 4.511, "max": 29.298 } wildlife={ "n": 21150, "mean": 1.42, "p50": 1.219, "p95": 2.121, "p99": 2.414, "max": 42.858 }
+```
+
+### test_ai_round_three_REGION_0: failing lines
+```
+  [FAIL] [R3-PERF-02] The AI director's tick holds its headless budget: p95 <= 4 ms and p99 <= 8 ms without a rig build, p95 <= 16 ms with one -- steady={ "n": 21119, "mean": 4.994, "p50": 4.905, "p95": 6.931, "p99": 8.391, "max": 33.333 } with_build={ "n": 31, "mean": 18.188, "p50": 16.47, "p95": 35.307, "p99": 36.5, "max": 36.5 } residents={ "n": 21150, "mean": 1.801, "p50": 1.684, "p95": 2.874, "p99": 3.598, "max": 30.36 } traffic={ "n": 21150, "mean": 1.803, "p50": 1.791, "p95": 2.754, "p99": 4.113, "max": 33.371 } wildlife={ "n": 21150, "mean": 1.081, "p50": 1.05, "p95": 1.364, "p99": 1.814, "max": 10.683 }
 ```
 
 ## Notes
