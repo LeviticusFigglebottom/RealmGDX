@@ -1657,6 +1657,11 @@ func hamlet_arrival(idx: int) -> Vector3:
 	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
 
 
+## What the home land here is: its seed and number. The same object holds another journey's after a load.
+func home_ground() -> Vector2i:
+	return _home_ground
+
+
 static var planted_one_town := false      # a planted fault for tests/country: Belorgard is the only town there is, as it was
 
 
