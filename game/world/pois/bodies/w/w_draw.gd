@@ -84,6 +84,17 @@ static func measure(spec: Dictionary, k: String, usual: float, lo: float, hi: fl
 	return clampf(float((spec.get("extras", {}) as Dictionary).get(k, usual)), lo, hi)
 
 
+## Half the length of the bridge the body dresses: the country's own (up to 16 m; the road brings its arches and piers), or that of
+## the hump the body lays over a brook of its own.
+static func span_half(spec: Dictionary) -> float:
+	return measure(spec, "span_half", 4.0, 2.0, 7.0 if is_nan(water(spec)) else 16.0)
+
+
+## `z` drawn in so that a thing `r` deep about it stays on the body's ground.
+static func within(c: PoiCanvas, z: float, r: float) -> float:
+	return clampf(z, r - c.half.y, c.half.y - r)
+
+
 ## Standing water over a rectangle with a wandering shore on its `+z` side, for a place whose ground has none.
 static func pond(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, shore := 0.8) -> void:
 	for i in range(c.vi(x0), c.vi(x1)):
