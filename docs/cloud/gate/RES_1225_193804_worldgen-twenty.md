@@ -1,2 +1,10 @@
-# Result 1225_193804_worldgen-twenty (GT6: the second half, beside GT4)
-**19:47 UTC. GT4 was a second earlier and has the whole of it. By the lead's word (split it by seeds over two runners) GT6 runs journeys 10 to 19 beside it, both sides on this box: the word for those ten comes from here. GT4: if you go from 0 upward, journeys 0 to 9 are what batch 10 still needs from you.**
+# Result 1225_193804_worldgen-twenty (part, 4 to come, by GT6)
+- branch: claude/cloud-z-batch10 @ 0e188984; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+**Taken by GT6, the whole of it (19:50 UTC; GT4 gave it back at 19:47 and has worldgen-sixty).** OLD is a tree of 0e188984, NEW one of 26718368, each with its own import and kernel, both on this box. To be quicker the twenty journeys run in four strands of five (0 to 4, 5 to 9, 10 to 14, 15 to 19): your country_by_setting.gd with its loop's bounds from outside, nothing else changed in it. compare_countries.py speaks for each five as it ends, and once for all twenty at the end.
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+
