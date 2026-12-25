@@ -1,7 +1,7 @@
 {
  "format": "realm-site-entrances",
  "schema_version": 1,
- "doc": "Overworld entrance pieces for site dungeons (docs/slice/site-dungeons/ENTRANCES.md). Each entrance id (kinds.json `entrance`) names a generator style the core code knows (SiteDungeonEntrance) plus its sizes (voxels, 1/16 m, at tier 1; `grow` is the size added per tier), how far the dungeon door lies below the ground (`descend`), the clear way to it (`way_w` x `way_h`) and material roles. A role is a palette group, or @masonry / @accent (the builder culture's masonry), @rock / @ground / @soil / @cover (the biome family). `mood` picks the sky of the picture tool: dark, grand or plain.",
+ "doc": "Overworld entrance pieces for site dungeons (docs/slice/site-dungeons/ENTRANCES.md). Each entrance id (kinds.json `entrance`) names a generator style the core code knows (SiteDungeonEntrance) plus its sizes (voxels, 1/16 m, at tier 1; `grow` is the size added per tier), how far the dungeon door lies below the ground (`descend`), the clear way to it (`way_w` x `way_h`) and material roles. A role is a palette group, or @masonry / @accent (the builder culture's masonry), @rock / @ground / @soil / @cover (the biome family). `mood` picks the sky of the picture tool: dark, grand or plain. A recipe's own `groups` and `glow` (those that shine) are colours only that piece has; they take over the ids of `spare_groups`, because a volume's 255 colours are full. `found_in`: the families its pictures are made in.",
  "groups": {
   "snow": ["#e8ecee", "#d6dde2", "#f4f6f6", "#c4ccd2"],
   "ash": ["#6a6660", "#57534e", "#7c7872", "#4a4642"],
@@ -20,6 +20,7 @@
   "rust": ["#4a3426", "#5a3e2a", "#3a2a22"],
   "lichen": ["#7a8a5a", "#8c9a66", "#6a7a4e"]
  },
+ "spare_groups": ["skin", "hair", "tunic", "trous", "boot", "eye", "wheat", "crop", "hay", "lily", "birch"],
  "family_default": "temperate",
  "families": {
   "temperate":   {"ground": "grass", "soil": "dirt", "rock": "stone", "cover": "moss", "flora": {"tuft": 6, "fern": 3, "flower": 2, "bush": 2}, "tree": "oak", "trees": [1, 2]},
@@ -94,6 +95,35 @@
   "sap_head": {"style": "sap_trench", "mood": "plain", "w": [124, 142], "d": [166, 184], "h": [50, 64], "grow": 0.05, "descend": 0, "way_w": 26, "way_h": 44,
                     "materials": {"hill": "@soil", "rock": "@rock", "timber": "deadwood", "plank": "plank", "spoil": "rubble", "metal": "rust", "floor": "mud"}},
   "library_door": {"style": "library_porch", "mood": "grand", "w": [150, 170], "d": [160, 180], "h": [60, 74], "grow": 0.06, "descend": 32, "way_w": 30, "way_h": 54,
-                    "materials": {"walls": "@masonry", "trim": "@accent", "columns": "whitewash", "floor": "cobble", "roots": "trunk", "statue": "whitewash", "bands": "rpaint", "metal": "iron", "timber": "oak"}}
+                    "materials": {"walls": "@masonry", "trim": "@accent", "columns": "whitewash", "floor": "cobble", "roots": "trunk", "statue": "whitewash", "bands": "rpaint", "metal": "iron", "timber": "oak"}},
+  "sink_pit": {"style": "sinkhole", "found_in": ["temperate", "highland", "tropical"], "mood": "plain", "w": [140, 164], "grow": 0.02, "descend": 64, "way_w": 26, "way_h": 46,
+                    "groups": {"karst": ["#a8a08c", "#988f7a", "#b8b19d", "#867e6a"], "kwater": ["#2c605c", "#38746c", "#224c4a"]},
+                    "materials": {"rock": "karst", "rock2": "@rock", "floor": "pebble", "water": "kwater", "cover": "moss", "wood": "trunk"}},
+  "buried_street": {"style": "buried_street", "found_in": ["arid", "hot"], "mood": "grand", "w": [196, 220], "d": [190, 208], "h": [112, 132], "grow": 0.02, "descend": 48, "way_w": 28, "way_h": 44,
+                    "groups": {"faience": ["glass", "#2f8a90", "#3f9ea0", "#256f7c", "#5cb0a8"]},
+                    "materials": {"walls": "adobe", "trim": "strata", "tiles": "faience", "sand": "sand", "timber": "deadwood", "metal": "ochre"}},
+  "ziggurat_door": {"style": "ziggurat", "found_in": ["tropical", "wetland"], "mood": "grand", "w": [182, 198], "h": [80, 92], "grow": 0.015, "descend": 0, "way_w": 28, "way_h": 46,
+                    "materials": {"walls": "@masonry", "trim": "@accent", "paint": "rpaint", "floor": "cobble", "cover": "moss", "roots": "trunk"}},
+  "geode_mouth": { "cold_light": ["b98cff", 1.6, 10.0],"style": "geode", "found_in": ["arcane", "highland"], "mood": "dark", "w": [132, 150], "d": [120, 134], "h": [84, 98], "grow": 0.04, "descend": 16, "way_w": 24, "way_h": 44,
+                    "groups": {"agate": ["#d8d0de", "#c6bcd0", "#e8e2ea"], "agate_dark": ["#4a3a6c", "#5a4880", "#3c2e5a"], "agate_mid": ["#8c7cb0", "#a090c0"], "amethyst": ["glass", "#563490", "#6a44aa", "#8258c2", "#9e74d8", "#bc98ea"]},
+                    "glow": {"gemlight": ["#8a5cd8", "#a57cec", "#bd9af6"]},
+                    "materials": {"rock": "@rock", "band1": "agate", "band2": "agate_dark", "band3": "agate_mid", "crystal": "amethyst", "shine": "gemlight", "floor": "agate_mid", "cover": "@cover"}},
+  "bone_chapel": {"style": "ossuary", "found_in": ["temperate", "highland", "dark"], "mood": "plain", "w": [104, 114], "d": [104, 116], "h": [62, 68], "grow": 0.03, "descend": 48, "way_w": 24, "way_h": 44,
+                    "groups": {"limewash": ["#dad2be", "#cec5af", "#e4dccb"], "ivory": ["#d8ccaa", "#c8ba94", "#e6dcc0"]},
+                    "materials": {"walls": "limewash", "trim": "@accent", "roof": "slate", "bone": "ivory", "floor": "path", "metal": "iron", "timber": "oak"}},
+  "black_tower": { "cold_light": ["8fb8ff", 1.6, 12.0],"style": "black_tower", "found_in": ["dark", "highland", "cold"], "mood": "grand", "w": [76, 86], "h": [200, 220], "grow": 0.02, "descend": 32, "way_w": 24, "way_h": 44,
+                    "groups": {"corrupt": ["#5a2c62", "#6e3a78", "#46224c", "#824a8c"], "blackstone": ["#26252b", "#2f2e35", "#1d1c21", "#393840"]},
+                    "glow": {"coldfire": ["#d2f2ff", "#5cb4f0"]},
+                    "materials": {"walls": "blackstone", "trim": "basalt", "taint": "corrupt", "cold": "coldfire", "wood": "deadwood"}},
+  "altar_ring": {"style": "altar_ring", "found_in": ["highland", "dark", "temperate"], "mood": "dark", "w": [132, 150], "h": [54, 66], "grow": 0.02, "descend": 48, "way_w": 24, "way_h": 44,
+                    "groups": {"stain": ["#421a14", "#34130f", "#4e2219"], "tallow": ["#d8caa4", "#c4b48a"], "darkstone": ["#343233", "#403d3e", "#4c4947", "#575350"], "darkslab": ["#5a5650", "#66625a", "#4e4a45"], "paleslab": ["#847c6e", "#90887a", "#787064"]},
+                    "materials": {"stone": "darkstone", "trim": "darkslab", "slab": "paleslab", "stain": "stain", "wax": "tallow", "ground2": "ash", "cover": "@cover"}},
+  "blight_crater": { "cold_light": ["a6e05a", 1.4, 10.0],"style": "blight", "found_in": ["dark", "temperate"], "mood": "dark", "w": [184, 204], "h": [84, 100], "grow": 0.015, "descend": 44, "way_w": 26, "way_h": 46,
+                    "groups": {"blightearth": ["#6a5e58", "#5a504c", "#786c64", "#4c4442"], "fused": ["#2c2030", "#382a3c", "#221926", "#463648"]},
+                    "glow": {"sicklight": ["#869f42", "#4f6722"]},
+                    "materials": {"earth": "blightearth", "heart": "fused", "sick": "sicklight", "floor": "blightearth", "wood": "char"}},
+  "lava_tube_mouth": {"style": "lava_tube", "found_in": ["volcanic"], "mood": "dark", "w": [66, 70], "d": [196, 220], "h": [13, 17], "grow": 0.02, "descend": 12, "way_w": 26, "way_h": 44,
+                    "groups": {"ropelava": ["#5c534c", "#4c443e"], "glazed": ["#4a3a36", "#3c302e", "#584640", "#322826"]},
+                    "materials": {"rock": "basalt", "rock2": "drock", "ropes": "ropelava", "glaze": "glazed", "glow": "ember"}}
  }
 }

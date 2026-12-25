@@ -264,7 +264,11 @@ static func _grant(session: Object, slot: int, plan: Dictionary, sl: Dictionary,
 	if int(out.cp) > 0:
 		said.append(_fill(cat.text("took_cp"), {"cp": int(out.cp)}))
 	var gnames: Dictionary = cat.section("text").get("goods_names", {})
+	var one: Dictionary = cat.section("text").get("goods_one", {})
 	for gd: Dictionary in out.goods:
+		if int(gd.count) == 1 and one.has(String(gd.id)):      # "a crate of tools", not "1 tools"
+			said.append(String(one[String(gd.id)]))
+			continue
 		said.append("%d %s" % [int(gd.count), String(gnames.get(String(gd.id), String(gd.id).replace("_", " ")))])
 	if not said.is_empty():
 		(out.lines as Array).push_front(_fill(cat.text("took"), {"list": ", ".join(PackedStringArray(said))}))
