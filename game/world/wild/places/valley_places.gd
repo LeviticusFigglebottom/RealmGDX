@@ -134,7 +134,7 @@ func _seed(lv: Node) -> int:
 
 
 ## The town at the middle of this world: in the country the valley's own, wherever he is (the session's active settlement is the town he
-## was last in: with it, a visit to the next town moved that town's name, news and sites into the valley, WO5 of 25 December).
+## was last in: with it, a visit to the next town moved that town's name, news and sites into the valley).
 static func home_sid(s: ValleySession) -> int:
 	return s.valley_map.hub_settlement_id() if ValleyWorld.region_on() and s.valley_map != null else int(s.active_settlement_id)
 
@@ -402,7 +402,16 @@ static func hold_country(landscape: Object, region: Object, hamlets: Array, s: V
 		return
 	var vp := ValleyPlaces.new()
 	var lay := vp.layout(landscape, s)
-	var list := _country_places(vp.wp, WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), int(s.world_seed), lay["places"], s, RegionLay.key_of(int(s.world_seed), int(world.get(&"settlement_id"))))
+	var key := RegionLay.key_of(int(s.world_seed), int(world.get(&"settlement_id")))
+	var list := _country_places(vp.wp, WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), int(s.world_seed), lay["places"], s, key)
+	# The dens as they will stand: clear of the beasts' lairs, which nobody has raised yet. (Planned without them, some moved afterwards,
+	# on to ground with trees: seed 2, eleven in a boars' den.)
+	var mon := WildMonsters.for_plan(world, int(s.world_seed), s.game_session.config_overrides)
+	vp.country_list = list
+	var dens := vp._country_dens(WildCountry.RegionTerrain.new(region.get(&"design"), hamlets, mon), int(s.world_seed), s, key)
+	mon.free()
+	_country_kept["dens"] = nest_bodies(null, dens)
+	_country_kept["nests"] = dens.map(func(d: Dictionary) -> Vector3: return d["pos"])
 	var st := ScenicStand.new()
 	st.setup(world, list, int(s.world_seed), false)
 	var held := st.ground_held()

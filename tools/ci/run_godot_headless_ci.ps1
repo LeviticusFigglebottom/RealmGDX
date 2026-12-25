@@ -96,6 +96,7 @@ $godotSuites = @(
     @{ Name = "test_shots_fly_through"; Script = "res://world/foliage/tests/test_shots_fly_through.gd" },
     @{ Name = "test_plant_bodies"; Script = "res://world/nature/tests/test_plant_bodies.gd" },
     @{ Name = "test_slip_out"; Script = "res://actors/player/tests/test_slip_out.gd" },
+    @{ Name = "test_step_slopes"; Script = "res://actors/player/tests/test_step_slopes.gd" },
     @{ Name = "test_snow_rule"; Script = "res://world/nature/tests/test_snow_rule.gd" },
     @{ Name = "test_boles"; Script = "res://world/nature/tests/test_boles.gd" },
     @{ Name = "test_overhaul_p4_valley_world"; Script = "res://scenes/valley/tests/test_overhaul_p4_valley_world.gd" },
@@ -304,6 +305,7 @@ $godotSuites = @(
     @{ Name = "test_world_key_receivers_saddle"; Script = "res://tests/ui/test_world_key_receivers_saddle.gd" },
     # Controls words (cloud T): sentences name actions; the HUD prompt, a live sign, a toast and the codex read the bound key, follow a rebind and a pad press; planted hard-coded [E] caught (LivingValley, ~2 min).
     @{ Name = "test_input_prompt_words"; Script = "res://tests/ui/test_input_prompt_words.gd" },
+    @{ Name = "test_toast_whole"; Script = "res://tests/ui/test_toast_whole.gd" },
     # Controls words (cloud T): at every row of the interface scale's limit table (text 1.0 and 1.75, 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
     @{ Name = "test_text_fit_largest"; Script = "res://tests/ui/test_text_fit_largest.gd" },
     # Interface scale (cloud T): limited by the canvas, told in Settings, the saved choice kept; a real Window node resized both ways, the text size moves the limit (planted: a scale without the limit, a window that does not follow its size). ~20 s.
@@ -342,6 +344,7 @@ $godotSuites = @(
         @{ Name = "test_w_stray_far_live"; Script = "res://tests/w_travel/test_w_stray_far_live.gd" },
         @{ Name = "test_w_country_run_live"; Script = "res://tests/w_travel/test_w_country_run_live.gd" },
         @{ Name = "test_w_one_time_live"; Script = "res://tests/w_travel/test_w_one_time_live.gd" },
+        @{ Name = "test_w_trading_days_live"; Script = "res://tests/w_travel/test_w_trading_days_live.gd" },
         @{ Name = "test_road_ways"; Script = "res://world/region/tests/test_road_ways.gd" },
         @{ Name = "test_w_far_haggle_live"; Script = "res://tests/w_travel/test_w_far_haggle_live.gd" },
         @{ Name = "test_w_stall_row"; Script = "res://tests/w_travel/test_w_stall_row.gd" },
@@ -398,6 +401,7 @@ $godotSuites = @(
     @{ Name = "test_shot_as_drawn"; Script = "res://scenes/valley/tests/test_shot_as_drawn.gd" },
     @{ Name = "test_bow_on_his_back"; Script = "res://scenes/valley/tests/test_bow_on_his_back.gd" },
     @{ Name = "test_near_miss"; Script = "res://scenes/valley/tests/test_near_miss.gd" },
+    @{ Name = "test_aim_clear"; Script = "res://scenes/valley/tests/test_aim_clear.gd" },
     @{ Name = "test_cloak_falls"; Script = "res://rig/tests/test_cloak_falls.gd" },
     @{ Name = "test_throw_clear"; Script = "res://rig/tests/test_throw_clear.gd" },
     @{ Name = "test_npc_kits"; Script = "res://rig/tests/test_npc_kits.gd" },
@@ -437,8 +441,13 @@ $godotSuites = @(
     @{ Name = "test_db_mouths"; Script = "res://world/dungeons/db/tests/test_db_mouths.gd" },
     # and walked down to its door and out again by the hero's own body.
     @{ Name = "test_db_mouths_walk"; Script = "res://world/dungeons/db/tests/test_db_mouths_walk.gd" },
+    @{ Name = "test_mouths_walked"; Script = "res://world/region/tests/test_mouths_walked.gd" },
     # Nobody stands with his nose to a shut door, as he is set down or when the hero tries the lock.
     @{ Name = "test_db_by_the_door"; Script = "res://world/dungeons/db/tests/test_db_by_the_door.gd" },
+    # Cloud DB: every thing of a riddle within his reach, and none of them shuts a way (every kind, every level; ~40 min whole, kinds= and seeds= narrow it).
+    @{ Name = "test_db_riddle_reach"; Script = "res://world/dungeons/db/tests/test_db_riddle_reach.gd" },
+    # Cloud DB: quick save and load with a riddle half done, on a sprung trap, in the lord's fight (LivingValley, ~9 min).
+    @{ Name = "test_db_save_worst"; Script = "res://scenes/valley/tests/test_db_save_worst.gd" },
     @{ Name = "test_db_own"; Script = "res://world/dungeons/db/tests/test_db_own.gd" },
     @{ Name = "test_db_judge"; Script = "res://world/dungeons/db/tests/test_db_judge.gd" },
     @{ Name = "test_db_judge_live"; Script = "res://world/dungeons/db/tests/test_db_judge_live.gd" },
@@ -529,6 +538,12 @@ $godotSuites = @(
     # people and deer reacting, no fighting from the saddle, the whistle, stabling, save -> Continue, perf, orphans.
     @{ Name = "test_horse_ride"; Script = "res://mounts/tests/test_horse_ride.gd" },
     @{ Name = "test_horse_river"; Script = "res://mounts/tests/test_horse_river.gd" },
+    @{ Name = "test_horse_river_country"; Script = "res://mounts/tests/test_horse_river_country.gd" },
+    @{ Name = "test_horse_gaits"; Script = "res://mounts/tests/test_horse_gaits.gd" },
+    @{ Name = "test_dismount_hillside"; Script = "res://mounts/tests/test_dismount_hillside.gd" },
+    @{ Name = "test_ride_beats_running"; Script = "res://mounts/tests/test_ride_beats_running.gd" },
+    @{ Name = "test_saddle_pass"; Script = "res://mounts/tests/test_saddle_pass.gd" },
+    @{ Name = "test_whistle_town"; Script = "res://mounts/tests/test_whistle_town.gd" },
     @{ Name = "test_ride_pose"; Script = "res://mounts/tests/test_ride_pose.gd" },
     @{ Name = "test_valley_mounts"; Script = "res://scenes/valley/tests/test_valley_mounts.gd" },
     @{ Name = "test_valley_saddle"; Script = "res://scenes/valley/n/tests/test_valley_saddle.gd" },
@@ -839,6 +854,10 @@ $godotSuites = @(
     # Cloud U, the open country: the Chronicle's parties on its roads, the places war makes, and both met by keys (REALM_REGION=1 by the test).
     @{ Name = "test_road_routes"; Script = "res://tests/roadlife/test_road_routes.gd" },
     @{ Name = "test_country_rumours"; Script = "res://tests/rumours/test_country_rumours.gd" },
+    @{ Name = "test_lost_people"; Script = "res://tests/people/test_lost_people.gd" },
+    @{ Name = "test_world_errands"; Script = "res://tests/roadlife/test_world_errands.gd" },
+    @{ Name = "test_errand_met"; Script = "res://tests/roadlife/test_errand_met.gd" },
+    @{ Name = "test_missing_woman"; Script = "res://tests/people/test_missing_woman.gd" },
     @{ Name = "test_country_parties"; Script = "res://tests/roadlife/test_country_parties.gd" },
     @{ Name = "test_war_places"; Script = "res://tests/war/test_war_places.gd" },
     @{ Name = "test_roadside_clear"; Script = "res://tests/wayside/test_roadside_clear.gd" },
@@ -978,10 +997,18 @@ $godotSuites = @(
     @{ Name = "test_beast_lairs"; Script = "res://world/wild/beasts/tests/test_beast_lairs.gd" },
     @{ Name = "test_places_apart"; Script = "res://tests/wild/test_places_apart.gd" },
     @{ Name = "test_country_elders"; Script = "res://tests/wild/test_country_elders.gd" },
+    # Cloud T, 25 December 2026: the country's own rows beside suites that never leave Belorgard (docs/cloud/t/COUNTRY_LIST.md on the hub).
+    @{ Name = "test_country_companion"; Script = "res://tests/country/test_country_companion.gd" },
+    @{ Name = "test_country_night"; Script = "res://tests/country/test_country_night.gd" },
+    @{ Name = "test_country_fight"; Script = "res://tests/country/test_country_fight.gd" },
+    @{ Name = "test_country_horse"; Script = "res://tests/country/test_country_horse.gd" },
+    @{ Name = "test_country_errand"; Script = "res://tests/country/test_country_errand.gd" },
+    @{ Name = "test_country_spell"; Script = "res://tests/country/test_country_spell.gd" },
     @{ Name = "test_place_signs"; Script = "res://tests/wild/test_place_signs.gd" },
     @{ Name = "test_place_materials"; Script = "res://tests/wild/test_place_materials.gd" },
     @{ Name = "test_place_word"; Script = "res://tests/wild/test_place_word.gd" },
     @{ Name = "test_place_worth"; Script = "res://tests/wild/test_place_worth.gd" },
+    @{ Name = "test_home_town"; Script = "res://tests/wild/test_home_town.gd" },
     @{ Name = "test_wolves_wary"; Script = "res://tests/wild/test_wolves_wary.gd" },
     @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
     # lane DG bodies A: graves, ruins and fields of the dead: three of a kind in two lands, a walk to every hook, what was done to them (~1 min).
@@ -1126,6 +1153,7 @@ $godotSuites = @(
     @{ Name = "test_compass_goal"; Script = "res://tests/ui/test_compass_goal.gd" },
     @{ Name = "test_free_goal"; Script = "res://tests/z/test_free_goal.gd" },
     @{ Name = "test_goal_plate"; Script = "res://ui/tests/test_goal_plate.gd" },
+    @{ Name = "test_no_template_words"; Script = "res://tests/ui/test_no_template_words.gd" },
     @{ Name = "test_quest_where"; Script = "res://tests/ui/test_quest_where.gd" },
     @{ Name = "test_map_truth"; Script = "res://tests/ui/test_map_truth.gd" },
     @{ Name = "test_at_ease"; Script = "res://rig/tests/test_at_ease.gd" },
@@ -1736,6 +1764,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_home_land"; Script = "res://tests/saves/test_home_land.gd" },
         @{ Name = "test_country_rim"; Script = "res://tests/saves/test_country_rim.gd" },
         @{ Name = "test_country_kept"; Script = "res://tests/saves/test_country_kept.gd" },
+        @{ Name = "test_country_plants"; Script = "res://tests/saves/test_country_plants.gd" },
+        @{ Name = "test_country_settings"; Script = "res://tests/saves/test_country_settings.gd" },
         @{ Name = "test_region_switch"; Script = "res://tests/saves/test_region_switch.gd" },
         @{ Name = "test_two_countries"; Script = "res://tests/saves/test_two_countries.gd" },
         @{ Name = "test_city_hours"; Script = "res://world/region/tests/test_city_hours.gd" },
@@ -1797,7 +1827,33 @@ if ($Profile -eq "full") {
         # Cloud SP: the depth gauge's planted faults in the walked valley (one boot, two weeks lived; about 5 minutes).
         @{ Name = "test_gauge_depth"; Script = "res://tests/gauges/test_gauge_depth.gd" },
         # valley-crash: 10 valley loads/frees, 3 craft jobs, 100 adversarial craft rounds, 3000 race rounds (~15 min).
-        @{ Name = "test_valley_load_stress_long"; Script = "res://tests/world/test_valley_load_stress_long.gd" }
+        @{ Name = "test_valley_load_stress_long"; Script = "res://tests/world/test_valley_load_stress_long.gd" },
+        @{ Name = "test_country_year"; Script = "res://tests/country/test_country_year.gd" },
+        @{ Name = "test_biome_fauna"; Script = "res://world/region/tests/test_biome_fauna.gd" },
+        @{ Name = "test_biome_looks"; Script = "res://world/region/tests/test_biome_looks.gd" },
+        @{ Name = "test_country_ahead"; Script = "res://world/region/tests/test_country_ahead.gd" },
+        @{ Name = "test_far_water"; Script = "res://world/region/tests/test_far_water.gd" },
+        @{ Name = "test_far_words"; Script = "res://world/region/tests/test_far_words.gd" },
+        @{ Name = "test_finished_houses"; Script = "res://world/region/tests/test_finished_houses.gd" },
+        @{ Name = "test_first_look"; Script = "res://tests/world/test_first_look.gd" },
+        @{ Name = "test_gate_roads_clear"; Script = "res://world/region/tests/test_gate_roads_clear.gd" },
+        @{ Name = "test_home_roads_ridden"; Script = "res://tests/world/test_home_roads_ridden.gd" },
+        @{ Name = "test_houses_ahead"; Script = "res://world/region/tests/test_houses_ahead.gd" },
+        @{ Name = "test_land_of"; Script = "res://world/region/tests/test_land_of.gd" },
+        @{ Name = "test_region_callers"; Script = "res://world/region/tests/test_region_callers.gd" },
+        @{ Name = "test_region_far"; Script = "res://world/region/tests/test_region_far.gd" },
+        @{ Name = "test_region_landforms"; Script = "res://world/region/tests/test_region_landforms.gd" },
+        @{ Name = "test_region_lay"; Script = "res://world/region/tests/test_region_lay.gd" },
+        @{ Name = "test_region_places"; Script = "res://world/region/tests/test_region_places.gd" },
+        @{ Name = "test_region_readers"; Script = "res://world/region/tests/test_region_readers.gd" },
+        @{ Name = "test_region_sites"; Script = "res://world/region/tests/test_region_sites.gd" },
+        @{ Name = "test_settlement_planner"; Script = "res://world/settlement/tests/test_settlement_planner.gd" },
+        @{ Name = "test_settlement_tiers"; Script = "res://world/settlement/tests/test_settlement_tiers.gd" },
+        @{ Name = "test_town_variants"; Script = "res://world/region/tests/test_town_variants.gd" },
+        @{ Name = "test_wide_country"; Script = "res://world/region/tests/test_wide_country.gd" },
+        @{ Name = "test_wide_far"; Script = "res://world/region/tests/test_wide_far.gd" },
+        @{ Name = "test_wide_journey"; Script = "res://world/region/tests/test_wide_journey.gd" },
+        @{ Name = "test_wide_places"; Script = "res://world/region/tests/test_wide_places.gd" }
     )
 }
 

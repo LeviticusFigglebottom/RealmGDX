@@ -42,6 +42,13 @@ func enabled() -> bool:
 		and bool(knobs.get("systems.monsters", true)) and chance() > 0.0
 
 
+## The lairs' plan alone, for the country of `p_world` before any beast lives in it (AiDirector makes the living one alike). Free it.
+static func for_plan(p_world: Object, seed_v: int, p_knobs: Dictionary) -> WildMonsters:
+	var m := WildMonsters.new()
+	m.setup(p_world, {"world_seed": seed_v, "visuals": false, "knobs": p_knobs, "towns": WildlifeHerds.country_rings(p_world, AiData.load_doc("wildlife").get("placement", {}))})
+	return m
+
+
 ## The share of cells with a lair in them (knob monsters.pressure).
 func chance() -> float:
 	return float((_doc.get("chance", {}) as Dictionary).get(String(knobs.get("monsters.pressure", "low")), 0.42))
