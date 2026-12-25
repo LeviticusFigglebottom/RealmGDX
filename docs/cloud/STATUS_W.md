@@ -1,5 +1,10 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+**2026-12-25 00:20 UTC: new session, on the lead's order of 24 Dec 19:12 ET (base `pc-country-pt3` ec5216f17). Three branches, all WIP, nothing run yet:**
+- `claude/cloud-w-pt3-fire`: GR4. Cause by reading: N's symmetric step (batch 2) lets a dearth he made BEFORE the fire stand above the price's ceiling, unseen; the first twenty measures sold only worked that off, each at the full famine price.
+- `claude/cloud-w-pt3-booth` (on `cloud-z-batch4` a8fcd89ef, where the bodies are): the booth's stair, and both bridges up to 16 m of `span_half`.
+- `claude/cloud-w-pt3-stalls`: several kinds a town was in batch 2 already (AUDIT_8 saw the tree before it); new: what the road brings from the neighbours stands on the shelves and is said; no house is called "Saint van Rietveen's".
+
 **2026-12-24 17:15 UTC: new session started.** `claude/cloud-w-next6` a6a8a455f + `cloud-z-next6` 0515da930 merge without a conflict; the toolchain builds, then its list runs. No sha is READY until this page says so.
 
 **2026-12-24 01:00 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `claude/one` 37ceeb025 into `cloud-w-joined-next5`, its suites, then READY; then the quarry's week; then prices after a fire.
