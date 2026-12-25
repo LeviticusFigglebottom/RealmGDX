@@ -1,9 +1,13 @@
-# Result 1225_164015_worldgen_gt3 (part, 6 to come, 17:16 UTC, by GT3)
+# Result 1225_164015_worldgen_gt3 (part, 5 to come, 17:17 UTC, by GT3)
 - branch: claude/prod-worldgen-horse @ bad9e4fc6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_dg_hold_e2e, test_horse_ride, test_horse_river, test_horse_river_country, test_we_water_unit, test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_dg_hold_e2e, test_horse_river, test_horse_river_country, test_we_water_unit, test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**test_home_land and test_every_script_loads: GREEN.**
+**So far: home_land, kept_ground, kept_ground_newer, home_roads_ridden, every_script_loads GREEN. Red: horse_comes_back (2 rows), horse_ride (2 rows); valley_mounts only the tick cost.**
+
+**test_horse_ride: 101 of 103,** both red rows are the new ones about fences: `LEDGE :: a fence on the ledge stays shut -- below true, highest 0.02, at x 5.1` and `a fence at its foot stays shut -- below true, highest 0.02, at x 5.2`. She was below, and with the fence standing (x 3.6 on the ledge, x 4.5 at its foot) she still comes up to the height of the upper ground (0.02) and stands before the fence at x 5.1 and 5.2; the rule in horse_body.gd:635 ("where something built stands at the ledge's foot or on it, it stays shut") does not see it. The other LEDGE rows pass.
+
+**test_valley_mounts: 111 of 112,** `PERF :: ... ridden 112.7 us, idle 3.9 us, live average 204.7 us` with two other games beside it: no judgement.
 
 **test_horse_comes_back is RED, 2 rows of 5.** HB1: of 239243 squares she can come to, six places (10 squares) hold her: (-28, -22) x3, (-2, -46) x2, (-97, -173) x2, (-40, 9), (-45, 131), (-50, 134). HB3: she goes down from the road to the water, but on the way up she stands still at (-81.2, 0.7, 11.8), between HALFWAY (-79.4, 12.6) and (-84.0, 10.6), refusal `slope`; the lower half, up from the water to HALFWAY, she does. So the horse's ledge holds at the waterside and the bank above it is what the new ground 4 leaves too steep for her (as I read it; not measured). The whole output:
 
@@ -22,7 +26,7 @@
            held: 1 squares at (-50, 134), 8.35 m over the water: [(-50, 134)]
     HORSE_COMES_BACK: FAIL 2
 
-5 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_home_land, test_kept_ground, test_kept_ground_newer, test_valley_mounts
+5 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_home_land, test_kept_ground, test_kept_ground_newer, test_valley_mounts
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -30,6 +34,7 @@
 | test_home_land | PASS | 763 | 4.9 | 1 |
 | test_home_roads_ridden | PASS | 139 | 3.8 | 2 |
 | test_horse_comes_back | **red** | 571 | 3.9 | 1 |
+| test_horse_ride | **red** | 55 | 3.0 | 2 |
 | test_kept_ground | PASS | 265 | 4.7 | 1 |
 | test_kept_ground_newer | PASS | 282 | 4.8 | 1 |
 | test_valley_mounts | **red** | 306 | 4.8 | 1 |
@@ -39,6 +44,12 @@ test_horse_comes_back:
   [FAIL] HB3 :: down from the road to the water true, up again false
   [FAIL] HB1 :: 239243 squares she can come to, 55 the search left without a way home, 6 places hold her (423 s)
 HORSE_COMES_BACK: FAIL 2
+```
+
+test_horse_ride:
+```
+  [FAIL] LEDGE :: a fence on the ledge stays shut — below true, highest 0.02, at x 5.1
+  [FAIL] LEDGE :: a fence at its foot stays shut — below true, highest 0.02, at x 5.2
 ```
 
 test_valley_mounts:
