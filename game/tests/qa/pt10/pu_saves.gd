@@ -90,27 +90,56 @@ func ground(q: Vector2) -> Vector3:
 	return Vector3(q.x, w.ground_y_at(q.x, q.y) + 0.1, q.y)
 
 
-func mount_here() -> void:
+## In the saddle at home (HARNESS: the horse given); an arrival elsewhere takes the horse along, so he is then set down mounted.
+func mount_home() -> void:
 	var m := ValleyMounts.of(p.v)
-	m.grant_horse(0, "bramble", "earned")         # HARNESS
+	m.grant_horse(0, "bramble", "earned")
 	m.saddle_horse(0)
-	await p.key("H")
-	for _i in 40:
-		await p.idle(0.5)
-		if p.hud_prompt().containsn("mount") or p.hud_prompt().containsn("ride"):
+	await p.idle(1.0)
+	for _k in 3:
+		await p.teleport(m.body(0).global_position + Vector3(1.6, 0, 0))
+		p.look_at(m.body(0).global_position)
+		await p.idle(0.8)
+		await p.key("E")
+		await p.idle(2.0)
+		if m.is_mounted(0):
 			break
-	await p.key("E")
-	await p.idle(2.5)
-	if not m.is_mounted(0):
+		await p.close_all()
 		print("[save] the harness mounts him: %s" % str(m.mount(0)))
 		await p.idle(1.0)
+		if m.is_mounted(0):
+			break
 	print("[save] mounted %s" % str(m.is_mounted(0)))
+
+
+## After a load: how long until his ground carries him and his keys are his (held by the world, or hanging on nothing that is his)?
+func let_go(what: String) -> void:
+	var t := Time.get_ticks_msec()
+	var la: RealmLauncher = p.j.launcher
+	while Time.get_ticks_msec() - t < 120000 and (p.v.world.is_held(p.v.player_actor) or la.is_veiled()):
+		await process_frame
+	print("[save] %s: let go after %d ms (held %s, veiled %s) at %s" % [what, Time.get_ticks_msec() - t, str(p.v.world.is_held(p.v.player_actor)), str(la.is_veiled()), str(p.v.player_actor.global_position.snappedf(0.1))])
+	await p.idle(1.5)
+
+
+func out_and_back(what: String, a: Dictionary) -> void:
+	await let_go("before he leaves")
+	await super.out_and_back(what, a)
+	await let_go("after Continue")
+	report(what + ", title and Continue, once let go", a, full())
+
+
+func load_key_() -> String:
+	var said: String = await p.load_key()
+	await let_go("after F9")
+	return said
 
 
 func gallop() -> void:
 	var r := road_out()
+	await mount_home()
 	await down(ground(r[int(r.size() * 0.4)]))
-	await mount_here()
+	print("[save] out on the road, mounted %s" % str(ValleyMounts.of(p.v).is_mounted(0)))
 	var k := int(r.size() * 0.4)
 	Input.action_press(&"move_forward")
 	Input.action_press(&"sprint")
@@ -127,7 +156,7 @@ func gallop() -> void:
 	print("[save] at a gallop: he came %.1f m while saving (%s)" % [from.distance_to(p.v.player_actor.global_position), said])
 	await p.idle(4.0)
 	print("[save] keys still held he is %.1f m on, mounted %s" % [from.distance_to(p.v.player_actor.global_position), str(ValleyMounts.of(p.v).is_mounted(0))])
-	var back: String = await p.load_key()
+	var back: String = await load_key_()
 	Input.action_release(&"move_forward")
 	Input.action_release(&"sprint")
 	await p.idle(3.0)
@@ -167,7 +196,7 @@ func water() -> void:
 	var said: String = await p.save_key()
 	await p.idle(4.0)
 	Input.action_release(&"move_forward")
-	var back: String = await p.load_key()
+	var back: String = await load_key_()
 	await p.idle(2.0)
 	report("swimming, F5 and F9", a, full(), said + " / " + back)
 	await out_and_back("swimming", full())
@@ -210,7 +239,7 @@ func half() -> void:
 			await p.idle(1.0)
 		await p.close_all()
 		print("[save] the rest done: %s" % str(differ(a, full())))
-		var back: String = await p.load_key()
+		var back: String = await load_key_()
 		await p.idle(3.0)
 		report("%s half done, F5 and F9" % r.poi, a, full(), said + " / " + back)
 		p.look_at(q)
@@ -243,9 +272,13 @@ func fight() -> void:
 	pls.ensure_plan(p.v)
 	var h := Vector3.ZERO
 	var tried := 0
-	for n: Dictionary in pls.nest_list:
+	ValleyOrientation.pass_minutes(p.v, 12 * 60)              # HARNESS: ten at night, when what hunts is about
+	await p.idle(2.0)
+	await p.close_all()
+	var grounds: Array = pls.nest_list + pls.country_list.filter(func(r: Dictionary) -> bool: return String(r.poi).contains("bandit") or String(r.poi).contains("monster") or String(r.poi).contains("battlefield"))
+	for n: Dictionary in grounds:
 		var q: Vector3 = n.pos
-		if tried > 8 or Rect2(-280, -280, 560, 560).has_point(Vector2(q.x, q.z)):
+		if tried > 14 or Rect2(-280, -280, 560, 560).has_point(Vector2(q.x, q.z)):
 			continue
 		tried += 1
 		await down(Vector3(q.x + 7.0, w.ground_y_at(q.x + 7.0, q.z) + 0.1, q.z))
@@ -253,7 +286,7 @@ func fight() -> void:
 		while p.nearest_foe(25.0).is_empty() and Time.get_ticks_msec() - t < 12000:
 			await p.idle(0.3)
 		var f := p.nearest_foe(25.0)
-		print("[save] beasts' ground %s: foes %d %s" % [str(n.get("id", n.get("kind", "?"))), p.foes().size(), JSON.stringify(f).left(200)])
+		print("[save] beasts' ground %s: foes %d %s" % [str(n.get("id", n.get("kind", n.get("poi", "?")))) + " " + str(n.keys()), p.foes().size(), JSON.stringify(f).left(200)])
 		if not f.is_empty():
 			h = q
 			break
@@ -266,7 +299,7 @@ func fight() -> void:
 	var l := foes_line()
 	var said: String = await p.save_key()
 	await p.duel("mash", 8.0, "on after F5", 25.0)
-	var back: String = await p.load_key()
+	var back: String = await load_key_()
 	await p.frames(5)
 	print("[save] foes when saved: %s\n[save] foes after F9 : %s" % [l, foes_line()])
 	report("in a fight, F5 and F9", a, full(), said + " / " + back)
@@ -332,8 +365,8 @@ func bridge(ride: bool) -> void:
 		print("[save] a bridge at %s, deck %.1f water %.1f" % [str(at2), float(b.get("deck_y", 0)), float(b.get("water_y", 0))])
 		if ride:
 			var d: Vector2 = b.get("dir", Vector2(1, 0))
+			await mount_home()
 			await down(ground(at2 + d * (float(b.get("half_len", 8.0)) + 12.0)))
-			await mount_here()
 			await p.walk_keys(Vector3(at2.x, 0, at2.y), 1.5, 15.0)
 		else:
 			await down(Vector3(at2.x, float(b["deck_y"]) + 0.2, at2.y))

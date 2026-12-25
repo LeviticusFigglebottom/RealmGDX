@@ -674,6 +674,9 @@ var stuck_spots: Array = []   # {at, pos, to, left_m, on, doing}: where the keys
 
 
 func _step_to(to: Vector3, stop_short := 1.2) -> void:
+	if v.world.region != null and not v._in_dungeon and not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(Vector2(to.x, to.z)):
+		await seek(to, stop_short, 14.0)      # out in the country: round it by keys (LifeJourney's step reads Belorgard's ground and sank him through a town's floor: my own fault, 25 Dec)
+		return
 	var from := v.player_actor.global_position
 	var flat := Vector2(to.x - from.x, to.z - from.z)
 	var d := maxf(0.0, flat.length() - stop_short)

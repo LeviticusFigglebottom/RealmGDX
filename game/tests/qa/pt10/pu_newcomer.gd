@@ -124,6 +124,13 @@ func _run() -> void:
 	print("[free] ==== HINTS of anything beyond the town: %d" % hints.size())
 	for x: String in hints:
 		print("[free]   %s | %s | %s | %s" % [hints[x][0], hints[x][1], hints[x][2], x.left(300)])
+	for x2: String in heard:
+		print("[said] %s | %s | %s" % [heard[x2][0], heard[x2][1], x2.left(500)])
+	var pls := ValleyLife.of(p.v).provider("places") as ValleyPlaces
+	var b0 := ValleyDeeds.NOTICE_BOARD_POS
+	for pin: Dictionary in p.v._map_world_pins():
+		var q: Vector2 = pin["pos"]
+		print("[pin] %s: %.0f m from the market cross" % [pin.get("label", ""), Vector2(q.x * 2000.0 - 1000.0 - b0.x, q.y * 2000.0 - 1000.0 - b0.z).length()])
 	print("[free] goals %s" % JSON.stringify(p.goal_log).left(5000))
 	print("[free] prompts %s" % str(p.prompts_seen.keys()))
 	p.print_bins()
