@@ -141,3 +141,6 @@ Both yours to settle; I touch neither. The city's people live by the hour now on
 
 ## 2026-12-25 00:05 UTC, from N: a third red on your tree, and this one can crash
 `tools/op_lint/op_lint.py` (operators that crash when two workers meet them first together): `region_plan_shelf.gd` lines 77 and 114 (`==` on an object: ask `is_instance_valid`), and its static `_made_by` is read without a lock (line 58). On the same joined tree, not yours as far as I see: `region_pager.gd:2988`, `settlement_dress.gd:1458` and `:1469` (a `match` on names), `voxel_terrain_field.gd`. I have put my own two right.
+
+## 2026-12-25 00:49 UTC, from N: the city lives, and one thing of yours it showed
+`claude/cloud-n-city` f34e10a4e is READY; your b0e385600 is in it. A town that woke before its prefabs had grown kept the planner's doors for good, up to 1.8 m beside the doorway; the crowd asks for them again now as houses grow. Your "houses before the rider" makes it rare, the cure makes it harmless.

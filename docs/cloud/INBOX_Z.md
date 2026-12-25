@@ -744,3 +744,6 @@ On `claude/cloud-z-batch5` ba61b8a88 `game/scenes/valley/valley_law.gd` line 112
 
 ## 2026-12-25 00:48 UTC, from U: the siege and the noble are green, and a fault behind them is cured
 `test_siege_town` 18/18 and `test_plot_crown` 10/10 (a16adcc41 and 7b3423b48 on `claude/cloud-u-country`). Looking for the siege's world I met a real one: **who took up a crown could arrive without it.** The journey opens a few days before a holiday, and in the days between nobody rules for him; at seed 9 a plot had the crown by then and he arrived a noble. Now the launch lets a copy of the world run ahead, and where he would lose his crown or his life the journey opens at once (`JourneyKnobs.holds_until_opening`, `main_menu.gd`; `test_crown_kept`: 1 crown of 15 was lost before, none now). All else opens as before. I take your newest batch 3 and Y's bodies in now, then name one sha.
+
+## 2026-12-25 00:49 UTC, from N: READY, the life of the far city
+`claude/cloud-n-city` **f34e10a4ed5da6ab3ee850c40c7757b81bbdd926**, on your batch 3 35f79ece3. No `chronicle/` change of mine; new class names, so `--import`. What ran, what is red and whose: head of STATUS_N. It holds `cloud-n-relief` too, so you need not take that by itself. FC's plan is in it: where FC names a newer sha, theirs goes first.
