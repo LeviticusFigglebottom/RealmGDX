@@ -2302,7 +2302,7 @@ const POMMEL := Vector3(0.0, 0.10, 0.29)       # from his hips in the saddle (m)
 const FLAP := Vector2(0.20, -0.42)             # from the top of the saddle to its flap: out to his side, and down
 const OFF_TURN := 65.0
 const CANTLE := Vector3(0.0, 0.06, -0.20)      # ... and over the seat's hind edge
-const PALM := Vector3(0.0, -0.09, -0.04)      # and where his fist is that leans on them: those are his wrist's places
+const PALM := Vector3(0.0, -0.13, -0.05)      # and where his fist is that leans on them: those are his wrist's places
 
 
 func _off_the_pommel(p: Dictionary, hang: Dictionary, u: float) -> void:
@@ -2626,7 +2626,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"cloak_heavy":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v
