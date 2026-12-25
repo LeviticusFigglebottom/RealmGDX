@@ -1793,7 +1793,7 @@ func _node_of(tw: Town) -> String:
 ## What VillageDay.context is told of a place beside its own record.
 func day_opts(tw: Town) -> Dictionary:
 	var c := core_of(tw)
-	return {"core": {"rec": c.rec, "cast": c.cast, "way": tw.way_home} if c != null else {}, "land": SettlementAnimals.land_of(_design) if _design is RegionDesign and QuarterDay.has_day(tw.rec) else Callable(), "mpm": _walk_mpm()}
+	return {"core": {"rec": c.rec, "cast": c.cast, "way": tw.way_home} if c is Town else {}, "land": SettlementAnimals.land_of(_design) if _design is RegionDesign and QuarterDay.has_day(tw.rec) else Callable(), "mpm": _walk_mpm()}
 
 
 ## Where one of a hamlet is in the village it belongs to (QuarterDay's "core"), and his way there: from the middle of the one to the middle of
