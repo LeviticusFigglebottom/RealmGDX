@@ -58,7 +58,7 @@ and of `towns/fair.json` (the season's fair, TownFair), when the folder has one:
     F05 no entry, a prize that is not bounded (sum 1..60, fame 1..6), or a skill that is no weapon skill
     F06 words: a game, mark, move, habit or wind without its words; a prop that is no model
 
-and of `lands/quarters.json` (what a quarter of a place is made of), when the theme has one: Q01 to Q06, see validate_quarters
+and of `lands/quarters.json` (what a quarter of a place is made of), when the theme has one: Q01 to Q06, see validate_quarters; Q07: a small village serves every need, see validate_small_place
 and of `towns/fronts.json` (signs and counters before the doors, TownFronts), when the folder has one: T01 to T03, see validate_fronts
 and of `towns/prides.json` (what a country town is proud of, TownPride), when the folder has one: H01 to H07, see validate_prides
 and of `towns/board.json` (a country square's notice board, TownBoard), when the folder has one:
@@ -745,6 +745,15 @@ def validate_quarters(d: dict, kinds: dict, types: set[str]) -> list[str]:
     return out
 
 
+SMALL_PLACE = {"general_shop", "inn", "town_hall"}      # all that a village laid in quarters is sure to have (quarters.json, the lead's word)
+
+
+def validate_small_place(duties: dict, matters: dict) -> list[str]:
+    """Q07 a service or a town's matter that no house of a small village would take: it needs a smith, a healer or a stable the place may lack."""
+    return [f"Q07 service {r['id']}: {r['kinds']}" for r in duties.get("duties", []) if not SMALL_PLACE & set(r.get("kinds", []))] \
+        + [f"Q07 matter {m['id']}: {m.get('step', {}).get('at')}" for m in matters.get("matters", []) if not SMALL_PLACE & set(m.get("step", {}).get("at", []))]
+
+
 def wild_kinds(root: Path = ROOT) -> set[str]:
     return set(json.loads((root / "data/surfacing/wild_places.json").read_text(encoding="utf-8"))["places"])
 
@@ -880,6 +889,8 @@ def main(argv=None) -> int:
     zp = root.parent / "lands" / "quarters.json"
     if zp.exists():
         found += validate_quarters(json.loads(zp.read_text(encoding="utf-8")), kinds, structure_types() | {"exchange"})
+        if (root / "duties.json").exists() and (root / "matters.json").exists():
+            found += validate_small_place(*(json.loads((root / f).read_text(encoding="utf-8")) for f in ("duties.json", "matters.json")))
     rp = root / "prides.json"
     if rp.exists():
         found += validate_prides(json.loads(rp.read_text(encoding="utf-8")), top, kinds, wild_kinds(), hamlet_matters(root), prop_models(), sound_cues())

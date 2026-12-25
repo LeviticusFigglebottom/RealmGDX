@@ -53,7 +53,7 @@ func spot_of(lv: Node, town: Dictionary) -> Dictionary:
 		var r := TownPride.of_town(town)
 		for rec: Dictionary in d.settlement_recs:
 			if "s%d" % int(rec.get("settlement_id", 0)) == sid and not r.is_empty():
-				_spots[sid] = TownPride.spot(rec, float(r["thing"]["half"]), TownPride.solids_of(d, rec))
+				_spots[sid] = TownPride.spot(rec, float(r["thing"]["half"]), TownPride.solids_of(d, rec), float(r["thing"].get("deep", 0.0)))
 	return _spots[sid]
 
 

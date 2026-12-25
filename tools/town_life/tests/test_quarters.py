@@ -46,3 +46,15 @@ def test_planted(code, fault):
     d = copy.deepcopy(DOC)
     fault(d)
     assert code in {f.split(" ")[0] for f in tl.validate_quarters(d, KINDS, TYPES)}
+
+
+def test_a_small_village_serves_every_need():
+    """The lead's condition: a village laid in quarters is sure of a bed, a shop and a hall alone; no need of the first hours may ask for more."""
+    duties, matters = (json.loads((tl.THEME / f).read_text(encoding="utf-8")) for f in ("duties.json", "matters.json"))
+    assert tl.validate_small_place(duties, matters) == []
+    lone = copy.deepcopy(duties)
+    next(r for r in lone["duties"] if r["id"] == "healer")["kinds"] = ["hospital", "apothecary"]
+    assert tl.validate_small_place(lone, matters) == ["Q07 service healer: ['hospital', 'apothecary']"]
+    far = copy.deepcopy(matters)
+    far["matters"][0]["step"]["at"] = ["smith"]
+    assert len(tl.validate_small_place(duties, far)) == 1

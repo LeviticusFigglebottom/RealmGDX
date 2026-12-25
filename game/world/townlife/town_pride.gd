@@ -150,28 +150,46 @@ static func voices(town: Dictionary, near: Array) -> Array:
 
 # ------------------------------------------------------------------ where it stands
 
-## Where on the square of `rec` a thing `half` metres wide each way stands: near the middle, clear of houses and their doors, of the
-## square's pieces, of `solids` ([Vector3 x, z, r]: dress, pens) and, where it can be had, of the streets.
-## {pos: Vector2, yaw}: its front to the middle.
-static func spot(rec: Dictionary, half: float, solids: Array = []) -> Dictionary:
+## Where on the square of `rec` a thing `half` metres wide each way (`deep` from front to back, where it is long and thin) stands: near
+## the middle, clear of houses and their doors, of the square's pieces, of `solids` ([Vector3 x, z, r]: dress, pens) and, where it can
+## be had, of the streets. {pos: Vector2, yaw}: its front to the middle.
+static func spot(rec: Dictionary, half: float, solids: Array = [], deep := 0.0) -> Dictionary:
 	var c: Vector2 = rec["pos"]
 	var doors: Array = []
 	for b: Dictionary in (rec.get("buildings", []) as Array):
 		var d: Vector2 = b.get("door", b["pos"])
 		var out := d - Vector2(b["pos"])
 		doors.append(d + (out.normalized() * 1.5 if out.length() > 0.1 else Vector2.ZERO))
+	var r := deep if deep > 0.0 else half
 	var in_street := Vector2.INF
 	for ring in 26:
 		for dv: Vector2 in SettlementPlanner.dodecagon():
-			var p := c + dv * (rule("from_m") + half + float(ring))
-			if not ValleyLawTowns._clear_of(rec, p, half) or doors.any(func(q: Vector2) -> bool: return q.distance_to(p) < half + 2.2) \
-					or solids.any(func(s: Vector3) -> bool: return Vector2(s.x, s.y).distance_to(p) < half + s.z + 0.5):
+			var at := c + dv * (rule("from_m") + r + float(ring))
+			var room := true
+			var street := false
+			for p: Vector2 in along(at, c, half, r):
+				if not ValleyLawTowns._clear_of(rec, p, r) or doors.any(func(q: Vector2) -> bool: return q.distance_to(p) < r + 2.2) \
+						or solids.any(func(s: Vector3) -> bool: return Vector2(s.x, s.y).distance_to(p) < r + s.z + 0.5):
+					room = false
+					break
+				street = street or (rec.get("streets", []) as Array).any(func(st: Dictionary) -> bool: return SettlementPlanner.poly_dist(p, st["points"]) < float(st.get("half_width", 1.5)) + r + 0.2)
+			if not room:
 				continue
-			if not (rec.get("streets", []) as Array).any(func(st: Dictionary) -> bool: return SettlementPlanner.poly_dist(p, st["points"]) < float(st.get("half_width", 1.5)) + half + 0.2):
-				return _at(p, c)
+			if not street:
+				return _at(at, c)
 			if in_street == Vector2.INF:
-				in_street = p
+				in_street = at
 	return _at(in_street, c) if in_street != Vector2.INF else {}
+
+
+## The middles of the rounds, `r` each, that a thing at `p` with its front to `c` takes up: one, or a row of them where it is long.
+static func along(p: Vector2, c: Vector2, half: float, r: float) -> Array[Vector2]:
+	var n := maxi(1, ceili(half / r))
+	var side := (c - p).normalized().orthogonal()
+	var out: Array[Vector2] = []
+	for i in n:
+		out.append(p + side * ((half - r) * (2.0 * float(i) / float(n - 1) - 1.0) if n > 1 else 0.0))
+	return out
 
 
 static func _at(p: Vector2, c: Vector2) -> Dictionary:

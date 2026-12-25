@@ -51,7 +51,7 @@
    ],
    "thing": {
     "model": "long_plank",
-    "half": 2.75,
+    "half": 2.75, "deep": 0.9,
     "title": "The plank",
     "prompt": "[@interact] Look at the plank",
     "body": "One plank, out of one tree, with the bark still on its edge. It has been here for sixty years. Nobody has ever needed a plank that long, and nobody has been allowed to cut it."
