@@ -375,5 +375,13 @@
  "1225_073853_worldgen_gt3": {
   "branch": "claude/prod-worldgen-kept-nine",
   "commit": "83d5fa033"
+ },
+ "1225_080434_worldgen_gt3": {
+  "branch": "claude/prod-worldgen-kept-nine",
+  "commit": "997180666"
+ },
+ "1225_081425_perf-quick1_gt3": {
+  "branch": "claude/prod-perf-quicksave",
+  "commit": "e233425bc"
  }
 }

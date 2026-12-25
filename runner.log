@@ -505,3 +505,6 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 08:03:30 1225_073853_worldgen_gt3 {'name': 'test_wild_country_nests', 'verdict': 'PASS', 'rc': 0, 'sec': 554, 'peak': 4.5, 'se': 1, 'leak': True, 'beside': 2, 'end': '08:03'}
 08:05:22 1225_073853_worldgen_gt3 {'name': 'test_dungeon_roster', 'verdict': 'PASS', 'rc': 0, 'sec': 681, 'peak': 3.4, 'se': 0, 'leak': False, 'beside': 2, 'end': '08:05'}
 08:05:52 1225_073853_worldgen_gt3 {'name': 'test_country_kept.well_travelled', 'verdict': 'red', 'rc': 1, 'sec': 460, 'peak': 4.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '08:05'}
+08:12:58 1225_073853_worldgen_gt3 {'name': 'test_country_kept.well_travelled.with_the_mend', 'verdict': 'PASS', 'rc': 0, 'sec': 421, 'peak': 4.5, 'se': 0, 'leak': True, 'beside': 0, 'end': '08:12'}
+08:15:52 1225_064122_motion-final_gt3 {'name': 'test_valley_saddle', 'verdict': 'PASS', 'rc': 0, 'sec': 567, 'peak': 4.7, 'se': 0, 'leak': True, 'beside': 1, 'end': '08:15'}
+08:17:16 1225_080434_worldgen_gt3 {'name': 'test_db_mouths', 'verdict': 'PASS', 'rc': 0, 'sec': 257, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '08:17'}
