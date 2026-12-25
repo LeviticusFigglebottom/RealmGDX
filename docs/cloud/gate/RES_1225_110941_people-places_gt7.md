@@ -1,11 +1,21 @@
 # RES 1225_110941_people-places_gt7
-- **in work, 2 to go**, GT7, 2026-12-25 11:50 UTC. claude/prod-people-places 8faaa7444. **Taken by GT7, 11:20 UTC: test_every_script_loads, test_place_looks, test_said_gestures, test_court_day, test_court_day_keys, test_assembly, test_in_stocks, test_trouble, test_greetings, test_hamlet_people_names, test_seats, test_skirts, test_m2_fixes, test_grammar_fixes, test_place_folk, test_elbows, test_arm_clear, test_home_land, test_shipped_cache, test_npc_kits.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-25 11:51 UTC. claude/prod-people-places 8faaa7444. **Taken by GT7, 11:20 UTC: test_every_script_loads, test_place_looks, test_said_gestures, test_court_day, test_court_day_keys, test_assembly, test_in_stocks, test_trouble, test_greetings, test_hamlet_people_names, test_seats, test_skirts, test_m2_fixes, test_grammar_fixes, test_place_folk, test_elbows, test_arm_clear, test_home_land, test_shipped_cache, test_npc_kits.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **17 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
+- **17 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
 
 ## Red
 - `test_court_day` rc 1, 225 s, 0 SCRIPT ERROR, peak 4378 MB, 1 beside at start
     - [FAIL] [D1] a case chosen at the bench is called; nobody stands there yet, nothing can be judged -- called, moved 0.64, card false
+- `test_shipped_cache` rc 1, 89 s, 0 SCRIPT ERROR, peak 3219 MB, 1 beside at start
+    - [FAIL] [SC04] the default inn finds its file; anything else takes the cold path; the switch turns it off -- inn= other= field= off=
+    - [FAIL] [SC05] a mod that changes terrain or prefab data misses the shipped files; the shipped data finds them again -- changed 2 files, inn before= mod= back=, data key 6984f645 -> 959f8d70
+    - [FAIL] [SC09] the inn that ships is of this generator -- mark none, the scripts say , file ''; STALE, rebake with tools/ci/shipped_cache_check.sh --write
+    - [FAIL] [SC08] a room of another generator is refused -- taken [true, false, false]; one line more in dungeon_inn.gd gives , a comment more ; one more in the voxel library , other line endings  (37 library files)
+    - [FAIL] [SC10] the houses that ship are of these builders -- mark none, the scripts say , 0 houses, 17 of other builders; STALE, rebake with tools/ci/shipped_cache_check.sh --write
+    - [FAIL] [SC11] the houses' mark moves with what builds them and with nothing else -- ; moved ["", "", "", "", ""], still ["", "", "", "", ""]
+    - [FAIL] [SC11] the tools of every theme's buildings count -- ["res://themes/prehistoric/prehistoric_ops.gd", "res://themes/steampunk/steampunk_ops.gd"]
+    - [FAIL] [SC11] no builder takes from a script the mark leaves out -- 0 scripts; []; planted: ["planted: SettlementCity.wall_height"]
+    - [FAIL] [SC07] the shipped inn is what its building scripts make today -- dungeon_9d0042ad0557f74d002b0e17.bin, built in 9.7 s; STALE: the game shows the old level. Rebake with tools/ci/shipped_cache_check.sh --write
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
