@@ -2,8 +2,9 @@ extends SceneTree
 ## Belorgard's rim, where a rider goes out into the country: what is drawn there, what bears him and what the pages beyond draw are one
 ## ground, in every journey its own. The country bends the valley's rim to meet the land outside it, and that land is the journey's; the
 ## terrain mesh shipped with the game is the old valley's, with nothing round it (VoxelOverworld.rim_tiles).
-## A journey of the country, an old valley's save opened inside it, back again, and a second journey with another land: each by F9 or as
-## the title opens it, each from the shipped mesh, from the player's own cache as it is written and as it is read.
+## A journey of the country on the home ground the shipped mesh is of (seed 1), an old valley's save opened inside it, back again, and a
+## second journey on the same home ground with another land round it: each by F9 or as the title opens it, each from the shipped mesh, from
+## the player's own cache as it is written and as it is read.
 ##   godot --headless --path game --script res://tests/saves/test_country_rim.gd
 ## Its bite: the shipped mesh taken whole, as it was, must show the step.
 
@@ -36,14 +37,14 @@ func _run() -> void:
 	M.ensure_tables()
 	var tmp := OS.get_user_data_dir().path_join("country_rim_test")
 	DirAccess.make_dir_recursive_absolute(tmp)
-	var lv: LivingValley = await Lib.open(self, tmp, {"seed": 7})
-	_ok(lv.world.region != null, "a new journey (7) stands in the country")
+	var lv: LivingValley = await Lib.open(self, tmp, {"seed": 1})
+	_ok(lv.world.region != null, "a new journey (1) stands in the country")
 	_ok(bool(lv.action_quick_save().get("ok", false)), "it is saved")
 	var country := tmp.path_join("country.rlmsav")
 	DirAccess.copy_absolute(lv.quick_save_path(), country)
 	_bite(lv)
-	_check(lv, "country 7")
-	_neighbours(lv, "country 7")
+	_check(lv, "country 1")
+	_neighbours(lv, "country 1")
 
 	var f := FileAccess.open(lv.quick_save_path(), FileAccess.WRITE)
 	f.store_buffer(FileAccess.get_file_as_bytes(FIX + OLD + ".rlmsav.gz").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
@@ -57,16 +58,17 @@ func _run() -> void:
 	_ok(bool(lv.action_quick_load().get("ok", false)) and lv.world.region != null, "F9 opens the country again")
 	for _i in 10:
 		await physics_frame
-	_check(lv, "country 7 again")
+	_check(lv, "country 1 again")
 	await Lib.close(self, lv)
 
-	lv = await Lib.open(self, tmp, {"seed": 11})
+	lv = await Lib.open(self, tmp, {"seed": 11, "home_land_seed": 1})
+	_ok(lv.world.region != null and lv.session.home_land_seed == 1, "a journey with another land (11) round the same home ground")
 	_check(lv, "country 11")
 	_neighbours(lv, "country 11")
 	await Lib.close(self, lv)
 
-	_ok(_names["country 7"] == _names["country 7 again"], "the same country finds its own file in the player's cache")
-	_ok(_names["country 7"] != _names["country 11"] and _names["country 7"] != _names["old valley"], "another country and the old valley have other files")
+	_ok(_names["country 1"] == _names["country 1 again"], "the same country finds its own file in the player's cache")
+	_ok(_names["country 1"] != _names["country 11"] and _names["country 1"] != _names["old valley"], "another country and the old valley have other files")
 	print("COUNTRY RIM: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
 
@@ -112,8 +114,9 @@ func _check(lv: LivingValley, name: String) -> void:
 				other.append(t)
 		var from := String(ow.stats["terrain_cache"])
 		_ok(other.is_empty(), "%s, %s (from: %s, %.0f ms): every tile is its own ground's, other are %s" % [name, way, from, ms, str(other)])
-		if way != "shipped":
-			_ok(from == ("built" if way == "written" else "user"), "%s, %s: %s" % [name, way, from])
+		var of_home := fld.source_key.begins_with("ship:")
+		var want := {"written": "built", "read": "user", "shipped": "shipped" if of_home else "built"}
+		_ok(from == want[way] and (of_home or not name.begins_with("country")), "%s, %s: from %s, as it should be" % [name, way, from])
 		_names[name] = ow.terrain_cache_path()
 		_ok(ow.terrain_cache_path() != wrong, "%s: the file named without the rim is not looked at" % name)
 		_firm(lv, got["out"], name + ", " + way)
@@ -202,7 +205,8 @@ func _firm(lv: LivingValley, out: Array, name: String) -> void:
 			if off > worst:
 				worst = off
 				where = Vector2(-256.0 + ni * 0.5, -256.0 + nj * 0.5)
-	_ok((n > 500 or fld.bends.is_empty()) and worst <= NEAR_M, "%s: drawn and firm are one ground along the rim, %d points, most %.4f m at %s (%d points on steps are not judged)" % [name, n, worst, where, steps])
+	# With nothing round it the valley's last cells bend to nothing: they keep their steps, and a wall stands before them.
+	_ok((n > 500 or lv.world.region == null) and worst <= NEAR_M, "%s: drawn and firm are one ground along the rim, %d points, most %.4f m at %s (%d points on steps are not judged)" % [name, n, worst, where, steps])
 
 
 ## The pages beyond, meshed as the pager does it, against the valley's own rim.
@@ -256,4 +260,4 @@ func _bite(lv: LivingValley) -> void:
 	var over := rows.filter(func(r: Array) -> bool: return float(r[0]) > 0.02).size()
 	for r: Array in rows.slice(0, 5):
 		print("     the shipped mesh whole: %.3f m off at %s (drawn %.3f, floor %.3f)" % [r[0], r[1], r[2], r[3]])
-	_ok(not rows.is_empty() and float(rows[0][0]) > 0.02, "planted: the shipped mesh taken whole lies off the floor, by 2 cm and more at %d of %d points" % [over, rows.size()])
+	_ok(not rows.is_empty() and float(rows[0][0]) > 0.02 and fld.source_key.begins_with("ship:"), "planted: the shipped mesh taken whole lies off the floor, by 2 cm and more at %d of %d points" % [over, rows.size()])
