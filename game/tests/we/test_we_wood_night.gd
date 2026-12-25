@@ -10,6 +10,7 @@ extends SceneTree
 ##   WN6  he goes in under the trees to it: it comes for him, and hurts
 ##   WN7  E lights what he carries: it stands off, nobody hurts him; and the light is not used up in a world whose night is not hungry
 ##   WN8  a gallop leaves it behind
+##   WN10 a look round, four a second, costs little
 ##   WN9  (planted) as it was: the same walk meets nothing
 ## godot --headless --fixed-fps 60 --path game --script res://tests/we/test_we_wood_night.gd
 
@@ -190,6 +191,7 @@ func _run() -> void:
 	await _go(0, 40.0, func() -> bool: return _pack() != null)
 	_ok("WN9", _pack() == null and not said.any(func(t: String) -> bool: return t == HungryNight._kw("wood_wolves", "sign")), "(planted) as it was, the same walk meets nothing")
 	_hn().wood_on = true
+	await _cost()
 	_ok("WN0", p.trap.count == 0, "no SCRIPT ERROR", str(p.trap.lines.slice(0, 3)))
 	print("WE WOOD NIGHT: %d/%d passed" % [checks - fails, checks])
 	await p.finish()
@@ -216,6 +218,23 @@ func _counts() -> void:
 	for x: int in by:
 		sum += x
 	_ok("WN2", sum >= 3 and sum <= 8 and int(HungryNight.wood("night_max", 0)) == 1, "over ten nights: some with one, some with none, never two", "%s, %.0f m of road under trees" % [by, under])
+
+
+## What a look round costs while he walks under the trees at night (four a second; the worst of them, and the common one).
+func _cost() -> void:
+	await _night(false)
+	await _put(0)
+	var us: Array[int] = []
+	for i in 60:
+		_rec()["next_mm"] = 1 << 30
+		_hn()._wait = 0.0
+		var a := v.player_actor
+		a.global_position.x += 0.3
+		var t0 := Time.get_ticks_usec()
+		_hn().on_valley_tick(v, 0.25)
+		us.append(Time.get_ticks_usec() - t0)
+	us.sort()
+	_ok("WN10", us[30] < 4000, "a look round costs little", "common %d us, worst %d us, on a full box" % [us[30], us[59]])
 
 
 func _the_watch(p: Object) -> void:
