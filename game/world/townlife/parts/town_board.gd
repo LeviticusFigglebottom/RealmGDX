@@ -70,6 +70,8 @@ static func _choice(id: String, text: String, hint := "", on := true) -> Diction
 
 
 static func hours_words(h: Dictionary) -> String:
+	if bool(h.get("shut", false)):                 # the day of rest: its hours are another day's
+		return word("rest_day")
 	var o := float(h.get("open", 0))
 	var c := float(h.get("close", 24))
 	if fposmod(o, 24.0) == fposmod(c, 24.0):

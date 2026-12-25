@@ -11,6 +11,7 @@ const BODY_M := 0.38               # a walker's middle never comes nearer to a b
 const AHEAD_M := 2.5               # how far on the way is looked at when no goal is known
 const LOOK_S := 0.2                # the way is looked at again this often
 const WARM_US := 60
+const TURNS := 6                   # so many times at most somebody lets another go first with a dear search (below)
 const OUT_MPS := 3.0               # somebody caught inside when a thing is put up comes out at this pace
 
 static var on := true                            # tests: false = as it was, straight through
@@ -20,12 +21,16 @@ static var _version := 0                         # op_lint: static ok, as _stand
 static var _town: WeakRef = null                 # the walked town's TownNav, once there is one
 static var _bare: TownNav = null                 # the register alone, where there is no town
 static var _seen: Dictionary = {}                # nav instance id -> the version it holds
+static var turns := true                         # tests: false = all search in the same frame, as it was
+static var own_frame := -1                       # tests that tick many frames in one of the engine's: the frame it is now
+static var _dear_at := -1                        # op_lint: static ok, the frame of the last dear search; main thread only
 
 var path := PackedVector2Array()
 var bent := false                  # the last step was turned from its straight way
 var hands := true                  # false: a beast, which opens no door and climbs no fence (lane DG, HandBars)
 var _over := false                 # the way they are on leads over a fence, or up out of a pit
 var _wait := 0.0
+var _late := 0                     # how often they have let another go first with a search
 var _goal := Vector2.INF
 
 
@@ -155,26 +160,48 @@ func aim(from: Vector2, goal: Vector2, dt: float) -> Vector2:
 	var n := nav()
 	_wait -= dt
 	if _wait <= 0.0 or (_goal != Vector2.INF and _goal.distance_to(goal) > 1.5):
-		_wait = LOOK_S
-		_goal = goal
 		var to := door_of(goal)
 		if to == Vector2.INF:
 			to = outside(goal)
 		var made := HandBars.crosses(from, to, hands) or HandBars.barred(from, hands)
-		if n.box_index_at(from, BODY_M) < 0 and n.is_clear(from, to) and to.distance_to(goal) < 0.01 and not made:
-			path.clear()
-			_over = false
-		else:
-			path = n.find_path(from, to, hands)
-			_over = made and _climbs(from)
-			if made:
-				_wait = LOOK_S * 4.0          # a way through a hamlet is dearer than one round a tent
+		if not (made and (_lets_another_first() or _makes_ready(from, to))):
+			_wait = LOOK_S
+			_late = 0
+			_goal = goal
+			if n.box_index_at(from, BODY_M) < 0 and n.is_clear(from, to) and to.distance_to(goal) < 0.01 and not made:
+				path.clear()
+				_over = false
+			else:
+				path = n.find_path(from, to, hands)
+				_over = made and _climbs(from)
+				if made:
+					_wait = LOOK_S * 4.0          # a way through a hamlet is dearer than one round a tent
 	while path.size() > 1 and from.distance_to(path[0]) < 0.3:
 		path.remove_at(0)
 	if path.is_empty():
 		return goal
 	bent = path.size() > 1 or path[0].distance_to(goal) > 0.01
 	return path[0]
+
+
+## A way through a hamlet costs a millisecond and more, and a band that comes together looks for it together: one such
+## search a frame. Whoever waits walks on along the way he has, or straight on (no wall lets him in),
+## and nobody waits more than TURNS times.
+func _lets_another_first() -> bool:
+	var now := own_frame if own_frame >= 0 else Engine.get_process_frames()
+	if turns and _dear_at == now and _late < TURNS:
+		_late += 1
+		return true
+	_dear_at = now
+	return false
+
+
+## The grid of that ground made anew is work for a frame by itself: the way is looked for in the next one.
+func _makes_ready(from: Vector2, to: Vector2) -> bool:
+	if not turns or _late >= TURNS or not HandBars.made_ready(from, to, hands):
+		return false
+	_late += 1
+	return true
 
 
 ## Whether the way they found leads over a fence or a pit's side (there was no other).

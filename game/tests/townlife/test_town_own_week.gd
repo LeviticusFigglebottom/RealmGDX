@@ -58,7 +58,7 @@ func _night() -> void:
 	await D.to_dusk()
 	var inn := _of("inn")
 	await _open(inn)
-	await D.click("buy")
+	await D.click("beds")
 	for id: String in D.card_ids():
 		if id.begins_with("buy:") and (TownModel.row_of(inn, id.substr(4)).get("use", {}) as Dictionary).has("sleep") and await D.click(id):
 			break

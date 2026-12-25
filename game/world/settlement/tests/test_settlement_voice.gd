@@ -145,6 +145,7 @@ func _memory() -> void:
 	var kept := m3.town(0, 7).has("Ada Reed") and m3.town(0, 7).has(TownMemory.ALL) and m3.town(0, 7).size() <= TownMemory.FOLK
 	u.check(said_order == ["helped", "helped", "helped", "bought", "bought", "bought"] and not told.has("again") and bool(told["loaded"]) and other.size() == 1 and other[0]["all"] and kept and m3.town(0, 0).is_empty(),
 		"VO8 they remember him, once a day and not for ever, through a save", [said_order, told, other, kept])
+	_theft(s)
 	# every line of both lists
 	var rec := {"id": "t", "name": "Testham", "pos": Vector2.ZERO, "buildings": [], "tier": "village", "trade": "grain"}
 	var folk: Array = []
@@ -154,10 +155,10 @@ func _memory() -> void:
 	var dumb: Array = []
 	var seen := {}
 	for r: Dictionary in folk:
-		for kind: String in TownMemory.KINDS:
+		for kind: String in TownMemory.KINDS.filter(func(q: String) -> bool: return q != "crime"):
 			for n: int in [1, 4]:
-				if String(r["age_band"]) != "child" or kind in ["helped", "mount", "house", "met"]:
-					var line := SettlementVoice.recall(facts, r, {"kind": kind, "n": n, "days": 5, "what": "the loaf"}, 5, {}, 3)
+				if String(r["age_band"]) != "child" or kind in ["helped", "mount", "house", "met", "loss"]:
+					var line := SettlementVoice.recall(facts, r, {"kind": kind, "n": n, "days": 5, "what": "the loaf", "night": kind == "loss"}, 5, {}, 3)
 					if line == "" or line.contains("{"):
 						dumb.append([r["age_band"], kind, n, line])
 					seen[line] = true
@@ -170,6 +171,28 @@ func _memory() -> void:
 	var n_greets := greets.keys().filter(func(k: String) -> bool: return k.begins_with("t:")).size()
 	u.check(dumb.is_empty() and twice == 0 and n_greets >= 36 and SettlementVoice._since(0) == "earlier today" and SettlementVoice._since(1) == "yesterday",
 		"VO9 each age has words for it, and good days enough", [dumb.slice(0, 4), n_greets, seen.keys().slice(0, 3)])
+
+
+## A theft he was named for, then paid; one nobody was named for; and what the next town and the road hear.
+func _theft(s: Session) -> void:
+	var d0 := 200
+	s.chronicle.at = d0 * 1440
+	TownMemory.note(s, 1, 7, "Ada Reed", "robbed")
+	TownMemory.note(s, 1, 7, TownMemory.ALL, "crime", "Testham")
+	TownMemory.note(s, 1, 9, TownMemory.ALL, "loss", "the smithy")
+	var m := TownMemory.of(s)
+	var at := func(d: int) -> int: return (d0 + d) * 1440
+	var kinds := func(sid: int, who: String, d: int) -> Array: return m.to_tell(1, sid, who, at.call(d)).map(func(r: Dictionary) -> String: return r["kind"])
+	var ok: bool = kinds.call(7, "Ada Reed", 1) == ["robbed"] and kinds.call(7, "Bo Reed", 1) == [] and m.sore(1, 7, "Ada Reed", at.call(9)) and not m.sore(1, 7, "Ada Reed", at.call(40))
+	ok = ok and kinds.call(8, "Cy Ash", 0) == [] and kinds.call(8, "Cy Ash", 1) == ["afar"] and kinds.call(8, "Cy Ash", 30) == [] and kinds.call(9, "Di Ash", 1) == ["loss", "afar"]
+	m.tell(1, 8, "Cy Ash", m.to_tell(1, 8, "Cy Ash", at.call(1))[0], at.call(1))
+	ok = ok and kinds.call(8, "Cy Ash", 2) == [] and m.on_the_road(1, "p1", at.call(2)).get("what", "") == "Testham" and m.on_the_road(1, "p1", at.call(3)).is_empty()
+	TownMemory.answered(s, 1, 7)
+	ok = ok and not m.sore(1, 7, "Ada Reed", at.call(9)) and String(m.to_tell(1, 7, "Ada Reed", at.call(9))[0]["what"]) == TownMemory.ANSWERED
+	var copy := TownMemory.new()
+	copy.from_dict(1, JSON.parse_string(JSON.stringify(m.to_dict(1))))
+	ok = ok and JSON.stringify(copy.to_dict(1)) == JSON.stringify(m.to_dict(1)) and SettlementVoice.road_line({"what": "Testham", "days": 2, "n": 1}).contains("Testham") and SettlementVoice.sore_line(3) != ""
+	u.check(ok, "VO10 a theft: the one robbed keeps it in mind till it is made good, the next town and the road hear of it a day later, a loss is spoken of without a name")
 
 
 class History extends RefCounted:

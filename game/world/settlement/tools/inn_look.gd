@@ -67,7 +67,7 @@ func _run() -> void:
 	for i in all.size():
 		var at: Vector3 = all[i][0]["at"]
 		var f: Vector2 = all[i][0]["face"]
-		si2.person("p%d" % i, {"culture": StringName(String(rec["culture"]))}, Vector3(at.x, float(rm["floor"]), at.z), atan2(f.x, f.y), &"sit_drink" if all[i][1] else &"stand_drink", &"tankard")
+		si2.person("p%d" % i, {"culture": StringName(String(rec["culture"]))}, Vector3(at.x, float(rm["floor"]) + (maxf(0.0, float(all[i][0]["h"]) - InnRoom.POSE_SEAT_M) if all[i][1] else 0.0), at.z), atan2(f.x, f.y), &"sit_drink" if all[i][1] else &"stand_drink", &"tankard")
 	var mid := Vector3.ZERO
 	for q: Array in all:
 		mid += q[0]["at"]
