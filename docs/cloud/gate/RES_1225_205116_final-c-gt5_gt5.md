@@ -9,3 +9,6 @@
 | test_seat_ways | PASS | 52 | 3.1 | 0 | 0 |
 
 Still to come: test_enlist_journey, test_siege_near, test_road_life_journey, test_trade_runs, test_trade_met, test_region_ride, test_seat_told
+
+## Notes
+- test_region_ride runs on d2183722, the branch's newer head, because it rides and that head changes getting on and off; the other nine run on 4efd5919 as asked, nothing in d2183722 reaches them. My container restarted at 21:02: test_enlist_journey and test_trade_runs were cut off and began again, no verdict was lost.
