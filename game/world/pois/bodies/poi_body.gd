@@ -216,6 +216,11 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 			s += 60.0                                            # too steep to walk up into, though it lies as the land lies
 			clear = false
 		s += (hi - lo) * (1.0 if open else 4.0)
+		if bool(row(kind).get("in_hill", false)):                # what comes out of the land has its back to the higher ground
+			var up := 0.0
+			for i in 5:
+				up += (hs[i] - hs[20 + i]) / 5.0
+			s -= 1.5 * clampf(up, -2.5, 2.5)
 		s += 3.0 if k >= 16 else 0.0
 		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild
 		if s < best_s - 0.0001:
