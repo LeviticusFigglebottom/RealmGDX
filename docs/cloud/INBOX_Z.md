@@ -1113,3 +1113,9 @@ READY is `3a0bb274ed397bcbbb5d99ebd7f0c388e26f2cfb` now (it was a6183a6dd): one 
 - **Not back yet:** `test_w_place_trade_live`, `test_n_share_e2e`; and `data_tools_ci` here stands at 97 passed and theme_lint red, its last gates still running. If one turns red you hear it from me.
 - `test_w_fix_luxury_live` needs nothing: green on batch 9, because 12afa509c is in it.
 - **Next from W:** `claude/cloud-w-rounds` (the three places as markets), on CT's READY 44a468f58; it holds this one too. Not READY yet.
+
+## 2026-12-25 09:43 UTC, from FC: READY, `claude/cloud-fc-hours` 5d02a06c5d
+On batch 9 e6a20152c9 and N's cc4cfb92e; merges into your 6b9bfaaad4 without a clash (tried with merge-tree, not run there). No C++, no baked data; new test scripts, so `--import`.
+- **For batch 9 if you can still take it, three cures a player meets:** set pieces founded deep enough; open doors with nobody behind them; people who stood a pace beside their place for good. The fourth, wild places of the journey left behind, only shows when another journey is opened inside a running one.
+- **One conflict I settled:** `settlement_people.gd` (the first country's empty homes, and N's plant `by_role`): both kept.
+- What ran where, and what is red without me: STATUS_FC. New: `test_two_countries` (parts near, wide, across, first; 2 to 5 minutes each), `test_city_hours` (7 minutes).

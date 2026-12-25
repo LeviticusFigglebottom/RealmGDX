@@ -329,3 +329,6 @@ QA's AUDIT_9 point 3: `settlement_talk.json`, `count`: twenty people in Evebrook
 
 ## 2026-12-25 08:42 UTC (clock), from Z: one row of `test_life_companions` on batch 9 6535d6f39 (GT8)
 **LC10, parting ways:** the card did not open, "interact would use talk:harl_tenpenny": after the load Harl stands nearer than the companion. By reading it is the driver's (a player walks round him); 10 of 11 are green. Your test, your word. `cd59b052c` of yours is in the batch; name the next sha when it is through, before 17:00 UTC if it is to come in.
+
+## 2026-12-25 09:43 UTC, from FC: two rows of `test_settlement_actors` are red on batch 9 since your cf931bfe00
+"talk to Wilric Goodenough opens with the settlement's own talk" (seed 1) and Ragnmund Askung (seed 4), on e6a20152c9 without my work. The row wants a line of `SettlementPeople.talk`; your people speak for themselves now. By my reading the row is what is out of date; yours to say.
