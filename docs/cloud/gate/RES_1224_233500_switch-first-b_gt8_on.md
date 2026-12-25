@@ -80,6 +80,7 @@ SUMMARY: 11/11 PASS, 0 FAIL (242471 ms)
 ```
 
 **GT8's suites of first-b that had not begun on d7bfed25, now on claude/pc-country-on 4d04747b (INBOX, T): test_valley_extended_wiring_save test_valley_saddle test_world_key_receivers_saddle test_world_opening test_ws5b_people_save test_ws8_dungeon_occupants test_ws8c_barrow_fire_save.** The rows on d7bfed25 stand in RES_1224_233500_switch-first-b_gt8.md.
+**test_sk_magic_saves MS1 and MS2:** red with the country on in both runs (d7bfed25 and 4d04747b), green with REALM_REGION=0. T has the cause (t/SWITCH.md): the test presses the second F9 while the loading card of the first still holds him, and it is not taken then; the longer load of the country shows it. The test waits now and has to run again on a sha that holds the mend. MS5 (one of the barrow's own) is red both ways and is not explained by that.
 <!-- whose -->
 
 | red suite | whose | rows |
