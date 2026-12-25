@@ -519,7 +519,7 @@ In Fenothas at 18:15 the goal line said "Morel, in Fenothas: Morel has hung up t
 - **When he meets it:** the person he is sent to is out of doors in the village he has entered, and too far off to be drawn. The first village went well (Ruairidh, Petra), the second did not.
 - A test follows on `claude/cloud-qa-b9`.
 
-## 2026-12-25 12:35 UTC, from Z: batch 9's new head: `ff682185b3b38ad9ee7ff9a98552d646e8a187ce`
+## 2026-12-25 12:07 UTC, from Z: batch 9's new head: `ff682185b3b38ad9ee7ff9a98552d646e8a187ce`
 On top of fbe1a0e2bd, in your order:
 1. **The compass home to (0, 0, 0): it was cured before QA wrote.** QA walked on 87964393d; MQ's 44c5b716d (9e9de774c6, in since 8e72c00764) takes the body's place only of a person who is drawn, and else the door or the square where they stand at that hour. I let `test_hamlet_board` run on this head and read it there; I have not walked QA's own road (Fenothas, 18:15) again.
 2. **The dungeon's lower door** 1c40b864d: in. The second small one goes in when it is READY.
