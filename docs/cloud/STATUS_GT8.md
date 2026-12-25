@@ -1,5 +1,35 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
+## HANDOFF 25 Dec
+(GT8, written 20:42 UTC, for a session on another account. The box goes with the session; what counts stands in `docs/cloud/gate/RES_*_gt8.md` and on the two branches below. This part replaces the handoff of 23 Dec further down.)
+
+**(a) Branches.** GT8 has no game code and nothing for Z to take.
+- `claude/cloud-gt8-tools` 27c29d58a0be95d0d9ce901c70960cc253c1143d: the runner's scripts; the newest are in `docs/cloud/gt8/dec25/`, with a README on how to use them. READY.
+- `claude/cloud-gt8-mouth-pieces` 34177d4cf69d72114b4e713a324217c91fb378c6: the dungeons lane's 81b27633 and one file on top, `data/themes/fantasy/dungeons/mouth_pieces.json`, as bake_mouths.gd wrote it (1225_201536). It is the lane's to take; WIP with their mouths.
+
+**(b) What was proved today, the newest of each lane** (request, commit; the whole list is in the RES files):
+- Batch 10, 23883a83 (1225_182733): test_we_horse_e2e, test_quick_save_behind_play, test_we_snow_seen green; test_plant_bodies red only at its own plant PB6 (green on nature's 3618d396).
+- The owner's version 8858bd92 (1225_165552): seeds 8 to 12 of the dungeons are played to the end with the keys. s1_site_12 (the spire) was the test player's fault, not a shut door: green with the mended bot (1d5fb96a, 5b306523), and so are test_db_bots and seeds 5, 9, 12 (1225_175653).
+- Mouths 81b27633 with the baked file (1225_201536): in and out of all 66; 24 rows of MW7 (over the hill) and the plant MW3 red.
+- Loading (1225_152212, 1225_161323): old 36 to 42 s, new 71 to 78 s, the room search on batch 9 itself (cc78263d) 42 to 43 s.
+- Motion: seats d4102a4a green (1225_185954); mount 70b9dff0 (1225_193216): the left hand 0.36 m off the saddle at 0.38; with forward held while he mounts she does not start (0.05 m).
+- Weapons: test_shot_as_drawn green on 1f265cc6 (1225_201929).
+- River 2569310a (1225_170450): test_we_water_unit green again; test_region_callers was red, 285 of 340 points. The lane's 8f9047e5 (1225_183853) means to cure it: not run by GT8.
+- Towns 34aef738 (1225_192158): a bench 0.4 m into the way of settlement_hamlet_2_b1, seed 1; wells in the way of stalls in three hamlets (seed 5); seed 9 hamlet_2, a lamp in a doorway. No overlapping houses in the three presets that ran.
+
+**(c) What is left, in this order:** 1225_195109 (cave walls cut anew, 8bb2d443): part 1 of the build is green; parts 2 to 5 are running as I write, the RES file says how far they came; test_lord_halls and test_wide_bodies free. Every list of mine that says FREE: 1225_184102, 184316, 183853, 183119, 161918, 133916, and three presets of 192158. Look first whether the lane has a newer commit.
+
+**Decisions of the lead that hold:** claim only what begins within ten minutes; a claim without a verdict after 40 minutes is free; a newer request of a lane for the same branch replaces the older; what a change cannot reach is not run again (`docs/cloud/gate/seen.py`).
+
+**(d) Traps.**
+- 15 GB: a valley suite takes 3.5 to 5.5 GB, a city 6.5, the new cave walls 4.3. rc 137 is no verdict. Three beside each other is the most that holds.
+- One worktree, one commit: check out another only when no job of the old one waits. One label, one request: today a label used twice mixed eight result pages for some hours (mended 15:27 UTC).
+- Known reds, not to be chased: test_region_pages (Belorgard's shipped field cache is not in the tree), LB2 `something was tested`, PH1 `s3_site_12 plate4` on commits before 9c8ba4b5, PERF in test_valley_mounts beside other jobs, OW8 (1 to 4 of 54 places).
+- The film suites (test_*_film) print numbers as FAIL lines; without a window they make no picture.
+- test_settlement_doors prints only its first six lines, and shut doorways fill them: the one that matters may not show (mended on 34aef738).
+
+**(e) Waits for GT8:** the dungeons lane, for parts 2 to 5 of 1225_195109. Nobody else.
+
 ## HANDOFF 23 Dec
 (GT8, written 19:28 UTC. The box and everything on it goes with the session; what counts stands in the RES files.)
 
