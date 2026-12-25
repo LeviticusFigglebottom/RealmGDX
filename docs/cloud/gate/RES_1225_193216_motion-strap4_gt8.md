@@ -1,4 +1,4 @@
-# Result 1225_193216_motion-strap4_gt8 (part, 2 to come, 19:47 UTC, by GT8)
+# Result 1225_193216_motion-strap4_gt8 (part, 2 to come, 19:48 UTC, by GT8)
 - branch: claude/prod-motion-mount@70b9dff0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -135,5 +135,23 @@ SUMMARY 60/61
    TR 0.82 l (0.049461, 0.106434, 0.28095), 0.05 off
   [PASS] STRAP :: halt: as long as with nobody in the iron — 0.463 m, 0.453 with nobody
   [PASS] STRAP :: halt: as long as with nobody in the iron — 0.463 m, 0.453 with nobody
+```
+
+**test_getting_on, all rows:**
+```
+  [PASS] SPOT :: there is an open place by the stable -- (16.24188, 2.25, 49.39855)
+  [PASS] BESIDE :: he gets on at once from her left -- after 1 ticks, side 1, longest step 0.058 m
+  [PASS] BESIDE :: he gets on at once from her right -- after 1 ticks, side -1, longest step 0.054 m
+  [PASS] ROUND :: from before her head he walks to her side and gets on -- 74 ticks, side 1, steps 0.043 and 0.054 m, 0.96 m from her at the nearest
+  [PASS] ROUND :: from behind her he walks to her side and gets on -- 66 ticks, side 1, steps 0.042 and 0.054 m, 0.96 m from her at the nearest
+  [PASS] SHUT :: her left walled up, he gets on from her right -- 83 ticks, side -1, longest step 0.054 m
+  [PASS] MIND :: his own step ends the walk -- led true, mounted false
+  [PASS] FIGHT :: a dodge while a foot is on the ground sets him free beside her -- at 0.31, free after 1 ticks, 0.00 m over the ground, busy true, then 1.70 m along, longest step 0.279 m (a dodge on foot 0.300), hp 100 of 100
+  [PASS] FIGHT :: a stroke while a foot is on the ground sets him free beside her -- at 0.31, free after 1 ticks, 0.00 m over the ground, busy true, then 0.00 m along, longest step 0.065 m (a dodge on foot 0.300), hp 100 of 100
+  [PASS] FIGHT :: a blow while a foot is on the ground sets him free beside her -- at 0.31, free after 3 ticks, 0.02 m over the ground, busy true, then 0.00 m along, longest step 0.029 m (a dodge on foot 0.300), hp 88 of 100
+  [PASS] FIGHT :: a dodge higher up brings him down again -- at 0.61, down after 10 ticks, longest step 0.086 m
+  [PASS] AGAIN :: the key higher up brings him down again -- at 0.61, down after 10 ticks, longest step 0.088 m
+  [PASS] PLANT :: without the walk he would glide -- longest step 0.153 m
+GETTING ON: 13 checks, 0 failed
 ```
 
