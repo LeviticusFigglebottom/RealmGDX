@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 301 to go**, GT7, 2026-12-25 04:37 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 299 to go**, GT7, 2026-12-25 04:38 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **11 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
+- **13 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 6 suites.
 
 ## Red
 - `test_camp_mod_e2e` rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
@@ -36,3 +36,5 @@
 | test_db_by_the_door | b94740585 | pass | 183 | 4.0 | 0 |
 | test_db_history | b94740585 | pass | 62 | 2.9 | 0 |
 | test_db_pool_exit | b94740585 | pass | 48 | 3.0 | 0 |
+| test_db_barrow_traps_e2e | b94740585 | pass | 326 | 4.7 | yes |
+| test_delve_settings | b94740585 | pass | 40 | 2.9 | 0 |
