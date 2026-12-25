@@ -6,6 +6,8 @@
 
 **test_war_march, 26 of 27, not the switch's:** the same row alone is red with REALM_REGION=0, so it is the tree's own: "the march card names both hosts and the war's daily cost" (test_war_campaign_journey.gd:507 wants the words "men" and "coin a day" on the card).
 
+**From 00:08 UTC on (INBOX_GT9) what had not begun runs on claude/pc-country-on 4d04747b;** the column "commit" says which. Comparisons with REALM_REGION=0 run on the sha of the red row.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_war_march | d7bfed25 | **FAIL** rc=1 | 444 | 4.4 | 0 |
