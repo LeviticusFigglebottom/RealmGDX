@@ -279,5 +279,13 @@
  "1225_023946_look_gt3": {
   "branch": "claude/look-walls",
   "commit": "d69b0b8fd"
+ },
+ "1225_023442_perf-life2_gt3": {
+  "branch": "claude/prod-perf-life",
+  "commit": "ffdf4763c"
+ },
+ "1225_025508_weapons_gt3": {
+  "branch": "claude/prod-weapons-near",
+  "commit": "082be607d"
  }
 }

@@ -362,3 +362,13 @@
 02:43:31 1225_023407_perf-life1_gt3 {'name': 'test_town_fair', 'verdict': 'PASS', 'rc': 0, 'sec': 34, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:43'}
 02:43:52 1225_023407_perf-life1_gt3 {'name': 'test_valley_life', 'verdict': 'PASS', 'rc': 0, 'sec': 140, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '02:43'}
 02:44:07 1225_023407_perf-life1_gt3 {'name': 'test_companion_pose', 'verdict': 'PASS', 'rc': 0, 'sec': 34, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:44'}
+02:44:50 1225_023407_perf-life1_gt3 {'name': 'test_db_bosses_unit', 'verdict': 'PASS', 'rc': 0, 'sec': 42, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 1, 'end': '02:44'}
+02:45:27 1225_023407_perf-life1_gt3 {'name': 'test_town_crises', 'verdict': 'PASS', 'rc': 0, 'sec': 37, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 1, 'end': '02:45'}
+02:46:08 1225_023407_perf-life1_gt3 {'name': 'test_town_home_visits', 'verdict': 'PASS', 'rc': 0, 'sec': 39, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 1, 'end': '02:46'}
+02:50:01 1225_023946_look_gt3 {'name': 'test_homes_inside', 'verdict': 'red', 'rc': 1, 'sec': 103, 'peak': 2.8, 'se': 3, 'leak': False, 'beside': 2, 'end': '02:50'}
+02:50:43 1225_023946_look_gt3 {'name': 'test_works_unit', 'verdict': 'PASS', 'rc': 0, 'sec': 40, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:50'}
+02:56:14 1225_023946_look_gt3 {'name': 'test_kept_ground_newer', 'verdict': 'red', 'rc': 1, 'sec': 330, 'peak': 4.5, 'se': 0, 'leak': True, 'beside': 2, 'end': '02:56'}
+02:56:56 1225_025508_weapons_gt3 {'name': 'test_we_wind_shot', 'verdict': 'PASS', 'rc': 0, 'sec': 40, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:56'}
+02:57:22 1225_023946_look_gt3 {'name': 'test_home_land', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 545, 'peak': 4.6, 'se': 0, 'leak': False, 'beside': 1, 'end': '02:57'}
+02:57:35 1225_025508_weapons_gt3 {'name': 'test_projectile_aim', 'verdict': 'PASS', 'rc': 0, 'sec': 38, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:57'}
+02:58:51 1225_025508_weapons_gt3 {'name': 'test_saddle_fight', 'verdict': 'PASS', 'rc': 0, 'sec': 70, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:58'}
