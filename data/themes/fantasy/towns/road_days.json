@@ -5,7 +5,7 @@
  "every": 5,
  "first": 3,
  "buys": {"goods": 2, "at": 1.9},
- "brings": {"goods": 2, "at": 0.55, "stock": 14, "after": 3, "after_at": 0.8},
+ "brings": {"goods": 2, "at": 0.55, "stock": 14, "after": 3, "after_at": 0.7},
  "load_step": 0.5,
  "purse": 400,
  "from": 6,

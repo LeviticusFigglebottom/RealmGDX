@@ -58,7 +58,7 @@ func _hour() -> float:
 ## The stalls he can trade at where he is, in the country or on Belorgard's own market.
 func _my_stalls() -> Array:
 	if v.world.hamlet_index_at(v.player_actor.global_position) != 0:
-		return _stalls()
+		return _stalls() + SettlementServices.carts_of(SettlementServices.design_of(v), LandWorth.day_of(v.session), _hour()).slice(0, 1)
 	var out: Array = []
 	var res: Object = v.deeds_presenter._residents()
 	var places: Object = res.get(&"places") if res != null else null
@@ -226,6 +226,15 @@ func _ask_here(rows: Array) -> void:
 		for k in v.session.valley_map.hamlets.size():
 			if k != here and g in ((v.session.place_lands.get(int(v.session.valley_map.hamlets[k]["settlement_id"]), {}) as Dictionary).get("goods", []) as Array):
 				_told.append([k, here, StringName(g)])
+	if TownRoad.word_of(v, _sid_of(here)) != "":      # the long carts' next place, and what they buy and bring
+		var visit := RoadDays.next(LandWorth.day_of(v.session))
+		for k2 in v.session.valley_map.hamlets.size():
+			for k3 in v.session.valley_map.hamlets.size():
+				if k3 != k2 and int(v.session.valley_map.hamlets[k3]["settlement_id"]) == int(visit["sid"]):
+					for g2: String in visit["buys"]:
+						_told.append([k2, k3, StringName(g2)])
+					for g3: String in visit["brings"]:
+						_told.append([k3, k2, StringName(g3)])
 	var tr := TownBoard.trade_of(tl, v, _sid_of(here))
 	for w: String in ["carry", "bring"]:
 		var t: Dictionary = tr.get(w, {})

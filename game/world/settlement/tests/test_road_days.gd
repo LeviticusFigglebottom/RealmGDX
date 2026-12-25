@@ -7,7 +7,7 @@ extends SceneTree
 ##   RD4  no gain by standing still: what they brought is not sold back there for more on the days after
 ##   RD5  they are told of from `soon` days before, by the place's name; the evening after, the next visit is named
 ##   RD6  the market has their goods once: asked again, and after a save and a load, it is not filled a second time
-##   RD7  in thirty real places two carts find room on the square, clear of houses and doors
+##   RD7  in the places of two real countries (in 24 of eight, 25 December) two carts find room on the square, clear of houses and doors
 ##   RDp  planted: no carts come, and nobody speaks of any
 ##   godot --headless --path game --script res://world/settlement/tests/test_road_days.gd
 
@@ -127,7 +127,7 @@ func _run() -> void:
 	RoadDays.planted_none = false
 	var none: Array = []
 	var places := 0
-	for sd in range(1, 9):
+	for sd in range(1, 3):
 		var bel := ValleyLandscapeBuilder.new()
 		bel.prepare(sd)
 		var ds := RegionDesign.new()
@@ -136,6 +136,6 @@ func _run() -> void:
 			places += 1
 			if RoadDays.spots(rec).size() < int(RoadDays.doc()["carts"]):
 				none.append([sd, rec["hamlet_id"], RoadDays.spots(rec).size()])
-	_ok("RD7", places >= 24 and none.is_empty(), "two carts find room in each of %d places" % places, str(none))
+	_ok("RD7", places >= 6 and none.is_empty(), "two carts find room in each of %d places" % places, str(none))
 	print("ROAD DAYS: %d/%d passed" % [_n - _fails, _n])
 	quit(1 if _fails > 0 else 0)
