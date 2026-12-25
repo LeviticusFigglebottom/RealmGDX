@@ -23,7 +23,8 @@ extends SceneTree
 ## Run: REALM_REGION is set by the test.  godot --headless --path game --script res://tests/wild/test_wild_country_places.gd
 ## (about 8-12 min on a shared box: run it in the background).
 
-const SEED := 5             # its road out passes three country places; seed 11's passes one since the gaps were widened on purpose (COUNTRY.md)
+const SEED := 5             # its road out passes three country places in the near country
+const SEED_WIDE := 3        # and its like in the wide one (REALM_COUNTRY=wide; Y_COUNTRY_COUNT=1 counts them)
 const QP := preload("res://tests/qa/qa_play_lib.gd")
 const STEP_M := 22.0             # route waypoints along the roads
 const DETOUR_M := 90.0           # a country place this near the road is walked to
@@ -198,7 +199,22 @@ static func changed(a: Dictionary, b: Dictionary) -> Array:
 ## At a place whose prompt is up: E, its card, then its buttons in order (not "leave") until one changes something.
 func act_at(p: Variant, pl: ValleyPlaces, pid: String) -> Dictionary:
 	var v: LivingValley = p.v
+	if not String(v.interact_target().get("id", "")).contains(pid) and not pl.place_by_id(pid).is_empty():
+		var spot: Vector3 = pl.place_by_id(pid)["pos"]        # somebody else in reach is nearer (a camp by the road): a few steps on, to the place's own spot
+		await p.walk_keys(spot, 1.2, 15.0, true)
+		p.look_at(spot + (spot - v.player_actor.global_position))
+		await p.frames(40)
 	var out := {"prompt": p.hud_prompt(), "target": String(v.interact_target().get("id", "")), "card": "", "pressed": "", "changed": []}
+	if String(out["target"]).contains(pid + ValleyPlaces.ACT):      # he stands at one of its things: the key does what the thing says, and the card tells how it went
+		var was := snap(p, pl, pid)
+		out["prompt"] = p.hud_prompt()
+		await p.key("E")
+		await p.frames(8)
+		out["card"] = p.panel()
+		out["pressed"] = String(out["target"]).get_slice(ValleyPlaces.ACT, 1)
+		out["changed"] = changed(was, snap(p, pl, pid))
+		await p.close_all()
+		return out
 	if not String(out["target"]).ends_with(pid):
 		return out
 	await p.key("E")
@@ -302,7 +318,7 @@ func _run() -> void:
 	var p := QP.new(self, "y_country_places")
 	var wall := Time.get_ticks_msec()
 	var seed_s := OS.get_environment("Y_COUNTRY_SEED")      # to try another seed by hand; CI uses the default
-	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else SEED)
+	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else (SEED_WIDE if RegionSwitch.for_new() == RegionSwitch.WIDE else SEED))
 	var v: LivingValley = p.v if booted else null
 	var region_on := v != null and v.world != null and v.world.region != null
 	if not booted or not region_on:
@@ -354,6 +370,11 @@ func _run() -> void:
 	var route := route_out(d, lane)
 	var pts: PackedVector2Array = route["points"]
 	print("  route to %s: %.0f m by %s, %d waypoints" % [route["hamlet"], float(route["length_m"]), str(route["roads"]), pts.size()])
+	var by_road := cl.filter(func(r2: Dictionary) -> bool: return not String(r2["poi"]).begins_with("site:") and pts.size() > 0 and Array(pts).any(func(q2: Vector2) -> bool: return q2.distance_to(Vector2((r2["pos"] as Vector3).x, (r2["pos"] as Vector3).z)) < DETOUR_M - 10.0))
+	print("  country places on it: %d %s" % [by_road.size(), str(by_road.map(func(r3: Dictionary) -> String: return String(r3["poi"])))])
+	if OS.get_environment("Y_COUNTRY_COUNT") == "1":      # to choose a seed: the count alone, no walk
+		quit(0)
+		return
 	var st := pl.store(v)
 	var found: Dictionary = st.slot(v.local_slot)["discovered"]
 	var visited := {}
@@ -417,7 +438,7 @@ func _run() -> void:
 				passive[rid] = {"from": str(at.round()), "dist": snappedf(Vector2(rp.x - at.x, rp.z - at.z).length(), 0.1), "found_there": found.has(rid),
 					"ground_ignored_would_find": bool(fault2["seen"])}
 		# WC3: a place ahead not yet found, with a spot where a rise hides it
-		if hidden_res.is_empty() or not bool(hidden_res.get("done", false)):
+		if hidden_res.size() < 5 and not bool(hidden_res.get("done", false)):      # four tries: a walker of straight lines does not get everywhere
 			for r: Dictionary in pl.plan_list:
 				var rp: Vector3 = r["pos"]
 				var rid := String(r["id"])
@@ -461,10 +482,15 @@ func _run() -> void:
 					print("  WC3 %s found on the way to its hidden spot; next" % rid)
 					continue
 				var hidden_ok := String(s_now["why"]) == "hidden" and Vector2(rp.x - here.x, rp.z - here.z).length() < pl.sight_m_of(rid)
-				await approach(p, rp, pl.reach_of(rid))
+				var off := await approach(p, rp, pl.reach_of(rid))
 				await p.frames(45)
+				if off > pl.reach_of(rid) + 3.0 and not found.has(rid):      # a ridge between: he never came up to it, and it says nothing of finding
+					print("  WC3 could not walk up to %s (%.0f m short); next" % [rid, off])
+					continue
 				hidden_res["done"] = true
 				hidden_res["ok"] = hidden_ok and found.has(rid) and bool(fault["seen"])
+				var me3: Vector3 = v.player_actor.global_position
+				print("  WC3 %s walked up to: %.1f m from its spot, %.1f m under it, reach %.1f, sees %s, air %.2f" % [rid, Vector2(rp.x - me3.x, rp.z - me3.z).length(), rp.y - me3.y, pl.reach_of(rid), str(pl.sees(v, rp, pl.sight_m_of(rid))), WeWeatherLife.on(v).eyes()])
 				hidden_res["detail"] = "%s from (%d,%d) %.0f m faced: %s, not found there; walked up: found %s; ground ignored: %s" % [rid, roundi(here.x), roundi(here.z),
 					Vector2(rp.x - here.x, rp.z - here.z).length(), str(s_now), str(found.has(rid)), str(fault)]
 				break

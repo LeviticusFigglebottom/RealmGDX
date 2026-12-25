@@ -332,11 +332,9 @@
  },
  "knob_options": {
   "sim.injector_set": {
-   "monster_migration": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*).",
-   "omen": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*).",
-   "prophet": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*).",
-   "flood": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*).",
-   "blight_spread": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*)."
+   "omen": "No such event is written yet: the Chronicle knows plague, drought, a found vein of ore, beasts on the move and a prophet (chronicle/src/worldgen.cpp, inj_*).",
+   "flood": "No such event is written yet: the Chronicle knows plague, drought, a found vein of ore, beasts on the move and a prophet (chronicle/src/worldgen.cpp, inj_*).",
+   "blight_spread": "No such event is written yet: the Chronicle knows plague, drought, a found vein of ore, beasts on the move and a prophet (chronicle/src/worldgen.cpp, inj_*)."
   },
   "settlement.size_distribution": {
    "one_metropolis": "The founding of towns has no such curve: it grew the balanced one, town for town (chronicle/src/worldgen.cpp, tier_w)."

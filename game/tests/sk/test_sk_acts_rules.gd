@@ -7,7 +7,7 @@ extends SceneTree
 ##   ACTR1  athletics.act_climb: a jump at a 1.5 m wall ends on top of it; without it, or without wind, at its foot; a
 ##          house wall (2.4 m) is climbed by nobody
 ##   ACTR2  elements.act_blood: with the Will gone the spell goes for health; not the last of it; not for other schools
-##   ACTR3  roguery.act_purse: from behind, once a person a day, three a day; not to their face; who saw it can name him
+##   ACTR3  roguery.act_purse is his only once it is chosen
 ##   ACTR4  charm.act_word: let go a day; broken, a quarter more and no second word; paid, it is as before; not for blood
 ##   ACTR5  smithing.act_melt: the spare weapon and a sack of charcoal become a bar; what he holds or stole does not
 ##   ACTR6  the road: outlaws may be waylaid (not the watch), wayfarers may be sold to; both are choices the road's own
@@ -213,34 +213,10 @@ func _blood() -> void:
 # ------------------------------------------------------------------ the town
 
 func _purse(s: ValleySession) -> void:
-	var dl: ValleyDeeds = s.deeds
-	dl.join_slot(0, "Aaron Wayfarer", "a red hood")
-	dl.advance_to_hour(11)
+	var before := SkActs.has_act(s, 0, "roguery.act_purse")
 	_choose(s, "roguery_2a")
-	var ids: Array = []
-	for k: String in ["vela_loom", "wendel_marsh", "hilda_brewer", "torwald_reed", "garren_pike", "lyra_fenwick"]:
-		var id := dl.person_by_key(k)
-		if id != 0 and int(dl.store.persons[id].wealth / 65536) > 0:
-			ids.append(id)
-	var at := Vector3(5.0, 0.0, 5.0)
-	var back := func(id: int, faces := Vector3.BACK) -> Dictionary:
-		return {"id": id, "pos": at + Vector3(0.0, 1.6, 1.0), "facing": faces, "awake": true}
-	var c0 := s.surfaces.coin_of(0)
-	var face := dl.pick_purse(0, at, Vector3.BACK, [back.call(ids[0], Vector3.FORWARD)])
-	var none := dl.pick_purse(0, at, Vector3.FORWARD, [back.call(ids[0])])
-	var c1 := s.surfaces.coin_of(0)
-	var got := dl.pick_purse(0, at, Vector3.BACK, [back.call(ids[0])])
-	var c2 := s.surfaces.coin_of(0)
-	var twice := dl.pick_purse(0, at, Vector3.BACK, [back.call(ids[0])])
-	var knows: bool = not dl.store.info_row(int(ids[0]), int(got.get("event", 0))).is_empty()
-	var seen := dl.pick_purse(0, at, Vector3.BACK, [back.call(ids[1]), {"id": ids[2], "pos": at + Vector3(4.0, 1.6, 0.0), "facing": Vector3.LEFT, "awake": true}])
-	var third := dl.pick_purse(0, at, Vector3.BACK, [back.call(ids[2])])
-	var fourth := dl.pick_purse(0, at, Vector3.BACK, [back.call(ids[3])])
-	_gate("ACTR3", face["error"] == "facing" and none["error"] == "none" and c1 == c0 and bool(got["ok"]) and c2 - c1 == int(got["coin"]) and int(got["coin"]) >= 1 and int(got["coin"]) <= ValleyDeeds.PURSE_MAX
-		and not knows and (got["witnesses"] as Array).is_empty() and twice.get("error", "") == "again" and bool(seen["ok"]) and (seen["witnesses"] as Array).has(ids[2])
-		and bool(third["ok"]) and fourth.get("error", "") == "again",
-		"roguery.act_purse: from behind, unseen, the coin is his and nobody has a name; a bystander has; never to their face, never the same purse twice, three a day",
-		"face %s none %s coin %d..%d victim knows %s seen by %s fourth %s" % [face.get("error"), none.get("error"), c1, c2, str(knows), str(seen.get("witnesses")), str(fourth.get("error", "ok"))])
+	_gate("ACTR3", not before and SkActs.has_act(s, 0, "roguery.act_purse"),
+		"roguery.act_purse: his only once it is chosen (what it does to a pocket: ACT4 of test_sk_acts, by keys)", "before %s" % before)
 
 
 func _word(s: ValleySession) -> void:

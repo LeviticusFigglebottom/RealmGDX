@@ -14,6 +14,21 @@ var checks := 0
 var fails := 0
 
 
+class FakePlan extends RefCounted:
+	var sites: Array = []
+
+
+class FakeLand extends RefCounted:
+	var site_plan := FakePlan.new()
+	func ground_y_at(_x: float, _z: float) -> float:
+		return 1.0
+
+
+class FakeTown extends RefCounted:
+	var landscape := FakeLand.new()
+	var off := Vector3(-384.0, 0.0, -384.0)
+
+
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
 	_run.call_deferred()
@@ -135,9 +150,15 @@ func _run() -> void:
 	# ---------------------------------------------------------------- M7 civic cards
 	var cv0 := CivicCardsModel.new(vs, 0, strings)
 	var cv1 := CivicCardsModel.new(vs, 1, strings)
+	# Without the walked town no house has a door, so none is offered; the roll does name dwellings for sale (LIFE_GAPS 7).
+	var on_roll := vs.progression.property_deeds.properties.values().filter(func(d: Dictionary) -> bool: return bool(d["available_for_sale"]))
+	_ok(not on_roll.is_empty() and (cv0.property_cards()["for_sale"] as Array).is_empty(), "%d dwellings on the roll stand nowhere: none is offered" % on_roll.size())
+	var town := FakeTown.new()
+	town.landscape.site_plan.sites = [{"id": "cottage_e", "type": "cottage", "pos": Vector2(32.75, -11.75), "rot": 3, "half": Vector2(3.1, 3.5)}]
+	ValleyHomes.of(vs).ensure_houses(town)
 	var props := cv0.property_cards()
 	var sale: Array = props["for_sale"]
-	_ok(not sale.is_empty() and _cards_ok(sale), "%d deeds for sale, each priced against slot 0's purse" % sale.size())
+	_ok(sale.size() == 1 and String(sale[0]["title"]) == "Eastgate Cottage" and _cards_ok(sale), "%d deed for sale, the house with a door, priced against slot 0's purse" % sale.size())
 	var target := {}
 	for c_v: Variant in sale:
 		var c: Dictionary = c_v

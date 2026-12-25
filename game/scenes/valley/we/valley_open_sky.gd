@@ -104,6 +104,12 @@ static func traveller_says(host: Object, who: int) -> String:
 	var o := of(host)
 	if o != null and not o.ahead.is_empty():
 		out += " " + word("says_ahead").format([land_name(WeatherActs.sim_of(host), String(o.ahead["land"])), String(_row("sky").get(String(o.ahead["state"]), ""))])
+	var pl := ValleyLife.of(host as Node).provider("places") as ValleyPlaces if host is Node else null
+	var a := (host as Node).get(&"player_actor") as Node3D if host is Node else null
+	if pl != null and a != null and is_instance_valid(a):          # and whether the felt tents have moved since he saw them
+		var camp := pl.camp_heard(host as Node, a.global_position)
+		if camp != "":
+			out += " " + camp
 	return out
 
 
@@ -167,7 +173,7 @@ func _look_round(lv: Node, w: ValleyWorld, a: RigActor) -> void:
 	var p := a.global_position
 	trees = trees_near(w, p, 20.0)
 	stand = WeOpenSky.standing(Callable(w, &"terrain_y_at"), p)
-	shade = ValleyWeRoads.of(lv)._roofed(a) or WeOpenSky.ground_shades(Callable(w, &"terrain_y_at"), p, _hour(lv))
+	shade = ValleyWeRoads.of(lv)._roofed(a, true) or WeOpenSky.ground_shades(Callable(w, &"terrain_y_at"), p, _hour(lv))
 	for d in trees:
 		shade = shade or d <= 3.5
 
