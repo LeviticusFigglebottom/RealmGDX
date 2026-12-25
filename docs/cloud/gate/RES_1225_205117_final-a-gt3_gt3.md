@@ -1,1 +1,12 @@
-# Result 1225_205117_final-a-gt3_gt3 (taken by GT3, 21:26 UTC: test_wide_bodies)
+# Result 1225_205117_final-a-gt3_gt3 (part, 4 to come, 21:26 UTC, by GT3)
+- branch: claude/cloud-z-final @ 86ae59887; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: data_tools, test_country_kept, test_every_script_loads, test_wide_bodies.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+test_place_worth: the "SCRIPT ERROR 1" is only the wording of its row WO7, 0 real ones. test_country_settings, test_quit_while_loading and test_closed_in_the_valley are GT8's.
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_place_worth
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_place_worth | PASS | 246 | 4.5 | 1 |
