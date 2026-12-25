@@ -61,7 +61,7 @@ func _run() -> void:
 		print("    of all rounds, alive: %d (chronicles %d)" % [ever.keys().filter(func(x: int) -> bool: return is_instance_id_valid(x)).size(),
 			ever.keys().filter(func(x: int) -> bool: return is_instance_id_valid(x) and String(ever[x]).ends_with("chronicle")).size()])
 		var host: Object = p.v.hud_orchestrator.get(&"screens_host")
-		print("    pages built before any opening: %d, prebuild frames %d, pending %s" % [(host.get(&"_screens") as Dictionary).size(), int(host.get(&"_pb_frames")),
+		print("    pages built before any opening: %d, next step in %.1f s, pending %s" % [(host.get(&"_screens") as Dictionary).size(), float(host.get(&"_pb_left")),
 			str((host.get(&"_pending") as Dictionary).values().map(func(a: Dictionary) -> int: return a.size()))])
 		if round_i < rounds - 1:
 			continue
