@@ -59,14 +59,14 @@ func _lay_roads() -> void:
 
 
 ## To `to` by the roads when it is far, across country for the rest. The distance left.
-func travel(to: Vector3, stop := 3.0, max_s := 420.0) -> float:
+func travel(to: Vector3, stop := 3.0, max_s := 420.0, by_lane := false) -> float:
 	if roads == null:
 		_lay_roads()
 	var t0 := Time.get_ticks_msec()
 	var me := Vector2(pos().x, pos().z)
 	var goal2 := Vector2(to.x, to.z)
 	var pts: Array[Vector2] = []
-	if me.distance_to(goal2) > 60.0:
+	if me.distance_to(goal2) > 60.0 or by_lane:
 		var a := roads.get_closest_point(me)
 		var b := roads.get_closest_point(goal2)
 		var path := roads.get_point_path(a, b)
@@ -90,9 +90,11 @@ func travel(to: Vector3, stop := 3.0, max_s := 420.0) -> float:
 			print("  no way through from %s to %s, at %s: %s" % [str(came.round()), str(q.round()), str(pos().round()), "round by another" if cut else "on across country"])
 			if cut:
 				await _leg(Vector3(came.x, 0.0, came.y), 4.0, t0, max_s, 3)
-				return await travel(to, stop, max_s - (Time.get_ticks_msec() - t0) / 1000.0)
+				return await travel(to, stop, max_s - (Time.get_ticks_msec() - t0) / 1000.0, by_lane)
 		came = q
-	var left := await _leg(to, stop, t0, max_s)
+	var left := await _leg(to, stop, t0, max_s, 2 if pts.is_empty() and not by_lane else 6)
+	if left > stop + 3.0 and pts.is_empty() and not by_lane and Time.get_ticks_msec() - t0 < int(max_s * 1000.0):      # houses stand between: by the lanes
+		return await travel(to, stop, max_s - (Time.get_ticks_msec() - t0) / 1000.0, true)
 	if left > stop + 20.0:
 		print("  the way to %s ended %.0f m short, at %s, after %d s, '%s'" % [str(to.round()), left, str(pos().round()), (Time.get_ticks_msec() - t0) / 1000, prompt()])
 	return left
