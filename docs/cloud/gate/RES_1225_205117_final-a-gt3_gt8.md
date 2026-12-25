@@ -46,6 +46,8 @@ ok   QL4 the slow worker: rc 0, CLOSED with nobody at work; planted, nobody wait
 QUIT WHILE LOADING: FAIL
 ```
 
+**Three of part a on 86ae5988, 22:02 UTC: test_country_settings green; test_quit_while_loading green, run alone on the box (alone_…, 953 s; the run before it was cut by the memory); test_closed_in_the_valley red only at its own plant CV3.** Nothing against the build.
+
 **Taken by GT8, 21:07 UTC, on 86ae5988 as INBOX_GT8 says: test_country_settings, test_quit_while_loading, test_closed_in_the_valley.** What is not named here is not mine.
 
 **test_country_settings green. test_closed_in_the_valley: one red, and it is the plant (CV3): this time the engine did not notice the two sheets left at work.** All that the player meets is green: closed 1, 3 and 8 s after the valley stands it ends with 0 and leaves nothing (CV1, CV2). It took 745 s here with others beside, 435 s on 23883a83, where it was green. One run on the plain 2671836802 follows.
