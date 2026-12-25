@@ -1,4 +1,4 @@
-# Result 1225_203928_motion-down4_gt8 (part, 1 to come, 20:55 UTC, by GT8)
+# Result 1225_203928_motion-down4_gt8 (final, 20:59 UTC, by GT8)
 - branch: claude/prod-motion-getting-down@2a08af3e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_every_script_loads | PASS | 0 | 160 | 0 | 0 |
 | test_getting_down | PASS | 0 | 186 | 0 | 1 |
 | test_getting_on | PASS | 0 | 168 | 0 | 1 |
+| test_n_horse_e2e | PASS | 0 | 353 | 0 | 1 |
 | test_ride_pose | PASS | 0 | 49 | 0 | 1 |
 | test_valley_mounts | **FAIL** | 1 | 302 | 0 | 2 |
 
@@ -19,6 +20,11 @@
 
 **test_getting_on** (rc=0, 168 s)
 ```
+```
+
+**test_n_horse_e2e** (rc=0, 353 s)
+```
+test_n_horse_e2e: 13 passed, 0 failed
 ```
 
 **test_ride_pose** (rc=0, 49 s)
