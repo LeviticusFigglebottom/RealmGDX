@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 00:16 UTC, by GT5; 21 of 34)
+# Result 1224_233500_switch-valley_gt5 (partial, 00:19 UTC, by GT5; 22 of 34)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -25,8 +25,9 @@
 | test_walked_siege_journey | **red** (exit 1) | 217 | 3.9 | 0 | 1 |
 | test_valley_town_crisis | PASS | 158 | 2.6 | 0 | 0 |
 | test_valley_town_voices | PASS | 126 | 2.5 | 0 | 0 |
+| test_war_band_journey | **red** (exit 4) | 1252 | 3.9 | 0 | 1 |
 
-Still to come: test_walked_siege_journey_REGION_0, test_sellsword_muster_journey, test_ws7_economy, test_grounded_props, test_ws5b_granary_mesh, test_ws5b_watch_pursuit, test_ws5b_market_price, test_ws5c_one_purse, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones, test_war_band_journey
+Still to come: test_walked_siege_journey_REGION_0, test_sellsword_muster_journey, test_ws7_economy, test_grounded_props, test_ws5b_granary_mesh, test_ws5b_watch_pursuit, test_ws5b_market_price, test_ws5c_one_purse, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
@@ -59,6 +60,18 @@ TEST valley_deeds_live FAIL (18 checks, 2 failed)
 ```
   [FAIL] SHORTAGE :: three days on the siege still holds the town — severity 0.00
   [FAIL] SHORTAGE :: three days on the siege still holds the town — severity 0.00
+```
+
+### test_war_band_journey: failing lines
+```
+  [FAIL] JOURNEY :: the valley's realm is at war (the Kingdom of Yrorwick) — enemies [], host 0
+  [FAIL] JOURNEY :: the valley's realm is at war (the Kingdom of Yrorwick) — enemies [], host 0
+  [FAIL] BATTLE :: the muster card offers to march with the realm's host
+  [FAIL] BATTLE :: the muster card offers to march with the realm's host
+  [FAIL] BATTLE :: the slot marches with the host — {  }
+  [FAIL] BATTLE :: the slot marches with the host — {  }
+  [FAIL] BATTLE :: a battle of the realm's real hosts is on the field around the player (dev entry fallback)
+  [FAIL] BATTLE :: a battle of the realm's real hosts is on the field around the player (dev entry fallback)
 ```
 
 ## Notes
