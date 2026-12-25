@@ -74,7 +74,8 @@ var world_seed: int = 1
 const HOME_LAND := 1
 var home_land_seed: int = HOME_LAND
 ## Which country lies round this journey's valley (RegionSwitch): decided when it is begun, then only read. A save without it stays
-## in the old valley.
+## in the old valley. 0 = the near country of a few hamlets, 1 = the wide one with a real town and a real, far city
+## (docs/slice/region/PLAN_FORMAT.md section 13).
 var country_rev: int = RegionSwitch.for_new()
 ## What that ground wears in this world's climate (HomeLand): "" the temperate meadow it was made in, else a land's id. Decided when a
 ## journey is begun; a save without the field keeps the meadow it was played on.
@@ -932,6 +933,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		req_setl = int((setls[0] as Dictionary)["id"]) if not setls.is_empty() else ((3 << 56) | 1)
 
 	active_settlement_id = req_setl
+	if opts.get("country_rows") is Array:                # the numbers the menu planned this journey's country from
+		RegionLay.register(self).give_rows(RegionLay.key_of(world_seed, req_setl), opts["country_rows"])
 	deeds = ValleyDeeds.new(self)
 	quest_board = ValleyQuestBoard.new(self)
 	if realm_watch != null:

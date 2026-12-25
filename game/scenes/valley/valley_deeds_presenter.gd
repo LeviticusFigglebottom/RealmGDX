@@ -450,6 +450,10 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	if not hush.is_empty():
 		choices.append({"id": "word", "text": "Have a quiet word with %s about %s" % [dl.store.first_name(keeper), String((hush.values()[0] as Dictionary).what)],
 			"enabled": true, "hint": "Coin or fear may keep a mouth shut. An honest one goes to the watch."})
+	# Cloud CT penance (A48): who still owes this one a word can say it here; behind a counter the key only trades.
+	var owes := TownPenance.owed(valley)
+	if hush.is_empty() and not owes.is_empty() and int(dl.person_by_key(String(owes["who"]))) == keeper:
+		choices.append({"id": "word", "text": TownPenance.word("say"), "enabled": true, "hint": TownPenance.word("say_hint", {"name": String(owes["name"])})})
 	choices.append({"id": "wares", "text": "Look over the wares", "enabled": true, "hint": "Clothes, food, a knife or a bow: bought and sold."})
 	# Cloud X B2 law: goods in the pack can be offered; an honest stall will not buy what is marked stolen.
 	var law: ValleyLaw = ValleyLaw.of(_session())

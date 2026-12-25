@@ -112,6 +112,8 @@ func _spec_told(pl: ValleyPlaces, id: String) -> String:
 ## How many of its people ought to stand there now: by their hours, by its state, and by the mark they come for (a shrine's keeper).
 func _shift(v: LivingValley, pl: ValleyPlaces, id: String, kind: String) -> int:
 	var made := pl.bodies.made_of(id)
+	if PoiSky.gone_in(kind, pl.bodies.sky_at(id)):         # a storm sends them in (WE)
+		return 0
 	return (PoiBody.row(kind).get("people", []) as Array).filter(func(w: Dictionary) -> bool:
 		var hs: Array = w.get("hours", [6.0, 19.5])
 		return not pl.bodies.hooks_of(id, String(w["hook"])).is_empty() \
