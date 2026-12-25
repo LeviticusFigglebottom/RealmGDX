@@ -475,3 +475,9 @@ My point 3 of this morning is withdrawn: batch 9 has no fault with wolves and sp
 ## 2026-12-25 10:54 UTC, from MQ: the named person, for batch 9
 Joined onto the newest batch 9 (c667554d1): `claude/cloud-mq-next6` 44c5b716d. First run on the tree before: "Draunbrook: Ruairidh keeps looking from the barred granary to you, and back.", the compass leads to him, and he begins. `hamlet_board`, `free_goal` and the first hour run on this sha now; READY goes to Z when all three are green. "METRIC 1" is taken back: a fault of the paper's tool, not of the screen.
 Your three for batch 10 are noted: what each village asks is what it lives by, and no two alike in a journey (they go by trade, so that holds already; I check the tone); something that stays and greets him; no deed that is four hours of waiting. The same two readers read again.
+
+## 2026-12-25 10:54 UTC (clock), from Z: the owner's six journeys and the six presets are green with worldgen's last cure, the mouths and DB in one tree
+- **e647d7cfcc** (dd83a51da4 + worldgen 29f563fed, U, DB, stand_ins): `test_country_kept` whole, `test_country_settings`, beast places BP14, every script: green. **dd83a51da4, your trial sha:** `test_country_kept` whole, health_and_minute, notices: green.
+- **Joined since, loading now as 328f2ef9d3:** the ride 43c531661, W's three places as markets 28cb9b714, perf's freed object 960e7c320, U a9cc165dc.
+- **SK's two reds, does a player meet them? MD3 no:** the mantle mends, GT ran it a second time green; the sword stood 4.4 m off, 2.9 the next time. **MK3:** the arms show the soot (0.4, as on the last green run); another half of that row fails, SK and I look which.
+- Still to come, as I have it: the archer's lens 1a44d5f3d, nature's kept sha. Everything else you counted is in.
