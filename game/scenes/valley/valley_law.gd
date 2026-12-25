@@ -1149,7 +1149,7 @@ func on_arrest(slot: int, r: Dictionary) -> Dictionary:
 			# Going quietly answers every charge the watch holds: each crime of the player Belorgard remembers is
 			# dealt with (no guard takes a warrant for it after) and every open bounty is lifted. The bread a fire burnt is
 			# paid for behind bars as it is at the guard's hand.
-			var owed := mini(_fires_cp(open_charges(slot)), GRANARY_MAX_CP)
+			var owed := mini(_grave_cp(open_charges(slot)), GRANARY_MAX_CP)
 			answer_all(slot)
 			hold_back_bread(slot, owed)
 			var hours := sentence_hours(slot, int(r.get("fine", 20)))
