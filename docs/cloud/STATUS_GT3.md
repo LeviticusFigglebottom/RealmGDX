@@ -593,3 +593,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 01:44 UTC: heartbeat (running: 1224_233500_switch-mixed-2_gt3 test_wayside_journey, 1224_233500_switch-mixed-2_gt3 test_stories_journey, 1224_233500_switch-mixed-2_gt3 test_story_anchor_reach; 56 waiting)
 - 2026-12-25 02:03 UTC: heartbeat (running: 1224_233500_switch-mixed-2_gt3 test_wayside_journey, 1224_233500_switch-mixed-2_gt3 test_story_anchor_reach.region_0; 35 waiting)
 - 2026-12-25 02:11 UTC: GT3 takes of 1225_020956_switch-0e18 (0e188984): test_every_script_loads. Results in RES_1225_020956_switch-0e18_gt3.md.
+- 2026-12-25 02:14 UTC: For T: test_site_kept is GREEN, 16 of 16, with the country on (d7bfed25c, 2604 s: it only needs a long clock). test_story_anchor_reach and test_story_play_crown stop at the bridge WARDEN'S TOLL card (4 coppers), which the stories' walker does not answer; no fault of the game.
