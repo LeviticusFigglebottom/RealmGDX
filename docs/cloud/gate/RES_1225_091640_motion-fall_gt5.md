@@ -1,4 +1,4 @@
-# Result 1225_091640_motion-fall_gt5 (partial, 09:33 UTC, by GT5; 3 of 5)
+# Result 1225_091640_motion-fall_gt5 (partial, 09:41 UTC, by GT5; 4 of 5)
 - taken by GT5, 2026-12-25 09:18 UTC
 - branch: claude/prod-motion-fall-save @ 5088f937; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,8 +7,9 @@
 | test_every_script_loads | PASS | 194 | 2.9 | 0 | 0 |
 | test_defeat_frame | **red** (exit 1) | 486 | 4.4 | 0 | 2 |
 | test_health_and_minute | **red** (exit 1) | 594 | 4.6 | 2 | 1 |
+| test_health_and_minute_the_plant_on_53c19c05 | **red** (exit 1) | 489 | 4.6 | 3 | 1 |
 
-Still to come: test_defeat_frame_alone, test_health_and_minute_the_plant_on_53c19c05
+Still to come: test_defeat_frame_alone
 
 ### test_defeat_frame: failing lines
 ```
@@ -31,6 +32,26 @@ FAIL DF3 no frame of the defeat or the wake over 100 ms  [longest, best of up to
 SCRIPT ERROR: Invalid access to property or key 'design' on a base object of type 'Nil'.
 SCRIPT ERROR: Invalid access to property or key 'landscape' on a base object of type 'previously freed'.
 HEALTH AND MINUTE: FAIL (6 checks, 1 failed)
+```
+
+### test_health_and_minute_the_plant_on_53c19c05: 6 lines
+```
+  PASS HM1 F9 gives back the health, the stamina and the minute of the save  [23.0, 40.0, 1121.0, 1121.0]
+  PASS HM2 the Chronicle's next hour comes at 19:00  [1080, 1080, 1140, 1141.0]
+  FAIL HM3 beaten before the load: the save's health; saved beaten: up as after a fall  [23.0, 25.0]
+  FAIL HM6 saved in the tick he falls: the fall is paid and in the save  [true, false, 1, 1, 40.0]
+  PASS HM4 an old save wakes him whole, as before  [100.0, 1200.0, 1200]
+  PASS HM5 Continue from the title gives the same  [true, 31.0, 1207.0, 1207.0066712]
+```
+
+### test_health_and_minute_the_plant_on_53c19c05: failing lines
+```
+  FAIL HM3 beaten before the load: the save's health; saved beaten: up as after a fall  [23.0, 25.0]
+SCRIPT ERROR: Invalid access to property or key 'design' on a base object of type 'Nil'.
+  FAIL HM6 saved in the tick he falls: the fall is paid and in the save  [true, false, 1, 1, 40.0]
+SCRIPT ERROR: Invalid access to property or key 'design' on a base object of type 'previously freed'.
+SCRIPT ERROR: Invalid access to property or key 'landscape' on a base object of type 'previously freed'.
+HEALTH AND MINUTE: FAIL (6 checks, 2 failed)
 ```
 
 ## Notes
