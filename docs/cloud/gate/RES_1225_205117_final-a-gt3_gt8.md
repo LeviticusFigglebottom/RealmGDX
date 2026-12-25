@@ -1,12 +1,26 @@
-# Result 1225_205117_final-a-gt3_gt8 (part, 1 to come, 22:01 UTC, by GT8)
+# Result 1225_205117_final-a-gt3_gt8 (final, 22:25 UTC, by GT8)
 - branch: claude/cloud-z-final@86ae5988; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| BASE_2671836802_test_closed_in_the_valley | guard | 124 | 1500 | 0 | 0 |
 | test_quit_while_loading [alone] | PASS | 0 | 953 | 0 | 0 |
 | test_closed_in_the_valley | **FAIL** | 1 | 745 | 0 | 0 |
 | test_country_settings | PASS | 0 | 241 | 0 | 0 |
 | test_quit_while_loading | **FAIL** | 1 | 1011 | 0 | 0 |
+
+**BASE_2671836802_test_closed_in_the_valley** (rc=124, 1500 s)
+```
+(tail)
+ok   CV2 CLOSED after 1.0 s: 2 sheets of the map at work
+ok   CV2 at the tree's end the sheets have tasks and groups open: LEFT 0
+ok   CV1 closed 3 s after the valley stands: ends with 0, left in the pool []
+ok   CV2 CLOSED after 3.0 s: 2 sheets of the map at work
+ok   CV2 at the tree's end the sheets have tasks and groups open: LEFT 0
+ok   CV1 closed 8 s after the valley stands: ends with 0, left in the pool []
+ok   CV2 CLOSED after 8.0 s: 2 sheets of the map at work
+ok   CV2 at the tree's end the sheets have tasks and groups open: LEFT 0
+```
 
 **test_quit_while_loading [alone]** (rc=0, 953 s)
 ```
@@ -53,4 +67,6 @@ QUIT WHILE LOADING: FAIL
 **test_country_settings green. test_closed_in_the_valley: one red, and it is the plant (CV3): this time the engine did not notice the two sheets left at work.** All that the player meets is green: closed 1, 3 and 8 s after the valley stands it ends with 0 and leaves nothing (CV1, CV2). It took 745 s here with others beside, 435 s on 23883a83, where it was green. One run on the plain 2671836802 follows.
 
 **test_quit_while_loading: this run is no verdict: three of its ten closings were killed for memory (rc 137, after 12, 18 and 26 s); the seven others ended with 0.** It goes once more with nothing beside it.
+
+**The run of test_closed_in_the_valley on the plain 2671836802 was cut by my clock at 1500 s, inside its plant:** CV1 and CV2 are green there as well (closed at 1, 3 and 8 s), CV3 has no verdict. So whether the plant would have been noticed there I cannot say.
 
