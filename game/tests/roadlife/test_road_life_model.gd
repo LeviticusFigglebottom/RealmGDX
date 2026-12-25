@@ -426,6 +426,19 @@ func _run() -> void:
 	var apart := _walk(d, false)
 	_pair("RL19", "remembered or drawn anew, the same parties, one by one (%d looks, %d parties)" % [apart[1], apart[2]],
 		int(apart[0]) == 0 and int(apart[2]) > 500, int(_walk(d, true)[0]) == 0)
+	# ---- RL20 his purse and his name are among the world's facts, and nobody on the road goes by them: another coin draws nobody anew
+	var town := _road("arterial", "purse", 900.0)
+	var at := _ctx(6.0 * 1440.0 + 600.0, _peace().merged({"money_cp": 120.0, "fame_raw": 3.0, "skill": 0.4}))
+	var before := RoadParties.parties_on(d, town, at)
+	var n_was := RoadParties.drawn_n
+	at["facts"] = _peace().merged({"money_cp": 87.0, "fame_raw": 4.0, "skill": 0.5})
+	var spent := RoadParties.parties_on(d, town, at)
+	var n_spent := RoadParties.drawn_n - n_was
+	at["facts"] = _peace().merged({"money_cp": 87.0, "war": 1.0}, true)
+	RoadParties.parties_on(d, town, at)
+	var n_war := RoadParties.drawn_n - n_was - n_spent
+	_pair("RL20", "he pays for a loaf: the same %d parties, %d numbers drawn anew; when a war begins, %d" % [before.size(), n_spent, n_war],
+		n_spent == 0 and before.size() > 0 and RealmRng.canonical_json(before) == RealmRng.canonical_json(spent), n_war == 0)
 	# ---- RL18 every kind reads differently: each has its own pace, size, load or carriage, and every pose is known
 	var sigs: Dictionary = {}
 	var poses_ok := true

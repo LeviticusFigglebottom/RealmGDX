@@ -26,6 +26,15 @@ var _prev: CreatureMotion.Clip = null
 var _prev_phase := 0.0
 var _blend := 1.0
 var _blend_s := 0.25
+# From one gait to the next each leg changes its beat by itself, and only while it is in the air: a hoof that is down stays
+# down. Per leg (moment it lands, share of the stride it is down, lift, tuck), now and as the change began, and what is left of it.
+var _beat: PackedVector4Array = []
+var _beat_was: PackedVector4Array = []
+var _beat_left: PackedFloat32Array = []
+# Her stride grows and shrinks as she goes: a hoof that is down does not feel it, the difference (m) goes out of the leg in the air.
+var _slip: PackedFloat32Array = []
+var _was_down: PackedFloat32Array = []
+var _was_stride := 0.0
 var _skeleton := RID()
 var _life: Dictionary = {}
 var _rng_seed := 1
@@ -120,6 +129,8 @@ func play(name: String, blend_s := 0.25, phase := -1.0, restart := false) -> voi
 		if phase >= 0.0:
 			_cur_phase = phase
 		return
+	_beat_was = _beat.duplicate()
+	_beat_left.fill(1.0)
 	_prev = _cur
 	_prev_phase = _cur_phase
 	_cur = c
@@ -160,14 +171,23 @@ func advance(dt: float, own_phase := false) -> void:
 	_blend = minf(1.0, _blend + dt / _blend_s)
 	var w := smoothstep(0.0, 1.0, _blend)
 	motion.begin()
+	var treads := own_phase and _cur.stride > 0.0 and _cur.duty > 0.0
+	var both := treads and _prev != null and _prev.stride > 0.0 and _prev.duty > 0.0 and not _beat.is_empty()
+	if treads:
+		_change_beat(dt, both)
+	else:
+		_beat.clear()
 	if _prev != null and w < 1.0:
 		if not own_phase or _prev.stride <= 0.0:
 			_prev_phase = _step(_prev, _prev_phase, dt)
-		_add(_prev, _prev_phase, 1.0 - w)
+		_add(_prev, _prev_phase, 1.0 - w, not both)
 	else:
-		_prev = null
+		if not both or _changed():
+			_prev = null
 		w = 1.0
-	_add(_cur, _cur_phase, w)
+	_add(_cur, _cur_phase, w, not treads)
+	if treads:
+		_tread(1.0 if both else w, dt)
 	_live(dt)
 	motion.solve()
 	_upload()
@@ -180,19 +200,86 @@ func _step(c: CreatureMotion.Clip, p: float, dt: float) -> float:
 	return p if c.loop else minf(p, 1.0)
 
 
-func _add(c: CreatureMotion.Clip, p: float, w: float) -> void:
+## Every leg goes on toward the beat of the gait she is in now, in the air only. `both`: from another gait; else she has it at once.
+func _change_beat(dt: float, both: bool) -> void:
+	var n := motion.legs.size()
+	if _beat.size() != n or _beat_was.size() != n or not both:
+		_beat.resize(n)
+		_beat_was.resize(n)
+		_beat_left.resize(n)
+		_beat_left.fill(0.0)
+		_slip.resize(n)
+		_slip.fill(0.0)
+		_was_down.resize(n)
+		_was_stride = 0.0
+	var duty := _duty(_cur)
+	for i in n:
+		var to := Vector4(_cur.contact[i], duty, _cur.lift * _cur.leg_lift[i], _cur.tuck)
+		if _beat_left[i] <= 0.0:
+			_beat[i] = to
+			continue
+		if stance(i) >= 0.0:
+			continue
+		var left := maxf(0.0, _beat_left[i] - dt / _blend_s)
+		var was := _beat_was[i]
+		to.x = was.x + fposmod(to.x - was.x + 0.5, 1.0) - 0.5      # the short way round the stride
+		var b := was.lerp(to, smoothstep(0.0, 1.0, 1.0 - left))
+		var s := fposmod(_cur_phase - b.x, 1.0)
+		if s < b.y and s > b.y * 0.5:
+			continue                                              # just off the ground: not back onto it
+		_beat[i] = b
+		_beat_left[i] = left
+
+
+func _changed() -> bool:
+	for left: float in _beat_left:
+		if left > 0.0:
+			return false
+	return true
+
+
+## How far leg `i` is through its time on the ground (0 landing .. 1 leaving), -1 in the air. Only while the owner steps the gait.
+func stance(i: int) -> float:
+	if i >= _beat.size():
+		return -1.0
+	var s := fposmod(_cur_phase - _beat[i].x, 1.0)
+	return s / _beat[i].y if s < _beat[i].y else -1.0
+
+
+func _tread(w: float, dt: float) -> void:
+	var stride := _cur.stride * stretch
+	var going := absf(speed) + absf(turn_rate) * 0.6
+	var share := speed / going if going > 0.01 else 0.0
+	for i in _beat.size():
+		var b := _beat[i]
+		var s := fposmod(_cur_phase - b.x, 1.0)
+		if _was_stride > 0.0:
+			var was := _was_down[i]
+			_slip[i] += (CreatureMotion.along(s, was) * was * _was_stride - CreatureMotion.along(s, b.y) * b.y * stride) * share
+			if s >= b.y:
+				_slip[i] *= exp(-14.0 * dt)
+		_was_down[i] = b.y
+		motion.tread(i, s, b.y, stride / (S * motion.size) * b.y * share, turn_rate * stride * b.y / maxf(going, 0.3), b.z, b.w, w, _slip[i] / (S * motion.size))
+	_was_stride = stride
+
+
+## A longer stride is for the most part a longer flight: a leg only reaches so far, so the hoof is down for less of it.
+func _duty(c: CreatureMotion.Clip) -> float:
+	return clampf(c.duty * pow(stretch, -0.7), 0.1, 0.7) if c.duty > 0.0 else 0.0
+
+
+func _add(c: CreatureMotion.Clip, p: float, w: float, legs := true) -> void:
 	var sweep := INF
 	var turn := 0.0
 	var duty := c.duty
 	if c.stride > 0.0:
-		# A longer stride is for the most part a longer flight: a leg only reaches so far, so the hoof is down for less of it.
-		duty = clampf(c.duty * pow(stretch, -0.7), 0.1, 0.7) if c.duty > 0.0 else 0.0
+		duty = _duty(c)
 		var stride := c.stride * stretch
 		var going := absf(speed) + absf(turn_rate) * 0.6
 		var share := speed / going if going > 0.01 else 0.0
 		sweep = stride / (S * motion.size) * duty * share
 		turn = turn_rate * stride * duty / maxf(going, 0.3)
-	motion.add(c, p, w, sweep, turn, duty)
+	motion.add(c, p, w, sweep, turn, duty, legs)
 
 
 func _bone(n: Variant) -> int:

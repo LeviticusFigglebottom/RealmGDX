@@ -181,6 +181,7 @@ func _read(lv: Node, id: String, b: Dictionary) -> void:
 	if SettlementDoors.known(part, kit).is_empty():
 		return                               # it has not grown yet: asked again
 	_made = {"id": id, "b": b, "room": {}}
+	TableSets.doc()                          # read here, asked on the worker (InnRoom.measure)
 	var into := _made
 	_task = WorkerThreadPool.add_task(func() -> void: into["room"] = InnRoom.grown(part, kit), false, "the evening house's room")
 
@@ -336,6 +337,21 @@ static func door_rows(host: Node, building: String) -> Array:
 	return out + [_choice("counter", TavernEvening.word("counter", {"house": biz["name"]}), TavernEvening.word("counter_hint"))]
 
 
+## The page of its beds, where that house lets them itself (TownLife `beds`): one price for a bed, whichever card he came by. False where
+## it lets none.
+static func has_beds(host: Node, building: String) -> bool:
+	var tl := _life(host)
+	var biz := _business(tl, host, building)
+	return not biz.is_empty() and TownLife.planted != "two_prices" and not tl._beds(host, biz, tl.state_of(host, biz), tl.crises_at(host, String(biz["sid"]))).is_empty()
+
+
+static func beds_from_door(host: Node, building: String) -> void:
+	var tl := _life(host)
+	tl.open_card(host, _business(tl, host, building))
+	if tl.last_card["choices"].any(func(c: Dictionary) -> bool: return String(c["id"]) == "beds" and bool(c["enabled"])):
+		tl.choose(host, "beds")                    # else its first page says why there is none
+
+
 static func from_door(host: Node, building: String, id: String) -> void:
 	var tl := _life(host)
 	var biz := _business(tl, host, building)
@@ -377,11 +393,21 @@ static func _choice(id: String, text: String, hint := "", on := true) -> Diction
 	return {"id": PART + ":" + id, "text": text, "enabled": on, "hint": hint}
 
 
+## The cheapest bed that is still free (cloud W: it was the first of the house's list, a private room, so that one with ten coppers was sent away
+## from a house that had a loft for ten); whoever wants a better one asks at the counter.
 static func _bed_row(tl: TownLife, lv: Node, biz: Dictionary) -> Dictionary:
-	for r: Dictionary in TownModel.rows_of(biz, tl.crises_at(lv, String(biz["sid"]))):
-		if TownModel.sleeps(r.get("use", {})):
-			return r
-	return {}
+	var crises: Array = tl.crises_at(lv, String(biz["sid"]))
+	var st := tl.state_of(lv, biz)
+	var best := {}
+	var least := 0
+	for r: Dictionary in TownModel.rows_of(biz, crises):
+		if not TownModel.sleeps(r.get("use", {})) or int((st["stock"] as Dictionary).get(String(r["id"]), 0)) <= 0:
+			continue
+		var price := tl.row_price(lv, biz, r, crises, int(st.get("friend", 0)), [])
+		if best.is_empty() or price < least:
+			best = r
+			least = price
+	return best
 
 
 func _stake(biz: Dictionary) -> int:

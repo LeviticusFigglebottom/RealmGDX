@@ -36,7 +36,10 @@ func _run() -> void:
 	var short: Array = []
 	var walled: Array = []
 	var n := 0
-	for a: String in StoryEngine.anchors().keys():
+	# The village out in the country last: the walker of this test knows the town's streets, and no road back from out there.
+	var all: Array = StoryEngine.anchors().keys().filter(func(k: String) -> bool: return not StoryEngine.anchors()[k].has("village"))
+	all.append_array(StoryEngine.anchors().keys().filter(func(k: String) -> bool: return StoryEngine.anchors()[k].has("village")))
+	for a: String in all:
 		if not only.is_empty() and not (a in only):
 			continue
 		n += 1

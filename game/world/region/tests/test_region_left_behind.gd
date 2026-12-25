@@ -3,8 +3,10 @@ extends SceneTree
 ## steps bring a page's far ground and silhouettes in their hand; closed over them, the pager left them behind for good, and the
 ## engine fell over the first of them when the game closed (0xC0000374 after Continue, eight seconds and the title).
 ##   LB1  closed 2, 5, 8 and 15 s after the country began to stream: nothing is left
-##   LB2  closed in the very frame such a step waits (what the seconds above may miss): nothing is left
-## The planted fault (`-- --planted`): the steps are dropped as they were. LB2 must fail.
+##   LB2  closed in the very frame such a step waits (what the seconds above may miss): nothing is left. Whether one is seen waiting
+##        hangs on the machine; how many were is only told
+##   LB3  closed over steps the test itself puts at the end of both queues, each with a node in its hand: nothing is left
+## The planted fault (`-- --planted`): the steps are dropped as they were. LB3 must fail, on every machine.
 ##   godot --headless --path game --script res://world/region/tests/test_region_left_behind.gd [-- --planted]   (exit = failures)
 
 const MOMENTS: Array[float] = [2.0, 5.0, 8.0, 15.0]
@@ -80,7 +82,7 @@ func _run() -> void:
 		var left: Array[String] = await _close(vw, before)
 		_check(left.is_empty(), "LB1 closed %.0f s after it began, %d nodes in the hands of waiting steps: nothing is left behind" % [s, held], "%d: %s" % [left.size(), left.slice(0, 6)])
 	var met := 0
-	for round in 2:
+	for round in (0 if RegionPager.planted_left else 2):
 		var before2 := _now()
 		var vw2 := _world()
 		var t2 := Time.get_ticks_msec()
@@ -90,6 +92,20 @@ func _run() -> void:
 		met += int(held2 > 0)
 		var left2: Array[String] = await _close(vw2, before2)
 		_check(left2.is_empty(), "LB2 closed with %d nodes in the hands of waiting steps: nothing is left behind" % held2, "%d: %s" % [left2.size(), left2.slice(0, 6)])
-	_check(met > 0, "LB2 a step did wait with a node in its hand: something was tested")
+	print("      LB2 met a waiting step in %d of 2 worlds" % met)
+	var before3 := _now()
+	var vw3 := _world()
+	await process_frame
+	var rg := vw3.region
+	var far := Vector2i(99, 99)
+	var brought: Array[Dictionary] = []
+	for _i in 2:
+		brought.append({"node": MeshInstance3D.new(), "smoke": Node3D.new()})
+	rg._misc_steps.append(rg._step_far_ground.bind(brought[0], far))
+	rg._late_steps.append([rg._step_far_sites.bind(brought[1], far), far])
+	var held3 := _in_hand(rg)
+	_check(held3 >= 4, "LB3 four nodes are in the hands of steps that wait", held3)
+	var left3: Array[String] = await _close(vw3, before3)
+	_check(left3.is_empty(), "LB3 closed over them: nothing is left behind", "%d: %s" % [left3.size(), left3.slice(0, 6)])
 	print("REGION LEFT BEHIND: %s" % ("PASS" if _fails == 0 else "FAIL (%d)" % _fails))
 	quit(_fails)

@@ -5050,6 +5050,7 @@ func _hero_shot_way() -> Vector3:
 		grav = RangedArrowProjectile.GRAVITY
 	# (while the button is down he follows the lens; let go at once, the shot goes where he looked at the press)
 	var shot := _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)
+	player_actor.shot_look = shot["look"]
 	return Throwing.lofted(shot["velocity"], shot["look"], Throwing.model(_equipped_world_weapon)) if throws else shot["velocity"]
 
 

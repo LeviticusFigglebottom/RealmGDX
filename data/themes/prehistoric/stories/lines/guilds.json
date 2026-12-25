@@ -55,6 +55,9 @@
       "choices": {
         "work": {"text": "Take the shells. Collect a moon.", "hint": "Paid now. The back paths will know your face as a collector.",
                  "result": "\"Splendid.\" The shells go into your palm one at a time, so you can see exactly how far you are trusted."},
+        "work_book": {"text": "Keep the shells. That painted hide in the corner.",
+                      "hint": "The same moon's work, paid with a hide of old marks. You can read a shape out of it, or trade it.",
+                      "result": "An eyebrow goes up over the amber. \"The Kept Door? Nobody ever came back for it.\" {master} shakes out the dust, and a mouse. \"Splendid. Somebody who looks at things.\""},
         "press": {"text": "Who collects the second share, then?", "hint": "A smile. A long memory.",
                   "result": "\"Ruffians,\" says {master}, and the smile stays exactly where it was. \"Ask behind the long hearth. Bring a friend.\""},
         "tally": {"text": "Those notches. Smuggler's count, aren't they?",

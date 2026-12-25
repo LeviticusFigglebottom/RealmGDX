@@ -18,7 +18,7 @@ func _run() -> void:
 			if dw.is_empty():
 				print("INN %s %s as %s: no doorway" % [people, type, model])
 				continue
-			var rm := InnRoom.measure(pf["col"], dw["at"], dw["n"])
+			var rm := InnRoom.measure(pf["col"], dw["at"], dw["n"], people)
 			var host := Node3D.new()
 			root.add_child(host)
 			var body := StaticBody3D.new()
@@ -39,9 +39,9 @@ func _run() -> void:
 			var own := seats.filter(func(s2: Dictionary) -> bool:
 				var y := float(feel.call(Vector2(s2["pos"].x, s2["pos"].z) + Vector2(sin(s2["yaw"]), cos(s2["yaw"])) * TableSets.rule("reach_m"))) - fl
 				return y >= TableSets.rule("low_m") and y <= TableSets.rule("high_m")).size()
-			var things := TableSets.plan(seats, feel, 19.0, people, 1, 7, seats)
+			var things := TableSets.plan(seats, feel, 19.0, people, 1, 7, 0, rm["tables"])
 			var many := func(what: String) -> int: return things.filter(func(x: Dictionary) -> bool: return String(x["model"]).begins_with(what)).size()
-			print("INN %s %s as %s: %d seats, %d at a table of the house, %d small tables, %d mugs, %d things; his own place: %s" % [people, type, model, seats.size(), own, many.call("stand_"), many.call("mug_"), things.size(), not seats.is_empty() and things.any(func(x: Dictionary) -> bool: return x["key"] == seats.back()["key"])])
+			print("INN %s %s as %s: %d seats, %d at a table of the house, %d small tables, %d mugs, %d things; his own place: %s; %d stand" % [people, type, model, seats.size(), own, many.call("stand_"), many.call("mug_"), things.size(), not seats.is_empty() and things.any(func(x: Dictionary) -> bool: return x["key"] == seats.back()["key"]), (rm["stands"] as Array).size()])
 			host.queue_free()
 			await process_frame
 	quit()

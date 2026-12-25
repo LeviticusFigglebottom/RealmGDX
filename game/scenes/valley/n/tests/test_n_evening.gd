@@ -11,6 +11,8 @@ extends SceneTree
 ##               day of rest and a feast somebody sits in each too. Planted "one_room": the whole town in one
 ##   ER4 WORDS   every line of the file fills all its names
 ##   ER6 LET     a home that lets a bed (worldgen's hamlets have no inn house) has places for the keeper, a guest and him, for every people met
+##   ER8 YARD    the inns of all ten peoples have places, the wellfolk's round their yard under the open sky too (cloud CT found it had none).
+##               Planted "roofed" (as it was): found
 ##   ER7 KIND    a quarter's words go by its kind, whether two houses share one by its id
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_evening.gd [-- seeds=1,2 report=1]
 
@@ -31,6 +33,7 @@ class FakeWorld extends Node3D:
 		return 0.0
 
 
+const PEOPLES: Array[String] = ["hearthfolk", "fjordfolk", "imperial", "clanfolk", "fenfolk", "wellfolk", "steppe_riders", "canopy_kin", "hedgefolk", "forgefolk"]
 const LET_PLACES := 3              # the keeper, one guest and he
 
 
@@ -52,6 +55,7 @@ func _run() -> void:
 	await _towns(String(args.get("towns", "3")))
 	_dice()
 	_words()
+	_peoples()
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -171,6 +175,33 @@ func _rooms(report: bool, seeds: String) -> void:
 	print("NOTE homes as inns, [seats, stands]: %s" % str(lets))
 	_ok(lets.size() >= 4 and tight.is_empty(), "ER6 %d kinds of home hold an evening when they let a bed: %d places and more" % [lets.size(), LET_PLACES], ", ".join(tight))
 	_ok(late.is_empty(), "ER2 somebody has the last table at half past ten", "; ".join(late))
+
+
+## Every people's tavern and inn, one of each, whether a country near by has them or not.
+func _peoples() -> void:
+	var r := SettlementPlanner.rules()
+	var bad := PackedStringArray()
+	var n := 0
+	var found := 0
+	for people: String in PEOPLES:
+		var swap: Dictionary = SettlementCity.culture_rules(r, people).get("swap", {})
+		var models := {}
+		for type: String in ["tavern", "inn"]:
+			models[String(swap.get(type, type))] = true
+		for model: String in models:
+			var pf: Dictionary = RegionSites.new().prefab({"kind": "structure", "type": model, "seed": 114, "style": {"culture": people, "biome": "mixed_forest", "wealth": 1}})
+			var dw := SettlementDoors.doorway_of(pf)
+			if dw.is_empty():
+				bad.append("%s %s: no doorway" % [people, model])
+				continue
+			n += 1
+			var f := faults(InnRoom.measure(pf["col"], dw["at"], dw["n"]), dw["at"], dw["n"])
+			if not f.is_empty():
+				bad.append("%s %s: %s" % [people, model, ", ".join(f)])
+			InnRoom.planted = "roofed"
+			found += int((InnRoom.measure(pf["col"], dw["at"], dw["n"])["stands"] as Array).is_empty())
+			InnRoom.planted = ""
+	_ok(n >= 10 and bad.is_empty() and found == 1, "ER8 %d inns of ten peoples, each with places; planted: found in %d" % [n, found], "; ".join(bad))
 
 
 func _towns(seeds: String) -> void:

@@ -5,6 +5,7 @@ extends SceneTree
 ## Run TWICE headless and assert bit-identical WAVE10_DUNGEON_ALCOVE_DIGEST:
 ##   Godot_v4.8-beta5_win64_console.exe --headless --path game --script res://tests/wave10_dungeon_alcove/test_wave10_dungeon_alcove.gd
 
+const LandsCount := preload("res://tests/country/lands_count.gd")
 const LAUNCHER_SCRIPT := preload("res://scenes/launcher.gd")
 const DeterministicRng := preload("res://core/rng.gd")
 
@@ -174,7 +175,7 @@ func _run() -> void:
 	_check(
 		bool(d_res.get("ok", false)) and dung != null and alcove != null and hw != null and bridge != null
 		and alcove.herbalism_sim != null and alcove.alchemy_forge != null and alcove.item_ledger != null
-		and alcove.herbalism_sim.biome_ids().size() == 37 and alcove.catalog_count() == 146,
+		and alcove.herbalism_sim.biome_ids().size() == LandsCount.many() and alcove.catalog_count() == 146,
 		"1A. Sunken Vault boots with DungeonAlchemyAlcove + HerbalismSim (37 biomes) + M9AlchemyForge + 146-SFX",
 		"alcove=%s biomes=%d sfx=%d" % [
 			str(alcove != null),

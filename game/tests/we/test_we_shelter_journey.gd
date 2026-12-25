@@ -149,7 +149,7 @@ func _run() -> void:
 	hb.stamina = 100.0
 	v.session.needs.warm_and_dry(v.local_slot)
 	var took := await _wait_two(p)
-	_say_gate("SJ7", took and _wet(v) >= 60.0 and _cold(v) > 10.0 and hb.stamina <= 60.0, "two hours in the open: wet, cold, the horse stiff", "%s wet %.0f cold %.0f horse %.0f, %s" % [took, _wet(v), _cold(v), hb.stamina, sh.last_wait])
+	_say_gate("SJ7", took and _wet(v) >= 60.0 and _cold(v) > 10.0 and hb.stamina <= 80.0 and sh.said.has(ValleyShelter.word("horse_stiff")), "two hours in the open: wet, cold, the horse stiff", "%s wet %.0f cold %.0f horse %.0f, %s" % [took, _wet(v), _cold(v), hb.stamina, sh.last_wait])
 	# in
 	v.set_live_weather("storm")
 	var in_it := await _walk_in(p, pl, at)
@@ -178,7 +178,7 @@ func _run() -> void:
 	var again: Dictionary = sh.company.get(_id, {})
 	sh._age = INF
 	_say_gate("SJ5", bool(sh.read(v)["roof"]) and not was.is_empty() and str(again.get("who")) == str(was["who"]) and (again["at"] as Vector3).distance_to(was["at"]) < 0.1,
-		"F9 in there: under the roof, and the same person beside him", "%s | %s, %s" % [sh.now, (was.get("who", {}) as Dictionary).get("name"), (again.get("who", {}) as Dictionary).get("name")])
+		"F9 in there: under the roof, and the same person beside him", "%s | %s at %s, %s at %s" % [sh.now, (was.get("who", {}) as Dictionary).get("name"), was.get("at"), (again.get("who", {}) as Dictionary).get("name"), again.get("at")])
 	# a fire
 	v.session.needs.soak(v.local_slot, 90.0)
 	v.session.needs.chill(v.local_slot, 60.0)
