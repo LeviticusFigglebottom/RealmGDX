@@ -475,7 +475,8 @@ func _turn_day(b: Beast, seen: bool) -> void:
 	for i in lanes.size():
 		var d := (lanes[mini(i + 1, lanes.size() - 1)] - lanes[maxi(i - 1, 0)]).normalized()
 		var q := lanes[i] + Vector2(-d.y, d.x) * aside
-		b.way.append(q if _open(q) else lanes[i])
+		var from := b.way[b.way.size() - 1] if not b.way.is_empty() else b.pos
+		b.way.append(q if _open(q) and _clear_line(from, q) else lanes[i])
 	b.mode = Mode.WAY
 	b.wait = lerpf(0.0, 9.0, fposmod(float(b.id) * 0.381, 1.0))            # it waits its turn at the gate
 	b.rest = 0.0
@@ -569,6 +570,15 @@ func _fence_taken(p: Vector2) -> bool:
 		if t.distance_squared_to(p) < 0.6 * 0.6:
 			return true
 	return false
+
+
+## Whether nothing stands on the straight line between.
+func _clear_line(a: Vector2, b: Vector2) -> bool:
+	var n := maxi(1, ceili(a.distance_to(b) / 0.5))
+	for i in n + 1:
+		if not _open(a.lerp(b, float(i) / float(n))):
+			return false
+	return true
 
 
 ## Where it may be put down or sent: inside its pen or ring, and for a free animal within its radius of home.
@@ -893,7 +903,7 @@ func _on_way(b: Beast, dt: float, d: float, who: Vector2) -> void:
 	var to := (b.goal - b.pos).normalized()
 	b.clip = String(b.habit.get("stand", "stand"))
 	b.rest += dt * 2.0                                # how long it has not got on
-	if b.rest > 25.0:                                 # something was put in the lane: it goes round where it can
+	if b.rest > 25.0 and (b.way.size() == 1 or _clear_line(b.pos, b.way[1]) or b.rest > 120.0):      # something was put in the lane: it goes round where it can
 		b.rest = 0.0
 		b.way.remove_at(0)
 		return
@@ -901,6 +911,7 @@ func _on_way(b: Beast, dt: float, d: float, who: Vector2) -> void:
 		return
 	for o in beasts:
 		if o != b and o.mode == Mode.WAY and o.wait <= 0.0 and o.species == b.species and o.pos.distance_squared_to(b.pos) < 1.2 and (o.pos - b.pos).dot(to) > 0.3 and o.way.size() <= b.way.size():
+			b.rest = maxf(0.0, b.rest - dt * 2.0)          # its turn comes: that is no hindrance
 			return
 	var was := b.pos
 	if _step(b, dt, float(b.habit.get("way_mps", 1.1)), "walk", 0.0):

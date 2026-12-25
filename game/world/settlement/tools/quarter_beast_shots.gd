@@ -10,7 +10,9 @@ func _run() -> void:
 	var out := OS.get_environment("SHOTS")
 	DirAccess.make_dir_recursive_absolute(out)
 	var seed_v := int(OS.get_environment("Y_SEED")) if OS.has_environment("Y_SEED") else 6
-	var kinds := OS.get_environment("Q_KINDS").split(",", false)
+	var kinds := {}                              # kind -> its hours ("fold@7+18.3,landing@12"; without @ those of SHOT_HOURS)
+	for k: String in OS.get_environment("Q_KINDS").split(",", false):
+		kinds[k.get_slice("@", 0)] = Array(k.get_slice("@", 1).split("+", false)) if k.contains("@") else []
 	var hours := (OS.get_environment("SHOT_HOURS") if OS.has_environment("SHOT_HOURS") else "12,17.6").split(",", false)
 	var p := QP.new(self, "q_shots")
 	if not await p.boot(true, "old_empire", seed_v):
@@ -30,6 +32,7 @@ func _run() -> void:
 	root.add_child(vp)
 	vp.add_child(cam)
 	cam.current = true
+	print("SHOTS quarters: %s" % ", ".join(d.settlement_recs.map(func(r: Dictionary) -> String: return "%s %s" % [r["id"], (r.get("quarters", []) as Array).map(func(q: Dictionary) -> String: return String(q["kind"]))])))
 	for rec: Dictionary in d.settlement_recs:
 		for q: Dictionary in rec.get("quarters", []):
 			var kind := String(q["kind"])
@@ -40,7 +43,7 @@ func _run() -> void:
 			var at := Vector3(mid.x, v.world.ground_y_at(mid.x, mid.y), mid.y)
 			var off := (way - mid).normalized()
 			var ctx := SettlementAnimals.clear_of(rec)
-			for h: String in hours:
+			for h: String in (kinds[kind] if not (kinds.get(kind, []) as Array).is_empty() else Array(hours)):
 				var min_go := posmod(int(h.to_float() * 60.0) - posmod(int(v.session.chronicle.call(&"now_tick")), 1440), 1440)
 				v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"now_tick")) + min_go)
 				v.set_live_weather("clear")

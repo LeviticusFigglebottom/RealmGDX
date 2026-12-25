@@ -325,7 +325,7 @@ func _birds(rec: Dictionary, plan: Array) -> void:
 		y.tick(0.05, [{"pos": Vector3(home.x + 30.0, 0, home.y), "gait": "walk"}])
 	var gone := y.beasts.all(func(b: YardAnimals.Beast) -> bool: return not b.out)
 	_gate("QB5", y.beasts.size() >= 4 and before == 0.0 and up > 4.0 and down and gone, "birds go up from him, come down again, and roost elsewhere (planted: with him far off none went up)",
-		"%d, up %.1f m, down %s, gone %s" % [y.beasts.size(), up, down, gone])
+		"%d, up %.1f m, down %s, gone %s%s" % [y.beasts.size(), up, down, gone, "" if up > 4.0 and down else "; " + str(y.beasts.map(func(b: YardAnimals.Beast) -> Array: return [b.pos, home, b.up, b.mode, b.out, b.stage, b.left, b.habit.get("shy_m")]))])
 	y.free()
 
 
