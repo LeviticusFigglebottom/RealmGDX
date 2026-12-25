@@ -588,3 +588,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 01:08 UTC: heartbeat (running: 1224_233500_switch-mixed-2_gt3 test_z_belorgard_fit, 1224_235524_joinec5_gt3 data_tools, 1224_233500_switch-mixed-2_gt3 test_road_life_journey; 61 waiting)
 - 2026-12-25 01:17 UTC: GT3 takes 1225_011609_switch-bake (A to E) at once, before everything else.
 - 2026-12-25 01:26 UTC: heartbeat (running: 1224_235524_joinec5_gt3 data_tools, 1224_233500_switch-mixed-2_gt3 test_wayside_journey, 1225_011609_switch-bake_gt3 A3_shipped_cache_check.f3bd0f7e.REALM_REGION_0, 1225_011609_switch-bake_gt3 A2_shipped_cache_check.4d04747b0; 61 waiting)
+- 2026-12-25 01:27 UTC: switch-bake A: the shipped terrain mesh is the old valley's; with REALM_REGION=0 the fresh bake is byte for byte the shipped one (PASS), with the country on the terrain mesh is another, under the same name. GT3 takes 1225_012531_switch-mesh.

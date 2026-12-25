@@ -1,0 +1,1 @@
+# Result 1225_012531_switch-mesh_gt3 (taken by GT3, 01:27 UTC: 1, 2 and 3). First answer already: the bake on f3bd0f7e9 with REALM_REGION=0 equals the shipped files byte for byte, so it is another surface and not rounding; see RES_1225_011609_switch-bake_gt3.md
