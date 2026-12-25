@@ -4549,6 +4549,13 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 			if not row.is_empty():
 				aim_pt = row["point"]
 				soft = true
+	# With nobody under it, a beast or foe near the crosshair says how far the shot is meant (ShotDepth). A wall or a trunk under
+	# the crosshair is itself the mark; the open ground and the sky behind a beast are not.
+	if gravity > 0.0 and not soft and bare.is_empty() and not _is_body(ap["collider"]) and (not bool(ap["hit"]) or (ap["normal"] as Vector3).y >= LAND_UP):
+		var far := (aim_pt - origin).dot(fwd)
+		var meant := shot_depth.along(origin, fwd, chest, speed, far, _shot_marks(), func(mid: Vector3) -> bool: return LockOnTargeter._shot_reaches(space, origin, mid, exclude))
+		if meant < far:
+			aim_pt = origin + fwd * meant
 	# Muzzle: the weapon hand, a little forward of the chest along the hero's facing; the chest itself if a
 	# wall stands between.
 	var faces := player_actor.face_yaw if player_actor.saddle == null else player_actor.saddle.look_yaw      # (a rider looks one way and is carried another)
@@ -4571,6 +4578,43 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	var vel := AimSolver.launch_velocity(muzzle, aim_pt + fwd * maxf(0.0, (BODY_AHEAD_M if on_body else WALL_AHEAD_M) - ahead), speed, gravity)
 	return {"muzzle": muzzle, "velocity": vel, "look": fwd, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
 		"on_body": on_body, "on_ground": not soft and bare.is_empty() and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
+
+
+const LAND_UP := 0.35             # steeper than this is a wall, not land
+var shot_depth := ShotDepth.new()
+
+
+## The beasts and foes by which a shot's distance is reckoned: [{id, mid, half}].
+func _shot_marks() -> Array:
+	var out: Array = []
+	if not is_inside_tree():
+		return out
+	for n: Node in get_tree().get_nodes_in_group(DungeonBestiary.PROJECTILE_GROUP):
+		if n.has_method(&"shot_marks"):                  # signal_fit: ok the hunt's beasts answer here as they do projectile_sweep
+			out.append_array(n.call(&"shot_marks", player_actor.global_position, ShotDepth.REACH_M) as Array)      # signal_fit: ok as above
+	var foes: Array = []
+	if _in_dungeon:
+		var df := _dungeon_foes()
+		foes = df.get_lock_on_candidates(local_slot) if df != null else []
+	else:
+		if combat_encounters != null and is_instance_valid(combat_encounters):
+			foes = combat_encounters.get_lock_on_candidates(local_slot, false)
+		var wf := _wild_foes()
+		if wf != null:
+			foes = foes + wf.get_lock_on_candidates(local_slot)
+	for r: Dictionary in foes:
+		if _is_shot_mark(r):
+			var high := float(r.get("height", 1.6))
+			out.append({"id": r["id"], "mid": (r["feet"] as Vector3) + Vector3(0.0, high * 0.5, 0.0), "half": high * 0.5})
+	return out
+
+
+static func _is_shot_mark(row: Dictionary) -> bool:
+	if not bool(row.get("valid", false)) or bool(row.get("friendly", false)):
+		return false
+	var kind := String(row.get("kind", ""))
+	# (a bestiary's rows say nothing of friends: whoever is in one is a foe)
+	return not row.has("friendly") or kind in ["wolf", "stag", "bandit"] or bool(row.get("hostile", false))
 
 
 ## The barrow's and the wild's foes have no collider (a missile is told of them by projectile_sweep, WS8b), so the
@@ -5446,6 +5490,10 @@ func _tick_live_combat(dt: float) -> void:
 			weapon_trail_vfx.end_swing()
 	elif fsm != null and frozen and fsm.state == ActionFSM.State.WINDUP and ranged:
 		drawing = true
+	if active_arch == "recurve_bow" or Throwing.model(_equipped_world_weapon) != "":
+		shot_depth.watch(dt, _shot_marks)
+	else:
+		shot_depth.forget()
 	wind_aim.tick(self, dt, _shot_in_hand(drawing, active_arch))
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.ranged_aiming = drawing
