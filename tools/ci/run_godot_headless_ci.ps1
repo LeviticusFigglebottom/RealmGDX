@@ -1598,6 +1598,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_lands_asked"; Script = "res://tests/country/test_lands_asked.gd" },
         @{ Name = "test_map_rim"; Script = "res://tests/country/test_map_rim.gd" },
         @{ Name = "test_interact_pick"; Script = "res://core/tests/test_interact_pick.gd" },
+        @{ Name = "test_band_view_asks"; Script = "res://scenes/valley/n/tests/test_band_view_asks.gd" },
         @{ Name = "test_royal_armoury_integrated"; Script = "res://crafting/armoury/tests/test_royal_armoury_integrated.gd" },
         @{ Name = "test_ceramics_majolica_integrated"; Script = "res://crafting/ceramics/tests/test_ceramics_majolica_integrated.gd" },
         @{ Name = "test_chandlers_perfumery_integrated"; Script = "res://crafting/chandlers/tests/test_chandlers_perfumery_integrated.gd" },
