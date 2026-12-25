@@ -234,6 +234,7 @@ func _wait(pred: Callable, cap_h: int, by_the_hour := false) -> int:
 			if why != _last_why:
 				_last_why = why
 				print("  .. no time passed at the inn (%s): %s" % [p.clock(), why])
+				print("     he stands at %s, held %s, below %s, the door at %s, he reads '%s', open: %s" % [v.player_actor.global_position, v.world.is_held(v.player_actor), v._in_dungeon, FlagonDoor.of(v).entry()["door"], v.hud.prompt_text(), v._is_any_modal_open()])
 			await _flagon("wait_hour")
 		if p.tick() == before:
 			await p.idle(1.0)
