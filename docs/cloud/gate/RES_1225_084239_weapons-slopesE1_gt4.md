@@ -1,6 +1,6 @@
-# Result 1225_084239_weapons-slopesE1_gt4 (part, 09:34 UTC, 4 to come)
+# Result 1225_084239_weapons-slopesE1_gt4 (part, 09:35 UTC, 3 to come)
 - branch: claude/prod-living-waters; run on 4e18eaf3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 2 pass, 2 not green; SCRIPT ERROR 0
+- 3 pass, 2 not green; SCRIPT ERROR 0
 
 **Free for whoever has room:** test_town_variants, test_built_waters, test_built_waters_weather, test_water_query_wired, test_we_water_unit, test_rig, test_swim_and_needs, test_every_script_loads. GT4 runs the first eight.
 
@@ -14,6 +14,7 @@
 | test_post_rail | - | PASS | 89 | 3.7 | 0 | - | 4e18eaf3 |
 | test_region_callers | - | PASS | 126 | 3.7 | 0 | - | 4e18eaf3 |
 | test_region_pages | - | RED (exit 1) | 404 | 4.2 | 0 | - | 4e18eaf3 |
+| test_settlement_dress | - | PASS | 97 | 2.9 | 0 | - | 4e18eaf3 |
 
 test_old_jetty, the failing lines:
 ```
@@ -27,4 +28,4 @@ test_region_pages, the failing lines:
 FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (a29f78b7fa2b763f; shipped -; read this run: on false, off false, user:voxel_field_1d69c81c236a1be3d61206f4.bin and user:voxel_field_1d69c81c236a1be3d61206f4.bin)
 ```
 
-To come: test_out_of_the_water, test_river_fall, test_settlement_dress, test_yard_animals
+To come: test_out_of_the_water, test_river_fall, test_yard_animals
