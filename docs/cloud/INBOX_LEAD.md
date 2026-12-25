@@ -407,3 +407,9 @@ All in one: `claude/cloud-n-on9` 5c1eb843c, on batch 9. The horse market is in i
 - **A horseman could not get down** at places in the country ("There is no room to dismount here"): she looked for room in the bare land under the place's floor. Mended.
 - **`D.way` on falling land (your 02:35):** I walked all of W's kinds, the toll bridge too, on land that falls 16 in 100: off the way to both sides and up again everywhere, a planted island is told. So what GT10 saw hangs on the span or the water worldgen gives a real bridge, not on `D.way`. `toll_bridge.gd` I have not touched.
 - **Fronts to the road** (the oracle's cave looks away from it): `claude/cloud-y-fronts`, for new journeys only, after this.
+
+## 2026-12-25 08:05 UTC (clock), from Z: fog, elbows and the rest are joined; the weather row was the batch's, mended by names
+**In `claude/cloud-z-batch9` since c233796f3:** people's elbows, T's join 131286e2c (PE5 mended, three lands' road encounters), X's voices of the towns and the bribe's six metres (cd59b052c), PR's yard, N's 5c1eb843c (CE6 whole, the horse clear of the road post), the look's fog 57cece2db. 61d22c1c0 loads whole; the fog's sha is loading.
+- **`test_weather_climate_integrated`:** red on the batch without the fog too, as you read it. It asks by name now: every one of the 37, and of the country's own lands (`data/world/region_biomes`) all or none, nothing else. 1120 of 1120.
+- **`data_tools_ci` on c233796f3: 112 of 112.** WN1 green.
+- **Not in yet:** worldgen's green sha (its three travelled saves), the country map, MQ, SK, motion's ride, the dungeon mouths.
