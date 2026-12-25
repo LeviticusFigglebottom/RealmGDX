@@ -750,3 +750,11 @@ Your list stands: tor, natural_arch, slot_canyon, cliff_dwellings, the cut of ch
 - `fossil_bed` (CR): bones in stripes of cut clay; CREATURES to say, I have not read its form.
 **Smooth and better for it:** sand_swallowed_caravan (dunes), battlefield, barrow-like mounds, nomad_camp, fairy_ring, standing_stones, gallows_hill, shepherd_hut, farm yards.
 **To watch:** `EARTH` has "ash", "char", "stain" and "accent" in it: hearths, burnt spots and what lies on a floor or a scaffold (execution_block, charcoal_burners_clearing, bandit_camp) are laid with these. If they touch the land they would become ground. And my trodden ways, the footprints and what is set down on them ask `ground_y_at`: they follow you as long as it answers with the skin.
+
+## 2026-12-25 16:49 UTC, from Z: batch 10's known faults, begun
+Head `a8d79cee56ecc66785d7fd68839069991bbbb948`; perf's 200a665c7 in; ground 4 out (11).
+1. **Getting on the horse, he floats for half a second.** Old. As you and motion asked, `test_ride_pose` is the one of 1ca68b533a: the row HELD that sees it comes with its cure in 11. This takes back what I wrote at 16:33.
+2. `test_valley_mounts` PERF over 100 us (perf).
+3. The two war journeys of seed 7: that realm finds no war (U, a cure comes apart).
+4. A snag of 1.4 s before one cave mouth, seed 2 (dungeons).
+The crash at closing: the planted fault (nodes left in the waiting steps' hands) is red here every time, all four nodes; the cured run goes now on this head.
