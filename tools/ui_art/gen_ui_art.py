@@ -547,7 +547,7 @@ def gen_hud_iron():
     m = Image.new("L", (28 * OUT, 28 * OUT), 0)
     mid, half = 14 * OUT, OUT
     d = ImageDraw.Draw(m)
-    d.rectangle((mid - half, 5 * OUT // 2, mid + half - 1, 8 * OUT), fill=255)
+    d.rectangle((mid - half, 3 * OUT // 2, mid + half - 1, 7 * OUT), fill=255)      # (at full draw a clear pixel stays round the dot, at 1280 too)
     for turn in (Image.ROTATE_90, Image.ROTATE_180, Image.ROTATE_270):
         m = ImageChops.lighter(m, m.transpose(turn))
     d = ImageDraw.Draw(m)
