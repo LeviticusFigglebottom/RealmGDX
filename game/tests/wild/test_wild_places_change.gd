@@ -142,8 +142,10 @@ func _run() -> void:
 		var n0 := _pack(v, "river_pearl")
 		var a := await _press(p, pl, "ledge")
 		var n1 := _pack(v, "river_pearl")
-		var b := await _press(p, pl, "ledge")
-		_gate("WC5", n1 == n0 + 1 and _pack(v, "river_pearl") == n1 and String(b.get("refused", "")) == "state",
+		var lit: bool = await p.press_card("ledge")    # its button is shut now, and says why (cloud CT, S12)
+		pl.choose(v, "ledge")                          # planted: asked for directly it is refused all the same
+		var b: Dictionary = pl.last_outcome
+		_gate("WC5", not lit and n1 == n0 + 1 and _pack(v, "river_pearl") == n1 and String(b.get("refused", "")) == "state",
 			"the grotto's ledge gives a pearl once, then is bare", "%s | %s" % [String(a.get("text", "")), String(b.get("text", ""))])
 	else:
 		_gate("WC5", false, "the grotto's card opens")
