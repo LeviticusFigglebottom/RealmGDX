@@ -1,14 +1,8 @@
-# Result 1225_171459_worldgen_gt9 (complete, by GT9)
+# Result 1225_171459_worldgen_gt9 (part, 4 to come, by GT9)
 - branch: claude/prod-worldgen-shapes-ten @ 455075e3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 6 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **4 pass, 6 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
-**Taken by GT9, 17:17 UTC: test_every_script_loads, test_quarters, test_settlement_doors, test_quarter_edge, test_post_rail, test_settlement_planner, test_region_plan, test_hamlets_whole.** What is not named here is free.
-
-- test_quarters runs in three parts (seeds 1 to 8, 9 to 14, 15 to 20); its lines about landings, jetties and banks are printed below, each seed's.
-- test_region_plan, 73 of 76: the three goldens named in the request (seed1_default, seed7_default, seed424242_tiny_cold) and no other; both values are below.
-- test_settlement_planner, one row: the plant "hamlets that string out along the road are found" finds 1 only; a hamlet laid out as quarters no longer strings out as the plant expects. The real rows are green.
-- test_hamlets_whole, one row: scraps of grass of 2 to 4 m2 on the greens of hamlets; the list is below.
-- **test_quarters: seeds 1 to 8 green, eight faults in seeds 9 to 20:** six times one kind, a log_pile that stands alone 3.1 to 4.6 m from any way (seeds 9, 12, 14, 15, 16, 19); seed 13 hamlet_1 has a farm without a field; seed 14 hamlet_3's posting yard has a notice board for its middle and not its hitching rail.
+**Taken by GT9, 18:25 UTC: test_quarter_edge_places, test_settlement_audit, test_settlement_dress, test_settlement_city.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
