@@ -14,3 +14,6 @@
   [FAIL] TRACK mare: 612.8,35.5 v7.0 177>177 y27.6  | 612.8,34.1 v7.6 174>174 y27.7  | 612.9,32.5 v8.2 171>171 y27.6  | 613.1,30.8 v8.2 171>171 y27.6  | 613.3,29.3 v8.3 174>174 y27.7  | 613.5,27.5 v8.9 179>179 y27.6 
   [FAIL] ROAD :: she keeps to the road -- 5.7 m at (613, 38), 5.7 m/s
 ```
+
+## Notes
+- test_ride_beats_running on c8bd3f20: one row red, and at another place than before: ROAD, 5.7 m off at (613, 38) at 5.7 m/s (67e29b01: 6.2 m at (487, 282)). By the track she rides a full loop there beside the road's bend at (616 to 620, 30 to 40), her heading going once round from 21 over -92 to -178 degrees, and goes on along it. All else is green; on foot he keeps within 2.9 m.
