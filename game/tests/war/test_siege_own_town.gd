@@ -16,7 +16,7 @@ extends SceneTree
 const LJ := preload("res://tests/life/life_journey.gd")
 const WW := preload("res://tests/war/war_worlds.gd")
 const E := preload("res://people/people_enums.gd")
-const PRESET := "old_empire"          # where no rule bounds a realm: in the Provinces one at its limit sacks a town and goes, and nothing falls (cloud PR)
+const PRESET := "shattered_provinces"
 const HOST_MEN := 5000
 const FEW := 40                      # the fewest debug_set_host_troops takes
 
@@ -90,7 +90,7 @@ func _load(name: String) -> bool:
 ## SETUP: war on the town's realm, its enemies' hosts made strong, and the days until one lies before the town.
 func _besiege() -> bool:
 	realm = int(_row().get("owner", 0))
-	var d := WW.besiege(_ch(), town, HOST_MEN)
+	var d := WW.besiege(_ch(), town, HOST_MEN, 70, true)
 	v.session.sync_all()
 	await _hours(1)
 	print("  besieged on day %d: %s" % [d, str(_vs().state().siege)])
@@ -98,7 +98,7 @@ func _besiege() -> bool:
 
 
 func _hosts(men: int) -> void:
-	WW.enemy_hosts(_ch(), realm, men)
+	WW.small_hosts(_ch(), realm, men, mini(men, FEW))
 
 
 # ------------------------------------------------------------------ the act
@@ -226,7 +226,7 @@ func _week_held(was: Dictionary, name: String) -> Dictionary:
 
 func _run() -> void:
 	print("== a man storms his own town ==")
-	var sd := WW.home_besieged(PRESET, HOST_MEN)
+	var sd := WW.home_falls(PRESET, HOST_MEN)
 	if sd == 0:
 		_ok("CARD", "a world whose first town can be besieged", false)
 		quit(1)
@@ -268,8 +268,8 @@ func _journey() -> void:
 	LJ.press_card(v, "leave")
 	await _frames(2)
 	var now := _reading()
-	_ok("CARD", "reading it has cost him nothing", _charges().is_empty() and _events(v.session.deeds.ensure()).is_empty() and int(now.town) == int(was.town) and int(now.realm) == int(was.realm) and int(now.opinion) >= int(was.opinion) - 20,
-		"%s -> %s, %s" % [str(was), str(now), str(_charges())])      # what people think of him drifts a little with the hours; the storm itself costs him over a hundred
+	_ok("CARD", "reading it has cost him nothing", _charges().is_empty() and _events(v.session.deeds.ensure()).is_empty() and int(now.town) == int(was.town) and int(now.realm) == int(was.realm),
+		"%s -> %s, %s" % [str(was), str(now), str(_charges())])      # (not the sum of opinions: people come and go in a besieged town)
 	if not await _save("before"):
 		_ok("HOLD", "the hour before the storm is saved", false)
 		return

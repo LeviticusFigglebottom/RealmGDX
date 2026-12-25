@@ -91,13 +91,16 @@ static func town_where(preset: String, way: String, fits: Callable, first := 11)
 
 ## SETUP (S27): every other living realm makes war on the realm of town `sid`, the hosts of its enemies count `men`, and `ch` runs until
 ## one of them lies before the town (at most `days`). The days it took, -1 when none came.
-static func besiege(ch: Object, sid: int, men: int, days := 70) -> int:
+static func besiege(ch: Object, sid: int, men: int, days := 70, by_small := false) -> int:
 	var owner := int(row_of(ch, sid).get("owner", 0))
 	for r: Dictionary in ch.call(&"get_realms"):
 		if bool(r.get("alive", false)) and int(r.id) != owner and int(r.get("leader", 0)) != 0:
 			ch.call(&"debug_declare_war", int(r.id), owner)
 	for q in days * 4:
-		enemy_hosts(ch, owner, men)
+		if by_small:
+			small_hosts(ch, owner, men)
+		else:
+			enemy_hosts(ch, owner, men)
 		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 360)
 		var row := row_of(ch, sid)
 		if int(row.get("owner", 0)) != owner:
@@ -114,6 +117,21 @@ static func enemy_hosts(ch: Object, owner: int, men: int) -> void:
 			ch.call(&"debug_set_host_troops", int(p.id), men)
 
 
+## SETUP: of the enemies of `owner` only those of the fewest towns have a host worth the name: they have room to keep a town they take
+## (a realm at its land's limit sacks it and goes). `few`: what the others count.
+static func small_hosts(ch: Object, owner: int, men: int, few := 40) -> void:
+	var towns := {}
+	for t: Dictionary in ch.call(&"get_settlements"):
+		towns[int(t.owner)] = int(towns.get(int(t.owner), 0)) + 1
+	var least := 9999
+	for p: Dictionary in ch.call(&"get_parties"):
+		if String(p.get("kind", "")) == "army" and int(p.get("owner", 0)) != owner:
+			least = mini(least, int(towns.get(int(p.owner), 9999)))
+	for p: Dictionary in ch.call(&"get_parties"):
+		if String(p.get("kind", "")) == "army" and int(p.get("owner", 0)) != owner:
+			ch.call(&"debug_set_host_troops", int(p.id), men if int(towns.get(int(p.owner), 9999)) <= least + 1 else few)
+
+
 static func row_of(ch: Object, sid: int) -> Dictionary:
 	for t: Dictionary in ch.call(&"get_settlements"):
 		if int(t.id) == sid:
@@ -128,6 +146,25 @@ static func home_besieged(preset: String, men: int, first := 7) -> int:
 		if besiege(ch, int(Knobs.first_town(ch).get("id", 0)), men) >= 0:
 			print("  the world: %s, seed %d (his town under siege)" % [preset, sd])
 			return sd
+	return 0
+
+
+## The same, and the town changes hands within 30 days of it (a realm at the limit its land sets sacks a town and goes: cloud PR), looked
+## for from the day the journey opens.
+static func home_falls(preset: String, men: int, first := 7) -> int:
+	for sd: int in [first] + range(1, 31):
+		var ch := grow(preset, sd, "")
+		var town := int(Knobs.first_town(ch).get("id", 0))
+		open(ch, town)
+		var owner := int(row_of(ch, town).get("owner", 0))
+		if besiege(ch, town, men, 70, true) < 0:
+			continue
+		for _q in 25 * 4:
+			small_hosts(ch, owner, men)
+			ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 360)
+			if int(row_of(ch, town).get("owner", 0)) != owner:
+				print("  the world: %s, seed %d (his town besieged, and taken)" % [preset, sd])
+				return sd
 	return 0
 
 
@@ -243,7 +280,7 @@ static func march_and_lose(ch: Object, r: Dictionary) -> bool:
 
 
 ## At peace, and a neighbour he beats holds one of the towns nearest to his seat (with the open country on those are its places): the war is
-## begun against that town, and `ch` runs until his host lies before it, a day at least. Spends `ch`.
+## begun against it, and his host lies before one of them, for half a day at least. Spends `ch`.
 static func prey_next_door(ch: Object, r: Dictionary) -> bool:
 	if not in_peace(ch, r):
 		return false
@@ -254,10 +291,10 @@ static func prey_next_door(ch: Object, r: Dictionary) -> bool:
 			ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
 			if not bool(ch.call(&"submit_directive", int(r.ruler), 0, WAR_KIND, int(t.settlement), 1)):
 				return false
-			for _q in 40 * 4:
-				ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 360)
+			for _q in 40 * 24:
+				ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 60)
 				if by.any(func(sid: int) -> bool: return bool(row_of(ch, sid).get("besieged", false)) and int(row_of(ch, sid).get("owner", 0)) == int(t.realm)):
-					ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1440)
+					ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 720)
 					return by.any(func(sid: int) -> bool: return bool(row_of(ch, sid).get("besieged", false)))
 			return false
 	return false
