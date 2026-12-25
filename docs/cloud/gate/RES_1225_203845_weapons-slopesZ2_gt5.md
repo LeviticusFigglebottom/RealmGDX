@@ -52,4 +52,4 @@ FAIL OG ct leper_colony, level on level, 840 m2: earth 24, of it heaped 23; wate
 ```
 
 ## Notes
-- test_every_script_loads green. test_own_ground: 73 rows red, 72 of them kinds that lay earth, water or a bank in voxels where the row allows none, and the sum of it: in all 77 kinds 64 lay earth, 10 water, 35 a bank. OG6 and OG7 for the windmill pass. I found no earlier table on the hub to compare the count with.
+- test_every_script_loads green. test_own_ground: 73 rows red, one for each of 73 of the 77 kinds of place, which lay earth, water or a bank in voxels where the row allows none; its own sum: 64 lay earth, 10 water, 35 a bank. OG6 and OG7 for the windmill pass. I found no earlier table on the hub to compare the count with.
