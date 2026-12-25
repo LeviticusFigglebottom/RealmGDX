@@ -1,4 +1,4 @@
-# Result 1225_043721_perf-life8_gt3 (final, 05:50 UTC, by GT3)
+# Result 1225_043721_perf-life8_gt3 (final, 05:56 UTC, by GT3)
 - branch: claude/prod-perf-life8 @ c93964e13; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_dg_works_e2e: green.**
@@ -7,6 +7,8 @@
 - **He does not get there:** hermit_cottage (BS6, does not walk in, 4 tries), nomad_camp gift (5.9 m short), hillfort view (9.0 m short), battlefield names (8.4 m), bury (9.9 m), search (1.8 m).
 - **He stands there with the right words and it is not done, or not seen:** nomad_camp herd ("Not in the dark. Come back by day."), site:camp_ground track and rest.
 The three of battlefield come as a set: his key still offers "Walk the old battlefield", the place's own card, at each of the three things.
+
+test_life_births_deaths: green.
 
 2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_dg_works_e2e, test_life_births_deaths, test_place_bodies_stand
 
