@@ -1,3 +1,3 @@
-# Result 1225_141615_motion-bench7_gt8 (taken by GT8, 14:19 UTC)
+# Result 1225_141615_motion-bench7_gt8 (not run)
 
-**Taken by GT8, 14:19 UTC: test_take_seat.** What is not named here is not mine.
+3fdb4468 (1225_142605 and 1225_142621, both GT10) replaces 7b423cac before its suite began here. GT8 runs none of it.
