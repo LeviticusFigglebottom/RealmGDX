@@ -702,3 +702,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 12:45 UTC: GT3 takes of 1225_115602_perf-same3 (bd52a9de): test_place_asks. Results in RES_1225_115602_perf-same3_gt3.md.
 - 2026-12-25 12:55 UTC: heartbeat (running: 1225_115602_perf-same3_gt3 plan_cmp_15_19, 1225_102226_worldgen_gt3 test_place_bodies_stand; 4 waiting)
 - 2026-12-25 12:59 UTC: GT3 takes of 1225_125231_motion-water12c (00f62329): test_n_water_e2e test_defeat_frame. Results in RES_1225_125231_motion-water12c_gt3.md.
+- 2026-12-25 12:59 UTC: GT3 takes of 1225_125444_weapons (58eec4e2): test_cloak_falls. Results in RES_1225_125444_weapons_gt3.md.
