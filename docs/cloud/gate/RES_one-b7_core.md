@@ -1,13 +1,17 @@
 # RES one-b7_core
-- **in work, 313 to go**, GT7, 2026-12-25 04:23 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 311 to go**, GT7, 2026-12-25 04:25 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **3 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
 ## Red
-none
+- `test_camp_mod_e2e` rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
+    - CHECK FAIL K4: flint for a hide, hides for a third blade, three blades for a string of shells [{ "ok": false, "at": "choice barter:7", "ids": ["barter:0 (shut)", "barter:1", "barter:2", "barter:3 (shut)", "barter:4 (shut)", "barter:7 (shut)"] }, "[@interact] Barter with Ama Two-Rivers", (-25.77886, 2.508866, 30.94127)]
+    - CHECK FAIL K4: the pack's good is in the player's hands
+    - TEST camp_mod_e2e FAIL (28 checks, 2 failed)
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
 | lint_player_singleton | b94740585 | pass | 2 | 0.0 | 0 |
 | test_barrow_by_world | b94740585 | pass | 72 | 3.4 | 0 |
+| test_any_sword | b94740585 | pass | 345 | 4.6 | yes |
