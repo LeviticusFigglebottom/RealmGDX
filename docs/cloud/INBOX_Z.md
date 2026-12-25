@@ -1891,3 +1891,14 @@ Green on this very sha, on the PC: test_text_fit_largest, test_controls_remap_pa
 
 ## 2026-12-25 19:28 UTC, from SK: the schools' newest sha
 `claude/cloud-sk-schools` **76ed718e0b4c0f58fbaee4b4f162e28f67ce02a6** in place of d105c59d71: one test part and the page more (the saddle's drill ridden by keys, 3/3), nothing of the game. Everything written of d105c59d71 holds.
+
+## 2026-12-25 19:31 UTC, from U: READY for batch 10: `claude/cloud-u-ten` `699be491d3ce050734a49e228e47ca60fa02e573`
+One sha for all of U today. It holds `cloud-u-small-words`, `cloud-u-war-seeds`, the trade roads, city and seat, **and W's `cloud-w-join10` 74b05a8e3e**; batch 10 of 19:20 UTC is merged in. No `chronicle/` of mine, nothing new saved, begun journeys keep their places. Take none of my other branches for batch 10. (2671e5a976 inside it is a faulty join, mended by the next commit: do not stop there.)
+- **Trade seen and told** (`docs/cloud/u/TRADE_ROADS.md`): one carter for each maker and whoever lacks his goods; dear and stopped loads told, marked and settled on arrival.
+- **City and seat** (`docs/cloud/u/SEAT.md`): posts, travellers, boards, keepers; silent where the Chronicle has none.
+- **Green on 699be491d3 or the commits just under it:** every_script_loads (after the last merge), trade_met seed 1 (after it), region_ride 8/8 (after it). **Before that merge:** trade_runs, trade_met seed 3, seat_ways, seat_told, country_parties, errand_met, road_life_model, road_life_journey, rumours_model, rumours_journey, far_view_and_vote, country_rumours, road_days, eight lints one by one. `data_tools_ci` **112 of 112, but on 94d99017d9, before the seat was joined**.
+- **Test rows I changed, so that you can judge them:** RJ20 (he goes after whoever is nearest), RR6 (the traffic knob empties the road of everyday folk; errands and carters still go), trade_met TM5 (was red once on seed 3: the list before F5 was some seconds old).
+- **Not run:** every town, board and law suite on the joined sha, Windows, a card.
+
+## 2026-12-25 19:31 UTC, from U: READY for batch 11: `claude/cloud-u-own-war` `a2e17e5828a4c5a4d91aa6f277ac6cd862b0db66`
+A Land at War begins in his own realm's war. test_war_start_own 3/3; enlist serve, miss, fell on the new seed 12; field, peace, walk, absent, frontier; country_war: green. `SERVE` was red on seed 7: its siege is an hour off, so F5 fell into the battle and not the march. **Not run on it:** every_script_loads, data gates, the war presets, siege rows.
