@@ -2796,6 +2796,7 @@ class _SideMark extends Control:
 class _WindMark extends Control:
 	const IVORY := Color(0.93, 0.89, 0.78, 0.95)
 	const DARK := Color(0.04, 0.04, 0.05, 0.75)
+	const FEATHER := 1.7              # (at its first size it was lost among the flowers of a meadow)
 	var off := Vector2.ZERO
 	var _s := 1.0
 
@@ -2821,16 +2822,18 @@ class _WindMark extends Control:
 		var d := off.normalized() if off.length() > 1.0 else Vector2.RIGHT
 		var n := Vector2(-d.y, d.x)
 		if off.length() > 16.0 * _s:
-			draw_line(c + d * 9.0 * _s, at, Color(IVORY, 0.35), 1.2 * _s, true)
-		var pts := PackedVector2Array([at, at + (d * 5.0 + n * 4.0) * _s, at + (d * 14.0 + n * 3.2) * _s, at + d * 19.0 * _s,
-			at + (d * 12.0 - n * 2.6) * _s, at + (d * 5.0 - n * 3.0) * _s])
+			draw_line(c + d * 9.0 * _s, at, Color(DARK, 0.4), 3.0 * _s, true)
+			draw_line(c + d * 9.0 * _s, at, Color(IVORY, 0.55), 1.4 * _s, true)
+		var f := FEATHER * _s
+		var pts := PackedVector2Array([at, at + (d * 5.0 + n * 4.0) * f, at + (d * 14.0 + n * 3.2) * f, at + d * 19.0 * f,
+			at + (d * 12.0 - n * 2.6) * f, at + (d * 5.0 - n * 3.0) * f])
 		var back := PackedVector2Array()
-		var mid := at + d * 9.0 * _s
+		var mid := at + d * 9.0 * f
 		for p: Vector2 in pts:
-			back.append(p + (p - mid).normalized() * 1.5 * _s)
+			back.append(p + (p - mid).normalized() * 2.0 * _s)
 		draw_colored_polygon(back, DARK)
 		draw_colored_polygon(pts, IVORY)
-		draw_line(at, at + d * 17.0 * _s, DARK, 1.0 * _s, true)
+		draw_line(at, at + d * 17.0 * f, DARK, 1.3 * _s, true)
 
 
 class _Crosshair extends Control:
