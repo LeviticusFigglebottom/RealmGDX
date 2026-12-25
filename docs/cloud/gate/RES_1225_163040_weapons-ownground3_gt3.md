@@ -1,7 +1,9 @@
-# Result 1225_163040_weapons-ownground3_gt3 (part, 1 to come, 16:50 UTC, by GT3)
+# Result 1225_163040_weapons-ownground3_gt3 (final, 16:52 UTC, by GT3)
 - branch: claude/prod-slopes-ground @ e6fa81ebd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_place_bodies.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**test_own_ground: a survey, 80 lines marked FAIL so that they show.** The sum: `in all 77 kinds: 64 lay earth in voxels, 10 water, 35 a bank`. The OG4 lines (skins): shepherd_hut, waterhole, windmill have cells steeper than 45 degrees, worst waterhole at 0.25 of fall: 416 cells, 6.14.
+
+**test_place_bodies was stopped on the way** (the box was needed for the door of batch 10, and 0f93ab441 has replaced this commit). By then it was red in three rows, all of the kinds with the new skin: `PB8 windmill / waterhole / shepherd_hut: on falling ground nothing hangs, and he still walks up`: 216, 528 and 189 columns hang.
 
 0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
