@@ -8,6 +8,7 @@ Ninth session. Tree `claude/cloud-qa-own1` = 0e1889845 + QA's drivers (`game/tes
 | | What he meets | How to see it again | Whose |
 | --- | --- | --- | --- |
 | **1** | **Nothing sends him out.** The guided road ends at the barrow on the second day at 12:18 with "The valley is yours now, with all its roads and all its troubles". From then to the fourth morning, among 645 sentences read and heard, **two** name one of the three hamlets, both the price of a caravan's load. The goal line says "Find work in town: the notice board by the market cross, or ask at the Flagon", **and says it still when he stands in Evebrook, 600 m from home.** The board's notices are about Fenothas, Kelunbrook, Selomar, Belildor, Ashilwyn, Draidor: none of them a place he can walk to; Belabrook, Beloias and Evebrook have none | `pu_newcomer.gd -- seed=1 days=3` | MQ, Y, PC interface |
+| | **The people do not send him either.** Dark Age, three days, every rumour asked for: 14 were marked on his map, windmill, millpond, plague pit, wolf den; the farthest lies **219 m** from the market cross. All are in the old valley. The one thing said of the country, "the Grudging Workings of Wilaven", came without a mark or a way. In the hamlets themselves it works: "old things lie in the ruined tower for the taking. A short walk south-east", with its mark | `[pin]` lines of the same driver | Y, X |
 | **2** | **The missing woman stands outside the Flagon.** The first notice on the first board: "The Empty Chair ... missing: Bertha of Evimar. Last seen on the Selomar road." At the same hour the screen says "Bertha of Evimar is asking for you: outside the Flagon", and he talks to her there. Taken on, the goal line says "Find Bertha of Evimar, or learn the truth and bring it home". It is seed 1, the seed New Journey offers | same run, board at 07:15 on day 2 | U, MQ |
 | **2b** | **In Dark Age the guided road makes him a criminal.** Ser Aldric's last lesson: "Take up a staff (Q) and cast at a straw man (G)". He does; Aldric himself cries "Keep off! That's forbidden work! Watch, here!", and in the same breath "Useful. Terrifying, but useful." Sergeant Pike follows him to the crag, shouts "MURDER!" as he fells the three outlaws the road sent him for, and arrests him there. **Every seed of Dark Age;** no other world. Cause: the preset sets `magic.legality` to feared, and `MagicLaw.on_cast` lets the yard excuse a missing licence only. **Red test, two seconds:** `pt10/test_q10_yard_spell.gd` YS1 (YS2, YS3 controls green); red on batch 8 as well. Either the lesson is another one there, or the yard excuses what Aldric orders | seed 2, `preset=dark_age` | SK, MQ, PR |
 | **3** | **The town's talk is five sentences long, and the children say them too.** In Evebrook he spoke with some 20 people: nearly every greeting ends in one of "The old ones say Evebrook was settled for fish...", "Smoke over the south-west hills is Beloias...", "Folk here keep their doors shut...", "Carts from Belabrook...". A child of the village greets him with the price of luxury goods. Cause: `data/world/settlement_talk.json`, `count` [4, 8]: that is all a town gets, for everybody, without age or trade | `pu_hour.gd -- mins=25` | X, CT |
@@ -26,20 +27,27 @@ On foot from the square at nine in the morning, 25 minutes of real play, everyth
 - Tidings: "The tools & weapons caravan from Ashothas reached Ashothas, on time" (Dark Age, seed 2). (W)
 - "They come to Elorthas, **730 m away**, with what they could carry." A traveller counts in hours, not in metres. (U)
 
-## 3. The hamlets (being played)
-| | Belabrook | Beloias | Evebrook |
+## 3. The hamlets, by the hour
+Every door tried at 8, 13, 19 and 23, and every word the ground gives.
+| | Belabrook | Evebrook | Beloias |
 | --- | --- | --- | --- |
-| Houses with a trade | 25 | 4 | being played |
-| Sleep, eat, mend, sell, work | all, at 25 doors; the inn is open at all hours | tavern (from noon) and shop (07:00 to noon and after) | |
-| People out at 8, 13, 19, 23 | 21, 28, 29, **0** | 1, 7, 2, 0 | 28, being played |
-| Trouble | | "The cart that never came": a good one, and it leads to Evebrook | |
+| Buildings, houses with a trade | 71, 25 | 121, 35 | 13, 4 |
+| People out at 8, 13, 19, 23 | 21, 28, 29, 0 | 28, 29, 28, 17 | 1, 7, 2, 0 |
+| **Sleep** | The Crossed Keys, any hour; a room, or the haunted one for 5 | The Drover's Bed | no inn, and it is told so; a bench at the tavern |
+| **Eat** | bakeries, tavern from noon, inn | alehouse, inn | shop, tavern |
+| **Sell and mend** | market hall, smith, bowyer, pawnbroker | smith, tailor, market hall | the shop; loom, still, wheel and forge in one house |
+| **Work** | 4 to 10 coppers an hour at a dozen doors; a guild commission for 35 | the same | 6 for an hour's sacks; the harvest |
+| **Ask** | "About Belabrook": what it is known for, what it lacks, where to go for it | the same | the same |
+| **Trouble** | something at Thora's Sundries, from noon; not read | "The bitter water": a well gone bad and an old woman to be blamed for it | "The cart that never came", which leads to Evebrook |
 
-- **They are fuller than the home town, and they are doors.** Each trade is a card at a shut door; the cards' words are among the best in the game.
-- **They trade at midnight with nobody there.** At 23:04 and at 23:58 all of Belabrook's stalls answer "Trade with Humard Goodenough", buy and sell, and not one soul stands in the square. Cause: `SettlementServices.open_stall_card` asks neither the hour nor whether the keeper is there; the houses with doors do. (worldgen, W)
-- **Beloias has nobody in its lanes at eight in the morning** (one scholar), seven people at one, two at seven.
-- He asks for the baker and is answered by a card; the keeper of a stall and the keeper of a house cannot be talked to while the trade stands in the way, for the key takes the trade first. (X)
-- **Names and shares of one mould:** both Belabrook and Beloias drink at The Bent Nail. "Evebrook has more coin than sense, and they let you know it. Belabrook has more coin than sense..." stands on one card. Belabrook, a hamlet, has a court, a barracks, an arena, two temples and two bakeries. (W, CT)
-- **He can lease The Bent Nail for 76 coppers at eight in the morning, before a barred door,** its keeper not there. (W)
+**Grade: B+ for what one can do there, C for what one sees of it.** They have more to do than the home town, and the words on the cards are among the best in the game. What is only a view: the doing. Each trade is a card at a door.
+The worst first:
+1. **They trade at midnight with nobody there.** At 23:04 and 23:58 every stall of Belabrook he tried (six) answers "Trade with Humard Goodenough", buys and sells, and not one soul stands in the square. Cause: `SettlementServices.open_stall_card` asks neither the hour nor whether the keeper is there; the houses with doors do. (worldgen, W)
+2. **"The door is barred", and yet:** he leases The Bent Nail for 76 coppers at eight in the morning, drinks at a wake in Aud's Alehouse four hours before it opens, and stamps himself a licence in the shut council chamber "while the clerk's at lunch". (W)
+3. **Hamlet is the wrong word.** Belabrook has a court, a barracks, an arena, two temples, two bakeries, a pawnbroker and a council chamber; Evebrook a gaol, an academy, a library and a hospital. Belorgard, the capital of his life, has fewer. Either the board and the people speak of them as the towns they are, or they lose half. (W, worldgen, CT)
+4. **Of one mould:** both Belabrook and Beloias drink at The Bent Nail. On one card of Beloias: "Evebrook has more coin than sense, and they let you know it. Belabrook has more coin than sense..." (W, CT)
+5. **The key takes the trade before the man.** Two of the first four he walked up to in Belabrook opened a shop's card instead of a talk, for they stood at their door. (X)
+6. **Evebrook does not go to bed:** 17 people in the lanes at eleven, elders and a farmer among them, where Belabrook has none. (worldgen)
 
 ## 4. Save, quit, Continue in the worst places
 | Place | F5 and F9 | Title and Continue |
@@ -58,4 +66,4 @@ Hands, purse, health, quest and every single thing by its id were compared each 
 ## 5. His journey in batch 8 (`claude/cloud-z-batch8` 1c814e3ba)
 A journey made on 0e1889845 for this: a notice taken, three places used, a tavern leased, Bramble under him on the road by Beloias; then the folder opened in batch 8. **It opens whole:** place, hour, purse, health, quest, horse, lease and every thing by its id; it saves there and opens again. (The control, opened again in his own build: nothing changed.)
 - **The places move under it**, as Z has measured: of the four within 260 m the hanging tree and the axe in the oak are gone, the school of stumps stands 13 m off. **His map keeps the old marks:** "The hanging tree" and "The axe in the oak" now lead to empty grass. So worldgen's cure must hold the places or move the marks with them.
-- The missing Bertha is still there, twice: "Wynn of Evenwick, outside the Flagon. Bertha has not come home." and "Bertha of Evimar is asking for you: outside the Flagon." stand on the screen together. The two women are waiting at one door.
+- The missing Bertha is still there, twice: "Wynn of Evenwick, outside the Flagon. Bertha has not come home." and "Bertha of Evimar is asking for you: outside the Flagon." stand on the screen together. Both wait at one door.
