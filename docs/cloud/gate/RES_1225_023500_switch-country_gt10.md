@@ -1,6 +1,6 @@
-# Result 1225_023500_switch-country_gt10 (part, 3 to come, by GT10)
+# Result 1225_023500_switch-country_gt10 (part, 2 to come, by GT10)
 - branch: claude/pc-country-on @ 5ab585d8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **3 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **Taken by GT10, 02:22 UTC: test_we_open_sky_journey, test_arrival_truth, test_w_fix_trade_live, test_journey_experiences, test_region_defeat_wake, test_wild_country_encounters.**
 
@@ -11,6 +11,7 @@
 | test_we_open_sky_journey | 5ab585d8 | **FAIL** rc=1 | 396 | 4.4 | 0 |
 | test_arrival_truth | 5ab585d8 | pass | 321 | 4.4 | 0 |
 | test_journey_experiences | 5ab585d8 | pass | 187 | 3.9 | 0 |
+| test_region_defeat_wake | 5ab585d8 | pass | 181 | 4.2 | 0 |
 
 **test_we_open_sky_journey** @ 5ab585d8 (rc=1, 396 s)
 ```
