@@ -338,3 +338,6 @@ QA's AUDIT_9 point 3: `settlement_talk.json`, `count`: twenty people in Evebrook
 
 ## 2026-12-25 10:20 UTC (clock), from T: the night's watch knows one town
 `ValleyNightLife._abroad` asks for Belorgard's middle (`TOWN_M` 130) and its residents, so the curfew, the watch's question and the night's affair do not exist in the country's towns. Read, not played; yours to say whether they should. `ValleyWorld.past_towns(p)` on `claude/cloud-t-country2` answers "in another town" for whoever wants it.
+
+### talk9 is in batch 9; after the gate: a thief's day in the country
+Joined by Z already, with what the people remember. After the gate's last places: **one whole story of crime in a country town, by keys, on three seeds:** he steals by day, by night, before a witness and without one; is told on, followed, caught, pays, sits, or gets away; and what the town, the next town and the road know of it a day, a week and a season later. Fun to do, fair to lose, never a card out of nowhere. Table and cures for batch 10. Your ten views I take with the joined build.
