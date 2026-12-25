@@ -581,9 +581,24 @@ func goal() -> String:
 		# A merchant has work of his own (cloud PR): his shop, not the notice board.
 		var vl := ValleyLife.of(host)
 		var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}
-		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else UiPanelModel.shared_strings().tr_key("hud.goal.free")
-	var cap := int((_r("goal", {}) as Dictionary).get("max_chars", 96))
-	return g if g.length() <= cap else g.left(cap - 1).strip_edges() + "…"
+		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else ValleyHamlets.free_goal(host)      # cloud MQ: by where he stands
+		if g == "":
+			g = UiPanelModel.shared_strings().tr_key("hud.goal.free")
+	return whole(g, int((_r("goal", {}) as Dictionary).get("max_chars", 96)))
+
+
+## As many whole sentences of `g` as `cap` letters hold, and never less than the first one: a goal is not cut in the middle of a
+## sentence (QA audit 9); the plate grows with it.
+static func whole(g: String, cap: int) -> String:
+	if g.length() <= cap:
+		return g
+	var out := ""
+	for i in g.length():
+		if i == g.length() - 1 or (g[i + 1] == " " and (g[i] in ".!?" or (g[i] in "\"”" and i > 0 and g[i - 1] in ".!?"))):
+			if out != "" and i + 1 > cap:
+				break
+			out = g.left(i + 1)
+	return out
 
 
 ## "A Land at War" (experiences.json `begins`: at_war): until he has put his hand to a roll the goal is the man who calls for hands
