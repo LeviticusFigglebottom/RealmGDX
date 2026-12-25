@@ -22,6 +22,7 @@ const WALL_UP := 1.3                   # ground this far over the water beside i
 const DROP := 1.0                       # dry ground this far under the water beside it is the edge of a fall: no skin runs out there
 const STEEP_UP := 3.7                  # ... but a bank the caller calls steep is skinned up to this far over the water
 const NEAR := 8.0                      # cells from the waterline that are looked at for the skin
+const SLIDE := 0.55                     # a step this low is drawn as a slope where the caller asks for it (`slides`)
 const NONE := -1.0e6
 const BUILT: Array[int] = [VoxelTerrainField.Mat.FLAG, VoxelTerrainField.Mat.KERB, VoxelTerrainField.Mat.COBBLE, VoxelTerrainField.Mat.COBBLE_Z]
 
@@ -211,9 +212,10 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 ## `rises`: Callable(x, z) -> float, the share of the river's rise the water takes there; `brim`, laid out as `tops`: the level of the
 ## cells that are dry as drawn and stand in water when it is up. They are made too, inside the bank, where nobody sees them until
 ## the material's `rise` lifts the whole sheet out: the river rises without a new mesh and without a gap at its banks.
+## `slides`: low steps in the water are no faces but one bent sheet, as a rapid runs.
 static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: int, lw: int, lh: int, flow: WaterFlow,
 		churn_at := Callable(), skip := Callable(), bare := Callable(), steep := Callable(), worn := Callable(), bears := Callable(),
-		rises := Callable(), brim := PackedFloat32Array()) -> Array:
+		rises := Callable(), brim := PackedFloat32Array(), slides := false) -> Array:
 	var side := lw + G * 2
 	var rows := lh + G * 2
 	var cw := side + 1
@@ -330,6 +332,51 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 		memo[key] = out
 		return out
 	var ups := [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]
+	# The bent sheet's height at a corner: the middle of the water round it, NONE where a higher step stands. Where another mesh goes on
+	# (`skip`) it meets that one's level.
+	var bent := {}
+	var bend := func(ci: int, cj: int) -> float:
+		var key := ci + cj * 4096
+		if bent.has(key):
+			return bent[key]
+		var lo := INF
+		var hi := -INF
+		var sum := 0.0
+		var m := 0.0
+		for q in 16:
+			var di := (q & 3) - 2
+			var dj := (q >> 2) - 2
+			var t: float = whole_w[(cj + G + dj) * side + ci + G + di]
+			if t < -999.0:
+				continue
+			var inner := di >= -1 and di <= 0 and dj >= -1 and dj <= 0
+			if inner:
+				if skip.is_valid() and bool(skip.call(float(lj0 + cj + dj) * 0.5 + f.z0 + 0.25, t)):
+					bent[key] = t
+					return t
+				lo = minf(lo, t)
+				hi = maxf(hi, t)
+			var g := 2.0 if inner else 1.0
+			sum += t * g
+			m += g
+		bent[key] = sum / m if m > 0.0 and hi - lo <= SLIDE else NONE
+		return bent[key]
+	# Cells the bent sheet reaches: every one a corner of which has a step among the cells round it.
+	var by_step := PackedByteArray()
+	if slides:
+		by_step.resize(side * rows)
+		for j in rows - 1:
+			for i in side - 1:
+				var k := j * side + i
+				var w := whole_w[k]
+				if w < -999.0:
+					continue
+				var r := whole_w[k + 1]
+				var d := whole_w[k + side]
+				if (r > -999.0 and absf(r - w) > 0.01) or (d > -999.0 and absf(d - w) > 0.01):
+					for b in range(maxi(j - 3, 0), mini(j + 4, rows - 1) + 1):
+						for a in range(maxi(i - 3, 0), mini(i + 4, side - 1) + 1):
+							by_step[b * side + a] = 1
 	for j in lh:
 		var z0 := float(lj0 + j) * 0.5 + f.z0
 		var i := 0
@@ -354,12 +401,13 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 						step_churn = maxf(step_churn, 0.62 - 0.12 * float(d))
 					if w2 > -999.0 and absf(w2 - w) > 0.01:
 						near = true
+			near = near or (slides and by_step[k] == 1)
 			var run := 1
 			if not hid and not near and shore[k] > NEAR:       # by the bank every cell keeps its corners: the waterline is drawn off them
 				while run < RUN and i + run < lw and (li0 + i + run) % RUN != 0:
 					if absf(tops[k + run] - w) > 0.001 or shore[k + run] <= NEAR:
 						break
-					var stepped := false
+					var stepped := slides and by_step[k + run] == 1
 					for d in range(1, 5):
 						for o: int in [d, -d * side, d * side]:
 							var w3: float = tops[k + run + o]
@@ -383,9 +431,29 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 				fls.append(Vector2(a[2], a[3]))
 				drowned = drowned or float(a[0]) > (DRY_M - 0.08 - (RISE_M * float(a[5]) if not brim.is_empty() else 0.0)) / (DEPTH_M + DRY_M)          # a lap runs a little up it
 			if drowned:                        # else the shore's skin lies over all of it
-				quad.call([Vector3(x0, w, z0), Vector3(x1, w, z0), Vector3(x1, w, z0 + 0.5), Vector3(x0, w, z0 + 0.5)], ups, cols, uvs, fls)
+				var ys := [w, w, w, w]
+				var nrs := ups
+				if slides and near:
+					nrs = []
+					for q in 4:
+						var qi := i + (1 if q == 1 or q == 2 else 0)
+						var qj := j + (1 if q >= 2 else 0)
+						var y: float = bend.call(qi, qj)
+						if y < -999.0:                     # a higher step's edge: a face goes down from here
+							nrs.append(Vector3.UP)
+							continue
+						ys[q] = y
+						var e := [bend.call(qi - 1, qj), bend.call(qi + 1, qj), bend.call(qi, qj - 1), bend.call(qi, qj + 1)]
+						for o in 4:
+							e[o] = y if float(e[o]) < -999.0 else e[o]
+						nrs.append(Vector3(e[0] - e[1], 1.0, e[2] - e[3]).normalized())
+						var run_down := Vector2(e[0] - e[1], e[2] - e[3]).length()
+						var col: Color = cols[q]
+						col.g = clampf(maxf(col.g * 0.7, run_down * 1.5), 0.0, 0.98)      # broken where it runs down, smooth between
+						cols[q] = col
+				quad.call([Vector3(x0, ys[0], z0), Vector3(x1, ys[1], z0), Vector3(x1, ys[2], z0 + 0.5), Vector3(x0, ys[3], z0 + 0.5)], nrs, cols, uvs, fls)
 			if near:
-				_faces(f, whole_w, k, side, li0 + i, lj0 + j, w, (cols[0] as Color).r, (cols[0] as Color).b, quad, none)
+				_faces(f, whole_w, k, side, li0 + i, lj0 + j, w, (cols[0] as Color).r, (cols[0] as Color).b, quad, none, bend if slides else Callable(), i, j)
 			i += run
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -399,7 +467,7 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 
 
 ## Faces down to lower water (a riffle's face), and to lower dry ground beside a step.
-static func _faces(f: VoxelTerrainField, tops: PackedFloat32Array, k: int, side: int, li: int, lj: int, w: float, depth: float, rise: float, quad: Callable, none: Array) -> void:
+static func _faces(f: VoxelTerrainField, tops: PackedFloat32Array, k: int, side: int, li: int, lj: int, w: float, depth: float, rise: float, quad: Callable, none: Array, bend := Callable(), ci := 0, cj := 0) -> void:
 	var x0 := float(li) * 0.5 + f.x0
 	var z0 := float(lj) * 0.5 + f.z0
 	var x1 := x0 + 0.5
@@ -407,7 +475,8 @@ static func _faces(f: VoxelTerrainField, tops: PackedFloat32Array, k: int, side:
 	var fc := Color(depth, 1.0, rise, 1.0)
 	for d: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
 		var nw: float = tops[k + d.y * side + d.x]
-		if nw < -999.0:
+		var wet := nw > -999.0
+		if not wet:
 			var gh := -(1 << 30)
 			for q in 4:
 				gh = maxi(gh, f.cell_h((li + d.x) * 2 + (q & 1), (lj + d.y) * 2 + (q >> 1)))
@@ -423,6 +492,21 @@ static func _faces(f: VoxelTerrainField, tops: PackedFloat32Array, k: int, side:
 			p = [Vector3(x1, w, z0), Vector3(x1, w, z1), Vector3(x1, nw, z1), Vector3(x1, nw, z0)]
 		else:
 			p = [Vector3(x0, w, z1), Vector3(x0, w, z0), Vector3(x0, nw, z0), Vector3(x0, nw, z1)]
+		if bend.is_valid():                # the sheet is bent: the face hangs between its corners, and is none where they meet
+			var ends := [Vector2i(1, 1), Vector2i(0, 1)] if d.y == 1 else ([Vector2i(0, 0), Vector2i(1, 0)] if d.y == -1 else ([Vector2i(1, 0), Vector2i(1, 1)] if d.x == 1 else [Vector2i(0, 1), Vector2i(0, 0)]))
+			var open := false
+			for q in 2:
+				var y: float = bend.call(ci + (ends[q] as Vector2i).x, cj + (ends[q] as Vector2i).y)
+				if y < -999.0:
+					open = true
+					continue
+				p[q].y = y
+				if wet:
+					p[3 - q].y = y
+				else:
+					open = true
+			if not open:
+				continue
 		var t := Vector2(nw, w)
 		var nr := Vector3(d.x, 0, d.y)
 		quad.call(p, [nr, nr, nr, nr], [fc, fc, fc, fc], [t, t, t, t], none)

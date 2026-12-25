@@ -93,7 +93,7 @@ static func tile(f: RegionPageField, t: int, flow: WaterFlow = null) -> Array:
 	for j in side:
 		for i in side:
 			up[j * side + i] = brim(f, ti * L + i - G, tj * L + j - G, d) if tops[j * side + i] < -999.0 else DRY
-	return WaterSurface.mesh(f, tops, ti * L, tj * L, L, L, flow, Callable(), Callable(), Callable(), Callable(), Callable(), Callable(), share.bind(d), up)
+	return WaterSurface.mesh(f, tops, ti * L, tj * L, L, L, flow, Callable(), Callable(), Callable(), Callable(), Callable(), Callable(), share.bind(d), up, true)
 
 
 ## The region's water in Belorgard's own upper channel (RegionDesign.bel_reach: from its border down to where its
@@ -114,23 +114,27 @@ static func reach(d: RegionDesign, f: VoxelTerrainField, flow: WaterFlow = null)
 	var any := false
 	for j in lh + G * 2:
 		for i in side:
-			tops[j * side + i] = reach_top(d, f, li0 + i - G, lj0 + j - G)
+			tops[j * side + i] = reach_top(d, f, li0 + i - G, lj0 + j - G, true)
 			if tops[j * side + i] > -999.0:
 				any = true
 	if not any:
 		return []
-	return WaterSurface.mesh(f, tops, li0, lj0, lw, lh, flow)
+	# Belorgard's own water goes on below it (VoxelOverworld._water_task): known here, drawn there.
+	var skip := func(z: float, _w: float) -> bool: return f.land_rev >= F.SPRAY_REV and z >= VoxelOverworld.UPPER_FOOT_Z
+	var bare := func(x: float, z: float) -> bool: return VoxelOverworld.cliff_bare(f, x, z)
+	return WaterSurface.mesh(f, tops, li0, lj0, lw, lh, flow, Callable(), skip, bare, Callable(), Callable(), Callable(), Callable(), PackedFloat32Array(), true)
 
 
-## Water top (m) of lattice cell (li, lj) of Belorgard's field in the reach, or DRY.
-static func reach_top(d: RegionDesign, f: VoxelTerrainField, li: int, lj: int) -> float:
+## Water top (m) of lattice cell (li, lj) of Belorgard's field in the reach, or DRY. `beyond`: past its foot the level of the water it runs into.
+static func reach_top(d: RegionDesign, f: VoxelTerrainField, li: int, lj: int, beyond := false) -> float:
 	if li < 0 or lj < 0 or li >= F.N / 2 or lj >= F.N / 2:
 		return DRY
 	var x := (float(li) + 0.5) * 0.5 + f.x0
 	var z := (float(lj) + 0.5) * 0.5 + f.z0
 	if f.river_edge_at(x, z) >= 3.0 or VoxelOverworld.lip_rock(x, z):
 		return DRY
-	var w := d.bel_reach_level(x, z)
+	var past := beyond and f.land_rev >= F.SPRAY_REV and z >= VoxelOverworld.UPPER_FOOT_Z and z < VoxelOverworld.FALLS_TOP_Z
+	var w := VoxelOverworld.UPPER_WATER_Y if past else d.bel_reach_level(x, z)
 	if w < -999.0:
 		return DRY
 	var lo := 1 << 30

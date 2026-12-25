@@ -539,7 +539,9 @@ func sample_height(x: float, z: float) -> float:
 		if z < -176.0:
 			# Upper mountain stream above Northern Waterfall Cliff.
 			var up_t := 1.0 - _smoothstep(-2.0, 8.0, r_edge)
-			h = lerpf(h, 10.2 + n_fine * 0.2, up_t * 0.85)
+			# (Before ground 4 its bed lay up to a metre higher than the lip, and the river came down to it over a straight step.)
+			var level := _smoothstep(-196.0, -181.0, z) if land_rev >= _VoxelFieldT.SPRAY_REV else 0.0
+			h = lerpf(h, 10.2 + n_fine * 0.2 * (1.0 - level), up_t * lerpf(0.85, 1.0, level))
 		elif z < -162.0:
 			# The falls: the river drops off the lip in three steps (two rock ledges, then the plunge pool), and two
 			# rock ribs stand out of the water and split it into three chutes.
