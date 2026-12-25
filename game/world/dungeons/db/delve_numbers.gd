@@ -103,33 +103,25 @@ static func _wanderers(plan: Dictionary, n: int, held: Dictionary, m: float) -> 
 
 
 static var keep_crowd := true    # (a test plants false)
-static var _share := {}          # "species/tier": what a full pack of them costs, over what the tier allows
-static var _share_lock := Mutex.new()
 
 ## How many the planner gives a hall of `tier` at the most.
 static func hall_top(tier: int) -> int:
 	return 2 + tier / 3 if tier >= 3 else 2 + tier / 2
 
 
-## What a full hall of `species` costs him, over what the tier's own measure allows (1: just that). Safe on a worker.
+## What a full hall of `species` costs him, over what the tier's own measure allows (1: just that). Not for a worker.
 static func full_share(species: String, tier: int) -> float:
-	var key := "%s/%d" % [species, tier]
-	_share_lock.lock()
-	if not _share.has(key):
-		var band := _band_of(tier)
-		_share[key] = pack_cost(species, hall_top(tier), tier) / maxf(_cost(hall_top(tier), band.x, band.y, 0.55, 0.8), 1.0)
-	var out := float(_share[key])
-	_share_lock.unlock()
-	return out
+	var band := _band_of(tier)
+	return pack_cost(species, hall_top(tier), tier) / maxf(_cost(hall_top(tier), band.x, band.y, 0.55, 0.8), 1.0)
 
 
 ## How many of a pack come at the most: of those whose full pack takes from him all the tier allows, or nearly
-## (site_rules tier_rules.crowd.share), one less than a full hall, and never fewer than two; more only as the setting and the
+## (site_rules tier_rules.crowd: `share`, and who that is at each tier: `heavy`), one less than a full hall, and never fewer than two; more only as the setting and the
 ## party grow the packs. The proof bots: three such at once beat the hero who fits the tier and the one two tiers better dressed
 ## alike, four falls in one room (fire elementals, a kurgan's guardians, shard wraiths). The lord and his escort have their own numbers.
 static func crowd(pk: Dictionary, tier: int) -> int:
 	var C: Dictionary = (SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("crowd", {})
-	if not keep_crowd or C.is_empty() or String(pk.get("role", "")) == "boss" or full_share(String(pk.get("species", "")), tier) < float(C.get("share", 0.9)):
+	if not keep_crowd or C.is_empty() or String(pk.get("role", "")) == "boss" or not ((C.get("heavy", {}) as Dictionary).get(str(tier), []) as Array).has(String(pk.get("species", ""))):
 		return 1 << 20
 	return roundi(float(maxi(2, hall_top(tier) - 1)) * float(pk.get("crowd_k", 1.0)))
 

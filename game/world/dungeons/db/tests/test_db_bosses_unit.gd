@@ -557,8 +557,13 @@ func _initialize() -> void:
 	var kept := all3.filter(func(o: Dictionary) -> bool: return big.any(func(x: Dictionary) -> bool: return x.id == o.id and x.cell == o.cell and x.yaw == o.yaw))
 	_ok(big.size() == 3 and (hall.call("skeleton", "guard") as Array).size() == 4 and hard.size() > big.size(),
 		"BU18 of bodies a full pack of whom takes all the tier allows two come at once and not three (three small ones do, and more on a harder setting): %d, %d, %d" % [big.size() - 1, 3, hard.size() - 1])
-	_ok(DelveNumbers.full_share("shard_wraith", 3) > 0.9 and DelveNumbers.full_share("fire_elemental", 3) > 0.9 and DelveNumbers.full_share("redcap", 3) < 0.6 and DelveNumbers.crowd({role = "guard", species = "fire_elemental"}, 3) == 2,
-		"BU18 by what they cost him, not by their name: wraiths and fire count, redcaps do not")
+	var C: Dictionary = (SiteDungeonPlanner.rules().tier_rules as Dictionary).crowd
+	var wrong := heavy_wrong(C)
+	_ok(wrong.is_empty() and (C.heavy["3"] as Array).has("shard_wraith") and not (C.heavy["3"] as Array).has("redcap"), "BU18 the list of the heavy at each tier is what the sums say: by what they cost him, not by name %s" % str(wrong))
+	var less := C.duplicate(true)
+	(less.heavy["3"] as Array).erase("fire_elemental")
+	(less.heavy["4"] as Array).append("redcap")
+	_ok(heavy_wrong(less).size() == 2, "BU18 planted: one missing and one too many are told")
 	_ok(all3.size() == 4 and kept.size() == big.size(), "BU18 planted: without the rule all three come; whoever stays stands where he stood (%d of %d)" % [kept.size(), big.size()])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
@@ -594,6 +599,17 @@ func _room_built(across: float, h: float, cluttered := false) -> Dictionary:
 				continue
 			reach[Vector3i(x, 10, z)] = true
 	return {built = {origin = Vector3i.ZERO, rooms = rooms}, reach = reach}
+
+
+## Who stands wrongly in site_rules tier_rules.crowd.heavy, or is missing there ("3 -fire_elemental").
+static func heavy_wrong(C: Dictionary) -> Array:
+	var out: Array = []
+	for tier in range(2, 7):
+		var l: Array = (C.heavy as Dictionary).get(str(tier), [])
+		for sp: String in DelveDanger.monsters().species:
+			if (DelveNumbers.full_share(sp, tier) >= float(C.share)) != l.has(sp):
+				out.append("%d %s%s" % [tier, "+" if l.has(sp) else "-", sp])
+	return out
 
 
 ## The steps of `row` steeper than `most`.
