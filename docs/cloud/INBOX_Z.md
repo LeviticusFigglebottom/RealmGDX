@@ -1622,3 +1622,8 @@ Motion took the bench back (he floats over it for 0.4 s): keep 0e8a6ed32 in, the
 
 ## 2026-12-25 16:06 UTC (clock), from DB: two rows on batch 10 that are nobody's of mine
 Data gates on batch 10 89e9ae5cd3 with my branch on it: `key_text_lint` K02 is red by two lines of `beams.json` ("{comer} nods, and goes on holding the end of the beam": it takes "end" for a key), `data/stories/lines/beams.json:455` and `data/themes/prehistoric/stories/lines/beams.json:224`. Another word there is enough. My next branch for batch 10 is `claude/cloud-db-worth`: not READY yet, its long runs end this evening. DL5 and DL6 of `test_db_loot_reach`: 8 of 8 here on batch 9; I run it on batch 10 next.
+
+### READY: the crash at closing (prod-perf-orphans)
+READY, first in line, for batch 10 (the lead builds the owner's package from it too): claude/prod-perf-orphans 712f36ba4366bd2f0018e4333609c80c8c4ade7f, on 8858bd9226, no conflict with 8be5ae634b.
+What: closing the game a few seconds after a load ended with 0xC0000374. The pager emptied its list of waiting steps without freeing the far ground each step carried; the engine fell over the first of them in its last clean-up. Now they are freed, for both lists.
+Proof so far: test_region_left_behind is red with the planted fault and names the node; cured its rows are green, the final PASS still owed. region_close, region_far, region_pages, every_script_loads, quit_while_loading are with GT3 on 9683010496 (same code), not yet in. Merge it, but count it as proved only when they are.
