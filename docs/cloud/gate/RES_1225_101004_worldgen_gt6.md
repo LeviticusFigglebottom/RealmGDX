@@ -10,6 +10,11 @@ Also taken, 11:07 UTC: test_dungeon_roster.
 
 **Free for all again, 11:16 UTC (not begun here):** test_wild_country_places; test_dungeon_roster
 
+**test_wild_country_nests: RED before its first row, no gate was judged.** `test_wild_country_nests.gd:217/218` reads `pl.wcn.stats["ms"]` and `stats["tried"]`; the script stops there ("Invalid access to property or key 'ms'"), the game then idles and I stopped it at 20 minutes (rc -15 is mine, not the clock's).
+- Read in the code, not tried: `stats` is filled only by `WildCountryNests.plan()`. `valley_places.gd:288` takes the dens with `from_kept(...)` when the lay has already said them, and then `plan()` never runs and `stats` stays empty. The game itself is safe: `valley_places.gd:439` asks with `.get("ms", 0.0)`. So by this it is the test that needs the cure (`.get`), and its text "planned in … ms (tried …)" says nothing when the rows are kept ones.
+- The rows themselves were there: elk shallows (516, -886), bear scree (-754, -544), moor hound tor (579, 469), each with animals. The suite was green on c9cbc260 (batch 9) in 502 s.
+- After the cure the whole suite is still to be run; WN0 and what follows are unjudged.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_country_settings | 29f563fe | pass | 223 | 3.4 | 0 |
