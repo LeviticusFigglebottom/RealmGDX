@@ -7,7 +7,9 @@ extends SceneTree
 ##   CF4  planted: following each step at once, it is over HEM_FRAME or turns back, at every pace
 ##   CF5  each way he steps, sword and shield in hand: no boot comes through it (BOOT_CM), by the cloth's drawn triangles
 ##   CF6  planted: a cloak that stands off for nobody is run through
-##   CF8  the same with the shield on his back, which lies on the cloak: the cloth does not come through the board; planted, it does
+##   CF8  the same with the shield on his back, which lies on the cloak: no cloth before the board's face, seen from behind and from
+##        45 degrees to either side, and the board tips by TIPS at most; planted, the cloth comes through. (Red as first written: 3.3 to
+##        4.1 cm each way he went. That was measured from every corner of the board, its straps on the inner side too, which may sink in.)
 ##   CF7  ... and while he strikes the hem goes no further in one frame either; planted, without a limit to how fast it is carried out
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_falls.gd
 
@@ -78,8 +80,8 @@ func _run() -> void:
 		VoxelRig.board_stays = false
 		for way: String in WAYS:
 			var t := _boots(b, WAYS[way])
-			_ok("CF8", t.deep <= BOOT_CM and t.seen > 0, "shield on his back, %s: a boot %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth" % [way, t.deep, t.at, t.f, t.looks, t.of, t.seen])
-			_ok("CF8", t.board <= BOARD_CM and t.boards > 0, "... and the cloth is %.1f cm before the board at most (%d places looked at); it tips by %.0f degrees at most" % [t.board, t.boards, t.tips])
+			_ok("CF8", t.deep <= BOOT_CM and t.seen > 0 and t.hem <= HEM_FRAME, "shield on his back, %s: a boot %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth; the hem goes %.0f mm in a frame at most" % [way, t.deep, t.at, t.f, t.looks, t.of, t.seen, t.hem * 1000.0])
+			_ok("CF8", t.board <= BOARD_CM and t.boards > 0 and t.tips <= TIPS, "... and the cloth is %.1f cm before the board at most (%d places looked at); it tips by %.1f degrees at most" % [t.board, t.boards, t.tips])
 		_ok("CF8", stays.board > BOARD_CM, "planted, the board does not go with the cloth: that is %.1f cm before it" % stays.board)
 		b.queue_free()
 	print("CLOAK FALLS: %d of %d" % [_n - _bad, _n])
@@ -109,8 +111,11 @@ func _person(worn: Array, armed := false) -> RigActor:
 const WAYS := {"walks": Vector3(0, 0, 1.5), "trots": Vector3(0, 0, 2.6), "runs": Vector3(0, 0, 4.7), "back": Vector3(0, 0, -2.6), "left": Vector3(2.6, 0, 0), "right": Vector3(-2.6, 0, 0)}
 const BOOT_CM := 1.0
 const BOARD_CM := 1.0
+const TIPS := 10.5           # degrees
+const LOOKS: Array[Vector3] = [Vector3(0, 0, 1), Vector3(0.7071, 0, 0.7071), Vector3(-0.7071, 0, 0.7071)]
 func _boots(a: RigActor, way: Vector3, flat := false) -> Dictionary:
-	var r := {deep = 0.0, at = Vector3.ZERO, f = 0, looks = 0, of = 0, seen = 0, board = 0.0, boards = 0, tips = 0.0}
+	var r := {deep = 0.0, at = Vector3.ZERO, f = 0, looks = 0, of = 0, seen = 0, board = 0.0, boards = 0, tips = 0.0, hem = 0.0}
+	var was := NAN
 	var skin := cloth_and_boots(a.rig)
 	var v := Vector3.ZERO
 	for f in 330:
@@ -122,6 +127,9 @@ func _boots(a: RigActor, way: Vector3, flat := false) -> Dictionary:
 		a._pose(a.anim.evaluate(DT))
 		a.rig._eye_m = 0.0
 		a.rig.sync_skin(DT)
+		if f > 40:
+			r.hem = maxf(r.hem, absf(a.rig._cloak_off.x - was) if not is_nan(was) else 0.0)
+			was = a.rig._cloak_off.x
 		if f < 60 or f % 3 != 0:
 			continue
 		var t := boots_through(a.rig, skin, flat)
@@ -244,12 +252,13 @@ static func boots_through(rig: VoxelRig, skin: Array, flat := false) -> Array:
 		board.create_from_faces(wood)
 		for i in wood.size() / 3:             # as one sees it from behind: is the cloth before the board's face?
 			var p := (wood[i * 3] + wood[i * 3 + 1] + wood[i * 3 + 2]) / 3.0
-			var face := board.intersect_ray(Vector3(p.x, p.y, -2.0), Vector3.BACK)
-			var far := cloth.intersect_ray(Vector3(p.x, p.y, -2.0), Vector3.BACK)
-			if face.is_empty() or far.is_empty():
-				continue
-			out[4] += 1
-			out[3] = maxf(out[3], ((face["position"] as Vector3).z - (far["position"] as Vector3).z) * 100.0)
+			for look in LOOKS:
+				var face := board.intersect_ray(p - look * 2.0, look)
+				var far := cloth.intersect_ray(p - look * 2.0, look)
+				if face.is_empty() or far.is_empty():
+					continue
+				out[4] += 1
+				out[3] = maxf(out[3], ((face["position"] as Vector3) - (far["position"] as Vector3)).dot(look) * 100.0)
 		out[5] = rad_to_deg(on.basis.get_rotation_quaternion().angle_to((on.get_meta(&"lies", on.transform) as Transform3D).basis.get_rotation_quaternion()))
 	return out
 
