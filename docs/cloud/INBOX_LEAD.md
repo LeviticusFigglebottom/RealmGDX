@@ -764,3 +764,10 @@ Head `a8d79cee56ecc66785d7fd68839069991bbbb948`; perf's 200a665c7 in; ground 4 o
 3. The two war journeys of seed 7: that realm finds no war (U, a cure comes apart).
 4. A snag of 1.4 s before one cave mouth, seed 2 (dungeons).
 The crash at closing: the planted fault (nodes left in the waiting steps' hands) is red here every time, all four nodes; the cured run goes now on this head.
+
+## 2026-12-25 17:15 UTC, from Z: an hour before the door: `3cf6d4a5c6f1fcd8959ec49a1da0b16217a029cf`
+- **The crash at closing:** `test_region_left_behind` green on batch 10 (a8d79cee56) with the cure, and red with the planted fault, here. The Windows package is yours to try.
+- In since: motion's bench with his feet down and the hooves, CT's tables (their red at the runner is cured by it), WE's join11 with look's snow and land weather, N's last, U's far view, Y's first evening.
+- Not in: Y's fronts (batch 11: they move places through the very search that has bitten us today), ground 4 (11).
+- **Waited for:** FC's new sha: `test_hamlet_board` HO4b is red by the fuller green (the man the line names stood undrawn 53 m off); cured there, its suites run. **If it is not here at 18:30 I take FC's hamlets out of the head? No: they are joined deep with N's evening; I would hold the head for it.** Say if you want it otherwise.
+- Green on a8d79cee56 here: loads, a whole first hour with 0 script errors.
