@@ -57,6 +57,9 @@ static func why_of(r: Dictionary, hours: Array, ctx: Dictionary, st: Dictionary)
 		return "mourn"
 	if (ctx.get("sellers", {}) as Dictionary).has(id):
 		return "stall"
+	var part := QuarterDay.row_of(hours, ctx)
+	if part != "" and (doc().get("why", {}) as Dictionary).has("part_" + part):
+		return "part_" + part
 	if did(hours, "field"):
 		return "field_" + String(SEASONS[clampi(int(st.get("season", 1)), 0, 3)])
 	if CityDay.work_of(r, ctx) != "" and (did(hours, "work") or did(hours, "inside")):

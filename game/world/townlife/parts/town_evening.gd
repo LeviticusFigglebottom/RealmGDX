@@ -51,9 +51,18 @@ static func night_of(lv: Node) -> int:
 static func _town(lv: Node, sid: String) -> SettlementCrowd.Town:
 	var sc := SettlementTalk.crowd_of(lv)
 	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
-		if "s%d" % int(t.rec.get("settlement_id", 0)) == sid:
+		if "s%d" % int(t.rec.get("settlement_id", 0)) == sid and String(t.rec.get("of", "")) == "":      # (the village itself, not a hamlet of its name)
 			return t
 	return null
+
+
+## Everybody of the place, and of the hamlets that belong to it.
+static func _folk(tw: SettlementCrowd.Town) -> Array:
+	var out: Array = tw.agents if tw != null and tw.live else []
+	for t: SettlementCrowd.Town in (tw.hamlets if tw != null else []):
+		if t.live:
+			out = out + t.agents
+	return out
 
 
 static func _building(tw: SettlementCrowd.Town, id: String) -> Dictionary:
@@ -77,6 +86,8 @@ static func is_tap(lv: Node, biz: Dictionary) -> bool:
 
 ## Whether `a` is in the house `bid` now, as a guest or as its keeper.
 static func _in_house(a: SettlementCrowd.Agent, bid: String) -> bool:
+	if a.place_kind == "parish":                          # from a hamlet of the village
+		return a.phase == SettlementCrowd.PH_INDOORS and String((a.spots[a.entry] as Dictionary).get("house", "")) == bid
 	return a.phase == SettlementCrowd.PH_INDOORS and (a.place_kind in [CityDay.INN, "inside"] or String(a.r.get("role", "")) == "innkeep") and String((a.spots[a.entry] as Dictionary)["anchor"]) == "b:" + bid
 
 
@@ -100,13 +111,16 @@ static func sitters(tw: SettlementCrowd.Town, bid := "") -> Array:
 	var at := {}
 	for b: Dictionary in (tw.rec["buildings"] if tw != null else []):
 		at[String(b["id"])] = b
-	for a: SettlementCrowd.Agent in (tw.agents if tw != null and tw.live else []):
+	for t: SettlementCrowd.Town in (tw.hamlets if tw != null else []):
+		for b2: Dictionary in t.rec["buildings"]:
+			at[String(b2["id"])] = b2
+	for a: SettlementCrowd.Agent in _folk(tw):
 		if not _in_house(a, bid):
 			continue
 		var keeper := _keeps(a, bid)
 		var row := {"key": a.key, "name": a.name, "ri": a.ri, "age": a.age, "keeper": keeper,
-			"quarter": CityDay.quarter_of(at.get(CityDay.work_of(a.r, tw.ctx), at.get(String(a.r.get("home", "")), {}))),
-			"why": "keeper" if keeper else TavernEvening.why_of(a.r, CityDay.hours_of_day(a.r, a.ri, tw.ctx, tw.day), tw.ctx, tw.day),
+			"quarter": CityDay.quarter_of(at.get(CityDay.work_of(a.r, a.town.ctx), at.get(String(a.r.get("home", "")), {}))),
+			"why": "keeper" if keeper else TavernEvening.why_of(a.r, CityDay.hours_of_day(a.r, a.ri, a.town.ctx, a.town.day), a.town.ctx, a.town.day),
 			"bold": RealmRng.draw_f01(int(tw.ctx.get("seed", 1)), AiData.key_id(a.key), RealmRng.STREAM_PLR_GAMBLE, TavernEvening.SALT, 0)}
 		if not keeper:
 			out.append(row)
@@ -191,7 +205,7 @@ func _seat(lv: Node, tw: SettlementCrowd.Town) -> void:
 	var want := {}
 	var most := int(TavernEvening.num("drawn_town" if CityDay.has_day(tw.rec) else "drawn"))
 	for keepers: bool in [true, false]:                       # the keeper is never the one there is no room for
-		for a: SettlementCrowd.Agent in tw.agents:
+		for a: SettlementCrowd.Agent in _folk(tw):
 			if want.size() < most and _in_house(a, _room_of) and _keeps(a, _room_of) == keepers:
 				want[a.key] = a
 	for key: String in seated.keys():

@@ -51,6 +51,7 @@
    {"id": "load", "who": "hand", "n": 2, "hours": [[8, 11], [14, 16]], "at": ["door:warehouse", "door:trading_post", "common"], "sky": "wet", "does": "sack", "tool": "sack"}
   ]
  },
+ "spare": {"doc": "houses whose own people are hands of the quarter too, when it has too few without a trade: nobody comes to buy there", "at": ["barn", "farmstead", "cottage", "stabbur", "corn_kiln", "manor_house", "warehouse", "hunting_lodge", "bellows_house", "charcoal_camp", "granary"]},
  "dusk": {"doc": "the day's end: p of all who are free then stand together about the common thing for the one hour in which the fields are left (by season); in rain and snow they do not", "hour": [17, 18, 18, 15], "p": 0.9, "sky": "in", "does": "talk"},
  "ring": {"doc": "metres from the middle of a thing at which those stand who have to do with it, and how far apart", "from_m": 2.2, "step_m": 1.1, "rings": 5, "apart_m": 0.95, "wall_m": 0.45, "piece_m": 1.1},
  "bar": {"doc": "beside the way in: metres off its middle, and how far within", "off_m": 2.6, "in_m": 1.5},

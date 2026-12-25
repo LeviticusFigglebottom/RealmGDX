@@ -50,6 +50,10 @@ static func context(ctx: Dictionary, rec: Dictionary, cast: Dictionary, core := 
 	ctx["trades"] = {}
 	for b: Dictionary in rec.get("buildings", []):
 		ctx["trades"][String(b["id"])] = String(b["type"])
+	var bed := _house(rec, {"id": ""}, [String(ctx["tap"])], "id")
+	if not (ctx["parish"] as Dictionary).is_empty() and String(ctx["parish"]["tap"]) != "" and bool(bed.get("let", false)):
+		ctx["tap"] = ""                               # a bed in somebody's home is no inn: they drink in the village's
+		ctx["regulars"] = []
 	if not has_day(rec):
 		return
 	var folk: Array = cast.get("residents", [])
@@ -65,6 +69,10 @@ static func context(ctx: Dictionary, rec: Dictionary, cast: Dictionary, core := 
 		var r: Dictionary = folk[ri]
 		var id := String(r["id"])
 		var band := String(r.get("age_band", ""))
+		if String(r.get("work", "")) != "" and band != "child" and String(r.get("role", "")) != "innkeep" and int(r.get("person", 0)) == 0 and not (ctx["sellers"] as Dictionary).has(id) \
+				and String((ctx["trades"] as Dictionary).get(String(r["work"]), "")) in (_r("spare")["at"] as Array):
+			hands.append([2.0 + _lot(ctx, ri, 10), id])       # after all who have no trade
+			continue
 		if band == "child" or String(r.get("work", "")) != "" or String(r.get("role", "")) == "innkeep" or r.has("visitor") or r.has("watch") or (ctx["sellers"] as Dictionary).has(id):
 			continue
 		var keeps := (ctx["water"] as Dictionary).has(id)
@@ -94,7 +102,7 @@ static func context(ctx: Dictionary, rec: Dictionary, cast: Dictionary, core := 
 	var du := _r("dusk")
 	for q3: Dictionary in rec["quarters"]:
 		if (ctx["dusk"] as Array).is_empty():             # the place's own middle, once: the first is the heart
-			for s: Dictionary in _ring(rec, _common(q3), _face(q3), ceili(float(folk.size()) * float(du["p"])), false):
+			for s: Dictionary in _ring(ctx, rec, _common(q3), _face(q3), ceili(float(folk.size()) * float(du["p"])), false):
 				ctx["dusk"].append((ctx["parts"] as Array).size())
 				ctx["parts"].append(s.merged({"row": "dusk", "sky": du["sky"], "does": du["does"], "tool": ""}))
 
@@ -164,17 +172,17 @@ static func _places(ctx: Dictionary, rec: Dictionary, q: Dictionary, row: Dictio
 				if not jet.is_empty():
 					var d2: Vector2 = jet["dir"]
 					var foot := (jet["pos"] as Vector2) - d2 * (float(jet["half_len"]) + 1.5)
-					return _each(_ring(rec, foot, d2, n, true))
+					return _each(_ring(ctx, rec, foot, d2, n, true))
 			"edge":
 				var e: Variant = sp.get("edge_at", [])
 				if e is Array and (e as Array).size() == 2:
-					return _each(_ring(rec, e[0], e[1], n, false))
+					return _each(_ring(ctx, rec, e[0], e[1], n, false))
 			"common":
-				return _each(_ring(rec, _common(q), _face(q), n, false))
+				return _each(_ring(ctx, rec, _common(q), _face(q), n, false))
 			"water":
 				var trod := PackedVector2Array(sp.get("watering", []))
 				if trod.size() > 1:
-					return _each(_ring(rec, trod[trod.size() - 1], trod[trod.size() - 1] - trod[trod.size() - 2], n, true))
+					return _each(_ring(ctx, rec, trod[trod.size() - 1], trod[trod.size() - 1] - trod[trod.size() - 2], n, true))
 			"bar":
 				var ways := PackedVector2Array(q.get("ways", []))
 				if not ways.is_empty():
@@ -231,14 +239,14 @@ static func _face(q: Dictionary) -> Vector2:
 ## The house of the quarter whose `key` is one of `any`, standing.
 static func _house(rec: Dictionary, q: Dictionary, any: Array, key: String) -> Dictionary:
 	for b: Dictionary in rec.get("buildings", []):
-		if String(b[key]) in any and String(b.get("role", "")) != "ruin" and String(b.get("quarter", q["id"])) == String(q["id"]):
+		if String(b[key]) in any and String(b.get("role", "")) != "ruin" and (String(q["id"]) == "" or String(b.get("quarter", q["id"])) == String(q["id"])):
 			return b
 	return {}
 
 
 ## `n` places round `at`, the nearest ring first, each looking at it: none in a house, in a thing of the square or nearer to another than
-## apart_m. `behind`: only on the side away from `face` (a bank: the water lies before it).
-static func _ring(rec: Dictionary, at: Vector2, face: Vector2, n: int, behind: bool) -> Array:
+## apart_m, he of another row too. `behind`: only on the side away from `face` (a bank: the water lies before it).
+static func _ring(ctx: Dictionary, rec: Dictionary, at: Vector2, face: Vector2, n: int, behind: bool) -> Array:
 	var ru := _r("ring")
 	var out: Array = []
 	var f := face.normalized() if face.length() > 0.1 else Vector2(0, 1)
@@ -253,7 +261,7 @@ static func _ring(rec: Dictionary, at: Vector2, face: Vector2, n: int, behind: b
 			var p := at + d * r
 			if behind and d.dot(f) > -0.15 or not _free(rec, p):
 				continue
-			if out.any(func(o: Dictionary) -> bool: return (o["pt"] as Vector2).distance_to(p) < float(ru["apart_m"])):
+			if (out + ctx["parts"]).any(func(o: Dictionary) -> bool: return o.has("pt") and (o["pt"] as Vector2).distance_to(p) < float(ru["apart_m"])):
 				continue
 			out.append({"pt": p, "apt": p, "yaw": atan2(-d.x, -d.y)})
 			if out.size() >= n:
@@ -347,7 +355,8 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 	var du := _r("dusk")
 	var dh := int((du["hour"] as Array)[VillageDay._season(st)])
 	var spots: Array = ctx.get("dusk", [])
-	if not spots.is_empty() and not feast and String((out[dh] as Array)[0]) in ["home", "centre", CityDay.INN] and not (ctx["regulars"] as Array).has(id):
+	var early_guest := (ctx["regulars"] as Array).find(id)              # (two of them are in the inn already)
+	if not spots.is_empty() and not feast and String((out[dh] as Array)[0]) in (["home", "centre", CityDay.INN] + (["work", "yard"] if dh >= 17 else [])) and (early_guest < 0 or early_guest > 1 or dh < 17):
 		if _lot(ctx, ri, 2, int(st.get("lot", 0))) < float(du["p"]) and ri % maxi(1, spots.size()) == ri:
 			out[dh] = ["part", str(int(spots[ri]))]
 	var pa: Dictionary = ctx.get("parish", {})
@@ -385,8 +394,17 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 	var ev: Dictionary = ru["evening"]
 	if String(pa["tap"]) == "" or String(ctx["tap"]) != "" or CityDay._any(st, ev["spared"] as Array):
 		return                                            # it sits in its own inn, or nowhere tonight
-	var always := String(r.get("work", "")) != "" and (ctx.get("trades", {}) as Dictionary).get(String(r["work"]), "") in (ev["always"] as Array)
+	var always: bool = String(r.get("work", "")) != "" and (ctx.get("trades", {}) as Dictionary).get(String(r["work"]), "") in (ev["always"] as Array)
 	var u := _lot(ctx, ri, 8, lot)
 	if u < (float(ev["trade_p"]) if always else float(ev["p"])):
 		var late := _lot(ctx, ri, 9, lot) < float(ev["late_p"])
 		go.call("tap", int(ev["from"]), int(ev["late_until"]) if late else int(ev["until"]))
+
+
+## Which row of the table he worked at in these hours ("" for none; the day's end is no work).
+static func row_of(hours: Array, ctx: Dictionary) -> String:
+	var parts: Array = ctx.get("parts", [])
+	for at: Array in hours:
+		if String(at[0]) == "part" and int(at[1]) < parts.size() and String(parts[int(at[1])]["row"]) != "dusk":
+			return String(parts[int(at[1])]["row"])
+	return ""

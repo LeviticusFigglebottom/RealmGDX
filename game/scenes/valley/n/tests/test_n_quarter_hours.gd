@@ -11,10 +11,10 @@ extends SceneTree
 ##   QH7  the shepherd is with his flock where it grazes, by the water when it drinks, and home after it
 ##   QH8  a hamlet's people in their village: at the inn's in the evening, at the stalls on market day, at the feast; and home again by one
 ##   QH9  a place without quarters that is nobody's hamlet has nothing of all this, and the day is the same when it is laid twice
-## Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_quarter_hours.gd [-- seeds=1,4] [table=1] [plant=alone|one_saw|left|apart|wet]
+## Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_quarter_hours.gd [-- seeds=1,3,5] [table=1] [plant=alone|one_saw|left|apart|wet]
 ## Planted: "alone" makes QH1 red, "one_saw" QH2, "left" QH6, "apart" QH8, "wet" QH4.
 
-const Cost := preload("res://world/region/tools/wide_cost.gd")
+const D := preload("res://world/region/region_design.gd")
 const PLAIN := {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": [], "rest": false, "market": false, "walkers": {}, "lot": 5}
 const STAYS_PUT := ["dir", "half", "half_l", "open", "rot", "sx", "rows"]
 
@@ -71,9 +71,9 @@ func _run() -> void:
 	Quarter.tool_on = true
 	SettlementPlanner.tool_tiers = [0, 0, 0, 0]
 	var kinds := {}
-	for sv: String in String(args.get("seeds", "1,4")).split(","):
+	for sv: String in String(args.get("seeds", "1,3,5")).split(","):
 		var t0 := Time.get_ticks_msec()
-		var dz: RegionDesign = (Cost.lay("old_empire", int(sv), RegionSwitch.GROUNDED) as Dictionary)["design"]
+		var dz := _design(int(sv))
 		_villages(dz)
 		var w := FakeWorld.new()
 		var rg := FakeRegion.new()
@@ -111,6 +111,23 @@ func _run() -> void:
 	_ok(bad[9].is_empty(), "QH9 nothing of it where there are no quarters; twice the same", bad[9])
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
+
+
+## worldgen's country to show the kinds in (docs/cloud/QUARTERS.md names the seeds), every place a hamlet.
+func _design(sv: int) -> RegionDesign:
+	var bel := ValleyLandscapeBuilder.new()
+	bel.prepare(sv)
+	var plan := D.make_plan(sv, [], 0, {})
+	var k := 100
+	for h: Dictionary in plan["hamlets"]:
+		if String(h["id"]) != "hub":
+			h["tier"] = 0
+			k += 1
+			if int(h.get("settlement_id", 0)) == 0:
+				h["settlement_id"] = k
+	var d := D.new()
+	d.setup(bel, sv, plan, true)
+	return d
 
 
 # ------------------------------------------------------------------ a village of our own making
@@ -228,8 +245,7 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 				var s2 := _spot_of(y)
 				on[String(s2["row"])] = true
 				if day[2] != &"" and String(s2["sky"]) == "in" or day[2] == &"hard" and String(s2["sky"]) != "any":
-					if sc.agent(y["key"]).idle:
-						bad[4].append("%s, %s %d:45: %s goes on" % [who, day[0], h2, s2["row"]])
+					bad[4].append("%s, %s %d:45: %s goes on" % [who, day[0], h2, s2["row"]])
 				if day[0] == "rest" and String(s2["row"]) != "dusk" and not table_of.any(func(r: Dictionary) -> bool: return r["id"] == s2["row"] and bool(r.get("rest", false))):
 					bad[4].append("%s, day of rest %d:45: %s goes on" % [who, h2, s2["row"]])
 			for post: Array in [["ferry"], ["bar", "bar_late"]]:
@@ -250,9 +266,10 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 		var dh := int(QuarterDay._r("dusk")["hour"][si2])
 		var c0: Vector2 = q["common"]["pos"]
 		var there: Array = _at(dh * 60.0 + 55.0).filter(func(y: Dictionary) -> bool: return y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c0) < 9.0)
-		var could: int = folk.size()
-		if there.size() * 3 < could:
+		var could := _at(dh * 60.0 + 55.0).filter(func(y: Dictionary) -> bool: return not y["kind"] in ["work", "beasts", CityDay.INN, "inside", "yard", "parish"] and (y["kind"] != "part" or String(_spot_of(y).get("row", "")) == "dusk") and String(tw.ctx["stays"]) != y["key"]).size()
+		if there.size() * 2 < could:
 			bad[5].append("%s, season %d: %d of %d together" % [who, si2, there.size(), could])
+			print("  DUSK %s season %d: %s" % [who, si2, ", ".join(PackedStringArray(_at(dh * 60.0 + 55.0).map(func(y: Dictionary) -> String: return "%s %s %s %s" % [sc.agent(y["key"]).age, sc.agent(y["key"]).r["work"], y["phase"], y["kind"]])))])
 		for i2 in there.size():
 			for k2 in i2:
 				if (there[i2]["pos"] as Vector2).distance_to(there[k2]["pos"]) < 0.7:
@@ -267,7 +284,7 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 		for day2: Dictionary in [{}, {"rest": true}, {"feast": true}, {"market": true}]:
 			_give(tw, day2)
 			for h4 in 24:
-				if not _at(h4 * 60.0 + 30.0).any(func(y: Dictionary) -> bool: return y["phase"] == "indoors" and y["kind"] == "home"):
+				if not _at(h4 * 60.0 + 30.0).any(func(y: Dictionary) -> bool: return y["phase"] == "indoors" and not y["kind"] in ["part", "parish"]):
 					bad[6].append("%s, %s %d:30: every house is empty" % [who, str(day2.keys()), h4])
 	# ---- QH7
 	_give(tw)
@@ -295,6 +312,7 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 	if String(tw.rec.get("of", "")) != "":
 		_parish(tw, who)
 	# ---- QH9
+	_give(tw)
 	var once := _digest(tw)
 	_give(tw, {"lot": 6})
 	_give(tw)

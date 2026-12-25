@@ -121,6 +121,7 @@ class Town extends RefCounted:
 	var walks := {}                # who walks to the next place today (NeighbourWalk.gone): the town is awake while a player is near one of them
 	var arms := {}                 # gate -> the road outside it: Array of Vector2, nearest first
 	var keeps := {}                # lane N: which of the cast's residents (ri) -> the centre piece that is his stall
+	var hamlets: Array = []        # lane N: the outlying places whose people belong to it (rec.of): they sit in its inn of an evening
 	var boards := {}               # that piece -> its SettlementStall in the world, once the site has come
 
 
@@ -266,6 +267,10 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 			warmed[cul] = true
 			NpcAssembler.look_for({person_seed = 1, lineage_seed = 1, culture = StringName(cul), role = &"commoner",
 				wealth = &"common", sex = &"m", age_band = &"adult"}, {culture = StringName(cul), wealth = &"common", variety = 1.0, gore = "off"})
+	for tw0: Town in towns:
+		var ct := core_of(tw0)
+		if ct != null:
+			ct.hamlets.append(tw0)
 	_invite()
 	if visuals and _rigs == null:
 		_rigs = CrowdRigFactory.new(false, &"hearthfolk")
@@ -1139,14 +1144,19 @@ func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 			if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and not (a.ill and asks == &"" and h >= ILL_OUT_H[0] and h < ILL_OUT_H[1]):
 				out[h] = a.under_roof
 	var only_well := asks == &"pour" and not a.idle          # rain on people at work: they leave the well, not the work
-	if asks == &"" or a.under_roof < 0 or a.on_duty or (asks == &"wet" and not a.idle):
+	if asks == &"" or a.under_roof < 0 or a.on_duty:
 		return out
 	for h in 24:
+		var his: Dictionary = a.spots[out[h]]
+		if his.has("sky") and not bool(his["indoors"]):      # the quarter's work says itself what weather it bears (QuarterDay)
+			if not _braves(String(his["sky"]), asks):
+				out[h] = int(a.within.get(out[h], a.under_roof))
+			continue
+		if asks == &"wet" and not a.idle:
+			continue
 		if only_well and not bool((a.spots[out[h]] as Dictionary).get("well", false)):
 			continue
 		var kind := String((a.spots[out[h]] as Dictionary)["kind"])
-		if (a.spots[out[h]] as Dictionary).has("sky") and _braves(String(a.spots[out[h]]["sky"]), asks):
-			continue
 		if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and kind != "queue" and not VillageDay.stays_out(kind, asks, a.r, a.town.ctx):      # hunger and a fire do not wait for the sun
 			out[h] = int(a.within.get(out[h], a.under_roof))
 	return out

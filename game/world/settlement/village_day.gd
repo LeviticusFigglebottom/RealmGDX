@@ -303,7 +303,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			u = 0.0 if regular < 2 else minf(u, float(ta["p"]) * 0.99)
 		# The last table: some of those who sit there stay on when the rest go home.
 		var last := int(ta["late_until"]) if String(ctx["tap"]) != "" and u < float(ta["p"]) * float(ta["late_p"]) and not CityDay._any(st, ta["late_spared"] as Array) else int(ta["until"])
-		if regular >= 0 and regular < 2 and not seller:
+		if regular >= 0 and regular < 2 and not seller and String((out[int(ta["from"]) - 1] as Array)[0]) != "part":
 			out[int(ta["from"]) - 1] = [CityDay.INN, String(ctx["tap"])]      # two are there before the rest, whenever he comes
 		for h4 in range(int(ta["from"]), last):
 			if String((out[h4] as Array)[0]) in ["home", "centre", CityDay.INN]:
