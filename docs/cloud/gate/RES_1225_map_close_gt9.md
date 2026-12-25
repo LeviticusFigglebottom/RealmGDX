@@ -1,6 +1,6 @@
-# Result 1225_map_close_gt9 (part, 3 to come, by GT9)
+# Result 1225_map_close_gt9 (part, 2 to come, by GT9)
 - branch: claude/cloud-gt9-mapjoin @ 94cd7a95; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **4 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **SO FAR (20:54 UTC): the game CLOSES. On the join 2 of 2 (exit 0, all 48 rows green, 333 and 327 s), on plain 267183680 1 of 1 (42 rows, 335 s). No hang. One more of each and test_map_truth are running.**
 
@@ -10,5 +10,6 @@
 |---|---|---|---|---|---|
 | test_map_country (join1) | 94cd7a95 | pass | 333 | 4.9 | 0 |
 | test_map_country (join2) | 94cd7a95 | pass | 327 | 5.1 | 0 |
+| test_map_country (join3) | 94cd7a95 | pass | 321 | 4.9 | 0 |
 | test_map_country (plain1) | 26718368 | pass | 335 | 5.1 | 0 |
 
