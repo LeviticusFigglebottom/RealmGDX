@@ -50,3 +50,6 @@
 ```
   [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 256.6 us, idle 9.5 us, live average 313.6 us
 ```
+
+## Notes
+- **With the ride (43c53166), on the same machine and alone: every SWING row green as well, bare and with --fixed-fps 60. So on this box SWING is red neither with the ride nor without it (1225_120141_motion-swing0_gt5).** The row that can go red is 'turn softly', the view's turn in one frame, 0.15 rad allowed: at fixed 60 it is 0.051 on both commits; bare it is 0.063 and 0.073 without the ride (two games beside) and 0.079 and 0.087 with it (alone). It grows when frames are uneven, so a machine with a few long frames could see it red on either commit; read from the numbers, not tried. Only PERF is red in these two runs, a time.
