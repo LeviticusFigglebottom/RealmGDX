@@ -148,6 +148,15 @@ static func _in_the_air(m: Dictionary) -> Array:
 	return out
 
 
+## The place under a hook where the player's feet are: the first solid thing below it, the canvas with its land laid (after Ways.new).
+static func _on_ground(m: Dictionary, p: Vector3) -> Vector3:
+	var c: PoiCanvas = m["canvas"]
+	var y := c.gy + roundi(p.y * PoiCanvas.INV)
+	while y > 1 and c.vol.get_voxel(c.vi(p.x), y - 1, c.vk(p.z)) == 0:
+		y -= 1
+	return Vector3(p.x, float(y - c.gy) / PoiCanvas.INV, p.z)
+
+
 func _ways() -> void:
 	const Ways := preload("res://world/pois/bodies/place_ways.gd")
 	var bites := 0
@@ -192,9 +201,10 @@ func _ways() -> void:
 			var ways := Ways.new(kind, m["canvas"], m["land"])
 			at["front"] = ways.front
 			if not over.is_empty():
-				var gap: Vector3 = spot[over[0]] - spot[over[1]]
-				_ok("PF8", ways.way(ways.front, spot[over[1]]).size() > 1 and Vector2(gap.x, gap.z).length() <= PoiBodyStand.TALK_M,
-					"%s %d: he is spoken to over his counter" % [kind, i], "%.1f m; %s" % [Vector2(gap.x, gap.z).length(), ways.nav.find_path(ways.front * 8.0 + ways._off, (spot[over[1]] as Vector3) * 8.0 + ways._off)["why"]])
+				var before := _on_ground(m, spot[over[1]])           # what lies on the counter is a hand's height; who comes to it stands on the land
+				var gap: Vector3 = spot[over[0]] - before
+				_ok("PF8", ways.way(ways.front, before).size() > 1 and gap.length() <= PoiBodyStand.TALK_M,
+					"%s %d: he is spoken to over his counter" % [kind, i], "%.1f m; %s" % [gap.length(), ways.nav.find_path(ways.front * 8.0 + ways._off, before * 8.0 + ways._off)["why"]])
 			if need.is_empty():
 				continue
 			var ms := float(Time.get_ticks_usec() - t0) / 1000.0
