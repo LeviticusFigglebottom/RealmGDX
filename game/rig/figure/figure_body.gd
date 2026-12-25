@@ -612,7 +612,8 @@ func _overs() -> void:
 		"coat", "wrap_coat":
 			_coat(g, str(s.over) == "wrap_coat")
 		"cloak", "fur_cloak":
-			o.loft(TORSO, g, 0, 3, [[tt - 1.7, 0, -0.1, half - 0.55, 2.7], [tt - 0.4, 0, -0.2, 3.4, 2.3], [tt + 0.5, 0, -0.22, neck() + 0.4, neck() + 0.36]], {mode = FigureOps.SHELL, thick = 0.34, pat = FigureOps.PLEATS, pf = 10.0, ps = 0.25})
+			# (a box wide enough for any chest: cut to a measured shape the cloth ended inside it where a bust stood further out, in shreds)
+			o.box(TORSO, g, Vector3(0, tt - 0.6, 0), Vector3(12, 1.1, 9), 0.0, {mode = FigureOps.SHELL, thick = 0.34, pat = FigureOps.PLEATS, pf = 10.0, ps = 0.25})
 			# from the clasp its edges fall apart over the chest to the sides, one cloth with the back: cut off level, it was a
 			# collar and a board (the owner, 23 December)
 			# (and they reach the side at the armpit, where the arm's cloth hides their end: lower, that end hung out in teeth)
