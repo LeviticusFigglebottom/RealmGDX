@@ -506,14 +506,18 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		"facts": facts, "choices": choices, "show_hints": true})
 
 
-## The key of the keeper of `b` in the crowd when they stand by its door now, "" when not: a word with them is a row on the
-## card their door brings up (QA AUDIT_10 row 7: the key took the brewery before the brewer).
+## The key of the keeper of `b` in the crowd when they stand by its door now or are awake inside it, "" when not: a word with
+## them is a row on the card their door brings up (QA AUDIT_10 row 7: the key took the brewery before the brewer, and the
+## compass led to a wharf whose card knew nothing of the matter its keeper was sought for).
 static func keeper_by(lv: Node, b: Dictionary) -> String:
 	var crowd := SettlementTalk.crowd_of(lv)
 	var at: Vector3 = b["pos"]
 	for tw: SettlementCrowd.Town in (crowd.towns if crowd != null else []):
 		if "s%d" % int(tw.rec.get("settlement_id", 0)) != String(b["sid"]):
 			continue
+		var at_home := crowd.whereabouts(int(tw.rec["settlement_id"]), String(b["keeper"]))
+		if not at_home.is_empty() and bool(at_home["indoors"]) and not bool(at_home["asleep"]) and not bool(at_home["walking"]) and String(at_home["building"]) == String(b.get("building_id", "")):
+			return String(at_home["key"])
 		for a: SettlementCrowd.Agent in tw.agents:
 			if a.name == String(b["keeper"]) and a.drawn and a.phase != SettlementCrowd.PH_INDOORS and a.pos2.distance_to(Vector2(at.x, at.z)) <= SettlementServices.TALK_M:
 				return a.key

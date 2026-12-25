@@ -493,7 +493,7 @@ func _bell(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> void:
 	if _rung.size() > 32:
 		_rung.clear()
 	var ring := TownRhythm.bells_crossed(TownLife._seed(s), town, was, now, crises, _rung)
-	if ring.is_empty():
+	if ring.is_empty() or now - float(ring["_m"]) > TownRhythm.BELL_LATE_MIN:
 		return
 	var line := String(ring.get("words", ""))
 	if String(ring["id"]) == "dusk" and market_held(tl, lv, sid, floori(now / 1440.0) + 1):
