@@ -835,3 +835,13 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 20:05:40 1225_192412_z-b10-last_gt3 {'name': 'test_road_life_journey', 'verdict': 'red', 'rc': 1, 'sec': 521, 'peak': 5.0, 'se': 0, 'leak': True, 'beside': 2, 'end': '20:05'}
 20:06:50 1225_193230_creatures-hill-d_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'PASS', 'rc': 0, 'sec': 227, 'peak': 4.6, 'se': 1, 'leak': True, 'beside': 1, 'end': '20:06'}
 20:07:36 1225_195918_motion-down2_gt3 {'name': 'test_ride_pose', 'verdict': 'PASS', 'rc': 0, 'sec': 44, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '20:07'}
+20:10:08 1225_195918_motion-down2_gt3 {'name': 'test_getting_down', 'verdict': 'red', 'rc': 3, 'sec': 195, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '20:10'}
+20:13:00 1225_195918_motion-down2_gt3 {'name': 'test_mount_saved_e2e', 'verdict': 'red', 'rc': 1, 'sec': 323, 'peak': 4.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '20:13'}
+20:13:20 1225_195539_weapons_gt3 {'name': 'test_shot_as_drawn', 'verdict': 'red', 'rc': 2, 'sec': 412, 'peak': 4.5, 'se': 0, 'leak': True, 'beside': 1, 'end': '20:13'}
+20:13:58 1225_195918_motion-down2_gt3 {'name': 'test_dismount_hillside', 'verdict': 'PASS', 'rc': 0, 'sec': 37, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '20:13'}
+20:15:17 1225_195918_motion-down2_gt3 {'name': 'test_saddle_fight', 'verdict': 'PASS', 'rc': 0, 'sec': 78, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '20:15'}
+20:15:28 1225_195918_motion-down2_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 128, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 1, 'end': '20:15'}
+20:17:27 1225_195918_motion-down2_gt3 {'name': 'test_valley_mounts', 'verdict': 'red', 'rc': 2, 'sec': 267, 'peak': 4.5, 'se': 0, 'leak': True, 'beside': 1, 'end': '20:17'}
+20:18:06 1225_195918_motion-down2_gt3 {'name': 'test_getting_on', 'verdict': 'PASS', 'rc': 0, 'sec': 158, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '20:18'}
+20:23:37 1225_195918_motion-down2_gt3 {'name': 'test_n_horse_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 330, 'peak': 4.9, 'se': 0, 'leak': True, 'beside': 1, 'end': '20:23'}
+20:23:48 1225_195918_motion-down2_gt3 {'name': 'test_valley_saddle', 'verdict': 'PASS', 'rc': 0, 'sec': 381, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 1, 'end': '20:23'}

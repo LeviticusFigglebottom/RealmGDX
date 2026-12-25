@@ -699,5 +699,9 @@
  "1225_195539_weapons_gt3": {
   "branch": "claude/prod-weapons-trunk",
   "commit": "e9e01c70f"
+ },
+ "1225_201703_motion-down3_gt3": {
+  "branch": "claude/prod-motion-getting-down",
+  "commit": "f32b58fe7"
  }
 }

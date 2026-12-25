@@ -1,1 +1,0 @@
-{"req": "1225_195918_motion-down2_gt3", "name": "test_n_horse_e2e", "wt": "/home/user/w/kept", "cmd": "exec $G --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_horse_e2e.gd", "guard": 2700, "mem": 5.1}

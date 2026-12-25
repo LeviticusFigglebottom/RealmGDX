@@ -1,1 +1,0 @@
-{"req": "1225_195918_motion-down2_gt3", "name": "test_valley_saddle", "wt": "/home/user/w/kept", "cmd": "exec $G --headless --path game --script res://scenes/valley/n/tests/test_valley_saddle.gd", "guard": 2700, "mem": 5.2}
