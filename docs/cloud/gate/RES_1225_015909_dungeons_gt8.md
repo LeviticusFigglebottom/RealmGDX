@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 1 to come, 04:41 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 1 to come, 04:47 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -211,4 +211,6 @@ All five build parts are in: a fourth kind has it too, lair seed 16838 tier 3 le
 **test_db_site_after A1 is still the old gap:** kinds.geode.cleared -> resettled: who `prospectors` has no text (RES_1224_201330). **test_site_presets P2b tower_downward** is the known one, 40 of 48. **test_site_content is green for the first time** (SC1, SC2).
 
 **test_wide_bodies WB4: the ice cavern is mended, one boss is stuck in another place now:** smugglers_cove seed 1 level 1, room L1R00, 1.13 m wide, put at (253, 24, 402), ends at (273, 24, 392); 443 of 444 get free.
+
+**test_dungeon_space:** S:siege_tunnel is old (ways 47 high of 48, red on earlier trees too). **S:blight is new here:** seven fought rooms are too tight, 52 to 62 of 64 (seeds 300, 307, 314); the blight again, as in the build and in the lords' halls. test_site_closed, test_db_kinds, test_site_dungeon_plan are green.
 
