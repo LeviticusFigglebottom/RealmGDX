@@ -501,7 +501,7 @@ func body_state(id: String, lv: Node) -> Dictionary:
 		var ns := nest_state(lv, id)                      # a den: how many are left, and whether anyone is (they lie low while driven off)
 		var empty := wn.is_cleared(ns) or int(ns.get("paused_until", -1)) > day
 		return {"state": "intact", "marks": kept if not kept.is_empty() else {"did": {}, "cleared": empty, "n": 0 if empty else int(ceilf(float(ns.get("n", 0.0))))},
-			"facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1, "season": WildNests.season_of_day(day)}}
+			"facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1, "season": season_now(lv)}}
 	var pst: Dictionary = store(lv).place(id)
 	var marks := {"did": {}}
 	for m: String in ["tended", "laid", "looted", "cleared"]:
@@ -525,7 +525,7 @@ func body_state(id: String, lv: Node) -> Dictionary:
 		"dweller", "work", "war_camp", "siege_lines", "border_post":
 			state = "occupied"
 	var war: bool = bool((p.get("site", {}) as Dictionary).get("war", _facts["war"]))      # a border post: whether its own two realms are
-	return {"state": state, "marks": marks, "facts": {"war": war, "famine": _facts["famine"], "prosperity": snappedf(float(_facts["prosperity"]), 0.25), "years": _years_ago(lv, p, day) if tpl == "battle" else -1, "season": WildNests.season_of_day(day)}}
+	return {"state": state, "marks": marks, "facts": {"war": war, "famine": _facts["famine"], "prosperity": snappedf(float(_facts["prosperity"]), 0.25), "years": _years_ago(lv, p, day) if tpl == "battle" else -1, "season": season_now(lv)}}
 
 
 var _years := {}                    # place id -> [day, how many years since what happened there]
@@ -552,7 +552,7 @@ func _tend_bodies(lv: Node) -> void:
 		eyes.append(a.global_position)
 	bodies.tend(eyes, hour(lv), darkness(hour(lv)))
 	if not eyes.is_empty():
-		dens.tick(lv, self, eyes[0], hour(lv), WildNests.season_of_day(today(lv)))
+		dens.tick(lv, self, eyes[0], hour(lv), season_now(lv))
 
 
 ## One of a den's live beasts fell (BeastLairs): one fewer lives there; the last one leaves it empty.
