@@ -1,11 +1,11 @@
-# Result 1224_233500_switch-first-b_gt8 (part, 8 to come, 00:02 UTC, by GT8)
+# Result 1224_233500_switch-first-b_gt8 (part, 1 to come, 00:07 UTC, by GT8)
 - branch: claude/cloud-t-switch@d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
-| BASE_REGION_0_test_camp_days_e2e | **FAIL** | 1 | 657 | 0 | 1 |
-| BASE_REGION_0_test_camp_pay_e2e | **FAIL** | 1 | 363 | 0 | 1 |
-| BASE_REGION_0_test_ruler_save | **FAIL** | 1 | 178 | 0 | 1 |
+| test_camp_days_e2e (REALM_REGION=0) | **FAIL** | 1 | 657 | 0 | 1 |
+| test_camp_pay_e2e (REALM_REGION=0) | **FAIL** | 1 | 363 | 0 | 1 |
+| test_ruler_save (REALM_REGION=0) | **FAIL** | 1 | 178 | 0 | 1 |
 | test_camp_days_e2e | **FAIL** | 1 | 624 | 0 | 1 |
 | test_camp_pay_e2e | **FAIL** | 1 | 347 | 0 | 1 |
 | test_compass_goal | PASS | 0 | 147 | 0 | 1 |
@@ -17,7 +17,7 @@
 | test_ruler_save | **FAIL** | 1 | 240 | 0 | 1 |
 | test_sk_magic_saves | **FAIL** | 1 | 565 | 0 | 1 |
 
-**BASE_REGION_0_test_camp_days_e2e** (rc=1, 657 s)
+**test_camp_days_e2e (REALM_REGION=0)** (rc=1, 657 s)
 ```
 CHECK FAIL planted: the same said by another on that day is found 
 TEST camp_days_e2e FAIL (88 checks, 1 failed)
@@ -32,7 +32,7 @@ WARNING: 2828 ObjectDB instances were leaked at exit (run with `--verbose` for d
    at: cleanup (core/object/object.cpp:2609)
 ```
 
-**BASE_REGION_0_test_camp_pay_e2e** (rc=1, 363 s)
+**test_camp_pay_e2e (REALM_REGION=0)** (rc=1, 363 s)
 ```
 CHECK FAIL P6: and every one shuts 
 CHECK FAIL P6: a page opens with F1 
@@ -40,7 +40,7 @@ CHECK FAIL P6: and every one shuts
 TEST camp_pay_e2e FAIL (57 checks, 3 failed)
 ```
 
-**BASE_REGION_0_test_ruler_save** (rc=1, 178 s)
+**test_ruler_save (REALM_REGION=0)** (rc=1, 178 s)
 ```
 CHECK FAIL RS9: the realm's ruler is the heir by name ["heir_too_small", "Edda of Loriwick", "Rowan Hearthbrook", "Edda of Loriwick"]
 CHECK FAIL RS10: a succession by right, in the annals with both names []
@@ -120,6 +120,7 @@ FAIL MS5 one of the barrow's own, burning and rotted: as he was  [site_0/hero_ro
 
 Parts named BASE_REGION_0_* are the same suite on the same sha with REALM_REGION=0, run only where the row with the country on is red.
 **And taken by GT8: test_first_morning, test_compass_goal.**
+What had not begun on d7bfed25 is in RES_1224_233500_switch-first-b_gt8_on.md.
 <!-- whose -->
 
 | red suite | whose | rows |
