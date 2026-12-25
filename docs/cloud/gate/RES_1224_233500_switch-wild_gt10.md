@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-wild_gt10 (part, 4 to come, by GT10)
+# Result 1224_233500_switch-wild_gt10 (part, 3 to come, by GT10)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **13 pass, 8 red, 4 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 17
+- **13 pass, 8 red, 3 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 17
 
 **Taken by GT10, 23:27 UTC: test_wild_director, test_wild_encounters_journey, test_wild_evenings_journey, test_wild_evenings_journey_2, test_wild_evenings_journey_3, test_toll_takers_strike, test_wild_hunt_journey, test_wild_places_journey, test_wild_places_reach, test_wild_places_change, test_valley_memory_data, test_valley_memory_journey.** What is not named here is free (ten suites). REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
@@ -32,6 +32,8 @@ test_toll_takers_strike and test_wild_places_change (4d04747b): the runner was r
 - For the lane: pin the suite to REALM_REGION=0, or ask it of the country's own towns. **For the lead: Y's towns with their elders and troubles (ValleyVillages) hang on the rebuilt trip alone, so with the country on nobody meets them.** Read off the code and this log, not played by hand.
 - With REALM_REGION=0 the suite is green, so it is the switch and nothing else.
 
+**test_wild_scenic_stand, 81 of 91: the same rows, one for one, as GT6 found on 2d5f2a34 (1224_205607_cloud-y-join8); nothing new, nothing of the switch** (the suite has always asked for the country itself). ST3 and ST5 at horse_poles, sky_drum, scarecrow_wedding and hay_cathedral are green when these four are walked alone (GT6): something piles up over the walk of all the places, from day 8 on. ST4 chamois_stair by night (2.9 m short) and ST8 (seven forms no horse gets up to) are the forms' own. It takes 33 minutes, so 1500 s would cut it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_director | d7bfed25 | pass | 38 | 2.6 | 0 |
@@ -48,9 +50,9 @@ test_toll_takers_strike and test_wild_places_change (4d04747b): the runner was r
 | test_valley_memory_journey [--fixed-fps 60] | 4d04747b | **FAIL** rc=1 | 379 | 4.2 | 0 |
 | test_wild_evenings_journey -- preset=old_empire seed=11 (REALM_REGION=0) | d7bfed25 | pass | 636 | 4.5 | 0 |
 | test_wild_scenic_reach | 4d04747b | pass | 223 | 4.3 | 0 |
-| test_wild_scenic_stand | 4d04747b | **CUT at 1981 s** | 1981 | 4.6 | 0 |
+| test_wild_scenic_stand | 4d04747b | **FAIL** rc=1 | 1979 | 4.6 | 0 |
 | test_onward_journey | 4d04747b | pass | 552 | 4.2 | 0 |
-| test_villain_roll | 4d04747b | pass | 655 | 2.6 | 0 |
+| test_villain_roll | 4d04747b | pass | 46 | 2.6 | 0 |
 | test_villains_journey | 4d04747b | pass | 293 | 4.1 | 0 |
 | test_onward_villages | 4d04747b | **FAIL** rc=-15 | 1050 | 4.3 | 1 |
 | test_place_troubles_journey | 4d04747b | pass | 450 | 4.8 | 0 |
@@ -106,7 +108,7 @@ FAIL MJ0 the picture stone and the dark place stand in the valley, each of an ev
 PASS MJ10 nothing slips in the words, no SCRIPT ERROR; planted: a place that is not there opens nothing  [[] []]
 ```
 
-**test_wild_scenic_stand** @ 4d04747b (rc=1, 1981 s)
+**test_wild_scenic_stand** @ 4d04747b (rc=1, 1979 s)
 ```
 FAIL ST4 chamois_stair by night  [23:00, 2.9 m short, '', 0 lights]
 FAIL ST3 horse_poles in the saddle  [up false, rode to 2.8 m, down true, '']
@@ -119,19 +121,6 @@ FAIL ST3 hay_cathedral in the saddle  [up false, rode to 2.8 m, down true, '']
 FAIL ST5 hay_cathedral after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2003, \"clear_head\": 1998, \"downs_claim\": 2000, \"fey_luck\": 1998, \"glass_chime\": 2002, \"light_feet\": 1996, \"patience\": 2004, \"quiet_dead\": 2004, \"small_wish\": 1999, \"warm_bones\": 2002, \"safe_passage\": 2004, \"storm_sense\": 2006, \"fair_meeting\": 2005 }", "used": "[\"sc:hay_cathedral|fork\", \"wc:sc:scarecrow_wedding:-356_-60|reveal\"]", "place": "{ \"tended_until\": 2012 }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2003, \"clear_head\": 1998, \"downs_claim\": 2000, \"fey_luck\": 1998, \"glass_chime\": 2002, \"light_feet\": 1996, \"patience\": 2004, \"quiet_dead\": 2004, \"small_wish\": 1999, \"warm_bones\": 2002, \"safe_passage\": 2004, \"storm_sense\": 2006, \"fair_meeting\": 2005 }", "used": "[]", "place": "{ \"tended_until\": 2012 }" }]
 FAIL ST8 a horse gets up to three in four at the least  [["bell_field", "chamois_stair", "letter_trees", "rose_window", "tuning_field", "acorn_bank", "echo_saw"]]
 PASS ST6 no SCRIPT ERROR; never through the floor  [0 [] falls 0]
-... last lines:
-  rode from (-71.0, -3.0, 913.9) to (-73.7, -3.2, 956.0), 3.0 m left, she refused {  }, now , blown false, speed 0.0
-FAIL ST3 hay_cathedral in the saddle  [up false, rode to 2.8 m, down true, '']
-    HITCH 1694 ms at d10 17:49 ()
-    TOAST [d10 17:49] Journey saved.
-FAIL ST5 hay_cathedral after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2003, \"clear_head\": 1998, \"downs_claim\": 2000, \"fey_luck\": 1998, \"glass_chime\": 2002, \"light_feet\": 1996, \"patience\": 2004, \"quiet_dead\": 2004, \"small_wish\": 1999, \"warm_bones\": 2002, \"safe_passage\": 2004, \"storm_sense\": 2006, \"fair_meeting\": 2005 }", "used": "[\"sc:hay_cathedral|fork\", \"wc:sc:scarecrow_wedding:-356_-60|reveal\"]", "place": "{ \"tended_until\": 2012 }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2003, \"clear_head\": 1998, \"downs_claim\": 2000, \"fey_luck\": 1998, \"glass_chime\": 2002, \"light_feet\": 1996, \"patience\": 2004, \"quiet_dead\": 2004, \"small_wish\": 1999, \"warm_bones\": 2002, \"safe_passage\": 2004, \"storm_sense\": 2006, \"fair_meeting\": 2005 }", "used": "[]", "place": "{ \"tended_until\": 2012 }" }]
-PASS ST4 hay_cathedral by night  [23:00, 3.0 m short, '[@interact] Climb the ladder against the stack', 0 lights]
-FAIL ST8 a horse gets up to three in four at the least  [["bell_field", "chamois_stair", "letter_trees", "rose_window", "tuning_field", "acorn_bank", "echo_saw"]]
-PASS ST6 no SCRIPT ERROR; never through the floor  [0 [] falls 0]
-  stand { "built": 49, "dropped": 47, "make_ms_max": 681.067, "set_ms_max": 8.904 }, wall 1934 s
-test_wild_scenic_stand: 81/91 passed
-WARNING: 1415 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **test_onward_villages** @ 4d04747b (rc=-15, 1050 s)
