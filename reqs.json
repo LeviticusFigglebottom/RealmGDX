@@ -631,5 +631,13 @@
  "1225_173252_z-b10-fourth_gt3": {
   "branch": "claude/cloud-z-batch10",
   "commit": "2c7b60bbf"
+ },
+ "1225_180247_weapons_gt3": {
+  "branch": "claude/prod-weapons-trunk",
+  "commit": "29286e951"
+ },
+ "1225_180156_creatures-quarters_gt3": {
+  "branch": "claude/prod-creatures-quarters",
+  "commit": "e6f3c75fa"
  }
 }
