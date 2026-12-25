@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 291 to go**, GT7, 2026-12-25 05:09 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 290 to go**, GT7, 2026-12-25 05:11 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **21 green, 9 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 13 suites.
+- **22 green, 9 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 14 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` and `test_dg_hold_e2e` are red on batch 7, and DG has both green on its own trees.** country_build: the first house at (258, 30, -376) does not go up whole, and all after it follows (no houses, no place, no folk, two SCRIPT ERRORs of the test). hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). Both run again, hold alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -85,3 +85,4 @@
 | test_dg_cellar_e2e | b94740585 | pass | 318 | 4.7 | yes |
 | test_dg_country_e2e | b94740585 | pass | 243 | 4.5 | yes |
 | test_dg_hamlet_unit | b94740585 | pass | 48 | 3.0 | 0 |
+| test_dg_hamlet_e2e | b94740585 | pass | 459 | 4.9 | yes |
