@@ -367,5 +367,9 @@
  "1225_063702_motion-fps15-after_gt3": {
   "branch": "claude/prod-motion-ride",
   "commit": "7707490c5"
+ },
+ "1225_065505_worldgen_gt3": {
+  "branch": "claude/prod-worldgen-kept-nine",
+  "commit": "e45374def"
  }
 }

@@ -1,1 +1,1 @@
-{"req": "1225_063702_motion-fps15-after_gt3", "name": "test_valley_mounts.fixed_fps_15", "wt": "/home/user/w/mwat", "cmd": "exec $G --headless --fixed-fps 15 --path game --script res://scenes/valley/tests/test_valley_mounts.gd", "guard": 1500, "mem": 4.6}
+{"req": "1225_063702_motion-fps15-after_gt3", "name": "test_valley_mounts.fixed_fps_15", "wt": "/home/user/w/mwat", "cmd": "exec $G --headless --fixed-fps 15 --path game --script res://scenes/valley/tests/test_valley_mounts.gd", "guard": 1500, "mem": 5.0}

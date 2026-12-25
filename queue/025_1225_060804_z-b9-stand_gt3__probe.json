@@ -1,1 +1,0 @@
-{"req": "1225_060804_z-b9-stand_gt3", "name": "probe_hermit_nomad_hillfort_battlefield.run2", "wt": "/home/user/w/zb9", "cmd": "exec $G --headless --path game --script res://tests/wild/zz_gt3_stand.gd", "guard": 2400, "mem": 5.2, "env": {"Y_BODIES": "hermit_cottage,nomad_camp,hillfort,battlefield"}}
