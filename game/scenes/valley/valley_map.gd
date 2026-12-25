@@ -260,6 +260,8 @@ func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> vo
 			"length_m": pa.distance_to(pb),
 		})
 
+	if not DataRoot.country_on():
+		plan_hamlets = []                          # a journey of the old valley opened over one of the country: none of its places
 	if not plan_hamlets.is_empty() and int(plan_hamlets[0].get("settlement_id", 0)) == int(hamlets[0]["settlement_id"]):
 		_apply_plan(chronicle, all_setls)          # a roster built again (a load) is the country's again
 

@@ -157,6 +157,7 @@ func _run() -> void:
 	await _seconds(1.0)
 	_menu().call("launch_new_world")
 	await _until(func() -> bool: return _valley() != null, 90.0)
+	await _until(func() -> bool: return not bool(_launcher.call(&"is_veiled")), 300.0)      # the loading card is down, as for a player
 	await _seconds(8.0)
 	var lv := _valley() as LivingValley
 	var orient := ValleyOrientation.of(lv)
@@ -188,7 +189,10 @@ func _run() -> void:
 		print("TOUR %s, %.0f m" % [tl["to"], SettlementPlanner.poly_len(tl["way"])])
 	var from: Vector2 = way[0]
 	lv.world.teleport_player(lv.player_actor, Vector3(from.x, float(lv.world.ground_y_at(from.x, from.y)) + 0.1, from.y))
-	await _until(func() -> bool: return lv.world.held_points().is_empty() and rg.collision_live(from.x, from.y), 180.0)
+	# (ground_live_at: Belorgard's own ground is no page of the pager's, whose collision_live says no there for ever)
+	var t_ground := Time.get_ticks_msec()
+	await _until(func() -> bool: return lv.world.held_points().is_empty() and lv.world.ground_live_at(from.x, from.y), 180.0)
+	print("GROUND under the start after %.1f s" % ((Time.get_ticks_msec() - t_ground) / 1000.0))
 	await _seconds(2.0)
 	_saddle(lv, vm, hb, slot, from, way[1])
 	await _seconds(2.0)

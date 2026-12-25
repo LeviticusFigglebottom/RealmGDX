@@ -195,9 +195,12 @@ var respawns: int:
 signal ground_is_another
 signal arrival_held(body: Node3D, at: Vector3)
 signal arrival_released(body: Node3D, at: Vector3, corrected: bool)
+## Before the release of one who was moved: where he was bound, where he stands, and why (&"failed": that ground was given up; &"stuck":
+## nothing of it was finished for arrival_timeout_s).
+signal arrival_moved(body: Node3D, wanted: Vector3, to: Vector3, why: StringName)
 var built_hamlet_idx := 0            # which of the session's hamlets this world was built as (the hub with the region on)
 var hamlet_places: Array[Dictionary] = []   # region on: {idx, settlement_id, pos: Vector2, radius_m} per hamlet in the country
-var arrival_timeout_s := 60.0        # a held arrival whose ground has not come by then is set down on live ground
+var arrival_timeout_s := 60.0        # a held arrival is moved when nothing of its ground has been finished for so long (RegionPager.ground_work)
 var arrival_log: Array[String] = []  # one line per hold, release and correction
 var _holds := {}                     # instance id of the held body -> ArrivalHold
 var _hold_pin: _ArrivalPin = null
@@ -243,8 +246,8 @@ func _init_materials() -> void:
 	_style = load("res://rig/styles/default.tres")
 
 
-## Whether a new valley gets the country round Belorgard (world/region) when `build` is not told: the REALM_REGION
-## switch build_valley reads. Static, so the menu (JourneyPlaces) can ask before any world exists.
+## Whether a valley gets the country round Belorgard (world/region) when `build` is not told: the journey being played has it, or at the
+## title the next one gets it (RegionSwitch). Static, so the menu (JourneyPlaces) can ask before any world exists.
 static func region_on() -> bool:
 	return DataRoot.country_on() and ThemeTown.country()   # B5: a theme's small world may stand alone
 
@@ -271,6 +274,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	var build_nav := bool(opts.get("build_nav", true))
 	var world_seed_val := int(opts.get("seed", 1))
 	var foliage_density := float(opts.get("foliage_density", 0.72))
+	if p_session != null:
+		RegionSwitch.play(p_session.country_rev)      # another journey may have been opened since this one was read
 	var want_region := bool(opts.get("region", region_on()))
 	_drop_holds()
 	if want_region:
@@ -334,7 +339,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
 	kill_y = landscape.min_height - 14.0
-	# B1 S0: the country beyond Belorgard, off unless asked for (opts.region or REALM_REGION=1).
+	# B1 S0: the country beyond Belorgard, by the journey's own number (RegionSwitch), or as opts.region says.
 	region = null
 	if landscape.voxel_field != null and want_region:
 		region = _RegionPagerT.new()
@@ -1052,6 +1057,10 @@ class ArrivalHold extends RefCounted:
 	var t := 0.0
 	var corrected := false
 	var t_ground := 0.0                  # how long its ground has been live
+	var done := 0                        # what of its ground was finished at the last look, and how long nothing has been since
+	var still := 0.0
+	var moved := &""                     # why it does not wait where it was bound any more, and where that was
+	var bound := Vector3.ZERO
 	var net := false                     # a FallNet rescue: the net keeps its own notes
 
 
@@ -1318,6 +1327,20 @@ func houses_stand(p: Vector3) -> bool:
 	return region == null or in_dungeon(p) or region.houses_stand(p)
 
 
+## The loading card's line for one who is held: that the land is still being laid, then what houses are still to come.
+func arrival_words(body: Node3D) -> String:
+	var h := _hold_of(body)
+	if h == null or region == null or in_dungeon(h.at):
+		return ""
+	if _ground_live_round(h.at.x, h.at.z):
+		return houses_words(h.at)
+	if h.moved != &"":
+		return "The ground there would not hold. You are being led to firm land close by."
+	if not bool(region.ground_work(h.at)["land"]):
+		return "The land there is still being laid, hill by hill."
+	return "The land there is still being laid: the hills stand, and the last earth is going down."
+
+
 ## The loading card's line while the houses round `p` are still to come ("" when none are), in the world's words.
 func houses_words(p: Vector3) -> String:
 	var w: Dictionary = region.houses_to_come(p) if region != null and not in_dungeon(p) else {}
@@ -1483,7 +1506,33 @@ func _release(h: ArrivalHold, to: Vector3, corrected: bool) -> void:
 	if who.has_method(&"reset_physics_interpolation"):
 		who.reset_physics_interpolation()
 	_arrival_note("%s set down at %s after %.1f s%s" % [who.name, _FallNetT.pos_str(to), h.t, " (not where it was bound)" if corrected else ""])
+	if h.moved != &"":
+		arrival_moved.emit(who, h.bound, to, h.moved)
 	arrival_released.emit(who, to, corrected or h.corrected)
+
+
+## The ground a held arrival waits for is not coming. The nearest firm ground, if it is close; else he waits once more, at the nearest
+## place that can still be built; and if that does not come either, the nearest firm ground wherever it is. So no wait is without an end.
+func _move_on(h: ArrivalHold, why: StringName) -> void:
+	var who := (h.rider if h.rider != null else h.body).name
+	var live := nearest_live_ground(h.at)
+	var other := region.nearest_sound(h.at, ground_can_be_at) if h.moved == &"" else Vector2.INF
+	if h.moved == &"":
+		h.moved = why
+		h.bound = h.at
+	_arrival_note("the ground at %s %s (%.0f s in all)" % [_FallNetT.pos_str(h.at), "was given up" if why == &"failed" else "stood still for %.0f s" % h.still, h.t])
+	var away := Vector2(live.x - h.at.x, live.z - h.at.z).length()
+	if other == Vector2.INF or away <= other.distance_to(Vector2(h.at.x, h.at.z)):
+		_arrival_note("%s goes to the nearest live ground, %.0f m off" % [who, away])
+		_release(h, live, true)
+		return
+	h.want = Vector3(other.x, ground_y_at(other.x, other.y) + ARRIVAL_LIFT, other.y)
+	h.at = h.want
+	h.done = 0
+	h.still = 0.0
+	h.t_ground = 0.0
+	_pin(h)
+	_arrival_note("%s waits at %s instead" % [who, _FallNetT.pos_str(h.at)])
 
 
 func _tick_holds(dt: float) -> void:
@@ -1508,11 +1557,13 @@ func _tick_holds(dt: float) -> void:
 					if h.body is CharacterBody3D:
 						(h.body as CharacterBody3D).velocity = Vector3.ZERO
 				continue
-			_release(h, Vector3(h.want.x, maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
-		elif h.t >= arrival_timeout_s:
-			var to := nearest_live_ground(h.at)
-			_arrival_note("the ground at %s did not come in %.0f s; %s goes to the nearest live ground" % [_FallNetT.pos_str(h.at), h.t, (h.rider if h.rider != null else h.body).name])
-			_release(h, to, true)
+			_release(h, Vector3(h.want.x, maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), h.moved != &"")
+			continue
+		var work := region.ground_work(h.at)
+		h.still = 0.0 if int(work["done"]) > h.done else h.still + dt
+		h.done = maxi(h.done, int(work["done"]))
+		if bool(work["failed"]) or h.still >= arrival_timeout_s:
+			_move_on(h, &"failed" if bool(work["failed"]) else &"stuck")
 		else:
 			h.at.y = maxf(h.at.y, gy + ARRIVAL_LIFT)   # the page's own cells may stand a little above the design
 			if h.rider == null:

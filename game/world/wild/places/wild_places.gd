@@ -37,11 +37,12 @@ var rules: Dictionary = {}
 
 
 static func load_json(rel: String) -> Dictionary:
-	if _cache.has(rel):
-		return _cache[rel]
+	var key := rel + ("|country" if DataRoot.country_on() else "")      # the list of lands is another one with the country on
+	if _cache.has(key):
+		return _cache[key]
 	var d: Variant = DataRoot.load_json(rel)
 	var out: Dictionary = d if d is Dictionary else {}
-	_cache[rel] = out
+	_cache[key] = out
 	return out
 
 
