@@ -442,3 +442,6 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 04:53:09 1225_044249_creatures_gt3 {'name': 'test_beast_lairs', 'verdict': 'PASS', 'rc': 0, 'sec': 53, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 1, 'end': '04:53'}
 04:57:22 1225_044249_creatures_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'red', 'rc': -15, 'sec': 252, 'peak': 4.2, 'se': 0, 'leak': False, 'beside': 1, 'end': '04:57'}
 04:58:49 1225_044127_motion-ride_gt3 {'name': 'test_saddle_fight', 'verdict': 'PASS', 'rc': 0, 'sec': 87, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 1, 'end': '04:58'}
+05:10:01 1225_044127_motion-ride_gt3 {'name': 'test_ride_beats_running', 'verdict': 'PASS', 'rc': 0, 'sec': 758, 'peak': 4.4, 'se': 0, 'leak': True, 'beside': 2, 'end': '05:10'}
+05:10:48 1225_044127_motion-ride_gt3 {'name': 'test_we_horse_unit', 'verdict': 'PASS', 'rc': 0, 'sec': 47, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 1, 'end': '05:10'}
+05:14:10 1225_044526_weapons-slopesP2_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 173, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '05:14'}
