@@ -1,6 +1,6 @@
-# Result 1224_181222_cloud-dg-ready_gt9 (part, 3 to come, by GT9)
+# Result 1224_181222_cloud-dg-ready_gt9 (part, 2 to come, by GT9)
 - branch: claude/cloud-dg-batch3 @ 41a963b4; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **15 pass, 3 red, 3 to come**; SCRIPT ERROR lines: 101; leak or orphan lines: 20
+- **16 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 101; leak or orphan lines: 21
 
 **Taken by GT9, 03:47 UTC, from where DG asks to begin: test_n_home_e2e, test_n_month_e2e, test_ws7_economy, test_region_safety, test_walk_round_live, test_m_warband_live, test_valley_fire_crew, test_valley_spell_matter, test_save_released_formats, test_life_law.** On the tip of claude/cloud-dg-batch3, 41a963b4 (DG's own newer suites and a merge on top of f9614ccd). seen.py: RUN, all ten. And, 04:04 UTC, the rest but one: test_m6_integrated, test_key_as_told, test_hud_layout, test_controls_remap_page, test_release_readiness, test_b5_second_theme_journey, test_out_of_the_water, test_region_sweep, test_home_land. Free: test_z_belorgard_fit.
 
@@ -28,6 +28,7 @@
 | test_release_readiness | 41a963b4 | pass | 315 | 5.7 | 0 |
 | test_b5_second_theme_journey | 41a963b4 | pass | 128 | 3.8 | 0 |
 | test_region_sweep | 41a963b4 | **FAIL** rc=1 | 755 | 4.1 | 0 |
+| test_home_land | 41a963b4 | pass | 1028 | 4.8 | 0 |
 
 **test_n_month_e2e [--fixed-fps 60]** @ 41a963b4 (rc=1, 339 s)
 ```
