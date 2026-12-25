@@ -49,6 +49,17 @@ func _run() -> void:
 			VoxelRig.cloak_flaps = false
 			_ok("CF4", p.most > HEM_FRAME or p.turns > 0, "%s, %s planted: %.0f mm in a frame, and %d times back" % [who, pace, p.most * 1000.0, p.turns])
 		a.queue_free()
+	for below: float in [FigureBody.CLOAK_BELOW, 0.0]:
+		FigureBody.CLOAK_BELOW = below
+		var b := await _person(["cloak"])
+		for way: String in WAYS:
+			var t := _boots(b, WAYS[way])
+			_ok("CF5", t.deep <= BOOT_CM, "hem %.1f under the knee, %s: a boot %.1f cm through the cloth at %s, frame %d, in %d of %d looks; the hem %.0f mm out, wanted %.0f" % [below, way, t.deep, t.at, t.f, t.looks, t.of, t.hem, t.want])
+		VoxelRig.cloak_by_ankle = true
+		var p := _boots(b, WAYS["left"])
+		VoxelRig.cloak_by_ankle = false
+		_ok("CF6", p.deep > BOOT_CM, "hem %.1f, planted, only the ankle looked at: %.1f cm" % [below, p.deep])
+		b.queue_free()
 	print("CLOAK FALLS: %d of %d" % [_n - _bad, _n])
 	quit(1 if _bad > 0 else 0)
 
@@ -67,6 +78,79 @@ func _person(worn: Array) -> RigActor:
 	if not a.rig._skeleton.is_valid():
 		a.rig._skeleton = root.get_world_3d().space       # (nothing is drawn here: any id will do, or the cloak is not worked out)
 	return a
+
+
+## Each way he steps, from standing and to standing again: how deep a boot goes through the cloth, measured on the drawn corners of both.
+const WAYS := {"walks": Vector3(0, 0, 1.5), "trots": Vector3(0, 0, 2.6), "runs": Vector3(0, 0, 4.7), "back": Vector3(0, 0, -2.6), "left": Vector3(2.6, 0, 0), "right": Vector3(-2.6, 0, 0)}
+const BOOT_CM := 1.0
+func _boots(a: RigActor, way: Vector3) -> Dictionary:
+	var r := {deep = 0.0, at = Vector3.ZERO, f = 0, looks = 0, of = 0, hem = 0.0, want = 0.0}
+	var skin := _corners(a.rig)
+	var v := Vector3.ZERO
+	for f in 330:
+		v = v.move_toward(way if f >= 60 and f < 270 else Vector3.ZERO, GAIN * DT)
+		a.anim.speed = v.length()
+		a.anim.local_vel = v
+		a.position += v * DT
+		a.fsm.tick(DT)
+		a._pose(a.anim.evaluate(DT))
+		a.rig._eye_m = 0.0
+		a.rig.sync_skin(DT)
+		if f < 60 or f % 3 != 0:
+			continue
+		r.of += 1
+		var inv := a.rig.drawn_bone(1).affine_inverse()
+		var xf := {}
+		for i in FigureOps.bone_count():
+			xf[i] = inv * a.rig.drawn_bone(i)
+		xf[VoxelRig.CLOAK_LOW] = inv * a.rig._cloak_now
+		var back := {}
+		for c: Array in skin[0]:
+			var at := _skinned(c, xf)
+			var k := Vector2i(floori(at.x / 0.03), floori(at.y / 0.03))
+			back[k] = minf(float(back.get(k, INF)), at.z)
+		var deep := 0.0
+		for c: Array in skin[1]:
+			var at := _skinned(c, xf)
+			var out := (float(back.get(Vector2i(floori(at.x / 0.03), floori(at.y / 0.03)), -INF)) - at.z) * 100.0
+			if out > deep:
+				deep = out
+				if deep > r.deep:
+					r.merge({deep = deep, at = (at * 16.0).snapped(Vector3.ONE * 0.1), f = f - 60, hem = a.rig._cloak_off.x * 1000.0, want = a.rig._cloak_want.x * 1000.0}, true)
+		r.looks += int(deep > BOOT_CM)
+	return r
+
+
+## [corners of the lower cloak, corners of both boots]: [place, bones, weights].
+func _corners(rig: VoxelRig) -> Array:
+	var out := [[], []]
+	var boots := [FigureOps.bone_index(&"foot_r"), FigureOps.bone_index(&"foot_l")]
+	for sk in rig.skins:
+		var ar := sk.mesh.surface_get_arrays(0)
+		var v: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]
+		var bo: PackedInt32Array = ar[Mesh.ARRAY_BONES]
+		var we: PackedFloat32Array = ar[Mesh.ARRAY_WEIGHTS]
+		var per := bo.size() / v.size()
+		for i in v.size():
+			var cloth := 0.0
+			var boot := 0.0
+			for q in per:
+				if bo[i * per + q] == VoxelRig.CLOAK_LOW:
+					cloth += we[i * per + q]
+				elif bo[i * per + q] in boots:
+					boot += we[i * per + q]
+			if cloth > 0.9 or boot > 0.6:
+				(out[0 if cloth > 0.9 else 1] as Array).append([v[i], bo.slice(i * per, i * per + per), we.slice(i * per, i * per + per)])
+	return out
+
+
+static func _skinned(c: Array, xf: Dictionary) -> Vector3:
+	var at := Vector3.ZERO
+	for q in (c[1] as PackedInt32Array).size():
+		var w: float = (c[2] as PackedFloat32Array)[q]
+		if w > 0.0:
+			at += (xf[c[1][q]] as Transform3D) * (c[0] as Vector3) * w
+	return at
 
 
 ## Off, at one pace, and still again. The first second is only to stand; `eye`: how far off he is seen from.
