@@ -26,3 +26,4 @@ REGION ENTRANCES: FAILED (48 passed, 1 failed)
 
 ## Notes
 - test_region_safety: 89 of 90; the red row is a time, the loading card after 1269 ms (380 to 700 allowed). **More telling is the hold itself, 58 s until he is set down after the teleport; GT5 read 2.9 s for it on 23 Dec.** Two games ran beside on a slow box, so it runs once more alone.
+- test_region_entrances: 48 of 49. N1, on the way out of entrance_site_2 the toast he sees is 'Your scouting improves: level 5.' and not the place's name; the row reads one toast only, so another notice in the same moment is enough to turn it red. Not run a second time.
