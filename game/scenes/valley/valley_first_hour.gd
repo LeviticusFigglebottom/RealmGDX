@@ -496,27 +496,42 @@ func bind() -> void:
 
 ## The one-line hook in LivingValley._process.
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if host == null or host.get(&"session") == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:501")
 	_watch_standing(dt)
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:502")
 	bind()
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:503")
 	var h := _hud()
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:504")
 	if h == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:506")
 	var pr := h.prompt_text() if h.is_prompt_visible() else ""
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:507")
 	if pr != _last_prompt:
 		_last_prompt = pr
 		_learn(pr)
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:510")
 	_goal_t -= dt
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:511")
 	if _goal_t > 0.0:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:513")
 	_goal_t = GOAL_EVERY_S
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:514")
 	_watch_arrival()
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:515")
 	h.set_goal_on_card(_card_tells_goal() or ValleyKeyGate.fight_on(host) == &"boss" or _goal_is_above())
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:516")
 	var g := goal()
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:517")
 	if g != h.goal_text():
 		_learn(g)
 		h.set_goal(g)
+	zzt = LoadTrace.zz(zzt, "valley_first_hour.gd tick:520")
 	_release()
 
 

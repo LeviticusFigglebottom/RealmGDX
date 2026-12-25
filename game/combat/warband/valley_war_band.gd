@@ -394,34 +394,49 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## LivingValley._process: one line. Tests drive `tick` themselves with auto_tick off.
 func frame(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if auto_tick:
 		tick(dt)
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd frame:399")
 	if host != null:
 		ValleyBattle.of(host).frame(dt)            # lane M: the instanced battle (its trigger and its field)
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd frame:401")
 	if host != null and ThemeTown.runs("musters"):
 		ValleySellswords.of(host).frame(dt)        # the sellsword company's camp by the yard (contracts)
 		ValleyMusterField.of(host).frame(dt)       # the realm's host gathering at the muster field
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd frame:404")
 	if host != null and ThemeTown.runs("war"):
 		ValleyWarCampaign.of(host).frame(dt)       # cloud U: the war as the player meets it (march, news, terms)
 		ValleyService.of(host).frame(dt)           # cloud U enlist: serving in a realm's host for a wage
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var b := band()
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:411")
 	if b == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:413")
 	_bind_encounters()
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:414")
 	_settle_wages(b)
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:415")
 	var step := clampf(dt, 0.0, 0.1)
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:416")
 	sim_time += step
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:417")
 	_frame += 1
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:418")
 	var in_dungeon := bool(host.get(&"_in_dungeon")) if host != null else false
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:419")
 	var keep: Dictionary = {}
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:420")
 	for slot: int in b.slots():
 		for m: Dictionary in b.members(slot):
 			keep["%d:%s" % [slot, String(m["id"])]] = true
 		if not in_dungeon:
 			_tick_slot(b, slot, step)
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:425")
 	for k: String in bodies.keys():
 		var bd: Dictionary = bodies[k]
 		if keep.has(k) or (float(bd.get("corpse_t", -1.0)) > 0.0 and not in_dungeon):
@@ -429,14 +444,18 @@ func tick(dt: float) -> void:
 				_tick_corpse(bd, step)
 			continue
 		_free_body(k)
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:432")
 	for k: String in bodies.keys():
 		var a := (bodies[k] as Dictionary).get("actor") as EncounterActor
 		if a != null and is_instance_valid(a):
 			a.visible = not in_dungeon
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:436")
 	_hud_acc += step
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:437")
 	if _hud_acc >= 0.2:
 		_hud_acc = 0.0
 		_update_hud(b)
+	zzt = LoadTrace.zz(zzt, "valley_war_band.gd tick:440")
 	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
 
 

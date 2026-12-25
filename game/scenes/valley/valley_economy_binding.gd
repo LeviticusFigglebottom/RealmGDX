@@ -447,21 +447,32 @@ func _traffic_roster() -> Array:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if session == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_economy_binding.gd _process:452")
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_economy_binding.gd _process:453")
 	if _accum < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_economy_binding.gd _process:455")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_economy_binding.gd _process:456")
 	var slot := _slot()
+	zzt = LoadTrace.zz(zzt, "valley_economy_binding.gd _process:457")
 	_wire_market()
+	zzt = LoadTrace.zz(zzt, "valley_economy_binding.gd _process:458")
 	_wire_barrow()
+	zzt = LoadTrace.zz(zzt, "valley_economy_binding.gd _process:459")
 	if session.purse != null:
 		session.purse.reconcile(slot)
+	zzt = LoadTrace.zz(zzt, "valley_economy_binding.gd _process:461")
 	var actor: Variant = host.get("player_actor")
+	zzt = LoadTrace.zz(zzt, "valley_economy_binding.gd _process:462")
 	if caravans != null and ThemeTown.runs("caravans") and actor is Node3D and is_instance_valid(actor):
 		for out: Dictionary in caravans.tick({slot: (actor as Node3D).global_position}):
 			_toast(_outcome_line(out))
+	zzt = LoadTrace.zz(zzt, "valley_economy_binding.gd _process:465")
 	if actor is Node3D and is_instance_valid(actor):
 		follow_place({slot: (actor as Node3D).global_position})
 

@@ -246,18 +246,25 @@ func catch_up() -> void:
 
 ## One frame of the clock: at most ONE of (a queued refresh job, a Chronicle step). Returns what it did.
 func pump() -> StringName:
+	var zzt := Time.get_ticks_usec()
 	if session == null or _chronicle() == null or passing():
 		return &""
+	zzt = LoadTrace.zz(zzt, "living_clock.gd pump:251")
 	var us0 := Time.get_ticks_usec()
+	zzt = LoadTrace.zz(zzt, "living_clock.gd pump:252")
 	var did: StringName = &""
+	zzt = LoadTrace.zz(zzt, "living_clock.gd pump:253")
 	_poll_prewarm()
+	zzt = LoadTrace.zz(zzt, "living_clock.gd pump:254")
 	if rig != null and is_instance_valid(rig):
 		var m := rig.get_run_minutes()
 		var d := m - _last_run_minutes
 		_last_run_minutes = m
 		if d > 0.0 and enabled:
 			_pending_minutes += d
+	zzt = LoadTrace.zz(zzt, "living_clock.gd pump:260")
 	take_external()
+	zzt = LoadTrace.zz(zzt, "living_clock.gd pump:261")
 	if not _jobs.is_empty():
 		did = _jobs.pop_front()
 		_run_job(did)
@@ -267,8 +274,11 @@ func pump() -> StringName:
 		var r := _advance(step_minutes)
 		_pending_minutes -= float(step_minutes if planted_whole_hours else maxi(1, int(r["to_tick"]) - int(r["from_tick"])))
 		did = &"step"
+	zzt = LoadTrace.zz(zzt, "living_clock.gd pump:270")
 	var us := Time.get_ticks_usec() - us0
+	zzt = LoadTrace.zz(zzt, "living_clock.gd pump:271")
 	_max_pump_usec = maxi(_max_pump_usec, us)
+	zzt = LoadTrace.zz(zzt, "living_clock.gd pump:272")
 	return did
 
 
@@ -394,15 +404,25 @@ func pending_minutes() -> float:
 
 
 func _advance(minutes: int) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var ch := _chronicle()
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _advance:398")
 	var from_t := _tick()
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _advance:399")
 	var us0 := Time.get_ticks_usec()
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _advance:400")
 	ch.call(&"run_to_tick", from_t + minutes)
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _advance:401")
 	var usec := Time.get_ticks_usec() - us0
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _advance:402")
 	var to_t := _tick()
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _advance:403")
 	_moved(from_t, minutes, usec)
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _advance:404")
 	_tell(from_t, to_t, 1)
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _advance:405")
 	_tell(from_t, to_t, 2)
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _advance:406")
 	return {"from_tick": from_t, "to_tick": to_t, "days_crossed": _days_between(from_t, to_t), "usec": usec}
 
 
@@ -485,7 +505,9 @@ func _queue(job: StringName) -> void:
 
 
 func _run_job(job: StringName) -> void:
+	var zzt := Time.get_ticks_usec()
 	var us0 := Time.get_ticks_usec()
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _run_job:489")
 	match job:
 		&"ingest":
 			_ingest_events()
@@ -506,8 +528,11 @@ func _run_job(job: StringName) -> void:
 			var fn: Callable = _day_jobs.get(job, Callable())
 			if fn.is_valid():
 				fn.call()
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _run_job:509")
 	var us := Time.get_ticks_usec() - us0
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _run_job:510")
 	_job_max_usec[job] = maxi(int(_job_max_usec.get(job, 0)), us)
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _run_job:511")
 	_job_total_usec[job] = int(_job_total_usec.get(job, 0)) + us
 
 

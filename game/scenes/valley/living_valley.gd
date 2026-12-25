@@ -993,34 +993,50 @@ func _current_calendar_weather_extra() -> Dictionary:
 
 ## Synchronizes WeatherClimateSim to the live valley biome/dungeon & applies AtmosphereRig + CalendarHud cues.
 func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	if session == null:
 		return {"ok": false, "error": "session unavailable"}
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:998")
 	if living_clock is LivingClock and is_instance_valid(living_clock):
 		(living_clock as LivingClock).take_external()          # an order's minutes are owed, not jumped: before the rig reads the tick
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1000")
 	weather_sim = session.weather_sim
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1001")
 	var target_biome := "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome())
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1002")
 	var rlook: RegionBiomeLook = world.region.look if (not _in_dungeon and world != null and world.region != null) else null
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1003")
 	if rlook == null and not _in_dungeon and world != null and is_instance_valid(world.overworld):
 		rlook = world.overworld.home_look()       # the home valley alone, in another climate than its own: null in the temperate one
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1005")
 	var look_at := player_actor.global_position if (player_actor != null and is_instance_valid(player_actor)) else Vector3.ZERO
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1006")
 	var weather_biome := target_biome
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1007")
 	if rlook != null:                      # cloud L looks: the region's biome where this viewer stands
 		target_biome = rlook.biome_at(look_at)
 		_look_key = rlook.viewer_key(look_at)
 		weather_biome = _carry_weather_biome(rlook, look_at, target_biome)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1011")
 	var snap := session.sync_weather_to_world(weather_biome, -1, true, rlook != null and session.lands_told)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1012")
 	if rlook != null:
 		snap = rlook.tint_snapshot(snap, look_at)
 		snap["tint_fade_s"] = _weather_carry.fade_s()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1015")
 	weather_sim = session.weather_sim
 
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1017")
 	var center := Vector3.ZERO
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1018")
 	if player_actor != null and is_instance_valid(player_actor):
 		center = player_actor.global_position
 	elif world != null and world.anchors.has("green_centre"):
 		center = world.world_pos(Vector3(world.anchors.green_centre))
 
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1023")
 	var base_y := maxf(center.y - 1.2, float(ValleyWorld.GROUND_Y) * ValleyWorld.S - 1.0)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1024")
 	var rig_opts := {
 		"target_center": Vector3(center.x, base_y, center.z),
 		"volume_radius": float(opts.get("volume_radius", 18.0)),
@@ -1029,16 +1045,22 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		"precip_density_scale": float(opts.get("precip_density_scale", 1.0)),
 		"shelter_aabb": ValleyHouseInside.roof_box(self),     # lane N V118: it does not rain in his house
 	}
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1032")
 	for k in opts.keys():
 		if not rig_opts.has(k):
 			rig_opts[k] = opts[k]
 
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1036")
 	var tel: Dictionary = {}
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1037")
 	if atmosphere_rig != null and is_instance_valid(atmosphere_rig):
 		tel = atmosphere_rig.apply_snapshot(snap, rig_opts)
 
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1040")
 	var cal_extra := _current_calendar_weather_extra()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1041")
 	var ac_state: Dictionary = {}
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1042")
 	if hud_orchestrator != null:
 		if session.chronicle != null:
 			hud_orchestrator.update_calendar_from_chronicle(
@@ -1057,6 +1079,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		var ac_res := hud_orchestrator.sync_soundscape_from_weather(target_biome, ac_preset, near_h, _ready_done)
 		ac_state = ac_res.get("state", {}) as Dictionary
 		hud_orchestrator.sync_atlas_and_astronomy(hud_orchestrator.is_atlas_open())
+	zzt = LoadTrace.zz(zzt, "living_valley.gd apply_live_weather_to_scene:1060")
 	return {
 		"ok": true,
 		"snapshot": snap,
@@ -2188,14 +2211,20 @@ func _bind_lock_on_and_aim_hud() -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if not _ready_done or session == null or world == null:
 		return
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2193")
 	_unsaved_s += dt
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2194")
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2197")
 	_dungeon_ahead_tick(dt)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2198")
 	_sync_form_vfx(dt)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2199")
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
@@ -2228,34 +2257,49 @@ func _process(dt: float) -> void:
 					near_h,
 					true
 				)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2231")
 	world.pump_streamer(1, 2000)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2232")
 	_look_t += dt
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2233")
 	if _look_t > 2.0 and not _in_dungeon and world.region != null and world.region.look != null and player_actor != null and is_instance_valid(player_actor):
 		_look_t = 0.0                      # cloud L looks: re-apply sky, weather and sound when the biome blend moves
 		if world.region.look.viewer_key(player_actor.global_position) != _look_key or (_weather_carry != null and _weather_carry.pending != ""):
 			apply_live_weather_to_scene()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2237")
 	if not _in_dungeon and road_encounters != null and is_instance_valid(road_encounters) and road_encounters.auto_tick_enabled:
 		road_encounters.tick_encounters(dt)
 
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2240")
 	_tick_live_combat(dt)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2241")
 	ValleyWarBand.of(self).frame(dt)  # P5 war band: the band's bodies, orders and fights (game/combat/warband)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2242")
 	if ThemeTown.runs("siege"):
 		ValleySiege.of(self).frame(dt)  # a Chronicle siege of the walked town: camp, shortage, the four answers
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2244")
 	if not _in_dungeon:
 		ValleyLife.of(self).tick(self, dt)  # B2 cloud X: the life systems' own frame (skills, factions, companions, property, law)
 		ValleyWeatherFire.of(self).tick(dt)  # cloud WE: lightning, and sparks carried from roof to roof
 	else:
 		ValleyMagicLife.of(self).on_valley_tick(self, dt)  # cloud SK magic: spells on bodies run on underground too
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2249")
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.tick(dt, _in_dungeon)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2251")
 	if not _in_dungeon:
 		_deeds_presenter().tick(dt)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2253")
 	ValleyOrientation.of(self).tick(dt)  # prod-quest: the orientation questline (card, journal, events)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2254")
 	ValleyAwareness.of(self).tick(dt)  # cloud T: the awareness eye
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2255")
 	ValleyFirstHour.of(self).tick(dt)  # cloud Z first hour: one goal on screen, notices paced (data/ui/first_hour.json)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2256")
 	_sync_district_banner(false)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2259")
 	if autosave_manager != null and enable_autosave and not is_automated_mode() and session.game_session != null:
 		# A save falls neither in a defeat nor in its wake: it waits out the grace (ValleyPassage).
 		var combat_busy := _downed_t >= 0.0 or _revive_grace_t > 0.0 or (player_actor != null and is_instance_valid(player_actor) \
@@ -2271,7 +2315,9 @@ func _process(dt: float) -> void:
 				"background": autosave_behind_play,
 			})
 
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2274")
 	_hud_accum += dt
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2275")
 	if _hud_accum >= 0.25:
 		_hud_accum = 0.0
 		_refresh_hud_if_dirty()
@@ -3649,16 +3695,24 @@ func interact_prompt() -> String:
 ##   {"words": String, "pick": Dictionary}   E uses the pick (use_interact_target)
 ##   {"words": String, "act": StringName}    E does an old use (&"rest", &"forge", &"barrow")
 func key_use() -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	if player_actor == null or world == null or _in_dungeon:
 		return {}
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3654")
 	var t := interact_target()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3655")
 	var w := pick_words(t)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3656")
 	if w != "":
 		return {"words": w, "pick": t}
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3658")
 	var pos := player_actor.global_position
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3659")
 	var act := legacy_key_action(pos)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3660")
 	if act != &"" and (ValleyKeyGate.fight_on(self) == &"" or act == &"barrow" and ValleyKeyGate.fight_on(self) != &"bout"):
 		return {"words": String(legacy_use(pos).get("words", "")), "act": act}
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3662")
 	return {}
 
 
@@ -6095,14 +6149,20 @@ func _compute_hud_dirty_signature() -> String:
 
 
 func _refresh_hud_if_dirty() -> bool:
+	var zzt := Time.get_ticks_usec()
 	if hud == null or session == null:
 		return false
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _refresh_hud_if_dirty:6100")
 	var sig := _compute_hud_dirty_signature()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _refresh_hud_if_dirty:6101")
 	if sig == _hud_last_sig:
 		_hud_skipped_refreshes += 1
 		return false
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _refresh_hud_if_dirty:6104")
 	_hud_last_sig = sig
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _refresh_hud_if_dirty:6105")
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _refresh_hud_if_dirty:6106")
 	return true
 
 

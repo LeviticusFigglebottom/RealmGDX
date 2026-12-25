@@ -1292,8 +1292,11 @@ func prompt_for(slot: int) -> String:
 
 
 func _sync_prompt() -> void:
+	var zzt := Time.get_ticks_usec()
 	var txt := prompt_for(_slot())
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _sync_prompt:1296")
 	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _sync_prompt:1297")
 	last_prompt = txt
 
 
@@ -1549,19 +1552,30 @@ static func _door_x(x: float) -> float:
 
 
 func _tick_master(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	master_entry = master_entry_at(_clock_minute())
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1553")
 	var at := String(master_entry.get("at", "")) if not AwayTown.is_away(host) else ""
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1554")
 	var goal := at if at != "" else "stall_l"
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1555")
 	var target: Vector3 = stable.get(goal + "_groom", stable.get(goal, master_pos))
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1556")
 	if goal != _master_goal or master_path.is_empty():
 		_master_goal = goal
 		master_path = master_route(master_pos, target)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1559")
 	var spd := 0.0
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1560")
 	var to := Vector3.ZERO
 	# She stops what she is doing to talk (and faces the player, below).
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1562")
 	var vt := host.get_node_or_null(ValleyTalk.NODE_NAME) as ValleyTalk if host != null else null
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1563")
 	var held := vt != null and vt.is_open() and vt.talking_key == MASTER_KEY
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1564")
 	var left := 0.0 if held else dt * 1.3
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1565")
 	while not master_path.is_empty() and left > 0.0:
 		var wp: Vector3 = master_path[0]
 		to = Vector3(wp.x - master_pos.x, 0.0, wp.z - master_pos.z)
@@ -1575,15 +1589,20 @@ func _tick_master(dt: float) -> void:
 		master_pos += to.normalized() * step
 		left -= step
 		master_pos.y = terrain.ground_y(master_pos.x, master_pos.z)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1578")
 	if at == "":
 		# Asleep in the loft: she is not drawn and goes straight to where she wakes.
 		master_pos = target
 		master_path.clear()
 		spd = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1583")
 	if master_rig == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1585")
 	master_rig.visible = at != ""
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1586")
 	master_rig.position = master_pos
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1587")
 	if spd > 0.0:
 		master_rig.rotation.y = atan2(to.x, to.z)
 	else:
@@ -1591,17 +1610,23 @@ func _tick_master(dt: float) -> void:
 		if a != null:
 			var lk := a.global_position - master_pos
 			master_rig.rotation.y = atan2(lk.x, lk.z)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1594")
 	_master_anim.speed = spd
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1595")
 	_master_anim.local_vel = Vector3(0.0, 0.0, spd)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_master:1596")
 	(master_rig as VoxelRig).set_pose(_master_anim.evaluate(dt))
 
 
 # ------------------------------------------------------------------ the world around a rider
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if terrain == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _physics_process:1604")
 	var slot := _slot()
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _physics_process:1605")
 	if riding.has(slot):
 		var a := _actor(slot)
 		var hb := body(slot, String(riding[slot]))
@@ -1615,7 +1640,9 @@ func _physics_process(dt: float) -> void:
 		else:
 			_react_residents(hb)
 			_ridden(slot, String(riding[slot]), hb, dt)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _physics_process:1618")
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _physics_process:1619")
 	if _accum >= TICK_S:
 		var step := _accum
 		_accum = 0.0
@@ -1639,8 +1666,11 @@ func _burn_lantern() -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_burn_lantern()
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _process:1643")
 	_drive_camera(_slot(), dt)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _process:1644")
 	if terrain != null:
 		_sync_prompt()      # every frame, after the body has moved: the words never lag the key (ValleyKeyGate.put_words)
 
@@ -1654,14 +1684,22 @@ func _residents() -> ValleyResidents:
 
 ## Belorgard's people step out of a horse's way (wider than they do for a walker) and some say something about it.
 func _react_residents(hb: HorseBody) -> void:
+	var zzt := Time.get_ticks_usec()
 	var res := _residents()
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _react_residents:1658")
 	if res == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _react_residents:1660")
 	var hp := Vector2(hb.global_position.x, hb.global_position.z)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _react_residents:1661")
 	var fwd := Vector2(hb.forward().x, hb.forward().z)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _react_residents:1662")
 	var mw := MountData.rf("make_way_m", 2.8)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _react_residents:1663")
 	var rm := MountData.rf("remark_m", 5.0)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _react_residents:1664")
 	var moving := absf(hb.speed) > 0.5
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _react_residents:1665")
 	for a: ValleyResidents.Agent in res.agents:
 		if a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK:
 			continue
@@ -1788,7 +1826,9 @@ func _winter() -> bool:
 
 ## The days since her keep was last looked at, a day at a time (each frame of the slow tick: nothing to do on most).
 func _tick_keep() -> void:
+	var zzt := Time.get_ticks_usec()
 	var today := _today()
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _tick_keep:1792")
 	for sk: Variant in owned:
 		for hk: Variant in (owned[sk] as Dictionary):
 			var slot := int(sk)
@@ -1852,11 +1892,15 @@ func _keep_tell(slot: int, hid: String, text: String) -> void:
 
 ## Her shoes wear under him; when one works loose or is cast he hears of it at once.
 func _ridden(slot: int, hid: String, hb: HorseBody, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if not keeps() or absf(hb.speed) < 0.05:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _ridden:1857")
 	var k := "%d:%s" % [slot, hid]
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _ridden:1858")
 	if not _wear_carry.has(k):
 		_wear_carry[k] = {}
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _ridden:1860")
 	if ValleyHorseKeep.wear(keep_of(slot, hid), absf(hb.speed) * dt, hb.on_road, _wear_carry[k]):
 		_keep_tell(slot, hid, ValleyHorseKeep.word(ValleyHorseKeep.shoe_word(keep_of(slot, hid))))
 

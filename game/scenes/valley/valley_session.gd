@@ -2599,18 +2599,28 @@ func sync_all() -> Dictionary:
 ## the realm, 700 quests: 2 to 3 s in one frame at a town's gate. The others' come with the living clock's day (LivingClock,
 ## a few settlements a frame).
 func sync_place() -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {}
+	zzt = LoadTrace.zz(zzt, "valley_session.gd sync_place:2604")
 	valley_map.sync_from_chronicle(chronicle, structure_states)
+	zzt = LoadTrace.zz(zzt, "valley_session.gd sync_place:2605")
 	var was := quest_director.skip_settled_closed
+	zzt = LoadTrace.zz(zzt, "valley_session.gd sync_place:2606")
 	quest_director.skip_settled_closed = true           # a quest that closed before today is as it was
+	zzt = LoadTrace.zz(zzt, "valley_session.gd sync_place:2607")
 	var q_sync := quest_director.sync(chronicle, quest_log, active_settlement_id)
+	zzt = LoadTrace.zz(zzt, "valley_session.gd sync_place:2608")
 	quest_director.skip_settled_closed = was
+	zzt = LoadTrace.zz(zzt, "valley_session.gd sync_place:2609")
 	_sync_market_prices_from_chronicle(active_settlement_id)
+	zzt = LoadTrace.zz(zzt, "valley_session.gd sync_place:2610")
 	if quest_board != null:
 		quest_board.on_sync(q_sync)
+	zzt = LoadTrace.zz(zzt, "valley_session.gd sync_place:2612")
 	if deeds != null:
 		deeds.sync()
+	zzt = LoadTrace.zz(zzt, "valley_session.gd sync_place:2614")
 	return q_sync
 
 

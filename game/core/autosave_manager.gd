@@ -599,43 +599,60 @@ static func _clean_stray_tmps(wdir: String) -> void:
 
 ## Tick-boundary flush: writes at most ONE coalesced save when `min_gap_s` and per-slot blockers allow.
 func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	if session == null:
 		return {"ok": false, "code": "no_session", "saved": false, "error": "session is null"}
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:604")
 	if not is_host:
 		return {"ok": false, "code": "not_host", "saved": false, "error": "only the session host may write saves"}
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:606")
 	if not bool(opts.get("background", false)):
 		settle_all()
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:608")
 	if _in_flight:
 		return {"ok": true, "code": "", "saved": false, "deferred": true, "reason": "in_flight"}
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:610")
 	if _pending.is_empty():
 		return {"ok": true, "code": "", "saved": false, "deferred": false, "reason": "nothing_pending"}
 
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:613")
 	if opts.has("now_s"):
 		var ns := float(opts["now_s"])
 		if is_finite(ns) and ns >= _clock_s:
 			_clock_s = ns
 
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:618")
 	var wid := session.world_id
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:619")
 	var wd := resolve_world_dir(wid)
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:620")
 	if not bool(wd["ok"]):
 		var werr := String(wd["error"])
 		autosave_failed.emit(String(_pending.get("trigger", "")), werr)
 		return {"ok": false, "code": String(wd["code"]), "saved": false, "error": werr}
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:624")
 	var wdir := String(wd["path"])
 
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:626")
 	var iron := is_ironman_session(session)
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:627")
 	if iron and not session.ironman:
 		session.ironman = true
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:629")
 	if iron and is_ironman_closed(wid):
 		_pending.clear()
 		return {"ok": false, "code": "ironman_closed", "saved": false, "error": "ironman world '%s' is closed out after permadeath" % wid}
 
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:633")
 	var trigger := String(_pending["trigger"])
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:634")
 	if iron and trigger == TRIGGER_MANUAL_QUICK:
 		_pending.clear()
 		return {"ok": false, "code": "ironman", "saved": false, "error": "quicksave is disabled in ironman mode"}
 
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:638")
 	var force := bool(_pending.get("force_bypass_gap", false)) or bool(opts.get("force", false))
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:639")
 	if not force:
 		var rem_s := remaining_min_gap_s()
 		if rem_s > 0.0:
@@ -662,13 +679,20 @@ func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
 			}
 
 	# Commit pending snapshot and enter single-writer critical section
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:665")
 	var req := _pending.duplicate(true)
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:666")
 	_pending.clear()
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:667")
 	_in_flight = true
 
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:669")
 	var job := {"trigger": trigger, "iron": iron, "wid": wid, "wdir": wdir, "req": req, "ring_index": -1}  # theme-lint: ok (Ironman mode flag, not a metal)
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:670")
 	var save_kind := SaveGame.SAVE_KIND_AUTO
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:671")
 	var fixed: Dictionary = {}
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:672")
 	if iron:
 		fixed = ironman_slot_path(wid)
 		save_kind = SaveGame.SAVE_KIND_IRONMAN
@@ -677,26 +701,34 @@ func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
 		save_kind = SaveGame.SAVE_KIND_QUICK
 	elif trigger == TRIGGER_EXIT:
 		save_kind = SaveGame.SAVE_KIND_EXIT
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:680")
 	if not fixed.is_empty():
 		if not bool(fixed["ok"]):
 			_in_flight = false
 			autosave_failed.emit(trigger, String(fixed["error"]))
 			return {"ok": false, "code": String(fixed["code"]), "saved": false, "error": String(fixed["error"])}
 		job["path"] = String(fixed["path"])
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:686")
 	job["save_kind"] = save_kind
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:687")
 	var save_opts := {
 		"format": SaveGame.FORMAT_VERSION,
 		"save_kind": save_kind,
 		"label": String(opts.get("label", req.get("label", trigger))),
 		"keep_backup": true,
 	}
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:693")
 	if opts.has("wallclock_unix"):
 		save_opts["wallclock_unix"] = int(opts["wallclock_unix"])
 	elif req.has("wallclock_unix"):
 		save_opts["wallclock_unix"] = int(req["wallclock_unix"])
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:697")
 	job["opts"] = save_opts
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:698")
 	var background := bool(opts.get("background", false))
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:699")
 	job["taken"] = session.take_for_save(wdir.path_join("behind.chron" + SaveGame.TMP_SUFFIX), save_opts, background)
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:700")
 	if background:
 		# P1 perf: checking the ring, the JSON, the checksums and the file are 2 to 4 s of work: on a worker, behind play.
 		SaveGame.spec_of("PLYR")                # the tables are made here, not by two threads at once
@@ -704,7 +736,9 @@ func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
 		_at_work.append(self)
 		_task = WorkerThreadPool.add_task(_write_job.bind(job, get_autosave_slots()), false, "autosave")
 		return {"ok": true, "code": "", "saved": false, "deferred": false, "started": true, "trigger": trigger, "error": ""}
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:707")
 	_write_job(job, get_autosave_slots())
+	zzt = LoadTrace.zz(zzt, "autosave_manager.gd flush_pending:708")
 	return _finish_job(job)
 
 

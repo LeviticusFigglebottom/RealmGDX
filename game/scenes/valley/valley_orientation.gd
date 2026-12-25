@@ -351,30 +351,45 @@ static func _set_sky(valley: Node, target: int, day := -1) -> int:
 
 ## The one-line hook in LivingValley._process.
 func tick(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if host == null or not bool(host.get(&"_ready_done")):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:356")
 	var s := _session()
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:357")
 	if s == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:359")
 	if _session_ref == null or _session_ref.get_ref() != s:
 		_session_ref = weakref(s)
 		_booted = false
 		_road_applied = false
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:363")
 	if not _booted:
 		_boot()
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:365")
 	_wire_signals()
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:366")
 	var l := line()
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:367")
 	if l == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:369")
 	_apply_journey_road(l)
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:370")
 	_poll_facts()
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:371")
 	var vm := visible_minute(host)
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:372")
 	var now := step_now()
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:373")
 	if vm != _objective_min or now != String(l.step_now.get(slot, "")):   # the goal's words follow the hour, in the journal too
 		_objective_min = vm
 		l.step_now[slot] = now
 		l.sync_objective(slot, posmod(vm, 1440))
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:377")
 	_sync_card()
+	zzt = LoadTrace.zz(zzt, "valley_orientation.gd tick:378")
 	if _choice != null and not l.offer_pending(slot) and not _choice.is_told():
 		_close_road_choice()      # answered elsewhere (the journal, the card)
 
