@@ -1,16 +1,15 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 ## Session of 25 December, 13:08 UTC (newest)
-**14:05 UTC.**
+**14:50 UTC.** All parts are joined on `claude/cloud-w-ten` (batch 10 d700a97ae8); eleven suites and every data lint run on it now. **Not READY yet.**
 | Part | Branch | State |
 | --- | --- | --- |
-| The niches: sixteen, one a place, none twice in twenty countries of six presets; CT has a quarter for each, worldgen's form taken | `claude/cloud-w-niches` fa71a4efb | written, the table is `w/NICHES.md`; `test_town_niches` 8 of 8; the settlement suites and the kept journeys run (14:36 UTC) |
-| The road brings goods: every fifth day carters stand in one place, told of beforehand | `claude/cloud-w-road-days` | WIP: the pure test green in 24 places, by keys next |
-| Does a day hold enough (summer, winter) | `claude/cloud-w-day` | being measured |
+| The niches (`w/NICHES.md`) | `claude/cloud-w-niches` fa71a4efb | twenty countries, none twice in one; 8 of 8; planner, people, duties, region_lay green |
+| The road brings goods (`w/ROAD_DAYS.md`) | `claude/cloud-w-road-days` | by keys 7 of 7: ten pieces of stone for 102, sold at the carts for 186. The ten trading days on seed 3 run |
+| Does a day hold enough (`w/DAY_ENOUGH.md`) | `claude/cloud-w-day` aa0bac878 | **LEAD: yes.** An errand of an hour fits before dark on every day of both seasons on five seeds. A winter day's work in the village does not on seed 3 (23 days of 90). The road post now says "after dark". The sun is up 5:30 to 19:00 all the year; only snow makes winter longer |
 | The inn's bed on the first page (QA, row 2) | `claude/cloud-w-bed` | in work |
 | QA's row 4 (stranger after he has saved a village) | | MQ has it in `cloud-mq-hamlets10`; I do nothing |
 
-Started anew. Base: `claude/cloud-z-batch10` 7789306f85 (`cloud-w-rounds` is in it). In this order: the owner's niches (`claude/cloud-w-niches`), the road that brings goods to a thin country, whether a day holds enough, QA's rows 2, 4 and 9 of AUDIT_10.
 
 ## HANDOFF 25 December, 10:40 UTC
 **The lead's three orders of 07:05 UTC are done.** Nothing of W runs any more.
