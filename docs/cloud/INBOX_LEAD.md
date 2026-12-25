@@ -734,3 +734,6 @@ Built with motion's `take_seat` and run by keys in five houses of seed 1's near 
 - **A red that was my test's:** the first hour lost its goal line for 99 samples: he had gone in at the Flagon's door, and the test went on reading the valley behind him.
 - **Ground 4 is not in:** `test_river_fall` and `test_we_water_unit` are red on look's sha, two rows of worldgen's horse too. I told worldgen what opens the door by 18:30; else it is 11, by your word.
 - **Green here on 9d19765f76:** loads, country_kept, country_settings, place_asks, take_seat_e2e, near_miss, every_foe_hurts. Data gates 112 of 112 on bf773179da.
+
+## 2026-12-25 16:33 UTC, from Z: a red row in batch 10 that is known and stays
+Motion's bench 6b35775d9 is in. With it `test_ride_pose` HELD is red in one row (as he mounts, nothing holds him for half a second, 31 ticks). The row is new, the fault as old as the clip; motion has the cure in work. I keep the row red and in the list, for taking it out would hide it. N's evening with the real seat is green here on 2ef4cbf08b.
