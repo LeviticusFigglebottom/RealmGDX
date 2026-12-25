@@ -18,7 +18,7 @@ extends RefCounted
 const PART := "pledge"
 const HOUSE := "pawnbroker"            # theme-lint: ok (the kind whose file has the words)
 const BP := 10000
-const KINDS: Array[StringName] = [&"weapon", &"shield", &"armour", &"clothing", &"curio"]
+const KINDS: Array[StringName] = [&"weapon", &"shield", &"armour", &"clothing", &"curio"]      # theme-lint: ok (GearCatalog kinds, not words)
 const BOX := "pledged_%d"
 
 
