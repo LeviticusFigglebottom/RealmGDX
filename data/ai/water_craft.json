@@ -46,7 +46,7 @@
     "load_cost": 3.0,
     "rest_regen": 0.15,
     "warn_load_kg": 3.0,
-    "gone_s": 3.0,
+    "gone_s": 2.4,
     "warn_breath": 35.0,
     "choke_hp_s": 14.0,
     "rescue_hours": 3, "rescue_hp": 0.3, "rescue_cp": 12, "rescue_share": 0.05, "rescue_max_cp": 60, "rescue_reach_m": 160.0

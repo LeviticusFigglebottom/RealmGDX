@@ -116,7 +116,7 @@ static func beating(beat: float, t: float, fade: float, gone: float, deep: float
 		out[StringName("foot" + sfx)] = Vector3(24.0, 0.0, 0.0)
 	out.merge(RigPoseKit.pose(spec))
 	var throw := sin(beat * TAU) * hard * (1.0 - gone)
-	out[&"hips"] = Vector3(lerpf(-13.0, 10.0 + 3.0 * sin(t * 0.7), gone), 9.0 * throw, 5.0 * throw)
+	out[&"hips"] = Vector3(lerpf(-13.0, 30.0 + 4.0 * sin(t * 0.7), gone), 9.0 * throw, 5.0 * throw)
 	out[&"torso"] = Vector3(lerpf(-9.0 + 5.0 * cos(beat * TAU * 2.0) * hard, 10.0, gone), 10.0 * throw, 7.0 * throw)
 	out[&"head"] = Vector3(lerpf(-34.0 - 8.0 * deep, 24.0, gone), -14.0 * throw + 6.0 * gone * sin(t * 0.6), -6.0 * throw)
 	return out

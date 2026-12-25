@@ -988,6 +988,7 @@ func _cloak_afloat(dt: float) -> void:
 	var hem0 := x * tip
 	var out := (x.basis * free).normalized()
 	var side := (x.basis * (tip - at)).cross(out).normalized()
+	var down := (x.basis * (tip - at)).normalized()
 	var dry := x * torso.affine_inverse() * _cloak_dry()
 	var upper := a.distance_to(hip0)
 	var lower := hip0.distance_to(hem0)
@@ -1015,8 +1016,8 @@ func _cloak_afloat(dt: float) -> void:
 			_hem_v = _hem_v.lerp(hem_to, drag)
 			var was1 := _hip_p
 			var was2 := _hem_p
-			_hip_p = _cloak_kept(_hip_p + _hip_v * h, a, upper, hip0, out, 0.03, 0.07 if _pinned else INF)
-			_hem_p = _cloak_kept(_hem_p + _hem_v * h, _hip_p, lower, hem0, out, 0.04, INF)
+			_hip_p = _cloak_kept(_hip_p + _hip_v * h, a, upper, hip0, out, 0.03, down, 0.97 if _pinned else 0.2)
+			_hem_p = _cloak_kept(_hem_p + _hem_v * h, _hip_p, lower, hem0, out, 0.04, (_hip_p - a).normalized(), 0.25 if _pinned else -0.1)
 			_hip_v = ((_hip_p - was1) / h).limit_length(4.0)
 			_hem_v = ((_hem_p - was2) / h).limit_length(4.0)
 	var inv := x.affine_inverse()
@@ -1040,15 +1041,20 @@ func _cloak_afloat(dt: float) -> void:
 	_put_bone(HEM_BONE, _hem_was)
 
 
-## `p` on its string of `long` from `from`, off his back by `off` (there it lies at rest at `home`), no further than `most`, and under
-## the water's face.
-func _cloak_kept(p: Vector3, from: Vector3, long: float, home: Vector3, out: Vector3, off: float, most: float) -> Vector3:
+## `p` on its string of `long` from `from`, off his back by `off` (there it lies at rest at `home`), turned from `along` no further than
+## a cosine of `least` (cloth gathered at a neck does not fold back over it), and under the water's face.
+func _cloak_kept(p: Vector3, from: Vector3, long: float, home: Vector3, out: Vector3, off: float, along: Vector3, least: float) -> Vector3:
 	for _i in 2:
 		var stands := (p - home).dot(out)
-		p += out * (clampf(stands, off, most) - stands)
+		p += out * (maxf(stands, off) - stands)
 		if is_finite(cloth_roof) and from.y < cloth_roof + long:
 			p.y = minf(p.y, cloth_roof - 0.03)
-		p = from + (p - from).normalized() * long
+		var d := (p - from).normalized()
+		var goes := d.dot(along)
+		if goes < least:
+			var over := d - along * goes
+			d = along * least + (over.normalized() if over.length() > 0.01 else out) * sqrt(1.0 - least * least)
+		p = from + d * long
 	return p
 
 
