@@ -179,6 +179,34 @@ def test_prides_stand_on_the_square_and_leave_room_for_their_beasts():
                 assert not any((x, y, z) in cells for y in range(by, by + h)), (n, "not free", x, z)
 
 
+def test_trade_signs_hang_clear_of_heads_and_are_the_same_from_behind():
+    import aip_fronts
+    assert len(aip_fronts.SIGNS) == 25
+    for f in aip_fronts.SIGNS:
+        m, n = MODELS[f.__name__], f.__name__
+        o = m["origin"]
+        cells = {(v[0] - o[0], v[1], v[2] - o[2]): v[3] for v in m["voxels"]}
+        assert m["size"][0] <= 14 and m["size"][2] <= 6 and len(cells) < 1500, n
+        assert min(y for x, y, z in cells if x > 6) * 0.0625 >= 2.05, n
+        for (x, y, z), mat in cells.items():
+            if x >= 2 and 33 <= y <= 43:
+                assert cells.get((x, y, -1 - z)) == mat, (n, x, y, z)
+
+
+def test_trade_fronts_fit_against_a_wall():
+    import aip_fronts
+    assert len(aip_fronts.FRONTS) == 18
+    for f in aip_fronts.FRONTS:
+        m, n = MODELS[f.__name__], f.__name__
+        o = m["origin"]
+        awning = m["size"][1] > 20
+        assert 32 <= m["size"][0] <= 38 and m["size"][2] <= 19 and len(m["voxels"]) < 5000, n
+        assert m["size"][1] <= (43 if awning else 20) and 9 <= o[2] <= 10 and m["markers"]["use"][2] > 0, n
+        if awning:                                              # between the posts the hem is over a man's head
+            front = [v[1] for v in m["voxels"] if v[2] == m["size"][2] - 1 and v[1] > 28]
+            assert min(front) * 0.0625 > 2.0, n
+
+
 def test_raided_cart_keeps_the_live_carts_hubs():
     assert MODELS["cart_body_raided"]["markers"]["hub_r"] == MODELS["cart_body"]["markers"]["hub_r"]
     raided = {tuple(p["at"]) for p in DOC["assemblies"]["cart_raided"] if p["model"] == "cart_wheel"}
