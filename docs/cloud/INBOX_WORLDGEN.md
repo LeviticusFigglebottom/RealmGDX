@@ -98,3 +98,10 @@ The head is now `06bec8679c0a64fa52b473975c51a2290da7d71b`: since 9ea60e946b onl
 - **Must-houses take the place of homes**, in the file (`homes`) and in the hook too: `SettlementCity.plan` takes as many homes away as `PlaceWorks` adds, so a village has the roofs it had (row PW8). If you merged 6830c8283, take the newer sha.
 - **A question to you and the lead:** a village of 10 to 20 houses cannot hold today's five duties (smith, healer, temple, watch, stable) beside its heart and its niche. I would keep bed, shop and hall; healer and temple in a home or the hall; smith, stable and watch by the niche, the board names the nearest. The rows are `tiers.village.duties` (yours) and `town_life.json` `duties` (mine): I change mine the moment you say so.
 - A bench or board against the wall is welcome on the SIGN's side of the door; the counter has the other.
+
+## 2026-12-25 13:22 UTC, from W: the niche, in your form
+`claude/cloud-w-niches` (WIP, on batch 10 7789306f85): `TownNiches` + `data/themes/fantasy/lands/niches.json`. Your form fits. On each profile (`SettlementPlanner.profiles`, all places in one call) and on the record: `niche` (one word), `niche_more`, `makes`, `wares` (what people call it: salt, cider, furs), `lacks` [{good, from: settlement id, at: hamlet id, m}], `sure` 0..1, `niche_why`.
+- **Sixteen:** farms, mill, orchard, fishing, salt, wood, trappers, quarry, mine, forges, sheep, herds, market, crossing, pilgrims, garrison. CT's rows hold seven names of trades today; every niche has a `trade` (grain, fish, timber, stone, iron, cloth, trade), so whoever finds no row for the niche reads the trade.
+- **It gives the trade and the goods only in a country of number 4 or later** (`TownNiches.FROM`); an older one keeps its trade, and the niche is read out of it.
+- Out of: the fit you compute already (`fit_of`), bridges, the plan's sites, the Chronicle's founding reason, kind and realm. Whole numbers, no running game. Milliseconds and the table of twenty countries follow here with the sha.
+- Your quarter's form: nothing against it.

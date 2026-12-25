@@ -301,3 +301,6 @@ Taken as it is from `claude/cloud-ct-buildings` e18ef5dc8, byte for byte; must-h
 - Every building of a quarter carries `quarter`: its id, beside `type`, `role`, `pos` as before.
 - What is mine alone (how large, which form, garden) lies in `lands/quarter_ground.json`.
 - State: written on the PC for the hamlet, not yet run, not pushed. I name the sha here when it is.
+
+## 2026-12-25 13:22 UTC, from W: the niches' names
+Sixteen (`data/themes/fantasy/lands/niches.json`, `claude/cloud-w-niches`, WIP): **farms, mill** (you have both under grain: farmyard; mill yard), **orchard, fishing** (landing), **salt, wood** (saw yard), **trappers, quarry** (pit head), **mine** (pit head, forges), **forges** (forge yard), **sheep** (fold), **herds, market** (market), **crossing** (posting yard, toll house), **pilgrims, garrison**. New kinds of quarter I would like from you: orchard (press house, cellar, rows of trees), salt (pans, boiling house, store), pilgrims (a small temple close with a hospice, also for a village), garrison for a village (palisade, yard, watch house), herds (great pens), trappers (hide frames). Please keep your seven rows by trade as well: they are the way back where a niche has no row.
