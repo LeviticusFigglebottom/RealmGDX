@@ -12,6 +12,9 @@
     "quiet":     [{"to": "retaken", "w": 2}, {"to": "resettled", "who": "squatters", "w": 1}]
   },
   "kinds": {
+    "geode": {"cleared": [{"to": "resettled", "who": "prospectors", "w": 3}, {"to": "quiet", "w": 3}, {"to": "retaken", "w": 1}, {"to": "looted", "w": 2, "if": "reward_left"}], "newcomers": {"grave_robbers": 3, "beasts": 2}},
+    "ziggurat": {"cleared": [{"to": "resettled", "who": "scholars", "w": 3}, {"to": "resettled", "who": "shrine_keepers", "w": 2, "if": "near_town"}, {"to": "looted", "w": 3, "if": "reward_left"}, {"to": "quiet", "w": 3}, {"to": "retaken", "w": 1}], "newcomers": {"beasts": 3, "grave_robbers": 3}},
+    "blight": {"cleared": [{"to": "quiet", "w": 5}, {"to": "retaken", "w": 1}, {"to": "looted", "w": 1, "if": "reward_left"}], "newcomers": {"beasts": 3, "vermin": 1}},
     "barrow":        {"cleared": [{"to": "looted", "w": 5, "if": "reward_left"}, {"to": "haunted", "w": 4, "if": "unburied"}, {"to": "guarded", "who": "wardens", "w": 2, "if": "near_town"}, {"to": "retaken", "w": 1}, {"to": "quiet", "w": 2}]},
     "catacomb":      {"cleared": [{"to": "haunted", "w": 4, "if": "unburied"}, {"to": "looted", "w": 3, "if": "reward_left"}, {"to": "guarded", "who": "wardens", "w": 2, "if": "near_town"}, {"to": "retaken", "w": 2}]},
     "crypt":         {"cleared": [{"to": "haunted", "w": 4, "if": "unburied"}, {"to": "looted", "w": 4, "if": "reward_left"}, {"to": "guarded", "who": "wardens", "w": 2, "if": "near_town"}, {"to": "retaken", "w": 1}], "newcomers": {"restless_dead": 4, "grave_robbers": 3, "cult": 2}},
@@ -58,6 +61,7 @@
       "herders":        {"mouth": "herders pen beasts in it", "banner": "It smells of sheep. Herders keep their flock in here on cold nights.", "talk": ["Herders from {near} pen their flock in {site} now. Better use than it had."]},
       "outpost":        {"mouth": "an outpost of {near} now", "banner": "A banner of {near} hangs over the way in. It is an outpost of the town now.", "talk": ["{near} has taken {site} for an outpost. A dozen spears and a cook."]},
       "shrine_keepers": {"mouth": "keepers tend its shrine", "banner": "Fresh candles burn before the old altar. Keepers have come back to tend it.", "talk": ["Pilgrims are going to {site} again. Keepers have taken it on and sweep the steps."]},
+      "prospectors":    {"mouth": "prospectors are cutting in it again", "banner": "Felt on the mallets, chalk on the stone, and a boy whose whole work is to listen: prospectors are cutting the crystal again.", "talk": ["They are cutting crystal in {site} again. The careful sort, this time."]},
       "delvers":        {"mouth": "delvers have reopened it", "banner": "The great doors stand open and delvers' chalk marks are fresh on the stone.", "talk": ["Delvers have reopened {site}. Hammering day and night, they say."]},
       "scholars":       {"mouth": "scholars read in it", "banner": "Lamps on reading desks, and someone has started a catalogue in a careful hand.", "talk": ["Scholars came all the way out to {site} to read what's on the shelves. Quiet sort."]},
       "trappers":       {"mouth": "trappers camp in it", "banner": "Snares and stretched hides: trappers use the place as a camp now.", "talk": ["Trappers have a camp in {site}. Furs are cheap this week, if you're asking."]},
