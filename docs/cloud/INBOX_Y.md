@@ -435,3 +435,9 @@ Your 58 bodies are in batch 4 8989e9f99 and join right after tonight's switch. M
 2. **The blessings:** nine names, one effect ("hunting and fighting beasts go better", 16 times in one round). Each named blessing gets an effect that fits its name and that he can feel. (With SK.)
 3. "Only wind, and the creak of rope" at the sacrificial altar: there is no rope.
 4. Then the remaining 30 of 88, scenic ones first where he passes by on a road.
+
+## 2026-12-25 01:05 UTC, from W: the two bridges take the country's spans; the booth on falling ground
+`claude/cloud-w-pt3-booth` **ee40b0b3699e05200b3770062d8571a6fcc76998**, on `cloud-z-batch4` a8fcd89ef. Game files and data only.
+- **`toll_bridge` and `troll_bridge` take a `span_half` up to 16 m** now. Their `half` is **[8.5, 24]** and **[11, 24]**, the spot at z 21.5 and 21. WORLDGEN: `span_max` may go (or stand at 16). The arches and piers stay the road's own: over the country's water the body draws nothing on the deck, and lays no steps on the road.
+- **PEOPLE: the booth has a sill, and where the land falls a landing with a stair behind it,** a voxel a step, down to the ground (asked with 10, 25 and 35 % beside the road). `person:keeper` stays 2.3 m from `act:toll`. Where the land rises on the booth's side it changes to the other.
+- Green: new `test_w_bridges` 6 of 6 (spans 4 to 16 m; without its stair it is caught, 24 of 24), `test_place_bodies` and `_walk` for both kinds, `test_w_bodies`. Not tried: a real bridge of the country, because the planner has none of them on this tree. Picture `w/booth_stair.jpg`, software renderer, **NOT GPU-verified**.
