@@ -241,6 +241,8 @@ func _work(d: RegionDesign, casts: Dictionary) -> void:
 			var over := ""
 			for i in n:
 				said.append(HamletBook.objective(run))
+				if not HamletBook.objective(run).contains("(%d of %d)" % [i, n]):
+					bad.append(HamletBook.objective(run))
 				if String(HamletBook.goal(run)["who"]) != HamletBook.HANDS or over != "" or HamletBook.ways(run, String(w["at"])).any(func(x: Dictionary) -> bool: return x["id"] == w["id"]):
 					bad.append("%s: not in hand at piece %d" % [m["id"], i])
 				if i == 1:

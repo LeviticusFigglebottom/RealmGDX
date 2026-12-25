@@ -180,9 +180,10 @@ func _ask_anybody(run: Dictionary, rec: Dictionary) -> void:
 		var some: Array = SettlementTalk.crowd_of(p.v).drawn_agents().filter(func(a: SettlementCrowd.Agent) -> bool:
 			return String(a.town.rec["id"]) == String(rec["id"]) and a.age != "child" and HamletBook.role_of(run, a.key) == "" and a.phase == SettlementCrowd.PH_AT)
 		some.sort_custom(func(a: SettlementCrowd.Agent, b: SettlementCrowd.Agent) -> bool: return a.pos.distance_to(p.pos()) < b.pos.distance_to(p.pos()))
-		if some.is_empty() or not await p.talk_with(some[mini(_i, some.size() - 1)].key):      # (who keeps a stall sells: then the next)
+		if some.is_empty() or not await p.talk_with(some[mini(_i, some.size() - 1)].key, 4):      # (who keeps a stall sells: then the next)
 			await p.idle(2.0)
 			continue
+		print("  %s asks somebody of %d about; rows %s" % [p.clock_str(), some.size(), str(p.rows().keys())])
 		told = await p.say(ValleyHamlets.ASK + String(run["hid"]))
 		await _leave()
 		if told != "":

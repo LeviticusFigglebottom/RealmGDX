@@ -452,7 +452,7 @@ static func objective(run: Dictionary) -> String:
 	if String(g["who"]) == HANDS:
 		var h := hands(run)
 		var by := {"here": a["village"], "other": a["other"], "trace": a["place"]}
-		a.merge({"place": by[h["at"]], "done": h["done"], "all": h["n"]}, true)
+		a.merge({"place": by[h["at"]], "done": h["done"], "all": int(h["n"])}, true)
 		return word("objective_hands", a)
 	var p: Dictionary = run["people"][String(g["who"])]
 	a["who"] = a[String(g["who"])]

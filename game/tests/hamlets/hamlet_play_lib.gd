@@ -145,9 +145,9 @@ func say(id: String) -> String:
 
 
 ## Walks up to the resident `aid` and presses E until the talk that opens is theirs.
-func talk_with(aid: String) -> bool:
+func talk_with(aid: String, tries := 14) -> bool:
 	var why := ""
-	for _try in 14:
+	for _try in tries:
 		var a := ValleyHamlets.agent(v, aid)
 		if a == null or a.phase == SettlementCrowd.PH_INDOORS or not a.drawn:
 			why = "nobody of that name, he is at %s, in '%s'" % [str(pos().round()), hamlets()._in] if a == null else "%s, %s, drawn %s, %.0f m off, called %s" % [a.phase, a.place_kind, a.drawn, a.pos.distance_to(pos()), str(a.town.called.get(aid))]
