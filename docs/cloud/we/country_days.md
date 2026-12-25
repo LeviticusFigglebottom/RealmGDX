@@ -42,6 +42,11 @@ on once an hour of the clock, a save brings them up to the minute. No fault a pl
 - The Chronicle's own caravans go on through a storm: their hours are its own.
 - Without a picture no trees are grown, so in the rides the beasts found none; `test_we_country_sky` plants trees by every second herd (HARNESS).
 
+## Ten rides through a year (the order of 25 December, 04:06 UTC)
+Seed 1, each on the first morning of foul weather in its part of the year, one road each (280 to 690 m), `game/tests/we/we_ten_rides.gd`. Rain 8, storm 1, snow 1. A roof was told on 4, he went in on all 4, off the horse
+and on foot, sat it out by "wait until it has gone by" (130 to 550 minutes) and it had gone by each time; somebody was there before him on 2. Five words of the road ahead or the river on 3 rides. Never harmed.
+On 4 rides no roof stood within 160 m; on 2 there were only peat cuttings, which have none one can walk under.
+
 ## Winter roads (perf's note, 25 December)
 Two kinds of travellers, farmers and shepherds, carried a multiplier "winter"; the fact is called `season_winter`, so it never worked. Named rightly. Three seeds, 30 days each, noon:
 1,030 / 976 / 1,033 parties in summer, 790 / 729 / 785 in winter: a quarter fewer, never empty. Farmers and shepherds together 229 in summer, 111 in winter (197 before).
