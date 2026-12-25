@@ -233,6 +233,70 @@ func _go() -> void:
 	await _send(&"map_closer")
 	u.check(off > was * 1.2 and absf((canvas.call(&"_target") as Rect2).size.y - was) < was * 0.02, "CM4: farther and closer again by their keys", [was, off])
 
+	# CM12
+	var bare := {"covered": [], "aside": 0, "seen": 0}
+	var goal_at := Vector2((towns_at(canvas)[0] as Vector2))
+	for scale: float in [1.0, 1.5]:
+		for shape: Vector2 in SHAPES:
+			for up: int in 24:                         # the town he is sent to goes up over the upper edge, step by step, and to the left and right of it
+				var c: Control = (canvas.get_script() as GDScript).new()
+				for k: String in ["ground", "hero", "places", "name_font", "small_font", "words"]:
+					c.set(k, canvas.get(k))
+				c.set(&"goal", {"at": goal_at + Vector2(0, -20), "title": "Down the Meadow Road"})
+				c.set(&"text_scale", scale)
+				c.size = shape
+				c.set(&"_free_span", 700.0)
+				c.set(&"_free_at", goal_at + Vector2((up % 3 - 1) * 160.0, 280.0 + up * 5.0))
+				var laid: Array = c.call(&"layout")
+				var flag: Dictionary = laid.filter(func(r: Dictionary) -> bool: return r["what"] == "goal")[0]
+				var true_at: Vector2 = c.call(&"to_canvas", goal_at + Vector2(0, -20))
+				if absf((flag["at"] as Vector2).y - true_at.y) > 1.0:
+					bare["seen"] += 1
+					bare["aside"] += int(absf((flag["at"] as Vector2).x - true_at.x) > 1.0)
+					if _on_town(laid):
+						bare["covered"].append([scale, shape, up])
+				c.free()
+	u.check((bare["covered"] as Array).is_empty() and bare["aside"] > 10, "CM12: the banner of his quest hangs beside the town's sign at the upper edge, not on it: %d views, %d stepped aside" % [bare["seen"], bare["aside"]], bare)
+	var hung: Array[Dictionary] = [{"what": "goal", "mark": Rect2(0, 0, 30, 34)}, {"what": "town", "mark": Rect2(10, 20, 11, 11)}]
+	u.check(_on_town(hung), "CM12 planted: a banner on the town's sign is caught")
+	u.check((canvas.get_script() as GDScript).call(&"drawn_order", hung)[-1]["what"] == "goal", "CM12: it is drawn over every other sign")
+
+	# CM13
+	var home_id := int(town["id"])
+	var scroll := page.find_child("InspectorScroll", true, false) as ScrollContainer
+	var rests := func() -> bool:
+		var rule := page.find_child("ChosenRule", true, false) as Control
+		return scroll.scroll_vertical == 0 or absf(rule.position.y - scroll.scroll_vertical) < 2.0
+	var still: Array = []
+	(page.get(&"_chart") as Dictionary)["goal"] = {"at": goal_at, "title": "Down the Meadow Road"}
+	for scale: float in [1.0, 1.5]:
+		page.set(&"text_scale", scale)
+		page.call(&"_render_all")
+		await _frames(4)
+		page.select_site(home_id)
+		await _frames(6)
+		still.append([bool(rests.call()), scroll.scroll_vertical])
+		page.call(&"_render_all")                      # written anew under his eyes
+		await _frames(6)
+		still.append([bool(rests.call()), scroll.scroll_vertical])
+	u.check(still.all(func(s: Array) -> bool: return s[0] and s[1] > 0), "CM13: the column stands at the beginning of the chosen place, at both text sizes and written anew", still)
+	scroll.scroll_vertical -= 37
+	u.check(not bool(rests.call()), "CM13 planted: a column in the middle of a section is caught", scroll.scroll_vertical)
+	page.set(&"text_scale", 1.0)
+	page.call(&"_render_all")
+	await _frames(4)
+	var said := " ".join(PackedStringArray(page.find_child("InspectorBody", true, false).find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)))
+	u.check(said.contains("Your quest leads here: Down the Meadow Road.") and not said.to_lower().contains("settlement"), "CM13: the town is told in words, with the quest that leads there", said)
+	var dumb: Array = preload("res://people/people_enums.gd").SITUATION_KINDS.filter(func(k: StringName) -> bool:
+		var m := MapScreen.matters_of(String(k).replace("_", " ").capitalize())
+		return m.size() != 1 or m[0].contains("screen.map") or not m[0].ends_with("."))
+	u.check(dumb.is_empty() and MapScreen.matters_of("Calm").is_empty() and MapScreen.matters_of("Famine, raid threat").size() == 2, "CM13: every matter the realm knows has its sentence", dumb)
+	host.close()
+	await _frames(3)
+	host.open_screen(&"map")
+	await _frames(4)
+	u.check(scroll.scroll_vertical == 0, "CM13: opened anew, where he stands comes first", scroll.scroll_vertical)
+
 	# CM5
 	canvas.grab_focus()
 	await _frames(2)
@@ -289,6 +353,15 @@ func _go() -> void:
 	print("CM7: the page opens in %.1f ms, is read again in %.1f ms, with new ground seen in %.1f ms; the whole country was read in %.0f ms on a worker, a fine sheet in %s ms"
 		% [open_ms, read_ms, (Time.get_ticks_usec() - t) / 1000.0, whole.get(&"build_ms"), (w.landscape.get_meta(Ground.LANDS, []) as Array).map(func(g: RefCounted) -> int: return roundi(g.get(&"build_ms")))])
 	quit(u.finish())
+
+
+static func towns_at(canvas: Control) -> Array:
+	return (canvas.get(&"places") as Array).filter(func(p: Dictionary) -> bool: return String(p["kind"]) == "town").map(func(p: Dictionary) -> Vector2: return p["at"])
+
+
+static func _on_town(rows: Array) -> bool:
+	var flags := rows.filter(func(r: Dictionary) -> bool: return r["what"] == "goal")
+	return rows.any(func(r: Dictionary) -> bool: return r["what"] == "town" and (r["mark"] as Rect2).intersects(flags[0]["mark"]))
 
 
 func _has_roof(roofs: Array, at: Vector2) -> bool:

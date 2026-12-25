@@ -2,7 +2,7 @@ extends "res://tools/visual_audit/ui_review.gd"
 ## The compass and the map as a player meets them: a journey begun the guided way through the real launcher, then the
 ## HUD at a few places of the guided day and the map page, near and whole. Windowed on the GPU.
 ##   godot --path game --script res://tools/visual_audit/compass_map_frames.gd -- out=<dir> only=start begin=guided
-##         [res=1920x1080,1280x720] [text=1.5] [shots=hud,steps,map,country]   (country: with REALM_REGION=1)
+##         [res=1920x1080,1280x720] [text=1.5] [shots=hud,steps,map,country,opening]   (country, opening: with REALM_REGION=1)
 ## Everything else is ui_review.gd's.
 
 const Book := preload("res://ui/map/place_book.gd")
@@ -50,6 +50,8 @@ func _world() -> void:
 		await _shoot("h3_corners_night", 4)
 	if "map" in _shots:
 		await _map(v)
+	if "opening" in _shots:
+		await _opening(v)
 	if "country" in _shots:
 		await _country(v)
 
@@ -159,20 +161,39 @@ func _country(v: LivingValley) -> void:
 		await process_frame
 	await _seconds(4.0)
 	await _shoot("n8_compass_out_there", 4)
+	await _opening(v)
+	host.open_screen(&"map")
+	host.map_screen.set_zoom_mode(MapScreen.ZOOM_WORLD)
+	await _seconds(1.0)
+	await _shoot("n9_every_place_known")
+	host.close()
+
+
+## How long the page takes with every place known, five times (`shots=opening`: the first of them is the first of the journey).
+func _opening(v: LivingValley) -> void:
+	var host: PlayerScreensHost = v.hud_orchestrator.screens_host
 	var pl := Book.provider(v)
-	for r: Dictionary in pl.country_list:              # how long the page takes with every place known
+	pl.ensure_plan(v)
+	for r: Dictionary in pl.country_list:
 		pl.discover(v, String(r["id"]), true)
-	for i in 3:
+	await _seconds(1.0)
+	for i in 5:
 		var t := Time.get_ticks_usec()
 		host.open_screen(&"map")
 		var made := Time.get_ticks_usec() - t
 		await process_frame
 		await process_frame
-		_note("the map opens with %d places known: %.0f ms, %.0f ms to the second frame" % [pl.country_list.size(), made / 1000.0, (Time.get_ticks_usec() - t) / 1000.0])
-		if i == 2:
-			host.map_screen.set_zoom_mode(MapScreen.ZOOM_WORLD)
-			await _seconds(1.0)
-			await _shoot("n9_every_place_known")
+		_note("the map opens (%d) with %d places known: %.0f ms, %.0f ms to the second frame" % [i + 1, pl.country_list.size(), made / 1000.0, (Time.get_ticks_usec() - t) / 1000.0])
+		await _seconds(0.5)
+		if i == 0 or i == 4:                          # what an opening is made of, each part by itself
+			var page := host.map_screen
+			var parts := {}
+			var sites: Array = page.get(&"_sites")
+			for part: Array in [["chart read", (page.get(&"_chart_source") as Callable).bind(sites)], ["whole page written", Callable(page, &"_render_all")], ["column", Callable(page, &"_render_inspector")]]:
+				t = Time.get_ticks_usec()
+				(part[1] as Callable).call()
+				parts[part[0]] = "%.1f ms" % ((Time.get_ticks_usec() - t) / 1000.0)
+			_note("its parts: %s" % parts)
 		host.close()
 		await _seconds(0.5)
 

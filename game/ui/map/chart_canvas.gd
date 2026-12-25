@@ -375,6 +375,9 @@ func _lay_out() -> Array[Dictionary]:
 		want.append({"what": "hint" if not known else ("off" if off else String(p["kind"])), "at": at, "h": ((15.0 if close else 10.0) if String(p["kind"]) == "town" else 13.0) * k,
 			"text": String(p["name"]) if known else "", "id": int(p["id"]) if known else 0, "rank": int(p.get("rank", 3)), "crisis": bool(p.get("crisis", false)),
 			"sign": String(p.get("sign", "")), "dir": ((p["at"] as Vector2) - sheet_rect().get_center()).normalized()})
+	for w: Dictionary in want:
+		if w["what"] == "goal" and (w["at"] as Vector2).distance_to(to_canvas(goal["at"])) > 1.0:
+			_step_aside(w, want, taken, sheet)
 	want.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
 	for w: Dictionary in want:
 		if WILD.has(w["what"]) and _joined(w, out):
@@ -645,6 +648,34 @@ func _piece(tex: Texture2D, r: Rect2, uv: Array[Vector2], col: Array[Color]) -> 
 
 
 ## An arrow at the edge stands off the rose, the scale and whatever else is `taken`: over it, where the edge runs on.
+## The goal's banner held in at the chart's edge would hang on a town's sign: it hangs beside it.
+func _step_aside(w: Dictionary, want: Array[Dictionary], taken: Array[Rect2], sheet: Rect2) -> void:
+	var h := float(w["h"])
+	var at: Vector2 = w["at"]
+	var hangs := func(x: float) -> Rect2: return Rect2(Vector2(x, at.y) - Vector2(h * 0.55, h * 1.12), Vector2(h * 1.1, h * 1.25))
+	var solid: Array[Rect2] = taken.duplicate()
+	for o: Dictionary in want:
+		if o["what"] in ["town", "off", "hero", "hero_off"]:
+			var r := float(o["h"]) * 1.1 + 2.0                 # with the ring of the chosen place about it
+			solid.append(Rect2((o["at"] as Vector2) - Vector2.ONE * r, Vector2.ONE * r * 2.0))
+	var best := INF
+	var spots: Array[float] = [at.x]
+	for r: Rect2 in solid:
+		spots.append_array([r.position.x - h * 0.55 - 1.0, r.end.x + h * 0.55 + 1.0])
+	for x: float in spots:
+		var on: Rect2 = hangs.call(x)
+		if absf(x - at.x) < best and on.position.x > sheet.position.x and on.end.x < sheet.end.x and not solid.any(func(r: Rect2) -> bool: return r.intersects(on)):
+			best = absf(x - at.x)
+			w["at"] = Vector2(x, at.y)
+
+
+## The signs as they are drawn: the goal's banner last, so that nothing lies on it.
+static func drawn_order(rows: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = rows.filter(func(w: Dictionary) -> bool: return w["what"] != "goal")
+	out.append_array(rows.filter(func(w: Dictionary) -> bool: return w["what"] == "goal"))
+	return out
+
+
 static func _clear_of(at: Vector2, h: float, taken: Array[Rect2]) -> Vector2:
 	for r: Rect2 in taken:
 		if r.intersects(Rect2(at - Vector2.ONE * h, Vector2.ONE * h * 2.0)):
@@ -747,7 +778,7 @@ func _draw_pen() -> void:
 	for w: Dictionary in layout():
 		if float(w.get("round", 0.0)) > float(w["h"]) * 0.7:
 			_draw_round(w["at"], float(w["round"]), RUBRIC if bool(w.get("peril", false)) else INK)
-	for w: Dictionary in layout():
+	for w: Dictionary in drawn_order(layout()):
 		var at: Vector2 = w["at"]
 		var h := float(w["h"])
 		draw_sign(_pen, String(w["what"]), at, h, w)
