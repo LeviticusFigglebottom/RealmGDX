@@ -120,6 +120,7 @@ static var _knob_aliases_cache: Dictionary = {}
 static var _head_aabb_cache: Dictionary = {}     # VoxelVolume instance_id -> tight occupied AABB (in part-local metres)
 var local_name := "Wayfarer"
 var local_preset := ""
+var local_journey := {}          # cloud PR: {background, adopt_person} of the journey that came in by the door (KnownHere)
 var region: MatterRegion
 var registry: MatterRegistry
 var mview
@@ -1726,7 +1727,7 @@ func _blp_join_body() -> void:
 	input_binder.apply_slot_to_input_map(local_slot)
 	_ensure_screen_actions()
 	var lt := Time.get_ticks_usec()
-	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset, String(interior_purse.get("tie_partner", "*")))
+	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset, local_journey, String(interior_purse.get("tie_partner", "*")))
 	LoadTrace.add("inn.people_join_player", lt)
 	var kv: Node = FlagonDoor.launcher_of(self) if is_interior() else null      # cloud X rank: the Flagon's people know who he is
 	var pv: Variant = kv.get(&"_parked_valley") if kv != null else null
@@ -1819,6 +1820,9 @@ func _blp_talk_hud() -> void:
 		if choice == ValleyStories.ASK_ID:          # cloud MQ: "Anyone need a hand?" of the innkeeper in her own house
 			panel.show_response(_with_room(ValleyStories.inn_answer(self, npc)))
 			return
+		if choice.begins_with(ValleyErrandTalk.PREFIX):   # cloud MQ: a resident's errand, asked or answered at her bar
+			panel.show_response(_with_room(ValleyErrandTalk.inn_answer(self, npc, choice)))
+			return
 		if choice.begins_with(FlagonRoom.ASK):
 			_room_choice(choice)
 			return
@@ -1827,7 +1831,7 @@ func _blp_talk_hud() -> void:
 		if pid == int(p.person):
 			talk_npc = int(resp.get("npc", talk_npc))
 			panel.text_scale = float(world_hud.text_scale) if world_hud != null else 1.0
-			panel.show_response(_with_room(ValleyStories.inn_decorate(self, resp))))
+			panel.show_response(_with_room(ValleyStories.inn_decorate(self, ValleyErrandTalk.inn_decorate(self, resp)))))
 	hud = HudT.new()
 	hud.text_scale = float(prefs.get_pref("accessibility.text_size")) if prefs != null else 1.0      # the player's, as in the valley
 	hud.scene = self
@@ -3236,6 +3240,11 @@ func _lodge_in_the_town() -> void:
 func _sync_interior_clock() -> void:
 	if bubble == null or bubble.store == null:
 		return
+	if is_interior():
+		var town := String(interior_entry.get("place", ""))
+		if town != "":                                   # the room stands in the journey's town: nobody in it is of Brackenford
+			bubble.dialogue.overrides["settlement"] = town
+			bubble.barks.overrides["settlement"] = town
 	if is_interior() or road_minute >= 0:
 		var want := int(interior_entry.get("minute", -1)) if is_interior() else road_minute
 		if want >= 0:

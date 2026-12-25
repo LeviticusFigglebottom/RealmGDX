@@ -82,6 +82,42 @@ func _broken(path: Array, value: Variant) -> Dictionary:
 	return d
 
 
+## [looks that differ, looks, parties]. `plant`: one who set out is lost from what is remembered.
+func _walk(d: Dictionary, plant: bool) -> Array:
+	var two := [_road("arterial", "walk_a", 900.0), _road("lane", "walk_b", 500.0)]
+	var out := [0, 0, 0]
+	var T := 5.0 * 1440.0 + 300.0
+	for i in 260:
+		T += 0.5 if i % 40 < 30 else 97.0
+		if i == 200:
+			T -= 700.0
+		var facts := _peace()
+		var extra := {"rain_now": i % 50 > 40, "pauses": [[T - 90.0, T - 30.0]] if i % 50 > 40 else []}
+		if i > 60 and i < 120:
+			facts["war"] = 1.0
+		if i > 90 and i < 150:
+			extra["danger"] = [[T - 200.0 - float(i % 7), 0.7]]
+		if i > 170:
+			extra["market_offset"] = 3
+		for r: Dictionary in two:
+			r["tags"] = ["mill"] if i > 130 and i < 160 else ["*"]          # its other places are shut
+			var kept := RoadParties.parties_on(d, r, _ctx(T, facts, extra))
+			var was := [RoadParties._mix_cache, RoadParties._set_out]
+			RoadParties._mix_cache = {}
+			RoadParties._set_out = {}
+			var anew := RoadParties.parties_on(d, r, _ctx(T, facts, extra))
+			RoadParties._mix_cache = was[0]
+			RoadParties._set_out = was[1]
+			out[0] += int(RealmRng.canonical_json(kept) != RealmRng.canonical_json(anew))
+			out[1] += 1
+			out[2] += anew.size()
+		if plant and i == 20:
+			for k: String in RoadParties._set_out:
+				(RoadParties._set_out[k]["out"] as Array).clear()
+	RoadParties.forget()
+	return out
+
+
 func _run() -> void:
 	var d := RoadLifeMix.doc()
 	_gate("RL0", not d.is_empty() and not RoadLifeMix.kinds(d).is_empty(), "data/surfacing/road_life.json loads with its kinds", str(RoadLifeMix.kinds(d).size()))
@@ -312,6 +348,11 @@ func _run() -> void:
 		RoadParties.parties_on(d, _road("arterial", "valley_like", 250.0), _ctx(3.0 * 1440.0 + 700.0 + float(i), _peace()))
 	var per := float(Time.get_ticks_usec() - t0) / 20.0
 	_gate("RL17", per < 4000.0, "a 250 m road's parties cost %.0f us to work out (headless)" % per)
+	# ---- RL19 what is remembered between two looks is what would be drawn anew: four days on two roads, minute by minute here and hours
+	# apart there, with a war, a fled danger, another market day, a place shut and opened, and once an earlier hour again
+	var apart := _walk(d, false)
+	_pair("RL19", "remembered or drawn anew, the same parties, one by one (%d looks, %d parties)" % [apart[1], apart[2]],
+		int(apart[0]) == 0 and int(apart[2]) > 500, int(_walk(d, true)[0]) == 0)
 	# ---- RL18 every kind reads differently: each has its own pace, size, load or carriage, and every pose is known
 	var sigs: Dictionary = {}
 	var poses_ok := true

@@ -364,6 +364,54 @@ func _on_command_applied(rec: Dictionary) -> void:
 	_queue_toast("trade:" + skill, "trade", line)
 
 
+## The smith asks before six hours are gone (SP S16: one press of E took them, in the evening too). False: no card, the
+## day's shift is worked and the refusal is said as before.
+var _shift_card: InteractionCardPresenter = null
+
+func ask_shift(lv: Node) -> bool:
+	_lv = lv
+	var s := _session(lv)
+	var lessons := ValleySkillLessons.of(s)
+	if s == null or lessons == null or not bool(lessons.bound_check(_slot(lv), "shift")["ok"]):
+		return false
+	if _shift_card == null or not is_instance_valid(_shift_card):
+		_shift_card = InteractionCardPresenter.new()
+		_shift_card.name = "ForgeShiftCard"
+		lv.add_child(_shift_card)
+		_shift_card.choice_selected.connect(_on_shift_choice)
+		_shift_card.dismissed.connect(_on_card_dismissed)
+	_shift_card.bind(lv.get(&"hud_orchestrator"), _slot(lv))
+	var work: Dictionary = ValleySurfaces.WORKPLACES[&"smithy"]
+	var hours := int(work["hours"])
+	var now := ValleyOrientation.visible_minute(lv)
+	var done := posmod(now + hours * 60, 1440)
+	_shift_card.present({
+		"title": "A Shift at the Forge",
+		"subtitle": "The smithy",
+		"body": "\"There's iron to be drawn out, if you've the arms for it. It's %d hours at the bellows and the anvil, and I pay when it's done.\"" % hours,
+		"facts": [
+			{"k": "Now", "v": "%02d:%02d" % [now / 60, now % 60]},
+			{"k": "Done at", "v": "%02d:%02d" % [done / 60, done % 60]},
+			{"k": "Pay", "v": "%s, and more for a skilled hand" % VoiceWords.money(int(work["wage"]))},
+		],
+		"choices": [
+			{"id": "shift_yes", "text": "Work the %d hours" % hours, "hint": "", "enabled": true},
+			{"id": "leave", "text": "Not now", "hint": "", "enabled": true},
+		],
+		"show_hints": true,
+		"realm_material": "forge_iron",
+	})
+	if lv.has_method(&"sync_modal_input_state"):
+		lv.call(&"sync_modal_input_state", true)
+	return true
+
+
+func _on_shift_choice(choice_id: String) -> void:
+	_shift_card.dismiss()
+	if choice_id == "shift_yes" and _lv != null and is_instance_valid(_lv):
+		_lv.call(&"action_forge_shift")
+
+
 # ------------------------------------------------------------------ (d) the drill-master
 
 func open_trainer_card(lv: Node) -> void:

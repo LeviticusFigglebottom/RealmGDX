@@ -226,6 +226,8 @@ static func _sig(spec: Dictionary) -> int:
 
 
 func _y(x: float, z: float) -> float:
+	if is_instance_valid(world) and world.has_method(&"natural_y_at"):       # DG: as the land was made: a body does not sink into the hole somebody dug beside it
+		return float(world.call(&"natural_y_at", x, z))
 	return float(world.call(&"ground_y_at", x, z)) if is_instance_valid(world) and world.has_method(&"ground_y_at") else terrain.height(x, z)
 
 
@@ -248,7 +250,34 @@ func _floor(r: Dictionary) -> float:
 
 
 func _ground_moved(r: Dictionary) -> bool:
-	return absf(_floor(r) - float(r.get("floor", INF))) > MOVED_M
+	if absf(_floor(r) - float(r.get("floor", INF))) > MOVED_M:
+		return true
+	# ... and the land round it: grown from afar its rim lay on a page still to come, read from the plan. Once all of it is there it is read
+	# again, a single time, and grown anew where it differs (CT: after a load the hermit's bank was another than before).
+	if bool(r.get("settled", false)) or not _all_live(r):
+		return false
+	r["settled"] = true
+	var lie: Dictionary = r["lie"]
+	var now := PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
+	var then: PackedFloat32Array = r.get("relief", PackedFloat32Array())
+	for i in now.size():
+		if i >= then.size() or absf(now[i] - then[i]) > 0.001:
+			return true
+	# Its colours too: from afar the woods' floor is not known yet, only that there is ground.
+	return visuals and _tints(r) != (r.get("tint", PackedColorArray()) as PackedColorArray)
+
+
+## Is the ground itself there under all of a body and its bank, not only its plan?
+func _all_live(r: Dictionary) -> bool:
+	if not is_instance_valid(world) or not world.has_method(&"ground_live_at"):
+		return true
+	var lie: Dictionary = r["lie"]
+	var h := PoiBody.half_of(String(r["kind"])) + Vector2.ONE * PoiBody.RELIEF_PAST_M
+	for q: Vector2 in [Vector2.ZERO, h, -h, Vector2(h.x, -h.y), Vector2(-h.x, h.y)]:
+		var w := (lie["mid"] as Vector2) + PoiBody.turn(q, float(lie["yaw"]))
+		if not bool(world.call(&"ground_live_at", w.x, w.y)):
+			return false
+	return true
 
 
 func _start(id: String, spec: Dictionary) -> void:
@@ -257,8 +286,25 @@ func _start(id: String, spec: Dictionary) -> void:
 	r["floor"] = _floor(r)
 	var sig := _sig(spec)
 	spec["relief"] = PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
+	if visuals:
+		spec["tint"] = _tints(r)
+	r["relief"] = spec["relief"]
+	r["tint"] = spec.get("tint", PackedColorArray())
+	r["settled"] = _all_live(r)
 	var out: Array = [{}]
 	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
+
+
+## The colours the country draws its ground in there (none where the world has no such look: Belorgard, a stage).
+func _tints(r: Dictionary) -> PackedColorArray:
+	if not is_instance_valid(world) or not world.has_method(&"ground_mat_at"):
+		return PackedColorArray()
+	var region: Variant = world.get(&"region")
+	var look: RegionBiomeLook = (region as Object).get(&"look") if is_instance_valid(region) else null
+	if not is_instance_valid(look):
+		return PackedColorArray()
+	return PoiBody.tints(String(r["kind"]), r["lie"]["mid"], float(r["lie"]["yaw"]), func(x: float, z: float) -> Color:
+		return look.ground_colour(x, _y(x, z), z, int(world.call(&"ground_mat_at", x, z)) * 4 + 1, false))
 
 
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
@@ -299,7 +345,7 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 	var lie: Dictionary = r["lie"]
 	var mid: Vector2 = lie["mid"]
 	var mats := _mats()
-	var u := build(made, visuals, mats[0], mats[1], PoiBody.seen_m(String(r["kind"])))
+	var u := build(made, visuals, mats[0], mats[1], PoiBody.seen_m(String(r["kind"])), mats[2])
 	var node: Node3D = u["node"]
 	node.name = "Body_%s" % String(r["kind"])
 	add_child(node)
@@ -332,12 +378,12 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 func _mats() -> Array:
 	var ow: Variant = world.get(&"overworld") if is_instance_valid(world) else null
 	if visuals and ow is Object and is_instance_valid(ow):
-		return [(ow as Object).call(&"material"), (ow as Object).call(&"glow_material")]
-	return [null, null]
+		return [(ow as Object).call(&"material"), (ow as Object).call(&"glow_material"), (ow as Object).call(&"tree_material")]
+	return [null, null, null]
 
 
 ## The node of a grown body: near and far mesh, walls, parts, lamps. The studio builds with it too.
-static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float) -> Dictionary:
+static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float, fine: Material = null) -> Dictionary:
 	var node := Node3D.new()
 	var out := {"node": node, "parts": [], "lights": [], "body": null}
 	var body := StaticBody3D.new()
@@ -346,7 +392,7 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 	out["body"] = body
 	_wall(body, made, Transform3D.IDENTITY)
 	if p_visuals:
-		_meshes(node, made, mat, glow, seen)
+		_meshes(node, made, fine if bool(made.get("fine", false)) and fine != null else mat, glow, seen)
 		for what: String in AIR:
 			var at := PackedVector3Array()
 			for h: Dictionary in made["hooks"]:
@@ -354,6 +400,12 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 					at.append(h["pos"])
 			if not at.is_empty():
 				node.add_child(air(what, at, seen))
+		for f: Dictionary in made["flames"]:                    # PoiCanvas.flame: a fire burns, it does not only light (DG)
+			var fl := VoxelFlame.new()
+			fl.size = float(f["size"])
+			fl.position = f["pos"]
+			fl.visibility_range_end = FLAME_M
+			node.add_child(fl)
 		for l: Dictionary in made["lights"]:
 			var om := OmniLight3D.new()
 			om.light_color = l["color"]
@@ -385,6 +437,7 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 
 
 ## What rises there, at the hooks of these names: how high (metres), its shade (less or more than the sky's own light).
+const FLAME_M := 90.0                    # beyond it the light of a fire says enough
 const AIR := {"smoke": [7.0, 0.66], "steam": [4.5, 0.93]}
 const PUFFS := 22
 
@@ -445,6 +498,8 @@ static func _meshes(node: Node3D, made: Dictionary, mat: Material, glow: Materia
 		mi.mesh = m
 		for si in m.get_surface_count():
 			mi.set_surface_override_material(si, glow if m.surface_get_name(si) == "glow" else mat)
+		if bool(made.get("fine", false)):
+			mi.set_instance_shader_parameter(&"tree_like", 2.0)      # nature's own pieces: the woods' material, no crown to cut
 		if w == "mesh":
 			mi.visibility_range_end = NEAR_M
 			mi.visibility_range_end_margin = FADE_M

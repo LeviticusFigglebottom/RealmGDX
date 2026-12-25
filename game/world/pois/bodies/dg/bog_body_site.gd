@@ -6,21 +6,23 @@ extends RefCounted
 ## them, one half out of the peat. Tended: he is covered and there is a light. Robbed: holes round him, the cord is cut.
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
+const Own := preload("res://world/pois/bodies/dg/dg_own_a.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	var plan := c.rint(0, 2)
-	var hw := c.rrange(3.0, 3.8) if plan != 1 else c.rrange(4.4, 5.2)
-	var back := c.rrange(-4.6, -3.8) if plan != 1 else c.rrange(-3.6, -3.0)
+	var hw := c.rrange(2.8, 4.0) if plan != 1 else c.rrange(4.2, 5.6)
+	var back := c.rrange(-5.0, -3.6) if plan != 1 else c.rrange(-3.8, -2.8)
 	var hv := 1.0 if c.r01() < 0.4 else 1.5
 	var sd := c.seed_v
+	var rimw := Vector4(c.rrange(0.6, 1.0), c.rrange(0.6, 1.0), c.rrange(6.2, 8.4), c.rrange(1.6, 5.6))      # how far the bank reaches: left, right, back, front
 	D.land(c, Rect2(-9.5, -8.5, 19.0, 15.0), func(x: float, z: float) -> float:
 		var out := maxf(absf(x) - hw, back - z)                # how far into the bank
 		if out <= 0.0:
 			return 0.0
 		var n := (VoxelVolume.value_noise(x * 0.4 + 20.0, z * 0.4 + 20.0, sd) - 0.5) * 1.6
-		var rim := minf(minf(9.2 - absf(x) + n, z + 8.3 + n), 5.4 - z + n)
+		var rim := minf(minf(9.2 * (rimw.x if x < 0.0 else rimw.y) - absf(x) + n, z + rimw.z + n), rimw.w - z + n)
 		var y := hv
 		if plan == 2 and x * side > 0.0 and out < 1.5:
 			y = 0.5
@@ -37,14 +39,17 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_man(c, i, k, g + 2, D.used(spec, "tended"), D.used(spec, "robbed"))
 	_awning(c, at)
 	# The old ones along the rim.
-	var n2 := c.rint(3, 5)
+	var n2 := c.rint(3, 6)
 	for q in n2:
 		var x2 := (float(q) - float(n2 - 1) * 0.5) * (2.0 * hw + 2.4) / float(n2 - 1)
 		var z2 := back - 1.1 - c.rrange(0.0, 0.8) if absf(x2) < hw else back + c.rrange(0.4, 1.6)
 		_idol(c, x2, z2, c.rrange(2.3, 3.4) * (0.55 if q == 0 else 1.0), q, D.used(spec, "read"))
-	for q2 in 3:
-		_stack(c, side * (hw + 1.6 + float(q2 % 2) * 1.8), 0.9 + float(q2) * 1.5)
-	_stack(c, -side * (hw + 1.9), 2.2)
+	for q2 in c.rint(1, 6):
+		var sd2 := side if c.h(q2, 81) < 0.6 else -side
+		var sp2 := Vector2(sd2 * (hw + 1.4 + c.r01() * 2.2), c.rrange(-1.5, 4.4))
+		if c.is_free(sp2.x, sp2.y, 0.8, 0.8):
+			_stack(c, sp2.x, sp2.y)
+			c.take(sp2.x, sp2.y, 0.8, 0.8)
 	# Two spades, one stuck upright where the digger let go of it.
 	var sx := c.vi(side * 1.5)
 	var sk := c.vk(back + 2.9)
@@ -62,6 +67,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.hook(c, "dig", side * 2.0, 5.6)
 	D.hook(c, "act:read", -side * 1.4, 3.0, 0.0, -PI * 0.5 * side)
 	_idol(c, -side * 2.4, 3.2, 2.5, 9, D.used(spec, "read"))
+	Own.pick(c, ["masks", "wheel", "lamp", "ring", "cage", "bell", "tree"], (side if c.r01() < 0.5 else -side) * c.rrange(5.4, 8.0), c.rrange(5.6, 7.2))
+	Own.about(c, Vector2.ZERO, Vector2(7.0, 6.0), Vector2(8.6, 7.8), c.rint(1, 5), PackedVector2Array([Vector2(0.0, 9.0), Vector2(0.0, 0.0), Vector2(side * 2.0, 5.6), Vector2(-side * 1.4, 3.0)]), 1.5)
 	D.crows(c, 0.0, back - 1.2, 1, hw)
 
 
@@ -105,6 +112,11 @@ static func _man(c: PoiCanvas, i: int, k: int, y: int, covered: bool, robbed: bo
 
 static func _awning(c: PoiCanvas, at: Vector2) -> void:
 	var tops: Array[Vector3] = []
+	# The diggers' lantern, on the front pole.
+	var li := c.vi(at.x + 1.9)
+	var lk := c.vk(at.y + 1.1) + 1
+	c.fill("lamp", li, c.ground_m(at.x, at.y) + 13, lk, li + 1, c.ground_m(at.x, at.y) + 15, lk + 1)
+	c.lamp_light("lamp", c.at_m(li, c.ground_m(at.x, at.y) + 14, lk + 4), 0.9, 7.0)
 	for e: Vector2 in [Vector2(-1.9, -1.0), Vector2(1.9, -1.0), Vector2(1.9, 1.1), Vector2(-1.9, 1.1)]:
 		var i := c.vi(at.x + e.x)
 		var k := c.vk(at.y + e.y)

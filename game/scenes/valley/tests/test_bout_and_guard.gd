@@ -206,14 +206,27 @@ func _bouts() -> void:
 	_ok("BT3", not bool(_aldric()["spar_active"]) and String(_aldric()["state"]) == "parted", "the clock ends a bout nobody has won")
 	await _phys(int(60 * ValleyCombatEncounters.PARTED_S) + 10)
 	ce.start_sparring_duel()
-	lv.world.teleport_player(a, (_aldric()["pos"] as Vector3) + Vector3(0.0, 1.0, 60.0))
+	# He walks off thirty metres and stands there, as a man does who wants the smith. Ser Aldric comes after him.
+	var from: Vector3 = _aldric()["pos"]
+	var way := Vector3(-from.x, 0.0, -from.z).normalized()             # toward the green
+	if a.global_position.distance_to(from) > 4.0:
+		lv.world.teleport_player(a, from + way * 1.5 + Vector3.UP * 0.1)
+	var gone := 0.0
 	var t := 0
-	while bool(_aldric()["spar_active"]) and t < 60 * 20:
+	var nearest := INF
+	while bool(_aldric()["spar_active"]) and t < 60 * 40:
 		await physics_frame
 		t += 1
-		if ce._flat_dist(_aldric()["pos"], a.global_position) < 40.0:
-			lv.world.teleport_player(a, (_aldric()["pos"] as Vector3) + Vector3(0.0, 1.0, 60.0))
-	_ok("BT3", not bool(_aldric()["spar_active"]), "he walked away: over after %.0f s" % (t / 60.0))
+		if gone < 30.0:
+			gone += 3.0 / 60.0
+			var q := from + way * (1.5 + gone)
+			a.global_position = Vector3(q.x, float(lv.world.ground_y_at(q.x, q.z)) + 0.05, q.z)
+		else:
+			nearest = minf(nearest, ce._flat_dist(_aldric()["pos"], a.global_position))
+		a.vitals.hp = a.vitals.max_hp
+	_ok("BT3", not bool(_aldric()["spar_active"]) and t < 60 * 30, "he walked thirty metres off: over after %.0f s, with Ser Aldric %.0f m behind him (measured from him, nobody ever left)" % [t / 60.0, nearest])
+	await _phys(5)
+	_ok("BT3", ValleyKeyGate.fight_on(lv) != &"bout" and ValleyKeyGate.fight_keeps(lv, {"kind": "talk"}), "and the town's keys are his again")
 
 
 ## BLOWS of BLOW on the raised guard, one at a time with the wind back: {lost, stamina, results}.
