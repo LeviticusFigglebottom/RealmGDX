@@ -1174,6 +1174,8 @@ func poll(dt: float) -> void:
 	_state(&"crouch", {"on": false if swimming else crouch_active})
 	if actor.swim_controller != null and (swimming or actor.in_water):
 		var swim_v := float(_pressed(&"jump")) - float(crouch_active)
+		if actor.swim_vertical != swim_v:
+			_sent.erase(&"swim")               # (put somewhere else, he had forgotten what is held)
 		_state(&"swim", {"vertical": swim_v})
 	elif actor.swim_controller != null and _sent.has(&"swim") and float((_sent[&"swim"] as Dictionary).get("vertical", 0.0)) != 0.0:
 		_state(&"swim", {"vertical": 0.0})

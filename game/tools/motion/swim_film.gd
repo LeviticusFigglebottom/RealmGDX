@@ -11,6 +11,7 @@ var _a: RigActor
 var _pc: PlayerController
 var _out := ""
 var _only := ""
+var _bare := false              # `bare`: nothing strapped over his cloak
 var _eyes: PackedStringArray = ["side", "fp"]
 var _start := Vector2(-71.0, 16.0)
 var _way := Vector2(0.0, 1.0)
@@ -22,6 +23,8 @@ func _initialize() -> void:
 			_out = a.substr(4)
 		elif a.begins_with("only="):
 			_only = a.substr(5)
+		elif a == "bare":
+			_bare = true
 		elif a.begins_with("eyes="):
 			_eyes = a.substr(5).split(",")
 	_run.call_deferred()
@@ -139,6 +142,12 @@ func _clip(clip: String, eye: String) -> void:
 		for i in 90:
 			await process_frame
 		print("  in his hands: %s and %s" % [_a.rig.held(&"weapon_r"), _a.rig.held(&"weapon_l")])
+	if _bare:
+		for socket: StringName in _a.rig.OVER_CLOAK:
+			var on := _a.rig.sockets.get(socket) as Node3D
+			for c in (on.get_children() if on != null else []):
+				on.remove_child(c)
+				c.queue_free()
 	_a.vitals.stamina = _a.vitals.max_stamina
 	_hour(12.5)
 	_a.face_yaw = atan2(way.x, way.y)

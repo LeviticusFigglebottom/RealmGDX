@@ -107,6 +107,7 @@ func _way(a: RigActor, secs: float, sprint := false) -> Dictionary:
 	var sum := 0.0
 	var n := 0
 	for i in int(secs * 60.0):
+		(_swim._npc_states[SwimController.actor_key(a.slot, a.actor_id)] as Dictionary)["breath"] = 100.0      # (his stroke is asked about: in plate he goes under, and choking he has none)
 		await _tick(a)
 		var v := Vector2(a.velocity.x, a.velocity.z).length()
 		if i > 75:                                     # (he has had a second to lie down in)
@@ -149,13 +150,11 @@ func _run() -> void:
 			worst = maxf(worst, _lie(still))
 			face = minf(face, (still.rig.bones[&"head"] as Node3D).global_position.y - WATER)
 	_ok("SP2", worst < 25.0 and face > 0.02, "still, %.0f degrees from upright at most, the head's joint %.2f m over the water at least" % [worst, face])
-	# Out of wind he is seen to be: lower in the water than when he is fresh, and with no breath left lower again, yet his
-	# head comes up each time. Planted: a fresh one measured the same way passes for neither.
+	# Out of wind he is seen to be: lower in the water than when he is fresh, yet his head comes up each time (what comes
+	# after it is SP14). Planted: a fresh one measured the same way passes for neither.
 	var fresh := await _afloat(still, &"")
 	var tired := await _afloat(still, &"spent")
-	var gone := await _afloat(still, &"drown")
-	_ok("SP12", tired.x < fresh.x - LOWER and gone.x < tired.x - LOWER and tired.y > 0.0 and gone.y > -0.12,
-		"the head's joint over the water, lowest and highest: fresh %.2f %.2f, tired %.2f %.2f, no breath %.2f %.2f" % [fresh.x, fresh.y, tired.x, tired.y, gone.x, gone.y])
+	_ok("SP12", tired.x < fresh.x - LOWER and tired.y > 0.0, "the head's joint over the water, lowest and highest: fresh %.2f %.2f, tired %.2f %.2f" % [fresh.x, fresh.y, tired.x, tired.y])
 	var again := await _afloat(still, &"")
 	_ok("SP12", again.x > fresh.x - LOWER, "planted, rested again he is not taken for tired (%.2f)" % again.x)
 
@@ -277,39 +276,38 @@ func _run() -> void:
 
 	# A player whose wind is gone goes under and comes up, deeper and slower each time, and then sinks. One who has wind does not,
 	# and one who lacked only air is over it again once he is up.
-	for row: Array in [["out of wind", 0.0, true], ["out of wind, in plate", 14.0, true], ["planted, with wind left", 0.0, false]]:
+	for row: Array in [["out of wind", 0.0, true], ["out of wind, in mail", 14.0, true], ["planted, with wind left", 0.0, false]]:
 		var b := _man(Vector3(0, WATER - 1.07, -20))
 		b.slot = 1
 		_swim.ensure_slot(1)
 		(_swim._states[1] as Dictionary)["fight"] = 0.0
 		_swim.set_armour_mass(1, row[1])
-		var ups: Array[float] = []                # when his mouth was highest, and how high
+		var ups: Array[float] = []                # each time under and up: when it began, how high his head came and how deep it went
 		var highs: Array[float] = []
 		var lows: Array[float] = []
 		var gone_at := INF
 		var deepest := 0.0
-		var y1 := 0.0
-		var y2 := 0.0
 		for i in 1200:
 			b.vitals.stamina = 0.0 if row[2] else 60.0
 			b.vitals.winded = 0.0
 			await _tick(b)
 			var y := (b.rig.bones[&"head"] as Node3D).global_position.y - WATER
-			if gone_at == INF and i > 150:
-				if y1 > y2 and y1 >= y:
+			if gone_at == INF and _swim.fight_of(1) > 0.0:
+				var n := int(float((_swim._states[1] as Dictionary)["lunge"]))
+				if n >= ups.size() + 1:
 					ups.append(float(i) * DT)
-					highs.append(y1)
-				if y1 < y2 and y1 <= y:
-					lows.append(y1)
-			y2 = y1
-			y1 = y
+					highs.append(-9.0)
+					lows.append(9.0)
+				if n > 0:
+					highs[-1] = maxf(highs[-1], y)
+					lows[-1] = minf(lows[-1], y)
 			if gone_at == INF and _swim.fight_of(1) >= 1.0:
 				gone_at = float(i) * DT
 			if gone_at < INF:
 				deepest = minf(deepest, y)
 		if row[2]:
-			_ok("SP14", gone_at > 5.0 and gone_at < 14.0 and ups.size() >= 3 and ups[-1] - ups[-2] > (ups[1] - ups[0]) * 1.1 and highs[0] > -0.12 and lows[-1] < lows[0] - 0.08 and deepest < -1.0,
-				"%s: gone after %.1f s; up at %s, head's joint at %s, between them %s; then down to %.2f" % [row[0], gone_at, ups.map(func(v: float) -> String: return "%.1f" % v), highs.map(func(v: float) -> String: return "%.2f" % v), lows.map(func(v: float) -> String: return "%.2f" % v), deepest])
+			_ok("SP14", gone_at > 5.0 and gone_at < 14.0 and ups.size() >= 3 and ups[-1] - ups[-2] > (ups[1] - ups[0]) * 1.1 and highs[0] > -0.12 and highs[-2] > -0.3 and lows[-2] < lows[0] - 0.08 and lows[-2] < tired.x - LOWER and deepest < -1.0,
+				"%s: gone after %.1f s; each time from %s s, his head's joint up to %s and down to %s; then down to %.2f" % [row[0], gone_at, ups.map(func(v: float) -> String: return "%.1f" % v), highs.map(func(v: float) -> String: return "%.2f" % v), lows.map(func(v: float) -> String: return "%.2f" % v), deepest])
 		else:
 			_ok("SP14", gone_at == INF and _swim.fight_of(1) == 0.0, "%s: he swims on (%.2f)" % [row[0], _swim.fight_of(1)])
 			var st := _swim._states[1] as Dictionary

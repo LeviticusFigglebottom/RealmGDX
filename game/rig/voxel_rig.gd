@@ -1016,8 +1016,8 @@ func _cloak_afloat(dt: float) -> void:
 			_hem_v = _hem_v.lerp(hem_to, drag)
 			var was1 := _hip_p
 			var was2 := _hem_p
-			_hip_p = _cloak_kept(_hip_p + _hip_v * h, a, upper, hip0, out, 0.03, down, 0.97 if _pinned else 0.2)
-			_hem_p = _cloak_kept(_hem_p + _hem_v * h, _hip_p, lower, hem0, out, 0.04, (_hip_p - a).normalized(), 0.25 if _pinned else -0.1)
+			_hip_p = _cloak_kept(_hip_p + _hip_v * h, a, upper, hip0, out, lerpf(0.04, 0.10, going), down, 0.97 if _pinned else 0.2)
+			_hem_p = _cloak_kept(_hem_p + _hem_v * h, _hip_p, lower, hem0, out, lerpf(0.04, 0.07, going), (_hip_p - a).normalized(), 0.25 if _pinned else -0.1)
 			_hip_v = ((_hip_p - was1) / h).limit_length(4.0)
 			_hem_v = ((_hem_p - was2) / h).limit_length(4.0)
 	var inv := x.affine_inverse()
@@ -1026,7 +1026,7 @@ func _cloak_afloat(dt: float) -> void:
 	# in the water it spreads, and drawn out by his way it is no longer a bell
 	var across := (tip - at).cross(free).normalized()
 	var spread := lerpf(0.34, 0.16, going)
-	var flat := 0.55 * going
+	var flat := 0.3 * going
 	var wide := Basis.IDENTITY
 	for i in 3:
 		var e := Vector3.ZERO
@@ -1045,10 +1045,10 @@ func _cloak_afloat(dt: float) -> void:
 ## a cosine of `least` (cloth gathered at a neck does not fold back over it), and under the water's face.
 func _cloak_kept(p: Vector3, from: Vector3, long: float, home: Vector3, out: Vector3, off: float, along: Vector3, least: float) -> Vector3:
 	for _i in 2:
-		var stands := (p - home).dot(out)
-		p += out * (maxf(stands, off) - stands)
 		if is_finite(cloth_roof) and from.y < cloth_roof + long:
-			p.y = minf(p.y, cloth_roof - 0.03)
+			p.y = minf(p.y, cloth_roof - 0.02)
+		var stands := (p - home).dot(out)              # (the water's face gives way to his back: what is over it lies there)
+		p += out * (maxf(stands, off) - stands)
 		var d := (p - from).normalized()
 		var goes := d.dot(along)
 		if goes < least:

@@ -165,14 +165,17 @@ func _drown(lv: LivingValley, vw: ValleyWater, slot: int) -> void:
 	var min0 := ValleyOrientation.visible_minute(lv)
 	Input.action_press(&"crouch")
 	var t := 0.0
+	var how: Array[String] = []
 	while t < 25.0 and not a.is_down():
 		await _seconds(0.25)
 		t += 0.25
-		if OS.has_environment("DROWN_TRACE") and fmod(t, 0.5) == 0.0:
+		if fmod(t, 0.5) == 0.0:
 			var st: Dictionary = lv.session.swim.state_of(slot)
-			print("    drown %.1f s: %s, water %.2f, ground %.2f, air %s under %s, hp %.1f, swims %s climbs %s crouched %s" % [t, str(a.global_position.snapped(Vector3.ONE * 0.01)), lv.world.query_water_y(a.global_position),
-				lv.world.ground_y_at(a.global_position.x, a.global_position.z), str(st.get("breath")), str(st.get("head_under")), a.vitals.hp, a.is_swimming, a.climbing(), a.crouched])
+			how.append("    drown %.1f s: %s, water %.2f, ground %.2f, air %.0f under %s, hp %.1f, swims %s climbs %s crouched %s, keys %s down %.1f paused %s gone %.2f" % [t, str(a.global_position.snapped(Vector3.ONE * 0.01)), lv.world.query_water_y(a.global_position),
+				lv.world.ground_y_at(a.global_position.x, a.global_position.z), float(st.get("breath", -1.0)), str(st.get("head_under")), a.vitals.hp, a.is_swimming, a.climbing(), a.crouched, Input.is_action_pressed(&"crouch"), a.swim_vertical, paused, lv.session.swim.fight_of(slot)])
 	Input.action_release(&"crouch")
+	if not a.is_down():
+		print("\n".join(how))
 	_ok("DROWN", "held under past his breath the water beats him: down, not dead", a.is_down() and not a.dead, "after %.1f s, hp %.1f" % [t, a.vitals.hp])
 	t = 0.0
 	while t < 30.0 and (a.is_down() or String(lv.last_defeat.get("victor", "")) != "water"):
