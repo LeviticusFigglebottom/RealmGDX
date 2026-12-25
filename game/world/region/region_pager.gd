@@ -302,6 +302,8 @@ const VIEW_STEP_M := 12.0
 const VIEW_CELL_M := 12.0
 var _open_from := {}                   # SiteRun -> whether the land leaves the line to it free, from _open_eye
 var _open_eye := Vector3.INF
+var awaited_first := true              # false: the ground under what the card waits for comes in the order of its distance, the last of all (tests: the planted fault)
+var _awaited := {}                     # Block -> true: a place stands on it that a held arrival waits for (_note_awaited)
 var shy := true                        # false: what an arrival did not wait for comes when it is ready, before his eyes or not (tests: the planted fault)
 var _late := {}                        # pages an arrival was let go without: their silhouettes were behind him or a hill
 var _late_steps: Array = []            # [step, what it brings (SiteRun or page)]: ready, and waiting until he looks elsewhere
@@ -962,6 +964,13 @@ func _soon(r: Rect2) -> float:
 	return d
 
 
+## How soon a block's ground is needed. What a held arrival waits for stands on ground near him, or on ground far off that he
+## sees: that comes straight after the near ground, for the card goes up when the last of it is there.
+func _block_soon(b: Block) -> float:
+	var d := _soon(b.rect)
+	return minf(d, HOUSES_WHOLE_M) if _awaited.has(b) else d
+
+
 func _want_pages(focus: Array[Vector3]) -> void:
 	for k in range(_drop_tasks.size() - 1, -1, -1):
 		if WorkerThreadPool.is_task_completed(_drop_tasks[k]):
@@ -1153,7 +1162,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 			d = -1.0                         # someone is held over this block: before every other
 		owed = owed or (b.state == IDLE and d < load_m and b.failed < TRIES)      # one that failed for good keeps nobody waiting
 		if b.state == IDLE and b.page.ready and d < load_m and b.failed < TRIES:
-			var soon := d if d < 0.0 else _soon(b.rect)
+			var soon := d if d < 0.0 else _block_soon(b)
 			if soon < best_d:
 				best = b
 				best_d = soon
@@ -1287,7 +1296,7 @@ func _next_block() -> Block:
 				if _release == null:
 					_release = b
 				continue
-			var d := _soon(b.rect)
+			var d := _block_soon(b)
 			if d < _ground_d:
 				_ground = b
 				_ground_d = d
@@ -2068,6 +2077,7 @@ func _wanted_keys(focus: Array[Vector3], first: Array[Vector3]) -> Dictionary:
 		_want_ahead(need, ds)
 	_by_need = site_runs.duplicate()
 	var seen := _pages_in_view()
+	_note_awaited(seen)
 	if not seen.is_empty():                # first what he will see, then the rest by its distance
 		for run4: SiteRun in ds:
 			if not seen.has(run4.block.page.id):
@@ -2230,6 +2240,20 @@ func _pages_in_view() -> Dictionary:
 			if run.state != LIVE and not out.has(run.block.page.id) and _distance(run.rect, here) <= load_m and _in_view(run, v):
 				out[run.block.page.id] = true
 	return out
+
+
+## The blocks of the places a held arrival waits for (houses_stand): those of `seen`, the pages in his view, that have no silhouette.
+func _note_awaited(seen: Dictionary) -> void:
+	_awaited.clear()
+	if not awaited_first or not visuals:
+		return
+	for p in _first:
+		var v := _view_at(p)
+		var here: Array[Vector3] = [p]
+		for run in site_runs:
+			var page := run.block.page.id
+			if run.state != LIVE and seen.has(page) and not far_sites.has(page) and _distance(run.rect, here) <= load_m and _in_view(run, v):
+				_awaited[run.block] = true
 
 
 ## Whether `run` must not come to stand now: an arrival did not wait for it, and he has turned to where it will be. It comes as
