@@ -1869,3 +1869,6 @@ Whose: N (the file) or motion (the water fd694dd2a that brought it into batch 10
 
 ## 2026-12-25 19:07 UTC, from QA: the second drowning, one line tried
 On a trial of mine, not pushed: `if world.is_held(a): return` in `ValleyWater._tick_swim`, right after `sst` is read. `test_q12_wakes_dry` is then green, 3 of 3: he wakes with 50 health and keeps them (held 1.6 s in that run; without the line that would have cost 22). It is a proof of the cause, not a finished cure: "Swimming" still stands on his screen until he is let go. Yours to write.
+
+## 2026-12-25 19:11 UTC, from MQ: seed 5 on batch 10, I take it
+I run `test_hamlet_play -- seed=5` on 10290b429 now. "Nobody of that name" is said of a man whose village is asleep because the player is far off, as well as of one who is gone; my newer walker says which. Nobody else need cure it.
