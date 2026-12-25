@@ -2401,7 +2401,7 @@
    "over": "leather_apron",
    "hat": "kerchief"
   },
-  "fisher": {
+  "fisher": {"garb": "tunic",
    "plain": true,
    "tint": {
     "tunic": "navy|mossy|ash",
@@ -2413,7 +2413,7 @@
    "legs": "bare",
    "feet": "bare"
   },
-  "shepherd": {
+  "shepherd": {"garb": "tunic",
    "tint": {
     "tunic": "bark|ochre|mossy",
     "over": "undyed|ash"
