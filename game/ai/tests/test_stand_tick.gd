@@ -3,11 +3,29 @@ extends SceneTree
 ##   ST1  whoever stands beside it sees it in every frame to the last bit as when it was posed by encounter_tick
 ##   ST2  behind his back, and a mile off, it is posed a few times a second only, and no time is lost: its clocks stay together
 ##   ST3  he turns to it: in that same frame it stands as the one that was posed all along
+##   ST4  the levy's line on the muster field, beside its banner: in every frame it stands to the last bit as the same line posed in every frame
 ## Planted (-- --planted): the time between two poses is thrown away; ST2 must fail.
 ## Run: godot --headless --path game --script res://ai/tests/test_stand_tick.gd
 
 const DT := 1.0 / 60.0
 var _fails := 0
+
+
+class Now extends RefCounted:
+	func get_tick() -> int:
+		return 7
+
+
+class Journey extends RefCounted:
+	var chronicle := Now.new()
+	var realm_watch: RefCounted = null
+
+
+class Host extends Node3D:
+	var session := Journey.new()
+	var player_actor: Node3D = null
+	var local_slot := 0
+	var _in_dungeon := false
 
 
 func _initialize() -> void:
@@ -72,5 +90,38 @@ func _run() -> void:
 	men[1].stand_tick(DT)
 	var off := _apart(men[0], men[1])
 	_check(men[1].stood == stood + 1 and off < 0.05, "ST3 turned to: posed in that frame, %.4f rad from the one posed all along" % off)
+	await _levies(cam)
 	print("STAND TICK: %s" % ("PASS" if _fails == 0 else "FAIL (%d)" % _fails))
 	quit(_fails)
+
+
+## The line a company is mustered into, twice: one as the field ticks it, one posed in every frame.
+func _levies(cam: Camera3D) -> void:
+	var lines: Array[ValleyMusterField] = []
+	for i in 2:
+		var h := Host.new()
+		root.add_child(h)
+		var f := ValleyMusterField.new()
+		f.host = h
+		f.auto_tick = false
+		h.add_child(f)
+		f._field_pos = Vector3.ZERO
+		f._host_row = {"id": 3, "troops": 600, "name": "", "leader": "", "realm_name": "the realm"}
+		f._last_tick = 7                       # the same day: the host is still out
+		f._acc = -1.0e6
+		f._build_line(3)
+		lines.append(f)
+	cam.look_at_from_position(Vector3(0, 1.7, 5), Vector3(0, 1.2, -4))
+	await process_frame
+	var n := lines[0].levy_bodies.size()
+	var otherwise := 0
+	for i in 240:
+		lines[0].tick(DT)
+		for k in n:
+			var a: EncounterActor = lines[1].levy_bodies[k]
+			a.targets = []
+			a.move_speed_now = 0.0
+			a.encounter_tick(DT)
+			otherwise += int(_pose_of(lines[0].levy_bodies[k]) != _pose_of(a))
+	var stood: int = (lines[0].levy_bodies[0] as EncounterActor).stood
+	_check(n >= 4 and otherwise == 0 and stood == 240, "ST4 the levy's %d men beside him: posed in %d of 240 frames, otherwise %d times" % [n, stood, otherwise])
