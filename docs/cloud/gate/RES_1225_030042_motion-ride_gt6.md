@@ -6,6 +6,8 @@ taken by GT6: suites test_data_packs, test_sk_finesse_keys, 03:08 UTC. **What is
 
 **test_data_packs, 567 of 572, one cause and no fault of the game:** the five red rows are all `parity.*.doc.ai/mounts.json`, 13249 against 12137 characters. The branch has added to `data/ai/mounts.json`, and `tools/mod_lint/tests/fixtures/expected.json`, which the game and mod_lint are compared by, was written before that. It wants writing anew (as with the people's `trouble` lines on 23 December).
 
+**test_sk_finesse_keys, 8 of 9: the test's margin, not the skill.** FINK6 wants "Easy on Her" (riding_1b) to save at least 1.0 of her wind a second at the gallop. The skill still takes its 20 % off, 1.60 instead of 2.00, but the gallop costs 2.0 in this branch's `data/ai/mounts.json` where it cost 8.0 when the suite was last green (c6f5dee3), so 20 % is 0.4 now. Cure: ask for the share (0.8), not for a whole point. For the lane and SK to weigh: with so cheap a gallop the skill gives the player little.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_data_packs | 8822956c | **FAIL** rc=1 | 132 | 3.0 | 0 |
