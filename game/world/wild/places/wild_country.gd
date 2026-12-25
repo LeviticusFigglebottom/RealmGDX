@@ -80,6 +80,20 @@ class RegionTerrain extends CountryTerrain:
 		return clampf(h, o[RegionDesign.O_BED] - off, o[RegionDesign.O_BED] + off)
 	func road_edge(x: float, z: float) -> float:
 		return (d.call(&"_query_road_info", x, z) as Vector2).x
+	var _lines: Array = []
+	func road_way(at: Vector2) -> Vector2:
+		if _lines.is_empty():
+			_lines = roads()
+		var best := INF
+		var to := Vector2.ZERO
+		for rd: Dictionary in _lines:
+			var pts: PackedVector2Array = rd["points"]
+			for i in range(1, pts.size()):
+				var q := Geometry2D.get_closest_point_to_segment(at, pts[i - 1], pts[i])
+				if q.distance_squared_to(at) < best:
+					best = q.distance_squared_to(at)
+					to = q - at
+		return to.normalized()
 	func river_edge(x: float, z: float) -> float:
 		return (d.call(&"_query_river_info", x, z) as Vector2).x
 	func building_clear(x: float, z: float) -> bool:
