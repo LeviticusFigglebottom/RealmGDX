@@ -19,7 +19,7 @@ while True:
         if rc is None: continue
         try: os.killpg(pid,signal.SIGKILL)
         except ProcessLookupError: pass
-        j['fh'].close(); txt=open(j['log'],errors='replace').read()
+        j['fh'].close(); txt=open(j['log'],errors='replace').read() if os.path.exists(j['log']) else ''
         v='PASS' if rc==0 else ('guard' if cut else ('killed (memory?)' if rc in(-9,137) else 'red'))
         d=dict(name=j['name'],verdict=v,rc=rc,sec=round(el),peak=round(j['peak'],1),se=txt.count('SCRIPT ERROR'),leak='leaked at exit' in txt,beside=j['beside'],end=time.strftime('%H:%M',time.gmtime()))
         json.dump(d,open(j['log'][:-4]+'.json','w')); shutil.rmtree(j['xdg'],ignore_errors=True)

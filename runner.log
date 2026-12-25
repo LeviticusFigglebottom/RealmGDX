@@ -410,3 +410,20 @@
 04:09:33 1225_040651_motion-ride_gt3 {'name': 'test_ride_pose', 'verdict': 'red', 'rc': 1, 'sec': 39, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 1, 'end': '04:09'}
 04:12:50 1225_023946_look_gt3 {'name': 'test_region_far', 'verdict': 'PASS', 'rc': 0, 'sec': 284, 'peak': 5.4, 'se': 0, 'leak': False, 'beside': 0, 'end': '04:12'}
 04:13:30 1225_040651_motion-ride_gt3 {'name': 'test_ride_pose.run2_traced', 'verdict': 'red', 'rc': 1, 'sec': 39, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:13'}
+04:16:06 1225_041217_creatures_gt3 {'name': 'test_beast_places', 'verdict': 'PASS', 'rc': 0, 'sec': 66, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:16'}
+04:18:06 1225_041217_creatures_gt3 {'name': 'test_place_bodies_lane_cr', 'verdict': 'red', 'rc': 1, 'sec': 119, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:18'}
+04:18:22 1225_040651_motion-ride_gt3 {'name': 'test_we_horse_keys', 'verdict': 'red', 'rc': 2, 'sec': 332, 'peak': 4.0, 'se': 0, 'leak': True, 'beside': 1, 'end': '04:18'}
+04:18:52 1225_041217_creatures_gt3 {'name': 'test_beast_lairs', 'verdict': 'PASS', 'rc': 0, 'sec': 45, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:18'}
+04:19:25 1225_041217_creatures_gt3 {'name': 'test_place_bodies_walk_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 62, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:19'}
+04:21:18 1225_040651_motion-ride_gt3 {'name': 'test_whistle_town', 'verdict': 'red', 'rc': -15, 'sec': 705, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 1, 'end': '04:21'}
+04:23:55 1225_042014_weapons-slopesP1_gt3 {'name': 'test_post_rail', 'verdict': 'red', 'rc': 1, 'sec': 73, 'peak': 2.8, 'se': 65, 'leak': False, 'beside': 1, 'end': '04:23'}
+04:24:01 1225_042014_weapons-slopesP1_gt3 {'name': 'test_river_fall', 'verdict': 'PASS', 'rc': 0, 'sec': 77, 'peak': 2.9, 'se': 67, 'leak': False, 'beside': 2, 'end': '04:24'}
+Traceback (most recent call last):
+  File "/home/user/w/runner.py", line 22, in <module>
+    j['fh'].close(); txt=open(j['log'],errors='replace').read()
+                         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_042014_weapons-slopesP1_gt3/test_old_jetty.log'
+04:26:18 1225_042014_weapons-slopesP1_gt3 {'name': 'test_post_rail', 'verdict': 'red', 'rc': 1, 'sec': 43, 'peak': 3.3, 'se': 0, 'leak': False, 'beside': 1, 'end': '04:26'}
+04:27:36 1225_042014_weapons-slopesP1_gt3 {'name': 'test_river_fall', 'verdict': 'PASS', 'rc': 0, 'sec': 77, 'peak': 3.4, 'se': 0, 'leak': False, 'beside': 1, 'end': '04:27'}
+04:27:48 1225_042014_weapons-slopesP1_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 134, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 0, 'end': '04:27'}
+04:28:52 1225_042014_weapons-slopesP1_gt3 {'name': 'test_settlement_dress', 'verdict': 'PASS', 'rc': 0, 'sec': 75, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:28'}

@@ -307,5 +307,9 @@
  "1225_041217_creatures_gt3": {
   "branch": "claude/prod-creatures-bodies",
   "commit": "f36351e50"
+ },
+ "1225_042014_weapons-slopesP1_gt3": {
+  "branch": "claude/prod-living-waters",
+  "commit": "857a8862b"
  }
 }
