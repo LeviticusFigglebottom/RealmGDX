@@ -30,7 +30,7 @@ test_toll_takers_strike and test_wild_places_change (4d04747b): the runner was r
 **test_onward_villages is red almost throughout with the country on, and it tests something the country has replaced.** It plays the trip that builds the valley anew as another town (`AwayTown`), by the developer's switch `rebuild_trips`. With the country on `roads_shut()` is empty (VW12: "today the roads are shut" is no longer so) and a trip leads to a real town in the same world (valley_road_travel.gd, `w.region != null`). So nothing is rebuilt: the home town's people are still in the list (VW2, VW6), there is no elder of an away town and no trouble of its (VW3, VW5, VW8), and the arrival card has no words of ValleyVillages (VW1: "Halafell (, rich)").
 - Then a script error, line 450 (`hungry["towns"][tk]`, the away town's key is ""), after which the suite never ends; stopped after 17 minutes.
 - For the lane: pin the suite to REALM_REGION=0, or ask it of the country's own towns. **For the lead: Y's towns with their elders and troubles (ValleyVillages) hang on the rebuilt trip alone, so with the country on nobody meets them.** Read off the code and this log, not played by hand.
-- A run with REALM_REGION=0 follows.
+- With REALM_REGION=0 the suite is green, so it is the switch and nothing else.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
