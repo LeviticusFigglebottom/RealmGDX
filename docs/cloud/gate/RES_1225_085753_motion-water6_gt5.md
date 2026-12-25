@@ -25,3 +25,6 @@
 ```
 
 ```
+
+## Notes
+- test_n_water_e2e is green; it prints no line that starts with 'drown ' on ec26c75a, and no script of that commit has DROWN_TRACE or such a line in it (it seems to have stayed on another commit). Its DROWN rows: [PASS] DROWN :: held under past his breath the water beats him: down, not dead -- after 11.5 s, hp 0.0 [PASS] DROWN :: Osric Wade had him out: he wakes by the post, three hours on, for the price it says -- Osric Wade saw you go under and had you out with a boathook. He sat by you until you could breathe, and he asks 38  [PASS] DROWN :: a purse with nothing in it pays nothing, a full one never more than the most 
