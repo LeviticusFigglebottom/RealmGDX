@@ -1,6 +1,6 @@
-# Result 1225_122000_n-evening2_gt4 (part, 17:51 UTC, 3 to come)
+# Result 1225_122000_n-evening2_gt4 (part, 18:27 UTC, 1 to come)
 - branch: claude/cloud-n-evening as joined into claude/cloud-z-batch10; run on 303b539c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 2 pass, 0 not green; SCRIPT ERROR 0
+- 3 pass, 1 not green; SCRIPT ERROR 0
 
 **Runs on batch 10, 5c5f66ad8, which holds this branch whole:** nobody had taken it for four hours, and the joined tree is what counts now. test_hamlet_play runs for 1225_152433_z-b10-second, test_rumours_journey for 1225_113039_sk-traces, both on the same tree.
 
@@ -10,5 +10,12 @@ What had not begun by 16:31 runs on 303b539ce, the tree of 1225_162730_z-b10-thi
 |---|---|---|---|---|---|---|---|
 | test_country_night | - | PASS | 367 | 4.7 | 0 | 1414 | 303b539c |
 | test_town_near_places | - | PASS | 1247 | 5.2 | 0 | 1415 | 303b539c |
+| test_town_joins_b | - | PASS | 349 | 5.1 | 0 | 1414 | 303b539c |
+| test_first_hour | 0 files of that name | RED (exit none: 0 files of that name) | 0 | 0 | 0 | - | 303b539c |
 
-To come: test_town_joins_a, test_town_joins_b, test_first_hour
+test_first_hour, the failing lines:
+```
+0 files of that name
+```
+
+To come: test_town_joins_a
