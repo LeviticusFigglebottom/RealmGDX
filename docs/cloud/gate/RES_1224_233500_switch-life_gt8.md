@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-life_gt8 (part, 3 to come, 01:16 UTC, by GT8)
+# Result 1224_233500_switch-life_gt8 (final, 01:19 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -25,9 +25,12 @@
 | test_realm_law_book | PASS | 0 | 37 | 0 | 0 |
 | test_silence_rules | PASS | 0 | 37 | 0 | 0 |
 | test_sleep_frame | PASS | 0 | 227 | 0 | 2 |
+| test_stop_and_ask_tithe | PASS | 0 | 668 | 0 | 1 |
 | test_stop_and_ask_toll | PASS | 0 | 198 | 0 | 1 |
 | test_valley_life_hook | PASS | 0 | 95 | 0 | 1 |
 | test_w_dear_morning | PASS | 0 | 91 | 0 | 1 |
+| test_w_watch_comes | PASS | 0 | 107 | 0 | 1 |
+| test_we_house_e2e | PASS | 0 | 160 | 0 | 2 |
 
 **test_fix_companions (REALM_REGION=0)** (rc=1, 234 s)
 ```
@@ -158,6 +161,10 @@ SILENCE RULES: 18/18 passed
 SLEEP FRAME: 15/15 passed
 ```
 
+**test_stop_and_ask_tithe** (rc=0, 668 s)
+```
+```
+
 **test_stop_and_ask_toll** (rc=0, 198 s)
 ```
 ```
@@ -168,6 +175,15 @@ LIFE HOOK: 5/5 passed
 ```
 
 **test_w_dear_morning** (rc=0, 91 s)
+```
+```
+
+**test_w_watch_comes** (rc=0, 107 s)
+```
+WATCH COMES: 9 passed, 0 failed
+```
+
+**test_we_house_e2e** (rc=0, 160 s)
 ```
 ```
 
