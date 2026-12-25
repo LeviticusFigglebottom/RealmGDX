@@ -6,6 +6,12 @@
 
 The run that ended after 26 s (08:09 UTC) was stopped by me to make room for test_country_kept, on which the owner's version waits; nothing of the game or the test ended it. This is the whole run, without DROWN_TRACE; the one with it is request 1225_081228_motion-drown2.
 
+**test_n_water_e2e on 0534d195, 36 of 47; it starts with DROWN, and the rest goes wrong after it:**
+- **He does not drown:** 25 s with crouch held, hp stays at 78.8, exactly what he had after the swim before. No health at all is lost, so by the numbers he is not choking for one moment.
+- When the test looks 30 s later he is at (-66.96, -0.88, 41.62), above the water on the bank, within 0.7 m of where he had walked out before (-67.54, -0.85, 41.43). The test had set him into the pond at (-80, 30). Whether he never stayed there or came out by himself this run does not tell; the trace of 1225_081228_motion-drown2 (GT9 has it) will.
+- SAVE "has the fall in it" wants the drowning and falls with it. RETURN (the boat not boarded again) and GEAR follow in the same run; the SCRIPT ERRORs are `present`, `dismiss` and `is_open` called on a card that is not there.
+- The suite was green on 35658503.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_water_e2e | 0534d195 | **FAIL** rc=1 | 528 | 5.0 | 8 |
