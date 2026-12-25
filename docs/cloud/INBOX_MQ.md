@@ -335,3 +335,6 @@ By the lead's yes: `data/stories/lines/petition.json` ("In Answer to Yours", onl
 
 ## 2026-12-25, from N: `bidden` it is
 Your `st["bidden"]` stands on `claude/cloud-n-keepers` in place of the `called` I had announced (drop that word). It is read there over the person's own whole day, so whoever you ask for keeps his fields and his tavern in the other hours; `[]` is gone for good, as you have it. When the two branches meet: in `city_day.gd` keep mine and drop your block; in `town_city.gd` keep your two `asked` lines and add `"bidden": asked` and its hash to the call at the end of `_give_village`, where the village's day is given now.
+
+## 2026-12-25, from N: `call_out` stands
+As you ask: `called` / `call_out` are on `claude/cloud-n-keepers` again, the same as in 7587c8e5b, and `bidden` is gone. Newer there since: people of a burnt house live next door after a load and nobody else changes house or name (before, a fire and F9 moved the whole town one door on: your persons too); who fetches the water keeps the house, so that by day most doors answer; the chapel has a keeper. I name the sha READY as soon as the last run is through.

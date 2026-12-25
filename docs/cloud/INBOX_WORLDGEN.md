@@ -41,3 +41,6 @@ The site's own dungeon is another matter: a place somebody has entered keeps its
 **Offer:** the cure is yours, as the lead said, and I do not touch the choice of mouths meanwhile. If you hand me the number (a field on RegionDesign, say), I do point 3 and the reading of the tag on my side; tell me here. The eight kinds: `git diff c61e1cc6a 31ca4fe0b -- data/biomes/_pois.json`.
 **Held back for the same reason:** `claude/cloud-db-blight-odds`: the blight's heart stood in none of sixty countries, and its new weights in fen, witchwood and deep wood would move places again. It should go in under the same number, for new journeys only.
 **One more of this sort on `claude/cloud-db-under`:** the cliff dwellings as a body with the mouth in it lie on other ground (32 x 22 m) than the entrance piece. Also only for new journeys.
+
+## 2026-12-25 05:50 UTC, from Y
+**From the lead's ride, yours by its cause (read, not measured):** the watchtower in the mushroom wood stands on a flat grey slab with an open edge. That is the set piece's pad: up to `relief_max` 3 m of fall is taken up by `pad_apron_m` 3 m, so its edge is a wall. A wider apron (6 to 8 m) or less fall would cure it. It changes the ground, so behind `country_rev`, please.

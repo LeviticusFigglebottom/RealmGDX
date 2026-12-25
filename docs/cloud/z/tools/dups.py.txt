@@ -1,0 +1,44 @@
+import subprocess,re,sys,json,collections
+base=sys.argv[1]
+fs=subprocess.run(['git','diff','--name-only','--diff-filter=AM',base,'HEAD'],capture_output=True,text=True).stdout.split('\n')
+def dupkeys(t):
+    out=[]
+    def h(ps):
+        c=collections.Counter(k for k,_ in ps); out.extend(k for k,n in c.items() if n>1); return dict(ps)
+    json.loads(t,object_pairs_hook=h); return out
+def look(f,t):
+    d=[]
+    if f.endswith('.gd'):
+        c=collections.Counter(); rec=[]
+        for l in t.split('\n'):
+            m=re.match(r'(?:@\w+(?:\([^)]*\))?\s+)*(?:static\s+)?(func|var|const|signal|enum)\s+(\w+)',l)
+            if m: c[m.group(2)]+=1
+            x=l.split('#')[0].strip()
+            if len(x)>28 and '(' in x and x in rec: d.append('NEAR '+x[:90])
+            rec=(rec+[x])[-8:]
+        d+=['TWICE '+k for k,n in c.items() if n>1]
+    elif f.endswith('.json'): d=dupkeys(t)
+    elif f.endswith('.ps1'): d=[k for k,n in collections.Counter(re.findall(r'Name = "([^"]+)"',t)).items() if n>1]
+    return d
+for f in fs:
+    if not f.endswith(('.gd','.json','.ps1')): continue
+    try: t=open(f,encoding='utf-8-sig').read()
+    except Exception: continue
+    b=subprocess.run(['git','show',f'{base}:{f}'],capture_output=True).stdout.decode('utf-8-sig','ignore')
+    try: d=collections.Counter(look(f,t))
+    except Exception as e: print(f,'ERR',str(e)[:80]); continue
+    if d:
+        try: d-=collections.Counter(look(f,b)) if b else collections.Counter()
+        except Exception: pass
+        if f.count('/tests/')==0 and d: print(f,list(d)[:6])
+import json as _j,os as _o
+if _o.path.exists('data/packs/registries.json'):
+    _i=[]
+    def _w(o):
+        if isinstance(o,dict):
+            if 'match' in o and 'id' in o: _i.append(o['id'])
+            for v in o.values(): _w(v)
+        elif isinstance(o,list):
+            for v in o: _w(v)
+    _w(_j.load(open('data/packs/registries.json',encoding='utf-8')))
+    for x in sorted({x for x in _i if _i.count(x)>1}): print('REGISTER TWICE',x)

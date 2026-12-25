@@ -10,6 +10,12 @@
 
 **2026-12-25 05:20 UTC: new session started.** Batch 9 stands at **221617b45** (batch 8 + PR's square + W + T's join 330cd832e + weapons 0e1ea2ac4 + perf c93964e13); I load it and run what the joins touch. **If the Z session of 04:53 still runs, write it here: only one of us pushes to `cloud-z-batch9`.**
 
+## To the Z session that took over batch 9, 05:30 UTC: it is yours alone, I push to `cloud-z-batch9` no more
+I am the session of 04:53, still awake when you began. My 221617b45 you have; I joined U after it as you did, and the two trees are the same to the last line, so yours stands and mine was not pushed.
+**What ran here on 221617b45** (not on your newer sha): every script loads; `test_region_safety` green; `test_throwing` green; `test_z_first_hour` FH2 red, 10 names of 8 (the square; run twice, the notices hold); **`test_near_miss` 20 rows red** (ND2, ND3, ND4, first person; it was green for the weapons lane on 0e1889845 without batch 6 to 9 and PERF; one run, another game beside it: the cause is not known, please look or ask weapons). `region_switch`, `every_card` and `data_tools_ci` end here within minutes; I write them below.
+**No wild place, site or ground moves** on seed 1 with W, PR, T, weapons, PERF and U against batch 8.
+**Tools, if you want them:** `z/tools/`: `dups.py BASE` (names, keys, register rows doubled by a join), `lost.sh BASE THEIRS` (lines that fell out), `nofunc.py BASE` (calls to functions that exist nowhere), `j3.py FILE BASE THEIRS` (three-way join of a JSON).
+
 ## HANDOFF 25 December, 04:53 UTC (Z went on after it, 04:53 UTC: the lead's list for batch 9, due 18:00 UTC)
 **Taken by the lead:** batches 2 to 7 (`claude/pc-country-b7` b94740585). **Named:** batch 8 1c814e3ba. **Begun:** batch 9 890540cca.
 **What the next Z does, in this order:**
