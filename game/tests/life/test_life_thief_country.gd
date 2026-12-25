@@ -102,7 +102,7 @@ func steal(rec: Dictionary, quiet := false) -> bool:
 			var n := eyes.filter(func(o: Dictionary) -> bool: return Vector2(o.pos.x - pt["pos"].x, o.pos.z - pt["pos"].z).length() < 14.0).size()
 			rows.append([n if quiet else -n, rows.size(), pt])
 	rows.sort()
-	for r: Array in rows.slice(0, 5):
+	for r: Array in rows.slice(0, 5 if quiet else 14):
 		var seq: int = c.v.session.deeds.next_seq()
 		await c.walk_and_press(r[2]["pos"], 1.0)
 		var ids := Array(c.D.card_ids())
@@ -114,6 +114,7 @@ func steal(rec: Dictionary, quiet := false) -> bool:
 			say("STOLE at %s's stall, %d people within 14 m; seen by %d, cries %s, coin %s" % [r[2]["seller"], absi(int(r[0])), (last.get("witnesses", []) as Array).size(), last.get("cries", "-"), last.get("coin", "-")])
 			return true
 		say("no theft at %s: card %s" % [r[2]["seller"], str(ids)])
+		await c.D.click("leave")
 	return false
 
 
