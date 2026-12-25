@@ -135,6 +135,11 @@ func hooks_of(id: String, kind := "") -> Array:
 	return out
 
 
+## Its beasts as they stand now: [{hook, pos, yaw, clip}].
+func beasts_of(id: String) -> Array:
+	return (_up[id] as Dictionary).get("beasts", []) if _up.has(id) else []
+
+
 ## The acts of its card that can be done at the thing itself, near `pos`: [{id, choice, pos}].
 func acts_near(pos: Vector3) -> Array:
 	var out: Array = []
@@ -326,8 +331,10 @@ func _tints(r: Dictionary) -> PackedColorArray:
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
 	spec["keep_canvas"] = true
 	var made := PoiBody.make(spec, p_visuals)
-	if PlaceFolk.has_people(String(spec["kind"])):
+	var beasts := not (PoiBody.row(String(spec["kind"])).get("beasts", []) as Array).is_empty()
+	if beasts or PlaceFolk.has_people(String(spec["kind"])):
 		PlaceWays.settle(made["canvas"], made["land"], made["hooks"])
+	if PlaceFolk.has_people(String(spec["kind"])):
 		made["ways"] = PlaceWays.new(String(spec["kind"]), made["canvas"], made["land"])       # the canvas is his from here on
 	made.erase("canvas")
 	made.erase("land")
@@ -386,18 +393,27 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 				herd.floor_of = (made["ways"] as PlaceWays).floor_at
 			herd.way_of = func(from: Vector3, to: Vector3) -> PackedVector3Array: return _way(u, from, to)
 			u["herd"] = herd
-	if visuals and not bs.is_empty():
-		var si := StandIns.make(self, "Beasts")
-		si.host = get_parent()
-		si.reparent(node, false)
+	u["beasts"] = []
+	if not bs.is_empty():
+		var si: StandIns = null
+		if visuals:
+			si = StandIns.make(self, "Beasts")
+			si.host = get_parent()
+			si.reparent(node, false)
 		for b: Dictionary in bs:
 			for h: Dictionary in made["hooks"]:
 				if String(h["kind"]) == String(b["hook"]):
 					var bp := node.global_transform * (h["pos"] as Vector3)
+					if h.get("on_land", false):
+						bp.y = _y(bp.x, bp.z)
 					var by := float(lie["yaw"]) + float(h.get("yaw", 0.0))
-					var rec := si.beast(String(b["species"]), bp, by, String(b.get("clip", "stand")), absi(hash(h["pos"])))
+					var rec := si.beast(String(b["species"]), bp, by, String(b.get("clip", "stand")), absi(hash(h["pos"]))) if si != null else {}
+					if rec.is_empty():
+						rec = {"pos": bp, "at": bp, "yaw": by, "clip": String(b.get("clip", "stand"))}
+					rec["hook"] = String(h["kind"])
+					(u["beasts"] as Array).append(rec)
 					if herd != null:
-						herd.add(b, bp, by, rec if not rec.is_empty() else {"pos": bp, "at": bp, "yaw": by, "clip": String(b.get("clip", "stand"))})
+						herd.add(b, bp, by, rec)
 	u["made"] = made
 	u["sig"] = sig
 	u["people"] = []

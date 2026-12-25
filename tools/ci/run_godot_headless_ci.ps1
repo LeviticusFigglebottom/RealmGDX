@@ -999,6 +999,7 @@ $godotSuites = @(
     @{ Name = "test_place_folk"; Script = "res://people/tests/test_place_folk.gd" },
     @{ Name = "test_place_folk_walk"; Script = "res://tests/wild/test_place_folk_walk.gd" },
     @{ Name = "test_place_herd"; Script = "res://tests/wild/test_place_herd.gd" },
+    @{ Name = "test_place_beasts"; Script = "res://tests/wild/test_place_beasts.gd" },
     @{ Name = "test_land_dress"; Script = "res://people/tests/test_land_dress.gd" },
     @{ Name = "test_places_apart"; Script = "res://tests/wild/test_places_apart.gd" },
     @{ Name = "test_country_elders"; Script = "res://tests/wild/test_country_elders.gd" },
