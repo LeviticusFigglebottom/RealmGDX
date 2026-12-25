@@ -146,6 +146,24 @@ func _start(world: ValleyWorld, p_kind: String) -> void:
 	_bands.resize(N)
 	_samples = WorkerThreadPool.add_group_task(_read_row, N, -1, false, "the map's ground, row by row")      # then _read, once all rows are there # l10n: ok (the task's name)
 	world.get_tree().process_frame.connect(_poll)
+	if not planted_left:
+		world.get_tree().root.tree_exiting.connect(_end)
+
+
+## The game ends straight out of the valley: no frame comes any more in which _poll could see it. The workers stop at their next step
+## and are waited for, and the landscape is let go: it holds this sheet and the sheet holds it, so neither would ever go by itself.
+func _end() -> void:
+	_gone = true
+	if _samples >= 0:
+		WorkerThreadPool.wait_for_group_task_completion(_samples)
+		_samples = -1
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+	_forget()
+
+
+static var planted_left := false             # tests only: the ending game leaves the sheets at work, as before
 
 
 func _notification(what: int) -> void:
