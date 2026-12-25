@@ -1,4 +1,4 @@
-# Result 1225_085753_motion-water6_gt5 (partial, 09:22 UTC, by GT5; 4 of 5)
+# Result 1225_085753_motion-water6_gt5 (final, 09:27 UTC, by GT5; 5 of 5)
 - taken by GT5, 2026-12-25 08:59 UTC
 - branch: claude/prod-motion-water @ ec26c75a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,8 +8,9 @@
 | test_swim_pose | PASS | 221 | 3.0 | 0 | 0 |
 | test_at_ease | PASS | 401 | 3.0 | 0 | 0 |
 | test_n_water_e2e | PASS | 993 | 4.8 | 0 | 2 |
+| test_shoulder_closed | PASS | 652 | 3.1 | 0 | 0 |
 
-Still to come: test_shoulder_closed
+
 
 ### test_swim_pose: 5 lines
 ```
