@@ -4,6 +4,12 @@
 
 **Taken by GT10, 02:52 UTC: test_far_water, test_region_callers, test_every_script_loads, test_region_pages** (seen.py: RUN, all four).
 
+**test_region_callers, 15 of 18, and the three are f3a3ff8a's own: its parent 79bcccee is green, 18 of 18 (row "parent").** They are the commit's own promise, "one height for the eye and the swimmer", in Belorgard's upper channel:
+- `query_water_y` is the drawn surface at 1 of 10 stations from the border to the lip (9 differ).
+- A foot on the bed is dry to the swimmer, the footfalls and the splashes at 8 of 10 stations.
+- In Belorgard's north-west quarter 349 of the 406 points in the reach answer another surface than its own; 250 of them are now too deep to walk.
+So the eye has the even fall and the queries still have the old one there (or the other way round). f19aa4c9 changes only test_river_fall, so this holds for it too.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_far_water | f3a3ff8a | pass | 130 | 2.6 | 0 |
