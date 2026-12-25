@@ -102,8 +102,9 @@ func _fossil_bed() -> void:
 			var w := rr(5.0, 5.5)
 			stack(Vector2(cx, -4.2 - deep), Vector2(w, deep), 0.0, beds, 41 + sd, 0.24, dip, _cutter(cx, half, face), 0.5)
 			var h2 := rr(2.4, high)                              # the lesser one is as high as it likes
-			var c2 := Vector2(-s * rr(6.7, 7.3), rr(-8.2, -6.6))
-			var r2 := Vector2(rr(2.6, 3.2), rr(2.3, 3.4))
+			var fore := rr(-6.4, -3.3)
+			var r2 := Vector2(rr(1.9, 3.4), minf(rr(1.8, 3.8), (fore + 12.8) * 0.5))        # a stump or a long back, level with the great one or left behind it
+			var c2 := Vector2(-s * maxf(rr(6.0, 7.6), 3.4 + r2.x), fore - r2.y)
 			stack(c2, r2, rr(-0.3, 0.3), _sea_beds(h2), 83 + sd, 0.30, dip, Callable(), 0.5)
 			_lap([[Vector2(cx, -4.2 - deep), Vector2(w, deep), high], [c2, r2, h2]], 0.86, Vector2(cx, half))
 			patch(-s * 1.8, -5.4, 1.7, 4.6, "bedrose", 0.03, 4, 24, 0.25)
