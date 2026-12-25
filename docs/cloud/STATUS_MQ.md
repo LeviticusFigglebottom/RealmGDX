@@ -1,6 +1,12 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
+**25 December 04:39 UTC: `claude/cloud-mq-next6` = `71098c31f`, joined with N's villages by the hour (`cloud-n-keepers` 7587c8e5b).** N's `call_out` puts the people of a matter at their work; my own copy of it is gone. All of it runs anew now, the play on seeds 2, 3, 5, 7 and 11.
+- **Seed 5 lived by keys on the tree before, 9 of 10:** from New Journey 661 m to Fenarbrook, two neighbours overheard, the shepherd, the lender, the pen by the farmstead, the weaver in Uliamund, the flock sheared; the day after the village tells it; Uliamund, ridden through and let be, came to its own end. The tenth row (the word a week later) failed by the test's own waiting: mended, not yet proved.
+- **Found on the way, mended:** where a town's own crisis was open and nobody had said it, my people kept silent for good.
+- **PR's third blind reading:** no notice says "it simmers" any more, no card "act 1".
+- **GT4 and GT5 on `REQ_1225_005923`:** 13 green; red `carters` CA1, `key_as_told` KT6 and `pleas_chronicle` (no debt opened in 700 days of that world); the first two run here again. READY 274d7ccfd stands beside this; its two reds are not judged yet.
+
 **25 December 03:46 UTC: the hamlets' matters are written and go: `claude/cloud-mq-next6` = `8d563a133` (WIP, on batch 7).** Not three but seven, one for each trade the land gives out, because any three of them can be a journey's own (`docs/cloud/mq/HAMLETS.md`). 31 ends, each with another look of the village, other prices, other people there, and words at home, next door and on the road.
 - **By the book green (7/7):** five seeds that are not 1, 15 hamlets, each a matter of its own out of its own cast; every end by word reached; nine planted faults found.
 - **By keys, first try:** seed 5, he walks 661 m to Fenarbrook, is told of eleven sheep too many, saves, loads, goes on. Not green yet: nobody was overheard, and a person had no hours at noon. Both mended, seeds 5 and 7 run now.
