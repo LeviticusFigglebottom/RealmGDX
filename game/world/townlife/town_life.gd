@@ -21,6 +21,10 @@ var name_clashes: PackedStringArray = []      # names two parts asked for (must 
 var handlers: Dictionary = {}      # handler name -> Object with handle(tl, lv, biz, act, ctx) -> Dictionary, card_rows(...)
 var _towns: Array = []             # [{town, businesses}]
 var _towns_key := ""
+var _region_rows: Array = []       # the region's own rows of `_towns`, kept while the records they were planned from are the same
+var _region_recs: Array = []       # those records, as they were before TownIdentity wrote on them
+var _region_key := ""
+var region_plans := 0              # how often the region's towns were planned (the tests ask)
 var _crises: Dictionary = {}       # region sid -> its crises in the Chronicle's hour `_crises_key`
 var _crises_key := ""
 var _card: InteractionCardPresenter = null
@@ -48,17 +52,31 @@ func towns(lv: Node) -> Array:
 	var key := _towns_key_of(lv)
 	if key == _towns_key and not _towns.is_empty():
 		return _towns
-	_towns.clear()
+	_towns = []
 	_towns_key = key
 	var s: Object = lv.get(&"session")
 	var seed := _seed(s)
 	var vt := valley_town(lv)
 	if not vt.is_empty():
 		_towns.append({"town": vt, "businesses": TownModel.plan_town(seed, vt)})
-	for t: Dictionary in region_towns(lv):
-		_towns.append({"town": t, "businesses": TownModel.plan_town(seed, t)})
-	TownIdentity.decorate(_towns)   # each generated town's headline, its lacks and the one thing only it has
+	_towns.append_array(_region_planned(seed, key.get_slice(":", 0) + ":" + key.get_slice(":", 1) + ":" + key.get_slice(":", 2), region_towns(lv)))
 	return _towns
+
+
+## The region's rows. The key turns with the place the player stands in, for the valley's row is told by its name; the forty towns of
+## the region are the same towns whoever stands where, and to plan them all again held the picture up at every arrival. They are planned
+## anew only when a record of theirs is another than it was (its wealth, its trades, a war), as the arrival found out before.
+func _region_planned(seed: int, key: String, recs: Array) -> Array:
+	if key == _region_key and recs == _region_recs:
+		return _region_rows
+	_region_key = key
+	_region_recs = recs.map(func(t: Dictionary) -> Dictionary: return t.duplicate())
+	_region_rows = []
+	for t: Dictionary in recs:
+		_region_rows.append({"town": t, "businesses": TownModel.plan_town(seed, t)})
+	TownIdentity.decorate(_region_rows)   # each generated town's headline, its lacks and the one thing only it has
+	region_plans += 1
+	return _region_rows
 
 
 ## What stands under an act's button: why it is shut now, else its own line and how long it takes.
@@ -82,8 +100,11 @@ static func _act_hint(a: Dictionary, why: String, no_bed_now: String) -> String:
 
 ## Forget the planned towns, so the next ask plans them again (a part founded a business).
 func replan() -> void:
-	_towns.clear()
+	_towns = []
 	_towns_key = ""
+	_region_rows = []
+	_region_recs = []
+	_region_key = ""
 
 
 func _towns_key_of(lv: Node) -> String:

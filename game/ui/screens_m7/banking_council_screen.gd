@@ -26,35 +26,16 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 const TAB_ORDER: Array[StringName] = [&"overview", &"banking", &"council", &"succession"]
 
 const LOAN_BADGES := {
-	"active": "● Active",
-	"repaid": "✓ Repaid",
-	"defaulted": "▲ Defaulted",
+	"active": "screen.council.ambition_active",
+	"repaid": "screen.council.loan_repaid",
+	"defaulted": "screen.council.loan_defaulted",
 }
 
 const AMBITION_BADGES := {
-	"active": "● Active",
-	"blocked": "▲ Blocked",
-	"fulfilled": "✓ Fulfilled",
-	"thwarted": "✕ Thwarted",
-}
-
-const STRINGS := {
-	"ui.bc.title": "Treasury & Council",
-	"ui.bc.tab_overview": "Overview",
-	"ui.bc.tab_banking": "Banking",
-	"ui.bc.tab_council": "Council",
-	"ui.bc.tab_succession": "Succession",
-	"ui.bc.sec_bank": "The counting house, and towns under siege",
-	"ui.bc.sec_council": "Before the council",
-	"ui.bc.btn_aye": "Vote aye",
-	"ui.bc.btn_nay": "Vote nay",
-	"ui.bc.btn_abstain": "Abstain",
-	"ui.bc.btn_back": "Back them",
-	"ui.bc.empty_bank": "No counting-house keeps an account, a loan or a letter of credit in your name.",
-	"ui.bc.empty_sieges": "The roads and gates stand open; no town lies under siege or embargo.",
-	"ui.bc.empty_motions": "The council's docket is clear; no motion waits on a vote.",
-	"ui.bc.empty_succession": "The succession is settled, and no one of note is reaching for more.",
-	"ui.bc.empty_guide": "Hold coin in a counting-house or land in a town, and its council will bring its ledgers and motions to you.",
+	"active": "screen.council.ambition_active",
+	"blocked": "screen.council.ambition_blocked",
+	"fulfilled": "screen.council.ambition_fulfilled",
+	"thwarted": "screen.council.ambition_thwarted",
 }
 
 var player_slot: int = 0
@@ -121,7 +102,7 @@ var _right_box: VBoxContainer
 
 
 static func tr_key(key: String) -> String:
-	return String(STRINGS.get(key, key))
+	return ScreenWords.w(key)
 
 
 func _ready() -> void:
@@ -282,7 +263,7 @@ func apply_skin(
 
 func select_tab(tab_id: StringName) -> bool:
 	if not (tab_id in TAB_ORDER):
-		set_error("Unknown treasury/council section '%s'." % String(tab_id))
+		set_error(ScreenWords.w("screen.council.unknown_treasury_council", {"tab_id": String(tab_id)}))
 		return false
 	_active_tab = tab_id
 	clear_error()
@@ -298,19 +279,19 @@ func select_motion(faction_id: String, motion_id: String) -> bool:
 			clear_error()
 			_render_current_view()
 			return true
-	set_error("Unknown council motion '%s'." % motion_id)
+	set_error(ScreenWords.w("screen.council.unknown_council_motion", {"motion_id": motion_id}))
 	return false
 
 
 ## Casts a council vote (`aye|nay|abstain`) on an active motion via CommandBus + FactionLedger.
 func cast_vote(vote: String, faction_id: String = "", motion_id: String = "") -> Dictionary:
 	if _prog == null or not _prog.has_slot(player_slot):
-		var err := "Slot %d is not bound to ProgressionWorld council ledger." % player_slot
+		var err := ScreenWords.w("screen.council.slot_is_not_bound_to", {"player_slot": player_slot})
 		set_error(err)
 		return {"ok": false, "error": err}
 	var mot := _resolve_motion_target(faction_id, motion_id)
 	if mot.is_empty():
-		var err2 := "No active council motion selected."
+		var err2 := ScreenWords.w("screen.council.no_active_council_motion")
 		set_error(err2)
 		return {"ok": false, "error": err2}
 	var fid := String(mot["faction_id"])
@@ -336,9 +317,7 @@ func cast_vote(vote: String, faction_id: String = "", motion_id: String = "") ->
 		return res
 
 	clear_error()
-	_status_message = "Ballot recorded: %s (weight %d) on '%s'." % [
-		vote.capitalize(), int(res.get("weight", 1)), String(mot["title"])
-	]
+	_status_message = ScreenWords.w("screen.council.ballot_recorded_weight_on", {"vote": vote.capitalize(), "weight": int(res.get("weight", 1)), "title": String(mot["title"])})
 	command_emitted.emit(player_slot, cmd)
 	council_vote_cast.emit(player_slot, fid, mid, vote, res)
 	refresh()
@@ -348,7 +327,7 @@ func cast_vote(vote: String, faction_id: String = "", motion_id: String = "") ->
 ## Deposits coin at a Counting House branch via CommandBus (`&"bank_deposit"`) + M8EconomySiege.
 func deposit_coin(branch_id: int, amount_coin: int) -> Dictionary:
 	if _economy == null:
-		var err := "No Counting House ledger bound."
+		var err := ScreenWords.w("screen.council.no_counting_house_ledger_bound")
 		set_error(err)
 		return {"ok": false, "error": err}
 	var args := {"branch_id": branch_id, "amount": amount_coin}
@@ -367,7 +346,7 @@ func deposit_coin(branch_id: int, amount_coin: int) -> Dictionary:
 		set_error(String(res.get("error", "deposit_failed")))
 		return res
 	clear_error()
-	_status_message = VoiceWords.say("Deposited %d cp at %s." % [amount_coin, _settlement_name(branch_id)])
+	_status_message = ScreenWords.w("screen.council.deposited_at", {"amount_coin": amount_coin, "settlement_name": _settlement_name(branch_id), "money": Page.money()})
 	command_emitted.emit(player_slot, cmd)
 	bank_action_completed.emit(player_slot, "deposit", res)
 	refresh()
@@ -377,7 +356,7 @@ func deposit_coin(branch_id: int, amount_coin: int) -> Dictionary:
 ## Withdraws coin from a Counting House branch via CommandBus (`&"bank_withdraw"`).
 func withdraw_coin(branch_id: int, amount_coin: int) -> Dictionary:
 	if _economy == null:
-		var err := "No Counting House ledger bound."
+		var err := ScreenWords.w("screen.council.no_counting_house_ledger_bound")
 		set_error(err)
 		return {"ok": false, "error": err}
 	var args := {"branch_id": branch_id, "amount": amount_coin}
@@ -392,7 +371,7 @@ func withdraw_coin(branch_id: int, amount_coin: int) -> Dictionary:
 		set_error(String(res.get("error", "withdraw_failed")))
 		return res
 	clear_error()
-	_status_message = VoiceWords.say("Withdrew %d cp from %s." % [amount_coin, _settlement_name(branch_id)])
+	_status_message = ScreenWords.w("screen.council.withdrew_from", {"amount_coin": amount_coin, "settlement_name": _settlement_name(branch_id), "money": Page.money()})
 	command_emitted.emit(player_slot, cmd)
 	bank_action_completed.emit(player_slot, "withdraw", res)
 	refresh()
@@ -402,7 +381,7 @@ func withdraw_coin(branch_id: int, amount_coin: int) -> Dictionary:
 ## Backs a notable's personal ambition via CommandBus (`&"back_ambition"`) + PoliticalActions.
 func back_notable_ambition(notable_id: int, ambition_id: String, coin_gift: int = 0) -> Dictionary:
 	if _politics == null:
-		var err := "No PoliticalActions ledger bound."
+		var err := ScreenWords.w("screen.council.no_politicalactions_ledger")
 		set_error(err)
 		return {"ok": false, "error": err}
 	var args := {"notable_id": notable_id, "ambition_id": ambition_id, "coin_gift": coin_gift}
@@ -421,7 +400,7 @@ func back_notable_ambition(notable_id: int, ambition_id: String, coin_gift: int 
 		set_error(String(res.get("error", "back_ambition_failed")))
 		return res
 	clear_error()
-	_status_message = "Backed ambition '%s' (+progress)." % ambition_id.replace("_", " ").capitalize()
+	_status_message = ScreenWords.w("screen.council.backed_ambition_progress", {"ambition_id": ambition_id.replace("_", " ").capitalize()})
 	command_emitted.emit(player_slot, cmd)
 	ambition_backed.emit(player_slot, notable_id, ambition_id, res)
 	refresh()
@@ -439,7 +418,7 @@ func refresh() -> void:
 	_cached_ambitions.clear()
 
 	if player_slot < 0:
-		set_error("Invalid player slot %d." % player_slot)
+		set_error(ScreenWords.w("screen.council.invalid_player_slot", {"player_slot": player_slot}))
 		_update_header_text()
 		_render_current_view()
 		return
@@ -540,11 +519,11 @@ func refresh() -> void:
 				continue
 			var ldr_id := int(r.get("leader", 0))
 			var heir_id := int(r.get("heir", 0))
-			var ldr_name := String((sim.notables.get(ldr_id, {}) as Dictionary).get("name", "Vacant")) if ldr_id != 0 else "Vacant"
-			var heir_name := String((sim.notables.get(heir_id, {}) as Dictionary).get("name", "None")) if heir_id != 0 else "Unclaimed"
+			var ldr_name := String((sim.notables.get(ldr_id, {}) as Dictionary).get("name", ScreenWords.w("screen.council.vacant"))) if ldr_id != 0 else ScreenWords.w("screen.council.vacant")
+			var heir_name := String((sim.notables.get(heir_id, {}) as Dictionary).get("name", ScreenWords.w("screen.council.none"))) if heir_id != 0 else ScreenWords.w("screen.council.unclaimed")
 			_cached_succession.append({
 				"realm_id": rid,
-				"realm_name": String(r.get("name", "Realm #%d" % rid)),
+				"realm_name": String(r.get("name", ScreenWords.w("screen.council.realm", {"rid": rid}))),
 				"law": String(r.get("succession_law", "primogeniture")),
 				"leader_name": ldr_name,
 				"heir_name": heir_name,
@@ -568,7 +547,7 @@ func refresh() -> void:
 				var cat: Dictionary = NotablesV2Sim.AMBITION_CATALOG.get(aid, {})
 				_cached_ambitions.append({
 					"notable_id": nid,
-					"notable_name": String(n.get("name", "Notable")),
+					"notable_name": String(n.get("name", ScreenWords.w("screen.council.notable"))),
 					"notable_role": String(n.get("role", "noble")),
 					"ambition_id": aid,
 					"label": String(cat.get("label", aid.replace("_", " ").capitalize())),
@@ -596,8 +575,8 @@ func refresh() -> void:
 
 func _settlement_name(sid: int) -> String:
 	if _economy != null and _economy.world != null and _economy.world.settlements.has(sid):
-		return String((_economy.world.settlements[sid] as Dictionary).get("name", "Branch #%d" % sid))
-	return "Branch #%d" % sid
+		return String((_economy.world.settlements[sid] as Dictionary).get("name", ScreenWords.w("screen.council.branch", {"sid": sid})))
+	return ScreenWords.w("screen.council.branch", {"sid": sid})
 
 
 func _estimate_motion_tally(fac: Dictionary, mot: Dictionary) -> Dictionary:
@@ -659,15 +638,15 @@ func _humanize_vote_error(res: Dictionary) -> String:
 	var err := String(res.get("error", "vote_refused"))
 	match err:
 		"unauthorized_voter_rank_too_low":
-			return "Councillor rank required to cast ballot (current rank %d / 5)." % int(res.get("current_rank", 0))
+			return ScreenWords.w("screen.council.councillor_rank_required_to", {"current_rank": int(res.get("current_rank", 0))})
 		"unauthorized_voter_standing_too_low":
-			return "Standing too low to vote (%d / %d required)." % [int(res.get("current_standing", 0)), int(res.get("required_standing", 820))]
+			return ScreenWords.w("screen.council.standing_too_low_to_vote", {"current_standing": int(res.get("current_standing", 0)), "required_standing": int(res.get("required_standing", 820))})
 		"duplicate_vote":
-			return "Slot %d has already cast a ballot on this motion." % player_slot
+			return ScreenWords.w("screen.council.slot_has_already_cast_a_ballot", {"player_slot": player_slot})
 		"motion_closed":
-			return "Motion ballot is already closed."
+			return ScreenWords.w("screen.council.motion_ballot_is_already_closed")
 		_:
-			return "Ballot refused: %s" % err
+			return ScreenWords.w("screen.council.ballot_refused", {"err": err})
 
 
 func _next_bus_seq() -> int:
@@ -786,7 +765,7 @@ func _ensure_ui() -> void:
 	_title_lbl = Label.new()
 	_title_lbl.name = "BCTitle"
 	_title_lbl.theme_type_variation = "TitleLabel"
-	_title_lbl.text = tr_key("ui.bc.title")
+	_title_lbl.text = tr_key("screen.council.title")
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title_lbl.clip_text = true
 	root_v.add_child(_title_lbl)
@@ -800,7 +779,7 @@ func _ensure_ui() -> void:
 	for tid: StringName in TAB_ORDER:
 		var tb := Button.new()
 		tb.name = "Tab_%s" % String(tid)
-		tb.text = tr_key("ui.bc.tab_" + String(tid))
+		tb.text = tr_key("screen.council.tab_" + String(tid))
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.pressed.connect(select_tab.bind(tid))
 		tab_row.add_child(tb)
@@ -872,7 +851,7 @@ func _ensure_ui() -> void:
 	_right_box = VBoxContainer.new()
 	_right_box.name = "RightBox"
 	_right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Page.set_empty_art(_right_box, "menu_gilt/medallion", tr_key("ui.bc.empty_guide"), false, 112.0)
+	Page.set_empty_art(_right_box, "menu_gilt/medallion", tr_key("screen.council.hold_coin_in_a_counting_house"), false, 112.0)
 	_right_box.add_theme_constant_override("separation", 2)
 	_right_scroll.add_child(_right_box)
 
@@ -955,18 +934,18 @@ func _render_current_view() -> void:
 
 
 func _render_banking_column(compact: bool) -> void:
-	_left_sec_lbl.text = tr_key("ui.bc.sec_bank")
+	_left_sec_lbl.text = tr_key("screen.council.sec_bank")
 	var deps: Dictionary = _cached_bank.get("deposits_by_branch", {})
 	var loans: Array = _cached_bank.get("loans", [])
 	var has_bank := (not deps.is_empty()) or (not loans.is_empty()) or (not _cached_locs.is_empty())
 
 	if _economy == null or not has_bank:
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_bank"), "SubtitleLabel")))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("empty.council_bank"), "SubtitleLabel")))
 	else:
 		var tot_dep := float(_cached_bank.get("total_deposits", 0.0))
 		var int_tot := float(_cached_bank.get("interest_earned_total", 0.0))
 		_left_list.add_child(_make_small_label(
-			VoiceWords.say("Vault Deposits: %.1f cp  (0.20%%/d · +%.1f cp earned)" % [tot_dep, int_tot]), "", -2
+			ScreenWords.w("screen.council.vault_deposits_0_20_d_earned", {"tot_dep": "%.1f" % [tot_dep], "int_tot": "%.1f" % [int_tot], "money": Page.money()}), "", -2
 		))
 		var b_ids := WorldSilhouettes.sorted_int_keys(deps)
 		var b_parts: Array[String] = []
@@ -976,41 +955,37 @@ func _render_banking_column(compact: bool) -> void:
 			_left_list.add_child(_make_small_label("  " + " · ".join(b_parts), "SubtitleLabel", -2))
 
 		for loc: Dictionary in _cached_locs:
-			var lstat := "✓ Redeemed" if bool(loc["redeemed"]) else "● Open"
+			var lstat := ScreenWords.w("screen.council.redeemed") if bool(loc["redeemed"]) else ScreenWords.w("screen.council.open")
 			_left_list.add_child(_make_small_label(
-				VoiceWords.say("LoC #%d (%s) · Face %d cp → Net %d cp [%s]" % [
-					int(loc["id"]), String(loc["issuer_name"]), int(loc["face_value"]), int(loc["net_payout"]), lstat
-				]), "", -2
+				ScreenWords.w("screen.council.loc_face_net", {"id": int(loc["id"]), "issuer_name": String(loc["issuer_name"]), "face_value": int(loc["face_value"]), "net_payout": int(loc["net_payout"]), "lstat": lstat, "money": Page.money()}), "", -2
 			))
 
 		for l_v in loans:
 			var ln: Dictionary = l_v
-			var lbadge := String(LOAN_BADGES.get(String(ln["status"]), "● Active"))
+			var lbadge := ScreenWords.w(LOAN_BADGES.get(String(ln["status"]), ScreenWords.w("screen.council.ambition_active")))
 			_left_list.add_child(_make_small_label(
-				VoiceWords.say("Loan #%d · Bal %.0f cp · Due Day %d [%s]" % [
-					int(ln["loan_id"]), float(ln["balance"]), int(ln["due_day"]), lbadge
-				]), "", -2
+				ScreenWords.w("screen.council.loan_bal_due_day", {"loan_id": int(ln["loan_id"]), "balance": "%.0f" % [float(ln["balance"])], "due_day": int(ln["due_day"]), "lbadge": lbadge, "money": Page.money()}), "", -2
 			))
 
 	var sep_l := HSeparator.new()
 	sep_l.add_theme_constant_override("separation", 4)
 	_left_list.add_child(sep_l)
 	if _cached_sieges.is_empty() and _cached_embargoes.is_empty():
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_sieges"), "SubtitleLabel", -2)))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("empty.council_sieges"), "SubtitleLabel", -2)))
 	else:
 		var max_s := 2 if compact else _cached_sieges.size()
 		for i in mini(max_s, _cached_sieges.size()):
 			var sg: Dictionary = _cached_sieges[i]
-			var br := "breached" if bool(sg.get("wall_breached", false)) else "under siege"
+			var br := "breached" if bool(sg.get("wall_breached", false)) else ScreenWords.w("screen.council.under_siege")
 			_left_list.add_child(_make_small_label(
-				"▲ %s · %s (Wall %.0f%%)" % [String(sg["settlement_name"]), br, float(sg.get("overall_hp_pct", 0.0))],
+				ScreenWords.w("screen.council.wall", {"settlement_name": String(sg["settlement_name"]), "br": br, "overall_hp_pct": "%.0f" % [float(sg.get("overall_hp_pct", 0.0))]}),
 				"", -2
 			))
 		var max_e := 2 if compact else _cached_embargoes.size()
 		for i in mini(max_e, _cached_embargoes.size()):
 			var em: Dictionary = _cached_embargoes[i]
 			_left_list.add_child(_make_small_label(
-				"◆ Embargo · %s (%s)" % [String(em["settlement_name"]), String(em.get("reason", "tariff")).replace("_", " ")],
+				ScreenWords.w("screen.council.embargo", {"settlement_name": String(em["settlement_name"]), "reason": String(em.get("reason", "tariff")).replace("_", " ")}),
 				"SubtitleLabel", -2
 			))
 
@@ -1021,22 +996,20 @@ func _render_overview_tab() -> void:
 	# Right panel: Active Council Motion + Vote Buttons + Succession / Ambitions
 	var c_hdr := Label.new()
 	c_hdr.theme_type_variation = "SectionLabel"
-	c_hdr.text = tr_key("ui.bc.sec_council")
+	c_hdr.text = tr_key("screen.council.sec_council")
 	_right_box.add_child(c_hdr)
 
 	if _cached_motions.is_empty():
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_motions"), "SubtitleLabel", -2)))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.council_motions"), "SubtitleLabel", -2)))
 	else:
 		var mot := _resolve_motion_target("", "")
 		var m_stat := String(mot["status"]).capitalize()
-		var my_v := String(mot["my_vote"]).capitalize() if String(mot["my_vote"]) != "" else "Pending"
+		var my_v := String(mot["my_vote"]).capitalize() if String(mot["my_vote"]) != "" else ScreenWords.w("screen.council.pending")
 		_right_box.add_child(_make_small_label(
 			"✦ %s (%s)" % [String(mot["title"]), String(mot["faction_name"])], "", -1
 		))
 		_right_box.add_child(_make_small_label(
-			"%s · Aye %d · Nay %d · Abst %d · Vote: %s" % [
-				m_stat, int(mot["ayes"]), int(mot["nays"]), int(mot["abstains"]), my_v
-			], "SubtitleLabel", -2
+			ScreenWords.w("screen.council.aye_nay_abst_vote", {"m_stat": m_stat, "ayes": int(mot["ayes"]), "nays": int(mot["nays"]), "abstains": int(mot["abstains"]), "my_v": my_v}), "SubtitleLabel", -2
 		))
 		if String(mot["status"]) == "open":
 			var vrow := HBoxContainer.new()
@@ -1046,7 +1019,7 @@ func _render_overview_tab() -> void:
 			for vc: String in ["aye", "nay", "abstain"]:
 				var vb := Button.new()
 				vb.name = "VoteBtn_%s" % vc
-				vb.text = tr_key("ui.bc.btn_" + vc)
+				vb.text = tr_key("screen.council.btn_" + vc)
 				vb.theme_type_variation = "PrimaryButton" if vc == "aye" else ""
 				vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				_apply_compact_btn(vb, 5, 2)
@@ -1058,7 +1031,7 @@ func _render_overview_tab() -> void:
 	_right_box.add_child(sep_r)
 
 	if _cached_succession.is_empty() and _cached_ambitions.is_empty():
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_succession"), "SubtitleLabel", -2)))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("screen.council.the_succession_is_settled_and"), "SubtitleLabel", -2)))
 		return
 
 	if not _cached_succession.is_empty():
@@ -1071,10 +1044,10 @@ func _render_overview_tab() -> void:
 	var shown_a := mini(2, _cached_ambitions.size())
 	for i in shown_a:
 		var a: Dictionary = _cached_ambitions[i]
-		var ab := String(AMBITION_BADGES.get(String(a["state"]), "● Active"))
+		var ab := ScreenWords.w(AMBITION_BADGES.get(String(a["state"]), ScreenWords.w("screen.council.ambition_active")))
 		var pct := int(round(clampf(float(a["progress"]), 0.0, 1.0) * 100.0))
 		_right_box.add_child(_make_small_label(
-			"%s: %s · %s, %d in a hundred" % [String(a["notable_name"]), String(a["label"]), ab, pct], "SubtitleLabel", -2
+			ScreenWords.w("screen.council.in_a_hundred", {"notable_name": String(a["notable_name"]), "label": String(a["label"]), "ab": ab, "pct": pct}), "SubtitleLabel", -2
 		))
 		_right_box.add_child(_make_bar(float(pct), 100.0))
 
@@ -1083,14 +1056,14 @@ func _render_banking_tab() -> void:
 	_render_banking_column(false)
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "COUNTING HOUSE OPERATIONS"
+	hdr.text = ScreenWords.w("screen.council.counting_house_operations")
 	_right_box.add_child(hdr)
 	if _economy == null:
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_bank"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.council_bank"), "SubtitleLabel")))
 		return
 	var bounty_tot := int(_cached_bank.get("total_bounty", 0))
 	_right_box.add_child(_make_small_label(
-		VoiceWords.say("Deposit Rate: 0.20%%/day · Loan Rate: 0.45%%/day · LoC Fee: 3%% · Debt Bounty: %d cp" % bounty_tot),
+		ScreenWords.w("screen.council.deposit_rate_0_20_day_loan_rate", {"bounty_tot": bounty_tot, "money": Page.money()}),
 		"SubtitleLabel", -2
 	))
 	if _selected_branch_id > 0:
@@ -1098,23 +1071,23 @@ func _render_banking_tab() -> void:
 		brow.add_theme_constant_override("separation", 6)
 		_right_box.add_child(brow)
 		var db := Button.new()
-		db.text = "DEPOSIT 50 CP"
+		db.text = ScreenWords.w("screen.council.deposit_50_cp")
 		db.theme_type_variation = "PrimaryButton"
 		_apply_compact_btn(db, 8, 3)
 		db.pressed.connect(deposit_coin.bind(_selected_branch_id, 50))
 		brow.add_child(db)
 		var wb := Button.new()
-		wb.text = "WITHDRAW 50 CP"
+		wb.text = ScreenWords.w("screen.council.withdraw_50_cp")
 		_apply_compact_btn(wb, 8, 3)
 		wb.pressed.connect(withdraw_coin.bind(_selected_branch_id, 50))
 		brow.add_child(wb)
 
 
 func _render_council_tab() -> void:
-	_left_sec_lbl.text = "COUNCIL MOTIONS & BALLOTS"
+	_left_sec_lbl.text = ScreenWords.w("screen.council.council_motions_ballots")
 	if _cached_motions.is_empty():
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_motions"), "SubtitleLabel")))
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_motions"), "SubtitleLabel")))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("empty.council_motions"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.council_motions"), "SubtitleLabel")))
 		return
 	for m: Dictionary in _cached_motions:
 		var btn := Button.new()
@@ -1134,11 +1107,7 @@ func _render_council_tab() -> void:
 	hdr.text = "%s · %s" % [String(sel["faction_name"]), String(sel["title"])]
 	_right_box.add_child(hdr)
 	_right_box.add_child(_make_small_label(
-		"Tally: Aye %d · Nay %d · Abstain %d · Your Rank: %s · Your Vote: %s" % [
-			int(sel["ayes"]), int(sel["nays"]), int(sel["abstains"]),
-			String(sel["player_rank"]).capitalize(),
-			String(sel["my_vote"]).capitalize() if String(sel["my_vote"]) != "" else "Pending"
-		], "", -1
+		ScreenWords.w("screen.council.tally_aye_nay_abstain_your_rank", {"ayes": int(sel["ayes"]), "nays": int(sel["nays"]), "abstains": int(sel["abstains"]), "player_rank": String(sel["player_rank"]).capitalize(), "my_vote": String(sel["my_vote"]).capitalize() if String(sel["my_vote"]) != "" else ScreenWords.w("screen.council.pending")}), "", -1
 	))
 	if String(sel["status"]) == "open":
 		var vrow := HBoxContainer.new()
@@ -1146,7 +1115,7 @@ func _render_council_tab() -> void:
 		_right_box.add_child(vrow)
 		for vc: String in ["aye", "nay", "abstain"]:
 			var vb := Button.new()
-			vb.text = tr_key("ui.bc.btn_" + vc)
+			vb.text = tr_key("screen.council.btn_" + vc)
 			vb.theme_type_variation = "PrimaryButton" if vc == "aye" else ""
 			_apply_compact_btn(vb, 8, 3)
 			vb.pressed.connect(cast_vote.bind(vc, String(sel["faction_id"]), String(sel["motion_id"])))
@@ -1155,42 +1124,38 @@ func _render_council_tab() -> void:
 
 ## "In the Empire of Zanilstead, Isolde of Morodor will follow Cedric of Draordor: the first-born inherits."
 func _heir_line(r: Dictionary) -> String:
-	var how := "the first-born inherits" if String(r["law"]) == "primogeniture" else "the great vote for the next"
-	return "In %s, %s will follow %s: %s." % [String(r["realm_name"]), String(r["heir_name"]), String(r["leader_name"]), how]
+	var how := ScreenWords.w("screen.council.the_first_born_inherits") if String(r["law"]) == "primogeniture" else ScreenWords.w("screen.council.the_great_vote_for_the_next")
+	return ScreenWords.w("screen.council.in_will_follow", {"realm_name": String(r["realm_name"]), "heir_name": String(r["heir_name"]), "leader_name": String(r["leader_name"]), "how": how})
 
 
 func _render_succession_tab() -> void:
-	_left_sec_lbl.text = "Who rules after whom"
+	_left_sec_lbl.text = ScreenWords.w("screen.council.who_rules_after_whom")
 	if _cached_succession.is_empty():
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_succession"), "SubtitleLabel")))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("screen.council.the_succession_is_settled_and"), "SubtitleLabel")))
 	else:
 		for r: Dictionary in _cached_succession:
 			_left_list.add_child(_make_small_label(
 				"✦ %s" % _heir_line(r), "", -1
 			))
 			_left_list.add_child(_make_small_label(
-				"%d in a hundred call the claim good%s" % [int(round(float(r["legitimacy"]) * 100.0)),
-					". Your word there weighs %.1f." % float(r["slot_influence"]) if float(r["slot_influence"]) > 0.05 else "."], "SubtitleLabel", -2
+				ScreenWords.w("screen.council.in_a_hundred_call_the_claim", {"legitimacy": int(round(float(r["legitimacy"]) * 100.0)), "slot_influence": ScreenWords.w("screen.council.your_word_there_weighs", {"slot_influence": "%.1f" % [float(r["slot_influence"])]}) if float(r["slot_influence"]) > 0.05 else "."}), "SubtitleLabel", -2
 			))
 
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "What the great want"
+	hdr.text = ScreenWords.w("screen.council.what_the_great_want")
 	_right_box.add_child(hdr)
 	if _cached_ambitions.is_empty():
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_succession"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("screen.council.the_succession_is_settled_and"), "SubtitleLabel")))
 		return
 	for a: Dictionary in _cached_ambitions.slice(0, mini(4, _cached_ambitions.size())):
 		var pct := int(round(clampf(float(a["progress"]), 0.0, 1.0) * 100.0))
 		_right_box.add_child(_make_small_label(
-			"%s (%s): %s · %s, %d in a hundred" % [
-				String(a["notable_name"]), String(a["notable_role"]).capitalize(),
-				String(a["label"]), String(AMBITION_BADGES.get(String(a["state"]), "● Active")), pct
-			], "", -2
+			ScreenWords.w("screen.council.in_a_hundred_2", {"notable_name": String(a["notable_name"]), "notable_role": String(a["notable_role"]).capitalize(), "label": String(a["label"]), "state": ScreenWords.w(AMBITION_BADGES.get(String(a["state"]), ScreenWords.w("screen.council.ambition_active"))), "pct": pct}), "", -2
 		))
 		if String(a["state"]) in ["active", "blocked"]:
 			var bbtn := Button.new()
-			bbtn.text = tr_key("ui.bc.btn_back")
+			bbtn.text = tr_key("screen.council.btn_back")
 			_apply_compact_btn(bbtn, 6, 2)
 			bbtn.pressed.connect(back_notable_ambition.bind(int(a["notable_id"]), String(a["ambition_id"]), 0))
 			_right_box.add_child(bbtn)

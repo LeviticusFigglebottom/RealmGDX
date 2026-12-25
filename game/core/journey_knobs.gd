@@ -357,7 +357,7 @@ static func chronicle_sets(ov: Dictionary) -> Dictionary:
 		var kd: Dictionary = defs.get(k, {})
 		if kd.is_empty() or String(kd.get("scope", "world")) != "world" or String(kd.get("type", "")) == "macro":
 			continue
-		sets[k] = _chronicle_text(String(kd.get("type", "")), DataPacks.chronicle_value(kd, ov[kv]))
+		sets[k] = _chronicle_text(String(kd.get("type", "")), ov[kv])      # packs' ids and all: CultureRegistry.told decides what the core gets
 	return sets
 
 
@@ -480,6 +480,40 @@ static func hard_home(ch: Object, schema_config: Object) -> int:
 
 
 ## The culture whose holidays set the opening day, as the valley will read it (ValleySession.settlement_culture).
+## Whether the person `pid`, whose life the player takes up in `sid`, is still what he was chosen for on the day the journey would open,
+## `near` days before a holiday: alive, the player, of the same rank. Asked of a copy of the world that runs ahead; `ch` stays where it is.
+## The days between the choice and that day are lived by nobody: a crown of a war-beset realm was lost to a plot in them (seed 9 of The Old
+## Empire), and its ruler arrived a noble. The journey then begins at once (MainMenu.launch_new_world).
+static func holds_until_opening(ch: Object, sid: int, pid: int, near: int, schema_path: String) -> bool:
+	if ch == null or pid == 0 or near <= 0 or not ch.has_method(&"save_snapshot"):
+		return true
+	const Start := preload("res://scenes/valley/journey_start.gd")
+	var path := OS.get_user_data_dir().path_join("ahead_%d.tmp" % OS.get_process_id())
+	var ahead: Object = ClassDB.instantiate(&"Chronicle")
+	var ok := ahead != null and bool(ch.call(&"save_snapshot", path)) and bool(ahead.call(&"load_snapshot", path, schema_path))
+	DirAccess.remove_absolute(path)
+	if not ok:
+		push_warning("JourneyKnobs: the days to the opening could not be looked into")
+		return true
+	var was := _rank_of(ch, pid)
+	ahead.call(&"run_to_tick", int(Start.opening_start(int(ch.call(&"get_tick")), _culture_of(ch, sid), near)["tick"]))
+	return _rank_of(ahead, pid) == was
+
+
+## {who the first player is, alive, his role, the realm he leads}.
+static func _rank_of(ch: Object, pid: int) -> Array:
+	var role := ""
+	for n: Dictionary in ch.call(&"get_notables", 0):
+		if int(n["id"]) == pid:
+			role = String(n.get("role", ""))
+	var leads := 0
+	for r: Dictionary in ch.call(&"get_realms"):
+		if int(r.get("leader", 0)) == pid and bool(r.get("alive", false)):
+			leads = int(r["id"])
+	var is_he := (ch.call(&"players") as Array).any(func(p: Dictionary) -> bool: return int(p.get("person", 0)) == pid)
+	return [is_he, bool((ch.call(&"plot_state", pid) as Dictionary).get("alive", false)), role, leads]
+
+
 static func _culture_of(ch: Object, sid: int) -> String:
 	var vm: Object = (load("res://scenes/valley/valley_map.gd") as GDScript).new()
 	vm.call(&"build_from_chronicle", ch, sid)
