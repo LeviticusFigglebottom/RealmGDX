@@ -14,7 +14,7 @@
 - Shipped caches: `tools/ci/shipped_cache_check.sh` with GODOT set.
 
 **Known reds, not to be chased again**
-- we_horse_keys HOLLOW (two rows): the key says "Read the tracks", the test looks for "Hunt"; tree's own.
+- we_horse_keys HOLLOW (two rows): the test asks for the old hunt from the card, gone since 2f9a662b8; WE or Y mend the test.
 - valley_mounts, horse_ride PERF: a ridden tick 105 to 180 us of 100 on a cloud box (117 alone).
 - we_open_sky_journey OJ10 (slower in the gale), z_belorgard_fit FIT1 (loom and villains' board 0.99 m), line_climb LC5 (0.20 m).
 - place_bodies_stand on batch 8 and 9: hermit_cottage BS6, nomad_camp gift and herd, hillfort view, battlefield (3), site:camp_ground (2).

@@ -491,3 +491,9 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 07:24:33 1225_063702_motion-fps15-after_gt3 {'name': 'test_valley_mounts.fixed_fps_15', 'verdict': 'red', 'rc': 1, 'sec': 367, 'peak': 4.5, 'se': 0, 'leak': True, 'beside': 1, 'end': '07:24'}
 07:30:15 1225_065505_worldgen_gt3 {'name': 'test_home_land', 'verdict': 'PASS', 'rc': 0, 'sec': 949, 'peak': 4.9, 'se': 0, 'leak': True, 'beside': 1, 'end': '07:30'}
 07:30:31 1225_064122_motion-final_gt3 {'name': 'test_valley_mounts', 'verdict': 'red', 'rc': 1, 'sec': 357, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 1, 'end': '07:30'}
+07:38:41 1225_064122_motion-final_gt3 {'name': 'test_we_horse_keys', 'verdict': 'red', 'rc': 2, 'sec': 490, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '07:38'}
+07:40:48 1225_064122_motion-final_gt3 {'name': 'test_n_horse_e2e', 'verdict': 'red', 'rc': -15, 'sec': 127, 'peak': 4.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '07:40'}
+07:42:28 1225_064122_motion-final_gt3 {'name': 'test_valley_saddle', 'verdict': 'red', 'rc': -15, 'sec': 100, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 1, 'end': '07:42'}
+07:44:42 1225_073853_worldgen_gt3 {'name': 'test_wild_country_nests', 'verdict': 'red', 'rc': -15, 'sec': 132, 'peak': 3.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '07:44'}
+07:46:43 1225_073853_worldgen_gt3 {'name': 'test_region_plan', 'verdict': 'PASS', 'rc': 0, 'sec': 117, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '07:46'}
+07:49:14 1225_073853_worldgen_gt3 {'name': 'test_region_lay', 'verdict': 'PASS', 'rc': 0, 'sec': 150, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '07:49'}
