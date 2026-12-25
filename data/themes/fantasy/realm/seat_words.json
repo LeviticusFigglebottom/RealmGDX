@@ -2,7 +2,7 @@
   "format": "realm-seat-words",
   "schema_version": 1,
   "doc": "Cloud U (docs/cloud/u/SEAT.md): where the seat of the realm and the nearest city lie, as a traveller, a keeper, a signpost and a notice board say it (SeatWays, game/world/realm/seat_ways.gd). Every fact is the Chronicle's or the walked country's; where there is no seat or no city no line is used. Tokens: {name} the place, {realm}, {ruler}, {way} the quarter it lies in, {dist} from `miles`, {gate} the side on which the road leaves this country, {arm} the post's arm, {draws} what stands there (`draws`). A line is used only where each of its tokens is known. Groups: seat | city | both (one place is both), then walk (it stands in this country), beyond (it does not), here (he stands in it).",
-  "miles": [[500, "a short walk"], [1200, "half a mile"], [2400, "a good mile"], [4000, "two good miles"], [100000, "three miles and more"]],
+  "miles": [[500, "a short walk"], [1200, "half a mile"], [2400, "a good mile"], [4000, "two good miles"], [4900, "nearly three miles"], [1000000, "three miles and more"]],
   "draws_most": 3,
   "and": " and ",
   "draws_doc": "What may be told of a place: `kinds` the businesses TownLife keeps in a town of this country, `types` the houses the Chronicle's own plan has standing in a place beyond it. Neither: it is not said.",
