@@ -630,6 +630,26 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array, water := NAN) -> void:
 				laid.append(i + k * c.sx)
 				next.append(i + k * c.sx)
 		from = next
+	# Where the kind drew its own way down (a ramp of earth), the bank beside and before it lies no more than a step a voxel above it.
+	var cap := PackedInt32Array()
+	cap.resize(c.sx * c.sz)
+	var down := PackedInt32Array()
+	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
+			var at := i + k * c.sx
+			var t := c.vol.get_column_top(i, k) if taken[at] != 0 else -1
+			if t >= 0 and t < c.gy - 2:
+				cap[at] = maxi(t, land[at])
+				down.append(at)
+	while not down.is_empty():
+		var on := PackedInt32Array()
+		for at in down:
+			for q: int in [at + 1, at - 1, at + c.sx, at - c.sx]:
+				if high[q] > cap[at] + 1 and (cap[q] == 0 or cap[q] > cap[at] + 1):
+					cap[q] = cap[at] + 1
+					high[q] = cap[q]
+					on.append(q)
+		down = on
 	# No tread higher than a man's step: a column is at most a voxel under its neighbour, and the bank goes on until it meets the land.
 	var todo := laid.duplicate()
 	while not todo.is_empty():
@@ -651,7 +671,10 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array, water := NAN) -> void:
 		var i := at % c.sx
 		var k := at / c.sx
 		var l := land[at]
-		if high[at] - l <= 1 and VoxelVolume.value_noise(float(i) / 4.0, float(k) / 4.0, c.seed_v + 403) * 0.7 + c.h(i, k, 58) * 0.3 > 0.45:      # (two would hold his foot)
+		var rim := high[at] - l <= 1
+		for q: int in [at + 1, at - 1, at + c.sx, at - c.sx]:      # what a two-high neighbour is climbed by stays
+			rim = rim and high[q] - land[q] <= 1 and taken[q] == 0
+		if rim and VoxelVolume.value_noise(float(i) / 4.0, float(k) / 4.0, c.seed_v + 403) * 0.7 + c.h(i, k, 58) * 0.3 > 0.45:      # (two would hold his foot)
 			continue                                                 # it runs out into the slope, no cut edge
 		# Turf as deep as its steps are high: with earth showing in every riser it looked like the benches of an arena.
 		c.fill("soil", i, maxi(l - 4, 1), k, i, high[at] - 1, k)
