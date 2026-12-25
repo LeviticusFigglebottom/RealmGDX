@@ -1,10 +1,17 @@
-# Result 1225_151343_weapons-slopesG4a_gt10 (part, 9 to come, by GT10)
+# Result 1225_151343_weapons-slopesG4a_gt10 (part, 8 to come, by GT10)
 - branch: claude/prod-living-waters @ 3f3a2b40; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 9 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 15:19 UTC, whole, nine suites.** A short import comes first.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_river_fall | 3f3a2b40 | **FAIL** rc=1 | 133 | 3.9 | 0 |
 
-
+**test_river_fall** @ 3f3a2b40 (rc=1, 133 s)
+```
+FAIL O in Belorgard's upper channel 2587 places, 36 of them told another height
+FAIL F 4 pages, 1 falls on them: 28 low faces across 382736 corners of water; at most 0.759 m down over one quad (22794 ms)
+FAIL O 101281 places in the river: the pager's height is the sheet's at all but 37 (worst 0.2500 m)
+SUMMARY test_river_fall: 16 checks, 3 failed
+```
