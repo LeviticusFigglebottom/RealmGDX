@@ -100,8 +100,8 @@ static func _tent(c: PoiCanvas, x: int, z: int, r: int, face: float, elder: bool
 	B.box(c, "door", x + int(back.x) - 3, 1, z + int(back.y) - 2, x + int(back.x) + 3, 4, z + int(back.y) + 2)
 	B.box(c, PoiCanvas.BRIGHT if elder else PoiCanvas.METAL, x + int(back.x) - 3, 3, z + int(back.y) - 2, x + int(back.x) + 3, 3, z + int(back.y) + 2)
 	B.at(c, "enter", ci + int(out.x * r), c.gy, ck + int(out.y * r))
-	if elder:
-		B.way_in(c, [Vector3i(x + int(out.x * (r + 9)), 0, z + int(out.y * (r + 9))), Vector3i(x + int(out.x * r), 0, z + int(out.y * r)), Vector3i(x + int(out.x * 8.0), 1, z + int(out.y * 8.0))])
+	if elder:                                                        # past the cook fire, not through it, then in at the door
+		B.way_in(c, [Vector3i(23 if x >= 0 else -23, 0, 12), Vector3i(x + int(out.x * (r + 9)), 0, z + int(out.y * (r + 9))), Vector3i(x + int(out.x * r), 0, z + int(out.y * r)), Vector3i(x + int(out.x * 8.0), 1, z + int(out.y * 8.0))])
 		B.at(c, "person:night", ci + int(out.x * 6.0), c.gy + 1, ck + int(out.y * 6.0))
 		B.at(c, "act:gift", ci + int(out.x * (r + 6)), c.gy, ck + int(out.y * (r + 6)))
 		if B.done(spec, "gift"):
