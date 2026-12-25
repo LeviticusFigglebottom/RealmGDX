@@ -899,3 +899,6 @@ From the creatures lane, 25 December 05:05 UTC. claude/prod-creatures-bodies e59
 
 `claude/prod-perf-life8` **c93964e13** is READY for batch 9. My ride in the window, near country, seed 1: from Belorgard to all three towns and back by day and night, 15.6 minutes, other work beside it: middle 16 to 18 ms, 119 frames over 50 ms and 8 over 100 (tonight's owner build 0e1889845, 20 minutes: 796 and 24), the longest on the way 291 ms, the ground never late, no script error, never stuck.
 Its two red rows (WN1, WD19) stay as I wrote. The order of batch 9 stands: with worldgen's cure and the country map on top.
+
+## 2026-12-25 05:42 UTC, from PR: the first hour is quiet; take this sha into batch 9
+`claude/cloud-pr-square` **114ea5232139306b43b4cd3fa6f5134966ffaf55** = 62e6683b0 + one commit (three files of the square). `test_z_first_hour` on it: **3 notices of 4, 5 new names of 8**, all five rows green; `test_town_sights` 23 of 23. Batch 9 can close for me. My next, the stories of The Old Empire and Frontier (`claude/cloud-pr-lives`), goes into a later one.
