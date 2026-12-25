@@ -1,13 +1,17 @@
 # RES 1225_093002_unlisted-wide_gt7
-- **in work, 3 to go**, GT7, 2026-12-25 09:58 UTC. claude/cloud-z-batch9 e6a20152c. **Taken by GT7, 09:27 UTC: test_dress_countries, test_settlement_tiers, test_settlement_planner, test_poi_setpieces, test_first_look, test_z_long_play.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-25 10:00 UTC. claude/cloud-z-batch9 e6a20152c. **Taken by GT7, 09:27 UTC: test_dress_countries, test_settlement_tiers, test_settlement_planner, test_poi_setpieces, test_first_look, test_z_long_play.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
 - `test_dress_countries` rc 1, 145 s, 0 SCRIPT ERROR, peak 3025 MB, 2 beside at start
     - FAIL seed 1 frozen: 1 breaches in 3 settlements ["settlement_hamlet_1: the inn settlement_hamlet_1_b0 has no hitching rail"]
     - FAIL seed 5 frozen: 1 breaches in 3 settlements ["settlement_hamlet_2: the plot of settlement_hamlet_2_b5 is bare (0 pieces)"]
     - SUMMARY FAILED (2 breaches in 108 settlements of 36 countries)
+- `test_poi_setpieces` rc 1, 320 s, 0 SCRIPT ERROR, peak 3780 MB, 2 beside at start
+    - FAIL clue: roadside_shrine (letter) reads and points to dungeon:site_6: "A letter, rain-spotted, weighed down under a stone. "... since its desecration at the wayside shrine ..." west of here, some 100 paces, the ground opens on a way down into the dark."
+    - FAIL landforms: grown set pieces on the page ground (seeds 1-2): 53254 columns at 0.5 m, 5 floating, 0 buried ["lakeland 2 poi_border_post_805_186: 1 floating (gap 0.47 m), 0 buried (0.00 m)", "redrock_canyon 2 poi_border_post_805_186: 4 floating (gap 0.49 m), 0 buried (0.00 m)"]
+    - RESULT: FAIL
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
