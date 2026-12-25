@@ -53,6 +53,7 @@ const STAGGER_MIN := 25
 const SKY_STAGGER_MIN := 7
 ## Who opens a house or a stall is there so many clock minutes after the hour he is due, which is one before it opens (CityDay's early_h).
 const THERE_BY_MIN := 50
+const STALL_ASIDE_M := 0.4
 const SKY_WALK_MIN := 120.0
 ## Who keeps their post in any weather.
 const ON_DUTY: Array[String] = ["guard", "watch", "soldier"]
@@ -1070,6 +1071,8 @@ func _look_round(a: Agent) -> void:
 			movers.append({"p": o.pos2, "v": o.vel, "player": false})
 	var walking := a.walk != null
 	a.aside.think(a.base, a.walk.dir if walking else Vector2.ZERO, a.walk.v if walking else 0.0, movers)
+	if at_stall(a):                               # behind a counter nobody leaps out of a rider's way, and off his laden stall
+		a.aside.want = a.aside.want.limit_length(STALL_ASIDE_M)
 
 
 ## Sets `a`'s body where their day has them. Only the drawn ones are set in every frame: the body of whoever sits indoors
