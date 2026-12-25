@@ -1,6 +1,6 @@
-# Result 1225_201200_worldgen-twenty-again (part, 3 to come, by GT6)
+# Result 1225_201200_worldgen-twenty-again (part, 2 to come, by GT6)
 - branch: claude/cloud-z-batch10 @ 9a202aef; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT6, 20:14 UTC, before all else, by the lead's word in the INBOX ("twenty once more"): begun and saved on OLD = 9a202aef1b (the owner's build of this afternoon), read by OLD and by NEW = 2671836802.** Four strands of five, as before; of your country_by_setting.gd only the loop's bounds come from outside, no other line is changed. The proof of the number stands below: each row "journey" has to end in 2.
 
@@ -17,6 +17,7 @@ The others follow.
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | again_0_4 | 9a202aef | pass | 567 | 3.5 | 0 |
+| again_5_9 | 9a202aef | pass | 621 | 3.5 | 0 |
 
 again_0_4 @ 9a202aef, lines asked for:
 ```
@@ -36,6 +37,28 @@ WAY 4 ["shattered_provinces", 129333, "taiga", 2] things 417 45549 ms
 rc 0
 == compare
 5 countries {'bridge': 6, 'dungeon': 76, 'ground': 412, 'hamlet': 21, 'house': 634, 'journey': 5, 'nest': 16, 'place': 175, 'river': 5, 'road': 205, 'site': 521, 'wayside': 214}
+differ: {}
+compare rc 0
+```
+
+again_5_9 @ 9a202aef, lines asked for:
+```
+== OLD 9a202aef, journeys 5 to 9
+WAY 5 ["daggerfall_classic", 135484, "birch_hills", 2] things 523 69999 ms
+WAY 6 ["old_empire", 141635, "olive_terraces", 2] things 380 43696 ms
+WAY 7 ["dark_age", 147786, "laurel_forest", 2] things 462 44044 ms
+WAY 8 ["free_cities", 153937, "savanna", 2] things 590 38248 ms
+WAY 9 ["frontier_colonies", 160088, "cactus_scrub", 2] things 360 31983 ms
+rc 0
+== NEW 26718368
+WAY 5 ["daggerfall_classic", 135484, "birch_hills", 2] things 523 46389 ms
+WAY 6 ["old_empire", 141635, "olive_terraces", 2] things 380 51305 ms
+WAY 7 ["dark_age", 147786, "laurel_forest", 2] things 462 48496 ms
+WAY 8 ["free_cities", 153937, "savanna", 2] things 590 35248 ms
+WAY 9 ["frontier_colonies", 160088, "cactus_scrub", 2] things 360 44358 ms
+rc 0
+== compare
+5 countries {'bridge': 4, 'dungeon': 82, 'ground': 429, 'hamlet': 22, 'house': 606, 'journey': 5, 'nest': 19, 'place': 198, 'river': 5, 'road': 213, 'site': 498, 'wayside': 234}
 differ: {}
 compare rc 0
 ```
