@@ -1,6 +1,6 @@
-# Result 1225_final_twenty_gt6 (part, 1 to come, by GT6)
+# Result 1225_final_twenty_gt6 (complete, by GT6)
 - branch: claude/cloud-z-final @ 9a202aef; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 0 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **THE FIRST WORD, 21:23 UTC: SIX JOURNEYS OF NUMBER 2 (0 to 5), NOTHING DIFFERS.** 2,813 things laid side by side, differ: {}, no SCRIPT ERROR; every row "journey" ends in 2. 6 to 9 are under way.
 
@@ -11,6 +11,7 @@
 | final_0_1 | 9a202aef | pass | 229 | 3.4 | 0 |
 | final_2_3 | 9a202aef | pass | 239 | 3.4 | 0 |
 | final_4_5 | 9a202aef | pass | 241 | 3.4 | 0 |
+| final_6_9 | 9a202aef | pass | 333 | 3.5 | 0 |
 
 final_0_1 @ 9a202aef, lines asked for:
 ```
@@ -74,6 +75,34 @@ WAYS: done
 rc 0
 == compare
 2 countries {'bridge': 2, 'dungeon': 36, 'ground': 185, 'hamlet': 9, 'house': 218, 'journey': 2, 'nest': 8, 'place': 79, 'river': 2, 'road': 97, 'site': 189, 'wayside': 113}
+differ: {}
+compare rc 0
+```
+
+final_6_9 @ 9a202aef, lines asked for:
+```
+== OLD 9a202aef, journeys 6 to 9
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+SAVED 6 true true  { "preset": "old_empire", "seed": 141635, "jump_in_year": 2, "player_slots": [0], "home_land": "olive_terraces" }
+WAY 6 ["old_empire", 141635, "olive_terraces", 2] things 380 28647 ms
+SAVED 7 true true  { "preset": "dark_age", "seed": 147786, "jump_in_year": 22, "player_slots": [0], "home_land": "laurel_forest", "config_overrides": { "settlement.density": 1.4, "world.dungeon_density": 1.5, "content.dark_places": 1.6 } }
+WAY 7 ["dark_age", 147786, "laurel_forest", 2] things 462 39082 ms
+SAVED 8 true true  { "preset": "free_cities", "seed": 153937, "jump_in_year": 42, "player_slots": [0], "home_land": "savanna" }
+WAY 8 ["free_cities", 153937, "savanna", 2] things 590 40469 ms
+SAVED 9 true true  { "preset": "frontier_colonies", "seed": 160088, "jump_in_year": 2, "player_slots": [0], "home_land": "cactus_scrub" }
+WAY 9 ["frontier_colonies", 160088, "cactus_scrub", 2] things 360 30769 ms
+WAYS: done
+rc 0
+== NEW 86ae5988
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+WAY 6 ["old_empire", 141635, "olive_terraces", 2] things 380 28269 ms
+WAY 7 ["dark_age", 147786, "laurel_forest", 2] things 462 26780 ms
+WAY 8 ["free_cities", 153937, "savanna", 2] things 590 26667 ms
+WAY 9 ["frontier_colonies", 160088, "cactus_scrub", 2] things 360 27404 ms
+WAYS: done
+rc 0
+== compare
+4 countries {'dungeon': 58, 'ground': 328, 'hamlet': 17, 'house': 493, 'journey': 4, 'nest': 14, 'place': 156, 'river': 4, 'road': 154, 'site': 394, 'wayside': 167, 'bridge': 3}
 differ: {}
 compare rc 0
 ```
