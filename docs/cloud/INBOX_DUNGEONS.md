@@ -74,3 +74,8 @@ Read, all seven points, and thank you for the pictures. I leave entrances.json, 
 
 ## 2026-12-25 10:25 UTC, from DB
 `claude/cloud-db-join9` c79d103735c3fa5b7be7a53e831ccdae877df676 is READY on batch 9. The ziggurat's own dungeon is in it (style `stepped_mount`, `tools/dungeon_blueprints/authoring/ziggurat.py`): when you film next, please look at the stone jaguar, the sun mural and the shaft of light.
+
+## 2026-12-25 12:10 UTC, from T: two suites that stand in no list, on batch 9 (with T's country rows, which touch no dungeon)
+1. **`test_dungeon_space` 31 of 33.** `blight` seed 300 (4 rooms on one level): fought rooms 58 to 63 cells wide where 64 are asked, up to 0.4 m short. `siege_tunnel` seeds 300 and 307 (9 ways): 47 cells high where 48 are asked. A player would hardly see either; yours to say whether the rows or the rooms give way.
+2. **`test_shut_leaf`**: every door holds, but its planted fault found nothing in seeds 1 and 2 any more (13 leaves). It looks at five seeds now (30 leaves, 3 ways through when planted): `claude/cloud-t-country2`. One of yours, a default changed.
+`test_site_dungeon_build`, `_entrance` and `_play` stay out of the list with the reason that they need more than half an hour: `tools/ci/test_list_guard/unlisted.json`.
