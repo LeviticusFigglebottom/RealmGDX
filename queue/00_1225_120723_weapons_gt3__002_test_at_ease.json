@@ -1,0 +1,1 @@
+{"req": "1225_120723_weapons_gt3", "name": "test_at_ease", "wt": "/home/user/w/quick", "cmd": "exec $G --headless --fixed-fps 60 --path game --script res://rig/tests/test_at_ease.gd", "guard": 2700, "mem": 3.4}

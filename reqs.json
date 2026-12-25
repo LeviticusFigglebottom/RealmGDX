@@ -451,5 +451,21 @@
  "1225_120304_motion-swing2_gt3": {
   "branch": "claude/prod-motion-ride",
   "commit": "f3e220c35"
+ },
+ "1225_120656_weapons_gt3": {
+  "branch": "claude/prod-weapons-probe",
+  "commit": "eda779713"
+ },
+ "1225_120709_weapons_gt3": {
+  "branch": "claude/prod-weapons-probe",
+  "commit": "3179b5f11"
+ },
+ "1225_120723_weapons_gt3": {
+  "branch": "claude/prod-weapons-cloak",
+  "commit": "7efccd2c4"
+ },
+ "1225_121106_weapons_gt3": {
+  "branch": "claude/prod-weapons-mark",
+  "commit": "1858486d9"
  }
 }
