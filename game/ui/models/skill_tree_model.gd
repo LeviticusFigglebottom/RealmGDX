@@ -105,6 +105,8 @@ func skill_cards() -> Array:
 				chosen_names.append(b.word("perks", pid))
 		if not chosen_names.is_empty():
 			lines.append(t("skilltree.chosen", {"perks": ", ".join(chosen_names)}))
+		if b.has_step(player_slot, s):              # what a teacher of the country showed him, his for good
+			lines.append(t("skilltree.shown", {"step": TownSchools.word("steps.%s.name" % s), "doc": TownSchools.word("steps.%s.doc" % s)}))
 		if lv < b.tier_count() * b.tier_step():
 			lines.append(t("skilltree.next_tier", {"level": next_tier * b.tier_step()}))
 		var c := card("skilltree.skill." + s, b.word("skills", s), lines, status(String(pace[0]), String(pace[1])), true)

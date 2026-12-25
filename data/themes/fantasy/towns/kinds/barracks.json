@@ -182,6 +182,7 @@
    "hint": "March, wheel, present spears, run the wall twice. Hard work, a day's pay, and legs like iron for a while.",
    "once_per_day": true,
    "effects": [
+    {"skill": ["polearm", 700]},
     {
      "coin": 9
     },

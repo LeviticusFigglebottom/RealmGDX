@@ -70,6 +70,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("shelter", ValleyShelter.new())  # cloud WE: a roof as a reason to stop, and who else is under it (scenes/valley/we)
 	add_provider("skill_book", ValleySkillBookLife.new())  # cloud SK: skill trees, learning by doing, choices by the fire (game/scenes/valley/sk)
 	add_provider("skills", ValleySkillsLife.new())  # B2 skills: felt perks, skill toasts, forge trade, the drill-master
+	add_provider("schools", ValleySchools.new())  # cloud SK: who teaches in the country's places, and the drill he does before them (game/scenes/valley/sk/valley_schools.gd)
 	add_provider("teachers", ValleyTeachers.new())  # cloud SK: lessons in a skill from the people of the town, and books that teach (game/scenes/valley/sk/valley_teachers.gd)
 	add_provider("town_sights", ValleyTownSights.new())  # cloud PR: what the square holds because of the world it lies in, and its one custom (game/world/townlife/town_sights.gd)
 	add_provider("stealth", ValleyStealth.new())  # cloud X stealth: seen or not, and the eye on the HUD (x/valley_stealth.gd)

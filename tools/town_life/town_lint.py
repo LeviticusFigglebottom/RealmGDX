@@ -97,8 +97,9 @@ THEME = ROOT / "data" / "themes" / "fantasy" / "towns"
 STRUCTURES = ROOT / "data" / "structures" / "_index.json"
 SETTLEMENT_RULES = ROOT / "data" / "world" / "settlement_rules.json"
 
+SKILLS = {p.stem for p in (ROOT / "data" / "progression" / "skill_trees").glob("*.json")} - {"rules", "bots"}
 EFFECT_KEYS = {"coin", "good", "eat", "drink", "sleep", "cure", "buff", "friend", "fame", "standing", "law", "rumour",
-               "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "bless", "handler"}
+               "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "bless", "handler", "skill"}
 TOP_REQ = ("kinds_order", "tiers", "words", "friend", "restock", "crisis_order")
 KIND_REQ = ("types", "tier_min", "words", "staff", "hours", "stock", "acts", "wealth", "crisis")
 
@@ -249,6 +250,8 @@ def _check_effects(kid: str, aid: str, lst) -> list[str]:
         k = next(iter(e))
         if k not in EFFECT_KEYS:
             out.append(f"C04 {kid}: act {aid} uses unknown effect {k}")
+        if k == "skill" and not (isinstance(e[k], list) and len(e[k]) == 2 and e[k][0] in SKILLS and 0 < float(e[k][1]) <= 900):
+            out.append(f"C04 {kid}: act {aid} teaches no skill of the skill trees, or more than a lesson")
     return out
 
 

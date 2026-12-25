@@ -1134,6 +1134,43 @@
  },
  "remember": [
   {
+   "kind": "taught",
+   "t": "How is {what} coming along? You did it again since, I hope.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "taught",
+   "t": "You came to learn {what}, {ago}. I've been thinking about your feet.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "taught",
+   "t": "I told {mate} about you. The one who came for {what}.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "taught",
+   "t": "Here's my pupil. Don't sit down.",
+   "least": 3,
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
    "kind": "bought",
    "t": "You had {what} off me {ago}. You're still standing, so it can't have been bad.",
    "most": 2,

@@ -174,7 +174,7 @@ func _run() -> void:
 				4:
 					kb.unchoose(0, kb.skill_order[0], 1)
 			if plant and step_n > 0:
-				kb._fx_kept[0][0] = (kb._slots[0]["chosen"] as Dictionary).hash()         # the fault: old answers held for new choices
+				kb._fx_kept[0][0] = kb.fx_sign(0)         # the fault: old answers held for new choices
 			for k: Variant in kb.effect_keys:
 				for sc: Variant in (kb.effect_keys[k] as Dictionary).get("scopes", ["self"]):
 					wrong += int(not is_equal_approx(kb.fx(0, String(k), String(sc)), kb.fx_now(0, String(k), String(sc))))

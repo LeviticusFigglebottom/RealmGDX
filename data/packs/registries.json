@@ -3653,7 +3653,13 @@
     {
      "path": "pieces",
      "kind": "map",
-     "required": ["half", "mouth", "door", "dug", "depth"]
+     "required": [
+      "half",
+      "mouth",
+      "door",
+      "dug",
+      "depth"
+     ]
     }
    ]
   },
@@ -4024,9 +4030,9 @@
       "rites"
      ]
     }
-    ]
-   },
-   {
+   ]
+  },
+  {
    "id": "themes.chronicle.chroniclers",
    "match": "themes/*/chronicle/chroniclers.json",
    "collections": [
@@ -5046,6 +5052,66 @@
    "id": "combat.service",
    "match": "combat/service.json",
    "collections": []
+  },
+  {
+   "id": "progression.schools",
+   "match": "progression/schools.json",
+   "collections": [
+    {
+     "path": "schools",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "at",
+      "from",
+      "skills",
+      "ask"
+     ]
+    },
+    {
+     "path": "hamlet",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "skills",
+      "ask"
+     ]
+    },
+    {
+     "path": "steps",
+     "kind": "map",
+     "required": [
+      "key",
+      "value",
+      "drill"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.progression.schools",
+   "match": "themes/*/progression/schools.json",
+   "collections": [
+    {
+     "path": "schools",
+     "kind": "map",
+     "required": [
+      "name",
+      "first",
+      "says",
+      "pupil",
+      "master"
+     ]
+    },
+    {
+     "path": "steps",
+     "kind": "map",
+     "required": [
+      "name",
+      "doc"
+     ]
+    }
+   ]
   },
   {
    "id": "progression.skill_teachers",

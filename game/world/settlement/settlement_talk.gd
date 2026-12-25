@@ -115,7 +115,7 @@ func book(tw: SettlementCrowd.Town) -> Dictionary:
 	var all_recs: Array = []
 	for t2: SettlementCrowd.Town in sc.towns:
 		all_recs.append(t2.rec)
-	var b := {"store": st, "dialogue": svc, "player": pid, "lines": SettlementPeople.talk(tw.rec, all_recs, sc.seed_val), "said": {}}
+	var b := {"store": st, "dialogue": svc, "player": pid, "lines": SettlementPeople.talk(tw.rec, all_recs, sc.seed_val) + ValleySchools.hamlet_lines(host, tw.rec), "said": {}}
 	books[sid] = b
 	return b
 
@@ -192,6 +192,7 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 		return resp
 	resp = ValleyHamlets.decorate(host, player_slot, _cur, talking_key, resp, opening)   # cloud MQ: what is going on here
 	resp = WeWeatherLife.talk_row(host, resp)          # cloud WE: they can be asked what the weather will do
+	resp = ValleySchools.decorate(self, resp)          # cloud SK: whoever teaches can be asked to
 	var want := 1 if opening else (RUMOUR_LINES if _last_choice == "topic:rumours" else 0)
 	var pool: Array = b["lines"]
 	if want == 0 or pool.is_empty():
@@ -339,6 +340,8 @@ func _scene_choice(choice: String) -> Dictionary:
 	if choice == WeWeatherLife.ASK_ID:
 		var a := crowd().agent(talking_key) if crowd() != null else null
 		return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
+	if choice == ValleySchools.ASK:                    # cloud SK
+		return ValleySchools.talk_choice(self)
 	var hm := ValleyHamlets.answer(host, player_slot, _cur, talking_key, choice, last_response)   # cloud MQ
 	if not hm.is_empty():
 		return hm

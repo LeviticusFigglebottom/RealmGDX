@@ -13,8 +13,9 @@ const META := &"town_memory"
 const SCHEMA_VERSION := 1
 const ALL := "*"
 ## What weighs more comes later: it is said first. `robbed`: he took it from this one, who knows (what: "answered" once he has paid or sat for it);
+## `taught`: a lesson in something (what: the thing taught);
 ## of the whole place `loss`: something was gone in the morning, nobody knows by whom; `crime`: a theft he was named for, which other places hear of.
-const KINDS: Array[String] = ["crime", "met", "bought", "sold", "slept", "paid", "loss", "helped", "mount", "house", "caught", "robbed"]
+const KINDS: Array[String] = ["crime", "met", "bought", "sold", "slept", "paid", "taught", "loss", "helped", "mount", "house", "caught", "robbed"]
 const ANSWERED := "answered"
 const PAID := -2                          # in the place's `crime` row, where others keep the day it was told
 const AFAR_DAYS := [1, 20]                # so many days after it the next town and the road speak of it

@@ -952,6 +952,9 @@ func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Arra
 				var got := TownBlessing.pray(lv, String(v))
 				ok = bool(got["ok"])
 				v = String(got["text"])
+			"skill":                         # cloud SK: a lesson sold as one is one: practice in a skill, within his own limit
+				var bk := SkillBook.of(s)
+				ok = bk != null and bk.has_slot(slot) and bool(bk.practise(slot, String((v as Array)[0]), float((v as Array)[1]), "lesson").get("ok", false))
 			"friend":
 				_friend(st, int(v))
 			"fame":

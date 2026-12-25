@@ -47,7 +47,7 @@
    "hint": "An hour with the fencing master: footwork, the bind, and how not to die. Leaves you bruised and better.",
    "cost": 12,
    "once_per_day": true,
-   "effects": [{"buff": {"id": "lesson_fencing", "label": "Lesson: the bind and the counter", "hours": 48}}, {"tire": 60.0}, {"friend": 1}],
+   "effects": [{"skill": ["blade", 500]}, {"buff": {"id": "lesson_fencing", "label": "Lesson: the bind and the counter", "hours": 48}}, {"tire": 60.0}, {"friend": 1}],
    "text": "\"Again. Again. Your feet are lying to me. Again.\" By the end your arm burns and your guard is truer."
   },
   {
@@ -57,7 +57,7 @@
    "cost": 5,
    "once_per_day": true,
    "chance": {"p": 0.4, "friend_bp": 30,
-    "win": [{"fame": 5}, {"friend": 4}, {"buff": {"id": "lesson_logic", "label": "Lesson: the forms of argument", "hours": 120}}],
+    "win": [{"skill": ["charm", 500]}, {"fame": 5}, {"friend": 4}, {"buff": {"id": "lesson_logic", "label": "Lesson: the forms of argument", "hours": 120}}],
     "lose": [{"fame": -2}, {"buff": {"id": "mocked", "label": "Mocked in song by the students", "hours": 24}}],
     "win_text": "\"Therefore, masters, the moon cannot be a cheese.\" Silence, then the students stamp and cheer. The rector inclines his head.",
     "lose_text": "A pale boy of sixteen takes your thesis apart like a roast chicken. By evening there is a song about you."}
@@ -69,7 +69,7 @@
    "cost": 20,
    "once_per_day": true,
    "chance": {"p": 0.75, "friend_bp": 20,
-    "win": [{"buff": {"id": "lesson_tactics", "label": "Lesson: the tactics of the old campaigns", "hours": 168}}, {"fame": 1}],
+    "win": [{"skill": ["tactics", 600]}, {"buff": {"id": "lesson_tactics", "label": "Lesson: the tactics of the old campaigns", "hours": 168}}, {"fame": 1}],
     "lose": [{"buff": {"id": "lesson_tactics", "label": "Lesson: half-heard tactics", "hours": 24}}],
     "win_text": "The master moves salt cellars about the table until you understand why the old king lost at the ford.",
     "lose_text": "The master is drunk by the third hour. You learn a little, and a great deal about his first wife."}
@@ -102,7 +102,7 @@
    "cost": 10,
    "once_per_day": true,
    "chance": {"p": 0.5, "friend_bp": 20,
-    "win": [{"buff": {"id": "lesson_wards", "label": "Lesson: how a ward is raised and held", "hours": 168}}, {"fame": 2}, {"friend": 2}],
+    "win": [{"skill": ["mysteries", 700]}, {"buff": {"id": "lesson_wards", "label": "Lesson: how a ward is raised and held", "hours": 168}}, {"fame": 2}, {"friend": 2}],
     "lose": [{"tire": 120.0}, {"buff": {"id": "singed", "label": "Singed by the circle's backlash", "hours": 12}}],
     "win_text": "The chalk glows, the air goes thick and quiet, and for an hour you feel the ward settle over the roofs like a cloak.",
     "lose_text": "Something in the circle kicks like a mule. You wake against the far wall with your eyebrows smoking and the masters arguing about whose fault it was."}
@@ -134,7 +134,7 @@
   "hint": "For friends of the academy: the masters argue among themselves, and you may listen.",
   "min_friend": 50,
   "once_per_day": true,
-  "effects": [{"buff": {"id": "lesson_statecraft", "label": "Lesson: statecraft, from those who teach princes", "hours": 168}}, {"rumour": true}],
+  "effects": [{"skill": ["stewardship", 400]}, {"buff": {"id": "lesson_statecraft", "label": "Lesson: statecraft, from those who teach princes", "hours": 168}}, {"rumour": true}],
   "text": "Four masters, a jug of wine and a question about the succession. You learn more than you were meant to."
  },
  "wealth": [

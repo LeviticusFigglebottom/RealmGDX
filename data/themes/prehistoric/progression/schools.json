@@ -1,0 +1,357 @@
+{
+ "schema": "realm-town-schools-words/1",
+ "theme": "prehistoric",
+ "row": "Ask {who} to show you",
+ "row_hint": "{what}.",
+ "row_pupil": "Learn more from {who}",
+ "ask_talk": "They say you know a thing worth knowing.",
+ "ask_talk_pupil": "Show me more?",
+ "subtitle": "{school}",
+ "coin": "shells",
+ "leave": "Another day",
+ "facts": {
+  "teaches": "Shows",
+  "to": "{what}, to {level}",
+  "had": "Times you were shown",
+  "step": "Gave you",
+  "purse": "Your shells"
+ },
+ "had": [
+  "none yet",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "{n}"
+ ],
+ "lesson": "A showing: {skill}",
+ "lesson_hint": "{price} shells, {time}. It brings you to about {level}.",
+ "magic": "Learn {school}",
+ "magic_hint": "{effect} {price} shells, {time}.",
+ "step": "\"Show me.\" ({step})",
+ "step_hint": "{doc} {drill}",
+ "step_wait": "\"Two showings first. Then the thing my mother showed me.\"",
+ "ask": {
+  "coin": "Give for the fire",
+  "coin_hint": "{price} shells, once. After that you give for each showing.",
+  "work": "Lend your back first",
+  "work_hint": "{time} of their work, once. No shells.",
+  "flora": "Give {count} {goods}",
+  "flora_hint": "Taken once, as thanks beforehand.",
+  "flora_short": "You carry {have} of {count}. They grow wild, for the picking.",
+  "proof": "\"Look.\"",
+  "proof_hint": "{drill}"
+ },
+ "goods": {
+  "herbs": "bunches of leaves"
+ },
+ "taken": "{who} looks at your hands a long time, and moves over by the fire. You may come and learn.",
+ "no": {
+  "wanted": "\"The spears look for you. End that first.\"",
+  "dislike": "\"Not you. You know why.\"",
+  "today": "\"Enough. Come when the sun does.\"",
+  "full": "\"Two have shown you things today. Your head is a full basket.\"",
+  "broke": "You have not the shells for it.",
+  "outgrown": "You know as much of it as they do, or as much as you can hold for now.",
+  "level": "\"Do it more first.\" ({skill} {level})",
+  "known": "You have it already.",
+  "rot_today": "\"Your hand smells of the black thing. Wash, sleep, ask again.\"",
+  "bowl": "\"Not while that bowl holds your blood.\"",
+  "shut": "Nobody is at the fire here now.",
+  "seen": "\"I show nothing.\" The eyes go to somebody behind you, and wait.",
+  "day": "\"With the sun looking? I show nobody anything.\""
+ },
+ "done": [
+  "\"Again.\" The sun moves. \"Again.\"",
+  "\"Better. The bear would still have you.\"",
+  "\"There. Your hand knew that one.\"",
+  "\"Good. Do not smile at it, it will go away.\""
+ ],
+ "first_magic": "You have it. It sits in the hand like a word you had forgotten.",
+ "drill": {
+  "blows": "Three heavy blows, here, where they can see them.",
+  "shots": "Three shots at full draw, here, where they can see them.",
+  "cast": "Call three times, away from the huts, where no child hears.",
+  "creep": "Twenty paces crouched, close by somebody, without a word.",
+  "ride": "A good stretch in the saddle, at a canter.",
+  "run": "Run. A long way, and do not stop to be proud of it.",
+  "lift": "Take a thing from a mat in this camp, and let nobody say your name.",
+  "forge": "Make one thing at the stones, or work there for a day's half.",
+  "forage": "Bring in leaves twice, or finish a brew.",
+  "bargain": "Three trades, on any mat.",
+  "talk": "Win somebody over. Try it on two.",
+  "look": "Walk where you have not been, with your eyes open.",
+  "hours": "Half a morning over it, together."
+ },
+ "drill_left": "{doc} {left} to go.",
+ "drill_far": "Too far off. They cannot see you from there.",
+ "proof_done": "{who} has seen enough. \"All right. You can be taught.\"",
+ "step_done": "That is it. {step}: {doc}",
+ "step_taught": "{step}. {doc}",
+ "about": "If you want to learn: {list}.",
+ "about_one": "{who} for {what}",
+ "and": " and ",
+ "about_dark": "There are things nobody here shows. When it is dark, at {house}, they do not show them either.",
+ "hamlet_hint": [
+  "{who} knows {what} better than anybody this side of the river. You must ask.",
+  "You want to learn {what}? Find {who}."
+ ],
+ "what": {
+  "blade": "the long knife",
+  "heavy": "the club",
+  "polearm": "the spear",
+  "short": "the knife",
+  "ranged": "the bow",
+  "riding": "the saddle",
+  "unarmed": "wrestling",
+  "athletics": "running",
+  "smithing": "the stones",
+  "roguery": "quiet hands",
+  "scouting": "reading the land",
+  "tactics": "the old hunts of men",
+  "engineering": "raising huts",
+  "charm": "the good place by the fire",
+  "leadership": "walking first",
+  "trade": "trading",
+  "medicine": "healing",
+  "stewardship": "the tally sticks",
+  "elements": "calling the sky",
+  "mysteries": "the spirits' ways",
+  "cold": "the Cold",
+  "earth": "the Stone",
+  "sanctity": "the Clean Fire",
+  "rot": "the Black Leaf"
+ },
+ "steps": {
+  "blade": {
+   "name": "Breath Goes With It",
+   "doc": "You breathe out when you strike. Each blow costs you a tenth less wind."
+  },
+  "heavy": {
+   "name": "The Second Weight",
+   "doc": "You lean in after it lands. Whoever it staggers stays staggered longer."
+  },
+  "polearm": {
+   "name": "The Back Hand Slides",
+   "doc": "You let the shaft run through your hand. It reaches a hand's breadth farther."
+  },
+  "short": {
+   "name": "The Half Turn",
+   "doc": "You need not stand square behind them. More of the side counts as the back."
+  },
+  "ranged": {
+   "name": "The Back Pulls",
+   "doc": "You draw with the back, not the arm. The string comes to your ear a good deal sooner."
+  },
+  "riding": {
+   "name": "Sit Like Water",
+   "doc": "You move as the beast moves. It tires more slowly under you."
+  },
+  "unarmed": {
+   "name": "The Loose Shoulder",
+   "doc": "You hit with the hip. Each blow costs you a tenth less wind."
+  },
+  "athletics": {
+   "name": "In by the Nose",
+   "doc": "You breathe low and slow. Your wind comes back sooner."
+  },
+  "smithing": {
+   "name": "Listen to the Core",
+   "doc": "You hear where it will break. What you make comes out better."
+  },
+  "roguery": {
+   "name": "Nobody's Face",
+   "doc": "You give them nothing to remember. A witness must be nearer to name you."
+  },
+  "scouting": {
+   "name": "What Has Changed",
+   "doc": "You look for what does not fit. You find wild places from farther off."
+  },
+  "tactics": {
+   "name": "One Behind the Rock",
+   "doc": "You keep a few hidden. Your side's line holds out a little longer."
+  },
+  "engineering": {
+   "name": "The Pole First",
+   "doc": "The builders wait on you less. They ask a tenth less."
+  },
+  "charm": {
+   "name": "The Second Half",
+   "doc": "You ask, and then you hold your tongue. Winning people over works more often."
+  },
+  "leadership": {
+   "name": "Every Name",
+   "doc": "You know who stands where. A blow to your band shakes it less."
+  },
+  "trade": {
+   "name": "Pick Up the Basket",
+   "doc": "You know when to go. The mats give you a little more."
+  },
+  "medicine": {
+   "name": "The Grey Leaf Last",
+   "doc": "You know the order. What you brew is stronger."
+  },
+  "stewardship": {
+   "name": "The Fat Dog",
+   "doc": "You see where the food goes. Your huts cost less to keep."
+  },
+  "elements": {
+   "name": "Do Not Shout at It",
+   "doc": "You ask the sky once. A call of fire, cold or storm costs a tenth less Will."
+  },
+  "mysteries": {
+   "name": "Let It Leave",
+   "doc": "You close the hand at once. Your Will begins to come back sooner."
+  }
+ },
+ "schools": {
+  "yard": {
+   "name": "The spears' ground",
+   "first": "\"Hit the ground three times. Hard. I look at your feet.\"",
+   "says": "\"The arm is the last thing. The feet are first.\"",
+   "pupil": "\"Good. Take the heavy one.\"",
+   "master": "\"You have what I have. Now we only hit each other.\""
+  },
+  "butts": {
+   "name": "The bow maker's mat",
+   "first": "\"Three times, the string to your ear. I do not look where it goes.\"",
+   "says": "\"Look at the bird. Do not look at the bow. The bow knows.\"",
+   "pupil": "\"Stand where you stood. Mind the child.\"",
+   "master": "\"You pull like my father. He was not kind either.\""
+  },
+  "temple": {
+   "name": "The spirits' house",
+   "first": "\"First carry the water. Then sweep. Then maybe they hear you.\"",
+   "says": "\"It goes through you. Be a hollow reed.\"",
+   "pupil": "\"Sit. You came early. They noticed.\"",
+   "master": "\"You are quiet now. That was all of it.\""
+  },
+  "healer": {
+   "name": "The leaf mat",
+   "first": "\"I have no leaves and no legs for the hill. Bring me four bunches.\"",
+   "says": "\"Look at them first. The wound is only where it shows.\"",
+   "pupil": "\"Wash. Again. Now come.\"",
+   "master": "\"I would let you sew my own child.\""
+  },
+  "saddle": {
+   "name": "The beasts' pen",
+   "first": "\"Clean behind them first. You learn which end kicks.\"",
+   "says": "\"It knows you fear it. Fear it slowly.\"",
+   "pupil": "\"It turned its head when you came. That is much.\"",
+   "master": "\"I have only stories left.\""
+  },
+  "forge": {
+   "name": "The stone breaker's mat",
+   "first": "\"Carry cores until the sun is there. Then I believe you.\"",
+   "says": "\"It tells you where. Put your ear to it.\"",
+   "pupil": "\"Your stone is where you left it. So are the chips.\"",
+   "master": "\"That edge is better than mine. I will say I helped.\""
+  },
+  "guild": {
+   "name": "The hut raisers",
+   "first": "\"Give for the widows' fire. After that you only pay for my shouting.\"",
+   "says": "\"It wants to fall. All huts do. You talk it out of it.\"",
+   "pupil": "\"What did you knock on as you came? Was it sound?\"",
+   "master": "\"Cut your mark in the next one. Then the blame is yours.\""
+  },
+  "counting": {
+   "name": "The trader's mat",
+   "first": "\"The first thing: this is not a gift. You have learned it.\"",
+   "says": "\"See where their feet point. The mouth is only noise.\"",
+   "pupil": "\"You came when you said. That is worth a shell.\"",
+   "master": "\"I do not want to sit across from you now.\""
+  },
+  "hall": {
+   "name": "The elder's fire",
+   "first": "\"Something for the fire. Then sit lower than I do.\"",
+   "says": "\"They forgive a hard word. They do not forgive a short share.\"",
+   "pupil": "\"We were at the forty-first cut. You forgot.\"",
+   "master": "\"You could sit here. Wait until I am dead.\""
+  },
+  "hearth": {
+   "name": "The good place by the fire",
+   "first": "\"Something in the pot. Then sit where you see who comes.\"",
+   "says": "\"Everybody has a thing they want to be asked. Find it. Be quiet.\"",
+   "pupil": "\"Two asked for you. I told them different things.\"",
+   "master": "\"I nearly gave you my own meat.\""
+  },
+  "ring": {
+   "name": "The sand floor",
+   "first": "\"Give for the oil. Then we see how you fall.\"",
+   "says": "\"You fall well. Now do it on purpose.\"",
+   "pupil": "\"Three times round the camp first. I will know if it was two.\"",
+   "master": "\"I went down and did not mean to. You are done here.\""
+  },
+  "mages": {
+   "name": "The sky-callers' ring",
+   "first": "\"Give for the roof. The roof burns every other winter.\"",
+   "says": "\"Do not push. It is not a rock. Open the hand.\"",
+   "pupil": "\"Stand on the stone. Not on the skin.\"",
+   "master": "\"I showed you what I understand. The rest I only do.\""
+  },
+  "study": {
+   "name": "The painted wall",
+   "first": "\"Carry the light for me. If you can follow the wall, you can follow anything.\"",
+   "says": "\"Here they fought. All were sure. Who was wrong first?\"",
+   "pupil": "\"Your hand is on the wall there. You left it last time.\"",
+   "master": "\"You quarrel with the dead now. Good. I can stop.\""
+  },
+  "back_room": {
+   "name": "The hut nobody visits",
+   "first": "\"I never saw you. If a thing left a mat, and nobody knew who, I would hear. And I would be awake, in the dark.\"",
+   "says": "\"Slow. Everybody hurries the last finger.\"",
+   "pupil": "\"Nobody came behind you. Sit. Hands where I see them.\"",
+   "master": "\"I count my teeth when you go. That is praise.\""
+  },
+  "archer": {
+   "name": "The old bow",
+   "first": "\"I shot for a chief. He is dead. Three times, to the ear. Show me.\"",
+   "says": "\"The arrow is gone. Stand as if you still held it.\"",
+   "pupil": "\"I heard you. You walk like one who thinks about an elbow.\"",
+   "master": "\"That is all. It took me all my winters.\""
+  },
+  "herbs": {
+   "name": "The leaf woman's door",
+   "first": "\"My knees hate the hill. Four bunches, and I tell you what they are.\"",
+   "says": "\"This one. And this one, that looks like it. One of them you eat twice.\"",
+   "pupil": "\"Smell. No? We begin there.\"",
+   "master": "\"They will come to you when I am gone.\""
+  },
+  "tracker": {
+   "name": "The tracker",
+   "first": "\"I go round my snares. Carry. If you talk, go home.\"",
+   "says": "\"It passed here and was not afraid. How do I know?\"",
+   "pupil": "\"You came by the stones and stood at the tree. I looked.\"",
+   "master": "\"I lost you twice. Nobody does that.\""
+  },
+  "breaker": {
+   "name": "The beast breaker",
+   "first": "\"Clean the pen. Then talk.\"",
+   "says": "\"Give with the hand, ask with the knee.\"",
+   "pupil": "\"Up. It has thought about you all night.\"",
+   "master": "\"I would give you any beast I have.\""
+  },
+  "carpenter": {
+   "name": "The hut raiser",
+   "first": "\"Hold the other end. Hold it until the sun is on that pole.\"",
+   "says": "\"Wood moves. Leave it room.\"",
+   "pupil": "\"The edge is sharp. So it was not you who had it.\"",
+   "master": "\"That stands when we are both under it.\""
+  },
+  "runner": {
+   "name": "The runner",
+   "first": "\"I ran when the river rose. Give something for my feet.\"",
+   "says": "\"You run like one who is late. Run like one who will arrive.\"",
+   "pupil": "\"To the far stone and back. I sit here.\"",
+   "master": "\"Go. I do not catch you now.\""
+  },
+  "wrestler": {
+   "name": "The wrestler",
+   "first": "\"Move stones with me. I watch your back.\"",
+   "says": "\"Do not throw me. Stand where my foot wants to go.\"",
+   "pupil": "\"No shoes. I remember your shoe.\"",
+   "master": "\"You had me then. Say nothing at the fire.\""
+  }
+ }
+}

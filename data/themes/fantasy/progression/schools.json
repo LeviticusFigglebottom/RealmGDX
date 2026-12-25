@@ -1,0 +1,357 @@
+{
+ "schema": "realm-town-schools-words/1",
+ "theme": "fantasy",
+ "row": "Ask {who} to teach you",
+ "row_hint": "{what}.",
+ "row_pupil": "A lesson with {who}",
+ "ask_talk": "I hear you know something worth learning.",
+ "ask_talk_pupil": "Shall we go on?",
+ "subtitle": "{school}",
+ "coin": "coppers",
+ "leave": "Another time",
+ "facts": {
+  "teaches": "Teaches",
+  "to": "{what}, to {level}",
+  "had": "Lessons you have had",
+  "step": "Shown you",
+  "purse": "Your purse"
+ },
+ "had": [
+  "none yet",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "{n}"
+ ],
+ "lesson": "A lesson: {skill}",
+ "lesson_hint": "{price} coppers, {time}. It brings you to about {level}.",
+ "magic": "Learn {school}",
+ "magic_hint": "{effect} {price} coppers, {time}.",
+ "step": "\"Show me.\" ({step})",
+ "step_hint": "{doc} {drill}",
+ "step_wait": "\"Two lessons first. Then I'll show you something of my own.\"",
+ "ask": {
+  "coin": "Pay the entry",
+  "coin_hint": "{price} coppers, once. After that you pay by the lesson.",
+  "work": "Lend a hand first",
+  "work_hint": "{time} of their work, once. No coin.",
+  "flora": "Hand over {count} {goods}",
+  "flora_hint": "Taken once, as thanks beforehand.",
+  "flora_short": "You carry {have} of {count}. They grow wild, for the picking.",
+  "proof": "\"Watch.\"",
+  "proof_hint": "{drill}"
+ },
+ "goods": {
+  "herbs": "bunches of herbs"
+ },
+ "taken": "{who} looks you over once more, and nods. You may come for lessons.",
+ "no": {
+  "wanted": "\"There's a charge on you here. Settle it, then come and learn.\"",
+  "dislike": "\"Not you. You know why.\"",
+  "today": "\"That's enough for one day. Come back after you've slept.\"",
+  "full": "\"You've had two lessons today already. There is no room in there for a third.\"",
+  "broke": "You have not the coin for it.",
+  "outgrown": "You know as much of it as they do, or as much as you can hold for now.",
+  "level": "\"You need more practice first.\" ({skill} {level})",
+  "known": "You know it already.",
+  "rot_today": "\"Your hand has done rot today. Wash, sleep, and ask again.\"",
+  "bowl": "\"Not while that bowl has your blood in it.\"",
+  "shut": "The house is shut.",
+  "seen": "\"I sell nothing of the kind.\" The eyes go to somebody behind you, and wait.",
+  "day": "\"By daylight? I teach nobody anything.\""
+ },
+ "done": [
+  "\"Again.\" You lose count of the agains.",
+  "\"Better. That is not the same as good.\"",
+  "\"There. Did you feel that? No? You will tomorrow.\"",
+  "\"I have nothing to say about that one. Enjoy it, it is rare.\""
+ ],
+ "first_magic": "You have it. It sits in the hand like a word you had forgotten.",
+ "drill": {
+  "blows": "Three heavy blows, here, where they can see them.",
+  "shots": "Three shots at full draw, here, where they can see them.",
+  "cast": "Three spells of the kind, out past the last house, where they frighten nobody.",
+  "creep": "Twenty paces crouched, close by somebody, without a word.",
+  "ride": "A good stretch in the saddle, at a canter.",
+  "run": "Run. A long way, and do not stop to be proud of it.",
+  "lift": "Lift something off a stall in this town, and let nobody put your name to it.",
+  "forge": "Make one thing at a forge, or stand one shift there.",
+  "forage": "Bring in leaves twice, or finish a brew.",
+  "bargain": "Three bargains, at any stall.",
+  "talk": "Win somebody over. Try it on two.",
+  "look": "Walk where you have not been, with your eyes open.",
+  "hours": "Three hours over it, together."
+ },
+ "drill_left": "{doc} {left} to go.",
+ "drill_far": "Too far off. They cannot see you from there.",
+ "proof_done": "{who} has seen enough. \"All right. You can be taught.\"",
+ "step_done": "That is it. {step}: {doc}",
+ "step_taught": "{step}. {doc}",
+ "about": "If you want to learn something: {list}.",
+ "about_one": "{who} for {what}",
+ "and": " and ",
+ "about_dark": "There are things nobody here teaches. After dark, at {house}, they do not teach them either.",
+ "hamlet_hint": [
+  "{who} knows {what} better than anybody for a day's walk. You'd have to ask, mind.",
+  "If it's {what} you want to learn, go and find {who}."
+ ],
+ "what": {
+  "blade": "the sword",
+  "heavy": "the axe",
+  "polearm": "the spear",
+  "short": "the knife",
+  "ranged": "the bow",
+  "riding": "the saddle",
+  "unarmed": "wrestling",
+  "athletics": "running",
+  "smithing": "the forge",
+  "roguery": "quiet hands",
+  "scouting": "reading the land",
+  "tactics": "the old battles",
+  "engineering": "building",
+  "charm": "talking people round",
+  "leadership": "leading",
+  "trade": "bargaining",
+  "medicine": "healing",
+  "stewardship": "keeping accounts",
+  "elements": "the elements",
+  "mysteries": "the mysteries",
+  "cold": "Frost",
+  "earth": "Earth",
+  "sanctity": "Sanctity",
+  "rot": "Rot"
+ },
+ "steps": {
+  "blade": {
+   "name": "The Long Breath",
+   "doc": "You breathe out with the blow. Each one costs you a tenth less wind."
+  },
+  "heavy": {
+   "name": "The Second Weight",
+   "doc": "You lean in after it lands. Whoever it staggers stays staggered longer."
+  },
+  "polearm": {
+   "name": "The Back Hand Slides",
+   "doc": "You let the shaft run through your hand. It reaches a hand's breadth farther."
+  },
+  "short": {
+   "name": "The Half Turn",
+   "doc": "You need not stand square behind them. More of the side counts as the back."
+  },
+  "ranged": {
+   "name": "The Back Pulls",
+   "doc": "You draw with the back, not the arm. The string comes to your ear a good deal sooner."
+  },
+  "riding": {
+   "name": "The Quiet Seat",
+   "doc": "You stop fighting her stride. She tires more slowly under you."
+  },
+  "unarmed": {
+   "name": "The Loose Shoulder",
+   "doc": "You hit with the hip. Each blow costs you a tenth less wind."
+  },
+  "athletics": {
+   "name": "In by the Nose",
+   "doc": "You breathe low and slow. Your wind comes back sooner."
+  },
+  "smithing": {
+   "name": "Strawberry, Not Cherry",
+   "doc": "You know the colour to strike at. What you forge comes out better."
+  },
+  "roguery": {
+   "name": "Nobody's Face",
+   "doc": "You give them nothing to remember. A witness must be nearer to name you."
+  },
+  "scouting": {
+   "name": "What Has Changed",
+   "doc": "You look for what does not fit. You find wild places from farther off."
+  },
+  "tactics": {
+   "name": "One Pebble Back",
+   "doc": "You keep a few in hand. Your side's line holds out a little longer."
+  },
+  "engineering": {
+   "name": "Measure, Then Shout",
+   "doc": "The builders wait on you less. Their wage is a tenth smaller."
+  },
+  "charm": {
+   "name": "The Second Half",
+   "doc": "You ask, and then you hold your tongue. Winning people over works more often."
+  },
+  "leadership": {
+   "name": "Every Name",
+   "doc": "You know who stands where. A blow to your band shakes it less."
+  },
+  "trade": {
+   "name": "The Walk to the Door",
+   "doc": "You know when to leave. The stalls pay you a little more."
+  },
+  "medicine": {
+   "name": "The Grey Leaf Last",
+   "doc": "You know the order. What you brew is stronger."
+  },
+  "stewardship": {
+   "name": "The Bucket and the Leak",
+   "doc": "You see what drips before it falls. Your houses cost less to keep."
+  },
+  "elements": {
+   "name": "The Open Palm",
+   "doc": "You stop pushing it. A spell of heat, cold or storm costs a tenth less Will."
+  },
+  "mysteries": {
+   "name": "The Pause Between",
+   "doc": "You let go of it at once. Your Will begins to come back sooner after a spell."
+  }
+ },
+ "schools": {
+  "yard": {
+   "name": "The fencing yard",
+   "first": "\"Everybody can swing one of these. Show me three hard ones, and I'll tell you whether it's worth both our time.\"",
+   "says": "\"Feet. Then hips. Then, if there's any time left, the arm.\"",
+   "pupil": "\"There you are. Pick one up. No, the heavy one.\"",
+   "master": "\"You've had the best of what I have. I'll go on hitting you if you like.\""
+  },
+  "butts": {
+   "name": "The butts",
+   "first": "\"That's a bow you've got, or you'll get one. Three arrows, the string right back to your ear. I'm not looking at where they go.\"",
+   "says": "\"Don't aim. Look. Your hands know where your eye is, if you leave them be.\"",
+   "pupil": "\"Same place as last time. Mind the hen.\"",
+   "master": "\"You draw like my father did. He'd have hated you for it.\""
+  },
+  "temple": {
+   "name": "The temple school",
+   "first": "\"We don't sell this. There's a floor, and a bucket, and the steps after that. Then we'll talk.\"",
+   "says": "\"It isn't yours. It goes through you. Most of what I teach is how to stand out of its way.\"",
+   "pupil": "\"Sit. You're early, that's new. Shall we go on from the breath?\"",
+   "master": "\"You're quieter than when you came. That was the whole of it, really.\""
+  },
+  "healer": {
+   "name": "The healer's table",
+   "first": "\"I'm short of everything that grows. Bring me an armful, and I'll have time to talk to you.\"",
+   "says": "\"Look first. Everybody wants to start with the bandage. Look at them first.\"",
+   "pupil": "\"Wash your hands. You did? Wash them again.\"",
+   "master": "\"I'd let you sew me up. I don't say that to people.\""
+  },
+  "saddle": {
+   "name": "The stable yard",
+   "first": "\"You'll clean up behind them before you sit on one. It teaches you which end to be careful of.\"",
+   "says": "\"She knows you're frightened. Be frightened slower.\"",
+   "pupil": "\"She looked round when you came in. Don't let it go to your head.\"",
+   "master": "\"I've nothing left but opinions. Want those?\""
+  },
+  "forge": {
+   "name": "The forge",
+   "first": "\"Bellows. Two hours. If you're still here after that, I'll believe you.\"",
+   "says": "\"It's telling you when. It's shouting it. Look at the colour.\"",
+   "pupil": "\"Apron's where you left it. So's the mess.\"",
+   "master": "\"That's a better edge than mine. I'm going to say I helped.\""
+  },
+  "guild": {
+   "name": "The guild's bench",
+   "first": "\"The entry goes in the box, and the box goes to widows. After that you're only paying for my temper.\"",
+   "says": "\"It wants to fall down. All of it does. Building is changing its mind.\"",
+   "pupil": "\"Right. What did you knock on the way here, and was it sound?\"",
+   "master": "\"Sign your next one. You've earned the blame.\""
+  },
+  "counting": {
+   "name": "The counting room",
+   "first": "\"The first lesson is that this isn't free. There, that was the first lesson.\"",
+   "says": "\"They tell you what they want for it. Then they look at the door, or they don't. Watch for the door.\"",
+   "pupil": "\"You're on time. That's worth two in the hundred by itself.\"",
+   "master": "\"I'd rather not sit across from you now. Take it as it's meant.\""
+  },
+  "hall": {
+   "name": "The clerk's room",
+   "first": "\"There is a fee. There is also a form, but I'll fill that in. You'd only do it wrong.\"",
+   "says": "\"People will forgive being ruled. They won't forgive being counted wrong.\"",
+   "pupil": "\"Page forty. You'd forgotten. Page forty.\"",
+   "master": "\"You could sit in my chair. Please don't.\""
+  },
+  "hearth": {
+   "name": "The corner table",
+   "first": "\"Put something in the jar for the fiddler, and sit where you can see the door.\"",
+   "says": "\"Everybody has one thing they want to be asked. Find it. Then be quiet.\"",
+   "pupil": "\"Two people asked after you. I told them different things.\"",
+   "master": "\"I watched you work that table. I nearly gave you my own purse.\""
+  },
+  "ring": {
+   "name": "The sand floor",
+   "first": "\"Coin for the towel, and for the sand you'll take home in your ears. Then we'll see how you fall.\"",
+   "says": "\"You fall well. I mean it, it's half of the thing. Now do it on purpose.\"",
+   "pupil": "\"Three times round the yard first. I'll know if it was two.\"",
+   "master": "\"I went down, and I hadn't meant to. That's you finished here.\""
+  },
+  "mages": {
+   "name": "The mages' house",
+   "first": "\"The fee is for the roof. We go through a roof every other winter. You'll see why.\"",
+   "says": "\"Do not push. It is not a door. Hold out your hand, and be somebody it would want to come to.\"",
+   "pupil": "\"Sleeves up. And stand on the stone this time, not the rug.\"",
+   "master": "\"I have shown you the parts that I understand. The rest I only do.\""
+  },
+  "study": {
+   "name": "The reading room",
+   "first": "\"Carry those back to the shelves. In order. If you can find where they go, you can find anything.\"",
+   "says": "\"Here is a battle. Everybody in it was sure. Show me the first one who was wrong.\"",
+   "pupil": "\"Your place is marked. Somebody has written in the margin. It was you.\"",
+   "master": "\"You've started arguing with the dead. That's when I can stop.\""
+  },
+  "back_room": {
+   "name": "The back room",
+   "first": "\"Never met you. But if somebody were to lift a thing off a stall in this town, and nobody could say who, I'd hear about it. And I'd be in, by night.\"",
+   "says": "\"Slower. Everybody hurries the last inch, and it's the last inch they feel.\"",
+   "pupil": "\"You weren't followed. I'd know. Sit down, keep your hands on the table.\"",
+   "master": "\"I count my rings after you've gone, these days. That's a kindness, that is.\""
+  },
+  "archer": {
+   "name": "The old archer",
+   "first": "\"I shot for a lord once. He's dead, not by me. Three arrows, right back to the ear. Let me see it.\"",
+   "says": "\"Forget the arrow. It's gone. Stand as if you were still holding it.\"",
+   "pupil": "\"I heard you coming. You walk like somebody thinking about their elbow.\"",
+   "master": "\"That's all I know. Took me fifty years, and you've had it off me in a week.\""
+  },
+  "herbs": {
+   "name": "The herb woman's door",
+   "first": "\"My knees won't go up the bank any more. Bring me four bunches, and I'll tell you what they're for.\"",
+   "says": "\"This one. And this one that looks like it. One of them you may have twice.\"",
+   "pupil": "\"Smell that. No? Then we begin there.\"",
+   "master": "\"They'll come to you when I'm gone. Be short with them, it helps.\""
+  },
+  "tracker": {
+   "name": "The tracker",
+   "first": "\"I've snares to go round. Come with me and carry. If you talk, go home.\"",
+   "says": "\"Something went through here this morning, and it wasn't frightened. How do I know?\"",
+   "pupil": "\"You came by the wall, and stopped at the gate. Yes, I went and looked.\"",
+   "master": "\"I lost you twice on the way back. Nobody does that to me.\""
+  },
+  "breaker": {
+   "name": "The horse breaker",
+   "first": "\"There's the shovel. There's what it's for.\"",
+   "says": "\"Give with the hand and ask with the leg. You're doing it the other way about.\"",
+   "pupil": "\"Up you get. She's had a day to think about you.\"",
+   "master": "\"I'd sell you any horse I have. I don't say that to people I could cheat.\""
+  },
+  "carpenter": {
+   "name": "The carpenter",
+   "first": "\"Hold the other end. No, that's the question answered already. Hold it till the sun's on that post.\"",
+   "says": "\"Wood moves. Leave it room, or it'll make its own.\"",
+   "pupil": "\"Saw's sharp, so I know it wasn't you had it last.\"",
+   "master": "\"That'll stand when we're both under it. Good.\""
+  },
+  "runner": {
+   "name": "The runner",
+   "first": "\"I carried the word when the bridge went. Buy me something for my feet, and I'll tell you how.\"",
+   "says": "\"You're running on your toes, like somebody late. Run like somebody who's going to get there.\"",
+   "pupil": "\"To the far stone and back. I'll be sitting here disliking you.\"",
+   "master": "\"Go on, then. I'll not catch you now. I never said I liked it.\""
+  },
+  "wrestler": {
+   "name": "The wrestler",
+   "first": "\"Shift those stones with me. I want to see what your back does when you've stopped minding it.\"",
+   "says": "\"You're trying to throw me. Don't. Be where I was going to put my foot.\"",
+   "pupil": "\"Take your boots off. Last time I had your boot on my ear a week.\"",
+   "master": "\"You had me then. Say nothing about it at the inn.\""
+  }
+ }
+}
