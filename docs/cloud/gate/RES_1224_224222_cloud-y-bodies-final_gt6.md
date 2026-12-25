@@ -1,6 +1,6 @@
-# Result 1224_224222_cloud-y-bodies-final_gt6 (part, 1 to come, by GT6)
+# Result 1224_224222_cloud-y-bodies-final_gt6 (complete, by GT6)
 - branch: claude/cloud-y-bodies-country @ e9cb4dfe; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_place_bodies, test_place_bodies_walk, test_places_apart, test_place_bodies_stand parts 3 and 4, 22:44 UTC. **What is not named here is free.**
 
@@ -13,6 +13,8 @@ taken by GT6: suites test_place_bodies, test_place_bodies_walk, test_places_apar
 
 **Part 4 runs on the newer tip 41141e88**.
 On e9cb4dfe part 4 had run to its ninth kind when it was killed for memory (a fourth game started beside it, GT6's own mistake): 76 rows green up to `hermit_cottage`, red only BS0 (`giant_grave` finds no place). That is no verdict; the whole part follows on 41141e88.
+
+test_place_bodies_stand part 4 is not run any more: 41141e88 is overtaken by batch 9, whose stand is asked in REQ_1225_060804_z-b9-stand.md.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
