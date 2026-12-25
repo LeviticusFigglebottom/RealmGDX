@@ -1,1 +1,0 @@
-{"req": "1225_060804_z-b9-stand_gt3", "name": "test_place_bodies_stand.half_2", "wt": "/home/user/w/zb9", "cmd": "exec $G --headless --path game --script res://tests/wild/test_place_bodies_stand.gd", "guard": 3000, "mem": 5.2, "alone": true, "env": {"Y_BODIES": "gallows_hill,gibbet_cage,kurgan,hillfort,battlefield,plague_pit,mausoleum_row,site:camp_ground"}}
