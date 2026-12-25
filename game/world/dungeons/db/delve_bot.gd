@@ -81,6 +81,7 @@ var _clear_goal := Vector3.INF    # where he goes to have a clear line at a foe 
 var to_the_last := false            # he goes on when the place is cleared, until nothing is left to do (the puzzles' gate)
 var doors_open := false             # the level stands with every door open (the boss duels: the way to him is won)
 var _open_until := -1.0           # sim time until which the foe that struck at nothing stands open
+var _last_blows: Array[String] = []      # the last ten that met him, for who reads how he fell
 var boss_done_at := -1.0           # sim time the boss fell or was settled
 var _flee_to := Vector3.INF        # where he runs from under a stone or off a fire, and until when he holds to it
 var _flee_until := -1.0
@@ -663,6 +664,9 @@ func _tick_now(dt: float) -> void:
 		explained += lost
 		if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
 			print("     blow t=%.1f hp %.0f %s %s lost %.0f of %.0f" % [t, hero.hp, String(ev.get("attacker_id", "")), res, lost, float(ev.get("damage", 0.0))])
+		_last_blows.append("%s %s %.0f at %.1f" % [String(ev.get("attacker_id", "")).get_slice("#", 0).get_file(), res, lost, t])
+		if _last_blows.size() > 10:
+			_last_blows.pop_front()
 		out.blows_taken = int(out.blows_taken) + 1
 		if res == "parried":
 			out.blows_parried = int(out.blows_parried) + 1
@@ -2032,9 +2036,12 @@ func _after_fight() -> void:
 ## fall story, when there is one: its hours and health); the place keeps what was done in it.
 func _fallen() -> void:
 	out.deaths = int(out.deaths) + 1
-	var by: Array = _foes().map(func(f: Dictionary) -> String: return "%s:%d%%" % [String(f.get("species", f.get("name", ""))), roundi(100.0 * (f.ai as MonsterAI).hp / maxf((f.ai as MonsterAI).max_hp, 1.0)) if f.get("ai") is MonsterAI else -1])
+	var b := _best()
+	var by: Array = _foes().map(func(f: Dictionary) -> String:
+		var ai: MonsterAI = b.find(String(f.get("id", ""))).get("ai") if b != null else null
+		return "%s:%d%%" % [String(f.get("species", f.get("name", ""))), roundi(100.0 * ai.hp / maxf(ai.max_hp, 1.0)) if ai != null else -1])
 	var bl := boss_live()
-	(out.get_or_add("falls", []) as Array).append({level = level, room = _cur_room, by = by, lord = bl != null and is_instance_valid(bl) and bl.engaged and not bl.finished, at_s = roundi(t), kit = kit.duplicate()})
+	(out.get_or_add("falls", []) as Array).append({level = level, room = _cur_room, by = by, lord = bl != null and is_instance_valid(bl) and bl.engaged and not bl.finished, at_s = roundi(t), kit = kit.duplicate(), blows = _last_blows.duplicate()})
 	if _last_down_untold:
 		out.untold_deaths = int(out.untold_deaths) + 1
 	_last_down_untold = false
