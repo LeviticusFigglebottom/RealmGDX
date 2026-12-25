@@ -118,6 +118,52 @@ func _walk(d: Dictionary, plant: bool) -> Array:
 	return out
 
 
+## Cloud WE: every multiplier of a kind is named after a fact that somebody reads ("winter" was none: its roads were summer's), and what a
+## winter's day then has on the road, on three seeds.
+func _winter(d: Dictionary) -> void:
+	var read := FileAccess.get_file_as_string("res://world/wild/wild_world_read.gd") + FileAccess.get_file_as_string("res://world/roadlife/road_parties.gd")
+	var unread := func(doc: Dictionary) -> Array:
+		var out: Array = []
+		for id: String in RoadLifeMix.kinds(doc):
+			for fk: String in ((RoadLifeMix.kinds(doc)[id] as Dictionary).get("mult", {}) as Dictionary):
+				if not read.contains('f["%s"]' % fk) and not (fk.trim_prefix("season_") in WeatherClimateSim.SEASONS.map(func(s: Variant) -> String: return String(s).to_lower()) and fk.begins_with("season_")):
+					out.append("%s: %s" % [id, fk])
+		return out
+	var misnamed := _broken(["kinds", "farmer", "mult"], {"winter": 0.5})
+	_pair("RLW1", "every multiplier's name is a fact", (unread.call(d) as Array).is_empty(), (unread.call(misnamed) as Array).is_empty(), str(unread.call(d)))
+	var ok := true
+	var ok_old := true
+	var told: Array = []
+	var old := RoadLifeMix.doc().duplicate(true)
+	for id: String in RoadLifeMix.kinds(old):
+		((RoadLifeMix.kinds(old)[id] as Dictionary).get("mult", {}) as Dictionary).erase("season_winter")
+	var field := {}                                          # over the three seeds together: some two a day are too few for one
+	for seed_v: int in [1, 2, 3]:
+		var by := {}
+		for doc: Dictionary in [d, old]:
+			for season: String in ["summer", "winter"]:
+				var n := {"all": 0, "field": 0}
+				for klass: String in ["arterial", "lane"]:
+					for day in range(1, DAYS + 1):
+						for p: Dictionary in RoadParties.parties_on(doc, _road(klass), _ctx(float(day) * 1440.0 + 720.0, {"season_" + season: 1.0}, {"seed": seed_v})):
+							n["all"] += 1
+							n["field"] += 1 if String(p["kind"]) in ["farmer", "shepherd"] else 0
+				var key := ("" if is_same(doc, d) else "old ") + season
+				by[key] = n
+				field[key] = int(field.get(key, 0)) + int(n["field"])
+		told.append("seed %d %s" % [seed_v, by])
+		var good := func(pre: String) -> bool:
+			var s: Dictionary = by[pre + "summer"]
+			var w: Dictionary = by[pre + "winter"]
+			return float(w["all"]) >= 0.5 * float(s["all"]) and float(w["all"]) <= 0.9 * float(s["all"]) and int(w["field"]) > 0
+		ok = ok and bool(good.call(""))
+		ok_old = ok_old and bool(good.call("old "))
+	var fewer := func(pre: String) -> bool: return float(field[pre + "winter"]) <= 0.6 * float(field[pre + "summer"])
+	ok = ok and bool(fewer.call(""))
+	ok_old = ok_old and bool(fewer.call("old "))
+	_pair("RLW2", "a winter's roads: fewer, not empty; farmers and shepherds the fewest", ok, ok_old, "; ".join(told))
+
+
 func _run() -> void:
 	var d := RoadLifeMix.doc()
 	_gate("RL0", not d.is_empty() and not RoadLifeMix.kinds(d).is_empty(), "data/surfacing/road_life.json loads with its kinds", str(RoadLifeMix.kinds(d).size()))
@@ -131,6 +177,7 @@ func _run() -> void:
 		var mb := _measure(bad, _road(klass), 12.0, _peace())
 		_pair("RL1" + klass.substr(0, 1), "%s road at midday: %.1f parties per km, band %s" % [klass, m, str(b)], in_band.call(m), in_band.call(mb),
 			"fault (base x2.5) measures %.1f" % mb)
+	_winter(d)
 	# ---- RL2 determinism
 	var road := _road("arterial")
 	var a := RoadParties.parties_on(d, road, _ctx(3.0 * 1440.0 + 700.0, _peace()))

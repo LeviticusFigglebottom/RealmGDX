@@ -42,6 +42,11 @@ on once an hour of the clock, a save brings them up to the minute. No fault a pl
 - The Chronicle's own caravans go on through a storm: their hours are its own.
 - Without a picture no trees are grown, so in the rides the beasts found none; `test_we_country_sky` plants trees by every second herd (HARNESS).
 
+## Winter roads (perf's note, 25 December)
+Two kinds of travellers, farmers and shepherds, carried a multiplier "winter"; the fact is called `season_winter`, so it never worked. Named rightly. Three seeds, 30 days each, noon:
+1,030 / 976 / 1,033 parties in summer, 790 / 729 / 785 in winter: a quarter fewer, never empty. Farmers and shepherds together 229 in summer, 111 in winter (197 before).
+No other multiplier of the roads or of the encounters is misnamed. `test_road_life_model` RLW1, RLW2, both planted.
+
 ## Tests
 `game/tests/we/test_we_country_sky.gd` (New Journey, storm, F5 and F9, fires, the fields of home). Planted: `WE_COUNTRY_PLANT=deaf`.
 

@@ -99,7 +99,8 @@ func tick(dt: float) -> void:
 	if _clock_leapt():
 		_leapt = LEAP_S
 		_t = READ_S                  # before the people are put where the new hour has them
-	hamlet.tick(dt)
+	if hamlet != null:
+		hamlet.tick(dt)
 	if _t < READ_S:
 		return
 	var step := _t
@@ -148,7 +149,8 @@ func read(first := false) -> void:
 		return
 	var was := shelter
 	shelter = now
-	hamlet.turn(now, first or _leapt > 0.0)
+	if hamlet != null:                       # (none before bind: a bare reader)
+		hamlet.turn(now, first or _leapt > 0.0)
 	if _leapt > 0.0:
 		for y2: YardAnimals in (director._yards() if director != null else []):
 			y2.settle_under()
