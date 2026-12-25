@@ -4,6 +4,10 @@
 
 **Taken by GT10, 14:36 UTC, whole, nine suites.** No import is needed.
 
+**The two red rows, neither from the slopes' work:**
+- test_awareness_eye AE8 (the feedback line lies over the eye at the smallest and largest text): cured by 43057531b8 on T's side, which batch 9 holds (green on 9ea60e94) and this branch does not.
+- test_shut_leaf, SLP planted, "a leaf felt as thin as it is: 0 ways lead through": the planted fault finds nothing to show in the doors this run drew. The same row was red on 5a01a191; the rows about the real leaf are green, 7 of 7.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_vault_way_up | 9a2d7579 | pass | 134 | 4.8 | 0 |
