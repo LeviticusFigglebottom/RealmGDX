@@ -1,8 +1,9 @@
-# Result 1225_205116_final-c-gt5_gt5 (partial, 20:52 UTC, by GT5; 0 of 10)
+# Result 1225_205116_final-c-gt5_gt5 (partial, 20:55 UTC, by GT5; 1 of 10)
 - taken by GT5, 2026-12-25 20:52 UTC
 - branch: claude/cloud-z-final @ 4efd5919; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_war_start_own | PASS | 116 | 3.1 | 0 | 0 |
 
-Still to come: test_country_war, test_enlist_journey, test_war_start_own, test_siege_near, test_road_life_journey, test_trade_runs, test_trade_met, test_region_ride, test_seat_ways, test_seat_told
+Still to come: test_country_war, test_enlist_journey, test_siege_near, test_road_life_journey, test_trade_runs, test_trade_met, test_region_ride, test_seat_ways, test_seat_told
