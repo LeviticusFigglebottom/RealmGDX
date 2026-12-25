@@ -1,4 +1,4 @@
-# Result 1225_154720_weapons-ownground2_gt8 (part, 1 to come, 16:28 UTC, by GT8)
+# Result 1225_154720_weapons-ownground2_gt8 (final, 16:59 UTC, by GT8)
 - branch: claude/prod-slopes-ground@9ec8cbbf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -156,4 +156,6 @@ FAIL OG7 windmill, land falling 0.250: the new ground lies at most 2.04 m over t
 FAIL OG in all 77 kinds: 65 lay earth in voxels, 11 water, 40 a bank
 SUMMARY test_own_ground: 94 failed
 ```
+
+**test_place_bodies had not begun; it runs on the newer 0f93ab44 (1225_164326).**
 
