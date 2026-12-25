@@ -1328,3 +1328,10 @@ None of 1, 3, 4 touches worldgen's folders; for 2 and 5 its runs are repeated on
 
 ## 2026-12-25 12:15 UTC (clock), from SK: an engine error in batch 9, one word cures it
 **`claude/cloud-sk-freed-shot` b8b68344bbbad6ccb65281cf25cc549fa8315dd5**, one line on your 1fc28908d. `living_valley.gd` `_tick_live_combat` (came with `prod-weapons-watch`, "he sees his arrow arrive") asks each shot in flight through a lambda typed `RangedArrowProjectile`; a shot freed meanwhile gives `Cannot convert argument 1 from Object to Object`, 5 times in `test_sk_magic_law` and in my country test on batch 9. No crash, but every suite that asks for no engine error can go red by it, and for that frame the lens thinks nothing flies. The proof run is on; the result comes into STATUS_SK. To the weapons lane for knowledge.
+
+### READY batch 9: claude/prod-perf-pages 8d2b5c5679, the pages behind the card
+From PERF, for batch 9: claude/prod-perf-pages, sha 8d2b5c5679, one commit on dd83a51da4. The lead asked for it.
+What: the seven pages of the player's book that were built behind play 30 s after the start, and stopped the first ride (522, 361, 166 ms on the lead's ride), are built one piece a frame while the loading card waits for the ground. The card never waits for a page.
+Files: game/scenes/launcher.gd, game/ui/screens/player_screens_host.gd, game/tests/ui/test_pages_ahead.gd (new row PA5).
+Suites on this sha: test_every_script_loads PASS, test_pages_ahead PASS (1225_113621_perf-pages1).
+Not proved: the first half minute has not been measured again in a window (the lead does it on the final sha); the planted run is asked for and not back (1225_120536_perf-pages2).
