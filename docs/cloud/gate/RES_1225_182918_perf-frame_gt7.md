@@ -1,7 +1,11 @@
 # RES 1225_182918_perf-frame_gt7
-- **FINAL**, GT7, 2026-12-25 19:02 UTC. claude/prod-perf-frame 671610d1d. **Taken by GT7, 18:32 UTC: test_every_script_loads, test_frame_asks, test_grounded_props, test_prop_collision, test_sk_finesse_keys, test_valley_saddle.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 19:04 UTC. claude/prod-perf-frame 671610d1d. **Taken by GT7, 18:32 UTC: test_every_script_loads, test_frame_asks, test_grounded_props, test_prop_collision, test_sk_finesse_keys, test_valley_saddle.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 3 red.** SCRIPT ERROR lines: 4. Orphan or leak lines: 3 suites.
+
+- **`test_frame_asks` does not load, and with it `test_every_script_loads` is red (1 of 3,444):** line 59, `_check(said == [true, false, true, false] as Array[bool], ...)`: `as` binds more loosely than `==`, so the whole comparison is cast. Brackets round the list: `said == ([true, false, true, false] as Array[bool])`. The newer request 1225_190119_perf-frame2 may have it already.
+- `test_prop_collision`: the four rows that are red on batch 9 and on the switch's trees too (hunters_trailhead, wildlife_tracking_blind; 18 props for 16): not this branch's.
+- `test_grounded_props`, `test_sk_finesse_keys`, `test_valley_saddle` green.
 
 ## Red
 - `test_frame_asks` rc 1, 2 s, 2 SCRIPT ERROR, peak 0 MB, 1 beside at start
