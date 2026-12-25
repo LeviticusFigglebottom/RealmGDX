@@ -1,4 +1,4 @@
-# Result 1225_091640_motion-fall_gt5 (partial, 09:33 UTC, by GT5; 3 of 4)
+# Result 1225_091640_motion-fall_gt5 (partial, 09:33 UTC, by GT5; 3 of 5)
 - taken by GT5, 2026-12-25 09:18 UTC
 - branch: claude/prod-motion-fall-save @ 5088f937; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,7 +8,7 @@
 | test_defeat_frame | **red** (exit 1) | 486 | 4.4 | 0 | 2 |
 | test_health_and_minute | **red** (exit 1) | 594 | 4.6 | 2 | 1 |
 
-Still to come: test_health_and_minute_the_plant_on_53c19c05
+Still to come: test_defeat_frame_alone, test_health_and_minute_the_plant_on_53c19c05
 
 ### test_defeat_frame: failing lines
 ```
