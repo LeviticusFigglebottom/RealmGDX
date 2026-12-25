@@ -245,7 +245,7 @@ static func goal_pos(lv: Node, run: Dictionary) -> Vector3:
 static func person_pos(lv: Node, run: Dictionary, role: String) -> Vector3:
 	var p: Dictionary = run["people"][role]
 	var a := agent(lv, String(p["key"]))
-	if a != null and a.phase != SettlementCrowd.PH_INDOORS:
+	if a != null and a.drawn and a.phase != SettlementCrowd.PH_INDOORS:      # (one not in view has no place of his own yet)
 		return a.pos
 	var t := town(lv, String(run["other"] if int(p["far"]) == 1 else run["id"]))
 	if t == null:
@@ -427,7 +427,7 @@ static func free_goal(lv: Node) -> String:
 		var run := book(lv).run_of(_slot(lv), vh._in)
 		for t: SettlementCrowd.Town in SettlementTalk.crowd_of(lv).towns:
 			if String(t.rec["hamlet_id"]) == vh._in:
-				return HamletBook.fill(run, String(HamletBook.def(run)["arrive"])) if HamletBook.open(run) else HamletBook.word("free_here_done", {"village": t.rec["name"]})
+				return HamletBook.fill(run, String(HamletBook.def(run)["arrive"])) if HamletBook.open(run) else ""      # over: its houses that have work (free_goal.gd)
 	if at.distance_to(HOME) < HOME_M:
 		return _words_of_nearest(lv, "free_home")
 	var near := _by_nearness(lv, at)
