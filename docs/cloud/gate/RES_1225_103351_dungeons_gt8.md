@@ -1,4 +1,4 @@
-# Result 1225_103351_dungeons_gt8 (part, 24 to come, 10:58 UTC, by GT8)
+# Result 1225_103351_dungeons_gt8 (part, 23 to come, 11:01 UTC, by GT8)
 - branch: claude/prod-places@f35150f8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | build_1 | PASS | 0 | 607 | 0 | 0 |
 | build_2 | PASS | 0 | 544 | 0 | 0 |
 | build_3 | PASS | 0 | 646 | 0 | 0 |
+| build_4 | PASS | 0 | 621 | 0 | 0 |
 | test_db_site_after | PASS | 0 | 48 | 0 | 0 |
 
 **build_1** (rc=0, 607 s)
@@ -21,6 +22,11 @@ SUMMARY: 24/24 PASS, 0 FAIL
 **build_3** (rc=0, 646 s)
 ```
 SUMMARY: 24/24 PASS, 0 FAIL
+```
+
+**build_4** (rc=0, 621 s)
+```
+SUMMARY: 20/20 PASS, 0 FAIL
 ```
 
 **test_db_site_after** (rc=0, 48 s)
