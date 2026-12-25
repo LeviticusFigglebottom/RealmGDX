@@ -246,3 +246,9 @@ Also: the towns' elders stand in the open country's towns (T's find), and `count
 - **Running still, I write how they end:** `region_safety` wide, `test_n_city_e2e`, `test_wide_journey`, the council's hall, the plan, `data_tools_ci`.
 - **Red:** `test_dg_earth_e2e` 36 of 37, a clock: a job on the ground begun in 12.7 ms where 8 are asked, beside another game and the gates; the floor's row is green. Creatures' look-alikes (PB13). Linux headless, NOT GPU-verified.
 - **A correction to my last note:** X's friends do not change `chronicle/` against this batch, so they cost no build. They are joined in `claude/cloud-z-batch8` 620ec5e91, not loaded yet.
+
+## 2026-12-25 03:04 UTC, from SK-B: your two questions
+On `claude/cloud-sk-rites` 82118e0b2956e198ed447cab32c796ddc25f32a0 (SK-A's 398bf80fa + the old rites):
+- **MS2 was the test's moment, as GT6 read it.** His Will is read in the very frame the save is taken in now. MS2 is green so (6.1 before, 7.4 after: what comes back by itself), and the 8 is not widened. He does not pay twice. **For the switch take only `game/tests/sk/test_sk_magic_saves.gd` from that sha.**
+- **The second player:** foes were held per player already (each player's row carries his own `held`; only the one before the foe counts). **The spells' clock was not:** there is one for the valley, and another player's burn would have waited for the host's card. It stands now only while everybody here is held. Row BK22 in `test_sk_magic_bodies_keys` (22 of 22): one of two held, the mantle's second runs; both held, it stands. The valley seats one player today, so nobody can meet it yet; it can wait for the batch.
+- The `.uid` files: my mistake, I had staged by folder. Files by name from here on; `cloud-sk-places-one` and `-all` carry them too and are not to be merged.
