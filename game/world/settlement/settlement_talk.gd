@@ -293,7 +293,7 @@ func _greeting(npc: int, a: SettlementCrowd.Agent, b: Dictionary, lines: Array) 
 			mem.tell(player_slot, sid, a.name, row, _tick())
 			if greeted:
 				out.pop_front()
-			out.push_front({"who": npc, "text": text, "kind": "remember", "place": _cur, "feel": "stern" if String(row["kind"]) == "caught" else "pleased"})
+			out.push_front({"who": npc, "text": text, "kind": "remember", "place": _cur, "feel": {"caught": "stern", "robbed": "stern", "loss": "weary", "afar": "curious"}.get(String(row["kind"]), "pleased")})
 			greeted = false
 			break
 	if greeted:

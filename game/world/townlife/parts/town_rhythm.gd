@@ -333,7 +333,7 @@ func rhythm_at(tl: Object, lv: Node, sid: String) -> Dictionary:
 	var crises: Array = tl.call(&"crises_at", lv, sid) as Array
 	var s: Object = lv.get(&"session")
 	var seed := TownLife._seed(s)
-	var cf: Variant = ValleyNight.stands(s) if sid == TownLife.VALLEY_SID else null      # cloud X night: the one curfew, proclaimed with its end
+	var cf: Variant = ValleyNight.stands(s) and ValleyNight.town_of(s) == 0 if sid == TownLife.VALLEY_SID else null      # cloud X night: the one curfew, proclaimed with its end
 	var tf := TownFeast.at(s, day) if sid == TownLife.VALLEY_SID and s != null else {}
 	var kept := String(tf.get("kept", "")) if String(tf.get("near", "")) == "today" else ""
 	var ov: Dictionary = _JourneyKnobs.overrides_of(s) if s != null else {}
@@ -375,7 +375,7 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	if String(town.get("culture", "")) == "" and s != null and s.has_method(&"settlement_culture"):
 		town = town.duplicate()
 		town["culture"] = String(s.call(&"settlement_culture"))
-	var ring := bells_crossed(seed, town, _last_min, now, crises, _rung, ValleyNight.stands(s))
+	var ring := bells_crossed(seed, town, _last_min, now, crises, _rung, ValleyNight.stands(s) and ValleyNight.town_of(s) == 0)
 	_last_min = now
 	var today := floori(now / 1440.0)
 	for k: String in _rung.keys():
