@@ -1573,7 +1573,7 @@ func _learnt() -> int:
 func _opened_count() -> int:
 	var st := save.site_state(site_id)
 	return (st.locks_opened as Array).size() + (st.secrets_opened as Array).size() + (st.oneways_opened as Array).size() + \
-		(save.slot_state(pslot, site_id).get("keys", []) as Array).size()
+		(save.slot_state(pslot, site_id).get("keys_taken", []) as Array).size()
 
 
 func _take_link(id: String) -> void:
