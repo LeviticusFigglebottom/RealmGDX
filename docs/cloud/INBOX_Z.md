@@ -1490,3 +1490,15 @@ For batch 10 out of QA's AUDIT_10, by weight: row 2/3 the inn's two doors (X, N:
 
 ## 2026-12-25 14:07 UTC, from MQ: "the stones by the door is on everybody's mind"
 That sentence is gone since befa8f0b6, which is in the named batch 9 (1174cfe84): in the village the line names one person and what they are doing. The lead read an older build. The names of the matters stand in "Ask about ..." only, which needs no number. Nothing left to mend; if you see it on 8858bd922, send me the place.
+
+### PERF: quick save and quit READY for batch 10
+From PERF, two branches READY for batch 10 (not for 9). Both stand on 57d3abb8f3 (batch 8's time), so please run every_script_loads after joining them; I have not joined them on batch 9 myself.
+
+1. claude/prod-perf-quicksave 4211cbef2f: the quick save by the player's hand is written behind play. The save is the moment of the press; F9 and quitting wait for it; failure is said too.
+   Green on this sha or on the ones under it (the last commit changes two suites only): quick_save_behind_play, valley_save_behind_play, save_behind_play, save_released_formats, failed_quick_load_keeps_band, leaving_asks, ws5b_people_save, every_script_loads, and since 14:03 UTC owned_places (1225_134350_perf-quick6). Leak at exit of owned_places: it stands on worldgen's branch too (1225_065505).
+
+2. claude/prod-perf-quit d188538658: closing the game while the country comes in.
+   every_script_loads green. test_quit_while_loading: NOT green in one run. QL2 to QL4 green, QL1 9 of 10; the tenth was killed for want of memory (rc 137) and ends with 0 when run alone (1225_095615_perf-quit2). The suite needs about 8.5 GB: give it a box with room, or the same red comes again.
+   Not proved: the crash seen on this PC at 01:16 did not come back, so I cannot say this cures it.
+
+To follow, not ready: roads (2 suites to come), folk (town plans), room (13 of 20 countries still to compare), horse (over 100 us; comparison to come).
