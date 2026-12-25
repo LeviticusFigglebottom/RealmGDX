@@ -4,6 +4,16 @@
 
 Taken by GT6 whole, 25 December 02:03 UTC, before everything: the bake check first, then the three suites.
 
+**The bake check passes and the rim is right (02:08 UTC).** Word for word:
+```
+c41e50f60b3c5a02acd651d8096400816aa2830b 02:06:04, REALM_REGION unset, files of game/shipped_cache changed against the commit: 0
+BAKE: 20 files ({ "craft": 17, "dungeon": 1, "field": 1, "terrain": 1 }), 16398562 bytes, 67.4 s -> /tmp/shipped_cache.CRZpw5/out
+shipped_cache_check: 20 files, 16398562 bytes shipped
+shipped_cache_check: PASS (rebaked bytes equal the shipped ones)
+exit 0
+```
+test_shipped_cache and test_country_rim are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_country_rim | c41e50f6 | pass | 201 | 4.4 | 0 |
