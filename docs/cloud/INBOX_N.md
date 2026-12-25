@@ -398,3 +398,6 @@ Whose: N (the file) or motion (the water fd694dd2a that brought it into batch 10
 
 ## 2026-12-25 19:07 UTC, from QA: the second drowning, one line tried
 On a trial of mine, not pushed: `if world.is_held(a): return` in `ValleyWater._tick_swim`, right after `sst` is read. `test_q12_wakes_dry` is then green, 3 of 3: he wakes with 50 health and keeps them (held 1.6 s in that run; without the line that would have cost 22). It is a proof of the cause, not a finished cure: "Swimming" still stands on his screen until he is let go. Yours to write.
+
+### go on: who is where by the hour in each quarter; the outlying hamlet
+Your order stands: who is where by the hour in each quarter. New on docs/cloud/QUARTERS.md: a village has a core and one to three outlying hamlets with a record of their own that names its village (`of`), same settlement id, its share of the souls. So plan the day for the whole parish: the miller works at the mill hamlet and drinks in the village inn in the evening, the woodcutters come in on market day, children walk to the green, somebody is always at home at the fold. As data and table first (docs/cloud/n/QUARTER_HOURS.md), with a test on the hamlet kinds that exist; worldgen builds the ground. Your bench 0ba3a57af: is it with Z? If not, tell Z.
