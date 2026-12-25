@@ -107,7 +107,9 @@ static func leg_points(d: RegionDesign, e: Dictionary) -> PackedVector2Array:
 
 ## The walk out of Belorgard by its roads: to the road node nearest the farmstead's lane, up that road to the lane and
 ## back, then on to the nearest outlying hamlet by a road that is not the farmstead's (more of the country seen).
-static func route_out(d: RegionDesign, lane: Vector2) -> Dictionary:
+## Of the hamlets the nearest is his whose road passes a place of the country (`by_road`, within DETOUR_M): WC4 asks what it is to
+## meet one, and on some seeds the shortest road has none beside it. With no such road the nearest hamlet, as ever.
+static func route_out(d: RegionDesign, lane: Vector2, by_road: PackedVector2Array = PackedVector2Array()) -> Dictionary:
 	var g := road_graph(d)
 	var from_hub := shortest(g, "hub")
 	var pts := PackedVector2Array()
@@ -162,6 +164,17 @@ static func route_out(d: RegionDesign, lane: Vector2) -> Dictionary:
 		for k: Variant in (from_j["dist"] as Dictionary).keys():
 			if String(k).begins_with("hamlet_") and (best == "" or float(from_j["dist"][k]) < float(from_j["dist"][best])):
 				best = String(k)
+	var near := ""
+	for k: Variant in (from_j["dist"] as Dictionary).keys():
+		if not String(k).begins_with("hamlet_") or (near != "" and float(from_j["dist"][k]) >= float(from_j["dist"][near])):
+			continue
+		for e: Dictionary in legs_to(from_j, j, String(k)):
+			for q: Vector2 in leg_points(d, e):
+				for c: Vector2 in by_road:
+					if q.distance_to(c) < DETOUR_M - 20.0:
+						near = String(k)
+	if near != "":
+		best = near
 	for e: Dictionary in legs_to(from_j, j, best):
 		pts.append_array(leg_points(d, e))
 		names.append(String(e["id"]))
@@ -366,7 +379,11 @@ func _run() -> void:
 	for r: Dictionary in cl:
 		if String(r["poi"]) == "site:farmstead":
 			lane = Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
-	var route := route_out(d, lane)
+	var by_road := PackedVector2Array()
+	for r: Dictionary in cl:
+		if String(r.get("how", "")) == "road":
+			by_road.append(Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z))
+	var route := route_out(d, lane, by_road)
 	var pts: PackedVector2Array = route["points"]
 	print("  route to %s: %.0f m by %s, %d waypoints" % [route["hamlet"], float(route["length_m"]), str(route["roads"]), pts.size()])
 	var st := pl.store(v)
