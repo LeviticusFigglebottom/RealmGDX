@@ -4,6 +4,8 @@
 
 **Taken by GT10, 15:33 UTC, whole, four suites.** An import comes first.
 
+**test_horse_gaits: six rows red, all CHANGE between walk and trot at 2.8 m/s (straight, 15 and -15 degrees): a planted hoof creeps 9.4 to 10.4 cm.** The hoof is on the ground in each and nobody is out of the new gait after a second. All CHANGE and HOOF rows stand below. **test_horse_ride, test_every_script_loads: green. test_creatures: 910 of 911, only BAKED: mammoth and mammoth_young want tools/creatures/bake_creatures.gd (not the hooves' work).**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_horse_gaits | 39736a6b | **FAIL** rc=1 | 46 | 3.0 | 0 |
