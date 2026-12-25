@@ -464,7 +464,10 @@ func _run() -> void:
 	a.face_yaw = hb.heading
 	var thigh := func() -> float: return ((a.rig.bones[&"lower_leg_l"] as Node3D).global_position - (a.rig.bones[&"upper_leg_l"] as Node3D).global_position).dot(hb.forward())
 	var knee_was: float = thigh.call()
-	a.begin_mount_clip(&"dismount", in_saddle)
+	a.begin_mount_clip(&"dismount", in_saddle, NAN, hb)
+	_ok("DISMOUNT", "he goes down by the iron", a.anim.getting_down != null, "")
+	var tread_off := 0.0
+	var tread_n := 0
 	var knee_now: float = thigh.call()
 	var horn := in_saddle + hb.global_basis * RigAnimator.POMMEL
 	var near_sd := "r" if (in_saddle - spot).dot(hb.global_basis.x) < 0.0 else "l"
@@ -476,11 +479,20 @@ func _run() -> void:
 	jerk = 0.0
 	last_step = 0.0
 	first = Vector3.INF
-	for i in 60:
+	for i in 80:
 		a.tick(DT)
+		hb.animate(DT)
 		var h := _hips(a)
+		var way := a.anim.down_u()
+		if way > 0.44 and way < 0.95:
+			hb.rider = a
+			tread_off = maxf(tread_off, _on_tread(a, hb, "l" if near_sd == "r" else "r").length() * S)
+			hb.rider = null
+			tread_n += 1
 		for sd: String in ["r", "l"]:
-			var wr := (a.rig.bones[StringName("hand_" + sd)] as Node3D).global_position
+			var hand := a.rig.bones[StringName("hand_" + sd)] as Node3D
+			# (low on the flap his wrist, over it his fist, as he gets on)
+			var wr := hand.global_position if way < 0.55 else hand.global_transform * (HorseBody.FIST / 16.0) - hb.global_basis * RigAnimator.PALM
 			var sh := (a.rig.bones[StringName("upper_arm_" + sd)] as Node3D).global_position
 			# From the saddle: its top from pommel to cantle, and the flap on his side.
 			var q := hb.global_basis.inverse() * (wr - in_saddle)
@@ -490,7 +502,7 @@ func _run() -> void:
 			if OS.has_environment("DISMOUNT_TRACE"):
 				print("   f%02d %s wrist to pommel %.2f, shoulder to pommel %.2f, wrist below shoulder %.2f" % [i, sd, off, sh.distance_to(horn), sh.y - wr.y])
 			# (The hand that is still putting the sword away has no hold yet.)
-			if i >= 6 and i <= 38 and not (a.anim.reach_t >= 0.0 and a.anim.reach_left == (sd == "l")):
+			if way > 0.4 and way < 0.83 and not (a.anim.reach_t >= 0.0 and a.anim.reach_left == (sd == "l")):
 				held_off = maxf(held_off, off)
 				held_n += 1
 			if off > 0.25 and wr.y > sh.y - 0.15:
@@ -511,6 +523,7 @@ func _run() -> void:
 	await _ride(a, hb, 0.5, Vector3.ZERO)
 	_ok("DISMOUNT", "in the first frame he still sits: his knee is where it was", absf(knee_now - knee_was) < 0.05 and knee_was > 0.1, "%.2f m before the hip, %.2f before" % [knee_now, knee_was])
 	_ok("DISMOUNT", "his hands are on the saddle until his feet are down", held_n >= 30 and held_off < 0.12, "%d ticks, %.3f m off at the worst" % [held_n, held_off])
+	_ok("DISMOUNT", "one foot stands in the iron until the other is on the floor", tread_n > 25 and tread_off < 0.1, "%d ticks, %.3f m off at the worst" % [tread_n, tread_off])
 	_ok("DISMOUNT", "no hand reaches out into the air: what lets go falls to his side at once", air <= 8, "%d ticks with a hand up and nothing in it" % air)
 	var stand := a.global_position
 	var hs := _hips(a)

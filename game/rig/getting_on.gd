@@ -3,9 +3,12 @@ extends RefCounted
 ## Getting on a horse, from where he stands beside her: a step or two up to her, the near foot into the iron, both hands on the
 ## saddle, he pushes off, stands in the iron, the far leg goes over her croup, and he lets himself down into the seat. At every
 ## tick something carries him: the floor, the iron, his hands or the seat (test_ride_pose HELD). RigAnimator plays it over the
-## riding pose; places are hips_offset's (metres in the body's frame, whose root is where he will sit).
+## riding pose; places are hips_offset's (metres in the body's frame, whose root is where he will sit). Getting off is the same way
+## backwards and quicker, ending where he will stand (RigAnimator._down_layer): there the root is his landing place, and `seat_at` off it.
 
 const LONG_S := 1.4
+const DOWN_S := 1.1
+const LANDED := 0.32              # getting off: both feet are on the floor, and he may walk
 const TURNED := 55.0              # degrees he turns his chest to her
 const BESIDE := 0.62              # m from her middle he stands to get on
 const BEHIND := 0.16              # and so far behind the seat
@@ -17,6 +20,7 @@ var near := 1.0                   # the side he comes from: 1 her left, -1 her r
 var turn := 0.0                   # rad: how he looked then
 var floor_from := 0.0             # an ankle on the floor there, and beside her
 var floor_by := 0.0
+var seat_at := Vector3.ZERO       # getting off: from this frame's root to the body's
 var back := false                 # he thinks better of it: down the way he came, faster
 var iron := Vector3.INF           # his ankle over the iron as it hangs
 

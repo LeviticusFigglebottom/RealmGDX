@@ -1028,7 +1028,7 @@ func dismount(slot: int, force := false) -> Dictionary:
 		if struck:
 			a.fsm.hitstop = 0.0               # (the blow's beat would hold the old pose at the new place)
 			a.fsm.stagger(a.vitals.knockdown_time)
-		a.begin_mount_clip(&"thrown" if struck else &"dismount", hips_before)  # combat-anim: down out of the saddle, not a cut
+		a.begin_mount_clip(&"thrown" if struck else &"dismount", hips_before, NAN, hb)  # combat-anim: down out of the saddle, not a cut
 	_restore_camera(slot)
 	dismounted.emit(slot, hid)
 	return {"ok": true, "error": "", "at": at}

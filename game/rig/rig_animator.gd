@@ -206,6 +206,9 @@ var _ride_g := {&"walk": 0.0, &"trot": 0.0, &"canter": 0.0, &"gallop": 0.0}   # 
 var _mclip := &""             # &"mount" | &"dismount" | &"thrown" | &"": getting on or off, or struck out of the saddle
 var _mclip_t := 0.0
 var getting_on: GettingOn = null         # while _mclip is &"mount"
+var getting_down: GettingOn = null       # while _mclip is &"dismount" and she stands by him
+var down_walks := false                  # he walks off before he has quite done
+var _down_w := 1.0
 var _mclip_turn := 0.0            # ... and how far round he was from the way he faces now (radians)
 var _mclip_from := Vector3.ZERO   # where the hips stood (mount) or sat (dismount), rig-local metres from rest
 var _mclip_mirror := false    # the clip is authored from her left side; from her right it is mirrored
@@ -1958,6 +1961,7 @@ func begin_mount(kind: StringName, from: Vector3, armed := false, turn := 0.0) -
 	# lands at her left, so the saddle he left is at -x from where he stands.
 	_mclip_mirror = (from.x < 0.0) if kind == &"mount" else (from.x > 0.0)
 	getting_on = GettingOn.new(from, turn) if kind == &"mount" else null
+	getting_down = null
 	if kind == &"mount":
 		sit_w = 1.0
 		ride_w = 1.0
@@ -2024,6 +2028,50 @@ func mount_active() -> bool:
 ## How far he is on his way into the saddle, 0 .. 1 (1: in it, or not on the way).
 func mount_u() -> float:
 	return clampf(_mclip_t / GettingOn.LONG_S, 0.0, 1.0) if getting_on != null else 1.0
+
+
+## How much of the way down out of the saddle is before him, 1 .. 0.
+func down_u() -> float:
+	return 1.0 - clampf(_mclip_t / GettingOn.DOWN_S, 0.0, 1.0) if getting_down != null else 0.0
+
+
+## He gets off beside her (after begin_mount): the way he got on, backwards. Null when he lands where that way does not lead.
+func begin_down() -> GettingOn:
+	var stands := VoxelRig.real_hips(Vector3.ZERO, leg_k, hips_rest)
+	var sits := VoxelRig.real_hips((_ride_pose(0.0).get(&"hips_offset", Vector3.ZERO) as Vector3) * S, leg_k, hips_rest)
+	var at := _mclip_from - sits
+	if absf(at.x) < 0.6 or absf(at.x) > 1.5 or absf(at.z) > 0.7:
+		return null
+	getting_down = GettingOn.new(stands - at, 0.0)
+	getting_down.seat_at = at
+	down_walks = false
+	_down_w = 1.0
+	return getting_down
+
+
+func _down_layer(p: Dictionary, dt: float) -> void:
+	_mclip_t += dt
+	var u := down_u()
+	if down_walks:
+		_down_w = maxf(0.0, _down_w - dt / 0.18)
+	var w := smoothstep(0.0, 0.16, u) * _down_w
+	if w <= 0.0:
+		event.emit(&"dismount_land", {})
+		_mclip = &""
+		getting_down = null
+		return
+	var q := _ride_pose(0.0)
+	q[&"hips_offset"] = (q[&"hips_offset"] as Vector3) * S
+	getting_down.lay(q, u, self)
+	var hips: Vector3 = (q[&"hips_offset"] as Vector3) + getting_down.seat_at
+	q.erase(&"hips_offset")
+	var stands := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
+	_blend_into(p, q, w, false)
+	p[&"hips_offset"] = stands.lerp(hips, w)
+	p[&"hips_abs"] = Vector3.ONE
+	p.erase(&"plant")
+	if u >= 0.8:
+		p[&"astride"] = Vector3.ONE
 
 
 ## He is on the ground beside her and the way into the saddle is over.
@@ -2260,6 +2308,9 @@ func _thrown_layer(p: Dictionary, dt: float) -> void:
 func _mount_layer(p: Dictionary, dt: float) -> void:
 	if _mclip == &"thrown":
 		_thrown_layer(p, dt)
+		return
+	if _mclip == &"dismount" and getting_down != null:
+		_down_layer(p, dt)
 		return
 	var c := style.clip(_mclip)
 	if c.is_empty():
