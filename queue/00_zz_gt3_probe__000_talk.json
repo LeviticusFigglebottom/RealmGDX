@@ -1,0 +1,1 @@
+{"req": "zz_gt3_probe", "name": "talk", "wt": "/home/user/w/quick", "cmd": "exec $G --headless --path game --script res://tests/saves/zz_gt3_talk.gd", "guard": 900, "mem": 4.4}
