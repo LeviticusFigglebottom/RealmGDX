@@ -17,6 +17,9 @@ const NODE_NAME := "ValleySellswords"
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
 
+const SEEN_M := 150.0                 # farther off nobody sees a standing man move
+const UNSEEN_S := 0.25
+
 var host: Node = null
 var auto_tick := true
 var last_prompt := ""
@@ -31,6 +34,7 @@ var _card_slot := 0
 var _prompt_owned := false
 var _acc := 0.0
 var _bound: WarBand = null
+var _captain_owed := 0.0              # seconds he has not lived through yet
 
 
 static func of(p_host: Node) -> ValleySellswords:
@@ -114,12 +118,27 @@ func tick(dt: float) -> void:
 	if captain != null and is_instance_valid(captain) and not in_dungeon:
 		captain.targets = []
 		captain.move_speed_now = 0.0
-		captain.encounter_tick(dt)
+		# Out of sight he stands on in longer steps, by all the time since.
+		_captain_owed += dt
+		if _captain_owed >= UNSEEN_S or _near_anyone(captain.global_position):
+			captain.encounter_tick(_captain_owed)
+			_captain_owed = 0.0
 	_acc += dt
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_camp()
 	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
+
+
+## Whether a player stands where he could see a man's stance change.
+func _near_anyone(at: Vector3) -> bool:
+	var ad: Variant = host.get(&"ai_director") if host != null else null
+	if not (ad is AiDirector) or not is_instance_valid(ad):
+		return true
+	for a: Node3D in (ad as AiDirector)._players():
+		if a.global_position.distance_squared_to(at) < SEEN_M * SEEN_M:
+			return true
+	return false
 
 
 ## Another ground under the camp (ValleyWorld.ground_is_another): it is pitched again.

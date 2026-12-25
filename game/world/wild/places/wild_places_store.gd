@@ -16,7 +16,7 @@ var nests: Dictionary = {}       # nest/ground id -> WildNests state
 var last_day := -1               # the last day the nests were lived to
 var log: Array = []              # [{day, kind, id, text}], newest last, LOG_MAX
 var slots: Dictionary = {}       # slot -> slot state (see slot())
-var lies: Array = []             # the hunt: what lies killed and undressed, [{id, species, x, z, yaw, at}] (WildHunt)
+var lies: Array = []             # the hunt: what lies killed and undressed, [{id, species, x, z, yaw, at, kept: 1 (somebody's own)}] (WildHunt)
 var hides: Dictionary = {}       # the hunt: how many hides and pieces of game the buyer took lately, {day, n}
 var gen := 0                     # one more with every load: what stands on the ground is set down again (not saved)
 
@@ -105,6 +105,8 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		if l is Dictionary and (l as Dictionary).has_all(["id", "species", "x", "z", "yaw", "at"]):
 			var e: Dictionary = l
 			lies.append({"id": int(e["id"]), "species": String(e["species"]), "x": float(e["x"]), "z": float(e["z"]), "yaw": float(e["yaw"]), "at": int(e["at"])})
+			if int(e.get("kept", 0)) == 1:
+				lies[-1]["kept"] = 1
 	hides = _ints(dd.get("hides", {}))
 	gen += 1
 	slots.clear()

@@ -27,6 +27,8 @@ signal parry_triggered(parry_info: Dictionary)
 signal loot_dropped(drop_info: Dictionary)
 signal spar_completed(spar_info: Dictionary)
 signal duelist_said(text: String, call_watch: bool)
+const ASIDE_M := 2.8                 # so far he steps out of a pupil's line
+var pupil_fn := Callable()           # () -> bool: a lesson on the straw men is open (LivingValley asks ValleyOrientation)
 signal enemy_attack_resolved(event_info: Dictionary)
 ## Every player arrow or bolt that lands, hit or miss (the valley's wildlife startles at it).
 signal projectile_landed(at: Vector3)
@@ -641,6 +643,8 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 	var actor := EncounterActor.new()
 	actor.name = "Fighter_" + String(spec["id"])
 	actor.encounter_id = String(spec["id"])
+	if _world != null and is_instance_valid(_world):
+		actor.water_at = _world.query_water_y
 	parent.add_child(actor)
 	var foe_no := (RealmRng.hash_string("%s|%d" % [String(spec["id"]), world_seed]) & 0x7FFFFFFFFFFF)
 	var weapon_id := ItemSources.foe_weapon(arch, foe_no, world_seed) if kind == "bandit" else ""
@@ -1382,7 +1386,10 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	# A bout is asked for (start_sparring_duel). A cut at him outside one, a swing still in the air as he yields among
 	# them, starts none and hurts nobody.
 	if kind == "duelist" and not bool(target.get("spar_active", false)):
-		if String(target["state"]) == "idle":
+		if String(target["state"]) == "idle" and _has_pupil():
+			_step_aside(target, hit_dir)              # his own lesson's shot: it is no assault that he stood in its way
+			duelist_said.emit(ScreenWords.w("valley.combat_encounters.ser_aldric_turns_the_blow_aside") + ScreenWords.w("valley.combat_encounters.past_me_not_at_me"), false)
+		elif String(target["state"]) == "idle":
 			var n := int(target.get("strays", 0)) + 1 if sim_time - float(target.get("stray_at", -1000.0)) < STRAYS_FORGOTTEN_S else 1
 			target["strays"] = n
 			target["stray_at"] = sim_time
@@ -2569,6 +2576,20 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		if float(f["state_t"]) >= PARTED_S:
 			f["state"] = _after_bout(f)
 			f["state_t"] = 0.0
+	elif state == "aside":
+		var to_a := (f["aside_at"] as Vector3) - pos
+		to_a.y = 0.0
+		if to_a.length() <= 0.2 or float(f["state_t"]) >= 3.0:
+			f["state"] = "idle"
+			f["state_t"] = 0.0
+		else:
+			pos += to_a.normalized() * minf(speed * dt, to_a.length())
+			move_speed_actual = speed
+			f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 6.0 * dt)
+	elif state == "idle" and f.has("aside_at") and not _has_pupil():
+		f.erase("aside_at")                           # the lesson is learnt: back to his post
+		f["state"] = _after_bout(f)
+		f["state_t"] = 0.0
 	elif state == "yielded":
 		_release_tokens(id)
 		f["blocking"] = false
@@ -2789,7 +2810,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		if fw.gives_up(f) and String(f["state"]) == "chase":
 			_give_up(f)
 	pos.y = HandBars.height(was.y, _ground_y(pos.x, pos.z, pos.y), Vector2(pos.x, pos.z), dt)      # lane DG: up a pit's side, not in one frame
-	if fw != null:
+	pos = actor.afloat(pos, dt)
+	if fw != null and not actor.is_swimming:
 		pos.y = fw.feet_y(pos, pos.y)
 	f["pos"] = pos
 
@@ -2821,8 +2843,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		pos = round_it.next(pos, pos + step, 0.0)
 		if fw != null:
 			pos = fw._hold(f["pos"], pos)
-		pos.y = _ground_y(pos.x, pos.z, pos.y)
-		if fw != null:
+		pos.y = _ground_y(pos.x, pos.z, pos.y) if not actor.is_swimming else actor.global_position.y
+		if fw != null and not actor.is_swimming:
 			pos.y = fw.feet_y(pos, pos.y)
 		f["pos"] = pos
 		actor.global_position = pos
@@ -2851,6 +2873,33 @@ func _give_up(f: Dictionary) -> void:
 ## A bout done, he goes back to his post. (He stood where it had ended: before the smith's forge the key offered another bout.)
 func _after_bout(f: Dictionary) -> String:
 	return "return" if _flat_dist(f["pos"] as Vector3, f["home_pos"] as Vector3) > 1.0 else "idle"
+
+
+func _has_pupil() -> bool:
+	return pupil_fn.is_valid() and bool(pupil_fn.call())
+
+
+## He steps out of the line of a shot, to the side where he stands in no straw man's way.
+func _step_aside(f: Dictionary, dir: Vector3) -> void:
+	var pos: Vector3 = f["pos"]
+	var flat := Vector3(dir.x, 0.0, dir.z)
+	flat = flat.normalized() if flat.length_squared() > 1e-5 else Vector3.FORWARD
+	var best := pos
+	var most := -INF
+	for side: float in [1.0, -1.0]:
+		var q := pos + Vector3(-flat.z, 0.0, flat.x) * side * ASIDE_M
+		var room := 8.0
+		for t: Dictionary in _targets_by_id.values():
+			if String(t["kind"]) == "dummy":
+				room = minf(room, _flat_dist(q, t["pos"]))
+		if room > most:
+			most = room
+			best = q
+	best.y = _ground_y(best.x, best.z, pos.y)
+	f["aside_at"] = best
+	f["strays"] = 0
+	f["state"] = "aside"
+	f["state_t"] = 0.0
 
 
 ## Is the bout over without his yielding? The man he fights is down, the time is up, or the hero has gone.

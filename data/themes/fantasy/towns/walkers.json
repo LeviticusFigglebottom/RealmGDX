@@ -1,0 +1,57 @@
+{
+ "format": "realm-walkers",
+ "schema_version": 1,
+ "doc": "Who of a village is on his way to the next place or stands there (game/world/settlement/neighbour_walk.gd; docs/cloud/fc/HAMLET_DAY.md), and what he says of it when he is spoken to. why: by the reason of his errand, each true by the records of both places. {from}: his own place, {to}: where he goes, {thing}: a good by the market's name (what {to} brings forth; at why market, what his own place does). moments: before or after it, by where he is met.",
+ "why": {
+  "smith": [
+   "There's no smith at {from}, so whatever breaks gets carried to {to}.",
+   "I've a hinge and two hoes for the smith at {to}. We've none of our own."
+  ],
+  "holy": [
+   "We've no chapel at {from}. When somebody wants a word said over them, one of us walks to {to}.",
+   "I go to {to} to pray. It's a long way to go for quiet, but {from} hasn't any."
+  ],
+  "healer": [
+   "There's a healer at {to}. At {from} we've honey and good advice.",
+   "My knee wants the healer at {to}. My knee is also what has to get me there."
+  ],
+  "mill": [
+   "They've a granary at {to}, and ours at {from} is a word, not a building. I'm to ask what a sack costs.",
+   "I'm asking after seed at {to}. We've nowhere at {from} to keep it dry."
+  ],
+  "pedlar": [
+   "{to} has a house that buys and sells. {from} has a neighbour who lends.",
+   "Needles, salt, a bit of rope. {from} has none of it, and {to} has."
+  ],
+  "planks": [
+   "I'm to order boards at {to}. We've no saw at {from} that would thank you for a trunk.",
+   "There's a sawmill at {to}. There's a roof at {from} that ought to meet it."
+  ],
+  "goods": [
+   "They've {thing} at {to}, and we haven't at {from}. So somebody walks.",
+   "It's {thing} I'm after. {to} has it, and asks less of a neighbour than of a cart."
+  ],
+  "market": [
+   "I'm asking at the market in {to} what they'd give for {thing}. We've enough of it at {from}.",
+   "{to} has a market, and {from} has {thing}. I'm the one who said it out loud, so I'm the one who walks."
+  ],
+  "news": [
+   "I've no business at {to}. I wanted to hear somebody else's news.",
+   "Nothing happens at {from}. I go to {to} to make sure nothing happens there either."
+  ]
+ },
+ "moments": {
+  "out": [
+   "I'm on my way to {to}.",
+   "It's {to} today, on foot."
+  ],
+  "there": [
+   "I'm from {from}.",
+   "I've walked over from {from}."
+  ],
+  "home": [
+   "I've been to {to}. Now it's home to {from}.",
+   "That was {to}. I want to be back at {from} before the lamps are out."
+  ]
+ }
+}

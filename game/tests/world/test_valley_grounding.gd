@@ -79,7 +79,7 @@ func _run() -> void:
 			var p: Vector3 = r.get("kiosk_pos", r["world_pos"]) as Vector3
 			worst = maxf(worst, absf(p.y - w.ground_y_at(p.x, p.z)))
 			var before := _legacy_y(w, p.x, p.z)
-			if absf(before - p.y) > 0.0001:
+			if absf(before - p.y) > 0.01:      # a centimetre: the ground's own grain moved the quarry's by 2 mm (25 December 2026); the old table is metres off (GR-06)
 				moved.append("%s %s %.3f->%.3f" % [g, String(r["id"]), before, p.y])
 			if not bool(r.get("grounded", false)):
 				moved.append("%s %s not grounded" % [g, String(r["id"])])

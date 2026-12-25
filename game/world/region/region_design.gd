@@ -183,6 +183,7 @@ var country_rev := RegionSwitch.NEW_JOURNEYS
 var variant_of := Callable()
 ## Settlement id -> the share of its homes that lies in ruins today (SettlementPlanner.ruined_of), in the wide country.
 var ruined := {}
+static var tool_no_sites := false      # tools only (niche_table): the land and its ways, and no site or town on it
 static var tool_sheer_foot := false    # for the test that plants the fault: shoulders that stop short as walls
 var home_land := ""                    # the land Belorgard's basin wears in this world's climate (HomeLand), "" its own meadow
 
@@ -195,6 +196,8 @@ static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overr
 		for site: Dictionary in out.get("sites", []):         # said once, when the country is laid out, and kept with it: a place laid before never changes its ground
 			if PoiBody.holds_mouth(String(site.get("poi", ""))):
 				site["in_body"] = true
+		if out.has("digest"):
+			out["digest"] = preload("res://world/region/region_plan.gd").compute_digest(out)      # the seal is of the plan with this word in it
 	return out
 
 
@@ -268,7 +271,8 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 		native.call(&"setup", data)
 	# The sites and their pads, from the plan and the seed (RegionSites.plan): before any page or strip is built.
 	t1 = Time.get_ticks_usec()
-	RegionSites.plan(self)
+	if not tool_no_sites:
+		RegionSites.plan(self)
 	setup_split["sites"] = (Time.get_ticks_usec() - t1) / 1000.0
 	LoadTrace.add("region.sites", t1)
 	t1 = Time.get_ticks_usec()
@@ -2693,6 +2697,28 @@ func design_heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFlo
 	for k in xs.size():
 		out[k] = design_height(xs[k], zs[k])
 	return out
+
+
+## sample_height at many points in one call: the same answers.
+func sample_heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:
+	var out := design_heights(xs, zs)
+	for k in xs.size():
+		if _pad_box.has_point(Vector2(xs[k], zs[k])):
+			out[k] = pads_height(xs[k], zs[k], out[k])
+	return out
+
+
+## How far a hamlet's pad levels the ground here, 0..1: o[O_PAD] of `_height` (the same sum), for whoever asks nothing else.
+func pad_weight(x: float, z: float) -> float:
+	var pad := 0.0
+	for p in range(0, _pads.size(), 4):
+		var px := x - _pads[p]
+		var pz := z - _pads[p + 1]
+		var r := _pads[p + 2]
+		var d2 := px * px + pz * pz
+		if d2 < (r + 26.0) * (r + 26.0):
+			pad = maxf(pad, 1.0 - _ss(r, r + 26.0, sqrt(d2)))
+	return pad
 
 
 ## The far ring samples the same ground: it climbs from the bounds on, out to the horizon. (The design's own: a

@@ -396,7 +396,7 @@ static func chill_env(p_host: Node, env: Dictionary, resting: bool, minutes: int
 	var falls := WeatherActs.damp01(ses) * 100.0
 	if a != null and is_instance_valid(a) and p_host is Node and ValleyWeRoads.of(p_host as Node)._roofed(a):
 		falls = 0.0                                      # under a roof only what he is wet with already chills him
-	env["chill"] = NeedsSim.chill_level(maxf(wet, falls), float(env.get("ambient_temp_c", 15.0)), 0.0, float(env.get("insulation", 0.15)))
+	env["chill"] = NeedsSim.chill_level(maxf(wet, falls), float(env.get("ambient_temp_c", 15.0)), float(env.get("wind_chill", 0.0)), float(env.get("insulation", 0.15)))
 	return env
 
 

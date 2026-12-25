@@ -3146,9 +3146,8 @@ static func _stamp_envelope_theme_id(raw_bytes: PackedByteArray, target_theme: S
 	}
 
 
-## Saves the complete integrated Living Valley session to ONE single Format-3 `.rlmsav` file via SaveGame.
-## Contains Chronicle binary chunks + PLYR (notice_feed, quest_log, swim, needs) + QDIR + TRVL + ECON + END_.
-func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+## What comes before any save, whoever writes it: the hours lived, the day's work, the purses, the place's summary. {ok, path, opts}.
+func _before_writing(path: String, voxel_summary: Dictionary, opts: Dictionary) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	if before_save.is_valid():
@@ -3167,6 +3166,66 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 		save_opts["label"] = "%s (%s)" % [settlement_name(active_settlement_id), preset_name]
 	if not save_opts.has("format"):
 		save_opts["format"] = SaveGame.FORMAT_VERSION
+	return {"ok": true, "path": save_path, "opts": save_opts}
+
+
+## save_valley behind play: the session as it stands now, read off here and written by `writer` on a worker. `done` is told
+## {ok, path, error} on the main thread once the file is on the disk. What it returns is only whether it was read off.
+func save_valley_behind(writer: AutosaveManager, path: String, voxel_summary: Dictionary, opts: Dictionary, done: Callable) -> Dictionary:
+	var ready := _before_writing(path, voxel_summary, opts)
+	if not bool(ready["ok"]):
+		return ready
+	var target := ProjectSettings.globalize_path(String(ready["path"]))
+	_behind_n += 1
+	var chron := "%s.%d.chron%s" % [target if not _has_non_ascii(target) else _ascii_stage_path("behind"), _behind_n, SaveGame.TMP_SUFFIX]
+	var held := last_voxel_state_summary        # its large parts may be held back for the writer (RealmRng.hold_encoding)
+	return writer.save_behind(game_session, target, ready["opts"], chron, _finish_written.bind(theme_id, held), func(r: Dictionary) -> void:
+		if is_same(last_voxel_state_summary, held):          # nothing has written another since: the same in plain words
+			last_voxel_state_summary = r["summary"] if r.has("summary") else plain_summary(held)
+		if bool(r.get("ok", false)) and telemetry != null and telemetry.enabled:
+			telemetry.flush_sidecar(target)
+		if done.is_valid():
+			done.call(r))
+
+
+static var _behind_n := 0
+
+
+## What the worker does once the file is written: the theme's stamp, and the place's summary as the plain way leaves it in the session.
+static func _finish_written(res: Dictionary, theme: String, held: Dictionary) -> Dictionary:
+	var out := _stamp_written(res, theme)
+	out["summary"] = plain_summary(held)
+	return out
+
+
+static func plain_summary(held: Dictionary) -> Dictionary:
+	var out := {}
+	for k: Variant in held:
+		var v: Variant = held[k]
+		out[k] = RealmRng.encode_json_safe(v, true) if v is Dictionary and (v as Dictionary).has(RealmRng.HELD) else v
+	return out
+
+
+## The written save `res` with the theme's name in its header, as the plain way leaves it. Any thread.
+static func _stamp_written(res: Dictionary, theme: String) -> Dictionary:
+	if theme == "" or String(((res.get("envelope", {}) as Dictionary).get("header", {}) as Dictionary).get("theme_id", "")).strip_edges().to_lower() == theme:
+		return res
+	var file := String(res["path"])
+	var stamped := _stamp_envelope_theme_id(FileAccess.get_file_as_bytes(file), theme)
+	if not bool(stamped.get("ok", false)) or not bool(stamped.get("changed", false)):
+		return res
+	return SaveGame.atomic_write(file, stamped["bytes"], false, "")      # (the save before this one is already the .bak)
+
+
+## Saves the complete integrated Living Valley session to ONE single Format-3 `.rlmsav` file via SaveGame.
+## Contains Chronicle binary chunks + PLYR (notice_feed, quest_log, swim, needs) + QDIR + TRVL + ECON + END_.
+func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	AutosaveManager.settle_all()       # a save being written behind play has its word first: this one is the later
+	var ready := _before_writing(path, voxel_summary, opts)
+	if not bool(ready["ok"]):
+		return ready
+	var save_path := String(ready["path"])
+	var save_opts: Dictionary = ready["opts"]
 
 	var abs_target := ProjectSettings.globalize_path(save_path) if (save_path.begins_with("res://") or save_path.begins_with("user://")) else save_path
 	var res: Dictionary

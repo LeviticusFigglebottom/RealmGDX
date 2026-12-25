@@ -33,7 +33,7 @@ var world: ValleyWorld = null
 var visuals := true
 var ledger := EarthLedger.new()
 var guards := {}                        # id -> Callable(slot, cell) -> Dictionary
-var stats := {"jobs": 0, "swap_us_max": 0, "start_us_max": 0, "job_ms_max": 0.0, "opened": 0, "by": {}}
+var stats := {"jobs": 0, "swap_us_max": 0, "start_us_max": 0, "pool_us_max": 0, "job_ms_max": 0.0, "opened": 0, "by": {}}
 
 var _open := {}                         # Vector2i plot -> true: live in the world
 var _want := {}                         # Vector2i plot -> true: to be opened
@@ -43,6 +43,9 @@ var _own := {}                          # Vector2i plot -> EarthMesher.Quads: na
 var _nodes := {}                        # Vector2i plot -> {"body", "shape", "mi"}
 var _tiles := {}                        # Vector2i tile (64 m) -> its mesh arrays, kept while a plot in it is open
 var _cut_roots := {}                    # Vector2i block (128 m) -> instance id of the terrain node it was cut in
+## Tests only: `stats` count the main thread's own time (AiDirector.thread_busy_usec), without the wait for a core others hold.
+static var own_clock := false
+var _pool_us := 0
 var _task := -1
 var _steps: Array = []                  # [kind, ...]: a finished job still to be put in place (_run_steps)
 var _job := {}
@@ -158,6 +161,7 @@ func clear() -> void:
 		ad.capture_shared = Callable()
 		ad.capture_slot = Callable()
 	if is_instance_valid(_root):
+		_root.name = "EarthBefore"          # it goes at the end of the frame: the next one takes the name now
 		_root.queue_free()
 	_root = null
 	if is_instance_valid(world) and world.earth == self:
@@ -601,7 +605,7 @@ func set_block(slot: int, c: Vector3i, mat: int) -> Dictionary:
 		if not bool(may["ok"]):
 			return may
 	if _somebody_in(c):
-		return {"ok": false, "reason": ""}
+		return {"ok": false, "reason": word("in_the_way")}
 	if not ledger.set_cell(c, mat):
 		return {"ok": false, "reason": ""}
 	_touch(c)
@@ -736,9 +740,9 @@ func busy() -> bool:
 func _run_steps(us: int) -> bool:
 	if _steps.is_empty():
 		return false
-	var t0 := Time.get_ticks_usec()
+	var t0 := _us()
 	while not _steps.is_empty():
-		var one := Time.get_ticks_usec()
+		var one := _us()
 		var what: Array = _steps.pop_front()
 		match what[0]:
 			"plot":
@@ -753,11 +757,19 @@ func _run_steps(us: int) -> bool:
 				_done(what[1])
 			"plants":
 				_clear_plants()
-		_note(String(what[0]), Time.get_ticks_usec() - one)
-		if Time.get_ticks_usec() - t0 > us:
+		_note(String(what[0]), _us() - one)
+		if _us() - t0 > us:
 			break
-	stats["swap_us_max"] = maxi(int(stats["swap_us_max"]), Time.get_ticks_usec() - t0)
+	stats["swap_us_max"] = maxi(int(stats["swap_us_max"]), _us() - t0)
 	return not _steps.is_empty()
+
+
+static func _us() -> int:
+	if own_clock:
+		var c := AiDirector.thread_busy_usec()
+		if c >= 0:
+			return c
+	return Time.get_ticks_usec()
 
 
 ## The longest each kind of step has held the main thread (us).
@@ -830,9 +842,11 @@ func _start() -> bool:
 		return true
 	if _want.is_empty() and _dirty.is_empty():
 		return false
-	var t0 := Time.get_ticks_usec()
+	var t0 := _us()
+	_pool_us = 0
 	var on := _start_job()
-	stats["start_us_max"] = maxi(int(stats["start_us_max"]), Time.get_ticks_usec() - t0)
+	stats["start_us_max"] = maxi(int(stats["start_us_max"]), _us() - t0 - _pool_us)      # ours, and the engine's pool taking the job
+	stats["pool_us_max"] = maxi(int(stats["pool_us_max"]), _pool_us)
 	return on
 
 
@@ -862,11 +876,11 @@ func _start_job() -> bool:
 	if not opens.is_empty():
 		for p: Vector2i in opens:
 			_opening[p] = false
-	var t0 := Time.get_ticks_usec()
+	var t0 := _us()
 	for p: Vector2i in plots:
 		snaps.append(ledger.plot_copy(p, false))
 		owns.append(_own.get(p))
-	_note("copy", Time.get_ticks_usec() - t0)
+	_note("copy", _us() - t0)
 	var job := {"plots": plots, "snaps": snaps, "owns": owns, "opens": not opens.is_empty(), "tile": tile, "visuals": visuals, "out": []}
 	if not opens.is_empty():
 		var holes := {}
@@ -881,9 +895,9 @@ func _start_job() -> bool:
 		var fz := (float(tile.y) + 0.5) * 64.0
 		var f := world.terrain_field_at(fx, fz)
 		job["field"] = f
-		t0 = Time.get_ticks_usec()
+		t0 = _us()
 		job["sinks"] = _pieces(opens)
-		_note("pieces", Time.get_ticks_usec() - t0)
+		_note("pieces", _us() - t0)
 		job["t"] = (floori((fz - f.z0) / 64.0)) * F.TILES + floori((fx - f.x0) / 64.0)
 		if visuals:
 			var tn := _terrain_nodes(tile, f, int(job["t"]))
@@ -897,13 +911,14 @@ func _start_job() -> bool:
 		had.append((_nodes[p] as Dictionary)["parts"] if _nodes.has(p) else [])
 	job["had"] = had
 	_job = job
-	t0 = Time.get_ticks_usec()
+	t0 = _us()
 	var hurry := opens.is_empty()            # a stroke, or ground about to be struck; an outcrop far off can wait its turn
 	for p: Vector2i in opens:
 		hurry = hurry or not _idle.has(p)
 		_idle.erase(p)
 	_task = WorkerThreadPool.add_task(_work.bind(job), hurry, "earth")
-	_note("task", Time.get_ticks_usec() - t0)
+	_pool_us = _us() - t0
+	_note("task", _pool_us)
 	stats["jobs"] = int(stats["jobs"]) + 1
 	return true
 

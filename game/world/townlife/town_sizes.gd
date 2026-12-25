@@ -169,21 +169,31 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 		if not (String(t) in trades):
 			trades.append(String(t))
 	var bs: Array = []
+	var fallen: Array = []                               # burnt out (lane N): no card there; its trade alone takes the next free house, and is the same business
 	for b_v: Variant in (rec.get("buildings", []) as Array):
 		if not (b_v is Dictionary):
 			continue
 		var b: Dictionary = b_v
-		if String(b.get("role", "")) == "ruin":      # burnt out (lane N): no card there; its trade takes the next free house, and is the same business
+		var role := String(b.get("role", ""))
+		var was := String((b.get("laid", {}) as Dictionary).get("role", b.get("was", ""))) if role == "ruin" else ""
+		if role == "ruin" and was == "":                 # one that lay in ruins from the first: nothing was in it
 			continue
 		var pos: Variant = b.get("door", b.get("pos", Vector3.ZERO))
 		if pos is Vector2:
 			pos = Vector3((pos as Vector2).x, float(b.get("y", rec.get("ground_y", 0.0))), (pos as Vector2).y)
-		bs.append({"id": String(b.get("id", "")), "type": String(b.get("type", "")), "pos": pos if pos is Vector3 else Vector3.ZERO,
-			"district": String(b.get("district", "")), "role": String(b.get("role", ""))})
+		var row := {"id": String(b.get("id", "")), "type": String(b.get("type", "")), "pos": pos if pos is Vector3 else Vector3.ZERO,
+			"district": String(b.get("district", "")), "role": role if was == "" else was}
+		if was != "":
+			fallen.append(row.merged({"before": bs.map(func(x: Dictionary) -> String: return String(x["id"]))}))
+		else:
+			bs.append(row)
 	var cid := String(chron.get("culture", rec.get("culture", "")))
-	return {"sid": "s%d" % sid_n, "settlement_id": sid_n, "entity": sid_n + 7, "name": String(rec.get("name", "")), "tier": String(rec.get("tier", "hamlet")),
+	var out := {"sid": "s%d" % sid_n, "settlement_id": sid_n, "entity": sid_n + 7, "name": String(rec.get("name", "")), "tier": String(rec.get("tier", "hamlet")),
 		"wealth": wealth_of(rec, chron), "culture": cid, "family": family_of(cid), "trades": trades, "facts": facts,
 		"crises": crises, "buildings": bs, "places": [], "centre": rec.get("pos", Vector2.ZERO) if rec.get("pos", null) is Vector2 else Vector2.ZERO}
+	if not fallen.is_empty():
+		out["fallen"] = fallen
+	return out
 
 
 ## Why `town` has no `kid` ("" when it may have one): "tier", "house" (it needs its own, and none stands), "wealth", "trade", "fact:<f>", "rare", "unknown". The

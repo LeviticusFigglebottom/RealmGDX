@@ -41,6 +41,7 @@
   },
   "lead_told": "{who} is asking for you: {where}.",
   "due_told": "{title}: {who} is waiting for you now: {where}.",
+  "out_village": "the highroad",
   "where_when": "{where}, {when}",
   "hours": {
     "_doc": "Spans of the day a stage may keep (a line's stage \"hours\": key). from/to are game hours (to < from wraps midnight); when is said on the card and in the journal. Kept to the sky clock's phases (AtmosphereRig.time_of_day_label_for_hour).",
@@ -187,6 +188,19 @@
         16.0
       ],
       "_src": "east side of valley_war_band.gd YARD_FALLBACK (34,16). Was (30,19): the smith's armory rack stands there (valley_combat_encounters.gd _armory_rack_pos about (30.5,18.6)) and its prompt won E (PLAY.md G3). Muster (35.5,23.6) 5.6 m, Ser Aldric's duelist (35.5,16) 7.4 m, drill master about (42.6,17.4) 4.6 m"
+    },
+    "out_village": {
+      "name": "by {village}",
+      "at": [
+        60.0,
+        -3.0
+      ],
+      "face": [
+        46.0,
+        -5.0
+      ],
+      "village": true,
+      "_src": "beside the road into the village nearest home (ValleyStories.out_village); at: the east highroad, for a world without a country"
     },
     "highroad": {
       "name": "the east highroad",
@@ -355,6 +369,18 @@
         11.8
       ],
       "_src": "cloud PR: before the new timber of a young town (towns/sights.json first_comers, at (9.2,11.8)); lines/beams.json only"
+    },
+    "firelight": {
+      "name": "by the watch fire",
+      "at": [-8.3, -4.4],
+      "face": [-5.2, -5.7],
+      "_src": "cloud PR: across the watch fire of a hungry land from the woman who minds it (towns/sights.json hungry_dark, fire at (-5.2,-5.7)); lines/count.json only"
+    },
+    "stakes": {
+      "name": "by the stakes on the south road",
+      "at": [7.0, 13.4],
+      "face": [9.2, 11.8],
+      "_src": "cloud PR: before the stakes of a land of many lords (towns/sights.json many_lords, at (9.2,11.8)); lines/drum.json only"
     }
   },
   "site_names": {

@@ -142,7 +142,24 @@ func point_near(pos: Vector3) -> Dictionary:
 		_points_at = here
 		_points_design = d
 		_points_ms = Time.get_ticks_msec()
-	return _as_lived(nearest(_points, pos, float(cfg().get("reach_m", 3.0))))
+	return _as_lived(nearest(_points + carts_of(d, _day(), _hour()), pos, float(cfg().get("reach_m", 3.0))))
+
+
+func _hour() -> float:
+	return TownLife.hour_of(host) if host is LivingValley else 12.0
+
+
+## Cloud W: the long carts as points to trade at, on the day and in the hours they stand in a place of the country (RoadDays); [] else.
+static func carts_of(design: RegionDesign, day: int, hour: float) -> Array:
+	var visit := RoadDays.next(day)
+	if visit.is_empty() or int(visit["day"]) != day or hour < float(RoadDays.doc().get("from", 6)) or hour >= float(RoadDays.doc().get("until", 18)):
+		return []
+	for rec: Dictionary in design.settlement_recs:
+		if int(rec.get("settlement_id", 0)) == int(visit["sid"]):
+			var goods: Array = (visit["brings"] as Array) + (visit["buys"] as Array)
+			return RoadDays.spots(rec).map(func(p: Vector2) -> Dictionary: return {"kind": "stall", "id": "visit", "settlement": String(rec["id"]),
+				"pos": Vector3(p.x, float(rec["ground_y"]), p.y), "rec": rec, "stall": {"id": "visit", "goods": goods, "visit": true}, "seller": ""})
+	return []
 
 
 ## Lane N: the point with the name of whoever truly keeps it. The points are planned without the Chronicle's people, and with them the
@@ -161,9 +178,19 @@ func _as_lived(pt: Dictionary) -> Dictionary:
 
 ## Lane N: what is said at a stall of the square that nobody stands behind now ("" where it is kept, for a shop's door, and where
 ## the place is not alive: the tools and the tests of the pure parts).
+## Cloud X: nor is there one at a shop's door by night with its keeper gone to bed: he bought there from nobody, and lifted 20 coppers of every one.
+const NIGHT := [20.0, 6.0]
+
+
 func shut_line(pt: Dictionary) -> String:
 	var st: Dictionary = pt.get("stall", {})
 	var crowd := SettlementTalk.crowd_of(host)
+	if st.has("building") and crowd != null and crowd.clock != null:
+		var h := crowd.clock.minute_f() / 60.0
+		if h >= float(NIGHT[0]) or h < float(NIGHT[1]):
+			var at := crowd.whereabouts(int((pt["rec"] as Dictionary).get("settlement_id", 0)), String(pt["seller"]))
+			if not at.is_empty() and (bool(at.get("asleep", false)) or String(at.get("building", "")) != String(st["building"])):
+				return word("stall_night") % String(pt["seller"]).get_slice(" ", 0)
 	if not st.has("piece_index") or crowd == null:
 		return ""
 	var now := crowd.stall_now(String(pt["settlement"]), int(st["piece_index"]))
@@ -376,6 +403,8 @@ static func shelves_of(p_host: Object, sid: int, chronicle: Object = null, sky: 
 			rec = pt["rec"]
 			for g: String in tradable((pt["stall"] as Dictionary).get("goods", []), rec):
 				goods[g] = true
+	for g2: String in (RoadDays.here(sid, LandWorth.day_of(p_host.get(&"session"))).get("brings", []) as Array):      # cloud W: from the long carts
+		goods[g2] = true
 	return {} if rec.is_empty() else {"market": open_market(sf, rec, chronicle, sky), "goods": goods}
 
 
@@ -397,10 +426,11 @@ static func board_ratios(rec: Dictionary, chronicle: Object) -> Dictionary:
 	var v: Variant = chronicle.call(&"view") if chronicle != null and chronicle.has_method(&"view") else null
 	if not (v is Object) or not (v as Object).has_method(&"prices") or int(rec.get("settlement_id", 0)) == 0:
 		return out
+	var day := int(chronicle.call(&"get_tick")) / 1440 if chronicle.has_method(&"get_tick") else -1      # cloud W: the day the long carts stand there
 	for gv: Variant in ((v as Object).call(&"prices", int(rec["settlement_id"])) as Dictionary).get("goods", []):
 		if gv is Dictionary:
 			var good := String((gv as Dictionary).get("theme_id", (gv as Dictionary).get("core_token", "")))
-			out[good] = LandWorth.ratio(rec, good, float((gv as Dictionary).get("index_ratio", 1.0)))
+			out[good] = RoadDays.price(int(rec["settlement_id"]), good, day, LandWorth.ratio(rec, good, float((gv as Dictionary).get("index_ratio", 1.0))))
 	return out
 
 
@@ -420,11 +450,13 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 			stock[g] = mini(int(stock[g]), int(cf.get("stock_luxury", 3)))
 	var coins: Array = cf.get("merchant_coin_by_wealth", [300, 600, 1200, 2400])
 	var mid := market_id(rec)
+	var day := int(chronicle.call(&"get_tick")) / 1440 if chronicle != null and chronicle.has_method(&"get_tick") else -1
 	var mk := surfaces.open_market(mid, place_name(rec), mult, stock, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]))
 	mk["settlement"] = int(rec.get("settlement_id", 0))      # whose stock a trade here moves (ValleyTradeFlow), and whose glut its prices bear (ValleyLand.unit_bp)
 	if chronicle != null and chronicle.has_method(&"get_tick"):
 		surfaces.refill_market(mid, int(chronicle.call(&"get_tick")) / 1440, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]), stock,
 			int(cf.get("funds_back_bp", 800)), int(cf.get("stock_back_bp", 2500)))
+	RoadDays.unload(mk, int(rec.get("settlement_id", 0)), day)      # cloud W: what the long carts bring, once, the day they stand there
 	return mid
 
 
@@ -545,12 +577,13 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		choices.append({"id": "steal", "text": word("steal") % seller.get_slice(" ", 0), "enabled": true, "hint": word("steal_hint")})
 	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	_card_ctx = {"kind": "stall", "pt": pt}
-	var body := word("stall_body") % place_name(rec)
+	var carts := bool((pt["stall"] as Dictionary).get("visit", false))
+	var body := word("stall_body") % place_name(rec) if not carts else RoadDays.told(int(rec["settlement_id"]), _day(), _hour(), func(_i: int) -> String: return place_name(rec))
 	var road: Array = (pt["stall"] as Dictionary).get("road", [])
 	if road.size() == 2 and String(road[0]) in goods:
 		body += " " + word("stall_road") % [ValleySurfaces.display_name(StringName(String(road[0]))).to_lower(), String(road[1])]
 	_ensure_card()
-	var res := _card.present(_with_material({"title": (word("stall_title") % seller.get_slice(" ", 0)) if seller != "" else word("stall_title_anon"),
+	var res := _card.present(_with_material({"title": (word("stall_title") % seller.get_slice(" ", 0)) if seller != "" else (word("stall_title_anon") if not carts else RoadDays.word("title")),
 		"subtitle": place_name(rec), "body": body if String(meets["line"]) == "" else String(meets["line"]),
 		"facts": [{"k": word("fact_purse"), "v": word("money") % sf.coin_of(slot)}, {"k": word("fact_stall_purse"), "v": word("money") % int(m.merchant_coin)}],
 		"notice": notice, "choices": choices, "show_hints": true}))
@@ -630,14 +663,15 @@ func open_inn_card(pt: Dictionary) -> Dictionary:
 	var sf: ValleySurfaces = s.get(&"surfaces")
 	var rec: Dictionary = pt["rec"]
 	var rate := bed_rate(rec, pt["service"], _chronicle())
+	var house := TownEvening.has_beds(host, String((pt["service"] as Dictionary).get("building", "")))      # it lets its beds itself, at its own prices
 	var keeper := String(pt.get("seller", ""))
-	_card_ctx = {"kind": "bed", "pt": pt}
+	_card_ctx = {"kind": "bed", "pt": pt, "house": house}
 	_ensure_card()
 	var res := _card.present(_with_material({"title": word("bed_title"), "subtitle": place_name(rec),
 		"body": (word("bed_body") % keeper) if keeper != "" else word("bed_body_anon"),
-		"facts": [{"k": word("fact_night"), "v": word("money") % rate}, {"k": word("fact_purse"), "v": word("money") % sf.coin_of(_slot())}],
+		"facts": ([] if house else [{"k": word("fact_night"), "v": word("money") % rate}]) + [{"k": word("fact_purse"), "v": word("money") % sf.coin_of(_slot())}],
 		"choices": TownEvening.door_rows(host, String((pt["service"] as Dictionary).get("building", ""))) + [      # lane N: who sits there, and the house's own counter
-			{"id": "sleep", "text": word("sleep"), "enabled": sf.coin_of(_slot()) >= rate,
+			{"id": "sleep", "text": word("sleep"), "enabled": house or sf.coin_of(_slot()) >= rate,
 				"hint": word("sleep_hint")},
 			{"id": "chest", "text": word("chest"), "enabled": host != null and host.get(&"valley_gear") is ValleyGear, "hint": word("chest_hint")},
 			{"id": "leave", "text": word("not_tonight"), "enabled": true, "hint": ""},
@@ -682,7 +716,11 @@ func _on_choice(id: String) -> void:
 			vg.open_shop(ItemSources.keeper_for(sold))
 		return
 	if id == "sleep":
+		var house := bool(_card_ctx.get("house", false))
 		close_card()
+		if house:
+			TownEvening.beds_from_door(host, String((pt["service"] as Dictionary).get("building", "")))
+			return
 		rest_here(pt)
 		return
 	if id.begins_with(TownEvening.PART + ":"):

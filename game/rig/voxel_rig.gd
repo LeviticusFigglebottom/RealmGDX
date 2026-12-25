@@ -279,16 +279,18 @@ func _add_skin(sk: MeshInstance3D, layers: int) -> void:
 		sk.set_instance_shader_parameter(&"body_marks", marks)
 	if pallor > 0.0:
 		sk.set_instance_shader_parameter(&"pallor", pallor)
+	if wetness > 0.0:
+		sk.set_instance_shader_parameter(&"wet", wetness)
 
 
 # ---------- the sculpted figure ----------
 
 ## Bone indices per render layer, in RigParts.BONES order.
-func _layer_groups() -> Dictionary:
+func _layer_groups(moved: Array = [], to := 0) -> Dictionary:
 	var out := {}
 	for i in RigParts.BONES.size():
 		var mi: MeshInstance3D = meshes.get(RigParts.BONES[i], null)
-		var l: int = mi.layers if mi != null else 1
+		var l: int = to if mi != null and moved.has(RigParts.BONES[i]) else mi.layers if mi != null else 1
 		if not out.has(l):
 			out[l] = PackedInt32Array()
 		var a: PackedInt32Array = out[l]
@@ -375,6 +377,15 @@ func _figure_step() -> void:
 				_rebake()
 		elif FigureModel.start(j):
 			_job = j
+		return
+	if not _layers_due.is_empty() and _full:
+		var j := _new_job(true)
+		j.groups = _layer_groups(_layers_due[0] as Array, int(_layers_due[1])).values()
+		if j.groups.all(func(g: PackedInt32Array) -> bool: return figure.full.has(FigureModel.key(g))):
+			_layers_due = []
+		elif FigureModel.start(j):
+			_job = j
+			_layers_due = []
 		return
 	_look_tick += 1
 	if _look_tick % 16 != 0:
@@ -775,9 +786,11 @@ func sync_skin(dt := 0.0) -> void:
 		if figure != null:
 			_shoulders_step(moved, fresh)
 		_cloak_hangs(dt)
+		_cloak_step(dt)
 		return
 	_sync_script(dt)
 	_cloak_hangs(dt)
+	_cloak_step(dt)
 
 
 ## A body bone as the skin draws it, in the rig's space (what is held in a hand is drawn with it: TickSmooth).
@@ -903,6 +916,155 @@ func _skirt_step(g: Array[Transform3D], moved: int, dt: float) -> void:
 	_cloth_on = _cloth.call(&"step", _skeleton, FigureOps.bone_index(&"panel_0a"), g[0], legs, drag, dt)
 
 
+## In the water (RigActor._swim_look): how far a cloak floats (0 dry .. 1), the way he goes (world, m/s), the kick's lift.
+var cloth_wet := 0.0
+const DRY_S := 900.0
+var wetness := 0.0                # 1 in the water; the clothes are dry again DRY_S after it
+var _wet_shown := 0.0
+
+
+func soak(wet: bool, dt: float) -> void:
+	wetness = move_toward(wetness, 1.0 if wet else 0.0, dt * (2.0 if wet else 1.0 / DRY_S))
+	if absf(wetness - _wet_shown) < 0.03 and (wetness > 0.0 or _wet_shown == 0.0) and wetness < 1.0:
+		return
+	if wetness == _wet_shown:
+		return
+	_wet_shown = wetness
+	for sk in skins:
+		if is_instance_valid(sk):
+			sk.set_instance_shader_parameter(&"wet", wetness)
+
+
+var cloth_flow := Vector3.ZERO
+var cloth_kick := 0.0
+var cloth_roof := INF                 # the water's face over him (world y): wet cloth does not stand out of it
+var _wet_t := 0.0
+static var HEM_BONE := FigureOps.bone_index(&"cloak_hem")
+var _cloak_now := Transform3D.IDENTITY     # its lower bone as it was set this frame
+var _hem_was := Transform3D(Basis.IDENTITY, Vector3.INF)
+var _hip_p := Vector3.INF                  # in the water: where the cloak is at his hips, and its hem (world), and how they go
+var _hem_p := Vector3.INF
+var _hip_v := Vector3.ZERO
+var _hem_v := Vector3.ZERO
+var _neck_p := Vector3.INF
+var _water_v := Vector3.ZERO               # the water itself (a river carries him and his cloak alike)
+const WET_DRAG := 4.5                      # how soon wet cloth goes as the water about it goes (1/s)
+const WET_SINKS := 0.16                    # m/s, by itself
+
+
+## The hem goes with the cloak's lower bone while he is dry; in the water both go their own way.
+func _cloak_step(dt: float) -> void:
+	if not _sway.has(CLOAK_LOW) or not _skeleton.is_valid():
+		return
+	if cloth_wet > 0.0 and _full:
+		_cloak_afloat(dt)
+		return
+	_hip_p = Vector3.INF
+	var now := _cloak_dry()
+	if _hem_was != now:
+		_hem_was = now
+		_put_bone(HEM_BONE, now)
+
+
+func _cloak_dry() -> Transform3D:
+	if _cloak_laid:
+		return _cloak_now
+	return _fb.call(&"last_set", CLOAK_LOW) if _fb != null else drawn_bone(int((_sway[CLOAK_LOW] as Dictionary).on)) * ((_sway[CLOAK_LOW] as Dictionary).x as Transform3D)
+
+
+## A cloak in the water: two weights on a string from the neck, one at the hips and one at the hem. The water takes them along as
+## it passes him, so they trail in the way he came; left alone they sink slowly and swing out round him; the back is there, and
+## what is strapped over the cloak holds it down. (One bone all the way was a board that stood up when he dived.)
+func _cloak_afloat(dt: float) -> void:
+	var s: Dictionary = _sway[CLOAK_LOW]
+	var torso := drawn_bone(int(s.on))
+	var x := (global_transform if is_inside_tree() else Transform3D.IDENTITY) * torso
+	var at: Vector3 = s.at
+	var tip: Vector3 = s.tip
+	var hip := at.lerp(tip, FigureBody.CLOAK_GOES)
+	var free: Vector3 = s.free
+	var a := x * at
+	var hip0 := x * hip
+	var hem0 := x * tip
+	var out := (x.basis * free).normalized()
+	var side := (x.basis * (tip - at)).cross(out).normalized()
+	var down := (x.basis * (tip - at)).normalized()
+	var dry := x * torso.affine_inverse() * _cloak_dry()
+	var upper := a.distance_to(hip0)
+	var lower := hip0.distance_to(hem0)
+	if _hip_p == Vector3.INF or a.distance_squared_to(_neck_p) > 1.0:
+		_hip_p = dry * hip
+		_hem_p = dry * tip
+		_hip_v = Vector3.ZERO
+		_hem_v = Vector3.ZERO
+		_neck_p = a
+		_water_v = Vector3.ZERO
+	var going := smoothstep(0.3, 1.4, cloth_flow.length())
+	var steps := clampi(ceili(dt * 60.0), 1, 4)
+	var h := minf(dt, 0.1) / float(steps)
+	if h > 0.0:
+		_water_v = _water_v.lerp(((a - _neck_p) / dt - cloth_flow).limit_length(3.0), 1.0 - exp(-3.0 * dt))
+		_neck_p = a
+		var drag := 1.0 - exp(-WET_DRAG * h)
+		for i in steps:
+			_wet_t += h * lerpf(1.3, 3.6, going)
+			var still := 1.0 - going
+			# still, it floats out off his back and sways there; under way a wave runs down it, and each kick lifts it
+			var hip_to := _water_v + out * (0.16 * still + 0.10 * sin(_wet_t)) + side * (0.08 * sin(_wet_t * 0.7)) + Vector3.UP * (0.10 * cloth_kick * going)
+			var hem_to := _water_v + out * (0.10 * still + 0.20 * sin(_wet_t - 1.9)) + side * (0.16 * sin(_wet_t * 0.7 - 1.4)) + Vector3.DOWN * WET_SINKS
+			_hip_v = _hip_v.lerp(hip_to, drag)
+			_hem_v = _hem_v.lerp(hem_to, drag)
+			var was1 := _hip_p
+			var was2 := _hem_p
+			_hip_p = _cloak_kept(_hip_p + _hip_v * h, a, upper, hip0, out, lerpf(0.04, 0.10, going), down, 0.97 if _pinned else 0.2)
+			_hem_p = _cloak_kept(_hem_p + _hem_v * h, _hip_p, lower, hem0, out, lerpf(0.04, 0.07, going), (_hip_p - a).normalized(), 0.25 if _pinned else -0.1)
+			_hip_v = ((_hip_p - was1) / h).limit_length(4.0)
+			_hem_v = ((_hem_p - was2) / h).limit_length(4.0)
+	var inv := x.affine_inverse()
+	var p1 := inv * _hip_p
+	var p2 := inv * _hem_p
+	# in the water it spreads, and drawn out by his way it is no longer a bell
+	var across := (tip - at).cross(free).normalized()
+	var spread := lerpf(0.34, 0.16, going)
+	var flat := 0.3 * going
+	var wide := Basis.IDENTITY
+	for i in 3:
+		var e := Vector3.ZERO
+		e[i] = 1.0
+		wide[i] = e + across * (spread * across[i]) - free * (flat * free[i])
+	var b1 := Basis(Quaternion((hip - at).normalized(), (p1 - at).normalized())) * wide
+	var b2 := Basis(Quaternion((tip - hip).normalized(), (p2 - p1).normalized())) * wide
+	var k := smoothstep(0.0, 1.0, cloth_wet)
+	var hangs := torso.affine_inverse() * _cloak_dry()
+	_put_bone(CLOAK_LOW, torso * _cloak_mix(hangs, Transform3D(b1, at - b1 * at), k))
+	_hem_was = torso * _cloak_mix(hangs, Transform3D(b2, p1 - b2 * hip), k)
+	_put_bone(HEM_BONE, _hem_was)
+
+
+## `p` on its string of `long` from `from`, off his back by `off` (there it lies at rest at `home`), turned from `along` no further than
+## a cosine of `least` (cloth gathered at a neck does not fold back over it), and under the water's face.
+func _cloak_kept(p: Vector3, from: Vector3, long: float, home: Vector3, out: Vector3, off: float, along: Vector3, least: float) -> Vector3:
+	for _i in 2:
+		if is_finite(cloth_roof) and from.y < cloth_roof + long:
+			p.y = minf(p.y, cloth_roof - 0.02)
+		var stands := (p - home).dot(out)              # (the water's face gives way to his back: what is over it lies there)
+		p += out * (maxf(stands, off) - stands)
+		var d := (p - from).normalized()
+		var goes := d.dot(along)
+		if goes < least:
+			var over := d - along * goes
+			d = along * least + (over.normalized() if over.length() > 0.01 else out) * sqrt(1.0 - least * least)
+		p = from + d * long
+	return p
+
+
+static func _cloak_mix(a: Transform3D, b: Transform3D, k: float) -> Transform3D:
+	for i in 3:
+		a.basis[i] = a.basis[i].lerp(b.basis[i], k)
+	a.origin = a.origin.lerp(b.origin, k)
+	return a
+
+
 ## Hair, beards and cloaks: each is a weight on a string that wants to hang where it was cut, is slower than the body and
 ## feels the ground pull. A turn of the head, a step, a run and a breath of wind are all in it.
 const PINNED := 0.02                 # rad
@@ -1026,6 +1188,7 @@ func _cloak_hangs(dt: float) -> void:
 		var turn_in := Basis(Quaternion(hangs.normalized(), (hangs + (s.free as Vector3) * (hem - out)).normalized()))
 		var set_out := Transform3D(turn_in, at - turn_in * at) * hung
 		now = trunk * Transform3D(set_out.basis, set_out.origin + (s.free as Vector3) * out)
+	_cloak_now = now
 	RenderingServer.skeleton_bone_set_transform(_skeleton, CLOAK_LOW, now)
 
 
@@ -1194,6 +1357,11 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	_swing_hung()
 	_arm_off_hilt()
 	_arm_off_back()
+
+
+## The posed body lifted by `up` metres until the next pose (a roll lies on the floor, RigActor._roll_on_floor).
+func raise_body(up: float) -> void:
+	_body.position.y += up
 
 
 ## The same sums in script (the library's are FigureBones.pose).
@@ -1441,6 +1609,8 @@ func _sling_step() -> void:
 	var a := get_parent()
 	var anim: Variant = a.get(&"anim") if a != null and &"anim" in a else null
 	var st: StringName = (anim as RigAnimator).get_effective_weapon_stance() if anim is RigAnimator else &""
+	if anim is RigAnimator and (anim as RigAnimator).climb >= 0.0:
+		st = &"bow_draw"                    # both hands on the edge: any shield goes on the back
 	sling(st if st in SLING_STANCES else &"")
 
 
@@ -2251,6 +2421,7 @@ func _held_with(method: StringName) -> Node3D:
 
 ## Puts a part's mesh on given render layers (e.g. hide the player's own head from the 1st-person camera).
 func set_part_layers(parts: Array, layers: int) -> void:
+	_layers_due = []
 	var changed := false
 	for b: StringName in parts:
 		if meshes.has(b) and (meshes[b] as MeshInstance3D).layers != layers:
@@ -2258,6 +2429,26 @@ func set_part_layers(parts: Array, layers: int) -> void:
 			changed = true
 	if changed:
 		_rebake()
+
+
+## The same for parts that come into sight close before the lens: they change only when the meshes cut for these layers are
+## made in full (in the background), so the coarse ones are never seen there. True when they are; ask again until then.
+var _layers_due: Array = []           # [parts, layers] whose meshes are being made
+
+
+func show_part_layers(parts: Array, layers: int, only_make := false) -> bool:
+	if figure == null:
+		if not only_make:
+			set_part_layers(parts, layers)
+		return true
+	var groups := _layer_groups(parts, layers)
+	for l: int in groups:
+		if not figure.full.has(FigureModel.key(groups[l])):
+			_layers_due = [parts, layers]
+			return false
+	if not only_make:
+		set_part_layers(parts, layers)
+	return true
 
 
 ## Dither-fades the whole figure and what it holds (0 solid .. 1 gone; no extra draw, shadows unchanged).

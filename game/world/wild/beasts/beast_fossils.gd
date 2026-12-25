@@ -32,44 +32,86 @@ func _fossil_bed() -> void:
 	var dip := rr(0.025, 0.06) * s
 	var hill := Vector2(0.0, -8.0)                      # where its brow is, for the kite
 	var tent := Vector2(-s * 6.4, 0.6)
+	sunk = face
+	drawn = 0.5
+	var deep := rr(2.8, 4.3)                            # how far the hill reaches back into the land (half of it), its front where the cut is
 	match _plan(4):
 		0:                                              # a long terrace across the back
-			high = rr(3.4, 4.6)
+			high = rr(2.9, 5.3)
 			beds = _sea_beds(high)
 			cx = s * rr(-0.6, 1.4)
-			stack(Vector2(0, -8.6), Vector2(rr(9.2, 10.4), 4.4), 0.0, beds, 41 + sd, 0.34, dip, _cutter(cx, half, face), 0.5)
-			stack(Vector2(-s * rr(3.0, 6.0), -10.2), Vector2(rr(3.0, 4.4), 2.6), rr(-0.2, 0.2), _sea_beds(high + rr(0.6, 1.4)), 83 + sd, 0.20, dip, Callable(), 0.4)
-			hill = Vector2(-s * 4.4, -10.2)
+			var w := rr(6.4, 9.4)
+			var x1 := rr(-1.4, 1.4) * clampf(9.4 - w, 0.0, 1.0)      # a shorter one lies more to one hand
+			cx = clampf(cx, x1 - w + half, x1 + w - half)             # the cut stays within the rock
+			stack(Vector2(x1, -4.2 - deep), Vector2(w, deep), 0.0, beds, 41 + sd, 0.34, dip, _cutter(cx, half, face), 0.5)
+			var x2 := -s * rr(3.0, 5.0) * (1.0 if posmod(sd / 7, 3) > 0 else -1.0)
+			var w2 := rr(3.0, 4.0)
+			var h2 := high + rr(0.6, 1.4)
+			stack(Vector2(x2, -5.6 - deep), Vector2(w2, 2.2), rr(-0.2, 0.2), _sea_beds(h2), 83 + sd, 0.20, dip, Callable(), 0.4)
+			_lap([[Vector2(x1, -4.2 - deep), Vector2(w, deep), high], [Vector2(x2, -5.6 - deep), Vector2(w2, 2.2), h2]], 0.86, Vector2(cx, half))
+			hill = Vector2(x2, -5.6 - deep)
 		1:                                              # a corner: the hill comes round on one hand
-			high = rr(2.9, 4.0)
+			high = rr(2.8, 4.6)
 			beds = _sea_beds(high)
 			cx = -s * rr(0.6, 1.8)
-			stack(Vector2(-s * 1.2, -8.8), Vector2(rr(8.0, 9.0), 4.2), 0.0, beds, 41 + sd, 0.26, dip, _cutter(cx, half, face), 0.5)
-			stack(Vector2(s * 8.4, -3.6), Vector2(rr(2.5, 3.0), rr(5.6, 7.0)), 0.0, beds.slice(0, beds.size() - posmod(sd / 5, 2)), 83 + sd, 0.22, dip, Callable(), 0.5)
-			hill = Vector2(s * 3.0, -9.2)
+			var w := rr(5.7, 8.2)
+			var x1 := -s * rr(0.3, 1.2)
+			cx = clampf(cx, x1 - w + half, x1 + w - half)
+			stack(Vector2(x1, -4.4 - deep), Vector2(w, deep), 0.0, beds, 41 + sd, 0.26, dip, _cutter(cx, half, face), 0.5)
+			var fore := rr(-2.8, 1.6)                          # how far it comes forward, and from how far back
+			var aft := rr(-10.4, -7.6)
+			var c2 := Vector2(s * rr(6.3, 7.2), (fore + aft) * 0.5)
+			var r2 := Vector2(rr(2.2, 3.0), (fore - aft) * 0.5)
+			var side := beds.slice(0, maxi(beds.size() - posmod(sd / 5, 4), 3))      # the same layers, worn down further by the seed
+			var h3 := 0.0
+			for b: Array in side:
+				h3 += float(b[0])
+			stack(c2, r2, 0.0, side, 83 + sd, 0.22, dip, Callable(), 0.5)
+			var all := [[Vector2(x1, -4.4 - deep), Vector2(w, deep), high], [c2, r2, h3]]
+			hill = Vector2(s * 3.0, -4.7 - deep)
+			if posmod(sd / 7, 2) == 0:                         # some have a higher step behind
+				var c3 := Vector2(-s * rr(-1.5, 4.5), -5.8 - deep)
+				var r3 := Vector2(rr(2.4, 3.8), 2.1)
+				var h4 := high + rr(0.6, 1.6)
+				stack(c3, r3, rr(-0.2, 0.2), _sea_beds(h4), 127 + sd, 0.20, dip, Callable(), 0.4)
+				all.append([c3, r3, h4])
+				hill = c3
+			_lap(all, 0.86, Vector2(cx, half))
 			tent = Vector2(-s * rr(7.2, 8.2), rr(0.4, 1.6))
 		2:                                              # it stands alone, all else washed away from about it
 			high = rr(4.8, 6.2)
 			beds = _sea_beds(high)
-			cx = s * rr(1.0, 2.0)
+			cx = s * rr(1.0, 3.0)
 			half = 4.3
-			stack(Vector2(cx, -8.0), Vector2(rr(5.2, 6.0), 3.9), 0.0, beds, 41 + sd, 0.13, dip, _cutter(cx, half, face), 0.5)
+			drawn = 0.34
+			var w := rr(5.2, 6.0)
+			stack(Vector2(cx, -4.1 - deep), Vector2(w, deep), 0.0, beds, 41 + sd, 0.13, dip, _cutter(cx, half, face), 0.5)
+			_lap([[Vector2(cx, -4.1 - deep), Vector2(w, deep), high]], 0.62, Vector2(cx, half))
 			for i in 1 + posmod(sd / 7, 3):                    # needles, each with its hard cap
 				var tall := rr(1.8, 4.2)
 				var few := _sea_beds(tall)
 				few.append([0.34, "beddark", 0.42])
 				stack(Vector2(-s * (4.8 + 2.3 * float(i)) + rr(-0.4, 0.4), rr(-10.5, -6.8)), Vector2(rr(0.95, 1.5), rr(0.9, 1.4)), r(), few, 127 + sd + i * 7, 0.10, dip, Callable(), 0.24)
-			hill = Vector2(cx, -8.4)
+			hill = Vector2(cx, -4.3 - deep)
 		_:                                              # two hills with a gully washed out between
-			high = rr(3.6, 5.2)
+			high = rr(3.2, 5.8)
 			beds = _sea_beds(high)
-			cx = s * rr(4.2, 5.0)
+			cx = s * rr(3.4, 4.3)
 			half = 4.1
-			stack(Vector2(cx, -8.4), Vector2(rr(5.0, 5.8), 4.2), 0.0, beds, 41 + sd, 0.24, dip, _cutter(cx, half, face), 0.5)
-			stack(Vector2(-s * rr(6.6, 7.4), rr(-8.2, -7.0)), Vector2(rr(3.0, 4.0), rr(2.8, 3.8)), rr(-0.3, 0.3), beds.slice(0, maxi(4, beds.size() - 2)), 83 + sd, 0.30, dip, Callable(), 0.5)
+			drawn = 0.36
+			var w := rr(5.0, 5.5)
+			stack(Vector2(cx, -4.2 - deep), Vector2(w, deep), 0.0, beds, 41 + sd, 0.24, dip, _cutter(cx, half, face), 0.5)
+			var h2 := rr(2.4, high)                              # the lesser one is as high as it likes
+			var fore := rr(-6.4, -3.3)
+			var r2 := Vector2(rr(1.9, 3.4), minf(rr(1.8, 3.8), (fore + 12.8) * 0.5))        # a stump or a long back, level with the great one or left behind it
+			var c2 := Vector2(-s * maxf(rr(6.0, 7.6), 3.4 + r2.x), fore - r2.y)
+			stack(c2, r2, rr(-0.3, 0.3), _sea_beds(h2), 83 + sd, 0.30, dip, Callable(), 0.5)
+			_lap([[Vector2(cx, -4.2 - deep), Vector2(w, deep), high], [c2, r2, h2]], 0.86, Vector2(cx, half))
 			patch(-s * 1.8, -5.4, 1.7, 4.6, "bedrose", 0.03, 4, 24, 0.25)
 			fallen(Vector2(-s * 1.8, -9.0), Vector2(-s * 1.8, -1.6), 9, 0.6, ["bedcream", "bedslate"])
-			hill = Vector2(cx, -8.8)
+			hill = Vector2(cx, -4.4 - deep)
+	sunk = NAN
+	drawn = 0.0
 	# what it was
 	var f := func(u: float, up: float) -> Vector3: return on(cx + s * u * half / 4.7, face - 0.015, up)
 	match posmod(sd / 13, 4):
@@ -135,6 +177,44 @@ func _fossil_bed() -> void:
 
 ## The scholar's cut: over its width the hill stands in one clean face as high as he could reach from a ladder, and above that it is
 ## taken back in two steps so that nothing comes down on him.
+## The land the hill comes out of: earth and turf against the back and the ends of its rocks ([[middle, half extents, how high], ...]), up to
+## `k` of their height behind, falling away toward the front, where the beds lie bare.
+func _lap(rocks: Array, k: float, cut: Vector2) -> void:
+	var ph := float(posmod(sd, 13))
+	# the land about it is another by the seed: the hill runs on at one hand and is broken off short at the other, long or steep behind
+	var tall := [0.0, 0.0, rr(0.65, 1.05)]                   # at its left end, its right end, behind
+	var runs := [0.0, 0.0, rr(2.0, 4.4)]
+	for e in 2:                                              # at each end the land either goes up with the hill and far out, or is broken off low
+		var up_with_it := posmod(sd / (3 + 8 * e), 2) == 0
+		tall[e] = rr(0.72, 1.05) if up_with_it else rr(0.16, 0.42)
+		runs[e] = rr(2.8, 4.8) if up_with_it else rr(1.0, 2.2)
+	var spur := [1.9, 1.9]                                   # how far the land comes round each end: an arm of it, away from the tent
+	spur[0 if posmod(sd, 2) == 1 else 1] = rr(0.8, 5.6)
+	var h := func(x: float, z: float) -> float:
+		var best := 0.0
+		for a: Array in rocks:
+			var c: Vector2 = a[0]
+			var e: Vector2 = a[1]
+			var d := Vector2(absf(x - c.x) - e.x + 0.6, c.y - e.y - z + 0.6)      # past its end, past its back
+			if maxf(d.x, d.y) < -2.8:
+				continue                                         # within the rock
+			var side := 0 if x < c.x else 1
+			var round_it := smoothstep(-0.6, 0.6, d.x - d.y)         # 0: behind it, 1: past its end
+			var run := lerpf(float(runs[2]), float(runs[side]), round_it) + 0.6 * sin(x * 0.6 + ph) + 0.4 * sin(z * 0.8 - ph)
+			# as high as it can be and still run out before the place ends: a slope with turf on it, no heap of earth
+			var room := minf(12.0 - absf(c.x + (e.x - 0.6) * (-1.0 if side == 0 else 1.0)), 99.0) if round_it > 0.5 else c.y - e.y + 0.6 + 15.0
+			var up := minf(float(a[2]) * k * lerpf(float(tall[2]), float(tall[side]), round_it), maxf(room, 0.8) * 0.95)
+			run = minf(maxf(run, up * 1.2), maxf(room, 0.8))
+			var out := Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length()
+			var from := c.y + e.y - 0.6 + (float(spur[side]) if c.y + e.y > sunk - 0.8 else 0.0) * smoothstep(-1.2, 0.8, d.x)      # bare in front; round the ends it comes to the foot of the face, but not of a rock behind another
+			var back := smoothstep(from, from - 2.6, z + 0.4 * sin(x * 1.3 + ph))
+			var top := _foot(x, z) + up * (0.92 + 0.10 * sin(x * 0.55 + ph) + 0.05 * sin(x * 1.7 + z)) - gy(x, z)
+			back *= 1.0 - smoothstep(cut.y + 0.9, cut.y - 0.1, absf(x - cut.x)) * smoothstep(sunk - 0.6, sunk + 0.2, z)      # none before what lies in the rock, also not from the hill round the corner
+			best = maxf(best, top * back * (1.0 - smoothstep(0.0, 1.0, out / run)))
+		return best if best > 0.05 else 0.0
+	bank(-11.9, -14.9, 11.9, 2.4, 0.62 if lod == NEAR else 1.3, h, _top(), "trodden", 0.56)
+
+
 func _cutter(cx: float, half: float, face: float) -> Callable:
 	return func(x: float, z: float, y: float) -> Vector2:
 		if absf(x - cx) < half + 0.3 and z > face - 2.4 and y < 2.75:

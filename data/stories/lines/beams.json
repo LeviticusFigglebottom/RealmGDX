@@ -128,6 +128,28 @@
           "next": "b5",
           "set": {
             "heard_wall": 1
+          },
+          "hidden": true,
+          "needs": {
+            "var": {
+              "heard_roof": 1
+            }
+          }
+        },
+        {
+          "id": "face",
+          "text": "The wall first. I'll say so.",
+          "hint": "Then somebody has to say it to the ones under the wagon.",
+          "result": "\"Thank you,\" says {watch}, with both eyes shut. And then, with one of them open: \"Would you tell them? Under the wagon? I've been going round by the mill.\"",
+          "next": "b3",
+          "hidden": true,
+          "needs": {
+            "not_var": {
+              "heard_roof": 1
+            }
+          },
+          "set": {
+            "heard_wall": 1
           }
         },
         {
@@ -177,6 +199,44 @@
           "hint": "The gap stays open. Somebody will have to stand in it.",
           "result": "{comer} looks at you, and then goes back in under the blanket, quickly. The counting stops.",
           "next": "b5",
+          "set": {
+            "heard_roof": 1
+          },
+          "hidden": true,
+          "needs": {
+            "var": {
+              "heard_wall": 1
+            }
+          }
+        },
+        {
+          "id": "face",
+          "text": "A roof first. I'll say so.",
+          "hint": "Then somebody has to say it to the one who stands in the gap.",
+          "result": "{comer} looks at you, and then goes in under the blanket, quickly, and comes out again. \"You'll have to tell {watch},\" says {comer}. \"Somebody ought to. Take the cheese back.\"",
+          "next": "b2",
+          "hidden": true,
+          "needs": {
+            "not_var": {
+              "heard_wall": 1
+            }
+          },
+          "set": {
+            "heard_roof": 1
+          }
+        },
+        {
+          "id": "straight",
+          "text": "It goes to the wall. I came to say it to your face.",
+          "hint": "It isn't cut yet. {carpenter} will ask you once more.",
+          "result": "{comer} nods, for some time. \"Thank you,\" says {comer}. \"That's the first straight thing that anybody's said to us here.\" Behind the blanket the counting has stopped at eight.",
+          "next": "b5",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "heard_wall": 1
+            }
+          },
           "set": {
             "heard_roof": 1
           }
@@ -452,7 +512,7 @@
           "id": "stop",
           "text": "It can't be done by dark. Leave it.",
           "hint": "The timber lies where it is, and the gap is open.",
-          "result": "{comer} nods, and goes on holding the end of the beam for a while.",
+          "result": "{comer} nods, and goes on keeping the end of the beam up for a while.",
           "next": "b10"
         }
       ],
@@ -556,7 +616,7 @@
       "who": "watch",
       "hours": "night",
       "title": "The First Quiet One",
-      "body": "The north side of the town, by night. There's a fire, and {watch} on the near side of it, and on the far side there is a place where the dark is a little thicker than it should be. It moves when you look away. \"There they are,\" says {watch}, very quietly. \"Good evening.\"",
+      "body": "Where the gap was there's a wall, and it smells of the saw. {watch} is sitting with an ear against it. On the other side something goes along it, slowly, from post to post, and stops at each, like somebody trying doors. \"That's the third time round,\" says {watch}, very quietly. \"I keep wanting to tell them that it's no good.\"",
       "journal": "After dark {watch} will be on the north side of the town, behind the granary, where the wall is.",
       "choices": [
         {
@@ -579,7 +639,7 @@
       "who": "watch",
       "hours": "night",
       "title": "The Third Night",
-      "body": "The north side of the town, by night. There's a fire, and {watch} on the near side of it, and on the far side there is a place where the dark is a little thicker than it should be. It moves when you look away. \"There they are,\" says {watch}, very quietly. \"Good evening.\"",
+      "body": "From here you can see both of them: a bit of light under a new roof, a long way back, and in front of you the gap, with nothing in it but {watch} and a fire. \"It's a nice roof,\" says {watch}. \"I went and looked at it, so as to know.\" On the far side of the fire there is a place where the dark is thicker than it should be, and now there are two. \"Good evening,\" says {watch} to them.",
       "journal": "After dark {watch} will be on the north side of the town, behind the granary, where the wall is.",
       "choices": [
         {
@@ -747,7 +807,7 @@
         "at": "cottage",
         "who": "comer",
         "title": "The Other Side",
-        "body": "\"The Widow has us,\" says {comer}. \"Since the snow. All five.\" It was a boy, and he's well, and he was born under a wagon with his boots on, or so {comer} tells it. \"I don't say that you were wrong. I lie there and hear them go round outside. I'd have said the wall as well.\" The blanket is over one arm. \"I only thought that somebody might come and tell us. Beforehand.\""
+        "body": "\"The Widow has us,\" says {comer}. \"Since the snow. All five.\" It was a boy, and he's well, and he was born under a wagon with his boots on, or so {comer} tells it. \"I don't say that you were wrong. I lie there and hear them go round outside. I'd have said the wall as well.\" The blanket is over one arm. \"I only thought that one of them might have come and said so. One who lives here.\""
       },
       "town": [
         "I slept! The whole night. And then I lay there and thought about the wagon.",

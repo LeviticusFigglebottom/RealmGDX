@@ -2636,16 +2636,11 @@ static func _build_tavern(st: _BuildState) -> void:
 	st.kit.table(tbl1, 16, 10, 13)
 	st.kit.bench(tbl1 + Vector3i(2, 0, -4), 12)
 	st.kit.bench(tbl1 + Vector3i(2, 0, 11), 12)
-	st.kit.plate(tbl1 + Vector3i(4, 13, 5), &"meat", 7)
-	st.kit.mug(tbl1 + Vector3i(10, 13, 4), true)
-	st.kit.candle(tbl1 + Vector3i(13, 13, 6), 3)
 
 	var tbl2 := Vector3i(cb.x0 + 58, g_y, cb.z1 - 14) if walk_in else Vector3i(cb.x0 + 52, g_y, cb.z1 - 14)   # its stool stood at the door lane's edge
 	st.kit.table(tbl2, 13, 9, 13)
 	st.kit.stool(tbl2 + Vector3i(-4, 0, 3))
 	st.kit.stool(tbl2 + Vector3i(14, 0, 3))
-	st.kit.plate(tbl2 + Vector3i(4, 13, 4), &"bread", 9)
-	st.kit.mug(tbl2 + Vector3i(9, 13, 5), true)
 
 	var chr_o := Vector3i(cb.x0 + 5, g_y, cb.z1 - 12)
 	_counter(st, chr_o, 15, 9, 12)

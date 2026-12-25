@@ -15,7 +15,10 @@ const MOUNT := &"mount"
 const HAUL := &"haul"
 const HOST := &"host"
 
+const LandOf := preload("res://world/region/land_of.gd")
+
 static var _rules := {}
+static var _clings := {}             # land -> how its mud clings
 
 
 static func rules() -> Dictionary:
@@ -227,13 +230,25 @@ static func snow01(from: Variant) -> float:
 	return clampf(float(ws.ground_snow_bps) / 10000.0, 0.0, 1.0) if ws != null else 0.0
 
 
+## How much more the mud of a land holds a foot, a hoof and a wheel than other mud: 1.0, more where the land's own data name a soil
+## that clings when it is wet (a quirk of data/biomes, `clay` in the numbers).
+static func clings(bid: String) -> float:
+	if not _clings.has(bid):
+		var most := 1.0
+		var by: Dictionary = rules().get("clay", {})
+		for q: String in (LandOf.said_of(bid)["quirks"] as Array):
+			most = maxf(most, float(by.get(q, 1.0)))
+		_clings[bid] = most
+	return float(_clings[bid])
+
+
 ## The share of his pace a traveller keeps on a way (`paved` or not): FOOT, MOUNT (a ridden beast), HAUL (goods on wheels), HOST.
 static func pace(from: Variant, who: StringName = FOOT, paved := false) -> float:
 	var k := strength(from)
 	if k <= 0.0:
 		return 1.0
 	var p: Dictionary = rules().get("pace", {})
-	var loss := maxf(mud01(from) * float((p.get("mud", {}) as Dictionary).get(String(who), 0.0)),
+	var loss := maxf(minf(1.0, mud01(from) * float((p.get("mud", {}) as Dictionary).get(String(who), 0.0)) * clings(land(from))),
 		snow01(from) * float((p.get("snow", {}) as Dictionary).get(String(who), 0.0)))
 	if paved:
 		loss *= float(p.get("paved_share", 0.2))
@@ -245,7 +260,7 @@ static func pace_why(from: Variant, who: StringName = FOOT) -> StringName:
 	if pace(from, who) > 0.95:
 		return &""
 	var p: Dictionary = rules().get("pace", {})
-	return &"mud" if mud01(from) * float((p["mud"] as Dictionary).get(String(who), 0.0)) \
+	return &"mud" if mud01(from) * float((p["mud"] as Dictionary).get(String(who), 0.0)) * clings(land(from)) \
 		>= snow01(from) * float((p["snow"] as Dictionary).get(String(who), 0.0)) else &"snow"
 
 

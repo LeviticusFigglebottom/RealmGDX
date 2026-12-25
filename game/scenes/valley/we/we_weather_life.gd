@@ -48,6 +48,7 @@ var _why_lit: StringName = &""
 var _told := {}                      # "why:kind" -> day: once a day each
 var _calls: Array = []               # [{lines, who: Callable-free kind, left}]
 var _covers: Node3D = null
+var hamlet: HamletSky = null         # washing, shutters: the houses' own answer
 
 
 static func doc() -> Dictionary:
@@ -69,11 +70,20 @@ static func on(valley: Object) -> WeWeatherLife:
 
 func bind(p_director: AiDirector) -> void:
 	director = p_director
+	hamlet = HamletSky.new()
+	hamlet.name = "HamletSky"
+	director.add_child(hamlet)
 	read(true)
 
 
 func _valley() -> Node:
 	return director.valley if director != null and is_instance_valid(director) and director.valley != null and is_instance_valid(director.valley) else null
+
+
+## The slot this screen plays; 0 for a host that has no such field (a bare probe).
+static func _slot(v: Object) -> int:
+	var n: Variant = v.get(&"local_slot") if is_instance_valid(v) else null
+	return int(n) if n is int else 0
 
 
 func _minute() -> float:
@@ -89,6 +99,8 @@ func tick(dt: float) -> void:
 	if _clock_leapt():
 		_leapt = LEAP_S
 		_t = READ_S                  # before the people are put where the new hour has them
+	if hamlet != null:
+		hamlet.tick(dt)
 	if _t < READ_S:
 		return
 	var step := _t
@@ -131,11 +143,17 @@ func read(first := false) -> void:
 		y.sheltering = shelter != &""
 	var now := WeatherActs.shelter(v)
 	if director != null and director.settlements != null and is_instance_valid(director.settlements):
-		director.settlements.sky(now, m, first or _leapt > 0.0)      # the people of the other settlements go by the same sky
+		director.settlements.sky(crowd_asks(now), m, first or _leapt > 0.0)      # the people of the other settlements go by the same sky
+	_send_beasts(now, first or _leapt > 0.0)
 	if now == shelter and not first:
 		return
 	var was := shelter
 	shelter = now
+	if hamlet != null:                       # (none before bind: a bare reader)
+		hamlet.turn(now, first or _leapt > 0.0)
+	if _leapt > 0.0:
+		for y2: YardAnimals in (director._yards() if director != null else []):
+			y2.settle_under()
 	if director != null and director.table != null:
 		director.table.sky_turned([] if now == &"" else ["weather_" + String(now)], int(m), first or _leapt > 0.0)
 	if first or director == null:
@@ -150,8 +168,35 @@ func read(first := false) -> void:
 		_calls.append({"lines": doc().get("passed", []), "who": "any", "left": CALL_FOR_S * 2.0})
 	elif was != &"hard":
 		_calls.append({"lines": (doc().get("calls", {}) as Dictionary).get(String(now), []), "who": "mother", "left": CALL_FOR_S})
+		_calls.append({"lines": (doc().get("hamlet_sky", {}) as Dictionary).get("washing", []), "who": "any", "left": CALL_FOR_S})
 		if now == &"hard":
 			_calls.append({"lines": doc().get("goods", []), "who": "keeper", "left": CALL_FOR_S})
+
+
+## The wild herds under the trees, the wayfarers of the country's roads at the verge: hard weather alone moves them.
+func _send_beasts(now: StringName, at_once: bool) -> void:
+	if director == null:
+		return
+	var hard := now == &"hard"
+	var wl := director.wildlife
+	if wl != null and is_instance_valid(wl) and wl.sheltering != hard:
+		if not wl.trees_fn.is_valid():
+			wl.trees_fn = _tree_near
+		wl.sheltered_at_once = at_once
+		wl.sheltering = hard
+	if director.roadside_travellers != null and is_instance_valid(director.roadside_travellers):
+		director.roadside_travellers.waits = hard
+
+
+## The foot of the tree nearest `at` within `reach` metres, Vector2.INF for none.
+func _tree_near(at: Vector2, reach: float) -> Vector2:
+	var w: Variant = director.world if director != null else null
+	return ValleyOpenSky.tree_near(w as ValleyWorld, at, reach) if w is ValleyWorld else Vector2.INF
+
+
+## What the sky asks of the settlements' people: rain besides keeps everybody from the well.
+func crowd_asks(now := shelter) -> StringName:
+	return &"pour" if now == &"wet" and WeatherActs.rain01(_valley()) > 0.0 else now
 
 
 ## The share of their sight people keep when they look at the player now. `by_light`: what they look at is lit.
@@ -280,7 +325,7 @@ func answer(npc: int, old := false) -> String:
 		return ""
 	# What he has heard from somebody else today is not said again while there is another way to say it.
 	var lm := LineMemory.of(v.get(&"session")) if v != null else null
-	var t := String(lm.pick(int(v.get(&"local_slot")), "weather", pool, {"speaker": npc}).get("text", "")) if lm != null else ""
+	var t := String(lm.pick(_slot(v), "weather", pool, {"speaker": npc}).get("text", "")) if lm != null else ""
 	if t == "":
 		t = String(pool[posmod(pick, pool.size())])
 	if not c.is_empty():

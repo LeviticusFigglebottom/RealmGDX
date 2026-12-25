@@ -3028,11 +3028,7 @@ func _tavern_hall(sd: int) -> Dictionary:
 			p.slab(&"plank", tx - 20, 7, bz - 2, tx + 19, 8, bz + 2, 1)
 			for blx: int in [tx - 18, tx + 16]:
 				p.box(&"oak", blx, 0, bz - 2, blx + 2, 6, bz + 2)
-		# Jugs, cups and a trencher on the boards.
-		p.fill(p.one(&"stone", t), tx - 8, 14, tz - 2, tx - 6, 17, tz)
-		p.fill(p.one(&"plank", t + 1), tx + 2, 14, tz - 1, tx + 3, 15, tz)
-		p.fill(p.one(&"plank", t + 2), tx + 8, 14, tz + 1, tx + 9, 15, tz + 2)
-		p.fill(p.one(&"hay", t), tx - 2, 14, tz + 2, tx + 1, 14, tz + 4)
+		# The boards are bare: what stands on them comes with who sits there (TableSets).
 		_tavern_lantern(p, tx, tz)
 		p.light(p.cx + tx, 38 + p.gy, p.cz + tz, Color(1.0, 0.72, 0.42), 1.1, 6.0)
 		for sx: int in [-10, 10]:

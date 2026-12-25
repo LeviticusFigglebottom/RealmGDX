@@ -196,6 +196,19 @@ func find_ground(sx := 4.0, sz := 4.0, rim := 1.25, from_ring := 20, road_m := 9
 	return Vector3.INF
 
 
+## Whether the land's rules still allow all of that ground, asked on the spot: a place of the country is known when one
+## comes near, and what is kept is gathered round one point, so a long ground is asked in pieces.
+func still_free(o: Vector3, sx: float, sz: float) -> bool:
+	for i in ceili(sx / 2.0) + 1:
+		for j in ceili(sz / 2.0) + 1:
+			var p := Vector2(o.x + minf(2.0 * i, sx), o.z + minf(2.0 * j, sz))
+			w._keep_at = Vector2(INF, INF)
+			w._gather_keep(p)
+			if w.land_why(slot, p) != "":
+				return false
+	return true
+
+
 ## Level, free ground of `size` x `size` metres from `p`, at the height `y`.
 func level_at(p: Vector2, size: float, y: float, tol := 0.3) -> bool:
 	var x := -1.0
@@ -265,7 +278,7 @@ func clear_ground(sx: float, sz: float, rim: float, from_ring: int, road_m := 99
 		await frames(40)
 		lv.player_actor.global_position.y += 40.0              # he is a body too
 		await frames(1)
-		var open := nothing_on(o, sx, sz, rim)
+		var open := nothing_on(o, sx, sz, rim) and still_free(o, sx, sz)
 		await stand(o + Vector3(sx * 0.5, 0.0, sz * 0.5))
 		if open:
 			return o

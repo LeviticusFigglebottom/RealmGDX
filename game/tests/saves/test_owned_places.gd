@@ -1,6 +1,6 @@
 extends SceneTree
 ## What a player owns stays where his save has it: the plot he bought, the strip he sowed, his hens' pen, the stable his horse is in. Two saves
-## of a build that did not write those places down, on lands where its finders had found no clear ground (owned_places_lib.gd), are
+## of a build that did not write those places down (and wrote the skill book a second time with the people's talk), on lands where its finders had found no clear ground (owned_places_lib.gd), are
 ## opened, saved by the game of today, and opened again. What nobody has touched in such a journey may move to clear ground.
 ##   godot --headless --path game --script res://tests/saves/test_owned_places.gd [-- plant=today]
 ## plant=today: the owned things are found anew by the rule of today. They stand elsewhere then, and the test fails.
@@ -35,6 +35,37 @@ static func _off(now: Dictionary, was: Dictionary) -> Array[String]:
 	return out
 
 
+## What a save holds of the talk of Belorgard's people.
+static func _talk_of(path: String) -> Dictionary:
+	for c: Dictionary in SaveGame.validate_file(path)["envelope"]["chunks"]:
+		if String(c["tag"]) == "CRIM":
+			for sec: Dictionary in SaveGame.unpack_sections(c["payload"])["sections"]:
+				if int(sec["key"]) == SaveGame.SHARED_SECTION:
+					return SaveGame.decode_json_payload(sec["payload"])["value"]["valley_people"]["people"]["dialogue"]
+	return {}
+
+
+## Where two values first differ, and what stands there: "" when they are the same. `may_grow`: what `b` holds besides is no difference.
+static func _first_apart(a: Variant, b: Variant, at := "", may_grow := false) -> String:
+	if a is Dictionary and b is Dictionary:
+		for k: Variant in (a as Dictionary).keys() + (b as Dictionary).keys():
+			if may_grow and not (a as Dictionary).has(k):
+				continue
+			if not (a as Dictionary).has(k) or not (b as Dictionary).has(k):
+				return "%s/%s only %s" % [at, str(k), "before" if (a as Dictionary).has(k) else "after"]
+			var d := _first_apart(a[k], b[k], "%s/%s" % [at, str(k)], may_grow)
+			if d != "":
+				return d
+		return ""
+	if a is Array and b is Array:
+		for i in mini((a as Array).size(), (b as Array).size()):
+			var d := _first_apart(a[i], b[i], "%s[%d]" % [at, i], may_grow)
+			if d != "":
+				return d
+		return "" if (a as Array).size() == (b as Array).size() or may_grow and (a as Array).size() < (b as Array).size() else "%s holds %d before, %d after" % [at, (a as Array).size(), (b as Array).size()]
+	return "" if RealmRng.canonical_json(a, false) == RealmRng.canonical_json(b, false) else "%s %s, was %s" % [at, str(b).left(80), str(a).left(80)]
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "0")
 	var tmp := OS.get_user_data_dir().path_join("owned_places")
@@ -59,6 +90,21 @@ func _run() -> void:
 			"%s: and they are still his" % name)
 		_ok(bool(lv.action_quick_save().get("ok", false)), name + ": saves")
 		var again := lv.quick_save_path()
+		var old_talk := _talk_of(p)
+		var new_talk := _talk_of(again)
+		# (Time goes on between the opening and the save: whoever is spoken to for the first time gets a memory of his own.)
+		var kept := func(k: String) -> bool: return RealmRng.canonical_json(old_talk.get(k, {}), false) == RealmRng.canonical_json(new_talk.get(k, {}), false)
+		for k: String in old_talk:
+			if k != "skill_book" and not kept.call(k):
+				print("     land %d, the talk's %s: %s" % [land, k, _first_apart(old_talk[k], new_talk.get(k, null))])
+		print("     land %d: the talk held %s, holds %s" % [land, str(old_talk.keys()), str(new_talk.keys())])
+		var less: Dictionary = {"a": [1, {"b": 2}]}
+		_ok(_first_apart(less, {"a": [1, {"b": 2, "c": 3}, 4], "d": 5}, "", true) == "" and _first_apart(less, {"a": [1, {"b": 3}]}, "", true) != "" and _first_apart(less, {"a": [1]}, "", true) != "",
+			"what may grow may lose nothing and change nothing")
+		_ok(old_talk.has("skill_book") and new_talk.size() == old_talk.size() - 1 and not new_talk.has("skill_book") and ["attitudes", "topics", "deed_surfacing"].all(kept) \
+			and old_talk.has("memories") and _first_apart(old_talk["memories"], new_talk.get("memories", null), "", true) == "" \
+			and lv.session.deeds.dialogue.skill_book == lv.session.surfaces.skill_book and lv.session.surfaces.skill_book != null,
+			"%s: his people's talk is whole, asks the journey's own skill book, and is written without the copy of it the old save had" % name)
 		var rec: Dictionary = ValleyHomestead.of(lv).capture_slot(slot)
 		_ok(rec.has("at") and ValleyMounts.of(lv).capture_slot(slot).has("stables") and ValleyLand.of(lv).capture_slot(slot).has("stands"), name + ": the new save says where they lie")
 		await Lib.close(self, lv)

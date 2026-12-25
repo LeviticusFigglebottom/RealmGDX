@@ -10,7 +10,7 @@ extends RefCounted
 ##
 ## Per player slot: TownLifeLog.part(slot, "kin"): {v, sid, kind, pid (String: ids are 64 bits), key (a resident standing
 ## in, else ""), caller, role, op (-100..100), state (due | asked | taken | done | refused | late | over), step (0 | 1
-## done), start (day it was made), day (day of the last word), quiet (minute it may begin)}. Made once, on a fresh journey
+## done), world (whose words of `by_world`, "" the plain ones; absent in older saves), start (day it was made), day (day of the last word), quiet (minute it may begin)}. Made once, on a fresh journey
 ## (`journey.kin`, ValleySession.boot); an older save has neither and plays on without it. No draws: which greeting is told
 ## follows from the world's seed and the person. MULTIPLAYER_READY.
 
@@ -44,7 +44,22 @@ static func doc() -> Dictionary:
 
 
 static func kind_doc(rec: Dictionary) -> Dictionary:
-	return (doc().get("kinds", {}) as Dictionary).get(String(rec.get("kind", "")), {}) as Dictionary
+	var k := (doc().get("kinds", {}) as Dictionary).get(String(rec.get("kind", "")), {}) as Dictionary
+	for w: Dictionary in k.get("by_world", []):       # the same errand in the words of the land he is in
+		if String(w["id"]) == String(rec.get("world", "")):
+			var out := k.merged(w, true)
+			out["step"] = (k.get("step", {}) as Dictionary).merged(w.get("step", {}), true)
+			return out
+	return k
+
+
+## Which words of `by_world` this land has ("" for the plain ones): the first whose `need` its facts meet (TownSights.meets).
+static func world_of(session: Object, kind: String) -> String:
+	var facts := TownWorld.of_session(session)
+	for w: Dictionary in ((doc().get("kinds", {}) as Dictionary).get(kind, {}) as Dictionary).get("by_world", []):
+		if not facts.is_empty() and TownSights.meets(w["need"], facts):
+			return String(w["id"])
+	return ""
 
 
 # ------------------------------------------------------------------ the record
@@ -77,7 +92,7 @@ func _begin(lv: Node) -> void:
 	(j as Dictionary)["kin"] = ""
 	var today := TownLife.today(lv)
 	TownLifeLog.of(s).slot(TownLife._slot(lv))["parts"][PART] = {"v": VERSION, "sid": str(int(s.get(&"active_settlement_id"))), "kind": who["kind"],
-		"pid": str(int(who.get("pid", 0))), "key": String(who.get("key", "")), "caller": String(who["name"]), "role": String(who["role"]),
+		"pid": str(int(who.get("pid", 0))), "key": String(who.get("key", "")), "caller": String(who["name"]), "role": String(who["role"]), "world": world_of(s, String(who["kind"])),
 		"op": int(((doc()["kinds"] as Dictionary)[who["kind"]] as Dictionary).get("op", 0)), "state": "due", "step": 0,
 		"start": today, "day": today, "quiet": int(TownLife.now_min(lv)) + int(doc().get("start_quiet_min", 30))}
 

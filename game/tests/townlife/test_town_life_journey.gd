@@ -86,11 +86,14 @@ func _run() -> void:
 		if not ValleyOrientation.may_sleep(v):      # by day the beds are shut and say when; then the wait key, until dusk
 			await _go(v, inn)
 			await D.press(&"interact")
+			var bed_row: Array = (tl.last_card["choices"] as Array).filter(func(c: Dictionary) -> bool: return String(c["id"]) == "beds")
+			_gate("TJ5a", bed_row.size() == 1 and not bool(bed_row[0]["enabled"]) and String(bed_row[0]["hint"]).contains("dusk"), "the inn's first page has a row for a bed, shut by day with the reason", str(bed_row))
 			LJ.press_card(v, "buy")
 			await process_frame
 			var beds: Array = (tl.last_card["choices"] as Array).filter(func(c: Dictionary) -> bool: return (TownModel.row_of(inn, String(c["id"]).trim_prefix("buy:")).get("use", {}) as Dictionary).has("sleep"))
-			_gate("TJ5d", not beds.is_empty() and beds.all(func(c: Dictionary) -> bool: return not bool(c["enabled"]) and String(c["hint"]).contains("dusk")),
-				"by day (%.1f h) every bed at the inn is shut and says when" % TownLife.hour_of(v), str(beds))
+			_gate("TJ5d", beds.is_empty(), "no bed stands among the wares", str(beds))
+			var by_day := tl.buy(v, inn, "common_bed")
+			_gate("TJ5e", not bool(by_day["ok"]) and String(by_day["text"]).contains("dusk"), "and by day (%.1f h) none is let by any way" % TownLife.hour_of(v), str(by_day))
 			LJ.press_card(v, "back")
 			await process_frame
 			LJ.press_card(v, "leave")
@@ -107,13 +110,19 @@ func _run() -> void:
 			if id.begins_with("act:") and (id.contains("bed") or id.contains("room") or id.contains("sleep")):
 				slept = LJ.press_card(v, id)
 				break
+		var by_row := false
 		if not slept:
-			LJ.press_card(v, "buy")
+			by_row = LJ.press_card(v, "beds")      # as the door's own words promise: "Take a room at"
 			await process_frame
+			var other: Array = Array(LJ.card_ids(v)).filter(func(i: String) -> bool: return i.begins_with("buy:") and not (TownModel.row_of(inn, i.substr(4)).get("use", {}) as Dictionary).has("sleep"))
+			_gate("TJ5b", by_row and other.is_empty(), "\"A bed for the night\" shows the beds and nothing else", str(LJ.card_ids(v)))
 			for id: String in LJ.card_ids(v):
 				if id.begins_with("buy:") and (TownModel.row_of(inn, id.substr(4)).get("use", {}) as Dictionary).has("sleep"):
 					slept = LJ.press_card(v, id)
 					break
+			await process_frame
+			var woke := TownLife.woke_words(v, inn)
+			_gate("TJ5c", slept and not tl.card_open() and woke != "" and not woke.contains("{"), "he wakes in his bed and not on the price list: %s" % woke, "card open" if tl.card_open() else "")
 		await process_frame
 		LJ.press_card(v, "back")
 		await process_frame

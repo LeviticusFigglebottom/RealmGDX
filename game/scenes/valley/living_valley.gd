@@ -220,8 +220,18 @@ func can_return_to_menu() -> bool:
 var _unsaved_s := 0.0
 var _unsaved_when_taken := 0.0       # `_unsaved_s` when the autosave now being written was read off
 
+var _play_s := 0.0                   # all play since this valley was opened, by the same clock
+
 func unsaved_play_s() -> float:
+	if autosave_manager != null and autosave_manager.is_saving_quick():
+		AutosaveManager.settle_all()     # what is written counts as kept once it is on the disk, and it is asked now
 	return _unsaved_s
+
+
+## What he did elsewhere, in a house he has now left, counts as play nobody has written.
+func add_unsaved_play(seconds: float) -> void:
+	_unsaved_s += seconds
+	_play_s += seconds
 
 
 ## "Save and leave": the quick save, or in an Ironman journey, which has none, its one own save.
@@ -330,7 +340,7 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 ## The journey as realm travel carries it (WS1): seed, preset, overrides, start settlement, background, the OPENING
 ## preset for the inn, and the theme. The launcher merges this into every hop so no realm boots seed 1 by default.
 func journey_state() -> Dictionary:
-	ValleyPassage.finish(self)             # a defeat's hours are whole before anything is carried on
+	settle_fall()             # a defeat's hours are whole before anything is carried on
 	var out := {
 		"seed": valley_seed,
 		"preset": String(session_config.get("preset", "old_empire")),
@@ -386,7 +396,7 @@ func _register_hero_name() -> void:
 func export_travel_snapshot(path: String) -> Dictionary:
 	if session == null or session.chronicle == null:
 		return {"ok": false, "error": "session not booted"}
-	ValleyPassage.finish(self)
+	settle_fall()
 	var summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
 		summary["road_encounters_state"] = road_encounters.export_state_dict()
@@ -1027,7 +1037,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		"volume_height": float(opts.get("volume_height", 13.0)),
 		"apply_shader_globals": DisplayServer.get_name() != "headless",
 		"precip_density_scale": float(opts.get("precip_density_scale", 1.0)),
-		"shelter_aabb": ValleyHouseInside.roof_box(self),     # lane N V118: it does not rain in his house
+		"shelter_aabb": ValleyShelter.rain_box(self),     # lane N V118: it does not rain in his house; cloud WE: nor under any roof
 	}
 	for k in opts.keys():
 		if not rig_opts.has(k):
@@ -1978,6 +1988,8 @@ func _foes_stand_down() -> void:
 
 func _rise_from_defeat(plan: Dictionary) -> void:
 	_foes_stand_down()                     # while he is still among them: they are asked for by where he stands
+	if not _in_dungeon:
+		TownSights.he_fell(session, local_slot, WildEncounters.hour_of(self))   # cloud PR: before the hours pass
 	_downed_t = -1.0
 	_hud_last_sig = ""
 	last_defeat = _ValleyDefeat.rise(plan, player_actor, session, local_slot)
@@ -1985,7 +1997,11 @@ func _rise_from_defeat(plan: Dictionary) -> void:
 	DelveLive.after_fall(self, last_defeat)   # cloud DB: out by the mouth, remembered
 	DbBossLive.forget(session)                # and the boss he fell to rests
 	if hud != null:
-		hud.show_toast(String(last_defeat.get("text", ScreenWords.w("valley.living.you_get_back_on_your_feet"))))
+		var line := String(last_defeat.get("text", ScreenWords.w("valley.living.you_get_back_on_your_feet")))
+		if last_defeat.has("wake_toward"):
+			hud.show_alone(line)                  # somebody stands before him: that is all there is to read just now
+		else:
+			hud.show_toast(line)
 		if String(last_defeat.get("wound_text", "")) != "":
 			hud.show_toast(String(last_defeat["wound_text"]))
 	_rising = defeat_behind_fade
@@ -2060,6 +2076,15 @@ func _wake_clear_of_foes() -> void:
 			to.y = float(world.ground_y_at(to.x, to.z)) + 0.1
 			world.teleport_player(player_actor, to)
 			player_actor.velocity = Vector3.ZERO
+			if last_defeat.get("wake_toward") is Vector3:        # his eyes on the one who had him out
+				var way := (last_defeat["wake_toward"] as Vector3) - to
+				player_actor.face_yaw = atan2(way.x, way.z)
+				player_actor.rotation.y = player_actor.face_yaw
+				if player_ctrl != null:
+					player_ctrl.cam_yaw = atan2(-way.x, -way.z) + (0.0 if player_ctrl.view == &"fp" else 0.5)      # (past his own back)
+					player_ctrl.cam_pitch = -0.08
+	if bool(last_defeat.get("wake_wet", false)) and player_actor.rig != null:
+		player_actor.soaked_through()
 	_revive_grace_t = DEFEAT_WAKE_GRACE_S
 	last_defeat["woke"] = woke
 	last_defeat["woke_at"] = player_actor.global_position
@@ -2191,6 +2216,7 @@ func _process(dt: float) -> void:
 	if not _ready_done or session == null or world == null:
 		return
 	_unsaved_s += dt
+	_play_s += dt
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()
@@ -2199,7 +2225,7 @@ func _process(dt: float) -> void:
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
-		var near_h := (not _in_dungeon) and (player_actor.global_position.distance_to(hearth_w) < 4.5 or ValleyWorks.of(self).near_hearth(player_actor.global_position))  # lane DG: or a fire he built
+		var near_h := (not _in_dungeon) and (player_actor.global_position.distance_to(hearth_w) < 4.5 or ValleyWorks.of(self).near_hearth(player_actor.global_position) or SpellTraces.of(self).warms(player_actor.global_position))  # lane DG: or a fire he built; cloud SK: a watch-fire
 		var amb_temp := 8.0 if _in_dungeon else WeatherActs.air_c(session)
 		var rain_lvl := 0.0
 		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
@@ -2208,7 +2234,7 @@ func _process(dt: float) -> void:
 			rain_lvl = 0.0
 			near_h = near_h or ValleyHouseInside.by_fire(self)
 			amb_temp = maxf(amb_temp, 13.0)      # walls keep the frost out; the fire does the rest
-		session.needs.tick_slot(local_slot, dt, ValleyNeeds.body_env(self, local_slot, {      # lane N cold: at the body's pace
+		session.needs.tick_slot(local_slot, dt, ValleyShelter.env(self, local_slot, ValleyNeeds.body_env(self, local_slot, {      # lane N cold: at the body's pace; cloud WE: what keeps the weather off him
 			in_water = bool(sst.get("in_water", false)),
 			submersion = float(sst.get("submersion", 0.0)),
 			rain = rain_lvl,
@@ -2217,7 +2243,9 @@ func _process(dt: float) -> void:
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 			heat_load = ValleyOpenSky.load_of(self),      # cloud WE: the open country's sun
-		}))
+		})))
+		if near_h and player_actor.rig != null and player_actor.rig.wetness > 0.0 and not player_actor.is_swimming:
+			player_actor.rig.soak(false, dt * 9.0)       # by a fire his clothes are dry in a tenth of the time
 		# lane N needs: player.needs = full drains on the game clock in ValleyNeeds (scenes/valley/n/valley_needs.gd)
 		if near_h != _last_near_hearth:
 			_last_near_hearth = near_h
@@ -2792,6 +2820,8 @@ func request_valley_autosave(trigger: String, label: String = "", flush_now: boo
 func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Dictionary:
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
+	if player_actor != null and is_instance_valid(player_actor) and player_actor.is_down():
+		settle_fall()
 	var fl_opts := opts.duplicate(true)
 	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
@@ -2897,6 +2927,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		world.teleport_player(player_actor, by_mouth["pos"])  # B1: out by the mouth gone in by, facing out
 		if not restoring and world.site_dungeons != null:
 			world.site_dungeons.left(int(by_mouth.get("slot", 0)))      # cloud DB: the mouth leads to the first level again
+			PlaceWord.came_out(self, int(by_mouth.get("slot", 0)))      # cloud Y: the next town speaks of it
 		if by_mouth.has("yaw"):
 			player_actor.face_yaw = float(by_mouth["yaw"])
 			player_actor.rotation.y = player_actor.face_yaw
@@ -3141,7 +3172,7 @@ static func _site_use_line(res: Dictionary) -> String:
 	if not (res.get("opened", []) as Array).is_empty():
 		return ScreenWords.w("valley.living.something_gives_way")
 	match String(res.get("why", "")):
-		"no_key": return "It is locked. The key must be somewhere below."
+		"no_key": return ScreenWords.w("valley.site_dungeons.the_key_is_in_this_place")
 		"barred_from_this_side": return "It is barred from the other side."
 		"the_mechanism_holds_it": return "It will not move. The mechanism in this room holds it."
 		"already_open": return "It already stands open."
@@ -3980,14 +4011,8 @@ func action_quick_save(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.show_toast(ScreenWords.w("valley.living.this_journey_keeps_itself_there"))
 		return err_res
-	settle_fall()
-	ValleyPassage.finish(self)             # a defeat's hours are whole before they are written
-	var save_summary := session.last_voxel_state_summary.duplicate(true)
-	if road_encounters != null and is_instance_valid(road_encounters):
-		save_summary["road_encounters_state"] = road_encounters.export_state_dict()
-	if wilderness_sites != null and is_instance_valid(wilderness_sites):
-		save_summary["wilderness_sites_state"] = wilderness_sites.export_state_dict()
-	var res := session.save_valley(quick_save_path(), save_summary, {save_kind = SaveGame.SAVE_KIND_QUICK})
+	AutosaveManager.settle_all()           # one still being written is finished first, and this one stands after it
+	var res := session.save_valley(quick_save_path(), _quick_summary(), {save_kind = SaveGame.SAVE_KIND_QUICK})
 	if bool(res.get("ok", false)):
 		_unsaved_s = 0.0
 		_unsaved_when_taken = 0.0
@@ -3998,7 +4023,71 @@ func action_quick_save(quiet := false) -> Dictionary:
 	return res
 
 
+static func saving_words() -> String:
+	return ScreenWords.w("valley.living.saving_the_journey")
+
+
+## The quick save the player asks for (key, or the pause menu's button): the journey is read off as it stands at the press, and
+## packed and written behind play, which used to stand still for it. "Saved" is said once the file is on the disk. `said` is told
+## the result then (what stands over a page or in the menu); without it a line on the HUD tells it. Pressed again meanwhile, the
+## later moment is written after it. Going back to the save, leaving and closing the game wait for it (AutosaveManager.settle_all).
+func action_quick_save_behind(said := Callable()) -> Dictionary:
+	if not autosave_behind_play or autosave_manager == null or session == null or session.game_session == null \
+			or AutosaveManager.is_ironman_session(session.game_session):
+		var whole := action_quick_save()
+		if said.is_valid():
+			said.call(whole)
+		return whole
+	var summary := _quick_summary(true)
+	var at := _play_s
+	var res := session.save_valley_behind(autosave_manager, quick_save_path(), summary, {save_kind = SaveGame.SAVE_KIND_QUICK}, _quick_saved.bind(at, said))
+	if not bool(res.get("ok", false)):
+		_quick_saved(res, at, said)
+		return res
+	if hud != null and not said.is_valid():
+		hud.drop_toast(ScreenWords.w("valley.living.journey_saved"))            # of the press before this one
+		hud.show_toast(saving_words())
+	if is_inside_tree() and not get_tree().process_frame.is_connected(_poll_quick_save):
+		get_tree().process_frame.connect(_poll_quick_save)       # (each frame, paused or not: the pause menu saves too)
+	return res
+
+
+func _poll_quick_save() -> void:
+	autosave_manager.poll()
+	if not autosave_manager.is_saving_quick() and is_inside_tree() and get_tree().process_frame.is_connected(_poll_quick_save):
+		get_tree().process_frame.disconnect(_poll_quick_save)
+
+
+func _quick_saved(res: Dictionary, at: float, said: Callable) -> void:
+	var ok := bool(res.get("ok", false))
+	if ok:
+		_unsaved_s = minf(_unsaved_s, maxf(0.0, _play_s - at))
+	else:
+		push_warning("REALM Living Valley: quick save failed: " + String(res.get("error", "")))
+	if said.is_valid():
+		said.call(res)
+	elif hud != null and is_instance_valid(hud) and not _torn_down:
+		hud.drop_toast(saving_words())
+		hud.show_toast(ScreenWords.w("valley.living.journey_saved") if ok else ScreenWords.w("valley.pause_menu.the_journey_could_not_be_saved"))
+
+
+## The valley put in order for a save by the player's own hand, and its own part of it. With `held`, what lies on the roads is only
+## copied here, and put into words by whoever writes it (RealmRng.hold_encoding).
+func _quick_summary(held := false) -> Dictionary:
+	settle_fall()
+	ValleyPassage.finish(self)             # a defeat's hours are whole before they are written
+	var save_summary := session.last_voxel_state_summary.duplicate(true)
+	RealmRng.hold_encoding = held
+	if road_encounters != null and is_instance_valid(road_encounters):
+		save_summary["road_encounters_state"] = road_encounters.export_state_dict()
+	if wilderness_sites != null and is_instance_valid(wilderness_sites):
+		save_summary["wilderness_sites_state"] = wilderness_sites.export_state_dict()
+	RealmRng.hold_encoding = false
+	return save_summary
+
+
 func action_quick_load(quiet := false) -> Dictionary:
+	AutosaveManager.settle_all()           # a save still being written is the one he goes back to
 	var res := session.load_valley(quick_save_path())
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
@@ -4071,9 +4160,11 @@ func _quick_key_over_a_page(event: InputEvent) -> bool:
 		return false
 	var caps := preload("res://ui/kit/ui_keycap.gd")
 	if saves:
-		var r := action_quick_save()
-		say_over_page(ScreenWords.w("valley.living.journey_saved") if bool(r.get("ok", false)) else (ScreenWords.w("valley.living.this_journey_keeps_itself_there") \
-			if String(r.get("code", "")) == "ironman" else ScreenWords.w("valley.pause_menu.the_journey_could_not_be_saved")))
+		var r := action_quick_save_behind(func(done: Dictionary) -> void:
+			say_over_page(ScreenWords.w("valley.living.journey_saved") if bool(done.get("ok", false)) else (ScreenWords.w("valley.living.this_journey_keeps_itself_there") \
+				if String(done.get("code", "")) == "ironman" else ScreenWords.w("valley.pause_menu.the_journey_could_not_be_saved"))))
+		if bool(r.get("started", false)):
+			say_over_page(saving_words())
 	else:
 		say_over_page(ScreenWords.w("valley.living.close_this_first_then_takes_you", {"caps": caps.action_text(&"quick_load", caps.pad_connected())}))
 	get_viewport().set_input_as_handled()
@@ -4182,9 +4273,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _dev_shortcuts and _action_pressed(event, &"debug_cycle_hamlet"):
 		action_cycle_hamlet()
 	elif _action_pressed(event, &"quick_save"):
-		action_quick_save()
+		action_quick_save_behind()
 	elif _action_pressed(event, &"quick_load"):
-		if FileAccess.file_exists(quick_save_path()):
+		if FileAccess.file_exists(quick_save_path()) or (autosave_manager != null and autosave_manager.is_saving_quick()):
 			_behind_card(ScreenWords.w("valley.pause_menu.the_living_valley"), "", ScreenWords.w("valley.living.the_journey_goes_on"), action_quick_load)
 		else:
 			action_quick_load()
@@ -4226,6 +4317,7 @@ func _mount_combat_stack() -> void:
 		combat_encounters.loot_dropped.connect(_on_loot_dropped)
 	if not combat_encounters.spar_completed.is_connected(_on_spar_completed):
 		combat_encounters.spar_completed.connect(_on_spar_completed)
+		combat_encounters.pupil_fn = _at_the_straw
 		combat_encounters.duelist_said.connect(func(t: String, call_watch: bool) -> void:
 			if hud != null:
 				hud.show_toast(t)
@@ -4560,6 +4652,11 @@ func _active_archetype() -> String:
 var _staff_blow_id := -1
 var _staff_blow := false
 const STAFF_BLOW_HALF_ARC_COS := 0.7071
+
+
+## Whether the lesson on the straw men is open (CombatEncounters.pupil_fn).
+func _at_the_straw() -> bool:
+	return ValleyOrientation.of(self).step_now() == "straw"
 
 
 func staff_blow_wanted(heavy: bool) -> bool:
@@ -4955,6 +5052,7 @@ func _hero_shot_way() -> Vector3:
 		grav = RangedArrowProjectile.GRAVITY
 	# (while the button is down he follows the lens; let go at once, the shot goes where he looked at the press)
 	var shot := _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)
+	player_actor.shot_look = shot["look"]
 	return Throwing.lofted(shot["velocity"], shot["look"], Throwing.model(_equipped_world_weapon)) if throws else shot["velocity"]
 
 

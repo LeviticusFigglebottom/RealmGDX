@@ -6,7 +6,8 @@ extends SceneTree
 ##   VD3 NIGHT    from ten to five nobody is out of doors, but the last table on its way home from the inn at eleven (VILLAGE_EVENING.md)
 ##   VD4 KEPT     a feast has most of the place on the green at six; a sorrow has them stand together at half past eleven, and the fields empty
 ##   VD5 WHERE    `whereabouts` says of everybody what the crowd has them do, now and for an hour to come, and that they sleep at two
-##   VD7 DOORS    between eight and five at least six doors of ten have somebody behind them at every hour but one at the well
+##   VD7 DOORS    between eight and five at least six doors of ten have somebody behind them at every hour but one at the well (the keeper in his inn is
+##                behind its door: he was not counted, and with his wife at the stable of an evening the house passed for empty)
 ##   VD8 KEEPERS  every house of the village with a card that is no dwelling has a resident of the village to keep it, and at three he is at its door
 ##   VD6 SAME     the same day twice is the same
 ##   VD9 LANTERN  in a village (no smaller place) one man goes from door to door with a lantern from nine to two, seen at three doors at least
@@ -83,7 +84,7 @@ func _carried(dz: RegionDesign, w: FakeWorld, sv: int) -> String:
 		for _i2 in 200:
 			c._rigs.begin_frame()
 			c.tick(0.05, [Vector3(a.pos2.x, 0.0, a.pos2.y + 2.0)])
-		out += ", by day %s" % ("nothing" if a.tool_held != &"lantern" else "the lantern")
+		out += ", by day %s" % ("nothing" if a.tool_held != &"lantern" or not a.drawn else "the lantern")
 	c.teardown()
 	c.free()
 	return out
@@ -195,7 +196,7 @@ func _run() -> void:
 			town["people"] = TownSizes.people_of(tw.cast)
 			var at3 := {}
 			for x5: Dictionary in at(15.5 * 60.0):
-				at3[x5["name"]] = x5
+				at3[x5["key"]] = x5              # (by person: two of a place may have one name, seed 5)
 			for bz: Dictionary in TownModel.plan_town(sv, town):
 				var names: Array = (town["people"] as Dictionary).get(String(bz["building_id"]), [])
 				if names.is_empty():
@@ -207,8 +208,8 @@ func _run() -> void:
 			for r5: Dictionary in tw.cast["residents"]:
 				if String(r5["work"]) != "" and String(r5["role"]) != "innkeep" and not (tw.ctx["sellers"] as Dictionary).has(String(r5["id"])) and not r5.has("visitor"):
 					var d5: Vector2 = (tw.pieces[String(r5["work"])] as Dictionary)["door"]
-					if (at3[String(r5["name"])]["pos"] as Vector2).distance_to(d5) > 6.0:
-						nobody.append("%s %s is %.0f m from his door" % [who, r5["name"], (at3[String(r5["name"])]["pos"] as Vector2).distance_to(d5)])
+					if (at3[String(r5["id"])]["pos"] as Vector2).distance_to(d5) > 6.0:
+						nobody.append("%s %s is %.0f m from his door" % [who, r5["name"], (at3[String(r5["id"])]["pos"] as Vector2).distance_to(d5)])
 			# ---- the doors
 			var in_house := {}
 			var folk: Array = tw.cast["residents"]
@@ -218,7 +219,7 @@ func _run() -> void:
 			for ri in folk.size():
 				var hrs := CityDay.hours_of_day(folk[ri], ri, tw.ctx, tw.day)
 				for h5 in range(8, 18):
-					if hrs[h5][0] == "home" and in_house.has(hrs[h5][1]) and not h5 in in_house[hrs[h5][1]]:
+					if hrs[h5][0] in ["home", "inn"] and in_house.has(hrs[h5][1]) and not h5 in in_house[hrs[h5][1]]:
 						in_house[hrs[h5][1]] = (in_house[hrs[h5][1]] as PackedInt32Array) + PackedInt32Array([h5])
 			var by_door := PackedStringArray()
 			for h6 in range(8, 18):

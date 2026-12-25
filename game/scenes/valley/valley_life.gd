@@ -67,6 +67,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("realm_laws", RealmLawLife.new())  # cloud U laws: the laws' page, the watch at curfew (game/world/realm/realm_law_life.gd)
 	add_provider("roadlife", RoadLife.new())  # cloud U part 1: everyday traffic on every road (game/world/roadlife/)
 	add_provider("rumours", ValleyRumours.new())  # cloud U parts 4/5: rumours that lead somewhere, signposts, the map's knowledge (game/world/rumours)
+	add_provider("shelter", ValleyShelter.new())  # cloud WE: a roof as a reason to stop, and who else is under it (scenes/valley/we)
 	add_provider("skill_book", ValleySkillBookLife.new())  # cloud SK: skill trees, learning by doing, choices by the fire (game/scenes/valley/sk)
 	add_provider("skills", ValleySkillsLife.new())  # B2 skills: felt perks, skill toasts, forge trade, the drill-master
 	add_provider("teachers", ValleyTeachers.new())  # cloud SK: lessons in a skill from the people of the town, and books that teach (game/scenes/valley/sk/valley_teachers.gd)

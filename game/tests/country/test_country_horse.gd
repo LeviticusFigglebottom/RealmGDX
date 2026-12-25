@@ -109,7 +109,7 @@ func _run() -> void:
 	var t0 := TownLife.now_min(c.v)
 	if await c.D.to_dusk() and await c.knock(b):
 		if String(b["kind"]) in ["inn", "slum_lodging"]:
-			await c.D.click("buy")
+			await c.D.click("beds")
 			for id: String in c.D.card_ids():
 				if id.begins_with("buy:") and (TownModel.row_of(b, id.substr(4)).get("use", {}) as Dictionary).has("sleep") and await c.D.click(id):
 					break

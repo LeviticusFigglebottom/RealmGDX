@@ -149,7 +149,11 @@ func _walk_out() -> void:
 	var hi := float(r["s1"]) - 6.0
 	var s := 30.0
 	var dir := 1.0
+	var t1 := WildEncounters.now_min(p.v)
 	for _i in 400:
+		if WildEncounters.now_min(p.v) - t1 > EVENING_MIN:            # red at EJ1, and not a clock run out after an hour (GT6)
+			print("  nobody met: words up %.0f s ago, a deed %.0f s ago, the road busy with '%s'" % [ValleyLife.of(p.v).quiet.since_words(), ValleyLife.of(p.v).quiet.since_deed(), WildEncounters.road_busy(p.v, 1.0)])
+			return
 		var xz: Vector2 = wild._road_xz(r, s)
 		await _go_until(Vector3(xz.x, 0.0, xz.y))
 		if not _live().is_empty():

@@ -28,7 +28,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from art_common import *  # noqa: E402,F401,F403
@@ -542,20 +542,25 @@ def gen_hud_iron():
     put(img, e, "ember", 1.0, 0.9, sh=0)
     save("hud_iron/ring", img)
 
-    # crosshair: four ticks and a dot, pale with a dark rim so it reads on sky and snow
-    img = new_rgba(28, 28)
-    m = new_l(28, 28)
-    d = D(m)
-    for a in range(4):
-        ang = a * math.pi / 2
-        x0, y0 = 14 + math.cos(ang) * 5.0, 14 + math.sin(ang) * 5.0
-        x1, y1 = 14 + math.cos(ang) * 10.5, 14 + math.sin(ang) * 10.5
-        line(d, [(x0, y0), (x1, y1)], 1.5)
-    circle(d, 14, 14, 1.1)
-    edge = blur(m, 0.9).point(lambda v: min(255, v * 4))
-    img.alpha_composite(solid(edge, (6, 5, 4), 0.85))
-    img.alpha_composite(solid(m, CREAM, 0.96))
-    save("hud_iron/crosshair", img)
+    # crosshair: four ticks and a dot, pale, with a firm dark rim of one unit and a short soft edge, so that one of the two stands off
+    # from meadow, wood, snow and sky alike. Laid out in texture pixels, the same all round; the HUD cuts it into strips of 8 x 10.
+    m = Image.new("L", (28 * OUT, 28 * OUT), 0)
+    mid, half = 14 * OUT, OUT
+    d = ImageDraw.Draw(m)
+    d.rectangle((mid - half, 3 * OUT // 2, mid + half - 1, 7 * OUT), fill=255)      # (at full draw a clear pixel stays round the dot, at 1280 too)
+    for turn in (Image.ROTATE_90, Image.ROTATE_180, Image.ROTATE_270):
+        m = ImageChops.lighter(m, m.transpose(turn))
+    d = ImageDraw.Draw(m)
+    d.rectangle((mid - 3 * half // 2, mid - half, mid + 3 * half // 2 - 1, mid + half - 1), fill=255)
+    d.rectangle((mid - half, mid - 3 * half // 2, mid + half - 1, mid + 3 * half // 2 - 1), fill=255)
+    near = m.filter(ImageFilter.MaxFilter(2 * OUT + 1))
+    soft = m.filter(ImageFilter.MaxFilter(2 * OUT + 3)).point(lambda v: v * 45 // 100)
+    img = Image.new("RGBA", m.size, (0, 0, 0, 0))
+    for mask, col, k in ((ImageChops.lighter(near, soft), (6, 5, 4), 0.94), (m, CREAM, 0.96)):
+        lay = Image.new("RGBA", m.size, tuple(col[:3]) + (0,))
+        lay.putalpha(mask.point(lambda v, k=k: int(v * k)))
+        img.alpha_composite(lay)
+    save("hud_iron/crosshair", img, already_out=True)
 
     # lock-on marker: four iron thorns around an ember
     img = new_rgba(44, 44)

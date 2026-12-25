@@ -39,6 +39,14 @@ Suites: `test_place_bodies.gd -- lane=dg`, `test_place_bodies_walk.gd -- lane=dg
 `faces`: the front (+Z) of all nine is the way in; none looks at water.
 
 
+## On falling ground (25 December)
+`dg_draw_a.gd` `grade`: a way is filled up (never cut) to the lowest ground that climbs one voxel in two, its sides one in one; `foot_of`: where a way down from a floor meets the land, straight on or aslant.
+- **cliff_dwellings**: the terrace is solid down to the land (it was a slab over a hollow and he walked in under it); its steps end on the land that is there, a `way` hook at the foot and at the lip; the houses one climbs to stand on the lower side.
+- **hillfort**: `way` hooks from before the gate to the great house's door, the gateway filled as broad as it is, the level inside in single voxels, houses level with the highest ground under them.
+- **bandit_camp** (B's): a shelf of earth under the whole yard, single voxels along the front, ledges elsewhere.
+`tests/test_dg_bodies_steep.gd`: his own body by keys on five falls a kind, planted fault ST4; with `file=` on a dump of real ground.
+**Looks:** `data/surfacing/bodies/dg_looks.json` with `tests/look_dg_bodies.gd` (the studio reads no `look` yet): the dwellings from their terrace inwards and in a room, `bodies_a_looks.jpg`, **NOT GPU-verified**.
+
 ## Proved, and not
 **Numbers** (24 December, headless on Linux, on `claude/cloud-y-bodies` c00756bc7): `test_place_bodies -- lane=dg` 105/105 (PB13 among them); `test_place_bodies_walk` 63/63, and once more for the four kinds touched after it; `test_dg_bodies_a` 0 failed (three seeds in two lands and two slopes a kind, every state, six planted faults). Raw RNG and public lints clean; the theme lint's findings (`nomad_camp`, `troll_bridge`) are not ours.
 **In the living country** (`test_place_bodies_stand`, by keys): the hillfort where the plan has it, the kurgan and the plague pit do all their acts, their people keep their hours and F5/F9 brings them back voxel for voxel. Red there and not ours to mend: `drive` at the plague pit and the battlefield (the card offers it while nobody is there, and refuses), and places *borrowed* for a battlefield on slopes of 19 to 22 m, where he cannot come up or dismount. The fort on a slope of 8 m was once missed at the first walk up (11 m short) and come to at the second.

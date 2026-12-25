@@ -55,6 +55,7 @@ var flora_k := 1.0                            # content.flora_density
 var weather_fn := Callable()                 # () -> {state: String}: the small fliers keep under leaves in rain (AiDirector)
 var calm := 1.0
 var _year := Vector2(-1.0, -1.0)
+var _plant_year := Vector2(-1.0, -1.0)
 var _dark := false
 var stats := {"cells": 0, "plants": 0, "kinds": 0, "cell_us": 0, "tris": 0}
 
@@ -64,6 +65,7 @@ var _habitats := {}                           # biome id -> prepared lists
 var _fey: Array = []                         # biomes where a fey patch may lie, and a stark one (data `moods`)
 var _stark: Array = []
 var _mat: ShaderMaterial = null
+var _snow_look: RegionBiomeLook = null      # whose snow _mat has been told of
 var _air_mat: ShaderMaterial = null
 var _shaft_mat: ShaderMaterial = null
 var _meshes := {}                             # kind -> ArrayMesh
@@ -232,6 +234,12 @@ func _process(dt: float) -> void:
 		_built = {}
 	if not is_visible_in_tree():
 		return
+	if overworld != null:
+		var of_land: RegionBiomeLook = region.look if is_instance_valid(region) and is_instance_valid(region.look) else (overworld.call(&"home_look") if overworld.has_method(&"home_look") else null)
+		if of_land != _snow_look:                # the country opens after the valley, with a table of its own
+			_snow_look = of_land
+			if of_land != null:
+				of_land.dress_plants(_mat)
 	if bloom != null and overworld != null:
 		bloom.tick(dt, [(overworld.call(&"home_ground_material") if overworld.has_method(&"home_ground_material") else overworld.terrain_material()), region.get(&"_page_mat") if is_instance_valid(region) else null])
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
@@ -242,6 +250,11 @@ func _process(dt: float) -> void:
 		var wx: Dictionary = weather_fn.call()
 		var want := float(CALM.get(String(wx.get("state", "clear")), 1.0))
 		var yr := year_of(int(wx.get("season", 1)), float(wx.get("season_t", 0.5)))
+		if not yr.is_equal_approx(_plant_year):      # no flower stands in winter, near or far
+			_plant_year = yr
+			_mat.set_shader_parameter(&"year", yr)
+			if bloom != null:
+				bloom.flowering = 1.0 - smoothstep(0.64, 0.98, yr.x)
 		if not yr.is_equal_approx(_year) and overworld != null and VoxelOverworld.Bank.Fine.on():
 			_year = yr
 			overworld.tree_material().set_shader_parameter(&"year", yr)
@@ -376,6 +389,22 @@ func clear_ground(cols: Dictionary, fresh := cols) -> void:      # `fresh`: thos
 				_dirty = true
 
 
+var _burnt := {}                              # cloud SK magic: columns a spell has burnt bare (SpellTraces); they grow again
+
+## `cols`: all that is burnt now; `fresh`: what is new of it; `back`: what has greened, whose cells are made again.
+func burn_ground(cols: Dictionary, fresh: Dictionary, back: Dictionary) -> void:
+	_burnt = cols
+	for ring: String in _cells:
+		var have: Dictionary = _cells[ring]
+		for c: Vector2i in cells_of(back, CELL):
+			if have.erase(c):
+				_dirty = true
+		for c: Vector2i in cells_of(fresh, CELL):
+			if have.has(c):
+				have[c] = _without_bare(have[c])
+				_dirty = true
+
+
 ## The cells of `size` metres that hold these columns.
 static func cells_of(cols: Dictionary, size: float) -> Array:
 	var out := {}
@@ -387,7 +416,10 @@ static func cells_of(cols: Dictionary, size: float) -> Array:
 func _without_bare(plants: Dictionary) -> Dictionary:
 	var out := {}
 	for kind: String in plants:
-		out[kind] = thin(plants[kind], STRIDE, _bare)
+		var buf: PackedFloat32Array = plants[kind]
+		if not _bare.is_empty():
+			buf = thin(buf, STRIDE, _bare)
+		out[kind] = thin(buf, STRIDE, _burnt) if not _burnt.is_empty() else buf
 	return out
 
 
@@ -412,7 +444,7 @@ func _gather() -> void:
 			var e: Array = j[1][i]
 			_busy.erase(Vector3i((e[1] as Vector2i).x, RINGS.keys().find(e[0]), (e[1] as Vector2i).y))
 			(_cells[e[0]] as Dictionary)[e[1]] = out[i]
-			if not _bare.is_empty():
+			if not _bare.is_empty() or not _burnt.is_empty():
 				_cells[e[0]][e[1]] = _without_bare(out[i])
 		_dirty = true
 	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):

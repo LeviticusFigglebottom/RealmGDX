@@ -3,7 +3,8 @@ extends SceneTree
 ## each inn (code: the road is other suites'), and from then on E, the card's buttons, F5 and F9 are his. The clock is moved to each hour.
 ##   EV1 TABLE    at 18, 20 and 22 in every place with an inn: E at its door, the row, the table's card: at least three things to do at each hour,
 ##                and people of the place there at 20 and 22. Printed as a table
-##   EV2 BENCH    whoever is in the inn has a place in its room, inside its walls, no two in one; E beside one opens his talk
+##   EV2 BENCH    whoever is in the inn has a place in its room, inside its walls, no two in one; E beside one opens his talk; he himself sits on
+##                the seat left for him while the table's card is open, in nobody's lap, and walks off it
 ##   EV3 TOLD     how the day went: every telling has a teller who sits there, and the number in the fields is the true one
 ##   EV4 ROAD     news of the road names a place that is there, puts it on his map, and nothing told is false
 ##   EV5 DICE     a round of One and Out by its buttons: his purse has moved by what the card said
@@ -58,9 +59,11 @@ func town(rec: Dictionary) -> SettlementCrowd.Town:
 	return TownEvening._town(v, "s%d" % int(rec["settlement_id"]))
 
 
-func biz_of(rec: Dictionary) -> Dictionary:
+## The house of an evening `i` of a place: its inn, then the taverns of a town's quarters.
+func biz_of(rec: Dictionary, i := 0) -> Dictionary:
+	var taps := TownEvening.taps_of(town(rec))
 	for b: Dictionary in tl.businesses(v):
-		if String(b["sid"]) == "s%d" % int(rec["settlement_id"]) and TownEvening.is_tap(v, b):
+		if i < taps.size() and String(b["sid"]) == "s%d" % int(rec["settlement_id"]) and String(b.get("building_id", "")) == String(taps[i]):
 			return b
 	return {}
 
@@ -80,6 +83,10 @@ func go(rec: Dictionary) -> bool:
 
 
 func at_door(rec: Dictionary, bz: Dictionary) -> void:
+	for _k in 3:                                    # the watch may have stopped him on the way, where the realm has a curfew: he says that he is going home
+		if Array(D.card_ids()).has("home"):
+			await D.click("home")
+			await D.frames(6)
 	var tw := town(rec)
 	for _i in 900:                                  # the inn's own doorway, once it has grown
 		if String((tw.doors.get(String(bz["building_id"]), {}) as Dictionary).get("source", "")) == "prefab":
@@ -197,7 +204,7 @@ func _table(recs: Array) -> void:
 			await hour_to(h)
 			await at_door(rec, bz)
 			var ids := await to_table()
-			var who := TownEvening.sitters(town(rec))
+			var who := TownEvening.sitters(town(rec), String(bz["building_id"]))
 			print("TABLE | %s (%s) | %s | %02d:00 | %d there | %s" % [rec["name"], rec["tier"], bz["name"], int(h), who.size(), ", ".join(PackedStringArray(ids))])
 			if who.size() < 2 and h >= 20.0:
 				var t9 := town(rec)
@@ -209,18 +216,37 @@ func _table(recs: Array) -> void:
 				for a8: SettlementCrowd.Agent in t9.agents:
 					if a8.key in (t9.ctx.get("regulars", []) as Array):
 						print("NOTE   %s: %s; as laid %s, as lived %s, rev %d" % [a8.name, str(CityDay.hours_of_day(a8.r, a8.ri, t9.ctx, t9.day).slice(16, 24)), str(Array(a8.by_hour).slice(16, 24).map(func(e: int) -> String: return String(a8.spots[e]["kind"]))), str(Array(a8.hours).slice(16, 24).map(func(e: int) -> String: return String(a8.spots[e]["kind"]))), a8.day_rev])
-			if ids.size() < 3 or who.is_empty() or (h >= 20.0 and bool(who[0]["keeper"])):
+			if ids.size() < 3 or who.is_empty() or (h >= 20.0 and bool(who[0]["keeper"]) and (h < 21.5 or int(town(rec).day.get("law_from", -1)) < 0)):
 				poor.append("%s at %.1f: %d there, %s" % [rec["name"], h, who.size(), str(ids)])
+			if CityDay.has_day(rec):
+				print("NOTE   %s" % String(tl.last_card.get("body", "")).replace("\n", " / "))
 			if h == 20.0:
+				await _sat(rec, squeezed)
 				await leave()
 				await _bench(rec, bz, squeezed)
 			else:
 				await leave()
+		for i in range(1, TownEvening.taps_of(town(rec)).size()):      # and the common rooms of a town's other quarters
+			var bz2 := biz_of(rec, i)
+			if bz2.is_empty():
+				poor.append("%s: its house %d has no card" % [rec["name"], i])
+				continue
+			await hour_to(20.0)
+			await at_door(rec, bz2)
+			var ids2 := await to_table()
+			var who2 := TownEvening.sitters(town(rec), String(bz2["building_id"]))
+			print("TABLE | %s (%s) | %s | 20:00 | %d there | %s" % [rec["name"], rec["tier"], bz2["name"], who2.size(), ", ".join(PackedStringArray(ids2))])
+			print("NOTE   %s" % String(tl.last_card.get("body", "")).replace("\n", " / "))
+			if ids2.size() < 3 or who2.size() < 3 or who2.any(func(s2: Dictionary) -> bool: return TownEvening.sitters(town(rec)).any(func(s1: Dictionary) -> bool: return s1["key"] == s2["key"])):
+				poor.append("%s, %s: %d there, %s" % [rec["name"], bz2["name"], who2.size(), str(ids2)])
+			await _sat(rec, squeezed)
+			await leave()
+			await _bench(rec, bz2, squeezed)
 		var tw := town(rec)
 		var n := 0
 		for ri in (tw.cast["residents"] as Array).size():
 			n += int(tw.ctx.has("village") and TavernEvening.did(CityDay.hours_of_day(tw.cast["residents"][ri], ri, tw.ctx, tw.day), "field"))
-		var sit := TownEvening.sitters(tw)
+		var sit := TownEvening.sitters(tw, String(bz["building_id"]))
 		for t: Dictionary in ev.told(tl, v, bz, tw, sit, 3):
 			if String(t["id"]).begins_with("field") and not String(t["text"]).contains(str(n)):
 				told_wrong.append("%s: %s, true %d" % [rec["name"], t["text"], n])
@@ -229,6 +255,28 @@ func _table(recs: Array) -> void:
 	_ok("EV1", poor.is_empty() and not recs.is_empty(), "in %d places there is something to do at 18, 20 and 22, and somebody to do it with" % recs.size(), "; ".join(poor))
 	_ok("EV2", squeezed.is_empty(), "whoever is in the inn has a place in its room, and E beside one opens his talk", "; ".join(squeezed))
 	_ok("EV3", told_wrong.is_empty(), "what is told of the day is so, and somebody at the table tells it", "; ".join(told_wrong))
+
+
+## With the table's card open he sits on the seat that is left for him, and in nobody's lap. (That he gets up again: _bench walks him off.)
+func _sat(rec: Dictionary, bad: PackedStringArray) -> void:
+	var seats: Array = ev.room.get("seats", [])
+	if seats.is_empty():
+		print("NOTE %s: no bench, he stands" % rec["name"])
+		return
+	var pc: RigActor = v.player_actor
+	for _i in 420:
+		if pc.bench != null and pc.bench.phase == BenchSeat.SITS:
+			break
+		await physics_frame
+	var s: Dictionary = seats[seats.size() - 1]
+	var off := Vector2(pc.global_position.x - (s["at"] as Vector3).x, pc.global_position.z - (s["at"] as Vector3).z).length()
+	var up := pc.global_position.y - float(ev.room["floor"])
+	print("NOTE %s: he sits %s, %.2f m from his seat (%.2f high), %.2f over the floor" % [rec["name"], pc.on_seat(), off, float(s["h"]), up])
+	if not pc.on_seat() or off > 0.15 or absf(angle_difference(pc.rotation.y, float(s["yaw"]))) > 0.2:
+		bad.append("%s: he does not sit on his seat (%s, %.2f m off)" % [rec["name"], pc.on_seat(), off])
+	for key: String in ev.seated:
+		if (ev.seated[key]["pos"] as Vector3).distance_to(pc.global_position) < 0.5:
+			bad.append("%s: he sits in %s's lap" % [rec["name"], ev.seated[key]["name"]])
 
 
 func _bench(rec: Dictionary, bz: Dictionary, bad: PackedStringArray) -> void:
@@ -249,12 +297,12 @@ func _bench(rec: Dictionary, bz: Dictionary, bad: PackedStringArray) -> void:
 		for k in i:
 			if p.distance_to(ev.seated[keys[k]]["pos"]) < 0.5:
 				bad.append("%s: two in one place" % rec["name"])
-	var there := TownEvening.sitters(tw).size()
+	var there := TownEvening.sitters(tw, String(bz["building_id"])).size()
 	print("NOTE %s: %d there, %d placed, %d on benches (%d seats, %d stands)" % [rec["name"], there, keys.size(), sitting, (ev.room.get("seats", []) as Array).size(), (ev.room.get("stands", []) as Array).size()])
 	if keys.size() < mini(there, 6) or sitting == 0:
 		bad.append("%s: %d there, %d have a place, %d sit" % [rec["name"], there, keys.size(), sitting])
 	for key: String in keys:
-		if String(tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.key == key)[0].r["role"]) == "innkeep":
+		if TownEvening._keeps(tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.key == key)[0], String(bz["building_id"])):
 			continue
 		# in at the door by the table's own way, then up to him
 		await to_table()

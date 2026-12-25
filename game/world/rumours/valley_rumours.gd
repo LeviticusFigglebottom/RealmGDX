@@ -245,6 +245,9 @@ func subjects(lv: Node) -> Array:
 				name = RumourMill.fill(hn, {"road": String((_words("way").get("roads", {}) as Dictionary).get(road, _words("way").get("road_word", "the road")))})
 			out.append({"id": "heard:" + String(e["id"]), "topic": String((topics.get("heard", {}) as Dictionary).get(String(e.get("kind", "")), "seen")),
 				"level": clampi(int(e.get("level", 2)), 1, 3), "name": name, "pos": at, "road": road, "source": "heard"})
+	for tr: Dictionary in SpellTraces.of(lv).subjects():      # cloud SK magic: what a spell left lying
+		tr["road"] = nearest_road(rds, tr["pos"], near)
+		out.append(tr)
 	_place_in_country(lv, out, near)
 	subject_count = out.size()
 	return out
@@ -492,7 +495,7 @@ func step(lv: Node) -> void:
 		mk.prune(slot, tick)
 
 
-func _ground_y(lv: Node, x: float, z: float) -> float:
+static func _ground_y(lv: Node, x: float, z: float) -> float:
 	var w: Variant = lv.get(&"world")
 	if w is Object and w != null and (w as Object).get(&"region") != null:
 		return float(((w as Object).get(&"region") as Object).call(&"ground_y", x, z))      # out there the landscape's height is not the ground
@@ -503,6 +506,8 @@ func _ground_y(lv: Node, x: float, z: float) -> float:
 
 ## A high place: the higher above the town's square, the farther you see (once per cell per slot a toast).
 func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
+	if ValleyWorld.in_dungeon(pos) and not planted_deep_view:
+		return                    # a dungeon is built far off the country: the height of the ground there is nobody's view (QA AUDIT_10 row 8)
 	var view: Dictionary = _words("view")
 	if is_nan(_town_y):
 		_town_y = _ground_y(lv, 0.0, 0.0)
@@ -518,12 +523,47 @@ func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
 	if (_views[slot] as Dictionary).has(key):
 		return
 	(_views[slot] as Dictionary)[key] = true
-	if knowledge(lv).reveal(slot, pos, r) > 0:
+	if knowledge(lv).reveal(slot, pos, r) > 0 and blind_why(lv, pos, view) == "":
 		if new_height(_heights, slot, pos, float(view.get("height_m", 320.0))):
 			ValleyFirstHour.tell(lv, String(view.get("toast", "")), "view")   # the map has it either way: paced
 
 
+## Why nobody sees far from here, "" when one does (the lead: it was said in a dense wood in thick fog): "dark" or "air" (night, fog, rain:
+## WeatherActs.sight), "wood" (trees stand round him), "land" (from his eyes the ground is not clear out to far_m in enough directions, or
+## does not lie lower there).
+static func blind_why(lv: Node, pos: Vector3, view: Dictionary) -> String:
+	if planted_sees_all:
+		return ""
+	var s: Object = lv.get(&"session")
+	var minute := RoadLife.now_min(lv)
+	if WeatherActs.dark01(fposmod(minute, 1440.0)) > float(view.get("dark_most", 0.5)):
+		return "dark"
+	if WeatherActs.sight(s) < float(view.get("sight_least", 0.7)):
+		return "air"
+	if HungryNight.woods_at(lv, pos) > float(view.get("wood_most", 0.3)):
+		return "wood"
+	return "" if open_sides(func(x: float, z: float) -> float: return _ground_y(lv, x, z), pos, view) >= int(view.get("open_sides", 5)) else "land"
+
+
+## Of sixteen directions, in how many the eye runs free over the ground out to far_m and the land there lies drop_m lower. Pure.
+static func open_sides(ground: Callable, pos: Vector3, view: Dictionary) -> int:
+	var eye := float(ground.call(pos.x, pos.z)) + 1.7
+	var far := float(view.get("far_m", 240.0))
+	var n := 0
+	for i in 16:
+		var d := Vector2.from_angle(TAU * float(i) / 16.0)
+		var free := true
+		for k in range(1, 7):
+			free = free and float(ground.call(pos.x + d.x * far * k / 6.0, pos.z + d.y * far * k / 6.0)) < eye
+		n += int(free and float(ground.call(pos.x + d.x * far, pos.z + d.y * far)) < eye - 1.7 - float(view.get("drop_m", 8.0)))
+	return n
+
+
 var _heights: Dictionary = {}        # slot -> [where he was told of the view]
+## The planted fault (tests): true looks out from under the ground too.
+static var planted_deep_view := false
+## ... and this one asks neither fog, wood nor the lie of the land.
+static var planted_sees_all := false
 
 
 ## Is this another height than those he was told of? One hill is told once, however long he walks along its back (QA AUDIT_8: eight times in

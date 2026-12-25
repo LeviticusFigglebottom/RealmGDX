@@ -58,6 +58,7 @@ and of `towns/fair.json` (the season's fair, TownFair), when the folder has one:
     F05 no entry, a prize that is not bounded (sum 1..60, fame 1..6), or a skill that is no weapon skill
     F06 words: a game, mark, move, habit or wind without its words; a prop that is no model
 
+and of `towns/prides.json` (what a country town is proud of, TownPride), when the folder has one: H01 to H07, see validate_prides
 and of `towns/board.json` (a country square's notice board, TownBoard), when the folder has one:
     B01 a thing to look for with no name, or found by neither a duty of duties.json nor known kinds
     B02 a crisis of crisis_order with no line; a word the code asks for that is missing
@@ -692,6 +693,95 @@ def validate_board(d: dict, top: dict, duties: set[str], asked: set[str]) -> lis
     return out
 
 
+def wild_kinds(root: Path = ROOT) -> set[str]:
+    return set(json.loads((root / "data/surfacing/wild_places.json").read_text(encoding="utf-8"))["places"])
+
+
+def hamlet_matters(towns: Path) -> set[str]:
+    p = towns.parent / "hamlets" / "matters.json"
+    return {m["id"] for m in json.loads(p.read_text(encoding="utf-8"))["matters"]} if p.exists() else set()
+
+
+def sound_cues(root: Path = ROOT) -> set[str]:
+    """Every cue of the sound catalogues, its takes (`_1`, `_2`) folded into one name."""
+    out = set()
+    for f in sorted((root / "game/audio").glob("*sounds.json")):
+        for x in json.loads(f.read_text(encoding="utf-8"))["sounds"]:
+            out |= {x["name"], re.sub(r"_\d+$", "", x["name"])}
+    return out
+
+
+PRIDE_SORTS = {"trade": 5, "dish": 3, "house": 3, "saint": 3, "quarrel": 3, "beast": 3}
+PRIDE_TOKENS = {"known": set(), "say": {"town"}, "near": {"near"}, "wild": {"wild"}, "act": {"town", "neighbour", "keeper", "house"}, "body": {"town", "neighbour", "keeper", "house"}}
+
+
+def validate_prides(d: dict, top: dict, kinds: dict, poi: set[str], matters: set[str], models: set[str], cues: set[str]) -> list[str]:
+    """H01 ids and sorts, H02 needs and hosts, H03 the thing, H04 the acts, H05 what is said, H06 the place outside, H07 matters and tokens."""
+    out: list[str] = []
+    ps, seen = d.get("prides", []), set()
+    order = set(top.get("kinds_order", []))
+    for sort, least in PRIDE_SORTS.items():
+        if sum(p.get("sort") == sort for p in ps) < least:
+            out.append(f"H01 fewer than {least} of {sort}")
+    if sum(not p.get("needs") for p in ps) < 6:
+        out.append("H01 fewer than six that any town may have")
+    lines: dict[str, str] = {}
+
+    def text(pid: str, kind: str, t: str) -> None:
+        bad = set(re.findall(r"{(\w+)}", t or "")) - PRIDE_TOKENS[kind]
+        if not t or bad:
+            out.append(f"H07 {pid}: {kind} '{(t or '')[:40]}' {sorted(bad)}")
+
+    for p in ps:
+        pid = p.get("id", "?")
+        if pid in seen or p.get("sort") not in PRIDE_SORTS:
+            out.append(f"H01 {pid}: twice, or sort {p.get('sort')}")
+        seen.add(pid)
+        nd = p.get("needs", {})
+        named = set(nd.get("kinds", [])) | set(nd.get("not_kinds", [])) | set(p.get("host", []))
+        if set(nd) - {"trades", "families", "facts", "kinds", "not_kinds", "neighbour"} or named - order or not {"tavern", "inn"} & set(p.get("host", [])):
+            out.append(f"H02 {pid}: needs {sorted(nd)}, kinds {sorted(named - order)}, or no inn to look after it")
+        th = p.get("thing", {})
+        if th.get("model") not in models or not 0.3 <= th.get("half", 0) <= 3.2 or "[@interact]" not in th.get("prompt", "") or not th.get("title"):
+            out.append(f"H03 {pid}: {th.get('model')}")
+        if p.get("sound") and p["sound"][0] not in cues:
+            out.append(f"H03 {pid}: no sound {p['sound'][0]}")
+        text(pid, "body", th.get("body", ""))
+        text(pid, "known", p.get("known", ""))
+        acts = p.get("acts", [])
+        ids = {a.get("id") for a in acts}
+        if not acts or ids != set(p.get("after", {})) or (p.get("sort") == "quarrel" and len(acts) < 2):
+            out.append(f"H04 {pid}: acts {sorted(ids)}, after {sorted(p.get('after', {}))}")
+        for a in acts:
+            out += [f"H04 {x}" for x in _check_act(pid, a) + _check_time(pid, a, False)]
+            if not a.get("once_per_day") or not set(a.get("or", [])) <= ids or (len(acts) > 1 and not a.get("or")):
+                out.append(f"H04 {pid}: {a.get('id')} is not once a day, or its other side is missing")
+            c = a.get("chance", {})
+            for t in [a.get("label"), a.get("hint")] + ([c.get("win_text"), c.get("lose_text")] if c else [a.get("text")]):
+                text(pid, "act", t)
+        for t in p.get("after", {}).values():
+            text(pid, "body", t)
+        if len(p.get("say", [])) < 3 or len(p.get("near", [])) < 2 or {b for x in p.get("say", []) for b in x.get("who", ["child", "adult", "elder"])} < {"child", "adult", "elder"}:
+            out.append(f"H05 {pid}: too little is said of it, or not by every age")
+        for kind, ts in (("say", [x["t"] for x in p.get("say", [])]), ("near", p.get("near", []))):
+            for t in ts:
+                text(pid, kind, t)
+                if t in lines:
+                    out.append(f"H05 {pid}: '{t[:40]}' is {lines[t]}'s")
+                lines[t] = pid
+        if not all("{near}" in t for t in p.get("near", [])):
+            out.append(f"H05 {pid}: a neighbour does not say of whom")
+        w = p.get("wild", {})
+        if not w or not set(w.get("poi", [])) <= poi or not w.get("poi"):
+            out.append(f"H06 {pid}: {sorted(set(w.get('poi', [])) - poi)}")
+        else:
+            text(pid, "wild", w.get("t", ""))
+            text(pid, "say", w.get("there", ""))
+    if set(d.get("matters", {})) != matters:
+        out.append(f"H07 matters {sorted(set(d.get('matters', {})) ^ matters)}")
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true")
@@ -732,6 +822,9 @@ def main(argv=None) -> int:
         asked = set(re.findall(r'word\("([a-z_]+)"', code)) | set(re.findall(r'if [^"\n]* else "([a-z_]+)"', code)) | {"cheap", "dear", "carry", "bring"}
         found += validate_board(json.loads(dp.read_text(encoding="utf-8")), top,
                                 {r["id"] for r in json.loads((root / "duties.json").read_text(encoding="utf-8"))["duties"]}, asked)
+    rp = root / "prides.json"
+    if rp.exists():
+        found += validate_prides(json.loads(rp.read_text(encoding="utf-8")), top, kinds, wild_kinds(), hamlet_matters(root), prop_models(), sound_cues())
     hp = root / "council_hall.json"
     if hp.exists():
         found += validate_hall(json.loads(hp.read_text(encoding="utf-8")), council_motions(), hall_words_asked(HALL_CODE.read_text(encoding="utf-8")))

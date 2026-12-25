@@ -18,6 +18,7 @@ const LINES := {
 	&"effort": ["Hah!", "Hup!", "Hyah!"],
 	&"hurt": ["Hngh!", "Agh!", "Ngh!"],
 	&"winded": ["Hah... hah..."],
+	&"panting": ["Hah... hah...", "Hhh... hah...", "Hah..."],
 	&"downed": ["Ahh...!"],
 	&"greet": ["Well met.", "Good day to you.", "A word, if you've time."],
 }
@@ -25,9 +26,9 @@ const LINES := {
 const NO_CAPTION := [&"effort"]
 ## Breath and pain are no speech: they sound among the blows (SFX). On the Voice bus the mix desk would take every third
 ## swing for a talk and turn the fight's music down.
-const BREATH: Array[StringName] = [&"effort", &"hurt", &"winded", &"downed"]
+const BREATH: Array[StringName] = [&"effort", &"hurt", &"winded", &"panting", &"downed"]
 ## What each kind is turned to; a bark comes out of the synthesis at about -16 LUFS, 6 dB over a blow.
-const LEVEL_DB := {&"effort": -11.0, &"hurt": -7.0, &"winded": -12.0, &"downed": -5.0, &"greet": -6.0}
+const LEVEL_DB := {&"effort": -11.0, &"hurt": -7.0, &"winded": -12.0, &"panting": -10.0, &"downed": -5.0, &"greet": -6.0}
 const MOUTH := Vector3(0.0, 1.55, 0.0)
 
 var actor: RigActor
@@ -125,6 +126,8 @@ func _on_noise(kind: StringName, _at: Vector3) -> void:
 	if kind == &"winded" and _cool <= 0.0:
 		_cool = HURT_COOLDOWN
 		speak(&"winded")
+	elif kind == &"panting":                             # he swims with little wind left (RigActor._pants)
+		speak(&"panting")
 
 
 ## This is a plain Node: a 3D player under it does not inherit the body's place and stood at the world's origin, 190 m
@@ -240,7 +243,7 @@ func speak(kind: StringName, text := "") -> Dictionary:
 	var line := String(job.line)
 	if (sound_bank == null or not is_instance_valid(sound_bank)) and actor != null:
 		sound_bank = _find_bank()
-	if sound_bank != null and is_instance_valid(sound_bank) and line != "" and not kind in NO_CAPTION:
+	if sound_bank != null and is_instance_valid(sound_bank) and line != "" and not kind in NO_CAPTION and not (kind == &"panting" and n > 0):
 		sound_bank.emit_bark_caption(slot, StringName("bark_player_%s" % kind), line, character_name, SoundBank.BUS_VOICE)
 	var row := {"kind": kind, "text": line, "notes": job.notes, "cadence": float(job.cadence), "seed": int(job.seed),
 		"stream_len": ProceduralFoley.bark_seconds((job.notes as Array).size(), float(job.cadence))}

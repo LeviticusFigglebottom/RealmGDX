@@ -195,7 +195,7 @@ func dress(slot: int, place_id: String) -> Dictionary:
 	WildHunt.give_hide(land.host, hide)
 	land.pass_time(int(k["dress_min"]))
 	var said := ValleyLand.line(("stalk_dressed_hide" if hide > 0 else "stalk_dressed") if qty > 0 else "stalk_scraps") % ([String(k["name"]), qty] if qty > 0 else [String(k["name"])])
-	return {"ok": true, "qty": qty, "hide": hide, "line": (said + " " + RealmLawLife.took_game(land.host, slot)).strip_edges()}      # cloud U: the realm's forest law
+	return {"ok": true, "qty": qty, "hide": hide, "line": (said + " " + ("" if bool(c.get("kept", false)) else RealmLawLife.took_game(land.host, slot))).strip_edges()}      # cloud U: the realm's forest law, but for a deer that was somebody's own: one deed, not two
 
 
 func _clear_away(id: int) -> void:

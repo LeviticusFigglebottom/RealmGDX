@@ -3,7 +3,7 @@
   "version": 1,
   "density": {
     "goes_in_doc": "Cloud WE: which scenes the weather sends in (WeatherActs.shelter), rain and snow as wet, storm, blizzard and blowing sand as hard. A camp, a resting traveller, a charcoal burner and a shepherd stay by their fire or flock.",
-    "goes_in": {"wet": ["washing", "beekeeper", "children"], "hard": ["washing", "beekeeper", "children", "field_work", "bridge_mending", "woodcutters", "well_draw", "shrine_prayer", "fair", "funeral", "hanging"]},
+    "goes_in": {"wet": ["washing", "beekeeper", "children", "well_draw"], "hard": ["washing", "beekeeper", "children", "field_work", "bridge_mending", "woodcutters", "well_draw", "shrine_prayer", "fair", "funeral", "hanging"]},
     "doc": "The mean (VISION 2.1): a living scene (people at work or rest, or a trace of what happened) every mean_gap_m of road outside the town, by day, at the knob's 1. The regulator keeps the count at road_length / (mean_gap_m / knob), fills any gap longer than max_gap_m with the best site in it (knob > 0), never puts two scenes closer than min_gap_m and never more than cap_per_100m in any 100 m. Night thins the people (night_mult), war takes them off the road (war_people_mult; their places become traces), a fair brings more (fair_mult). The knob is the journey override travel.wayside_life (0..3, 0 = no scenes), clamped.",
     "mean_gap_m": 90.0,
     "max_gap_m": 160.0,
@@ -87,6 +87,12 @@
       "prompt": "[@interact] Rest at the camp", "title": "A camp by the road",
       "body_day": "{count_word_cap} travellers sit by a cold fire ring, boots off, sharing bread.",
       "body_night": "A fire is lit. {count_word_cap} travellers sit close to it with their backs to the dark.",
+      "body_wet": "The fire ring is a black puddle. {count_word_cap} travellers sit it out with their cloaks pulled over their heads.",
+      "body_wet_night": "The wet has put their fire out. {count_word_cap} travellers sit shoulder to shoulder and wait for it to pass.",
+      "body_snow": "Snow settles on {count_word} pairs of shoulders. They stamp their feet and pass one flask from hand to hand.",
+      "body_snow_night": "A fire hisses in the snow. {count_word_cap} travellers sit as close to it as they dare.",
+      "body_hard": "{count_word_cap} travellers crouch with their backs to the weather. Nobody is going anywhere until it has blown over.",
+      "body_hard_night": "No fire would live in this. {count_word_cap} travellers crouch close together in the dark and wait.",
       "choices": ["rest", "talk", "leave"]
     },
     "traveller_rest": {
@@ -95,6 +101,8 @@
       "prompt": "[@interact] Talk with the traveller", "title": "A traveller resting",
       "body_day": "Someone on the road has stopped to rest their feet and watch who passes.",
       "body_night": "A late walker leans on the stone, catching their breath before the last mile.",
+      "body_wet": "Someone has stopped with their hood down over their face, making up their mind whether to go on in this.",
+      "body_hard": "Someone has stopped behind what little shelter there is and will not go a step further until it has blown over.",
       "choices": ["talk", "leave"]
     },
     "shrine_prayer": {

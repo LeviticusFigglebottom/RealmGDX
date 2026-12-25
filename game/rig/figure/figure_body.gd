@@ -545,6 +545,7 @@ func _cloak() -> void:
 	o.box(TORSO, -1, Vector3(0, low + 0.2, 0), Vector3(12, 0.3, 12), 0.0, {mode = FigureOps.PAINT, shade = 0.55})
 	o.hang(&"cloak_low", TORSO, Vector3(0, tt - 2.5, -1.6), Vector3(0, low, -3.2), Vector3(0, 0, -1), 34.0)
 	o.sway(TORSO, &"cloak_low", g, 1, tt - 4.5, lerpf(tt - 4.5, low, CLOAK_GOES), 1.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
+	o.sway(TORSO, &"cloak_hem", g, 1, lerpf(tt - 4.5, low, CLOAK_GOES), low + 1.0, 6.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
 
 
 ## A cloak lies over the shoulders and the arms come out from under it: its cloth goes on down each arm to its middle, over

@@ -1,7 +1,8 @@
 extends "res://tests/wild/test_place_bodies_stand.gd"
 ## The bodies photographed where they stand in the living country (REALM_REGION=1, New Journey by clicks), on its own ground, under its
 ## own sky: what the studio's bare floor cannot show. He is set down near each; the pictures are taken in a viewport of their own,
-## without the HUD. Three a kind: three quarters, a man's eyes at its spot, and from 60 m. Needs a display; some minutes.
+## without the HUD: three quarters, a man's eyes at its spot, 80 m off from three sides (SHOTS says which side sees it best), and at the hours of
+## SHOT_HOURS (6,13,22), with a line of who is at home. Needs a display; some minutes.
 ##   godot --path game --script res://world/wild/beasts/tools/beast_country_shots.gd    env Y_BODIES=<kinds> SHOTS=<dir>
 
 
@@ -49,6 +50,7 @@ func _run() -> void:
 			todo.append([k, String(own[0]["id"])])
 	_dress(pl, v, wear)
 	print("SHOTS booted after %d s, %d to do" % [(Time.get_ticks_msec() - t0) / 1000, todo.size()])
+	var hours := OS.get_environment("SHOT_HOURS").split(",", false)
 	var cam := Camera3D.new()
 	cam.far = 900.0
 	var vp := SubViewport.new()                              # the game draws its world in a viewport of its own: so does this
@@ -68,13 +70,14 @@ func _run() -> void:
 		if ValleyPlaces.hour(v) < 9.0 or ValleyPlaces.hour(v) > 16.0:
 			await _clock(p, 15)
 		v.set_live_weather(OS.get_environment("SHOT_SKY") if OS.has_environment("SHOT_SKY") else "clear")
-		var on_floor := await _stand_near(p, at, float(lie["yaw"]), 24.0)
+		var on_floor := await _stand_near(p, at, float(lie["yaw"]), 40.0)      # near enough that they live, too far for them to mind him
 		var up := await _up(p, pl, id)
 		await p.frames(40)
 		var node := pl.bodies.node_of(id)
 		print("SHOTS %s: floor %s up %s after %d s, hour %.1f, biome %s" % [kind, on_floor, up, (Time.get_ticks_msec() - t0) / 1000, ValleyPlaces.hour(v), v.world.region.get(&"design").call(&"biome_at", at.x, at.z)])
 		if node == null:
 			continue
+		_who(pl, id, kind)
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		var half := PoiBody.half_of(kind)
 		var tall := PoiBody.tall_m(kind)
@@ -84,13 +87,13 @@ func _run() -> void:
 		var mid := o + Vector3(0, tall * 0.4, 0)
 		for s: Array in [["three", 50.0, mid + turn * (Vector3(0.75, 0.35, 1.0).normalized() * rad * 1.7), mid],
 				["eye", 70.0, o + turn * Vector3(spot.x, 1.65, spot.y + 1.5), o + Vector3(0, clampf(tall * 0.4, 1.0, 4.0), 0)],
-				["far", 60.0, o + turn * Vector3(-18.0, 0.0, 57.0), mid], ["night", 70.0, o + turn * Vector3(spot.x + 2.0, 1.65, spot.y + 5.0), o + Vector3(0, clampf(tall * 0.4, 1.0, 4.0), 0)]]:
-			if String(s[0]) == "night":
-				if not OS.has_environment("SHOT_NIGHT"):
-					continue
-				await _clock(p, 22)
-				v.set_live_weather("clear")
-				await p.frames(60)
+				["far0", 50.0, o + turn * Vector3(-46.0, 0.0, 65.0), mid], ["far1", 50.0, o + turn * Vector3(0.0, 0.0, 80.0), mid], ["far2", 50.0, o + turn * Vector3(46.0, 0.0, 65.0), mid]] + Array(hours).map(func(h: String) -> Array:
+					return ["h" + h, 60.0, o + turn * Vector3(spot.x + 3.0, 1.65, spot.y + 9.0), o + Vector3(0, clampf(tall * 0.3, 1.0, 3.0), 0)]):
+			if String(s[0]).begins_with("h"):
+				await _clock(p, int(String(s[0]).trim_prefix("h")))
+				v.set_live_weather(OS.get_environment("SHOT_SKY") if OS.has_environment("SHOT_SKY") else "clear")
+				await p.frames(90)
+				_who(pl, id, kind)
 			var from: Vector3 = s[2]
 			from.y = maxf(from.y, v.world.ground_y_at(from.x, from.z) + 1.65)
 			cam.fov = float(s[1])
@@ -102,3 +105,26 @@ func _run() -> void:
 		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	print("SHOTS done after %d s" % ((Time.get_ticks_msec() - t0) / 1000))
 	quit(0)
+
+
+## Who is at home now: the hour, whether its pack is out in the valley, who of the form is drawn, who stands there live and who is roused.
+func _who(pl: ValleyPlaces, id: String, kind: String) -> void:
+	var form: Dictionary = pl.bodies.made_of(id).get("form", {})
+	var home := BeastLairs._home(pl, id)
+	var said: Array[String] = []
+	if home != null:
+		var now := BeastLife.now(kind, form, home.now_hour(), home.hour_s, home.season, home.now_t())
+		for i in now.size():
+			var b: Dictionary = form["beasts"][i]
+			if String(b["species"]) != "crow":
+				said.append("%s %s%s" % [b["role"], now[i]["clip"] if bool(now[i]["shown"]) else "away", " (live)" if home.gone.has(i) else ""])
+	var live := ""
+	if pl.dens.is_live(id):
+		for rec: Dictionary in (pl.dens._up[id]["lair"] as WildBestiary).occupants:
+			live += "%s%s " % [rec.doing, " roused" if bool(rec.awake) else ""]
+	var ce: Object = root.find_children("*", "ValleyCombatEncounters", true, false).front() if String(pl.wn.rec(id).get("fight", "card")) == "live_pack" else null
+	if ce != null:
+		var c: Vector3 = pl.bodies.rows[id]["pos"]
+		for w: Dictionary in ce.get(&"_wolves"):
+			live += "%s %s %.0f m off; " % [w["id"], w.get("state", ""), Vector2((w["pos"] as Vector3).x - c.x, (w["pos"] as Vector3).z - c.z).length()]
+	print("SHOTS   %s at %.1f, fought as '%s': %s | live: %s | marks %s" % [id, home.now_hour() if home != null else -1.0, pl.wn.rec(id).get("fight", "card"), ", ".join(said), live, (pl.bodies.made_of(id) as Dictionary).get("marks", {})])

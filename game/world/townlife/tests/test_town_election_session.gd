@@ -318,8 +318,10 @@ func _elsewhere() -> void:
 	_to(TownElection.next_day(now), 10 * 60)
 	var none := el.here(tl, lv).is_empty()
 	AwayTown.planted_off = true
+	TownElection.planted_anywhere = true          # home by either of the two rules that ask it
 	var there := not el.here(tl, lv).is_empty()
 	AwayTown.planted_off = false
+	TownElection.planted_anywhere = false
 	_ok("ES5p", none and there, "no hustings abroad on the next election day; planted: every town taken for home, they stand there")
 
 	var path := ProjectSettings.globalize_path("user://town_election_away.rlmsav")

@@ -42,6 +42,8 @@ const FP_HIDE_LAYER := 1 << 10   # render layer 11: the player's own head, chest
 # body-light layers, and a part that is on any layer the lens sees is drawn: so those go too (everything else that
 # carries them is on layer 1 as well). Without this his head stayed in the picture in every barrow, in both views.
 const OWN_VIEW_HIDE := FP_HIDE_LAYER | InteriorView.BODY_LAYER | InteriorView.HERO_LAYER
+const ARM_PARTS := [&"upper_arm_r", &"lower_arm_r", &"hand_r", &"upper_arm_l", &"lower_arm_l", &"hand_l"]
+var _own_arms := false
 const FP_HIDE_PARTS := [&"head", &"torso", &"upper_arm_r", &"lower_arm_r", &"hand_r", &"upper_arm_l", &"lower_arm_l", &"hand_l"]
 const SENS := 0.0028
 const LOOK_ACTION_SPEED := 2.4   # rad/s for gamepad right-stick / keyboard look actions
@@ -73,6 +75,10 @@ const TP_TIGHT_SEC := 0.35
 const TP_AIM_HOLD_SEC := 0.12
 const TP_AIM_STAYS_SEC := 0.6     # the lens stays over his shoulder until his shot has come down, and so long after: it went home
                                   # at the release, and his own head was before the beast as the arrow came to it
+const HELD_DRAWS_IN := 0.125      # who holds at full draw looks closer: by so much the view narrows, so that a deer at 40 m is a target ...
+const HELD_AFTER_SEC := 0.25      # ... begins so long after he is at full draw,
+const HELD_IN_SEC := 1.4          # ... is in after so long,
+const HELD_OUT_SEC := 0.5         # ... and out again when his shot is down. Never with accessibility.motion_reduction
 const TP_AIM_LEFT := deg_to_rad(20.0)     # ... unless he turns from where he shot, or runs off
 const TP_AIM_RUNS := 3.6          # m/s
 static var watches_shots := true  # (off = a planted fault: test_aim_clear)
@@ -118,6 +124,10 @@ const SPRINT_FOV_BOOST_DEG := 3.0
 const TP_FOLLOW_HORIZ_RATE := 18.0
 const TP_FOLLOW_VERT_RATE := 9.0
 const TP_RECOVER_RATE := 4.0
+const SWIM_CAM_NEARER := 1.0      # m, over a swimmer at the surface
+const SWIM_CAM_DOWN := 0.22       # rad the lens looks further down on him
+const SWIM_CAM_S := 0.5
+const SWIM_CAM_DEEP := 1.7        # m of water over his feet: beyond it he dives, and the lens goes with him as it was
 
 var actor: RigActor
 var source: CommandSource
@@ -197,6 +207,8 @@ var _tp_clear_t := 0.0
 var _tp_tight_t := 0.0
 var _tp_aim_t := 0.0
 var _tp_aim_stays := 0.0
+var _held_t := 0.0
+var _held_in := 0.0                       # 0..1
 var _tp_aim_way := Vector2.ZERO           # yaw and pitch as he let go
 var _lock_angle := LOCK_SIDE_ANGLE        # P3: the locked camera's angle off the hero-target line now (unsigned side, eased)
 var _lock_side := 1.0                     # ... and which side of it the chosen angle is on
@@ -349,7 +361,21 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 
 func _effective_cam_fov() -> float:
 	var base := (fov_deg + _fp_aim_zoom_cur) if view == &"fp" else (tp_fov_deg + tp_fov_offset + _tp_fov_add_cur)
-	return clampf(base + current_fov_offset, 30.0, 120.0)
+	var fov := clampf(base + current_fov_offset, 30.0, 120.0)
+	if _held_in <= 0.0:
+		return fov
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(fov) * 0.5) * (1.0 - HELD_DRAWS_IN * smoothstep(0.0, 1.0, _held_in))))
+
+
+func _look_closer(eff_dt: float) -> void:
+	_held_t = _held_t + eff_dt if ranged_aiming and ranged_draw >= 0.98 else 0.0
+	var watches := not ranged_aiming and (shot_flies or view != &"fp" and _tp_aim_stays > 0.0)
+	if motion_reduction or is_locked():
+		_held_in = 0.0 if motion_reduction else move_toward(_held_in, 0.0, eff_dt / HELD_OUT_SEC)
+	elif _held_t >= HELD_AFTER_SEC:
+		_held_in = move_toward(_held_in, 1.0, eff_dt / HELD_IN_SEC)
+	elif not watches:
+		_held_in = move_toward(_held_in, 0.0, eff_dt / HELD_OUT_SEC)
 
 
 ## Sets the third-person shoulder offset (metres to the right, -0.40 to 0.40) and stores it when the prefs
@@ -688,7 +714,19 @@ func _update_vm(dt: float) -> void:
 	# not taken away on the frame he sits, which left the room with nothing of him in it).
 	var seat_ok := view != &"fp" or actor.is_riding() or (actor.sitting == &"" and actor.anim.sit_w < 0.5)
 	vm.set_shown((view == &"fp" or own_view_t > INTERIOR_OWN_HANDS_AT) and (cam.is_current() or not cam.is_inside_tree()) and not actor.is_down()
-		and seat_ok and not actor.anim.mount_active() and not actor.yielded)
+		and seat_ok and not actor.anim.mount_active() and not actor.yielded and not actor.hands_wet())
+	if actor.hands_wet():
+		vm.draw_again()                          # on land again he draws it, it is not simply there
+	# Climbing out of the water his own arms are seen at the edge, not the drawn hands before the lens.
+	var own := view == &"fp" and (actor.climbing() or actor.is_swimming)
+	actor.anim.swim_eyes = 1.0 if view == &"fp" else 0.0
+	if own and not _own_arms:
+		_own_arms = actor.rig.show_part_layers(ARM_PARTS, 1)
+	elif _own_arms and not own:
+		_own_arms = false
+		actor.rig.set_part_layers(ARM_PARTS, FP_HIDE_LAYER)
+	elif not own and view == &"fp" and actor.in_water:
+		actor.rig.show_part_layers(ARM_PARTS, 1, true)      # he wades: the arms he swims with are made ready
 	vm.update(cam, dt)
 	# Handed over to his own view indoors, the hands come up from below the frame over the blend's last part, and go
 	# down the same way on the way out, instead of appearing whole in one frame.
@@ -1165,6 +1203,8 @@ func poll(dt: float) -> void:
 	_state(&"crouch", {"on": false if swimming else crouch_active})
 	if actor.swim_controller != null and (swimming or actor.in_water):
 		var swim_v := float(_pressed(&"jump")) - float(crouch_active)
+		if actor.swim_vertical != swim_v:
+			_sent.erase(&"swim")               # (put somewhere else, he had forgotten what is held)
 		_state(&"swim", {"vertical": swim_v})
 	elif actor.swim_controller != null and _sent.has(&"swim") and float((_sent[&"swim"] as Dictionary).get("vertical", 0.0)) != 0.0:
 		_state(&"swim", {"vertical": 0.0})
@@ -1225,15 +1265,25 @@ func swing_view(yaw: float) -> void:
 		_swing_t = _swing_s
 
 
+var _bench_seen: BenchSeat = null
+
+
 func swinging() -> bool:
 	return _swing_t < _swing_s
+
+
+## In his own view his eyes go toward the table as he sits down.
+func _look_from_seat() -> void:
+	if actor.on_seat() and _bench_seen != actor.bench and first_person_picture():      # his eyes sit down with him, toward the table
+		swing_view(actor.bench.yaw)
+	_bench_seen = actor.bench if actor.on_seat() else null
 
 
 func _swing(dt: float) -> void:
 	var hit := actor.anim.hit if actor.anim != null else Vector3.ZERO
 	var struck := hit.length() > _swing_hit.length() + 0.01 or (actor.fsm != null and actor.fsm.is_attack())
 	_swing_hit = hit
-	if struck or not actor.is_riding() or is_locked() or not input_enabled or camera_override or _swing_hand > SWING_HAND:
+	if struck or not (actor.is_riding() or actor.on_seat()) or is_locked() or not input_enabled or camera_override or _swing_hand > SWING_HAND:
 		_swing_t = _swing_s
 		return
 	var was := smoothstep(0.0, _swing_s, _swing_t)
@@ -1244,6 +1294,7 @@ func _swing(dt: float) -> void:
 func _process(delta: float) -> void:
 	if actor == null or not is_instance_valid(actor):
 		return
+	_look_from_seat()
 	if swinging():
 		_swing(delta)
 	update_camera(delta)
@@ -1650,6 +1701,18 @@ func _room_cap(feet: Vector3, from: Vector3, want: Vector3) -> float:
 	return INF
 
 
+## In the water the head goes up and down with every stroke; the eye follows it slowly, so the horizon stays calm.
+var _wet_eye := INF
+var _swim_cam := 0.0
+func _calm_eye(h: float, dt: float) -> float:
+	var w := actor.anim.swim_w
+	if w < 0.01 or _wet_eye == INF:
+		_wet_eye = h
+		return h
+	_wet_eye = lerpf(_wet_eye, h, 1.0 - exp(-(1.5 if motion_reduction else 4.0) * dt))
+	return lerpf(h, _wet_eye, w)
+
+
 ## Places the camera: the eye inside the hidden head (1st person), or the spring arm (3rd person): smoothed
 ## pivot, sub-profile blend, probe pull-in on world collision, delayed recovery, and a last check that the
 ## lens itself is clear.
@@ -1658,6 +1721,7 @@ func update_camera(dt: float = -1.0) -> void:
 		return
 	var eff_dt := dt if dt >= 0.0 else (get_process_delta_time() if is_inside_tree() else (1.0 / 60.0))
 	eff_dt = clampf(eff_dt, 0.0, 0.05)
+	_look_closer(eff_dt)
 	var body := TickSmooth.at(actor)                          # where he is drawn, between two ticks
 	var drawn := body * actor.global_transform.affine_inverse()
 	var trauma := _shake
@@ -1672,6 +1736,7 @@ func update_camera(dt: float = -1.0) -> void:
 		var cb_fp := Basis.from_euler(Vector3(cam_pitch, cam_yaw, cam_roll_rad))
 		var head: Node3D = actor.rig.bones[&"head"]
 		var eye := drawn * head.global_transform * FP_EYE
+		eye.y = _calm_eye(eye.y - body.origin.y, eff_dt) + body.origin.y
 		if head_bob_offset != Vector3.ZERO or absf(landing_dip_offset) > 0.00001:
 			eye += cb_fp.x * head_bob_offset.x + cb_fp.y * (head_bob_offset.y + landing_dip_offset)
 		# Bow drawn past 60%: a short zoom (spec 2.6).
@@ -1683,6 +1748,10 @@ func update_camera(dt: float = -1.0) -> void:
 		cam.position = shake_off
 		# combat-anim: the view takes part in the blow (ViewModel.view_sway: into the cut, the overhead's dip, kicks).
 		cam.rotation = kick_rot + (vm.view_sway() if vm != null and vm.visible and not motion_reduction else Vector3.ZERO)
+		if not actor.climb.is_empty() and not motion_reduction:      # over the edge he looks at his hands; the pull rocks him
+			var u := float(actor.climb.t) / float(actor.climb.dur)
+			var big := smoothstep(0.35, 0.9, float(actor.climb.rise))
+			cam.rotation += Vector3(-0.30 * smoothstep(0.2, 0.5, u) * (1.0 - smoothstep(0.62, 0.95, u)), 0.0, 0.035 * sin(u * TAU) * (1.0 - u)) * big
 		cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
 		cam_hit_distance = 0.0
 		return
@@ -1738,6 +1807,11 @@ func update_camera(dt: float = -1.0) -> void:
 	# The numbers are for a scale-1.0 hero (head top 1.625 m). A host that stretches the rig gets the same
 	# framing: pivot, boom and shoulder grow with the body, so the hero fills the same share of the frame.
 	body_scale = clampf(absf(actor.rig.scale.y), 0.5, 2.5) if actor.rig != null else 1.0
+	# In the water only his head and back are seen: the lens comes nearer and looks down on him, and gives both back on land.
+	var afloat := actor.is_swimming and actor.anim.swim_top < SWIM_CAM_DEEP and not is_locked() and tp_profile != &"aim"
+	_swim_cam = float(afloat) if snap else move_toward(_swim_cam, float(afloat), eff_dt / SWIM_CAM_S)
+	var wet := smoothstep(0.0, 1.0, _swim_cam)
+	want_dist = maxf(want_dist - SWIM_CAM_NEARER * wet, minf(want_dist, 2.0))
 	want_pivot_h *= body_scale
 	want_dist *= body_scale
 	want_shoulder *= body_scale
@@ -1763,7 +1837,7 @@ func update_camera(dt: float = -1.0) -> void:
 	else:
 		_int_walk_off = 0.0
 	cam_pitch = clampf(cam_pitch, TP_PITCH_MIN, TP_PITCH_MAX)
-	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw + _int_walk_off + _fight_turn, 0.0))
+	var cb := Basis.from_euler(Vector3(maxf(cam_pitch - SWIM_CAM_DOWN * wet, minf(cam_pitch, TP_PITCH_MIN)), cam_yaw + _int_walk_off + _fight_turn, 0.0))
 
 	# 3. Pivot: follows the head, tighter side to side than up and down (steps and landings do not bob).
 	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur + actor.step_smooth + landing_dip_offset * 0.65, 0.0)

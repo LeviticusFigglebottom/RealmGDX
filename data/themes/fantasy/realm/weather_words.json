@@ -52,6 +52,7 @@
     "wet": ["Children! In, it's wet!", "In with you, it's raining!", "Come in out of the wet!"],
     "hard": ["Children! Inside, now!", "In, in! Bar the shutters!", "Leave that! Come inside!"]
   },
+  "hamlet_sky": {"washing": ["The washing! Get it in!", "The sheets, quick, before they're soaked.", "Mind the line! It's coming down wet."]},
   "goods": ["Get the cover on!", "Tie it down, quick!", "Mind the cloth!"],
   "passed": ["It's blown over.", "Out you go, it's done.", "There. That's the worst."],
   "ask": "What will the weather do?",
@@ -86,10 +87,53 @@
   "river": {"high": " The river's up, mind. It pulls.", "flood": " And the river's in flood. Go by the bridge or stay on this side."},
   "when": {"soon": "soon", "night": "tonight", "morning": "by morning", "noon": "by noon", "afternoon": "by afternoon", "evening": "by evening"},
   "hours": {"one": "within the hour", "some": "in {0} hours or so", "names": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]},
+  "road_ahead_doc": "The road ahead (ValleyRoadAhead). lies: what is seen of it ({0} the land's name); says: the same from a traveller who has come through it. round, round_back, round_via: the way round to the next town ({to}, {way} a compass word, {more} how much longer in paces, {via} the town it goes by); round_open: the same over open ground, off the road. over: when it is past ({0} a time, by the words below or by `when`). holds: it lasts longer than anybody can foretell. river, bridge, falls: a river that is up, its next bridge ({0} paces, {1} compass word) and when it falls.",
+  "road_ahead": {
+    "lies": {
+      "snow": "The road ahead goes white: snow lies deep on it through the {0}.",
+      "clay": "The road through the {0} ahead is wet clay, and it holds every foot and wheel.",
+      "mud": "The road ahead is churned to mud where it goes through the {0}.",
+      "mist": "The road ahead goes into the morning mist of the {0}."
+    },
+    "says": {
+      "snow": "I've come through snow to the knee, all through the {0}.",
+      "clay": "The road behind me is wet clay, all through the {0}. It had my boot off twice.",
+      "mud": "The road behind me is mud to the axles, all through the {0}.",
+      "mist": "There's mist on the road through the {0}. I couldn't see my own feet."
+    },
+    "round": "To {to} the road that forks {way} keeps clear of it, about {more} longer.",
+    "round_back": "To {to} the road back {way} keeps clear of it, about {more} longer.",
+    "round_via": "To {to} the road by {via} keeps clear of it, about {more} longer.",
+    "round_open": "The open ground to the {way} is clear of it: off the road that way it is about {more} longer.",
+    "over": {
+      "snow": "It should be gone {0}.",
+      "clay": "The clay should be dry {0}.",
+      "mud": "It should be firm again {0}.",
+      "mist": "It lifts {0}."
+    },
+    "holds": "It will lie for days yet. One can go through, but slowly.",
+    "river": {
+      "high": "The river ahead is up, and it pulls.",
+      "flood": "The river ahead is in flood. No horse will take it."
+    },
+    "bridge": "The next bridge stands about {0} to the {1}.",
+    "falls": "The water should be down {0}.",
+    "river_holds": "It will stay up for days yet.",
+    "a": "a",
+    "hundred": "{0} hundred paces",
+    "one_thousand": "a thousand paces",
+    "thousand": "{0} thousand paces",
+    "soon": "within the hour",
+    "tomorrow_morning": "by tomorrow morning",
+    "tomorrow_noon": "by tomorrow noon",
+    "tomorrow_evening": "by tomorrow evening",
+    "two_days": "in two days",
+    "three_days": "in three days"
+  },
   "country_doc": "The open country (ValleyOpenSky). enter: said once on coming into a land ({0} its name, {1} its sky, from `sky`). ahead: what is seen over the land ahead ({0} its name). coming: what the land shows before a change ({0} = rough time). says_ahead: added by a traveller who is asked. The rest: heat, the hum before lightning and what comes of it, a gale.",
   "country": {
     "enter": "{0}. {1}",
-    "sky": {"clear": "A clear sky.", "overcast": "Grey and dry.", "fog": "Fog lies on it.", "rain": "It is raining here.", "storm": "There is thunder in it.", "snow": "Snow is falling.", "blizzard": "A white wind blows.", "sandstorm": "Sand is blowing.", "heatwave": "The heat stands still."},
+    "sky": {"clear": "A clear sky.", "overcast": "Grey and dry.", "fog": "Fog lies on it.", "rain": "It is raining.", "storm": "There is thunder in it.", "snow": "Snow is falling.", "blizzard": "A white wind blows.", "sandstorm": "Sand is blowing.", "heatwave": "The heat stands still."},
     "ahead": {
       "fog": "White fog lies over the {0} ahead.",
       "rain": "A grey curtain of rain hangs over the {0} ahead.",
@@ -126,5 +170,113 @@
     "struck": "Lightning! It throws you down, and your ears ring.",
     "gale": "The wind leans on you. With it at your back, or in the lee of a hill, you would go faster.",
     "gale_ride": "Your horse puts her head down into the wind. With it at your back she would go faster."
+  },
+  "shelter": {
+    "fact_roof": "Shelter",
+    "fact_horse": "Your horse",
+    "roof_room": "A roof and walls: dry, and out of the wind",
+    "roof_roof": "A roof, open at the sides",
+    "roof_lee": "No roof, but a wall against the wind",
+    "roof_open": "None",
+    "horse_dry": "Under a roof as well",
+    "horse_out": "Stands out in it",
+    "body_dry": "What falls, falls outside. You can sit here as long as it lasts, and your clothes will dry.",
+    "body_lee": "The wind goes over you here. It is cold, but it can be borne.",
+    "body_open": "There is nothing over you. An hour and more of this, and you will be wet through and cold, and your horse stiff. Under a roof you would wait it out dry.",
+    "wait_fair": "Wait until it has gone by ({until})",
+    "fire": "Make a small fire and dry yourself (half an hour)",
+    "fire_line": "The sticks smoke, then catch.",
+    "fire_done": "You are dry and warm again.",
+    "no_fire_wet": "No fire takes with this falling on it. Under a roof it would.",
+    "no_fire_wind": "The wind would have it before it caught. Behind a wall it would burn.",
+    "horse_stiff": "Your horse has stood out in it for hours and is stiff with cold. Walk her a while before you ask for more.",
+    "sign_room": "There is a roof to the {dir}, some {m} metres off, with walls round it. It would keep this off you.",
+    "sign_roof": "There is a roof to the {dir}, some {m} metres off. It would keep the wet off you.",
+    "sign_name": "That is {title}.",
+    "prompt": "[@interact] Speak to the {who}",
+    "company_sub": "In here out of the weather",
+    "ask_weather": "\"How long will it last?\"",
+    "ask_road": "\"Where do you come from? How is the way?\"",
+    "ask_leave": "Leave them be",
+    "says_by": "It will have gone by {when}, I think. I am not going out before.",
+    "says_holds": "That one has settled in. It will hold through the night and longer. If you must go on, go warm.",
+    "says_over": "Over already, by the sound of it. I only stay for my feet.",
+    "people": [
+      {
+        "name": "pedlar",
+        "title": "A pedlar",
+        "role": "merchant",
+        "does": "idle_look",
+        "greets": [
+          "Come in, there is room for two and a pack. Mind the needles.",
+          "Wet ribbons sell to nobody. So here I stand.",
+          "Shake yourself out over there, if you please. This is all paper."
+        ],
+        "came": [
+          "From the last village, with half of what I took there.",
+          "I go from door to door. Today the doors were far apart."
+        ]
+      },
+      {
+        "name": "drover",
+        "title": "A drover",
+        "role": "farmer",
+        "does": "idle_look",
+        "greets": [
+          "The beasts have more sense. They lay down an hour ago.",
+          "I left the herd in the hollow. They will keep, and so will I.",
+          "You ride in this? I would not send a dog."
+        ],
+        "came": [
+          "Up from the low pastures, on foot, behind forty tails.",
+          "From the market. Sold well, walked badly."
+        ]
+      },
+      {
+        "name": "pilgrim",
+        "title": "A pilgrim",
+        "role": "commoner",
+        "does": "idle_look",
+        "greets": [
+          "A roof is a prayer somebody finished. Sit down.",
+          "I have walked eleven days, and nine of them were wet.",
+          "There is always one more under a roof than one thinks. Be welcome."
+        ],
+        "came": [
+          "From shrine to shrine. This is no shrine, but it is dry.",
+          "From my own door, eleven days back. I no longer count the hills."
+        ]
+      },
+      {
+        "name": "charcoal burner",
+        "title": "A charcoal burner",
+        "role": "labourer",
+        "does": "idle_look",
+        "greets": [
+          "My clamps can look after themselves in this. I cannot.",
+          "Do not mind the black. It does not come off, wet or dry.",
+          "Quiet. One hears the drops change before it turns."
+        ],
+        "came": [
+          "Out of the wood. Three clamps lit, and now this.",
+          "From the clearings. Nobody passes there but owls."
+        ]
+      },
+      {
+        "name": "messenger",
+        "title": "A messenger",
+        "role": "commoner",
+        "does": "idle_look",
+        "greets": [
+          "An hour, no more. The letter is dry, and that is what counts.",
+          "If anybody asks, I was never standing still.",
+          "Good, somebody else who is not mad enough to go on."
+        ],
+        "came": [
+          "From one lord to another. They never write in fair weather.",
+          "Straight along the road, since before light."
+        ]
+      }
+    ]
   }
 }

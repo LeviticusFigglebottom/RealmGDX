@@ -13,11 +13,14 @@ extends RefCounted
 const PART := "evening"
 const NODE := "InnPeople"
 const LOOK_S := 0.4
+const SEATED_DEG := 30.0            # so far from the middle of his view a neighbour may be to be meant before the table he sits at
 
 var room := {}                     # the inn he is near, in the world (InnRoom.world_of), {} until it is read
 var seated := {}                   # who is drawn or counted in it now: key -> {pos, yaw, sit, name}
 var last_said := ""                # the last words over the page (tests)
 var _rooms := {}                   # building id -> the room, once read
+var _sit_in := ""                 # the house he means to sit down in, while its room is being read
+var _sit_from := Vector3.INF
 var _room_of := ""
 var _task := -1
 var _made := {}
@@ -60,10 +63,26 @@ static func _building(tw: SettlementCrowd.Town, id: String) -> Dictionary:
 	return {}
 
 
-## Whether `biz` is the house where its place sits of an evening.
+## The houses where a place sits of an evening, by building id: a village's one inn, a town's inn and the taverns of its quarters (CityDay).
+static func taps_of(tw: SettlementCrowd.Town) -> Array:
+	var h: Array = tw.ctx.get("houses", [])
+	return h if not h.is_empty() else [VillageDay.tap_of(tw.cast)]
+
+
+## Whether `biz` is one of them.
 static func is_tap(lv: Node, biz: Dictionary) -> bool:
 	var tw := _town(lv, String(biz.get("sid", "")))
-	return tw != null and String(biz.get("building_id", "")) != "" and VillageDay.tap_of(tw.cast) == String(biz["building_id"])
+	return tw != null and String(biz.get("building_id", "")) != "" and String(biz["building_id"]) in taps_of(tw)
+
+
+## Whether `a` is in the house `bid` now, as a guest or as its keeper.
+static func _in_house(a: SettlementCrowd.Agent, bid: String) -> bool:
+	return a.phase == SettlementCrowd.PH_INDOORS and (a.place_kind in [CityDay.INN, "inside"] or String(a.r.get("role", "")) == "innkeep") and String((a.spots[a.entry] as Dictionary)["anchor"]) == "b:" + bid
+
+
+## Whether they keep it.
+static func _keeps(a: SettlementCrowd.Agent, bid: String) -> bool:
+	return String(a.r.get("role", "")) == "innkeep" or CityDay.work_of(a.r, a.town.ctx) == bid
 
 
 static func _evening(lv: Node) -> bool:
@@ -71,15 +90,22 @@ static func _evening(lv: Node) -> bool:
 	return h >= TavernEvening.num("from") and h < TavernEvening.num("until")
 
 
-## Who sits in the inn of `tw` now: [{key, name, ri, why, age, bold, keeper}], the cast's order; an innkeeper only when nobody else is there.
-static func sitters(tw: SettlementCrowd.Town) -> Array:
+## Who sits in the house `bid` of `tw` now (by default its first): [{key, name, ri, why, age, bold, keeper, quarter}], the cast's order; a keeper
+## only when nobody else is there.
+static func sitters(tw: SettlementCrowd.Town, bid := "") -> Array:
 	var out: Array = []
 	var host := {}
+	if tw != null and bid == "":
+		bid = String(taps_of(tw)[0])
+	var at := {}
+	for b: Dictionary in (tw.rec["buildings"] if tw != null else []):
+		at[String(b["id"])] = b
 	for a: SettlementCrowd.Agent in (tw.agents if tw != null and tw.live else []):
-		if a.phase != SettlementCrowd.PH_INDOORS or a.place_kind != CityDay.INN:
+		if not _in_house(a, bid):
 			continue
-		var keeper := String(a.r.get("role", "")) == "innkeep"
+		var keeper := _keeps(a, bid)
 		var row := {"key": a.key, "name": a.name, "ri": a.ri, "age": a.age, "keeper": keeper,
+			"quarter": CityDay.quarter_of(at.get(CityDay.work_of(a.r, tw.ctx), at.get(String(a.r.get("home", "")), {}))),
 			"why": "keeper" if keeper else TavernEvening.why_of(a.r, CityDay.hours_of_day(a.r, a.ri, tw.ctx, tw.day), tw.ctx, tw.day),
 			"bold": RealmRng.draw_f01(int(tw.ctx.get("seed", 1)), AiData.key_id(a.key), RealmRng.STREAM_PLR_GAMBLE, TavernEvening.SALT, 0)}
 		if not keeper:
@@ -114,10 +140,13 @@ func _look(lv: Node) -> void:
 	for tw: SettlementCrowd.Town in (sc.towns if sc != null and at.is_finite() else []):
 		if not tw.live:
 			continue
-		var b1 := _building(tw, VillageDay.tap_of(tw.cast))
-		if not b1.is_empty() and at.distance_to(b1["pos"]) < TavernEvening.num("draw_m"):
-			here = tw
-			b = b1
+		if at.distance_to(tw.rec["pos"]) > float(tw.rec.get("radius", 200.0)) + 40.0:
+			continue
+		for id1: String in taps_of(tw):
+			var b1 := _building(tw, id1)
+			if not b1.is_empty() and at.distance_to(b1["pos"]) < minf(TavernEvening.num("draw_m"), at.distance_to(b["pos"]) if not b.is_empty() else INF):
+				here = tw
+				b = b1
 	if here == null:
 		_clear()
 		return
@@ -130,6 +159,11 @@ func _look(lv: Node) -> void:
 		return
 	room = _rooms[id]
 	_seat(lv, here)
+	if _sit_in != "":
+		var pc := lv.get(&"player_actor") as Node3D
+		if pc != null and pc.global_position.distance_to(_sit_from) < 0.6 and _sit_in == id:
+			_take_seat(pc, id)
+		_sit_in = ""
 
 
 func _read(lv: Node, id: String, b: Dictionary) -> void:
@@ -147,6 +181,7 @@ func _read(lv: Node, id: String, b: Dictionary) -> void:
 	if SettlementDoors.known(part, kit).is_empty():
 		return                               # it has not grown yet: asked again
 	_made = {"id": id, "b": b, "room": {}}
+	TableSets.doc()                          # read here, asked on the worker (InnRoom.measure)
 	var into := _made
 	_task = WorkerThreadPool.add_task(func() -> void: into["room"] = InnRoom.grown(part, kit), false, "the evening house's room")
 
@@ -154,9 +189,11 @@ func _read(lv: Node, id: String, b: Dictionary) -> void:
 ## Everybody keeps the place he has while he stays; who comes takes a free one, benches before standing room.
 func _seat(lv: Node, tw: SettlementCrowd.Town) -> void:
 	var want := {}
-	for a: SettlementCrowd.Agent in tw.agents:
-		if a.phase == SettlementCrowd.PH_INDOORS and a.place_kind == CityDay.INN and want.size() < int(TavernEvening.num("drawn")):
-			want[a.key] = a
+	var most := int(TavernEvening.num("drawn_town" if CityDay.has_day(tw.rec) else "drawn"))
+	for keepers: bool in [true, false]:                       # the keeper is never the one there is no room for
+		for a: SettlementCrowd.Agent in tw.agents:
+			if want.size() < most and _in_house(a, _room_of) and _keeps(a, _room_of) == keepers:
+				want[a.key] = a
 	for key: String in seated.keys():
 		if not want.has(key):
 			seated.erase(key)
@@ -171,7 +208,7 @@ func _seat(lv: Node, tw: SettlementCrowd.Town) -> void:
 		if seated.has(key2):
 			continue
 		var a2: SettlementCrowd.Agent = want[key2]
-		var keeper := String(a2.r.get("role", "")) == "innkeep"
+		var keeper := _keeps(a2, _room_of)
 		var place := ""
 		var p := {}
 		for i in (0 if keeper else maxi(0, seats.size() - 1)):           # one seat is left for him who comes in
@@ -187,7 +224,8 @@ func _seat(lv: Node, tw: SettlementCrowd.Town) -> void:
 			continue
 		taken[place] = true
 		var sit := place.begins_with("s")
-		var pos := Vector3((p["at"] as Vector3).x, float(room["floor"]), (p["at"] as Vector3).z)
+		var up := maxf(0.0, float(p["h"]) - InnRoom.POSE_SEAT_M) if sit else 0.0      # on the bench, not in it
+		var pos := Vector3((p["at"] as Vector3).x, float(room["floor"]) + up, (p["at"] as Vector3).z)
 		seated[key2] = {"place": place, "pos": pos, "yaw": float(p["yaw"]), "sit": sit, "name": a2.name}
 		if StandIns.shown():
 			if _people == null or not is_instance_valid(_people):
@@ -235,7 +273,8 @@ func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
 		if _evening(lv):
 			var t := _table()
 			if t.is_finite() and Vector2(t.x - pos.x, t.z - pos.z).length() <= TavernEvening.num("sit_m"):
-				out.append({"id": "table", "pos": t, "reach": TavernEvening.num("sit_m"), "bias_deg": 20.0})
+				var me := lv.get(&"player_actor") as Node      # who sits at it already means the neighbour he looks at, and else the table
+				out.append({"id": "table", "pos": t, "reach": TavernEvening.num("sit_m"), "bias_deg": -SEATED_DEG if me != null and me.has_method(&"on_seat") and me.call(&"on_seat") else 20.0})
 	var g := _waiting(lv)
 	if not g.is_empty() and Vector2(g["at"].x - pos.x, g["at"].y - pos.z).length() <= 2.6:
 		out.append({"id": "guide", "pos": Vector3(g["at"].x, pos.y, g["at"].y), "reach": 2.6, "bias_deg": 120.0})      # before the door he stands at: one word, and the door is free again
@@ -271,6 +310,7 @@ func part_open(tl: Object, lv: Node, id: String) -> void:
 			if extra_choices(tl, lv, b, (tl as TownLife).state_of(lv, b)).is_empty():
 				(tl as TownLife).open_card(lv, b)          # shut, or he is not served here: the house says so itself
 			else:
+				_take_seat(lv.get(&"player_actor") as Node3D, _room_of)
 				_page(tl as TownLife, lv, b, "")
 			return
 
@@ -280,7 +320,7 @@ func part_open(tl: Object, lv: Node, id: String) -> void:
 func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Array:
 	if not _evening(lv) or not is_tap(lv, biz) or not (tl as TownLife).is_open_now(lv, biz) or (tl as TownLife).banned(st) or (tl as TownLife).manner_of(lv, biz) == "refuse":
 		return []
-	var who := sitters(_town(lv, String(biz["sid"])))
+	var who := sitters(_town(lv, String(biz["sid"])), String(biz["building_id"]))
 	var text := TavernEvening.word("row_none") if who.is_empty() else (TavernEvening.word("row_one", {"who": who[0]["name"]}) if who.size() == 1 else TavernEvening.word("row", {"n": who.size()}))
 	return [{"id": PART + ":sit", "text": text, "enabled": true, "hint": TavernEvening.word("row_hint")}]
 
@@ -295,6 +335,21 @@ static func door_rows(host: Node, building: String) -> Array:
 	var h: TownEvening = tl.handlers.get(PART, null)
 	var out: Array = h.extra_choices(tl, host, biz, tl.state_of(host, biz)) if h != null else []
 	return out + [_choice("counter", TavernEvening.word("counter", {"house": biz["name"]}), TavernEvening.word("counter_hint"))]
+
+
+## The page of its beds, where that house lets them itself (TownLife `beds`): one price for a bed, whichever card he came by. False where
+## it lets none.
+static func has_beds(host: Node, building: String) -> bool:
+	var tl := _life(host)
+	var biz := _business(tl, host, building)
+	return not biz.is_empty() and TownLife.planted != "two_prices" and not tl._beds(host, biz, tl.state_of(host, biz), tl.crises_at(host, String(biz["sid"]))).is_empty()
+
+
+static func beds_from_door(host: Node, building: String) -> void:
+	var tl := _life(host)
+	tl.open_card(host, _business(tl, host, building))
+	if tl.last_card["choices"].any(func(c: Dictionary) -> bool: return String(c["id"]) == "beds" and bool(c["enabled"])):
+		tl.choose(host, "beds")                    # else its first page says why there is none
 
 
 static func from_door(host: Node, building: String, id: String) -> void:
@@ -338,11 +393,21 @@ static func _choice(id: String, text: String, hint := "", on := true) -> Diction
 	return {"id": PART + ":" + id, "text": text, "enabled": on, "hint": hint}
 
 
+## The cheapest bed that is still free (cloud W: it was the first of the house's list, a private room, so that one with ten coppers was sent away
+## from a house that had a loft for ten); whoever wants a better one asks at the counter.
 static func _bed_row(tl: TownLife, lv: Node, biz: Dictionary) -> Dictionary:
-	for r: Dictionary in TownModel.rows_of(biz, tl.crises_at(lv, String(biz["sid"]))):
-		if TownModel.sleeps(r.get("use", {})):
-			return r
-	return {}
+	var crises: Array = tl.crises_at(lv, String(biz["sid"]))
+	var st := tl.state_of(lv, biz)
+	var best := {}
+	var least := 0
+	for r: Dictionary in TownModel.rows_of(biz, crises):
+		if not TownModel.sleeps(r.get("use", {})) or int((st["stock"] as Dictionary).get(String(r["id"]), 0)) <= 0:
+			continue
+		var price := tl.row_price(lv, biz, r, crises, int(st.get("friend", 0)), [])
+		if best.is_empty() or price < least:
+			best = r
+			least = price
+	return best
 
 
 func _stake(biz: Dictionary) -> int:
@@ -356,17 +421,22 @@ func _page(tl: TownLife, lv: Node, biz: Dictionary, said: String) -> void:
 	rec["sat"] = true
 	last_said = said
 	var tw := _town(lv, String(biz["sid"]))
-	var who := sitters(tw)
+	var who := sitters(tw, String(biz["building_id"]))
 	var h := TownLife.hour_of(lv)
 	var u := int(rec["night"])
 	var keeper := _first(String(biz["keeper"]))
 	var body := said
 	if said == "":
 		var fete := tw != null and bool(tw.day.get("feast", false)) and h < 22.0 and String(tw.day.get("feast_name", "")) != ""
-		var lines := PackedStringArray([TavernEvening.word("body_feast", {"keeper": keeper, "feast": tw.day["feast_name"]}) if fete else TavernEvening.word("body_none" if who.is_empty() or bool(who[0]["keeper"]) else ("body_early" if h < 19.0 else ("body_late" if h >= 21.0 else "body")), {"keeper": keeper})])
-		for i in mini(who.size(), 4):
+		var bell := maxi(int(tw.day.get("curfew_from", -1)), int(tw.day.get("law_from", -1))) if tw != null else -1
+		var alone := who.is_empty() or bool(who[0]["keeper"])
+		var rung := bell >= 0 and h >= float(bell) - (1.0 if alone else 0.0) and not fete
+		var lines := PackedStringArray([TavernEvening.word("body_feast", {"keeper": keeper, "feast": tw.day["feast_name"]}) if fete else TavernEvening.word("body_bell" if alone else "body_stay", {"keeper": keeper, "clock": ValleyRest.clock_text(bell * 60)}) if rung else TavernEvening.word("body_none" if who.is_empty() or bool(who[0]["keeper"]) else ("body_early" if h < 19.0 else ("body_late" if h >= 21.0 else "body")), {"keeper": keeper})])
+		var from := quarters(tw, who, u)
+		lines.append_array(PackedStringArray(from))
+		for i in mini(who.size(), 4 if from.is_empty() else 2):
 			lines.append(TavernEvening.line("why", String(who[i]["why"]), u + AiData.key_id(String(who[i]["key"])), {"who": who[i]["name"]}))
-		if who.size() > 4:
+		if who.size() > 4 and from.is_empty():
 			lines.append(TavernEvening.word("more", {"n": who.size() - 4}))
 		body = "\n".join(lines)
 	var money := String(TownCatalog.top().get("money_word", ""))
@@ -410,6 +480,41 @@ func _page(tl: TownLife, lv: Node, biz: Dictionary, said: String) -> void:
 			{"k": TavernEvening.word("fact_money"), "v": "%d %s" % [purse, money]}], "choices": choices, "show_hints": true})
 
 
+## A town's evening by its quarters: who has come from which, the fullest first, and what brings them today. [] where a place has none.
+static func quarters(tw: SettlementCrowd.Town, who: Array, u: int) -> Array:
+	var by := {}
+	for s: Dictionary in who:
+		if String(s["quarter"]) != "" and not bool(s["keeper"]):
+			(by.get_or_add(String(s["quarter"]), []) as Array).append(s)
+	var order: Array = by.keys()
+	order.sort_custom(func(a: String, b: String) -> bool: return (by[a] as Array).size() > (by[b] as Array).size() or ((by[a] as Array).size() == (by[b] as Array).size() and a < b))
+	var out: Array = []
+	for q: String in order.slice(0, 3):
+		var row: Dictionary = (TavernEvening.doc()["quarters"] as Dictionary).get(q, {})
+		if row.is_empty():
+			continue
+		var l: Array = by[q]
+		var names := ", ".join(PackedStringArray(l.slice(0, 2).map(func(s2: Dictionary) -> String: return String(s2["name"]))))
+		out.append("%s %s" % [TavernEvening.word("from_many" if l.size() > 2 else ("from_two" if l.size() == 2 else "from_one"), {"names": names, "quarter": row["name"], "n": l.size() - 2}),
+			TavernEvening.today_of(row, truths(tw, q), u)])
+	return out
+
+
+## What is so in the quarter `q` of a town today, for the words: "market", "rest", "feast", "fire" (a house of it burns), "curfew", and its crises.
+static func truths(tw: SettlementCrowd.Town, q: String) -> Array:
+	var out: Array = []
+	for k: String in ["market", "rest", "feast"]:
+		if bool(tw.day.get(k, false)):
+			out.append(k)
+	if int(tw.day.get("curfew_from", -1)) >= 0:
+		out.append("curfew")
+	if String(tw.day.get("fire_at", "")) != "" and CityDay.quarter_of(_building(tw, String(tw.day["fire_at"]))) == q:
+		out.append("fire")
+	for c: Variant in tw.day.get("crises", []):
+		out.append("crisis_" + String(c))
+	return out
+
+
 static func _voice(who: Array, u: int) -> Dictionary:
 	return who[posmod(u * 7 + 3, who.size())]
 
@@ -425,7 +530,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var t := tl as TownLife
 	var rec := _rec(lv)
 	var tw := _town(lv, String(biz["sid"]))
-	var who := sitters(tw)
+	var who := sitters(tw, String(biz["building_id"]))
 	var out := {"ok": true, "text": "", "what": id.get_slice(":", 1)}
 	match out["what"]:
 		"sit":
@@ -492,6 +597,24 @@ func _go_in(lv: Node, biz: Dictionary, tw: SettlementCrowd.Town) -> void:
 		return
 	if (pc.global_position - (dr["door"] as Vector3)).dot(dr["out_dir"]) > -0.1:
 		HomeVisits.set_down(lv, dr["door"], dr["out_dir"], true)
+	_take_seat(pc, String(biz["building_id"]))
+
+
+## He sits down on the bench that is left for him (RigActor.take_seat, the motion lane's BenchSeat); any step and he is on his feet. In a house
+## without a bench he stands by the table.
+## A room that is still being read is waited for, as long as he stays where he came in (_look).
+func _take_seat(pc: Node3D, bid: String) -> void:
+	_sit_in = ""
+	if pc != null and (_room_of != bid or room.is_empty()):
+		_sit_in = bid
+		_sit_from = pc.global_position
+		return
+	var seats: Array = room.get("seats", [])
+	if pc == null or seats.is_empty() or not pc.has_method(&"take_seat"):
+		return
+	var s: Dictionary = seats[seats.size() - 1]
+	var up := float(s["h"]) - InnRoom.BENCH_M              # he sits as on a bench of that height
+	pc.call(&"take_seat", Vector3((s["at"] as Vector3).x, float(room["floor"]) + up, (s["at"] as Vector3).z), float(s["yaw"]))
 
 
 # ------------------------------------------------------------------ how the day went
@@ -534,8 +657,30 @@ func told(tl: TownLife, lv: Node, biz: Dictionary, tw: SettlementCrowd.Town, who
 	var carry: Dictionary = TownBoard.trade_of(tl, lv, sid).get("carry", {})
 	if not carry.is_empty():
 		add.call("price", ["stall", "work"], carry)
+	out.append_array(_works(tl, lv, biz, tw, who, night, out.size()))
 	if out.is_empty():
 		add.call("quiet", ["old"], {})
+	return out
+
+
+## Each quarter at the table tells what went on in it: how many of its houses were open today, and two of them by name.
+func _works(tl: TownLife, lv: Node, biz: Dictionary, tw: SettlementCrowd.Town, who: Array, night: int, n: int) -> Array:
+	var out: Array = []
+	var seen := {}
+	for s: Dictionary in who:
+		var q := String(s["quarter"])
+		if q == "" or seen.has(q) or bool(s["keeper"]) or out.size() >= 2:
+			continue
+		seen[q] = true
+		var open: Array = []
+		for b: Dictionary in tl.businesses(lv):
+			if String(b["sid"]) == String(biz["sid"]) and String(b["bid"]) != String(biz["bid"]) and CityDay.quarter_of(_building(tw, String(b["building_id"]))) == q \
+					and CityDay.is_open(tw.ctx, tw.day, String(b["building_id"]), 11):
+				open.append(String(b["name"]))
+		if open.size() >= 2:
+			var i := posmod(night, open.size())
+			out.append({"id": "works_" + q, "text": TavernEvening.line("day", "works", night + n + out.size(), {"who": s["name"], "n": open.size(), "quarter": ((TavernEvening.doc()["quarters"] as Dictionary).get(q, {}) as Dictionary).get("name", ""),
+				"house": open[i], "other": open[(i + 1) % open.size()]})})
 	return out
 
 
@@ -544,7 +689,7 @@ var _told: Array = []
 
 
 func _next_told(tl: TownLife, lv: Node, biz: Dictionary, tw: SettlementCrowd.Town, who: Array, rec: Dictionary) -> Dictionary:
-	var key := "%s|%d|%s" % [biz["sid"], int(rec["night"]), str(who.map(func(s: Dictionary) -> String: return String(s["key"])))]
+	var key := "%s|%d|%s" % [biz["bid"], int(rec["night"]), str(who.map(func(s: Dictionary) -> String: return String(s["key"])))]
 	if key != _told_key:                     # prices are asked of every place once an evening, not with each word
 		_told_key = key
 		_told = told(tl, lv, biz, tw, who, int(rec["night"]))
@@ -632,7 +777,7 @@ func _tell_road(tl: TownLife, lv: Node, biz: Dictionary, tw: SettlementCrowd.Tow
 		mk.mark(slot, {"id": PART + ":" + String(r["id"]), "kind": "rumour", "pos": Vector3(pos.x, 0.0, pos.y), "words": "%s: %s" % [place, String(args.get("breath", args.get("when", "")))],
 			"source": String(teller["name"]), "truth": "true", "state": "rumoured", "tick": ValleyRumours._tick(lv)})
 	if place != "" and not bool(teller["keeper"]) and pos.is_finite() and pos.distance_to(tw.rec["pos"]) < TavernEvening.num("guide_far_m") and String(teller["age"]) != "elder":
-		rec["offer"] = {"key": teller["key"], "name": teller["name"], "place": place, "pos": [roundi(pos.x), roundi(pos.y)]}
+		rec["offer"] = {"house": String(biz["building_id"]), "key": teller["key"], "name": teller["name"], "place": place, "pos": [roundi(pos.x), roundi(pos.y)]}
 	return {"ok": true, "text": TavernEvening.line("road", String(r["kind"]), int(rec["night"]), args), "kind": r["kind"], "place": place, "pos": pos}
 
 
@@ -668,7 +813,7 @@ func _keep_word(lv: Node) -> void:
 		and not (int(g["day"]) == today and TownLife.hour_of(lv) >= TavernEvening.num("guide_until"))
 	for tw: SettlementCrowd.Town in sc.towns:
 		var id := int(tw.rec.get("settlement_id", 0))
-		var tap := VillageDay.tap_of(tw.cast) if on and id == sid else ""
+		var tap := String(g.get("house", VillageDay.tap_of(tw.cast))) if on and id == sid else ""
 		var want := {String(g["key"]): [[int(TavernEvening.num("guide_from")) - 1, int(TavernEvening.num("guide_until")), "queue", tap]]} if tap != "" else {}
 		if tw.asked != want:
 			sc.ask_out(id, want)

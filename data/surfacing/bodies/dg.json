@@ -7,7 +7,7 @@
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "hillfort": {
-   "half": [20.0, 20.0], "height": 11.0, "lay": "open", "ground": "rise", "spot": [0.0, 7.4], "seen": 600.0, "passes": [], "fray": false,
+   "half": [20.0, 20.0], "height": 11.0, "lay": "open", "ground": "rise", "spot": [0.0, 7.4], "seen": 600.0, "relief": 41, "passes": [], "fray": false,
    "people": [
     {"hook": "person:keeper", "look": {"role": "guard", "wealth": "poor"}, "does": "idle_look", "hours": [0.0, 24.0], "states": ["intact", "occupied", "ruined"]},
     {"hook": "person:watch", "look": {"role": "guard", "wealth": "poor"}, "holds": "spear", "does": "idle_look", "hours": [5.0, 21.0], "states": ["intact", "occupied"]}
@@ -41,7 +41,7 @@
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "cliff_dwellings": {
-   "half": [16.0, 11.0], "height": 15.5, "lay": "open", "ground": "cliff", "spot": [0.0, -3.5], "mouth": [0.0, -9.3], "seen": 700.0, "passes": [], "fray": false,
+   "half": [16.0, 11.0], "height": 15.5, "lay": "open", "ground": "cliff", "spot": [0.0, -3.5], "mouth": [0.0, -9.3], "seen": 700.0, "relief": 41, "passes": [], "fray": false,
    "people": [{"hook": "person:lookout", "look": {"role": "bandit"}, "does": "idle_look", "hours": [17.0, 23.0], "states": ["intact", "occupied", "ruined"]}]
   },
   "shipwreck": {
@@ -59,7 +59,7 @@
    ]
   },
   "bandit_camp": {
-   "half": [14.0, 14.5], "height": 13.0, "lay": "level", "ground": "level", "passes": [],
+   "half": [14.0, 14.5], "height": 13.0, "lay": "level", "ground": "level", "relief": 33, "passes": [], "fray": false,
    "spot": [0.0, 7.0], "seen": 380.0, "found": 60.0,
    "people": [
     {"hook": "person:leader", "look": {"role": "guard", "gear_kit": "outlaw", "sex": "m"}, "does": "idle_look", "hours": [7.0, 1.0]},

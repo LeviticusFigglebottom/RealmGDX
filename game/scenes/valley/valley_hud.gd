@@ -411,14 +411,14 @@ func _sync_ambient_visibility() -> void:
 	if _location_banner != null:
 		# The place name and the target bar share one slot; the target wins. In a fight the place name is not
 		# news, and it would sit over the wind-up marker of the enemy in front of a first-person eye.
-		_location_banner.visible = (not hide_talk) and (not _almanac_open) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
+		_location_banner.visible = (not hide_talk) and (not _almanac_open) and _alone_s <= 0.0 and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
 	if awareness_eye != null:
 		# it also stands beside a card that offers a wrong (a stall, the granary): that is when it is wanted most
 		awareness_eye.visible = awareness_eye.on and not _dialogue_open and not is_any_overlay_open() and (not _external_suppressed or awareness_eye.over_card)
 	if _goal_panel != null:
-		_goal_panel.visible = (not hide_talk) and _goal_text != "" and not _goal_on_card
+		_goal_panel.visible = (not hide_talk) and _goal_text != "" and not _goal_on_card and _alone_s <= 0.0
 	if _crosshair != null:
 		_crosshair.visible = (not hide_talk) and _crosshair_style != CROSSHAIR_NONE
 	if _side_mark != null:
@@ -809,6 +809,39 @@ static func corner_ground(box: Container) -> void:
 			wash.draw(box.get_canvas_item(), r.grow_individual(12, 5, 14, 5)))
 
 
+## A dark from the picture's edge that stays as long as something holds it, 0 to 1: the water closing over him
+## (ValleyWater). At 1 only what is right before him is left. Under every HUD piece, takes no input.
+const EDGE_S := 0.7                  # from nothing to all of it, and back
+var _edge := 0.0
+var _edge_want := 0.0
+var _edge_ph := 0.0
+var _edge_rect: TextureRect = null
+
+func _build_edge() -> void:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.22, 0.62, 1.0])
+	g.colors = PackedColorArray([Color(0.01, 0.02, 0.03, 0.0), Color(0.01, 0.02, 0.03, 0.0), Color(0.01, 0.02, 0.03, 0.72), Color(0.01, 0.02, 0.03, 1.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 1.0)
+	tex.width = 256
+	tex.height = 256
+	_edge_rect = TextureRect.new()
+	_edge_rect.name = "WaterEdge"
+	_edge_rect.texture = tex
+	_edge_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_edge_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_edge_rect.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: a dark at the screen's edge, drawn with no input
+	_edge_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_edge_rect)
+	_root.move_child(_edge_rect, _stamina_vignette.get_index())
+
+func hold_edge(k: float) -> void:
+	_edge_want = clampf(k, 0.0, 1.0)
+
+
 func is_stamina_vignette_on() -> bool:
 	return _stamina_vignette != null and _stamina_vignette.visible and _stamina_vignette.modulate.a > 0.01
 
@@ -822,8 +855,16 @@ func _tick_stamina_vignette(step: float) -> void:
 	var k := _stamina_vignette_t / VIGNETTE_S
 	# Quick in (the first fifth), slow out.
 	var a := (1.0 - k) / 0.2 if k > 0.8 else k / 0.8
+	_edge = move_toward(_edge, _edge_want, step / EDGE_S)
+	_edge_ph = fposmod(_edge_ph + step * lerpf(1.1, 1.9, _edge), 1.0)
+	var held := _edge * (1.0 if steady_cues else 0.86 + 0.14 * cos(TAU * _edge_ph))      # it beats, as his blood does
 	_stamina_vignette.modulate.a = clampf(a, 0.0, 1.0) * VIGNETTE_PEAK
 	_stamina_vignette.visible = _stamina_vignette_t > 0.0
+	if _edge > 0.0 and _edge_rect == null:
+		_build_edge()
+	if _edge_rect != null:
+		_edge_rect.visible = _edge > 0.0
+		_edge_rect.modulate.a = held
 
 
 ## The hero's stamina, 0..1, every frame (RigActor vitals; P3: swings, guards and dodges spend it). The groove
@@ -1056,11 +1097,43 @@ static var planted_cut := false      # tests only: what is pushed off the panel 
 var _toasts_waiting: Array[String] = []
 
 
+## One line that has the picture to itself for `secs`: what stood there and what comes meanwhile waits (the other lines in
+## _toasts_waiting, the place's name with its time unspent, the goal's line).
+const ALONE_S := 5.0
+var _alone_s := 0.0
+
+func show_alone(msg: String, secs := ALONE_S) -> void:
+	if _status_toast_panel == null or msg.strip_edges() == "":
+		return
+	if _status_toast_timer > 0.0:
+		for line: String in _status_toast_lbl.text.split("\n"):
+			_toast_waits(line)
+	_status_toast_timer = 0.0
+	_toast_keep_s = 0.0
+	_alone_s = 0.0
+	show_toast(msg, secs)
+	_alone_s = _status_toast_timer
+	_sync_ambient_visibility()
+
+
+## Takes back a line that is no longer so ("Saving ...", once it is saved), for what is said next to stand in its place.
+func drop_toast(msg: String) -> void:
+	if _status_toast_panel == null or _status_toast_timer <= 0.0:
+		return
+	var left := Array(_status_toast_lbl.text.split("\n")).filter(func(l: String) -> bool: return l != msg)
+	_status_toast_lbl.text = "\n".join(PackedStringArray(left))
+	if left.is_empty():
+		_status_toast_timer = 0.0
+
+
 ## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
 func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	if _status_toast_panel == null:
 		return
 	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))   # "[@interact]" in a toast reads as the key or pad button now
+	if _alone_s > 0.0:
+		_toast_waits(text)
+		return
 	toasts_shown += 1
 	var unread := _status_toast_timer > 0.0 and (_toast_dur - _status_toast_timer < TOAST_READ_S or _toast_keep_s > 0.0)
 	if keep:
@@ -1119,6 +1192,7 @@ func _toast_waits(line: String, first := false) -> void:
 ## He has come to another place: what was still to be said of the one before is not said here.
 func toasts_anew() -> void:
 	_toasts_waiting.clear()
+	_alone_s = 0.0
 	_status_toast_timer = 0.0
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = false
@@ -1130,6 +1204,10 @@ func tick_hud_effects(dt: float) -> void:
 	var waits := keep_waits and _toast_keep_s > 0.0          # he is set down and the ground still comes: the place's name is read after that
 	if not waits:
 		_toast_keep_s = maxf(0.0, _toast_keep_s - step)
+	if _alone_s > 0.0 and not waits:
+		_alone_s = maxf(0.0, _alone_s - step)
+		if _alone_s <= 0.0:
+			_sync_ambient_visibility()
 	if _status_toast_timer > 0.0 and not waits:
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
 		if _status_toast_timer <= 0.0 and not _toasts_waiting.is_empty():
@@ -1138,7 +1216,7 @@ func tick_hud_effects(dt: float) -> void:
 			_status_toast_panel.visible = false
 
 	var target_on := _target_timer > 0.0 or _target_locked
-	if _location_timer > 0.0 and _location_banner != null:
+	if _location_timer > 0.0 and _location_banner != null and _alone_s <= 0.0:
 		_location_timer = maxf(0.0, _location_timer - step)
 		if _location_timer <= 0.0:
 			_location_banner.visible = false

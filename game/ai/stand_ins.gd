@@ -51,6 +51,12 @@ func person(id: String, who: Dictionary, at: Vector3, yaw: float, kind: StringNa
 	_people[id] = {"person": p, "pos": at, "yaw": yaw, "kind": kind, "held": held, "rig": null, "look": null, "anim": null, "t": float(sd % 97) * 0.21}
 
 
+## They turn on the spot to `yaw`, in their own time.
+func turn(id: String, yaw: float) -> void:
+	if _people.has(id):
+		_people[id]["yaw_to"] = yaw
+
+
 func drop_person(id: String) -> void:
 	var w: Dictionary = _people.get(id, {})
 	if w.is_empty():
@@ -206,6 +212,9 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 		return
 	var rig := w["rig"] as CrowdRig
 	rig.visible = d <= DRAW_M and bool(w.get("shown", true))
+	if w.has("yaw_to") and absf(angle_difference(float(w["yaw"]), float(w["yaw_to"]))) > 0.01:
+		w["yaw"] = lerp_angle(float(w["yaw"]), float(w["yaw_to"]), minf(1.0, dt * 3.0))
+		rig.rotation.y = float(w["yaw"])
 	w["t"] = float(w["t"]) + dt
 	w["owed"] = float(w.get("owed", 0.0)) + dt
 	if not rig.visible or (d > POSE_FAR_M and _tick % 3 != 0):

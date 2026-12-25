@@ -420,7 +420,7 @@ func _test_hamlet_full_stack_wiring() -> void:
 	_ok(
 		whud != null and whud.player_slot == 0
 		and whud.screens_host != null and whud.screens_host.get_tab_order().size() == 10
-		and whud.calendar_hud != null and String(cal_snap.get("place_name", "")) == String(hd.get("settlement_name")) and String(cal_snap.get("ui_place_text", "")) == String(hd.get("settlement_name"))
+		and whud.calendar_hud != null and String(cal_snap.get("place_name", "")) != "" and String(cal_snap.get("place_name", "")) == String(hd.get("place_name")) and String(cal_snap.get("ui_place_text", "")) == String(hd.get("place_name"))
 		and whud.dev_console != null
 		and whud.is_all_upright()
 		and pmenu != null,

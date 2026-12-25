@@ -15,6 +15,8 @@ const ROAD := 80.0             # metres: nobody settles more than a hundred pace
 const SLOPE := 0.8            # metres: the country lies as nature made it, hardly anywhere level to 0.3 over a whole hamlet
 
 var hm: ValleyHamlet = null
+var wrong_at: Array[String] = []
+var _hit_name := ""
 var houses: Array[Vector2] = []    # the three houses' north-west corners from the hearth (_houses_round)
 
 
@@ -109,13 +111,18 @@ func _spot() -> Vector2:
 		for r in range(0, 48, 6):
 			for k in (1 if r == 0 else 8):
 				var c := (at0 + Vector2.from_angle(TAU * float(k) / 8.0) * float(r)).round()
+				if not _houses_round(c):
+					continue
+				await stand(_v3(c))                          # the trees near him have bodies only when he is there a while
+				await frames(60)
 				if _houses_round(c):
 					return c
 			await process_frame
 	return Vector2.INF
 
 
-## Whether a hearth can stand at `c` with three houses round it; `houses` are their corners from it.
+## Whether a hearth can stand at `c` with three houses round it; `houses` are their corners from it. Six metres apart at
+## least: nearer than snap_m the works set two houses on one level.
 func _houses_round(c: Vector2) -> bool:
 	houses.clear()
 	if ValleyLandscapeBuilder.WORLD_BOUNDS.grow(30.0).has_point(c) or not lv.world.ground_live_at(c.x, c.y) or lv.world.road_edge_at(c.x, c.y) > ROAD:
@@ -128,7 +135,7 @@ func _houses_round(c: Vector2) -> bool:
 		for z in range(-16, 13, 4):
 			var o := Vector2(x, z)
 			var box := Rect2(o, Vector2(4, 4))
-			if box.grow(3.0).has_point(Vector2.ZERO) or houses.any(func(h: Vector2) -> bool: return Rect2(h, Vector2(4, 4)).grow(1.5).intersects(box)):
+			if box.grow(3.0).has_point(Vector2.ZERO) or houses.any(func(h: Vector2) -> bool: return Rect2(h, Vector2(4, 4)).grow(6.0).intersects(box)):
 				continue
 			if lv.world.ground_live_at(c.x + o.x, c.y + o.y) and _free(c + o, 4.0) and stands_level(c + o):
 				houses.append(o)
@@ -159,6 +166,7 @@ func _hit(a: Vector3, b: Vector3) -> int:
 	var q := PhysicsRayQueryParameters3D.create(a, b, 1)
 	q.exclude = [lv.player_actor.get_rid()]
 	var h := lv.world.get_world_3d().direct_space_state.intersect_ray(q)
+	_hit_name = "nothing" if h.is_empty() else "%s at %s" % [(h["collider"] as Node).name, str(h["position"])]
 	if h.is_empty():
 		return 0
 	return int((h["collider"] as Node).get_meta(&"works_id", -1))
@@ -218,15 +226,20 @@ func _missing(kind: String, ask: Callable) -> Variant:
 ## Every house's three whole walls stop one, and its floor is where the land says; the number that do not.
 func _wrong(c: Vector2) -> int:
 	var n := 0
+	wrong_at.clear()
 	for o in houses:
 		var m := c + o + Vector2(2, 2)
 		var y := lv.world.ground_y_at(m.x, m.y)
 		var mid := Vector3(m.x, y + 1.2, m.y)
 		for d: Vector3 in [Vector3(-3, 0, -1), Vector3(3, 0, 1), Vector3(-1, 0, -3)]:
 			var side := Vector3(0.0, 0.0, d.z) if absf(d.x) > 1.5 else Vector3(d.x, 0.0, 0.0)
-			n += int(_hit(mid + side, mid + d) <= 0)
+			if _hit(mid + side, mid + d) <= 0:
+				n += 1
+				wrong_at.append("wall %s of %s: %s" % [str(d), str(o), _hit_name])
 		var fy := _floor_y(m)
-		n += int(is_nan(fy) or absf(fy - y) > 0.03)
+		if is_nan(fy) or absf(fy - y) > 0.03:
+			n += 1
+			wrong_at.append("floor of %s: %.2f, the land %.2f" % [str(o), fy, y])
 	return n
 
 
@@ -362,6 +375,16 @@ func _refused(c: Vector2) -> void:
 	var free2 := _open_lots()
 	ValleyWorks.planted = &""
 	ok("REFUSED", "on no house of any town of the country", homes.size() > 10 and free.is_empty(), free2.is_empty(), "%d houses, %d open: %s" % [homes.size(), free.size(), str(free.slice(0, 4))])
+	var ricks := _open_fields()
+	ValleyWorks.planted = &"any_land"
+	var ricks2 := _open_fields()
+	ValleyWorks.planted = &""
+	ok("REFUSED", "nor where a town's rick or scarecrow stands on its field", ricks.x > 0 and ricks.y == 0, ricks2.y == 0, "%d of %d open" % [ricks.y, ricks.x])
+	var spots := _open_places()
+	ValleyWorks.planted = &"no_places"
+	var spots2 := _open_places()
+	ValleyWorks.planted = &""
+	ok("REFUSED", "nor where a place of the country stands, its body grown or not", spots.x > 5 and spots.y == 0, spots2.y == 0, "%d of %d open (without the rule %d)" % [spots.y, spots.x, spots2.y])
 	homes.sort_custom(func(a: Vector2, b2: Vector2) -> bool: return a.distance_squared_to(c) < b2.distance_squared_to(c))
 	if not homes.is_empty():
 		await arrive(homes[0] + Vector2(0, 9))
@@ -386,6 +409,31 @@ func _open_lots() -> Array[String]:
 	return free
 
 
+## What the towns set out on their fields: how many, and into how many of them one could build.
+func _open_fields() -> Vector2i:
+	var n := Vector2i.ZERO
+	for st: Dictionary in lv.world.region.design.sites:
+		if (st.get("half", Vector2(4.0, 4.0)) as Vector2).length() < 1.0:
+			for part: Dictionary in st.get("parts", []):
+				n += Vector2i(1, int(w.land_why(slot, part["pos"]) == ""))
+	return n
+
+
+## The country's places with a body: how many, and into the middle of how many of them one could build.
+func _open_places() -> Vector2i:
+	var n := Vector2i.ZERO
+	var places := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	for r: Dictionary in places.bodies.rows.values():
+		var lie: Dictionary = r.get("lie", {})
+		if not lie.has("mid"):
+			continue
+		w._keep_at = Vector2(INF, INF)
+		w._gather_keep(lie["mid"])
+		n += Vector2i(1, int(w.land_why(slot, lie["mid"]) == ""))
+	w._keep_at = Vector2(INF, INF)
+	return n
+
+
 func _press_card(id: String) -> bool:
 	var i := hm.choice_index(id)
 	var b := hm.card().choice_button_at(i) if i >= 0 else null
@@ -404,10 +452,31 @@ func _open_hearth(c: Vector2, off := 1.6) -> bool:
 	return hm.card_open()
 
 
+## Waits until nobody stands where the house at `o` goes up (deer and travellers pass through a wood), ten seconds at most,
+## and says who it was.
+func _wait_clear(o: Vector3) -> void:
+	lv.player_actor.global_position = o + Vector3(2.0, 0.05, 7.5)
+	await frames(20)
+	for i in 20:
+		var q := PhysicsShapeQueryParameters3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(4.6, 2.0, 4.6)
+		q.shape = box
+		q.transform.origin = o + Vector3(2.0, 1.5, 2.0)
+		q.collision_mask = 0x7FFFFFFF
+		q.exclude = [lv.player_actor.get_rid()]
+		var there := lv.world.get_world_3d().direct_space_state.intersect_shape(q, 8).filter(func(h: Dictionary) -> bool: return not (h["collider"] as Node).has_meta(&"works_slot") and not ValleyEarth._is_ground(h["collider"]))
+		if there.is_empty():
+			return
+		print("  (info) in the way at %s: %s" % [str(o), str(there.map(func(h: Dictionary) -> String: return "%s (%s, layer %d) at %s" % [(h["collider"] as Node).name, (h["collider"] as Node).get_class(), h["collider"].get(&"collision_layer"), str((h["collider"] as Node3D).global_position)]))])
+		await frames(30)
+
+
 func _place(c: Vector2) -> void:
 	var up := put("hearth", _v3(c), 0) != 0
 	for i in houses.size():
 		var o := _v3(c + houses[i])
+		await _wait_clear(o)
 		up = up and raise(o) and put("bed", o + Vector3(1.0, 0, 1.0), 0) != 0
 		if i == 1:
 			hm._kept_slot = -1
@@ -534,6 +603,12 @@ func _away(c: Vector2) -> void:
 	await frames(40)
 	var here := lv.player_actor.global_position
 	ok("AWAY", "back again he stands on his own floor", back and not lv.world.is_held(lv.player_actor) and _on_floor(here, m, 0.5), _on_floor(here + Vector3(0, 0.5, 0), m, 0.5), "%.2f m off" % (here.y - lv.world.ground_y_at(m.x, m.y)))
+	var t0 := Time.get_ticks_msec()                 # a house across a block's border: that block's ground comes a moment after his own
+	var all_live := await wait_for(func() -> bool: return houses.all(func(o: Vector2) -> bool: return lv.world.ground_live_at(c.x + o.x + 2.0, c.y + o.y + 2.0)), 30.0)
+	await frames(4)
+	print("  (info) the ground under all three houses is back after %d ms more (%s)" % [Time.get_ticks_msec() - t0, all_live])
+	if _wrong(c) > 0:
+		print("  (info) %s" % str(wrong_at))
 	ok("AWAY", "every wall and floor is where it was", _wrong(c) == 0, (await _without_bodies(_wrong.bind(c))) == 0, "%d wrong" % _wrong(c))
 	ok("AWAY", "and the hearth is the place's", _spot_kept(c), _spot_kept(c + Vector2(5, 0)))
 
@@ -553,7 +628,9 @@ func _save(c: Vector2) -> void:
 		ok("SAVE", "Save, title, Continue", false, false)
 		return
 	await wait_for(func() -> bool: return not lv.world.is_held(lv.player_actor), 150.0)
+	var all_live := await wait_for(func() -> bool: return houses.all(func(o: Vector2) -> bool: return lv.world.ground_live_at(c.x + o.x + 2.0, c.y + o.y + 2.0)), 30.0)      # as in AWAY
 	await frames(60)
+	print("  (info) the ground under all three houses is back: %s; %s" % [all_live, str(wrong_at) if _wrong(c) > 0 else "nothing wrong"])
 	var at := lv.player_actor.global_position
 	ok("SAVE", "Continue sets him down in the house he saved in", not lv.world.is_held(lv.player_actor) and _on_floor(at, m, 1.0), _on_floor(at + Vector3(0, 0.5, 0), m, 1.0), str(at))
 	ok("SAVE", "the same pieces stand", _records() == was and w.buildings(slot).size() == 3 and _wrong(c) == 0, (await _without_bodies(_wrong.bind(c))) == 0, "%d wrong" % _wrong(c))

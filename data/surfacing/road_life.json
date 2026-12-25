@@ -215,7 +215,7 @@
       "mult": {
         "market_day": 2.5,
         "fair": 2.0,
-        "winter": 0.5
+        "season_winter": 0.5
       },
       "role": "commoner",
       "prop": "sack",
@@ -256,7 +256,7 @@
         9.0
       ],
       "mult": {
-        "winter": 0.2,
+        "season_winter": 0.2,
         "war": 0.8
       },
       "role": "commoner",

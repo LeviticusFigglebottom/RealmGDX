@@ -2,7 +2,7 @@
 
 ## State (2026-12-25, `claude/cloud-x-roles7` on Z's batch 7)
 
-**The gate: 20 of its 40 places whole, every service used.** The first ten (one of each people: seeds 5, 6, 7 and seed 8's first) before the join; the second
+**The gate is done: all its places whole, every service used** (seeds 5 to 19; the last 21 on batch 9, 25 December). The first ten (one of each people: seeds 5, 6, 7 and seed 8's first) before the join; the second
 ten on batch 5 and batch 7: Gwyniford (hearthfolk, town) and Yrumund (fjordfolk, village) of seed 9, and:
 
 | Seed | Place | People | Tier | healer | watch | gaol | court | stable | homes | river | witness |
@@ -16,7 +16,34 @@ ten on batch 5 and batch 7: Gwyniford (hearthfolk, town) and Yrumund (fjordfolk,
 | 11 | Beliawyn settlement_hamlet_3 | hedgefolk | town | The Hospice of the Open Hand, healed | The Crow's Perch | The Debtors' Hole, served | Bramble's Bench, plea heard | The Hay and Halter, in and out | bought, slept in | - | 2 of 6 say so |
 | 12 | Yraholt settlement_hamlet_1 | forgefolk | village | The Green Jar, healed | Wynn's Tower | Korrim's Lockhouse, served | Wynn's Tower, plea heard | The Horseshoe Yard, in and out | bought, slept in | - | 2 of 8 say so |
 
-Parts 3 and 4 of `GATE_PART` (the last twenty) have not been run.
+**Seeds 13 to 19:**
+
+| Seed | Place | People | Tier | healer | watch | gaol | court | stable | homes | river | witness |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 13 | Osustead settlement_hamlet_1 | hearthfolk | village | The Sign of the Unicorn's Horn, healed | Wat's Tower | The Stone Jug, served | Wat's Tower, plea heard | Piers's Stables, in and out | bought, slept in | - | 1 of 1 say so |
+| 13 | Alistead settlement_hamlet_2 | fjordfolk | town | The Hospital of Alistead, healed | The Long Watch | The Alistead Clink, served | The Alistead Assize, plea heard | Juta's Stables, in and out | bought, slept in | - | 2 of 7 say so |
+| 13 | Osundor settlement_hamlet_3 | imperial | village | Katla's Physic, healed | The Long Watch | The Osundor Clink, served | The Long Watch, plea heard | Quintus's Livery, in and out | bought, slept in | - | 2 of 2 say so |
+| 14 | Variador settlement_hamlet_1 | clanfolk | town | The House of Mercy, healed | Catriona's Tower | The Keys of Variador, served | The Scales House, plea heard | The Hay and Halter, in and out | bought, slept in | - | 2 of 7 say so |
+| 14 | Gwyniagard settlement_hamlet_2 | fenfolk | village | The Green Jar, healed | The Gwyniagard Lookout | The Debtors' Hole, served | The Gwyniagard Lookout, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 2 say so |
+| 14 | Gwynarbrook settlement_hamlet_3 | wellfolk | town | The Hospice of the Open Hand, healed | Basesh's Tower | The Gwynarbrook Clink, served | Yasira's Bench, plea heard | Shira's Livery, in and out | bought, slept in | - | 2 of 9 say so |
+| 15 | Galimar settlement_hamlet_1 | steppe_riders | village | The Green Jar, healed | The Long Watch | The Keys of Galimar, served | The Long Watch, plea heard | The Horseshoe Yard, in and out | bought, slept in | - | 2 of 2 say so |
+| 15 | Evamere settlement_hamlet_2 | canopy_kin | town | Bertha's Infirmary, healed | Waloki's Tower | Pani's Lockhouse, served | The Evamere Assize, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 3 say so |
+| 15 | Yruwyn settlement_hamlet_3 | hedgefolk | village | The Green Jar, healed | The Crow's Perch | Merry's Lockhouse, served | The Crow's Perch, plea heard | Cobina's Livery, in and out | bought, slept in | - | 2 of 3 say so |
+| 16 | Lorarmere settlement_hamlet_1 | forgefolk | town | The Hospice of the Open Hand, healed | Heskdis's Tower | The Lorarmere Clink, served | The Lorarmere Assize, plea heard | The Painted Mare, in and out | bought, slept in | - | 2 of 9 say so |
+| 16 | Bramarven settlement_hamlet_2 | hearthfolk | town | The Sign of the Unicorn's Horn, healed | The Long Watch | The Bramarven Clink, served | The Bramarven Court of Pie-Powder, plea heard | The Horseshoe Yard, in and out | bought, slept in | - | 2 of 8 say so |
+| 16 | Selador settlement_hamlet_3 | fjordfolk | village | The Sign of the Unicorn's Horn, healed | The Selador Lookout | The Selador Clink, served | The Selador Lookout, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 2 say so |
+| 17 | Lororwyn settlement_hamlet_1 | imperial | town | The Long Ward, healed | Suetilia's Tower | The Keys of Lororwyn, served | The Lororwyn Assize, plea heard | The Painted Mare, in and out | bought, slept in | - | 2 of 8 say so |
+| 17 | Wilethas settlement_hamlet_2 | clanfolk | village | The Willow Leaf, healed | The Wilethas Lookout | The Stone Jug, served | The Wilethas Lookout, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 3 say so |
+| 17 | Osunstead settlement_hamlet_3 | fenfolk | town | Aarven's Physic, healed | The Brazier Tower | Wieke's Lockhouse, served | The Hall of Pleas, plea heard | Douwt's Stables, in and out | bought, slept in | - | 2 of 8 say so |
+| 18 | Belormere settlement_hamlet_1 | wellfolk | village | The Mortar and Pestle, healed | The Brazier Tower | Feneth's Lockhouse, served | The Brazier Tower, plea heard | Zayah's Stables, in and out | bought, slept in | - | 2 of 2 say so |
+| 18 | Quenilven settlement_hamlet_2 | steppe_riders | town | The Hospital of Quenilven, healed | The Crow's Perch | Batar's Lockhouse, served | The Hall of Pleas, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 3 say so |
+| 18 | Alimar settlement_hamlet_3 | canopy_kin | village | Odo's Physic, healed | The Crow's Perch | The Stone Jug, served | The Crow's Perch, plea heard | Nuwa's Livery, in and out | bought, slept in | - | 2 of 2 say so |
+| 19 | Osaford settlement_hamlet_1 | hedgefolk | town | Saint Moth's Hospital, healed | Lirrwick's Tower | The Keys of Osaford, served | Lobbette's Bench, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 9 say so |
+| 19 | Torenven settlement_hamlet_2 | forgefolk | village | The Sign of the Unicorn's Horn, healed | Bromgar's Tower | Korost's Lockhouse, served | Bromgar's Tower, plea heard | The Painted Mare, in and out | bought, slept in | - | 2 of 2 say so |
+| 19 | Pellorholt settlement_hamlet_3 | wellfolk | town | The Long Ward, healed | The Crow's Perch | The Pellorholt Clink, served | The Scales House, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 8 say so |
+
+**What they found:** N's horse market stood on the lock-up of Variador, so E in the cell sold horses; and nobody could speak to a keeper at their stall. Both mended.
+In a quiet village one witness is enough for the last column (Osustead).
 
 **What the second ten found:** a watchman who sat indoors and had never been drawn had their body at the map's middle, so the pursuit gave up at once and nobody
 came for the thief (Selomar). In Corathas 124 of 140 people out of sight stood somewhere else than their day has them. `SettlementCrowd.stand` sets them; `LC1b` holds it.

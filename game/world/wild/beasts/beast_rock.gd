@@ -26,6 +26,15 @@ func _green() -> String:
 ## stands out]; a hard one overhangs the soft one under it, and here and there a block has broken out. Its faces are flat and its
 ## edges sharp. `lean`: how much it draws in, metre for metre of height. `dip`: how far the beds fall towards -x. `cut`: (x, z, height)
 ## -> where that corner stands instead (a face someone has cut). Two stacks with the same beds lie as one hill.
+var drawn := 0.0                       # how far a rock's ends draw in for each metre up: a hill, no pile of slabs
+var sunk := NAN                        # the z of a rock's foot: its beds run on from there into the slope behind it, level (NAN: they lie as the land lies)
+
+
+## The ground a rock stands on at `x`, `z`.
+func _foot(x: float, z: float) -> float:
+	return gy(x, z) if is_nan(sunk) else minf(gy(x, z), gy(x, sunk))
+
+
 func stack(ce: Vector2, half: Vector2, yaw: float, beds: Array, salt: int, lean := 0.3, dip := 0.0, cut := Callable(), rag := 0.34, moss := "") -> float:
 	var sides := clampi(int(PI * (half.x + half.y) / 1.05), 7, 36)
 	var lo := -0.45
@@ -72,13 +81,14 @@ func stack(ce: Vector2, half: Vector2, yaw: float, beds: Array, salt: int, lean 
 				var h := VoxelVolume.hash3(i, k * 5 + w, salt + 11)
 				back += 0.05 + 0.13 * h if w == rows.size() - 1 else (h - 0.5) * minf(rag * 0.45, thick * 0.3)
 				var full := ring[i].length()
+				back += drawn * maxf(lo, 0.0) * pow(absf(ring[i].x) / full, 2.0)
 				var q := ce + (ring[i] / full * maxf(full - back, full * 0.16)).rotated(-yaw)
 				if cut.is_valid():
 					q = cut.call(q.x, q.y, (lo + hi) * 0.5)
 				if w == rows.size() - 1:
 					flat.append(q)
 				var fall := dip * q.x + 0.07 * sin(q.x * 0.7 + q.y * 0.4)
-				line.append(on(q.x, q.y, lerpf(lo, hi, up) + (fall if k > 0 or w > 0 else 0.0)))
+				line.append(Vector3(q.x, _foot(q.x, q.y) + lerpf(lo, hi, up) + (fall if k > 0 or w > 0 else 0.0), q.y))
 			course.append(line)
 		var low := course[0]
 		var high := course[course.size() - 1]
@@ -106,6 +116,16 @@ func stack(ce: Vector2, half: Vector2, yaw: float, beds: Array, salt: int, lean 
 		var last := k == beds.size() - 1
 		var turfy := (last and moss != "bare") or (moss != "" and moss != "bare" and VoxelVolume.hash3(k, salt, 31) > 0.45)
 		var ids := Geometry2D.triangulate_polygon(flat)
+		if ids.is_empty():                                         # a rim that crosses itself at a cut: closed from its middle, never left open
+			var m_hi := Vector3.ZERO
+			var m_lo := Vector3.ZERO
+			for i in n:
+				m_hi += high[i] / float(n)
+				m_lo += low[i] / float(n)
+			high.append(m_hi)
+			low.append(m_lo)
+			for i in n:
+				ids.append_array(PackedInt32Array([i, posmod(i + 1, n), n]))
 		for t in range(0, ids.size(), 3):
 			var a := high[ids[t]]
 			var b := high[ids[t + 1]]

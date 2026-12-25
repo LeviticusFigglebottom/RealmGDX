@@ -42,3 +42,8 @@ Also to judge:
 - **Where and when:** The Old Empire, seed 1, Draunbrook (the village by the first road), noon; the board stands at the edge of its square, facing in. Key at it, then "Where do I find...", then a house: the pin on the compass.
 - **The look wanted:** the prompt is met by who walks across the square; eight rows with their hints fit the card without scrolling at 1080 lines; the pin's name is read on the map. Not seen here on any card.
 
+## What a country town is proud of (`PRIDES.md`)
+- **Where and when:** any new journey with the near country, noon, each of its places; `PRIDES.md` has which town of seeds 1 to 3 has what, and how far it stands from the middle of the square. First from the road, where the first houses are passed; then from five metres.
+- **The look wanted:** one asks oneself "what is that?" from the edge of the square and knows it at five metres. The beasts (goat, pig, dog, crow, cock) stand on their steps, straw, stone and perches, not in them and not above them, and move a little. Nothing stands in a door, on a stall or in the way of the carts.
+- **Heard:** the ringing stone, the cracked bell, the chain, the bees and the still have a sound when he does something there; the stone should carry over the square.
+- `game/tests/townlife/pride_look.gd` takes the same four views of each (`--give=` puts any of the 26 on a square).

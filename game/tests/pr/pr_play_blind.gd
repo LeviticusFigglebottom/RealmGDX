@@ -17,6 +17,12 @@ extends SceneTree
 ##
 ## Whoever calls his name in the street is answered, on whatever day it happens.
 ##
+## Where the errand leads to a way down (WaysDown), he speaks with the one who asked on the first evening and goes down on the
+## second day: past whoever sits at the door, in by E, along the passages by held keys (the driver reads the way from the
+## barrow's own paths, as test_wide_country_down does), striking what comes near with the left button, on his own health; he takes up
+## what he was sent for, comes up by the stair, undoes his knot, tells it, and hears what the town says that evening. At most
+## DOWN_S real seconds below; beaten or too late, he tries once more on the third morning.
+##
 ## How his body moved is counted in `how`: "keys" (W held, the camera turned), "step" (walked on by the driver where the keys
 ## stuck at a wall or a crowd), "tp" (set down). He is SET DOWN: before the notice board, a stall or the Flagon's door when he
 ## stands more than 45 m off (the walk was done once already), and back in the market at a road walk's end by night when the
@@ -27,6 +33,7 @@ extends SceneTree
 
 const QP := preload("res://tests/pr/pr_play_hands.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const DOWN_S := 420.0
 const QUESTIONS := ["ruler", "rumours", "town", "work", "prices", "self"]
 
 var opt := {"preset": "old_empire", "tag": "r0", "out": "user://", "seed": "11", "road_s": "200", "days": "3"}
@@ -263,12 +270,12 @@ func read_square(again := false) -> void:
 		show("In the square (%s)" % pr, card_words())
 		for id: String in p.card_ids():
 			var b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", id) as Button
-			if id != "close" and b != null and not b.disabled:
+			if id != "close" and not (again and id == "tie") and b != null and not b.disabled:      # home again he ties no new one
 				var said := b.text
 				if await p.press_card(id):
 					note("act", "", "I chose: " + said)
 					await p.frames(8)
-					show("Then", card_words())
+					show("In the square, then", card_words())
 				break
 		await close()
 
@@ -429,6 +436,8 @@ func _converse(key: String) -> void:
 				said[l] = true
 				fresh.append(l)
 		note("said", nm, ("[I asked: %s] " % q if q != "" else "") + " ".join(PackedStringArray(fresh)))
+		if q == "":
+			_of_my_doing(nm, " ".join(PackedStringArray(fresh)))
 		p.log_row("talk with " + nm, q + " => " + " ".join(PackedStringArray(fresh)).left(500), "click")
 		var next: Button = null
 		for want: String in QUESTIONS:
@@ -445,6 +454,18 @@ func _converse(key: String) -> void:
 		if not ValleyTalk.of(v).is_open():
 			break
 	await close()
+
+
+## What the town says to him, unasked, of what he did or left undone about a way down stands in the paper whatever the draw lets go:
+## a paper whose story has an end must not lose the end by lot. The game's own words, every one of them that he hears.
+func _of_my_doing(who: String, speech: String) -> void:
+	for id: String in WaysDown.state(v.session, v.local_slot).get("jobs", {}):
+		var r := WaysDown.run_of(v.session, v.local_slot, id)
+		var e: Dictionary = (WaysDown.job(id)["ends"] as Dictionary).get(String(r.get("end", "")), {})
+		for l: String in (e.get("town", []) as Array) + ((e.get("next", {}) as Dictionary).get("town", []) as Array):
+			var t := WaysDown.say(v.session, id, l)
+			if speech.contains(t):
+				note("act", "", "%s said, unasked: \"%s\"" % [who, t])
 
 
 func read_pages() -> void:
@@ -551,15 +572,59 @@ func _marks() -> Dictionary:
 var _followed := {}            # mark -> whether he has been there
 
 
+func _is_door(pr: String) -> bool:
+	return ["enter", "go down", "go in", "climb"].any(func(x: String) -> bool: return pr.containsn(x))
+
+
+## Before what stands at `at`: the words the screen has for it ("" = none). `want`: words they must have.
+func _stand_before(at: Vector3, want := "") -> String:
+	await come(at, 1.8)
+	for k in 9:
+		p.look_at(at)
+		await p.frames(4)
+		var pr := p.hud_prompt()
+		if pr != "" and not pr.contains("Flagon") and (want == "" or pr.contains(want)):
+			return pr
+		var a := TAU * k / 8.0
+		await p.walk_keys(at + Vector3(sin(a), 0, cos(a)) * 1.8, 0.5, 2.0)
+	return ""
+
+
+## E, and the card heard out: the first answer that is no "later", until none is left.
+func _hear_out(src: String) -> void:
+	await p.key("E")
+	await p.frames(10)
+	var known: Array = []
+	for _d in 5:
+		var w := card_words()
+		if w.is_empty():
+			break
+		show(src, w.filter(func(t: String) -> bool: return t.length() < 12 or not known.has(t)))
+		known = w
+		var pick := ""
+		var said := ""
+		for id: String in p.card_ids():
+			var b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", id) as Button
+			if pick == "" and b != null and not b.disabled and not id in ["no", "refuse"] and not ["leave", "close", "later", "give_up"].any(func(x: String) -> bool: return id.contains(x)):
+				pick = id
+				said = b.text
+		if pick == "" or not await p.press_card(pick):
+			break
+		note("act", "", "I said: " + said)
+		await p.frames(10)
+	await close()
+
+
 ## What he took on put a mark on his map: he goes there, speaks with whoever stands there and takes the first answer that is
-## no "later"; what that brings on the map he follows too. A way down he stands before and does not enter (one world a run).
-func follow_marks() -> void:
+## no "later"; what that brings on the map he follows too, down under the hills and home again. `asker_only`: no further than to
+## whoever asked (the first evening).
+func follow_marks(asker_only := false) -> void:
 	p.doing = "following the errand's mark"
-	for _k in 4:
+	for _k in 6:
 		var next := ""
 		var marks := _marks()
 		for k: String in _followed:
-			if not _followed[k] and marks.has(k):
+			if not _followed[k] and marks.has(k) and (not asker_only or ValleyWaysDown.of(v).spots(v).any(func(x: Dictionary) -> bool: return _flat(x["pos"], marks[k]) < 2.0)):
 				next = k
 				break
 		if next == "":
@@ -570,49 +635,131 @@ func follow_marks() -> void:
 		if far > 900.0:
 			note("act", "", "The mark (%s) lies %d m off. I did not go." % [next, roundi(far)])
 			continue
+		if _down_on == day and _flat(at, v.world.barrow_pos) < 4.0:
+			continue                                  # the same door by another mark, and he has been
 		if far > 130.0:
 			await p.teleport(at + (v.player_actor.global_position - at).normalized() * 60.0)
-		await come(at, 1.8)
-		var pr := ""
-		for k in 9:
-			p.look_at(at)
-			await p.frames(4)
-			pr = p.hud_prompt()
-			if pr != "" and not pr.contains("Flagon"):
-				break
-			var a := TAU * k / 8.0
-			await p.walk_keys(at + Vector3(sin(a), 0, cos(a)) * 1.8, 0.5, 2.0)
-		if pr == "" or pr.contains("Flagon"):
+		await folk_round(at, 25.0)
+		var pr := await _stand_before(at)
+		if pr == "":
 			note("act", "", "I went to the mark on my map (%s), and there was nothing there for me to do." % next)
 			continue
-		if ["enter", "go down", "go in", "climb"].any(func(x: String) -> bool: return pr.containsn(x)):
+		if _is_door(pr):
 			note("act", "", "I followed the mark on my map (%s) and stood before it: %s" % [next, pr])
-			continue
-		await p.key("E")
-		await p.frames(10)
-		var known: Array = []
-		for _d in 5:
-			var w := card_words()
-			if w.is_empty():
-				break
-			show("At the mark on my map (%s)" % pr, w.filter(func(t: String) -> bool: return t.length() < 12 or not known.has(t)))
-			known = w
-			var pick := ""
-			var said := ""
-			for id: String in p.card_ids():
-				var b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", id) as Button
-				if pick == "" and b != null and not b.disabled and not id in ["no", "refuse"] and not ["leave", "close", "later", "give_up"].any(func(x: String) -> bool: return id.contains(x)):
-					pick = id
-					said = b.text
-			if pick == "" or not await p.press_card(pick):
-				break
-			note("act", "", "I said: " + said)
-			await p.frames(10)
-		await close()
+			if WaysDown.job_state(v.session, v.local_slot, "lamp") == "taken" and _flat(at, v.world.barrow_pos) < 4.0:
+				await go_down()
+		else:
+			await _hear_out("At the mark on my map (%s)" % pr)
 		var now := _marks()
 		for k: String in now:
 			if not marks.has(k) and not _followed.has(k):
 				_followed[k] = false
+
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+var _down_on := -1             # the day he was last under the hills
+var _greeted := {}
+
+
+## Whoever stands about because of what he took on, near `at`: each is heard out, and again when they have something new to say.
+func folk_round(at := Vector3.ZERO, within := 70.0) -> void:
+	for f: Dictionary in ValleyWaysDown.of(v).folk(v):
+		var k := str([f["folk"], WaysDown.folk_body(v.session, v.local_slot, String(f["id"]), String(f["folk"]))])
+		if _greeted.has(k) or _flat(f["pos"], at) > within:
+			continue
+		var pr := await _stand_before(f["pos"], WaysDown.say(v.session, String(f["id"]), String(f["row"]["prompt"])).trim_prefix("[@interact] "))
+		if pr == "":
+			p.log_row("wanted to speak with " + String(f["folk"]), "no words for it, HUD '%s'" % p.hud_prompt())
+			continue
+		_greeted[k] = true
+		await _hear_out("Somebody stood there (%s)" % pr)
+		_greeted[str([f["folk"], WaysDown.folk_body(v.session, v.local_slot, String(f["id"]), String(f["folk"]))])] = true
+
+
+## Down by the door he stands at, to what he was sent for, and up again.
+func go_down() -> void:
+	p.doing = "under the hills"
+	var n0 := p.toasts.size()
+	var t0 := Time.get_ticks_msec()
+	var hp0 := v.player_actor.hp
+	_down_on = day
+	await p.key("E")
+	await p.frames(40)
+	if not v._in_dungeon:
+		note("act", "", "I pressed the key and did not get down.")
+		return
+	note("act", "", "I went down.")
+	for t: Dictionary in p.toasts.slice(n0):
+		note("act", "", "On the screen: \"%s\"" % t.text)
+	p.log_row("down", "", "key")
+	var from := v.world.dungeon_entrance_world()
+	var at := ValleyWaysDown.lamp_pos(v.world)
+	var left := await _by_the_ways(at, 1.4, t0)
+	var pr := p.hud_prompt()
+	if v._in_dungeon and left <= 2.2 and pr != "":
+		n0 = p.toasts.size()
+		await p.key("E")
+		await p.frames(20)
+		note("act", "", "I pressed the key (%s)." % pr)
+		for t: Dictionary in p.toasts.slice(n0):
+			note("act", "", "On the screen: \"%s\"" % t.text)
+	elif v._in_dungeon:
+		note("act", "", "I did not get as far as what I came for, and turned round.")
+	if v._in_dungeon:
+		left = await _by_the_ways(from, 1.0, t0 + 120000)
+		p.look_at(from)
+		await p.frames(4)
+		if left <= 2.0:
+			n0 = p.toasts.size()
+			await p.key("E")
+			await p.frames(40)
+			if not v._in_dungeon:
+				note("act", "", "I came up again. Health %d before, %d after." % [roundi(hp0), roundi(v.player_actor.hp)])
+	if v._in_dungeon:
+		note("fault", "", "I am still below.")
+	p.log_row("up", "below %d s, in dungeon %s" % [(Time.get_ticks_msec() - t0) / 1000, str(v._in_dungeon)], "key")
+	await p.idle(2.5)
+	await close()
+	if not v._in_dungeon and WaysDown.job_state(v.session, v.local_slot, "lamp") == "found":
+		await folk_round(v.world.barrow_pos, 25.0)      # who sat there as he went in sees him come up
+	if bool(TownSights.record(v.session, v.local_slot).get("tied", false)):
+		await read_square(true)
+
+
+## Along the barrow's own ways by held keys, striking what comes near. Metres still to go.
+func _by_the_ways(to: Vector3, stop: float, since: int) -> float:
+	var w := v.world
+	var seq := int(v.get(&"_defeat_seq"))
+	var zero := w.dungeon_world_pos(Vector3.ZERO)
+	while v._in_dungeon and _flat(v.player_actor.global_position, to) > stop and Time.get_ticks_msec() - since < int(DOWN_S * 1000.0):
+		if int(v.get(&"_defeat_seq")) != seq or v.player_actor.downed_t >= 0.0 or v.player_actor.dead:
+			note("act", "", "I was beaten down in the dark.")
+			await p.idle(12.0)
+			break
+		if not p.nearest_foe(3.2).is_empty():
+			var hp0 := v.player_actor.hp
+			var t1 := Time.get_ticks_msec()
+			while not p.nearest_foe(3.4).is_empty() and Time.get_ticks_msec() - t1 < 25000 and v.player_actor.downed_t < 0.0 and int(v.get(&"_defeat_seq")) == seq:
+				p.look_at(p.nearest_foe(3.4)["pos"])
+				await p.click_left(3)
+				await p.frames(8)
+			note("act", "", "I fought below. Health %d before, %d after." % [roundi(hp0), roundi(v.player_actor.hp)])
+			continue
+		var next := to
+		for q: Vector3 in w.dungeon_bestiary.paths.way((v.player_actor.global_position - zero) * 16.0, (to - zero) * 16.0):
+			var at := w.dungeon_world_pos(q + Vector3(0.5, 0.0, 0.5))
+			if _flat(v.player_actor.global_position, at) > 1.6:
+				next = at
+				break
+		await p.walk_keys(next, 0.7, 1.5)
+	return _flat(v.player_actor.global_position, to) if v._in_dungeon else 999.0
+
+
+func _ended_below() -> bool:
+	return WaysDown.state(v.session, v.local_slot).get("jobs", {}).values().any(func(r: Dictionary) -> bool: return String(r["state"]) == "done" and int(r["day"]) == WaysDown.today(v.session))
 
 
 ## The notice said whom to ask and where, and the screen says who asks for him next: he goes there, hears it out and gives the
@@ -706,6 +853,9 @@ func road_walk(which: int, max_s: float, until_min := -1) -> void:
 		p.stop_on_prompt = _out_of_town()
 		var left := await p.walk_keys(to, 3.0, 30.0, true)
 		if _out_of_town() and p.fresh_prompt() != "":
+			if _is_door(p.hud_prompt()):          # a hole in the ground is no errand of the road's
+				p.tried_prompts[p.hud_prompt()] = p.played_min()
+				continue
 			await _meet()
 			continue
 		if v._is_any_modal_open():
@@ -938,6 +1088,7 @@ func _run() -> void:
 	await p.go(Vector3(0, 0, -8), 3.0)
 	await talk_round(2, 60.0)
 	await follow_errand()
+	await follow_marks(true)
 	print("== DAY 1 done %s, wall %d s" % [p.clock_str(), (Time.get_ticks_msec() - wall) / 1000])
 	await bed()
 	# ---- the second
@@ -954,6 +1105,10 @@ func _run() -> void:
 	if took_line != "" and String(due.stage_of(due.run_of(v.local_slot, took_line)).get("hours", "")) == "night":
 		await wait_until(21.3)
 	await p.frames(240)
+	await folk_round()
+	if _ended_below():                     # the evening of the day it ended: what the town makes of it
+		await read_board(false)
+		await talk_round(3, 90.0)
 	await follow_errand()                  # who is told that somebody waits for him after dark goes there before he walks out
 	note("act", "", "I went out again after dark, at %s." % _clock())
 	await road_walk(0, road_s * 1.4, p.tick() - posmod(p.tick(), 1440) + 23 * 60)
@@ -968,6 +1123,11 @@ func _run() -> void:
 	await wait_until(8.0)
 	await read_stall(true)
 	await follow_errand()
+	if WaysDown.job_state(v.session, v.local_slot, "lamp") == "taken":      # beaten or late the day before: once more
+		for k: String in _marks():
+			_followed[k] = _followed.get(k, false) and _flat(_marks()[k], v.world.barrow_pos) > 4.0
+		await follow_marks()
+	await folk_round()
 	await road_walk(1, road_s)
 	await read_pages()
 	await wait_until(18.5)
@@ -975,6 +1135,10 @@ func _run() -> void:
 	await talk_round(3, 90.0)
 	await answer_caller()
 	await follow_errand()
+	await folk_round()
+	if took_line == "" and not WaysDown.state(v.session, v.local_slot).get("jobs", {}).is_empty():      # how the rail and the board have it now
+		await read_square(true)
+		await read_board(false)
 	probe("day3")
 	await bed()
 	write_all()

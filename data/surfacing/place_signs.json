@@ -1,8 +1,8 @@
 {
   "format": "realm-place-signs/1",
   "schema_version": 1,
-  "doc": "Cloud Y (the lead's ride through the near country, 25 December): what leads a rider to a place of the open country (game/world/wild/places/place_signs.gd). `way`: every place whose spot lies between from_m and to_m of its road has a trodden way from the road to the spot, half_m wide, no blade on it; a way that would cross water is not laid. `kinds`: one thing over a place that stands up from the land, seen from `m` metres: birds (crows that turn over it by day) or smoke (a tall one, while somebody lives there; when nobody does, the crows have it). A kind not named here has its own (a mill, a rampart, a light) or its way alone. `sites`: the same for what the land's own plan sets down (RegionDesign's sites, by the name in their id).",
-  "way": {"from_m": 6.0, "to_m": 75.0, "half_m": 0.6, "seen_m": 110.0, "earth": [0.12, 0.085, 0.055]},
+  "doc": "Cloud Y (the lead's ride through the near country, 25 December): what leads a rider to a place of the open country (game/world/wild/places/place_signs.gd). `way`: every place whose spot lies between from_m and to_m of its road has a trodden way from the road to the spot, half_m wide, no blade on it; a way that would cross water is not laid. A place farther off, to far_m, has one from the spot of a road from which it climbs least. `kinds`: one thing over a place that stands up from the land, seen from `m` metres: birds (crows that turn over it by day) or smoke (a tall one, while somebody lives there; when nobody does, the crows have it). A kind not named here has its own (a mill, a rampart, a light) or its way alone. `sites`: the same for what the land's own plan sets down (RegionDesign's sites, by the name in their id).",
+  "way": {"from_m": 6.0, "to_m": 75.0, "far_m": 850.0, "half_m": 0.6, "seen_m": 110.0, "earth": [0.12, 0.085, 0.055]},
   "birds": {"count": 7, "radius_m": [9.0, 17.0], "over_m": [15.0, 24.0], "from_h": 5.5, "to_h": 20.0},
   "smoke": {"rise": 20.0, "scale": 1.6},
   "kinds": {
@@ -17,6 +17,9 @@
     "shepherd_hut": {"sign": "smoke", "m": 340.0},
     "woodcutters_camp": {"sign": "smoke", "m": 320.0},
     "stilt_village_ruin": {"sign": "birds", "m": 320.0},
+    "sinkhole": {"sign": "birds", "m": 340.0},
+    "lava_tube": {"sign": "birds", "m": 300.0},
+    "geode_grotto": {"sign": "birds", "m": 300.0},
     "sc:chamois_stair": {"sign": "birds", "m": 420.0},
     "sc:stump_school": {"sign": "birds", "m": 260.0}
   },

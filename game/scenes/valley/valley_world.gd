@@ -526,6 +526,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
 		session.swim.current_query = river_current
+		session.swim.drawn_ground = _drawn_ground_at
 	if build_visuals_enabled and DisplayServer.get_name() != "headless":
 		# The view from under the river: its murk, the shafts of light, silt drifting by the eye.
 		var under := Underwater.new()
@@ -1656,6 +1657,11 @@ func hamlet_arrival(idx: int) -> Vector3:
 	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
 
 
+## What the home land here is: its seed and number. The same object holds another journey's after a load.
+func home_ground() -> Vector2i:
+	return _home_ground
+
+
 static var planted_one_town := false      # a planted fault for tests/country: Belorgard is the only town there is, as it was
 
 
@@ -1848,6 +1854,7 @@ func spot_ok(w: Vector3) -> bool:
 
 const LEVEL_RING := 6                  # firm spots remembered a body ...
 const LEVEL_STEP_M := 0.75             # ... this far apart
+static var planted_guard := false      # tests only: a climber is taken for one who fell
 var level_rescues := 0                 # bodies put back into their level (tests want none from walking)
 var _firm := {}                        # body instance id -> {ring: Array[Vector3], at, slot, last_put, frames}
 
@@ -1882,6 +1889,8 @@ func _keep_in_level(a: CharacterBody3D) -> void:
 		_firm[id] = k
 	k.at = at
 	k.frames = int(k.frames) + 1
+	if a.get(&"on_line") != null and not planted_guard:
+		return                             # on a ladder: its shaft goes down out of the level, and his hands hold him
 	var ring: Array[Vector3] = k.ring
 	var why := level_out_reason(at)
 	if why == "":
@@ -1925,6 +1934,11 @@ func _physics_process(dt: float) -> void:
 
 
 # ===================================================================== Unified Water Query (River/Millpond + Dungeon)
+
+## The ground as its blocks are drawn (SwimController.drawn_ground); -INF outside the valley.
+func _drawn_ground_at(x: float, z: float) -> float:
+	return landscape.sample_grid_height(x, z) if is_instance_valid(landscape) and _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)) else -INF
+
 
 ## Unified water surface query across the entire Valley River, Millpond & Flooded Reliquary dungeon!
 func query_water_y(w_pos: Vector3) -> float:

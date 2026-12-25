@@ -34,6 +34,16 @@
    "body": "A bundle of hides tied with gut, soft at the edges and smelling of wet leaves. Nobody will say whose they were. The camp hangs teeth and feathers against what is marked on them."
   }
  },
+ "traces": {
+  "name_scorch": "a stretch of grass",
+  "name_ford": "the water",
+  "name_beacon": "the hilltop",
+  "fire": "A fire up here",
+  "said": "Lit by night, it would be seen from every trail below.",
+  "burning": "It burns. They can see it down on the trails.",
+  "lit": "The fire takes. Down on the trails they will be looking up.",
+  "rained": "The rain puts it out before it takes."
+ },
  "ice": {
   "cut_off": [
    "The river has him. Let it keep him!",

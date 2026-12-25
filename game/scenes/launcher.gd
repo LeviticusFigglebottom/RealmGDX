@@ -484,7 +484,7 @@ func run_boot_check() -> Dictionary:
 		for rec: Dictionary in input_binder.actions_ordered:
 			if InputMap.has_action(StringName(String(rec["id"]))):
 				mapped_n += 1
-	var input_ok := actions_n == 133 and mapped_n == 133
+	var input_ok := actions_n > 0 and actions_n == actions_in_data() and mapped_n == actions_n
 
 	var prefs_n := prefs_store.pref_count() if prefs_store != null else 0
 	var prefs_want := prefs_in_data()
@@ -529,6 +529,13 @@ func run_boot_check() -> Dictionary:
 	])
 	boot_checked.emit(report)
 	return report
+
+
+## How many key actions data/input/actions.json holds. As with the settings below: three new keys made a written 133 fail the boot
+## check of a whole game (25 December 2026).
+static func actions_in_data() -> int:
+	var doc: Variant = DataRoot.load_json("input/actions.json")
+	return ((doc as Dictionary).get("actions", []) as Array).size() if doc is Dictionary else 0
 
 
 ## How many client prefs data/config/client_prefs.json holds, in all and by scope. The store is checked against the

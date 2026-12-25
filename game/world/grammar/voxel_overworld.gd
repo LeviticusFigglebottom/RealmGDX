@@ -107,6 +107,20 @@ func home_look() -> RegionBiomeLook:
 	return _home_look
 
 
+var _home_water: ShaderMaterial = null
+var _snow_look: RegionBiomeLook = null
+
+## The country's looks know the weather of every land: Belorgard's own ground and water take their snow from them too (the pager's start).
+func snow_by(look: RegionBiomeLook) -> void:
+	_snow_look = look
+	if home_look() != null:
+		look.home_twin = home_look()
+		return
+	look.dress_base(terrain_material())
+	if _home_water != null:
+		look.dress_base(_home_water)
+
+
 ## What Belorgard's own ground is drawn with: terrain_material(), in another climate with that land's colours.
 func home_ground_material() -> ShaderMaterial:
 	if home_look() == null:
@@ -122,7 +136,23 @@ func terrain_material() -> ShaderMaterial:
 		_terrain_mat = ShaderMaterial.new()
 		_terrain_mat.shader = load("res://world/grammar/voxel_terrain.gdshader")
 		_terrain_mat.set_shader_parameter(&"albedo_gain", ALBEDO_GAIN)
+		_lay_home_cover(_terrain_mat)
 	return _terrain_mat
+
+
+## The cover of every cell of the valley as one sheet of bytes (material * 4 + shade, 4 MB): the snow on a way is worn by what lies round a
+## place, not cell by cell. None without a screen.
+func _lay_home_cover(m: ShaderMaterial) -> void:
+	if not is_instance_valid(field) or field.tiles_m.size() != F.TILES * F.TILES or DisplayServer.get_name() == "headless":
+		return
+	var img := Image.create_empty(F.N, F.N, false, Image.FORMAT_R8)
+	for t in F.TILES * F.TILES:
+		if (field.tiles_m[t] as PackedByteArray).size() != F.TILE * F.TILE:
+			return
+		var one := Image.create_from_data(F.TILE, F.TILE, false, Image.FORMAT_R8, field.tiles_m[t] as PackedByteArray)
+		img.blit_rect(one, Rect2i(0, 0, F.TILE, F.TILE), Vector2i(t % F.TILES, t / F.TILES) * F.TILE)
+	m.set_shader_parameter(&"home_cover", ImageTexture.create_from_image(img))
+	m.set_shader_parameter(&"home_cover_on", true)
 
 
 func glow_material() -> ShaderMaterial:
@@ -2124,6 +2154,39 @@ const TOWN_R := 58.0
 
 
 ## Craft is merged per 64 m cell; Belorgard is one chunk of its own (four cells meet at the crossroads).
+## Cloud WE: what of Belorgard answers the weather (HamletSky): the washing in one mesh of its own, and each house's windows.
+func _answer_sky(root: Node3D, sites: Array, prefab_of: Dictionary, xf_of: Array) -> void:
+	var hung := Kit.Batch.new()
+	for i in sites.size():
+		var st: Dictionary = sites[i]
+		var key := CraftJob.key_of(st)
+		var pf: Dictionary = prefab_of[key]
+		if pf.has("hung_out") and not (pf["hung_out"] as Array).is_empty():
+			hung.add_arrays(pf["hung_out"] as Array, xf_of[i] as Transform3D)
+		if String(st["kind"]) != "structure" or pf.is_empty():
+			continue
+		var wins: Array = []
+		HamletSky.set_at(HamletSky.learn(key, pf["surfaces"]), xf_of[i] as Transform3D, wins)
+		if wins.is_empty():
+			continue
+		var house := Node3D.new()
+		house.name = "Windows_" + String(st["id"])
+		house.set_meta(HamletSky.SITE, i)
+		HamletSky.mark(house, wins)
+		root.add_child(house)
+	if hung.is_empty():
+		return
+	var yards := Node3D.new()
+	yards.name = "Yards"
+	var mi := MeshInstance3D.new()
+	mi.name = HamletSky.WASHING
+	mi.mesh = hung.commit(material(), glow_material())
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	yards.add_child(mi)
+	HamletSky.mark(yards, [])
+	root.add_child(yards)
+
+
 func _cell_key(x: float, z: float) -> int:
 	if x * x + z * z < TOWN_R * TOWN_R:
 		return TOWN_KEY
@@ -2233,6 +2296,10 @@ func _build_dressing(between := Callable()) -> void:
 					t_first_read = Time.get_ticks_msec() - tt   # P1 perf: the first read also runs the queued uploads
 		if read_all and not bool(pm.get("pf_cached", false)) and not surfs.is_empty():
 			pf_new.append([i, surfs])
+		if visuals and String(ukeys[i]).contains("|" + HamletSky.LINE + "|") and not surfs.is_empty():      # cloud WE: what hangs on a line comes in from the rain
+			var line := HamletSky.split_washing((surfs[0] as Array)[0] as Array)
+			pm["hung_out"] = line[1]
+			surfs = [[line[0], false]] + surfs.slice(1)
 		pm["surfaces"] = surfs if visuals else []
 	stats["t_read"] = Time.get_ticks_msec() - tt
 	stats["t_read_first"] = t_first_read
@@ -2278,6 +2345,8 @@ func _build_dressing(between := Callable()) -> void:
 				continue
 			for sf: Array in pf2["surfaces"]:
 				bt.add_arrays(sf[0] as Array, xf_of[si] as Transform3D, bool(sf[1]))
+			if visuals and String(st2["kind"]) == "structure":
+				HamletSky.learn(CraftJob.key_of(st2), pf2["surfaces"])      # cloud WE: its windows, for the shutters
 			var cf: PackedVector3Array = pf2["col"]
 			if not cf.is_empty():
 				faces.append_array((xf_of[si] as Transform3D) * cf)
@@ -2315,6 +2384,8 @@ func _build_dressing(between := Callable()) -> void:
 		glows[cell_keys[ci]] = cell_glow[ci]
 		meshes[cell_keys[ci]] = cell_mesh[ci]
 	var smokers: Array = plan.get("smoke")
+	if visuals:
+		_answer_sky(root, sites, prefab_of, xf_of)
 	for i in sites.size():
 		var st: Dictionary = sites[i]
 		var pos: Vector2 = st["pos"]
@@ -2695,6 +2766,9 @@ func _build_water() -> void:
 	var wm := water_material(field.water_level)
 	if home_look() != null:
 		wm = home_look().water_material(wm)
+	_home_water = wm
+	if is_instance_valid(_snow_look):
+		snow_by(_snow_look)
 	var mi := MeshInstance3D.new()
 	mi.name = "VoxelWater"
 	mi.mesh = batch.commit(wm, wm)

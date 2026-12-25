@@ -26,6 +26,7 @@ extends SceneTree
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 const YARD_GATE_Z := 16.0          # the training yard's west gate (its fence is open there), seed 1
 
+var _hurt := 1.0
 var _passed := 0
 var _failed := 0
 var _root_dir := ""
@@ -151,6 +152,15 @@ func _coin(lv: LivingValley) -> int:
 	return lv.session.surfaces.coin_of(lv.local_slot)
 
 
+## A clear step from the post, his eyes on Wade, and wet.
+func _at_wades_feet(lv: LivingValley, vw: ValleyWater) -> bool:
+	var a := lv.player_actor
+	var to := vw.wade_pos() - a.global_position
+	var off := Vector2(a.global_position.x - vw.post_pos.x, a.global_position.z - vw.post_pos.z).length()
+	print("    at Wade's feet: %.2f m from the post, %.2f m from him, turned %.0f degrees off him, wet %.2f" % [off, Vector2(to.x, to.z).length(), rad_to_deg(absf(angle_difference(a.face_yaw, atan2(to.x, to.z)))), a.rig.wetness])
+	return off > 1.7 and absf(angle_difference(a.face_yaw, atan2(to.x, to.z))) < 0.1 and a.rig.wetness > 0.9
+
+
 ## DROWN: he dives and does not come up: the water beats him; the boatwright pulls him out, hours pass, his purse pays,
 ## and he wakes on the bank by the post, alive. Planted (N_WATER_PLANT=gills): choking costs nothing: the first gate goes red.
 func _drown(lv: LivingValley, vw: ValleyWater, slot: int) -> void:
@@ -164,21 +174,50 @@ func _drown(lv: LivingValley, vw: ValleyWater, slot: int) -> void:
 	var min0 := ValleyOrientation.visible_minute(lv)
 	Input.action_press(&"crouch")
 	var t := 0.0
+	var how: Array[String] = []
 	while t < 25.0 and not a.is_down():
 		await _seconds(0.25)
 		t += 0.25
+		if fmod(t, 0.5) == 0.0:
+			var st: Dictionary = lv.session.swim.state_of(slot)
+			how.append("    drown %.1f s: %s, water %.2f, ground %.2f, air %.0f under %s, hp %.1f, swims %s climbs %s crouched %s, keys %s down %.1f paused %s gone %.2f" % [t, str(a.global_position.snapped(Vector3.ONE * 0.01)), lv.world.query_water_y(a.global_position),
+				lv.world.ground_y_at(a.global_position.x, a.global_position.z), float(st.get("breath", -1.0)), str(st.get("head_under")), a.vitals.hp, a.is_swimming, a.climbing(), a.crouched, Input.is_action_pressed(&"crouch"), a.swim_vertical, paused, lv.session.swim.fight_of(slot)])
 	Input.action_release(&"crouch")
+	if not a.is_down():
+		print("\n".join(how))
 	_ok("DROWN", "held under past his breath the water beats him: down, not dead", a.is_down() and not a.dead, "after %.1f s, hp %.1f" % [t, a.vitals.hp])
 	t = 0.0
 	while t < 30.0 and (a.is_down() or String(lv.last_defeat.get("victor", "")) != "water"):
 		await _seconds(0.25)
 		t += 0.25
-	var price := ValleyWater.rescue_price(coin0)
+	# what any other fall of this journey would have cost him here
+	var plan: Dictionary = preload("res://scenes/valley/valley_defeat.gd").resolve(&"environment", {}, preload("res://core/journey_knobs.gd").overrides_of(lv.session), coin0, hash([lv.valley_seed, slot, lv._defeat_seq]))
+	var told := String(lv.last_defeat.get("text", ""))
+	var paid := coin0 - lv.session.surfaces.coin_of(slot)
+	var robbed := int(plan["coin_taken"]) > 0
 	var took := ValleyOrientation.visible_minute(lv) - min0
-	_ok("DROWN", "Osric Wade had him out: he wakes by the post, three hours on, for the price it says", not a.is_down() and a.vitals.hp > 0.0 and String(lv.last_defeat.get("text", "")).contains("Osric Wade")
-		and String(lv.last_defeat["text"]).contains(VoiceWords.money(price)) and coin0 - lv.session.surfaces.coin_of(slot) == price and price == 32 + int((coin0 - 400) * 0.05) and a.global_position.distance_to(vw.post_pos) < 4.0 and took >= 180 and took < 260,
-		"%s | %d of %d, %d min, %s" % [String(lv.last_defeat.get("text", "")), coin0 - lv.session.surfaces.coin_of(slot), coin0, took, str(a.global_position)])
-	_ok("DROWN", "a purse with nothing in it pays nothing, a full one never more than the most", ValleyWater.rescue_price(0) == 0 and ValleyWater.rescue_price(5) == 5 and ValleyWater.rescue_price(100000) == 60)
+	_ok("DROWN", "he wakes as after any other fall: its hours, its health, its wound, its price", not a.is_down() and lv.last_defeat.get("outcome") == plan["outcome"] and paid == int(plan["coin_taken"]) and lv.last_defeat.get("wound") == plan["wound"]
+		and absf(a.vitals.hp - a.vitals.max_hp * float(plan["hp"])) < 6.0 and took >= int(plan["hours"]) * 60 and took < int(plan["hours"]) * 60 + 80, "%s | %d of %d, %d min, hp %.0f, %s" % [str(plan), paid, coin0, took, a.vitals.hp, str(a.global_position)])
+	_ok("DROWN", "told in the water's words, and he is on dry land, by Wade's post if it was Wade", (told.contains(VoiceWords.money(paid)) if robbed else (told.contains("Osric Wade") and a.global_position.distance_to(vw.post_pos) < 4.0 and _at_wades_feet(lv, vw)) or plan["outcome"] != &"rescued")
+		and told != String(plan["text"]) and not bool(lv.session.swim.state_of(slot).get("in_water", false)), told)
+	if told.contains("Osric Wade"):
+		await _alone(lv, told)
+
+
+## Osric's line has the picture to itself for five seconds; then the place's name, the goal and whatever else came.
+func _alone(lv: LivingValley, line: String) -> void:
+	var hud: Variant = lv.hud
+	hud.show_toast("What came meanwhile.")
+	var lbl := hud.get("_status_toast_lbl") as Label
+	var goal := hud.get("_goal_panel") as Control
+	_ok("DROWN", "Osric's line stands alone", lbl.text == line and not hud.is_location_banner_visible() and not goal.visible, lbl.text)
+	var t := 0.0
+	while t < 40.0 and not lbl.text.contains("What came meanwhile."):
+		await _seconds(0.25)
+		t += 0.25
+	_ok("DROWN", "and what came meanwhile is read after it", t > 2.0 and t < 40.0, "after %.1f s: %s" % [t, lbl.text])
+	# (the goal has its line back, unless there is none or the guided road's card beside it says the same)
+	_ok("DROWN", "and the goal stands there again", goal.visible or String(hud.goal_text()) == "" or bool(hud.get("_goal_on_card")), "shown %s, on the card %s: %s" % [goal.visible, hud.get("_goal_on_card"), hud.goal_text()])
 
 
 func _save_and_continue() -> LivingValley:
@@ -354,6 +393,10 @@ func _water(lv: LivingValley) -> void:
 	await _seconds(0.5)
 	_ok("SWIM", "swimming back, the player walks out of the water", not bool(sess.swim.state_of(slot).get("in_water", true)), str(a.global_position))
 	await _drown(lv, vw, slot)
+	a = lv.player_actor
+	a.vitals.hp = a.vitals.max_hp * 0.42            # (hurt, as he is saved)
+	_hurt = a.vitals.hp / a.vitals.max_hp
+	a.rig.wetness = 0.6                              # (and half dry)
 
 	# SAVE -> Continue: the boat lies where she was left, the hire is kept.
 	lv = await _save_and_continue()
@@ -363,6 +406,14 @@ func _water(lv: LivingValley) -> void:
 	vw = ValleyWater.of(lv)
 	rb = vw.rowboats()
 	var p_back: Vector3 = rb.state_of_boat(bid)["pos"] if rb.has_boat(bid) else Vector3.INF
+	var now: RigActor = lv.player_actor
+	_ok("SAVE", "a load does not heal him", absf(now.vitals.hp / now.vitals.max_hp - _hurt) < 0.08, "%.2f, saved at %.2f" % [now.vitals.hp / now.vitals.max_hp, _hurt])
+	_ok("SAVE", "and does not dry him", now.rig.wetness > 0.4 and now.rig.wetness <= 0.6, "%.2f, saved at 0.60" % now.rig.wetness)
+	now.vitals.hp = 0.0
+	now._fall({"attacker": null, "family": &"water", "kind": &"environment", "dtype": "crush", "zone": &"torso"}, Vector3.ZERO, 0)
+	var falls := ((lv.session.journey as Dictionary).get("defeats", []) as Array).size()
+	lv.action_quick_save(true)
+	_ok("SAVE", "a save made as he goes down has the fall in it", not now.is_down() and ((lv.session.journey as Dictionary).get("defeats", []) as Array).size() == falls + 1)
 	_ok("SAVE", "the boat lies where she was left", p_back.is_finite() and Vector2(p_back.x - p_left.x, p_back.z - p_left.z).length() < 0.1, "%s vs %s" % [str(p_back), str(p_left)])
 	_ok("SAVE", "the hire and its deposit are kept", vw.hires.has(slot) and int((vw.hires[slot] as Dictionary)["boat_id"]) == bid
 		and int((vw.hires[slot] as Dictionary)["deposit_cp"]) == int(sk["deposit_cp"]), str(vw.hires))

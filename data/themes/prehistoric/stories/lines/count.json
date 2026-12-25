@@ -1,0 +1,538 @@
+{
+ "schema": "realm-story-words/1",
+ "id": "count",
+ "_doc": "Prehistoric words for data/stories/lines/count.json (StoryEngine.themed). Words only.",
+ "title": "One Short",
+ "summary": "At dusk {home} counts who has come in, by the logs on the fire. The count came out right, and {lost} is not there. Offered only where the dark is hungry.",
+ "lead": {
+  "notice": {
+   "title": "One short at the count: who saw {lost} last?",
+   "text": "Three dusks we wait, and then a board goes up. Whoever saw something and hasn't liked to say so may say it to {counter}, by the watch fire. Nobody will be shouted at.",
+   "objective": "Hear about the count from {counter}, by the watch fire."
+  }
+ },
+ "hook": {
+  "call": "Did you pass anybody?",
+  "town": {
+   "0": "It came out right, the count. That's what I can't get past. I've been over it with my fingers.",
+   "1": "They've scraped a board. Only in case, they say. I never saw a board scraped only in case."
+  }
+ },
+ "roles": {
+  "counter": {
+   "label": "the one who keeps the count"
+  },
+  "watch": {
+   "label": "the one who closes the thorn"
+  },
+  "old": {
+   "label": "the one who had no log"
+  },
+  "lost": {
+   "label": "the one who did not come in"
+  },
+  "wood": {
+   "label": "the one who smokes the hides"
+  }
+ },
+ "stages": {
+  "c1": {
+   "title": "One Short",
+   "body": "{counter} has a stick with notches in it, and runs a thumb down them to the end, and goes back, and does it again. \"You lay your log and you say your number,\" says {counter}. \"That's how we count, at dusk. Last night we were one short. So we went down to the back hut, and there was {old}, sitting in the dark with no log to bring. That was our one, then. We all went in. We were so pleased.\" The thumb stops. \"It was morning before anybody said, where's {lost}? But {lost}'s log was on the fire. I saw it go on. It burned very well.\"",
+   "journal": "At last night's count {home} was one short, and found the one, and it was the wrong one. {lost} never came in. On the third dusk a board goes up.",
+   "choices": {
+    "lane": {
+     "text": "Why had {old} no log?",
+     "hint": "{old} lives at the back hut.",
+     "result": "\"I didn't ask,\" says {counter}. \"I was counting.\""
+    },
+    "gate": {
+     "text": "Who saw {lost} go out?",
+     "hint": "{watch} has the thorn gate, and sits by the spear ground.",
+     "result": "\"{watch} shuts us in,\" says {counter}. \"{watch} would know who was on the other side of it.\""
+    },
+    "later": {
+     "text": "Count again. I'll come back."
+    },
+    "no": {
+     "text": "It's your count. I'm not in it.",
+     "hint": "On the third dusk a board goes up, with you or without you."
+    }
+   }
+  },
+  "c2": {
+   "title": "Two Logs",
+   "body": "There's no fire in at {old}'s, and a very clean place where one would go. \"I'm sixty-two,\" says {old}. \"That's my number. {lost} is sixty-one, and then it's me, and then we can all sit down. {lost} always brought two. One each. I can't lift them now.\" Both hands go up the opposite sleeves. \"Then it was said, one log, one name, and no more bringing for others. The wood's short. So {lost} laid down the one, and said sixty-one, and went out for another. For me. I said that it was dark.\" It is quiet for a bit. \"I said it after.\"",
+   "journal": "{old}, at the back hut, had no log for the fire on the evening that {lost} went out.",
+   "choices": {
+    "find": {
+     "text": "Which way did {lost} go?",
+     "hint": "The deep wood. It is a walk, and better by day.",
+     "result": "\"Where there's dry wood,\" says {old}. \"There's none near. We've burned the near.\""
+    },
+    "gate": {
+     "text": "Who said, one log, one name?",
+     "hint": "{watch}, by the spear ground.",
+     "result": "\"It was quite right,\" says {old} at once. \"I'd have said it myself. You needn't tell {watch} that I'm cold.\""
+    }
+   },
+   "clock": {
+    "text": "It is the third dusk. Nobody has been out to look, and everybody knows that nobody has."
+   }
+  },
+  "c3": {
+   "title": "The Thorn Gate",
+   "body": "{watch} has the thorn gate across both knees, and is mending it where there's nothing wrong with it. \"Wood for nine nights,\" says {watch}. \"Nine, if everybody lays one. There were some laying none. So I said it: one log, one name. I didn't say, go out for it in the dark.\" The flint stops. \"I saw {lost} go. I thought, there's somebody with sense, fetching tomorrow's. And then it was time, and I pulled the thorn across. You don't know what it is to hold that open a breath longer than you should. They can hear you thinking about it.\"",
+   "journal": "{watch} closed the thorn on the evening that {lost} went out, and made the rule about the logs.",
+   "choices": {
+    "two": {
+     "text": "Give me two people and a torch.",
+     "hint": "Three can carry what one can't. The gate has two fewer until you are back.",
+     "result": "\"Two,\" says {watch}, and picks them by not looking at them. \"When it gets dark they come home. Whether you do or not.\""
+    },
+    "old": {
+     "text": "{lost} went out to fetch one for {old}. Did you know?",
+     "hint": "It isn't a kind thing to ask.",
+     "result": "The flint goes into the wood and stays there. \"No,\" says {watch}. And then: \"Who else knows?\""
+    },
+    "lane": {
+     "text": "And who was it that had no log?",
+     "hint": "{old}, at the back hut.",
+     "result": "\"One of the old ones,\" says {watch}. \"There's always one of the old ones.\""
+    },
+    "go": {
+     "text": "I'll look on my own.",
+     "hint": "The deep wood. It is a walk, and better by day.",
+     "result": "\"Then say your number to somebody before you go,\" says {watch}. \"You haven't got one? No. Well. Say it to me.\""
+    }
+   },
+   "clock": {
+    "text": "It is the third dusk. Nobody has been out to look, and everybody knows that nobody has."
+   }
+  },
+  "c4": {
+   "title": "Something Counting",
+   "body": "{wood} smokes hides where the trail goes in, and has hung a string of bones along the hut, for company. \"I heard it all that night,\" says {wood}. \"In there. It was saying a number. Sixty-one. Then nothing, for a while. Sixty-one. As if somebody ought to say the next.\" {wood} looks at you, to see how you take it. \"There are things in there that can do a voice. My brother went to one. So I didn't answer. But it was so polite about it.\"",
+   "journal": "{wood} lives where the deepwood trail goes in, and may have heard something on the night that {lost} was out there.",
+   "choices": {
+    "answer": {
+     "text": "Answer it. \"Sixty-two.\"",
+     "hint": "It's {old}'s number. A thing that only does voices wouldn't know what comes after.",
+     "result": "You shout it in between the trees. It's quiet for so long that {wood} takes hold of your sleeve. Then, a good deal nearer than you had thought, somebody begins to laugh, and can't stop."
+    },
+    "in": {
+     "text": "Go in, and look.",
+     "hint": "The trees stand close and the light goes early. Two more pairs of eyes would help.",
+     "check": {
+      "won": "You go round the same oak four times. The fifth time, it says sixty-one.",
+      "lost": "You go round the same oak until you can't see it. It's morning when {wood} finds you, forty steps from the hut, with your back against it and your feet drawn up."
+     }
+    },
+    "back": {
+     "text": "Leave it. What calls in there isn't for you.",
+     "hint": "On the third dusk the board goes up.",
+     "result": "\"That's what I did,\" says {wood}. \"It's quite easy. You go in, and you pull the hide across.\""
+    }
+   },
+   "clock": {
+    "text": "It is the third dusk. {wood} hasn't heard the number again."
+   }
+  },
+  "c5": {
+   "title": "Sixty-One",
+   "body": "{lost} is down between the roots of a fallen oak, with one foot the wrong way round and a log held in both arms. It's a very good log. \"I'm not hurt,\" says {lost}. \"It's only the foot.\" There are tracks all round the tree, and they come right up to the roots, and stop. \"They came and looked. I said my number. They seemed to like it. They sat down.\" The arms don't let go. \"I can't carry this and lean on you. And I'm not going back without it. {old} will have had none.\"",
+   "journal": "{lost} is alive, in the deep wood, with a bad foot and a log for {old}.",
+   "choices": {
+    "both": {
+     "text": "Bring {lost}, and the log.",
+     "hint": "It's slow, and the thorn is pulled across at dark. Two more pairs of hands would help.",
+     "check": {
+      "won": "You carry {lost}, and {lost} carries the log, and nobody asks who is carrying whom. The thorn is pulled across so close behind you that it keeps your hood.",
+      "lost": "You carry {lost}, and {lost} carries the log, and it takes much longer than there is light. They come along on both sides. They're in no hurry either."
+     }
+    },
+    "leave": {
+     "text": "Leave the log. I'll see to {old}.",
+     "hint": "The quick way home, with nothing to lay on the fire but what is yours.",
+     "result": "It takes some time to open the arms. When it's done, {lost} looks back at the log, the way one looks at a pup that has been told to stay."
+    }
+   },
+   "clock": {
+    "text": "{wood} went for {watch}. In the morning four people brought {lost} home on a hide."
+   }
+  },
+  "c6": {
+   "title": "The Board",
+   "body": "It has been scraped on both sides, so that nobody who touches it shall get a splinter. {counter} has the stone to drive it in with. \"I'm to ask three times,\" says {counter}. \"Then I knock it in. I always ask the third time rather slowly.\" All round the fire they've their logs on their knees, and are waiting for it to be over, so that they can put them down. At the end of the row there's a place where nobody is sitting. Nobody has said that it's being kept.",
+   "journal": "It is the third dusk since the count was one short. {counter} will ask three times by the watch fire, and then the board goes up.",
+   "choices": {
+    "high": {
+     "text": "Put it all on. Let it be seen from the wood.",
+     "hint": "Nine nights' wood in one. Somebody may find the way home by it. And then there's tomorrow.",
+     "check": {
+      "won": "You throw on the first armful, and then nobody can bear to be the one who doesn't. By midnight one can see one's hand by it at the drying racks.",
+      "lost": "It burns so high that people have to move back from it, and they stand there with their faces hot and their backs cold and look at the wood. Nothing comes out of it."
+     }
+    },
+    "out": {
+     "text": "Don't knock it in. I'm going out.",
+     "hint": "In the dark, by yourself, on the word of somebody who didn't answer.",
+     "check": {
+      "won": "You find the hut, and then the oak, and then, between the roots of it, somebody who looks up and says a number.",
+      "lost": "You find the hut. {wood} pulls you in by the collar and sits on you until it's light."
+     }
+    },
+    "nail": {
+     "text": "Knock it in.",
+     "hint": "It is how it's done.",
+     "result": "\"{lost},\" says {counter}. And again. And then rather slowly."
+    }
+   },
+   "clock": {
+    "text": "{counter} asked three times, the third time rather slowly. Then it was knocked in."
+   }
+  },
+  "c7": {
+   "title": "A Word by the Woodpile",
+   "body": "The wood is kept behind the drying racks, and there's less of it than you'd thought. \"Eight nights,\" says {watch}. \"Listen. They'll ask at the count what {lost} went out for. And if it's told, there's no rule any more. Everybody has an {old}. I've one myself. It'll all be gone in four nights, and then you'll see what a count looks like.\" A log is moved from one pile to the other, and back. \"Say it was a dog. A strayed dog. And there'll be a log at {old}'s door every evening. I'll put it there myself. Nobody needs to know.\"",
+   "journal": "{lost} is home. {watch} wants a word before the count, behind the drying racks.",
+   "choices": {
+    "goat": {
+     "text": "A dog, then.",
+     "hint": "{old} is warm. The rule stands for everybody else's.",
+     "result": "\"A brown one,\" says {watch}, very relieved. \"With a white ear.\""
+    },
+    "tell": {
+     "text": "I'll say what it was.",
+     "hint": "The rule may fall, and the wood go with it.",
+     "result": "{watch} goes on nodding for a while. \"Then say that I saw {lost} go,\" says {watch}. \"If you're saying it. Say all of it.\""
+    },
+    "later": {
+     "text": "I'll think about it until dusk."
+    }
+   },
+   "clock": {
+    "text": "{watch} waited behind the drying racks until it was time for the count."
+   }
+  },
+  "c8": {
+   "title": "The Count",
+   "body": "They've come early, all of them. They lay the log, and say the number, and sit. Fifty-nine. Sixty. Then it's {lost}, on a stool, with the foot tied to a bone. \"Sixty-one,\" says {lost}, and a noise goes round that isn't a cheer, since nobody out here would risk one. And then it's {old}'s turn, and {old} is standing there with nothing in either hand. \"What was it that {lost} went out for?\" asks somebody. {counter} looks at you.",
+   "journal": "At dusk {home} counts again, by the watch fire. {lost} will be there, and so will {old}, and somebody is going to ask.",
+   "choices": {
+    "goat": {
+     "text": "\"A dog. A brown one. With a white ear.\"",
+     "hint": "It's what you and {watch} agreed. {old} will find a log by the door-hide.",
+     "result": "\"Did you get it?\" asks a child. \"No,\" you say. It seems the least you can do."
+    },
+    "lay": {
+     "text": "\"For this. It's sixty-two's.\"",
+     "hint": "You have {lost}'s log. The count is whole tonight, and the rule stands.",
+     "result": "You carry it through all of them. It's heavier than it was in the wood. {old} puts one hand on it as you lay it down, to have done some of it."
+    },
+    "mine": {
+     "text": "Lay your own for {old}, and say sixty-two.",
+     "hint": "By the rule you've no place at the fire tonight yourself. Everybody will see that.",
+     "result": "You lay it down and say the number, and step back out of the light to where people stand who have none. There's nobody else there."
+    },
+    "people": {
+     "text": "\"Count people. It isn't the wood you'd miss.\"",
+     "hint": "Nobody is turned away again. It's eight nights' wood, and there'll be some who bring none.",
+     "check": {
+      "won": "Nobody says anything. Then {watch} gets up and says, \"Sixty-two. I can see {old} from here,\" and sits down again rather hard.",
+      "lost": "They hear you out, and it's a good speech, and you can see them looking past you at the woodpile and doing the sum."
+     }
+    },
+    "silent": {
+     "text": "Look at the fire.",
+     "hint": "Somebody will answer. Or nobody will.",
+     "result": "It's a good fire. There are sixty-one logs in it."
+    }
+   },
+   "clock": {
+    "text": "The count was held. Somebody asked what {lost} went out for, and nobody answered, and it was got through."
+   }
+  },
+  "c9": {
+   "title": "The Other Side of the Thorn",
+   "body": "You come round by the east trail, since that's where the fires are, and the thorn is across. {lost} leans against the outside of it, carefully. {watch}'s voice is on the inside, about a hand away. \"Who's that?\" It's a fair question. There are four of them behind you now, sitting down on the trail in a row, with their mouths a little open. \"I can't open it for a voice,\" says {watch}. \"You know I can't. Tell me something a voice wouldn't say.\"",
+   "journal": "The thorn was across before you were in. {watch} is on the other side of it, on the east trail.",
+   "choices": {
+    "number": {
+     "text": "\"Sixty-one is here. Sixty-two has no log.\"",
+     "hint": "Nobody but a neighbour would know that.",
+     "result": "There's a silence, and then the thorn is dragged back by somebody who isn't minding the thorns. \"Get in,\" says {watch}. \"Get in, get in, get in.\""
+    },
+    "throw": {
+     "text": "Throw the log at them, and shout.",
+     "hint": "It has come a long way. So have you.",
+     "result": "They get up, quite politely, and go and see what it is. The thorn is open and shut again before they've done with it. {lost} doesn't say a word about the log."
+    },
+    "wait": {
+     "text": "Sit down with your backs to it until it's light.",
+     "hint": "It's nine hours. They may be content to look.",
+     "result": "You sit. They sit. {lost} says sixty-one, now and then, and from behind the wood somebody answers with a number of their own. It's a long night, and by the end of it the whole watch has been through twice."
+    }
+   },
+   "clock": {
+    "text": "They heard you out there in the end, and the thorn was dragged back."
+   }
+  }
+ },
+ "endings": {
+  "whole": {
+   "title": "Sixty-Two",
+   "text": "{old} says it, not very loud, and sits down. It's the first evening for a while that the count has come out the same as the people. The log takes a while to catch. It's oak, and it has been a long way. Late, when most of them are asleep, {watch} gets up and turns it over, so that it shall burn on the other side as well, and doesn't look at anybody.",
+   "after": {
+    "title": "One a Day",
+    "body": "\"{lost} brings me mine by daylight now,\" says {old}. \"In the morning, and knocks. That's allowed. It was only ever that nobody had said it was allowed.\" There's a small heap by the door-hide. {old} looks at it with some worry. \"I have three more than I have evenings. I don't know who to ask.\""
+   },
+   "town": {
+    "0": "Sixty-two! I said it along with {old}. I think that we all did. Under our breath.",
+    "1": "{lost} is telling it to everybody. It has eleven wolves in it now. There were four."
+   },
+   "abroad": {
+    "0": "In {home} somebody lay out all night for a log. We've had a look at who fetches ours.",
+    "1": "You're from {home}, where they count? We've started. We were two over. Nobody will say who."
+   },
+   "mark": {
+    "prop": "timber_stack",
+    "prompt": "Look at the woodpile",
+    "title": "Sixty-Two",
+    "look": "One log each, with a number marked in ochre on the end. Sixty-one and sixty-two have been laid side by side, and somebody has moved them to the front, where the old ones can reach."
+   },
+   "effects": {
+    "5": {
+     "title": "Said at the watch fire",
+     "text": "The count is sixty-two. Who can't fetch may be fetched for, by daylight. That has always been so. It has now been said."
+    },
+    "6": {
+     "text": "They found the one from {home} in the deep wood, still holding the log."
+    }
+   }
+  },
+  "split": {
+   "title": "One Over",
+   "text": "You stand there. It's a good deal colder than one would think, three steps back. Nobody turns round, because then they'd have seen you. Then {old} gets up, takes hold of the log you laid, puts a foot on it, and breaks it in two. It takes three goes. \"That's one for the stranger,\" says {old}. Somebody else puts a foot on theirs. It goes on for some time, that noise, all the way round the fire.",
+   "after": {
+    "title": "The Stick",
+    "body": "\"I don't know what to do with it,\" says {counter}, and shows you the stick with the notches. \"They come with halves. They come with twigs. There was one brought a digging stick, and cried. It comes out at a hundred and nine, and there are sixty-three of us.\" The thumb goes down it all the same. \"I count the faces, after, when they're asleep. It's not so quick. But they hold still.\""
+   },
+   "town": {
+    "0": "I broke mine over my knee. I'd do it again, but not with that knee.",
+    "1": "They've put you in the count, did you hear? Sixty-three. You've got the place by the draught."
+   },
+   "abroad": {
+    "0": "There's a town where they break the logs in two, so there's one for whoever has none. We thought it was a story.",
+    "1": "{home}? We heard there was a stranger stood out in the cold there, so that an old body could sit. We've room by ours, if you're passing."
+   },
+   "mark": {
+    "prop": "timber_stack",
+    "prompt": "Look at the woodpile",
+    "title": "One Over",
+    "look": "Halves, nearly all of it, and not one of them broken straight. On the rock above it there's a notch cut for everybody who sleeps in {home}, and one more, off to the side, with nothing under it. Nobody sweeps that bit. It's for whoever comes."
+   },
+   "effects": {
+    "5": {
+     "title": "Said at the watch fire",
+     "text": "Sixty-three. The odd one is the stranger, and is to have a place."
+    },
+    "6": {
+     "text": "At {home} a stranger laid a log for somebody else and went and stood in the dark. They broke all the rest in half."
+    },
+    "7": {
+     "text": "One for the hearth and one for the door, break it in two and there's always one more."
+    }
+   }
+  },
+  "names": {
+   "title": "By the Face",
+   "text": "It takes three times as long. {counter} goes round with a light and looks at each of them, and says the name, and waits for an answer; and people who've sat side by side since the spring hear what the other one is called. The wood goes down fast that night. Nobody watches it go, or they all do. In the morning there are nine people behind the drying racks, with hand axes, who hadn't been asked.",
+   "after": {
+    "title": "Going Out in Tens",
+    "body": "\"Ten at a time,\" says {watch}. \"By daylight, with a rope, and I count them out and I count them in. By the face. I didn't know that I knew all their faces.\" There's a new splinter being dug out of a thumb. \"We've wood for seven nights. It was nine, when I had a rule. Seven! And I sleep. You explain it.\""
+   },
+   "town": {
+    "0": "{counter} held the light right in my face and said my name. It's a funny thing. I'd have said I was there anyway.",
+    "1": "It's the wood I think about. Seven nights. But then I think, seven nights for all of us."
+   },
+   "abroad": {
+    "0": "They count by the face in {home}, and it takes until midnight. Still, nobody has gone and got lost out of it since.",
+    "1": "{home} burns more wood than we do. They look warmer, I'll say that. I don't say wiser."
+   },
+   "mark": {
+    "prop": "old_spears",
+    "prompt": "Look at the hand axes",
+    "title": "By the Face",
+    "look": "Nine hand axes and a rope, leaning on the drying racks, where the woodpile used to come up to the roof-poles. The rope has a loop in it for each hand. One of the loops is very small, and has been padded with a bit of hareskin."
+   },
+   "effects": {
+    "6": {
+     "title": "Said at the watch fire",
+     "text": "The count is by name, with or without a log. Wood is to be fetched ten together, by daylight. {watch} has the rope."
+    },
+    "7": {
+     "text": "They've stopped counting logs at {home}. They go round and look at everybody."
+    }
+   }
+  },
+  "goat": {
+   "title": "A Brown One, with a White Ear",
+   "text": "\"Sixty-two,\" says {old}, with nothing in either hand, and {watch} says loudly that it's late, and that it can be brought tomorrow, and that will do. {lost} looks at you once, and then studies the foot. In the morning there's a log by the door-hide at the back hut, very quietly set down. There are three more huts in {home} where nobody has set down anything, and at one of them somebody is standing and looking across at {old}'s.",
+   "after": {
+    "title": "Three More",
+    "body": "\"There's four now,\" says {watch}. \"Four huts. I go round before it's light. The last one had put a stone out, to show which side.\" The arms are scratched to the elbow. \"I can't stop. If I stop, they'll know that it was me. I cut them myself, on the near slope, where I've told everybody that there's nothing left.\" A bit of bark is looked at. \"I've been thinking about that dog. I think I'd have gone out for it.\""
+   },
+   "town": {
+    "0": "A dog! I've never heard that anybody here had a dog. But I didn't like to say so.",
+    "1": "Somebody leaves wood at {old}'s door. We all know who. We've agreed not to."
+   },
+   "abroad": {
+    "0": "Somebody in {home} lay out all night for a dog? It must be some dog.",
+    "1": "There was a dog lost at {home}, with a white ear. We've been listening for it. One feels sorry for it, out there."
+   },
+   "mark": {
+    "prop": "basket",
+    "prompt": "Look at the bowl",
+    "title": "A Brown One, with a White Ear",
+    "look": "A bark bowl of water, and beside it a root with one bite out of it, set out behind the drying racks by a child, for the dog. The water has been changed this morning. The bite, from the size of it, is the child's."
+   },
+   "effects": {
+    "6": {
+     "title": "Said at the watch fire",
+     "text": "One log, one name. {lost} is home, who went out after a dog. Nobody is to go out after dogs."
+    },
+    "7": {
+     "text": "Somebody from {home} was out all night in the deep wood after a brown dog with a white ear. They never got it."
+    }
+   }
+  },
+  "ruled": {
+   "title": "Sixty-One",
+   "text": "\"It's all right,\" says {old}. \"I've a fox to see to.\" There is no fox. The place at the end of the row stays empty, and people sit a little closer, to make it smaller. Then, one after another, some of them remember things that they've left at home. They go off down to the back hut with their hides pulled close over something, walking like people with a log under their hides. {watch} looks at the fire, and counts nobody.",
+   "after": {
+    "title": "The Fox",
+    "body": "\"They come one at a time,\" says {old}. \"They sit there and say that they were passing. This is the last hut there is; there's nothing to pass to.\" There's a very small fire in, now. \"It would be so much easier for them round the big one. But then they'd have to have said something.\" {old} looks down. A young fox has come in and is lying in front of it. \"I had to get one,\" says {old}. \"They kept asking.\""
+   },
+   "town": {
+    "0": "I only went down to look in on the fox. That's a hard rule, that one. It's quite right. It's very hard.",
+    "1": "We were sixty-one last night, and we all knew the sixty-second. I had it on my tongue."
+   },
+   "abroad": {
+    "0": "They're strict in {home}. No log, no fire. We'd be the same, I expect, if we'd the courage.",
+    "1": "{home} got somebody back out of the wood alive, and then nobody would say what for. That's how it was told to me."
+   },
+   "mark": {
+    "prop": "stone_stack",
+    "prompt": "Look at the stool",
+    "title": "Sixty-One",
+    "look": "The stool from the end of the row. It was in people's way by the fire, with nobody on it, so it has been put here, behind the woodpile. Somebody has brushed the snow off it, though there hasn't been any snow."
+   },
+   "effects": {
+    "4": {
+     "title": "Said at the watch fire",
+     "text": "One log, one name. The count is sixty-one."
+    },
+    "5": {
+     "text": "Somebody came home alive to {home}. It ought to have been a feast. They all went home early."
+    }
+   }
+  },
+  "lit": {
+   "title": "Nine Nights in One",
+   "text": "A little before it gets light, something comes along the edge of the field on three legs, and there's a rush for the spears. The third leg is a log. \"I could see it from in there,\" says {lost}. \"I thought that you were all on fire. I thought, I'd better come.\" They have {lost} in the warm, and the log is taken away and put back twice, and everybody is talking. It's {counter} who goes round behind the drying racks, and stands there, and comes back without saying what there is.",
+   "after": {
+    "title": "What There Is",
+    "body": "\"We've burned the fence,\" says {counter}. \"We had the log bench from the long hearth, two nights ago, with people sitting on it until the last. They sing. I don't know what they've got to sing about.\" There is a twig on the ground, and {counter} picks it up. \"I'm the one who scraped that board. I put it on with the rest, you know. I thought it would burn worse than it did.\""
+   },
+   "town": {
+    "0": "I put on my own sleeping frame. I'd do it again. I lie there on the floor and think, I'd do it again.",
+    "1": "You could see it from the falls, they say. I should hope so. It was all we had."
+   },
+   "abroad": {
+    "0": "That was {home}? We saw that! We thought, there goes {home}. We'd already said something nice about you.",
+    "1": "{home} burned nine nights' wood to get one of theirs back. We've sent two sleds over. They'll not pay for it. That's understood."
+   },
+   "mark": {
+    "prop": "rubble",
+    "prompt": "Look at the place where the wood was",
+    "title": "Nine Nights in One",
+    "look": "A square of bare ground with bark on it, and a broom leaning there, since somebody has swept up the bark twice to see if it would make a fire. In the middle, all alone, lies one good oak log with teeth marks at one end. Nobody will put it on."
+   },
+   "effects": {
+    "6": {
+     "title": "Said at the watch fire",
+     "text": "{lost} is home. There is no wood. Whoever has a stick is to bring it, and there's singing."
+    },
+    "7": {
+     "text": "There was a light over {home} that you could see for two days' walk. It was for somebody with a bad foot."
+    },
+    "8": {
+     "text": "Put on the drum, put on the door, somebody's out there and can't see the shore."
+    }
+   }
+  },
+  "board": {
+   "title": "The Third Time, Rather Slowly",
+   "text": "It goes in quite easily. They say that it's the ground; it has been turned over so often. {counter} says sixty-one once more, for {lost}, and then the logs go on, and people sit down, and it's got through, as it has been before. {old} says sixty-two, when it comes to it, and has a log. Somebody had put it there. It's {old} who can't sit down. {old} stands and holds it until somebody takes it away.",
+   "after": {
+    "title": "Not Anything",
+    "body": "\"It's stopped,\" says {wood}. \"I thought that you'd want to know. It went on for four nights and then it was only the half. It said sixty. It never got to the one.\" All the bones have been taken down from the string. \"I go to your fire now, evenings. They gave me a number. I lay my log and I say it, and then I listen for the next one along to say theirs. I can't tell you how I listen.\""
+   },
+   "town": {
+    "0": "There's a board more. I don't look at the names. I look at how new the wood is.",
+    "1": "{old} doesn't come out. We leave a log there. In the morning it's still there."
+   },
+   "abroad": {
+    "0": "We heard that there was another board up, in {home}. We put a log on for them. It's what one can do.",
+    "1": "You'd be from {home}. No, sit down. You needn't say anything. Which of them was it?"
+   },
+   "mark": {
+    "prop": "timber_stack",
+    "prompt": "Look at the wood shavings",
+    "title": "The Third Time",
+    "look": "The two stones where the board was scraped, and the shavings, still in one long curl. There's a second board under it, scraped on both sides, with no name on it. Somebody has turned it to the rock."
+   },
+   "effects": {
+    "3": {
+     "title": "Said at the watch fire",
+     "text": "A board has been put up for {lost}. One log is laid each evening for that number."
+    },
+    "4": {
+     "text": "They put a board up at {home}, on the third dusk. The one who lives by the wood says it was still counting."
+    }
+   }
+  },
+  "alone": {
+   "title": "It Came Out Right",
+   "text": "Nobody asked, so nobody said. On the third dusk {counter} put the question three times, and there was a good deal of looking at feet. {watch} knew something, and {old} knew something, and each of them thought that the other one must have told. The board went up. They found out about it on the morning after, when somebody came down the path to {old} with a log, and {old} said who used to bring it.",
+   "after": {
+    "title": "The Morning After",
+    "body": "\"We'd have gone,\" says {counter}. \"You must understand that. All of us, with torches, if we'd known that it was for a log. We thought that it was only something of {lost}'s own.\" The stick is lying across both knees. \"{watch} knew that somebody went out. {old} knew why. I knew that the count was wrong. There were three of us who knew a third of it. And we sat there every evening, as near as I am to you.\""
+   },
+   "town": {
+    "0": "We ought to have asked. I thought that somebody had asked. You've the sort of face, I thought you had.",
+    "1": "It came out right, the count. I'll never trust a thing that comes out right again."
+   },
+   "abroad": {
+    "0": "{home} has another board up. And they all had a bit of the story, we heard, and nobody had the whole of it.",
+    "1": "They're saying their numbers very loudly now, in {home}. You can hear it from the trail."
+   },
+   "mark": {
+    "prop": "timber_stack",
+    "prompt": "Look at the wood shavings",
+    "title": "It Came Out Right",
+    "look": "The two stones where the board was scraped. On the rock beside it there are three hands, in charcoal, a large one, an old one and one with a finger missing, and all three are touching at the thumb. People stop in front of it, and then go and tell somebody something"
+   },
+   "effects": {
+    "3": {
+     "title": "Said at the watch fire",
+     "text": "A board has been put up for {lost}. Whoever knows a thing is to say it, however small it is, and to say it that evening."
+    },
+    "4": {
+     "text": "They put a board up at {home}. It turned out that they'd all known a bit."
+    }
+   }
+  }
+ }
+}

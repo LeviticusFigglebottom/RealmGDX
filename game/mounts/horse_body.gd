@@ -195,6 +195,7 @@ func setup(p_id: String, p_terrain: HorseTerrain, p_visuals: bool) -> void:
 		breed_turn = float(br.get("turn", 1.0))
 	tack = hd.get("tack", []) as Array
 	rig = CreatureRig.new()
+	rig.long_tail = true
 	rig.name = "Horse"
 	rig.setup(species, tack, String(hd.get("coat", "")), absi(p_id.hash()) % 9973 + 1, visuals)
 	add_child(rig)

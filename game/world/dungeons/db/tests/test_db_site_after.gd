@@ -13,6 +13,8 @@ extends SceneTree
 ##   A10 on the session (ValleySession, live Chronicle): clearing a site by progress commands makes a row, the
 ##      days move it, its effects hold (rewards emptied or the packs standing again), the plan is overlaid, the town
 ##      has news of it (bounded), and the save round-trips it through the Format-3 file
+##   A11 the lines read as a person says them: "the Vaults" within a sentence and "The" at its head only, and nothing "near" a
+##      place that has no name (planted: the title's own form)
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_site_after.gd
 
 const NEW_KINDS := ["crypt", "dragon_roost", "beast_nest", "insect_hive", "oubliette", "smugglers_cove", "haunted_manor",
@@ -337,6 +339,29 @@ func _session_part() -> void:
 			heard.append(String(nw.text))
 	print("     heard: %s" % str(heard))
 	_ok(not heard.is_empty() and heard.size() <= int((SiteAfter.rules().talk as Dictionary).per_day), "A10 the town tells %d lines today (at most %d)" % [heard.size(), int((SiteAfter.rules().talk as Dictionary).per_day)])
+	# A11: how the lines read, every state's and every who's, on a place whose title begins with "The" and has no named neighbour
+	var tid := ""
+	for id: Variant in ids:
+		if SiteDungeonStory.title_name(SiteAfterLive.base_plan(vs.site_dungeon_roster, String(id)), {}).begins_with("The "):
+			tid = String(id)
+	var TX: Dictionary = SiteAfter.theme().text
+	var odd: Array = []
+	var n_lines := 0
+	var was_near: Dictionary = (vs.site_dungeon_roster.near_by_site_id as Dictionary).get(tid, {})
+	for named: bool in [true, false]:
+		vs.site_dungeon_roster.near_by_site_id[tid] = was_near if named else {}
+		for group: String in ["state", "who"]:
+			for k: String in (TX[group] as Dictionary):
+				for part: String in ["mouth", "banner", "talk"]:
+					var v: Variant = (TX[group][k] as Dictionary).get(part, "")
+					for tpl: String in (v if v is Array else [v]):
+						var line := SiteAfterLive._fill(tpl, vs, tid, {state = "quiet"})
+						n_lines += 1
+						if misread(line):
+							odd.append(line)
+	vs.site_dungeon_roster.near_by_site_id[tid] = was_near
+	_ok(tid != "" and odd.is_empty() and n_lines > 60, "A11 %d lines read as they are said" % n_lines, str(odd.slice(0, 4)))
+	_ok(misread("Don't go near The Vaults after dark.") and misread("Wild beasts are in the Vaults now, near .") and misread("Half of  has work there now.") and not misread("Word is out. The Vaults stand empty."), "A11 planted: a title within a sentence and a nameless neighbour are told")
 	# save round trip through the Format-3 file
 	var path := ProjectSettings.globalize_path("user://db_site_after_rt.rlmsav")
 	var h0 := sd.state_hash()
@@ -349,3 +374,9 @@ func _session_part() -> void:
 	DirAccess.remove_absolute(path)
 	vs.release()
 	vs2.release()
+
+
+## "The" within a sentence, or "near" nothing.
+static func misread(line: String) -> bool:
+	var re := RegEx.create_from_string("[^.!?\\s:\"] The |near ?[.,!?]|(of|from|by|in) {2}| {2}")
+	return re.search(line) != null

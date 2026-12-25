@@ -65,9 +65,11 @@ const RUN_STATES: Array[String] = ["lead", "active", "done", "left", "refused"]
 ## Effects this model applies itself; every other kind is handed to the provider (purse, deed, kill, nudge,
 ## bounty, rumour, notice, proclaim, pin, plot, fight).
 const PURE_EFFECTS: Array[String] = ["mark", "mood", "price", "song", "renown", "var"]
-const WORLD_EFFECTS: Array[String] = ["purse", "deed", "kill", "nudge", "bounty", "rumour", "notice", "proclaim", "pin", "plot", "fight", "item", "seat", "standing", "expose"]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+const WORLD_EFFECTS: Array[String] = ["purse", "deed", "kill", "nudge", "bounty", "rumour", "notice", "proclaim", "pin", "plot", "fight", "item", "seat", "standing", "expose", "village"]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 const WHEN_KINDS: Array[String] = ["dead", "town_fallen", "war", "peace", "ruler_changed"]
-const BUILTIN_ARGS: Array[String] = ["home", "realm", "you", "days", "cost"]
+const BUILTIN_ARGS: Array[String] = ["home", "realm", "you", "days", "cost", "village"]
+## The village a line's people go out to (ValleyStories.out_village, at every sync), "" without a country.
+static var village := ""
 ## The first hour of a new journey (AUDIT1_ORDERS item 7): game minutes from the slot's first day in the stories
 ## during which no lead is offered (only a line whose lead says "first_hour": the first lead of "Your own past")
 ## until the player has asked (ask(): "Anyone need a hand?" at the Flagon). 2880 game minutes = one real hour at
@@ -655,7 +657,7 @@ func set_player_name(s: int, nm: String) -> void:
 
 ## The words a run's texts are formatted with: every role's name, the town, the realm, the player, extra args.
 func args_of(s: int, run: Dictionary) -> Dictionary:
-	var a := {"home": String(names.get("home", "")), "realm": String(names.get("realm", "")), "you": String(_slot(s).get("you", ""))}
+	var a := {"home": String(names.get("home", "")), "realm": String(names.get("realm", "")), "you": String(_slot(s).get("you", "")), "village": village_name()}
 	var def := line(String(run.get("line", "")))
 	for k: String in (def.get("args", {}) as Dictionary).keys():
 		a[k] = String((def["args"] as Dictionary)[k])
@@ -775,19 +777,28 @@ static func requires_met(snap: Dictionary, def: Dictionary) -> bool:
 			"young_town":                   # nobody over them, or a colony far from one
 				if not _rule_of(snap, ours) in ["none", "colony"]:
 					return false
+			"feuding_land":                 # many small lords, and none of them large (TownWorld's `feuding`)
+				if _rule_of(snap, ours) != "feuding":
+					return false
+			"hungry_land":                  # the roads are walked by night (TownWorld.is_hungry), whoever rules
+				if not bool(snap.get("hungry", false)):
+					return false
 			_:
 				return false
 	return true
 
 
 ## What kind of rule the walked town stands under (TownWorld.facts `rule`), from the snapshot's realms.
+## "hungry" goes before all of them, as in the square (towns/sights.json): a town has one story of its own, not two.
 static func _rule_of(snap: Dictionary, ours: int) -> String:
+	if bool(snap.get("hungry", false)):
+		return "hungry"
 	var all := (snap.get("realms", []) as Array).filter(func(r: Variant) -> bool:
 		return r is Dictionary and bool((r as Dictionary).get("alive", true)) and int((r as Dictionary).get("settlements", 0)) > 0)
 	var held := 0
 	for r: Dictionary in all:
 		held += int(r["settlements"])
-	return String(TownWorld.facts(all.size(), StoryCast.realm_row(snap, ours), held, {}, all)["rule"])
+	return String(TownWorld.facts(all.size(), StoryCast.realm_row(snap, ours), held, snap.get("rules", {}), all)["rule"])
 
 
 # ------------------------------------------------------------------ the day
@@ -952,8 +963,16 @@ func minutes_to_hours(st: Dictionary) -> int:
 
 
 ## Where a stage's meeting is, with its hours: "the mill, after dark".
+static func village_name() -> String:
+	return village if village != "" else word("out_village")
+
+
+static func where_name(anchor_id: String) -> String:
+	return word("anchors.%s.name" % anchor_id, {"village": village_name()})
+
+
 static func where_of(st: Dictionary) -> String:
-	var w := word("anchors.%s.name" % String(st.get("at", "")))
+	var w := where_name(String(st.get("at", "")))
 	var hk := String(st.get("hours", ""))
 	if hk == "":
 		return w
@@ -1662,7 +1681,10 @@ func fight_over(s: int, line_id: String, won: bool) -> Dictionary:
 		return {"ok": false, "why": "no_fight"}
 	run.erase("fight")
 	_hist(run, day, String(f["stage"]), "won" if won else "lost")
+	_note(s, run, day, word("fight.won" if won else "fight.lost"))
 	_go(s, run, String(f["win"] if won else f["lose"]), day)
+	if String(run["state"]) == "done":
+		run["untold"] = 1                        # no card was open as the last blow fell: how it ended is told to him once
 	var effs := drain_line(s, line_id) if String(run["state"]) == "done" else []
 	return {"ok": true, "won": won, "state": String(run["state"]), "ending": String(run.get("ending", "")), "effects": effs}
 
@@ -1705,7 +1727,7 @@ func board(s: int) -> Array:
 		var by := int(run.get("started", day)) + int((lead.get("settles", {}) as Dictionary).get("days", 0))
 		if not _untouched(run):
 			by = int(run.get("clock_due", -1)) if int(run.get("clock_due", -1)) >= 0 else day
-		out.append({"line": lid, "title": fmt(s, run, String(nt["title"])), "offer": fmt(s, run, String(nt["text"])), "objective": fmt(s, run, String(nt["objective"])),
+		out.append({"line": lid, "title": fmt(s, run, String(nt["title"])), "offer": fmt(s, run, String(nt["text"] if _untouched(run) else stage_of(run).get("journal", nt["text"]))), "objective": fmt(s, run, String(nt["objective"])),
 			"days": maxi(0, by - day), "taken": String(run["state"]) == "active"})
 	return out
 

@@ -14,6 +14,11 @@ extends SceneTree
 ##        of it; half the rule, no lamp (the widow asks in a land thick with holes, and nowhere else)
 ##   WD11 the data is sound; the names are the world's own and the same each time
 ##   WD12 0 SCRIPT ERROR
+##   WD13 before the arch sits one of the two who came up; E, and he tells what he did: a third answer waits at the telling;
+##        to stand at the arch is not to have been below
+##   WD15 the light he lifts below is seen, and one or two of those who live there come for him
+##   WD14 the next morning the end has gone on by itself: the board has it, and somebody new stands in the town and is answered
+##        (by the rules alone, and with nobody going down: test_first_descent.gd)
 ##   godot --headless --path game --script res://tests/pr/test_wide_country_down.gd   (exit = failures)
 ##   --planted: the land's old places are as rare as usual (WD01, WD03 and more must fail)
 
@@ -50,6 +55,7 @@ func _go() -> void:
 		if await _down():
 			await _lamp()
 			await _told()
+			await _next_day()
 	await _asked()
 	await _vault()
 	_rules()
@@ -157,7 +163,10 @@ func _down() -> bool:
 	var left: float = await p.go(w.barrow_pos + o * 8.0, 2.0)
 	if left > 6.0:
 		await p.seek(w.barrow_pos + o * 8.0, 2.0, 60.0)
+	await _the_other()
 	await p.walk_keys(w.barrow_pos + o * 1.5, 0.8, 12.0)
+	await p.idle(1.5)
+	u.check(not WaysDown.state(v.session, v.local_slot)["been"].has("barrow"), "WD13 to stand at the arch is not to have been below", WaysDown.state(v.session, v.local_slot)["been"])
 	var pr: String = p.prompt()
 	p.step("at the arch", "%.1f m short" % left)
 	await p.key(KEY_E)
@@ -168,6 +177,69 @@ func _down() -> bool:
 	v = p.v
 	return u.check(pr.contains("Hollowbone") and below and loaded and v._in_dungeon and _state("lamp") == "taken" and WaysDown.state(v.session, v.local_slot)["been"].has("barrow"),
 		"WD05 down by the arch, and a save and load below keep the work", [pr, below, loaded, v._in_dungeon, _state("lamp")])
+
+
+## To one of the job's folk by keys, E, and the card is theirs: the ids on it ([] when it is not).
+func _to_folk(fid: String) -> PackedStringArray:
+	var rows: Array = ValleyWaysDown.of(v).folk(v).filter(func(f: Dictionary) -> bool: return String(f["folk"]) == fid)
+	if rows.is_empty():
+		return []
+	var at: Vector3 = rows[0]["pos"]
+	var want := WaysDown.say(v.session, "lamp", String(rows[0]["row"]["prompt"])).trim_prefix("[@interact] ")
+	await p.close_all()
+	await p.go(at, 1.6)
+	for off: Vector3 in [Vector3.ZERO, Vector3(1.4, 0, 0), Vector3(-1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(0, 0, -1.4)]:
+		if off != Vector3.ZERO:
+			await p.walk_keys(at + off, 0.4, 4.0)
+		p.look_at(at)
+		await p.frames(6)
+		if p.prompt().contains(want):
+			break
+	var ok: bool = p.prompt().contains(want)
+	await p.key(KEY_E)
+	await p.frames(8)
+	p.step("E before " + fid, "%s %s" % [p.card_line(), str(p.card_ids())])
+	return p.card_ids() if ok and p.card_open() else PackedStringArray()
+
+
+func _the_other() -> void:
+	var ids := await _to_folk("mate")
+	await p.press_card("hear")
+	await p.frames(6)
+	var told := ValleyWaysDown.of(v).last_text
+	await p.press_card("close")
+	await p.close_all()
+	u.check("hear" in ids and "pass" in ids and told.contains("made for two") and WaysDown.back_choices(v.session, v.local_slot, "lamp").size() == 3, "WD13 one of the two who came up tells what he did", [ids, told])
+
+
+func _next_day() -> void:
+	var evening: Array = WaysDown.folk(v.session, v.local_slot, 18.0).map(func(f: Dictionary) -> String: return String(f["id"]))
+	var slept := 0
+	for _k in 3:
+		slept += await p.sleep_flagon("the night after")
+		if WaysDown.today(v.session) > int(WaysDown.run_of(v.session, v.local_slot, "lamp")["day"]) and WildEncounters.hour_of(v) >= 6.0:
+			break
+	while WildEncounters.hour_of(v) < 9.1:
+		var t0: int = p.chron()
+		await p.close_all()
+		await p.key(KEY_N)
+		await p.frames(8)
+		await p.press_card("wait_hour")
+		await p.frames(12)
+		await p.close_all()
+		if p.chron() == t0:
+			await p.idle(20.0)
+	await p.idle(2.5)
+	var board: Array = v.session.quest_board.proclamations.map(func(x: Dictionary) -> String: return String(x["text"]))
+	var ids := await _to_folk("mother")
+	var words: String = String(p.card_spec().get("body", ""))
+	await p.press_card("tell")
+	await p.frames(6)
+	var after := ValleyWaysDown.of(v).last_text
+	await p.press_card("close")
+	await p.close_all()
+	u.check(evening == ["her_cut"] and str(board).contains("called their guides home") and "tell" in ids and "keep" in ids and words.contains("told you so") and after.contains("hanging matter")
+		and str(v.session.surfaces.player_state(v.local_slot)).contains("the other half"), "WD14 the next day it has gone on, and somebody has come about it", [evening, slept, board.slice(0, 2), ids, after])
 
 
 ## Nearest living foe that he can see, within `m`.
@@ -224,6 +296,17 @@ func _lamp() -> void:
 	await p.key(KEY_E)
 	await p.frames(6)
 	var took := _state("lamp")
+	var foes := v.world.dungeon_bestiary
+	var seen: Array = ValleyWaysDown.of(v).seen
+	print("  about the lamp: %s" % str(foes.occupants.map(func(r: Dictionary) -> Array: return [r.id, r.alive, r.leads, snappedf((r.cell as Vector3).distance_to(foes.world_to_cell(at)) * DungeonBestiary.S, 0.1),
+		snappedf(DungeonPaths.length_of(foes.paths.way(r.cell, foes.world_to_cell(at))) * DungeonBestiary.S, 0.1)])))
+	var came: Array = []
+	for _k in 12:
+		await p.idle(0.5)
+		for id: String in seen:
+			if not came.has(id) and (bool(foes.find(id).get("awake", false)) or not bool(foes.find(id).get("alive", true))):
+				came.append(id)
+	u.check(seen.size() in [1, 2] and came.size() == seen.size() and ValleyWaysDown.of(v).last_text.contains("something else answers"), "WD15 whoever lifts a light down there is seen by it, and they come", [seen, came])
 	p.step("E at the lamp (%.1f m from the stair, %.1f short, health %d of %d)" % [p._flat(at, from), left, v.player_actor.hp, hp0], ValleyWaysDown.of(v).last_text)
 	left = await _by_the_ways(from, 1.0)
 	p.look_at(from)
@@ -250,8 +333,8 @@ func _told() -> void:
 	for i: int in _speakers(3):
 		var out := ValleyWaysDown.talk_decorate(ValleyTalk.of(v), {"lines": [], "menu": [], "closed": false}, i, true)
 		town += str(out["lines"])
-	u.check(met and "cut" in ids and "worn" in ids and got == 24 and _state("lamp") == "done" and not procs.is_empty() and String(procs[0]["text"]).contains("Hollowbone")
-		and String(v.session.quest_log.get_entry(v.local_slot, "below:lamp").get("status", "")) == "completed" and town.count("text") == 1,
+	u.check(met and "cut" in ids and "why" in ids and "worn" in ids and got == 24 and _state("lamp") == "done" and not procs.is_empty() and String(procs[0]["text"]).contains("Hollowbone")
+		and String(v.session.quest_log.get_entry(v.local_slot, "below:lamp").get("status", "")) == "completed" and town.count("text") == 3,          # three people on the first days, each with their own (test_first_descent FD06)
 		"WD07 the end is told, paid, proclaimed and spoken of", [ids, answer, got, procs.slice(0, 1), town])
 
 

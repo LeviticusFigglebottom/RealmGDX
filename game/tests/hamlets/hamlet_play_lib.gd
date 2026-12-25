@@ -59,14 +59,14 @@ func _lay_roads() -> void:
 
 
 ## To `to` by the roads when it is far, across country for the rest. The distance left.
-func travel(to: Vector3, stop := 3.0, max_s := 420.0) -> float:
+func travel(to: Vector3, stop := 3.0, max_s := 420.0, by_lane := false) -> float:
 	if roads == null:
 		_lay_roads()
 	var t0 := Time.get_ticks_msec()
 	var me := Vector2(pos().x, pos().z)
 	var goal2 := Vector2(to.x, to.z)
 	var pts: Array[Vector2] = []
-	if me.distance_to(goal2) > 60.0:
+	if me.distance_to(goal2) > 60.0 or by_lane:
 		var a := roads.get_closest_point(me)
 		var b := roads.get_closest_point(goal2)
 		var path := roads.get_point_path(a, b)
@@ -82,14 +82,38 @@ func travel(to: Vector3, stop := 3.0, max_s := 420.0) -> float:
 				last = q
 		while pts.size() > 1 and pts[0].distance_to(me) + pts[0].distance_to(pts[1]) > me.distance_to(pts[1]) * 1.4:
 			pts.pop_front()
+	var came := me
 	for q: Vector2 in pts:
-		await _leg(Vector3(q.x, 0.0, q.y), 4.0, t0, max_s)
-	return await _leg(to, stop, t0, max_s)
+		if await _leg(Vector3(q.x, 0.0, q.y), 4.0, t0, max_s, 3) > 12.0 and Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
+			# The way ends in somebody's yard (this map joins a lane's end to the next road through whatever lies between): another one.
+			var cut := _cut(came, q)
+			print("  no way through from %s to %s, at %s: %s" % [str(came.round()), str(q.round()), str(pos().round()), "round by another" if cut else "on across country"])
+			if cut:
+				await _leg(Vector3(came.x, 0.0, came.y), 4.0, t0, max_s, 3)
+				return await travel(to, stop, max_s - (Time.get_ticks_msec() - t0) / 1000.0, by_lane)
+		came = q
+	var left := await _leg(to, stop, t0, max_s, 2 if pts.is_empty() and not by_lane else 6)
+	if left > stop + 3.0 and pts.is_empty() and not by_lane and Time.get_ticks_msec() - t0 < int(max_s * 1000.0):      # houses stand between: by the lanes
+		return await travel(to, stop, max_s - (Time.get_ticks_msec() - t0) / 1000.0, true)
+	if left > stop + 20.0:
+		print("  the way to %s ended %.0f m short, at %s, after %d s, '%s'" % [str(to.round()), left, str(pos().round()), (Time.get_ticks_msec() - t0) / 1000, prompt()])
+	return left
 
 
-func _leg(to: Vector3, stop: float, t0: int, max_s: float) -> float:
+## Takes the piece of the map between `a` and `b` out of it. false when there is none.
+func _cut(a: Vector2, b: Vector2) -> bool:
+	var i := roads.get_closest_point(a)
+	var ids := roads.get_id_path(i, roads.get_closest_point(b))
+	for k in range(1, ids.size()):
+		if roads.get_point_position(ids[k - 1]).distance_to(roads.get_point_position(ids[k])) > 8.0 or ids.size() == 2:
+			roads.disconnect_points(ids[k - 1], ids[k])
+			return true
+	return false
+
+
+func _leg(to: Vector3, stop: float, t0: int, max_s: float, tries := 6) -> float:
 	var left := INF
-	for _i in 6:
+	for _i in tries:
 		if Time.get_ticks_msec() - t0 > int(max_s * 1000.0):
 			break
 		var was := pos()
@@ -107,7 +131,19 @@ func _leg(to: Vector3, stop: float, t0: int, max_s: float) -> float:
 			left = await seek(to, stop, 30.0)
 			if left <= stop + 0.5:
 				break
+			await _back_out()
 	return left
+
+
+## Held by something (he has walked into a house, or into the corner of a yard): out again the way he came, some twenty metres.
+func _back_out() -> void:
+	var way: Array[Vector3] = _trail.slice(maxi(0, _trail.size() - 40))
+	var at := pos()
+	way.reverse()
+	for q: Vector3 in way:
+		if Vector2(q.x - at.x, q.z - at.z).length() > 22.0 or v._is_any_modal_open():
+			return
+		await walk_keys(q, 1.0, 3.0)
 
 
 ## The talk window of the country's people, {} when it is shut.
@@ -142,13 +178,16 @@ func say(id: String) -> String:
 
 
 ## Walks up to the resident `aid` and presses E until the talk that opens is theirs.
-func talk_with(aid: String) -> bool:
+func talk_with(aid: String, tries := 14) -> bool:
 	var why := ""
-	for _try in 14:
+	for _try in tries:
 		var a := ValleyHamlets.agent(v, aid)
 		if a == null or a.phase == SettlementCrowd.PH_INDOORS or not a.drawn:
-			why = "nobody of that name" if a == null else "%s, %s, drawn %s, %.0f m off, called %s" % [a.phase, a.place_kind, a.drawn, a.pos.distance_to(pos()), str(a.town.called.get(aid))]
-			await idle(1.0)
+			why = "nobody of that name, he is at %s, in '%s'" % [str(pos().round()), hamlets()._in] if a == null else "%s, %s, drawn %s, %.0f m off, called %s" % [a.phase, a.place_kind, a.drawn, a.pos.distance_to(pos()), str(a.town.called.get(aid))]
+			if a != null and a.phase != SettlementCrowd.PH_INDOORS:      # on their way, out of his sight: he goes to meet them
+				await _leg(Vector3(a.pos2.x, 0.0, a.pos2.y), 6.0, Time.get_ticks_msec(), 15.0)
+			else:
+				await idle(1.0)
 			continue
 		await _leg(a.pos, 1.4, Time.get_ticks_msec(), 25.0)
 		look_at(a.pos)
@@ -157,9 +196,9 @@ func talk_with(aid: String) -> bool:
 		await frames(8)
 		var tk := SettlementTalk.of(v)
 		if tk.is_open():
+			for l: Dictionary in tk.last_response.get("lines", []):      # whoever it is, he hears them out
+				heard.append(String(l["text"]))
 			if tk.talking_key == aid:
-				for l: Dictionary in tk.last_response.get("lines", []):
-					heard.append(String(l["text"]))
 				return true
 			tk.close()
 			await frames(6)

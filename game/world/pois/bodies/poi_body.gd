@@ -180,6 +180,16 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 		return {"mid": on, "yaw": float(lay["yaw"]), "y": t.height(on.x, on.y) if open else floor_of(hs2), "fall": float(lay["fall"]), "clear": bool(lay["clear"])}
 	var best := {}
 	var best_s := INF
+	var road_at := t.road_edge(at.x, at.y)
+	var grid := PackedVector2Array()                             # five by five points of its ground, and the foot of his way in
+	for j in 5:
+		for i in 5:
+			grid.append(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y))
+	grid.append(Vector2(spot.x, half.y + BANK_M - 1.0))
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	xs.resize(grid.size())
+	zs.resize(grid.size())
 	for k in 16 * (1 + SHIFTS):                                  # no way it can face is clear: a few steps aside, still within its call
 		if k == 16 and bool(best["clear"]):
 			break
@@ -192,13 +202,25 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 		var s := 0.0
 		var clear := true
 		var hs := PackedFloat32Array()
-		for j in 5:
+		for i in grid.size():
+			var q := mid + turn(grid[i], yaw)
+			xs[i] = q.x
+			zs[i] = q.y
+		var ys := t.grounds(xs, zs)
+		for i in 25:
+			lo = minf(lo, ys[i])
+			hi = maxf(hi, ys[i])
+			hs.append(ys[i])
+		var by_road := clampf(t.road_edge(mid.x, mid.y) - road_at, -6.0, 6.0) * 0.15
+		var by_hill := 0.0
+		if bool(row(kind).get("in_hill", false)):                # what comes out of the land has its back to the higher ground
+			var up := 0.0
 			for i in 5:
-				var q := mid + turn(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y), yaw)
-				var h := t.height(q.x, q.y)
-				lo = minf(lo, h)
-				hi = maxf(hi, h)
-				hs.append(h)
+				up += (hs[i] - hs[20 + i]) / 5.0
+			by_hill = 1.5 * clampf(up, -2.5, 2.5)
+		# What stands in its way only counts against it: a way that is behind already is not asked for that, the dearest question.
+		if (hi - lo) * (1.0 if open else 4.0) + (3.0 if k >= 16 else 0.0) - by_road - by_hill > best_s + 0.001:
+			continue
 		var way := crossed(t, mid, half, yaw)                    # a road, water, a house
 		if way > 0:
 			s += 40.0 * float(way)
@@ -207,8 +229,7 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 			s += 400.0
 			clear = false
 		if not open:                                             # his way in: the bank comes down BANK_M wide and no steeper than a man walks
-			var foot := mid + turn(Vector2(spot.x, half.y + BANK_M - 1.0), yaw)
-			var down := floor_of(hs) - t.height(foot.x, foot.y)
+			var down := floor_of(hs) - ys[25]
 			if down > DOWN_M or down < -UP_M or hi - lo > FALL_M:
 				s += 60.0 + 20.0 * absf(down)
 				clear = false
@@ -216,12 +237,54 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 			s += 60.0                                            # too steep to walk up into, though it lies as the land lies
 			clear = false
 		s += (hi - lo) * (1.0 if open else 4.0)
+		s -= by_hill
 		s += 3.0 if k >= 16 else 0.0
-		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild
+		s -= by_road                                             # its back is to the wild
 		if s < best_s - 0.0001:
 			best_s = s
 			best = {"mid": mid, "yaw": yaw, "y": t.height(mid.x, mid.y) if open else floor_of(hs), "fall": hi - lo, "clear": clear}
 	return best
+
+
+## Whether a body of `kind` finds clear ground from the spot `at`: `site`'s own "clear", for whoever asks nothing else. A clear way always
+## stands before one that is not (its fall and its steps aside weigh less than one thing in the way), so the first clear one is the
+## answer, and a way is given up at the first thing that stands in it.
+static func has_room(t: WildPlaces.Terrain, kind: String, at: Vector2) -> bool:
+	var half := half_of(kind)
+	var spot := spot_of(kind)
+	var open := String(row(kind).get("lay", "level")) == "open"
+	var most := OPEN_FALL_M * maxf(half.x, half.y) / 10.0 if open else FALL_M
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	xs.resize(26)
+	zs.resize(26)
+	for k in 16 * (1 + SHIFTS):
+		var yaw := TAU * float(k % 16) / 16.0
+		var mid := at - turn(spot, yaw)
+		if k >= 16:
+			mid += Vector2.from_angle(TAU * float(k / 16 - 1) / float(SHIFTS)) * SHIFT_M
+		for i in 26:
+			var g := Vector2((float(i % 5) * 0.5 - 1.0) * half.x, (float(i / 5) * 0.5 - 1.0) * half.y) if i < 25 else Vector2(spot.x, half.y + BANK_M - 1.0)
+			var q := mid + turn(g, yaw)
+			xs[i] = q.x
+			zs[i] = q.y
+		var ys := t.grounds(xs, zs)
+		var lo := INF
+		var hi := -INF
+		var hs := PackedFloat32Array()
+		for i in 25:
+			lo = minf(lo, ys[i])
+			hi = maxf(hi, ys[i])
+			hs.append(ys[i])
+		if hi - lo > most:
+			continue
+		if not open:
+			var down := floor_of(hs) - ys[25]
+			if down > DOWN_M or down < -UP_M:
+				continue
+		if crossed(t, mid, half, yaw, 1) == 0 and not t.taken(mid, half, yaw):
+			return true
+	return false
 
 
 ## A level body's floor over 5 x 5 heights of its ground, row by row: over the highest in its middle half, where its walls are, and not
@@ -236,8 +299,8 @@ static func floor_of(hs: PackedFloat32Array) -> float:
 	return maxf(top, all[15])
 
 
-## At how many points of its ground, no further apart than a lane is wide, a road, water or a house lies.
-static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: float) -> int:
+## At how many points of its ground, no further apart than a lane is wide, a road, water or a house lies (`most`: no need to count on).
+static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: float, most := 1 << 30) -> int:
 	var far := half.length() + 1.0
 	if t.road_edge(mid.x, mid.y) > far and t.river_edge(mid.x, mid.y) > far and far < 8.0:
 		return 0
@@ -251,6 +314,8 @@ static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: flo
 			var q := mid + turn(Vector2((float(i) / float(nx) * 2.0 - 1.0) * half.x, (float(j) / float(nz) * 2.0 - 1.0) * half.y), yaw)
 			if (roads and t.road_edge(q.x, q.y) < 0.5) or (rivers and t.river_edge(q.x, q.y) < 1.0) or ((i % 3 == 0 and j % 3 == 0) and not t.building_clear(q.x, q.y)):
 				n += 1
+				if n >= most:
+					return n
 	return n
 
 
@@ -498,6 +563,8 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
 	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts, "lost": c.lost,
 		"spec": spec, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
+	if bool(spec.get("cover", false)):
+		out["cover"] = WeShelter.cover(c, land)                   # cloud WE: where in it one stands dry
 	if scr.has_method(&"skin"):
 		out.merge(scr.call(&"skin", spec, visuals), true)
 	if scr.has_method(&"parts"):
