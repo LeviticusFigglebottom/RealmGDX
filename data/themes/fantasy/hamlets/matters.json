@@ -439,7 +439,8 @@
       "who": "baker",
       "say": "\"We burnt our forty sacks too, in the end, on the same fire. The children thought it was a feast.\" {baker} puts something in your hand, wrapped in a cloth. \"I took it from the money I got back. Don't argue, I've had flour in my ears all day.\"",
       "give": 30
-     }
+     },
+     "greet": "There's soup! Real soup!"
     },
     "burnt": {
      "sum": "The black rye of {village} was burnt in the open, and everybody was told why.",
@@ -486,7 +487,8 @@
       "who": "mother",
       "say": "\"The little one sleeps through. The wall's gone quiet, too.\" {mother} is thinner than a week ago. \"We're down to turnips. Do you know what a turnip tastes like, when you know it's only a turnip? Wonderful.\"",
       "give": 0
-     }
+     },
+     "greet": "You're thinner too. Sit."
     },
     "sold": {
      "sum": "The rye of {village} was sold a long way off, and nobody was told why.",
@@ -539,7 +541,8 @@
       "who": "keeper",
       "say": "\"It's a good roof,\" says {keeper}, looking at it. \"I had the slates from the city.\" Then, without any change of voice: \"I hear carts at night. There aren't any. Take this, will you? I'd rather it was somewhere else.\"",
       "give": 25
-     }
+     },
+     "greet": "Oh. It's you."
     },
     "left": {
      "sum": "Nobody said it aloud in {village}, and then the granary was opened again.",
@@ -586,7 +589,8 @@
       "who": "mother",
       "say": "\"You were here. Before.\" {mother} looks at you for some time. \"You saw the sacks. Everybody saw the sacks. It's nothing against you. I only wanted to say it to somebody who'd seen them.\"",
       "give": 0
-     }
+     },
+     "greet": "You're late. We're not."
     }
    },
    "notice": {
@@ -849,7 +853,8 @@
       "who": "elder",
       "say": "\"I went out with them. At my age.\" {elder} is mending a net, in the open, where anyone can see. \"We cast there. I held the rope myself. Do you know what came up? Fish. Only fish.\"",
       "give": 20
-     }
+     },
+     "greet": "Come and see the boat!"
     },
     "told": {
      "sum": "{village} was told who cut its nets, and why, and laid them down for a week.",
@@ -880,7 +885,8 @@
       "who": "fisher",
       "say": "\"{elder} ties my knots now. Better than mine, they always were.\" {fisher} looks at the water. \"There's still a boat of mine out there somewhere. I find I don't want it back.\"",
       "give": 0
-     }
+     },
+     "greet": "No fish. Come in anyway."
     },
     "kept": {
      "sum": "{village} casts its nets further down, and thinks it knows why.",
@@ -911,7 +917,8 @@
       "who": "elder",
       "say": "{elder} waits until the others have gone by. \"He's quiet now. I'm not. Every evening they come in with empty baskets and tell me about the bad water.\" Something small and heavy goes into your hand. \"It was to be for his own boat.\"",
       "give": 35
-     }
+     },
+     "greet": "How's the water, stranger?"
     },
     "blamed": {
      "sum": "{village} set spears against {other}, on a stranger's word.",
@@ -958,7 +965,8 @@
       "who": "fisher",
       "say": "\"We caught one of them! At the nets, at night!\" {fisher} doesn't sound as glad as the words. \"He says he was only looking for his dog. There was a dog. It came afterwards.\"",
       "give": 0
-     }
+     },
+     "greet": "Friend or theirs?"
     },
     "left": {
      "sum": "{fisher} of {village} caught the one who cut the nets.",
@@ -998,7 +1006,8 @@
       "who": "fisher",
       "say": "\"You asked about the nets, that time. Or did you only look?\" {fisher} isn't angry. \"I've gone through everybody who might've told me. I'm nearly at the end of the list.\"",
       "give": 0
-     }
+     },
+     "greet": "Mind the wet boards."
     }
    },
    "notice": {
@@ -1280,7 +1289,8 @@
       "who": "mate",
       "say": "\"{sawyer} told me. Before you could, and before I'd asked.\" {mate} looks at the hand. \"It didn't grow anything back. But I sleep.\" A purse, not a heavy one. \"Tally-keeper's wages. I've no use for gloves.\"",
       "give": 25
-     }
+     },
+     "greet": "Mind your fingers! Welcome!"
     },
     "split": {
      "sum": "{village} was told who had spiked the wood, and the sawyer went away.",
@@ -1321,7 +1331,8 @@
       "who": "mate",
       "say": "\"I went to look for {sawyer}. Yes, I did. I had a good sentence ready, I'd worked on it for days.\" {mate} shrugs. \"Couldn't find anybody to say it to.\"",
       "give": 0
-     }
+     },
+     "greet": "Looking for a sawyer?"
     },
     "line_burnt": {
      "sum": "{village} burnt the stakes of {other} and cut the wood down in a week.",
@@ -1365,7 +1376,8 @@
       "who": "sawyer",
       "say": "\"Look at that yard! Full to the fence!\" {sawyer} laughs, and stops when {mate} walks by. \"Here. That's your part.\" The voice drops. \"Did the smith over there ever say who bought the spikes? No? No. Good.\"",
       "give": 40
-     }
+     },
+     "greet": "Boards! Cheap boards!"
     },
     "left": {
      "sum": "{other} came with its seal and its saws, and took the wood by {village}.",
@@ -1409,7 +1421,8 @@
       "who": "mate",
       "say": "\"You had a look at my hand when you came through.\" {mate} turns it over. \"I've been thinking about that spike. New, and square. I don't think I'll go on thinking about it.\"",
       "give": 0
-     }
+     },
+     "greet": "No wood here. None."
     }
    },
    "notice": {
@@ -1691,7 +1704,8 @@
       "who": "mason",
       "say": "\"{quarrier} is here every other day. Nobody needs it, the thing's been finished since Tuesday.\" {mason} seems to be trying to look annoyed. \"They play dice, my brother and that one. I'm to give you this. It's what {quarrier} lost.\"",
       "give": 25
-     }
+     },
+     "greet": "Step up! There's no step!"
     },
     "shut": {
      "sum": "{village} shut its quarry, and told {other} the reason.",
@@ -1722,7 +1736,8 @@
       "who": "quarrier",
       "say": "\"I've started on a wall. Only a garden wall, from what's lying about. Every stone knocked on first.\" {quarrier} knocks on one, to show you. It rings. \"It's slow. You'd not believe how slow it is, if you don't lie.\"",
       "give": 0
-     }
+     },
+     "greet": "Knock on that. Go on!"
     },
     "dug": {
      "sum": "{village} opened a new quarry where its dead lay.",
@@ -1775,7 +1790,8 @@
       "who": "quarrier",
       "say": "\"We'll bury them again. Of course we will. Once there's time.\" {quarrier} counts out some money, new coins. \"I looked for my mother's sack. Nobody had put any names on them. I ought to have thought of that, oughtn't I?\"",
       "give": 45
-     }
+     },
+     "greet": "Not behind the houses!"
     },
     "hushed": {
      "sum": "The stone that was sent back to {village} was sold to somebody else.",
@@ -1819,7 +1835,8 @@
       "who": "hewer",
       "say": "\"Were you ever at that bridge?\" {hewer} has a drink before noon. \"I was. I went out there and knocked on it, one after another. A child asked me what I was doing. I said, I'm listening whether anyone's at home.\"",
       "give": 0
-     }
+     },
+     "greet": "You've heard nothing, eh?"
     },
     "left": {
      "sum": "The stone that was sent back to {village} was used again, and fell again.",
@@ -1860,7 +1877,8 @@
       "who": "hewer",
       "say": "\"'Tock',\" says {hewer}. \"I should've shouted it. I should've gone from door to door like a madman and shouted 'tock'.\"",
       "give": 0
-     }
+     },
+     "greet": "Not under the wall!"
     }
    },
    "notice": {
@@ -2122,7 +2140,8 @@
       "who": "smith",
       "say": "\"I've nine blades here that nobody ought to have.\" {smith} is beating one of them flat. \"They'll be scythes. The carter's widow gets the first. And you get the bag that was under the stone. It's your bag, I should think, if it's anybody's.\"",
       "give": 40
-     }
+     },
+     "greet": "Slept well? So did we!"
     },
     "brittle": {
      "sum": "The smith of {village} went on making blades, and they broke.",
@@ -2163,7 +2182,8 @@
       "who": "neighbour",
       "say": "\"There's a letter. Well, a horseshoe, with a string on it and a bit of red thread.\" {neighbour} has hung it over the door. \"They're alive, then. It's the first horseshoe I ever saw from that smithy.\"",
       "give": 0
-     }
+     },
+     "greet": "Smith's gone. You knew."
     },
     "eleven": {
      "sum": "The smith of {village} made all eleven blades, and the old man came home.",
@@ -2219,7 +2239,8 @@
       "who": "smith",
       "say": "\"He won't eat at my table. My father. He asked what it cost, and I told him.\" {smith} holds out a bag you've seen before. \"I'd like you to have some of it. I'd like everybody to have some of it.\"",
       "give": 50
-     }
+     },
+     "greet": "New swords on the road."
     },
     "betrayed": {
      "sum": "{other} was told whose mark was on the robbers' blades.",
@@ -2266,7 +2287,8 @@
       "who": "neighbour",
       "say": "\"I told you about the window,\" says {neighbour}. \"Nobody else. I thought you'd do something about it.\" The shutters on that side are nailed up. \"Well, you did.\"",
       "give": 0
-     }
+     },
+     "greet": "No horse shoed here now."
     },
     "left": {
      "sum": "The eleventh blade was fetched from {village}, and nobody came home for it.",
@@ -2304,7 +2326,8 @@
       "who": "neighbour",
       "say": "\"I could see it all from my window.\" {neighbour} speaks very low. \"I told people that there was something wrong. I told it as a funny story.\"",
       "give": 0
-     }
+     },
+     "greet": "You'll hear it tonight."
     }
    },
    "notice": {
@@ -2562,7 +2585,8 @@
       "who": "weaver",
       "say": "\"Hold still.\" {weaver} measures you across the shoulders with a cord, without asking. \"I can't pay it back. Not this year. But this is the first piece off the loom, and I've sold it, and half is yours. Don't pull such a face. I know how to count too.\"",
       "give": 35
-     }
+     },
+     "greet": "Hold still, I need your size!"
     },
     "shorn": {
      "sum": "{village} sheared a flock overnight, and nobody there could say whose it was.",
@@ -2612,7 +2636,8 @@
       "who": "shepherd",
       "say": "\"{lender} came with a man from the court. He looked at the sheep for a long time, and he said that he couldn't take evidence from anything so ugly.\" {shepherd} grins. \"There's wool left over. We took a vote. You're to have the money.\"",
       "give": 20
-     }
+     },
+     "greet": "We never saw you. Welcome!"
     },
     "seized": {
      "sum": "The flock was found in {village} and driven off by the lender.",
@@ -2653,7 +2678,8 @@
       "who": "lender",
       "say": "\"Business is business,\" says {lender}, \"and people here used to know that.\" Nobody else is standing anywhere near. \"Have something on me. Stay a while. You needn't talk, if you'd rather not.\"",
       "give": 10
-     }
+     },
+     "greet": "You. Shut the gate."
     },
     "left": {
      "sum": "The lender came to the fold of {village} with four men, by night.",
@@ -2694,7 +2720,8 @@
       "who": "lender",
       "say": "\"I never said that they should hit anybody.\" {lender} says it to the ground. \"I said, be firm. I've gone through it again and again. That's what I said, be firm.\"",
       "give": 0
-     }
+     },
+     "greet": "The gate's off. Walk in."
     }
    },
    "notice": {
@@ -3025,7 +3052,8 @@
        }
       ],
       "give": 35
-     }
+     },
+     "greet": "Late says hello! The mule!"
     },
     "halved": {
      "sum": "The dead driver's load was shared between {village} and {other}, though not evenly.",
@@ -3069,7 +3097,8 @@
       "who": "porter",
       "say": "\"I went over, with my own cart,\" says {porter}. \"With the salt. It fell off a shelf, you see. A lot falls off shelves at our place, just now.\" A small shrug. \"{trader} counts it every evening and doesn't say anything.\"",
       "give": 0
-     }
+     },
+     "greet": "Pepper? We've only pepper."
     },
     "kept": {
      "sum": "{village} kept the load of a cart that nobody had come with.",
@@ -3122,7 +3151,8 @@
       "who": "trader",
       "say": "\"Somebody from {other} was here. Bought salt.\" {trader} arranges things that are quite straight already. \"Our salt. I mean, theirs. Counted out the money in tiny coins, and thanked me. Here, take something. Take it, and don't come in here for a while.\"",
       "give": 30
-     }
+     },
+     "greet": "Everything's cheap. Look."
     },
     "left": {
      "sum": "{other} came looking for its driver, and found the cart in {village}.",
@@ -3169,7 +3199,8 @@
       "who": "porter",
       "say": "\"I washed it off,\" says {porter}. \"The blood. I told you that, or was it somebody else? I've told a lot of people by now. It doesn't get any less.\"",
       "give": 0
-     }
+     },
+     "greet": "The shop's gone. Sorry."
     }
    },
    "notice": {

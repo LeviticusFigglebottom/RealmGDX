@@ -249,6 +249,13 @@ func _after(rec: Dictionary, hid: String) -> void:
 		elif await p.talk_with(there[mini(_i, there.size() - 1)].key):      # (who keeps a stall sells: then the next)
 			await _leave()
 			folk = HamletBook.folk(run, String(rec["id"]))
+	var greeted := false
+	for _i in 40:
+		greeted = p.hamlets().log.any(func(l: Dictionary) -> bool: return l["what"] == "greeted" and l["hid"] == hid)
+		if greeted:
+			break
+		await p.idle(1.0)
+	_gate("HP6c", greeted, "somebody of the village calls out to him: %s" % HamletBook.end_of(run)["greet"])
 	_gate("HP6b", bp != 0 and folk != "" and p.heard.any(func(h: String) -> bool: return h.contains(folk)), "the day after, the first he speaks with says what the village is now; its prices are other by %d in the thousand" % (bp / 10), folk)
 	await p.travel(place, 16.0, 500.0)
 	var want := int(run["end_day"]) + int(HamletBook.rule("after_days"))

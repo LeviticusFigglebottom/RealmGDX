@@ -30,6 +30,7 @@ var _now := 0.0
 var _lv_ref: WeakRef = null
 var _in := ""                         # the hamlet he is in, "" on the road
 var _reply: Dictionary = {}           # the second half of what is overheard: {hid, text, not, until}
+var _greet_day: Dictionary = {}       # hamlet id -> the day somebody there last called out to him
 var _bark_day: Dictionary = {}        # hamlet id -> the day its people were last overheard
 var _card: InteractionCardPresenter = null
 var _card_hid := ""
@@ -89,6 +90,7 @@ func on_loaded(_lv: Node) -> void:
 	_in = ""
 	_reply = {}
 	_bark_day.clear()
+	_greet_day.clear()
 	_spots.clear()
 	_body_sig = "?"
 	_card_hid = ""
@@ -477,6 +479,14 @@ func _overheard(lv: Node, body: Node3D) -> void:
 	elif day > int(run["end_day"]):
 		pairs = [HamletBook.end_of(run)["bark"]]
 	if pairs.is_empty():
+		return
+	# Over, they know him: somebody calls out to him before they go back to talking of it (the lead: a payoff that stays).
+	if HamletBook.over(run) and int(_greet_day.get(_in, -1)) != day:
+		for a: SettlementCrowd.Agent in near:
+			if _say(gate, a, HamletBook.fill(run, String(HamletBook.end_of(run)["greet"])), body, false):
+				_greet_day[_in] = day
+				log.append({"day": day, "hid": _in, "what": "greeted", "text": HamletBook.end_of(run)["greet"], "who": a.key})
+				return
 		return
 	var pair: Array = pairs[int(run["heard"]) % pairs.size()]
 	for a: SettlementCrowd.Agent in near:

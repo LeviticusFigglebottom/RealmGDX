@@ -148,7 +148,10 @@ func talk_with(aid: String) -> bool:
 		var a := ValleyHamlets.agent(v, aid)
 		if a == null or a.phase == SettlementCrowd.PH_INDOORS or not a.drawn:
 			why = "nobody of that name" if a == null else "%s, %s, drawn %s, %.0f m off, called %s" % [a.phase, a.place_kind, a.drawn, a.pos.distance_to(pos()), str(a.town.called.get(aid))]
-			await idle(1.0)
+			if a != null and a.phase != SettlementCrowd.PH_INDOORS:      # on their way, out of his sight: he goes to meet them
+				await _leg(Vector3(a.pos2.x, 0.0, a.pos2.y), 6.0, Time.get_ticks_msec(), 15.0)
+			else:
+				await idle(1.0)
 			continue
 		await _leg(a.pos, 1.4, Time.get_ticks_msec(), 25.0)
 		look_at(a.pos)

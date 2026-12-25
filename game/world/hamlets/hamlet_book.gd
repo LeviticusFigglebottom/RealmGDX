@@ -637,7 +637,7 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 			var ed: Dictionary = ends[e]
 			if e != LEFT and not by_word.has(e):
 				errs.append("%s: no way leads to %s" % [id, e])
-			for k: String in ["sum", "look", "bark", "folk", "other", "road", "week"]:
+			for k: String in ["sum", "look", "greet", "bark", "folk", "other", "road", "week"]:
 				if not ed.has(k):
 					errs.append("%s/%s: no %s" % [id, e, k])
 			var sig := JSON.stringify(ed.get("look", []))
@@ -653,7 +653,7 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 			if not props.is_empty() and not props.has(String(p[0])):
 				errs.append("%s: no prop %s" % [id, p[0]])
 		for pair: Array in (m["overheard"] as Array) + ends.values().map(func(e: Dictionary) -> Array: return e["bark"]):
-			for l: String in pair:
+			for l: String in pair + ends.values().map(func(e: Dictionary) -> String: return String(e.get("greet", ""))):
 				if l.length() > 30:
 					errs.append("%s: too long to be called: %s" % [id, l])
 		for k: String in ["title", "offer"]:
