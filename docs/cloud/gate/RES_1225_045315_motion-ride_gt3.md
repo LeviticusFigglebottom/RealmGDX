@@ -1,4 +1,4 @@
-# Result 1225_045315_motion-ride_gt3 (part, 3 to come, 05:18 UTC, by GT3)
+# Result 1225_045315_motion-ride_gt3 (part, 3 to come, 05:25 UTC, by GT3)
 - branch: claude/prod-motion-ride @ 6c3ea6d11; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_n_horse_e2e, test_valley_saddle, test_we_horse_keys.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -7,10 +7,11 @@
 
 The fifth is PERF, 177 us of 100 on a full box, 117 alone on 4d04747b0.
 
-0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_valley_mounts
+1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: probe_track.run2, test_valley_mounts
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| probe_track.run2 | PASS | 89 | 4.1 | 2 |
 | test_valley_mounts | **red** | 375 | 4.6 | 2 |
 
 test_valley_mounts:
