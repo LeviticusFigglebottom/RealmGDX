@@ -1,12 +1,13 @@
-# Result 1225_093906_z-b9-country_gt5 (partial, 10:56 UTC, by GT5; 1 of 2)
+# Result 1225_093906_z-b9-country_gt5 (final, 11:29 UTC, by GT5; 2 of 2)
 - taken by GT5, 2026-12-25 10:08 UTC
 - branch: claude/cloud-z-batch9 @ c9cbc260; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_place_bodies | **red** (exit 1) | 1716 | 3.5 | 0 | 0 |
+| test_region_safety | **red** (exit 1) | 616 | 4.6 | 0 | 1 |
 
-Still to come: test_region_safety
+
 
 ### test_place_bodies: failing lines
 ```
@@ -16,6 +17,12 @@ FAIL PB2 drowned_village: grows within its bounds  [seed 0: near 108972, far 113
 FAIL PB2 bandit_camp: grows within its bounds  [seed 0: near 120756, far 9670, walls 16412, 3081 ms]
 FAIL PB2 smugglers_cove: grows within its bounds  [seed 0: near 117294, far 10534, walls 16010, 3464 ms, seed 1: near 128438, far 11424, walls 18352, 3350 ms, seed 2: near 99340, far 9178, walls 13732, 3142 ms]
 FAIL PB2 fossil_bed: grows within its bounds  [seed 0: near 17420, far 8942, walls 3463, 3113 ms, seed 1: near 18283, far 9455, walls 3923, 3524 ms]
+```
+
+### test_region_safety: failing lines
+```
+FAIL R1 the loading card came up 882 ms into the 23892 ms hold and is gone once he is set down
+REGION SAFETY: FAILED (89 passed, 1 failed)
 ```
 
 ## Notes
