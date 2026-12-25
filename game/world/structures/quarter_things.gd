@@ -495,8 +495,6 @@ func _shoeing_frame() -> void:
 		for x3: int in [-14, 14]:
 			for z3: int in [z0, z1]:
 				bx(x3 - 1, 44, z3 - 1, x3 + 1, 50, z3 + 1, &"oak")
-			bx(x3, 50, z0, x3, 60, z0, &"oak")
-			bx(x3, 50, z1, x3, 60, z1, &"oak")
 		for x4: int in [-14, 14]:
 			for z4 in range(z0, z1 + 1):
 				bx(x4, 49, z4, x4, 50, z4, &"oak")
