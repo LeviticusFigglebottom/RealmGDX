@@ -23,10 +23,10 @@ const OVER_S := 1.05              # longer, over the bench
 ## follow: a foot that stands stands on the floor, and his hips are no higher than the leg he stands on reaches.
 ## Rows [when, before the seat (m), over the floor (m)] of his ankles. NAN: where he stood before; above ANKLE as his own is.
 const RIGHT: Array[Vector3] = [Vector3(0, NAN, 0), Vector3(0.08, NAN, 0), Vector3(0.16, NAN, 0.06), Vector3(0.27, -0.34, 0.45), Vector3(0.36, -0.02, 0.465),
-	Vector3(0.39, 0.08, 0.45), Vector3(0.47, 0.24, 0), Vector3(0.84, 0.24, 0), Vector3(1, 0.25, 0.04)]
+	Vector3(0.39, 0.08, 0.45), Vector3(0.47, 0.24, 0), Vector3(0.84, 0.24, 0), Vector3(1, 0.25, 0)]
 const LEFT: Array[Vector3] = [Vector3(0, NAN, 0), Vector3(0.03, NAN, 0), Vector3(0.09, INF, 0.05), Vector3(0.15, -0.42, 0), Vector3(0.28, -0.42, 0),
 	Vector3(0.36, -0.42, 0.05), Vector3(0.46, -0.42, 0.06), Vector3(0.57, -0.34, 0.46), Vector3(0.67, -0.02, 0.47), Vector3(0.7, 0.08, 0.45),
-	Vector3(0.8, 0.25, 0.02), Vector3(1, 0.25, 0.04)]
+	Vector3(0.8, 0.25, 0.02), Vector3(0.88, 0.25, 0), Vector3(1, 0.25, 0)]
 const OVER_GO: Array[Vector2] = [Vector2(0, NAN), Vector2(0.07, NAN), Vector2(0.15, INF), Vector2(0.25, -0.37), Vector2(0.36, -0.2), Vector2(0.47, -0.03),
 	Vector2(0.55, 0.08), Vector2(0.68, 0.12), Vector2(0.8, 0.06), Vector2(1, 0)]
 const LEG_LONG := 0.985           # of its length: as straight as a leg he stands on gets
@@ -308,24 +308,28 @@ func lay(pose: Dictionary, rig: VoxelRig) -> void:
 	pose[&"head"] = (pose.get(&"head", Vector3.ZERO) as Vector3) - Vector3(lean * 0.6, 0.0, 0.0)
 
 
-## A seat higher or lower than the people's benches: his legs bend until his soles are on the floor all the same.
+## However high the seat: as he sits his legs are bent so far that his soles lie flat on the floor (the pose by itself holds them 4 cm over it).
 func _to_floor(pose: Dictionary, rig: VoxelRig) -> void:
-	var off := (floor_y - (_put.y if _put.is_finite() else at.y)) * (k if _over else 1.0)
-	if absf(off) < 0.004 or not bends:
+	if not bends:
 		return
 	var u := maxf(rig.scale.y, 0.01)
+	var hips: Vector3 = rig.rest[&"hips"]
+	var ho: Vector3 = pose.get(&"hips_offset", Vector3.ZERO)
+	if not pose.has(&"hips_abs"):
+		ho = VoxelRig.real_hips(ho, rig.leg_k, hips.y)
 	var thigh := -(rig.rest[&"lower_leg_r"] as Vector3).y * u
 	var shin := -(rig.rest[&"foot_r"] as Vector3).y * u
+	var drop := ho.y * u + (_put.y if _put.is_finite() else at.y) - floor_y + thigh + shin      # from the hip joint to an ankle that stands on the floor
 	for sfx: String in ["_r", "_l"]:
 		var up: Vector3 = pose.get(StringName("upper_leg" + sfx), Vector3.ZERO)
 		var lo: Vector3 = pose.get(StringName("lower_leg" + sfx), Vector3.ZERO)
 		var ft: Vector3 = pose.get(StringName("foot" + sfx), Vector3.ZERO)
 		var ahead := -up.x
-		var to := Vector2(thigh * sin(ahead) + shin * sin(ahead - lo.x), thigh * cos(ahead) + shin * cos(ahead - lo.x) - off)
+		var to := Vector2(thigh * sin(ahead) + shin * sin(ahead - lo.x), lerpf(thigh * cos(ahead) + shin * cos(ahead - lo.x), drop, k))
 		var bent := _bent(to, thigh, shin)
 		pose[StringName("upper_leg" + sfx)] = Vector3(-bent.x, up.y, up.z)
 		pose[StringName("lower_leg" + sfx)] = Vector3(bent.y, lo.y, lo.z)
-		pose[StringName("foot" + sfx)] = Vector3(ft.x + up.x + lo.x + bent.x - bent.y, ft.y, ft.z)
+		pose[StringName("foot" + sfx)] = Vector3(lerpf(ft.x + up.x + lo.x, 0.0, k) + bent.x - bent.y, ft.y, ft.z)
 
 
 ## One leg over the bench after the other: hips and legs from where his feet are (RIGHT, LEFT). In metres, in the plane he looks along.
