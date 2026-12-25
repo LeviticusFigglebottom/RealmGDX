@@ -103,6 +103,9 @@ func _run() -> void:
 	c.gate("TV6", greet_twice.is_empty(), "no greeting twice in one place on one day", str(greet_twice.slice(0, 5)))
 	await c.pass_to_hour(9.0)
 	await c.pass_to_hour(10.0)
+	for back: Dictionary in SettlementServices.design_of(c.v).settlement_recs:      # he goes back to that place: far off nobody is awake
+		if not customer.is_empty() and String(back["id"]) == String(customer[0]):
+			await c.into(back)
 	var after_load := _remembers(SettlementTalk.of(c.v), customer)
 	c.gate("TV5", not customer.is_empty() and recalled != "" and after_load != "", "the keeper he bought from remembers it, and still after F9", "%s | %s | %s" % [str(customer), recalled, after_load])
 	c.gate("TV4", after >= 3, "after F5 and F9 they still have something to say", str(after))
