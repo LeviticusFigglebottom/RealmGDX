@@ -1,0 +1,1 @@
+# Result 1225_182624_creatures-hill-b_gt3 (taken by GT3, 18:33 UTC: test_place_bodies:kinds=fossil_bed lane=cr layouts=1 from=1701 test_place_bodies:kinds=fossil_bed lane=cr layouts=1 from=2101 test_place_bodies_stand test_place_bodies_walk:lane=cr)
