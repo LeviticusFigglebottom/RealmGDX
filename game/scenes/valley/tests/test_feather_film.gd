@@ -76,7 +76,7 @@ func _run() -> void:
 					for i in 70:
 						await physics_frame
 	print("FILM MARK DONE")
-	quit()
+	quit(1)      # numbers only: red, so that every runner prints them
 
 
 func _aim(to: Vector3, n: int, at: Vector3) -> void:

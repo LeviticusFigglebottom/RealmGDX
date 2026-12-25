@@ -59,7 +59,7 @@ func _run() -> void:
 	RigActor.aim_owes = false
 	RigActor.aim_leaps = false
 	print("FILM TRUNK DONE")
-	quit()
+	quit(1)      # numbers only: red, so that every runner prints them
 
 
 func _pass(nm: String, home: Vector3) -> void:
