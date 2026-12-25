@@ -421,9 +421,20 @@ func point(n: String) -> Vector3:
 	return motion.xf[i] * ((CreatureSpec.v3(pd["at"]) - rest) * S)
 
 
+## A place on the species' body (voxels, as its parts are drawn), carried by bone `n`, in the world.
+func on_bone(n: String, at: Vector3) -> Vector3:
+	var i := _bone(n)
+	return global_transform * (motion.xf[i] * ((at - _rest_origin(i)) * S)) if i >= 0 else global_position
+
+
+## A voxel of hers, in metres.
+func voxel_m() -> float:
+	return S * motion.xf[0].basis.x.length() * global_transform.basis.x.length() if motion != null and not motion.xf.is_empty() else S
+
+
 ## Draws a point's bone to `p` (the animal's own frame, m), at most `reach` voxels from its place: the irons to the
-## rider's feet, the reins to his hands.
-func pull(n: String, p: Vector3, reach := 14.0) -> void:
+## rider's feet, the reins to his hands. `w` 0 to 1: how far of the way it has come.
+func pull(n: String, p: Vector3, reach := 14.0, w := 1.0) -> void:
 	var pd: Dictionary = (_points().get(n, {})) as Dictionary
 	if pd.is_empty():
 		return
@@ -432,7 +443,7 @@ func pull(n: String, p: Vector3, reach := 14.0) -> void:
 	var par := motion.parent[i]
 	var to := motion.xf[par].affine_inverse() * p / S      # (the inverse also undoes the species' size)
 	var rest := CreatureSpec.v3(pd["at"]) - _rest_origin(par)
-	pulled[b] = (to - rest).limit_length(reach)
+	pulled[b] = (to - rest).limit_length(reach) * w
 
 
 ## Puts the pulled bones where this frame's `pull`s want them, after the body has been posed: no frame behind.

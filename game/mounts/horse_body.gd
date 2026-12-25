@@ -61,6 +61,8 @@ const FOLK_NEAR := 3.0               # m before them she is down to it
 static var gathers := true           # tests: false = as it was, she slows for a bend only past 74 degrees
 static var water_between := true     # tests: false = as it was, one cell before her never asked about
 static var scramble := true          # tests: false = as it was, no way out of a river over its bank
+const ANKLE := 0.08                 # m his ankle is over his sole
+const STRAP := Vector3(0.265, -0.13, 0.11)      # m from the seat: the bar the strap hangs on
 const BALL := 1.15                  # how far before his ankle the ball of the rider's foot is (voxels, his size 1)
 const FIST := Vector3(0.0, -RigPhysique.FIST, 0.0)    # the middle of his fist from the hand bone, where his hand has no socket
 const STIRRUP_REACH := 13.0          # voxels the irons and reins may be drawn from where they hang
@@ -148,7 +150,10 @@ var _phase := 0.0
 var _seat := Vector3(0.5, 28.0, -0.5) * S
 var _hip_h := SEAT_FALLBACK
 var _friend: Node3D = null
-var _met := 0.0                     # 0 the irons hang .. 1 they are at his feet
+var _met := {"l": 0.0, "r": 0.0, "rein": 0.0}      # 0 an iron hangs .. 1 it is at his foot; the reins and his hands
+var let_off := Callable()           # ends his way into the saddle while a foot is on the ground (ValleyMounts.break_off)
+var lets_off := false               # at his next step (in the middle of a frame his old pose would be seen at the new place)
+var _weighs := false                 # she has felt his weight
 var _had_rider: RigActor = null
 var _pitch := 0.0
 var _detour_side := 1.0
@@ -233,6 +238,24 @@ func velocity() -> Vector3:
 	return travel * speed
 
 
+## What a rider's cloak lies on: her croup, her back and the cantle, in the world as she is posed now, each a capsule {a, b, r} (m).
+## [bone, from, to (voxels: her left, up, forward), radius]: along the top of her trunk's rings (data/creatures/horse.json `torso`;
+## its sides fall straight from there), and across the hind edge of the saddle (outfits/riding_tack.json `seat`).
+const CLOTH_LIES: Array[Array] = [["hind", Vector3(0.0, 22.1, -5.5), Vector3(0.0, 21.9, -11.2), 3.9], ["body", Vector3(0.0, 21.7, -5.5), Vector3(0.0, 21.6, 1.0), 3.75],
+	["body", Vector3(-1.3, 27.1, -4.4), Vector3(1.3, 27.1, -4.4), 1.4]]
+
+
+func cloth_bodies() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if rig == null or rig.motion == null:
+		return out
+	var m := rig.voxel_m()
+	for i in CLOTH_LIES.size() if not tack.is_empty() else CLOTH_LIES.size() - 1:
+		var c: Array = CLOTH_LIES[i]
+		out.append({a = rig.on_bone(String(c[0]), c[1] as Vector3), b = rig.on_bone(String(c[0]), c[2] as Vector3), r = float(c[3]) * m})
+	return out
+
+
 # ------------------------------------------------------------------ ticking
 
 func _enter_tree() -> void:
@@ -266,7 +289,8 @@ func tick(dt: float) -> void:
 				if rein_in and (absf(speed) < 0.05 or (rider.move_dir.length_squared() > 0.01 and _rein_dir.length_squared() < 0.01)):
 					rein_in = false
 				_rein_dir = rider.move_dir
-				_step(Vector3.ZERO if rein_in else rider.move_dir, rider.sprint, rider.want_crouch, dt, true, rider.ahead)
+				var stands := rider.anim != null and rider.anim.getting_on != null      # she stands while he gets on
+				_step(Vector3.ZERO if rein_in or stands else rider.move_dir, rider.sprint and not stands, rider.want_crouch, dt, true, rider.ahead)
 		&"called":
 			var on := _call_intent(dt)
 			_step(on, false, false, dt, false)
@@ -810,12 +834,16 @@ func animate(dt: float) -> void:
 		_had_rider = rider
 		if rider != null:
 			befriend(rider)
-			rig.jolt(Vector3(-11.0, 5.0, -30.0))     # he swings up from her left: she gives, and steadies
+			_weighs = false
 		else:
 			rig.let_go()
-			_met = 0.0
+			_met = {"l": 0.0, "r": 0.0, "rein": 0.0}
 			rig.jolt(Vector3(5.0, 3.0, -16.0))
 		_idle_left = 2.5
+	if rider != null and not _weighs and (rider.anim == null or rider.anim.mount_u() >= GettingOn.OFF_FLOOR):
+		_weighs = true
+		var from_right := rider.anim != null and rider.anim.getting_on != null and rider.anim.getting_on.near < 0.0
+		rig.jolt(Vector3(-11.0, -5.0 if from_right else 5.0, 30.0 if from_right else -30.0))     # he swings up: she gives to his side, and steadies
 	rig.speed = speed
 	rig.turn_rate = yaw_rate
 	var spent := clampf(1.0 - stamina / maxf(1.0, MountData.rf("fresh_at", 50.0)), 0.0, 1.0)
@@ -833,6 +861,8 @@ func animate(dt: float) -> void:
 		rig.play("walk", 0.25)
 	else:
 		_idle(dt, cam)
+	if rider == null:
+		_irons_hang()
 	rig.advance(dt, moving)
 	if rider != null and is_instance_valid(rider) and mode == &"ridden":
 		_place_rider()
@@ -931,27 +961,52 @@ func befriend(a: Node3D) -> void:
 	_friend = a
 
 
+## Where the iron's tread hangs with nobody in it (m, her drawn frame): the strap is as long as a rider's leg asks for (RigAnimator.IRON).
+func iron_hangs(sd: String) -> Vector3:
+	var out := 1.0 if sd == "l" else -1.0
+	return rig.point("seat") + Vector3(RigAnimator.IRON.x * out, RigAnimator.IRON.y - ANKLE, RigAnimator.IRON.z + BALL * S)
+
+
+## ... and the middle of its strap.
+func _strap_hangs(sd: String) -> Vector3:
+	var out := 1.0 if sd == "l" else -1.0
+	return iron_hangs(sd).lerp(rig.point("seat") + Vector3(STRAP.x * out, STRAP.y, STRAP.z), 0.5) + Vector3(0.0, 0.08, 0.0)
+
+
+func _irons_hang() -> void:
+	for sd: String in ["l", "r"]:
+		rig.pull("stirrup_" + sd, iron_hangs(sd), STIRRUP_REACH)
+		rig.pull("leather_" + sd, _strap_hangs(sd), STIRRUP_REACH)
+
+
 ## The irons come to the rider's feet and the reins to his hands, whatever the length of his legs.
 func _meet_rider(dt: float) -> void:
 	if rider.rig == null:
 		return
-	_met = minf(1.0, _met + dt / 0.35)           # as he swings up they come to him, not in one frame
+	# They come to him, not in one frame, and none before he is there: an iron when his foot is by it, the reins when he sits.
 	var inv := rig.global_transform.affine_inverse()
+	var gets_on := rider.anim != null and rider.anim.mount_active()
+	if not gets_on:
+		_met["rein"] = minf(1.0, float(_met["rein"]) + dt / 0.35)
 	for sd: String in ["l", "r"]:
 		var f: Variant = rider.rig.bones.get(StringName("foot_" + sd))
 		if f is Node3D:
-			rig.pull("stirrup_" + sd, inv * ((f as Node3D).global_transform * _ball_of(sd)), STIRRUP_REACH)
+			var ball := inv * ((f as Node3D).global_transform * _ball_of(sd))
+			if not gets_on or float(_met[sd]) > 0.0 or ball.distance_to(rig.point("stirrup_" + sd)) < 0.16:
+				_met[sd] = minf(1.0, float(_met[sd]) + dt / 0.2)
+			var comes := smoothstep(0.0, 1.0, float(_met[sd]))
+			rig.pull("stirrup_" + sd, iron_hangs(sd).lerp(ball, comes), STIRRUP_REACH)
 			# The leather runs from the saddle's bar over the outside of his knee and down his calf to the iron's eye, so it is seen.
 			var shin: Variant = rider.rig.bones.get(StringName("lower_leg_" + sd))
 			if shin is Node3D:
 				var calf := inv * (shin as Node3D).global_position.lerp((f as Node3D).global_position, 0.1)
 				calf.x += CALF * S * (1.0 if sd == "l" else -1.0)
-				rig.pull("leather_" + sd, calf, STIRRUP_REACH)
+				rig.pull("leather_" + sd, _strap_hangs(sd).lerp(calf, comes), STIRRUP_REACH)
 		var h: Variant = rider.rig.bones.get(StringName("hand_" + sd))
 		if h is Node3D:
 			var grip := rider.rig.sockets.get(StringName("weapon_" + sd)) as Node3D
-			rig.pull("rein_" + sd, inv * (grip.global_position if grip != null else (h as Node3D).global_transform * (FIST * S)), REIN_REACH)
-	rig.meet(smoothstep(0.0, 1.0, _met))
+			rig.pull("rein_" + sd, inv * (grip.global_position if grip != null else (h as Node3D).global_transform * (FIST * S)), REIN_REACH, smoothstep(0.0, 1.0, float(_met["rein"])))
+	rig.meet()
 
 
 ## The ball of the rider's foot on its sole, from his foot bone (metres). The sole is as far under the ankle as his own
@@ -1068,6 +1123,10 @@ func _someone_inside() -> bool:
 
 ## RigActor._move hands the carried body here instead of walking it (the RigActor.carrier hook).
 func carry(actor: RigActor, _dt: float) -> void:
+	if lets_off and actor.fsm.hitstop <= 0.0:      # (struck, his body is held for a moment, and is drawn as it was)
+		lets_off = false
+		if actor == rider and let_off.is_valid() and bool(let_off.call()):
+			return
 	if actor == rider:
 		_place_rider()
 

@@ -238,6 +238,7 @@ var _jumped_this_air := false
 var work_pose := &""          # a ResidentPoses loop laid over the stance while he works at a place (the anvil); "" none
 var work_t := 0.0             # that loop's own time (s)
 var work_at := Vector3.INF    # what his hands work on, in the world (the iron on the anvil)
+var led: LedWalk = null        # he goes somewhere by himself (lead_to)
 var bench: BenchSeat = null    # on a bench, or on his way onto it or off it (take_seat)
 var held_still := false       # kept on its spot without move_and_slide (a seated regular): never "in the air"
 var _peak_fall_speed := 0.0
@@ -380,15 +381,21 @@ func execute(cmd: GameCommand) -> void:
 		leave_seat()                           # first onto his feet
 		executed.emit(cmd)
 		return
+	if anim.getting_on != null and carrier is HorseBody and cmd.op in [&"attack_press", &"dodge", &"shove"]:
+		(carrier as HorseBody).let_off.call()       # getting on, he is called to a fight: beside her first, then the act
+	if led != null and cmd.op in [&"jump", &"attack_press", &"dodge", &"shove", &"sit", &"block"]:
+		led = null                            # he thinks better of it
 	match cmd.op:
 		&"move":
 			var d: Vector3 = a.get("dir", Vector3.ZERO)
 			d.y = 0.0
 			move_dir = d.limit_length(1.0)
+			_asked_dir = move_dir
 			sprint = bool(a.get("sprint", false))
 			ahead = bool(a.get("ahead", false))
 		&"look":
 			face_yaw = float(a.get("yaw", face_yaw))
+			_asked_yaw = face_yaw
 			aim_pitch = clampf(float(a.get("pitch", aim_pitch)), -1.5, 1.5)
 			if saddle != null:
 				saddle.look(face_yaw, aim_pitch)      # (the horse says where he faces; this is where he looks)
@@ -591,6 +598,11 @@ func tick(dt: float) -> void:
 
 # ---------- movement ----------
 
+## He walks the `way` by himself; `then` is told whether he came to its end. The player's own step, an act or a blow ends it untold.
+func lead_to(way: Array[Vector3], then: Callable) -> void:
+	led = LedWalk.new(self, way, then) if not way.is_empty() else null
+
+
 ## He sits down on a bench: `at` is the floor under the seat (the people's own origin there), `yaw` the way he looks. False
 ## where he cannot now: down, riding, in the water, climbing, in the middle of a blow. By a seat that is not as high as the
 ## people's (7 voxels), `at` is 7 voxels under its top and `floor_y` the floor's height: his legs bend to that.
@@ -620,6 +632,11 @@ func stand_place() -> Vector3:
 	return bench.stand_place(self) if bench != null else global_position
 
 
+var _asked_dir := Vector3.ZERO     # what he was last told to do, while getting off holds him
+var _asked_yaw := 0.0
+var _held_down := false
+
+
 func _move(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"carry", self, dt)      # lane prod-mount: in the saddle the horse moves the body
@@ -631,6 +648,11 @@ func _move(dt: float) -> void:
 	if climbing():
 		_climb_step(dt)
 		return
+	if led != null:
+		if led.step(self, dt):
+			want_jump = false
+			return
+		led = null
 	if bench != null:
 		if bench.step(self, dt):
 			want_jump = false
@@ -639,6 +661,19 @@ func _move(dt: float) -> void:
 			turn_velocity = 0.0
 			return
 		bench = null
+	if anim != null and anim.getting_down != null:      # one foot is in the iron yet
+		if anim.down_u() > GettingOn.LANDED:
+			move_dir = Vector3.ZERO
+			face_yaw = anim.getting_down.bearing      # (nor does he turn under it, wherever he looks)
+			want_jump = false
+			_held_down = true
+		else:
+			if _held_down:
+				_held_down = false
+				move_dir = _asked_dir            # (a key held all the way is told once, when it is pressed)
+				face_yaw = _asked_yaw
+			if move_dir.length_squared() > 0.01:
+				anim.down_walks = true
 	var on_floor := is_on_floor()
 	_crouch(want_crouch and not is_down() and not is_swimming)
 	var sm := CombatRules.stance_mods(stance)
@@ -2049,16 +2084,48 @@ func _put_away(dt: float) -> void:
 ## Plays getting on or off a mount (RigAnimator.begin_mount) after the host has already moved the body: the hips
 ## start from `hips_world` (where they stood beside her, or sat in the saddle) and travel to their new place.
 ## `looked`: the way he faced (a body's yaw) until now; he turns with the clip, not in one frame.
-func begin_mount_clip(kind: StringName, hips_world: Vector3, looked := NAN) -> void:
+## `off`: the horse he gets off.
+func begin_mount_clip(kind: StringName, hips_world: Vector3, looked := NAN, off: HorseBody = null) -> void:
 	if rig == null or anim == null:
 		return
 	var hips := rig.bones[&"hips"] as Node3D
 	var from: Vector3 = (hips.get_parent() as Node3D).global_transform.affine_inverse() * hips_world - (rig.rest[&"hips"] as Vector3)
 	anim.begin_mount(kind, from, kind == &"mount" and _sheathes() and not rig.stowed, wrapf(looked - global_rotation.y, -PI, PI) if is_finite(looked) else 0.0)
+	if anim.getting_on != null:
+		_beside_her(anim.getting_on, hips.get_parent() as Node3D, carrier as HorseBody)
+	elif kind == &"dismount" and off != null and anim.begin_down() != null:
+		_beside_her(anim.getting_down, hips.get_parent() as Node3D, off)
+		anim.getting_down.bearing = rotation.y
+		_asked_dir = move_dir
+		_asked_yaw = face_yaw
+		_held_down = false
+		turn_velocity = 0.0
 	# The body is at its new place already: its pose with it, or one frame shows the old pose there (lane prod-motion).
 	_animate(0.0)
 	rig._tick_posed = -1
 	TickSmooth.reset(self)
+
+
+## What his feet have to know to get on her: the floor where he stood and by her side, and where her iron hangs.
+func _beside_her(on: GettingOn, body: Node3D, hb: HorseBody) -> void:
+	var hips: Vector3 = rig.rest[&"hips"]
+	var est := on.from.y + (anim.leg_at["_l"] as Vector3).y - (anim.leg_long.x + anim.leg_long.y) * 0.985
+	on.floor_from = est
+	on.floor_by = est
+	if hb == null:
+		return
+	var inv := body.global_transform.affine_inverse()
+	var floors: Array[float] = []
+	for q: Vector3 in [on.from, Vector3(on.near * GettingOn.BESIDE, 0.0, -GettingOn.BEHIND)]:
+		var at := body.global_transform * (q + hips + on.seat_at)
+		at.y = hb.foot_y(at.x, at.z)
+		floors.append((inv * at).y + anim.ankle_rest - hips.y - on.seat_at.y)
+	if absf(floors[0] - est) < 0.25:             # (a jetty, a stair: what he stood on is not her ground)
+		on.floor_from = floors[0]
+	on.floor_by = floors[1] if absf(floors[1] - est) < 0.6 else on.floor_from
+	if hb.rig != null:
+		var tread := inv * (hb.rig.global_transform * hb.iron_hangs("l" if on.near > 0.0 else "r"))
+		on.iron = tread - hips - on.seat_at + Vector3(0.0, anim.ankle_rest, -HorseBody.BALL * S)
 
 
 ## A one-off gesture on the body (`whistle`), relayed as the anim_event of the same name.

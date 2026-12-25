@@ -1130,6 +1130,8 @@ const CANTLE := Vector3(3.2, -2.2, -6.0)    # ... from a rider's hips: the upper
 const CLOAK_HEM := 11.0                    # ... no further out than this at its hem
 const CLOAK_PINNED := 2.0
 const CLOAK_OUT := 18.0                    # ... and its lower bone no further than this
+var cloak_heavy := 0.0                     # 0 .. 1: it hangs plumb and is not lifted far by what swings under it (GettingOn)
+const CLOAK_HEAVY := 5.0                   # voxels: no further out than this then
 var astride := false                       # he sits a horse (RigAnimator)
 var _blow := 0.0                           # 0..1: he strikes, and his hips and legs go every way under the cloth (RigAnimator)
 var _cloak_laid := false
@@ -1162,8 +1164,9 @@ func _cloak_hangs(dt: float) -> void:
 		var here := trunk.affine_inverse() * now
 		var d := here.basis * rest_d
 		var up := ((global_transform.basis if is_inside_tree() else Basis.IDENTITY) * trunk.basis).orthonormalized().inverse() * Vector3.UP
-		var want := d.lerp(Quaternion(Vector3.UP, up) * d, w)
-		want += (s.free as Vector3) * maxf(0.0, rest_d.dot(s.free) - want.dot(s.free)) * w
+		var plumb := maxf(cloak_heavy, w)
+		var want := d.lerp(Quaternion(Vector3.UP, up) * d, plumb)
+		want += (s.free as Vector3) * maxf(0.0, rest_d.dot(s.free) - want.dot(s.free)) * plumb
 		var turn := Basis(Quaternion(d.normalized(), want.normalized()))
 		var hung := Transform3D(turn, at - turn * at) * here
 		# It has to stand off by so much at each height, and goes with this bone the less the higher up: so the bone is carried out
@@ -1181,6 +1184,9 @@ func _cloak_hangs(dt: float) -> void:
 		_cloak_off = _cloak_want.max(Vector2(opens, opens)).max(_cloak_off.lerp(_cloak_want, 1.0 - exp(-dt / CLOAK_FALLS_S))) if _cloak_off.x >= 0.0 and not cloak_flaps else _cloak_want
 		var hem := _cloak_off.x
 		var out := _cloak_off.y
+		if cloak_heavy > 0.0:
+			hem = lerpf(hem, minf(hem, CLOAK_HEAVY * S), cloak_heavy)
+			out = lerpf(out, minf(out, CLOAK_HEAVY * S), cloak_heavy)
 		if _pinned:                                       # what is strapped over it holds it
 			hem = minf(hem, CLOAK_PINNED * S)
 			out = minf(out, CLOAK_PINNED * S)
@@ -1342,6 +1348,7 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
 	reins = pose.has(&"reins")
 	astride = pose.has(&"astride")
+	cloak_heavy = (pose.get(&"cloak_heavy", Vector3.ZERO) as Vector3).x
 	_blow = (pose.get(&"blow", Vector3.ZERO) as Vector3).x
 	_soft = pose.has(&"soft_hands")
 	_hands_posed = pose.has(&"gear_ik")

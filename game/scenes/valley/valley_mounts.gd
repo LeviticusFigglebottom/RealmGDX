@@ -745,6 +745,8 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 		_exec_cb[a.get_instance_id()] = cb
 		a.executed.connect(cb)
 	hb._place_rider()
+	hb.let_off = break_off.bind(slot)
+	_hit_was[slot] = a.last_hit
 	a.begin_mount_clip(&"mount", hips_before, looked)      # combat-anim: the climb into the saddle, not a cut
 	var ctrl: Variant = host.get("player_ctrl")
 	if ctrl is PlayerController and is_instance_valid(ctrl):
@@ -761,6 +763,138 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 
 
 var refused: Array[String] = []          # why each spot was not taken when he last wanted to get down (tests, the overlay)
+
+
+const SIDE_M := 0.95                  # m from her middle he stands to get on
+const ENDS := Vector2(1.75, -1.65)     # before her head and behind her tail he goes round her
+
+
+## The key: from beside her he gets on; from elsewhere he goes to her side first, to the other one when this is shut, on his feet.
+func go_and_mount(slot: int, horse_id: String) -> void:
+	var a := _actor(slot)
+	var hb := body(slot, horse_id)
+	if a == null or hb == null or not bool(can_mount(slot, horse_id)["ok"]):
+		return
+	var way := way_to_side(a, hb)
+	if way.is_empty():
+		mount(slot, horse_id)
+		return
+	if a.led == null:
+		a.lead_to(way, func(_there: bool) -> void:
+			if is_instance_valid(a) and is_instance_valid(hb) and bool(can_mount(slot, horse_id)["ok"]):
+				mount(slot, horse_id))
+
+
+## Where he has to walk before he can get on: [] when he stands beside her with nothing between, or when there is no way at all.
+func way_to_side(a: RigActor, hb: HorseBody) -> Array[Vector3]:
+	var f := hb.forward()
+	var l := Vector3(f.z, 0.0, -f.x)                 # her left
+	var c := hb.global_position
+	var at := Vector2((a.global_position - c).dot(l), (a.global_position - c).dot(f))
+	var mine := 1.0 if at.x > -0.3 else -1.0
+	var no: Array[Vector3] = []
+	for s: float in [mine, -mine]:
+		var goal := Vector2(s * SIDE_M, -GettingOn.BEHIND)
+		if not _open_at(hb, c + l * goal.x + f * goal.y):
+			continue
+		if s * at.x > 0.45 and s * at.x < 1.8 and absf(at.y - goal.y) < 0.75 and _clear_to(a, c + l * goal.x + f * goal.y, hb):
+			return no
+		var best: Array[Vector3] = []
+		var best_m := INF
+		for e: float in [0.0, ENDS.x, ENDS.y]:
+			if e == 0.0 and s * at.x < 0.8:            # not through her
+				continue
+			var pts: Array[Vector2] = []
+			if e != 0.0:
+				if at.x * s < 0.8 and absf(at.y) < absf(e) - 0.2:
+					pts.append(Vector2(-s * 1.15 if at.x * s < 0.0 else s * 1.15, e))
+				pts.append(Vector2(s * 1.15, e))
+			pts.append(goal)
+			var was := at
+			var m := 0.0
+			var out: Array[Vector3] = []
+			for q: Vector2 in pts:
+				var p := c + l * q.x + f * q.y
+				if not _open_at(hb, p):
+					m = INF
+					break
+				m += was.distance_to(q)
+				was = q
+				out.append(p)
+			if m < best_m:
+				best_m = m
+				best = out
+		if not best.is_empty():
+			return best
+	return no
+
+
+func _open_at(hb: HorseBody, p: Vector3) -> bool:
+	var q := Vector3(p.x, _floor_at(p, hb.global_position.y), p.z)
+	return absf(q.y - hb.global_position.y) < 0.8 and _room_at(q, hb)
+
+
+func _clear_to(a: RigActor, p: Vector3, hb: HorseBody) -> bool:
+	if not is_inside_tree():
+		return true
+	var up := Vector3(0.0, 0.9, 0.0)
+	var rq := PhysicsRayQueryParameters3D.create(a.global_position + up, Vector3(p.x, a.global_position.y, p.z) + up, 1)
+	var no: Array[RID] = [a.get_rid()]
+	no.append_array(hb.exclude)
+	rq.exclude = no
+	return get_world_3d().direct_space_state.intersect_ray(rq).is_empty()
+
+
+func _getting_on(slot: int) -> GettingOn:
+	var a := _actor(slot)
+	return a.anim.getting_on if a != null and a.anim != null and riding.has(slot) else null
+
+
+## A blow (taken or struck) or a dodge on the way into the saddle: while a foot is on the ground he is simply beside her again and free.
+func break_off(slot: int) -> bool:
+	var on := _getting_on(slot)
+	var a := _actor(slot)
+	if on == null or a.anim.mount_u() >= GettingOn.OFF_FLOOR:
+		return false
+	var hid := String(riding[slot])
+	var hb := body(slot, hid)
+	var hips := a.rig.bones[&"hips"] as Node3D
+	var at := hips.global_position
+	var yaw := atan2(hips.global_basis.z.x, hips.global_basis.z.z)
+	at.y = _floor_at(at, hb.global_position.y) + 0.02
+	_release_rider(slot)
+	riding.erase(slot)
+	hb.mode = &"idle"
+	hb.speed = 0.0
+	hb.rein_in = false
+	a.anim.mount_off()
+	if world != null:
+		world.teleport_player(a, at)
+	else:
+		a.global_position = at
+	a.face_yaw = yaw
+	a.rotation.y = yaw
+	_restore_camera(slot)
+	dismounted.emit(slot, hid)
+	return true
+
+
+## Watches the way into the saddle: a blow, or his own second thought.
+func _on_the_way(slot: int, on: GettingOn, a: RigActor, hb: HorseBody) -> void:
+	if not is_same(a.last_hit, _hit_was.get(slot)):
+		_hit_was[slot] = a.last_hit
+		if a.anim.mount_u() < GettingOn.OFF_FLOOR:
+			hb.lets_off = true
+		else:
+			if a.fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
+				dismount(slot, true)
+			else:
+				on.back = true
+	elif on.back and a.anim.mount_u() < GettingOn.OFF_FLOOR:
+		hb.lets_off = true
+
+
+var _hit_was := {}                     # slot -> his last hit as he began to get on
 
 
 ## A safe place to step down: beside her (left, then right), behind, in front; on walkable ground within a step of
@@ -894,7 +1028,7 @@ func dismount(slot: int, force := false) -> Dictionary:
 		if struck:
 			a.fsm.hitstop = 0.0               # (the blow's beat would hold the old pose at the new place)
 			a.fsm.stagger(a.vitals.knockdown_time)
-		a.begin_mount_clip(&"thrown" if struck else &"dismount", hips_before)  # combat-anim: down out of the saddle, not a cut
+		a.begin_mount_clip(&"thrown" if struck else &"dismount", hips_before, NAN, hb)  # combat-anim: down out of the saddle, not a cut
 	_restore_camera(slot)
 	dismounted.emit(slot, hid)
 	return {"ok": true, "error": "", "at": at}
@@ -938,6 +1072,8 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 	var op := cmd.op
 	if op == &"sit":
 		return                            # X does nothing in the saddle (RigActor ignores it); interact dismounts
+	if op == &"dodge" and _getting_on(slot) != null:
+		_getting_on(slot).back = true      # too far up to be simply let go (HorseBody.let_off): down the way he came
 	if a.saddle != null and op in [&"attack_press", &"attack_release", &"attack_retarget", &"block"]:
 		return                            # a rider in a war saddle fights up there (SaddleFight, ValleySaddle): the body has it
 	var refused := false
@@ -1122,12 +1258,16 @@ func try_interact(slot: int) -> bool:
 		if _passing(slot) and _place_beside() != "":
 			body(slot, String(riding[slot])).rein_in = true
 			return true
+		var on := _getting_on(slot)
+		if on != null:                       # on his way up: he thinks better of it
+			on.back = true
+			return true
 		dismount(slot)
 		return true
 	var t := interact_target(slot)
 	match String(t.get("kind", "")):
 		"mount":
-			mount(slot, String(t["horse"]))
+			go_and_mount(slot, String(t["horse"]))
 			return true
 		"bags":
 			_dealings().open_bags(host, slot, String(t["horse"]))   # cloud WE
@@ -1655,6 +1795,11 @@ func _physics_process(dt: float) -> void:
 				hb.mode = &"idle"
 			_restore_camera(slot)
 		else:
+			var on := _getting_on(slot)
+			if on != null:
+				_on_the_way(slot, on, a, hb)
+				if not riding.has(slot):
+					return
 			_react_residents(hb)
 			hb.folk_pace = _folk_pace(hb, a)
 			_ridden(slot, String(riding[slot]), hb, dt)

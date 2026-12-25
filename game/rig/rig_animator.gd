@@ -100,6 +100,9 @@ var last_hit_strength := 0.6  # the last hit_react strength
 var arm_m := REACH_ARM_M     # shoulder to wrist (m)
 var leg_k := 1.0              # this body's legs against the board's, and its hips at rest (m): RigActor sets them
 var hips_rest := 0.5625
+var leg_at := {"_r": Vector3(-0.1, 0.0, 0.0), "_l": Vector3(0.1, 0.0, 0.0)}      # each leg's joint from the hips' (m), at rest
+var leg_long := Vector2(0.27, 0.26)      # thigh and shin (m)
+var ankle_rest := 0.06                   # the ankle over the sole
 var torso_at := Vector3.ZERO  # the trunk's joint in the hips' frame (m)
 var saddle: SaddleFight = null   # what the rider fights with there (RigActor.saddle), or null
 var sit_to := -1.0            # how far he sits, told by whoever moves him onto a bench (BenchSeat); below 0 it eases by itself
@@ -202,6 +205,10 @@ var ride_w := 0.0             # 0 off .. 1 astride (smoothed)
 var _ride_g := {&"walk": 0.0, &"trot": 0.0, &"canter": 0.0, &"gallop": 0.0}   # gait weights (smoothed)
 var _mclip := &""             # &"mount" | &"dismount" | &"thrown" | &"": getting on or off, or struck out of the saddle
 var _mclip_t := 0.0
+var getting_on: GettingOn = null         # while _mclip is &"mount"
+var getting_down: GettingOn = null       # while _mclip is &"dismount" and she stands by him
+var down_walks := false                  # he walks off before he has quite done
+var _down_w := 1.0
 var _mclip_turn := 0.0            # ... and how far round he was from the way he faces now (radians)
 var _mclip_from := Vector3.ZERO   # where the hips stood (mount) or sat (dismount), rig-local metres from rest
 var _mclip_mirror := false    # the clip is authored from her left side; from her right it is mirrored
@@ -360,6 +367,11 @@ func fit(rig: VoxelRig) -> RigAnimator:
 	arm_m = (rig.rest[&"lower_arm_r"] as Vector3).length() + (rig.rest[&"hand_r"] as Vector3).length()
 	hips_rest = (rig.rest[&"hips"] as Vector3).y
 	torso_at = rig.rest[&"torso"]
+	var hips_in := rig._rest_in_body(&"hips").origin
+	for sd: String in ["_r", "_l"]:
+		leg_at[sd] = rig._rest_in_body(StringName("upper_leg" + sd)).origin - hips_in
+	leg_long = Vector2((rig.rest[&"lower_leg_r"] as Vector3).length(), (rig.rest[&"foot_r"] as Vector3).length())
+	ankle_rest = rig._rest_in_body(&"foot_r").origin.y
 	return self
 
 
@@ -1749,7 +1761,37 @@ func _ride_pose(dt: float) -> Dictionary:
 	for b in arms:
 		if b in ARMS:
 			sp[b] = arms[b]
+	_ride_legs(sp)
 	return sp
+
+
+## Where his ankles are over the irons, from his hips' place in the saddle (m; her left, up, forward), for a leg of IRON_LEG from
+## joint to ankle. The straps have one length: at every gait, sitting or risen, his feet are there, and his legs follow his hips.
+const IRON := Vector3(0.37, -0.49, 0.02)
+const IRON_LEG := 0.725
+const RIDE_REACH := 0.985         # of his leg's length: he rises no higher in the irons than that
+
+
+func iron_ankle(sfx: String) -> Vector3:
+	return Vector3(IRON.x if sfx == "_l" else -IRON.x, IRON.y * (leg_long.x + leg_long.y) / IRON_LEG, IRON.z)
+
+
+func _ride_legs(sp: Dictionary) -> void:
+	var ho := VoxelRig.real_hips((sp.get(&"hips_offset", Vector3.ZERO) as Vector3) * S, leg_k, hips_rest)
+	var turned := RigPoseKit._of_deg(sp.get(&"hips", Vector3.ZERO))
+	var long := (leg_long.x + leg_long.y) * RIDE_REACH
+	for sfx: String in ["_r", "_l"]:
+		var to := iron_ankle(sfx) - ho - turned * (leg_at[sfx] as Vector3)
+		var flat := Vector2(to.x, to.z).length()
+		if to.length() > long and to.y < 0.0:
+			ho.y -= -to.y - sqrt(maxf(0.0, long * long - flat * flat))
+	sp[&"hips_offset"] = Vector3((sp.get(&"hips_offset", Vector3.ZERO) as Vector3).x, ho.y / S, (sp.get(&"hips_offset", Vector3.ZERO) as Vector3).z)
+	var q := {&"hips_offset": ho, &"hips": sp.get(&"hips", Vector3.ZERO)}
+	for sfx: String in ["_r", "_l"]:
+		var out := 1.0 if sfx == "_l" else -1.0
+		GettingOn._leg(q, self, sfx, iron_ankle(sfx), 0.0, Vector3(0.75 * out, 0.0, 0.0), deg_to_rad(10.0 * out), -8.0, 1.0)
+		for b: String in ["upper_leg", "lower_leg", "foot"]:
+			sp[StringName(b + sfx)] = q[StringName(b + sfx)]
 
 
 const RIDE_FADE_S := 0.13
@@ -1918,6 +1960,8 @@ func begin_mount(kind: StringName, from: Vector3, armed := false, turn := 0.0) -
 	# Authored from her left: mounting, the saddle is to the rider's right (he stood at +x); dismounting he
 	# lands at her left, so the saddle he left is at -x from where he stands.
 	_mclip_mirror = (from.x < 0.0) if kind == &"mount" else (from.x > 0.0)
+	getting_on = GettingOn.new(from, turn) if kind == &"mount" else null
+	getting_down = null
 	if kind == &"mount":
 		sit_w = 1.0
 		ride_w = 1.0
@@ -1979,6 +2023,64 @@ func _reach_layer(p: Dictionary, dt: float) -> void:
 
 func mount_active() -> bool:
 	return _mclip != &""
+
+
+## How far he is on his way into the saddle, 0 .. 1 (1: in it, or not on the way).
+func mount_u() -> float:
+	return clampf(_mclip_t / GettingOn.LONG_S, 0.0, 1.0) if getting_on != null else 1.0
+
+
+## How much of the way down out of the saddle is before him, 1 .. 0.
+func down_u() -> float:
+	return 1.0 - clampf(_mclip_t / GettingOn.DOWN_S, 0.0, 1.0) if getting_down != null else 0.0
+
+
+## He gets off beside her (after begin_mount): the way he got on, backwards. Null when he lands where that way does not lead.
+func begin_down() -> GettingOn:
+	var stands := VoxelRig.real_hips(Vector3.ZERO, leg_k, hips_rest)
+	var sits := VoxelRig.real_hips((_ride_pose(0.0).get(&"hips_offset", Vector3.ZERO) as Vector3) * S, leg_k, hips_rest)
+	var at := _mclip_from - sits
+	if absf(at.x) < 0.6 or absf(at.x) > 1.5 or absf(at.z) > 0.7:
+		return null
+	getting_down = GettingOn.new(stands - at, 0.0)
+	getting_down.seat_at = at
+	down_walks = false
+	_down_w = 1.0
+	return getting_down
+
+
+func _down_layer(p: Dictionary, dt: float) -> void:
+	_mclip_t += dt
+	var u := down_u()
+	if down_walks:
+		_down_w = maxf(0.0, _down_w - dt / 0.18)
+	var w := smoothstep(0.0, 0.16, u) * _down_w
+	if w <= 0.0:
+		event.emit(&"dismount_land", {})
+		_mclip = &""
+		getting_down = null
+		return
+	var q := _ride_pose(0.0)
+	q[&"hips_offset"] = (q[&"hips_offset"] as Vector3) * S
+	getting_down.lay(q, u, self)
+	var hips: Vector3 = (q[&"hips_offset"] as Vector3) + getting_down.seat_at
+	q.erase(&"hips_offset")
+	var stands := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
+	_blend_into(p, q, w, false)
+	p[&"hips_offset"] = stands.lerp(hips, w)
+	p[&"hips_abs"] = Vector3.ONE
+	p.erase(&"plant")
+	p[&"mounts"] = Vector3.ONE
+	if u >= 0.8:
+		p[&"astride"] = Vector3.ONE
+
+
+## He is on the ground beside her and the way into the saddle is over.
+func mount_off() -> void:
+	_mclip = &""
+	getting_on = null
+	sit_w = 0.0
+	ride_w = 0.0
 
 
 ## A one-off gesture over whatever the body is doing (`whistle`: two fingers to the mouth, calling the horse).
@@ -2208,11 +2310,22 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 	if _mclip == &"thrown":
 		_thrown_layer(p, dt)
 		return
+	if _mclip == &"dismount" and getting_down != null:
+		_down_layer(p, dt)
+		return
 	var c := style.clip(_mclip)
 	if c.is_empty():
 		_mclip = &""
 		return
-	_mclip_t += dt
+	_mclip_t += dt if getting_on == null or not getting_on.back else -1.7 * dt
+	if _mclip == &"mount" and getting_on != null:
+		getting_on.lay(p, clampf(_mclip_t / GettingOn.LONG_S, 0.0, 1.0), self)
+		p[&"mounts"] = Vector3.ONE         # (VoxelRig's cloak: he swings up or down)
+		if _mclip_t >= GettingOn.LONG_S:
+			event.emit(&"mount_seated", {})
+			_mclip = &""
+			getting_on = null
+		return
 	var length := float(c.get("length", 0.7))
 	var u := clampf(_mclip_t / length, 0.0, 1.0)
 	var keys: Array = c.keys
@@ -2272,27 +2385,40 @@ const POMMEL := Vector3(0.0, 0.10, 0.29)       # from his hips in the saddle (m)
 const FLAP := Vector2(0.20, -0.42)             # from the top of the saddle to its flap: out to his side, and down
 const OFF_TURN := 65.0
 const CANTLE := Vector3(0.0, 0.06, -0.20)      # ... and over the seat's hind edge
+const PALM := Vector3(0.0, -0.13, -0.05)      # and where his fist is that leans on them: those are his wrist's places
 
 
 func _off_the_pommel(p: Dictionary, hang: Dictionary, u: float) -> void:
 	var near := -1 if _mclip_from.x < 0.0 else 1
-	var hips := Basis.from_euler((p.get(&"hips", Vector3.ZERO) as Vector3) * (PI / 180.0))
-	var trunk := Basis.from_euler((p.get(&"torso", Vector3.ZERO) as Vector3) * (PI / 180.0))
 	for side: int in [-1, 1]:
 		var sfx := "_r" if side < 0 else "_l"
 		# (In the seat both come from the reins to the pommel; the near one goes back to the cantle as his seat leaves it.)
-		var on_it := POMMEL.lerp(CANTLE, smoothstep(0.15, 0.45, u)) if side == near else POMMEL
 		# As he sinks they slide down the saddle's flap: on the ground the pommel is over his head's height and out of his reach.
-		on_it += Vector3(FLAP.x * -float(near), FLAP.y, 0.0) * smoothstep(0.42, 0.75, u)
-		var wrist := trunk.inverse() * (hips.inverse() * (_mclip_from + on_it - (p[&"hips_offset"] as Vector3)) - torso_at) / (S * arm_m / REACH_ARM_M)
-		var far := wrist.distance_to(Vector3(RigPoseKit.SHOULDER.x * side, RigPoseKit.SHOULDER.y, RigPoseKit.SHOULDER.z))
-		var hold := 1.0 - maxf(smoothstep(10.0, 13.0, far), smoothstep(0.82, 1.0, u))
-		var arm := RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(wrist), out = Vector3(0.3 * side, 1.0, 0.2), pole = Vector3(0.8 * side, -0.5, -0.4)})
+		var arm := on_saddle(p, _mclip_from, side, near, smoothstep(0.15, 0.45, u) if side == near else 0.0, smoothstep(0.42, 0.75, u))
+		var hold := 1.0 - maxf(smoothstep(10.0, 13.0, float(arm["far"])), smoothstep(0.82, 1.0, u))
 		var takes := smoothstep(0.0, 0.12, u)       # from the reins
 		for b: String in ["upper_arm", "lower_arm", "hand", "shoulder"]:
 			var k := StringName(b + sfx)
 			var on: Vector3 = _lerp_near(p.get(k, Vector3.ZERO), arm[k], takes)
 			p[k] = _lerp_near(hang[k], on, hold)
+
+
+## An arm to the saddle whose seat (his hips in it) is at `seat`: the wrist on the pommel, `back` of the way to the cantle, `down`
+## of the way down the flap on his side (`near`: the side of him that is next to her); `palm`: his fist is there, bent down onto it. "far": voxels from the shoulder.
+func on_saddle(p: Dictionary, seat: Vector3, side: int, near: int, back: float, down: float, palm := false, upright := 0.0) -> Dictionary:
+	var hips := Basis.from_euler((p.get(&"hips", Vector3.ZERO) as Vector3) * (PI / 180.0))
+	var trunk := Basis.from_euler((p.get(&"torso", Vector3.ZERO) as Vector3) * (PI / 180.0))
+	var on_it := POMMEL.lerp(CANTLE, back) + (PALM + Vector3(0.05 * side, 0.0, 0.0) if palm else Vector3.ZERO) + Vector3(FLAP.x * -float(near), FLAP.y, 0.0) * down
+	var wrist := trunk.inverse() * (hips.inverse() * (seat + on_it - (p[&"hips_offset"] as Vector3)) - torso_at) / (S * arm_m / REACH_ARM_M)
+	var arm: Dictionary
+	if palm:
+		# Bent over it, on the heel of the hand: an upright one lifts the elbow to his face. `upright` as he sits up, with the pommel close to him.
+		var up := Vector3(0.45 * side, 0.55, -0.7).normalized().slerp(Vector3(0.0, 0.9, -0.45).normalized(), upright)
+		arm = RigPoseKit.arm(side, {fist = RigPoseKit.to_board(wrist), fwd = Vector3(-side, 0.0, 0.0), up = up, pole = Vector3(0.7 * side, -1.0, -0.5), loose = 0.5 * (1.0 - upright)})
+	else:
+		arm = RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(wrist), out = Vector3(0.3 * side, 1.0, 0.2), pole = Vector3(0.8 * side, -0.5, -0.4)})
+	arm["far"] = wrist.distance_to(Vector3(RigPoseKit.SHOULDER.x * side, RigPoseKit.SHOULDER.y, RigPoseKit.SHOULDER.z))
+	return arm
 
 
 ## Where the whistling hand's wrist goes (voxels, the torso's frame): the fist 7 cm from the lips. (8.6, 4.4 fell short,
@@ -2584,7 +2710,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"cloak_heavy":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v

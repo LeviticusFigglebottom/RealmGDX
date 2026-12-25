@@ -253,6 +253,49 @@ func _swing() -> void:
 	await _frames(10)
 
 
+## geton: up into the saddle from her left, from her right and through his own eyes; low from his side, so that the iron and the floor
+## are seen (run it with --fixed-fps 60: a picture every third frame).
+func _geton() -> void:
+	var vm := ValleyMounts.of(lv)
+	var hb := _bramble()
+	var pc: PlayerController = lv.player_ctrl
+	var way := _run_of(0.0)
+	var a: Vector2 = way[0]
+	for what: Array in [["left", 1.0, &"tp"], ["right", -1.0, &"tp"], ["eyes", 1.0, &"fp"]] if _height == "" else [[_height, 1.0, &"tp"], ["off", 1.0, &"tp"], ["offeyes", 1.0, &"fp"], ["right", -1.0, &"tp"]]:
+		if vm.is_mounted(lv.local_slot):
+			vm.dismount(lv.local_slot, true)
+		pc.set_view(what[2])
+		hb.place(_ground(a.x, a.y), float(way[1]))
+		var side := float(what[1])
+		_stand(hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3 * side)
+		lv.player_actor.face_yaw = hb.heading - PI * 0.5 * side
+		pc.cam_yaw = hb.heading + PI * 0.5 * side
+		await _frames(80)
+		var at := hb.global_position + Vector3(0.0, 0.95, 0.0)
+		var yaw := _clear(at, hb.heading + (PI * 0.5 + (0.55 if side < 0.0 else -0.55)) * side, 3.6, -0.3)
+		var gets_off := String(what[0]).begins_with("off")
+		if gets_off:
+			vm.mount(lv.local_slot, "bramble")
+			await _frames(170)
+		for i in 111:
+			if i == 9:
+				if gets_off:
+					print("getoff: %s" % str(vm.dismount(lv.local_slot)))
+					continue
+				print("geton %s: %s, hips %.3f m, leg %.3f m" % [what[0], str(vm.mount(lv.local_slot, "bramble")), lv.player_actor.anim.hips_rest, lv.player_actor.anim.leg_long.x + lv.player_actor.anim.leg_long.y])
+			if what[2] == &"fp":
+				pc.cam.make_current()
+			else:
+				_look(at, yaw, 3.6, -0.3, 45.0)
+			await process_frame
+			if i % 3 == 0:
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_jpg(_out.path_join("geton_%s_%02d.jpg" % [what[0], i / 3]), 0.88)
+	pc.set_view(&"tp")
+	vm.dismount(lv.local_slot, true)
+	await _frames(10)
+
+
 func _yard() -> void:
 	var vm := ValleyMounts.of(lv)
 	var hb := _bramble()

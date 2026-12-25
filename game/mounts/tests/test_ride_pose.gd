@@ -4,6 +4,7 @@ extends SceneTree
 ##   SEAT      at a halt the hips are on the saddle's seat
 ##   CLEAR     at every gait, through a whole stride, no point of the rider's legs is inside her as she is drawn
 ##   STIRRUP   the ball of each foot stands on its iron's tread, at the halt and at every gait
+##   STRAP     the iron hangs from the saddle's bar by the same length with nobody in it, at the halt and at every gait
 ##   KNEE      at the halt the leg hangs long: each knee below its hip, the heel under the hip (the lead, 12-17: not a jockey)
 ##   SHEATHE   the sword goes to the belt and the shield to the back before he climbs up; a blow from the saddle has it out
 ##   SWORD     at every gait the drawn sword is clear of her neck, chest and shoulders (carried outward and up)
@@ -14,6 +15,7 @@ extends SceneTree
 ##   MOUNT     getting on starts where the hips stood beside her, never jumps, and ends on the seat
 ##   DISMOUNT  getting off starts in the saddle, never jumps, and ends standing; his knees are the seat's in the first frame, his
 ##             hands are on the pommel and the cantle until his feet are down, and none reaches out into the air
+##   HELD      getting on and off something carries him at every tick: the floor, a stirrup, the seat, or his hands on the saddle
 ##   WHISTLE   the call: the left hand comes to the mouth, the `whistle` beat is emitted
 ## Exit code = failures. Run: godot --headless --path game --script res://mounts/tests/test_ride_pose.gd
 
@@ -162,6 +164,11 @@ func _on_tread(a: RigActor, hb: HorseBody, sd: String) -> Vector3:
 	return (hb._ball_of(sd) - foot.global_transform.affine_inverse() * tread) / S
 
 
+## From the bar on the saddle to the iron's tread (m).
+func _strap(hb: HorseBody, sd: String) -> float:
+	return (hb.rig.point("stirrup_" + sd) - hb.rig.point("seat") - Vector3(HorseBody.STRAP.x * (1.0 if sd == "l" else -1.0), HorseBody.STRAP.y, HorseBody.STRAP.z)).length()
+
+
 func _ride(a: RigActor, hb: HorseBody, secs: float, dir: Vector3, sprint := false, collect := false, each := Callable()) -> void:
 	a.command(&"move", {"dir": dir, "sprint": sprint})
 	a.command(&"crouch", {"on": collect})
@@ -175,8 +182,62 @@ func _ride(a: RigActor, hb: HorseBody, secs: float, dir: Vector3, sprint := fals
 			await process_frame
 
 
+## What carries him now: "floor", "iron", "seat", "hands" (both on the saddle), or "" and how far (m) his lower sole is over the floor.
+func _held(a: RigActor, hb: HorseBody) -> Array:
+	var rest := a.rig.rest
+	var ankle := ((rest[&"hips"] as Vector3).y + (rest[&"upper_leg_l"] as Vector3).y + (rest[&"lower_leg_l"] as Vector3).y + (rest[&"foot_l"] as Vector3).y) * a.rig.scale.y
+	var low := INF
+	for side: StringName in [&"foot_r", &"foot_l"]:
+		var f := a.rig.bones[side] as Node3D
+		var turn := f.global_basis.orthonormalized()
+		for z: float in [-0.04, 0.13]:
+			low = minf(low, (f.global_position + turn * Vector3(0.0, -ankle, z)).y)
+	if low < 0.04:
+		return ["floor", low]
+	var rider: Variant = hb.rider
+	hb.rider = a                        # (the ball of the foot is asked of her rider, and getting off he is none any more)
+	var iron := minf(_on_tread(a, hb, "l").length(), _on_tread(a, hb, "r").length()) * S
+	hb.rider = rider
+	if iron < 0.1:
+		return ["iron", low]
+	var to := _hips(a) - hb.seat_world()
+	if Vector2(to.x, to.z).length() < 0.2 and to.y < 0.3:
+		return ["seat", low]
+	var n := 0
+	for sd: String in ["r", "l"]:
+		var q := hb.global_basis.inverse() * ((a.rig.bones[StringName("hand_" + sd)] as Node3D).global_position - hb.seat_world())
+		if absf(q.x) < 0.4 and q.y > -0.35 and q.y < 0.4 and absf(q.z) < 0.6:
+			n += 1
+	return ["hands" if n == 2 else "", low]
+
+
 func _hips(a: RigActor) -> Vector3:
 	return (a.rig.bones[&"hips"] as Node3D).global_position
+
+
+var _hung := 0
+var _hung_most := 0
+var _hung_low := 0.0
+var _by := ""
+
+
+func _carried_by(a: RigActor, hb: HorseBody, tick: int) -> void:
+	var by := _held(a, hb)
+	if not _by.ends_with(String(by[0]) + " ") or by[0] == "" and not _by.ends_with("- "):
+		_by += "%d:%s " % [tick, by[0] if by[0] != "" else "-"]
+	_hung = _hung + 1 if by[0] == "" else 0
+	_hung_most = maxi(_hung_most, _hung)
+	if by[0] == "":
+		_hung_low = maxf(_hung_low, float(by[1]))
+
+
+## A step or a drop may leave him in the air for a moment, no longer than a hop.
+func _told(gate: String) -> void:
+	_ok("HELD", "%s: something carries him all the way" % gate.to_lower(), _hung_most <= 6, "%d ticks at most with nothing under him, his soles %.2f m up then; %s" % [_hung_most, _hung_low, _by])
+	_hung = 0
+	_hung_most = 0
+	_hung_low = 0.0
+	_by = ""
 
 
 func _run() -> void:
@@ -207,6 +268,9 @@ func _run() -> void:
 		a.tick(DT)
 	await process_frame
 
+	hb._irons_hang()                         # (what animate() does while nobody rides her; without her looks it does nothing then)
+	hb.rig.meet()
+	var strap := _strap(hb, "l")
 	# ---- MOUNT (what ValleyMounts.mount does, then the clip)
 	var stand_hips := _hips(a)
 	var hips_before := _hips(a)
@@ -224,13 +288,15 @@ func _run() -> void:
 	var peak_y := -INF
 	var put_at := -1
 	var left_at := -1
+	var holds: Array[Array] = []
 	for i in 110:
 		a.tick(DT)
 		hb.tick(DT)
+		hb.animate(DT)                    # (her irons come to his feet there)
 		var h := _hips(a)
 		if put_at < 0 and a.weapon.has_meta(&"in_hand"):
 			put_at = i
-		if left_at < 0 and h.distance_to(stand_hips) > 0.04:
+		if left_at < 0 and h.y - stand_hips.y > 0.04:
 			left_at = i
 		if first == Vector3.INF:
 			first = h
@@ -241,6 +307,29 @@ func _run() -> void:
 		last_step = h.distance_to(prev)
 		peak_y = maxf(peak_y, h.y)
 		prev = h
+		_carried_by(a, hb, i)
+		var way := a.anim.mount_u()
+		if a.anim.getting_on != null and way > 0.37 and way < 0.83:
+			for sd: String in ["r", "l"]:
+				var hand := a.rig.bones[StringName("hand_" + sd)] as Node3D
+				# (low on the flap his wrist, over it his fist)
+				var at := hand.global_position if way < 0.55 else hand.global_transform * (HorseBody.FIST / 16.0)
+				holds.append([way, sd, hb.global_basis.inverse() * (at - hb.seat_world()), a.anim.getting_on.near])
+	_told("MOUNT")
+	var sits: Vector3 = hb.global_basis.inverse() * (_hips(a) - hb.seat_world())      # POMMEL and CANTLE are from his hips as he sits
+	var up_off := 0.0
+	var up_where := ""
+	for h: Array in holds:
+		var q: Vector3 = (h[2] as Vector3) - sits - (RigAnimator.PALM if float(h[0]) >= 0.55 else Vector3.ZERO)
+		q.x *= float(h[3])
+		var fl := Geometry2D.get_closest_point_to_segment(Vector2(q.x, q.y), Vector2(0.0, RigAnimator.POMMEL.y), Vector2(RigAnimator.FLAP.x, RigAnimator.POMMEL.y + RigAnimator.FLAP.y))
+		var off := q.distance_to(Vector3(fl.x, fl.y, clampf(q.z, RigAnimator.CANTLE.z, RigAnimator.POMMEL.z)))
+		if OS.has_environment("MOUNT_TRACE"):
+			print("   TR %.2f %s %s, %.2f off" % [h[0], h[1], q, off])
+		if off > up_off:
+			up_off = off
+			up_where = "%s at %.2f, %s" % [h[1], h[0], q]
+	_ok("MOUNT", "both hands are on the saddle until he is over it", holds.size() > 60 and up_off < 0.12, "%d readings, %.3f m off at the worst: %s" % [holds.size(), up_off, up_where])
 	var seat := hb.seat_world()
 	_ok("MOUNT", "the climb starts where the hips stood beside her", first.distance_to(stand_hips) < 0.06, "%.3f m" % first.distance_to(stand_hips))
 	_ok("MOUNT", "the hips never jump: at most 5.4 m/s, and no tick's step differs from the last by 2 cm", jump < 0.09 and jerk < 0.02, "largest step %.3f m, largest change %.3f m" % [jump, jerk])
@@ -250,7 +339,7 @@ func _run() -> void:
 
 	# ---- SHEATHE: the sword to the belt and the shield to the back before he leaves the ground; out at once for a blow
 	var shield := a.rig.held(&"weapon_l")
-	_ok("SHEATHE", "the sword is at the belt before his hips leave the place he stood in", put_at >= 0 and left_at > put_at, "put away at tick %d, off the ground at %d" % [put_at, left_at])
+	_ok("SHEATHE", "the sword is at the belt before he climbs", put_at >= 0 and left_at > put_at, "put away at tick %d, off the ground at %d" % [put_at, left_at])
 	_ok("SHEATHE", "at the left hip, where its scabbard hangs; a shield on the back", String(a.weapon.get_parent().name) == "stow_hip" and a.weapon.transform.is_equal_approx(ArmsWorn.rest(a.rig, a.weapon)[1])
 		and (shield == null or String(shield.get_parent().name) == "shield_back"), "%s, %s" % [a.weapon.get_parent().name, shield.get_parent().name if shield != null else &"no shield"])
 	_ok("SHEATHE", "in a scabbard", a.weapon.has_node(^"Scabbard") or (ArmsWorn.rest(a.rig, a.weapon)[0] as Node3D).find_child("Scabbard*", false, false) != null)
@@ -299,6 +388,9 @@ func _run() -> void:
 		_ok("KNEE", "halt: the %s knee is below its hip and the heel under the hip" % ("left" if sd == "l" else "right"),
 			knee.y < hip.y - 1.0 and absf(heel.z - hip.z) < 3.0,
 			"knee %.1f voxels below the hip, heel %.1f voxels before it" % [hip.y - knee.y, heel.z - hip.z])
+		var bent := rad_to_deg((hip - knee).angle_to(knee - heel))
+		_ok("KNEE", "halt: it is bent, not drawn up", bent > 10.0 and bent < 70.0, "%.0f degrees" % bent)
+		_ok("STRAP", "halt: as long as with nobody in the iron", absf(_strap(hb, sd) - strap) < 0.05, "%.3f m, %.3f with nobody" % [_strap(hb, sd), strap])
 	var torso := a.rig.bones[&"torso"] as Node3D
 	var tinv := torso.global_transform.affine_inverse()
 	var hl := tinv * (a.rig.bones[&"hand_l"] as Node3D).global_position / S
@@ -315,6 +407,7 @@ func _run() -> void:
 		var bad := [0, 0]
 		var stats := {"gait": hb.gait}
 		var off := [0.0]
+		var slack := [0.0]
 		var blade := [-1.0]
 		_deepest = 0.0
 		var each := func() -> void:
@@ -322,6 +415,7 @@ func _run() -> void:
 			bad[1] += 1
 			for sd: String in ["l", "r"]:
 				off[0] = maxf(off[0], _on_tread(a, hb, sd).length())
+				slack[0] = maxf(slack[0], absf(_strap(hb, sd) - strap))
 			blade[0] = maxf(blade[0], _sword_depth(a, hb))
 			var h := _hips(a)
 			var sy := hb.seat_world().y
@@ -341,6 +435,7 @@ func _run() -> void:
 		_ok("CLEAR", "%s: no point of the legs inside her" % name, int(bad[0]) == 0 and _tri_keep.size() > 100,
 			"%d of %d samples' points deeper than %.1f voxel; deepest %.2f (gait %s)" % [bad[0], int(bad[1]) * 30, PRESS, _deepest, stats.gait])
 		_ok("STIRRUP", "%s: both feet stay on their treads" % name, off[0] < 0.15, "worst %.2f voxels" % off[0])
+		_ok("STRAP", "%s: it stays that long" % name, float(slack[0]) < 0.08, "%.3f m longer or shorter at worst" % slack[0])
 		_ok("SWORD", "%s: the drawn sword stays clear of her neck, chest and shoulders" % name, float(blade[0]) >= 0.0 and float(blade[0]) <= PRESS,
 			("no sword in hand" if float(blade[0]) < 0.0 else "deepest %.2f voxels" % float(blade[0])))
 	_ok("POST", "at the trot the rider rises and sits", st.post_hi - st.post_lo > 0.1 and st.post_lo < 0.18, "hips over the seat %.3f .. %.3f m" % [st.post_lo, st.post_hi])
@@ -369,7 +464,10 @@ func _run() -> void:
 	a.face_yaw = hb.heading
 	var thigh := func() -> float: return ((a.rig.bones[&"lower_leg_l"] as Node3D).global_position - (a.rig.bones[&"upper_leg_l"] as Node3D).global_position).dot(hb.forward())
 	var knee_was: float = thigh.call()
-	a.begin_mount_clip(&"dismount", in_saddle)
+	a.begin_mount_clip(&"dismount", in_saddle, NAN, hb)
+	_ok("DISMOUNT", "he goes down by the iron", a.anim.getting_down != null, "")
+	var tread_off := 0.0
+	var tread_n := 0
 	var knee_now: float = thigh.call()
 	var horn := in_saddle + hb.global_basis * RigAnimator.POMMEL
 	var near_sd := "r" if (in_saddle - spot).dot(hb.global_basis.x) < 0.0 else "l"
@@ -381,11 +479,20 @@ func _run() -> void:
 	jerk = 0.0
 	last_step = 0.0
 	first = Vector3.INF
-	for i in 60:
+	for i in 80:
 		a.tick(DT)
+		hb.animate(DT)
 		var h := _hips(a)
+		var way := a.anim.down_u()
+		if way > 0.44 and way < 0.95:
+			hb.rider = a
+			tread_off = maxf(tread_off, _on_tread(a, hb, "l" if near_sd == "r" else "r").length() * S)
+			hb.rider = null
+			tread_n += 1
 		for sd: String in ["r", "l"]:
-			var wr := (a.rig.bones[StringName("hand_" + sd)] as Node3D).global_position
+			var hand := a.rig.bones[StringName("hand_" + sd)] as Node3D
+			# (low on the flap his wrist, over it his fist, as he gets on)
+			var wr := hand.global_position if way < 0.55 else hand.global_transform * (HorseBody.FIST / 16.0) - hb.global_basis * RigAnimator.PALM
 			var sh := (a.rig.bones[StringName("upper_arm_" + sd)] as Node3D).global_position
 			# From the saddle: its top from pommel to cantle, and the flap on his side.
 			var q := hb.global_basis.inverse() * (wr - in_saddle)
@@ -395,7 +502,7 @@ func _run() -> void:
 			if OS.has_environment("DISMOUNT_TRACE"):
 				print("   f%02d %s wrist to pommel %.2f, shoulder to pommel %.2f, wrist below shoulder %.2f" % [i, sd, off, sh.distance_to(horn), sh.y - wr.y])
 			# (The hand that is still putting the sword away has no hold yet.)
-			if i >= 6 and i <= 38 and not (a.anim.reach_t >= 0.0 and a.anim.reach_left == (sd == "l")):
+			if way > 0.4 and way < 0.83 and not (a.anim.reach_t >= 0.0 and a.anim.reach_left == (sd == "l")):
 				held_off = maxf(held_off, off)
 				held_n += 1
 			if off > 0.25 and wr.y > sh.y - 0.15:
@@ -407,9 +514,16 @@ func _run() -> void:
 		jump = maxf(jump, h.distance_to(prev))
 		last_step = h.distance_to(prev)
 		prev = h
+		_carried_by(a, hb, i)
+	_told("DISMOUNT")
+	a.rig.position.y += 0.3
+	var hung := _held(a, hb)
+	a.rig.position.y -= 0.3
+	_ok("HELD", "planted: beside her with his feet in the air nothing carries him", hung[0] == "", str(hung))
 	await _ride(a, hb, 0.5, Vector3.ZERO)
 	_ok("DISMOUNT", "in the first frame he still sits: his knee is where it was", absf(knee_now - knee_was) < 0.05 and knee_was > 0.1, "%.2f m before the hip, %.2f before" % [knee_now, knee_was])
 	_ok("DISMOUNT", "his hands are on the saddle until his feet are down", held_n >= 30 and held_off < 0.12, "%d ticks, %.3f m off at the worst" % [held_n, held_off])
+	_ok("DISMOUNT", "one foot stands in the iron until the other is on the floor", tread_n > 25 and tread_off < 0.1, "%d ticks, %.3f m off at the worst" % [tread_n, tread_off])
 	_ok("DISMOUNT", "no hand reaches out into the air: what lets go falls to his side at once", air <= 8, "%d ticks with a hand up and nothing in it" % air)
 	var stand := a.global_position
 	var hs := _hips(a)
