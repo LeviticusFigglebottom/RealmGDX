@@ -988,6 +988,7 @@ func _busy_with(a: Agent) -> StringName:
 		"field": return &"mow" if a.tool_held == &"scythe" else (&"hoe" if a.tool_held == &"hoe" else &"")
 		"mourn", "rite": return &"mourn"
 		"beasts": return &"sit_give"
+		"yard": return &"stoke"
 	return &"hawk" if at_stall(a) else &""
 
 
@@ -1577,6 +1578,24 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		_stand(tw, "beasts:" + id, bp)
 		var inw := hc - bp
 		return {"anchor": "beasts:" + id, "apt": bp, "pt": bp, "yaw": atan2(inw.x, inw.y), "indoors": false, "kind": kind}
+	if kind == "yard" and int(id) < (tw.ctx.get("yards", []) as Array).size():      # round the quarter's working thing, where no house stands
+		var yd: Dictionary = tw.ctx["yards"][int(id)]
+		var yr := VillageDay._r("yard")
+		var ya: Vector2 = yd["at"]
+		var yf: Vector2 = (yd["face"] as Vector2).normalized() if (yd["face"] as Vector2).length() > 0.1 else Vector2(0, 1)
+		var turn0 := RealmRng.draw_int_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 700 + i, 0, 0, 7)
+		var yp := ya
+		for turn6 in 24:
+			var k6 := turn0 + turn6
+			# (by the water on the landward side only)
+			var out6 := (-yf).rotated((float(k6 % 8) - 3.5) / 8.0 * PI) if bool(yd["water"]) else yf.rotated(float(k6 % 8) / 8.0 * TAU)
+			yp = ya + out6 * lerpf(float(yr["from_m"]), float(yr["to_m"]), float(k6 % 3) * 0.5)
+			if _room(tw, "yard:" + id, yp) and not (tw.rec["buildings"] as Array).any(func(b6: Dictionary) -> bool: return Rect2((b6["pos"] as Vector2) - (b6["half"] as Vector2), (b6["half"] as Vector2) * 2.0).grow(0.4).has_point(yp)) \
+					and not (tw.rec.get("centre_pieces", []) as Array).any(func(p6: Dictionary) -> bool: return (p6["pos"] as Vector2).distance_to(yp) < 1.1):
+				break
+		_stand(tw, "yard:" + id, yp)
+		var to_it := ya - yp
+		return {"anchor": "yard:" + id, "apt": yp, "pt": yp, "yaw": atan2(to_it.x, to_it.y), "indoors": false, "kind": kind}
 	if kind == "mourn" or kind == "rite":   # lane N: they stand in a half ring before the holy house, or round the middle of the green
 		var hb: Dictionary = bmap.get(id, {})
 		var m0: Vector2 = c if hb.is_empty() else hb["door"]
