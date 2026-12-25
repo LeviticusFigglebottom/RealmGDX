@@ -711,6 +711,11 @@ func lost_here(stage: String, missing: String) -> void:
 		"compass_goal": compass_has_goal(), "missing": missing}
 	lost.append(row)
 	print("  LOST at step %d (%s): %s | on screen: %s" % [steps, stage, missing, str(row).left(400)])
+	# why, for whoever reads the log: what the stories offer here now, what the key would take, whether he is free to press it
+	var vs: Object = ValleyLife.of(v).provider("stories")
+	if vs != null:
+		print("    offered %s | the key takes %s | page open %s, held %s, seated '%s', he at %s, hour %.1f" % [str(vs.call(&"interact_candidates", v, pos(), Vector3.FORWARD)).left(300), str(v.interact_target()).left(200),
+			v._is_any_modal_open(), v.world.is_held(v.player_actor), v.player_actor.sitting, pos(), e.hour() if e != null else -1.0])
 
 
 # ------------------------------------------------------------------ playing a line
