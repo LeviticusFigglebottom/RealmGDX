@@ -1819,6 +1819,9 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 		var got := give(lv, [{"id": String(r["item"]), "count": int(r.get("count", 1))}])
 		if not bool(got.get("ok", false)):
 			r["text"] = String(r["text"]) + " " + String(w.get("no_pack", ""))
+	if String(r.get("find", "")) != "" and not bool(give(lv, [{"id": String(r["find"]), "count": 1}]).get("ok", false)):
+		(r["set"] as Dictionary).erase(WildPlaces.FIRST + choice_id)      # no pack: it lies there still
+		r["text"] = String(r["text"]) + " " + String(w.get("no_pack", ""))
 	_heal(lv, float(r.get("heal", 0.0)) - float(r.get("hurt", 0.0)))
 	if String(r.get("bless", "")) != "":                 # a prayer's own gift, one a day at whichever shrine (cloud CT, TownBlessing)
 		r["blessing"] = TownBlessing.pray(lv, String(r["bless"]))

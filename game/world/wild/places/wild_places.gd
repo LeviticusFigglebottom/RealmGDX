@@ -22,6 +22,7 @@ extends RefCounted
 ## Per slot (MULTIPLAYER_READY): what was used today, boons and their last day, what was discovered.
 
 const DATA_REL := "surfacing/wild_places.json"
+const FIRST := "first_"           # a place's state: the day somebody found what lay there (an act's `first`)
 const POIS_REL := "biomes/_pois.json"
 const KIND_NEST := "nest"
 ## Placement draws: one stream, keyed by the world seed and the POI kind's hash, so a seed always lays the same land.
@@ -815,4 +816,9 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	if bool(out["sky"]):
 		vars["sky_text"] = String(ctx.get("sky_text", ""))
 	out["text"] = fill(String(c.get("result", "")), vars).strip_edges()
+	var first: Dictionary = eff.get("first", {})         # what lies here once and for good, for the first who does this (the place's shared state keeps the day)
+	if not first.is_empty() and not st.has(FIRST + choice_id):
+		out["find"] = String(first["item"])
+		setd[FIRST + choice_id] = day
+		out["text"] = (String(out["text"]) + " " + String(first["text"])).strip_edges()
 	return out
