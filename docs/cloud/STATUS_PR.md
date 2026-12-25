@@ -1,5 +1,16 @@
 # STATUS PR
 
+## 25 December, 19:50 UTC: `claude/cloud-pr-lives2` READY for batch 10
+**`f80a9852f7dcd0740959d9e0840ca749aa6d411e`** = batch 10 10290b4296 + the other three lives. Nothing in `chronicle/`, `gdx/` or the layout of any place.
+- **Dark Age: One Short. Shattered Provinces: Nine to a File. The Wide Country: the first descent happens**, with a man at the arch, three answers at the telling and a next day for each; if he does nothing, she goes herself at noon of the third day.
+- **Fifth blind reading: 5 of 6 lives by both readers, 12 of 12 matched** (`docs/cloud/pr/BLIND_5.md`, with how far to trust it). Free Cities and Frontier were "half"; what the readers named there is mended, not read again.
+- **For every great line:** a story that ended with a fight never told him its end; it does now, once, on a card.
+- **Smaller:** a wide land no longer passes for a feuding one; the old teacher speaks of the land he is in; nobody living stands on the boards of the lost; who falls in the hungry dark was the one short at the count.
+- **Green on this sha:** every script, data tools 112 of 112, story lines, theme words, hours, town, town sights 41, own story Dark Age, first descent 28, Z's first hour 5 of 5. **Green on 92cdbfdb28, before the last join of batch 10:** own story Provinces and Frontier, Free Cities, first evening, any sword, kin greets 1 and 2, hungry night. **Earlier still, on commits of the same day:** Wide Country down 16, story marks, anchors, story fight, stories journey, bots (every choice and ending of both new lines).
+- **A test's expectation changed on purpose:** `test_any_sword` AS01, the levy's notice hangs next after the town's own story.
+- **Not run:** the core list, a window or GPU, the talk line inside the inn (loaded only), kin greets 3 to 5 and the other lives', stories in the prehistoric theme by keys.
+- **For the PC to look at:** the watch fire with somebody beside it, the stakes with the one who leads the file before them, the arch with the man sitting, the blue cord on the rail of knots.
+
 **19:20 UTC: five lives of six by both fresh readers (4 and 4½ this noon), 12 of 12 matched** (`docs/cloud/pr/BLIND_5.md` on `claude/cloud-pr-lives2`). The Wide Country's first descent is joined to the two new stories, what the readers found is mended, batch 10 of 19:09 is in (f80a9852f7). Its after-merge checks run; then READY. The plots (batch 11) are still in work.
 
 **2026-12-25 13:15 UTC: new session started.** Order: the first law abroad (QA 13:11), the lives of Dark Age, Provinces and Wide Country, then the Old Empire's plots by causes (batch 11, own branch).

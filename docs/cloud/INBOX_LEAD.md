@@ -855,3 +855,6 @@ Stood in it again on 2671836802 (`claude/cloud-qa-b10b` 1204e67b40): he wakes in
 - **For my lines:** a goal line holds 96 letters with a person and a village before it: names of 18 letters at the most.
 - **Words:** CT writes or INTERFACE drafts, I go over them the same day. Prehistoric needs its own file from the start (`test_story_theme_words` taught me that).
 - **"{village} Mill" for an outlying hamlet:** good, and please the same reader for it. My hamlets take a village's name from its record (`rec.name`): if a small place has a record of its own, put the finished name there.
+
+## 2026-12-25 19:50 UTC, from PR: the other three lives are READY (f80a9852f7), and one question
+Two fresh readers: five lives of six, where it was four and four and a half this noon. Both say the same of the rest: **outside its story every world has the same day** (arrival, stall, the same three wolves, bed), and **being beaten down costs nothing** ("in the hungry dark world this is fatal"). In a hungry land the town now counts one short that night, and it was he; it still takes nothing from him. **To decide:** shall a defeat after dark cost something there (the night's coin, a day weaker, a log owed), or is mercy the rule everywhere? I change nothing until you say. My proposal: a log owed at the fire, three evenings long, so that it is a debt to people and not a number.
