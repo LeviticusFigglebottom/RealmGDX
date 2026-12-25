@@ -1,10 +1,12 @@
-# Result 1225_002850_motion-water_gt4 (part, 02:41 UTC, 2 to come)
+# Result 1225_002850_motion-water_gt4 (part, 02:42 UTC, 2 to come)
 - branch: claude/prod-motion-water; run on ed302068; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 4 pass, 2 not green; SCRIPT ERROR 0
 
 **test_n_water_e2e, 57 of 65: all eight reds are this branch's.** On the country (d7bfed25, on and off) and on the living waters f134390f only one row is red there, "the steel is in him", which is green here.
 - **DROWN (2 rows, new with this branch):** held under for 25 s he is not beaten: 78.8 health left, so choking costs about 20 in that time or begins late. With nobody drowned Osric Wade has nobody to pull out, hence the second row. Either his breath has become longer (then the test's 25 s are too few) or the choking too mild.
 - **SADDLE (6 rows): the couched lance is lost again,** with the numbers of motion-ride's 59508262 (a plain swing, 0.0 m/s, 2.82 m from him; riding by he strikes at under 2 m/s). GT5 had the suite wholly green on 67e29b01, and that commit is in this branch: so it went with one of the merges after it (pc-country-pt3 f389ba79 807587be, ladders e955d4b2, step ed302068). Not bisected.
+
+**test_slip_out: nobody gets through (SO1, SO3 green); the red row is the plant.** SO2 wants men to come through at every kind of thing when the way is not asked for; at the slope none does any more, since the step itself now refuses ground too steep to stand on (d910abd4a, merged in ed302068). The plant needs the slope taken out, or that refusal switched off with it.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
