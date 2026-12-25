@@ -712,3 +712,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 13:45 UTC: GT3 takes of 1225_134221_motion-bench1 (2e931c83): test_take_seat test_ledge test_every_script_loads. Results in RES_1225_134221_motion-bench1_gt3.md.
 - 2026-12-25 13:46 UTC: GT3 takes of 1225_134350_perf-quick6 (4211cbef): test_owned_places. Results in RES_1225_134350_perf-quick6_gt3.md.
 - 2026-12-25 13:50 UTC: heartbeat (running: 1225_103351_dungeons_gt3 test_site_puzzles_by_hand.PH6_laid_out_by_hand_and_seed_6, 1225_133004_perf-room3_gt3 plan_cmp_13_19, 1225_103351_dungeons_gt3 test_site_puzzles_by_hand.PH6_seeds_11_12; 7 waiting)
+- 2026-12-25 14:01 UTC: GT3 takes of 1225_140002_motion-bench2 (b3c16802): test_take_seat test_every_script_loads. Results in RES_1225_140002_motion-bench2_gt3.md.
