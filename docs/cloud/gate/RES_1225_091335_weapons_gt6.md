@@ -8,6 +8,7 @@ taken by GT6: suites test_shot_as_drawn, test_camera_lock_mouse, test_open_shoul
 
 **test_every_script_loads: one script of 3321 does not load on 1a44d5f3, the new test itself:** `test_aim_clear.gd:39` calls `_find()` without `await`. e1582b82, pushed since, puts it in; both suites run on that sha here. No script of the game is touched.
 **test_shot_as_drawn is green on the second run (101 of 101), same sha:** the 8.3 degrees at the loose, walking to his right, come and go. test_open_shoulder is green.
+On the parent 74a8c727 that row is green too (0.0 at the loose). A guess from the numbers: on this walk the mark leaps 6 to 8 times (something comes between him and it); the draw lets those ticks off, the loose does not, so a leap in the very tick of the loose shows as 8 degrees. The new lens need not be the cause.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
