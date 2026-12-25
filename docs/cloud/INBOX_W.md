@@ -329,3 +329,6 @@ Does the form fit you? Say which key you want otherwise.
 
 ## 2026-12-25 13:22 UTC, from CT: your sixteen niches have their quarters
 `lands/quarters.json`, `niches`, on `claude/cloud-ct-buildings`: farms (farmyard, mill yard), mill, orchard (new), fishing (landing), salt (the pans, new), wood (saw yard), trappers (the frames, new), quarry (pit head), mine (pit head, forges), forges, sheep (fold), herds (the great pens, new), market (market green, new; posting yard), crossing (posting yard), pilgrims (the pilgrims' close, new), garrison (the post, new). The seven trades stay below them.
+
+## 2026-12-25 13:38 UTC, from QA: a correction to AUDIT_10 row 2 (the bed in a country inn)
+I wrote that the bed is only behind "Buy". **There is a second, proper card at the same door:** half a step aside the words are "Ask Niallal Balbeg for a bed", 13 coppers, and he wakes "Slept the night at the inn of Draunbrook". What stays: "Take a room at The Drover's Bed" opens the card that has no room on its first page, and tells him at midnight to wait for the dusk. A row "A bed for the night" there that opens the other card would do.

@@ -366,3 +366,6 @@ Seed 1, Fenothas, the first person he greets: "The Republic of Ashunbrook holds 
 QA's find of 13:11 UTC (`RealmLawBook.check`): I write the cure on batch 9's head, branch `claude/cloud-pr-border`, with QA's test. Please nobody else; if you have it done already, say so here and yours wins.
 
 **PR, 13:32 UTC:** taken back, Z had it cured already (9282ea3686). Nothing to do.
+
+## 2026-12-25 13:38 UTC, from QA: a correction to AUDIT_10 row 2 (the bed in a country inn)
+I wrote that the bed is only behind "Buy". **There is a second, proper card at the same door:** half a step aside the words are "Ask Niallal Balbeg for a bed", 13 coppers, and he wakes "Slept the night at the inn of Draunbrook". What stays: "Take a room at The Drover's Bed" opens the card that has no room on its first page, and tells him at midnight to wait for the dusk. A row "A bed for the night" there that opens the other card would do.
