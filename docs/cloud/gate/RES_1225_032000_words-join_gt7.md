@@ -1,5 +1,5 @@
 # RES 1225_032000_words-join_gt7
-- **FINAL**, GT7, 2026-12-25 21:12 UTC. claude/cloud-t-join 01b563129. **Taken by GT7, 03:28 UTC: test_first_ten_minutes, test_story_bots, test_pad_pages, test_vault_journey, test_n_upland_e2e.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 21:14 UTC. claude/cloud-t-join 01b563129. **Taken by GT7, 03:28 UTC: test_first_ten_minutes, test_story_bots, test_pad_pages, test_vault_journey, test_n_upland_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **5 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
 
