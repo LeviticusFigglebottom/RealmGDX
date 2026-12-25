@@ -133,8 +133,17 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 		ValleyFirstHour.tell(lv, c.word("hint", ""), "magic_table")
 
 
+## Does the hero wait for his ground behind the loading card (the open country after a load or a long way)?
+static func waits(lv: Node) -> bool:
+	var w: Variant = lv.get(&"world")
+	var a: Variant = lv.get(&"player_actor")
+	return w is ValleyWorld and is_instance_valid(w) and a is Node3D and is_instance_valid(a) and (w as ValleyWorld).is_held(a as Node3D)
+
+
 ## The valley's frame (ValleyLife; underground LivingValley calls it itself): what spells left on bodies and on the ground.
 func on_valley_tick(lv: Node, dt: float) -> void:
+	if waits(lv):                                # what lies on him and on his foes does not run out where he can do nothing
+		return
 	SpellField.of(lv).tick(dt)
 	MagicLaw.tick(lv, dt)
 	_blade_t -= dt

@@ -978,6 +978,7 @@ func _notification(what: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	waits = get_parent() is LivingValley and ValleyMagicLife.waits(get_parent())
 	tick(delta)
 
 
@@ -1013,12 +1014,17 @@ func update_views(eye: Vector3, delta: float) -> void:
 		main_ms = main_ms.slice(main_ms.size() - step_keep * 2)
 
 
+## True while the hero waits for his ground behind the loading card (ValleyMagicLife.waits): no Will comes back, no hush runs out.
+var waits := false
+
+
 ## Advances the matter at a fixed 30 Hz (sync: at most MAX_STEPS_PER_FRAME steps per call, the rest is dropped;
 ## async: at most one step in flight, at the ladder's step rate).
 func tick(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	_time += delta
-	_regen_will(delta)
+	if not waits:
+		_regen_will(delta)
 	_in_tick = true
 	if not _pending.is_empty():
 		_poll_pending()
