@@ -976,6 +976,37 @@ func _leave(plan: Dictionary) -> void:
 			await _descend()
 			out.way_out = int(sd.state(slot).level) == 0
 			_enter()
+	for _up in 6:                              # AUDIT_10: up again by the stairs he came down by, level by level, by W and E
+		if sd.state(slot).is_empty() or not p.v._in_dungeon or int(sd.state(slot).level) == 0:
+			break
+		var lv_was := int(sd.state(slot).level)
+		bot._dirty = true
+		bot._refresh()
+		var pts: Dictionary = (sd.state(slot).built as Dictionary).get("link_points", {})
+		var went := false
+		for id: Variant in pts:
+			var tg: Dictionary = sd.link_target(slot, String(id))
+			var f3 := bot._flood_from(bot._key_of(_me()))
+			var g3 := bot._near_key(pts[id] as Vector3i, f3)
+			print("PLAY_LEAVE level %d, link %s -> %s, reached %s" % [lv_was, id, str(tg).left(160), str(g3 != Vector3i(-999, -999, -999))])
+			if g3 == Vector3i(-999, -999, -999) or not await _walk({goal = g3, fl = f3, id = String(id), kind = "link"}):
+				continue
+			await _step(6)
+			var w3 := p.hud_prompt()
+			await p.key("E")
+			await _descend()
+			print("PLAY_LEAVE '%s' -> level %s, in the dungeon %s" % [w3, str(sd.state(slot).get("level", "?")), str(p.v._in_dungeon)])
+			if not p.v._in_dungeon:
+				out.out_by_mouth = true
+				return
+			_enter()
+			if int(sd.state(slot).level) < lv_was:
+				went = true
+				break
+		if not went:
+			break
+	bot._dirty = true
+	bot._refresh()
 	var fl2 := bot._flood_from(bot._key_of(_me()))
 	# the reached spot nearest to where the mouth set him down
 	var mouth := sd.entry_world(slot)

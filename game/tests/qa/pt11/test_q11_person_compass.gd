@@ -2,9 +2,9 @@ extends "res://tests/qa/pt6/pq_day.gd"
 ## QA AUDIT_10: the way to a person of a village (ValleyHamlets.person_pos: compass, map mark, journal) leads to where they are.
 ## The three villages of the near country, each entered at its edge, at three hours; every grown resident asked for as if a matter
 ## sent him to them.
-##   QC1  nobody's way leads more than 6 m from where their day has them (SettlementCrowd's pos2)
+##   QC1  everybody's way leads into the village they live in (who is not in view is looked for at the door or square of their hour)
 ##   QC2  nobody's way leads to the map's middle
-##   QC3  the control: once SettlementCrowd.stand has set them, the same question is right
+##   QC3  the control: the raw place of those not in view does lie at the map's middle, which is where batch 9 87964393d led
 ##   QC4  some residents were out of doors and not drawn, so that the question was asked at all
 ## Run: godot --headless --fixed-fps 60 --path game --script res://tests/qa/pt11/test_q11_person_compass.gd
 var bad := 0
@@ -49,19 +49,18 @@ func _run() -> void:
 						continue
 					asked += 1
 					undrawn += int(not a.drawn)
-					var run := {"id": tw.rec["hamlet_id"], "other": tw.rec["hamlet_id"], "people": {"who": {"key": a.key, "far": 0, "hours": [[0.0, 24.0, "centre", ""]]}}}
+					var hours: Array = [[0, 24, "centre", ""]]
+					var run := {"id": tw.rec["id"], "other": tw.rec["id"], "people": {"who": {"key": a.key, "far": 0, "hours": hours}}}
 					var q := ValleyHamlets.person_pos(lv, run, "who")
-					var d := Vector2(q.x, q.z).distance_to(a.pos2)
-					if d > 6.0:
-						wrong.append("%s of %s at %02d:00, %.0f m wrong" % [a.name, tw.rec["name"], int(h), d])
+					var d := Vector2(q.x, q.z).distance_to(c)
+					if d > float(pl["radius_m"]) + 40.0:
+						wrong.append("%s of %s at %02d:00, %.0f m from their village" % [a.name, tw.rec["name"], int(h), d])
 					if Vector2(q.x, q.z).length() < 1.0:
 						home.append(a.name)
-					sc.stand(a)
-					q = ValleyHamlets.person_pos(lv, run, "who")
-					after += int(Vector2(q.x, q.z).distance_to(a.pos2) > 6.0)
-	check("QC1", wrong.is_empty(), "%d of %d people out of doors are looked for in the wrong place: %s" % [wrong.size(), asked, str(wrong.slice(0, 6))])
+					after += int(not a.drawn and Vector2(a.pos.x, a.pos.z).length() < 1.0)
+	check("QC1", wrong.is_empty(), "%d of %d people out of doors are looked for outside their village: %s" % [wrong.size(), asked, str(wrong.slice(0, 6))])
 	check("QC2", home.is_empty(), "%d ways lead to the market cross at home" % home.size())
-	check("QC3", after == 0, "once set by the crowd's own stand(): %d wrong" % after)
+	check("QC3", after > 0, "%d of those not in view have no place of their own yet" % after)
 	check("QC4", undrawn > 0, "%d of them were not drawn" % undrawn)
 	print("q11 person compass: %d failed; errors %d %s" % [bad, p.trap.count, str(p.trap.lines).left(600)])
 	quit(mini(bad, 1))
