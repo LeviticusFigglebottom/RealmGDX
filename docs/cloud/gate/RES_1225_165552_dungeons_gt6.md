@@ -4,6 +4,8 @@
 
 **Taken by GT6, 16:57 UTC, on 8858bd92: test_site_puzzles_by_hand with REALM_PZ_ONLY=s1_, s2_, s3_, s4_.** What is not named here is free: s5_ to s12_ and the six hand-made places. (Half an hour each by GT8's times.)
 
+**FIRST ANSWER, 17:24 UTC: s1_site_12 IS a spire on 8858bd92, and it is NOT played to its end:** `[FAIL] PH6 s1_site_12 spire: 3 puzzles, 14 rooms, 7 min -- ["lock lock0", "never in L5R01"] [] (63474 ms)`. The eleven other places of seed 1 are played to their end. The lines under it follow.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_site_puzzles_by_hand (s1_) | 8858bd92 | **FAIL** rc=1 | 1628 | 4.6 | 0 |
