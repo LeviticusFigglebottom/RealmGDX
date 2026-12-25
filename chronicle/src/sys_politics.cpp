@@ -147,6 +147,41 @@ fx realm_tax_rate(const World& w, const Faction& f) {
     return tax;
 }
 
+// The levy a province bears without a murmur: two in a hundred where people live as they always did, more where they thrive (§20.22).
+static fx tax_borne(const World& w, const Province& pv, EntityId realm) {
+    i64 n = 0; fxl sum = 0;
+    for (EntityId sid : pv.settlements) {
+        const Settlement& s = w.settlement(sid);
+        if (s.owner == realm) { sum += fxl_mul(fxl_from_int(s.population), fx_sub(s.prosperity, fx_mul(F(1, 2), s.unrest))); n += s.population; }
+    }
+    if (!n) return FX_ONE;
+    return fx_mul(F(2, 100), fx_clamp(fx_add(F(1, 2), fx_narrow(sum / n)), F(1, 2), F(3, 2)));
+}
+constexpr i64 kTaxMemory = 3LL * TICKS_PER_YEAR;       // a governor complains of the same ruler's levy again after so long
+// The turn of the year in one vast realm: a governor whose province is asked for a tenth more than it bears holds it against the ruler.
+void tax_day(World& w, Tick t) {
+    for (size_t i = 0; i < w.factions.size(); ++i) {
+        const EntityId fid = w.factions[i].id;
+        const EntityId ruler = w.factions[i].leader;
+        if (!ruler || !vast_realm(w, fid)) continue;
+        const fx rate = realm_tax_rate(w, w.faction(fid));
+        std::vector<std::pair<EntityId, EntityId>> who;           // {governor, province}
+        w.each_faction_living(fid, [&](const Person& p) {
+            if (!(p.flags & PF_ALIVE) || p.liege != fid || !p.office || p.id == ruler || (p.flags & PF_PLAYER)) return;
+            for (auto& x : p.facts) if (x.subject == ruler && t - x.learned < kTaxMemory && w.event(x.event).kind == EK_HEAVY_TAXES) return;
+            who.push_back({p.id, p.office});
+        });
+        for (auto& q : who) {
+            const Province& pv = w.province(q.second);
+            const fx borne = tax_borne(w, pv, fid);
+            if (fx_mul(rate, F(10, 11)) < borne) continue;
+            const EventId ev = w.emit(EK_HEAVY_TAXES, pv.capital, {{q.first, AR_VICTIM}, {ruler, AR_AGENT}, {fid, AR_TARGET}}, w.faction(fid).last_succession, 0,
+                                      FX_ONE, F(15, 100), (i64)rate * 10000 / FX_ONE, (i64)borne * 10000 / FX_ONE);
+            w.remember_wrong(ev, fid);
+        }
+    }
+}
+
 // Live cadence (§20.9): while a player is joined and time.live_politics_days < 30, the decision part of the
 // faction and injector passes also runs every N days (decide_only), and every per-pass chance of both the monthly
 // and the extra passes is divided by the passes per month, so the rate per month is kept. Otherwise FX_ONE and
@@ -645,7 +680,9 @@ void intent_reaction(Ctx& c) {
             EntityId cand = pick == best ? second : best;
             if (cand && w.person(cand).traits[T_AMBITIOUS] > 0) claimant = cand;
         }
-        c.emit(OP_SUCCEED, f.id, (i64)pick, (i64)claimant, 0, 0, re.cause);
+        // Where nobody of the late ruler's own house takes the seat the lords weigh each other: whose name came second (§20.22).
+        const EntityId rival = pick && pick == best && second && w.person(pick).parent != f.leader && vast_realm(w, f.id) ? second : 0;
+        c.emit(OP_SUCCEED, f.id, (i64)pick, (i64)claimant, (i64)rival, 0, re.cause);
     } else if (re.kind == RK_RESPOND_REVOLT) {
         EntityId rebel = w.event(re.cause).actors[0].id;
         if (!faction_alive(w, rebel)) return;

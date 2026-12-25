@@ -735,7 +735,8 @@ void World::appoint_governor(EntityId prov, EventId cause) {
     if (best) {
         Person& b = person(best);
         b.office = prov; b.role = ROLE_NOBLE;
-        emit(EK_OFFICE_GRANTED, prov, {{best, AR_BENEFICIARY}, {owner, AR_AGENT}}, cause, 0, FX_ONE, F(1, 10));
+        const EventId ev = emit(EK_OFFICE_GRANTED, prov, {{best, AR_BENEFICIARY}, {owner, AR_AGENT}}, cause, 0, FX_ONE, F(1, 10));
+        remember_wrong(ev, owner);
     }
 }
 
@@ -746,6 +747,7 @@ void World::set_settlement_owner(EntityId sid, EntityId nf, EventId cause) {
     if (of) sorted_erase(faction(of).settlements, sid);
     if (nf) sorted_insert(faction(nf).settlements, sid);
     s.owner = nf; s.besieger = 0; s.siege_progress = 0;
+    ++faction_gen;                                           // whose realm is vast is read from the towns (NotablePassCache)
     if (s.site && id_index(s.site) < sites.size()) site(s.site).occupant = nf;   // M3 Site row
     EntityId of_leader = of ? faction(of).leader : 0;
     each_settlement_living(sid, [&](Person& p) {
@@ -939,6 +941,38 @@ void World::kill_person(EntityId pid, EventId cause) {
 static EntityId leader_of(const World& w, EntityId f) { return f && id_type(f) == T_FACTION ? w.faction(f).leader : 0; }
 static i32 cl(i32 v) { return v < -100 ? -100 : (v > 100 ? 100 : v); }
 
+bool vast_realm(const World& w, EntityId realm) {
+    if (!w.P.politics_living || !realm || id_type(realm) != T_FACTION || !(w.faction(realm).flags & FF_ALIVE)) return false;
+    size_t held = 0;
+    for (auto& g : w.factions) if (g.flags & FF_ALIVE) held += g.settlements.size();
+    return w.faction(realm).settlements.size() * 2 >= held;
+}
+// The late ruler's blood whom a succession set aside, his children, his brothers and sisters: where a stranger took the seat, or a child
+// born after them; and where one born before them took it, if they have the better head and bearing for it, and he birth alone.
+static bool passed_over(const World& w, const Person& p, const Event& e) {
+    const EntityId heir = e.actors[1].id, old = e.actors[2].id;
+    if (e.actors[3].id == p.id && e.actors[3].role == AR_VICTIM) return true;      // the lord whose name came second
+    if (!heir || !old || p.id == heir || p.id == old || !w.person_exists(heir) || !w.person_exists(old)) return false;
+    const Person& h = w.person(heir); const Person& o = w.person(old);
+    if (h.parent == p.id) return false;                      // his own child sits there
+    const bool abler = p.attributes[2] + p.attributes[3] > h.attributes[2] + h.attributes[3];
+    if (p.parent == old) return h.parent != old || p.birth_tick < h.birth_tick || abler;
+    return p.parent && p.parent == o.parent && (h.parent != old || abler);
+}
+// His parent held the office that went to a stranger: the parent is in the event the grant came of (a death, a sentence).
+static bool house_put_out(const World& w, const Person& p, const Event& e) {
+    if (!p.parent || p.id == e.actors[0].id || !e.causes[0] || id_index(e.causes[0]) >= w.events.size()) return false;
+    const Event& c = w.event(e.causes[0]);
+    if (c.kind == EK_SETTLEMENT_CAPTURED || w.person(e.actors[0].id).parent == p.parent) return false;
+    for (const Actor& a : c.actors) if (a.id == p.parent) return true;
+    return false;
+}
+static bool kin_of(const Person& p, const World& w, EntityId other) {
+    if (!other || !w.person_exists(other)) return false;
+    const Person& o = w.person(other);
+    return p.parent == other || o.parent == p.id || p.spouse == other || (p.parent && p.parent == o.parent);
+}
+
 // Who an event is "about" for the opinion model: the ruler whose realm acted or failed.
 static EntityId fact_subject(const World& w, const Person& p, const Event& e) {
     switch (e.kind) {
@@ -947,6 +981,10 @@ static EntityId fact_subject(const World& w, const Person& p, const Event& e) {
     case EK_BATTLE: case EK_SETTLEMENT_CAPTURED: case EK_SACKED:
         return leader_of(w, p.liege == e.actors[0].id ? e.actors[0].id : e.actors[1].id);
     case EK_EXECUTION: return e.actors[1].id;
+    // §20.22: in one vast realm a wrong done to one's own house has a name.
+    case EK_SUCCESSION: return e.actors[0].id == p.liege && vast_realm(w, p.liege) && passed_over(w, p, e) ? e.actors[1].id : 0;
+    case EK_OFFICE_GRANTED: return leader_of(w, e.actors[1].id);
+    case EK_HEAVY_TAXES: return e.actors[1].id;
     case EK_PLOT_REVEALED: return leader_of(w, e.actors[0].id);
     case EK_FAMINE: case EK_FIRE_CONTAINED: case EK_CARAVAN_LOST: case EK_REBUILT: case EK_RELIEF:
         return e.place && id_type(e.place) == T_SETTLEMENT ? leader_of(w, w.settlement(e.place).owner) : 0;
@@ -997,7 +1035,9 @@ i8 fact_valence(const World& w, const Person& p, const Event& e) {
         if (p.liege == e.actors[0].id) return (i8)(home ? 50 : 20);
         return p.liege == e.actors[1].id ? (i8)-10 : 0;
     case EK_RELIEF: return home ? (i8)cl(25 + t[T_LOYAL] / 5) : 0;   // bread in the worst week
-    case EK_EXECUTION: return (i8)cl(-t[T_KIND] / 2 - t[T_HONEST] / 5 + (t[T_LOYAL] > 0 ? t[T_LOYAL] / 5 : 0));
+    case EK_EXECUTION:
+        if (p.liege && kin_of(p, w, e.actors[0].id) && vast_realm(w, p.liege)) return (i8)-90;
+        return (i8)cl(-t[T_KIND] / 2 - t[T_HONEST] / 5 + (t[T_LOYAL] > 0 ? t[T_LOYAL] / 5 : 0));
     case EK_PLOT_REVEALED: return p.liege == e.actors[0].id ? (i8)cl(t[T_LOYAL] / 3) : 0;
     case EK_FAMINE: return home ? (i8)-35 : 0;
     case EK_INJECTOR_STARTED:                    // a prophet moves the pious and annoys the rest; beasts on the move frighten
@@ -1040,11 +1080,16 @@ i8 fact_valence(const World& w, const Person& p, const Event& e) {
         return home ? (i8)(t[T_KIND] > 0 ? -10 : 10) : 0;
     case EK_SUCCESSION:                          // the realm's own people; the loyal grieve, the rest look forward
         if (!w.P.politics_living || !(home || p.liege == e.actors[0].id)) return 0;
+        if (p.liege == e.actors[0].id && passed_over(w, p, e) && vast_realm(w, p.liege)) return (i8)-90;
         return t[T_LOYAL] >= 0 ? (i8)-10 : (i8)10;
     case EK_REALM_FELL:                          // its people are sworn to the conqueror by now (fold_faction)
         if (!w.P.politics_living || !(home || (p.liege && p.liege == e.actors[1].id))) return 0;
         return home ? (i8)-50 : (i8)15;
     case EK_PLAGUE: return w.P.politics_living && home ? (i8)-40 : 0;
+    case EK_OFFICE_GRANTED: return p.liege == e.actors[1].id && house_put_out(w, p, e) && vast_realm(w, p.liege) ? (i8)-75 : 0;
+    case EK_HEAVY_TAXES:                         // he answers for it to his towns: the more the levy is over what they bear, the worse
+        if (p.id != e.actors[0].id || e.payload[1] <= 0) return 0;
+        return (i8)-std::min<i64>(90, 50 + (e.payload[0] - e.payload[1]) * 100 / e.payload[1]);
     default: return 0;
     }
 }
@@ -1060,10 +1105,10 @@ bool World::learn(Person& p, const Event& e, u8 hops, u8 salience) {
     if (v == 0) return false;
     Fact f{e.id, fact_subject(*this, p, e), v, salience, hops, tick};
     size_t drop = p.facts.size(), fates = 0;       // drop: the row to let go (none yet)
-    if (is_fate(e.kind)) {                         // an old fate makes way for a new one before anything else does
+    if (is_fate(e.kind) && !f.subject) {           // (one's own wrong is no news of the realm) an old fate makes way for a new one before anything else does
         size_t oldest = drop;
         for (size_t i = 0; i < p.facts.size(); ++i) {
-            if (!is_fate(event(p.facts[i].event).kind)) continue;
+            if (p.facts[i].subject || !is_fate(event(p.facts[i].event).kind)) continue;
             ++fates;
             if (oldest == p.facts.size() || p.facts[i].learned < p.facts[oldest].learned) oldest = i;
         }
@@ -1082,6 +1127,19 @@ bool World::learn(Person& p, const Event& e, u8 hops, u8 salience) {
     it = std::lower_bound(p.facts.begin(), p.facts.end(), e.id, [](const Fact& a, EventId x) { return a.event < x; });
     p.facts.insert(it, f);
     return true;
+}
+
+// Those an event wronged in their own house learn it wherever they live, children too (§20.22). Only in one vast realm: elsewhere a
+// wronged lord has another crown to ride to, and his grudge is told in risings, leagues and wars.
+void World::remember_wrong(EventId ev, EntityId realm) {
+    if (!vast_realm(*this, realm)) return;
+    const Event e = event(ev);
+    each_faction_living(realm, [&](Person& p) {
+        if (!(p.flags & PF_ALIVE) || (p.flags & PF_PLAYER) || p.liege != realm) return;
+        const bool his = e.kind == EK_SUCCESSION ? passed_over(*this, p, e) : e.kind == EK_OFFICE_GRANTED ? house_put_out(*this, p, e)
+                       : e.kind == EK_HEAVY_TAXES ? p.id == e.actors[0].id : e.kind == EK_EXECUTION && kin_of(p, *this, e.actors[0].id);
+        if (his) learn(p, e, 0, kFateSalience);
+    });
 }
 
 void World::witness(EventId ev) {

@@ -98,9 +98,12 @@ enum EventKind : u16 {
     // Grain sent by a ruler to a town of the realm whose bread stands at the ceiling (relief_day, §20.21; economy.model living): place =
     // the hungry town, actors = {it, the town the grain leaves, the ruler, the cart}, subkind = ReliefStep, payload = {measures, days on the road}.
     EK_RELIEF,
+    // A ruler takes more than a province bears (tax_day, §20.22; one vast realm, politics.model living): place = the seat of the province,
+    // actors = {the governor, the ruler, the realm}, payload = {the levy, what its towns bear; basis points}.
+    EK_HEAVY_TAXES,
     EK_COUNT
 };
-static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106 && EK_PLACE_FOUNDED == 107 && EK_PLACE_HELD == 112 && EK_RELIEF == 113, "EventKind numbering (§6.12)");
+static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106 && EK_PLACE_FOUNDED == 107 && EK_PLACE_HELD == 112 && EK_RELIEF == 113 && EK_HEAVY_TAXES == 114, "EventKind numbering (§6.12)");
 // §10.1 DeedKind (u16, append-only). Kinds 35-40 have no judgement rows yet (DIALOGUE, M4).
 enum DeedKind : u16 {
     DK_NONE = 0, DK_KILL, DK_WOUND, DK_ASSAULT, DK_THEFT, DK_ARSON, DK_VANDALISM, DK_TRESPASS, DK_RESCUE, DK_HEAL,
@@ -203,6 +206,9 @@ enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 
     // The weather that really was, where the host has told it (OP_ROAD_WEATHER); CH_WEATHER stays the season's dice.
     CH_MUD = 5, CH_SNOW = 6, CH_STORM = 7, CH_PASS_SHUT = 8, CH_COUNT };
 enum ReliefStep : u8 { RELIEF_SENT = 1, RELIEF_CAME = 2 };          // EK_RELIEF.subkind. APPEND-ONLY.
+// What a lord holds against his ruler as his own wrong (grudge_of, §20.22). EK_PLOT_FORMED.payload[0] of a plot begun for it; the event it
+// comes from is the plot's first cause. APPEND-ONLY.
+enum Grudge : u8 { GR_NONE = 0, GR_PASSED_OVER = 1, GR_OFFICE_LOST = 2, GR_TAXES = 3, GR_KIN_HANGED = 4, GR_TOWN_LOST = 5, GR_COUNT };
 // EK_SIEGE_LIFTED.subkind. APPEND-ONLY.
 enum SiegeEnd : u8 { SE_MARCHED_OFF = 0, SE_HOST_GONE = 1, SE_PEACE = 2, SE_DRIVEN_OFF = 3 };
 // OP_P_BATTLE phases (a1 & 15) and outcomes (a1 >> 4 & 15). APPEND-ONLY.

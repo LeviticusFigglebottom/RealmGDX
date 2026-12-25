@@ -773,6 +773,7 @@ struct World {
     void set_settlement_owner(EntityId sid, EntityId new_owner, EventId cause);
     void refresh_province_owner(EntityId prov, EventId cause);
     void appoint_governor(EntityId prov, EventId cause);
+    void remember_wrong(EventId ev, EntityId realm);       // §20.22
     void kill_person(EntityId pid, EventId cause);
     void end_war(EntityId a, EntityId b);
     void destroy_realm(EntityId f, EntityId conqueror, EventId cause);
@@ -858,4 +859,6 @@ void generate_animals(World& w);
 void resolve_params(World& w, const Knobs& k, u64 seed);
 // Valence of an event for one person, from that person's traits and allegiance (world.cpp).
 i8 fact_valence(const World& w, const Person& p, const Event& e);
+// One vast realm (§20.22): it holds half the towns that are anybody's, or more, and politics.model is living.
+bool vast_realm(const World& w, EntityId realm);
 } // namespace chr

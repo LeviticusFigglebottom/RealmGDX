@@ -100,7 +100,7 @@ struct NotablePassCache {
     fx rumour_q = 0, op_spread_10 = 0, op_spread_15 = 0;
     u8 cur_week = 0;
     u64 fac_gen = 0, fac_seed = 0;
-    struct Fac { u32 leader_row; EntityId leader_id; EntityId plot; fx coh; i32 leg_coh_op; u8 alive; u8 has_leader; };
+    struct Fac { u32 leader_row; EntityId leader_id; EntityId plot; fx coh; i32 leg_coh_op; u8 alive; u8 has_leader; u8 vast; };
     std::vector<Fac> fac;
 };
 struct OpinionOp {
@@ -305,6 +305,10 @@ const char* directive_kind_token(u8 kind);        // "raise_taxes" ...
 const char* directive_reject_token(u8 reason);    // "not_officer" ...
 // The realm's monthly tax rate (sys_politics.cpp): the ruler's greed, then an active tax directive.
 fx realm_tax_rate(const World& w, const Faction& f);
+void tax_day(World& w, Tick t);           // sys_politics.cpp: the turn of the year, a vast realm's governors reckon the levy (§20.22)
+struct GrudgeView { fx weight = 0; EventId event = 0; u8 kind = GR_NONE; };
+GrudgeView grudge_of(const World& w, const Person& p, Tick t);   // sys_people.cpp: the heaviest wrong of his own he holds against his ruler
+const char* grudge_token(u8 g);
 // Raises the realm's host at its capital (apply.cpp OP_RAISE_ARMY; also a muster directive). 0 if none raised.
 EntityId raise_realm_army(World& w, EntityId faction, u32 troops, EventId cause);
 bool apply_economy(World& w, const Command& c, const i64* ext);    // ops of sys_economy.cpp
