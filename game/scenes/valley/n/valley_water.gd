@@ -58,6 +58,8 @@ var _saved_layers: Dictionary = {}   # actor instance id -> [layer, mask]
 var drowned: Dictionary = {}         # slot -> where the water beat him, until he is told what came of it
 var _fight_told: Dictionary = {}     # slot -> true while the fight he was told of goes on
 var _gasp_lock: Dictionary = {}      # slot -> true until breath is back
+const COUGH_S := 2.5                 # he bobs at the surface as he comes up: that is one cough, not one for each wave over his face
+var _cough_t: Dictionary = {}        # slot -> seconds until he can cough again
 var _post_node: Node3D = null
 
 
@@ -794,6 +796,7 @@ func _tick_swim(slot: int, dt: float) -> void:
 	var under := bool(sst.get("head_under", false))
 	if slot == _slot():
 		_edge(slot, swimming, under, breath, a, sess.swim.fight_of(slot))
+	_cough_t[slot] = maxf(0.0, float(_cough_t.get(slot, 0.0)) - dt)
 	var going := sess.swim.fight_of(slot) > 0.0          # (he goes under for good: that one line is enough)
 	if under and not going and breath < rf("swim", "warn_breath", 35.0):
 		_warn(slot, "breath", prompt("breath"))
@@ -805,7 +808,8 @@ func _tick_swim(slot: int, dt: float) -> void:
 		_choke(slot, a, dt, rf("swim", "choke_hp_s", 14.0))
 	elif not under and _gasp_lock.has(slot):
 		_gasp_lock.erase(slot)
-		if not a.is_down():
+		if not a.is_down() and float(_cough_t.get(slot, 0.0)) <= 0.0:
+			_cough_t[slot] = COUGH_S
 			gasps += 1
 			_warn(slot, "gasp", prompt("gasp"))
 			gasped.emit(slot)
