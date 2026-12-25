@@ -737,6 +737,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			homes_n = int(round(float(homes_n) * clampf(float(pop) / 100.0, 0.6, 1.4)))
 		homes_n = maxi(homes_n - work.size(), 4)
 	homes_n = maxi(4 if small else 6, int(round(float(homes_n) * size_k)))
+	# What a people, a trade and a purse add takes the place of homes: no place grows by it (the owner, TOWNS_PLAN.md).
+	homes_n = maxi(mini(homes_n, 4 if small else 6), homes_n - work.filter(func(x: Dictionary) -> bool: return bool(x.get("own", false))).size())
 	var target := homes_n + work.size()
 	# ---- the layout and its style
 	var cl: Dictionary = (SettlementPlanner.culture_rec(culture).get("settlement", {}) as Dictionary).get("layout", {})

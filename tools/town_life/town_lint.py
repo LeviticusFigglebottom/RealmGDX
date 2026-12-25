@@ -58,6 +58,7 @@ and of `towns/fair.json` (the season's fair, TownFair), when the folder has one:
     F05 no entry, a prize that is not bounded (sum 1..60, fame 1..6), or a skill that is no weapon skill
     F06 words: a game, mark, move, habit or wind without its words; a prop that is no model
 
+and of `lands/quarters.json` (what a quarter of a place is made of), when the theme has one: Q01 to Q06, see validate_quarters
 and of `towns/fronts.json` (signs and counters before the doors, TownFronts), when the folder has one: T01 to T03, see validate_fronts
 and of `towns/prides.json` (what a country town is proud of, TownPride), when the folder has one: H01 to H07, see validate_prides
 and of `towns/board.json` (a country square's notice board, TownBoard), when the folder has one:
@@ -706,6 +707,44 @@ def validate_fronts(d: dict, kinds: dict, models: set[str]) -> list[str]:
     return out + [f"T03 {k}" for k in at_home if k not in speaks and not d.get("kinds", {}).get(k, {}).get("sign") and not d.get("kinds", {}).get(k, {}).get("front")]
 
 
+PLAIN = {"cottage", "farmstead", "barn", "croft", "townhouse"}       # the planner's own houses, no builder's
+QUARTER_SIZES = {"hamlet", "village", "town", "city", "seat"}
+
+
+def quarter_types(q: dict) -> set[str]:
+    return {t for r in q.get("must", []) for t in r} | set(q.get("may", [])) | set(q.get("may+", [])) | {t for v in q.get("wealth", {}).values() for t in v}
+
+
+def validate_quarters(d: dict, kinds: dict, types: set[str]) -> list[str]:
+    """Q01 a type nobody raises, Q02 a house of a quarter none of its businesses lives in, Q03 a business in no quarter, or in one without its own house,
+    Q04 no common thing, purpose, place or sight, Q05 sizes, niches and peoples that name no quarter, Q06 a must that is also a never."""
+    out: list[str] = []
+    qs = d.get("quarters", {})
+    raised = types | PLAIN | {"boat_longhouse"}
+    kept = {k: set(v.get("types", [])) for k, v in kinds.items()}
+    for qid, q in qs.items():
+        ts = quarter_types(q)
+        out += [f"Q01 {qid}: {t}" for t in sorted(ts - raised)]
+        out += [f"Q02 {qid}: nobody keeps the {t}" for t in sorted(ts - PLAIN) if not any(t in kept.get(k, ()) for k in q.get("kinds", []))]
+        out += [f"Q03 {qid}: {k}" for k in q.get("kinds", []) if k not in kinds or (not kinds[k].get("frontage", True) and not kept[k] & ts)]
+        if not q.get("common") or not all(q.get(x) for x in ("label", "purpose", "where", "seen")) or not 0 <= q.get("homes", -1) <= 1 or not q.get("sizes") or set(q["sizes"]) - QUARTER_SIZES:
+            out.append(f"Q04 {qid}")
+        if ts & set(q.get("never", [])):
+            out.append(f"Q06 {qid}: {sorted(ts & set(q['never']))}")
+    out += [f"Q03 {k} is in no quarter" for k in sorted(set(kinds) - {k for q in qs.values() for k in q.get("kinds", [])})]
+    for size in QUARTER_SIZES - set(d.get("sizes", {})):
+        out.append(f"Q05 no size {size}")
+    named = [x for s in d.get("sizes", {}).values() for x in s.get("always", []) + s.get("some", [])] + [x for v in d.get("niches", {}).values() for x in v] + [x for p in d.get("peoples", {}).values() for x in p]
+    out += [f"Q05 {x}" for x in sorted(set(named) - set(qs))]
+    for pid, p in d.get("peoples", {}).items():
+        if "clan" not in p:
+            out.append(f"Q05 {pid} has no quarter of its own")
+        for qid, q in p.items():
+            out += [f"Q01 {pid} {qid}: {t}" for t in sorted(quarter_types(q) - raised)]
+            out += [f"Q02 {pid} {qid}: nobody keeps the {t}" for t in sorted(quarter_types(q) - PLAIN) if not any(t in v for v in kept.values())]
+    return out
+
+
 def wild_kinds(root: Path = ROOT) -> set[str]:
     return set(json.loads((root / "data/surfacing/wild_places.json").read_text(encoding="utf-8"))["places"])
 
@@ -838,6 +877,9 @@ def main(argv=None) -> int:
     qp = root / "fronts.json"
     if qp.exists():
         found += validate_fronts(json.loads(qp.read_text(encoding="utf-8")), kinds, prop_models())
+    zp = root.parent / "lands" / "quarters.json"
+    if zp.exists():
+        found += validate_quarters(json.loads(zp.read_text(encoding="utf-8")), kinds, structure_types() | {"exchange"})
     rp = root / "prides.json"
     if rp.exists():
         found += validate_prides(json.loads(rp.read_text(encoding="utf-8")), top, kinds, wild_kinds(), hamlet_matters(root), prop_models(), sound_cues())

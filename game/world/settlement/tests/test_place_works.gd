@@ -6,9 +6,10 @@ extends SceneTree
 ##   PW3  no public thing (town_life.json own_house_kinds) is kept in a home, and none stands that nobody keeps
 ##   PW4  a town of wealth 1 and more has its bank in a house of its own, but for the peoples who say otherwise (only_from)
 ##   PW5  every duty of the size is still met (smith, healer, temple, watch, stable, gaol, court), and a hamlet or a village stays one: at most
-##        fourteen public houses, and homes for at least half its houses
+##        fourteen public houses, and homes for four in ten of its houses (they give way to its own houses: no place grows)
 ##   PW6  every type the lists may ask for is one a builder raises
 ##   PW7  a journey begun before (RegionSwitch.MOUTHS) has its towns to the last house as without these rules
+##   PW8  a place has as many houses with these lists as without (two more or less)
 ##   planted: with the old lists PW1 to PW4 fail
 ##   godot --headless --path game --script res://world/settlement/tests/test_place_works.gd [-- half=0|1]    (0, 1: five peoples each)
 
@@ -107,7 +108,7 @@ func _run() -> void:
 				bad.append(name + ": " + w)
 			if tier == "village" and not (e["list"] as Array).has(GREAT[p]):
 				no_great.append(name)
-			if tier in ["hamlet", "village"] and ((e["list"] as Array).size() > 14 or (e["list"] as Array).size() * 2 > (e["rec"]["buildings"] as Array).size()):
+			if tier in ["hamlet", "village"] and ((e["list"] as Array).size() > 14 or (e["list"] as Array).size() * 10 > (e["rec"]["buildings"] as Array).size() * 6):
 				lacks.append("%s: %d public houses of %d" % [name, (e["list"] as Array).size(), (e["rec"]["buildings"] as Array).size()])
 			if tier == "town" and int(e["rec"]["wealth"]) >= 1 and not ((pw["peoples"][p] as Dictionary).get("only_from", {}) as Dictionary).has("exchange") \
 					and not (e["biz"] as Array).any(func(z: Dictionary) -> bool: return z["kind"] == "bank"):
@@ -143,4 +144,14 @@ func _old(bel: ValleyLandscapeBuilder, a: String, b: String) -> void:
 	var marks := one.any(func(e: Dictionary) -> bool: return bool(e["rec"].get("own_houses", false)))
 	var same: bool = one[0]["list"] == two[0]["list"] and one[1]["list"] == two[1]["list"]
 	var home := astray(one[1].merged({"rec": one[1]["rec"]}))
+	var grown: Array = []
+	var now := laid(bel, 1, a, [1, 2], RegionSwitch.GROUNDED)
+	var bare: Dictionary = SettlementPlanner.shaped_rules()["place_works"]
+	SettlementPlanner.shaped_rules().erase("place_works")
+	var without := laid(bel, 1, a, [1, 2], RegionSwitch.GROUNDED)
+	SettlementPlanner.shaped_rules()["place_works"] = bare
+	for i in 2:
+		if absi((now[i]["rec"]["buildings"] as Array).size() - (without[i]["rec"]["buildings"] as Array).size()) > 2:
+			grown.append([(now[i]["rec"]["buildings"] as Array).size(), (without[i]["rec"]["buildings"] as Array).size()])
+	_ok("PW8", grown.is_empty(), "no place grows by its own houses: they take the place of homes", str(grown))
 	_ok("PW7", not marks and same and not home.is_empty(), "a journey begun before keeps the old lists (planted: with them two peoples are the same, and public things live in homes)", str(home))
