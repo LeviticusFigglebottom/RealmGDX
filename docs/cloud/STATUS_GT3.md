@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 17:37 UTC, renewed by a script every quarter of an hour)
+(state of 17:52 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,9 +39,9 @@
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1225_164015_worldgen_gt3 | claude/prod-worldgen-horse bad9e4fc6 | 7 green, 6 not | test_country_kept | test_dg_hold_e2e.alone |
-| 1225_173044_motion-mount3_gt3 | claude/prod-motion-mount 39de4d1c0 | 0 green, 0 not | test_getting_on | test_every_script_loads, test_key_as_told, test_n_horse_e2e, test_valley_saddle, test_we_horse_keys |
-| 1225_173252_z-b10-fourth_gt3 | claude/cloud-z-batch10 2c7b60bbf | 0 green, 0 not | - | test_beast_places, test_dismount_hillside, test_hamlet_hours, test_horse_gaits, test_horse_river, test_place_asks, test_quit_while_loading, test_region_close |
+| 1225_164015_worldgen_gt3 | claude/prod-worldgen-horse bad9e4fc6 | 7 green, 7 not | - | test_dg_hold_e2e.alone |
+| 1225_173044_motion-mount3_gt3 | claude/prod-motion-mount 39de4d1c0 | 2 green, 2 not | test_key_as_told | test_n_horse_e2e |
+| 1225_173252_z-b10-fourth_gt3 | claude/cloud-z-batch10 2c7b60bbf | 5 green, 0 not | test_country_kept | test_horse_river, test_quit_while_loading, test_region_close |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
