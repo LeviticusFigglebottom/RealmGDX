@@ -55,6 +55,11 @@
     "mist": {"specials": ["dawn_mist", "mist_bank", "bog_fog", "sea_fret", "grave_mist", "witch_fog", "pinnacle_mist", "steam_mist"], "often": 1.0, "hours": [4.0, 5.5, 8.0, 10.0]},
     "signs": {"step_m": 40.0, "far_m": 640.0, "into_m": 180.0, "coming_h": 6, "seen": ["fog", "rain", "storm", "snow", "blizzard", "sandstorm", "heatwave"]}
   },
+  "shelter_body": {
+    "doc": "A roof as a reason to stop (WeShelter, ValleyShelter, docs/cloud/we/shelter.md). driven: the share of the rain a full gale still drives in under a roof without a wall on its side. room_c, room_most_c: a room is so much milder than the air outside, up to this. wind_chill: the chill of a full gale on one who stands in it (NeedsSim). dries_h: hours under a roof in which half the wet leaves his clothes. horse_stiff: the share of her wind a horse has left that stood an hour and more out in it. fire_damp, fire_gale: from this much falling wet (damp) or wind no small fire burns without a roof, or a wall. seen_m: how far off a roof is told on a clear day. unseen_m: nobody comes or goes nearer to him than this. company: how often in six hours of foul weather somebody else is under a roof already. not_asked_in: kinds of place no sign asks him to.",
+    "driven": 0.35, "room_c": 6.0, "room_most_c": 13.0, "wind_chill": 1.2, "dries_h": 1.0, "horse_stiff": 0.4, "fire_damp": 0.25, "fire_gale": 0.4,
+    "seen_m": 160.0, "unseen_m": 30.0, "company": 0.4, "not_asked_in": ["bandit_camp", "plague_village", "leper_colony", "plague_pit", "troll_bridge", "monster_lair", "wolf_den", "sulfur_vent"]
+  },
   "open_flames": ["torch", "kit.torch"],
   "keep_m": {"foe_loses": 14.0, "beast_loses": 12.0, "watch_loses": 40.0}
 }
