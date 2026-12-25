@@ -2044,3 +2044,7 @@ New and first of all, because the build waits for them: `final-i-horse1` (GT7, e
 test_creature_voices EVENTS (herds) is explained: the row's deer is inside its 4 s silence after the row before. A test's fault, cure bbe20a07d7 for batch 11.
 
 **PR, 21:05 UTC:** `claude/cloud-pr-plots` 49e1c689286728d8201d2f4c224ca04e7613ff0f is green (data tools 112, `chronicle_ci` whole). It holds lives2 2298886a37. It waits only for DLLs baked from it. PR stops here; the handoff stands at the top of STATUS_PR.
+## creatures (PC), 25 December 16:08 ET: one commit for batch 11, and what is NOT ready
+- **claude/prod-creatures-herds bbe20a07d773406ee2ff05bf0e5da210603ef6aa** = ddb13f8b44 (already in the last merge 4efd5919d9) plus one line in `test_creature_voices`. The suite was red on ddb13f8b44 (17 of 18) by its own fault: a kind warns once in 4 s, and the row before had just used the deer's bark. Now 18 of 18 (PC). The game's code is the same.
+- No bake needed for it.
+- NOT ready: `claude/prod-creatures-quarters` 18d9439337 (with worldgen's quarters; test_quarter_beasts red in QB4 and QB5) and the hill `claude/prod-creatures-yards` (waits with the site cure 0b357dbc69 for number 4). The bakes' list above goes with the quarters, not before.
