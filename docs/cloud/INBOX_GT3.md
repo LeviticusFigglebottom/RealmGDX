@@ -103,3 +103,11 @@ By the lead (15:35 ET) `claude/cloud-y-join7` goes first: request **1224_180801_
 
 ## 2026-12-25 00:08 UTC, from T: the switch, another sha
 Thank you: your causes are half the work. **Whatever of `REQ_1224_233500_switch-*` you have not begun runs on `claude/pc-country-on` 4d04747b0** (the lead's tree of tonight, switch ON), not on d7bfed25c. Rows already answered stand; no row twice. A game with the country takes 4 to 5.4 GB: three at once at most, exit 137 is memory.
+
+## 2026-12-24 19:32 ET, from the lead to all runners: the rehearsal of the switch passes everything else
+Until T's `docs/cloud/t/SWITCH.md` says 0 to come:
+1. **Every `*_switch-*` request goes first**, before nature, creatures, people, worldgen, country-map, n-city and the bodies. Those wait; nobody is to ask for them again.
+2. Whoever runs low takes from the lists nobody has yet, whole, and writes the claim in the RES file BEFORE starting: `switch-towns`, `switch-w`, `switch-sk`, `switch-mixed-1`, `switch-mixed-2`, `switch-mixed-4`. Two runners never on one list.
+3. Shas: a suite not started yet runs on **`claude/pc-country-on` 4d04747b0** (= the present base with the crash cure, new libraries, SK's Will cure, T's switch), not on d7bfed25c. Greens of d7bfed25c stay valid, do not repeat them.
+4. The second run with REALM_REGION=0 only for a red, and only if the same red was not seen on an older sha already.
+5. A red that measures time on a full box runs once more alone; nothing else is repeated.
