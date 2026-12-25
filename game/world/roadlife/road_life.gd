@@ -1138,6 +1138,9 @@ func _news(lv: Node, p: Dictionary, v: Dictionary) -> String:
 	if p.has("errand") and not bool(p.get("over", false)):
 		return _errand_word(p, "news")
 	var vl := ValleyLife.of(lv)
+	var hm := ValleyHamlets.road_line(lv, String(p["sid"]))      # cloud MQ: what came of a hamlet's matter
+	if hm != "":
+		return hm
 	var rum: Object = vl.provider("rumours") if vl != null else null
 	if rum != null and rum.has_method(&"tell"):
 		var teller := {"kind": String(p.get("teller", "traveller")), "id": PROVIDER + ":" + String(p["sid"]), "pos": p.get("pos", Vector3.ZERO),

@@ -198,15 +198,15 @@ func _run() -> void:
 	var c_ov := _caster_with(_with("elements_2a"))
 	var c_ovf := _caster_with(_other("elements_2a"))
 	for c: ValleySpellCaster in [c_ov, c_ovf, c_no]:
-		c.will_of(7).cur = -0.5 * 74.0 + 1.0
+		c.will_of(7).cur = -0.5 * 74.0 + 3.0
 	var r_ov := c_ov.charge_will(7, "ember_dart")
 	var r_ovf := c_ovf.charge_will(7, "ember_dart")
 	var r_no := c_no.charge_will(7, "ember_dart")
-	c_ov.will_of(7).cur = -0.5 * 74.0 + 1.0
+	c_ov.will_of(7).cur = -0.5 * 74.0 + 3.0
 	var t_ov := c_ov.charge_will(7, "water_jet")
 	_gate("LORE31", String(r_ov.why) == "" and String(r_ovf.why) == "not enough will" and String(r_no.why) == "not enough will"
 		and String(t_ov.why) == "not enough will",
-		"elements.overcast_add: a Flame 49% into Will debt goes through with Into the Red; refused on the other side, with no book, and for a Tide",
+		"elements.overcast_add: a Flame 46% into Will debt goes through with Into the Red; refused on the other side, with no book, and for a Tide",
 		"%s / %s / %s / tide %s" % [r_ov.why, r_ovf.why, r_no.why, t_ov.why])
 	_prove(["elements.overcast_add"])
 

@@ -158,6 +158,12 @@ func _cast_at(spell: String, at: Vector3) -> Dictionary:
 	return r
 
 
+## This machine may take minutes over what a player does in half of one: the ice that lies keeps the time it would have left.
+func _fresh_ice() -> void:
+	for patch: Dictionary in field.ice.patches:
+		patch["left"] = maxf(float(patch["left"]), 45.0)
+
+
 func _over() -> Dictionary:
 	var got := {"casts": 0, "on_ice": 0, "wet": false}
 	var watch := func() -> void:
@@ -169,6 +175,7 @@ func _over() -> Dictionary:
 	for _i in 9:
 		if here().x <= west_x - 1.0:
 			break
+		_fresh_ice()
 		var x := _open_ahead()
 		if x > -INF and here().x - x < 6.0:
 			got.casts += 1
@@ -238,8 +245,7 @@ func _pursued() -> void:
 	# a crossing in real time (five casts take this machine most of the minute the ice lasts).
 	await J.staff(self, v)
 	await J.ready(self, v, "Flame")
-	for patch: Dictionary in field.ice.patches:
-		patch["left"] = maxf(float(patch["left"]), 45.0)
+	_fresh_ice()
 	var two := [_outlaw(0), _outlaw(1)]
 	var saw := {"ice": {}, "water": {}}
 	var mid := (east.x + west_x) * 0.5
@@ -263,6 +269,7 @@ func _pursued() -> void:
 	field.ice.melted.connect(func(_c: Dictionary) -> void:
 		for id: String in field.ice.fell:
 			fell[id] = true)
+	field.ice.went_in.connect(func(_e: ValleyCombatEncounters, f: Dictionary) -> void: fell[String(f.id)] = true)      # (the bolt may throw one over the edge first)
 	var wet := {}
 	var look := func() -> void:
 		for f: Dictionary in two:

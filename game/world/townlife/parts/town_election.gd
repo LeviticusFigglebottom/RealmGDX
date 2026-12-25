@@ -227,7 +227,8 @@ func refresh(tl: Object, lv: Node) -> void:
 	var hour := TownLife.hour_of(lv)
 	var soon := next_day(day)
 	var near := soon == day or (soon == day + 1 and hour >= _hour("eve"))
-	if _home(lv) and (near or s.get(&"election_sim") != null or not (s.get(&"_staged_election_state") as Dictionary).is_empty()):
+	var staged: Variant = s.get(&"_staged_election_state")
+	if _home(lv) and (near or s.get(&"election_sim") != null or (staged is Dictionary and not (staged as Dictionary).is_empty())):
 		_count_due(tl, lv, day, hour)
 		var c := campaign(tl, lv, soon)
 		if not c.is_empty() and String(c["state"]) == "closed":
