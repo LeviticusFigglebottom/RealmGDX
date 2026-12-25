@@ -600,3 +600,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 02:31 UTC: GT3 takes of 1225_023109_weapons (ba217282): test_near_miss. Results in RES_1225_023109_weapons_gt3.md.
 - 2026-12-25 02:32 UTC: heartbeat (running: 1225_002850_motion-water_gt3 test_line_climb, 1225_002850_motion-water_gt3 test_site_ladders, 1225_023109_weapons_gt3 test_near_miss; 10 waiting)
 - 2026-12-25 02:35 UTC: GT3 takes the rest of 1225_002850_motion-water too (ed302068): dodge_feet, n_water_rules, n_water_e2e, slip_out, shoulder_closed, at_ease, ride_pose, anim_events.
+- 2026-12-25 02:36 UTC: GT3 takes of 1225_023407_perf-life1 (ffdf4763): test_every_script_loads test_town_plans test_town_nav test_valley_life test_town_fair test_companion_pose test_db_bosses_unit test_town_crises test_town_home_visits. Results in RES_1225_023407_perf-life1_gt3.md.
