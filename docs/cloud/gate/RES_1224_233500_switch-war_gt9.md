@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-war_gt9 (part, 5 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (part, 4 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **12 pass, 17 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 29
+- **12 pass, 18 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 30
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
@@ -46,6 +46,7 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 | test_enlist_miss | 4d04747b | **FAIL** rc=1 | 231 | 3.9 | 0 |
 | test_enlist_fell | 4d04747b | **FAIL** rc=1 | 255 | 3.9 | 0 |
 | test_enlist_peace | 4d04747b | **FAIL** rc=1 | 265 | 4.1 | 0 |
+| test_enlist_walk | 4d04747b | **FAIL** rc=1 | 273 | 4.4 | 0 |
 | test_war_march (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 291 | 4.2 | 0 |
 | test_envoys (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 453 | 4.5 | 0 |
 | test_war_preset_frontier (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 207 | 4.0 | 0 |
@@ -112,6 +113,12 @@ FAIL [FELL] TERMS: wage, bounty, roll, drum, desertion, discharge and the war ar
 FAIL [PEACE] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Empire of Caelenwyn / Serjeant Linnet Thatch, for the Empire of Caelenwyn / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. No war now: you hold the town and answer the roll. You will be called if war comes. / The wage / 10 coppers a day, and 10 more for a battle stood / If y
 FAIL [ROLL] three days on, the serjeant has three days' wage or more waiting  (due 30: The Recruiting Serjeant / Serjeant Linnet Thatch, for the Empire of Caelenwyn / Leave /  / "Footman in the host of the Empire of Caelenwyn, until day 36203," Serjeant Linnet Thatch reads from the roll. No war now: you hold the town and answer the roll. You will be called if war comes. / Your rank / Footman / The wage / 10 coppers a day / Pay due / 30 coppers / Next roll / by day 36199 (today is da)
 FAIL [DISCHARGE] the card offers the discharge with both sums, and no more to walk out from  (The Recruiting Serjeant / Serjeant Linnet Thatch, for the Empire of Caelenwyn / Leave /  / "Footman in the host of the Empire of Caelenwyn, until day 36203," Serjeant Linnet Thatch reads from the roll. No war now: you hold the town and answer the roll. You will be called if war comes. / Your rank / Footman / The wage / 10 coppers a day / Pay due / 10 coppers / Next roll / by day 36205 (today is day 36203) / In the line / battles 0, marks 0; file-leader at 4 marks and 1 battles /  /  / Take your )
+```
+
+**test_enlist_walk** @ 4d04747b (rc=1, 273 s)
+```
+FAIL [WALK] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Empire of Caelenwyn / Serjeant Linnet Thatch, for the Empire of Caelenwyn / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. No war now: you hold the town and answer the roll. You will be called if war comes. / The wage / 10 coppers a day, and 10 more for a battle stood / If yo
+FAIL [WALK] the price is named before the last click: the pay lost, the fine, the watch, the realm's memory  (Break your oath? / the Empire of Caelenwyn / Leave /  / You signed until day 36203. Go now and you are a deserter: the 20 coppers owed you is forfeit, the fine is 70 coppers, the watch of the town is told, and the Empire of Caelenwyn will not forget it. You can make it good here later. /  /  / Stay with the colours /  / Go anyway / You lose 20 coppers of pay, owe a fine of 70, and the watch is told / )
 ```
 
 **test_war_march (REALM_REGION=0)** @ d7bfed25 (rc=1, 291 s)
