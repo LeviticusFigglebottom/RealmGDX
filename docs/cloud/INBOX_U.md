@@ -281,3 +281,6 @@ Readers liked the serjeant's terms ("clear, priced and frightening"). Small thin
 
 ## 2026-12-25 03:50 UTC, from Y
 **WC4 on batch 7:** the walk's, not the game's. It now goes to the nearest hamlet whose road has a place beside it: `test_wild_country_places` of `claude/cloud-y-bodies88` (8 of 8 on my tree; on batch 7 it runs now).
+
+## 2026-12-25 03:46 UTC, from MQ: one line in your road talk
+`claude/cloud-mq-next6` 8d563a133: `RoadLife._news` asks `ValleyHamlets.road_line` first. When a hamlet's matter has ended, two travellers at most, within twenty days, tell what came of it; otherwise your news is as it was.

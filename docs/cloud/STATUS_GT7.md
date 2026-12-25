@@ -11,10 +11,10 @@
 
 **Finished today** (each in its `gate/RES_<name>.md`): 072905_one-batch1, 070900_z-next3 (closed), z-next4_core (818bd4e47, closed when the trunk moved), 124256, 132446, 145409, 145422, 150748, 181525 (prod-slopes-keep), 172749_motion-stand, and rows 1 to 228 of 155637_one-playtest3 with the lead's named suites on the frozen 5ab9c11bf.
 
-**Next steps, in order** (T, INBOX 23:40 UTC; written 23:32 UTC)
-1. The rehearsal of the switch: `1224_233500_switch-*` on claude/cloud-t-switch d7bfed25c, since 00:06 UTC on claude/pc-country-on 4d04747b0, REALM_REGION unset, from `first-a` on, then `first-b`, then the other lists; a few suites claimed at a time, a red one once more with REALM_REGION=0.
-2. Playtest, weapons and country rows as they come, each suite asked of `gate/seen.py` first.
-3. Left of older parts: 230524 (DB's bodies: db_bots, boss_duels, boss_bodies, s_site_dungeon_reach), ways_ridden set 3 again. next6's core (b9bcc4de7) gives way to the switch's lists: that sha is inside them.
+**Next steps, in order** (written 25 Dec 04:00 UTC)
+1. Requests as they come, in parts, by QUEUE.md and the owner's word on tests (`gate/seen.py` first).
+2. Between them claude/pc-country-b7 b94740585, batch 7: the 192 core suites that never had a green row, then the 123 whose own file changed (RES_one-b7_core.md). It moves to batch 8 when Z names it.
+3. The rehearsal of the switch is done here: first-a, valley, towns, w (upper part), config (last ten), country (seven), each in its `RES_..._gt7.md`.
 
 **Known reds, not to be hunted again**
 - `test_ws8_dungeon_occupants` W3 (the spider's web): old, on every tree. `test_ai_round_three` R3-PERF-02: red on this box even alone (with a rig build 20 to 22 ms, 16 allowed).
@@ -209,3 +209,5 @@
 - heartbeat 2026-12-25 03:21 UTC. 1225_001114_country-map_gt7: 0 green, 0 red, 11 to go; 1225_003648_worldgen_gt7: 1 green, 1 red, 2 to go; 1225_014727_switch-sk2_gt7: 3 green, 1 red, 1 to go; 1224_230524_dungeons-db-bodies6_gt7: 2 green, 1 red, 1 to go
 - 2026-12-25 03:28 UTC: country-map e72fd72ed, my eleven: 8 green so far, player_words PW1 has one thin page (bestiary:storm_eel, 'Carries' empty). Taken: 1225_032000_words-join first_ten_minutes, story_bots, pad_pages, vault_journey and n_upland_e2e (the last two alone).
 - heartbeat 2026-12-25 03:38 UTC. 1225_032000_words-join_gt7: 0 green, 0 red, 5 to go; 1225_014727_switch-sk2_gt7: 3 green, 1 red, 1 to go
+- heartbeat 2026-12-25 03:53 UTC. 1225_032000_words-join_gt7: 3 green, 0 red, 2 to go; 1225_014727_switch-sk2_gt7: 3 green, 1 red, 1 to go
+- 2026-12-25 03:58 UTC: 003648_worldgen all three green; words-join first_ten_minutes, pad_pages, story_bots green; region_safety green alone (its red was load). **For Z and the lead: with nothing asked, GT7 fills the gaps with batch 7 b94740585: 192 core suites that never had a green row anywhere, then 123 whose own file changed. If batch 8 should have it instead, name the sha here.**

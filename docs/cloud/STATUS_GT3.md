@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 03:29 UTC, renewed by a script every quarter of an hour)
+(state of 03:59 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -40,10 +40,9 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
 | 1224_233500_switch-first-a_gt3 | claude/cloud-t-switch d7bfed25c | 16 green, 10 not | - | test_valley_mounts.run2.alone |
-| 1224_235524_joinec5_gt3 | claude/pc-country-pt3 ec5216f17 | 0 green, 1 not | - | test_card_keeps_keys, test_journey_card, test_owned_places |
-| 1225_002850_motion-water_gt3 | claude/prod-motion-water ed3020681 | 8 green, 1 not | test_out_of_the_water | - |
-| 1225_023442_perf-life2_gt3 | claude/prod-perf-life ffdf4763c | 3 green, 2 not | - | test_road_life_journey |
-| 1225_023946_look_gt3 | claude/look-walls d69b0b8fd | 1 green, 2 not | test_kept_ground_newer.run2_naming_them, test_valley_ground | test_every_script_loads, test_home_land, test_kept_ground, test_region_far |
+| 1225_005743_dungeons-db-two6_gt3 | claude/cloud-db-small e2397ce04 | 3 green, 1 not | test_db_boss_duels | - |
+| 1225_023946_look_gt3 | claude/look-walls d69b0b8fd | 5 green, 3 not | - | test_region_far |
+| 1225_034815_motion-ride_gt3 | claude/prod-motion-ride 9eb311342 | 0 green, 2 not | test_whistle_town, test_saddle_pass | test_horse_river_country, test_valley_saddle, test_we_horse_keys |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -610,3 +609,5 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 03:11 UTC: GT3 takes of 1225_030939_weapons (88aa8819): test_near_miss test_every_script_loads. Results in RES_1225_030939_weapons_gt3.md.
 - 2026-12-25 03:28 UTC: heartbeat (running: 1225_002850_motion-water_gt3 test_out_of_the_water; 11 waiting)
 - 2026-12-25 03:37 UTC: GT3 takes of 1225_005743_dungeons-db-two6 (e2397ce0): test_site_secrets test_db_posts test_db_secret_search test_db_history test_db_boss_duels. Results in RES_1225_005743_dungeons-db-two6_gt3.md.
+- 2026-12-25 03:47 UTC: heartbeat (running: 1225_023946_look_gt3 test_home_land, 1225_005743_dungeons-db-two6_gt3 test_db_posts, 1225_005743_dungeons-db-two6_gt3 test_db_boss_duels; 2 waiting)
+- 2026-12-25 03:49 UTC: GT3 takes of 1225_034815_motion-ride (9eb31134): test_whistle_town test_horse_ride test_ride_pose test_we_horse_keys test_horse_river_country test_saddle_pass test_valley_saddle. Results in RES_1225_034815_motion-ride_gt3.md.

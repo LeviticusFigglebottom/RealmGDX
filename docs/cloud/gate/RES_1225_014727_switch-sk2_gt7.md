@@ -1,15 +1,15 @@
 # RES 1225_014727_switch-sk2_gt7
-- **in work, 1 to go**, GT7, 2026-12-25 03:43 UTC. claude/pc-country-on 4f0f99885. **Taken by GT7, 02:07 UTC: test_bout_and_guard, test_first_morning, test_region_safety, test_z_first_hour.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 04:04 UTC. claude/pc-country-on 4f0f99885. **Taken by GT7, 02:07 UTC: test_bout_and_guard, test_first_morning, test_region_safety, test_z_first_hour.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
+- **3 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
 
-- `test_region_safety` R1 is a time (the loading card came up 873 ms into the hold) with two games beside; it runs once more alone.
-- `test_first_morning`, `test_bout_and_guard`, `test_z_first_hour` green on 4f0f99885.
+- `test_region_safety` R1 (the loading card, a time) was red with two games beside and is **green alone**: load, no fault.
 
 ## Red
 - `test_region_safety` rc 1, 391 s, 0 SCRIPT ERROR, peak 4492 MB, 2 beside at start
     - FAIL R1 the loading card came up 873 ms into the 15772 ms hold and is gone once he is set down
     - REGION SAFETY: FAILED (83 passed, 1 failed)
+- `test_region_safety` rc 0, 266 s, 0 SCRIPT ERROR, peak 4631 MB, alone **green this time**
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |

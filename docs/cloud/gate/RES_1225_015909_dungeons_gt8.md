@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 15 to come, 03:42 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 5 to come, 04:02 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,18 @@
 | build_3 | PASS | 0 | 423 | 0 | 0 |
 | build_4 | PASS | 0 | 742 | 0 | 0 |
 | build_5 | **FAIL** | 1 | 734 | 0 | 0 |
+| test_barrow_ways_round | PASS | 0 | 289 | 0 | 0 |
+| test_db_bosses_unit | PASS | 0 | 54 | 0 | 0 |
+| test_db_judge | PASS | 0 | 164 | 0 | 0 |
+| test_db_kinds | PASS | 0 | 465 | 0 | 0 |
+| test_db_loot_rules | PASS | 0 | 34 | 0 | 0 |
+| test_db_site_after | **FAIL** | 1 | 53 | 0 | 0 |
+| test_lord_halls | **FAIL** | 1 | 679 | 0 | 0 |
+| test_site_content | PASS | 0 | 521 | 0 | 0 |
+| test_site_presets | **FAIL** | 1 | 344 | 0 | 0 |
+| test_wide_bodies | **FAIL** | 1 | 714 | 0 | 0 |
+
+All 29 rows whole: `RES_1225_015909_dungeons_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
 **test_site_puzzles [alone]** (rc=0, 228 s)
 ```
@@ -63,6 +75,97 @@ time 466.5 s
 SUMMARY: 19/20 PASS, 1 FAIL
 ```
 
+**test_barrow_ways_round** (rc=0, 289 s)
+```
+BARROW_WAYS_ROUND_SUMMARY: passed=3 failed=0
+```
+
+**test_db_bosses_unit** (rc=0, 54 s)
+```
+SUMMARY: 36/36 PASS, 0 FAIL
+```
+
+**test_db_judge** (rc=0, 164 s)
+```
+test_db_judge: 12 passed, 0 failed
+```
+
+**test_db_kinds** (rc=0, 465 s)
+```
+SUMMARY: 54/54 PASS, 0 FAIL
+```
+
+**test_db_loot_rules** (rc=0, 34 s)
+```
+SUMMARY: 17/17 PASS, 0 FAIL
+```
+
+**test_db_site_after** (rc=1, 53 s)
+```
+  [FAIL] A1 rules and theme lint clean; 27 of 27 kinds have their own table -- ["theme: kinds.geode.cleared -> resettled: who \'prospectors\' has no text"]
+DB_SITE_AFTER_SUMMARY: passed=35 failed=1 total=36
+(tail)
+WARNING: ValleySession.load_valley: no ValleyDeeds
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] load_valley (res://scenes/valley/valley_session.gd:3485)
+         [1] _session_part (res://world/dungeons/db/tests/test_db_site_after.gd:345)
+         [2] _run (res://world/dungeons/db/tests/test_db_site_after.gd:249)
+  [PASS] A10 the rows round-trip through the save file --  
+DB_SITE_AFTER_SUMMARY: passed=35 failed=1 total=36
+```
+
+**test_lord_halls** (rc=1, 679 s)
+```
+  [FAIL] LH1 :: 52 halls, 1 with something lower than the lord needs: blight 2
+SUMMARY: 4 passed, 1 failed
+(tail)
+HALL vault_library 2: 0 of 28664 floor low, least 85 of 68 at (454, 109, 316) (hmoss), rim 98 middle 98, crumbs 0 {  }, drum 0.00
+HALL vault_library 5: 0 of 28664 floor low, least 70 of 68 at (211, 94, 511) (hmoss), rim 82 middle 85, crumbs 0 {  }, drum 0.00
+  [FAIL] LH1 :: 52 halls, 1 with something lower than the lord needs: blight 2
+  [PASS] LH2 :: 12 caverns, 0 no higher in the middle: 
+  [PASS] LH3 :: 0 caverns with rock loose in the air: 
+  [PASS] LH4 :: 0 caverns with a wall like a drum: 
+  [PASS] PLANTED :: a voxel hung in the hall is found in 13 of 13
+SUMMARY: 4 passed, 1 failed
+```
+
+**test_site_content** (rc=0, 521 s)
+```
+SUMMARY test_site_content: 3 passed, 0 failed
+29 rows
+```
+
+**test_site_presets** (rc=1, 344 s)
+```
+  [FAIL] [P2b:tower_downward] room to fight, clear height, ways wide enough, after dressing -- ["L0 WAY_NARROW:L0E01:40<48@(256, 132, 214)"]
+SUMMARY: 90/91 PASS, 1 FAIL, 307.7 s
+(tail)
+  [PASS] [F7] a puzzle that cannot be solved is caught
+  [PASS] [F8] a hidden door with no clue is caught
+  [PASS] [F9] one plan twice reads as alike
+  [PASS] [F10] a mouth of the wrong kind or depth never takes it
+  [PASS] [F13] two notes on one spot are caught
+  [PASS] [F11] a secret nobody can find is caught by the play
+  [PASS] [F12] a view walled up is caught
+SUMMARY: 90/91 PASS, 1 FAIL, 307.7 s
+```
+
+**test_wide_bodies** (rc=1, 714 s)
+```
+  [FAIL] WB4 444 put in tight places, 1 stayed there ["smugglers_cove/s1/L1 L1R00 a boss of 1.13 m from (253, 24, 402), ends at (273, 24, 392)"]
+SUMMARY: 5 passed, 1 failed
+(tail)
+levels 58, walks 66, longest graph 1853 ms, longest change of width 1.52 ms
+  TOO TIGHT for its width, goes narrower: canyon_wyvern in ["dragon_roost/s1/L1 L1R03 (goes as one of 12 cells, wants 15)"]
+  SQUEEZED ice_cavern/s1/L1 L1R00 ["a boss of 1.13 m"]: 1 of 160 steps
+  [PASS] WB2 66 walks: 0 species shut in, 0 no more to the door
+  [PASS] WB3 528 pushes against the walls, 0 ended too near []
+  [FAIL] WB4 444 put in tight places, 1 stayed there ["smugglers_cove/s1/L1 L1R00 a boss of 1.13 m from (253, 24, 402), ends at (273, 24, 392)"]
+  [PASS] WB5 498 bodies fielded, 18 wide ones, 0 stand too near a wall and are not named []
+SUMMARY: 5 passed, 1 failed
+```
+
 **Taken by GT8, 02:42 UTC: test_lord_halls, test_wide_bodies, test_site_dungeon_build, test_site_presets, test_site_dungeon_plan, test_site_content, test_site_puzzles, test_room_blueprints, test_site_kept, test_site_closed, test_barrow_ways_round, test_db_kinds, test_db_judge, test_db_bosses_unit, test_db_loot_rules, test_db_site_after, test_dungeon_space.** What is not named here is not mine.
 test_site_dungeon_build runs in five parts by --kinds, all 27 kinds. test_site_puzzles runs with every other game on the box suspended.
 
@@ -71,4 +174,8 @@ test_site_dungeon_build runs in five parts by --kinds, all 27 kinds. test_site_p
 All five build parts are in: a fourth kind has it too, lair seed 16838 tier 3 level 2 at (384, 40, 246), 29 of 32. **beast_nest is mended** (seed 8919, the stair out of reach). The other 23 kinds walk clean.
 
 **test_site_puzzles is green, alone:** T1 counts the riddles by themselves now, 53420 ms of 90 s; the plans take 124966 ms beside that (16029 ms on claude/prod-words-whole 5f76546d, also alone). If that is not meant, the planning has become about eight times as slow on this tree.
+
+**test_lord_halls LH1:** of 52 halls one has something lower than its lord needs, blight 2. It fits the headroom found in the build.
+
+**test_db_site_after A1 is still the old gap:** kinds.geode.cleared -> resettled: who `prospectors` has no text (RES_1224_201330). **test_site_presets P2b tower_downward** is the known one, 40 of 48. **test_site_content is green for the first time** (SC1, SC2).
 

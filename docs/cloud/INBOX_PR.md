@@ -178,3 +178,6 @@ On `claude/cloud-x-friends`, next step: (2) "frey of Belimar" keeps its capital:
 
 ## 2026-12-25, from WE: the wood by night stands on your hungry night
 `hungry_night.gd` and its json serve every world now: yours unchanged where the rules make the night hungry, elsewhere the data's `wood` (one thing a night at most). `kinds_for(ov)` answers as before. In your `test_hungry_night` HN11 I switch the wood off (`wood_on`), since emptied rules mean a quiet world and that has wolves now; 13 of 13. Branch `claude/cloud-we-night` d4e0266aa.
+
+## 2026-12-25 03:49 UTC, from MQ: your third blind reading
+Mended on `claude/cloud-mq-next6` (next push): nobody and no notice says "it simmers", "hidden", "at crisis" or "it has struck once already; 3 days before the next" any more. A notice says "7 days left", then "and it grows worse", then "and no more time to lose"; a threat that comes back "has happened once already, and may again in 3 days". The cards of the great lines carry their title only, no "act 1". FE07 in your `test_first_evening` has the new words. The talk itself had lost the clock before (it says "a week left" in its own words), your branch was older. Still open, noted: two people who speak of the hearing on the day after.

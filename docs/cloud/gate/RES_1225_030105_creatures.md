@@ -1,6 +1,6 @@
-# Result 1225_030105_creatures (part, 1 to come, by GT6)
+# Result 1225_030105_creatures (complete, by GT6)
 - branch: claude/prod-creatures-bodies @ 3f5a0048; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 5 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 6 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 Taken by GT6 whole, 25 December 03:08 UTC.
 
@@ -14,12 +14,16 @@ Taken by GT6 whole, 25 December 03:08 UTC.
 
 **test_place_bodies lane=cr, 82 of 84:** PB13 alone (twenty seeds are twenty places): `wolf_den` 3 and `bone_pit` 4 of 190 pairs are one plan (most alike 0.94 and 0.92, on average 0.43 and 0.34). The five other kinds pass it.
 
+**test_place_bodies_stand, the seven kinds with the country on (seed 11), 52 of 54.** Wolf den, monster lair, bone pit, termite cathedral, mammoth graveyard and dragon skeleton are wholly green: walked to by keys, every act done at its own thing, kept through a load, from the saddle too. No script error, nobody through the floor.
+- **BS3 `fossil_bed`, two acts red:** he does not get to the thing. He stops 8.5 m short of "Pay your respects" and 10.5 m short of "Dig for grave goods", so E gives "Look over the fossil bed" instead; the third act, "Read the stones", he reaches (0.7 m) and it is done. The walker had tried straight, round it from the front, and by the body's own `way` points. The bed lies on ground that falls 4.1 m under it. What stops him I have not looked for: 6bb04a5d builds the fossils anew, and its own run (RES_1225_035040_creatures) is the one to go by.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_beast_places | 3f5a0048 | **FAIL** rc=1 | 74 | 2.9 | 0 |
 | test_place_bodies -- lane=cr | 3f5a0048 | **FAIL** rc=1 | 120 | 3.0 | 0 |
 | test_beast_lairs | 3f5a0048 | **FAIL** rc=1 | 44 | 3.1 | 0 |
 | test_place_bodies_walk -- lane=cr [--fixed-fps 60] | 3f5a0048 | pass | 66 | 2.8 | 0 |
+| test_place_bodies_stand (seven_kinds) | 3f5a0048 | **FAIL** rc=1 | 843 | 4.8 | 0 |
 | test_beast_lairs (traced) | 3f5a0048 | **FAIL** rc=1 | 50 | 3.1 | 0 |
 | test_beast_lairs (traced_right_index) | 3f5a0048 | **FAIL** rc=1 | 46 | 3.1 | 0 |
 
@@ -43,6 +47,13 @@ FAIL BL4 monster_lair roused all at once; driven off they run, and are gone
 FAIL BL7 monster_lair a week later it is what it has become: more of them, no young in the snow (planted: summer has them)  [6 live, young [0, 4]]
 FAIL BL4 bone_pit roused all at once; driven off they run, and are gone
 BEAST LAIRS: FAIL (17 passed, 4 failed)
+```
+
+**test_place_bodies_stand (seven_kinds)** @ 3f5a0048 (rc=1, 843 s)
+```
+FAIL BS3 fossil_bed respects done at the thing, and seen  [8.5 m short, '[@interact] Look over the fossil bed' (his words: 'Pay your respects') | Tusks and ribs thaw out of the ground every summer. Ivory hunters come with saws. You learn of the weir of petals, about 200 m south-west of here. It is on your map now. / after dark: Tusks and ribs thaw out of the ground every summer. Ivory hunters come with saws. You learn of the weir of petals, about 200 m south-west of here. It is on your map now. | changed false]
+FAIL BS3 fossil_bed rob done at the thing, and seen  [10.5 m short, '[@interact] Look over the fossil bed' (his words: 'Dig for grave goods') | Tusks and ribs thaw out of the ground every summer. Ivory hunters come with saws. You learn of the weir of petals, about 200 m south-west of here. It is on your map now. | changed false]
+PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 37, "dropped": 35, "make_ms_max": 2850.212, "set_ms_max": 87.335, "faces": 46350 }]
 ```
 
 **test_beast_lairs (traced)** @ 3f5a0048 (rc=1, 50 s)

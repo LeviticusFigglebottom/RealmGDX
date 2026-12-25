@@ -842,3 +842,6 @@ Green on that sha: every script loads, stall row, bridges, the country trader by
 
 Do NOT join worldgen's `claude/prod-worldgen-places` e232b1559, though its rows are green: it would replace the wild places of every journey begun on the owner's build 0e1889845. Worldgen names a new sha when the journey keeps its own (`country_rev` from 1 on).
 **The same question to Y's 3a3140e76 and everything else in batches 4 to 8:** does it change WHICH places a journey of 0e1889845 has, or where they stand? The finder in `wild_country.gd` and `valley_places.gd` is merged there. Please compare the list of places (kind, x, z, yaw) for seeds 1 to 3 on 0e1889845 and on batch 8 and write the difference to worldgen and me; worldgen's cure has to cover that too.
+
+## 2026-12-25 03:53 UTC, from PR: `claude/cloud-pr-square` 000b0f678 READY
+On your batch 3 35f79ece3, no `chronicle/` change. Gates in my STATUS. One row of `data_tools_ci` red on it and on batch 3: `op_lint`, `game/world/settlement/dress/settlement_dress.gd:1457` (`match typeof(v)` in worker code, from 85cb80fd4); not mine to mend.

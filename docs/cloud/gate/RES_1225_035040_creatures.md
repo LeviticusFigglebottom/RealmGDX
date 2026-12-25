@@ -1,0 +1,105 @@
+# Result 1225_035040_creatures (part, 1 to come, by GT6)
+- branch: claude/prod-creatures-bodies @ 6bb04a5d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **4 pass, 5 red, 1 to come**; SCRIPT ERROR lines: 680; leak or orphan lines: 0
+
+Taken by GT6, 25 December 03:51 UTC.
+
+**None of these rows is a verdict on the beasts: 6bb04a5d does not compile.** `game/world/wild/beasts/beast_fossils.gd:222`: `var t := lerpf(0.62, 0.98, float(k) / 3.0)` stands inside the loop that already has `var t` at line 210 ("There is already a variable named "t" declared in this scope"). With it `BeastFossils`, and `BeastPlaces` which extends it, do not load. Another name at 222 is the cure. The green of `test_place_bodies_walk` counts for nothing here either: it ran without the beasts' bodies.
+
+I run the five once more with only that name changed in my own checkout (rows "t_renamed"), so that the lane sees what else there is; the pushed cure gets its own run.
+
+The first `test_place_bodies_stand` row (rc -15) I stopped myself: it had nothing to say on a tree that does not compile.
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+| test_beast_places | 6bb04a5d | **FAIL** rc=1 | 2 | 0.0 | 17 |
+| test_place_bodies -- lane=cr | 6bb04a5d | **FAIL** rc=1 | 95 | 3.0 | 613 |
+| test_beast_lairs | 6bb04a5d | **FAIL** rc=1 | 2 | 0.0 | 1 |
+| test_place_bodies_walk -- lane=cr [--fixed-fps 60] | 6bb04a5d | pass | 73 | 2.8 | 46 |
+| test_place_bodies_stand (seven_kinds) | 6bb04a5d | **FAIL** rc=-15 | 52 | 2.8 | 0 |
+| test_beast_places (t_renamed) | 6bb04a5d | pass | 90 | 2.9 | 0 |
+| test_place_bodies -- lane=cr (t_renamed) | 6bb04a5d | **FAIL** rc=1 | 163 | 3.0 | 0 |
+| test_beast_lairs (t_renamed) | 6bb04a5d | pass | 58 | 3.1 | 3 |
+| test_place_bodies_walk -- lane=cr (t_renamed) [--fixed-fps 60] | 6bb04a5d | pass | 84 | 2.8 | 0 |
+
+**test_beast_places** @ 6bb04a5d (rc=1, 2 s)
+```
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "made" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "again" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "gone" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "full" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+```
+
+**test_place_bodies -- lane=cr** @ 6bb04a5d (rc=1, 95 s)
+```
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Invalid call. Nonexistent function 'draw' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'skin' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'parts' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'draw' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'skin' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'parts' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'draw' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'skin' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'parts' in base 'GDScript'.
+FAIL PB2 dragon_skeleton: grows within its bounds  [seed 0: near 0, far 0, walls 0, 373 ms, seed 1: near 0, far 0, walls 0, 349 ms, seed 2: near 0, far 0, walls 0, 361 ms]
+SCRIPT ERROR: Invalid call. Nonexistent function 'draw' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'skin' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'parts' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'draw' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'skin' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'parts' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'draw' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'skin' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'parts' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'draw' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'skin' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'parts' in base 'GDScript'.
+FAIL PB3 dragon_skeleton: its seed makes it  [worker the same: true, 1 of 3 differ]
+SCRIPT ERROR: Invalid call. Nonexistent function 'draw' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'skin' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'parts' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'draw' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'skin' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'parts' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'draw' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'skin' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'parts' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'draw' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'skin' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'parts' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'draw' in base 'GDScript'.
+```
+
+**test_beast_lairs** @ 6bb04a5d (rc=1, 2 s)
+```
+SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+```
+
+**test_place_bodies_stand (seven_kinds)** @ 6bb04a5d (rc=-15, 52 s)
+```
+... last lines:
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+```
+
+**test_place_bodies -- lane=cr (t_renamed)** @ 6bb04a5d (rc=1, 163 s)
+```
+FAIL PB13 bone_pit: twenty seeds are twenty places  [4 of 190 pairs are one plan; most alike 0.91, on average 0.33; house alike 0.00, yard alike 0.31, 7 heights]
+```
