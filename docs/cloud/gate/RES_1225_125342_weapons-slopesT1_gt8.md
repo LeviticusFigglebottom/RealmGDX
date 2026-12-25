@@ -1,4 +1,4 @@
-# Result 1225_125342_weapons-slopesT1_gt8 (part, 3 to come, 13:37 UTC, by GT8)
+# Result 1225_125342_weapons-slopesT1_gt8 (part, 2 to come, 13:39 UTC, by GT8)
 - branch: claude/prod-living-waters@efe32363; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,7 @@
 | test_settlement_dress | PASS | 0 | 106 | 0 | 0 |
 | test_town_variants | PASS | 0 | 74 | 0 | 0 |
 | test_world_grammar | PASS | 0 | 66 | 0 | 0 |
+| test_yard_animals | PASS | 0 | 114 | 0 | 2 |
 
 **test_every_script_loads** (rc=0, 161 s)
 ```
@@ -56,5 +57,13 @@ REGION PAGES: 1 FAILED
 WORLD_GRAMMAR_SUMMARY: passed=49 failed=0 total=49
 ```
 
+**test_yard_animals** (rc=0, 114 s)
+```
+SUMMARY 19/19
+```
+
 **Taken by GT8, 13:00 UTC: test_settlement_dress, test_post_rail, test_own_stoop, test_leap_out, test_settlement_doors, test_home_land, test_world_grammar, test_every_script_loads, test_town_variants, test_region_pages, test_yard_animals.** What is not named here is not mine.
+
+**test_region_pages: the one red is known** (Belorgard's shipped field cache is not in the tree; the same row at GT4 1225_084239 and GT9 1225_093000).
+**test_settlement_dress and test_every_script_loads run again on 9b89f5b9 (1225_133221) at GT8.**
 
