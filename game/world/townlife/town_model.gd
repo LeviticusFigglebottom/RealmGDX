@@ -99,7 +99,8 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 ## Whether the kind stands in a house of its own type or not at all (town_life.json own_house_kinds: no arena in a home), in a place whose public
 ## houses follow its people (PlaceWorks).
 static func needs_house(town: Dictionary, id: String) -> bool:
-	return bool(town.get("own_houses", false)) and id in (TownCatalog.top().get("own_house_kinds", []) as Array)
+	var top := TownCatalog.top()
+	return bool(town.get("own_houses", false)) and (id in (top.get("own_house_kinds", []) as Array) or bool(town.get("quarters", false)) and id in (top.get("own_house_kinds_quarters", []) as Array))
 
 
 ## Whether a building of any of the kind's types stands in `town`: a kind that takes no shop front needs one.

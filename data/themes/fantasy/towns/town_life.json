@@ -56,6 +56,8 @@
   "village": [["general_shop"], ["inn"], ["apothecary", "hospital"], ["temple"]],
   "town": [["general_shop"], ["inn"], ["smith"], ["apothecary", "hospital"], ["temple"], ["guard_tower"], ["stable"], ["gaol"], ["courthouse"]]
  },
+ "own_house_kinds_quarters": ["smith", "stable", "guard_tower", "wharf"],
+ "own_house_kinds_quarters_doc": "Besides own_house_kinds, in a place laid in quarters: they come with a niche's own house (a forge, a pen, a tower, a landing) or not at all.",
  "own_house_kinds": ["arena", "theatre", "academy", "town_hall", "bank", "barracks", "gaming_house", "library", "hospital", "bathhouse"],
  "names_by_people": {
   "town_hall": {
