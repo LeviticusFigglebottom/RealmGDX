@@ -38,9 +38,11 @@ def test_the_page_says_what_the_data_say():
     ("Q03", lambda d: [q["kinds"].remove("bank") for q in d["quarters"].values() if "bank" in q["kinds"]]),
     ("Q03", lambda d: d["quarters"]["heart"]["kinds"].append("lighthouse")),
     ("Q04", lambda d: d["quarters"]["fold"].update(common=[])),
+    ("Q04", lambda d: d["quarters"]["landing"]["jetty"].update(free_m=0.2)),
     ("Q05", lambda d: d["sizes"]["town"]["always"].append("harbour")),
     ("Q05", lambda d: d["peoples"]["imperial"].pop("clan")),
     ("Q06", lambda d: d["quarters"]["noble"]["may"].append("tannery")),
+    ("Q09", lambda d: d["quarters"]["market"]["common"].append("moon_well")),
     ("Q08", lambda d: d["gates"].update(imperial="gate_moon")),
 ])
 def test_planted(code, fault):

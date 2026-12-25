@@ -731,7 +731,8 @@ def quarter_types(q: dict) -> set[str]:
 
 def validate_quarters(d: dict, kinds: dict, types: set[str]) -> list[str]:
     """Q01 a type nobody raises, Q02 a house of a quarter none of its businesses lives in, Q03 a business in no quarter, or in one without its own house,
-    Q04 no common thing, purpose, place or sight, Q05 sizes, niches and peoples that name no quarter, Q06 a must that is also a never, Q08 a people whose quarters' gate nobody draws."""
+    Q04 no common thing, purpose, place or sight, Q05 sizes, niches and peoples that name no quarter, Q06 a must that is also a never, Q08 a people whose quarters' gate nobody draws,
+    Q09 a thing of the middle, on a jetty or across the way that nobody draws."""
     out: list[str] = []
     qs = d.get("quarters", {})
     raised = types | PLAIN | {"boat_longhouse"}
@@ -743,6 +744,8 @@ def validate_quarters(d: dict, kinds: dict, types: set[str]) -> list[str]:
         out += [f"Q03 {qid}: {k}" for k in q.get("kinds", []) if k not in kinds or (not kinds[k].get("frontage", True) and not kept[k] & ts)]
         if not q.get("common") or not all(q.get(x) for x in ("label", "purpose", "where", "seen")) or not 0 <= q.get("homes", -1) <= 1 or not q.get("sizes") or set(q["sizes"]) - QUARTER_SIZES:
             out.append(f"Q04 {qid}")
+        if "jetty" in q and (not all(q["jetty"].get(x) for x in ("head", "along", "land")) or not 0.8 <= q["jetty"].get("free_m", 0) <= 2.0):
+            out.append(f"Q04 {qid}: its jetty")
         if ts & set(q.get("never", [])):
             out.append(f"Q06 {qid}: {sorted(ts & set(q['never']))}")
     out += [f"Q03 {k} is in no quarter" for k in sorted(set(kinds) - {k for q in qs.values() for k in q.get("kinds", [])})]
@@ -756,6 +759,11 @@ def validate_quarters(d: dict, kinds: dict, types: set[str]) -> list[str]:
         for qid, q in p.items():
             out += [f"Q01 {pid} {qid}: {t}" for t in sorted(quarter_types(q) - raised)]
             out += [f"Q02 {pid} {qid}: nobody keeps the {t}" for t in sorted(quarter_types(q) - PLAIN) if not any(t in v for v in kept.values())]
+    pens = "".join((ROOT / "game/world" / f).read_text(encoding="utf-8") for f in ("grammar/voxel_craft.gd", "settlement/dress/dress_props.gd", "structures/culture_forms.gd"))
+    things = set(re.findall(r'&?"([a-z_]+)"\s*:', pens))
+    for qid, q in [*qs.items(), *((f"{pid} {k}", v) for pid, p in d.get("peoples", {}).items() for k, v in p.items())]:
+        named2 = q.get("common", []) + [t for k in ("head", "along", "land") for t in q.get("jetty", {}).get(k, [])] + ([q["across"]] if q.get("across") else [])
+        out += [f"Q09 {qid}: nobody draws a {t}" for t in named2 if t not in things | raised]
     drawn = set(re.findall(r"^func _(\w+)\(", (ROOT / "game/world/structures/culture_halls.gd").read_text(encoding="utf-8"), re.M))
     out += [f"Q08 {pid} has no gate that is drawn: {d.get('gates', {}).get(pid)}" for pid in d.get("peoples", {}) if d.get("gates", {}).get(pid) not in drawn]
     return out
