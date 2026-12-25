@@ -45,7 +45,7 @@
     ]
    },
    "wants": [
-    "common oven"
+    "stools and a long table outdoors"
    ],
    "homes": 0.45,
    "kinds": [
@@ -1386,6 +1386,8 @@
    ],
    "must": [],
    "may": [
+    "common_oven",
+    "wash_house",
     "bakery",
     "chapel",
     "apothecary",
@@ -1393,7 +1395,7 @@
    ],
    "wealth": {},
    "wants": [
-    "a wash house"
+    "drying greens; a woodstack at each door"
    ],
    "homes": 0.85,
    "kinds": [
