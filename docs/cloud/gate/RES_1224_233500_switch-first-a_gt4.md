@@ -1,3 +1,11 @@
-# Result 1224_233500_switch-first-a_gt4 (part)
-- branch: claude/cloud-t-switch @ d7bfed25
+# Result 1224_233500_switch-first-a_gt4 (part, 00:10 UTC, 2 to come)
+- branch: claude/pc-country-on 4d04747b0 (rows begun before 00:06 UTC on claude/cloud-t-switch d7bfed25; the commit stands in each row); run on 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
 **Taken by GT4: test_ws8b_valley_barrow, test_barrow_end, test_valley_save_behind_play.** What is not named here is not mine. REALM_REGION unset; a red row runs once more with REALM_REGION=0 (the rows so named).
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_ws8b_valley_barrow | - | PASS | 146 | 3.8 | 0 | 2828 | 4d04747b |
+
+To come: test_barrow_end, test_valley_save_behind_play
