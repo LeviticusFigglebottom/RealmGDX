@@ -40,6 +40,7 @@ var h := PackedFloat32Array()            # (nx + 1) * (nz + 1) heights over the 
 var m := PackedByteArray()               # a cell's material, 254 the land's own, NONE no skin
 var held := PackedByteArray()            # a cell: 1 where the body itself stands (nothing grows there)
 var under := PackedFloat32Array()        # the land at the nodes
+var hollow := PackedFloat32Array()       # a cell: the floor of what one walks in UNDER the skin there, GONE where it is earth; empty for none
 var land_mat := 0                        # the land's material there
 var mid := Vector2.ZERO
 var yaw := 0.0
@@ -172,6 +173,8 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 ##   level, m         a cell: the height of its earth, and its material (VoxelTerrainField.Mat, 254 the land's own, NONE no earth)
 ##   shut             a cell: 1 where the skin may never lie, a building or a hole; no bank goes in there or through it to the other side.
 ##                    Earth against it ends at its own height: the wall has to stand as high
+##   hollow           a cell, may be left out: the floor of a passage under the earth there, GONE where there is none. The skin lies over it;
+##                    whoever is down there is under it and not buried in it (under_at)
 ##   land             Callable(x, z) -> the land's height there, in the thing's own metres
 ##   seed, land_mat
 ## Then the caller sets mid, yaw and floor_y, and lays it (lay, lift).
@@ -201,6 +204,7 @@ static func shaped(o: Dictionary) -> OwnGround:
 		for i in g.nx + 1:
 			ln[j * (g.nx + 1) + i] = land.call(g.x0 + float(i) * CELL, g.z0 + float(j) * CELL)
 	g.held = shut.duplicate()
+	g.hollow = (o.get("hollow", PackedFloat32Array()) as PackedFloat32Array).duplicate()
 	g._shape(shut, level, ln, int(o.get("seed", 0)), true, shut)
 	return g if g.area > 0.0 else null
 
@@ -556,6 +560,29 @@ func world_y(x: float, z: float) -> float:
 	var q := PoiBody.turn(Vector2(x, z) - mid, -yaw)
 	var y := local_y(q.x, q.y)
 	return y + floor_y if y > GONE else GONE
+
+
+## Is a point down in a passage under this skin?
+func world_under(p: Vector3) -> bool:
+	if hollow.is_empty():
+		return false
+	var q := PoiBody.turn(Vector2(p.x, p.z) - mid, -yaw)
+	var a := int(floor((q.x - x0) / CELL))
+	var b := int(floor((q.y - z0) / CELL))
+	if a < 0 or b < 0 or a >= nx or b >= nz or hollow[b * nx + a] <= GONE:
+		return false
+	return p.y - floor_y > hollow[b * nx + a] - 0.6 and p.y < world_y(p.x, p.z) - 1.0
+
+
+static func under_at(p: Vector3) -> bool:
+	if laid_n == 0:
+		return false
+	_lock.lock()
+	var out := false
+	for g: OwnGround in _by.get(Vector2i(floori(p.x / SQUARE), floori(p.z / SQUARE)), []):
+		out = out or g.world_under(p)
+	_lock.unlock()
+	return out
 
 
 ## Does the body itself stand there?

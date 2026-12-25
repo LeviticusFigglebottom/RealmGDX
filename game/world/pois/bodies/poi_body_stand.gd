@@ -426,7 +426,7 @@ func _lift(a: Node3D, own: OwnGround, land: Callable) -> void:
 		return
 	var at := a.global_position
 	var y := own.world_y(at.x, at.z)
-	if at.y < y - 0.02 and at.y > float(land.call(at.x, at.z)) - 0.6:
+	if not own.world_under(at) and at.y < y - 0.02 and at.y > float(land.call(at.x, at.z)) - 0.6:
 		a.global_position.y = y + 0.03
 		stats["lifted"] = int(stats.get("lifted", 0)) + 1
 

@@ -206,7 +206,13 @@ static func _hill() -> int:
 				mt[b * n + a] = 254
 			if absf(x) < 4.0 and z > 1.5 and z < 6.0:       # the building against its south side, and the stair's hole
 				shut[b * n + a] = 1
-	o.merge({"level": level, "m": mt, "shut": shut})
+	var hollow := PackedFloat32Array()          # a passage two metres high under the top, from the building in
+	hollow.resize(n * n)
+	hollow.fill(OwnGround.GONE)
+	for b in range(30, 42):
+		for a in range(33, 39):
+			hollow[b * n + a] = 0.0
+	o.merge({"level": level, "m": mt, "shut": shut, "hollow": hollow})
 	var bad: Array[String] = []
 	var g := OwnGround.shaped(o)
 	var said := _hill_faults(g, shut)
@@ -216,6 +222,23 @@ static func _hill() -> int:
 		bad.append("%.2f m high at the wall, not 3" % wall)
 	if g.local_y(0.0, 6.6) > OwnGround.GONE:
 		bad.append("earth beyond the building")
+	g.mid = Vector2(100.0, 40.0)
+	g.yaw = PI * 0.5
+	g.floor_y = 12.0
+	var in_it := g.mid + PoiBody.turn(Vector2(0.0, 0.5), g.yaw)
+	OwnGround.lay("hill", g)
+	if not OwnGround.under_at(Vector3(in_it.x, 12.05, in_it.y)):
+		bad.append("who walks in the passage counts as buried")
+	if OwnGround.under_at(Vector3(in_it.x, 15.0, in_it.y)) or OwnGround.under_at(Vector3(in_it.x + 4.0, 12.5, in_it.y)):
+		bad.append("who stands on the hill, or in its earth, counts as in the passage")
+	OwnGround.lift("hill")
+	OwnGround.take_moved()
+	var f := g.faces()
+	for q in range(0, f.size(), 3):
+		var c := (f[q] + f[q + 1] + f[q + 2]) / 3.0
+		if absf(c.x) < 0.75 and c.z > -1.4 and c.z < 1.5 and c.y < 2.5:
+			bad.append("a face %.2f m up in the passage" % c.y)
+			break
 	var none := shut.duplicate()
 	none.fill(0)
 	o["shut"] = none

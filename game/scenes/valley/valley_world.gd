@@ -1332,7 +1332,7 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 	h.body = mount if mount != null else body
 	h.rider = body if mount != null else null
 	h.want = p
-	h.at = Vector3(p.x, maxf(p.y, ground_y_at(p.x, p.z) + ARRIVAL_LIFT), p.z)
+	h.at = p if OwnGround.under_at(p) else Vector3(p.x, maxf(p.y, ground_y_at(p.x, p.z) + ARRIVAL_LIFT), p.z)
 	h.corrected = corrected
 	h.net = from_net
 	_holds[h.body.get_instance_id()] = h
@@ -1587,7 +1587,7 @@ func _tick_holds(dt: float) -> void:
 					if h.body is CharacterBody3D:
 						(h.body as CharacterBody3D).velocity = Vector3.ZERO
 				continue
-			var under := is_instance_valid(earth) and h.want.y < gy and earth.dug_at(h.want)      # lane DG: into his own cellar, not onto its roof
+			var under := OwnGround.under_at(h.want) or is_instance_valid(earth) and h.want.y < gy and earth.dug_at(h.want)      # lane DG: into his own cellar, not onto its roof
 			_release(h, Vector3(h.want.x, h.want.y if under else maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), h.moved != &"")
 			continue
 		var work := region.ground_work(h.at)
@@ -1596,7 +1596,8 @@ func _tick_holds(dt: float) -> void:
 		if bool(work["failed"]) or h.still >= arrival_timeout_s:
 			_move_on(h, &"failed" if bool(work["failed"]) else &"stuck")
 		else:
-			h.at.y = maxf(h.at.y, gy + ARRIVAL_LIFT)   # the page's own cells may stand a little above the design
+			if not OwnGround.under_at(h.at):
+				h.at.y = maxf(h.at.y, gy + ARRIVAL_LIFT)   # the page's own cells may stand a little above the design
 			if h.rider == null:
 				h.body.global_position = h.at           # pinned (a plain body has had its own step; this undoes it)
 				if h.body is CharacterBody3D:
