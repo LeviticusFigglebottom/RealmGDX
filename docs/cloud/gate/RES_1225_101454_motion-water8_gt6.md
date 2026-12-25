@@ -10,6 +10,27 @@ taken by GT6: suites test_n_water_e2e (once, as one of the three machines), test
 **Tried with 419.0: CO7 and CO8 are all green** (out in 1.52 s, 2.63 s in plate; wading 0.50 over the water). Left is only CO16's plant.
 **test_line_climb and test_n_water_rules are green.**
 
+**test_n_water_e2e on this machine: 63 of 65, the same two SWIM rows with the same numbers as at GT3 and GT10.** On 3a0f3bfa (with its missing preload added) the same box had 65 of 65 half an hour before. So it is not the machine, it came in with c2766f79, and GT3's cause fits (RES_1225_101454_motion-water8_gt3.md): since this sha `_warn(slot, "choke", ...)` is said only while `fight_of(slot) <= 0.0`, and the test waits for it to let go of the key. All DROWN and SAVE rows are green. The DROWN, SAVE and SWIM rows, whole:
+```
+  [PASS] SWIM :: walking into the pond, the player swims -- (-78.20621, -2.6725, 34.36032)
+  [PASS] SWIM :: swimming costs stamina -- 99.3 -> 85.0
+  [FAIL] SWIM :: held under, the swimmer is warned, chokes while his head is down, and coughs when it is up -- gasps=0 toasts=["There\'s your skiff, tied at the jetty head. Bring her back to the jetty and you\'ll have your deposit again.", "Your lungs burn. Swim up!", "You are going under! Get to the bank!"]
+  [FAIL] SWIM :: up in time he has lost health and is on his way -- hp 100.0 -> 0.0
+  [PASS] SWIM :: swimming back, the player walks out of the water -- (-54.19465, 0.430124, 29.04581)
+  [PASS] DROWN :: held under past his breath the water beats him: down, not dead -- after 10.2 s, hp 0.0
+  [PASS] DROWN :: he wakes as after any other fall: its hours, its health, its wound, its price -- { "outcome": &"rescued", "victor": &"environment", "hours": 4, "hp": 0.5, "coin_taken": 0, "wound": &"", "wound_chance": 0.25, "text": "Someone found you, carried you to safety and tended your hurts. Hours have passed.", "wound_text": "" } | 0 of 524, 250 min, hp 50, (-55.0, -0.072048, 28.4)
+  [PASS] DROWN :: told in the water's words, and he is on dry land, by Wade's post if it was Wade -- Osric Wade saw you go under and had you out with a boathook. He would take nothing for it.
+  [PASS] SAVE :: the pause menu's Save Journey writes the journey
+  [PASS] SAVE :: Continue on the title loads the journey -- quick.rlmsav
+  [PASS] SAVE :: the valley comes back
+  [PASS] SAVE :: a load does not heal him -- 0.42, saved at 0.42
+  [PASS] SAVE :: a save made as he goes down has the fall in it
+  [PASS] SAVE :: the boat lies where she was left -- (-68.00669, -1.74, 41.90602) vs (-68.00669, -1.740029, 41.90602)
+  [PASS] SAVE :: the hire and its deposit are kept -- { 0: { "boat_id": 1, "deposit_cp": 20 } }
+  [PASS] SAVE :: the pause menu's Save Journey writes the journey
+  [PASS] SAVE :: Continue on the title loads the journey -- quick.rlmsav
+```
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_climb_out | c2766f79 | **FAIL** rc=5 | 269 | 3.1 | 0 |
