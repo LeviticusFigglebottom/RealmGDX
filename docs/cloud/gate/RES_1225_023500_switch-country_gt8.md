@@ -1,4 +1,4 @@
-# Result 1225_023500_switch-country_gt8 (part, 1 to come, 02:38 UTC, by GT8)
+# Result 1225_023500_switch-country_gt8 (final, 02:41 UTC, by GT8)
 - branch: claude/pc-country-on@5ab585d8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_db_posts_e2e | PASS | 0 | 170 | 0 | 1 |
 | test_delve_e2e | PASS | 0 | 218 | 0 | 1 |
 | test_door_in_a_fight | PASS | 0 | 136 | 0 | 1 |
+| test_foes_come | PASS | 0 | 407 | 0 | 1 |
 | test_s_site_dungeon_reach | PASS | 0 | 93 | 0 | 1 |
 | test_valley_site_dungeon_mount | PASS | 0 | 157 | 0 | 3 |
 
@@ -22,6 +23,11 @@ SUMMARY: 26/26 PASS, 0 FAIL
 **test_door_in_a_fight** (rc=0, 136 s)
 ```
 SUMMARY: 5/5 PASS, 0 FAIL
+```
+
+**test_foes_come** (rc=0, 407 s)
+```
+SUMMARY: 16/16 PASS, 0 FAIL
 ```
 
 **test_s_site_dungeon_reach** (rc=0, 93 s)
