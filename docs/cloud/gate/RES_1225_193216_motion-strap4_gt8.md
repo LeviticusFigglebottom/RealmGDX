@@ -1,9 +1,14 @@
-# Result 1225_193216_motion-strap4_gt8 (part, 6 to come, 19:40 UTC, by GT8)
+# Result 1225_193216_motion-strap4_gt8 (part, 5 to come, 19:41 UTC, by GT8)
 - branch: claude/prod-motion-mount@70b9dff0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_every_script_loads | PASS | 0 | 144 | 0 | 0 |
 | test_ride_pose | **FAIL** | 1 | 41 | 0 | 1 |
+
+**test_every_script_loads** (rc=0, 144 s)
+```
+```
 
 **test_ride_pose** (rc=1, 41 s)
 ```
