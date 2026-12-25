@@ -2978,14 +2978,20 @@ static func _far_quad(v: PackedVector3Array, nr: PackedVector3Array, x0: float, 
 ## A page's sides let down by `down`: between pages of unlike cells the coarser one's straight edge runs over and under the finer
 ## one's, and through such a gap one saw the sky's green floor. Each side's quads are its own cells' edges, drawn from both sides.
 static func _far_skirt(r: Rect2, down: float, v: PackedVector3Array, nr: PackedVector3Array, cl: PackedColorArray, uv: PackedVector2Array, uv2: PackedVector2Array, ix: PackedInt32Array) -> void:
+	var x0: float = r.position.x
+	var x1: float = r.end.x
+	var z0: float = r.position.y
+	var z1: float = r.end.y
 	var n := ix.size()
 	for t in range(0, n, 3):
 		for e in 3:
 			var a := ix[t + e]
 			var b := ix[t + (e + 1) % 3]
-			var on := false
-			for lim: Array in [[0, r.position.x], [0, r.end.x], [2, r.position.y], [2, r.end.y]]:
-				on = on or v[a][lim[0]] == lim[1] and v[b][lim[0]] == lim[1]
+			var ax: float = v[a].x
+			var az: float = v[a].z
+			var bx: float = v[b].x
+			var bz: float = v[b].z
+			var on := (ax == x0 and bx == x0) or (ax == x1 and bx == x1) or (az == z0 and bz == z0) or (az == z1 and bz == z1)
 			if not on:
 				continue
 			var o := v.size()
