@@ -1,4 +1,4 @@
-# Result 1225_180002_dungeons_gt8 (part, 4 to come, 18:14 UTC, by GT8)
+# Result 1225_180002_dungeons_gt8 (part, 4 to come, 18:18 UTC, by GT8)
 - branch: claude/prod-key-words@5b306523; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -30,6 +30,13 @@ SUMMARY: 5/5 PASS, 0 FAIL
 ```
   [PASS] PH7 7 doors locked with a key say truly where it lies -- { "on this level": 6, "above": 1 } []
   [PASS] PH7 planted: "somewhere below" at every door, as it was, is wrong -- 7 of 7
+  [FAIL] PH7 6 locks: offered while shut, silent once open; 2 stairs back lead up and say so -- [["s1_site_6", "K01", "rises 0", "[@interact] Climb to the great shaft"]]
+```
+
+**(1) so far, byhand_pure: PH1 red only by the known plate4; the PH7 lines whole:**
+```
+  [PASS] PH7 118 doors locked with a key say truly where it lies -- { "on this level": 107, "above": 11 } []
+  [PASS] PH7 planted: "somewhere below" at every door, as it was, is wrong -- 118 of 118
   [FAIL] PH7 6 locks: offered while shut, silent once open; 2 stairs back lead up and say so -- [["s1_site_6", "K01", "rises 0", "[@interact] Climb to the great shaft"]]
 ```
 
