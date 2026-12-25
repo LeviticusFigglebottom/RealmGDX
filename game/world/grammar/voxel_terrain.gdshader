@@ -30,6 +30,7 @@ varying float sunk;                    // 1 where far ground lies folded away un
 varying float v_gap;
 varying float v_spec;
 varying float v_rough;
+varying float v_back;                   // the light the lit side of a rock's step throws on the side the sun does not reach
 
 // Material ids: VoxelTerrainField.Mat.
 const int M_DIRT = 4;
@@ -504,6 +505,7 @@ float hill_beds(vec3 p, float up) {
 }
 
 void fragment() {
+	v_back = 0.0;
 	vec3 alb = corner_shade(COLOR.rgb, corner, 0.45, 2.2);
 	float rough = 0.94;
 	float spec = 0.22;
@@ -823,6 +825,38 @@ void fragment() {
 		float id = h2(vec2(floor(x / wide), row));
 		alb = mix(alb, mix(alb * (0.95 + 0.1 * id), alb * 0.72, joint), fade);
 	}
+	if (!region_look && abs(world_nrm.y) <= 0.04 && face_kind > 5.5 && face_kind < 10.5) {
+		// A step in the turf: the sod hangs ragged over the edge, bare earth shows under it, and both have the light of the ground beside
+		// them. One dark green band the height of a cell read as an open slot under the grass.
+		if (face_kind > 9.5) {
+			vec2 f = floor(vec2(world_pos.x + world_pos.z, world_pos.y) * 16.0 + 0.002);
+			float hangs = 1.0 + floor(h1(floor(f.x * 0.5) + 3.0) * 1.7) + step(0.8, h1(f.x + 17.0));
+			float below = 3.0 - mod(f.y, 4.0);
+			vec3 earth = vec3(0.150, 0.085, 0.036) * (0.88 + 0.24 * h2(floor(f / vec2(3.0, 2.0))));
+			alb = mix(alb, below < hangs ? alb * 1.25 : earth, fade);
+		}
+		vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+		NORMAL = normalize(mix(NORMAL, up, 0.45));
+		v_back = 0.40 * length(sun_dir.xz) * smoothstep(0.02, 0.25, sun_dir.y);
+	}
+	if (!far_ground && abs(world_nrm.y) <= 0.04 && face_kind > 1.5 && face_kind < 2.1 && !(mat == M_FLAG || mat == M_COBBLE || mat == M_COBBLE_Z || mat == M_KERB)) {
+		// A wall of rock as high as a house was one flat sheet where it runs along the axes and a comb of black teeth where it does not. Its
+		// masses turn the light, blocks a stride wide stand in each bed with a joint between them, and the lit side of a step throws light
+		// on the side the sun does not reach: that is a shade darker, not black.
+		vec3 at_m = world_pos - vec3(world_nrm.x, 0.0, world_nrm.z) * 0.1;
+		vec3 turn = crag_turn(at_m, px);
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(turn, 0.0)).xyz * 0.9);
+		v_back = 0.40 * length(sun_dir.xz) * smoothstep(0.02, 0.25, sun_dir.y);
+		float run = floor((abs(world_nrm.x) > 0.5 ? at_m.z : at_m.x) * 4.0 + 0.01);
+		float bed = floor(at_m.y * 0.8 + (vnoise(floor(at_m.xz) * 0.13 + 5.0) - 0.5) * 1.5);
+		float wide = 5.0 + floor(h2(vec2(bed, 3.0)) * 4.0);
+		float on = run + floor(h2(vec2(bed, 9.0)) * 8.0);
+		float joint = step(mod(on, wide), 0.5) * step(0.45, h2(vec2(floor(on / wide), bed + 40.0)));
+		alb *= (0.86 + 0.30 * h2(vec2(floor(on / wide), bed))) * (1.0 - 0.30 * joint * fade);
+	}
+	if (region_look && !far_ground && abs(world_nrm.y) <= 0.04 && face_kind > 2.2 && face_kind < 2.3) {
+		v_back = 0.30 * length(sun_dir.xz) * smoothstep(0.02, 0.25, sun_dir.y);      // a low step of rock among the blocks of a crag: in shade it stood as a blue post between them
+	}
 	if (region_look && skin.w > 0.02 && abs(world_nrm.y) <= 0.04 && !far_ground) {
 		alb = ice_seam(alb, world_pos.xz, skin.w);
 	}
@@ -889,7 +923,8 @@ void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		ndl *= smoothstep(0.0, 0.30, ndl);
 	}
-	DIFFUSE_LIGHT += ndl * lit * LIGHT_COLOR / PI * shade;
+	float back = LIGHT_IS_DIRECTIONAL ? v_back * (1.0 - smoothstep(0.0, 0.4, ndl * lit)) : 0.0;
+	DIFFUSE_LIGHT += (ndl * lit + back) * LIGHT_COLOR / PI * shade;
 	vec3 h = normalize(VIEW + LIGHT);
 	float sp = pow(clamp(dot(NORMAL, h), 0.0, 1.0), mix(8.0, 96.0, 1.0 - v_rough)) * v_spec * 0.35;
 	SPECULAR_LIGHT += sp * ndl * lit * LIGHT_COLOR / PI * shade;

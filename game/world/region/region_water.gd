@@ -137,7 +137,7 @@ static func reach_top(d: RegionDesign, f: VoxelTerrainField, li: int, lj: int) -
 		return DRY
 	var x := (float(li) + 0.5) * 0.5 + f.x0
 	var z := (float(lj) + 0.5) * 0.5 + f.z0
-	if f.river_edge_at(x, z) >= 3.0:
+	if f.river_edge_at(x, z) >= 3.0 or VoxelOverworld.lip_rock(x, z):
 		return DRY
 	var w := level(d, x, z, d.bel_reach_level(x, z))
 	if w < -999.0:
