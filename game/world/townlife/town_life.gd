@@ -651,8 +651,14 @@ func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 	_friend(st, int(fr.get("per_buy", 1)))
 	var applied := apply_effects(lv, b, st, _use_effects(r.get("use", {})))
 	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
+	_minded(lv, b, "slept" if TownModel.sleeps(r.get("use", {})) else "bought", TownMemory.thing(String(r["words"])))
 	var text := TownModel.fill(TownCatalog.word("bought"), {"item": String(r["words"]), "price": price, "money": mw})
 	return {"ok": true, "text": text, "price": price, "row": row_id, "applied": applied}
+
+
+## Cloud X: the keeper of `b` keeps him in mind for it (TownMemory), in the country's towns.
+func _minded(lv: Node, b: Dictionary, kind: String, what := "") -> void:
+	TownMemory.note(lv.get(&"session"), _slot(lv), int(town_of(lv, String(b["sid"])).get("settlement_id", 0)), String(b.get("keeper", "")), kind, what)
 
 
 ## What the parts add to a business's prices now, in basis points (a town's matter that came out well or badly).
@@ -770,6 +776,10 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 			text = (text + " " + String(a["value"])).strip_edges()
 	if role == "thief" and res.get("won", null) == true and int(town_of(lv, String(b["sid"])).get("settlement_id", 0)) != 0:
 		_unnoticed(lv, b, act)      # cloud X roles: the keeper was none the wiser; the street may have been
+	if role == "thief" and res.get("won", null) == false:
+		_minded(lv, b, "caught")
+	elif went and role == "acts" and int(act.get("cost", 0)) > 0:
+		_minded(lv, b, "paid")
 	if role == "thief" and res.get("won", null) == false:
 		text = TownModel.fill(TownCatalog.word("caught"), vars_of(lv, b)) + " " + text
 	return {"ok": bool(res.get("ok", true)), "text": text, "won": res.get("won", null), "role": role, "applied": applied}

@@ -2567,13 +2567,13 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			pos -= dir_p * 1.5 * dt
 			move_speed_actual = 1.5
 		if float(f["state_t"]) >= PARTED_S:
-			f["state"] = "idle"
+			f["state"] = _after_bout(f)
 			f["state_t"] = 0.0
 	elif state == "yielded":
 		_release_tokens(id)
 		f["blocking"] = false
 		if float(f["state_t"]) >= 3.5:
-			f["state"] = "idle"
+			f["state"] = _after_bout(f)
 			f["state_t"] = 0.0
 	elif state == "alert":
 		# Turn, call out, raise the weapon. No attack can start from here.
@@ -2846,6 +2846,11 @@ func _give_up(f: Dictionary) -> void:
 	if not lines.is_empty() and sim_time >= _call_out_at:
 		_call_out_at = sim_time + 7.0
 		BarkLabel.spawn(_encounters_root, (f["pos"] as Vector3) + Vector3(0.0, 1.9, 0.0), String(lines[int(f["eid"]) % lines.size()]), 3.0, 30, int(f["eid"]))
+
+
+## A bout done, he goes back to his post. (He stood where it had ended: before the smith's forge the key offered another bout.)
+func _after_bout(f: Dictionary) -> String:
+	return "return" if _flat_dist(f["pos"] as Vector3, f["home_pos"] as Vector3) > 1.0 else "idle"
 
 
 ## Is the bout over without his yielding? The man he fights is down, the time is up, or the hero has gone.

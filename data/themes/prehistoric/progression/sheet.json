@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-sheet/1",
+  "theme": "prehistoric",
+  "doc": "What the character page says of a hero in this theme's nouns (see the fantasy file). The file is read whole, so it holds every key.",
+  "raised": {
+    "raised.farmstead": "You grew up where the seed grass is cut, a day from any camp",
+    "raised.market_town": "You grew up at the trading fires",
+    "raised.march_fort": "You grew up behind the thorn wall at the edge of the hunting grounds",
+    "raised.cloister": "You grew up among the keepers of the painted cave"
+  },
+  "youth": {
+    "youth.drover": "followed the herds when you were young",
+    "youth.poacher": "set snares on another band's ground when you were young",
+    "youth.apprentice": "spent seven winters at a flint knapper's side",
+    "youth.scribe": "cut tallies for an elder when you were young"
+  },
+  "became": {
+    "became.sellsword": "You lent your spear arm to whoever fed you",
+    "became.hunter": "You lived by hunting and tracking",
+    "became.hedge_witch": "You were the one people came to after dark for herbs and charms",
+    "became.smuggler": "You carried goods past other bands' watchers"
+  },
+  "trade": {
+    "became.sellsword": "Spear for hire",
+    "became.hunter": "Hunter and tracker",
+    "became.hedge_witch": "Herb-caller",
+    "became.smuggler": "Night carrier"
+  },
+  "fights": {
+    "blade": "learned to fight with a long knife and a hide shield",
+    "bow": "learned to fight with a hunter's bow",
+    "staff": "learned to call fire and water with a staff",
+    "hybrid": "learned to fight with a long knife and a little fire"
+  },
+  "drive": {
+    "drive.debt": "You came here to be free of a debt you could not pay.",
+    "drive.kin": "You came here because kin you barely know sent word for you.",
+    "drive.vow": "You came here to keep a vow you made at a grave.",
+    "drive.rival": "You came here to find out what an old rival is doing in this valley.",
+    "drive.heirloom": "You came here to get back your grandfather's sun stone, stolen on the trail."
+  },
+  "role": {
+    "ruler": "the chief at {place}",
+    "heir": "the chief's heir at {place}",
+    "noble": "one of the chief's kin at {place}",
+    "guard": "a watcher at {place}",
+    "soldier": "a spear carrier at {place}",
+    "official": "a tally keeper at {place}",
+    "merchant": "a trader of {place}",
+    "artisan": "a maker of {place}",
+    "farmer": "a gatherer near {place}",
+    "herder": "a herder near {place}",
+    "fisher": "a fisher at {place}",
+    "miner": "a flint digger at {place}",
+    "laborer": "a pair of hands at {place}",
+    "healer": "a healer at {place}",
+    "priest": "a spirit speaker at {place}",
+    "scholar": "a keeper of tales at {place}",
+    "entertainer": "a singer at {place}",
+    "beggar": "a scrap eater at {place}",
+    "criminal": "an outcast near {place}",
+    "gravedigger": "the one who buries the dead at {place}",
+    "executioner": "the one who carries out the chief's worst word at {place}",
+    "child": "a child of {place}"
+  },
+  "role_trade": {
+    "ruler": "Chief", "heir": "Chief's heir", "noble": "Chief's kin", "guard": "Watcher", "soldier": "Spear carrier",
+    "official": "Tally keeper", "merchant": "Trader", "artisan": "Maker", "farmer": "Gatherer", "herder": "Herder",
+    "fisher": "Fisher", "miner": "Flint digger", "laborer": "Camp hand", "healer": "Healer", "priest": "Spirit speaker",
+    "scholar": "Keeper of tales", "entertainer": "Singer", "beggar": "Scrap eater", "criminal": "Outcast",
+    "gravedigger": "Burier of the dead", "executioner": "The chief's hand", "child": "Child"
+  },
+  "marks": {
+    "soot": "Your hands are black with ash from the fire you call.",
+    "frost": "Your fingers are pale from the cold you call.",
+    "rot": "Your hands are grey and the veins stand dark in them.",
+    "glow": "A faint warm light lies on your skin.",
+    "scars": "You carry scars that people notice.",
+    "bulk": "Your arms have grown thick from heavy weapons."
+  },
+  "lines": {
+    "service": "You serve as a {rank} in the war band of {realm}, with {days|day} still to go.",
+    "wanted": "The camp's watchers want you for {crimes}.",
+    "wanted_plain": "The camp's watchers want you.",
+    "settle": "{sum|money} would settle it.",
+    "comes": "{name}, one of the watchers, is looking for you.",
+    "jailed": "You are held in the pit for another {hours|hour}.",
+    "hours_owed": "You broke out of the pit and still owe it {hours|hour}.",
+    "licence": "The elders' leave to cast has run out. They sell it anew at their seat."
+  }
+}

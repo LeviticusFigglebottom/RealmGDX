@@ -179,8 +179,11 @@ func _hold(was: Vector3, pos: Vector3) -> Vector3:
 
 
 func _swim(enc: ValleyCombatEncounters, rec: Dictionary, was: Vector3, pos: Vector3, hunts: bool, dt: float) -> Vector3:
+	var in_before := bool(rec.get("in_water", false))
 	rec["in_water"] = true
 	if hunts or String(rec.get("state", "")) == "staggered":
+		if not in_before and world.ice != null:       # he never walks in this deep: he was thrown
+			world.ice.went_in.emit(enc, rec)
 		var bank: Vector3 = rec.get("ashore", Vector3.INF)
 		if bank == Vector3.INF or RiverIce.cell_of(bank.x, bank.z) == RiverIce.cell_of(was.x, was.z):
 			bank = _nearest_bank(was)

@@ -138,6 +138,7 @@ const ROAD_EDGES := [
 var seed: int = 1
 var ways_m: Dictionary = {}           # cloud W: metres by the country's roads, {settlement id: {settlement id: metres}} (RoadWays.between); {} without the country
 var place_lands: Dictionary = {}      # cloud CT: the open country's places by settlement id, for their prices (LandWorth.bind)
+var ways_m: Dictionary = {}           # cloud W: metres by the country's roads, {settlement id: {settlement id: metres}} (RoadWays.between); {} without the country
 var hamlets: Array[Dictionary] = []
 var zones: Array[Dictionary] = []
 var roads: Array[Dictionary] = []

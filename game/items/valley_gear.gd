@@ -208,7 +208,10 @@ func press(cell: int) -> Dictionary:
 			if i >= 0:
 				host.call(&"action_select_spell", i)
 		"":
-			_say("Nothing on %d. Put something there from your pack." % cell)
+			if gear.spells().is_empty():
+				_say("Nothing on %d. Put something there from your pack." % cell)
+			else:
+				_say("Nothing on %d. Put a thing or a spell there from your pack; [@spell_radial] readies your next spell." % cell)
 	if not bool(last_press.get("ok", false)) and String(last_press.get("error", "")) != "":
 		_say(String(last_press["error"]))
 	sync(true, true)
@@ -238,6 +241,11 @@ func use(iid: int) -> Dictionary:
 ## Food gives a little health back, a dressing or a draught more; the body shows it by the bars.
 func _body_uses(r: Dictionary) -> void:
 	if not bool(r.get("ok", false)):
+		return
+	if String(r.get("use", "")) == "read":
+		if ValleyTeachers.open_book(host, SkillTeachers.book_of(String(r.get("base_id", "")))):      # cloud SK: a book that teaches a skill
+			return
+		ValleyMagicLife.open_tome(host, String(r.get("base_id", "")).trim_prefix("kit."), String(r.get("title", "")))      # cloud SK: a tome of magic opens at its page
 		return
 	var actor: RigActor = host.get("player_actor")
 	if actor != null and is_instance_valid(actor) and actor.vitals != null:

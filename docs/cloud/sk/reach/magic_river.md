@@ -25,7 +25,7 @@ Numbers: `data/magic/walked.json` blocks `ice` and `bars`; words: `data/themes/f
 - It bears players, foes, the band, horses and townsfolk (`ValleyWorld.stand_y_at`). A boat stops at it as at a bank. It leaves a hole
   round a swimmer and a boat, and breaks over a head that comes up beneath it. It runs on over the low strand, so it is walked onto, not climbed.
 - Heat takes every patch it touches at once, whole, his own too. Whoever stood on it is in the water: a foe soaked and
-  chilled, striking at nobody until he is out; a player with a limp and 30 of his wind gone. The same when its time is up.
+  chilled, striking at nobody until he is out (so is one whom a blow throws over the edge); a player with a limp and 30 of his wind gone. The same when its time is up.
 - **Foes at the water.** Until now they walked along the river's bed. Now one who hunts goes in no deeper than 0.85 m. He looks for a way over ice, or round
   by Belorgard's stone bridge (60 m at most); with none he stands at the bank, and after nine seconds says so and turns for home. One
   who falls in swims back to the bank he came from. One who is only going home swims at half his pace. Archers and
