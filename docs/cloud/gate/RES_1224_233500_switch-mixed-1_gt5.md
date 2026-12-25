@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:50 UTC, by GT5; 35 of 50)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:50 UTC, by GT5; 36 of 50)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -39,8 +39,9 @@
 | test_living_den_REGION_0 | **red** (exit 1) | 225 | 3.9 | 0 | 1 |
 | test_places_voice_REGION_0 | PASS | 82 | 2.8 | 0 | 1 |
 | test_pack_story_play | PASS | 484 | 5.5 | 1 | 1 |
+| test_release_readiness | PASS | 380 | 5.1 | 0 | 8 |
 
-Still to come: test_world_audio_bridge, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_world_audio_bridge, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
