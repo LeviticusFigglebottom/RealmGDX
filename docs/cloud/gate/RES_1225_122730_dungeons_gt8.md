@@ -1,4 +1,4 @@
-# Result 1225_122730_dungeons_gt8 (part, 2 to come, 14:32 UTC, by GT8)
+# Result 1225_122730_dungeons_gt8 (final, 16:59 UTC, by GT8)
 - branch: claude/prod-places@9c8ba4b5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -37,4 +37,6 @@ SUMMARY: 32/33 PASS, 1 FAIL
 **s1_ runs again here (it was red on f35150f8), and s2_ and s5_, not yet run there, run here instead.**
 
 **s1_ on 9c8ba4b5: 32/33; s1_site_12 spire is still not to be played through** (lock0 never opens, L5R01 never seen), as on f35150f8. The plate is mended, this one is not.
+
+**s2_ and s5_ are not run on 9c8ba4b5:** 1225_165552 asks the same of the owner's version 8858bd92, and that goes first.
 
