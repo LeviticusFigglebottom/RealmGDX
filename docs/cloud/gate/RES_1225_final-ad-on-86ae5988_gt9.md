@@ -1,6 +1,6 @@
-# Result 1225_final-ad-on-86ae5988_gt9 (part, 2 to come, by GT9)
+# Result 1225_final-ad-on-86ae5988_gt9 (part, 1 to come, by GT9)
 - branch: claude/cloud-z-final @ 86ae5988; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
+- **2 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 4
 
 **Taken by GT9, 21:07 UTC, from the parts a and d of cloud-z-final, by the lead's word: test_hamlet_play, and after it , test_wide_bodies; on 86ae59887.** What is not named here is free.
 
@@ -14,8 +14,16 @@ test_n_evening_e2e and test_town_life_journey: GT6 has them; test_wide_bodies: G
 | test_hamlet_play | 86ae5988 | pass | 1928 | 5.5 | 0 |
 | test_zz_tlk | 86ae5988 | pass | 177 | 4.8 | 0 |
 | test_town_life_journey (plain) | 86ae5988 | **CUT at 529 s** | 529 | 4.9 | 1 |
+| test_valley_mounts (alone1) | 86ae5988 | **FAIL** rc=2 | 180 | 4.6 | 0 |
 
 **test_town_life_journey (plain)** @ 86ae5988 (rc=-9, 529 s)
 ```
 broken off at the SCRIPT ERROR below, stopped after 7 silent minutes
+```
+
+**test_valley_mounts (alone1)** @ 86ae5988 (rc=2, 180 s)
+```
+  [FAIL] MAUD :: beside her (not at the rail) the prompt is to talk with her
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 127.9 us, idle 5.0 us, live average 145.6 us
+SUMMARY 110/112
 ```
