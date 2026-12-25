@@ -795,6 +795,8 @@ class _B extends RefCounted:
 	const ROUGH_ROCK := 6
 	const ROUGH_FAR := 72
 	const KEPT := 250                                  # so far behind the face that nothing is taken
+	const STOOD := 248                                 # the face itself
+	const CHIP := 4
 
 	## A cave's wall is no drum. Over a foot of uneven height it goes back into the rock, here a hand's breadth and there a
 	## man's length, in slanting beds with ledges and overhangs, bays and buttresses. Rock is only taken away, and only
@@ -871,8 +873,6 @@ class _B extends RefCounted:
 		tops.resize(ns)
 		var stand := PackedByteArray()                   # the wall stays whole here
 		stand.resize(ns)
-		var hold := PackedInt32Array()                   # and here up to this height, beside a gate
-		hold.resize(ns)
 		for k in ns:
 			var x := x0 + at[k] % w
 			var z := z0 + at[k] / w
@@ -893,7 +893,6 @@ class _B extends RefCounted:
 				back_of = mini(back_of, _gap(q, x, z))
 			var beside := clampf(float(away - ROUGH_KEEP) / 9.0, 0.0, 1.0)
 			var behind := clampf(float(back_of) / 3.0, 0.0, 1.0)
-			hold[k] = gate
 			if behind <= 0.0:
 				stand[k] = 1
 				continue
@@ -901,7 +900,7 @@ class _B extends RefCounted:
 			var foot := 2.0 + 11.0 * VoxelVolume.value_noise(x / 7.0, z / 7.0, seed + 9)
 			var top := float(tops[k])
 			for h in range(2, mini(tops[k], tall)):
-				if float(h) < foot or h < gate:
+				if float(h) < foot:
 					continue
 				var lean := VoxelVolume.value_noise((x + h * 0.55) / 12.0, (z - h * 0.5) / 12.0, seed + 13)
 				var knob := VoxelVolume.value_noise((x - h * 0.8) / 5.0, (z + h * 0.7) / 5.0, seed + 17)
@@ -1017,7 +1016,10 @@ class _B extends RefCounted:
 				var top := mini(tops[src[i]], tall)
 				var was: PackedByteArray = in_rock.get(from[i], bare)
 				var here := was.duplicate()
-				var low := hold[src[i]]
+				var low := 0                                        # beside a gate, as high as the gate
+				for m in mouths.size():
+					if _gap(mouths[m], x, z) <= ROUGH_KEEP:
+						low = maxi(low, mouth_top[m] + 6)
 				var run := -1                                       # one column of it: cut where the wall goes back this far
 				var c := x + sx * z
 				for h in range(2, top):
@@ -1027,14 +1029,21 @@ class _B extends RefCounted:
 						in_by = KEPT
 					here[h] = in_by
 					var b := int(back[row + h])
+					# The room was cut out as one outline from floor to roof: a wall that is only taken back evenly keeps its upright
+					# folds. So every stone of it is chipped by itself, buttresses too.
+					if solid_here and in_by <= ROUGH + CHIP and h >= CHIP:
+						b += int(float(CHIP + 1) * VoxelVolume.value_noise((x - z) / 4.6 + h * 0.21, h / 3.4 + (x + z) * 0.13, seed + 41) * clampf(float(top - h) / 7.0, 0.0, 1.0))
 					if solid_here and in_by <= b:
 						if run < 0:
 							run = h
 						continue
+					if solid_here and in_by < STOOD:
+						in_by = STOOD                                   # what stands holds all behind it
+						here[h] = STOOD
 					if run >= 0:
 						vol.fill_column(x, z, fy + run, fy + h, 0)
 						run = -1
-					if solid_here and in_by <= b + 2:
+					if solid_here and in_by < KEPT and in_by >= STOOD:
 						var hue := VoxelVolume.value_noise((x + h * 0.6) / 15.0, (z - h * 0.5) / 15.0, seed + 31) * 0.6 + VoxelVolume.value_noise((x + z) / 60.0, (h + (x + z) * 0.12) / 6.0, seed + 33) * 0.3 + VoxelVolume.hash3(x, h, z) * 0.1
 						vol.set_voxel(x, fy + h, z, mix[clampi(int(hue * nm), 0, mix.size() - 1)])
 				if run >= 0:
@@ -2428,17 +2437,26 @@ class _B extends RefCounted:
 					var q := Vector3i(m + d - (1 if sill else 0), y, s) if along_x else Vector3i(s, y, m + d - (1 if sill else 0))
 					put(q.x, q.y, q.z, g if sill else &"rust")
 
-	## A plank deck with rope rails where the way [clo, chi) crosses the well [lo, hi).
+	## A plank deck with rope rails where the way [clo, chi) crosses the well [lo, hi). A rail stands where the deck falls away,
+	## a voxel beside the way; where the well begins within the way there is floor beyond the deck, and no rail in the walk.
 	func _deck(lo: Vector3i, hi: Vector3i, clo: Vector3i, chi: Vector3i, ax: int) -> void:
 		var x0 := maxi(lo.x, clo.x)
 		var x1 := mini(hi.x, chi.x)
 		var z0 := maxi(lo.z, clo.z)
 		var z1 := mini(hi.z, chi.z)
+		var low := clo.z > lo.z if ax == 0 else clo.x > lo.x
+		var high := chi.z < hi.z if ax == 0 else chi.x < hi.x
+		if ax == 0:
+			z0 -= int(low)
+			z1 += int(high)
+		else:
+			x0 -= int(low)
+			x1 += int(high)
 		for z in range(z0, z1):
 			for x in range(x0, x1):
 				put(x, clo.y - 1, z, &"dplank")
 				put(x, clo.y - 2, z, &"dtimber")
-				var side := (z == z0 or z == z1 - 1) if ax == 0 else (x == x0 or x == x1 - 1)
+				var side := ((low and z == z0) or (high and z == z1 - 1)) if ax == 0 else ((low and x == x0) or (high and x == x1 - 1))
 				if side:
 					put(x, clo.y + 9, z, &"rope")
 					var ends := (x == x0 or x == x1 - 1) if ax == 0 else (z == z0 or z == z1 - 1)      # (the rope is tied at both ends)
