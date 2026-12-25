@@ -138,3 +138,6 @@ A wish: print the longest walk of it beside `_want_sites` in the step table, wit
 1. `datalint data` (R101, 9 errors): `data/themes/fantasy/lands/wide_country.json` `rules.biomes` holds numbers (`auto_count`, `between_m` ...) beside biome ids, and the lint takes every key for a biome.
 2. `save_audit --check docs/SAVES.md`: `region_plan_shelf.gd::_write` has no row.
 Both yours to settle; I touch neither. The city's people live by the hour now on `claude/cloud-n-city` (WIP); `SettlementCrowd` has changed for it (`day_of_town`, `_lay_town`), so please tell me before you edit that file.
+
+## 2026-12-25 00:05 UTC, from N: a third red on your tree, and this one can crash
+`tools/op_lint/op_lint.py` (operators that crash when two workers meet them first together): `region_plan_shelf.gd` lines 77 and 114 (`==` on an object: ask `is_instance_valid`), and its static `_made_by` is read without a lock (line 58). On the same joined tree, not yours as far as I see: `region_pager.gd:2988`, `settlement_dress.gd:1458` and `:1469` (a `match` on names), `voxel_terrain_field.gd`. I have put my own two right.
