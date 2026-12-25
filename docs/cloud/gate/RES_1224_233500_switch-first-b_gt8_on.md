@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-b_gt8_on (part, 1 to come, 00:31 UTC, by GT8)
+# Result 1224_233500_switch-first-b_gt8_on (part, 1 to come, 00:35 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -96,7 +96,7 @@ SUMMARY: 11/11 PASS, 0 FAIL (242471 ms)
 ```
 
 **GT8's suites of first-b that had not begun on d7bfed25, now on claude/pc-country-on 4d04747b (INBOX, T): test_valley_extended_wiring_save test_valley_saddle test_world_key_receivers_saddle test_world_opening test_ws5b_people_save test_ws8_dungeon_occupants test_ws8c_barrow_fire_save.** The rows on d7bfed25 stand in RES_1224_233500_switch-first-b_gt8.md.
-**test_sk_magic_saves MS1 and MS2:** red with the country on in both runs (d7bfed25 and 4d04747b), green with REALM_REGION=0. T has the cause (t/SWITCH.md): the test presses the second F9 while the loading card of the first still holds him, and it is not taken then; the longer load of the country shows it. The test waits now and has to run again on a sha that holds the mend. MS5 (one of the barrow's own) is red both ways and is not explained by that.
+**test_sk_magic_saves MS1 and MS2 are the test's timing, not the game's saving.** Red with the country on (d7bfed25, 4d04747b): the second F9 is pressed while the loading card of the first still holds him (T's cause). With T's mended test ce8ec5fe on 4d04747b the loads are right: after the load nothing of the spells is left (`after {}`), and MS2 and MS3 are green. **MS1 is still red there for one more reason, for T:** the caster has 22 of 32 Will where more than nine tenths are asked; the test now waits for the ground, and in that time he can begin a spell. MS2 already reckons with that (`begun`, from `c.stats.begun`), MS1 does not: the same allowance there. That he had begun one is read from the numbers (10 Will gone), not traced. MS5 (one of the barrow's own, burning and rotted) is red with the country on and off: an older fault.
 <!-- whose -->
 
 | red suite | whose | rows |
