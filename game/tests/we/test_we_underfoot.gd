@@ -89,7 +89,8 @@ func _walk(sky: String, temp_dc: int, snow: int) -> Dictionary:
 	Input.action_release(&"move_forward")
 	var under := _open_ground()
 	return {"word": we.last_word, "step": v._resolve_valley_surface(v.player_actor, under) if under != Vector3.INF else -1, "m": v.player_actor.global_position.distance_to(from),
-		"thaws": WeatherActs.thaws(v.session)}
+		"thaws": WeatherActs.thaws(v.session),
+		"paved": we._paved(v.player_actor.global_position), "roof": we._roofed(v.player_actor), "why": WeatherActs.pace_why(v.session, WeatherActs.MOUNT), "carrier": v.player_actor.carrier}
 
 
 ## Bare earth or turf near him.
@@ -119,10 +120,10 @@ func _walks() -> void:
 	_gate("UF4", night["word"] == "" and again["word"] == "" and int(night["step"]) == int(VoxelPalette.Surface.GRASS), "a night's frost and the next thaw: nothing new is said", [night, again])
 	# On her back: another rider's day, so he may be told anew.
 	var we := ValleyWeRoads.of(v)
-	we.thaw_day.clear()
-	we.said_day.clear()
 	var vm := ValleyMounts.of(v)
 	vm.grant_horse(0)
+	LJ.stand(v, meadow, meadow + Vector3(0, 0, 30))        # the way he has walked may have ended on stone
+	await _frames(20)
 	var up := {}
 	var hb := vm.body(0)
 	for side: Vector3 in [Vector3(1.4, 0, 0), Vector3(-1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(0, 0, -1.4)]:
@@ -133,6 +134,8 @@ func _walks() -> void:
 		if bool(up["ok"]):
 			break
 	await _frames(40)
+	we.thaw_day.clear()                      # (it was said as he got up)
+	we.said_day.clear()
 	var ridden := await _walk("clear", 50, 7000)
 	_gate("UF4", vm.is_mounted(0) and ridden["word"] == ValleyRoadTravel.word("ground_thaw_mount"), "on her back he is told in her words", [up, ridden])
 	vm.dismount(0, true)
