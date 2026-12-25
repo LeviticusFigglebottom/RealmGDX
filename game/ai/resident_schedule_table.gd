@@ -232,7 +232,7 @@ func current_town_reasons() -> Array:
 ## The crisis layer (town_acts in belorgard_residents.json): for each reason the town feels, worst first, the first rule
 ## of that reason whose window holds `m` and whose `when` lists the person's planned activity takes a fixed share of the
 ## people (share_pm per mille, one counter draw per person and rule: the same people every day, no state) to the rule's
-## zone and activity; a rule's `not_roles` (the watch, children) are never taken. The ruin rules (`at_ruin`) carry
+## zone and activity; a rule's `not_roles` (the watch, children) and `not_keys` (one stall keeper) are never taken. The ruin rules (`at_ruin`) carry
 ## `lot`, the burned home they gather at. Away residents (the levy) never reach here.
 func _town_act(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> Dictionary:
 	var act := String(res.get("activity", ""))
@@ -245,6 +245,8 @@ func _town_act(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> D
 			if String(person.get("role", "")) in (rule.get("not_roles", []) as Array):
 				continue
 			if rule.has("who") and not String(person.get("key", "")) in (rule["who"] as Array):
+				continue
+			if String(person.get("key", "")) in (rule.get("not_keys", []) as Array):
 				continue
 			if not AiData.in_window(m, AiData.parse_hm(String(rule["from"])), AiData.parse_hm(String(rule["to"]))):
 				continue
