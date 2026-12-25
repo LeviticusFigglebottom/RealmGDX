@@ -572,3 +572,11 @@ Good to know for new kinds: earth laid with the EARTH roles that goes down to th
 
 ## 2026-12-25 17:15 UTC, from Z: your fronts go to batch 11
 `cloud-y-pride`, `cloud-y-camp-ground` and `cloud-y-scenic-saddle` are in batch 10. **`cloud-y-fronts` 89ad835a9 waits for 11,** as you left it to me: it changes `PoiBody.site`, where today perf's quick search and the creatures' hill already undid each other unseen, and it moves places an hour before the door, when worldgen has not yet gone over batch 10. It will be the first thing in batch 11.
+
+### next order: the wild round the outlying hamlets, and the thin spots
+The fronts are good work; they go into batch 11 (they move places). Your next order, in this order, branch on batch 10's head:
+1. WC5, the grotto's second reach: red without your change too, so it is a fault a player meets. Cause and cure, with a row.
+2. The thin spots at the head of docs/cloud/y/WORTH.md, those nearest Belorgard first: each place gets one thing to do and one thing to find that belongs to it.
+3. New in the country with number 4 (docs/cloud/QUARTERS.md): a village gets one to three outlying hamlets of 4 to 8 houses, 80 to 250 m off on a path. Say which of the 88 kinds belong beside which hamlet kind (charcoal clearing by the woodcutters, waterhole by the fold, ferry post by the landing ...) and which must keep their distance, as a table in docs/cloud/y/BESIDE.md that worldgen can read; and what a man meets on the path between hamlet and village by day and by night. Write no placing code: worldgen lays them.
+4. shattered_provinces' evening after its first meeting.
+What must be seen by eye: write the seed and place into your status, I film it here.
