@@ -51,6 +51,34 @@
   "words": {"eve": "Tomorrow is market day. Coming to the cross: {who}.", "and": "%s and %s"}
  },
  "own_house_kinds": ["arena", "theatre", "academy", "town_hall", "bank", "barracks", "gaming_house", "library", "hospital", "bathhouse"],
+ "names_by_people": {
+  "town_hall": {
+   "wellfolk": ["The Water Court of {town}", "The Court of the Seven Basins"],
+   "clanfolk": ["The Hall of the Chief", "{owner}'s Hall", "The High Seat of {town}"],
+   "fjordfolk": ["The Mead Hall of {town}", "The Long Hall", "The Hall of the Ravens"],
+   "steppe_riders": ["The Khan's Round", "The White Tent of {town}", "The Tent of the Nine Tails"],
+   "fenfolk": ["The Dyke Hall of {town}", "The Hall on the Mound"],
+   "canopy_kin": ["The Longhouse of {town}", "The House of the Elders"],
+   "hedgefolk": ["The Moot Under the Roots", "The Round Door of {town}"],
+   "forgefolk": ["The Hold Hall of {town}", "The Hall of the First Fire"],
+   "imperial": ["The Curia of {town}", "The Basilica of {town}"]},
+  "temple": {
+   "wellfolk": ["The Dome of the Spring", "The Dome of {town}"],
+   "fjordfolk": ["The Stave Church of {town}", "The House of the Dragon Heads"],
+   "imperial": ["The Temple of {town}", "The Temple of the Seven Lamps"],
+   "clanfolk": ["The Kil of {town}", "Saint {owner}'s Cell"],
+   "fenfolk": ["The Dyke Chapel", "The Chapel Above the Flood"],
+   "steppe_riders": ["The Blue Tent", "The Rag Cairn of {town}"],
+   "canopy_kin": ["The Spirit House of {town}", "The House of the Leaves"],
+   "hedgefolk": ["The Grove of {town}", "The Old Ring"],
+   "forgefolk": ["The Forge Temple", "The Hall of the Ancestors"]},
+  "inn": {
+   "steppe_riders": ["The Guest Tent", "{owner}'s Hearth Tent"],
+   "fjordfolk": ["The Ale Hall of {town}", "The Guest Benches", "{owner}'s Rest"],
+   "clanfolk": ["The Change House", "{owner}'s Black House", "The Piper's Rest"],
+   "wellfolk": ["The Caravanserai of {town}", "The Court of the Travellers", "{owner}'s Rest"]}
+ },
+ "names_by_people_doc": "What a people calls its own house for a kind, in place of the kind's names, in a place whose public houses follow its people (own_houses).",
  "own_house_kinds_doc": "In a place whose public houses follow its people (settlement record own_houses, PlaceWorks; journeys of the grounded country on) these stand in a house of their own type or not at all: no arena in a home.",
  "act_minutes": 10,
  "act_minutes_doc": "What an act takes when it names no length. An act's own: `minutes`, or `from_hour` + `until_hour` for a night's work (on offer between them, and it lasts until the second). An act whose effects are a night's sleep takes the sleep's hours; a part's page (handler) keeps its own time.",

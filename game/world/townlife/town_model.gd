@@ -325,6 +325,8 @@ static func _make(seed: int, town: Dictionary, kid: String, index: int, building
 	if own and not staff.is_empty():       # whoever of the town keeps it, by the given name: "Saint van Rietveen's" is no saint
 		fam = keeper.get_slice(" ", 0)
 	var forms: Array = (k.get("words", {}) as Dictionary).get("names", ["{owner}"]) as Array
+	if bool(town.get("own_houses", false)):             # a people's own name for its own house: the chief's hall is no moot hall
+		forms = ((TownCatalog.top().get("names_by_people", {}) as Dictionary).get(kid, {}) as Dictionary).get(cul, forms)
 	var form := String(RealmRng.pick_from(forms, seed, ent, RealmRng.STREAM_TWN_LIFE, key, 3))
 	var nm := fill(form, {"owner": fam, "town": String(town.get("name", ""))})
 	if nth > 1:
