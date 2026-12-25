@@ -89,6 +89,9 @@ static func _his(lv: LivingValley) -> Array[Vector2]:
 	for h: Dictionary in lv.valley_gear.gear.heaps():
 		var p := ValleyGear._heap_at(h)
 		out.append(Vector2(p.x, p.z))
+	if lv._in_dungeon and SettlementEntrances.bound_for(lv).has("pos"):      # saved down there: where he comes out
+		var m: Vector3 = SettlementEntrances.bound_for(lv)["pos"]
+		out[0] = Vector2(m.x, m.z)
 	return out
 
 
@@ -102,13 +105,14 @@ func _judge(lv: LivingValley, name: String) -> Dictionary:
 		for b: Dictionary in rec["buildings"]:
 			if b.get("door") is Vector2:
 				doors.append(b["door"])
+	var mouths: Array = d.entrances.map(func(e: Dictionary) -> Vector2: return Vector2(SettlementEntrances.exit_point(e).x, SettlementEntrances.exit_point(e).z))
 	var boxes: Array = []
 	for r: Dictionary in vp.country_list + ValleyPlaces.nest_bodies(vp.wn, vp.country_nests):
 		if vp.bodies.rows.has(String(r["id"])):
 			var lie: Dictionary = vp.bodies.rows[String(r["id"])]["lie"]
 			boxes.append([String(r["id"]), PoiBody.corners(lie["mid"], PoiBody.half_of(String(r["poi"])), float(lie["yaw"])), lie["mid"]])
 	var his := _his(lv).filter(func(p: Vector2) -> bool: return maxf(absf(p.x), absf(p.y)) > 256.0)
-	var pages := _pages(lv, doors + boxes.map(func(b: Array) -> Vector2: return b[2]) + his)
+	var pages := _pages(lv, doors + mouths + boxes.map(func(b: Array) -> Vector2: return b[2]) + his)
 	var last := {}
 	var ways: Array = [false, true] if "_wide" in lv.world.overworld.bank.home_flora(d) else [true]      # groves by the page and by the world, where the flora knows both
 	for wide: bool in ways:
@@ -129,22 +133,28 @@ func _judge(lv: LivingValley, name: String) -> Dictionary:
 					bad["in a road"] = (bad.get("in a road", []) as Array) + [where]
 				if here_d.any(func(q: Vector2) -> bool: return q.distance_to(at) < foot + DOOR_M):
 					bad["before a door"] = (bad.get("before a door", []) as Array) + [where]
+				if mouths.any(func(q: Vector2) -> bool: return q.distance_to(at) < foot + 1.0):
+					bad["before a mouth"] = (bad.get("before a mouth", []) as Array) + [where]
 				if here_b.any(func(b: Array) -> bool: return Geometry2D.is_point_in_polygon(at, b[1])):
 					bad["on a place"] = (bad.get("on a place", []) as Array) + [where]
 				if his.any(func(q: Vector2) -> bool: return q.distance_to(at) < foot + 1.0):
 					bad["on what is his"] = (bad.get("on what is his", []) as Array) + [where]
 		last = bad
-		print("     %s, %s: %d plants with a body, %d of them trees, on %d pages; %d doors, %d places, %d of his; %s" % [name, "as they grow now" if wide else "as they grew before",
-			n, trees, pages.size(), doors.size(), boxes.size(), his.size(), bad.keys().map(func(k: String) -> String: return "%d %s %s" % [(bad[k] as Array).size(), k, (bad[k] as Array).slice(0, 4)])])
+		print("     %s, %s: %d plants with a body, %d of them trees, on %d pages; %d doors, %d mouths, %d places, %d of his; %s" % [name, "as they grow now" if wide else "as they grew before",
+			n, trees, pages.size(), doors.size(), mouths.size(), boxes.size(), his.size(), bad.keys().map(func(k: String) -> String: return "%d %s %s" % [(bad[k] as Array).size(), k, (bad[k] as Array).slice(0, 4)])])
 		if wide:
-			_ok(n > 2000 and trees > 500 and doors.size() > 5 and boxes.size() > 3 and bad.is_empty(), "%s: no plant stands in a road, before a door, on a place or on what is his" % name)
+			_ok(n > 2000 and trees > 500 and doors.size() > 5 and boxes.size() > 3 and bad.is_empty(), "%s: no plant stands in a road, before a door or a mouth, on a place or on what is his" % name)
 	return last
 
 
 ## He lays a thing down where today a tree stands, in the country; saved as 0e1889845 saves; opened again the tree is left out.
 func _laid(lv: LivingValley, tmp: String, name: String) -> void:
 	var pid := Vector2i.ZERO
-	var me := Vector2(lv.player_actor.global_position.x, lv.player_actor.global_position.z)
+	var me: Vector2 = _his(lv)[0]
+	if lv._in_dungeon:
+		_ok(KeptPlaces.bars(lv.session.kept_places, me.x, me.y, true), "%s: he was saved down in a dungeon: the ground before its mouth %s is kept" % [name, me])
+		await Lib.close(self, lv)
+		return
 	for q: Vector2i in lv.world.region.design.open_pages():
 		if RegionGrid.page_rect(q).has_point(me):
 			pid = q
