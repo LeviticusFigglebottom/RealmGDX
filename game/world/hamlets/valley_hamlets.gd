@@ -666,7 +666,7 @@ const TALK_M := 2.8
 const PERSON_FIRST_DEG := 40.0
 
 
-## The residents his business is with now: of the open matters he has asked about, one with a word for him, and of his errands.
+## The residents his business is with now: of the open matters he has asked about (and the two who speak of one he has ridden into), one with a word for him, and of his errands.
 static func wanted(lv: Node) -> Array:
 	var b := book(lv)
 	var out: Array = []
@@ -674,6 +674,8 @@ static func wanted(lv: Node) -> Array:
 		if String(run["state"]) == "asked":
 			for p: Dictionary in (run["people"] as Dictionary).values():
 				out.append(String(p["key"]))
+		if HamletBook.open(run):                              # the two he hears talking of it
+			out.append_array((run["talkers"] as Array).map(func(x: Dictionary) -> String: return String(x["key"])))
 		var w := HamletBook.after(run, today(lv))
 		if not w.is_empty():
 			out.append(String(run["people"][String(w["role"])]["key"]))

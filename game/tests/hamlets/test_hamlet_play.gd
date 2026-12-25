@@ -138,12 +138,11 @@ func _overheard(rec: Dictionary, hid: String) -> Array:
 ## The nearest who has no part in it.
 func _ask_anybody(run: Dictionary, rec: Dictionary) -> void:
 	var told := ""
-	for _i in 6:
-		var best: SettlementCrowd.Agent = null
-		for a: SettlementCrowd.Agent in SettlementTalk.crowd_of(p.v).drawn_agents():
-			if String(a.town.rec["id"]) == String(rec["id"]) and a.age != "child" and HamletBook.role_of(run, a.key) == "" and a.phase == SettlementCrowd.PH_AT and (best == null or a.pos.distance_to(p.pos()) < best.pos.distance_to(p.pos())):
-				best = a
-		if best == null or not await p.talk_with(best.key):
+	for _i in 8:
+		var some: Array = SettlementTalk.crowd_of(p.v).drawn_agents().filter(func(a: SettlementCrowd.Agent) -> bool:
+			return String(a.town.rec["id"]) == String(rec["id"]) and a.age != "child" and HamletBook.role_of(run, a.key) == "" and a.phase == SettlementCrowd.PH_AT)
+		some.sort_custom(func(a: SettlementCrowd.Agent, b: SettlementCrowd.Agent) -> bool: return a.pos.distance_to(p.pos()) < b.pos.distance_to(p.pos()))
+		if some.is_empty() or not await p.talk_with(some[mini(_i, some.size() - 1)].key):      # (who keeps a stall sells: then the next)
 			await p.idle(2.0)
 			continue
 		told = await p.say(ValleyHamlets.ASK + String(run["hid"]))
