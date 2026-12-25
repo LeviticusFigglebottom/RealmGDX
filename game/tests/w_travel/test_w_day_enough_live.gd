@@ -41,6 +41,11 @@ static func _dark(h: float) -> bool:
 	return AtmosphereRig.sun_altitude_deg_for(h) <= 0.0
 
 
+## Whether a line of the post says that he would arrive after dark, in the words of the data.
+static func _warns(line: String) -> bool:
+	return line.contains(String((ValleyRoadTravel.cfg("words") as Dictionary)["trip_arrive_dark"]).get_slice("{clock}", 1))
+
+
 func _day_of_season() -> int:
 	var ws := v.session.weather_sim
 	var d := ws.current_tick / 1440
@@ -196,9 +201,8 @@ func _run() -> void:
 	var now := _hour()
 	var home_plan := v.session.plan_settlement_travel(0, int(v.session.valley_map.hamlets[0]["settlement_id"]))
 	var line := await _read_post()
-	var dark_word := ValleyRoadTravel.word("trip_arrive_dark").get_slice(",", 0)
 	var by_post := fposmod(now + float(home_plan["travel_hours"]), 24.0)
-	_ok(line.contains("You would be there") and line.contains(dark_word) == _dark(by_post), "DE3 at %s the road post says when he would be home, and is right about the dark" % _clock(now), line)
+	_ok(line.contains("You would be there") and _warns(line) == _dark(by_post), "DE3 at %s the road post says when he would be home, and is right about the dark" % _clock(now), line)
 	# ---- home
 	pts.reverse()
 	var back := await _ride(pts, way[1])

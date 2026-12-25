@@ -15,12 +15,11 @@ func _more(pay: int) -> void:
 	await p.close_all()
 	await _to_hour(17.5)
 	var line := await _read_post()
-	var warns := func(l: String) -> bool: return l.contains(ValleyRoadTravel.word("trip_arrive_dark").get_slice(",", 0))
-	_ok(bool(trip.get("ok", false)) and warns.call(line), "DE5 at half past five the post tells him that he would be home after dark", line)
+	_ok(bool(trip.get("ok", false)) and _warns(line), "DE5 at half past five the post tells him that he would be home after dark", line)
 	ValleyRoadTravel.planted_no_dark = true
 	var old := await _read_post()
 	ValleyRoadTravel.planted_no_dark = false
-	_ok(old.contains("You would be there") and not warns.call(old), "DE7 planted: the post as it was names the hour and never the dark", old)
+	_ok(old.contains("You would be there") and not _warns(old), "DE7 planted: the post as it was names the hour and never the dark", old)
 	# ---- the night there
 	var tl := ValleyLife.of(v).provider("townlife") as TownLife
 	var inn := {}
