@@ -1,10 +1,10 @@
 extends SceneTree
-## A line of the feedback panel is never broken off in the middle: what its three lines do not hold comes after it.
-##   TW1 the longest first line of a place under ground is told whole, in order, no panel over three lines
+## A line of the feedback panel is never broken off in the middle, and the one a newer line leaves no room for comes after it.
+##   TW1 the longest first line of a place under ground is told whole, every written line of it on the screen
 ##   TW2 it stands long enough to be read
 ##   TW3 a line that comes while a long one is unread: the new one first, and the old one whole after it
 ##   TW4 in another place nothing more is said of the one before
-##   TW5 planted: as it was, the end of the line is never seen
+##   TW5 planted: as it was, the old one is gone for good
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
 
 const HudT := preload("res://scenes/valley/valley_hud.gd")
@@ -59,7 +59,7 @@ func _run() -> void:
 	var long := "%s: the chapel. %s %s. The bells are rung for each of the dead, and they still count." % [SiteDungeonStory.title_name(plan, {}), story, SiteSize.label(plan)]
 	hud.show_toast(long)
 	var p: Array = await _panels(hud)
-	_ok(_all(p) == long and p.size() >= 2 and p.all(func(x: Array) -> bool: return int(x[1]) >= int(x[2]) and int(x[2]) <= 3), "TW1 told whole, in %d panels" % p.size(), str(p))
+	_ok(_all(p) == long and p.all(func(x: Array) -> bool: return int(x[1]) >= int(x[2])), "TW1 told whole, in %d panels" % p.size(), str(p))
 	_ok(p.all(func(x: Array) -> bool: return float(x[3]) >= String(x[0]).length() / 25.0), "TW2 each stands as long as it takes to read")
 	hud.show_toast(long)
 	hud.tick_hud_effects(0.2)
@@ -71,7 +71,7 @@ func _run() -> void:
 		at = said.find(w.trim_suffix("."), at)
 		if at < 0:
 			break
-	_ok(String(p[0][0]).begins_with("The Hollow") and at > 0 and p.all(func(x: Array) -> bool: return int(x[2]) <= 3), "TW3 the new line first, the old one whole after it", str(p))
+	_ok(String(p[0][0]).begins_with("The Hollow") and at > 0 and p.all(func(x: Array) -> bool: return not String(x[0]).contains("\n") or int(x[2]) <= HudT.TOAST_LINES), "TW3 the new line first, the old one whole after it", str(p))
 	hud.show_toast(long)
 	hud.toasts_anew()
 	hud.show_toast("The Borrowed Supper: the pantry of pegs")
@@ -79,9 +79,11 @@ func _run() -> void:
 	_ok(_all(p) == "The Borrowed Supper: the pantry of pegs", "TW4 another place: nothing more of the one before", str(p))
 	HudT.planted_cut = true
 	hud.show_toast(long)
+	hud.tick_hud_effects(0.2)
+	hud.show_toast(long.to_upper())
 	p = await _panels(hud)
 	HudT.planted_cut = false
-	_ok(p.size() == 1 and int(p[0][1]) < int(p[0][2]), "TW5 planted: three lines and the rest gone is seen", str(p))
+	_ok(p.size() == 1 or not _all(p).contains(long), "TW5 planted: the old one gone for good is seen", str(p))
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)

@@ -478,6 +478,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		if open:
 			c.stand = land.duplicate()
 	scr.call(&"draw", c, spec)
+	OldRitesMarks.lay(c, spec)                                   # cloud SK: what an old rite left on it, at the kind's own hooks
 	var passes: Array = r.get("passes", ["state", "land"])
 	if "state" in passes:
 		PoiSetpieceGrammar._state_pass(c, spec)
@@ -495,7 +496,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	if bool(spec.get("only_canvas", false)):                      # what a test needs of twenty builds
 		return {"kind": kind, "canvas": c, "hooks": c.hooks}
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
-	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
+	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts, "lost": c.lost,
 		"spec": spec, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
 	if scr.has_method(&"skin"):
 		out.merge(scr.call(&"skin", spec, visuals), true)
@@ -509,6 +510,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 			var pc := PoiCanvas.new(style, p["half"], float(p.get("height", 1.0)), float(p.get("footing", 1.0)), int(spec["seed"]) ^ (hash(String(p["id"])) & 0xFFFF), String(spec["state"]), String(spec["gore"]))
 			scr.call(&"draw_part", String(p["id"]), pc, spec)
 			pc.clear_border()
+			(out["lost"] as Dictionary).merge(pc.lost)
 			var made := _shape(pc, visuals, Vector3(-pc.cx, -pc.gy, -pc.cz), bool(p.get("solid", false)))
 			made.merge(p)
 			(out["parts"] as Array).append(made)
