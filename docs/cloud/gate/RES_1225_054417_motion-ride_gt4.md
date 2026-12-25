@@ -2,6 +2,12 @@
 - branch: claude/prod-motion-ride; run on c735d44e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
+**test_horse_ride is green again: the hill of half-metre steps is cured** (it was the one red on 2860be850 and be87aa1eb).
+
+**test_horse_river_country: every row word for word as on be87aa1eb,** so the horse is unhurt by this change and the two reds are the test's:
+- CR4's plant (0 of 2 worse): both climbs take the same time whether she looks along the ground, level, or not at all (5.3 s and 7.0 s). Only the first open climb of each sort is asked. Either go on through the tried climbs until the plant shows, or drop the plant here: the yard's hill in test_horse_ride has it.
+- CR5's shallow, 0 lines: `_lines` looks every 16 m for a point with 0.45 to 0.8 m of water that has land within 24 m on both sides and nowhere a step over 0.4 m in a metre. No point of the grid is one. By reading: a brook is narrower than the grid, so walk along the rivers' own lines, or take a grid of 4 m near water, and see if the country has a ford at all.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_horse_ride | - | PASS | 46 | 2.9 | 0 | - | c735d44e |
