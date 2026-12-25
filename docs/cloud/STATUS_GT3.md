@@ -749,3 +749,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 16:37 UTC: heartbeat (running: 1225_162118_motion-ice1_gt3 test_out_of_the_water, 1225_161745_perf-orphans-alone_gt3 test_region_left_behind; 3 waiting)
 - 2026-12-25 16:42 UTC: GT3 takes of 1225_163311_weapons-slopesG5b (a9a18fe6): test_post_rail. Results in RES_1225_163311_weapons-slopesG5b_gt3.md.
 - 2026-12-25 16:42 UTC: GT3 takes of 1225_163040_weapons-ownground3 (e6fa81eb): test_own_ground test_place_bodies. Results in RES_1225_163040_weapons-ownground3_gt3.md.
+- 2026-12-25 16:51 UTC: GT3 takes of 1225_164015_worldgen (bad9e4fc): test_home_land test_kept_ground test_horse_comes_back test_every_script_loads test_kept_ground_newer test_valley_mounts test_horse_river_country. Results in RES_1225_164015_worldgen_gt3.md.
