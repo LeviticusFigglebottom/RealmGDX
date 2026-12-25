@@ -1,10 +1,11 @@
 {
  "format": "realm-ways-down/1",
  "schema_version": 1,
- "doc": "Cloud PR: the ways down under the hills, and the people who live by them (game/world/ways_down/). Everything here hangs on the world's rules: `deep` is how thick the land is with old places (TownWorld.deep_level, from world.dungeon_density: 0 where they are as rare as usual, 3 where they are the thing the land is known for). doors: a way down that can be walked to and gone into; `way` says how to get there, `said` is what people say of it (one of them each, by who speaks). jobs: work that can be begun and ended: the person stands at `at` (metres), the notice names them; `goal` is lamp (a thing to be taken up in the barrow), stone (read the stone or open the chest at its end) or been (gone into that door since and come home). Texts take {who}, {lost}, {home}, {place}, {where}, {pay}, {days}. Theme data: another theme ships its own copy.",
+ "doc": "Cloud PR: the ways down under the hills, and the people who live by them (game/world/ways_down/). Everything here hangs on the world's rules: `deep` is how thick the land is with old places (TownWorld.deep_level, from world.dungeon_density: 0 where they are as rare as usual, 3 where they are the thing the land is known for). doors: a way down that can be walked to and gone into; `way` says how to get there, `said` is what people say of it (one of them each, by who speaks). jobs: work that can be begun and ended: the person stands at `at` (metres), the notice names them; `goal` is lamp (a thing to be taken up in the barrow), stone (read the stone or open the chest at its end) or been (gone into that door since and come home). Texts take {who}, {lost}, {home}, {place}, {where}, {pay}, {days}. Theme data: another theme ships its own copy. A job may have `self` {days, hour, end}: until noon of that day it can still be done by the player; then the one who asked goes, and it ends (`end`) without him, in public. {when} is that day, as people say it. `folk`: who stands about because of the job: `with` the states it is there in, or `ends` the ends (and `after`: `next` once the end's `next` has happened); `at` metres in the town, or `door` [aside, out] metres from the door's mouth; a choice of theirs is remembered, and `need` (\"folk:choice\") on a choice at the telling, or `if` {said, was, state} on one of their `bodies`, asks after it. An end's `next` {days, hour, told, toast, town} is what comes of it, days later.",
  "out_max": 2,
  "stands_days": 12,
  "told_days": 14,
+ "told_first": {"days": 1, "a_day": 3},
  "words": {
   "prompt": "[@interact] Speak with {who}",
   "ask": "Are there old places under these hills?",
@@ -20,6 +21,11 @@
   "pin_go": "{place} ({title})",
   "pin_back": "{who} is waiting ({title})",
   "pin_door": "{place}",
+  "clock_self": "Until noon, {when}",
+  "when_0": "today",
+  "when_1": "tomorrow",
+  "when_2": "the day after tomorrow",
+  "when_more": "in {days} days",
   "lapsed": "{who} has stopped asking. Somebody else went, or nobody will.",
   "proclaim": "Let it be known in {home}: {told}",
   "later": "Not now",
@@ -70,43 +76,148 @@
    "where": "west of the green, on the road to the bridge",
    "who": ["Gunnora Stray", "Lettice Munnion", "Ede Vorrel"],
    "lost": ["Osgar", "Bertil", "Folke"],
+   "mate": ["Huck Addle", "Corm Tranter", "Joss Wether"],
+   "other": ["Pell", "Rusk", "Dunning"],
    "look": {"role": "commoner", "sex": "f", "wealth": "poor", "age_band": "adult"},
    "pay": 24,
    "notice": {
     "title": "A lamp left in Hollowbone Barrow",
-    "text": "My husband went down with two others and has not come up. Whoever brings me his lamp has {pay} coppers. {who}, west of the green.",
+    "text": "My husband went down with two others and has not come up. Whoever brings me his lamp has {pay} coppers. If nobody has gone by noon {when}, I'll go myself. {who}, west of the green.",
     "objective": "Hear what {who} has to say."
    },
    "start": {
     "title": "Three Went Down",
     "body": "{who} has a coil of rope over one arm and has forgotten that it is there. \"Nine days ago {lost} went down Hollowbone with two men from the hills. They came up on the third day. They say he was right behind them.\" The rope is moved to the other arm. \"They bought a round with his share. I don't want him looked for. I can count to nine. I want his lamp. It's brass, with a dent in it. If it stands upright, he put it down himself.\"",
     "choices": [
-     {"id": "take", "text": "I'll go down for the lamp.", "hint": "{pay} coppers when she has it. The upper rooms of the barrow are not empty.", "result": "\"South road, under the crag,\" she says. \"He always turned right first. He said that a man should have one rule.\""},
-     {"id": "no", "text": "I'm sorry. I won't go down there.", "hint": "She will take the notice down.", "result": "\"No,\" says {who}. \"He shouldn't have either.\""}
+     {"id": "take", "text": "I'll go down for the lamp.", "hint": "{pay} coppers when she has it. The upper rooms of the barrow are not empty. She will wait until noon, {when}.", "result": "\"South road, under the crag,\" she says. \"He always turned right first. He said that a man should have one rule.\" She finds the rope on her arm and looks at it. \"One of those two sits by the arch all day. I haven't asked him why.\""},
+     {"id": "no", "text": "I'm sorry. I won't go down there.", "hint": "She will take the notice down. She has a rope.", "result": "\"No,\" says {who}. \"He shouldn't have either.\" She goes to take the notice down, and counts the loops of the rope on the way."}
     ]
    },
    "go": "find the brass lamp in Hollowbone Barrow, south of town, under the crag.",
    "below": {
     "prompt": "[@interact] Take up the brass lamp",
-    "text": "The lamp stands upright on the floor, with a dent in its side and the wick trimmed for a long wait. A rope hangs beside it. The end of the rope is not frayed. It was cut, in one pull."
+    "text": "The lamp stands upright on the floor, with a dent in its side and the wick trimmed for a long wait. A rope hangs beside it. The end of the rope is not frayed. It was cut, in one pull. Somebody has scratched four strokes into the wall, one for each day, and has begun a fifth.",
+    "seen": "You lift the lamp. In the dark behind you something small says one word, and something else answers."
    },
    "back": {
     "title": "A Brass Lamp",
-    "body": "{who} takes the lamp in both hands and looks for the dent before looking at you. \"Upright?\" You nod. \"Then he waited for them.\" The two men from the hills are drinking at the Flagon, thirty paces away. \"What about the rope?\"",
+    "body": "{who} takes the lamp in both hands and looks for the dent before looking at you. \"Upright?\" You nod. \"Then he waited for them.\" You tell her about the strokes on the wall. She counts them on her fingers, and then holds the finger that is left over. {other} is at the Flagon, thirty paces away, being merry for two. \"What about the rope?\"",
     "choices": [
-     {"id": "cut", "text": "It was cut. One pull, with a good knife.", "hint": "It is the truth. She will know what to do with it, and so will the watch.", "result": "She nods for some time. Then she gives you the {pay} coppers, counted twice, and walks to the watch-house with the rope still on her arm. She doesn't hurry.", "end": "cut", "standing": 1.0},
-     {"id": "worn", "text": "It had worn through. Nobody could have known.", "hint": "She will sleep. So will they.", "result": "\"Worn through,\" says {who}. \"He bought it cheap. I told him.\" She pays you the {pay} coppers. The rope over her arm is new, and you both look at it.", "end": "worn"}
+     {"id": "cut", "text": "It was cut. One pull, with a good knife.", "hint": "{pay} coppers. It is the truth, or the first half of it. The watch will want two men for it tonight.", "result": "She nods for some time. Then she gives you the {pay} coppers, counted twice, and walks to the watch-house with the rope still on her arm. She doesn't hurry. A little later two men are walked across the green between four, and the Flagon is quiet enough to hear them go.", "end": "cut", "standing": 1.0},
+     {"id": "why", "need": "mate:hear", "text": "It was cut. Three men, on a rope made for two.", "hint": "{pay} coppers. It is all of the truth. Nobody will be locked up for it, and not everybody will like that.", "result": "She hears it to the end. \"Made for two,\" says {who}. \"He bought that rope. He was so pleased with the price.\" She pays you the {pay} coppers, takes the lamp and crosses to the Flagon. You hear it set down on a table. You hear her say: \"Tomorrow. On my rope. You're going to bring him up.\"", "end": "fetched", "standing": 0.6},
+     {"id": "worn", "text": "It had worn through. Nobody could have known.", "hint": "{pay} coppers. She will sleep. So will they, and they'll go down again.", "result": "\"Worn through,\" says {who}. \"He bought it cheap. I told him.\" She pays you the {pay} coppers. The rope over her arm is new, and you both look at it.", "end": "worn"}
     ]
    },
+   "self": {"days": 2, "hour": 12, "end": "alone"},
+   "folk": [
+    {
+     "id": "mate", "with": ["taken", "found"], "door": [3.2, 7.5],
+     "look": {"role": "commoner", "sex": "m", "wealth": "poor", "age_band": "adult"},
+     "prompt": "[@interact] Speak with the man by the arch",
+     "title": "The Man by the Arch",
+     "body": "{mate} has sat by the arch so long that the grass lies flat. \"You're going for {lost}'s lamp. I'm one of the two who came up.\" The palms of both hands are skinned. \"You'll find the rope down there. I'd sooner you had it from me.\"",
+     "bodies": [
+      {"if": {"said": "mate:hear", "state": "found"}, "text": "{mate} looks at the lamp, and gets up, and sits down again. You say that there were four strokes on the wall. \"Four,\" says {mate}. \"He never called out. We thought that meant something.\" It is some time before anybody says anything else. \"You'll tell her what you like. I would.\""},
+      {"if": {"said": "mate:hear"}, "text": "\"That's all of it,\" says {mate}. \"There are goblins in the first rooms. They don't like a light in anybody's hand but theirs.\""},
+      {"if": {"said": "mate:pass"}, "text": "{mate} moves over to let you by, though there is plenty of room."},
+      {"if": {"state": "found"}, "text": "{mate} looks at the lamp and not at you. \"Upright?\" You nod. \"Then you've seen the rope,\" says {mate}. \"I'd like to tell you about it before you tell her.\""}
+     ],
+     "choices": [
+      {"id": "hear", "text": "Then tell me.", "hint": "You will know it, and she'll ask you.", "after": "\"Three of us, on a rope made for two. {lost} was lowest. It was going. You could hear it go, a strand at a time. {other} had the knife out, and I didn't say don't.\" The hands are turned over and looked at. \"We told her that he was right behind us. It's what you say. And then we'd said it.\""},
+      {"id": "pass", "text": "The rope can tell me.", "hint": "You will know what you see, and no more.", "after": "\"It'll tell you half,\" says {mate}."}
+     ]
+    },
+    {
+     "id": "her_cut", "ends": ["cut"], "at": [-19.0, 4.5], "hours": [17, 23], "holds": "lantern",
+     "look": {"role": "commoner", "sex": "f", "wealth": "poor", "age_band": "adult"},
+     "prompt": "[@interact] Speak with {who}",
+     "title": "A Light in the Lane",
+     "body": "{who} has lit the brass lamp and stands with it at the side of the lane, where somebody coming home late would see it. \"They came along like lambs. {mate} even held the gate.\" She turns the lamp until the dent faces her. \"I thought I'd feel something. I feel that it's a good lamp.\""
+    },
+    {
+     "id": "mother", "ends": ["cut"], "after": "next", "at": [1.6, 12.6], "hours": [7, 22], "days": 3,
+     "look": {"role": "commoner", "sex": "f", "wealth": "poor", "age_band": "elder"},
+     "prompt": "[@interact] Speak with the woman with the basket",
+     "title": "Six Hours from the Hills",
+     "body": "An old woman has walked in from the hills with a basket, and has been told to come back tomorrow. \"I'm {mate}'s mother. They cut a rope, you say. Did you ask them why?\" You did not. \"No,\" she says. \"Nobody here did.\"",
+     "bodies": [{"if": {"said": "mate:hear"}, "text": "An old woman has walked in from the hills with a basket, and has been told to come back tomorrow. \"I'm {mate}'s mother. Three on a rope made for two. He says he told you so, at the arch.\" She waits. \"The watch hadn't heard it. Her at the bridge hadn't heard it. So I thought I'd come and see what you look like.\""}],
+     "choices": [
+      {"id": "tell", "text": "I'll say it to the watch now.", "hint": "It is late, and it won't make you liked by anybody.", "need": "mate:hear", "after": "You say it to the clerk, who writes it down and asks how to spell strand. It doesn't open the door. It turns a hanging matter into one of weeks. The old woman gives you an egg out of the basket. She doesn't say thank you. She says, \"Eat it today.\"", "again": "\"Weeks,\" says {mate}'s mother. \"I can count weeks.\" Half of the bread in the basket is gone. She has been feeding the watch.", "journal": "I told the watch the other half: three men, on a rope made for two. It was a day late."},
+      {"id": "keep", "text": "A rope doesn't cut itself.", "hint": "He waited down there for four days.", "after": "\"No,\" she says. \"And a mother's no judge.\" She sits down on the edge of the basket to wait for tomorrow.", "again": "{mate}'s mother has nothing more to say to you, and says so to the basket."}
+     ]
+    },
+    {
+     "id": "her_fetched", "ends": ["fetched"], "at": [-19.0, 4.5], "hours": [17, 23], "holds": "lantern",
+     "look": {"role": "commoner", "sex": "f", "wealth": "poor", "age_band": "adult"},
+     "prompt": "[@interact] Speak with {who}",
+     "title": "A Light in the Lane",
+     "body": "{who} is measuring her rope along the wall, arm by arm, with the brass lamp hung over her elbow, lit. \"Forty ells. It'll hold four. I asked three people, and then I hung the neighbour from it.\" She begins again from the other end. \"They didn't say a word, in there. {mate} just moved over on the bench.\"",
+     "bodies": [{"if": {"next": true}, "text": "{who} has earth up to the elbows. \"They dug it as well. I didn't ask them to.\" The lamp stands on her step, and it is lit. \"I don't forgive them. {mate} asked. I said, come on Thursday, there's the roof.\""}]
+    },
+    {
+     "id": "mate_after", "ends": ["fetched"], "after": "next", "days": 2, "at": [1.6, 12.6], "hours": [7, 22],
+     "look": {"role": "commoner", "sex": "m", "wealth": "poor", "age_band": "adult"},
+     "prompt": "[@interact] Speak with {mate}",
+     "title": "Earth on His Boots",
+     "body": "{mate} has earth on both boots and a loaf that somebody has given him. He doesn't seem to know what to do with it. \"She went in front, with the lamp. All the way down and all the way up.\" Two people cross the road so as not to pass him. \"That's fair,\" he says. \"You could have said less, you know. It would have been the lock-up. That's only walls.\""
+    },
+    {
+     "id": "her_worn", "ends": ["worn"], "at": [-19.0, 4.5], "hours": [17, 23], "holds": "lantern",
+     "look": {"role": "commoner", "sex": "f", "wealth": "poor", "age_band": "adult"},
+     "prompt": "[@interact] Speak with {who}",
+     "title": "A Light in the Lane",
+     "body": "{who} has the lamp lit and a needle out. \"They came by, both of them. They brought me his share, all of it, in a sock.\" She bites off the thread. \"They wouldn't come in. I said it was only a rope. {mate} went quite white.\""
+    },
+    {
+     "id": "lad", "ends": ["worn"], "after": "next", "days": 1, "at": [1.6, 12.6], "hours": [7, 22],
+     "look": {"role": "commoner", "sex": "m", "wealth": "poor", "age_band": "youth"},
+     "prompt": "[@interact] Speak with the lad with the coil of rope",
+     "title": "The Third Man",
+     "body": "A lad of sixteen has been given a coil of rope to carry and is wearing it like a sash. \"I'm going down Hollowbone with {mate} and {other}. A full share! They lost a man last time. The rope wore through.\" He pats the coil. \"I'm to go last. That's the safe place, they say, last.\"",
+     "choices": [
+      {"id": "warn", "text": "Go first, or don't go.", "hint": "He will ask why. You told her something else.", "after": "\"Why?\" says the lad. You look at the rope for as long as it takes. He isn't stupid. He lifts it off over his head, slowly, and hangs it back where it came from. By evening everybody knows that you said it, and they are asking what else you know.", "again": "The lad has gone back to carrying buckets. \"You could have just said,\" he tells you. He is right.", "journal": "I told the lad to go first or not at all. I didn't say why. He understood it anyway."},
+      {"id": "luck", "text": "Good luck to you.", "hint": "He will be gone by morning.", "after": "\"Thank you!\" says the lad. He is the first person who has thanked you for any of it.", "again": "\"I've tied my knot,\" says the lad. \"Do you want to see it?\""}
+     ]
+    },
+    {
+     "id": "her_alone", "ends": ["alone"], "at": [-19.0, 4.5], "hours": [7, 23], "holds": "lantern",
+     "look": {"role": "commoner", "sex": "f", "wealth": "poor", "age_band": "adult"},
+     "prompt": "[@interact] Speak with {who}",
+     "title": "She Went Herself",
+     "body": "{who} has a brass lamp with a dent in it, and rags round both hands. \"It hung for two days. This town has very good boards for reading.\" She holds the lamp up to look at you. \"It was standing upright. He'd scratched the days on the wall. I'd have liked somebody else to tell me that.\"",
+     "bodies": [
+      {"if": {"was": "taken"}, "text": "{who} has a brass lamp with a dent in it, and rags round both hands. \"You said you'd go.\" There is no edge on it at all. \"So did they say, that he was right behind them.\" She holds the lamp up to look at you. \"It was upright. He'd scratched the days on the wall. I waited for you until noon.\""},
+      {"if": {"was": "refused"}, "text": "{who} has a brass lamp with a dent in it, and rags round both hands. \"You said no,\" she says. \"I've thought about that. It's the only straight thing anybody has told me this month.\" She moves the lamp to the other hand. \"It was upright. The rope was cut.\""}
+     ]
+    }
+   ],
    "ends": {
     "cut": {
      "told": "the brass lamp is come home out of Hollowbone, and two men are in the lock-up over a cut rope.",
-     "town": ["You brought the lamp up. They took those two at the Flagon before they'd finished their beer.", "A cut rope. My brother goes down with those hill men. He's going to ask to see theirs.", "She lights that lamp every evening now. You did that, didn't you?"]
+     "town": ["You brought the lamp up. They took those two at the Flagon before they'd finished their beer.", "A cut rope. My brother goes down with those hill men. He's going to ask to see theirs.", "Four days he sat down there, with the lamp trimmed. I keep trying not to work out what I was doing.", "I drank with those two. They bought. I wish I knew what with, and I do know.", "She lights that lamp every evening now. You did that, didn't you?"],
+     "next": {"days": 1, "hour": 9, "toast": "The hill people have called their guides home",
+      "told": "the hill people have called their guides home until {mate} and {other} are let out. Nobody will lead a stranger down from here.",
+      "town": ["Not a guide to be had this morning. They've all gone up the hill, and they took the good ropes.", "Three on a rope for two, his mother says. Well. What would you have done? I'd have been the one with the knife, I think.", "They cut him loose and drank his share. I don't care what the rope was made for."]}
+    },
+    "fetched": {
+     "told": "the brass lamp is come home out of Hollowbone. {who} goes down for {lost} tomorrow, and the two who left him there go with her.",
+     "town": ["She put the lamp on their table and nobody at the Flagon breathed. I was there. I'd stopped chewing.", "Three on a rope for two. You could have left that out, and you didn't. I'm not sure that I'd thank you.", "They cut a man loose, and what they get for it is a walk? My brother says it's a disgrace.", "She has bought forty ells. She made him weigh it."],
+     "next": {"days": 1, "hour": 12, "toast": "{lost} is come up out of Hollowbone",
+      "told": "{lost} is come up out of Hollowbone, carried by the two who left him there. {who} walked in front with the lamp.",
+      "town": ["They carried him right through the middle of town, and people took their hats off and then didn't know who to.", "She walked in front with the lamp lit. At noon. Nobody said that you don't need a lamp at noon.", "I'd still have locked them up. But I took my hat off."]}
     },
     "worn": {
      "told": "the brass lamp is come home out of Hollowbone.",
-     "town": ["You're the one who brought up the lamp. She told everyone he'd bought a cheap rope.", "Those two hill men have gone down Hollowbone again. They've taken a new lad with them.", "You went to the bottom of that stair for a lamp. People have been asking what you're like."]
-    }
+     "town": ["You're the one who brought up the lamp. She told everyone he'd bought a cheap rope.", "Worn through, was it? They were very quick to say so too. The same words.", "You went to the bottom of that stair for a lamp. People have been asking what you're like."],
+     "next": {"days": 1, "hour": 9, "toast": "{mate} and {other} are looking for a third man",
+      "told": "{mate} and {other} go down Hollowbone again and want a third. A full share for whoever can carry a rope.",
+      "town": ["Those two hill men are going down Hollowbone again. They've got a new lad to go last.", "They're paying for everybody's beer again. It's early, for that."]}
+    },
+    "alone": {
+     "told": "{who} went down Hollowbone herself today and came up with a brass lamp and a cut rope. The two who cut it were over the hill before she had washed her hands.",
+     "toast": "{who} has gone down Hollowbone herself",
+     "journal": "Nobody had gone for the lamp by noon, so {who} went. She brought it up, and the end of the rope with it. The two men had left town by the other road.",
+     "town": ["She went herself. With a kitchen lantern. We all watched her go past, and we all had something in our hands.", "The rope was cut. And the two of them were over the hill by the time anybody had put his boots on.", "There were nine of us who read that notice. We've counted.", "She came up at the arch with that lamp and asked who wanted to hold it. Nobody did."]}
    }
   },
   {

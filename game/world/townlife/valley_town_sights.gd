@@ -240,6 +240,9 @@ func card_spec(lv: Node) -> Dictionary:
 			ch.append({"id": String(x["id"]), "text": TownSights.say(String(x["text"]), args), "hint": VoiceWords.money(cost) if cost > 0 else TownSights.say(String(x.get("hint", "")), args),
 				"enabled": cost <= maxi(0, purse)})
 	ch.append(leave)
+	var seen := TownSights.below_words(s, _slot(lv), r.get("below", {}))      # and how the work below stands
+	if seen != "":
+		body = (body + " " + seen).strip_edges()
 	return out.merged({"body": body, "choices": ch})
 
 

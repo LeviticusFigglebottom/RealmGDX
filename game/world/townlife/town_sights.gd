@@ -134,6 +134,16 @@ static func ended(session: Object, row: Dictionary) -> String:
 	return String(e.marks.get(String(st["line"]) + ".ending", "")) if e != null else ""
 
 
+## What `below` ({job, said: {state: words}}) says of a way down's work as it stands (WaysDown.seen_state), "" when it has nothing.
+static func below_words(session: Object, slot: int, below: Dictionary) -> String:
+	if below.is_empty() or session == null:
+		return ""
+	var id := String(below["job"])
+	var now := WaysDown.seen_state(session, slot, id)
+	var t := String((below["said"] as Dictionary).get(now, (below["said"] as Dictionary).get(now.trim_suffix(":next"), "")))
+	return WaysDown.say(session, id, t, slot) if t != "" else ""
+
+
 ## Is it still there? A thing the story used up goes with its end.
 static func stands(session: Object, row: Dictionary) -> bool:
 	return not bool((row.get("story", {}) as Dictionary).get("gone", false)) or ended(session, row) == ""
@@ -383,6 +393,9 @@ static func take(session: Object, slot: int, id: String, purse: int) -> Dictiona
 		rec["times"] = int(rec["times"]) + 1
 		rec["did"] = id
 		out["text"] = say(text, args)
+		var seen := below_words(session, slot, ch.get("after_below", {}))
+		if seen != "":
+			out["text"] = seen
 		out["journal"] = say(ch.get("journal", ""), args)
 		return out
 	return {"ok": false}
