@@ -37,6 +37,19 @@ So the shipped ground gives the same plants as a fresh one, both digests. The FA
 So it is neither chance nor PC against Linux: the shipped file was baked while the country was off, and with it on the home valley's terrain meshes come out otherwise. The field is the same in all three (dee75c3dfa94fb7c). The digests say the same: 85cb80fd, where the country is off by default, gives the test's own numbers (ba7fc91e1d7def84/11126, 707b5885e203055b/6198); f3bd0f7e with it on gives e49e11a9.../958a15b2.
 **What follows:** bake once more with the switch ON (`shipped_cache_check.sh --write` on the final sha) and set the two pins of test_biome_flora anew. Mind that a journey with the country off then asks for the other mesh: both have the same file name, so the name does not tell the two apart. Whether the game notices, or a journey of the one kind is given the other's mesh, is to be looked at (by the name alone, not tried).
 
+**Rows C and D are in (01:31 UTC), 85cb80fd.** C is STALE as you expected (15 files of 23 December). Its fresh bake has 16398562 bytes, exactly what is shipped on f3bd0f7e. D, word for word:
+```
+ROW D1 as it is |      Belorgard flora digest ba7fc91e1d7def84/11126 (67521 ms)
+ROW D1 as it is | ok   A Belorgard's flora scatter and shared variants unchanged (ba7fc91e1d7def84/11126, expected ba7fc91e1d7def84/11126)
+ROW D1 as it is |      Belorgard live digest 707b5885e203055b/6198
+ROW D1 as it is | exit 0
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 |      Belorgard flora digest ba7fc91e1d7def84/11126 (60446 ms)
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 | ok   A Belorgard's flora scatter and shared variants unchanged (ba7fc91e1d7def84/11126, expected ba7fc91e1d7def84/11126)
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 |      Belorgard live digest 707b5885e203055b/6198
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 | exit 0
+```
+**Can the game tell the two terrain files apart? By the code, no.** `voxel_overworld.gd`: the shipped one is found by the field's `ship_identity`, the user's one by `terrain_cache_path()`, which hashes the engine's version, the field's source key and the mesher's script. The country is in neither, and the field is the same with it on or off. So whichever mesh is shipped is given to both kinds of journey, and in the user folder the first journey's mesh is taken by the next. Read, not tried. The cure that fits: put the switch (or `TRVL.country_rev`) into both keys and ship both meshes, or make the mesh the same.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | shipped_cache_check (rows_A_and_B) | f3bd0f7e | **FAIL** rc=1 | 299 | 4.0 | 0 |
