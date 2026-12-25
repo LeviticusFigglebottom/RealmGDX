@@ -4582,7 +4582,27 @@ func _note_press(fsm: ActionFSM, dt: float) -> void:
 		_press_lens = (ray["origin"] as Vector3) - player_actor.global_position
 		_press_fwd = (ray["forward"] as Vector3).normalized()
 		_press_hand = _hand_turn()
+	elif fsm.charging and _throwing_now() and (_press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp"):
+		var now := _player_aim_ray()
+		_press_lens = (now["origin"] as Vector3) - player_actor.global_position
+		_press_fwd = (now["forward"] as Vector3).normalized()
+		_press_hand = _hand_turn()
 	_press_t += dt
+
+
+func _throwing_now() -> bool:
+	return player_actor.throwing == player_actor.fsm.swing_id and player_actor.fsm.is_attack()
+
+
+## A throw leaves a good while after the button: the arm has to come round, the lens over his shoulder goes home meanwhile and
+## his own eyes nod with the blow, and it went up to 4 degrees beside what he had let go at. It goes by his look as he let go
+## (_note_press keeps it while he holds back), and by what his hand turns after that.
+static var throws_by_last_look := true      # (off = a planted fault: test_throwing FAR)
+
+
+func _held_throw() -> bool:
+	return throws_by_last_look and _throwing_now() and not player_actor.fsm.charging and player_actor.fsm.swing_id == _press_id \
+		and (_press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp")
 
 
 func _quick_shot() -> bool:
@@ -4601,7 +4621,7 @@ func _hand_turn() -> Vector2:
 func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55, hasty := true) -> Dictionary:
 	var aim := _player_aim_ray()
 	var shot := _solve_shot_from(aim, speed, gravity, muzzle_forward)
-	if hasty and not bool(shot["on_body"]) and _quick_shot():
+	if hasty and (_held_throw() or (not bool(shot["on_body"]) and _quick_shot())):
 		var turn := _hand_turn() - _press_hand           # (the little he did turn counts)
 		var fwd := _press_fwd.rotated(Vector3.UP, turn.x)
 		aim["origin"] = player_actor.global_position + _press_lens
@@ -4637,6 +4657,13 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 			if not row.is_empty():
 				aim_pt = row["point"]
 				soft = true
+	# With nobody under it, a beast or foe near the crosshair says how far the shot is meant (ShotDepth). The land, the sky and the
+	# trees behind it do not: a trunk 100 m off beside a deer sent the arrow metres over its back as the sky did.
+	if gravity > 0.0 and not soft and bare.is_empty() and not _is_body(ap["collider"]):
+		var far := (aim_pt - origin).dot(fwd)
+		var meant := shot_depth.along(origin, fwd, chest, speed, far, _shot_marks(), func(mid: Vector3) -> bool: return LockOnTargeter._shot_reaches(space, origin, mid, exclude))
+		if meant < far:
+			aim_pt = origin + fwd * meant
 	# Muzzle: the weapon hand, a little forward of the chest along the hero's facing; the chest itself if a
 	# wall stands between.
 	var faces := player_actor.face_yaw if player_actor.saddle == null else player_actor.saddle.look_yaw      # (a rider looks one way and is carried another)
@@ -4657,8 +4684,44 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	# before him through the crosshair's line, never sideways or back.
 	var ahead := (aim_pt - muzzle).dot(fwd) if not close else INF
 	var vel := AimSolver.launch_velocity(muzzle, aim_pt + fwd * maxf(0.0, (BODY_AHEAD_M if on_body else WALL_AHEAD_M) - ahead), speed, gravity)
-	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
+	return {"muzzle": muzzle, "velocity": vel, "look": fwd, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
 		"on_body": on_body, "on_ground": not soft and bare.is_empty() and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
+
+
+var shot_depth := ShotDepth.new()
+
+
+## The beasts and foes by which a shot's distance is reckoned: [{id, mid, half}].
+func _shot_marks() -> Array:
+	var out: Array = []
+	if not is_inside_tree():
+		return out
+	for n: Node in get_tree().get_nodes_in_group(DungeonBestiary.PROJECTILE_GROUP):
+		if n.has_method(&"shot_marks"):                  # signal_fit: ok the hunt's beasts answer here as they do projectile_sweep
+			out.append_array(n.call(&"shot_marks", player_actor.global_position, ShotDepth.REACH_M) as Array)      # signal_fit: ok as above
+	var foes: Array = []
+	if _in_dungeon:
+		var df := _dungeon_foes()
+		foes = df.get_lock_on_candidates(local_slot) if df != null else []
+	else:
+		if combat_encounters != null and is_instance_valid(combat_encounters):
+			foes = combat_encounters.get_lock_on_candidates(local_slot, false)
+		var wf := _wild_foes()
+		if wf != null:
+			foes = foes + wf.get_lock_on_candidates(local_slot)
+	for r: Dictionary in foes:
+		if _is_shot_mark(r):
+			var high := float(r.get("height", 1.6))
+			out.append({"id": r["id"], "mid": (r["feet"] as Vector3) + Vector3(0.0, high * 0.5, 0.0), "half": high * 0.5})
+	return out
+
+
+static func _is_shot_mark(row: Dictionary) -> bool:
+	if not bool(row.get("valid", false)) or bool(row.get("friendly", false)):
+		return false
+	var kind := String(row.get("kind", ""))
+	# (a bestiary's rows say nothing of friends: whoever is in one is a foe)
+	return not row.has("friendly") or kind in ["wolf", "stag", "bandit"] or bool(row.get("hostile", false))
 
 
 ## The barrow's and the wild's foes have no collider (a missile is told of them by projectile_sweep, WS8b), so the
@@ -4822,7 +4885,7 @@ func _shot_in_hand(drawing: bool, arch: String) -> Dictionary:
 	if arch == "recurve_bow":
 		return _bow_shot(clampf(maxf(0.45, _bow_draw_t), 0.25, 1.0))
 	if player_actor.fsm != null and player_actor.throwing == player_actor.fsm.swing_id:
-		return {"speed": float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0)), "variant": Throwing.model(_equipped_world_weapon)}
+		return {"speed": float(Throwing.force(_throws_hard()).get("speed_mps", 20.0)), "variant": Throwing.model(_equipped_world_weapon), "thrown": true}
 	return {}
 
 
@@ -4837,14 +4900,16 @@ const LET_DOWN := 4.0             # draws a second
 func _hero_shot_way() -> Vector3:
 	var speed := 34.0
 	var grav := 1.2
-	if player_actor.throwing == player_actor.fsm.swing_id and player_actor.fsm.is_attack():
-		speed = float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0))
+	var throws := _throwing_now()
+	if throws:
+		speed = float(Throwing.force(_throws_hard()).get("speed_mps", 20.0))
 		grav = RangedArrowProjectile.GRAVITY
 	elif _active_archetype() == "recurve_bow":
 		speed = _bow_speed(maxf(0.45, _bow_draw_t))
 		grav = RangedArrowProjectile.GRAVITY
 	# (while the button is down he follows the lens; let go at once, the shot goes where he looked at the press)
-	return _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)["velocity"]
+	var shot := _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)
+	return Throwing.lofted(shot["velocity"], shot["look"], Throwing.model(_equipped_world_weapon)) if throws else shot["velocity"]
 
 
 ## Looses an arrow that lands under the crosshair in still air (ballistic solve from the bow hand); the wind carries it
@@ -5356,6 +5421,21 @@ func _throw_wanted() -> bool:
 	return dungeon_fight().pick_target(local_slot, Throwing.NEAR_M, 0.5).is_empty()
 
 
+## Will what he holds back go hard? The fight calls it heavy only as the button is let go (ActionFSM.release_attack): asked
+## before that, his body and the feather reckoned with a flick, and the hard throw then went half as far again.
+func _throws_hard() -> bool:
+	var f := player_actor.fsm
+	return f.heavy or (f.charging and f.hold >= ActionFSM.HOLD_T)
+
+
+## How a throw leaves for `shot`'s mark (_solve_shot): never steeper than its loft. The feather asks here too.
+func _throw_velocity(shot: Dictionary, name: String) -> Vector3:
+	var vel := Throwing.lofted(shot["velocity"], shot["look"], name)
+	if player_actor.is_riding():
+		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
+	return vel
+
+
 ## It leaves his hand toward the crosshair. The thing itself lies where it comes to rest until somebody takes it up
 ## (ValleyGear), and the next like it in his pack comes to hand.
 func action_throw(hard: bool) -> Dictionary:
@@ -5366,9 +5446,7 @@ func action_throw(hard: bool) -> Dictionary:
 	var mv := weapon_loadout.get_active_moveset()
 	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
 	var shot := _solve_shot(float(f.get("speed_mps", 20.0)), RangedArrowProjectile.GRAVITY)
-	var vel: Vector3 = shot["velocity"]
-	if player_actor.is_riding():
-		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
+	var vel := _throw_velocity(shot, name)
 	var proj := RangedArrowProjectile.create_launched(shot["muzzle"], vel, name, tier,
 		snappedf(float(mv.get("base_damage", 18.0)) * float(f.get("dmg", 1.0)), 0.1), float(mv.get("armor_pierce", 0.1)), player_actor.actor_id)
 	proj.wind = ValleyWindAim.push(self, name)
@@ -5520,6 +5598,10 @@ func _tick_live_combat(dt: float) -> void:
 			weapon_trail_vfx.end_swing()
 	elif fsm != null and frozen and fsm.state == ActionFSM.State.WINDUP and ranged:
 		drawing = true
+	if active_arch == "recurve_bow" or Throwing.model(_equipped_world_weapon) != "":
+		shot_depth.watch(dt, _shot_marks)
+	else:
+		shot_depth.forget()
 	wind_aim.tick(self, dt, _shot_in_hand(drawing, active_arch))
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.ranged_aiming = drawing
