@@ -107,7 +107,17 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# From the land before the gate to the middle and to the first door: the hill may fall as it likes.
 	var into := (post - homes[1]).normalized()
 	var sill := homes[1] + into * (radii[1] + 1.1)
-	D.grade(c, PackedVector2Array([Vector2(g2, 20.0), post]), 3.0, "path", "soil", 3.0)
+	# Straight on, or, where the hill falls away or aside before the gate, to that side on which the land comes up to meet it.
+	var front := Vector2(g2, gz0 + 1.2)
+	var foot := Vector2(g2, 20.0)
+	var hang := D.hang_of(c, front, foot, 3.0)
+	for fx: float in [2.0, -2.0, 4.0, -4.0, 6.0, -6.0]:
+		var f2 := Vector2(g2 + fx, 20.0)
+		var hf := D.hang_of(c, front, f2, 3.0)
+		if hang > 2 and hf < hang - 1:
+			hang = hf
+			foot = f2
+	D.grade(c, PackedVector2Array([foot, front, post]), 3.0, "path", "soil", 3.0)
 	D.grade(c, PackedVector2Array([post, sill, homes[1] + into * (radii[1] - 0.6)]), 1.8, "path", "soil")
 	D.grade(c, PackedVector2Array([post, way_a, way_b]), 1.5, "ground", "soil")
 	_palisade(c, ring_at, 0.4 if plan == 2 else 0.0, (Vector2(g2, gz0) - mid).angle(), 1.9 / Vector2(g2, gz0).distance_to(mid), live, burnt, D.wear(spec))
@@ -171,7 +181,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.hook(c, "act:view", vp.x, vp.y, 0.0, atan2(vp.x - mid.x, vp.y - mid.y))
 	D.hook(c, "act:read", sp.x + side * 0.9, sp.y + 0.8, 0.0, PI)
 	D.hook(c, "dig", dp.x, dp.y)
-	for w: Vector2 in [Vector2(g2, 17.0), Vector2(g2, gz0 + 1.6), Vector2(g2, gz0 - 2.6), post, way_a, vp, way_a, post]:      # whoever comes over the bank beside the gate is led round to it; up for the view, and down again
+	if foot.x != g2:
+		D.hook(c, "way", foot.x, foot.y)
+	for w: Vector2 in [foot.lerp(front, 0.45) if foot.x != g2 else Vector2(g2, 17.0), Vector2(g2, gz0 + 1.6), Vector2(g2, gz0 - 2.6), post, way_a, vp, way_a, post]:      # whoever comes over the bank beside the gate is led round to it; up for the view, and down again
 		D.hook(c, "way", w.x, w.y)
 	D.hook(c, "inside", homes[1].x, homes[1].y)
 	D.hook(c, "way", door.x, door.y)

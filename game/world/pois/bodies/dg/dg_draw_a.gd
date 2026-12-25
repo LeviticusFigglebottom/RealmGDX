@@ -183,8 +183,12 @@ static func grade(c: PoiCanvas, pts: PackedVector2Array, wide: float, role := "p
 					if n > h:
 						hs[at] = n
 						on = true
-	var head := c.vi(pts[0].x) - i0 + (c.vk(pts[0].y) - k0) * w
-	if fall == 2 and head >= 0 and head < hs.size() and hs[head] > c.ground_m(pts[0].x, pts[0].y) * 4 + 4:
+	var hangs := false                          # over the breadth of its foot: the land may fall aside as well
+	for q4 in range(1, d - 1) if fall == 2 else []:
+		for p5 in range(1, w - 1):
+			var foot := Vector2(float(i0 + p5 - c.cx) + 0.5, float(k0 + q4 - c.cz) + 0.5) * PoiCanvas.S
+			hangs = hangs or side[p5 + q4 * w] == 0 and foot.distance_to(pts[0]) < wide * 0.35 and hs[p5 + q4 * w] > c.ground_at(i0 + p5, k0 + q4) * 4 + 4
+	if hangs:
 		grade(c, pts, wide, role, under, skirt, 3)
 		return
 	for q3 in range(1, d - 1):
@@ -224,6 +228,19 @@ static func foot_of(c: PoiCanvas, from: Vector2, y: int, edge: Rect2) -> Vector2
 		if over <= 0:
 			break
 	return best
+
+
+## How high (layers) the foot of a way from `from` to `foot` would hang over the land there, falling three in four at the most.
+static func hang_of(c: PoiCanvas, from: Vector2, foot: Vector2, wide: float) -> int:
+	var dir := (foot - from).normalized()
+	var n := int(from.distance_to(foot) * PoiCanvas.INV)
+	var out := 0
+	for e: float in [-0.5, -0.25, 0.0, 0.25, 0.5]:
+		var off := Vector2(-dir.y, dir.x) * wide * e
+		for s in range(0, n + 1, 2):
+			var p := foot - dir * float(s) * PoiCanvas.S
+			out = maxi(out, c.ground_m(p.x + off.x, p.y + off.y) - s * 3 / 4 - c.ground_m(foot.x, foot.y))
+	return out
 
 
 ## What the years and the land lay over it, last of all: sand, char, moss. An old place is weathered whatever is done in it.
