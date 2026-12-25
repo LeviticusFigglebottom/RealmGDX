@@ -4,6 +4,8 @@
 
 **Taken by GT9, 18:25 UTC: test_quarter_edge_places, test_settlement_audit, test_settlement_dress, test_settlement_city.** What is not named here is free.
 
+**test_settlement_doors, seed 1, is 52 of 53 on 455075e3 as well.** The door's name is not in the suite's print: in `_seed` the last `else:` hangs on `if kind == "inn"`, not on the open-way ray, so every house writes "the doorway is shut" (false: 53 of 53 are open), and those lines fill the six that are printed. A copy that prints only the blocked ways is running here; the name follows.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 455075e3 | pass | 118 | 3.2 | 0 |
