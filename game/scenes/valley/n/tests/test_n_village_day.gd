@@ -157,6 +157,16 @@ func _run() -> void:
 					if then.has(e2["key"]) and e2["kind"] != then[e2["key"]]["kind"]:
 						lost.append("%s %s at 18:36 %s, said %s" % [who, e2["name"], then[e2["key"]]["kind"], e2["kind"]])
 				var sleepers := sc.everybody(sid, 2.0).filter(func(e3: Dictionary) -> bool: return e3["asleep"]).size()
+				# a matter calls one to the well at nine, and he is there; let go, he has his own day again
+				var one: Dictionary = (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) == "adult")[0]
+				var own := str(CityDay.hours_of_day(one, (tw.cast["residents"] as Array).find(one), tw.ctx, tw.day))
+				var green: String = (tw.rec["centre_pieces"] as Array)[0]["type"]
+				sc.call_out(sid, {String(one["id"]): [[8, 11, "centre", green]]})
+				give(tw, {})
+				var met := of(at(10.0 * 60.0), "centre").any(func(x3: Dictionary) -> bool: return x3["key"] == String(one["id"]))
+				sc.call_out(sid, {})
+				if not met or str(CityDay.hours_of_day(one, (tw.cast["residents"] as Array).find(one), tw.ctx, tw.day)) != own:
+					lost.append("%s: %s was called and %s" % [who, one["name"], "kept" if met else "did not come"])
 				if sleepers < people - 3:
 					lost.append("%s: %d of %d asleep at two" % [who, sleepers, people])
 			same = same and str(at(17.2 * 60.0)) == str(at(17.2 * 60.0))
