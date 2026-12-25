@@ -792,3 +792,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 20:34 UTC: GT3 paused on the owner's word: nothing running, handoff at the top of this page, scripts on claude/cloud-gt3-runner.
 - 2026-12-25 21:08 UTC: GT3, a fresh session, started for ONE task: 1225_205117_final-a-gt3 on cloud-z-final 86ae59887d. Building the toolchain now; test_country_kept and test_country_settings first.
 - 2026-12-25 21:09 UTC: GT3 takes of 1225_205117_final-a-gt3 (86ae5988): test_country_kept test_place_worth test_every_script_loads data_tools. Results in RES_1225_205117_final-a-gt3_gt3.md.
+- 2026-12-25 21:26 UTC: GT3 takes of 1225_205117_final-a-gt3 (86ae5988): test_wide_bodies. Results in RES_1225_205117_final-a-gt3_gt3.md.
