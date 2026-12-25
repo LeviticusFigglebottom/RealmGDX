@@ -23,3 +23,4 @@
 ## Notes
 - test_throwing: GT10 claimed them first.
 - test_shot_as_drawn: not run: green on 1a44d5f3, nothing that reaches it changed. 
+- test_aim_clear on 50e7773f: one row says something: **longbow, 40 m off, 15 degrees up: what he holds is before the aim in 1 of 31 looks.** The other seven red rows of AC2 found nothing before it ('in 0 of 3 looks') and seem to be red for having looked only three times: six aim 20 degrees down, one is level at 5 m, shots that are down again at once.
