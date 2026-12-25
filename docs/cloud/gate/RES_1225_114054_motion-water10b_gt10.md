@@ -4,6 +4,8 @@
 
 **Taken by GT10, 11:43 UTC: test_n_water_e2e, test_swim_pose, test_climb_out.** What is not named here is free.
 
+**test_climb_out is not run on 82c0bee8: superseded by b380b019 (1225_122943_motion-water11b).** test_swim_pose is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_swim_pose | 82c0bee8 | pass | 197 | 3.2 | 0 |
