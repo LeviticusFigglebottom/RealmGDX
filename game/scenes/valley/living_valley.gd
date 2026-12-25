@@ -2165,6 +2165,9 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+		df.notice_back.connect(func(t: String, waiting_only: bool) -> void:      # cloud DB: what is no longer so is not said late
+			if hud != null:
+				hud.drop_toast(t, waiting_only))
 	if _load_grace_t > 0.0 and not world.is_held(player_actor):
 		_load_grace_t = 0.0 if player_actor.fsm != null and player_actor.fsm.is_attack() else _load_grace_t - dt
 	var we := WeWeatherLife.on(self) if df is WildBestiary else null      # under the ground there is no weather
@@ -3021,7 +3024,7 @@ func _site_burn_tick(slot: int) -> void:
 	if _site_burn_t > 0.0 or player_actor.vitals == null or not world.site_dungeons.on_fire_floor(slot, player_actor.global_position):
 		return
 	_site_burn_t = 0.5
-	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
+	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0 * SiteLoot.spare_k(session, local_slot, "fire"))
 	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
 	_hud_last_sig = ""
 
@@ -3074,7 +3077,8 @@ func site_dungeon_trap_tick() -> String:
 		return ""
 	var row: Array = ScreenWords.said(SITE_TRAPS.get(String(t.trap), ScreenWords.said(SITE_TRAPS["dart_wall"])))
 	if player_actor.vitals != null and float(row[0]) > 0.0:
-		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]))
+		var harm := String({"falling_stone": "stones", "rockfall": "stones", "fire_vent": "fire", "flood": "water"}.get(String(t.trap), ""))
+		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]) * SiteLoot.spare_k(session, local_slot, harm))
 		if player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.35)
 	var at := t.pos as Vector3

@@ -138,7 +138,23 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 		out.ended = "no_boss"
 		bot._teardown()
 		return out
-	if reader:
+	# what he saw and what it left open, blow by blow, off the fight itself: how long each stroke stood on the body before it
+	# landed (a false one: since it turned), and how long the lord then stood open
+	var seen := {turned = -1.0, tells = [], opens = [], results = {}}
+	bl.cue.connect(func(k: String, _s: String, _v: String) -> void:
+		if k.begins_with("tell_") or k.begins_with("stroke_"):
+			seen.turned = bl.best.sim_time)
+	bl.best.enemy_attack_resolved.connect(func(info: Dictionary) -> void:
+		var r := bl.boss_rec()
+		if r.is_empty() or String(info.get("attacker_id", "")) != bl.boss_id:
+			return
+		var from := maxf(float(r.get("windup_at", 0.0)), float(seen.turned))
+		(seen.tells as Array).append([String(r.get("tell", "")), snappedf(bl.best.sim_time - from, 0.01)])
+		var res := String(info.get("result", ""))
+		seen.results[res] = int((seen.results as Dictionary).get(res, 0)) + 1
+		(seen.opens as Array).append([res, snappedf(float(r.reel_t), 0.01)]))
+	out["seen"] = seen
+	if reader and bool(sk.get("learns", true)):
 		var src := String(((bl.card.def as Dictionary).weakness as Dictionary).from[0])
 		world.session.submit_sim_command(bot.pslot, &"site_dungeon_progress", {site_id = String(plan.site_id), action = "boss_learn", arg = src})
 	# he stands in the boss's room, some way from it

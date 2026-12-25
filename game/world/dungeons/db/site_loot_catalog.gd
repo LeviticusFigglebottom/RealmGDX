@@ -9,6 +9,7 @@ extends RefCounted
 const RULES_REL := "dungeons/db/loot_rules.json"
 const THEME_REL := "dungeons/loot.json"
 const TOOLS: Array[String] = ["grapnel", "lantern", "key_ring"]
+const SPARES: Array[String] = ["fire", "water", "stones", "gaze", "dark"]      # a harm a lord's own thing lessens (SiteLoot.spare_k)
 const WARDS: Array[String] = ["cut", "pierce", "crush", "all"]
 const ANY_KIND := "*"
 
@@ -132,7 +133,20 @@ func candidates(cls: String, kind: String, tier: int, occ: String, bld: String, 
 					for p: Variant in (s[sid] as Dictionary).get("pieces", []):
 						out.append("%s:%s" % [sid, String((p as Dictionary).get("id", ""))])
 		"tool":
-			for id: String in _ids(section("tools")):
+			for id: String in _ids(section("trophies")):          # a lord's own thing does something, is seen on him, and is spoken of
+		var r: Dictionary = section("trophies")[id]
+		if (r.get("bosses", []) as Array).is_empty():
+			continue
+		if not (r.has("tool") or r.has("feeds") or r.has("quiet") or r.has("spares")):
+			e.append("trophies.%s: does nothing (tool, feeds, quiet or spares)" % id)
+		if r.has("tool") and (not TOOLS.has(String(r.tool)) or String(r.get("tool_line", "")) == ""):
+			e.append("trophies.%s: unknown tool %s, or no line of its own" % [id, r.tool])
+		if r.has("spares") and not SPARES.has(String((r.spares as Dictionary).get("what", ""))):
+			e.append("trophies.%s: spares an unknown harm" % id)
+		for w: String in ["worn", "use", "town"]:
+			if String(r.get(w, "")) == "":
+				e.append("trophies.%s: no `%s`" % [id, w])
+	for id: String in _ids(section("tools")):
 				if fits(section("tools")[id], kind):
 					out.append(id)
 		"lore":
