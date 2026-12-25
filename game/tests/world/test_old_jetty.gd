@@ -1,0 +1,73 @@
+extends "res://tests/world/test_out_of_the_water.gd"
+## The millpond's jetty on the ground of an older journey (land revision 1), where the river shoals under the boards: a man of
+## 1.6 m stood jammed there between the bed and the deck, and no stroke moved him. He stoops by himself now (RigActor `stoops`).
+##   J1  from the places by it that an old journey may be saved in he is ashore as a player steers him, in cloth and in plate
+##   J2  under the boards the bank closes in on him like any corner: pressed home into it he can always go back the way he came, and
+##       from there he is ashore by another way
+##   J3  (fault) with the stoop taken from him he stands jammed again, whichever way he goes
+## godot --headless --fixed-fps 60 --path game --script res://tests/world/test_old_jetty.gd
+
+const JETTY := Vector2(-64.4, 31.9)
+const UNDER: Array[Vector2] = [Vector2(-62.5, 30.2), Vector2(-61.9, 29.6)]
+const BACK_M := 1.5                    # so far he must come in three seconds
+
+
+func _put(p: Vector2, kg: float) -> void:
+	_lv.world.teleport_player(_a, Vector3(p.x, _lv.world.water_level - FEET_M + 0.05, p.y))
+	_lv.session.swim.set_armour_mass(_lv.local_slot, kg)
+	await _wait(20)
+
+
+## Holds the stick `way` for `n` ticks, jumping while he is wet. How far that took him.
+func _press(way: Vector2, n: int) -> float:
+	var from := _a.global_position
+	Input.action_press(&"move_forward")
+	_lv.player_ctrl.cam_yaw = atan2(-way.x, -way.y)
+	_lv.player_ctrl.cam_pitch = -0.09
+	for _i in n:
+		if _a.in_water:
+			Input.action_press(&"jump")
+		else:
+			Input.action_release(&"jump")
+		await physics_frame
+	Input.action_release(&"move_forward")
+	Input.action_release(&"jump")
+	return Vector2(_a.global_position.x - from.x, _a.global_position.z - from.z).length()
+
+
+func _run() -> void:
+	AudioServer.set_bus_mute(0, true)
+	var tmp := OS.get_user_data_dir().path_join("test_old_jetty")
+	DirAccess.make_dir_recursive_absolute(tmp)
+	_lv = await preload("res://tests/saves/home_land_lib.gd").open(self, tmp, {"seed": 1, "home_land_seed": 1, "home_land_rev": 1})
+	var o := ValleyOrientation.of(_lv)
+	if o != null:
+		if ValleyOrientation.is_asking(_lv):
+			o.call("_on_road_choice", "skip")
+		o.choose("skip")
+	_a = _lv.player_actor
+	_ok("J0", _lv.world.landscape.voxel_field.land_rev == 1, "the ground of an older journey: revision %d" % _lv.world.landscape.voxel_field.land_rev)
+	var near: Array[Vector2] = PLACES.filter(func(p: Vector2) -> bool: return p.distance_to(JETTY) < 14.0)
+	near.append_array([JETTY, Vector2(-62.5, 28.4), Vector2(-66.0, 34.0)])
+	for kg: float in [0.0, PLATE_KG]:
+		var st := await _player_round(kg, near)
+		_ok("J1", near.size() >= 5 and int(st[0]) == 0, "%.0f kg: ashore from %d places by the jetty, %d of them later than %.0f s (longest %.1f)" % [kg, near.size(), st[0], PLAYER_S, st[1]])
+		for p in UNDER:
+			await _put(p, kg)
+			var home := _bank(p)
+			await _press(home - p, 200)
+			var at := _a.global_position
+			var back := await _press(p - home, 180)
+			var from := Vector2(_a.global_position.x, _a.global_position.z)
+			var tried: Array[Vector2] = [home]
+			var s := await _steered(_bank(from, tried), _lv.world.water_level)
+			_ok("J2", back > BACK_M and s < 20.0, "%.0f kg, under the boards at %s, pressed home at %s: %.1f m back in three seconds, ashore %.1f s later" % [kg, p, at.snappedf(0.01), back, s])
+	_a.stoops = false
+	await _put(JETTY, 0.0)
+	await _press(_bank(JETTY) - JETTY, 200)
+	var most := 0.0
+	for k in 4:
+		most = maxf(most, await _press(Vector2.from_angle(TAU * float(k) / 4.0), 60))
+	_ok("J3", most < 0.3 and _wet(), "(fault) without the stoop he comes %.2f m at most, whichever way he goes" % most)
+	print("SUMMARY test_old_jetty: %d failed" % _fails)
+	quit(0 if _fails == 0 else 1)
