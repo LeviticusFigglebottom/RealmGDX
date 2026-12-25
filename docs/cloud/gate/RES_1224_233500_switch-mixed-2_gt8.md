@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-2_gt8 (part, 1 to come, 03:00 UTC, by GT8)
+# Result 1224_233500_switch-mixed-2_gt8 (part, 1 to come, 03:29 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | again_test_story_play_faith | PASS | 0 | 720 | 0 | 1 |
 | again_test_story_play_guilds | PASS | 0 | 545 | 0 | 1 |
 | again_test_story_play_war | PASS | 0 | 833 | 0 | 1 |
+| again_test_story_play_wild | guard | 124 | 1800 | 0 | 0 |
 | test_q6_lent_arms | PASS | 0 | 114 | 0 | 1 |
 | test_q6_morning_errand | PASS | 0 | 151 | 0 | 1 |
 | test_rumours_journey | PASS | 0 | 182 | 0 | 1 |
@@ -71,6 +72,20 @@ PASS P7 0 SCRIPT ERROR  [[]]
 **again_test_story_play_war** (rc=0, 833 s)
 ```
 PASS PW6 0 SCRIPT ERROR  [[]]
+```
+
+**again_test_story_play_wild** (rc=124, 1800 s)
+```
+  STEP 42 [d9 07:00 3207 MB] (-23,-16) sleep at the Flagon (E on the forecourt) (waiting: 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the ') => HUD said '[@interact] Rest at the tavern'; clock +720 min; A proclamation is nailed to the notice board: The council: Fund Town Watch passed
+(tail)
+  STEP 58 [d13 07:00 3209 MB] (-23,-16) sleep at the Flagon (E on the forecourt) (waiting: 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the ') => HUD said '[@interact] Rest at the tavern'; clock +720 min; You take a room for the night and sleep. You wake warm, dry and
+  STEP 59 [d13 07:00 3198 MB] (23,14) a shift at the forge => HUD said '[@interact] Work at the forge'; purse 6 -> 6; clock +0 min; You take a room for the night and sleep. You wake warm, dry and rested. | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the hills: d
+  STEP 60 [d13 18:00 3198 MB] (24,14) wait for the hours (the goal line says when: 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the hills: dea') => wait key: wait_dusk; clock +660 min | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in 
+  STEP 61 [d13 18:00 3220 MB] (132,148) walk to the den in the hills, at dusk (The Wild) => the goal line names the den in the hills; the map pin 'the den in the hills, at dusk (The Wild)'; 1.7 m short; HUD prompt '' | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in
+  WALK stuck at (-22.7,3.0,-16.1) on the way to (22,16); HUD ''; 2 snags
+  STEP 62 [d13 19:00 3200 MB] (-23,-16) a shift at the forge => HUD said ''; purse 6 -> 6; clock +0 min; The post says these deer are Ser Aldric of Belorgard's. Without a licence, one of them is a crime on | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the hills:
+  STEP 63 [d14 07:00 3200 MB] (-23,-16) sleep at the Flagon (E on the forecourt) (waiting: 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the ') (wait key: wait_dawn) => HUD said '[@interact] Rest at the tavern'; clock +720 min; Belorgard keeps the Fortnight Fair today.
+Matron Edyth | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the hills: dead bir…' | prompt '[@interact] Rest at the tavern'
 ```
 
 **test_q6_lent_arms** (rc=0, 114 s)
