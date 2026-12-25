@@ -7,6 +7,7 @@ extends SceneTree
 ##   VD4 KEPT     a feast has most of the place on the green at six; a sorrow has them stand together at half past eleven, and the fields empty
 ##   VD5 WHERE    `whereabouts` says of everybody what the crowd has them do, now and for an hour to come, and that they sleep at two
 ##   VD7 DOORS    between eight and five at least six doors of ten have somebody behind them at every hour but one at the well
+##   VD8 KEEPERS  every house of the village with a card that is no dwelling has a resident of the village to keep it, and at three he is at its door
 ##   VD6 SAME     the same day twice is the same
 ## Planted: VillageDay.planted "idle", "deaf": VD1, VD4 are found red by them.
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_village_day.gd [-- seeds=1,2]
@@ -63,6 +64,7 @@ func _run() -> void:
 	var kept := PackedStringArray()
 	var lost := PackedStringArray()
 	var shut := PackedStringArray()
+	var nobody := PackedStringArray()
 	var same := true
 	var with_land := 0
 	var idle_seen := 0
@@ -126,6 +128,26 @@ func _run() -> void:
 				drew += at(m * 60.0).filter(func(x: Dictionary) -> bool: return x["kind"] == "centre" and int((sc.agent(x["key"]).spots[x["entry"]] as Dictionary).get("stall", -1)) < 0).size()
 			if ctx["well"] != "" and drew < 1:
 				dry.append(who)
+			# ---- the houses with a card, and who keeps them (cloud CT, INBOX_N 05:15 UTC)
+			var town := TownSizes.from_record(tw.rec, {})
+			town["own_people"] = true
+			town["people"] = TownSizes.people_of(tw.cast)
+			var at3 := {}
+			for x5: Dictionary in at(15.5 * 60.0):
+				at3[x5["name"]] = x5
+			for bz: Dictionary in TownModel.plan_town(sv, town):
+				var names: Array = (town["people"] as Dictionary).get(String(bz["building_id"]), [])
+				if names.is_empty():
+					var ty := (tw.rec["buildings"] as Array).filter(func(b2: Dictionary) -> bool: return String(b2["id"]) == String(bz["building_id"]))
+					if not ty.is_empty() and String(ty[0]["role"]) == "home":
+						print("NOTE   %s in a dwelling house whose grown people all work elsewhere: the card finds no name (TownSizes.people_of, cloud CT)" % bz["kind"])
+						continue
+					nobody.append("%s %s (%s)" % [who, bz["kind"], "%s %s" % [ty[0]["type"], ty[0]["role"]] if not ty.is_empty() else "no house"])
+			for r5: Dictionary in tw.cast["residents"]:
+				if String(r5["work"]) != "" and String(r5["role"]) != "innkeep" and not (tw.ctx["sellers"] as Dictionary).has(String(r5["id"])) and not r5.has("visitor"):
+					var d5: Vector2 = (tw.pieces[String(r5["work"])] as Dictionary)["door"]
+					if (at3[String(r5["name"])]["pos"] as Vector2).distance_to(d5) > 6.0:
+						nobody.append("%s %s is %.0f m from his door" % [who, r5["name"], (at3[String(r5["name"])]["pos"] as Vector2).distance_to(d5)])
 			# ---- the doors
 			var in_house := {}
 			var folk: Array = tw.cast["residents"]
@@ -181,10 +203,12 @@ func _run() -> void:
 				var one: Dictionary = (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) == "adult")[0]
 				var own := str(CityDay.hours_of_day(one, (tw.cast["residents"] as Array).find(one), tw.ctx, tw.day))
 				var green: String = (tw.rec["centre_pieces"] as Array)[0]["type"]
-				give(tw, {"bidden": {String(one["id"]): [[8, 11, "centre", green]]}})
+				sc.call_out(sid, {String(one["id"]): [[8, 11, "centre", green]]})
+				give(tw, {})
 				var met := of(at(10.0 * 60.0), "centre").any(func(x3: Dictionary) -> bool: return x3["key"] == String(one["id"]))
-				give(tw, {"bidden": {String(one["id"]): []}})
+				sc.call_out(sid, {String(one["id"]): [[0, 24, "home", one["home"]]]})
 				met = met and of(at(10.0 * 60.0), "centre").all(func(x4: Dictionary) -> bool: return x4["key"] != String(one["id"]))
+				sc.call_out(sid, {})
 				give(tw, {})
 				if not met or str(CityDay.hours_of_day(one, (tw.cast["residents"] as Array).find(one), tw.ctx, tw.day)) != own:
 					lost.append("%s: %s was called and %s" % [who, one["name"], "kept" if met else "did not come"])
@@ -201,6 +225,7 @@ func _run() -> void:
 	_ok(kept.is_empty() and deaf_seen == n, "VD4 a feast and a sorrow are kept by the whole place; planted: found in %d" % deaf_seen, ", ".join(kept))
 	_ok(lost.is_empty(), "VD5 where somebody is, now and later, is what the crowd does with him", "%d: %s" % [lost.size(), ", ".join(lost.slice(0, 6))])
 	_ok(shut.is_empty(), "VD7 by day most doors have somebody behind them", ", ".join(shut.slice(0, 6)))
+	_ok(nobody.is_empty(), "VD8 every house of work with a card has its keeper among the people", "%d: %s" % [nobody.size(), ", ".join(nobody.slice(0, 8))])
 	_ok(same, "VD6 the same day twice")
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)

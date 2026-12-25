@@ -91,6 +91,7 @@ class Town extends RefCounted:
 	var sick := {}                 # and who is sick of it today: key -> the day they are well
 	var ctx := {}                  # lane N: what its people's hours hang on (CityDay.context), {} while nobody has given it a day
 	var day := {}                  # and its day as it is now: market, feast, crises ... (`day_of_town`)
+	var called := {}               # whom a matter has called elsewhere (call_out)
 	var day_rev := 0               # counts the days laid out
 	var laid: Array = []           # that day for each resident: {by_hour, spots, roof} (_lay_town)
 	var unhung := 0                # houses whose doorway is still the planner's guess: their prefab had not grown (_hang_doors)
@@ -228,7 +229,7 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 		var mine: Array = notables.filter(func(n: Variant) -> bool:
 			return sid != 0 and n is Dictionary and int((n as Dictionary).get("residence", 0)) == sid)
 		tw.cast = SettlementPeople.cast(rec, seed_val, mine)
-		if CityDay.has_day(rec):
+		if CityDay.has_day(rec) or VillageDay.has_day(rec):      # (in a village: who keeps the chapel and the churchyard, no watch)
 			CityDay.appoint(rec, tw.cast, seed_val)
 		tw.keeps = stalls_of(tw.cast)
 		towns.append(tw)
@@ -422,12 +423,26 @@ func day_of_town(idx: int, st: Dictionary, ctx := {}) -> void:
 	var tw: Town = towns[idx]
 	if not ctx.is_empty():
 		tw.ctx = ctx
+	if not tw.called.is_empty():
+		st = st.merged({"called": tw.called})
 	if tw.day == st and ctx.is_empty():
 		return
 	tw.day = st
 	tw.day_asked += 1
 	if tw.live:
 		_lay_begin(tw)
+
+
+## Lane N: a matter calls people of settlement `sid` away from their day: {resident key: [[from hour, until hour, kind, id], ...]}
+## (kind and id as CityDay's places: ["centre", "village_well"], ["work", building id], ["field", "0"], ["home", building id] ...).
+## It stands until it is called again; {} lets them go. Nothing of it is saved: whoever calls, calls again after a load.
+func call_out(sid: int, who: Dictionary) -> void:
+	for tw: Town in towns:
+		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid:
+			tw.called = who.duplicate(true)
+			var st := tw.day.duplicate()
+			st.erase("called")
+			day_of_town(tw.idx, st)
 
 
 func _lay_begin(tw: Town) -> void:
