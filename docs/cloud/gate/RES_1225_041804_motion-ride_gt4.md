@@ -8,6 +8,19 @@
 
 Two cures to choose from: do not count it as no headway while she moves at speed (count standing, or ground covered, not only the distance to him); or, when the road is found, begin at the point of it nearest to her now (or furthest along that she can go to straight).
 
+**test_whistle_town, 3 of 5: better than before, not cured.** 55 of 60 whistles bring her (the slowest of them 32.2 s); 5 do not, and of the three old places one still fails. "A way" here means the test's own search on a grid of 1 m found one.
+```
+he (58.5, 21.4), she from (24.8, 37.7): 13.4 m off after 40.0 s, stands at (45.1, 20.2), refused wall 1737
+he (52.5, 39.4), she from (23.7, 11.3): 35.7 m off after 40.0 s, stands at (30.6, 11.2), refused wall 2190
+he (43.9, 17.6), she from (96.1, 15.1): 33.3 m off after 40.0 s, stands at (77.1, 14.7), refused wall 1807
+he (37.4, 37.6), she from (28.3, 54.7): 16.1 m off after 40.0 s, stands at (25.0, 47.9), refused wall 2206
+he (23.2, -3.3), she from (3.0, 38.9):  17.7 m off after  6.3 s, stands at (14.6, 12.2), refused wall 90
+ROUND, with the search:    17.2 m 6.4 s | 1.1 m 12.6 s | 1.3 m 18.3 s      without it: 17.2 m 40.0 s | 1.1 m 24.8 s | 1.1 m 17.4 s
+```
+- The place (23.2, -3.3) is another fault than the four: she gives up **by herself** after 6 s (`_road_end`, so her search ended with no cell nearer). The test's grid of 1 m finds a way there, hers of 1.5 m (SEEK_STEP_M) does not. Likely the gap is one that the coarser grid steps over. From the code, not traced.
+- The four others still stand with their feelers at a wall when the 40 s are over. Not traced.
+- The other two of the three old places come without the search too, so today only the first proves it.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_ride_pose | - | PASS | 33 | 2.5 | 0 | - | badc8601 |
