@@ -152,3 +152,4 @@
 - heartbeat 2026-12-25 05:57 UTC: running nc.test_town_city_walk v6.build_3 v6.build_4; 19 parts waiting
 - heartbeat 2026-12-25 06:13 UTC: running v6.test_lord_halls v6.test_wide_bodies zb.test_country_rumours; 11 parts waiting
 - heartbeat 2026-12-25 06:30 UTC: running v6.build_4 v6.build_5; 7 parts waiting
+- heartbeat 2026-12-25 06:47 UTC: running lk.test_kept_ground_newer nc.test_town_towns_journey; 5 parts waiting
