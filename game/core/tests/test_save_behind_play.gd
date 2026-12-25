@@ -412,7 +412,7 @@ func _killed() -> void:
 		var dir2 := _dir("any_%d" % r)
 		var pid := OS.create_process(OS.get_executable_path(), _args("%s|%s|-1" % [dir2, kind2]))
 		var t0 := Time.get_ticks_msec()
-		while Time.get_ticks_msec() - t0 < 180000 and _newest(dir2) < 6:
+		while Time.get_ticks_msec() - t0 < 30000 and _newest(dir2) < 6:
 			OS.delay_msec(20)
 		OS.delay_msec(rng.randi_range(0, 60))
 		OS.delay_usec(rng.randi_range(0, 999))

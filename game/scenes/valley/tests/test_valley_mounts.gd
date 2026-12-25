@@ -277,38 +277,14 @@ func _gate_buy(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 
 # ------------------------------------------------------------------ MOUNT / RIDE
 
-## The heading, south first, along which she could go furthest from `at` (up to 140 m, dry), asked of her own feet step by step.
-func _open_heading(hb: HorseBody, at: Vector3) -> float:
-	var best := PI
-	var far := -1.0
-	for k in 24:
-		var yaw := PI + float((k + 1) / 2) * (1.0 if k % 2 == 0 else -1.0) * TAU / 24.0
-		var d := Vector3(sin(yaw), 0.0, cos(yaw))
-		var run := 0.0
-		while run < 140.0:
-			var p := at + d * run
-			p.y = hb.terrain.ground_y(p.x, p.z)
-			if is_finite(hb.terrain.water_y(p)) or hb._blocked_along(d, 1.0, p) != &"":
-				break
-			run += 0.75
-		if run > far + 5.0:
-			far = run
-			best = yaw
-	print("    the ride goes %.0f degrees, %.0f m clear" % [rad_to_deg(best), far])
-	return best
-
-
 func _gate_mount_ride(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	var hb := vm.body(slot)
 	var ch := vm.card_choices(slot)
 	_ok("MOUNT", "owned and stabled, the card offers to saddle her", String(ch[0]["id"]) == "saddle")
 	var sr := vm.choose(slot, "saddle")
 	_ok("MOUNT", "saddled, she stands at the rail at large", bool(sr["ok"]) and hb.mode == &"idle" and hb.global_position.distance_to(vm.stable_anchor()) < 4.0)
-	# Out onto the open road by the stable, headed where the ride has room: in the open country each world has a ground of its own.
-	var start := vm.stable_anchor() + Vector3(-6.0, 0.0, 12.0)
-	hb.place(start, PI)
-	await physics_frame
-	hb.place(start, _open_heading(hb, start))
+	# Out onto the open road south of the stable, so the ride has room.
+	hb.place(vm.stable_anchor() + Vector3(-6.0, 0.0, 12.0), PI)
 	_stand(sc, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
 	await _frames(2)
 	_ok("MOUNT", "beside her the prompt says Mount", vm.prompt_for(slot).contains(MountData.prompt("mount")), vm.prompt_for(slot))

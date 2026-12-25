@@ -124,7 +124,7 @@
     }
   },
   "time": {
-    "doc": "Night camps: from camp_from to camp_to the parties that camp stand still by the road (a fire, a bedroll), a kind with camp_h of its own from its own hour (families stop at dusk), and one with indoors found a door for those hours and is not on the road at all (farmers); couriers, riders and the watch go on. Rain: the parties that shelter stand under the trees at the verge while it rains or snows and go on when it stops; in a storm, a blizzard or blowing sand (WeatherActs.shelter hard) every kind does but those with shelters_hard false.",
+    "doc": "Night camps: from camp_from to camp_to the parties that camp stand still by the road (a fire, a bedroll); couriers, riders and the watch go on. Rain: the parties that shelter stand under the trees at the verge while it rains or snows and go on when it stops; in a storm, a blizzard or blowing sand (WeatherActs.shelter hard) every kind does but those with shelters_hard false.",
     "camp_from_h": 21.0,
     "camp_to_h": 5.0,
     "headway_cap_per_km": 18.0,
@@ -176,12 +176,6 @@
     "farmer": {
       "words": "farmer",
       "plural": "farmers",
-      "lantern": true,
-      "camp_h": [
-        19.0,
-        5.0
-      ],
-      "indoors": true,
       "speed_mps": 1.2,
       "people": [
         1,
@@ -369,7 +363,6 @@
         1
       ],
       "rides": true,
-      "lantern": true,
       "roads": {
         "arterial": 0.8,
         "lane": 0.4
@@ -388,7 +381,6 @@
     "hunter": {
       "words": "hunter",
       "plural": "hunters",
-      "lantern": true,
       "speed_mps": 1.4,
       "people": [
         1,
@@ -456,7 +448,6 @@
     "minstrel": {
       "words": "minstrel",
       "plural": "minstrels",
-      "lantern": true,
       "speed_mps": 1.1,
       "people": [
         1,
@@ -501,10 +492,6 @@
         "lane": 0.3
       },
       "camps": true,
-      "camp_h": [
-        19.0,
-        6.0
-      ],
       "shelters": true,
       "places": [
         "settlement",
@@ -559,7 +546,6 @@
     "levy": {
       "words": "levy marching to the muster",
       "plural": "levies",
-      "lantern": true,
       "speed_mps": 1.2,
       "people": [
         4,
@@ -584,11 +570,6 @@
       "walk_pose": "patrol",
       "walk_pose_all": true
     }
-  },
-  "load_words": {
-    "meat_fish": "salt fish",
-    "tools_weapons": "ironwork",
-    "luxury": "fine wares"
   },
   "chronicle": {
     "doc": "The Chronicle's own parties as real parties: an in-transit caravan whose origin or goal is the valley's settlement, and an army in the field, are put on the road whose outward bearing best matches theirs, at their true distance from the market cross (Chronicle x,z, 16 voxels per metre), when that distance lies on the road. Further off, they are not on these roads (and the fast-travel map shows them).",
@@ -780,9 +761,6 @@
   "talk": {
     "reach_m": 4.0,
     "halt_m": 3.0,
-    "halt_side_m": 1.2,
-    "aside_m": 1.0,
-    "aside_from_m": 14.0,
     "flee_radius_m": 70.0,
     "flee_speed_mps": 2.6,
     "flee_from": [
@@ -808,7 +786,6 @@
     "fact_to": "Bound for",
     "fact_state": "Now",
     "fact_count": "Their number",
-    "fact_load": "Their load",
     "state_words": {
       "moving": "on the road",
       "camp": "camped for the night",
@@ -882,14 +859,8 @@
       "Every town asks us which side we're for. We're for getting home.",
       "If you see banners, get off the road and let them by. We do."
     ],
-    "reply_greet": [
-      "\"And to you. We are bound for {to}, out of {from}.\"",
-      "\"Well met. We make for {to}, if the road is kind.\"",
-      "\"And yours. We left {from} behind us, and it is still a good way to {to}.\"",
-      "\"Good to hear a friendly word. It is a long road from {from}.\"",
-      "\"To {to}, and glad of anybody who only wants to talk.\""
-    ],
-    "reply_way": "\"This is {road}. Back that way lies {from}; on ahead, {to}, {dist} on.\"",
+    "reply_greet": "\"And to you. We are bound for {to}, out of {from}.\"",
+    "reply_way": "\"This is {road}. Back that way lies {from}; on ahead, {to}, some {dist} on.\"",
     "reply_news_none": "\"Nothing worth the telling. The road's been quiet.\"",
     "news_war": "\"There's fighting: {realm} against {enemy}. The roads empty when the levy's called.\"",
     "news_famine": "\"They're hungry in {place}. Families on the road with all they own.\"",
@@ -915,7 +886,7 @@
     },
     "distance_words": {
       "near": "a short walk",
-      "far": "some {km} km"
+      "far": "{km} km"
     },
     "count_one": "one"
   },

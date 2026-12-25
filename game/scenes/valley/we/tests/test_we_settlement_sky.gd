@@ -149,12 +149,9 @@ func _run() -> void:
 		# the Chronicle's plague on it (ValleySickness.take_in): three of those who are out lie sick
 		var ill := {}
 		var about := _out(sc.roster_at(10.0 * 60.0 + 30.0))
-		var hale := about.filter(func(k: String) -> bool: return not sc.agent(k).idle).size()      # who has work and could go on with it
 		for i in range(0, about.size(), 2):
-			var works: bool = not sc.agent(about[i]).idle
-			if ill.size() < 3 and not sc.agent(about[i]).on_duty and not (works and hale <= 1):      # in a hamlet of 19 one of them stays hale
+			if ill.size() < 3 and not sc.agent(about[i]).on_duty:
 				ill[about[i]] = 2000
-				hale -= int(works)
 		sc.ail(tw.idx, true, ill)
 		var morning := _out(sc.roster_at(10.0 * 60.0 + 30.0))
 		var noon := sc.roster_at(12.0 * 60.0 + 59.0)

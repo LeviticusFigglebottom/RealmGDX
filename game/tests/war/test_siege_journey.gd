@@ -1,7 +1,6 @@
 extends "res://tests/war/test_war_campaign_journey.gd"
 ## Cloud U (INBOX_U 2026-12-22 17:00 ET, 3): a siege somebody can stand in, from New Journey, by buttons, walking, the
 ## interact key and card clicks (the driver and its means are the war campaign's own).
-##   NEAR  the open country on: a war next door, the ride to the besieged town, the camp round it (test_siege_near.gd)
 ##   HOST  "Rule a Realm", the great crown: declare war on the weakest neighbour, the battle at home by news, "Fight on";
 ##         the host pitches its camp before their town and a card asks; ride there by the road; the siege lines' card; each
 ##         day one order (storm, the climb by the interact key, engines, the gates asked for) until the town is taken; it
@@ -19,8 +18,6 @@ func _run() -> void:
 	var only := _only()
 	if only == "" or only == "host":
 		await _journey_host()
-	if only == "near":
-		await _journey_near()
 	if only == "" or only == "town":
 		await _journey_town()
 	print("siege_journey: %d/%d checks pass" % [_checks - _fails, _checks])
@@ -112,56 +109,9 @@ func _swing_until_over(vb: ValleyBattle, t_end: int) -> void:
 			await _frames(8)
 
 
-## The open country on: a war on a neighbour who holds one of its towns, his own host before it, the ride there, the camp round that town.
-func _journey_near() -> void:
-	print("-- NEAR")
-	OS.set_environment("REALM_REGION", "1")
-	if not await _boot("siege_near", "great", WW.crown_where("", "great", WW.prey_next_door, 8, true)):
-		_ok("NEAR", "New Journey boots the valley", false)
-		return
-	if (await _declare("NEAR", false, true)).is_empty():
-		_ok("NEAR", "a neighbour holds a town of this country", false, "none in reach")
-		await _quit_journey()
-		return
-	await _flagon("sleep")
-	await _until_card("siege", 40)
-	_ok("NEAR", "the host stands before their town, and a card asks the ruler to come", _wc().card_kind() == "siege" and not _told("siege").is_empty(), _card_text().left(300))
-	var ride := await _click("ride:")
-	var town := int(ride.get_slice(":", 1))
-	for _i in 1800:
-		await _frames(1)
-		if int(v.session.active_settlement_id) == town and _vs().props != null and not v.world.is_held(v.player_actor):
-			break
-	_ok("NEAR", "the ride takes the player to the besieged town", town != 0 and int(v.session.active_settlement_id) == town and _vs().is_besieged(), "%s; at %d" % [ride, int(v.session.active_settlement_id)])
-	if town == 0 or _vs().props == null:
-		await _quit_journey()
-		return
-	var mid := _vs().middle()
-	_ok("NEAR", "the camp and the works stand round that town, and he is the besieger", mid.distance_to(ValleySiege.TOWN_ANCHOR) > 200.0 and _vs().camp_pos().distance_to(mid) < 200.0
-		and _vs().props.get_node_or_null(^"Works") != null and _vs().command.side(v.local_slot) == "host", "town at %s, camp at %s, he at %s" % [str(mid), str(_vs().camp_pos()), str(v.player_actor.global_position)])
-	await _close_cards()
-	await _walk(_vs().lines_pos() + _vs().dir() * 0.8, 0.0)
-	var t := ""
-	for _i in 240:
-		await _frames(1)
-		if _vs().near_lines():
-			await _press(&"interact")
-			await _frames(4)
-			t = _card_text()
-			break
-	_ok("NEAR", "at the lines he has the commander's card", t.contains("Our host") and t.contains("Behind the walls"), t.left(300))
-	await _quit_journey()
-
-
 func _journey_host() -> void:
 	print("-- HOST")
-	# The long war of a wide realm, as it was written: the battle at home, the runner, the envoy, days before the walls. The nearest neighbours of
-	# the open country give no battle and fall in a day (none of twenty worlds has it all), so this one is played without it; a siege one rides
-	# to in the open country is NEAR's.
-	OS.set_environment("REALM_REGION", "0")
-	var up := await _boot("siege_host")
-	OS.set_environment("REALM_REGION", "")
-	if not up:
+	if not await _boot("siege_host"):
 		_ok("HOST", "New Journey boots the valley", false)
 		return
 	var home := int(v.session.active_settlement_id)
@@ -180,7 +130,7 @@ func _journey_host() -> void:
 	var town := int(ride.get_slice(":", 1))
 	for _i in 600:
 		await _frames(1)
-		if int(v.session.active_settlement_id) == town and _vs().props != null and not v.world.is_held(v.player_actor):
+		if int(v.session.active_settlement_id) == town and _vs().props != null:
 			break
 	_ok("HOST", "the ride takes the player to the besieged town", town != 0 and int(v.session.active_settlement_id) == town, "%s; at %d" % [ride, int(v.session.active_settlement_id)])
 	if town == 0:
@@ -302,7 +252,7 @@ func _ringed() -> void:
 
 func _journey_town() -> void:
 	print("-- TOWN")
-	if not await _boot("siege_town", "beset", WW.crown_where("", "beset", WW.march_lose_and_siege, 4, true)):
+	if not await _boot("siege_town", "beset"):
 		_ok("TOWN", "New Journey boots the valley", false)
 		return
 	if not await _lose_a_battle("TOWN"):
@@ -315,8 +265,7 @@ func _journey_town() -> void:
 		await _day_and_night()
 		nights += 1
 		await _frames(10)
-	_ok("TOWN", "their host rings the player's own town", _vs().is_besieged() and _vs().command.side(v.local_slot) == "town", "after %d nights: %s; wars %d, day %d; what he was told: %s" % [nights, str(_vs().state().siege), int(_pol().get("wars", 0)), int(v.session.chronicle.call(&"get_tick")) / 1440,
-		str(_wc().log_lines.map(func(l: Dictionary) -> String: return "%s: %s" % [l.kind, String(l.text).left(160)])).right(900)])
+	_ok("TOWN", "their host rings the player's own town", _vs().is_besieged() and _vs().command.side(v.local_slot) == "town", "after %d nights: %s" % [nights, str(_vs().state().siege)])
 	if not _vs().is_besieged():
 		await _quit_journey()
 		return

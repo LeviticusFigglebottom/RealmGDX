@@ -429,7 +429,6 @@ GUIDE_KEY_ROWS = [
     (["steal"], "{0}", "Take what is not yours (in the Sunken Flagon)"),
     (["rest_wait"], "{0}", "Wait and let time pass"),
     (["call_horse"], "{0}", "Whistle for your horse"),
-    (["dig_tool"], "{0}", "Take out your spade or pick"), (["build_mode"], "{0}", "Build, with a mallet and a saw in your pack"),
     (WAR_BAND, "{0} {1} {2} {3}", "Shout to your war band, once you lead one: follow, hold, charge, fall back"),
     (["open_journal"], "{0}", "Journal"), (["open_inventory"], "{0}", "Inventory"), (["open_map"], "{0}", "Map"),
     (["open_market"], "{0}", "Market"), (["open_crafting"], "{0}", "Crafting"), (["open_chronicle"], "{0}", "Chronicle"),
@@ -471,7 +470,6 @@ GUIDE_PAD_ROWS = [
     (["lock_on_switch_right"], "{0}", "Lock on to the next foe to the right"),
     (["quick_load"], "{0}", "Load your quick save"), (["heavy_attack"], "{0}", "Heavy attack"),
     (["call_horse"], "{0}", "Whistle for your horse"), (["sit"], "{0}", "Sit down, stand up"),
-    (["dig_tool"], "{0}", "Take out your spade or pick"), (["build_mode"], "{0}", "Build"),
     (["steal"], "{0}", "Take what is not yours (in the Sunken Flagon)"),
     (["warband_follow"], "{0}", "War band: follow"), (["warband_hold"], "{0}", "War band: hold"),
     (["warband_charge"], "{0}", "War band: charge"), (["warband_fall_back"], "{0}", "War band: fall back"),
@@ -713,10 +711,8 @@ def test_how_to_play_settings_match_the_game() -> None:
     fixed = {a["id"] for a in actions if a.get("remappable") is False and a["group"] != "debug"}
     assert fixed == {"pause", "menu_confirm", "menu_back", "dialogue_close", "map_select_site", *TALK_PICKS}
     page = (REPO_ROOT / "game" / "ui" / "settings_controls_page.gd").read_text(encoding="utf-8")
-    table = json.loads((REPO_ROOT / "game" / "ui" / "strings" / "en_ui.json").read_text(encoding="utf-8"))["strings"]
-    shown = {table.get(k) for k in re.findall(r'"(settings\.[a-z0-9_.]+)"', page)}   # the page's words stand in the table
     for button in ("Add", "Clear", "Default", "Reset All"):
-        assert f'"{button}"' in words and button in shown, button
+        assert f'"{button}"' in words and f'"{button}"' in page, button
     for answer in ("Swap", "Replace", "Cancel"):
         assert answer in words and f'"{answer}"' in page, answer
 
@@ -749,7 +745,7 @@ def test_exported_exe_smoke_script_exists_and_clean() -> None:
         "MANIFEST.sha256",
         "--check-boot",
         "REALM_LAUNCHER_BOOT_CHECK",
-        "input=133/133",
+        "input=131/131",
         "prefs=46",
         "--quit-after",
         "valley",

@@ -21,7 +21,6 @@
    "title": "{house}", "body": "{keeper} wipes the wheel down and sets a bucket of water by it. The kiln ticks as it cools."},
   {"id": "ferry", "kinds": ["wharf", "inn", "tavern", "general_shop"], "opens": "ferry", "home_prop": "ferry_landing",
    "row": "Ask for the boat back over the water", "hint": "{keeper} knows when the ferryman puts out."},
-  {"id": "stray", "opens": "stray", "kinds": ["stable", "inn", "tavern", "general_shop"]},
   {"id": "counting", "kinds": ["bank", "money_changer", "town_hall", "general_shop", "inn"]},
   {"id": "healer", "home": "healer", "opens": "healer", "kinds": ["hospital", "apothecary", "alchemist", "temple", "bathhouse", "inn", "tavern", "general_shop", "stable", "smith", "mill"], "own": ["hospital"],
    "row": "Have your hurts seen to", "hint": "{keeper} looks after cuts and fevers here."},

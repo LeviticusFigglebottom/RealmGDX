@@ -36,40 +36,6 @@ const MIX_BUCKET_MIN := 30.0
 const MIX_CACHE_CAP := 6000
 
 static var _mix_cache: Dictionary = {}
-## Who set out on a stream, by everything it hangs on but the hour of asking: {"n0", "n1", "out": [[n, tau, kind], ...]}. It holds no
-## more than parties_on would draw again; forget() empties it with a journey.
-const SET_OUT_CAP := 400
-static var _set_out: Dictionary = {}
-
-
-static func forget() -> void:
-	_mix_cache.clear()
-	_set_out.clear()
-
-
-## Everyone who came onto stream `ent` with a number in [n0, n1], in that order. A party's coming hangs on its number, the seed, the
-## world's facts and the road's reports, never on the minute it is asked in: the next look draws only the numbers that are new.
-static func _who_set_out(key: String, n0: int, n1: int, draw: Callable) -> Array:
-	var row: Dictionary = _set_out.get(key, {})
-	if row.is_empty() or n0 < int(row["n0"]) or n1 < int(row["n1"]) or n0 > int(row["n1"]) + 1:
-		if _set_out.size() >= SET_OUT_CAP:
-			_set_out.clear()
-		row = {"n0": n0, "n1": n1, "out": draw.call(n0, n1)}
-		_set_out[key] = row
-		return row["out"]
-	var out: Array = row["out"]
-	if n1 > int(row["n1"]):
-		out.append_array(draw.call(int(row["n1"]) + 1, n1))
-		row["n1"] = n1
-	if n0 > int(row["n0"]):
-		var gone := 0
-		while gone < out.size() and int(out[gone][0]) < n0:
-			gone += 1
-		if gone > 0:
-			out = out.slice(gone)
-			row["out"] = out
-		row["n0"] = n0
-	return out
 
 
 ## A stable small integer for a road id (its streams' RNG entity).
@@ -108,12 +74,12 @@ static func lookback_min(d: Dictionary, road: Dictionary) -> float:
 
 
 ## Minutes of [a, b] that fall in the camp hours (every night).
-static func night_overlap(d: Dictionary, a: float, b: float, spec: Dictionary = {}) -> float:
+static func night_overlap(d: Dictionary, a: float, b: float) -> float:
 	if b <= a:
 		return 0.0
-	var ch := RoadLifeMix.camp_h(d, spec)
-	var from := ch.x * 60.0
-	var to := ch.y * 60.0
+	var t: Dictionary = d.get("time", {}) as Dictionary
+	var from := float(t.get("camp_from_h", 21.0)) * 60.0
+	var to := float(t.get("camp_to_h", 5.0)) * 60.0
 	var span := fposmod(to - from, 1440.0)
 	var out := 0.0
 	var day0 := int(floor(a / 1440.0)) - 1
@@ -127,19 +93,19 @@ static func night_overlap(d: Dictionary, a: float, b: float, spec: Dictionary = 
 
 ## Minutes a party that came onto the road at `t0` has walked by `t1`: less the nights (if it camps), the rain
 ## spells (if it shelters; not counted twice inside a night) and its halts.
-static func moving_min(d: Dictionary, t0: float, t1: float, camps: bool, shelters: bool, pauses: Array, halt: float, spec: Dictionary = {}) -> float:
+static func moving_min(d: Dictionary, t0: float, t1: float, camps: bool, shelters: bool, pauses: Array, halt: float) -> float:
 	if t1 <= t0:
 		return 0.0
 	var m := t1 - t0
 	if camps:
-		m -= night_overlap(d, t0, t1, spec)
+		m -= night_overlap(d, t0, t1)
 	if shelters:
 		for p_v: Variant in pauses:
 			var p: Array = p_v
 			var a := maxf(t0, float(p[0]))
 			var b := minf(t1, float(p[1]))
 			if b > a:
-				m -= (b - a) - (night_overlap(d, a, b, spec) if camps else 0.0)
+				m -= (b - a) - (night_overlap(d, a, b) if camps else 0.0)
 	return maxf(0.0, m - maxf(halt, 0.0))
 
 
@@ -201,41 +167,30 @@ static func parties_on(d: Dictionary, road: Dictionary, ctx: Dictionary) -> Arra
 		var fp := "%s|%d|%d|%s|%d|%d|%d" % [klass, tags.hash(), base.hash(), str(knob), int(ctx.get("market_every", 7)), int(ctx.get("market_offset", 6)), d.hash()]
 		for dir in 2:
 			var ent := key * 2 + dir
-			var draw := func(from: int, to: int) -> Array:
-				var came: Array = []
-				var last_ck := ""
-				var last_b := -0x7FFFFFFF
-				var last_dg := -1
-				var mix: Dictionary = {}
-				for n in range(from, to + 1):
-					var tau := (float(n) + 0.8 * (RealmRng.draw_f01(seed, ent, STREAM, n, SALT_JITTER) - 0.5)) * H
-					var bucket := int(floor(tau / MIX_BUCKET_MIN))
-					var dg := roundi(danger_at(d, danger_list, tau) * 20.0) if not danger_list.is_empty() else 0
-					if bucket != last_b or dg != last_dg:
-						last_b = bucket
-						last_dg = dg
-						last_ck = "%s|%d|%d|%d" % [fp, dir, bucket, dg]
-						mix = _mix_cache.get(last_ck, {})
-					if mix.is_empty():
-						var tb := (float(bucket) + 0.5) * MIX_BUCKET_MIN
-						var hour := fposmod(tb, 1440.0) / 60.0
-						var f := facts_at(d, base, ctx, tb)
-						var w := RoadLifeMix.weights(d, klass, hour, f, tags, dir)
-						var mpm := RoadLifeMix.mean_min_per_m(d, w)
-						var lam := (RoadLifeMix.per_km(d, klass, hour, f, knob) * 0.5) / 1000.0 / maxf(mpm, 0.000001) if mpm > 0.0 else 0.0
-						mix = {"w": w, "p": clampf(lam / lam_max, 0.0, 1.0)}
-						_mix_cache[last_ck] = mix
-					if RealmRng.draw_f01(seed, ent, STREAM, n, SALT_ACCEPT) >= float(mix["p"]):
-						continue
-					var kind := RoadLifeMix.pick(mix["w"] as Dictionary, RealmRng.draw_f01(seed, ent, STREAM, n, SALT_KIND))
-					if kind != "":
-						came.append([n, tau, kind])
-				return came
-			for c: Array in _who_set_out("%s|%d|%d|%s|%d" % [fp, seed, ent, str(H), danger_list.hash()], n0, n1, draw):
-				if float(c[1]) > T:
+			for n in range(n0, n1 + 1):
+				var tau := (float(n) + 0.8 * (RealmRng.draw_f01(seed, ent, STREAM, n, SALT_JITTER) - 0.5)) * H
+				if tau > T:
 					continue
-				var spec: Dictionary = ks[c[2]]
-				var p := _place(d, road, spec, String(c[2]), dir, int(c[0]), float(c[1]), T, seed, ent, pauses, halts, fled, rain_now, RoadLifeMix.in_camp_hours(d, fposmod(T, 1440.0) / 60.0, spec), hard_now)
+				var hour := fposmod(tau, 1440.0) / 60.0
+				var bucket := int(floor(tau / MIX_BUCKET_MIN))
+				var ck := "%s|%d|%d|%d" % [fp, dir, bucket, roundi(danger_at(d, danger_list, tau) * 20.0) if not danger_list.is_empty() else 0]
+				var mix: Dictionary = _mix_cache.get(ck, {})
+				if mix.is_empty():
+					var tb := (float(bucket) + 0.5) * MIX_BUCKET_MIN
+					hour = fposmod(tb, 1440.0) / 60.0
+					var f := facts_at(d, base, ctx, tb)
+					var w := RoadLifeMix.weights(d, klass, hour, f, tags, dir)
+					var mpm := RoadLifeMix.mean_min_per_m(d, w)
+					var lam := (RoadLifeMix.per_km(d, klass, hour, f, knob) * 0.5) / 1000.0 / maxf(mpm, 0.000001) if mpm > 0.0 else 0.0
+					mix = {"w": w, "p": clampf(lam / lam_max, 0.0, 1.0)}
+					_mix_cache[ck] = mix
+				if RealmRng.draw_f01(seed, ent, STREAM, n, SALT_ACCEPT) >= float(mix["p"]):
+					continue
+				var kind := RoadLifeMix.pick(mix["w"] as Dictionary, RealmRng.draw_f01(seed, ent, STREAM, n, SALT_KIND))
+				if kind == "":
+					continue
+				var spec: Dictionary = ks[kind]
+				var p := _place(d, road, spec, kind, dir, n, tau, T, seed, ent, pauses, halts, fled, rain_now, camp_now, hard_now)
 				if p.is_empty():
 					continue
 				var s := float(p["s"])
@@ -245,21 +200,11 @@ static func parties_on(d: Dictionary, road: Dictionary, ctx: Dictionary) -> Arra
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
 	for c_v: Variant in ctx.get("chronicle", []) as Array:
 		var c: Dictionary = (c_v as Dictionary).duplicate()
-		var held := float(halts.get(String(c.get("sid", "")), 0.0))
-		var on := maxf(0.0, T - float(c.get("t_at", T)) - held)
-		var whole := bool(c.get("whole", false))       # on a way of the country (RoadRoutes): it camps at night and walks the whole road
-		if whole:
-			on = moving_min(d, float(c.get("t_at", T)), T, true, false, pauses, held)
-		var cs := float(c.get("s_at", 0.0)) + float(c.get("heading", 1.0)) * RoadLifeMix.m_per_game_min(float(c.get("speed_mps", 1.0))) * on
-		if whole:
-			# On the crossroads itself it belongs to the road it goes on by, so it never stands there twice.
-			var last := cs >= len_m if float(c.get("heading", 1.0)) > 0.0 else cs <= 0.0
-			if cs < 0.0 or cs > len_m or last:
-				continue
-		elif cs < s0 or cs > s1:
+		var cs := float(c.get("s_at", 0.0)) + float(c.get("heading", 1.0)) * RoadLifeMix.m_per_game_min(float(c.get("speed_mps", 1.0))) * maxf(0.0, T - float(c.get("t_at", T)) - float(halts.get(String(c.get("sid", "")), 0.0)))
+		if cs < s0 or cs > s1:
 			continue
 		c["s"] = cs
-		c["state"] = "halt" if bool(halts.get(String(c.get("sid", "")) + ":now", false)) else ("camp" if camp_now else "moving")
+		c["state"] = "halt" if float(halts.get(String(c.get("sid", "")), 0.0)) > 0.0 and bool(c.get("halted_now", false)) else ("camp" if camp_now else "moving")
 		c["road"] = String(road.get("id", ""))
 		out.push_front(c)
 	# The hard bound: never more than cap_per_km on any km of the shown stretch (each km counted from the road's
@@ -293,9 +238,7 @@ static func _place(d: Dictionary, road: Dictionary, spec: Dictionary, kind: Stri
 		pauses = pauses.filter(func(x: Array) -> bool: return x.size() > 2 and bool(x[2]))
 		shelters = hard_now or not pauses.is_empty()
 		rain_now = hard_now
-	if camps and camp_now and bool(spec.get("indoors", false)):
-		return {}                                        # behind a door till morning; then it goes on from there
-	var a := moving_min(d, tau, T, camps, shelters, pauses, halt, spec)
+	var a := moving_min(d, tau, T, camps, shelters, pauses, halt)
 	var place := pick_place(road, spec, seed, ent, n)
 	var rt := bool(spec.get("round_trip", false))
 	var s := -1.0
@@ -339,8 +282,6 @@ static func _place(d: Dictionary, road: Dictionary, spec: Dictionary, kind: Stri
 		state = "camp"
 	elif shelters and rain_now:
 		state = "shelter"
-	if s < float(road.get("s0", 0.0)) or s > float(road.get("s1", len_m)):
-		return {}                                    # off the stretch that is shown: neither named nor counted
 	var outbound_leg := heading > 0.0
 	var inner := String(road.get("inner_words", ""))
 	var far := String(place.get("words", ""))
@@ -419,23 +360,11 @@ static func chronicle_on_road(d: Dictionary, road: Dictionary, cp: Dictionary, h
 	var bearing: Vector2 = road.get("bearing", Vector2.ZERO)
 	if dist > 1.0 and bearing != Vector2.ZERO and rel.normalized().dot(bearing) < float((d.get("chronicle", {}) as Dictionary).get("bearing_dot_min", 0.3)):
 		return {}
-	var out := chronicle_rec(d, cp, t_at, names)
-	out["road"] = String(road.get("id", ""))
-	out["s_at"] = dist
-	out["dist_m"] = dist
-	out["heading"] = -1.0 if int(cp.get("destination", cp.get("goal", 0))) == home_sid else 1.0
-	return out
-
-
-## What is the same of a Chronicle party wherever it is drawn: who they are, whence, whither and what they carry. {} for a kind
-## the roads do not show.
-static func chronicle_rec(d: Dictionary, cp: Dictionary, t_at: float, names: Dictionary) -> Dictionary:
-	var kind := String(cp.get("kind", ""))
-	var cd: Dictionary = (d.get("chronicle", {}) as Dictionary).get(kind, {}) as Dictionary
-	if cd.is_empty():
-		return {}
-	var from := String(names.get(int(cp.get("origin", cp.get("home", 0))), names.get(0, "")))
-	var to := String(names.get(int(cp.get("destination", cp.get("goal", 0))), names.get(0, "")))
+	var goal := int(cp.get("destination", cp.get("goal", 0)))
+	var origin := int(cp.get("origin", cp.get("home", 0)))
+	var heading := -1.0 if goal == home_sid else 1.0
+	var from := String(names.get(origin, names.get(0, "")))
+	var to := String(names.get(goal, names.get(0, "")))
 	var id := int(cp.get("id", 0))
 	var people_r: Array = cd.get("people", [2, 4]) as Array
 	var people := clampi(int(cp.get("troops", people_r[0])), int(people_r[0]), int(people_r[1]))
@@ -443,11 +372,8 @@ static func chronicle_rec(d: Dictionary, cp: Dictionary, t_at: float, names: Dic
 	var animals := 0
 	if not an.is_empty():
 		animals = int((an.get("count", [1, 1]) as Array)[0])
-	var out := {"id": -id, "sid": "c%d" % id, "kind": kind, "road": "", "s_at": 0.0, "t_at": t_at, "heading": 1.0,
-		"from": from, "to": to, "place_tag": "settlement", "dist_m": 0.0, "people": people, "names": names_of(int(cp.get("id", 1)), id, people),
+	return {"id": -id, "sid": "c%d" % id, "kind": kind, "road": String(road.get("id", "")), "s_at": dist, "t_at": t_at, "heading": heading,
+		"from": from, "to": to, "place_tag": "settlement", "dist_m": dist, "people": people, "names": names_of(int(cp.get("id", 1)), id, people),
 		"animals": animals, "species": String(an.get("species", "")), "outfit": String(an.get("outfit", "")), "dog": false, "rides": false,
 		"trades": bool(cd.get("trades", false)), "chronicle": true, "chronicle_id": id, "speed_mps": float(cd.get("speed_mps", 1.0)), "round_trip": false,
 		"role": String(cd.get("role", "merchant")), "prop": "", "teller": String(cd.get("teller", "traveller"))}
-	if kind == "army":
-		out["troops"] = int(cp.get("troops", people))   # as many as march; the road shows the head of the column
-	return out

@@ -5,8 +5,7 @@ extends SessionCardsModel
 ## through ValleySession.submit_sim_command, so every verb goes over the CommandBus with this slot's sequence and
 ## the one purse (ValleyPurse) is reconciled after it.
 ##
-##   property_cards()   deeds for sale (price against this slot's purse, standing needed; only a house with a door in the
-##                      walked town, ValleyHomes: the roll also names dwellings that stand nowhere) and this slot's own deeds
+##   property_cards()   deeds for sale (price against this slot's purse, standing needed) and this slot's own deeds
 ##                      (upkeep, arrears, hearth), each a card with a colour-blind-safe status.
 ##   council_cards()    each faction: this slot's rank and standing, the verbs it has unlocked, the open motions.
 ##   directive_cards()  the realm decrees (DirectiveDesk.options) with the refusal in the player's words.
@@ -38,7 +37,6 @@ func property_cards() -> Dictionary:
 	var pd := _deeds()
 	if pd == null:
 		return {"for_sale": sale, "owned": owned}
-	var homes := ValleyHomes.of(session)
 	var ids := pd.properties.keys()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(a) < int(b))
 	for id_v: Variant in ids:
@@ -63,7 +61,7 @@ func property_cards() -> Dictionary:
 			c["building_id"] = bid
 			c["actions"] = ["property_pay_upkeep", "set_hearth_home", "stash_deposit"]
 			owned.append(c)
-		elif int(p.get("owner_slot", -1)) < 0 and bool(p.get("available_for_sale", false)) and homes != null and not homes.house_by_bid(bid).is_empty():
+		elif int(p.get("owner_slot", -1)) < 0 and bool(p.get("available_for_sale", false)):
 			var price := int(p.get("deed_value", 0))
 			var pv := price_preview(price)
 			var lines2: Array = [String(pv["text"]), t("card.property.condition", {"condition": t("card.property.condition.%s" % String(p.get("condition", "new")))})]

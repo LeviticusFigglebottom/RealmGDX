@@ -202,6 +202,16 @@ static func _actor(ev: Dictionary, role: int) -> int:
 	return 0
 
 
+## `who` took coin to see nothing (a Bribe that was taken: its payload holds the coin): they neither act on it nor tell it.
+## (QA: the sergeant pocketed ten coppers and fined the player for the bribe next morning.) Whoever else saw it may.
+static func is_bought(ev: Dictionary, who: int) -> bool:
+	if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed") or E.DEED_KINDS[int(ev.deed_kind)] != &"Bribe":
+		return false
+	var pay: Variant = ev.get("payload", [])
+	return pay is Array and not (pay as Array).is_empty() and int((pay as Array)[0]) > 0 \
+		and (ev.get("actors", []) as Array).any(func(a: Array) -> bool: return int(a[0]) == who and int(a[1]) != E.R_AGENT and int(a[1]) != E.R_WITNESS)
+
+
 ## Tests only (test_life_silence, the planted faults): the mark is ignored by whoever tells; fear never ends.
 static var planted_mark_ignored := false
 static var planted_fear_forever := false
@@ -212,7 +222,7 @@ const FEAR_MAX_DAYS := 7
 ## `who` says nothing of crime `ev_id`: they took coin over it, or are still afraid to speak (PersonStore.silence).
 ## They neither tell it, nor act on it, nor stand up in court with it; what they know they still know.
 static func keeps_quiet(s: Object, who: int, ev_id: int) -> bool:
-	if Judge.took_bribe(s, who, s.events.get(ev_id, {})):
+	if is_bought(s.events.get(ev_id, {}), who):
 		return true
 	if planted_mark_ignored:
 		return false
@@ -228,7 +238,7 @@ static func fear_days(traits: Array) -> int:
 static func _is_crime_event(ev: Dictionary, s: Object = null) -> bool:
 	if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed"):
 		return false
-	if not Judge.is_crime(E.DEED_KINDS[int(ev.deed_kind)], s.token(int(ev.get("subkind", 0))) if is_instance_valid(s) else &""):
+	if not Judge.is_crime(E.DEED_KINDS[int(ev.deed_kind)]):
 		return false
 	# A blow against an outlaw is no crime: nobody reports it and the watch does not act on it.
 	if is_instance_valid(s):
@@ -567,7 +577,7 @@ static func apply_deed(s: Object, d: Dictionary) -> void:
 			s.silence(victim, int(q), 0 if kname == &"Bribe" else int(s.tick) + fear_days(s.persons[victim].traits) * 1440)
 		if kname == &"Threaten" and not about.is_empty():
 			s.silence(victim, ev_id, int(s.tick) + fear_days(s.persons[victim].traits) * 1440)   # nor of the threat itself
-	if agent != 0 and s.is_player(agent) and Judge.is_crime(kname, StringName(d.get("subkind", ""))) and witnesses.size() > 0:
+	if agent != 0 and s.is_player(agent) and Judge.is_crime(kname) and witnesses.size() > 0:
 		s.persons[agent].infamy = int(s.persons[agent].infamy) + mag / 4
 		s._touch("persons", agent)
 	if agent != 0 and s.is_player(agent) and kname in [&"Rescue", &"Heal", &"Gift", &"Extinguish"] and witnesses.size() > 0:

@@ -13,7 +13,6 @@ extends RefCounted
 ## same rule the journey is begun with, the country's by its plan. The plan takes seconds, so the page asks with `wait` false: it is made
 ## in the background, `arrived` says when, and until then nothing is said of those places.
 
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
 signal arrived                         # the plan asked for with `wait` false is made
 
 const LandOf := preload("res://world/region/land_of.gd")
@@ -36,8 +35,6 @@ var _world := ""                       # the world `_hams` is the plan of
 var _hams: Variant = null              # its hamlets; null: not made yet
 var _asked := ""                       # the world being planned in the background
 var _tasks: Array[int] = []            # the plans being made
-var _rows_of := ""                     # the world last planned, and the settlements' numbers it was planned from
-var _rows: Array = []
 var _home_land := ""
 var _climate := "temperate"
 
@@ -104,7 +101,7 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 			# The kind by the settlement's tier now (a hamlet that grew is a village when the journey jumps in later).
 			var kinds: Array = c.get("kind_by_tier", [])
 			var tier := int(hd.get("tier", (by_id[sid] as Dictionary).get("tier", -1)))
-			var kind := String(kinds[clampi(tier, 0, kinds.size() - 1)]) if tier >= 0 and not kinds.is_empty() else String(c.get("kind", ScreenWords.w("new_game.village")))
+			var kind := String(kinds[clampi(tier, 0, kinds.size() - 1)]) if tier >= 0 and not kinds.is_empty() else String(c.get("kind", "Village"))
 			var line := String(c.get("line", "%s"))
 			line = line % [kind.to_lower(), biome.replace("_", " ")] if line.count("%s") == 2 else line % biome.replace("_", " ")
 			out.append({"place": String(hd.get("id", "")), "settlement_id": sid, "name": String((by_id[sid] as Dictionary).get("name", "")),
@@ -126,16 +123,15 @@ func _plan(world: String, settlements: Array, world_seed: int, home_id: int, ove
 		_take(world, [])
 		return true
 	var script := load(REGION_SCRIPT) as GDScript
-	_rows_of = "%d|%d" % [world_seed, home_id]
-	_rows = settlements.duplicate(true)
 	if wait:
-		_take(world, _of(script.call(&"make_plan", world_seed, settlements, home_id, overrides, _home_land, RegionSwitch.for_new())))
+		_take(world, _of(script.call(&"make_plan", world_seed, settlements, home_id, overrides, _home_land)))
 		return true
 	_hams = null
 	if _asked == world:
 		return false
 	_asked = world
-	_tasks.append(WorkerThreadPool.add_task(_work.bind(script, [world_seed, settlements.duplicate(true), home_id, overrides.duplicate(true), _home_land, RegionSwitch.for_new()], world, weakref(self)), false, "start places"))      # l10n: ok (the name of a worker's task)
+	var job := _work.bind(script, [world_seed, settlements.duplicate(true), home_id, overrides.duplicate(true), _home_land], world, weakref(self))
+	_tasks.append(WorkerThreadPool.add_task(job, false, "start places"))
 	return false
 
 
@@ -168,12 +164,6 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for id: int in _tasks:
 			WorkerThreadPool.wait_for_task_completion(id)
-
-
-## The numbers the country of this world and home was planned from here, [] when it was not: the journey is laid from the same (weeks go
-## by before it opens, people are born, and it would be another plan than the one he chose his place on).
-func rows_for(world_seed: int, home_id: int) -> Array:
-	return _rows if _rows_of == "%d|%d" % [world_seed, home_id] else []
 
 
 func _take(world: String, hams: Array) -> void:

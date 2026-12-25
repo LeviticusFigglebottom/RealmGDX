@@ -121,7 +121,8 @@ func _run() -> void:
 		"the house is bought at its door; five grain are carried", "owner=%d grain=%d" % [homes.owner_of(bid), led.goods_count(slot, "grain")])
 
 	# CH2: three grain into the chest by the card.
-	await LJ.at_home(self, v, east, "chest")
+	await _use(v)
+	await _card(v, "home_chest")
 	var ids := LJ.card_ids(v)
 	var kg0 := _load(led, slot)
 	for _i in 3:
@@ -147,6 +148,7 @@ func _run() -> void:
 		"10 leave the purse into the chest; the deed's stash Dictionary holds nothing",
 		"purse %d -> %d chest=%d stash=%s" % [p3, homes.purse_of(slot), led.goods_count(slot, PropertyDeeds.STASH_COIN_ID, cid), str(raw_stash)])
 	await _card(v, "chest_back")
+	await _card(v, "home_leave")
 
 	# CH4: a unique item.
 	var item_id := 0
@@ -178,9 +180,10 @@ func _run() -> void:
 
 	# CH6: sleep, F5 / F9.
 	await _wait_for_night(v)
+	await _go_door(v, east)
+	await _use(v)
 	var t0 := int(v.session.chronicle.get_tick())
-	await LJ.at_home(self, v, east, "bed")
-	await _frames(2)
+	await _card(v, "home_rest")
 	var slept := int(v.session.chronicle.get_tick()) > t0
 	await LJ.press(self, v, &"quick_save")
 	await _frames(3)
@@ -197,7 +200,9 @@ func _run() -> void:
 			led.goods_count(slot, PropertyDeeds.STASH_COIN_ID, cid), led.goods_count(slot, "grain"), str(led.is_away(slot, item_id))])
 
 	# CH7: take them out again.
-	await LJ.at_home(self, v, east, "chest")
+	await _go_door(v, east)
+	await _use(v)
+	await _card(v, "home_chest")
 	var p7 := homes.purse_of(slot)
 	for _i in 3:
 		await _card(v, "chest_take:grain")
@@ -209,6 +214,7 @@ func _run() -> void:
 		"taken out by the card: five grain carried, the money back in the purse, the item carried, the chest empty",
 		"grain=%d purse %d -> %d chest=%s" % [led.goods_count(slot, "grain"), p7, homes.purse_of(slot), str(homes.stash_of(slot, bid))])
 	await _card(v, "chest_back")
+	await _card(v, "home_leave")
 
 	# CH8: an old save's stash.
 	var sd := book.to_slot_save_dict(slot)

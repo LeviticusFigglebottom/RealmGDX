@@ -19,9 +19,7 @@ extends SceneTree
 ##   ASQ  planted: the elbow thrown forward (the pose of the first repair) fails AS7
 ##   ASR  planted: the crossbow turned by its grip instead of its groove is far off
 ##   ASP  planted: the pose of the published build (RigAim off) is far off with the lens up
-##   godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_shot_as_drawn.gd
-## (a tick a frame, as the others here: on a machine under load several ticks fell into one frame, the lens went in leaps, and now one
-## row was red and now another)
+##   godot --headless --path game --script res://scenes/valley/tests/test_shot_as_drawn.gd
 
 const OFF := 3.0              # degrees
 const TURN_S := 0.45
@@ -153,9 +151,6 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 		way_was = way
 		if d == Vector3.ZERO or a.fsm.state != ActionFSM.State.WINDUP or a.anim.bow_draw_weight <= 0.0 or (bolt and i < RAISED):
 			continue
-		if last != Vector3.ZERO and a.anim.bow_draw_weight > 0.98:      # (the lens stands still in these rows: whatever the arrow turns is the mark's leap)
-			r.step = maxf(float(r.get("step", 0.0)), rad_to_deg(last.angle_to(d)))
-			r.leap = maxf(float(r.get("leap", 0.0)), rad_to_deg(before.angle_to(way)))
 		last = d
 		var off := rad_to_deg(minf(d.angle_to(way), d.angle_to(before)))      # (the body was posed on the way of the tick before)
 		if swung:
@@ -249,13 +244,11 @@ func _on_foot() -> void:
 			_ok("AS5", float(r.cant) <= 25.0 and float(r.eyes) <= 14.0, "standing, %s: the limbs lean %.0f degrees, his eyes are %.0f off the mark" % [p[0], r.cant, r.eyes])
 	pitch = 0.0
 	for w: Array in [["ahead", &"move_forward"], ["to his left", &"move_left"], ["to his right", &"move_right"], ["back", &"move_back"]]:
-		await _lane(Vector3({&"move_left": -1.0, &"move_right": 1.0}.get(w[1], 0.0), 0.0, {&"move_forward": -1.0, &"move_back": 1.0}.get(w[1], 0.0)))
 		Input.action_press(w[1])
 		await _go(20)
 		var r := await _shoot(66)
 		Input.action_release(w[1])
 		_bow_row("AS2", "walking %s" % w[0], r)
-	await _trunks()
 	a.command(&"crouch", {"on": true})
 	await _go(20)
 	_bow_row("AS2", "crouched", await _shoot(60))
@@ -477,73 +470,6 @@ func _casts() -> void:
 
 
 ## Open, level ground outside the town, where nobody walks through the crosshair (they do in the market, and the mark leaps).
-## Past three trunks at full draw, the lens held still: as an edge crosses the crosshair the mark leaps by degrees, and the bow is
-## swung over to it, not thrown. Let go at any moment of it, the arrow leaves along the string.
-const TRUNK_STEP := 1.6                # degrees a frame: a degree of the swing, and the walk
-func _trunks() -> void:
-	await _lane(Vector3.RIGHT)
-	var home := a.global_position
-	var stood: Array[Node] = []
-	var b := Basis(Vector3.UP, yaw)
-	for k in 3:
-		var trunk := StaticBody3D.new()
-		var sh := CollisionShape3D.new()
-		var cyl := CylinderShape3D.new()
-		cyl.radius = 0.3
-		cyl.height = 9.0
-		sh.shape = cyl
-		trunk.add_child(sh)
-		root.add_child(trunk)
-		trunk.global_position = home + b * Vector3(1.9 + 1.1 * k, 0.0, -4.0 - 1.5 * k)
-		stood.append(trunk)
-	for hold: int in [100, 118, 136, 154, 172]:
-		var r := await _past(home, hold)
-		_ok("AS9", float(r.get("leap", 0.0)) > OFF and float(r.get("step", 99.0)) <= TRUNK_STEP and float(r.loose) >= 0.0 and float(r.loose) <= OFF + 0.5,
-			"past three trunks, let go after %d ticks: the mark leaps by %.1f degrees, the arrow turns by at most %.1f in a frame, %.1f off at the loose" % [hold, r.get("leap", 0.0), r.get("step", 99.0), r.loose])
-	RigActor.aim_leaps = true
-	var old := await _past(home, 172)
-	RigActor.aim_leaps = false
-	_ok("ASL", float(old.get("step", 0.0)) > TRUNK_STEP * 1.5, "planted, as it was: %.1f degrees in one frame" % old.get("step", 0.0))
-	for t: Node in stood:
-		t.queue_free()
-	lv.world.teleport_player(a, home + Vector3.UP * 0.05)
-	await _go(30)
-
-
-func _past(home: Vector3, hold: int) -> Dictionary:
-	lv.world.teleport_player(a, home + Vector3.UP * 0.05)
-	await _go(40)
-	Input.action_press(&"move_right")
-	var r := await _shoot(hold)
-	Input.action_release(&"move_right")
-	return r
-
-
-## A lane to shoot along while he walks `way` (as the lens sees it): he turns to where what lies under the crosshair stays the longest
-## way off, or changes its distance least, over the five metres he goes. Past the edge of a near trunk the mark leaps from it into the
-## field, the shot's way with it by up to 8 degrees, and once in some runs that fell into the very tick of the loose.
-func _lane(way: Vector3) -> void:
-	var space := a.get_world_3d().direct_space_state
-	var best := INF
-	var to := yaw
-	for k in 48:
-		var b := Basis(Vector3.UP, yaw + TAU * k / 48.0)
-		var worst := 0.0
-		var was := INF
-		for i in 26:
-			var eye := a.global_position + Vector3.UP * 1.62 + b * (way * 0.2 * i + Vector3(0.8, 0.0, 0.0))
-			var ap := AimSolver.aim_point(space, eye, b * Vector3.FORWARD, lv.call(&"_player_shot_exclude"), a.global_position + Vector3.UP * 1.2)
-			var off := rad_to_deg(atan(0.8 / maxf(float(ap["distance"]), 0.5)))
-			worst = maxf(worst, off * 0.2 + (absf(off - was) if was != INF else 0.0))
-			was = off
-		if worst < best:
-			best = worst
-			to = yaw + TAU * k / 48.0
-	yaw = to
-	print("  a lane: the mark leaps by %.1f degrees at most along it" % best)
-	await _go(50)
-
-
 func _open() -> void:
 	var from := a.global_position
 	var spots: Array = []

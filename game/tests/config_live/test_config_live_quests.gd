@@ -11,8 +11,7 @@ const U := preload("res://people/tests/t_util.gd")
 const DAYS := 14
 ## A moot (someone else settles the trouble) can only happen when a deadline runs out, so quests.moot_enabled is
 ## watched over a longer stretch: the first fortnight's deadlines all fell on draws that would have failed anyway.
-## A complication is a chance at each trouble, and a fortnight brings only half a dozen of them: it gets the same.
-const LONG_DAYS := {"quests.moot_enabled": 40, "quests.complication_rate": 40}
+const LONG_DAYS := {"quests.moot_enabled": 40}
 
 const CASES := {
 	"quests.density": 3.0,

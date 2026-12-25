@@ -19,8 +19,8 @@ extends SceneTree
 ##   L7  SAVE    quick save and load keep Wilimere's dearth (the next unit's price).
 ## Since QA audit 2 #2 a player has trips only with the country on, where Wilimere has its own ground and stalls
 ## (test_w_fix_trade_live T7 trades there as he does). This run keeps to the two boards and the bound, which are the same
-## ledgers either way, on the ground built anew (ValleyRoadTravel.rebuild_trips). The run between the country's own
-## towns, at their own stalls, is test_w_country_run_live.
+## ledgers either way, on the ground built anew (ValleyRoadTravel.rebuild_trips). NOT proved here: the run on the country's
+## own stalls (for lane W).
 ##   godot --headless --path game --script res://tests/w_travel/test_w_fix_luxury_live.gd
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -37,7 +37,6 @@ var _clock: Array = []        # each trip: what the waystone said, the visible m
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
-	OS.set_environment("REALM_REGION", "0")      # the old ground, whatever a new journey gets: see the head
 	_run.call_deferred()
 
 

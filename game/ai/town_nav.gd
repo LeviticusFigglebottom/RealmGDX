@@ -200,14 +200,8 @@ func is_clear(a: Vector2, c: Vector2, ignore_a: int = -1, ignore_b: int = -1) ->
 
 
 ## Waypoints from `from` to `to` (the last one is `to`). Always returns at least [to]: if no route is found the walker
-## goes straight, which is what the valley did before. Bent round what a player built or dug (lane DG, HandBars).
-func find_path(from: Vector2, to: Vector2, hands := true) -> PackedVector2Array:
-	return HandBars.bend(plain_path(from, to), from, hands)
-
-
-## The same without the player's walls: for whoever hands it to a PathWalk, which goes round them itself and asks again
-## when one comes down (it must know where the way was going before it was bent).
-func plain_path(from: Vector2, to: Vector2) -> PackedVector2Array:
+## goes straight, which is what the valley did before.
+func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var start := from
 	var goal := to
@@ -263,8 +257,7 @@ func plain_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 			continue
 		closed[cur] = 1
 		expanded += 1
-		var on: Variant = _sees(cur - 2) if cur >= 2 and is_warm() else n       # the corners it sees, else every one, in the same order
-		for j: int in on:
+		for j in n:
 			if closed[j] == 1 or j == cur:
 				continue
 			var step := nodes[cur].distance_to(nodes[j])
@@ -279,10 +272,9 @@ func plain_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 					continue
 			elif not is_clear(nodes[cur], nodes[j]):
 				continue
-			if is_inf(g[j]):
-				open.append(j)          # once: it is weighed by its g as it is when looked at, and a second entry was only ever passed over
 			g[j] = ng
 			came[j] = cur
+			open.append(j)
 	out.append_array(pre)
 	if found:
 		var chain: Array[int] = []
@@ -297,20 +289,6 @@ func plain_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 		out.append(goal)
 	out.append_array(post)
 	return _dedupe(out)
-
-
-var _seen_from := {}                     # corner -> the nodes of find_path worth a look from it: the goal, and the corners in its sight
-
-
-func _sees(i: int) -> PackedInt32Array:
-	if not _seen_from.has(i):
-		var m := _open.size()
-		var out := PackedInt32Array([0, 1])
-		for k in m:
-			if _vis[i * m + k] == 1:
-				out.append(k + 2)
-		_seen_from[i] = out
-	return _seen_from[i]
 
 
 ## Asks the pairs of corners nobody has asked yet, for about `budget_us`. Called every frame until it says false: the
@@ -339,7 +317,6 @@ func _open_corners() -> void:
 	_vis.resize(_open.size() * _open.size())
 	_open_ok = true
 	_warm_i = 0
-	_seen_from.clear()
 
 
 static func _dedupe(pts: PackedVector2Array) -> PackedVector2Array:

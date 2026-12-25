@@ -346,10 +346,7 @@ func _road() -> void:
 	var land := ValleyLand.of(h)
 	var s := h.session
 	var sid := land.upland.town()
-	if RegionSwitch.of(s.country_rev):          # in the open country that town is one of the Chronicle's own, by its own name
-		_ok("NAME", "in the open country the carts' town keeps its own name", sid != 0 and s.settlement_name(sid) != "" and s.settlement_name(sid) != "Halungard", s.settlement_name(sid))
-	else:
-		_ok("NAME", "the carts' town and the signpost's bear it in a real roster, and the Chronicle's own words are told so", sid != 0 and s.settlement_name(sid) == "Halungard" and s.recorded_name(sid) != "Halungard" and ChronicleFormat.tell_twin("A cart for %s." % s.recorded_name(sid)) == "A cart for Halungard.", "%s is %s" % [s.recorded_name(sid), s.settlement_name(sid)])
+	_ok("NAME", "the carts' town and the signpost's bear it in a real roster, and the Chronicle's own words are told so", sid != 0 and s.settlement_name(sid) == "Halungard" and s.recorded_name(sid) != "Halungard" and ChronicleFormat.tell_twin("A cart for %s." % s.recorded_name(sid)) == "A cart for Halungard.", "%s is %s" % [s.recorded_name(sid), s.settlement_name(sid)])
 	s.surfaces.credit_coin(0, 600 - s.surfaces.coin_of(0))
 	land._give(0, &"grain", 5)
 	land._ensure_slot(0)

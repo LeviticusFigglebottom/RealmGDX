@@ -220,8 +220,7 @@ func _run() -> void:
 	mk.from_dict(slot, kept_map)
 
 	v.local_slot = slot + 1
-	# Order G025: the stall also has the other side's book of these years; this gate is about the map's row alone.
-	var theirs := ValleyRumours.stall_choices(v).filter(func(r: Dictionary) -> bool: return String(r["id"]) != "rumours:" + ValleyRumours.OTHER_BOOK)
+	var theirs := ValleyRumours.stall_choices(v)
 	v.local_slot = slot
 	_gate("MS5", theirs.size() == 1 and String((theirs[0] as Dictionary)["id"]) == ROW, "another player's slot is still offered its own", str(theirs))
 	await _end(j)

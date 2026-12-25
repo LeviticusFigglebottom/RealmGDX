@@ -22,7 +22,6 @@ extends Node3D
 
 const NODE_NAME := "ValleyFamily"
 const DOC := "valley_family"
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
 const TICK_S := 0.25
 ## The first hour's name for each thing the key reaches here (ValleyFirstHour.may_meet: one new system at a time).
@@ -258,6 +257,8 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	var a := _actor(_slot())
 	if a != null and not a.died.is_connected(_on_player_died):
 		a.died.connect(_on_player_died)
+	if a != null and not a.downed.is_connected(_on_player_downed):
+		a.downed.connect(_on_player_downed)
 
 
 static func _off(door: Vector3, out: Vector3, side: Vector3, o: Variant) -> Vector3:
@@ -360,7 +361,7 @@ func _physics_process(dt: float) -> void:
 		_death_pending += dt
 		if _death_pending >= 2.7:   # after LivingValley's own 2.5 s get-up, so the heir stands whole at home
 			_death_pending = -1.0
-			succeed_on_death(slot)
+			_succeed_on_death(slot)
 	_accum += dt
 	if _accum < TICK_S:
 		return
@@ -393,7 +394,7 @@ func on_new_day(slot: int, d: int) -> void:
 	var need := int(ch.get("first_after_days", 2)) if kids.is_empty() else int(ch.get("every_days", 3))
 	if d - last < need:
 		return
-	var names: Array = ch.get("names", [ScreenWords.w("valley.family.wren")])
+	var names: Array = ch.get("names", ["Wren"])
 	var seq := int(st.get("next_child_seq", 1))
 	var gen := int(st.get("generation", 1))
 	var idx := RealmRng.draw_int_range(_seed(), RealmRng.hash_string("family_child:%d" % slot), RealmRng.STREAM_DEM_BIRTH, gen * 100 + seq, 0, 0, names.size() - 1)
@@ -458,7 +459,7 @@ func home_label(slot: int) -> String:
 	if hm != null and hm.has_method(&"house_ready") and bool(hm.call(&"house_ready", slot)):
 		if hm.has_method(&"house_label") and String(hm.call(&"house_label", slot)) != "":
 			return String(hm.call(&"house_label", slot))  # lane N weave: the house by its plan ("your cottage")
-		return String(sec("home").get("house_label", ScreenWords.w("valley.family.your_house")))
+		return String(sec("home").get("house_label", "your house"))
 	return String(sec("home").get("label", "home"))
 
 
@@ -544,19 +545,7 @@ func is_kin(slot: int, npc: int) -> bool:
 		var other := int(r.get("to", r.get("id", 0)))
 		if (int(r.get("bonds", 0)) & E.B_KIN) != 0 and other != 0 and (int(store.call(&"bonds", npc, other)) & E.B_KIN) != 0:
 			return true
-	# By the family record too: whoever was wed to any who had this road before, and whoever is of the slot's own house.
-	if _npc_key(npc).begins_with("family_%d_" % slot):
-		return true
-	for h_v: Variant in (state(slot).get("lineage_history", []) as Array):
-		if int((h_v as Dictionary).get("spouse_id", 0)) == npc:
-			return true
-	var people: Dictionary = store.get(&"persons")
-	var them: Dictionary = people.get(npc, {})
-	var mine := int((people.get(pid, {}) as Dictionary).get("parent", 0))
-	if int(them.get("parent", 0)) == pid or mine == npc or (mine != 0 and int(them.get("parent", 0)) == mine):
-		return true
-	# A journey saved after a succession, before the record kept the spouse: still written as this Person's, who has none.
-	return int(state(slot).get("generation", 1)) > 1 and (state(slot).get("spouse", {}) as Dictionary).is_empty() and int(them.get("spouse", 0)) == pid
+	return false
 
 
 ## The child who would take up the road now: the named heir when grown, else the eldest who is; {} when none is.
@@ -580,7 +569,7 @@ func is_grown(c: Dictionary) -> bool:
 	return planted_any_age or day() - int(c.get("born_day", -999999)) >= int(sec("children").get("grown_after_days", 20))
 
 
-## Whether `npc` may be courted by `slot`: {"ok", "why"}. No kin (is_kin), grown, not wed to another, not set against the player,
+## Whether `npc` may be courted by `slot`: {"ok", "why"}. Grown, not wed to another, not set against the player,
 ## and the player not already wed.
 func court_status(slot: int, npc: int) -> Dictionary:
 	var store: Object = _store()
@@ -589,12 +578,12 @@ func court_status(slot: int, npc: int) -> Dictionary:
 		return {"ok": false, "why": "none"}
 	if not (state(slot).get("spouse", {}) as Dictionary).is_empty():
 		return {"ok": false, "why": "wed"}
-	if is_kin(slot, npc):
-		return {"ok": false, "why": "kin"}
 	var c: Dictionary = sec("court")
 	var key := _npc_key(npc)
 	if key in (c.get("skip_keys", []) as Array) or key.begins_with("family_"):
 		return {"ok": false, "why": "skip"}
+	if is_kin(slot, npc):
+		return {"ok": false, "why": "kin"}
 	var p: Dictionary = store.call(&"person", npc)
 	if p.is_empty() or not (String(p.get("age_band", "adult")) in (c.get("ages", ["adult"]) as Array)):
 		return {"ok": false, "why": "age"}
@@ -743,7 +732,7 @@ func _court_menu(slot: int, npc: int) -> Array:
 	if not s.is_empty() and int(s.get("approval", 0)) >= int(sec("court").get("propose_at", 80)) and int(s.get("betrothed_day", -1)) < 0:
 		m.append({"id": "family:propose", "label": word("court_propose") % first})
 	m.append({"id": "family:back", "label": word("court_back")})
-	m.append({"id": "farewell", "label": ScreenWords.w("valley.family.farewell")})
+	m.append({"id": "farewell", "label": "Farewell"})
 	return m
 
 
@@ -758,7 +747,7 @@ func _household_menu(slot: int) -> Array:
 	if not h.is_empty() and is_grown(h):
 		m.append({"id": "family:retire", "label": word("household_retire") % String(h["given_name"])})
 	m.append({"id": "family:back", "label": word("court_back")})
-	m.append({"id": "farewell", "label": ScreenWords.w("valley.family.farewell")})
+	m.append({"id": "farewell", "label": "Farewell"})
 	return m
 
 
@@ -810,16 +799,16 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 			return _resp(talk, npc, [word("retire_small") % String(h["given_name"])], _household_menu(slot))
 		var line := word("retire_line") % String(h["given_name"])
 		var res := hand_on(slot, "retirement")
-		var out := _resp(talk, npc, [line], [{"id": "farewell", "label": ScreenWords.w("valley.family.farewell")}], "succeeded" if bool(res.get("ok", false)) else "")
+		var out := _resp(talk, npc, [line], [{"id": "farewell", "label": "Farewell"}], "succeeded" if bool(res.get("ok", false)) else "")
 		return out
 	# courting
 	var cs := court_status(slot, npc)
 	if not bool(cs["ok"]) and not is_spouse(slot, npc):
-		return _resp(talk, npc, [word("refuse_cold")], [{"id": "family:back", "label": word("court_back")}, {"id": "farewell", "label": ScreenWords.w("valley.family.farewell")}])
+		return _resp(talk, npc, [word("refuse_cold")], [{"id": "family:back", "label": word("court_back")}, {"id": "farewell", "label": "Farewell"}])
 	var key := _npc_key(npc)
 	if not_looking(key):
 		last_result = {"ok": false, "error": "not_looking"}
-		return _resp(talk, npc, [word("refuse_not_looking")], [{"id": "family:back", "label": word("court_back")}, {"id": "farewell", "label": ScreenWords.w("valley.family.farewell")}], "refused")
+		return _resp(talk, npc, [word("refuse_not_looking")], [{"id": "family:back", "label": word("court_back")}, {"id": "farewell", "label": "Farewell"}], "refused")
 	if arg == "court":
 		_ensure_suitor(slot, npc)
 		return _resp(talk, npc, [], _court_menu(slot, npc))
@@ -1004,8 +993,6 @@ func hand_on(slot: int, cause: String) -> Dictionary:
 				store.call(&"set_rel", int(pair[0]), int(pair[1]), int(old.get("opinion", 0)), int(old.get("familiarity", 0)),
 					(int(old.get("bonds", 0)) & ~E.B_SPOUSE) | E.B_KIN)
 			(store.get(&"persons") as Dictionary)[other]["spouse"] = 0 if cause == "permadeath" else parent_id
-			if cause != "permadeath":
-				prow["spouse"] = other
 			store.call(&"_touch", "persons", other)
 		store.call(&"_touch", "persons", pid)
 	_tell_chronicle(slot, heir_full if heir_full.to_utf8_buffer().size() <= 24 else String(st.get("given_name", "")), cause == "permadeath")
@@ -1040,9 +1027,19 @@ func _on_player_died() -> void:
 		_death_pending = 0.0
 
 
-## Death with an heir: the heir takes up the road at home (the Flagon's door), on their feet. Under combat.permadeath every
-## fall comes here from the valley's one defeat path (ValleyJourneysEnd); without it the hero gets up as before.
-func succeed_on_death(slot: int) -> void:
+## combat.permadeath (an ironman journey): "death ends the character". The valley's hero is downed rather than killed
+## (RigActor reads the combat defaults), so under permadeath a fall with a grown heir to follow is that death; without
+## one, or without permadeath, the hero gets up as before.
+func _on_player_downed(_info: Variant = null) -> void:
+	var s := _session()
+	if s == null or s.game_session == null or not AutosaveManager.is_ironman_session(s.game_session):
+		return
+	if not grown_heir(_slot()).is_empty():
+		_death_pending = 0.0
+
+
+## Death with an heir: the heir takes up the road at home (the Flagon's door), on their feet.
+func _succeed_on_death(slot: int) -> void:
 	var r := hand_on(slot, "permadeath")
 	if not bool(r.get("ok", false)):
 		return
@@ -1200,24 +1197,7 @@ func interact_target(slot: int) -> Dictionary:
 		return {}
 	if String(t.get("kind", "")) == "pet" and not ValleyKeyGate.planted_off and _standing_use():
 		return {}
-	if String(t.get("kind", "")) in ["pet", "stray"] and not planted_hound_first and _waited_for():
-		return {}
 	return t
-
-
-## Those who stand there for his sake: whom he is to meet, and who comes to tell him something.
-const WAITERS: Array[String] = ["pleas", "stories", "matters", "onward"]
-## Tests only (test_pleas_live PL11): the hound has the key, as it did.
-static var planted_hound_first := false
-
-
-## Cloud MQ: he looks at somebody who waits for him, and a stray sits nearer. The hound by the Flagon took the key from whoever
-## stood beside it, for as long as it sat there. Turned to the hound, he has the hound.
-func _waited_for() -> bool:
-	if host == null or not host.has_method(&"key_use"):
-		return false
-	var pick: Dictionary = (host.call(&"key_use") as Dictionary).get("pick", {})
-	return String(pick.get("provider", "")) in WAITERS and float(pick.get("angle_deg", 180.0)) <= 45.0
 
 
 ## A pet at the player's heels gives way to any thing that stands there (the Flagon's door, a stall, the forge): it
@@ -1433,7 +1413,7 @@ func _present(notice: Dictionary) -> void:
 		"wedding":
 			title = word("wedding_title")
 			body = word("wedding_body") % String(betrothed(slot).get("name", ""))
-	_card.present({"title": title, "subtitle": sub, "body": body, "facts": [{"k": ScreenWords.w("valley.companion_life.purse"), "v": VoiceWords.money(coin(slot))}],
+	_card.present({"title": title, "subtitle": sub, "body": body, "facts": [{"k": "Purse", "v": VoiceWords.money(coin(slot))}],
 		"notice": notice, "choices": card_choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 
 
@@ -1834,7 +1814,7 @@ func _present_set() -> void:
 		return
 	var ls: Array = _set["lines"]
 	_card.present({"title": word("set_title"), "subtitle": say("stage_title"), "body": "\n".join(PackedStringArray(ls)),
-		"facts": [{"k": ScreenWords.w("valley.family.crowd"), "v": str(int(_set["crowd"]))}, {"k": ScreenWords.w("valley.family.time"), "v": word("set_wait") % [int(_set["played"]), _set_minutes()]}],
+		"facts": [{"k": "Crowd", "v": str(int(_set["crowd"]))}, {"k": "Time", "v": word("set_wait") % [int(_set["played"]), _set_minutes()]}],
 		"notice": {}, "choices": [{"id": "set:skip", "text": word("set_skip"), "hint": word("set_skip_hint"), "enabled": true}],
 		"show_hints": true, "realm_material": "forge_iron"})
 
@@ -1888,7 +1868,7 @@ func _crowd_remark(kind: String, at: Vector3) -> void:
 	var lines: Array = (doc().get("remarks", {}) as Dictionary).get(kind, [])
 	if lines.is_empty():
 		return
-	var who := ScreenWords.w("valley.family.someone_in_the_crowd")
+	var who := "Someone in the crowd"
 	var best := INF
 	for a: Dictionary in folk(at, 25.0):
 		var d := (a["pos"] as Vector3).distance_to(at)

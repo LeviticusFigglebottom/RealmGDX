@@ -6,9 +6,6 @@ extends SceneTree
 ##   BACK     the same begun from the other end: n sold and bought back
 ##   WANDER   long runs of buying and selling in any order, until the pack is as it was, never bring a copper
 ##   WANT     the same in a town in want of grain (cloud W's steeper steps)
-##   FIRE     cloud W: the stalls bought bare, the granary burnt, all of it sold back: the first famine price is paid a few
-##            times, not twenty; planted, a dearth hidden above the price's ceiling (+396 on batch 2)
-##   HONEST   a man who brings ten measures from elsewhere to the hungry town still earns by it
 ##   PERK     the perks are still worth having: who holds them pays less, and is paid no less, than who holds none
 ##   LOT      a lot costs what its units cost one by one
 ##   PLANTED  the rule as it was (each side judged by the board before the trade) is caught
@@ -46,12 +43,7 @@ class Stall:
 	var sf: ValleySurfaces
 	var m: Dictionary
 	var g := ""
-	var base := 10000:
-		set(v):
-			if v != base:
-				base = v
-				seen = {}
-	var seen := {}           # the steps as the board's price lets them show
+	var base := 10000
 	var glut := 0
 	var purse := 0
 
@@ -62,12 +54,7 @@ class Stall:
 		sf.unit_mult = _unit
 
 	func _unit(op: StringName, _good: StringName, _market: StringName, _bp: int, k: int) -> int:
-		return ValleyLand.glutted_bp(base, ValleyLand._glut_after(shown(), g, glut, k, op == &"buy"), 4.0)
-
-	func shown() -> Dictionary:
-		if seen.is_empty():
-			seen = ValleyLand.shown_dearth(m, g, base, 4.0)
-		return seen
+		return ValleyLand.glutted_bp(base, ValleyLand._glut_after(m, g, glut, k, op == &"buy"), 4.0)
 
 	var told: Array[String] = []
 
@@ -75,7 +62,7 @@ class Stall:
 		var before := purse
 		var from := glut
 		purse += -sf.trade_total(0, &"buy", StringName(g), qty) if buying else sf.trade_total(0, &"sell", StringName(g), qty)
-		glut = ValleyLand._glut_after(shown(), g, glut, qty, buying)
+		glut = ValleyLand._glut_after(m, g, glut, qty, buying)
 		if told.size() < 12:
 			told.append("%d@%d" % [purse - before, from])
 
@@ -136,16 +123,6 @@ func _round_trips(sf: ValleySurfaces, m: Dictionary, buy_first: bool) -> Array:
 	return [cases, gains, worst, words]
 
 
-## What `n` measures of grain bring one after the other at a stall of steps `m` whose board stands at `base`, his glut `glut`.
-func _sold_back(m: Dictionary, base: int, glut: int, n: int) -> int:
-	var st := Stall.new(ValleySurfaces.new(), m, "grain")
-	st.base = base
-	st.glut = glut
-	for _i in n:
-		st.trade(1, false)
-	return st.purse
-
-
 ## Runs of up to 40 trades in any order, then the pack made as it was.
 func _wander(sf: ValleySurfaces, m: Dictionary) -> Array:
 	var book := Perked.new()
@@ -187,24 +164,6 @@ func _run() -> void:
 	var h1 := _round_trips(ValleySurfaces.new(), hungry, true)
 	var h2 := _round_trips(ValleySurfaces.new(), hungry, false)
 	_ok("WANT", "nor in a town in want of grain, whose price falls by a larger step", int(h1[1]) == 0 and int(h2[1]) == 0 and ValleyLand.step_of(hungry, "glut_step_bp", "grain", 0) == 1500, "%s %s" % [h1[3], h2[3]])
-	var fire: Array[int] = []
-	for board: int in [40000, 30000, 20000]:
-		fire.append(_sold_back(hungry, board, -10000, 30))
-	ValleyLand.planted_hidden_dearth = true
-	var hidden := _sold_back(ValleyLand.want_steps(m, "grain").merged({"dearth_step_bp_by_good": m["dearth_step_bp_by_good"]}, true), 40000, -10000, 30)
-	ValleyLand.planted_hidden_dearth = false
-	_ok("FIRE", "thirty measures sold back after the fire bring less than the fine and what they cost", fire.max() < 128 + 300, str(fire))
-	_ok("FIRE", "planted: the hidden dearth is caught", hidden >= 128 + 300, str(hidden))
-	var honest: Array[int] = []
-	for there: int in [4000, 10000]:                        # a cheap harvest's board, and an ordinary one
-		var from := Stall.new(ValleySurfaces.new(), m, "grain")
-		from.base = there
-		var best := 0
-		for n in range(1, 11):
-			from.trade(1, true)
-			best = maxi(best, _sold_back(hungry, 40000, 0, n) + from.purse)
-		honest.append(best)
-	_ok("HONEST", "who brings up to ten measures from a town that has plenty earns a day's money by it, from an ordinary one a part of it", honest[0] >= 75 and honest[1] > 20, str(honest))
 	var old := _round_trips(Before.new(), m, true)
 	_ok("PLANTED", "the rule as it was is caught", int(old[1]) > 0, "%d of %d cases gain; the worst: %s" % [old[1], old[0], old[3]])
 

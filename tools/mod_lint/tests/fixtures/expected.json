@@ -25,17 +25,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -53,7 +49,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -243,8 +238,6 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "example_pack_notes.json",
      "horse_goods.json",
      "hunting_law.json",
@@ -252,9 +245,7 @@
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -272,7 +263,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -478,7 +468,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.15,
+         0.3,
          1.0
         ],
         "ramp": true,
@@ -498,11 +488,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.15,
-        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
+        "moving": 0.3,
+        "rest": "camp"
        }
       ],
-      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -608,29 +598,6 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
-      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
-      "meet": {
-       "see_m": 26.0,
-       "see_s": 4.5,
-       "tail_m": 6.0,
-       "lane_m": 3.2,
-       "clear_m": 2.0,
-       "over_m": 1.8,
-       "nose_m": 2.2,
-       "stand_s": 10.0,
-       "say_m": 14.0,
-       "words": [
-        "Keep to your right, friend.",
-        "Room for two. Go on by.",
-        "I hold the verge. Go on.",
-        "Mind the wheel. Good road."
-       ],
-       "words_stood": [
-        "I'll go round you, then.",
-        "Mind your toes. Coming by.",
-        "Stand, then. I'm going by."
-       ]
-      },
       "pushes_player": false
      }
     },
@@ -1120,8 +1087,6 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "example_pack_notes.json",
      "horse_goods.json",
      "hunting_law.json",
@@ -1129,9 +1094,7 @@
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -1149,7 +1112,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -1355,7 +1317,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.15,
+         0.3,
          1.0
         ],
         "ramp": true,
@@ -1375,11 +1337,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.15,
-        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
+        "moving": 0.3,
+        "rest": "camp"
        }
       ],
-      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -1485,29 +1447,6 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
-      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
-      "meet": {
-       "see_m": 26.0,
-       "see_s": 4.5,
-       "tail_m": 6.0,
-       "lane_m": 3.2,
-       "clear_m": 2.0,
-       "over_m": 1.8,
-       "nose_m": 2.2,
-       "stand_s": 10.0,
-       "say_m": 14.0,
-       "words": [
-        "Keep to your right, friend.",
-        "Room for two. Go on by.",
-        "I hold the verge. Go on.",
-        "Mind the wheel. Good road."
-       ],
-       "words_stood": [
-        "I'll go round you, then.",
-        "Mind your toes. Coming by.",
-        "Stand, then. I'm going by."
-       ]
-      },
       "pushes_player": false
      }
     },
@@ -1998,17 +1937,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -2026,7 +1961,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -2732,7 +2666,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.15,
+         0.3,
          1.0
         ],
         "ramp": true,
@@ -2752,11 +2686,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.15,
-        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
+        "moving": 0.3,
+        "rest": "camp"
        }
       ],
-      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -2862,29 +2796,6 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
-      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
-      "meet": {
-       "see_m": 26.0,
-       "see_s": 4.5,
-       "tail_m": 6.0,
-       "lane_m": 3.2,
-       "clear_m": 2.0,
-       "over_m": 1.8,
-       "nose_m": 2.2,
-       "stand_s": 10.0,
-       "say_m": 14.0,
-       "words": [
-        "Keep to your right, friend.",
-        "Room for two. Go on by.",
-        "I hold the verge. Go on.",
-        "Mind the wheel. Good road."
-       ],
-       "words_stood": [
-        "I'll go round you, then.",
-        "Mind your toes. Coming by.",
-        "Stand, then. I'm going by."
-       ]
-      },
       "pushes_player": false
      }
     },
@@ -3170,17 +3081,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -3198,7 +3105,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -3325,17 +3231,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -3353,7 +3255,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -3483,17 +3384,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -3511,7 +3408,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -3919,43 +3815,9 @@
        "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
       }
      },
-     "fetch": {
-      "doc": "Cloud W (ValleyHorseFetch): a horse that is out of his reach is brought. The lad walks walk_kmh there and back and needs catch_min to catch her (least_min to most_min in all); the fee is base_cp and per_km_cp for the way, never over most_cp (a shift at the forge brings 24). Who cannot pay owes it. not_before_him_m: she is not taken from before the player's eyes.",
-      "base_cp": 4,
-      "per_km_cp": 3,
-      "most_cp": 24,
-      "walk_kmh": 5.0,
-      "catch_min": 20,
-      "least_min": 40,
-      "most_min": 600,
-      "not_before_him_m": 40.0,
-      "words": {
-       "ask": "Have {name} fetched ({price})",
-       "ask_owe": "Have {name} fetched, and owe the {price}",
-       "ask_hint": "A lad goes out for her. She is here in {hours}.",
-       "pay_first": "Pay what you owe for the last time first.",
-       "pay": "Pay for the fetching ({price})",
-       "pay_hint": "What you owe the lads who went out",
-       "paid": "{price}, counted twice. \"The lads will drink to her.\"",
-       "out": "A lad is out for {name}",
-       "out_hint": "Back with her in {hours}, at {at}",
-       "sent": "\"I know the place. He'll have her here in {hours}.\" A lad takes a halter off the nail and goes.",
-       "sent_owe": "\"Pay me when you have it: {price}.\" A lad takes a halter off the nail and goes. She is here in {hours}.",
-       "brought": "{name} is found. She stands at {at}, muddy to the belly and glad of it.",
-       "turned_back": "{name} is no longer out there, so the lad has turned back. You have your {price} again.",
-       "turned_back_owe": "{name} is no longer out there, so the lad has turned back. You owe nothing for it.",
-       "whistle": "{name} will not come.",
-       "where": "Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.",
-       "half_hour": "half an hour",
-       "one_hour": "an hour",
-       "hours": "{n} hours"
-      }
-     },
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
-      "dismount_at": "Dismount at {place}",
-      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -4111,7 +3973,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.15,
+         0.3,
          1.0
         ],
         "ramp": true,
@@ -4131,11 +3993,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.15,
-        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
+        "moving": 0.3,
+        "rest": "camp"
        }
       ],
-      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -4241,29 +4103,6 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
-      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
-      "meet": {
-       "see_m": 26.0,
-       "see_s": 4.5,
-       "tail_m": 6.0,
-       "lane_m": 3.2,
-       "clear_m": 2.0,
-       "over_m": 1.8,
-       "nose_m": 2.2,
-       "stand_s": 10.0,
-       "say_m": 14.0,
-       "words": [
-        "Keep to your right, friend.",
-        "Room for two. Go on by.",
-        "I hold the verge. Go on.",
-        "Mind the wheel. Good road."
-       ],
-       "words_stood": [
-        "I'll go round you, then.",
-        "Mind your toes. Coming by.",
-        "Stand, then. I'm going by."
-       ]
-      },
       "pushes_player": false
      }
     },
@@ -4588,17 +4427,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -4616,7 +4451,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -4931,17 +4765,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -4959,7 +4789,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -5046,17 +4875,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -5074,7 +4899,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -5161,17 +4985,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -5189,7 +5009,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -5363,8 +5182,6 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hostile_strings_ok.json",
      "hunting_law.json",
@@ -5372,9 +5189,7 @@
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -5392,7 +5207,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -6785,68 +6599,6 @@
         }
        ]
       },
-      "burying": {
-       "landmark": "wayside_shrine",
-       "pos": [
-        88,
-        -16
-       ],
-       "frame_yaw_rad": 0.0,
-       "frame_doc": "the town's burying ground, beside the wayside shrine (docs/cloud/x/lives.md): twelve plots in two rows, stones to the north; the mourners stand round the foot of the grave (ValleyResidents, anchor graveside)",
-       "anchors": {
-        "grave": [
-         [
-          -6.0,
-          -1.5
-         ],
-         [
-          -8.2,
-          -1.5
-         ],
-         [
-          -10.4,
-          -1.5
-         ],
-         [
-          -12.6,
-          -1.5
-         ],
-         [
-          -14.8,
-          -1.5
-         ],
-         [
-          -17.0,
-          -1.5
-         ],
-         [
-          -6.0,
-          -5.5
-         ],
-         [
-          -8.2,
-          -5.5
-         ],
-         [
-          -10.4,
-          -5.5
-         ],
-         [
-          -12.600000000000001,
-          -5.5
-         ],
-         [
-          -14.8,
-          -5.5
-         ],
-         [
-          -17.0,
-          -5.5
-         ]
-        ]
-       },
-       "seats": []
-      },
       "crossroads": {
        "landmark": "belorgard_crossroads",
        "pos": [
@@ -7119,10 +6871,6 @@
        "anchor": "kneel",
        "face": "face",
        "pose": "kneel"
-      },
-      "mourning": {
-       "anchor": "graveside",
-       "pose": "mourn"
       },
       "tending_shrine": {
        "anchor": "tend",
@@ -7605,43 +7353,9 @@
        "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
       }
      },
-     "fetch": {
-      "doc": "Cloud W (ValleyHorseFetch): a horse that is out of his reach is brought. The lad walks walk_kmh there and back and needs catch_min to catch her (least_min to most_min in all); the fee is base_cp and per_km_cp for the way, never over most_cp (a shift at the forge brings 24). Who cannot pay owes it. not_before_him_m: she is not taken from before the player's eyes.",
-      "base_cp": 4,
-      "per_km_cp": 3,
-      "most_cp": 24,
-      "walk_kmh": 5.0,
-      "catch_min": 20,
-      "least_min": 40,
-      "most_min": 600,
-      "not_before_him_m": 40.0,
-      "words": {
-       "ask": "Have {name} fetched ({price})",
-       "ask_owe": "Have {name} fetched, and owe the {price}",
-       "ask_hint": "A lad goes out for her. She is here in {hours}.",
-       "pay_first": "Pay what you owe for the last time first.",
-       "pay": "Pay for the fetching ({price})",
-       "pay_hint": "What you owe the lads who went out",
-       "paid": "{price}, counted twice. \"The lads will drink to her.\"",
-       "out": "A lad is out for {name}",
-       "out_hint": "Back with her in {hours}, at {at}",
-       "sent": "\"I know the place. He'll have her here in {hours}.\" A lad takes a halter off the nail and goes.",
-       "sent_owe": "\"Pay me when you have it: {price}.\" A lad takes a halter off the nail and goes. She is here in {hours}.",
-       "brought": "{name} is found. She stands at {at}, muddy to the belly and glad of it.",
-       "turned_back": "{name} is no longer out there, so the lad has turned back. You have your {price} again.",
-       "turned_back_owe": "{name} is no longer out there, so the lad has turned back. You owe nothing for it.",
-       "whistle": "{name} will not come.",
-       "where": "Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.",
-       "half_hour": "half an hour",
-       "one_hour": "an hour",
-       "hours": "{n} hours"
-      }
-     },
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
-      "dismount_at": "Dismount at {place}",
-      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -7797,7 +7511,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.15,
+         0.3,
          1.0
         ],
         "ramp": true,
@@ -7817,11 +7531,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.15,
-        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
+        "moving": 0.3,
+        "rest": "camp"
        }
       ],
-      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -7927,29 +7641,6 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
-      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
-      "meet": {
-       "see_m": 26.0,
-       "see_s": 4.5,
-       "tail_m": 6.0,
-       "lane_m": 3.2,
-       "clear_m": 2.0,
-       "over_m": 1.8,
-       "nose_m": 2.2,
-       "stand_s": 10.0,
-       "say_m": 14.0,
-       "words": [
-        "Keep to your right, friend.",
-        "Room for two. Go on by.",
-        "I hold the verge. Go on.",
-        "Mind the wheel. Good road."
-       ],
-       "words_stood": [
-        "I'll go round you, then.",
-        "Mind your toes. Coming by.",
-        "Stand, then. I'm going by."
-       ]
-      },
       "pushes_player": false
      }
     },
@@ -8359,17 +8050,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -8387,7 +8074,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -12258,8 +11944,6 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "example_pack_notes.json",
      "horse_goods.json",
      "hunting_law.json",
@@ -12267,9 +11951,7 @@
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -12287,7 +11969,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -13215,43 +12896,9 @@
        "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
       }
      },
-     "fetch": {
-      "doc": "Cloud W (ValleyHorseFetch): a horse that is out of his reach is brought. The lad walks walk_kmh there and back and needs catch_min to catch her (least_min to most_min in all); the fee is base_cp and per_km_cp for the way, never over most_cp (a shift at the forge brings 24). Who cannot pay owes it. not_before_him_m: she is not taken from before the player's eyes.",
-      "base_cp": 4,
-      "per_km_cp": 3,
-      "most_cp": 24,
-      "walk_kmh": 5.0,
-      "catch_min": 20,
-      "least_min": 40,
-      "most_min": 600,
-      "not_before_him_m": 40.0,
-      "words": {
-       "ask": "Have {name} fetched ({price})",
-       "ask_owe": "Have {name} fetched, and owe the {price}",
-       "ask_hint": "A lad goes out for her. She is here in {hours}.",
-       "pay_first": "Pay what you owe for the last time first.",
-       "pay": "Pay for the fetching ({price})",
-       "pay_hint": "What you owe the lads who went out",
-       "paid": "{price}, counted twice. \"The lads will drink to her.\"",
-       "out": "A lad is out for {name}",
-       "out_hint": "Back with her in {hours}, at {at}",
-       "sent": "\"I know the place. He'll have her here in {hours}.\" A lad takes a halter off the nail and goes.",
-       "sent_owe": "\"Pay me when you have it: {price}.\" A lad takes a halter off the nail and goes. She is here in {hours}.",
-       "brought": "{name} is found. She stands at {at}, muddy to the belly and glad of it.",
-       "turned_back": "{name} is no longer out there, so the lad has turned back. You have your {price} again.",
-       "turned_back_owe": "{name} is no longer out there, so the lad has turned back. You owe nothing for it.",
-       "whistle": "{name} will not come.",
-       "where": "Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.",
-       "half_hour": "half an hour",
-       "one_hour": "an hour",
-       "hours": "{n} hours"
-      }
-     },
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
-      "dismount_at": "Dismount at {place}",
-      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -13415,7 +13062,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.15,
+         0.3,
          1.0
         ],
         "ramp": true,
@@ -13435,11 +13082,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.15,
-        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
+        "moving": 0.3,
+        "rest": "camp"
        }
       ],
-      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -13545,29 +13192,6 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
-      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
-      "meet": {
-       "see_m": 26.0,
-       "see_s": 4.5,
-       "tail_m": 6.0,
-       "lane_m": 3.2,
-       "clear_m": 2.0,
-       "over_m": 1.8,
-       "nose_m": 2.2,
-       "stand_s": 10.0,
-       "say_m": 14.0,
-       "words": [
-        "Keep to your right, friend.",
-        "Room for two. Go on by.",
-        "I hold the verge. Go on.",
-        "Mind the wheel. Good road."
-       ],
-       "words_stood": [
-        "I'll go round you, then.",
-        "Mind your toes. Coming by.",
-        "Stand, then. I'm going by."
-       ]
-      },
       "pushes_player": false
      }
     },
@@ -14212,17 +13836,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -14240,7 +13860,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -14648,43 +14267,9 @@
        "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
       }
      },
-     "fetch": {
-      "doc": "Cloud W (ValleyHorseFetch): a horse that is out of his reach is brought. The lad walks walk_kmh there and back and needs catch_min to catch her (least_min to most_min in all); the fee is base_cp and per_km_cp for the way, never over most_cp (a shift at the forge brings 24). Who cannot pay owes it. not_before_him_m: she is not taken from before the player's eyes.",
-      "base_cp": 4,
-      "per_km_cp": 3,
-      "most_cp": 24,
-      "walk_kmh": 5.0,
-      "catch_min": 20,
-      "least_min": 40,
-      "most_min": 600,
-      "not_before_him_m": 40.0,
-      "words": {
-       "ask": "Have {name} fetched ({price})",
-       "ask_owe": "Have {name} fetched, and owe the {price}",
-       "ask_hint": "A lad goes out for her. She is here in {hours}.",
-       "pay_first": "Pay what you owe for the last time first.",
-       "pay": "Pay for the fetching ({price})",
-       "pay_hint": "What you owe the lads who went out",
-       "paid": "{price}, counted twice. \"The lads will drink to her.\"",
-       "out": "A lad is out for {name}",
-       "out_hint": "Back with her in {hours}, at {at}",
-       "sent": "\"I know the place. He'll have her here in {hours}.\" A lad takes a halter off the nail and goes.",
-       "sent_owe": "\"Pay me when you have it: {price}.\" A lad takes a halter off the nail and goes. She is here in {hours}.",
-       "brought": "{name} is found. She stands at {at}, muddy to the belly and glad of it.",
-       "turned_back": "{name} is no longer out there, so the lad has turned back. You have your {price} again.",
-       "turned_back_owe": "{name} is no longer out there, so the lad has turned back. You owe nothing for it.",
-       "whistle": "{name} will not come.",
-       "where": "Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.",
-       "half_hour": "half an hour",
-       "one_hour": "an hour",
-       "hours": "{n} hours"
-      }
-     },
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
-      "dismount_at": "Dismount at {place}",
-      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -14840,7 +14425,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.15,
+         0.3,
          1.0
         ],
         "ramp": true,
@@ -14860,11 +14445,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.15,
-        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
+        "moving": 0.3,
+        "rest": "camp"
        }
       ],
-      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -14970,29 +14555,6 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
-      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
-      "meet": {
-       "see_m": 26.0,
-       "see_s": 4.5,
-       "tail_m": 6.0,
-       "lane_m": 3.2,
-       "clear_m": 2.0,
-       "over_m": 1.8,
-       "nose_m": 2.2,
-       "stand_s": 10.0,
-       "say_m": 14.0,
-       "words": [
-        "Keep to your right, friend.",
-        "Room for two. Go on by.",
-        "I hold the verge. Go on.",
-        "Mind the wheel. Good road."
-       ],
-       "words_stood": [
-        "I'll go round you, then.",
-        "Mind your toes. Coming by.",
-        "Stand, then. I'm going by."
-       ]
-      },
       "pushes_player": false
      }
     },
@@ -15712,17 +15274,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -15740,7 +15298,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -16126,8 +15683,6 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hostile_dupkeys_ok.json",
      "hunting_law.json",
@@ -16135,9 +15690,7 @@
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -16155,7 +15708,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -17142,43 +16694,9 @@
        "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
       }
      },
-     "fetch": {
-      "doc": "Cloud W (ValleyHorseFetch): a horse that is out of his reach is brought. The lad walks walk_kmh there and back and needs catch_min to catch her (least_min to most_min in all); the fee is base_cp and per_km_cp for the way, never over most_cp (a shift at the forge brings 24). Who cannot pay owes it. not_before_him_m: she is not taken from before the player's eyes.",
-      "base_cp": 4,
-      "per_km_cp": 3,
-      "most_cp": 24,
-      "walk_kmh": 5.0,
-      "catch_min": 20,
-      "least_min": 40,
-      "most_min": 600,
-      "not_before_him_m": 40.0,
-      "words": {
-       "ask": "Have {name} fetched ({price})",
-       "ask_owe": "Have {name} fetched, and owe the {price}",
-       "ask_hint": "A lad goes out for her. She is here in {hours}.",
-       "pay_first": "Pay what you owe for the last time first.",
-       "pay": "Pay for the fetching ({price})",
-       "pay_hint": "What you owe the lads who went out",
-       "paid": "{price}, counted twice. \"The lads will drink to her.\"",
-       "out": "A lad is out for {name}",
-       "out_hint": "Back with her in {hours}, at {at}",
-       "sent": "\"I know the place. He'll have her here in {hours}.\" A lad takes a halter off the nail and goes.",
-       "sent_owe": "\"Pay me when you have it: {price}.\" A lad takes a halter off the nail and goes. She is here in {hours}.",
-       "brought": "{name} is found. She stands at {at}, muddy to the belly and glad of it.",
-       "turned_back": "{name} is no longer out there, so the lad has turned back. You have your {price} again.",
-       "turned_back_owe": "{name} is no longer out there, so the lad has turned back. You owe nothing for it.",
-       "whistle": "{name} will not come.",
-       "where": "Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.",
-       "half_hour": "half an hour",
-       "one_hour": "an hour",
-       "hours": "{n} hours"
-      }
-     },
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
-      "dismount_at": "Dismount at {place}",
-      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -17334,7 +16852,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.15,
+         0.3,
          1.0
         ],
         "ramp": true,
@@ -17354,11 +16872,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.15,
-        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
+        "moving": 0.3,
+        "rest": "camp"
        }
       ],
-      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -17464,29 +16982,6 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
-      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
-      "meet": {
-       "see_m": 26.0,
-       "see_s": 4.5,
-       "tail_m": 6.0,
-       "lane_m": 3.2,
-       "clear_m": 2.0,
-       "over_m": 1.8,
-       "nose_m": 2.2,
-       "stand_s": 10.0,
-       "say_m": 14.0,
-       "words": [
-        "Keep to your right, friend.",
-        "Room for two. Go on by.",
-        "I hold the verge. Go on.",
-        "Mind the wheel. Good road."
-       ],
-       "words_stood": [
-        "I'll go round you, then.",
-        "Mind your toes. Coming by.",
-        "Stand, then. I'm going by."
-       ]
-      },
       "pushes_player": false
      }
     },
@@ -17799,17 +17294,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -17827,7 +17318,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -17964,17 +17454,13 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -17992,7 +17478,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -18485,18 +17970,14 @@
      "belorgard_residents.json",
      "cart_share.json",
      "combat_enemies.json",
-     "earth.json",
-     "earth_ways.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
      "night_waking.json",
-     "player_hamlet.json",
      "remover_notes.json",
      "road_traffic.json",
-     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -18514,7 +17995,6 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
-     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"

@@ -19,7 +19,6 @@ extends RefCounted
 ## them through the living clock (ValleyLawLife.pass_minutes, the path sleep and waits use), so a six-hour shift
 ## takes six hours. The bound's next tick is saved per slot with the lessons; what is owed is paid the next frame.
 
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SUB_NAME := "skill_lessons"
 const SCHEMA_VERSION := 1
 const TICKS_PER_DAY := 1440
@@ -138,12 +137,12 @@ func refusal_line(slot: int, key: String) -> String:
 	var at := String(bound_check(slot, key)["at"])
 	match key:
 		"shift":
-			return ScreenWords.w("valley.skill_lessons.you_have_worked_your_shift", {"at": at})
+			return "You have worked your shift today. The smith has work again after dawn (%s)." % at
 		"groom":
-			return ScreenWords.w("valley.skill_lessons.the_horse_is_groomed_for_today", {"at": at})
+			return "The horse is groomed for today. Groom it again after dawn (%s)." % at
 		"lesson":
-			return ScreenWords.w("valley.skill_lessons.your_arms_are_lead_come_back", {"at": at})
-	return ScreenWords.w("valley.skill_lessons.not_again_today_after_dawn", {"at": at})
+			return "\"Your arms are lead. Come back after dawn (%s).\"" % at
+	return "Not again today: after dawn (%s)." % at
 
 
 func _st(slot: int) -> Dictionary:
@@ -232,7 +231,7 @@ func take(slot: int, family: String) -> Dictionary:
 # ------------------------------------------------------------------ GameSession subsystem (PLYR, per slot)
 
 func save_chunk_tag() -> String:
-	return "PLYR"  # l10n: ok (a tag of the save file)
+	return "PLYR"
 
 
 func save_chunk_scope() -> String:

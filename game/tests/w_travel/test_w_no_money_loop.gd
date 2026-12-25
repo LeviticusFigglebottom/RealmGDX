@@ -933,14 +933,8 @@ func _plants(honest: float) -> void:
 	var low: int = boards[0][home]["mult"][&"luxury"]
 	boards[0][home]["mult"][&"luxury"] = 2500
 	boards[1][home]["mult"][&"luxury"] = 40000
-	# With the dearth of his own buying hidden above the ceiling, as it was until 25 December (ValleyLand.shown_dearth): since
-	# that is cured such a leap by itself stays under the limit (his three pieces, not a cartful, sell at the ceiling).
-	var bound := _later()
-	ValleyLand.planted_hidden_dearth = true
 	var later := _later()
-	ValleyLand.planted_hidden_dearth = false
-	_ok("NLP", float(later["best"]) > most and float(later["best"]) > float(bound["best"]), "a price that leaps from floor to ceiling overnight, his dearth hidden above it, is caught by NL4",
-		"%s: %.0f, without the hidden dearth %.0f, at most %.0f" % [later["what"], later["best"], bound["best"], most])
+	_ok("NLP", float(later["best"]) > most, "a price that leaps from floor to ceiling overnight is caught by NL4", later["what"])
 	boards[0][home]["mult"][&"luxury"] = low
 	boards[1][home]["mult"][&"luxury"] = was
 

@@ -82,10 +82,6 @@ func _until(hour: int) -> void:
 func _by(hid: String, along := 0.2, side := 1.2) -> void:
 	var hb := vm.body(slot, hid)
 	var f := hb.forward()
-	# At the stable's rail the nearer thing has the key, by rule: he stands on her other side, away from the rail (each world's ground turns the yard its own way).
-	var aside := Vector3(f.z, 0.0, -f.x) * absf(side)
-	if hid == "sale_cob" and (hb.global_position + aside).distance_to(vm.stable_anchor()) < (hb.global_position - aside).distance_to(vm.stable_anchor()):
-		side = -side
 	LJ.stand(v, hb.global_position + f * along + Vector3(f.z, 0.0, -f.x) * side, hb.global_position + f * along)
 	await _frames(6)
 
@@ -370,9 +366,6 @@ func _save() -> void:
 	hd.give_back(v, slot, "own_factor", "tied")
 	(_book().st(slot)["bags"] as Dictionary).clear()
 	var lr: Dictionary = v.action_quick_load(true)
-	var held0 := Time.get_ticks_msec()
-	while v.world.is_held(v.player_actor) and Time.get_ticks_msec() - held0 < 90000:   # the open country holds him till the ground is live
-		await physics_frame
 	await _frames(40)
 	vm = ValleyMounts.of(v)
 	hd = ValleyHorseDealings.of(v)

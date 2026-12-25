@@ -15,11 +15,6 @@ var passes := 0
 class FakeWorld extends Node:
 	signal arrival_held(body: Node3D, at: Vector3)
 	signal arrival_released(body: Node3D, at: Vector3, corrected: bool)
-	signal arrival_moved(body: Node3D, wanted: Vector3, to: Vector3, why: StringName)
-	var words := ""
-
-	func arrival_words(_b: Node3D) -> String:
-		return words
 	var held := {}
 
 	func hold(b: Node3D) -> void:
@@ -38,10 +33,6 @@ class FakeHost extends Node:
 	var world: Node = null
 	var player_actor: Node3D = null
 	var second: Node3D = null
-	var said: Array[String] = []
-
-	func say_over_page(text: String, _seconds := 3.5) -> void:
-		said.append(text)
 
 	func is_local(b: Node) -> bool:
 		return b == player_actor or b == second
@@ -132,21 +123,6 @@ func _run() -> void:
 	w2.hold(me)
 	_ok(ckc.get(&"since").has(me.get_instance_id()), "C2 the new world's are")
 	w2.release(me)
-	# C3: slow ground is told on the card; who is set down elsewhere hears where he stands and why, once the card is down, and only he.
-	w2.words = "The land there is still being laid, hill by hill."
-	w2.hold(me)
-	ckc.set(&"since", {me.get_instance_id(): t0})
-	card.call(&"update", t0 + 1.0)
-	card.call(&"update", t0 + 1.1)
-	_ok(String(((card.get(&"veil") as Node).get(&"_doing") as Label).text) == w2.words, "C3 the card says that the land is still being laid")
-	w2.arrival_moved.emit(remote, Vector3.ZERO, Vector3(50, 0, 0), &"stuck")
-	_ok(String(card.get(&"last_told")) == "", "C3 nobody is told of a remote player's move")
-	w2.arrival_moved.emit(me, Vector3(600, 0, 100), Vector3(640, 0, 70), &"failed")
-	var before := host.said.size()
-	w2.release(me)
-	card.call(&"update", t0 + 1.2)
-	_ok(before == 0 and host.said.size() == 1 and host.said[0] == "The ground where you were bound would not hold. You were set down on firm land, some 50 paces north-east of it.",
-		"C3 he is told where he stands and why, after the card (%s)" % [host.said])
 	host.queue_free()
 	await process_frame
 	print("ARRIVAL CARD: %s (%d passed, %d failed)" % ["PASS" if fails == 0 else "FAILED", passes, fails])

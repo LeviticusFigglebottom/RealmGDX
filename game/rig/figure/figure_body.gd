@@ -514,12 +514,14 @@ func _hands() -> void:
 
 ## How far down its length a cloak goes wholly with its lower bone: at the hips, so that it can stand off from them there.
 const CLOAK_GOES := 0.62
+## ... and how far below the knee it ends (voxels).
+static var CLOAK_BELOW := 1.6
 ## Goes on before the trunk: the cloak is hollowed out, and then the body fills it.
 func _cloak() -> void:
 	if not ["cloak", "fur_cloak"].has(s.over):
 		return
 	var g := m(&"over")
-	var low := maxf(knee - 1.6, 2.0)
+	var low := maxf(knee - CLOAK_BELOW, 2.0)
 	var w := half - 0.9
 	var op := {pat = FigureOps.PLEATS, pf = 9.0, ps = 0.35, pd = 0.12}      # long soft folds
 	# over a harness it hangs a finger further off: back plate and fauld came through it

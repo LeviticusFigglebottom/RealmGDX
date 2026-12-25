@@ -37,12 +37,8 @@ While held:
 - writing the body's position again is a new arrival at that position.
 
 `ValleyWorld._physics_process` sets the body down when the block is live, at its own height or 5 cm over the live
-ground. While that very ground is still being built it waits on, however slow the machine: `RegionPager.ground_work` counts
-what of it has been finished (parts of its page, its blocks' jobs and steps, the houses and steps of a site it lies in). It
-is moved only when a build there broke off twice (`failed`), or when that count has stood still for `arrival_timeout_s`
-(60 s): to live ground if that is nearest, else it waits once more at the nearest place that can still be built (within
-160 m), and if that does not come either it goes to the nearest live ground wherever it is. The card says that the land is
-still being laid; who was moved is told where he stands and why (`arrival_moved`, ui/arrival_card.gd). Gates: W5, W5b, W5c.
+ground. If that has not happened in `arrival_timeout_s` (60 s), the body goes to the nearest live ground: a live block,
+or Belorgard's edge. That is logged too.
 
 Signals `arrival_held(body, at)` and `arrival_released(body, at, corrected)` are there for a HUD. Nothing is shown yet.
 
@@ -212,7 +208,7 @@ him down, a rebuild). It follows a new world by itself. Remote players' holds ne
 
 Split-screen limit: the card is one full-screen layer, so while one local player waits it covers every view. A
 per-view card needs one veil per viewport; nothing in the game has split viewports yet. While the card is up it
-swallows input (the veil's own rule); a hold ends 60 s after the last work on its ground (`arrival_timeout_s`).
+swallows input (the veil's own rule); a hold is capped at 60 s (`arrival_timeout_s`).
 
 Measured (R1, headless 4-core box, others' tests running): the card came up 441 ms into a 2941 ms hold and was gone
 on release. Gate: `res://ui/tests/test_arrival_card.gd` (timing logic and the signal wiring, 16 checks).

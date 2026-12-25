@@ -22,7 +22,6 @@ extends Node3D
 ## Ticked from ValleyWarBand.frame after ValleyWarCampaign. State: ServiceLog (PLYR, per slot). MULTIPLAYER_READY: per
 ## slot. Draws: none of its own (the serjeant's name is WarBandData's RealmRng pick).
 
-const PlayerWords := preload("res://ui/kit/player_words.gd")
 const NODE_NAME := "ValleyService"
 const E := preload("res://people/people_enums.gd")
 const TICKS_PER_DAY := 1440
@@ -338,7 +337,7 @@ func poll() -> void:
 			desert(slot, "absent")
 			return
 		if unseen > int(ServiceTerms.doc().get("roll_every_days", 3)):
-			_tell_once(slot, st, "roll|%d" % int(st.roll), "roll_warn", W("roll_warn") % PlayerWords.day_words(int(st.roll) + lim))
+			_tell_once(slot, st, "roll|%d" % int(st.roll), "roll_warn", W("roll_warn") % (int(st.roll) + lim))
 	_maybe_call(slot, st, war)
 
 
@@ -671,10 +670,6 @@ func _pay_out(slot: int, st: Dictionary) -> int:
 	return cp
 
 
-static func _battles(n: int) -> String:
-	return "%d %s" % [n, W("battle" if n == 1 else "battles")]
-
-
 func answer_roll(slot: int) -> Dictionary:
 	var st := state(slot)
 	_accrue(st)
@@ -746,7 +741,7 @@ func enlist(slot: int, rid: int, days: int) -> Dictionary:
 		st[k] = 0
 	st.merge({"status": ServiceTerms.SERVING, "realm": rid, "realm_name": String(row.name), "start": day, "end": day + days, "bounty": cp,
 		"accrued": day, "roll": day, "late": false, "spoke": false, "call": {}, "called": {}, "march": {}, "notice": {}, "told": {}, "record": rec}, true)
-	var line := W("signed") % [String(row.name), days, cp, ServiceTerms.wage(0, mult), PlayerWords.day_words(day + int(ServiceTerms.doc().get("roll_every_days", 3)))]
+	var line := W("signed") % [String(row.name), days, cp, ServiceTerms.wage(0, mult), day + int(ServiceTerms.doc().get("roll_every_days", 3))]
 	_tell(slot, "signed", line)
 	_journal(slot, W("journal") % String(row.name), line)
 	_last_tick = -1                                  # the drum may already be due
@@ -779,7 +774,7 @@ func muster_out(slot: int) -> Dictionary:
 	var sum := maxi(0, discharge_sum(slot) + int(st.owed))
 	var paid := sum if realm_can_pay(int(st.realm)) else sum / 2
 	_purse(slot, paid)
-	var line := W("discharged") % [String(st.realm_name), ServiceTerms.rank_word(int(st.rank)), _battles(int(st.battles)), serjeant_name(), paid]
+	var line := W("discharged") % [String(st.realm_name), ServiceTerms.rank_word(int(st.rank)), int(st.battles), serjeant_name(), paid]
 	if paid < sum:
 		line += W("discharged_late") % (sum - paid)
 	var d := ServiceTerms.sub("discharge")
@@ -1126,7 +1121,7 @@ func post_spec(slot: int) -> Dictionary:
 	var choices: Array = []
 	if not rules_here(slot) and mult > 0.0:
 		if battles > 0:
-			body += W("body_vet") % _battles(battles)
+			body += W("body_vet") % battles
 		for b: Dictionary in bs:
 			choices.append(_row("terms:%d" % int(b.realm), W("terms") % String(b.name), _war_line(b)))
 	choices.append(_row("stands", ValleyWarCampaign.words("stands.choice")))
@@ -1163,7 +1158,7 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 	var mult := _mult()
 	if _page == "desert":
 		return {"title": W("desert_title"), "subtitle": String(st.realm_name),
-			"body": W("desert_body") % [PlayerWords.day_words(int(st.end)), maxi(0, int(st.owed)), _desert_fine(int(st.realm), int(st.bounty), mult), String(st.realm_name)], "facts": [],
+			"body": W("desert_body") % [int(st.end), maxi(0, int(st.owed)), _desert_fine(int(st.realm), int(st.bounty), mult), String(st.realm_name)], "facts": [],
 			"choices": [_row("desert_no", W("desert_no")), _row("desert_yes", W("desert_yes"), W("desert_hint") % [maxi(0, int(st.owed)), _desert_fine(int(st.realm), int(st.bounty), mult)])]}
 	var day := today()
 	var rank := int(st.rank)
@@ -1171,10 +1166,10 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 	var nxt := ""
 	if rank + 1 < ServiceTerms.ranks().size():
 		var nr := ServiceTerms.rank_row(rank + 1)
-		nxt = W("fact.marks_next") % [ServiceTerms.rank_word(rank + 1), int(nr.get("marks", 0)), _battles(int(nr.get("battles", 0)))]
+		nxt = W("fact.marks_next") % [ServiceTerms.rank_word(rank + 1), int(nr.get("marks", 0)), int(nr.get("battles", 0))]
 	var every := int(ServiceTerms.doc().get("roll_every_days", 3))
 	var facts: Array = [_fact("rank", _cap(ServiceTerms.rank_word(rank))), _fact("wage", W("fact.wage_v") % ServiceTerms.wage(rank, mult)),
-		_fact("owed", W("fact.owed_v") % int(st.owed)), _fact("next", W("fact.next_v") % [PlayerWords.day_words(int(st.roll) + every), PlayerWords.day_words(day)]),
+		_fact("owed", W("fact.owed_v") % int(st.owed)), _fact("next", W("fact.next_v") % [int(st.roll) + every, day]),
 		_fact("marks", W("fact.marks_v") % [int(st.battles), int(st.marks), nxt])]
 	if int(st.missed) > 0:
 		facts.append(_fact("missed", W("fact.missed_v") % int(st.missed)))
@@ -1183,7 +1178,7 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 		choices.append(_row("discharge", W("discharge") % [int(st.owed), discharge_sum(slot)], W("discharge_hint") % String(st.realm_name)))
 	else:
 		if int(st.owed) > 0:
-			choices.append(_row("roll", W("roll") % int(st.owed), W("roll_hint") % PlayerWords.day_words(day + every)))
+			choices.append(_row("roll", W("roll") % int(st.owed), W("roll_hint") % (day + every)))
 		else:
 			choices.append(_row("roll", W("roll_off"), W("roll_off_hint")))
 		if bool(st.late) and not bool(st.spoke) and bool(ServiceTerms.rank_row(rank).get("voice", false)) and int(st.owed) > 1:
@@ -1192,7 +1187,7 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 	choices.append(_row("stands", ValleyWarCampaign.words("stands.choice")))
 	choices.append(_row("leave", W("leave")))
 	return {"title": W("title"), "subtitle": W("subtitle") % [name, String(st.realm_name)],
-		"body": W("serving_body") % [_cap(ServiceTerms.rank_word(rank)), String(st.realm_name), PlayerWords.day_words(int(st.end)), name] + W("serving_war") % _war_line(war),
+		"body": W("serving_body") % [_cap(ServiceTerms.rank_word(rank)), String(st.realm_name), int(st.end), name] + W("serving_war") % _war_line(war),
 		"facts": facts, "choices": choices}
 
 

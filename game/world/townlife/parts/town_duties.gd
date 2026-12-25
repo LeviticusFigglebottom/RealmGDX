@@ -97,11 +97,6 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 	var out: Array = []
 	var v := t.vars_of(lv, biz)
 	for r: Dictionary in rows():
-		if String(r.get("opens", "")) == "stray":                       # his horse is out of his reach (ValleyHorseFetch): a row for each
-			if open and String(house_of(t, lv, String(biz["sid"]), String(r["id"])).get("bid", "")) == String(biz["bid"]):
-				for q: Dictionary in _strays(lv, biz):
-					out.append(q.merged({"id": "%s:%s:%s" % [PART, String(r["id"]), String(q["id"])]}, true))
-			continue
 		# Of the boat he may ask at a shut door too: who came over by the morning ferry found the alehouse not yet open, and
 		# nobody to ask. The ferryman keeps his own hours.
 		var ferry := String(r.get("opens", "")) == "ferry"
@@ -114,11 +109,6 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 	return out
 
 
-static func _strays(lv: Node, biz: Dictionary) -> Array:
-	var vm := ValleyHorseDealings.mounts(lv)
-	return ValleyHorseFetch.rows(vm, int(lv.get(&"local_slot")), biz["pos"]) if vm != null and biz["pos"] is Vector3 else []
-
-
 func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var r := row_of(id.get_slice(":", 1))
 	if String(r.get("opens", "")) == "ferry" and _ferry_lands(lv, biz):
@@ -126,13 +116,6 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 		return {"ok": bool(ValleyRoadTravel.of(lv).open_ferry(int(lv.get(&"local_slot"))).get("ok", false)), "text": ""}
 	if _in_valley(biz):
 		return {"ok": false, "text": ""}
-	if String(r.get("opens", "")) == "stray":
-		var vm := ValleyHorseDealings.mounts(lv)
-		var slot := int(lv.get(&"local_slot"))
-		if vm == null or not (biz["pos"] is Vector3):
-			return {"ok": false, "text": ""}
-		var did := ValleyHorseFetch.pay(vm, slot) if id.get_slice(":", 2) == "fetchpay" else ValleyHorseFetch.send(vm, slot, id.get_slice(":", 3), biz["pos"], String(biz["name"]), false)
-		return {"ok": bool(did["ok"]), "text": String(did["line"])}
 	if String(r.get("opens", "")) in ValleyTownHouse.OPENS:
 		return ValleyTownHouse.open(tl as TownLife, lv, r, biz, id.get_slice(":", 2) if id.get_slice_count(":") > 2 else "")
 	if not r.has("station"):

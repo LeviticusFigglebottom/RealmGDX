@@ -208,14 +208,6 @@ func _run() -> void:
 		if int(next["ayes"]) >= int(vote0["ayes"]):
 			break
 		vote0 = next
-	# And the other way: where more stand against it than for it, some of them are brought to keep out of it, until it is one vote short again.
-	while mid != "" and not bool(vote0["passed"]) and int(vote0["ayes"]) < int(vote0["nays"]):
-		var n: Dictionary = (vote0["nay"] as Array)[-1]
-		c.ledger().sway_councillor(fid, mid, int(n["id"]), ceili(-float(n["score"]) - FactionLedger.VOTE_AT + 0.01))
-		var after := c.standing_vote(fid, mid)
-		if int(after["nays"]) >= int(vote0["nays"]):
-			break
-		vote0 = after
 
 	# ---- the floor, with every place taken
 	var walked := [await _stroll(listen_at), await _stroll(speak_at), await _stroll(listen_at)]

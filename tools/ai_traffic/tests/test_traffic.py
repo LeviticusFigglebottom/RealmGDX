@@ -63,14 +63,13 @@ def test_time_of_day_gap_is_an_error():
 
 
 def test_moving_share_ramp_and_bands():
-    # 0.15 by night since AUDIT_8 (the spec's 0.3 had families and farmers on the road at eleven; cloud WE)
     t = tr.load(tr.TRAFFIC)
-    assert tr.moving_share(t, 5 * 60) == 0.15
-    assert abs(tr.moving_share(t, 6 * 60) - 0.575) < 1e-9
+    assert tr.moving_share(t, 5 * 60) == 0.3
+    assert abs(tr.moving_share(t, 6 * 60) - 0.65) < 1e-9
     assert tr.moving_share(t, 12 * 60) == 1.0
     assert tr.moving_share(t, 19 * 60) == 0.6
-    assert tr.moving_share(t, 23 * 60) == 0.15
-    assert tr.moving_share(t, 2 * 60) == 0.15
+    assert tr.moving_share(t, 23 * 60) == 0.3
+    assert tr.moving_share(t, 2 * 60) == 0.3
 
 
 def test_flee_value_off_the_formula_is_an_error():

@@ -120,10 +120,6 @@ func _run() -> void:
 	places.setup(null)
 	var table := ResidentScheduleTable.new(SEED, true)
 	var obs := ValleyPeople.observers_from_schedule(dl.store, table, places, dl.chronicle_tick() % 1440, false)
-	# A dry night, set by code: the home land has weather of its own in the open country, and wet thatch only smoulders, by rule.
-	dl.session.set_weather_mode("clear")
-	dl.session.weather_sim.ground_soak_bps = 0
-	dl.session.weather_sim.ground_snow_bps = 0
 	var burn := dl.burn_granary(0, gpos + Vector3(-4.0, 0.0, 1.0), obs)
 	_ok("the arson deed is taken at night", bool(burn.get("ok", false)) and dl.chronicle_tick() % 1440 >= 22 * 60, burn.get("error", ""))
 	var sites0: int = (CraftCellPatch.cell_digest(ow, ValleyWorld._VoxelOverworldT.TOWN_KEY) as Dictionary).get("sites", 0)

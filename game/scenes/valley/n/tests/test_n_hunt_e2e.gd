@@ -23,24 +23,16 @@ func _pure() -> void:
 		and ValleyHunt.hurt(22.0, WildlifeHerds.GRAZE) > ValleyHunt.hurt(22.0, WildlifeHerds.WARY) and ValleyHunt.hurt(22.0, WildlifeHerds.WARY) > ValleyHunt.hurt(22.0, WildlifeHerds.FLEE), "%.2f %.2f %.2f %.2f" % [hit, over, past, short])
 
 
-const CROSSING := 1 << 40       # from here on: a herd that only trots across the road and is let go again (WildlifeHerds.add_crossing)
-
-
 ## A beast of `species` with nobody near it and open ground round it.
 func _beast(species: String, not_ids: Array = []) -> WildlifeHerds.Animal:
 	for a: WildlifeHerds.Animal in land.hunt.herds().animals:
-		if a.species == species and not (a.id in not_ids) and a.lift <= 0.0 and a.id < CROSSING and v.world.world_bounds.grow(-20.0).has_point(a.pos):
+		if a.species == species and not (a.id in not_ids) and a.lift <= 0.0 and v.world.world_bounds.grow(-20.0).has_point(a.pos):
 			return a
 	return null
 
 
 ## One arrow from seven metres off, from whichever side is open. True when it struck that beast.
 func _shoot(a: WildlifeHerds.Animal, state: int) -> bool:
-	# The hunter is there too: with the country on, a herd lives only near somebody (WildlifeHerds._stream_cells), and a beast shot by
-	# code half the land away was let go with its cell, hit or not (HU03, HU04 red on batch 7).
-	var hero := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)
-	if hero.distance_to(a.pos) > 45.0:
-		await be_at(Vector3(a.pos.x + 24.0, a.y, a.pos.y), Vector3(a.pos.x, a.y, a.pos.y))
 	for k in 8:
 		if not land.hunt.herds().animals.has(a):
 			return true
@@ -107,7 +99,7 @@ func _run() -> void:
 	var m0 := ValleyOrientation.visible_minute(v)
 	var meat0 := land._goods(sl, &"meat_fish")
 	var r := await _dress(id0)
-	_ok("HU02", "a grazing deer hit once falls, and E dresses it", did and fell and not w.animals.has(deer) and int(r.get("qty", 0)) in [2, 3] and land._goods(sl, &"meat_fish") - meat0 == int(r["qty"])
+	_ok("HU02", "a grazing deer hit once falls, and E dresses it", did and fell and w.animals.size() == n0 - 1 and int(r.get("qty", 0)) in [2, 3] and land._goods(sl, &"meat_fish") - meat0 == int(r["qty"])
 		and land.stock("hunt") == stock0 - 1 and ValleyOrientation.visible_minute(v) - m0 >= 40 and not land.places.has(ValleyHunt.PREFIX + str(id0)), "%d beasts; %s" % [n0, String(r.get("line", ""))])
 	_ok("HU06", "the rest of the herd is off; a songbird is no game", w.flee_events > fright0 and ValleyHunt.kind("birds").is_empty() and ValleyHunt.kind("fox").is_empty(), "%d frights" % (w.flee_events - fright0))
 

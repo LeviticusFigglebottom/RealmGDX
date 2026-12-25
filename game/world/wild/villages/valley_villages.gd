@@ -1,7 +1,7 @@
 class_name ValleyVillages
 extends RefCounted
 ## Cloud Y (docs/cloud/y/VILLAGES.md): the towns down the road from the waystone, each with its own reason to go, while
-## the wide country is off; since 25 December in the open country's own towns as well (_sync_where). A ValleyLife provider ("villages"), per
+## the wide country is off (with it on the towns' lane has them: TownIdentity). A ValleyLife provider ("villages"), per
 ## LivingValley and for its own player slot (lv.local_slot). At home it offers nothing.
 ##
 ##   arrival   what the traveller sees coming in, by the town's state in the live Chronicle (siege, famine, unrest,
@@ -61,72 +61,7 @@ static func ui(key: String) -> String:
 
 ## The entry of the town stood in, {} at home or in a town with none.
 static func entry(x: Object) -> Dictionary:
-	var c := _where(x)
-	return entry_named(String(c["kind"])) if not c.is_empty() else (doc().get("towns", {}) as Dictionary).get(AwayTown.town_key(x), {}) as Dictionary
-
-
-static func entry_named(id: String) -> Dictionary:
-	return (doc().get("towns", {}) as Dictionary).get(id, (doc().get("country_towns", {}) as Dictionary).get(id, {})) as Dictionary
-
-
-# ------------------------------------------------------------------ the open country (T, 25 Dec: nobody met them there any more)
-
-## With the country on he walks to the towns, and the valley is never built anew as another. The town whose ground he is on (or NEAR_M
-## before it) is then the one all of this speaks of: {sid, kind, pos, key}, kept on the session; {} at home, on the road, with the
-## country off. Its elder goes by its trade (villages.json `country`).
-const WHERE := &"village_where"
-const NEAR_M := 45.0
-
-static func _where(x: Object) -> Dictionary:
-	var s := AwayTown.session_of(x)
-	return s.get_meta(WHERE, {}) as Dictionary if s != null and s.has_meta(WHERE) else {}
-
-
-## The settlement all this speaks of: the country's town he is in, else the one the valley stands for.
-static func sid_in(x: Object) -> int:
-	var c := _where(x)
-	return int(c["sid"]) if not c.is_empty() else AwayTown.sid_of(x)
-
-
-static func kind_for(trade: String) -> String:
-	var m: Dictionary = doc().get("country", {})
-	return String(m.get(trade, m.get("", "")))
-
-
-func _sync_where(lv: Node) -> void:
-	var s := _session(lv)
-	if s == null or card_open():
-		return
-	var actor := lv.get(&"player_actor") as Node3D
-	var ts := WildEncounters.towns(lv)
-	var got := {}
-	if actor != null and not ts.is_empty() and not bool(lv.get(&"_in_dungeon")):
-		var here := Vector2(actor.global_position.x, actor.global_position.z)
-		var t := RegionPlaces.nearest(ts, here.x, here.y)
-		var sid := int(t.get("settlement_id", 0))
-		if sid != 0 and sid != AwayTown.home_of(s) and here.distance_to(t["pos"]) <= float(t["radius_m"]) + NEAR_M:
-			got = {"sid": sid, "kind": kind_for(_trade_at(lv, t["pos"])), "pos": t["pos"], "key": "c%d" % sid}
-	if got.is_empty():
-		if s.has_meta(WHERE):
-			s.remove_meta(WHERE)
-	else:
-		s.set_meta(WHERE, got)
-
-
-static func _trade_at(lv: Node, at: Vector2) -> String:
-	var w := lv.get(&"world") as ValleyWorld
-	if w == null or w.region == null or w.region.design == null:
-		return ""
-	for rec: Dictionary in w.region.design.settlement_recs:
-		if (rec["pos"] as Vector2).distance_to(at) < 60.0:
-			return String(rec["trade"])
-	return ""
-
-
-## Which town's elder stands now: the country's, or the one the valley stands for; "" at home.
-static func _town(lv: Node) -> String:
-	var c := _where(lv)
-	return String(c["key"]) if not c.is_empty() else AwayTown.town_key(lv)
+	return (doc().get("towns", {}) as Dictionary).get(AwayTown.town_key(x), {}) as Dictionary
 
 
 static func fill(t: String, v: Dictionary) -> String:
@@ -181,7 +116,7 @@ static func elder(x: Object) -> Dictionary:
 	var s := _session(x)
 	if e.is_empty() or s == null:
 		return {}
-	var sid := sid_in(s)
+	var sid := AwayTown.sid_of(s)
 	return AwayTown.holder(int(s.world_seed), sid, s.settlement_culture(sid), POST, String((e.get("look", {}) as Dictionary).get("sex", "m")))
 
 
@@ -190,7 +125,7 @@ static func vars_of(x: Object) -> Dictionary:
 	var s := _session(x)
 	if s == null:
 		return {}
-	var sid := sid_in(s)
+	var sid := AwayTown.sid_of(s)
 	var row := row_of(s, sid)
 	var who := elder(x)
 	var lord := ""
@@ -208,7 +143,7 @@ static func vars_of(x: Object) -> Dictionary:
 static func keeper_name(s: ValleySession, sid: int) -> String:
 	var d: ValleyDeeds = s.deeds as ValleyDeeds
 	var id := d.person_by_key(AwayTown.key_in(sid, String(rule("folk_post", "")))) if d != null else 0
-	return String(d.store.call(&"display_name", id)) if id != 0 else (ui("folk_country") if not _where(s).is_empty() else s.settlement_name(sid))
+	return String(d.store.call(&"display_name", id)) if id != 0 else s.settlement_name(sid)
 
 
 ## The good the town is known for today, against the home town's board: {cheap: bool, good, price, home_price}. Cheap:
@@ -221,7 +156,7 @@ static func trade_of(s: ValleySession) -> Dictionary:
 	var dear := {}
 	var lo := 0.95
 	var hi := 0.0
-	for r: Dictionary in (s.price_board(sid_in(s)).get("goods", []) as Array):
+	for r: Dictionary in (s.price_board(AwayTown.sid_of(s)).get("goods", []) as Array):
 		var h: Dictionary = home.get(String(r["theme_id"]), {})
 		if h.is_empty() or int(h["shop_buy_cp"]) <= 0:
 			continue
@@ -265,7 +200,7 @@ static func trouble_of(x: Object, slot: int) -> Dictionary:
 	var e := entry(x)
 	if s == null or e.is_empty():
 		return {}
-	var sid := sid_in(s)
+	var sid := AwayTown.sid_of(s)
 	var t := VillagesLog.of(s).town(slot, sid)
 	if _quiet(t, today(s)):
 		return {}
@@ -347,7 +282,7 @@ func answer(lv: Node, tid: String, cid: String) -> Dictionary:
 	var c := choice_by_id(d, cid)
 	if s == null or String(d.get("id", "")) != tid or c.is_empty() or why_not(s, slot, c) != "":
 		return {}
-	var sid := sid_in(s)
+	var sid := AwayTown.sid_of(s)
 	var gain := mini(int(c.get("gain", 0)), int(rule("gain_max_cp", 14)))
 	_move(s, slot, gain - int(c.get("cost", 0)), String(c.get("cost_good", "")), -int(c.get("cost_n", 0)))
 	var deed := false
@@ -368,7 +303,7 @@ func answer(lv: Node, tid: String, cid: String) -> Dictionary:
 
 ## What came of the last answer, once it is time: the words, and the town's small thanks handed over. "" before, or when told.
 func _tell_later(s: ValleySession, slot: int, e: Dictionary, v: Dictionary) -> String:
-	var t := VillagesLog.of(s).town(slot, sid_in(s))
+	var t := VillagesLog.of(s).town(slot, AwayTown.sid_of(s))
 	if bool(t["told"]) or today(s) - int(t["day"]) < int(rule("later_days", 2)):
 		return ""
 	t["told"] = true
@@ -395,7 +330,7 @@ func arrival_words(lv: Node) -> String:
 	if e.is_empty():
 		return ""
 	var v := vars_of(lv)
-	_told_for = "%d" % sid_in(lv)
+	_told_for = "%d" % AwayTown.sid_of(lv)
 	return fill(String((e["arrive"] as Dictionary)[String(v["state"])]), v) + " " + fill(String(e["find"]), v)
 
 
@@ -419,16 +354,8 @@ func post_pos(lv: Node) -> Vector3:
 	var w: ValleyWorld = lv.get(&"world") as ValleyWorld
 	if e.is_empty() or w == null or w.landscape == null:
 		return Vector3.INF
-	var key := "%s:%d" % [_town(lv), w.get_instance_id()]
+	var key := "%s:%d" % [AwayTown.town_key(lv), w.get_instance_id()]
 	if _post_for == key:
-		return _post_at
-	var c := _where(lv)
-	if not c.is_empty():                                # by the middle of the town, where nothing stands
-		var mid: Vector2 = c["pos"]
-		if not w.ground_live_at(mid.x, mid.y):
-			return Vector3.INF
-		_post_at = _free_spot(w, mid + Vector2(0.0, 5.0))
-		_post_for = key
 		return _post_at
 	var xz: Array = (e["post"] as Dictionary)["xz"]
 	_post_at = _free_spot(w, Vector2(float(xz[0]), float(xz[1])))
@@ -481,7 +408,6 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if _poll > 0.0:
 		return
 	_poll = POLL_S
-	_sync_where(lv)
 	_sync_people(lv)
 	_sync_body(lv)
 	_sync_arrival(lv)
@@ -502,7 +428,7 @@ func _sync_people(lv: Node) -> void:
 func _sync_body(lv: Node) -> void:
 	if not StandIns.shown():
 		return
-	var want := _town(lv) if elder_there(lv) else ""
+	var want := AwayTown.town_key(lv) if elder_there(lv) else ""
 	var at := post_pos(lv) if want != "" else Vector3.INF
 	if want == _body_for or (want != "" and not at.is_finite()):
 		return
@@ -518,27 +444,13 @@ func _sync_body(lv: Node) -> void:
 	var who := {}
 	for k: String in (e.get("look", {}) as Dictionary):
 		who[StringName(k)] = StringName(String(e["look"][k]))
-	who[&"person_seed"] = AiData.key_id("%d:%s" % [sid_in(lv), POST]) % 1000003
-	_body.person(want, who, at, StandIns.yaw_to(at, Vector3(-53.0, at.y, -2.0) if _where(lv).is_empty() else (lv.get(&"player_actor") as Node3D).global_position), &"idle_look", StringName(String(e.get("holds", ""))))
+	who[&"person_seed"] = AiData.key_id("%d:%s" % [AwayTown.sid_of(lv), POST]) % 1000003
+	_body.person(want, who, at, StandIns.yaw_to(at, Vector3(-53.0, at.y, -2.0)), &"idle_look", StringName(String(e.get("holds", ""))))
 
 
 ## An arrival whose card did not say the town's words (a trip that began on the map, a meeting on the road): the gate says them.
 func _sync_arrival(lv: Node) -> void:
-	var sid := str(sid_in(lv))
-	var c := _where(lv)
-	if not c.is_empty():                                # the country has its own words for coming in (FC); these say who to ask for, once
-		if _told_for != sid and elder_there(lv) and not (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))) \
-				and (lv.get(&"player_actor") as Node3D).global_position.distance_to(Vector3(c["pos"].x, (lv.get(&"player_actor") as Node3D).global_position.y, c["pos"].y)) < 60.0:
-			if bool(VillagesLog.of(_session(lv)).town(_slot(lv), sid_in(lv))["met"]):
-				_told_for = sid
-				return
-			# it is not queued: a line that waits its turn would name the elder to one who has already spoken to them
-			var words := fill(String(entry(lv)["find"]), vars_of(lv))
-			var fh := lv.get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour
-			if fh == null or fh.may_show(words, "news"):
-				_told_for = sid
-				ValleyFirstHour.tell(lv, words, "news", 6.0)
-		return
+	var sid := str(AwayTown.sid_of(lv))
 	if not AwayTown.is_away(lv):
 		_told_for = sid
 	elif _told_for != sid:
@@ -565,7 +477,7 @@ func open_card(lv: Node) -> void:
 		return
 	var slot := _slot(lv)
 	var v := vars_of(lv)
-	var t := VillagesLog.of(s).town(slot, sid_in(s))
+	var t := VillagesLog.of(s).town(slot, AwayTown.sid_of(s))
 	var hello := fill(String((e["greet"] as Dictionary)[String(v["state"])]), v)
 	if int(t["regard"]) < 0:
 		hello = fill(String(e["cold"]), v)
@@ -619,12 +531,12 @@ func _on_choice(id: String) -> void:
 		return
 	match id.trim_prefix("ask:"):
 		"people":
-			_main(fill(String(e["people"]), v).replace(". the ", ". The "))
+			_main(fill(String(e["people"]), v))
 		"trade":
 			var tr := trade_of(s)
 			_main(fill(String(e["trade" if bool(tr.get("cheap", false)) else "trade_dear"]), tr.merged(v)))
 		"news":
-			var line := news_of(s, sid_in(s))
+			var line := news_of(s, AwayTown.sid_of(s))
 			_main(fill(String(e["news"]), {"event": line}) if line != "" else String(e["news_none"]))
 		"trouble":
 			_trouble_page(s, e, v)

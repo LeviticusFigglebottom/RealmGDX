@@ -323,16 +323,6 @@ func _check_hamlets(minimal: bool, rules: Dictionary) -> void:
 					_err("%s: %.0f m from '%s', under %.0f m" % [where, (o["pos"] as Vector2).distance_to(pos), String(o["id"]), min_sp])
 	if hubs != 1:
 		_err("hamlets: %d hubs, wants 1" % hubs)
-	var far: Dictionary = rules.get("far", {})
-	if not far.is_empty():                  # the wide country: home's own, a town, a city and the villages round the way
-		var parts := {}
-		for h2: Variant in hamlets:
-			if h2 is Dictionary:
-				var part := String((h2 as Dictionary).get("part", ""))
-				parts[part] = int(parts.get(part, 0)) + 1
-		if int(parts.get("town", 0)) != 1 or int(parts.get("city", 0)) != 1:
-			_err("hamlets: %d towns and %d cities, the wide country wants one of each" % [int(parts.get("town", 0)), int(parts.get("city", 0))])
-		outlying -= int(parts.get("town", 0)) + int(parts.get("city", 0)) + int(parts.get("village", 0))
 	if not minimal and (outlying < 3 or outlying > 4):
 		_err("hamlets: %d outlying hamlets, wants 3 or 4" % outlying)
 
@@ -658,6 +648,5 @@ func _check_sites(minimal: bool, inputs: Dictionary) -> void:
 		var density := float(_plan["inputs"].get("knobs", {}).get("dungeon_density", 1.0))
 		var want := mini(int(roundf(float(dr["per_km2"]) * area_km2 * density)), int(dr["max"]))
 		var short := int(_plan["stats"].get("sites_unplaced", 0))
-		want += int(_plan["stats"].get("wild_sites", 0))      # at the ends of the ways into the wild (the wide country)
 		if sites.size() + short != want:
 			_err("sites: %d placed and %d reported unplaced, the knob asks for %d" % [sites.size(), short, want])

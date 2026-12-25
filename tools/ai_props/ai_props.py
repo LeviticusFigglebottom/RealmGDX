@@ -31,7 +31,6 @@ import aip_animals  # noqa: E402
 import aip_check  # noqa: E402
 import aip_mounts  # noqa: E402
 import aip_places  # noqa: E402
-import aip_squares  # noqa: E402
 import aip_stations  # noqa: E402
 import aip_waystones  # noqa: E402
 import aip_things  # noqa: E402
@@ -84,8 +83,6 @@ SHEETS = [
     ("waystones", "Waystones: guild, cathedral, wayfarers, assize, physick (ValleyWaystoneStones)", sorted(aip_waystones.WAYSTONES)),
     # What the cloud lanes placed with plain boxes (aip_places.py, lane play-review).
     *aip_places.SHEETS,
-    # What a square holds because of the world it lies in (aip_squares.py, cloud PR).
-    *aip_squares.SHEETS,
 ]
 LINEUP = ["songbird:bird_perch", "crow:crow_perch", "rabbit:rabbit_sit", "fox:fox_stand", "wolf:wolf_stand", "boar:boar_stand",
           "hind:deer_stand", "stag:stag_stand", "mule:mule_stand", "pack mule:mule_pack_stand", "stool:stool", "bench:bench",
@@ -98,7 +95,6 @@ def build_all():
     models.update(aip_things.build())
     models.update(aip_stations.build())
     models.update(aip_places.build())
-    models.update(aip_squares.build())
     models.update(aip_mounts.build())
     models.update(aip_waystones.build())
     return models

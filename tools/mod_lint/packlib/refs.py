@@ -40,27 +40,17 @@ def known(ref: dict, rel: str, doc, spec, load) -> list | None:
     if isinstance(rows, dict):
         return list(rows)
     if isinstance(rows, list):
-        key = ref.get("key", "id")
-        return [r[key] for r in rows if isinstance(r, dict) and isinstance(r.get(key), str)]
+        return [r["id"] for r in rows if isinstance(r, dict) and isinstance(r.get("id"), str)]
     return None
 
 
 def problem(row, col: dict, rel: str, doc, spec, load, memo: dict) -> str:
     """'' when everything the row names exists, else the reason in plain words."""
-    for ch in col.get("choices") or []:
-        why = choice(row, ch)
-        if why:
-            return why
     for i, ref in enumerate(col.get("refs") or []):
         names = named(row, ref["field"])
         if not names:
             continue
-        if "file" in ref:
-            for n in names:
-                if all(load(f.replace("{}", n)) is None for f in ref["file"]):
-                    return "the %s '%s' has no file %s" % (ref["what"], n, ref["file"][0].replace("{}", n))
-            continue
-        key = (ref.get("doc", ""), ref.get("at", ""), ref.get("market", False))
+        key = (ref.get("doc", ""), ref.get("at", ""))
         if key not in memo:
             memo[key] = known(ref, rel, doc, spec, load)
         have = memo[key]
@@ -73,26 +63,6 @@ def problem(row, col: dict, rel: str, doc, spec, load, memo: dict) -> str:
     return ""
 
 
-def choice(row, ch: dict) -> str:
-    """'' when the row is of a kind there is and says what that kind needs, else the reason. A row that has the
-    field `unless` names is of another sort and is not asked (an errand a resident asks in talk ends by its `ways`)."""
-    if ch.get("unless") and row.get(ch["unless"]):
-        return ""
-    *way, last = ch["field"].split(".")
-    at = row
-    for part in way:
-        at = at.get(part) if isinstance(at, dict) else None
-    if not isinstance(at, dict):
-        return ""
-    got = at.get(last, ch["default"])
-    if not isinstance(got, str) or got not in ch["of"]:
-        return "there is no %s '%s' (%s); there are: %s" % (ch["what"], got, ch["field"], ", ".join(ch["of"]))
-    for need in ch["of"][got]:
-        if at.get(need) is None or at.get(need) == "":
-            return "the %s '%s' needs \"%s\" (%s)" % (ch["what"], got, need, ".".join(way))
-    return ""
-
-
 def refuse_unknown(doc, core, rel: str, owners: dict, file_owner: str, spec, load, report):
     """Takes every pack-written row that names something that is not there out of `doc` (a row of the game's goes back
     to what the game ships), and says so in the report."""
@@ -101,7 +71,7 @@ def refuse_unknown(doc, core, rel: str, owners: dict, file_owner: str, spec, loa
         return doc
     memo: dict = {}
     for col in reg.get("collections") or []:
-        if not col.get("refs") and not col.get("choices"):
+        if not col.get("refs"):
             continue
         rows = dig(doc, col["path"])
         if not isinstance(rows, (dict, list)):

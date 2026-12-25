@@ -43,7 +43,7 @@ func _go() -> void:
 	for kd: Dictionary in cfg.knobs_ordered:
 		var key := String(kd["key"])
 		# Out of play (data/ui/out_of_play.json): read only by systems no player meets, so never offered.
-		var want := String(kd.get("tier", "")) != "hidden" and (String(kd.get("reach", "")) in ["live", "chronicle"] or (country and String(kd.get("reach_region", "")) == "live")) and not OutOfPlay.knob_hidden(key) and (country or not OutOfPlay.country_knob(key)) \
+		var want := String(kd.get("tier", "")) != "hidden" and String(kd.get("reach", "")) in ["live", "chronicle"] and not OutOfPlay.knob_hidden(key) and (country or not OutOfPlay.country_knob(key)) \
 				and (kd.get("offered_when", {}) as Dictionary).is_empty()   # the founding of colonies: only in a world without realms (test_settings_dead_no_more)
 		if reg.has(key) and not want:
 			shown_pending.append(key)

@@ -39,11 +39,6 @@ static func doc() -> Dictionary:
 	return _ThemeData.int_table(DATA_SUB)
 
 
-static var _years := {}
-static var _years_doc := {}
-static var _years_rhythm := {}
-
-
 static func word(key: String, args: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((doc().get("words", {}) as Dictionary).get(key, "")), args)
 
@@ -69,20 +64,6 @@ static func _draw(seed: int, ent: int, key: int, day: int) -> float:
 ## The fairs of the calendar year that holds `day`, in order: [{day, season (0..3), name}]. Each season's is the market day nearest
 ## its feast (the culture's first holiday there with one of `calendar.activities`), or nearest the season's middle where it has none.
 static func fairs_of_year(seed: int, town: Dictionary, cid: String, day: int) -> Array:
-	var dpy := int((TownRhythm.doc().get("calendar", {}) as Dictionary).get("days_per_year", 360))
-	# Asked in every frame by the traders and the games. A year's fairs hang on the year, the people's feasts, the town's market day
-	# (all that the seed and the town do here) and the tables themselves (a theme, a mod).
-	if not is_same(_years_doc, doc()) or not is_same(_years_rhythm, TownRhythm.doc()) or _years.size() > 200:
-		_years.clear()
-		_years_doc = doc()
-		_years_rhythm = TownRhythm.doc()
-	var key := "%d:%s:%d" % [floori(float(day) / dpy), cid, TownRhythm.market_offset(seed, town)]
-	if not _years.has(key):
-		_years[key] = _work_out_year(seed, town, cid, day)
-	return (_years[key] as Array).duplicate(true)
-
-
-static func _work_out_year(seed: int, town: Dictionary, cid: String, day: int) -> Array:
 	var rh: Dictionary = TownRhythm.doc()
 	var cal: Dictionary = rh.get("calendar", {}) as Dictionary
 	var dpy := int(cal.get("days_per_year", 360))

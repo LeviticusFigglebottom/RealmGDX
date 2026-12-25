@@ -7,7 +7,6 @@ extends Node3D
 ## What is done here changes only the ctx; HamletDemo.upland_out gives it to RealmLauncher as he leaves.
 ## Per player slot; no singletons; the week's three who want work are drawn by RealmRng.
 
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "ValleyUplandPlace"
 const SPEC_KIND := "upland"
 const HOLD := "upland"
@@ -84,7 +83,7 @@ func _reeve() -> String:
 		var w := _who(r)
 		if not w.is_empty():
 			return String(w["name"])
-	return ScreenWords.w("valley.upland.the_reeve")
+	return "The reeve"
 
 
 ## Four heads of houses who may want something of him, by name.
@@ -284,7 +283,7 @@ func card_open() -> bool:
 
 func _present(notice: String) -> void:
 	var c := ValleyUpland.rows(ctx, _sub)
-	card_choices = (c["choices"] as Array) + [{"id": "leave", "text": ScreenWords.w("valley.land.leave"), "enabled": true, "hint": ""}]
+	card_choices = (c["choices"] as Array) + [{"id": "leave", "text": "Leave", "enabled": true, "hint": ""}]
 	_card.present({"title": String(c["title"]), "subtitle": RealmTravelSignpost.HAMLET_PLACE_NAME, "body": String(c["body"]), "facts": c["facts"], "choices": card_choices,
 		"notice": {"title": String(c["title"]), "text": notice} if notice != "" else {}, "show_hints": true, "realm_material": "forge_iron"})
 

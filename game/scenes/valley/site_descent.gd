@@ -7,13 +7,12 @@ extends Node
 ##
 ## One at a time a host; asking again while one waits does nothing. With the level standing by, `job` runs at once.
 
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "SiteDescent"
 const LoadingVeilT := preload("res://ui/loading_veil.gd")
 ## A wait shorter than this shows no card (it would only flash).
 const CARD_AFTER_MS := 180
 const BUDGET_US := 8000
-const LINE := "valley.site_descent.first_step"          # a key of the string table
+const LINE := "The stair goes down in the dark. You feel for the first step."
 
 var _host: Node = null
 var _slot := 0
@@ -79,7 +78,7 @@ func _raise() -> void:
 	else:
 		_veil = LoadingVeilT.new()
 		_host.add_child(_veil)
-	_veil.call(&"raise", _title, ScreenWords.w(LINE))
+	_veil.call(&"raise", _title, LINE)
 
 
 func _finish() -> void:

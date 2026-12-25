@@ -37,12 +37,12 @@
   "time_of_day": {
     "doc": "Spec 3.3: share of groups moving; the rest camp at the nearest campfire vignette.",
     "bands": [
-      {"from": "05:00", "to": "07:00", "moving": [0.15, 1.0], "ramp": true, "rest": "break camp"},
+      {"from": "05:00", "to": "07:00", "moving": [0.3, 1.0], "ramp": true, "rest": "break camp"},
       {"from": "07:00", "to": "17:30", "moving": 1.0},
       {"from": "17:30", "to": "21:00", "moving": 0.6, "rest": "camp"},
-      {"from": "21:00", "to": "05:00", "moving": 0.15, "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"}
+      {"from": "21:00", "to": "05:00", "moving": 0.3, "rest": "camp"}
     ],
-    "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
+    "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
   },
   "hooks": [
     {"contract_type": "shrine", "world_key": "wayside_shrine", "pos_xz": [88.0, -16.0], "landmark": "wayside_shrine", "users": ["pilgrim", "Odile Vane"], "behaviour": "kneel, then continue", "dwell_s": [20, 40], "hours": "any; most at dawn and dusk"},
@@ -68,10 +68,6 @@
     "cart_stop_m": 4,
     "cart_clear_s": 1.5,
     "traveller_step_aside_m": 1.2,
-    "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
-    "meet": {"see_m": 26.0, "see_s": 4.5, "tail_m": 6.0, "lane_m": 3.2, "clear_m": 2.0, "over_m": 1.8, "nose_m": 2.2, "stand_s": 10.0, "say_m": 14.0,
-      "words": ["Keep to your right, friend.", "Room for two. Go on by.", "I hold the verge. Go on.", "Mind the wheel. Good road."],
-      "words_stood": ["I'll go round you, then.", "Mind your toes. Coming by.", "Stand, then. I'm going by."]},
     "pushes_player": false
   }
 }

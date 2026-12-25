@@ -5,6 +5,12 @@ extends SceneTree
 ##   CF2  ... and while the pace is steady it does not turn back by more than HEM_TURN
 ##   CF3  it is never short of what is under it, near by; from further off, in turns, by no more than LATE
 ##   CF4  planted: following each step at once, it is over HEM_FRAME or turns back, at every pace
+##   CF5  each way he steps, sword and shield in hand: no boot comes through it (BOOT_CM), by the cloth's drawn triangles
+##   CF6  planted: a cloak that stands off for nobody is run through
+##   CF8  the same with the shield on his back, which lies on the cloak: no cloth before the board's face, seen from behind and from
+##        45 degrees to either side, and the board tips by TIPS at most; planted, the cloth comes through. (Red as first written: 3.3 to
+##        4.1 cm each way he went. That was measured from every corner of the board, its straps on the inner side too, which may sink in.)
+##   CF7  ... and while he strikes the hem goes no further in one frame either; planted, without a limit to how fast it is carried out
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_falls.gd
 
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
@@ -32,6 +38,7 @@ func _ok(id: String, cond: bool, what: String) -> void:
 func _run() -> void:
 	FigureModel.enabled = true
 	VoxelRig.by_hand = true
+	var jerks: Array = []
 	for worn: Array in [["cloak"], ["mail", "cloak"]]:
 		var a := await _person(worn)
 		var who := "+".join(worn)
@@ -49,15 +56,45 @@ func _run() -> void:
 			VoxelRig.cloak_flaps = false
 			_ok("CF4", p.most > HEM_FRAME or p.turns > 0, "%s, %s planted: %.0f mm in a frame, and %d times back" % [who, pace, p.most * 1000.0, p.turns])
 		a.queue_free()
+	for below: float in [FigureBody.CLOAK_BELOW]:
+		var b := await _person(["cloak"], true)
+		for way: String in ["still", "walks", "runs"]:
+			var hem := _strikes(b, WAYS.get(way, Vector3.ZERO))
+			VoxelRig.cloak_jerks = true
+			var was := _strikes(b, WAYS.get(way, Vector3.ZERO))
+			VoxelRig.cloak_jerks = false
+			jerks.append(was)
+			_ok("CF7", hem <= HEM_FRAME, "%s and strikes: the hem goes %.0f mm in a frame at most (planted, it is where it has to be at once: %.0f)" % [way, hem * 1000.0, was * 1000.0])
+		_ok("CF7", jerks.max() > HEM_FRAME, "planted, it is where it has to be at once: %s mm in a frame, still, walking, running" % [jerks.map(func(j: float) -> int: return roundi(j * 1000.0))])
+		var seen := 0
+		for way: String in WAYS:
+			var t := _boots(b, WAYS[way])
+			seen += int(t.seen)
+			_ok("CF5", t.deep <= BOOT_CM, "hem %.1f under the knee, %s: a boot %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth" % [below, way, t.deep, t.at, t.f, t.looks, t.of, t.seen])
+		var p := _boots(b, WAYS["runs"], true)
+		_ok("CF6", seen > 0 and p.deep > BOOT_CM, "hem %.1f, planted, a cloak that stands off for nobody, he runs: %.1f cm (%d corners met cloth, %d in the rows above)" % [below, p.deep, p.seen, seen])
+		# ... and with both put away: the board lies on the cloak, and holds it closer to him
+		b.rig.stowed = true
+		VoxelRig.board_stays = true
+		var stays := _boots(b, WAYS["trots"])
+		VoxelRig.board_stays = false
+		for way: String in WAYS:
+			var t := _boots(b, WAYS[way])
+			_ok("CF8", t.deep <= BOOT_CM and t.seen > 0 and t.hem <= HEM_FRAME, "shield on his back, %s: a boot %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth; the hem goes %.0f mm in a frame at most" % [way, t.deep, t.at, t.f, t.looks, t.of, t.seen, t.hem * 1000.0])
+			_ok("CF8", t.board <= BOARD_CM and t.boards > 0 and t.tips <= TIPS, "... and the cloth is %.1f cm before the board at most (%d places looked at); it tips by %.1f degrees at most" % [t.board, t.boards, t.tips])
+		_ok("CF8", stays.board > BOARD_CM, "planted, the board does not go with the cloth: that is %.1f cm before it" % stays.board)
+		b.queue_free()
 	print("CLOAK FALLS: %d of %d" % [_n - _bad, _n])
 	quit(1 if _bad > 0 else 0)
 
 
-func _person(worn: Array) -> RigActor:
+func _person(worn: Array, armed := false) -> RigActor:
 	var w: Dictionary = (Sheet.PEOPLE["owner"] as Dictionary).duplicate()
 	w.merge({"shield": "", "worn": worn, "dress": "plain"}, true)
+	if armed:
+		w.merge({"arch": "arming_sword", "shield": "heater_shield"}, true)
 	var a := Sheet.dressed(root, w)
-	a.anim.ready = false
+	a.anim.ready = armed
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 60000 and not a.rig._full:
 		await process_frame
@@ -67,6 +104,172 @@ func _person(worn: Array) -> RigActor:
 	if not a.rig._skeleton.is_valid():
 		a.rig._skeleton = root.get_world_3d().space       # (nothing is drawn here: any id will do, or the cloak is not worked out)
 	return a
+
+
+## Each way he steps, from standing and to standing again: how deep a boot goes through the cloth, by the drawn triangles of the cloth.
+## `flat`: planted, the cloth lies as it hangs and stands off for nobody.
+const WAYS := {"walks": Vector3(0, 0, 1.5), "trots": Vector3(0, 0, 2.6), "runs": Vector3(0, 0, 4.7), "back": Vector3(0, 0, -2.6), "left": Vector3(2.6, 0, 0), "right": Vector3(-2.6, 0, 0)}
+const BOOT_CM := 1.0
+const BOARD_CM := 1.0
+const TIPS := 10.5           # degrees
+const LOOKS: Array[Vector3] = [Vector3(0, 0, 1), Vector3(0.7071, 0, 0.7071), Vector3(-0.7071, 0, 0.7071)]
+func _boots(a: RigActor, way: Vector3, flat := false) -> Dictionary:
+	var r := {deep = 0.0, at = Vector3.ZERO, f = 0, looks = 0, of = 0, seen = 0, board = 0.0, boards = 0, tips = 0.0, hem = 0.0}
+	var was := NAN
+	var skin := cloth_and_boots(a.rig)
+	var v := Vector3.ZERO
+	for f in 330:
+		v = v.move_toward(way if f >= 60 and f < 270 else Vector3.ZERO, GAIN * DT)
+		a.anim.speed = v.length()
+		a.anim.local_vel = v
+		a.position += v * DT
+		a.fsm.tick(DT)
+		a._pose(a.anim.evaluate(DT))
+		a.rig._eye_m = 0.0
+		a.rig.sync_skin(DT)
+		if f > 40:
+			r.hem = maxf(r.hem, absf(a.rig._cloak_off.x - was) if not is_nan(was) else 0.0)
+			was = a.rig._cloak_off.x
+		if f < 60 or f % 3 != 0:
+			continue
+		var t := boots_through(a.rig, skin, flat)
+		r.of += 1
+		r.seen += int(t[2])
+		r.looks += int(t[0] > BOOT_CM)
+		r.board = maxf(r.board, t[3])
+		r.boards += int(t[4])
+		r.tips = maxf(r.tips, t[5])
+		if t[0] > r.deep:
+			r.merge({deep = t[0], at = t[1], f = f - 60}, true)
+	return r
+
+
+## He goes on and strikes, once a second, from every side in turn, and stops: the hem's longest way in one frame (m).
+func _strikes(a: RigActor, way: Vector3) -> float:
+	var most := 0.0
+	var was := NAN
+	var v := Vector3.ZERO
+	var sides: Array[StringName] = [&"right", &"left", &"overhead", &"thrust"]
+	for f in 420:
+		v = v.move_toward(way if f >= 60 and f < 330 else Vector3.ZERO, GAIN * DT)
+		a.anim.speed = v.length()
+		a.anim.local_vel = v
+		a.position += v * DT
+		if f >= 60 and f % 60 == 0 and f < 330:
+			a.fsm.begin_attack(sides[(f / 60) % 4], false)
+		if f % 60 == 24:
+			a.fsm.release_attack()
+		a.fsm.tick(DT)
+		a._pose(a.anim.evaluate(DT))
+		a.rig._eye_m = 0.0
+		a.rig.sync_skin(DT)
+		if f >= 40:
+			if not is_nan(was):
+				most = maxf(most, absf(a.rig._cloak_off.x - was))
+			was = a.rig._cloak_off.x
+	return most
+
+
+## [corners of the cloak, its triangles, corners of both boots]; a corner: [place, bones, weights].
+static func cloth_and_boots(rig: VoxelRig) -> Array:
+	var cloth: Array = []
+	var tris := PackedInt32Array()
+	var boots: Array = []
+	var feet := [FigureOps.bone_index(&"foot_r"), FigureOps.bone_index(&"foot_l")]
+	for sk in rig.skins:
+		var ar := sk.mesh.surface_get_arrays(0)
+		var v: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]
+		var bo: PackedInt32Array = ar[Mesh.ARRAY_BONES]
+		var we: PackedFloat32Array = ar[Mesh.ARRAY_WEIGHTS]
+		var ix: PackedInt32Array = ar[Mesh.ARRAY_INDEX] if ar[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		var per := bo.size() / v.size()
+		var which := {}
+		for i in v.size():
+			var low := 0.0
+			var boot := 0.0
+			for q in per:
+				if bo[i * per + q] == VoxelRig.CLOAK_LOW:
+					low += we[i * per + q]
+				elif bo[i * per + q] in feet:
+					boot += we[i * per + q]
+			var c := [v[i], bo.slice(i * per, i * per + per), we.slice(i * per, i * per + per)]
+			if low > 0.0:
+				which[i] = cloth.size()
+				cloth.append(c)
+			elif boot > 0.6:
+				boots.append(c)
+		for t in ix.size() / 3:
+			if which.has(ix[t * 3]) and which.has(ix[t * 3 + 1]) and which.has(ix[t * 3 + 2]):
+				tris.append_array([which[ix[t * 3]], which[ix[t * 3 + 1]], which[ix[t * 3 + 2]]])
+	return [cloth, tris, boots]
+
+
+## [how deep a boot (cm), where (voxels from the trunk's joint), corners of the boots with cloth before or behind them, how far the cloth is
+## before the face of the board on his back (cm), places of it looked at, how far that board is tipped (degrees)]. Behind a corner that is under the cloak there is cloth; a corner with
+## cloth before it only is through it, if what is before it is the cloth's outer face: before a heel that comes out under the hem
+## there is the hem's under side.
+static func boots_through(rig: VoxelRig, skin: Array, flat := false) -> Array:
+	var inv := rig.drawn_bone(1).affine_inverse()
+	var xf: Array[Transform3D] = []
+	for i in FigureOps.bone_count():
+		xf.append(inv * rig.drawn_bone(i))
+	xf[VoxelRig.CLOAK_LOW] = (rig._sway[VoxelRig.CLOAK_LOW]["x"] as Transform3D) if flat else inv * rig._cloak_now
+	var at := PackedVector3Array()
+	var box := AABB()
+	for c: Array in skin[0]:
+		at.append(_skinned(c, xf))
+		box = AABB(at[0], Vector3.ZERO) if at.size() == 1 else box.expand(at[at.size() - 1])
+	var faces := PackedVector3Array()
+	for i: int in skin[1]:
+		faces.append(at[i])
+	var cloth := TriangleMesh.new()
+	cloth.create_from_faces(faces)
+	var out := [0.0, Vector3.ZERO, 0, 0.0, 0, 0.0]
+	for c: Array in skin[2]:
+		var p := _skinned(c, xf)
+		if p.x < box.position.x or p.x > box.end.x or p.y < box.position.y or p.y > box.end.y or p.z > 0.0:
+			continue
+		if not cloth.intersect_ray(p, Vector3.FORWARD).is_empty():
+			out[2] += 1
+			continue
+		var before := cloth.intersect_ray(p, Vector3.BACK)
+		if before.is_empty() or (before["position"] as Vector3).z > 0.0:         # beside it, under its hem; or the cloth in front of his shoulders
+			continue
+		out[2] += 1
+		if absf((before["normal"] as Vector3).z) < 0.5:
+			continue
+		var deep := ((before["position"] as Vector3).z - p.z) * 100.0
+		if deep > float(out[0]):
+			out[0] = deep
+			out[1] = (p * 16.0).snapped(Vector3.ONE * 0.1)
+	var on := rig.sockets.get(&"shield_back") as Node3D
+	if on != null:
+		var from := (rig.bones[&"torso"] as Node3D).global_transform.affine_inverse()
+		var wood := PackedVector3Array()
+		for m: MeshInstance3D in on.find_children("*", "MeshInstance3D", true, false):
+			wood.append_array(from * m.global_transform * m.mesh.get_faces())
+		var board := TriangleMesh.new()
+		board.create_from_faces(wood)
+		for i in wood.size() / 3:             # as one sees it from behind: is the cloth before the board's face?
+			var p := (wood[i * 3] + wood[i * 3 + 1] + wood[i * 3 + 2]) / 3.0
+			for look in LOOKS:
+				var face := board.intersect_ray(p - look * 2.0, look)
+				var far := cloth.intersect_ray(p - look * 2.0, look)
+				if face.is_empty() or far.is_empty():
+					continue
+				out[4] += 1
+				out[3] = maxf(out[3], ((face["position"] as Vector3) - (far["position"] as Vector3)).dot(look) * 100.0)
+		out[5] = rad_to_deg(on.basis.get_rotation_quaternion().angle_to((on.get_meta(&"lies", on.transform) as Transform3D).basis.get_rotation_quaternion()))
+	return out
+
+
+static func _skinned(c: Array, xf: Array[Transform3D]) -> Vector3:
+	var at := Vector3.ZERO
+	for q in (c[1] as PackedInt32Array).size():
+		var w: float = (c[2] as PackedFloat32Array)[q]
+		if w > 0.0:
+			at += xf[c[1][q]] * (c[0] as Vector3) * w
+	return at
 
 
 ## Off, at one pace, and still again. The first second is only to stand; `eye`: how far off he is seen from.

@@ -16,7 +16,6 @@ const TICK_S := 0.5
 const TICKS_PER_DAY := 1440
 const TREE_CELL_M := 4.0
 const LATER_REACH_M := 2.8
-const TEASE_AGAIN_DAYS := 4        # the town speaks of the same thing by the road again after so long, not every day
 
 var last_outcome: Dictionary = {}
 var toast_log: Array[String] = []
@@ -170,7 +169,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if at_home(lv, st):
 		_lapse(lv, st)
 		_tellers(lv, st)
-		if OnwardThreads.may_begin(st, ValleyPlaces.today(lv), _seed(lv)) and _quiet_now(lv) and OneVoice.may(lv, "onward"):
+		if OnwardThreads.may_begin(st, ValleyPlaces.today(lv), _seed(lv)) and _quiet_now(lv):
 			_begin(lv, st)
 		_watch(lv, st)
 	_sync_bodies(lv, st)
@@ -205,16 +204,21 @@ func _begin(lv: Node, st: Dictionary) -> void:
 func _set_down(lv: Node, id: String, run: Dictionary) -> bool:
 	var pos := _pos(lv)
 	var near := OnwardThreads.span("near_m", Vector2(22, 75))
-	var runs: Dictionary = state(lv)["runs"]
+	var best := {}
+	var bd := INF
 	var was := {}                                         # another road than the threads before, where one is near enough
-	for o: Variant in runs.keys():
-		if String(o) != id:
-			was[String((runs[o] as Dictionary).get("road", ""))] = true
-	var best := nearest(_road_spots(lv), pos, near, was, _clear.bind(lv))
+	for o: Variant in state(lv)["runs"].values():
+		was[String((o as Dictionary).get("road", ""))] = true
+	for r: Dictionary in _road_spots(lv):
+		var d := _flat(r["pos"], pos)
+		if d < near.x:
+			continue
+		var score := d + (near.y if was.has(String(r["road"])) or d > near.y else 0.0)
+		if score < bd and _clear(lv, r["pos"]):
+			bd = score
+			best = r
 	if best.is_empty():
 		return false
-	if run.get("start", []) == _cm(best["pos"]):          # it waits there already: the place it leads to stays too
-		return true
 	var pl := _pick_place(lv, id, best["pos"])
 	if pl.is_empty():
 		return false
@@ -225,41 +229,8 @@ func _set_down(lv: Node, id: String, run: Dictionary) -> bool:
 	return true
 
 
-## The clear spot (`clear`: a spot's position -> bool) nearest to `pos` and at least near.x from it; one further than near.y, or by a road
-## in `was`, counts as near.y further. The ground is asked of the nearest first, so of a few of the hundreds: it was asked of every one
-## that was nearer than those before it in the list, twice a second while he rode in the open country, up to 50 ms a time.
-static func nearest(spots: Array, pos: Vector3, near: Vector2, was: Dictionary, clear: Callable) -> Dictionary:
-	var score := PackedFloat64Array()
-	for r: Dictionary in spots:
-		var d := _flat(r["pos"], pos)
-		score.append(INF if d < near.x else d + (near.y if was.has(String(r["road"])) or d > near.y else 0.0))
-	while true:
-		var i := -1
-		for k in score.size():
-			if score[k] < INF and (i < 0 or score[k] < score[i]):
-				i = k
-		if i < 0:
-			break
-		if bool(clear.call(spots[i]["pos"])):
-			return spots[i]
-		score[i] = INF
-	return {}
-
-
-var _spots_kept: Array = []
-var _spots_key := 0
-
-## Points beside the valley's roads, outside the town: [{pos, road}], kept while the roads are the same.
+## Points beside the valley's roads, outside the town: [{pos, road}].
 func _road_spots(lv: Node) -> Array:
-	var w := _wild(lv)
-	var key := (w.roads(lv) if w != null else {}).hash()
-	if key != _spots_key:
-		_spots_kept = _road_spots_new(lv)
-		_spots_key = key
-	return _spots_kept
-
-
-func _road_spots_new(lv: Node) -> Array:
 	var out: Array = []
 	var town := OnwardThreads.span("town_m", Vector2(46, 205))
 	var side := OnwardThreads.pacing("roadside_m", 2.4)
@@ -285,7 +256,7 @@ func _road_spots_new(lv: Node) -> Array:
 
 
 ## Dry, level, open ground with nothing else to press near it.
-func _clear(at: Vector3, lv: Node, near_place := "") -> bool:
+func _clear(lv: Node, at: Vector3, near_place := "") -> bool:
 	var w: Object = lv.get(&"world")
 	var ls: Object = w.get(&"landscape")
 	if (ls.call(&"_query_river_info", at.x, at.z) as Vector2).x < 2.5 or not bool(ls.call(&"_is_building_clear", at.x, at.z)):
@@ -335,10 +306,8 @@ func _pick_place(lv: Node, id: String, from: Vector3) -> Dictionary:
 	var high := float(OnwardThreads.thread(id).get("high", 0.0))     # a light wants a hill: so much a metre above the road
 	var span := OnwardThreads.span("place_from_m", Vector2(55, 320))
 	var used := {}
-	var runs: Dictionary = state(lv)["runs"]
-	for o: Variant in runs.keys():
-		if String(o) != id:
-			used[String(((runs[o] as Dictionary).get("place", {}) as Dictionary).get("id", ""))] = true
+	for r: Variant in (state(lv)["runs"] as Dictionary).values():
+		used[String(((r as Dictionary).get("place", {}) as Dictionary).get("id", ""))] = true
 	var cands: Array = []
 	for p: Dictionary in pl.plan_list:
 		var pid := String(p["id"])
@@ -358,26 +327,14 @@ func _pick_place(lv: Node, id: String, from: Vector3) -> Dictionary:
 	return {}
 
 
-## Kept for the day: it hangs on the place, not on where the thread begins.
-var _beside_kept: Dictionary = {}       # place id -> [day, its point, spot]
-
 func _beside(lv: Node, at: Vector3, pid: String) -> Vector3:
-	var had: Array = _beside_kept.get(pid, [])
-	if had.size() == 3 and int(had[0]) == ValleyPlaces.today(lv) and had[1] == at and (not (had[2] as Vector3).is_finite() or _clear(had[2], lv, pid)):
-		return had[2]
-	var spot := _beside_new(lv, at, pid)
-	_beside_kept[pid] = [ValleyPlaces.today(lv), at, spot]
-	return spot
-
-
-func _beside_new(lv: Node, at: Vector3, pid: String) -> Vector3:
 	var ring := OnwardThreads.span("place_ring_m", Vector2(4, 9))
 	var home := atan2(-at.x, -at.z)                       # the town's side first: he comes from there
 	for r: float in [ring.x, (ring.x + ring.y) * 0.5, ring.y]:
 		for i in 12:
 			var a := home + TAU / 12.0 * float((i + 1) / 2) * (1.0 if i % 2 else -1.0)
 			var q := Vector3(at.x + sin(a) * r, 0.0, at.z + cos(a) * r)
-			if _clear(q, lv, pid):
+			if _clear(lv, q, pid):
 				return q
 	return Vector3.INF
 
@@ -404,8 +361,6 @@ func _watch(lv: Node, st: Dictionary) -> void:
 		if _quiet_now(lv):
 			_set_down(lv, id, run)
 		return
-	if offer and not OneVoice.may(lv, "onward"):             # his own great line has him today: the thing by the road can wait
-		return
 	if not bool(_places(lv).sees(lv, at + Vector3(0.0, 0.6, 0.0), OnwardThreads.pacing("sight_m", 26.0))["seen"]):
 		return
 	run[key] = 1
@@ -413,7 +368,6 @@ func _watch(lv: Node, st: Dictionary) -> void:
 	WildEncounterLog.of(_session(lv)).hold(_slot(lv), OnwardThreads.pacing("quiet_s", 120.0))
 	_toast(lv, WildPlaces.cap(WildPlaces.fill(String(OnwardThreads.at_hour(OnwardThreads.node_of(id, run, false), night(lv)).get("sign", "")), v)))
 	if offer:
-		st["sign_day"] = ValleyPlaces.today(lv)
 		_pin(lv, at, WildPlaces.fill(OnwardThreads.word("pin_start"), v))
 
 
@@ -468,7 +422,7 @@ func _free_town_spot(lv: Node) -> String:
 static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool) -> Dictionary:
 	var lv: Node = talk.get(&"host") as Node
 	var self_o := ValleyLife.of(lv).provider(PROVIDER) as ValleyOnward if lv != null and opening else null
-	if self_o == null or bool(out.get("closed", false)) or OneVoice.spoken(out):
+	if self_o == null or bool(out.get("closed", false)):
 		return out
 	var t := self_o.town_line(lv)
 	if t != "":
@@ -496,9 +450,8 @@ func town_line(lv: Node) -> String:
 		t = WildPlaces.fill(String(OnwardThreads.end_of(newest, String(run["end"])).get("talk", "")), vars_of(lv, newest, run))
 	else:
 		var l := live(lv)
-		if not l.is_empty() and String(l["run"]["state"]) == "offer" and int(l["run"]["seen"]) == 0 and day >= int(l["run"].get("teased", -TEASE_AGAIN_DAYS)) + TEASE_AGAIN_DAYS:
+		if not l.is_empty() and String(l["run"]["state"]) == "offer" and int(l["run"]["seen"]) == 0:
 			t = tease(lv)
-			l["run"]["teased"] = day
 	if t != "":
 		st["told_day"] = day
 	return t

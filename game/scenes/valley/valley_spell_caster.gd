@@ -42,7 +42,6 @@ signal rune_triggered(event: Dictionary)
 signal form_cast(player_slot: int, school: String, form: String, origin: Vector3, point: Vector3, result: Dictionary)
 signal ward_turned(ward_id: int, world_point: Vector3, result: Dictionary)
 
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const _M9Bridge := preload("res://magic/valley_m9_spell_bridge.gd")
 
@@ -76,7 +75,7 @@ var knobs := {
 ## How fast Will comes back where magic is rare or everywhere (New Journey, magic.prevalence); in a world without it no
 ## spell answers at all (magic_silent).
 const PREVALENCE_WILL := {"none": 0.0, "rare": 0.5, "common": 1.0, "everywhere": 2.0}
-const NO_MAGIC := "valley.spell_caster.no_magic_here"
+const NO_MAGIC := "no magic here"
 var sites: Array[ValleyMatterSite] = []
 var magic_of := {}                  # site id -> MagicSystem
 var views := {}                     # site id -> Node3D (holder with the site transform) when visuals are on
@@ -94,9 +93,6 @@ var settlement_id := 0
 var plan_sites: Array = []          # the valley site plan's structures (live): {id, kind, type, pos, y, rot, seed}
 var ground_fn: Callable             # (x, z) -> ground height (live)
 var crew_sync: Callable             # (caster) -> void, after every matter step (ValleyFireCrew)
-var own_sites: Callable             # lane DG: (at, reach) -> rows of what players raised near there (ValleyWorksFire)
-var own_job: Callable               # lane DG: (row) -> what a worker needs to build it
-var after_step: Callable            # lane DG: (caster) -> void, after every matter step
 var visuals := false
 var view_parent: Node3D = null
 var drive_bodies := true            # FireResponse walks responders itself (the valley crew mirrors it)
@@ -312,19 +308,19 @@ static func refusal_line(why: String) -> String:
 	if w == "rot_today":                       # cloud SK magic: the theme's words (magic/walked.json)
 		var d: Variant = DataPacks.theme_json("magic/walked.json")
 		return String(((d as Dictionary).get("refuse", {}) as Dictionary).get("cast_rot_today", "")) if d is Dictionary else ""
-	if w.begins_with(ScreenWords.w(NO_MAGIC)):
-		return ScreenWords.w("valley.spell_caster.nothing_answers_there_is_no")
+	if w.begins_with(NO_MAGIC):
+		return "Nothing answers: there is no magic in this world."
 	if w.begins_with("not enough will"):
-		return ScreenWords.w("valley.spell_caster.the_spell_fizzles_your_will_is")
+		return "The spell fizzles: your will is spent."
 	if w.begins_with("too many cells"):
-		return ScreenWords.w("valley.spell_caster.the_spell_fizzles_the_working")
+		return "The spell fizzles: the working is too great for you to hold."
 	if w.begins_with("rank too low"):
-		return ScreenWords.w("valley.spell_caster.the_spell_fizzles_that_working")
+		return "The spell fizzles: that working is beyond your craft as yet."
 	if w.begins_with("caster is down"):
-		return ScreenWords.w("valley.spell_caster.no_spell_answers_while_you_are")
+		return "No spell answers while you are down."
 	if w.begins_with("school disabled") or w.begins_with("op ") or w.begins_with("unknown spell"):
-		return ScreenWords.w("valley.spell_caster.the_spell_fizzles_that_art_does")
-	return ScreenWords.w("valley.spell_caster.the_spell_fizzles")
+		return "The spell fizzles: that art does not answer here."
+	return "The spell fizzles."
 
 
 # ------------------------------------------------------------------ cloud SK: the magic skills' perks
@@ -420,7 +416,7 @@ func _site_opts(opts: Dictionary) -> Dictionary:
 ## Live: starts building the site of the valley cottage nearest `world_p` (within PREWARM_M) on a worker thread.
 ## One build at a time; the registry is shared, so two builds never run together.
 func prewarm_near(world_p: Vector3) -> String:
-	if not _pending.is_empty() or (plan_sites.is_empty() and not own_sites.is_valid()):
+	if not _pending.is_empty() or plan_sites.is_empty():
 		return ""
 	var pick := _nearest_plan_site(world_p, PREWARM_M)
 	if pick.is_empty():
@@ -445,44 +441,16 @@ func _start_build(pick: Dictionary) -> bool:
 	if sites.size() >= MAX_SITES and not _drop_cold_site():
 		return false
 	var sid := String(pick["id"])
-	var o := _site_opts(_plan_opts(pick))
+	var o := _site_opts({id = sid, kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick), home = pick.get("home", {})})
 	var site := ValleyMatterSite.new()
 	var holder := {}
 	var want_meshes := visuals and async_step
 	var task := WorkerThreadPool.add_task(func() -> void:
 		site.build(o)
 		if want_meshes:
-			holder["meshes"] = ValleyMatterView.build_all(site.region), false, ScreenWords.w("valley.spell_caster.valley_matter_site"))
+			holder["meshes"] = ValleyMatterView.build_all(site.region), false, "valley matter site")
 	_pending[sid] = {task = task, site = site, holder = holder}
 	return true
-
-
-func _plan_opts(pick: Dictionary) -> Dictionary:
-	if String(pick["type"]) == "works":     # lane DG: what a player raised
-		return {id = String(pick["id"]), kind = "works", seed = 0, works = own_job.call(pick)}
-	return {id = String(pick["id"]), kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick), home = pick.get("home", {})}
-
-
-## Lane DG: the live site whose box holds `world_p`, or null; and the player's house there woken on a worker.
-func site_holding(world_p: Vector3) -> ValleyMatterSite:
-	for s in sites:
-		if s.contains_local(s.to_local(world_p)):
-			return s
-	return null
-
-
-func wake_near(world_p: Vector3) -> void:
-	if not _pending.is_empty() or not own_sites.is_valid():
-		return
-	var best := {}
-	for r: Dictionary in own_sites.call(world_p, 1.0):
-		if best.is_empty() or float(r["near"]) < float(best["near"]):
-			best = r
-	for s in sites:
-		if not best.is_empty() and s.site_id == String(best["id"]):
-			return
-	if not best.is_empty():
-		_start_build(best)
 
 
 func _finish_pending(sid: String) -> ValleyMatterSite:
@@ -509,11 +477,6 @@ func _nearest_plan_site(world_p: Vector3, reach: float) -> Dictionary:
 		if d < bd:
 			bd = d
 			pick = st
-	if own_sites.is_valid():
-		for r: Dictionary in own_sites.call(world_p, bd):
-			if float(r["near"]) < bd:
-				bd = float(r["near"])
-				pick = r
 	return pick
 
 
@@ -566,7 +529,7 @@ func ensure_site_near(world_p: Vector3) -> ValleyMatterSite:
 	if pick.is_empty():
 		return null
 	if sync_build:
-		return add_site(_plan_opts(pick))
+		return add_site({id = String(pick["id"]), kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick), home = pick.get("home", {})})
 	_start_build(pick)
 	return null
 
@@ -678,15 +641,15 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 	var out := {ok = false, matter = false, spell = spell, element = String(sp.element), school = String(sp.school),
 		site = "", why = ""}
 	if magic_silent():
-		out.why = ScreenWords.w(NO_MAGIC)
-		cast_refused.emit(player_slot, spell, ScreenWords.w(NO_MAGIC))
+		out.why = NO_MAGIC
+		cast_refused.emit(player_slot, spell, NO_MAGIC)
 		cast_submitted.emit(player_slot, out)
 		return out
 	var p: Dictionary = players.get(player_slot, {})
 	if p.is_empty():
-		out.why = ScreenWords.w("valley.spell_caster.slot_has_no_body", {"player_slot": player_slot})
+		out.why = "slot %d has no body" % player_slot
 		return out
-	var site := ensure_site_near(world_point) if not plan_sites.is_empty() or own_sites.is_valid() else site_near(world_point)
+	var site := ensure_site_near(world_point) if not plan_sites.is_empty() else site_near(world_point)
 	# Will is spent on every cast, whether or not it lands on a matter site (a bolt in the barrow costs the same as one
 	# at a cottage). A site's own MagicSystem checks the cast first, so a cast it would refuse costs nothing.
 	var pre := (magic_of[site.site_id] as MagicSystem)._validate(int(p.actor), data.spell(spell)) if site != null else _validate_free(spell)
@@ -704,7 +667,7 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 		return out
 	if site == null:
 		out.ok = true
-		out.why = ScreenWords.w("valley.spell_caster.still_waking") if not _pending.is_empty() else ScreenWords.w("valley.spell_caster.no_matter_here")
+		out.why = "still waking" if not _pending.is_empty() else "no matter here"
 		cast_submitted.emit(player_slot, out)
 		return out
 	var n := int(_seq.get(player_slot, 0)) + 1
@@ -751,9 +714,9 @@ func cast_composed(
 	}
 	var p: Dictionary = players.get(player_slot, {})
 	if p.is_empty():
-		out["why"] = ScreenWords.w("valley.spell_caster.slot_has_no_body", {"player_slot": player_slot})
+		out["why"] = "slot %d has no body" % player_slot
 		return out
-	var site := ensure_site_near(world_point) if not plan_sites.is_empty() or own_sites.is_valid() else site_near(world_point)
+	var site := ensure_site_near(world_point) if not plan_sites.is_empty() else site_near(world_point)
 	var actor_id := int(p.actor)
 	var body := site.actors.body(actor_id) if (site != null and site.actors != null) else {}
 	var pre := m9_bridge.validate_recipe(recipe, knobs, body)
@@ -771,7 +734,7 @@ func cast_composed(
 		return out
 	if site == null:
 		out["ok"] = true
-		out["why"] = ScreenWords.w("valley.spell_caster.still_waking") if not _pending.is_empty() else ScreenWords.w("valley.spell_caster.no_matter_here")
+		out["why"] = "still waking" if not _pending.is_empty() else "no matter here"
 		form_cast.emit(player_slot, sub, form, world_origin, world_point, out)
 		cast_submitted.emit(player_slot, out)
 		return out
@@ -837,7 +800,7 @@ func _charge_will_cost(actor_id: int, base_cost: float, substance := "") -> Dict
 	var room := maxf(0.0, float(w.cur) + sk_debt_floor(b, ps, substance) * float(w.max))
 	if cost > room:
 		if not sk_blood(ps, substance, cost - room, true):
-			return {why = ScreenWords.w("valley.spell_caster.not_enough_will"), cost = cost, over = 0.0}
+			return {why = "not enough will", cost = cost, over = 0.0}
 		cost = room                                # cloud SK act: what Will there is, and blood for the rest
 	var over := maxf(0.0, cost - float(w.cur))
 	w.cur = float(w.cur) - cost
@@ -920,7 +883,7 @@ func charge_will(actor_id: int, spell_id: String) -> Dictionary:
 	var room := maxf(0.0, float(w.cur) + sk_debt_floor(b, ps, sub) * float(w.max))
 	if cost > room:
 		if not sk_blood(ps, sub, cost - room, true):
-			return {why = ScreenWords.w("valley.spell_caster.not_enough_will"), cost = cost, over = 0.0}
+			return {why = "not enough will", cost = cost, over = 0.0}
 		cost = room                                # cloud SK act: what Will there is, and blood for the rest
 	var over := maxf(0.0, cost - float(w.cur))
 	w.cur = float(w.cur) - cost
@@ -933,13 +896,13 @@ func charge_will(actor_id: int, spell_id: String) -> Dictionary:
 func _validate_free(spell_id: String) -> String:
 	var row := data.spell(spell_id)
 	if row.is_empty():
-		return ScreenWords.w("valley.spell_caster.unknown_spell")
+		return "unknown spell"
 	var schools: Array = knobs.get("magic.schools", ["heat", "cold", "charge", "water", "earth", "sanctity"])
 	if not schools.has(row.substance):
-		return ScreenWords.w("valley.spell_caster.school_disabled")
+		return "school disabled"
 	var cap := mini(int(knobs["magic.cell_cap"]), data.rank_cap(5))
 	if int(row.get("cells_touched", 0)) > cap:
-		return ScreenWords.w("valley.spell_caster.too_many_cells", {"cells_touched": int(row.get("cells_touched", 0)), "cap": cap})
+		return "too many cells (%d > %d)" % [int(row.get("cells_touched", 0)), cap]
 	return ""
 
 
@@ -1020,7 +983,7 @@ func tick(delta: float) -> void:
 	_in_tick = true
 	if not _pending.is_empty():
 		_poll_pending()
-	if prewarm and (not plan_sites.is_empty() or own_sites.is_valid()):
+	if prewarm and not plan_sites.is_empty():
 		_prewarm_t += delta
 		if _prewarm_t >= PREWARM_EVERY_S:
 			_prewarm_t = 0.0
@@ -1093,7 +1056,7 @@ func _kick() -> void:
 			_fluid_pending[s.site_id] = {}
 	var job := {sites = stepping, eyes = eyes, meshes = visuals, mesh_ms = float(ladder.rung().mesh_ms),
 		fluid = _fluid_pending, results = {}, ms = 0.0, sim = 0.0}
-	job["task"] = WorkerThreadPool.add_task(_worker_step.bind(job), false, ScreenWords.w("valley.spell_caster.valley_matter_step"))
+	job["task"] = WorkerThreadPool.add_task(_worker_step.bind(job), false, "valley matter step")
 	_job = job
 
 
@@ -1213,8 +1176,6 @@ func _post_step(stepped: Array, results: Dictionary) -> void:
 		_part("meshes_queued", t)
 	if crew_sync.is_valid():
 		_part("crew", Time.get_ticks_usec(), crew_sync)
-	if after_step.is_valid():
-		_part("works", Time.get_ticks_usec(), after_step)
 	steps += 1
 
 
@@ -1295,9 +1256,6 @@ func _on_deed(site: ValleyMatterSite, d: Dictionary) -> void:
 	rec["person"] = int(players[ps].person) if ps >= 0 else 0
 	rec["cause"] = {player_slot = ps, actor = agent, act = d.subkind, blame_slot = _cast_slot(site, agent) if ps >= 0 else 0}
 	rec["chronicle"] = {}
-	if ps >= 0 and not site.works.is_empty() and int(site.works["slot"]) == ps and int(d.kind) in [MatterDeeds.Kind.ARSON, MatterDeeds.Kind.BUILDING_DAMAGED, MatterDeeds.Kind.VANDALISM]:
-		deed_log.append(rec)                # lane DG: his own house and nobody else's: a folly, no crime
-		return
 	var burn := int(d.kind) == MatterDeeds.Kind.ARSON or int(d.kind) == MatterDeeds.Kind.BUILDING_DAMAGED
 	var key := "%d:%s" % [agent, site.site_id]
 	var first_burn := ps >= 0 and burn and not _reported.has(key)
@@ -1311,7 +1269,7 @@ func _on_deed(site: ValleyMatterSite, d: Dictionary) -> void:
 		if first_burn:
 			var arson := rec.duplicate()
 			arson["kind"] = MatterDeeds.Kind.ARSON
-			arson["kind_name"] = "Arson"  # l10n: ok (kinds of deeds, as the Chronicle files them)
+			arson["kind_name"] = "Arson"
 			arson["from_kind"] = String(d.kind_name)
 			sunk = deed_sink.call(arson)
 			if sunk is Dictionary and bool((sunk as Dictionary).get("smoulder", false)):

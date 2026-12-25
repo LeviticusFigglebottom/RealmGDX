@@ -46,34 +46,14 @@ static func open(ch: Object, sid: int, at_war := false) -> Object:
 
 
 ## The first seed (`first`, then 1 to 20) whose crown `crown` (CrownPicker's row) fits `fits` (Chronicle, row). 0: none.
-## `joined`: he takes the crown before the days to the opening pass, as the wizard has it, and it opens at once where he would lose it.
-static func crown_where(preset: String, crown: String, fits: Callable, first := 11, joined := false) -> int:
+static func crown_where(preset: String, crown: String, fits: Callable, first := 11) -> int:
 	for sd: int in [first] + range(1, 21):
 		var ch := grow(preset, sd)
 		for r: Dictionary in CrownPicker.pick(ch).rows:
-			if String(r.id) == crown and bool(fits.call(open(ch, int(r.get("seat", 0)), joined and _sits_uneasy(ch, r)), r)):
+			if String(r.id) == crown and bool(fits.call(open(ch, int(r.get("seat", 0))), r)):
 				print("  the world: %s, seed %d (%s)" % [preset if preset != "" else DEFAULT, sd, crown])
 				return sd
 	return 0
-
-
-static func _sits_uneasy(ch: Object, r: Dictionary) -> bool:
-	ch.call(&"player_join", 0, int(r.get("seat", 0)), int(r.ruler))
-	ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 60)
-	const Start := preload("res://scenes/valley/journey_start.gd")
-	return not Knobs.holds_until_opening(ch, int(r.get("seat", 0)), int(r.ruler), Start.DEFAULT_NEAR_HOLIDAY_DAYS, DataRoot.schema_path())
-
-
-## A neighbour's court turns to the crown of `r` before any war does or a league's rider, within `days`. Spends `ch`.
-static func embassy_first(ch: Object, r: Dictionary, days := 700) -> bool:
-	ch.call(&"player_join", 0, int(r.get("seat", 0)), int(r.ruler))
-	for _d in days:
-		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1440)
-		if not (ch.call(&"embassies", int(r.ruler)) as Array).is_empty():
-			return in_peace(ch, r) and (ch.call(&"war_calls", int(r.ruler)) as Array).is_empty()
-		if not in_peace(ch, r) or not (ch.call(&"war_calls", int(r.ruler)) as Array).is_empty():
-			return false
-	return false
 
 
 ## The first seed whose town a newcomer begins in (the largest) fits `fits` (Chronicle, get_settlements row). 0: none.
@@ -86,100 +66,6 @@ static func town_where(preset: String, way: String, fits: Callable, first := 11)
 		if not row.is_empty() and bool(fits.call(ch, row[0])):
 			print("  the world: %s, seed %d (a newcomer)" % [preset if preset != "" else DEFAULT, sd])
 			return sd
-	return 0
-
-
-## SETUP (S27): every other living realm makes war on the realm of town `sid`, the hosts of its enemies count `men`, and `ch` runs until
-## one of them lies before the town (at most `days`). The days it took, -1 when none came.
-static func besiege(ch: Object, sid: int, men: int, days := 70, by_small := false) -> int:
-	var owner := int(row_of(ch, sid).get("owner", 0))
-	for r: Dictionary in ch.call(&"get_realms"):
-		if bool(r.get("alive", false)) and int(r.id) != owner and int(r.get("leader", 0)) != 0:
-			ch.call(&"debug_declare_war", int(r.id), owner)
-	for q in days * 4:
-		if by_small:
-			small_hosts(ch, owner, men)
-		else:
-			enemy_hosts(ch, owner, men)
-		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 360)
-		var row := row_of(ch, sid)
-		if int(row.get("owner", 0)) != owner:
-			return -1
-		if bool(row.get("besieged", false)):
-			return q / 4
-	return -1
-
-
-## SETUP: every host that is not realm `owner`'s counts `men`.
-static func enemy_hosts(ch: Object, owner: int, men: int) -> void:
-	for p: Dictionary in ch.call(&"get_parties"):
-		if String(p.get("kind", "")) == "army" and int(p.get("owner", 0)) != owner:
-			ch.call(&"debug_set_host_troops", int(p.id), men)
-
-
-## SETUP: of the enemies of `owner` only those of the fewest towns have a host worth the name: they have room to keep a town they take
-## (a realm at its land's limit sacks it and goes). `few`: what the others count.
-static func small_hosts(ch: Object, owner: int, men: int, few := 40) -> void:
-	var towns := {}
-	for t: Dictionary in ch.call(&"get_settlements"):
-		towns[int(t.owner)] = int(towns.get(int(t.owner), 0)) + 1
-	var least := 9999
-	for p: Dictionary in ch.call(&"get_parties"):
-		if String(p.get("kind", "")) == "army" and int(p.get("owner", 0)) != owner:
-			least = mini(least, int(towns.get(int(p.owner), 9999)))
-	for p: Dictionary in ch.call(&"get_parties"):
-		if String(p.get("kind", "")) == "army" and int(p.get("owner", 0)) != owner:
-			ch.call(&"debug_set_host_troops", int(p.id), men if int(towns.get(int(p.owner), 9999)) <= least + 1 else few)
-
-
-## SETUP: of the enemies of `owner` only the `nth` smallest realm's hosts count `men`, all others `few`.
-static func one_host(ch: Object, owner: int, men: int, nth: int, few := 40) -> void:
-	var towns := {}
-	for t: Dictionary in ch.call(&"get_settlements"):
-		towns[int(t.owner)] = int(towns.get(int(t.owner), 0)) + 1
-	var armies: Array = (ch.call(&"get_parties") as Array).filter(func(p: Dictionary) -> bool: return String(p.get("kind", "")) == "army" and int(p.get("owner", 0)) != owner)
-	var realms: Array = []
-	for p: Dictionary in armies:
-		if not int(p.owner) in realms:
-			realms.append(int(p.owner))
-	realms.sort_custom(func(a: int, b: int) -> bool: return [int(towns.get(a, 0)), a] < [int(towns.get(b, 0)), b])
-	for p: Dictionary in armies:
-		ch.call(&"debug_set_host_troops", int(p.id), men if not realms.is_empty() and int(p.owner) == int(realms[nth % realms.size()]) else few)
-
-
-static func row_of(ch: Object, sid: int) -> Dictionary:
-	for t: Dictionary in ch.call(&"get_settlements"):
-		if int(t.id) == sid:
-			return t
-	return {}
-
-
-## The first seed of `preset` whose largest town, where a newcomer begins, can be besieged so.
-static func home_besieged(preset: String, men: int, first := 7) -> int:
-	for sd: int in [first] + range(1, 21):
-		var ch := grow(preset, sd, "")
-		if besiege(ch, int(Knobs.first_town(ch).get("id", 0)), men) >= 0:
-			print("  the world: %s, seed %d (his town under siege)" % [preset, sd])
-			return sd
-	return 0
-
-
-## The same, and the town changes hands within 30 days of it (a realm at the limit its land sets sacks a town and goes: cloud PR), looked
-## for from the day the journey opens.
-static func home_falls(preset: String, men: int, first := 7) -> int:
-	for sd: int in [first] + range(1, 31):
-		var ch := grow(preset, sd, "")
-		var town := int(Knobs.first_town(ch).get("id", 0))
-		open(ch, town)
-		var owner := int(row_of(ch, town).get("owner", 0))
-		if besiege(ch, town, men, 70, true) < 0:
-			continue
-		for _q in 25 * 4:
-			small_hosts(ch, owner, men)
-			ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 360)
-			if int(row_of(ch, town).get("owner", 0)) != owner:
-				print("  the world: %s, seed %d (his town besieged, and taken)" % [preset, sd])
-				return sd
 	return 0
 
 
@@ -221,21 +107,6 @@ static func leagued(ch: Object, r: Dictionary) -> bool:
 	return in_peace(ch, r) and targets(ch, r).any(func(t: Dictionary) -> bool: return not (t.get("league", []) as Array).is_empty() and bool(t.ok) and _peaceful(ch, int(t.realm)))
 
 
-## Leagued, and when the great one attacks the first of his partners the call to arms reaches him. Spends `ch`.
-static func called_to_arms(ch: Object, r: Dictionary) -> bool:
-	if not leagued(ch, r):
-		return false
-	for t: Dictionary in ch.call(&"war_targets", int(r.ruler)):
-		if (t.get("league", []) as Array).is_empty():
-			continue
-		ch.call(&"player_join", 0, int(r.get("seat", 0)), int(r.ruler))
-		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
-		ch.call(&"debug_declare_war", int(t.realm), int(t.league[0].realm))
-		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 2)
-		return not (ch.call(&"war_calls", int(r.ruler)) as Array).is_empty()
-	return false
-
-
 ## The war a great crown begins and wins with something to see: neighbours who answer for the enemy, twice their men on his own side, and
 ## two hours or more on the road before the hosts meet. Spends `ch`.
 static func march_and_win(ch: Object, r: Dictionary) -> bool:
@@ -259,29 +130,6 @@ static func long_road(ch: Object, r: Dictionary) -> bool:
 	return bool(f.ok) and bool(f.won) and int(f.hours) >= 2 and float(f.apart_km) > float(RealmKnobs.FALLBACK[RealmKnobs.BATTLE_MEET_KM]) + 0.2
 
 
-## The same war lost, and it does not end there: within `days` of the battle a host of theirs lies before his own town, and lies there
-## still `stay` days on. The enemy makes its peace when it likes (under the walls it dictates one, the first night even), so a journey
-## about the siege asks for a world where it does not. A realm whose host is gone holds out six days at most (politics.war_siege_days).
-## Spends `ch`.
-static func march_lose_and_siege(ch: Object, r: Dictionary, days := 12, stay := 4) -> bool:
-	if not will_lose(ch, r):
-		return false
-	var f := fought(ch, r, true)
-	if not bool(f.ok) or bool(f.won) or int(f.hours) < 2:
-		return false
-	var since := -1
-	for q in (days + stay) * 4:
-		var on := bool(row_of(ch, int(r.get("seat", 0))).get("besieged", false))
-		if (ch.call(&"war_terms", int(r.ruler)) as Array).is_empty() or (since >= 0 and not on) or (since < 0 and not on and q >= days * 4):
-			return false
-		if on and since < 0:
-			since = q
-		if since >= 0 and q - since >= stay * 4:
-			return true
-		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 360)
-	return false
-
-
 ## The war a small crown begins and loses, whoever is leagued with it, with the coin to buy its peace.
 ## The hosts are two hours or more on the road. Spends `ch`.
 static func march_and_lose(ch: Object, r: Dictionary) -> bool:
@@ -292,27 +140,6 @@ static func march_and_lose(ch: Object, r: Dictionary) -> bool:
 		return false
 	var f := fought(ch, r, true)
 	return bool(f.ok) and not bool(f.won) and int(f.hours) >= 2
-
-
-## At peace, and a neighbour he beats holds one of the towns nearest to his seat (with the open country on those are its places): the war is
-## begun against it, and his host lies before one of them, for half a day at least. Spends `ch`.
-static func prey_next_door(ch: Object, r: Dictionary) -> bool:
-	if not in_peace(ch, r):
-		return false
-	var by: Array = towns_near(ch, int(r.get("seat", 0)))
-	for t: Dictionary in targets(ch, r):
-		if bool(t.ok) and int(t.settlement) in by and int(t.enemy_levy) * 3 <= int(t.levy) * 2 and _peaceful(ch, int(t.realm)):
-			ch.call(&"player_join", 0, int(r.get("seat", 0)), int(r.ruler))
-			ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
-			if not bool(ch.call(&"submit_directive", int(r.ruler), 0, WAR_KIND, int(t.settlement), 1)):
-				return false
-			for _q in 40 * 24:
-				ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 60)
-				if by.any(func(sid: int) -> bool: return bool(row_of(ch, sid).get("besieged", false)) and int(row_of(ch, sid).get("owner", 0)) == int(t.realm)):
-					ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 720)
-					return by.any(func(sid: int) -> bool: return bool(row_of(ch, sid).get("besieged", false)))
-			return false
-	return false
 
 
 ## At peace, with a neighbour to send envoys to and a third realm that no pact binds: it can attack a friend.
@@ -421,39 +248,3 @@ static func field_of_others(first := 2) -> int:
 ## The realm of town `t` is at peace, and so is every realm: no drum can call a company from there.
 static func all_quiet(ch: Object, t: Dictionary) -> bool:
 	return int(t.get("owner", 0)) != 0 and (ch.call(&"get_realms") as Array).all(func(q: Dictionary) -> bool: return not bool(q.get("alive", false)) or int(q.get("wars", 0)) == 0)
-
-
-## The towns nearest to `home`, nearest first (the open country takes its towns from these).
-static func towns_near(ch: Object, home: int, count := 3) -> Array:
-	var h := row_of(ch, home)
-	var rows: Array = (ch.call(&"get_settlements") as Array).filter(func(t: Dictionary) -> bool: return int(t.id) != home and not bool(t.get("ruined", false)))
-	var d := func(t: Dictionary) -> float: return Vector2(float(t.x) - float(h.x), float(t.z) - float(h.z)).length()
-	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return d.call(a) < d.call(b))
-	return rows.slice(0, count).map(func(t: Dictionary) -> int: return int(t.id))
-
-
-## The first seed of `preset` where one of the three towns nearest a newcomer's can be besieged so, home still standing; 0 none.
-static func country_besieged(preset: String, men: int, first := 7) -> int:
-	for sd: int in [first] + range(1, 21):
-		var ch := grow(preset, sd, "")
-		var home := int(Knobs.first_town(ch).get("id", 0))
-		for sid: int in towns_near(ch, home):
-			if besiege(ch, sid, men, 30) >= 0:
-				print("  the world: %s, seed %d, town %d" % [preset, sd, sid])
-				return sd
-	return 0
-
-
-## Somebody means to have his crown, and somebody would tell him of it: the same plot stands for `days` days, and on each of them there is
-## one who would warn him (a plotter alone, whom nobody knows of, warns no ruler). Spends `ch`.
-static func warned(ch: Object, r: Dictionary, days := 9) -> bool:
-	var plot := 0
-	for d in days:
-		var st: Dictionary = ch.call(&"plot_state", int(r.ruler))
-		if not bool(st.get("is_ruler", false)) or int(st.get("plot", 0)) == 0 or plot != 0 and int(st.plot) != plot:
-			return false
-		plot = int(st.plot)
-		if PlotThread.warner(ch.call(&"plot_people", int(r.ruler)), ch.call(&"plot_targets", int(r.ruler), 4, 0)).is_empty():
-			return false
-		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1440)
-	return true
