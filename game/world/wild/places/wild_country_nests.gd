@@ -322,6 +322,8 @@ func from_kept(list: Array) -> Array:
 			if String(k["id"]) == String(r["kind_id"]) and String(k["kind"]) == String(r["kind"]):
 				var row := _row(k, r["pos"], String(r["biome"]), String(r["how"]), float(r["road_m"]))
 				row["from"] = r["from"]
+				if bool(r.get("bare", false)):
+					row["bare"] = true
 				out.append(row)
 	return out
 

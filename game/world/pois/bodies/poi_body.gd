@@ -64,6 +64,11 @@ static func has_body(kind: String) -> bool:
 	return rows().has(kind)
 
 
+## Does this place (a row of a plan) have one? An old place of a journey from before there were bodies may have none (ValleyPlaces.leave_bare).
+static func stands(r: Dictionary) -> bool:
+	return has_body(String(r["poi"])) and not bool(r.get("bare", false))
+
+
 static func row(kind: String) -> Dictionary:
 	return rows().get(kind, {})
 

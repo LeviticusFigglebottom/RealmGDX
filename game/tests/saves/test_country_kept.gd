@@ -53,6 +53,46 @@ static func _moved(now: Dictionary, was: Dictionary) -> Dictionary:
 	return {"by": by, "first": off, "new": now.keys().filter(func(id: String) -> bool: return not was.has(id)).size()}
 
 
+## The bodies the places have got since: none where he has been, and none on a road, in water, on a site or on a stone by the road.
+func _bodies(lv: LivingValley, name: String, taken: String) -> void:
+	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	var stood := 0
+	var bare := 0
+	var wrong: Array = []
+	for r: Dictionary in vp.country_list + ValleyPlaces.nest_bodies(vp.wn, vp.country_nests):
+		var id := String(r["id"])
+		if not PoiBody.has_body(String(r["poi"])):
+			continue
+		if not vp.bodies.rows.has(id):
+			bare += 1
+			continue
+		stood += 1
+		var lie: Dictionary = vp.bodies.rows[id]["lie"]
+		if not bool(lie["clear"]) or id == taken:
+			wrong.append(id)
+		var box := PoiBody.corners(lie["mid"], PoiBody.half_of(String(r["poi"])), float(lie["yaw"]))
+		for it: Dictionary in lv.world.region.roadside.items:
+			if Geometry2D.is_point_in_polygon(it["pos"], box):
+				wrong.append([id, it["kind"], it["pos"]])
+	_ok(stood > 0 and bare > 0 and wrong.is_empty() and not vp.bodies.rows.has(taken), "%s: %d old places and dens have got a body, %d stay as they were; wrong: %s" % [name, stood, bare, str(wrong)])
+
+
+## The place he half emptied: no body, but the marker and the folk it had (built as for every place without a body), the words of its card
+## and its state. `was` (wild_places.json of 0e1889845, written into the expectation from its own file).
+func _as_he_knew_it(lv: LivingValley, name: String, id: String, was: Dictionary) -> void:
+	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	var row: Dictionary = vp.plan_row(id)
+	var poi := String(row["poi"])
+	var e: Dictionary = vp.wp.places[poi]
+	var tpl := String(e["template"])
+	var props: Dictionary = vp.wp.valley["props"]
+	var now := {"poi": poi, "title": e["title"], "prompt": e["prompt"], "line": e["line"], "item": e.get("item", ""), "occupants": e.get("occupants", {}),
+		"prop": props["places"].get(poi, props["templates"].get(tpl, props["templates"]["wonder"])), "folk": props["people"].get(poi, props["people"].get(tpl, {}))}
+	var ctx: Dictionary = vp._ctx(lv, row)
+	var states: Array = vp.wp.states_of(poi, ctx["st"], int(ctx["day"]), float(ctx["hour"]), ctx["facts"])
+	_ok(not PoiBody.stands(row) and now == was and "looted" in states, "%s: %s is as he knew it, states %s" % [name, str(was["title"]), str(states)])
+
+
 func _on_ground(lv: LivingValley, name: String) -> void:
 	var over := Known.over(lv)
 	_ok(over.values().all(func(m: float) -> bool: return absf(m) < 0.4), "%s: he, his horse and what he dropped stand on the ground %s" % [name, str(over)])
@@ -92,10 +132,12 @@ func _run() -> void:
 			var off := _moved(now, was)
 			_ok((off["by"] as Dictionary).is_empty(), "%s: all %d things of the country he knows are where they were, %d are new %s" % [here, was.size(), off["new"], str([off["by"], off["first"]])])
 			var his := Known.his(lv)
-			_ok(_wild(his["places"]) == _wild(did["places"]) and _wild(did["places"]) != "{}" and int(his["found"]) == int(did["found"]), "%s: what he found and took is as he left it: %s, %d found (%s, %d)" % [here, _wild(his["places"]), int(his["found"]), _wild(did["places"]), int(did["found"])])
+			_ok(_wild(his["places"]) == _wild(did["places"]) and _wild(did["places"]) != "{}" and his["found_ids"] == [String(want["did"]["place"])], "%s: what he found and took is as he left it: %s, found %s (was %s, %s)" % [here, _wild(his["places"]), str(his["found_ids"]), _wild(did["places"]), str(want["did"]["place"])])
 			_ok((his["heaps"] as Array).size() == (did["heaps"] as Array).size(), "%s: %d heaps lie there" % [here, (his["heaps"] as Array).size()])
 			_ok(["hero", "horse"].all(func(k: String) -> bool: return Vector2(his[k][0], his[k][2]).distance_to(Vector2(did[k][0], did[k][2])) < 0.3),
 				"%s: he stands at %s and she at %s" % [here, str(his["hero"]), str(his["horse"])])
+			_bodies(lv, here, String(want["did"]["place"]))
+			_as_he_knew_it(lv, here, String(want["did"]["place"]), want["view"])
 			_on_ground(lv, here)
 			for a: String in args:
 				if a.begins_with("ground="):          # the heights of that game (gen_country_kept_fixture.gd): how far the land has moved
