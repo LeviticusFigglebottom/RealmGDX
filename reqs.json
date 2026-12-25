@@ -403,5 +403,17 @@
  "1225_095649_people-walk_gt3": {
   "branch": "claude/prod-people-walk",
   "commit": "b81eb5058"
+ },
+ "1225_101415_creatures-hill_gt3": {
+  "branch": "claude/prod-creatures-hill",
+  "commit": "9f332eb28"
+ },
+ "1225_101454_motion-water8_gt3": {
+  "branch": "claude/prod-motion-water",
+  "commit": "c2766f794"
+ },
+ "1225_101701_weapons_gt3": {
+  "branch": "claude/prod-weapons-probe",
+  "commit": "e0d308f2b"
  }
 }
