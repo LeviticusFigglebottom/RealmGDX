@@ -23,3 +23,6 @@ last filled (`markets[..].visit_day`), so that a load does not fill it twice.
 | `game/world/settlement/road_days.gd` | the rule, pure |
 | `game/world/townlife/parts/town_road.gd` | the word and the wagons |
 | `test_road_days`, `test_w_road_days_live` | the rule, and the day by keys |
+
+**Played by keys** (`test_w_road_days_live`, 7 of 7; ten trading days on seeds 1 to 3, `TRADING_DAYS.md`): a thin country's trade went from +2 to +45 copper a day, the best country's to +59; nobody passes an errand's 75. The first draft
+(1.9 of the usual price, fourteen pieces) brought 388 in one day on seed 3 and 72 a day on seed 2, too near the bar; now 1.7 and ten pieces.
