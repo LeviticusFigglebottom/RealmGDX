@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:28 UTC, by GT5; 21 of 48)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:29 UTC, by GT5; 22 of 48)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -25,8 +25,9 @@
 | test_three_difficulties | PASS | 96 | 2.5 | 0 | 0 |
 | test_living_clock_REGION_0 | **red** (exit 1) | 85 | 2.8 | 0 | 1 |
 | test_merchant_shop | PASS | 389 | 4.0 | 0 | 1 |
+| test_town_feast | PASS | 417 | 4.1 | 0 | 1 |
 
-Still to come: test_town_feast, test_household_service, test_watch_and_century, test_living_den, test_fallen_ruler_told, test_world_sound, test_deed_sounds, test_heard_gauge, test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_household_service, test_watch_and_century, test_living_den, test_fallen_ruler_told, test_world_sound, test_deed_sounds, test_heard_gauge, test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
@@ -88,3 +89,4 @@ TEST pack_refs FAIL (14 checks, 2 failed)
 - **test_data_packs, 25 rows, one cause and the test's: DataPacks.list_json('biomes') adds the country's own biomes when the country is on (data_packs.gd:552, on purpose), and the test holds every listing and digest against the plain folder.** So the switch's, no fault in play as far as the code reads. One run with REALM_REGION=0 to confirm it.
 - test_data_packs with REALM_REGION=0: green, so it is the switch's and the test's, as read above. test_pack_refs, three rows: R4 (rows that wait for the wide country: none waits when it is on), R1 and its plant (the three errands of the test's mod are not on offer). With REALM_REGION=0 next.
 - test_pack_refs with REALM_REGION=0: **only R4 is the switch's, and that is the test asking for rows that wait for the country while it is on. R1 and its plant are red both ways, so the tree's own:** the mod's errand that names only what is there is not among the ten on offer.
+- **test_living_clock is not the switch's: the same row with REALM_REGION=0, the same digest 8862a6c2.** The price board moves over two days (8 of 8 goods) and the market's buy and sell multipliers do not follow it at the rollover; the suite was green in earlier runs, so something in this tree brought it.
