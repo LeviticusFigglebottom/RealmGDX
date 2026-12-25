@@ -24,3 +24,4 @@
 ## Notes
 - test_valley_mounts, test_we_horse_keys, test_n_horse_e2e, test_valley_saddle: GT3 claimed them first.
 - **test_horse_ride: CALL, red on badc8601, is green now, 88 of 89.** Left is only the time row, 145 us a ridden tick with 100 allowed, on a slow box with other games beside: a number, no verdict.
+- **test_whistle_town on 6c3ea6d1: she comes to every one of the 60 whistles (2 have no way for a horse), the longest 25.2 s, and ROUND is green too.** Red is only the plant: without the search for a way round she comes to all 3 places as well, so the plant shows nothing any more; 14820ab3 moves it into a yard for that reason (GT3 runs it).
