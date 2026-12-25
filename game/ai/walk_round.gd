@@ -164,7 +164,7 @@ func aim(from: Vector2, goal: Vector2, dt: float) -> Vector2:
 		if to == Vector2.INF:
 			to = outside(goal)
 		var made := HandBars.crosses(from, to, hands) or HandBars.barred(from, hands)
-		if not (made and _lets_another_first()):
+		if not (made and (_lets_another_first() or turns and not path.is_empty() and HandBars.made_ready(from, hands))):
 			_wait = LOOK_S
 			_goal = goal
 			if n.box_index_at(from, BODY_M) < 0 and n.is_clear(from, to) and to.distance_to(goal) < 0.01 and not made:

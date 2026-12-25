@@ -6,7 +6,7 @@ const NAME := "Thornwick"
 
 var hm: ValleyHamlet = null
 var fire := Vector3.ZERO
-var costs := {"come": 0, "body": 0, "run": 0}      # the raid's dearest frame on the main thread, microseconds: they are planned; one body made; else
+var costs := {"come": 0, "body": 0, "run": 0, "answer": 0}      # the raid's dearest frame on the main thread, microseconds: they are planned; one body made; else
 
 
 ## Three houses of 4 x 4 m round a hearth in the open, a bed in each, with a name and food in the store.
@@ -142,6 +142,8 @@ func raid_tick(dt: float) -> void:
 	hm.raid.tick(dt)
 	t = Clock.usec() - t
 	var what := "come" if had else ("body" if due > 0 else "run")
+	if what == "run" and hm.raid.live.is_empty() and _day() != day0:
+		what = "answer"                       # the raid's last frame: the Chronicle takes the answer, and a minute of the realm runs for it
 	costs[what] = maxi(int(costs[what]), t)
 	if t > 4000 and what != "body":
 		print("  (info) a dear frame, %d us (%s): the Chronicle from %s to %s, kept %s, over %s; %s; %s" % [t, what, day0, _day(), kept0, hm.raid.live.is_empty(), str((hm.raid.live.get("men", []) as Array).map(func(m: Dictionary) -> String: return "%s:%s" % [m["job"], m["state"]])), str(HandBars.stats)])
@@ -153,6 +155,15 @@ func call_up() -> void:
 		raid_tick(2.0 if hm.raid.live.is_empty() else 0.0)
 
 
-## Main thread, whoever else is on the box: nothing of the raid's own holds a frame up.
+## Main thread, whoever else is on the box: nothing of the raid's own holds a frame up. The answer runs a minute of the
+## realm in the frame it is given, as every deed does, so it may cost what a bare minute costs here on top.
 func cost_row() -> void:
-	ok("COST", "a raid's own frames stay under 4 ms", int(costs["come"]) < 4000 and int(costs["run"]) < 4000, int(costs["run"]) <= 0, "us at most: planned %d, a body %d, else %d" % [costs["come"], costs["body"], costs["run"]])
+	var ch: Object = lv.session.chronicle
+	var minute := 0
+	for _i in 5:
+		var t := Clock.usec()
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
+		minute = maxi(minute, Clock.usec() - t)
+	ok("COST", "a raid's own frames stay under 4 ms, its last one under that and a minute of the realm",
+		int(costs["come"]) < 4000 and int(costs["run"]) < 4000 and int(costs["answer"]) < 4000 + minute, int(costs["run"]) <= 0,
+		"us at most: planned %d, a body %d, the answer %d (a bare minute %d), else %d" % [costs["come"], costs["body"], costs["answer"], minute, costs["run"]])
