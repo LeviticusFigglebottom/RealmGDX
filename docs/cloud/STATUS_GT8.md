@@ -170,3 +170,4 @@
 - heartbeat 2026-12-25 10:16 UTC: running zm.test_sk_magic_town zm.test_sk_places zm.test_sk_points; 26 parts waiting
 - heartbeat 2026-12-25 10:33 UTC: running zm.test_sk_magic_saves zm.test_town_three_days; 22 parts waiting
 - heartbeat 2026-12-25 10:49 UTC: running v7.build_2 v7.build_3 v7.build_4; 46 parts waiting
+- heartbeat 2026-12-25 11:04 UTC: running v7.test_lord_halls v7.test_wide_bodies zm.test_town_towns_journey; 40 parts waiting
