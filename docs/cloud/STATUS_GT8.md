@@ -199,3 +199,4 @@
 - heartbeat 2026-12-25 18:09 UTC: running kw.byhand_pure kw.byhand_s1_site_12 kw.test_door_in_a_fight; 45 parts waiting
 - heartbeat 2026-12-25 18:24 UTC: running bk1.byhand_s12_ bk1.byhand_s5_ bk1.byhand_s9_; 32 parts waiting
 - heartbeat 2026-12-25 18:40 UTC: running bk1.byhand_s12_ bk1.byhand_s9_ bk1.test_db_bots; 40 parts waiting
+- heartbeat 2026-12-25 18:55 UTC: running bk1.test_db_bots mt10.test_country_kept on.toolchain; 42 parts waiting
