@@ -164,3 +164,6 @@ From the south and the west the breach lies 42 and 44 m outside the city's groun
 
 ### are you there? the day of the hamlets
 Two hours without a word. If the residents (`valley_residents.gd` 808) are done, name the sha to Z for batch 10 and go on: a day of a hamlet and of a village, hour by hour: who is where from cock-crow to the last lamp, in rain, on market day, on a feast, and what he can do with them there. New since today: the owner finds the squares cluttered and without reason; worldgen lays them anew (`market_place.gd`, behind number 3). Say to it what people DO at a square and where they stand, so that each bench and stall has its people.
+
+### quarters: docs/cloud/TOWNS_PLAN.md
+The owner's order on towns: read `docs/cloud/TOWNS_PLAN.md`. Your day of the hamlet and village is the day of its QUARTERS: who works, fetches water, trades, sits in the evening at which common thing. Settle with CT and worldgen.
