@@ -1,6 +1,6 @@
-# Result 1225_104409_motion-water9_gt6 (part, 3 to come, by GT6)
+# Result 1225_104409_motion-water9_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-motion-water @ f2af7c01; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **2 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_n_water_e2e (once, one of the three machines), test_climb_out, test_line_climb, test_figure_bones, 10:45 UTC. **What is not named here is free.**
 
@@ -28,6 +28,7 @@ taken by GT6: suites test_n_water_e2e (once, one of the three machines), test_cl
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_water_e2e | f2af7c01 | pass | 472 | 5.1 | 0 |
+| test_climb_out | f2af7c01 | pass | 275 | 3.2 | 0 |
 
 test_n_water_e2e @ f2af7c01, lines asked for:
 ```
@@ -49,4 +50,15 @@ test_n_water_e2e @ f2af7c01, lines asked for:
   [PASS] SAVE :: the pause menu's Save Journey writes the journey
   [PASS] SAVE :: Continue on the title loads the journey -- quick.rlmsav
   [PASS] GEARSAVE :: Continue keeps the war saddle fitted and the barding bought -- { "owned": ["mail_barding", "war_saddle"], "fitted": { "barding": "no_barding", "saddle": "war_saddle" } }
+```
+
+test_climb_out @ f2af7c01, lines asked for:
+```
+  [PASS] CO16 :: taken away in the middle of it he stays where he was set down (0.00 m)
+  [PASS] CO16 :: planted, not knowing it, he is drawn back to the edge: 6.36 m
+  [PASS] CO7 :: 0 kg with 100 wind: out in 1.52 s
+  [PASS] CO7 :: 45 kg with 3 wind: out in 2.63 s
+  [PASS] CO7 :: plate makes it slower: 2.63 s against 1.52 s
+  [PASS] CO8 :: wading: stands at 0.50 over the water
+  [PASS] CO8 :: wading, the shore called dry: stands at 0.50 over the water
 ```
