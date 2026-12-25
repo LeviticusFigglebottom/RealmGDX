@@ -338,9 +338,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region = _RegionPagerT.new()
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
-		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
-		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
-		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
+		var rin := RegionPager.inputs_of(session, settlement_id, world_seed_val, String(culture_id), opts)
+		var rplan: Dictionary = rin[0]
+		var settle_in: Dictionary = rin[1]
 		if session != null:
 			SitePlansAhead.start(rplan, preload("res://core/journey_knobs.gd").overrides_of(session))
 		region.prepare(landscape, world_seed_val, rplan, settle_in)

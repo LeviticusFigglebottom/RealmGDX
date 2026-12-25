@@ -258,6 +258,8 @@ var _key_t0 := {}
 var growers := clampi(OS.get_processor_count() / 6, 1, 4)
 ## ... and this many while an arrival is held, for its houses and then the silhouettes round about (houses_stand): the card is up, nobody sees the frames, and every other thread
 ## stood idle while a hamlet's houses grew one by one (its ground was in after 1.7 s, the arrival let go after 13). One thread is left for the blocks.
+const NEAR_WORK_M := 60.0
+var near_growers := clampi(OS.get_processor_count() / 2, 1, 6)      # while a place he is at still misses houses
 var held_growers := maxi(growers, clampi(OS.get_processor_count() - 1, 1, 3))
 const PACK_EVERY_MS := 5000           # idle prefabs' surfaces are packed away this often (RegionSites.pack_idle) ...
 const PACK_IDLE_MS := 20000           # ... once no site has asked for them this long
@@ -361,6 +363,14 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 		bel.voxel_field.border[strips[k]] = out[k]
 	bel.voxel_field.make_bends()
 	stats["prepare_ms"] = (Time.get_ticks_usec() - t0) / 1000
+
+
+## [the region's plan, what its towns are laid from] for a journey: what `prepare` takes (ValleyWorld, CountryAhead).
+static func inputs_of(session: ValleySession, settlement: int, p_seed: int, culture: String, opts: Dictionary) -> Array:
+	var plan := RegionDesign.plan_for(session, settlement, p_seed, opts)
+	var settle := SettlementPlanner.journey_inputs(session, plan, RegionLay.key_of(p_seed, settlement))
+	settle["roadside"] = RegionRoadside.journey_facts(session, plan, culture)   # cloud L roadside
+	return [plan, settle]
 
 
 ## The ground a player may be on: the plan's bounds and the first rise behind them (RegionDesign.playable).
@@ -1390,6 +1400,8 @@ func _start_sites(focus: Array[Vector3], first: Array[Vector3]) -> void:
 func _want_sites(focus: Array[Vector3]) -> void:
 	if site_runs.is_empty():
 		return
+	if visuals:
+		CountryAhead.drop()                # from here on the country grows for itself, where he is
 	var first := _first
 	for k in range(_grow.size() - 1, -1, -1):
 		var gj: Array = _grow[k]
@@ -1408,6 +1420,8 @@ func _want_sites(focus: Array[Vector3]) -> void:
 	var want := _wanted_keys(focus, first)
 	var fresh := _want_at != want_at               # ten times a second
 	var most := maxi(growers, held_growers) if _all_held else 1 if _short else growers      # the ground first, then the houses
+	if not _all_held and not _short and want.values().any(func(m: float) -> bool: return m < NEAR_WORK_M):
+		most = maxi(most, near_growers)                    # he is there already and it is not
 	if _grow.size() < most and (_look or fresh):
 		var ks := want.keys().filter(func(k0: String) -> bool: return not _key_state.has(k0))
 		ks.sort_custom(func(a: String, b: String) -> bool: return want[a] < want[b] if want[a] != want[b] else a < b)

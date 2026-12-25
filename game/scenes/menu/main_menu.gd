@@ -788,6 +788,8 @@ func show_screen(screen_name: String) -> void:
 	current_screen = screen_name
 	if _title_vignette != null and is_instance_valid(_title_vignette):
 		_title_vignette.visible = (screen_name == SCREEN_TITLE)
+	if screen_name == SCREEN_TITLE:
+		CountryAhead.drop()                 # no journey is being made
 	if _title_view != null:
 		_title_view.visible = (screen_name == SCREEN_TITLE)
 	if _new_game_view != null:
@@ -2409,8 +2411,21 @@ func start_character_creator() -> void:
 	for bg_v: Variant in st.get("backgrounds", []):
 		if bg_v is Dictionary:
 			names.append(String((bg_v as Dictionary).get("character_name", "")))
+	CountryAhead.begin(ahead_spec())          # while he makes his character the country round his home is grown
 	_creator_view.open(schema_config.active_seed * 977 + int(st.get("settlement_id", 0)) % 9973, names, journey_creator)
 	show_screen(SCREEN_CREATOR)
+
+
+## The journey as chosen so far, for CountryAhead: all that its country hangs on. {} while no world is grown.
+func ahead_spec() -> Dictionary:
+	if not M6WatchMode._is_live_chronicle(watch_mode.ch):
+		return {}
+	var rules: Dictionary = schema_config.get_user_overrides()
+	if watch_mode.watched_days > 0 or _opening_near >= 0:
+		rules[JourneyStartT.NEAR_HOLIDAY_KNOB] = 0 if watch_mode.watched_days > 0 else _opening_near
+	return {"preset": schema_config.active_preset_id, "seed": str(schema_config.active_seed),
+		"sets": schema_config.build_chronicle_sets(), "tick": str(int(watch_mode.ch.get_tick())), "overrides": rules, "theme_id": active_theme_id,
+		"settlement_id": str(int(spawn_picker.get_slot_state(player_slot).get("settlement_id", 0)))}
 
 
 ## The character this journey begins with: the one the creator made, else a default (finalized) one whose face is

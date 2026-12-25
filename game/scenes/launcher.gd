@@ -161,6 +161,10 @@ func _ready() -> void:
 		_apply_cli_storage_overrides(cli_options)
 	else:
 		cli_options = parse_cli_args(PackedStringArray())
+	var ahead := CountryAhead.asked(OS.get_cmdline_user_args()) if parse_cli_on_ready else null
+	if ahead != null:                               # the game's second program: it grows a country and ends
+		add_child(ahead)
+		return
 	start_launcher(cli_options)
 	# Release flow probe (tools/release_pkg/test_exported_exe_smoke.ps1 -FlowProbe): inert unless `--flow-probe` is passed.
 	if parse_cli_on_ready and not bool(cli_options.get("check_boot", false)):
@@ -168,6 +172,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	CountryAhead.drop()
 	AutosaveManager.settle_all()                     # a save being written behind play is on disk before the program ends
 	for pw: Node in [_parked_valley, _parked_inn, _inn_build]:   # P1 perf: their detached WorldEnvironments go with them (the inn still being built behind play too)
 		if pw != null and is_instance_valid(pw):
