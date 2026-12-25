@@ -16,6 +16,7 @@ const SUB_NAME := "hamlets"
 const SCHEMA_VERSION := 1
 const DATA_REL := "hamlets/matters.json"
 const QUEST := "hamlet:"
+const GOAL_MAX := 80                # of a step's reason: with who and where before it the goal line holds 96 (ValleyFirstHour.whole)
 const LEFT := "left"
 const TRACE := "trace"
 const HANDS := "hands"             # the step of work he does himself (a way's `hands`)
@@ -372,7 +373,7 @@ static func set_to(run: Dictionary, role: String, id: String) -> String:
 			run[HANDS] = {"way": id, "role": role, "done": 0}
 			if String(run["state"]) == "seen":
 				run["state"] = "asked"
-			return fill(run, String(hands(run)["begin"]))
+			return text_of(run, hands(run)["begin"])
 	return ""
 
 
@@ -730,6 +731,9 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 		var g: Dictionary = (m["goal"] as Array).back()
 		if g.has("if"):
 			errs.append("%s: the first step has no goal" % id)
+		for step: Dictionary in m["goal"]:
+			if String(step["why"]).length() > GOAL_MAX:
+				errs.append("%s: too long for the goal line: %s" % [id, step["why"]])
 		if not (m["goal"] as Array).any(func(r: Dictionary) -> bool: return String((people.get(String(r["who"]), {}) as Dictionary).get("in", "")) == "other"):
 			errs.append("%s: no step leads into the neighbour village" % id)
 		var looks := {}
