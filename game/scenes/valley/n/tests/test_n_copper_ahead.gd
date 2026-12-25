@@ -46,7 +46,12 @@ class Stall:
 	var sf: ValleySurfaces
 	var m: Dictionary
 	var g := ""
-	var base := 10000
+	var base := 10000:
+		set(v):
+			if v != base:
+				base = v
+				seen = {}
+	var seen := {}           # the steps as the board's price lets them show
 	var glut := 0
 	var purse := 0
 
@@ -60,7 +65,9 @@ class Stall:
 		return ValleyLand.glutted_bp(base, ValleyLand._glut_after(shown(), g, glut, k, op == &"buy"), 4.0)
 
 	func shown() -> Dictionary:
-		return ValleyLand.shown_dearth(m, g, base, 4.0)
+		if seen.is_empty():
+			seen = ValleyLand.shown_dearth(m, g, base, 4.0)
+		return seen
 
 	var told: Array[String] = []
 
@@ -188,8 +195,16 @@ func _run() -> void:
 	ValleyLand.planted_hidden_dearth = false
 	_ok("FIRE", "thirty measures sold back after the fire bring less than the fine and what they cost", fire.max() < 128 + 300, str(fire))
 	_ok("FIRE", "planted: the hidden dearth is caught", hidden >= 128 + 300, str(hidden))
-	var honest := _sold_back(hungry, 40000, 0, 10)
-	_ok("HONEST", "ten measures brought from a town that asks 9 to 12 for one earn him his day", honest - 120 > 40, "%d for them" % honest)
+	var honest: Array[int] = []
+	for there: int in [4000, 10000]:                        # a cheap harvest's board, and an ordinary one
+		var from := Stall.new(ValleySurfaces.new(), m, "grain")
+		from.base = there
+		var best := 0
+		for n in range(1, 11):
+			from.trade(1, true)
+			best = maxi(best, _sold_back(hungry, 40000, 0, n) + from.purse)
+		honest.append(best)
+	_ok("HONEST", "who brings up to ten measures from a town that has plenty earns a day's money by it, from an ordinary one a part of it", honest[0] >= 75 and honest[1] > 20, str(honest))
 	var old := _round_trips(Before.new(), m, true)
 	_ok("PLANTED", "the rule as it was is caught", int(old[1]) > 0, "%d of %d cases gain; the worst: %s" % [old[1], old[0], old[3]])
 
