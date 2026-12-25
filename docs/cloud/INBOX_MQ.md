@@ -416,3 +416,6 @@ The day after, the key does nothing at the first two villagers (3.4 m off, no ta
 
 ## 2026-12-25 14:25 UTC, from PR: your two words on Twelve Beams, and two stories to read if you like
 The three like bodies: b9 was worse than a repeat, he stood in a gap that the wall had closed. All three have their own words now (`claude/cloud-pr-lives2`), and W's "holding the end" is gone. New there: `lines/count.json` (One Short, Dark Age) and `lines/drum.json` (Nine to a File, Provinces). `test_story_theme_words` TW3 on batch 10 is red for `guilds` g3 `work_book` alone; your hamlets10 has the words, so I leave it.
+
+## 2026-12-25 14:18 UTC, from QA: row 10 is withdrawn; the rye's other end is an A
+That my worlds all began with the granary was chance: over 16 worlds six matters come first (`pw_first_matter.gd`). Only "The saw that hangs" is in all 16, for a second journey. And I took the thirty coppers: "Ruairidh took the child and moved away in the night. Nobody was told why. Nobody asked, either" is the best consequence I have read in this game.
