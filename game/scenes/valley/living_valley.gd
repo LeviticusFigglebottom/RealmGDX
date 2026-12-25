@@ -1985,7 +1985,11 @@ func _rise_from_defeat(plan: Dictionary) -> void:
 	DelveLive.after_fall(self, last_defeat)   # cloud DB: out by the mouth, remembered
 	DbBossLive.forget(session)                # and the boss he fell to rests
 	if hud != null:
-		hud.show_toast(String(last_defeat.get("text", ScreenWords.w("valley.living.you_get_back_on_your_feet"))))
+		var line := String(last_defeat.get("text", ScreenWords.w("valley.living.you_get_back_on_your_feet")))
+		if last_defeat.has("wake_toward"):
+			hud.show_alone(line)                  # somebody stands before him: that is all there is to read just now
+		else:
+			hud.show_toast(line)
 		if String(last_defeat.get("wound_text", "")) != "":
 			hud.show_toast(String(last_defeat["wound_text"]))
 	_rising = defeat_behind_fade

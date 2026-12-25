@@ -200,6 +200,22 @@ func _drown(lv: LivingValley, vw: ValleyWater, slot: int) -> void:
 		and absf(a.vitals.hp - a.vitals.max_hp * float(plan["hp"])) < 6.0 and took >= int(plan["hours"]) * 60 and took < int(plan["hours"]) * 60 + 80, "%s | %d of %d, %d min, hp %.0f, %s" % [str(plan), paid, coin0, took, a.vitals.hp, str(a.global_position)])
 	_ok("DROWN", "told in the water's words, and he is on dry land, by Wade's post if it was Wade", (told.contains(VoiceWords.money(paid)) if robbed else (told.contains("Osric Wade") and a.global_position.distance_to(vw.post_pos) < 4.0 and _at_wades_feet(lv, vw)) or plan["outcome"] != &"rescued")
 		and told != String(plan["text"]) and not bool(lv.session.swim.state_of(slot).get("in_water", false)), told)
+	if told.contains("Osric Wade"):
+		await _alone(lv, told)
+
+
+## Osric's line has the picture to itself for five seconds; then the place's name, the goal and whatever else came.
+func _alone(lv: LivingValley, line: String) -> void:
+	var hud: Variant = lv.hud
+	hud.show_toast("What came meanwhile.")
+	var lbl := hud.get("_status_toast_lbl") as Label
+	var goal := hud.get("_goal_panel") as Control
+	_ok("DROWN", "Osric's line stands alone", lbl.text == line and not hud.is_location_banner_visible() and not goal.visible, lbl.text)
+	var t := 0.0
+	while t < 40.0 and not lbl.text.contains("What came meanwhile."):
+		await _seconds(0.25)
+		t += 0.25
+	_ok("DROWN", "and what came meanwhile is read after it", t > 2.0 and t < 40.0 and (goal.visible or not hud.is_goal_visible() and String(hud.goal_text()) == ""), "after %.1f s: %s" % [t, lbl.text])
 
 
 func _save_and_continue() -> LivingValley:

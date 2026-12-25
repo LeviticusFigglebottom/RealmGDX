@@ -411,14 +411,14 @@ func _sync_ambient_visibility() -> void:
 	if _location_banner != null:
 		# The place name and the target bar share one slot; the target wins. In a fight the place name is not
 		# news, and it would sit over the wind-up marker of the enemy in front of a first-person eye.
-		_location_banner.visible = (not hide_talk) and (not _almanac_open) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
+		_location_banner.visible = (not hide_talk) and (not _almanac_open) and _alone_s <= 0.0 and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
 	if awareness_eye != null:
 		# it also stands beside a card that offers a wrong (a stall, the granary): that is when it is wanted most
 		awareness_eye.visible = awareness_eye.on and not _dialogue_open and not is_any_overlay_open() and (not _external_suppressed or awareness_eye.over_card)
 	if _goal_panel != null:
-		_goal_panel.visible = (not hide_talk) and _goal_text != "" and not _goal_on_card
+		_goal_panel.visible = (not hide_talk) and _goal_text != "" and not _goal_on_card and _alone_s <= 0.0
 	if _crosshair != null:
 		_crosshair.visible = (not hide_talk) and _crosshair_style != CROSSHAIR_NONE
 	if _side_mark != null:
@@ -1097,11 +1097,33 @@ static var planted_cut := false      # tests only: what is pushed off the panel 
 var _toasts_waiting: Array[String] = []
 
 
+## One line that has the picture to itself for `secs`: what stood there and what comes meanwhile waits (the other lines in
+## _toasts_waiting, the place's name with its time unspent, the goal's line).
+const ALONE_S := 5.0
+var _alone_s := 0.0
+
+func show_alone(msg: String, secs := ALONE_S) -> void:
+	if _status_toast_panel == null or msg.strip_edges() == "":
+		return
+	if _status_toast_timer > 0.0:
+		for line: String in _status_toast_lbl.text.split("\n"):
+			_toast_waits(line)
+	_status_toast_timer = 0.0
+	_toast_keep_s = 0.0
+	_alone_s = 0.0
+	show_toast(msg, secs)
+	_alone_s = _status_toast_timer
+	_sync_ambient_visibility()
+
+
 ## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
 func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	if _status_toast_panel == null:
 		return
 	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))   # "[@interact]" in a toast reads as the key or pad button now
+	if _alone_s > 0.0:
+		_toast_waits(text)
+		return
 	toasts_shown += 1
 	var unread := _status_toast_timer > 0.0 and (_toast_dur - _status_toast_timer < TOAST_READ_S or _toast_keep_s > 0.0)
 	if keep:
@@ -1160,6 +1182,7 @@ func _toast_waits(line: String, first := false) -> void:
 ## He has come to another place: what was still to be said of the one before is not said here.
 func toasts_anew() -> void:
 	_toasts_waiting.clear()
+	_alone_s = 0.0
 	_status_toast_timer = 0.0
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = false
@@ -1171,6 +1194,10 @@ func tick_hud_effects(dt: float) -> void:
 	var waits := keep_waits and _toast_keep_s > 0.0          # he is set down and the ground still comes: the place's name is read after that
 	if not waits:
 		_toast_keep_s = maxf(0.0, _toast_keep_s - step)
+	if _alone_s > 0.0 and not waits:
+		_alone_s = maxf(0.0, _alone_s - step)
+		if _alone_s <= 0.0:
+			_sync_ambient_visibility()
 	if _status_toast_timer > 0.0 and not waits:
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
 		if _status_toast_timer <= 0.0 and not _toasts_waiting.is_empty():
@@ -1179,7 +1206,7 @@ func tick_hud_effects(dt: float) -> void:
 			_status_toast_panel.visible = false
 
 	var target_on := _target_timer > 0.0 or _target_locked
-	if _location_timer > 0.0 and _location_banner != null:
+	if _location_timer > 0.0 and _location_banner != null and _alone_s <= 0.0:
 		_location_timer = maxf(0.0, _location_timer - step)
 		if _location_timer <= 0.0:
 			_location_banner.visible = false

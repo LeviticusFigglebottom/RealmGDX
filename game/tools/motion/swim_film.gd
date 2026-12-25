@@ -194,6 +194,10 @@ func _clip(clip: String, eye: String) -> void:
 				cam.queue_free()                                     # what he himself sees when he wakes
 				cam = null
 				_pc.cam.make_current()
+		if clip == "drown" and eye == "front" and n == 165:         # and dry, in the same place, to compare
+			_a._drip_left = 0.0
+			_a.rig.wetness = 0.0
+			_a.rig.soak(false, 0.0)
 		if clip == "under" and i > 30:
 			_a.swim_vertical = 0.0
 		if cam != null:
