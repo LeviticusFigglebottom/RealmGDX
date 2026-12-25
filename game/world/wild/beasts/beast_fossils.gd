@@ -64,7 +64,7 @@ func _fossil_bed() -> void:
 			beds = _sea_beds(high)
 			cx = s * rr(1.0, 2.0)
 			half = 4.3
-			drawn = 0.22
+			drawn = 0.34
 			var w := rr(5.2, 6.0)
 			stack(Vector2(cx, -7.6), Vector2(w, 3.5), 0.0, beds, 41 + sd, 0.13, dip, _cutter(cx, half, face), 0.5)
 			_lap([[Vector2(cx, -7.6), Vector2(w, 3.5), high]], 0.62)
@@ -77,14 +77,14 @@ func _fossil_bed() -> void:
 		_:                                              # two hills with a gully washed out between
 			high = rr(3.2, 5.8)
 			beds = _sea_beds(high)
-			cx = s * rr(4.2, 5.0)
+			cx = s * rr(3.4, 4.3)
 			half = 4.1
-			drawn = 0.3
-			var w := rr(5.0, 5.6)
+			drawn = 0.36
+			var w := rr(5.0, 5.5)
 			stack(Vector2(cx, -7.7), Vector2(w, 3.5), 0.0, beds, 41 + sd, 0.24, dip, _cutter(cx, half, face), 0.5)
 			var h2 := rr(2.4, high)                              # the lesser one is as high as it likes
-			var c2 := Vector2(-s * rr(6.2, 6.8), rr(-7.8, -7.0))
-			var r2 := Vector2(rr(3.0, 3.6), rr(2.8, 3.4))
+			var c2 := Vector2(-s * rr(6.7, 7.3), rr(-7.8, -7.0))
+			var r2 := Vector2(rr(2.6, 3.2), rr(2.8, 3.4))
 			stack(c2, r2, rr(-0.3, 0.3), _sea_beds(h2), 83 + sd, 0.30, dip, Callable(), 0.5)
 			_lap([[Vector2(cx, -7.7), Vector2(w, 3.5), high], [c2, r2, h2]], 0.86)
 			patch(-s * 1.8, -5.4, 1.7, 4.6, "bedrose", 0.03, 4, 24, 0.25)
@@ -177,13 +177,17 @@ func _lap(rocks: Array, k: float) -> void:
 			var side := 0 if x < c.x else 1
 			var round_it := smoothstep(-0.6, 0.6, d.x - d.y)         # 0: behind it, 1: past its end
 			var run := lerpf(float(runs[2]), float(runs[side]), round_it) + 0.6 * sin(x * 0.6 + ph) + 0.4 * sin(z * 0.8 - ph)
-			var out := Vector2(maxf(d.x * 1.15, 0.0), maxf(d.y, 0.0)).length()
+			# as high as it can be and still run out before the place ends: a slope with turf on it, no heap of earth
+			var room := minf(12.0 - absf(c.x + (e.x - 0.6) * (-1.0 if side == 0 else 1.0)), 99.0) if round_it > 0.5 else c.y - e.y + 0.6 + 15.0
+			var up := minf(float(a[2]) * k * lerpf(float(tall[2]), float(tall[side]), round_it), maxf(room, 0.8) * 0.95)
+			run = minf(maxf(run, up * 1.25), maxf(room, 0.8))
+			var out := Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length()
 			var from := c.y + e.y - 0.6 + (float(spur[side]) if c.y + e.y > sunk - 0.8 else 0.0) * smoothstep(-1.2, 0.8, d.x)      # bare in front; round the ends it comes to the foot of the face, but not of a rock behind another
 			var back := smoothstep(from, from - 2.6, z + 0.4 * sin(x * 1.3 + ph))
-			var top := _foot(x, z) + float(a[2]) * k * lerpf(float(tall[2]), float(tall[side]), round_it) * (0.92 + 0.10 * sin(x * 0.55 + ph) + 0.05 * sin(x * 1.7 + z)) - gy(x, z)
+			var top := _foot(x, z) + up * (0.92 + 0.10 * sin(x * 0.55 + ph) + 0.05 * sin(x * 1.7 + z)) - gy(x, z)
 			best = maxf(best, top * back * (1.0 - smoothstep(0.0, 1.0, out / run)))
 		return best if best > 0.05 else 0.0
-	bank(-11.9, -14.9, 11.9, 2.4, 0.62 if lod == NEAR else 1.3, h, _top(), "soil", 0.70)
+	bank(-11.9, -14.9, 11.9, 2.4, 0.62 if lod == NEAR else 1.3, h, _top(), "trodden", 0.56)
 
 
 func _cutter(cx: float, half: float, face: float) -> Callable:
