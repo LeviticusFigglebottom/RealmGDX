@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-a_gt3 (part, 8 to come, 00:11 UTC, by GT3)
+# Result 1224_233500_switch-first-a_gt3 (part, 7 to come, 00:12 UTC, by GT3)
 - branch: claude/cloud-t-switch @ d7bfed25c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **From 00:08 UTC on `claude/pc-country-on` 4d04747b0:** test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts and a second look at the crash (row test_config_menu_offer.on_4d04747b). All others here are d7bfed25c. test_ws8b_valley_barrow, test_barrow_end and test_valley_save_behind_play are GT4's.
@@ -16,7 +16,7 @@ What follows is d7bfed25c. **test_config_menu_offer: the switch's, twice over (w
 
 **test_save_memory: one row, M2; whose it is comes with test_save_memory.region_0.** With the country on the ten saves "add" 216 MB by the autosaves (at most 8) and 243 in all. The growth levels off (85, 138, 187, 199, 206, 212, 216), which looks more like the country still arriving round him during the measurement than like saves that hold something; M3, M5 and M6 (nothing decoded is held, nothing of the old world left after F9) are green. test_save_memory.run2_after_settling is my own copy on 4d04747b0 that first waits, without a save, until the memory stands still: it decides between the two.
 
-8 pass, 7 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_save_memory, test_text_fit_inn_talk, test_we_horse_keys
+8 pass, 8 not; SCRIPT ERROR lines 1; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_save_memory, test_text_fit_inn_talk, test_we_horse_keys
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -31,6 +31,7 @@ What follows is d7bfed25c. **test_config_menu_offer: the switch's, twice over (w
 | test_pack_dungeon_e2e | PASS | 202 | 3.8 | 3 |
 | test_pad_first_hour | PASS | 373 | 4.4 | 2 |
 | test_save_memory | **red** | 353 | 4.2 | 2 |
+| test_save_memory.run2_after_settling | **red** | 2 | 0 | 2 |
 | test_text_fit_inn_talk | PASS | 98 | 4.8 | 1 |
 | test_we_horse_keys | **red** | 579 | 4.1 | 1 |
 | test_world_days_follow | PASS | 52 | 2.7 | 2 |
@@ -82,6 +83,11 @@ test_save_memory:
 ```
 FAIL M2 ten saves (10 written, 4 of 4 files whole): the autosaves add 216.0 MB (at most 8), all together 242.6 (at most 40): interval +84.9, travel +137.9, rest +186.8, interval +198.7, travel +206.4, interval +211.8, rest +216.0, quick +244.2, quick +234.1, quick +242.6
 SAVE MEMORY: FAIL (5/6)
+```
+
+test_save_memory.run2_after_settling:
+```
+SCRIPT ERROR: Parse Error: There is already a variable named "last" declared in this scope.
 ```
 
 test_we_horse_keys:
