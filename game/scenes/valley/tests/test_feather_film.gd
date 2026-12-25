@@ -61,6 +61,7 @@ func _run() -> void:
 			for far: float in [20.0, 40.0, 70.0]:
 				var at := _ground(stand + ahead * far)
 				for view: StringName in ([&"tp", &"fp"] if wide == 1920 else [&"tp"]):
+					await _another()             # (the last one may have been shot)
 					lv.player_ctrl.set_view(view)
 					await _aim(at + Vector3.UP * tall * 0.7, 30, at)
 					Input.action_press(&"attack")

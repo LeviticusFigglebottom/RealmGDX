@@ -63,11 +63,8 @@ func _go(n: int) -> void:
 		await physics_frame
 
 
-var trembles := 0.0
-var _held := 0
 func _hold() -> void:
-	_held += 1
-	lv.player_ctrl.cam_yaw = yaw + (trembles if _held % 2 == 0 else -trembles)
+	lv.player_ctrl.cam_yaw = yaw
 	lv.player_ctrl.cam_pitch = pitch
 	a.vitals.reset()
 
@@ -120,6 +117,7 @@ func _mark() -> String:
 
 
 ## One shot: {most: the worst tick of the draw, loose: at the loose, cant, eyes, ticks}. `mid` is called half a second in.
+var counts_from := 0            # ticks: what the arrow turns before is his own turn (_round)
 func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 	var r := {most = 0.0, loose = -1.0, cant = 0.0, eyes = 0.0, ticks = 0, back = -1}
 	lv.set(&"last_projectile_fired", {})
@@ -156,7 +154,7 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 		way_was = way
 		if d == Vector3.ZERO or a.fsm.state != ActionFSM.State.WINDUP or a.anim.bow_draw_weight <= 0.0 or (bolt and i < RAISED):
 			continue
-		if last != Vector3.ZERO and a.anim.bow_draw_weight > 0.98:      # (the lens stands still in these rows: whatever the arrow turns is the mark's leap)
+		if last != Vector3.ZERO and i >= counts_from and a.anim.bow_draw_weight > 0.98:      # (the lens stands still in these rows: whatever the arrow turns is the mark's leap)
 			r.step = maxf(float(r.get("step", 0.0)), rad_to_deg(last.angle_to(d)))
 			r.leap = maxf(float(r.get("leap", 0.0)), rad_to_deg(before.angle_to(way)))
 		last = d
@@ -503,17 +501,14 @@ func _trunks() -> void:
 		var r := await _past(home, hold)
 		_ok("ASE", float(r.get("leap", 0.0)) > OFF and float(r.get("step", 99.0)) <= TRUNK_STEP and float(r.loose) >= 0.0 and float(r.loose) <= OFF + 0.5,
 			"past three trunks, let go after %d ticks: the mark leaps by %.1f degrees, the arrow turns by at most %.1f in a frame, %.1f off at the loose" % [hold, r.get("leap", 0.0), r.get("step", 99.0), r.loose])
-	# a hand on the lens is never quite still
-	trembles = deg_to_rad(0.1)
-	for hold: int in [118, 172]:
-		var r := await _past(home, hold)
-		_ok("ASE", float(r.get("leap", 0.0)) > OFF and float(r.get("step", 99.0)) <= TRUNK_STEP and float(r.loose) >= 0.0 and float(r.loose) <= OFF + 0.5,
-			"the same, the lens trembling by a tenth of a degree, let go after %d ticks: the mark leaps by %.1f degrees, the arrow turns by at most %.1f in a frame, %.1f off at the loose" % [hold, r.get("leap", 0.0), r.get("step", 99.0), r.loose])
-	RigActor.aim_owes = true
-	var owes := await _past(home, 172)
-	RigActor.aim_owes = false
-	trembles = 0.0
-	_ok("ASL", float(owes.get("step", 0.0)) > TRUNK_STEP * 1.5, "planted, each tremble stays owed: %.1f degrees in one frame" % owes.get("step", 0.0))
+	# he turns across the south with the bow drawn, and then walks past them (the owner's window: there the arrow still leapt)
+	for owes: bool in [false, true]:
+		RigActor.aim_owes = owes
+		var r := await _round(home)
+		RigActor.aim_owes = false
+		var step := float(r.get("step", 0.0))
+		_ok("ASL" if owes else "ASE", float(r.get("leap", 0.0)) > OFF and float(r.get("round", 0.0)) > PI and (step > TRUNK_STEP * 1.5 if owes else step <= TRUNK_STEP),
+			"%sturned across the south first (the bow's angle counts %.2f): the mark leaps by %.1f degrees, the arrow turns by at most %.1f in a frame" % ["planted, more is owed than he is behind by, " if owes else "", r.get("round", 0.0), r.get("leap", 0.0), step])
 	RigActor.aim_leaps = true
 	var old := await _past(home, 172)
 	RigActor.aim_leaps = false
@@ -522,6 +517,29 @@ func _trunks() -> void:
 		t.queue_free()
 	lv.world.teleport_player(a, home + Vector3.UP * 0.05)
 	await _go(30)
+
+
+## Past them after a turn: he draws looking away, turns with the string drawn the way that leads over the south, and only then walks.
+func _round(home: Vector3) -> Dictionary:
+	lv.world.teleport_player(a, home + Vector3.UP * 0.05)
+	var lane := yaw
+	var way := wrapf(lane + PI, -PI, PI)                   # the way he shoots, as RigActor counts it
+	yaw = lane - signf(-way) * (PI - absf(way) + 0.6)
+	await _go(40)
+	counts_from = 110
+	var furthest := [0.0]
+	var walks := func() -> void:
+		yaw = lane
+		for i in 60:
+			await physics_frame
+		furthest[0] = absf(a._aim_yaw)
+		Input.action_press(&"move_right")
+	var r := await _shoot(270, walks)
+	Input.action_release(&"move_right")
+	counts_from = 0
+	yaw = lane
+	r.round = furthest[0]
+	return r
 
 
 func _past(home: Vector3, hold: int) -> Dictionary:
