@@ -170,7 +170,7 @@ func _find(tl: TownLife, lv: Node, who: Dictionary, said: String) -> void:
 
 # ------------------------------------------------------------------ trade
 
-## [what `slot` pays for the first of `good` in the town `sid`, what he gets for it], at its stalls now. The home town's own board is
+## [what `slot` pays for the first of `good` in the town `sid`, what he gets for it, how many lie there], at its stalls now. The home town's own board is
 ## read where he stands in it; from elsewhere it is told as the waystone tells it (ValleyRoadTravel.price_word): its Chronicle's
 ## prices, the season, and the glut he left there himself.
 static func prices(tl: TownLife, lv: Node, sid: String, good: StringName) -> Array:
@@ -180,15 +180,15 @@ static func prices(tl: TownLife, lv: Node, sid: String, good: StringName) -> Arr
 	var home := AwayTown.home_of(lv)
 	if sid != TownLife.VALLEY_SID or s.active_settlement_id == home:
 		var m := tl.market_of(lv, {"sid": sid})
-		return [sf.buy_price_for(slot, good, m), sf.sell_price_for(slot, good, m)]
+		return [sf.buy_price_for(slot, good, m), sf.sell_price_for(slot, good, m), int((sf.market_of(m).get("stock", {}) as Dictionary).get(good, 0))]
 	var land := ValleyLand.of(lv)
 	for r: Dictionary in (s.price_board(home).get("goods", []) as Array):
 		if String(r["theme_id"]) == String(good):
 			var bp := clampi(roundi(float(r["index_ratio"]) * float(ValleySurfaces.BP)), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
 			if land != null:
 				bp = land.town_mult_bp(home, good, bp)
-			return [sf.buy_price_at(slot, good, bp), sf.sell_price_at(slot, good, bp)]
-	return [sf.buy_price_for(slot, good), sf.sell_price_for(slot, good)]
+			return [sf.buy_price_at(slot, good, bp), sf.sell_price_at(slot, good, bp), int(sf.market.stock.get(good, 0))]
+	return [sf.buy_price_for(slot, good), sf.sell_price_for(slot, good), int(sf.market.stock.get(good, 0))]
 
 
 ## {cheap [labels], dear [labels], carry {}, bring {}}: `carry` and `bring` are {good, other, cost, fetch}, the load on which a small
@@ -221,7 +221,8 @@ static func trade_of(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 			for way: String in ["carry", "bring"]:
 				var cost: int = here[g2][0] if way == "carry" else there[0]
 				var fetch: int = there[1] if way == "carry" else here[g2][1]
-				var gain := (fetch - cost) * mini(int(c.get("units", 12)), int(c.get("outlay", 120)) / maxi(1, cost))
+				var lie: int = here[g2][2] if way == "carry" else there[2]
+				var gain := (fetch - cost) * mini(mini(int(c.get("units", 12)), lie), int(c.get("outlay", 120)) / maxi(1, cost))
 				if gain > int(most[way]):
 					most[way] = gain
 					out[way] = {"good": ValleySurfaces.display_name(g2).to_lower(), "id": String(g2), "other": String(t["name"]), "sid": String(t["sid"]), "cost": cost, "fetch": fetch}
