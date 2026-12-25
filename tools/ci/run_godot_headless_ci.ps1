@@ -350,6 +350,9 @@ $godotSuites = @(
         @{ Name = "test_w_stray_far_live"; Script = "res://tests/w_travel/test_w_stray_far_live.gd" },
         @{ Name = "test_w_country_run_live"; Script = "res://tests/w_travel/test_w_country_run_live.gd" },
         @{ Name = "test_w_one_time_live"; Script = "res://tests/w_travel/test_w_one_time_live.gd" },
+        @{ Name = "test_w_road_days_live"; Script = "res://tests/w_travel/test_w_road_days_live.gd" },
+        @{ Name = "test_w_day_enough_live"; Script = "res://tests/w_travel/test_w_day_enough_live.gd" },
+        @{ Name = "test_w_day_enough_winter_live"; Script = "res://tests/w_travel/test_w_day_enough_winter_live.gd" },
         @{ Name = "test_w_trading_days_live"; Script = "res://tests/w_travel/test_w_trading_days_live.gd" },
         @{ Name = "test_road_ways"; Script = "res://world/region/tests/test_road_ways.gd" },
         @{ Name = "test_w_far_haggle_live"; Script = "res://tests/w_travel/test_w_far_haggle_live.gd" },
@@ -942,6 +945,7 @@ $godotSuites = @(
     # Cloud CT, A110: the fair's rules (the four days, the rare things, the butts' and the ring's odds), pure.
     @{ Name = "test_town_fair"; Script = "res://world/townlife/tests/test_town_fair.gd" },
     @{ Name = "test_town_niches"; Script = "res://world/settlement/tests/test_town_niches.gd" },
+    @{ Name = "test_road_days"; Script = "res://world/settlement/tests/test_road_days.gd" },
     @{ Name = "test_land_worth"; Script = "res://world/settlement/tests/test_land_worth.gd" },
     # Cloud CT, A51: the election day's rules (the days, the roll, who wins, once per election, the chair), pure.
     @{ Name = "test_town_election"; Script = "res://world/townlife/tests/test_town_election.gd" },

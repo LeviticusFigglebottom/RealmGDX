@@ -1,6 +1,6 @@
 extends SceneTree
 ## Cloud W: what the places of a country live by, as a table to read (docs/cloud/w/NICHES.md). Only the towns' profiles are made, no house.
-##   godot --headless --path game --script res://world/settlement/tools/niche_table.gd -- [from=1] [to=20] [preset=old_empire,free_cities] [rev=4] [why=1] [dump=/abs/stem | read=/abs/stem]
+##   godot --headless --path game --script res://world/settlement/tools/niche_table.gd -- [from=1] [to=20] [preset=old_empire,free_cities] [rev=4] [why=1]
 
 const D := preload("res://world/region/region_design.gd")
 
@@ -26,19 +26,7 @@ func _run() -> void:
 	var counts := {}
 	for sd in range(int(a.get("from", "1")), int(a.get("to", "20")) + 1):
 		var preset := String(presets[sd % presets.size()])
-		var kept := "%s_%d.txt" % [String(a.get("read", a.get("dump", ""))), sd]
-		var got: Array = []
-		if a.has("read"):                         # places written down before: only the niches are thought out anew
-			for row: Array in str_to_var(FileAccess.get_file_as_string(kept)):
-				got.append([row[0], {}, {"culture": row[1]}])
-			var recs := TownNiches.plan(got.map(func(g0: Array) -> Dictionary: return g0[0]), sd)
-			for i0 in got.size():
-				got[i0][1] = recs[i0]
-			preset = got[0][2].get("preset", preset)
-		else:
-			got = country(sd, preset, int(a.get("rev", "4")))
-			if a.has("dump"):
-				FileAccess.open(kept, FileAccess.WRITE).store_string(var_to_str(got.map(func(g1: Array) -> Array: return [g1[0], g1[2]["culture"]])))
+		var got := country(sd, preset, int(a.get("rev", "4")))
 		var seen := {}
 		var trades := {}
 		print("\n**Seed %d, %s**\n" % [sd, preset])
@@ -97,14 +85,6 @@ static func country(sd: int, preset: String, rev: int) -> Array:
 	print("<!-- seed %d: plan %d ms, land %d ms -->" % [sd, t2 - t1, Time.get_ticks_msec() - t2])
 	var out := SettlementPlanner.profiles(d, d.settlement_facts, {})
 	var places := TownNiches.places_of(d, out, rev < TownNiches.FROM)
-	if OS.get_cmdline_user_args().has("raw=1"):      # what the ground's shares are made of, for whoever sets their scale
-		for p: Dictionary in places:
-			var raw := {}
-			for r: float in [80.0, 160.0, 240.0, 320.0, 400.0, 500.0]:
-				var hs: Array = SettlementPlanner.dodecagon().map(func(o: Vector2) -> float: return d.sample_height(p["pos"].x + o.x * r, p["pos"].y + o.y * r) - d.sample_height(p["pos"].x, p["pos"].y))
-				raw["up%d" % int(r)] = snappedf(hs.max(), 0.1)
-			raw["roads"] = (d.plan["roads"] as Array).map(func(rd: Dictionary) -> Array: return [rd["kind"], int(TownNiches.RegionPlan.polyline_distance(rd["points"], p["pos"].x, p["pos"].y))])
-			p["raw"] = raw
 	var t0 := Time.get_ticks_usec()
 	var recs := TownNiches.plan(places, sd)
 	took_us.append(Time.get_ticks_usec() - t0)

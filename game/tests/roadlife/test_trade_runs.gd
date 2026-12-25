@@ -38,10 +38,9 @@ func _run() -> void:
 	var broken: Array = []
 	for sd in range(1, 7):
 		var recs: Array = []
-		var i := 0
 		for r: Array in Table.country(sd, ["old_empire", "free_cities"][sd % 2], 4):
-			i += 1
-			recs.append({"settlement_id": i, "hamlet_id": String(r[0]["key"]), "name": String(r[0]["name"]), "pos": r[0]["pos"], "niche": r[1]})
+			var pf: Dictionary = r[2]              # as SettlementPlanner writes it on the record
+			recs.append({"settlement_id": int((pf["hamlet"] as Dictionary)["settlement_id"]), "name": String(r[0]["name"]), "pos": r[0]["pos"], "makes": pf["makes"], "wares": pf["wares"], "lacks": pf["lacks"]})
 		var home := {"settlement_id": HOME, "name": "Home", "pos": Vector2.ZERO}
 		var prs := TradeRuns.pairs(recs, home)
 		wrong.append_array(_wrong(prs, recs))
@@ -102,8 +101,8 @@ func _wrong(prs: Array, recs: Array) -> Array:
 			if String(w[2]) == "":
 				continue
 			var key := "%d>%d" % [w[0], w[1]]
-			var makes: Array = (by[int(w[0])]["niche"]["goods"] as Array) if by.has(int(w[0])) else TradeRuns.doc()["home"]["goods"]
-			var lacks: Array = (by[int(w[1])]["niche"]["lacks"] as Array).map(func(l: Dictionary) -> String: return l["good"]) if by.has(int(w[1])) else [w[2]]
+			var makes: Array = (by[int(w[0])]["makes"] as Array) if by.has(int(w[0])) else TradeRuns.doc()["home"]["goods"]
+			var lacks: Array = (by[int(w[1])]["lacks"] as Array).map(func(l: Dictionary) -> String: return l["good"]) if by.has(int(w[1])) else [w[2]]
 			if had.has(key) or not w[2] in makes or not w[2] in lacks or w[0] == w[1]:
 				out.append([p["from_name"], p["to_name"], w[2]])
 			had[key] = true

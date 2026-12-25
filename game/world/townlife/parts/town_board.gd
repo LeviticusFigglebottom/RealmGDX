@@ -263,6 +263,9 @@ static func trade_lines(t: Dictionary) -> Array:
 
 func _trade(tl: TownLife, lv: Node, who: Dictionary) -> Array:
 	var lines := trade_lines(trade_of(tl, lv, String(who["sid"])))
+	var carts := TownRoad.word_of(lv, String(who["sid"]))      # cloud W: where the long carts stand next
+	if carts != "":
+		lines.append(carts)
 	tl.show_page(lv, PART, {"title": word("trade_title"), "subtitle": String(who.get("keeper", "")), "body": "\n\n".join(PackedStringArray(lines)), "facts": [],
 		"choices": [_back(who)], "show_hints": false})
 	return lines
