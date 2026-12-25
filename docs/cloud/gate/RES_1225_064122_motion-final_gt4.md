@@ -1,3 +1,9 @@
-# Result 1225_064122_motion-final_gt4 (part)
-- branch: claude/prod-motion-ride @ 7707490c
-- taken by GT4: test_horse_river_country, test_saddle_fight, test_dismount_hillside, test_wild_country_places. What is not named here is not mine, 06:43 UTC
+# Result 1225_064122_motion-final_gt4 (part, 06:52 UTC, 3 to come)
+- branch: claude/prod-motion-ride; run on 7707490c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_horse_river_country | - | PASS | 232 | 4.6 | 0 | 1415 | 7707490c |
+
+To come: test_saddle_fight, test_dismount_hillside, test_wild_country_places
