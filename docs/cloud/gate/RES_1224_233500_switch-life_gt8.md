@@ -1,11 +1,28 @@
-# Result 1224_233500_switch-life_gt8 (part, 10 to come, 00:31 UTC, by GT8)
+# Result 1224_233500_switch-life_gt8 (part, 23 to come, 00:34 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_fix_companions (REALM_REGION=0) | **FAIL** | 1 | 234 | 0 | 2 |
 | test_crime_seen | PASS | 0 | 259 | 0 | 2 |
 | test_fix_companions | **FAIL** | 1 | 285 | 0 | 2 |
 | test_fix_crime | PASS | 0 | 321 | 0 | 2 |
+| test_fix_forge | PASS | 0 | 187 | 0 | 1 |
+
+**test_fix_companions (REALM_REGION=0)** (rc=1, 234 s)
+```
+FAIL FC8 a night at the Flagon: nobody leaves the party or the war band  [the words came: true, words after the press '[@interact] Speak with Sister Maren', the inn's card open: false, slept 0 min, party ["comp_bram", "comp_hilda", "comp_maren", "comp_vespera"], band ["comp_bram", "comp_hilda", "comp_maren", "comp_vespera"]]
+FIX COMPANIONS: 10/11 passed
+(tail)
+PASS FC6 Hilda's 300: shut while the purse is short; paid by her join button, she joins  [hint='Hilda Brennick wants 300 copper up front. Your purse holds 70.' paid=300]
+PASS FC7 a good deed earns Alden and he is named; the party cap of 4 keeps him waiting  [told=Word of what you did reaches Ser Alden of Oakhaven. He would ride with you now, if you ask him. hint=Ser Alden of Oakhaven shakes their head. 'You already lead 4. There's no room for me.']
+FAIL FC8 a night at the Flagon: nobody leaves the party or the war band  [the words came: true, words after the press '[@interact] Speak with Sister Maren', the inn's card open: false, slept 0 min, party ["comp_bram", "comp_hilda", "comp_maren", "comp_vespera"], band ["comp_bram", "comp_hilda", "com
+PASS FC9 after a deed, talk gives each companion's own words (two differ)  [{ "comp_bram": "Bram Ironheel: \"You\'d not have done that with the sergeant watching.\"", "comp_hilda": "Hilda Brennick: \"Do that again and we\'ll have words. Loud ones.\"" }]
+PASS FC10 0 orphan nodes after the valley is torn down  [delta=0]
+FIX COMPANIONS: 10/11 passed
+WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
 
 **test_crime_seen** (rc=0, 259 s)
 ```
@@ -32,7 +49,17 @@ WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for d
 FIX CRIME: 14/14 passed
 ```
 
+**test_fix_forge** (rc=0, 187 s)
+```
+PASS FF8 0 SCRIPT ERRORs
+```
+
 **Taken by GT8 on claude/pc-country-on 4d04747b: test_crime_seen, test_fix_companions, test_fix_crime, test_fix_forge, test_fix_lessons, test_groom_bound, test_laws_journey, test_life_bond, test_life_companions, test_life_factions, test_life_family_home, test_life_inheritance.** What is not named here is not mine.
 
+**GT8 has this whole list, 00:31 UTC: also test_life_law, test_life_property, test_life_regard, test_life_regard_station, test_life_silence, test_life_skills, test_realm_law_book, test_silence_rules, test_sleep_frame, test_stop_and_ask_tithe, test_stop_and_ask_toll, test_valley_life_hook, test_w_dear_morning, test_w_watch_comes, test_we_house_e2e.**
+<!-- whose -->
 
-**GT8 has this whole list: also test_life_law, test_life_property, test_life_regard, test_life_regard_station, test_life_silence, test_life_skills, test_realm_law_book, test_silence_rules, test_sleep_frame, test_stop_and_ask_tithe, test_stop_and_ask_toll, test_valley_life_hook, test_w_dear_morning, test_w_watch_comes, test_we_house_e2e.**
+| red suite | whose | rows |
+|---|---|---|
+| test_fix_companions | **in part the SWITCH'S: these rows are red only with the country on** | FAIL FC8 a night at the Flagon: nobody leaves the party or the war band  [the words came: false, , slept 60 min, party ["comp_bram", "comp_hilda", "comp_maren", "comp_vespera"], band ["comp_bram", "comp_hilda", "comp_maren", "comp |
+
