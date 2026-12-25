@@ -2359,8 +2359,8 @@ func on_saddle(p: Dictionary, seat: Vector3, side: int, near: int, back: float, 
 	var wrist := trunk.inverse() * (hips.inverse() * (seat + on_it - (p[&"hips_offset"] as Vector3)) - torso_at) / (S * arm_m / REACH_ARM_M)
 	var arm: Dictionary
 	if palm:
-		var up := Vector3(0.0, 0.9, -0.45).normalized()
-		arm = RigPoseKit.arm(side, {fist = RigPoseKit.to_board(wrist), fwd = Vector3(-side, 0.0, 0.0), up = up, pole = Vector3(0.7 * side, -1.0, -0.5)})
+		var up := Vector3(0.45 * side, 0.55, -0.7).normalized()      # on the heel of the hand: an upright one lifts the elbow to his face
+		arm = RigPoseKit.arm(side, {fist = RigPoseKit.to_board(wrist), fwd = Vector3(-side, 0.0, 0.0), up = up, pole = Vector3(0.7 * side, -1.0, -0.5), loose = 0.5})
 	else:
 		arm = RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(wrist), out = Vector3(0.3 * side, 1.0, 0.2), pole = Vector3(0.8 * side, -0.5, -0.4)})
 	arm["far"] = wrist.distance_to(Vector3(RigPoseKit.SHOULDER.x * side, RigPoseKit.SHOULDER.y, RigPoseKit.SHOULDER.z))
