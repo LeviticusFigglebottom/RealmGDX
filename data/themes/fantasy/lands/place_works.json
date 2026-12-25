@@ -155,6 +155,10 @@
       "brewery",
       "windmill",
       "corn_kiln"
+     ],
+     "hamlet": [
+      "corn_kiln",
+      "windmill"
      ]
     },
     "fish": {
@@ -182,6 +186,10 @@
       "fishery",
       "cooperage",
       "warehouse"
+     ],
+     "hamlet": [
+      "cooperage",
+      "salt_works"
      ]
     },
     "timber": {
@@ -214,6 +222,10 @@
       "cooperage",
       "bowyer",
       "charcoal_camp"
+     ],
+     "hamlet": [
+      "charcoal_camp",
+      "hunting_lodge"
      ]
     },
     "stone": {
@@ -241,6 +253,10 @@
       "quarry",
       "kiln_works",
       "pottery"
+     ],
+     "hamlet": [
+      "quarry",
+      "kiln_works"
      ]
     },
     "iron": {
@@ -268,6 +284,10 @@
       "armourer",
       "bellows_house",
       "charcoal_camp"
+     ],
+     "hamlet": [
+      "charcoal_camp",
+      "mine_head"
      ]
     },
     "cloth": {
@@ -295,6 +315,10 @@
       "weaver",
       "dyeworks",
       "tannery"
+     ],
+     "hamlet": [
+      "weaver",
+      "dyeworks"
      ]
     },
     "trade": {
@@ -327,6 +351,10 @@
       "caravanserai",
       "posting_house",
       "merchant_house"
+     ],
+     "hamlet": [
+      "posting_house",
+      "toll_house"
      ]
     }
    },
@@ -335,7 +363,8 @@
     "town": 2,
     "city": 2,
     "metropolis": 3,
-    "capital": 3
+    "capital": 3,
+    "hamlet": 1
    },
    "wealth": {
     "village": [
@@ -437,6 +466,16 @@
       "goldsmith",
       "glassworks"
      ]
+    ],
+    "hamlet": [
+     [],
+     [],
+     [
+      "manor_house"
+     ],
+     [
+      "manor_house"
+     ]
     ]
    },
    "wealth_n": {
@@ -444,7 +483,8 @@
     "town": 1,
     "city": 2,
     "metropolis": 3,
-    "capital": 3
+    "capital": 3,
+    "hamlet": 1
    },
    "peoples": {
     "hearthfolk": {

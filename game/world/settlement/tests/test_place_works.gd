@@ -5,7 +5,7 @@ extends SceneTree
 ##   PW2  no two villages of one country have the same list
 ##   PW3  no public thing (town_life.json own_house_kinds) is kept in a home, and none stands that nobody keeps
 ##   PW4  a town of wealth 1 and more has its bank in a house of its own, but for the peoples who say otherwise (only_from)
-##   PW5  every duty of the size is still met (smith, healer, temple, watch, stable, gaol, court), and a village stays a village: at most
+##   PW5  every duty of the size is still met (smith, healer, temple, watch, stable, gaol, court), and a hamlet or a village stays one: at most
 ##        fourteen public houses, and homes for at least half its houses
 ##   PW6  every type the lists may ask for is one a builder raises
 ##   PW7  a journey begun before (RegionSwitch.MOUTHS) has its towns to the last house as without these rules
@@ -92,7 +92,7 @@ func _run() -> void:
 	var lacks: Array = []
 	var pw: Dictionary = SettlementPlanner.shaped_rules()["place_works"]
 	for p: String in some:
-		var es := laid(bel, 1, p, [1, 2, 1], RegionSwitch.GROUNDED)
+		var es := laid(bel, 1, p, [1, 2, 1] if some.find(p) % 2 == 0 else [1, 2, 0], RegionSwitch.GROUNDED)      # the third a second village, or a hamlet
 		var here := {}
 		for e: Dictionary in es:
 			var tier := String(e["rec"]["tier"])
@@ -107,7 +107,7 @@ func _run() -> void:
 				bad.append(name + ": " + w)
 			if tier == "village" and not (e["list"] as Array).has(GREAT[p]):
 				no_great.append(name)
-			if tier == "village" and ((e["list"] as Array).size() > 14 or (e["list"] as Array).size() * 2 > (e["rec"]["buildings"] as Array).size()):
+			if tier in ["hamlet", "village"] and ((e["list"] as Array).size() > 14 or (e["list"] as Array).size() * 2 > (e["rec"]["buildings"] as Array).size()):
 				lacks.append("%s: %d public houses of %d" % [name, (e["list"] as Array).size(), (e["rec"]["buildings"] as Array).size()])
 			if tier == "town" and int(e["rec"]["wealth"]) >= 1 and not ((pw["peoples"][p] as Dictionary).get("only_from", {}) as Dictionary).has("exchange") \
 					and not (e["biz"] as Array).any(func(z: Dictionary) -> bool: return z["kind"] == "bank"):
