@@ -191,9 +191,27 @@ func _sweep(at: Vector3) -> Array:
 	_look(at + Vector3.UP * (tall + 0.15))
 	await physics_frame
 	var yaw := lv.player_ctrl.cam_yaw
+	# to the side where fewer trunks stand far behind
+	var stands := [0, 0]
+	for k in 2:
+		var old := INF
+		ShotDepth.by_the_beast = false
+		for i in 100:
+			_put(deer, at)
+			lv.player_ctrl.cam_yaw = yaw + deg_to_rad(0.1 * i) * (1.0 if k == 0 else -1.0)
+			await physics_frame
+			await process_frame
+			var b := _rise()
+			stands[k] += int(old != INF and absf(b - old) > LEAP)
+			old = b
+		ShotDepth.by_the_beast = rule
+	var to := 1.0 if stands[0] <= stands[1] else -1.0
+	lv.player_ctrl.cam_yaw = yaw
+	for i in 10:
+		await physics_frame
 	for i in 100:
 		_put(deer, at)
-		lv.player_ctrl.cam_yaw = yaw + deg_to_rad(0.1 * i)
+		lv.player_ctrl.cam_yaw = yaw + deg_to_rad(0.1 * i) * to
 		await physics_frame
 		await process_frame
 		var r := _rise()
@@ -202,7 +220,7 @@ func _sweep(at: Vector3) -> Array:
 		ShotDepth.by_the_beast = rule
 		if was == INF:
 			first = r
-		elif absf(bare - was_bare) > LEAP:
+		elif absf(bare - was_bare) > LEAP and 0.1 * i > ShotDepth.FULL_DEG:       # (close to the beast what stands behind has no say)
 			trunks += 1
 		elif absf(r - was) > most:
 			most = absf(r - was)
