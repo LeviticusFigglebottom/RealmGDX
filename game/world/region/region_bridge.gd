@@ -87,7 +87,7 @@ static func parts(id: String, half_len: float, half_width: float, drop: float) -
 
 ## A landing's jetty: the same boards on two rows of piles, no rail, its x running out over the water. Every other pile stands up to be tied to, the two
 ## at the head higher; a ladder down to the boats, ropes in turns on the mooring piles.
-static func jetty(id: String, half_len: float, half_width: float, drop: float) -> Array:
+static func jetty(id: String, half_len: float, half_width: float, above: float, deep: float) -> Array:
 	var look: Dictionary = _ThemeData.table(LOOK_REL)
 	var oak: Array = look.get("planks", ["#777777"])
 	var rail: Array = look.get("rails", oak)
@@ -118,13 +118,28 @@ static func jetty(id: String, half_len: float, half_width: float, drop: float) -
 			var tall := 0.95 if i == bays else (0.62 if (i + int(side > 0.0)) % 2 == 0 and i > 0 else -0.1)
 			var lean := Basis(Vector3(1, 0, 0), side * (0.02 + 0.03 * float(draw.call(4200 + i * 2 + int(side)))))
 			var z := side * (half_width + 0.1)
-			var long := tall + drop + 0.6
+			var long := tall + above + maxf(deep, 1.5) + 0.8      # a good half metre into the bed
 			out.append([Vector3(px, tall - long * 0.5, z), Vector3(0.22, long, 0.22), pick.call(rail, 4300 + i * 2 + int(side)), lean])
 			if tall > 0.0:
 				for turn in 3:
-					out.append([Vector3(px, tall - 0.2 - 0.055 * float(turn), z), Vector3(0.27, 0.045, 0.27), Color("#b49a6a").darkened(0.06 * float(turn)), lean * Basis(Vector3.UP, 0.26 * float(turn))])
+					out.append([Vector3(px, tall - 0.2 - 0.055 * float(turn), z), Vector3(0.27, 0.045, 0.27), Color(String(look["rope"])).darkened(0.06 * float(turn)), lean * Basis(Vector3.UP, 0.26 * float(turn))])
 	for rung in 5:                                       # the ladder at the head
 		out.append([Vector3(half_len + 0.09, -0.2 - 0.28 * float(rung), 0.35), Vector3(0.06, 0.06, 0.46), pick.call(rail, 4500 + rung)])
 	for side2: float in [0.1, 0.6]:
 		out.append([Vector3(half_len + 0.09, -0.7, side2), Vector3(0.08, 1.5, 0.07), pick.call(rail, 4600)])
+	var lies := boat_at(half_len, half_width, above)      # her painter, slack, from the pile at the head to her bow
+	var from := Vector3(half_len - 0.14, 0.72, half_width + 0.12)
+	var to := lies + Vector3(1.0, 0.42, 0.0)
+	var last := from
+	for k in range(1, 9):
+		var t := float(k) / 8.0
+		var here := from.lerp(to, t) - Vector3(0.0, 0.22 * sin(t * PI), 0.0)
+		var way := here - last
+		out.append([(last + here) * 0.5, Vector3(0.028, 0.028, way.length() + 0.02), Color(String(look["painter"])), Basis.looking_at(way.normalized(), Vector3.UP if absf(way.normalized().y) < 0.95 else Vector3.RIGHT)])
+		last = here
 	return out
+
+
+## Where a landing's own boat lies, in the jetty's frame: beside its head, `over` metres under the boards the water.
+static func boat_at(half_len: float, half_width: float, over: float) -> Vector3:
+	return Vector3(half_len - 1.75, -over - 0.14 - 0.03, half_width + 1.0)

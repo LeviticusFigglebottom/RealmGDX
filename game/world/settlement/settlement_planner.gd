@@ -617,7 +617,16 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		var fx: Dictionary = facts.get(int(hm.get("settlement_id", 0)), {})
 		if i < tool_facts.size():
 			fx = fx.merged(tool_facts[i], true)
+		if hm.has("of"):                                    # how its village fares, not what stands there: the hall, the smith and the ruins are the village's
+			var kept := {}
+			for k0: String in ["prosperity", "culture"]:
+				if fx.has(k0):
+					kept[k0] = fx[k0]
+			fx = kept
 		var fit := fit_of(design, hm, r)
+		if r.has("quarters"):
+			fit["wood"] = snappedf(Quarter.wood(design, hm["pos"]), 1.0 / 64.0)
+			fit["open"] = 1.0 - float(fit["wood"])
 		var bs := biome_settlement(String(hm.get("biome", "")))
 		var wl: Dictionary = r["wealth"]
 		var tb: Array = wl["tier_base"]
@@ -648,7 +657,10 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 				if float(fit.get(k2, 0.0)) < float(needs[k2]):
 					gain = 0.0
 			var jitter := 1.0 + (RealmRng.draw_f01(s, ent, S_PROFILE, scores.size()) - 0.5) * 2.0 * float(r["fit"].get("draw", 0.12)) * chaos
-			scores.append(sc * gain * jitter * (Quarter.digs(r, bs, String(t["id"])) if r.has("quarters") else 1.0))
+			if r.has("quarters"):
+				scores.append(Quarter.worth(r, sc, String(t["id"]), fit) * jitter * Quarter.digs(r, bs, String(t["id"])))
+			else:
+				scores.append(sc * gain * jitter)
 		out.append({"index": i, "hamlet": hm, "entity": ent, "fit": fit, "wealth": w, "scores": scores,
 			"culture": culture_of(hm, fx, s, ent), "layout_bias": String(bs.get("layout_bias", "")), "facts": fx})
 	# Trades: the best (hamlet, trade) pair first, each trade once while trades last.
@@ -659,9 +671,11 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		var bi := -1
 		var bt := -1
 		for i in left:
+			if (out[i]["hamlet"] as Dictionary).has("of") and left.any(func(o: int) -> bool: return not (out[o]["hamlet"] as Dictionary).has("of")):
+				continue                           # the villages choose first; their hamlets do what is left to do there
 			var sc: Array = out[i]["scores"]
 			for t in sc.size():
-				if taken_t.has(t) and taken_t.size() < trades.size():
+				if taken_t.has(t) and taken_t.size() < trades.size() and not r.has("quarters"):
 					continue
 				var worth := float(sc[t])
 				if r.has("quarters"):
@@ -1343,6 +1357,8 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			var out2 := plan_one(design, pf, k2)
 			if int(out2["built"]) > int(out["built"]):
 				out = out2
+		if (pf["hamlet"] as Dictionary).has("of"):
+			Quarter.name_it(rules_of(design), out["record"], pf["hamlet"], recs)
 		recs.append(out["record"])
 		var jt: Dictionary = ((out["record"] as Dictionary).get("space", {}) as Dictionary).get("jetty", {})
 		if not jt.is_empty():
@@ -1350,6 +1366,13 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		for st: Dictionary in out["sites"]:
 			design.sites.append(st)
 			design.site_pads.append_array(st["pads"])
+		if not (out["sites"] as Array).is_empty():
+			var mended := MarketPlace.mend(out["record"], design)
+			var last: Dictionary = out["sites"][-1]
+			var its: PackedFloat64Array = last["pads"]
+			its.append_array(mended)
+			last["pads"] = its
+			design.site_pads.append_array(mended)
 	return recs
 
 

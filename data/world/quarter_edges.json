@@ -23,6 +23,7 @@
     "games": {"line": "none", "gate": "portal", "out_m": 0.0},
     "craft": {"line": "none", "gate": "posts", "out_m": 0.0}
   },
+  "acres": {"line": "fence"},
   "lies": {
     "clearing": {"line": "wattle", "instead_of": ["wall", "hedge", "fence"]}
   },

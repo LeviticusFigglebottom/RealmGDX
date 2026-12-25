@@ -1622,7 +1622,81 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 		stats["hamlets_unplaced"] = unplaced
 	if rules.has("far"):
 		_place_far(out, placed_pos, ids)
+	if hr.has("outlying") and not tool_alone:
+		_place_outlying(out, ids)
 	return out
+
+
+## A country of quarters (rules hamlets.outlying): the souls of a place are those of its parish, and some of them live by their work in
+## hamlets of their own round it: on the bank if there is one, under a hill, on a slope, on level land. Each is a place like another,
+## with `of`: the id of the one it belongs to, whose Chronicle settlement it shares. A place whose ground has no room for one has fewer.
+func _place_outlying(out: Array, ids: Array) -> void:
+	var hr: Dictionary = rules["hamlets"]
+	var ru: Dictionary = hr["outlying"]
+	var seats: Dictionary = hr["seats"]
+	var max_slope := float(hr["max_slope"])
+	var clear := basin_half + float(hr["basin_clear_m"]) * minf(1.0, near_half / 1000.0)
+	var span: Array = ru["off_m"]
+	var reach := int(ceilf((float(hr["radius_max_m"]) + float(span[1])) / cell))
+	for pi in range(1, out.size()):
+		var home: Dictionary = out[pi]
+		var most: Array = ru["by_tier"][mini(int(home["tier"]), (ru["by_tier"] as Array).size() - 1)]
+		var want := int(most[0]) + int(_f01(RealmRng.STREAM_WG_SITE_FOUNDING, 300 + pi, 0) * float(int(most[1]) - int(most[0]) + 1))
+		var souls := int(home["population"])
+		var share := clampi(int(float(souls) * float(ru["share"])), int(ru["souls"][0]), int(ru["souls"][1]))
+		want = mini(want, int(float(souls) * 0.5 / float(share)))      # half the parish at least lives at its middle
+		var at: Vector2 = home["pos"]
+		var ci := hamlet_nodes[pi - 1] % n
+		var cj := hamlet_nodes[pi - 1] / n
+		var taken: Array[Vector2] = []           # which way its hamlets lie so far
+		for seat: String in ru["seats"]:
+			if taken.size() >= want:
+				break
+			var lies: Dictionary = seats[seat]
+			var radius := P.q16(minf(float(ru["radius_m"]), float(lies.get("level_m", 999.0))))
+			var river_clear := float(lies.get("river_clear_m", hr["river_clear_m"]))
+			var wants := lies.has("river_m") or lies.has("slope") or lies.has("hill_m")
+			var best := -1
+			var best_s := -1.0e30
+			for j in range(maxi(cj - reach, 0), mini(cj + reach + 1, n)):
+				for i in range(maxi(ci - reach, 0), mini(ci + reach + 1, n)):
+					var p := Vector2(_gx(i), _gx(j))
+					var far_m := p.distance_to(at)
+					var o := j * n + i
+					if far_m < float(home["radius_m"]) + float(span[0]) or far_m > float(home["radius_m"]) + float(span[1]):
+						continue
+					var cheb := maxf(absf(p.x), absf(p.y))
+					if cheb + radius + float(ru["edge_m"]) > near_half and not rules.has("far") or cheb + radius + float(ru["edge_m"]) > half or cheb - radius < clear:
+						continue
+					if g_redge[o] < radius + river_clear or (_seat_ok(lies, i, j, o) if wants else _slope(i, j) <= max_slope) == false:
+						continue
+					if _pad_range(i, j, radius) / (2.0 * radius) > float(lies.get("rough", max_slope)):
+						continue
+					var way := (p - at) / far_m
+					if taken.any(func(w: Vector2) -> bool: return w.dot(way) > float(ru["apart_cos"])):
+						continue
+					if out.any(func(h: Dictionary) -> bool: return h != home and (h["pos"] as Vector2).distance_to(p) < float(h["radius_m"]) + radius + float(ru["clear_m"])):
+						continue
+					var s := -far_m / float(span[1]) + float(ru["wander"]) * _f01(RealmRng.STREAM_WG_SITE_FOUNDING, 300 + pi, 100 + o)
+					if s > best_s:
+						best_s = s
+						best = o
+			if best < 0:
+				continue
+			var pos := Vector2(_gx(best % n), _gx(best / n))
+			taken.append((pos - at).normalized())
+			var hid := "hamlet_%d" % out.size()
+			out.append({
+				"id": hid, "kind": String((rules["kinds"] as Dictionary)["hamlet"]), "hub": false, "settlement_id": int(home["settlement_id"]),
+				"name": String(home["name"]), "synthetic": bool(home["synthetic"]), "pos": pos, "radius_m": radius,
+				"ground_y": P.q16(_level_pad(best % n, best / n, radius, float(lies.get("feather_cells", 1.5)) * cell)),
+				"biome": String(ids[g_dom[best]]), "culture": String(home["culture"]),
+				"population": share, "tier": 0, "node": hid, "seat": seat, "of": String(home["id"]),
+			})
+			hamlet_nodes.append(best)
+			home["population"] = int(home["population"]) - share
+		if taken.size() < want:
+			stats["outlying_unplaced"] = int(stats.get("outlying_unplaced", 0)) + want - taken.size()
 
 
 ## The wide country's choice (rules `far`), from the Chronicle alone: home's own hamlets (the nearest places below a town, as many as
@@ -1832,6 +1906,7 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 
 ## Tools and tests only: these outlying places (0, 1, ...) are founded as villages are, whatever their records say; empty in the game.
 static var tool_villages: Array = []
+static var tool_alone := false          # tools: true = no hamlets round the villages, to see what they cost
 
 
 ## The seat a place is founded on (region_rules.json hamlets.seats): by weight, one not yet taken in this country while any is left.
@@ -2345,6 +2420,8 @@ func _build_roads(hamlets: Array) -> Dictionary:
 	for hi in range(1, hamlets.size()):
 		order.append(hi)
 	order.sort_custom(func(a: int, b: int) -> bool:
+		if hamlets[a].has("of") != hamlets[b].has("of"):
+			return not hamlets[a].has("of")            # the village first: the way to its hamlets leaves from its road
 		var da := (hamlets[a]["pos"] as Vector2).length_squared()
 		var db := (hamlets[b]["pos"] as Vector2).length_squared()
 		if da != db:
@@ -2365,6 +2442,8 @@ func _build_roads(hamlets: Array) -> Dictionary:
 	var cands: Array = []
 	for a in range(1, hamlets.size()):
 		for b in range(a + 1, hamlets.size()):
+			if hamlets[a].has("of") or hamlets[b].has("of"):
+				continue
 			var na := hamlet_nodes[a - 1]
 			var nb := hamlet_nodes[b - 1]
 			var tgt := PackedByteArray()
@@ -2415,7 +2494,7 @@ func _go_on(hamlets: Array, share: float) -> void:
 	var ends: Array = []
 	var own := 0
 	for hi in range(1, hamlets.size()):
-		if ["town", "city"].has(String((hamlets[hi] as Dictionary).get("part", ""))) or hamlet_nodes[hi - 1] < 0:
+		if ["town", "city"].has(String((hamlets[hi] as Dictionary).get("part", ""))) or hamlet_nodes[hi - 1] < 0 or hamlets[hi].has("of"):
 			continue                             # (these have the highroads)
 		own += 1
 		if (adj.get(hamlet_nodes[hi - 1], []) as Array).size() == 1:
@@ -2466,6 +2545,8 @@ func _second_way(hamlets: Array) -> void:
 	var stops: Array = []                    # the villages
 	var own: Array = []                      # home's hamlets
 	for hi in range(1, hamlets.size()):
+		if hamlets[hi].has("of"):
+			continue
 		var row := [hamlets[hi]["pos"], hamlet_nodes[hi - 1]]
 		match String((hamlets[hi] as Dictionary).get("part", "")):
 			"town", "city":

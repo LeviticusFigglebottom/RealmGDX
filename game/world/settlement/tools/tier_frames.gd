@@ -158,6 +158,9 @@ func _run() -> void:
 		snap["minute"] = 0
 		var views := views_of(rg.design, rec)
 		print("tier_frames: %s has the views %s; its square %s" % [tag, str(views.map(func(v0: Array) -> String: return "%s %s to %s" % [v0[0], v0[1], v0[2]])), (rec.get("space", {}) as Dictionary).get("form", "of the old kind")])
+		var jetty: Dictionary = (rec.get("space", {}) as Dictionary).get("jetty", {})
+		if not jetty.is_empty():
+			await _walk_jetty(world, rider, jetty)
 		for v: Array in views:
 			if not vw.has(String(v[0])):
 				continue
@@ -176,7 +179,7 @@ func _run() -> void:
 				snap["hour"] = hr.to_int()
 				lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(at.x, world.ground_y_at(at.x, at.y), at.y),
 					"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
-				cam.global_position = Vector3(at.x, world.ground_y_at(at.x, at.y) + up, at.y)
+				cam.global_position = Vector3(at.x, float(v[5]) if v.size() > 5 else world.ground_y_at(at.x, at.y) + up, at.y)
 				cam.look_at(Vector3(tgt.x, world.ground_y_at(tgt.x, tgt.y) + float(v[4]), tgt.y))
 				cam.make_current()
 				rider.visible = up > 5.0
@@ -191,7 +194,43 @@ func _run() -> void:
 	OS.kill(OS.get_process_id())
 
 
-## [name, eye, target, eye height, target height] of a settlement's views.
+## A body of his size walks from the yard to the jetty's head by its own feet: does it get there, and does it stand on the boards?
+func _walk_jetty(world: ValleyWorld, rider: RigActor, jt: Dictionary) -> void:
+	var d: Vector2 = jt["dir"]
+	var from := (jt["pos"] as Vector2) - d * (float(jt["half_len"]) + 3.0)
+	var head := (jt["pos"] as Vector2) + d * (float(jt["half_len"]) - 0.5)
+	world.teleport_player(rider, Vector3(from.x, world.ground_y_at(from.x, from.y) + 0.3, from.y))
+	await _until(func() -> bool: return world.region.collision_live(from.x, from.y) and world.region.collision_live(head.x, head.y), 60.0)
+	await _seconds(1.0)
+	var b := CharacterBody3D.new()
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.32
+	cap.height = 1.7
+	cs.shape = cap
+	cs.position.y = 0.85
+	b.add_child(cs)
+	b.floor_snap_length = 0.35
+	world.add_child(b)
+	b.global_position = Vector3(from.x, world.ground_y_at(from.x, from.y) + 0.4, from.y)
+	var low := 99.0
+	for k in 60 * 8:
+		var to := head - Vector2(b.global_position.x, b.global_position.z)
+		if to.length() < 0.25:
+			break
+		var go := to.normalized() * 2.0
+		b.velocity = Vector3(go.x, b.velocity.y - 9.8 / 60.0, go.y)
+		b.move_and_slide()
+		if to.length() < float(jt["half_len"]):
+			low = minf(low, b.global_position.y - float(jt["deck_y"]))
+		await physics_frame
+	var left := head.distance_to(Vector2(b.global_position.x, b.global_position.z))
+	print("tier_frames: JETTY %s: he comes within %.2f m of its head and stands %.2f m over the boards (lowest %.2f), %.2f m over the water" % [
+		"walked" if left < 0.6 and absf(low) < 0.25 else "NOT WALKED", left, b.global_position.y - float(jt["deck_y"]), low, b.global_position.y - float(jt["water_y"])])
+	b.queue_free()
+
+
+## [name, eye, target, eye height, target height, the eye's own level where it is not over ground] of a settlement's views.
 static func views_of(design: RegionDesign, rec: Dictionary) -> Array:
 	var c: Vector2 = rec["pos"]
 	var arms := SettlementPlanner.road_arms(design, {"id": rec["hamlet_id"], "node": rec["hamlet_id"]})
@@ -262,6 +301,10 @@ static func views_of(design: RegionDesign, rec: Dictionary) -> Array:
 					far2 = maxf(far2, (pq - in_at).dot(al))
 				from2 = in_at + al * (far2 + 9.0)
 			out.append(["across", from2, in_at, EYE_M, 2.0])
+		var jt: Dictionary = (rec["space"] as Dictionary).get("jetty", {})
+		if not jt.is_empty():                             # as he sees it who comes over the water in a boat
+			var jd: Vector2 = jt["dir"]
+			out.append(["water", (jt["pos"] as Vector2) + jd * (float(jt["half_len"]) + 7.0) - Vector2(-jd.y, jd.x) * 4.0, jt["pos"], EYE_M, 1.6, float(jt["water_y"]) + 1.5])
 		break
 	# the side street with the most houses, and one in another district
 	var count := {}

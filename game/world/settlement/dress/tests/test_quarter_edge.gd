@@ -70,6 +70,57 @@ func _plan(m: Dictionary, h: Callable, dry: Callable) -> Dictionary:
 	return QuarterEdge.plan(m["q"], m["all"], m["streets"], h, dry)
 
 
+## Q10: fields at the open side, a thing at the rim and a path to the water: the line keeps off all three, the fields have their own fence
+## round their far ends, and every way round the quarter stays shut.
+func _ground_things() -> void:
+	var bad: Array = []
+	var fenced := 0.0
+	var ways := 0
+	var m := {}
+	var space := {}
+	var pl := {}
+	for kind: String in ["farmyard", "fold", "mill_yard", "clan"]:
+		for sd in 6:
+			m = make(kind, "hearthfolk", 5 + sd % 3, false, 170 + sd)
+			var c: Vector2 = m["q"]["common"]["pos"]
+			var o := (c - (m["streets"][0]["points"] as PackedVector2Array)[0]).normalized()
+			var x := Vector2(-o.y, o.x)
+			m["q"]["open"] = o if sd % 2 == 0 else Vector2.ZERO
+			m["all"] = (m["all"] as Array).filter(func(b: Dictionary) -> bool: return ((b["pos"] as Vector2) - c).normalized().dot(o) < 0.6)
+			var ring := QuarterEdge.outline(m["q"], m["all"], 2.0)
+			var far := 0.0
+			for p in ring:
+				far = maxf(far, (p - c).dot(o))
+			var acres: Array = []
+			for i in 2:
+				acres.append({"pos": c + o * (far + 14.0) + x * (float(i) * 2.0 - 1.0) * 7.6, "dir": o, "half": Vector2(6, 15), "strips": []})
+			var side := (m["all"][0]["pos"] as Vector2).lerp(m["all"][1]["pos"], 0.5)
+			var out := (side - c).normalized()
+			space = {"acres": acres, "edge_at": [c + o * (far - 3.0), -o] if sd % 3 == 0 else [], "edge_half": Vector2(2, 2), "watering": PackedVector2Array([c + out * 4.0, side, side + out * 40.0])}
+			if sd % 3 == 0:
+				space["acres"] = [{"pos": c + o * (far + 24.0), "dir": o, "half": Vector2(6, 15), "strips": []}]
+			pl = QuarterEdge.plan(m["q"], m["all"], m["streets"], _flat, _dry, [], space)
+			ways += (pl["gates"] as Array).filter(func(g: Dictionary) -> bool: return int(g["street"]) < 0).size()
+			for run: PackedVector2Array in pl["fields"]:
+				fenced += SettlementPlanner.poly_len(run)
+			for f: String in _faults(m, pl, _flat, _dry) + QuarterEdge.crossed("q", pl, space):
+				bad.append("%s %d: %s" % [kind, sd, f])
+			if (pl["fields"] as Array).is_empty():
+				bad.append("%s %d: no fence round its fields" % [kind, sd])
+	for b: String in bad.slice(0, 12):
+		print("     " + b)
+	_ok("Q10", bad.is_empty() and ways > 12 and fenced > 24 * 40.0, "24 quarters with fields, a thing at the rim, a path to the water: %d faults, %d paths let through, %.0f m of fence round fields" % [bad.size(), ways, fenced])
+	var ac: Dictionary = space["acres"][0]
+	(pl["runs"] as Array).append(PackedVector2Array([(ac["pos"] as Vector2) - Vector2(20, 0), (ac["pos"] as Vector2) + Vector2(20, 0)]))
+	var said := ", ".join(QuarterEdge.crossed("q", pl, space))
+	(pl["runs"] as Array).pop_back()
+	var w: PackedVector2Array = space["watering"]
+	var over := (w[2] - w[1]).normalized().orthogonal() * 5.0
+	(pl["runs"] as Array).append(PackedVector2Array([w[1].lerp(w[2], 0.3) - over, w[1].lerp(w[2], 0.3) + over]))
+	said += ", " + ", ".join(QuarterEdge.crossed("q", pl, space))
+	_ok("Q10", said.contains("in a field") and said.contains("over the path"), "planted, a line over a field and one over the path: " + said)
+
+
 func _faults(m: Dictionary, pl: Dictionary, h: Callable, dry: Callable) -> Array:
 	return (pl["faults"] as Array) + QuarterEdge.leaks(m["q"], pl, m["all"], h, dry)
 
@@ -224,6 +275,7 @@ func _run() -> void:
 	_ok("Q9", ", ".join(_faults(m10, pl10, _flat, _dry)).contains("open at"), "planted, a run out of an open quarter: %s" % str(_faults(m10, pl10, _flat, _dry)))
 	_ok("Q4", String(QuarterEdge.form_of("farmyard", "hearthfolk", "clearing")["line"]) == "wattle" and String(QuarterEdge.form_of("temple", "hearthfolk", "clearing")["line"]) == "court" \
 		and String(QuarterEdge.form_of("farmyard", "hearthfolk")["line"]) == "fence", "in a clearing a hurdle; a temple's wall stays")
+	_ground_things()
 	# Built: every form draws, stands in the way with its body, and is as deep in the ground as the slope asks.
 	var craft := Craft.new()
 	for kp3: Array in kinds:

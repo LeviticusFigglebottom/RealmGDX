@@ -45,12 +45,9 @@ static func lie(design: RegionDesign, c: Vector2) -> Dictionary:
 	return out
 
 
-## Metres from `p` to the nearest water's edge: the river's, a lake's or a great water's.
+## Metres from `p` to the nearest water's edge: the river's or a lake's.
 static func water_m(design: RegionDesign, p: Vector2) -> float:
-	var e := design._query_river_info(p.x, p.y).x
-	if design.has_method(&"great_edge"):
-		e = minf(e, float(design.call(&"great_edge", p.x, p.y)))
-	return e
+	return design._query_river_info(p.x, p.y).x
 
 
 ## May a place with this lie have the shape?

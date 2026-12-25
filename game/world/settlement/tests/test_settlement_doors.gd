@@ -207,6 +207,8 @@ func _seed(seed: int) -> void:
 			var i3: Vector3 = dr["inside"]
 			if _ray(Vector3(o3.x, fy, o3.z), Vector3(i3.x, fy, i3.z)).is_empty():
 				open_way += 1
+			else:
+				bad.append("%s: the doorway is shut" % dr["id"])
 			if String(dr["kind"]) == "inn":
 				# The walk test's point, 0.8 m past the inside step: nothing at knee or hip height on the way there
 				# (a bench or table straight in from the door stopped the walker, SETTLEMENTS.md 18, settle round three).
@@ -219,8 +221,6 @@ func _seed(seed: int) -> void:
 							Vector2(i3.x, i3.z).distance_to(Vector2(hk["position"].x, hk["position"].z)), str(hk["position"])])
 						break
 				inns += 1
-			else:
-				bad.append("%s: the doorway is shut" % dr["id"])
 	for s: String in bad.slice(0, 6):
 		print("       " + s)
 	_ok(n > 0 and from_prefab == n, "seed %d: %d homes and inns, %d with the grown prefab's doorway (walk-in); the planner door was up to %.1f m off it" % [seed, n, from_prefab, moved])

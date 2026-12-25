@@ -11,6 +11,7 @@ extends Node3D
 ## is not there. At a gallop the load radius keeps it some 400 m ahead of the rider.
 ## Per player slot: every local player's position is a focus point; nothing here knows "the" player.
 
+const _MooredBoat := preload("res://world/region/moored_boat.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
@@ -2476,7 +2477,7 @@ func _bridge_decks(b: Block, root: Node3D) -> void:
 		var node := Node3D.new()
 		node.name = "Bridge_%s" % String(bg["id"])
 		node.transform = Transform3D(Basis(Vector3(d.x, 0.0, d.y), Vector3.UP, Vector3(-d.y, 0.0, d.x)), Vector3(p.x, top + 0.03, p.y))            # over the road's cells, which run on under the planks
-		var parts := RegionBridge.jetty(String(bg["id"]), hl, hw, top - float(bg["water_y"]) + 2.5) if bg.has("jetty") else RegionBridge.parts(String(bg["id"]), hl, hw, top - float(bg["water_y"]) + 2.5)
+		var parts := RegionBridge.jetty(String(bg["id"]), hl, hw, top - float(bg["water_y"]), float(bg["deep"])) if bg.has("jetty") else RegionBridge.parts(String(bg["id"]), hl, hw, top - float(bg["water_y"]) + 2.5)
 		if merge_bridges:
 			var mi2 := MeshInstance3D.new()
 			mi2.name = "Deck"
@@ -2496,6 +2497,13 @@ func _bridge_decks(b: Block, root: Node3D) -> void:
 			mi.material_override = sm
 			node.add_child(mi)
 			_add_caster(b, mi, node.transform * (Transform3D(Basis.IDENTITY, part[0] as Vector3) * bm.get_aabb()))
+		if bg.has("jetty"):
+			var boat: Node3D = _MooredBoat.new()
+			boat.name = "MooredBoat"
+			var lies := RegionBridge.boat_at(hl, hw, top - float(bg["water_y"]))
+			boat.position = lies
+			boat.rotation.y = PI * 0.5                   # her bow toward the head
+			node.add_child(boat)
 		root.add_child(node)
 
 

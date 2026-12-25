@@ -556,7 +556,10 @@ static func _quarters(cx: _Cx) -> void:
 		q["line"] = pl
 		if String((pl["form"] as Dictionary)["line"]) != "none":
 			cx.lined[String(q["id"])] = true
-		if (pl["runs"] as Array).is_empty() and (pl["gates"] as Array).is_empty():
+		var sets: Array = [pl]
+		if not (pl["fields"] as Array).is_empty():
+			sets.append(QuarterEdge.field_plan(pl, String(q.get("lies", ""))))
+		if (pl["runs"] as Array).is_empty() and (pl["gates"] as Array).is_empty() and sets.size() < 2:
 			continue
 		var mid := Vector2.ZERO
 		for p: Vector2 in pl["ring"]:
@@ -564,8 +567,9 @@ static func _quarters(cx: _Cx) -> void:
 		var d := cx.dress_of(mid)
 		if not d.has("edges"):
 			d["edges"] = []
-		(d["edges"] as Array).append({"plan": pl, "seed": cx.ent % 9973})
-		for run: PackedVector2Array in pl["runs"]:
+		for one: Dictionary in sets:
+			(d["edges"] as Array).append({"plan": one, "seed": cx.ent % 9973})
+		for run: PackedVector2Array in (pl["runs"] as Array) + (pl["fields"] as Array):
 			for k in run.size() - 1:
 				var n := maxi(1, ceili(run[k].distance_to(run[k + 1]) * 2.0))
 				for i in n + 1:
@@ -581,7 +585,18 @@ static func _edge_of(design: RegionDesign, rec: Dictionary, q: Dictionary) -> Di
 		if String(b.get("quarter", "")) == String(q["id"]):
 			var st: Dictionary = rec["streets"][int(b["street"])]
 			doors.append([b["door"], (b["door"] as Vector2) + _facing(b) * maxf(SettlementPlanner.poly_dist(b["door"], st["points"]) - float(st["half_width"]), 0.0)])
-	return QuarterEdge.plan(q, rec["buildings"], rec["streets"], _ground.bind(design), _dry.bind(design), doors)
+	return QuarterEdge.plan(q, rec["buildings"], rec["streets"], _ground.bind(design), _dry.bind(design), doors, _space_of(rec, q))
+
+
+## What the record says of quarter `q`'s common ground, for its edge; {} where the place has more than one and it is not said whose it is.
+static func _space_of(rec: Dictionary, q: Dictionary) -> Dictionary:
+	if (rec["quarters"] as Array).size() != 1:
+		return q.get("space", {})
+	var sp: Dictionary = rec.get("space", {})
+	var out := {"acres": sp.get("acres", []), "edge_at": sp.get("edge_at", []), "watering": sp.get("watering", PackedVector2Array())}
+	if not (out["edge_at"] as Array).is_empty():
+		out["edge_half"] = SettlementCity._square_half(String((q["common"] as Dictionary)["type"]), 0)
+	return out
 
 
 ## Dry as the planner has it (SettlementPlanner._Ctx.dry).
@@ -1387,6 +1402,7 @@ static func audit(design: RegionDesign) -> Array:
 			var pl9: Dictionary = q9.get("line", {})
 			if not pl9.is_empty():
 				out.append_array((pl9["faults"] as Array).map(func(f9: String) -> String: return "%s: %s" % [id, f9]))
+				out.append_array(QuarterEdge.crossed("%s %s" % [id, q9["id"]], pl9, _space_of(rec, q9)))
 				out.append_array(QuarterEdge.leaks(q9, pl9, rec["buildings"], _ground.bind(design), _dry.bind(design)))
 		for b2: Dictionary in rec["buildings"]:
 			if String(b2["role"]) == "landmark":

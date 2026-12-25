@@ -1,12 +1,16 @@
 extends SceneTree
-## Hamlets as quarters (Quarter; RegionSwitch.QUARTERED): every one of a few near countries is a quarter with a purpose, a common thing, a way
+## Hamlets as quarters (Quarter; RegionSwitch.QUARTERED): every one of a few journeys' near countries is a quarter with a purpose, a common thing, a way
 ## in and the houses its kind asks for; no two houses stand in one another, nothing of it lies in the water but a landing; a farm's fields
 ## begin by its road; twice planned it is the same. And each row of the audit is shown a planted fault and has to see it.
-##   godot --headless --path game --script res://world/settlement/tests/test_quarters.gd [-- seeds=1,3,4]
+##   godot --headless --path game --script res://world/settlement/tests/test_quarters.gd [-- seeds=1,3,4 preset=old_empire]  (`demo`: the demonstration countries instead)
 
 const D := preload("res://world/region/region_design.gd")
 
+const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
+
 var fails := 0
+var journeys := true
+var preset := "old_empire"
 
 
 func _initialize() -> void:
@@ -37,15 +41,19 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):
 			seeds = a.trim_prefix("seeds=")
+		if a.begins_with("preset="):
+			preset = a.trim_prefix("preset=")
+		journeys = journeys and a != "demo"
 	Quarter.tool_on = true
 	SettlementPlanner.tool_tiers = [0, 0, 0, 0]
+	OS.set_environment("REALM_REGION", "1")
 	var shown := false
 	var farms := 0
 	var fields := 0
 	for sv: String in seeds.split(",", false):
 		var bel := ValleyLandscapeBuilder.new()
 		bel.prepare(int(sv))
-		var d := _design(int(sv), bel)
+		var d: RegionDesign = _design(int(sv), bel) if not journeys else JourneyCountry.lay(int(sv), preset)
 		_ok(not d.settlement_recs.is_empty(), "seed %s has %d places" % [sv, d.settlement_recs.size()])
 		for rec: Dictionary in d.settlement_recs:
 			var tag := "seed %s %s" % [sv, rec["hamlet_id"]]
@@ -68,7 +76,7 @@ func _run() -> void:
 				shown = true
 				_plants(rec, d)
 		if sv == seeds.split(",", false)[0]:
-			var again := _design(int(sv), bel)
+			var again: RegionDesign = _design(int(sv), bel) if not journeys else JourneyCountry.lay(int(sv), preset)
 			_ok(var_to_str(again.settlement_recs) == var_to_str(d.settlement_recs), "seed %s planned twice is the same" % sv)
 	_ok(farms == 0 or fields >= farms, "%d farms have %d fields" % [farms, fields])
 	print("QUARTERS: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
