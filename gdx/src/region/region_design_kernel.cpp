@@ -368,7 +368,17 @@ double RegionDesignKernel::lf_shape(int q, double x, double z, double a, double 
 			// Joints: the stack's outline breaks into blocks and clefts; a clean contour stood like a tiered cake.
 			double n3 = vnoise(x * f * 6.7 + 4.0, z * f * 6.7 - 6.0, seed + 455);
 			double m = n + (n2 - 0.5) * 0.13 + (n3 - 0.5) * 0.08;
-			return a * (ss(th, th + 0.05, m) * (0.55 + 0.45 * n2) + ss(th + 0.09, th + 0.12, m + (n3 - 0.5) * 0.06) * (0.3 + 0.4 * n3));
+			double up = ss(th, th + 0.05, m) * (0.55 + 0.45 * n2) + ss(th + 0.09, th + 0.12, m + (n3 - 0.5) * 0.06) * (0.3 + 0.4 * n3);
+			if (!broken)
+				return a * up;
+			// A stack rises no higher than its own breadth carries (RegionDesign.TOR_DOME).
+			double over = n + (n2 - 0.5) * 0.13 - th;
+			double dome = 1.62 * sc / a * (over > 0.0 ? over : 0.0);
+			if (up <= 0.0 || dome <= 0.0)
+				return 0.0;
+			double up2 = up * up;
+			double dome2 = dome * dome;
+			return a * (up * dome / std::sqrt(std::sqrt(up2 * up2 + dome2 * dome2)));
 		}
 		case LF_HOLLOW: {
 			double n = vnoise(x * f - 6.6, z * f + 2.4, seed + 457);

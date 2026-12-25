@@ -70,6 +70,7 @@ enum { P_FOREST, P_OAK, P_BIRCH, P_PINE, P_SPRUCE, P_ROCK, P_DRY, P_MOSS, P_ROUG
 enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_POOL, LF_CONE, LF_LAVA, LF_TERRACE, LF_CLIFF, LF_BENCH, LF_MIRE }
 const LF_NAMES: Array[String] = ["mesa", "canyon", "dune", "crag", "tor", "hollow", "hummock", "pool", "cone", "lava", "terrace", "cliff", "bench", "mire"]
 ## The landforms' global numbers (`_lfk`), from landforms.json.
+const TOR_DOME := 1.62                   # metres up for a metre in, where a stack's noise climbs fastest (LF_TOR)
 enum { K_WIND_X, K_WIND_Z, K_ROAD0, K_ROAD1, K_RIV0, K_RIV1, K_POOL_DEPTH, K_POOL_RIM, K_POOL_CELL, K_CONE_CHANCE,
 	K_CRATER, K_CRATER_DEPTH, K_MESA_CAP, K_MESA_BUTTE, K_DUNE_SLIP, K_CANYON_FLOOR, K_TOR, K_LF_ON, K_POOL_MAX,
 	K_MIRE_CELL, K_MIRE_DEPTH, K_MIRE_ISLE, K_MIRE_MAX, K_CANYON_WALL, K_MESA_LEDGE, K_RISE0, K_RISE1, K_RISE_KEEP, K_N }
@@ -2235,7 +2236,17 @@ func _lf_shape(q: int, x: float, z: float, a: float, sc: float) -> float:
 		# Joints: the stack's outline breaks into blocks and clefts; a clean contour stood like a tiered cake.
 		var n3 := _vnoise(x * f * 6.7 + 4.0, z * f * 6.7 - 6.0, seed_val + 455)
 		var m := n + (n2 - 0.5) * 0.13 + (n3 - 0.5) * 0.08
-		return a * (_ss(th, th + 0.05, m) * (0.55 + 0.45 * n2) + _ss(th + 0.09, th + 0.12, m + (n3 - 0.5) * 0.06) * (0.3 + 0.4 * n3))
+		var up := _ss(th, th + 0.05, m) * (0.55 + 0.45 * n2) + _ss(th + 0.09, th + 0.12, m + (n3 - 0.5) * 0.06) * (0.3 + 0.4 * n3)
+		if not broken_sides:
+			return a * up
+		# A stack rises no higher than its own breadth carries: a dome over the broad noise caps it, as steep in metres in every land.
+		# Where the noise only just passed the threshold there stood a spike instead, and a tree on its tip.
+		var dome := TOR_DOME * sc / a * maxf(n + (n2 - 0.5) * 0.13 - th, 0.0)
+		if up <= 0.0 or dome <= 0.0:
+			return 0.0
+		var up2 := up * up
+		var dome2 := dome * dome
+		return a * (up * dome / sqrt(sqrt(up2 * up2 + dome2 * dome2)))
 	if q == LF_HOLLOW:
 		var n := _vnoise(x * f - 6.6, z * f + 2.4, seed_val + 457)
 		return -a * _ss(0.55, 0.85, n)
