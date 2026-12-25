@@ -216,6 +216,7 @@ func _run() -> void:
 	_ok("Q4", bool(r4.get("ok", false)) and _state(lv) == here and gone != here, "the key back at once waits for the save: %s, not %s" % [_state(lv), gone])
 	for _i in 6:
 		await physics_frame
+	await create_timer(0.5).timeout          # the book is handed to his talk by a look taken four times a second
 	# --- Q10
 	var crim := PackedByteArray()
 	for sec: Dictionary in SaveGame.unpack_sections(_parts(quick).get("CRIM", PackedByteArray()))["sections"]:
