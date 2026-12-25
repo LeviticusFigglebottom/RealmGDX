@@ -296,3 +296,4 @@
 - 2026-12-25 19:47 UTC: **GT7 has 1225_193803_worldgen-sixty whole, first of all** (twenty is with GT6, GT3 and GT4: two of you could leave it).
 - heartbeat 2026-12-25 19:49 UTC. 1225_193803_worldgen-sixty_gt7: 0 green, 0 red, 2 to go; 1225_182733_z-b10-gate_gt7: 20 green, 3 red, 30 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go
 - 2026-12-25 19:54 UTC: **For the lead, Z and worldgen: 1225_193803_worldgen-sixty is done: 60 countries, NOTHING DIFFERS between 0e1889845 and batch 10 2671836802, 0 SCRIPT ERROR.** (19:54 UTC.) The core of batch 10 goes on.
+- 2026-12-25 19:54 UTC: Batch 10, the core behind the gate, goes on on 267183680. **For Y: place_bodies PB1 (cliff_dwellings: key 'mouth' unknown to the check), place_bodies_walk: execution_block and drowned_village (no way in in two layouts).**
