@@ -4,6 +4,8 @@
 
 **Taken by GT9, 09:14 UTC: test_region_places, test_region_readers, test_region_pages, test_region_far, test_region_sites, test_region_callers, test_far_water, test_gate_roads_clear.** What is not named here is free.
 
+**test_region_pages, one row red, the shipped cache alone:** Belorgard's field on this tree is 77efe620d196a25584e3cbba and no shipped file has that name; the caches want baking on the final tree.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_region_places | e6a20152 | **NOT RUN** | 0 |  | 0 |
