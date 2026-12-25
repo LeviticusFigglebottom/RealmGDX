@@ -55,6 +55,8 @@ const SKY_STAGGER_MIN := 7
 const THERE_BY_MIN := 50
 const STALL_ASIDE_M := 0.4
 const SKY_WALK_MIN := 120.0
+## Cloud WE: where nobody stands while it rains.
+const WELLS: Array[String] = ["village_well", "roadside_well", "market_fountain"]
 ## Who keeps their post in any weather.
 const ON_DUTY: Array[String] = ["guard", "watch", "soldier"]
 const WALK_SPEED := ValleyResidents.WALK_SPEED
@@ -95,6 +97,7 @@ class Town extends RefCounted:
 	var ctx := {}                  # lane N: what its people's hours hang on (CityDay.context), {} while nobody has given it a day
 	var day := {}                  # and its day as it is now: market, feast, crises ... (`day_of_town`)
 	var called := {}               # whom a matter has called elsewhere (call_out)
+	var asked := {}                # and who has given him his word to be somewhere (ask_out)
 	var day_rev := 0               # counts the days laid out
 	var laid: Array = []           # that day for each resident: {by_hour, spots, roof} (_lay_town)
 	var unhung := 0                # houses whose doorway is still the planner's guess: their prefab had not grown (_hang_doors)
@@ -428,8 +431,11 @@ func day_of_town(idx: int, st: Dictionary, ctx := {}) -> void:
 	var tw: Town = towns[idx]
 	if not ctx.is_empty():
 		tw.ctx = ctx
-	if not tw.called.is_empty():
-		st = st.merged({"called": tw.called})
+	if not tw.called.is_empty() or not tw.asked.is_empty():
+		var out := tw.called.duplicate()
+		for key: String in tw.asked:              # the later row of an hour holds: his word that morning, the matter for the rest of the day
+			out[key] = (tw.called.get(key, []) as Array) + (tw.asked[key] as Array)
+		st = st.merged({"called": out})
 	if tw.day == st and ctx.is_empty():
 		return
 	tw.day = st
@@ -445,6 +451,16 @@ func call_out(sid: int, who: Dictionary) -> void:
 	for tw: Town in towns:
 		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid:
 			tw.called = who.duplicate(true)
+			var st := tw.day.duplicate()
+			st.erase("called")
+			day_of_town(tw.idx, st)
+
+
+## The same for one who has given the player his word to be there (TownEvening): for its hours it goes before a matter's, and leaves the matter the rest of his day.
+func ask_out(sid: int, who: Dictionary) -> void:
+	for tw: Town in towns:
+		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid and tw.asked != who:
+			tw.asked = who.duplicate(true)
 			var st := tw.day.duplicate()
 			st.erase("called")
 			day_of_town(tw.idx, st)
@@ -842,6 +858,8 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 
 ## Lane N: what his hands do where he stands: the land's work, a cry over the counter, a bowed head. &"": nothing of its own.
 func _busy_with(a: Agent) -> StringName:
+	if a.tool_held == &"lantern" and not a.ill:
+		return &"lantern"                     # held up before him, walking and standing
 	if a.phase == PH_WALK and a.tool_held != &"":
 		return &"shoulder"
 	if a.phase != PH_AT or a.held or a.ill or a.speed_now > 0.05 or not is_nan(a.talk_look):
@@ -859,10 +877,33 @@ func _take_tool(a: Agent) -> void:
 		var tools: Array = VillageDay._r("field").get("tools", [])
 		var si := VillageDay._season(a.town.day)
 		want = StringName(String(tools[si])) if si < tools.size() else &""
+	elif has_lantern(a):
+		want = StringName(String(VillageDay._r("round")["tool"]))
 	if want == a.tool_held:
 		return
+	if a.tool_held != &"":
+		a.rig.hold(&"weapon_l" if a.tool_held == &"lantern" else &"weapon_r", null)
 	a.tool_held = want
-	a.rig.hold(&"weapon_r", AiProps.make_prop(want) if want != &"" else null)
+	if want == &"":
+		return
+	a.rig.hold(&"weapon_l" if want == &"lantern" else &"weapon_r", AiProps.make_prop(want))
+	if want == &"lantern" and a.rig.held(&"weapon_l") != null:
+		var glow := OmniLight3D.new()                                # as Belorgard's people carry theirs (ValleyResidents._sync_props)
+		glow.name = "LanternLight"
+		var li: Dictionary = VillageDay._r("round")["light"]
+		glow.light_color = Color(float(li["rgb"][0]), float(li["rgb"][1]), float(li["rgb"][2]))
+		glow.light_energy = float(li["energy"])
+		glow.omni_range = float(li["range_m"])
+		glow.shadow_enabled = false
+		glow.position = Vector3(0.0, -5.5 / 16.0, 1.0 / 16.0)
+		a.rig.held(&"weapon_l").add_child(glow)
+
+
+## Whether `a` is out with the village's lantern now: on his round, and on the way home from it.
+func has_lantern(a: Agent) -> bool:
+	if String(a.town.ctx.get("lantern", "")) != a.key or a.phase == PH_INDOORS or a.held and a.place_kind != "post":
+		return false
+	return a.place_kind == "post" or clock.minute_f() / 60.0 < float(VillageDay._r("round")["until"]) + 1.0
 
 
 ## Moves a drawn resident's own place (`base`) on by `dt`: along the route the clock has them on, at their walk speed,
@@ -933,7 +974,8 @@ func _set_out(a: Agent, plan: Dictionary, from: Vector2) -> void:
 	a.walk_to = to
 
 
-## Cloud WE: what the weather asks of people now (WeatherActs.shelter: &"", &"wet" or &"hard"), from clock minute
+## Cloud WE: what the weather asks of people now (WeatherActs.shelter: &"", &"wet" or &"hard"; &"pour": wet, and it rains: nobody
+## stands at a well either; WeWeatherLife.crowd_asks), from clock minute
 ## `minute` on. `first`: it has been so for long (a journey just opened): nobody walks for it.
 func sky(asks: StringName, minute: float, first := false) -> void:
 	if asks == sky_asks:
@@ -960,9 +1002,12 @@ func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 		for h in 24:            # the sick show themselves for an hour or two at noon, the children are kept in
 			if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and not (a.ill and asks == &"" and h >= ILL_OUT_H[0] and h < ILL_OUT_H[1]):
 				out[h] = a.under_roof
+	var only_well := asks == &"pour" and not a.idle          # rain on people at work: they leave the well, not the work
 	if asks == &"" or a.under_roof < 0 or a.on_duty or (asks == &"wet" and not a.idle):
 		return out
 	for h in 24:
+		if only_well and not bool((a.spots[out[h]] as Dictionary).get("well", false)):
+			continue
 		if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and String((a.spots[out[h]] as Dictionary)["kind"]) != "queue":      # hunger and a fire do not wait for the sun
 			out[h] = int(a.within.get(out[h], a.under_roof))
 	return out
@@ -1346,7 +1391,7 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 				d = dirs[di >> 1] if di % 2 == 0 else (dirs[di >> 1] + dirs[((di >> 1) + 1) % dirs.size()]).normalized()
 				pt = pp + d * (1.5 + fmod(rad - 1.5 + float(turn) * 0.9, 3.5))
 			_stand(tw, "piece:%d" % pick, pt)
-			return {"anchor": "piece:%d" % pick, "apt": pp, "pt": pt, "yaw": atan2(-d.x, -d.y), "indoors": false, "kind": kind}
+			return {"anchor": "piece:%d" % pick, "apt": pp, "pt": pt, "yaw": atan2(-d.x, -d.y), "indoors": false, "kind": kind, "well": id in WELLS}
 		return {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": false, "kind": kind}
 	if kind == "field":                     # lane N: a strip of his own in the field, along its longer side
 		var fs: Array = tw.rec.get("fields", [])

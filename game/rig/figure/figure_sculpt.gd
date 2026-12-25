@@ -31,7 +31,7 @@ static func parent_of(extra: StringName) -> StringName:
 		return &"hand_r"
 	if t.begins_with("hand_l"):
 		return &"hand_l"
-	if t == "cloak_low" or t == "worn_tool":
+	if t == "cloak_low" or t == "cloak_hem" or t == "worn_tool":
 		return &"torso"
 	if t == "skirt" or t == "worn_hammer" or t.begins_with("panel_"):
 		return &"hips"

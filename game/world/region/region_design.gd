@@ -190,7 +190,12 @@ var home_land := ""                    # the land Belorgard's basin wears in thi
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.
 static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, home_land := "?", country_rev := RegionSwitch.NEW_JOURNEYS) -> Dictionary:
 	var inputs := RegionPlanInputs.build(seed_v, settlements, focus_id, overrides, home_land, country_rev)
-	return PlanShelf.plan(inputs) if RegionSwitch.wide(country_rev) else RegionPlanner.plan(inputs)      # a wide one takes seconds: kept on disk
+	var out: Dictionary = PlanShelf.plan(inputs) if RegionSwitch.wide(country_rev) else RegionPlanner.plan(inputs)      # a wide one takes seconds: kept on disk
+	if not RegionSwitch.first(country_rev):
+		for site: Dictionary in out.get("sites", []):         # said once, when the country is laid out, and kept with it: a place laid before never changes its ground
+			if PoiBody.holds_mouth(String(site.get("poi", ""))):
+				site["in_body"] = true
+	return out
 
 
 ## `p_plan`: a region plan (PLAN_FORMAT.md); empty makes one from the seed and default inputs.
@@ -2688,6 +2693,28 @@ func design_heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFlo
 	for k in xs.size():
 		out[k] = design_height(xs[k], zs[k])
 	return out
+
+
+## sample_height at many points in one call: the same answers.
+func sample_heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:
+	var out := design_heights(xs, zs)
+	for k in xs.size():
+		if _pad_box.has_point(Vector2(xs[k], zs[k])):
+			out[k] = pads_height(xs[k], zs[k], out[k])
+	return out
+
+
+## How far a hamlet's pad levels the ground here, 0..1: o[O_PAD] of `_height` (the same sum), for whoever asks nothing else.
+func pad_weight(x: float, z: float) -> float:
+	var pad := 0.0
+	for p in range(0, _pads.size(), 4):
+		var px := x - _pads[p]
+		var pz := z - _pads[p + 1]
+		var r := _pads[p + 2]
+		var d2 := px * px + pz * pz
+		if d2 < (r + 26.0) * (r + 26.0):
+			pad = maxf(pad, 1.0 - _ss(r, r + 26.0, sqrt(d2)))
+	return pad
 
 
 ## The far ring samples the same ground: it climbs from the bounds on, out to the horizon. (The design's own: a

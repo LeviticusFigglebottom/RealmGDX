@@ -202,6 +202,16 @@ and only where the world is such (`requires: ["guild_town"]`: the realm is a fre
   realm (FactionLedger); `expose` `{on}` puts the watch after a villain (VillainRoll). Role rule `trade_master`: the guild master the
   villains cast, so story and wanted post name one man; while a story meets him, nobody sits at his table.
 
+Two more of the kind (cloud PR, 25 December): `lines/petition.json`, "In Answer to Yours" (`requires: ["vast_realm"]`: one realm holds half the
+towns or more; The Old Empire), and `lines/beams.json`, "Twelve Beams" (`requires: ["young_town"]`: nobody rules, or a colony; Frontier Colonies). Both go once out into the
+open country (the quarry, the deepwood trail), end on the third or fourth day, and end without him if he does nothing. New in the form:
+
+- `lead.beside: true`: the line hangs on the board beside whatever lead a person has for him. It takes nobody's turn, holds no lead back, has no
+  mark on the map and calls to nobody until he takes the notice down (`StoryEngine.beside`). So "Your own past" is still the first to ask for him.
+- `endings.<id>.abroad` `["...", ...]`: what the other places of the country have heard, said once in each, by the first he speaks with there, from the day
+  after for `TALK_DAYS` (`StoryEngine.abroad_line`, called by `settlement_talk.gd`; the places it was said in are kept in the run, as text).
+- What stands in the town's square may answer to an ending (`towns/sights.json`, `story`: `{line, said: {ending: [..]}, gone}`; `TownSights.ended`).
+
 ## A week later, and a year later
 
 An ending has four echoes the player meets without looking for them (`StoryEngine._step_after`):

@@ -72,7 +72,7 @@ static func spot(e: Dictionary, pos: Vector3) -> Vector3:
 static func exit_point(e: Dictionary, world: Object = null) -> Vector3:
 	var m: Vector2 = e["mouth"]
 	var c: Vector2 = e["pos"]
-	var out := m + (m - c).normalized() * STEP_OUT_M
+	var out := m + (e["out"] as Vector2 if e.has("out") else (m - c).normalized()) * STEP_OUT_M      # (a mouth in a body's back wall lies behind its middle)
 	var y := float(e["y"])
 	if world != null and world.has_method(&"ground_y_at"):
 		y = float(world.call(&"ground_y_at", out.x, out.y))
