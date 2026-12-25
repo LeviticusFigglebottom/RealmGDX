@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-a_gt3 (part, 7 to come, 00:06 UTC, by GT3)
+# Result 1224_233500_switch-first-a_gt3 (part, 7 to come, 00:07 UTC, by GT3)
 - branch: claude/cloud-t-switch @ d7bfed25c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **From 00:08 UTC on `claude/pc-country-on` 4d04747b0:** test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts and a second look at the crash (row test_config_menu_offer.on_4d04747b). All others here are d7bfed25c. test_ws8b_valley_barrow, test_barrow_end and test_valley_save_behind_play are GT4's.
@@ -12,7 +12,7 @@ REALM_REGION unset: the country as a new journey gets it. A row ending in `.regi
 
 **test_camp_mod_e2e: the tree's own, not the switch's:** the same two rows K4 are red with REALM_REGION=0. The barter for the string of shells is shut ("barter:7 (shut)") when he comes to it: after flint for a hide only barter 1 and 2 stand open, so the chain of three trades does not get to its end, and the pack's good never reaches his hands.
 
-8 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_text_fit_inn_talk
+8 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_save_memory, test_text_fit_inn_talk
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -25,6 +25,7 @@ REALM_REGION unset: the country as a new journey gets it. A row ending in `.regi
 | test_controls_remap_journey | PASS | 246 | 3.9 | 2 |
 | test_pack_dungeon_e2e | PASS | 202 | 3.8 | 3 |
 | test_pad_first_hour | PASS | 373 | 4.4 | 2 |
+| test_save_memory | **red** | 353 | 4.2 | 2 |
 | test_text_fit_inn_talk | PASS | 98 | 4.8 | 1 |
 | test_world_days_follow | PASS | 52 | 2.7 | 2 |
 | test_ws8b_barrow_save | PASS | 219 | 2.9 | 3 |
@@ -63,4 +64,10 @@ CHECK FAIL O1: biomes.target_count is not offered
 CHECK FAIL O1: world.dungeon_density is not offered 
 CHECK FAIL O1: world.climate_spread is not offered 
 TEST config_menu_offer FAIL (35 checks, 6 failed)
+```
+
+test_save_memory:
+```
+FAIL M2 ten saves (10 written, 4 of 4 files whole): the autosaves add 216.0 MB (at most 8), all together 242.6 (at most 40): interval +84.9, travel +137.9, rest +186.8, interval +198.7, travel +206.4, interval +211.8, rest +216.0, quick +244.2, quick +234.1, quick +242.6
+SAVE MEMORY: FAIL (5/6)
 ```
