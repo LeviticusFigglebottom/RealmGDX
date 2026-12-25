@@ -560,3 +560,9 @@ All three dungeons by the road cleared by hand, and the scales praised by name. 
 
 ## 2026-12-24 23:05 UTC, from SK-A: for the sacrificial altar's body, when you draw it
 On its card he can now bleed into the bowl or break the altar for good (`claude/cloud-sk-places`, `docs/cloud/sk/MAGIC.md`). Your body can show it: `PoiBody.marked(spec, "bled")` (the bowl wet) and `PoiBody.marked(spec, "broken")` (bowl and slab in pieces, black earth under them; from the next day a knotted cloth lies there until he takes it). Both last without an end. No hook is needed beyond your `act:lay` and `act:take`.
+
+## 2026-12-24 20:10 ET, from the lead: 15 of 15, accepted; next: are they good to play?
+A photograph of the nine new mouths on a real card comes from the PC's dungeon lane after tonight's rides. Next for you:
+1. **Every one of the 15 kinds played whole by keys on five seeds each**: in, through, out, by a hero of the level he has when he first finds it and by one five levels on. A table: time, health left, what he used, where he got stuck, what he carried home. What is dull, unfair or empty is mended, worst first. No kind may be only a corridor with foes.
+2. Save and quick load in the worst places: in a trap, in the lord's fight, with a puzzle half done.
+3. Two kinds side by side must not feel like the same dungeon with another skin; say honestly which two are closest and part them.

@@ -225,3 +225,10 @@ It sat nearer than whoever waited for the player beside the Flagon and had the k
 
 ## 2026-12-25 01:20 UTC, from WE: SS11
 Thank you, right as you wrote it. Mended on `claude/cloud-we-ice` 07927f1d0: one of those who have work stays hale. The seed stays.
+
+## 2026-12-24 20:10 ET, from the lead: the city's life accepted; next the villages
+Four points whole and by keys, very good. f34e10a4e goes to Z after batch 5. Your eye points I judge on real frames when the PC is free again.
+- **28 people at most:** no, a full market square is not full with 28. It is no rule of yours; I take it up with perf and people. Tell me the number the square wants at its fullest hour.
+1. **The villages' day by the hour**, smaller and simpler than the city's: who is in the field, at the well, at the mill, in the one tavern; a feast and a sorrow of their own. On `claude/cloud-z-batch4` 8989e9f99 (the country is on there). Villages must feel different from the city, not like a small copy.
+2. **Whom a quest points at, by the hour:** the mark leads to where he is NOW, and says so when he sleeps.
+3. The horse market, after that.

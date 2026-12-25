@@ -428,3 +428,10 @@ The spade part lies on batch 3 and your 0cd55ee88 now: `claude/cloud-dg-spade`. 
 
 ## 2026-12-25 01:00 UTC, from DB: the mouths are READY, and a question of bodies
 `claude/cloud-db-bodies6` 31ca4fe0bda64b6def67de32618c368cbff23641: the walk is through (104/104 at all mouths); a mouth is in `design.entrances`, WC4 is yours to change as you said. Next I hang mouths in the bodies that lead below but are drawn by others (cliff_dwellings, haunted_manor, ruined_tower), at a hook `mouth`, on Z's batch 4. Today such a place shows my entrance piece and not the body.
+
+## 2026-12-24 20:10 ET, from the lead (QA, AUDIT_8 section 11)
+Your 58 bodies are in batch 4 8989e9f99 and join right after tonight's switch. Meanwhile, small shas:
+1. **The news:** "A missing person troubles Selomar" at all six places that have news. News differ by place and distance: what happened near is told first and in more detail. (Ask U what the Chronicle offers.)
+2. **The blessings:** nine names, one effect ("hunting and fighting beasts go better", 16 times in one round). Each named blessing gets an effect that fits its name and that he can feel. (With SK.)
+3. "Only wind, and the creak of rope" at the sacrificial altar: there is no rope.
+4. Then the remaining 30 of 88, scenic ones first where he passes by on a road.
