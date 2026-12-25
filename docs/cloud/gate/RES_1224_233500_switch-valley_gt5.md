@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 00:56 UTC, by GT5; 37 of 39)
+# Result 1224_233500_switch-valley_gt5 (partial, 00:56 UTC, by GT5; 38 of 39)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -41,8 +41,9 @@
 | test_we_poaching_e2e | **red** (exit 8) | 263 | 3.8 | 4 | 2 |
 | test_overhaul_p6b_live_combat | PASS | 292 | 5.8 | 0 | 2 |
 | test_we_poaching_e2e_REGION_0 | **red** (exit 8) | 157 | 3.7 | 4 | 2 |
+| test_living_valley_integrated | **red** (exit 1) | 641 | 4.5 | 0 | 1 |
 
-Still to come: test_ws5b_granary_mesh_alone, test_living_valley_integrated
+Still to come: test_ws5b_granary_mesh_alone
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
@@ -164,6 +165,12 @@ SCRIPT ERROR: Invalid access to property or key 'seq' on a base object of type '
   [FAIL] HUNGER :: the forester sees it in a hungry month too
 SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
 SCRIPT ERROR: Invalid access to property or key 'seq' on a base object of type 'Nil'.
+```
+
+### test_living_valley_integrated: failing lines
+```
+[FAIL] V5 :: scene_f1_f6_f5_f9_single_file_rlmsav_smoke — boot=true save=true load=true no_sidecar=true restored=true bad_rej=true kept=true
+LIVING_VALLEY_INTEGRATED FAIL passed=28 failed=1 total=29
 ```
 
 ## Notes
