@@ -3,7 +3,7 @@
  "schema_version": 1,
  "kind": "delve_hold",
  "programme": {
-  "built_for": "a mountain clan's hold, hewn to live, work and rule under the rock",
+  "built_for": "a mountain clan, to live, work and rule under the rock",
   "rooms": [
    {
     "purpose": "gatehall",

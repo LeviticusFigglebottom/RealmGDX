@@ -1859,6 +1859,8 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		dmg *= maxf(1.0, float(EncounterTuning.species(String(rec.species)).get("behind_mult", 1.0)))
 	if not guard_break and rec.has("guard_k") and target.fsm != null and target.fsm.state == ActionFSM.State.BLOCK and not behind:
 		dmg *= float(rec.guard_k)                      # cloud DB: a raised guard is an answer to a boss (bosses.json guard_k)
+	if rec.has("blow_max"):
+		dmg = minf(dmg, float(rec.blow_max))           # cloud DB: caught in mid-swing, and from behind, and in his last phase: one stroke is one stroke (bosses.json deal_k_max)
 	var info := {
 		attacker = null, attacker_id = 0, target = target, target_id = target.actor_id, zone = &"torso", bone = &"",
 		point = hit_pt, local_point = target.global_transform.affine_inverse() * hit_pt, zone_gap = 0.0, from = at,

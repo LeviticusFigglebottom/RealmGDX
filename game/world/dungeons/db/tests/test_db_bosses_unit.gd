@@ -116,7 +116,7 @@ func _initialize() -> void:
 		"unknown_kind": func(d: Dictionary, _t: Dictionary) -> void: (d.bosses[0].kinds as Array).append("moon_base"),
 		"unknown_ending_kind": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[0].endings[0]["kind"] = "duel_at_dawn",
 		"cost_over_cap": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[2].endings[0]["cost_cp"] = 99999,
-		"from_phase_never_comes": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[2].endings[1]["from_phase"] = 7,
+		"from_phase_never_comes": func(d: Dictionary, _t: Dictionary) -> void: (d.bosses as Array).filter(func(b: Dictionary) -> bool: return (b.endings as Array).size() > 1)[0].endings[1]["from_phase"] = 7,
 		"phase_1_threshold": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[0].phases[1]["at"] = 1.5,
 		"text_no_tell": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.tells as Dictionary).erase("sweep"),
 		"text_no_weakness_line": func(_d: Dictionary, t: Dictionary) -> void: t.bosses.barrow_king.weakness["record"] = "",
@@ -536,6 +536,13 @@ func _initialize() -> void:
 	lsave.learn_boss(0, "mound", "survivor")
 	DbBossEnd.apply(ls, lsave, 0, "mound", "rest", bkp)
 	_ok(SiteLootBook.boss_taken(lsave, "mound"), "BU12 laying the king to rest forfeits his hoard: the loot part grants no boss hoard there")
+	# ---------------------------------------------------------------- BU17
+	var dw: Dictionary = (SiteDungeonPlanner.rules().tier_rules as Dictionary).dweller_band
+	var bb: Dictionary = DbBossBook.rules().body_band
+	var top := func(rows: Array) -> Array: return rows.map(func(r: Variant) -> float: return float(r[1]) if r is Array else float(r))
+	var steep: Array = cliffs(dw.health, 1.5) + cliffs(dw.damage, 1.34) + cliffs(top.call(bb.health), 1.5) + cliffs(top.call(bb.damage), 1.34)
+	_ok(steep.is_empty(), "BU17 from tier to tier dwellers and lords grow by a slope: at most half as much health again, a third more damage %s" % str(steep))
+	_ok(cliffs([80, 125, 160], 1.5).size() == 1 and cliffs([15, 24, 26], 1.34).size() == 1, "BU17 planted: the steps of before (80 to 125 health, a lord's 15 to 24) are told")
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
 
@@ -570,3 +577,12 @@ func _room_built(across: float, h: float, cluttered := false) -> Dictionary:
 				continue
 			reach[Vector3i(x, 10, z)] = true
 	return {built = {origin = Vector3i.ZERO, rooms = rooms}, reach = reach}
+
+
+## The steps of `row` steeper than `most`.
+static func cliffs(row: Array, most: float) -> Array:
+	var out: Array = []
+	for i in range(1, row.size()):
+		if float(row[i]) > float(row[i - 1]) * most:
+			out.append("tier %d: %.0f to %.0f" % [i + 1, float(row[i - 1]), float(row[i])])
+	return out
