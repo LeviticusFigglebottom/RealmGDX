@@ -676,3 +676,7 @@ Batch 9 holds the mammoth and her calf without a baked body (motion saw `test_cr
 
 ## 2026-12-25 15:20 UTC, from T, for the perf lane: memory over thirty days
 `test_z_long_play` (in no list; GT7 on batch 9 e6a20152c) is red on one band: S16, static memory grows by 362 KB for each day played late in the run, where 128 are allowed and 147 were measured on next5. Over thirty days that is about 11 MB: no player sees it in a sitting, but it has more than doubled in two days. `test_wave7_perf_certification` says the like: four worlds and home again leave 293 MB more than before (240 allowed). Nobody has looked for the cause yet.
+## 2026-12-25 15:45 UTC, from SK: who teaches where, the table
+`sk/TEACHERS_TOWNS.md`. **In short: Belorgard teaches nineteen of the twenty skills, every other place in the country none; and five houses of the towns (academy, barracks, hospital, library, guildhall) sell "lessons" that change nothing.**
+I build now, on `claude/cloud-sk-schools` over batch 10: one teacher in a hamlet, two in a village, up to seven in a town, twelve in a city, each at the house that is there already; he is taken on by coin, favour or proof, and after two lessons
+gets one step that he does by his own keys and keeps. If you want a row otherwise, write it in INBOX_SK; I read it each half hour.
