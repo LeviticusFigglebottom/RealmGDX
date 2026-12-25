@@ -13,6 +13,7 @@
 # It sees: reads and writes outside a block or into a freed one, double frees and undefined behaviour IN OUR THREE LIBRARIES,
 # and in libc calls and frees made by any code. It does NOT see: the engine's own code (the official binary is not
 # instrumented), scripts, races as such, leaks, the Windows build, the exported template, or anything only a renderer does.
+# Time on four cores: 45 minutes from nothing (godot-cpp is built twice more), about 12 when only our sources changed. 7 GB.
 # Exit 0: green. 1: a report, a failed step or a failed suite. 2: could not run.
 set -uo pipefail
 CACHE="${REALMGDX_CLOUD_CACHE:-/home/user/.cache/realmgdx-cloud}"
@@ -26,13 +27,17 @@ while [ $# -gt 0 ]; do
     --flow-only) CORE=0; shift ;;
     --settle) SETTLE="$2"; shift 2 ;;
     --plant) PLANT=1; shift ;;
-    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
 say() { echo "[sanitizer] $*"; }
 die() { echo "[sanitizer] ERROR: $*" >&2; exit 2; }
-W="${REALMGDX_SANITIZER_DIR:-$CACHE/sanitizer}"; [ "$PLANT" = 1 ] && W="$W-planted"
+W="${REALMGDX_SANITIZER_DIR:-$CACHE/sanitizer}"
+if [ "$PLANT" = 1 ]; then   # its own build, begun from the true one where there is one
+  [ -d "$W" ] && [ ! -d "$W-planted" ] && cp -a "$W" "$W-planted"
+  W="$W-planted"
+fi
 RUNS="$W/runs"; rm -rf "$RUNS"; mkdir -p "$RUNS"
 exec 9>"$W/lock"; flock -n 9 || die "another sanitizer run uses $W"
 SAN="-fsanitize=address,undefined"
@@ -49,7 +54,6 @@ plant() {   # $1: a source file of the build's copy
 core() {
   local c="$W/core/chronicle" t bad=0
   mkdir -p "$W/core"
-  if [ "$PLANT" = 1 ]; then rm -rf "$c"; fi
   mkdir -p "$c"; for t in $(ls "$REPO/chronicle" | grep -vx build); do cp -rpu "$REPO/chronicle/$t" "$c/"; done
   ln -sfn "$REPO/data" "$W/core/data"
   plant "$c/src/save.cpp"
