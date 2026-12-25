@@ -43,7 +43,7 @@ func _until(f: Callable, seconds: float) -> bool:
 
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
-	var j := await LJ.begin(self, "we_hamlet_sky", "old_empire", 15)
+	var j := await LJ.begin(self, "we_hamlet_sky", "old_empire", int(OS.get_environment("WE_SEED")) if OS.get_environment("WE_SEED") != "" else 1)
 	v = j.get("v")
 	if not bool(j.get("ok", false)) or v.world.region == null:
 		_gate("HJ0", false, "New Journey boots with the country on", String(j.get("error", "")))
@@ -75,12 +75,14 @@ func _hour(h: int) -> void:
 ## The nearest hamlet with a well and larger beasts: its record.
 func _hamlet() -> Dictionary:
 	var best := {}
+	var least := INF
 	for rec: Dictionary in v.world.region.design.settlement_recs:
 		var well := (rec.get("centre_pieces", []) as Array).any(func(p: Dictionary) -> bool: return String(p["type"]) in SettlementCrowd.WELLS)
 		var herds := SettlementAnimals.plan(rec, v.ai_director.settlement_animals.seed_val).filter(func(f: Dictionary) -> bool: return (HamletSky.rules()["byre"] as Dictionary).has(String(f["species"])))
-		if herds.is_empty() or not best.is_empty() and (not well or bool(best["well"])) and (best["rec"]["pos"] as Vector2).length() <= (rec["pos"] as Vector2).length() and bool(best["well"]) == well:
-			continue
-		if best.is_empty() or well and not bool(best["well"]) or well == bool(best["well"]):
+		var far := (rec["pos"] as Vector2).length() + (0.0 if well else 100000.0)
+		print("     %s: well %s, %d herds, %d buildings" % [rec["id"], well, herds.size(), (rec["buildings"] as Array).size()])
+		if not herds.is_empty() and far < least:
+			least = far
 			best = {"rec": rec, "well": well}
 	return best
 
@@ -113,7 +115,7 @@ func _people(rec: Dictionary) -> Array:
 
 func _story() -> void:
 	var h := _hamlet()
-	_gate("HJ1", not h.is_empty(), "a hamlet with beasts", "" if h.is_empty() else "%s, a well %s" % [h["rec"]["id"], h["well"]])
+	_gate("HJ1", bool(h.get("well", false)), "a hamlet with beasts and a well", "" if h.is_empty() else "%s, a well %s" % [h["rec"]["id"], h["well"]])
 	if h.is_empty():
 		return
 	var rec: Dictionary = h["rec"]

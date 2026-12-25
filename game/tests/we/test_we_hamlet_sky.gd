@@ -128,6 +128,16 @@ func _windows() -> Array:
 		for w: Array in wins:
 			inside += 1 if solid.grow(0.1).has_point(w[0]) else 0
 		_ok("HS2", wins.size() >= 2 and wins.size() <= 40 and inside == wins.size(), "%s: its windows" % type, "%d; the first %s" % [wins.size(), str(wins.slice(0, 4))])
+		var sunk := 0.0                      # how far the wall and the frame stand out before a pane, where the boards lie
+		for w: Array in wins:
+			var n: Vector3 = w[1]
+			for sf: Array in pf["surfaces"]:
+				for p: Vector3 in (sf[0][Mesh.ARRAY_VERTEX] as PackedVector3Array):
+					var r := p - (w[0] as Vector3)
+					var d := r.dot(n)
+					if absf(r.y) < float(w[3]) * 0.5 and absf(r.dot(Vector3(-n.z, 0.0, n.x))) < float(w[2]) * 0.5 and d < 0.4:
+						sunk = maxf(sunk, d)
+		_ok("HS2", sunk < float(HamletSky.rules()["shutter_off_m"]), "%s: nothing of the frame stands through a board" % type, "%.3f m" % sunk)
 		out = wins if wins.size() > out.size() else out
 	if not out.is_empty():
 		var w: Array = out[0]

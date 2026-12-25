@@ -17,6 +17,9 @@ const WASHING := "Washing"
 const LINE := "washing_line"
 const VOX := 1.0 / 16.0
 const LOOK_S := 0.5
+const LEAST_M := 0.3                     # panes smaller than this are a lamp's, larger than MOST_M a shop front's
+const MOST_M := 2.4
+const JOIN_M := 0.14                     # so near, two panes are one window
 
 static var _mutex := Mutex.new()
 static var _win := {}                    # prefab key -> its windows, in its own space
@@ -126,10 +129,6 @@ static func windows_of(key: String, glow: Array) -> Array:
 
 
 static func _read_windows(glow: Array) -> Array:
-	var r := rules()
-	var least := float(r.get("window_min_m", 0.3))
-	var most := float(r.get("window_max_m", 2.4))
-	var join := float(r.get("window_join_m", 0.14))
 	var planes := {}                     # way and depth -> [Rect2 across and up]
 	var way := {}
 	for a: Array in glow:
@@ -159,7 +158,7 @@ static func _read_windows(glow: Array) -> Array:
 			grew = false
 			for i in range(boxes.size() - 1, 0, -1):
 				for j in i:
-					if (boxes[j] as Rect2).grow(join).intersects(boxes[i] as Rect2, true):
+					if (boxes[j] as Rect2).grow(JOIN_M).intersects(boxes[i] as Rect2, true):
 						boxes[j] = (boxes[j] as Rect2).merge(boxes[i] as Rect2)
 						boxes.remove_at(i)
 						grew = true
@@ -172,7 +171,7 @@ static func _read_windows(glow: Array) -> Array:
 	var kept: Array = []
 	for f: Array in found:
 		var bx: Rect2 = f[2]
-		if bx.size.x < least or bx.size.y < least or bx.size.x > most or bx.size.y > most or bx.get_center().y < 0.7:
+		if bx.size.x < LEAST_M or bx.size.y < LEAST_M or bx.size.x > MOST_M or bx.size.y > MOST_M or bx.get_center().y < 0.7:
 			continue
 		var twice := false
 		for q: Array in kept:
@@ -472,10 +471,6 @@ static func byre_surfaces(b: Dictionary) -> Array:
 		p.fill(p.one(&"hay", z / 5), -hw - 4, y + 2, z, hw + 4, y + 4, z)
 	var made: Dictionary = craft._finish(p)
 	var out: Array = made.get("surfaces", [])
-	if out.is_empty() and made.get("mesh") is ArrayMesh:
-		var m: ArrayMesh = made["mesh"]
-		for si in m.get_surface_count():
-			out.append([m.surface_get_arrays(si), false])
 	_mutex.lock()
 	_byres[key] = out
 	_mutex.unlock()

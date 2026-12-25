@@ -58,9 +58,9 @@
   "open_flames": ["torch", "kit.torch"],
   "keep_m": {"foe_loses": 14.0, "beast_loses": 12.0, "watch_loses": 40.0},
   "hamlet_sky": {
-    "doc": "How houses and yards answer (HamletSky). spread_s: real seconds over which a hamlet's shutters go to; swing_s one of them; washing_s how long a line takes to be cleared; shutter_share: of the windows; shutter_off_m: how far before the pane; window_*: which panes are a window (m), and how near two of them are one; byre: species -> [width a beast, length a beast, rows] of the roof in their pen; byre_slope_m: no roof on ground steeper than this from post to post.",
+    "doc": "How houses and yards answer (HamletSky). spread_s: real seconds over which a hamlet's shutters go to; swing_s one of them; washing_s how long a line takes to be cleared; shutter_share: of the windows; shutter_off_m: how far before the pane; byre: species -> [width a beast, length a beast, rows] of the roof in their pen; byre_slope_m: no roof on ground steeper than this from post to post.",
     "spread_s": 40.0, "swing_s": 0.8, "washing_s": 1.2, "shutter_share": 0.9, "shutter_off_m": 0.12, "shutter_seen_m": 130.0,
-    "window_min_m": 0.3, "window_max_m": 2.4, "window_join_m": 0.14, "byre_slope_m": 0.4,
+    "byre_slope_m": 0.4,
     "byre": {"sheep": [0.75, 1.25, 2], "goat": [0.75, 1.25, 1], "pig": [0.85, 1.4, 1], "cow": [1.15, 2.5, 1], "horse": [1.25, 2.6, 1], "mule": [1.2, 2.4, 1]}
   }
 }
