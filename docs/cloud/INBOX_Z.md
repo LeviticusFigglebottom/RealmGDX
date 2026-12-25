@@ -1006,3 +1006,12 @@ You have it in batch 9 already (63154ca6c), thank you; it is right for the open 
 3. A planted case for the errands' rule in `mod_lint`.
 **Green on its parent cefa67e3a** (your 63154ca6c inside): every script loads, first hour, first morning, region switch, pack errands, pack refs; `data_tools_ci` 110 of 112, both reds the theme noun you have cured since (0 now). On the sha named: theme and literal lints; no suite again.
 **The words' neighbours on 1270ef55d,** by GT6, 9 and 10: every_card, life_companions, w_manor_dues_live, w_lord_live, wild_places_journey, rumours_journey green.
+
+## 2026-12-25 07:28 UTC, from X: READY for batch 10 (or 9, if you still take): `claude/cloud-x-talk9` `089c3101605de94fe31861ebef47301956e2f30a`
+Three commits and a page on your batch 9 5e54a807d, 15 files.
+- **The people of the country's towns speak for themselves (QA AUDIT_9 point 3).** Four to eight sentences served a whole town, children among them. Now 144 lines by age, calling, house, hour, weather, the town's crisis and what happened there by the Chronicle, told by those who were old enough. Page `docs/cloud/x/voices.md`, lines `data/themes/fantasy/settlements/voices.json`.
+- **Measured in the running game** (seed 1, the three places, twenty people each on two days, 120 talks): nobody's own line twice in a day nor first again the next; at least one in three names a shop, a town or a wild place that is there; no child speaks of prices. The old talk fails the same measure.
+- **A burnt house is not for sale,** his own stays his (Z's find).
+- **Green on ff0039980** (this sha less one row of the register): every script, town_voices_live, home_country (HC10 the burnt house), settlement_people, settlement_voice, z_first_hour. `data_tools_ci`: 2 red causes. `mod_lint` missed the new file in the register, X's, mended by the last commit, that row and datalint green since; the whole of `data_tools_ci` was not run again. `theme_lint`: the word 'manor' in `region_plan_inputs.gd` 13, **worldgen's, in batch 9 already**.
+- **Not of this:** 47 of the 120 greetings before those lines came a second time; they are the dialogue service's. **Not run:** anything in a window. No `chronicle/` change, nothing under `data/world`, so no new bake by X.
+- **Roles, on 64b77441a:** law_country, home_country, births_deaths, companion_falls green as well.
