@@ -1,7 +1,7 @@
-# Result 1225_104847_creatures-hill_gt3 (part, 1 to come, 11:07 UTC, by GT3)
+# Result 1225_104847_creatures-hill_gt3 (final, 11:32 UTC, by GT3)
 - branch: claude/prod-creatures-hill @ 5d354ecde; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_place_bodies_stand.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**test_place_bodies_stand was not begun here before 947e173b2 came; it runs there (1225_112500_creatures-hill_gt3).** Red: PB13 for lane=cr only (3 of 190 pairs are one plan, most alike 0.90); from=901 is green, 84 of 84, BP12 of test_beast_places is green again, 85 of 85.
 
 3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
