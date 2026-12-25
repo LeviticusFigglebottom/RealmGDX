@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:15 UTC, by GT5; 10 of 47)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:16 UTC, by GT5; 11 of 47)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -14,8 +14,9 @@
 | test_pack_refs | **red** (exit 1) | 83 | 2.6 | 0 | 0 |
 | test_m10_prehistoric_session_e2e | PASS | 85 | 2.5 | 0 | 1 |
 | test_pack_preset_off_e2e | PASS | 329 | 4.1 | 0 | 1 |
+| test_pack_refs_REGION_0 | **red** (exit 1) | 82 | 2.6 | 0 | 0 |
 
-Still to come: test_pack_refs_REGION_0, test_valley_load_stress, test_tavern_interior, test_landmarks_dry, test_living_clock, test_living_clock_valley, test_town_world, test_settings_dead_no_more, test_three_difficulties, test_merchant_shop, test_town_feast, test_household_service, test_watch_and_century, test_living_den, test_fallen_ruler_told, test_world_sound, test_deed_sounds, test_heard_gauge, test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_valley_load_stress, test_tavern_interior, test_landmarks_dry, test_living_clock, test_living_clock_valley, test_town_world, test_settings_dead_no_more, test_three_difficulties, test_merchant_shop, test_town_feast, test_household_service, test_watch_and_century, test_living_den, test_fallen_ruler_told, test_world_sound, test_deed_sounds, test_heard_gauge, test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
@@ -52,6 +53,13 @@ CHECK FAIL R1: of three errands the one that names only what is there is on offe
 CHECK FAIL planted: with the rule off the unicorn is asked for 
 CHECK FAIL R4: and which rows wait for the wide country 
 TEST pack_refs FAIL (14 checks, 3 failed)
+```
+
+### test_pack_refs_REGION_0: failing lines
+```
+CHECK FAIL R1: of three errands the one that names only what is there is on offer ["wood", "guild_timber", "guild_measure", "guild_cloth", "temple_fever", "temple_bread", "temple_quarrel", "lord_watch", "lord_iron", "lord_debt"]
+CHECK FAIL planted: with the rule off the unicorn is asked for 
+TEST pack_refs FAIL (14 checks, 2 failed)
 ```
 
 ## Notes
