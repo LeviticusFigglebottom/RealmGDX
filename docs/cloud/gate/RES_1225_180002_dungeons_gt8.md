@@ -26,3 +26,10 @@ SUMMARY: 5/5 PASS, 0 FAIL
 - [PASS] PH7 7 doors locked with a key say truly where it lies -- { "on this level": 6, "above": 1 } []
 - [PASS] PH7 planted: "somewhere below" at every door, as it was, is wrong -- 7 of 7
 
+**(2) ended 24/25: the tower is green, one PH7 row is red:** the stair K01 of s1_site_6 rises 0 and yet says "Climb to the great shaft". The PH7 lines whole:
+```
+  [PASS] PH7 7 doors locked with a key say truly where it lies -- { "on this level": 6, "above": 1 } []
+  [PASS] PH7 planted: "somewhere below" at every door, as it was, is wrong -- 7 of 7
+  [FAIL] PH7 6 locks: offered while shut, silent once open; 2 stairs back lead up and say so -- [["s1_site_6", "K01", "rises 0", "[@interact] Climb to the great shaft"]]
+```
+
