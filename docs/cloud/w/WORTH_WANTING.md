@@ -1,0 +1,59 @@
+# Things worth wanting (cloud W, 25 December)
+
+The lead's order after QA's AUDIT_11: "he owns after four days what he began with, and nobody offers him anything better to want". Now each country has three to five things one can see, name and
+save for, each to be had in one place only, because of what that place lives by. Branch `claude/cloud-w-worth-wanting`, on batch 10.
+
+## What he meets
+1. **Somebody has one.** In each place near by, one grown person for each neighbour's thing. He says so by himself, once, in the place of his small word, never on top of a village's matter; after that he can be asked "Where does one
+   get a fold's cloak?" He names the keeper, the house, the price, and it is on the map. In Belorgard: Tessa, Wendel and Sergeant Pike.
+2. **It hangs where it is made.** The keeper's card says so above the greeting ("Somebody has emptied a jug over it to show the custom, and the floor is wet and the cloak is not"), and has a row for it with its price.
+3. **Its page** says what it does, the price, about how many good days' work that is, and how much is wanting.
+4. **"Set your heart on it":** marked on the map, and he is told once when his purse is deep enough.
+5. **The price is the price:** no season, no haggling. It is made again after twenty days.
+
+## The things
+The price in honest days of 75 copper (a good errand, a day at the forge). All numbers and words: `data/themes/fantasy/towns/saved_for.json`.
+
+| Thing | Where one lives by | Price | Days | What it does (measured by the test) |
+| --- | --- | --- | --- | --- |
+| nailed boots | quarry, mine | 160 | 2 | mud and snow hold him half as much |
+| pilgrim's ash staff | pilgrims | 180 | 2 | his wind lasts a quarter longer |
+| oiled coat | fishing, salt | 210 | 3 | six tenths of the rain runs off; warmer than a wool coat |
+| fold's cloak | sheep, herds | 240 | 3 | the same, and the warmest cloak there is |
+| wolfskin coat | trappers, herds | 290 | 4 | the warmest thing there is |
+| drover's saddle | herds, farms | 300 | 4 | the horse tires a fifth more slowly, the seat is surer; not sold at Harrow's |
+| sworn scales | market, bridge | 340 | 5 | keepers' houses ask a twentieth less (not the market stalls) |
+| bed for life | any place with an inn, inns' towns first | 360 | 5 | room and supper there, free, every night |
+| heartwood bow | wood, trappers | 420 | 6 | strikes harder than any bow on a rack |
+| a hive row, half a plough team | orchard; farms, mill | 450 | 6 | 6 copper a day are laid by there, ten days at the most |
+| {town} blade | forges, mine, garrison | 520 | 7 | bites deeper than any arming sword on a rack |
+| share in a boat, a millstone, a salt pan | fishing; mill; salt | 600 | 8 | 8 copper a day, the same way |
+
+**No way to get rich.** No keeper gives as much for one as it cost, in the dearest market (row SV6). A share is back in 75 days at the earliest, and one must go and fetch it. What a thing does is what a blessing of the wild does already, by the same numbers, and never both on top
+of each other (`ValleyPlaces.felt`), so nothing new has to be balanced.
+
+## For MQ: what one village matter in three may pay with
+Ten gifts, by the village's niche, with their worth in copper; all under two honest days. The niche is `rec["niche"]` of the settlement's record.
+- What there is: `SavedFor.gifts_of(niche)` -> [{id, worth, a ("a {town} knife"), ...}].
+- To give it: `TownSavedFor.give(lv, id, settlement_id)` -> {ok, item_id}. It is made in that village, bears its name, and lies in his pack.
+
+| Id | He gets | Villages that live by | Worth |
+| --- | --- | --- | --- |
+| `knife` | a {town} knife, of steel and well made | forges, mine, garrison | 60 |
+| `hatchet` | a {town} hatchet | wood, farms | 50 |
+| `mantle` | a greased mantle; it sheds the rain as the cloak does | sheep, herds, salt | 45 |
+| `gloves` | a pair of good gloves | trappers, quarry | 40 |
+| `lantern` | a horn lantern | pilgrims, bridge, mine, fishing | 25 |
+| `buckler` | a buckler with a dent in it | garrison, forges | 60 |
+| `tunic` | a feast-day tunic | sheep, market | 60 |
+| `draught` | a healing draught | orchard, pilgrims, salt | 40 |
+| `stick` | a stout ash staff | farms, mill, orchard, bridge | 45 |
+| `herbal` | The Lesser Herbal, a book | market, fishing | 30 |
+
+A bed for life as a village's thanks: `TownSavedFor.own_it(lv, settlement_id, "bed")`; it is worth 360, so once in a journey, for the greatest matter of all.
+
+## Wishes: the bodies
+The words are there; nothing is drawn yet. `TownSavedFor.house_of(tl, lv, sid, id)["pos"]` is the door it hangs at. The coats, cloak and boots show on him already, in the figure's own cuts and colours.
+- **Weapons:** the blade on two pegs over the smith's fire, no gilt; the heartwood bow, half red and half white, unstrung in a corner; the drover's saddle on a rail and on the horse; a tall ash staff with a tin badge.
+- **People:** the cloak in heavy grey wool with a greasy shine; a coat of grey wolfskin; a yellow oiled coat; boots with nails in the sole. Whoever owns one should wear it: `TownSavedFor.of(lv).owned_by(tl, lv, key)` -> {sid, id}.
+- **CT:** a board with ten names over the inn's stair; the half model of a boat; twelve rings on the mill's beam; a glass case with scales.
