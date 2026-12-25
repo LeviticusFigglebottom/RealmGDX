@@ -22,10 +22,10 @@ const OVER_S := 1.05              # longer, over the bench
 ## astride, the left follows, and he lets himself down. Getting up is the same backwards. His feet have places and the legs
 ## follow: a foot that stands stands on the floor, and his hips are no higher than the leg he stands on reaches.
 ## Rows [when, before the seat (m), over the floor (m)] of his ankles. NAN: where he stood before; above ANKLE as his own is.
-const RIGHT: Array[Vector3] = [Vector3(0, NAN, 0), Vector3(0.08, NAN, 0), Vector3(0.16, NAN, 0.07), Vector3(0.27, -0.34, 0.45), Vector3(0.36, -0.02, 0.465),
+const RIGHT: Array[Vector3] = [Vector3(0, NAN, 0), Vector3(0.08, NAN, 0), Vector3(0.16, NAN, 0.06), Vector3(0.27, -0.34, 0.45), Vector3(0.36, -0.02, 0.465),
 	Vector3(0.39, 0.08, 0.45), Vector3(0.47, 0.24, 0), Vector3(0.84, 0.24, 0), Vector3(1, 0.25, 0.04)]
 const LEFT: Array[Vector3] = [Vector3(0, NAN, 0), Vector3(0.03, NAN, 0), Vector3(0.09, INF, 0.05), Vector3(0.15, -0.42, 0), Vector3(0.28, -0.42, 0),
-	Vector3(0.36, -0.42, 0.05), Vector3(0.46, -0.42, 0.09), Vector3(0.57, -0.34, 0.46), Vector3(0.67, -0.02, 0.47), Vector3(0.7, 0.08, 0.45),
+	Vector3(0.36, -0.42, 0.05), Vector3(0.46, -0.42, 0.06), Vector3(0.57, -0.34, 0.46), Vector3(0.67, -0.02, 0.47), Vector3(0.7, 0.08, 0.45),
 	Vector3(0.8, 0.25, 0.02), Vector3(1, 0.25, 0.04)]
 const OVER_GO: Array[Vector2] = [Vector2(0, NAN), Vector2(0.07, NAN), Vector2(0.15, INF), Vector2(0.25, -0.37), Vector2(0.36, -0.2), Vector2(0.47, -0.03),
 	Vector2(0.55, 0.08), Vector2(0.68, 0.12), Vector2(0.8, 0.06), Vector2(1, 0)]
@@ -84,8 +84,10 @@ func _init(a: RigActor, at_: Vector3, yaw_: float) -> void:
 		return
 	best = INF
 	for p: Vector3 in free:
-		# (over the bench he goes straight, so from behind the middle is worth a step aside)
-		var far := p.distance_to(came_from) + (2.0 * absf((p - at).dot(Vector3(cos(yaw), 0.0, -sin(yaw)))) if behind else 0.0)
+		# (over the bench he goes straight and from close by, so from behind the middle is worth a step aside)
+		var far := p.distance_to(came_from)
+		if behind:
+			far += 2.0 * absf((p - at).dot(Vector3(cos(yaw), 0.0, -sin(yaw)))) + 3.0 * maxf(0.0, p.distance_to(at) - 0.7)
 		if far < best:
 			best = far
 			spot = p
@@ -161,8 +163,13 @@ func rise(a: RigActor, struck := false, toward := Vector3.ZERO) -> void:
 	_from_yaw = a.rotation.y
 	_from_k = k
 	_over = _behind(spot)
-	_long = (UP_STRUCK_S if struck else UP_S + (OVER_S if _over else 0.0)) * maxf(0.35, _from_x if _over else k)
+	_long = (UP_STRUCK_S if struck else UP_S + (_over_s(spot) if _over else 0.0)) * maxf(0.35, _from_x if _over else k)
 	a.sitting = &""
+
+
+## The way over takes longer from further off.
+func _over_s(stood: Vector3) -> float:
+	return OVER_S + 1.6 * maxf(0.0, Vector2(stood.x - at.x, stood.z - at.z).length() - 0.75)
 
 
 func _walk(a: RigActor, dt: float) -> bool:
@@ -180,7 +187,7 @@ func _walk(a: RigActor, dt: float) -> bool:
 	_from_k = 0.0
 	spot = _from
 	_over = _behind(_from)
-	_long = DOWN_S + (OVER_S if _over else 0.0)
+	_long = DOWN_S + (_over_s(_from) if _over else 0.0)
 	a.face_yaw = yaw
 	a.sitting = &"sit"
 	if a.rig != null:

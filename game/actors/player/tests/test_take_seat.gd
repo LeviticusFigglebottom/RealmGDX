@@ -19,7 +19,7 @@ const DT := 1.0 / 60.0
 const SEAT_H := 7.0 / 16.0
 const MOST_M := 0.05            # m his body goes in a tick (3 m/s)
 const MOST_EYE := 0.06
-const HANGS := 0.04             # m the lower sole may be over the floor on the way over the bench
+const HANGS := 0.03             # m the lower sole may be over the floor on the way over the bench
 const SINKS := 0.05
 const PLANK := 0.0              # m an ankle may be under the seat's top on the way over it
 
