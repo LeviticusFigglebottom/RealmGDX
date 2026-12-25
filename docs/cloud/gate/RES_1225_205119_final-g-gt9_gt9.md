@@ -4,6 +4,8 @@
 
 **Taken by GT9, 20:58 UTC: test_controls_remap_journey, test_controls_remap_page, test_map_country, test_pages_new_day, test_place_bodies, test_sk_magic_saves, test_text_fit_largest, test_we_underfoot, test_wild_places_change, test_wild_places_data.** What is not named here is free.
 
+**Two things about this head, 4efd5919d (looked up in git, 20:59 UTC):** (1) `f1d0b415` (claude/cloud-gt9-cardrows, one line of game/tests/life/life_journey.gd) is **not** in it. So test_town_life_journey will be red there in TJ5a and stop with a SCRIPT ERROR, whoever has it: the test's fault, proved on 23883a83 (24 of 24 with the line), no fault of the game. (2) Interface's map `d4e02e4da` is **not** in it either; the answer that it closes (RES_1225_map_close_gt9) came at 20:58, after the join.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 
