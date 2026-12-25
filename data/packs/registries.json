@@ -4294,6 +4294,23 @@
    "collections": []
   },
   {
+   "id": "themes.towns.sights",
+   "match": "themes/*/towns/sights.json",
+   "collections": [
+    {
+     "path": "kits",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "need",
+      "things",
+      "custom"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.towns.kin",
    "match": "themes/*/towns/kin.json",
    "collections": []
