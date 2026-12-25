@@ -1,5 +1,10 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+**2026-12-25 09:00 UTC, order 1, the luxury run: green on batch 9, nothing to take.** `test_w_fix_luxury_live` on `cloud-z-batch9` 5e54a807d: every row passes (seven trips, three days, nets -103, -293, -401; what the stone calls worth carrying brought +140).
+- **What stopped the merchant on batch 8:** that batch did not have my 12afa509c. The test plays Belorgard's trade with Halungard, a village of the old valley; with the open country on by itself for a new journey there is no such place, so the stone offered no road there, and he stayed at home with nothing bought. It keeps to the old valley now, and says so in its head. No fault of the game's own trade.
+- **The trade a new journey does have** is `test_w_country_run_live`: nine of nine on the same sha.
+- Order 3 is in work on `claude/cloud-w-markets` (on CT's `cloud-ct-near`): the road post measures the country's own roads. Nearest town 0.9 km: 3 hours by the post on horseback, where it said 1. The clock is not touched; WE is told.
+
 **2026-12-25 07:15 UTC: new session started** (the one before stood still since 04:35). Base: `claude/cloud-z-batch9` 5e54a807d; branch `claude/cloud-w-day9`. The toolchain builds. Order: the luxury run, then the three country towns as markets with CT, then one measure of time for riding and the road post.
 
 **2026-12-25 04:34 UTC, the horse out of reach (lead, 24 Dec 21:30 ET): READY, `claude/cloud-w-stray` a0361f111719aa68e32ac4e7eafbde48fec30c25**, on `cloud-w-pt3-all` 849a82289, so on Z's batch 7 and **with all of the four points below in it: this one sha is all of W.** No `chronicle/`.
