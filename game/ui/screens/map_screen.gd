@@ -1122,7 +1122,7 @@ func _write_inspector() -> void:
 	var meta_parts: Array[String] = [biome_s, cult_s]
 	if pop_v > 0:
 		meta_parts.append(_words("souls").format({"n": FormatLib.format_int_commas(pop_v)}))
-	if bool(site.get("is_current", false)) or int(site.get("id", 0)) == _current_site_id:
+	if _stands_in(site):
 		meta_parts.append("you are here")
 	var sub := Label.new()
 	sub.theme_type_variation = "SubtitleLabel"
@@ -1371,6 +1371,15 @@ static func where_of(chart: Dictionary) -> String:
 	var way := posmod(roundi(atan2(d.x, -d.y) / (TAU / 8.0)), 8)
 	var said := _words(key).format({"place": best["name"], "far": VoiceWords.count(maxi(10, roundi(best_m / 10.0) * 10), "pace"), "way": _words("way.%d" % way)})
 	return _words("stand_in").format({"town": town, "where": said}) if town != "" and not bool(hero.get("below", false)) else said
+
+
+## Is he in this town now? By where he stands, when the chart knows it; else by the realm's own word.
+func _stands_in(site: Dictionary) -> bool:
+	var id := int(site.get("id", 0))
+	var hero: Dictionary = _chart.get("hero", {})
+	if hero.has("at"):
+		return (_chart.get("places", []) as Array).any(func(p: Dictionary) -> bool: return int(p["id"]) == id and (p["at"] as Vector2).distance_to(hero["at"]) < TOWN_M)
+	return bool(site.get("is_current", false)) or id == _current_site_id
 
 
 func _render_local_place(site: Dictionary) -> void:

@@ -1,6 +1,7 @@
 extends SceneTree
 ## The map with the open country round Belorgard (REALM_REGION=1): one map, from the village green to the country's edge.
 ##   CM1  it opens on the ground about him; the sheet is the whole plan, and every village of it lies there where it stands
+##   CM11 a town says "you are here" only when he is in it
 ##   CM10 opened before the whole country is drawn, the page has home, names and a line that says the rest comes, and it fills by itself
 ##   CM2  at every nearness and size no name lies on another, none is cut; planted: two names on one spot are caught
 ##   CM3  closer, the ground is drawn in a finer hand where he looks, one sheet at a time, and no more are kept than KEPT
@@ -116,6 +117,15 @@ func _go() -> void:
 	u.check(lost.is_empty() and w.hamlet_places.size() > 0, "CM1: all %d villages lie on it where they stand" % w.hamlet_places.size(), lost)
 
 	u.check(Ground.finer(w, whole.get(&"rect")).is_empty(), "CM10: once the whole is drawn, home does not lie on it", Ground.finer(w, whole.get(&"rect")).size())
+
+	# CM11
+	var chart: Dictionary = page.get(&"_chart")
+	var kept: Dictionary = (chart["hero"] as Dictionary).duplicate()
+	var town := {"id": (places.filter(func(p: Dictionary) -> bool: return String(p["kind"]) == "town" and (p["at"] as Vector2).distance_to(me) < 60.0)[0] as Dictionary)["id"], "is_current": true}
+	var there := bool(page.call(&"_stands_in", town))
+	chart["hero"]["at"] = me + Vector2(0, half * 0.6)
+	u.check(there and not bool(page.call(&"_stands_in", town)), "CM11: 'you are here' only where he is", [there, town])
+	chart["hero"] = kept
 
 	# CM2
 	var crowd: Array[Dictionary] = []

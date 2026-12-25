@@ -124,7 +124,14 @@ func _go() -> void:
 	u.check(not pin.is_empty() and Vector2(pin["pos"].x, pin["pos"].z).distance_to(h["at"]) < 2.0 and Vector2(pin["pos"].x, pin["pos"].z).distance_to(at[0]) > 3.0, "PB6: his pin stands in the middle of the round, not on the place", [pin, at[0]])
 
 	# PB3
+	var by_ear := func() -> int:
+		page.call(&"_read_chart")
+		return int((page.get(&"_chart") as Dictionary)["hearsay"])
+	var ear0: int = by_ear.call()
+	_tell(id[1], at[1], "that")
+	var ear1: int = by_ear.call()
 	pl.discover(v, id[1], true)
+	u.check(ear1 == ear0 + 1 and int(by_ear.call()) == ear0, "PB3: told of, it is one more by hearsay; seen, it is hearsay no longer", [ear0, ear1, by_ear.call()])
 	var s := _row(id[1])
 	u.check(String(s.get("state", "")) == "seen" and float(s["area"]) == 0.0 and (s["at"] as Vector2).distance_to(at[1]) < 1.0, "PB3: seen, it is on its spot", s)
 	page.call(&"_read_chart")
