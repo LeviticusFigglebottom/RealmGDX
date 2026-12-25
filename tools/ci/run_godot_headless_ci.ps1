@@ -415,6 +415,12 @@ $godotSuites = @(
     # Cloud DB kinds and sizes: the twelve new kinds (text, species, programmes, region reach), dens and size bands,
     # the mouth line; planted faults caught (docs/cloud/db/KINDS.md).
     @{ Name = "test_db_kinds"; Script = "res://world/dungeons/db/tests/test_db_kinds.gd" },
+    # Cloud DB (24 December): each dungeon's mouth stands in the country as the entrance piece of what lies below, and is walked in by.
+    @{ Name = "test_db_mouths"; Script = "res://world/dungeons/db/tests/test_db_mouths.gd" },
+    # and walked down to its door and out again by the hero's own body.
+    @{ Name = "test_db_mouths_walk"; Script = "res://world/dungeons/db/tests/test_db_mouths_walk.gd" },
+    # Nobody stands with his nose to a shut door, as he is set down or when the hero tries the lock.
+    @{ Name = "test_db_by_the_door"; Script = "res://world/dungeons/db/tests/test_db_by_the_door.gd" },
     @{ Name = "test_db_own"; Script = "res://world/dungeons/db/tests/test_db_own.gd" },
     @{ Name = "test_db_judge"; Script = "res://world/dungeons/db/tests/test_db_judge.gd" },
     @{ Name = "test_db_judge_live"; Script = "res://world/dungeons/db/tests/test_db_judge_live.gd" },
@@ -827,6 +833,8 @@ $godotSuites = @(
     @{ Name = "test_town_own_trade"; Script = "res://world/townlife/tests/test_town_own_trade.gd" },
     @{ Name = "test_town_credit"; Script = "res://world/townlife/tests/test_town_credit.gd" },
     # Cloud CT, A48: what a prayer gives, once a day, with an end and a number (pure).
+    # Cloud CT, A48: confession and its three penances, the word said to the one he robbed (needs cloud X's ValleyLaw.atone).
+    @{ Name = "test_town_penance"; Script = "res://tests/townlife/test_town_penance.gd" },
     @{ Name = "test_town_blessing"; Script = "res://world/townlife/tests/test_town_blessing.gd" },
     # Cloud CT, A110: the fair's rules (the four days, the rare things, the butts' and the ring's odds), pure.
     @{ Name = "test_town_fair"; Script = "res://world/townlife/tests/test_town_fair.gd" },
@@ -893,10 +901,15 @@ $godotSuites = @(
     @{ Name = "test_w_bridges"; Script = "res://world/pois/bodies/w/tests/test_w_bridges.gd" },
     @{ Name = "test_place_bodies_walk"; Script = "res://tests/wild/test_place_bodies_walk.gd" },
     @{ Name = "test_place_bodies_stand"; Script = "res://tests/wild/test_place_bodies_stand.gd" },
+    # Lane creatures: the seven places of beasts (forms, walls, who is there by the hour), and the dens' grown beasts as live foes.
+    @{ Name = "test_beast_places"; Script = "res://world/wild/beasts/tests/test_beast_places.gd" },
+    @{ Name = "test_beast_lairs"; Script = "res://world/wild/beasts/tests/test_beast_lairs.gd" },
     @{ Name = "test_places_apart"; Script = "res://tests/wild/test_places_apart.gd" },
+    @{ Name = "test_region_site_out"; Script = "res://world/region/tests/test_region_site_out.gd" },
     @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
     # lane DG bodies A: graves, ruins and fields of the dead: three of a kind in two lands, a walk to every hook, what was done to them (~1 min).
     @{ Name = "test_dg_bodies_a"; Script = "res://world/pois/bodies/dg/tests/test_dg_bodies_a.gd" },
+    @{ Name = "test_dg_bodies_b"; Script = "res://world/pois/bodies/dg/tests/test_dg_bodies_b.gd" },
     # cloud Y: each land's two scenic places stand wherever the land lies, near enough to a road to be met (six real countries, ~2 min).
     @{ Name = "test_wild_scenic_lands"; Script = "res://tests/wild/test_wild_scenic_lands.gd" },
     # The same as a player meets one: REALM_REGION=1 set by the test, by keys to the nearest, its card, a load (about 10 min).
@@ -1283,6 +1296,10 @@ $godotSuites = @(
     @{ Name = "test_n_fast_road_e2e"; Script = "res://scenes/valley/n/tests/test_n_fast_road_e2e.gd" }
     # lane N: the outlying markets' purses and shelves come back by the day and are read back from the save (~10 s).
     @{ Name = "test_n_away_markets"; Script = "res://scenes/valley/n/tests/test_n_away_markets.gd" }
+    # lane N: a city's people by the hours of their houses, its market day, night and hard days, on the wide country's city (~1 min).
+    @{ Name = "test_n_city_day"; Script = "res://scenes/valley/n/tests/test_n_city_day.gd" }
+    # lane N: a day in the far city by keys: baker, market guest, guild, court, changer, theatre, crier, fire, dearth, save (long, 5 GB).
+    @{ Name = "test_n_city_e2e"; Script = "res://scenes/valley/n/tests/test_n_city_e2e.gd" }
     # lane N: a share in a cart: the rules, the Chronicle's caravan read right, the save, 120 days bounded on three worlds (~1 min).
     @{ Name = "test_n_share_unit"; Script = "res://scenes/valley/n/tests/test_n_share_unit.gd" }
     # lane N: a share in a cart lived from New Journey: loaded, walked beside, fought for, saved, sold, told, robbed (~5 min).

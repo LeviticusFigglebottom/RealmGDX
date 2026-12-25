@@ -264,6 +264,9 @@ func _run_hot(a: RigActor, o: ValleyOpenSky) -> void:
 
 ## On foot into the storm's wind, his horse standing by.
 func _gale(a: RigActor, o: ValleyOpenSky) -> void:
+	# HARNESS: a storm's own wind is the seed's and the hour's, and may be no gale (8.6 m/s on this tree: nothing holds him back in that).
+	var ws: WeatherClimateSim = v.session.weather_sim
+	ws.set_weather_override("storm", null, -1, 380, 200)
 	var w := WeatherActs.wind_ms(v.session)
 	o.said.clear()
 	o._told.clear()
@@ -272,6 +275,8 @@ func _gale(a: RigActor, o: ValleyOpenSky) -> void:
 	Input.action_press(&"move_forward")
 	var told := await _until(func() -> bool:
 		o._quiet = 0.0
+		if ws.wind_speed_dkts < 380:
+			ws.set_weather_override("storm", null, -1, 380, 200)
 		return o.said.has(ValleyOpenSky.word("gale")), 20.0)
 	var pace := WeOpenSky.gale_pace(v, a.velocity)
 	Input.action_release(&"move_forward")
