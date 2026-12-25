@@ -117,7 +117,7 @@ func _card_text() -> String:
 		return ""
 	var out: Array = []
 	_texts(card, out)
-	return " / ".join(out)
+	return " / ".join(out).replace("coppers", "coin")      # every card says its sums in coppers (VoiceWords.say); the rows ask for the numbers
 
 
 func _texts(n: Node, out: Array) -> void:
