@@ -1,6 +1,6 @@
-# Result 1225_101523_motion-cost4_gt4 (part, 10:29 UTC, 4 to come)
+# Result 1225_101523_motion-cost4_gt4 (part, 10:29 UTC, 3 to come)
 - branch: claude/prod-motion-ride; run on 43c53166, e6a20152; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 8 pass, 0 not green; SCRIPT ERROR 0
+- 9 pass, 0 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -12,6 +12,7 @@
 | test_horse_ride 06 on 43c531661 | - | PASS | 45 | 3.0 | 0 | - | 43c53166 |
 | test_horse_ride 07 on e6a20152c | - | PASS | 42 | 2.8 | 0 | - | e6a20152 |
 | test_horse_ride 08 on 43c531661 | - | PASS | 48 | 3.0 | 0 | - | 43c53166 |
+| test_horse_ride 09 on e6a20152c | - | PASS | 42 | 2.8 | 0 | - | e6a20152 |
 
 test_horse_ride 01 on e6a20152c, the lines asked for:
 ```
@@ -53,4 +54,9 @@ test_horse_ride 08 on 43c531661, the lines asked for:
   [PASS] PERF :: a ridden tick costs under 100 us — 24.5 us
 ```
 
-To come: test_horse_ride 09 on e6a20152c, test_horse_ride 10 on 43c531661, test_horse_ride 11 on e6a20152c, test_horse_ride 12 on 43c531661
+test_horse_ride 09 on e6a20152c, the lines asked for:
+```
+  [PASS] PERF :: a ridden tick costs under 100 us — 36.1 us
+```
+
+To come: test_horse_ride 10 on 43c531661, test_horse_ride 11 on e6a20152c, test_horse_ride 12 on 43c531661
