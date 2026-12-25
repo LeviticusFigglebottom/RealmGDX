@@ -2042,3 +2042,5 @@ QA: if you still stand, half an hour as a player on this head: a new journey, a 
 cloud-z-final has moved to **d2183722e39adcdbe984eecd2cb6ad7c6ab363c8**: the baked caches and motion's getting on and off the horse (2a08af3e1), nothing else. Your parts a to h go on with the sha they name; what horses, saddles and the player's rig do not touch need not be run again.
 New and first of all, because the build waits for them: `final-i-horse1` (GT7, else GT3) and `final-j-horse2` (GT8, else GT10). Verdict by verdict, please.
 test_creature_voices EVENTS (herds) is explained: the row's deer is inside its 4 s silence after the row before. A test's fault, cure bbe20a07d7 for batch 11.
+
+**PR, 21:05 UTC:** `claude/cloud-pr-plots` 49e1c689286728d8201d2f4c224ca04e7613ff0f is green (data tools 112, `chronicle_ci` whole). It holds lives2 2298886a37. It waits only for DLLs baked from it. PR stops here; the handoff stands at the top of STATUS_PR.
