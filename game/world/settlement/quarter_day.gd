@@ -108,7 +108,7 @@ static func context(ctx: Dictionary, rec: Dictionary, cast: Dictionary, core := 
 	var du := _r("dusk")
 	for q3: Dictionary in rec["quarters"]:
 		if (ctx["dusk"] as Array).is_empty():             # the place's own middle, once: the first is the heart
-			for s: Dictionary in _ring(ctx, rec, _common(q3), _face(q3), ceili(float(folk.size()) * float(du["p"])), false):
+			for s: Dictionary in _about(ctx, rec, q3, folk.size()):
 				ctx["dusk"].append((ctx["parts"] as Array).size())
 				ctx["parts"].append(s.merged({"row": "dusk", "sky": du["sky"], "does": du["does"], "tool": ""}))
 
@@ -186,7 +186,7 @@ static func _places(ctx: Dictionary, rec: Dictionary, q: Dictionary, row: Dictio
 				if e is Array and (e as Array).size() == 2:
 					return _each(_ring(ctx, rec, e[0], e[1], n, false))
 			"common":
-				return _each(_ring(ctx, rec, _common(q), _face(q), n, false))
+				return _each(_about(ctx, rec, q, n))
 			"water":
 				var trod := PackedVector2Array(sp.get("watering", []))
 				if trod.size() > 1:
@@ -235,6 +235,20 @@ static func _each(spots: Array) -> Array:
 	return spots.map(func(s: Dictionary) -> Array: return [s])
 
 
+## Where the boards of its jetty begin, [] without one.
+static func _shore(rec: Dictionary) -> Array:
+	var jet: Dictionary = (rec.get("space", {}) as Dictionary).get("jetty", {})
+	return [] if jet.is_empty() else [(jet["pos"] as Vector2) - (jet["dir"] as Vector2) * (float(jet["half_len"]) + 0.5), jet["dir"]]
+
+
+## `n` places about the common thing; where that is the jetty, on the bank before it.
+static func _about(ctx: Dictionary, rec: Dictionary, q: Dictionary, n: int) -> Array:
+	var sh := _shore(rec)
+	if not sh.is_empty() and String((q.get("common", {}) as Dictionary).get("type", "")) in ["jetty", "ferry_stage"]:
+		return _ring(ctx, rec, (sh[0] as Vector2) - (sh[1] as Vector2) * 3.0, sh[1], n, true)
+	return _ring(ctx, rec, _common(q), _face(q), n, false)
+
+
 ## The middle of its common thing; where no such thing found room, of its common ground.
 static func _common(q: Dictionary) -> Vector2:
 	var c: Dictionary = q.get("common", {})
@@ -279,9 +293,12 @@ static func _ring(ctx: Dictionary, rec: Dictionary, at: Vector2, face: Vector2, 
 	return out
 
 
-## Whether a man can stand at `p`: in no house, nor in a thing of the common ground.
+## Whether a man can stand at `p`: not in the water before the jetty, in no house, nor in a thing of the common ground.
 static func _free(rec: Dictionary, p: Vector2) -> bool:
 	var ru := _r("ring")
+	var sh := _shore(rec)
+	if not sh.is_empty() and (p - (sh[0] as Vector2)).dot(sh[1]) > 0.0 and p.distance_to(sh[0]) < 30.0:
+		return false                                       # beyond the bank there
 	for b: Dictionary in rec.get("buildings", []):
 		var q := p - (b["pos"] as Vector2)
 		var h: Vector2 = b["half"]
@@ -370,7 +387,7 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 	var spots: Array = ctx.get("dusk", [])
 	var early_guest := (ctx["regulars"] as Array).find(id)              # (two of them are in the inn already)
 	if not spots.is_empty() and not feast and String((out[dh] as Array)[0]) in (["home", "centre", CityDay.INN] + (["work", "yard"] if dh >= 17 else [])) and (early_guest < 0 or early_guest > 1 or dh < 17):
-		if _lot(ctx, ri, 2, int(st.get("lot", 0))) < float(du["p"]) and ri % maxi(1, spots.size()) == ri:
+		if _lot(ctx, ri, 2, int(st.get("lot", 0))) < float(du["p"]) and ri < spots.size():
 			out[dh] = ["part", str(int(spots[ri]))]
 	var pa: Dictionary = ctx.get("parish", {})
 	if pa.is_empty() or (ctx["sellers"] as Dictionary).has(id):

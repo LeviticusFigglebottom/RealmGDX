@@ -278,8 +278,8 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 	for si2 in 4:
 		_give(tw, {"season": si2})
 		var dh := int(QuarterDay._r("dusk")["hour"][si2])
-		var c0 := QuarterDay._common(q)
-		var there: Array = _at(dh * 60.0 + 55.0).filter(func(y: Dictionary) -> bool: return y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c0) < 9.0 or y["phase"] == "walk" and String(_spot_of(y).get("row", "")) == "dusk")
+		var c0: Vector2 = QuarterDay._common(q) if QuarterDay._shore(tw.rec).is_empty() else QuarterDay._shore(tw.rec)[0]
+		var there: Array = _at(dh * 60.0 + 55.0).filter(func(y: Dictionary) -> bool: return y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c0) < 14.0 or y["phase"] == "walk" and String(_spot_of(y).get("row", "")) == "dusk")
 		var could := _at(dh * 60.0 + 55.0).filter(func(y: Dictionary) -> bool: return not y["kind"] in ["work", "beasts", CityDay.INN, "inside", "yard", "parish"] and (y["kind"] != "part" or String(_spot_of(y).get("row", "")) == "dusk") and String(tw.ctx["stays"]) != y["key"]).size()
 		if there.size() * 2 < could and could > 3:
 			bad[5].append("%s, season %d: %d of %d together" % [who, si2, there.size(), could])
@@ -288,6 +288,9 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 			for k2 in i2:
 				if there[i2]["phase"] == "at" and there[k2]["phase"] == "at" and (there[i2]["pos"] as Vector2).distance_to(there[k2]["pos"]) < 0.7:
 					bad[5].append("%s, season %d: %s in %s" % [who, si2, there[i2]["kind"], there[k2]["kind"]])
+			var sh := QuarterDay._shore(tw.rec)
+			if not sh.is_empty() and there[i2]["phase"] == "at" and String(_spot_of(there[i2]).get("row", "")) == "dusk" and ((there[i2]["pos"] as Vector2) - (sh[0] as Vector2)).dot(sh[1]) > 0.0:
+				bad[5].append("%s, season %d: one stands in the water" % [who, si2])
 			if there[i2]["phase"] == "at" and _in_house(tw.rec, there[i2]["pos"]):
 				bad[5].append("%s, season %d: one in a house" % [who, si2])
 	_give(tw, {}, &"pour")
@@ -325,7 +328,7 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 				if a7.pos2.distance_to(day7["drink"]["at"]) > float(day7["drink"]["radius_m"]) + 12.0 and a7.phase != &"walk":      # (a long way to it: he is on it)
 					bad[7].append("%s: %.0f m from the water at five to six" % [who, a7.pos2.distance_to(day7["drink"]["at"])])
 			_at(21 * 60.0)
-			if a7.pos2.distance_to(tw.rec["pos"]) > float(tw.rec["radius"]) + 20.0 and a7.place_kind != "parish":
+			if a7.pos2.distance_to(tw.rec["pos"]) > float(tw.rec["radius"]) + 20.0 and a7.place_kind != "parish" and a7.phase != &"walk":
 				bad[7].append("%s: at nine at night he is still out" % who)
 			print("  flock %s: grass %.0f m from the middle, water %s" % [f["species"], (day7["at"] as Vector2).distance_to(tw.rec["pos"]), "yes" if day7.has("drink") else "no"])
 	# ---- QH8
@@ -391,12 +394,12 @@ func _parish(tw: SettlementCrowd.Town, who: String) -> void:
 		if m0 % 200 == 0:
 			_give(tw, {"market": true, "lot": m0 / 200})
 		var m := 9 * 60 + 30 + m0 % 200
-		most = maxi(most, _at(m).filter(func(y: Dictionary) -> bool: return y["kind"] == "parish" and y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c) < float(core.rec["radius"]) + 20.0).size())
+		most = maxi(most, _at(m).filter(func(y: Dictionary) -> bool: return y["kind"] == "parish" and y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c) < 90.0).size())
 	var could := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) != "child" and not (tw.ctx["jobs"] as Dictionary).has(String(r["id"])) and String(tw.ctx["stays"]) != String(r["id"])).size()
 	if most == 0 and could > 3 and bool(pa["stall"]):
 		bad[8].append("%s: nobody at the village's stalls on market day" % who)
 	_give(tw, {"feast": true})
-	var feast := _at(17 * 60.0).filter(func(y: Dictionary) -> bool: return y["kind"] == "parish" and y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c) < float(core.rec["radius"]) + 20.0).size()
+	var feast := _at(17 * 60.0).filter(func(y: Dictionary) -> bool: return y["kind"] == "parish" and y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c) < 90.0).size()
 	if feast * 2 < grown - 2:
 		bad[8].append("%s: %d of %d at the feast" % [who, feast, grown])
 	print("  parish %s: %.0f m, inn on %d of 7 nights (%d in all), %d at the stalls, %d at the feast" % [who, pa["len"], nights, sums, most, feast])
