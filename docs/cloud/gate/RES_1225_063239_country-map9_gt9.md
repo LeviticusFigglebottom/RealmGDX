@@ -1,15 +1,30 @@
-# Result 1225_063239_country-map9_gt9 (part, 3 to come, by GT9)
+# Result 1225_063239_country-map9_gt9 (part, 2 to come, by GT9)
 - branch: claude/prod-ui-country-map @ d49463a6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **3 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 4
 
 **Taken by GT9, 06:38 UTC: test_quest_where, test_kin_greets, test_merchant_shop, test_town_matter, test_town_three_days, test_town_home_journey, test_story_play_past.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_quest_where | d49463a6 | pass | 189 | 4.3 | 0 |
+| test_kin_greets | d49463a6 | **FAIL** rc=1 | 279 | 4.7 | 3 |
 | test_merchant_shop | d49463a6 | pass | 215 | 4.5 | 0 |
 | test_town_matter | d49463a6 | pass | 40 | 3.1 | 0 |
 | test_town_three_days | d49463a6 | **FAIL** rc=1 | 215 | 4.3 | 0 |
+
+**test_kin_greets** @ d49463a6 (rc=1, 279 s)
+```
+SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+CHECK FAIL KG02 seed 11 history_forged: his name, the tie, the same person ["Osric Redbrook", "mentor", "Yvain of Halilwyn", "Yvain of Halilwyn", true, ""]
+CHECK FAIL KG03 seed 11 history_forged: the want is met [false, "", "due", 0, 15, 0, 35]
+SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+CHECK FAIL KG02 seed 11 market_craft: his name, the tie, the same person ["Aldwin Wainwright", "debt_owed", "Aldric of Elilmar", "Aldric of Elilmar", true, ""]
+CHECK FAIL KG03 seed 11 market_craft: the want is met [true, "", "due", 0, -24, 0, -15]
+SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+CHECK FAIL KG02 seed 11 culture_kin: his name, the tie, the same person ["Rowan of the Ford", "kin", "Yvain of Halilwyn", "Yvain of Halilwyn", true, ""]
+CHECK FAIL KG03 seed 11 culture_kin: the want is met [false, "", "due", 0, 20, 0, 45]
+TEST kin_greets_1 FAIL (12 checks, 6 failed)
+```
 
 **test_town_three_days** @ d49463a6 (rc=1, 215 s)
 ```
