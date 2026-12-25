@@ -1,7 +1,7 @@
-# Result 1225_081425_perf-quick1_gt3 (part, 6 to come, 09:26 UTC, by GT3)
+# Result 1225_081425_perf-quick1_gt3 (part, 5 to come, 09:32 UTC, by GT3)
 - branch: claude/prod-perf-quicksave @ e233425bc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_failed_quick_load_keeps_band, test_leaving_asks, test_playable_world_wiring, test_quick_save_behind_play.gate_opened_by_a_high_task, test_valley_save_behind_play, test_ws5b_people_save.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_failed_quick_load_keeps_band, test_leaving_asks, test_playable_world_wiring, test_valley_save_behind_play, test_ws5b_people_save.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_quick_save_behind_play: no verdict, it HANGS after Q3 on a machine with four cores.** Q1, Q2, Q3 PASS, then 25 minutes without a line and without work, all threads waiting; GT3 stopped it (that is the "red" below; the earlier "killed for memory" had stood at the same place). Cause as read from the code: `_open_soon()` (Q4 and Q7) opens the gate from `WorkerThreadPool.add_task(...)`, a LOW task, and the writer it is to let go is a low task too (autosave_manager.gd:750). With 4 worker threads Godot gives low tasks ONE thread (30 of 100, at least one), the held writer has it, the opener never begins and the main thread waits for ever. The test's fault, not the save's. Mend: a high task, `add_task(func..., true)`. GT3 runs a copy with that one word now, to prove it: row `gate_opened_by_a_high_task`.
 
