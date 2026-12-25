@@ -43,8 +43,9 @@ static func _above(space: PhysicsDirectSpaceState3D, p: Vector3, not_these: Arra
 		var hit := space.intersect_ray(q)
 		if hit.is_empty():
 			return false
-		if not (hit["collider"] is Node) or not String((hit["collider"] as Node).name).begins_with(SoundFacts.CROWNS):
-			return true
+		var over_him := hit["collider"] as Node
+		if over_him == null or not (String(over_him.name).begins_with(SoundFacts.CROWNS) or over_him.get_parent() is HorseBody):
+			return true                          # (nor is a horse he stands against)
 		q.exclude = q.exclude + [hit["rid"]]
 	return false
 
@@ -97,7 +98,7 @@ const SIDE := 2                      # ... and to either side
 const MOST := 40                     # so many spots of a body are kept, the best of them
 
 ## Where in a grown body one can walk in from outside and stand under its roof: [{pos (metres, as a hook's), bits (DIRS walled)}], the
-## best walled first. `land`: the first free voxel of each column round it (empty: its floor).
+## best walled first; that one has `way` too, the points by which it is walked to from outside. `land`: the first free voxel of each column round it (empty: its floor).
 static func cover(c: PoiCanvas, land: PackedInt32Array) -> Array:
 	if not _any_roof(c, land):
 		return []
@@ -110,6 +111,7 @@ static func cover(c: PoiCanvas, land: PackedInt32Array) -> Array:
 			bough[v] = true
 	var seen := {}
 	var line: Array[Vector3i] = []
+	var from := PackedInt32Array()               # where each cell was come to from
 	var last := Vector2i((c.sx - 5) / STEP, (c.sz - 5) / STEP)       # his shoulders stay on the canvas
 	for a in range(1, last.x + 1):
 		for b in range(1, last.y + 1):
@@ -119,6 +121,7 @@ static func cover(c: PoiCanvas, land: PackedInt32Array) -> Array:
 			if _free(c, a * STEP, b * STEP, y):
 				seen[Vector3i(a, b, y / 6)] = true
 				line.append(Vector3i(a, b, y))
+				from.append(-1)
 	var out: Array = []
 	var at := 0
 	while at < line.size():
@@ -126,7 +129,7 @@ static func cover(c: PoiCanvas, land: PackedInt32Array) -> Array:
 		at += 1
 		var over := _roofed(c, q.x * STEP, q.y * STEP, q.z, soft, bough) if c.vol.get_column_top(q.x * STEP, q.y * STEP) >= q.z + TALL else -1
 		if over == 1 or over == 0 and count(_walls(c, q.x * STEP, q.y * STEP, q.z)) >= ROOM_WALLS:
-			out.append({"pos": Vector3(float(q.x * STEP - c.cx), float(q.z - c.gy), float(q.y * STEP - c.cz)) * PoiCanvas.S, "bits": _walls(c, q.x * STEP, q.y * STEP, q.z)})
+			out.append({"pos": _m(c, q), "at": at - 1, "bits": _walls(c, q.x * STEP, q.y * STEP, q.z)})
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var n := Vector2i(q.x + d.x, q.y + d.y)
 			if n.x < 1 or n.y < 1 or n.x > last.x or n.y > last.y or seen.has(Vector3i(n.x, n.y, q.z / 6)):
@@ -135,11 +138,25 @@ static func cover(c: PoiCanvas, land: PackedInt32Array) -> Array:
 			if y >= 0 and not seen.has(Vector3i(n.x, n.y, y / 6)):
 				seen[Vector3i(n.x, n.y, y / 6)] = true
 				line.append(Vector3i(n.x, n.y, y))
+				from.append(at - 1)
 	out.sort_custom(func(p: Dictionary, r: Dictionary) -> bool:
 		var x := count(int(p["bits"]))
 		var z := count(int(r["bits"]))
 		return x > z if x != z else (p["pos"] as Vector3).length_squared() < (r["pos"] as Vector3).length_squared())
-	return out.slice(0, MOST)
+	out = out.slice(0, MOST)
+	if not out.is_empty():
+		var way := PackedVector3Array()
+		var k := int(out[0]["at"])
+		while k >= 0:
+			way.append(_m(c, line[k]))
+			k = from[k]
+		way.reverse()
+		out[0]["way"] = way
+	return out
+
+
+static func _m(c: PoiCanvas, q: Vector3i) -> Vector3:
+	return Vector3(float(q.x * STEP - c.cx), float(q.z - c.gy), float(q.y * STEP - c.cz)) * PoiCanvas.S
 
 
 ## Is there anything in it that stands over a man's height with air under it? (Most kinds have nothing: a glance is enough.)

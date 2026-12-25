@@ -52,6 +52,19 @@ func _walk(to: Vector3, near: float, secs := 15.0) -> bool:
 	return _flat(a.global_position, to) <= near + 0.3
 
 
+## To the outside of a place where its way in begins, round its walls and not through them.
+func _round(mid: Vector3, far: float, to: Vector3) -> void:
+	var a := v.player_actor
+	var p := a.global_position - mid
+	var q := to - mid
+	var from := atan2(p.x, p.z)
+	var turn := angle_difference(from, atan2(q.x, q.z))
+	var n := ceili(absf(turn) / 0.5)
+	for i in range(0, n + 1):
+		var ang := from + turn * float(i) / float(maxi(n, 1))
+		await _walk(mid + Vector3(sin(ang), 0.0, cos(ang)) * far, 1.0, 40.0 if i == 0 else 10.0)
+
+
 func _mount(m: ValleyMounts) -> void:
 	var a := v.player_actor
 	for side: Vector3 in [Vector3(1.4, 0, 0), Vector3(-1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(0, 0, -1.4)]:
@@ -66,24 +79,38 @@ func _mount(m: ValleyMounts) -> void:
 func _go_in(pl: ValleyPlaces, id: String, m: ValleyMounts) -> Dictionary:
 	var sh := ValleyShelter.of(v)
 	var out := {"in": false, "kind": String(pl.bodies.rows[id]["kind"]), "waited": 0, "company": "", "card": ""}
-	m.dismount(v.local_slot, true)
+	for _i in 300:                                  # she comes to a stand before he gets down
+		await physics_frame
+		if absf(m.body(v.local_slot).speed) < 0.2:
+			break
+	if not bool(m.dismount(v.local_slot)["ok"]):
+		m.dismount(v.local_slot, true)
 	await _frames(40)
-	var front: Vector3 = pl.bodies.rows[id]["pos"]
-	await _walk(front, 1.5, 60.0)
-	for w: Dictionary in pl.bodies.hooks_of(id, "way"):
-		await _walk(w["pos"], 0.5, 12.0)
-	for r: Dictionary in ValleyShelter.dry_spots(pl.bodies, id).slice(0, 5):
-		await _walk(r["pos"], 0.6, 12.0)
+	var lie: Dictionary = pl.bodies.rows[id]["lie"]
+	var mid := Vector3((lie["mid"] as Vector2).x, 0.0, (lie["mid"] as Vector2).y)
+	var far := PoiBody.half_of(String(out["kind"])).length() + 1.5
+	for t in 2:
+		var dry := ValleyShelter.dry_spots(pl.bodies, id)
+		if dry.is_empty():
+			break
+		var way: PackedVector3Array = dry[0].get("way", PackedVector3Array())
+		await _round(mid, far, way[0] if not way.is_empty() else dry[0]["pos"])
+		for n in way.size():
+			if n % 2 == 1 or n == way.size() - 1:
+				await _walk(way[n], 0.35, 5.0)
 		sh._age = INF
 		if bool(sh.read(v)["roof"]):
 			out["in"] = true
 			out["as"] = String(sh.now["kind"])
 			break
+	out["left"] = snappedf(_flat(v.player_actor.global_position, ValleyShelter.dry_spots(pl.bodies, id)[0]["pos"]), 0.1)
 	if sh.company.has(id):
 		out["company"] = "%s: %s" % [(sh.company[id]["who"] as Dictionary)["name"], sh.answer(v, id, "weather")]
 	if not bool(out["in"]):
 		return out
-	await LJ.press(self, v, &"rest_wait")
+	Input.parse_input_event(LJ.action_event(&"rest_wait", true))
+	await _frames(2)
+	Input.parse_input_event(LJ.action_event(&"rest_wait", false))
 	await _frames(6)
 	var rest := ValleyRest.of(v)
 	out["card"] = ", ".join(rest.choice_ids())

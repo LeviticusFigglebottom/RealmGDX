@@ -345,6 +345,8 @@ static func dry_spots(stand: PoiBodyStand, id: String) -> Array:
 	var x := stand.node_of(id).global_transform
 	for r: Dictionary in stand.made_of(id).get("cover", []):
 		out.append({"pos": x * (r["pos"] as Vector3), "bits": int(r["bits"])})
+		if r.has("way"):
+			out[-1]["way"] = x * (r["way"] as PackedVector3Array)
 	return out
 
 
