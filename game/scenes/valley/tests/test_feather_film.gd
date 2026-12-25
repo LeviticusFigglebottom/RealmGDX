@@ -67,6 +67,9 @@ func _run() -> void:
 					await _aim(at + Vector3.UP * tall * 0.7, 150, at)
 					var m: Dictionary = lv.wind_aim.mark
 					print("  [FAIL] numbers only: FEATHER %s %d m: carried %.2f m, on the screen by %s, seen %s" % [blows[0], far, (m.get("drift", Vector3.ZERO) as Vector3).length(), lv.hud.wind_mark_offset(), lv.hud.is_wind_mark_visible()])
+					var ray := lv._player_aim_ray()
+					var mid := at + Vector3.UP * tall * 0.5
+					print("  [FAIL] numbers only: he is at %s, the deer at %s (%s in the herd), lens %s looks %s, off the deer by %.1f degrees, solved to %.1f m, %d marks, draw %.2f" % [a.global_position, deer.pos, "still" if hunt.herds().animals.has(deer) else "NOT", ray["origin"], ray["forward"], rad_to_deg((ray["forward"] as Vector3).angle_to(mid - (ray["origin"] as Vector3))), ((m.get("aim", a.global_position) as Vector3) - a.global_position).length(), lv._shot_marks().size(), lv.player_ctrl.ranged_draw])
 					await _snap("%d_%s_%s_%d" % [wide, view, blows[0], far])
 					a.command(&"attack_cancel")
 					Input.action_release(&"attack")
