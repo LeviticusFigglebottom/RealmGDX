@@ -75,9 +75,11 @@ func _run() -> void:
 	LJ.stand(v, Vector3(lead.x + to.x, v.world.ground_y_at(lead.x + to.x, lead.z + to.z), lead.z + to.z), lead)
 	await p.frames(1)
 	var near := _nearest(ce, v.player_actor.global_position)
-	for i in 900:
+	for i in 4000:                                         # (frames are short without a screen: until they are off, a minute at most)
 		await p.frames(1)
 		sprang = sprang or _angry(ce)
+		if _nearest(ce, v.player_actor.global_position) > 25.0:
+			break
 	var gone := _nearest(ce, v.player_actor.global_position)
 	_gate("WW2", gone > 25.0 and gone > near and not sprang, "he comes on, and they go off", "%.1f m, then %.1f m" % [near, gone])
 	# a man who limps, met anew
