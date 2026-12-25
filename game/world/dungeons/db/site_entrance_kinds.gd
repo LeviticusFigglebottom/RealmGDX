@@ -14,6 +14,8 @@ const STYLES := ["mausoleum", "roost", "nest_burrow", "hive", "gaol", "sea_cave"
 
 
 static func build(b: Object, style: String) -> bool:
+	if STYLES.has(style) and not ((b.rec as Dictionary).get("groups", {}) as Dictionary).is_empty():
+		SiteEntrancePlaces.register(b)                  # the recipe's own colours (an ice cave's ice)
 	match style:
 		"mausoleum": _mausoleum(b)
 		"roost": _roost(b)

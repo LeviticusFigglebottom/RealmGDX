@@ -94,6 +94,7 @@ static func build(plan: Dictionary, p_data: Dictionary = {}) -> Dictionary:
 		_: SiteEntranceKinds.build(b, String(rec.style)) or SiteEntrancePlaces.build(b, String(rec.style))
 	SiteEntranceKinds.marks(b, SiteSize.entrance_marks(plan, D))      # cloud DB: the size band read from outside
 	var out := b.result()
+	out["lost"] = b.lost
 	out["build_ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 	return out
 
@@ -136,6 +137,7 @@ class _B:
 	var anchors := {torches = [], braziers = [], lamps = [], smoke = [], glow = [], drips = []}
 	var _dark_of := {}
 	var band_scale := 1.0
+	var lost: Array[String] = []    # materials the recipe names and no palette has: they came out as plain stone
 	var mark_count := 0             # cloud DB: waymark cairns set for the size band (SiteEntranceKinds.marks)
 
 	func _init(p: Dictionary, r: Dictionary, d: Dictionary, id: String) -> void:
@@ -195,6 +197,8 @@ class _B:
 			"@accent": v = String((M.get("accents", {}) as Dictionary).get(mstyle, "found"))
 			"@rock", "@ground", "@soil", "@cover": v = String(fam.get(v.substr(1), "stone"))
 		if not pal.groups.has(StringName(v)):
+			if not v in lost:
+				lost.append(v)
 			v = "stone"
 		return StringName(v)
 

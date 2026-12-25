@@ -5,6 +5,7 @@ extends SceneTree
 ##   MW2  and up again to the mouth
 ##   MW4  by the forward key alone, and never held up: at no place does he stand still for longer than HELD_S
 ##   MW5  no rise or drop of the way is higher than he walks up by himself (SiteMouths.steps), one piece of every kind, band and variant
+##   MW6  every material a recipe names is there: one that no palette has comes out as plain stone, and nothing else tells
 ##   MW3  planted: land left uncut over a stair, a wall across the way and a piece without its sills are told
 ## godot --headless --fixed-fps 60 --path game --script res://world/dungeons/db/tests/test_db_mouths_walk.gd [-- ids=mine_adit,... n=2 say=1]
 ## (After Y's test_place_bodies_walk.)
@@ -66,18 +67,25 @@ func _run() -> void:
 			await physics_frame
 	var high: Array = []
 	var proud := 0
+	var lost := {}
 	for eid: String in eids:
 		if not only.is_empty() and not only.has(eid):
 			continue
 		for c: Array in CASES:
 			for j in SiteMouths.KS:
 				var b := SiteMouths.grow(_piece(eid, String(c[0]), int(c[1]), j)["spec"])
+				for g: String in b.lost:
+					lost["%s: %s" % [eid, g]] = true
 				var dug := SiteMouths.strip(b, false)
 				proud += SiteMouths.steps(b, dug).size()
 				SiteMouths.lay_sills(b, dug)
 				for st: Array in SiteMouths.steps(b, dug):
 					high.append("%s %s %d/%d %s" % [eid, c[0], c[1], j, st])
 	_ok(high.is_empty(), "MW5 every step of a way in is one he walks up (%d were higher before their sills)" % proud, "%d: %s" % [high.size(), high.slice(0, 6)])
+	_ok(lost.is_empty(), "MW6 every material of every mouth is there", str(lost.keys()))
+	var bare_rec: Dictionary = SiteDungeonEntrance.data().duplicate(true)
+	((bare_rec.entrances as Dictionary)["ice_mouth"]["materials"] as Dictionary)["rock"] = "no_such_ice"
+	_ok((SiteDungeonEntrance.build({entrance_piece = "ice_mouth", seed = 5, tier = 1, family = "cold", size = "hold", era_layers = []}, bare_rec).lost as Array).has("no_such_ice"), "MW3 planted: a material no palette has is told")
 	_ok(proud > 0 or not only.is_empty(), "MW3 planted: pieces without their sills are told")
 	if not kept.is_empty():
 		var bare := await _stand(kept, true)
