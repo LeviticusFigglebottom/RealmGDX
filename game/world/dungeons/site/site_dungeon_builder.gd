@@ -797,6 +797,7 @@ class _B extends RefCounted:
 	const KEPT := 250                                  # so far behind the face that nothing is taken
 	const STOOD := 248                                 # the face itself
 	const CHIP := 4
+	const REACH := 30                                  # a ledge up to here can be climbed to
 
 	## A cave's wall is no drum. Over a foot of uneven height it goes back into the rock, here a hand's breadth and there a
 	## man's length, in slanting beds with ledges and overhangs, bays and buttresses. Rock is only taken away, and only
@@ -909,6 +910,12 @@ class _B extends RefCounted:
 				var near := minf(behind, maxf(beside, clampf(float(h - gate) / 9.0, 0.0, 1.0) if gate > 0 else 0.0))
 				g *= near * clampf((top - float(h)) / 7.0, 0.0, 1.0) * clampf((float(h) - foot + 2.0) / 5.0, 0.3, 1.0)
 				back[k * tall + h] = clampi(int(g), 0, ROUGH)
+			# As high as one can climb, it only ever steps back upward: no ledge in reach has a roof too low to stand under.
+			var least := ROUGH
+			for h in range(mini(mini(tops[k], tall) - 1, REACH + HEAD + 2), 1, -1):
+				least = mini(least, int(back[k * tall + h]))
+				if h <= REACH:
+					back[k * tall + h] = least
 		# Outward from the foot, ring by ring. Over a low foot of rock, or higher up under its dome, the room may stand open
 		# further back (_lord_dome): that is still its own air, and the wall there is broken from where it stands.
 		var airs := PackedInt64Array()                     # by place: the bands of height with air in them; -1 not looked at yet
@@ -945,6 +952,7 @@ class _B extends RefCounted:
 					flood.append(j)
 		var most := PackedInt32Array()                   # by foot: the last ring that is still open over it
 		most.resize(ns)
+		var crown := tops.duplicate()                    # by foot: how high the room stands open anywhere over it
 		var from := PackedInt32Array()                   # the place one ring further in
 		from.resize(w * n)
 		var rings: Array[PackedInt32Array] = []
@@ -969,6 +977,10 @@ class _B extends RefCounted:
 					next.append(j)
 					if own[j] != 0:
 						most[k0] = deep
+						var up := high
+						while up > 8 and (own[j] >> ((up - 1) >> 3)) & 1 == 0:
+							up -= 8
+						crown[k0] = maxi(crown[k0], up)
 			rings.append(next)
 			at = next
 		var mix := _shell_ids(rm) if StringName(rm.wall_g) == wall_g else ids(StringName(rm.wall_g))
@@ -995,7 +1007,8 @@ class _B extends RefCounted:
 				for q in ways:
 					if _gap(keep[q], x, z) < ROUGH_ROCK:
 						held |= keep_at[q]
-				if clear:                                        # and between this room and whatever else is hollow
+				if clear:                                        # and between this room and whatever else is hollow (one lone touch is a crack)
+					var one := 0
 					for k in 8:
 						var bx: int = x + ROUGH_DX[k] * ROUGH_ROCK
 						var bz: int = z + ROUGH_DZ[k] * ROUGH_ROCK
@@ -1008,13 +1021,23 @@ class _B extends RefCounted:
 						if airs[mi] < 0:
 							airs[mi] = _air_bands(d, lay * fy + bx + sx * bz, lay, high)
 						var seen := airs[mi] & ~own[mi]
-						held |= seen | (seen << 1) | (seen >> 1)
+						seen |= (seen << 1) | (seen >> 1)
+						held |= seen & one
+						one |= seen
 				if not clear:
 					whole[i] = 1
 					continue
 				var row := src[i] * tall
-				var top := mini(tops[src[i]], tall)
-				var was: PackedByteArray = in_rock.get(from[i], bare)
+				var top := mini(crown[src[i]], tall)
+				var was := bare
+				if in_rock.has(from[i]):
+					was = in_rock[from[i]]
+				elif top > tops[src[i]]:                        # a low lip over the foot: above it is rock and not the room
+					was = bare.duplicate()
+					var under := x0 + from[i] % w + sx * (z0 + from[i] / w)
+					for h in range(2, top):
+						if d[lay * (fy + h) + under] != 0:
+							was[h] = KEPT
 				var here := was.duplicate()
 				var low := 0                                        # beside a gate, as high as the gate
 				for m in mouths.size():
@@ -1033,12 +1056,11 @@ class _B extends RefCounted:
 					# The room was cut out as one outline from floor to roof: a wall that is only taken back evenly keeps its upright
 					# folds. So every stone of it is chipped by itself, buttresses too.
 					if solid_here and in_by <= ROUGH + CHIP and h >= CHIP:
-						b += int(float(CHIP + 1) * VoxelVolume.value_noise((x - z) / 4.6 + h * 0.21, h / 3.4 + (x + z) * 0.13, seed + 41) * clampf(float(top - h) / 7.0, 0.0, 1.0))
+						b += _chip(x, h, z, seed, CHIP if h > REACH else 2) if h < top - 4 else 0
 					if solid_here and in_by <= b:
 						if run < 0:
 							run = h
-							inmost = 0
-						inmost = maxi(inmost, in_by)
+							inmost = in_by if in_by <= int(back[row + h]) else 0        # (a groove is no niche)
 						continue
 					if solid_here and in_by < STOOD:
 						in_by = STOOD                                   # what stands holds all behind it
@@ -1061,11 +1083,45 @@ class _B extends RefCounted:
 						vol.fill_column(x, z, fy + run, fy + top, 0)
 				now[i] = here
 			in_rock = now
+		for m in mouths.size():
+			_rough_lintel(mouths[m], mouth_top[m] + 6, tall - 10, fy, seed, mix)
+
+	## How many voxels of the face are chipped off at one place, 0 to `most`: short slanting beds, no two alike.
+	static func _chip(x: int, h: int, z: int, seed: int, most: int) -> int:
+		return int((float(most) + 0.99) * smoothstep(0.22, 0.78, VoxelVolume.value_noise((x - z) / 4.6 + h * 0.21, h / 3.4 + (x + z) * 0.13, seed + 41)))
+
+	## The rock over a gate, from the gate's top to the roof, is a face of the room as well: grooved like the rest.
+	func _rough_lintel(m: Rect2i, from: int, high: int, fy: int, seed: int, mix: PackedInt32Array) -> void:
+		var d := vol.get_data()
+		var sx := size.x
+		var lay := size.x * size.z
+		for z in range(maxi(m.position.y - 9, 3), mini(m.end.y + 9, size.z - 3)):
+			for x in range(maxi(m.position.x - 9, 3), mini(m.end.x + 9, sx - 3)):
+				var c := x + sx * z
+				if d[lay * (fy + 1) + c] != 0:
+					continue                                        # (over the open floor of the way: the rest is done)
+				for h in range(from, high):
+					var i := lay * (fy + h) + c
+					if d[i] == 0:
+						continue
+					var deep := 0
+					if d[i - 1] == 0 or d[i + 1] == 0 or d[i - sx] == 0 or d[i + sx] == 0:
+						deep = 1
+					elif d[i - 2] == 0 or d[i + 2] == 0 or d[i - 2 * sx] == 0 or d[i + 2 * sx] == 0:
+						deep = 2
+					elif d[i - 3] == 0 or d[i + 3] == 0 or d[i - 3 * sx] == 0 or d[i + 3 * sx] == 0:
+						deep = 3
+					if deep == 0:
+						continue
+					if deep <= _chip(x, h, z, seed, 2):
+						vol.set_voxel(x, fy + h, z, 0)
+					else:
+						vol.set_voxel(x, fy + h, z, mix[clampi(int(VoxelVolume.value_noise((x + h * 0.6) / 15.0, (z - h * 0.5) / 15.0, seed + 31) * float(mix.size())), 0, mix.size() - 1)])
 
 	## A cut one could step up into from the floor and not stand in: deeper than a hand, its foot in reach, its roof lower than
 	## a head. `c` is the column at the floor; the cut goes from `run` to `end` above it.
 	static func _low_niche(d: PackedByteArray, c: int, lay: int, run: int, end: int, inmost: int) -> bool:
-		if inmost <= 2 or run > 30 or d[c + lay * (run - 1)] == 0:
+		if inmost <= 2 or run > REACH or d[c + lay * (run - 1)] == 0:
 			return false
 		var y := end
 		while y - run < HEAD + 2:
