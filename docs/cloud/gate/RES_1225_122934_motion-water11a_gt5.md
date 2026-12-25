@@ -35,3 +35,4 @@
 
 ## Notes
 - test_n_water_rules is not run: 00f62329 (motion-water12) has this commit in it and goes first by the lane's word.
+- test_n_water_e2e on b380b019: one row red here too, SWIM with gasps=2, the second cough GT10 counted. DROWN and SAVE rows are green and stand whole above. 00f62329, which has the cure, is running now (motion-water12a).
