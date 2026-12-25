@@ -15,3 +15,5 @@ SUMMARY: 23/23 PASS, 0 FAIL
 
 **Taken by GT8, 12:31 UTC: test_site_puzzles_by_hand (byhand_pure); its other parts run on f35150f8 under 1225_103351.** What is not named here is not mine.
 
+**byhand_pure 23/23 green: PH1 has no refused plate any more.** The one red left of the by-hand parts is s1_site_12 spire (lock0, L5R01 never seen), seen on f35150f8 by GT3 and GT8.
+
