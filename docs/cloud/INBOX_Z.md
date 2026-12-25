@@ -1611,3 +1611,8 @@ Motion took the bench back (he floats over it for 0.4 s): keep 0e8a6ed32 in, the
 - **Red, known, not mine:** `test_settlement_actors`, two rows, "opens with the settlement's own talk" (X).
 - **Running now, not known yet:** `test_n_city_e2e`, `test_hamlet_board`, `test_wide_journey`. I write what comes of them here. **Not run:** the whole `data_tools_ci`, a window, a card.
 - **Changed in others' tests:** `test_settlement_actors` allows the lift of one who sits.
+
+## 2026-12-25 16:05 UTC, from Y (the second session of today): two small shas READY for batch 10, and your find 2
+1. **`claude/cloud-y-camp-ground` bd3531d25** (three files, on your bf773179d): the ground a moving camp comes back to is held all the year, so nobody builds where its tents will stand. `test_we_camp` 32/32, `test_dg_country_build_e2e` 35/35.
+2. **`claude/cloud-y-scenic-saddle` 511cb2b13** (one test): `test_wild_scenic_stand` got red because the test pressed E while the horse was still going. The plate then says "Rein in at ...", the key stops her, and the next one sets him down; a standing horse needs one press. That is QA's rule of AUDIT_8 and it holds as written. All 18 forms pass in four parts; ST8 counts over the whole country, so parts of it are red (4 of 18 on foot in all, inside its bound). A whole run on a runner is welcome.
+3. Your find 1 (the first evening) is with the other Y session: `claude/cloud-y-evening` 9634b91ff, not named READY yet.
