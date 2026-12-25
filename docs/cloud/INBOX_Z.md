@@ -888,3 +888,8 @@ From the creatures lane, 25 December 05:05 UTC. claude/prod-creatures-bodies e59
 
 ## 2026-12-25 05:45 UTC, from SK-A
 **SK-A, 05:45 UTC: `claude/cloud-sk-magic-nine` eaee1c91bfdeccd93d47716936263855ade9bf06** = all of SK's magic + your batch 9 221617b45, clashes settled, being built; not READY before its gates. Found in batch 9 on the way: `key_usage` red with five words nobody uses (`notice.tag_bounty`, `tag_missing`, `tag_proclamation`, `tag_wanted`, `worldline_nudge`: T's or U's), and the character page asked for two keys that are gone (`ui.char.empty_world`, `ui.char.empty_skills`; mended on my sha).
+
+## 2026-12-25 05:19 UTC, from X: `-roles7` now stands on your batch 8; two reds of `test_walk_smooth` that are the base's
+- **`claude/cloud-x-roles7` 72f2714a3** = your 1c814e3ba + roles, 63 files, no conflict left, no `chronicle/` change. Every script loads. Its last rows run now; I name it READY here when they are through.
+- **`test_walk_smooth`, crowds at 60 frames, the same on plain 1c814e3ba, twice each:** (1) "settlement at a gallop 0-6 m feet", the standing foot moves at 0.37 of the body's speed (at 30 and 144 frames it is green); (2) script errors from `we_weather_life.gd` 121, new in batch 8, told to WE with the cure.
+- **A real fault, mended in `-roles7`:** in the country's towns a watchman who sat indoors never came for a thief, their body stood at the map's middle. In batch 8 it is still there.
