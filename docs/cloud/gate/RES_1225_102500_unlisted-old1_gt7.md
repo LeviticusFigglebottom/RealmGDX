@@ -1,7 +1,7 @@
 # RES 1225_102500_unlisted-old1_gt7
-- **in work, 11 to go**, GT7, 2026-12-25 12:03 UTC. claude/cloud-t-country2 c52442a55. **Taken by GT7, 10:24 UTC: test_m_battle_live, test_p5_rank_manor_scene, test_enlist_journey, test_flagon_first_minute, test_items_valley_live, test_grand_full_game_e2e, test_unified_playable_audit, test_wave10_codex_and_guide, test_wave7_dungeon_reliquary, test_wave7_valley_stations, test_wave8_hud_perf_l10n, test_wave9_wilderness_sites, test_valley_m7_craft_property_faction_e2e, test_m_manor_live, test_directional_live, test_m2_ux_and_knobs, test_playable_world_wiring, test_structure_registry_132.** What is not named here is not mine.
+- **in work, 9 to go**, GT7, 2026-12-25 12:04 UTC. claude/cloud-t-country2 c52442a55. **Taken by GT7, 10:24 UTC: test_m_battle_live, test_p5_rank_manor_scene, test_enlist_journey, test_flagon_first_minute, test_items_valley_live, test_grand_full_game_e2e, test_unified_playable_audit, test_wave10_codex_and_guide, test_wave7_dungeon_reliquary, test_wave7_valley_stations, test_wave8_hud_perf_l10n, test_wave9_wilderness_sites, test_valley_m7_craft_property_faction_e2e, test_m_manor_live, test_directional_live, test_m2_ux_and_knobs, test_playable_world_wiring, test_structure_registry_132.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **4 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 6 suites.
+- **5 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
 
 ## Red
 - `test_grand_full_game_e2e` rc 1, 523 s, 0 SCRIPT ERROR, peak 6960 MB, 1 beside at start
@@ -24,6 +24,14 @@
     - [FAIL] MENU_UX :: MainMenu navigates cleanly across Settings(35 prefs), Credits(live CREDITS.md), Load Game, and back to Title
     - [FAIL] ROUNDTRIP :: MainMenu QuickHamletButton launches live Belorgard Hamlet with villagers, CalendarHud, saves_root & MAIN MENU button — settlement=Belorgard pop=50
     - UNIFIED_PLAYABLE_AUDIT FAIL 25/28
+- `test_wave10_codex_and_guide` rc 1, 48 s, 0 SCRIPT ERROR, peak 3026 MB, 1 beside at start
+    - [FAIL] [W10C-01] Live 10-chapter WorldCodexModel indexes exact 916 entries across 10 canonical chapters with 0 duplicates — total=921 chapters=10 dupes=0
+    - [FAIL] [W10C-02] Default 6-chapter WorldCodexModel contract strictly preserved (507 live / 509 fallback) — live6=512 fallback6=514
+    - [FAIL] [W10C-03] Chapters I/II/IV/VI/VII preserve exact legacy regression counts (132/37/3/88/50) — arch=132 bio=40 her=3 poi=88 inst=50
+    - [FAIL] [W10C-07] Fallback 10-chapter WorldCodexModel (no Chronicle) deterministically indexes 924 entries, 0 dupes — fallback10=929 chapters=10 dupes=0
+    - [FAIL] [W10C-08] WorldHudOrchestrator & DevConsole `codex_stats` report exact 916 entries / 10 chapters with 0 orphans — orch=921 console=921 chapters=10 orphans=0
+    - [FAIL] [W10C-19] Format-3 .rlmsav lossless $i64 round-trip restores 916 entries, exact state_hash & rejects tampered bytes — bytes=2896 hash=f1f71e243fc6
+    - [FAIL] [W10C-28] Canonical deterministic WAVE10_CODEX_GUIDE_DIGEST computed cleanly — sha256=a05549001571998e87f5da5a6b3df9c5ceb5ff298f43e6b86286f46435de099c
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
@@ -32,3 +40,4 @@
 | test_p5_rank_manor_scene | c52442a55 | pass | 139 | 4.1 | yes |
 | test_flagon_first_minute | c52442a55 | pass | 127 | 5.1 | yes |
 | test_items_valley_live | c52442a55 | pass | 163 | 4.2 | yes |
+| test_wave7_dungeon_reliquary | c52442a55 | pass | 64 | 4.7 | yes |
