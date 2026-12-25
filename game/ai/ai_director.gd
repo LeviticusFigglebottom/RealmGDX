@@ -90,6 +90,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	WalkRound.town(nav)
 	table = ResidentScheduleTable.new(world_seed, true)
 	AwayTown.recast(table, valley)   # cloud Y: another town's posts are kept by its own people
+	ValleyLivesLife.open_town(valley, table)      # cloud X lives: whoever has a post now, with their name and look
 	var gen_names: Array = []
 	for tp: Dictionary in table.people:
 		gen_names.append(String(tp["name"]))
@@ -218,9 +219,10 @@ func _fauna_weather() -> Dictionary:
 
 ## The barrow's beasts (the valley world's DungeonBestiary, when it has one), for their fight calls.
 func _barrow_fighters() -> Array:
-	if wild != null and not wild.lairs.is_empty():
+	var wm: Variant = wild if wild != null else world.get(&"wild_monsters") if world != null and is_instance_valid(world) else null
+	if wm != null and is_instance_valid(wm) and not (wm as WildMonsters).all().is_empty():
 		var rows: Array = []
-		for w: Variant in wild.all():
+		for w: Variant in (wm as WildMonsters).all():
 			rows.append_array((w as WildBestiary).get_lock_on_candidates())
 		return rows
 	var b: Variant = world.get(&"dungeon_bestiary") if world != null and is_instance_valid(world) else null

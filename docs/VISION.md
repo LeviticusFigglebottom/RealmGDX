@@ -101,7 +101,7 @@ A preset passes a band when at most one of its ten seeds misses it.
 
 | Lens | Band | Why |
 |---|---|---|
-| No convergence | From year 50: at least 2 realms. From year 100: effective realms (1 / Σ share²) ≥ 1.6. From year 200: no realm holds more than 85% of settlements. | One realm owning everything ends the strategy game. |
+| No convergence | From year 50: at least 2 realms. From year 100: effective realms (1 / Σ share²) ≥ 1.6 (The Old Empire: from year 200; one vast realm for its first century is its premise). From year 200: no realm holds more than 85% of settlements. | One realm owning everything ends the strategy game. |
 | No collapse | Population at every checkpoint ≥ 50% of year 10's. | A dying world is a stalled world. |
 | No stall | Events per year in each later window ≥ 40% of the year 10–50 rate; at least 1 war, fallen realm or succession per century window. | Something must keep happening. |
 | You matter | At year 100, at least half the seeds show a small cause changed who rules or which realm holds which town (≥ 2%); the same for the player's first year alone and for a ruler's war alone. | A cause, and a player, must reach beyond their own street. |

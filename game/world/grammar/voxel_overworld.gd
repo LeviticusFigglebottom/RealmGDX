@@ -2665,6 +2665,14 @@ func on_ice(at: Vector3) -> bool:
 			and field.height_at(at.x, at.z) < field.water_level
 
 
+## Is what is drawn at (x, z) the thin shelf, that bears nobody for long? (ValleyWeIce lets it crack under him before it goes.)
+func thin_ice(x: float, z: float) -> bool:
+	if int(stats.get("ice_boxes", 0)) <= 0 or field.height_at(x, z) >= field.water_level:
+		return false
+	var u := _ice_at(x, z)
+	return u > 0.3 and u <= 0.75
+
+
 ## What one stands on out there: a slab in the surface, whole cells of half a metre laid together into long boxes.
 func _build_ice() -> void:
 	const THICK := 0.25

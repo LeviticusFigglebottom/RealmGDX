@@ -4,11 +4,14 @@ extends RefCounted
 ## calendar holidays that feast (TownRhythm.feast_of); this says how one is kept:
 ##   rich    the stores are full: cheaper seats, longer tables
 ##   plain   as in any year
-##   none    hunger, a siege or a fire: no feast is held, and people say so (the lean name, where the culture has one)
+##   none    hunger, a siege or a fire: no feast is held, and people say so (the lean name, where the culture has one);
+##           nor where the nights are hungry (TownWorld's rules, never a preset's name): a fire in the square is seen from the
+##           trees, so the day is kept behind barred doors, however full the barn
 ## The harvest feast (the Chronicle's kFeastDay) is the Chronicle's own: what its history recorded for this town on that
 ## day is what the player finds. Any other feast, and one still to come, is read from the town as it stands, by the same
 ## rule (chronicle/src/sys_people.cpp intent_feast). Pure reads: no draw, nothing stored, so a load finds the same day.
 
+const JK := preload("res://core/journey_knobs.gd")
 const TICKS_PER_DAY := 1440
 const DAYS_PER_YEAR := 360
 ## chronicle/src/pipeline.h kFeastDay, kFeastFood, kFeastPlenty.
@@ -40,7 +43,9 @@ static func at(session: Object, day := -1) -> Dictionary:
 			continue
 		var row := _town(session, ch)
 		var v := _kept(ch, row, int(f.first), now)
-		return {"id": String(f.id), "name": String(f.lean) if v.why == "hunger" and String(f.lean) != "" else String(f.name),
+		if String(v.kept) != "none" and TownWorld.is_hungry(JK.overrides_of(session)):
+			v = {"kept": "none", "why": "dark"}
+		return {"id": String(f.id), "name": String(f.lean) if String(v.why) in ["hunger", "dark"] and String(f.lean) != "" else String(f.name),
 			"near": "today" if ahead == 0 else "soon", "days": ahead, "said": IN_DAYS[ahead], "kept": String(v.kept), "why": String(v.why), "first": int(f.first)}
 	return {}
 

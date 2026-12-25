@@ -1,0 +1,16 @@
+{
+ "format": "realm-muster-words/1",
+ "schema_version": 1,
+ "doc": "Cloud PR: the levy's notice and the way to the recruiting serjeant (game/people/any_sword.gd), where war is the land's habit. The serjeant, his terms and all that follows are cloud U's (ValleyService, realm/service_words.json). {realm}, {enemy}, {wage}, {bounty}, {days}. Theme data: another theme ships its own copy.",
+ "words": {
+  "title_war": "Any sword: {realm} wants men against {enemy}",
+  "title_roll": "Any sword: the roll of {realm} is open",
+  "offer_war": "{wage} coppers a day, {bounty} when you sign, and nobody asks where you learned it. The recruiting serjeant stands under the banner, east of the training yard.",
+  "offer_roll": "There is a war on, and it may be ours by the time you read this. {wage} coppers a day, {bounty} when you sign. The recruiting serjeant stands under the banner, east of the training yard.",
+  "clock": "It hangs for as long as the war does",
+  "objective": "Any sword: speak with the recruiting serjeant under the banner, east of the training yard.",
+  "pin": "The recruiting serjeant (any sword)",
+  "signed": "You put your name on the roll of {realm}.",
+  "over": "The war is over, and the notice has been taken down."
+ }
+}

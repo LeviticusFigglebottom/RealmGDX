@@ -370,6 +370,8 @@ func _run() -> void:
 	await LJ.walk_to(self, v, forge, 4.5)
 	var p_shift := homes.purse_of(slot)
 	await _use(v)                             # the day's one forge shift (audit 1 item 4: a shift takes its hours)
+	LJ.take_shift(v)                          # the smith asks first
+	await _frames(4)
 	var shifts := 1 if homes.purse_of(slot) > p_shift else 0
 	# The purse is topped up once to the house's price, a furnishing set and a margin (said in the header): one shift a
 	# day cannot earn 200 on the first day, and a week of shifts and nights is out of this test's time.
@@ -381,7 +383,7 @@ func _run() -> void:
 	await _go_door(v, east)
 	await _use(v)
 	await _card(v, "home_buy")
-	await _use(v)
+	await LJ.at_home(self, v, east, "deed")
 	await _card(v, "home_furnish")
 	await _card(v, "home_let")
 	await _frames(6)
@@ -400,7 +402,8 @@ func _run() -> void:
 		if String(p["skill"]) in LORE:
 			waiting.append(String(p["skill"]))
 	var rest0 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
-	await _card(v, "home_rest")
+	await _card(v, "home_leave")
+	await LJ.at_home(self, v, east, "bed")
 	if LJ.card_ids(v).has("home_leave"):
 		await _card(v, "home_leave")          # the home card closed: the choice waits for a quiet moment
 	var perk_ids := func() -> Array:
@@ -440,6 +443,7 @@ func _run() -> void:
 	await _frames(4)
 
 	# ---- LORE7: medicine at the bench.
+	await LJ.out_of_house(self, v, east)
 	await _go_bench(v)
 	var brew2 := await _craft(v, "make")
 	await _craft(v, "leave")
