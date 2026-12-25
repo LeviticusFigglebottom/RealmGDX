@@ -1,6 +1,7 @@
 {
   "doc": "Test scripts that stand in no list of run_godot_headless_ci.ps1, each with its reason (test_list_guard G5, G6). It may only grow with a reason that holds: a machine it needs, a tool that calls it.",
   "scripts": {
+    "tests/townlife/test_town_services_gate.gd": "Forty places of the country, each walked through for some eight minutes at 5 GB: run by hand, one place at a time (GATE_BOOTS, GATE_ONLY; docs/cloud/x/roles.md). What it found is held by test_life_law_country and test_town_duties, which are listed.",
     "ai/tests/test_herds_unseen.gd": "Not run yet since it came with the trunk 5db69a54 in no list (23 December 2026, cloud T): goes into the full list when it has been green once.",
     "combat/tests/test_directional_live.gd": "Not run yet since it was found in no list (23 December 2026, cloud T): goes into the full list when it has been green once.",
     "items/tests/test_items_valley_live.gd": "Not run yet since it was found in no list (23 December 2026, cloud T): goes into the full list when it has been green once.",

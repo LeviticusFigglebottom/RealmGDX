@@ -577,6 +577,9 @@ func goal() -> String:
 				obj = String(e.get("title", "")).strip_edges()
 			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):
 				g = obj
+		var abed := _QuestGoal.sleeps(host, slot) if g != "" else ""      # lane N: the mark leads to a door behind which somebody sleeps
+		if abed != "":
+			g = abed
 	if g == "":
 		g = ThemeLife.goal_for(host, slot)      # B5: the theme's own first days (ThemeLife), "" for the default theme
 	if g == "":
@@ -588,8 +591,7 @@ func goal() -> String:
 		var vl := ValleyLife.of(host)
 		var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}
 		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else String(FreeGoal.read(host)["words"])
-	var cap := int((_r("goal", {}) as Dictionary).get("max_chars", 96))
-	return whole(g, cap)
+	return whole(g, int((_r("goal", {}) as Dictionary).get("max_chars", 96)))
 
 
 ## As many whole sentences of `g` as `cap` letters hold, and never less than the first one: a goal is not cut in the middle of a

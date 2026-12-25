@@ -682,6 +682,9 @@ $godotSuites = @(
     @{ Name = "test_life_regard_station"; Script = "res://tests/life/test_life_regard_station.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
+    # Cloud X roles (docs/cloud/x/roles.md), the country on: the law by role in a village and a town; a house bought in each.
+    @{ Name = "test_life_law_country"; Script = "res://tests/life/test_life_law_country.gd" },
+    @{ Name = "test_life_home_country"; Script = "res://tests/life/test_life_home_country.gd" },
     # Cloud X night (docs/cloud/x/night.md): a curfew that is kept (word, coin, heels), a thief met in the dark; F5/F9; planted faults (about 8 min).
     @{ Name = "test_life_curfew"; Script = "res://tests/life/test_life_curfew.gd" },
     # Cloud X night: a thief reported, held, judged by the reeve, in the stocks and away from the stall, back after; F5/F9; planted faults (about 6 min).
@@ -966,7 +969,7 @@ $godotSuites = @(
     @{ Name = "test_place_troubles"; Script = "res://tests/wild/test_place_troubles.gd" },
     # Cloud Y: the towns down the road have their own people, trade and trouble (New Journey by keys, two towns, F5/F9).
     @{ Name = "test_onward_villages"; Script = "res://tests/wild/test_onward_villages.gd" },
-    # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 9 planted faults (seconds).
+    # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 10 planted faults (seconds).
     @{ Name = "test_story_fight_fall"; Script = "res://tests/stories/test_story_fight_fall.gd" },
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
     # Cloud MQ: every ending of the great lines has a way by choices or is the world's own (seconds; one played by keys with line= end=).
@@ -994,6 +997,8 @@ $godotSuites = @(
     @{ Name = "test_story_marks"; Script = "res://tests/stories/test_story_marks.gd" },
     # Cloud MQ: the meeting at the standing stones, twenty metres from the wolves' den: the pack leaves him alone till it is held (planted: it does not; about 3 min).
     @{ Name = "test_story_den"; Script = "res://tests/stories/test_story_den.gd" },
+    # Cloud MQ: the matters of the hamlets by the book: seven trades, five seeds, every end, 9 planted faults (about 4 min).
+    @{ Name = "test_hamlet_book"; Script = "res://tests/hamlets/test_hamlet_book.gd" },
     # Cloud MQ: a theme's words for the lines (data/themes/<theme>/stories): real keys, valid placeholders, full coverage, no fantasy words, 6 planted faults (seconds).
     @{ Name = "test_story_theme_words"; Script = "res://tests/stories/test_story_theme_words.gd" },
     # Cloud MQ, "the world draws him in": the rules of the town's quarrels (about 5 s), then in the walked valley: overheard, joined, saved, ended, a
@@ -1228,6 +1233,7 @@ $godotSuites = @(
     @{ Name = "test_settlement_start"; Script = "res://world/settlement/tests/test_settlement_start.gd" },
     @{ Name = "test_settlement_people"; Script = "res://world/settlement/tests/test_settlement_people.gd" },
     @{ Name = "test_settlement_doors"; Script = "res://world/settlement/tests/test_settlement_doors.gd" },
+    @{ Name = "test_town_duties"; Script = "res://world/settlement/tests/test_town_duties.gd" },
     @{ Name = "test_settlement_actors"; Script = "res://world/settlement/tests/test_settlement_actors.gd" },
     @{ Name = "test_street_net"; Script = "res://world/settlement/tests/test_street_net.gd" },
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
@@ -1388,6 +1394,16 @@ $godotSuites = @(
     @{ Name = "test_n_away_markets"; Script = "res://scenes/valley/n/tests/test_n_away_markets.gd" }
     # lane N: a city's people by the hours of their houses, its market day, night and hard days, on the wide country's city (~1 min).
     @{ Name = "test_n_city_day"; Script = "res://scenes/valley/n/tests/test_n_city_day.gd" }
+    # lane N: no stall of the country is laid out and lit without its keeper behind it: five seeds, every place and hour (~2 min).
+    @{ Name = "test_n_stalls"; Script = "res://scenes/valley/n/tests/test_n_stalls.gd" }
+    # lane N: the near country's villages by the hour: fields, well, tavern, feast, sorrow, and where somebody is (~1 min).
+    @{ Name = "test_n_village_day"; Script = "res://scenes/valley/n/tests/test_n_village_day.gd" }
+    # lane N: a village by keys from New Journey: the stall kept and shut, the fields, the mark by the hour, F5 and F9 (~4 min).
+    @{ Name = "test_n_villages_e2e"; Script = "res://scenes/valley/n/tests/test_n_villages_e2e.gd" }
+    # lane N: the horse market: its days, prices and faults, and that nobody lives by it (~20 s).
+    @{ Name = "test_n_horse_market"; Script = "res://scenes/valley/n/tests/test_n_horse_market.gd" }
+    # lane N: a horse looked over, bought, ridden, saved and sold back on a town's market day, by keys (~5 min).
+    @{ Name = "test_n_horse_market_e2e"; Script = "res://scenes/valley/n/tests/test_n_horse_market_e2e.gd" }
     # lane N: a day in the far city by keys: baker, market guest, guild, court, changer, theatre, crier, fire, dearth, save (long, 5 GB).
     @{ Name = "test_n_city_e2e"; Script = "res://scenes/valley/n/tests/test_n_city_e2e.gd" }
     # lane N: a share in a cart: the rules, the Chronicle's caravan read right, the save, 120 days bounded on three worlds (~1 min).
@@ -1672,6 +1688,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_pages_after_load"; Script = "res://tests/saves/test_pages_after_load.gd" },
         @{ Name = "test_home_land"; Script = "res://tests/saves/test_home_land.gd" },
         @{ Name = "test_country_rim"; Script = "res://tests/saves/test_country_rim.gd" },
+        @{ Name = "test_country_kept"; Script = "res://tests/saves/test_country_kept.gd" },
         @{ Name = "test_region_switch"; Script = "res://tests/saves/test_region_switch.gd" },
         @{ Name = "test_region_switch_released"; Script = "res://tests/saves/test_region_switch_released.gd" },
         @{ Name = "test_owned_places"; Script = "res://tests/saves/test_owned_places.gd" },
@@ -1699,6 +1716,10 @@ if ($Profile -eq "full") {
         @{ Name = "test_town_crisis_unrest"; Script = "res://tests/townlife/test_town_crisis_unrest.gd" },
         # Cloud Y (G128): the same unrest, found on walking into the town: opened once, told by the first townsman, lived to its end (~20 min).
         @{ Name = "test_place_troubles_journey"; Script = "res://tests/wild/test_place_troubles_journey.gd" },
+        # Cloud MQ (QA AUDIT_9): what sends a newcomer out: the road's last word, the board, the goal line, a small errand (about 15 min).
+        @{ Name = "test_hamlet_board"; Script = "res://tests/hamlets/test_hamlet_board.gd" },
+        # Cloud MQ: one hamlet's matter lived by keys from New Journey to a week after its end (about 20 min).
+        @{ Name = "test_hamlet_play"; Script = "res://tests/hamlets/test_hamlet_play.gd" },
         @{ Name = "test_place_troubles_journey_2"; Script = "res://tests/wild/test_place_troubles_journey_2.gd" },
         @{ Name = "test_town_crisis_over"; Script = "res://tests/townlife/test_town_crisis_over.gd" },
         @{ Name = "test_quickload_lets_go"; Script = "res://tests/townlife/test_quickload_lets_go.gd" },

@@ -1,6 +1,8 @@
 extends RefCounted
 ## The goal line of a man with nothing in hand (QA audit 9: it sent him to the board by the market cross while he stood in
-## Evebrook, 600 m from it). It knows where he is, and no more than he can know:
+## Evebrook, 600 m from it). It knows where he is, and no more than he can know. The villages' own matters speak first
+## (ValleyHamlets.free_goal, cloud MQ: the village the guided road and the board named to him, the matter of the one he is in);
+## where they say nothing:
 ##   in a town of the country   whoever is looking for help there, when he has been told of it (TownMatter.heard, or the next one of the
 ##                              matter he has begun); else the house where one asks for work: its tavern, inn, hall. Only houses
 ##                              that are open now; when none is, that the town is shut till morning
@@ -15,11 +17,14 @@ const ASK_AT: Array[String] = ["tavern", "inn", "market_hall", "general_shop", "
 const LOOK := 6                     # so many of the nearest towns are gone through
 const HOME := "home"
 
-static var fault := ""              # tests only: "nowhere" = he is always told of home
+static var fault := ""              # tests only: "nowhere" = he is always told of home; "no_villages" = the villages' matters are silent
 
 
 static func read(lv: Node) -> Dictionary:
 	var home := {"words": ScreenWords.w("hud.goal.free"), "at": Vector3.INF, "sid": HOME}
+	var told := ValleyHamlets.free_goal(lv) if fault == "" else ""
+	if told != "":
+		return {"words": told, "at": ValleyHamlets.free_point(lv, told), "sid": "village"}
 	var life := ValleyLife.of(lv)
 	var tl := (life.provider("townlife") if life != null else null) as TownLife
 	var pa: Variant = lv.get(&"player_actor")

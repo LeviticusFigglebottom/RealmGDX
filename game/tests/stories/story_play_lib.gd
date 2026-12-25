@@ -793,7 +793,7 @@ var alongs := 0                                       # how often he went along 
 var came_days := {}                                    # day -> which systems came to him of themselves (noted at every step)
 
 
-## The open card's subtitle names the line ("The War - act 2"); a lead's card too.
+## The open card's subtitle names the line; a lead's card too.
 func card_line_title() -> String:
 	return String(card_spec().get("subtitle", ""))
 

@@ -3,6 +3,8 @@ extends SceneTree
 ##   GL1  every goal of the data (the lines' meetings, in both themes' words; every quest's objective) ends with a sentence's end
 ##        and is no longer than the plate holds; planted: the old cut at 96 letters is found
 ##        a story's line keeps the one he is to meet and the place; what else of the data loses a sentence is listed
+##   GL0  the villages' own matters speak first (ValleyHamlets.free_goal): the line and the compass are theirs wherever they say
+##        something; GL2 to GL6 are for where they say nothing (fault "no_villages")
 ##   GL2  at home the line is home's own
 ##   GL3  in a town of the country it names that town and a house that stands there, and the compass points at that house
 ##   GL4  on the road, nearer to another town than to home, it names a town that wants somebody, and which way it lies
@@ -146,10 +148,18 @@ func _run() -> void:
 	var o := v.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	o.choose("skip")
 	await D.frames(30)
-	await _stand(v, D, Vector2(8, 12))
-	_gate("GL2", String(FreeGoal.read(v)["words"]) == free and fh.goal() == free, "at home: home's own line", fh.goal())
 	var rows: Array = tl.towns(v).filter(func(e: Dictionary) -> bool: return bool((e["town"] as Dictionary).get("own_people", false)) and (e["town"]["centre"] as Vector2).length() > 300.0)
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["town"]["centre"] as Vector2).length() < (b["town"]["centre"] as Vector2).length())
+	var first: Vector2 = rows[0]["town"]["centre"]
+	for at: Vector2 in [Vector2(8, 12), first * 0.6, first]:
+		await _stand(v, D, at)
+		var said := ValleyHamlets.free_goal(v)
+		var cap := int((ValleyFirstHour.rules()["goal"] as Dictionary)["max_chars"])
+		_gate("GL0", said != "" and fh.goal() == ValleyFirstHour.whole(said, cap) and v.hud.goal_text() == fh.goal(), "at %s the villages' own words stand" % at.round(), [said, v.hud.goal_text()])
+		_gate("GL0", v.hud.goal_point.is_equal_approx(ValleyHamlets.free_point(v, said)) or not v.hud.goal_point.is_finite() and not ValleyHamlets.free_point(v, said).is_finite(), "and the compass is theirs", [v.hud.goal_point, ValleyHamlets.free_point(v, said)])
+	FreeGoal.fault = "no_villages"
+	await _stand(v, D, Vector2(8, 12))
+	_gate("GL2", String(FreeGoal.read(v)["words"]) == free and fh.goal() == free, "at home: home's own line", fh.goal())
 	_gate("GL3", rows.size() >= 3, "the country has towns", rows.size())
 	for e: Dictionary in rows.slice(0, 2):
 		var t: Dictionary = e["town"]
@@ -175,7 +185,7 @@ func _run() -> void:
 	await _night(v, tl, rows[0], fh)
 	FreeGoal.fault = "nowhere"
 	_gate("GL5", not fh.goal().contains(String(rows[0]["town"]["name"])), "planted: a line that knows only home is found out", fh.goal())
-	FreeGoal.fault = ""
+	FreeGoal.fault = "no_villages"
 	await _stand(v, D, Vector2(8, 12))
 	_gate("GL6", fh.goal() == free and v.hud.goal_text() == free, "home again: home's line", v.hud.goal_text())
 	print("free_goal: %d checks, %d failed" % [checks, fails])

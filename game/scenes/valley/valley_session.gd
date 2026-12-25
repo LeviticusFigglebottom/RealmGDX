@@ -94,6 +94,7 @@ const GROUND_REV := VoxelTerrainField.NEWEST_REV
 var home_land_rev: int = GROUND_REV
 var ground_rev: int = GROUND_REV               # what a save writes
 var saved_ground_rev: int = GROUND_REV         # what the save this journey was loaded from said
+var saved_country_shape: int = RegionDesign.VERSION    # the shape of the country (RegionDesign.VERSION) that save was made on
 var plants_rev: int = KeptPlaces.REV           # whose plants he has walked among (a save without the number: older ones)
 var kept_places: Array[Vector3] = []           # [x, z, radius]: no plant takes root here in this journey (KeptPlaces)
 var jump_in_year: int = 2
@@ -768,6 +769,7 @@ func _register_session_subsystems() -> void:
 	StoryEngine.register(self)  # cloud MQ: the great stories, shared marks and per-slot runs (LAIR, stories)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
+	HamletBook.register(self)  # cloud MQ: what is going on in the hamlets of the near country, per slot (PLYR, hamlets)
 	PleaBook.register(self)  # cloud MQ: what people ask of him and how he ended it, per slot (PLYR, pleas)
 	OnwardLog.register(self)  # cloud Y: the threads of days two to four, per slot (PLYR, onward)
 	RoadLifeLog.register(self)  # cloud U: the road's people met, per slot (PLYR, road_life)
@@ -3258,6 +3260,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyHamletSave.begin_load(self)  # lane DG
 	RegionLay.begin_load(self)      # a save from before the country has no record, and must not inherit the running journey's
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
+	HamletBook.begin_load(self)  # cloud MQ, the same for the hamlets
 	PleaBook.begin_load(self)  # cloud MQ: a save from before the pleas keeps none of the journey being left
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
@@ -3446,6 +3449,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 
 	if not _valley_adapter.restored_shared:
 		saved_ground_rev = 0
+		saved_country_shape = RegionDesign.FIRST_KEPT
 		plants_rev = 0
 		kept_places = []
 		home_land_rev = 0
@@ -3982,6 +3986,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"home_land_rev": _session.home_land_rev,
 			RegionSwitch.KEY: _session.country_rev,
 			"ground_rev": _session.ground_rev,
+			"country_shape": RegionDesign.VERSION,
 			"plants_rev": _session.plants_rev,
 			"jump_in_year": _session.jump_in_year,
 			"active_settlement_id": _session.active_settlement_id,
@@ -4077,6 +4082,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.home_land = HomeLandT.known(String(vs.get("home_land", "")))
 		_session.lands_told = vs.has("home_land")
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
+		_session.saved_country_shape = int(vs.get("country_shape", RegionDesign.FIRST_KEPT))
 		_session.plants_rev = int(vs.get("plants_rev", 0))
 		_session.kept_places = KeptPlaces.from_save(vs.get("kept_places"))
 		_session.home_land_rev = int(vs.get("home_land_rev", _session.saved_ground_rev))
@@ -4259,7 +4265,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.pack_preset must be a Dictionary"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
-		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "country_rev", "ground_rev", "plants_rev", "jump_in_year", "active_settlement_id"]:
+		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "country_rev", "ground_rev", "country_shape", "plants_rev", "jump_in_year", "active_settlement_id"]:
 			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
 				return "TRVL.%s must be numeric" % nk
 		var st: Variant = vs.get("structure_states", {})

@@ -26,6 +26,14 @@ func _solid(ce: Vector3, size: Vector3, yaw := 0.0) -> void:
 	solids.append([ce.rotated(Vector3.UP, turn_y) + org, size, yaw + turn_y])
 
 
+## The ground under a piece that was put somewhere and turned (`_put`), in that piece's own axes: how high it lies over the piece's place.
+func gy(x: float, z: float) -> float:
+	if org == Vector3.ZERO and turn_y == 0.0:
+		return super.gy(x, z)
+	var q := Vector3(x, 0, z).rotated(Vector3.UP, turn_y) + org
+	return super.gy(q.x, q.z) - org.y
+
+
 ## What nobody makes out from a hundred metres is grown as ever, so that chance falls the same way after it, and left out:
 ## `_mark` before it, `_cut` after.
 func _mark() -> Vector3i:
@@ -181,7 +189,7 @@ func mouth(at_p: Vector3, yaw: float, w: float, h: float, role: String, rim := 0
 
 ## A hill of clay: `prof` = [radius, height] from the foot up, `flutes` buttresses round it as deep as `cut` of its radius,
 ## fading upward; leans by `lean` at its top.
-func clay(o: Vector3, prof: PackedVector2Array, flutes: int, cut: float, lean: Vector2, role: String, sides := 26, tone := 1.0) -> void:
+func clay(o: Vector3, prof: PackedVector2Array, flutes: int, cut: float, lean: Vector2, role: String, sides := 26, tone := 1.0, flat := 1.0) -> void:
 	if lod != NEAR:
 		sides = maxi(8, sides / 2)
 	var rings: Array = []
@@ -195,7 +203,7 @@ func clay(o: Vector3, prof: PackedVector2Array, flutes: int, cut: float, lean: V
 			var wave := cos((a + ph) * float(flutes) + sin(a * 2.0 + ph) * 0.8 + t * 1.3)
 			var k := 1.0 + cut * (1.0 - t * 0.55) * wave * (0.6 + 0.8 * VoxelVolume.hash3(int(a * 1.7), 3, sd + 7)) + (VoxelVolume.hash3(s, i, sd + 21) - 0.5) * 0.10
 			var y := prof[i].y * (1.0 + (VoxelVolume.hash3(s, i + 9, sd + 22) - 0.5) * 0.05 * minf(1.0, float(i)))
-			ring.append(o + Vector3(cos(a) * prof[i].x * k + lean.x * t * t, y, sin(a) * prof[i].x * k + lean.y * t * t))
+			ring.append(o + Vector3(cos(a) * prof[i].x * k + lean.x * t * t, y, sin(a) * prof[i].x * k * flat + lean.y * t * t))
 		rings.append(ring)
 	for i in prof.size() - 1:
 		var lo: PackedVector3Array = rings[i]
@@ -223,8 +231,17 @@ func clay(o: Vector3, prof: PackedVector2Array, flutes: int, cut: float, lean: V
 ## The land's own shade where the place lies (role `land`, told by whoever grows it), else its grass.
 func _land_c(x: float, z: float, h: float, k := 1.0) -> Color:
 	if state.has("tint"):
-		return ((state["tint"] as Callable).call(x, z) as Color) * k
+		var q := Vector3(x, 0, z).rotated(Vector3.UP, turn_y) + org
+		return ((state["tint"] as Callable).call(q.x, q.z) as Color) * k
 	return col("land" if has("land") else "grass", h, k)
+
+
+## Turf on a lump of earth is the ground's where it lies.
+func mass(ce: Vector3, rad: Vector3, role: String, rough: float, tone := 1.0, sway := 0.0, open := 0.9, kind := LEAF, cut := -1.0, cap_role := "", cap_t := 2.0) -> void:
+	if state.has("tint") and (role == "land" or cap_role == "land"):
+		var here := _land_c(ce.x, ce.z, 0.5)
+		set_groups({"land": [here, here, here, here]})
+	super.mass(ce, rad, role, rough, tone, sway, open, kind, cut, cap_role, cap_t)
 
 
 ## Ground worn or laid bare: its rim wanders in and out in bays, the bare shade gives way to the land's own over the last third, and
