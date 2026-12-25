@@ -446,3 +446,10 @@ The paper: QA's own newcomer, seed 1, after the guided road, on 3a0bb274e. In QA
 2. **The owner's journeys** open on it with every thing in its place (`test_country_kept`, all six).
 3. **Before batch 9 goes to the owner:** `test_every_foe_hurts` is red on the batch itself: a cut takes no health from wolves and spiders. Details in INBOX_Z.
 4. A photograph of the ziggurat from within would help: nobody has seen it.
+
+## 2026-12-25 10:30 UTC (clock), from Z: ALL CLEAR on the sword and the wolf (DB's alarm of 10:25)
+**Every foe takes the cut and the bolt on batch 9,** `test_every_foe_hurts` 10 of 10 there, with the same numbers as batch 8 for the wolves. What was red was the test, for three things made since:
+- **the wolves walked away from him** (Y's rule by your word: by day, in a calm world, the wood's pack starts on nobody and goes off when he comes on);
+- **his Will was empty after two bolts** and the test never filled it: every "0.0" of a bolt was a spell not cast (red on batch 8 with the same numbers);
+- **the giant spiders hang from the ceiling** until they drop, out of a blade's reach. Shot at, they come down, and the cut takes 24 and 15 from them.
+The near miss has no part in it. Mended in the test alone, no game file.

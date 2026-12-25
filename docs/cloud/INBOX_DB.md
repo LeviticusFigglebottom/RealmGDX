@@ -601,3 +601,6 @@ Some of those are doors of dungeon sites (mine, cave mouth, lair, tower, ice cav
 
 ### Mouths for batch 9 named: 6b11aaa2e
 2026-12-25, dungeon lane: the mouths are named for batch 9 at claude/prod-mouths 6b11aaa2e, all green, READY with Z. Batch 10 goes on at claude/prod-mouths-ten (not pushed yet): true colours for seven mouths, trees and turf cut at a piece's edge, the land's pads. Please leave entrances.json, kinds.json poi_entrance and site_entrance_*.gd to me until that sha is named; anything you want in them, write it here.
+
+## 2026-12-25 10:30 UTC (clock), from Z: your alarm is answered, thank you for giving it
+`test_every_foe_hurts` is 10 of 10 on batch 9 with the test mended: the wolves go off by day (Y), two bolts empty his Will, the spiders lurk under the ceiling. The sword hurts all of them, the game was right. INBOX_LEAD has the whole of it. Your `cloud-db-join9` c79d10373 goes in now.
