@@ -35,6 +35,8 @@ var overlay: Dictionary = {}       # bone -> Euler radians laid over the pose wh
 var _lunge_dir := Vector3.ZERO
 var _was_at := Vector3.INF         # where the last step left it: the legs play how it really moved, sideways and back too
 var _went := Vector3.ZERO
+var _pose_owed := 0.0              # seconds since the last pose (_pose_due)
+var _in_eye := true
 
 
 func _init() -> void:
@@ -205,12 +207,34 @@ func encounter_tick(dt: float) -> Vector3:
 		if rests_arms:
 			_put_away(dt)
 		_aim_along(dt)
-		_pose(anim.evaluate(dt))
+		_pose_owed += dt
+		if _pose_due():
+			_pose(anim.evaluate(_pose_owed))
+			_pose_owed = 0.0
 	_was_at = global_position
 	if downed_t >= 0.0:
 		downed_t += dt
 	_combat(dt)
 	return step
+
+
+## Somebody with nobody to strike is posed as often as anybody else who stands in a square (ValleyResidents.pose_step): seldomer from afar, and
+## hardly where no eye is; whoever comes into the picture is posed in that same frame. In a fight, and while arms are put away or
+## drawn, every step has its pose. The captains and drill masters of the square were posed in full however far off (25 December).
+func _pose_due() -> bool:
+	var seen_was := _in_eye
+	_in_eye = true
+	if fsm.state != ActionFSM.State.IDLE or not targets.is_empty() or is_down() or anim.reach_t >= 0.0 or not is_inside_tree():
+		return true
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return true
+	var to := global_position + Vector3.UP - cam.global_position
+	var far := to.length()
+	_in_eye = far < 4.0 or to.dot(-cam.global_basis.z) > 0.2 * far
+	if _in_eye and not seen_was:
+		return true
+	return _pose_owed >= (ValleyResidents.pose_step(far, anim.speed > 0.0) if _in_eye else ValleyResidents.OVERLOOKED_S)
 
 
 ## A shield bash and a kick are the same FSM swing with the limb that strikes posed over the clip.

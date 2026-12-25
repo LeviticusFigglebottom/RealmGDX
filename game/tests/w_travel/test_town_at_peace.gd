@@ -8,6 +8,7 @@ extends "res://tests/w_travel/test_w_court_live.gd"
 ##   T5  a companion taken on keeps it put away beside a player at peace, draws when the player is on guard
 ##   T6  from the word to strike to the blade's stroke it is not one tick longer from the scabbard than from the hand
 ##   T7  a band told to hold keeps its arms put away while nobody is about, and draws when a foe is up near it
+##   T8  at peace he is posed as often as the eye can see it (far: seldomer; behind it: hardly), in a fight at every step
 ##   godot --headless --path game --script res://tests/w_travel/test_town_at_peace.gd
 
 const TOWN_M := 70.0
@@ -126,6 +127,30 @@ func _look(v: LivingValley) -> void:
 			one.encounter_tick(DT)
 	_gate("T6", ticks["hand"][0] == ticks["scabbard"][0] and int(ticks["hand"][0]) < 200 and ticks["hand"][1] and not ticks["scabbard"][1] and ticks["scabbard"][2],
 		"the stroke falls as soon from the scabbard as from the hand", str(ticks))
+
+	# How often he is posed, by who sees him: [metres before the eye (- behind it), a foe before him].
+	one.at_peace(true)
+	for i in 120:
+		one.encounter_tick(DT)
+	var cam := one.get_viewport().get_camera_3d()
+	var home := one.global_position
+	var poses := {}
+	for how: Array in [["near", 8.0, false], ["far", 50.0, false], ["behind", -50.0, false], ["far, a foe up", 50.0, true], ["turned to", 50.0, false]]:
+		one.place(cam.global_position - cam.global_basis.z * float(how[1]) + Vector3.DOWN, 0.0)
+		one.targets = [v.player_actor] if how[2] else []
+		var n := 0
+		for i in (1 if how[0] == "turned to" else 60):
+			one.encounter_tick(DT)
+			n += int(one._pose_owed == 0.0)
+		poses[how[0]] = n
+		if how[0] == "far, a foe up":                    # ... and out of sight again before the eye turns to him
+			one.targets = []
+			one.place(cam.global_position + cam.global_basis.z * 50.0 + Vector3.DOWN, 0.0)
+			one.encounter_tick(DT)
+			one.encounter_tick(DT)
+	one.place(home, one.rotation.y)
+	_gate("T8", cam != null and poses["near"] == 60 and int(poses["far"]) in range(15, 31) and int(poses["behind"]) in range(2, 8) and poses["far, a foe up"] == 60 and poses["turned to"] == 1,
+		"at peace he is posed as often as he is seen, in a fight every step, and at once when the eye turns to him", str(poses))
 
 	var act := master["actor"] as EncounterActor
 	enc.set_duelist_present(false)              # he comes to his post anew, whatever the hour of this journey
