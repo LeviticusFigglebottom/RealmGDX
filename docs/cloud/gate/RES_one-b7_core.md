@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 239 to go**, GT7, 2026-12-25 08:07 UTC. claude/cloud-z-batch9 **63154ca6c** since 06:33 UTC, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 238 to go**, GT7, 2026-12-25 08:09 UTC. claude/cloud-z-batch9 **63154ca6c** since 06:33 UTC, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **44 green, 27 red.** SCRIPT ERROR lines: 27. Orphan or leak lines: 48 suites.
+- **45 green, 27 red.** SCRIPT ERROR lines: 27. Orphan or leak lines: 49 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` was red once on batch 7 (the first house at (258, 30, -376) did not go up whole, all else followed) and green the second time: 1 of 2, not a steady fault. `test_dg_hold_e2e` is red on batch 7, green on DG's own trees;** hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). It runs again alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -269,3 +269,4 @@
 | test_life_curfew | 63154ca6c | pass | 492 | 4.6 | yes |
 | test_life_lock_purse | 63154ca6c | pass | 385 | 4.6 | yes |
 | test_life_stealth | 63154ca6c | pass | 358 | 4.6 | yes |
+| test_life_permadeath | 63154ca6c | pass | 1026 | 5.6 | yes |
