@@ -167,3 +167,4 @@ TEST living_den FAIL (13 checks, 2 failed)
 - **test_living_den is not the switch's: the same two rows, the same numbers, with REALM_REGION=0.**
 - test_places_voice is green with REALM_REGION=0: the gap of the three lands is the switch's. test_world_audio_bridge: all 85 rows passed, then the game stood 19 minutes at its end, after some 560 lines 'Resource file not found:' with an empty name, and did not exit; it passes and exits on other trees in half a minute. The 1 under SCRIPT ERROR at test_pack_story_play is its own row 'P7 0 SCRIPT ERROR'. test_journey_continuity: JC15, F7 back to the valley does not keep the Chronicle's hash; with REALM_REGION=0 next.
 - **test_journey_continuity is not the switch's: JC15 red with REALM_REGION=0 too, with the same two hashes.**
+- test_ai_round_three: only the time row is red (the director's tick p95 9.6 ms, 4 allowed, two games beside on a slow box). It runs once more alone.
