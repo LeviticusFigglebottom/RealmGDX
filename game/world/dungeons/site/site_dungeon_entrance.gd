@@ -433,6 +433,8 @@ class _B:
 		for z in range(maxi(z0, 0), Dz):
 			for x in range(cx - w - 3, cx + w + 3):
 				var edge := absi(x - cx) - w + int(nz(x, z, 6.0, 2) * 6.0) - 2
+				if look >= 2 and h01(x, 7, z) < maxf(float(edge + 5) / 6.0, float(z - Dz + 20) / 20.0):
+					continue                   # (the later look: it thins out to its sides and before the edge, and is no rug)
 				if edge <= 0 and vol.get_column_top(x, z) == G - 1:
 					vol.set_voxel(x, G - 1, z, pal.ppick(g, x, G - 1, z))
 

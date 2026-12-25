@@ -567,10 +567,10 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 	y = snappedf(y, 0.25)
 	var apron := maxf(3.0, (hi - lo) * 0.75)
 	var pads := PackedFloat64Array()
-	# From MOUTHS_LIE on the walk is graded like a street and the forecourt is trodden ground: neither ends in a block.
+	# From MOUTHS_LIE on the walk and the forecourt are a path trodden into the land: graded, and neither ends in a block. (The
+	# forecourt soft alone sank with the land round it, by up to 0.2 m, and the sill behind it was a step too high for him.)
 	var lie := design.country_rev >= MOUTHS_LIE
-	var trod := float(F.Mat.DIRT) + (RegionPageField.SOFT if lie else 0.0)
-	var way := float(F.Mat.DIRT) + (RegionPageField.WAY if lie else 0.0)
+	var way := float(F.Mat.DIRT) + (RegionPageField.WAY + RegionPageField.SOFT if lie else 0.0)
 	if not near.is_empty():
 		cost += absf(float(near[1]) - MOUTH_WALK_M) * 0.8 + maxf(absf(y - bed) - gap * TRACK_GRADE, 0.0) * 8.0
 		var steps := int(ceil(gap))
@@ -580,7 +580,7 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 			walk.append(q)
 			pads.append_array(PackedFloat64Array([q.x, q.y, TRACK_R, lerpf(y, bed, t) if lie else snappedf(lerpf(y, bed, t), 0.25), way, 0.0, 0.0, TRACK_APRON]))
 	pads.append_array(PackedFloat64Array([c.x, c.y, 0.0, y, -1.0, half.x, half.y, apron,
-		mouth.x, mouth.y, fm * 0.6, y, trod, 0.0, 0.0, maxf(2.0, apron * 0.75)]))
+		mouth.x, mouth.y, fm * 0.6, y, way, 0.0, 0.0, maxf(2.0, apron * 0.75)]))
 	if (piece.get("dug", Rect2()) as Rect2).has_area():       # under its stair the land is cut away: the piece brings its own earth
 		var dg: Rect2 = piece["dug"]
 		var dm := c + SitePlan.turn(rot, dg.get_center())

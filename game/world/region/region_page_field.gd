@@ -434,12 +434,14 @@ static func is_way(pads: PackedFloat64Array, p: int) -> bool:
 
 ## A pad laid soft (its material number and a fifth, SOFT) is trodden ground, no floor: its cells lie on the bend like the land
 ## round them, so its edge runs out into the land instead of standing as a quarter-metre block. A level pad stays level.
+## Both at once (WAY + SOFT) is a path trodden into the land: graded inside, and its outer half metre, which a street keeps as a
+## level kerb, lies on the bend.
 const SOFT := 0.2
 
 
 static func is_soft(pads: PackedFloat64Array, p: int) -> bool:
 	var part := pads[p + 4] - floorf(pads[p + 4])
-	return pads[p + 4] >= 0.0 and part > 0.1 and part <= 0.25
+	return pads[p + 4] >= 0.0 and ((part > 0.1 and part <= 0.25) or part > 0.6)
 
 
 ## The cells whose uppermost pad is a soft one get the flag of natural ground, by the material they show.

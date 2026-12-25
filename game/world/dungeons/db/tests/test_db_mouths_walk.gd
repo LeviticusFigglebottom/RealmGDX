@@ -7,7 +7,8 @@ extends SceneTree
 ##   MW5  no rise or drop of the way is higher than he walks up by himself (SiteMouths.steps), one piece of every kind, band and variant
 ##   MW6  every material a recipe names is there: one that no palette has comes out as plain stone, and nothing else tells
 ##   MW3  planted: land left uncut over a stair, a wall across the way and a piece without its sills are told
-## godot --headless --fixed-fps 60 --path game --script res://world/dungeons/db/tests/test_db_mouths_walk.gd [-- ids=mine_adit,... n=2 say=1]
+## godot --headless --fixed-fps 60 --path game --script res://world/dungeons/db/tests/test_db_mouths_walk.gd [-- ids=mine_adit,... n=2 look=2 say=1]
+## look=1 the fronts of the journeys of before, look=2 the later ones (those recipes that have one); both when none is said.
 ## (After Y's test_place_bodies_walk.)
 
 const CASES := [["hold", 1], ["delve", 3], ["den", 1], ["deep_delve", 6]]
@@ -21,6 +22,7 @@ var fails := 0
 var P: PlayerController
 var A: RigActor
 var say := false
+static var look := 1
 
 
 func _initialize() -> void:
@@ -42,6 +44,7 @@ func _run() -> void:
 	say = a.has("say")
 	var only := String(a.get("ids", "")).split(",", false)
 	var n := int(a.get("n", 2))
+	var looks: Array = [1, 2] if not a.has("look") else [int(a.look)]
 	var land := Node3D.new()
 	root.add_child(land)
 	var mat := StandardMaterial3D.new()
@@ -54,12 +57,16 @@ func _run() -> void:
 		var eid := String(eids[i])
 		if not only.is_empty() and not only.has(eid):
 			continue
-		for j in n:
+		for jl in n * looks.size():
+			var j := jl % n
+			look = looks[jl / n]
+			if look > 1 and not (SiteDungeonEntrance.data().entrances[eid] as Dictionary).has("later"):
+				continue
 			var c: Array = CASES[(i + j) % CASES.size()]
 			var piece := _piece(eid, String(c[0]), int(c[1]), j)
 			var stood := await _stand(piece)
 			var why := await _walk(piece)
-			_ok(why == "", "MW %s %s %d: down to its door and out again" % [eid, c[0], c[1]], why)
+			_ok(why == "", "MW %s %s %d: down to its door and out again" % [eid, c[0], c[1]] + (", the later look" if look > 1 else ""), why)
 			_ok(why != "" or held <= int(HELD_S * 60.0), "MW4 %s %s %d: never held up" % [eid, c[0], c[1]], "%.1f s at %s" % [held / 60.0, held_at.snappedf(0.01)])
 			if kept.is_empty() and float((piece.door as Vector3).y) < -1.5 and why == "":
 				kept = piece
@@ -68,7 +75,11 @@ func _run() -> void:
 	var high: Array = []
 	var proud := 0
 	var lost := {}
-	for eid: String in eids:
+	for lk in eids.size() * looks.size():
+		var eid := String(eids[lk % eids.size()])
+		look = looks[lk / eids.size()]
+		if look > 1 and not (SiteDungeonEntrance.data().entrances[eid] as Dictionary).has("later"):
+			continue
 		if not only.is_empty() and not only.has(eid):
 			continue
 		for c: Array in CASES:
@@ -81,6 +92,7 @@ func _run() -> void:
 				SiteMouths.lay_sills(b, dug)
 				for st: Array in SiteMouths.steps(b, dug):
 					high.append("%s %s %d/%d %s" % [eid, c[0], c[1], j, st])
+	look = looks[0]
 	_ok(high.is_empty(), "MW5 every step of a way in is one he walks up (%d were higher before their sills)" % proud, "%d: %s" % [high.size(), high.slice(0, 6)])
 	_ok(lost.is_empty(), "MW6 every material of every mouth is there", str(lost.keys()))
 	var bare_rec: Dictionary = SiteDungeonEntrance.data().duplicate(true)
@@ -102,7 +114,7 @@ func _run() -> void:
 static func _piece(eid: String, band: String, tier: int, j: int) -> Dictionary:
 	# the site's seed that gives variant j: the table's own rule
 	for s in range(1, 200):
-		var p := SiteMouths.piece({"seed": s}, {"entrance": eid, "size": band, "tier": tier, "family": ["temperate", "cold", "arid"][j % 3], "culture": ["", "imperial"][j % 2]})
+		var p := SiteMouths.piece({"seed": s}, {"entrance": eid, "size": band, "tier": tier, "family": ["temperate", "cold", "arid"][j % 3], "culture": ["", "imperial"][j % 2]}, look)
 		if not p.is_empty() and int(p.seed) == SiteMouths.seed_of(eid, band, tier, j % SiteMouths.KS):
 			return p
 	return {}
