@@ -197,7 +197,6 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 	return out
 
 
-<<<<<<< HEAD
 ## Cloud W: does the nearest other settlement of the world answer to another realm?
 static func _at_border(d: Dictionary, world: Array) -> bool:
 	var best := 0
@@ -211,7 +210,8 @@ static func _at_border(d: Dictionary, world: Array) -> bool:
 				best = q
 				other = o
 	return int(d.get("owner", 0)) != 0 and int(other.get("owner", 0)) != 0 and int(d["owner"]) != int(other["owner"])
-=======
+
+
 static var _cultures := {}                      # chronicle, settlement and its name -> its people's number
 static var _cultures_mutex := Mutex.new()
 
@@ -236,7 +236,6 @@ static func _culture_of(chronicle: Object, row: Dictionary) -> int:
 	_cultures[key] = ci
 	_cultures_mutex.unlock()
 	return ci
->>>>>>> origin/claude/cloud-z-batch10
 
 
 ## What RegionPager.prepare hands the design for a journey: {facts, knobs}.
