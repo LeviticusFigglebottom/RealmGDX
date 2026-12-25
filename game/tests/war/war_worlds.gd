@@ -104,6 +104,16 @@ static func plotted(ch: Object, row: Dictionary, days := 14) -> bool:
 	return int((ch.call(&"plot_state", me) as Dictionary).get("plot", 0)) == plot
 
 
+## The same, with at least four sworn to it: the blow has a fair chance.
+static func plotted_well(ch: Object, row: Dictionary) -> bool:
+	if not plotted(ch, row):
+		return false
+	for p: Dictionary in ch.call(&"players"):
+		if int(p.get("slot", -1)) == 0:
+			return int((ch.call(&"plot_state", int(p.get("person", 0))) as Dictionary).get("members", 0)) >= 4
+	return false
+
+
 ## SETUP (S27): every other living realm makes war on the realm of town `sid`, the hosts of its enemies count `men`, and `ch` runs until
 ## one of them lies before the town (at most `days`). The days it took, -1 when none came.
 static func besiege(ch: Object, sid: int, men: int, days := 70, by_small := false) -> int:

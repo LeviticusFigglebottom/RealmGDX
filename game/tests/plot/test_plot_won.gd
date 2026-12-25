@@ -1,7 +1,7 @@
 extends "res://tests/plot/test_plot_join.gd"
 ## Cloud U plot (docs/cloud/u/PLOT.md): the plot a player joined takes the seat, and somebody brings the new ruler's thanks. The Old Empire,
-## seed 4: five are sworn and none of them is found out in a week (measured over 40 worlds; most have no plot against a newcomer's
-## ruler at all). From New Journey, by keys, without the plots page (test_plot_join's steps). The blow has a chance, not a promise: if it
+## the first world where at least four are sworn and none of them is found out in two weeks (WarWorlds.plotted_well; most have no plot
+## against a newcomer's ruler at all). From New Journey, by keys, without the plots page (test_plot_join's steps). The blow has a chance, not a promise: if it
 ## fails he takes up his save by the stone again (F9) and has them wait an hour longer, up to TRIES times: another hour, another throw.
 ## Run: godot --headless --path game --script res://tests/plot/test_plot_won.gd
 
@@ -11,7 +11,7 @@ const TRIES := 4
 
 func _run() -> void:
 	print("== a plot that takes the seat ==")
-	await _journey(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 4)
+	await _journey(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else WW.town_where("", "sandbox", WW.plotted_well, 26))
 	_ok("END", "the seat was taken", _way_it_went == "won", _way_it_went)
 	print("plot_won: %d/%d checks pass" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 or _checks == 0 else 0)
