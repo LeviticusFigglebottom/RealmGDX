@@ -74,6 +74,8 @@ static func _do(e: Dictionary, b: Dictionary, rows: Array, i: int, nth: int, way
 				e["shown"] = false
 			elif gone > 0.0:
 				_on(e, way, gone, false)
+		"circle":
+			_circle(e, b, rows, i, nth, hour, hour_s, t)
 		"round":
 			_worker(e, b, rows, i, nth, ways, hour, hour_s, pace)
 		"back":
@@ -82,11 +84,35 @@ static func _do(e: Dictionary, b: Dictionary, rows: Array, i: int, nth: int, way
 			e["clip"] = String(what)
 
 
+## A bird over the place (`round` of its entry: the middle of its ring and how wide that is): it rises from its perch when the hour
+## comes, wheels on the wind, and is down on the perch again when the hour is over.
+const RISE_S := 16.0
+const WING_MPS := 3.4
+
+static func _circle(e: Dictionary, b: Dictionary, rows: Array, i: int, nth: int, hour: float, hour_s: float, t: float) -> void:
+	if not b.has("round"):
+		return
+	var to := float((rows[i + 1] as Array)[0]) if i + 1 < rows.size() else 24.0
+	var up := (hour - float((rows[i] as Array)[0])) * hour_s - 4.0 * float(nth)
+	var down := (to - hour) * hour_s - 4.0 * float(nth)
+	var k := smoothstep(0.0, RISE_S, minf(up, down))
+	if k <= 0.0:
+		e["clip"] = "perch"
+		return
+	var mid: Vector3 = (b["round"] as Array)[0]
+	var wide := float((b["round"] as Array)[1])
+	var turn := t * WING_MPS / wide + 2.1 * float(nth)
+	var ring := mid + Vector3(cos(turn) * wide, 0.8 * sin(turn * 0.5 + float(nth)), sin(turn) * wide * 0.8)
+	e["at"] = (b["at"] as Vector3).lerp(ring, k)
+	e["yaw"] = atan2(-sin(turn), cos(turn) * 0.8)
+	e["clip"] = "fly" if k < 0.95 or posmod(int(t / 3.0) + nth, 4) == 0 else "glide"
+
+
 ## Taken fright `secs` ago: he runs for the nearest end of a way, and is gone beyond it.
 const RUN_MPS := 5.2
 
 static func run_off(e: Dictionary, ways: Array, secs: float) -> void:
-	if not bool(e["shown"]) or ways.is_empty() or secs <= 0.0:
+	if not bool(e["shown"]) or ways.is_empty() or secs <= 0.0 or String(e["clip"]) in ["fly", "glide", "perch", "peck"]:      # a bird does not care
 		return
 	var at: Vector3 = e["at"]
 	var best := 0

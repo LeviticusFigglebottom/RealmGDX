@@ -64,6 +64,11 @@ static func has_body(kind: String) -> bool:
 	return rows().has(kind)
 
 
+## Does this place (a row of a plan) have one? An old place of a journey from before there were bodies may have none (ValleyPlaces.leave_bare).
+static func stands(r: Dictionary) -> bool:
+	return has_body(String(r["poi"])) and not bool(r.get("bare", false))
+
+
 static func row(kind: String) -> Dictionary:
 	return rows().get(kind, {})
 
@@ -152,6 +157,15 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 		return {"mid": gr["pos"], "yaw": float(gr["yaw"]), "y": float(gr["y"]), "fall": 0.0, "clear": true}
 	var spot := spot_of(kind)
 	var open := String(row(kind).get("lay", "level")) == "open"
+	var lay: Variant = r.get("lay")                              # written down with its place (ValleyPlaces): it lies so for good, its floor on the ground as it is
+	if lay is Dictionary and ((lay as Dictionary)["at"] as Vector3).is_equal_approx(at3):
+		var on: Vector2 = lay["mid"]
+		var hs2 := PackedFloat32Array()
+		for j2 in 5:
+			for i2 in 5:
+				var q2 := on + turn(Vector2((float(i2) * 0.5 - 1.0) * half.x, (float(j2) * 0.5 - 1.0) * half.y), float(lay["yaw"]))
+				hs2.append(t.height(q2.x, q2.y))
+		return {"mid": on, "yaw": float(lay["yaw"]), "y": t.height(on.x, on.y) if open else floor_of(hs2), "fall": float(lay["fall"]), "clear": bool(lay["clear"])}
 	var best := {}
 	var best_s := INF
 	for k in 16 * (1 + SHIFTS):                                  # no way it can face is clear: a few steps aside, still within its call

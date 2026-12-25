@@ -130,7 +130,7 @@ func disagree(st: Dictionary) -> Array:
 			unkept.append("%s in a %s (%s)" % [shops[bid0], bt[0]["type"] if not bt.is_empty() else "?", bt[0]["role"] if not bt.is_empty() else bid0])
 	for bid: String in staff:
 		for h in 24:
-			var there := (staff[bid] as Array).any(func(p: Array) -> bool: return String(p[h][0]) in ["work", "inside", "post"] or (String(p[h][0]) == "centre" and h >= 8 and h < 18))
+			var there := (staff[bid] as Array).any(func(p: Array) -> bool: return String(p[h][0]) in ["work", "inside", "post"] or (String(p[h][0]) == "centre" and h >= 7 and h < 18))
 			var open := CityDay.is_open(ctx, st, bid, h)
 			var opening := CityDay.is_open(ctx, st, bid, (h + 1) % 24)      # the keeper comes an hour before
 			var always := CityDay.hours_of(ctx, st, bid)

@@ -706,6 +706,9 @@ $godotSuites = @(
     @{ Name = "test_life_regard_station"; Script = "res://tests/life/test_life_regard_station.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
+    # Cloud X roles (docs/cloud/x/roles.md), the country on: the law by role in a village and a town; a house bought in each.
+    @{ Name = "test_life_law_country"; Script = "res://tests/life/test_life_law_country.gd" },
+    @{ Name = "test_life_home_country"; Script = "res://tests/life/test_life_home_country.gd" },
     # Cloud X night (docs/cloud/x/night.md): a curfew that is kept (word, coin, heels), a thief met in the dark; F5/F9; planted faults (about 8 min).
     @{ Name = "test_life_curfew"; Script = "res://tests/life/test_life_curfew.gd" },
     # Cloud X night: a thief reported, held, judged by the reeve, in the stocks and away from the stall, back after; F5/F9; planted faults (about 6 min).
@@ -819,15 +822,24 @@ $godotSuites = @(
     @{ Name = "test_war_preset_bound"; Script = "res://tests/war/test_war_preset_bound.gd" },
     @{ Name = "test_war_preset_old"; Script = "res://tests/war/test_war_preset_old.gd" },
     @{ Name = "test_siege_host"; Script = "res://tests/war/test_siege_host.gd" },
+    @{ Name = "test_siege_near"; Script = "res://tests/war/test_siege_near.gd" },
     @{ Name = "test_siege_town"; Script = "res://tests/war/test_siege_town.gd" },
     # Spec S27: who storms his own town with its besiegers is told so on the card, and a week, a save and a load later has lost standing, is
     # remembered and is wanted; the town fallen, only the law lets go. A planted fault for each part.
     # Cloud U: hours that pass at once take the sky's day with them (the road, the wild and the market's week read it).
     @{ Name = "test_days_pass"; Script = "res://tests/war/test_days_pass.gd" },
+    # Cloud U, the open country: the Chronicle's parties on its roads, the places war makes, and both met by keys (REALM_REGION=1 by the test).
+    @{ Name = "test_road_routes"; Script = "res://tests/roadlife/test_road_routes.gd" },
+    @{ Name = "test_country_rumours"; Script = "res://tests/rumours/test_country_rumours.gd" },
+    @{ Name = "test_country_parties"; Script = "res://tests/roadlife/test_country_parties.gd" },
+    @{ Name = "test_war_places"; Script = "res://tests/war/test_war_places.gd" },
+    @{ Name = "test_roadside_clear"; Script = "res://tests/wayside/test_roadside_clear.gd" },
+    @{ Name = "test_country_war"; Script = "res://tests/war/test_country_war.gd" },
     @{ Name = "test_siege_own_town"; Script = "res://tests/war/test_siege_own_town.gd" },
     @{ Name = "test_siege_own_town_faults"; Script = "res://tests/war/test_siege_own_town_faults.gd" },
     # Cloud U: Rule a Realm offers three crowns of the living world: the picker (5 seeds), the menu, a journey each.
     @{ Name = "test_three_crowns"; Script = "res://tests/war/test_three_crowns.gd" },
+    @{ Name = "test_crown_kept"; Script = "res://tests/war/test_crown_kept.gd" },
     # Cloud U enlist: the rules of serving in a realm's host and the slot's saved service (seconds); then war for one who
     # rules nothing from New Journey: the terms, the roll, the drum, the march, the line, pay, a rank; deserting, making good.
     @{ Name = "test_service_rules"; Script = "res://tests/war/test_service_rules.gd" },
@@ -1242,6 +1254,7 @@ $godotSuites = @(
     @{ Name = "test_settlement_start"; Script = "res://world/settlement/tests/test_settlement_start.gd" },
     @{ Name = "test_settlement_people"; Script = "res://world/settlement/tests/test_settlement_people.gd" },
     @{ Name = "test_settlement_doors"; Script = "res://world/settlement/tests/test_settlement_doors.gd" },
+    @{ Name = "test_town_duties"; Script = "res://world/settlement/tests/test_town_duties.gd" },
     @{ Name = "test_settlement_actors"; Script = "res://world/settlement/tests/test_settlement_actors.gd" },
     @{ Name = "test_street_net"; Script = "res://world/settlement/tests/test_street_net.gd" },
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
@@ -1402,6 +1415,16 @@ $godotSuites = @(
     @{ Name = "test_n_away_markets"; Script = "res://scenes/valley/n/tests/test_n_away_markets.gd" }
     # lane N: a city's people by the hours of their houses, its market day, night and hard days, on the wide country's city (~1 min).
     @{ Name = "test_n_city_day"; Script = "res://scenes/valley/n/tests/test_n_city_day.gd" }
+    # lane N: no stall of the country is laid out and lit without its keeper behind it: five seeds, every place and hour (~2 min).
+    @{ Name = "test_n_stalls"; Script = "res://scenes/valley/n/tests/test_n_stalls.gd" }
+    # lane N: the near country's villages by the hour: fields, well, tavern, feast, sorrow, and where somebody is (~1 min).
+    @{ Name = "test_n_village_day"; Script = "res://scenes/valley/n/tests/test_n_village_day.gd" }
+    # lane N: a village by keys from New Journey: the stall kept and shut, the fields, the mark by the hour, F5 and F9 (~4 min).
+    @{ Name = "test_n_villages_e2e"; Script = "res://scenes/valley/n/tests/test_n_villages_e2e.gd" }
+    # lane N: the horse market: its days, prices and faults, and that nobody lives by it (~20 s).
+    @{ Name = "test_n_horse_market"; Script = "res://scenes/valley/n/tests/test_n_horse_market.gd" }
+    # lane N: a horse looked over, bought, ridden, saved and sold back on a town's market day, by keys (~5 min).
+    @{ Name = "test_n_horse_market_e2e"; Script = "res://scenes/valley/n/tests/test_n_horse_market_e2e.gd" }
     # lane N: a day in the far city by keys: baker, market guest, guild, court, changer, theatre, crier, fire, dearth, save (long, 5 GB).
     @{ Name = "test_n_city_e2e"; Script = "res://scenes/valley/n/tests/test_n_city_e2e.gd" }
     # lane N: a share in a cart: the rules, the Chronicle's caravan read right, the save, 120 days bounded on three worlds (~1 min).
@@ -1686,6 +1709,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_pages_after_load"; Script = "res://tests/saves/test_pages_after_load.gd" },
         @{ Name = "test_home_land"; Script = "res://tests/saves/test_home_land.gd" },
         @{ Name = "test_country_rim"; Script = "res://tests/saves/test_country_rim.gd" },
+        @{ Name = "test_country_kept"; Script = "res://tests/saves/test_country_kept.gd" },
         @{ Name = "test_region_switch"; Script = "res://tests/saves/test_region_switch.gd" },
         @{ Name = "test_region_switch_released"; Script = "res://tests/saves/test_region_switch_released.gd" },
         @{ Name = "test_owned_places"; Script = "res://tests/saves/test_owned_places.gd" },
