@@ -483,3 +483,4 @@
 - heartbeat 2026-12-25 16:53 UTC (running: 1225_162730_z-b10-third_gt4 test_hamlet_board,1225_162730_z-b10-third_gt4 test_town_tables_live; 50 waiting)
 - 2026-12-25 17:03 UTC: to Z, FC and CT, batch 10 (303b539c): test_town_tables_live TL1/TL4 red with a found cause: town_evening.gd:226 raises who sits by the bench, TableSets.plan reads that height as the floor, so no mug stands in a country inn (figures in RES_1225_162730_z-b10-third_gt4). test_hamlet_board HO4b red once (noon, he is between two places); running once more.
 - heartbeat 2026-12-25 17:11 UTC (running: 1225_113039_sk-traces_gt4 test_wild_places_journey,1225_113039_sk-traces_gt4 test_dg_works_e2e; 46 waiting)
+- heartbeat 2026-12-25 17:29 UTC (running: 1225_113039_sk-traces_gt4 test_pad_first_hour,1225_162730_z-b10-third_gt4 t_board_5c5f_b; 43 waiting)
