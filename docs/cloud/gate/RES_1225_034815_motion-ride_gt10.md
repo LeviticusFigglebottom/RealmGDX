@@ -4,6 +4,14 @@
 
 **Taken by GT10, 03:49 UTC: test_whistle_town, test_we_horse_keys, test_horse_river_country.** What is not named here is free.
 
+**test_whistle_town, first run anywhere: 57 of 60 whistles bring her to him** (the longest that did 32.3 s of the 40 allowed; at none of the 60 was there no way for a horse; the planted fault is told). The three she did not come to, word for word:
+```
+    NOT COME: he at (23.2, 3.2, -3.3), she from (3.0, 2.5, 38.9) (47 m) looking -1.8: 17.7 m off after 40.0 s; she stands at (14.6, 3.2, 12.2) looking (0.49, -0.87), refused { &"wall": 2112 }
+    NOT COME: he at (26.0, 3.0, 11.0), she from (5.3, 3.2, 3.6) (22 m) looking -2.2: 4.5 m off after 40.0 s; she stands at (25.0, 3.0, 6.6) looking (0.80, 0.60), refused { &"wall": 1054 }
+    NOT COME: he at (7.3, 2.2, 69.1), she from (39.9, 2.5, 26.6) (54 m) looking 1.8: 26.7 m off after 40.0 s; she stands at (24.5, 2.3, 48.7) looking (-0.64, 0.77), refused { &"wall": 1686 }
+WHISTLE IN THE TOWN: 3 checks, 1 failed
+```
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_whistle_town [--fixed-fps 60] | 9eb31134 | **FAIL** rc=1 | 638 | 3.9 | 0 |
