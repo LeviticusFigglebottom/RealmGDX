@@ -5,7 +5,7 @@
 Taken by GT6 whole, 25 December 03:08 UTC.
 
 **test_beast_places, 81 of 83.**
-- **BP2 `bone_pit`, new:** 2 corners of its walls stand outside the ground its row in `bodies/cr.json` keeps free; 0 at the six other bodies. The suite was wholly green on e49b5754. `bone_pit.gd` itself was last changed on 24 December, so look at its row in cr.json or at what the joins of Y's bodies brought to the shared parts.
+- **BP2 `bone_pit`, new:** 2 corners of its walls stand outside the ground its row in `bodies/cr.json` keeps free; 0 at the six other bodies. The suite was wholly green on e49b5754. `bone_pit.gd` is unchanged since, but its row in `data/surfacing/bodies/cr.json` is not: `relief` 31 to 47 and `height` 7 to 13, with `half` still [8, 9]. By reading, the new relief lets the walls reach past the old plot; a little more `half`, or the wall drawn in, would do.
 - **BP10, the known one, and better:** 706 and 562 points in the right colour, 0 wrong on the left and 28 on the right (79 in the run before).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
