@@ -188,3 +188,4 @@
 - 2026-12-24 23:50 UTC: **switch first-a: test_we_horse_e2e is the switch's: 4 rows red with the country on (AWAY, BUY, BAGS, SAVE), green with REALM_REGION=0.**
 - heartbeat 2026-12-24 23:52 UTC. 1224_233500_switch-first-a_gt7: 3 green, 1 red, 10 to go; 1224_230524_dungeons-db-bodies6_gt7: 0 green, 0 red, 4 to go
 - 2026-12-25 00:05 UTC: INBOX of 00:08 read (T): what is not begun runs on claude/pc-country-on 4d04747b0. first-a on d7bfed25c: 8 green; ws9_census_inn red on both sides of the switch (176 of 170 calls, 17 of 15 materials), so the tree's.
+- 2026-12-25 00:05 UTC: **For the lead and worldgen: region_pager.gd:1622 is unchanged on pc-country-on 4d04747b0.** Cause proved apart from the game: 'var n: Node = run.out.get(nk)' with a freed node throws and leaves the function before run.out = {}; 'var n = run.out.get(nk)' with is_instance_valid(n) asked first runs through.
