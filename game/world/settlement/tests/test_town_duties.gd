@@ -2,6 +2,7 @@ extends SceneTree
 ## What no town is without (town_life.json duties, settlement_rules.json tiers.duties): in the country's villages and towns of every
 ## people each duty is planned as a building or kept in a home, one can walk to its door, and its card opens on it with something to do.
 ##   godot --headless --path game --script res://world/settlement/tests/test_town_duties.gd [-- seeds=4 plant=healer | plant=unbuilt]
+## And a journey of the first country (RegionSwitch.first) keeps the towns it was begun with: nothing raised for a duty, no house emptied.
 ## Plants: healer = the healers of the first town are struck out; unbuilt = the planner's own list of duties is empty.
 
 const D := preload("res://world/region/region_design.gd")
@@ -19,6 +20,38 @@ func _ok(c: bool, what: String) -> void:
 
 func _initialize() -> void:
 	_run.call_deferred()
+
+
+## The same three places planned for a journey of the first country and for one begun today.
+func _first() -> void:
+	var bel := ValleyLandscapeBuilder.new()
+	bel.prepare(1)
+	var got := {}
+	for rev: int in [RegionSwitch.NEAR, RegionSwitch.NEW_JOURNEYS]:
+		var plan := D.make_plan(1, [], 0, {}, "?", RegionSwitch.NEW_JOURNEYS)      # one plan for both: only the towns' rules differ
+		var facts := {}
+		for h: Dictionary in plan.get("hamlets", []):
+			h["tier"] = 1
+			facts[int(h.get("settlement_id", 0))] = {"culture": "hearthfolk"}
+		var d := RegionDesign.new()
+		d.country_rev = rev
+		d.settlement_facts = facts
+		d.setup(bel, 1, plan, true)
+		var row := {"places": 0, "stables": 0, "vacant": 0, "watch": 0}
+		for rec: Dictionary in d.settlement_recs:
+			if String(rec.get("tier", "")) != "village":
+				continue
+			row["places"] += 1
+			row["vacant"] += SettlementPeople.vacant_homes(rec).size()
+			for b: Dictionary in rec["buildings"]:
+				row["stables"] += int(String(b["type"]) in (BUILT["stable"] as Array))
+				row["watch"] += int(String(b["type"]) in (BUILT["watch"] as Array))
+			TownModel.plan_town(1, TownSizes.from_record(rec))
+		got[rev] = row
+	var a: Dictionary = got[RegionSwitch.NEAR]
+	var b2: Dictionary = got[RegionSwitch.NEW_JOURNEYS]
+	_ok(int(a["places"]) > 0 and int(a["vacant"]) == 0 and int(a["stables"]) < int(b2["stables"]) and int(a["watch"]) < int(b2["watch"])
+		and int(b2["vacant"]) > 0, "a journey of the first country keeps its towns %s; one begun today has the duties %s" % [str(a), str(b2)])
 
 
 func _run() -> void:
@@ -111,6 +144,7 @@ func _run() -> void:
 	_ok(unbuilt.is_empty(), "a smithy, a watch and a stable are built in each; not in %d: %s" % [unbuilt.size(), unbuilt.slice(0, 12)])
 	_ok(far.is_empty(), "each door is by a street; not %d: %s" % [far.size(), far.slice(0, 12)])
 	_ok(idle.is_empty(), "each is open some hour and has something to do or to sell; not %d: %s" % [idle.size(), idle.slice(0, 12)])
+	_first()
 	print("kept in a home: ", at_home, "; businesses a place: ", how_many)
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)

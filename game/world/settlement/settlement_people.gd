@@ -386,7 +386,10 @@ static func _homeless(homes: Array, works: Array, residents: Array, households: 
 
 ## The homes of `rec` nobody lives in, by building id: for sale (ValleyHomesCountry). Some by the place's tier, the last of its
 ## homes; none where too few would be left. From the record alone, so every reader has the same.
+## In a journey of the first country (`first`) none: he may know who lives there.
 static func vacant_homes(rec: Dictionary) -> Array[String]:
+	if bool(rec.get("first", false)):
+		return []
 	var c: Dictionary = _data(PEOPLE_REL).get("vacant", {})
 	var ids: Array[String] = []
 	for b: Dictionary in rec.get("buildings", []):
