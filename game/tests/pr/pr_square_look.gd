@@ -62,6 +62,8 @@ func _run() -> void:
 			cam.make_current()
 		for _i in 10:
 			await process_frame
+			if s != "arrival":
+				cam.make_current()                 # the player's own camera takes the picture back each frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(String(opt.out).path_join("%s_%s.png" % [opt.preset, s]))
 		print("LOOK %s_%s" % [opt.preset, s])

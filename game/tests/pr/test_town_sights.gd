@@ -95,7 +95,7 @@ func _go() -> void:
 			print("  %s | %s" % [TownSights.say(t["title"], args), said])
 			if said == "" or (said + TownSights.say(t["title"], args) + TownSights.say(t["prompt"], args)).contains("{"):
 				bad.append(t["id"])
-			for k: String in ["realm", "ruler", "near_1", "foreign_town", "lost_1", "lost_2", "dead_realm", "cart_town", "league_1", "enemy"]:
+			for k: String in ["realm", "ruler", "near_1", "foreign_town", "lost_1", "lost_2", "dead_realm", "wares_town", "league_1", "enemy"]:
 				if args.has(k) and said.contains(String(args[k])):
 					names[k] = args[k]
 		u.check(bad.is_empty() and names.size() >= 2, "TS02 %s speaks of its own history" % p, [bad, names])

@@ -258,10 +258,10 @@ static func _trade(out: Dictionary, ch: Object, sid: int, towns: Array, home: Di
 		if what != "":
 			best = c
 			load = what
-			out["cart_town"] = String(by[other]["name"])
-			out["cart_days"] = days_said(Vector2(float(int(by[other]["x"]) - int(home["x"])), float(int(by[other]["z"]) - int(home["z"]))).length())
+			out["wares_town"] = String(by[other]["name"])
+			out["wares_days"] = days_said(Vector2(float(int(by[other]["x"]) - int(home["x"])), float(int(by[other]["z"]) - int(home["z"]))).length())
 	if load != "":
-		out["cart_load"] = load
+		out["wares"] = load
 
 
 ## The lines of `lines` whose every {fact} is known, filled; a line may be {need: {fact: value}, text}.

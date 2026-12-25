@@ -18,6 +18,12 @@
    "north-west"
   ]
  },
+ "fire": {
+  "doc": "the light of a kit's fire, its flames where they begin and where they end",
+  "light": "#ff9e4d",
+  "root": "#ffc759",
+  "tip": "#bf330f"
+ },
  "goods": {
   "grain": "grain",
   "meat_fish": "meat and fish",
@@ -405,8 +411,9 @@
       "Today {cheap} is cheap, and {dear} is dear."
      ],
      "custom": true,
-     "half": 1.2,
-     "reach": 2.9
+     "scale": 1.35,
+     "half": 1.6,
+     "reach": 3.2
     },
     {
      "id": "poles",
@@ -476,9 +483,9 @@
       [
        "barrel",
        [
-        -1.8,
+        -2.0,
         0,
-        0.6
+        -1.3
        ],
        0
       ]
@@ -532,7 +539,7 @@
      "prompt": "[@interact] Speak with the carter",
      "title": "The Carter",
      "body": [
-      "\"From {cart_town}, {cart_days}. I've {cart_load} on the cart, and three people have told me what it's worth before I had the brake on.\"",
+      "\"From {wares_town}, {wares_days}. I've {wares} on the cart, and three people have told me what it's worth before I had the brake on.\"",
       "\"Nobody here asked whose subject I am. They asked what I'd brought.\""
      ],
      "hours": [

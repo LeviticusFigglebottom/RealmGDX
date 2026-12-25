@@ -142,7 +142,7 @@ func _below(who: Dictionary) -> void:
 
 func _lines() -> void:
 	var slow: Array = []
-	for r: Array in [[Vector3(4.9, 0, 15.6), Vector3(0.5, 0, -2.6)], [Vector3(0.5, 0, -2.6), Vector3(-8.5, 0, 9.4)], [Vector3(-8.5, 0, 9.4), Vector3(-15.0, 0, -10.6)], [Vector3(-15.0, 0, -10.6), Vector3(6.5, 0, -20.8)],
+	for r: Array in [[Vector3(4.9, 0, 15.6), Vector3(0.5, 0, -2.6)], [Vector3(0.5, 0, -2.6), Vector3(-8.5, 0, 9.4)], [Vector3(-11.4, 0, 3.0), Vector3(-11.4, 0, -13.0)], [Vector3(-11.4, 0, -13.0), Vector3(6.5, 0, -20.8)],
 			[Vector3(6.5, 0, -20.8), Vector3(7.0, 0, -8.0)], [Vector3(7.0, 0, -8.0), Vector3(3.0, 0, 3.6)], [Vector3(3.0, 0, 3.6), Vector3(15.6, 0, 11.2)]]:
 		await p.go(r[0], 1.0)
 		var left: float = await p.walk_keys(r[1], 1.2, 20.0)

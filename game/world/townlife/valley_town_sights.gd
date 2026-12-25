@@ -124,12 +124,13 @@ static func _model(m: Variant) -> Variant:
 
 ## Flames (a few glowing cubes that rise and die, as everything here is made of cubes) and their light.
 static func _light(on: Node3D) -> Node3D:
+	var col: Dictionary = TownSights.doc()["fire"]
 	var root := Node3D.new()
 	root.name = "Fire"
 	on.add_child(root)
 	var li := OmniLight3D.new()
 	li.name = "Light"
-	li.light_color = Color(1.0, 0.62, 0.3)
+	li.light_color = Color(String(col["light"]))
 	li.omni_range = 11.0
 	li.position = Vector3(0.0, 1.2, 0.0)
 	root.add_child(li)
@@ -151,8 +152,8 @@ static func _light(on: Node3D) -> Node3D:
 	cv.add_point(Vector2(1.0, 0.1))
 	p.scale_amount_curve = cv
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1.0, 0.78, 0.35))
-	ramp.set_color(1, Color(0.75, 0.2, 0.06))
+	ramp.set_color(0, Color(String(col["root"])))
+	ramp.set_color(1, Color(String(col["tip"])))
 	p.color_ramp = ramp
 	var bm := BoxMesh.new()
 	bm.size = Vector3.ONE * 0.1875
