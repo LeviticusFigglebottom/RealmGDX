@@ -4,7 +4,7 @@
 
 **Taken by GT9, 06:38 UTC: test_quest_where, test_kin_greets, test_merchant_shop, test_town_matter, test_town_three_days, test_town_home_journey, test_story_play_past.** What is not named here is free.
 
-**test_town_three_days, red at its first row, TD0:** the New Journey comes up, but this seed's country has no village any more, and the suite wants one: Quenarbrook 169 buildings, Morowyn 71, Corathas 88. On 5ab585d8 it was green (GT4). It runs on batch 9 dca0b2f0 without the map too (row "base").
+**test_town_three_days, red at its first row, TD0:** the New Journey comes up, but this seed's country has no village any more, and the suite wants one: Quenarbrook 169 buildings, Morowyn 71, Corathas 88. On 5ab585d8 it was green (GT4). **Batch 9 itself, dca0b2f0, is red in the same way (row "base"): not the map's.** For CT and Z: the suite should take a seed with a village, or ask for the smallest town there is.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
