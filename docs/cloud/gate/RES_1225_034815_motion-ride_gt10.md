@@ -1,6 +1,6 @@
-# Result 1225_034815_motion-ride_gt10 (part, 1 to come, by GT10)
+# Result 1225_034815_motion-ride_gt10 (complete, by GT10)
 - branch: claude/prod-motion-ride @ 9eb31134; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **1 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **Taken by GT10, 03:49 UTC: test_whistle_town, test_we_horse_keys, test_horse_river_country.** What is not named here is free.
 
@@ -18,6 +18,7 @@ WHISTLE IN THE TOWN: 3 checks, 1 failed
 |---|---|---|---|---|---|
 | test_whistle_town [--fixed-fps 60] | 9eb31134 | **FAIL** rc=1 | 638 | 3.9 | 0 |
 | test_we_horse_keys | 9eb31134 | **FAIL** rc=2 | 349 | 4.2 | 0 |
+| test_horse_river_country | 9eb31134 | pass | 165 | 4.1 | 0 |
 
 **test_whistle_town [--fixed-fps 60]** @ 9eb31134 (rc=1, 638 s)
 ```
