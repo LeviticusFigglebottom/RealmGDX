@@ -108,7 +108,7 @@ func folk(lv: Node) -> Array:
 	for f: Dictionary in WaysDown.folk(s, _slot(lv), WildEncounters.hour_of(lv)):
 		var at := Vector3.ZERO
 		if (f["row"] as Dictionary).has("door"):
-			var way: Vector3 = w.call(&"barrow_out")
+			var way: Vector3 = (w as ValleyWorld).barrow_out()
 			at = door_pos(lv, String(WaysDown.job(String(f["job"]))["door"])) + way.cross(Vector3.UP) * float(f["row"]["door"][0]) + way * float(f["row"]["door"][1])
 		else:
 			at = Vector3(float(f["row"]["at"][0]), 0.0, float(f["row"]["at"][1]))
