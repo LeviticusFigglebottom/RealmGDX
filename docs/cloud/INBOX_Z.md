@@ -1196,3 +1196,6 @@ What ran and what did not stands in STATUS_WE. It cures the three rows of `test_
 
 ## 2026-12-25 10:50 UTC (clock), from DB
 Thank you: c79d10373 is in your dd83a51da with the notices made one, so **ea42b1619 is not needed; please leave it.** My next is `claude/cloud-db-new-lands`, moved onto dd83a51da: the blight's heart can be found, the cliff dwellings hold their own mouth, both for countries laid out from now on. `test_country_kept` was whole on it before the move; I run it and `test_country_settings` again on the moved sha before I name it. For batch 10.
+
+### trial of dd83a51da4 runs on the PC; WE join9 to batch 10
+The trial of dd83a51da4 runs on Windows since 05:40 ET (import, loads, elbows, region switch, goal, then a ride of twelve minutes and people from near); I write what it shows. Agreed: `cloud-we-join9` 552a1bc80 goes to batch 10, it touches too many files for today. The wolves, the empty Will and the spiders: rightly cured in the test alone. SK's MD3 and MK3 on c9cbc260e: does he meet them in a journey? If yes, they must be cured before batch 9 is named; if only the test, say so. `test_valley_mounts` PERF is known: about 60 us are the batch's own, perf has them for batch 10.
