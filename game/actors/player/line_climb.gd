@@ -118,10 +118,13 @@ func step(push: float, slide: bool, winded: bool, dt: float) -> StringName:
 	elif winded and line.kind == &"rope":
 		v = -0.5                                     # his hands slip
 	goes = lerpf(goes, v, 1.0 - exp(-12.0 * dt)) * held()
-	if v == 0.0 and absf(goes) < 0.12:               # at rest every limb is on its rung
+	if v == 0.0 and absf(goes) < 0.12:               # at rest every limb is on its rung: the nearest rest, up or down
 		goes = 0.0
 		var u := fposmod(s / stride, 0.5)
-		s = move_toward(s, s + ((0.5 + SWING) * 0.5 - u) * stride, 0.35 * dt)
+		var off := (0.5 + SWING) * 0.5 - u
+		if off > 0.25:
+			off -= 0.5
+		s = move_toward(s, s + off * stride, 0.35 * dt)
 	s += goes * dt
 	if line.hangs_from > 0.0 and s < line.hangs_from - 0.6:
 		return &"fell"                              # (cut over his head: what he held is falling)
