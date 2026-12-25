@@ -1,6 +1,6 @@
-# Result 1225_011609_switch-bake_gt6 (part, 1 to come, by GT6)
+# Result 1225_011609_switch-bake_gt6 (complete, by GT6)
 - branch: claude/pc-country-on @ f3bd0f7e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 Taken by GT6 whole, 25 December 01:18 UTC, before everything else on this box: A and B on f3bd0f7e, then C and D on 85cb80fd, one after the other, each run in a fresh user folder. E follows only after these.
 
@@ -40,6 +40,7 @@ So it is neither chance nor PC against Linux: the shipped file was baked while t
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | shipped_cache_check (rows_A_and_B) | f3bd0f7e | **FAIL** rc=1 | 299 | 4.0 | 0 |
+| shipped_cache_check (rows_C_and_D) | 85cb80fd | **FAIL** rc=1 | 383 | 3.9 | 0 |
 | bake_shipped_cache (why_the_terrain_differs) | f3bd0f7e | pass | 247 | 4.1 | 0 |
 
 **shipped_cache_check (rows_A_and_B)** @ f3bd0f7e (rc=1, 299 s)
@@ -67,6 +68,73 @@ ROW B2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 | FAIL A Belorgard's flor
 ROW B2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 |      Belorgard live digest 958a15b216946b3b/6196
 ROW B2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 | exit 0
 ROW B | done 01:24:12
+```
+
+**shipped_cache_check (rows_C_and_D)** @ 85cb80fd (rc=1, 383 s)
+```
+... last lines:
+ROW C | exit 1
+ROW D1 as it is | Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+ROW D1 as it is |      Belorgard flora digest ba7fc91e1d7def84/11126 (67521 ms)
+ROW D1 as it is | ok   A Belorgard's flora scatter and shared variants unchanged (ba7fc91e1d7def84/11126, expected ba7fc91e1d7def84/11126)
+ROW D1 as it is |      Belorgard live digest 707b5885e203055b/6198
+ROW D1 as it is | exit 0
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 | Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 |      Belorgard flora digest ba7fc91e1d7def84/11126 (60446 ms)
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 | ok   A Belorgard's flora scatter and shared variants unchanged (ba7fc91e1d7def84/11126, expected ba7fc91e1d7def84/11126)
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 |      Belorgard live digest 707b5885e203055b/6198
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 | exit 0
+ROW D | done 01:31:34
+```
+
+shipped_cache_check (rows_C_and_D) @ 85cb80fd, lines asked for:
+```
+ROW C | 85cb80fd43ec3bf476d43b9a8d7a4aba601814ce 01:25:13, files of game/shipped_cache changed against the commit: 0
+ROW C | BAKE: 20 files ({ "craft": 17, "dungeon": 1, "field": 1, "terrain": 1 }), 16398562 bytes, 78.3 s -> /tmp/shipped_cache.LvapWC/out
+ROW C | shipped_cache_check: 15 files, 16033539 bytes shipped
+ROW C | shipped_cache_check: STALE -- rebake with tools/ci/shipped_cache_check.sh --write
+ROW C |   craft_05ac053ec6fc41710592e9ba.bin made but not shipped
+ROW C |   craft_0a63d63dfc162d8511fbf916.bin shipped but no longer made
+ROW C |   craft_111cf977e574a31020109621.bin made but not shipped
+ROW C |   craft_17ac4f73ae2ac93adb927fe4.bin made but not shipped
+ROW C |   craft_34a303a43c17f23732620a38.bin made but not shipped
+ROW C |   craft_364781c4b26373ed92e6ae6c.bin shipped but no longer made
+ROW C |   craft_3e61577dabc71f74017d5186.bin made but not shipped
+ROW C |   craft_4019ad6d238f8718d6d4ab95.bin made but not shipped
+ROW C |   craft_414a846fa0528521ee4274af.bin made but not shipped
+ROW C |   craft_424769536997ca59c3c7b566.bin made but not shipped
+ROW C |   craft_42f9bdace68bfc33ead31678.bin made but not shipped
+ROW C |   craft_566856d0b64d1d2777d89829.bin shipped but no longer made
+ROW C |   craft_885a13776e4913e188b11788.bin shipped but no longer made
+ROW C |   craft_9440a42aaba6a6bb792638b9.bin shipped but no longer made
+ROW C |   craft_9a893cc8314cda3cfa54fa34.bin shipped but no longer made
+ROW C |   craft_ad090b747f5a9621b8564de5.bin shipped but no longer made
+ROW C |   craft_b9bc515b0b16ba18bfcb69d1.bin shipped but no longer made
+ROW C |   craft_bec374a3b9570c63b933019c.bin made but not shipped
+ROW C |   craft_bed34da7841af5813da2cafa.bin made but not shipped
+ROW C |   craft_d09ce776c5a3f1ba8a06c086.bin made but not shipped
+ROW C |   craft_e31caf471324665189bc4f9c.bin shipped but no longer made
+ROW C |   craft_e994858ffcae9f043efa0581.bin shipped but no longer made
+ROW C |   craft_ea5a63febf488bd1aedabd69.bin shipped but no longer made
+ROW C |   craft_eb5ea6a32d7d5a95c2e4a152.bin made but not shipped
+ROW C |   craft_f2be01ad31215bc3d7851931.bin shipped but no longer made
+ROW C |   craft_f44231c4435c783ae749fc29.bin made but not shipped
+ROW C |   craft_f6a694c6e14538e5530844ae.bin made but not shipped
+ROW C |   craft_f6c7d84535b0dc30459c24fd.bin made but not shipped
+ROW C |   craft_feeef5afe676db421f7cfdc7.bin made but not shipped
+ROW C |   dungeon_152559f9542b98b6d2abfa35.bin shipped but no longer made
+ROW C | exit 1
+ROW D1 as it is | Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+ROW D1 as it is |      Belorgard flora digest ba7fc91e1d7def84/11126 (67521 ms)
+ROW D1 as it is | ok   A Belorgard's flora scatter and shared variants unchanged (ba7fc91e1d7def84/11126, expected ba7fc91e1d7def84/11126)
+ROW D1 as it is |      Belorgard live digest 707b5885e203055b/6198
+ROW D1 as it is | exit 0
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 | Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 |      Belorgard flora digest ba7fc91e1d7def84/11126 (60446 ms)
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 | ok   A Belorgard's flora scatter and shared variants unchanged (ba7fc91e1d7def84/11126, expected ba7fc91e1d7def84/11126)
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 |      Belorgard live digest 707b5885e203055b/6198
+ROW D2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 | exit 0
+ROW D | done 01:31:34
 ```
 
 bake_shipped_cache (why_the_terrain_differs) @ f3bd0f7e, lines asked for:
