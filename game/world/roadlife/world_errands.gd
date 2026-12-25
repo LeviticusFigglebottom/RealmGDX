@@ -27,9 +27,9 @@ static func doc() -> Dictionary:
 
 
 ## The matters somebody may travel for on `day`: opened before its dawn, elsewhere than in `near` (this country's towns), within reach
-## of `home` (voxels). The fresh ones; where they are too few to differ from day to day, those of the last weeks too, closed or not:
-## a town talks of its trouble longer than it has it.
-static func matters(ch: Object, near: Dictionary, vox: Dictionary, home: Vector2, day: int) -> Array:
+## of `home` (voxels). The fresh ones; where they are too few to differ from day to day, every other day one of the last weeks', closed or
+## not: a town talks of its trouble longer than it has it. {rows, turn (which of the list's days this is)}.
+static func matters(ch: Object, near: Dictionary, vox: Dictionary, home: Vector2, day: int) -> Dictionary:
 	var d := doc()
 	var dawn := day * DAY
 	var fresh: Array = []
@@ -43,17 +43,22 @@ static func matters(ch: Object, near: Dictionary, vox: Dictionary, home: Vector2
 			continue
 		if age <= int(d.get("fresh_days", 10)) * DAY:
 			fresh.append(s)
-		old.append(s)
-	var out := fresh if fresh.size() >= int(d.get("enough", 3)) else old
+		else:
+			old.append(s)
+	var out := fresh
+	if fresh.size() < int(d.get("enough", 3)) and not old.is_empty() and (fresh.is_empty() or (day & 1) == 0):
+		out = old
+	var turn := day >> 1 if not fresh.is_empty() and fresh.size() < int(d.get("enough", 3)) else day      # every other day is this list's: its own are counted
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
-	return out
+	return {"rows": out, "turn": turn}
 
 
 ## One after another through the matters there are, so that the same one does not send people two days running while there is another.
 static func of_day(ch: Object, near: Dictionary, vox: Dictionary, home: Vector2, seed_val: int, day: int) -> Dictionary:
 	if planted_none or ch == null or not ch.has_method(&"get_all_situations"):
 		return {}
-	var s := _pick(matters(ch, near, vox, home, day), seed_val, day)
+	var ms := matters(ch, near, vox, home, day)
+	var s := _pick(ms["rows"], seed_val, int(ms["turn"]))
 	if s.is_empty():
 		return {}
 	var subjects := s.get("subjects", PackedInt64Array()) as PackedInt64Array

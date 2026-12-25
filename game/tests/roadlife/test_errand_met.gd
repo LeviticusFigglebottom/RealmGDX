@@ -100,10 +100,15 @@ func _meet_one() -> bool:
 		for _k in 5:
 			var pp: Vector3 = rl.party("c%d" % id).get("pos", p.pos)
 			await _stand(Vector2(pp.x, pp.z) + Vector2(1.6, 0.0), Vector2(pp.x, pp.z))
-			await process_frame
+			for _i in 8:                        # he stops: the road's everyday life speaks to whoever stands (RoadQuiet)
+				await physics_frame
+				await process_frame
 			prompt = LJ.prompt(v)
 			if prompt.begins_with("[@interact] Talk to "):
 				break
+		print("  prompt '%s'; near %s; candidates %s; modal %s" % [prompt, str(rl.party("c%d" % id)).left(300), str(rl.interact_candidates(v, v.player_actor.global_position, Vector3.FORWARD)), str(v._is_any_modal_open())])
+		if not prompt.begins_with("[@interact] Talk to "):
+			continue
 		await LJ.press(self, v, &"interact")
 		var body := String(rl.last_card.get("body", ""))
 		LJ.press_card(v, "news")
@@ -165,11 +170,25 @@ func _missing() -> void:
 	LostPeople._ids = {int(who["person"]): sid}
 	await _look(tc)
 	var gone := String(crowd.whereabouts(sid, int(who["person"]), 11.0).get("kind", ""))
-	var seen := tw.agents.any(func(a: SettlementCrowd.Agent) -> bool: return a.key == String(who["id"]) and a.phase != SettlementCrowd.PH_INDOORS and a.phase != SettlementCrowd.PH_WALK)
+	for _k in 200:                         # he goes in, if he was about
+		if not _about(tw, who):
+			break
+		for _i in 30:
+			await physics_frame
+	var seen := _about(tw, who)
+	var how := ""
+	for a: SettlementCrowd.Agent in tw.agents:
+		if a.key == String(who["id"]):
+			how = "%s %s" % [a.phase, a.place_kind]
+	print("  he: %s" % how)
 	LostPeople._ids = {}
 	await _look(tc)
 	var back := String(crowd.whereabouts(sid, int(who["person"]), 11.0).get("kind", ""))
 	_gate("EM5", was != "lost" and was != "" and gone == "lost" and not seen and back == was, "one who is missing is nowhere in his town, and back when he is found", "%s of %s: %s, %s, %s; still seen %s" % [who["name"], tw.rec["name"], was, gone, back, str(seen)])
+
+
+func _about(tw: SettlementCrowd.Town, who: Dictionary) -> bool:
+	return tw.agents.any(func(a: SettlementCrowd.Agent) -> bool: return a.key == String(who["id"]) and a.phase != SettlementCrowd.PH_INDOORS)
 
 
 func _look(tl: TownLife) -> void:

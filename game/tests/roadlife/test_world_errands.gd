@@ -84,7 +84,7 @@ func _run() -> void:
 			if e.is_empty():
 				continue
 			kinds[e["kind"]] = int(kinds.get(e["kind"], 0)) + 1
-			twice += int(int(e["sit"]) == last and WorldErrands.matters(ch, net["sids"], vox, home, day).size() > 1)
+			twice += int(int(e["sit"]) == last and (WorldErrands.matters(ch, net["sids"], vox, home, day)["rows"] as Array).size() > 1)
 			last = int(e["sit"])
 			var sit: Dictionary = ch.call(&"situation", int(e["sit"]))
 			if sit.is_empty() or (net["sids"] as Dictionary).has(int(sit["place"])) or int(sit["created"]) >= day * DAY + 360 or String(sit["kind_token"]) != String(e["kind"]):
