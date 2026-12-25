@@ -120,7 +120,8 @@ static func step(actor: RigActor, rec: Dictionary, row: Dictionary, t0: float, t
 	if not last:
 		actor._pose_at(tb)
 		return false
-	if float(rec.gap) > MISS_M:
+	# From the saddle he sees his blade pass: what it did not come to is missed (on foot the lunge brings the two together).
+	if float(rec.gap) > (NEAR_M if actor.saddle != null and looks_on else MISS_M):
 		actor._pose_at(tb)
 		rec.over = true
 		return false
