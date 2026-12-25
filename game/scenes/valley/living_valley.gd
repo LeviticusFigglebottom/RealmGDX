@@ -2165,6 +2165,9 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+		df.notice_back.connect(func(t: String, waiting_only: bool) -> void:      # cloud DB: what is no longer so is not said late
+			if hud != null:
+				hud.drop_toast(t, waiting_only))
 	if _load_grace_t > 0.0 and not world.is_held(player_actor):
 		_load_grace_t = 0.0 if player_actor.fsm != null and player_actor.fsm.is_attack() else _load_grace_t - dt
 	var we := WeWeatherLife.on(self) if df is WildBestiary else null      # under the ground there is no weather

@@ -20,6 +20,7 @@ signal combat_hit(hit_info: Dictionary)
 signal enemy_attack_resolved(event_info: Dictionary)
 signal loot_rolled(drop_info: Dictionary)
 signal notice(text: String)
+signal notice_back(text: String, waiting_only: bool)   # cloud DB: a line that is no longer so (waiting_only: it may be read to its end where it stands)
 ## Lane scenes (the Sunken Vault): dormant bones begin to stir, STIR_S before they stand. For the scene's sound.
 ## A spider on the ceiling too, DROP_WARN_S before it may let go.
 signal stirring(id: String, world_pos: Vector3)

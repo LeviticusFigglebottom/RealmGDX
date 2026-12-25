@@ -4,6 +4,8 @@ extends SceneTree
 ##   TW2 it stands long enough to be read
 ##   TW3 a line that comes while a long one is unread: the new one first, and the old one whole after it
 ##   TW4 in another place nothing more is said of the one before
+##   TW6 a line that is no longer so and had to wait is not said late; what waited with it is
+##   TW7 planted: one taken back that comes all the same is seen
 ##   TW5 planted: without the waiting the long line is never seen again
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
 
@@ -84,6 +86,23 @@ func _run() -> void:
 	p = await _panels(hud)
 	HudT.planted_cut = false
 	_ok(_all(p) == "The Hollow: a store of jars", "TW5 planted: pushed off and never told is seen", str(p))
+	# the tusk is cut off while its line still waits behind longer ones (QA AUDIT_11 row 8)
+	var tusk := SiteLootCatalog.get_default().text("trophy_left").replace("{item}", "a tusk")
+	for planted: bool in [false, true]:
+		HudT.planted_stale = planted
+		hud.show_toast(tusk)
+		hud.show_toast("The hill is quiet again.")
+		hud.tick_hud_effects(0.2)
+		hud.show_toast(long)
+		hud.show_toast("You have the tusk.")
+		hud.drop_toast(tusk, true)
+		p = await _panels(hud)
+		var late := p.slice(1).any(func(x: Array) -> bool: return String(x[0]).contains(tusk))
+		if planted:
+			_ok(late, "TW7 planted: a line taken back that comes all the same is seen", str(p))
+		else:
+			_ok(not late and _all(p).contains("quiet again"), "TW6 what is no longer so is not said late; what waited beside it is", str(p))
+	HudT.planted_stale = false
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)
