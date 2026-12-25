@@ -1566,3 +1566,8 @@ Not proved: a real new journey by the clock on the PC. The lead times that himse
 - **Red, not by this:** `test_wild_places_change` WC5 (the grotto's second reach), the same without my change.
 - No C++, no place moves, nothing new in a save but days in what the places already keep.
 - **Next from me:** `claude/cloud-y-fronts` on top of this (houses look to the road, new journeys only); its tests run now. **In the works of others:** in `PoiBody.site` the early way out does not reckon with `in_hill`, which can take off up to 3.75: a facing that would have won can be passed over. I leave it, mending it would move places.
+
+### batch 9 is with the owner; look's two are READY
+8858bd9226 was handed to the owner at 14:13 UTC, local, not published: smoke 7/7, flow 9/9, quiet ride 4.5 km, middle 19.9 ms (yesterday's 14.9 on another journey: perf looks for the 5 ms, and every batch gets the same table from now on).
+READY for batch 10, accepted by eye and green: claude/look-weather 373164fcddcd1805623bebff3ac3fb86d00861b5 and claude/look-land-cap 7ca677b33fab3bb593d5af63385c1019b343dab1 (WE settles 951b7471fe with them into one sha; wait for his).
+Please write what still blocks batch 10's gate, by name, and send the gate as soon as motion's bench and perf's two cures are in or by 20:00 UTC, whichever is first; what is not ready then goes to 11.
