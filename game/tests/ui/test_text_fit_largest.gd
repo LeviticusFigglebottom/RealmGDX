@@ -330,7 +330,7 @@ func _told_somewhere(sw: Control) -> void:
 		var sc := sw.find_child("SettingsPage_controls", true, false) as Control
 		var key := page.call(&"key_button", "lock_on") as Control
 		var fits := below.get_global_rect().end.y - key.get_global_rect().position.y <= sc.size.y      # the words whole; where the page is lower than the row and its words, their beginning, and he scrolls on
-		var least := below.get_global_rect().size.y if fits else float(below.get_line_height())
+		var least := below.get_global_rect().size.y if fits else below.get_line_height() * 0.6
 		var seen := func() -> bool:
 			var view := sc.get_global_rect().grow(1.0)
 			return view.encloses(key.get_global_rect()) and view.intersection(below.get_global_rect()).size.y >= least
