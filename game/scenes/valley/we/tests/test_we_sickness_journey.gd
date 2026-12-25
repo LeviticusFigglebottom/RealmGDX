@@ -316,6 +316,14 @@ func _story() -> void:
 	var soaked := float(needs.state_of(v.local_slot).get("wetness", 0.0)) if needs.has_method(&"state_of") else 0.0
 	s.needs.ensure_slot(v.local_slot)["wetness"] = 0.0
 	var porch := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, false, 60)
+	# a crown over his head is no roof (in the country a tree stands by the well); planted: as it was
+	roof.name = SoundFacts.CROWNS + "9_9_open"
+	await _frames(2)
+	var crown := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, false, 60)
+	ValleyWeRoads.of(v).planted_crowns = true
+	var was := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, false, 60)
+	ValleyWeRoads.of(v).planted_crowns = false
+	_ok("SJ9", float(crown["chill"]) >= FullNeedsDiseaseSim.CHILL_FROM and float(was["chill"]) < FullNeedsDiseaseSim.CHILL_FROM, "snow comes through a tree's crown", [crown["chill"], was["chill"]])
 	roof.free()
 	await _frames(4)
 	var open_sky := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, false, 60)
