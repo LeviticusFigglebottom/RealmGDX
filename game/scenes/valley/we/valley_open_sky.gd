@@ -33,6 +33,7 @@ var cap: WeLandCap = null
 var _acc := 0.0
 var _slow := SLOW_S
 var _quiet := 0.0
+var planted_over := false          # tests: true = the sky speaks over everybody, as it did
 var _done := -1                      # the last bolt that fell
 var _told := {}                      # sign -> when it was told (a day, or a turn of the weather)
 var _land := ""
@@ -141,6 +142,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var w := lv.get(&"world") as ValleyWorld
 	if w.region != null and w.region.look != null:             # what lies on the lands, to whoever draws them
 		_land_snow.tend(w.region.look, s.weather_sim, w.region.look.slot_ids.find(s.home_biome()), READ_S)
+	if w.is_held(a):                                           # set down, and the ground still coming: where he is is said first
+		_quiet = maxf(_quiet, 1.0)
 	var open := w.hamlet_containing(a.global_position) < 0
 	if _slow >= SLOW_S:
 		_slow = 0.0
@@ -202,9 +205,18 @@ func _hud_say(lv: Node, text: String) -> void:
 		(h as Object).call(&"show_toast", text)
 
 
-## A sign, once for each `when` (a day, a turn of the weather); none on the heels of another. True when it was told.
+## Whether something else is up to be read: the place he has just left or reached, a found thing, whatever was said to him. The sky
+## can wait for it: its word comes when that one is gone, and is not lost.
+func _others_speak(lv: Node) -> bool:
+	if planted_over:
+		return false
+	var h: Variant = lv.get(&"hud")
+	return h is ValleyHUD and is_instance_valid(h) and ((h as ValleyHUD)._status_toast_timer > 0.0 or (h as ValleyHUD)._location_timer > 0.0)
+
+
+## A sign, once for each `when` (a day, a turn of the weather); none on the heels of another, nor over anybody else's word. True when it was told.
 func _sign(lv: Node, key: String, when: int, text: String) -> bool:
-	if text == "" or _quiet > 0.0 or int(_told.get(key, -1)) == when:
+	if text == "" or _quiet > 0.0 or int(_told.get(key, -1)) == when or _others_speak(lv):
 		return false
 	_told[key] = when
 	_quiet = QUIET_S
