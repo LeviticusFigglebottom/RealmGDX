@@ -4,6 +4,8 @@
 
 **Taken by GT9, 05:20 UTC: test_region_far, test_region_safety, test_wild_places_change.** What is not named here is free.
 
+**test_region_safety, 89 of 90, the one red is the clock's:** R1, the loading card came up after 796 ms (380 to 700 allowed), with another country journey beside it on the box. Others have seen the same row at 718 to 1269 ms under load. No verdict. The hold itself was 5.4 s here (14 to 19 s in the others' runs, 2.9 and 16 s in my earlier green ones).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_region_far | ae86ecad | pass | 401 | 6.1 | 0 |
