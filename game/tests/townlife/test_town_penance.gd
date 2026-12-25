@@ -1,6 +1,6 @@
 extends "res://tests/townlife/test_town_givers.gd"
 ## Cloud CT, row A48 "confession clears infamy": from New Journey, by the card's buttons, the interact key and the talk's rows.
-## HARNESS: the theft itself is written into the town's book (ValleyDeeds.record, the smith robbed and the clerk looking on), and the
+## HARNESS: the theft itself is written into the town's book (ValleyDeeds.record, a tradesman robbed and the clerk looking on), and the
 ## watch's fine is paid by ValleyLaw.settle; everything after it is the player's.
 ##   PN1  an honest man's temple card has no such row; with a charge open the row is shut and says why (planted: asked for
 ##        directly it lowers nothing)
@@ -10,6 +10,8 @@ extends "res://tests/townlife/test_town_givers.gd"
 ##   PN5  (F9) the word: the temple says he owes it; F5 and F9 keep it; the smith's own talk has the row, nobody else's
 ##        (planted); said, the book is lighter by the most, the smith thinks better of him, the row is gone
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_penance.gd
+
+const ROBBED: Array[String] = ["orin_forge", "vela_loom", "dain_copper", "maelis_coin", "harl_tenpenny"]
 
 var tlp: TownLife = null
 
@@ -82,11 +84,20 @@ func _penance() -> void:
 	var opened := await _at_temple()
 	var honest := _row("penance:confess")
 	await D.click("leave")
-	var a := _agent("orin_forge")
+	# HARNESS: he robs somebody who is in town this day (in a war the smith may have marched with the levy)
+	var gone: Dictionary = v.session.realm_watch.absent_keys if v.session.realm_watch != null else {}
+	var robbed := ""
+	for k: String in ROBBED:
+		if not gone.has(k) and _agent(k) != null and _agent(k).get(&"phase") != &"away":
+			robbed = k
+			break
+	print("  robbed: %s (gone: %s)" % [robbed, str(gone)])
+	var a := _agent(robbed)
+	var named: String = String(a.get(&"speaker")).split(" ")[-1]
 	var oid := 0
 	var at: Vector3 = a.get(&"pos")
 	for _i in 4:      # seen by the clerk: a deed nobody saw is on nobody's book
-		v.session.deeds.record(v.local_slot, &"Theft", {"victim_key": "orin_forge", "pos": at, "coin": 5, "magnitude": 0.6, "mode": "omniscient", "place_key": "market",
+		v.session.deeds.record(v.local_slot, &"Theft", {"victim_key": robbed, "pos": at, "coin": 5, "magnitude": 0.6, "mode": "omniscient", "place_key": "market",
 			"observers": [{"id": int(v.session.deeds.person_by_key("rowan_ash")), "key": "rowan_ash", "pos": at + Vector3(0, 1.5, 2), "facing": Vector3(0, 0, -1), "awake": true}]})
 	var b0 := _book()
 	var charges := law.open_charges(v.local_slot).size()
@@ -105,11 +116,11 @@ func _penance() -> void:
 	b0 = _book()
 	var m0 := TownLife.money_of(v.session, v.local_slot)
 	var went: bool = await D.click("penance:confess")
-	var three := not _row("penance:alms").is_empty() and not _row("penance:work").is_empty() and String(_row("penance:word").get("text", "")).contains("Orin")
+	var three := not _row("penance:alms").is_empty() and not _row("penance:work").is_empty() and String(_row("penance:word").get("text", "")).contains(named)
 	var price := TownPenance.alms_price(b0)
 	var paid: bool = await D.click("penance:alms")
 	var by_coin := b0 - _book()
-	_gate("PN2", opened and went and three and paid and m0 - TownLife.money_of(v.session, v.local_slot) == price and by_coin > 0.0, "three penances, the smith named; coin costs its price and the book is lighter",
+	_gate("PN2", opened and went and three and paid and m0 - TownLife.money_of(v.session, v.local_slot) == price and by_coin > 0.0, "three penances, the one he robbed named; coin costs its price and the book is lighter",
 		"%.3f -> %.3f for %d; %s" % [b0, _book(), price, String(tlp.last_card.get("body", "")).left(160)])
 	var early := _row("penance:confess")
 	_gate("PN3", _book() <= 0.0 or (not bool(early.get("enabled", true)) and String(early.get("hint", "")).contains("7 days") or String(early.get("hint", "")).contains("seven days")), "not twice in a week, and it says when", str(early))
@@ -135,18 +146,18 @@ func _penance() -> void:
 	await D.press(&"quick_save")
 	await D.frames(20)
 	await _load()
-	var kept := String(TownPenance.owed(v).get("who", "")) == "orin_forge"
-	_gate("PN5a", went and kept and not bool(still.get("enabled", true)) and String(still.get("hint", "")).contains("Orin") and is_equal_approx(_book(), b0), "the word is owed, the temple says to whom, and a save keeps it", str(still))
+	var kept := String(TownPenance.owed(v).get("who", "")) == robbed
+	_gate("PN5a", went and kept and not bool(still.get("enabled", true)) and String(still.get("hint", "")).contains(named) and is_equal_approx(_book(), b0), "the word is owed, the temple says to whom, and a save keeps it", str(still))
 	var others := not (await _meet("rowan_ash")).is_empty() and not _ids().has("penance:say")
 	await _bye()
-	oid = int(v.session.deeds.person_by_key("orin_forge"))
+	oid = int(v.session.deeds.person_by_key(robbed))
 	var me := int(v.session.deeds.person_of(v.local_slot))
-	await _meet("orin_forge")
+	await _meet(robbed)
 	var has := _ids().has("penance:say")
 	b0 = _book()
 	var o0 := int(v.session.deeds.store.opinion(oid, me))
 	var said := await _press("penance:say")
 	var line := str((_talk().last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l["text"])))
 	_gate("PN5b", others and has and said and line.length() > 10 and b0 - _book() > 0.0 and int(v.session.deeds.store.opinion(oid, me)) > o0 and TownPenance.owed(v).is_empty() and not _ids().has("penance:say"),
-		"said to the smith's face: he answers, thinks better of him, and the book is lighter; planted: the clerk's talk has no such row", "%.3f -> %.3f, regard %d -> %d, %s" % [b0, _book(), o0, int(v.session.deeds.store.opinion(oid, me)), line])
+		"said to the robbed one's face: an answer, a better opinion, and the book is lighter; planted: the clerk's talk has no such row", "%.3f -> %.3f, regard %d -> %d, %s" % [b0, _book(), o0, int(v.session.deeds.store.opinion(oid, me)), line])
 	await _bye()
