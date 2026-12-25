@@ -6,6 +6,8 @@
 
 **test_river_fall: the same three rows red as on 3f3a2b40, all but unchanged:** 36 of 101201 places told another height (37 before), the worst still 0.25 m, 35 of them in Belorgard's upper channel (36); 27 low faces (28), at most 0.759 m.
 
+**test_region_pages: only Belorgard's shipped field cache, which this head has not baked; test_every_script_loads and test_region_callers green.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_river_fall | 4b859b79 | **FAIL** rc=1 | 126 | 4.0 | 0 |
