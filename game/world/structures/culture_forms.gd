@@ -51,6 +51,9 @@ const THING_SIZES := {
 	&"ferry_stage": Vector3i(88, 56, 160), &"smokehouse": Vector3i(88, 88, 100), &"shoeing_frame": Vector3i(92, 72, 92), &"road_bar": Vector3i(128, 86, 48),
 	&"sack_hoist": Vector3i(80, 116, 92), &"slag_heap": Vector3i(116, 48, 108), &"dye_vats": Vector3i(148, 60, 88), &"shearing_floor": Vector3i(112, 54, 96),
 	&"weigh_house": Vector3i(100, 106, 108), &"great_pens": Vector3i(232, 40, 220), &"fruit_press": Vector3i(108, 92, 96),      # QuarterThings
+	&"long_table": Vector3i(100, 48, 96), &"candle_stand": Vector3i(76, 54, 60), &"stockade_gate": Vector3i(136, 88, 64), &"stall_posts": Vector3i(116, 40, 120),
+	&"first_stone": Vector3i(64, 58, 64), &"yard_gate": Vector3i(120, 62, 40), &"rag_shelter": Vector3i(84, 48, 80), &"bout_ring": Vector3i(152, 60, 152),
+	&"lamp_string": Vector3i(136, 100, 34),
 }
 
 const HALLS := "res://world/structures/culture_halls.gd"        # the houses a community is known by: more forms on the same strokes

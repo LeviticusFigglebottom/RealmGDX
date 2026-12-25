@@ -995,3 +995,361 @@ func _fruit_press() -> void:
 	works_at("press", xp + 14, zp + 26, xp + 2, zp + 14)
 	works_at("mill", xm + 1, zm + 27, xm, zm + 14)
 	door = [cx, 0, d - 1, 20, 34]
+
+
+# ------------------------------------------------------------------ smaller things (CT's second list)
+
+## The heart and the inns: a long table outdoors, benches and stools at it, what was drunk still on it, a lantern over its end.
+func _long_table() -> void:
+	_begin()
+	var ln := 26 + int(rnd(2) * 2.99) * 7
+	var tables := 1 if rnd(3) < 0.55 else 2
+	for t in tables:
+		var zc := 26 + t * 40
+		for x: int in [-ln + 5, 0, ln - 5]:                                 # trestles
+			for s: int in [-1, 1]:
+				bar(Vector3(x, 0, zc + s * 6), Vector3(x, 11, zc + s * 2), 0.8)
+		bx(-ln, 12, zc - 6, ln, 13, zc + 6, &"plank")
+		for bz: int in [zc - 14, zc + 11]:
+			if bz < zc and rnd(4 + t) < 0.4:                                    # stools on this side
+				for k in 4:
+					tub(-ln + 9 + k * ((ln * 2 - 18) / 3), bz + 1, 0, 6, 0.0, 3.0, &"wood")
+				continue
+			bx(-ln + 2, 6, bz, ln - 2, 7, bz + 4, &"plank")
+			for lx: int in [-ln + 5, ln - 5]:
+				bx(lx, 0, bz + 1, lx + 1, 5, bz + 3, &"oak")
+		for m in 3 + int(rnd(6 + t) * 4.0):                                       # mugs, a jug, a loaf
+			var mx := -ln + 5 + m * 8
+			tub(mx, zc + (3 if m % 2 == 0 else -3), 14, 16, 0.0, 1.2, &"pot" if m % 3 != 1 else &"lead")
+		tub(2, zc, 14, 18, 0.0, 1.8, &"pot")
+		bx(-10, 14, zc - 1, -5, 15, zc + 1, &"ochre")
+	pole(ln + 6, 26, 44, 1)
+	lamp(ln + 6, 26, 32, -5)
+	works_at("sit", -8, 50 + (tables - 1) * 40, -8, 26 + (tables - 1) * 40)
+	door = [cx, 0, d - 1, 20, 34]
+
+
+## The pilgrims' close: an iron stand of candles under a small roof, sand below for what drips, a box for the coin.
+func _candle_stand() -> void:
+	_begin()
+	var tiers := 3 + int(rnd(2) * 1.99)
+	var hw := 14 + int(rnd(3) * 2.99) * 4
+	bx(-hw - 4, -4, 12, hw + 4, 1, 38, &"slab")
+	for x: int in [-hw - 2, hw + 2]:
+		pole(x, 14, 44, 1)
+		pole(x, 34, 40, 1)
+	slope(-hw - 6, hw + 6, 8, 40, 50, 42, roof_g())
+	bx(-hw - 2, 44, 13, hw + 2, 46, 15, &"oak")
+	bx(-hw - 2, 40, 33, hw + 2, 41, 35, &"oak")
+	for x2: int in [-hw - 2, hw + 2]:
+		bar(Vector3(x2, 45, 14), Vector3(x2, 41, 34), 1.0)
+	for t in tiers:
+		var y := 8 + t * 5
+		var z := 30 - t * 4
+		bx(-hw, y, z, hw, y, z + 2, IRON)
+		for e: int in [-hw, hw]:
+			bx(e, 2, z + 1, e, y, z + 1, IRON)
+		var k := -hw + 2
+		while k < hw - 1:
+			var tall := int(VoxelVolume.hash3(k, t, sd % 61) * 4.0)
+			if tall > 0:                                                    # some have burnt down
+				bx(k, y + 1, z + 1, k, y + tall, z + 1, &"linen")
+				bx(k, y + tall + 1, z + 1, k, y + tall + 1, z + 1, &"lamp")
+			k += 3
+	bx(-hw, 2, 26, hw, 3, 34, &"straw")
+	for sf in int(rnd(4) * 3.99):                                              # staffs of those who are in the house
+		bar(Vector3(-hw - 6 - sf * 3, 0, 24 + sf * 2), Vector3(-hw - 2, 38, 33), 0.6, &"wood")
+	bx(hw + 7, -Y0, 26, hw + 9, 13, 30, &"oak")                              # the box
+	bx(hw + 5, 14, 24, hw + 11, 19, 32, &"oak")
+	bx(hw + 7, 20, 28, hw + 9, 20, 28, IRON)
+	works_at("light", 0, 46, 0, 32)
+	works_at("give", hw + 8, 44, hw + 8, 30)
+	door = [cx, 0, d - 1, 20, 34]
+
+
+## The post: a gate in a stockade for a place too small for a wall: sharpened trunks, a walk over the gate, both leaves open.
+func _stockade_gate() -> void:
+	_begin()
+	var x1 := w / 2 - 4
+	var zc := 26
+	var x := 26
+	while x <= x1:
+		for s: int in [-1, 1]:
+			var top := 46 + int(VoxelVolume.hash3(x, s + 3, sd % 77) * 6.0)
+			post(cx + s * x, -Y0, zc, top, 2, &"trunk")
+			post(cx + s * x, top, zc, top + 3, 1, &"freshoak" if VoxelVolume.hash3(x, s, 9) < 0.3 else &"wood")
+			box(cx + s * x, top + 4, zc, cx + s * x, top + 5, zc, &"wood")
+		x += 5
+	for s2: int in [-1, 1]:
+		for y: int in [14, 36]:
+			box(mini(cx + s2 * 26, cx + s2 * x1), y, zc + 3, maxi(cx + s2 * 26, cx + s2 * x1), y + 1, zc + 4, &"oak")
+		for z: int in [zc - 12, zc]:                                          # the gate's posts carry the walk
+			post(cx + s2 * 24, -Y0, z, 58, 2, &"oak")
+		box(mini(cx + s2 * 22, cx + s2 * 21), 1, zc + 2, maxi(cx + s2 * 22, cx + s2 * 21), 38, zc + 24, &"plank")      # the leaf, stood open
+		for y2: int in [8, 30]:
+			box(mini(cx + s2 * 22, cx + s2 * 21), y2, zc + 1, maxi(cx + s2 * 22, cx + s2 * 21), y2 + 1, zc + 25, IRON)
+	bx(-27, 46, zc - 14, 27, 47, zc + 2, &"plank")
+	for z2: int in [zc - 12, zc]:
+		bx(-26, 44, z2 - 1, 26, 45, z2 + 1, &"oak")
+	bx(-26, 48, zc + 2, 26, 60, zc + 3, &"wood")                                # the breast before him
+	for c in 5:
+		for cy in range(57, 61):
+			for cw in range(-2, 3):
+				for cz2: int in [zc + 2, zc + 3]:
+					gone(at(-20 + c * 10 + cw), cy, cz2)
+	for l: int in [-5, 5]:                                                    # up to it by a ladder, behind
+		bar(Vector3(34 + 14, 0, zc - 8 + l), Vector3(29, 47, zc - 8 + l), 0.8)
+	for r in 8:
+		var t := (float(r) + 0.6) / 8.4
+		var lx := roundi(lerpf(48.0, 29.0, t))
+		bx(lx, roundi(47.0 * t), zc - 13, lx, roundi(47.0 * t), zc - 3, &"plank")
+	var spears := 3 + int(rnd(3) * 3.0)                                      # spears in their rack
+	bx(-58, 18, zc - 8, -34, 19, zc - 7, &"oak")
+	for e: int in [-58, -34]:
+		pole(e, zc - 8, 20, 1)
+	for k in spears:
+		bar(Vector3(-55 + k * 4, 0, zc - 4), Vector3(-55 + k * 4, 36, zc - 10), 0.5, &"wood")
+		bx(-55 + k * 4, 36, zc - 10, -55 + k * 4, 40, zc - 10, IRON)
+	if rnd(4) < 0.5:                                                         # a roof over the watch
+		for rx: int in [-24, 24]:
+			for rz: int in [zc - 12, zc]:
+				bx(rx - 1, 58, rz - 1, rx + 1, 76, rz + 1, &"oak")
+		slope(-28, 28, zc - 17, zc + 5, 82, 76, roof_g())
+	pole(31, zc + 7, 42, 1)
+	lamp(31, zc + 7, 32, 4)
+	works_at("gate", 12, zc + 22, 20, zc + 12)
+	works_at("watch", 0, zc - 6, 0, zc + 3, 48)
+	door = [cx, 0, d - 1, 38, 44]
+
+
+## The market green on the six days that are none: posts for the stalls in rows, sockets worn round them, a rail or two, one trestle left.
+func _stall_posts() -> void:
+	_begin()
+	var rows := 2 + int(rnd(2) * 1.99)
+	for r in rows:
+		var z := 14 + r * 40
+		for k in 3:
+			var x := -46 + k * 34
+			if VoxelVolume.hash3(k, r, sd % 53) < 0.14:
+				continue
+			for p: Vector2i in [Vector2i(x, z), Vector2i(x + 22, z), Vector2i(x, z + 14), Vector2i(x + 22, z + 14)]:
+				var hh := 34 if p.y == z else 28
+				pole(p.x, p.y, hh, 1)
+				tub(p.x, p.y, -2, 0, 1.6, 4.0, &"cobble")
+				bx(p.x, hh + 1, p.y, p.x, hh + 1, p.y, IRON)
+			if VoxelVolume.hash3(k, r, sd % 59) < 0.55:                          # a rail left on, with its cloth rolled up
+				bx(x, 30, z, x + 22, 31, z, &"oak")
+				for cx2 in range(x + 2, x + 21):
+					for cy in range(28, 31):
+						for cz2 in range(z - 1, z + 2):
+							if posmod(cx2 - x, 7) == 0:
+								put(at(cx2), cy, cz2, &"rope")
+							else:
+								shade(at(cx2), cy, cz2, &"rug", k + r)
+	bx(-22, 11, 34, 10, 12, 42, &"plank")
+	for t: int in [-19, 7]:
+		for s: int in [-1, 1]:
+			bar(Vector3(t, 0, 38 + s * 5), Vector3(t, 10, 38 + s * 2), 0.7)
+	works_at("wait", -4, 50, -4, 42)
+	door = [cx, 0, d - 1, 20, 34]
+
+
+## The old town: the first stone: what the place grew round, taller than a man, worn where hands lie on it, with marks of every flood or lord.
+func _first_stone() -> void:
+	_begin()
+	var hh := 40 + int(rnd(2) * 14.0)
+	var lean := (rnd(3) - 0.5) * 9.0
+	for r in 3:                                                             # three rings of setts, sunk with age
+		for a in 40 + r * 14:
+			var an := TAU * float(a) / float(40 + r * 14)
+			var q := 14.0 + float(r) * 6.0
+			if VoxelVolume.hash3(a / 3, r, sd % 43) < 0.86:
+				bx(roundi(cos(an) * q) - 1, -3, 32 + roundi(sin(an) * q) - 1, roundi(cos(an) * q) + 1, 0, 32 + roundi(sin(an) * q) + 1, &"cobble")
+	for y in range(-Y0, hh):
+		var t := clampf(float(y) / float(hh), 0.0, 1.0)
+		var rx := 10.0 * (1.0 - 0.35 * t * t)
+		var rz := 6.5 * (1.0 - 0.3 * t)
+		for iz in range(-9, 10):
+			for ix in range(-12, 13):
+				var n := (VoxelVolume.fbm(float(ix) * 0.2 + 9.0, float(y) * 0.12, sd, 2) - 0.5) * 0.5
+				if Vector2(float(ix) / rx, float(iz) / rz).length() + n < 1.0 - (0.35 if t > 0.9 else 0.0):
+					put(at(ix + roundi(lean * t)), y, 32 + iz, &"dstone" if VoxelVolume.hash3(ix / 3, y / 4, iz / 3) < 0.3 else &"stone")
+	for m in 4 + int(rnd(4) * 4.0):                                              # the marks, cut in its face and limed
+		var my := 8 + m * 4
+		for ix2 in range(-3 - m % 2, 4):
+			for z in range(44, 26, -1):
+				if filled(at(ix2 + roundi(lean * float(my) / float(hh))), my, z):
+					put(at(ix2 + roundi(lean * float(my) / float(hh))), my, z, &"whitewash")
+					break
+	for s in 5:                                                              # what people leave at its foot
+		if VoxelVolume.hash3(s, 5, sd % 47) < 0.7:
+			tub(-9 + s * 4, 44, 0, 2, 0.0, 1.3, [&"rpaint", &"ochre", &"linen"][s % 3])
+	pole(18, 42, 9, 1)
+	bx(16, 10, 40, 20, 14, 44, &"oak")                                           # a light in a box before it
+	bx(17, 11, 42, 19, 13, 45, &"lamp")
+	works_at("touch", 0, 52, 0, 40)
+	door = [cx, 0, d - 1, 20, 34]
+
+
+## A stretch of wall with its gate, for a farm, a garden or a close: hurdle, dry stone, plastered under tiles, or laid stone with an iron gate.
+func _yard_gate() -> void:
+	_begin()
+	var x1 := w / 2 - 3
+	var zc := 14
+	var hh: int = [15, 20, 32, 34][wealth]
+	var arch := wealth > 1 and rnd(2) < 0.6
+	var half := 13 + int(rnd(3) * 2.99) * 2
+	if wealth == 0:
+		hurdle(-x1, zc, -half - 3, zc, hh)
+		hurdle(half + 3, zc, x1, zc, hh)
+	else:
+		for x in range(-x1, x1 + 1):
+			if absi(x) <= half + 3:
+				continue
+			for z in range(zc - 2, zc + 3):
+				var top := hh - (int(VoxelVolume.hash3(x / 6, 1, sd % 37) * 3.0) if wealth == 1 else 0)
+				for y in range(-6, top + 1):
+					if wealth == 2 and y > 4:
+						put(at(x), y, z, &"plast")
+					else:
+						stone(at(x), y, z, &"drystone" if wealth < 3 else &"ashlar", x, 5, 11)
+			if wealth > 1:
+				for t in 3:
+					bx(x, hh + 1 + t, zc - 4 + t, x, hh + 1 + t, zc + 4 - t, &"tile" if wealth == 2 else &"slab")
+	for s: int in [-1, 1]:
+		var g: StringName = &"oak" if wealth < 2 else &"ashlar"
+		bx(s * (half + 3) - 3, -Y0, zc - 3, s * (half + 3) + 3, (hh + 5) if not arch else 44, zc + 3, g)
+		if wealth == 3 and not arch:
+			tub(s * (half + 3), zc, hh + 6, hh + 11, 0.0, 3.2, &"ashlar")
+	if arch:
+		for x2 in range(-half - 6, half + 7):
+			var yb := 44 + int(sqrt(maxf(float((half + 1) * (half + 1) - x2 * x2), 0.0)) * 0.4)
+			bx(x2, yb, zc - 3, x2, 54, zc + 3, &"ashlar")
+			for t2 in 4:
+				bx(x2, 55 + t2, zc - 6 + t2, x2, 55 + t2, zc + 6 - t2, &"tile")
+	for s2: int in [-1, 1]:                                                      # the leaves, open inward
+		for z2 in range(zc - half - 1, zc - 2):
+			for y2 in range(2, mini(hh, 28)):
+				var on := posmod(z2, 4) == 0 or y2 in [4, 5, 14, 15, mini(hh, 28) - 2, mini(hh, 28) - 1]
+				if wealth == 3 and on or wealth < 3 and (posmod(z2, 5) != 0 or on) and (wealth > 0 or on):
+					bx(s2 * half, y2, z2, s2 * half, y2, z2, IRON if wealth == 3 else &"plank")
+	lamp(half + 3, zc + 4, 26, -4)
+	bx(half + 3, mini(hh, 26), zc + 3, half + 3, 32, zc + 4, IRON)
+	works_at("gate", 0, zc + 12, half, zc)
+	door = [cx, 0, d - 1, 24, 34]
+
+
+## The low quarter: a lean-to of rags and boards against nothing much: poles, patched cloth, a heap to sleep on, a pot over coals.
+func _rag_shelter() -> void:
+	_begin()
+	var x1 := 26 + int(rnd(2) * 2.99) * 4
+	for x: int in [-x1, 0, x1]:
+		bar(Vector3(x, -Y0, 12), Vector3(x + 2, 20, 13), 1.2, &"wood")
+		bar(Vector3(x, -Y0, 42), Vector3(x - 1, 40, 41), 1.2, &"wood")
+		bar(Vector3(x + 2, 20, 12), Vector3(x - 1, 40, 42), 1.0, &"wood")
+	bar(Vector3(-x1 - 3, 20, 13), Vector3(x1 + 3, 21, 13), 1.0, &"wood")
+	bar(Vector3(-x1 - 3, 40, 41), Vector3(x1 + 3, 39, 41), 1.0, &"wood")
+	for z in range(9, 47):                                                      # patches, each its own colour, some gone
+		for x2 in range(-x1 - 4, x1 + 5):
+			var patch := int(VoxelVolume.hash3(floori(float(x2) / 11.0), sd % 29, z / 9) * 7.99)
+			if patch == 7 and z > 14 and z < 40:
+				continue
+			var y := roundi(lerpf(20.0, 42.0, float(z - 9) / 37.0)) + 1
+			var g: StringName = [&"canvas", &"trous", &"linen", &"canvas", &"plank", &"belt", &"trous", &"canvas"][patch]
+			bx(x2, y - 1, z, x2, y, z, g)
+	for b in 8:                                                                 # boards at the back and one side
+		if VoxelVolume.hash3(b, 8, sd % 31) < 0.8:
+			bx(-x1 + b * (x1 / 4), 0, 10, -x1 + b * (x1 / 4) + 5, 14 + int(VoxelVolume.hash3(b, 2, 3) * 5.0), 10, &"goak")
+	bx(-x1 + 3, 0, 16, -x1 + 22, 2, 30, &"straw")
+	bx(-x1 + 5, 3, 17, -x1 + 20, 3, 29, &"trous")
+	bx(-x1 + 5, 4, 17, -x1 + 9, 5, 22, &"canvas")
+	if rnd(3) < 0.5:
+		tub(x1 - 7, 22, 0, 9, 0.0, 4.4, &"plank")
+	else:
+		bx(x1 - 13, 0, 17, x1 - 3, 8, 25, &"plank")
+	for a in 8:                                                                 # coals in a ring of stones, a pot on them
+		bx(8 + roundi(cos(TAU * a / 8.0) * 5.0), 0, 56 + roundi(sin(TAU * a / 8.0) * 5.0), 9 + roundi(cos(TAU * a / 8.0) * 5.0), 2, 57 + roundi(sin(TAU * a / 8.0) * 5.0), &"cobble")
+	tub(8, 56, 0, 1, 0.0, 3.6, &"ember")
+	tub(8, 56, 2, 7, 1.6, 3.0, IRON)
+	works_at("cook", 8, 68, 8, 57)
+	works_at("sit", -12, 50, -4, 52)
+	door = [cx, 0, d - 1, 20, 34]
+
+
+## The games: a ring for bouts, three rows of benches about it in steps, a gap to come in by, posts with lanterns, a bucket of sand.
+func _bout_ring() -> void:
+	_begin()
+	var zc := 74
+	var rows := 2 + int(rnd(2) * 1.99)
+	var cut := 0.42 + rnd(3) * 0.2
+	for half_a in 720:
+		var a := half_a / 2
+		var an := deg_to_rad(float(half_a) * 0.5)
+		if absf(angle_difference(an, PI * 0.5)) < cut:                              # the way in, at the front
+			continue
+		for r in rows:
+			var y := 6 + r * 6
+			for q in 5:
+				var px := roundi(cos(an) * (38.0 + r * 11.0 + q))
+				var pz := zc + roundi(sin(an) * (38.0 + r * 11.0 + q))
+				bx(px, y, pz, px, y + 1, pz, &"plank")
+				if posmod(a, 15) < 2 and q in [1, 2, 3]:
+					bx(px, -Y0, pz, px, y - 1, pz, &"oak")
+	for k in 60:                                                                # the ring itself, stakes and a rope
+		var an2 := TAU * float(k) / 60.0
+		if absf(angle_difference(an2, PI * 0.5)) < cut:
+			continue
+		var p := Vector2i(roundi(cos(an2) * 30.0), zc + roundi(sin(an2) * 30.0))
+		if k % 5 == 0:
+			pole(p.x, p.y, 13, 1)
+	for k2 in 240:
+		var an3 := TAU * float(k2) / 240.0
+		if absf(angle_difference(an3, PI * 0.5)) >= cut:
+			bx(roundi(cos(an3) * 30.0), 11, zc + roundi(sin(an3) * 30.0), roundi(cos(an3) * 30.0) + 1, 12, zc + roundi(sin(an3) * 30.0), &"rope")
+	var rl := 38.0 + float(rows) * 11.0
+	for s: int in [-1, 1]:
+		var lx := s * roundi(rl * cos(PI * 0.5 - cut * 0.62))
+		pole(lx, zc + 44, 42, 1)
+		lamp(lx, zc + 44, 32, -s * 4)
+		pole(s * 20, zc - roundi(rl), 46, 1)
+		lamp(s * 20, zc - roundi(rl), 38, -s * 4)
+	tub(34, zc + 26, 0, 7, 0.0, 4.4, &"plank")
+	tub(34, zc + 26, 7, 7, 0.0, 3.4, &"straw")
+	works_at("bout", 0, zc - 12, 0, zc - 29)
+	works_at("call", 12, zc + 20, 24, zc + 17)
+	keeps.append(["man", cx, zc, 20])
+	door = [cx, 0, d - 1, 24, 34]
+
+
+## The foreigners' quarter: a string of paper lamps over the way between two painted masts, no two of one colour beside each other.
+func _lamp_string() -> void:
+	_begin()
+	var x1 := 58
+	var hh := 80 + int(rnd(2) * 8.0)
+	var zc := 16
+	for s: int in [-1, 1]:
+		bx(s * x1 - 4, -Y0, zc - 4, s * x1 + 4, 5, zc + 4, &"ashlar")
+		for y in range(6, hh + 6):
+			bx(s * x1 - 1, y, zc - 1, s * x1 + 1, y, zc + 1, &"rpaint" if posmod(y / 5, 2) == 0 else &"ochre")
+		tub(s * x1, zc, hh + 6, hh + 10, 0.0, 2.6, &"ochre")
+	var lines := 1 + int(rnd(3) * 1.99)
+	var n := 5 + int(rnd(4) * 2.99)
+	for l in lines:
+		var top := hh - l * 14
+		var sag := 7.0 + rnd(5) * 5.0
+		for x in range(-x1 + 1, x1):
+			var u := float(x) / float(x1)
+			var y2 := roundi(float(top) - sag * (1.0 - u * u))
+			var y3 := roundi(float(top) - sag * (1.0 - pow(absf(float(x) + signf(float(x))) / float(x1), 2.0)))
+			bx(x, mini(y2, y3), zc, x, maxi(y2, y3), zc, &"rope")
+		for k in n:
+			var xl := roundi(lerpf(-float(x1) + 12.0, float(x1) - 12.0, float(k) / float(n - 1)))
+			var ul := float(xl) / float(x1)
+			var yl := roundi(float(top) - sag * (1.0 - ul * ul)) - 2
+			var g: StringName = [&"rpaint", &"ochre", &"bluewash", &"rosewash"][posmod(k + l * 2 + sd, 4)]
+			for q in 7:
+				var r: float = [1.4, 2.6, 3.2, 3.2, 3.2, 2.6, 1.4][q]
+				tub(xl, zc, yl - q, yl - q, 0.0, r, g if q in [0, 6, 3] else &"lamp")
+			bx(xl, yl, zc, xl, yl + 2, zc, &"rope")
+	works_at("light", x1 - 10, zc + 8, x1, zc)
+	door = [cx, 0, d - 1, 40, 44]

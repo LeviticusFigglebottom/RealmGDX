@@ -3,17 +3,17 @@ extends SceneTree
 ##   WHOLE   the same twice, nothing afloat, little trimmed, the rules know the ground it covers
 ##   FALL    on ground that falls 2.5 m from one side to the other nothing of it hangs in the air (ctx.foot)
 ##   WORK    each place of work: a man fits, he comes to it on foot from the front, and has what he works at within reach
-##   LIGHT   it is lit by night: a lantern or a fire that is seen (the midden is not)
+##   LIGHT   it is lit by night: a lantern or a fire that is seen (the midden and the bare stall posts are not)
 ##   SEED    eight builds are four and more different ones, the other hand not counted
 ##   KEEP    beasts have their ground free
-##   BAR     a loaded cart passes while it is up and does not while it is down
+##   BAR     a loaded cart passes while it is up and does not while it is down; it goes through the stockade's gate and under the string of lamps
 ##   APART   no two of them alike from the front
 ## godot --headless --path game --script res://world/structures/tests/test_quarter_things.gd [-- only=saw_pit,midden]
 
 const Y0 := CultureForms.Y0
 const TALL := 28                       # a man, voxels
-const LADDER: Array[String] = ["saw_above"]      # come to by a ladder, not on foot
-const DARK: Array[StringName] = [&"midden"]
+const LADDER: Array[String] = ["saw_above", "watch"]      # come to by a ladder, not on foot
+const DARK: Array[StringName] = [&"midden", &"stall_posts"]
 const FALL := 40
 
 var _good := 0
@@ -59,7 +59,7 @@ func _run() -> void:
 		_one(t, rules, fronts)
 		await process_frame
 	if only == "":
-		_ok("there are fifteen", fronts.size() == 15, fronts.size() == 14)
+		_ok("there are twenty-four", fronts.size() == 24, fronts.size() == 23)
 		var most := 0.0
 		var pair := ""
 		for a: StringName in fronts:
@@ -111,6 +111,11 @@ func _one(t: StringName, rules: Dictionary, fronts: Dictionary) -> void:
 		var deep := CultureForms.grow(t, 101, {"wealth": 1, "foot": FALL})
 		_ok("%s: nothing hangs over falling ground" % t, _hangs(deep["vol"], FALL + Y0) == 0, _hangs(v, Y0) == 0)
 		_ok("%s: the deeper foot moves nothing" % t, (deep["vol"] as VoxelVolume).get_data().slice(FALL * sz.x * sz.z) == data and int(deep["meta"]["y0"]) == Y0 + FALL, (hung.get_data() == data))
+	if t in [&"stockade_gate", &"lamp_string"]:
+		var through := true
+		for sd2: int in [101, 202, 303, 404, 505, 606, 707, 808]:
+			through = through and _cart(CultureForms.grow(t, sd2, {"wealth": sd2 % 4})["vol"])
+		_ok("%s: a loaded cart goes through" % t, through, _cart(CultureForms.grow(&"road_bar", 101, {"shut": true})["vol"]))
 	if t == &"road_bar":
 		_ok("road_bar: a loaded cart passes, and by night it does not", _cart(v), _cart(CultureForms.grow(t, 101, {"shut": true})["vol"]))
 
@@ -280,7 +285,7 @@ func _plan(v: VoxelVolume) -> String:
 	var sz := v.get_size()
 	var a := PackedByteArray()
 	var b := PackedByteArray()
-	for y: int in [Y0 + 3, Y0 + 9, Y0 + 18, Y0 + 30, Y0 + 52]:
+	for y: int in [Y0 + 3, Y0 + 9, Y0 + 18, Y0 + 30, Y0 + 52, Y0 + 66]:
 		for z in range(0, sz.z, 3):
 			for x in range(0, sz.x / 2, 3):
 				a.append(1 if v.get_voxel(x, y, z) != 0 else 0)
