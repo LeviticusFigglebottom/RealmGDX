@@ -1,4 +1,4 @@
-# Result 1225_192733_creatures-quarters4_gt4 (part, 20:16 UTC, 1 to come)
+# Result 1225_192733_creatures-quarters4_gt4 (final)
 - branch: claude/prod-creatures-quarters; run on 00604ba0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 0 pass, 5 not green; SCRIPT ERROR 964
 
@@ -13,6 +13,7 @@ Both rows were red on the earlier heads too (GT3's RES_1225_180156); QB1 and QB4
 **test_settlement_animals: every row passes (exit 0), but the same SCRIPT ERROR of `_turns` stands in its log 810 times** (settlement_animals.gd:369, places without quarters). One cure for both suites; the rows here do not see the fault.
 **test_biome_fauna: the same again,** all rows pass, 94 times the error of `_turns`.
 **test_yard_animals: the same again,** all rows pass, 46 times the error of `_turns`.
+test_creature_voices: not run here, replaced by 1225_201030_creatures-quarters6.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -180,5 +181,3 @@ SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
 SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
 SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
 ```
-
-To come: test_creature_voices
