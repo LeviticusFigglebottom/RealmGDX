@@ -15,7 +15,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var burnt := D.used(spec, "burnt")
 	var plan := c.rint(0, 2)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
-	var cr := Vector2(c.rrange(9.3, 10.3), c.rrange(7.0, 8.1))   # the inner crest: half its length and breadth
+	var cr := Vector2(c.rrange(10.0, 10.6), c.rrange(7.0, 8.1))   # the inner crest: half its length and breadth
 	var rc := cr.y - 0.1 if c.h(3, 81) < 0.4 else c.rrange(1.2, 3.4)      # ... and how round its corners are: a ring, or cornered
 	var taper := (c.h(4, 81) - 0.5) * 0.6                   # narrower to the front or to the back, as the hill's own back runs
 	var wide := c.rrange(4.0, 4.8)                          # from the inner crest to the outer
@@ -171,7 +171,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.hook(c, "act:view", vp.x, vp.y, 0.0, atan2(vp.x - mid.x, vp.y - mid.y))
 	D.hook(c, "act:read", sp.x + side * 0.9, sp.y + 0.8, 0.0, PI)
 	D.hook(c, "dig", dp.x, dp.y)
-	for w: Vector2 in [Vector2(g2, 18.2), Vector2(g2, gz0 + 1.6), Vector2(g2, gz0 - 2.6), post, way_a, vp, way_a, post]:      # whoever comes over the bank beside the gate is led round to it; up for the view, and down again
+	for w: Vector2 in [Vector2(g2, 17.0), Vector2(g2, gz0 + 1.6), Vector2(g2, gz0 - 2.6), post, way_a, vp, way_a, post]:      # whoever comes over the bank beside the gate is led round to it; up for the view, and down again
 		D.hook(c, "way", w.x, w.y)
 	D.hook(c, "inside", homes[1].x, homes[1].y)
 	D.hook(c, "way", door.x, door.y)

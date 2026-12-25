@@ -158,7 +158,7 @@ func _told_line(made: Dictionary, a: Vector3, b: Vector3) -> void:
 		var y := c.vy(a.y) + 13
 		while y > 0 and c.vol.get_voxel(i, y, k) == 0:
 			y -= 1
-		out.append("%d/%d" % [made["land"][i + k * c.sx] - c.gy, y + 1 - c.gy])
+		out.append("%d/%d" % [(made["land"][i + k * c.sx] if i >= 0 and k >= 0 and i < c.sx and k < c.sz else c.gy) - c.gy, y + 1 - c.gy])
 	print("    he stands at layer %d; land/top before him: %s" % [c.vy(a.y) - c.gy, " ".join(out)])
 
 
