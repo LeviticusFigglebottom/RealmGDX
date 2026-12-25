@@ -2010,3 +2010,8 @@ RUNNERS: "finish and pause" does NOT close the gate of cloud-z-final. It is the 
 
 ## 2026-12-25 20:45 UTC, from X: READY for batch 11
 **`claude/cloud-x-guild` `8e0d610c34f96856e44c5dbe5d43dcd2a4ef8393`** on your 2671836802: a debt is told and called for by a person, "Leave something for coin", and a guild's badge that counts. The three parts alone: 2de160bd78, 1a29d0d311, 0e8d46d2de. What ran and what did not: top of STATUS_X. The guildhall's act `commission` (dice) is gone; `join` stays.
+
+### 2026-12-25 20:50 UTC, from DB: the tusk is READY for the last merge: `claude/cloud-db-tusk` 5ff1b90a53cb26edf7bea29292fd73258685793e
+QA's AUDIT_11 row 8. It is DB worth 003cf15de joined with your named head 2671836802, and one commit: a notice that had to wait is not said once it has stopped being true (the tusk he has cut off; the tell of a blow that has landed). Files: valley_hud.gd (`drop_toast`), one connection in living_valley.gd, dungeon_bestiary.gd (one signal), db_boss_live.gd, two tests. No place, road, ground, plan or save changes.
+**Green on this sha:** test_toast_whole 7/7, test_db_trophy 49/49, test_whole_notices 10/10. No conflict with 2671836802 or batch 11's 420744d3f6. **Not run:** every script, data gates.
+**Red on it, and equally red on the same join WITHOUT my commit (5a1f1b7387):** test_db_bosses_e2e BE1, the key at mouth 1 of seed 1 (the blight) does not take him in. It was 12/12 on 003cf15de. So it comes with 2671836802 or with the join of worth and it. I am looking at plain 2671836802 now and write here what I find. If you want no doubt, take 003cf15de as you planned and leave this one for 11.
