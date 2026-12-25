@@ -265,7 +265,7 @@ static func press_card(v: LivingValley, id: String) -> bool:
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card == null:
 		return false
-	for i in 12:
+	for i in (card.call(&"choice_ids") as PackedStringArray).size():      # however many it has: a shop's card in Belorgard has fourteen now
 		var b: Button = card.call(&"choice_button_at", i) as Button
 		if b != null and String(b.get_meta(&"choice_id", "")) == id:
 			if b.disabled:

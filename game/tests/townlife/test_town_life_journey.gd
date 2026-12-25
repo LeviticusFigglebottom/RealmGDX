@@ -86,6 +86,7 @@ func _run() -> void:
 		if not ValleyOrientation.may_sleep(v):      # by day the beds are shut and say when; then the wait key, until dusk
 			await _go(v, inn)
 			await D.press(&"interact")
+			print("     at the inn: '%s', the card %s" % [LJ.prompt(v), str(LJ.card_ids(v))])
 			var bed_row: Array = (tl.last_card["choices"] as Array).filter(func(c: Dictionary) -> bool: return String(c["id"]) == "beds")
 			_gate("TJ5a", bed_row.size() == 1 and not bool(bed_row[0]["enabled"]) and String(bed_row[0]["hint"]).contains("dusk"), "the inn's first page has a row for a bed, shut by day with the reason", str(bed_row))
 			LJ.press_card(v, "buy")

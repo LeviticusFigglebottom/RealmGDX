@@ -55,6 +55,9 @@ func _days(days: int) -> void:
 		for _i in 40:                    # one line after another: a note waits until the last was read
 			_listen()
 			await c.D.frames(6)
+	if Array(c.D.card_ids()).has("refuse"):      # he spoke while the days were passed over: that card is of another day
+		await c.D.press(&"ui_cancel")
+		await c.D.frames(6)
 
 
 ## The collector's card within `sec` seconds: its text, "" when nobody comes. Any other card is put away.
