@@ -20,6 +20,24 @@ Rules `game/world/townlife/tavern_evening.gd`, the part `parts/town_evening.gd`,
 5. **One and Out:** each in turn throws one die as often as he likes; it adds up, a one takes it all; the best has the pot. Nobody is far from fair in it. Six rounds a night, stakes of 2 to 6.
 6. **A word given is kept:** one of them stands by the inn's door next morning, points the way, and it is pinned on the map.
 
+## Special nights
+- **A feast:** the place is on the green until ten; four regulars come in at seven, and the table says where the rest are.
+- **Plague or unrest:** no last table, the house shuts early. **Siege:** everybody is at home, only the keeper is there.
+- **Nobody there:** the keeper sits down with him, tells the day and the road, and throws dice.
+
+## The table (by keys, near country, 25 December; `test_n_evening_e2e`)
+| Seed | Place | 18:30 | 20:00 | 22:00 |
+|---|---|---|---|---|
+| 1 | Belabrook, village | 2 there, 4 things | 17, 6 | 8, 7 |
+| 1 | Evebrook, town | 5, 4 | 50, 6 | 21, 7 |
+| 1 | Beloias, hamlet | 1, 4 | 4, 6 | 3, 7 |
+| 2 | Keluthas, Yrorwick, Draarwyn, hamlets | 2 to 3, 4 | 3 to 13, 6 | 2 to 7, 7 |
+| 3 | Toromund, Draomere, Yrestead | 1 to 4, 4 | 4 to 25, 6 | 2 to 10, 7 |
+| 4 | Coruric, Caelorwyn, hamlets | 0 to 2, 4 with the keeper | 4 to 6, 6 | 2, 7 |
+| 5 | Fenarbrook, Uliamund, Evorias (its feast) | 1 to 5, 4 | 8 to 21, 6 | 2 to 11, 7 |
+
+"Things": rows of the table's card he can press (hear, road, play, song, tale, drinks, bed), the counter's own not counted. Seed 4 was walked before the two early regulars were there.
+
 ## Found on the way
 - **In every village whoever went to the inn of an evening stood on one spot in the middle of the green,** 18 to 21 o'clock (on batch 9; `VillageDay` took the record's sort of inn for a house). Cured; planted fault "green".
 - **The inn's door had two cards,** the beds' (`SettlementServices`) and the house's (`TownLife`), and a step to the side decided which. The beds' card leads to the table and to the counter now.
