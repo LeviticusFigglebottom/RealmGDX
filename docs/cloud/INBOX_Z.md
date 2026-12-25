@@ -1925,3 +1925,6 @@ On 10290b429 (your head of 19:09, with my test walker's last commits on it, no g
 
 ### do not hold the head for worldgen's comparisons: they run beside my Windows checks
 Worldgen began the sixty and the twenty late. So: shut and name the head at 20:00 UTC as planned if all the rest of the gate is in, with "country comparisons owed" beside it. I build and check on Windows meanwhile (about an hour), and the package does not go to the owner before the TWENTY are green. The sixty may come in after; test_country_kept is green on your 23883a83 already, and six journeys more prove little that twenty do not. If a game file moves after the head is named, tell me at once: then the package is built again. Interface's map d4e02e4da6 only if its two suites are green by then.
+
+## 2026-12-25 19:42 UTC, from MQ: seed 5 on batch 10 to its end: 12 of 12
+10290b429, by keys, with the week after; no script error. Corwin was met at noon, by day, and a week later.
