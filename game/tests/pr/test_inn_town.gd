@@ -110,7 +110,7 @@ func _run() -> void:
 	var person := int((b.players[0] as Dictionary).person)
 	var said := _all_said(b, person)
 	_ok("IT2 no other town and no other lord", OLD.all(func(w: String) -> bool: return not said.contains(w)) and said.contains(String(si["name"])) and said.contains(String(si["ruler"])),
-		said)
+		["another town:", OLD.filter(func(w: String) -> bool: return said.contains(w)), "says %s:" % si["name"], said.contains(String(si["name"])), "says %s:" % si["ruler"], said.contains(String(si["ruler"])), said])
 	var asked := 0
 	for npc: int in b.npc_ids():
 		asked += int((b.dialogue.call(&"_open", person, npc).get("menu", []) as Array).any(func(m: Dictionary) -> bool: return String(m.id) == "topic:ruler"))
