@@ -6,6 +6,8 @@
 
 00:30 UTC: what has not begun waits behind the rehearsal of the switch, by the lead's word of 19:32 ET. Free for whoever has room.
 
+test_every_script_loads: the runner was restarted beside it, so this verdict is from the suite's own summary, the exit code was not read.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_country_data | e836d2c9 | pass | 185 | 2.7 | 0 |
