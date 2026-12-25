@@ -87,9 +87,9 @@ func _go() -> void:
 	await _until(func() -> bool: return bool(home.get(&"ready")), 120000)
 	var early: RefCounted = Ground.new()                    # a broad sheet not drawn yet, however fast this PC is
 	early.set(&"rect", whole.get(&"rect"))
-	canvas.set(&"ground", early)
-	canvas.set(&"finer", func(_view: Rect2) -> Array[RefCounted]: return [home] as Array[RefCounted] if not early.get(&"ready") else [] as Array[RefCounted])
+	page.set_process(false)                          # it would read the real sheets anew
 	page.set_zoom_mode(MapScreen.ZOOM_WORLD)
+	canvas.set(&"finer", func(_view: Rect2) -> Array[RefCounted]: return [home] as Array[RefCounted] if not early.get(&"ready") else [] as Array[RefCounted])
 	canvas.set(&"ground", early)
 	canvas.call(&"ask_finer")
 	await _frames(2)
@@ -99,6 +99,7 @@ func _go() -> void:
 	early.emit_signal(&"drawn")
 	await _frames(1)
 	u.check(not bool(canvas.call(&"waits")) and not (canvas.get(&"_over") as Array).has(home), "CM10: and it fills by itself when the sheet is there")
+	page.set_process(true)
 	page.set_zoom_mode(MapScreen.ZOOM_LOCAL)
 	page.call(&"_read_chart")
 	await _until(func() -> bool: return bool(whole.get(&"ready")), 120000)
