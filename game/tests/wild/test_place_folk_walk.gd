@@ -123,6 +123,31 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 			break
 	_gate("FW3 " + kind, leap < 0.6 and walked > 1.0 and was.distance_to(aim) < 0.3, "he goes to his next work on foot and gets there",
 		"at %.2f from %s %s to %s %s: %.1f m walked, longest step %.2f m, ends %.2f m off" % [turns, first, began, goes_to, aim, walked, leap, was.distance_to(aim)])
+	# He is called back to where he was and the journey saved with him half way: loaded, he is there once, at what is his by the hour.
+	(v.atmosphere_rig as AtmosphereRig).set_hour(turns - 0.15, false)
+	was = pl.bodies._people.pos_of(live)
+	var half := false
+	for q in 300:
+		await p.frames(2)
+		if not pl.bodies._people.has_person(live):
+			break
+		half = pl.bodies._people.on_way(live) and pl.bodies._people.pos_of(live).distance_to(was) > 0.5
+		if half:
+			break
+	await p.key("F5")
+	await p.frames(10)
+	await p.key("F9")
+	await p.frames(60)
+	pl = ValleyLife.of(v).provider("places") as ValleyPlaces
+	pl.ensure_plan(v)
+	_dress(pl, v, wear)
+	await _up(p, pl, id)
+	await p.frames(80)
+	var due := String(Folk.at_hour(me, ValleyPlaces.sky_hour(v), {}, hooks)["spot"])
+	var back: Vector3 = pl.bodies._people.pos_of(live) if pl.bodies._people != null else Vector3.INF
+	var stands: Vector3 = pl.bodies.hooks_of(id, due)[0]["pos"] if due != "" else Vector3.INF
+	_gate("FW9 " + kind, half and pl.bodies.people_of(id).count(live) == 1 and str(_met(pl, id).get(live)) == str(who) and back.distance_to(stands) < 0.3, "saved half way between two works, he is at his work after the load",
+		"half way: %s; at %.2f due at %s %s, stands at %s" % [half, ValleyPlaces.sky_hour(v), due, stands, back])
 	await _clock_to(p, 2.0)
 	var night := pl.bodies.people_of(id).size()
 	await _clock_to(p, 9.1)
