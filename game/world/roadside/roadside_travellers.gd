@@ -22,6 +22,12 @@ var rules := {}
 
 
 func setup(p_rs: Object) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q122(p_rs)
+	ValleyLife.QE("roadside_travellers.setup", _qt)
+
+
+func setup_q122(p_rs: Object) -> void:
 	rs = p_rs
 	rules = (rs.rules as Dictionary).get("travellers", {})
 	routes = []
@@ -35,6 +41,13 @@ func setup(p_rs: Object) -> void:
 ## The shortest way from `a` to `b` over the region's roads (basin roads count only to leave the hub): the region
 ## road ids in order with their direction, or [] when there is none.
 func _path(a: String, b: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _path_q122(a, b)
+	ValleyLife.QE("roadside_travellers._path", _qt)
+	return _qr
+
+
+func _path_q122(a: String, b: String) -> Array:
 	var dist := {a: 0.0}
 	var prev := {}
 	var done := {}
@@ -68,6 +81,12 @@ func _path(a: String, b: String) -> Array:
 
 
 func _routes() -> void:
+	var _qt := ValleyLife.QB()
+	_routes_q122()
+	ValleyLife.QE("roadside_travellers._routes", _qt)
+
+
+func _routes_q122() -> void:
 	var place_ids: Array = rs.places.keys()
 	place_ids.sort()
 	var edges: Array = []
@@ -128,20 +147,47 @@ func _routes() -> void:
 # ------------------------------------------------------------------ the roster
 
 func _f(key: int, a: int, b: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _f_q122(key, a, b)
+	ValleyLife.QE("roadside_travellers._f", _qt)
+	return _qr
+
+
+func _f_q122(key: int, a: int, b: int) -> float:
 	return RealmRng.draw_f01(rs.seed_val, ENT + key * 256 + a, STREAM, key, b)
 
 
 func _range_f(v: Variant, key: int, a: int, b: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _range_f_q122(v, key, a, b)
+	ValleyLife.QE("roadside_travellers._range_f", _qt)
+	return _qr
+
+
+func _range_f_q122(v: Variant, key: int, a: int, b: int) -> float:
 	var arr: Array = v if v is Array else [v, v]
 	return lerpf(float(arr[0]), float(arr[1]), _f(key, a, b))
 
 
 func _range_i(v: Variant, key: int, a: int, b: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _range_i_q122(v, key, a, b)
+	ValleyLife.QE("roadside_travellers._range_i", _qt)
+	return _qr
+
+
+func _range_i_q122(v: Variant, key: int, a: int, b: int) -> int:
 	var arr: Array = v if v is Array else [v, v]
 	return int(arr[0]) + mini(int(_f(key, a, b) * float(int(arr[1]) - int(arr[0]) + 1)), int(arr[1]) - int(arr[0]))
 
 
 func _roster() -> void:
+	var _qt := ValleyLife.QB()
+	_roster_q122()
+	ValleyLife.QE("roadside_travellers._roster", _qt)
+
+
+func _roster_q122() -> void:
 	var kinds: Array = rules.get("kinds", [])
 	var cap := int(rules.get("max_routes_per_kind", 6))
 	for ki in kinds.size():
@@ -168,6 +214,13 @@ func _roster() -> void:
 ## One group: {id, kind, route, speed (m/s), dwell (s at each end), phase (0..1 of its round trip), people, animals,
 ## species, outfit, role, hold, culture, lane (m right of the centre line, toward its own verge)}.
 func _agent(kd: Dictionary, ki: int, ri: int, j: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _agent_q122(kd, ki, ri, j)
+	ValleyLife.QE("roadside_travellers._agent", _qt)
+	return _qr
+
+
+func _agent_q122(kd: Dictionary, ki: int, ri: int, j: int) -> Dictionary:
 	var key := 16 + ki
 	var a := ri * 8 + j
 	var sp: Array = kd.get("species", [])
@@ -186,6 +239,13 @@ func _agent(kd: Dictionary, ki: int, ri: int, j: int) -> Dictionary:
 
 
 func _road_of(r: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _road_of_q122(r)
+	ValleyLife.QE("roadside_travellers._road_of", _qt)
+	return _qr
+
+
+func _road_of_q122(r: Dictionary) -> String:
 	var mid: Vector2 = RegionRoadside.poly_at(r["poly"], r["cum"], float(r["length"]) * 0.5)[0]
 	var best := ""
 	var bd := INF
@@ -203,6 +263,13 @@ func _road_of(r: Dictionary) -> String:
 ## The group's state at `t` seconds: {visible, s (m along its route), dir (+1 out, -1 back)}. A group out of sight
 ## waits at an end (in the place, or past the edge of the valley).
 func state(i: int, t: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = state_q122(i, t)
+	ValleyLife.QE("roadside_travellers.state", _qt)
+	return _qr
+
+
+func state_q122(i: int, t: float) -> Dictionary:
 	var ag: Dictionary = roster[i]
 	var r: Dictionary = routes[int(ag["route"])]
 	var l := float(r["length"])
@@ -227,6 +294,13 @@ func state(i: int, t: float) -> Dictionary:
 ## "animal"), n}]; [] while the group is out of sight. People walk in file, beasts ahead (a drove) or behind (a pack
 ## mule), all on the carriageway.
 func members(i: int, t: float) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = members_q122(i, t)
+	ValleyLife.QE("roadside_travellers.members", _qt)
+	return _qr
+
+
+func members_q122(i: int, t: float) -> Array:
 	var st := state(i, t)
 	if not bool(st["visible"]):
 		return []

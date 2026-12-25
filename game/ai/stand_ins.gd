@@ -24,11 +24,25 @@ var _tick := 0
 
 
 static func shown() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = shown_q27()
+	ValleyLife.QE("stand_ins.shown", _qt)
+	return _qr
+
+
+static func shown_q27() -> bool:
 	return DisplayServer.get_name() != "headless"
 
 
 ## A new holder under the valley (or any host whose `ai_director.rigs` is the shared CrowdRigFactory).
 static func make(p_host: Node, node_name: String) -> StandIns:
+	var _qt := ValleyLife.QB()
+	var _qr: StandIns = make_q27(p_host, node_name)
+	ValleyLife.QE("stand_ins.make", _qt)
+	return _qr
+
+
+static func make_q27(p_host: Node, node_name: String) -> StandIns:
 	var s := StandIns.new()
 	s.name = node_name
 	s.host = p_host
@@ -40,6 +54,12 @@ static func make(p_host: Node, node_name: String) -> StandIns:
 ## `person`: NpcAssembler.look_for's own fields (role, gear_kit, wealth, sex, age_band, person_seed). A missing seed is
 ## made from the id, a missing culture is the walked town's. `kind`: a ResidentPoses pose. `held`: an AiProps prop.
 func person(id: String, who: Dictionary, at: Vector3, yaw: float, kind: StringName = &"idle_look", held: StringName = &"") -> void:
+	var _qt := ValleyLife.QB()
+	person_q27(id, who, at, yaw, kind, held)
+	ValleyLife.QE("stand_ins.person", _qt)
+
+
+func person_q27(id: String, who: Dictionary, at: Vector3, yaw: float, kind: StringName = &"idle_look", held: StringName = &"") -> void:
 	if _people.has(id):
 		drop_person(id)
 	var p := who.duplicate()
@@ -52,6 +72,12 @@ func person(id: String, who: Dictionary, at: Vector3, yaw: float, kind: StringNa
 
 
 func drop_person(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	drop_person_q27(id)
+	ValleyLife.QE("stand_ins.drop_person", _qt)
+
+
+func drop_person_q27(id: String) -> void:
 	var w: Dictionary = _people.get(id, {})
 	if w.is_empty():
 		return
@@ -64,17 +90,37 @@ func drop_person(id: String) -> void:
 
 
 func has_person(id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_person_q27(id)
+	ValleyLife.QE("stand_ins.has_person", _qt)
+	return _qr
+
+
+func has_person_q27(id: String) -> bool:
 	return _people.has(id)
 
 
 ## The drawn body of a person (null until the factory has built it).
 func rig_of(id: String) -> CrowdRig:
+	var _qt := ValleyLife.QB()
+	var _qr: CrowdRig = rig_of_q27(id)
+	ValleyLife.QE("stand_ins.rig_of", _qt)
+	return _qr
+
+
+func rig_of_q27(id: String) -> CrowdRig:
 	var r: Variant = (_people.get(id, {}) as Dictionary).get("rig")
 	return r as CrowdRig if r != null and is_instance_valid(r) else null
 
 
 ## Shows or hides a person (the day's hours of a trade).
 func set_person_shown(id: String, on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	set_person_shown_q27(id, on)
+	ValleyLife.QE("stand_ins.set_person_shown", _qt)
+
+
+func set_person_shown_q27(id: String, on: bool) -> void:
 	if _people.has(id):
 		_people[id]["shown"] = on
 
@@ -82,6 +128,13 @@ func set_person_shown(id: String, on: bool) -> void:
 ## An animal of a built species (CreatureLibrary) standing in one of its clips. Returns its record: the owner moves it by
 ## writing "pos" (it then walks or runs and turns the way it goes) and hides it with "shown". {} without a display.
 func beast(species: String, at: Vector3, yaw: float, clip := "stand", coat := 0, scale_k := 1.0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = beast_q27(species, at, yaw, clip, coat, scale_k)
+	ValleyLife.QE("stand_ins.beast", _qt)
+	return _qr
+
+
+func beast_q27(species: String, at: Vector3, yaw: float, clip := "stand", coat := 0, scale_k := 1.0) -> Dictionary:
 	if not shown() or not CreatureLibrary.has(species):
 		return {}
 	if not _beasts.has(species):
@@ -98,6 +151,13 @@ func beast(species: String, at: Vector3, yaw: float, clip := "stand", coat := 0,
 ## One voxel prop (or several merged into one draw: [[model, offset, yaw], ...]) with its shadow; `solid`: a walker goes
 ## round what stands of it (PropSolids: a tent's mouth is open). `scale_k`: drawn at this many times its size.
 func prop(model: Variant, at: Vector3, yaw: float, solid := false, scale_k := 1.0) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = prop_q27(model, at, yaw, solid, scale_k)
+	ValleyLife.QE("stand_ins.prop", _qt)
+	return _qr
+
+
+func prop_q27(model: Variant, at: Vector3, yaw: float, solid := false, scale_k := 1.0) -> Node3D:
 	if not shown():
 		return null
 	var parts: Array = []
@@ -121,6 +181,13 @@ func prop(model: Variant, at: Vector3, yaw: float, solid := false, scale_k := 1.
 
 ## `at` on the walked ground, at the lowest corner of a footprint `half` metres each way, so no part of it floats.
 static func low_ground(world: Object, at: Vector3, half := 0.0) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = low_ground_q27(world, at, half)
+	ValleyLife.QE("stand_ins.low_ground", _qt)
+	return _qr
+
+
+static func low_ground_q27(world: Object, at: Vector3, half := 0.0) -> Vector3:
 	if not is_instance_valid(world) or not world.has_method(&"ground_y_at"):
 		return at
 	var y := float(world.call(&"ground_y_at", at.x, at.z))
@@ -131,10 +198,23 @@ static func low_ground(world: Object, at: Vector3, half := 0.0) -> Vector3:
 
 
 static func yaw_to(from: Vector3, to: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = yaw_to_q27(from, to)
+	ValleyLife.QE("stand_ins.yaw_to", _qt)
+	return _qr
+
+
+static func yaw_to_q27(from: Vector3, to: Vector3) -> float:
 	return atan2(to.x - from.x, to.z - from.z)
 
 
 func clear() -> void:
+	var _qt := ValleyLife.QB()
+	clear_q27()
+	ValleyLife.QE("stand_ins.clear", _qt)
+
+
+func clear_q27() -> void:
 	for id: String in _people.keys():
 		drop_person(id)
 	for c: Node in get_children():
@@ -143,6 +223,12 @@ func clear() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q27()
+	ValleyLife.QE("stand_ins._exit_tree", _qt)
+
+
+func _exit_tree_q27() -> void:
 	var f := _factory()
 	if f != null:
 		for id: String in _people:
@@ -150,10 +236,24 @@ func _exit_tree() -> void:
 
 
 func _rid(id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _rid_q27(id)
+	ValleyLife.QE("stand_ins._rid", _qt)
+	return _qr
+
+
+func _rid_q27(id: String) -> String:
 	return "stand:%s:%s" % [name, id]
 
 
 func _factory() -> CrowdRigFactory:
+	var _qt := ValleyLife.QB()
+	var _qr: CrowdRigFactory = _factory_q27()
+	ValleyLife.QE("stand_ins._factory", _qt)
+	return _qr
+
+
+func _factory_q27() -> CrowdRigFactory:
 	if host == null or not is_instance_valid(host):
 		return null
 	var d: Variant = host.get(&"ai_director")
@@ -163,12 +263,25 @@ func _factory() -> CrowdRigFactory:
 
 
 func _culture() -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = _culture_q27()
+	ValleyLife.QE("stand_ins._culture", _qt)
+	return _qr
+
+
+func _culture_q27() -> StringName:
 	var wd: Variant = host.get(&"world") if host != null else null
 	var c := String((wd as Object).get(&"culture_id")) if wd is Object and is_instance_valid(wd) and (wd as Object).get(&"culture_id") != null else ""
 	return StringName(c) if c != "" else &"hearthfolk"
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q27(dt)
+	ValleyLife.QE("stand_ins._process", _qt)
+
+
+func _process_q27(dt: float) -> void:
 	if not shown():
 		return
 	_tick += 1
@@ -199,6 +312,12 @@ func _process(dt: float) -> void:
 
 
 func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_draw_person_q27(id, w, dt, pp)
+	ValleyLife.QE("stand_ins._draw_person", _qt)
+
+
+func _draw_person_q27(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 	var d := (w["pos"] as Vector3).distance_to(pp)
 	if w["rig"] == null:
 		if d <= DRAW_M:
@@ -224,6 +343,12 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 
 
 func _build(id: String, w: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_build_q27(id, w)
+	ValleyLife.QE("stand_ins._build", _qt)
+
+
+func _build_q27(id: String, w: Dictionary) -> void:
 	var f := _factory()
 	if f == null:
 		return

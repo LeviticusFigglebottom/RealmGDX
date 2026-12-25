@@ -49,16 +49,37 @@ var _caller := 0                       # the guard who comes for the thief
 
 
 static func of(lv: Node) -> ValleyNightLife:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyNightLife = of_q84(lv)
+	ValleyLife.QE("valley_night_life.of", _qt)
+	return _qr
+
+
+static func of_q84(lv: Node) -> ValleyNightLife:
 	return ValleyLife.of(lv).provider("night") as ValleyNightLife if lv != null else null
 
 
 # ------------------------------------------------------------------ the world
 
 static func _session(lv: Node) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q84(lv)
+	ValleyLife.QE("valley_night_life._session", _qt)
+	return _qr
+
+
+static func _session_q84(lv: Node) -> Object:
 	return lv.get(&"session")
 
 
 static func residents_of(lv: Node) -> ValleyResidents:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyResidents = residents_of_q84(lv)
+	ValleyLife.QE("valley_night_life.residents_of", _qt)
+	return _qr
+
+
+static func residents_of_q84(lv: Node) -> ValleyResidents:
 	var d: Variant = lv.get(&"ai_director") if lv != null and is_instance_valid(lv) else null
 	if d == null or not is_instance_valid(d):
 		return null
@@ -67,45 +88,114 @@ static func residents_of(lv: Node) -> ValleyResidents:
 
 
 static func law_of(lv: Node) -> ValleyLaw:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyLaw = law_of_q84(lv)
+	ValleyLife.QE("valley_night_life.law_of", _qt)
+	return _qr
+
+
+static func law_of_q84(lv: Node) -> ValleyLaw:
 	return ValleyLaw.of(lv.get(&"session")) if lv != null and is_instance_valid(lv) else null
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q84(lv)
+	ValleyLife.QE("valley_night_life._slot", _qt)
+	return _qr
+
+
+static func _slot_q84(lv: Node) -> int:
 	return int(lv.get(&"local_slot"))
 
 
 static func _dp(lv: Node) -> ValleyDeedsPresenter:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyDeedsPresenter = _dp_q84(lv)
+	ValleyLife.QE("valley_night_life._dp", _qt)
+	return _qr
+
+
+static func _dp_q84(lv: Node) -> ValleyDeedsPresenter:
 	return lv.call(&"_deeds_presenter") as ValleyDeedsPresenter if lv.has_method(&"_deeds_presenter") else null
 
 
 static func _pos(lv: Node) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _pos_q84(lv)
+	ValleyLife.QE("valley_night_life._pos", _qt)
+	return _qr
+
+
+static func _pos_q84(lv: Node) -> Vector3:
 	var a: Variant = lv.get(&"player_actor")
 	return (a as Node3D).global_position if a is Node3D and is_instance_valid(a) else Vector3.INF
 
 
 static func now(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = now_q84(lv)
+	ValleyLife.QE("valley_night_life.now", _qt)
+	return _qr
+
+
+static func now_q84(lv: Node) -> int:
 	return ValleyOrientation.visible_minute(lv)
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _flat_q84(a, b)
+	ValleyLife.QE("valley_night_life._flat", _qt)
+	return _qr
+
+
+static func _flat_q84(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 func _store(lv: Node) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _store_q84(lv)
+	ValleyLife.QE("valley_night_life._store", _qt)
+	return _qr
+
+
+func _store_q84(lv: Node) -> Object:
 	return ValleyNight.store_of(_session(lv))
 
 
 func _agent(lv: Node, person: int) -> ValleyResidents.Agent:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyResidents.Agent = _agent_q84(lv, person)
+	ValleyLife.QE("valley_night_life._agent", _qt)
+	return _qr
+
+
+func _agent_q84(lv: Node, person: int) -> ValleyResidents.Agent:
 	var r := residents_of(lv)
 	var s := _store(lv)
 	return r.agent(String((s.extra.get(person, {}) as Dictionary).get("key", ""))) if r != null and s != null else null
 
 
 func _name(lv: Node, person: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _name_q84(lv, person)
+	ValleyLife.QE("valley_night_life._name", _qt)
+	return _qr
+
+
+func _name_q84(lv: Node, person: int) -> String:
 	return String(_store(lv).display_name(person)) if person != 0 else ""
 
 
 func _say(lv: Node, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q84(lv, line)
+	ValleyLife.QE("valley_night_life._say", _qt)
+
+
+func _say_q84(lv: Node, line: String) -> void:
 	if line == "":
 		return
 	last_line = line
@@ -116,6 +206,13 @@ func _say(lv: Node, line: String) -> void:
 
 ## Whether anything of the night may begin with the player now: out of doors in the town, awake, free, unhunted, no fight.
 func _abroad(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _abroad_q84(lv)
+	ValleyLife.QE("valley_night_life._abroad", _qt)
+	return _qr
+
+
+func _abroad_q84(lv: Node) -> bool:
 	var law := law_of(lv)
 	var p := _pos(lv)
 	if law == null or p == Vector3.INF or bool(lv.get(&"_in_dungeon")) or bool(lv.get(&"on_the_road")) or law.serving(_slot(lv)) or ValleyPassage.is_running(lv):
@@ -131,6 +228,13 @@ func _abroad(lv: Node) -> bool:
 
 ## A watchman at his work, not on the bench at the Flagon.
 static func on_duty(a: ValleyResidents.Agent) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = on_duty_q84(a)
+	ValleyLife.QE("valley_night_life.on_duty", _qt)
+	return _qr
+
+
+static func on_duty_q84(a: ValleyResidents.Agent) -> bool:
 	return String(a.person.get("role", "")) == "guard" and (bool(a.act.get("patrol", false)) or String(a.act.get("anchor", "")) == "watch_post")
 
 
@@ -138,6 +242,13 @@ static func on_duty(a: ValleyResidents.Agent) -> bool:
 ## share, the notice die), of those on their round or at their post, and with nothing between them (a step heard through a
 ## wall is no man in the street): {id, key, pos} or {}.
 func _seen_by_watch(lv: Node, within: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _seen_by_watch_q84(lv, within)
+	ValleyLife.QE("valley_night_life._seen_by_watch", _qt)
+	return _qr
+
+
+func _seen_by_watch_q84(lv: Node, within: float) -> Dictionary:
 	var dp := _dp(lv)
 	var s := _store(lv)
 	var p := _pos(lv)
@@ -157,6 +268,12 @@ func _seen_by_watch(lv: Node, within: float) -> Dictionary:
 # ------------------------------------------------------------------ every frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q84(lv, dt)
+	ValleyLife.QE("valley_night_life.on_valley_tick", _qt)
+
+
+func on_valley_tick_q84(lv: Node, dt: float) -> void:
 	var s := _session(lv)
 	if s == null or ValleyNight.store_of(s) == null:
 		return
@@ -177,6 +294,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## Another state is there (a load, a new journey): whoever was walked goes home, what was under way is over.
 func _loaded(lv: Node, st: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_loaded_q84(lv, st)
+	ValleyLife.QE("valley_night_life._loaded", _qt)
+
+
+func _loaded_q84(lv: Node, st: Dictionary) -> void:
 	if not _st.is_empty():
 		_end_stop(lv, "")
 		_release(lv)
@@ -191,6 +314,12 @@ func _loaded(lv: Node, st: Dictionary) -> void:
 # ------------------------------------------------------------------ the curfew: proclaimed, told, lifted
 
 func _tick_curfew(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_curfew_q84(lv)
+	ValleyLife.QE("valley_night_life._tick_curfew", _qt)
+
+
+func _tick_curfew_q84(lv: Node) -> void:
 	var s := _session(lv)
 	var t := now(lv)
 	var ev := ValleyNight.step_curfew(s, _store(lv).get(&"town_reasons") as Array, t)
@@ -207,6 +336,12 @@ func _tick_curfew(lv: Node) -> void:
 
 ## Nailed to the town's notice board, where the heralds' news hangs.
 func _post(lv: Node, ev: Dictionary, t: int) -> void:
+	var _qt := ValleyLife.QB()
+	_post_q84(lv, ev, t)
+	ValleyLife.QE("valley_night_life._post", _qt)
+
+
+func _post_q84(lv: Node, ev: Dictionary, t: int) -> void:
 	var bd: Variant = _session(lv).get(&"quest_board")
 	if not (bd is Object) or bd == null:
 		return
@@ -218,12 +353,24 @@ func _post(lv: Node, ev: Dictionary, t: int) -> void:
 
 
 func _journal(lv: Node, title: String, body: String) -> void:
+	var _qt := ValleyLife.QB()
+	_journal_q84(lv, title, body)
+	ValleyLife.QE("valley_night_life._journal", _qt)
+
+
+func _journal_q84(lv: Node, title: String, body: String) -> void:
 	law_of(lv)._journal(_slot(lv), title, body)
 
 
 # ------------------------------------------------------------------ the watchman
 
 func _look_out(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_look_out_q84(lv)
+	ValleyLife.QE("valley_night_life._look_out", _qt)
+
+
+func _look_out_q84(lv: Node) -> void:
 	var s := _session(lv)
 	var t := now(lv)
 	var me := ValleyNight.slot_of(s, _slot(lv))
@@ -254,6 +401,12 @@ func _look_out(lv: Node) -> void:
 
 
 func _tick_watch(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_watch_q84(lv, dt)
+	ValleyLife.QE("valley_night_life._tick_watch", _qt)
+
+
+func _tick_watch_q84(lv: Node, dt: float) -> void:
 	if mode == "":
 		return
 	_t += minf(dt, 0.25)                # a hitch of the machine is no head start gone
@@ -286,10 +439,23 @@ func _tick_watch(lv: Node, dt: float) -> void:
 
 
 func _fine() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _fine_q84()
+	ValleyLife.QE("valley_night_life._fine", _qt)
+	return _qr
+
+
+func _fine_q84() -> int:
 	return int(ValleyNight.cfg("curfew", "fine_cp", 15)) * _dear
 
 
 func _open_stop(lv: Node, notice: String, again := false) -> void:
+	var _qt := ValleyLife.QB()
+	_open_stop_q84(lv, notice, again)
+	ValleyLife.QE("valley_night_life._open_stop", _qt)
+
+
+func _open_stop_q84(lv: Node, notice: String, again := false) -> void:
 	var s := _session(lv)
 	var law := law_of(lv)
 	var slot := _slot(lv)
@@ -318,6 +484,12 @@ func _open_stop(lv: Node, notice: String, again := false) -> void:
 
 
 func _answer(lv: Node, id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_answer_q84(lv, id)
+	ValleyLife.QE("valley_night_life._answer", _qt)
+
+
+func _answer_q84(lv: Node, id: String) -> void:
 	var s := _session(lv)
 	var law := law_of(lv)
 	var slot := _slot(lv)
@@ -367,12 +539,24 @@ func _answer(lv: Node, id: String) -> void:
 
 ## The stop is over: it was the night's one.
 func _done(lv: Node, how: String, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_done_q84(lv, how, line)
+	ValleyLife.QE("valley_night_life._done", _qt)
+
+
+func _done_q84(lv: Node, how: String, line: String) -> void:
 	ValleyNight.mark_stopped(_session(lv), _slot(lv), now(lv))
 	_end_stop(lv, how)
 	_say(lv, line)
 
 
 func _end_stop(lv: Node, how: String) -> void:
+	var _qt := ValleyLife.QB()
+	_end_stop_q84(lv, how)
+	ValleyLife.QE("valley_night_life._end_stop", _qt)
+
+
+func _end_stop_q84(lv: Node, how: String) -> void:
 	_pursuit.release(residents_of(lv))
 	_errand.guard_key = ""
 	if mode == "card":
@@ -383,12 +567,24 @@ func _end_stop(lv: Node, how: String) -> void:
 
 
 func _run(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_run_q84(lv)
+	ValleyLife.QE("valley_night_life._run", _qt)
+
+
+func _run_q84(lv: Node) -> void:
 	mode = "chase"
 	_t = 0.0
 	_say(lv, ValleyNight.word("run_start"))
 
 
 func _caught(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_caught_q84(lv)
+	ValleyLife.QE("valley_night_life._caught", _qt)
+
+
+func _caught_q84(lv: Node) -> void:
 	var law := law_of(lv)
 	var slot := _slot(lv)
 	_dear = int(ValleyNight.cfg("curfew", "caught_mult", 2))
@@ -401,6 +597,12 @@ func _caught(lv: Node) -> void:
 
 
 func _got_away(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_got_away_q84(lv)
+	ValleyLife.QE("valley_night_life._got_away", _qt)
+
+
+func _got_away_q84(lv: Node) -> void:
 	var s := _session(lv)
 	var slot := _slot(lv)
 	if law_of(lv).disguised(slot):
@@ -415,6 +617,12 @@ func _got_away(lv: Node) -> void:
 
 
 func _cell(lv: Node, how: String, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_cell_q84(lv, how, line)
+	ValleyLife.QE("valley_night_life._cell", _qt)
+
+
+func _cell_q84(lv: Node, how: String, line: String) -> void:
 	var left := posmod(ValleyNight.until_hour() * 60 - now(lv), ValleyNight.DAY)
 	_done(lv, how, "")
 	law_of(lv).start_sentence(_slot(lv), ceili(float(left) / 60.0), ValleyNight.word("go_reason"))
@@ -425,11 +633,25 @@ func _cell(lv: Node, how: String, line: String) -> void:
 # ------------------------------------------------------------------ the affair: who walks
 
 func affair(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = affair_q84(lv)
+	ValleyLife.QE("valley_night_life.affair", _qt)
+	return _qr
+
+
+func affair_q84(lv: Node) -> Dictionary:
 	return ValleyNight.state(_session(lv))["affair"]
 
 
 ## Where the affair's places are: work, stash (Vector3 on the ground).
 func _spots(lv: Node, af: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _spots_q84(lv, af)
+	ValleyLife.QE("valley_night_life._spots", _qt)
+	return _qr
+
+
+func _spots_q84(lv: Node, af: Dictionary) -> Dictionary:
 	var pl := ValleyLawLife.of(lv).places(lv)
 	if pl.is_empty():
 		return {}
@@ -442,6 +664,12 @@ const LEAP_MIN := 30
 var _seen_t := 0                       # the minute the running affair was last looked after
 
 func _tick_affair(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_affair_q84(lv, dt)
+	ValleyLife.QE("valley_night_life._tick_affair", _qt)
+
+
+func _tick_affair_q84(lv: Node, dt: float) -> void:
 	var af := affair(lv)
 	if af.is_empty() or String(af["step"]) == "end":
 		if not _held.is_empty():
@@ -523,17 +751,36 @@ func _tick_affair(lv: Node, dt: float) -> void:
 
 
 func _hour_over(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _hour_over_q84(lv)
+	ValleyLife.QE("valley_night_life._hour_over", _qt)
+	return _qr
+
+
+func _hour_over_q84(lv: Node) -> bool:
 	var h := posmod(now(lv), ValleyNight.DAY) / 60
 	return h >= int(ValleyNight.cfg("affair", "until_hour", 4)) + 2 and h < 20
 
 
 func _to(_lv: Node, af: Dictionary, step: String) -> void:
+	var _qt := ValleyLife.QB()
+	_to_q84(_lv, af, step)
+	ValleyLife.QE("valley_night_life._to", _qt)
+
+
+func _to_q84(_lv: Node, af: Dictionary, step: String) -> void:
 	af["step"] = step
 	_at = 0.0
 	_near_s = 0.0
 
 
 func _maybe_begin(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_maybe_begin_q84(lv)
+	ValleyLife.QE("valley_night_life._maybe_begin", _qt)
+
+
+func _maybe_begin_q84(lv: Node) -> void:
 	var s := _session(lv)
 	var t := now(lv)
 	var h := posmod(t, ValleyNight.DAY) / 60
@@ -559,6 +806,13 @@ func _maybe_begin(lv: Node) -> void:
 
 ## The night's affair begins: `who` leaves their door.
 func begin(lv: Node, kind: String, who: int, victim: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = begin_q84(lv, kind, who, victim)
+	ValleyLife.QE("valley_night_life.begin", _qt)
+	return _qr
+
+
+func begin_q84(lv: Node, kind: String, who: int, victim: int) -> Dictionary:
 	var s := _session(lv)
 	var af := ValleyNight.open_affair(s, kind, who, victim, now(lv))
 	var a := _agent(lv, who)
@@ -575,6 +829,13 @@ func begin(lv: Node, kind: String, who: int, victim: int) -> Dictionary:
 
 ## Who is in bed at home and could get up: grown, of the town's own people, no kin, sweetheart or companion of the player.
 func _at_home(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _at_home_q84(lv)
+	ValleyLife.QE("valley_night_life._at_home", _qt)
+	return _qr
+
+
+func _at_home_q84(lv: Node) -> Array:
 	var out: Array = []
 	var res := residents_of(lv)
 	var s := _store(lv)
@@ -591,6 +852,13 @@ func _at_home(lv: Node) -> Array:
 
 
 func _keeper_for(lv: Node, thief: int, night: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _keeper_for_q84(lv, thief, night)
+	ValleyLife.QE("valley_night_life._keeper_for", _qt)
+	return _qr
+
+
+func _keeper_for_q84(lv: Node, thief: int, night: int) -> int:
 	var s := _store(lv)
 	var best := 0
 	var bs := -1.0
@@ -608,6 +876,13 @@ func _keeper_for(lv: Node, thief: int, night: int) -> int:
 # ---- walking them
 
 func _take(lv: Node, person: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _take_q84(lv, person)
+	ValleyLife.QE("valley_night_life._take", _qt)
+	return _qr
+
+
+func _take_q84(lv: Node, person: int) -> Dictionary:
 	if _held.has(person):
 		return _held[person]
 	var res := residents_of(lv)
@@ -631,6 +906,12 @@ func _take(lv: Node, person: int) -> Dictionary:
 
 
 func _send(lv: Node, person: int, to: Vector3, pace: float) -> void:
+	var _qt := ValleyLife.QB()
+	_send_q84(lv, person, to, pace)
+	ValleyLife.QE("valley_night_life._send", _qt)
+
+
+func _send_q84(lv: Node, person: int, to: Vector3, pace: float) -> void:
 	var h := _take(lv, person)
 	if h.is_empty():
 		return
@@ -646,6 +927,12 @@ func _send(lv: Node, person: int, to: Vector3, pace: float) -> void:
 
 
 func _step(res: ValleyResidents, h: Dictionary, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_step_q84(res, h, dt)
+	ValleyLife.QE("valley_night_life._step", _qt)
+
+
+func _step_q84(res: ValleyResidents, h: Dictionary, dt: float) -> void:
 	var a := h["a"] as ValleyResidents.Agent
 	if bool(h["done"]) or bool(h.get("still", false)):
 		a.speed_now = 0.0
@@ -663,15 +950,34 @@ func _step(res: ValleyResidents, h: Dictionary, dt: float) -> void:
 
 
 func _arrived(af: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _arrived_q84(af)
+	ValleyLife.QE("valley_night_life._arrived", _qt)
+	return _qr
+
+
+func _arrived_q84(af: Dictionary) -> bool:
 	return not _held.has(int(af["who"])) or bool((_held[int(af["who"])] as Dictionary)["done"])
 
 
 static func _face(a: ValleyResidents.Agent, at: Vector3, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_face_q84(a, at, dt)
+	ValleyLife.QE("valley_night_life._face", _qt)
+
+
+static func _face_q84(a: ValleyResidents.Agent, at: Vector3, dt: float) -> void:
 	if at != Vector3.INF and _flat(at, a.pos) > 0.2:
 		a.yaw = PathWalk.turn(a.yaw, atan2(at.x - a.pos.x, at.z - a.pos.z), dt)
 
 
 func _still(lv: Node, person: int, on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_still_q84(lv, person, on)
+	ValleyLife.QE("valley_night_life._still", _qt)
+
+
+func _still_q84(lv: Node, person: int, on: bool) -> void:
 	if _held.has(person):
 		_held[person]["still"] = on
 	elif on:
@@ -679,6 +985,12 @@ func _still(lv: Node, person: int, on: bool) -> void:
 
 
 func _go_home(lv: Node, af: Dictionary, pace: float) -> void:
+	var _qt := ValleyLife.QB()
+	_go_home_q84(lv, af, pace)
+	ValleyLife.QE("valley_night_life._go_home", _qt)
+
+
+func _go_home_q84(lv: Node, af: Dictionary, pace: float) -> void:
 	var a := _agent(lv, int(af["who"]))
 	var door: Vector2 = residents_of(lv).places.home(String(a.person.get("home", "")))["door"]
 	_still(lv, int(af["who"]), false)
@@ -686,6 +998,12 @@ func _go_home(lv: Node, af: Dictionary, pace: float) -> void:
 
 
 func _flee(lv: Node, af: Dictionary, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_flee_q84(lv, af, line)
+	ValleyLife.QE("valley_night_life._flee", _qt)
+
+
+func _flee_q84(lv: Node, af: Dictionary, line: String) -> void:
 	_go_home(lv, af, ValleyNight.num("affair", "flee_mps", 4.2))
 	_to(lv, af, "flee")
 	af["end"] = "fled"
@@ -693,6 +1011,12 @@ func _flee(lv: Node, af: Dictionary, line: String) -> void:
 
 
 func _end_affair(lv: Node, how: String) -> void:
+	var _qt := ValleyLife.QB()
+	_end_affair_q84(lv, how)
+	ValleyLife.QE("valley_night_life._end_affair", _qt)
+
+
+func _end_affair_q84(lv: Node, how: String) -> void:
 	var af := affair(lv)
 	af["step"] = "end"
 	af["end"] = how
@@ -703,6 +1027,12 @@ func _end_affair(lv: Node, how: String) -> void:
 
 ## Back to their own day, from where they stand.
 static func _free(res: ValleyResidents, a: ValleyResidents.Agent) -> void:
+	var _qt := ValleyLife.QB()
+	_free_q84(res, a)
+	ValleyLife.QE("valley_night_life._free", _qt)
+
+
+static func _free_q84(res: ValleyResidents, a: ValleyResidents.Agent) -> void:
 	a.summoned = false
 	a.speed_now = 0.0
 	a.pose_kind = &""
@@ -715,6 +1045,12 @@ static func _free(res: ValleyResidents, a: ValleyResidents.Agent) -> void:
 
 
 func _release(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_release_q84(lv)
+	ValleyLife.QE("valley_night_life._release", _qt)
+
+
+func _release_q84(lv: Node) -> void:
 	var res := residents_of(lv)
 	for id: int in _held:
 		if res != null:
@@ -726,20 +1062,46 @@ func _release(lv: Node) -> void:
 
 ## The slot saw them: he can tell of it for `report_days`. `how` "word", or "shown" when he knows where it went.
 func _sees(lv: Node, af: Dictionary, how: String) -> void:
+	var _qt := ValleyLife.QB()
+	_sees_q84(lv, af, how)
+	ValleyLife.QE("valley_night_life._sees", _qt)
+
+
+func _sees_q84(lv: Node, af: Dictionary, how: String) -> void:
 	ValleyNight.slot_of(_session(lv), _slot(lv))["knows"] = {"who": int(af["who"]), "victim": int(af["victim"]), "kind": String(af["kind"]), "how": how,
 		"until": now(lv) + int(ValleyNight.cfg("affair", "report_days", 2)) * ValleyNight.DAY}
 
 
 func knows(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = knows_q84(lv)
+	ValleyLife.QE("valley_night_life.knows", _qt)
+	return _qr
+
+
+func knows_q84(lv: Node) -> Dictionary:
 	var k: Dictionary = ValleyNight.slot_of(_session(lv), _slot(lv))["knows"]
 	return k if not k.is_empty() and now(lv) < int(k["until"]) else {}
 
 
 func _forget(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_forget_q84(lv)
+	ValleyLife.QE("valley_night_life._forget", _qt)
+
+
+func _forget_q84(lv: Node) -> void:
 	ValleyNight.slot_of(_session(lv), _slot(lv))["knows"] = {}
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q84(lv, pos, _fwd)
+	ValleyLife.QE("valley_night_life.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q84(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	if _session(lv) == null or mode != "":
 		return out
@@ -759,10 +1121,24 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(_lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q84(_lv, t)
+	ValleyLife.QE("valley_night_life.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q84(_lv: Node, t: Dictionary) -> String:
 	return "[@interact] " + ValleyNight.word(String(t.get("what", "")))
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q84(lv, t)
+	ValleyLife.QE("valley_night_life.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q84(lv: Node, t: Dictionary) -> bool:
 	if String(t.get("id", "")) == "night:stash":
 		_open_stash(lv)
 	else:
@@ -771,14 +1147,35 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func _words(lv: Node, af: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _words_q84(lv, af)
+	ValleyLife.QE("valley_night_life._words", _qt)
+	return _qr
+
+
+func _words_q84(lv: Node, af: Dictionary) -> Dictionary:
 	return {"name": _name(lv, int(af["who"])), "victim": _name(lv, int(af["victim"])), "coin": int(af["coin"]), "share": _share(af)}
 
 
 static func _share(af: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _share_q84(af)
+	ValleyLife.QE("valley_night_life._share", _qt)
+	return _qr
+
+
+static func _share_q84(af: Dictionary) -> int:
 	return int(af["coin"]) * int(ValleyNight.cfg("affair", "share_bp", 3333)) / 10000
 
 
 func _guard_near(lv: Node, at: Vector3, who: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _guard_near_q84(lv, at, who)
+	ValleyLife.QE("valley_night_life._guard_near", _qt)
+	return _qr
+
+
+func _guard_near_q84(lv: Node, at: Vector3, who: int) -> int:
 	var law := law_of(lv)
 	var res := residents_of(lv)
 	var free := _dp(lv).observers().filter(func(o: Dictionary) -> bool:
@@ -789,6 +1186,12 @@ func _guard_near(lv: Node, at: Vector3, who: int) -> int:
 
 
 func _open_affair(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_open_affair_q84(lv)
+	ValleyLife.QE("valley_night_life._open_affair", _qt)
+
+
+func _open_affair_q84(lv: Node) -> void:
 	var af := affair(lv)
 	var kind := String(af["kind"])
 	var w := _words(lv, af)
@@ -814,6 +1217,12 @@ func _open_affair(lv: Node) -> void:
 
 
 func _choose(lv: Node, id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_choose_q84(lv, id)
+	ValleyLife.QE("valley_night_life._choose", _qt)
+
+
+func _choose_q84(lv: Node, id: String) -> void:
 	var s := _session(lv)
 	var slot := _slot(lv)
 	var af := affair(lv)
@@ -876,6 +1285,12 @@ func _choose(lv: Node, id: String) -> void:
 
 ## Over between the two of them: they go home, and it is written down.
 func _settled(lv: Node, af: Dictionary, how: String, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_settled_q84(lv, af, how, line)
+	ValleyLife.QE("valley_night_life._settled", _qt)
+
+
+func _settled_q84(lv: Node, af: Dictionary, how: String, line: String) -> void:
 	_go_home(lv, af, ValleyNight.num("affair", "sneak_mps", 1.9))
 	_to(lv, af, "home")
 	af["end"] = how
@@ -885,6 +1300,12 @@ func _settled(lv: Node, af: Dictionary, how: String, line: String) -> void:
 
 ## The watchman has them by the arm: told, held for the bench, led off.
 func _take_in(lv: Node, af: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_take_in_q84(lv, af)
+	ValleyLife.QE("valley_night_life._take_in", _qt)
+
+
+func _take_in_q84(lv: Node, af: Dictionary) -> void:
 	var s := _session(lv)
 	var who := int(af["who"])
 	var w := _words(lv, af)
@@ -911,6 +1332,12 @@ func _take_in(lv: Node, af: Dictionary) -> void:
 # ---- what was hidden
 
 func _open_stash(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_open_stash_q84(lv)
+	ValleyLife.QE("valley_night_life._open_stash", _qt)
+
+
+func _open_stash_q84(lv: Node) -> void:
 	var af := affair(lv)
 	var kind := String(af["kind"])
 	var w := _words(lv, af)
@@ -923,6 +1350,12 @@ func _open_stash(lv: Node) -> void:
 
 
 func _stash(lv: Node, id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_stash_q84(lv, id)
+	ValleyLife.QE("valley_night_life._stash", _qt)
+
+
+func _stash_q84(lv: Node, id: String) -> void:
 	var s := _session(lv)
 	var slot := _slot(lv)
 	var af := affair(lv)
@@ -952,6 +1385,13 @@ func _stash(lv: Node, id: String) -> void:
 
 ## The assize card's row for a player who saw something in the night (ValleyLawLife.open_court).
 func court_choices(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = court_choices_q84(lv)
+	ValleyLife.QE("valley_night_life.court_choices", _qt)
+	return _qr
+
+
+func court_choices_q84(lv: Node) -> Array:
 	var k := knows(lv)
 	if k.is_empty() or not law_of(lv).sentence_of(int(k["who"])).is_empty():
 		return []
@@ -959,6 +1399,13 @@ func court_choices(lv: Node) -> Array:
 
 
 func report_at_court(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = report_at_court_q84(lv)
+	ValleyLife.QE("valley_night_life.report_at_court", _qt)
+	return _qr
+
+
+func report_at_court_q84(lv: Node) -> String:
 	var k := knows(lv)
 	var af := affair(lv)
 	if k.is_empty() or af.is_empty() or int(af["who"]) != int(k["who"]):
@@ -975,6 +1422,12 @@ func report_at_court(lv: Node) -> String:
 
 ## The bench has judged somebody he told of (ValleyNight.on_verdict): what became of it is said to him.
 func _tick_bench(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_bench_q84(lv)
+	ValleyLife.QE("valley_night_life._tick_bench", _qt)
+
+
+func _tick_bench_q84(lv: Node) -> void:
 	for line: String in ValleyNight.take_news(_session(lv), _slot(lv)):
 		_say(lv, line)
 		_journal(lv, ValleyNight.word("journal_title"), line)
@@ -983,6 +1436,12 @@ func _tick_bench(lv: Node) -> void:
 # ------------------------------------------------------------------ the card
 
 func _present(lv: Node, kind: String, spec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q84(lv, kind, spec)
+	ValleyLife.QE("valley_night_life._present", _qt)
+
+
+func _present_q84(lv: Node, kind: String, spec: Dictionary) -> void:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "NightCardPresenter"
@@ -997,16 +1456,35 @@ func _present(lv: Node, kind: String, spec: Dictionary) -> void:
 
 
 func card_kind() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = card_kind_q84()
+	ValleyLife.QE("valley_night_life.card_kind", _qt)
+	return _qr
+
+
+func card_kind_q84() -> String:
 	return _card_kind if _card != null and is_instance_valid(_card) and _card.is_open() else ""
 
 
 func close_card() -> void:
+	var _qt := ValleyLife.QB()
+	close_card_q84()
+	ValleyLife.QE("valley_night_life.close_card", _qt)
+
+
+func close_card_q84() -> void:
 	_card_kind = ""
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 
 
 func _on_choice(id: String, lv_ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q84(id, lv_ref)
+	ValleyLife.QE("valley_night_life._on_choice", _qt)
+
+
+func _on_choice_q84(id: String, lv_ref: WeakRef) -> void:
 	var lv := lv_ref.get_ref() as Node
 	if lv == null or not is_instance_valid(lv):
 		return
@@ -1023,6 +1501,12 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 
 ## Put away without an answer: the watchman asks again, the one at the shutters takes it for a yes.
 func _on_dismissed(lv_ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_dismissed_q84(lv_ref)
+	ValleyLife.QE("valley_night_life._on_dismissed", _qt)
+
+
+func _on_dismissed_q84(lv_ref: WeakRef) -> void:
 	var lv := lv_ref.get_ref() as Node
 	var kind := _card_kind
 	_card_kind = ""

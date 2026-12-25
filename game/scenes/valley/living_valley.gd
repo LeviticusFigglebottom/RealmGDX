@@ -209,10 +209,24 @@ var _control_legacy := false
 
 
 func is_automated_mode() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_automated_mode_q56()
+	ValleyLife.QE("living_valley.is_automated_mode", _qt)
+	return _qr
+
+
+func is_automated_mode_q56() -> bool:
 	return _check_boot or _sweep_mode
 
 
 func can_return_to_menu() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = can_return_to_menu_q56()
+	ValleyLife.QE("living_valley.can_return_to_menu", _qt)
+	return _qr
+
+
+func can_return_to_menu_q56() -> bool:
 	return return_to_menu_callback.is_valid() or not get_signal_connection_list(&"return_to_menu_requested").is_empty()
 
 
@@ -221,11 +235,25 @@ var _unsaved_s := 0.0
 var _unsaved_when_taken := 0.0       # `_unsaved_s` when the autosave now being written was read off
 
 func unsaved_play_s() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = unsaved_play_s_q56()
+	ValleyLife.QE("living_valley.unsaved_play_s", _qt)
+	return _qr
+
+
+func unsaved_play_s_q56() -> float:
 	return _unsaved_s
 
 
 ## "Save and leave": the quick save, or in an Ironman journey, which has none, its one own save.
 func save_before_leaving() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = save_before_leaving_q56()
+	ValleyLife.QE("living_valley.save_before_leaving", _qt)
+	return _qr
+
+
+func save_before_leaving_q56() -> Dictionary:
 	settle_fall()
 	if session != null and session.game_session != null and AutosaveManager.is_ironman_session(session.game_session):
 		return request_valley_autosave(AutosaveManager.TRIGGER_EXIT, ScreenWords.w("valley.living.exit", {"session": session.settlement_name()}), true, {"force": true, "background": false})
@@ -234,6 +262,13 @@ func save_before_leaving() -> Dictionary:
 
 ## A foe is on him, above ground or below, or he strikes.
 func is_in_fight() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_in_fight_q56()
+	ValleyLife.QE("living_valley.is_in_fight", _qt)
+	return _qr
+
+
+func is_in_fight_q56() -> bool:
 	if _dungeon_foes() != null and _in_dungeon:
 		return _dungeon_foes().is_player_in_combat(local_slot)
 	return (combat_encounters != null and is_instance_valid(combat_encounters) and combat_encounters.is_player_in_combat(local_slot)) \
@@ -241,6 +276,12 @@ func is_in_fight() -> bool:
 
 
 func request_return_to_menu() -> void:
+	var _qt := ValleyLife.QB()
+	request_return_to_menu_q56()
+	ValleyLife.QE("living_valley.request_return_to_menu", _qt)
+
+
+func request_return_to_menu_q56() -> void:
 	if _downed_t >= 0.0 and ValleyJourneysEnd.takes(self, defeat_plan):
 		settle_fall()                      # Ironman: nobody walks out of his own death
 	if return_to_menu_callback.is_valid():
@@ -250,6 +291,12 @@ func request_return_to_menu() -> void:
 
 
 func apply_session_config(cfg: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	apply_session_config_q56(cfg)
+	ValleyLife.QE("living_valley.apply_session_config", _qt)
+
+
+func apply_session_config_q56(cfg: Dictionary) -> void:
 	session_config = cfg.duplicate(true)
 	if cfg.has("seed") and int(cfg["seed"]) > 0:
 		valley_seed = int(cfg["seed"])
@@ -280,6 +327,13 @@ func apply_session_config(cfg: Dictionary) -> void:
 ## Adds what a New Journey or a realm-travel return hands the valley (WS1) to the session boot options:
 ## the wizard's world, start settlement, background and adopted person, and the OPENING start (15:00).
 func _journey_boot_opts(base: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _journey_boot_opts_q56(base)
+	ValleyLife.QE("living_valley._journey_boot_opts", _qt)
+	return _qr
+
+
+func _journey_boot_opts_q56(base: Dictionary) -> Dictionary:
 	var opts := base.duplicate(true)
 	if session_config.has(LiveCadence.OPT_KEY):  # lane M: a session may turn the live politics cadence on/off
 		opts[LiveCadence.OPT_KEY] = bool(session_config[LiveCadence.OPT_KEY])
@@ -330,6 +384,13 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 ## The journey as realm travel carries it (WS1): seed, preset, overrides, start settlement, background, the OPENING
 ## preset for the inn, and the theme. The launcher merges this into every hop so no realm boots seed 1 by default.
 func journey_state() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = journey_state_q56()
+	ValleyLife.QE("living_valley.journey_state", _qt)
+	return _qr
+
+
+func journey_state_q56() -> Dictionary:
 	ValleyPassage.finish(self)             # a defeat's hours are whole before anything is carried on
 	var out := {
 		"seed": valley_seed,
@@ -371,6 +432,12 @@ func journey_state() -> Dictionary:
 
 ## prod-ui: pages show the hero's name, never the simulations' "Slot_0" handle (PlayerWords).
 func _register_hero_name() -> void:
+	var _qt := ValleyLife.QB()
+	_register_hero_name_q56()
+	ValleyLife.QE("living_valley._register_hero_name", _qt)
+
+
+func _register_hero_name_q56() -> void:
 	var nm := ""
 	if session != null:
 		var cr: Variant = session.journey.get("creator", {})
@@ -384,6 +451,13 @@ func _register_hero_name() -> void:
 
 ## Writes the whole live session (Chronicle included) to `path` so a realm-travel return resumes it exactly.
 func export_travel_snapshot(path: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = export_travel_snapshot_q56(path)
+	ValleyLife.QE("living_valley.export_travel_snapshot", _qt)
+	return _qr
+
+
+func export_travel_snapshot_q56(path: String) -> Dictionary:
 	if session == null or session.chronicle == null:
 		return {"ok": false, "error": "session not booted"}
 	ValleyPassage.finish(self)
@@ -396,12 +470,25 @@ func export_travel_snapshot(path: String) -> Dictionary:
 
 
 func current_camera_label() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = current_camera_label_q56()
+	ValleyLife.QE("living_valley.current_camera_label", _qt)
+	return _qr
+
+
+func current_camera_label_q56() -> String:
 	if player_ctrl != null and player_ctrl.view == &"tp":
 		return ScreenWords.w("valley.living.n_3rd_person")
 	return ScreenWords.w("valley.living.n_1st_person")
 
 
 func _parse_cli_args(args: PackedStringArray) -> void:
+	var _qt := ValleyLife.QB()
+	_parse_cli_args_q56(args)
+	ValleyLife.QE("living_valley._parse_cli_args", _qt)
+
+
+func _parse_cli_args_q56(args: PackedStringArray) -> void:
 	for raw: String in args:
 		var a := raw.strip_edges()
 		if a == "--check-boot" or a == "check-boot":
@@ -423,6 +510,13 @@ func _parse_cli_args(args: PackedStringArray) -> void:
 
 
 func _check_startup_prereqs() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _check_startup_prereqs_q56()
+	ValleyLife.QE("living_valley._check_startup_prereqs", _qt)
+	return _qr
+
+
+func _check_startup_prereqs_q56() -> String:
 	if _control_nodata:
 		_DataRoot.reset(OS.get_executable_path().get_base_dir().path_join("__missing_valley_data__"))
 	var data_err := _DataRoot.missing_error()
@@ -435,6 +529,12 @@ func _check_startup_prereqs() -> String:
 
 
 func _fail_fast(msg: String, exit_code := 2) -> void:
+	var _qt := ValleyLife.QB()
+	_fail_fast_q56(msg, exit_code)
+	ValleyLife.QE("living_valley._fail_fast", _qt)
+
+
+func _fail_fast_q56(msg: String, exit_code := 2) -> void:
 	printerr(msg)
 	set_process(false)
 	set_physics_process(false)
@@ -443,12 +543,24 @@ func _fail_fast(msg: String, exit_code := 2) -> void:
 
 
 func _ensure_valley_actions() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_valley_actions_q56()
+	ValleyLife.QE("living_valley._ensure_valley_actions", _qt)
+
+
+func _ensure_valley_actions_q56() -> void:
 	# Every action, the valley's included, comes from data/input/actions.json.
 	PlayerController._ensure_actions(input_binder, local_slot)
 	_dev_shortcuts = _DevGate.dev_tools_enabled() and (OS.get_cmdline_user_args().has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG))
 
 
 func _init_input_and_prefs() -> void:
+	var _qt := ValleyLife.QB()
+	_init_input_and_prefs_q56()
+	ValleyLife.QE("living_valley._init_input_and_prefs", _qt)
+
+
+func _init_input_and_prefs_q56() -> void:
 	if return_to_menu_callback.is_valid():
 		var host_obj: Object = return_to_menu_callback.get_object()
 		if host_obj != null:
@@ -502,6 +614,17 @@ func validate_runtime_overrides(
 	client_overrides: Dictionary = {},
 	slot: int = -1
 ) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = validate_runtime_overrides_q56(world_overrides, client_overrides, slot)
+	ValleyLife.QE("living_valley.validate_runtime_overrides", _qt)
+	return _qr
+
+
+func validate_runtime_overrides_q56(
+	world_overrides: Dictionary = {},
+	client_overrides: Dictionary = {},
+	slot: int = -1
+) -> Dictionary:
 	if config_validator == null:
 		config_validator = _ConfigValidator.new(true)
 	var eff_slot := slot if slot >= 0 else local_slot
@@ -541,6 +664,13 @@ func validate_runtime_overrides(
 
 
 func _effective_saves_root() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _effective_saves_root_q56()
+	ValleyLife.QE("living_valley._effective_saves_root", _qt)
+	return _qr
+
+
+func _effective_saves_root_q56() -> String:
 	var s := autosave_root.strip_edges()
 	if s != "":
 		return s
@@ -553,6 +683,12 @@ var _rt_last_us := 0
 
 
 func _rt_mark(phase: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	_rt_mark_q56(phase)
+	ValleyLife.QE("living_valley._rt_mark", _qt)
+
+
+func _rt_mark_q56(phase: StringName) -> void:
 	var now := Time.get_ticks_usec()
 	if phase != &"":
 		ready_timings[phase] = (now - _rt_last_us) / 1000
@@ -561,6 +697,12 @@ func _rt_mark(phase: StringName) -> void:
 
 
 func _ready() -> void:
+	var _qt := ValleyLife.QB()
+	_ready_q56()
+	ValleyLife.QE("living_valley._ready", _qt)
+
+
+func _ready_q56() -> void:
 	_rt_mark(&"")  # P1 perf: _ready phases
 	var launched_from_menu := return_to_menu_callback.is_valid() or not session_config.is_empty()
 	var args := OS.get_cmdline_user_args()
@@ -750,6 +892,12 @@ func _ready() -> void:
 
 ## b-load: closes one part of _ready (milliseconds since the last mark).
 func _load_mark(tag: String) -> void:
+	var _qt := ValleyLife.QB()
+	_load_mark_q56(tag)
+	ValleyLife.QE("living_valley._load_mark", _qt)
+
+
+func _load_mark_q56(tag: String) -> void:
 	var now := Time.get_ticks_msec()
 	_load_timings[tag] = now - _load_t
 	_load_t = now
@@ -757,10 +905,23 @@ func _load_mark(tag: String) -> void:
 
 ## Milliseconds per part of _ready (input/session boot, clock, world build, mounts...), for load_phases.gd.
 func get_load_timings() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_load_timings_q56()
+	ValleyLife.QE("living_valley.get_load_timings", _qt)
+	return _qr
+
+
+func get_load_timings_q56() -> Dictionary:
 	return _load_timings.duplicate()
 
 
 func _ensure_live_mouse_captured() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_live_mouse_captured_q56()
+	ValleyLife.QE("living_valley._ensure_live_mouse_captured", _qt)
+
+
+func _ensure_live_mouse_captured_q56() -> void:
 	if _torn_down or not _ready_done or _sweep_mode:
 		return
 	if player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.cam != null and is_instance_valid(player_ctrl.cam) and player_ctrl.cam.is_inside_tree():
@@ -769,10 +930,23 @@ func _ensure_live_mouse_captured() -> void:
 
 
 func _can_recapture_live_mouse() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _can_recapture_live_mouse_q56()
+	ValleyLife.QE("living_valley._can_recapture_live_mouse", _qt)
+	return _qr
+
+
+func _can_recapture_live_mouse_q56() -> bool:
 	return not _is_any_modal_open()
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q56()
+	ValleyLife.QE("living_valley._exit_tree", _qt)
+
+
+func _exit_tree_q56() -> void:
 	prepare_for_teardown()
 
 
@@ -786,6 +960,12 @@ func _notification(what: int) -> void:
 ## Clean idempotent teardown hook called both by RealmLauncher.return_to_menu() and _exit_tree().
 ## Disconnects all audio/HUD/autosave hooks and drains background workers -> 0 orphan nodes / 0 leaks.
 func prepare_for_teardown() -> void:
+	var _qt := ValleyLife.QB()
+	prepare_for_teardown_q56()
+	ValleyLife.QE("living_valley.prepare_for_teardown", _qt)
+
+
+func prepare_for_teardown_q56() -> void:
 	if _torn_down:
 		return
 	ValleyPassage.drop(self)              # a defeat's hours half passed go with the journey being left
@@ -965,6 +1145,12 @@ func prepare_for_teardown() -> void:
 
 
 func _disable_world_static_atmosphere() -> void:
+	var _qt := ValleyLife.QB()
+	_disable_world_static_atmosphere_q56()
+	ValleyLife.QE("living_valley._disable_world_static_atmosphere", _qt)
+
+
+func _disable_world_static_atmosphere_q56() -> void:
 	if world == null or not is_instance_valid(world):
 		return
 	var old_env := world.get_node_or_null("ValleyAtmosphere")
@@ -975,6 +1161,12 @@ func _disable_world_static_atmosphere() -> void:
 
 
 func _mount_atmosphere_rig() -> void:
+	var _qt := ValleyLife.QB()
+	_mount_atmosphere_rig_q56()
+	ValleyLife.QE("living_valley._mount_atmosphere_rig", _qt)
+
+
+func _mount_atmosphere_rig_q56() -> void:
 	_disable_world_static_atmosphere()
 	if session != null:
 		weather_sim = session.weather_sim
@@ -986,6 +1178,13 @@ func _mount_atmosphere_rig() -> void:
 
 
 func _current_calendar_weather_extra() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _current_calendar_weather_extra_q56()
+	ValleyLife.QE("living_valley._current_calendar_weather_extra", _qt)
+	return _qr
+
+
+func _current_calendar_weather_extra_q56() -> Dictionary:
 	if session != null and session.weather_sim != null:
 		return session.weather_sim.to_calendar_extra()
 	return {}
@@ -993,6 +1192,13 @@ func _current_calendar_weather_extra() -> Dictionary:
 
 ## Synchronizes WeatherClimateSim to the live valley biome/dungeon & applies AtmosphereRig + CalendarHud cues.
 func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = apply_live_weather_to_scene_q56(opts)
+	ValleyLife.QE("living_valley.apply_live_weather_to_scene", _qt)
+	return _qr
+
+
+func apply_live_weather_to_scene_q56(opts: Dictionary = {}) -> Dictionary:
 	if session == null:
 		return {"ok": false, "error": "session unavailable"}
 	if living_clock is LivingClock and is_instance_valid(living_clock):
@@ -1069,6 +1275,13 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 ## Cloud L fauna (docs/cloud/l/FAUNA.md section 6): the biome the weather sim follows for this viewer. The front
 ## carries on over a border when the new biome has odds for it, else holds a while; never re-rolled on the seam.
 func _carry_weather_biome(rlook: RegionBiomeLook, at: Vector3, dominant: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _carry_weather_biome_q56(rlook, at, dominant)
+	ValleyLife.QE("living_valley._carry_weather_biome", _qt)
+	return _qr
+
+
+func _carry_weather_biome_q56(rlook: RegionBiomeLook, at: Vector3, dominant: String) -> String:
 	if _weather_carry == null:
 		_weather_carry = RegionWeatherCarry.new()
 	var now := Time.get_ticks_msec()
@@ -1095,6 +1308,13 @@ func _carry_weather_biome(rlook: RegionBiomeLook, at: Vector3, dominant: String)
 
 ## Switches live valley weather (`auto` or any of the 9 canonical states) across WeatherClimateSim, AtmosphereRig & CalendarHud.
 func set_live_weather(mode_raw: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = set_live_weather_q56(mode_raw)
+	ValleyLife.QE("living_valley.set_live_weather", _qt)
+	return _qr
+
+
+func set_live_weather_q56(mode_raw: String) -> Dictionary:
 	if session == null:
 		return {"ok": false, "error": "session unavailable"}
 	var res := session.set_weather_mode(mode_raw)
@@ -1110,12 +1330,24 @@ func set_live_weather(mode_raw: String) -> Dictionary:
 
 
 func _on_orchestrator_weather_changed(_mode: String, _snap: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_orchestrator_weather_changed_q56(_mode, _snap)
+	ValleyLife.QE("living_valley._on_orchestrator_weather_changed", _qt)
+
+
+func _on_orchestrator_weather_changed_q56(_mode: String, _snap: Dictionary) -> void:
 	apply_live_weather_to_scene()
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 
 
 func _mount_audio_stack() -> void:
+	var _qt := ValleyLife.QB()
+	_mount_audio_stack_q56()
+	ValleyLife.QE("living_valley._mount_audio_stack", _qt)
+
+
+func _mount_audio_stack_q56() -> void:
 	sound_bank = SoundBank.new()
 	sound_bank.name = "SoundBank"
 	add_child(sound_bank)
@@ -1154,6 +1386,12 @@ func _mount_audio_stack() -> void:
 
 
 func _mount_autosave() -> void:
+	var _qt := ValleyLife.QB()
+	_mount_autosave_q56()
+	ValleyLife.QE("living_valley._mount_autosave", _qt)
+
+
+func _mount_autosave_q56() -> void:
 	autosave_manager = AutosaveManager.new(prefs_store, _effective_saves_root(), true)
 	autosave_manager.autosave_completed.connect(_on_autosave_completed)
 	_name_new_journey()
@@ -1163,6 +1401,12 @@ func _mount_autosave() -> void:
 ## A journey's folder was named by its seed alone, and every player is offered the same seed first: his second New Journey
 ## saved over his first. A new journey takes the next free name; the name goes with it in every save's header.
 func _name_new_journey() -> void:
+	var _qt := ValleyLife.QB()
+	_name_new_journey_q56()
+	ValleyLife.QE("living_valley._name_new_journey", _qt)
+
+
+func _name_new_journey_q56() -> void:
 	if String(session_config.get("mode", "")) != "new_game" or _initial_load_path != "" or session == null or session.game_session == null:
 		return
 	var named := session.game_session.world_id
@@ -1173,6 +1417,12 @@ func _name_new_journey() -> void:
 
 
 func _mount_hud_and_pause() -> void:
+	var _qt := ValleyLife.QB()
+	_mount_hud_and_pause_q56()
+	ValleyLife.QE("living_valley._mount_hud_and_pause", _qt)
+
+
+func _mount_hud_and_pause_q56() -> void:
 	var lt := Time.get_ticks_usec()       # P1 perf: load-trace spans for the parts of this phase
 	hud = _ValleyHUD.new()
 	hud.name = "ValleyHUD"
@@ -1218,6 +1468,12 @@ func _mount_hud_and_pause() -> void:
 
 
 func _bind_activity_stations() -> void:
+	var _qt := ValleyLife.QB()
+	_bind_activity_stations_q56()
+	ValleyLife.QE("living_valley._bind_activity_stations", _qt)
+
+
+func _bind_activity_stations_q56() -> void:
 	if activity_stations == null or not is_instance_valid(activity_stations):
 		return
 	activity_stations.bind_context({
@@ -1240,6 +1496,12 @@ func _bind_activity_stations() -> void:
 
 
 func _bind_road_encounters() -> void:
+	var _qt := ValleyLife.QB()
+	_bind_road_encounters_q56()
+	ValleyLife.QE("living_valley._bind_road_encounters", _qt)
+
+
+func _bind_road_encounters_q56() -> void:
 	if road_encounters == null or not is_instance_valid(road_encounters):
 		return
 	road_encounters.bind_context({
@@ -1265,6 +1527,12 @@ func _bind_road_encounters() -> void:
 
 
 func _bind_wilderness_sites() -> void:
+	var _qt := ValleyLife.QB()
+	_bind_wilderness_sites_q56()
+	ValleyLife.QE("living_valley._bind_wilderness_sites", _qt)
+
+
+func _bind_wilderness_sites_q56() -> void:
 	if wilderness_sites == null or not is_instance_valid(wilderness_sites):
 		return
 	wilderness_sites.bind_context({
@@ -1290,6 +1558,13 @@ func _bind_wilderness_sites() -> void:
 
 
 func _build_orchestrator_sites() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _build_orchestrator_sites_q56()
+	ValleyLife.QE("living_valley._build_orchestrator_sites", _qt)
+	return _qr
+
+
+func _build_orchestrator_sites_q56() -> Array:
 	var out: Array = []
 	if session == null or session.valley_map == null:
 		return out
@@ -1349,6 +1624,13 @@ func _build_orchestrator_sites() -> Array:
 
 
 func _build_orchestrator_market_state() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _build_orchestrator_market_state_q56()
+	ValleyLife.QE("living_valley._build_orchestrator_market_state", _qt)
+	return _qr
+
+
+func _build_orchestrator_market_state_q56() -> Dictionary:
 	if session == null:
 		return {}
 	var sid := session.active_settlement_id
@@ -1381,6 +1663,13 @@ func _build_orchestrator_market_state() -> Dictionary:
 
 
 func _photo_mode_anchor() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _photo_mode_anchor_q56()
+	ValleyLife.QE("living_valley._photo_mode_anchor", _qt)
+	return _qr
+
+
+func _photo_mode_anchor_q56() -> Dictionary:
 	if player_actor != null and is_instance_valid(player_actor):
 		var ap := player_actor.global_position
 		return {"anchor": ap + Vector3(0.0, 1.35, 0.0), "floor_y": ap.y}
@@ -1388,6 +1677,13 @@ func _photo_mode_anchor() -> Dictionary:
 
 
 func _player_atlas_grid_coords() -> Vector2i:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2i = _player_atlas_grid_coords_q56()
+	ValleyLife.QE("living_valley._player_atlas_grid_coords", _qt)
+	return _qr
+
+
+func _player_atlas_grid_coords_q56() -> Vector2i:
 	var base_gx := clampi(28 + _hamlet_idx * 4, 4, CartographySim.GRID_W - 5)
 	var base_gz := clampi(30 + (_hamlet_idx % 2) * 4, 4, CartographySim.GRID_H - 5)
 	if player_actor != null and is_instance_valid(player_actor) and world != null:
@@ -1399,6 +1695,13 @@ func _player_atlas_grid_coords() -> Vector2i:
 
 
 func _build_valley_music_context() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _build_valley_music_context_q56()
+	ValleyLife.QE("living_valley._build_valley_music_context", _qt)
+	return _qr
+
+
+func _build_valley_music_context_q56() -> Dictionary:
 	var in_combat := player_actor != null and is_instance_valid(player_actor) \
 		and player_actor.fsm != null and player_actor.fsm.is_attack()
 	var in_settlement := false
@@ -1419,12 +1722,24 @@ func _build_valley_music_context() -> Dictionary:
 
 
 func set_dark_dread_context(enabled: bool) -> void:
+	var _qt := ValleyLife.QB()
+	set_dark_dread_context_q56(enabled)
+	ValleyLife.QE("living_valley.set_dark_dread_context", _qt)
+
+
+func set_dark_dread_context_q56(enabled: bool) -> void:
 	_dark_dread_override = enabled
 	if hud_orchestrator != null:
 		hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
 
 
 func _on_orchestrator_theme_changed(new_theme_id: String, _pack: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_orchestrator_theme_changed_q56(new_theme_id, _pack)
+	ValleyLife.QE("living_valley._on_orchestrator_theme_changed", _qt)
+
+
+func _on_orchestrator_theme_changed_q56(new_theme_id: String, _pack: Dictionary) -> void:
 	active_theme_id = new_theme_id
 	if session != null:
 		session.set_theme_id(new_theme_id)
@@ -1433,6 +1748,12 @@ func _on_orchestrator_theme_changed(new_theme_id: String, _pack: Dictionary) -> 
 
 
 func _on_orchestrator_needs_mode(mode: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	_on_orchestrator_needs_mode_q56(mode)
+	ValleyLife.QE("living_valley._on_orchestrator_needs_mode", _qt)
+
+
+func _on_orchestrator_needs_mode_q56(mode: StringName) -> void:
 	if session != null:
 		session.set_player_needs_mode(mode)
 	if hud != null:
@@ -1440,6 +1761,12 @@ func _on_orchestrator_needs_mode(mode: StringName) -> void:
 
 
 func _bind_hud_orchestrator() -> void:
+	var _qt := ValleyLife.QB()
+	_bind_hud_orchestrator_q56()
+	ValleyLife.QE("living_valley._bind_hud_orchestrator", _qt)
+
+
+func _bind_hud_orchestrator_q56() -> void:
 	if hud_orchestrator == null or session == null:
 		return
 	var sid := session.active_settlement_id
@@ -1537,6 +1864,12 @@ func _bind_hud_orchestrator() -> void:
 ## Lane b-pad: the hub's header buttons and its X / Y (R / F) keys open this slot's Chronicle Book and Worldline,
 ## the gamepad's way to the pages F11 and F8 open.
 func _bind_pad_pages() -> void:
+	var _qt := ValleyLife.QB()
+	_bind_pad_pages_q56()
+	ValleyLife.QE("living_valley._bind_pad_pages", _qt)
+
+
+func _bind_pad_pages_q56() -> void:
 	var host: PlayerScreensHost = hud_orchestrator.screens_host if hud_orchestrator != null else null
 	if host == null:
 		return
@@ -1551,21 +1884,45 @@ func _bind_pad_pages() -> void:
 
 
 func _on_hub_book_requested(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_hub_book_requested_q56(slot)
+	ValleyLife.QE("living_valley._on_hub_book_requested", _qt)
+
+
+func _on_hub_book_requested_q56(slot: int) -> void:
 	if slot == local_slot:
 		action_toggle_book()
 
 
 func _on_hub_worldline_requested(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_hub_worldline_requested_q56(slot)
+	ValleyLife.QE("living_valley._on_hub_worldline_requested", _qt)
+
+
+func _on_hub_worldline_requested_q56(slot: int) -> void:
 	if slot == local_slot:
 		action_toggle_worldline_ledger()
 
 
 func _on_hub_codex_requested(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_hub_codex_requested_q56(slot)
+	ValleyLife.QE("living_valley._on_hub_codex_requested", _qt)
+
+
+func _on_hub_codex_requested_q56(slot: int) -> void:
 	if slot == local_slot:
 		action_open_codex()
 
 
 func _on_hub_ledger_requested(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_hub_ledger_requested_q56(slot)
+	ValleyLife.QE("living_valley._on_hub_ledger_requested", _qt)
+
+
+func _on_hub_ledger_requested_q56(slot: int) -> void:
 	if slot == local_slot:
 		action_toggle_realm_ledger()
 
@@ -1574,6 +1931,12 @@ var _town_name: Translation = null   # the home town under the name players know
 
 
 func _refresh_orchestrator_context() -> void:
+	var _qt := ValleyLife.QB()
+	_refresh_orchestrator_context_q56()
+	ValleyLife.QE("living_valley._refresh_orchestrator_context", _qt)
+
+
+func _refresh_orchestrator_context_q56() -> void:
 	_dress_orchestrator(0)
 	_dress_orchestrator(1)
 	_fill_orchestrator_pages()
@@ -1581,6 +1944,12 @@ func _refresh_orchestrator_context() -> void:
 
 ## The pages' dress: the culture of the place, or the dark. `half` 0 the screens, 1 the HUD (each some 25 ms).
 func _dress_orchestrator(half: int) -> void:
+	var _qt := ValleyLife.QB()
+	_dress_orchestrator_q56(half)
+	ValleyLife.QE("living_valley._dress_orchestrator", _qt)
+
+
+func _dress_orchestrator_q56(half: int) -> void:
 	if hud_orchestrator == null or session == null:
 		return
 	var cult := session.settlement_culture(session.active_settlement_id)
@@ -1592,6 +1961,12 @@ func _dress_orchestrator(half: int) -> void:
 
 ## What the pages show.
 func _fill_orchestrator_pages() -> void:
+	var _qt := ValleyLife.QB()
+	_fill_orchestrator_pages_q56()
+	ValleyLife.QE("living_valley._fill_orchestrator_pages", _qt)
+
+
+func _fill_orchestrator_pages_q56() -> void:
 	if hud_orchestrator == null or session == null:
 		return
 	var sid := session.active_settlement_id
@@ -1624,6 +1999,12 @@ const ChartSource := preload("res://ui/map/chart_source.gd")
 ## The map page's share of the world. At the journey's start as well as at each change of scene: it came with the first
 ## change only, and until then the page knew neither the journey's pins nor the ground.
 func _fill_map_page() -> void:
+	var _qt := ValleyLife.QB()
+	_fill_map_page_q56()
+	ValleyLife.QE("living_valley._fill_map_page", _qt)
+
+
+func _fill_map_page_q56() -> void:
 	if world == null or hud_orchestrator == null or hud_orchestrator.screens_host == null:
 		return
 	var host := hud_orchestrator.screens_host
@@ -1642,6 +2023,13 @@ func _fill_map_page() -> void:
 
 ## What the atlas of the builders' console may say of the ground: the chart's words, the towns on its roads, a sea if there is one.
 func _chart_says() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _chart_says_q56()
+	ValleyLife.QE("living_valley._chart_says", _qt)
+	return _qr
+
+
+func _chart_says_q56() -> Dictionary:
 	if world == null or session == null:
 		return {}
 	var sites := _build_orchestrator_sites()
@@ -1654,6 +2042,12 @@ func _chart_says() -> Dictionary:
 
 ## The map page draws the ground he walks, himself on it, the goal and his pin (ui/map/chart_source.gd).
 func _bind_chart(page: MapScreen) -> void:
+	var _qt := ValleyLife.QB()
+	_bind_chart_q56(page)
+	ValleyLife.QE("living_valley._bind_chart", _qt)
+
+
+func _bind_chart_q56(page: MapScreen) -> void:
 	page.set_chart_source(func(sites: Array) -> Dictionary: return ChartSource.read(self, local_slot, sites) if world != null and session != null else {})
 	if not page.has_meta(&"chart_bound"):
 		page.set_meta(&"chart_bound", true)
@@ -1668,6 +2062,13 @@ func _bind_chart(page: MapScreen) -> void:
 ## Region on (PLACES.md): the local slot's map pins (world x, z in metres, as SettlementReasons lays them) and where
 ## its pinned quest leads now, on the map's 0..1 chart (the frame `_build_orchestrator_sites` uses).
 func _map_world_pins() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _map_world_pins_q56()
+	ValleyLife.QE("living_valley._map_world_pins", _qt)
+	return _qr
+
+
+func _map_world_pins_q56() -> Array:
 	var out: Array = []
 	if session == null:
 		return out
@@ -1688,11 +2089,24 @@ func _map_world_pins() -> Array:
 
 ## The map page's "Travel here": the wayfarers' waystone's trip (its hours, its road, the town at its end), or why not.
 func _on_map_travel(slot: int, site_id: int, _site: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _on_map_travel_q56(slot, site_id, _site)
+	ValleyLife.QE("living_valley._on_map_travel", _qt)
+	return _qr
+
+
+func _on_map_travel_q56(slot: int, site_id: int, _site: Dictionary) -> Dictionary:
 	return ValleyRoadTravel.of(self).trip_to(slot, site_id)
 
 
 ## Sets the player down at a hamlet of the roster, no hours spent (tests and tools), behind the card while it is built.
 func _on_map_travel_requested(target_site_id: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_map_travel_requested_q56(target_site_id)
+	ValleyLife.QE("living_valley._on_map_travel_requested", _qt)
+
+
+func _on_map_travel_requested_q56(target_site_id: int) -> void:
 	if session == null:
 		return
 	var idx := hamlet_index_for(target_site_id)
@@ -1722,6 +2136,12 @@ var on_the_road := false
 
 ## Runs `job`, which builds the valley anew, behind the launcher's loading card. Without a launcher (tests, tools) at once.
 func _behind_card(title: String, line: String, place: String, job: Callable) -> void:
+	var _qt := ValleyLife.QB()
+	_behind_card_q56(title, line, place, job)
+	ValleyLife.QE("living_valley._behind_card", _qt)
+
+
+func _behind_card_q56(title: String, line: String, place: String, job: Callable) -> void:
 	if on_the_road:
 		return
 	var launcher := FlagonDoor.launcher_of(self)
@@ -1737,17 +2157,36 @@ func _behind_card(title: String, line: String, place: String, job: Callable) -> 
 
 
 func _road_job(job: Callable) -> void:
+	var _qt := ValleyLife.QB()
+	_road_job_q56(job)
+	ValleyLife.QE("living_valley._road_job", _qt)
+
+
+func _road_job_q56(job: Callable) -> void:
 	job.call()
 	sync_modal_input_state()              # his body and his controls are new ones
 
 
 func _road_done() -> void:
+	var _qt := ValleyLife.QB()
+	_road_done_q56()
+	ValleyLife.QE("living_valley._road_done", _qt)
+
+
+func _road_done_q56() -> void:
 	on_the_road = false
 	sync_modal_input_state()
 
 
 ## "Half a day on foot, and Draidor at the end of it."
 func _road_words(idx: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _road_words_q56(idx)
+	ValleyLife.QE("living_valley._road_words", _qt)
+	return _qr
+
+
+func _road_words_q56(idx: int) -> String:
 	var hs: Array[Dictionary] = session.valley_map.hamlets
 	var here: Dictionary = hs[clampi(_hamlet_idx, 0, hs.size() - 1)]
 	var far := (here["pos_m"] as Vector2).distance_to(hs[idx]["pos_m"] as Vector2)
@@ -1756,6 +2195,12 @@ func _road_words(idx: int) -> String:
 
 
 func _run_boot_check() -> void:
+	var _qt := ValleyLife.QB()
+	_run_boot_check_q56()
+	ValleyLife.QE("living_valley._run_boot_check", _qt)
+
+
+func _run_boot_check_q56() -> void:
 	var ch: Object = ClassDB.instantiate(&"Chronicle")
 	var v: Object = ch.call(&"view") if ch != null else null
 	var vw := VoxelWorld.new()
@@ -1778,6 +2223,13 @@ func _run_boot_check() -> void:
 
 
 func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _resolve_valley_surface_q56(actor, at)
+	ValleyLife.QE("living_valley._resolve_valley_surface", _qt)
+	return _qr
+
+
+func _resolve_valley_surface_q56(actor: RigActor, at: Vector3) -> int:
 	if actor != null and actor.in_water:
 		return VoxelPalette.Surface.SEEP
 	if _in_dungeon:
@@ -1796,6 +2248,12 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 
 
 func _spawn_local_player() -> void:
+	var _qt := ValleyLife.QB()
+	_spawn_local_player_q56()
+	ValleyLife.QE("living_valley._spawn_local_player", _qt)
+
+
+func _spawn_local_player_q56() -> void:
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.queue_free()
 	if player_actor != null and is_instance_valid(player_actor):
@@ -1877,6 +2335,12 @@ func _spawn_local_player() -> void:
 
 ## Cloud T config: the hero just went down; draw what he wakes to from the journey's defeat rules.
 func _plan_defeat() -> void:
+	var _qt := ValleyLife.QB()
+	_plan_defeat_q56()
+	ValleyLife.QE("living_valley._plan_defeat", _qt)
+
+
+func _plan_defeat_q56() -> void:
 	if player_actor == null:
 		return
 	_defeat_seq += 1
@@ -1895,6 +2359,12 @@ func _plan_defeat() -> void:
 var _in_save := false                    # a save is being taken: what the fall brings asks for none of its own
 
 func _settle_in_save() -> void:
+	var _qt := ValleyLife.QB()
+	_settle_in_save_q56()
+	ValleyLife.QE("living_valley._settle_in_save", _qt)
+
+
+func _settle_in_save_q56() -> void:
 	_in_save = true
 	settle_fall()
 	_in_save = false
@@ -1903,6 +2373,13 @@ func _settle_in_save() -> void:
 ## Cloud X: whoever saves or leaves while the hero lies there takes the fall with him. The save used to hold a man beaten
 ## and unpaid: loaded, he stood up where he had fallen. True when there was a fall to settle.
 func settle_fall() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = settle_fall_q56()
+	ValleyLife.QE("living_valley.settle_fall", _qt)
+	return _qr
+
+
+func settle_fall_q56() -> bool:
 	if session != null and session.game_session != null and session.game_session.before_save == _settle_in_save:
 		session.game_session.before_save = Callable()
 	if _downed_t < 0.0 and player_actor != null and is_instance_valid(player_actor) and player_actor.is_down():
@@ -1918,6 +2395,12 @@ func settle_fall() -> bool:
 ## Cloud T config: the down is over; carry out the plan (purse, clock, wound) and say what happened. The plan's hours
 ## pass on the sky too (lane N time), behind the loading card: he stays down (_downed_t) until `_rise_from_defeat`.
 func _wake_from_defeat() -> void:
+	var _qt := ValleyLife.QB()
+	_wake_from_defeat_q56()
+	ValleyLife.QE("living_valley._wake_from_defeat", _qt)
+
+
+func _wake_from_defeat_q56() -> void:
 	if ValleyPassage.is_running(self):
 		return                                 # one defeat, one consequence
 	if defeat_plan.is_empty():
@@ -1942,6 +2425,12 @@ func _wake_from_defeat() -> void:
 ## An Ironman journey's hero was struck down in a place that is no part of the valley (the Sunken Vault): he is brought here
 ## to what that means (ValleyJourneysEnd).
 func fell_elsewhere(victor: StringName, where: String) -> void:
+	var _qt := ValleyLife.QB()
+	fell_elsewhere_q56(victor, where)
+	ValleyLife.QE("living_valley.fell_elsewhere", _qt)
+
+
+func fell_elsewhere_q56(victor: StringName, where: String) -> void:
 	if player_actor == null or _downed_t >= 0.0:
 		return
 	player_actor._down()
@@ -1954,6 +2443,12 @@ func fell_elsewhere(victor: StringName, where: String) -> void:
 ## The dead leave the road (ValleyJourneysEnd): out from below, whoever fought him back at his post, then `heir` puts the
 ## next of the family on their feet at home.
 func rise_from_death(heir: Callable) -> void:
+	var _qt := ValleyLife.QB()
+	rise_from_death_q56(heir)
+	ValleyLife.QE("living_valley.rise_from_death", _qt)
+
+
+func rise_from_death_q56(heir: Callable) -> void:
 	_downed_t = -1.0
 	defeat_plan = {}
 	_foes_stand_down()
@@ -1967,6 +2462,12 @@ func rise_from_death(heir: Callable) -> void:
 ## Whoever felled him lets him be: below ground each goes back to its post (the dead stay dead, what he opened stays open),
 ## in the open the camp, the pack and a lair's beasts walk home.
 func _foes_stand_down() -> void:
+	var _qt := ValleyLife.QB()
+	_foes_stand_down_q56()
+	ValleyLife.QE("living_valley._foes_stand_down", _qt)
+
+
+func _foes_stand_down_q56() -> void:
 	var df := _dungeon_foes()
 	if df == null:
 		df = _wild_foes()
@@ -1977,6 +2478,12 @@ func _foes_stand_down() -> void:
 
 
 func _rise_from_defeat(plan: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_rise_from_defeat_q56(plan)
+	ValleyLife.QE("living_valley._rise_from_defeat", _qt)
+
+
+func _rise_from_defeat_q56(plan: Dictionary) -> void:
 	_foes_stand_down()                     # while he is still among them: they are asked for by where he stands
 	_downed_t = -1.0
 	_hud_last_sig = ""
@@ -2009,6 +2516,12 @@ const DEFEAT_WAKE_GRACE_S := 8.0
 
 
 func _wake_clear_of_foes() -> void:
+	var _qt := ValleyLife.QB()
+	_wake_clear_of_foes_q56()
+	ValleyLife.QE("living_valley._wake_clear_of_foes", _qt)
+
+
+func _wake_clear_of_foes_q56() -> void:
 	if player_actor == null or world == null:
 		return
 	var woke := "where_fell"
@@ -2067,6 +2580,12 @@ func _wake_clear_of_foes() -> void:
 
 ## The view he chose by the key is his Camera View setting from then on: quit and Continue, and a quick load, open in it (QA, V189).
 func _keep_view(view: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	_keep_view_q56(view)
+	ValleyLife.QE("living_valley._keep_view", _qt)
+
+
+func _keep_view_q56(view: StringName) -> void:
 	if prefs_store == null:
 		return
 	prefs_store.set_pref(local_slot, "camera.perspective", "first_person" if view == &"fp" else "third_person")
@@ -2075,6 +2594,13 @@ func _keep_view(view: StringName) -> void:
 
 ## The player's `camera.perspective` pref: third person by default, first person when he chose it.
 func _starting_view() -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = _starting_view_q56()
+	ValleyLife.QE("living_valley._starting_view", _qt)
+	return _qr
+
+
+func _starting_view_q56() -> StringName:
 	if prefs_store != null and prefs_store.has_pref("camera.perspective") \
 			and String(prefs_store.get_pref(local_slot, "camera.perspective")) == "first_person":
 		return &"fp"
@@ -2083,10 +2609,24 @@ func _starting_view() -> StringName:
 
 ## Whose fight opens the crowns before the lens (ValleyWorld._clear_fight).
 func _fighting_controller() -> PlayerController:
+	var _qt := ValleyLife.QB()
+	var _qr: PlayerController = _fighting_controller_q56()
+	ValleyLife.QE("living_valley._fighting_controller", _qt)
+	return _qr
+
+
+func _fighting_controller_q56() -> PlayerController:
 	return player_ctrl if is_instance_valid(player_ctrl) else null
 
 
 func _lock_on_candidates(p_slot: int = 0) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _lock_on_candidates_q56(p_slot)
+	ValleyLife.QE("living_valley._lock_on_candidates", _qt)
+	return _qr
+
+
+func _lock_on_candidates_q56(p_slot: int = 0) -> Array:
 	if _in_dungeon:
 		var df := _dungeon_foes()
 		return df.get_lock_on_candidates(p_slot) if df != null else []
@@ -2101,6 +2641,13 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 
 ## WS8: the barrow's occupants while the player is inside the dungeon, else null.
 func _dungeon_foes() -> DungeonBestiary:
+	var _qt := ValleyLife.QB()
+	var _qr: DungeonBestiary = _dungeon_foes_q56()
+	ValleyLife.QE("living_valley._dungeon_foes", _qt)
+	return _qr
+
+
+func _dungeon_foes_q56() -> DungeonBestiary:
 	if not _in_dungeon or world == null or player_actor == null:
 		return null
 	return world.bestiary_at(player_actor.global_position)   # a site level's own occupants in its slot, else the barrow's
@@ -2108,6 +2655,13 @@ func _dungeon_foes() -> DungeonBestiary:
 
 ## The monsters' lair of the open country the player has to do with (WildMonsters), or null.
 func _wild_foes() -> WildBestiary:
+	var _qt := ValleyLife.QB()
+	var _qr: WildBestiary = _wild_foes_q56()
+	ValleyLife.QE("living_valley._wild_foes", _qt)
+	return _qr
+
+
+func _wild_foes_q56() -> WildBestiary:
 	if _in_dungeon or world == null or player_actor == null or world.wild_monsters == null or not is_instance_valid(world.wild_monsters):
 		return null
 	return world.wild_monsters.foes_at(player_actor.global_position)
@@ -2116,6 +2670,13 @@ func _wild_foes() -> WildBestiary:
 ## WS8: what the player's blows resolve against: the barrow's occupants inside the dungeon, the valley's
 ## encounters outside. Both answer get_lock_on_candidates and apply_player_melee_hit the same way.
 func _melee_foes() -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = _melee_foes_q56()
+	ValleyLife.QE("living_valley._melee_foes", _qt)
+	return _qr
+
+
+func _melee_foes_q56() -> Variant:
 	if _in_dungeon:
 		return _dungeon_foes()
 	var ce_ok := combat_encounters != null and is_instance_valid(combat_encounters)
@@ -2128,6 +2689,12 @@ func _melee_foes() -> Variant:
 ## WS8: one combat frame inside the dungeon (the valley's frame is in _tick_live_combat). The occupants' blows land
 ## through RigActor.receive_hit, as the bandits' do; their hits and the hero's report to the same HUD handlers.
 func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_dungeon_foes_q56(dt, frozen)
+	ValleyLife.QE("living_valley._tick_dungeon_foes", _qt)
+
+
+func _tick_dungeon_foes_q56(dt: float, frozen: bool) -> void:
 	var df := _dungeon_foes()
 	if df != null:
 		_tick_foes(df, dt, frozen)
@@ -2135,6 +2702,12 @@ func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 
 ## One combat frame of one set of occupants: a dungeon's, or a lair's in the open country.
 func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_foes_q56(df, dt, frozen)
+	ValleyLife.QE("living_valley._tick_foes", _qt)
+
+
+func _tick_foes_q56(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 	if not df.combat_hit.is_connected(_on_combat_hit):
 		df.combat_hit.connect(_on_combat_hit)
 		df.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
@@ -2162,6 +2735,12 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 
 ## A spider moves on its web above him: he hears it from where it hangs, and a caption says it.
 func _on_foe_stirring(id: String, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_on_foe_stirring_q56(id, at)
+	ValleyLife.QE("living_valley._on_foe_stirring", _qt)
+
+
+func _on_foe_stirring_q56(id: String, at: Vector3) -> void:
 	var df := _dungeon_foes()
 	if df == null or ai_director == null or ai_director.voices == null:
 		return
@@ -2172,6 +2751,12 @@ func _on_foe_stirring(id: String, at: Vector3) -> void:
 
 
 func _bind_lock_on_and_aim_hud() -> void:
+	var _qt := ValleyLife.QB()
+	_bind_lock_on_and_aim_hud_q56()
+	ValleyLife.QE("living_valley._bind_lock_on_and_aim_hud", _qt)
+
+
+func _bind_lock_on_and_aim_hud_q56() -> void:
 	if player_ctrl != null and player_ctrl.lock != null:
 		player_ctrl.lock.add_provider(Callable(self, &"_lock_on_candidates"))
 	if aim_hud == null or not is_instance_valid(aim_hud):
@@ -2188,6 +2773,12 @@ func _bind_lock_on_and_aim_hud() -> void:
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q56(dt)
+	ValleyLife.QE("living_valley._process", _qt)
+
+
+func _process_q56(dt: float) -> void:
 	if not _ready_done or session == null or world == null:
 		return
 	_unsaved_s += dt
@@ -2290,6 +2881,12 @@ func _process(dt: float) -> void:
 
 
 func toggle_camera_view() -> void:
+	var _qt := ValleyLife.QB()
+	toggle_camera_view_q56()
+	ValleyLife.QE("living_valley.toggle_camera_view", _qt)
+
+
+func toggle_camera_view_q56() -> void:
 	if player_ctrl != null:
 		player_ctrl.toggle_view()
 	if hud != null:
@@ -2299,6 +2896,13 @@ func toggle_camera_view() -> void:
 # ================================================================== Modal & Mutual Suppression Sync
 
 func _is_any_modal_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_any_modal_open_q56()
+	ValleyLife.QE("living_valley._is_any_modal_open", _qt)
+	return _qr
+
+
+func _is_any_modal_open_q56() -> bool:
 	var p_open := pause_menu != null and pause_menu.visible
 	var h_open := hud != null and hud.is_any_overlay_open()
 	var s_open := activity_stations != null and is_instance_valid(activity_stations) and activity_stations.is_modal_open()
@@ -2312,6 +2916,13 @@ func _is_any_modal_open() -> bool:
 ## the road's question. The pause menu asks this before it opens, so it never comes up over them, whatever the order
 ## of the nodes in the tree.
 func back_is_taken() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = back_is_taken_q56()
+	ValleyLife.QE("living_valley.back_is_taken", _qt)
+	return _qr
+
+
+func back_is_taken_q56() -> bool:
 	return is_road_encounter_open() or is_wilderness_site_open() or _exchange_open() or ValleyOrientation.is_asking(self) or ValleyAnvil.is_on(self) \
 		or (activity_stations != null and is_instance_valid(activity_stations) and activity_stations.is_modal_open()) \
 		or (pillar_hub != null and is_instance_valid(pillar_hub) and pillar_hub.is_card_open()) \
@@ -2323,6 +2934,13 @@ func back_is_taken() -> bool:
 ## blow already in the air passes through (ValleyCombatEncounters row "held"; a lair's beasts take him as untouchable).
 ## So too under the loading card (a load, an arrival), until his ground is live: a caster began his spell at him meanwhile.
 func card_hold() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = card_hold_q56()
+	ValleyLife.QE("living_valley.card_hold", _qt)
+	return _qr
+
+
+func card_hold_q56() -> bool:
 	return (world != null and is_instance_valid(world) and player_actor != null and world.is_held(player_actor)) \
 		or (hud_orchestrator != null and (hud_orchestrator.is_interaction_card_open() or hud_orchestrator.is_dialogue_open())) \
 		or is_road_encounter_open() or is_wilderness_site_open() or ValleyOrientation.is_asking(self) or ValleyAnvil.is_on(self)
@@ -2330,10 +2948,23 @@ func card_hold() -> bool:
 
 ## Items lane: a body, a chest or a keeper's boards are open.
 func _exchange_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _exchange_open_q56()
+	ValleyLife.QE("living_valley._exchange_open", _qt)
+	return _qr
+
+
+func _exchange_open_q56() -> bool:
 	return valley_gear != null and is_instance_valid(valley_gear) and valley_gear.is_exchange_open()
 
 
 func sync_modal_input_state(recapture_mouse := true) -> void:
+	var _qt := ValleyLife.QB()
+	sync_modal_input_state_q56(recapture_mouse)
+	ValleyLife.QE("living_valley.sync_modal_input_state", _qt)
+
+
+func sync_modal_input_state_q56(recapture_mouse := true) -> void:
 	var pause_open := pause_menu != null and pause_menu.visible
 	var valley_overlay_open := hud != null and hud.is_any_overlay_open()
 	var station_open := activity_stations != null and is_instance_valid(activity_stations) and activity_stations.is_modal_open()
@@ -2401,21 +3032,45 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 
 
 func _close_activity_station_if_open() -> void:
+	var _qt := ValleyLife.QB()
+	_close_activity_station_if_open_q56()
+	ValleyLife.QE("living_valley._close_activity_station_if_open", _qt)
+
+
+func _close_activity_station_if_open_q56() -> void:
 	if activity_stations != null and is_instance_valid(activity_stations) and activity_stations.is_modal_open():
 		activity_stations.close_station(false)
 
 
 func _close_road_encounter_if_open() -> void:
+	var _qt := ValleyLife.QB()
+	_close_road_encounter_if_open_q56()
+	ValleyLife.QE("living_valley._close_road_encounter_if_open", _qt)
+
+
+func _close_road_encounter_if_open_q56() -> void:
 	if road_encounters != null and is_instance_valid(road_encounters) and road_encounters.is_modal_open():
 		road_encounters.close_encounter(false)
 
 
 func _close_wilderness_site_if_open() -> void:
+	var _qt := ValleyLife.QB()
+	_close_wilderness_site_if_open_q56()
+	ValleyLife.QE("living_valley._close_wilderness_site_if_open", _qt)
+
+
+func _close_wilderness_site_if_open_q56() -> void:
 	if wilderness_sites != null and is_instance_valid(wilderness_sites) and wilderness_sites.is_modal_open():
 		wilderness_sites.close_site(false)
 
 
 func _on_pause_menu_visibility_changed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_pause_menu_visibility_changed_q56()
+	ValleyLife.QE("living_valley._on_pause_menu_visibility_changed", _qt)
+
+
+func _on_pause_menu_visibility_changed_q56() -> void:
 	if pause_menu != null and pause_menu.visible:
 		_close_activity_station_if_open()
 		_close_road_encounter_if_open()
@@ -2424,6 +3079,12 @@ func _on_pause_menu_visibility_changed() -> void:
 
 
 func _on_activity_station_opened(slot_id: int, _station_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_activity_station_opened_q56(slot_id, _station_id)
+	ValleyLife.QE("living_valley._on_activity_station_opened", _qt)
+
+
+func _on_activity_station_opened_q56(slot_id: int, _station_id: String) -> void:
 	if slot_id != local_slot:
 		return
 	_close_road_encounter_if_open()
@@ -2442,18 +3103,36 @@ func _on_activity_station_opened(slot_id: int, _station_id: String) -> void:
 
 
 func _on_activity_station_closed(slot_id: int, _station_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_activity_station_closed_q56(slot_id, _station_id)
+	ValleyLife.QE("living_valley._on_activity_station_closed", _qt)
+
+
+func _on_activity_station_closed_q56(slot_id: int, _station_id: String) -> void:
 	if slot_id != local_slot:
 		return
 	sync_modal_input_state(true)
 
 
 func _on_activity_station_action(_slot_id: int, _station_id: String, _action_id: String, receipt: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_activity_station_action_q56(_slot_id, _station_id, _action_id, receipt)
+	ValleyLife.QE("living_valley._on_activity_station_action", _qt)
+
+
+func _on_activity_station_action_q56(_slot_id: int, _station_id: String, _action_id: String, receipt: Dictionary) -> void:
 	last_station_receipt = receipt.duplicate(true)
 	if hud != null and bool(receipt.get("ok", false)):
 		hud.show_toast(String(receipt.get("notice_line", ScreenWords.w("valley.living.you_finish_your_work_there"))))
 
 
 func _on_road_encounter_opened(slot_id: int, _encounter_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_road_encounter_opened_q56(slot_id, _encounter_id)
+	ValleyLife.QE("living_valley._on_road_encounter_opened", _qt)
+
+
+func _on_road_encounter_opened_q56(slot_id: int, _encounter_id: String) -> void:
 	if slot_id != local_slot:
 		return
 	_close_activity_station_if_open()
@@ -2472,18 +3151,36 @@ func _on_road_encounter_opened(slot_id: int, _encounter_id: String) -> void:
 
 
 func _on_road_encounter_closed(slot_id: int, _encounter_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_road_encounter_closed_q56(slot_id, _encounter_id)
+	ValleyLife.QE("living_valley._on_road_encounter_closed", _qt)
+
+
+func _on_road_encounter_closed_q56(slot_id: int, _encounter_id: String) -> void:
 	if slot_id != local_slot:
 		return
 	sync_modal_input_state(true)
 
 
 func _on_road_encounter_action(_slot_id: int, _encounter_id: String, _action_id: String, receipt: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_road_encounter_action_q56(_slot_id, _encounter_id, _action_id, receipt)
+	ValleyLife.QE("living_valley._on_road_encounter_action", _qt)
+
+
+func _on_road_encounter_action_q56(_slot_id: int, _encounter_id: String, _action_id: String, receipt: Dictionary) -> void:
 	last_encounter_receipt = receipt.duplicate(true)
 	if hud != null and bool(receipt.get("ok", false)):
 		hud.show_toast(String(receipt.get("notice_line", ScreenWords.w("valley.living.you_part_ways_on_the_road"))))
 
 
 func _on_wilderness_site_opened(slot_id: int, _site_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_wilderness_site_opened_q56(slot_id, _site_id)
+	ValleyLife.QE("living_valley._on_wilderness_site_opened", _qt)
+
+
+func _on_wilderness_site_opened_q56(slot_id: int, _site_id: String) -> void:
 	if slot_id != local_slot:
 		return
 	_close_activity_station_if_open()
@@ -2502,18 +3199,36 @@ func _on_wilderness_site_opened(slot_id: int, _site_id: String) -> void:
 
 
 func _on_wilderness_site_closed(slot_id: int, _site_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_wilderness_site_closed_q56(slot_id, _site_id)
+	ValleyLife.QE("living_valley._on_wilderness_site_closed", _qt)
+
+
+func _on_wilderness_site_closed_q56(slot_id: int, _site_id: String) -> void:
 	if slot_id != local_slot:
 		return
 	sync_modal_input_state(true)
 
 
 func _on_wilderness_site_action(_slot_id: int, _site_id: String, _action_id: String, receipt: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_wilderness_site_action_q56(_slot_id, _site_id, _action_id, receipt)
+	ValleyLife.QE("living_valley._on_wilderness_site_action", _qt)
+
+
+func _on_wilderness_site_action_q56(_slot_id: int, _site_id: String, _action_id: String, receipt: Dictionary) -> void:
 	last_wilderness_receipt = receipt.duplicate(true)
 	if hud != null and bool(receipt.get("ok", false)):
 		hud.show_toast(String(receipt.get("notice_line", ScreenWords.w("valley.living.you_leave_the_place_behind"))))
 
 
 func _on_orchestrator_modal_state_changed(sl: int, _state: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_orchestrator_modal_state_changed_q56(sl, _state)
+	ValleyLife.QE("living_valley._on_orchestrator_modal_state_changed", _qt)
+
+
+func _on_orchestrator_modal_state_changed_q56(sl: int, _state: Dictionary) -> void:
 	if sl != local_slot:
 		return
 	if hud_orchestrator != null and (
@@ -2530,6 +3245,12 @@ func _on_orchestrator_modal_state_changed(sl: int, _state: Dictionary) -> void:
 
 
 func _on_orchestrator_photo_mode_toggled(sl: int, active_now: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_on_orchestrator_photo_mode_toggled_q56(sl, active_now)
+	ValleyLife.QE("living_valley._on_orchestrator_photo_mode_toggled", _qt)
+
+
+func _on_orchestrator_photo_mode_toggled_q56(sl: int, active_now: bool) -> void:
 	if sl != local_slot:
 		return
 	if active_now:
@@ -2542,6 +3263,13 @@ func _on_orchestrator_photo_mode_toggled(sl: int, active_now: bool) -> void:
 
 
 func action_toggle_photo_mode(force_open: Variant = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_toggle_photo_mode_q56(force_open)
+	ValleyLife.QE("living_valley.action_toggle_photo_mode", _qt)
+	return _qr
+
+
+func action_toggle_photo_mode_q56(force_open: Variant = null) -> Dictionary:
 	if hud_orchestrator == null:
 		return {"ok": false, "error": "hud_orchestrator unavailable"}
 	if hud != null and hud.is_any_overlay_open():
@@ -2559,17 +3287,36 @@ func action_toggle_photo_mode(force_open: Variant = null) -> Dictionary:
 
 
 func _on_season_almanac_toggled(sl: int, open: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_on_season_almanac_toggled_q56(sl, open)
+	ValleyLife.QE("living_valley._on_season_almanac_toggled", _qt)
+
+
+func _on_season_almanac_toggled_q56(sl: int, open: bool) -> void:
 	if sl == local_slot and hud != null:
 		hud.set_almanac_open(open)
 
 
 func _on_orchestrator_suppression_changed(sl: int, _suppressed: bool, _reasons: Array[StringName]) -> void:
+	var _qt := ValleyLife.QB()
+	_on_orchestrator_suppression_changed_q56(sl, _suppressed, _reasons)
+	ValleyLife.QE("living_valley._on_orchestrator_suppression_changed", _qt)
+
+
+func _on_orchestrator_suppression_changed_q56(sl: int, _suppressed: bool, _reasons: Array[StringName]) -> void:
 	if sl != local_slot:
 		return
 	sync_modal_input_state(true)
 
 
 func action_open_realm_hub(screen_id: StringName = &"journal") -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = action_open_realm_hub_q56(screen_id)
+	ValleyLife.QE("living_valley.action_open_realm_hub", _qt)
+	return _qr
+
+
+func action_open_realm_hub_q56(screen_id: StringName = &"journal") -> bool:
 	if hud != null and hud.is_any_overlay_open():
 		hud.close_all_overlays()
 	_close_activity_station_if_open()
@@ -2583,6 +3330,13 @@ func action_open_realm_hub(screen_id: StringName = &"journal") -> bool:
 
 
 func action_open_codex(chapter_id: String = "", skin_id: String = "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_open_codex_q56(chapter_id, skin_id)
+	ValleyLife.QE("living_valley.action_open_codex", _qt)
+	return _qr
+
+
+func action_open_codex_q56(chapter_id: String = "", skin_id: String = "") -> Dictionary:
 	if hud != null and hud.is_any_overlay_open():
 		hud.close_all_overlays()
 	_close_activity_station_if_open()
@@ -2596,6 +3350,13 @@ func action_open_codex(chapter_id: String = "", skin_id: String = "") -> Diction
 
 
 func action_close_codex() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_close_codex_q56()
+	ValleyLife.QE("living_valley.action_close_codex", _qt)
+	return _qr
+
+
+func action_close_codex_q56() -> Dictionary:
 	if hud_orchestrator == null:
 		return {"ok": false, "error": "hud_orchestrator unavailable"}
 	var res := hud_orchestrator.close_codex()
@@ -2604,6 +3365,13 @@ func action_close_codex() -> Dictionary:
 
 
 func action_open_notice_board(contract_id: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_open_notice_board_q56(contract_id)
+	ValleyLife.QE("living_valley.action_open_notice_board", _qt)
+	return _qr
+
+
+func action_open_notice_board_q56(contract_id: int = 0) -> Dictionary:
 	if hud != null and hud.is_any_overlay_open():
 		hud.close_all_overlays()
 	_close_activity_station_if_open()
@@ -2617,6 +3385,13 @@ func action_open_notice_board(contract_id: int = 0) -> Dictionary:
 
 
 func action_close_notice_board() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_close_notice_board_q56()
+	ValleyLife.QE("living_valley.action_close_notice_board", _qt)
+	return _qr
+
+
+func action_close_notice_board_q56() -> Dictionary:
 	if hud_orchestrator == null:
 		return {"ok": false, "error": "hud_orchestrator unavailable"}
 	var res := hud_orchestrator.close_notice_board()
@@ -2625,6 +3400,13 @@ func action_close_notice_board() -> Dictionary:
 
 
 func action_open_atlas() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_open_atlas_q56()
+	ValleyLife.QE("living_valley.action_open_atlas", _qt)
+	return _qr
+
+
+func action_open_atlas_q56() -> Dictionary:
 	if hud != null and hud.is_any_overlay_open():
 		hud.close_all_overlays()
 	_close_activity_station_if_open()
@@ -2638,6 +3420,13 @@ func action_open_atlas() -> Dictionary:
 
 
 func action_close_atlas() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_close_atlas_q56()
+	ValleyLife.QE("living_valley.action_close_atlas", _qt)
+	return _qr
+
+
+func action_close_atlas_q56() -> Dictionary:
 	if hud_orchestrator == null:
 		return {"ok": false, "error": "hud_orchestrator unavailable"}
 	var res := hud_orchestrator.close_atlas()
@@ -2646,6 +3435,13 @@ func action_close_atlas() -> Dictionary:
 
 
 func action_toggle_atlas() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_toggle_atlas_q56()
+	ValleyLife.QE("living_valley.action_toggle_atlas", _qt)
+	return _qr
+
+
+func action_toggle_atlas_q56() -> Dictionary:
 	if hud_orchestrator == null:
 		return {"ok": false, "error": "hud_orchestrator unavailable"}
 	if hud_orchestrator.is_atlas_open():
@@ -2654,12 +3450,25 @@ func action_toggle_atlas() -> Dictionary:
 
 
 func action_survey_here(gx: int = -1, gz: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_survey_here_q56(gx, gz)
+	ValleyLife.QE("living_valley.action_survey_here", _qt)
+	return _qr
+
+
+func action_survey_here_q56(gx: int = -1, gz: int = -1) -> Dictionary:
 	if hud_orchestrator == null:
 		return {"ok": false, "error": "hud_orchestrator unavailable"}
 	return hud_orchestrator.survey_area_for_slot(gx, gz)
 
 
 func action_toggle_book() -> void:
+	var _qt := ValleyLife.QB()
+	action_toggle_book_q56()
+	ValleyLife.QE("living_valley.action_toggle_book", _qt)
+
+
+func action_toggle_book_q56() -> void:
 	if hud == null:
 		return
 	_close_activity_station_if_open()
@@ -2676,6 +3485,12 @@ func action_toggle_book() -> void:
 
 
 func action_toggle_worldline() -> void:
+	var _qt := ValleyLife.QB()
+	action_toggle_worldline_q56()
+	ValleyLife.QE("living_valley.action_toggle_worldline", _qt)
+
+
+func action_toggle_worldline_q56() -> void:
 	if hud == null:
 		return
 	_close_activity_station_if_open()
@@ -2693,6 +3508,12 @@ func action_toggle_worldline() -> void:
 
 ## The player's Worldline (WS4): deeds and what the live Chronicle traced back to them.
 func action_toggle_worldline_ledger() -> void:
+	var _qt := ValleyLife.QB()
+	action_toggle_worldline_ledger_q56()
+	ValleyLife.QE("living_valley.action_toggle_worldline_ledger", _qt)
+
+
+func action_toggle_worldline_ledger_q56() -> void:
 	if hud == null:
 		return
 	_close_activity_station_if_open()
@@ -2710,6 +3531,12 @@ func action_toggle_worldline_ledger() -> void:
 
 ## The Realm Ledger (game/ui/ledger/): every panel model's page for this slot, its verbs over the CommandBus.
 func action_toggle_realm_ledger(page_id: StringName = &"") -> void:
+	var _qt := ValleyLife.QB()
+	action_toggle_realm_ledger_q56(page_id)
+	ValleyLife.QE("living_valley.action_toggle_realm_ledger", _qt)
+
+
+func action_toggle_realm_ledger_q56(page_id: StringName = &"") -> void:
 	if hud == null:
 		return
 	_close_activity_station_if_open()
@@ -2728,6 +3555,12 @@ func action_toggle_realm_ledger(page_id: StringName = &"") -> void:
 
 
 func action_toggle_map() -> void:
+	var _qt := ValleyLife.QB()
+	action_toggle_map_q56()
+	ValleyLife.QE("living_valley.action_toggle_map", _qt)
+
+
+func action_toggle_map_q56() -> void:
 	if hud == null:
 		return
 	_close_activity_station_if_open()
@@ -2746,6 +3579,12 @@ func action_toggle_map() -> void:
 # ================================================================== Gameplay Actions & Autosave
 
 func _on_autosave_completed(result: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_autosave_completed_q56(result)
+	ValleyLife.QE("living_valley._on_autosave_completed", _qt)
+
+
+func _on_autosave_completed_q56(result: Dictionary) -> void:
 	last_autosave_result = result.duplicate(false)
 	_unsaved_s = maxf(0.0, _unsaved_s - _unsaved_when_taken)
 	_unsaved_when_taken = 0.0
@@ -2759,6 +3598,13 @@ var _rest_at := Vector3.INF
 var _rest_since := 0.0
 
 func _save_may_wait() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _save_may_wait_q56()
+	ValleyLife.QE("living_valley._save_may_wait", _qt)
+	return _qr
+
+
+func _save_may_wait_q56() -> bool:
 	if not autosave_behind_play or player_actor == null or not is_instance_valid(player_actor):
 		return false
 	var asked := autosave_manager.pending_info()
@@ -2772,6 +3618,13 @@ func _save_may_wait() -> bool:
 
 
 func request_valley_autosave(trigger: String, label: String = "", flush_now: bool = true, opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = request_valley_autosave_q56(trigger, label, flush_now, opts)
+	ValleyLife.QE("living_valley.request_valley_autosave", _qt)
+	return _qr
+
+
+func request_valley_autosave_q56(trigger: String, label: String = "", flush_now: bool = true, opts: Dictionary = {}) -> Dictionary:
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
 	var eff_label := label if label != "" else "%s (%s)" % [session.settlement_name(), trigger]
@@ -2790,6 +3643,13 @@ func request_valley_autosave(trigger: String, label: String = "", flush_now: boo
 
 
 func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = flush_valley_autosave_q56(label, opts)
+	ValleyLife.QE("living_valley.flush_valley_autosave", _qt)
+	return _qr
+
+
+func flush_valley_autosave_q56(label: String = "", opts: Dictionary = {}) -> Dictionary:
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
 	var fl_opts := opts.duplicate(true)
@@ -2804,12 +3664,26 @@ func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Diction
 
 
 func _flush_autosave(gs: GameSession, fl_opts: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _flush_autosave_q56(gs, fl_opts)
+	ValleyLife.QE("living_valley._flush_autosave", _qt)
+	return _qr
+
+
+func _flush_autosave_q56(gs: GameSession, fl_opts: Dictionary) -> Dictionary:
 	if autosave_manager.has_pending() and autosave_manager.poll():
 		_unsaved_when_taken = _unsaved_s
 	return autosave_manager.flush_pending(gs, fl_opts)
 
 
 func _poll_active_notice_bar(now_ms: int = -1) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _poll_active_notice_bar_q56(now_ms)
+	ValleyLife.QE("living_valley._poll_active_notice_bar", _qt)
+	return _qr
+
+
+func _poll_active_notice_bar_q56(now_ms: int = -1) -> int:
 	if hud_orchestrator != null and hud_orchestrator.notice_toast_bar != null:
 		return hud_orchestrator.notice_toast_bar.poll(now_ms)
 	if hud != null:
@@ -2818,6 +3692,12 @@ func _poll_active_notice_bar(now_ms: int = -1) -> int:
 
 
 func _show_active_arrival_digest(items: Array, settlement_name: String, settlement_culture: String) -> void:
+	var _qt := ValleyLife.QB()
+	_show_active_arrival_digest_q56(items, settlement_name, settlement_culture)
+	ValleyLife.QE("living_valley._show_active_arrival_digest", _qt)
+
+
+func _show_active_arrival_digest_q56(items: Array, settlement_name: String, settlement_culture: String) -> void:
 	if hud_orchestrator != null and hud_orchestrator.notice_toast_bar != null:
 		hud_orchestrator.notice_toast_bar.show_arrival_digest(items, settlement_name, settlement_culture)
 	elif hud != null:
@@ -2825,6 +3705,12 @@ func _show_active_arrival_digest(items: Array, settlement_name: String, settleme
 
 
 func action_perform_deed(deed_kind: String) -> void:
+	var _qt := ValleyLife.QB()
+	action_perform_deed_q56(deed_kind)
+	ValleyLife.QE("living_valley.action_perform_deed", _qt)
+
+
+func action_perform_deed_q56(deed_kind: String) -> void:
 	_last_deed = deed_kind
 	var res := session.perform_deed(local_slot, deed_kind, {advance_days = 3})
 	if bool(res.get("ok", false)):
@@ -2848,6 +3734,12 @@ func action_perform_deed(deed_kind: String) -> void:
 ## `restoring`: a load puts the player back where the save was made, on the other side of the barrow's door; the
 ## state changes as it does at the door, without the toast and without an autosave of the load itself.
 func action_toggle_dungeon(restoring := false) -> void:
+	var _qt := ValleyLife.QB()
+	action_toggle_dungeon_q56(restoring)
+	ValleyLife.QE("living_valley.action_toggle_dungeon", _qt)
+
+
+func action_toggle_dungeon_q56(restoring := false) -> void:
 	if player_actor == null or world == null:
 		return
 	_close_activity_station_if_open()
@@ -2930,6 +3822,12 @@ func _pages_and_music(mood: StringName, why: String) -> void:
 
 
 func _door_music(mood: StringName, why: String) -> void:
+	var _qt := ValleyLife.QB()
+	_door_music_q56(mood, why)
+	ValleyLife.QE("living_valley._door_music", _qt)
+
+
+func _door_music_q56(mood: StringName, why: String) -> void:
 	if hud_orchestrator != null:
 		hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
 		hud_orchestrator.set_music_mood(mood, 0.0 if is_automated_mode() else 1.2, why, false)
@@ -2939,6 +3837,13 @@ func _door_music(mood: StringName, why: String) -> void:
 
 ## The dungeon slot the local player is in when it stands as a site level (region on), else -1.
 func site_dungeon_slot_here() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = site_dungeon_slot_here_q56()
+	ValleyLife.QE("living_valley.site_dungeon_slot_here", _qt)
+	return _qr
+
+
+func site_dungeon_slot_here_q56() -> int:
 	if not _in_dungeon or player_actor == null or world == null or world.site_dungeons == null:
 		return -1
 	var slot := ValleyWorld.dungeon_slot_at(player_actor.global_position)
@@ -2947,6 +3852,13 @@ func site_dungeon_slot_here() -> int:
 
 ## The name of the place under ground the player is in: the site's own, else the barrow's.
 func dungeon_place_name() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = dungeon_place_name_q56()
+	ValleyLife.QE("living_valley.dungeon_place_name", _qt)
+	return _qr
+
+
+func dungeon_place_name_q56() -> String:
 	var slot := site_dungeon_slot_here()
 	var t := world.site_dungeons.title(slot) if slot >= 0 else ""
 	return t if t != "" else String(BarrowEnd.text()["name"])
@@ -2954,6 +3866,12 @@ func dungeon_place_name() -> String:
 
 ## Puts the light and air of the site level the player stands in into the atmosphere (none: the common underground).
 func apply_site_mood(relight := true) -> void:
+	var _qt := ValleyLife.QB()
+	apply_site_mood_q56(relight)
+	ValleyLife.QE("living_valley.apply_site_mood", _qt)
+
+
+func apply_site_mood_q56(relight := true) -> void:
 	var slot := site_dungeon_slot_here()
 	if hud != null:
 		hud.dungeon_name = dungeon_place_name() if _in_dungeon else ""
@@ -2988,6 +3906,12 @@ var _site_burn_t := 0.0
 
 ## Molten rock underfoot burns: twice a second, never the last breath.
 func _site_burn_tick(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_site_burn_tick_q56(slot)
+	ValleyLife.QE("living_valley._site_burn_tick", _qt)
+
+
+func _site_burn_tick_q56(slot: int) -> void:
 	_site_burn_t -= get_process_delta_time()
 	if _site_burn_t > 0.0 or player_actor.vitals == null or not world.site_dungeons.on_fire_floor(slot, player_actor.global_position):
 		return
@@ -3005,6 +3929,12 @@ var _ahead_t := 0.0
 
 
 func _dungeon_ahead_tick(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_dungeon_ahead_tick_q56(dt)
+	ValleyLife.QE("living_valley._dungeon_ahead_tick", _qt)
+
+
+func _dungeon_ahead_tick_q56(dt: float) -> void:
 	_ahead_t -= dt
 	if _ahead_t > 0.0 or world == null or world.region == null or player_actor == null:
 		return
@@ -3033,6 +3963,13 @@ func _dungeon_ahead_tick(dt: float) -> void:
 ## Springs the trap whose plate the player treads on: marked sprung for everyone over the bus, then its hurt, its look
 ## and its line. Returns the trap's kind, "" when none went off.
 func site_dungeon_trap_tick() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = site_dungeon_trap_tick_q56()
+	ValleyLife.QE("living_valley.site_dungeon_trap_tick", _qt)
+	return _qr
+
+
+func site_dungeon_trap_tick_q56() -> String:
 	var slot := site_dungeon_slot_here()
 	if slot < 0 or world.is_held(player_actor):
 		return ""
@@ -3067,6 +4004,13 @@ const WAY_OUT_WORDS := "valley.living.climb_back_up"
 
 ## The interact prompt under ground ("" when nothing is in reach: the key then does nothing). The way out is where he came in.
 func site_dungeon_prompt() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = site_dungeon_prompt_q56()
+	ValleyLife.QE("living_valley.site_dungeon_prompt", _qt)
+	return _qr
+
+
+func site_dungeon_prompt_q56() -> String:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:                    # the barrow is no roster site: its lord's things first (cloud DB), then its end and its way out
 		if not _in_dungeon or world == null or player_actor == null:
@@ -3083,6 +4027,13 @@ func site_dungeon_prompt() -> String:
 
 ## Where the key is the way up: at the foot of the way he came down, and nowhere else.
 func at_way_out(pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = at_way_out_q56(pos)
+	ValleyLife.QE("living_valley.at_way_out", _qt)
+	return _qr
+
+
+func at_way_out_q56(pos: Vector3) -> bool:
 	var slot := site_dungeon_slot_here()
 	if slot >= 0:
 		return world.site_dungeons.at_mouth(slot, pos)
@@ -3092,6 +4043,13 @@ func at_way_out(pos: Vector3) -> bool:
 ## Uses the key, lock, lever, secret, door, reward or stair in reach in a site level (its effect over the CommandBus).
 ## True when something was in reach.
 func site_dungeon_interact() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = site_dungeon_interact_q56()
+	ValleyLife.QE("living_valley.site_dungeon_interact", _qt)
+	return _qr
+
+
+func site_dungeon_interact_q56() -> bool:
 	var slot := site_dungeon_slot_here()
 	if slot < 0 and ValleyWaysDown.below_use(self):
 		return true
@@ -3133,6 +4091,13 @@ func site_dungeon_interact() -> bool:
 
 
 static func _site_use_line(res: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _site_use_line_q56(res)
+	ValleyLife.QE("living_valley._site_use_line", _qt)
+	return _qr
+
+
+static func _site_use_line_q56(res: Dictionary) -> String:
 	if String(res.get("text", "")) != "":
 		return String(res.text)   # cloud S: a clue, lore note, mark or puzzle speaks for itself
 	for ev: Variant in res.get("events", []):
@@ -3154,6 +4119,12 @@ static func _site_use_line(res: Dictionary) -> String:
 
 ## Records the level the player now stands at (SiteDungeonSave.visit_level, over the bus) and names its first room.
 func _site_level_visited() -> void:
+	var _qt := ValleyLife.QB()
+	_site_level_visited_q56()
+	ValleyLife.QE("living_valley._site_level_visited", _qt)
+
+
+func _site_level_visited_q56() -> void:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
 		return
@@ -3167,11 +4138,25 @@ func _site_level_visited() -> void:
 
 
 static func _full_stop(line: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _full_stop_q56(line)
+	ValleyLife.QE("living_valley._full_stop", _qt)
+	return _qr
+
+
+static func _full_stop_q56(line: String) -> String:
 	return line if line == "" or line.right(1) in [".", "!", "?", ":"] else line + "."
 
 
 ## Names the room the player has walked into (SiteDungeonModel.room_banner), at most four times a second.
 func site_dungeon_room_tick(dt: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = site_dungeon_room_tick_q56(dt)
+	ValleyLife.QE("living_valley.site_dungeon_room_tick", _qt)
+	return _qr
+
+
+func site_dungeon_room_tick_q56(dt: float) -> String:
 	_site_room_t += dt
 	if _site_room_t < 0.25:
 		return _site_room
@@ -3208,6 +4193,12 @@ func site_dungeon_room_tick(dt: float) -> String:
 
 ## `save`: false when the caller sets him down elsewhere yet (a trip by road) and saves itself with `save_the_arrival`.
 func _travel_to_hamlet(next_idx: int, save := true) -> void:
+	var _qt := ValleyLife.QB()
+	_travel_to_hamlet_q56(next_idx, save)
+	ValleyLife.QE("living_valley._travel_to_hamlet", _qt)
+
+
+func _travel_to_hamlet_q56(next_idx: int, save := true) -> void:
 	# PLACES.md: with the region on every hamlet of the roster is a place of this one world; one that is not (no open
 	# ground there) is not gone to at all, rather than built as a world of its own.
 	if world != null and world.region != null and not world.hamlet_in_country(clampi(next_idx, 0, session.valley_map.hamlets.size() - 1)):
@@ -3239,15 +4230,33 @@ func _travel_to_hamlet(next_idx: int, save := true) -> void:
 
 
 func save_the_arrival() -> void:
+	var _qt := ValleyLife.QB()
+	save_the_arrival_q56()
+	ValleyLife.QE("living_valley.save_the_arrival", _qt)
+
+
+func save_the_arrival_q56() -> void:
 	request_valley_autosave(AutosaveManager.TRIGGER_TRAVEL, ScreenWords.w("valley.living.travelled_to", {"name": String(session.valley_map.hamlets[_hamlet_idx]["name"])}), true)
 
 
 func action_cycle_hamlet() -> void:
+	var _qt := ValleyLife.QB()
+	action_cycle_hamlet_q56()
+	ValleyLife.QE("living_valley.action_cycle_hamlet", _qt)
+
+
+func action_cycle_hamlet_q56() -> void:
 	var next_idx := (_hamlet_idx + 1) % session.valley_map.hamlets.size()
 	_travel_to_hamlet(next_idx)
 
 
 func _rebuild_world_for_hamlet(idx: int) -> void:
+	var _qt := ValleyLife.QB()
+	_rebuild_world_for_hamlet_q56(idx)
+	ValleyLife.QE("living_valley._rebuild_world_for_hamlet", _qt)
+
+
+func _rebuild_world_for_hamlet_q56(idx: int) -> void:
 	_drop_valley_spells()  # review F4: the caster is rebuilt lazily against the new world, body and residents
 	_hamlet_idx = idx
 	_in_dungeon = false
@@ -3304,6 +4313,13 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 
 
 func hamlet_index_for(settlement_id: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = hamlet_index_for_q56(settlement_id)
+	ValleyLife.QE("living_valley.hamlet_index_for", _qt)
+	return _qr
+
+
+func hamlet_index_for_q56(settlement_id: int) -> int:
 	for i in session.valley_map.hamlets.size():
 		if int(session.valley_map.hamlets[i]["settlement_id"]) == settlement_id:
 			return i
@@ -3311,6 +4327,13 @@ func hamlet_index_for(settlement_id: int) -> int:
 
 
 func action_rest_tavern() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_rest_tavern_q56()
+	ValleyLife.QE("living_valley.action_rest_tavern", _qt)
+	return _qr
+
+
+func action_rest_tavern_q56() -> Dictionary:
 	if session == null:
 		return {"ok": false}
 	var law := ValleyLaw.of(session)
@@ -3338,6 +4361,12 @@ func action_rest_tavern() -> Dictionary:
 
 
 func _wake_at_tavern(rests_before: int, out: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_wake_at_tavern_q56(rests_before, out)
+	ValleyLife.QE("living_valley._wake_at_tavern", _qt)
+
+
+func _wake_at_tavern_q56(rests_before: int, out: Dictionary) -> void:
 	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
@@ -3349,6 +4378,13 @@ func _wake_at_tavern(rests_before: int, out: Dictionary) -> void:
 ## The waystone speaks on the interaction card. `open_codex_overlay` true opens the codex at its chapter instead
 ## (tools and tests ask for that; the player's interact key never does).
 func action_interact_waystone(ws_id: String, open_codex_overlay: bool = false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_interact_waystone_q56(ws_id, open_codex_overlay)
+	ValleyLife.QE("living_valley.action_interact_waystone", _qt)
+	return _qr
+
+
+func action_interact_waystone_q56(ws_id: String, open_codex_overlay: bool = false) -> Dictionary:
 	if pillar_hub == null or not is_instance_valid(pillar_hub):
 		return {"ok": false, "error": "ValleyPillarHub unavailable"}
 	if hud != null and hud.is_any_overlay_open():
@@ -3365,6 +4401,13 @@ func action_interact_waystone(ws_id: String, open_codex_overlay: bool = false) -
 
 
 func action_open_activity_station(station_id: String, slot_override: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_open_activity_station_q56(station_id, slot_override)
+	ValleyLife.QE("living_valley.action_open_activity_station", _qt)
+	return _qr
+
+
+func action_open_activity_station_q56(station_id: String, slot_override: int = -1) -> Dictionary:
 	if activity_stations == null or not is_instance_valid(activity_stations):
 		return {"ok": false, "error": "ValleyActivityStations unavailable"}
 	var eff_slot := local_slot if slot_override < 0 else slot_override
@@ -3374,6 +4417,13 @@ func action_open_activity_station(station_id: String, slot_override: int = -1) -
 
 
 func action_close_activity_station(play_foley: bool = false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_close_activity_station_q56(play_foley)
+	ValleyLife.QE("living_valley.action_close_activity_station", _qt)
+	return _qr
+
+
+func action_close_activity_station_q56(play_foley: bool = false) -> Dictionary:
 	if activity_stations == null or not is_instance_valid(activity_stations):
 		return {"ok": true, "was_open": false}
 	var res := activity_stations.close_station(play_foley)
@@ -3382,6 +4432,13 @@ func action_close_activity_station(play_foley: bool = false) -> Dictionary:
 
 
 func action_open_road_encounter(encounter_id: String, slot_id: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_open_road_encounter_q56(encounter_id, slot_id)
+	ValleyLife.QE("living_valley.action_open_road_encounter", _qt)
+	return _qr
+
+
+func action_open_road_encounter_q56(encounter_id: String, slot_id: int = -1) -> Dictionary:
 	if road_encounters == null or not is_instance_valid(road_encounters):
 		return {"ok": false, "error": "ValleyRoadEncounters unavailable"}
 	var eff_slot := local_slot if slot_id < 0 else slot_id
@@ -3391,6 +4448,13 @@ func action_open_road_encounter(encounter_id: String, slot_id: int = -1) -> Dict
 
 
 func action_close_road_encounter(play_foley: bool = false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_close_road_encounter_q56(play_foley)
+	ValleyLife.QE("living_valley.action_close_road_encounter", _qt)
+	return _qr
+
+
+func action_close_road_encounter_q56(play_foley: bool = false) -> Dictionary:
 	if road_encounters == null or not is_instance_valid(road_encounters):
 		return {"ok": true, "was_open": false}
 	var res := road_encounters.close_encounter(play_foley)
@@ -3399,28 +4463,63 @@ func action_close_road_encounter(play_foley: bool = false) -> Dictionary:
 
 
 func is_road_encounter_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_road_encounter_open_q56()
+	ValleyLife.QE("living_valley.is_road_encounter_open", _qt)
+	return _qr
+
+
+func is_road_encounter_open_q56() -> bool:
 	return road_encounters != null and is_instance_valid(road_encounters) and road_encounters.is_modal_open()
 
 
 func get_road_encounter_positions() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_road_encounter_positions_q56()
+	ValleyLife.QE("living_valley.get_road_encounter_positions", _qt)
+	return _qr
+
+
+func get_road_encounter_positions_q56() -> Dictionary:
 	if road_encounters == null or not is_instance_valid(road_encounters):
 		return {}
 	return road_encounters.get_encounter_positions()
 
 
 func export_road_encounters_state() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = export_road_encounters_state_q56()
+	ValleyLife.QE("living_valley.export_road_encounters_state", _qt)
+	return _qr
+
+
+func export_road_encounters_state_q56() -> Dictionary:
 	if road_encounters == null or not is_instance_valid(road_encounters):
 		return {}
 	return road_encounters.export_state_dict()
 
 
 func import_road_encounters_state(state: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = import_road_encounters_state_q56(state)
+	ValleyLife.QE("living_valley.import_road_encounters_state", _qt)
+	return _qr
+
+
+func import_road_encounters_state_q56(state: Dictionary) -> bool:
 	if road_encounters == null or not is_instance_valid(road_encounters):
 		return false
 	return road_encounters.import_state_dict(state)
 
 
 func action_open_wilderness_site(site_id: String, slot_id: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_open_wilderness_site_q56(site_id, slot_id)
+	ValleyLife.QE("living_valley.action_open_wilderness_site", _qt)
+	return _qr
+
+
+func action_open_wilderness_site_q56(site_id: String, slot_id: int = -1) -> Dictionary:
 	if wilderness_sites == null or not is_instance_valid(wilderness_sites):
 		return {"ok": false, "error": "ValleyWildernessSites unavailable"}
 	var eff_slot := local_slot if slot_id < 0 else slot_id
@@ -3430,6 +4529,13 @@ func action_open_wilderness_site(site_id: String, slot_id: int = -1) -> Dictiona
 
 
 func action_close_wilderness_site(play_foley: bool = false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_close_wilderness_site_q56(play_foley)
+	ValleyLife.QE("living_valley.action_close_wilderness_site", _qt)
+	return _qr
+
+
+func action_close_wilderness_site_q56(play_foley: bool = false) -> Dictionary:
 	if wilderness_sites == null or not is_instance_valid(wilderness_sites):
 		return {"ok": true, "was_open": false}
 	var res := wilderness_sites.close_site(play_foley)
@@ -3438,28 +4544,63 @@ func action_close_wilderness_site(play_foley: bool = false) -> Dictionary:
 
 
 func is_wilderness_site_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_wilderness_site_open_q56()
+	ValleyLife.QE("living_valley.is_wilderness_site_open", _qt)
+	return _qr
+
+
+func is_wilderness_site_open_q56() -> bool:
 	return wilderness_sites != null and is_instance_valid(wilderness_sites) and wilderness_sites.is_modal_open()
 
 
 func get_wilderness_site_positions() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_wilderness_site_positions_q56()
+	ValleyLife.QE("living_valley.get_wilderness_site_positions", _qt)
+	return _qr
+
+
+func get_wilderness_site_positions_q56() -> Dictionary:
 	if wilderness_sites == null or not is_instance_valid(wilderness_sites):
 		return {}
 	return wilderness_sites.get_site_positions()
 
 
 func export_wilderness_sites_state() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = export_wilderness_sites_state_q56()
+	ValleyLife.QE("living_valley.export_wilderness_sites_state", _qt)
+	return _qr
+
+
+func export_wilderness_sites_state_q56() -> Dictionary:
 	if wilderness_sites == null or not is_instance_valid(wilderness_sites):
 		return {}
 	return wilderness_sites.export_state_dict()
 
 
 func import_wilderness_sites_state(state: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = import_wilderness_sites_state_q56(state)
+	ValleyLife.QE("living_valley.import_wilderness_sites_state", _qt)
+	return _qr
+
+
+func import_wilderness_sites_state_q56(state: Dictionary) -> bool:
 	if wilderness_sites == null or not is_instance_valid(wilderness_sites):
 		return false
 	return wilderness_sites.import_state_dict(state)
 
 
 func action_toggle_season_almanac(force_state: Variant = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_toggle_season_almanac_q56(force_state)
+	ValleyLife.QE("living_valley.action_toggle_season_almanac", _qt)
+	return _qr
+
+
+func action_toggle_season_almanac_q56(force_state: Variant = null) -> Dictionary:
 	if hud_orchestrator == null:
 		return {"ok": false, "error": "hud_orchestrator unavailable"}
 	return hud_orchestrator.toggle_season_almanac(force_state)
@@ -3468,6 +4609,13 @@ func action_toggle_season_almanac(force_state: Variant = null) -> Dictionary:
 ## Distance on the ground plane to the nearest legacy kiosk interactable (station, waystone, road encounter or
 ## wilderness site), or INF.
 func _nearest_legacy_kiosk_m(pos: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _nearest_legacy_kiosk_m_q56(pos)
+	ValleyLife.QE("living_valley._nearest_legacy_kiosk_m", _qt)
+	return _qr
+
+
+func _nearest_legacy_kiosk_m_q56(pos: Vector3) -> float:
 	var best := INF
 	var finds: Array[Dictionary] = []
 	if pillar_hub != null and is_instance_valid(pillar_hub):
@@ -3490,12 +4638,26 @@ var _interact_pick := InteractPick.new()
 
 ## Which way the player looks for the interact rule: the body's facing.
 func interact_forward() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = interact_forward_q56()
+	ValleyLife.QE("living_valley.interact_forward", _qt)
+	return _qr
+
+
+func interact_forward_q56() -> Vector3:
 	return Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)) if player_actor != null else Vector3.FORWARD
 
 
 ## Everything the interact key can use from where the player stands, as InteractPick candidates (one rule for the
 ## whole game, lane scenes round seven). The combat props in the cone keep their hard priority (bias_deg).
 func interact_candidates() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q56()
+	ValleyLife.QE("living_valley.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q56() -> Array:
 	var out: Array = []
 	if player_actor == null or world == null or _in_dungeon:
 		return out
@@ -3609,6 +4771,12 @@ func interact_candidates() -> Array:
 ## What E would do is worked out afresh once a day (the first asking after a midnight takes some 60 ms, the next 1):
 ## asked here ahead of time, and as above ground when he is below it, because he wakes up the stair. It changes nothing.
 func warm_interact() -> void:
+	var _qt := ValleyLife.QB()
+	warm_interact_q56()
+	ValleyLife.QE("living_valley.warm_interact", _qt)
+
+
+func warm_interact_q56() -> void:
 	var below := _in_dungeon
 	_in_dungeon = false
 	interact_candidates()
@@ -3617,12 +4785,26 @@ func warm_interact() -> void:
 
 ## A thing's place at the player's height: the old checks were all flat, and some anchors carry no height.
 static func _flat_at(at: Variant, pos: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _flat_at_q56(at, pos)
+	ValleyLife.QE("living_valley._flat_at", _qt)
+	return _qr
+
+
+static func _flat_at_q56(at: Variant, pos: Vector3) -> Vector3:
 	var v: Vector3 = at if at is Vector3 else pos
 	return Vector3(v.x, pos.y, v.z)
 
 
 ## What the interact key would use now ({} when nothing is in reach); the prompt asks the same.
 func interact_target() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = interact_target_q56()
+	ValleyLife.QE("living_valley.interact_target", _qt)
+	return _qr
+
+
+func interact_target_q56() -> Dictionary:
 	var cands := interact_candidates()
 	if ValleyKeyGate.fight_on(self) != &"":      # in a fight only what belongs to it is there to be picked (ValleyKeyGate)
 		cands = cands.filter(func(t: Dictionary) -> bool: return ValleyKeyGate.fight_keeps(self, t))
@@ -3637,6 +4819,13 @@ var last_interact_target := {}
 ## The prompt for what the key would use now ("" when nothing): the words the HUD shows (ValleyHUD reads this for
 ## the player's own spot), from the one rule the key acts by (key_use).
 func interact_prompt() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q56()
+	ValleyLife.QE("living_valley.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q56() -> String:
 	if _in_dungeon:
 		var lying := valley_gear.candidate(player_actor.global_position) if valley_gear != null and player_actor != null else {}
 		return ScreenWords.raw("valley.living.take_up", {"name": String(lying["name"])}) if not lying.is_empty() else site_dungeon_prompt()
@@ -3649,6 +4838,13 @@ func interact_prompt() -> String:
 ##   {"words": String, "pick": Dictionary}   E uses the pick (use_interact_target)
 ##   {"words": String, "act": StringName}    E does an old use (&"rest", &"forge", &"barrow")
 func key_use() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = key_use_q56()
+	ValleyLife.QE("living_valley.key_use", _qt)
+	return _qr
+
+
+func key_use_q56() -> Dictionary:
 	if player_actor == null or world == null or _in_dungeon:
 		return {}
 	var t := interact_target()
@@ -3664,6 +4860,13 @@ func key_use() -> Dictionary:
 
 ## The words for the pick `t` ("" when it has none, and then the key does not use it).
 func pick_words(t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = pick_words_q56(t)
+	ValleyLife.QE("living_valley.pick_words", _qt)
+	return _qr
+
+
+func pick_words_q56(t: Dictionary) -> String:
 	match String(t.get("kind", "")):
 		"combat":
 			return String(t.get("prompt", ""))
@@ -3734,6 +4937,13 @@ func pick_words(t: Dictionary) -> String:
 
 ## Uses the chosen thing. True when the key was used.
 func use_interact_target(t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q56(t)
+	ValleyLife.QE("living_valley.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q56(t: Dictionary) -> bool:
 	var kind := String(t.get("kind", ""))
 	var pos := player_actor.global_position
 	match kind:
@@ -3827,6 +5037,12 @@ func use_interact_target(t: Dictionary) -> bool:
 
 
 func action_context_interact() -> void:
+	var _qt := ValleyLife.QB()
+	action_context_interact_q56()
+	ValleyLife.QE("living_valley.action_context_interact", _qt)
+
+
+func action_context_interact_q56() -> void:
 	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
@@ -3861,6 +5077,12 @@ func action_context_interact() -> void:
 ## E at the forge: six hours are never taken unasked. A card says the hours, the pay and when he is done; the yes is
 ## action_forge_shift. Worked already today: the old toast says when again.
 func action_forge_ask() -> void:
+	var _qt := ValleyLife.QB()
+	action_forge_ask_q56()
+	ValleyLife.QE("living_valley.action_forge_ask", _qt)
+
+
+func action_forge_ask_q56() -> void:
 	var dl := session.deeds if session != null else null
 	if dl != null and ValleyRegard.keeper_manner(session, local_slot, dl.store, dl.person_by_key("orin_forge")) != "":      # SP S26
 		if hud != null:
@@ -3875,6 +5097,13 @@ func action_forge_ask() -> void:
 ## rule (ValleySkillLessons "shift": once, then not until the dawn after it ends); taken, the wage is paid once and
 ## the skills provider runs the clock on by the shift's hours; refused, the toast says why and when.
 func action_forge_shift() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_forge_shift_q56()
+	ValleyLife.QE("living_valley.action_forge_shift", _qt)
+	return _qr
+
+
+func action_forge_shift_q56() -> Dictionary:
 	if session == null:
 		return {"ok": false}
 	var r := session.submit_sim_command(local_slot, &"day_labour", {workplace = &"smithy"})
@@ -3911,6 +5140,13 @@ var planted_old_reach := false
 ## ValleyHUD.PROXIMITY_PROMPT_RADIUS_M (the smithy along its front, SMITHY_REACH_M from the forge; the barrow all the way
 ## from before its arch to the foot of its stair).
 func legacy_use(pos: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = legacy_use_q56(pos)
+	ValleyLife.QE("living_valley.legacy_use", _qt)
+	return _qr
+
+
+func legacy_use_q56(pos: Vector3) -> Dictionary:
 	if world == null or _in_dungeon:
 		return {}
 	var ad: Dictionary = world.anchors
@@ -3941,6 +5177,13 @@ func legacy_use(pos: Vector3) -> Dictionary:
 ## What the interact key does at `pos` when nothing with words is picked: the act of legacy_use (&"" for nothing).
 ## With planted_old_reach the old wider reach comes back, acting where no words are shown (the planted fault).
 func legacy_key_action(pos: Vector3) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = legacy_key_action_q56(pos)
+	ValleyLife.QE("living_valley.legacy_key_action", _qt)
+	return _qr
+
+
+func legacy_key_action_q56(pos: Vector3) -> StringName:
 	if planted_old_reach and world != null:
 		var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))
 		var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
@@ -3961,10 +5204,24 @@ func legacy_key_action(pos: Vector3) -> StringName:
 
 ## The words for the key below ground: what lies or stands in reach, or the way out where he came down; else none.
 func dungeon_prompt() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = dungeon_prompt_q56()
+	ValleyLife.QE("living_valley.dungeon_prompt", _qt)
+	return _qr
+
+
+func dungeon_prompt_q56() -> String:
 	return interact_prompt()
 
 
 func quick_save_path() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = quick_save_path_q56()
+	ValleyLife.QE("living_valley.quick_save_path", _qt)
+	return _qr
+
+
+func quick_save_path_q56() -> String:
 	if quick_save_base != "":
 		return ValleySession.normalize_save_path(quick_save_base)
 	if autosave_manager != null and session != null and session.game_session != null:
@@ -3975,6 +5232,13 @@ func quick_save_path() -> String:
 
 
 func action_quick_save(quiet := false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_quick_save_q56(quiet)
+	ValleyLife.QE("living_valley.action_quick_save", _qt)
+	return _qr
+
+
+func action_quick_save_q56(quiet := false) -> Dictionary:
 	if session != null and session.game_session != null and AutosaveManager.is_ironman_session(session.game_session):
 		var err_res := {"ok": false, "code": "ironman", "error": "quicksave is disabled in ironman mode"}
 		if hud != null:
@@ -3999,6 +5263,13 @@ func action_quick_save(quiet := false) -> Dictionary:
 
 
 func action_quick_load(quiet := false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_quick_load_q56(quiet)
+	ValleyLife.QE("living_valley.action_quick_load", _qt)
+	return _qr
+
+
+func action_quick_load_q56(quiet := false) -> Dictionary:
 	var res := session.load_valley(quick_save_path())
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
@@ -4041,6 +5312,12 @@ func action_quick_load(quiet := false) -> Dictionary:
 
 ## V173: a journey begun in a mod's world goes on without the mod, and says so when it is opened.
 func _say_pack_preset_off() -> void:
+	var _qt := ValleyLife.QB()
+	_say_pack_preset_off_q56()
+	ValleyLife.QE("living_valley._say_pack_preset_off", _qt)
+
+
+func _say_pack_preset_off_q56() -> void:
 	var said := PackPresets.off_words(session.preset_name, session.pack_preset) if session != null else ""
 	var more := CultureRegistry.off_words() if session != null else ""
 	if more != "":
@@ -4052,6 +5329,12 @@ func _say_pack_preset_off() -> void:
 ## A journey was loaded over a down or its lost hours: that defeat belongs to the journey left behind. The hero stands
 ## in the loaded one, owing it nothing.
 func _forget_defeat() -> void:
+	var _qt := ValleyLife.QB()
+	_forget_defeat_q56()
+	ValleyLife.QE("living_valley._forget_defeat", _qt)
+
+
+func _forget_defeat_q56() -> void:
 	ValleyPassage.drop(self)
 	defeat_plan = {}
 	_downed_t = -1.0
@@ -4062,6 +5345,13 @@ func _forget_defeat() -> void:
 ## The save and load keys while a talk, a card or a page is open: they used to do nothing and say nothing. The save is made
 ## (what is open changes nothing in it); going back to a save waits until it is closed. Both are said over the page.
 func _quick_key_over_a_page(event: InputEvent) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _quick_key_over_a_page_q56(event)
+	ValleyLife.QE("living_valley._quick_key_over_a_page", _qt)
+	return _qr
+
+
+func _quick_key_over_a_page_q56(event: InputEvent) -> bool:
 	var saves := _action_pressed(event, &"quick_save")
 	if not saves and not _action_pressed(event, &"quick_load"):
 		return false
@@ -4083,6 +5373,12 @@ func _quick_key_over_a_page(event: InputEvent) -> bool:
 var _over_page: OverPageLine = null
 
 func say_over_page(text: String, seconds: float = OverPageLine.SECONDS) -> void:
+	var _qt := ValleyLife.QB()
+	say_over_page_q56(text, seconds)
+	ValleyLife.QE("living_valley.say_over_page", _qt)
+
+
+func say_over_page_q56(text: String, seconds: float = OverPageLine.SECONDS) -> void:
 	if _over_page == null or not is_instance_valid(_over_page):
 		_over_page = OverPageLine.new()
 		add_child(_over_page)
@@ -4090,10 +5386,23 @@ func say_over_page(text: String, seconds: float = OverPageLine.SECONDS) -> void:
 
 
 static func _action_pressed(event: InputEvent, action_id: StringName, exact_match := false) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _action_pressed_q56(event, action_id, exact_match)
+	ValleyLife.QE("living_valley._action_pressed", _qt)
+	return _qr
+
+
+static func _action_pressed_q56(event: InputEvent, action_id: StringName, exact_match := false) -> bool:
 	return InputMap.has_action(action_id) and event.is_action_pressed(action_id, false, exact_match)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var _qt := ValleyLife.QB()
+	_unhandled_input_q56(event)
+	ValleyLife.QE("living_valley._unhandled_input", _qt)
+
+
+func _unhandled_input_q56(event: InputEvent) -> void:
 	if not _ready_done or is_automated_mode():
 		return
 	if pause_menu != null and pause_menu.visible:
@@ -4196,6 +5505,12 @@ func _unhandled_input(event: InputEvent) -> void:
 # ================================================================== Phase 6B Live Combat, 4-Slot Loadout, Dirty-Flag HUD & GraphicsQuality
 
 func _mount_combat_stack() -> void:
+	var _qt := ValleyLife.QB()
+	_mount_combat_stack_q56()
+	ValleyLife.QE("living_valley._mount_combat_stack", _qt)
+
+
+func _mount_combat_stack_q56() -> void:
 	_ensure_gear()
 	# P5 creator: the purse, the skills and the tie of a new journey's character (what he owns, StartGear gave at boot).
 	if String(session_config.get("mode", "")) == "new_game" and _initial_load_path == "":
@@ -4237,6 +5552,13 @@ func _mount_combat_stack() -> void:
 
 ## What a resident says in passing of the town: its quarrel (cloud MQ), else its troubles (ValleyDeeds.town_bark).
 func _town_line(key: String, max_chars: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _town_line_q56(key, max_chars)
+	ValleyLife.QE("living_valley._town_line", _qt)
+	return _qr
+
+
+func _town_line_q56(key: String, max_chars: int) -> String:
 	var own := ThemeLife.bark(session, local_slot, key, max_chars)      # B5: the theme's people on what the player did for them
 	if own != "" or not ThemeTown.runs("town_talk"):
 		return own
@@ -4246,15 +5568,34 @@ func _town_line(key: String, max_chars: int) -> String:
 
 ## A line of _town_line was heard by the player (B5: the theme's people do not say it again today).
 func _town_said(line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_town_said_q56(line)
+	ValleyLife.QE("living_valley._town_said", _qt)
+
+
+func _town_said_q56(line: String) -> void:
 	ThemeLife.bark_said(session, local_slot, line)
 
 
 ## AI track. `session_config.ai_stack = false` leaves the valley without residents, traffic and wildlife.
 func _ai_stack_enabled() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _ai_stack_enabled_q56()
+	ValleyLife.QE("living_valley._ai_stack_enabled", _qt)
+	return _qr
+
+
+func _ai_stack_enabled_q56() -> bool:
 	return bool(session_config.get("ai_stack", true))
 
 
 func _mount_ai_stack(force_visuals: bool = false) -> void:
+	var _qt := ValleyLife.QB()
+	_mount_ai_stack_q56(force_visuals)
+	ValleyLife.QE("living_valley._mount_ai_stack", _qt)
+
+
+func _mount_ai_stack_q56(force_visuals: bool = false) -> void:
 	_unmount_ai_stack()
 	if not _ai_stack_enabled() or world == null or not is_instance_valid(world):
 		return
@@ -4298,6 +5639,13 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 
 ## WS5: the valley's deeds and notice board for this slot, built on first use (a child: it goes with the scene).
 func _deeds_presenter() -> ValleyDeedsPresenter:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyDeedsPresenter = _deeds_presenter_q56()
+	ValleyLife.QE("living_valley._deeds_presenter", _qt)
+	return _qr
+
+
+func _deeds_presenter_q56() -> ValleyDeedsPresenter:
 	if deeds_presenter == null or not is_instance_valid(deeds_presenter):
 		deeds_presenter = ValleyDeedsPresenter.new()
 		deeds_presenter.name = "ValleyDeeds"
@@ -4307,6 +5655,12 @@ func _deeds_presenter() -> ValleyDeedsPresenter:
 
 
 func _unmount_ai_stack() -> void:
+	var _qt := ValleyLife.QB()
+	_unmount_ai_stack_q56()
+	ValleyLife.QE("living_valley._unmount_ai_stack", _qt)
+
+
+func _unmount_ai_stack_q56() -> void:
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.teardown()
 		if ai_director.get_parent() != null:
@@ -4316,6 +5670,13 @@ func _unmount_ai_stack() -> void:
 
 
 func rebuild_combat_encounters(build_visuals: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = rebuild_combat_encounters_q56(build_visuals)
+	ValleyLife.QE("living_valley.rebuild_combat_encounters", _qt)
+	return _qr
+
+
+func rebuild_combat_encounters_q56(build_visuals: bool) -> Dictionary:
 	if combat_encounters == null or not is_instance_valid(combat_encounters):
 		_mount_combat_stack()
 	var res := combat_encounters.build_encounters(world, valley_seed + _hamlet_idx * 97, build_visuals)
@@ -4324,6 +5685,12 @@ func rebuild_combat_encounters(build_visuals: bool) -> Dictionary:
 
 
 func _apply_initial_graphics_quality() -> void:
+	var _qt := ValleyLife.QB()
+	_apply_initial_graphics_quality_q56()
+	ValleyLife.QE("living_valley._apply_initial_graphics_quality", _qt)
+
+
+func _apply_initial_graphics_quality_q56() -> void:
 	var target_preset := _GraphicsQuality.current_preset
 	if prefs_store != null and prefs_store.has_pref("display.render_distance"):
 		var rd := int(prefs_store.get_pref(local_slot, "display.render_distance"))
@@ -4340,6 +5707,12 @@ func _apply_initial_graphics_quality() -> void:
 
 ## The hero's own noises the HUD answers: `winded` (an action refused for stamina) flashes the stamina groove.
 func _on_player_actor_noise(kind: StringName, _at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_on_player_actor_noise_q56(kind, _at)
+	ValleyLife.QE("living_valley._on_player_actor_noise", _qt)
+
+
+func _on_player_actor_noise_q56(kind: StringName, _at: Vector3) -> void:
 	if kind == &"winded" and hud != null:
 		hud.refuse_stamina()
 	elif kind == &"disarm" and valley_gear != null:
@@ -4347,6 +5720,12 @@ func _on_player_actor_noise(kind: StringName, _at: Vector3) -> void:
 
 
 func _on_player_actor_executed(cmd: GameCommand) -> void:
+	var _qt := ValleyLife.QB()
+	_on_player_actor_executed_q56(cmd)
+	ValleyLife.QE("living_valley._on_player_actor_executed", _qt)
+
+
+func _on_player_actor_executed_q56(cmd: GameCommand) -> void:
 	if cmd == null:
 		return
 	if cmd.op == &"equip" and cmd.args.has("item_id"):
@@ -4362,6 +5741,13 @@ func _on_player_actor_executed(cmd: GameCommand) -> void:
 
 
 func ensure_viewmodel_attached() -> ViewModel:
+	var _qt := ValleyLife.QB()
+	var _qr: ViewModel = ensure_viewmodel_attached_q56()
+	ValleyLife.QE("living_valley.ensure_viewmodel_attached", _qt)
+	return _qr
+
+
+func ensure_viewmodel_attached_q56() -> ViewModel:
 	if player_ctrl == null or player_actor == null or player_actor.rig == null:
 		return null
 	if player_ctrl.vm == null:
@@ -4372,6 +5758,13 @@ func ensure_viewmodel_attached() -> ViewModel:
 
 
 func action_select_weapon_slot(slot_num: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_select_weapon_slot_q56(slot_num)
+	ValleyLife.QE("living_valley.action_select_weapon_slot", _qt)
+	return _qr
+
+
+func action_select_weapon_slot_q56(slot_num: int) -> Dictionary:
 	_ensure_gear()
 	_slot_swap_frame = Engine.get_physics_frames()
 	var v := valley_gear.gear.quick_verb(slot_num)
@@ -4382,12 +5775,25 @@ func action_select_weapon_slot(slot_num: int) -> Dictionary:
 
 ## Items lane: a quick key (1 to 7), whatever the player put there: a weapon to hold or put away, a shield, bread, a spell.
 func action_press_quick(cell: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_press_quick_q56(cell)
+	ValleyLife.QE("living_valley.action_press_quick", _qt)
+	return _qr
+
+
+func action_press_quick_q56(cell: int) -> Dictionary:
 	_ensure_gear()
 	_slot_swap_frame = Engine.get_physics_frames()
 	return valley_gear.press(cell)
 
 
 func _ensure_gear() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_gear_q56()
+	ValleyLife.QE("living_valley._ensure_gear", _qt)
+
+
+func _ensure_gear_q56() -> void:
 	if weapon_loadout == null:
 		weapon_loadout = WeaponLoadoutController.new(local_slot)
 	if valley_gear == null or not is_instance_valid(valley_gear):
@@ -4400,6 +5806,13 @@ func _ensure_gear() -> void:
 
 
 func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_cycle_weapon_slot_q56(delta)
+	ValleyLife.QE("living_valley.action_cycle_weapon_slot", _qt)
+	return _qr
+
+
+func action_cycle_weapon_slot_q56(delta: int = 1) -> Dictionary:
 	_ensure_gear()
 	_slot_swap_frame = Engine.get_physics_frames()
 	if valley_gear.gear.cycle(delta) != 0:
@@ -4410,6 +5823,18 @@ func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
 ## Tests, films and tools: makes a weapon (and shield) real in the ledger and puts it on quick cell `slot_num`, replacing
 ## what an earlier call put there. Play gives things through StartGear, ItemTrade and LootBody.
 func action_equip_weapon_in_slot(
+	slot_num: int,
+	archetype_or_id: String,
+	material_tier: String = "steel",
+	shield_kind: String = ""
+) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_equip_weapon_in_slot_q56(slot_num, archetype_or_id, material_tier, shield_kind)
+	ValleyLife.QE("living_valley.action_equip_weapon_in_slot", _qt)
+	return _qr
+
+
+func action_equip_weapon_in_slot_q56(
 	slot_num: int,
 	archetype_or_id: String,
 	material_tier: String = "steel",
@@ -4442,6 +5867,12 @@ func action_equip_weapon_in_slot(
 
 
 func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
+	var _qt := ValleyLife.QB()
+	_apply_active_weapon_loadout_to_player_q56(play_sfx)
+	ValleyLife.QE("living_valley._apply_active_weapon_loadout_to_player", _qt)
+
+
+func _apply_active_weapon_loadout_to_player_q56(play_sfx: bool = false) -> void:
 	if weapon_loadout == null or player_actor == null or not is_instance_valid(player_actor):
 		return
 	var digger := ValleyEarth.of(self).hand(local_slot)      # lane DG: a spade or a pick in hand
@@ -4509,6 +5940,12 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 ## rower at his oars: ValleyWater; the prisoner in the lock-up: ValleyLawLife), and taken up again when no one asks.
 ## The rig's hand sockets hold nothing while stowed (rig.held(&"weapon_r") == null); the loadout itself is untouched.
 func set_hands_stowed(asker: StringName, on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	set_hands_stowed_q56(asker, on)
+	ValleyLife.QE("living_valley.set_hands_stowed", _qt)
+
+
+func set_hands_stowed_q56(asker: StringName, on: bool) -> void:
 	if on == hands_stowed_by.has(asker):
 		return
 	if on:
@@ -4519,6 +5956,12 @@ func set_hands_stowed(asker: StringName, on: bool) -> void:
 
 
 func _sync_hud_weapon_bar() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_hud_weapon_bar_q56()
+	ValleyLife.QE("living_valley._sync_hud_weapon_bar", _qt)
+
+
+func _sync_hud_weapon_bar_q56() -> void:
 	if hud == null or weapon_loadout == null:
 		return
 	hud.set_quick_bar(QuickBar.cells(valley_gear.gear if valley_gear != null else null), HeroPlates.title_of(weapon_loadout.get_active_loadout()))
@@ -4527,6 +5970,13 @@ func _sync_hud_weapon_bar() -> void:
 ## The ray under the crosshair (the lens through the screen centre, either view). With no camera (headless
 ## input-only runs) it falls back to the hero's facing.
 func _player_aim_ray() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _player_aim_ray_q56()
+	ValleyLife.QE("living_valley._player_aim_ray", _qt)
+	return _qr
+
+
+func _player_aim_ray_q56() -> Dictionary:
 	if player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.actor != null:
 		return player_ctrl.aim_ray()
 	if player_actor != null and is_instance_valid(player_actor):
@@ -4541,6 +5991,13 @@ func _player_aim_ray() -> Dictionary:
 
 
 func _active_combat_profile() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _active_combat_profile_q56()
+	ValleyLife.QE("living_valley._active_combat_profile", _qt)
+	return _qr
+
+
+func _active_combat_profile_q56() -> String:
 	return CombatProfiles.view_profile(player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp")
 
 
@@ -4549,6 +6006,13 @@ var _reload_t := 0.0             # s until the crossbow in hand is wound again
 
 
 func _active_archetype() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _active_archetype_q56()
+	ValleyLife.QE("living_valley._active_archetype", _qt)
+	return _qr
+
+
+func _active_archetype_q56() -> String:
 	if weapon_loadout == null:
 		return WeaponLoadoutController.UNARMED
 	return String(weapon_loadout.get_active_loadout().get("archetype", WeaponLoadoutController.UNARMED))
@@ -4563,6 +6027,13 @@ const STAFF_BLOW_HALF_ARC_COS := 0.7071
 
 
 func staff_blow_wanted(heavy: bool) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = staff_blow_wanted_q56(heavy)
+	ValleyLife.QE("living_valley.staff_blow_wanted", _qt)
+	return _qr
+
+
+func staff_blow_wanted_q56(heavy: bool) -> bool:
 	if player_actor == null or _active_archetype() != "spell_staff":
 		return false
 	if _valley_spells().will_short(local_slot):
@@ -4576,6 +6047,13 @@ func staff_blow_wanted(heavy: bool) -> bool:
 
 ## Decided once a swing, when it comes to its strike (a tap may have become a hold by then).
 func _staff_strikes(fsm: ActionFSM) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _staff_strikes_q56(fsm)
+	ValleyLife.QE("living_valley._staff_strikes", _qt)
+	return _qr
+
+
+func _staff_strikes_q56(fsm: ActionFSM) -> bool:
 	if fsm == null or _active_archetype() != "spell_staff":
 		return false
 	if fsm.swing_id != _staff_blow_id:
@@ -4586,6 +6064,13 @@ func _staff_strikes(fsm: ActionFSM) -> bool:
 
 ## Everything a shot from the player must pass through: his body and his own hurtboxes.
 func _player_shot_exclude() -> Array[RID]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[RID] = _player_shot_exclude_q56()
+	ValleyLife.QE("living_valley._player_shot_exclude", _qt)
+	return _qr
+
+
+func _player_shot_exclude_q56() -> Array[RID]:
 	var out: Array[RID] = []
 	if player_actor == null or not is_instance_valid(player_actor):
 		return out
@@ -4597,6 +6082,13 @@ func _player_shot_exclude() -> Array[RID]:
 
 
 func _toward_camera(from: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _toward_camera_q56(from)
+	ValleyLife.QE("living_valley._toward_camera", _qt)
+	return _qr
+
+
+func _toward_camera_q56(from: Vector3) -> Vector3:
 	if player_ctrl != null and player_ctrl.cam != null and is_instance_valid(player_ctrl.cam) and player_ctrl.cam.is_inside_tree():
 		var d := player_ctrl.cam.global_position - from
 		if d.length_squared() > 0.0001:
@@ -4619,6 +6111,12 @@ var _press_hand := Vector2.ZERO     # where his hand had turned the lens (yaw, p
 
 
 func _note_press(fsm: ActionFSM, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_note_press_q56(fsm, dt)
+	ValleyLife.QE("living_valley._note_press", _qt)
+
+
+func _note_press_q56(fsm: ActionFSM, dt: float) -> void:
 	if fsm.state != ActionFSM.State.WINDUP:
 		return
 	if fsm.swing_id != _press_id:
@@ -4637,6 +6135,13 @@ func _note_press(fsm: ActionFSM, dt: float) -> void:
 
 
 func _throwing_now() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _throwing_now_q56()
+	ValleyLife.QE("living_valley._throwing_now", _qt)
+	return _qr
+
+
+func _throwing_now_q56() -> bool:
 	return player_actor.throwing == player_actor.fsm.swing_id and player_actor.fsm.is_attack()
 
 
@@ -4647,11 +6152,25 @@ static var throws_by_last_look := true      # (off = a planted fault: test_throw
 
 
 func _held_throw() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _held_throw_q56()
+	ValleyLife.QE("living_valley._held_throw", _qt)
+	return _qr
+
+
+func _held_throw_q56() -> bool:
 	return throws_by_last_look and _throwing_now() and not player_actor.fsm.charging and player_actor.fsm.swing_id == _press_id \
 		and (_press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp")
 
 
 func _quick_shot() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _quick_shot_q56()
+	ValleyLife.QE("living_valley._quick_shot", _qt)
+	return _qr
+
+
+func _quick_shot_q56() -> bool:
 	var fsm := player_actor.fsm
 	return fsm != null and fsm.swing_id == _press_id and _press_t < QUICK_SHOT_S \
 		and fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE] and player_ctrl != null and player_ctrl.view == &"tp" \
@@ -4659,12 +6178,26 @@ func _quick_shot() -> bool:
 
 
 func _hand_turn() -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _hand_turn_q56()
+	ValleyLife.QE("living_valley._hand_turn", _qt)
+	return _qr
+
+
+func _hand_turn_q56() -> Vector2:
 	return Vector2(player_ctrl.cam_yaw, player_ctrl.cam_pitch) if player_ctrl != null else Vector2.ZERO
 
 
 ## Where a shot should leave from and how fast, so that it lands under the crosshair (AimSolver, spec 5.2):
 ## {muzzle, velocity, aim_point, aim_hit, soft_locked, on_body}.
 func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55, hasty := true) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _solve_shot_q56(speed, gravity, muzzle_forward, hasty)
+	ValleyLife.QE("living_valley._solve_shot", _qt)
+	return _qr
+
+
+func _solve_shot_q56(speed: float, gravity: float, muzzle_forward := 0.55, hasty := true) -> Dictionary:
 	var aim := _player_aim_ray()
 	var shot := _solve_shot_from(aim, speed, gravity, muzzle_forward)
 	if hasty and (_held_throw() or (not bool(shot["on_body"]) and _quick_shot())):
@@ -4677,6 +6210,13 @@ func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55, hasty := 
 
 
 func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forward: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _solve_shot_from_q56(aim, speed, gravity, muzzle_forward)
+	ValleyLife.QE("living_valley._solve_shot_from", _qt)
+	return _qr
+
+
+func _solve_shot_from_q56(aim: Dictionary, speed: float, gravity: float, muzzle_forward: float) -> Dictionary:
 	var origin: Vector3 = aim["origin"]
 	var fwd: Vector3 = (aim["forward"] as Vector3).normalized()
 	var space: PhysicsDirectSpaceState3D = player_actor.get_world_3d().direct_space_state if player_actor.is_inside_tree() else null
@@ -4739,6 +6279,13 @@ var shot_depth := ShotDepth.new()
 
 ## The beasts and foes by which a shot's distance is reckoned: [{id, mid, half}].
 func _shot_marks() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _shot_marks_q56()
+	ValleyLife.QE("living_valley._shot_marks", _qt)
+	return _qr
+
+
+func _shot_marks_q56() -> Array:
 	var out: Array = []
 	if not is_inside_tree():
 		return out
@@ -4763,6 +6310,13 @@ func _shot_marks() -> Array:
 
 
 static func _is_shot_mark(row: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_shot_mark_q56(row)
+	ValleyLife.QE("living_valley._is_shot_mark", _qt)
+	return _qr
+
+
+static func _is_shot_mark_q56(row: Dictionary) -> bool:
 	if not bool(row.get("valid", false)) or bool(row.get("friendly", false)):
 		return false
 	var kind := String(row.get("kind", ""))
@@ -4780,6 +6334,13 @@ const BODY_CLOSE_M := 0.85
 const BARE_NEAR_M := 1.2
 const BARE_IN_M := 0.4
 func _bare_body_on(from: Vector3, to: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _bare_body_on_q56(from, to)
+	ValleyLife.QE("living_valley._bare_body_on", _qt)
+	return _qr
+
+
+func _bare_body_on_q56(from: Vector3, to: Vector3) -> Dictionary:
 	var best := {}
 	if not is_inside_tree():
 		return best
@@ -4796,6 +6357,13 @@ func _bare_body_on(from: Vector3, to: Vector3) -> Dictionary:
 ## before the lens, a stroke filled the picture.
 const SEEN_HEAD_M := 1.4
 func _staff_head(else_at: Vector3, aim_at: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _staff_head_q56(else_at, aim_at)
+	ValleyLife.QE("living_valley._staff_head", _qt)
+	return _qr
+
+
+func _staff_head_q56(else_at: Vector3, aim_at: Vector3) -> Vector3:
 	var in_view := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
 	var staff := _equipped_vm_weapon if in_view else _equipped_world_weapon
 	var tip := staff.get_node_or_null(^"Tip") as Node3D if is_instance_valid(staff) and staff.is_inside_tree() else null
@@ -4809,91 +6377,229 @@ func _staff_head(else_at: Vector3, aim_at: Vector3) -> Vector3:
 
 ## Something a missile wounds: a combat target's hit body (a straw man too) or somebody's own.
 static func _is_body(collider: Variant) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_body_q56(collider)
+	ValleyLife.QE("living_valley._is_body", _qt)
+	return _qr
+
+
+static func _is_body_q56(collider: Variant) -> bool:
 	return is_instance_valid(collider) and (collider is Hurtbox or collider is RigActor or (collider is Node and (collider as Node).has_meta(&"combat_target_id")))
 
 
 ## The hero's melee swing (DungeonFight, lane scenes round seven: one component for the valley, its barrow and the
 ## Sunken Vault). This scene is its host: the fight_* calls below answer for the local slot.
 func dungeon_fight() -> DungeonFight:
+	var _qt := ValleyLife.QB()
+	var _qr: DungeonFight = dungeon_fight_q56()
+	ValleyLife.QE("living_valley.dungeon_fight", _qt)
+	return _qr
+
+
+func dungeon_fight_q56() -> DungeonFight:
 	if _dungeon_fight == null:
 		_dungeon_fight = DungeonFight.new(self)
 	return _dungeon_fight
 
 
 func fight_actor(_slot: int) -> RigActor:
+	var _qt := ValleyLife.QB()
+	var _qr: RigActor = fight_actor_q56(_slot)
+	ValleyLife.QE("living_valley.fight_actor", _qt)
+	return _qr
+
+
+func fight_actor_q56(_slot: int) -> RigActor:
 	return player_actor
 
 
 func fight_ctrl(_slot: int) -> PlayerController:
+	var _qt := ValleyLife.QB()
+	var _qr: PlayerController = fight_ctrl_q56(_slot)
+	ValleyLife.QE("living_valley.fight_ctrl", _qt)
+	return _qr
+
+
+func fight_ctrl_q56(_slot: int) -> PlayerController:
 	return player_ctrl
 
 
 func fight_loadout(_slot: int) -> WeaponLoadoutController:
+	var _qt := ValleyLife.QB()
+	var _qr: WeaponLoadoutController = fight_loadout_q56(_slot)
+	ValleyLife.QE("living_valley.fight_loadout", _qt)
+	return _qr
+
+
+func fight_loadout_q56(_slot: int) -> WeaponLoadoutController:
 	return weapon_loadout
 
 
 func fight_foes(_slot: int) -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = fight_foes_q56(_slot)
+	ValleyLife.QE("living_valley.fight_foes", _qt)
+	return _qr
+
+
+func fight_foes_q56(_slot: int) -> Variant:
 	return _melee_foes()
 
 
 func fight_profile(_slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = fight_profile_q56(_slot)
+	ValleyLife.QE("living_valley.fight_profile", _qt)
+	return _qr
+
+
+func fight_profile_q56(_slot: int) -> String:
 	return _active_combat_profile()
 
 
 ## The weapon in hand as CombatProfiles knows it: its archetype, and which weapon of that kind (held_key).
 func fight_weapon_key(_slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = fight_weapon_key_q56(_slot)
+	ValleyLife.QE("living_valley.fight_weapon_key", _qt)
+	return _qr
+
+
+func fight_weapon_key_q56(_slot: int) -> String:
 	return CombatProfiles.held_key(_active_archetype(), String(weapon_loadout.get_active_moveset().get("weapon_id", "")) if weapon_loadout != null else "")
 
 
 func fight_archetype(_slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = fight_archetype_q56(_slot)
+	ValleyLife.QE("living_valley.fight_archetype", _qt)
+	return _qr
+
+
+func fight_archetype_q56(_slot: int) -> String:
 	return _active_archetype()
 
 
 func fight_aim_ray(_slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = fight_aim_ray_q56(_slot)
+	ValleyLife.QE("living_valley.fight_aim_ray", _qt)
+	return _qr
+
+
+func fight_aim_ray_q56(_slot: int) -> Dictionary:
 	return _player_aim_ray()
 
 
 func fight_shot_exclude(_slot: int) -> Array[RID]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[RID] = fight_shot_exclude_q56(_slot)
+	ValleyLife.QE("living_valley.fight_shot_exclude", _qt)
+	return _qr
+
+
+func fight_shot_exclude_q56(_slot: int) -> Array[RID]:
 	return _player_shot_exclude()
 
 
 func fight_feel(slot: int) -> CombatFeelHooks:
+	var _qt := ValleyLife.QB()
+	var _qr: CombatFeelHooks = fight_feel_q56(slot)
+	ValleyLife.QE("living_valley.fight_feel", _qt)
+	return _qr
+
+
+func fight_feel_q56(slot: int) -> CombatFeelHooks:
 	return combat_feel if slot == local_slot else null    # one per scene: the owning slot's
 
 
 func fight_trail(_slot: int) -> WeaponTrailVfx:
+	var _qt := ValleyLife.QB()
+	var _qr: WeaponTrailVfx = fight_trail_q56(_slot)
+	ValleyLife.QE("living_valley.fight_trail", _qt)
+	return _qr
+
+
+func fight_trail_q56(_slot: int) -> WeaponTrailVfx:
 	return weapon_trail_vfx
 
 
 func fight_weapons(_slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = fight_weapons_q56(_slot)
+	ValleyLife.QE("living_valley.fight_weapons", _qt)
+	return _qr
+
+
+func fight_weapons_q56(_slot: int) -> Array:
 	return [_equipped_vm_weapon, _equipped_world_weapon]
 
 
 func fight_combat_sys() -> CombatSys:
+	var _qt := ValleyLife.QB()
+	var _qr: CombatSys = fight_combat_sys_q56()
+	ValleyLife.QE("living_valley.fight_combat_sys", _qt)
+	return _qr
+
+
+func fight_combat_sys_q56() -> CombatSys:
 	return combat_sys
 
 
 func fight_audio(_slot: int) -> WorldAudioBridge:
+	var _qt := ValleyLife.QB()
+	var _qr: WorldAudioBridge = fight_audio_q56(_slot)
+	ValleyLife.QE("living_valley.fight_audio", _qt)
+	return _qr
+
+
+func fight_audio_q56(_slot: int) -> WorldAudioBridge:
 	return audio_bridge
 
 
 func fight_hitstop(_slot: int, seconds: float) -> void:
+	var _qt := ValleyLife.QB()
+	fight_hitstop_q56(_slot, seconds)
+	ValleyLife.QE("living_valley.fight_hitstop", _qt)
+
+
+func fight_hitstop_q56(_slot: int, seconds: float) -> void:
 	_hitstop_t = seconds
 
 
 ## Which encounter target a swing reaches (DungeonFight.pick_target). {} = the swing hits air.
 func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _pick_melee_target_q56(reach, arc_cos)
+	ValleyLife.QE("living_valley._pick_melee_target", _qt)
+	return _qr
+
+
+func _pick_melee_target_q56(reach: float, arc_cos: float) -> Dictionary:
 	return dungeon_fight().pick_target(local_slot, reach, arc_cos)
 
 
 ## One melee swing against the valley's encounter targets, begun and landed in one call (tools and tests that have no
 ## swing playing). In play the two halves are apart (DungeonFight.on_strike).
 func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_perform_melee_swing_q56(heavy)
+	ValleyLife.QE("living_valley.action_perform_melee_swing", _qt)
+	return _qr
+
+
+func action_perform_melee_swing_q56(heavy: bool = false) -> Dictionary:
 	return dungeon_fight().perform_swing(local_slot, heavy)
 
 
 ## RigActor.strike_host: one physics tick of the hero's strike, to DungeonFight (bows and staves do not strike).
 func _on_hero_strike(actor: RigActor, t0: float, t1: float, a1: float) -> void:
+	var _qt := ValleyLife.QB()
+	_on_hero_strike_q56(actor, t0, t1, a1)
+	ValleyLife.QE("living_valley._on_hero_strike", _qt)
+
+
+func _on_hero_strike_q56(actor: RigActor, t0: float, t1: float, a1: float) -> void:
 	if actor != player_actor or weapon_loadout == null or _active_archetype() == "recurve_bow":
 		return
 	if actor.throwing == actor.fsm.swing_id:
@@ -4904,16 +6610,37 @@ func _on_hero_strike(actor: RigActor, t0: float, t1: float, a1: float) -> void:
 
 
 func _begin_melee_swing(heavy: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _begin_melee_swing_q56(heavy)
+	ValleyLife.QE("living_valley._begin_melee_swing", _qt)
+	return _qr
+
+
+func _begin_melee_swing_q56(heavy: bool) -> Dictionary:
 	return dungeon_fight().begin_swing(local_slot, heavy)
 
 
 func _land_melee_swing(sw: Dictionary, row: Dictionary, contact: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _land_melee_swing_q56(sw, row, contact)
+	ValleyLife.QE("living_valley._land_melee_swing", _qt)
+	return _qr
+
+
+func _land_melee_swing_q56(sw: Dictionary, row: Dictionary, contact: Vector3) -> Dictionary:
 	return dungeon_fight().land_swing(local_slot, sw, row, contact)
 
 
 ## What the bow (sling, crossbow) in his hand looses at `draw`: {speed (m/s), variant}. The shot and the feather that
 ## shows where the wind will put it (ValleyWindAim) both ask here.
 func _bow_shot(draw: float, arrow_variant := "arrow") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _bow_shot_q56(draw, arrow_variant)
+	ValleyLife.QE("living_valley._bow_shot", _qt)
+	return _qr
+
+
+func _bow_shot_q56(draw: float, arrow_variant := "arrow") -> Dictionary:
 	var from_hand := GearHolds.model(_equipped_world_weapon)
 	if from_hand == "sling":
 		return {"speed": lerpf(16.0, 35.0, draw), "variant": "sling_stone"}      # (it loosed an arrow)
@@ -4926,6 +6653,13 @@ func _bow_shot(draw: float, arrow_variant := "arrow") -> Dictionary:
 ## The wind's mark at the crosshair while a shot is drawn or a throw held back (cloud WE).
 var wind_aim := ValleyWindAim.new()
 func _shot_in_hand(drawing: bool, arch: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _shot_in_hand_q56(drawing, arch)
+	ValleyLife.QE("living_valley._shot_in_hand", _qt)
+	return _qr
+
+
+func _shot_in_hand_q56(drawing: bool, arch: String) -> Dictionary:
 	if not drawing or _in_dungeon:
 		return {}
 	if arch == "recurve_bow":
@@ -4937,6 +6671,13 @@ func _shot_in_hand(drawing: bool, arch: String) -> Dictionary:
 
 ## How fast what he shoots with sends its shot at this draw (m/s).
 func _bow_speed(draw: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _bow_speed_q56(draw)
+	ValleyLife.QE("living_valley._bow_speed", _qt)
+	return _qr
+
+
+func _bow_speed_q56(draw: float) -> float:
 	return float(_bow_shot(clampf(draw, 0.25, 1.0))["speed"])
 
 
@@ -4944,6 +6685,13 @@ const LET_DOWN := 4.0             # draws a second
 
 ## The way his shot, his cast or his throw would leave now: his body draws, casts and throws along it (RigActor.shot_way, RigAim).
 func _hero_shot_way() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _hero_shot_way_q56()
+	ValleyLife.QE("living_valley._hero_shot_way", _qt)
+	return _qr
+
+
+func _hero_shot_way_q56() -> Vector3:
 	var speed := 34.0
 	var grav := 1.2
 	var throws := _throwing_now()
@@ -4961,6 +6709,13 @@ func _hero_shot_way() -> Vector3:
 ## Looses an arrow that lands under the crosshair in still air (ballistic solve from the bow hand); the wind carries it
 ## from there.
 func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_fire_recurve_bow_q56(draw_amount, arrow_variant)
+	ValleyLife.QE("living_valley.action_fire_recurve_bow", _qt)
+	return _qr
+
+
+func action_fire_recurve_bow_q56(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
 	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
 		return {"ok": false}
 	var clamped_draw := clampf(draw_amount, 0.25, 1.0)
@@ -5051,6 +6806,13 @@ var _form_sync_t := 0.0
 
 
 func spell_form_vfx() -> SpellFormVfx:
+	var _qt := ValleyLife.QB()
+	var _qr: SpellFormVfx = spell_form_vfx_q56()
+	ValleyLife.QE("living_valley.spell_form_vfx", _qt)
+	return _qr
+
+
+func spell_form_vfx_q56() -> SpellFormVfx:
 	if _form_vfx == null or not is_instance_valid(_form_vfx):
 		_form_vfx = SpellFormVfx.new()
 		_form_vfx.name = "SpellFormVfx"
@@ -5062,6 +6824,12 @@ func spell_form_vfx() -> SpellFormVfx:
 ## Fire, smoke, steam and the spell cubes are drawn once, a pixel wide, while the loading cover is up: their pipelines
 ## are then built, and the first cast in anger does not stop the game for a second and a half (S10 measured 1.52 s).
 func _warm_spell_looks() -> void:
+	var _qt := ValleyLife.QB()
+	_warm_spell_looks_q56()
+	ValleyLife.QE("living_valley._warm_spell_looks", _qt)
+
+
+func _warm_spell_looks_q56() -> void:
 	if DisplayServer.get_name() == "headless" or player_ctrl == null or player_ctrl.cam == null:
 		return
 	spell_form_vfx()
@@ -5100,6 +6868,12 @@ func _warm_spell_looks() -> void:
 
 ## The sound of each stage of a form (SpellFormVfx.staged), through the audio bridge's spell cues.
 func _on_spell_staged(school: String, form: String, stage: String, pos: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_on_spell_staged_q56(school, form, stage, pos)
+	ValleyLife.QE("living_valley._on_spell_staged", _qt)
+
+
+func _on_spell_staged_q56(school: String, form: String, stage: String, pos: Vector3) -> void:
 	if audio_bridge == null or not is_instance_valid(audio_bridge) or stage == "end":
 		return
 	var was_m := AudioServer.is_bus_mute(0)
@@ -5111,6 +6885,12 @@ func _on_spell_staged(school: String, form: String, stage: String, pos: Vector3)
 ## A composed spell leaves a player's hand (ValleySpellCaster.form_cast). Runes and wards are drawn from
 ## the bridge's own records instead (sync_standing), so they are what a loaded game shows too.
 func _on_form_cast(_ps: int, school: String, form: String, origin: Vector3, point: Vector3, res: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_form_cast_q56(_ps, school, form, origin, point, res)
+	ValleyLife.QE("living_valley._on_form_cast", _qt)
+
+
+func _on_form_cast_q56(_ps: int, school: String, form: String, origin: Vector3, point: Vector3, res: Dictionary) -> void:
 	if form in ["rune", "ward"] and bool(res.get("ok", false)):   # cloud SK magic: on open ground too (SpellField keeps them)
 		_form_sync_t = 0.0
 		return
@@ -5119,6 +6899,12 @@ func _on_form_cast(_ps: int, school: String, form: String, origin: Vector3, poin
 
 
 func _sync_form_vfx(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_form_vfx_q56(dt)
+	ValleyLife.QE("living_valley._sync_form_vfx", _qt)
+
+
+func _sync_form_vfx_q56(dt: float) -> void:
 	_form_sync_t -= dt
 	if _form_sync_t > 0.0 or _spells == null or not is_instance_valid(_spells) or _spells.m9_bridge == null:
 		return
@@ -5133,6 +6919,13 @@ func _sync_form_vfx(dt: float) -> void:
 ## Casts the slot's selected composed spell (its spellbook, ValleySpellCaster.spellbook_of) where the crosshair rests: at
 ## arm's length for a touch, on the ground before him for a rune or ward, about him for an aura, else as far as it carries.
 func action_cast_composed(index: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_cast_composed_q56(index)
+	ValleyLife.QE("living_valley.action_cast_composed", _qt)
+	return _qr
+
+
+func action_cast_composed_q56(index: int = -1) -> Dictionary:
 	if player_actor == null or weapon_loadout == null or _active_archetype() != "spell_staff":
 		return {"ok": false, "why": ScreenWords.w("valley.living.no_staff_in_hand")}
 	var sp := _valley_spells()
@@ -5166,6 +6959,13 @@ func action_cast_composed(index: int = -1) -> Dictionary:
 
 
 func _ground_under(p: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _ground_under_q56(p)
+	ValleyLife.QE("living_valley._ground_under", _qt)
+	return _qr
+
+
+func _ground_under_q56(p: Vector3) -> Vector3:
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0.0, 1.6, 0.0), p - Vector3(0.0, 3.0, 0.0), 1)
 	q.exclude = _player_shot_exclude()
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
@@ -5181,6 +6981,12 @@ var _spells_selection: Dictionary = {}   # player_slot -> spell index, kept acro
 ## Frees the spell caster (its matter sites, views and fire crew belong to the world being replaced); the next
 ## _valley_spells() builds a fresh one for the new world. Each slot keeps its chosen spell.
 func _drop_valley_spells() -> void:
+	var _qt := ValleyLife.QB()
+	_drop_valley_spells_q56()
+	ValleyLife.QE("living_valley._drop_valley_spells", _qt)
+
+
+func _drop_valley_spells_q56() -> void:
 	if _spells != null and is_instance_valid(_spells):
 		_spells_selection = _spells.selection.duplicate()
 		for v: Variant in _spells.views.values():
@@ -5194,6 +7000,13 @@ func _drop_valley_spells() -> void:
 
 
 func _valley_spells() -> ValleySpellCaster:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySpellCaster = _valley_spells_q56()
+	ValleyLife.QE("living_valley._valley_spells", _qt)
+	return _qr
+
+
+func _valley_spells_q56() -> ValleySpellCaster:
 	if _spells != null and is_instance_valid(_spells):
 		return _spells
 	_spells = ValleySpellCaster.new().setup({visuals = DisplayServer.get_name() != "headless", async_step = true})
@@ -5237,6 +7050,12 @@ func _valley_spells() -> ValleySpellCaster:
 ## the matter steps on a worker thread with the budgets.json degrade ladder, and the spell HUD goes on this slot's
 ## WorldHudOrchestrator.
 func _bind_spells_ws6b(sp: ValleySpellCaster) -> void:
+	var _qt := ValleyLife.QB()
+	_bind_spells_ws6b_q56(sp)
+	ValleyLife.QE("living_valley._bind_spells_ws6b", _qt)
+
+
+func _bind_spells_ws6b_q56(sp: ValleySpellCaster) -> void:
 	sp.deed_sink = _deeds_presenter().on_matter_deed
 	sp.eye_fn = func() -> Vector3:
 		var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
@@ -5258,6 +7077,13 @@ var spell_hud: ValleySpellHud = null
 
 
 func _mount_spell_hud(sp: ValleySpellCaster) -> ValleySpellHud:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySpellHud = _mount_spell_hud_q56(sp)
+	ValleyLife.QE("living_valley._mount_spell_hud", _qt)
+	return _qr
+
+
+func _mount_spell_hud_q56(sp: ValleySpellCaster) -> ValleySpellHud:
 	if hud_orchestrator == null or not is_instance_valid(hud_orchestrator):
 		return null
 	if spell_hud == null or not is_instance_valid(spell_hud):
@@ -5280,12 +7106,26 @@ const SPELL_TOUCH_REACH_TP_M := 2.3
 
 
 func spell_touch_reach() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = spell_touch_reach_q56()
+	ValleyLife.QE("living_valley.spell_touch_reach", _qt)
+	return _qr
+
+
+func spell_touch_reach_q56() -> float:
 	return SPELL_TOUCH_REACH_TP_M if player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"tp" else SPELL_TOUCH_REACH_M
 
 
 ## True when the readied spell should be the touch form: the crosshair rests on some thing within SPELL_TOUCH_REACH_M.
 ## A touch hurts nobody, so a foe or a straw man takes the bolt however near he stands.
 func spell_touch_wanted() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = spell_touch_wanted_q56()
+	ValleyLife.QE("living_valley.spell_touch_wanted", _qt)
+	return _qr
+
+
+func spell_touch_wanted_q56() -> bool:
 	if player_actor == null:
 		return false
 	var shot := _solve_shot(34.0, 0.0, 0.4)
@@ -5295,6 +7135,13 @@ func spell_touch_wanted() -> bool:
 ## The one cast: with the staff in hand, the readied spell as a touch up close or a bolt further off; without it, the
 ## body's short "no focus" shake (spec 4.3 F).
 func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_cast_spell_q56(charge_amount)
+	ValleyLife.QE("living_valley.action_cast_spell", _qt)
+	return _qr
+
+
+func action_cast_spell_q56(charge_amount: float = 1.0) -> Dictionary:
 	if weapon_loadout == null or String(weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff":
 		if player_actor != null and player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
@@ -5320,6 +7167,13 @@ var _cast_press_id := -1
 const OPEN_HAND_WILL := 1.5
 
 func open_hand() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = open_hand_q56()
+	ValleyLife.QE("living_valley.open_hand", _qt)
+	return _qr
+
+
+func open_hand_q56() -> bool:
 	if weapon_loadout == null or player_actor == null or _active_archetype() == "spell_staff" or not SkActs.has_act(session, local_slot, "mysteries.act_open_hand"):
 		return false
 	var sp := _valley_spells().spell_of(local_slot)
@@ -5327,6 +7181,12 @@ func open_hand() -> bool:
 
 
 func action_press_cast() -> void:
+	var _qt := ValleyLife.QB()
+	action_press_cast_q56()
+	ValleyLife.QE("living_valley.action_press_cast", _qt)
+
+
+func action_press_cast_q56() -> void:
 	if open_hand() and not player_actor.is_down() and not player_actor.is_riding():
 		action_cast_spell_touch()
 		return
@@ -5341,6 +7201,13 @@ func action_press_cast() -> void:
 
 
 func action_cast_spell_touch() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_cast_spell_touch_q56()
+	ValleyLife.QE("living_valley.action_cast_spell_touch", _qt)
+	return _qr
+
+
+func action_cast_spell_touch_q56() -> Dictionary:
 	if player_actor == null or weapon_loadout == null:
 		return {"ok": false}
 	var bare := open_hand()                    # cloud SK act
@@ -5373,6 +7240,13 @@ func action_cast_spell_touch() -> Dictionary:
 
 ## Selects the slot's spell: 0 Flame, 1 Tide, 2 Storm; -1 cycles to the next.
 func action_select_spell(index: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_select_spell_q56(index)
+	ValleyLife.QE("living_valley.action_select_spell", _qt)
+	return _qr
+
+
+func action_select_spell_q56(index: int) -> Dictionary:
 	if index < 0:
 		return _valley_spells().cycle_spell(local_slot, 1)
 	return _valley_spells().select_spell(local_slot, index)
@@ -5380,6 +7254,13 @@ func action_select_spell(index: int) -> Dictionary:
 
 ## Casts a staff bolt that lands under the crosshair.
 func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcane") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_cast_spell_bolt_q56(charge_amount, element)
+	ValleyLife.QE("living_valley.action_cast_spell_bolt", _qt)
+	return _qr
+
+
+func action_cast_spell_bolt_q56(charge_amount: float = 1.0, element: String = "arcane") -> Dictionary:
 	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
 		return {"ok": false}
 	if element == "arcane":
@@ -5456,6 +7337,12 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 
 ## The sling is heard going round, quicker and higher as it is drawn: it tells him when to let go, and others that he is there.
 func _on_hero_beat(kind: StringName, info: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_hero_beat_q56(kind, info)
+	ValleyLife.QE("living_valley._on_hero_beat", _qt)
+
+
+func _on_hero_beat_q56(kind: StringName, info: Dictionary) -> void:
 	if kind == &"whirl" and audio_bridge != null and is_instance_valid(audio_bridge):
 		var d := float(info.get("draw", 0.0))
 		audio_bridge.play_layer(audio_bridge.weapon_swing_cue(&"ranged"), player_actor.global_position + Vector3.UP * 1.9, local_slot, 0.75 + 0.6 * d, -8.0 + 4.0 * d)
@@ -5463,6 +7350,13 @@ func _on_hero_beat(kind: StringName, info: Dictionary) -> void:
 
 ## What is in his hand can be thrown, and this press throws it: unless somebody stands near enough to be struck with it.
 func _throw_wanted() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _throw_wanted_q56()
+	ValleyLife.QE("living_valley._throw_wanted", _qt)
+	return _qr
+
+
+func _throw_wanted_q56() -> bool:
 	if weapon_loadout == null or Throwing.model(_equipped_world_weapon) == "" or not _equipped_world_weapon.visible:
 		return false
 	return dungeon_fight().pick_target(local_slot, Throwing.NEAR_M, 0.5).is_empty()
@@ -5471,12 +7365,26 @@ func _throw_wanted() -> bool:
 ## Will what he holds back go hard? The fight calls it heavy only as the button is let go (ActionFSM.release_attack): asked
 ## before that, his body and the feather reckoned with a flick, and the hard throw then went half as far again.
 func _throws_hard() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _throws_hard_q56()
+	ValleyLife.QE("living_valley._throws_hard", _qt)
+	return _qr
+
+
+func _throws_hard_q56() -> bool:
 	var f := player_actor.fsm
 	return f.heavy or (f.charging and f.hold >= ActionFSM.HOLD_T)
 
 
 ## How a throw leaves for `shot`'s mark (_solve_shot): never steeper than its loft. The feather asks here too.
 func _throw_velocity(shot: Dictionary, name: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _throw_velocity_q56(shot, name)
+	ValleyLife.QE("living_valley._throw_velocity", _qt)
+	return _qr
+
+
+func _throw_velocity_q56(shot: Dictionary, name: String) -> Vector3:
 	var vel := Throwing.lofted(shot["velocity"], shot["look"], name)
 	if player_actor.is_riding():
 		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
@@ -5486,6 +7394,13 @@ func _throw_velocity(shot: Dictionary, name: String) -> Vector3:
 ## It leaves his hand toward the crosshair. The thing itself lies where it comes to rest until somebody takes it up
 ## (ValleyGear), and the next like it in his pack comes to hand.
 func action_throw(hard: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_throw_q56(hard)
+	ValleyLife.QE("living_valley.action_throw", _qt)
+	return _qr
+
+
+func action_throw_q56(hard: bool) -> Dictionary:
 	var name := Throwing.model(_equipped_world_weapon)
 	if name == "" or player_actor == null or player_projectiles_root == null:
 		return {"ok": false}
@@ -5525,6 +7440,12 @@ func action_throw(hard: bool) -> Dictionary:
 ## The bow in his own view. The one others see is drawn by the hand that draws it (VoxelRig._gear_ik): told the draw from
 ## here as well, it showed an arrow lying across him while the hand was still at the quiver.
 func _set_bow_rig_draw(amount: float) -> void:
+	var _qt := ValleyLife.QB()
+	_set_bow_rig_draw_q56(amount)
+	ValleyLife.QE("living_valley._set_bow_rig_draw", _qt)
+
+
+func _set_bow_rig_draw_q56(amount: float) -> void:
 	var w := _equipped_vm_weapon
 	if w != null and is_instance_valid(w) and w.has_method(&"set_draw_amount"):
 		w.call(&"set_draw_amount", amount)
@@ -5534,6 +7455,12 @@ const SPELL_GESTURES := {"fire": &"flame", "water": &"tide", "charge": &"storm"}
 
 
 func _set_staff_rig_charge(amount: float) -> void:
+	var _qt := ValleyLife.QB()
+	_set_staff_rig_charge_q56(amount)
+	ValleyLife.QE("living_valley._set_staff_rig_charge", _qt)
+
+
+func _set_staff_rig_charge_q56(amount: float) -> void:
 	for w: Node3D in [_equipped_world_weapon, _equipped_vm_weapon]:
 		if w != null and is_instance_valid(w) and w.has_method(&"set_charge_amount"):
 			w.call(&"set_charge_amount", amount)
@@ -5545,6 +7472,12 @@ func _set_staff_rig_charge(amount: float) -> void:
 
 
 func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_player_projectile_impacted_q56(hit_info)
+	ValleyLife.QE("living_valley._on_player_projectile_impacted", _qt)
+
+
+func _on_player_projectile_impacted_q56(hit_info: Dictionary) -> void:
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		combat_encounters.register_projectile_hit(SpellField.of(self).bolt_meets(hit_info)   # cloud SK magic: water and metal on him
 			if String(hit_info.get("variant", "")) == "spell_bolt" else hit_info)
@@ -5558,6 +7491,12 @@ func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 
 
 func _tick_live_combat(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_live_combat_q56(dt)
+	ValleyLife.QE("living_valley._tick_live_combat", _qt)
+
+
+func _tick_live_combat_q56(dt: float) -> void:
 	if player_actor == null or not is_instance_valid(player_actor) or weapon_loadout == null:
 		return
 
@@ -5736,6 +7675,13 @@ func _tick_live_combat(dt: float) -> void:
 ## Where an enemy blow meets the hero's raised guard: the shield arm (or the sword hand), a little toward the
 ## attacker, kept below the hero's chin. `fallback` when the rig has no such bones.
 func _guard_contact_point(to_att: Vector3, fallback: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _guard_contact_point_q56(to_att, fallback)
+	ValleyLife.QE("living_valley._guard_contact_point", _qt)
+	return _qr
+
+
+func _guard_contact_point_q56(to_att: Vector3, fallback: Vector3) -> Vector3:
 	if player_actor == null or player_actor.rig == null:
 		return fallback
 	var sh := weapon_loadout != null and bool(weapon_loadout.get_active_loadout().get("has_shield", false))
@@ -5751,11 +7697,24 @@ func _guard_contact_point(to_att: Vector3, fallback: Vector3) -> Vector3:
 
 ## RigActor.parry_judge for the local hero: is this slot's CombatSys parry window open (one authority, P3)?
 func _player_parry_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _player_parry_open_q56()
+	ValleyLife.QE("living_valley._player_parry_open", _qt)
+	return _qr
+
+
+func _player_parry_open_q56() -> bool:
 	return combat_sys != null and combat_sys.parry_open(local_slot)
 
 
 ## Telegraphs, the lock marker, the crosshair and the target bar, every frame.
 func _tick_combat_feedback(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_combat_feedback_q56(dt)
+	ValleyLife.QE("living_valley._tick_combat_feedback", _qt)
+
+
+func _tick_combat_feedback_q56(dt: float) -> void:
 	var rows: Array = _melee_foes().get_lock_on_candidates(local_slot, false)
 	# P3: notices that can wait do, while this player fights (NoticeToastBar.held).
 	var fighting := bool(_melee_foes().is_player_in_combat(local_slot))
@@ -5835,6 +7794,12 @@ func _tick_combat_feedback(dt: float) -> void:
 ## combat.style = directional: which side the next blow or the raised guard is on, and where the nearest wound-up blow is
 ## coming from, round the screen centre while a fight is on.
 func _show_combat_sides(rows: Array, ranged: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_show_combat_sides_q56(rows, ranged)
+	ValleyLife.QE("living_valley._show_combat_sides", _qt)
+
+
+func _show_combat_sides_q56(rows: Array, ranged: bool) -> void:
 	var on := player_ctrl.combat != null and player_ctrl.combat.style == &"directional" and not ranged \
 			and (player_ctrl.is_locked() or player_actor.fsm.is_attack() or player_actor.fsm.state == ActionFSM.State.BLOCK
 				or bool(_melee_foes().is_player_in_combat(local_slot)))
@@ -5865,6 +7830,12 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 
 
 func _on_combat_hit(hit_info: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_combat_hit_q56(hit_info)
+	ValleyLife.QE("living_valley._on_combat_hit", _qt)
+
+
+func _on_combat_hit_q56(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
 	BodyMarks.on_blow(self, hit_info)
 	PlaceMagic.on_hit(self, hit_info)
@@ -5918,6 +7889,12 @@ func _on_combat_hit(hit_info: Dictionary) -> void:
 
 
 func _on_parry_triggered(parry_info: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_parry_triggered_q56(parry_info)
+	ValleyLife.QE("living_valley._on_parry_triggered", _qt)
+
+
+func _on_parry_triggered_q56(parry_info: Dictionary) -> void:
 	last_parry_event = parry_info.duplicate(true)
 	var p_at: Vector3 = parry_info.get("spark_pos", player_actor.global_position + Vector3(0.0, 1.2, 0.0)) if player_actor != null else Vector3.ZERO
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx) and player_actor != null:
@@ -5948,6 +7925,12 @@ func _on_parry_triggered(parry_info: Dictionary) -> void:
 ## A weapon has fallen: told by whose it was. The hero's own names the key that takes it up; a foe's (`source_id`) is only
 ## said to lie there, briefly (by the body the prompt says "Search").
 func _on_loot_dropped(drop_info: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_loot_dropped_q56(drop_info)
+	ValleyLife.QE("living_valley._on_loot_dropped", _qt)
+
+
+func _on_loot_dropped_q56(drop_info: Dictionary) -> void:
 	if hud != null:
 		var arch := String(drop_info.get("archetype", "weapon")).replace("_", " ").to_lower()
 		var tier := String(drop_info.get("material_tier", "steel")).replace("_", " ").to_lower()
@@ -5958,6 +7941,12 @@ func _on_loot_dropped(drop_info: Dictionary) -> void:
 
 
 func _on_spar_completed(spar_info: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_spar_completed_q56(spar_info)
+	ValleyLife.QE("living_valley._on_spar_completed", _qt)
+
+
+func _on_spar_completed_q56(spar_info: Dictionary) -> void:
 	var how := String(spar_info.get("result", "player_victory"))
 	if how != "player_victory":
 		_bout_lost = how == "hero_down"
@@ -5976,6 +7965,12 @@ func _on_spar_completed(spar_info: Dictionary) -> void:
 
 
 func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_enemy_attack_resolved_q56(event_info)
+	ValleyLife.QE("living_valley._on_enemy_attack_resolved", _qt)
+
+
+func _on_enemy_attack_resolved_q56(event_info: Dictionary) -> void:
 	last_enemy_attack_event = event_info.duplicate(true)
 	CombatSysLiveBridge.report(combat_sys, local_slot, event_info)
 	var res := String(event_info.get("result", ""))
@@ -6059,6 +8054,13 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 
 
 func _sync_district_banner(force: bool = false) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _sync_district_banner_q56(force)
+	ValleyLife.QE("living_valley._sync_district_banner", _qt)
+	return _qr
+
+
+func _sync_district_banner_q56(force: bool = false) -> bool:
 	if world == null or hud == null or player_actor == null or not is_instance_valid(player_actor):
 		return false
 	var dist_name := dungeon_place_name() if _in_dungeon else world.get_district_at(player_actor.global_position, _last_district_name)
@@ -6071,6 +8073,13 @@ func _sync_district_banner(force: bool = false) -> bool:
 
 
 func _compute_hud_dirty_signature() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _compute_hud_dirty_signature_q56()
+	ValleyLife.QE("living_valley._compute_hud_dirty_signature", _qt)
+	return _qr
+
+
+func _compute_hud_dirty_signature_q56() -> String:
 	var hp_i := 100
 	var st_i := 100
 	var sp_b := 0
@@ -6098,6 +8107,13 @@ func _compute_hud_dirty_signature() -> String:
 
 
 func _refresh_hud_if_dirty() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _refresh_hud_if_dirty_q56()
+	ValleyLife.QE("living_valley._refresh_hud_if_dirty", _qt)
+	return _qr
+
+
+func _refresh_hud_if_dirty_q56() -> bool:
 	if hud == null or session == null:
 		return false
 	var sig := _compute_hud_dirty_signature()
@@ -6110,6 +8126,13 @@ func _refresh_hud_if_dirty() -> bool:
 
 
 func get_total_draw_call_estimate() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = get_total_draw_call_estimate_q56()
+	ValleyLife.QE("living_valley.get_total_draw_call_estimate", _qt)
+	return _qr
+
+
+func get_total_draw_call_estimate_q56() -> int:
 	var total := 0
 	var stack: Array[Node] = [self]
 	while not stack.is_empty():
@@ -6202,10 +8225,24 @@ func _run_test_sweep() -> void:
 
 ## Screens the layout probe may open by name besides the hub pages.
 func overhaul_probe_screens() -> PackedStringArray:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedStringArray = overhaul_probe_screens_q56()
+	ValleyLife.QE("living_valley.overhaul_probe_screens", _qt)
+	return _qr
+
+
+func overhaul_probe_screens_q56() -> PackedStringArray:
 	return PackedStringArray(["codex", "atlas", "notice_board", "station", "road_encounter", "wilderness_site", "waystone", "talk"])
 
 
 func overhaul_probe_open(screen_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = overhaul_probe_open_q56(screen_id)
+	ValleyLife.QE("living_valley.overhaul_probe_open", _qt)
+	return _qr
+
+
+func overhaul_probe_open_q56(screen_id: String) -> bool:
 	if hud_orchestrator == null:
 		return false
 	match screen_id:
@@ -6233,6 +8270,12 @@ func overhaul_probe_open(screen_id: String) -> bool:
 
 
 func overhaul_probe_close(screen_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	overhaul_probe_close_q56(screen_id)
+	ValleyLife.QE("living_valley.overhaul_probe_close", _qt)
+
+
+func overhaul_probe_close_q56(screen_id: String) -> void:
 	if hud_orchestrator == null:
 		return
 	match screen_id:

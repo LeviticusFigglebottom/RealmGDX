@@ -73,6 +73,13 @@ var _person_of_actor: Dictionary = {}  # RigActor.actor_id -> Person id in the v
 
 
 static func of(p_host: Node) -> ValleyWarBand:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyWarBand = of_q36(p_host)
+	ValleyLife.QE("valley_war_band.of", _qt)
+	return _qr
+
+
+static func of_q36(p_host: Node) -> ValleyWarBand:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleyWarBand:
 		return n as ValleyWarBand
@@ -84,6 +91,12 @@ static func of(p_host: Node) -> ValleyWarBand:
 
 
 func _ready() -> void:
+	var _qt := ValleyLife.QB()
+	_ready_q36()
+	ValleyLife.QE("valley_war_band._ready", _qt)
+
+
+func _ready_q36() -> void:
 	_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	deeds.sink = _deed_to_store
 	deeds.slot_of = func(id: int) -> int:
@@ -92,6 +105,12 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q36()
+	ValleyLife.QE("valley_war_band._exit_tree", _qt)
+
+
+func _exit_tree_q36() -> void:
 	var enc: ValleyCombatEncounters = null
 	if is_instance_valid(_enc_bound):
 		enc = _enc_bound as ValleyCombatEncounters
@@ -108,17 +127,38 @@ func _exit_tree() -> void:
 # ------------------------------------------------------------------ wiring
 
 func _session() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q36()
+	ValleyLife.QE("valley_war_band._session", _qt)
+	return _qr
+
+
+func _session_q36() -> Object:
 	var s: Variant = host.get(&"session") if host != null else null
 	return s as Object if s != null and is_instance_valid(s) else null
 
 
 func _tick_now() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_now_q36()
+	ValleyLife.QE("valley_war_band._tick_now", _qt)
+	return _qr
+
+
+func _tick_now_q36() -> int:
 	var s := _session()
 	var ch: Variant = s.get(&"chronicle") if s != null else null
 	return maxi(0, int((ch as Object).call(&"get_tick"))) if ch != null and is_instance_valid(ch) else -1
 
 
 func band() -> WarBand:
+	var _qt := ValleyLife.QB()
+	var _qr: WarBand = band_q36()
+	ValleyLife.QE("valley_war_band.band", _qt)
+	return _qr
+
+
+func band_q36() -> WarBand:
 	var s := _session()
 	if s == null:
 		return null
@@ -139,11 +179,24 @@ func band() -> WarBand:
 
 
 func _enc() -> ValleyCombatEncounters:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyCombatEncounters = _enc_q36()
+	ValleyLife.QE("valley_war_band._enc", _qt)
+	return _qr
+
+
+func _enc_q36() -> ValleyCombatEncounters:
 	var e: Variant = host.get(&"combat_encounters") if host != null else null
 	return e as ValleyCombatEncounters if e != null and is_instance_valid(e) else null
 
 
 func _bind_encounters() -> void:
+	var _qt := ValleyLife.QB()
+	_bind_encounters_q36()
+	ValleyLife.QE("valley_war_band._bind_encounters", _qt)
+
+
+func _bind_encounters_q36() -> void:
 	var enc := _enc()
 	if enc == _enc_bound:
 		return
@@ -158,11 +211,25 @@ func _bind_encounters() -> void:
 
 
 func local_slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = local_slot_q36()
+	ValleyLife.QE("valley_war_band.local_slot", _qt)
+	return _qr
+
+
+func local_slot_q36() -> int:
 	var v: Variant = host.get(&"local_slot") if host != null else 0
 	return int(v) if v != null else 0
 
 
 func leader(slot: int) -> RigActor:
+	var _qt := ValleyLife.QB()
+	var _qr: RigActor = leader_q36(slot)
+	ValleyLife.QE("valley_war_band.leader", _qt)
+	return _qr
+
+
+func leader_q36(slot: int) -> RigActor:
 	var a: Variant = leaders.get(slot, null)
 	if a == null and slot == local_slot() and host != null:
 		a = host.get(&"player_actor")
@@ -172,12 +239,25 @@ func leader(slot: int) -> RigActor:
 
 
 func bind_leader(slot: int, actor: RigActor) -> void:
+	var _qt := ValleyLife.QB()
+	bind_leader_q36(slot, actor)
+	ValleyLife.QE("valley_war_band.bind_leader", _qt)
+
+
+func bind_leader_q36(slot: int, actor: RigActor) -> void:
 	leaders[slot] = actor
 
 
 ## Lane M: the slot's rank limit (ValleyRankVerbs.max_band_size: 0/2/4/8/12/20 by FactionLedger rank), or -1 when
 ## the session has no rank verbs (tools, old sessions) so only the live cap applies.
 func _rank_cap(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _rank_cap_q36(slot)
+	ValleyLife.QE("valley_war_band._rank_cap", _qt)
+	return _qr
+
+
+func _rank_cap_q36(slot: int) -> int:
 	var s := _session()
 	var rv: Variant = ValleyRankVerbs.of(s) if s != null else null
 	return int(rv.call(&"max_band_size", slot)) if rv != null else 1 << 20
@@ -186,6 +266,13 @@ func _rank_cap(slot: int) -> int:
 ## The live cap: the host's `player.warband_cap` config override when it has one, else data/combat/warband.json
 ## `max_size` (read again on every hire; clamped to WarBand.HARD_CAP).
 func _knob_max_size() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _knob_max_size_q36()
+	ValleyLife.QE("valley_war_band._knob_max_size", _qt)
+	return _qr
+
+
+func _knob_max_size_q36() -> int:
 	var s := _session()
 	var gs: Variant = s.get(&"game_session") if s != null else null
 	if gs != null and gs is Object:
@@ -199,6 +286,13 @@ func _knob_max_size() -> int:
 
 ## Wages: the host's `player.warband_wage_mult` config override when it has one, else the data's `wages.mult`.
 func _wage_mult() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _wage_mult_q36()
+	ValleyLife.QE("valley_war_band._wage_mult", _qt)
+	return _qr
+
+
+func _wage_mult_q36() -> float:
 	var s := _session()
 	var gs: Variant = s.get(&"game_session") if s != null else null
 	if gs != null and gs is Object:
@@ -213,6 +307,13 @@ func _wage_mult() -> float:
 ## Sellsword prices: the host's `player.sellsword_price_mult` config override when it has one, else
 ## data/combat/sellswords.json `price_mult` (0 = no contracts offered).
 func _contract_price_mult() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _contract_price_mult_q36()
+	ValleyLife.QE("valley_war_band._contract_price_mult", _qt)
+	return _qr
+
+
+func _contract_price_mult_q36() -> float:
 	var s := _session()
 	var gs: Variant = s.get(&"game_session") if s != null else null
 	if gs != null and gs is Object:
@@ -226,6 +327,13 @@ func _contract_price_mult() -> float:
 
 ## Today's day number on the Chronicle's clock (wages fall due at each new one); -1 without a Chronicle.
 func today() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = today_q36()
+	ValleyLife.QE("valley_war_band.today", _qt)
+	return _qr
+
+
+func today_q36() -> int:
 	var s := _session()
 	if s == null or s.get(&"chronicle") == null:
 		return -1
@@ -234,6 +342,12 @@ func today() -> int:
 
 ## Each new day: every slot's wages (WarBand.settle_days); the local slot hears of it on the caption strip.
 func _settle_wages(b: WarBand) -> void:
+	var _qt := ValleyLife.QB()
+	_settle_wages_q36(b)
+	ValleyLife.QE("valley_war_band._settle_wages", _qt)
+
+
+func _settle_wages_q36(b: WarBand) -> void:
 	var d := today()
 	if d < 0:
 		return
@@ -250,6 +364,13 @@ func _settle_wages(b: WarBand) -> void:
 
 
 func _purse_coin(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _purse_coin_q36(slot)
+	ValleyLife.QE("valley_war_band._purse_coin", _qt)
+	return _qr
+
+
+func _purse_coin_q36(slot: int) -> int:
 	var s := _session()
 	var sf: Variant = s.get(&"surfaces") if s != null else null
 	if sf == null or not (sf as Object).call(&"has_player", slot):
@@ -262,6 +383,13 @@ func _purse_coin(slot: int) -> int:
 
 ## The one purse (as ValleyMounts.buy_horse): ValleySurfaces is debited, then every mirror and the player's Person.
 func _purse_debit(slot: int, cp: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _purse_debit_q36(slot, cp)
+	ValleyLife.QE("valley_war_band._purse_debit", _qt)
+	return _qr
+
+
+func _purse_debit_q36(slot: int, cp: int) -> bool:
 	var s := _session()
 	var sf: Variant = s.get(&"surfaces") if s != null else null
 	if sf == null or not (sf as Object).call(&"has_player", slot) or int((sf as Object).call(&"coin_of", slot)) < cp:
@@ -277,6 +405,13 @@ func _purse_debit(slot: int, cp: int) -> bool:
 
 
 func _companions(slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _companions_q36(slot)
+	ValleyLife.QE("valley_war_band._companions", _qt)
+	return _qr
+
+
+func _companions_q36(slot: int) -> Array:
 	var s := _session()
 	var pr: Variant = s.get(&"progression") if s != null else null
 	if pr == null:
@@ -292,6 +427,13 @@ func _companions(slot: int) -> Array:
 ## Shouts `order` for `slot` (FOLLOW, HOLD, CHARGE, FALL BACK): the band's command, then the shout as a caption and
 ## the members' answers as barks. Returns the WarBand result.
 func shout(slot: int, order: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = shout_q36(slot, order)
+	ValleyLife.QE("valley_war_band.shout", _qt)
+	return _qr
+
+
+func shout_q36(slot: int, order: String) -> Dictionary:
 	var b := band()
 	var lead := leader(slot)
 	if b == null:
@@ -322,6 +464,13 @@ func shout(slot: int, order: String) -> Dictionary:
 
 
 func hire(slot: int, kind: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = hire_q36(slot, kind)
+	ValleyLife.QE("valley_war_band.hire", _qt)
+	return _qr
+
+
+func hire_q36(slot: int, kind: String) -> Dictionary:
 	var b := band()
 	if b == null:
 		return {"ok": false, "error": "no session"}
@@ -337,6 +486,13 @@ func hire(slot: int, kind: String) -> Dictionary:
 
 
 func muster_companions(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = muster_companions_q36(slot)
+	ValleyLife.QE("valley_war_band.muster_companions", _qt)
+	return _qr
+
+
+func muster_companions_q36(slot: int) -> Dictionary:
 	var b := band()
 	if b == null:
 		return {"ok": false, "error": "no session"}
@@ -350,6 +506,13 @@ func muster_companions(slot: int) -> Dictionary:
 ## The muster card's "Pay the wages you owe": the band's warband_pay command.
 ## Pays what is owed, or with `ahead_days` > 0 that many days of the band's wages ahead (the one purse).
 func pay_wages(slot: int, ahead_days: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pay_wages_q36(slot, ahead_days)
+	ValleyLife.QE("valley_war_band.pay_wages", _qt)
+	return _qr
+
+
+func pay_wages_q36(slot: int, ahead_days: int = 0) -> Dictionary:
 	var b := band()
 	if b == null:
 		return {"ok": false, "error": "no session"}
@@ -361,6 +524,13 @@ func pay_wages(slot: int, ahead_days: int = 0) -> Dictionary:
 
 
 func dismiss(slot: int, member_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = dismiss_q36(slot, member_id)
+	ValleyLife.QE("valley_war_band.dismiss", _qt)
+	return _qr
+
+
+func dismiss_q36(slot: int, member_id: String) -> Dictionary:
 	var b := band()
 	return b.submit(slot, &"warband_dismiss", {"member": member_id}) if b != null else {"ok": false}
 
@@ -368,6 +538,12 @@ func dismiss(slot: int, member_id: String) -> Dictionary:
 # ------------------------------------------------------------------ input (the local slot; a child hears it first)
 
 func _unhandled_input(event: InputEvent) -> void:
+	var _qt := ValleyLife.QB()
+	_unhandled_input_q36(event)
+	ValleyLife.QE("valley_war_band._unhandled_input", _qt)
+
+
+func _unhandled_input_q36(event: InputEvent) -> void:
 	if host == null or not is_inside_tree():
 		return
 	if host.has_method(&"is_automated_mode") and bool(host.call(&"is_automated_mode")):
@@ -394,6 +570,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## LivingValley._process: one line. Tests drive `tick` themselves with auto_tick off.
 func frame(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	frame_q36(dt)
+	ValleyLife.QE("valley_war_band.frame", _qt)
+
+
+func frame_q36(dt: float) -> void:
 	if auto_tick:
 		tick(dt)
 	if host != null:
@@ -407,6 +589,12 @@ func frame(dt: float) -> void:
 
 
 func tick(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q36(dt)
+	ValleyLife.QE("valley_war_band.tick", _qt)
+
+
+func tick_q36(dt: float) -> void:
 	var b := band()
 	if b == null:
 		return
@@ -441,6 +629,13 @@ func tick(dt: float) -> void:
 
 
 func _foes() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _foes_q36()
+	ValleyLife.QE("valley_war_band._foes", _qt)
+	return _qr
+
+
+func _foes_q36() -> Array:
 	var enc := _enc()
 	if enc == null:
 		return []
@@ -453,6 +648,12 @@ func _foes() -> Array:
 
 
 func _tick_slot(b: WarBand, slot: int, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_slot_q36(b, slot, dt)
+	ValleyLife.QE("valley_war_band._tick_slot", _qt)
+
+
+func _tick_slot_q36(b: WarBand, slot: int, dt: float) -> void:
 	var lead := leader(slot)
 	var live := b.living(slot)
 	if lead == null:
@@ -502,6 +703,13 @@ func _tick_slot(b: WarBand, slot: int, dt: float) -> void:
 
 ## Each living member's place for the order: [Vector3 on the ground, yaw].
 func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: float) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _spots_q36(b, slot, order, n, lp, lyaw)
+	ValleyLife.QE("valley_war_band._spots", _qt)
+	return _qr
+
+
+func _spots_q36(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: float) -> Array:
 	var out: Array = []
 	var taken: Array[Vector2] = []
 	var anchor := lp
@@ -550,6 +758,13 @@ func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: flo
 
 ## A foe that is up and angry within the calm radius of the leader.
 static func _foe_up(foes: Array, lp: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _foe_up_q36(foes, lp)
+	ValleyLife.QE("valley_war_band._foe_up", _qt)
+	return _qr
+
+
+static func _foe_up_q36(foes: Array, lp: Vector3) -> bool:
 	for f: Dictionary in foes:
 		if bool(f.get("aggro", false)) and _flat(lp, f["pos"]) <= float(WarBandData.morale().get("calm_radius_m", 25.0)):
 			return true
@@ -557,6 +772,13 @@ static func _foe_up(foes: Array, lp: Vector3) -> bool:
 
 
 func _pick_target(bd: Dictionary, spot: Vector3, foes: Array, lp: Vector3, order: String, routed: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _pick_target_q36(bd, spot, foes, lp, order, routed)
+	ValleyLife.QE("valley_war_band._pick_target", _qt)
+	return _qr
+
+
+func _pick_target_q36(bd: Dictionary, spot: Vector3, foes: Array, lp: Vector3, order: String, routed: bool) -> Dictionary:
 	if routed:
 		return {}
 	var pos: Vector3 = bd["pos"]
@@ -589,6 +811,13 @@ func _pick_target(bd: Dictionary, spot: Vector3, foes: Array, lp: Vector3, order
 
 
 func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Array, dt: float, foes: Array, allies: Array,
+		lp: Vector3, order: String, routed: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_member_q36(b, slot, bd, m, spot, dt, foes, allies, lp, order, routed)
+	ValleyLife.QE("valley_war_band._tick_member", _qt)
+
+
+func _tick_member_q36(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Array, dt: float, foes: Array, allies: Array,
 		lp: Vector3, order: String, routed: bool) -> void:
 	var actor := bd.get("actor") as EncounterActor
 	if actor == null or not is_instance_valid(actor):
@@ -766,12 +995,25 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 
 ## A member's own pace, eased toward `want` (m/s): nobody is at a run, or stock still, from one frame to the next.
 static func _gather(bd: Dictionary, want: Vector3, dt: float) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _gather_q36(bd, want, dt)
+	ValleyLife.QE("valley_war_band._gather", _qt)
+	return _qr
+
+
+static func _gather_q36(bd: Dictionary, want: Vector3, dt: float) -> Vector3:
 	var go: Vector3 = (bd.get("go", Vector3.ZERO) as Vector3).move_toward(want, 9.0 * dt)
 	bd["go"] = go
 	return go
 
 
 func _begin_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_begin_swing_q36(b, slot, bd, m)
+	ValleyLife.QE("valley_war_band._begin_swing", _qt)
+
+
+func _begin_swing_q36(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> void:
 	var actor := bd["actor"] as EncounterActor
 	var heavy := actor.family == &"heavy"
 	var n := int(bd.get("swings", 0)) + 1
@@ -795,6 +1037,12 @@ func _begin_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> void:
 
 
 func _resolve_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_resolve_swing_q36(b, slot, bd, m)
+	ValleyLife.QE("valley_war_band._resolve_swing", _qt)
+
+
+func _resolve_swing_q36(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> void:
 	var enc := _enc()
 	var tid := String(bd.get("target_id", ""))
 	if enc == null or tid == "":
@@ -818,10 +1066,24 @@ func _resolve_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> voi
 ## cloud SK: how much harder the leader's drill makes a band member fighting with `kit_family` (WeaponKit family:
 ## blade, heavy, blunt, polearm, short, ...) hit: SkillBook.fx("<skill family>.band_damage_mult", "band"). 1 = none.
 static func band_drill_mult(p_host: Object, slot: int, kit_family: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = band_drill_mult_q36(p_host, slot, kit_family)
+	ValleyLife.QE("valley_war_band.band_drill_mult", _qt)
+	return _qr
+
+
+static func band_drill_mult_q36(p_host: Object, slot: int, kit_family: String) -> float:
 	return SkWeaponFx.family_fx(p_host, slot, SkWeaponFx.family_of(p_host, kit_family), ".band_damage_mult", "band")
 
 
 func _overlay(state: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _overlay_q36(state)
+	ValleyLife.QE("valley_war_band._overlay", _qt)
+	return _qr
+
+
+func _overlay_q36(state: String) -> Dictionary:
 	var D := PI / 180.0
 	if state == "rout":
 		return {&"torso": Vector3(18.0, 0.0, 0.0) * D, &"head": Vector3(8.0, 0.0, 0.0) * D}
@@ -831,10 +1093,22 @@ func _overlay(state: String) -> Dictionary:
 # ------------------------------------------------------------------ hits, kills and deeds
 
 func _on_player_hit(hit: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_player_hit_q36(hit)
+	ValleyLife.QE("valley_war_band._on_player_hit", _qt)
+
+
+func _on_player_hit_q36(hit: Dictionary) -> void:
 	_note_damage(String(hit.get("target_id", "")), float(hit.get("damage", 0.0)), "p:%d" % local_slot())
 
 
 func _note_damage(tid: String, dmg: float, who: String) -> void:
+	var _qt := ValleyLife.QB()
+	_note_damage_q36(tid, dmg, who)
+	ValleyLife.QE("valley_war_band._note_damage", _qt)
+
+
+func _note_damage_q36(tid: String, dmg: float, who: String) -> void:
 	if tid == "" or dmg <= 0.0:
 		return
 	var arr: Array = _damage.get(tid, [])
@@ -847,6 +1121,13 @@ func _note_damage(tid: String, dmg: float, who: String) -> void:
 
 ## The others who did >= damage_share_frac of the damage on `tid` in the window (SIM_CONTRACT 10.2 DamageShare).
 func damage_shares(tid: String, killer: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = damage_shares_q36(tid, killer)
+	ValleyLife.QE("valley_war_band.damage_shares", _qt)
+	return _qr
+
+
+func damage_shares_q36(tid: String, killer: String) -> Array:
 	var per := {}
 	var total := 0.0
 	var win := WarBandData.fight_f("damage_share_window_s", 60.0)
@@ -863,6 +1144,12 @@ func damage_shares(tid: String, killer: String) -> Array:
 
 
 func _on_ally_hit(hit: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_ally_hit_q36(hit)
+	ValleyLife.QE("valley_war_band._on_ally_hit", _qt)
+
+
+func _on_ally_hit_q36(hit: Dictionary) -> void:
 	var cr: Dictionary = hit.get("credit", {})
 	var slot := int(cr.get("slot", -1))
 	var mid := String(cr.get("member", ""))
@@ -891,6 +1178,12 @@ func _on_ally_hit(hit: Dictionary) -> void:
 ## The crag captain fell to a member: the M4 captain deed for the leader's slot, the member its agent
 ## (ValleyDeeds.band_slew_captain); the local player's presenter refreshes the atlas and autosaves as for his own kill.
 func _captain_deed(slot: int, mid: String, agent: int, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_captain_deed_q36(slot, mid, agent, at)
+	ValleyLife.QE("valley_war_band._captain_deed", _qt)
+
+
+func _captain_deed_q36(slot: int, mid: String, agent: int, at: Vector3) -> void:
 	var dl := _deeds_ledger()
 	if dl == null:
 		return
@@ -902,6 +1195,13 @@ func _captain_deed(slot: int, mid: String, agent: int, at: Vector3) -> void:
 
 
 func _store() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _store_q36()
+	ValleyLife.QE("valley_war_band._store", _qt)
+	return _qr
+
+
+func _store_q36() -> Object:
 	var s := _session()
 	var dl: Variant = s.get(&"deeds") if s != null else null
 	if dl == null:
@@ -911,6 +1211,13 @@ func _store() -> Object:
 
 
 func _deeds_ledger() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _deeds_ledger_q36()
+	ValleyLife.QE("valley_war_band._deeds_ledger", _qt)
+	return _qr
+
+
+func _deeds_ledger_q36() -> Object:
 	var s := _session()
 	var dl: Variant = s.get(&"deeds") if s != null else null
 	return dl as Object if dl != null else null
@@ -918,6 +1225,13 @@ func _deeds_ledger() -> Object:
 
 ## The member's Person in the valley's store (made on first need, keyed "warband:<slot>:<member>").
 func member_person(slot: int, m: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = member_person_q36(slot, m)
+	ValleyLife.QE("valley_war_band.member_person", _qt)
+	return _qr
+
+
+func member_person_q36(slot: int, m: Dictionary) -> int:
 	var dl := _deeds_ledger()
 	if dl == null or m.is_empty():
 		return 0
@@ -940,6 +1254,13 @@ func member_person(slot: int, m: Dictionary) -> int:
 
 
 func _victim_person(tid: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _victim_person_q36(tid)
+	ValleyLife.QE("valley_war_band._victim_person", _qt)
+	return _qr
+
+
+func _victim_person_q36(tid: String) -> int:
 	if tid.begins_with(ValleyBattle.ID_PREFIX) and host != null:
 		var vb := host.get_node_or_null(ValleyBattle.NODE_NAME)
 		return int(vb.call(&"soldier_person", tid)) if vb != null else 0
@@ -951,6 +1272,13 @@ func _victim_person(tid: String) -> int:
 
 
 func _who_person(slot: int, who: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _who_person_q36(slot, who)
+	ValleyLife.QE("valley_war_band._who_person", _qt)
+	return _qr
+
+
+func _who_person_q36(slot: int, who: String) -> int:
 	var dl := _deeds_ledger()
 	if dl == null:
 		return 0
@@ -968,6 +1296,13 @@ func _who_person(slot: int, who: String) -> int:
 ## others with >= 30 % of the damage as instruments (DamageShare). Emitted through the band's CombatDeeds, whose sink
 ## journals it into Belorgard's store (the same Chronicle-shaped inbox the hero's Kill goes to).
 func _record_kill(slot: int, m: Dictionary, hit: Dictionary, shares: Array) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _record_kill_q36(slot, m, hit, shares)
+	ValleyLife.QE("valley_war_band._record_kill", _qt)
+	return _qr
+
+
+func _record_kill_q36(slot: int, m: Dictionary, hit: Dictionary, shares: Array) -> Dictionary:
 	var tid := String(hit.get("target_id", ""))
 	var agent := member_person(slot, m)
 	var victim := _victim_person(tid)
@@ -987,6 +1322,13 @@ func _record_kill(slot: int, m: Dictionary, hit: Dictionary, shares: Array) -> D
 
 
 func _witnesses(agent: int, victim: int, at: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _witnesses_q36(agent, victim, at)
+	ValleyLife.QE("valley_war_band._witnesses", _qt)
+	return _qr
+
+
+func _witnesses_q36(agent: int, victim: int, at: Vector3) -> Array:
 	var st := _store()
 	if st == null or host == null or not host.has_method(&"_deeds_presenter"):
 		return []
@@ -1001,6 +1343,12 @@ func _witnesses(agent: int, victim: int, at: Vector3) -> Array:
 ## their Persons (members by key; the crag bandits by their combat keys); deeds with nobody known as agent are kept
 ## in `deeds.records` only.
 func _deed_to_store(d: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_deed_to_store_q36(d)
+	ValleyLife.QE("valley_war_band._deed_to_store", _qt)
+
+
+func _deed_to_store_q36(d: Dictionary) -> void:
 	var dl := _deeds_ledger()
 	var st := _store()
 	if dl == null or st == null or int(d.get("kind", 0)) != CombatDeeds.KILL:
@@ -1041,6 +1389,13 @@ func _deed_to_store(d: Dictionary) -> void:
 
 
 func _map_actor(id: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _map_actor_q36(id)
+	ValleyLife.QE("valley_war_band._map_actor", _qt)
+	return _qr
+
+
+func _map_actor_q36(id: int) -> int:
 	if id == 0:
 		return 0
 	if _person_of_actor.has(id):
@@ -1065,12 +1420,26 @@ func _map_actor(id: int) -> int:
 ## cloud SK: how a downed member of `slot`'s band gets up with the leader's medicine perks (band scope):
 ## {after_s: downed_get_up_s x medicine.getup_s_mult, hp_frac: get_up_hp_frac + medicine.getup_hp_add (at most 0.9)}.
 static func getup_for(bk: SkillBook, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = getup_for_q36(bk, slot)
+	ValleyLife.QE("valley_war_band.getup_for", _qt)
+	return _qr
+
+
+static func getup_for_q36(bk: SkillBook, slot: int) -> Dictionary:
 	return {"after_s": WarBandData.fight_f("downed_get_up_s", 12.0) * LoreSk.fx(bk, slot, "medicine.getup_s_mult", 1.0, "band"),
 		"hp_frac": minf(0.9, WarBandData.fight_f("get_up_hp_frac", 0.35) + LoreSk.fx(bk, slot, "medicine.getup_hp_add", 0.0, "band"))}
 
 
 ## cloud SK act (medicine.act_dress): the fallen member of `slot`'s band nearest `at` within `reach_m`, {} when none.
 func downed_near(slot: int, at: Vector3, reach_m: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = downed_near_q36(slot, at, reach_m)
+	ValleyLife.QE("valley_war_band.downed_near", _qt)
+	return _qr
+
+
+func downed_near_q36(slot: int, at: Vector3, reach_m: float) -> Dictionary:
 	var b := band()
 	var best := {}
 	var best_d := reach_m
@@ -1084,12 +1453,24 @@ func downed_near(slot: int, at: Vector3, reach_m: float) -> Dictionary:
 
 ## cloud SK act: he has lain long enough: _tick_member stands him up on its next tick, by its own rule.
 func stand_member(slot: int, member_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	stand_member_q36(slot, member_id)
+	ValleyLife.QE("valley_war_band.stand_member", _qt)
+
+
+func stand_member_q36(slot: int, member_id: String) -> void:
 	var bd: Dictionary = bodies.get("%d:%s" % [slot, member_id], {})
 	if not bd.is_empty():
 		bd["down_t"] = 1.0e6
 
 
 func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: String) -> void:
+	var _qt := ValleyLife.QB()
+	_member_fell_q36(b, slot, bd, m, how)
+	ValleyLife.QE("valley_war_band._member_fell", _qt)
+
+
+func _member_fell_q36(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: String) -> void:
 	var mid := String(m["id"])
 	fall_log.append({"slot": slot, "member": mid, "how": how, "name": String(m["name"])})
 	member_person(slot, m)
@@ -1125,6 +1506,12 @@ const LEFT_WORDS := {"deserted": "deserted the band: wages unpaid", "fell": "fel
 
 
 func _on_member_left(slot: int, m: Dictionary, why: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_member_left_q36(slot, m, why)
+	ValleyLife.QE("valley_war_band._on_member_left", _qt)
+
+
+func _on_member_left_q36(slot: int, m: Dictionary, why: String) -> void:
 	if why == "dismissed" or why == "contract_broken":     # the player's own act at the card or the camp
 		return
 	var s := _session()
@@ -1138,6 +1525,12 @@ func _on_member_left(slot: int, m: Dictionary, why: String) -> void:
 
 
 func _on_rout(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_rout_q36(slot)
+	ValleyLife.QE("valley_war_band._on_rout", _qt)
+
+
+func _on_rout_q36(slot: int) -> void:
 	var b := band()
 	if slot == local_slot():
 		_caption(&"warband_rout", WarBandData.caption("rout"), "", false)
@@ -1150,6 +1543,12 @@ func _on_rout(slot: int) -> void:
 
 
 func _on_rally(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_rally_q36(slot)
+	ValleyLife.QE("valley_war_band._on_rally", _qt)
+
+
+func _on_rally_q36(slot: int) -> void:
 	var b := band()
 	if slot == local_slot():
 		_caption(&"warband_rally", WarBandData.caption("rally"), "", false)
@@ -1161,6 +1560,12 @@ func _on_rally(slot: int) -> void:
 # ------------------------------------------------------------------ bodies
 
 func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
+	var _qt := ValleyLife.QB()
+	_spawn_body_q36(slot, m, at, yaw)
+	ValleyLife.QE("valley_war_band._spawn_body", _qt)
+
+
+func _spawn_body_q36(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
 	var key := "%d:%s" % [slot, String(m["id"])]
 	if bodies.has(key):
 		return
@@ -1200,6 +1605,12 @@ func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
 
 
 func _tick_corpse(bd: Dictionary, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_corpse_q36(bd, dt)
+	ValleyLife.QE("valley_war_band._tick_corpse", _qt)
+
+
+func _tick_corpse_q36(bd: Dictionary, dt: float) -> void:
 	bd["corpse_t"] = float(bd["corpse_t"]) - dt
 	var a := bd.get("actor") as EncounterActor
 	if a != null and is_instance_valid(a):
@@ -1215,11 +1626,23 @@ func _tick_corpse(bd: Dictionary, dt: float) -> void:
 ## carried their wounds and deaths over (a companion killed just before F9 lay there dead, and so died again in the
 ## journey that still had him).
 func forget_bodies() -> void:
+	var _qt := ValleyLife.QB()
+	forget_bodies_q36()
+	ValleyLife.QE("valley_war_band.forget_bodies", _qt)
+
+
+func forget_bodies_q36() -> void:
 	for k: String in bodies.keys():
 		_free_body(k)
 
 
 func _free_body(key: String) -> void:
+	var _qt := ValleyLife.QB()
+	_free_body_q36(key)
+	ValleyLife.QE("valley_war_band._free_body", _qt)
+
+
+func _free_body_q36(key: String) -> void:
 	var bd: Dictionary = bodies.get(key, {})
 	bodies.erase(key)
 	var a: Variant = bd.get("actor")
@@ -1228,12 +1651,26 @@ func _free_body(key: String) -> void:
 
 
 func body_of(slot: int, member_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = body_of_q36(slot, member_id)
+	ValleyLife.QE("valley_war_band.body_of", _qt)
+	return _qr
+
+
+func body_of_q36(slot: int, member_id: String) -> Dictionary:
 	return bodies.get("%d:%s" % [slot, member_id], {})
 
 
 ## B2 companions: the member's body stands at `at` now (a companion recruited where they stood comes from there, not
 ## from the yard). True when a body exists afterwards.
 func spawn_member_at(slot: int, member_id: String, at: Vector3, yaw: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = spawn_member_at_q36(slot, member_id, at, yaw)
+	ValleyLife.QE("valley_war_band.spawn_member_at", _qt)
+	return _qr
+
+
+func spawn_member_at_q36(slot: int, member_id: String, at: Vector3, yaw: float) -> bool:
 	var b := band()
 	var m := b.member(slot, member_id) if b != null else {}
 	if m.is_empty():
@@ -1255,6 +1692,13 @@ func spawn_member_at(slot: int, member_id: String, at: Vector3, yaw: float) -> b
 ## B2 companions: the member's body is built again where it stands, from the member's (changed) kit: a weapon handed
 ## over shows in the hand and swings as its family does.
 func refit_body(slot: int, member_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = refit_body_q36(slot, member_id)
+	ValleyLife.QE("valley_war_band.refit_body", _qt)
+	return _qr
+
+
+func refit_body_q36(slot: int, member_id: String) -> bool:
 	var bd := body_of(slot, member_id)
 	var at: Vector3 = bd.get("pos", Vector3.INF)
 	var yaw := float(bd.get("yaw", 0.0))
@@ -1267,6 +1711,13 @@ func refit_body(slot: int, member_id: String) -> bool:
 ## B2 companions: hands the member's body over to the caller (a companion walking out of the band walks away rather
 ## than vanishing). The body stays a child of this node; the caller moves it and frees it.
 func detach_body(slot: int, member_id: String) -> EncounterActor:
+	var _qt := ValleyLife.QB()
+	var _qr: EncounterActor = detach_body_q36(slot, member_id)
+	ValleyLife.QE("valley_war_band.detach_body", _qt)
+	return _qr
+
+
+func detach_body_q36(slot: int, member_id: String) -> EncounterActor:
 	var key := "%d:%s" % [slot, member_id]
 	var bd: Dictionary = bodies.get(key, {})
 	bodies.erase(key)
@@ -1277,6 +1728,13 @@ func detach_body(slot: int, member_id: String) -> EncounterActor:
 ## ValleyCombatEncounters.ally_rows_fn: every member who is on the field as a target row (spec 5.2's rows), with
 ## his own row slot so the enemies' attack tokens and grudges are his.
 func encounter_rows() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = encounter_rows_q36()
+	ValleyLife.QE("valley_war_band.encounter_rows", _qt)
+	return _qr
+
+
+func encounter_rows_q36() -> Array:
 	var out: Array = []
 	if host != null and bool(host.get(&"_in_dungeon")):
 		return out
@@ -1292,6 +1750,13 @@ func encounter_rows() -> Array:
 
 
 func _ground(x: float, z: float, fallback: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _ground_q36(x, z, fallback)
+	ValleyLife.QE("valley_war_band._ground", _qt)
+	return _qr
+
+
+func _ground_q36(x: float, z: float, fallback: float) -> float:
 	var w: Variant = host.get(&"world") if host != null else null
 	if w != null and is_instance_valid(w) and (w as Object).has_method(&"ground_y_at"):
 		return float((w as Object).call(&"stand_y_at" if (w as Object).has_method(&"stand_y_at") else &"ground_y_at", x, z))   # (ice bears them too: cloud SK magic)
@@ -1299,12 +1764,25 @@ func _ground(x: float, z: float, fallback: float) -> float:
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _flat_q36(a, b)
+	ValleyLife.QE("valley_war_band._flat", _qt)
+	return _qr
+
+
+static func _flat_q36(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 # ------------------------------------------------------------------ words: caption, barks, toasts
 
 func _caption(cue: StringName, text: String, speaker: String, dialogue: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_caption_q36(cue, text, speaker, dialogue)
+	ValleyLife.QE("valley_war_band._caption", _qt)
+
+
+func _caption_q36(cue: StringName, text: String, speaker: String, dialogue: bool) -> void:
 	if text == "":
 		return
 	caption_log.append(text)
@@ -1314,6 +1792,12 @@ func _caption(cue: StringName, text: String, speaker: String, dialogue: bool) ->
 
 
 func _bark(slot: int, member_id: String, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_bark_q36(slot, member_id, line)
+	ValleyLife.QE("valley_war_band._bark", _qt)
+
+
+func _bark_q36(slot: int, member_id: String, line: String) -> void:
 	if line == "":
 		return
 	bark_log.append({"slot": slot, "member": member_id, "line": line})
@@ -1326,6 +1810,12 @@ func _bark(slot: int, member_id: String, line: String) -> void:
 
 
 func _toast(line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q36(line)
+	ValleyLife.QE("valley_war_band._toast", _qt)
+
+
+func _toast_q36(line: String) -> void:
 	if line == "":
 		return
 	caption_log.append(line)
@@ -1337,6 +1827,13 @@ func _toast(line: String) -> void:
 # ------------------------------------------------------------------ the numbers (P3): the band panel
 
 func hud_text(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = hud_text_q36(slot)
+	ValleyLife.QE("valley_war_band.hud_text", _qt)
+	return _qr
+
+
+func hud_text_q36(slot: int) -> String:
 	var b := band()
 	if b == null or b.living(slot).is_empty():
 		return ""
@@ -1357,6 +1854,12 @@ func hud_text(slot: int) -> String:
 
 
 func _update_hud(_b: WarBand) -> void:
+	var _qt := ValleyLife.QB()
+	_update_hud_q36(_b)
+	ValleyLife.QE("valley_war_band._update_hud", _qt)
+
+
+func _update_hud_q36(_b: WarBand) -> void:
 	var txt := hud_text(local_slot())
 	last_hud_text = txt
 	# Lane N review: the numbers line is a debug line (debug_numbers); the player's panel is ValleyBandView's words.
@@ -1391,6 +1894,13 @@ var _yard_ground := 0
 
 
 func _yard_pos() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _yard_pos_q36()
+	ValleyLife.QE("valley_war_band._yard_pos", _qt)
+	return _qr
+
+
+func _yard_pos_q36() -> Vector3:
 	var w: Variant = host.get(&"world") if host != null else null
 	if w != null and is_instance_valid(w) and (w as Object).has_method(&"get_combat_anchors"):
 		var ls: Variant = (w as Object).get(&"landscape")
@@ -1407,6 +1917,13 @@ func _yard_pos() -> Vector3:
 
 
 func near_muster(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = near_muster_q36(slot)
+	ValleyLife.QE("valley_war_band.near_muster", _qt)
+	return _qr
+
+
+func near_muster_q36(slot: int) -> bool:
 	var lead := leader(slot)
 	if lead == null or _flat(lead.global_position, _yard_pos()) > float(WarBandData.muster().get("reach_m", 2.2)):
 		return false
@@ -1418,6 +1935,12 @@ func near_muster(slot: int) -> bool:
 
 
 func _sync_prompt() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_prompt_q36()
+	ValleyLife.QE("valley_war_band._sync_prompt", _qt)
+
+
+func _sync_prompt_q36() -> void:
 	var slot := local_slot()
 	var txt := ("[@interact] %s" % String(WarBandData.muster().get("prompt", "Hire swords"))) if near_muster(slot) and not _card_open() else ""
 	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
@@ -1425,10 +1948,24 @@ func _sync_prompt() -> void:
 
 
 func _card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _card_open_q36()
+	ValleyLife.QE("valley_war_band._card_open", _qt)
+	return _qr
+
+
+func _card_open_q36() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
 func muster_choices(slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = muster_choices_q36(slot)
+	ValleyLife.QE("valley_war_band.muster_choices", _qt)
+	return _qr
+
+
+func muster_choices_q36(slot: int) -> Array:
 	var b := band()
 	var out: Array = []
 	if b == null:
@@ -1479,6 +2016,13 @@ func muster_choices(slot: int) -> Array:
 ## Lane M instanced battle: "March with the levy" while the valley realm's host is in the field (ValleyBattle.march_with;
 ## when it meets an enemy host the battle is instanced around the player). {} when the realm has no host out.
 func march_choice(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = march_choice_q36(slot)
+	ValleyLife.QE("valley_war_band.march_choice", _qt)
+	return _qr
+
+
+func march_choice_q36(slot: int) -> Dictionary:
 	var s := _session()
 	if s == null or s.get(&"chronicle") == null or host == null:
 		return {}
@@ -1506,6 +2050,12 @@ func march_choice(slot: int) -> Dictionary:
 
 
 func open_muster_card(slot: int, notice: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	open_muster_card_q36(slot, notice)
+	ValleyLife.QE("valley_war_band.open_muster_card", _qt)
+
+
+func open_muster_card_q36(slot: int, notice: Dictionary = {}) -> void:
 	_card_slot = slot
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -1526,6 +2076,13 @@ func open_muster_card(slot: int, notice: Dictionary = {}) -> void:
 
 
 func choose(slot: int, choice_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q36(slot, choice_id)
+	ValleyLife.QE("valley_war_band.choose", _qt)
+	return _qr
+
+
+func choose_q36(slot: int, choice_id: String) -> Dictionary:
 	if choice_id.begins_with("hire:"):
 		return hire(slot, choice_id.substr(5))
 	if choice_id == "muster":
@@ -1550,6 +2107,12 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 
 
 func _on_card_choice(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q36(choice_id)
+	ValleyLife.QE("valley_war_band._on_card_choice", _qt)
+
+
+func _on_card_choice_q36(choice_id: String) -> void:
 	if choice_id == "leave" or choice_id == "":
 		_card.dismiss()
 		return
@@ -1561,6 +2124,12 @@ func _on_card_choice(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_dismissed_q36()
+	ValleyLife.QE("valley_war_band._on_card_dismissed", _qt)
+
+
+func _on_card_dismissed_q36() -> void:
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
@@ -1568,6 +2137,13 @@ func _on_card_dismissed() -> void:
 # ------------------------------------------------------------------ cloud SK: the leader's finesse
 
 func _sk_book() -> SkillBook:
+	var _qt := ValleyLife.QB()
+	var _qr: SkillBook = _sk_book_q36()
+	ValleyLife.QE("valley_war_band._sk_book", _qt)
+	return _qr
+
+
+func _sk_book_q36() -> SkillBook:
 	var s := _session()
 	return SkillBook.of(s) if s != null else null
 
@@ -1575,6 +2151,13 @@ func _sk_book() -> SkillBook:
 ## How much sooner a member strikes again at a foe whose target is the leader (`target_slot` == `slot`):
 ## short.band_flank_rate at scope band; 1 otherwise, or with no book.
 static func flank_rate(b: SkillBook, slot: int, target_slot: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = flank_rate_q36(b, slot, target_slot)
+	ValleyLife.QE("valley_war_band.flank_rate", _qt)
+	return _qr
+
+
+static func flank_rate_q36(b: SkillBook, slot: int, target_slot: int) -> float:
 	if b == null or target_slot != slot:
 		return 1.0
 	return maxf(1.0, b.fx(slot, "short.band_flank_rate", "band"))
@@ -1582,6 +2165,13 @@ static func flank_rate(b: SkillBook, slot: int, target_slot: int) -> float:
 
 ## The band's follow pace while the leader rides: riding.band_pace_mult at scope band; 1 on foot, or with no book.
 static func band_pace(b: SkillBook, slot: int, leader_riding: bool) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = band_pace_q36(b, slot, leader_riding)
+	ValleyLife.QE("valley_war_band.band_pace", _qt)
+	return _qr
+
+
+static func band_pace_q36(b: SkillBook, slot: int, leader_riding: bool) -> float:
 	if b == null or not leader_riding:
 		return 1.0
 	return maxf(1.0, b.fx(slot, "riding.band_pace_mult", "band"))

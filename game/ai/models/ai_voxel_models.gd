@@ -15,24 +15,59 @@ const FILE := "voxel_props"
 
 ## Metres a voxel of this model: 1/16, or its own (worked tools are cut at 1/64 m).
 static func voxel_m(m: Dictionary) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = voxel_m_q19(m)
+	ValleyLife.QE("ai_voxel_models.voxel_m", _qt)
+	return _qr
+
+
+static func voxel_m_q19(m: Dictionary) -> float:
 	return float(m.get("voxel_m", S))
 
 static var _meshes: Dictionary = {}
 
 
 static func doc() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = doc_q19()
+	ValleyLife.QE("ai_voxel_models.doc", _qt)
+	return _qr
+
+
+static func doc_q19() -> Dictionary:
 	return AiData.load_doc(FILE)      # kept there, under its lock: workers ask for it (FineFlora.boxes)
 
 
 static func names() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = names_q19()
+	ValleyLife.QE("ai_voxel_models.names", _qt)
+	return _qr
+
+
+static func names_q19() -> Array:
 	return (doc().get("models", {}) as Dictionary).keys()
 
 
 static func has_model(model: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_model_q19(model)
+	ValleyLife.QE("ai_voxel_models.has_model", _qt)
+	return _qr
+
+
+static func has_model_q19(model: String) -> bool:
 	return (doc().get("models", {}) as Dictionary).has(model)
 
 
 static func model(model_name: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = model_q19(model_name)
+	ValleyLife.QE("ai_voxel_models.model", _qt)
+	return _qr
+
+
+static func model_q19(model_name: String) -> Dictionary:
 	return (doc().get("models", {}) as Dictionary).get(model_name, {}) as Dictionary
 
 
@@ -40,6 +75,13 @@ static func model(model_name: String) -> Dictionary:
 ## along x [x, y, z, material, length]. Whoever needs the cells (mesh, collision) asks here: a reader of "voxels" alone
 ## finds nothing in a big model (the stable stood without collision, 12-22).
 static func cells_of(model_name: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = cells_of_q19(model_name)
+	ValleyLife.QE("ai_voxel_models.cells_of", _qt)
+	return _qr
+
+
+static func cells_of_q19(model_name: String) -> Array:
 	var m := model(model_name)
 	if not m.has("runs"):
 		return m.get("voxels", []) as Array
@@ -53,16 +95,36 @@ static func cells_of(model_name: String) -> Array:
 
 ## Size in metres (x across, y up, z along).
 static func size_m(model_name: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = size_m_q19(model_name)
+	ValleyLife.QE("ai_voxel_models.size_m", _qt)
+	return _qr
+
+
+static func size_m_q19(model_name: String) -> Vector3:
 	var sz: Array = model(model_name).get("size", [0, 0, 0])
 	return Vector3(float(sz[0]), float(sz[1]), float(sz[2])) * voxel_m(model(model_name))
 
 
 static func clear_cache() -> void:
+	var _qt := ValleyLife.QB()
+	clear_cache_q19()
+	ValleyLife.QE("ai_voxel_models.clear_cache", _qt)
+
+
+static func clear_cache_q19() -> void:
 	_meshes.clear()
 
 
 ## The model's mesh: one surface, RigBake.material(). Null for an unknown name.
 static func mesh(model_name: String) -> ArrayMesh:
+	var _qt := ValleyLife.QB()
+	var _qr: ArrayMesh = mesh_q19(model_name)
+	ValleyLife.QE("ai_voxel_models.mesh", _qt)
+	return _qr
+
+
+static func mesh_q19(model_name: String) -> ArrayMesh:
 	if _meshes.has(model_name):
 		return _meshes[model_name] as ArrayMesh
 	var m := model(model_name)
@@ -88,6 +150,13 @@ static func mesh(model_name: String) -> ArrayMesh:
 
 ## A node drawing one model. Small props cast no shadow (each cascade a caster falls in is a draw call).
 static func make(model_name: String, shadows := false) -> MeshInstance3D:
+	var _qt := ValleyLife.QB()
+	var _qr: MeshInstance3D = make_q19(model_name, shadows)
+	ValleyLife.QE("ai_voxel_models.make", _qt)
+	return _qr
+
+
+static func make_q19(model_name: String, shadows := false) -> MeshInstance3D:
 	var me := mesh(model_name)
 	if not is_instance_valid(me):
 		return null
@@ -101,6 +170,13 @@ static func make(model_name: String, shadows := false) -> MeshInstance3D:
 ## One mesh made of several models, each through its own transform (a town's benches and tables in one draw).
 ## placements: [{model: String, xf: Transform3D}].
 static func merged(placements: Array) -> ArrayMesh:
+	var _qt := ValleyLife.QB()
+	var _qr: ArrayMesh = merged_q19(placements)
+	ValleyLife.QE("ai_voxel_models.merged", _qt)
+	return _qr
+
+
+static func merged_q19(placements: Array) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
@@ -141,6 +217,13 @@ static func merged(placements: Array) -> ArrayMesh:
 
 ## A MultiMesh drawing up to `cap` copies of one model (one draw call for all of them).
 static func make_multimesh(node_name: String, model_name: String, cap: int, shadows := false) -> MultiMeshInstance3D:
+	var _qt := ValleyLife.QB()
+	var _qr: MultiMeshInstance3D = make_multimesh_q19(node_name, model_name, cap, shadows)
+	ValleyLife.QE("ai_voxel_models.make_multimesh", _qt)
+	return _qr
+
+
+static func make_multimesh_q19(node_name: String, model_name: String, cap: int, shadows := false) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh(model_name)

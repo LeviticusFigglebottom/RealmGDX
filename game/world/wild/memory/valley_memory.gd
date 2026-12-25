@@ -38,10 +38,24 @@ var _body_key := ""
 
 
 static func doc() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = doc_q146()
+	ValleyLife.QE("valley_memory.doc", _qt)
+	return _qr
+
+
+static func doc_q146() -> Dictionary:
 	return WildPlaces.load_json(REL)
 
 
 static func words(k: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = words_q146(k)
+	ValleyLife.QE("valley_memory.words", _qt)
+	return _qr
+
+
+static func words_q146(k: String) -> Dictionary:
 	return doc().get(k, {})
 
 
@@ -49,6 +63,13 @@ static func words(k: String) -> Dictionary:
 
 ## What the planner sets down after the valley's natives and before the Chronicle's own sites: neither moves the other.
 static func own_places(sid: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = own_places_q146(sid)
+	ValleyLife.QE("valley_memory.own_places", _qt)
+	return _qr
+
+
+static func own_places_q146(sid: int) -> Array:
 	var pl := words("place")
 	var out: Array = []
 	for poi: String in [STONE, DARK]:
@@ -59,6 +80,12 @@ static func own_places(sid: int) -> Array:
 
 ## Turns each to its road: `yaw`, and `mid`, the middle of the ground it takes (the row's own point is where one stands).
 static func face_roads(places: Array, landscape: Object) -> void:
+	var _qt := ValleyLife.QB()
+	face_roads_q146(places, landscape)
+	ValleyLife.QE("valley_memory.face_roads", _qt)
+
+
+static func face_roads_q146(places: Array, landscape: Object) -> void:
 	for r: Dictionary in places:
 		if not String(r["poi"]).begins_with(POI):
 			continue
@@ -73,6 +100,13 @@ static func face_roads(places: Array, landscape: Object) -> void:
 ## The events a stone could tell or a dark place come of, read from the Chronicle's lines: [{index, kind, year, month, tick, told,
 ## near, own, realms, r0, r1, town, name, other, n, ...}], oldest first.
 static func events(ch: Object, sid: int, seed_v: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = events_q146(ch, sid, seed_v)
+	ValleyLife.QE("valley_memory.events", _qt)
+	return _qr
+
+
+static func events_q146(ch: Object, sid: int, seed_v: int) -> Array:
 	var spec := words("events")
 	var home := {}
 	var at := {}
@@ -125,11 +159,25 @@ static func events(ch: Object, sid: int, seed_v: int) -> Array:
 
 
 static func _is_realm(id: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_realm_q146(id)
+	ValleyLife.QE("valley_memory._is_realm", _qt)
+	return _qr
+
+
+static func _is_realm_q146(id: int) -> bool:
 	return (id >> 56) == 5
 
 
 ## The event the stone tells: what weighs most, by its kind and how near it came. `but`: the dark place's own, told there already.
 static func stone_event(evs: Array, but: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = stone_event_q146(evs, but)
+	ValleyLife.QE("valley_memory.stone_event", _qt)
+	return _qr
+
+
+static func stone_event_q146(evs: Array, but: int) -> Dictionary:
 	var spec := words("events")
 	var scenes: Dictionary = words("stone")["scenes"]
 	var best := {}
@@ -147,6 +195,13 @@ static func stone_event(evs: Array, but: int) -> Dictionary:
 
 ## What the dark place comes of now, or {}: the heaviest cause still fresh. `but`: an event whose place has been put right.
 static func dark_event(evs: Array, now: int, but := -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = dark_event_q146(evs, now, but)
+	ValleyLife.QE("valley_memory.dark_event", _qt)
+	return _qr
+
+
+static func dark_event_q146(evs: Array, now: int, but := -1) -> Dictionary:
 	var spec := words("events")
 	var nr := words("near")
 	for loose in 2:                                  # when nothing is fresh, the newest of what there was
@@ -172,6 +227,13 @@ static func dark_event(evs: Array, now: int, but := -1) -> Dictionary:
 
 ## The tick on which the two hosts of `e` made peace after it, or -1.
 static func peace_after(evs: Array, e: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = peace_after_q146(evs, e)
+	ValleyLife.QE("valley_memory.peace_after", _qt)
+	return _qr
+
+
+static func peace_after_q146(evs: Array, e: Dictionary) -> int:
 	var two: Array = e["realms"]
 	for q: Dictionary in evs:
 		if int(q["kind"]) == K_PEACE and int(q["tick"]) >= int(e["tick"]) and two.size() >= 2 and (q["realms"] as Array).has(two[0]) and (q["realms"] as Array).has(two[1]):
@@ -181,6 +243,13 @@ static func peace_after(evs: Array, e: Dictionary) -> int:
 
 ## A realm's charge and its two colours, as the Codex draws them: {charge, tints: [field, charge]}.
 static func arms_of(ch: Object, realm: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = arms_of_q146(ch, realm)
+	ValleyLife.QE("valley_memory.arms_of", _qt)
+	return _qr
+
+
+static func arms_of_q146(ch: Object, realm: int) -> Dictionary:
 	for r: Dictionary in ch.call(&"get_realms"):
 		if int(r["id"]) != realm:
 			continue
@@ -196,6 +265,13 @@ static func arms_of(ch: Object, realm: int) -> Dictionary:
 
 ## The event as it is kept with the place: plain text and whole numbers, so that a save holds it and the stone never changes.
 static func keep(ch: Object, e: Dictionary, sid: int, seed_v: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = keep_q146(ch, e, sid, seed_v)
+	ValleyLife.QE("valley_memory.keep", _qt)
+	return _qr
+
+
+static func keep_q146(ch: Object, e: Dictionary, sid: int, seed_v: int) -> Dictionary:
 	var out := {}
 	for k: String in ["index", "kind", "year", "tick", "told", "season", "town", "name", "other", "r0", "r1", "n"]:
 		out[k] = e[k]
@@ -216,6 +292,13 @@ static func keep(ch: Object, e: Dictionary, sid: int, seed_v: int) -> Dictionary
 
 
 static func roman(year: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = roman_q146(year)
+	ValleyLife.QE("valley_memory.roman", _qt)
+	return _qr
+
+
+static func roman_q146(year: int) -> String:
 	var out := ""
 	var left := year
 	for row: Array in [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]:
@@ -228,10 +311,24 @@ static func roman(year: int) -> String:
 # ------------------------------------------------------------------ the day's turn
 
 static func pst_of(pl: ValleyPlaces, lv: Node, r: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pst_of_q146(pl, lv, r)
+	ValleyLife.QE("valley_memory.pst_of", _qt)
+	return _qr
+
+
+static func pst_of_q146(pl: ValleyPlaces, lv: Node, r: Dictionary) -> Dictionary:
 	return pl.store(lv).place(String(r["id"]))
 
 
 func row_of(poi: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = row_of_q146(poi)
+	ValleyLife.QE("valley_memory.row_of", _qt)
+	return _qr
+
+
+func row_of_q146(poi: String) -> Dictionary:
 	for r: Dictionary in rows:
 		if String(r["poi"]) == poi:
 			return r
@@ -239,15 +336,35 @@ func row_of(poi: String) -> Dictionary:
 
 
 static func scene_of(ev: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = scene_of_q146(ev)
+	ValleyLife.QE("valley_memory.scene_of", _qt)
+	return _qr
+
+
+static func scene_of_q146(ev: Dictionary) -> String:
 	return String((words("events").get(str(int(ev.get("kind", 0))), {}) as Dictionary).get("scene", ""))
 
 
 static func kind_of(ev: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = kind_of_q146(ev)
+	ValleyLife.QE("valley_memory.kind_of", _qt)
+	return _qr
+
+
+static func kind_of_q146(ev: Dictionary) -> String:
 	return String(((words("events").get(str(int(ev.get("kind", 0))), {}) as Dictionary).get("dark", {}) as Dictionary).get("form", ""))
 
 
 ## Reads the day: what each place tells, what has come to an end there, what a slot may do; then the forms and the bodies.
 func refresh(lv: Node, pl: ValleyPlaces) -> void:
+	var _qt := ValleyLife.QB()
+	refresh_q146(lv, pl)
+	ValleyLife.QE("valley_memory.refresh", _qt)
+
+
+func refresh_q146(lv: Node, pl: ValleyPlaces) -> void:
 	rows = pl.plan_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]).begins_with(POI))
 	var s := lv.get(&"session") as ValleySession
 	var st := pl.store(lv)
@@ -314,6 +431,13 @@ var _sig := 0
 
 
 func _state_sig(lv: Node, pl: ValleyPlaces) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _state_sig_q146(lv, pl)
+	ValleyLife.QE("valley_memory._state_sig", _qt)
+	return _qr
+
+
+func _state_sig_q146(lv: Node, pl: ValleyPlaces) -> int:
 	var all: Array = []
 	for r: Dictionary in rows:
 		var p := pst_of(pl, lv, r)
@@ -324,12 +448,24 @@ func _state_sig(lv: Node, pl: ValleyPlaces) -> int:
 
 ## A load, another slot's act, an act of his own: what stands there is told anew when what is known of it has changed.
 func freshen(lv: Node, pl: ValleyPlaces) -> void:
+	var _qt := ValleyLife.QB()
+	freshen_q146(lv, pl)
+	ValleyLife.QE("valley_memory.freshen", _qt)
+
+
+func freshen_q146(lv: Node, pl: ValleyPlaces) -> void:
 	if not rows.is_empty() and _state_sig(lv, pl) != _sig:
 		refresh(lv, pl)
 
 
 ## The dark place is put right: by his own hands, by word carried to town, or without him.
 func _put_right(lv: Node, pl: ValleyPlaces, r: Dictionary, dp: Dictionary, how: int) -> void:
+	var _qt := ValleyLife.QB()
+	_put_right_q146(lv, pl, r, dp, how)
+	ValleyLife.QE("valley_memory._put_right", _qt)
+
+
+func _put_right_q146(lv: Node, pl: ValleyPlaces, r: Dictionary, dp: Dictionary, how: int) -> void:
 	dp["stage"] = 1
 	dp["how"] = how
 	dp["done"] = ValleyPlaces.today(lv)
@@ -338,6 +474,12 @@ func _put_right(lv: Node, pl: ValleyPlaces, r: Dictionary, dp: Dictionary, how: 
 
 
 func _spread(lv: Node, pl: ValleyPlaces, r: Dictionary, p: Dictionary, key: String) -> void:
+	var _qt := ValleyLife.QB()
+	_spread_q146(lv, pl, r, p, key)
+	ValleyLife.QE("valley_memory._spread", _qt)
+
+
+func _spread_q146(lv: Node, pl: ValleyPlaces, r: Dictionary, p: Dictionary, key: String) -> void:
 	var said: Dictionary = (words("kinds")[kind_of(p["event"])] if String(r["poi"]) == DARK else words("stone")).get("rumour", {})
 	var line := WildPlaces.cap(WildPlaces.fill(String(said.get(key, "")), vars_of(lv, p["event"])))
 	if line == "":
@@ -351,6 +493,13 @@ func _spread(lv: Node, pl: ValleyPlaces, r: Dictionary, p: Dictionary, key: Stri
 
 ## Everything a text may name of an event.
 static func vars_of(lv: Node, ev: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = vars_of_q146(lv, ev)
+	ValleyLife.QE("valley_memory.vars_of", _qt)
+	return _qr
+
+
+static func vars_of_q146(lv: Node, ev: Dictionary) -> Dictionary:
 	var out := {}
 	for k: String in ["town", "other", "r0", "r1", "n", "year", "told", "name"]:
 		out[k] = str(ev.get(k, ""))
@@ -377,6 +526,13 @@ static func vars_of(lv: Node, ev: Dictionary) -> Dictionary:
 
 
 static func _flags(lv: Node, pl: ValleyPlaces, p: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _flags_q146(lv, pl, p)
+	ValleyLife.QE("valley_memory._flags", _qt)
+	return _qr
+
+
+static func _flags_q146(lv: Node, pl: ValleyPlaces, p: Dictionary) -> Dictionary:
 	var used: Dictionary = pl.store(lv).slot(ValleyPlaces._slot(lv))["used"]
 	var ix := int((p["event"] as Dictionary)["index"])
 	return {"read": used.has("dk:read|%d" % ix), "asked": used.has("dk:word|%d" % ix), "clean": p.has("clean"), "struck": p.has("struck")}
@@ -384,6 +540,13 @@ static func _flags(lv: Node, pl: ValleyPlaces, p: Dictionary) -> Dictionary:
 
 ## The acts open to this slot at a place now, as the data has them.
 static func acts_of(lv: Node, pl: ValleyPlaces, poi: String, p: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = acts_of_q146(lv, pl, poi, p)
+	ValleyLife.QE("valley_memory.acts_of", _qt)
+	return _qr
+
+
+static func acts_of_q146(lv: Node, pl: ValleyPlaces, poi: String, p: Dictionary) -> Array:
 	var all: Array = words("stone")["acts"] if poi == STONE else (words("kinds")[kind_of(p["event"])]["acts"] as Dictionary)[str(int(p.get("stage", 0)))]
 	var f := _flags(lv, pl, p)
 	var hub := _home_town(lv)
@@ -399,12 +562,25 @@ static func acts_of(lv: Node, pl: ValleyPlaces, poi: String, p: Dictionary) -> A
 
 
 static func _home_town(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _home_town_q146(lv)
+	ValleyLife.QE("valley_memory._home_town", _qt)
+	return _qr
+
+
+static func _home_town_q146(lv: Node) -> bool:
 	var s := lv.get(&"session") as ValleySession
 	return s != null and s.valley_map != null and int(s.valley_map.hub_settlement_id()) == int(s.active_settlement_id)
 
 
 ## Writes both places' entries for the card, the prompt, the journal and the map, as things stand now.
 func _say(lv: Node, pl: ValleyPlaces) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q146(lv, pl)
+	ValleyLife.QE("valley_memory._say", _qt)
+
+
+func _say_q146(lv: Node, pl: ValleyPlaces) -> void:
 	for r: Dictionary in rows:
 		var poi := String(r["poi"])
 		var p := pst_of(pl, lv, r)
@@ -441,6 +617,13 @@ func _say(lv: Node, pl: ValleyPlaces) -> void:
 
 ## Does somebody keep the stone (from the day after the moss came off)?
 static func tended(p: Dictionary, today: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = tended_q146(p, today)
+	ValleyLife.QE("valley_memory.tended", _qt)
+	return _qr
+
+
+static func tended_q146(p: Dictionary, today: int) -> bool:
 	return p.has("clean") and not p.has("struck") and today > int(p["clean"])
 
 
@@ -448,6 +631,12 @@ static func tended(p: Dictionary, today: int) -> bool:
 
 ## ValleyPlaces._place_choice, after the act's own part (purse, body, pack, boon, reveal) is done.
 func after(lv: Node, pl: ValleyPlaces, id: String, choice_id: String, r: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	after_q146(lv, pl, id, choice_id, r)
+	ValleyLife.QE("valley_memory.after", _qt)
+
+
+func after_q146(lv: Node, pl: ValleyPlaces, id: String, choice_id: String, r: Dictionary) -> void:
 	var row := pl.plan_row(id)
 	var poi := String(row.get("poi", ""))
 	var p := pst_of(pl, lv, row)
@@ -488,6 +677,12 @@ func after(lv: Node, pl: ValleyPlaces, id: String, choice_id: String, r: Diction
 
 
 static func _apply(lv: Node, tag: String, eff: Dictionary, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_apply_q146(lv, tag, eff, at)
+	ValleyLife.QE("valley_memory._apply", _qt)
+
+
+static func _apply_q146(lv: Node, tag: String, eff: Dictionary, at: Vector3) -> void:
 	var wild := ValleyLife.of(lv).provider("wild") as WildEncounters
 	if wild != null and not eff.is_empty():
 		wild.apply_effects(lv, ValleyPlaces._slot(lv), {"kind": tag.replace(":", "_"), "vars": {}, "pos": at}, "", eff)
@@ -495,6 +690,12 @@ static func _apply(lv: Node, tag: String, eff: Dictionary, at: Vector3) -> void:
 
 ## Opens the Chronicle book at the leaf where the event stands.
 static func open_book(lv: Node, index: int) -> void:
+	var _qt := ValleyLife.QB()
+	open_book_q146(lv, index)
+	ValleyLife.QE("valley_memory.open_book", _qt)
+
+
+static func open_book_q146(lv: Node, index: int) -> void:
 	if lv == null or not is_instance_valid(lv) or not lv.has_method(&"action_toggle_book"):    # theme-lint: ok (a method or field name of the host)
 		return
 	lv.call(&"action_toggle_book")    # theme-lint: ok (a method or field name of the host)
@@ -507,12 +708,26 @@ static func open_book(lv: Node, index: int) -> void:
 # ------------------------------------------------------------------ in town
 
 static func _self(lv: Node) -> ValleyMemory:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyMemory = _self_q146(lv)
+	ValleyLife.QE("valley_memory._self", _qt)
+	return _qr
+
+
+static func _self_q146(lv: Node) -> ValleyMemory:
 	var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces if lv != null else null
 	return pl.memory if pl != null else null
 
 
 ## May this slot give the word he carries to the Person `npc`? {} or {row, p, kind}.
 static func word_for(lv: Node, npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = word_for_q146(lv, npc)
+	ValleyLife.QE("valley_memory.word_for", _qt)
+	return _qr
+
+
+static func word_for_q146(lv: Node, npc: int) -> Dictionary:
 	var me := _self(lv)
 	if me == null or npc == 0 or not _home_town(lv):
 		return {}
@@ -530,6 +745,13 @@ static func word_for(lv: Node, npc: int) -> Dictionary:
 
 ## ValleyTalk._decorate hook: the person the word is for is offered it; anybody, once a day, may speak of what came of a place.
 static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_decorate_q146(talk, out, npc, opening)
+	ValleyLife.QE("valley_memory.talk_decorate", _qt)
+	return _qr
+
+
+static func talk_decorate_q146(talk: Object, out: Dictionary, npc: int, opening: bool) -> Dictionary:
 	var lv: Node = talk.get(&"host") as Node if talk != null else null
 	if lv == null or bool(out.get("closed", false)) or _self(lv) == null:
 		return out
@@ -550,6 +772,13 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 
 ## What a townsman says of it: from the day after, for a few days, one line a day.
 func town_line(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = town_line_q146(lv)
+	ValleyLife.QE("valley_memory.town_line", _qt)
+	return _qr
+
+
+func town_line_q146(lv: Node) -> String:
 	var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces
 	var day := ValleyPlaces.today(lv)
 	var used: Dictionary = pl.store(lv).slot(ValleyPlaces._slot(lv))["used"]
@@ -578,6 +807,13 @@ func town_line(lv: Node) -> String:
 
 ## ValleyTalk._scene_choice hook: the word is given; they go out that night.
 static func talk_choice(talk: Object, _choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_choice_q146(talk, _choice)
+	ValleyLife.QE("valley_memory.talk_choice", _qt)
+	return _qr
+
+
+static func talk_choice_q146(talk: Object, _choice: String) -> Dictionary:
 	var lv: Node = talk.get(&"host") as Node
 	var npc := int(talk.get(&"talking"))
 	var w := word_for(lv, npc)
@@ -600,6 +836,13 @@ static func talk_choice(talk: Object, _choice: String) -> Dictionary:
 
 ## A field nobody has cleared draws looters to the road beside it (ValleyPlaces.encounter_hooks); beaten there, they stay away.
 func hooks(lv: Node, pl: ValleyPlaces, pos: Vector3, radius: float) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = hooks_q146(lv, pl, pos, radius)
+	ValleyLife.QE("valley_memory.hooks", _qt)
+	return _qr
+
+
+func hooks_q146(lv: Node, pl: ValleyPlaces, pos: Vector3, radius: float) -> Array:
 	var r := row_of(DARK)
 	if r.is_empty():
 		return []
@@ -613,15 +856,36 @@ func hooks(lv: Node, pl: ValleyPlaces, pos: Vector3, radius: float) -> Array:
 # ------------------------------------------------------------------ the forms and the bodies
 
 static func seen_m(r: Dictionary) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = seen_m_q146(r)
+	ValleyLife.QE("valley_memory.seen_m", _qt)
+	return _qr
+
+
+static func seen_m_q146(r: Dictionary) -> float:
 	return float((MemoryStand.Dark.DARK[String(r["form"])] as Dictionary)["seen"]) if r.has("form") else 0.0
 
 
 static func tall_m(r: Dictionary) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = tall_m_q146(r)
+	ValleyLife.QE("valley_memory.tall_m", _qt)
+	return _qr
+
+
+static func tall_m_q146(r: Dictionary) -> float:
 	return float((MemoryStand.Dark.DARK[String(r["form"])] as Dictionary)["tall"]) if r.has("form") else 0.0
 
 
 ## What the forms are shaped from, now.
 static func spec_of(poi: String, p: Dictionary, today: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = spec_of_q146(poi, p, today)
+	ValleyLife.QE("valley_memory.spec_of", _qt)
+	return _qr
+
+
+static func spec_of_q146(poi: String, p: Dictionary, today: int) -> Dictionary:
 	var ev: Dictionary = p["event"]
 	var tints: Array = []
 	for k: String in ["t0", "t1"]:
@@ -640,6 +904,12 @@ static func spec_of(poi: String, p: Dictionary, today: int) -> Dictionary:
 
 
 func _set_stand(lv: Node, pl: ValleyPlaces) -> void:
+	var _qt := ValleyLife.QB()
+	_set_stand_q146(lv, pl)
+	ValleyLife.QE("valley_memory._set_stand", _qt)
+
+
+func _set_stand_q146(lv: Node, pl: ValleyPlaces) -> void:
 	var w := lv.get(&"world") as ValleyWorld
 	if w == null or not lv.is_inside_tree():
 		return
@@ -657,6 +927,12 @@ func _set_stand(lv: Node, pl: ValleyPlaces) -> void:
 
 
 func tick(lv: Node, pl: ValleyPlaces, night: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q146(lv, pl, night)
+	ValleyLife.QE("valley_memory.tick", _qt)
+
+
+func tick_q146(lv: Node, pl: ValleyPlaces, night: float) -> void:
 	if not is_instance_valid(stand):
 		return
 	var a := lv.get(&"player_actor") as Node3D
@@ -670,6 +946,12 @@ func tick(lv: Node, pl: ValleyPlaces, night: float) -> void:
 
 ## Who is there in the flesh: by day at the field, the pit and the farm, at the edges of the day under the gibbet.
 func _sync_bodies(lv: Node, pl: ValleyPlaces) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_bodies_q146(lv, pl)
+	ValleyLife.QE("valley_memory._sync_bodies", _qt)
+
+
+func _sync_bodies_q146(lv: Node, pl: ValleyPlaces) -> void:
 	if not StandIns.shown():
 		return
 	var r := row_of(DARK)

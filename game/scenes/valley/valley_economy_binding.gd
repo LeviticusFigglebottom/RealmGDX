@@ -77,6 +77,13 @@ var _wired_market: Object = null
 
 ## The binding under `p_host` (a LivingValley), created on first use.
 static func of(p_host: Node) -> ValleyEconomyBinding:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyEconomyBinding = of_q73(p_host)
+	ValleyLife.QE("valley_economy_binding.of", _qt)
+	return _qr
+
+
+static func of_q73(p_host: Node) -> ValleyEconomyBinding:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleyEconomyBinding:
 		var b := n as ValleyEconomyBinding
@@ -91,10 +98,23 @@ static func of(p_host: Node) -> ValleyEconomyBinding:
 
 
 func _slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q73()
+	ValleyLife.QE("valley_economy_binding._slot", _qt)
+	return _qr
+
+
+func _slot_q73() -> int:
 	return int(host.get("local_slot")) if host != null else 0
 
 
 func _sync_session() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_session_q73()
+	ValleyLife.QE("valley_economy_binding._sync_session", _qt)
+
+
+func _sync_session_q73() -> void:
 	var s: Variant = host.get("session") if host != null else null
 	if s is ValleySession and s != session:
 		session = s as ValleySession
@@ -111,6 +131,12 @@ func _sync_session() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q73()
+	ValleyLife.QE("valley_economy_binding._exit_tree", _qt)
+
+
+func _exit_tree_q73() -> void:
 	if news != null:
 		news.unbind_clock()
 	if session != null and session.player_save != null:
@@ -125,15 +151,36 @@ func _exit_tree() -> void:
 # ------------------------------------------------------------------ hub binding
 
 func ledger() -> ItemLedger:
+	var _qt := ValleyLife.QB()
+	var _qr: ItemLedger = ledger_q73()
+	ValleyLife.QE("valley_economy_binding.ledger", _qt)
+	return _qr
+
+
+func ledger_q73() -> ItemLedger:
 	return session.m9_world.item_ledger if (session != null and session.m9_world != null) else null
 
 
 func crafting_data() -> CraftingData:
+	var _qt := ValleyLife.QB()
+	var _qr: CraftingData = crafting_data_q73()
+	ValleyLife.QE("valley_economy_binding.crafting_data", _qt)
+	return _qr
+
+
+func crafting_data_q73() -> CraftingData:
 	return session.m9_world.craft_data if (session != null and session.m9_world != null) else null
 
 
 ## The keys WorldHudOrchestrator.bind_world needs to bind the hub's pages to this journey (merged into its ctx).
 func hub_ctx() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = hub_ctx_q73()
+	ValleyLife.QE("valley_economy_binding.hub_ctx", _qt)
+	return _qr
+
+
+func hub_ctx_q73() -> Dictionary:
 	if session == null:
 		return {}
 	var slot := _slot()
@@ -163,11 +210,25 @@ func hub_ctx() -> Dictionary:
 
 ## The skill trees' screen model of the local player (cloud SK), for the Character page.
 func skill_trees() -> SkillTreeModel:
+	var _qt := ValleyLife.QB()
+	var _qr: SkillTreeModel = skill_trees_q73()
+	ValleyLife.QE("valley_economy_binding.skill_trees", _qt)
+	return _qr
+
+
+func skill_trees_q73() -> SkillTreeModel:
 	return SkillTreeModel.new(session, _slot()) if session != null else null
 
 
 ## The character sheet of the local player (cloud SK, docs/cloud/sk/SHEET.md), reading his body as it is now.
 func character_sheet() -> CharacterSheetModel:
+	var _qt := ValleyLife.QB()
+	var _qr: CharacterSheetModel = character_sheet_q73()
+	ValleyLife.QE("valley_economy_binding.character_sheet", _qt)
+	return _qr
+
+
+func character_sheet_q73() -> CharacterSheetModel:
 	if session == null:
 		return null
 	var m := CharacterSheetModel.new(session, _slot())
@@ -179,6 +240,13 @@ func character_sheet() -> CharacterSheetModel:
 ## when no weapon skill answers for it), pierce (the share of armour his weapon goes through), mods and moves (what his skills
 ## and companions do to it, as put on the body), breath (stamina's comeback against a rested one), will, max_will (casters)}.
 func hero_body() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = hero_body_q73()
+	ValleyLife.QE("valley_economy_binding.hero_body", _qt)
+	return _qr
+
+
+func hero_body_q73() -> Dictionary:
 	var a := host.get(&"player_actor") as RigActor if host != null else null
 	if a == null or not is_instance_valid(a) or a.vitals == null:
 		return {}
@@ -202,6 +270,13 @@ func hero_body() -> Dictionary:
 ## The realm treasury the local slot commands: {realm, treasury, tax} when its person rules the realm they are sworn
 ## to (Chronicle get_realm_policy through the session's DirectiveDesk), else {}.
 func realm_treasury() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = realm_treasury_q73()
+	ValleyLife.QE("valley_economy_binding.realm_treasury", _qt)
+	return _qr
+
+
+func realm_treasury_q73() -> Dictionary:
 	if session == null or session.chronicle == null or not session.chronicle.has_method(&"get_realm_policy"):
 		return {}
 	var slot := _slot()
@@ -218,6 +293,13 @@ func realm_treasury() -> Dictionary:
 ## The Market's state, kept as one Dictionary the Market page holds by reference and updated in place from
 ## ValleySurfaces (merchant purse, stock) after every trade.
 func market_state() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = market_state_q73()
+	ValleyLife.QE("valley_economy_binding.market_state", _qt)
+	return _qr
+
+
+func market_state_q73() -> Dictionary:
 	if session == null:
 		return _market_state
 	var sid := session.active_settlement_id
@@ -269,6 +351,12 @@ func market_state() -> Dictionary:
 
 
 func _bind_news_clock() -> void:
+	var _qt := ValleyLife.QB()
+	_bind_news_clock_q73()
+	ValleyLife.QE("valley_economy_binding._bind_news_clock", _qt)
+
+
+func _bind_news_clock_q73() -> void:
 	if news == null or host == null:
 		return
 	var clk: Variant = host.get("living_clock")
@@ -278,10 +366,22 @@ func _bind_news_clock() -> void:
 
 ## Lane M: after the clock's midnight the Market page shows today's board (not yesterday's snapshot) with reasons.
 func _on_day_news(_summary: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_day_news_q73(_summary)
+	ValleyLife.QE("valley_economy_binding._on_day_news", _qt)
+
+
+func _on_day_news_q73(_summary: Dictionary) -> void:
 	refresh_market_after_midnight()
 
 
 func refresh_market_after_midnight() -> void:
+	var _qt := ValleyLife.QB()
+	refresh_market_after_midnight_q73()
+	ValleyLife.QE("valley_economy_binding.refresh_market_after_midnight", _qt)
+
+
+func refresh_market_after_midnight_q73() -> void:
 	if session == null:
 		return
 	# The clock's own &"prices" job runs this same sync a few frames later; run it now so the page is today's.
@@ -295,6 +395,13 @@ func refresh_market_after_midnight() -> void:
 
 
 func _screens_host() -> PlayerScreensHost:
+	var _qt := ValleyLife.QB()
+	var _qr: PlayerScreensHost = _screens_host_q73()
+	ValleyLife.QE("valley_economy_binding._screens_host", _qt)
+	return _qr
+
+
+func _screens_host_q73() -> PlayerScreensHost:
 	var orch: Variant = host.get("hud_orchestrator") if host != null else null
 	if orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).screens_host != null:
 		return (orch as WorldHudOrchestrator).screens_host
@@ -302,6 +409,12 @@ func _screens_host() -> PlayerScreensHost:
 
 
 func _wire_market() -> void:
+	var _qt := ValleyLife.QB()
+	_wire_market_q73()
+	ValleyLife.QE("valley_economy_binding._wire_market", _qt)
+
+
+func _wire_market_q73() -> void:
 	var sh := _screens_host()
 	if sh == null:
 		return
@@ -310,6 +423,12 @@ func _wire_market() -> void:
 
 
 func _wire_market_page(ms: MarketScreen) -> void:
+	var _qt := ValleyLife.QB()
+	_wire_market_page_q73(ms)
+	ValleyLife.QE("valley_economy_binding._wire_market_page", _qt)
+
+
+func _wire_market_page_q73(ms: MarketScreen) -> void:
 	if ms == null:
 		return
 	# The bus executes the trade on ValleySurfaces (the one purse); the page must not also change the ledger.
@@ -322,6 +441,12 @@ func _wire_market_page(ms: MarketScreen) -> void:
 
 ## Runs before the Market page redraws: executes the queued trade now and mirrors the purse.
 func _on_trade_command(slot: int, cmd: GameCommand) -> void:
+	var _qt := ValleyLife.QB()
+	_on_trade_command_q73(slot, cmd)
+	ValleyLife.QE("valley_economy_binding._on_trade_command", _qt)
+
+
+func _on_trade_command_q73(slot: int, cmd: GameCommand) -> void:
 	if session == null or session.game_session == null:
 		return
 	var args: Dictionary = cmd.args
@@ -342,6 +467,12 @@ func _on_trade_command(slot: int, cmd: GameCommand) -> void:
 ## A crafted or looted ItemModel (or a commodity that is not one of the eight market goods) sold at the stall:
 ## ValleySurfaces does not trade those, so the item leaves the ledger here and the stall pays from its purse.
 func _sell_outside_market_goods(slot: int, args: Dictionary, total: int) -> void:
+	var _qt := ValleyLife.QB()
+	_sell_outside_market_goods_q73(slot, args, total)
+	ValleyLife.QE("valley_economy_binding._sell_outside_market_goods", _qt)
+
+
+func _sell_outside_market_goods_q73(slot: int, args: Dictionary, total: int) -> void:
 	var led := ledger()
 	if led == null or not led.is_slot_active(slot):
 		return
@@ -376,6 +507,12 @@ func _sell_outside_market_goods(slot: int, args: Dictionary, total: int) -> void
 
 
 func _on_surface_command(_rec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_surface_command_q73(_rec)
+	ValleyLife.QE("valley_economy_binding._on_surface_command", _qt)
+
+
+func _on_surface_command_q73(_rec: Dictionary) -> void:
 	if session != null and session.purse != null:
 		session.purse.reconcile(_slot())
 
@@ -385,6 +522,12 @@ func _on_surface_command(_rec: Dictionary) -> void:
 ## Called once the world, the player and the roadside systems exist (after boot, Continue and quick load):
 ## wires combat and puts back what the last load restored.
 func after_world_ready() -> void:
+	var _qt := ValleyLife.QB()
+	after_world_ready_q73()
+	ValleyLife.QE("valley_economy_binding.after_world_ready", _qt)
+
+
+func after_world_ready_q73() -> void:
 	var lt0 := Time.get_ticks_usec()
 	_sync_session()
 	if news != null:
@@ -440,6 +583,13 @@ func after_world_ready() -> void:
 
 
 func _traffic_roster() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _traffic_roster_q73()
+	ValleyLife.QE("valley_economy_binding._traffic_roster", _qt)
+	return _qr
+
+
+func _traffic_roster_q73() -> Array:
 	var ai: Variant = host.get("ai_director") if host != null else null
 	if ai is AiDirector and (ai as AiDirector).traffic != null and is_instance_valid((ai as AiDirector).traffic):
 		return ValleyGroundedProps.of(host).fix_roster((ai as AiDirector).traffic.roster())  # wrecks by the verge
@@ -447,6 +597,12 @@ func _traffic_roster() -> Array:
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q73(dt)
+	ValleyLife.QE("valley_economy_binding._process", _qt)
+
+
+func _process_q73(dt: float) -> void:
 	if session == null:
 		return
 	_accum += dt
@@ -472,6 +628,13 @@ func _process(dt: float) -> void:
 ## `session.active_settlement_id` and the market's prices with it (one market a session: see SAFETY.md). With the
 ## region off nothing is read or written, as before. Returns {slot: settlement_id} for the slots whose hamlet changed.
 func follow_place(pos_by_slot: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = follow_place_q73(pos_by_slot)
+	ValleyLife.QE("valley_economy_binding.follow_place", _qt)
+	return _qr
+
+
+func follow_place_q73(pos_by_slot: Dictionary) -> Dictionary:
 	var changed := {}
 	var w := host.get("world") as ValleyWorld if host != null else null
 	if w == null or w.region == null or session == null or session.valley_map == null:
@@ -498,6 +661,12 @@ func follow_place(pos_by_slot: Dictionary) -> Dictionary:
 # ------------------------------------------------------------------ skills from use
 
 func _on_combat_hit(hit: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_combat_hit_q73(hit)
+	ValleyLife.QE("valley_economy_binding._on_combat_hit", _qt)
+
+
+func _on_combat_hit_q73(hit: Dictionary) -> void:
 	if session == null or session.progression == null:
 		return
 	var slot := _slot()
@@ -534,6 +703,13 @@ func _on_combat_hit(hit: Dictionary) -> void:
 ## One weapon-skill use for `slot` (falls back to the weapon's family when the item table does not know its id).
 ## `bound`: WeaponSkills' optional target_id and day (one fight is not three levels).
 func record_use(slot: int, weapon_id: String, action: String, target_kind: String = "live_foe", bound: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = record_use_q73(slot, weapon_id, action, target_kind, bound)
+	ValleyLife.QE("valley_economy_binding.record_use", _qt)
+	return _qr
+
+
+func record_use_q73(slot: int, weapon_id: String, action: String, target_kind: String = "live_foe", bound: Dictionary = {}) -> Dictionary:
 	if session == null or session.progression == null:
 		return {"ok": false, "error": "no progression"}
 	var ws := session.progression.weapon_skills
@@ -552,6 +728,13 @@ func record_use(slot: int, weapon_id: String, action: String, target_kind: Strin
 ## Everything a fallen outlaw had, into `slot`'s ledger and purse (LootBody): what he fought with, what he wore that is
 ## worth taking, the coin and spoil of his pack. The search page takes piece by piece instead.
 func award_bandit_loot(slot: int, drop: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = award_bandit_loot_q73(slot, drop)
+	ValleyLife.QE("valley_economy_binding.award_bandit_loot", _qt)
+	return _qr
+
+
+func award_bandit_loot_q73(slot: int, drop: Dictionary) -> Dictionary:
 	var led := ledger()
 	if led == null or not led.is_slot_active(slot):
 		return {"ok": false, "error": "no ledger"}
@@ -575,6 +758,12 @@ func award_bandit_loot(slot: int, drop: Dictionary) -> Dictionary:
 ## WS8 keeps the barrow's kill loot (rolled through LootRoller) per slot on the bestiary; this puts each roll
 ## into that slot's item ledger as it happens. The bestiary is rebuilt with the world, so this re-wires lazily.
 func _wire_barrow() -> void:
+	var _qt := ValleyLife.QB()
+	_wire_barrow_q73()
+	ValleyLife.QE("valley_economy_binding._wire_barrow", _qt)
+
+
+func _wire_barrow_q73() -> void:
 	var w: Variant = host.get("world") if host != null else null
 	if not (w is ValleyWorld):
 		return
@@ -584,12 +773,25 @@ func _wire_barrow() -> void:
 
 
 func _on_barrow_loot(loot: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_barrow_loot_q73(loot)
+	ValleyLife.QE("valley_economy_binding._on_barrow_loot", _qt)
+
+
+func _on_barrow_loot_q73(loot: Dictionary) -> void:
 	var r := award_hoard_result(int(loot.get("slot", _slot())), loot)
 	last_loot_award = r
 
 
 ## Puts one LootRoller.roll_hoard result ({ok, coin_cp, commodities, items}) into `slot`'s ledger and the purse.
 func award_hoard_result(slot: int, loot: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = award_hoard_result_q73(slot, loot)
+	ValleyLife.QE("valley_economy_binding.award_hoard_result", _qt)
+	return _qr
+
+
+func award_hoard_result_q73(slot: int, loot: Dictionary) -> Dictionary:
 	var led := ledger()
 	if led == null or not led.is_slot_active(slot) or not bool(loot.get("ok", false)):
 		return {"ok": false, "error": "no ledger or no loot"}
@@ -629,6 +831,13 @@ func award_hoard_result(slot: int, loot: Dictionary) -> Dictionary:
 ## `within_m`: only take a cart or re-hosted prop closer than this (the caller passes the distance of a nearer
 ## interactable it would otherwise open, e.g. a legacy waystone kiosk the player stands at).
 func try_interact(pos: Vector3, within_m: float = INF) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = try_interact_q73(pos, within_m)
+	ValleyLife.QE("valley_economy_binding.try_interact", _qt)
+	return _qr
+
+
+func try_interact_q73(pos: Vector3, within_m: float = INF) -> bool:
 	if session == null:
 		return false
 	if caravans != null:
@@ -643,6 +852,13 @@ func try_interact(pos: Vector3, within_m: float = INF) -> bool:
 
 
 func _rehost_anchor(anchor: String, near: Vector3) -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = _rehost_anchor_q73(anchor, near)
+	ValleyLife.QE("valley_economy_binding._rehost_anchor", _qt)
+	return _qr
+
+
+func _rehost_anchor_q73(anchor: String, near: Vector3) -> Variant:
 	var w: Variant = host.get("world")
 	if not (w is ValleyWorld):
 		return null
@@ -672,6 +888,13 @@ func _rehost_anchor(anchor: String, near: Vector3) -> Variant:
 
 ## Where each re-hosted mechanic stands now ({kind, id, prop, pos}).
 func rehost_points(near: Vector3 = Vector3.ZERO) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = rehost_points_q73(near)
+	ValleyLife.QE("valley_economy_binding.rehost_points", _qt)
+	return _qr
+
+
+func rehost_points_q73(near: Vector3 = Vector3.ZERO) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for r: Dictionary in ScreenWords.said(REHOSTS):
 		var at: Variant = _rehost_anchor(String(r["anchor"]), near)
@@ -683,6 +906,13 @@ func rehost_points(near: Vector3 = Vector3.ZERO) -> Array[Dictionary]:
 
 
 func nearest_rehost(pos: Vector3, radius_m: float = REHOST_RADIUS_M) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = nearest_rehost_q73(pos, radius_m)
+	ValleyLife.QE("valley_economy_binding.nearest_rehost", _qt)
+	return _qr
+
+
+func nearest_rehost_q73(pos: Vector3, radius_m: float = REHOST_RADIUS_M) -> Dictionary:
 	var best: Dictionary = {}
 	var bd := radius_m
 	for r: Dictionary in rehost_points(pos):
@@ -695,6 +925,13 @@ func nearest_rehost(pos: Vector3, radius_m: float = REHOST_RADIUS_M) -> Dictiona
 
 
 func open_rehost(rh: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = open_rehost_q73(rh)
+	ValleyLife.QE("valley_economy_binding.open_rehost", _qt)
+	return _qr
+
+
+func open_rehost_q73(rh: Dictionary) -> bool:
 	var id := String(rh["id"])
 	if WildHunt.led(host, id):       # cloud Y: the spoor post and the blind say where the game stands, as the warden does
 		return true
@@ -717,6 +954,12 @@ func open_rehost(rh: Dictionary) -> bool:
 
 
 func open_caravan_card(traffic_id: int) -> void:
+	var _qt := ValleyLife.QB()
+	open_caravan_card_q73(traffic_id)
+	ValleyLife.QE("valley_economy_binding.open_caravan_card", _qt)
+
+
+func open_caravan_card_q73(traffic_id: int) -> void:
 	_card_tid = traffic_id
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -731,6 +974,12 @@ func open_caravan_card(traffic_id: int) -> void:
 
 
 func _present_card(notice: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_card_q73(notice)
+	ValleyLife.QE("valley_economy_binding._present_card", _qt)
+
+
+func _present_card_q73(notice: Dictionary) -> void:
 	var p := caravans.get_party(_card_tid)
 	if p.is_empty():
 		_card.dismiss()
@@ -768,6 +1017,12 @@ func _present_card(notice: Dictionary) -> void:
 
 
 func _on_card_choice(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q73(choice_id)
+	ValleyLife.QE("valley_economy_binding._on_card_choice", _qt)
+
+
+func _on_card_choice_q73(choice_id: String) -> void:
 	var slot := _slot()
 	var out: Dictionary = {}
 	match choice_id:
@@ -792,11 +1047,24 @@ func _on_card_choice(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_dismissed_q73()
+	ValleyLife.QE("valley_economy_binding._on_card_dismissed", _qt)
+
+
+func _on_card_dismissed_q73() -> void:
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
 
 static func _outcome_title(out: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _outcome_title_q73(out)
+	ValleyLife.QE("valley_economy_binding._outcome_title", _qt)
+	return _qr
+
+
+static func _outcome_title_q73(out: Dictionary) -> String:
 	match String(out.get("outcome", "")):
 		"met": return "News from the Road"
 		"escort_started": return "On the Road Together"
@@ -808,6 +1076,13 @@ static func _outcome_title(out: Dictionary) -> String:
 
 
 func _outcome_line(out: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _outcome_line_q73(out)
+	ValleyLife.QE("valley_economy_binding._outcome_line", _qt)
+	return _qr
+
+
+func _outcome_line_q73(out: Dictionary) -> String:
 	if not bool(out.get("ok", false)):
 		return String(out.get("error", ScreenWords.w("valley.economy_binding.nothing_comes_of_it")))
 	match String(out.get("outcome", "")):
@@ -828,6 +1103,12 @@ func _outcome_line(out: Dictionary) -> String:
 
 
 func _toast(line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q73(line)
+	ValleyLife.QE("valley_economy_binding._toast", _qt)
+
+
+func _toast_q73(line: String) -> void:
 	if line == "":
 		return
 	var h: Variant = host.get("hud")
@@ -839,6 +1120,13 @@ func _toast(line: String) -> void:
 
 ## PlayerAdapter capture: the local slot's position, facing, place and loadout, read when a save is collected.
 func capture_player_slot(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = capture_player_slot_q73(slot)
+	ValleyLife.QE("valley_economy_binding.capture_player_slot", _qt)
+	return _qr
+
+
+func capture_player_slot_q73(slot: int) -> Dictionary:
 	if host == null or slot != _slot():
 		return {}
 	var actor: Variant = host.get("player_actor")
@@ -865,11 +1153,24 @@ func capture_player_slot(slot: int) -> Dictionary:
 
 
 func _add_vitals(rec: Dictionary, a: Node3D) -> void:
+	var _qt := ValleyLife.QB()
+	_add_vitals_q73(rec, a)
+	ValleyLife.QE("valley_economy_binding._add_vitals", _qt)
+
+
+func _add_vitals_q73(rec: Dictionary, a: Node3D) -> void:
 	if a is RigActor and (a as RigActor).vitals != null:
 		rec["vitals"] = ValleyEconomySave.make_vitals((a as RigActor).vitals, (a as RigActor).is_down())
 
 
 func capture_shared() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = capture_shared_q73()
+	ValleyLife.QE("valley_economy_binding.capture_shared", _qt)
+	return _qr
+
+
+func capture_shared_q73() -> Dictionary:
 	var out := {}
 	var re: Variant = host.get("road_encounters")
 	if re is ValleyRoadEncounters and is_instance_valid(re):
@@ -900,6 +1201,13 @@ static var restore_into_dungeon := true
 ## Puts back what the last load restored: roadside state, loadout, then the player's place (ValleyWorld.restore_place:
 ## the barrow, the hamlet's surface, or the country; where the record does not fit, the player keeps the arrival spawn).
 func apply_restored() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = apply_restored_q73()
+	ValleyLife.QE("valley_economy_binding.apply_restored", _qt)
+	return _qr
+
+
+func apply_restored_q73() -> Dictionary:
 	var res := {"shared": false, "loadout": false, "position": false}
 	if session == null or session.player_save == null:
 		return res

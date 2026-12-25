@@ -108,6 +108,13 @@ static var _stable_boxes: Array[AABB] = []
 
 
 static func of(p_host: Node) -> ValleyMounts:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyMounts = of_q83(p_host)
+	ValleyLife.QE("valley_mounts.of", _qt)
+	return _qr
+
+
+static func of_q83(p_host: Node) -> ValleyMounts:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleyMounts:
 		return n as ValleyMounts
@@ -119,19 +126,47 @@ static func of(p_host: Node) -> ValleyMounts:
 
 
 static func price_cp(horse_id: String = "bramble") -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = price_cp_q83(horse_id)
+	ValleyLife.QE("valley_mounts.price_cp", _qt)
+	return _qr
+
+
+static func price_cp_q83(horse_id: String = "bramble") -> int:
 	return int(MountData.horse(horse_id).get("price_cp", 150))
 
 
 func _slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q83()
+	ValleyLife.QE("valley_mounts._slot", _qt)
+	return _qr
+
+
+func _slot_q83() -> int:
 	return int(host.get("local_slot")) if host != null else 0
 
 
 func _session() -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q83()
+	ValleyLife.QE("valley_mounts._session", _qt)
+	return _qr
+
+
+func _session_q83() -> ValleySession:
 	var s: Variant = host.get("session") if host != null else null
 	return s as ValleySession if s is ValleySession else null
 
 
 func _actor(slot: int) -> RigActor:
+	var _qt := ValleyLife.QB()
+	var _qr: RigActor = _actor_q83(slot)
+	ValleyLife.QE("valley_mounts._actor", _qt)
+	return _qr
+
+
+func _actor_q83(slot: int) -> RigActor:
 	if host == null or slot != _slot():
 		return null
 	var a: Variant = host.get("player_actor")
@@ -146,6 +181,12 @@ var _stale := false                   # the ground under it is another (ValleyWo
 
 
 func _on_ground() -> void:
+	var _qt := ValleyLife.QB()
+	_on_ground_q83()
+	ValleyLife.QE("valley_mounts._on_ground", _qt)
+
+
+func _on_ground_q83() -> void:
 	_stale = true
 	build.call_deferred(world, visuals)
 
@@ -153,6 +194,12 @@ func _on_ground() -> void:
 ## Places the stable, the stablemaster and the horses on `p_world` (idempotent per world), wires the save capture,
 ## and puts back what the last load restored.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
+	var _qt := ValleyLife.QB()
+	build_q83(p_world, p_visuals)
+	ValleyLife.QE("valley_mounts.build", _qt)
+
+
+func build_q83(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
 	if p_world == null or p_world.landscape == null:
 		return
 	var sess := _session()
@@ -198,6 +245,12 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 
 
 func _clear() -> void:
+	var _qt := ValleyLife.QB()
+	_clear_q83()
+	ValleyLife.QE("valley_mounts._clear", _qt)
+
+
+func _clear_q83() -> void:
 	for slot: Variant in riding.keys():
 		_release_rider(int(slot))
 	riding.clear()
@@ -217,6 +270,12 @@ func _clear() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q83()
+	ValleyLife.QE("valley_mounts._exit_tree", _qt)
+
+
+func _exit_tree_q83() -> void:
 	var sess := _session()
 	var ad := ValleyMountSave.adapter_of(sess) if sess != null else null
 	if ad != null:
@@ -243,6 +302,13 @@ var _seen_places := -1
 
 ## Takes up the places the last load read. True when the stable may have to stand elsewhere than it does.
 func _keep_places(recs: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _keep_places_q83(recs)
+	ValleyLife.QE("valley_mounts._keep_places", _qt)
+	return _qr
+
+
+func _keep_places_q83(recs: Dictionary) -> bool:
 	var had := first_laid or not kept_stables.is_empty()
 	kept_stables = {}
 	_stood = {}
@@ -265,6 +331,13 @@ func _keep_places(recs: Dictionary) -> bool:
 
 ## Where the stable stood in whose right stall horse `h` was saved.
 static func stable_of_horse(h: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = stable_of_horse_q83(h)
+	ValleyLife.QE("valley_mounts.stable_of_horse", _qt)
+	return _qr
+
+
+static func stable_of_horse_q83(h: Dictionary) -> Dictionary:
 	var yaw := ValleyMountSave.horse_yaw(h)
 	var m: Array = (AiVoxelModels.model("stable").get("markers", {}) as Dictionary).get("stall_r", [0, 0, 0])
 	var at := ValleyMountSave.horse_pos(h) - Basis(Vector3.UP, yaw) * (Vector3(float(m[0]), 0.0, float(m[2])) * S)
@@ -273,6 +346,13 @@ static func stable_of_horse(h: Dictionary) -> Dictionary:
 
 ## The stable's place in a save from before places were written ({} when nothing of it is known).
 func _as_first_laid(gp: ValleyGroundedProps, spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _as_first_laid_q83(gp, spec)
+	ValleyLife.QE("valley_mounts._as_first_laid", _qt)
+	return _qr
+
+
+func _as_first_laid_q83(gp: ValleyGroundedProps, spec: Dictionary) -> Dictionary:
 	var want: Vector2 = spec["want"]
 	var rec := gp._place(spec)
 	if rec.is_empty():                       # as it was then: down on the wanted spot, clear or not
@@ -289,6 +369,12 @@ func _as_first_laid(gp: ValleyGroundedProps, spec: Dictionary) -> Dictionary:
 
 
 func _place_stable() -> void:
+	var _qt := ValleyLife.QB()
+	_place_stable_q83()
+	ValleyLife.QE("valley_mounts._place_stable", _qt)
+
+
+func _place_stable_q83() -> void:
 	var sd := MountData.stable()
 	var want_a: Array = sd.get("want", [13.0, 38.0])
 	var spec := {"id": String(sd.get("prop", "belorgard_stable")), "kind": "stable", "mech": "stable", "prop": String(sd.get("name", "")),
@@ -351,6 +437,13 @@ func _place_stable() -> void:
 
 ## A point of the stable's frame (voxels) in the world, on the ground there.
 func _stable_point(local_vox: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _stable_point_q83(local_vox)
+	ValleyLife.QE("valley_mounts._stable_point", _qt)
+	return _qr
+
+
+func _stable_point_q83(local_vox: Vector3) -> Vector3:
 	var xf: Transform3D = stable.get("xf", Transform3D.IDENTITY)
 	var w := xf * (Vector3(local_vox.x, 0.0, local_vox.z) * S)
 	return Vector3(w.x, terrain.ground_y(w.x, w.z), w.z)
@@ -359,6 +452,13 @@ func _stable_point(local_vox: Vector3) -> Vector3:
 ## The stable's collision boxes in its own frame (metres), from its voxels (see STABLE_SOLID_*). Cached: one pass over
 ## the model per process.
 static func stable_boxes() -> Array[AABB]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[AABB] = stable_boxes_q83()
+	ValleyLife.QE("valley_mounts.stable_boxes", _qt)
+	return _qr
+
+
+static func stable_boxes_q83() -> Array[AABB]:
 	if not _stable_boxes.is_empty():
 		return _stable_boxes
 	var by_cell: Dictionary = {}
@@ -391,6 +491,13 @@ static func stable_boxes() -> Array[AABB]:
 ## One static body of the stable's boxes on the world layer (1), built headless too (the player, the dismount test and
 ## the horse's wall ray all see it).
 func _make_stable_body(xf: Transform3D) -> StaticBody3D:
+	var _qt := ValleyLife.QB()
+	var _qr: StaticBody3D = _make_stable_body_q83(xf)
+	ValleyLife.QE("valley_mounts._make_stable_body", _qt)
+	return _qr
+
+
+func _make_stable_body_q83(xf: Transform3D) -> StaticBody3D:
 	var boxes := stable_boxes()
 	if boxes.is_empty():
 		return null
@@ -412,10 +519,24 @@ func _make_stable_body(xf: Transform3D) -> StaticBody3D:
 
 ## The stable's use point on the ground (the hitching rail): the quest's map pin.
 func stable_anchor() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = stable_anchor_q83()
+	ValleyLife.QE("valley_mounts.stable_anchor", _qt)
+	return _qr
+
+
+func stable_anchor_q83() -> Vector3:
 	return stable.get("use", Vector3.ZERO)
 
 
 func _ensure_bodies(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _ensure_bodies_q83(slot)
+	ValleyLife.QE("valley_mounts._ensure_bodies", _qt)
+	return _qr
+
+
+func _ensure_bodies_q83(slot: int) -> Dictionary:
 	if not bodies.has(slot):
 		bodies[slot] = {}
 	var d: Dictionary = bodies[slot]
@@ -426,6 +547,13 @@ func _ensure_bodies(slot: int) -> Dictionary:
 
 
 func _make_horse(slot: int, hid: String) -> HorseBody:
+	var _qt := ValleyLife.QB()
+	var _qr: HorseBody = _make_horse_q83(slot, hid)
+	ValleyLife.QE("valley_mounts._make_horse", _qt)
+	return _qr
+
+
+func _make_horse_q83(slot: int, hid: String) -> HorseBody:
 	var hb := HorseBody.new()
 	hb.name = "Horse_%s_%d" % [hid, slot]
 	add_child(hb)
@@ -442,6 +570,13 @@ func _make_horse(slot: int, hid: String) -> HorseBody:
 ## The body of `horse_id` for `slot`. The stable's own horse stands there from the start; the others (HorseStock) are
 ## made when they are first asked for.
 func body(slot: int, horse_id: String = "bramble") -> HorseBody:
+	var _qt := ValleyLife.QB()
+	var _qr: HorseBody = body_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.body", _qt)
+	return _qr
+
+
+func body_q83(slot: int, horse_id: String = "bramble") -> HorseBody:
 	if terrain == null:
 		return null
 	var d := _ensure_bodies(slot)
@@ -452,21 +587,49 @@ func body(slot: int, horse_id: String = "bramble") -> HorseBody:
 
 ## Cloud WE: the slot's horses that have a body now.
 func known_horses(slot: int) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = known_horses_q83(slot)
+	ValleyLife.QE("valley_mounts.known_horses", _qt)
+	return _qr
+
+
+func known_horses_q83(slot: int) -> Array[String]:
 	var out: Array[String] = []
 	out.assign(_ensure_bodies(slot).keys() if terrain != null else [])
 	return out
 
 
 func _dealings() -> ValleyHorseDealings:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyHorseDealings = _dealings_q83()
+	ValleyLife.QE("valley_mounts._dealings", _qt)
+	return _qr
+
+
+func _dealings_q83() -> ValleyHorseDealings:
 	return ValleyHorseDealings.of(host) if host is LivingValley else null
 
 
 func _book() -> HorseBook:
+	var _qt := ValleyLife.QB()
+	var _qr: HorseBook = _book_q83()
+	ValleyLife.QE("valley_mounts._book", _qt)
+	return _qr
+
+
+func _book_q83() -> HorseBook:
 	return HorseBook.of(_session())
 
 
 ## Cloud WE: the horse the slot's player means when he says no name: the one he rode last, else his first.
 func active_horse(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = active_horse_q83(slot)
+	ValleyLife.QE("valley_mounts.active_horse", _qt)
+	return _qr
+
+
+func active_horse_q83(slot: int) -> String:
 	var mine: Dictionary = owned.get(slot, {})
 	if riding.has(slot):
 		return String(riding[slot])
@@ -479,12 +642,25 @@ func active_horse(slot: int) -> String:
 
 ## Cloud WE: whether somebody has the slot's horse `horse_id` now.
 func is_gone(slot: int, horse_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_gone_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.is_gone", _qt)
+	return _qr
+
+
+func is_gone_q83(slot: int, horse_id: String) -> bool:
 	var b := _book()
 	return b != null and b.is_gone(slot, horse_id)
 
 
 ## Cloud WE: a horse out of sight stands nowhere: not drawn, not solid, not ticked.
 func show_horse(hb: HorseBody, on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	show_horse_q83(hb, on)
+	ValleyLife.QE("valley_mounts.show_horse", _qt)
+
+
+func show_horse_q83(hb: HorseBody, on: bool) -> void:
 	if hb == null:
 		return
 	hb.visible = on
@@ -493,11 +669,24 @@ func show_horse(hb: HorseBody, on: bool) -> void:
 
 ## Cloud WE: back in the stable, whoever brought her.
 func stall_again(slot: int, horse_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	stall_again_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.stall_again", _qt)
+
+
+func stall_again_q83(slot: int, horse_id: String) -> void:
 	_stall(body(slot, horse_id))
 
 
 ## A line about horse `horse_id`: the stable's own for its first horse (mounts.json), the theme's for any other.
 func _horse_line(slot: int, key: String, horse_id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _horse_line_q83(slot, key, horse_id)
+	ValleyLife.QE("valley_mounts._horse_line", _qt)
+	return _qr
+
+
+func _horse_line_q83(slot: int, key: String, horse_id: String) -> String:
 	if horse_id == "bramble":
 		return MountData.prompt(key)
 	var taken := String((owned.get(slot, {}) as Dictionary).get(horse_id, "")) == TAKEN
@@ -506,11 +695,25 @@ func _horse_line(slot: int, key: String, horse_id: String) -> String:
 
 
 func voice(slot: int, horse_id: String = "bramble") -> HorseVoice:
+	var _qt := ValleyLife.QB()
+	var _qr: HorseVoice = voice_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.voice", _qt)
+	return _qr
+
+
+func voice_q83(slot: int, horse_id: String = "bramble") -> HorseVoice:
 	var hb := body(slot, horse_id)
 	return hb.get_node_or_null("Voice") as HorseVoice if hb != null else null
 
 
 func _world_seed() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _world_seed_q83()
+	ValleyLife.QE("valley_mounts._world_seed", _qt)
+	return _qr
+
+
+func _world_seed_q83() -> int:
 	var s := _session()
 	return int(s.get(&"world_seed")) if s != null and s.get(&"world_seed") != null else 1
 
@@ -519,6 +722,13 @@ func _world_seed() -> int:
 
 ## Whether the ground drawn at `p` is laid stone (the overworld's terrain field), and `p` is on it, not on a bridge.
 func _paved(p: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _paved_q83(p)
+	ValleyLife.QE("valley_mounts._paved", _qt)
+	return _qr
+
+
+func _paved_q83(p: Vector3) -> bool:
 	var ls: Variant = world.get(&"landscape") if world != null and is_instance_valid(world) else null
 	var f: Variant = (ls as Object).get(&"voxel_field") if ls is Object else null
 	if f == null or absf(terrain.ground_y(p.x, p.z) - p.y) > 0.4:
@@ -529,6 +739,13 @@ func _paved(p: Vector3) -> bool:
 ## The ground under a hoof at `p` as HorseVoice hears it (LivingValley's own surface lookup, the one the player's
 ## footsteps use): turf, dirt, stone, wood or water. A road bed is never turf.
 func ground_kind(p: Vector3, on_road := false) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = ground_kind_q83(p, on_road)
+	ValleyLife.QE("valley_mounts.ground_kind", _qt)
+	return _qr
+
+
+func ground_kind_q83(p: Vector3, on_road := false) -> StringName:
 	var s := int(VoxelPalette.Surface.SOIL)
 	if host != null and host.has_method(&"_resolve_valley_surface"):
 		s = int(host.call(&"_resolve_valley_surface", null, p + Vector3(0.0, 0.05, 0.0)))
@@ -551,6 +768,13 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 
 ## Wet ground raises no dust: water, mud, or rain (or snow) falling now.
 func ground_wet(_p: Vector3, kind: StringName) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = ground_wet_q83(_p, kind)
+	ValleyLife.QE("valley_mounts.ground_wet", _qt)
+	return _qr
+
+
+func ground_wet_q83(_p: Vector3, kind: StringName) -> bool:
 	if kind == &"water" or _last_surface == VoxelPalette.Surface.MUD:
 		return true
 	var s := _session()
@@ -564,11 +788,25 @@ func ground_wet(_p: Vector3, kind: StringName) -> bool:
 
 
 func listener_pos() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = listener_pos_q83()
+	ValleyLife.QE("valley_mounts.listener_pos", _qt)
+	return _qr
+
+
+func listener_pos_q83() -> Vector3:
 	var a := _actor(_slot())
 	return a.global_position if a != null else Vector3.INF
 
 
 func play_mount(cue: StringName, p: Vector3, slot: int, db: float, reach: float, pitch := 1.0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = play_mount_q83(cue, p, slot, db, reach, pitch)
+	ValleyLife.QE("valley_mounts.play_mount", _qt)
+	return _qr
+
+
+func play_mount_q83(cue: StringName, p: Vector3, slot: int, db: float, reach: float, pitch := 1.0) -> Dictionary:
 	var br: Variant = host.get("audio_bridge") if host != null else null
 	if br is WorldAudioBridge and is_instance_valid(br):
 		return (br as WorldAudioBridge).on_mount_sound(cue, p, slot, db, reach, pitch)
@@ -576,16 +814,35 @@ func play_mount(cue: StringName, p: Vector3, slot: int, db: float, reach: float,
 
 
 func dust() -> HoofDust:
+	var _qt := ValleyLife.QB()
+	var _qr: HoofDust = dust_q83()
+	ValleyLife.QE("valley_mounts.dust", _qt)
+	return _qr
+
+
+func dust_q83() -> HoofDust:
 	return dust_node
 
 
 func _on_mounted_voice(slot: int, horse_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_mounted_voice_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts._on_mounted_voice", _qt)
+
+
+func _on_mounted_voice_q83(slot: int, horse_id: String) -> void:
 	var hv := voice(slot, horse_id)
 	if hv != null:
 		hv.neigh(&"mount")
 
 
 func _on_called_voice(slot: int, horse_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_called_voice_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts._on_called_voice", _qt)
+
+
+func _on_called_voice_q83(slot: int, horse_id: String) -> void:
 	var hv := voice(slot, horse_id)
 	if hv != null:
 		hv.neigh(&"call")
@@ -593,6 +850,12 @@ func _on_called_voice(slot: int, horse_id: String) -> void:
 
 ## Into the stall that is seen; cloud WE: with a horse of his in it already, the next goes to the back stalls (out of sight).
 func _stall(hb: HorseBody) -> void:
+	var _qt := ValleyLife.QB()
+	_stall_q83(hb)
+	ValleyLife.QE("valley_mounts._stall", _qt)
+
+
+func _stall_q83(hb: HorseBody) -> void:
 	hb.mode = &"stabled"
 	hb.place(stable.get("stall_r", Vector3.ZERO), float(stable.get("yaw", 0.0)))
 	var mine: Dictionary = {}
@@ -611,6 +874,13 @@ func _stall(hb: HorseBody) -> void:
 
 ## The horse of his the stable's card tells of: Bramble, else the first of his own that is not stolen from him ("" none).
 func own_horse_of(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = own_horse_of_q83(slot)
+	ValleyLife.QE("valley_mounts.own_horse_of", _qt)
+	return _qr
+
+
+func own_horse_of_q83(slot: int) -> String:
 	var mine: Dictionary = owned.get(slot, {})
 	var ids := mine.keys()
 	ids.sort()
@@ -623,6 +893,13 @@ func own_horse_of(slot: int) -> String:
 
 
 func owns_horse(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = owns_horse_q83(slot)
+	ValleyLife.QE("valley_mounts.owns_horse", _qt)
+	return _qr
+
+
+func owns_horse_q83(slot: int) -> bool:
 	for how: Variant in (owned.get(slot, {}) as Dictionary).values():
 		if String(how) != TAKEN:              # cloud WE: a horse he rode off on is not his
 			return true
@@ -630,10 +907,24 @@ func owns_horse(slot: int) -> bool:
 
 
 func is_mounted(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_mounted_q83(slot)
+	ValleyLife.QE("valley_mounts.is_mounted", _qt)
+	return _qr
+
+
+func is_mounted_q83(slot: int) -> bool:
 	return riding.has(slot)
 
 
 func horse_state(slot: int, horse_id: String = "bramble") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = horse_state_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.horse_state", _qt)
+	return _qr
+
+
+func horse_state_q83(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var hb := body(slot, horse_id)
 	var st := "none"
 	if (owned.get(slot, {}) as Dictionary).has(horse_id) and hb != null:
@@ -643,6 +934,12 @@ func horse_state(slot: int, horse_id: String = "bramble") -> Dictionary:
 
 
 func set_quest_offer(slot: int, enabled: bool, text: String = "") -> void:
+	var _qt := ValleyLife.QB()
+	set_quest_offer_q83(slot, enabled, text)
+	ValleyLife.QE("valley_mounts.set_quest_offer", _qt)
+
+
+func set_quest_offer_q83(slot: int, enabled: bool, text: String = "") -> void:
 	if enabled:
 		quest_offer[slot] = text if text != "" else ScreenWords.w("valley.mounts.ask_about_earning_her")
 	else:
@@ -650,6 +947,13 @@ func set_quest_offer(slot: int, enabled: bool, text: String = "") -> void:
 
 
 func grant_horse(slot: int, horse_id: String = "bramble", how: String = "earned") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = grant_horse_q83(slot, horse_id, how)
+	ValleyLife.QE("valley_mounts.grant_horse", _qt)
+	return _qr
+
+
+func grant_horse_q83(slot: int, horse_id: String = "bramble", how: String = "earned") -> Dictionary:
 	if MountData.horse(horse_id).is_empty():
 		return {"ok": false, "horse_id": horse_id, "error": "unknown_horse"}
 	if (owned.get(slot, {}) as Dictionary).has(horse_id):
@@ -670,6 +974,13 @@ func grant_horse(slot: int, horse_id: String = "bramble", how: String = "earned"
 ## Buys the horse with the one purse: ValleySurfaces is debited, then every mirror is reconciled (ValleyPurse) and
 ## the player's Person wealth follows (ValleyDeeds.reconcile_purse).
 func buy_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = buy_horse_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.buy_horse", _qt)
+	return _qr
+
+
+func buy_horse_q83(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var price := price_cp(horse_id)
 	var sess := _session()
 	if sess == null or sess.surfaces == null or not sess.surfaces.has_player(slot):
@@ -695,6 +1006,13 @@ func buy_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 
 ## Whether the slot's player can get on now: {ok, error, horse}.
 func can_mount(slot: int, horse_id: String = "bramble") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = can_mount_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.can_mount", _qt)
+	return _qr
+
+
+func can_mount_q83(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var a := _actor(slot)
 	var hb := body(slot, horse_id)
 	if a == null or hb == null:
@@ -716,6 +1034,13 @@ func can_mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 
 ## Flat distance from `p` to the horse's body line (chest to rump).
 static func _reach(p: Vector3, hb: HorseBody) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _reach_q83(p, hb)
+	ValleyLife.QE("valley_mounts._reach", _qt)
+	return _qr
+
+
+static func _reach_q83(p: Vector3, hb: HorseBody) -> float:
 	var c := hb.global_position
 	var f := hb.forward() * HorseBody.BODY_HALF
 	var q := Geometry3D.get_closest_point_to_segment(Vector3(p.x, c.y, p.z), c - f, c + f)
@@ -723,6 +1048,13 @@ static func _reach(p: Vector3, hb: HorseBody) -> float:
 
 
 func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = mount_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.mount", _qt)
+	return _qr
+
+
+func mount_q83(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var chk := can_mount(slot, horse_id)
 	if not bool(chk["ok"]):
 		return chk
@@ -765,6 +1097,13 @@ var refused: Array[String] = []          # why each spot was not taken when he l
 ## hers, out of deep water, and with room for a standing body (a capsule test on world collision). Vector3.INF: none.
 ## `toward`: where a blow drives him (he comes down on that side of her); else her left, as one gets down.
 func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = dismount_spot_q83(slot, toward)
+	ValleyLife.QE("valley_mounts.dismount_spot", _qt)
+	return _qr
+
+
+func dismount_spot_q83(slot: int, toward := Vector3.ZERO) -> Vector3:
 	var hid := String(riding.get(slot, "bramble"))
 	var hb := body(slot, hid)
 	if hb == null:
@@ -776,6 +1115,13 @@ func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 
 ## The same, were she at `c` with her head toward `f`.
 func _spot_by(hb: HorseBody, c: Vector3, f: Vector3, r: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _spot_by_q83(hb, c, f, r)
+	ValleyLife.QE("valley_mounts._spot_by", _qt)
+	return _qr
+
+
+func _spot_by_q83(hb: HorseBody, c: Vector3, f: Vector3, r: Vector3) -> Vector3:
 	var side := MountData.rf("dismount_side_m", 1.2)
 	var cands: Array[Vector3] = [c - r * side, c + r * side, c - r * (side + 0.6), c + r * (side + 0.6),
 		c - f * (HorseBody.BODY_HALF + 1.0), c + f * (HorseBody.BODY_HALF + 1.0),
@@ -801,6 +1147,13 @@ func _spot_by(hb: HorseBody, c: Vector3, f: Vector3, r: Vector3) -> Vector3:
 ## What he would stand on at `p`: the floor or the bank a place has laid over the land there, else the land (at the places of the open
 ## country the land alone was asked, a body stuck in the bank, and "There is no room to dismount here").
 func _floor_at(p: Vector3, near_y: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _floor_at_q83(p, near_y)
+	ValleyLife.QE("valley_mounts._floor_at", _qt)
+	return _qr
+
+
+func _floor_at_q83(p: Vector3, near_y: float) -> float:
 	var gy := terrain.ground_y(p.x, p.z)
 	var space := get_world_3d().direct_space_state if is_inside_tree() else null
 	if space == null or near_y + 1.0 <= gy:
@@ -817,6 +1170,13 @@ const PLACE_WAYS := 16
 ## Where she stands he cannot get down: the nearest place where he could that she can walk straight to. {way: &"ahead" | &"left" |
 ## &"right" | &"behind", dir: Vector3, dist: m}, or {} when there is none within PLACE_M.
 func place_near(hb: HorseBody) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = place_near_q83(hb)
+	ValleyLife.QE("valley_mounts.place_near", _qt)
+	return _qr
+
+
+func place_near_q83(hb: HorseBody) -> Dictionary:
 	var best := {}
 	var kept := [hb._wet_at, hb.balked, hb._last_grade, hb._last_front]
 	for k in PLACE_WAYS:
@@ -844,6 +1204,13 @@ static var hillside := true           # (a test sets it to false to show what it
 
 
 func _room_at(q: Vector3, hb: HorseBody) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _room_at_q83(q, hb)
+	ValleyLife.QE("valley_mounts._room_at", _qt)
+	return _qr
+
+
+func _room_at_q83(q: Vector3, hb: HorseBody) -> bool:
 	if not is_inside_tree():
 		return true
 	var space := get_world_3d().direct_space_state
@@ -864,6 +1231,13 @@ func _room_at(q: Vector3, hb: HorseBody) -> bool:
 
 
 func dismount(slot: int, force := false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = dismount_q83(slot, force)
+	ValleyLife.QE("valley_mounts.dismount", _qt)
+	return _qr
+
+
+func dismount_q83(slot: int, force := false) -> Dictionary:
 	if not riding.has(slot):
 		return {"ok": false, "error": "not_mounted"}
 	var hid := String(riding[slot])
@@ -899,12 +1273,25 @@ func dismount(slot: int, force := false) -> Dictionary:
 
 
 static func _hips_world(a: RigActor) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _hips_world_q83(a)
+	ValleyLife.QE("valley_mounts._hips_world", _qt)
+	return _qr
+
+
+static func _hips_world_q83(a: RigActor) -> Vector3:
 	if a.rig != null and a.rig.bones.has(&"hips"):
 		return (a.rig.bones[&"hips"] as Node3D).global_position
 	return a.global_position + Vector3(0.0, 0.55, 0.0)
 
 
 func _release_rider(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_release_rider_q83(slot)
+	ValleyLife.QE("valley_mounts._release_rider", _qt)
+
+
+func _release_rider_q83(slot: int) -> void:
 	var hb := body(slot, String(riding.get(slot, "bramble"))) if terrain != null else null
 	var a := _actor(slot)
 	if hb != null:
@@ -928,6 +1315,12 @@ func _release_rider(slot: int) -> void:
 
 ## In the saddle the player cannot fight (this release): the swing, guard, dodge or shove is undone and he is told.
 func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_rider_executed_q83(cmd, slot)
+	ValleyLife.QE("valley_mounts._on_rider_executed", _qt)
+
+
+func _on_rider_executed_q83(cmd: GameCommand, slot: int) -> void:
 	if not riding.has(slot):
 		return
 	var a := _actor(slot)
@@ -962,6 +1355,13 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 ## Why he may not do that up there. In a riding saddle the line names the war saddle; in a war saddle it is the shove, the
 ## dodge or the spell that needs the ground.
 func _refusal_line(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _refusal_line_q83(slot)
+	ValleyLife.QE("valley_mounts._refusal_line", _qt)
+	return _qr
+
+
+func _refusal_line_q83(slot: int) -> String:
 	var gear := ValleySaddle.find(host)
 	return MountData.prompt("on_foot" if gear != null and gear.can_fight(slot) else "fight")
 
@@ -969,6 +1369,13 @@ func _refusal_line(slot: int) -> String:
 # ------------------------------------------------------------------ calling, stabling
 
 func call_horse(slot: int, horse_id: String = "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = call_horse_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.call_horse", _qt)
+	return _qr
+
+
+func call_horse_q83(slot: int, horse_id: String = "") -> Dictionary:
 	if horse_id == "":
 		horse_id = active_horse(slot)
 	var a := _actor(slot)
@@ -999,6 +1406,12 @@ func call_horse(slot: int, horse_id: String = "") -> Dictionary:
 
 ## She has stopped coming: beside him, or somewhere she cannot get on from (cloud W: then he hears who fetches her).
 func _call_over(slot: int, horse_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_call_over_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts._call_over", _qt)
+
+
+func _call_over_q83(slot: int, horse_id: String) -> void:
 	var a := _actor(slot)
 	var hb := body(slot, horse_id)
 	if a != null and hb != null and Vector2(a.global_position.x - hb.global_position.x, a.global_position.z - hb.global_position.z).length() > MountData.rf("call_arrive_m", 3.0) + 3.0:
@@ -1008,6 +1421,13 @@ func _call_over(slot: int, horse_id: String) -> void:
 
 
 func stable_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = stable_horse_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.stable_horse", _qt)
+	return _qr
+
+
+func stable_horse_q83(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var hb := body(slot, horse_id)
 	if hb == null or not (owned.get(slot, {}) as Dictionary).has(horse_id):
 		return {"ok": false, "error": "not_owned"}
@@ -1030,12 +1450,26 @@ func stable_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 
 ## Whether she stands in Harrow's Stable and not in another town's (put_up).
 func _at_home_stable(hb: HorseBody) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _at_home_stable_q83(hb)
+	ValleyLife.QE("valley_mounts._at_home_stable", _qt)
+	return _qr
+
+
+func _at_home_stable_q83(hb: HorseBody) -> bool:
 	return stable.is_empty() or hb.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M
 
 
 ## Cloud X roles: puts her up in a town's stable, whose door is at `door` (TownDuties' stable row takes the price). Ridden or
 ## near. She stands by its wall till she is led out; a load finds her there (apply_restored).
 func put_up(slot: int, door: Vector3, horse_id: String = "bramble") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = put_up_q83(slot, door, horse_id)
+	ValleyLife.QE("valley_mounts.put_up", _qt)
+	return _qr
+
+
+func put_up_q83(slot: int, door: Vector3, horse_id: String = "bramble") -> Dictionary:
 	var hb := body(slot, horse_id)
 	if hb == null or not (owned.get(slot, {}) as Dictionary).has(horse_id):
 		return {"ok": false, "error": "not_owned"}
@@ -1053,6 +1487,12 @@ func put_up(slot: int, door: Vector3, horse_id: String = "bramble") -> Dictionar
 
 ## Leads her out of that stable to the door.
 func lead_out(slot: int, door: Vector3, horse_id: String = "bramble") -> void:
+	var _qt := ValleyLife.QB()
+	lead_out_q83(slot, door, horse_id)
+	ValleyLife.QE("valley_mounts.lead_out", _qt)
+
+
+func lead_out_q83(slot: int, door: Vector3, horse_id: String = "bramble") -> void:
 	var hb := body(slot, horse_id)
 	hb.mode = &"idle"
 	hb.befriend(_actor(slot))
@@ -1061,6 +1501,12 @@ func lead_out(slot: int, door: Vector3, horse_id: String = "bramble") -> void:
 
 ## Stands her on clear ground by a door: the nearest of eight ways round it.
 func _stand_by(hb: HorseBody, door: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_stand_by_q83(hb, door)
+	ValleyLife.QE("valley_mounts._stand_by", _qt)
+
+
+func _stand_by_q83(hb: HorseBody, door: Vector3) -> void:
 	for d: float in [3.0, 4.5, 6.0, 8.0]:
 		for k in 8:
 			var p := door + Vector3(d, 0.0, 0.0).rotated(Vector3.UP, TAU * k / 8.0)
@@ -1071,6 +1517,13 @@ func _stand_by(hb: HorseBody, door: Vector3) -> void:
 
 ## Leads her out of her stall to stand at the rail beside the player.
 func saddle_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = saddle_horse_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.saddle_horse", _qt)
+	return _qr
+
+
+func saddle_horse_q83(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var hb := body(slot, horse_id)
 	if hb == null or not (owned.get(slot, {}) as Dictionary).has(horse_id):
 		return {"ok": false, "error": "not_owned"}
@@ -1098,6 +1551,13 @@ func saddle_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 
 ## Whether her body stands clear of the world's collision where she is (the valley's dressing can sit by the road).
 func _clear_for(hb: HorseBody) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _clear_for_q83(hb)
+	ValleyLife.QE("valley_mounts._clear_for", _qt)
+	return _qr
+
+
+func _clear_for_q83(hb: HorseBody) -> bool:
 	if not hb.is_inside_tree():
 		return true
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -1114,6 +1574,13 @@ func _clear_for(hb: HorseBody) -> bool:
 ## The interact key for `slot`: dismount in the saddle, mount beside her, the stable's card at the rail. True when
 ## it was ours.
 func try_interact(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = try_interact_q83(slot)
+	ValleyLife.QE("valley_mounts.try_interact", _qt)
+	return _qr
+
+
+func try_interact_q83(slot: int) -> bool:
 	if terrain == null:
 		return false
 	if riding.has(slot):
@@ -1144,6 +1611,13 @@ func try_interact(slot: int) -> bool:
 ## is where business is done), awake and in the yard.
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = interact_target_q83(slot)
+	ValleyLife.QE("valley_mounts.interact_target", _qt)
+	return _qr
+
+
+func interact_target_q83(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
 	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "horses"):
 		return {}
@@ -1151,6 +1625,13 @@ func interact_target(slot: int) -> Dictionary:
 
 
 func _own_interact_target(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _own_interact_target_q83(slot)
+	ValleyLife.QE("valley_mounts._own_interact_target", _qt)
+	return _qr
+
+
+func _own_interact_target_q83(slot: int) -> Dictionary:
 	var a := _actor(slot)
 	if a == null or terrain == null or a.is_down():
 		return {}
@@ -1181,6 +1662,13 @@ func _own_interact_target(slot: int) -> Dictionary:
 
 ## Cloud WE: whether `p` is by her flank behind the saddle, where her saddlebags hang (at the shoulder he mounts).
 func _at_bags(slot: int, horse_id: String, p: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _at_bags_q83(slot, horse_id, p)
+	ValleyLife.QE("valley_mounts._at_bags", _qt)
+	return _qr
+
+
+func _at_bags_q83(slot: int, horse_id: String, p: Vector3) -> bool:
 	var b := _book()
 	if b == null or not b.has_bags(slot, horse_id):
 		return false
@@ -1192,6 +1680,13 @@ func _at_bags(slot: int, horse_id: String, p: Vector3) -> bool:
 ## greeting by what she is doing, her own topics (data/ai/mounts.json stablemaster.talk), and the trade, which
 ## opens the stable's card. False when she is asleep or the valley has no talk.
 func talk_to_master(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = talk_to_master_q83(slot)
+	ValleyLife.QE("valley_mounts.talk_to_master", _qt)
+	return _qr
+
+
+func talk_to_master_q83(slot: int) -> bool:
 	if host == null or not master_awake() or slot != int(host.get(&"local_slot")):
 		return false
 	var t := ValleyTalk.of(host)
@@ -1204,6 +1699,13 @@ func talk_to_master(slot: int) -> bool:
 
 ## Maud's opening line by what her schedule has her doing now.
 func master_greeting() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = master_greeting_q83()
+	ValleyLife.QE("valley_mounts.master_greeting", _qt)
+	return _qr
+
+
+func master_greeting_q83() -> String:
 	var talk: Dictionary = MountData.master().get("talk", {})
 	var act := String(master_entry_at(_clock_minute()).get("activity", ""))
 	return String((talk.get("greet", {}) as Dictionary).get(act, ScreenWords.w("valley.mounts.harrows_stable_what_can_i_do")))
@@ -1211,6 +1713,13 @@ func master_greeting() -> String:
 
 ## Her topics as menu rows (ids "maud:<topic>").
 func master_topics() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = master_topics_q83()
+	ValleyLife.QE("valley_mounts.master_topics", _qt)
+	return _qr
+
+
+func master_topics_q83() -> Array:
 	var out: Array = []
 	for t: Dictionary in (MountData.master().get("talk", {}) as Dictionary).get("topics", []):
 		out.append({"id": "maud:" + String(t.get("id", "")), "label": String(t.get("label", ""))})
@@ -1222,6 +1731,13 @@ func master_topics() -> Array:
 ## Her answer to topic `topic` for `slot`: {"lines": [String], "trade": bool}. Lines are taken in turn as the topic is
 ## asked again; "earn" is about the orientation's step (it takes the offer, as the card's "earn" does).
 func master_answer(slot: int, topic: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = master_answer_q83(slot, topic)
+	ValleyLife.QE("valley_mounts.master_answer", _qt)
+	return _qr
+
+
+func master_answer_q83(slot: int, topic: String) -> Dictionary:
 	var talk: Dictionary = MountData.master().get("talk", {})
 	if _dealings() != null:
 		var k := "%d:%s" % [slot, topic]
@@ -1242,6 +1758,13 @@ func master_answer(slot: int, topic: String) -> Dictionary:
 
 
 func _topic_line(slot: int, talk: Dictionary, topic: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _topic_line_q83(slot, talk, topic)
+	ValleyLife.QE("valley_mounts._topic_line", _qt)
+	return _qr
+
+
+func _topic_line_q83(slot: int, talk: Dictionary, topic: String) -> String:
 	for t: Dictionary in talk.get("topics", []):
 		if String(t.get("id", "")) != topic:
 			continue
@@ -1256,6 +1779,12 @@ func _topic_line(slot: int, talk: Dictionary, topic: String) -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var _qt := ValleyLife.QB()
+	_unhandled_input_q83(event)
+	ValleyLife.QE("valley_mounts._unhandled_input", _qt)
+
+
+func _unhandled_input_q83(event: InputEvent) -> void:
 	if host == null or terrain == null or not is_inside_tree():
 		return
 	if host.has_method(&"is_automated_mode") and bool(host.call(&"is_automated_mode")):
@@ -1279,6 +1808,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _toast(line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q83(line)
+	ValleyLife.QE("valley_mounts._toast", _qt)
+
+
+func _toast_q83(line: String) -> void:
 	if line == "":
 		return
 	last_toast = line
@@ -1296,6 +1831,13 @@ var _beside := ""
 var _beside_at := -BESIDE_MS
 
 func _place_beside() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _place_beside_q83()
+	ValleyLife.QE("valley_mounts._place_beside", _qt)
+	return _qr
+
+
+func _place_beside_q83() -> String:
 	var now := Time.get_ticks_msec()
 	if now - _beside_at >= BESIDE_MS:
 		_beside_at = now
@@ -1305,6 +1847,13 @@ func _place_beside() -> String:
 
 
 func _passing(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _passing_q83(slot)
+	ValleyLife.QE("valley_mounts._passing", _qt)
+	return _qr
+
+
+func _passing_q83(slot: int) -> bool:
 	var hb := body(slot, String(riding[slot]))
 	return hb != null and absf(hb.speed) > PASSING_MPS
 
@@ -1312,6 +1861,13 @@ func _passing(slot: int) -> bool:
 ## The prompt the local player should read now ("" none): "[@interact] Dismount", "[@interact] Mount Bramble".
 ## The marker names the action; the HUD draws the key the player has bound to it (UiKeyCap.marker_cap).
 func prompt_for(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prompt_for_q83(slot)
+	ValleyLife.QE("valley_mounts.prompt_for", _qt)
+	return _qr
+
+
+func prompt_for_q83(slot: int) -> String:
 	if riding.has(slot):
 		var by := _place_beside()
 		return "[@interact] %s" % (MountData.prompt("dismount") if by == "" else MountData.prompt("rein_in" if _passing(slot) else "dismount_at").replace("{place}", by))
@@ -1329,12 +1885,24 @@ func prompt_for(slot: int) -> String:
 
 
 func _sync_prompt() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_prompt_q83()
+	ValleyLife.QE("valley_mounts._sync_prompt", _qt)
+
+
+func _sync_prompt_q83() -> void:
 	var txt := prompt_for(_slot())
 	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
 
 
 func _clear_prompt() -> void:
+	var _qt := ValleyLife.QB()
+	_clear_prompt_q83()
+	ValleyLife.QE("valley_mounts._clear_prompt", _qt)
+
+
+func _clear_prompt_q83() -> void:
 	if not _prompt_owned:
 		return
 	_prompt_owned = false
@@ -1346,6 +1914,12 @@ func _clear_prompt() -> void:
 # ------------------------------------------------------------------ the stable's card
 
 func open_stable_card(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	open_stable_card_q83(slot)
+	ValleyLife.QE("valley_mounts.open_stable_card", _qt)
+
+
+func open_stable_card_q83(slot: int) -> void:
 	_card_slot = slot
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -1362,10 +1936,24 @@ func open_stable_card(slot: int) -> void:
 ## mount-b: whether Maud is up and about (her schedule has her somewhere in the yard, not asleep in the loft). She
 ## trades only then.
 func master_awake() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = master_awake_q83()
+	ValleyLife.QE("valley_mounts.master_awake", _qt)
+	return _qr
+
+
+func master_awake_q83() -> bool:
 	return not AwayTown.is_away(host) and String(master_entry_at(_clock_minute()).get("at", "")) != ""
 
 
 func card_choices(slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = card_choices_q83(slot)
+	ValleyLife.QE("valley_mounts.card_choices", _qt)
+	return _qr
+
+
+func card_choices_q83(slot: int) -> Array:
 	var hid := "bramble"
 	var hname := String(MountData.horse(hid).get("name", ScreenWords.w("valley.mounts.bramble")))
 	var price := price_cp(hid)
@@ -1409,6 +1997,12 @@ func card_choices(slot: int) -> Array:
 
 
 func _present_card(notice: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_card_q83(notice)
+	ValleyLife.QE("valley_mounts._present_card", _qt)
+
+
+func _present_card_q83(notice: Dictionary) -> void:
 	var slot := _card_slot
 	var hid := "bramble"
 	master_entry = master_entry_at(_clock_minute())
@@ -1439,6 +2033,13 @@ func _present_card(notice: Dictionary) -> void:
 
 
 func choose(slot: int, choice_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q83(slot, choice_id)
+	ValleyLife.QE("valley_mounts.choose", _qt)
+	return _qr
+
+
+func choose_q83(slot: int, choice_id: String) -> Dictionary:
 	var out: Dictionary = {}
 	if choice_id.get_slice(":", 0) in ["buy", "earn", "shoe", "settle", "fetch", "fetchpay"] and not master_awake():
 		return {"ok": false, "error": "closed", "line": MountData.line("asleep")}
@@ -1472,6 +2073,12 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 
 
 func _on_card_choice(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q83(choice_id)
+	ValleyLife.QE("valley_mounts._on_card_choice", _qt)
+
+
+func _on_card_choice_q83(choice_id: String) -> void:
 	if choice_id == "leave" or choice_id == "":
 		_card.dismiss()
 		return
@@ -1494,6 +2101,12 @@ func _on_card_choice(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_dismissed_q83()
+	ValleyLife.QE("valley_mounts._on_card_dismissed", _qt)
+
+
+func _on_card_dismissed_q83() -> void:
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
@@ -1501,6 +2114,13 @@ func _on_card_dismissed() -> void:
 # ------------------------------------------------------------------ the stablemaster
 
 func _clock_minute() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _clock_minute_q83()
+	ValleyLife.QE("valley_mounts._clock_minute", _qt)
+	return _qr
+
+
+func _clock_minute_q83() -> int:
 	var ai: Variant = host.get("ai_director") if host != null else null
 	if ai is AiDirector and (ai as AiDirector).clock != null:
 		return (ai as AiDirector).clock.minute_of_day()
@@ -1509,6 +2129,13 @@ func _clock_minute() -> int:
 
 ## Maud's schedule entry at `minute` (data/ai/mounts.json stablemaster.schedule).
 static func master_entry_at(minute: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = master_entry_at_q83(minute)
+	ValleyLife.QE("valley_mounts.master_entry_at", _qt)
+	return _qr
+
+
+static func master_entry_at_q83(minute: int) -> Dictionary:
 	for e_v: Variant in (MountData.master().get("schedule", []) as Array):
 		var e := e_v as Dictionary
 		if AiData.in_window(minute, AiData.parse_hm(String(e["from"])), AiData.parse_hm(String(e["to"]))):
@@ -1517,10 +2144,23 @@ static func master_entry_at(minute: int) -> Dictionary:
 
 
 func stablemaster_pos() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = stablemaster_pos_q83()
+	ValleyLife.QE("valley_mounts.stablemaster_pos", _qt)
+	return _qr
+
+
+func stablemaster_pos_q83() -> Vector3:
 	return master_pos
 
 
 func _build_master() -> void:
+	var _qt := ValleyLife.QB()
+	_build_master_q83()
+	ValleyLife.QE("valley_mounts._build_master", _qt)
+
+
+func _build_master_q83() -> void:
 	master_entry = master_entry_at(_clock_minute())
 	var at := String(master_entry.get("at", "master"))
 	master_pos = stable.get(at if at != "" else "stall_l", stable.get("master", Vector3.ZERO))
@@ -1550,6 +2190,13 @@ func _build_master() -> void:
 ## front posts nearest her, along the yard line, in by the gap nearest where she is going; never through a post, a wall
 ## or the partition. Waypoints on the ground, `to` last.
 func master_route(from: Vector3, to: Vector3) -> Array[Vector3]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Vector3] = master_route_q83(from, to)
+	ValleyLife.QE("valley_mounts.master_route", _qt)
+	return _qr
+
+
+func master_route_q83(from: Vector3, to: Vector3) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var xf: Transform3D = stable.get("xf", Transform3D.IDENTITY)
 	var inv := xf.affine_inverse()
@@ -1578,6 +2225,13 @@ func master_route(from: Vector3, to: Vector3) -> Array[Vector3]:
 
 ## The gap into the stall on `x`'s side of the partition nearest `x`.
 static func _door_x(x: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _door_x_q83(x)
+	ValleyLife.QE("valley_mounts._door_x", _qt)
+	return _qr
+
+
+static func _door_x_q83(x: float) -> float:
 	var best := INF
 	for d: float in STALL_DOORS:
 		if (d < 0.0) == (x < 0.0) and absf(d - x) < absf(best - x):
@@ -1586,6 +2240,12 @@ static func _door_x(x: float) -> float:
 
 
 func _tick_master(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_master_q83(dt)
+	ValleyLife.QE("valley_mounts._tick_master", _qt)
+
+
+func _tick_master_q83(dt: float) -> void:
 	master_entry = master_entry_at(_clock_minute())
 	var at := String(master_entry.get("at", "")) if not AwayTown.is_away(host) else ""
 	var goal := at if at != "" else "stall_l"
@@ -1636,6 +2296,12 @@ func _tick_master(dt: float) -> void:
 # ------------------------------------------------------------------ the world around a rider
 
 func _physics_process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_physics_process_q83(dt)
+	ValleyLife.QE("valley_mounts._physics_process", _qt)
+
+
+func _physics_process_q83(dt: float) -> void:
 	if terrain == null:
 		return
 	var slot := _slot()
@@ -1666,17 +2332,35 @@ func _physics_process(dt: float) -> void:
 
 ## prod-first-look: the lantern on the stable's bracket (rendering/hung_lantern.gd), lit with the village's windows.
 func _hang_lantern(xf: Transform3D) -> void:
+	var _qt := ValleyLife.QB()
+	_hang_lantern_q83(xf)
+	ValleyLife.QE("valley_mounts._hang_lantern", _qt)
+
+
+func _hang_lantern_q83(xf: Transform3D) -> void:
 	_lantern = HungLanternT.new()
 	_lantern.hang(self, "StableLantern", xf * (LANTERN_AT * S), xf.basis, {"energy": 1.9})
 
 
 func _burn_lantern() -> void:
+	var _qt := ValleyLife.QB()
+	_burn_lantern_q83()
+	ValleyLife.QE("valley_mounts._burn_lantern", _qt)
+
+
+func _burn_lantern_q83() -> void:
 	var rig: Variant = host.get(&"atmosphere_rig") if _lantern != null and is_instance_valid(_lantern) and host != null else null
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		_lantern.burn(WeatherActs.lamp_hour(host, (rig as AtmosphereRig).get_hour()))
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q83(dt)
+	ValleyLife.QE("valley_mounts._process", _qt)
+
+
+func _process_q83(dt: float) -> void:
 	_burn_lantern()
 	_drive_camera(_slot(), dt)
 	if terrain != null:
@@ -1684,6 +2368,13 @@ func _process(dt: float) -> void:
 
 
 func _residents() -> ValleyResidents:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyResidents = _residents_q83()
+	ValleyLife.QE("valley_mounts._residents", _qt)
+	return _qr
+
+
+func _residents_q83() -> ValleyResidents:
 	var ai: Variant = host.get("ai_director") if host != null else null
 	if ai is AiDirector and (ai as AiDirector).residents != null and is_instance_valid((ai as AiDirector).residents):
 		return (ai as AiDirector).residents
@@ -1692,6 +2383,12 @@ func _residents() -> ValleyResidents:
 
 ## Belorgard's people step out of a horse's way (wider than they do for a walker) and some say something about it.
 func _react_residents(hb: HorseBody) -> void:
+	var _qt := ValleyLife.QB()
+	_react_residents_q83(hb)
+	ValleyLife.QE("valley_mounts._react_residents", _qt)
+
+
+func _react_residents_q83(hb: HorseBody) -> void:
 	var res := _residents()
 	if res == null:
 		return
@@ -1727,6 +2424,13 @@ const FOLK_SEEN_M := 24.0            # from the full gallop to a walk takes her 
 
 ## The most that people on foot in her way let her go, m/s (INF: nobody is). With a weapon in his hand he drives her on.
 func _folk_pace(hb: HorseBody, a: RigActor) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _folk_pace_q83(hb, a)
+	ValleyLife.QE("valley_mounts._folk_pace", _qt)
+	return _qr
+
+
+func _folk_pace_q83(hb: HorseBody, a: RigActor) -> float:
 	if hb.speed < 1.0 or a.weapon != null and a.rig != null and not a.rig.stowed:
 		return INF
 	var hp := Vector2(hb.global_position.x, hb.global_position.z)
@@ -1747,11 +2451,24 @@ func _folk_pace(hb: HorseBody, a: RigActor) -> float:
 
 
 static func _in_way(to: Vector2, fwd: Vector2, half: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _in_way_q83(to, fwd, half)
+	ValleyLife.QE("valley_mounts._in_way", _qt)
+	return _qr
+
+
+static func _in_way_q83(to: Vector2, fwd: Vector2, half: float) -> float:
 	var along := to.dot(fwd)
 	return HorseBody.pace_for(along, to.cross(fwd), half) if along < FOLK_SEEN_M else INF
 
 
 func _remark(res: ValleyResidents, a: ValleyResidents.Agent, hb: HorseBody) -> void:
+	var _qt := ValleyLife.QB()
+	_remark_q83(res, a, hb)
+	ValleyLife.QE("valley_mounts._remark", _qt)
+
+
+func _remark_q83(res: ValleyResidents, a: ValleyResidents.Agent, hb: HorseBody) -> void:
 	var fast := hb.gait == &"canter" or hb.gait == &"gallop"
 	var lines := MountData.remarks(fast)
 	if lines.is_empty():
@@ -1771,6 +2488,12 @@ func _remark(res: ValleyResidents, a: ValleyResidents.Agent, hb: HorseBody) -> v
 ## Third person: the boom, pivot and FOV ease toward the gait's numbers (data gaits[].cam); first person needs
 ## nothing: the eye rides in the rider's head. Restored on dismount.
 func _drive_camera(slot: int, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_drive_camera_q83(slot, dt)
+	ValleyLife.QE("valley_mounts._drive_camera", _qt)
+
+
+func _drive_camera_q83(slot: int, dt: float) -> void:
 	if not riding.has(slot):
 		return
 	var ctrl: Variant = host.get("player_ctrl") if host != null else null
@@ -1789,10 +2512,23 @@ func _drive_camera(slot: int, dt: float) -> void:
 
 ## The camera numbers the gait asks for (tests).
 static func camera_for(gait: StringName) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = camera_for_q83(gait)
+	ValleyLife.QE("valley_mounts.camera_for", _qt)
+	return _qr
+
+
+static func camera_for_q83(gait: StringName) -> Array:
 	return MountData.gait(gait).get("cam", [5.2, 1.5, 0.0])
 
 
 func _restore_camera(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_restore_camera_q83(slot)
+	ValleyLife.QE("valley_mounts._restore_camera", _qt)
+
+
+func _restore_camera_q83(slot: int) -> void:
 	var saved: Variant = _cam_saved.get(slot)
 	_cam_saved.erase(slot)
 	var ctrl: Variant = host.get("player_ctrl") if host != null else null
@@ -1812,16 +2548,37 @@ var last_keep: Dictionary = {}       # the last day's turn (tests)
 
 ## Whether she costs anything to keep: not with player.needs = off.
 func keeps() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = keeps_q83()
+	ValleyLife.QE("valley_mounts.keeps", _qt)
+	return _qr
+
+
+func keeps_q83() -> bool:
 	var s := _session()
 	return s != null and s.player_needs_mode != NeedsSim.MODE_OFF
 
 
 func _today() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _today_q83()
+	ValleyLife.QE("valley_mounts._today", _qt)
+	return _qr
+
+
+func _today_q83() -> int:
 	var s := _session()
 	return int(s.chronicle.call(&"get_tick")) / 1440 if (s != null and s.chronicle != null) else 0
 
 
 func keep_of(slot: int, horse_id: String = "bramble") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = keep_of_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.keep_of", _qt)
+	return _qr
+
+
+func keep_of_q83(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var k := "%d:%s" % [slot, horse_id]
 	if not _keep.has(k):
 		_keep[k] = ValleyHorseKeep.fresh(_today())
@@ -1830,6 +2587,13 @@ func keep_of(slot: int, horse_id: String = "bramble") -> Dictionary:
 
 ## Where she stands as her food goes: "stall", "grass" (open turf round her, out of town) or "bare".
 func pasture(hb: HorseBody) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = pasture_q83(hb)
+	ValleyLife.QE("valley_mounts.pasture", _qt)
+	return _qr
+
+
+func pasture_q83(hb: HorseBody) -> String:
 	if hb.mode == &"stabled":
 		return "stall"
 	var p := hb.global_position
@@ -1848,6 +2612,13 @@ func pasture(hb: HorseBody) -> String:
 
 
 func _winter() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _winter_q83()
+	ValleyLife.QE("valley_mounts._winter", _qt)
+	return _qr
+
+
+func _winter_q83() -> bool:
 	var s := _session()
 	var ws: Variant = s.get(&"weather_sim") if s != null else null
 	return ws is WeatherClimateSim and String((ws as WeatherClimateSim).season).to_lower() == "winter"
@@ -1855,6 +2626,12 @@ func _winter() -> bool:
 
 ## The days since her keep was last looked at, a day at a time (each frame of the slow tick: nothing to do on most).
 func _tick_keep() -> void:
+	var _qt := ValleyLife.QB()
+	_tick_keep_q83()
+	ValleyLife.QE("valley_mounts._tick_keep", _qt)
+
+
+func _tick_keep_q83() -> void:
 	var today := _today()
 	for sk: Variant in owned:
 		for hk: Variant in (owned[sk] as Dictionary):
@@ -1879,6 +2656,12 @@ func _tick_keep() -> void:
 
 
 func _keep_days(slot: int, hid: String, hb: HorseBody, rec: Dictionary, today: int) -> void:
+	var _qt := ValleyLife.QB()
+	_keep_days_q83(slot, hid, hb, rec, today)
+	ValleyLife.QE("valley_mounts._keep_days", _qt)
+
+
+func _keep_days_q83(slot: int, hid: String, hb: HorseBody, rec: Dictionary, today: int) -> void:
 	var sess := _session()
 	var has := sess != null and sess.surfaces != null and sess.surfaces.has_player(slot)
 	var paid := 0
@@ -1909,6 +2692,12 @@ func _keep_days(slot: int, hid: String, hb: HorseBody, rec: Dictionary, today: i
 
 ## A word about her, in the journal and to the local player.
 func _keep_tell(slot: int, hid: String, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_keep_tell_q83(slot, hid, text)
+	ValleyLife.QE("valley_mounts._keep_tell", _qt)
+
+
+func _keep_tell_q83(slot: int, hid: String, text: String) -> void:
 	if slot == _slot():
 		_toast(text)
 	var s := _session()
@@ -1919,6 +2708,12 @@ func _keep_tell(slot: int, hid: String, text: String) -> void:
 
 ## Her shoes wear under him; when one works loose or is cast he hears of it at once.
 func _ridden(slot: int, hid: String, hb: HorseBody, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_ridden_q83(slot, hid, hb, dt)
+	ValleyLife.QE("valley_mounts._ridden", _qt)
+
+
+func _ridden_q83(slot: int, hid: String, hb: HorseBody, dt: float) -> void:
 	if not keeps() or absf(hb.speed) < 0.05:
 		return
 	var k := "%d:%s" % [slot, hid]
@@ -1930,6 +2725,12 @@ func _ridden(slot: int, hid: String, hb: HorseBody, dt: float) -> void:
 
 ## In the saddle she lets him know what she lacks (once a day), with a snort.
 func _keep_says(slot: int, hid: String) -> void:
+	var _qt := ValleyLife.QB()
+	_keep_says_q83(slot, hid)
+	ValleyLife.QE("valley_mounts._keep_says", _qt)
+
+
+func _keep_says_q83(slot: int, hid: String) -> void:
 	if not keeps():
 		return
 	var rec := keep_of(slot, hid)
@@ -1945,6 +2746,13 @@ func _keep_says(slot: int, hid: String) -> void:
 
 
 func _keep_tag(slot: int, hid: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _keep_tag_q83(slot, hid)
+	ValleyLife.QE("valley_mounts._keep_tag", _qt)
+	return _qr
+
+
+func _keep_tag_q83(slot: int, hid: String) -> String:
 	if not keeps():
 		return ""
 	var rec := keep_of(slot, hid)
@@ -1955,6 +2763,13 @@ func _keep_tag(slot: int, hid: String) -> String:
 
 ## The stable card's rows about her keep: shoes once they are half gone, the slate while there is anything on it.
 func _keep_rows(slot: int, hid: String, awake: bool) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _keep_rows_q83(slot, hid, awake)
+	ValleyLife.QE("valley_mounts._keep_rows", _qt)
+	return _qr
+
+
+func _keep_rows_q83(slot: int, hid: String, awake: bool) -> Array:
 	var out: Array = []
 	if not keeps() or is_gone(slot, hid) or String((owned.get(slot, {}) as Dictionary).get(hid, "")) == TAKEN:
 		return out
@@ -1977,6 +2792,12 @@ func _keep_rows(slot: int, hid: String, awake: bool) -> Array:
 
 
 func _keep_pay(slot: int, cp: int) -> void:
+	var _qt := ValleyLife.QB()
+	_keep_pay_q83(slot, cp)
+	ValleyLife.QE("valley_mounts._keep_pay", _qt)
+
+
+func _keep_pay_q83(slot: int, cp: int) -> void:
 	var sess := _session()
 	sess.surfaces.credit_coin(slot, -cp)
 	if sess.purse != null:
@@ -1987,6 +2808,13 @@ func _keep_pay(slot: int, cp: int) -> void:
 
 
 func shoe_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = shoe_horse_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.shoe_horse", _qt)
+	return _qr
+
+
+func shoe_horse_q83(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var row: Array = _keep_rows(slot, horse_id, master_awake()).filter(func(r: Dictionary) -> bool: return String(r["id"]).get_slice(":", 0) == "shoe")
 	if not owns_horse(slot) or row.is_empty() or not bool((row[0] as Dictionary)["enabled"]):
 		return {"ok": false, "error": "not_now", "line": String((row[0] as Dictionary)["hint"]) if not row.is_empty() else ""}
@@ -1997,6 +2825,13 @@ func shoe_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 
 ## Pays what the purse can of Maud's slate.
 func settle_slate(slot: int, horse_id: String = "bramble") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = settle_slate_q83(slot, horse_id)
+	ValleyLife.QE("valley_mounts.settle_slate", _qt)
+	return _qr
+
+
+func settle_slate_q83(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var rec := keep_of(slot, horse_id)
 	var sess := _session()
 	var cp := mini(int(rec["owed"]), sess.surfaces.coin_of(slot)) if sess != null and sess.surfaces != null else 0
@@ -2013,6 +2848,13 @@ func settle_slate(slot: int, horse_id: String = "bramble") -> Dictionary:
 
 ## The slot's horses as ValleyMountSave records (positions coarse: whole centimetres, on the ground under them).
 func capture_slot(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = capture_slot_q83(slot)
+	ValleyLife.QE("valley_mounts.capture_slot", _qt)
+	return _qr
+
+
+func capture_slot_q83(slot: int) -> Dictionary:
 	var horses: Array = []
 	var mine: Dictionary = owned.get(slot, {})
 	var ids := mine.keys()
@@ -2041,6 +2883,12 @@ func capture_slot(slot: int) -> Dictionary:
 
 ## Puts back what a load read for `slot` (a load that had nothing for it leaves the slot with no horse).
 func apply_restored(slot: int, d: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	apply_restored_q83(slot, d)
+	ValleyLife.QE("valley_mounts.apply_restored", _qt)
+
+
+func apply_restored_q83(slot: int, d: Dictionary) -> void:
 	if riding.has(slot):
 		_release_rider(slot)
 		riding.erase(slot)
@@ -2106,6 +2954,13 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 # ------------------------------------------------------------------ queries (tests, perf)
 
 func draw_meshes() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = draw_meshes_q83()
+	ValleyLife.QE("valley_mounts.draw_meshes", _qt)
+	return _qr
+
+
+func draw_meshes_q83() -> int:
 	var n := 1 if _stable_node != null else 0
 	for d: Variant in bodies.values():
 		for hb: Variant in (d as Dictionary).values():
@@ -2116,6 +2971,13 @@ func draw_meshes() -> int:
 # ------------------------------------------------------------------ cloud SK: the riding tree
 
 func _skills() -> SkillBook:
+	var _qt := ValleyLife.QB()
+	var _qr: SkillBook = _skills_q83()
+	ValleyLife.QE("valley_mounts._skills", _qt)
+	return _qr
+
+
+func _skills_q83() -> SkillBook:
 	var sess := _session()
 	return SkillBook.of(sess) if sess != null else null
 
@@ -2123,6 +2985,13 @@ func _skills() -> SkillBook:
 ## The rider's tree on the horse: {speed (riding.speed_mult), drain (riding.drain_mult), call
 ## (riding.call_radius_mult)}; all 1.0 with no book or no perk.
 static func rider_skill(b: SkillBook, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = rider_skill_q83(b, slot)
+	ValleyLife.QE("valley_mounts.rider_skill", _qt)
+	return _qr
+
+
+static func rider_skill_q83(b: SkillBook, slot: int) -> Dictionary:
 	if b == null:
 		return {"speed": 1.0, "drain": 1.0, "call": 1.0}
 	return {"speed": b.fx(slot, "riding.speed_mult"), "drain": b.fx(slot, "riding.drain_mult"),
@@ -2132,6 +3001,12 @@ static func rider_skill(b: SkillBook, slot: int) -> Dictionary:
 ## Puts the rider's tree on the horse he rides (HorseBody.rider_speed, rider_drain); every other horse of the slot
 ## goes back to 1.0 (a horse runs on her own legs when nobody rides her).
 func _apply_rider_skill(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_apply_rider_skill_q83(slot)
+	ValleyLife.QE("valley_mounts._apply_rider_skill", _qt)
+
+
+func _apply_rider_skill_q83(slot: int) -> void:
 	var rs := rider_skill(_skills(), slot)
 	var ridden := String(riding.get(slot, ""))
 	for hid: Variant in (bodies.get(slot, {}) as Dictionary):

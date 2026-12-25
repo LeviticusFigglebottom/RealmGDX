@@ -29,6 +29,12 @@ var _torn := false
 
 
 func setup(p_world: Object, opts: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q33(p_world, opts)
+	ValleyLife.QE("wild_monsters.setup", _qt)
+
+
+func setup_q33(p_world: Object, opts: Dictionary = {}) -> void:
 	world = p_world
 	world_seed = int(opts.get("world_seed", 1))
 	visuals = bool(opts.get("visuals", true))
@@ -38,12 +44,26 @@ func setup(p_world: Object, opts: Dictionary = {}) -> void:
 
 
 func enabled() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = enabled_q33()
+	ValleyLife.QE("wild_monsters.enabled", _qt)
+	return _qr
+
+
+func enabled_q33() -> bool:
 	return not _torn and world != null and is_instance_valid(world) and _design() != null and not _doc.is_empty() \
 		and bool(knobs.get("systems.monsters", true)) and chance() > 0.0
 
 
 ## The lairs' plan alone, for the country of `p_world` before any beast lives in it (AiDirector makes the living one alike). Free it.
 static func for_plan(p_world: Object, seed_v: int, p_knobs: Dictionary) -> WildMonsters:
+	var _qt := ValleyLife.QB()
+	var _qr: WildMonsters = for_plan_q33(p_world, seed_v, p_knobs)
+	ValleyLife.QE("wild_monsters.for_plan", _qt)
+	return _qr
+
+
+static func for_plan_q33(p_world: Object, seed_v: int, p_knobs: Dictionary) -> WildMonsters:
 	var m := WildMonsters.new()
 	m.setup(p_world, {"world_seed": seed_v, "visuals": false, "knobs": p_knobs, "towns": WildlifeHerds.country_rings(p_world, AiData.load_doc("wildlife").get("placement", {}))})
 	return m
@@ -51,10 +71,23 @@ static func for_plan(p_world: Object, seed_v: int, p_knobs: Dictionary) -> WildM
 
 ## The share of cells with a lair in them (knob monsters.pressure).
 func chance() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = chance_q33()
+	ValleyLife.QE("wild_monsters.chance", _qt)
+	return _qr
+
+
+func chance_q33() -> float:
 	return float((_doc.get("chance", {}) as Dictionary).get(String(knobs.get("monsters.pressure", "low")), 0.42))
 
 
 func teardown() -> void:
+	var _qt := ValleyLife.QB()
+	teardown_q33()
+	ValleyLife.QE("wild_monsters.teardown", _qt)
+
+
+func teardown_q33() -> void:
 	_torn = true
 	for id: int in lairs.keys():
 		_drop(id)
@@ -66,17 +99,36 @@ func teardown() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q33()
+	ValleyLife.QE("wild_monsters._exit_tree", _qt)
+
+
+func _exit_tree_q33() -> void:
 	if not _torn:
 		teardown()
 
 
 func _design() -> RegionDesign:
+	var _qt := ValleyLife.QB()
+	var _qr: RegionDesign = _design_q33()
+	ValleyLife.QE("wild_monsters._design", _qt)
+	return _qr
+
+
+func _design_q33() -> RegionDesign:
 	var rg: Variant = world.get(&"region") if world != null else null
 	return (rg as Object).get(&"design") as RegionDesign if rg is Object and is_instance_valid(rg) else null
 
 
 ## Places the lairs near a player and lets the far ones go. `points`: one position a player.
 func tick(dt: float, points: Array) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q33(dt, points)
+	ValleyLife.QE("wild_monsters.tick", _qt)
+
+
+func tick_q33(dt: float, points: Array) -> void:
 	if not enabled():
 		return
 	_wait -= dt
@@ -116,15 +168,36 @@ func tick(dt: float, points: Array) -> void:
 
 
 func is_night() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_night_q33()
+	ValleyLife.QE("wild_monsters.is_night", _qt)
+	return _qr
+
+
+func is_night_q33() -> bool:
 	return hour >= 20.0 or hour < 5.0
 
 
 static func cell_id(cx: int, cz: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = cell_id_q33(cx, cz)
+	ValleyLife.QE("wild_monsters.cell_id", _qt)
+	return _qr
+
+
+static func cell_id_q33(cx: int, cz: int) -> int:
 	return ((cx + 512) << 11) | (cz + 512)
 
 
 ## What lives in a cell, from the seed: {species, lair, at: Vector2, bodies, night_only, size} or {}. Reads the design only.
 func plan(cx: int, cz: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = plan_q33(cx, cz)
+	ValleyLife.QE("wild_monsters.plan", _qt)
+	return _qr
+
+
+func plan_q33(cx: int, cz: int) -> Dictionary:
 	var id := cell_id(cx, cz)
 	if plans.has(id):
 		return plans[id] as Dictionary
@@ -133,6 +206,13 @@ func plan(cx: int, cz: int) -> Dictionary:
 
 
 func _plan(cx: int, cz: int, id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _plan_q33(cx, cz, id)
+	ValleyLife.QE("wild_monsters._plan", _qt)
+	return _qr
+
+
+func _plan_q33(cx: int, cz: int, id: int) -> Dictionary:
 	var ds := _design()
 	if ds == null:
 		return {}
@@ -187,6 +267,13 @@ func _plan(cx: int, cz: int, id: int) -> Dictionary:
 
 
 func _fits(ds: RegionDesign, p: Vector2, kind: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _fits_q33(ds, p, kind)
+	ValleyLife.QE("wild_monsters._fits", _qt)
+	return _qr
+
+
+func _fits_q33(ds: RegionDesign, p: Vector2, kind: String) -> bool:
 	if not (world.get(&"world_bounds") as Rect2).grow(-20.0).has_point(p) or p.length() < float(_doc["hub_radius_m"]):
 		return false
 	for t: Dictionary in _towns:
@@ -218,6 +305,13 @@ func _fits(ds: RegionDesign, p: Vector2, kind: String) -> bool:
 
 
 func _rows(biome: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _rows_q33(biome)
+	ValleyLife.QE("wild_monsters._rows", _qt)
+	return _qr
+
+
+func _rows_q33(biome: String) -> Array:
 	if not _biomes.has(biome):
 		var d: Variant = DataRoot.load_json("biomes/%s.json" % biome)
 		var out: Array = []
@@ -232,6 +326,13 @@ func _rows(biome: String) -> Array:
 
 ## A row's weight, turned by what the journey asked for: whimsy for the light ones, dark places for the dread.
 func _weight(row: Dictionary) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _weight_q33(row)
+	ValleyLife.QE("wild_monsters._weight", _qt)
+	return _qr
+
+
+func _weight_q33(row: Dictionary) -> float:
 	var res := _data().resolve_species(String(row["species"]))
 	var fam: Variant = knobs.get("monsters.species_set")
 	if not bool(res.get("ok", false)) or (fam is Array and not (fam as Array).has(String(res.get("family", "")))):
@@ -243,6 +344,13 @@ func _weight(row: Dictionary) -> float:
 
 
 func _data() -> MonsterData:
+	var _qt := ValleyLife.QB()
+	var _qr: MonsterData = _data_q33()
+	ValleyLife.QE("wild_monsters._data", _qt)
+	return _qr
+
+
+func _data_q33() -> MonsterData:
 	if _md == null:
 		_md = MonsterData.new()
 		_md.load_all()
@@ -250,6 +358,13 @@ func _data() -> MonsterData:
 
 
 func _raise(id: int, pl: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _raise_q33(id, pl)
+	ValleyLife.QE("wild_monsters._raise", _qt)
+	return _qr
+
+
+func _raise_q33(id: int, pl: Dictionary) -> bool:
 	var at: Vector2 = pl.at
 	if not bool(world.call(&"is_walkable", Vector3(at.x, float(world.call(&"ground_y_at", at.x, at.y)), at.y))):
 		return false                      # its ground is not in yet
@@ -288,6 +403,13 @@ func _raise(id: int, pl: Dictionary) -> bool:
 ## The beasts of a den that has a body (BeastLairs): `bodies` [{species, pos, yaw, leads}] stand as a lair of their own, let go when
 ## the den says so or nobody is near. Null where the country has no monsters or its ground is not in yet.
 func raise_home(id: int, species: String, lair: String, bodies: Array, c: Vector3) -> WildBestiary:
+	var _qt := ValleyLife.QB()
+	var _qr: WildBestiary = raise_home_q33(id, species, lair, bodies, c)
+	ValleyLife.QE("wild_monsters.raise_home", _qt)
+	return _qr
+
+
+func raise_home_q33(id: int, species: String, lair: String, bodies: Array, c: Vector3) -> WildBestiary:
 	if not enabled() or bodies.is_empty() or not bool(world.call(&"is_walkable", c)):
 		return null
 	drop_home(id)
@@ -306,6 +428,12 @@ func raise_home(id: int, species: String, lair: String, bodies: Array, c: Vector
 
 
 func drop_home(id: int) -> void:
+	var _qt := ValleyLife.QB()
+	drop_home_q33(id)
+	ValleyLife.QE("wild_monsters.drop_home", _qt)
+
+
+func drop_home_q33(id: int) -> void:
 	if lairs.has(id):
 		_drop(id)
 		slain.erase(id)
@@ -315,6 +443,12 @@ const CORPSE_GONE_S := 1.0e6
 
 
 func _drop(id: int) -> void:
+	var _qt := ValleyLife.QB()
+	_drop_q33(id)
+	ValleyLife.QE("wild_monsters._drop", _qt)
+
+
+func _drop_q33(id: int) -> void:
 	var b := lairs.get(id) as WildBestiary
 	lairs.erase(id)
 	if b == null or not is_instance_valid(b):
@@ -332,6 +466,13 @@ func _drop(id: int) -> void:
 
 ## The lair a player at `p` has to do with: the nearest one with somebody alive within `within` metres, or null.
 func foes_at(p: Vector3, within := 34.0) -> WildBestiary:
+	var _qt := ValleyLife.QB()
+	var _qr: WildBestiary = foes_at_q33(p, within)
+	ValleyLife.QE("wild_monsters.foes_at", _qt)
+	return _qr
+
+
+func foes_at_q33(p: Vector3, within := 34.0) -> WildBestiary:
 	var best: WildBestiary = null
 	var bd := within
 	for b: WildBestiary in all():
@@ -343,11 +484,25 @@ func foes_at(p: Vector3, within := 34.0) -> WildBestiary:
 
 
 func all() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = all_q33()
+	ValleyLife.QE("wild_monsters.all", _qt)
+	return _qr
+
+
+func all_q33() -> Array:
 	return lairs.values() + visitors.values().filter(func(b: Variant) -> bool: return b != null and is_instance_valid(b))
 
 
 ## Draw calls in use now (telemetry).
 func drawn() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = drawn_q33()
+	ValleyLife.QE("wild_monsters.drawn", _qt)
+	return _qr
+
+
+func drawn_q33() -> int:
 	var n := 0
 	for id: int in lairs:
 		n += (lairs[id] as WildBestiary).get_draw_call_estimate()

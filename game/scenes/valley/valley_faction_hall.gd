@@ -28,24 +28,59 @@ var _props_built := false
 
 
 func _slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q74()
+	ValleyLife.QE("valley_faction_hall._slot", _qt)
+	return _qr
+
+
+func _slot_q74() -> int:
 	return int(lv.get(&"local_slot")) if lv != null else 0
 
 
 func _session() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q74()
+	ValleyLife.QE("valley_faction_hall._session", _qt)
+	return _qr
+
+
+func _session_q74() -> Object:
 	return lv.get(&"session") as Object if lv != null else null
 
 
 func council() -> ValleyCouncil:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyCouncil = council_q74()
+	ValleyLife.QE("valley_faction_hall.council", _qt)
+	return _qr
+
+
+func council_q74() -> ValleyCouncil:
 	var s := _session()
 	return ValleyCouncil.of(s) if s != null else null
 
 
 static func W(key: String, args: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = W_q74(key, args)
+	ValleyLife.QE("valley_faction_hall.W", _qt)
+	return _qr
+
+
+static func W_q74(key: String, args: Dictionary = {}) -> String:
 	return ValleyCouncil.word(key, args)
 
 
 ## Where the hall's door stands (Vector3.INF when the valley has no such door).
 func hall_pos(v: Node) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = hall_pos_q74(v)
+	ValleyLife.QE("valley_faction_hall.hall_pos", _qt)
+	return _qr
+
+
+func hall_pos_q74(v: Node) -> Vector3:
 	var world: Variant = v.get(&"world") if v != null else null
 	if world == null:
 		return Vector3.INF
@@ -59,6 +94,13 @@ func hall_pos(v: Node) -> Vector3:
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(v: Node, _pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q74(v, _pos, _fwd)
+	ValleyLife.QE("valley_faction_hall.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q74(v: Node, _pos: Vector3, _fwd: Vector3) -> Array:
 	lv = v
 	var at := hall_pos(v)
 	if at == Vector3.INF or council() == null or AwayTown.is_away(v):   # cloud Y: the hall stands in the home town
@@ -68,6 +110,13 @@ func interact_candidates(v: Node, _pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(v: Node, _t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q74(v, _t)
+	ValleyLife.QE("valley_faction_hall.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q74(v: Node, _t: Dictionary) -> String:
 	lv = v
 	var c := council()
 	var fid := c.home(_slot()) if c != null else ""
@@ -76,6 +125,13 @@ func interact_prompt(v: Node, _t: Dictionary) -> String:
 
 
 func use_interact_target(v: Node, _t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q74(v, _t)
+	ValleyLife.QE("valley_faction_hall.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q74(v: Node, _t: Dictionary) -> bool:
 	lv = v
 	if council() == null:
 		return false
@@ -85,6 +141,12 @@ func use_interact_target(v: Node, _t: Dictionary) -> bool:
 
 
 func on_valley_tick(v: Node, _dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q74(v, _dt)
+	ValleyLife.QE("valley_faction_hall.on_valley_tick", _qt)
+
+
+func on_valley_tick_q74(v: Node, _dt: float) -> void:
 	lv = v
 	var c := council()
 	if c == null:
@@ -113,6 +175,12 @@ func on_valley_tick(v: Node, _dt: float) -> void:
 # ------------------------------------------------------------------ the card
 
 func _ensure_card() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_card_q74()
+	ValleyLife.QE("valley_faction_hall._ensure_card", _qt)
+
+
+func _ensure_card_q74() -> void:
 	var orch: Object = lv.get(&"hud_orchestrator") as Object
 	if _card == null or not is_instance_valid(_card):
 		_card = lv.get_node_or_null(CARD_NODE) as InteractionCardPresenter
@@ -127,22 +195,48 @@ func _ensure_card() -> void:
 
 
 func _on_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_dismissed_q74()
+	ValleyLife.QE("valley_faction_hall._on_dismissed", _qt)
+
+
+func _on_dismissed_q74() -> void:
 	_card_kind = ""
 	if lv != null and lv.has_method(&"sync_modal_input_state"):
 		lv.call(&"sync_modal_input_state", true)
 
 
 func close_card() -> void:
+	var _qt := ValleyLife.QB()
+	close_card_q74()
+	ValleyLife.QE("valley_faction_hall.close_card", _qt)
+
+
+func close_card_q74() -> void:
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 	_card_kind = ""
 
 
 func is_card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_card_open_q74()
+	ValleyLife.QE("valley_faction_hall.is_card_open", _qt)
+	return _qr
+
+
+func is_card_open_q74() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
 func _present(spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _present_q74(spec)
+	ValleyLife.QE("valley_faction_hall._present", _qt)
+	return _qr
+
+
+func _present_q74(spec: Dictionary) -> Dictionary:
 	_ensure_card()
 	spec["notice"] = _notice
 	spec["show_hints"] = true
@@ -154,6 +248,12 @@ func _present(spec: Dictionary) -> Dictionary:
 
 
 func _toast(text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q74(text)
+	ValleyLife.QE("valley_faction_hall._toast", _qt)
+
+
+func _toast_q74(text: String) -> void:
 	if text == "" or lv == null:
 		return
 	var hud: Variant = lv.get(&"hud")
@@ -162,12 +262,25 @@ func _toast(text: String) -> void:
 
 
 func _say(title: String, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q74(title, text)
+	ValleyLife.QE("valley_faction_hall._say", _qt)
+
+
+func _say_q74(title: String, text: String) -> void:
 	_notice = {"title": title, "text": text} if text != "" else {}
 	if text != "":
 		_toast(text)
 
 
 func open_hall() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_hall_q74()
+	ValleyLife.QE("valley_faction_hall.open_hall", _qt)
+	return _qr
+
+
+func open_hall_q74() -> Dictionary:
 	var c := council()
 	var slot := _slot()
 	var fid := c.home(slot)
@@ -220,11 +333,25 @@ func open_hall() -> Dictionary:
 ## A choice of the hall: shut, with the hall's own refusal under it, when `check` (what the deed itself asks: {} or
 ## {ok true} for yes, else {ok false, text or reason_text}) says no (S12).
 static func _row(id: String, text: String, hint: String, check: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _row_q74(id, text, hint, check)
+	ValleyLife.QE("valley_faction_hall._row", _qt)
+	return _qr
+
+
+static func _row_q74(id: String, text: String, hint: String, check: Dictionary) -> Dictionary:
 	var ok := bool(check.get("ok", check.is_empty()))
 	return {"id": id, "text": text, "hint": hint if ok else String(check.get("text", check.get("reason_text", ""))), "enabled": ok}
 
 
 func _open_motions_card() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _open_motions_card_q74()
+	ValleyLife.QE("valley_faction_hall._open_motions_card", _qt)
+	return _qr
+
+
+func _open_motions_card_q74() -> Dictionary:
 	var c := council()
 	var fid := c.home(_slot())
 	_card_kind = "motion"
@@ -238,6 +365,13 @@ func _open_motions_card() -> Dictionary:
 
 
 func _open_lobby_card() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _open_lobby_card_q74()
+	ValleyLife.QE("valley_faction_hall._open_lobby_card", _qt)
+	return _qr
+
+
+func _open_lobby_card_q74() -> Dictionary:
 	var c := council()
 	var slot := _slot()
 	var fid := c.home(slot)
@@ -266,6 +400,13 @@ func _open_lobby_card() -> Dictionary:
 
 
 func _open_vote_card() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _open_vote_card_q74()
+	ValleyLife.QE("valley_faction_hall._open_vote_card", _qt)
+	return _qr
+
+
+func _open_vote_card_q74() -> Dictionary:
 	var c := council()
 	var open := c.open_motions(c.home(_slot()))
 	if open.is_empty():
@@ -279,6 +420,13 @@ func _open_vote_card() -> Dictionary:
 
 
 func _open_room() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _open_room_q74()
+	ValleyLife.QE("valley_faction_hall._open_room", _qt)
+	return _qr
+
+
+func _open_room_q74() -> Dictionary:
 	var c := council()
 	_card_kind = "room"
 	var days := c.sits_in_days()
@@ -290,6 +438,12 @@ func _open_room() -> Dictionary:
 
 
 func _on_choice(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q74(id)
+	ValleyLife.QE("valley_faction_hall._on_choice", _qt)
+
+
+func _on_choice_q74(id: String) -> void:
 	var c := council()
 	var slot := _slot()
 	if c == null:
@@ -376,10 +530,24 @@ func _on_choice(id: String) -> void:
 # ------------------------------------------------------------------ sleeping in the members' rooms
 
 func _wake_minute() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _wake_minute_q74()
+	ValleyLife.QE("valley_faction_hall._wake_minute", _qt)
+	return _qr
+
+
+func _wake_minute_q74() -> int:
 	return ValleyOrientation.WAKE_HOUR * 60
 
 
 func _next_morning_tick() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _next_morning_tick_q74()
+	ValleyLife.QE("valley_faction_hall._next_morning_tick", _qt)
+	return _qr
+
+
+func _next_morning_tick_q74() -> int:
 	var t := council().now_tick()
 	var target := t - posmod(t, 1440) + _wake_minute()
 	if target <= t:
@@ -389,6 +557,13 @@ func _next_morning_tick() -> int:
 
 ## First light on the day the council next sits.
 func _sitting_morning_tick() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _sitting_morning_tick_q74()
+	ValleyLife.QE("valley_faction_hall._sitting_morning_tick", _qt)
+	return _qr
+
+
+func _sitting_morning_tick_q74() -> int:
 	var c := council()
 	var day := c.today() + c.sits_in_days()
 	return day * 1440 + _wake_minute()
@@ -397,6 +572,13 @@ func _sitting_morning_tick() -> int:
 ## Runs the living clock on to `target` (the sky follows), as a night's rest does (ValleyOrientation.pass_then), then
 ## calls `then`: at once, or when the hours have passed behind the card.
 func sleep_until(target: int, then := Callable()) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sleep_until_q74(target, then)
+	ValleyLife.QE("valley_faction_hall.sleep_until", _qt)
+	return _qr
+
+
+func sleep_until_q74(target: int, then := Callable()) -> Dictionary:
 	var minutes := target - ValleyOrientation.visible_minute(lv)
 	if minutes <= 0:
 		if then.is_valid():
@@ -406,6 +588,12 @@ func sleep_until(target: int, then := Callable()) -> Dictionary:
 
 
 func _slept(then: Callable) -> void:
+	var _qt := ValleyLife.QB()
+	_slept_q74(then)
+	ValleyLife.QE("valley_faction_hall._slept", _qt)
+
+
+func _slept_q74(then: Callable) -> void:
 	var s := _session()
 	if s.has_method(&"flush_p5_day"):
 		s.call(&"flush_p5_day")
@@ -418,6 +606,12 @@ func _slept(then: Callable) -> void:
 
 ## The door stands on another ground (ValleyWorld.ground_is_another): the banner is set there again.
 func _on_ground() -> void:
+	var _qt := ValleyLife.QB()
+	_on_ground_q74()
+	ValleyLife.QE("valley_faction_hall._on_ground", _qt)
+
+
+func _on_ground_q74() -> void:
 	var old := lv.get_node_or_null(PROPS_NODE) if lv != null and is_instance_valid(lv) else null
 	if old != null:
 		lv.remove_child(old)
@@ -426,6 +620,12 @@ func _on_ground() -> void:
 
 
 func _build_banner(v: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_build_banner_q74(v)
+	ValleyLife.QE("valley_faction_hall._build_banner", _qt)
+
+
+func _build_banner_q74(v: Node) -> void:
 	_props_built = true
 	var at := hall_pos(v)
 	if at == Vector3.INF or v.get_node_or_null(PROPS_NODE) != null:

@@ -34,6 +34,13 @@ var _own := -1                 # how many boxes are the town's own; those after 
 
 ## Reads every box collision shape under `body` (the town's static architecture body).
 func build_from_body(body: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = build_from_body_q29(body)
+	ValleyLife.QE("town_nav.build_from_body", _qt)
+	return _qr
+
+
+func build_from_body_q29(body: Node) -> int:
 	boxes.clear()
 	_own = -1
 	_corners.clear()
@@ -54,6 +61,12 @@ func build_from_body(body: Node) -> int:
 
 
 func add_box(center: Vector2, hx: float, hz: float, axis_x: Vector2, axis_z: Vector2) -> void:
+	var _qt := ValleyLife.QB()
+	add_box_q29(center, hx, hz, axis_x, axis_z)
+	ValleyLife.QE("town_nav.add_box", _qt)
+
+
+func add_box_q29(center: Vector2, hx: float, hz: float, axis_x: Vector2, axis_z: Vector2) -> void:
 	if hx > MAX_BOX_HALF_M or hz > MAX_BOX_HALF_M or hx <= 0.01 or hz <= 0.01:
 		return
 	var ax := axis_x.normalized() if axis_x.length_squared() > 1e-6 else Vector2(1, 0)
@@ -70,12 +83,24 @@ func add_box(center: Vector2, hx: float, hz: float, axis_x: Vector2, axis_z: Vec
 
 
 func add_circle(center: Vector2, radius: float) -> void:
+	var _qt := ValleyLife.QB()
+	add_circle_q29(center, radius)
+	ValleyLife.QE("town_nav.add_circle", _qt)
+
+
+func add_circle_q29(center: Vector2, radius: float) -> void:
 	add_box(center, radius, radius, Vector2(1, 0), Vector2(0, 1))
 
 
 ## The things that stand about besides the houses (WalkRound), each [centre, half x, half z, axis x, axis z], in place of
 ## those given before. They are taken by place and not in the order they were put up, so that a way is the same in every session.
 func set_props(props: Array) -> void:
+	var _qt := ValleyLife.QB()
+	set_props_q29(props)
+	ValleyLife.QE("town_nav.set_props", _qt)
+
+
+func set_props_q29(props: Array) -> void:
 	if _own < 0:
 		_own = boxes.size()
 	boxes.resize(_own)
@@ -91,15 +116,36 @@ func set_props(props: Array) -> void:
 
 ## Whether every pair of corners has been asked (a prop put up asks for them again).
 func is_warm() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_warm_q29()
+	ValleyLife.QE("town_nav.is_warm", _qt)
+	return _qr
+
+
+func is_warm_q29() -> bool:
 	return _open_ok and _warm_i >= _vis.size()
 
 
 static func _local(b: Dictionary, p: Vector2) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _local_q29(b, p)
+	ValleyLife.QE("town_nav._local", _qt)
+	return _qr
+
+
+static func _local_q29(b: Dictionary, p: Vector2) -> Vector2:
 	var d := p - (b["c"] as Vector2)
 	return Vector2(d.dot(b["ax"] as Vector2), d.dot(b["az"] as Vector2))
 
 
 func box_index_at(p: Vector2, inflate: float = INFLATE_M) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = box_index_at_q29(p, inflate)
+	ValleyLife.QE("town_nav.box_index_at", _qt)
+	return _qr
+
+
+func box_index_at_q29(p: Vector2, inflate: float = INFLATE_M) -> int:
 	if inflate <= GRID_SPARE_M:
 		if not _grid_ok:
 			_make_grid()
@@ -121,6 +167,12 @@ func box_index_at(p: Vector2, inflate: float = INFLATE_M) -> int:
 
 
 func _make_grid() -> void:
+	var _qt := ValleyLife.QB()
+	_make_grid_q29()
+	ValleyLife.QE("town_nav._make_grid", _qt)
+
+
+func _make_grid_q29() -> void:
 	_grid.clear()
 	for i in boxes.size():
 		var b: Dictionary = boxes[i]
@@ -141,6 +193,13 @@ func _make_grid() -> void:
 
 ## The nearest point just outside box `i` from `p` (the side a body would step out through).
 func exit_point(i: int, p: Vector2) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = exit_point_q29(i, p)
+	ValleyLife.QE("town_nav.exit_point", _qt)
+	return _qr
+
+
+func exit_point_q29(i: int, p: Vector2) -> Vector2:
 	var b: Dictionary = boxes[i]
 	var l := _local(b, p)
 	var ex := float(b["hx"]) + CORNER_M
@@ -155,6 +214,13 @@ func exit_point(i: int, p: Vector2) -> Vector2:
 
 
 static func _seg_hits_box(b: Dictionary, a: Vector2, c: Vector2, inflate: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _seg_hits_box_q29(b, a, c, inflate)
+	ValleyLife.QE("town_nav._seg_hits_box", _qt)
+	return _qr
+
+
+static func _seg_hits_box_q29(b: Dictionary, a: Vector2, c: Vector2, inflate: float) -> bool:
 	var la := _local(b, a)
 	var lc := _local(b, c)
 	var hx := float(b["hx"]) + inflate
@@ -184,6 +250,13 @@ static func _seg_hits_box(b: Dictionary, a: Vector2, c: Vector2, inflate: float)
 
 
 func is_clear(a: Vector2, c: Vector2, ignore_a: int = -1, ignore_b: int = -1) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_clear_q29(a, c, ignore_a, ignore_b)
+	ValleyLife.QE("town_nav.is_clear", _qt)
+	return _qr
+
+
+func is_clear_q29(a: Vector2, c: Vector2, ignore_a: int = -1, ignore_b: int = -1) -> bool:
 	var x0 := minf(a.x, c.x)
 	var x1 := maxf(a.x, c.x)
 	var z0 := minf(a.y, c.y)
@@ -202,12 +275,26 @@ func is_clear(a: Vector2, c: Vector2, ignore_a: int = -1, ignore_b: int = -1) ->
 ## Waypoints from `from` to `to` (the last one is `to`). Always returns at least [to]: if no route is found the walker
 ## goes straight, which is what the valley did before. Bent round what a player built or dug (lane DG, HandBars).
 func find_path(from: Vector2, to: Vector2, hands := true) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = find_path_q29(from, to, hands)
+	ValleyLife.QE("town_nav.find_path", _qt)
+	return _qr
+
+
+func find_path_q29(from: Vector2, to: Vector2, hands := true) -> PackedVector2Array:
 	return HandBars.bend(plain_path(from, to), from, hands)
 
 
 ## The same without the player's walls: for whoever hands it to a PathWalk, which goes round them itself and asks again
 ## when one comes down (it must know where the way was going before it was bent).
 func plain_path(from: Vector2, to: Vector2) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = plain_path_q29(from, to)
+	ValleyLife.QE("town_nav.plain_path", _qt)
+	return _qr
+
+
+func plain_path_q29(from: Vector2, to: Vector2) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var start := from
 	var goal := to
@@ -304,6 +391,13 @@ func plain_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 
 ## Whether the leg from node `a` to node `b` of plain_path is clear, asked once.
 func _leg(a: int, b: int, nodes: PackedVector2Array, shut: PackedByteArray, m: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _leg_q29(a, b, nodes, shut, m)
+	ValleyLife.QE("town_nav._leg", _qt)
+	return _qr
+
+
+func _leg_q29(a: int, b: int, nodes: PackedVector2Array, shut: PackedByteArray, m: int) -> bool:
 	if a >= 2 and b >= 2:
 		var vi := (a - 2) * m + (b - 2)
 		if _vis[vi] == 0:
@@ -317,6 +411,12 @@ func _leg(a: int, b: int, nodes: PackedVector2Array, shut: PackedByteArray, m: i
 
 ## The shortest way to node `j` over the visited ones whose leg to it is not known to be shut; came[j] = -1 without one.
 func _next_best(j: int, done: PackedInt32Array, nodes: PackedVector2Array, g: PackedFloat32Array, came: PackedInt32Array, shut: PackedByteArray, m: int) -> void:
+	var _qt := ValleyLife.QB()
+	_next_best_q29(j, done, nodes, g, came, shut, m)
+	ValleyLife.QE("town_nav._next_best", _qt)
+
+
+func _next_best_q29(j: int, done: PackedInt32Array, nodes: PackedVector2Array, g: PackedFloat32Array, came: PackedInt32Array, shut: PackedByteArray, m: int) -> void:
 	var best := INF
 	var who := -1
 	var n := nodes.size()
@@ -336,6 +436,13 @@ var _seen_from := {}                     # corner -> the nodes of find_path wort
 
 
 func _sees(i: int) -> PackedInt32Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedInt32Array = _sees_q29(i)
+	ValleyLife.QE("town_nav._sees", _qt)
+	return _qr
+
+
+func _sees_q29(i: int) -> PackedInt32Array:
 	if not _seen_from.has(i):
 		var m := _open.size()
 		var out := PackedInt32Array([0, 1])
@@ -349,6 +456,13 @@ func _sees(i: int) -> PackedInt32Array:
 ## Asks the pairs of corners nobody has asked yet, for about `budget_us`. Called every frame until it says false: the
 ## first routes of a journey used to ask thousands of them in one frame (100 ms and more, the whole picture stood).
 func warm(budget_us: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = warm_q29(budget_us)
+	ValleyLife.QE("town_nav.warm", _qt)
+	return _qr
+
+
+func warm_q29(budget_us: int) -> bool:
 	_open_corners()
 	var m := _open.size()
 	var till := Time.get_ticks_usec() + budget_us
@@ -362,6 +476,12 @@ func warm(budget_us: int) -> bool:
 
 
 func _open_corners() -> void:
+	var _qt := ValleyLife.QB()
+	_open_corners_q29()
+	ValleyLife.QE("town_nav._open_corners", _qt)
+
+
+func _open_corners_q29() -> void:
 	if _open_ok:
 		return
 	_open = PackedVector2Array()
@@ -376,6 +496,13 @@ func _open_corners() -> void:
 
 
 static func _dedupe(pts: PackedVector2Array) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = _dedupe_q29(pts)
+	ValleyLife.QE("town_nav._dedupe", _qt)
+	return _qr
+
+
+static func _dedupe_q29(pts: PackedVector2Array) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for p: Vector2 in pts:
 		if out.is_empty() or out[out.size() - 1].distance_to(p) > 0.05:
@@ -384,6 +511,13 @@ static func _dedupe(pts: PackedVector2Array) -> PackedVector2Array:
 
 
 static func path_length(from: Vector2, pts: PackedVector2Array) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = path_length_q29(from, pts)
+	ValleyLife.QE("town_nav.path_length", _qt)
+	return _qr
+
+
+static func path_length_q29(from: Vector2, pts: PackedVector2Array) -> float:
 	var total := 0.0
 	var prev := from
 	for p: Vector2 in pts:

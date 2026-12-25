@@ -96,6 +96,13 @@ const PLACE_RULES := {
 
 
 static func traits_of(n: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = traits_of_q130(n)
+	ValleyLife.QE("story_cast.traits_of", _qt)
+	return _qr
+
+
+static func traits_of_q130(n: Dictionary) -> Array:
 	var t: Variant = n.get("traits", [])
 	var out: Array = []
 	if t is Array or t is PackedInt32Array or t is PackedInt64Array:
@@ -107,6 +114,13 @@ static func traits_of(n: Dictionary) -> Array:
 
 
 static func realm_row(snap: Dictionary, realm: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = realm_row_q130(snap, realm)
+	ValleyLife.QE("story_cast.realm_row", _qt)
+	return _qr
+
+
+static func realm_row_q130(snap: Dictionary, realm: int) -> Dictionary:
 	for r: Variant in snap.get("realms", []):
 		if r is Dictionary and int((r as Dictionary).get("id", 0)) == realm:
 			return r
@@ -114,6 +128,13 @@ static func realm_row(snap: Dictionary, realm: int) -> Dictionary:
 
 
 static func notable(snap: Dictionary, pid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = notable_q130(snap, pid)
+	ValleyLife.QE("story_cast.notable", _qt)
+	return _qr
+
+
+static func notable_q130(snap: Dictionary, pid: int) -> Dictionary:
 	if pid == 0:
 		return {}
 	var idx: Dictionary = snap.get("_by_id", {})
@@ -127,6 +148,12 @@ static func notable(snap: Dictionary, pid: int) -> Dictionary:
 
 ## Builds the id index once per snapshot (the notables list can be long).
 static func index(snap: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	index_q130(snap)
+	ValleyLife.QE("story_cast.index", _qt)
+
+
+static func index_q130(snap: Dictionary) -> void:
 	if snap.has("_by_id"):
 		return
 	var idx := {}
@@ -137,21 +164,49 @@ static func index(snap: Dictionary) -> void:
 
 
 static func alive(snap: Dictionary, pid: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = alive_q130(snap, pid)
+	ValleyLife.QE("story_cast.alive", _qt)
+	return _qr
+
+
+static func alive_q130(snap: Dictionary, pid: int) -> bool:
 	return pid != 0 and not notable(snap, pid).is_empty()
 
 
 static func home_xz(snap: Dictionary) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = home_xz_q130(snap)
+	ValleyLife.QE("story_cast.home_xz", _qt)
+	return _qr
+
+
+static func home_xz_q130(snap: Dictionary) -> Vector2:
 	var s: Dictionary = (snap.get("settlements", {}) as Dictionary).get(int(snap.get("home", 0)), {})
 	return Vector2(float(s.get("x", 0)), float(s.get("z", 0)))
 
 
 static func settlement(snap: Dictionary, sid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = settlement_q130(snap, sid)
+	ValleyLife.QE("story_cast.settlement", _qt)
+	return _qr
+
+
+static func settlement_q130(snap: Dictionary, sid: int) -> Dictionary:
 	return (snap.get("settlements", {}) as Dictionary).get(sid, {})
 
 
 ## The realm the valley's realm fights first; else one that claims it or that it claims; else the nearest other
 ## realm by its seat. 0 when the world has one realm.
 static func enemy_realm(snap: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = enemy_realm_q130(snap)
+	ValleyLife.QE("story_cast.enemy_realm", _qt)
+	return _qr
+
+
+static func enemy_realm_q130(snap: Dictionary) -> int:
 	var ours := int(snap.get("realm", 0))
 	var row := realm_row(snap, ours)
 	for e: Variant in row.get("at_war_with", []):
@@ -184,6 +239,13 @@ static func enemy_realm(snap: Dictionary) -> int:
 
 
 static func at_war(snap: Dictionary, a: int, b: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = at_war_q130(snap, a, b)
+	ValleyLife.QE("story_cast.at_war", _qt)
+	return _qr
+
+
+static func at_war_q130(snap: Dictionary, a: int, b: int) -> bool:
 	if a == 0 or b == 0:
 		return false
 	for e: Variant in realm_row(snap, a).get("at_war_with", []):
@@ -193,6 +255,13 @@ static func at_war(snap: Dictionary, a: int, b: int) -> bool:
 
 
 static func _score(n: Dictionary, weights: Dictionary, home: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _score_q130(n, weights, home)
+	ValleyLife.QE("story_cast._score", _qt)
+	return _qr
+
+
+static func _score_q130(n: Dictionary, weights: Dictionary, home: int) -> int:
 	var t := traits_of(n)
 	var sc := 0
 	for k: String in weights.keys():
@@ -203,6 +272,13 @@ static func _score(n: Dictionary, weights: Dictionary, home: int) -> int:
 
 
 static func _person_entry(n: Dictionary, rule: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _person_entry_q130(n, rule)
+	ValleyLife.QE("story_cast._person_entry", _qt)
+	return _qr
+
+
+static func _person_entry_q130(n: Dictionary, rule: String) -> Dictionary:
 	if n.is_empty():
 		return {}
 	return {"kind": "person", "ref": int(n.get("id", 0)), "name": String(n.get("name", "")), "rule": rule, "role_token": String(n.get("role", ""))}
@@ -210,6 +286,13 @@ static func _person_entry(n: Dictionary, rule: String) -> Dictionary:
 
 ## The best living person for a person rule (never a player's own person), of realm `realm` (0 = any), not in `taken`. {} when none fits.
 static func cast_person(snap: Dictionary, rule: String, taken: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cast_person_q130(snap, rule, taken)
+	ValleyLife.QE("story_cast.cast_person", _qt)
+	return _qr
+
+
+static func cast_person_q130(snap: Dictionary, rule: String, taken: Dictionary) -> Dictionary:
 	if not (snap.get("missing", {}) as Dictionary).is_empty():      # nor whoever the board says is missing (QA AUDIT_9 no. 2)
 		taken = taken.merged(snap["missing"])
 	index(snap)
@@ -272,6 +355,13 @@ static func cast_person(snap: Dictionary, rule: String, taken: Dictionary) -> Di
 
 
 static func _best(snap: Dictionary, roles: Array, weights: Dictionary, realm: int, home: int, taken: Dictionary, rule: String, exclude: Array) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _best_q130(snap, roles, weights, realm, home, taken, rule, exclude)
+	ValleyLife.QE("story_cast._best", _qt)
+	return _qr
+
+
+static func _best_q130(snap: Dictionary, roles: Array, weights: Dictionary, realm: int, home: int, taken: Dictionary, rule: String, exclude: Array) -> Dictionary:
 	var best := {}
 	var best_sc: int = -(1 << 40)
 	for n_v: Variant in snap.get("notables", []):
@@ -289,6 +379,13 @@ static func _best(snap: Dictionary, roles: Array, weights: Dictionary, realm: in
 
 
 static func _army_leader(snap: Dictionary, realm: int, taken: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _army_leader_q130(snap, realm, taken)
+	ValleyLife.QE("story_cast._army_leader", _qt)
+	return _qr
+
+
+static func _army_leader_q130(snap: Dictionary, realm: int, taken: Dictionary) -> Dictionary:
 	var best := {}
 	for p_v: Variant in snap.get("parties", []):
 		var p: Dictionary = p_v
@@ -306,6 +403,13 @@ static func _army_leader(snap: Dictionary, realm: int, taken: Dictionary) -> Dic
 
 ## A place rule: a realm, a town or a Chronicle site. {} when the world has none.
 static func cast_place(snap: Dictionary, rule: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cast_place_q130(snap, rule)
+	ValleyLife.QE("story_cast.cast_place", _qt)
+	return _qr
+
+
+static func cast_place_q130(snap: Dictionary, rule: String) -> Dictionary:
 	var spec: Dictionary = PLACE_RULES.get(rule, {})
 	var ours := int(snap.get("realm", 0))
 	var home := int(snap.get("home", 0))
@@ -358,6 +462,13 @@ static func cast_place(snap: Dictionary, rule: String) -> Dictionary:
 
 
 static func _nearest_town(snap: Dictionary, realm: int, home: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _nearest_town_q130(snap, realm, home)
+	ValleyLife.QE("story_cast._nearest_town", _qt)
+	return _qr
+
+
+static func _nearest_town_q130(snap: Dictionary, realm: int, home: int) -> int:
 	var hx := home_xz(snap)
 	var best := 0
 	var best_d := INF
@@ -377,6 +488,13 @@ static func _nearest_town(snap: Dictionary, realm: int, home: int) -> int:
 
 ## A figure of the story's own: a name from stories.json "figures.<key>" by a keyed draw (seed, line, role).
 static func figure(seed_v: int, line_id: String, role: String, key: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = figure_q130(seed_v, line_id, role, key)
+	ValleyLife.QE("story_cast.figure", _qt)
+	return _qr
+
+
+static func figure_q130(seed_v: int, line_id: String, role: String, key: String) -> Dictionary:
 	var names: Array = (StoryEngine.words().get("figures", {}) as Dictionary).get(key, [])
 	if names.is_empty():
 		names = (StoryEngine.words().get("figures", {}) as Dictionary).get("townsfolk", ["?"])
@@ -387,6 +505,13 @@ static func figure(seed_v: int, line_id: String, role: String, key: String) -> D
 
 ## Casts one role spec {rule, fallback} against the snapshot. Never {}: the last resort is a figure.
 static func cast_role(snap: Dictionary, line_id: String, role: String, spec: Dictionary, taken: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cast_role_q130(snap, line_id, role, spec, taken)
+	ValleyLife.QE("story_cast.cast_role", _qt)
+	return _qr
+
+
+static func cast_role_q130(snap: Dictionary, line_id: String, role: String, spec: Dictionary, taken: Dictionary) -> Dictionary:
 	var rule := String(spec.get("rule", ""))
 	var out := {}
 	if PERSON_RULES.has(rule):

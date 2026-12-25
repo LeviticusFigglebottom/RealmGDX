@@ -36,20 +36,47 @@ var _goal := Vector3.INF
 
 
 static func of(lv: Node) -> ValleyWaysDown:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyWaysDown = of_q140(lv)
+	ValleyLife.QE("valley_ways_down.of", _qt)
+	return _qr
+
+
+static func of_q140(lv: Node) -> ValleyWaysDown:
 	return ValleyLife.of(lv).provider(NAME) as ValleyWaysDown if lv != null else null
 
 
 static func _session(lv: Node) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q140(lv)
+	ValleyLife.QE("valley_ways_down._session", _qt)
+	return _qr
+
+
+static func _session_q140(lv: Node) -> Object:
 	return lv.get(&"session") as Object if lv != null else null
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q140(lv)
+	ValleyLife.QE("valley_ways_down._slot", _qt)
+	return _qr
+
+
+static func _slot_q140(lv: Node) -> int:
 	return int(lv.get(&"local_slot"))
 
 
 # ------------------------------------------------------------------ the frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q140(lv, dt)
+	ValleyLife.QE("valley_ways_down.on_valley_tick", _qt)
+
+
+func on_valley_tick_q140(lv: Node, dt: float) -> void:
 	_lv_ref = weakref(lv)
 	_poll_t -= dt
 	if _poll_t <= 0.0:
@@ -62,6 +89,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## The journal, the map and the people as the record has them now.
 func sync(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	sync_q140(lv)
+	ValleyLife.QE("valley_ways_down.sync", _qt)
+
+
+func sync_q140(lv: Node) -> void:
 	var s := _session(lv)
 	if WaysDown.state(s, _slot(lv)).is_empty():
 		_goal = Vector3.INF
@@ -72,12 +105,26 @@ func sync(lv: Node) -> void:
 
 
 static func spot(lv: Node, id: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = spot_q140(lv, id)
+	ValleyLife.QE("valley_ways_down.spot", _qt)
+	return _qr
+
+
+static func spot_q140(lv: Node, id: String) -> Vector3:
 	var a: Array = WaysDown.job(id)["at"]
 	return StandIns.low_ground(lv.get(&"world"), Vector3(float(a[0]), 0.0, float(a[1])))
 
 
 ## Who stands in the town now: [{id, pos}].
 func spots(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = spots_q140(lv)
+	ValleyLife.QE("valley_ways_down.spots", _qt)
+	return _qr
+
+
+func spots_q140(lv: Node) -> Array:
 	var s := _session(lv)
 	if s == null or AwayTown.is_away(lv):
 		return []
@@ -86,6 +133,13 @@ func spots(lv: Node) -> Array:
 
 ## Where a door is above ground: the barrow's arch, or the signpost that shows the Vault's road.
 static func door_pos(lv: Node, id: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = door_pos_q140(lv, id)
+	ValleyLife.QE("valley_ways_down.door_pos", _qt)
+	return _qr
+
+
+static func door_pos_q140(lv: Node, id: String) -> Vector3:
 	var known := String(WaysDown.door(id).get("spot", ""))      # a place the walked world knows by name
 	if known != "":
 		return lv.get(&"world").get(StringName(known))
@@ -95,6 +149,13 @@ static func door_pos(lv: Node, id: String) -> Vector3:
 ## ValleyRumours hook: the town's post has been read. He who knows of a way down that is reached by road (a door without a
 ## `spot` in the valley) gets the travel page with it, as the notice and the map promised him.
 static func at_the_post(lv: Node, at: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = at_the_post_q140(lv, at)
+	ValleyLife.QE("valley_ways_down.at_the_post", _qt)
+	return _qr
+
+
+static func at_the_post_q140(lv: Node, at: Vector3) -> bool:
 	var s := _session(lv)
 	var slot := _slot(lv)
 	var post := RealmTravelWaypost3D.VALLEY_POST_XZ
@@ -117,6 +178,12 @@ static func at_the_post(lv: Node, at: Vector3) -> bool:
 
 
 func _marks(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_marks_q140(lv)
+	ValleyLife.QE("valley_ways_down._marks", _qt)
+
+
+func _marks_q140(lv: Node) -> void:
 	var s := _session(lv)
 	var slot := _slot(lv)
 	var mk := MapKnowledge.of(s)
@@ -146,12 +213,24 @@ func _marks(lv: Node) -> void:
 
 
 static func _mark(mk: MapKnowledge, slot: int, id: String, at: Vector3, words: String, tick: int) -> void:
+	var _qt := ValleyLife.QB()
+	_mark_q140(mk, slot, id, at, words, tick)
+	ValleyLife.QE("valley_ways_down._mark", _qt)
+
+
+static func _mark_q140(mk: MapKnowledge, slot: int, id: String, at: Vector3, words: String, tick: int) -> void:
 	var m := mk.mark_of(slot, id)
 	if m.is_empty() or String(m.get("words", "")) != words or String(m.get("state", "")) == "faded" or (m.get("pos", []) as Array) != [roundi(at.x), roundi(at.z)]:
 		mk.mark(slot, {"id": id, "kind": "story", "pos": at, "words": words, "source": NAME, "state": "known", "tick": tick})
 
 
 func _stand(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_stand_q140(lv)
+	ValleyLife.QE("valley_ways_down._stand", _qt)
+
+
+func _stand_q140(lv: Node) -> void:
 	if not StandIns.shown():
 		return
 	var sp := spots(lv)
@@ -173,6 +252,13 @@ func _stand(lv: Node) -> void:
 # ------------------------------------------------------------------ the interact key above ground
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q140(lv, pos, _fwd)
+	ValleyLife.QE("valley_ways_down.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q140(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	for p: Dictionary in spots(lv):
 		var at: Vector3 = p["pos"]
@@ -182,10 +268,24 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q140(lv, t)
+	ValleyLife.QE("valley_ways_down.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q140(lv: Node, t: Dictionary) -> String:
 	return WaysDown.word("prompt", WaysDown.args_of(_session(lv), String(t.get("job", ""))))
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q140(lv, t)
+	ValleyLife.QE("valley_ways_down.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q140(lv: Node, t: Dictionary) -> bool:
 	_lv_ref = weakref(lv)
 	_job = String(t.get("job", ""))
 	_after = {}
@@ -198,6 +298,13 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 # ------------------------------------------------------------------ the card
 
 func card_spec(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = card_spec_q140(lv)
+	ValleyLife.QE("valley_ways_down.card_spec", _qt)
+	return _qr
+
+
+func card_spec_q140(lv: Node) -> Dictionary:
 	var s := _session(lv)
 	var slot := _slot(lv)
 	var j := WaysDown.job(_job)
@@ -220,6 +327,12 @@ func card_spec(lv: Node) -> Dictionary:
 
 
 func _present(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q140(lv)
+	ValleyLife.QE("valley_ways_down._present", _qt)
+
+
+func _present_q140(lv: Node) -> void:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "WaysDownCard"
@@ -233,10 +346,22 @@ func _present(lv: Node) -> void:
 
 
 func _on_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_dismissed_q140()
+	ValleyLife.QE("valley_ways_down._on_dismissed", _qt)
+
+
+func _on_dismissed_q140() -> void:
 	_after = {}
 
 
 func _on_choice(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q140(id)
+	ValleyLife.QE("valley_ways_down._on_choice", _qt)
+
+
+func _on_choice_q140(id: String) -> void:
 	var lv: Node = _lv_ref.get_ref() as Node if _lv_ref != null else null
 	if lv != null:
 		choose(lv, id)
@@ -244,6 +369,13 @@ func _on_choice(id: String) -> void:
 
 ## One choice of the card for the local slot.
 func choose(lv: Node, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q140(lv, id)
+	ValleyLife.QE("valley_ways_down.choose", _qt)
+	return _qr
+
+
+func choose_q140(lv: Node, id: String) -> Dictionary:
 	var s := _session(lv)
 	var slot := _slot(lv)
 	if id == "close":
@@ -273,6 +405,12 @@ func choose(lv: Node, id: String) -> Dictionary:
 
 
 func _proclaim(s: Object, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_proclaim_q140(s, text)
+	ValleyLife.QE("valley_ways_down._proclaim", _qt)
+
+
+func _proclaim_q140(s: Object, text: String) -> void:
 	var bd: Variant = s.get(&"quest_board")
 	if not (bd is ValleyQuestBoard):
 		return
@@ -288,6 +426,13 @@ func _proclaim(s: Object, text: String) -> void:
 
 ## Where the lamp stands: on the way from the stair to the hero's room, on ground a man can stand on.
 static func lamp_pos(world: ValleyWorld) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = lamp_pos_q140(world)
+	ValleyLife.QE("valley_ways_down.lamp_pos", _qt)
+	return _qr
+
+
+static func lamp_pos_q140(world: ValleyWorld) -> Vector3:
 	var built: Dictionary = world.dungeon_built
 	var b := world.dungeon_bestiary
 	if built.is_empty() or b == null or b.paths == null:
@@ -300,6 +445,13 @@ static func lamp_pos(world: ValleyWorld) -> Vector3:
 
 
 static func _lamp_on_the_way(world: ValleyWorld, built: Dictionary, b: DungeonBestiary) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _lamp_on_the_way_q140(world, built, b)
+	ValleyLife.QE("valley_ways_down._lamp_on_the_way", _qt)
+	return _qr
+
+
+static func _lamp_on_the_way_q140(world: ValleyWorld, built: Dictionary, b: DungeonBestiary) -> Vector3:
 	var pts := b.paths.way(Vector3(built["entrance_pos"] as Vector3i), Vector3(built["hero_room_pos"] as Vector3i))
 	if pts.size() < 2:
 		return Vector3.INF
@@ -313,6 +465,13 @@ static func _lamp_on_the_way(world: ValleyWorld, built: Dictionary, b: DungeonBe
 
 ## The prompt in the barrow when the lamp is in reach ("" otherwise: the barrow's own words stand). Being here is being here.
 static func below_prompt(lv: LivingValley) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = below_prompt_q140(lv)
+	ValleyLife.QE("valley_ways_down.below_prompt", _qt)
+	return _qr
+
+
+static func below_prompt_q140(lv: LivingValley) -> String:
 	var self_w := of(lv)
 	var s := _session(lv)
 	TownSights.went_below(s, _slot(lv))          # his knot on the rail (nothing of ValleyLife ticks down here)
@@ -330,6 +489,13 @@ static func below_prompt(lv: LivingValley) -> String:
 
 ## True when the key took up the lamp. The stone and the chest stay the barrow's own: that he stood there is remembered.
 static func below_use(lv: LivingValley) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = below_use_q140(lv)
+	ValleyLife.QE("valley_ways_down.below_use", _qt)
+	return _qr
+
+
+static func below_use_q140(lv: LivingValley) -> bool:
 	var s := _session(lv)
 	var slot := _slot(lv)
 	if below_prompt(lv) != "":
@@ -346,6 +512,12 @@ static func below_use(lv: LivingValley) -> bool:
 
 
 func _show_lamp(lv: LivingValley, on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_show_lamp_q140(lv, on)
+	ValleyLife.QE("valley_ways_down._show_lamp", _qt)
+
+
+func _show_lamp_q140(lv: LivingValley, on: bool) -> void:
 	if on == (_lamp != null and is_instance_valid(_lamp)):
 		return
 	if not on:
@@ -361,6 +533,13 @@ func _show_lamp(lv: LivingValley, on: bool) -> void:
 
 ## ValleyTalk._decorate hook: what the town says of what he brought up (once a day, as a talk opens), and the question.
 static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_decorate_q140(talk, out, npc, opening)
+	ValleyLife.QE("valley_ways_down.talk_decorate", _qt)
+	return _qr
+
+
+static func talk_decorate_q140(talk: Object, out: Dictionary, npc: int, opening: bool) -> Dictionary:
 	var lv: Node = talk.get(&"host") as Node
 	var s := _session(lv)
 	if s == null or bool(out.get("closed", false)) or WaysDown.state(s, _slot(lv)).is_empty() or AwayTown.is_away(lv):
@@ -375,6 +554,13 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 
 
 static func _with_ask(menu_in: Array, again: bool) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _with_ask_q140(menu_in, again)
+	ValleyLife.QE("valley_ways_down._with_ask", _qt)
+	return _qr
+
+
+static func _with_ask_q140(menu_in: Array, again: bool) -> Array:
 	var menu := menu_in.duplicate()
 	var at := menu.size()
 	for i in menu.size():
@@ -390,6 +576,13 @@ static func _with_ask(menu_in: Array, again: bool) -> Array:
 
 ## The ways down that can be told of here: the walked ones, and with the country on the region's own mouths, nearest first.
 static func doors_near(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = doors_near_q140(lv)
+	ValleyLife.QE("valley_ways_down.doors_near", _qt)
+	return _qr
+
+
+static func doors_near_q140(lv: Node) -> Array:
 	var out: Array = (WaysDown.doc()["doors"] as Dictionary).keys()
 	var ents := SettlementEntrances.entrances_of(lv).duplicate()
 	ents.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["mouth"] as Vector2).length() < (b["mouth"] as Vector2).length())
@@ -400,6 +593,13 @@ static func doors_near(lv: Node) -> Array:
 
 ## ValleyTalk._scene_choice hook: one way down he has not been told of, in this person's words. {} when it is not ours.
 static func talk_choice(talk: Object, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_choice_q140(talk, choice)
+	ValleyLife.QE("valley_ways_down.talk_choice", _qt)
+	return _qr
+
+
+static func talk_choice_q140(talk: Object, choice: String) -> Dictionary:
 	if choice != ASK:
 		return {}
 	var lv: Node = talk.get(&"host") as Node
@@ -424,6 +624,13 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 
 
 static func _told(lv: Node, d: String, npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _told_q140(lv, d, npc)
+	ValleyLife.QE("valley_ways_down._told", _qt)
+	return _qr
+
+
+static func _told_q140(lv: Node, d: String, npc: int) -> String:
 	if not d.begins_with("site:"):
 		var pool: Array = WaysDown.door(d)["said"]
 		return String(pool[posmod(npc, pool.size())])

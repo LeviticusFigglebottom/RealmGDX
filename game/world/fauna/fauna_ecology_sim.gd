@@ -526,20 +526,47 @@ func _init(p_world_seed: int = 1, p_tick: int = 480, auto_load: bool = true) -> 
 
 
 static func ensure_commands_registered() -> void:
+	var _qt := ValleyLife.QB()
+	ensure_commands_registered_q103()
+	ValleyLife.QE("fauna_ecology_sim.ensure_commands_registered", _qt)
+
+
+static func ensure_commands_registered_q103() -> void:
 	for row: Array in FAUNA_COMMANDS:
 		CommandOps.register(row[0] as StringName, int(row[1]) as CommandOps.Route, row[2] as Array)
 
 
 static func _derive_epoch_id(p_seed: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _derive_epoch_id_q103(p_seed)
+	ValleyLife.QE("fauna_ecology_sim._derive_epoch_id", _qt)
+	return _qr
+
+
+static func _derive_epoch_id_q103(p_seed: int) -> int:
 	var raw := RealmRng.draw_u64(p_seed, RealmRng.hash_string(SCHEMA_FORMAT), RealmRng.STREAM_GEN_ANIMAL_TRAITS, 1, 0)
 	return (1 << 58) | (raw & 0x03FFFFFFFFFFFFFF)
 
 
 static func is_valid_slot(slot: Variant) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_valid_slot_q103(slot)
+	ValleyLife.QE("fauna_ecology_sim.is_valid_slot", _qt)
+	return _qr
+
+
+static func is_valid_slot_q103(slot: Variant) -> bool:
 	return (slot is int) and not (slot is bool) and int(slot) >= 0 and int(slot) <= MAX_SLOT
 
 
 static func _sorted_int_keys(d: Dictionary) -> Array[int]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[int] = _sorted_int_keys_q103(d)
+	ValleyLife.QE("fauna_ecology_sim._sorted_int_keys", _qt)
+	return _qr
+
+
+static func _sorted_int_keys_q103(d: Dictionary) -> Array[int]:
 	var out: Array[int] = []
 	for k in d.keys():
 		out.append(int(k))
@@ -548,6 +575,13 @@ static func _sorted_int_keys(d: Dictionary) -> Array[int]:
 
 
 static func _sorted_str_keys(d: Dictionary) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = _sorted_str_keys_q103(d)
+	ValleyLife.QE("fauna_ecology_sim._sorted_str_keys", _qt)
+	return _qr
+
+
+static func _sorted_str_keys_q103(d: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for k in d.keys():
 		out.append(String(k))
@@ -556,6 +590,13 @@ static func _sorted_str_keys(d: Dictionary) -> Array[String]:
 
 
 static func _isqrt(n: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _isqrt_q103(n)
+	ValleyLife.QE("fauna_ecology_sim._isqrt", _qt)
+	return _qr
+
+
+static func _isqrt_q103(n: int) -> int:
 	if n <= 0:
 		return 0
 	var x := n
@@ -567,12 +608,26 @@ static func _isqrt(n: int) -> int:
 
 
 static func _dist_m(ax: int, az: int, bx: int, bz: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _dist_m_q103(ax, az, bx, bz)
+	ValleyLife.QE("fauna_ecology_sim._dist_m", _qt)
+	return _qr
+
+
+static func _dist_m_q103(ax: int, az: int, bx: int, bz: int) -> int:
 	var dx := ax - bx
 	var dz := az - bz
 	return _isqrt(dx * dx + dz * dz)
 
 
 static func phase_for_hour(h: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = phase_for_hour_q103(h)
+	ValleyLife.QE("fauna_ecology_sim.phase_for_hour", _qt)
+	return _qr
+
+
+static func phase_for_hour_q103(h: int) -> String:
 	var hr := posmod(h, 24)
 	if hr >= 5 and hr <= 7:
 		return "dawn"
@@ -585,6 +640,12 @@ static func phase_for_hour(h: int) -> String:
 
 @warning_ignore("integer_division")
 func _sync_clock() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_clock_q103()
+	ValleyLife.QE("fauna_ecology_sim._sync_clock", _qt)
+
+
+func _sync_clock_q103() -> void:
 	day = current_tick / TICKS_PER_DAY
 	var mod_d := posmod(current_tick, TICKS_PER_DAY)
 	hour = mod_d / TICKS_PER_HOUR
@@ -593,6 +654,12 @@ func _sync_clock() -> void:
 
 
 func attach_notice_feed(feed: NoticeFeed) -> void:
+	var _qt := ValleyLife.QB()
+	attach_notice_feed_q103(feed)
+	ValleyLife.QE("fauna_ecology_sim.attach_notice_feed", _qt)
+
+
+func attach_notice_feed_q103(feed: NoticeFeed) -> void:
 	notice_feed = feed
 	if notice_feed != null:
 		for sl: int in _sorted_int_keys(slots):
@@ -605,6 +672,13 @@ func attach_notice_feed(feed: NoticeFeed) -> void:
 # ==============================================================================
 
 func load_all_biomes() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = load_all_biomes_q103()
+	ValleyLife.QE("fauna_ecology_sim.load_all_biomes", _qt)
+	return _qr
+
+
+func load_all_biomes_q103() -> Dictionary:
 	_biome_catalog.clear()
 	_biome_order.clear()
 	var idx_raw: Variant = DataRoot.load_json("biomes/_index.json")
@@ -631,14 +705,35 @@ func load_all_biomes() -> Dictionary:
 
 
 func biome_ids() -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = biome_ids_q103()
+	ValleyLife.QE("fauna_ecology_sim.biome_ids", _qt)
+	return _qr
+
+
+func biome_ids_q103() -> Array[String]:
 	return _biome_order.duplicate()
 
 
 func has_biome(bid: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_biome_q103(bid)
+	ValleyLife.QE("fauna_ecology_sim.has_biome", _qt)
+	return _qr
+
+
+func has_biome_q103(bid: String) -> bool:
 	return _biome_catalog.has(bid.strip_edges().to_lower())
 
 
 func get_biome_species_table(bid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_biome_species_table_q103(bid)
+	ValleyLife.QE("fauna_ecology_sim.get_biome_species_table", _qt)
+	return _qr
+
+
+func get_biome_species_table_q103(bid: String) -> Dictionary:
 	var key := bid.strip_edges().to_lower()
 	if _biome_catalog.has(key):
 		return (_biome_catalog[key] as Dictionary).duplicate(true)
@@ -648,6 +743,13 @@ func get_biome_species_table(bid: String) -> Dictionary:
 
 
 func get_all_37_biome_tables() -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = get_all_37_biome_tables_q103()
+	ValleyLife.QE("fauna_ecology_sim.get_all_37_biome_tables", _qt)
+	return _qr
+
+
+func get_all_37_biome_tables_q103() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for bid: String in _biome_order:
 		out.append(get_biome_species_table(bid))
@@ -655,6 +757,13 @@ func get_all_37_biome_tables() -> Array[Dictionary]:
 
 
 static func _parse_biome_habitat(bid: String, idx_entry: Dictionary, raw: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _parse_biome_habitat_q103(bid, idx_entry, raw)
+	ValleyLife.QE("fauna_ecology_sim._parse_biome_habitat", _qt)
+	return _qr
+
+
+static func _parse_biome_habitat_q103(bid: String, idx_entry: Dictionary, raw: Dictionary) -> Dictionary:
 	var family := String(raw.get("family", idx_entry.get("family", "temperate"))).strip_edges().to_lower()
 	var layer := String(idx_entry.get("layer", "underground" if family == "subterranean" else "surface")).strip_edges().to_lower()
 	var display_name := String(raw.get("name", idx_entry.get("name", bid.capitalize())))
@@ -750,6 +859,13 @@ static func _parse_biome_habitat(bid: String, idx_entry: Dictionary, raw: Dictio
 # ==============================================================================
 
 func join_slot(player_slot: int, person_id: int, display_name: String, start_coin_cp: int = 120) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = join_slot_q103(player_slot, person_id, display_name, start_coin_cp)
+	ValleyLife.QE("fauna_ecology_sim.join_slot", _qt)
+	return _qr
+
+
+func join_slot_q103(player_slot: int, person_id: int, display_name: String, start_coin_cp: int = 120) -> Dictionary:
 	if not is_valid_slot(player_slot):
 		return {"ok": false, "error": "invalid_player_slot"}
 	if start_coin_cp < 0:
@@ -779,10 +895,24 @@ func join_slot(player_slot: int, person_id: int, display_name: String, start_coi
 
 
 func is_slot_active(player_slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_slot_active_q103(player_slot)
+	ValleyLife.QE("fauna_ecology_sim.is_slot_active", _qt)
+	return _qr
+
+
+func is_slot_active_q103(player_slot: int) -> bool:
 	return is_valid_slot(player_slot) and slots.has(player_slot) and bool((slots[player_slot] as Dictionary).get("active", false))
 
 
 func get_slot_state(player_slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_slot_state_q103(player_slot)
+	ValleyLife.QE("fauna_ecology_sim.get_slot_state", _qt)
+	return _qr
+
+
+func get_slot_state_q103(player_slot: int) -> Dictionary:
 	if not slots.has(player_slot):
 		return {}
 	return (slots[player_slot] as Dictionary).duplicate(true)
@@ -793,6 +923,13 @@ func get_slot_state(player_slot: int) -> Dictionary:
 # ==============================================================================
 
 func _alloc_herd_id(biome_id: String, species_id: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _alloc_herd_id_q103(biome_id, species_id)
+	ValleyLife.QE("fauna_ecology_sim._alloc_herd_id", _qt)
+	return _qr
+
+
+func _alloc_herd_id_q103(biome_id: String, species_id: String) -> int:
 	var seq := next_herd_seq
 	next_herd_seq += 1
 	var h := RealmRng.hash_string("%s:%s" % [biome_id, species_id])
@@ -802,6 +939,13 @@ func _alloc_herd_id(biome_id: String, species_id: String) -> int:
 
 
 func _alloc_bounty_id(herd_id: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _alloc_bounty_id_q103(herd_id)
+	ValleyLife.QE("fauna_ecology_sim._alloc_bounty_id", _qt)
+	return _qr
+
+
+func _alloc_bounty_id_q103(herd_id: int) -> int:
 	var seq := next_bounty_seq
 	next_bounty_seq += 1
 	var mix := RealmRng.draw_u64(world_seed, herd_id, RealmRng.STREAM_MON_RAID, seq, current_tick)
@@ -809,6 +953,13 @@ func _alloc_bounty_id(herd_id: int) -> int:
 
 
 func _alloc_event_id(salt: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _alloc_event_id_q103(salt)
+	ValleyLife.QE("fauna_ecology_sim._alloc_event_id", _qt)
+	return _qr
+
+
+func _alloc_event_id_q103(salt: int) -> int:
 	var seq := next_event_seq
 	next_event_seq += 1
 	var mix := RealmRng.draw_u64(world_seed, salt, RealmRng.STREAM_SYS_ID_SALT, seq, current_tick)
@@ -817,6 +968,22 @@ func _alloc_event_id(salt: int) -> int:
 
 @warning_ignore("integer_division")
 func spawn_herd(
+	species_id: String,
+	biome_id: String,
+	population: int = -1,
+	pos_x_m: int = 0,
+	pos_z_m: int = 0,
+	exposure: String = "exposed",
+	settlement_id: int = 1,
+	settlement_dist_m: int = 600
+) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = spawn_herd_q103(species_id, biome_id, population, pos_x_m, pos_z_m, exposure, settlement_id, settlement_dist_m)
+	ValleyLife.QE("fauna_ecology_sim.spawn_herd", _qt)
+	return _qr
+
+
+func spawn_herd_q103(
 	species_id: String,
 	biome_id: String,
 	population: int = -1,
@@ -883,6 +1050,13 @@ func spawn_herd(
 
 
 func spawn_biome_ecosystem(biome_id: String, settlement_id: int = 1, center_x_m: int = 0, center_z_m: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = spawn_biome_ecosystem_q103(biome_id, settlement_id, center_x_m, center_z_m)
+	ValleyLife.QE("fauna_ecology_sim.spawn_biome_ecosystem", _qt)
+	return _qr
+
+
+func spawn_biome_ecosystem_q103(biome_id: String, settlement_id: int = 1, center_x_m: int = 0, center_z_m: int = 0) -> Dictionary:
 	var bprof := get_biome_species_table(biome_id)
 	var bid := String(bprof["biome_id"])
 	var spawned_ids: Array[int] = []
@@ -900,12 +1074,26 @@ func spawn_biome_ecosystem(biome_id: String, settlement_id: int = 1, center_x_m:
 
 
 func get_herd(herd_id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_herd_q103(herd_id)
+	ValleyLife.QE("fauna_ecology_sim.get_herd", _qt)
+	return _qr
+
+
+func get_herd_q103(herd_id: int) -> Dictionary:
 	if not herds.has(herd_id):
 		return {}
 	return (herds[herd_id] as Dictionary).duplicate(true)
 
 
 func herd_ids() -> Array[int]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[int] = herd_ids_q103()
+	ValleyLife.QE("fauna_ecology_sim.herd_ids", _qt)
+	return _qr
+
+
+func herd_ids_q103() -> Array[int]:
 	return _sorted_int_keys(herds)
 
 
@@ -914,6 +1102,13 @@ func herd_ids() -> Array[int]:
 # ==============================================================================
 
 func sync_weather_from_sim(weather_sim: WeatherClimateSim) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sync_weather_from_sim_q103(weather_sim)
+	ValleyLife.QE("fauna_ecology_sim.sync_weather_from_sim", _qt)
+	return _qr
+
+
+func sync_weather_from_sim_q103(weather_sim: WeatherClimateSim) -> Dictionary:
 	if weather_sim == null:
 		return {"ok": false, "error": "null_weather_sim"}
 	var snap := weather_sim.get_snapshot()
@@ -933,6 +1128,13 @@ func sync_weather_from_sim(weather_sim: WeatherClimateSim) -> Dictionary:
 
 
 func set_weather_state(new_state: String, severity_bps: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = set_weather_state_q103(new_state, severity_bps)
+	ValleyLife.QE("fauna_ecology_sim.set_weather_state", _qt)
+	return _qr
+
+
+func set_weather_state_q103(new_state: String, severity_bps: int = -1) -> Dictionary:
 	var clean := new_state.strip_edges().to_lower()
 	weather_state = clean
 	if severity_bps >= 0:
@@ -949,10 +1151,24 @@ func set_weather_state(new_state: String, severity_bps: int = -1) -> Dictionary:
 
 
 func _is_severe_weather() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_severe_weather_q103()
+	ValleyLife.QE("fauna_ecology_sim._is_severe_weather", _qt)
+	return _qr
+
+
+func _is_severe_weather_q103() -> bool:
 	return (weather_state in SEVERE_WEATHERS) or weather_severity_bps >= 8000
 
 
 func _apply_weather_migration() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _apply_weather_migration_q103()
+	ValleyLife.QE("fauna_ecology_sim._apply_weather_migration", _qt)
+	return _qr
+
+
+func _apply_weather_migration_q103() -> int:
 	var severe := _is_severe_weather()
 	var moved := 0
 	for hid: int in _sorted_int_keys(herds):
@@ -997,6 +1213,13 @@ func _apply_weather_migration() -> int:
 # ==============================================================================
 
 static func _default_behavior_for(role: String, activity: String, phase: String, sheltered: bool) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _default_behavior_for_q103(role, activity, phase, sheltered)
+	ValleyLife.QE("fauna_ecology_sim._default_behavior_for", _qt)
+	return _qr
+
+
+static func _default_behavior_for_q103(role: String, activity: String, phase: String, sheltered: bool) -> String:
 	if sheltered:
 		return "sheltering"
 	if role == "predator":
@@ -1020,15 +1243,36 @@ static func _default_behavior_for(role: String, activity: String, phase: String,
 
 
 func step_hours(hours: int = 1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = step_hours_q103(hours)
+	ValleyLife.QE("fauna_ecology_sim.step_hours", _qt)
+	return _qr
+
+
+func step_hours_q103(hours: int = 1) -> Dictionary:
 	return advance_ticks(maxi(0, hours) * TICKS_PER_HOUR)
 
 
 func step_days(days: int = 1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = step_days_q103(days)
+	ValleyLife.QE("fauna_ecology_sim.step_days", _qt)
+	return _qr
+
+
+func step_days_q103(days: int = 1) -> Dictionary:
 	return advance_ticks(maxi(0, days) * TICKS_PER_DAY)
 
 
 @warning_ignore("integer_division")
 func advance_ticks(ticks: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = advance_ticks_q103(ticks)
+	ValleyLife.QE("fauna_ecology_sim.advance_ticks", _qt)
+	return _qr
+
+
+func advance_ticks_q103(ticks: int) -> Dictionary:
 	if ticks <= 0:
 		return get_summary()
 	var start_hour_idx := current_tick / TICKS_PER_HOUR
@@ -1093,6 +1337,13 @@ func advance_ticks(ticks: int) -> Dictionary:
 
 @warning_ignore("integer_division")
 func _step_predator_prey_hour(hour_idx: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _step_predator_prey_hour_q103(hour_idx)
+	ValleyLife.QE("fauna_ecology_sim._step_predator_prey_hour", _qt)
+	return _qr
+
+
+func _step_predator_prey_hour_q103(hour_idx: int) -> int:
 	var events := 0
 	var all_ids := _sorted_int_keys(herds)
 	for pid: int in all_ids:
@@ -1169,6 +1420,13 @@ func _step_predator_prey_hour(hour_idx: int) -> int:
 
 
 func _check_settlement_wolf_raids(hour_idx: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _check_settlement_wolf_raids_q103(hour_idx)
+	ValleyLife.QE("fauna_ecology_sim._check_settlement_wolf_raids", _qt)
+	return _qr
+
+
+func _check_settlement_wolf_raids_q103(hour_idx: int) -> int:
 	var warnings := 0
 	for hid: int in _sorted_int_keys(herds):
 		var h: Dictionary = herds[hid]
@@ -1213,6 +1471,13 @@ func _check_settlement_wolf_raids(hour_idx: int) -> int:
 
 @warning_ignore("integer_division")
 func _step_daily_regeneration(day_idx: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _step_daily_regeneration_q103(day_idx)
+	ValleyLife.QE("fauna_ecology_sim._step_daily_regeneration", _qt)
+	return _qr
+
+
+func _step_daily_regeneration_q103(day_idx: int) -> int:
 	var total_births := 0
 	var all_ids := _sorted_int_keys(herds)
 
@@ -1280,6 +1545,18 @@ func submit_command(
 	args: Dictionary = {},
 	ledger: ItemLedger = null
 ) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = submit_command_q103(player_slot, op, args, ledger)
+	ValleyLife.QE("fauna_ecology_sim.submit_command", _qt)
+	return _qr
+
+
+func submit_command_q103(
+	player_slot: int,
+	op: StringName,
+	args: Dictionary = {},
+	ledger: ItemLedger = null
+) -> Dictionary:
 	var chk := CommandOps.check_args(op, args)
 	if chk != "":
 		return {"ok": false, "error": chk}
@@ -1298,6 +1575,13 @@ func submit_command(
 
 ## 1. `fauna_track_herd` — Records track intel & clean-stalk bonus strictly for `player_slot`.
 func track_herd(player_slot: int, herd_id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = track_herd_q103(player_slot, herd_id)
+	ValleyLife.QE("fauna_ecology_sim.track_herd", _qt)
+	return _qr
+
+
+func track_herd_q103(player_slot: int, herd_id: int) -> Dictionary:
 	if not is_slot_active(player_slot):
 		return {"ok": false, "error": "inactive_player_slot"}
 	if not herds.has(herd_id):
@@ -1340,6 +1624,18 @@ func track_herd(player_slot: int, herd_id: int) -> Dictionary:
 ## 2. `fauna_hunt_harvest` — Hunts/fishes target herd & credits canonical `ItemLedger` drops.
 ## Enforces sustainable floor warning & strictly rejects depleted herds (`herd_depleted`).
 func hunt_harvest(
+	player_slot: int,
+	herd_id: int,
+	take_count: int = 1,
+	ledger: ItemLedger = null
+) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = hunt_harvest_q103(player_slot, herd_id, take_count, ledger)
+	ValleyLife.QE("fauna_ecology_sim.hunt_harvest", _qt)
+	return _qr
+
+
+func hunt_harvest_q103(
 	player_slot: int,
 	herd_id: int,
 	take_count: int = 1,
@@ -1456,6 +1752,18 @@ func cull_predators(
 	cull_count: int = 1,
 	ledger: ItemLedger = null
 ) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cull_predators_q103(player_slot, herd_id, cull_count, ledger)
+	ValleyLife.QE("fauna_ecology_sim.cull_predators", _qt)
+	return _qr
+
+
+func cull_predators_q103(
+	player_slot: int,
+	herd_id: int,
+	cull_count: int = 1,
+	ledger: ItemLedger = null
+) -> Dictionary:
 	if not is_slot_active(player_slot):
 		return {"ok": false, "error": "inactive_player_slot"}
 	if not herds.has(herd_id):
@@ -1551,6 +1859,18 @@ func stock_stream(
 	fry_count: int = 4,
 	ledger: ItemLedger = null
 ) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = stock_stream_q103(player_slot, herd_id, fry_count, ledger)
+	ValleyLife.QE("fauna_ecology_sim.stock_stream", _qt)
+	return _qr
+
+
+func stock_stream_q103(
+	player_slot: int,
+	herd_id: int,
+	fry_count: int = 4,
+	ledger: ItemLedger = null
+) -> Dictionary:
 	if not is_slot_active(player_slot):
 		return {"ok": false, "error": "inactive_player_slot"}
 	if not herds.has(herd_id):
@@ -1618,6 +1938,20 @@ func _credit_ledger_commodity(
 	quality: String,
 	unit_kg: float
 ) -> void:
+	var _qt := ValleyLife.QB()
+	_credit_ledger_commodity_q103(ledger, player_slot, item_id, qty, freshness, quality, unit_kg)
+	ValleyLife.QE("fauna_ecology_sim._credit_ledger_commodity", _qt)
+
+
+func _credit_ledger_commodity_q103(
+	ledger: ItemLedger,
+	player_slot: int,
+	item_id: String,
+	qty: int,
+	freshness: String,
+	quality: String,
+	unit_kg: float
+) -> void:
 	if ledger == null or not ledger.is_slot_active(player_slot) or item_id == "" or qty <= 0:
 		return
 	var ldst: Dictionary = ledger.slot_state(player_slot)
@@ -1641,6 +1975,19 @@ func _credit_ledger_commodity(
 # ==============================================================================
 
 func _make_notice_ctx(
+	player_slot: int,
+	settlement_id: int,
+	importance: float,
+	text: String,
+	player_caused: bool
+) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _make_notice_ctx_q103(player_slot, settlement_id, importance, text, player_caused)
+	ValleyLife.QE("fauna_ecology_sim._make_notice_ctx", _qt)
+	return _qr
+
+
+func _make_notice_ctx_q103(
 	player_slot: int,
 	settlement_id: int,
 	importance: float,
@@ -1672,6 +2019,19 @@ func _surface_notice_slot(
 	text: String,
 	player_caused: bool
 ) -> void:
+	var _qt := ValleyLife.QB()
+	_surface_notice_slot_q103(player_slot, event_kind, settlement_id, importance, text, player_caused)
+	ValleyLife.QE("fauna_ecology_sim._surface_notice_slot", _qt)
+
+
+func _surface_notice_slot_q103(
+	player_slot: int,
+	event_kind: String,
+	settlement_id: int,
+	importance: float,
+	text: String,
+	player_caused: bool
+) -> void:
 	if notice_feed == null or not NoticeFeed.is_valid_slot(player_slot):
 		return
 	if not notice_feed.has_slot(player_slot):
@@ -1686,6 +2046,18 @@ func _surface_notice_all_slots(
 	text: String,
 	player_caused: bool
 ) -> void:
+	var _qt := ValleyLife.QB()
+	_surface_notice_all_slots_q103(event_kind, settlement_id, importance, text, player_caused)
+	ValleyLife.QE("fauna_ecology_sim._surface_notice_all_slots", _qt)
+
+
+func _surface_notice_all_slots_q103(
+	event_kind: String,
+	settlement_id: int,
+	importance: float,
+	text: String,
+	player_caused: bool
+) -> void:
 	if notice_feed == null:
 		return
 	for sl: int in notice_feed.slot_ids():
@@ -1693,6 +2065,12 @@ func _surface_notice_all_slots(
 
 
 func _log_event(kind: String, herd_id: int, payload: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_log_event_q103(kind, herd_id, payload)
+	ValleyLife.QE("fauna_ecology_sim._log_event", _qt)
+
+
+func _log_event_q103(kind: String, herd_id: int, payload: Dictionary) -> void:
 	var row := payload.duplicate(true)
 	row["kind"] = kind
 	row["herd_id"] = herd_id
@@ -1705,6 +2083,13 @@ func _log_event(kind: String, herd_id: int, payload: Dictionary) -> void:
 
 
 func get_summary() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_summary_q103()
+	ValleyLife.QE("fauna_ecology_sim.get_summary", _qt)
+	return _qr
+
+
+func get_summary_q103() -> Dictionary:
 	var total_pop := 0
 	var prey_pop := 0
 	var pred_pop := 0
@@ -1750,11 +2135,25 @@ func get_summary() -> Dictionary:
 # ==============================================================================
 
 func state_hash() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = state_hash_q103()
+	ValleyLife.QE("fauna_ecology_sim.state_hash", _qt)
+	return _qr
+
+
+func state_hash_q103() -> String:
 	return RealmRng.hash_variant(export_state_dict(false))
 
 
 ## Lossless `$i64`-safe state export (ZERO `var_to_bytes`, ZERO `to_dict`/`from_dict`).
 func export_state_dict(include_checksum: bool = true) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = export_state_dict_q103(include_checksum)
+	ValleyLife.QE("fauna_ecology_sim.export_state_dict", _qt)
+	return _qr
+
+
+func export_state_dict_q103(include_checksum: bool = true) -> Dictionary:
 	var herds_out := {}
 	for hid: int in _sorted_int_keys(herds):
 		herds_out[str(hid)] = (herds[hid] as Dictionary).duplicate(true)
@@ -1796,6 +2195,13 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 
 ## Transactional state restore validating format, schema version, checksum, and integer types!
 func import_state_dict(snap: Variant, require_checksum: bool = true) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = import_state_dict_q103(snap, require_checksum)
+	ValleyLife.QE("fauna_ecology_sim.import_state_dict", _qt)
+	return _qr
+
+
+func import_state_dict_q103(snap: Variant, require_checksum: bool = true) -> Dictionary:
 	if not (snap is Dictionary):
 		return {"ok": false, "error": "fauna_snapshot_not_dict"}
 	var d: Dictionary = (snap as Dictionary).duplicate(true)
@@ -1875,6 +2281,13 @@ func import_state_dict(snap: Variant, require_checksum: bool = true) -> Dictiona
 ## Packs this `FaunaEcologySim` (and optional `ItemLedger`) into a canonical `SaveGame` Format-3 `.rlmsav`
 ## binary envelope (`KNOB`, `PSLT`, optional `LDGR`, `GATH` mixed chunk section 255 + per-slot slices, `END_`).
 func pack_format3_envelope(active_slots: Array = [0, 1], ledger: ItemLedger = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pack_format3_envelope_q103(active_slots, ledger)
+	ValleyLife.QE("fauna_ecology_sim.pack_format3_envelope", _qt)
+	return _qr
+
+
+func pack_format3_envelope_q103(active_slots: Array = [0, 1], ledger: ItemLedger = null) -> Dictionary:
 	var slots_clean: Array[int] = []
 	for sv: Variant in active_slots:
 		if is_valid_slot(sv):
@@ -1921,6 +2334,13 @@ func pack_format3_envelope(active_slots: Array = [0, 1], ledger: ItemLedger = nu
 
 ## Unpacks & restores a `FaunaEcologySim` (and optional `ItemLedger`) from a Format-3 `.rlmsav` binary envelope.
 static func unpack_format3_envelope(bytes: PackedByteArray, restore_ledger: ItemLedger = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = unpack_format3_envelope_q103(bytes, restore_ledger)
+	ValleyLife.QE("fauna_ecology_sim.unpack_format3_envelope", _qt)
+	return _qr
+
+
+static func unpack_format3_envelope_q103(bytes: PackedByteArray, restore_ledger: ItemLedger = null) -> Dictionary:
 	var read_res := SaveGame.read_envelope(bytes)
 	if not bool(read_res.get("ok", false)):
 		return {

@@ -19,12 +19,26 @@ var _goal := Vector3.INF
 
 
 static func word(key: String, args: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q41(key, args)
+	ValleyLife.QE("any_sword.word", _qt)
+	return _qr
+
+
+static func word_q41(key: String, args: Dictionary = {}) -> String:
 	return WaysDown.begin_well(String((ThemeData.table(SUB).get("words", {}) as Dictionary).get(key, key)), args)
 
 
 ## Who takes men here, and for what: {realm, realm_name, enemy, enemy_name, war: "war" (the town's own realm fights) | "roll"
 ## (others do)}, {} where war is no habit, none is on, or no wage is paid.
 static func call_of(session: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = call_of_q41(session)
+	ValleyLife.QE("any_sword.call_of", _qt)
+	return _qr
+
+
+static func call_of_q41(session: Object) -> Dictionary:
 	var ch: Variant = session.get(&"chronicle") if session != null else null
 	if not (ch is Object) or not is_instance_valid(ch) or not (ch as Object).has_method(&"get_realms") or ServiceTerms.pay_mult(session) <= 0.0:
 		return {}
@@ -49,10 +63,24 @@ static func call_of(session: Object) -> Dictionary:
 
 
 static func quest_id(c: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = quest_id_q41(c)
+	ValleyLife.QE("any_sword.quest_id", _qt)
+	return _qr
+
+
+static func quest_id_q41(c: Dictionary) -> String:
 	return "%s%d:%d" % [PREFIX, int(c["realm"]), int(c["enemy"])]
 
 
 static func _args(session: Object, c: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _args_q41(session, c)
+	ValleyLife.QE("any_sword._args", _qt)
+	return _qr
+
+
+static func _args_q41(session: Object, c: Dictionary) -> Dictionary:
 	var m := ServiceTerms.pay_mult(session)
 	var t: Array = ServiceTerms.terms_offered()
 	return {"realm": String(c["realm_name"]), "enemy": String(c["enemy_name"]), "wage": ServiceTerms.wage(0, m),
@@ -61,6 +89,13 @@ static func _args(session: Object, c: Dictionary) -> Dictionary:
 
 ## Does `slot` carry a sword for somebody already (or owe for having stopped), or rule here? Then the notice is not for him.
 static func _bound(session: Object, slot: int, c: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _bound_q41(session, slot, c)
+	ValleyLife.QE("any_sword._bound", _qt)
+	return _qr
+
+
+static func _bound_q41(session: Object, slot: int, c: Dictionary) -> bool:
 	if String(ServiceLog.of(session).slot(slot).get("status", "")) != ServiceTerms.NONE:
 		return true
 	var me := OldDeeds.person_of_slot(session.get(&"chronicle"), slot)
@@ -72,6 +107,13 @@ static func _bound(session: Object, slot: int, c: Dictionary) -> bool:
 
 ## The board's row (ValleyQuestBoard.notices).
 static func notices(session: Object, slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = notices_q41(session, slot)
+	ValleyLife.QE("any_sword.notices", _qt)
+	return _qr
+
+
+static func notices_q41(session: Object, slot: int) -> Array:
 	var c := call_of(session)
 	if c.is_empty() or _bound(session, slot, c):
 		return []
@@ -86,6 +128,13 @@ static func notices(session: Object, slot: int) -> Array:
 
 
 static func accept(session: Object, slot: int, qid: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = accept_q41(session, slot, qid)
+	ValleyLife.QE("any_sword.accept", _qt)
+	return _qr
+
+
+static func accept_q41(session: Object, slot: int, qid: String) -> bool:
 	var c := call_of(session)
 	if c.is_empty() or quest_id(c) != qid or _bound(session, slot, c):
 		return false
@@ -102,6 +151,12 @@ static func accept(session: Object, slot: int, qid: String) -> bool:
 # ------------------------------------------------------------------ the frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q41(lv, dt)
+	ValleyLife.QE("any_sword.on_valley_tick", _qt)
+
+
+func on_valley_tick_q41(lv: Node, dt: float) -> void:
 	_poll_t -= dt
 	if _poll_t <= 0.0:
 		_poll_t = POLL_S
@@ -114,6 +169,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 ## An open call in the journal: marked at the serjeant's post while it stands, settled by his name on the roll, gone with
 ## the war.
 func sync(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	sync_q41(lv)
+	ValleyLife.QE("any_sword.sync", _qt)
+
+
+func sync_q41(lv: Node) -> void:
 	var s: Object = lv.get(&"session")
 	var slot := int(lv.get(&"local_slot"))
 	var ql: Variant = s.get(&"quest_log") if s != null else null

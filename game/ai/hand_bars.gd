@@ -56,14 +56,34 @@ static var knocks: Dictionary = {}               # op_lint: static ok, main thre
 # ------------------------------------------------------------------ what stands
 
 static func cell(p: Vector2) -> Vector2i:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2i = cell_q16(p)
+	ValleyLife.QE("hand_bars.cell", _qt)
+	return _qr
+
+
+static func cell_q16(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / C), floori(p.y / C))
 
 
 static func mid(c: Vector2i) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = mid_q16(c)
+	ValleyLife.QE("hand_bars.mid", _qt)
+	return _qr
+
+
+static func mid_q16(c: Vector2i) -> Vector2:
 	return (Vector2(c) + Vector2(0.5, 0.5)) * C
 
 
 static func _count(d: Dictionary, k: Vector2i, by: int) -> void:
+	var _qt := ValleyLife.QB()
+	_count_q16(d, k, by)
+	ValleyLife.QE("hand_bars._count", _qt)
+
+
+static func _count_q16(d: Dictionary, k: Vector2i, by: int) -> void:
 	var n := int(d.get(k, 0)) + by
 	if n <= 0:
 		d.erase(k)
@@ -73,6 +93,12 @@ static func _count(d: Dictionary, k: Vector2i, by: int) -> void:
 
 ## `rows`: [[Rect2 footprint (metres), low: bool]], low: a fence. `lane`: the way through a door bay, or an empty Rect2.
 static func stand(key: String, rows: Array, lane := Rect2()) -> void:
+	var _qt := ValleyLife.QB()
+	stand_q16(key, rows, lane)
+	ValleyLife.QE("hand_bars.stand", _qt)
+
+
+static func stand_q16(key: String, rows: Array, lane := Rect2()) -> void:
 	if _src.has(key):
 		gone(key)
 	_src[key] = {"rows": rows, "lane": lane}
@@ -80,6 +106,12 @@ static func stand(key: String, rows: Array, lane := Rect2()) -> void:
 
 
 static func gone(key: String) -> void:
+	var _qt := ValleyLife.QB()
+	gone_q16(key)
+	ValleyLife.QE("hand_bars.gone", _qt)
+
+
+static func gone_q16(key: String) -> void:
 	if not _src.has(key):
 		return
 	_write(key, -1)
@@ -89,6 +121,12 @@ static func gone(key: String) -> void:
 
 
 static func _remark(k: Vector2i) -> void:
+	var _qt := ValleyLife.QB()
+	_remark_q16(k)
+	ValleyLife.QE("hand_bars._remark", _qt)
+
+
+static func _remark_q16(k: Vector2i) -> void:
 	var m := 0
 	if _solid.has(k):
 		m = M_WALL
@@ -109,17 +147,37 @@ static func _remark(k: Vector2i) -> void:
 
 
 static func has(key: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_q16(key)
+	ValleyLife.QE("hand_bars.has", _qt)
+	return _qr
+
+
+static func has_q16(key: String) -> bool:
 	return _src.has(key)
 
 
 ## The squares whose middles lie within `r` grown by `by`.
 static func _cells(r: Rect2, by: float) -> Rect2i:
+	var _qt := ValleyLife.QB()
+	var _qr: Rect2i = _cells_q16(r, by)
+	ValleyLife.QE("hand_bars._cells", _qt)
+	return _qr
+
+
+static func _cells_q16(r: Rect2, by: float) -> Rect2i:
 	var g := r.grow(by)
 	var a := Vector2i(ceili(g.position.x / C - 0.5), ceili(g.position.y / C - 0.5))
 	return Rect2i(a, Vector2i(ceili(g.end.x / C - 0.5), ceili(g.end.y / C - 0.5)) - a)
 
 
 static func _write(key: String, by: int) -> void:
+	var _qt := ValleyLife.QB()
+	_write_q16(key, by)
+	ValleyLife.QE("hand_bars._write", _qt)
+
+
+static func _write_q16(key: String, by: int) -> void:
 	var s: Dictionary = _src[key]
 	var sects := {}
 	var cells := {}
@@ -161,6 +219,12 @@ static func _write(key: String, by: int) -> void:
 
 
 static func set_shut(key: String, shut: bool) -> void:
+	var _qt := ValleyLife.QB()
+	set_shut_q16(key, shut)
+	ValleyLife.QE("hand_bars.set_shut", _qt)
+
+
+static func set_shut_q16(key: String, shut: bool) -> void:
 	if _shut.has(key) == shut or not _src.has(key):
 		return
 	if shut:
@@ -172,6 +236,12 @@ static func set_shut(key: String, shut: bool) -> void:
 
 ## The lips of pits, ditches and heaps: `cols` square -> bool. Only what changed is given.
 static func set_edges(cols: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	set_edges_q16(cols)
+	ValleyLife.QE("hand_bars.set_edges", _qt)
+
+
+static func set_edges_q16(cols: Dictionary) -> void:
 	var any := false
 	for k: Vector2i in cols:
 		var is_edge: bool = cols[k]
@@ -192,6 +262,12 @@ static func set_edges(cols: Dictionary) -> void:
 
 ## Another world: nothing of the last one stands. `what`: "" all, "earth" the edges alone, else the keys beginning so.
 static func clear(what := "") -> void:
+	var _qt := ValleyLife.QB()
+	clear_q16(what)
+	ValleyLife.QE("hand_bars.clear", _qt)
+
+
+static func clear_q16(what := "") -> void:
 	if what == "" or what == "earth":
 		var off := {}
 		for k: Vector2i in _edge:
@@ -209,12 +285,26 @@ static func clear(what := "") -> void:
 
 
 static func nothing() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = nothing_q16()
+	ValleyLife.QE("hand_bars.nothing", _qt)
+	return _qr
+
+
+static func nothing_q16() -> bool:
 	return _sect.is_empty() or not on
 
 
 # ------------------------------------------------------------------ questions
 
 static func state(k: Vector2i, hands := true) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = state_q16(k, hands)
+	ValleyLife.QE("hand_bars.state", _qt)
+	return _qr
+
+
+static func state_q16(k: Vector2i, hands := true) -> int:
 	var m: int = _mark.get(k, 0)
 	match m:
 		0:
@@ -231,16 +321,37 @@ static func state(k: Vector2i, hands := true) -> int:
 
 
 static func at(p: Vector2, hands := true) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = at_q16(p, hands)
+	ValleyLife.QE("hand_bars.at", _qt)
+	return _qr
+
+
+static func at_q16(p: Vector2, hands := true) -> int:
 	return OPEN if nothing() else state(cell(p), hands)
 
 
 ## Whether nobody could stand there (in a wall, on a fence, on the lip of a pit).
 static func barred(p: Vector2, hands := true) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = barred_q16(p, hands)
+	ValleyLife.QE("hand_bars.barred", _qt)
+	return _qr
+
+
+static func barred_q16(p: Vector2, hands := true) -> bool:
 	return not nothing() and state(cell(p), hands) >= CLIMB
 
 
 ## Whether anything of the kind stands in the eight metres round about: most of the world says no here, at once.
 static func about(p: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = about_q16(p)
+	ValleyLife.QE("hand_bars.about", _qt)
+	return _qr
+
+
+static func about_q16(p: Vector2) -> bool:
 	if nothing():
 		return false
 	var c := cell(p)
@@ -254,6 +365,13 @@ static func about(p: Vector2) -> bool:
 
 ## The part of a-b inside `r` as (t0, t1), or (1, 0) for none.
 static func _clip(r: Rect2, a: Vector2, b: Vector2) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _clip_q16(r, a, b)
+	ValleyLife.QE("hand_bars._clip", _qt)
+	return _qr
+
+
+static func _clip_q16(r: Rect2, a: Vector2, b: Vector2) -> Vector2:
 	var t0 := 0.0
 	var t1 := 1.0
 	var d := b - a
@@ -271,6 +389,13 @@ static func _clip(r: Rect2, a: Vector2, b: Vector2) -> Vector2:
 
 ## The worst square on the line a-b.
 static func _worst(a: Vector2, b: Vector2, hands: bool) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _worst_q16(a, b, hands)
+	ValleyLife.QE("hand_bars._worst", _qt)
+	return _qr
+
+
+static func _worst_q16(a: Vector2, b: Vector2, hands: bool) -> int:
 	var n := maxi(1, ceili(a.distance_to(b) / 0.12))
 	var worst := OPEN
 	var last := Vector2i(1 << 30, 0)
@@ -287,6 +412,13 @@ static func _worst(a: Vector2, b: Vector2, hands: bool) -> int:
 
 ## Whether the straight way from a to b goes through any of it.
 static func crosses(a: Vector2, b: Vector2, hands := true) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = crosses_q16(a, b, hands)
+	ValleyLife.QE("hand_bars.crosses", _qt)
+	return _qr
+
+
+static func crosses_q16(a: Vector2, b: Vector2, hands := true) -> bool:
 	if nothing():
 		return false
 	for cl: Dictionary in _find_clusters():
@@ -298,6 +430,13 @@ static func crosses(a: Vector2, b: Vector2, hands := true) -> bool:
 
 ## `p`, or the nearest place where somebody can stand.
 static func outside(p: Vector2, hands := true) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = outside_q16(p, hands)
+	ValleyLife.QE("hand_bars.outside", _qt)
+	return _qr
+
+
+static func outside_q16(p: Vector2, hands := true) -> Vector2:
 	if nothing() or state(cell(p), hands) < CLIMB:
 		return p
 	var c := cell(p)
@@ -320,11 +459,25 @@ static func outside(p: Vector2, hands := true) -> Vector2:
 
 ## `p` unless it is barred, else `other`: a pace aside is not taken into a wall.
 static func or_else(p: Vector2, other: Vector2) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = or_else_q16(p, other)
+	ValleyLife.QE("hand_bars.or_else", _qt)
+	return _qr
+
+
+static func or_else_q16(p: Vector2, other: Vector2) -> Vector2:
 	return other if barred(p) else p
 
 
 ## In a door bay, the middle of it: nobody brushes along a doorpost. The nearer the leaf the narrower. Elsewhere `p`.
 static func _in_door(p: Vector2, spare := 0.08) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _in_door_q16(p, spare)
+	ValleyLife.QE("hand_bars._in_door", _qt)
+	return _qr
+
+
+static func _in_door_q16(p: Vector2, spare := 0.08) -> Vector2:
 	var key: String = _lane.get(cell(p), "")
 	if key == "":
 		return p
@@ -339,6 +492,13 @@ static func _in_door(p: Vector2, spare := 0.08) -> Vector2:
 ## One step of somebody without a planned way: along a wall, never into it; out of it if one was put round them. A fence
 ## or a pit's side stops them unless `over` (their way leads there) or they are on it already.
 static func slide(a: Vector2, b: Vector2, dt: float, hands := true, over := false) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = slide_q16(a, b, dt, hands, over)
+	ValleyLife.QE("hand_bars.slide", _qt)
+	return _qr
+
+
+static func slide_q16(a: Vector2, b: Vector2, dt: float, hands := true, over := false) -> Vector2:
 	if nothing():
 		return b
 	b = _in_door(b)
@@ -362,6 +522,13 @@ static func slide(a: Vector2, b: Vector2, dt: float, hands := true, over := fals
 ## The height of somebody at `y` whose ground is `ground` now: up and down the side of a pit over a moment, never in the
 ## air for longer.
 static func height(y: float, ground: float, p: Vector2, dt: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = height_q16(y, ground, p, dt)
+	ValleyLife.QE("hand_bars.height", _qt)
+	return _qr
+
+
+static func height_q16(y: float, ground: float, p: Vector2, dt: float) -> float:
 	if absf(ground - y) < 0.3 or absf(ground - y) > 8.0 or not about(p):
 		return ground
 	return move_toward(y, ground, FALL_MPS * dt)
@@ -369,6 +536,12 @@ static func height(y: float, ground: float, p: Vector2, dt: float) -> float:
 
 ## Somebody with hands is at `p` and goes `dir`: the door before them, or in which they stand, is wanted open.
 static func knock(p: Vector2, dir: Vector2) -> void:
+	var _qt := ValleyLife.QB()
+	knock_q16(p, dir)
+	ValleyLife.QE("hand_bars.knock", _qt)
+
+
+static func knock_q16(p: Vector2, dir: Vector2) -> void:
 	if _lane.is_empty():
 		return
 	for q: Vector2 in [p, p + dir * 0.55]:
@@ -379,6 +552,13 @@ static func knock(p: Vector2, dir: Vector2) -> void:
 
 ## Whether whoever stands at `p` has walls on every side and no door: no way leads out of what is built round about.
 static func shut_in(p: Vector2, hands := true) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = shut_in_q16(p, hands)
+	ValleyLife.QE("hand_bars.shut_in", _qt)
+	return _qr
+
+
+static func shut_in_q16(p: Vector2, hands := true) -> bool:
 	if not about(p):
 		return false
 	for cl: Dictionary in _find_clusters():
@@ -403,6 +583,13 @@ static func shut_in(p: Vector2, hands := true) -> bool:
 
 ## The clusters: touching sectors with something in them. One whose sectors did not change keeps its grids.
 static func _find_clusters() -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = _find_clusters_q16()
+	ValleyLife.QE("hand_bars._find_clusters", _qt)
+	return _qr
+
+
+static func _find_clusters_q16() -> Array[Dictionary]:
 	if _clusters_v == version:
 		return _clusters
 	_clusters_v = version
@@ -448,6 +635,12 @@ static func _find_clusters() -> Array[Dictionary]:
 
 ## The grids of a cluster brought in line with the sectors that changed.
 static func _patch(grids: Dictionary, sects: Array[Vector2i]) -> void:
+	var _qt := ValleyLife.QB()
+	_patch_q16(grids, sects)
+	ValleyLife.QE("hand_bars._patch", _qt)
+
+
+static func _patch_q16(grids: Dictionary, sects: Array[Vector2i]) -> void:
 	for key: String in grids.keys():
 		var row: Dictionary = grids[key]
 		if row["whole"]:
@@ -470,6 +663,12 @@ static func _patch(grids: Dictionary, sects: Array[Vector2i]) -> void:
 
 
 static func _enter(g: AStarGrid2D, k: Vector2i, hands: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_enter_q16(g, k, hands)
+	ValleyLife.QE("hand_bars._enter", _qt)
+
+
+static func _enter_q16(g: AStarGrid2D, k: Vector2i, hands: bool) -> void:
 	match state(k, hands):
 		WALL:
 			g.set_point_solid(k)
@@ -481,6 +680,12 @@ static func _enter(g: AStarGrid2D, k: Vector2i, hands: bool) -> void:
 
 ## The grids walkers with hands need, made before they are asked for (a journey's load).
 static func warm() -> void:
+	var _qt := ValleyLife.QB()
+	warm_q16()
+	ValleyLife.QE("hand_bars.warm", _qt)
+
+
+static func warm_q16() -> void:
 	if nothing():
 		return
 	for cl: Dictionary in _find_clusters():
@@ -490,6 +695,13 @@ static func warm() -> void:
 
 
 static func _grid(cl: Dictionary, window: Rect2i, hands: bool) -> AStarGrid2D:
+	var _qt := ValleyLife.QB()
+	var _qr: AStarGrid2D = _grid_q16(cl, window, hands)
+	ValleyLife.QE("hand_bars._grid", _qt)
+	return _qr
+
+
+static func _grid_q16(cl: Dictionary, window: Rect2i, hands: bool) -> AStarGrid2D:
 	var key := "%s|%s|%d|%d" % [window, hands, 0 if hands else _doors_v, WalkRound._version]
 	var grids: Dictionary = cl["grids"]
 	if grids.has(key):
@@ -562,6 +774,13 @@ static func _grid(cl: Dictionary, window: Rect2i, hands: bool) -> AStarGrid2D:
 
 
 static func _free_near(g: AStarGrid2D, k: Vector2i) -> Vector2i:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2i = _free_near_q16(g, k)
+	ValleyLife.QE("hand_bars._free_near", _qt)
+	return _qr
+
+
+static func _free_near_q16(g: AStarGrid2D, k: Vector2i) -> Vector2i:
 	if g.is_in_boundsv(k) and not g.is_point_solid(k) and g.get_point_weight_scale(k) < COST_CLIMB:
 		return k
 	for r in range(1, 25):
@@ -583,6 +802,13 @@ static func _free_near(g: AStarGrid2D, k: Vector2i) -> Vector2i:
 ## The way from `a` to `b` (both in or on the border of the cluster), the last point first asked for; [points, short]:
 ## short when there is no way there, and it ends as near as one can come.
 static func _way(cl: Dictionary, a: Vector2, b: Vector2, hands: bool) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _way_q16(cl, a, b, hands)
+	ValleyLife.QE("hand_bars._way", _qt)
+	return _qr
+
+
+static func _way_q16(cl: Dictionary, a: Vector2, b: Vector2, hands: bool) -> Array:
 	var t0 := Time.get_ticks_usec()
 	var r: Rect2i = cl["r"]
 	if r.size.x > SPAN_MAX or r.size.y > SPAN_MAX:
@@ -643,6 +869,13 @@ static func _way(cl: Dictionary, a: Vector2, b: Vector2, hands: bool) -> Array:
 ## A way through a door bay goes straight through the middle of it, from before the wall to behind it: a walker's corners
 ## are rounded (PathWalk), and one that lay in the opening would be cut through the doorpost.
 static func _through_doors(way: PackedVector2Array, from: Vector2) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = _through_doors_q16(way, from)
+	ValleyLife.QE("hand_bars._through_doors", _qt)
+	return _qr
+
+
+static func _through_doors_q16(way: PackedVector2Array, from: Vector2) -> PackedVector2Array:
 	var out := way
 	for key: String in _src:
 		var l: Rect2 = (_src[key] as Dictionary)["lane"]
@@ -675,6 +908,13 @@ static func _through_doors(way: PackedVector2Array, from: Vector2) -> PackedVect
 
 ## The squares of a way as its corners: a straight line wherever none of it is worse than what it leaves out.
 static func _pull(ids: Array[Vector2i], hands: bool, g: AStarGrid2D) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = _pull_q16(ids, hands, g)
+	ValleyLife.QE("hand_bars._pull", _qt)
+	return _qr
+
+
+static func _pull_q16(ids: Array[Vector2i], hands: bool, g: AStarGrid2D) -> PackedVector2Array:
 	var turn: Array[Vector2i] = [ids[0]]
 	var worst: Array[int] = [state(ids[0], hands)]       # of the squares since the turn before
 	var w := OPEN
@@ -700,6 +940,13 @@ static func _pull(ids: Array[Vector2i], hands: bool, g: AStarGrid2D) -> PackedVe
 
 
 static func _sees(g: AStarGrid2D, a: Vector2i, b: Vector2i, most: int, hands: bool) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _sees_q16(g, a, b, most, hands)
+	ValleyLife.QE("hand_bars._sees", _qt)
+	return _qr
+
+
+static func _sees_q16(g: AStarGrid2D, a: Vector2i, b: Vector2i, most: int, hands: bool) -> bool:
 	var pa := mid(a)
 	var pb := mid(b)
 	var n := maxi(1, ceili(pa.distance_to(pb) / 0.12))
@@ -716,12 +963,26 @@ static func _sees(g: AStarGrid2D, a: Vector2i, b: Vector2i, most: int, hands: bo
 ## Whether somebody on his way may look for it anew just now: a wall that goes up in a busy place is not thought about by
 ## everybody in one frame.
 static func may_ask() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = may_ask_q16()
+	ValleyLife.QE("hand_bars.may_ask", _qt)
+	return _qr
+
+
+static func may_ask_q16() -> bool:
 	return Time.get_ticks_usec() - _ask_end > _ask_us * 3
 
 
 ## `path` from `from`, bent round what hands put in its way. `marks`, when given, is filled with the index in the answer
 ## at which each point of `path` is reached. Where there is no way the answer ends as near as one can come.
 static func bend(path: PackedVector2Array, from: Vector2, hands := true, marks: Array[int] = []) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = bend_q16(path, from, hands, marks)
+	ValleyLife.QE("hand_bars.bend", _qt)
+	return _qr
+
+
+static func bend_q16(path: PackedVector2Array, from: Vector2, hands := true, marks: Array[int] = []) -> PackedVector2Array:
 	if nothing() or path.is_empty():
 		return path
 	var hit := false

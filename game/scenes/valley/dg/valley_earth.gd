@@ -62,6 +62,13 @@ var _way := Vector3.INF
 
 
 static func of(p_host: Node) -> ValleyEarth:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyEarth = of_q51(p_host)
+	ValleyLife.QE("valley_earth.of", _qt)
+	return _qr
+
+
+static func of_q51(p_host: Node) -> ValleyEarth:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleyEarth:
 		return n as ValleyEarth
@@ -73,18 +80,45 @@ static func of(p_host: Node) -> ValleyEarth:
 
 
 static func data() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = data_q51()
+	ValleyLife.QE("valley_earth.data", _qt)
+	return _qr
+
+
+static func data_q51() -> Dictionary:
 	return AiData.load_doc("earth")
 
 
 static func word(key: String, args: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q51(key, args)
+	ValleyLife.QE("valley_earth.word", _qt)
+	return _qr
+
+
+static func word_q51(key: String, args: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((data().get("words", {}) as Dictionary).get(key, "")), args)
 
 
 static func limit(key: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = limit_q51(key)
+	ValleyLife.QE("valley_earth.limit", _qt)
+	return _qr
+
+
+static func limit_q51(key: String) -> float:
 	return float((data().get("limits", {}) as Dictionary).get(key, 0.0))
 
 
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
+	var _qt := ValleyLife.QB()
+	build_q51(p_world, p_visuals)
+	ValleyLife.QE("valley_earth.build", _qt)
+
+
+func build_q51(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
 	clear()
 	world = p_world
 	visuals = p_visuals
@@ -131,6 +165,12 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 
 
 func clear() -> void:
+	var _qt := ValleyLife.QB()
+	clear_q51()
+	ValleyLife.QE("valley_earth.clear", _qt)
+
+
+func clear_q51() -> void:
 	_wait()
 	_steps.clear()
 	_opening = {}
@@ -166,23 +206,50 @@ func clear() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q51()
+	ValleyLife.QE("valley_earth._exit_tree", _qt)
+
+
+func _exit_tree_q51() -> void:
 	_wait()
 	if HandBars.edge_owner == get_instance_id():
 		HandBars.clear("earth")
 
 
 func capture_shared() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = capture_shared_q51()
+	ValleyLife.QE("valley_earth.capture_shared", _qt)
+	return _qr
+
+
+func capture_shared_q51() -> Dictionary:
 	return ledger.to_dict() if ledger.count > 0 else {}
 
 
 ## A slot whose hands are not here (another player's) keeps what was last known of them.
 func capture_slot(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = capture_slot_q51(slot)
+	ValleyLife.QE("valley_earth.capture_slot", _qt)
+	return _qr
+
+
+func capture_slot_q51(slot: int) -> Dictionary:
 	if hands.has(slot):
 		return (hands[slot] as ValleyEarthHand).capture()
 	return ValleyEarthSave.take_slot(_session(), slot) if planted != &"no_other_hands" else {}
 
 
 func hand(slot: int) -> ValleyEarthHand:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyEarthHand = hand_q51(slot)
+	ValleyLife.QE("valley_earth.hand", _qt)
+	return _qr
+
+
+func hand_q51(slot: int) -> ValleyEarthHand:
 	return hands.get(slot) as ValleyEarthHand
 
 
@@ -191,6 +258,13 @@ func hand(slot: int) -> ValleyEarthHand:
 ## Every row of the data's `lodes` in its place: the steepest open slope near its landmark, its sheets running along the
 ## hill and down into it, so the stripe shows from below. The same world gives the same place.
 func _find_lodes() -> Array[EarthLode]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[EarthLode] = _find_lodes_q51()
+	ValleyLife.QE("valley_earth._find_lodes", _qt)
+	return _qr
+
+
+func _find_lodes_q51() -> Array[EarthLode]:
 	var out: Array[EarthLode] = []
 	for row: Dictionary in data().get("lodes", []):
 		var near: Variant = world.landscape.landmarks.get(String(row["near"])) if world.landscape != null else null
@@ -227,6 +301,13 @@ func _find_lodes() -> Array[EarthLode]:
 
 ## Open ground for three metres round, no road, water, house or story near.
 func _lode_room(p: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _lode_room_q51(p)
+	ValleyLife.QE("valley_earth._lode_room", _qt)
+	return _qr
+
+
+func _lode_room_q51(p: Vector2) -> bool:
 	if not VLB.WORLD_BOUNDS.grow(-12.0).has_point(p) or p.length() < limit("town_r") + 6.0 \
 			or world.road_edge_at(p.x, p.y) < 4.0 or world.river_edge_at(p.x, p.y) < 4.0:
 		return false
@@ -244,6 +325,12 @@ func _lode_room(p: Vector2) -> bool:
 ## The plots a lode shows in are opened when somebody comes within sight of it: their bare stone is drawn by its cells.
 ## Not before, and behind other work (`_idle`): a world that has just been entered has its country to load.
 func _want_outcrops() -> void:
+	var _qt := ValleyLife.QB()
+	_want_outcrops_q51()
+	ValleyLife.QE("valley_earth._want_outcrops", _qt)
+
+
+func _want_outcrops_q51() -> void:
 	var a: Variant = host.get("player_actor") if host != null else null
 	if not (a is Node3D) or not is_instance_valid(a):
 		return
@@ -259,6 +346,13 @@ func _want_outcrops() -> void:
 
 
 func _has_outcrop(p: Vector2i) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _has_outcrop_q51(p)
+	ValleyLife.QE("valley_earth._has_outcrop", _qt)
+	return _qr
+
+
+func _has_outcrop_q51(p: Vector2i) -> bool:
 	for z in range(p.y * 32, p.y * 32 + 32):
 		for x in range(p.x * 32, p.x * 32 + 32):
 			if ledger.outcrop.has(Vector2i(x, z)):
@@ -267,6 +361,13 @@ func _has_outcrop(p: Vector2i) -> bool:
 
 
 func lode(id: String) -> EarthLode:
+	var _qt := ValleyLife.QB()
+	var _qr: EarthLode = lode_q51(id)
+	ValleyLife.QE("valley_earth.lode", _qt)
+	return _qr
+
+
+func lode_q51(id: String) -> EarthLode:
 	for l: EarthLode in lodes:
 		if l.id == id:
 			return l
@@ -275,6 +376,13 @@ func lode(id: String) -> EarthLode:
 
 ## How much of a lode is gone (0..1), against what such a body holds by its measures.
 func worked(l: EarthLode) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = worked_q51(l)
+	ValleyLife.QE("valley_earth.worked", _qt)
+	return _qr
+
+
+func worked_q51(l: EarthLode) -> float:
 	var n := 0
 	for p: Vector2i in l.plots():
 		var pl: Dictionary = ledger.plots.get(p, {})
@@ -286,6 +394,13 @@ func worked(l: EarthLode) -> float:
 
 ## The bare seam within reach of a man standing at `pos`: {"lode", "at"}, or {}.
 func seam_at(pos: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = seam_at_q51(pos)
+	ValleyLife.QE("valley_earth.seam_at", _qt)
+	return _qr
+
+
+func seam_at_q51(pos: Vector3) -> Dictionary:
 	var here := EarthLedger.cell_of(pos)
 	if here == _seam_key:
 		return _seam
@@ -306,10 +421,24 @@ func seam_at(pos: Vector3) -> Dictionary:
 
 
 func prompt_for(t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prompt_for_q51(t)
+	ValleyLife.QE("valley_earth.prompt_for", _qt)
+	return _qr
+
+
+func prompt_for_q51(t: Dictionary) -> String:
 	return word("way_out_prompt" if t.has("to") else "seam_prompt")
 
 
 func interact(slot: int, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = interact_q51(slot, t)
+	ValleyLife.QE("valley_earth.interact", _qt)
+	return _qr
+
+
+func interact_q51(slot: int, t: Dictionary) -> bool:
 	if t.has("to"):
 		climb_out(slot, t["to"])
 	elif hands.has(slot) and lode(String(t.get("seam", ""))) != null:
@@ -321,6 +450,13 @@ func interact(slot: int, t: Dictionary) -> bool:
 
 ## What the foreman says of the ore when he is asked: both places, and it is written down in the journal.
 func tell_ore(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = tell_ore_q51(slot)
+	ValleyLife.QE("valley_earth.tell_ore", _qt)
+	return _qr
+
+
+func tell_ore_q51(slot: int) -> String:
 	var s := _session()
 	if s != null and s.surfaces != null and s.surfaces.has_player(slot):
 		s.surfaces.submit(slot, &"add_journal", {"kind": "deed", "title": word("ore_journal"), "body": word("ore_told_short")})
@@ -332,6 +468,13 @@ func tell_ore(slot: int) -> String:
 
 ## Down where he cannot climb out by himself: hands and feet will do it (interact). And the stone of a seam, to look at.
 func interact_candidates(pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q51(pos)
+	ValleyLife.QE("valley_earth.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q51(pos: Vector3) -> Array:
 	if world == null:
 		return []
 	if world.natural_y_at(pos.x, pos.z) - pos.y < 1.0 or not dug_at(pos):
@@ -350,6 +493,12 @@ func interact_candidates(pos: Vector3) -> Array:
 
 
 func climb_out(slot: int, to: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	climb_out_q51(slot, to)
+	ValleyLife.QE("valley_earth.climb_out", _qt)
+
+
+func climb_out_q51(slot: int, to: Vector3) -> void:
 	var a: Variant = host.get("player_actor")
 	if a is RigActor:
 		(a as RigActor).global_position = to + Vector3(0.0, 0.1, 0.0)
@@ -359,42 +508,98 @@ func climb_out(slot: int, to: Vector3) -> void:
 
 
 func _session() -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q51()
+	ValleyLife.QE("valley_earth._session", _qt)
+	return _qr
+
+
+func _session_q51() -> ValleySession:
 	var s: Variant = host.get("session") if host != null else null
 	return s as ValleySession if s is ValleySession else null
 
 
 func _seed() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _seed_q51()
+	ValleyLife.QE("valley_earth._seed", _qt)
+	return _qr
+
+
+func _seed_q51() -> int:
 	return int(world.landscape.seed_val) if world.landscape != null else 1
 
 
 # ------------------------------------------------------------------ questions
 
 func solid(c: Vector3i) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = solid_q51(c)
+	ValleyLife.QE("valley_earth.solid", _qt)
+	return _qr
+
+
+func solid_q51(c: Vector3i) -> bool:
 	return ledger.solid(c)
 
 
 func material(c: Vector3i) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = material_q51(c)
+	ValleyLife.QE("valley_earth.material", _qt)
+	return _qr
+
+
+func material_q51(c: Vector3i) -> int:
 	return ledger.material(c)
 
 
 ## The ground's height where a hand has changed it; NAN where it is nature's still. Any thread may ask.
 func changed_y(x: float, z: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = changed_y_q51(x, z)
+	ValleyLife.QE("valley_earth.changed_y", _qt)
+	return _qr
+
+
+func changed_y_q51(x: float, z: float) -> float:
 	var t: int = ledger.changed_top(floori(x * 4.0), floori(z * 4.0))
 	return float(t) * EarthLedger.CELL if t > EarthLedger.NONE else NAN
 
 
 func ground_y(x: float, z: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = ground_y_q51(x, z)
+	ValleyLife.QE("valley_earth.ground_y", _qt)
+	return _qr
+
+
+func ground_y_q51(x: float, z: float) -> float:
 	var y := changed_y(x, z)
 	return y if not is_nan(y) else world.natural_y_at(x, z)
 
 
 func dug_depth(x: float, z: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = dug_depth_q51(x, z)
+	ValleyLife.QE("valley_earth.dug_depth", _qt)
+	return _qr
+
+
+func dug_depth_q51(x: float, z: float) -> float:
 	var y := changed_y(x, z)
 	return maxf(float(ledger.base_top(floori(x * 4.0), floori(z * 4.0))) * EarthLedger.CELL - y, 0.0) if not is_nan(y) else 0.0
 
 
 ## Is `p` in ground that hands have opened: below nature's top, in a cell that is gone?
 func dug_at(p: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = dug_at_q51(p)
+	ValleyLife.QE("valley_earth.dug_at", _qt)
+	return _qr
+
+
+func dug_at_q51(p: Vector3) -> bool:
 	for up: float in [0.1, 0.9]:
 		var c := EarthLedger.cell_of(p + Vector3(0.0, up, 0.0))
 		if ledger.plots.has(EarthLedger.plot_of(c.x, c.z)) and not ledger.solid(c):
@@ -404,6 +609,13 @@ func dug_at(p: Vector3) -> bool:
 
 ## True when nothing round `p` still waits to be opened (an arrival is held until then).
 func ready_at(p: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = ready_at_q51(p)
+	ValleyLife.QE("valley_earth.ready_at", _qt)
+	return _qr
+
+
+func ready_at_q51(p: Vector3) -> bool:
 	var pl := EarthLedger.plot_of(floori(p.x * 4.0), floori(p.z * 4.0))
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
@@ -413,15 +625,35 @@ func ready_at(p: Vector3) -> bool:
 
 
 func add_guard(id: StringName, fn: Callable) -> void:
+	var _qt := ValleyLife.QB()
+	add_guard_q51(id, fn)
+	ValleyLife.QE("valley_earth.add_guard", _qt)
+
+
+func add_guard_q51(id: StringName, fn: Callable) -> void:
 	guards[id] = fn
 
 
 static func _no(key: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _no_q51(key)
+	ValleyLife.QE("valley_earth._no", _qt)
+	return _qr
+
+
+static func _no_q51(key: String) -> Dictionary:
 	return {"ok": false, "reason": word(key), "key": key, "deed": &""}
 
 
 ## May this cell be taken away? {ok, reason, key, deed, who}: ok with a deed is possible, and a crime.
 func may_dig(slot: int, c: Vector3i) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = may_dig_q51(slot, c)
+	ValleyLife.QE("valley_earth.may_dig", _qt)
+	return _qr
+
+
+func may_dig_q51(slot: int, c: Vector3i) -> Dictionary:
 	if world == null:
 		return _no("not_ready")
 	var p := EarthLedger.centre(c)
@@ -472,6 +704,13 @@ func may_dig(slot: int, c: Vector3i) -> Dictionary:
 ## How deep the country can be opened: its far ground (RegionPager.far_ground_arrays) lies under every page, nowhere higher
 ## than FAR_SINK below the lowest ground of each 8 m square (RegionPager.far_corner), and must not show in a pit.
 func _country_floor(p: Vector2i) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _country_floor_q51(p)
+	ValleyLife.QE("valley_earth._country_floor", _qt)
+	return _qr
+
+
+func _country_floor_q51(p: Vector2i) -> float:
 	if not _floors.has(p):
 		var hr := world.height_range_at((float(p.x) + 0.5) * EarthLedger.PLOT_M, (float(p.y) + 0.5) * EarthLedger.PLOT_M, 4.0, 4.0)
 		_floors[p] = ceilf((hr.x - RegionPager.FAR_SINK) / EarthLedger.CELL) * EarthLedger.CELL
@@ -480,6 +719,13 @@ func _country_floor(p: Vector2i) -> float:
 
 ## Something that is not ground (a wall, a trunk, a fence, a prop) stands on or beside this cell.
 func _stands_on(p: Vector3, bt: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _stands_on_q51(p, bt)
+	ValleyLife.QE("valley_earth._stands_on", _qt)
+	return _qr
+
+
+func _stands_on_q51(p: Vector3, bt: int) -> bool:
 	if not is_inside_tree():
 		return false
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -496,12 +742,26 @@ func _stands_on(p: Vector3, bt: int) -> bool:
 
 
 static func _is_ground(o: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_ground_q51(o)
+	ValleyLife.QE("valley_earth._is_ground", _qt)
+	return _qr
+
+
+static func _is_ground_q51(o: Node) -> bool:
 	var nm := String(o.name)
 	return o.has_meta(&"earth") or nm == "ValleyTerrainCollision" or nm.begins_with("Ground_")
 
 
 ## A man standing at `a` can walk, climb a step of `rise` cells and drop, through dug or open ground, to `b`.
 func open_between(a: Vector3, b: Vector3, rise := 4, cells_max := 6000) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = open_between_q51(a, b, rise, cells_max)
+	ValleyLife.QE("valley_earth.open_between", _qt)
+	return _qr
+
+
+func open_between_q51(a: Vector3, b: Vector3, rise := 4, cells_max := 6000) -> bool:
 	var goal := EarthLedger.cell_of(b)
 	var start := _foot(EarthLedger.cell_of(a + Vector3(0, 0.05, 0)))
 	var seen := {start: true}
@@ -528,6 +788,13 @@ func open_between(a: Vector3, b: Vector3, rise := 4, cells_max := 6000) -> bool:
 
 
 func _foot(c: Vector3i) -> Vector3i:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3i = _foot_q51(c)
+	ValleyLife.QE("valley_earth._foot", _qt)
+	return _qr
+
+
+func _foot_q51(c: Vector3i) -> Vector3i:
 	var k := 0
 	while k < 60 and not solid(c + Vector3i.DOWN):
 		c.y -= 1
@@ -536,6 +803,13 @@ func _foot(c: Vector3i) -> Vector3i:
 
 
 func _room(c: Vector3i) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _room_q51(c)
+	ValleyLife.QE("valley_earth._room", _qt)
+	return _qr
+
+
+func _room_q51(c: Vector3i) -> bool:
 	for y in 6:                             # 1.5 m: bent under a low roof
 		if solid(c + Vector3i(0, y, 0)):
 			return false
@@ -544,6 +818,13 @@ func _room(c: Vector3i) -> bool:
 
 ## Where the nearest open ground is that a man at `p` could be helped up to; `p` itself when he can walk out.
 func way_out(p: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = way_out_q51(p)
+	ValleyLife.QE("valley_earth.way_out", _qt)
+	return _qr
+
+
+func way_out_q51(p: Vector3) -> Vector3:
 	if dug_depth(p.x, p.z) < 0.6 and not is_nan(p.y) and p.y > ground_y(p.x, p.z) - 0.5:
 		return p
 	var best := Vector3.INF
@@ -564,6 +845,13 @@ func way_out(p: Vector3) -> Vector3:
 
 ## Takes cells away. {ok, dug: {name: n}, reason, deed}. All or nothing is not promised: what may be dug is dug.
 func dig(slot: int, cells: Array[Vector3i], _tool: StringName = &"") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = dig_q51(slot, cells, _tool)
+	ValleyLife.QE("valley_earth.dig", _qt)
+	return _qr
+
+
+func dig_q51(slot: int, cells: Array[Vector3i], _tool: StringName = &"") -> Dictionary:
 	var dug := {}
 	var gone: Array[Vector3i] = []
 	var reason := ""
@@ -589,6 +877,13 @@ func dig(slot: int, cells: Array[Vector3i], _tool: StringName = &"") -> Dictiona
 
 
 func set_block(slot: int, c: Vector3i, mat: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = set_block_q51(slot, c, mat)
+	ValleyLife.QE("valley_earth.set_block", _qt)
+	return _qr
+
+
+func set_block_q51(slot: int, c: Vector3i, mat: int) -> Dictionary:
 	if ledger.solid(c):
 		return {"ok": false, "reason": ""}
 	var held := false                       # a block needs something to stand on or lean against
@@ -610,6 +905,13 @@ func set_block(slot: int, c: Vector3i, mat: int) -> Dictionary:
 
 
 func _somebody_in(c: Vector3i) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _somebody_in_q51(c)
+	ValleyLife.QE("valley_earth._somebody_in", _qt)
+	return _qr
+
+
+func _somebody_in_q51(c: Vector3i) -> bool:
 	if not is_inside_tree():
 		return false
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -625,6 +927,12 @@ func _somebody_in(c: Vector3i) -> bool:
 
 
 func _note_lip(c: Vector2i) -> void:
+	var _qt := ValleyLife.QB()
+	_note_lip_q51(c)
+	ValleyLife.QE("valley_earth._note_lip", _qt)
+
+
+func _note_lip_q51(c: Vector2i) -> void:
 	for d: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 		_lips[c + d] = true
 
@@ -632,6 +940,12 @@ func _note_lip(c: Vector2i) -> void:
 ## Whoever walks without physics hears where the ground falls away now (HandBars): the squares either side of a step of
 ## EDGE_CELLS or more that a hand has made. A little at a time while a ditch is dug; all of it when `budget_us` < 0.
 func _tell_walkers(budget_us: int) -> void:
+	var _qt := ValleyLife.QB()
+	_tell_walkers_q51(budget_us)
+	ValleyLife.QE("valley_earth._tell_walkers", _qt)
+
+
+func _tell_walkers_q51(budget_us: int) -> void:
 	if _lips.is_empty() or planted == &"no_lips":
 		return
 	var till := Time.get_ticks_usec() + budget_us
@@ -657,6 +971,12 @@ func _tell_walkers(budget_us: int) -> void:
 
 ## The plots a cell's change shows in: its own, and any whose edge it is near.
 func _touch(c: Vector3i) -> void:
+	var _qt := ValleyLife.QB()
+	_touch_q51(c)
+	ValleyLife.QE("valley_earth._touch", _qt)
+
+
+func _touch_q51(c: Vector3i) -> void:
 	var col := Vector2i(c.x, c.z)
 	_note_lip(col)
 	if visuals and not _told_bare.has(col) and ledger.altered(col.x, col.y):
@@ -671,6 +991,13 @@ func _touch(c: Vector3i) -> void:
 
 
 static func _plots_round(c: Vector3i) -> Array[Vector2i]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Vector2i] = _plots_round_q51(c)
+	ValleyLife.QE("valley_earth._plots_round", _qt)
+	return _qr
+
+
+static func _plots_round_q51(c: Vector3i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for dz: int in [-RIM, RIM]:
 		for dx: int in [-RIM, RIM]:
@@ -682,6 +1009,13 @@ static func _plots_round(c: Vector3i) -> Array[Vector2i]:
 
 ## Every plot that must be open for the ground as it is now.
 func _needed() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _needed_q51()
+	ValleyLife.QE("valley_earth._needed", _qt)
+	return _qr
+
+
+func _needed_q51() -> Dictionary:
 	var out := {}
 	for p: Vector2i in ledger.plots:
 		for k: int in ledger.plots[p]:
@@ -692,6 +1026,12 @@ func _needed() -> Dictionary:
 
 ## Opens the plots round a place a tool is held at, before the first stroke: nothing changes to the eye.
 func warm(c: Vector3i) -> void:
+	var _qt := ValleyLife.QB()
+	warm_q51(c)
+	ValleyLife.QE("valley_earth.warm", _qt)
+
+
+func warm_q51(c: Vector3i) -> void:
 	for p: Vector2i in _plots_round(c):
 		_idle.erase(p)
 		if not _open.has(p):
@@ -701,6 +1041,12 @@ func warm(c: Vector3i) -> void:
 # ------------------------------------------------------------------ the work behind it
 
 func _process(_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q51(_dt)
+	ValleyLife.QE("valley_earth._process", _qt)
+
+
+func _process_q51(_dt: float) -> void:
 	if world == null or not is_instance_valid(world):
 		return
 	_tell_walkers(LIPS_US)
@@ -717,6 +1063,12 @@ func _process(_dt: float) -> void:
 
 ## Runs until nothing is left to do (loading, tests).
 func settle() -> void:
+	var _qt := ValleyLife.QB()
+	settle_q51()
+	ValleyLife.QE("valley_earth.settle", _qt)
+
+
+func settle_q51() -> void:
 	var guard := 0
 	while guard < 4096:
 		guard += 1
@@ -729,11 +1081,25 @@ func settle() -> void:
 
 
 func busy() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = busy_q51()
+	ValleyLife.QE("valley_earth.busy", _qt)
+	return _qr
+
+
+func busy_q51() -> bool:
 	return _task >= 0 or not _steps.is_empty() or not _dirty.is_empty() or _want.keys().any(_can_open)
 
 
 ## Puts a finished job in place, step after step, for `us` microseconds at most (one step at least). True while some are left.
 func _run_steps(us: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _run_steps_q51(us)
+	ValleyLife.QE("valley_earth._run_steps", _qt)
+	return _qr
+
+
+func _run_steps_q51(us: int) -> bool:
 	if _steps.is_empty():
 		return false
 	var t0 := Time.get_ticks_usec()
@@ -762,11 +1128,23 @@ func _run_steps(us: int) -> bool:
 
 ## The longest each kind of step has held the main thread (us).
 func _note(kind: String, us: int) -> void:
+	var _qt := ValleyLife.QB()
+	_note_q51(kind, us)
+	ValleyLife.QE("valley_earth._note", _qt)
+
+
+func _note_q51(kind: String, us: int) -> void:
 	var by: Dictionary = stats["by"]
 	by[kind] = maxi(int(by.get(kind, 0)), us)
 
 
 func _wait() -> void:
+	var _qt := ValleyLife.QB()
+	_wait_q51()
+	ValleyLife.QE("valley_earth._wait", _qt)
+
+
+func _wait_q51() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
@@ -774,6 +1152,13 @@ func _wait() -> void:
 
 ## A plot can be opened where its ground is built and its floor is live.
 func _can_open(p: Vector2i) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _can_open_q51(p)
+	ValleyLife.QE("valley_earth._can_open", _qt)
+	return _qr
+
+
+func _can_open_q51(p: Vector2i) -> bool:
 	var x := (float(p.x) + 0.5) * EarthLedger.PLOT_M
 	var z := (float(p.y) + 0.5) * EarthLedger.PLOT_M
 	if VLB.WORLD_BOUNDS.has_point(Vector2(x, z)):
@@ -786,15 +1171,35 @@ func _can_open(p: Vector2i) -> bool:
 
 
 static func _block_of(p: Vector2i) -> Vector2i:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2i = _block_of_q51(p)
+	ValleyLife.QE("valley_earth._block_of", _qt)
+	return _qr
+
+
+static func _block_of_q51(p: Vector2i) -> Vector2i:
 	return Vector2i(p.x >> 4, p.y >> 4)     # 128 m
 
 
 static func _tile_of(p: Vector2i) -> Vector2i:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2i = _tile_of_q51(p)
+	ValleyLife.QE("valley_earth._tile_of", _qt)
+	return _qr
+
+
+static func _tile_of_q51(p: Vector2i) -> Vector2i:
 	return Vector2i(p.x >> 3, p.y >> 3)     # 64 m
 
 
 ## A block of the country that came back since its plots were opened stands whole again: open them anew.
 func _look_for_new_ground() -> void:
+	var _qt := ValleyLife.QB()
+	_look_for_new_ground_q51()
+	ValleyLife.QE("valley_earth._look_for_new_ground", _qt)
+
+
+func _look_for_new_ground_q51() -> void:
 	if _shown.size() < lodes.size() and Engine.get_process_frames() % 20 == 0:
 		_want_outcrops()
 	if world.region == null or Engine.get_process_frames() % 20 != 0:
@@ -816,6 +1221,12 @@ func _look_for_new_ground() -> void:
 
 
 func _drop(p: Vector2i) -> void:
+	var _qt := ValleyLife.QB()
+	_drop_q51(p)
+	ValleyLife.QE("valley_earth._drop", _qt)
+
+
+func _drop_q51(p: Vector2i) -> void:
 	var n: Dictionary = _nodes.get(p, {})
 	if n.has("body") and is_instance_valid(n["body"]):
 		(n["body"] as Node).queue_free()
@@ -826,6 +1237,13 @@ func _drop(p: Vector2i) -> void:
 
 
 func _start() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _start_q51()
+	ValleyLife.QE("valley_earth._start", _qt)
+	return _qr
+
+
+func _start_q51() -> bool:
 	if _task >= 0:
 		return true
 	if _want.is_empty() and _dirty.is_empty():
@@ -837,6 +1255,13 @@ func _start() -> bool:
 
 
 func _start_job() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _start_job_q51()
+	ValleyLife.QE("valley_earth._start_job", _qt)
+	return _qr
+
+
+func _start_job_q51() -> bool:
 	var opens: Array[Vector2i] = []
 	var tile := Vector2i(1 << 20, 0)
 	for p: Vector2i in _want:
@@ -910,6 +1335,12 @@ func _start_job() -> bool:
 
 ## Worker: everything in `job` is this task's own.
 static func _work(job: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_work_q51(job)
+	ValleyLife.QE("valley_earth._work", _qt)
+
+
+static func _work_q51(job: Dictionary) -> void:
 	var t0: int = Time.get_ticks_usec()
 	var plots: Array[Vector2i] = job["plots"]
 	var snaps: Array[EarthSnap] = job["snaps"]
@@ -960,6 +1391,13 @@ static func _work(job: Dictionary) -> void:
 
 
 static func _mesh(a: Array, mat: Material) -> ArrayMesh:
+	var _qt := ValleyLife.QB()
+	var _qr: ArrayMesh = _mesh_q51(a, mat)
+	ValleyLife.QE("valley_earth._mesh", _qt)
+	return _qr
+
+
+static func _mesh_q51(a: Array, mat: Material) -> ArrayMesh:
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var m := ArrayMesh.new()
 	if not v.is_empty():
@@ -971,6 +1409,12 @@ static func _mesh(a: Array, mat: Material) -> ArrayMesh:
 ## Main thread: a finished job becomes steps. A plot's own floor stands before the height map under it sinks, and where a
 ## plot is only meshed anew its shape is changed in one step, so there is never a frame without a floor.
 func _swap() -> void:
+	var _qt := ValleyLife.QB()
+	_swap_q51()
+	ValleyLife.QE("valley_earth._swap", _qt)
+
+
+func _swap_q51() -> void:
 	if _job.is_empty() or not is_instance_valid(world):
 		return
 	var job := _job
@@ -994,6 +1438,12 @@ func _swap() -> void:
 
 
 func _put_plot(p: Vector2i, row: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_put_plot_q51(p, row)
+	ValleyLife.QE("valley_earth._put_plot", _qt)
+
+
+func _put_plot_q51(p: Vector2i, row: Array) -> void:
 	var n: Dictionary = _nodes.get(p, {})
 	if n.is_empty():
 		var body := StaticBody3D.new()
@@ -1018,6 +1468,12 @@ func _put_plot(p: Vector2i, row: Array) -> void:
 ## One part of a plot's floor and walls (two metres square). Making a shape is the main thread's (the physics server builds
 ## its tree there), and it costs by the triangle: a stroke changes one part or two, never the plot.
 func _put_floor(p: Vector2i, part: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_put_floor_q51(p, part)
+	ValleyLife.QE("valley_earth._put_floor", _qt)
+
+
+func _put_floor_q51(p: Vector2i, part: Array) -> void:
 	var n: Dictionary = _nodes[p]
 	var shapes: Dictionary = n["shapes"]
 	var cs: CollisionShape3D = shapes.get(part[0])
@@ -1040,6 +1496,12 @@ func _put_floor(p: Vector2i, part: Array) -> void:
 
 ## The plots of a finished opening are live: strokes in them mesh them anew.
 func _done(job: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_done_q51(job)
+	ValleyLife.QE("valley_earth._done", _qt)
+
+
+func _done_q51(job: Dictionary) -> void:
 	var plots: Array[Vector2i] = job["plots"]
 	_tiles[job["tile"]] = job["arrays"]
 	for p: Vector2i in plots:
@@ -1054,6 +1516,12 @@ func _done(job: Dictionary) -> void:
 
 ## No blade of grass over a hole or on bare stone: the carpets hear of the columns that are new since they were last told.
 func _clear_plants() -> void:
+	var _qt := ValleyLife.QB()
+	_clear_plants_q51()
+	ValleyLife.QE("valley_earth._clear_plants", _qt)
+
+
+func _clear_plants_q51() -> void:
 	if not visuals or (_fresh.is_empty() and _told_bare.size() >= ledger.outcrop.size()):
 		return
 	if _told_bare.is_empty():
@@ -1070,6 +1538,13 @@ func _clear_plants() -> void:
 
 
 func _ground_body(x: float, z: float) -> StaticBody3D:
+	var _qt := ValleyLife.QB()
+	var _qr: StaticBody3D = _ground_body_q51(x, z)
+	ValleyLife.QE("valley_earth._ground_body", _qt)
+	return _qr
+
+
+func _ground_body_q51(x: float, z: float) -> StaticBody3D:
 	if VLB.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		return world._col_root.get_node_or_null("ValleyTerrainCollision") as StaticBody3D if is_instance_valid(world._col_root) else null
 	var b: Object = world.region.block_at(x, z) if world.region != null else null
@@ -1082,6 +1557,13 @@ func _ground_body(x: float, z: float) -> StaticBody3D:
 ## The pieces of the height map the plots lie on, for the worker to sink: [shape node, its first heights, its first node in
 ## the world, width, depth, the open plots in it]. A piece keeps its first heights, so it is always sunk afresh.
 func _pieces(plots: Array[Vector2i]) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _pieces_q51(plots)
+	ValleyLife.QE("valley_earth._pieces", _qt)
+	return _qr
+
+
+func _pieces_q51(plots: Array[Vector2i]) -> Array:
 	var done := {}
 	var out: Array = []
 	for p: Vector2i in plots:
@@ -1112,6 +1594,13 @@ func _pieces(plots: Array[Vector2i]) -> Array:
 
 ## The pieces of a ground body and where each lies: [[shape node, rect], ...], read once a body (Belorgard's has 128).
 func _map_of(body: StaticBody3D) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _map_of_q51(body)
+	ValleyLife.QE("valley_earth._map_of", _qt)
+	return _qr
+
+
+func _map_of_q51(body: StaticBody3D) -> Array:
 	if body.has_meta(&"earth_map"):
 		return body.get_meta(&"earth_map")
 	var out: Array = []
@@ -1128,6 +1617,12 @@ func _map_of(body: StaticBody3D) -> Array:
 
 
 func _put_sunk(sk: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_put_sunk_q51(sk)
+	ValleyLife.QE("valley_earth._put_sunk", _qt)
+
+
+func _put_sunk_q51(sk: Array) -> void:
 	if is_instance_valid(sk[0]) and (sk[0] as CollisionShape3D).shape is HeightMapShape3D:      # else its block went away meanwhile
 		((sk[0] as CollisionShape3D).shape as HeightMapShape3D).map_data = sk[1]
 
@@ -1135,6 +1630,13 @@ func _put_sunk(sk: Array) -> void:
 # ------------------------------------------------------------------ the terrain's own meshes
 
 func _material(tile: Vector2i) -> Material:
+	var _qt := ValleyLife.QB()
+	var _qr: Material = _material_q51(tile)
+	ValleyLife.QE("valley_earth._material", _qt)
+	return _qr
+
+
+func _material_q51(tile: Vector2i) -> Material:
 	var c := (Vector2(tile) + Vector2(0.5, 0.5)) * 64.0
 	if not VLB.WORLD_BOUNDS.has_point(c) and world.region != null and is_instance_valid(world.region._page_mat):
 		return world.region._page_mat
@@ -1145,6 +1647,13 @@ func _material(tile: Vector2i) -> Material:
 ## block's other tiles that its one mesh draws, "key"}. A tile with relief is a mesh of its own in Belorgard; the rest
 ## are four to a block.
 func _terrain_nodes(tile: Vector2i, f: VoxelTerrainField, t: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _terrain_nodes_q51(tile, f, t)
+	ValleyLife.QE("valley_earth._terrain_nodes", _qt)
+	return _qr
+
+
+func _terrain_nodes_q51(tile: Vector2i, f: VoxelTerrainField, t: int) -> Dictionary:
 	var ti := t % F.TILES
 	var tj := t / F.TILES
 	var out := {"root": null, "tile": null, "block": null, "others": PackedInt32Array(), "name": "Tile_%d_%d" % [ti, tj]}
@@ -1175,6 +1684,12 @@ func _terrain_nodes(tile: Vector2i, f: VoxelTerrainField, t: int) -> Dictionary:
 
 
 func _show_cut(job: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_show_cut_q51(job)
+	ValleyLife.QE("valley_earth._show_cut", _qt)
+
+
+func _show_cut_q51(job: Dictionary) -> void:
 	var tn: Dictionary = job["nodes"]
 	if not is_instance_valid(tn["root"]):      # the block went away while the job ran (it is opened anew when it is back)
 		return

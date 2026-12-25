@@ -20,6 +20,12 @@ const SEASONS: Array[String] = ["spring", "summer", "autumn", "winter"]
 
 ## Gives every camp in `list` its `rounds`: [{pos: Vector3, seasons: [..]}], the first the one it was planned on. Pure of the design.
 static func plan(world_seed: int, t: WildCountry.CountryTerrain, wc: WildCountry, list: Array) -> void:
+	var _qt := ValleyLife.QB()
+	plan_q114(world_seed, t, wc, list)
+	ValleyLife.QE("camp_rounds.plan", _qt)
+
+
+static func plan_q114(world_seed: int, t: WildCountry.CountryTerrain, wc: WildCountry, list: Array) -> void:
 	for r: Dictionary in list:
 		if String(r["poi"]) != KIND or r.has("rounds"):
 			continue
@@ -28,6 +34,13 @@ static func plan(world_seed: int, t: WildCountry.CountryTerrain, wc: WildCountry
 
 
 static func _given(rows: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _given_q114(rows)
+	ValleyLife.QE("camp_rounds._given", _qt)
+	return _qr
+
+
+static func _given_q114(rows: Array) -> Array:
 	var out: Array = []
 	for g: Dictionary in rows:
 		var p: Variant = g["pos"]
@@ -44,6 +57,13 @@ static func _given(rows: Array) -> Array:
 
 
 static func _find(world_seed: int, t: WildCountry.CountryTerrain, wc: WildCountry, list: Array, r: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _find_q114(world_seed, t, wc, list, r)
+	ValleyLife.QE("camp_rounds._find", _qt)
+	return _qr
+
+
+static func _find_q114(world_seed: int, t: WildCountry.CountryTerrain, wc: WildCountry, list: Array, r: Dictionary) -> Array:
 	var home: Vector3 = r["pos"]
 	var key := RealmRng.hash_string(String(r["id"])) & 0x7FFFFFFF
 	var good: Array = []                                  # [pos, how high it stands over the land round it, metres to water]
@@ -78,6 +98,13 @@ static func _find(world_seed: int, t: WildCountry.CountryTerrain, wc: WildCountr
 
 
 static func _best(good: Array, away: Array, worth: Callable) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _best_q114(good, away, worth)
+	ValleyLife.QE("camp_rounds._best", _qt)
+	return _qr
+
+
+static func _best_q114(good: Array, away: Array, worth: Callable) -> Vector3:
 	var best := Vector3.INF
 	var top := -INF
 	for g: Array in good:
@@ -93,6 +120,13 @@ static func _best(good: Array, away: Array, worth: Callable) -> Vector3:
 
 ## Every ground of every camp as if a camp stood on each: the woods keep off them all.
 static func all_grounds(list: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = all_grounds_q114(list)
+	ValleyLife.QE("camp_rounds.all_grounds", _qt)
+	return _qr
+
+
+static func all_grounds_q114(list: Array) -> Array:
 	var out: Array = list.duplicate()
 	for r: Dictionary in list:
 		var rs: Array = r.get("rounds", [])
@@ -105,11 +139,25 @@ static func all_grounds(list: Array) -> Array:
 
 
 static func ground_id(camp: String, i: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = ground_id_q114(camp, i)
+	ValleyLife.QE("camp_rounds.ground_id", _qt)
+	return _qr
+
+
+static func ground_id_q114(camp: String, i: int) -> String:
 	return "%s:ground:%d" % [camp, i]
 
 
 ## Which of its grounds a camp stands on in `season` (0 when none is for it).
 static func at_in(r: Dictionary, season: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = at_in_q114(r, season)
+	ValleyLife.QE("camp_rounds.at_in", _qt)
+	return _qr
+
+
+static func at_in_q114(r: Dictionary, season: String) -> int:
 	var rs: Array = r.get("rounds", [])
 	for i in rs.size():
 		if season in (rs[i]["seasons"] as Array):
@@ -119,6 +167,13 @@ static func at_in(r: Dictionary, season: String) -> int:
 
 ## The country's rows as they lie in `season`: each camp where it stands, under its own id, and its other grounds as what is left of it.
 static func as_of(list: Array, season: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = as_of_q114(list, season)
+	ValleyLife.QE("camp_rounds.as_of", _qt)
+	return _qr
+
+
+static func as_of_q114(list: Array, season: String) -> Array:
 	var out: Array = []
 	for r: Dictionary in list:
 		var rs: Array = r.get("rounds", [])
@@ -145,11 +200,25 @@ static func as_of(list: Array, season: String) -> Array:
 # ------------------------------------------------------------------ what is said of it
 
 static func words() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = words_q114()
+	ValleyLife.QE("camp_rounds.words", _qt)
+	return _qr
+
+
+static func words_q114() -> Dictionary:
 	return PoiSky.data().get("camp", {})
 
 
 ## North, north-east and so on, from `a` to `b`, and how far in words.
 static func way(a: Vector3, b: Vector3, dirs: Array) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = way_q114(a, b, dirs)
+	ValleyLife.QE("camp_rounds.way", _qt)
+	return _qr
+
+
+static func way_q114(a: Vector3, b: Vector3, dirs: Array) -> Dictionary:
 	var v := Vector2(b.x - a.x, b.z - a.z)
 	var i := posmod(roundi(atan2(v.x, -v.y) / (TAU / 8.0)), 8)
 	return {"dir": String(dirs[i]) if dirs.size() == 8 else "", "dist": int(roundf(v.length() / 50.0) * 50.0)}
@@ -157,11 +226,25 @@ static func way(a: Vector3, b: Vector3, dirs: Array) -> Dictionary:
 
 ## What the tracks at an old ground say: where the camp stands now.
 static func tracks(old: Dictionary, camp: Dictionary, dirs: Array) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = tracks_q114(old, camp, dirs)
+	ValleyLife.QE("camp_rounds.tracks", _qt)
+	return _qr
+
+
+static func tracks_q114(old: Dictionary, camp: Dictionary, dirs: Array) -> String:
 	return String(words()["tracks"]).format(way(old["pos"], camp["pos"], dirs))
 
 
 ## What they answer in the camp who is asked for news: where they go next, and when.
 static func next(camp: Dictionary, season: String, dirs: Array) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = next_q114(camp, season, dirs)
+	ValleyLife.QE("camp_rounds.next", _qt)
+	return _qr
+
+
+static func next_q114(camp: Dictionary, season: String, dirs: Array) -> String:
 	var rs: Array = camp.get("rounds", [])
 	var here := at_in(camp, season)
 	for n in range(1, 4):
@@ -176,4 +259,11 @@ static func next(camp: Dictionary, season: String, dirs: Array) -> String:
 
 ## What a traveller on the road says of the nearest camp to `from`, for whoever has seen one and does not know that it moved.
 static func heard(from: Vector3, camp: Dictionary, dirs: Array) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = heard_q114(from, camp, dirs)
+	ValleyLife.QE("camp_rounds.heard", _qt)
+	return _qr
+
+
+static func heard_q114(from: Vector3, camp: Dictionary, dirs: Array) -> String:
 	return String(words()["heard"]).format(way(from, camp["pos"], dirs))

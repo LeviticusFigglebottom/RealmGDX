@@ -43,11 +43,24 @@ var _time := {}
 
 
 static func load_rules() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = load_rules_q105()
+	ValleyLife.QE("region_fauna.load_rules", _qt)
+	return _qr
+
+
+static func load_rules_q105() -> Dictionary:
 	var raw: Variant = DataRoot.load_json(DATA_REL)
 	return raw as Dictionary if raw is Dictionary else {}
 
 
 func setup(p_design: RegionDesign, p_look: RegionBiomeLook, p_seed: int, p_rules: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q105(p_design, p_look, p_seed, p_rules)
+	ValleyLife.QE("region_fauna.setup", _qt)
+
+
+func setup_q105(p_design: RegionDesign, p_look: RegionBiomeLook, p_seed: int, p_rules: Dictionary = {}) -> void:
 	design = p_design
 	look = p_look
 	seed_val = p_seed
@@ -75,6 +88,13 @@ func setup(p_design: RegionDesign, p_look: RegionBiomeLook, p_seed: int, p_rules
 
 ## "day", "dusk" or "night" at an hour (0..24) of the valley clock.
 func phase_at(hour: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = phase_at_q105(hour)
+	ValleyLife.QE("region_fauna.phase_at", _qt)
+	return _qr
+
+
+func phase_at_q105(hour: float) -> String:
 	var h := fposmod(hour, 24.0)
 	for w: Variant in (_time.get("dusk", []) as Array):
 		var span := w as Array
@@ -87,6 +107,13 @@ func phase_at(hour: float) -> String:
 
 ## The share of a class's groups shown in a weather state (WeatherClimateSim.WEATHER_STATES names).
 func weather_share(cls: String, weather: String, kind := "") -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = weather_share_q105(cls, weather, kind)
+	ValleyLife.QE("region_fauna.weather_share", _qt)
+	return _qr
+
+
+func weather_share_q105(cls: String, weather: String, kind := "") -> float:
 	var wt: Dictionary = rules.get("weather", {}) as Dictionary
 	var share := float((wt.get(cls, {}) as Dictionary).get(weather, 1.0))
 	if kind != "" and bool((kinds.get(kind, {}) as Dictionary).get("wind", false)):
@@ -96,6 +123,13 @@ func weather_share(cls: String, weather: String, kind := "") -> float:
 
 ## Whether a group shows at this phase and weather.
 func group_shows(g: Dictionary, phase: String, weather: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = group_shows_q105(g, phase, weather)
+	ValleyLife.QE("region_fauna.group_shows", _qt)
+	return _qr
+
+
+func group_shows_q105(g: Dictionary, phase: String, weather: String) -> bool:
 	if not (g["phases"] as Array).has(phase):
 		return false
 	return float(g["u"]) < weather_share(String(g["cls"]), weather, String(g["kind"]))
@@ -105,6 +139,13 @@ func group_shows(g: Dictionary, phase: String, weather: String) -> bool:
 
 ## The kinds a point can hold: {"ground": {kind: weight}, "flock": {...}, "motes": {...}, "density": d}.
 func mix_at(p: Vector2) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = mix_at_q105(p)
+	ValleyLife.QE("region_fauna.mix_at", _qt)
+	return _qr
+
+
+func mix_at_q105(p: Vector2) -> Dictionary:
 	var out := {"ground": {}, "flock": {}, "motes": {}, "density": 0.0}
 	if not is_instance_valid(look):
 		return out
@@ -141,6 +182,13 @@ func mix_at(p: Vector2) -> Dictionary:
 ## Region on, the existing WildlifeHerds asks whether one of its species belongs at a point of the country (data
 ## `wildlife`: its species -> the kinds that stand for it). An unlisted species is always allowed.
 func wildlife_allows(species: String, p: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = wildlife_allows_q105(species, p)
+	ValleyLife.QE("region_fauna.wildlife_allows", _qt)
+	return _qr
+
+
+func wildlife_allows_q105(species: String, p: Vector2) -> bool:
 	var wl: Dictionary = rules.get("wildlife", {}) as Dictionary
 	if not wl.has(species):
 		return true
@@ -157,6 +205,13 @@ func wildlife_allows(species: String, p: Vector2) -> bool:
 ## Whether a ground animal may stand at `p` (see the header). `sites` narrows the site list (cell_plan passes the
 ## sites near its cell); null = every site.
 func place_ok(p: Vector2, sites: Variant = null) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = place_ok_q105(p, sites)
+	ValleyLife.QE("region_fauna.place_ok", _qt)
+	return _qr
+
+
+func place_ok_q105(p: Vector2, sites: Variant = null) -> bool:
 	if not _area.has_point(p) or _bel.has_point(p):
 		return false
 	for hm: Array in _hamlets:
@@ -189,6 +244,13 @@ func place_ok(p: Vector2, sites: Variant = null) -> bool:
 
 ## A bird or a mote anchor: inside the valley, out of Belorgard and hamlets, not over a site.
 func air_ok(p: Vector2, sites: Variant = null) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = air_ok_q105(p, sites)
+	ValleyLife.QE("region_fauna.air_ok", _qt)
+	return _qr
+
+
+func air_ok_q105(p: Vector2, sites: Variant = null) -> bool:
 	if not _area.has_point(p) or _bel.has_point(p):
 		return false
 	for hm: Array in _hamlets:
@@ -202,6 +264,13 @@ func air_ok(p: Vector2, sites: Variant = null) -> bool:
 
 
 func _sites_near(r: Rect2) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _sites_near_q105(r)
+	ValleyLife.QE("region_fauna._sites_near", _qt)
+	return _qr
+
+
+func _sites_near_q105(r: Rect2) -> Array:
 	var out: Array = []
 	var g := r.grow(float(_keep.get("site_m", 6.0)) + 2.0)
 	for st: Dictionary in design.sites:
@@ -220,20 +289,48 @@ func _sites_near(r: Rect2) -> Array:
 # ------------------------------------------------------------------ cells
 
 func cell_at(x: float, z: float) -> Vector2i:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2i = cell_at_q105(x, z)
+	ValleyLife.QE("region_fauna.cell_at", _qt)
+	return _qr
+
+
+func cell_at_q105(x: float, z: float) -> Vector2i:
 	return Vector2i(floori(x / cell_m), floori(z / cell_m))
 
 
 static func cell_key(c: Vector2i) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = cell_key_q105(c)
+	ValleyLife.QE("region_fauna.cell_key", _qt)
+	return _qr
+
+
+static func cell_key_q105(c: Vector2i) -> int:
 	return ((c.x + 4096) << 13) | (c.y + 4096)
 
 
 func cell_centre(c: Vector2i) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = cell_centre_q105(c)
+	ValleyLife.QE("region_fauna.cell_centre", _qt)
+	return _qr
+
+
+func cell_centre_q105(c: Vector2i) -> Vector2:
 	return Vector2((float(c.x) + 0.5) * cell_m, (float(c.y) + 0.5) * cell_m)
 
 
 ## Every group of a cell: [{id, cls, kind, phases, c, y, u, dir, m: [member]}]. Pure in (seed, cell).
 ## A ground member: {p: Vector2, yaw, s, ph}; a bird: {ph, r, alt, s, sp, lat}; a mote: {o: Vector2, alt, ph, s, col}.
 func cell_plan(c: Vector2i) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = cell_plan_q105(c)
+	ValleyLife.QE("region_fauna.cell_plan", _qt)
+	return _qr
+
+
+func cell_plan_q105(c: Vector2i) -> Array:
 	var out: Array = []
 	var key := cell_key(c)
 	var ent := FAUNA_ENT | key
@@ -279,6 +376,13 @@ func cell_plan(c: Vector2i) -> Array:
 
 
 func _group(cls: String, ci: int, kind: String, rect: Rect2, ent: int, key: int, near: Array) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _group_q105(cls, ci, kind, rect, ent, key, near)
+	ValleyLife.QE("region_fauna._group", _qt)
+	return _qr
+
+
+func _group_q105(cls: String, ci: int, kind: String, rect: Rect2, ent: int, key: int, near: Array) -> Dictionary:
 	var kd: Dictionary = kinds[kind]
 	var kk := ci * 64 + 8 + int(_kind_keys.get(kind, 0)) * 4096
 	var cur := RealmRng.Cursor.new(seed_val, ent, STREAM, kk)
@@ -334,6 +438,13 @@ func _group(cls: String, ci: int, kind: String, rect: Rect2, ent: int, key: int,
 ## its widest ring (one value); a crossing flock's highest ground across its lane every FLOOR_STEP_M along its path
 ## (the view's path is 2 x the class's draw_m long, centred on the flock's centre).
 func sky_floor(c: Vector2, mem: Array, cross: bool, dir: float) -> PackedFloat32Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedFloat32Array = sky_floor_q105(c, mem, cross, dir)
+	ValleyLife.QE("region_fauna.sky_floor", _qt)
+	return _qr
+
+
+func sky_floor_q105(c: Vector2, mem: Array, cross: bool, dir: float) -> PackedFloat32Array:
 	var rmax := 0.0
 	for m: Dictionary in mem:
 		rmax = maxf(rmax, float(m["r"]))
@@ -356,6 +467,12 @@ func sky_floor(c: Vector2, mem: Array, cross: bool, dir: float) -> PackedFloat32
 
 ## Carrion birds over the battlefields and nests of the design (data `carrion`), filed under the cell of each place.
 func _plan_carrion() -> void:
+	var _qt := ValleyLife.QB()
+	_plan_carrion_q105()
+	ValleyLife.QE("region_fauna._plan_carrion", _qt)
+
+
+func _plan_carrion_q105() -> void:
 	var cr: Dictionary = rules.get("carrion", {}) as Dictionary
 	var want: Array = cr.get("sites", []) as Array
 	var kind := String(cr.get("kind", ""))
@@ -388,6 +505,13 @@ func _plan_carrion() -> void:
 
 ## A digest of the plans of the cells in `r` (tests): kinds, members and places, rounded to the centimetre.
 func digest(r: Rect2) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = digest_q105(r)
+	ValleyLife.QE("region_fauna.digest", _qt)
+	return _qr
+
+
+func digest_q105(r: Rect2) -> String:
 	var parts: PackedStringArray = []
 	var c0 := cell_at(r.position.x, r.position.y)
 	var c1 := cell_at(r.end.x, r.end.y)

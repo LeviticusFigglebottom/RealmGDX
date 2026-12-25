@@ -69,6 +69,13 @@ var _card: InteractionCardPresenter = null
 
 
 static func of(lv: Node) -> ValleySkillBookLife:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySkillBookLife = of_q65(lv)
+	ValleyLife.QE("valley_skill_book_life.of", _qt)
+	return _qr
+
+
+static func of_q65(lv: Node) -> ValleySkillBookLife:
 	var life: Variant = ValleyLife.of(lv) if lv != null else null
 	if life == null:
 		return null
@@ -77,19 +84,47 @@ static func of(lv: Node) -> ValleySkillBookLife:
 
 
 static func _session(lv: Node) -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q65(lv)
+	ValleyLife.QE("valley_skill_book_life._session", _qt)
+	return _qr
+
+
+static func _session_q65(lv: Node) -> ValleySession:
 	return lv.get(&"session") as ValleySession if lv != null else null
 
 
 static func _ws(lv: Node) -> WeaponSkills:
+	var _qt := ValleyLife.QB()
+	var _qr: WeaponSkills = _ws_q65(lv)
+	ValleyLife.QE("valley_skill_book_life._ws", _qt)
+	return _qr
+
+
+static func _ws_q65(lv: Node) -> WeaponSkills:
 	var s := _session(lv)
 	return s.progression.weapon_skills if s != null and s.progression != null else null
 
 
 func book() -> SkillBook:
+	var _qt := ValleyLife.QB()
+	var _qr: SkillBook = book_q65()
+	ValleyLife.QE("valley_skill_book_life.book", _qt)
+	return _qr
+
+
+func book_q65() -> SkillBook:
 	return _book
 
 
 func slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = slot_q65()
+	ValleyLife.QE("valley_skill_book_life.slot", _qt)
+	return _qr
+
+
+func slot_q65() -> int:
 	return _slot
 
 
@@ -97,6 +132,13 @@ func slot() -> int:
 
 ## Binds (again) when the session's book or weapon model changed (a load swaps them). Returns the book.
 func ensure(lv: Node) -> SkillBook:
+	var _qt := ValleyLife.QB()
+	var _qr: SkillBook = ensure_q65(lv)
+	ValleyLife.QE("valley_skill_book_life.ensure", _qt)
+	return _qr
+
+
+func ensure_q65(lv: Node) -> SkillBook:
 	_lv = lv
 	var s := _session(lv)
 	if s == null:
@@ -135,6 +177,12 @@ func ensure(lv: Node) -> SkillBook:
 
 
 func _bind_hooks(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_bind_hooks_q65(lv)
+	ValleyLife.QE("valley_skill_book_life._bind_hooks", _qt)
+
+
+func _bind_hooks_q65(lv: Node) -> void:
 	for old: Object in hooks:
 		if old.has_method(&"unbind"):
 			old.call(&"unbind")
@@ -153,6 +201,13 @@ func _bind_hooks(lv: Node) -> void:
 
 ## A hook module by its attribute id ("might" ... "lore"), or null.
 func hook(attr_id: String) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = hook_q65(attr_id)
+	ValleyLife.QE("valley_skill_book_life.hook", _qt)
+	return _qr
+
+
+func hook_q65(attr_id: String) -> Object:
 	for h: Object in hooks:
 		if String(h.get(&"ATTRIBUTE")) == attr_id:
 			return h
@@ -166,6 +221,12 @@ const CRAFT_OF_ANYBODY := 40      # ItemLedger.join_player
 ## Seeds the slot once: the creator's attributes and skills, any levels an older save holds, then a focus point in
 ## each of the three strongest skills. Choices for tiers those levels open are left to the player (by the fire).
 func seed_start(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	seed_start_q65(lv)
+	ValleyLife.QE("valley_skill_book_life.seed_start", _qt)
+
+
+func seed_start_q65(lv: Node) -> void:
 	var s := _session(lv)
 	var b := _book
 	var opts := {"attrs": {}, "levels": {}, "focus": {}}
@@ -232,6 +293,13 @@ func seed_start(lv: Node) -> void:
 
 ## A take-over's archetype: the first word of rules `takeover_roles` ([[word, archetype], ...]) found in their journey.
 static func takeover_archetype(b: SkillBook, text: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = takeover_archetype_q65(b, text)
+	ValleyLife.QE("valley_skill_book_life.takeover_archetype", _qt)
+	return _qr
+
+
+static func takeover_archetype_q65(b: SkillBook, text: String) -> String:
 	for row_v: Variant in b.rules.get("takeover_roles", []):
 		var row: Array = row_v
 		if text.contains(String(row[0])):
@@ -242,6 +310,12 @@ static func takeover_archetype(b: SkillBook, text: String) -> String:
 # ------------------------------------------------------------------ (b) learning by doing
 
 func _on_weapon_use(player_slot: int, family: String, result: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_weapon_use_q65(player_slot, family, result)
+	ValleyLife.QE("valley_skill_book_life._on_weapon_use", _qt)
+
+
+func _on_weapon_use_q65(player_slot: int, family: String, result: Dictionary) -> void:
 	if _book == null or player_slot != _slot:
 		return
 	var src := "weapon_hit:" + family
@@ -255,6 +329,13 @@ func _on_weapon_use(player_slot: int, family: String, result: Dictionary) -> voi
 
 ## The weapon in hand's tree keys folded into WeaponSkills' felt numbers, bounded by WeaponSkills.FELT_CAPS.
 static func weapon_felt(b: SkillBook, player_slot: int, mods: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = weapon_felt_q65(b, player_slot, mods)
+	ValleyLife.QE("valley_skill_book_life.weapon_felt", _qt)
+	return _qr
+
+
+static func weapon_felt_q65(b: SkillBook, player_slot: int, mods: Dictionary) -> Dictionary:
 	if b == null or mods.is_empty():
 		return mods
 	var fam := String(mods.get("family", ""))
@@ -274,18 +355,45 @@ static func weapon_felt(b: SkillBook, player_slot: int, mods: Dictionary) -> Dic
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(_lv: Node, _pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q65(_lv, _pos, _fwd)
+	ValleyLife.QE("valley_skill_book_life.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q65(_lv: Node, _pos: Vector3, _fwd: Vector3) -> Array:
 	return []
 
 
 func interact_prompt(_lv: Node, _t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q65(_lv, _t)
+	ValleyLife.QE("valley_skill_book_life.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q65(_lv: Node, _t: Dictionary) -> String:
 	return ""
 
 
 func use_interact_target(_lv: Node, _t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q65(_lv, _t)
+	ValleyLife.QE("valley_skill_book_life.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q65(_lv: Node, _t: Dictionary) -> bool:
 	return false
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q65(lv, dt)
+	ValleyLife.QE("valley_skill_book_life.on_valley_tick", _qt)
+
+
+func on_valley_tick_q65(lv: Node, dt: float) -> void:
 	_clock += dt
 	_since_toast += dt
 	_acc += dt
@@ -303,11 +411,24 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 # ------------------------------------------------------------------ (d) the world tells you, once and quietly
 
 func _skill_word(skill_id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _skill_word_q65(skill_id)
+	ValleyLife.QE("valley_skill_book_life._skill_word", _qt)
+	return _qr
+
+
+func _skill_word_q65(skill_id: String) -> String:
 	var w := _book.word("skills", skill_id, "work")
 	return w if w != "" else _book.word("skills", skill_id).to_lower()
 
 
 func _on_rose(player_slot: int, skill_id: String, lvl: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_rose_q65(player_slot, skill_id, lvl)
+	ValleyLife.QE("valley_skill_book_life._on_rose", _qt)
+
+
+func _on_rose_q65(player_slot: int, skill_id: String, lvl: int) -> void:
 	if player_slot != _slot:
 		return
 	if (lvl == 1 or lvl % LEVEL_TELL_EVERY == 0) and lvl % _book.tier_step() != 0:
@@ -319,11 +440,23 @@ func _on_rose(player_slot: int, skill_id: String, lvl: int) -> void:
 
 
 func _on_tier(player_slot: int, skill_id: String, tier: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_tier_q65(player_slot, skill_id, tier)
+	ValleyLife.QE("valley_skill_book_life._on_tier", _qt)
+
+
+func _on_tier_q65(player_slot: int, skill_id: String, tier: int) -> void:
 	if player_slot == _slot:
 		_queue_toast(skill_id, "tier", _book.line("tier") % [_skill_word(skill_id), tier * _book.tier_step()])
 
 
 func _on_points(player_slot: int, kind: String, count: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_points_q65(player_slot, kind, count)
+	ValleyLife.QE("valley_skill_book_life._on_points", _qt)
+
+
+func _on_points_q65(player_slot: int, kind: String, count: int) -> void:
 	if player_slot != _slot or count <= 0:
 		return
 	var what := ScreenWords.w("valley.skill_book_life.focus", {"count": count}) if kind == "focus" else ScreenWords.w("valley.skill_book_life.attribute", {"count": count})
@@ -331,12 +464,24 @@ func _on_points(player_slot: int, kind: String, count: int) -> void:
 
 
 func _on_chosen(player_slot: int, _skill_id: String, _tier: int, perk_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_chosen_q65(player_slot, _skill_id, _tier, perk_id)
+	ValleyLife.QE("valley_skill_book_life._on_chosen", _qt)
+
+
+func _on_chosen_q65(player_slot: int, _skill_id: String, _tier: int, perk_id: String) -> void:
 	if player_slot == _slot:
 		_limit_told.clear()
 		last_card["chosen"] = perk_id
 
 
 func _queue_toast(key: String, kind: String, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_queue_toast_q65(key, kind, text)
+	ValleyLife.QE("valley_skill_book_life._queue_toast", _qt)
+
+
+func _queue_toast_q65(key: String, kind: String, text: String) -> void:
 	for q: Dictionary in _queue:
 		if String(q["key"]) == key and String(q["kind"]) == kind:
 			q["text"] = text
@@ -352,6 +497,12 @@ func _queue_toast(key: String, kind: String, text: String) -> void:
 
 
 func _pump_toasts(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_pump_toasts_q65(lv)
+	ValleyLife.QE("valley_skill_book_life._pump_toasts", _qt)
+
+
+func _pump_toasts_q65(lv: Node) -> void:
 	if _queue.is_empty() or _since_toast < TOAST_GAP_S:
 		return
 	while not _shown_at.is_empty() and _clock - _shown_at[0] > NOTICE_WINDOW_S:
@@ -378,12 +529,26 @@ func _pump_toasts(lv: Node) -> void:
 
 
 func pending_toasts() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = pending_toasts_q65()
+	ValleyLife.QE("valley_skill_book_life.pending_toasts", _qt)
+	return _qr
+
+
+func pending_toasts_q65() -> int:
 	return _queue.size()
 
 
 # ------------------------------------------------------------------ choosing, by the fire
 
 func _rest_count(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _rest_count_q65(lv)
+	ValleyLife.QE("valley_skill_book_life._rest_count", _qt)
+	return _qr
+
+
+func _rest_count_q65(lv: Node) -> int:
 	var s := _session(lv)
 	if s == null or s.surfaces == null:
 		return -1
@@ -394,6 +559,12 @@ func _rest_count(lv: Node) -> int:
 ## The night last offered is kept in the book (saved), so a night slept in another scene (the Flagon's interior swaps
 ## the valley out) is still answered when the valley comes back.
 func _watch_rest(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_watch_rest_q65(lv)
+	ValleyLife.QE("valley_skill_book_life._watch_rest", _qt)
+
+
+func _watch_rest_q65(lv: Node) -> void:
 	var rc := _rest_count(lv)
 	if rc < 0:
 		return
@@ -412,12 +583,26 @@ func _watch_rest(lv: Node) -> void:
 
 ## True while another card or panel holds the player (the choice waits for a quiet moment).
 func _modal_busy(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _modal_busy_q65(lv)
+	ValleyLife.QE("valley_skill_book_life._modal_busy", _qt)
+	return _qr
+
+
+func _modal_busy_q65(lv: Node) -> bool:
 	var orch: Variant = lv.get(&"hud_orchestrator")
 	var c: Variant = (orch as Object).get(&"interaction_card") if orch != null else null
 	return c != null and is_instance_valid(c) and bool((c as Object).call(&"is_open"))
 
 
 func open_choice_card(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = open_choice_card_q65(lv)
+	ValleyLife.QE("valley_skill_book_life.open_choice_card", _qt)
+	return _qr
+
+
+func open_choice_card_q65(lv: Node) -> bool:
 	_lv = lv
 	if ensure(lv) == null or not _has_choices():
 		return false
@@ -435,16 +620,37 @@ func open_choice_card(lv: Node) -> bool:
 
 
 func card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = card_open_q65()
+	ValleyLife.QE("valley_skill_book_life.card_open", _qt)
+	return _qr
+
+
+func card_open_q65() -> bool:
 	return _card != null and is_instance_valid(_card) and not last_card.is_empty() and bool(last_card.get("open", false))
 
 
 func _has_choices() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _has_choices_q65()
+	ValleyLife.QE("valley_skill_book_life._has_choices", _qt)
+	return _qr
+
+
+func _has_choices_q65() -> bool:
 	var pts := _book.free_points(_slot)
 	return not _book.pending(_slot).is_empty() or int(pts["focus"]) > 0 or int(pts["attr"]) > 0
 
 
 ## The skills most practised (by XP earned in play), best first, at most `n`.
 func practised_skills(n: int) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = practised_skills_q65(n)
+	ValleyLife.QE("valley_skill_book_life.practised_skills", _qt)
+	return _qr
+
+
+func practised_skills_q65(n: int) -> Array[String]:
 	var pr: Dictionary = {}
 	for s: String in _book.skill_order:
 		var x := _book.xp(_slot, s)
@@ -460,6 +666,12 @@ func practised_skills(n: int) -> Array[String]:
 
 ## Free points, by the fire: focus into the skills you practise most; strength into their attributes.
 func _present_points(notice: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_points_q65(notice)
+	ValleyLife.QE("valley_skill_book_life._present_points", _qt)
+
+
+func _present_points_q65(notice: Dictionary) -> void:
 	var pts := _book.free_points(_slot)
 	var choices: Array = []
 	var fmax := int(_book.rules.get("focus_max", 5))
@@ -495,6 +707,12 @@ func _present_points(notice: Dictionary) -> void:
 
 
 func _present(_lv_arg: Node, notice: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q65(_lv_arg, notice)
+	ValleyLife.QE("valley_skill_book_life._present", _qt)
+
+
+func _present_q65(_lv_arg: Node, notice: Dictionary) -> void:
 	var pend := _book.pending(_slot)
 	if pend.is_empty():
 		var pts := _book.free_points(_slot)
@@ -529,10 +747,22 @@ func _present(_lv_arg: Node, notice: Dictionary) -> void:
 
 ## The card's choice (also what a test's player presses): "perk:<id>" chooses, "later" closes.
 func choose_on_card(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	choose_on_card_q65(choice_id)
+	ValleyLife.QE("valley_skill_book_life.choose_on_card", _qt)
+
+
+func choose_on_card_q65(choice_id: String) -> void:
 	_on_card_choice(choice_id)
 
 
 func _on_card_choice(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q65(choice_id)
+	ValleyLife.QE("valley_skill_book_life._on_card_choice", _qt)
+
+
+func _on_card_choice_q65(choice_id: String) -> void:
 	if _book == null or _card == null:
 		return
 	if choice_id.begins_with("focus:") or choice_id.begins_with("attr:"):
@@ -557,6 +787,12 @@ func _on_card_choice(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_dismissed_q65()
+	ValleyLife.QE("valley_skill_book_life._on_card_dismissed", _qt)
+
+
+func _on_card_dismissed_q65() -> void:
 	last_card["open"] = false
 	if _lv != null and is_instance_valid(_lv) and _lv.has_method(&"sync_modal_input_state"):
 		_lv.call(&"sync_modal_input_state", true)
@@ -567,6 +803,13 @@ func _on_card_dismissed() -> void:
 ## Choices the drill-master's card adds: set aside the highest chosen tier of each weapon skill, for a price and a
 ## day of practice. ids "sk:unpick:<skill>:<tier>".
 static func trainer_choices(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = trainer_choices_q65(lv)
+	ValleyLife.QE("valley_skill_book_life.trainer_choices", _qt)
+	return _qr
+
+
+static func trainer_choices_q65(lv: Node) -> Array:
 	var me := of(lv)
 	if me == null or me.ensure(lv) == null:
 		return []
@@ -595,11 +838,25 @@ static func trainer_choices(lv: Node) -> Array:
 
 
 static func _no_pay_line(price: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _no_pay_line_q65(price)
+	ValleyLife.QE("valley_skill_book_life._no_pay_line", _qt)
+	return _qr
+
+
+static func _no_pay_line_q65(price: int) -> String:
 	return ScreenWords.w("valley.skill_book_life.unlearning_is_copper_and_your", {"price": price})
 
 
 ## The drill-master's answer to an "sk:" choice: {title, text} for the card's notice.
 func trainer_choice(lv: Node, choice_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = trainer_choice_q65(lv, choice_id)
+	ValleyLife.QE("valley_skill_book_life.trainer_choice", _qt)
+	return _qr
+
+
+func trainer_choice_q65(lv: Node, choice_id: String) -> Dictionary:
 	var parts := choice_id.split(":")
 	if parts.size() != 4 or parts[1] != "unpick" or ensure(lv) == null:
 		return {"title": ScreenWords.w("valley.skills_life.not_now"), "text": ScreenWords.w("valley.skills_life.he_shakes_his_head")}

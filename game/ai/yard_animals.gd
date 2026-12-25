@@ -84,6 +84,12 @@ var _solids_read := false
 
 
 func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q35(p_world, p_clock, p_nav, opts)
+	ValleyLife.QE("yard_animals.setup", _qt)
+
+
+func setup_q35(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictionary = {}) -> void:
 	world = p_world if p_world != null and is_instance_valid(p_world) else null
 	clock = p_clock
 	nav = p_nav
@@ -154,12 +160,26 @@ func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictiona
 
 ## The rows of the data that belong to this yard's settlement (a row without `settlement` is the data's own).
 func _of_here(rows: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _of_here_q35(rows)
+	ValleyLife.QE("yard_animals._of_here", _qt)
+	return _qr
+
+
+func _of_here_q35(rows: Array) -> Array:
 	var home := String(_doc.get("settlement", ""))
 	return rows.filter(func(r: Variant) -> bool: return String((r as Dictionary).get("settlement", home)) == settlement)
 
 
 ## Who grazes here follows the land the valley wears (HomeLand.wear, `herds`): goats where it is dry, horses on the steppe.
 func _by_land(rows: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _by_land_q35(rows)
+	ValleyLife.QE("yard_animals._by_land", _qt)
+	return _qr
+
+
+func _by_land_q35(rows: Array) -> Array:
 	var land: Variant = world.get(&"home_land") if world != null else null
 	var herds: Dictionary = preload("res://world/region/home_land.gd").wear(land if land is String else "").get("herds", {})
 	if herds.is_empty():
@@ -173,6 +193,12 @@ func _by_land(rows: Array) -> Array:
 
 
 func _place(f: Dictionary, centre: Vector2) -> void:
+	var _qt := ValleyLife.QB()
+	_place_q35(f, centre)
+	ValleyLife.QE("yard_animals._place", _qt)
+
+
+func _place_q35(f: Dictionary, centre: Vector2) -> void:
 	if not _trunks_given:
 		_find_trunks(centre, float(f.get("radius_m", 5.0)) + 8.0)
 	var habit := ((_doc["habits"] as Dictionary).get(String(f["habit"]), {}) as Dictionary).duplicate()
@@ -231,6 +257,12 @@ func _place(f: Dictionary, centre: Vector2) -> void:
 
 
 func teardown() -> void:
+	var _qt := ValleyLife.QB()
+	teardown_q35()
+	ValleyLife.QE("yard_animals.teardown", _qt)
+
+
+func teardown_q35() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
@@ -246,20 +278,46 @@ func teardown() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q35()
+	ValleyLife.QE("yard_animals._exit_tree", _qt)
+
+
+func _exit_tree_q35() -> void:
 	teardown()
 
 
 func _draw_f(b: Beast, lo: float, hi: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _draw_f_q35(b, lo, hi)
+	ValleyLife.QE("yard_animals._draw_f", _qt)
+	return _qr
+
+
+func _draw_f_q35(b: Beast, lo: float, hi: float) -> float:
 	b.n += 1
 	return RealmRng.draw_float_range(world_seed, b.id, RealmRng.STREAM_MON_BESTIARY, b.n, 0, lo, hi)
 
 
 func _ground(p: Vector2) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _ground_q35(p)
+	ValleyLife.QE("yard_animals._ground", _qt)
+	return _qr
+
+
+func _ground_q35(p: Vector2) -> float:
 	return float(world.call(&"ground_y_at", p.x, p.y)) if world != null and world.has_method(&"ground_y_at") else 0.0
 
 
 ## The trees round a flock's ground (VoxelOverworld keeps them in 32 m cells).
 func _find_trunks(c: Vector2, r: float) -> void:
+	var _qt := ValleyLife.QB()
+	_find_trunks_q35(c, r)
+	ValleyLife.QE("yard_animals._find_trunks", _qt)
+
+
+func _find_trunks_q35(c: Vector2, r: float) -> void:
 	if not _solids_read:
 		_solids_read = true
 		_solids = flora_solids(world)
@@ -272,6 +330,13 @@ func _find_trunks(c: Vector2, r: float) -> void:
 ## them near the ground. Those are made with and without visuals, so a headless test sees the same trunks as the
 ## game (the overworld's own tree list is filled only when it draws).
 static func flora_solids(p_world: Object) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = flora_solids_q35(p_world)
+	ValleyLife.QE("yard_animals.flora_solids", _qt)
+	return _qr
+
+
+static func flora_solids_q35(p_world: Object) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var ow: Variant = p_world.get(&"overworld") if p_world != null else null
 	var croot: Node = (ow as Node).get_node_or_null(^"FloraCollision") if ow is Node else null
@@ -297,6 +362,13 @@ static func flora_solids(p_world: Object) -> PackedVector2Array:
 
 ## Grazing beasts keep out of the crops (`"grass_only": true` in the habit).
 func _grass(b: Beast, p: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _grass_q35(b, p)
+	ValleyLife.QE("yard_animals._grass", _qt)
+	return _qr
+
+
+func _grass_q35(b: Beast, p: Vector2) -> bool:
 	if not bool(b.habit.get("grass_only", false)) or world == null:
 		return true
 	var ls: Variant = world.get(&"landscape")
@@ -306,6 +378,13 @@ func _grass(b: Beast, p: Vector2) -> bool:
 
 ## No fence through a trunk or a wall.
 func _fence_taken(p: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _fence_taken_q35(p)
+	ValleyLife.QE("yard_animals._fence_taken", _qt)
+	return _qr
+
+
+func _fence_taken_q35(p: Vector2) -> bool:
 	if nav != null and nav.box_index_at(p, 0.1) >= 0:
 		return true
 	if _keep_out.is_valid() and bool(_keep_out.call(p)):
@@ -318,12 +397,26 @@ func _fence_taken(p: Vector2) -> bool:
 
 ## Where it may be put down or sent: inside its pen or ring, and for a free animal within its radius of home.
 func _at_home(b: Beast, p: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _at_home_q35(b, p)
+	ValleyLife.QE("yard_animals._at_home", _qt)
+	return _qr
+
+
+func _at_home_q35(b: Beast, p: Vector2) -> bool:
 	if b.pen != "" or b.ring:
 		return _in_pen(b, p)
 	return p.distance_to(b.home) <= b.radius
 
 
 func _open(p: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _open_q35(p)
+	ValleyLife.QE("yard_animals._open", _qt)
+	return _qr
+
+
+func _open_q35(p: Vector2) -> bool:
 	if HandBars.barred(p, false):              # lane DG: what a player built or dug
 		return false
 	if nav != null and nav.box_index_at(p) >= 0:
@@ -337,6 +430,13 @@ func _open(p: Vector2) -> bool:
 
 
 func _apart(b: Beast, p: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _apart_q35(b, p)
+	ValleyLife.QE("yard_animals._apart", _qt)
+	return _qr
+
+
+func _apart_q35(b: Beast, p: Vector2) -> bool:
 	var f := CreatureGround.feet(b.species)
 	var gap := 1.9 if not (b.habit.get("body", []) as Array).is_empty() else maxf(0.6, f.y + f.z + 0.5)      # a body's length and a little
 	for o in beasts:
@@ -347,6 +447,13 @@ func _apart(b: Beast, p: Vector2) -> bool:
 
 ## Where near `p` this animal can stand with level feet: [place, heading], or empty.
 func _level(b: Beast, p: Vector2, yaw: float) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _level_q35(b, p, yaw)
+	ValleyLife.QE("yard_animals._level", _qt)
+	return _qr
+
+
+func _level_q35(b: Beast, p: Vector2, yaw: float) -> Array:
 	return CreatureGround.settle(b.species, func(x: float, z: float) -> float: return _ground(Vector2(x, z)), p, yaw,
 		func(q: Vector2) -> bool: return _in_pen(b, q) and _open(q) and _grass(b, q) and _apart(b, q))
 
@@ -354,17 +461,37 @@ func _level(b: Beast, p: Vector2, yaw: float) -> Array:
 ## Whether `q` is inside what keeps this animal: its fenced pen (a body's width from the rails), or its ring. True for
 ## an animal that has neither.
 func _in_pen(b: Beast, q: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _in_pen_q35(b, q)
+	ValleyLife.QE("yard_animals._in_pen", _qt)
+	return _qr
+
+
+func _in_pen_q35(b: Beast, q: Vector2) -> bool:
 	if b.pen != "":
 		return pens.inside(b.pen, q, 1.5 if not (b.habit.get("body", []) as Array).is_empty() else 0.9)
 	return not b.ring or q.distance_to(b.home) <= b.radius
 
 
 func _is_night() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_night_q35()
+	ValleyLife.QE("yard_animals._is_night", _qt)
+	return _qr
+
+
+func _is_night_q35() -> bool:
 	return clock != null and AiData.in_window(int(clock.minute_f()), int(_night[0]), int(_night[1]))
 
 
 ## Picks what to do next: one of its habits, by weight.
 func _choose(b: Beast) -> void:
+	var _qt := ValleyLife.QB()
+	_choose_q35(b)
+	ValleyLife.QE("yard_animals._choose", _qt)
+
+
+func _choose_q35(b: Beast) -> void:
 	b.mode = Mode.DO
 	if sheltering and b.pen == "" and not b.ring:
 		var at := _under_wall(b)
@@ -394,6 +521,13 @@ func _choose(b: Beast) -> void:
 
 ## The nearest open spot against a wall round where `b` lives (found once), or INF.
 func _under_wall(b: Beast) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _under_wall_q35(b)
+	ValleyLife.QE("yard_animals._under_wall", _qt)
+	return _qr
+
+
+func _under_wall_q35(b: Beast) -> Vector2:
 	if _walls.has(b.id):
 		return _walls[b.id]
 	var best := Vector2.INF
@@ -411,6 +545,12 @@ func _under_wall(b: Beast) -> Vector2:
 
 
 func _walk_somewhere(b: Beast) -> void:
+	var _qt := ValleyLife.QB()
+	_walk_somewhere_q35(b)
+	ValleyLife.QE("yard_animals._walk_somewhere", _qt)
+
+
+func _walk_somewhere_q35(b: Beast) -> void:
 	var st: Array = b.habit.get("step_m", [1.0, 3.0]) as Array
 	for _try in 5:
 		var ang := _draw_f(b, 0.0, TAU)
@@ -428,6 +568,13 @@ func _walk_somewhere(b: Beast) -> void:
 
 
 func _can_go(b: Beast, p: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _can_go_q35(b, p)
+	ValleyLife.QE("yard_animals._can_go", _qt)
+	return _qr
+
+
+func _can_go_q35(b: Beast, p: Vector2) -> bool:
 	if not _in_pen(b, p):
 		return false
 	if nav != null and not nav.is_clear(b.pos, p) or HandBars.crosses(b.pos, p, false):
@@ -441,6 +588,12 @@ func _can_go(b: Beast, p: Vector2) -> bool:
 
 
 func _run_from(b: Beast, from: Vector2) -> void:
+	var _qt := ValleyLife.QB()
+	_run_from_q35(b, from)
+	ValleyLife.QE("yard_animals._run_from", _qt)
+
+
+func _run_from_q35(b: Beast, from: Vector2) -> void:
 	var fl: Array = b.habit.get("flee_m", [2.0, 4.0]) as Array
 	var away := (b.pos - from).normalized() if b.pos.distance_to(from) > 0.05 else Vector2(sin(b.yaw), cos(b.yaw))
 	for k in 6:
@@ -453,6 +606,12 @@ func _run_from(b: Beast, from: Vector2) -> void:
 
 ## `threats`: [{pos: Vector3, gait: String}], one a player slot (the same rows WildlifeHerds takes).
 func tick(dt: float, threats: Array) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q35(dt, threats)
+	ValleyLife.QE("yard_animals.tick", _qt)
+
+
+func tick_q35(dt: float, threats: Array) -> void:
 	if _torn_down:
 		return
 	var greeting := 0
@@ -497,6 +656,12 @@ func tick(dt: float, threats: Array) -> void:
 
 
 func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
+	var _qt := ValleyLife.QB()
+	_live_q35(b, dt, d, who, gait)
+	ValleyLife.QE("yard_animals._live", _qt)
+
+
+func _live_q35(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 	if HandBars.about(b.pos):                  # lane DG: a wall put round it, or across its way
 		if HandBars.barred(b.pos, false):
 			b.pos = HandBars.slide(b.pos, b.pos, dt, false)
@@ -562,6 +727,13 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 
 
 func _turn(b: Beast, to: Vector2, dt: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _turn_q35(b, to, dt)
+	ValleyLife.QE("yard_animals._turn", _qt)
+	return _qr
+
+
+func _turn_q35(b: Beast, to: Vector2, dt: float) -> float:
 	var want := atan2(to.x, to.y)
 	var off := wrapf(want - b.yaw, -PI, PI)
 	b.yaw += clampf(off, -TURN * dt, TURN * dt)
@@ -570,6 +742,13 @@ func _turn(b: Beast, to: Vector2, dt: float) -> float:
 
 ## One step toward the goal; true once there.
 func _step(b: Beast, dt: float, speed: float, clip: String, short: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _step_q35(b, dt, speed, clip, short)
+	ValleyLife.QE("yard_animals._step", _qt)
+	return _qr
+
+
+func _step_q35(b: Beast, dt: float, speed: float, clip: String, short: float) -> bool:
 	var to := b.goal - b.pos
 	var dist := to.length()
 	if dist <= short + 0.04:
@@ -584,6 +763,12 @@ func _step(b: Beast, dt: float, speed: float, clip: String, short: float) -> boo
 
 
 func _show(b: Beast, dt: float, metres: float) -> void:
+	var _qt := ValleyLife.QB()
+	_show_q35(b, dt, metres)
+	ValleyLife.QE("yard_animals._show", _qt)
+
+
+func _show_q35(b: Beast, dt: float, metres: float) -> void:
 	var moved := metres > 0.0 or b.stand_yaw != INF
 	if moved or b.play.last == 0 or absf(b.pitch) > 0.01:
 		var f := Vector2(sin(b.yaw), cos(b.yaw)) * 0.4
@@ -599,6 +784,13 @@ func _show(b: Beast, dt: float, metres: float) -> void:
 
 
 func drawn_mesh_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = drawn_mesh_count_q35()
+	ValleyLife.QE("yard_animals.drawn_mesh_count", _qt)
+	return _qr
+
+
+func drawn_mesh_count_q35() -> int:
 	var n := 0
 	for c: CreatureCrowd in _crowds.values():
 		n += 1 if c.visible else 0

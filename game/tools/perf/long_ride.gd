@@ -256,6 +256,18 @@ func _run() -> void:
 		_parts = []
 		_mark_new()
 		var ms := (now - prev) / 1000
+		var qf := ValleyLife.FR
+		if now - _fn_at >= 60000000:
+			var secs := (now - _fn_at) / 1.0e6
+			var qn := ValleyLife.FN
+			ValleyLife.FR = {}
+			ValleyLife.FN = {}
+			_fn_at = now
+			var ks := qf.keys()
+			ks.sort_custom(func(x: String, y: String) -> bool: return qf[x] > qf[y])
+			print("FNS of %.0f s at %.0f s %s" % [secs, (now - t0) / 1.0e6, _xz(hb.global_position).round()])
+			for k: String in ks.slice(0, 170):
+				print("FN %8.2f ms/s %8.1f times/s %7.0f us each  %s" % [qf[k] / 1000.0 / secs, qn[k] / secs, float(qf[k]) / qn[k], k])
 		ms_all.append((now - prev) / 1000.0)
 		gpu_all.append(RenderingServer.viewport_get_measured_render_time_gpu(vr))
 		var here := _xz(hb.global_position)
@@ -530,3 +542,6 @@ func _next(roads: Array, from: Vector2) -> PackedVector2Array:
 	if out[-1].distance_to(from) < out[0].distance_to(from):
 		out.reverse()
 	return out
+
+
+var _fn_at := 0

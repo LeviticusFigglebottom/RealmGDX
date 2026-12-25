@@ -25,6 +25,13 @@ var _t := 0.0
 
 
 static func doc() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = doc_q98()
+	ValleyLife.QE("valley_stealth.doc", _qt)
+	return _qr
+
+
+static func doc_q98() -> Dictionary:
 	if _doc.is_empty():
 		var d: Variant = DataRoot.load_json(DATA_REL)
 		_doc = d as Dictionary if d is Dictionary else {}
@@ -32,15 +39,36 @@ static func doc() -> Dictionary:
 
 
 static func num(table: String, key: String, fallback: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = num_q98(table, key, fallback)
+	ValleyLife.QE("valley_stealth.num", _qt)
+	return _qr
+
+
+static func num_q98(table: String, key: String, fallback: float) -> float:
 	return float((doc().get(table, {}) as Dictionary).get(key, fallback))
 
 
 ## The number `key` of the table `inner` within `table`.
 static func num2(table: String, inner: String, key: String, fallback: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = num2_q98(table, inner, key, fallback)
+	ValleyLife.QE("valley_stealth.num2", _qt)
+	return _qr
+
+
+static func num2_q98(table: String, inner: String, key: String, fallback: float) -> float:
 	return float(((doc().get(table, {}) as Dictionary).get(inner, {}) as Dictionary).get(key, fallback))
 
 
 static func words() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = words_q98()
+	ValleyLife.QE("valley_stealth.words", _qt)
+	return _qr
+
+
+static func words_q98() -> Dictionary:
 	if _words.is_empty():
 		var d: Variant = ThemeData.load_json(WORDS_REL)
 		_words = d as Dictionary if d is Dictionary else {}
@@ -48,11 +76,25 @@ static func words() -> Dictionary:
 
 
 static func word(key: String, vars := {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q98(key, vars)
+	ValleyLife.QE("valley_stealth.word", _qt)
+	return _qr
+
+
+static func word_q98(key: String, vars := {}) -> String:
 	return String(words().get(key, "")).format(vars)
 
 
 ## Line `i` of a list of words.
 static func word_at(key: String, i: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_at_q98(key, i)
+	ValleyLife.QE("valley_stealth.word_at", _qt)
+	return _qr
+
+
+static func word_at_q98(key: String, i: int) -> String:
 	var l: Array = words().get(key, [])
 	return String(l[clampi(i, 0, l.size() - 1)]) if not l.is_empty() else ""
 
@@ -60,21 +102,49 @@ static func word_at(key: String, i: int) -> String:
 # ------------------------------------------------------------------ what there is of him to see and hear
 
 static func body_of(valley: Object) -> RigActor:
+	var _qt := ValleyLife.QB()
+	var _qr: RigActor = body_of_q98(valley)
+	ValleyLife.QE("valley_stealth.body_of", _qt)
+	return _qr
+
+
+static func body_of_q98(valley: Object) -> RigActor:
 	var a: Variant = valley.get(&"player_actor") if valley != null and is_instance_valid(valley) else null
 	return a as RigActor if a is RigActor and is_instance_valid(a) else null
 
 
 static func crouched(valley: Object) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = crouched_q98(valley)
+	ValleyLife.QE("valley_stealth.crouched", _qt)
+	return _qr
+
+
+static func crouched_q98(valley: Object) -> bool:
 	var a := body_of(valley)
 	return a != null and a.crouched and not planted_no_crouch
 
 
 static func _moving(a: RigActor) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _moving_q98(a)
+	ValleyLife.QE("valley_stealth._moving", _qt)
+	return _qr
+
+
+static func _moving_q98(a: RigActor) -> bool:
 	return Vector2(a.velocity.x, a.velocity.z).length() > 0.3
 
 
 ## The share of the usual range from which he is seen for the way he holds himself: 1.0 upright.
 static func share(valley: Object) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = share_q98(valley)
+	ValleyLife.QE("valley_stealth.share", _qt)
+	return _qr
+
+
+static func share_q98(valley: Object) -> float:
 	if not crouched(valley):
 		return 1.0
 	return maxf(num("body", "creep" if _moving(body_of(valley)) else "still", 0.5), 1.0 if band_upright(valley) else 0.0)
@@ -83,6 +153,13 @@ static func share(valley: Object) -> float:
 ## Whether one of his own stands upright beside him (band_m): whoever sees them sees him. They go down when he does
 ## (ValleyWarBand), so this holds for the moment they take to, or while they fight.
 static func band_upright(valley: Object) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = band_upright_q98(valley)
+	ValleyLife.QE("valley_stealth.band_upright", _qt)
+	return _qr
+
+
+static func band_upright_q98(valley: Object) -> bool:
 	var wb := (valley as Node).get_node_or_null(^"ValleyWarBand") as ValleyWarBand if valley is Node else null
 	var me := body_of(valley)
 	if wb == null or me == null or bool(valley.get(&"_in_dungeon")):
@@ -97,6 +174,13 @@ static func band_upright(valley: Object) -> bool:
 
 ## The share of the usual range from which he is heard: less crouched, more at a run.
 static func noise(valley: Object) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = noise_q98(valley)
+	ValleyLife.QE("valley_stealth.noise", _qt)
+	return _qr
+
+
+static func noise_q98(valley: Object) -> float:
 	if crouched(valley):
 		return num("noise", "creep" if _moving(body_of(valley)) else "still", 0.2)
 	var a := body_of(valley)
@@ -106,6 +190,13 @@ static func noise(valley: Object) -> float:
 ## The witness rows (ValleyPeople.observers_*) with what is to be seen and heard of him now. `by_fire`: the deed lights
 ## itself. `upright`: it is done standing and at once, however he held himself.
 static func mark_rows(valley: Object, rows: Array, by_fire := false, upright := false) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = mark_rows_q98(valley, rows, by_fire, upright)
+	ValleyLife.QE("valley_stealth.mark_rows", _qt)
+	return _qr
+
+
+static func mark_rows_q98(valley: Object, rows: Array, by_fire := false, upright := false) -> Array:
 	var we := WeWeatherLife.on(valley)
 	var air := we.eyes(by_fire or planted_no_dark) if we != null else 1.0
 	var body := 1.0 if upright else share(valley)
@@ -121,6 +212,13 @@ static func mark_rows(valley: Object, rows: Array, by_fire := false, upright := 
 
 ## Everybody within `m` of `at` looks round at the noise: the rows with their faces turned to it.
 static func turned(rows: Array, at: Vector3, m: float) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = turned_q98(rows, at, m)
+	ValleyLife.QE("valley_stealth.turned", _qt)
+	return _qr
+
+
+static func turned_q98(rows: Array, at: Vector3, m: float) -> Array:
 	for o: Dictionary in rows:
 		var d := Vector3(at.x - (o.pos as Vector3).x, 0.0, at.z - (o.pos as Vector3).z)
 		if d.length() <= m and d.length() > 0.05:
@@ -132,6 +230,13 @@ static func turned(rows: Array, at: Vector3, m: float) -> Array:
 
 ## Whether a fire, a hung lamp or a watchman's lantern shines on him now: near enough, with nothing between.
 static func stands_lit(valley: Object) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = stands_lit_q98(valley)
+	ValleyLife.QE("valley_stealth.stands_lit", _qt)
+	return _qr
+
+
+static func stands_lit_q98(valley: Object) -> bool:
 	var a := body_of(valley)
 	if a == null or not a.is_inside_tree():
 		return false
@@ -145,6 +250,13 @@ static func stands_lit(valley: Object) -> bool:
 
 ## The lights burning within their reach of `at`: [[Vector3, reach]].
 static func lights(valley: Object, at: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = lights_q98(valley, at)
+	ValleyLife.QE("valley_stealth.lights", _qt)
+	return _qr
+
+
+static func lights_q98(valley: Object, at: Vector3) -> Array:
 	var out: Array = []
 	var fire_m := num("light_m", "fire", 5.5)
 	var w: Variant = valley.get(&"world")
@@ -180,6 +292,13 @@ static func lights(valley: Object, at: Vector3) -> Array:
 
 ## Nothing solid between the flame and him (what holds the flame, within 0.9 m of it, does not count).
 static func _shines(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, own: RID) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _shines_q98(space, from, to, own)
+	ValleyLife.QE("valley_stealth._shines", _qt)
+	return _qr
+
+
+static func _shines_q98(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, own: RID) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(to, from, 1, [own])
 	var hit := space.intersect_ray(q)
 	return hit.is_empty() or (hit.position as Vector3).distance_to(from) < 0.9
@@ -189,15 +308,35 @@ static func _shines(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3
 
 ## What the HUD's eye says of him now, in three steps (ValleyAwareness.read: the people by the witnesses' own rule, the foes).
 static func look(valley: LivingValley) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = look_q98(valley)
+	ValleyLife.QE("valley_stealth.look", _qt)
+	return _qr
+
+
+static func look_q98(valley: LivingValley) -> int:
 	return step_of(int(ValleyAwareness.of(valley).read().get("level", 0)))
 
 
 static func step_of(level: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = step_of_q98(level)
+	ValleyLife.QE("valley_stealth.step_of", _qt)
+	return _qr
+
+
+static func step_of_q98(level: int) -> int:
 	return UNSEEN if level <= 0 else (SEEN if level >= 3 else HALF_SEEN)
 
 
 ## ValleyLife provider: the first time the eye opens, one line says what it is.
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q98(lv, dt)
+	ValleyLife.QE("valley_stealth.on_valley_tick", _qt)
+
+
+func on_valley_tick_q98(lv: Node, dt: float) -> void:
 	_t += dt
 	if _t < EYE_S:
 		return

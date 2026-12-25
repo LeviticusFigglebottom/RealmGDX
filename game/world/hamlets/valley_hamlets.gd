@@ -40,42 +40,105 @@ var _spots: Dictionary = {}           # hamlet id -> where the thing outside lie
 
 
 static func _session(lv: Node) -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q106(lv)
+	ValleyLife.QE("valley_hamlets._session", _qt)
+	return _qr
+
+
+static func _session_q106(lv: Node) -> ValleySession:
 	return lv.get(&"session") as ValleySession if lv != null else null
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q106(lv)
+	ValleyLife.QE("valley_hamlets._slot", _qt)
+	return _qr
+
+
+static func _slot_q106(lv: Node) -> int:
 	return int(lv.get(&"local_slot"))
 
 
 static func _tick(s: ValleySession) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_q106(s)
+	ValleyLife.QE("valley_hamlets._tick", _qt)
+	return _qr
+
+
+static func _tick_q106(s: ValleySession) -> int:
 	return int(s.chronicle.call(&"get_tick"))
 
 
 static func today(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = today_q106(lv)
+	ValleyLife.QE("valley_hamlets.today", _qt)
+	return _qr
+
+
+static func today_q106(lv: Node) -> int:
 	return _tick(_session(lv)) / 1440
 
 
 static func book(lv: Node) -> HamletBook:
+	var _qt := ValleyLife.QB()
+	var _qr: HamletBook = book_q106(lv)
+	ValleyLife.QE("valley_hamlets.book", _qt)
+	return _qr
+
+
+static func book_q106(lv: Node) -> HamletBook:
 	var s := _session(lv)
 	return HamletBook.of(s) if s != null else null
 
 
 static func of(lv: Node) -> ValleyHamlets:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyHamlets = of_q106(lv)
+	ValleyLife.QE("valley_hamlets.of", _qt)
+	return _qr
+
+
+static func of_q106(lv: Node) -> ValleyHamlets:
 	var vl := ValleyLife.of(lv) if lv != null else null
 	return vl.provider(NAME) as ValleyHamlets if vl != null else null
 
 
 static func _flat(v: Vector3) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _flat_q106(v)
+	ValleyLife.QE("valley_hamlets._flat", _qt)
+	return _qr
+
+
+static func _flat_q106(v: Vector3) -> Vector2:
 	return Vector2(v.x, v.z)
 
 
 static func _hero(lv: Node) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _hero_q106(lv)
+	ValleyLife.QE("valley_hamlets._hero", _qt)
+	return _qr
+
+
+static func _hero_q106(lv: Node) -> Node3D:
 	var a: Variant = lv.get(&"player_actor")
 	return a as Node3D if a is Node3D and is_instance_valid(a) and (a as Node3D).is_inside_tree() else null
 
 
 ## The crowd's town of a settlement record's id.
 static func town(lv: Node, rec_id: String) -> SettlementCrowd.Town:
+	var _qt := ValleyLife.QB()
+	var _qr: SettlementCrowd.Town = town_q106(lv, rec_id)
+	ValleyLife.QE("valley_hamlets.town", _qt)
+	return _qr
+
+
+static func town_q106(lv: Node, rec_id: String) -> SettlementCrowd.Town:
 	var sc := SettlementTalk.crowd_of(lv)
 	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
 		if String(t.rec["id"]) == rec_id:
@@ -86,6 +149,12 @@ static func town(lv: Node, rec_id: String) -> SettlementCrowd.Town:
 # ------------------------------------------------------------------ the days
 
 func on_loaded(_lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	on_loaded_q106(_lv)
+	ValleyLife.QE("valley_hamlets.on_loaded", _qt)
+
+
+func on_loaded_q106(_lv: Node) -> void:
 	_in = ""
 	_reply = {}
 	_bark_day.clear()
@@ -95,6 +164,12 @@ func on_loaded(_lv: Node) -> void:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q106(lv, dt)
+	ValleyLife.QE("valley_hamlets.on_valley_tick", _qt)
+
+
+func on_valley_tick_q106(lv: Node, dt: float) -> void:
 	_lv_ref = weakref(lv)
 	_now += dt
 	_poll_t -= dt
@@ -119,6 +194,13 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## The hamlet he stands in: in from its rim and a little more, out again only well past it.
 func _hamlet_at(lv: Node, at: Vector2) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _hamlet_at_q106(lv, at)
+	ValleyLife.QE("valley_hamlets._hamlet_at", _qt)
+	return _qr
+
+
+func _hamlet_at_q106(lv: Node, at: Vector2) -> String:
 	for t: SettlementCrowd.Town in SettlementTalk.crowd_of(lv).towns:
 		var hid := String(t.rec["hamlet_id"])
 		if at.distance_to(t.rec["pos"]) <= float(t.rec["radius"]) + HamletBook.rule("out_m" if hid == _in else "in_m"):
@@ -128,6 +210,13 @@ func _hamlet_at(lv: Node, at: Vector2) -> String:
 
 ## He rides into `hid`: its matter begins, the first time.
 func enter(lv: Node, hid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = enter_q106(lv, hid)
+	ValleyLife.QE("valley_hamlets.enter", _qt)
+	return _qr
+
+
+func enter_q106(lv: Node, hid: String) -> Dictionary:
 	var b := book(lv)
 	var have := b.run_of(_slot(lv), hid)
 	if String(have.get("state", "")) == "posted":          # he comes of himself, or took the notice for hearsay
@@ -147,6 +236,13 @@ func enter(lv: Node, hid: String) -> Dictionary:
 
 ## What HamletBook.begin wants to know of the hamlet `hid`, {} when it stands alone.
 static func context(lv: Node, hid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = context_q106(lv, hid)
+	ValleyLife.QE("valley_hamlets.context", _qt)
+	return _qr
+
+
+static func context_q106(lv: Node, hid: String) -> Dictionary:
 	var sc := SettlementTalk.crowd_of(lv)
 	var me: SettlementCrowd.Town = null
 	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
@@ -170,6 +266,13 @@ static func context(lv: Node, hid: String) -> Dictionary:
 
 ## The place of the country (Y's) that lies best between two hamlets: the least way round by it, not in either, nobody's den. {id, title, pos}.
 static func place_between(lv: Node, a: Dictionary, b: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = place_between_q106(lv, a, b)
+	ValleyLife.QE("valley_hamlets.place_between", _qt)
+	return _qr
+
+
+static func place_between_q106(lv: Node, a: Dictionary, b: Dictionary) -> Dictionary:
 	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
 	if vp == null:
 		return {}
@@ -193,6 +296,12 @@ static func place_between(lv: Node, a: Dictionary, b: Dictionary) -> Dictionary:
 
 ## The runs brought up to the day: one he let be ends when he is in neither village, the journal and the map say what is next.
 func sync(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	sync_q106(lv)
+	ValleyLife.QE("valley_hamlets.sync", _qt)
+
+
+func sync_q106(lv: Node) -> void:
 	var s := _session(lv)
 	var b := book(lv)
 	var slot := _slot(lv)
@@ -209,6 +318,12 @@ func sync(lv: Node) -> void:
 
 
 func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int) -> void:
+	var _qt := ValleyLife.QB()
+	_way_there_q106(lv, s, slot, run, day)
+	ValleyLife.QE("valley_hamlets._way_there", _qt)
+
+
+func _way_there_q106(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int) -> void:
 	var qid := HamletBook.QUEST + String(run["hid"])
 	var mk := MapKnowledge.of(s)
 	var a := HamletBook.args(run)
@@ -234,6 +349,13 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 
 ## Where the next step is (QuestWhere): the person where they stand, or where they will stand at their hour; the thing outside.
 static func goal_pos(lv: Node, run: Dictionary) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = goal_pos_q106(lv, run)
+	ValleyLife.QE("valley_hamlets.goal_pos", _qt)
+	return _qr
+
+
+static func goal_pos_q106(lv: Node, run: Dictionary) -> Vector3:
 	var g := HamletBook.goal(run)
 	if g.is_empty():
 		return Vector3.INF
@@ -243,6 +365,13 @@ static func goal_pos(lv: Node, run: Dictionary) -> Vector3:
 
 
 static func person_pos(lv: Node, run: Dictionary, role: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = person_pos_q106(lv, run, role)
+	ValleyLife.QE("valley_hamlets.person_pos", _qt)
+	return _qr
+
+
+static func person_pos_q106(lv: Node, run: Dictionary, role: String) -> Vector3:
 	var p: Dictionary = run["people"][role]
 	var a := agent(lv, String(p["key"]))
 	if a != null and (a.drawn or a.town.live) and a.phase != SettlementCrowd.PH_INDOORS:
@@ -266,16 +395,37 @@ static func person_pos(lv: Node, run: Dictionary, role: String) -> Vector3:
 
 
 static func agent(lv: Node, key: String) -> SettlementCrowd.Agent:
+	var _qt := ValleyLife.QB()
+	var _qr: SettlementCrowd.Agent = agent_q106(lv, key)
+	ValleyLife.QE("valley_hamlets.agent", _qt)
+	return _qr
+
+
+static func agent_q106(lv: Node, key: String) -> SettlementCrowd.Agent:
 	var sc := SettlementTalk.crowd_of(lv)
 	return sc.agent(key) if sc != null else null
 
 
 static func _ground(lv: Node, p: Vector2) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _ground_q106(lv, p)
+	ValleyLife.QE("valley_hamlets._ground", _qt)
+	return _qr
+
+
+static func _ground_q106(lv: Node, p: Vector2) -> Vector3:
 	return Vector3(p.x, float((lv.get(&"world") as Object).call(&"ground_y_at", p.x, p.y)), p.y)
 
 
 ## QuestWhere: {"at": {pos, person, tall}} of the journal entry `qid`, {} when it is none of these.
 static func quest_at(lv: Node, slot: int, qid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = quest_at_q106(lv, slot, qid)
+	ValleyLife.QE("valley_hamlets.quest_at", _qt)
+	return _qr
+
+
+static func quest_at_q106(lv: Node, slot: int, qid: String) -> Dictionary:
 	var b := book(lv)
 	var e := b.errand_by_quest(slot, qid) if b != null else {}
 	if not e.is_empty():
@@ -296,6 +446,12 @@ static func quest_at(lv: Node, slot: int, qid: String) -> Dictionary:
 
 ## Once a day, when nobody guides him any more and he is at home: a notice from one of the villages (HamletBook.post), the nearest first.
 func _post(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_post_q106(lv)
+	ValleyLife.QE("valley_hamlets._post", _qt)
+
+
+func _post_q106(lv: Node) -> void:
 	var b := book(lv)
 	var slot := _slot(lv)
 	if _in != "" or today(lv) <= int(b.posts(slot)["day"]) or guided(lv):
@@ -317,6 +473,13 @@ const HOME := Vector2.ZERO
 
 ## Still on the guided road, or in the first hour of a journey that has not been asked yet whether it wants one.
 static func guided(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = guided_q106(lv)
+	ValleyLife.QE("valley_hamlets.guided", _qt)
+	return _qr
+
+
+static func guided_q106(lv: Node) -> bool:
 	var o := lv.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	var l := o.line() if o != null else null                    # (in a journey's first moment neither is there)
 	if l != null and l.is_finished(_slot(lv)):
@@ -325,6 +488,13 @@ static func guided(lv: Node) -> bool:
 
 
 static func _by_nearness(lv: Node, at: Vector2) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _by_nearness_q106(lv, at)
+	ValleyLife.QE("valley_hamlets._by_nearness", _qt)
+	return _qr
+
+
+static func _by_nearness_q106(lv: Node, at: Vector2) -> Array:
 	var sc := SettlementTalk.crowd_of(lv)
 	var out: Array = sc.towns.duplicate() if sc != null else []
 	out.sort_custom(func(a: SettlementCrowd.Town, b: SettlementCrowd.Town) -> bool: return (a.rec["pos"] as Vector2).distance_to(at) < (b.rec["pos"] as Vector2).distance_to(at))
@@ -333,12 +503,26 @@ static func _by_nearness(lv: Node, at: Vector2) -> Array:
 
 ## "north-west": the way from one place to another in a word.
 static func _dir(lv: Node, from: Vector2, to: Vector2) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _dir_q106(lv, from, to)
+	ValleyLife.QE("valley_hamlets._dir", _qt)
+	return _qr
+
+
+static func _dir_q106(lv: Node, from: Vector2, to: Vector2) -> String:
 	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
 	return vp._dir_word(Vector3(from.x, 0.0, from.y), Vector3(to.x, 0.0, to.y)) if vp != null else ""
 
 
 ## ValleyQuestBoard.notices: the rows that hang there for `slot`.
 static func notices(session: Object, slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = notices_q106(session, slot)
+	ValleyLife.QE("valley_hamlets.notices", _qt)
+	return _qr
+
+
+static func notices_q106(session: Object, slot: int) -> Array:
 	var b := HamletBook.of(session)
 	return (b.board_rows(slot) if b != null else []).map(func(r: Dictionary) -> Dictionary:
 		return r.merged({"source": NAME, "clock": HamletBook.word("posted", {"village": r["settlement_name"]}), "days_remaining": 3, "stage": "simmer", "local": true}))
@@ -346,6 +530,13 @@ static func notices(session: Object, slot: int) -> Array:
 
 ## ValleyQuestBoard.accept: taken from the board, the journal says whom to see there.
 static func accept(session: Object, slot: int, qid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = accept_q106(session, slot, qid)
+	ValleyLife.QE("valley_hamlets.accept", _qt)
+	return _qr
+
+
+static func accept_q106(session: Object, slot: int, qid: String) -> Dictionary:
 	var b := HamletBook.of(session)
 	var run := b.run_by_quest(slot, qid)
 	var tick := int(session.get(&"chronicle").call(&"get_tick"))
@@ -367,6 +558,13 @@ static func accept(session: Object, slot: int, qid: String) -> Dictionary:
 
 
 func _errand_done(lv: Node, slot: int, key: String, id: String, resp: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _errand_done_q106(lv, slot, key, id, resp)
+	ValleyLife.QE("valley_hamlets._errand_done", _qt)
+	return _qr
+
+
+func _errand_done_q106(lv: Node, slot: int, key: String, id: String, resp: Dictionary) -> Dictionary:
 	var s := _session(lv)
 	var e := book(lv).errand_by_quest(slot, HamletBook.QUEST + id)
 	if e.is_empty() or String(e["state"]) != "taken" or String(e["key"]) != key:
@@ -385,10 +583,24 @@ func _errand_done(lv: Node, slot: int, key: String, id: String, resp: Dictionary
 
 ## The last word of the guided road: a village, the way there, and why anybody would go. "" where the country is closed.
 static func way_out(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = way_out_q106(lv)
+	ValleyLife.QE("valley_hamlets.way_out", _qt)
+	return _qr
+
+
+static func way_out_q106(lv: Node) -> String:
 	return _words_of_nearest(lv, "out_there")
 
 
 static func _words_of_nearest(lv: Node, key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _words_of_nearest_q106(lv, key)
+	ValleyLife.QE("valley_hamlets._words_of_nearest", _qt)
+	return _qr
+
+
+static func _words_of_nearest_q106(lv: Node, key: String) -> String:
 	if SettlementTalk.crowd_of(lv) == null or book(lv) == null:
 		return ""
 	for t: SettlementCrowd.Town in _by_nearness(lv, HOME):
@@ -401,6 +613,13 @@ static func _words_of_nearest(lv: Node, key: String) -> String:
 ## Where the free goal line leads (ValleyStories._wayfind: the compass): into the village it names; once he is in it, the
 ## one the line names, who speaks to him at once. INF when it is none of these lines.
 static func free_point(lv: Node, goal: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = free_point_q106(lv, goal)
+	ValleyLife.QE("valley_hamlets.free_point", _qt)
+	return _qr
+
+
+static func free_point_q106(lv: Node, goal: String) -> Vector3:
 	var words := free_goal(lv)
 	for t: SettlementCrowd.Town in SettlementTalk.crowd_of(lv).towns if words != "" else []:
 		var nm := String(t.rec["name"])
@@ -419,6 +638,13 @@ const CALLED_REACH := 1.5      # so far out, in lengths of its own way from home
 
 ## The village that has called him and that he has not been to, or the one whose matter he has taken up; the nearest to home first. null: none.
 static func _called(lv: Node) -> SettlementCrowd.Town:
+	var _qt := ValleyLife.QB()
+	var _qr: SettlementCrowd.Town = _called_q106(lv)
+	ValleyLife.QE("valley_hamlets._called", _qt)
+	return _qr
+
+
+static func _called_q106(lv: Node) -> SettlementCrowd.Town:
 	for t: SettlementCrowd.Town in _by_nearness(lv, HOME):
 		if not HamletBook.matter_of_trade(String(t.rec["trade"])).is_empty() and String(book(lv).run_of(_slot(lv), String(t.rec["hamlet_id"])).get("state", "posted")) in ["posted", "asked"]:
 			return t
@@ -428,6 +654,13 @@ static func _called(lv: Node) -> SettlementCrowd.Town:
 ## The goal line of one who has nothing in hand, by where he stands: a village and what is on everybody's mind there; the road and
 ## where it goes; at home the village he has not been to, and why he would go. "" when nothing is known (the line's old words).
 static func free_goal(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = free_goal_q106(lv)
+	ValleyLife.QE("valley_hamlets.free_goal", _qt)
+	return _qr
+
+
+static func free_goal_q106(lv: Node) -> String:
 	var hero := _hero(lv)
 	var vh := of(lv)
 	if hero == null or vh == null or book(lv) == null or SettlementTalk.crowd_of(lv) == null or guided(lv):
@@ -453,6 +686,12 @@ static func free_goal(lv: Node) -> String:
 
 ## Two of the village speak of it, once a day, while he is near enough to hear it. The crisis of a town goes first (PlaceTroubles).
 func _overheard(lv: Node, body: Node3D) -> void:
+	var _qt := ValleyLife.QB()
+	_overheard_q106(lv, body)
+	ValleyLife.QE("valley_hamlets._overheard", _qt)
+
+
+func _overheard_q106(lv: Node, body: Node3D) -> void:
 	var ai: Variant = lv.get(&"ai_director")
 	var gate: AmbientBarkGate = (ai as Object).get(&"gate") as AmbientBarkGate if ai is Object and is_instance_valid(ai) else null
 	var b := book(lv)
@@ -505,12 +744,26 @@ func _overheard(lv: Node, body: Node3D) -> void:
 
 
 static func _say(gate: AmbientBarkGate, a: SettlementCrowd.Agent, line: String, body: Node3D, exchange: bool) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _say_q106(gate, a, line, body, exchange)
+	ValleyLife.QE("valley_hamlets._say", _qt)
+	return _qr
+
+
+static func _say_q106(gate: AmbientBarkGate, a: SettlementCrowd.Agent, line: String, body: Node3D, exchange: bool) -> bool:
 	var nm := a.name if a.name.length() + line.length() + 2 <= gate.max_chars else a.name.get_slice(" ", 0)
 	return gate.say(nm, line, {"speaker_pos": a.pos, "listener_pos": body.global_position, "exchange": exchange, "priority": AmbientBarkGate.PRIORITY_BARK,
 		"head_node": a.rig, "head_height": a.rig.height if a.rig != null else 1.7})
 
 
 static func _trouble_first(lv: Node, slot: int, run: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _trouble_first_q106(lv, slot, run)
+	ValleyLife.QE("valley_hamlets._trouble_first", _qt)
+	return _qr
+
+
+static func _trouble_first_q106(lv: Node, slot: int, run: Dictionary) -> bool:
 	var rec: Dictionary = EnteringLog.of(_session(lv)).towns(slot).get(String(run["sid"]), {})
 	var pt := PlaceTroubles._of(lv)
 	return pt != null and pt._tries > 0 and not rec.is_empty() and bool(rec["open"]) and not bool(rec["heard"])
@@ -520,12 +773,26 @@ static func _trouble_first(lv: Node, slot: int, run: Dictionary) -> bool:
 
 ## The runs a resident of the hamlet `rec_id` can speak of, their own village's first.
 static func _runs_here(b: HamletBook, slot: int, rec_id: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _runs_here_q106(b, slot, rec_id)
+	ValleyLife.QE("valley_hamlets._runs_here", _qt)
+	return _qr
+
+
+static func _runs_here_q106(b: HamletBook, slot: int, rec_id: String) -> Array:
 	var rs := b.runs(slot).values()
 	return rs.filter(func(r: Dictionary) -> bool: return String(r["id"]) == rec_id) + rs.filter(func(r: Dictionary) -> bool: return String(r["other"]) == rec_id)
 
 
 ## The rows and the words of the matters in the talk with the resident `key` of the hamlet `rec_id`.
 static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dictionary, opening: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = decorate_q106(lv, slot, rec_id, key, resp, opening)
+	ValleyLife.QE("valley_hamlets.decorate", _qt)
+	return _qr
+
+
+static func decorate_q106(lv: Node, slot: int, rec_id: String, key: String, resp: Dictionary, opening: bool) -> Dictionary:
 	var vh := of(lv)
 	var b := book(lv) if vh != null else null
 	if b == null or rec_id == "" or bool(resp.get("closed", false)):
@@ -561,11 +828,24 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 
 
 static func _way_rows(run: Dictionary, role: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _way_rows_q106(run, role)
+	ValleyLife.QE("valley_hamlets._way_rows", _qt)
+	return _qr
+
+
+static func _way_rows_q106(run: Dictionary, role: String) -> Array:
 	return HamletBook.ways(run, role).map(func(w: Dictionary) -> Dictionary: return {"id": "%s%s:%s" % [DO, run["hid"], w["id"]], "label": w["label"]})
 
 
 ## A week after: the one who has a word for him says it. Else the first of the village he speaks with that day says what it is like now.
 func _speaks_of_it(lv: Node, run: Dictionary, rec_id: String, role: String, day: int, lines: Array, npc: int) -> void:
+	var _qt := ValleyLife.QB()
+	_speaks_of_it_q106(lv, run, rec_id, role, day, lines, npc)
+	ValleyLife.QE("valley_hamlets._speaks_of_it", _qt)
+
+
+func _speaks_of_it_q106(lv: Node, run: Dictionary, rec_id: String, role: String, day: int, lines: Array, npc: int) -> void:
 	var w := HamletBook.after(run, day)
 	if role != "" and String(w.get("role", "")) == role:
 		lines.append({"who": npc, "text": w["say"], "kind": "deed"})
@@ -585,6 +865,13 @@ func _speaks_of_it(lv: Node, run: Dictionary, rec_id: String, role: String, day:
 
 ## One of the rows above chosen: the talk's next response, {} when it is not ours.
 static func answer(lv: Node, slot: int, rec_id: String, key: String, choice: String, resp: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = answer_q106(lv, slot, rec_id, key, choice, resp)
+	ValleyLife.QE("valley_hamlets.answer", _qt)
+	return _qr
+
+
+static func answer_q106(lv: Node, slot: int, rec_id: String, key: String, choice: String, resp: Dictionary) -> Dictionary:
 	var vh := of(lv)
 	if vh != null and choice.begins_with(ERRAND):
 		return vh._errand_done(lv, slot, key, choice.trim_prefix(ERRAND), resp)
@@ -613,6 +900,13 @@ static func answer(lv: Node, slot: int, rec_id: String, key: String, choice: Str
 
 ## The way `id` before `role` (or at the thing outside): paid, done, and the hours it takes gone by. What is said to it.
 func act(lv: Node, run: Dictionary, role: String, id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = act_q106(lv, run, role, id)
+	ValleyLife.QE("valley_hamlets.act", _qt)
+	return _qr
+
+
+func act_q106(lv: Node, run: Dictionary, role: String, id: String) -> String:
 	var s := _session(lv)
 	var slot := _slot(lv)
 	var open: Array = HamletBook.ways(run, role).filter(func(w: Dictionary) -> bool: return String(w["id"]) == id)
@@ -642,6 +936,12 @@ func act(lv: Node, run: Dictionary, role: String, id: String) -> String:
 
 ## Whoever has asked has it in the journal, and the goal line leads to the next of them.
 func _journal(lv: Node, run: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_journal_q106(lv, run)
+	ValleyLife.QE("valley_hamlets._journal", _qt)
+
+
+func _journal_q106(lv: Node, run: Dictionary) -> void:
 	var s := _session(lv)
 	var slot := _slot(lv)
 	if s.quest_log.accepted_entry(slot, HamletBook.QUEST + String(run["hid"])).is_empty():
@@ -651,6 +951,12 @@ func _journal(lv: Node, run: Dictionary) -> void:
 
 
 static func _enter_journal(session: Object, slot: int, run: Dictionary, tick: int) -> void:
+	var _qt := ValleyLife.QB()
+	_enter_journal_q106(session, slot, run, tick)
+	ValleyLife.QE("valley_hamlets._enter_journal", _qt)
+
+
+static func _enter_journal_q106(session: Object, slot: int, run: Dictionary, tick: int) -> void:
 	var qid := HamletBook.QUEST + String(run["hid"])
 	var ql: PlayerQuestLog = session.get(&"quest_log")
 	ql.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": String(run["sid"]).to_int(),
@@ -663,6 +969,13 @@ static func _enter_journal(session: Object, slot: int, run: Dictionary, tick: in
 
 ## A few steps from the place, on the village's side, on dry level ground with nothing standing on it.
 func trace_spot(lv: Node, run: Dictionary) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = trace_spot_q106(lv, run)
+	ValleyLife.QE("valley_hamlets.trace_spot", _qt)
+	return _qr
+
+
+func trace_spot_q106(lv: Node, run: Dictionary) -> Vector3:
 	var hid := String(run["hid"])
 	if _spots.has(hid):
 		return _spots[hid]
@@ -690,6 +1003,13 @@ const PERSON_FIRST_DEG := 40.0
 
 ## The residents his business is with now: of the open matters he has asked about (and the two who speak of one he has ridden into), one with a word for him, and of his errands.
 static func wanted(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = wanted_q106(lv)
+	ValleyLife.QE("valley_hamlets.wanted", _qt)
+	return _qr
+
+
+static func wanted_q106(lv: Node) -> Array:
 	var b := book(lv)
 	var out: Array = []
 	for run: Dictionary in b.runs(_slot(lv)).values():
@@ -709,6 +1029,13 @@ static func wanted(lv: Node) -> Array:
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q106(lv, pos, _fwd)
+	ValleyLife.QE("valley_hamlets.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q106(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	var b := book(lv)
 	if b == null or bool(lv.get(&"_in_dungeon")):
@@ -731,6 +1058,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q106(lv, t)
+	ValleyLife.QE("valley_hamlets.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q106(lv: Node, t: Dictionary) -> String:
 	if t.has("key"):
 		return HamletBook.word("person_prompt", {"who": t["who"]})
 	var run := book(lv).run_of(_slot(lv), String(t.get("hid", "")))
@@ -738,6 +1072,13 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q106(lv, t)
+	ValleyLife.QE("valley_hamlets.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q106(lv: Node, t: Dictionary) -> bool:
 	_lv_ref = weakref(lv)
 	if t.has("key"):
 		return not SettlementTalk.of(lv).talk_to_key(String(t["key"])).is_empty()
@@ -756,6 +1097,13 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func card_spec(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = card_spec_q106(lv)
+	ValleyLife.QE("valley_hamlets.card_spec", _qt)
+	return _qr
+
+
+func card_spec_q106(lv: Node) -> Dictionary:
 	var run := book(lv).run_of(_slot(lv), _card_hid)
 	var tr: Dictionary = HamletBook.def(run)["trace"]
 	var nm := String(tr["name"])
@@ -768,6 +1116,12 @@ func card_spec(lv: Node) -> Dictionary:
 
 
 func _present(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q106(lv)
+	ValleyLife.QE("valley_hamlets._present", _qt)
+
+
+func _present_q106(lv: Node) -> void:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "HamletsCard"
@@ -780,6 +1134,12 @@ func _present(lv: Node) -> void:
 
 
 func _on_card_choice(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q106(id)
+	ValleyLife.QE("valley_hamlets._on_card_choice", _qt)
+
+
+func _on_card_choice_q106(id: String) -> void:
 	var lv: Node = _lv_ref.get_ref() as Node if _lv_ref != null else null
 	if lv == null:
 		return
@@ -799,6 +1159,12 @@ func _on_card_choice(id: String) -> void:
 ## The people of the matters are called to their hours in each hamlet (lane N, SettlementCrowd.call_out), whoever has gone for good
 ## to a house nobody sees them leave. Called again whenever it is another list: another day, an end, a load.
 func _call(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_call_q106(lv)
+	ValleyLife.QE("valley_hamlets._call", _qt)
+
+
+func _call_q106(lv: Node) -> void:
 	var sc := SettlementTalk.crowd_of(lv)
 	var all := book(lv).bidden_errands(_slot(lv), book(lv).bidden(_slot(lv), today(lv)))
 	for t: SettlementCrowd.Town in sc.towns:
@@ -813,6 +1179,13 @@ func _call(lv: Node) -> void:
 
 ## A traveller on the road tells what came of one of them: one he has not heard from `teller`, twice at most. "" when there is none.
 static func road_line(lv: Node, teller: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = road_line_q106(lv, teller)
+	ValleyLife.QE("valley_hamlets.road_line", _qt)
+	return _qr
+
+
+static func road_line_q106(lv: Node, teller: String) -> String:
 	var b := book(lv)
 	if b == null or of(lv) == null:
 		return ""
@@ -830,6 +1203,13 @@ static func road_line(lv: Node, teller: String) -> String:
 
 ## Everything that stands before the workhouses now: [{rec, model, pos: Vector3, yaw}], and the things outside.
 func things(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = things_q106(lv)
+	ValleyLife.QE("valley_hamlets.things", _qt)
+	return _qr
+
+
+func things_q106(lv: Node) -> Array:
 	var out: Array = []
 	var b := book(lv)
 	for run: Dictionary in b.runs(_slot(lv)).values():
@@ -850,6 +1230,13 @@ func things(lv: Node) -> Array:
 
 ## {at, out, side} of the door the matter stands before: its first person's workhouse, else the first workhouse there, else the inn.
 static func _workhouse(rec: Dictionary, run: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _workhouse_q106(rec, run)
+	ValleyLife.QE("valley_hamlets._workhouse", _qt)
+	return _qr
+
+
+static func _workhouse_q106(rec: Dictionary, run: Dictionary) -> Dictionary:
 	var bid := ""
 	if not run.is_empty():
 		var first: Dictionary = (run["people"] as Dictionary).values()[0]
@@ -868,6 +1255,12 @@ static func _workhouse(rec: Dictionary, run: Dictionary) -> Dictionary:
 
 
 func _sync_bodies(lv: Node, at: Vector2) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_bodies_q106(lv, at)
+	ValleyLife.QE("valley_hamlets._sync_bodies", _qt)
+
+
+func _sync_bodies_q106(lv: Node, at: Vector2) -> void:
 	if not StandIns.shown():
 		return
 	var near: Array = things(lv).filter(func(t: Dictionary) -> bool: return _flat(t["pos"]).distance_to(at) < DRAW_M)

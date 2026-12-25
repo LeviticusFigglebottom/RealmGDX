@@ -38,6 +38,13 @@ var held_id := ""
 ## The candidate the interact key would use from `pos` looking along `fwd` (flattened), {} when none. The chosen
 ## entry comes back with "distance_m", "angle_deg" and "score" added.
 func pick(cands: Array, pos: Vector3, fwd: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pick_q37(cands, pos, fwd)
+	ValleyLife.QE("interact_pick.pick", _qt)
+	return _qr
+
+
+func pick_q37(cands: Array, pos: Vector3, fwd: Vector3) -> Dictionary:
 	var best := choose(cands, pos, fwd, held_id)
 	held_id = String(best.get("id", ""))
 	return best
@@ -45,6 +52,13 @@ func pick(cands: Array, pos: Vector3, fwd: Vector3) -> Dictionary:
 
 ## The rule without memory of its own (`held` plays the last choice), for tools and tests.
 static func choose(cands: Array, pos: Vector3, fwd: Vector3, held: String = "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q37(cands, pos, fwd, held)
+	ValleyLife.QE("interact_pick.choose", _qt)
+	return _qr
+
+
+static func choose_q37(cands: Array, pos: Vector3, fwd: Vector3, held: String = "") -> Dictionary:
 	var f2 := Vector2(fwd.x, fwd.z)
 	f2 = f2.normalized() if f2.length() > 0.01 else Vector2.ZERO
 	var best := {}

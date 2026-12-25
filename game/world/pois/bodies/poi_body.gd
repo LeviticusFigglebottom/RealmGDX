@@ -45,6 +45,13 @@ static var _lock := Mutex.new()
 
 ## Every kind with a body: kind -> its row, with "lane" and "script" filled in.
 static func rows() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = rows_q112()
+	ValleyLife.QE("poi_body.rows", _qt)
+	return _qr
+
+
+static func rows_q112() -> Dictionary:
 	_lock.lock()
 	if _rows.is_empty():
 		var all := {}
@@ -63,53 +70,129 @@ static func rows() -> Dictionary:
 
 
 static func has_body(kind: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_body_q112(kind)
+	ValleyLife.QE("poi_body.has_body", _qt)
+	return _qr
+
+
+static func has_body_q112(kind: String) -> bool:
 	return rows().has(kind)
 
 
 ## Does this place (a row of a plan) have one? An old place of a journey from before there were bodies may have none (ValleyPlaces.leave_bare).
 static func stands(r: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = stands_q112(r)
+	ValleyLife.QE("poi_body.stands", _qt)
+	return _qr
+
+
+static func stands_q112(r: Dictionary) -> bool:
 	return has_body(String(r["poi"])) and not bool(r.get("bare", false))
 
 
 static func row(kind: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = row_q112(kind)
+	ValleyLife.QE("poi_body.row", _qt)
+	return _qr
+
+
+static func row_q112(kind: String) -> Dictionary:
 	return rows().get(kind, {})
 
 
 static func half_of(kind: String) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = half_of_q112(kind)
+	ValleyLife.QE("poi_body.half_of", _qt)
+	return _qr
+
+
+static func half_of_q112(kind: String) -> Vector2:
 	return _v2(row(kind).get("half", [6.0, 6.0]))
 
 
 ## Where one stands to use it, from its middle (metres; +Z is its front).
 static func spot_of(kind: String) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = spot_of_q112(kind)
+	ValleyLife.QE("poi_body.spot_of", _qt)
+	return _qr
+
+
+static func spot_of_q112(kind: String) -> Vector2:
 	return _v2(row(kind).get("spot", [0.0, half_of(kind).y - 1.0]))
 
 
 ## How far off it is made out, and how high it stands.
 static func seen_m(kind: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = seen_m_q112(kind)
+	ValleyLife.QE("poi_body.seen_m", _qt)
+	return _qr
+
+
+static func seen_m_q112(kind: String) -> float:
 	return float(row(kind).get("seen", 90.0))
 
 
 ## ... and how far off it counts as found (row `found`): nearer than it is seen.
 static func found_m(kind: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = found_m_q112(kind)
+	ValleyLife.QE("poi_body.found_m", _qt)
+	return _qr
+
+
+static func found_m_q112(kind: String) -> float:
 	return float(row(kind).get("found", minf(seen_m(kind) * 0.5, 160.0)))
 
 
 static func tall_m(kind: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = tall_m_q112(kind)
+	ValleyLife.QE("poi_body.tall_m", _qt)
+	return _qr
+
+
+static func tall_m_q112(kind: String) -> float:
 	return float(row(kind).get("height", 6.0))
 
 
 static func _v2(a: Variant) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _v2_q112(a)
+	ValleyLife.QE("poi_body._v2", _qt)
+	return _qr
+
+
+static func _v2_q112(a: Variant) -> Vector2:
 	return Vector2(float(a[0]), float(a[1])) if a is Array and (a as Array).size() == 2 else Vector2(6, 6)
 
 
 ## Main thread, once, before a worker asks: the scripts are loaded and the rows read.
 static func warm() -> void:
+	var _qt := ValleyLife.QB()
+	warm_q112()
+	ValleyLife.QE("poi_body.warm", _qt)
+
+
+static func warm_q112() -> void:
 	for k: String in rows():
 		load(String(row(k)["script"]))
 
 
 ## Which of the row's `bands` (hours of a day, [[6, 7], [18, 19]]) it is, -1 none: what is there only then asks spec.band.
 static func band_at(kind: String, hour: float) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = band_at_q112(kind, hour)
+	ValleyLife.QE("poi_body.band_at", _qt)
+	return _qr
+
+
+static func band_at_q112(kind: String, hour: float) -> int:
 	var bs: Array = row(kind).get("bands", [])
 	for i in bs.size():
 		var a := float(bs[i][0])
@@ -122,6 +205,13 @@ static func band_at(kind: String, hour: float) -> int:
 ## The ground a body holds in the world, as the design's sites tell theirs: {keep_rects: [Rect2] (along the axes, all of it), keep_clear:
 ## [Vector3 (x, z, radius)]: along a turned body, its spot, and the points of its way}. Nothing grows and nothing else is set down there.
 static func keep_of(kind: String, lie: Dictionary, at: Vector2, way := PackedVector2Array()) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = keep_of_q112(kind, lie, at, way)
+	ValleyLife.QE("poi_body.keep_of", _qt)
+	return _qr
+
+
+static func keep_of_q112(kind: String, lie: Dictionary, at: Vector2, way := PackedVector2Array()) -> Dictionary:
 	var half := half_of(kind)
 	var mid: Vector2 = lie["mid"]
 	var yaw := float(lie["yaw"])
@@ -151,6 +241,13 @@ static func keep_of(kind: String, lie: Dictionary, at: Vector2, way := PackedVec
 ## {mid: Vector2, yaw, y (its floor), fall (highest less lowest ground under it), clear: is nothing in its way}.
 ## A row that worldgen laid (`planned`) is taken as it is.
 static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = site_q112(t, kind, r)
+	ValleyLife.QE("poi_body.site", _qt)
+	return _qr
+
+
+static func site_q112(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictionary:
 	var at3: Vector3 = r["pos"]
 	var at := Vector2(at3.x, at3.z)
 	var half := half_of(kind)
@@ -232,6 +329,13 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 ## A level body's floor over 5 x 5 heights of its ground, row by row: over the highest in its middle half, where its walls are, and not
 ## under what most of the rest is. A corner may be a hump of grass; nobody is given a terrace to climb.
 static func floor_of(hs: PackedFloat32Array) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = floor_of_q112(hs)
+	ValleyLife.QE("poi_body.floor_of", _qt)
+	return _qr
+
+
+static func floor_of_q112(hs: PackedFloat32Array) -> float:
 	var top := -INF
 	for j in range(1, 4):
 		for i in range(1, 4):
@@ -243,6 +347,13 @@ static func floor_of(hs: PackedFloat32Array) -> float:
 
 ## At how many points of its ground, no further apart than a lane is wide, a road, water or a house lies.
 static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: float) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = crossed_q112(t, mid, half, yaw)
+	ValleyLife.QE("poi_body.crossed", _qt)
+	return _qr
+
+
+static func crossed_q112(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: float) -> int:
 	var far := half.length() + 1.0
 	if t.road_edge(mid.x, mid.y) > far and t.river_edge(mid.x, mid.y) > far and far < 8.0:
 		return 0
@@ -260,11 +371,25 @@ static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: flo
 
 
 static func corners(mid: Vector2, half: Vector2, yaw: float) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = corners_q112(mid, half, yaw)
+	ValleyLife.QE("poi_body.corners", _qt)
+	return _qr
+
+
+static func corners_q112(mid: Vector2, half: Vector2, yaw: float) -> PackedVector2Array:
 	return PackedVector2Array([mid + turn(Vector2(-half.x, -half.y), yaw), mid + turn(Vector2(half.x, -half.y), yaw), mid + turn(half, yaw), mid + turn(Vector2(-half.x, half.y), yaw)])
 
 
 ## How far a point lies from a box's sides.
 static func box_dist(box: PackedVector2Array, p: Vector2) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = box_dist_q112(box, p)
+	ValleyLife.QE("poi_body.box_dist", _qt)
+	return _qr
+
+
+static func box_dist_q112(box: PackedVector2Array, p: Vector2) -> float:
 	var d := INF
 	for i in box.size():
 		d = minf(d, Geometry2D.get_closest_point_to_segment(p, box[i], box[(i + 1) % box.size()]).distance_to(p))
@@ -273,6 +398,13 @@ static func box_dist(box: PackedVector2Array, p: Vector2) -> float:
 
 ## The ground worldgen laid for a place while it designed the country (PLACES_GROUND.md: `ground` of a row of RegionDesign.places), or {}.
 static func planned(r: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = planned_q112(r)
+	ValleyLife.QE("poi_body.planned", _qt)
+	return _qr
+
+
+static func planned_q112(r: Dictionary) -> Dictionary:
 	var g: Variant = r.get("ground")
 	return g as Dictionary if g is Dictionary and (g as Dictionary).has_all(["pos", "y", "yaw"]) else {}
 
@@ -280,6 +412,13 @@ static func planned(r: Dictionary) -> Dictionary:
 ## What a planned ground tells the body: its word, the water over its floor, the hill behind, its way (local points), and in `extras`
 ## what a bridge, a channel or a shore gives (span_half, lane_half, drop_m, deck_y, edge_z).
 static func told(g: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = told_q112(g)
+	ValleyLife.QE("poi_body.told", _qt)
+	return _qr
+
+
+static func told_q112(g: Dictionary) -> Dictionary:
 	if g.is_empty():
 		return {}
 	var out := {"ground": String(g.get("ground", "level")), "back_m": float(g.get("back_m", 0.0)), "extras": {}}
@@ -297,12 +436,26 @@ static func told(g: Dictionary) -> Dictionary:
 
 ## (x, z) turned as a node with this yaw turns it.
 static func turn(p: Vector2, yaw: float) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = turn_q112(p, yaw)
+	ValleyLife.QE("poi_body.turn", _qt)
+	return _qr
+
+
+static func turn_q112(p: Vector2, yaw: float) -> Vector2:
 	var v := Vector3(p.x, 0.0, p.y).rotated(Vector3.UP, yaw)
 	return Vector2(v.x, v.z)
 
 
 ## The heights under a body, less its floor `y`, RELIEF x RELIEF over its half extents and RELIEF_PAST_M; `height(x, z)`.
 static func relief(kind: String, mid: Vector2, yaw: float, y: float, height: Callable) -> PackedFloat32Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedFloat32Array = relief_q112(kind, mid, yaw, y, height)
+	ValleyLife.QE("poi_body.relief", _qt)
+	return _qr
+
+
+static func relief_q112(kind: String, mid: Vector2, yaw: float, y: float, height: Callable) -> PackedFloat32Array:
 	var n := maxi(int(row(kind).get("relief", RELIEF)), 2)
 	var out := PackedFloat32Array()
 	out.resize(n * n)
@@ -316,6 +469,13 @@ static func relief(kind: String, mid: Vector2, yaw: float, y: float, height: Cal
 
 ## The ground's height over the floor at (x, z) of the body, from its relief (0 without one).
 static func land_at(spec: Dictionary, x: float, z: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = land_at_q112(spec, x, z)
+	ValleyLife.QE("poi_body.land_at", _qt)
+	return _qr
+
+
+static func land_at_q112(spec: Dictionary, x: float, z: float) -> float:
 	var g: PackedFloat32Array = spec.get("relief", PackedFloat32Array())
 	if g.size() < 4:
 		return 0.0
@@ -333,6 +493,13 @@ static func land_at(spec: Dictionary, x: float, z: float) -> float:
 ## The ground's own colour under and round a body, as it is drawn there (linear), row `tint` points a side over the same reach as the
 ## relief; `colour(x, z)`. For what fades out into the land it lies in.
 static func tints(kind: String, mid: Vector2, yaw: float, colour: Callable) -> PackedColorArray:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedColorArray = tints_q112(kind, mid, yaw, colour)
+	ValleyLife.QE("poi_body.tints", _qt)
+	return _qr
+
+
+static func tints_q112(kind: String, mid: Vector2, yaw: float, colour: Callable) -> PackedColorArray:
 	var n := maxi(int(row(kind).get("tint", TINT)), 0)
 	var out := PackedColorArray()
 	var h := half_of(kind) + Vector2.ONE * RELIEF_PAST_M
@@ -347,6 +514,13 @@ static func tints(kind: String, mid: Vector2, yaw: float, colour: Callable) -> P
 
 ## The ground's colour at (x, z) of the body, from its `tint` (alpha 0 without one).
 static func tint_at(spec: Dictionary, x: float, z: float) -> Color:
+	var _qt := ValleyLife.QB()
+	var _qr: Color = tint_at_q112(spec, x, z)
+	ValleyLife.QE("poi_body.tint_at", _qt)
+	return _qr
+
+
+static func tint_at_q112(spec: Dictionary, x: float, z: float) -> Color:
 	var g: PackedColorArray = spec.get("tint", PackedColorArray())
 	if g.size() < 4:
 		return Color(0, 0, 0, 0)
@@ -362,6 +536,13 @@ static func tint_at(spec: Dictionary, x: float, z: float) -> Color:
 ## Four shades of the ground it stands on, darkest first, as the palette wants them ([] where nothing was asked: a stage, a test). The
 ## heather of a moor is in the tufts on it; the ground is brown (the lead's ride, 25 December: a rampart bright pink from end to end).
 static func turf_of(spec: Dictionary) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = turf_of_q112(spec)
+	ValleyLife.QE("poi_body.turf_of", _qt)
+	return _qr
+
+
+static func turf_of_q112(spec: Dictionary) -> Array[String]:
 	var g: PackedColorArray = spec.get("tint", PackedColorArray())
 	var out: Array[String] = []
 	if g.size() < 4:
@@ -386,6 +567,13 @@ static func turf_of(spec: Dictionary) -> Array[String]:
 ##   relief   the ground (land_at); tint: its colours (tint_at)
 ##   sky      the weather that lies on it (PoiSky, docs/cloud/we/places.md)
 static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", culture := "hearthfolk", more := {}) -> Dictionary:      # land: ok, a hand-made spec (tests, the studio); the game names the land
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = spec_of_q112(kind, seed_v, biome, culture, more)
+	ValleyLife.QE("poi_body.spec_of", _qt)
+	return _qr
+
+
+static func spec_of_q112(kind: String, seed_v: int, biome := "temperate_meadow", culture := "hearthfolk", more := {}) -> Dictionary:      # land: ok, a hand-made spec (tests, the studio); the game names the land
 	var out := {"kind": kind, "seed": seed_v, "biome": biome, "culture": culture, "state": "intact", "gore": "low", "era": "", "cause": "",
 		"wear": VoxelVolume.hash3(seed_v, 71, 5), "marks": {"did": {}}, "facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1},
 		"ground": String(row(kind).get("ground", "level")), "water": NAN, "back_m": 0.0, "way": PackedVector2Array(), "band": -1, "extras": {}, "relief": PackedFloat32Array(), "tint": PackedColorArray(), "sky": PoiSky.MILD}
@@ -397,17 +585,38 @@ static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", cult
 
 ## A part with "node": true is made by its own script's function of this name; this one is what a kind without any answers.
 static func node_part(_id: String, _spec: Dictionary) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = node_part_q112(_id, _spec)
+	ValleyLife.QE("poi_body.node_part", _qt)
+	return _qr
+
+
+static func node_part_q112(_id: String, _spec: Dictionary) -> Node3D:
 	return null
 
 
 ## Was `choice` of its card taken here in the last DID_DAYS days?
 static func did(spec: Dictionary, choice: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = did_q112(spec, choice)
+	ValleyLife.QE("poi_body.did", _qt)
+	return _qr
+
+
+static func did_q112(spec: Dictionary, choice: String) -> bool:
 	return ((spec["marks"] as Dictionary)["did"] as Dictionary).has(choice)
 
 
 ## A part as the stand reads it, whatever words a script gave: `name` for id, `drive` for motion, `half` (x, z) with `height` over and
 ## `footing` under its pivot, `swing_deg` for amp.
 static func part_of(p0: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = part_of_q112(p0)
+	ValleyLife.QE("poi_body.part_of", _qt)
+	return _qr
+
+
+static func part_of_q112(p0: Dictionary) -> Dictionary:
 	var p := p0.duplicate()
 	if not p.has("id"):
 		p["id"] = String(p.get("name", "part"))
@@ -424,11 +633,24 @@ static func part_of(p0: Dictionary) -> Dictionary:
 
 
 static func marked(spec: Dictionary, mark: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = marked_q112(spec, mark)
+	ValleyLife.QE("poi_body.marked", _qt)
+	return _qr
+
+
+static func marked_q112(spec: Dictionary, mark: String) -> bool:
 	return bool((spec["marks"] as Dictionary).get(mark, false))
 
 
 ## Steps from the floor at `from` down (or up) to the ground at `to` (x, z, metres), `wide` metres: a man and a horse walk them.
 static func steps(c: PoiCanvas, spec: Dictionary, from: Vector2, to: Vector2, wide := 1.5, role := "stone") -> void:
+	var _qt := ValleyLife.QB()
+	steps_q112(c, spec, from, to, wide, role)
+	ValleyLife.QE("poi_body.steps", _qt)
+
+
+static func steps_q112(c: PoiCanvas, spec: Dictionary, from: Vector2, to: Vector2, wide := 1.5, role := "stone") -> void:
 	var fall := -land_at(spec, to.x, to.y)
 	if fall < 0.2:
 		return
@@ -446,6 +668,13 @@ static func steps(c: PoiCanvas, spec: Dictionary, from: Vector2, to: Vector2, wi
 ## Grows one. Any thread. {kind, canvas facts; "mesh", "far", "faces" (collision), "parts": [{..., "mesh", "far"}], "lights", "flames",
 ## "hooks", "tall", "ms", "floaters", "sdigest", "vdigest"}; `visuals` false makes no mesh.
 static func make(spec: Dictionary, visuals := true) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = make_q112(spec, visuals)
+	ValleyLife.QE("poi_body.make", _qt)
+	return _qr
+
+
+static func make_q112(spec: Dictionary, visuals := true) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var kind := String(spec["kind"])
 	var r := row(kind)
@@ -528,6 +757,12 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 
 ## What stands on the ground goes down into it: under a level floor to below the lowest ground, on open land into the land itself.
 static func _found(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_found_q112(c, land, open)
+	ValleyLife.QE("poi_body._found", _qt)
+
+
+static func _found_q112(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
 	if land.is_empty():
 		c.footing()
 		return
@@ -555,6 +790,12 @@ static func _found(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
 ## No lawn before a place: where a kind laid turf, feet have been. Trodden earth in patches, most of it about the spot he comes to, and the
 ## turf between them of more than one shade. Colour only: nothing is higher or lower for it.
 static func _worn(c: PoiCanvas, spec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_worn_q112(c, spec)
+	ValleyLife.QE("poi_body._worn", _qt)
+
+
+static func _worn_q112(c: PoiCanvas, spec: Dictionary) -> void:
 	var turf := {}
 	for id_v: int in c.ids("ground"):
 		turf[id_v] = true
@@ -576,6 +817,12 @@ static func _worn(c: PoiCanvas, spec: Dictionary) -> void:
 ## No rug under a place: earth, sand, ash or turf a kind laid no more than two voxels high thins out toward its rim, by patches, till the
 ## land's own cover is all there is. What stands on it, and the ground under it, stays.
 static func _fray(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_fray_q112(c, land, open)
+	ValleyLife.QE("poi_body._fray", _qt)
+
+
+static func _fray_q112(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
 	var n := c.sx * c.sz
 	var earth := {}
 	for role: String in EARTH:
@@ -618,6 +865,12 @@ static func _fray(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
 ## Earth heaped against a level floor all round, one voxel down for one and a half out, till it meets the land: wherever he comes from he
 ## walks up. Only over columns where the kind drew nothing (its pits and pools stay).
 static func _bank(c: PoiCanvas, land: PackedInt32Array, water := NAN) -> void:
+	var _qt := ValleyLife.QB()
+	_bank_q112(c, land, water)
+	ValleyLife.QE("poi_body._bank", _qt)
+
+
+static func _bank_q112(c: PoiCanvas, land: PackedInt32Array, water := NAN) -> void:
 	var wet := c.gy + int(floorf(water * PoiCanvas.INV)) if is_finite(water) else -1      # no earth is heaped into the water: it ends at the shore
 	var from := PackedInt32Array()
 	var seen := PackedByteArray()
@@ -713,6 +966,13 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array, water := NAN) -> void:
 
 
 static func _shape(c: PoiCanvas, visuals: bool, off: Vector3, solid := true) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _shape_q112(c, visuals, off, solid)
+	ValleyLife.QE("poi_body._shape", _qt)
+	return _qr
+
+
+static func _shape_q112(c: PoiCanvas, visuals: bool, off: Vector3, solid := true) -> Dictionary:
 	var a := Vector2i.ZERO
 	var b := Vector2i(c.sx, c.sz)
 	var out := {"mesh": null, "far": null, "faces": PackedVector3Array()}
@@ -729,6 +989,13 @@ static func _shape(c: PoiCanvas, visuals: bool, off: Vector3, solid := true) -> 
 ## The same body in half-metre cells, for the country beyond NEAR_M: a cell stands where at least an eighth of it does, in the shade
 ## most seen from outside (the outermost found).
 static func _far_mesh(c: PoiCanvas, off: Vector3) -> ArrayMesh:
+	var _qt := ValleyLife.QB()
+	var _qr: ArrayMesh = _far_mesh_q112(c, off)
+	ValleyLife.QE("poi_body._far_mesh", _qt)
+	return _qr
+
+
+static func _far_mesh_q112(c: PoiCanvas, off: Vector3) -> ArrayMesh:
 	var data := c.vol.get_data()
 	var lay := c.sx * c.sz
 	var nx := (c.sx + FAR - 1) / FAR

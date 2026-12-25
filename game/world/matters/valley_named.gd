@@ -22,6 +22,13 @@ var log: Array[Dictionary] = []             # {day, event, speaker, line}
 
 ## His deeds of an earlier day that nobody has named yet, the newest first: [{event, kind, sub}].
 static func open_deeds(s: ValleySession, slot: int) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = open_deeds_q109(s, slot)
+	ValleyLife.QE("valley_named.open_deeds", _qt)
+	return _qr
+
+
+static func open_deeds_q109(s: ValleySession, slot: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var st: Object = s.deeds.store if s != null and s.deeds != null else null
 	var pid := s.deeds.person_of(slot) if st != null else 0
@@ -43,6 +50,13 @@ static func open_deeds(s: ValleySession, slot: int) -> Array[Dictionary]:
 
 ## What `npc` would say of deed `d`; it fits a caption under their first name.
 static func line_for(s: ValleySession, d: Dictionary, npc: int, max_chars := 48) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = line_for_q109(s, d, npc, max_chars)
+	ValleyLife.QE("valley_named.line_for", _qt)
+	return _qr
+
+
+static func line_for_q109(s: ValleySession, d: Dictionary, npc: int, max_chars := 48) -> String:
 	var lines: Dictionary = TownMatters.data().get("named", {})
 	var pool: Array = lines.get("%s:%s" % [d["kind"], d["sub"]], lines.get(String(d["kind"]), []))
 	var first := String(s.deeds.store.first_name(npc))
@@ -51,6 +65,12 @@ static func line_for(s: ValleySession, d: Dictionary, npc: int, max_chars := 48)
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q109(lv, dt)
+	ValleyLife.QE("valley_named.on_valley_tick", _qt)
+
+
+func on_valley_tick_q109(lv: Node, dt: float) -> void:
 	_t -= dt
 	_gap = maxf(0.0, _gap - minf(dt, 0.25))
 	if _t > 0.0 or planted_silent:

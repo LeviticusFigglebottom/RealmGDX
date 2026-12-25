@@ -16,24 +16,59 @@ var log: Array[Dictionary] = []             # tests: what came of every load
 
 
 static func _measures(n: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _measures_q100(n)
+	ValleyLife.QE("valley_carters._measures", _qt)
+	return _qr
+
+
+static func _measures_q100(n: int) -> String:
 	return VoiceWords.count(n, "measure")
 
 
 static func _tick_now(s: ValleySession) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_now_q100(s)
+	ValleyLife.QE("valley_carters._tick_now", _qt)
+	return _qr
+
+
+static func _tick_now_q100(s: ValleySession) -> int:
 	return int(s.chronicle.call(&"get_tick")) if s != null and s.chronicle != null else 0
 
 
 static func _open_road(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _open_road_q100(lv)
+	ValleyLife.QE("valley_carters._open_road", _qt)
+	return _qr
+
+
+static func _open_road_q100(lv: Node) -> bool:
 	return ValleyRoadTravel.of(lv).roads_shut() == ""
 
 
 static func hours_to(s: ValleySession, slot: int, sid: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = hours_to_q100(s, slot, sid)
+	ValleyLife.QE("valley_carters.hours_to", _qt)
+	return _qr
+
+
+static func hours_to_q100(s: ValleySession, slot: int, sid: int) -> float:
 	var plan := s.plan_settlement_travel(slot, sid, "walk")
 	return GrainCarts.cart_hours(float(plan.get("travel_hours", GrainCarts.rule("min_hours"))))
 
 
 ## The choices a card offers for grain another town wants: [{id: "send:<sid>", text, hint, enabled}] ("" cart: any at the granary).
 static func choices(lv: Node, slot: int) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = choices_q100(lv, slot)
+	ValleyLife.QE("valley_carters.choices", _qt)
+	return _qr
+
+
+static func choices_q100(lv: Node, slot: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var s := lv.get(&"session") as ValleySession
 	if s == null or s.quest_board == null or s.deeds == null:
@@ -48,6 +83,13 @@ static func choices(lv: Node, slot: int) -> Array[Dictionary]:
 
 ## Everything he carries goes on a cart for `sid`: the one he stands before (`cart_id`), else the next to leave the town.
 static func send(lv: Node, slot: int, sid: int, cart_id := -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = send_q100(lv, slot, sid, cart_id)
+	ValleyLife.QE("valley_carters.send", _qt)
+	return _qr
+
+
+static func send_q100(lv: Node, slot: int, sid: int, cart_id := -1) -> Dictionary:
 	var s := lv.get(&"session") as ValleySession
 	var to := {}
 	for w: Dictionary in s.quest_board.far_wants():
@@ -84,6 +126,13 @@ static func send(lv: Node, slot: int, sid: int, cart_id := -1) -> Dictionary:
 
 
 static func _args(l: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _args_q100(l)
+	ValleyLife.QE("valley_carters._args", _qt)
+	return _qr
+
+
+static func _args_q100(l: Dictionary) -> Dictionary:
 	var road := String(l["road"])
 	return {"n": _measures(int(l["sent"])), "left": _measures(int(l["left"])), "place": l["name"], "road": road,
 		"carter": String(l["carter"]) if String(l["carter"]) != "" else GrainCarts.word("unknown_carter")}
@@ -92,6 +141,12 @@ static func _args(l: Dictionary) -> Dictionary:
 # ------------------------------------------------------------------ the day
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q100(lv, dt)
+	ValleyLife.QE("valley_carters.on_valley_tick", _qt)
+
+
+func on_valley_tick_q100(lv: Node, dt: float) -> void:
 	_poll -= dt
 	if _poll > 0.0:
 		return
@@ -114,6 +169,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## Whoever walks his stretch beside the cart that carries his grain has seen it safely past the worst of the road.
 func _watch_escorts(lv: Node, g: GrainCarts) -> void:
+	var _qt := ValleyLife.QB()
+	_watch_escorts_q100(lv, g)
+	ValleyLife.QE("valley_carters._watch_escorts", _qt)
+
+
+func _watch_escorts_q100(lv: Node, g: GrainCarts) -> void:
 	var eco := ValleyEconomyBinding.of(lv)
 	if eco == null or eco.caravans == null:
 		return
@@ -126,6 +187,13 @@ func _watch_escorts(lv: Node, g: GrainCarts) -> void:
 
 
 static func _cart_at(lv: Node, cart_id: int) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _cart_at_q100(lv, cart_id)
+	ValleyLife.QE("valley_carters._cart_at", _qt)
+	return _qr
+
+
+static func _cart_at_q100(lv: Node, cart_id: int) -> Vector3:
 	var ai := lv.get(&"ai_director") as AiDirector
 	if ai != null and ai.traffic != null:
 		for r: Dictionary in ai.traffic.roster():
@@ -135,6 +203,12 @@ static func _cart_at(lv: Node, cart_id: int) -> Vector3:
 
 
 func _attacked(lv: Node, s: ValleySession, g: GrainCarts, l: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_attacked_q100(lv, s, g, l)
+	ValleyLife.QE("valley_carters._attacked", _qt)
+
+
+func _attacked_q100(lv: Node, s: ValleySession, g: GrainCarts, l: Dictionary) -> void:
 	var at := _cart_at(lv, int(l["carrier"]))
 	var body := lv.get(&"player_actor") as Node3D
 	var enc := lv.get(&"combat_encounters") as ValleyCombatEncounters
@@ -167,6 +241,12 @@ func _attacked(lv: Node, s: ValleySession, g: GrainCarts, l: Dictionary) -> void
 
 
 func _watch_fight(lv: Node, s: ValleySession, g: GrainCarts) -> void:
+	var _qt := ValleyLife.QB()
+	_watch_fight_q100(lv, s, g)
+	ValleyLife.QE("valley_carters._watch_fight", _qt)
+
+
+func _watch_fight_q100(lv: Node, s: ValleySession, g: GrainCarts) -> void:
 	if _fight.is_empty():
 		return
 	var l := {}
@@ -191,6 +271,12 @@ func _watch_fight(lv: Node, s: ValleySession, g: GrainCarts) -> void:
 
 
 static func _toast(lv: Node, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q100(lv, text)
+	ValleyLife.QE("valley_carters._toast", _qt)
+
+
+static func _toast_q100(lv: Node, text: String) -> void:
 	var hud: Variant = lv.get(&"hud")
 	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
 		(hud as Object).call(&"show_toast", text, 5.0)
@@ -198,6 +284,12 @@ static func _toast(lv: Node, text: String) -> void:
 
 ## The hours are over: the grain is there, in the Chronicle, on the board, and in somebody's mouth.
 func _arrived(lv: Node, s: ValleySession, l: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_arrived_q100(lv, s, l)
+	ValleyLife.QE("valley_carters._arrived", _qt)
+
+
+func _arrived_q100(lv: Node, s: ValleySession, l: Dictionary) -> void:
 	var eco := ValleyEconomyBinding.of(lv)
 	if eco != null and eco.caravans != null and int(l["carrier"]) >= 0 and String(eco.caravans._st(int(l["carrier"])).get("status", "")) == "raided" and String(l["attack"]) != "held":
 		l["left"] = 0                              # somebody (he himself, perhaps) fell on that very cart
@@ -219,6 +311,13 @@ func _arrived(lv: Node, s: ValleySession, l: Dictionary) -> void:
 
 ## The Chronicle's deed for the town `sid`; true when its shortage is over. Standing with the realm that holds it, by how it came.
 static func book(s: ValleySession, slot: int, sid: int, measures: int, standing: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = book_q100(s, slot, sid, measures, standing)
+	ValleyLife.QE("valley_carters.book", _qt)
+	return _qr
+
+
+static func book_q100(s: ValleySession, slot: int, sid: int, measures: int, standing: float) -> bool:
 	s.deeds._chronicle_deed(slot, "deliver_grain", {"settlement_id": sid, "amount": maxi(400, measures * ValleyDeedConsequences.UNITS_PER_MEASURE)}, 0)
 	var t := _tick_now(s)                                      # the Chronicle takes a deed in at its next step, up to an hour off when it stands between two
 	for k in range(1, 62):
@@ -235,6 +334,12 @@ static func book(s: ValleySession, slot: int, sid: int, measures: int, standing:
 
 
 static func _proclaim(s: ValleySession, l: Dictionary, lifted: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_proclaim_q100(s, l, lifted)
+	ValleyLife.QE("valley_carters._proclaim", _qt)
+
+
+static func _proclaim_q100(s: ValleySession, l: Dictionary, lifted: bool) -> void:
 	var procs: Array = s.quest_board.proclamations
 	var now := _tick_now(s)
 	var args := _args(l)
@@ -249,18 +354,39 @@ static func _proclaim(s: ValleySession, l: Dictionary, lifted: bool) -> void:
 
 ## What the notice of a want elsewhere says about the way.
 static func way_words(roads_shut: bool) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = way_words_q100(roads_shut)
+	ValleyLife.QE("valley_carters.way_words", _qt)
+	return _qr
+
+
+static func way_words_q100(roads_shut: bool) -> String:
 	return GrainCarts.word("notice_way" if roads_shut else "notice_way_open")
 
 
 # ------------------------------------------------------------------ brought by his own hand (another town's talk)
 
 static func _brings(lv: Node, slot: int, sid: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _brings_q100(lv, slot, sid)
+	ValleyLife.QE("valley_carters._brings", _qt)
+	return _qr
+
+
+static func _brings_q100(lv: Node, slot: int, sid: int) -> bool:
 	var s := lv.get(&"session") as ValleySession if lv != null else null
 	return s != null and s.deeds != null and sid != 0 and s.deeds.pack_grain(slot) > 0 and bool(ValleyDeedConsequences.shortage(s, sid).get("open", false))
 
 
 ## SettlementTalk._decorate: whoever he talks to in a town that wants grain, while he carries some.
 static func far_decorate(lv: Node, slot: int, sid: int, resp: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = far_decorate_q100(lv, slot, sid, resp)
+	ValleyLife.QE("valley_carters.far_decorate", _qt)
+	return _qr
+
+
+static func far_decorate_q100(lv: Node, slot: int, sid: int, resp: Dictionary) -> Dictionary:
 	if bool(resp.get("closed", false)) or not _brings(lv, slot, sid):
 		return resp
 	var menu: Array = (resp.get("menu", []) as Array).duplicate()
@@ -277,6 +403,13 @@ static func far_decorate(lv: Node, slot: int, sid: int, resp: Dictionary) -> Dic
 
 ## The row above, answered: all he carries, there and then. "" when he has none to give.
 static func far_give(lv: Node, slot: int, sid: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = far_give_q100(lv, slot, sid)
+	ValleyLife.QE("valley_carters.far_give", _qt)
+	return _qr
+
+
+static func far_give_q100(lv: Node, slot: int, sid: int) -> String:
 	if not _brings(lv, slot, sid):
 		return ""
 	var s := lv.get(&"session") as ValleySession

@@ -24,6 +24,13 @@ var log: Array[Dictionary] = []             # {day, key, quirk, pose, line}
 
 
 static func habit_of(s: ValleySession, npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = habit_of_q107(s, npc)
+	ValleyLife.QE("valley_habits.habit_of", _qt)
+	return _qr
+
+
+static func habit_of_q107(s: ValleySession, npc: int) -> Dictionary:
 	var all: Dictionary = TownMatters.data().get("habits", {})
 	for q: StringName in s.deeds.store.quirk_tokens(npc):
 		var id := String(q).get_slice(".", String(q).get_slice_count(".") - 1)
@@ -33,11 +40,24 @@ static func habit_of(s: ValleySession, npc: int) -> Dictionary:
 
 
 static func line_for(h: Dictionary, first: String, day: int, npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = line_for_q107(h, first, day, npc)
+	ValleyLife.QE("valley_habits.line_for", _qt)
+	return _qr
+
+
+static func line_for_q107(h: Dictionary, first: String, day: int, npc: int) -> String:
 	var fits: Array = (h.get("says", []) as Array).filter(func(l: String) -> bool: return ("%s: %s" % [first, l]).length() <= 48)
 	return String(fits[posmod(day + npc, fits.size())]) if not fits.is_empty() else ""
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q107(lv, dt)
+	ValleyLife.QE("valley_habits.on_valley_tick", _qt)
+
+
+func on_valley_tick_q107(lv: Node, dt: float) -> void:
 	dt = minf(dt, 0.25)
 	_gap = maxf(0.0, _gap - dt)
 	var ai := lv.get(&"ai_director") as AiDirector
@@ -85,6 +105,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 
 func _stop(res: ValleyResidents) -> void:
+	var _qt := ValleyLife.QB()
+	_stop_q107(res)
+	ValleyLife.QE("valley_habits._stop", _qt)
+
+
+func _stop_q107(res: ValleyResidents) -> void:
 	var a := res.agent(String(_doing["key"]))
 	var mine: Variant = res.external_hold.get(_doing["eid"], null)
 	if mine is Dictionary and (mine as Dictionary).has("habits"):

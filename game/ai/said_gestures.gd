@@ -43,6 +43,13 @@ const AT_THE_MOUTH := [&"drink", &"munch", &"sip"]
 
 ## The words between the first two asterisks, "" when there are none.
 static func words(text: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = words_q26(text)
+	ValleyLife.QE("said_gestures.words", _qt)
+	return _qr
+
+
+static func words_q26(text: String) -> String:
 	var a := text.find("*")
 	var b := text.find("*", a + 1) if a >= 0 else -1
 	return text.substr(a + 1, b - a - 1).strip_edges() if b > a + 1 else ""
@@ -50,6 +57,13 @@ static func words(text: String) -> String:
 
 ## The gesture of a line: a habit, STILL, SOUND, or NONE. One no row knows is taken for STILL.
 static func of(text: String) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = of_q26(text)
+	ValleyLife.QE("said_gestures.of", _qt)
+	return _qr
+
+
+static func of_q26(text: String) -> StringName:
 	var w := words(text).to_lower()
 	if w == "":
 		return NONE
@@ -62,12 +76,26 @@ static func of(text: String) -> StringName:
 
 
 static func known(text: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = known_q26(text)
+	ValleyLife.QE("said_gestures.known", _qt)
+	return _qr
+
+
+static func known_q26(text: String) -> bool:
 	var w := words(text).to_lower()
 	return w == "" or TABLE.has(w) or TABLE.keys().any(func(k: String) -> bool: return k.ends_with(" ") and w.begins_with(k))
 
 
 ## Whether this body can do what the line says, now: it stands, and its hands are empty. A body nobody sees can do anything.
 static func can(rig: VoxelRig, text: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = can_q26(rig, text)
+	ValleyLife.QE("said_gestures.can", _qt)
+	return _qr
+
+
+static func can_q26(rig: VoxelRig, text: String) -> bool:
 	if of(text) in [NONE, SOUND] or not is_instance_valid(rig):
 		return true
 	var hips := rig.bones.get(&"hips") as Node3D
@@ -80,6 +108,13 @@ static func can(rig: VoxelRig, text: String) -> bool:
 
 ## A pipe or a straw between the teeth: nobody drinks or eats round it. (One lost in a beard is not drawn: FigureGear.)
 static func teeth_full(rig: VoxelRig) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = teeth_full_q26(rig)
+	ValleyLife.QE("said_gestures.teeth_full", _qt)
+	return _qr
+
+
+static func teeth_full_q26(rig: VoxelRig) -> bool:
 	var look := rig.desc.get("look") as NpcLook
 	if look == null or String(look.feature(&"beard", &"")) in ["short", "full", "long", "forked"]:
 		return false
@@ -88,6 +123,13 @@ static func teeth_full(rig: VoxelRig) -> bool:
 
 ## `habit` with what an inn regular is at: "yes", "no" (its hands have work, or it is up and about), or "is" when it does so already.
 static func at_table(habit: StringName, actor: RigActor) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = at_table_q26(habit, actor)
+	ValleyLife.QE("said_gestures.at_table", _qt)
+	return _qr
+
+
+static func at_table_q26(habit: StringName, actor: RigActor) -> StringName:
 	if habit in [NONE, SOUND]:
 		return &"yes"
 	var act: StringName = actor.anim.action if actor.anim != null else &""
@@ -102,6 +144,13 @@ static func at_table(habit: StringName, actor: RigActor) -> StringName:
 
 ## The line without its gesture.
 static func bare(text: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = bare_q26(text)
+	ValleyLife.QE("said_gestures.bare", _qt)
+	return _qr
+
+
+static func bare_q26(text: String) -> String:
 	var a := text.find("*")
 	var b := text.find("*", a + 1) if a >= 0 else -1
 	return (text.left(a).strip_edges() + " " + text.substr(b + 1).strip_edges()).strip_edges() if b > a else text
@@ -110,6 +159,12 @@ static func bare(text: String) -> String:
 ## `lines` of `npc` as this body can say them: a gesture it cannot do now is left out of its line; a line that was nothing
 ## else asks `other` (Callable() -> String) for another, and waits for a better time (is left out) when there is none.
 static func fit(lines: Array, npc: int, rig: VoxelRig, other := Callable()) -> void:
+	var _qt := ValleyLife.QB()
+	fit_q26(lines, npc, rig, other)
+	ValleyLife.QE("said_gestures.fit", _qt)
+
+
+static func fit_q26(lines: Array, npc: int, rig: VoxelRig, other := Callable()) -> void:
 	for i in range(lines.size() - 1, -1, -1):
 		var l: Dictionary = lines[i]
 		var text := String(l.get("text", ""))

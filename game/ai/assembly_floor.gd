@@ -22,6 +22,13 @@ const RADIUS := 2.5
 
 ## {rows: [{place, pos, yaw, sit, side}], mid, out, player_listen: {pos, yaw}, player_step_in: {pos, yaw}, rail}
 static func places(kind: String, folk: String, elders := 6, commons := 8) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = places_q7(kind, folk, elders, commons)
+	ValleyLife.QE("assembly_floor.places", _qt)
+	return _qr
+
+
+static func places_q7(kind: String, folk: String, elders := 6, commons := 8) -> Dictionary:
 	var sit: StringName = (SEATS.get(folk, SEATS["hearthfolk"]) as Array)[0]
 	var rows: Array = []
 	var out := {"rows": rows, "mid": Vector3(0, 0, 0.1 if kind == "court" else -0.1), "out": Vector3(0, 0, 7.0), "led": Vector3(-4.6, 0, 1.45), "rail": kind == "court"}
@@ -55,4 +62,11 @@ static func places(kind: String, folk: String, elders := 6, commons := 8) -> Dic
 
 
 static func _row(place: String, pos: Vector3, toward: Vector3, sit: StringName, side: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _row_q7(place, pos, toward, sit, side)
+	ValleyLife.QE("assembly_floor._row", _qt)
+	return _qr
+
+
+static func _row_q7(place: String, pos: Vector3, toward: Vector3, sit: StringName, side: int) -> Dictionary:
 	return {"place": place, "pos": pos, "yaw": atan2(toward.x - pos.x, toward.z - pos.z), "sit": sit, "side": side}

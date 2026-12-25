@@ -69,21 +69,49 @@ var _card: InteractionCardPresenter = null
 # ------------------------------------------------------------------ readers
 
 static func _session(lv: Node) -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q91(lv)
+	ValleyLife.QE("valley_skills_life._session", _qt)
+	return _qr
+
+
+static func _session_q91(lv: Node) -> ValleySession:
 	return lv.get(&"session") as ValleySession if lv != null else null
 
 
 static func _ws(lv: Node) -> WeaponSkills:
+	var _qt := ValleyLife.QB()
+	var _qr: WeaponSkills = _ws_q91(lv)
+	ValleyLife.QE("valley_skills_life._ws", _qt)
+	return _qr
+
+
+static func _ws_q91(lv: Node) -> WeaponSkills:
 	var s := _session(lv)
 	return s.progression.weapon_skills if s != null and s.progression != null else null
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q91(lv)
+	ValleyLife.QE("valley_skills_life._slot", _qt)
+	return _qr
+
+
+static func _slot_q91(lv: Node) -> int:
 	return int(lv.get(&"local_slot")) if lv != null else 0
 
 
 ## The skill key for the weapon in hand (the hit hook's own rule): its id when WeaponSkills knows it, else the
 ## fallback table's family; "" with no weapon a family knows (a staff).
 static func weapon_key(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = weapon_key_q91(lv)
+	ValleyLife.QE("valley_skills_life.weapon_key", _qt)
+	return _qr
+
+
+static func weapon_key_q91(lv: Node) -> String:
 	var ws := _ws(lv)
 	var lo: Variant = lv.get(&"weapon_loadout") if lv != null else null
 	if ws == null or not (lo is WeaponLoadoutController):
@@ -97,6 +125,13 @@ static func weapon_key(lv: Node) -> String:
 
 
 func trainer_pos(lv: Node) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = trainer_pos_q91(lv)
+	ValleyLife.QE("valley_skills_life.trainer_pos", _qt)
+	return _qr
+
+
+func trainer_pos_q91(lv: Node) -> Vector3:
 	var ring: Variant = ValleyGroundedProps.use_point_of(lv, "sparring_ring")
 	if not (ring is Vector3):
 		return Vector3.INF
@@ -116,6 +151,13 @@ func trainer_pos(lv: Node) -> Vector3:
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q91(lv, pos, _fwd)
+	ValleyLife.QE("valley_skills_life.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q91(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var at := trainer_pos(lv)
 	if not at.is_finite() or Vector2(at.x - pos.x, at.z - pos.z).length() > 8.0:
 		return []
@@ -123,6 +165,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q91(lv, t)
+	ValleyLife.QE("valley_skills_life.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q91(lv: Node, t: Dictionary) -> String:
 	if String(t.get("id", "")) == TRAINER_ID:
 		var txt := ScreenWords.raw("valley.skills_life.ask_the_drill_master_for_a")
 		var bl := ValleySkillLessons.of(_session(lv))
@@ -132,6 +181,13 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q91(lv, t)
+	ValleyLife.QE("valley_skills_life.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q91(lv: Node, t: Dictionary) -> bool:
 	if String(t.get("id", "")) != TRAINER_ID:
 		return false
 	open_trainer_card(lv)
@@ -139,6 +195,12 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q91(lv, dt)
+	ValleyLife.QE("valley_skills_life.on_valley_tick", _qt)
+
+
+func on_valley_tick_q91(lv: Node, dt: float) -> void:
 	_lv = lv
 	_clock += dt
 	_since_toast += dt
@@ -160,6 +222,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 var last_paid_min := 0
 
 func _pay_owed_time(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_pay_owed_time_q91(lv)
+	ValleyLife.QE("valley_skills_life._pay_owed_time", _qt)
+
+
+func _pay_owed_time_q91(lv: Node) -> void:
 	var s := _session(lv)
 	var bl := ValleySkillLessons.of(s) if s != null else null
 	if bl == null:
@@ -178,6 +246,12 @@ var _trainer_body: StandIns = null
 
 ## The drill-master himself, at his post by the ring, waster in hand, facing the way people come.
 func _stand_trainer(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_stand_trainer_q91(lv)
+	ValleyLife.QE("valley_skills_life._stand_trainer", _qt)
+
+
+func _stand_trainer_q91(lv: Node) -> void:
 	if not StandIns.shown() or (_trainer_body != null and is_instance_valid(_trainer_body)):
 		return
 	var at := trainer_pos(lv)
@@ -197,6 +271,13 @@ var bond_fn: Callable = ValleyCompanionLife.bond_mods
 
 ## Puts the weapon in hand's felt modifiers on the player's own body. Returns what was applied ({} = untrained).
 func apply_felt_mods(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = apply_felt_mods_q91(lv)
+	ValleyLife.QE("valley_skills_life.apply_felt_mods", _qt)
+	return _qr
+
+
+func apply_felt_mods_q91(lv: Node) -> Dictionary:
 	var actor := lv.get(&"player_actor") as RigActor
 	var ws := _ws(lv)
 	if actor == null or not is_instance_valid(actor) or ws == null:
@@ -219,6 +300,12 @@ func apply_felt_mods(lv: Node) -> Dictionary:
 # ------------------------------------------------------------------ (b) the world answers
 
 func _watch_levels(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_watch_levels_q91(lv)
+	ValleyLife.QE("valley_skills_life._watch_levels", _qt)
+
+
+func _watch_levels_q91(lv: Node) -> void:
 	var ws := _ws(lv)
 	var slot := _slot(lv)
 	if ws == null or not ws.has_slot(slot):
@@ -254,6 +341,12 @@ var _post_seen: Variant = null
 var _post_told: Dictionary = {}         # family -> true
 
 func _watch_post(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_watch_post_q91(lv)
+	ValleyLife.QE("valley_skills_life._watch_post", _qt)
+
+
+func _watch_post_q91(lv: Node) -> void:
 	var eco := ValleyEconomyBinding.of(lv)
 	if eco == null:
 		return
@@ -275,6 +368,12 @@ func _watch_post(lv: Node) -> void:
 
 
 func _queue_toast(fam: String, kind: String, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_queue_toast_q91(fam, kind, text)
+	ValleyLife.QE("valley_skills_life._queue_toast", _qt)
+
+
+func _queue_toast_q91(fam: String, kind: String, text: String) -> void:
 	if kind == "level":
 		for q: Dictionary in _queue:
 			if String(q["fam"]) == fam and String(q["kind"]) == "level":
@@ -291,6 +390,12 @@ func _queue_toast(fam: String, kind: String, text: String) -> void:
 
 
 func _pump_toasts(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_pump_toasts_q91(lv)
+	ValleyLife.QE("valley_skills_life._pump_toasts", _qt)
+
+
+func _pump_toasts_q91(lv: Node) -> void:
 	if _queue.is_empty() or _since_toast < TOAST_GAP_S or _clock - float(_queue[0]["at"]) < TOAST_HOLD_S:
 		return
 	var q: Dictionary = _queue.pop_front()
@@ -304,17 +409,37 @@ func _pump_toasts(lv: Node) -> void:
 
 
 func pending_toasts() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = pending_toasts_q91()
+	ValleyLife.QE("valley_skills_life.pending_toasts", _qt)
+	return _qr
+
+
+func pending_toasts_q91() -> int:
 	return _queue.size()
 
 
 ## Seconds of the valley's frames this provider has seen (the toasts' own clock).
 func clock_s() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = clock_s_q91()
+	ValleyLife.QE("valley_skills_life.clock_s", _qt)
+	return _qr
+
+
+func clock_s_q91() -> float:
 	return _clock
 
 
 # ------------------------------------------------------------------ (c) trades
 
 func _bind_surfaces(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_bind_surfaces_q91(lv)
+	ValleyLife.QE("valley_skills_life._bind_surfaces", _qt)
+
+
+func _bind_surfaces_q91(lv: Node) -> void:
 	var s := _session(lv)
 	var surf: ValleySurfaces = s.surfaces if s != null else null
 	if surf == null or surf == _surf_bound:
@@ -324,6 +449,12 @@ func _bind_surfaces(lv: Node) -> void:
 
 
 func _on_command_applied(rec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_command_applied_q91(rec)
+	ValleyLife.QE("valley_skills_life._on_command_applied", _qt)
+
+
+func _on_command_applied_q91(rec: Dictionary) -> void:
 	if _lv == null or not is_instance_valid(_lv) or StringName(rec.get("op", &"")) != &"day_labour":
 		return
 	var slot := _slot(_lv)
@@ -370,6 +501,13 @@ func _on_command_applied(rec: Dictionary) -> void:
 var _shift_card: InteractionCardPresenter = null
 
 func ask_shift(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = ask_shift_q91(lv)
+	ValleyLife.QE("valley_skills_life.ask_shift", _qt)
+	return _qr
+
+
+func ask_shift_q91(lv: Node) -> bool:
 	_lv = lv
 	var s := _session(lv)
 	var lessons := ValleySkillLessons.of(s)
@@ -408,6 +546,12 @@ func ask_shift(lv: Node) -> bool:
 
 
 func _on_shift_choice(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_shift_choice_q91(choice_id)
+	ValleyLife.QE("valley_skills_life._on_shift_choice", _qt)
+
+
+func _on_shift_choice_q91(choice_id: String) -> void:
 	_shift_card.dismiss()
 	if choice_id == "shift_yes" and _lv != null and is_instance_valid(_lv):
 		_lv.call(&"action_forge_shift")
@@ -416,6 +560,12 @@ func _on_shift_choice(choice_id: String) -> void:
 # ------------------------------------------------------------------ (d) the drill-master
 
 func open_trainer_card(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	open_trainer_card_q91(lv)
+	ValleyLife.QE("valley_skills_life.open_trainer_card", _qt)
+
+
+func open_trainer_card_q91(lv: Node) -> void:
 	_lv = lv
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -430,6 +580,12 @@ func open_trainer_card(lv: Node) -> void:
 
 
 func _present_card(lv: Node, notice: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_card_q91(lv, notice)
+	ValleyLife.QE("valley_skills_life._present_card", _qt)
+
+
+func _present_card_q91(lv: Node, notice: Dictionary) -> void:
 	var s := _session(lv)
 	var ws := _ws(lv)
 	var lessons := ValleySkillLessons.of(s)
@@ -470,6 +626,12 @@ func _present_card(lv: Node, notice: Dictionary) -> void:
 
 
 func _on_card_choice(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q91(choice_id)
+	ValleyLife.QE("valley_skills_life._on_card_choice", _qt)
+
+
+func _on_card_choice_q91(choice_id: String) -> void:
 	var lv := _lv
 	if lv == null or not is_instance_valid(lv):
 		return
@@ -504,5 +666,11 @@ func _on_card_choice(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_dismissed_q91()
+	ValleyLife.QE("valley_skills_life._on_card_dismissed", _qt)
+
+
+func _on_card_dismissed_q91() -> void:
 	if _lv != null and is_instance_valid(_lv) and _lv.has_method(&"sync_modal_input_state"):
 		_lv.call(&"sync_modal_input_state", true)

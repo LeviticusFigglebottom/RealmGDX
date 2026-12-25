@@ -192,6 +192,12 @@ var _cached_session: ValleySession = null
 
 
 func _ready() -> void:
+	var _qt := ValleyLife.QB()
+	_ready_q77()
+	ValleyLife.QE("valley_hud._ready", _qt)
+
+
+func _ready_q77() -> void:
 	layer = _Metrics.LAYER_HUD
 	# Godot 4.8-beta5 headless quirk: DisplayServerHeadless reports root.size == (0, 0),
 	# leaving a singular (det == 0) canvas_items stretch_transform that zeroes push_input mouse motion.
@@ -210,26 +216,58 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q77()
+	ValleyLife.QE("valley_hud._exit_tree", _qt)
+
+
+func _exit_tree_q77() -> void:
 	var vp := get_viewport()
 	if vp != null and vp.size_changed.is_connected(_on_viewport_resized):
 		vp.size_changed.disconnect(_on_viewport_resized)
 
 
 func _viewport_size() -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _viewport_size_q77()
+	ValleyLife.QE("valley_hud._viewport_size", _qt)
+	return _qr
+
+
+func _viewport_size_q77() -> Vector2:
 	return _Metrics.canvas_size(get_viewport())
 
 
 func _on_viewport_resized() -> void:
+	var _qt := ValleyLife.QB()
+	_on_viewport_resized_q77()
+	ValleyLife.QE("valley_hud._on_viewport_resized", _qt)
+
+
+func _on_viewport_resized_q77() -> void:
 	_layout()
 	_size_windows()
 
 
 func _hud_scale() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _hud_scale_q77()
+	ValleyLife.QE("valley_hud._hud_scale", _qt)
+	return _qr
+
+
+func _hud_scale_q77() -> float:
 	return _Metrics.hud_text_scale(text_scale)
 
 
 ## Accessibility text size (0.85 to 1.75). HUD clusters follow it up to 1.35; prompt and feedback follow it fully.
 func set_text_scale(v: float) -> void:
+	var _qt := ValleyLife.QB()
+	set_text_scale_q77(v)
+	ValleyLife.QE("valley_hud.set_text_scale", _qt)
+
+
+func set_text_scale_q77(v: float) -> void:
 	var nv := _Metrics.text_scale(v)
 	if is_equal_approx(nv, text_scale):
 		return
@@ -241,11 +279,24 @@ func set_text_scale(v: float) -> void:
 
 
 func set_hud_frame_mode(mode: String) -> void:
+	var _qt := ValleyLife.QB()
+	set_hud_frame_mode_q77(mode)
+	ValleyLife.QE("valley_hud.set_hud_frame_mode", _qt)
+
+
+func set_hud_frame_mode_q77(mode: String) -> void:
 	hud_frame_mode = "full" if mode == "full" else "16_9"
 	_layout()
 
 
 func is_any_overlay_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_any_overlay_open_q77()
+	ValleyLife.QE("valley_hud.is_any_overlay_open", _qt)
+	return _qr
+
+
+func is_any_overlay_open_q77() -> bool:
 	return (_book_modal != null and _book_modal.visible) \
 		or (_wl_modal != null and _wl_modal.visible) \
 		or (_ledger_modal != null and _ledger_modal.visible) \
@@ -254,6 +305,12 @@ func is_any_overlay_open() -> bool:
 
 
 func close_all_overlays() -> void:
+	var _qt := ValleyLife.QB()
+	close_all_overlays_q77()
+	ValleyLife.QE("valley_hud.close_all_overlays", _qt)
+
+
+func close_all_overlays_q77() -> void:
 	if _book_modal != null:
 		_book_modal.visible = false
 	if _wl_modal != null:
@@ -268,6 +325,12 @@ func close_all_overlays() -> void:
 
 
 func set_external_orchestrator_active(active: bool) -> void:
+	var _qt := ValleyLife.QB()
+	set_external_orchestrator_active_q77(active)
+	ValleyLife.QE("valley_hud.set_external_orchestrator_active", _qt)
+
+
+func set_external_orchestrator_active_q77(active: bool) -> void:
 	external_orchestrator_active = active
 	if toast_bar != null:
 		toast_bar.auto_poll = not active
@@ -280,6 +343,12 @@ func set_external_orchestrator_active(active: bool) -> void:
 ## A conversation (the S09 dialogue panel) is open: the prompt, feedback line, crosshair, lock marker and the help
 ## stand aside (the panel takes the layout's dialogue region); vitals, weapons and the compass stay.
 func set_dialogue_open(on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	set_dialogue_open_q77(on)
+	ValleyLife.QE("valley_hud.set_dialogue_open", _qt)
+
+
+func set_dialogue_open_q77(on: bool) -> void:
 	if _dialogue_open == on:
 		return
 	_dialogue_open = on
@@ -289,54 +358,128 @@ func set_dialogue_open(on: bool) -> void:
 ## The almanac stands where the place's name appears: the name waits under it.
 var _almanac_open := false
 func set_almanac_open(on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	set_almanac_open_q77(on)
+	ValleyLife.QE("valley_hud.set_almanac_open", _qt)
+
+
+func set_almanac_open_q77(on: bool) -> void:
 	_almanac_open = on
 	_sync_ambient_visibility()
 
 
 func set_suppressed(on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	set_suppressed_q77(on)
+	ValleyLife.QE("valley_hud.set_suppressed", _qt)
+
+
+func set_suppressed_q77(on: bool) -> void:
 	_external_suppressed = on
 	_sync_ambient_visibility()
 
 
 func is_ambient_suppressed() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_ambient_suppressed_q77()
+	ValleyLife.QE("valley_hud.is_ambient_suppressed", _qt)
+	return _qr
+
+
+func is_ambient_suppressed_q77() -> bool:
 	return _external_suppressed or is_any_overlay_open()
 
 
 func has_permanent_price_board() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_permanent_price_board_q77()
+	ValleyLife.QE("valley_hud.has_permanent_price_board", _qt)
+	return _qr
+
+
+func has_permanent_price_board_q77() -> bool:
 	return false
 
 
 func vitals_opacity() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = vitals_opacity_q77()
+	ValleyLife.QE("valley_hud.vitals_opacity", _qt)
+	return _qr
+
+
+func vitals_opacity_q77() -> float:
 	if _health_bar != null:
 		return _health_bar.modulate.a
 	return _vitals_alpha
 
 
 func is_prompt_visible() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_prompt_visible_q77()
+	ValleyLife.QE("valley_hud.is_prompt_visible", _qt)
+	return _qr
+
+
+func is_prompt_visible_q77() -> bool:
 	return _prompt_panel != null and _prompt_panel.visible
 
 
 ## The prompt as it was given, action marker included (for example "[@interact] Talk to Marta").
 func prompt_text() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prompt_text_q77()
+	ValleyLife.QE("valley_hud.prompt_text", _qt)
+	return _qr
+
+
+func prompt_text_q77() -> String:
 	return _prompt_text
 
 
 ## True when the prompt up now is another system's own (show_prompt: lane N's family, the war band, horses...), not
 ## the scene's pick: the interact key is that system's then (LivingValley.action_context_interact leaves it alone).
 func prompt_is_manual() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = prompt_is_manual_q77()
+	ValleyLife.QE("valley_hud.prompt_is_manual", _qt)
+	return _qr
+
+
+func prompt_is_manual_q77() -> bool:
 	return _manual_prompt_active and _prompt_text != ""
 ## The goal line's words ("" when there is none).
 func goal_text() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = goal_text_q77()
+	ValleyLife.QE("valley_hud.goal_text", _qt)
+	return _qr
+
+
+func goal_text_q77() -> String:
 	return _goal_text
 
 
 ## What the awareness eye shows (ValleyAwareness.read's row); {} puts it away.
 func set_awareness(row: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	set_awareness_q77(row)
+	ValleyLife.QE("valley_hud.set_awareness", _qt)
+
+
+func set_awareness_q77(row: Dictionary) -> void:
 	if awareness_eye != null and awareness_eye.show_row(row):
 		_sync_ambient_visibility()
 
 
 func is_goal_visible() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_goal_visible_q77()
+	ValleyLife.QE("valley_hud.is_goal_visible", _qt)
+	return _qr
+
+
+func is_goal_visible_q77() -> bool:
 	return _goal_panel != null and _goal_panel.is_visible_in_tree() and _goal_text != ""
 
 
@@ -346,12 +489,24 @@ var _goal_on_card := false            # the guided road's card is open and says 
 ## The goal is told once: while the card with the followed step is open the line steps aside. And it rests while he fights
 ## a dungeon's master, and below ground when the goal is not down there.
 func set_goal_on_card(on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	set_goal_on_card_q77(on)
+	ValleyLife.QE("valley_hud.set_goal_on_card", _qt)
+
+
+func set_goal_on_card_q77(on: bool) -> void:
 	if on != _goal_on_card:
 		_goal_on_card = on
 		_sync_ambient_visibility()
 
 
 func set_goal(text: String) -> void:
+	var _qt := ValleyLife.QB()
+	set_goal_q77(text)
+	ValleyLife.QE("valley_hud.set_goal", _qt)
+
+
+func set_goal_q77(text: String) -> void:
 	var t := text.strip_edges()
 	if t == _goal_text or _goal_lbl == null:
 		return
@@ -363,6 +518,12 @@ func set_goal(text: String) -> void:
 
 ## The goal's plate as large as its words: a wrapped label tells its height only once it has its width.
 func _fit_goal() -> void:
+	var _qt := ValleyLife.QB()
+	_fit_goal_q77()
+	ValleyLife.QE("valley_hud._fit_goal", _qt)
+
+
+func _fit_goal_q77() -> void:
 	_goal_lbl.custom_minimum_size = Vector2(maxf(60.0, _snug(_goal_lbl, 380.0)), 0.0)
 	_goal_lbl.size = Vector2(_goal_lbl.custom_minimum_size.x, 0.0)
 	_goal_lbl.update_minimum_size()
@@ -371,6 +532,13 @@ func _fit_goal() -> void:
 
 ## As wide as the longest of its lines when they wrap at `widest`: no bare strip is left where a word went to the next line.
 static func _snug(l: Label, widest: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _snug_q77(l, widest)
+	ValleyLife.QE("valley_hud._snug", _qt)
+	return _qr
+
+
+static func _snug_q77(l: Label, widest: float) -> float:
 	var p := TextParagraph.new()
 	p.width = widest
 	p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
@@ -382,10 +550,24 @@ static func _snug(l: Label, widest: float) -> float:
 
 
 func is_location_banner_visible() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_location_banner_visible_q77()
+	ValleyLife.QE("valley_hud.is_location_banner_visible", _qt)
+	return _qr
+
+
+func is_location_banner_visible_q77() -> bool:
 	return _location_banner != null and _location_banner.visible and _location_banner.modulate.a > 0.01
 
 
 func _is_vitals_calm() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_vitals_calm_q77()
+	ValleyLife.QE("valley_hud._is_vitals_calm", _qt)
+	return _qr
+
+
+func _is_vitals_calm_q77() -> bool:
 	return _vitals_health >= 0.99 \
 		and _vitals_stamina >= 0.99 \
 		and _vitals_focus >= 0.99 \
@@ -395,6 +577,12 @@ func _is_vitals_calm() -> bool:
 
 
 func _sync_ambient_visibility() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_ambient_visibility_q77()
+	ValleyLife.QE("valley_hud._sync_ambient_visibility", _qt)
+
+
+func _sync_ambient_visibility_q77() -> void:
 	var hide_ambient := _external_suppressed or is_any_overlay_open()
 	var hide_talk := hide_ambient or _dialogue_open
 	if _compass_ribbon != null:
@@ -434,11 +622,25 @@ func _sync_ambient_visibility() -> void:
 
 
 static func _canvas_rect(c: Control) -> Rect2:
+	var _qt := ValleyLife.QB()
+	var _qr: Rect2 = _canvas_rect_q77(c)
+	ValleyLife.QE("valley_hud._canvas_rect", _qt)
+	return _qr
+
+
+static func _canvas_rect_q77(c: Control) -> Rect2:
 	return c.get_global_rect()
 
 
 ## Canvas-space rects (du) of the visible clusters.
 func ambient_panel_rects() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = ambient_panel_rects_q77()
+	ValleyLife.QE("valley_hud.ambient_panel_rects", _qt)
+	return _qr
+
+
+func ambient_panel_rects_q77() -> Dictionary:
 	var out: Dictionary = {}
 	if _compass_ribbon != null and _compass_ribbon.visible:
 		out["compass_ribbon"] = _canvas_rect(_compass_ribbon)
@@ -458,28 +660,59 @@ func ambient_panel_rects() -> Dictionary:
 
 
 func bind_notice_feed(feed: NoticeFeed, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	bind_notice_feed_q77(feed, slot)
+	ValleyLife.QE("valley_hud.bind_notice_feed", _qt)
+
+
+func bind_notice_feed_q77(feed: NoticeFeed, slot: int) -> void:
 	active_slot = slot
 	if toast_bar != null and feed != null and not external_orchestrator_active:
 		toast_bar.bind_feed(feed, slot)
 
 
 func poll_notices(now_ms: int = -1) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = poll_notices_q77(now_ms)
+	ValleyLife.QE("valley_hud.poll_notices", _qt)
+	return _qr
+
+
+func poll_notices_q77(now_ms: int = -1) -> int:
 	if toast_bar != null and not external_orchestrator_active:
 		return toast_bar.poll(now_ms)
 	return 0
 
 
 func show_arrival_digest(items: Array, settlement_name: String, settlement_culture: String) -> void:
+	var _qt := ValleyLife.QB()
+	show_arrival_digest_q77(items, settlement_name, settlement_culture)
+	ValleyLife.QE("valley_hud.show_arrival_digest", _qt)
+
+
+func show_arrival_digest_q77(items: Array, settlement_name: String, settlement_culture: String) -> void:
 	if toast_bar != null and not external_orchestrator_active:
 		toast_bar.show_arrival_digest(items, settlement_name, settlement_culture)
 
 
 func show_prompt(prompt: String) -> void:
+	var _qt := ValleyLife.QB()
+	show_prompt_q77(prompt)
+	ValleyLife.QE("valley_hud.show_prompt", _qt)
+
+
+func show_prompt_q77(prompt: String) -> void:
 	_manual_prompt_active = prompt.strip_edges() != ""
 	_apply_prompt(prompt)
 
 
 func clear_prompt() -> void:
+	var _qt := ValleyLife.QB()
+	clear_prompt_q77()
+	ValleyLife.QE("valley_hud.clear_prompt", _qt)
+
+
+func clear_prompt_q77() -> void:
 	_manual_prompt_active = false
 	_apply_prompt("")
 
@@ -488,6 +721,12 @@ var _prompt_epoch := 0
 
 ## Splits "[@interact] Talk to Marta" into the key cap (the key or pad button bound now) and the words.
 func _apply_prompt(raw: String) -> void:
+	var _qt := ValleyLife.QB()
+	_apply_prompt_q77(raw)
+	ValleyLife.QE("valley_hud._apply_prompt", _qt)
+
+
+func _apply_prompt_q77(raw: String) -> void:
 	_prompt_text = raw.strip_edges()
 	if _prompt_lbl != null:
 		var key := ""
@@ -514,6 +753,12 @@ func _apply_prompt(raw: String) -> void:
 
 
 func show_location_banner(location_title: String, subtitle: String = "", duration_s: float = LOCATION_BANNER_DURATION_S) -> void:
+	var _qt := ValleyLife.QB()
+	show_location_banner_q77(location_title, subtitle, duration_s)
+	ValleyLife.QE("valley_hud.show_location_banner", _qt)
+
+
+func show_location_banner_q77(location_title: String, subtitle: String = "", duration_s: float = LOCATION_BANNER_DURATION_S) -> void:
 	if _location_banner == null:
 		return
 	var clean_title := location_title.strip_edges()
@@ -539,6 +784,12 @@ func show_location_banner(location_title: String, subtitle: String = "", duratio
 
 
 func set_compass_heading(yaw_rad: float, landmarks: Array = []) -> void:
+	var _qt := ValleyLife.QB()
+	set_compass_heading_q77(yaw_rad, landmarks)
+	ValleyLife.QE("valley_hud.set_compass_heading", _qt)
+
+
+func set_compass_heading_q77(yaw_rad: float, landmarks: Array = []) -> void:
 	if _compass_ribbon == null:
 		return
 	_compass_ribbon.set_heading(yaw_rad, landmarks)
@@ -550,6 +801,13 @@ var dungeon_line := ""                 # what stands under it on the banner; "" 
 
 
 func notify_district_change(district_name: String, chronicle: Object = null, in_dungeon: bool = false) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = notify_district_change_q77(district_name, chronicle, in_dungeon)
+	ValleyLife.QE("valley_hud.notify_district_change", _qt)
+	return _qr
+
+
+func notify_district_change_q77(district_name: String, chronicle: Object = null, in_dungeon: bool = false) -> bool:
 	var clean_name := district_name.strip_edges()
 	if clean_name == "" or clean_name == _last_district_name:
 		return false
@@ -563,6 +821,12 @@ func notify_district_change(district_name: String, chronicle: Object = null, in_
 ## slot_labels: short names for sockets 1..4 ("Sword", "Dane Axe", "Bow", "Staff"); the picture is chosen from
 ## the name. Key caps come from the input bindings (`weapon_slot_1..4` when the action exists).
 func set_weapon_loadout(active_slot_num: int, slot_labels: Array, active_title: String = "") -> void:
+	var _qt := ValleyLife.QB()
+	set_weapon_loadout_q77(active_slot_num, slot_labels, active_title)
+	ValleyLife.QE("valley_hud.set_weapon_loadout", _qt)
+
+
+func set_weapon_loadout_q77(active_slot_num: int, slot_labels: Array, active_title: String = "") -> void:
 	var sig := "%d|%s|%s" % [active_slot_num, active_title, "|".join(PackedStringArray(slot_labels))]
 	if sig == _last_weapon_bar_sig:
 		return
@@ -580,6 +844,12 @@ func set_weapon_loadout(active_slot_num: int, slot_labels: Array, active_title: 
 
 ## The seven quick cells (QuickBar.cells) and the name of what is in hand.
 func set_quick_bar(cells: Array[Dictionary], in_hand_title: String = "") -> void:
+	var _qt := ValleyLife.QB()
+	set_quick_bar_q77(cells, in_hand_title)
+	ValleyLife.QE("valley_hud.set_quick_bar", _qt)
+
+
+func set_quick_bar_q77(cells: Array[Dictionary], in_hand_title: String = "") -> void:
 	var sig := str(cells) + in_hand_title
 	if sig == _last_weapon_bar_sig:
 		return
@@ -595,6 +865,13 @@ func set_quick_bar(cells: Array[Dictionary], in_hand_title: String = "") -> void
 
 
 static func _slot_key_text(slot_num: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _slot_key_text_q77(slot_num)
+	ValleyLife.QE("valley_hud._slot_key_text", _qt)
+	return _qr
+
+
+static func _slot_key_text_q77(slot_num: int) -> String:
 	var action := QuickBar.action_of(slot_num)
 	if InputMap.has_action(action):
 		for ev: InputEvent in InputMap.action_get_events(action):
@@ -610,6 +887,12 @@ static func _slot_key_text(slot_num: int) -> String:
 ## Shows the target bar: name between flourishes, health, and a thin poise line. Called on a hit (it fades after
 ## `duration_s`) or held while a target is locked (see set_lock_target).
 func show_combat_target(target_name: String, hp_ratio: float, subtitle: String = "", duration_s: float = 3.2) -> void:
+	var _qt := ValleyLife.QB()
+	show_combat_target_q77(target_name, hp_ratio, subtitle, duration_s)
+	ValleyLife.QE("valley_hud.show_combat_target", _qt)
+
+
+func show_combat_target_q77(target_name: String, hp_ratio: float, subtitle: String = "", duration_s: float = 3.2) -> void:
 	if _target_panel == null:
 		return
 	var clean_t := target_name.strip_edges()
@@ -629,6 +912,12 @@ func show_combat_target(target_name: String, hp_ratio: float, subtitle: String =
 
 
 func clear_combat_target() -> void:
+	var _qt := ValleyLife.QB()
+	clear_combat_target_q77()
+	ValleyLife.QE("valley_hud.clear_combat_target", _qt)
+
+
+func clear_combat_target_q77() -> void:
 	_target_timer = 0.0
 	_target_locked = false
 	if _target_panel != null:
@@ -638,6 +927,13 @@ func clear_combat_target() -> void:
 
 
 func is_combat_target_visible() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_combat_target_visible_q77()
+	ValleyLife.QE("valley_hud.is_combat_target_visible", _qt)
+	return _qr
+
+
+func is_combat_target_visible_q77() -> bool:
 	return _target_panel != null and _target_panel.visible and _target_panel.modulate.a > 0.01
 
 
@@ -646,6 +942,12 @@ func is_combat_target_visible() -> bool:
 ## Crosshair at the screen centre. style: CROSSHAIR_NONE, CROSSHAIR_DOT or CROSSHAIR_AIM. The camera and combat
 ## track owns the policy (first person, or aiming a bow or staff in third person); the HUD only draws.
 func set_crosshair(style: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	set_crosshair_q77(style)
+	ValleyLife.QE("valley_hud.set_crosshair", _qt)
+
+
+func set_crosshair_q77(style: StringName) -> void:
 	_crosshair_style = style if style in [CROSSHAIR_DOT, CROSSHAIR_AIM] else CROSSHAIR_NONE
 	if _crosshair != null:
 		_crosshair.style = _crosshair_style
@@ -656,6 +958,12 @@ func set_crosshair(style: StringName) -> void:
 ## combat.style = directional: four small barbs round the screen centre. `mine` is the side of the hero's next blow, or of
 ## his raised guard (`guarding`); `theirs` the side the winding foe's blow comes from. `on` false takes them away.
 func set_combat_sides(on: bool, mine: StringName = &"", guarding := false, theirs: StringName = &"") -> void:
+	var _qt := ValleyLife.QB()
+	set_combat_sides_q77(on, mine, guarding, theirs)
+	ValleyLife.QE("valley_hud.set_combat_sides", _qt)
+
+
+func set_combat_sides_q77(on: bool, mine: StringName = &"", guarding := false, theirs: StringName = &"") -> void:
 	if _side_mark == null:
 		return
 	if _side_mark.on != on or _side_mark.mine != mine or _side_mark.guarding != guarding or _side_mark.theirs != theirs:
@@ -670,11 +978,24 @@ func set_combat_sides(on: bool, mine: StringName = &"", guarding := false, their
 
 
 func is_crosshair_visible() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_crosshair_visible_q77()
+	ValleyLife.QE("valley_hud.is_crosshair_visible", _qt)
+	return _qr
+
+
+func is_crosshair_visible_q77() -> bool:
 	return _crosshair != null and _crosshair.visible
 
 
 ## 0 = steady (ticks closed), 1 = widest spread. Only CROSSHAIR_AIM shows it.
 func set_crosshair_spread(spread: float) -> void:
+	var _qt := ValleyLife.QB()
+	set_crosshair_spread_q77(spread)
+	ValleyLife.QE("valley_hud.set_crosshair_spread", _qt)
+
+
+func set_crosshair_spread_q77(spread: float) -> void:
 	if _crosshair != null:
 		_crosshair.set_spread(clampf(spread, 0.0, 1.0))
 
@@ -682,6 +1003,12 @@ func set_crosshair_spread(spread: float) -> void:
 ## Lock-on marker on a world point (the target's chest). The HUD projects it through the viewport's current
 ## Camera3D every frame and hides it while the point is behind the camera. Call clear_lock_on() to drop it.
 func set_lock_on_world(world_pos: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	set_lock_on_world_q77(world_pos)
+	ValleyLife.QE("valley_hud.set_lock_on_world", _qt)
+
+
+func set_lock_on_world_q77(world_pos: Vector3) -> void:
 	_lock_active = true
 	_lock_use_world = true
 	_lock_world = world_pos
@@ -691,6 +1018,12 @@ func set_lock_on_world(world_pos: Vector3) -> void:
 
 ## Lock-on marker at a canvas position in du (for callers that already projected the point).
 func set_lock_on_canvas(canvas_pos: Vector2) -> void:
+	var _qt := ValleyLife.QB()
+	set_lock_on_canvas_q77(canvas_pos)
+	ValleyLife.QE("valley_hud.set_lock_on_canvas", _qt)
+
+
+func set_lock_on_canvas_q77(canvas_pos: Vector2) -> void:
 	_lock_active = true
 	_lock_use_world = false
 	if _lock_marker != null:
@@ -699,17 +1032,36 @@ func set_lock_on_canvas(canvas_pos: Vector2) -> void:
 
 
 func clear_lock_on() -> void:
+	var _qt := ValleyLife.QB()
+	clear_lock_on_q77()
+	ValleyLife.QE("valley_hud.clear_lock_on", _qt)
+
+
+func clear_lock_on_q77() -> void:
 	_lock_active = false
 	_sync_ambient_visibility()
 
 
 func is_lock_on_visible() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_lock_on_visible_q77()
+	ValleyLife.QE("valley_hud.is_lock_on_visible", _qt)
+	return _qr
+
+
+func is_lock_on_visible_q77() -> bool:
 	return _lock_marker != null and _lock_marker.visible
 
 
 ## Cloud WE: the feather by the crosshair, on the world point where the wind will bring the drawn shot down
 ## (ValleyWindAim). Projected every frame like the lock marker; off when nothing is drawn or the air is still.
 func set_wind_mark(on: bool, world_pos := Vector3.ZERO) -> void:
+	var _qt := ValleyLife.QB()
+	set_wind_mark_q77(on, world_pos)
+	ValleyLife.QE("valley_hud.set_wind_mark", _qt)
+
+
+func set_wind_mark_q77(on: bool, world_pos := Vector3.ZERO) -> void:
 	var was := _wind_on
 	_wind_on = on
 	_wind_world = world_pos
@@ -719,16 +1071,36 @@ func set_wind_mark(on: bool, world_pos := Vector3.ZERO) -> void:
 
 
 func is_wind_mark_visible() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_wind_mark_visible_q77()
+	ValleyLife.QE("valley_hud.is_wind_mark_visible", _qt)
+	return _qr
+
+
+func is_wind_mark_visible_q77() -> bool:
 	return _wind_mark != null and _wind_mark.visible and _wind_mark.modulate.a > 0.0
 
 
 ## Where the feather stands against the screen's centre, in the HUD's own units (tests).
 func wind_mark_offset() -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = wind_mark_offset_q77()
+	ValleyLife.QE("valley_hud.wind_mark_offset", _qt)
+	return _qr
+
+
+func wind_mark_offset_q77() -> Vector2:
 	return _wind_mark.off if _wind_mark != null else Vector2.ZERO
 
 
 ## Holds the target bar while a target is locked (no timeout). Pass locked = false to let it fade.
 func set_lock_target(locked: bool, target_name: String = "", hp_ratio: float = 1.0, poise_ratio: float = -1.0, subtitle: String = "") -> void:
+	var _qt := ValleyLife.QB()
+	set_lock_target_q77(locked, target_name, hp_ratio, poise_ratio, subtitle)
+	ValleyLife.QE("valley_hud.set_lock_target", _qt)
+
+
+func set_lock_target_q77(locked: bool, target_name: String = "", hp_ratio: float = 1.0, poise_ratio: float = -1.0, subtitle: String = "") -> void:
 	_target_locked = locked
 	if locked and target_name.strip_edges() != "":
 		var same := _target_name_lbl != null and _target_name_lbl.text == target_name.strip_edges()
@@ -742,6 +1114,12 @@ func set_lock_target(locked: bool, target_name: String = "", hp_ratio: float = 1
 ## An attack, dodge or guard was refused for stamina (RigActor noise `winded`): the stamina groove flashes and the
 ## vitals come up to full strength for a moment, so the player sees why nothing happened.
 func refuse_stamina() -> void:
+	var _qt := ValleyLife.QB()
+	refuse_stamina_q77()
+	ValleyLife.QE("valley_hud.refuse_stamina", _qt)
+
+
+func refuse_stamina_q77() -> void:
 	if _stamina_bar != null:
 		_stamina_bar.refuse()
 	# A soft darkening at the screen's edges with the refusal (P3 asked for it); none under reduced motion.
@@ -761,6 +1139,12 @@ var _stamina_vignette_t := 0.0
 ## The stamina-refused vignette: a warm umber shade falling in from the screen's edges, the middle untouched. It is
 ## drawn under every HUD piece and never takes input.
 func _build_stamina_vignette() -> void:
+	var _qt := ValleyLife.QB()
+	_build_stamina_vignette_q77()
+	ValleyLife.QE("valley_hud._build_stamina_vignette", _qt)
+
+
+func _build_stamina_vignette_q77() -> void:
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
 	g.colors = PackedColorArray([Color(0.10, 0.04, 0.02, 0.0), Color(0.10, 0.04, 0.02, 0.0), Color(0.10, 0.04, 0.02, 0.85)])
@@ -788,6 +1172,12 @@ func _build_stamina_vignette() -> void:
 ## is read at full strength while it lasts (at a third of its ink it was a smudge over the paving). Empty, it keeps
 ## its row (the bars do not jump) unseen.
 func _apply_vitals_alpha() -> void:
+	var _qt := ValleyLife.QB()
+	_apply_vitals_alpha_q77()
+	ValleyLife.QE("valley_hud._apply_vitals_alpha", _qt)
+
+
+func _apply_vitals_alpha_q77() -> void:
 	for c: CanvasItem in [_crest, _health_bar, _stamina_bar, _focus_bar]:
 		if c != null:
 			c.modulate.a = _vitals_alpha
@@ -798,6 +1188,12 @@ func _apply_vitals_alpha() -> void:
 ## A thin dark wash behind the bars or the sockets of `box`, so that they stand on any surface. The Flagon's and the
 ## barrow's plates (HeroPlates) use it too.
 static func corner_ground(box: Container) -> void:
+	var _qt := ValleyLife.QB()
+	corner_ground_q77(box)
+	ValleyLife.QE("valley_hud.corner_ground", _qt)
+
+
+static func corner_ground_q77(box: Container) -> void:
 	var wash := _Art.slice("hud_iron/wash", {modulate = Color(1, 1, 1, 0.7)})
 	box.sort_children.connect(box.queue_redraw)
 	box.draw.connect(func() -> void:
@@ -810,10 +1206,23 @@ static func corner_ground(box: Container) -> void:
 
 
 func is_stamina_vignette_on() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_stamina_vignette_on_q77()
+	ValleyLife.QE("valley_hud.is_stamina_vignette_on", _qt)
+	return _qr
+
+
+func is_stamina_vignette_on_q77() -> bool:
 	return _stamina_vignette != null and _stamina_vignette.visible and _stamina_vignette.modulate.a > 0.01
 
 
 func _tick_stamina_vignette(step: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_stamina_vignette_q77(step)
+	ValleyLife.QE("valley_hud._tick_stamina_vignette", _qt)
+
+
+func _tick_stamina_vignette_q77(step: float) -> void:
 	if _stamina_vignette == null:
 		return
 	if steady_cues:
@@ -829,6 +1238,12 @@ func _tick_stamina_vignette(step: float) -> void:
 ## The hero's stamina, 0..1, every frame (RigActor vitals; P3: swings, guards and dodges spend it). The groove
 ## shows this rather than the needs' regen pace, so the low pulse means "you are about to be refused".
 func set_combat_stamina(ratio: float) -> void:
+	var _qt := ValleyLife.QB()
+	set_combat_stamina_q77(ratio)
+	ValleyLife.QE("valley_hud.set_combat_stamina", _qt)
+
+
+func set_combat_stamina_q77(ratio: float) -> void:
 	_combat_stamina = clampf(ratio, 0.0, 1.0)
 	_vitals_stamina = _combat_stamina
 	if _stamina_bar != null:
@@ -837,15 +1252,35 @@ func set_combat_stamina(ratio: float) -> void:
 
 ## True while the stamina groove is breathing (below STAMINA_LOW).
 func is_stamina_low() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_stamina_low_q77()
+	ValleyLife.QE("valley_hud.is_stamina_low", _qt)
+	return _qr
+
+
+func is_stamina_low_q77() -> bool:
 	return _stamina_bar != null and _stamina_bar.is_low()
 
 
 ## The poise the target bar shows, 0..1; -1 when it shows none.
 func target_poise() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = target_poise_q77()
+	ValleyLife.QE("valley_hud.target_poise", _qt)
+	return _qr
+
+
+func target_poise_q77() -> float:
 	return _target_poise_bar.ratio if _target_poise_bar != null else -1.0
 
 
 func set_target_poise(ratio: float) -> void:
+	var _qt := ValleyLife.QB()
+	set_target_poise_q77(ratio)
+	ValleyLife.QE("valley_hud.set_target_poise", _qt)
+
+
+func set_target_poise_q77(ratio: float) -> void:
 	if _target_poise_bar != null:
 		_target_poise_bar.set_ratio(ratio)
 
@@ -871,6 +1306,12 @@ var _goal_seen := false                # nothing stands between the eye and the 
 
 
 func _sync_goal(p: Node, actor: Node3D) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_goal_q77(p, actor)
+	ValleyLife.QE("valley_hud._sync_goal", _qt)
+
+
+func _sync_goal_q77(p: Node, actor: Node3D) -> void:
 	var s: Variant = p.get(&"session")
 	if not (s is Object) or not is_instance_valid(s):
 		goal = {}
@@ -907,11 +1348,25 @@ const SIGN_OVER_HEAD_M := 0.35
 
 ## The sign hangs a hand's breadth or two over a head, or over a door's lintel.
 func _sign_at() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _sign_at_q77()
+	ValleyLife.QE("valley_hud._sign_at", _qt)
+	return _qr
+
+
+func _sign_at_q77() -> Vector3:
 	return (goal["pos"] as Vector3) + Vector3.UP * (float(goal["tall"]) + SIGN_OVER_HEAD_M if bool(goal["person"]) else 2.7)
 
 
 ## What the ribbon draws of a goal seen from `actor`: {bearing, dist_m, level (-1 below, 0, 1 above)}.
 static func _goal_on_ribbon(g: Dictionary, actor: Node3D) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _goal_on_ribbon_q77(g, actor)
+	ValleyLife.QE("valley_hud._goal_on_ribbon", _qt)
+	return _qr
+
+
+static func _goal_on_ribbon_q77(g: Dictionary, actor: Node3D) -> Dictionary:
 	if g.is_empty():
 		return {}
 	var d := (g["pos"] as Vector3) - actor.global_position
@@ -921,6 +1376,12 @@ static func _goal_on_ribbon(g: Dictionary, actor: Node3D) -> Dictionary:
 
 ## The restrained sign in the world: the compass's banner, small, over the goal while he is near and can see it.
 func _update_goal_sign() -> void:
+	var _qt := ValleyLife.QB()
+	_update_goal_sign_q77()
+	ValleyLife.QE("valley_hud._update_goal_sign", _qt)
+
+
+func _update_goal_sign_q77() -> void:
 	if _goal_sign == null:
 		return
 	var vp := get_viewport()
@@ -937,6 +1398,12 @@ func _update_goal_sign() -> void:
 
 
 func _update_wind_mark() -> void:
+	var _qt := ValleyLife.QB()
+	_update_wind_mark_q77()
+	ValleyLife.QE("valley_hud._update_wind_mark", _qt)
+
+
+func _update_wind_mark_q77() -> void:
 	if _wind_mark == null or not _wind_on:
 		return
 	var vp := get_viewport()
@@ -952,6 +1419,12 @@ func _update_wind_mark() -> void:
 
 
 func _update_lock_marker() -> void:
+	var _qt := ValleyLife.QB()
+	_update_lock_marker_q77()
+	ValleyLife.QE("valley_hud._update_lock_marker", _qt)
+
+
+func _update_lock_marker_q77() -> void:
 	if _lock_marker == null or not _lock_active or not _lock_use_world:
 		return
 	var vp := get_viewport()
@@ -966,6 +1439,21 @@ func _update_lock_marker() -> void:
 
 
 func set_vitals(
+	health_ratio: float,
+	stamina_ratio: float,
+	focus_ratio: float,
+	weapon_name: String = "",
+	in_combat: bool = false,
+	sprinting: bool = false,
+	in_water: bool = false,
+	condition_tag: String = ""
+) -> void:
+	var _qt := ValleyLife.QB()
+	set_vitals_q77(health_ratio, stamina_ratio, focus_ratio, weapon_name, in_combat, sprinting, in_water, condition_tag)
+	ValleyLife.QE("valley_hud.set_vitals", _qt)
+
+
+func set_vitals_q77(
 	health_ratio: float,
 	stamina_ratio: float,
 	focus_ratio: float,
@@ -1002,6 +1490,12 @@ func set_vitals(
 
 
 func update_state(state: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	update_state_q77(state)
+	ValleyLife.QE("valley_hud.update_state", _qt)
+
+
+func update_state_q77(state: Dictionary) -> void:
 	if state.is_empty():
 		return
 	var hp_r := float(state.get("health_ratio", float(state.get("hp", 100.0)) / maxf(1.0, float(state.get("max_hp", 100.0)))))
@@ -1058,6 +1552,12 @@ var _toasts_waiting: Array[String] = []
 
 ## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
 func show_toast(msg: String, duration := 3.5, keep := false) -> void:
+	var _qt := ValleyLife.QB()
+	show_toast_q77(msg, duration, keep)
+	ValleyLife.QE("valley_hud.show_toast", _qt)
+
+
+func show_toast_q77(msg: String, duration := 3.5, keep := false) -> void:
 	if _status_toast_panel == null:
 		return
 	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))   # "[@interact]" in a toast reads as the key or pad button now
@@ -1098,6 +1598,13 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 
 ## How many written lines `text` takes in the toast's widest panel.
 func _toast_rows(text: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _toast_rows_q77(text)
+	ValleyLife.QE("valley_hud._toast_rows", _qt)
+	return _qr
+
+
+func _toast_rows_q77(text: String) -> int:
 	var font := _status_toast_lbl.get_theme_font(&"font")
 	var fs := _status_toast_lbl.get_theme_font_size(&"font_size")
 	var n := 0
@@ -1107,6 +1614,12 @@ func _toast_rows(text: String) -> int:
 
 
 func _toast_waits(line: String, first := false) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_waits_q77(line, first)
+	ValleyLife.QE("valley_hud._toast_waits", _qt)
+
+
+func _toast_waits_q77(line: String, first := false) -> void:
 	if line == "" or _toasts_waiting.has(line):
 		return
 	if first:
@@ -1118,6 +1631,12 @@ func _toast_waits(line: String, first := false) -> void:
 
 ## He has come to another place: what was still to be said of the one before is not said here.
 func toasts_anew() -> void:
+	var _qt := ValleyLife.QB()
+	toasts_anew_q77()
+	ValleyLife.QE("valley_hud.toasts_anew", _qt)
+
+
+func toasts_anew_q77() -> void:
 	_toasts_waiting.clear()
 	_status_toast_timer = 0.0
 	if _status_toast_panel != null:
@@ -1125,6 +1644,12 @@ func toasts_anew() -> void:
 
 
 func tick_hud_effects(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_hud_effects_q77(dt)
+	ValleyLife.QE("valley_hud.tick_hud_effects", _qt)
+
+
+func tick_hud_effects_q77(dt: float) -> void:
 	var step := maxf(0.0, dt)
 	_tick_stamina_vignette(step)
 	var waits := keep_waits and _toast_keep_s > 0.0          # he is set down and the ground still comes: the place's name is read after that
@@ -1191,6 +1716,12 @@ func tick_hud_effects(dt: float) -> void:
 
 ## A feedback line taller than its row (large text, two lines at once) grows upwards: the eye stands on top of it then.
 func _eye_over_feedback() -> void:
+	var _qt := ValleyLife.QB()
+	_eye_over_feedback_q77()
+	ValleyLife.QE("valley_hud._eye_over_feedback", _qt)
+
+
+func _eye_over_feedback_q77() -> void:
 	if awareness_eye == null or _status_toast_panel == null or not awareness_eye.visible:
 		return
 	var free := (_status_toast_panel.get_parent() as Control).position.y - (awareness_eye.get_parent() as Control).position.y - awareness_eye.size.y * 0.5 \
@@ -1203,6 +1734,12 @@ func _eye_over_feedback() -> void:
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q77(dt)
+	ValleyLife.QE("valley_hud._process", _qt)
+
+
+func _process_q77(dt: float) -> void:
 	keep_waits = _toast_keep_s > 0.0 and _is_held()
 	tick_hud_effects(dt)
 	_eye_over_feedback()
@@ -1235,6 +1772,13 @@ var _ask_yaw := 0.0
 
 
 func _moved_since_asked() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _moved_since_asked_q77()
+	ValleyLife.QE("valley_hud._moved_since_asked", _qt)
+	return _qr
+
+
+func _moved_since_asked_q77() -> bool:
 	var a: Variant = get_parent().get("player_actor") if get_parent() != null else null
 	if not (a is Node3D) or not is_instance_valid(a):
 		return false
@@ -1245,6 +1789,13 @@ func _moved_since_asked() -> bool:
 
 ## What changes the prompt's rule itself.
 func _prompt_state() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _prompt_state_q77()
+	ValleyLife.QE("valley_hud._prompt_state", _qt)
+	return _qr
+
+
+func _prompt_state_q77() -> int:
 	var p := get_parent()
 	var a: Variant = p.get("player_actor") if p != null else null
 	var down := a is Node3D and is_instance_valid(a) and (a as Node3D).has_method(&"is_down") and bool((a as Node3D).call(&"is_down"))
@@ -1253,11 +1804,25 @@ func _prompt_state() -> int:
 
 ## Clockwise bearing in radians (0 north, PI/2 east) of something `delta` metres away.
 static func compass_bearing(delta: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = compass_bearing_q77(delta)
+	ValleyLife.QE("valley_hud.compass_bearing", _qt)
+	return _qr
+
+
+static func compass_bearing_q77(delta: Vector3) -> float:
 	return atan2(delta.x, -delta.z)
 
 
 ## Whether he has been set down and the ground there still comes.
 func _is_held() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_held_q77()
+	ValleyLife.QE("valley_hud._is_held", _qt)
+	return _qr
+
+
+func _is_held_q77() -> bool:
 	var p := get_parent()
 	var w: Variant = p.get("world") if p != null else null
 	var a: Variant = p.get("player_actor") if p != null else null
@@ -1265,16 +1830,34 @@ func _is_held() -> bool:
 
 
 func _sync_compass_and_prompt_from_parent() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_compass_and_prompt_from_parent_q77()
+	ValleyLife.QE("valley_hud._sync_compass_and_prompt_from_parent", _qt)
+
+
+func _sync_compass_and_prompt_from_parent_q77() -> void:
 	_sync_heading()
 	_sync_prompt()
 
 
 ## The prompt as the world stands now, without waiting for the next asking.
 func ask_prompt_now() -> void:
+	var _qt := ValleyLife.QB()
+	ask_prompt_now_q77()
+	ValleyLife.QE("valley_hud.ask_prompt_now", _qt)
+
+
+func ask_prompt_now_q77() -> void:
 	_sync_prompt()
 
 
 func _sync_heading() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_heading_q77()
+	ValleyLife.QE("valley_hud._sync_heading", _qt)
+
+
+func _sync_heading_q77() -> void:
 	var p := get_parent()
 	if p == null or not is_instance_valid(p):
 		return
@@ -1333,6 +1916,12 @@ func _sync_heading() -> void:
 
 
 func _sync_prompt() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_prompt_q77()
+	ValleyLife.QE("valley_hud._sync_prompt", _qt)
+
+
+func _sync_prompt_q77() -> void:
 	_ask_t = 0.0
 	var p := get_parent()
 	if p == null or not is_instance_valid(p):
@@ -1365,6 +1954,12 @@ func _sync_prompt() -> void:
 const _PromptSide := preload("res://ui/kit/prompt_side.gd")
 var prompt_side := 0.5
 func _prompt_to_target_side(parent_scene: Node, player_pos: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_prompt_to_target_side_q77(parent_scene, player_pos)
+	ValleyLife.QE("valley_hud._prompt_to_target_side", _qt)
+
+
+func _prompt_to_target_side_q77(parent_scene: Node, player_pos: Vector3) -> void:
 	if _prompt_panel == null or _prompt_text.strip_edges() == "":
 		return
 	var at: Variant = null
@@ -1385,6 +1980,13 @@ func _prompt_to_target_side(parent_scene: Node, player_pos: Vector3) -> void:
 
 
 func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _resolve_parent_proximity_prompt_q77(parent_scene, player_pos)
+	ValleyLife.QE("valley_hud._resolve_parent_proximity_prompt", _qt)
+	return _qr
+
+
+func _resolve_parent_proximity_prompt_q77(parent_scene: Node, player_pos: Vector3) -> String:
 	# Where the player stands, the prompt is the scene's own rule for the key (LivingValley.key_use: its pick, else its
 	# old Flagon/smithy/barrow uses), and nothing else: no words here means E does nothing (QA audit 1 item 3). Another
 	# spot (tools, tests asking about a place) is answered from the nearest things below.
@@ -1462,6 +2064,13 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 
 ## The forge's words once the day's shift is worked (ValleySkillLessons "shift"): E still answers there, with why.
 static func _smithy_prompt(scene: Object, txt: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _smithy_prompt_q77(scene, txt)
+	ValleyLife.QE("valley_hud._smithy_prompt", _qt)
+	return _qr
+
+
+static func _smithy_prompt_q77(scene: Object, txt: String) -> String:
 	var s: Variant = scene.get(&"session") if scene != null else null
 	var bl := ValleySkillLessons.of(s as Object) if s is ValleySession else null
 	if bl == null:
@@ -1474,6 +2083,13 @@ static func _smithy_prompt(scene: Object, txt: String) -> String:
 ## no smithy near it (lead capture 07/12: "Work at the Smithy" offered mid-square); the smithy's work is at the
 ## forge itself (ValleyWorld.smithy_pos), as living_valley.action_context_interact now has it too.
 static func _anchor_point(world_v: Object, ad: Dictionary, key: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _anchor_point_q77(world_v, ad, key)
+	ValleyLife.QE("valley_hud._anchor_point", _qt)
+	return _qr
+
+
+static func _anchor_point_q77(world_v: Object, ad: Dictionary, key: String) -> Vector3:
 	if key == "smithy_yard":
 		var sp: Variant = world_v.get("smithy_pos")
 		if sp is Vector3 and (sp as Vector3) != Vector3.ZERO:
@@ -1485,6 +2101,13 @@ static func _anchor_point(world_v: Object, ad: Dictionary, key: String) -> Vecto
 ## (`get_time_of_day_label()` or `get_hour()` when it has them, else the hour of the last snapshot it applied).
 ## The Chronicle tick moves in whole days, so it is only the fallback for scenes with no rig.
 func _banner_time_of_day(chronicle: Object) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _banner_time_of_day_q77(chronicle)
+	ValleyLife.QE("valley_hud._banner_time_of_day", _qt)
+	return _qr
+
+
+func _banner_time_of_day_q77(chronicle: Object) -> String:
 	var scene := get_parent()
 	var rig: Variant = scene.get(&"atmosphere_rig") if scene != null else null
 	if rig is Object and is_instance_valid(rig):
@@ -1503,10 +2126,24 @@ func _banner_time_of_day(chronicle: Object) -> String:
 
 
 static func time_of_day_for_hour(hour_f: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = time_of_day_for_hour_q77(hour_f)
+	ValleyLife.QE("valley_hud.time_of_day_for_hour", _qt)
+	return _qr
+
+
+static func time_of_day_for_hour_q77(hour_f: float) -> String:
 	return AtmosphereRig.time_of_day_label_for_hour(hour_f)
 
 
 static func _poetic_time_of_day(chronicle: Object) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _poetic_time_of_day_q77(chronicle)
+	ValleyLife.QE("valley_hud._poetic_time_of_day", _qt)
+	return _qr
+
+
+static func _poetic_time_of_day_q77(chronicle: Object) -> String:
 	if chronicle == null or not chronicle.has_method(&"get_tick"):
 		return ScreenWords.w("valley.hud.golden_afternoon")
 	var tick := int(chronicle.call(&"get_tick"))
@@ -1515,6 +2152,12 @@ static func _poetic_time_of_day(chronicle: Object) -> String:
 
 
 static func _pin(c: Control, ax: float, ay: float, off: Vector2) -> void:
+	var _qt := ValleyLife.QB()
+	_pin_q77(c, ax, ay, off)
+	ValleyLife.QE("valley_hud._pin", _qt)
+
+
+static func _pin_q77(c: Control, ax: float, ay: float, off: Vector2) -> void:
 	c.anchor_left = ax
 	c.anchor_right = ax
 	c.anchor_top = ay
@@ -1529,6 +2172,13 @@ static func _pin(c: Control, ax: float, ay: float, off: Vector2) -> void:
 
 
 func _hud_label(base_du: float, font_path: String, floor_du: int = _Metrics.FLOOR_HUD_NUMBER) -> Label:
+	var _qt := ValleyLife.QB()
+	var _qr: Label = _hud_label_q77(base_du, font_path, floor_du)
+	ValleyLife.QE("valley_hud._hud_label", _qt)
+	return _qr
+
+
+func _hud_label_q77(base_du: float, font_path: String, floor_du: int = _Metrics.FLOOR_HUD_NUMBER) -> Label:
 	var l := Label.new()
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.set_meta(&"hud_font_base", base_du)
@@ -1542,6 +2192,12 @@ func _hud_label(base_du: float, font_path: String, floor_du: int = _Metrics.FLOO
 
 
 func _build_hud() -> void:
+	var _qt := ValleyLife.QB()
+	_build_hud_q77()
+	ValleyLife.QE("valley_hud._build_hud", _qt)
+
+
+func _build_hud_q77() -> void:
 	_root = Control.new()
 	_root.name = "HudRoot"
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1796,6 +2452,12 @@ func _build_hud() -> void:
 
 
 func _apply_skins() -> void:
+	var _qt := ValleyLife.QB()
+	_apply_skins_q77()
+	ValleyLife.QE("valley_hud._apply_skins", _qt)
+
+
+func _apply_skins_q77() -> void:
 	var s := _hud_scale()
 	var full := _Metrics.text_scale(text_scale)
 	var dark := _in_dungeon
@@ -1845,6 +2507,12 @@ func _apply_skins() -> void:
 ## The one place that writes a position: the HUD frame follows the canvas (safe rect, 16:9 on wide screens).
 ## Everything inside it is anchored and sizes itself.
 func _layout() -> void:
+	var _qt := ValleyLife.QB()
+	_layout_q77()
+	ValleyLife.QE("valley_hud._layout", _qt)
+
+
+func _layout_q77() -> void:
 	if _frame == null:
 		return
 	var canvas := _viewport_size()
@@ -1862,6 +2530,13 @@ func _layout() -> void:
 
 ## The frame-local holder for a HudLayout region (created on first use); clusters pin inside it.
 func _holder(id: StringName) -> Control:
+	var _qt := ValleyLife.QB()
+	var _qr: Control = _holder_q77(id)
+	ValleyLife.QE("valley_hud._holder", _qt)
+	return _qr
+
+
+func _holder_q77(id: StringName) -> Control:
 	if not _holders.has(id):
 		var h := Control.new()
 		h.name = "Region_%s" % String(id)
@@ -1873,6 +2548,13 @@ func _holder(id: StringName) -> Control:
 
 ## F1: the controls help on or off (it stands aside while a window, card or modal is up).
 func toggle_help() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = toggle_help_q77()
+	ValleyLife.QE("valley_hud.toggle_help", _qt)
+	return _qr
+
+
+func toggle_help_q77() -> bool:
 	if controls_help == null:
 		return false
 	var on: bool = controls_help.toggle()
@@ -1883,10 +2565,23 @@ func toggle_help() -> bool:
 
 
 func is_help_visible() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_help_visible_q77()
+	ValleyLife.QE("valley_hud.is_help_visible", _qt)
+	return _qr
+
+
+func is_help_visible_q77() -> bool:
 	return controls_help != null and controls_help.visible
 
 
 func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in_dungeon: bool) -> void:
+	var _qt := ValleyLife.QB()
+	refresh_q77(session, _world, _cam_label, in_dungeon)
+	ValleyLife.QE("valley_hud.refresh", _qt)
+
+
+func refresh_q77(session: ValleySession, _world: ValleyWorld, _cam_label: String, in_dungeon: bool) -> void:
 	_cached_session = session
 	if session == null or session.chronicle == null:
 		return
@@ -1971,6 +2666,12 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 # ------------------------------------------------------------------------- on-demand windows
 
 func _ensure_windows() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_windows_q77()
+	ValleyLife.QE("valley_hud._ensure_windows", _qt)
+
+
+func _ensure_windows_q77() -> void:
 	if _book_modal != null:
 		return
 	var win_layer := CanvasLayer.new()
@@ -2080,6 +2781,12 @@ func _ensure_windows() -> void:
 
 ## The HUD's own windows (the Chronicle Book, the Worldline, the valley map) follow the player's text size too.
 func _size_windows() -> void:
+	var _qt := ValleyLife.QB()
+	_size_windows_q77()
+	ValleyLife.QE("valley_hud._size_windows", _qt)
+
+
+func _size_windows_q77() -> void:
 	if _book_modal == null:
 		return
 	# The sketch gives way on a small canvas; the words beside it scroll.
@@ -2092,6 +2799,13 @@ func _size_windows() -> void:
 
 
 func _map_section(parent: Control, title: String) -> Label:
+	var _qt := ValleyLife.QB()
+	var _qr: Label = _map_section_q77(parent, title)
+	ValleyLife.QE("valley_hud._map_section", _qt)
+	return _qr
+
+
+func _map_section_q77(parent: Control, title: String) -> Label:
 	var hdr := Label.new()
 	hdr.text = title
 	hdr.theme_type_variation = &"SectionLabel"
@@ -2106,6 +2820,12 @@ func _map_section(parent: Control, title: String) -> Label:
 
 
 func _close_windows_from_ui() -> void:
+	var _qt := ValleyLife.QB()
+	_close_windows_from_ui_q77()
+	ValleyLife.QE("valley_hud._close_windows_from_ui", _qt)
+
+
+func _close_windows_from_ui_q77() -> void:
 	close_all_overlays()
 	var p := get_parent()
 	if p != null and p.has_method(&"sync_modal_input_state"):
@@ -2113,6 +2833,13 @@ func _close_windows_from_ui() -> void:
 
 
 func toggle_chronicle_book(session: ValleySession) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = toggle_chronicle_book_q77(session)
+	ValleyLife.QE("valley_hud.toggle_chronicle_book", _qt)
+	return _qr
+
+
+func toggle_chronicle_book_q77(session: ValleySession) -> bool:
 	_ensure_windows()
 	var next_vis := not _book_modal.visible
 	close_all_overlays()
@@ -2125,6 +2852,13 @@ func toggle_chronicle_book(session: ValleySession) -> bool:
 
 
 func toggle_worldline(session: ValleySession, deed_name := "burn_granary") -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = toggle_worldline_q77(session, deed_name)
+	ValleyLife.QE("valley_hud.toggle_worldline", _qt)
+	return _qr
+
+
+func toggle_worldline_q77(session: ValleySession, deed_name := "burn_granary") -> bool:
 	_ensure_windows()
 	var next_vis := not _wl_modal.visible
 	close_all_overlays()
@@ -2146,6 +2880,13 @@ func toggle_worldline(session: ValleySession, deed_name := "burn_granary") -> bo
 
 ## The player's Worldline over the live Chronicle (WS4). Opening it scans the newest Chronicle events once.
 func toggle_worldline_ledger(session: ValleySession) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = toggle_worldline_ledger_q77(session)
+	ValleyLife.QE("valley_hud.toggle_worldline_ledger", _qt)
+	return _qr
+
+
+func toggle_worldline_ledger_q77(session: ValleySession) -> bool:
 	_ensure_windows()
 	var next_vis := not _ledger_modal.visible
 	close_all_overlays()
@@ -2159,6 +2900,13 @@ func toggle_worldline_ledger(session: ValleySession) -> bool:
 ## The Realm Ledger for this HUD's slot over the live session: chapters of pages bound to the panel models, every
 ## verb over the CommandBus. Built on first open (no cost on the valley's load); closing it hands the cursor back.
 func toggle_realm_ledger(session: ValleySession, page_id: StringName = &"") -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = toggle_realm_ledger_q77(session, page_id)
+	ValleyLife.QE("valley_hud.toggle_realm_ledger", _qt)
+	return _qr
+
+
+func toggle_realm_ledger_q77(session: ValleySession, page_id: StringName = &"") -> bool:
 	_ensure_windows()
 	var was_open := _realm_host != null and _realm_host.is_open()
 	close_all_overlays()
@@ -2185,10 +2933,24 @@ func toggle_realm_ledger(session: ValleySession, page_id: StringName = &"") -> b
 
 
 func realm_ledger() -> RealmLedgerHost:
+	var _qt := ValleyLife.QB()
+	var _qr: RealmLedgerHost = realm_ledger_q77()
+	ValleyLife.QE("valley_hud.realm_ledger", _qt)
+	return _qr
+
+
+func realm_ledger_q77() -> RealmLedgerHost:
 	return _realm_host
 
 
 func toggle_local_map(session: ValleySession) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = toggle_local_map_q77(session)
+	ValleyLife.QE("valley_hud.toggle_local_map", _qt)
+	return _qr
+
+
+func toggle_local_map_q77(session: ValleySession) -> bool:
 	_ensure_windows()
 	var next_vis := not _map_modal.visible
 	close_all_overlays()
@@ -2202,6 +2964,12 @@ func toggle_local_map(session: ValleySession) -> bool:
 
 
 func _refresh_map_modal(session: ValleySession) -> void:
+	var _qt := ValleyLife.QB()
+	_refresh_map_modal_q77(session)
+	ValleyLife.QE("valley_hud._refresh_map_modal", _qt)
+
+
+func _refresh_map_modal_q77(session: ValleySession) -> void:
 	var qlines: PackedStringArray = []
 	for q: Dictionary in session.quest_director.get_all_quests().slice(0, 6):
 		var st := String(q.get("state", "active")).to_upper()
@@ -2243,6 +3011,12 @@ func _refresh_map_modal(session: ValleySession) -> void:
 
 
 func _draw_valley_map() -> void:
+	var _qt := ValleyLife.QB()
+	_draw_valley_map_q77()
+	ValleyLife.QE("valley_hud._draw_valley_map", _qt)
+
+
+func _draw_valley_map_q77() -> void:
 	if _map_canvas == null or _cached_session == null:
 		return
 	var sz := _map_canvas.size
@@ -2293,6 +3067,13 @@ func _draw_valley_map() -> void:
 
 ## A hamlet's mark on the valley map: {color, shape ("ring" | "cross"), word ("" | why it is in trouble)}.
 static func map_hamlet_mark(h: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = map_hamlet_mark_q77(h)
+	ValleyLife.QE("valley_hud.map_hamlet_mark", _qt)
+	return _qr
+
+
+static func map_hamlet_mark_q77(h: Dictionary) -> Dictionary:
 	var fam := bool(h.get("famine", false))
 	var burn := bool(h.get("burned_granary", false))
 	if fam or burn:
@@ -2302,6 +3083,13 @@ static func map_hamlet_mark(h: Dictionary) -> Dictionary:
 
 ## A zone's mark on the valley map: {color, shape ("diamond" for a dungeon | "square")}.
 static func map_zone_mark(z: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = map_zone_mark_q77(z)
+	ValleyLife.QE("valley_hud.map_zone_mark", _qt)
+	return _qr
+
+
+static func map_zone_mark_q77(z: Dictionary) -> Dictionary:
 	if String(z.get("kind", "")) == "dungeon":
 		return {"color": Color(0.66, 0.42, 0.88), "shape": "diamond"}
 	return {"color": Color(0.28, 0.76, 0.62), "shape": "square"}

@@ -90,6 +90,13 @@ var _fires: Dictionary = {}              # "slot:id" -> Vector3 put into world.f
 
 
 static func of(p_host: Node) -> ValleyWorks:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyWorks = of_q54(p_host)
+	ValleyLife.QE("valley_works.of", _qt)
+	return _qr
+
+
+static func of_q54(p_host: Node) -> ValleyWorks:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleyWorks:
 		return n as ValleyWorks
@@ -101,6 +108,13 @@ static func of(p_host: Node) -> ValleyWorks:
 
 
 static func cfg() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cfg_q54()
+	ValleyLife.QE("valley_works.cfg", _qt)
+	return _qr
+
+
+static func cfg_q54() -> Dictionary:
 	if _cfg.is_empty():
 		var raw: Variant = DataRoot.load_json(DATA_PATH)
 		_cfg = (raw as Dictionary) if raw is Dictionary else {"pieces": [], "words": {}}
@@ -108,21 +122,49 @@ static func cfg() -> Dictionary:
 
 
 static func num(key: String, fallback: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = num_q54(key, fallback)
+	ValleyLife.QE("valley_works.num", _qt)
+	return _qr
+
+
+static func num_q54(key: String, fallback: float) -> float:
 	return float(cfg().get(key, fallback))
 
 
 ## A player-facing line from the data's words, `{name}` filled from `args`.
 static func word(key: String, args: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q54(key, args)
+	ValleyLife.QE("valley_works.word", _qt)
+	return _qr
+
+
+static func word_q54(key: String, args: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((cfg().get("words", {}) as Dictionary).get(key, key)), args)
 
 
 ## One of the lines of `key` (a list of the data's words): what somebody walled in with no door says.
 static func shut_line(key: String, pick: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = shut_line_q54(key, pick)
+	ValleyLife.QE("valley_works.shut_line", _qt)
+	return _qr
+
+
+static func shut_line_q54(key: String, pick: int) -> String:
 	var l: Array = (cfg().get("words", {}) as Dictionary).get(key, [""])
 	return String(l[posmod(pick, l.size())])
 
 
 static func piece_def(piece: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = piece_def_q54(piece)
+	ValleyLife.QE("valley_works.piece_def", _qt)
+	return _qr
+
+
+static func piece_def_q54(piece: String) -> Dictionary:
 	for p: Dictionary in (cfg().get("pieces", []) as Array):
 		if String(p["id"]) == piece:
 			return p
@@ -131,6 +173,13 @@ static func piece_def(piece: String) -> Dictionary:
 
 ## The data's row a standing piece was set from.
 static func piece_of(rec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = piece_of_q54(rec)
+	ValleyLife.QE("valley_works.piece_of", _qt)
+	return _qr
+
+
+static func piece_of_q54(rec: Dictionary) -> Dictionary:
 	for p: Dictionary in (cfg().get("pieces", []) as Array):
 		if String(p["kind"]) == String(rec["kind"]) and String(p["form"]) == String(rec["form"]) and String(p["mat"]) == String(rec["mat"]):
 			return p
@@ -138,6 +187,13 @@ static func piece_of(rec: Dictionary) -> Dictionary:
 
 
 static func cost_words(cost: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = cost_words_q54(cost)
+	ValleyLife.QE("valley_works.cost_words", _qt)
+	return _qr
+
+
+static func cost_words_q54(cost: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	for g: String in GOODS:
 		if int(cost.get(g, 0)) > 0:
@@ -146,19 +202,47 @@ static func cost_words(cost: Dictionary) -> String:
 
 
 static func the(kind: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = the_q54(kind)
+	ValleyLife.QE("valley_works.the", _qt)
+	return _qr
+
+
+static func the_q54(kind: String) -> String:
 	return word("the_" + kind)
 
 
 func _slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q54()
+	ValleyLife.QE("valley_works._slot", _qt)
+	return _qr
+
+
+func _slot_q54() -> int:
 	return int(host.get("local_slot")) if host != null else 0
 
 
 func _session() -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q54()
+	ValleyLife.QE("valley_works._session", _qt)
+	return _qr
+
+
+func _session_q54() -> ValleySession:
 	var s: Variant = host.get("session") if host != null else null
 	return s as ValleySession if s is ValleySession else null
 
 
 func _actor(slot: int) -> RigActor:
+	var _qt := ValleyLife.QB()
+	var _qr: RigActor = _actor_q54(slot)
+	ValleyLife.QE("valley_works._actor", _qt)
+	return _qr
+
+
+func _actor_q54(slot: int) -> RigActor:
 	if host == null or slot != _slot():
 		return null
 	var a: Variant = host.get("player_actor")
@@ -166,6 +250,13 @@ func _actor(slot: int) -> RigActor:
 
 
 func _ctrl() -> PlayerController:
+	var _qt := ValleyLife.QB()
+	var _qr: PlayerController = _ctrl_q54()
+	ValleyLife.QE("valley_works._ctrl", _qt)
+	return _qr
+
+
+func _ctrl_q54() -> PlayerController:
 	var c: Variant = host.get("player_ctrl") if host != null else null
 	return c as PlayerController if (c is PlayerController and is_instance_valid(c)) else null
 
@@ -174,6 +265,13 @@ func _ctrl() -> PlayerController:
 
 ## Every piece of `slot` in this valley, as others read it: {id, kind, form, mat, x, y, z (metres), yaw, slot, tick}.
 func works(slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = works_q54(slot)
+	ValleyLife.QE("valley_works.works", _qt)
+	return _qr
+
+
+func works_q54(slot: int) -> Array:
 	var out: Array = []
 	for r: Dictionary in here(slot):
 		out.append(public_of(slot, r))
@@ -181,6 +279,13 @@ func works(slot: int) -> Array:
 
 
 static func public_of(slot: int, r: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = public_of_q54(slot, r)
+	ValleyLife.QE("valley_works.public_of", _qt)
+	return _qr
+
+
+static func public_of_q54(slot: int, r: Dictionary) -> Dictionary:
 	return {"id": int(r["id"]), "kind": StringName(String(r["kind"])), "form": String(r["form"]), "mat": StringName(String(r["mat"])),
 		"x": float(int(r["x"])) * Q, "y": float(int(r["y"])) * Q, "z": float(int(r["z"])) * Q, "yaw": float(int(r["rot"])) * PI * 0.5,
 		"slot": slot, "tick": int(r["tick"])}
@@ -188,11 +293,25 @@ static func public_of(slot: int, r: Dictionary) -> Dictionary:
 
 ## The whole houses of `slot`, judged by what stands: {id, centre, half, pieces, roofed, door, hearth, ...}.
 func buildings(slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = buildings_q54(slot)
+	ValleyLife.QE("valley_works.buildings", _qt)
+	return _qr
+
+
+func buildings_q54(slot: int) -> Array:
 	return WorksRules.buildings(here(slot))
 
 
 ## Where one stands before a house's outer door and just inside it: {door_out: Vector2, door_in: Vector2}, {} for none.
 func door_spots(slot: int, house: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = door_spots_q54(slot, house)
+	ValleyLife.QE("valley_works.door_spots", _qt)
+	return _qr
+
+
+func door_spots_q54(slot: int, house: Dictionary) -> Dictionary:
 	var ids: Array = house.get("pieces", [])
 	var cells: Array = house.get("cells", [])
 	for id_v: Variant in ids:
@@ -215,6 +334,13 @@ func door_spots(slot: int, house: Dictionary) -> Dictionary:
 
 ## The records of `slot` that stand in the valley now built (region off: each hamlet has a valley of its own).
 func here(slot: int) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = here_q54(slot)
+	ValleyLife.QE("valley_works.here", _qt)
+	return _qr
+
+
+func here_q54(slot: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for r: Dictionary in _all(slot):
 		if world == null or int(r["place"]) == 0 or int(r["place"]) == world.settlement_id:
@@ -223,10 +349,24 @@ func here(slot: int) -> Array[Dictionary]:
 
 
 func _all(slot: int) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = _all_q54(slot)
+	ValleyLife.QE("valley_works._all", _qt)
+	return _qr
+
+
+func _all_q54(slot: int) -> Array[Dictionary]:
 	return _st(slot)["pieces"]
 
 
 func _st(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _st_q54(slot)
+	ValleyLife.QE("valley_works._st", _qt)
+	return _qr
+
+
+func _st_q54(slot: int) -> Dictionary:
 	if not state.has(slot):
 		var none: Array[Dictionary] = []
 		state[slot] = {"next_id": 1, "pieces": none}
@@ -234,6 +374,13 @@ func _st(slot: int) -> Dictionary:
 
 
 func piece(slot: int, id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = piece_q54(slot, id)
+	ValleyLife.QE("valley_works.piece", _qt)
+	return _qr
+
+
+func piece_q54(slot: int, id: int) -> Dictionary:
 	for r: Dictionary in _all(slot):
 		if int(r["id"]) == id:
 			return r
@@ -245,6 +392,12 @@ func piece(slot: int, id: int) -> Dictionary:
 ## Called after the world, the player and the roadside systems stand (boot, Continue, quick load, travel): wires the
 ## save, puts back what the last load read and stands it.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
+	var _qt := ValleyLife.QB()
+	build_q54(p_world, p_visuals)
+	ValleyLife.QE("valley_works.build", _qt)
+
+
+func build_q54(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
 	if p_world == null or p_world.landscape == null:
 		return
 	var ad := ValleyWorksSave.adapter_of(_session()) if _session() != null else null
@@ -277,12 +430,25 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 
 
 func capture_slot(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = capture_slot_q54(slot)
+	ValleyLife.QE("valley_works.capture_slot", _qt)
+	return _qr
+
+
+func capture_slot_q54(slot: int) -> Dictionary:
 	if not state.has(slot) or _all(slot).is_empty() and int(_st(slot)["next_id"]) == 1:
 		return {}
 	return ValleyWorksSave.make_slot(_all(slot), int(_st(slot)["next_id"]), fire.alight(slot))
 
 
 func apply_restored(slot: int, d: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	apply_restored_q54(slot, d)
+	ValleyLife.QE("valley_works.apply_restored", _qt)
+
+
+func apply_restored_q54(slot: int, d: Dictionary) -> void:
 	if d.is_empty():
 		state.erase(slot)
 		return
@@ -294,6 +460,12 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q54()
+	ValleyLife.QE("valley_works._exit_tree", _qt)
+
+
+func _exit_tree_q54() -> void:
 	var ad := ValleyWorksSave.adapter_of(_session()) if _session() != null else null
 	if ad != null:
 		ad.capture_slot = Callable()
@@ -312,6 +484,12 @@ func _exit_tree() -> void:
 
 
 func _clear_nodes() -> void:
+	var _qt := ValleyLife.QB()
+	_clear_nodes_q54()
+	ValleyLife.QE("valley_works._clear_nodes", _qt)
+
+
+func _clear_nodes_q54() -> void:
 	for v_v: Variant in _views.values():
 		var v: Dictionary = v_v
 		if int(v["task"]) >= 0:
@@ -336,15 +514,35 @@ func _clear_nodes() -> void:
 # ------------------------------------------------------------------ standing the pieces
 
 func _culture() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _culture_q54()
+	ValleyLife.QE("valley_works._culture", _qt)
+	return _qr
+
+
+func _culture_q54() -> String:
 	return String(world.culture_id) if world != null else ""
 
 
 func _biome() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _biome_q54()
+	ValleyLife.QE("valley_works._biome", _qt)
+	return _qr
+
+
+func _biome_q54() -> String:
 	return String(world.biome_id) if world != null else ""
 
 
 ## Brings the nodes in line with the records of `slot`: bodies at once, looks when a worker has drawn them.
 func _stand(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_stand_q54(slot)
+	ValleyLife.QE("valley_works._stand", _qt)
+
+
+func _stand_q54(slot: int) -> void:
 	if world == null:
 		return
 	var recs := here(slot)
@@ -376,11 +574,24 @@ func _stand(slot: int) -> void:
 ## What this node calls its pieces in HandBars. Its own name is in it: the node of the valley that was left goes late, and
 ## must not take the walls of the one now walked with it.
 func _bars() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _bars_q54()
+	ValleyLife.QE("valley_works._bars", _qt)
+	return _qr
+
+
+func _bars_q54() -> String:
 	return "works:%d:" % get_instance_id()
 
 
 ## The matter site `sid` (ValleyWorksFire) draws its house from now on, or no longer.
 func hide_look(sid: String, hide: bool) -> void:
+	var _qt := ValleyLife.QB()
+	hide_look_q54(sid, hide)
+	ValleyLife.QE("valley_works.hide_look", _qt)
+
+
+func hide_look_q54(sid: String, hide: bool) -> void:
 	if hide:
 		var ids := {}
 		var first := int(sid.get_slice(":", 2))
@@ -396,6 +607,12 @@ func hide_look(sid: String, hide: bool) -> void:
 
 
 func _sync_look(k: String) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_look_q54(k)
+	ValleyLife.QE("valley_works._sync_look", _qt)
+
+
+func _sync_look_q54(k: String) -> void:
 	var n: Variant = (_views[k] as Dictionary)["node"]
 	if not (n is Node3D and is_instance_valid(n)):
 		return
@@ -408,11 +625,23 @@ func _sync_look(k: String) -> void:
 
 
 func _on_caught(slot: int, _house: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_caught_q54(slot, _house)
+	ValleyLife.QE("valley_works._on_caught", _qt)
+
+
+func _on_caught_q54(slot: int, _house: int) -> void:
 	if slot == _slot():
 		_toast(word("fire_caught"))
 
 
 func _on_went_out(slot: int, lost: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_went_out_q54(slot, lost)
+	ValleyLife.QE("valley_works._on_went_out", _qt)
+
+
+func _on_went_out_q54(slot: int, lost: int) -> void:
 	var line := word("fire_out_none") if lost == 0 else word("fire_out_one") if lost == 1 else word("fire_out", {"n": lost})
 	if lost > 0 and buildings(slot).is_empty() and not here(slot).any(func(r: Dictionary) -> bool: return not ValleyWorksFire.is_stone(r)):
 		line = word("fire_out_all")
@@ -425,6 +654,13 @@ func _on_went_out(slot: int, lost: int) -> void:
 ## The fire has had this piece (ValleyWorksFire): it is gone from the records, and so from the save, with whatever roof
 ## leaned on it. Nothing of it is worth keeping. The records that went.
 func burn_down(slot: int, id: int) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = burn_down_q54(slot, id)
+	ValleyLife.QE("valley_works.burn_down", _qt)
+	return _qr
+
+
+func burn_down_q54(slot: int, id: int) -> Array[Dictionary]:
 	var dead: Array[Dictionary] = []
 	var r := piece(slot, id)
 	if r.is_empty():
@@ -443,6 +679,12 @@ func burn_down(slot: int, id: int) -> Array[Dictionary]:
 ## Tells whoever walks without physics (HandBars: residents, foes, bands, beasts) where the piece stands: what of it is
 ## between a step's height and a head's. Under a roof one walks.
 func _bar(k: String, r: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_bar_q54(k, r)
+	ValleyLife.QE("valley_works._bar", _qt)
+
+
+func _bar_q54(k: String, r: Dictionary) -> void:
 	if planted == &"no_bars":
 		return
 	var rows: Array = []
@@ -468,6 +710,12 @@ func _bar(k: String, r: Dictionary) -> void:
 
 ## A door somebody without a body goes for swings open before them, and to again when they are through.
 func _doors() -> void:
+	var _qt := ValleyLife.QB()
+	_doors_q54()
+	ValleyLife.QE("valley_works._doors", _qt)
+
+
+func _doors_q54() -> void:
 	var now := Time.get_ticks_msec()
 	for key: String in HandBars.knocks.keys():
 		var d := _door_node(key)
@@ -492,11 +740,24 @@ func _doors() -> void:
 
 
 func _door_node(key: String) -> WorksDoor:
+	var _qt := ValleyLife.QB()
+	var _qr: WorksDoor = _door_node_q54(key)
+	ValleyLife.QE("valley_works._door_node", _qt)
+	return _qr
+
+
+func _door_node_q54(key: String) -> WorksDoor:
 	var b: Variant = _bodies.get(key.trim_prefix(_bars()))
 	return (b as Node).get_node_or_null(^"Door") as WorksDoor if b is Node and is_instance_valid(b) else null
 
 
 func _free_node(n: Variant) -> void:
+	var _qt := ValleyLife.QB()
+	_free_node_q54(n)
+	ValleyLife.QE("valley_works._free_node", _qt)
+
+
+func _free_node_q54(n: Variant) -> void:
 	if n is Node and is_instance_valid(n):
 		if (n as Node).get_parent() != null:
 			(n as Node).get_parent().remove_child(n as Node)
@@ -504,6 +765,13 @@ func _free_node(n: Variant) -> void:
 
 
 func _make_body(slot: int, r: Dictionary) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _make_body_q54(slot, r)
+	ValleyLife.QE("valley_works._make_body", _qt)
+	return _qr
+
+
+func _make_body_q54(slot: int, r: Dictionary) -> Node3D:
 	var body := StaticBody3D.new()
 	body.name = "WorksBody_%d_%d" % [slot, int(r["id"])]
 	body.collision_layer = 1
@@ -542,6 +810,12 @@ func _make_body(slot: int, r: Dictionary) -> Node3D:
 
 ## The roofs' solids, one body a frame: slabs and gables over the same rectangles the roofs are drawn on.
 func _stand_roofs(slot: int, recs: Array[Dictionary]) -> void:
+	var _qt := ValleyLife.QB()
+	_stand_roofs_q54(slot, recs)
+	ValleyLife.QE("valley_works._stand_roofs", _qt)
+
+
+func _stand_roofs_q54(slot: int, recs: Array[Dictionary]) -> void:
 	var sig := ""
 	for r: Dictionary in recs:
 		if String(r["kind"]) == "roof":
@@ -585,6 +859,12 @@ func _stand_roofs(slot: int, recs: Array[Dictionary]) -> void:
 ## Asks workers for the look of each group of pieces that has none yet. What stood keeps standing until every new look
 ## of the slot is there (_poll), so nothing blinks.
 func _look(slot: int, recs: Array[Dictionary]) -> void:
+	var _qt := ValleyLife.QB()
+	_look_q54(slot, recs)
+	ValleyLife.QE("valley_works._look", _qt)
+
+
+func _look_q54(slot: int, recs: Array[Dictionary]) -> void:
 	var want: Array[String] = []
 	var groups: Array[Array] = WorksRules.clusters(recs)
 	for r: Dictionary in recs:
@@ -603,12 +883,25 @@ func _look(slot: int, recs: Array[Dictionary]) -> void:
 
 
 static func _start_draw(list: Array[Dictionary], culture: String, biome: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _start_draw_q54(list, culture, biome)
+	ValleyLife.QE("valley_works._start_draw", _qt)
+	return _qr
+
+
+static func _start_draw_q54(list: Array[Dictionary], culture: String, biome: String) -> Dictionary:
 	var out: Dictionary = {}
 	var task := WorkerThreadPool.add_task(func() -> void: out["r"] = WorksCraft.draw(list, culture, biome), false, "works look")  # l10n: ok (a worker's task by name)
 	return {"node": null, "task": task, "out": out}
 
 
 func _poll() -> void:
+	var _qt := ValleyLife.QB()
+	_poll_q54()
+	ValleyLife.QE("valley_works._poll", _qt)
+
+
+func _poll_q54() -> void:
 	for k: String in _views.keys():
 		var v: Dictionary = _views[k]
 		var t := int(v["task"])
@@ -651,6 +944,13 @@ func _poll() -> void:
 
 
 func _mesh_node(mesh: Variant, at: Vector3) -> MeshInstance3D:
+	var _qt := ValleyLife.QB()
+	var _qr: MeshInstance3D = _mesh_node_q54(mesh, at)
+	ValleyLife.QE("valley_works._mesh_node", _qt)
+	return _qr
+
+
+func _mesh_node_q54(mesh: Variant, at: Vector3) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "WorksLook"
 	mi.position = at
@@ -667,6 +967,12 @@ func _mesh_node(mesh: Variant, at: Vector3) -> MeshInstance3D:
 
 
 func _dress_door(d: WorksDoor) -> void:
+	var _qt := ValleyLife.QB()
+	_dress_door_q54(d)
+	ValleyLife.QE("valley_works._dress_door", _qt)
+
+
+func _dress_door_q54(d: WorksDoor) -> void:
 	if not visuals:
 		return
 	if _leaves.is_empty():
@@ -678,6 +984,12 @@ func _dress_door(d: WorksDoor) -> void:
 
 
 func _start_leaves() -> void:
+	var _qt := ValleyLife.QB()
+	_start_leaves_q54()
+	ValleyLife.QE("valley_works._start_leaves", _qt)
+
+
+func _start_leaves_q54() -> void:
 	var out: Dictionary = {}
 	_leaf_out = out
 	_leaf_task = WorkerThreadPool.add_task(func() -> void:
@@ -687,6 +999,13 @@ func _start_leaves() -> void:
 
 ## True while a look is still being drawn (tools and tests wait on it).
 func drawing() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = drawing_q54()
+	ValleyLife.QE("valley_works.drawing", _qt)
+	return _qr
+
+
+func drawing_q54() -> bool:
 	for v_v: Variant in _views.values():
 		if int((v_v as Dictionary)["task"]) >= 0 or (v_v as Dictionary)["node"] == null:
 			return true
@@ -696,6 +1015,13 @@ func drawing() -> bool:
 # ------------------------------------------------------------------ the tool
 
 func _ledger() -> ItemLedger:
+	var _qt := ValleyLife.QB()
+	var _qr: ItemLedger = _ledger_q54()
+	ValleyLife.QE("valley_works._ledger", _qt)
+	return _qr
+
+
+func _ledger_q54() -> ItemLedger:
 	var s := _session()
 	var m9: Variant = s.get(&"m9_world") if s != null else null
 	var led: Variant = (m9 as Object).get(&"item_ledger") if m9 is Object else null
@@ -704,6 +1030,13 @@ func _ledger() -> ItemLedger:
 
 ## The mallet and saw are in the slot's pack (ItemLedger item `kit.<thing>`): sold, lost or in a chest, they are not.
 func has_tool(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_tool_q54(slot)
+	ValleyLife.QE("valley_works.has_tool", _qt)
+	return _qr
+
+
+func has_tool_q54(slot: int) -> bool:
 	var led := _ledger()
 	if led == null or not led.is_slot_active(slot):
 		return false
@@ -715,11 +1048,25 @@ func has_tool(slot: int) -> bool:
 
 
 static func tool_price() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = tool_price_q54()
+	ValleyLife.QE("valley_works.tool_price", _qt)
+	return _qr
+
+
+static func tool_price_q54() -> int:
 	return int((cfg().get("tool", {}) as Dictionary).get("price_cp", 26))
 
 
 ## The smith's row for the tool on the forge's card ({} once it is bought).
 func tool_choice(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = tool_choice_q54(slot)
+	ValleyLife.QE("valley_works.tool_choice", _qt)
+	return _qr
+
+
+func tool_choice_q54(slot: int) -> Dictionary:
 	if has_tool(slot):
 		return {}
 	return {"id": "works_tool", "text": word("buy_tool", {"cost": VoiceWords.money(tool_price())}), "hint": InputPrompt.fill(word("buy_tool_hint")),
@@ -728,6 +1075,13 @@ func tool_choice(slot: int) -> Dictionary:
 
 ## Buys the mallet and saw from the smith: the price from the one purse, the thing into the pack. {ok, line}.
 func buy_tool(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = buy_tool_q54(slot)
+	ValleyLife.QE("valley_works.buy_tool", _qt)
+	return _qr
+
+
+func buy_tool_q54(slot: int) -> Dictionary:
 	var s := _session()
 	var led := _ledger()
 	if s == null or s.surfaces == null or led == null or not led.is_slot_active(slot):
@@ -749,16 +1103,36 @@ func buy_tool(slot: int) -> Dictionary:
 
 
 func _coin(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _coin_q54(slot)
+	ValleyLife.QE("valley_works._coin", _qt)
+	return _qr
+
+
+func _coin_q54(slot: int) -> int:
 	var s := _session()
 	return s.surfaces.coin_of(slot) if (s != null and s.surfaces != null and s.surfaces.has_player(slot)) else 0
 
 
 func goods_of(slot: int, good: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = goods_of_q54(slot, good)
+	ValleyLife.QE("valley_works.goods_of", _qt)
+	return _qr
+
+
+func goods_of_q54(slot: int, good: String) -> int:
 	var s := _session()
 	return s.surfaces.goods_of(slot, StringName(good)) if (s != null and s.surfaces != null and s.surfaces.has_player(slot)) else 0
 
 
 func _credit(slot: int, goods: Dictionary, sign_of: int) -> void:
+	var _qt := ValleyLife.QB()
+	_credit_q54(slot, goods, sign_of)
+	ValleyLife.QE("valley_works._credit", _qt)
+
+
+func _credit_q54(slot: int, goods: Dictionary, sign_of: int) -> void:
 	var s := _session()
 	if s == null or s.surfaces == null:
 		return
@@ -768,6 +1142,12 @@ func _credit(slot: int, goods: Dictionary, sign_of: int) -> void:
 
 
 func _reconcile(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_reconcile_q54(slot)
+	ValleyLife.QE("valley_works._reconcile", _qt)
+
+
+func _reconcile_q54(slot: int) -> void:
 	var s := _session()
 	if s == null:
 		return
@@ -780,6 +1160,13 @@ func _reconcile(slot: int) -> void:
 
 ## What `slot` lacks for `cost`, in words ("" when it has all of it).
 func short_of(slot: int, cost: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = short_of_q54(slot, cost)
+	ValleyLife.QE("valley_works.short_of", _qt)
+	return _qr
+
+
+func short_of_q54(slot: int, cost: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	for g: String in GOODS:
 		var n := int(cost.get(g, 0)) - goods_of(slot, g)
@@ -789,6 +1176,13 @@ func short_of(slot: int, cost: Dictionary) -> String:
 
 
 func _tick_now() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_now_q54()
+	ValleyLife.QE("valley_works._tick_now", _qt)
+	return _qr
+
+
+func _tick_now_q54() -> int:
 	var s := _session()
 	return int(s.chronicle.call(&"get_tick")) if (s != null and s.chronicle != null) else 0
 
@@ -798,6 +1192,13 @@ func _tick_now() -> int:
 ## The record `piece` turned `rot` would make for `slot` looking at `at`: on the grid of what he built near it, its
 ## level on that frame's or on the ground's highest cell under it, its footing down to the lowest.
 func record_for(slot: int, p_piece: String, rot: int, at: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = record_for_q54(slot, p_piece, rot, at)
+	ValleyLife.QE("valley_works.record_for", _qt)
+	return _qr
+
+
+func record_for_q54(slot: int, p_piece: String, rot: int, at: Vector3) -> Dictionary:
 	var def := piece_def(p_piece)
 	if def.is_empty() or world == null:
 		return {}
@@ -823,11 +1224,25 @@ func record_for(slot: int, p_piece: String, rot: int, at: Vector3) -> Dictionary
 
 ## The top of the ground at a place, in quarter metres.
 func ground_q(x: float, z: float) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = ground_q_q54(x, z)
+	ValleyLife.QE("valley_works.ground_q", _qt)
+	return _qr
+
+
+func ground_q_q54(x: float, z: float) -> int:
 	return roundi(world.terrain_y_at(x, z) / Q)
 
 
 ## The steps a door needs: bit 1 outside, bit 2 inside, where the ground lies one cell lower; -1 where it lies deeper.
 func _door_step(rot: int, xz: Vector2i, y: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _door_step_q54(rot, xz, y)
+	ValleyLife.QE("valley_works._door_step", _qt)
+	return _qr
+
+
+func _door_step_q54(rot: int, xz: Vector2i, y: int) -> int:
 	var o := WorksRules.out_of(rot)
 	var step := 0
 	for s in 2:
@@ -849,6 +1264,13 @@ func _door_step(rot: int, xz: Vector2i, y: int) -> int:
 ## Whether `slot` may set `rec`: {ok, why}: `why` a key of the data's "why_*" words. Judged from the land, the people,
 ## what stands there, the frame it joins and the goods in hand, in that order.
 func may_set(slot: int, rec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = may_set_q54(slot, rec)
+	ValleyLife.QE("valley_works.may_set", _qt)
+	return _qr
+
+
+func may_set_q54(slot: int, rec: Dictionary) -> Dictionary:
 	evals += 1
 	if rec.is_empty() or world == null:
 		return _no("far")
@@ -905,10 +1327,24 @@ func may_set(slot: int, rec: Dictionary) -> Dictionary:
 
 
 static func _no(why: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _no_q54(why)
+	ValleyLife.QE("valley_works._no", _qt)
+	return _qr
+
+
+static func _no_q54(why: String) -> Dictionary:
 	return {"ok": false, "why": why, "line": word("why_" + why)}
 
 
 static func _every_other(pts: PackedVector2Array) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = _every_other_q54(pts)
+	ValleyLife.QE("valley_works._every_other", _qt)
+	return _qr
+
+
+static func _every_other_q54(pts: PackedVector2Array) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for i in 8:
 		for j in 8:
@@ -919,6 +1355,13 @@ static func _every_other(pts: PackedVector2Array) -> PackedVector2Array:
 
 ## The ground under a piece against its level: too high for its sill, or falling away past its footing.
 func _level_why(rec: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _level_why_q54(rec)
+	ValleyLife.QE("valley_works._level_why", _qt)
+	return _qr
+
+
+func _level_why_q54(rec: Dictionary) -> String:
 	var kind := String(rec["kind"])
 	var y := int(rec["y"])
 	var lo := 1 << 20
@@ -942,6 +1385,13 @@ func _level_why(rec: Dictionary) -> String:
 ## a place people use. Everything the valley knows of who holds what: the site plan's lots and clearings, the
 ## country's sites, the wayside's graves, ValleyHomestead's plots, the residents' places and the watch's rounds.
 func land_why(slot: int, p: Vector2) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = land_why_q54(slot, p)
+	ValleyLife.QE("valley_works.land_why", _qt)
+	return _qr
+
+
+func land_why_q54(slot: int, p: Vector2) -> String:
 	if planted == &"any_land":
 		return ""
 	var home := ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(p)
@@ -973,6 +1423,13 @@ func land_why(slot: int, p: Vector2) -> String:
 ## Whether a house of one of the country's towns stands there. The towns' ground (pads_mat) has gaps within the longer
 ## houses, so the houses are asked themselves: by squares of LOT_M, laid out once for a country.
 func _in_town_house(p: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _in_town_house_q54(p)
+	ValleyLife.QE("valley_works._in_town_house", _qt)
+	return _qr
+
+
+func _in_town_house_q54(p: Vector2) -> bool:
 	var d: Object = world.region.design
 	if _lots_of != d.get_instance_id():
 		_lots_of = d.get_instance_id()
@@ -994,6 +1451,13 @@ func _in_town_house(p: Vector2) -> bool:
 
 
 static func _is_grave(type: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_grave_q54(type)
+	ValleyLife.QE("valley_works._is_grave", _qt)
+	return _qr
+
+
+static func _is_grave_q54(type: String) -> bool:
 	for k: Variant in (cfg().get("grave_kinds", []) as Array):
 		if type.contains(String(k)):
 			return true
@@ -1002,6 +1466,13 @@ static func _is_grave(type: String) -> bool:
 
 ## Graves first (a barrow, a churchyard, a wayside cross), then whoever's yard a site of the plan or the country is.
 func _site_why(p: Vector2) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _site_why_q54(p)
+	ValleyLife.QE("valley_works._site_why", _qt)
+	return _qr
+
+
+func _site_why_q54(p: Vector2) -> String:
 	var ls := world.landscape
 	if ls.site_plan != null and ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(p):
 		for st: Dictionary in ls.site_plan.sites:
@@ -1038,6 +1509,13 @@ func _site_why(p: Vector2) -> String:
 
 ## The land agent's plots (ValleyHomestead): for sale, another's, or the slot's own under its builders' pegs.
 func _plot_why(slot: int, p: Vector2) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _plot_why_q54(slot, p)
+	ValleyLife.QE("valley_works._plot_why", _qt)
+	return _qr
+
+
+func _plot_why_q54(slot: int, p: Vector2) -> String:
 	var hs := ValleyHomestead.of(host)
 	for i_v: Variant in hs.sites.keys():
 		var site: Dictionary = hs.sites[i_v]
@@ -1059,6 +1537,12 @@ func _plot_why(slot: int, p: Vector2) -> String:
 ## The circles kept round the residents' places, the landmarks, the fighting grounds and the mechanics' props
 ## (ValleyGroundedProps' own list) that could touch a piece at `mid`, the plots' aside (they have a shape of their own).
 func _gather_keep(mid: Vector2) -> void:
+	var _qt := ValleyLife.QB()
+	_gather_keep_q54(mid)
+	ValleyLife.QE("valley_works._gather_keep", _qt)
+
+
+func _gather_keep_q54(mid: Vector2) -> void:
 	if _keep_at == mid:
 		return
 	_keep_at = mid
@@ -1074,6 +1558,13 @@ func _gather_keep(mid: Vector2) -> void:
 
 ## The other slots' pieces within `reach` of `mid`.
 func others_near(slot: int, mid: Vector2, reach: float) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = others_near_q54(slot, mid, reach)
+	ValleyLife.QE("valley_works.others_near", _qt)
+	return _qr
+
+
+func others_near_q54(slot: int, mid: Vector2, reach: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for s_v: Variant in state.keys():
 		if int(s_v) == slot:
@@ -1086,6 +1577,13 @@ func others_near(slot: int, mid: Vector2, reach: float) -> Array[Dictionary]:
 
 ## "you" or "person" when the player or somebody else stands where the piece would.
 func _person_why(slot: int, rec: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _person_why_q54(slot, rec)
+	ValleyLife.QE("valley_works._person_why", _qt)
+	return _qr
+
+
+func _person_why_q54(slot: int, rec: Dictionary) -> String:
 	if planted == &"no_people":
 		return ""
 	var box := WorksRules.rect_m(rec).grow(num("person_clear_m", 0.35))
@@ -1100,6 +1598,13 @@ func _person_why(slot: int, rec: Dictionary) -> String:
 
 
 func _people() -> Array[Vector3]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Vector3] = _people_q54()
+	ValleyLife.QE("valley_works._people", _qt)
+	return _qr
+
+
+func _people_q54() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var ai: Variant = host.get("ai_director")
 	if ai is AiDirector and (ai as AiDirector).residents != null and is_instance_valid((ai as AiDirector).residents):
@@ -1111,6 +1616,13 @@ func _people() -> Array[Vector3]:
 
 ## Anything solid that is not this node's own: a building, a tree, a cart, a prop, a beast.
 func _body_in_way(rec: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _body_in_way_q54(rec)
+	ValleyLife.QE("valley_works._body_in_way", _qt)
+	return _qr
+
+
+func _body_in_way_q54(rec: Dictionary) -> bool:
 	if planted == &"no_stands" or not is_inside_tree():
 		return false
 	var r := WorksRules.rect_m(rec)
@@ -1136,6 +1648,13 @@ func _body_in_way(rec: Dictionary) -> bool:
 
 ## Sets `rec` for `slot`: its goods paid, solid at once, its look on the way. {ok, line, id}.
 func set_piece(slot: int, rec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = set_piece_q54(slot, rec)
+	ValleyLife.QE("valley_works.set_piece", _qt)
+	return _qr
+
+
+func set_piece_q54(slot: int, rec: Dictionary) -> Dictionary:
 	if not has_tool(slot) and planted != &"no_tool":
 		return {"ok": false, "why": "tool", "line": word("no_tool")}
 	var v := may_set(slot, rec)
@@ -1157,11 +1676,25 @@ func set_piece(slot: int, rec: Dictionary) -> Dictionary:
 
 ## The share of a piece's goods that comes back, with the slot's skill in building.
 func back_share(slot: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = back_share_q54(slot)
+	ValleyLife.QE("valley_works.back_share", _qt)
+	return _qr
+
+
+func back_share_q54(slot: int) -> float:
 	return minf(num("back", 0.5) + ValleyHomestead.eng_fx(_session(), slot, "engineering.salvage_frac", 0.0), num("back_max", 0.9))
 
 
 ## Takes down the slot's own piece `id` for part of its goods. {ok, line, back}.
 func take_down(slot: int, id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = take_down_q54(slot, id)
+	ValleyLife.QE("valley_works.take_down", _qt)
+	return _qr
+
+
+func take_down_q54(slot: int, id: int) -> Dictionary:
 	var rec := piece(slot, id)
 	if rec.is_empty():
 		return {"ok": false, "line": word("nothing_to_take")}
@@ -1181,6 +1714,13 @@ func take_down(slot: int, id: int) -> Dictionary:
 
 ## Why a piece may not be taken down ("" when it may): the roof leans on it.
 func take_why(slot: int, rec: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = take_why_q54(slot, rec)
+	ValleyLife.QE("valley_works.take_why", _qt)
+	return _qr
+
+
+func take_why_q54(slot: int, rec: Dictionary) -> String:
 	if not ["wall", "door"].has(String(rec["kind"])):
 		return ""
 	var left := here(slot)
@@ -1190,6 +1730,12 @@ func take_why(slot: int, rec: Dictionary) -> String:
 
 
 func _journal(slot: int, body: String) -> void:
+	var _qt := ValleyLife.QB()
+	_journal_q54(slot, body)
+	ValleyLife.QE("valley_works._journal", _qt)
+
+
+func _journal_q54(slot: int, body: String) -> void:
 	var s := _session()
 	if s != null and s.surfaces != null and s.surfaces.has_player(slot):
 		s.surfaces.submit(slot, &"add_journal", {"kind": &"home", "title": word("journal_title"), "body": body})
@@ -1199,11 +1745,25 @@ func _journal(slot: int, body: String) -> void:
 # ------------------------------------------------------------------ the mode: tools in hand
 
 func active() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = active_q54()
+	ValleyLife.QE("valley_works.active", _qt)
+	return _qr
+
+
+func active_q54() -> bool:
 	return not mode.is_empty()
 
 
 ## Why the tools stay in the pack now ("" when they may come out).
 func open_why() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = open_why_q54()
+	ValleyLife.QE("valley_works.open_why", _qt)
+	return _qr
+
+
+func open_why_q54() -> String:
 	var slot := _slot()
 	var a := _actor(slot)
 	if a == null or world == null:
@@ -1223,6 +1783,12 @@ func open_why() -> String:
 
 ## Takes up `piece` (a data piece id): its ghost follows the look until it is put away.
 func take_up(p_piece: String) -> void:
+	var _qt := ValleyLife.QB()
+	take_up_q54(p_piece)
+	ValleyLife.QE("valley_works.take_up", _qt)
+
+
+func take_up_q54(p_piece: String) -> void:
 	if piece_def(p_piece).is_empty():
 		return
 	_last_piece = p_piece
@@ -1239,6 +1805,12 @@ func take_up(p_piece: String) -> void:
 
 
 func put_away() -> void:
+	var _qt := ValleyLife.QB()
+	put_away_q54()
+	ValleyLife.QE("valley_works.put_away", _qt)
+
+
+func put_away_q54() -> void:
 	if mode.is_empty():
 		return
 	mode = {}
@@ -1256,6 +1828,12 @@ func put_away() -> void:
 
 ## Before anything else hears a key: while the tools are out, the hands' keys are the builder's.
 func _input(event: InputEvent) -> void:
+	var _qt := ValleyLife.QB()
+	_input_q54(event)
+	ValleyLife.QE("valley_works._input", _qt)
+
+
+func _input_q54(event: InputEvent) -> void:
 	if host == null or world == null or not is_inside_tree() or event is InputEventMouseMotion:
 		return
 	if host.has_method(&"is_automated_mode") and bool(host.call(&"is_automated_mode")):
@@ -1295,6 +1873,13 @@ func _input(event: InputEvent) -> void:
 
 
 static func next_piece(p_piece: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = next_piece_q54(p_piece)
+	ValleyLife.QE("valley_works.next_piece", _qt)
+	return _qr
+
+
+static func next_piece_q54(p_piece: String) -> String:
 	var list: Array = cfg().get("pieces", [])
 	for i in list.size():
 		if String((list[i] as Dictionary)["id"]) == p_piece:
@@ -1303,6 +1888,12 @@ static func next_piece(p_piece: String) -> String:
 
 
 func _do_set() -> void:
+	var _qt := ValleyLife.QB()
+	_do_set_q54()
+	ValleyLife.QE("valley_works._do_set", _qt)
+
+
+func _do_set_q54() -> void:
 	var slot := _slot()
 	_eval()
 	if ghost.is_empty():
@@ -1319,6 +1910,12 @@ func _do_set() -> void:
 
 
 func _do_take() -> void:
+	var _qt := ValleyLife.QB()
+	_do_take_q54()
+	ValleyLife.QE("valley_works._do_take", _qt)
+
+
+func _do_take_q54() -> void:
 	var slot := _slot()
 	_eval()
 	var rec: Dictionary = ghost.get("take", {})
@@ -1333,6 +1930,12 @@ func _do_take() -> void:
 
 
 func _sound(rec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_sound_q54(rec)
+	ValleyLife.QE("valley_works._sound", _qt)
+
+
+func _sound_q54(rec: Dictionary) -> void:
 	var ab: Variant = host.get("audio_bridge")
 	if ab != null and is_instance_valid(ab) and (ab as Object).has_method(&"play_layer"):
 		(ab as Object).call(&"play_layer", &"anvil_hit" if String(rec["mat"]) == "stone" else &"saw_cut",
@@ -1343,6 +1946,13 @@ func _sound(rec: Dictionary) -> void:
 
 ## What the player looks at: {at: Vector3 (on the ground, or on his own work), rec: the own piece looked at or {}}.
 func look_at_ground(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = look_at_ground_q54(slot)
+	ValleyLife.QE("valley_works.look_at_ground", _qt)
+	return _qr
+
+
+func look_at_ground_q54(slot: int) -> Dictionary:
 	var a := _actor(slot)
 	var c := _ctrl()
 	if a == null or c == null:
@@ -1383,6 +1993,13 @@ func look_at_ground(slot: int) -> Dictionary:
 
 
 func _roof_at(slot: int, p: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _roof_at_q54(slot, p)
+	ValleyLife.QE("valley_works._roof_at", _qt)
+	return _qr
+
+
+func _roof_at_q54(slot: int, p: Vector3) -> Dictionary:
 	for r: Dictionary in here(slot):
 		if String(r["kind"]) == "roof" and absf(p.y - float(int(r["y"])) * Q) < 12.0 and WorksRules.rect_m(r).has_point(Vector2(p.x, p.z)):
 			return r
@@ -1390,6 +2007,12 @@ func _roof_at(slot: int, p: Vector3) -> Dictionary:
 
 
 func _eval() -> void:
+	var _qt := ValleyLife.QB()
+	_eval_q54()
+	ValleyLife.QE("valley_works._eval", _qt)
+
+
+func _eval_q54() -> void:
 	_since_eval = 0.0
 	if mode.is_empty() or world == null:
 		return
@@ -1407,6 +2030,12 @@ func _eval() -> void:
 ## The ghost's look: the piece itself, drawn once a turn on a worker, in clear green or red; a cross of two bars stands
 ## over it while it may not be set, so the colour is never the only sign.
 func _show_ghost() -> void:
+	var _qt := ValleyLife.QB()
+	_show_ghost_q54()
+	ValleyLife.QE("valley_works._show_ghost", _qt)
+
+
+func _show_ghost_q54() -> void:
 	if _ghost_node == null or not is_instance_valid(_ghost_node):
 		_ghost_node = Node3D.new()
 		_ghost_node.name = "Ghost"
@@ -1460,6 +2089,13 @@ func _show_ghost() -> void:
 
 
 static func _ghost_mat(col: Color) -> StandardMaterial3D:
+	var _qt := ValleyLife.QB()
+	var _qr: StandardMaterial3D = _ghost_mat_q54(col)
+	ValleyLife.QE("valley_works._ghost_mat", _qt)
+	return _qr
+
+
+static func _ghost_mat_q54(col: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = col
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -1471,6 +2107,12 @@ static func _ghost_mat(col: Color) -> StandardMaterial3D:
 # ------------------------------------------------------------------ each frame
 
 func _physics_process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_physics_process_q54(dt)
+	ValleyLife.QE("valley_works._physics_process", _qt)
+
+
+func _physics_process_q54(dt: float) -> void:
 	if world == null:
 		return
 	_accum += dt
@@ -1506,12 +2148,25 @@ func _physics_process(dt: float) -> void:
 
 
 func _process(_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q54(_dt)
+	ValleyLife.QE("valley_works._process", _qt)
+
+
+func _process_q54(_dt: float) -> void:
 	if world != null:
 		_sync_prompt()
 
 
 ## The line on the HUD while the tools are out.
 func mode_words() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = mode_words_q54()
+	ValleyLife.QE("valley_works.mode_words", _qt)
+	return _qr
+
+
+func mode_words_q54() -> String:
 	if not active() or ghost.is_empty():
 		return ""
 	var line := ""
@@ -1525,12 +2180,24 @@ func mode_words() -> String:
 
 
 func _sync_prompt() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_prompt_q54()
+	ValleyLife.QE("valley_works._sync_prompt", _qt)
+
+
+func _sync_prompt_q54() -> void:
 	var txt := mode_words()
 	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
 
 
 func _toast(line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q54(line)
+	ValleyLife.QE("valley_works._toast", _qt)
+
+
+func _toast_q54(line: String) -> void:
 	if line == "":
 		return
 	last_toast = line
@@ -1542,11 +2209,25 @@ func _toast(line: String) -> void:
 # ------------------------------------------------------------------ the cards: what to build, the fire
 
 func _earth() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _earth_q54()
+	ValleyLife.QE("valley_works._earth", _qt)
+	return _qr
+
+
+func _earth_q54() -> Object:
 	return host.get_node_or_null(^"ValleyEarth") if host != null else null
 
 
 ## The pieces on offer, with what each takes: card rows {id, text, hint, enabled}.
 func build_choices(slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = build_choices_q54(slot)
+	ValleyLife.QE("valley_works.build_choices", _qt)
+	return _qr
+
+
+func build_choices_q54(slot: int) -> Array:
 	var out: Array = []
 	for p: Dictionary in (cfg().get("pieces", []) as Array):
 		var short := short_of(slot, p["cost"] as Dictionary)
@@ -1565,12 +2246,26 @@ func build_choices(slot: int) -> Array:
 
 ## The hands that dig, dug earth and all: the simple block is theirs (what it takes too), null without the earth's node.
 func _digger(slot: int) -> ValleyEarthHand:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyEarthHand = _digger_q54(slot)
+	ValleyLife.QE("valley_works._digger", _qt)
+	return _qr
+
+
+func _digger_q54(slot: int) -> ValleyEarthHand:
 	var e := _earth()
 	return (e as ValleyEarth).hand(slot) if e is ValleyEarth else null
 
 
 ## Sets the earth's simple block where the player looks (ValleyEarthHand.place). {ok, line}.
 func set_block(slot: int, block_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = set_block_q54(slot, block_id)
+	ValleyLife.QE("valley_works.set_block", _qt)
+	return _qr
+
+
+func set_block_q54(slot: int, block_id: String) -> Dictionary:
 	var hand := _digger(slot)
 	var look := look_at_ground(slot)
 	if hand == null or look.is_empty():
@@ -1587,10 +2282,23 @@ func set_block(slot: int, block_id: String) -> Dictionary:
 
 
 func card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = card_open_q54()
+	ValleyLife.QE("valley_works.card_open", _qt)
+	return _qr
+
+
+func card_open_q54() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
 func open_card(kind: String) -> void:
+	var _qt := ValleyLife.QB()
+	open_card_q54(kind)
+	ValleyLife.QE("valley_works.open_card", _qt)
+
+
+func open_card_q54(kind: String) -> void:
 	_card_kind = kind
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -1605,6 +2313,13 @@ func open_card(kind: String) -> void:
 
 
 func card_spec(slot: int, kind: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = card_spec_q54(slot, kind)
+	ValleyLife.QE("valley_works.card_spec", _qt)
+	return _qr
+
+
+func card_spec_q54(slot: int, kind: String) -> Dictionary:
 	if kind == "hearth":
 		var rows: Array = [{"id": "warm", "text": word("hearth_warm"), "hint": word("hearth_warm_hint"), "enabled": true}]
 		var land := ValleyLand.of(host)
@@ -1623,6 +2338,12 @@ func card_spec(slot: int, kind: String) -> Dictionary:
 
 
 func _on_card_choice(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q54(id)
+	ValleyLife.QE("valley_works._on_card_choice", _qt)
+
+
+func _on_card_choice_q54(id: String) -> void:
 	var slot := _slot()
 	if _card_kind == "hearth" and id != "leave" and id != "":
 		var line := _fire_choice(slot, id)
@@ -1639,6 +2360,12 @@ func _on_card_choice(id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_dismissed_q54()
+	ValleyLife.QE("valley_works._on_card_dismissed", _qt)
+
+
+func _on_card_dismissed_q54() -> void:
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
@@ -1646,6 +2373,13 @@ func _on_card_dismissed() -> void:
 ## A choice at the fire: warmth (dry and warm, half an hour gone), or a meal cooked from one's own goods, the same
 ## meal as at the pen and the strip (ValleyLand._eat_own: the needs' own eat).
 func _fire_choice(slot: int, id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _fire_choice_q54(slot, id)
+	ValleyLife.QE("valley_works._fire_choice", _qt)
+	return _qr
+
+
+func _fire_choice_q54(slot: int, id: String) -> String:
 	var land := ValleyLand.of(host)
 	if id == "warm":
 		var s := _session()
@@ -1667,6 +2401,13 @@ func _fire_choice(slot: int, id: String) -> String:
 
 ## True within reach of a hearth somebody built (LivingValley's needs: warmth, drying).
 func near_hearth(pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = near_hearth_q54(pos)
+	ValleyLife.QE("valley_works.near_hearth", _qt)
+	return _qr
+
+
+func near_hearth_q54(pos: Vector3) -> bool:
 	for f_v: Variant in _fires.values():
 		if (f_v as Vector3).distance_to(pos) < num("warm_m", 4.5):
 			return true
@@ -1675,6 +2416,13 @@ func near_hearth(pos: Vector3) -> bool:
 
 ## The doors, beds and fires in reach, for the interact key (LivingValley.interact_candidates, kind "works").
 func interact_candidates(pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q54(pos)
+	ValleyLife.QE("valley_works.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q54(pos: Vector3) -> Array:
 	var out: Array = []
 	if world == null or active():
 		return out
@@ -1694,6 +2442,13 @@ func interact_candidates(pos: Vector3) -> Array:
 
 ## Where a hand reaches a piece.
 func use_point(slot: int, r: Dictionary) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = use_point_q54(slot, r)
+	ValleyLife.QE("valley_works.use_point", _qt)
+	return _qr
+
+
+func use_point_q54(slot: int, r: Dictionary) -> Vector3:
 	var kind := String(r["kind"])
 	if kind == "door":
 		var d := door_of(slot, int(r["id"]))
@@ -1707,11 +2462,25 @@ func use_point(slot: int, r: Dictionary) -> Vector3:
 
 
 func door_of(slot: int, id: int) -> WorksDoor:
+	var _qt := ValleyLife.QB()
+	var _qr: WorksDoor = door_of_q54(slot, id)
+	ValleyLife.QE("valley_works.door_of", _qt)
+	return _qr
+
+
+func door_of_q54(slot: int, id: int) -> WorksDoor:
 	var b: Variant = _bodies.get("%d:%d" % [slot, id])
 	return (b as Node).get_node_or_null(^"Door") as WorksDoor if b is Node and is_instance_valid(b) else null
 
 
 func prompt_of(slot: int, r: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prompt_of_q54(slot, r)
+	ValleyLife.QE("valley_works.prompt_of", _qt)
+	return _qr
+
+
+func prompt_of_q54(slot: int, r: Dictionary) -> String:
 	var kind := String(r["kind"])
 	if kind == "door":
 		var d := door_of(slot, int(r["id"]))
@@ -1721,6 +2490,13 @@ func prompt_of(slot: int, r: Dictionary) -> String:
 
 ## The interact key on a piece (LivingValley.use_interact_target).
 func interact(t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = interact_q54(t)
+	ValleyLife.QE("valley_works.interact", _qt)
+	return _qr
+
+
+func interact_q54(t: Dictionary) -> bool:
 	if t.has("water"):
 		return fire.use_water(_slot(), t)
 	var owner_slot := int(t["slot"])
@@ -1747,6 +2523,13 @@ func interact(t: Dictionary) -> bool:
 ## A night in the slot's own bed, in a whole house of its own: ValleySurfaces.rest_at_home, then the living clock runs
 ## to first light and the needs rest, as in every bed of the valley (ValleyHomestead.sleep_at_home). {ok, line}.
 func sleep(slot: int, owner_slot: int, r: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sleep_q54(slot, owner_slot, r)
+	ValleyLife.QE("valley_works.sleep", _qt)
+	return _qr
+
+
+func sleep_q54(slot: int, owner_slot: int, r: Dictionary) -> Dictionary:
 	var s := _session()
 	if s == null or s.surfaces == null:
 		return {"ok": false, "line": ""}
@@ -1773,6 +2556,12 @@ func sleep(slot: int, owner_slot: int, r: Dictionary) -> Dictionary:
 
 ## The ground under what is built is not dug away (CONTRACT.md: ValleyEarth.add_guard).
 func _guard_earth() -> void:
+	var _qt := ValleyLife.QB()
+	_guard_earth_q54()
+	ValleyLife.QE("valley_works._guard_earth", _qt)
+
+
+func _guard_earth_q54() -> void:
 	var e := _earth()
 	if e != null and e.has_method(&"add_guard") and _guarded != e.get_instance_id():
 		_guarded = e.get_instance_id()
@@ -1781,6 +2570,13 @@ func _guard_earth() -> void:
 
 ## {} when the cell is nothing of ours, else {ok: false, reason}.
 func guard(_digger: int, cell: Vector3i) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = guard_q54(_digger, cell)
+	ValleyLife.QE("valley_works.guard", _qt)
+	return _qr
+
+
+func guard_q54(_digger: int, cell: Vector3i) -> Dictionary:
 	for s_v: Variant in state.keys():
 		for r: Dictionary in here(int(s_v)):
 			if String(r["kind"]) == "roof":

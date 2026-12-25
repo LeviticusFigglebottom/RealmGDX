@@ -210,6 +210,12 @@ var _viewer_moves: Array = []      # [{p, v, player}] the players, for StepAside
 ## `design` is the region's RegionDesign; `opts` AiDirector's common options (rigs, world_seed, visuals, npc_mat,
 ## npc_glow) plus `notables` (the Chronicle's get_notables, any settlement; filtered here by residence).
 func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q125(p_world, p_clock, design, opts)
+	ValleyLife.QE("settlement_crowd.setup", _qt)
+
+
+func setup_q125(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictionary = {}) -> void:
 	name = "SettlementCrowd"
 	world = p_world if (p_world != null and is_instance_valid(p_world)) else null
 	clock = p_clock
@@ -255,6 +261,13 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 
 ## Lane N: whose stall is which: index in the cast -> index of the centre piece. One stall to a keeper.
 static func stalls_of(cast: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = stalls_of_q125(cast)
+	ValleyLife.QE("settlement_crowd.stalls_of", _qt)
+	return _qr
+
+
+static func stalls_of_q125(cast: Dictionary) -> Dictionary:
 	var by_id := {}
 	for s: Dictionary in cast.get("stalls", []):
 		if s.has("piece_index") and String(s.get("seller", "")) != "" and not by_id.has(String(s["seller"])):
@@ -269,12 +282,26 @@ static func stalls_of(cast: Dictionary) -> Dictionary:
 
 ## Whether `a` stands behind his own stall now, not on the way to it nor from it.
 static func at_stall(a: Agent) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = at_stall_q125(a)
+	ValleyLife.QE("settlement_crowd.at_stall", _qt)
+	return _qr
+
+
+static func at_stall_q125(a: Agent) -> bool:
 	return a.stall >= 0 and a.phase == PH_AT and int((a.spots[a.entry] as Dictionary).get("stall", -1)) == a.stall
 
 
 ## Whether the stall at centre piece `piece` of settlement `rec_id` is kept now, and by whom and when today it is:
 ## {known, kept, name, from, until}; from -1: not today. {known: false} while the place is not alive.
 func stall_now(rec_id: String, piece: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = stall_now_q125(rec_id, piece)
+	ValleyLife.QE("settlement_crowd.stall_now", _qt)
+	return _qr
+
+
+func stall_now_q125(rec_id: String, piece: int) -> Dictionary:
 	for tw: Town in towns:
 		if String(tw.rec["id"]) != rec_id or not tw.live:
 			continue
@@ -294,6 +321,13 @@ func stall_now(rec_id: String, piece: int) -> Dictionary:
 
 ## Who keeps the stall `id` of settlement `rec_id`, or (`bed`) the beds of the house `id`, among those who live there; "" for nobody.
 func keeper_name(rec_id: String, id: String, bed := false) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = keeper_name_q125(rec_id, id, bed)
+	ValleyLife.QE("settlement_crowd.keeper_name", _qt)
+	return _qr
+
+
+func keeper_name_q125(rec_id: String, id: String, bed := false) -> String:
 	for tw: Town in towns:
 		if String(tw.rec["id"]) != rec_id:
 			continue
@@ -312,6 +346,13 @@ func keeper_name(rec_id: String, id: String, bed := false) -> String:
 ## y, indoors, asleep, walking, building (its id, "" on the square), type (what that house is), from, until (the hours of that stay),
 ## stall (centre piece, -1), town}. A place that is not alive answers by the plan; one that is, by the man himself.
 func whereabouts(sid: int, who: Variant, hour := -1.0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = whereabouts_q125(sid, who, hour)
+	ValleyLife.QE("settlement_crowd.whereabouts", _qt)
+	return _qr
+
+
+func whereabouts_q125(sid: int, who: Variant, hour := -1.0) -> Dictionary:
 	for tw: Town in towns:
 		if int(tw.rec.get("settlement_id", 0)) != sid or sid == 0:
 			continue
@@ -325,6 +366,13 @@ func whereabouts(sid: int, who: Variant, hour := -1.0) -> Dictionary:
 
 
 func _whereabouts(tw: Town, ri: int, r: Dictionary, hour: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _whereabouts_q125(tw, ri, r, hour)
+	ValleyLife.QE("settlement_crowd._whereabouts", _qt)
+	return _qr
+
+
+func _whereabouts_q125(tw: Town, ri: int, r: Dictionary, hour: float) -> Dictionary:
 	var now := clock.minute_f() / 60.0 if clock != null else 12.0
 	var at_h := fposmod(now if hour < 0.0 else hour, 24.0)
 	var h := int(at_h)
@@ -370,6 +418,13 @@ func _whereabouts(tw: Town, ri: int, r: Dictionary, hour: float) -> Dictionary:
 
 ## Everybody of settlement `sid` with what they do at `hour`, as `whereabouts` has each; villagers in for the market not among them.
 func everybody(sid: int, hour := -1.0) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = everybody_q125(sid, hour)
+	ValleyLife.QE("settlement_crowd.everybody", _qt)
+	return _qr
+
+
+func everybody_q125(sid: int, hour := -1.0) -> Array:
 	var out: Array = []
 	for tw: Town in towns:
 		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid:
@@ -382,6 +437,12 @@ func everybody(sid: int, hour := -1.0) -> Array:
 
 ## Each stall of the living places as its keeper has it: laid out while he is drawn behind it, else covered.
 func _lay_stalls() -> void:
+	var _qt := ValleyLife.QB()
+	_lay_stalls_q125()
+	ValleyLife.QE("settlement_crowd._lay_stalls", _qt)
+
+
+func _lay_stalls_q125() -> void:
 	for tw: Town in towns:
 		if tw.live and not tw.keeps.is_empty():
 			_find_boards(tw)
@@ -393,6 +454,12 @@ func _lay_stalls() -> void:
 
 
 func _find_boards(tw: Town) -> void:
+	var _qt := ValleyLife.QB()
+	_find_boards_q125(tw)
+	ValleyLife.QE("settlement_crowd._find_boards", _qt)
+
+
+func _find_boards_q125(tw: Town) -> void:
 	var missing := {}
 	for piece: int in tw.keeps.values():
 		if not is_instance_valid(tw.boards.get(piece)):
@@ -409,6 +476,12 @@ func _find_boards(tw: Town) -> void:
 ## Lane N: who comes to a town's market day from the villages about it stands in the town's cast too (CityDay.visitors); `guests`
 ## says whom each village misses then.
 func _invite() -> void:
+	var _qt := ValleyLife.QB()
+	_invite_q125()
+	ValleyLife.QE("settlement_crowd._invite", _qt)
+
+
+func _invite_q125() -> void:
 	guests.clear()
 	for tw: Town in towns:
 		if not CityDay.has_day(tw.rec):
@@ -425,6 +498,12 @@ func _invite() -> void:
 ## Lane N: the day of the settlement `idx` (CityDay's `st`), and what its hours hang on (`ctx`, kept when {}). It is laid out on a
 ## worker while they live; its people take it up as the round comes to them, DAYS_PER_FRAME a frame, and walk from where they are.
 func day_of_town(idx: int, st: Dictionary, ctx := {}) -> void:
+	var _qt := ValleyLife.QB()
+	day_of_town_q125(idx, st, ctx)
+	ValleyLife.QE("settlement_crowd.day_of_town", _qt)
+
+
+func day_of_town_q125(idx: int, st: Dictionary, ctx := {}) -> void:
 	var tw: Town = towns[idx]
 	if not ctx.is_empty():
 		tw.ctx = ctx
@@ -442,6 +521,12 @@ func day_of_town(idx: int, st: Dictionary, ctx := {}) -> void:
 ## (kind and id as CityDay's places: ["centre", "village_well"], ["work", building id], ["field", "0"], ["home", building id] ...).
 ## It stands until it is called again; {} lets them go. Nothing of it is saved: whoever calls, calls again after a load.
 func call_out(sid: int, who: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	call_out_q125(sid, who)
+	ValleyLife.QE("settlement_crowd.call_out", _qt)
+
+
+func call_out_q125(sid: int, who: Dictionary) -> void:
 	for tw: Town in towns:
 		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid:
 			tw.called = who.duplicate(true)
@@ -451,6 +536,12 @@ func call_out(sid: int, who: Dictionary) -> void:
 
 
 func _lay_begin(tw: Town) -> void:
+	var _qt := ValleyLife.QB()
+	_lay_begin_q125(tw)
+	ValleyLife.QE("settlement_crowd._lay_begin", _qt)
+
+
+func _lay_begin_q125(tw: Town) -> void:
 	if tw.lay_task >= 0:
 		return                            # the one under way is let finish; _lay_look asks again
 	tw.lay_rev = tw.day_asked
@@ -463,17 +554,37 @@ func _lay_begin(tw: Town) -> void:
 
 
 func _lay_done(tw: Town) -> void:
+	var _qt := ValleyLife.QB()
+	_lay_done_q125(tw)
+	ValleyLife.QE("settlement_crowd._lay_done", _qt)
+
+
+func _lay_done_q125(tw: Town) -> void:
 	tw.laid = tw.laying
 	tw.laying = []
 	tw.day_rev += 1
 
 
 func _lay_due(tw: Town) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _lay_due_q125(tw)
+	ValleyLife.QE("settlement_crowd._lay_due", _qt)
+	return _qr
+
+
+func _lay_due_q125(tw: Town) -> bool:
 	return tw.lay_task >= 0 or tw.lay_rev != tw.day_asked
 
 
 ## Whether the day asked for is laid out; asked each frame while one is not. `wait`: until it is.
 func _lay_look(tw: Town, wait := false) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _lay_look_q125(tw, wait)
+	ValleyLife.QE("settlement_crowd._lay_look", _qt)
+	return _qr
+
+
+func _lay_look_q125(tw: Town, wait := false) -> bool:
 	while true:
 		if tw.lay_task >= 0:
 			if not wait and not WorkerThreadPool.is_task_completed(tw.lay_task):
@@ -488,12 +599,25 @@ func _lay_look(tw: Town, wait := false) -> bool:
 
 
 func _threads() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _threads_q125()
+	ValleyLife.QE("settlement_crowd._threads", _qt)
+	return _qr
+
+
+func _threads_q125() -> bool:
 	return visuals and _rigs != null and _rigs.threaded
 
 
 ## Worker: the day `st` for everybody of the town, in the cast's order, so that each has the same place to stand after every load.
 ## It reads the record, the cast and the doorways, which stay as they are while the town lives.
 func _lay_town(tw: Town, st: Dictionary, out: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_lay_town_q125(tw, st, out)
+	ValleyLife.QE("settlement_crowd._lay_town", _qt)
+
+
+func _lay_town_q125(tw: Town, st: Dictionary, out: Array) -> void:
 	var mine := Town.new()
 	mine.rec = tw.rec
 	mine.doors = tw.doors
@@ -535,6 +659,12 @@ func _lay_town(tw: Town, st: Dictionary, out: Array) -> void:
 
 ## `a` takes up their town's day as it is laid out. `lived`: they are seen or counted already, so they walk to where they are due.
 func _lay_day(a: Agent, minute: float, lived: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_lay_day_q125(a, minute, lived)
+	ValleyLife.QE("settlement_crowd._lay_day", _qt)
+
+
+func _lay_day_q125(a: Agent, minute: float, lived: bool) -> void:
 	var tw := a.town
 	a.day_rev = tw.day_rev
 	if a.ri >= tw.laid.size():
@@ -570,6 +700,12 @@ func _lay_day(a: Agent, minute: float, lived: bool) -> void:
 
 
 func teardown() -> void:
+	var _qt := ValleyLife.QB()
+	teardown_q125()
+	ValleyLife.QE("settlement_crowd.teardown", _qt)
+
+
+func teardown_q125() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
@@ -584,11 +720,24 @@ func teardown() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q125()
+	ValleyLife.QE("settlement_crowd._exit_tree", _qt)
+
+
+func _exit_tree_q125() -> void:
 	teardown()
 
 
 ## The crowd of a world, null without one.
 static func of_world(w: Object) -> SettlementCrowd:
+	var _qt := ValleyLife.QB()
+	var _qr: SettlementCrowd = of_world_q125(w)
+	ValleyLife.QE("settlement_crowd.of_world", _qt)
+	return _qr
+
+
+static func of_world_q125(w: Object) -> SettlementCrowd:
 	var v: Variant = (w.get_meta(META) as WeakRef).get_ref() if w != null and w.has_meta(META) else null
 	return v as SettlementCrowd if is_instance_valid(v) and not (v as SettlementCrowd)._torn_down else null
 
@@ -597,6 +746,12 @@ static func of_world(w: Object) -> SettlementCrowd:
 
 ## `viewers`: Array of Vector3 (every player slot's position; AiDirector passes its pts).
 func tick(dt: float, viewers: Array) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q125(dt, viewers)
+	ValleyLife.QE("settlement_crowd.tick", _qt)
+
+
+func tick_q125(dt: float, viewers: Array) -> void:
 	if _torn_down or clock == null:
 		return
 	last_frame = {"scanned": 0, "evaluated": 0, "routes": 0, "posed": 0}
@@ -678,6 +833,13 @@ func tick(dt: float, viewers: Array) -> void:
 
 
 func _dist(a: Agent, viewers: Array) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _dist_q125(a, viewers)
+	ValleyLife.QE("settlement_crowd._dist", _qt)
+	return _qr
+
+
+func _dist_q125(a: Agent, viewers: Array) -> float:
 	var d := INF
 	for v: Variant in viewers:
 		var p := Vector2.ZERO
@@ -692,6 +854,12 @@ func _dist(a: Agent, viewers: Array) -> float:
 
 
 func _assign_tiers() -> void:
+	var _qt := ValleyLife.QB()
+	_assign_tiers_q125()
+	ValleyLife.QE("settlement_crowd._assign_tiers", _qt)
+
+
+func _assign_tiers_q125() -> void:
 	var order: Array = []
 	for a: Agent in _all:
 		if a.phase != PH_INDOORS or a.held:
@@ -737,6 +905,12 @@ func _assign_tiers() -> void:
 
 
 func _count(n_sh: int) -> void:
+	var _qt := ValleyLife.QB()
+	_count_q125(n_sh)
+	ValleyLife.QE("settlement_crowd._count", _qt)
+
+
+func _count_q125(n_sh: int) -> void:
 	var c := {"live": 0, "agents": _all.size(), "drawn": 0, "tier_a": 0, "tier_b": 0, "shadow": n_sh, "indoors": 0, "walking": 0,
 		"posed": int(last_frame.get("posed", 0))}
 	for tw: Town in towns:
@@ -757,6 +931,12 @@ func _count(n_sh: int) -> void:
 
 
 func _hide(a: Agent) -> void:
+	var _qt := ValleyLife.QB()
+	_hide_q125(a)
+	ValleyLife.QE("settlement_crowd._hide", _qt)
+
+
+func _hide_q125(a: Agent) -> void:
 	a.drawn = false
 	if a.rig != null and a.rig.visible:
 		if not _going.has(a):
@@ -766,6 +946,12 @@ func _hide(a: Agent) -> void:
 
 
 func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_drawn_q125(a, dt, minute, viewers)
+	ValleyLife.QE("settlement_crowd._tick_drawn", _qt)
+
+
+func _tick_drawn_q125(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	a.t += dt
 	var was := a.pos2
 	if not a.held:
@@ -842,6 +1028,13 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 
 ## Lane N: what his hands do where he stands: the land's work, a cry over the counter, a bowed head. &"": nothing of its own.
 func _busy_with(a: Agent) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = _busy_with_q125(a)
+	ValleyLife.QE("settlement_crowd._busy_with", _qt)
+	return _qr
+
+
+func _busy_with_q125(a: Agent) -> StringName:
 	if a.phase == PH_WALK and a.tool_held != &"":
 		return &"shoulder"
 	if a.phase != PH_AT or a.held or a.ill or a.speed_now > 0.05 or not is_nan(a.talk_look):
@@ -854,6 +1047,12 @@ func _busy_with(a: Agent) -> StringName:
 
 ## A tool for whoever is at work in the fields; it is put down with the work, not carried home through the door.
 func _take_tool(a: Agent) -> void:
+	var _qt := ValleyLife.QB()
+	_take_tool_q125(a)
+	ValleyLife.QE("settlement_crowd._take_tool", _qt)
+
+
+func _take_tool_q125(a: Agent) -> void:
 	var want := &""
 	if a.place_kind == "field" and not a.held:
 		var tools: Array = VillageDay._r("field").get("tools", [])
@@ -868,6 +1067,12 @@ func _take_tool(a: Agent) -> void:
 ## Moves a drawn resident's own place (`base`) on by `dt`: along the route the clock has them on, at their walk speed,
 ## a little more or less by how far the clock is ahead of them; to a stand when the route ends.
 func _follow(a: Agent, dt: float, minute: float) -> void:
+	var _qt := ValleyLife.QB()
+	_follow_q125(a, dt, minute)
+	ValleyLife.QE("settlement_crowd._follow", _qt)
+
+
+func _follow_q125(a: Agent, dt: float, minute: float) -> void:
 	if _jumped or not a.synced:
 		_eval(a, minute, false)
 		a.base = a.pos2
@@ -916,6 +1121,12 @@ func _follow(a: Agent, dt: float, minute: float) -> void:
 ## Starts the walk to the plan's place from where they are: along its route when it begins here (else on along the walk
 ## they were on and then that), straight when there is no route.
 func _set_out(a: Agent, plan: Dictionary, from: Vector2) -> void:
+	var _qt := ValleyLife.QB()
+	_set_out_q125(a, plan, from)
+	ValleyLife.QE("settlement_crowd._set_out", _qt)
+
+
+func _set_out_q125(a: Agent, plan: Dictionary, from: Vector2) -> void:
 	var path := PackedVector2Array()
 	if a.walk != null and not a.walk.done():
 		for i in a.walk.pts.size():
@@ -936,6 +1147,12 @@ func _set_out(a: Agent, plan: Dictionary, from: Vector2) -> void:
 ## Cloud WE: what the weather asks of people now (WeatherActs.shelter: &"", &"wet" or &"hard"), from clock minute
 ## `minute` on. `first`: it has been so for long (a journey just opened): nobody walks for it.
 func sky(asks: StringName, minute: float, first := false) -> void:
+	var _qt := ValleyLife.QB()
+	sky_q125(asks, minute, first)
+	ValleyLife.QE("settlement_crowd.sky", _qt)
+
+
+func sky_q125(asks: StringName, minute: float, first := false) -> void:
 	if asks == sky_asks:
 		return
 	sky_asked = asks if first else sky_asks
@@ -953,6 +1170,13 @@ func sky(asks: StringName, minute: float, first := false) -> void:
 ## The day's schedule entries under weather that asks `asks`: whoever would be out of doors, and has no need to, is
 ## under their own roof (or the inn's) instead.
 func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedInt32Array = _hours_under_q125(a, asks)
+	ValleyLife.QE("settlement_crowd._hours_under", _qt)
+	return _qr
+
+
+func _hours_under_q125(a: Agent, asks: StringName) -> PackedInt32Array:
 	var out := a.by_hour.duplicate()
 	if a.town.called.has(a.key):               # somebody waits for them (call_out): to the door, ill or not, in any weather
 		return out
@@ -974,6 +1198,12 @@ const ILL_OUT_H := [11, 14]
 ## Cloud WE: who is sick in the settlement `idx` today ({}: nobody) and whether a plague is on it. They go in, or come
 ## out again, from where they are.
 func ail(idx: int, plague: bool, sick: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	ail_q125(idx, plague, sick)
+	ValleyLife.QE("settlement_crowd.ail", _qt)
+
+
+func ail_q125(idx: int, plague: bool, sick: Dictionary) -> void:
 	var tw: Town = towns[idx]
 	if tw.plague == plague and tw.sick == sick:
 		return
@@ -987,11 +1217,25 @@ func ail(idx: int, plague: bool, sick: Dictionary) -> void:
 
 
 func _pace(a: Agent) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _pace_q125(a)
+	ValleyLife.QE("settlement_crowd._pace", _qt)
+	return _qr
+
+
+func _pace_q125(a: Agent) -> float:
 	return float(WALK_SPEED.get(a.age, 1.44)) * (ResidentPoses.ILL_PACE if a.ill else 1.0)
 
 
 ## What the clock says of a resident: {entry} standing there, or {entry, key, route, walked, length} on the way to it.
 func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _plan_q125(a, minute, budgeted)
+	ValleyLife.QE("settlement_crowd._plan", _qt)
+	return _qr
+
+
+func _plan_q125(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 	var m := fposmod(minute, 1440.0)
 	var h := int(m / 60.0)
 	var cur := a.hours[h]
@@ -1025,6 +1269,13 @@ func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 
 ## Whether going from entry `from` to `to` takes `a` to the house or the stall he opens.
 static func _to_open(a: Agent, from: int, to: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _to_open_q125(a, from, to)
+	ValleyLife.QE("settlement_crowd._to_open", _qt)
+	return _qr
+
+
+static func _to_open_q125(a: Agent, from: int, to: int) -> bool:
 	if from == to or String((a.spots[from] as Dictionary)["anchor"]) == String((a.spots[to] as Dictionary)["anchor"]):
 		return false
 	var s: Dictionary = a.spots[to]
@@ -1034,6 +1285,13 @@ static func _to_open(a: Agent, from: int, to: int) -> bool:
 ## Clock minutes from hour `h` at which `a`, who opens there, sets out from entry `from` to `to`: his own minute, or as much sooner as the way
 ## through the streets asks for, before the hour (below 0) if need be. His own minute while the way is not looked up yet.
 func sets_out(a: Agent, h: int, from: int, to: int, budgeted: bool) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = sets_out_q125(a, h, from, to, budgeted)
+	ValleyLife.QE("settlement_crowd.sets_out", _qt)
+	return _qr
+
+
+func sets_out_q125(a: Agent, h: int, from: int, to: int, budgeted: bool) -> float:
 	var rt := _route(a, from, to, budgeted)
 	if rt.is_empty():
 		return float(a.stag[h])
@@ -1044,6 +1302,13 @@ func sets_out(a: Agent, h: int, from: int, to: int, budgeted: bool) -> float:
 
 ## The way from schedule entry `prev` to `cur`, `gone_min` clock minutes after setting out (below 0: not yet).
 func _walk_plan(a: Agent, prev: int, cur: int, gone_min: float, budgeted: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _walk_plan_q125(a, prev, cur, gone_min, budgeted)
+	ValleyLife.QE("settlement_crowd._walk_plan", _qt)
+	return _qr
+
+
+func _walk_plan_q125(a: Agent, prev: int, cur: int, gone_min: float, budgeted: bool) -> Dictionary:
 	if gone_min < 0.0:
 		return {"entry": prev}
 	var rt := _route(a, prev, cur, budgeted)
@@ -1060,6 +1325,13 @@ func _walk_plan(a: Agent, prev: int, cur: int, gone_min: float, budgeted: bool) 
 
 ## The hour in which the entry of hour `h` began, going back round the clock; -1 when it is the same all day.
 static func _since(by_hour: PackedInt32Array, h: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _since_q125(by_hour, h)
+	ValleyLife.QE("settlement_crowd._since", _qt)
+	return _qr
+
+
+static func _since_q125(by_hour: PackedInt32Array, h: int) -> int:
 	var h0 := h
 	var back := 0
 	while back < 23 and by_hour[posmod(h0 - 1, 24)] == by_hour[h]:
@@ -1070,6 +1342,12 @@ static func _since(by_hour: PackedInt32Array, h: int) -> int:
 
 ## Who is near enough to be given room: the other drawn residents and every viewer.
 func _look_round(a: Agent) -> void:
+	var _qt := ValleyLife.QB()
+	_look_round_q125(a)
+	ValleyLife.QE("settlement_crowd._look_round", _qt)
+
+
+func _look_round_q125(a: Agent) -> void:
 	var movers: Array = _viewer_moves.duplicate()
 	for o: Agent in _drawn:
 		if o != a and o.tier == TIER_A and o.phase != PH_INDOORS and o.pos2.distance_squared_to(a.pos2) < 9.0:
@@ -1083,11 +1361,23 @@ func _look_round(a: Agent) -> void:
 ## Sets `a`'s body where their day has them. Only the drawn ones are set in every frame: the body of whoever sits indoors
 ## is still where it was last seen, or at the map's middle if it never was (a watchman there was never "near" a thief).
 func stand(a: Agent) -> void:
+	var _qt := ValleyLife.QB()
+	stand_q125(a)
+	ValleyLife.QE("settlement_crowd.stand", _qt)
+
+
+func stand_q125(a: Agent) -> void:
 	if not a.drawn and not a.held:
 		_ground(a)
 
 
 func _ground(a: Agent) -> void:
+	var _qt := ValleyLife.QB()
+	_ground_q125(a)
+	ValleyLife.QE("settlement_crowd._ground", _qt)
+
+
+func _ground_q125(a: Agent) -> void:
 	if a.pos2.distance_squared_to(a.y_at) > 0.0025:
 		a.y_at = a.pos2
 		a.y = ground_y(a.pos2.x, a.pos2.y, float(a.town.rec.get("ground_y", 0.0)))
@@ -1099,6 +1389,13 @@ func _ground(a: Agent) -> void:
 
 
 func ground_y(x: float, z: float, fallback: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = ground_y_q125(x, z, fallback)
+	ValleyLife.QE("settlement_crowd.ground_y", _qt)
+	return _qr
+
+
+func ground_y_q125(x: float, z: float, fallback: float) -> float:
 	if world != null and is_instance_valid(world) and world.has_method(&"ground_y_at"):
 		return float(world.call(&"ground_y_at", x, z))
 	return fallback
@@ -1107,12 +1404,24 @@ func ground_y(x: float, z: float, fallback: float) -> float:
 # ------------------------------------------------------------------ live and asleep
 
 func _wake(tw: Town) -> void:
+	var _qt := ValleyLife.QB()
+	_wake_q125(tw)
+	ValleyLife.QE("settlement_crowd._wake", _qt)
+
+
+func _wake_q125(tw: Town) -> void:
 	_wake_begin(tw)
 	_wake_some(tw, -1)
 
 
 ## The town's root now, its street graph and doorways on a worker (they read the plan and the grown prefabs only).
 func _wake_begin(tw: Town) -> void:
+	var _qt := ValleyLife.QB()
+	_wake_begin_q125(tw)
+	ValleyLife.QE("settlement_crowd._wake_begin", _qt)
+
+
+func _wake_begin_q125(tw: Town) -> void:
 	tw.waking = true
 	tw.root = Node3D.new()
 	tw.root.name = "Settlement_%s" % String(tw.rec["id"])
@@ -1127,6 +1436,12 @@ func _wake_begin(tw: Town) -> void:
 
 ## Worker: nothing else reads the town's graph or doorways until the task is waited for.
 func _wake_lay(tw: Town, kit: Object) -> void:
+	var _qt := ValleyLife.QB()
+	_wake_lay_q125(tw, kit)
+	ValleyLife.QE("settlement_crowd._wake_lay", _qt)
+
+
+func _wake_lay_q125(tw: Town, kit: Object) -> void:
 	_build_graph(tw)
 	# SETTLEMENTS.md 16: the doorways of the grown buildings (the region's kit has grown them by the time a viewer
 	# is this near); a building whose prefab is not known yet keeps the planner's door.
@@ -1135,6 +1450,13 @@ func _wake_lay(tw: Town, kit: Object) -> void:
 
 ## Worker: the doorways as the kit has them now, into `into`; how many are the planner's guess yet (0 without a kit: they stay so).
 func _doors(tw: Town, kit: Object, into: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _doors_q125(tw, kit, into)
+	ValleyLife.QE("settlement_crowd._doors", _qt)
+	return _qr
+
+
+func _doors_q125(tw: Town, kit: Object, into: Dictionary) -> int:
 	var guessed := 0
 	for dr: Dictionary in SettlementDoors.doors_of(_design, tw.rec, kit):
 		into[String(dr["id"])] = dr
@@ -1145,6 +1467,12 @@ func _doors(tw: Town, kit: Object, into: Dictionary) -> int:
 ## A town that woke while its houses were still growing had the planner's doors for good, up to two metres beside the doorway: they
 ## are asked again until no more come, and its people's places laid out by them.
 func _hang_doors(tw: Town, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_hang_doors_q125(tw, dt)
+	ValleyLife.QE("settlement_crowd._hang_doors", _qt)
+
+
+func _hang_doors_q125(tw: Town, dt: float) -> void:
 	if tw.door_task < 0:
 		tw.door_wait -= dt
 		if tw.door_wait > 0.0:
@@ -1173,6 +1501,12 @@ func _hang_doors(tw: Town, dt: float) -> void:
 
 
 func _ask_doors(tw: Town, kit: Object, into: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_ask_doors_q125(tw, kit, into)
+	ValleyLife.QE("settlement_crowd._ask_doors", _qt)
+
+
+func _ask_doors_q125(tw: Town, kit: Object, into: Dictionary) -> void:
 	var left := _doors(tw, kit, into)
 	into[""] = left
 
@@ -1180,6 +1514,13 @@ func _ask_doors(tw: Town, kit: Object, into: Dictionary) -> void:
 ## The residents, from where the last call left off, for at most `budget_us` (-1: all of them, waiting for the worker).
 ## True once the town is live.
 func _wake_some(tw: Town, budget_us: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _wake_some_q125(tw, budget_us)
+	ValleyLife.QE("settlement_crowd._wake_some", _qt)
+	return _qr
+
+
+func _wake_some_q125(tw: Town, budget_us: int) -> bool:
 	if tw.wake_task >= 0:
 		if budget_us >= 0 and not WorkerThreadPool.is_task_completed(tw.wake_task):
 			return false
@@ -1242,6 +1583,12 @@ func _wake_some(tw: Town, budget_us: int) -> bool:
 
 
 func _sleep(tw: Town) -> void:
+	var _qt := ValleyLife.QB()
+	_sleep_q125(tw)
+	ValleyLife.QE("settlement_crowd._sleep", _qt)
+
+
+func _sleep_q125(tw: Town) -> void:
 	if not tw.live and not tw.waking:
 		return
 	if tw.wake_task >= 0:
@@ -1288,6 +1635,12 @@ func _sleep(tw: Town) -> void:
 
 
 func _rebuild_all(viewers: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_rebuild_all_q125(viewers)
+	ValleyLife.QE("settlement_crowd._rebuild_all", _qt)
+
+
+func _rebuild_all_q125(viewers: Array) -> void:
 	_all.clear()
 	_drawn.clear()
 	_going.clear()
@@ -1301,6 +1654,13 @@ func _rebuild_all(viewers: Array) -> void:
 
 
 func _room(tw: Town, anchor: String, pt: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _room_q125(tw, anchor, pt)
+	ValleyLife.QE("settlement_crowd._room", _qt)
+	return _qr
+
+
+func _room_q125(tw: Town, anchor: String, pt: Vector2) -> bool:
 	for q: Vector2 in tw.stood.get(anchor, []):
 		if q.distance_to(pt) < 0.85:
 			return false
@@ -1308,11 +1668,24 @@ func _room(tw: Town, anchor: String, pt: Vector2) -> bool:
 
 
 func _stand(tw: Town, anchor: String, pt: Vector2) -> void:
+	var _qt := ValleyLife.QB()
+	_stand_q125(tw, anchor, pt)
+	ValleyLife.QE("settlement_crowd._stand", _qt)
+
+
+func _stand_q125(tw: Town, anchor: String, pt: Vector2) -> void:
 	(tw.stood.get_or_add(anchor, []) as Array).append(pt)
 
 
 ## Where a resident is for a schedule entry: {anchor, pt, yaw, indoors, kind}.
 func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictionary, pieces: Array, i: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _spot_q125(tw, a, ri, kind, id, bmap, pieces, i)
+	ValleyLife.QE("settlement_crowd._spot", _qt)
+	return _qr
+
+
+func _spot_q125(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictionary, pieces: Array, i: int) -> Dictionary:
 	var c: Vector2 = tw.rec["pos"]
 	var ent := RealmRng.hash_string(String(tw.rec["id"])) % 100000
 	if kind == "centre" and tw.keeps.has(ri) and id == SettlementStall.TYPE:      # lane N: behind the counter of his own stall
@@ -1423,6 +1796,13 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 ## Lane N: where one of the watch stands ("gate:<i>" just inside it, "b:<building>" before its door, "square"), and the place down
 ## the road from gate <i> where a villager comes into the picture and leaves it.
 func _post(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictionary, pieces: Array, i: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _post_q125(tw, a, ri, kind, id, bmap, pieces, i)
+	ValleyLife.QE("settlement_crowd._post", _qt)
+	return _qr
+
+
+func _post_q125(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictionary, pieces: Array, i: int) -> Dictionary:
 	var c: Vector2 = tw.rec["pos"]
 	var side := 1.1 * (1.0 if ri % 2 == 0 else -1.0)
 	if id.begins_with("b:") and bmap.has(id.substr(2)):
@@ -1450,6 +1830,13 @@ func _post(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 
 ## The road outside gate `gi`, from the gate outward for market.road_m metres (straight out where the plan has none).
 func _road_out(tw: Town, gi: int, gp: Vector2, out: Vector2) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _road_out_q125(tw, gi, gp, out)
+	ValleyLife.QE("settlement_crowd._road_out", _qt)
+	return _qr
+
+
+func _road_out_q125(tw: Town, gi: int, gp: Vector2, out: Vector2) -> Array:
 	if tw.arms.has(gi):
 		return tw.arms[gi]
 	var far := float(CityDay._r("market").get("road_m", 48.0))
@@ -1492,6 +1879,13 @@ func _road_out(tw: Town, gi: int, gp: Vector2, out: Vector2) -> Array:
 
 ## The region's grown prefabs (RegionPager.sites_kit), or null (tests, region without a kit).
 func _kit() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _kit_q125()
+	ValleyLife.QE("settlement_crowd._kit", _qt)
+	return _qr
+
+
+func _kit_q125() -> Object:
 	if world == null or not is_instance_valid(world):
 		return null
 	var rg: Variant = world.get(&"region")
@@ -1506,6 +1900,12 @@ func _kit() -> Object:
 ## Sets a.phase / pos2 / yaw / speed_now for clock minute `minute`. `budgeted`: a route not yet searched waits for a
 ## later frame when this frame's searches are spent (the scan); drawn residents always search.
 func _eval(a: Agent, minute: float, budgeted: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_eval_q125(a, minute, budgeted)
+	ValleyLife.QE("settlement_crowd._eval", _qt)
+
+
+func _eval_q125(a: Agent, minute: float, budgeted: bool) -> void:
 	last_frame["evaluated"] = int(last_frame["evaluated"]) + 1
 	a.speed_now = 0.0
 	var plan := _plan(a, minute, budgeted)
@@ -1538,6 +1938,12 @@ func _eval(a: Agent, minute: float, budgeted: bool) -> void:
 
 
 func _at(a: Agent, e: int) -> void:
+	var _qt := ValleyLife.QB()
+	_at_q125(a, e)
+	ValleyLife.QE("settlement_crowd._at", _qt)
+
+
+func _at_q125(a: Agent, e: int) -> void:
 	var s: Dictionary = a.spots[e]
 	a.pos2 = s["pt"]
 	a.yaw = float(s["yaw"])
@@ -1549,6 +1955,13 @@ func _at(a: Agent, e: int) -> void:
 ## The walk from schedule entry `from` to `to`: spot, the street from the anchor, the graph, the street to the next
 ## anchor, the spot. {} while the search waits for budget.
 func _route(a: Agent, from: int, to: int, budgeted: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _route_q125(a, from, to, budgeted)
+	ValleyLife.QE("settlement_crowd._route", _qt)
+	return _qr
+
+
+func _route_q125(a: Agent, from: int, to: int, budgeted: bool) -> Dictionary:
 	var k := from * 1024 + to
 	if a.routes.has(k):
 		return a.routes[k]
@@ -1587,6 +2000,13 @@ func _route(a: Agent, from: int, to: int, budgeted: bool) -> Dictionary:
 # ------------------------------------------------------------------ the street graph
 
 func _add_node(tw: Town, p: Vector2) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _add_node_q125(tw, p)
+	ValleyLife.QE("settlement_crowd._add_node", _qt)
+	return _qr
+
+
+func _add_node_q125(tw: Town, p: Vector2) -> int:
 	tw.nodes.append(p)
 	tw.adj.append(PackedInt32Array())
 	tw.wts.append(PackedFloat32Array())
@@ -1595,6 +2015,12 @@ func _add_node(tw: Town, p: Vector2) -> int:
 
 ## (No `as` before a write: (x as PackedInt32Array).append() fills a copy, and the net had no edges; tools/copy_write_lint.)
 func _link(tw: Town, i: int, j: int) -> void:
+	var _qt := ValleyLife.QB()
+	_link_q125(tw, i, j)
+	ValleyLife.QE("settlement_crowd._link", _qt)
+
+
+func _link_q125(tw: Town, i: int, j: int) -> void:
 	if i == j or (tw.adj[i] as PackedInt32Array).has(j):
 		return
 	var w := tw.nodes[i].distance_to(tw.nodes[j])
@@ -1608,6 +2034,12 @@ func _link(tw: Town, i: int, j: int) -> void:
 ## streets where their nodes come within JOIN_M (or their two half widths); the centre to every node within
 ## CENTRE_JOIN_M; a street left apart joins the rest at its node nearest the centre.
 func _build_graph(tw: Town) -> void:
+	var _qt := ValleyLife.QB()
+	_build_graph_q125(tw)
+	ValleyLife.QE("settlement_crowd._build_graph", _qt)
+
+
+func _build_graph_q125(tw: Town) -> void:
 	var c: Vector2 = tw.rec["pos"]
 	var centre := _add_node(tw, c)
 	var street_of := PackedInt32Array([-1])
@@ -1693,6 +2125,13 @@ func _build_graph(tw: Town) -> void:
 
 
 func _reach(tw: Town, from: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _reach_q125(tw, from)
+	ValleyLife.QE("settlement_crowd._reach", _qt)
+	return _qr
+
+
+func _reach_q125(tw: Town, from: int) -> Array:
 	var seen: Array = []
 	seen.resize(tw.nodes.size())
 	seen.fill(false)
@@ -1710,6 +2149,13 @@ func _reach(tw: Town, from: int) -> Array:
 
 ## An anchor's nearest street point: {pt, q, ia, ib} (ia == ib for the centre).
 func _anchor(tw: Town, key: String, pt: Vector2) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _anchor_q125(tw, key, pt)
+	ValleyLife.QE("settlement_crowd._anchor", _qt)
+	return _qr
+
+
+func _anchor_q125(tw: Town, key: String, pt: Vector2) -> Dictionary:
 	if tw.anchors.has(key):
 		return tw.anchors[key]
 	var best := INF
@@ -1736,6 +2182,13 @@ func _anchor(tw: Town, key: String, pt: Vector2) -> Dictionary:
 
 ## Dijkstra from an anchor's street point over the graph (a binary heap): {dist, prev}.
 func _search(tw: Town, an: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _search_q125(tw, an)
+	ValleyLife.QE("settlement_crowd._search", _qt)
+	return _qr
+
+
+func _search_q125(tw: Town, an: Dictionary) -> Dictionary:
 	var n := tw.nodes.size()
 	var dist := PackedFloat32Array()
 	dist.resize(n)
@@ -1770,6 +2223,12 @@ func _search(tw: Town, an: Dictionary) -> Dictionary:
 
 
 static func _push(hd: PackedFloat32Array, hi: PackedInt32Array, d: float, i: int) -> void:
+	var _qt := ValleyLife.QB()
+	_push_q125(hd, hi, d, i)
+	ValleyLife.QE("settlement_crowd._push", _qt)
+
+
+static func _push_q125(hd: PackedFloat32Array, hi: PackedInt32Array, d: float, i: int) -> void:
 	hd.append(d)
 	hi.append(i)
 	var c := hd.size() - 1
@@ -1787,6 +2246,12 @@ static func _push(hd: PackedFloat32Array, hi: PackedInt32Array, d: float, i: int
 
 
 static func _pop(hd: PackedFloat32Array, hi: PackedInt32Array) -> void:
+	var _qt := ValleyLife.QB()
+	_pop_q125(hd, hi)
+	ValleyLife.QE("settlement_crowd._pop", _qt)
+
+
+static func _pop_q125(hd: PackedFloat32Array, hi: PackedInt32Array) -> void:
 	var last := hd.size() - 1
 	hd[0] = hd[last]
 	hi[0] = hi[last]
@@ -1815,6 +2280,13 @@ static func _pop(hd: PackedFloat32Array, hi: PackedInt32Array) -> void:
 
 ## The street points from anchor A's street point to anchor B's.
 func _path_between(tw: Town, pa: Dictionary, pb: Dictionary, tree: Dictionary) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = _path_between_q125(tw, pa, pb, tree)
+	ValleyLife.QE("settlement_crowd._path_between", _qt)
+	return _qr
+
+
+func _path_between_q125(tw: Town, pa: Dictionary, pb: Dictionary, tree: Dictionary) -> PackedVector2Array:
 	var out := PackedVector2Array([pa["q"]])
 	var same_seg := (int(pa["ia"]) == int(pb["ia"]) and int(pa["ib"]) == int(pb["ib"])) \
 		or (int(pa["ia"]) == int(pb["ib"]) and int(pa["ib"]) == int(pb["ia"]))
@@ -1850,14 +2322,35 @@ func _path_between(tw: Town, pa: Dictionary, pb: Dictionary, tree: Dictionary) -
 # ------------------------------------------------------------------ bodies
 
 func _rig_id(a: Agent) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _rig_id_q125(a)
+	ValleyLife.QE("settlement_crowd._rig_id", _qt)
+	return _qr
+
+
+func _rig_id_q125(a: Agent) -> String:
 	return "settlement:" + a.key
 
 
 func _wealth_of(a: Agent) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = _wealth_of_q125(a)
+	ValleyLife.QE("settlement_crowd._wealth_of", _qt)
+	return _qr
+
+
+func _wealth_of_q125(a: Agent) -> StringName:
 	return WEALTH_LOOK[clampi(int(a.r.get("standing", a.town.rec.get("wealth", 1))), 0, 3)]
 
 
 func _look_person(a: Agent) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _look_person_q125(a)
+	ValleyLife.QE("settlement_crowd._look_person", _qt)
+	return _qr
+
+
+func _look_person_q125(a: Agent) -> Dictionary:
 	var rec := a.town.rec
 	var role := String(a.r.get("role", "commoner"))
 	var pseed := world_seed * 7919 + (a.eid & 0xFFFFFF)
@@ -1878,6 +2371,13 @@ func _look_person(a: Agent) -> Dictionary:
 
 
 func _look_ctx(a: Agent) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _look_ctx_q125(a)
+	ValleyLife.QE("settlement_crowd._look_ctx", _qt)
+	return _qr
+
+
+func _look_ctx_q125(a: Agent) -> Dictionary:
 	var rec := a.town.rec
 	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = _wealth_of(a),
 		variety = LookKnobs.num(_look_k(), "variety"), gore = "off"}
@@ -1885,10 +2385,23 @@ func _look_ctx(a: Agent) -> Dictionary:
 
 ## The journey's look rules (LookKnobs) from the country's design, {} without one.
 func _look_k() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _look_k_q125()
+	ValleyLife.QE("settlement_crowd._look_k", _qt)
+	return _qr
+
+
+func _look_k_q125() -> Dictionary:
 	return LookKnobs.of_design(_design)
 
 
 func _build_rig(a: Agent) -> void:
+	var _qt := ValleyLife.QB()
+	_build_rig_q125(a)
+	ValleyLife.QE("settlement_crowd._build_rig", _qt)
+
+
+func _build_rig_q125(a: Agent) -> void:
 	if not _rigs.is_requested(_rig_id(a)):
 		_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
 	if _mat == null:
@@ -1928,6 +2441,13 @@ func _build_rig(a: Agent) -> void:
 
 ## The live settlement whose residents include `key` (or null).
 func town_of(key: String) -> Town:
+	var _qt := ValleyLife.QB()
+	var _qr: Town = town_of_q125(key)
+	ValleyLife.QE("settlement_crowd.town_of", _qt)
+	return _qr
+
+
+func town_of_q125(key: String) -> Town:
 	for tw: Town in towns:
 		if tw.live and tw.by_key.has(key):
 			return tw
@@ -1935,12 +2455,26 @@ func town_of(key: String) -> Town:
 
 
 func agent(key: String) -> Agent:
+	var _qt := ValleyLife.QB()
+	var _qr: Agent = agent_q125(key)
+	ValleyLife.QE("settlement_crowd.agent", _qt)
+	return _qr
+
+
+func agent_q125(key: String) -> Agent:
 	var tw := town_of(key)
 	return tw.by_key[key] as Agent if tw != null else null
 
 
 ## Residents drawn now (the ones a player can walk up to).
 func drawn_agents() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = drawn_agents_q125()
+	ValleyLife.QE("settlement_crowd.drawn_agents", _qt)
+	return _qr
+
+
+func drawn_agents_q125() -> Array:
 	var out: Array = []
 	for a: Agent in _drawn:
 		if a.drawn:
@@ -1949,11 +2483,25 @@ func drawn_agents() -> Array:
 
 
 func live_towns() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = live_towns_q125()
+	ValleyLife.QE("settlement_crowd.live_towns", _qt)
+	return _qr
+
+
+func live_towns_q125() -> Array:
 	return towns.filter(func(tw: Town) -> bool: return tw.live)
 
 
 ## Talk-face: hold a resident still where they stand (their schedule waits); release lets them walk back to it.
 func hold(key: String, on: bool) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = hold_q125(key, on)
+	ValleyLife.QE("settlement_crowd.hold", _qt)
+	return _qr
+
+
+func hold_q125(key: String, on: bool) -> bool:
 	var a := agent(key)
 	if a == null:
 		return false
@@ -1972,6 +2520,13 @@ func hold(key: String, on: bool) -> bool:
 
 ## The way along the town's streets from `from` to `to` (one search; nothing is kept). Straight when the town is asleep.
 func way(tw: Town, from: Vector2, to: Vector2) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = way_q125(tw, from, to)
+	ValleyLife.QE("settlement_crowd.way", _qt)
+	return _qr
+
+
+func way_q125(tw: Town, from: Vector2, to: Vector2) -> PackedVector2Array:
 	if tw == null or not tw.live or tw.nodes.is_empty() or from.distance_to(to) < 6.0:
 		return PackedVector2Array([to])
 	var pa := _anchor(tw, "~from", from)
@@ -1985,6 +2540,12 @@ func way(tw: Town, from: Vector2, to: Vector2) -> PackedVector2Array:
 
 ## Whoever was led away from their day (`led`) walks back to it from where they stand.
 func send_back(key: String) -> void:
+	var _qt := ValleyLife.QB()
+	send_back_q125(key)
+	ValleyLife.QE("settlement_crowd.send_back", _qt)
+
+
+func send_back_q125(key: String) -> void:
 	var a := agent(key)
 	if a == null or not a.held:
 		return
@@ -2002,6 +2563,13 @@ func send_back(key: String) -> void:
 
 ## Every live resident's state at clock minute `minute` (pure: the tests compare two crowds and two hours with it).
 func roster_at(minute: float) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = roster_at_q125(minute)
+	ValleyLife.QE("settlement_crowd.roster_at", _qt)
+	return _qr
+
+
+func roster_at_q125(minute: float) -> Array:
 	var out: Array = []
 	var keep := _route_budget
 	_route_budget = 1 << 20
@@ -2023,6 +2591,13 @@ func roster_at(minute: float) -> Array:
 
 
 func drawn_mesh_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = drawn_mesh_count_q125()
+	ValleyLife.QE("settlement_crowd.drawn_mesh_count", _qt)
+	return _qr
+
+
+func drawn_mesh_count_q125() -> int:
 	var n := 0
 	for a: Agent in _drawn:
 		if a.rig != null and a.rig.visible:

@@ -40,6 +40,13 @@ var _label: Label = null
 
 
 static func of(p_host: Node) -> ValleyBandView:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyBandView = of_q57(p_host)
+	ValleyLife.QE("valley_band_view.of", _qt)
+	return _qr
+
+
+static func of_q57(p_host: Node) -> ValleyBandView:
 	var n := find(p_host)
 	if n != null:
 		return n
@@ -52,6 +59,13 @@ static func of(p_host: Node) -> ValleyBandView:
 
 ## The node if it is there (never builds one).
 static func find(p_host: Node) -> ValleyBandView:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyBandView = find_q57(p_host)
+	ValleyLife.QE("valley_band_view.find", _qt)
+	return _qr
+
+
+static func find_q57(p_host: Node) -> ValleyBandView:
 	if p_host == null or not is_instance_valid(p_host):
 		return null
 	var n := p_host.get_node_or_null(NODE_NAME)
@@ -59,24 +73,59 @@ static func find(p_host: Node) -> ValleyBandView:
 
 
 static func sec() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sec_q57()
+	ValleyLife.QE("valley_band_view.sec", _qt)
+	return _qr
+
+
+static func sec_q57() -> Dictionary:
 	return ValleyWeave.sec("band")
 
 
 static func place_f(key: String, fallback: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = place_f_q57(key, fallback)
+	ValleyLife.QE("valley_band_view.place_f", _qt)
+	return _qr
+
+
+static func place_f_q57(key: String, fallback: float) -> float:
 	return float((sec().get("place", {}) as Dictionary).get(key, fallback))
 
 
 static func word(key: String, args: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q57(key, args)
+	ValleyLife.QE("valley_band_view.word", _qt)
+	return _qr
+
+
+static func word_q57(key: String, args: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((sec().get("words", {}) as Dictionary).get(key, key)), args)
 
 
 static func count_word(n: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = count_word_q57(n)
+	ValleyLife.QE("valley_band_view.count_word", _qt)
+	return _qr
+
+
+static func count_word_q57(n: int) -> String:
 	var c: Array = sec().get("count", [])
 	return String(c[n]) if n >= 0 and n < c.size() else str(n)
 
 
 ## An enemy fights the player of `slot` now (the valley's fighters and wolves, the wild beasts).
 static func foes_engaged(lv: Node, slot: int = -1) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = foes_engaged_q57(lv, slot)
+	ValleyLife.QE("valley_band_view.foes_engaged", _qt)
+	return _qr
+
+
+static func foes_engaged_q57(lv: Node, slot: int = -1) -> bool:
 	if lv == null or not is_instance_valid(lv):
 		return false
 	var sl := slot if slot >= 0 else int(lv.get(&"local_slot"))
@@ -91,19 +140,46 @@ static func foes_engaged(lv: Node, slot: int = -1) -> bool:
 
 
 func _slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q57()
+	ValleyLife.QE("valley_band_view._slot", _qt)
+	return _qr
+
+
+func _slot_q57() -> int:
 	return int(host.get(&"local_slot")) if host != null else 0
 
 
 func _hero() -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _hero_q57()
+	ValleyLife.QE("valley_band_view._hero", _qt)
+	return _qr
+
+
+func _hero_q57() -> Node3D:
 	var a: Variant = host.get(&"player_actor") if host != null else null
 	return a as Node3D if a is Node3D and is_instance_valid(a) else null
 
 
 func _modal() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _modal_q57()
+	ValleyLife.QE("valley_band_view._modal", _qt)
+	return _qr
+
+
+func _modal_q57() -> bool:
 	return host != null and host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open"))
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q57(dt)
+	ValleyLife.QE("valley_band_view._process", _qt)
+
+
+func _process_q57(dt: float) -> void:
 	if host == null or not is_instance_valid(host):
 		return
 	_acc += dt
@@ -117,6 +193,12 @@ func _process(dt: float) -> void:
 
 ## Who the hero is meeting: the interact key's pick (its point) once he has stood still_s, or while its card is open.
 func tick_focus(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_focus_q57(dt)
+	ValleyLife.QE("valley_band_view.tick_focus", _qt)
+
+
+func tick_focus_q57(dt: float) -> void:
 	var hero := _hero()
 	if hero == null:
 		focus_active = false
@@ -146,11 +228,25 @@ func tick_focus(dt: float) -> void:
 
 
 static func _flat(v: Vector3) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _flat_q57(v)
+	ValleyLife.QE("valley_band_view._flat", _qt)
+	return _qr
+
+
+static func _flat_q57(v: Vector3) -> Vector2:
 	return Vector2(v.x, v.z)
 
 
 ## `p` pushed off each segment of `segs` ([[Vector3 a, Vector3 b]], flat) to at least `clear` metres.
 static func off_lines(p: Vector3, segs: Array, clear: float, fallback_dir: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = off_lines_q57(p, segs, clear, fallback_dir)
+	ValleyLife.QE("valley_band_view.off_lines", _qt)
+	return _qr
+
+
+static func off_lines_q57(p: Vector3, segs: Array, clear: float, fallback_dir: Vector3) -> Vector3:
 	var q := p
 	for _it in 3:
 		for s: Array in segs:
@@ -173,6 +269,13 @@ static func off_lines(p: Vector3, segs: Array, clear: float, fallback_dir: Vecto
 
 ## Where the camera looks from (the viewport's camera; behind and over the hero if there is none).
 func camera_pos(lp: Vector3, toward: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = camera_pos_q57(lp, toward)
+	ValleyLife.QE("valley_band_view.camera_pos", _qt)
+	return _qr
+
+
+func camera_pos_q57(lp: Vector3, toward: Vector3) -> Vector3:
 	var vp := get_viewport() if is_inside_tree() else null
 	var cam := vp.get_camera_3d() if vp != null else null
 	if cam != null and is_instance_valid(cam):
@@ -184,6 +287,13 @@ func camera_pos(lp: Vector3, toward: Vector3) -> Vector3:
 ## off the lines camera -> them and hero -> them. A member who is the one met keeps where he stands. `out` is
 ## [[Vector3, yaw]] per living member; returns it (changed in place).
 func place_spots(wb: Object, slot: int, live: Array, out: Array, lp: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = place_spots_q57(wb, slot, live, out, lp)
+	ValleyLife.QE("valley_band_view.place_spots", _qt)
+	return _qr
+
+
+func place_spots_q57(wb: Object, slot: int, live: Array, out: Array, lp: Vector3) -> Array:
 	if not focus_active or not focus.is_finite():
 		return out
 	var d := Vector3(focus.x - lp.x, 0.0, focus.z - lp.z)
@@ -228,6 +338,13 @@ func place_spots(wb: Object, slot: int, live: Array, out: Array, lp: Vector3) ->
 
 ## The band in words for `slot` ("" with nobody in it).
 func words_for(wb: ValleyWarBand, slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = words_for_q57(wb, slot)
+	ValleyLife.QE("valley_band_view.words_for", _qt)
+	return _qr
+
+
+func words_for_q57(wb: ValleyWarBand, slot: int) -> String:
 	var b := wb.band() if wb != null else null
 	if b == null or b.living(slot).is_empty():
 		return ""
@@ -265,6 +382,13 @@ func words_for(wb: ValleyWarBand, slot: int) -> String:
 
 ## Is the band fighting (a member closing on a foe, running, or the band routed)?
 func band_fighting(wb: ValleyWarBand, slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = band_fighting_q57(wb, slot)
+	ValleyLife.QE("valley_band_view.band_fighting", _qt)
+	return _qr
+
+
+func band_fighting_q57(wb: ValleyWarBand, slot: int) -> bool:
 	var b := wb.band()
 	if b == null:
 		return false
@@ -278,6 +402,12 @@ func band_fighting(wb: ValleyWarBand, slot: int) -> bool:
 
 
 func tick_panel(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_panel_q57(dt)
+	ValleyLife.QE("valley_band_view.tick_panel", _qt)
+
+
+func tick_panel_q57(dt: float) -> void:
 	var slot := _slot()
 	var wb := host.get_node_or_null(ValleyWarBand.NODE_NAME) as ValleyWarBand
 	var txt := words_for(wb, slot) if wb != null else ""
@@ -309,6 +439,12 @@ func tick_panel(dt: float) -> void:
 
 
 func _draw(txt: String) -> void:
+	var _qt := ValleyLife.QB()
+	_draw_q57(txt)
+	ValleyLife.QE("valley_band_view._draw", _qt)
+
+
+func _draw_q57(txt: String) -> void:
 	if _layer == null:
 		if not shown:
 			return
@@ -337,4 +473,11 @@ func _draw(txt: String) -> void:
 
 ## The panel's node (tests read it): null until it first came up.
 func panel_node() -> PanelContainer:
+	var _qt := ValleyLife.QB()
+	var _qr: PanelContainer = panel_node_q57()
+	ValleyLife.QE("valley_band_view.panel_node", _qt)
+	return _qr
+
+
+func panel_node_q57() -> PanelContainer:
 	return _panel

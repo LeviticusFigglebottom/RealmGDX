@@ -21,16 +21,36 @@ var _wait := 0.0
 
 
 static func num(key: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = num_q24(key)
+	ValleyLife.QE("road_breaks.num", _qt)
+	return _qr
+
+
+static func num_q24(key: String) -> float:
 	return float((AiData.load_doc("earth").get("carts", {}) as Dictionary)[key])
 
 
 static func words(blame: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = words_q24(blame)
+	ValleyLife.QE("road_breaks.words", _qt)
+	return _qr
+
+
+static func words_q24(blame: int) -> String:
 	var l: Array = (AiData.load_doc("earth").get("words", {}) as Dictionary)["cart_stopped"]
 	return String(l[posmod(blame, l.size())])
 
 
 ## `tr` a RoadTraffic. Something changed near a road: its breaks are read anew, at most every half second.
 func tick(tr: Node3D, roads: Dictionary, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q24(tr, roads, dt)
+	ValleyLife.QE("road_breaks.tick", _qt)
+
+
+func tick_q24(tr: Node3D, roads: Dictionary, dt: float) -> void:
 	_wait -= dt
 	if off:
 		by_road.clear()
@@ -55,6 +75,13 @@ func tick(tr: Node3D, roads: Dictionary, dt: float) -> void:
 ## The next break before a cart at `s` going `dir` (+1 out): {gap (metres to its near edge, below 0: it stands in it), a,
 ## b, side}, or {}.
 func ahead(id: String, s: float, dir: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = ahead_q24(id, s, dir)
+	ValleyLife.QE("road_breaks.ahead", _qt)
+	return _qr
+
+
+func ahead_q24(id: String, s: float, dir: float) -> Dictionary:
 	var best := {}
 	for br: Dictionary in by_road.get(id, []):
 		var gap := (float(br["a"]) - s) if dir > 0.0 else (s - float(br["b"]))
@@ -67,6 +94,13 @@ func ahead(id: String, s: float, dir: float) -> Dictionary:
 
 ## Where a cart at `s` drives, in metres to the right of the road's middle going out, `lane` being where it would.
 func lateral(id: String, s: float, lane: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = lateral_q24(id, s, lane)
+	ValleyLife.QE("road_breaks.lateral", _qt)
+	return _qr
+
+
+func lateral_q24(id: String, s: float, lane: float) -> float:
 	for br: Dictionary in by_road.get(id, []):
 		var side := float(br["side"])
 		if is_nan(side):
@@ -78,23 +112,51 @@ func lateral(id: String, s: float, lane: float) -> float:
 
 
 static func _ramp(side: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _ramp_q24(side)
+	ValleyLife.QE("road_breaks._ramp", _qt)
+	return _qr
+
+
+static func _ramp_q24(side: float) -> float:
 	return maxf(6.0, absf(side) * 2.0)
 
 
 ## 0 on the road .. 1 on the way round: past the hole with its whole length before it turns in again.
 static func _share(s: float, a: float, b: float, side: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _share_q24(s, a, b, side)
+	ValleyLife.QE("road_breaks._share", _qt)
+	return _qr
+
+
+static func _share_q24(s: float, a: float, b: float, side: float) -> float:
 	var hold := num("length_m")
 	var off := maxf(maxf(a - hold - s, s - b - hold), 0.0)
 	return smoothstep(0.0, 1.0, 1.0 - off / _ramp(side))
 
 
 func _bad(p: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _bad_q24(p)
+	ValleyLife.QE("road_breaks._bad", _qt)
+	return _qr
+
+
+func _bad_q24(p: Vector2) -> bool:
 	if HandBars.state(HandBars.cell(p), false) >= HandBars.CLIMB:
 		return true
 	return world != null and world.has_method(&"natural_y_at") and absf(float(world.call(&"ground_y_at", p.x, p.y)) - float(world.call(&"natural_y_at", p.x, p.y))) > 0.6
 
 
 func _read(tr: Node3D, id: String, r: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _read_q24(tr, id, r)
+	ValleyLife.QE("road_breaks._read", _qt)
+	return _qr
+
+
+func _read_q24(tr: Node3D, id: String, r: Dictionary) -> Array:
 	var pts: PackedVector2Array = r["pts"]
 	var cum: PackedFloat32Array = r["cum"]
 	var half := num("half_m")
@@ -132,6 +194,13 @@ func _read(tr: Node3D, id: String, r: Dictionary) -> Array:
 
 ## The nearest line beside the road on which a cart gets past a..b, or NAN.
 func _way_round(tr: Node3D, id: String, a: float, b: float, s0: float, s1: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _way_round_q24(tr, id, a, b, s0, s1)
+	ValleyLife.QE("road_breaks._way_round", _qt)
+	return _qr
+
+
+func _way_round_q24(tr: Node3D, id: String, a: float, b: float, s0: float, s1: float) -> float:
 	if b - a > num("round_len_m"):
 		return NAN
 	var off := num("half_m") + 1.0
@@ -145,6 +214,13 @@ func _way_round(tr: Node3D, id: String, a: float, b: float, s0: float, s1: float
 
 
 func _free(tr: Node3D, id: String, a: float, b: float, side: float, run: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _free_q24(tr, id, a, b, side, run)
+	ValleyLife.QE("road_breaks._free", _qt)
+	return _qr
+
+
+func _free_q24(tr: Node3D, id: String, a: float, b: float, side: float, run: float) -> bool:
 	var half := num("body_half_m")
 	var last := INF
 	var s := a - run
@@ -173,6 +249,13 @@ func _free(tr: Node3D, id: String, a: float, b: float, side: float, run: float) 
 
 ## A trunk, a fence or a boulder there. The ground, carts and whoever walks do not count.
 func _solid(at: Vector3, half: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _solid_q24(at, half)
+	ValleyLife.QE("road_breaks._solid", _qt)
+	return _qr
+
+
+func _solid_q24(at: Vector3, half: float) -> bool:
 	if space == null or not space.is_inside_tree():
 		return false
 	var q := PhysicsShapeQueryParameters3D.new()

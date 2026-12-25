@@ -138,6 +138,12 @@ var _proxy_damage := 0.0
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q69()
+	ValleyLife.QE("valley_combat_encounters._exit_tree", _qt)
+
+
+func _exit_tree_q69() -> void:
 	prepare_for_teardown()
 
 
@@ -146,6 +152,13 @@ func _exit_tree() -> void:
 # ==============================================================================
 
 func build_encounters(world: ValleyWorld, p_seed: int = 1, build_visuals: bool = true) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = build_encounters_q69(world, p_seed, build_visuals)
+	ValleyLife.QE("valley_combat_encounters.build_encounters", _qt)
+	return _qr
+
+
+func build_encounters_q69(world: ValleyWorld, p_seed: int = 1, build_visuals: bool = true) -> Dictionary:
 	prepare_for_teardown()
 	_torn_down = false
 	_world = world
@@ -217,6 +230,12 @@ const ENCOUNTER_DRAW_M := 130.0
 
 
 func _limit_draw_range() -> void:
+	var _qt := ValleyLife.QB()
+	_limit_draw_range_q69()
+	ValleyLife.QE("valley_combat_encounters._limit_draw_range", _qt)
+
+
+func _limit_draw_range_q69() -> void:
 	if _encounters_root == null:
 		return
 	for g: Node in _encounters_root.find_children("*", "GeometryInstance3D", true, false):
@@ -229,6 +248,12 @@ func _limit_draw_range() -> void:
 
 
 func prepare_for_teardown() -> void:
+	var _qt := ValleyLife.QB()
+	prepare_for_teardown_q69()
+	ValleyLife.QE("valley_combat_encounters.prepare_for_teardown", _qt)
+
+
+func prepare_for_teardown_q69() -> void:
 	if _torn_down and _encounters_root == null and _projectiles_root == null and _loot_root == null and _vfx_root == null:
 		return
 	_torn_down = true
@@ -275,16 +300,36 @@ func prepare_for_teardown() -> void:
 
 
 func _init_shared_resources() -> void:
+	var _qt := ValleyLife.QB()
+	_init_shared_resources_q69()
+	ValleyLife.QE("valley_combat_encounters._init_shared_resources", _qt)
+
+
+func _init_shared_resources_q69() -> void:
 	_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 
 
 func _ground_y(x: float, z: float, fallback_y: float = 0.0) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _ground_y_q69(x, z, fallback_y)
+	ValleyLife.QE("valley_combat_encounters._ground_y", _qt)
+	return _qr
+
+
+func _ground_y_q69(x: float, z: float, fallback_y: float = 0.0) -> float:
 	if _world != null and is_instance_valid(_world):
 		return _world.stand_y_at(x, z)
 	return fallback_y
 
 
 func _resolve_anchors(world: ValleyWorld) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _resolve_anchors_q69(world)
+	ValleyLife.QE("valley_combat_encounters._resolve_anchors", _qt)
+	return _qr
+
+
+func _resolve_anchors_q69(world: ValleyWorld) -> Dictionary:
 	var raw: Dictionary = world.get_combat_anchors() if (world != null and is_instance_valid(world)) else {}
 	var out: Dictionary = {}
 
@@ -339,6 +384,12 @@ func _resolve_anchors(world: ValleyWorld) -> Dictionary:
 # ==============================================================================
 
 func _build_training_yard(anchor: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_build_training_yard_q69(anchor)
+	ValleyLife.QE("valley_combat_encounters._build_training_yard", _qt)
+
+
+func _build_training_yard_q69(anchor: Dictionary) -> void:
 	var ty_root := Node3D.new()
 	ty_root.name = "VillageTrainingYard"
 	_encounters_root.add_child(ty_root)
@@ -508,6 +559,12 @@ func _build_training_yard(anchor: Dictionary) -> void:
 # ==============================================================================
 
 func _build_bandit_outpost(anchor: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_build_bandit_outpost_q69(anchor)
+	ValleyLife.QE("valley_combat_encounters._build_bandit_outpost", _qt)
+
+
+func _build_bandit_outpost_q69(anchor: Dictionary) -> void:
 	var camp_root := Node3D.new()
 	camp_root.name = "WatchtowerBanditOutpost"
 	_encounters_root.add_child(camp_root)
@@ -618,6 +675,13 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 
 
 func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _spawn_humanoid_fighter_q69(parent, p_spec)
+	ValleyLife.QE("valley_combat_encounters._spawn_humanoid_fighter", _qt)
+	return _qr
+
+
+func _spawn_humanoid_fighter_q69(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 	# P3: the first fights' numbers come from data/combat/encounter_tuning.json (hp, poise, damage, ...).
 	var spec := EncounterTuning.fighter(p_spec)
 	var pos: Vector3 = spec["pos"] as Vector3
@@ -753,6 +817,13 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 ## Lane M instanced battle: one soldier through the bandits' own spawn (body, kit, collider) and CombatBrain (its
 ## `brain_id` row). The record carries `side` ("a" = the player's side, "b" = against him), `friendly` and `hostile`.
 func spawn_battle_fighter(p_spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = spawn_battle_fighter_q69(p_spec)
+	ValleyLife.QE("valley_combat_encounters.spawn_battle_fighter", _qt)
+	return _qr
+
+
+func spawn_battle_fighter_q69(p_spec: Dictionary) -> Dictionary:
 	if _encounters_root == null:
 		return {}
 	var root := _encounters_root.get_node_or_null(^"BattleField") as Node3D
@@ -774,6 +845,13 @@ func spawn_battle_fighter(p_spec: Dictionary) -> Dictionary:
 ## The journey's combat.friendly_fire share of a blow that lands on the hero's own side (CombatRules: off 0.0,
 ## reduced 0.35 by default, full 1.0).
 func friendly_fire_mult() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = friendly_fire_mult_q69()
+	ValleyLife.QE("valley_combat_encounters.friendly_fire_mult", _qt)
+	return _qr
+
+
+func friendly_fire_mult_q69() -> float:
 	var ov: Dictionary = preload("res://core/journey_knobs.gd").of_node(self) if is_inside_tree() else {}
 	return CombatRules.friendly_fire_mult(ov)
 
@@ -781,6 +859,13 @@ func friendly_fire_mult() -> float:
 ## He has gone into a tent: they are not shaken off. They come round to its mouth, stand before it in a half ring, one
 ## of them where his blow reaches in, and call him out.
 func _at_the_mouth(f: Dictionary, was: Vector3, door: Vector2, speed: float, dt: float) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _at_the_mouth_q69(f, was, door, speed, dt)
+	ValleyLife.QE("valley_combat_encounters._at_the_mouth", _qt)
+	return _qr
+
+
+func _at_the_mouth_q69(f: Dictionary, was: Vector3, door: Vector2, speed: float, dt: float) -> Vector3:
 	var there: Array = []
 	for o: Dictionary in _fighters:
 		if bool(o["alive"]) and bool(o.get("aggro", false)) and _flat_dist(o["pos"] as Vector3, Vector3(door.x, 0.0, door.y)) < 14.0:
@@ -811,6 +896,12 @@ func _at_the_mouth(f: Dictionary, was: Vector3, door: Vector2, speed: float, dt:
 
 ## Takes a battle soldier off the field (its body freed; its tokens given back).
 func remove_battle_fighter(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	remove_battle_fighter_q69(id)
+	ValleyLife.QE("valley_combat_encounters.remove_battle_fighter", _qt)
+
+
+func remove_battle_fighter_q69(id: String) -> void:
 	var f: Dictionary = _targets_by_id.get(id, {})
 	if f.is_empty() or not f.has("side"):
 		return
@@ -830,6 +921,12 @@ func remove_battle_fighter(id: String) -> void:
 ## Ser Aldric's recruits: three townsfolk in the watch's kit with wooden wasters, drilling cuts in a line while he is
 ## in the yard. They are scenery (no hurtboxes, no brain): they stop and watch when a duel starts.
 func _build_recruits(parent: Node3D, center: Vector3, face_at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_build_recruits_q69(parent, center, face_at)
+	ValleyLife.QE("valley_combat_encounters._build_recruits", _qt)
+
+
+func _build_recruits_q69(parent: Node3D, center: Vector3, face_at: Vector3) -> void:
 	if not visuals_built:
 		return
 	var spots: Array[Vector3] = [Vector3(4.6, 0.0, -1.6), Vector3(5.4, 0.0, 0.4), Vector3(4.6, 0.0, 2.4)]
@@ -859,6 +956,12 @@ func _build_recruits(parent: Node3D, center: Vector3, face_at: Vector3) -> void:
 
 
 func _tick_recruits(dt: float, rows: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_recruits_q69(dt, rows)
+	ValleyLife.QE("valley_combat_encounters._tick_recruits", _qt)
+
+
+func _tick_recruits_q69(dt: float, rows: Array) -> void:
 	if _recruits.is_empty():
 		return
 	var aldric: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
@@ -904,6 +1007,12 @@ func _tick_recruits(dt: float, rows: Array) -> void:
 # ==============================================================================
 
 func _build_wolf_pack(anchor: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_build_wolf_pack_q69(anchor)
+	ValleyLife.QE("valley_combat_encounters._build_wolf_pack", _qt)
+
+
+func _build_wolf_pack_q69(anchor: Dictionary) -> void:
 	var pack_root := Node3D.new()
 	pack_root.name = "DeepwoodWolfPack"
 	_encounters_root.add_child(pack_root)
@@ -990,6 +1099,13 @@ func _build_wolf_pack(anchor: Dictionary) -> void:
 ## brain (the row `as_id` of combat_enemies.json), a home of its own. The wood's pack neither wakes nor breaks off with it,
 ## nor it with them. Taken away again by remove_battle_beast.
 func spawn_battle_beast(id: String, as_id: String, pack: String, at: Vector3, pack_home: Vector3, nm: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = spawn_battle_beast_q69(id, as_id, pack, at, pack_home, nm)
+	ValleyLife.QE("valley_combat_encounters.spawn_battle_beast", _qt)
+	return _qr
+
+
+func spawn_battle_beast_q69(id: String, as_id: String, pack: String, at: Vector3, pack_home: Vector3, nm: String) -> Dictionary:
 	var like: Dictionary = {}
 	for w: Dictionary in _wolves:
 		if String(w["id"]) == as_id:
@@ -1018,6 +1134,12 @@ func spawn_battle_beast(id: String, as_id: String, pack: String, at: Vector3, pa
 
 
 func remove_battle_beast(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	remove_battle_beast_q69(id)
+	ValleyLife.QE("valley_combat_encounters.remove_battle_beast", _qt)
+
+
+func remove_battle_beast_q69(id: String) -> void:
 	var w: Dictionary = _targets_by_id.get(id, {})
 	if not w.has("pack"):
 		return
@@ -1030,6 +1152,13 @@ func remove_battle_beast(id: String) -> void:
 
 ## The wolves that hunt with `w`.
 func _pack_of(w: Dictionary) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = _pack_of_q69(w)
+	ValleyLife.QE("valley_combat_encounters._pack_of", _qt)
+	return _qr
+
+
+func _pack_of_q69(w: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for o: Dictionary in _wolves:
 		if String(o.get("pack", "")) == String(w.get("pack", "")):
@@ -1042,6 +1171,12 @@ func _pack_of(w: Dictionary) -> Array[Dictionary]:
 # ==============================================================================
 
 func _build_woodland_stags(anchor: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_build_woodland_stags_q69(anchor)
+	ValleyLife.QE("valley_combat_encounters._build_woodland_stags", _qt)
+
+
+func _build_woodland_stags_q69(anchor: Dictionary) -> void:
 	var herd_root := Node3D.new()
 	herd_root.name = "WoodlandRedStags"
 	_encounters_root.add_child(herd_root)
@@ -1114,6 +1249,20 @@ static func _create_hit_collider(
 	height: float,
 	offset: Vector3
 ) -> StaticBody3D:
+	var _qt := ValleyLife.QB()
+	var _qr: StaticBody3D = _create_hit_collider_q69(target_id, impact_mat, armor_type, radius, height, offset)
+	ValleyLife.QE("valley_combat_encounters._create_hit_collider", _qt)
+	return _qr
+
+
+static func _create_hit_collider_q69(
+	target_id: String,
+	impact_mat: String,
+	armor_type: String,
+	radius: float,
+	height: float,
+	offset: Vector3
+) -> StaticBody3D:
 	var sb := StaticBody3D.new()
 	sb.name = "HitBody_" + target_id
 	sb.collision_layer = HIT_COLLIDER_LAYER
@@ -1143,6 +1292,19 @@ static func _create_hit_collider(
 ##   moveset.target_id      the target the caller's own reach, arc and wall test chose
 ## `attacker_slot` is the player slot that swung (the enemy remembers who hurt it).
 func apply_player_melee_hit(
+	origin: Vector3,
+	forward: Vector3,
+	moveset: Dictionary,
+	attacker_pos: Vector3,
+	attacker_slot: int = -1
+) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = apply_player_melee_hit_q69(origin, forward, moveset, attacker_pos, attacker_slot)
+	ValleyLife.QE("valley_combat_encounters.apply_player_melee_hit", _qt)
+	return _qr
+
+
+func apply_player_melee_hit_q69(
 	origin: Vector3,
 	forward: Vector3,
 	moveset: Dictionary,
@@ -1276,6 +1438,13 @@ func apply_player_melee_hit(
 
 ## Handles `RangedArrowProjectile.impacted(hit_info)` cleanly for both bow arrows and elemental spell bolts!
 func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = register_projectile_hit_q69(hit_info)
+	ValleyLife.QE("valley_combat_encounters.register_projectile_hit", _qt)
+	return _qr
+
+
+func register_projectile_hit_q69(hit_info: Dictionary) -> Dictionary:
 	var hit_pos: Vector3 = hit_info.get("position", Vector3.ZERO) as Vector3
 	projectile_landed.emit(hit_pos)
 	var collider: Variant = hit_info.get("collider", null)
@@ -1330,6 +1499,13 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 ## member's WarBand.row_slot: the struck enemy turns on him), credit: {slot, member, name, ...}}. The result is sent
 ## on `ally_hit`, never on combat_hit. {hit: false} when the target is gone, out of reach or not in front.
 func apply_ally_melee_hit(target_id: String, p: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = apply_ally_melee_hit_q69(target_id, p)
+	ValleyLife.QE("valley_combat_encounters.apply_ally_melee_hit", _qt)
+	return _qr
+
+
+func apply_ally_melee_hit_q69(target_id: String, p: Dictionary) -> Dictionary:
 	var tgt: Dictionary = _targets_by_id.get(target_id, {}) as Dictionary
 	if tgt.is_empty() or not bool(tgt.get("alive", false)) or not bool(tgt.get("present", true)):
 		return {"hit": false, "target_id": target_id, "reason": "gone"}
@@ -1365,6 +1541,13 @@ func apply_ally_melee_hit(target_id: String, p: Dictionary) -> Dictionary:
 
 
 func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _apply_damage_to_target_q69(target, params)
+	ValleyLife.QE("valley_combat_encounters._apply_damage_to_target", _qt)
+	return _qr
+
+
+func _apply_damage_to_target_q69(target: Dictionary, params: Dictionary) -> Dictionary:
 	var tid := String(target["id"])
 	var kind := String(target["kind"])
 	var raw_dmg := maxf(1.0, float(params.get("raw_damage", 18.0)))
@@ -1584,6 +1767,19 @@ func try_player_block_or_parry(
 	attacker_id: String,
 	hit_pos: Vector3 = Vector3.ZERO
 ) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = try_player_block_or_parry_q69(incoming_damage, incoming_poise, is_timed_parry, attacker_id, hit_pos)
+	ValleyLife.QE("valley_combat_encounters.try_player_block_or_parry", _qt)
+	return _qr
+
+
+func try_player_block_or_parry_q69(
+	incoming_damage: float,
+	incoming_poise: float,
+	is_timed_parry: bool,
+	attacker_id: String,
+	hit_pos: Vector3 = Vector3.ZERO
+) -> Dictionary:
 	var attacker: Dictionary = _targets_by_id.get(attacker_id, {}) as Dictionary
 	var spark_at := hit_pos
 	if spark_at == Vector3.ZERO and not attacker.is_empty():
@@ -1634,12 +1830,25 @@ func try_player_block_or_parry(
 ## registering (a tool or a test that drives tick_encounters with a position) gets the stand-in body again, never a
 ## stale actor. `untouchable` marks a body that is getting up: blows pass through.
 func set_player_targets(rows: Array) -> void:
+	var _qt := ValleyLife.QB()
+	set_player_targets_q69(rows)
+	ValleyLife.QE("valley_combat_encounters.set_player_targets", _qt)
+
+
+func set_player_targets_q69(rows: Array) -> void:
 	_player_targets = rows
 
 
 ## This tick's target rows. With no registered actor (tools and tests that drive tick_encounters with a position and
 ## two booleans) one stand-in body is put at `player_pos`, so there is still exactly one way a blow is resolved.
 func _target_rows(player_pos: Vector3, blocking: bool, parry_window: bool, sprinting: bool) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _target_rows_q69(player_pos, blocking, parry_window, sprinting)
+	ValleyLife.QE("valley_combat_encounters._target_rows", _qt)
+	return _qr
+
+
+func _target_rows_q69(player_pos: Vector3, blocking: bool, parry_window: bool, sprinting: bool) -> Array:
 	var out: Array = []
 	for r_v: Variant in _player_targets:
 		if not (r_v is Dictionary):
@@ -1696,6 +1905,12 @@ func _target_rows(player_pos: Vector3, blocking: bool, parry_window: bool, sprin
 
 
 func _ensure_proxy() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_proxy_q69()
+	ValleyLife.QE("valley_combat_encounters._ensure_proxy", _qt)
+
+
+func _ensure_proxy_q69() -> void:
 	if _proxy != null and is_instance_valid(_proxy):
 		return
 	_proxy = null
@@ -1720,6 +1935,13 @@ func _ensure_proxy() -> void:
 
 
 func _row_actors(rows: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _row_actors_q69(rows)
+	ValleyLife.QE("valley_combat_encounters._row_actors", _qt)
+	return _qr
+
+
+func _row_actors_q69(rows: Array) -> Array:
 	var out: Array = []
 	for r: Dictionary in rows:
 		if r.has("fighter_id"):
@@ -1729,6 +1951,13 @@ func _row_actors(rows: Array) -> Array:
 
 
 func _untouchables(rows: Array) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _untouchables_q69(rows)
+	ValleyLife.QE("valley_combat_encounters._untouchables", _qt)
+	return _qr
+
+
+func _untouchables_q69(rows: Array) -> Dictionary:
 	var out: Dictionary = {}
 	for r: Dictionary in rows:
 		if bool(r["untouchable"]) or bool(r.get("held", false)):
@@ -1738,14 +1967,33 @@ func _untouchables(rows: Array) -> Dictionary:
 
 ## Play review 7: the crag's men leave be a player standing in a truce zone (the chief's parley).
 func set_truce(id: String, at: Vector3, radius_m: float) -> void:
+	var _qt := ValleyLife.QB()
+	set_truce_q69(id, at, radius_m)
+	ValleyLife.QE("valley_combat_encounters.set_truce", _qt)
+
+
+func set_truce_q69(id: String, at: Vector3, radius_m: float) -> void:
 	truce_zones[id] = [at, radius_m]
 
 
 func clear_truce(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	clear_truce_q69(id)
+	ValleyLife.QE("valley_combat_encounters.clear_truce", _qt)
+
+
+func clear_truce_q69(id: String) -> void:
 	truce_zones.erase(id)
 
 
 func in_truce(pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = in_truce_q69(pos)
+	ValleyLife.QE("valley_combat_encounters.in_truce", _qt)
+	return _qr
+
+
+func in_truce_q69(pos: Vector3) -> bool:
 	for z_v: Variant in truce_zones.values():
 		var z: Array = z_v
 		if _flat_dist(pos, z[0] as Vector3) <= float(z[1]):
@@ -1754,6 +2002,13 @@ func in_truce(pos: Vector3) -> bool:
 
 
 func _nearest_row(pos: Vector3, rows: Array) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _nearest_row_q69(pos, rows)
+	ValleyLife.QE("valley_combat_encounters._nearest_row", _qt)
+	return _qr
+
+
+func _nearest_row_q69(pos: Vector3, rows: Array) -> Dictionary:
 	var best: Dictionary = {}
 	var bd := INF
 	for r: Dictionary in rows:
@@ -1767,6 +2022,13 @@ func _nearest_row(pos: Vector3, rows: Array) -> Dictionary:
 ## The target of one enemy (spec 5.2): the slot that hurt it in the last few seconds, otherwise the nearest one on its
 ## feet, with a little stickiness so two players side by side do not make it dither.
 func _pick_target(f: Dictionary, rows: Array) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _pick_target_q69(f, rows)
+	ValleyLife.QE("valley_combat_encounters._pick_target", _qt)
+	return _qr
+
+
+func _pick_target_q69(f: Dictionary, rows: Array) -> Dictionary:
 	if rows.is_empty():
 		return {}
 	var pos: Vector3 = f["pos"]
@@ -1799,6 +2061,13 @@ func _pick_target(f: Dictionary, rows: Array) -> Dictionary:
 ## hold a melee token on one target; at 0 or unset the cap comes from combat.difficulty (combat_enemies.json
 ## melee_by_difficulty, CombatRules.max_attackers_for); untouched, the "normal" pool as before (cloud T config).
 func _pool_for(slot: int) -> CombatBrain.TokenPool:
+	var _qt := ValleyLife.QB()
+	var _qr: CombatBrain.TokenPool = _pool_for_q69(slot)
+	ValleyLife.QE("valley_combat_encounters._pool_for", _qt)
+	return _qr
+
+
+func _pool_for_q69(slot: int) -> CombatBrain.TokenPool:
 	if not _tokens_by_slot.has(slot):
 		var ov := preload("res://core/journey_knobs.gd").of_node(self) if is_inside_tree() else {}
 		var pool := _brain.new_token_pool("normal")
@@ -1809,16 +2078,34 @@ func _pool_for(slot: int) -> CombatBrain.TokenPool:
 
 
 func _release_tokens(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_release_tokens_q69(id)
+	ValleyLife.QE("valley_combat_encounters._release_tokens", _qt)
+
+
+func _release_tokens_q69(id: String) -> void:
 	for slot: Variant in _tokens_by_slot.keys():
 		(_tokens_by_slot[slot] as CombatBrain.TokenPool).release(id, sim_time)
 
 
 ## An enemy blow that touched a body: RigActor.receive_hit has already resolved it (info.result). This reports it.
 func _on_fighter_blow(info: Dictionary, f: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_fighter_blow_q69(info, f)
+	ValleyLife.QE("valley_combat_encounters._on_fighter_blow", _qt)
+
+
+func _on_fighter_blow_q69(info: Dictionary, f: Dictionary) -> void:
 	_report_blow(info, f, "")
 
 
 func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
+	var _qt := ValleyLife.QB()
+	_report_blow_q69(info, src, source)
+	ValleyLife.QE("valley_combat_encounters._report_blow", _qt)
+
+
+func _report_blow_q69(info: Dictionary, src: Dictionary, source: String) -> void:
 	var result := String(info.get("result", "hit"))
 	if result == "dead":
 		return
@@ -1895,6 +2182,12 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 ## Staggers an encounter enemy for `t` seconds: the record's clock, and its FSM so the body shows it and the swing in
 ## progress ends.
 func _stagger_target(target: Dictionary, t: float) -> void:
+	var _qt := ValleyLife.QB()
+	_stagger_target_q69(target, t)
+	ValleyLife.QE("valley_combat_encounters._stagger_target", _qt)
+
+
+func _stagger_target_q69(target: Dictionary, t: float) -> void:
 	var id := String(target.get("id", ""))
 	_release_tokens(id)
 	if _wolf_tokens != null:
@@ -1922,6 +2215,13 @@ func _stagger_target(target: Dictionary, t: float) -> void:
 ## node, radius, yaw, hostile, aggro, impact_material, target_slot}. `lockable_only` leaves the deer out (they flee;
 ## nobody locks on to one). `slot` is the asking player's slot: rows are the same for every slot today.
 func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = get_lock_on_candidates_q69(_slot, lockable_only)
+	ValleyLife.QE("valley_combat_encounters.get_lock_on_candidates", _qt)
+	return _qr
+
+
+func get_lock_on_candidates_q69(_slot: int = 0, lockable_only := true) -> Array:
 	var out: Array = []
 	for t_v: Variant in _all_targets():
 		var t := t_v as Dictionary
@@ -1971,6 +2271,13 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 ## The same distances and the same exceptions as the outlaws' and the wolves' own ticks (a truce, a held card, a pack that
 ## lies low, one on its way home); a body that is no foe or has left the fight is not in it.
 func awareness_rows(pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = awareness_rows_q69(pos)
+	ValleyLife.QE("valley_combat_encounters.awareness_rows", _qt)
+	return _qr
+
+
+func awareness_rows_q69(pos: Vector3) -> Array:
 	var out: Array = []
 	for f: Dictionary in _fighters + _wolves:
 		var wolf := String(f["kind"]) == "wolf"
@@ -1988,6 +2295,12 @@ func awareness_rows(pos: Vector3) -> Array:
 ## P3 combat-feel: a knockback slide (CombatFeelHooks), on the record only: the next tick grounds it and places
 ## the body there. Nothing moves a target that is down or away.
 func nudge_target(id: String, delta: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	nudge_target_q69(id, delta)
+	ValleyLife.QE("valley_combat_encounters.nudge_target", _qt)
+
+
+func nudge_target_q69(id: String, delta: Vector3) -> void:
 	var t: Dictionary = _targets_by_id.get(id, {})
 	if t.is_empty() or not bool(t.get("alive", false)) or String(t.get("kind", "")) == "dummy":
 		return
@@ -2002,6 +2315,13 @@ func nudge_target(id: String, delta: Vector3) -> void:
 
 ## cloud SK magic: a spell stops this body for `seconds` (frozen fast). False when it is not one that can be stopped.
 func spell_stagger(id: String, seconds: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = spell_stagger_q69(id, seconds)
+	ValleyLife.QE("valley_combat_encounters.spell_stagger", _qt)
+	return _qr
+
+
+func spell_stagger_q69(id: String, seconds: float) -> bool:
 	var t: Dictionary = _targets_by_id.get(id, {})
 	if t.is_empty() or not bool(t.get("alive", false)) or String(t.get("kind", "")) in ["dummy", "stag"]:
 		return false
@@ -2015,6 +2335,13 @@ func spell_stagger(id: String, seconds: float) -> bool:
 const THROWN_MAX_M := 2.2
 const THROWN_REEL_S := 1.2
 func throw_down(id: String, way: Vector3, metres: float, secs := 2.9) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = throw_down_q69(id, way, metres, secs)
+	ValleyLife.QE("valley_combat_encounters.throw_down", _qt)
+	return _qr
+
+
+func throw_down_q69(id: String, way: Vector3, metres: float, secs := 2.9) -> bool:
 	var t: Dictionary = _targets_by_id.get(id, {})
 	if t.is_empty() or String(t.get("kind", "")) == "dummy" or String(t.get("state", "")) in ["yielded", "parted"]:
 		return false
@@ -2031,6 +2358,12 @@ func throw_down(id: String, way: Vector3, metres: float, secs := 2.9) -> bool:
 
 
 func _tick_thrown(f: Dictionary, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_thrown_q69(f, dt)
+	ValleyLife.QE("valley_combat_encounters._tick_thrown", _qt)
+
+
+func _tick_thrown_q69(f: Dictionary, dt: float) -> void:
 	var left := float(f.get("thrown_left", 0.0))
 	if left <= 0.0:
 		return
@@ -2052,6 +2385,12 @@ func _tick_thrown(f: Dictionary, dt: float) -> void:
 
 ## P3: a riposte ends the opening it punished: the target stops reeling within `left` seconds.
 func cut_stagger(id: String, left: float) -> void:
+	var _qt := ValleyLife.QB()
+	cut_stagger_q69(id, left)
+	ValleyLife.QE("valley_combat_encounters.cut_stagger", _qt)
+
+
+func cut_stagger_q69(id: String, left: float) -> void:
 	var t: Dictionary = _targets_by_id.get(id, {})
 	if not t.is_empty() and String(t.get("state", "")) == "staggered":
 		t["stagger_t"] = minf(float(t.get("stagger_t", 0.0)), left)
@@ -2060,6 +2399,12 @@ func cut_stagger(id: String, left: float) -> void:
 
 ## cloud SK magic: one who is in the water strikes at nobody until he is out (FoeWater).
 func keep_reeling(t: Dictionary, left: float) -> void:
+	var _qt := ValleyLife.QB()
+	keep_reeling_q69(t, left)
+	ValleyLife.QE("valley_combat_encounters.keep_reeling", _qt)
+
+
+func keep_reeling_q69(t: Dictionary, left: float) -> void:
 	if String(t.get("state", "")) != "staggered":
 		_stagger_target(t, left)
 	t["stagger_t"] = maxf(float(t.get("stagger_t", 0.0)), left)
@@ -2067,6 +2412,13 @@ func keep_reeling(t: Dictionary, left: float) -> void:
 
 ## cloud SK magic: what these foes make of water (null before there is a world to ask).
 func water() -> FoeWater:
+	var _qt := ValleyLife.QB()
+	var _qr: FoeWater = water_q69()
+	ValleyLife.QE("valley_combat_encounters.water", _qt)
+	return _qr
+
+
+func water_q69() -> FoeWater:
 	if _water == null and _world != null and is_instance_valid(_world):
 		_water = FoeWater.new(_world)
 	return _water
@@ -2075,6 +2427,19 @@ func water() -> FoeWater:
 ## Deterministic tick for all four encounters with 95 m distance culling. `player_pos` and the two guard booleans
 ## describe the stand-in target and are ignored when set_player_targets() has given real actors.
 func tick_encounters(
+	dt: float,
+	player_pos: Vector3,
+	player_blocking: bool,
+	player_parry_window: bool,
+	player_sprinting: bool = false
+) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = tick_encounters_q69(dt, player_pos, player_blocking, player_parry_window, player_sprinting)
+	ValleyLife.QE("valley_combat_encounters.tick_encounters", _qt)
+	return _qr
+
+
+func tick_encounters_q69(
 	dt: float,
 	player_pos: Vector3,
 	player_blocking: bool,
@@ -2205,6 +2570,12 @@ func tick_encounters(
 
 ## An arrow reached a body: the body answers it (block in the front arc, parry, dodge i-frames) like any blow.
 func _arrow_strikes(arec: Dictionary, proj: RangedArrowProjectile, row: Dictionary, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_arrow_strikes_q69(arec, proj, row, at)
+	ValleyLife.QE("valley_combat_encounters._arrow_strikes", _qt)
+
+
+func _arrow_strikes_q69(arec: Dictionary, proj: RangedArrowProjectile, row: Dictionary, at: Vector3) -> void:
 	var target := row["actor"] as RigActor
 	if target == null or not is_instance_valid(target):
 		return
@@ -2231,6 +2602,12 @@ func _arrow_strikes(arec: Dictionary, proj: RangedArrowProjectile, row: Dictiona
 
 ## A fallen fighter topples, lies a moment, and is taken off the field.
 func _tick_corpse(f: Dictionary, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_corpse_q69(f, dt)
+	ValleyLife.QE("valley_combat_encounters._tick_corpse", _qt)
+
+
+func _tick_corpse_q69(f: Dictionary, dt: float) -> void:
 	var t := float(f.get("corpse_t", -1.0))
 	if t <= 0.0:
 		return
@@ -2269,12 +2646,25 @@ const _CORPSE_LEAVE_S := 2.5        # the last of it: it sinks away
 ## An enemy that is in a fight, or on its way home from one, is ticked whatever the distance to the player (spec 6.1),
 ## so a player who leaves by waystone or at a sprint still drops out of combat when the leash runs out.
 func _brain_still_busy(f: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _brain_still_busy_q69(f)
+	ValleyLife.QE("valley_combat_encounters._brain_still_busy", _qt)
+	return _qr
+
+
+func _brain_still_busy_q69(f: Dictionary) -> bool:
 	if _brain == null:
 		return false
 	return bool(f.get("aggro", false)) or String(f["state"]) in ["return", "flee", "howl", "alert", "windup", "active", "recover", "staggered"]
 
 
 func _brain_init(f: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_brain_init_q69(f)
+	ValleyLife.QE("valley_combat_encounters._brain_init", _qt)
+
+
+func _brain_init_q69(f: Dictionary) -> void:
 	if f.has("brain_ready"):
 		return
 	f["brain_ready"] = true
@@ -2303,6 +2693,12 @@ func _brain_init(f: Dictionary) -> void:
 
 ## Loads the next attack of the enemy's pattern into the fighter record (wind-up with the 0.40 s floor applied).
 func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_brain_select_attack_q69(f, forced_id)
+	ValleyLife.QE("valley_combat_encounters._brain_select_attack", _qt)
+
+
+func _brain_select_attack_q69(f: Dictionary, forced_id: String) -> void:
 	var id := String(f["id"])
 	if forced_id == "":
 		var every: Dictionary = _brain.enemy(id).get("every", {})      # a blow that comes each so-manieth time (Ser Aldric's sweep)
@@ -2335,6 +2731,12 @@ func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 ## wind-up held delay_f ticks longer after two rolls. Draws: RealmRng STREAM_MON_RESPONSE keyed by the enemy and its
 ## swing count. The answer is in f["reaction"] ({} = none).
 func _brain_react(f: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_brain_react_q69(f)
+	ValleyLife.QE("valley_combat_encounters._brain_react", _qt)
+
+
+func _brain_react_q69(f: Dictionary) -> void:
 	f["reaction"] = {}
 	var id := String(f["id"])
 	if not CombatSysData.has_enemy(id) or String(f["attack_id"]) == "buckler_bash":
@@ -2362,6 +2764,13 @@ func _brain_react(f: Dictionary) -> void:
 
 ## The attack row as the body plays it: which clip direction, which limb strikes, and what the blow carries.
 func _attack_spec(f: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _attack_spec_q69(f)
+	ValleyLife.QE("valley_combat_encounters._attack_spec", _qt)
+	return _qr
+
+
+func _attack_spec_q69(f: Dictionary) -> Dictionary:
 	var aid := String(f["attack_id"])
 	var spec := {
 		"id": aid,
@@ -2398,6 +2807,13 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 ## From how far the loaded attack is started: the weapon's own reach (capsule centre to tip) for a cut, an arm's
 ## length for the shield, a leg's length for the boot.
 func _attack_start_m(f: Dictionary) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _attack_start_m_q69(f)
+	ValleyLife.QE("valley_combat_encounters._attack_start_m", _qt)
+	return _qr
+
+
+func _attack_start_m_q69(f: Dictionary) -> float:
 	match String(f["attack_id"]):
 		"buckler_bash":
 			return 1.0
@@ -2407,6 +2823,13 @@ func _attack_start_m(f: Dictionary) -> float:
 
 
 func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _brain_begin_windup_q69(f, pool)
+	ValleyLife.QE("valley_combat_encounters._brain_begin_windup", _qt)
+	return _qr
+
+
+func _brain_begin_windup_q69(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
 	if bool(f.get("held", false)):
 		return false                                 # play review 7: its target has a card open
 	var actor := f.get("actor", null) as EncounterActor
@@ -2441,6 +2864,13 @@ const _APART_RAD := 1.15
 const _FLANK_MAX_RAD := 1.5
 
 func _bearing_push(f: Dictionary, pos: Vector3, player_pos: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _bearing_push_q69(f, pos, player_pos)
+	ValleyLife.QE("valley_combat_encounters._bearing_push", _qt)
+	return _qr
+
+
+func _bearing_push_q69(f: Dictionary, pos: Vector3, player_pos: Vector3) -> float:
 	var mine := atan2(pos.x - player_pos.x, pos.z - player_pos.z)
 	var out := 0.0
 	for o: Dictionary in _fighters:
@@ -2458,6 +2888,13 @@ func _bearing_push(f: Dictionary, pos: Vector3, player_pos: Vector3) -> float:
 
 
 func _brain_separate(f: Dictionary, pos: Vector3, others: Array[Dictionary]) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _brain_separate_q69(f, pos, others)
+	ValleyLife.QE("valley_combat_encounters._brain_separate", _qt)
+	return _qr
+
+
+func _brain_separate_q69(f: Dictionary, pos: Vector3, others: Array[Dictionary]) -> Vector3:
 	var sep := _brain.separation_m()
 	for o: Dictionary in others:
 		if o == f or not bool(o["alive"]):
@@ -2473,6 +2910,13 @@ func _brain_separate(f: Dictionary, pos: Vector3, others: Array[Dictionary]) -> 
 ## Ser Aldric is one man. The AiDirector calls this from his schedule: he stands on the yard post only while he is
 ## drilling there. A duel in progress is never interrupted. Returns true while this encounter is showing him.
 func set_duelist_present(on: bool) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = set_duelist_present_q69(on)
+	ValleyLife.QE("valley_combat_encounters.set_duelist_present", _qt)
+	return _qr
+
+
+func set_duelist_present_q69(on: bool) -> bool:
 	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
 	if f.is_empty():
 		return false
@@ -2497,6 +2941,12 @@ func set_duelist_present(on: bool) -> bool:
 
 
 func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_humanoid_fighter_q69(f, dt, rows)
+	ValleyLife.QE("valley_combat_encounters._tick_humanoid_fighter", _qt)
+
+
+func _tick_humanoid_fighter_q69(f: Dictionary, dt: float, rows: Array) -> void:
 	if _brain == null:
 		return
 	_brain_init(f)
@@ -2835,6 +3285,12 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 
 ## cloud SK magic: the river is between them and no way over it: he says so and goes home. A blow wakes him again.
 func _give_up(f: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_give_up_q69(f)
+	ValleyLife.QE("valley_combat_encounters._give_up", _qt)
+
+
+func _give_up_q69(f: Dictionary) -> void:
 	f.erase("fw_cut")
 	_release_tokens(String(f["id"]))
 	f["state"] = "return"
@@ -2850,11 +3306,24 @@ func _give_up(f: Dictionary) -> void:
 
 ## A bout done, he goes back to his post. (He stood where it had ended: before the smith's forge the key offered another bout.)
 func _after_bout(f: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _after_bout_q69(f)
+	ValleyLife.QE("valley_combat_encounters._after_bout", _qt)
+	return _qr
+
+
+func _after_bout_q69(f: Dictionary) -> String:
 	return "return" if _flat_dist(f["pos"] as Vector3, f["home_pos"] as Vector3) > 1.0 else "idle"
 
 
 ## Is the bout over without his yielding? The man he fights is down, the time is up, or the hero has gone.
 func _spar_over(f: Dictionary, rows: Array, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_spar_over_q69(f, rows, dt)
+	ValleyLife.QE("valley_combat_encounters._spar_over", _qt)
+
+
+func _spar_over_q69(f: Dictionary, rows: Array, dt: float) -> void:
 	f["spar_t"] = float(f.get("spar_t", 0.0)) + dt
 	var why := "time" if float(f["spar_t"]) >= SPAR_MAX_S else ""
 	var near := INF
@@ -2891,6 +3360,12 @@ func _spar_over(f: Dictionary, rows: Array, dt: float) -> void:
 ## The record's attack state follows the body's ActionFSM: wind-up, active and recovery last what the FSM plays
 ## (the attack row's seconds, the telegraph floor under the wind-up, hit-stop included).
 func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.TokenPool, dist: float, engaged: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_fighter_q69(f, actor, pool, dist, engaged)
+	ValleyLife.QE("valley_combat_encounters._sync_fighter", _qt)
+
+
+func _sync_fighter_q69(f: Dictionary, actor: EncounterActor, pool: CombatBrain.TokenPool, dist: float, engaged: bool) -> void:
 	var id := String(f["id"])
 	var st := String(f["state"])
 	var fs := actor.fsm.state
@@ -2947,11 +3422,24 @@ func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.Token
 
 
 func _swing_over(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_swing_over_q69(id)
+	ValleyLife.QE("valley_combat_encounters._swing_over", _qt)
+
+
+func _swing_over_q69(id: String) -> void:
 	for slot: Variant in _tokens_by_slot.keys():
 		(_tokens_by_slot[slot] as CombatBrain.TokenPool).swing_ended(id, sim_time)
 
 
 func _row_for_slot(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _row_for_slot_q69(slot)
+	ValleyLife.QE("valley_combat_encounters._row_for_slot", _qt)
+	return _qr
+
+
+func _row_for_slot_q69(slot: int) -> Dictionary:
 	for r: Dictionary in _rows:
 		if int(r["slot"]) == slot:
 			return r
@@ -2960,6 +3448,13 @@ func _row_for_slot(slot: int) -> Dictionary:
 
 ## What the record's state adds to the body's pose when no attack clip is playing (the clips are the telegraphs).
 func _fighter_overlay(f: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _fighter_overlay_q69(f)
+	ValleyLife.QE("valley_combat_encounters._fighter_overlay", _qt)
+	return _qr
+
+
+func _fighter_overlay_q69(f: Dictionary) -> Dictionary:
 	var D := PI / 180.0
 	match String(f["state"]):
 		"alert":
@@ -2976,6 +3471,13 @@ func _fighter_overlay(f: Dictionary) -> Dictionary:
 
 ## Bandit morale (spec 5.4): half the camp down, or badly hurt with nobody near.
 func _brain_morale_broken(f: Dictionary, pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _brain_morale_broken_q69(f, pos)
+	ValleyLife.QE("valley_combat_encounters._brain_morale_broken", _qt)
+	return _qr
+
+
+func _brain_morale_broken_q69(f: Dictionary, pos: Vector3) -> bool:
 	var mr: Dictionary = _brain.morale()
 	var total := 0
 	var lost := 0
@@ -2994,6 +3496,12 @@ func _brain_morale_broken(f: Dictionary, pos: Vector3) -> bool:
 
 
 func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_wolf_q69(w, dt, rows)
+	ValleyLife.QE("valley_combat_encounters._tick_wolf", _qt)
+
+
+func _tick_wolf_q69(w: Dictionary, dt: float, rows: Array) -> void:
 	if _brain == null:
 		return
 	_brain_init(w)
@@ -3248,6 +3756,13 @@ const WARY_GONE_M := 42.0        # gone off, they lie down again this far from h
 ## or when he has stood his ground a while; it keeps nearer to one who limps. It never springs. True while it has eyes for him;
 ## leaves its step (m/s) and look in the record.
 func _wary_wolf(w: Dictionary, role: String, from: Vector3, dist: float, dt: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _wary_wolf_q69(w, role, from, dist, dt)
+	ValleyLife.QE("valley_combat_encounters._wary_wolf", _qt)
+	return _qr
+
+
+func _wary_wolf_q69(w: Dictionary, role: String, from: Vector3, dist: float, dt: float) -> bool:
 	var mood := String(w.get("wary", ""))
 	var away: Vector3 = (w["pos"] as Vector3) - from
 	away.y = 0.0
@@ -3294,6 +3809,12 @@ var wary_seen := 0               # how often a pack stood up so (tests, the over
 
 
 func set_wolves_wary(on: bool, lure := 0.0) -> void:
+	var _qt := ValleyLife.QB()
+	set_wolves_wary_q69(on, lure)
+	ValleyLife.QE("valley_combat_encounters.set_wolves_wary", _qt)
+
+
+func set_wolves_wary_q69(on: bool, lure := 0.0) -> void:
 	wolf_lure = lure
 	if on == wolves_wary:
 		return
@@ -3306,6 +3827,13 @@ func set_wolves_wary(on: bool, lure := 0.0) -> void:
 
 ## The id of the wolf already running in for its lunge ("" when the ring is whole).
 func _wolf_darter(pack: Array[Dictionary]) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _wolf_darter_q69(pack)
+	ValleyLife.QE("valley_combat_encounters._wolf_darter", _qt)
+	return _qr
+
+
+func _wolf_darter_q69(pack: Array[Dictionary]) -> String:
 	for o: Dictionary in pack:
 		if bool(o["alive"]) and String(o.get("darting", "")) != "" and String(o["state"]) == "circle":
 			return String(o["id"])
@@ -3315,6 +3843,13 @@ func _wolf_darter(pack: Array[Dictionary]) -> String:
 ## Cloud X (QA audit 1 round 2 #2): the hero they downed has been dealt with (robbed, ransomed, carried off): the
 ## crag's men and the pack break off and walk home, as their leash would send them. Returns how many stood down.
 func stand_down() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = stand_down_q69()
+	ValleyLife.QE("valley_combat_encounters.stand_down", _qt)
+	return _qr
+
+
+func stand_down_q69() -> int:
 	var n := 0
 	for f: Dictionary in _fighters:
 		if String(f["kind"]) != "bandit" or not bool(f["alive"]) or not bool(f.get("aggro", false)):
@@ -3337,6 +3872,12 @@ func stand_down() -> int:
 ## The pack was driven off (Y's wolf den, ValleyPlaces): it breaks off and starts on nobody until told otherwise. A blow
 ## still wakes it.
 func set_wolves_lie_low(on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	set_wolves_lie_low_q69(on)
+	ValleyLife.QE("valley_combat_encounters.set_wolves_lie_low", _qt)
+
+
+func set_wolves_lie_low_q69(on: bool) -> void:
 	if on and not wolves_lie_low and _wolf_tokens != null:
 		_wolf_pack_break_off()
 	wolves_lie_low = on
@@ -3348,6 +3889,13 @@ var _wolf_den := Vector3.INF      # where the pack is at home; _wolf_home is whe
 ## Where the pack hunts from (ValleyPlaces, by night, when the den is strong in the history): a stretch of road, or its den
 ## again (Vector3.INF). It trots there; a pack that is fighting stays until it breaks off. True when it goes, or is there.
 func set_wolf_prowl(to: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = set_wolf_prowl_q69(to)
+	ValleyLife.QE("valley_combat_encounters.set_wolf_prowl", _qt)
+	return _qr
+
+
+func set_wolf_prowl_q69(to: Vector3) -> bool:
 	if _wolves.is_empty():
 		return false
 	if not _wolf_den.is_finite():
@@ -3373,6 +3921,12 @@ func set_wolf_prowl(to: Vector3) -> bool:
 
 
 func _wolf_pack_break_off(pack := "", every := false) -> void:
+	var _qt := ValleyLife.QB()
+	_wolf_pack_break_off_q69(pack, every)
+	ValleyLife.QE("valley_combat_encounters._wolf_pack_break_off", _qt)
+
+
+func _wolf_pack_break_off_q69(pack := "", every := false) -> void:
 	for o: Dictionary in _wolves:
 		if not bool(o["alive"]) or (not every and String(o.get("pack", "")) != pack):
 			continue
@@ -3389,6 +3943,13 @@ func _wolf_pack_break_off(pack := "", every := false) -> void:
 ## its lodge lifetime ends, so the record can outlive the node: the Variant has to be checked with
 ## is_instance_valid BEFORE any cast ("Trying to cast a freed object" otherwise, every tick).
 func _live_arrow(rec: Dictionary) -> RangedArrowProjectile:
+	var _qt := ValleyLife.QB()
+	var _qr: RangedArrowProjectile = _live_arrow_q69(rec)
+	ValleyLife.QE("valley_combat_encounters._live_arrow", _qt)
+	return _qr
+
+
+func _live_arrow_q69(rec: Dictionary) -> RangedArrowProjectile:
 	var node_v: Variant = rec.get("node", null)
 	if typeof(node_v) != TYPE_OBJECT or not is_instance_valid(node_v):
 		return null
@@ -3399,12 +3960,25 @@ func _live_arrow(rec: Dictionary) -> RangedArrowProjectile:
 
 ## The velocity a marksman's arrow leaves with to come down on `at`'s breast: he draws along it (RigActor.shot_dir), and it flies so.
 func _marksman_way(f: Dictionary, at: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _marksman_way_q69(f, at)
+	ValleyLife.QE("valley_combat_encounters._marksman_way", _qt)
+	return _qr
+
+
+func _marksman_way_q69(f: Dictionary, at: Vector3) -> Vector3:
 	var delta := at + Vector3(0.0, 1.12, 0.0) - (f["pos"] as Vector3) - Vector3(0.0, 1.38, 0.0)
 	var flight_t := clampf(Vector2(delta.x, delta.z).length() / 34.0, 0.05, 2.0)
 	return Vector3(delta.x / flight_t, (delta.y + 0.5 * RangedArrowProjectile.GRAVITY * flight_t * flight_t) / flight_t, delta.z / flight_t)
 
 
 func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_fire_marksman_arrow_q69(f, player_pos)
+	ValleyLife.QE("valley_combat_encounters._fire_marksman_arrow", _qt)
+
+
+func _fire_marksman_arrow_q69(f: Dictionary, player_pos: Vector3) -> void:
 	if _projectiles_root == null or not is_instance_valid(_projectiles_root):
 		return
 	var origin: Vector3 = (f["pos"] as Vector3) + Vector3(0.0, 1.38, 0.0)
@@ -3438,6 +4012,12 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 
 ## `near` is the nearest target row ({} when nobody is about).
 func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_stag_q69(s, dt, near)
+	ValleyLife.QE("valley_combat_encounters._tick_stag", _qt)
+
+
+func _tick_stag_q69(s: Dictionary, dt: float, near: Dictionary) -> void:
 	var pos: Vector3 = s["pos"] as Vector3
 	var player_pos: Vector3 = (near["pos"] as Vector3) if not near.is_empty() else pos + Vector3(0.0, 0.0, 4000.0)
 	var dist := _flat_dist(pos, player_pos)
@@ -3511,6 +4091,12 @@ func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 
 ## Wolves and stags are drawn by BeastDraw (game/creatures), one draw call a species.
 func _sync_wildlife_multimeshes(dt: float = 0.0) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_wildlife_multimeshes_q69(dt)
+	ValleyLife.QE("valley_combat_encounters._sync_wildlife_multimeshes", _qt)
+
+
+func _sync_wildlife_multimeshes_q69(dt: float = 0.0) -> void:
 	if not visuals_built or _beast_root == null or not is_instance_valid(_beast_root):
 		return
 	_beast_root.sync("wolf", _wolves, dt)
@@ -3522,6 +4108,13 @@ func _sync_wildlife_multimeshes(dt: float = 0.0) -> void:
 # ==============================================================================
 
 func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist: float = 3.2) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_nearest_interactable_q69(player_pos, player_fwd, max_dist)
+	ValleyLife.QE("valley_combat_encounters.get_nearest_interactable", _qt)
+	return _qr
+
+
+func get_nearest_interactable_q69(player_pos: Vector3, player_fwd: Vector3, max_dist: float = 3.2) -> Dictionary:
 	var best: Dictionary = {}
 	var best_score := 9999.0
 	var fwd := Vector3(player_fwd.x, 0.0, player_fwd.z)
@@ -3583,6 +4176,13 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 
 
 func interact_with(interactable_id: String, loadout: WeaponLoadoutController, target_slot: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = interact_with_q69(interactable_id, loadout, target_slot)
+	ValleyLife.QE("valley_combat_encounters.interact_with", _qt)
+	return _qr
+
+
+func interact_with_q69(interactable_id: String, loadout: WeaponLoadoutController, target_slot: int = -1) -> Dictionary:
 	if interactable_id == "duelist_ser_aldric":
 		return start_sparring_duel()
 	if interactable_id == "armory_weapon_rack":
@@ -3594,6 +4194,13 @@ func interact_with(interactable_id: String, loadout: WeaponLoadoutController, ta
 
 
 func start_sparring_duel() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = start_sparring_duel_q69()
+	ValleyLife.QE("valley_combat_encounters.start_sparring_duel", _qt)
+	return _qr
+
+
+func start_sparring_duel_q69() -> Dictionary:
 	var duelist: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
 	if duelist.is_empty():
 		return {"ok": false, "error": "duelist_missing"}
@@ -3628,11 +4235,25 @@ func start_sparring_duel() -> Dictionary:
 
 ## The rack in the smithy is the smith's, and what hangs on it is for sale (ItemTrade "smith"): the scene opens his boards.
 func interact_armory_rack(_loadout: WeaponLoadoutController = null, _target_slot: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = interact_armory_rack_q69(_loadout, _target_slot)
+	ValleyLife.QE("valley_combat_encounters.interact_armory_rack", _qt)
+	return _qr
+
+
+func interact_armory_rack_q69(_loadout: WeaponLoadoutController = null, _target_slot: int = -1) -> Dictionary:
 	return {"ok": true, "kind": "armory_rack", "keeper": "smith", "notice": ""}
 
 
 ## The loot record `drop_id`, while there is still something to find on it ({} otherwise).
 func loot_record(drop_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = loot_record_q69(drop_id)
+	ValleyLife.QE("valley_combat_encounters.loot_record", _qt)
+	return _qr
+
+
+func loot_record_q69(drop_id: String) -> Dictionary:
 	for d: Dictionary in _loot_drops:
 		if String(d["id"]) == drop_id and not bool(d.get("picked_up", false)):
 			return d
@@ -3642,6 +4263,13 @@ func loot_record(drop_id: String) -> Dictionary:
 ## Marks a body as gone through (its things are the player's now, or it was empty): the bundle beside it goes.
 ## The things themselves are LootBody's and the ledger's.
 func pickup_loot_drop(drop_id: String, _loadout: WeaponLoadoutController = null, _target_slot: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pickup_loot_drop_q69(drop_id, _loadout, _target_slot)
+	ValleyLife.QE("valley_combat_encounters.pickup_loot_drop", _qt)
+	return _qr
+
+
+func pickup_loot_drop_q69(drop_id: String, _loadout: WeaponLoadoutController = null, _target_slot: int = -1) -> Dictionary:
 	var d := loot_record(drop_id)
 	if d.is_empty():
 		return {"ok": false, "error": "loot_not_found:%s" % drop_id}
@@ -3654,6 +4282,13 @@ func pickup_loot_drop(drop_id: String, _loadout: WeaponLoadoutController = null,
 
 
 func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _spawn_loot_drop_q69(bandit)
+	ValleyLife.QE("valley_combat_encounters._spawn_loot_drop", _qt)
+	return _qr
+
+
+func _spawn_loot_drop_q69(bandit: Dictionary) -> Dictionary:
 	_drop_seq += 1
 	# He leaves what he fought with (owner, 2026-12-21: loot that makes sense), and what his pack held.
 	var arch := String(bandit.get("archetype", "arming_sword"))
@@ -3708,6 +4343,13 @@ func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
 
 ## True while an enemy is fighting `slot` (any slot when -1).
 func is_player_in_combat(slot: int = -1) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_player_in_combat_q69(slot)
+	ValleyLife.QE("valley_combat_encounters.is_player_in_combat", _qt)
+	return _qr
+
+
+func is_player_in_combat_q69(slot: int = -1) -> bool:
 	for f: Dictionary in _fighters:
 		if not bool(f["alive"]):
 			continue
@@ -3723,6 +4365,13 @@ func is_player_in_combat(slot: int = -1) -> bool:
 
 ## A bout with a sparring partner is on.
 func bout_on() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = bout_on_q69()
+	ValleyLife.QE("valley_combat_encounters.bout_on", _qt)
+	return _qr
+
+
+func bout_on_q69() -> bool:
 	for f: Dictionary in _fighters:
 		if bool(f.get("spar_active", false)):
 			return true
@@ -3730,12 +4379,26 @@ func bout_on() -> bool:
 
 
 func get_active_combat_target() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_active_combat_target_q69()
+	ValleyLife.QE("valley_combat_encounters.get_active_combat_target", _qt)
+	return _qr
+
+
+func get_active_combat_target_q69() -> Dictionary:
 	if not _last_hit_target_id.is_empty() and _targets_by_id.has(_last_hit_target_id):
 		return get_target_status(_last_hit_target_id)
 	return {}
 
 
 func get_target_status(target_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_target_status_q69(target_id)
+	ValleyLife.QE("valley_combat_encounters.get_target_status", _qt)
+	return _qr
+
+
+func get_target_status_q69(target_id: String) -> Dictionary:
 	if not _targets_by_id.has(target_id):
 		return {}
 	var t: Dictionary = _targets_by_id[target_id] as Dictionary
@@ -3761,6 +4424,13 @@ func get_target_status(target_id: String) -> Dictionary:
 
 
 func list_loot_drops() -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = list_loot_drops_q69()
+	ValleyLife.QE("valley_combat_encounters.list_loot_drops", _qt)
+	return _qr
+
+
+func list_loot_drops_q69() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for d: Dictionary in _loot_drops:
 		out.append({
@@ -3775,10 +4445,24 @@ func list_loot_drops() -> Array[Dictionary]:
 
 
 func get_armory_rack_position() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = get_armory_rack_position_q69()
+	ValleyLife.QE("valley_combat_encounters.get_armory_rack_position", _qt)
+	return _qr
+
+
+func get_armory_rack_position_q69() -> Vector3:
 	return _armory_rack_pos
 
 
 func get_encounter_summary() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_encounter_summary_q69()
+	ValleyLife.QE("valley_combat_encounters.get_encounter_summary", _qt)
+	return _qr
+
+
+func get_encounter_summary_q69() -> Dictionary:
 	var bandit_count := 0
 	var duelist_count := 0
 	var soldier_count := 0
@@ -3804,6 +4488,13 @@ func get_encounter_summary() -> Dictionary:
 
 
 func get_draw_call_estimate() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = get_draw_call_estimate_q69()
+	ValleyLife.QE("valley_combat_encounters.get_draw_call_estimate", _qt)
+	return _qr
+
+
+func get_draw_call_estimate_q69() -> int:
 	var total := 0
 	var stack: Array[Node] = [self]
 	while not stack.is_empty():
@@ -3825,6 +4516,13 @@ func get_draw_call_estimate() -> int:
 
 ## Deterministic SHA-256 digest capturing every encounter entity's quantized position, HP, state & loot.
 func get_state_digest() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = get_state_digest_q69()
+	ValleyLife.QE("valley_combat_encounters.get_state_digest", _qt)
+	return _qr
+
+
+func get_state_digest_q69() -> String:
 	var parts: PackedStringArray = [
 		"seed=%d|hit_seq=%d|parry_seq=%d|drop_seq=%d|spar=%d" % [
 			world_seed, _hit_seq, _parry_seq, _drop_seq, _spar_victories,
@@ -3847,6 +4545,13 @@ func get_state_digest() -> String:
 # ==============================================================================
 
 func _all_targets() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _all_targets_q69()
+	ValleyLife.QE("valley_combat_encounters._all_targets", _qt)
+	return _qr
+
+
+func _all_targets_q69() -> Array:
 	var out: Array = []
 	for d: Dictionary in _dummies:
 		out.append(d)
@@ -3862,6 +4567,12 @@ func _all_targets() -> Array:
 ## The camp wakes: every bandit takes an ALERT beat (0.6 to 1.2 s, turn and call out) before anyone may attack. The
 ## one who saw the player starts at once, the others 0.2 to 0.8 s later (spec 5.2).
 func _alert_bandit_camp(spotter_id: String = "") -> void:
+	var _qt := ValleyLife.QB()
+	_alert_bandit_camp_q69(spotter_id)
+	ValleyLife.QE("valley_combat_encounters._alert_bandit_camp", _qt)
+
+
+func _alert_bandit_camp_q69(spotter_id: String = "") -> void:
 	var n := 0
 	for f: Dictionary in _fighters:
 		if String(f["kind"]) != "bandit" or not bool(f["alive"]):
@@ -3889,6 +4600,13 @@ var _wolf_hunger := 0.0
 
 
 func wolf_hunger() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = wolf_hunger_q69()
+	ValleyLife.QE("valley_combat_encounters.wolf_hunger", _qt)
+	return _qr
+
+
+func wolf_hunger_q69() -> float:
 	if _wolf_hunger <= 0.0 and is_inside_tree():
 		_wolf_hunger = 1.0 + 0.2 * float(maxi(0, int(TownWorld.levels(preload("res://core/journey_knobs.gd").of_node(self))["wild"]) - 1))
 		for w: Dictionary in _wolves:
@@ -3900,6 +4618,12 @@ func wolf_hunger() -> float:
 
 
 func _alert_wolf_pack(spotter_id: String = "") -> void:
+	var _qt := ValleyLife.QB()
+	_alert_wolf_pack_q69(spotter_id)
+	ValleyLife.QE("valley_combat_encounters._alert_wolf_pack", _qt)
+
+
+func _alert_wolf_pack_q69(spotter_id: String = "") -> void:
 	var n := 0
 	wolf_hunger()
 	var pack := String((_targets_by_id.get(spotter_id, {}) as Dictionary).get("pack", ""))
@@ -3924,10 +4648,24 @@ func _alert_wolf_pack(spotter_id: String = "") -> void:
 
 
 static func _flat_dist(a: Vector3, b: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _flat_dist_q69(a, b)
+	ValleyLife.QE("valley_combat_encounters._flat_dist", _qt)
+	return _qr
+
+
+static func _flat_dist_q69(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 static func _facing_bonus(from_p: Vector3, to_p: Vector3, fwd: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _facing_bonus_q69(from_p, to_p, fwd)
+	ValleyLife.QE("valley_combat_encounters._facing_bonus", _qt)
+	return _qr
+
+
+static func _facing_bonus_q69(from_p: Vector3, to_p: Vector3, fwd: Vector3) -> float:
 	var d := Vector3(to_p.x - from_p.x, 0.0, to_p.z - from_p.z)
 	if d.length_squared() < 1e-5:
 		return 0.5
@@ -3935,11 +4673,25 @@ static func _facing_bonus(from_p: Vector3, to_p: Vector3, fwd: Vector3) -> float
 
 
 static func _lerp_angle_step(cur: float, tgt: float, max_step: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _lerp_angle_step_q69(cur, tgt, max_step)
+	ValleyLife.QE("valley_combat_encounters._lerp_angle_step", _qt)
+	return _qr
+
+
+static func _lerp_angle_step_q69(cur: float, tgt: float, max_step: float) -> float:
 	var diff := wrapf(tgt - cur, -PI, PI)
 	return cur + clampf(diff, -max_step, max_step)
 
 
 static func _pretty_name(tok: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _pretty_name_q69(tok)
+	ValleyLife.QE("valley_combat_encounters._pretty_name", _qt)
+	return _qr
+
+
+static func _pretty_name_q69(tok: String) -> String:
 	var words := tok.replace("_", " ").split(" ", false)
 	var out: PackedStringArray = []
 	for w: String in words:
@@ -3952,6 +4704,12 @@ static func _pretty_name(tok: String) -> String:
 # ==============================================================================
 
 static func _add_loft_rings(st: SurfaceTool, rings: Array, cap_start: bool = true, cap_end: bool = true) -> void:
+	var _qt := ValleyLife.QB()
+	_add_loft_rings_q69(st, rings, cap_start, cap_end)
+	ValleyLife.QE("valley_combat_encounters._add_loft_rings", _qt)
+
+
+static func _add_loft_rings_q69(st: SurfaceTool, rings: Array, cap_start: bool = true, cap_end: bool = true) -> void:
 	var rcount := rings.size()
 	if rcount < 2:
 		return
@@ -4006,6 +4764,13 @@ static func _add_loft_rings(st: SurfaceTool, rings: Array, cap_start: bool = tru
 
 
 static func _make_ring(center: Vector3, ax: Vector3, ay: Vector3, rx: float, ry: float, segs: int, col: Color) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _make_ring_q69(center, ax, ay, rx, ry, segs, col)
+	ValleyLife.QE("valley_combat_encounters._make_ring", _qt)
+	return _qr
+
+
+static func _make_ring_q69(center: Vector3, ax: Vector3, ay: Vector3, rx: float, ry: float, segs: int, col: Color) -> Array:
 	var out: Array = []
 	for i in segs:
 		var a := (float(i) / float(segs)) * TAU
@@ -4014,6 +4779,12 @@ static func _make_ring(center: Vector3, ax: Vector3, ay: Vector3, rx: float, ry:
 
 
 static func _add_tube(st: SurfaceTool, p0: Vector3, p1: Vector3, r0: float, r1: float, segs: int, c0: Color, c1: Color) -> void:
+	var _qt := ValleyLife.QB()
+	_add_tube_q69(st, p0, p1, r0, r1, segs, c0, c1)
+	ValleyLife.QE("valley_combat_encounters._add_tube", _qt)
+
+
+static func _add_tube_q69(st: SurfaceTool, p0: Vector3, p1: Vector3, r0: float, r1: float, segs: int, c0: Color, c1: Color) -> void:
 	var d := p1 - p0
 	if d.length_squared() < 1e-8:
 		return
@@ -4029,6 +4800,12 @@ static func _add_tube(st: SurfaceTool, p0: Vector3, p1: Vector3, r0: float, r1: 
 
 
 static func _commit_surface(mesh: ArrayMesh, st: SurfaceTool, mat: Material, surf_name: String) -> void:
+	var _qt := ValleyLife.QB()
+	_commit_surface_q69(mesh, st, mat, surf_name)
+	ValleyLife.QE("valley_combat_encounters._commit_surface", _qt)
+
+
+static func _commit_surface_q69(mesh: ArrayMesh, st: SurfaceTool, mat: Material, surf_name: String) -> void:
 	st.generate_normals()
 	st.index()
 	var idx := mesh.get_surface_count()
@@ -4040,6 +4817,13 @@ static func _commit_surface(mesh: ArrayMesh, st: SurfaceTool, mat: Material, sur
 
 ## Builds one of the 3 smooth-profile Armor Test Dummies (`wood` | `mail` | `plate`).
 static func _build_armor_dummy_mesh(armor_type: String) -> ArrayMesh:
+	var _qt := ValleyLife.QB()
+	var _qr: ArrayMesh = _build_armor_dummy_mesh_q69(armor_type)
+	ValleyLife.QE("valley_combat_encounters._build_armor_dummy_mesh", _qt)
+	return _qr
+
+
+static func _build_armor_dummy_mesh_q69(armor_type: String) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var st_wood := SurfaceTool.new()
 	st_wood.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -4106,6 +4890,13 @@ static func _build_armor_dummy_mesh(armor_type: String) -> ArrayMesh:
 
 ## Builds the Training Yard Smithy Armory Weapon Rack (3 surfaces -> 3 draw calls!).
 static func _build_armory_rack_mesh() -> ArrayMesh:
+	var _qt := ValleyLife.QB()
+	var _qr: ArrayMesh = _build_armory_rack_mesh_q69()
+	ValleyLife.QE("valley_combat_encounters._build_armory_rack_mesh", _qt)
+	return _qr
+
+
+static func _build_armory_rack_mesh_q69() -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var st_wood := SurfaceTool.new()
 	st_wood.begin(Mesh.PRIMITIVE_TRIANGLES)

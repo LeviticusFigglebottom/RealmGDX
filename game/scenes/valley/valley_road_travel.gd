@@ -63,6 +63,13 @@ var rebuild_trips := false
 
 
 static func live_cfg() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = live_cfg_q87()
+	ValleyLife.QE("valley_road_travel.live_cfg", _qt)
+	return _qr
+
+
+static func live_cfg_q87() -> Dictionary:
 	if _cfg.is_empty():
 		var raw: Variant = DataRoot.load_json(DATA_PATH)
 		_cfg = (raw as Dictionary) if raw is Dictionary else {"words": {}}
@@ -70,20 +77,48 @@ static func live_cfg() -> Dictionary:
 
 
 static func cfg(section: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cfg_q87(section)
+	ValleyLife.QE("valley_road_travel.cfg", _qt)
+	return _qr
+
+
+static func cfg_q87(section: String) -> Dictionary:
 	return (live_cfg().get(section, {}) as Dictionary)
 
 
 static func word(key: String, args: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q87(key, args)
+	ValleyLife.QE("valley_road_travel.word", _qt)
+	return _qr
+
+
+static func word_q87(key: String, args: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((live_cfg().get("words", {}) as Dictionary).get(key, key)), args)
 
 
 static func find(p_host: Node) -> ValleyRoadTravel:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyRoadTravel = find_q87(p_host)
+	ValleyLife.QE("valley_road_travel.find", _qt)
+	return _qr
+
+
+static func find_q87(p_host: Node) -> ValleyRoadTravel:
 	var n := p_host.get_node_or_null(NODE_NAME) if p_host != null else null
 	return n as ValleyRoadTravel
 
 
 ## The node under `p_host` (a LivingValley), created on first use.
 static func of(p_host: Node) -> ValleyRoadTravel:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyRoadTravel = of_q87(p_host)
+	ValleyLife.QE("valley_road_travel.of", _qt)
+	return _qr
+
+
+static func of_q87(p_host: Node) -> ValleyRoadTravel:
 	var n := find(p_host)
 	if n != null:
 		return n
@@ -97,6 +132,13 @@ static func of(p_host: Node) -> ValleyRoadTravel:
 
 ## Why nobody can travel to another town now, in the world's words ("" when the roads are open).
 func roads_shut() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = roads_shut_q87()
+	ValleyLife.QE("valley_road_travel.roads_shut", _qt)
+	return _qr
+
+
+func roads_shut_q87() -> String:
 	var w := _world()
 	return word("roads_shut") if w != null and w.region == null and not rebuild_trips else ""
 
@@ -104,6 +146,13 @@ func roads_shut() -> String:
 ## A trip asked for by the settlement's id (the map, the ledger's atlas): the same road as the waystone's. Deferred, as
 ## perform_trip is: the button that asked is still up.
 func trip_to(slot: int, sid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = trip_to_q87(slot, sid)
+	ValleyLife.QE("valley_road_travel.trip_to", _qt)
+	return _qr
+
+
+func trip_to_q87(slot: int, sid: int) -> Dictionary:
 	var shut := roads_shut()
 	if shut != "":
 		return {"ok": false, "error": shut}
@@ -121,6 +170,12 @@ func trip_to(slot: int, sid: int) -> Dictionary:
 
 ## The session's own pages (the ledger's atlas) ask the walked world about the roads through these.
 func _hook_session() -> void:
+	var _qt := ValleyLife.QB()
+	_hook_session_q87()
+	ValleyLife.QE("valley_road_travel._hook_session", _qt)
+
+
+func _hook_session_q87() -> void:
 	var s := _session()
 	if s != null:
 		s.road_gate = roads_shut
@@ -128,10 +183,23 @@ func _hook_session() -> void:
 
 
 static func is_trip_choice(choice_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_trip_choice_q87(choice_id)
+	ValleyLife.QE("valley_road_travel.is_trip_choice", _qt)
+	return _qr
+
+
+static func is_trip_choice_q87(choice_id: String) -> bool:
 	return choice_id.begins_with(TRIP_PREFIX)
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q87()
+	ValleyLife.QE("valley_road_travel._exit_tree", _qt)
+
+
+func _exit_tree_q87() -> void:
 	for sk: Variant in pending.keys():
 		_clear_party(int(sk))
 	if _card != null and is_instance_valid(_card):
@@ -141,35 +209,84 @@ func _exit_tree() -> void:
 # ------------------------------------------------------------------ host helpers
 
 func _session() -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q87()
+	ValleyLife.QE("valley_road_travel._session", _qt)
+	return _qr
+
+
+func _session_q87() -> ValleySession:
 	var s: Variant = host.get(&"session") if host != null and is_instance_valid(host) else null
 	return s as ValleySession if s is ValleySession else null
 
 
 func _world() -> ValleyWorld:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyWorld = _world_q87()
+	ValleyLife.QE("valley_road_travel._world", _qt)
+	return _qr
+
+
+func _world_q87() -> ValleyWorld:
 	var w: Variant = host.get(&"world") if host != null else null
 	return w as ValleyWorld if w is ValleyWorld and is_instance_valid(w) else null
 
 
 func local_slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = local_slot_q87()
+	ValleyLife.QE("valley_road_travel.local_slot", _qt)
+	return _qr
+
+
+func local_slot_q87() -> int:
 	return int(host.get(&"local_slot")) if host != null else 0
 
 
 func _player_pos() -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = _player_pos_q87()
+	ValleyLife.QE("valley_road_travel._player_pos", _qt)
+	return _qr
+
+
+func _player_pos_q87() -> Variant:
 	var a: Variant = host.get(&"player_actor") if host != null else null
 	return (a as Node3D).global_position if a is Node3D and is_instance_valid(a) else null
 
 
 func _enc() -> ValleyCombatEncounters:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyCombatEncounters = _enc_q87()
+	ValleyLife.QE("valley_road_travel._enc", _qt)
+	return _qr
+
+
+func _enc_q87() -> ValleyCombatEncounters:
 	var e: Variant = host.get(&"combat_encounters") if host != null else null
 	return e as ValleyCombatEncounters if e is ValleyCombatEncounters and is_instance_valid(e) else null
 
 
 func _here(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _here_q87(slot)
+	ValleyLife.QE("valley_road_travel._here", _qt)
+	return _qr
+
+
+func _here_q87(slot: int) -> int:
 	var s := _session()
 	return int(s.slot_locations.get(slot, s.active_settlement_id)) if s != null else 0
 
 
 func purse_of(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = purse_of_q87(slot)
+	ValleyLife.QE("valley_road_travel.purse_of", _qt)
+	return _qr
+
+
+func purse_of_q87(slot: int) -> int:
 	var s := _session()
 	if s == null or s.surfaces == null or not s.surfaces.has_player(slot):
 		return 0
@@ -179,6 +296,13 @@ func purse_of(slot: int) -> int:
 
 
 func _purse_move(slot: int, delta: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _purse_move_q87(slot, delta)
+	ValleyLife.QE("valley_road_travel._purse_move", _qt)
+	return _qr
+
+
+func _purse_move_q87(slot: int, delta: int) -> bool:
 	var s := _session()
 	if s == null or s.surfaces == null or not s.surfaces.has_player(slot):
 		return false
@@ -191,6 +315,13 @@ func _purse_move(slot: int, delta: int) -> bool:
 
 
 func _pay(slot: int, to: StringName, amount: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _pay_q87(slot, to, amount)
+	ValleyLife.QE("valley_road_travel._pay", _qt)
+	return _qr
+
+
+func _pay_q87(slot: int, to: StringName, amount: int) -> bool:
 	var s := _session()
 	if amount <= 0:
 		return true
@@ -206,6 +337,12 @@ func _pay(slot: int, to: StringName, amount: int) -> bool:
 
 
 func _wound(slot: int, hp: int) -> void:
+	var _qt := ValleyLife.QB()
+	_wound_q87(slot, hp)
+	ValleyLife.QE("valley_road_travel._wound", _qt)
+
+
+func _wound_q87(slot: int, hp: int) -> void:
 	var s := _session()
 	if s == null or hp <= 0 or not s.surfaces.has_player(slot):
 		return
@@ -214,6 +351,13 @@ func _wound(slot: int, hp: int) -> void:
 
 
 func _fine(slot: int, jurisdiction: String, amount: int, reason: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _fine_q87(slot, jurisdiction, amount, reason)
+	ValleyLife.QE("valley_road_travel._fine", _qt)
+	return _qr
+
+
+func _fine_q87(slot: int, jurisdiction: String, amount: int, reason: String) -> bool:
 	var s := _session()
 	if s == null or amount <= 0 or not s.surfaces.has_player(slot):
 		return false
@@ -223,6 +367,12 @@ func _fine(slot: int, jurisdiction: String, amount: int, reason: String) -> bool
 
 
 func _journal(slot: int, title: String, body: String) -> void:
+	var _qt := ValleyLife.QB()
+	_journal_q87(slot, title, body)
+	ValleyLife.QE("valley_road_travel._journal", _qt)
+
+
+func _journal_q87(slot: int, title: String, body: String) -> void:
 	var s := _session()
 	if s == null or not s.surfaces.has_player(slot):
 		return
@@ -231,12 +381,25 @@ func _journal(slot: int, title: String, body: String) -> void:
 
 
 func _toast(line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q87(line)
+	ValleyLife.QE("valley_road_travel._toast", _qt)
+
+
+func _toast_q87(line: String) -> void:
 	var h: Variant = host.get(&"hud") if host != null else null
 	if line != "" and h != null and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
 		(h as Object).call(&"show_toast", line)
 
 
 func _faction_deed(slot: int, deed: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _faction_deed_q87(slot, deed)
+	ValleyLife.QE("valley_road_travel._faction_deed", _qt)
+	return _qr
+
+
+func _faction_deed_q87(slot: int, deed: String) -> Dictionary:
 	var eco := ValleyEconomyBinding.of(host)
 	return eco.caravans._faction_deed(slot, deed) if eco != null and eco.caravans != null else {}
 
@@ -244,6 +407,12 @@ func _faction_deed(slot: int, deed: String) -> Dictionary:
 # ------------------------------------------------------------------ frame
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q87(dt)
+	ValleyLife.QE("valley_road_travel._process", _qt)
+
+
+func _process_q87(dt: float) -> void:
 	_accum += dt
 	if _accum < TICK_S:
 		return
@@ -253,6 +422,12 @@ func _process(dt: float) -> void:
 
 ## The 0.25 s step: places on the current ground, the road's fights, loans gone to default.
 func tick() -> void:
+	var _qt := ValleyLife.QB()
+	tick_q87()
+	ValleyLife.QE("valley_road_travel.tick", _qt)
+
+
+func tick_q87() -> void:
 	if host == null or not bool(host.get(&"_ready_done")):
 		return
 	_hook_session()
@@ -264,6 +439,13 @@ func tick() -> void:
 
 
 func ensure_places() -> ValleyTravelPlaces:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyTravelPlaces = ensure_places_q87()
+	ValleyLife.QE("valley_road_travel.ensure_places", _qt)
+	return _qr
+
+
+func ensure_places_q87() -> ValleyTravelPlaces:
 	var w := _world()
 	if w == null or w.landscape == null or not ThemeTown.runs("road_travel"):      # B5: the default town's counting house and ferry
 		return null
@@ -277,6 +459,13 @@ func ensure_places() -> ValleyTravelPlaces:
 
 ## InteractPick candidates: the counting house, the ferry landing, and the slot's party on the road.
 func interact_candidates(pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q87(pos)
+	ValleyLife.QE("valley_road_travel.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q87(pos: Vector3) -> Array:
 	var out: Array = []
 	var tp := ensure_places()
 	if tp != null:
@@ -303,6 +492,13 @@ func interact_candidates(pos: Vector3) -> Array:
 
 ## Uses a candidate from interact_candidates. True when a card opened.
 func interact(t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = interact_q87(t)
+	ValleyLife.QE("valley_road_travel.interact", _qt)
+	return _qr
+
+
+func interact_q87(t: Dictionary) -> bool:
 	var slot := local_slot()
 	match String(t.get("ref", "")):
 		"counting_house":
@@ -326,6 +522,13 @@ const POST_PROP := "waystone_wayfarer"
 ## The road post of the country's town `idx`: {idx, pos (its foot), use (where it is read from), yaw}; {} for Belorgard
 ## (its wayfarers' waystone is the post) and with the country off.
 func town_post(idx: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = town_post_q87(idx)
+	ValleyLife.QE("valley_road_travel.town_post", _qt)
+	return _qr
+
+
+func town_post_q87(idx: int) -> Dictionary:
 	var w := _world()
 	if w == null or w.region == null or idx < 0 or idx == w.built_hamlet_idx or not w.hamlet_in_country(idx):
 		return {}
@@ -342,12 +545,25 @@ func town_post(idx: int) -> Dictionary:
 
 
 func _post_near(pos: Vector3) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _post_near_q87(pos)
+	ValleyLife.QE("valley_road_travel._post_near", _qt)
+	return _qr
+
+
+func _post_near_q87(pos: Vector3) -> int:
 	var w := _world()
 	return w.hamlet_index_at(pos) if w != null and w.region != null else -1
 
 
 ## The stone itself, drawn only near the player (the same stone as Belorgard's wayfarers' waystone).
 func _tick_posts() -> void:
+	var _qt := ValleyLife.QB()
+	_tick_posts_q87()
+	ValleyLife.QE("valley_road_travel._tick_posts", _qt)
+
+
+func _tick_posts_q87() -> void:
 	var w := _world()
 	if w != _posts_world:
 		for n: Variant in _post_nodes.values():
@@ -377,6 +593,13 @@ func _tick_posts() -> void:
 
 
 func open_post(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_post_q87(slot)
+	ValleyLife.QE("valley_road_travel.open_post", _qt)
+	return _qr
+
+
+func open_post_q87(slot: int) -> Dictionary:
 	var c := waystone_card(slot)
 	var choices: Array[Dictionary] = []
 	choices.append_array(c["choices"])
@@ -390,6 +613,13 @@ func open_post(slot: int) -> Dictionary:
 # ------------------------------------------------------------------ the card
 
 func _present(kind: String, slot: int, spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _present_q87(kind, slot, spec)
+	ValleyLife.QE("valley_road_travel._present", _qt)
+	return _qr
+
+
+func _present_q87(kind: String, slot: int, spec: Dictionary) -> Dictionary:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "RoadTravelCard"
@@ -408,21 +638,46 @@ func _present(kind: String, slot: int, spec: Dictionary) -> Dictionary:
 
 
 func is_card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_card_open_q87()
+	ValleyLife.QE("valley_road_travel.is_card_open", _qt)
+	return _qr
+
+
+func is_card_open_q87() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
 func close_card() -> void:
+	var _qt := ValleyLife.QB()
+	close_card_q87()
+	ValleyLife.QE("valley_road_travel.close_card", _qt)
+
+
+func close_card_q87() -> void:
 	if is_card_open():
 		_card.dismiss()
 
 
 func _on_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_dismissed_q87()
+	ValleyLife.QE("valley_road_travel._on_dismissed", _qt)
+
+
+func _on_dismissed_q87() -> void:
 	_card_kind = ""
 	if host != null and is_instance_valid(host) and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
 
 func _on_choice(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q87(choice_id)
+	ValleyLife.QE("valley_road_travel._on_choice", _qt)
+
+
+func _on_choice_q87(choice_id: String) -> void:
 	var slot := _card_slot
 	match _card_kind:
 		"bank":
@@ -451,6 +706,13 @@ func _on_choice(choice_id: String) -> void:
 
 ## The places a trip can go from here, as {idx, settlement_id, name, plan}.
 func destinations(slot: int) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = destinations_q87(slot)
+	ValleyLife.QE("valley_road_travel.destinations", _qt)
+	return _qr
+
+
+func destinations_q87(slot: int) -> Array[Dictionary]:
 	var s := _session()
 	var out: Array[Dictionary] = []
 	if s == null or s.valley_map == null:
@@ -478,6 +740,13 @@ func destinations(slot: int) -> Array[Dictionary]:
 
 ## The wayfarers' waystone's travel lines for the slot: {facts, choices} (ValleyPillarHub merges them in).
 func waystone_card(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = waystone_card_q87(slot)
+	ValleyLife.QE("valley_road_travel.waystone_card", _qt)
+	return _qr
+
+
+func waystone_card_q87(slot: int) -> Dictionary:
 	var facts: Array[Dictionary] = []
 	var choices: Array[Dictionary] = []
 	var shut := roads_shut()
@@ -516,6 +785,13 @@ const GUIDE_SUFFIX := "_guide"
 
 ## Why the way is longer than it was: " The road is deep in mud: 7 hours, where 5.5 would do in dry weather."
 static func slow_words(s: Object, way: Dictionary, hours: float, dry: float, rider: StringName) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = slow_words_q87(s, way, hours, dry, rider)
+	ValleyLife.QE("valley_road_travel.slow_words", _qt)
+	return _qr
+
+
+static func slow_words_q87(s: Object, way: Dictionary, hours: float, dry: float, rider: StringName) -> String:
 	var out := ""
 	if int(way["round"]) != 0:
 		out += word("way_round", {"by": String(s.call(&"settlement_name", int(way["round"])))})
@@ -531,6 +807,13 @@ static func slow_words(s: Object, way: Dictionary, hours: float, dry: float, rid
 
 ## What the map says of the way to `sid` now: {shut: why nobody goes ("" when they do), slow: why it is long}.
 func way_said(slot: int, sid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = way_said_q87(slot, sid)
+	ValleyLife.QE("valley_road_travel.way_said", _qt)
+	return _qr
+
+
+func way_said_q87(slot: int, sid: int) -> Dictionary:
 	var s := _session()
 	if s == null:
 		return {}
@@ -540,6 +823,13 @@ func way_said(slot: int, sid: int) -> Dictionary:
 
 ## The two lines of a town behind a shut pass: the way that is shut, with the reason, and the guide's offer.
 func _shut_choices(slot: int, d: Dictionary, busy: bool) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = _shut_choices_q87(slot, d, busy)
+	ValleyLife.QE("valley_road_travel._shut_choices", _qt)
+	return _qr
+
+
+func _shut_choices_q87(slot: int, d: Dictionary, busy: bool) -> Array[Dictionary]:
 	var g: Dictionary = (d["plan"] as Dictionary).get("guide", {})
 	var out: Array[Dictionary] = [{"id": TRIP_PREFIX + str(int(d["idx"])), "text": word("trip_shut_offer", {"to": String(d["name"])}),
 		"hint": String((d["plan"] as Dictionary).get("why", "")), "enabled": false}]
@@ -555,21 +845,49 @@ func _shut_choices(slot: int, d: Dictionary, busy: bool) -> Array[Dictionary]:
 
 
 static func _pass_num(key: String, d: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _pass_num_q87(key, d)
+	ValleyLife.QE("valley_road_travel._pass_num", _qt)
+	return _qr
+
+
+static func _pass_num_q87(key: String, d: float) -> float:
 	return float((WeatherActs.rules().get("pass", {}) as Dictionary).get(key, d))
 
 
 static func guide_price(plan: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = guide_price_q87(plan)
+	ValleyLife.QE("valley_road_travel.guide_price", _qt)
+	return _qr
+
+
+static func guide_price_q87(plan: Dictionary) -> int:
 	return roundi(_pass_num("guide_cp", 40.0) + _pass_num("guide_cp_per_km", 2.0) * float(plan.get("distance_km", 0.0)))
 
 
 ## Whether the guide loses the way in the drifts on the trip begun at `tick` (hours more and a chilled traveller).
 static func guide_loses(world_seed: int, slot: int, tick: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = guide_loses_q87(world_seed, slot, tick)
+	ValleyLife.QE("valley_road_travel.guide_loses", _qt)
+	return _qr
+
+
+static func guide_loses_q87(world_seed: int, slot: int, tick: int) -> bool:
 	return RealmRng.draw_f01(world_seed, STREAM_KEY_ROAD ^ slot, RealmRng.STREAM_TRV_WEATHER, tick, 7) < _pass_num("guide_lost", 0.15)
 
 
 ## What the post says of the greatest place of these parts (the wide country; "" elsewhere): the city and its quarter, or that there is
 ## none and which place comes nearest to one, carved by whoever rules here (TownWorld.facts' `rule`).
 func great_place(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = great_place_q87(slot)
+	ValleyLife.QE("valley_road_travel.great_place", _qt)
+	return _qr
+
+
+func great_place_q87(slot: int) -> String:
 	var s := _session()
 	if s == null:
 		return ""
@@ -588,6 +906,13 @@ func great_place(slot: int) -> String:
 
 ## Cloud W (AUDIT_2, trader): the hour a trip of `hours` begun now ends, and whether the stalls are shut then.
 func arrive_word(hours: float, pace := 1.0) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = arrive_word_q87(hours, pace)
+	ValleyLife.QE("valley_road_travel.arrive_word", _qt)
+	return _qr
+
+
+func arrive_word_q87(hours: float, pace := 1.0) -> String:
 	var at := posmod(ValleyOrientation.visible_minute(host) + _trip_minutes(hours, pace), 1440)
 	var shut: bool = not ValleyDeedsPresenter.stalls_kept_at(at)
 	return word("trip_arrive_shut" if shut else "trip_arrive", {"clock": "%02d:%02d" % [at / 60, at % 60]})
@@ -595,12 +920,26 @@ func arrive_word(hours: float, pace := 1.0) -> String:
 
 ## The minutes a trip of `hours` takes on the clock (the card's hours, never less than min_minutes).
 func _trip_minutes(hours: float, pace := 1.0) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _trip_minutes_q87(hours, pace)
+	ValleyLife.QE("valley_road_travel._trip_minutes", _qt)
+	return _qr
+
+
+func _trip_minutes_q87(hours: float, pace := 1.0) -> int:
 	return maxi(int(cfg("trip").get("min_minutes", 30)), roundi(hours * 60.0 / pace))
 
 
 ## Cloud W (AUDIT_2 #3): what the goods carried for sale are worth at the stalls here (market goods only: tools,
 ## gear and coin are not cargo). Read by ValleySession.plan_settlement_travel for the road's danger.
 static func cargo_worth(s: Object, slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = cargo_worth_q87(s, slot)
+	ValleyLife.QE("valley_road_travel.cargo_worth", _qt)
+	return _qr
+
+
+static func cargo_worth_q87(s: Object, slot: int) -> int:
 	var sf: ValleySurfaces = s.get(&"surfaces") as ValleySurfaces if s != null else null
 	if sf == null or not sf.has_player(slot):
 		return 0
@@ -616,6 +955,13 @@ static func cargo_worth(s: Object, slot: int) -> int:
 ## Cloud W (AUDIT_2 #3): the share of the carried cargo that men on the road take with their toll: good -> units
 ## (bandits.cargo_share_bp of each cargo good, rounded up).
 func cargo_take(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cargo_take_q87(slot)
+	ValleyLife.QE("valley_road_travel.cargo_take", _qt)
+	return _qr
+
+
+func cargo_take_q87(slot: int) -> Dictionary:
 	var out := {}
 	var s := _session()
 	if s == null or s.surfaces == null or not s.surfaces.has_player(slot):
@@ -631,6 +977,13 @@ func cargo_take(slot: int) -> Dictionary:
 
 
 static func cargo_take_words(take: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = cargo_take_words_q87(take)
+	ValleyLife.QE("valley_road_travel.cargo_take_words", _qt)
+	return _qr
+
+
+static func cargo_take_words_q87(take: Dictionary) -> String:
 	var parts: Array[String] = []
 	var ks := take.keys()
 	ks.sort()
@@ -641,6 +994,13 @@ static func cargo_take_words(take: Dictionary) -> String:
 
 ## Takes the goods out of the pack (the one purse's goods; the ledger follows on reconcile). Returns the words.
 func _give_cargo(slot: int, take: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _give_cargo_q87(slot, take)
+	ValleyLife.QE("valley_road_travel._give_cargo", _qt)
+	return _qr
+
+
+func _give_cargo_q87(slot: int, take: Dictionary) -> String:
 	var s := _session()
 	if s == null or take.is_empty():
 		return ""
@@ -659,6 +1019,13 @@ func _give_cargo(slot: int, take: Dictionary) -> String:
 ## (towns stand at different prices since the Chronicle's no longer all open at their ceiling; NOTE_W_PRICES). In a town of the
 ## country "here" is that town's own stalls, and only what one of them lays out and still has is worth a word.
 func price_word(slot: int, sid: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = price_word_q87(slot, sid)
+	ValleyLife.QE("valley_road_travel.price_word", _qt)
+	return _qr
+
+
+func price_word_q87(slot: int, sid: int) -> String:
 	var s := _session()
 	if s == null or s.surfaces == null:
 		return ""
@@ -708,6 +1075,13 @@ var _shelf_was: Array = [-1, 0, {}]      # one card asks for every trip on it: [
 
 ## What the stalls of the country's town `sid` sell (SettlementServices.shelves_of), {} at Belorgard's.
 func _shelf(sid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _shelf_q87(sid)
+	ValleyLife.QE("valley_road_travel._shelf", _qt)
+	return _qr
+
+
+func _shelf_q87(sid: int) -> Dictionary:
 	var f := Engine.get_process_frames()
 	if int(_shelf_was[0]) != f or int(_shelf_was[1]) != sid:
 		var s := _session()
@@ -716,12 +1090,26 @@ func _shelf(sid: int) -> Dictionary:
 
 
 func _busy(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _busy_q87(slot)
+	ValleyLife.QE("valley_road_travel._busy", _qt)
+	return _qr
+
+
+func _busy_q87(slot: int) -> bool:
 	var p: Dictionary = pending.get(slot, {})
 	return not p.is_empty() and String(p.get("stage", "")) in ["open", "fight"]
 
 
 ## Runs a waystone card choice "trip_<hamlet index>".
 func perform_trip(choice_id: String, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = perform_trip_q87(choice_id, slot)
+	ValleyLife.QE("valley_road_travel.perform_trip", _qt)
+	return _qr
+
+
+func perform_trip_q87(choice_id: String, slot: int) -> Dictionary:
 	var mode := "guide" if choice_id.ends_with(GUIDE_SUFFIX) else "road"
 	var idx_s := choice_id.trim_suffix(GUIDE_SUFFIX).substr(TRIP_PREFIX.length())
 	if not idx_s.is_valid_int():
@@ -733,6 +1121,13 @@ func perform_trip(choice_id: String, slot: int) -> Dictionary:
 
 ## Travels the slot to the valley's hamlet `idx` by `mode` ("road" | "ferry"). See the class notes.
 func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = travel_q87(slot, idx, mode)
+	ValleyLife.QE("valley_road_travel.travel", _qt)
+	return _qr
+
+
+func travel_q87(slot: int, idx: int, mode: String = "road") -> Dictionary:
 	var s := _session()
 	var w := _world()
 	if s == null or w == null:
@@ -817,6 +1212,13 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 ## Cloud SK: how much faster than the plan a road trip goes on foot (the athletics tree: "self" alone, "band" when
 ## leading a war band; 1.0 mounted, by ferry or with no book). The trip's minutes are divided by it.
 static func road_pace(book: SkillBook, slot: int, leading_band: bool, mounted: bool, mode: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = road_pace_q87(book, slot, leading_band, mounted, mode)
+	ValleyLife.QE("valley_road_travel.road_pace", _qt)
+	return _qr
+
+
+static func road_pace_q87(book: SkillBook, slot: int, leading_band: bool, mounted: bool, mode: String) -> float:
 	if book == null or mounted or mode != "road":
 		return 1.0
 	return book.fx(slot, "athletics.road_mult", "band" if leading_band else "self")
@@ -824,6 +1226,13 @@ static func road_pace(book: SkillBook, slot: int, leading_band: bool, mounted: b
 
 ## The pace of `slot`'s trip by `plan` (road_pace): what the card promises and what the trip takes are one number.
 func _pace_of(slot: int, plan: Dictionary, mode := "road") -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _pace_of_q87(slot, plan, mode)
+	ValleyLife.QE("valley_road_travel._pace_of", _qt)
+	return _qr
+
+
+func _pace_of_q87(slot: int, plan: Dictionary, mode := "road") -> float:
 	var s := _session()
 	if s == null:
 		return 1.0
@@ -836,6 +1245,13 @@ func _pace_of(slot: int, plan: Dictionary, mode := "road") -> float:
 ## tick stands up to an hour behind it and takes whole steps, so a trip counted from there lost up to an hour and a
 ## half ("3.5 h" took 2 h, AUDIT_2). Returns the visible minutes {from, to}.
 func _advance_clock(minutes: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _advance_clock_q87(minutes)
+	ValleyLife.QE("valley_road_travel._advance_clock", _qt)
+	return _qr
+
+
+func _advance_clock_q87(minutes: int) -> Dictionary:
 	var s := _session()
 	var t0 := ValleyOrientation.visible_minute(host)
 	ValleyOrientation.pass_minutes(host, minutes)
@@ -849,6 +1265,13 @@ func _advance_clock(minutes: int) -> Dictionary:
 ## Sets the body down by the wayfarers' stone, the road in (it stands where the road leaves the green). Returns
 ## {at: where the body stands, out: the road's direction away from the green}.
 func _arrival_point(idx: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _arrival_point_q87(idx)
+	ValleyLife.QE("valley_road_travel._arrival_point", _qt)
+	return _qr
+
+
+func _arrival_point_q87(idx: int = -1) -> Dictionary:
 	var w := _world()
 	var a: Variant = host.get(&"player_actor")
 	if w != null and w.region != null and idx >= 0 and idx != w.built_hamlet_idx and w.hamlet_in_country(idx):
@@ -876,10 +1299,23 @@ func _arrival_point(idx: int = -1) -> Dictionary:
 ## The day a trip ends as people say it ("17 Ciderfall, Year 5"): the pause menu's words and the calendar's own months,
 ## with the day (the Chronicle's own date string has only its year and month).
 static func date_said(tick: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = date_said_q87(tick)
+	ValleyLife.QE("valley_road_travel.date_said", _qt)
+	return _qr
+
+
+static func date_said_q87(tick: int) -> String:
 	return _PlayerWords.date_words(ChronicleFormat.format_tick_short(tick))
 
 
 func _note_trip(slot: int, extra: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_note_trip_q87(slot, extra)
+	ValleyLife.QE("valley_road_travel._note_trip", _qt)
+
+
+func _note_trip_q87(slot: int, extra: Dictionary) -> void:
 	var s := _session()
 	var hist: Array = s.travel_history_by_slot.get(slot, [])
 	if hist.is_empty():
@@ -890,6 +1326,13 @@ func _note_trip(slot: int, extra: Dictionary) -> void:
 # ------------------------------------------------------------------ news on arrival
 
 func _news(slot: int, trip: Dictionary, home_board: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _news_q87(slot, trip, home_board)
+	ValleyLife.QE("valley_road_travel._news", _qt)
+	return _qr
+
+
+func _news_q87(slot: int, trip: Dictionary, home_board: Dictionary) -> Dictionary:
 	var s := _session()
 	var lead := word("news_water" if String(trip["mode"]) == "ferry" else "news_road",
 		{"hours": trip["hours"], "from": String(trip["from_name"]), "date": String(trip["date"])})
@@ -933,6 +1376,13 @@ func _news(slot: int, trip: Dictionary, home_board: Dictionary) -> Dictionary:
 
 
 func _present_news(slot: int, trip: Dictionary, road_line: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _present_news_q87(slot, trip, road_line)
+	ValleyLife.QE("valley_road_travel._present_news", _qt)
+	return _qr
+
+
+func _present_news_q87(slot: int, trip: Dictionary, road_line: String) -> Dictionary:
 	var n: Dictionary = trip.get("news", {})
 	var facts: Array[Dictionary] = []
 	var town_line := ValleyVillages.arrival_of(host)   # cloud Y: what he sees coming in, and who to ask for
@@ -956,6 +1406,12 @@ func _present_news(slot: int, trip: Dictionary, road_line: String) -> Dictionary
 # ------------------------------------------------------------------ the road
 
 func _stage(slot: int, kind: String, trip: Dictionary, arrive: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_stage_q87(slot, kind, trip, arrive)
+	ValleyLife.QE("valley_road_travel._stage", _qt)
+
+
+func _stage_q87(slot: int, kind: String, trip: Dictionary, arrive: Dictionary) -> void:
 	_clear_party(slot)
 	var w := _world()
 	var out_dir: Vector3 = arrive.get("out", Vector3(-1.0, 0.0, 0.0))
@@ -982,6 +1438,13 @@ func _stage(slot: int, kind: String, trip: Dictionary, arrive: Dictionary) -> vo
 
 ## `at`, or the nearest spot on dry ground round it (back toward the arrival first, then to either side).
 static func _dry_spot(w: ValleyWorld, at: Vector3, out_dir: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _dry_spot_q87(w, at, out_dir)
+	ValleyLife.QE("valley_road_travel._dry_spot", _qt)
+	return _qr
+
+
+static func _dry_spot_q87(w: ValleyWorld, at: Vector3, out_dir: Vector3) -> Vector3:
 	var side := Vector3(-out_dir.z, 0.0, out_dir.x)
 	for i in 13:
 		var back := float((i + 1) / 2) * 1.5
@@ -994,6 +1457,13 @@ static func _dry_spot(w: ValleyWorld, at: Vector3, out_dir: Vector3) -> Vector3:
 
 
 func _prop_node(what: String, at: Vector3, yaw: float) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _prop_node_q87(what, at, yaw)
+	ValleyLife.QE("valley_road_travel._prop_node", _qt)
+	return _qr
+
+
+func _prop_node_q87(what: String, at: Vector3, yaw: float) -> Node3D:
 	if DisplayServer.get_name() == "headless":
 		return null
 	var parts: Array = []
@@ -1017,6 +1487,13 @@ func _prop_node(what: String, at: Vector3, yaw: float) -> Node3D:
 
 
 func _spawn_bandits(slot: int, at: Vector3, out_dir: Vector3, n: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _spawn_bandits_q87(slot, at, out_dir, n)
+	ValleyLife.QE("valley_road_travel._spawn_bandits", _qt)
+	return _qr
+
+
+func _spawn_bandits_q87(slot: int, at: Vector3, out_dir: Vector3, n: int) -> Array:
 	var enc := _enc()
 	var w := _world()
 	var ids: Array = []
@@ -1053,6 +1530,13 @@ func _spawn_bandits(slot: int, at: Vector3, out_dir: Vector3, n: int) -> Array:
 
 
 func _pick_caravan(to_id: int, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _pick_caravan_q87(to_id, slot)
+	ValleyLife.QE("valley_road_travel._pick_caravan", _qt)
+	return _qr
+
+
+func _pick_caravan_q87(to_id: int, slot: int) -> Dictionary:
 	var s := _session()
 	var best: Dictionary = {}
 	for c: Variant in s.chronicle.call(&"view").call(&"get_active_caravans"):
@@ -1069,6 +1553,12 @@ func _pick_caravan(to_id: int, slot: int) -> Dictionary:
 
 
 func _clear_party(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_clear_party_q87(slot)
+	ValleyLife.QE("valley_road_travel._clear_party", _qt)
+
+
+func _clear_party_q87(slot: int) -> void:
 	var p: Dictionary = pending.get(slot, {})
 	if p.is_empty():
 		return
@@ -1085,6 +1575,13 @@ func _clear_party(slot: int) -> void:
 
 ## The road card for the slot's party (open while it stands).
 func open_road(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_road_q87(slot)
+	ValleyLife.QE("valley_road_travel.open_road", _qt)
+	return _qr
+
+
+func open_road_q87(slot: int) -> Dictionary:
 	var p: Dictionary = pending.get(slot, {})
 	if p.is_empty() or String(p["stage"]) != "open":
 		return {"ok": false, "error": "nobody on the road"}
@@ -1158,15 +1655,36 @@ func open_road(slot: int) -> Dictionary:
 
 ## What the caravan he has met owes him as lord of the land at either end of this road (ValleyManor.road_due), {} if nothing.
 func _road_due(slot: int, p: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _road_due_q87(slot, p)
+	ValleyLife.QE("valley_road_travel._road_due", _qt)
+	return _qr
+
+
+func _road_due_q87(slot: int, p: Dictionary) -> Dictionary:
 	var m := ValleyManor.of(_session())
 	return m.road_due(slot, int((p["trip"] as Dictionary).get("from_id", 0)), int(p["to_id"]), maxi(1, int((p["caravan"] as Dictionary).get("troops", 1)))) if m != null else {}
 
 
 func _estate_name(due: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _estate_name_q87(due)
+	ValleyLife.QE("valley_road_travel._estate_name", _qt)
+	return _qr
+
+
+func _estate_name_q87(due: Dictionary) -> String:
 	return String((ValleyManor.of(_session()).sim.estates[int(due["eid"])] as Dictionary)["name"])
 
 
 static func _top_cargo(cv: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _top_cargo_q87(cv)
+	ValleyLife.QE("valley_road_travel._top_cargo", _qt)
+	return _qr
+
+
+static func _top_cargo_q87(cv: Dictionary) -> String:
 	var best := ""
 	var q := 0.0
 	var man: Variant = cv.get("cargo_manifest", {})
@@ -1182,6 +1700,13 @@ static func _top_cargo(cv: Dictionary) -> String:
 
 ## Runs a road card choice for the slot's party. Returns the outcome.
 func road_act(slot: int, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = road_act_q87(slot, choice)
+	ValleyLife.QE("valley_road_travel.road_act", _qt)
+	return _qr
+
+
+func road_act_q87(slot: int, choice: String) -> Dictionary:
 	var p: Dictionary = pending.get(slot, {})
 	if p.is_empty() or String(p["stage"]) != "open":
 		close_card()
@@ -1383,6 +1908,12 @@ func road_act(slot: int, choice: String) -> Dictionary:
 
 
 func _finish(slot: int, outcome: String, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_finish_q87(slot, outcome, line)
+	ValleyLife.QE("valley_road_travel._finish", _qt)
+
+
+func _finish_q87(slot: int, outcome: String, line: String) -> void:
 	var p: Dictionary = pending.get(slot, {})
 	if p.is_empty():
 		return
@@ -1397,6 +1928,13 @@ func _finish(slot: int, outcome: String, line: String) -> void:
 
 
 func _price_of(sid: int, good: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _price_of_q87(sid, good)
+	ValleyLife.QE("valley_road_travel._price_of", _qt)
+	return _qr
+
+
+func _price_of_q87(sid: int, good: String) -> int:
 	if good == "":
 		return 0
 	for r: Dictionary in (_session().price_board(sid).get("goods", []) as Array):
@@ -1406,6 +1944,13 @@ func _price_of(sid: int, good: String) -> int:
 
 
 func _market_line(sid: int, key: String, none_key: String, args: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _market_line_q87(sid, key, none_key, args)
+	ValleyLife.QE("valley_road_travel._market_line", _qt)
+	return _qr
+
+
+func _market_line_q87(sid: int, key: String, none_key: String, args: Dictionary) -> String:
 	for r: Dictionary in (_session().price_board(sid).get("goods", []) as Array):
 		if String(r.get("band", "fair")) in ["dear", "scarce", "cheap", "glut"]:
 			var a := args.duplicate()
@@ -1415,6 +1960,13 @@ func _market_line(sid: int, key: String, none_key: String, args: Dictionary) -> 
 
 
 func _pilgrim_news(slot: int, to_id: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _pilgrim_news_q87(slot, to_id)
+	ValleyLife.QE("valley_road_travel._pilgrim_news", _qt)
+	return _qr
+
+
+func _pilgrim_news_q87(slot: int, to_id: int) -> String:
 	var lines: Array[String] = []
 	for d: Dictionary in destinations(slot):
 		if int(d["settlement_id"]) == to_id:
@@ -1428,6 +1980,13 @@ func _pilgrim_news(slot: int, to_id: int) -> String:
 
 
 func _first_unpaid_fine(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _first_unpaid_fine_q87(slot)
+	ValleyLife.QE("valley_road_travel._first_unpaid_fine", _qt)
+	return _qr
+
+
+func _first_unpaid_fine_q87(slot: int) -> int:
 	var st := _session().surfaces.player_state(slot)
 	for f: Variant in (st.get("fines", []) as Array):
 		if f is Dictionary and not bool((f as Dictionary).get("paid", false)):
@@ -1437,6 +1996,13 @@ func _first_unpaid_fine(slot: int) -> int:
 
 ## Pays every unpaid fine of the slot (ValleySurfaces `pay`). The sum paid, or -1 when the purse cannot.
 func _pay_fines(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _pay_fines_q87(slot)
+	ValleyLife.QE("valley_road_travel._pay_fines", _qt)
+	return _qr
+
+
+func _pay_fines_q87(slot: int) -> int:
 	var s := _session()
 	var bounty := int(s.surfaces.player_state(slot).get("bounty", 0))
 	if purse_of(slot) < bounty:
@@ -1457,6 +2023,12 @@ func _pay_fines(slot: int) -> int:
 
 ## The fight on the road: done when the men are down (their purses are the reward), or when the slot got clear.
 func _tick_fight(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_fight_q87(slot)
+	ValleyLife.QE("valley_road_travel._tick_fight", _qt)
+
+
+func _tick_fight_q87(slot: int) -> void:
 	var p: Dictionary = pending.get(slot, {})
 	if p.is_empty() or String(p["stage"]) != "fight":
 		return
@@ -1485,6 +2057,13 @@ func _tick_fight(slot: int) -> void:
 
 ## The road party standing for the slot ({} when none): {kind, stage, pos, fighters}.
 func party_of(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = party_of_q87(slot)
+	ValleyLife.QE("valley_road_travel.party_of", _qt)
+	return _qr
+
+
+func party_of_q87(slot: int) -> Dictionary:
 	var p: Dictionary = pending.get(slot, {})
 	if p.is_empty():
 		return {}
@@ -1495,6 +2074,13 @@ func party_of(slot: int) -> Dictionary:
 # ------------------------------------------------------------------ the counting house
 
 func _m8() -> M8Session:
+	var _qt := ValleyLife.QB()
+	var _qr: M8Session = _m8_q87()
+	ValleyLife.QE("valley_road_travel._m8", _qt)
+	return _qr
+
+
+func _m8_q87() -> M8Session:
 	var s := _session()
 	if s == null:
 		return null
@@ -1503,6 +2089,13 @@ func _m8() -> M8Session:
 
 
 func branch_info(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = branch_info_q87(slot)
+	ValleyLife.QE("valley_road_travel.branch_info", _qt)
+	return _qr
+
+
+func branch_info_q87(slot: int) -> Dictionary:
 	var m8 := _m8()
 	var sid := _here(slot)
 	if m8 == null or not m8.world.settlements.has(sid):
@@ -1511,6 +2104,13 @@ func branch_info(slot: int) -> Dictionary:
 
 
 func bank_state(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = bank_state_q87(slot)
+	ValleyLife.QE("valley_road_travel.bank_state", _qt)
+	return _qr
+
+
+func bank_state_q87(slot: int) -> Dictionary:
 	var m8 := _m8()
 	if m8 == null:
 		return {}
@@ -1530,10 +2130,24 @@ func bank_state(slot: int) -> Dictionary:
 
 
 func open_bank(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_bank_q87(slot)
+	ValleyLife.QE("valley_road_travel.open_bank", _qt)
+	return _qr
+
+
+func open_bank_q87(slot: int) -> Dictionary:
 	return _present_bank(slot, {})
 
 
 func _present_bank(slot: int, notice: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _present_bank_q87(slot, notice)
+	ValleyLife.QE("valley_road_travel._present_bank", _qt)
+	return _qr
+
+
+func _present_bank_q87(slot: int, notice: Dictionary) -> Dictionary:
 	var s := _session()
 	var bi := branch_info(slot)
 	var place := s.settlement_name(int(bi.get("sid", 0)))
@@ -1594,6 +2208,13 @@ func _present_bank(slot: int, notice: Dictionary) -> Dictionary:
 
 ## Runs a counting-house choice over the CommandBus for the slot.
 func bank_act(slot: int, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = bank_act_q87(slot, choice)
+	ValleyLife.QE("valley_road_travel.bank_act", _qt)
+	return _qr
+
+
+func bank_act_q87(slot: int, choice: String) -> Dictionary:
 	var s := _session()
 	var bi := branch_info(slot)
 	if not bool(bi.get("has", false)):
@@ -1634,6 +2255,13 @@ func bank_act(slot: int, choice: String) -> Dictionary:
 ## A loan gone past its day (M8 debt situation): the counting house sends its collector (ValleyDebtCollector). Refused or
 ## not met in two days, it becomes a fine on the slot's name (the watch then wants it).
 func check_defaults(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = check_defaults_q87(slot)
+	ValleyLife.QE("valley_road_travel.check_defaults", _qt)
+	return _qr
+
+
+func check_defaults_q87(slot: int) -> int:
 	var s := _session()
 	if s == null or s.hub_m8 == null or s.hub_m8.civic == null:
 		return 0
@@ -1661,6 +2289,13 @@ func check_defaults(slot: int) -> int:
 
 ## The player's answer to the collector (RealmArrivalsView's card).
 func answer_collector(slot: int, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = answer_collector_q87(slot, choice)
+	ValleyLife.QE("valley_road_travel.answer_collector", _qt)
+	return _qr
+
+
+func answer_collector_q87(slot: int, choice: String) -> Dictionary:
 	var s := _session()
 	var d := ValleyDebtCollector.calling(s, slot)
 	var r := ValleyDebtCollector.act(s, slot, choice)
@@ -1674,6 +2309,13 @@ func answer_collector(slot: int, choice: String) -> Dictionary:
 
 ## The debt goes on the slot's name: what is still owed, as a fine the watch asks for.
 func post_debt(slot: int, d: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = post_debt_q87(slot, d)
+	ValleyLife.QE("valley_road_travel.post_debt", _qt)
+	return _qr
+
+
+func post_debt_q87(slot: int, d: Dictionary) -> bool:
 	(d["call"] as Dictionary)["stage"] = "posted"
 	return _fine(slot, String(cfg("bank").get("default_jurisdiction", "counting_house")), ValleyDebtCollector.owed(d), ScreenWords.w("valley.road_travel.loan_in_default", {"loan_id": int(d.get("loan_id", 0))}))
 
@@ -1681,6 +2323,13 @@ func post_debt(slot: int, d: Dictionary) -> bool:
 # ------------------------------------------------------------------ the ferry
 
 func _ferry_ends() -> Array[int]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[int] = _ferry_ends_q87()
+	ValleyLife.QE("valley_road_travel._ferry_ends", _qt)
+	return _qr
+
+
+func _ferry_ends_q87() -> Array[int]:
 	var s := _session()
 	var fc := cfg("ferry")
 	var a := -1
@@ -1699,6 +2348,13 @@ func _ferry_ends() -> Array[int]:
 ## With the country on the roster is the plan's own towns: the ferry goes to the nearest of the lakeland, else to the
 ## nearest town there is.
 func _ferry_town(home: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _ferry_town_q87(home)
+	ValleyLife.QE("valley_road_travel._ferry_town", _qt)
+	return _qr
+
+
+func _ferry_town_q87(home: int) -> int:
 	var w := _world()
 	if w == null or w.region == null or home < 0:
 		return -1
@@ -1719,12 +2375,26 @@ func _ferry_town(home: int) -> int:
 
 ## The settlement on the ferry's far shore (0: no crossing).
 func ferry_far_town() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = ferry_far_town_q87()
+	ValleyLife.QE("valley_road_travel.ferry_far_town", _qt)
+	return _qr
+
+
+func ferry_far_town_q87() -> int:
 	var ends := _ferry_ends()
 	return int((_session().valley_map.hamlets[ends[1]] as Dictionary)["settlement_id"]) if ends[0] >= 0 and ends[1] >= 0 else 0
 
 
 ## Whether the crossing runs now for the slot: {open, why, fare, hours, dest_idx, dest}.
 func ferry_status(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = ferry_status_q87(slot)
+	ValleyLife.QE("valley_road_travel.ferry_status", _qt)
+	return _qr
+
+
+func ferry_status_q87(slot: int) -> Dictionary:
 	var s := _session()
 	var fc := cfg("ferry")
 	var ends := _ferry_ends()
@@ -1756,6 +2426,13 @@ func ferry_status(slot: int) -> Dictionary:
 
 
 func open_ferry(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_ferry_q87(slot)
+	ValleyLife.QE("valley_road_travel.open_ferry", _qt)
+	return _qr
+
+
+func open_ferry_q87(slot: int) -> Dictionary:
 	var fs := ferry_status(slot)
 	if not fs.has("fare"):
 		return {"ok": false, "error": String(fs.get("why", ""))}
@@ -1776,6 +2453,13 @@ func open_ferry(slot: int) -> Dictionary:
 
 
 func ferry_cross(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = ferry_cross_q87(slot)
+	ValleyLife.QE("valley_road_travel.ferry_cross", _qt)
+	return _qr
+
+
+func ferry_cross_q87(slot: int) -> Dictionary:
 	var fs := ferry_status(slot)
 	if not bool(fs.get("open", false)):
 		return _done({"ok": false, "error": String(fs.get("why", ""))})
@@ -1783,6 +2467,13 @@ func ferry_cross(slot: int) -> Dictionary:
 
 
 func _done(out: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _done_q87(out)
+	ValleyLife.QE("valley_road_travel._done", _qt)
+	return _qr
+
+
+func _done_q87(out: Dictionary) -> Dictionary:
 	last_outcome = out.duplicate(true)
 	if not bool(out.get("ok", true)) and String(out.get("error", "")) != "":
 		_toast(String(out["error"]))

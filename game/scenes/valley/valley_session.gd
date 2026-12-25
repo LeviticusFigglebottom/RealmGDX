@@ -197,6 +197,12 @@ func _init() -> void:
 ## the session (adapters, bound callables) and each other, so the graph was a ring of reference cycles and every
 ## valley's session (about 125 MB) outlived it. Dropping the session's own object members breaks them.
 func release() -> void:
+	var _qt := ValleyLife.QB()
+	release_q89()
+	ValleyLife.QE("valley_session.release", _qt)
+
+
+func release_q89() -> void:
 	_p5_jobs.clear()
 	_p5_stop_pump()
 	site_dungeon_roster = {}
@@ -218,6 +224,12 @@ func release() -> void:
 
 
 func _rebuild_subsystems(seed_val: int) -> void:
+	var _qt := ValleyLife.QB()
+	_rebuild_subsystems_q89(seed_val)
+	ValleyLife.QE("valley_session._rebuild_subsystems", _qt)
+
+
+func _rebuild_subsystems_q89(seed_val: int) -> void:
 	game_session = GameSession.new(seed_val, "", true)
 	game_session.set_threads(4)
 	chronicle = game_session.chronicle
@@ -273,6 +285,12 @@ func _rebuild_subsystems(seed_val: int) -> void:
 
 
 func _wire_live_hooks() -> void:
+	var _qt := ValleyLife.QB()
+	_wire_live_hooks_q89()
+	ValleyLife.QE("valley_session._wire_live_hooks", _qt)
+
+
+func _wire_live_hooks_q89() -> void:
 	notice_feed = game_session.notice_feed
 	surfaces.slots = game_session.slots
 	surfaces.bus = game_session.bus
@@ -313,6 +331,12 @@ func _wire_live_hooks() -> void:
 
 
 func _rebuild_m9_m11_m13(seed_val: int) -> void:
+	var _qt := ValleyLife.QB()
+	_rebuild_m9_m11_m13_q89(seed_val)
+	ValleyLife.QE("valley_session._rebuild_m9_m11_m13", _qt)
+
+
+func _rebuild_m9_m11_m13_q89(seed_val: int) -> void:
 	m9_world = M9WorldState.new(seed_val)
 	m9_spell_bridge = _M9Bridge.new(seed_val, m9_world.spell_composer, m9_world.caster_law_morph)
 	m9_spell_bridge.bind_m9_world(m9_world)
@@ -358,6 +382,12 @@ func _rebuild_m9_m11_m13(seed_val: int) -> void:
 
 
 func _sync_purse_mirrors() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_purse_mirrors_q89()
+	ValleyLife.QE("valley_session._sync_purse_mirrors", _qt)
+
+
+func _sync_purse_mirrors_q89() -> void:
 	if purse == null:
 		return
 	purse.bind_extended({
@@ -373,6 +403,13 @@ func _sync_purse_mirrors() -> void:
 
 ## Syncs SwimController carried armour mass for `player_slot` from equipped ItemLedger / M9ArmourMaterials gear.
 func sync_swim_armour_mass(player_slot: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = sync_swim_armour_mass_q89(player_slot)
+	ValleyLife.QE("valley_session.sync_swim_armour_mass", _qt)
+	return _qr
+
+
+func sync_swim_armour_mass_q89(player_slot: int) -> float:
 	if swim == null or not swim.has_slot(player_slot):
 		return 0.0
 	var mass_kg := 0.0
@@ -398,11 +435,24 @@ func sync_swim_armour_mass(player_slot: int) -> float:
 ## B5: the active theme's exchange rule (economy/exchange.json) decides how the market is paid: barter routes the
 ## market's buys and sales through the theme's goods ledger, anything else leaves the coin rules as they are.
 func _bind_theme_exchange() -> void:
+	var _qt := ValleyLife.QB()
+	_bind_theme_exchange_q89()
+	ValleyLife.QE("valley_session._bind_theme_exchange", _qt)
+
+
+func _bind_theme_exchange_q89() -> void:
 	if surfaces != null:
 		surfaces.exchange = ThemeSitesLedger.of(self) if ThemeSitesLedger.is_barter() else null
 
 
 func set_theme_id(p_theme_id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = set_theme_id_q89(p_theme_id)
+	ValleyLife.QE("valley_session.set_theme_id", _qt)
+	return _qr
+
+
+func set_theme_id_q89(p_theme_id: String) -> String:
 	var norm := ThemeData.normalize(p_theme_id)
 	theme_id = norm
 	ThemeData.set_active(norm)
@@ -416,6 +466,13 @@ func set_theme_id(p_theme_id: String) -> String:
 
 
 func set_player_needs_mode(mode: StringName) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = set_player_needs_mode_q89(mode)
+	ValleyLife.QE("valley_session.set_player_needs_mode", _qt)
+	return _qr
+
+
+func set_player_needs_mode_q89(mode: StringName) -> StringName:
 	var eff := FullNeedsDiseaseSim.MODE_WET_COLD
 	if mode == FullNeedsDiseaseSim.MODE_OFF or String(mode) == "off":
 		eff = FullNeedsDiseaseSim.MODE_OFF
@@ -433,6 +490,12 @@ func set_player_needs_mode(mode: StringName) -> StringName:
 
 
 func attach_m9_m11_m13_audio(sb: SoundBank, bridge: WorldAudioBridge = null) -> void:
+	var _qt := ValleyLife.QB()
+	attach_m9_m11_m13_audio_q89(sb, bridge)
+	ValleyLife.QE("valley_session.attach_m9_m11_m13_audio", _qt)
+
+
+func attach_m9_m11_m13_audio_q89(sb: SoundBank, bridge: WorldAudioBridge = null) -> void:
 	if m9_world != null:
 		if sb != null:
 			m9_world.attach_sound_bank(sb)
@@ -445,6 +508,12 @@ func attach_m9_m11_m13_audio(sb: SoundBank, bridge: WorldAudioBridge = null) -> 
 
 
 func detach_m9_m11_m13_audio() -> void:
+	var _qt := ValleyLife.QB()
+	detach_m9_m11_m13_audio_q89()
+	ValleyLife.QE("valley_session.detach_m9_m11_m13_audio", _qt)
+
+
+func detach_m9_m11_m13_audio_q89() -> void:
 	if m9_world != null:
 		m9_world.detach_audio()
 	if livelihoods != null:
@@ -455,6 +524,17 @@ func detach_m9_m11_m13_audio() -> void:
 
 ## Lazily creates & initializes the authoritative M14 AdaptiveMusicDirector backend (pure headless/audio state machine).
 func ensure_music_director(
+	listener_slot: int = 0,
+	prefs: ClientPrefsStore = null,
+	sound_bank: SoundBank = null
+) -> AdaptiveMusicDirector:
+	var _qt := ValleyLife.QB()
+	var _qr: AdaptiveMusicDirector = ensure_music_director_q89(listener_slot, prefs, sound_bank)
+	ValleyLife.QE("valley_session.ensure_music_director", _qt)
+	return _qr
+
+
+func ensure_music_director_q89(
 	listener_slot: int = 0,
 	prefs: ClientPrefsStore = null,
 	sound_bank: SoundBank = null
@@ -475,6 +555,12 @@ func ensure_music_director(
 
 ## Attaches an externally owned AdaptiveMusicDirector (e.g. mounted inside a scene tree) without taking ownership.
 func bind_music_director(director: AdaptiveMusicDirector) -> void:
+	var _qt := ValleyLife.QB()
+	bind_music_director_q89(director)
+	ValleyLife.QE("valley_session.bind_music_director", _qt)
+
+
+func bind_music_director_q89(director: AdaptiveMusicDirector) -> void:
 	if music_director != null and is_instance_valid(music_director) and music_director != director and _owns_music_director:
 		music_director.teardown(true)
 		if music_director.get_parent() != null:
@@ -486,6 +572,13 @@ func bind_music_director(director: AdaptiveMusicDirector) -> void:
 
 ## Evaluates AdaptiveMusicDirector mood against live ValleySession world state (settlement, siege threat, weather).
 func sync_music_context(player_slot: int = 0, ctx: Dictionary = {}, delta: float = 0.0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sync_music_context_q89(player_slot, ctx, delta)
+	ValleyLife.QE("valley_session.sync_music_context", _qt)
+	return _qr
+
+
+func sync_music_context_q89(player_slot: int = 0, ctx: Dictionary = {}, delta: float = 0.0) -> Dictionary:
 	var md := ensure_music_director(player_slot)
 	var merged := ctx.duplicate(true)
 	var sid := int(slot_locations.get(player_slot, active_settlement_id))
@@ -519,6 +612,13 @@ func sync_music_context(player_slot: int = 0, ctx: Dictionary = {}, delta: float
 
 
 func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = m9_m11_m13_status_q89(player_slot)
+	ValleyLife.QE("valley_session.m9_m11_m13_status", _qt)
+	return _qr
+
+
+func m9_m11_m13_status_q89(player_slot: int = 0) -> Dictionary:
 	return {
 		"theme_id": theme_id,
 		"player_needs_mode": String(player_needs_mode),
@@ -538,6 +638,13 @@ func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
 ## A surface biome as the journey sees it: the journey's world.climate biome when the realm's rules set one (the
 ## weather already lives there), else `world_biome` unchanged (lane c-config; the HUD's bind context uses it).
 func surface_biome(world_biome: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = surface_biome_q89(world_biome)
+	ValleyLife.QE("valley_session.surface_biome", _qt)
+	return _qr
+
+
+func surface_biome_q89(world_biome: String) -> String:
 	if lands_told or home_land != "":      # Belorgard wears a land of this climate; round it every land has its own weather
 		return LandOf.home(self) if world_biome in ["", LandOf.MEADOW] else world_biome
 	var climate := _climate_land()
@@ -546,12 +653,26 @@ func surface_biome(world_biome: String) -> String:
 
 ## The land the realm's rules set for the journey's weather (world.climate), "" when they set none.
 func _climate_land() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _climate_land_q89()
+	ValleyLife.QE("valley_session._climate_land", _qt)
+	return _qr
+
+
+func _climate_land_q89() -> String:
 	return _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
 
 
 ## The biome the active hamlet lives under: the journey's world.climate when the realm's rules set one (lane
 ## c-config: one valley, one climate; JourneyKnobs.CLIMATE_WEATHER), else the hamlet's own from the ValleyMap.
 func active_hamlet_biome() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = active_hamlet_biome_q89()
+	ValleyLife.QE("valley_session.active_hamlet_biome", _qt)
+	return _qr
+
+
+func active_hamlet_biome_q89() -> String:
 	if lands_told:
 		return LandOf.here(self)
 	if home_land != "":
@@ -570,6 +691,13 @@ func active_hamlet_biome() -> String:
 
 ## The land home's fields lie in, wherever he is now.
 func home_biome() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = home_biome_q89()
+	ValleyLife.QE("valley_session.home_biome", _qt)
+	return _qr
+
+
+func home_biome_q89() -> String:
 	if lands_told or home_land != "":
 		return LandOf.home(self)
 	var climate := _climate_land()    # land: ok, a journey from before the lands
@@ -583,6 +711,13 @@ func home_biome() -> String:
 ## `exact`: the biome named is the land stood on, looked up by the ground itself (a meadow of the country is one).
 ## Preserves active manual weather override when `preserve_override == true` on surface biomes.
 func sync_weather_to_world(biome_override: String = "", tick_override: int = -1, preserve_override: bool = true, exact := false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sync_weather_to_world_q89(biome_override, tick_override, preserve_override, exact)
+	ValleyLife.QE("valley_session.sync_weather_to_world", _qt)
+	return _qr
+
+
+func sync_weather_to_world_q89(biome_override: String = "", tick_override: int = -1, preserve_override: bool = true, exact := false) -> Dictionary:
 	var target_biome := biome_override.strip_edges().to_lower()
 	if target_biome == "":
 		target_biome = active_hamlet_biome()
@@ -615,6 +750,13 @@ func sync_weather_to_world(biome_override: String = "", tick_override: int = -1,
 
 ## Switches active weather state (`auto` or any of the 9 canonical WeatherClimateSim states).
 func set_weather_mode(mode_raw: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = set_weather_mode_q89(mode_raw)
+	ValleyLife.QE("valley_session.set_weather_mode", _qt)
+	return _qr
+
+
+func set_weather_mode_q89(mode_raw: String) -> Dictionary:
 	var mode := mode_raw.strip_edges().to_lower()
 	if weather_sim == null:
 		weather_sim = WeatherClimateSim.new(world_seed, active_hamlet_biome(), _current_chronicle_tick(), true)
@@ -643,6 +785,13 @@ func set_weather_mode(mode_raw: String) -> Dictionary:
 
 ## Ensures PostM14Session is mounted, joined for `player_slot`, and deterministically seeded from live Chronicle.
 func ensure_post_m14_seeded(player_slot: int = 0, need_epoch: bool = false) -> PostM14Session:
+	var _qt := ValleyLife.QB()
+	var _qr: PostM14Session = ensure_post_m14_seeded_q89(player_slot, need_epoch)
+	ValleyLife.QE("valley_session.ensure_post_m14_seeded", _qt)
+	return _qr
+
+
+func ensure_post_m14_seeded_q89(player_slot: int = 0, need_epoch: bool = false) -> PostM14Session:
 	if post_m14 == null:
 		post_m14 = PostM14Session.new(world_seed, {
 			"notice_feed": notice_feed,
@@ -732,6 +881,12 @@ func ensure_post_m14_seeded(player_slot: int = 0, need_epoch: bool = false) -> P
 
 
 func _register_session_subsystems() -> void:
+	var _qt := ValleyLife.QB()
+	_register_session_subsystems_q89()
+	ValleyLife.QE("valley_session._register_session_subsystems", _qt)
+
+
+func _register_session_subsystems_q89() -> void:
 	game_session.register_subsystem("quest_log", quest_log)
 	game_session.register_subsystem("swim", swim)
 	game_session.register_subsystem("needs", needs)
@@ -793,6 +948,13 @@ func _register_session_subsystems() -> void:
 
 
 func _current_chronicle_tick() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _current_chronicle_tick_q89()
+	ValleyLife.QE("valley_session._current_chronicle_tick", _qt)
+	return _qr
+
+
+func _current_chronicle_tick_q89() -> int:
 	if chronicle != null and chronicle.has_method(&"get_tick"):
 		return int(chronicle.call(&"get_tick"))
 	return 0
@@ -802,6 +964,12 @@ func _current_chronicle_tick() -> int:
 ## settlements, people and history are the ones the player chose from. GameSession then owns it as if create_world
 ## had made it.
 func _adopt_wizard_chronicle(ch: Object, overrides: Dictionary, threads: int) -> void:
+	var _qt := ValleyLife.QB()
+	_adopt_wizard_chronicle_q89(ch, overrides, threads)
+	ValleyLife.QE("valley_session._adopt_wizard_chronicle", _qt)
+
+
+func _adopt_wizard_chronicle_q89(ch: Object, overrides: Dictionary, threads: int) -> void:
 	game_session.chronicle = ch
 	game_session.bus.chronicle = ch
 	CultureRegistry.begin(CultureRegistry.plan(overrides))
@@ -815,6 +983,13 @@ func _adopt_wizard_chronicle(ch: Object, overrides: Dictionary, threads: int) ->
 
 
 static func _settlement_exists(ch: Object, sid: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _settlement_exists_q89(ch, sid)
+	ValleyLife.QE("valley_session._settlement_exists", _qt)
+	return _qr
+
+
+static func _settlement_exists_q89(ch: Object, sid: int) -> bool:
 	if ch == null or sid == 0:
 		return false
 	for s in ch.call(&"get_settlements"):
@@ -832,6 +1007,13 @@ static func _settlement_exists(ch: Object, sid: int) -> bool:
 ## world cannot be adopted), `start_hour_by_clock` (true: run only to minute 0 of the OPENING day and let WS4's
 ## LivingClock.begin_journey set `start_hour`; the Living Valley sets it).
 func boot(opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = boot_q89(opts)
+	ValleyLife.QE("valley_session.boot", _qt)
+	return _qr
+
+
+func boot_q89(opts: Dictionary = {}) -> Dictionary:
 	var err := _DataRoot.missing_error()
 	if err != "":
 		return {"ok": false, "error": err}
@@ -1064,6 +1246,13 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 ## Audit 1 item 5 (cloud W): the way to begin's `start_goods` (data/config/experiences.json) put in the slot's pack
 ## once, on a fresh journey (a merchant starts with stock to trade). Returns what was given, {good: qty}.
 func _give_experience_goods(slot: int, experience_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _give_experience_goods_q89(slot, experience_id)
+	ValleyLife.QE("valley_session._give_experience_goods", _qt)
+	return _qr
+
+
+func _give_experience_goods_q89(slot: int, experience_id: String) -> Dictionary:
 	var given := {}
 	if experience_id == "" or surfaces == null or not surfaces.has_player(slot):
 		return given
@@ -1084,6 +1273,13 @@ func _give_experience_goods(slot: int, experience_id: String) -> Dictionary:
 ## b-classes: the finalized creators a boot brings, keyed by player slot: `creator` for the first joined slot,
 ## `creator_slots` {"<slot>": creator} for others. Invalid ones are dropped with a warning (the slot starts plain).
 static func _creators_from_opts(opts: Dictionary, join_slots: Array) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _creators_from_opts_q89(opts, join_slots)
+	ValleyLife.QE("valley_session._creators_from_opts", _qt)
+	return _qr
+
+
+static func _creators_from_opts_q89(opts: Dictionary, join_slots: Array) -> Dictionary:
 	var out := {}
 	var raw := {}
 	if opts.get("creator") is Dictionary and not (opts["creator"] as Dictionary).is_empty() and not join_slots.is_empty():
@@ -1104,6 +1300,12 @@ static func _creators_from_opts(opts: Dictionary, join_slots: Array) -> Dictiona
 
 ## b-classes: puts each boot creator's effects on its slot (CreatorRules.apply_to_session), lead slot first.
 func _apply_boot_creators(creators: Dictionary, lead_slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_apply_boot_creators_q89(creators, lead_slot)
+	ValleyLife.QE("valley_session._apply_boot_creators", _qt)
+
+
+func _apply_boot_creators_q89(creators: Dictionary, lead_slot: int) -> void:
 	if creators.is_empty():
 		return
 	if creators.has(lead_slot):
@@ -1118,6 +1320,13 @@ func _apply_boot_creators(creators: Dictionary, lead_slot: int) -> void:
 
 ## The part of a wizard background the session keeps (and saves): ids, names, the story, kit and skills.
 static func _journey_background_record(bg: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _journey_background_record_q89(bg)
+	ValleyLife.QE("valley_session._journey_background_record", _qt)
+	return _qr
+
+
+static func _journey_background_record_q89(bg: Dictionary) -> Dictionary:
 	if bg.is_empty():
 		return {}
 	var out := {}
@@ -1131,11 +1340,25 @@ static func _journey_background_record(bg: Dictionary) -> Dictionary:
 
 ## The OPENING preset id of this journey's background ("" without one): what the inn's Opening.apply takes.
 func opening_preset_id() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = opening_preset_id_q89()
+	ValleyLife.QE("valley_session.opening_preset_id", _qt)
+	return _qr
+
+
+func opening_preset_id_q89() -> String:
 	var op: Dictionary = journey.get("opening", {}) if journey.get("opening") is Dictionary else {}
 	return String(op.get("preset", ""))
 
 
 func _pick_target_settlement(kind_hint: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _pick_target_settlement_q89(kind_hint)
+	ValleyLife.QE("valley_session._pick_target_settlement", _qt)
+	return _qr
+
+
+func _pick_target_settlement_q89(kind_hint: String) -> int:
 	if chronicle == null:
 		return 0
 	var v: Object = chronicle.call(&"view")
@@ -1153,6 +1376,13 @@ func _pick_target_settlement(kind_hint: String) -> int:
 ## Joins `player_slot` cleanly across Chronicle, GameSession (PlayerSlots + NoticeFeed),
 ## ValleySurfaces, PlayerQuestLog, SwimController, and NeedsSim.
 func join_slot(player_slot: int, settlement_id: int = 0, starting_coin: int = 120, adopt_person: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = join_slot_q89(player_slot, settlement_id, starting_coin, adopt_person)
+	ValleyLife.QE("valley_session.join_slot", _qt)
+	return _qr
+
+
+func join_slot_q89(player_slot: int, settlement_id: int = 0, starting_coin: int = 120, adopt_person: int = 0) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	if player_slot < 0 or player_slot >= SaveGame.SHARED_SECTION:
@@ -1187,6 +1417,12 @@ func join_slot(player_slot: int, settlement_id: int = 0, starting_coin: int = 12
 
 ## WS7: carries every purse mirror's pending change into ValleySurfaces for every joined slot.
 func reconcile_purses() -> void:
+	var _qt := ValleyLife.QB()
+	reconcile_purses_q89()
+	ValleyLife.QE("valley_session.reconcile_purses", _qt)
+
+
+func reconcile_purses_q89() -> void:
 	if purse == null or surfaces == null:
 		return
 	var ks := surfaces._players.keys()
@@ -1199,6 +1435,12 @@ func reconcile_purses() -> void:
 ## companions and houses), gives a fresh slot its starting kit, and makes every purse mirror equal the
 ## ValleySurfaces purse.
 func _join_progression(player_slot: int, person_id: int, tick: int) -> void:
+	var _qt := ValleyLife.QB()
+	_join_progression_q89(player_slot, person_id, tick)
+	ValleyLife.QE("valley_session._join_progression", _qt)
+
+
+func _join_progression_q89(player_slot: int, person_id: int, tick: int) -> void:
 	if progression == null:
 		return
 	if not _progression_chronicle_bound and chronicle != null:
@@ -1220,6 +1462,12 @@ func _join_progression(player_slot: int, person_id: int, tick: int) -> void:
 ## is known at the realm's hall from the first hour: the ruler as Councillor, any other officer by birth as Elder
 ## (FactionLedger.seat_by_station). A guard or a soldier is Sworn. Anyone else starts as an Outsider and earns the ladder.
 func _seat_by_station(player_slot: int, person_id: int) -> void:
+	var _qt := ValleyLife.QB()
+	_seat_by_station_q89(player_slot, person_id)
+	ValleyLife.QE("valley_session._seat_by_station", _qt)
+
+
+func _seat_by_station_q89(player_slot: int, person_id: int) -> void:
 	var fl: FactionLedger = progression.faction_ledger if progression != null else null
 	if fl == null or chronicle == null or person_id <= 0 or not chronicle.has_method(&"directive_check"):
 		return
@@ -1250,6 +1498,13 @@ var _start_who := {}                  # player_slot -> {creator, background}, se
 
 
 func _grant_starting_gear(player_slot: int, person_id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _grant_starting_gear_q89(player_slot, person_id)
+	ValleyLife.QE("valley_session._grant_starting_gear", _qt)
+	return _qr
+
+
+func _grant_starting_gear_q89(player_slot: int, person_id: int) -> Dictionary:
 	if not ThemeTown.runs("start_gear"):
 		return {"ok": true, "kind": "none", "items": []}    # B5: this theme's newcomer carries its goods, not the default kit
 	var who: Dictionary = (_start_who.get(player_slot, {}) as Dictionary).duplicate()
@@ -1270,6 +1525,13 @@ func _grant_starting_gear(player_slot: int, person_id: int) -> Dictionary:
 
 
 func _role_of(person_id: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _role_of_q89(person_id)
+	ValleyLife.QE("valley_session._role_of", _qt)
+	return _qr
+
+
+func _role_of_q89(person_id: int) -> String:
 	if chronicle != null and person_id != 0:
 		for n: Variant in chronicle.call(&"get_notables", 0):
 			if n is Dictionary and int((n as Dictionary).get("id", 0)) == person_id:
@@ -1280,6 +1542,12 @@ func _role_of(person_id: int) -> String:
 ## WS7: builds the Council's counting houses (M8Session seeded from the Chronicle) and the Crime page's
 ## session on first use, and joins `player_slot` to both. They are not saved with the valley yet (README).
 func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> void:
+	var _qt := ValleyLife.QB()
+	ensure_hub_models_q89(player_slot, display_name)
+	ValleyLife.QE("valley_session.ensure_hub_models", _qt)
+
+
+func ensure_hub_models_q89(player_slot: int, display_name: String = "Wayfarer") -> void:
 	if chronicle == null:
 		return
 	var home := int(slot_locations.get(player_slot, active_settlement_id))
@@ -1321,6 +1589,13 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 ## is wired to live config overrides (`player.warband_cap`), rank cap (`ValleyRankVerbs`), one purse (`ValleyPurse`),
 ## and recruited companions (`CompanionParty`) without requiring any 3D Node.
 func ensure_war_band(player_slot: int = 0) -> WarBand:
+	var _qt := ValleyLife.QB()
+	var _qr: WarBand = ensure_war_band_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_war_band", _qt)
+	return _qr
+
+
+func ensure_war_band_q89(player_slot: int = 0) -> WarBand:
 	var band := WarBandSave.band_of(self)
 	if band == null:
 		return null
@@ -1361,6 +1636,13 @@ func ensure_war_band(player_slot: int = 0) -> WarBand:
 
 ## Returns true if `player_slot` owns at least one mount in `ValleyMountSave` or `hub_m8.travel` (obeying `travel.mounts`).
 func slot_has_mount(player_slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = slot_has_mount_q89(player_slot)
+	ValleyLife.QE("valley_session.slot_has_mount", _qt)
+	return _qr
+
+
+func slot_has_mount_q89(player_slot: int) -> bool:
 	var ov := _JourneyKnobs.overrides_of(self)
 	if ov.has("travel.mounts") and not bool(ov["travel.mounts"]):
 		return false
@@ -1381,6 +1663,13 @@ func slot_has_mount(player_slot: int) -> bool:
 
 
 func _settlement_record_by_id(sid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _settlement_record_by_id_q89(sid)
+	ValleyLife.QE("valley_session._settlement_record_by_id", _qt)
+	return _qr
+
+
+func _settlement_record_by_id_q89(sid: int) -> Dictionary:
 	if chronicle != null and chronicle.has_method(&"get_settlements"):
 		for s_v: Variant in chronicle.call(&"get_settlements"):
 			if s_v is Dictionary and int((s_v as Dictionary).get("id", 0)) == sid:
@@ -1396,6 +1685,13 @@ func _settlement_record_by_id(sid: int) -> Dictionary:
 ## Pure deterministic route forecast between `player_slot`'s current settlement and `to_settlement_id`.
 ## `by`: "road", "guide" (a hired man over a shut pass) or "ferry" (no mud and no snow on the water).
 func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: String = "trot", by: String = "road") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = plan_settlement_travel_q89(player_slot, to_settlement_id, gait, by)
+	ValleyLife.QE("valley_session.plan_settlement_travel", _qt)
+	return _qr
+
+
+func plan_settlement_travel_q89(player_slot: int, to_settlement_id: int, gait: String = "trot", by: String = "road") -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	var from_id := int(slot_locations.get(player_slot, active_settlement_id))
@@ -1489,11 +1785,25 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 
 ## Whether both are towns of the open country, whose ways are measured on the ground (ValleyMap.ways_m).
 func _ways_known(a: int, b: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _ways_known_q89(a, b)
+	ValleyLife.QE("valley_session._ways_known", _qt)
+	return _qr
+
+
+func _ways_known_q89(a: int, b: int) -> bool:
 	return valley_map != null and not RoadWays.planted_blind and (valley_map.ways_m.get(a, {}) as Dictionary).has(b)
 
 
 ## The kilometres between two towns: by the country's own roads where both lie in it, else as the crow flies over the Chronicle's map.
 func _road_km(a: int, b: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _road_km_q89(a, b)
+	ValleyLife.QE("valley_session._road_km", _qt)
+	return _qr
+
+
+func _road_km_q89(a: int, b: int) -> float:
 	if _ways_known(a, b):
 		return maxf(0.1, snappedf(float(valley_map.ways_m[a][b]) / 1000.0, 0.1))
 	var ra := _settlement_record_by_id(a)
@@ -1505,6 +1815,13 @@ func _road_km(a: int, b: int) -> float:
 ## Executes deterministic multi-settlement fast travel with Chronicle time compression, road encounter roll
 ## (STREAM_TRV_ENCOUNTER obeying `travel.encounter_rate`), market sync, journal entry & News-on-Arrival digest.
 func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = travel_to_settlement_q89(player_slot, to_settlement_id, opts)
+	ValleyLife.QE("valley_session.travel_to_settlement", _qt)
+	return _qr
+
+
+func travel_to_settlement_q89(player_slot: int, to_settlement_id: int, opts: Dictionary = {}) -> Dictionary:
 	var gait := String(opts.get("gait", "trot"))
 	var plan := plan_settlement_travel(player_slot, to_settlement_id, gait, String(opts.get("mode", "road")))
 	if not bool(plan.get("ok", false)):
@@ -1592,6 +1909,13 @@ func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Diction
 
 ## Lazy-creates & joins `player_slot` on Wilderness Campcraft (G-6: shelter, hearth, recipes, whetstone, 3-watch night).
 func ensure_campcraft_sim(player_slot: int = 0) -> CampcraftHearthSim:
+	var _qt := ValleyLife.QB()
+	var _qr: CampcraftHearthSim = ensure_campcraft_sim_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_campcraft_sim", _qt)
+	return _qr
+
+
+func ensure_campcraft_sim_q89(player_slot: int = 0) -> CampcraftHearthSim:
 	if campcraft_sim == null:
 		campcraft_sim = CampcraftHearthSim.new(world_seed)
 		if not _staged_campcraft_state.is_empty():
@@ -1610,6 +1934,13 @@ func ensure_campcraft_sim(player_slot: int = 0) -> CampcraftHearthSim:
 
 ## Lazy-creates & joins `player_slot` on Wilderness Gathering (G-1/G-2/G-3: forage, mine, hunt obeying `player.gather_yield`).
 func ensure_gather_sim(player_slot: int = 0) -> SgSession:
+	var _qt := ValleyLife.QB()
+	var _qr: SgSession = ensure_gather_sim_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_gather_sim", _qt)
+	return _qr
+
+
+func ensure_gather_sim_q89(player_slot: int = 0) -> SgSession:
 	if gather_sim == null:
 		gather_sim = SgSession.new(SgData.new(), world_seed, Vector3i(16, 8, 16))
 		if chronicle != null:
@@ -1649,6 +1980,13 @@ func ensure_gather_sim(player_slot: int = 0) -> SgSession:
 
 ## Pure headless wilderness gather action (forage / mine / hunt) obeying `player.gather_yield` & `RealmRng.STREAM_PLR_GATHER`.
 func perform_gather_action(player_slot: int, kind: String, args: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = perform_gather_action_q89(player_slot, kind, args)
+	ValleyLife.QE("valley_session.perform_gather_action", _qt)
+	return _qr
+
+
+func perform_gather_action_q89(player_slot: int, kind: String, args: Dictionary = {}) -> Dictionary:
 	var sg := ensure_gather_sim(player_slot)
 	if sg == null:
 		return {"ok": false, "error": "gather_sim unavailable"}
@@ -1701,6 +2039,13 @@ func perform_gather_action(player_slot: int, kind: String, args: Dictionary = {}
 ## Old saves (and picks made before the slot had a ledger): the walked forage's flora counted in the gather sim's slot
 ## records moves into the ItemLedger once, live or still staged for the lazy gather sim. Returns the count moved.
 func migrate_gather_flora() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = migrate_gather_flora_q89()
+	ValleyLife.QE("valley_session.migrate_gather_flora", _qt)
+	return _qr
+
+
+func migrate_gather_flora_q89() -> int:
 	# A save carries a slot's gather records twice (GATH `gather_slots` and the valley chunk's `gather_state`) and
 	# ensure_gather_sim uses the first it finds (live sim, then GATH, then the valley chunk): the same order here, so
 	# the first copy moves and the later copies of that slot are only cleared.
@@ -1734,6 +2079,13 @@ func migrate_gather_flora() -> int:
 
 ## Lazy-creates & joins `player_slot` on ElectionCampaignSim (G-45), auto-seeding a Chronicle-backed council seat.
 func ensure_election_sim(player_slot: int = 0) -> ElectionCampaignSim:
+	var _qt := ValleyLife.QB()
+	var _qr: ElectionCampaignSim = ensure_election_sim_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_election_sim", _qt)
+	return _qr
+
+
+func ensure_election_sim_q89(player_slot: int = 0) -> ElectionCampaignSim:
 	if election_sim == null:
 		election_sim = ElectionCampaignSim.new(world_seed, notice_feed)
 		if not _staged_election_state.is_empty():
@@ -1782,6 +2134,13 @@ func ensure_election_sim(player_slot: int = 0) -> ElectionCampaignSim:
 
 ## Lazy-builds and joins `player_slot` on the Chronicle-backed MaritimeShippingSim (applying staged Format-3 state if any).
 func ensure_maritime_sim(player_slot: int, display_name: String = "Wayfarer") -> MaritimeShippingSim:
+	var _qt := ValleyLife.QB()
+	var _qr: MaritimeShippingSim = ensure_maritime_sim_q89(player_slot, display_name)
+	ValleyLife.QE("valley_session.ensure_maritime_sim", _qt)
+	return _qr
+
+
+func ensure_maritime_sim_q89(player_slot: int, display_name: String = "Wayfarer") -> MaritimeShippingSim:
 	if chronicle == null:
 		return null
 	if maritime_sim == null:
@@ -1807,6 +2166,13 @@ func ensure_maritime_sim(player_slot: int, display_name: String = "Wayfarer") ->
 
 ## Lazy-builds and joins `player_slot` on the Chronicle-backed ShipyardArmadaSim (applying staged Format-3 state if any).
 func ensure_shipyard_sim(player_slot: int, display_name: String = "Wayfarer") -> ShipyardArmadaSim:
+	var _qt := ValleyLife.QB()
+	var _qr: ShipyardArmadaSim = ensure_shipyard_sim_q89(player_slot, display_name)
+	ValleyLife.QE("valley_session.ensure_shipyard_sim", _qt)
+	return _qr
+
+
+func ensure_shipyard_sim_q89(player_slot: int, display_name: String = "Wayfarer") -> ShipyardArmadaSim:
 	if chronicle == null:
 		return null
 	if shipyard_sim == null:
@@ -1842,6 +2208,13 @@ func ensure_shipyard_sim(player_slot: int, display_name: String = "Wayfarer") ->
 # ==============================================================================
 
 func ensure_heist_sim(player_slot: int = 0) -> LockpickTrapStealthSim:
+	var _qt := ValleyLife.QB()
+	var _qr: LockpickTrapStealthSim = ensure_heist_sim_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_heist_sim", _qt)
+	return _qr
+
+
+func ensure_heist_sim_q89(player_slot: int = 0) -> LockpickTrapStealthSim:
 	if heist_sim == null:
 		heist_sim = LockpickTrapStealthSim.new(world_seed ^ 0x517A)
 		if game_session != null and game_session.slots != null:
@@ -1870,6 +2243,13 @@ func ensure_heist_sim(player_slot: int = 0) -> LockpickTrapStealthSim:
 
 
 func ensure_codex(player_slot: int = 0) -> WorldCodexModel:
+	var _qt := ValleyLife.QB()
+	var _qr: WorldCodexModel = ensure_codex_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_codex", _qt)
+	return _qr
+
+
+func ensure_codex_q89(player_slot: int = 0) -> WorldCodexModel:
 	if codex == null:
 		codex = WorldCodexModel.new(world_seed, chronicle, false)
 		codex.attach_notice_feed(notice_feed)
@@ -1885,6 +2265,13 @@ func ensure_codex(player_slot: int = 0) -> WorldCodexModel:
 
 
 func ensure_horsemanship(player_slot: int = 0) -> HorsemanshipStablesSim:
+	var _qt := ValleyLife.QB()
+	var _qr: HorsemanshipStablesSim = ensure_horsemanship_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_horsemanship", _qt)
+	return _qr
+
+
+func ensure_horsemanship_q89(player_slot: int = 0) -> HorsemanshipStablesSim:
 	if horsemanship_sim == null:
 		horsemanship_sim = HorsemanshipStablesSim.new(world_seed ^ 0x4852)
 		var st_hs := ValleyExtendedSave._staged_of(self, "horsemanship_state")
@@ -1901,6 +2288,13 @@ func ensure_horsemanship(player_slot: int = 0) -> HorsemanshipStablesSim:
 
 
 func ensure_retinue(player_slot: int = 0) -> CompanionRetinueSim:
+	var _qt := ValleyLife.QB()
+	var _qr: CompanionRetinueSim = ensure_retinue_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_retinue", _qt)
+	return _qr
+
+
+func ensure_retinue_q89(player_slot: int = 0) -> CompanionRetinueSim:
 	if retinue_sim == null:
 		retinue_sim = CompanionRetinueSim.new(world_seed ^ 0x5245, game_session.slots if game_session != null else null)
 		var st_rt := ValleyExtendedSave._staged_of(self, "retinue_state")
@@ -1917,6 +2311,13 @@ func ensure_retinue(player_slot: int = 0) -> CompanionRetinueSim:
 
 
 func ensure_ecology(player_slot: int = 0) -> WildlifeEcologySim:
+	var _qt := ValleyLife.QB()
+	var _qr: WildlifeEcologySim = ensure_ecology_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_ecology", _qt)
+	return _qr
+
+
+func ensure_ecology_q89(player_slot: int = 0) -> WildlifeEcologySim:
 	if ecology_sim == null:
 		ecology_sim = WildlifeEcologySim.new(world_seed ^ 0x4543, 1000, game_session.slots if game_session != null else null)
 		var st_ec := ValleyExtendedSave._staged_of(self, "ecology_state")
@@ -1935,6 +2336,13 @@ func ensure_ecology(player_slot: int = 0) -> WildlifeEcologySim:
 
 
 func ensure_puzzle_engine(player_slot: int = 0) -> DungeonPuzzleEngine:
+	var _qt := ValleyLife.QB()
+	var _qr: DungeonPuzzleEngine = ensure_puzzle_engine_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_puzzle_engine", _qt)
+	return _qr
+
+
+func ensure_puzzle_engine_q89(player_slot: int = 0) -> DungeonPuzzleEngine:
 	if puzzle_engine == null:
 		puzzle_engine = DungeonPuzzleEngine.new(world_seed ^ 0x505A, "Vault of %s" % settlement_name(active_settlement_id))
 		var st_pz := ValleyExtendedSave._staged_of(self, "puzzle_state")
@@ -1951,6 +2359,13 @@ func ensure_puzzle_engine(player_slot: int = 0) -> DungeonPuzzleEngine:
 
 
 func ensure_boss_sim(player_slot: int = 0) -> BossEncounterSim:
+	var _qt := ValleyLife.QB()
+	var _qr: BossEncounterSim = ensure_boss_sim_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_boss_sim", _qt)
+	return _qr
+
+
+func ensure_boss_sim_q89(player_slot: int = 0) -> BossEncounterSim:
 	if boss_sim == null:
 		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
 		boss_sim = BossEncounterSim.new(world_seed ^ 0x424F, _current_chronicle_tick(), yr)
@@ -1976,6 +2391,13 @@ func ensure_boss_sim(player_slot: int = 0) -> BossEncounterSim:
 
 
 func ensure_astronomy_sim(player_slot: int = 0) -> AstronomyOmensSim:
+	var _qt := ValleyLife.QB()
+	var _qr: AstronomyOmensSim = ensure_astronomy_sim_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_astronomy_sim", _qt)
+	return _qr
+
+
+func ensure_astronomy_sim_q89(player_slot: int = 0) -> AstronomyOmensSim:
 	if astronomy_sim == null:
 		var w_str := weather_sim.weather_state if weather_sim != null else "clear"
 		astronomy_sim = AstronomyOmensSim.new(world_seed ^ 0x4153, _current_chronicle_tick(), w_str)
@@ -1994,6 +2416,13 @@ func ensure_astronomy_sim(player_slot: int = 0) -> AstronomyOmensSim:
 
 
 func ensure_lair_sim(player_slot: int = 0) -> LairSim:
+	var _qt := ValleyLife.QB()
+	var _qr: LairSim = ensure_lair_sim_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_lair_sim", _qt)
+	return _qr
+
+
+func ensure_lair_sim_q89(player_slot: int = 0) -> LairSim:
 	if lair_sim == null:
 		var md := MonsterData.new()
 		md.load_all()
@@ -2025,6 +2454,13 @@ func ensure_lair_sim(player_slot: int = 0) -> LairSim:
 
 
 func ensure_prefs_store() -> ClientPrefsStore:
+	var _qt := ValleyLife.QB()
+	var _qr: ClientPrefsStore = ensure_prefs_store_q89()
+	ValleyLife.QE("valley_session.ensure_prefs_store", _qt)
+	return _qr
+
+
+func ensure_prefs_store_q89() -> ClientPrefsStore:
 	if prefs_store == null:
 		prefs_store = ClientPrefsStore.new(true)
 		var st_cp := ValleyExtendedSave._staged_of(self, "client_prefs_slots")
@@ -2037,18 +2473,39 @@ func ensure_prefs_store() -> ClientPrefsStore:
 
 
 func ensure_input_binder() -> InputBinder:
+	var _qt := ValleyLife.QB()
+	var _qr: InputBinder = ensure_input_binder_q89()
+	ValleyLife.QE("valley_session.ensure_input_binder", _qt)
+	return _qr
+
+
+func ensure_input_binder_q89() -> InputBinder:
 	if input_binder == null:
 		input_binder = InputBinder.new(true)
 	return input_binder
 
 
 func ensure_autosave_manager() -> AutosaveManager:
+	var _qt := ValleyLife.QB()
+	var _qr: AutosaveManager = ensure_autosave_manager_q89()
+	ValleyLife.QE("valley_session.ensure_autosave_manager", _qt)
+	return _qr
+
+
+func ensure_autosave_manager_q89() -> AutosaveManager:
 	if autosave_manager == null:
 		autosave_manager = AutosaveManager.new(ensure_prefs_store())
 	return autosave_manager
 
 
 func get_hardship_record(player_slot: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_hardship_record_q89(player_slot)
+	ValleyLife.QE("valley_session.get_hardship_record", _qt)
+	return _qr
+
+
+func get_hardship_record_q89(player_slot: int = 0) -> Dictionary:
 	if hardship_imprints_by_slot.get(player_slot) is Dictionary:
 		return (hardship_imprints_by_slot[player_slot] as Dictionary).duplicate(true)
 	return {"slot": player_slot, "life_events": [], "imprint": {}, "trait_deltas": {}, "barks": []}
@@ -2056,6 +2513,13 @@ func get_hardship_record(player_slot: int = 0) -> Dictionary:
 
 ## Evaluates and persists a bounded `HardshipImprint` life event for `player_slot` (G-44), obeying `people.hardship_imprint`.
 func record_life_hardship(player_slot: int, kind: String, ctx: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = record_life_hardship_q89(player_slot, kind, ctx)
+	ValleyLife.QE("valley_session.record_life_hardship", _qt)
+	return _qr
+
+
+func record_life_hardship_q89(player_slot: int, kind: String, ctx: Dictionary = {}) -> Dictionary:
 	var ov := _JourneyKnobs.overrides_of(self)
 	var enabled := bool(ov.get("people.hardship_imprint", true))
 	var rec := get_hardship_record(player_slot)
@@ -2113,6 +2577,13 @@ func record_life_hardship(player_slot: int, kind: String, ctx: Dictionary = {}) 
 ## Market Auctions, Plague Medicine, Intrigue Network, Noble Dynasties, Royal Assize, Arcane Academy,
 ## Cathedral Megaprojects, Travelling Troupes, Rumour Contracts, Universities). Persisted in RSCH.
 func ensure_institutions_hub(player_slot: int = 0) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = ensure_institutions_hub_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_institutions_hub", _qt)
+	return _qr
+
+
+func ensure_institutions_hub_q89(player_slot: int = 0) -> Object:
 	if institutions_hub == null:
 		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
 		institutions_hub = _InstitutionalRealmHub.new(world_seed ^ 0x494E, _current_chronicle_tick(), yr)
@@ -2137,6 +2608,13 @@ func ensure_institutions_hub(player_slot: int = 0) -> Object:
 ## (Manor Estates, Mining Foundry, Culinary Brewing, Herbalism, Excavation, Caravan Routes, Cartography,
 ## Post Roads, Festival Tourneys, Monastic Abbeys, Library Press, Mercenary Companies). Persisted in RSCH.
 func ensure_enterprise_hub(player_slot: int = 0) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = ensure_enterprise_hub_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_enterprise_hub", _qt)
+	return _qr
+
+
+func ensure_enterprise_hub_q89(player_slot: int = 0) -> Object:
 	if enterprise_hub == null:
 		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
 		enterprise_hub = _RealmEnterpriseHub.new(world_seed ^ 0x454E, _current_chronicle_tick(), yr)
@@ -2161,6 +2639,13 @@ func ensure_enterprise_hub(player_slot: int = 0) -> Object:
 ## Siege Fortifications, Grand Tournament, Cadastral Domesday, Underworld Heists, Canal Locks, Caravanserai,
 ## Wilderness Expeditions, Signal Relays, Stone Bridges, Shipwreck Salvage). Persisted in RSCH.
 func ensure_civic_martial_hub(player_slot: int = 0) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = ensure_civic_martial_hub_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_civic_martial_hub", _qt)
+	return _qr
+
+
+func ensure_civic_martial_hub_q89(player_slot: int = 0) -> Object:
 	if civic_martial_hub == null:
 		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
 		civic_martial_hub = _RealmCivicMartialHub.new(world_seed ^ 0x434D, _current_chronicle_tick(), yr)
@@ -2183,6 +2668,13 @@ func ensure_civic_martial_hub(player_slot: int = 0) -> Object:
 ## Ceramics Majolica, Chandlers Perfumery, Buon Fresco, Horology & Bells, Luthier & Organs, Optics & Lenses,
 ## Papermill & Vellum, Sculptor Foundry, Tannery & Saddlery, Wheelwright Carriages). Persisted in RSCH.
 func ensure_artisans_hub(player_slot: int = 0) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = ensure_artisans_hub_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_artisans_hub", _qt)
+	return _qr
+
+
+func ensure_artisans_hub_q89(player_slot: int = 0) -> Object:
 	if artisans_hub == null:
 		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
 		artisans_hub = _RealmArtisansHub.new(world_seed ^ 0x4152, _current_chronicle_tick(), yr)
@@ -2205,6 +2697,13 @@ func ensure_artisans_hub(player_slot: int = 0) -> Object:
 ## Hydropower Mills, Polder Dykes, Saltworks & Fishery, Viticulture, Aquavitae Distillery, Royal Apiary,
 ## Botanical Orangery, Royal Icehouse). Persisted in RSCH.
 func ensure_agrarian_hub(player_slot: int = 0) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = ensure_agrarian_hub_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_agrarian_hub", _qt)
+	return _qr
+
+
+func ensure_agrarian_hub_q89(player_slot: int = 0) -> Object:
 	if agrarian_hub == null:
 		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
 		agrarian_hub = _RealmAgrarianHub.new(world_seed ^ 0x4147, _current_chronicle_tick(), yr)
@@ -2227,6 +2726,13 @@ func ensure_agrarian_hub(player_slot: int = 0) -> Object:
 ## Textile Sumptuary, Stables & Falconry, Amber & Coral, Alpine Hospice, Thermal Bathhouse, Fauna Ecology,
 ## Royal Menagerie, Pageant Fireworks — completing 66/66 standalone M12 sim coverage). Persisted in RSCH.
 func ensure_court_spectacle_hub(player_slot: int = 0) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = ensure_court_spectacle_hub_q89(player_slot)
+	ValleyLife.QE("valley_session.ensure_court_spectacle_hub", _qt)
+	return _qr
+
+
+func ensure_court_spectacle_hub_q89(player_slot: int = 0) -> Object:
 	if court_spectacle_hub == null:
 		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
 		court_spectacle_hub = _RealmCourtSpectacleHub.new(world_seed ^ 0x4353, _current_chronicle_tick(), yr)
@@ -2247,6 +2753,13 @@ func ensure_court_spectacle_hub(player_slot: int = 0) -> Object:
 
 ## Advances all mounted living-world daily simulations deterministically by `days` (M11, M13, Elections, M8 Bank, Astronomy, Ecology, Lairs, Retinue, Institutions).
 func advance_world_days(days: int = 1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = advance_world_days_q89(days)
+	ValleyLife.QE("valley_session.advance_world_days", _qt)
+	return _qr
+
+
+func advance_world_days_q89(days: int = 1) -> Dictionary:
 	var n_days := clampi(days, 1, 365)
 	var summary := {"days": n_days, "slots_ticked": 0, "bank_defaults": 0}
 	# The sky lives these days first: the clock tells of a midnight before its own weather job has run, and the fields
@@ -2336,6 +2849,12 @@ func advance_world_days(days: int = 1) -> Dictionary:
 ## gated by the slot's ledger rank, rank verb council_seat). Built on first use; saved through ValleyPeopleSave's
 ## valley_politics (NOTB: the shared notables and lobby tallies, each slot's political ledger), applied when built.
 func _ensure_hub_politics(player_slot: int, display_name: String, home: int) -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_hub_politics_q89(player_slot, display_name, home)
+	ValleyLife.QE("valley_session._ensure_hub_politics", _qt)
+
+
+func _ensure_hub_politics_q89(player_slot: int, display_name: String, home: int) -> void:
 	if hub_notables == null:
 		hub_notables = NotablesV2Sim.new(world_seed, notice_feed)
 		_JourneyKnobs.apply_notables(hub_notables, _JourneyKnobs.overrides_of(self))
@@ -2375,6 +2894,12 @@ func _ensure_hub_politics(player_slot: int, display_name: String, home: int) -> 
 ## then ValleyManor.day_step) run on the following frames, P5_DAY_FRAME_BUDGET_USEC of work a frame (pump_p5_day);
 ## the results are those of the one-shot on_day calls. Without a tree (headless tools) it runs at once.
 func bind_p5_clock(clock: Object) -> void:
+	var _qt := ValleyLife.QB()
+	bind_p5_clock_q89(clock)
+	ValleyLife.QE("valley_session.bind_p5_clock", _qt)
+
+
+func bind_p5_clock_q89(clock: Object) -> void:
 	if clock != null and clock.has_signal(&"day_rolled") and not clock.is_connected(&"day_rolled", _on_p5_day):
 		clock.connect(&"day_rolled", _on_p5_day)
 	_p5_clock = weakref(clock) if clock != null else null
@@ -2393,6 +2918,12 @@ var p5_frames := 0                       # frames the P5 day queue has run on
 
 
 func _on_p5_day(day_start: int, days: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_p5_day_q89(day_start, days)
+	ValleyLife.QE("valley_session._on_p5_day", _qt)
+
+
+func _on_p5_day_q89(day_start: int, days: int) -> void:
 	flush_p5_day()                       # a day still in its slices finishes first: days land in order
 	advance_world_days(days)
 	var rv := ValleyRankVerbs.of(self)
@@ -2412,6 +2943,12 @@ func _on_p5_day(day_start: int, days: int) -> void:
 
 
 func _p5_frame() -> void:
+	var _qt := ValleyLife.QB()
+	_p5_frame_q89()
+	ValleyLife.QE("valley_session._p5_frame", _qt)
+
+
+func _p5_frame_q89() -> void:
 	var clock: Object = _p5_clock.get_ref() if _p5_clock != null else null
 	if clock is LivingClock and (clock as LivingClock).passing():
 		return                             # hours passing behind a card: the day's work follows them, as in one go
@@ -2420,6 +2957,13 @@ func _p5_frame() -> void:
 
 ## Runs queued P5 day steps for up to `budget_usec` of work (at least one step). True when the queue is empty.
 func pump_p5_day(budget_usec: int = P5_DAY_FRAME_BUDGET_USEC) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = pump_p5_day_q89(budget_usec)
+	ValleyLife.QE("valley_session.pump_p5_day", _qt)
+	return _qr
+
+
+func pump_p5_day_q89(budget_usec: int = P5_DAY_FRAME_BUDGET_USEC) -> bool:
 	var t0 := Time.get_ticks_usec()
 	var longest := 0
 	while not _p5_jobs.is_empty():
@@ -2446,6 +2990,13 @@ func pump_p5_day(budget_usec: int = P5_DAY_FRAME_BUDGET_USEC) -> bool:
 
 ## Runs the queued P5 day to the end now (a save, a new day, a test). True when anything ran.
 func flush_p5_day() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = flush_p5_day_q89()
+	ValleyLife.QE("valley_session.flush_p5_day", _qt)
+	return _qr
+
+
+func flush_p5_day_q89() -> bool:
 	var ran := not _p5_jobs.is_empty()
 	while not _p5_jobs.is_empty():
 		var e: Dictionary = _p5_jobs[0]
@@ -2456,10 +3007,23 @@ func flush_p5_day() -> bool:
 
 
 func p5_day_pending() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = p5_day_pending_q89()
+	ValleyLife.QE("valley_session.p5_day_pending", _qt)
+	return _qr
+
+
+func p5_day_pending_q89() -> bool:
 	return not _p5_jobs.is_empty()
 
 
 func _p5_stop_pump() -> void:
+	var _qt := ValleyLife.QB()
+	_p5_stop_pump_q89()
+	ValleyLife.QE("valley_session._p5_stop_pump", _qt)
+
+
+func _p5_stop_pump_q89() -> void:
 	if _p5_tree != null and is_instance_valid(_p5_tree) and _p5_tree.process_frame.is_connected(_p5_frame):
 		_p5_tree.process_frame.disconnect(_p5_frame)
 	_p5_tree = null
@@ -2467,6 +3031,13 @@ func _p5_stop_pump() -> void:
 
 ## P5 leader verbs: the session's DirectiveDesk (per-slot options and issue(); chronicle/src/players.cpp rules).
 func directive_desk() -> DirectiveDesk:
+	var _qt := ValleyLife.QB()
+	var _qr: DirectiveDesk = directive_desk_q89()
+	ValleyLife.QE("valley_session.directive_desk", _qt)
+	return _qr
+
+
+func directive_desk_q89() -> DirectiveDesk:
 	if _directive_desk == null:
 		_directive_desk = DirectiveDesk.new(self)
 	return _directive_desk
@@ -2474,6 +3045,13 @@ func directive_desk() -> DirectiveDesk:
 
 ## Plots against a ruler (SIM_CONTRACT §20.12): the session's PlotDesk (per-slot options, odds and issue()).
 func plot_desk() -> PlotDesk:
+	var _qt := ValleyLife.QB()
+	var _qr: PlotDesk = plot_desk_q89()
+	ValleyLife.QE("valley_session.plot_desk", _qt)
+	return _qr
+
+
+func plot_desk_q89() -> PlotDesk:
 	if _plot_desk == null:
 		_plot_desk = PlotDesk.new(self)
 	return _plot_desk
@@ -2483,6 +3061,13 @@ func plot_desk() -> PlotDesk:
 ## livelihoods/needs, M8 siege/banking, maritime/shipyard, or market) through `game_session.bus`
 ## strictly for `player_slot`, flushes deterministically, and returns the unified receipt.
 func submit_sim_command(player_slot: int, op: StringName, args: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = submit_sim_command_q89(player_slot, op, args)
+	ValleyLife.QE("valley_session.submit_sim_command", _qt)
+	return _qr
+
+
+func submit_sim_command_q89(player_slot: int, op: StringName, args: Dictionary = {}) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	if not surfaces.has_player(player_slot) or not game_session.slots.is_active(player_slot):
@@ -2514,6 +3099,13 @@ func submit_sim_command(player_slot: int, op: StringName, args: Dictionary = {})
 
 ## Accepts a materialized quest for `player_slot` strictly via canonical CommandBus (`&"accept_quest"`).
 func accept_quest_via_bus(player_slot: int, quest_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = accept_quest_via_bus_q89(player_slot, quest_id)
+	ValleyLife.QE("valley_session.accept_quest_via_bus", _qt)
+	return _qr
+
+
+func accept_quest_via_bus_q89(player_slot: int, quest_id: String) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	if not surfaces.has_player(player_slot) or not game_session.slots.is_active(player_slot):
@@ -2532,6 +3124,13 @@ func accept_quest_via_bus(player_slot: int, quest_id: String) -> Dictionary:
 
 
 func settlement_name(settlement_id: int = 0) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = settlement_name_q89(settlement_id)
+	ValleyLife.QE("valley_session.settlement_name", _qt)
+	return _qr
+
+
+func settlement_name_q89(settlement_id: int = 0) -> String:
 	var sid := settlement_id if settlement_id != 0 else active_settlement_id
 	var h := valley_map.hamlet_by_settlement(sid)
 	if not h.is_empty():
@@ -2545,11 +3144,25 @@ func settlement_name(settlement_id: int = 0) -> String:
 
 ## What the Chronicle and the ledger call it, for records (an item's origin); players read `settlement_name`.
 func recorded_name(settlement_id: int = 0) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = recorded_name_q89(settlement_id)
+	ValleyLife.QE("valley_session.recorded_name", _qt)
+	return _qr
+
+
+func recorded_name_q89(settlement_id: int = 0) -> String:
 	var sid := settlement_id if settlement_id != 0 else active_settlement_id
 	return String(valley_map.hamlet_by_settlement(sid).get("recorded_name", settlement_name(sid)))
 
 
 func settlement_culture(settlement_id: int = 0) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = settlement_culture_q89(settlement_id)
+	ValleyLife.QE("valley_session.settlement_culture", _qt)
+	return _qr
+
+
+func settlement_culture_q89(settlement_id: int = 0) -> String:
 	var sid := settlement_id if settlement_id != 0 else active_settlement_id
 	var h := valley_map.hamlet_by_settlement(sid)
 	if not h.is_empty():
@@ -2558,6 +3171,13 @@ func settlement_culture(settlement_id: int = 0) -> String:
 
 
 func get_structure_state(settlement_id: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_structure_state_q89(settlement_id)
+	ValleyLife.QE("valley_session.get_structure_state", _qt)
+	return _qr
+
+
+func get_structure_state_q89(settlement_id: int = 0) -> Dictionary:
 	var sid := settlement_id if settlement_id != 0 else active_settlement_id
 	if not structure_states.has(sid):
 		structure_states[sid] = _default_structure_state()
@@ -2566,6 +3186,13 @@ func get_structure_state(settlement_id: int = 0) -> Dictionary:
 
 ## Moves a player slot's active settlement focus and drains any queued arrival notices for that settlement.
 func arrive_at_settlement(player_slot: int, settlement_id: int) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = arrive_at_settlement_q89(player_slot, settlement_id)
+	ValleyLife.QE("valley_session.arrive_at_settlement", _qt)
+	return _qr
+
+
+func arrive_at_settlement_q89(player_slot: int, settlement_id: int) -> Array[Dictionary]:
 	if settlement_id == 0:
 		return []
 	slot_locations[player_slot] = settlement_id
@@ -2576,6 +3203,13 @@ func arrive_at_settlement(player_slot: int, settlement_id: int) -> Array[Diction
 
 ## Synchronizes ValleyMap, QuestDirector, and ValleySurfaces market prices strictly from `chronicle.view()`.
 func sync_all() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sync_all_q89()
+	ValleyLife.QE("valley_session.sync_all", _qt)
+	return _qr
+
+
+func sync_all_q89() -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {}
 	valley_map.sync_from_chronicle(chronicle, structure_states)
@@ -2599,6 +3233,13 @@ func sync_all() -> Dictionary:
 ## the realm, 700 quests: 2 to 3 s in one frame at a town's gate. The others' come with the living clock's day (LivingClock,
 ## a few settlements a frame).
 func sync_place() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sync_place_q89()
+	ValleyLife.QE("valley_session.sync_place", _qt)
+	return _qr
+
+
+func sync_place_q89() -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {}
 	valley_map.sync_from_chronicle(chronicle, structure_states)
@@ -2615,6 +3256,12 @@ func sync_place() -> Dictionary:
 
 
 func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_market_prices_from_chronicle_q89(settlement_id)
+	ValleyLife.QE("valley_session._sync_market_prices_from_chronicle", _qt)
+
+
+func _sync_market_prices_from_chronicle_q89(settlement_id: int) -> void:
 	if chronicle == null:
 		return
 	var board: Dictionary = chronicle.call(&"view").call(&"prices", settlement_id)
@@ -2642,6 +3289,13 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 
 ## Live 8-good Chronicle Price Board + Shop buy/sell prices for `settlement_id`.
 func price_board(settlement_id: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = price_board_q89(settlement_id)
+	ValleyLife.QE("valley_session.price_board", _qt)
+	return _qr
+
+
+func price_board_q89(settlement_id: int = 0) -> Dictionary:
 	var sid := settlement_id if settlement_id != 0 else active_settlement_id
 	if chronicle == null:
 		return {}
@@ -2681,6 +3335,13 @@ func price_board(settlement_id: int = 0) -> Dictionary:
 
 
 func prices_hash(settlement_id: int = 0) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prices_hash_q89(settlement_id)
+	ValleyLife.QE("valley_session.prices_hash", _qt)
+	return _qr
+
+
+func prices_hash_q89(settlement_id: int = 0) -> String:
 	var pb := price_board(settlement_id)
 	var parts: PackedStringArray = []
 	for r: Dictionary in pb.get("goods", []):
@@ -2694,6 +3355,13 @@ func prices_hash(settlement_id: int = 0) -> String:
 ## Executes one of the signature M4 player deeds through Chronicle's P0 journaled pipeline,
 ## advances `advance_days` (default 3 days so consequences ripple within 1-3 sessions), and syncs ALL 4 surfaces + NoticeFeed.
 func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = perform_deed_q89(player_slot, deed_kind, opts)
+	ValleyLife.QE("valley_session.perform_deed", _qt)
+	return _qr
+
+
+func perform_deed_q89(player_slot: int, deed_kind: String, opts: Dictionary = {}) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	var sid := int(opts.get("settlement_id", slot_locations.get(player_slot, active_settlement_id)))
@@ -2913,6 +3581,13 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 
 
 func _pick_active_caravan_id() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _pick_active_caravan_id_q89()
+	ValleyLife.QE("valley_session._pick_active_caravan_id", _qt)
+	return _qr
+
+
+func _pick_active_caravan_id_q89() -> int:
 	var best_id := 0
 	var best_score := -1.0
 	for c in chronicle.call(&"view").call(&"get_active_caravans"):
@@ -2934,6 +3609,13 @@ func _pick_active_caravan_id() -> int:
 
 ## Builds live Chronicle Book data for `player_slot` at `settlement_id`.
 func build_chronicle_book(player_slot: int = 0, settlement_id: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = build_chronicle_book_q89(player_slot, settlement_id)
+	ValleyLife.QE("valley_session.build_chronicle_book", _qt)
+	return _qr
+
+
+func build_chronicle_book_q89(player_slot: int = 0, settlement_id: int = 0) -> Dictionary:
 	var sid := settlement_id if settlement_id != 0 else active_settlement_id
 	return _ChronicleBook.build_book_data(chronicle, sid, player_slot, quest_log)
 
@@ -2941,6 +3623,13 @@ func build_chronicle_book(player_slot: int = 0, settlement_id: int = 0) -> Dicti
 ## Generates live ambient NPC dialogue, market talk, and quest/rumour lines from live Chronicle state.
 ## Guaranteed 0 unresolved tokens and 0 dev-doc/engine leaks.
 func build_dialogue_snapshot(player_slot: int = 0, settlement_id: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = build_dialogue_snapshot_q89(player_slot, settlement_id)
+	ValleyLife.QE("valley_session.build_dialogue_snapshot", _qt)
+	return _qr
+
+
+func build_dialogue_snapshot_q89(player_slot: int = 0, settlement_id: int = 0) -> Dictionary:
 	var sid := settlement_id if settlement_id != 0 else active_settlement_id
 	var sname := settlement_name(sid)
 	var pb := price_board(sid)
@@ -3002,6 +3691,13 @@ func build_dialogue_snapshot(player_slot: int = 0, settlement_id: int = 0) -> Di
 ## Captures a canonical 4-surface snapshot for Premise Proof comparison (Prices, Dialogue/Book/Quests, Map, Voxels)
 ## plus NoticeFeed telemetry for `player_slot`.
 func capture_four_surfaces(player_slot: int = 0, settlement_id: int = 0, voxel_hash: String = "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = capture_four_surfaces_q89(player_slot, settlement_id, voxel_hash)
+	ValleyLife.QE("valley_session.capture_four_surfaces", _qt)
+	return _qr
+
+
+func capture_four_surfaces_q89(player_slot: int = 0, settlement_id: int = 0, voxel_hash: String = "") -> Dictionary:
 	var sid := settlement_id if settlement_id != 0 else active_settlement_id
 	var pb := price_board(sid)
 	var dlg := build_dialogue_snapshot(player_slot, sid)
@@ -3085,6 +3781,13 @@ func capture_four_surfaces(player_slot: int = 0, settlement_id: int = 0, voxel_h
 
 
 func _logical_voxel_signature(sid: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _logical_voxel_signature_q89(sid)
+	ValleyLife.QE("valley_session._logical_voxel_signature", _qt)
+	return _qr
+
+
+func _logical_voxel_signature_q89(sid: int) -> String:
 	var st := get_structure_state(sid)
 	return ("V|%d|burn=%s|cond=%d|res=%s|clr=%s|cr=%s|ce=%s" % [
 		sid, str(st["granary_burned"]), int(st["granary_condition"]),
@@ -3094,6 +3797,13 @@ func _logical_voxel_signature(sid: int) -> String:
 
 
 static func normalize_save_path(path: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = normalize_save_path_q89(path)
+	ValleyLife.QE("valley_session.normalize_save_path", _qt)
+	return _qr
+
+
+static func normalize_save_path_q89(path: String) -> String:
 	var p := path.strip_edges()
 	if p == "":
 		return ""
@@ -3103,6 +3813,13 @@ static func normalize_save_path(path: String) -> String:
 
 
 static func _has_non_ascii(s: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _has_non_ascii_q89(s)
+	ValleyLife.QE("valley_session._has_non_ascii", _qt)
+	return _qr
+
+
+static func _has_non_ascii_q89(s: String) -> bool:
 	for i in s.length():
 		if s.unicode_at(i) > 127:
 			return true
@@ -3110,10 +3827,24 @@ static func _has_non_ascii(s: String) -> bool:
 
 
 static func _ascii_stage_path(tag: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _ascii_stage_path_q89(tag)
+	ValleyLife.QE("valley_session._ascii_stage_path", _qt)
+	return _qr
+
+
+static func _ascii_stage_path_q89(tag: String) -> String:
 	return OS.get_temp_dir().path_join("realm_valley_%s_%d_%d.rlmsav" % [tag, OS.get_process_id(), Time.get_ticks_usec()])
 
 
 static func _stamp_envelope_theme_id(raw_bytes: PackedByteArray, target_theme: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _stamp_envelope_theme_id_q89(raw_bytes, target_theme)
+	ValleyLife.QE("valley_session._stamp_envelope_theme_id", _qt)
+	return _qr
+
+
+static func _stamp_envelope_theme_id_q89(raw_bytes: PackedByteArray, target_theme: String) -> Dictionary:
 	var norm := target_theme.strip_edges().to_lower()
 	if norm == "" or raw_bytes.is_empty():
 		return {"ok": true, "changed": false, "bytes": raw_bytes, "envelope": {}}
@@ -3149,6 +3880,13 @@ static func _stamp_envelope_theme_id(raw_bytes: PackedByteArray, target_theme: S
 ## Saves the complete integrated Living Valley session to ONE single Format-3 `.rlmsav` file via SaveGame.
 ## Contains Chronicle binary chunks + PLYR (notice_feed, quest_log, swim, needs) + QDIR + TRVL + ECON + END_.
 func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = save_valley_q89(path, voxel_summary, opts)
+	ValleyLife.QE("valley_session.save_valley", _qt)
+	return _qr
+
+
+func save_valley_q89(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	if before_save.is_valid():
@@ -3234,6 +3972,13 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 ## Transactional: corrupt envelopes, CRC mismatches, bad chunk schemas, or malformed TRVL/ECON payloads
 ## are rejected BEFORE committing and roll back all subsystems so the live session stays untouched.
 func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = load_valley_q89(path, opts)
+	ValleyLife.QE("valley_session.load_valley", _qt)
+	return _qr
+
+
+func load_valley_q89(path: String, opts: Dictionary = {}) -> Dictionary:
 	if not ClassDB.class_exists(&"Chronicle"):
 		return {"ok": false, "error": "Chronicle GDExtension class is not registered"}
 	if not quest_data.loaded:
@@ -3649,6 +4394,13 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 ## session's config overrides and builds (or returns the cached) SiteDungeonRoster from Chronicle's live
 ## `get_sites()` rows or an explicit `region_plan`. Pure headless; zero 3D or rendering state.
 func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: bool = false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = ensure_site_dungeon_roster_q89(region_plan, force_rebuild)
+	ValleyLife.QE("valley_session.ensure_site_dungeon_roster", _qt)
+	return _qr
+
+
+func ensure_site_dungeon_roster_q89(region_plan: Dictionary = {}, force_rebuild: bool = false) -> Dictionary:
 	if not force_rebuild and not site_dungeon_roster.is_empty() and region_plan.is_empty():
 		SiteKept.lay(self, site_dungeon_roster)                          # a site entered since keeps the plan it has
 		return SiteAfterLive.overlay_roster(self, site_dungeon_roster)   # cloud DB life after: plans as they stand now
@@ -3673,6 +4425,13 @@ func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: boo
 
 ## Returns SiteDungeonStory.hooks(plan, near) for `site_id`, or {} if not in the active roster.
 func site_dungeon_hooks(site_id: String, region_plan: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = site_dungeon_hooks_q89(site_id, region_plan)
+	ValleyLife.QE("valley_session.site_dungeon_hooks", _qt)
+	return _qr
+
+
+func site_dungeon_hooks_q89(site_id: String, region_plan: Dictionary = {}) -> Dictionary:
 	var roster := ensure_site_dungeon_roster(region_plan)
 	var plans: Dictionary = roster.get("plans_by_site_id", {})
 	if not plans.has(site_id):
@@ -3684,6 +4443,13 @@ func site_dungeon_hooks(site_id: String, region_plan: Dictionary = {}) -> Dictio
 ## Pushes simmer notices for every roster dungeon linked to a settlement into `player_slot`'s NoticeFeed
 ## (WIRING.md item 3). Deduplicated per `(player_slot, site_id)` so repeated calls never spam duplicates.
 func surface_site_dungeon_hooks(player_slot: int, region_plan: Dictionary = {}) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = surface_site_dungeon_hooks_q89(player_slot, region_plan)
+	ValleyLife.QE("valley_session.surface_site_dungeon_hooks", _qt)
+	return _qr
+
+
+func surface_site_dungeon_hooks_q89(player_slot: int, region_plan: Dictionary = {}) -> int:
 	var roster := ensure_site_dungeon_roster(region_plan)
 	if notice_feed == null or not notice_feed.has_slot(player_slot):
 		return 0
@@ -3721,6 +4487,13 @@ func surface_site_dungeon_hooks(player_slot: int, region_plan: Dictionary = {}) 
 
 
 func _emit_site_dungeon_hook_records(player_slot: int, records: Array, site_id: String, salt: int = 0) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _emit_site_dungeon_hook_records_q89(player_slot, records, site_id, salt)
+	ValleyLife.QE("valley_session._emit_site_dungeon_hook_records", _qt)
+	return _qr
+
+
+func _emit_site_dungeon_hook_records_q89(player_slot: int, records: Array, site_id: String, salt: int = 0) -> int:
 	var dispatched := 0
 	var now_tick := _current_chronicle_tick()
 	var p_setl := int(slot_locations.get(player_slot, active_settlement_id))
@@ -3759,6 +4532,19 @@ func _emit_site_dungeon_hook_records(player_slot: int, records: Array, site_id: 
 ## Applies a site-dungeon gameplay mutation for `player_slot` on `SiteDungeonSave` and fires the matching
 ## `SiteDungeonStory.hooks` notices, deeds, and journal entries (WIRING.md item 4). Pure backend; zero 3D.
 func record_site_dungeon_progress(
+	player_slot: int,
+	site_id: String,
+	action: String,
+	arg: Variant = "",
+	region_plan: Dictionary = {}
+) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = record_site_dungeon_progress_q89(player_slot, site_id, action, arg, region_plan)
+	ValleyLife.QE("valley_session.record_site_dungeon_progress", _qt)
+	return _qr
+
+
+func record_site_dungeon_progress_q89(
 	player_slot: int,
 	site_id: String,
 	action: String,
@@ -3874,6 +4660,13 @@ func record_site_dungeon_progress(
 
 
 static func _default_structure_state() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _default_structure_state_q89()
+	ValleyLife.QE("valley_session._default_structure_state", _qt)
+	return _qr
+
+
+static func _default_structure_state_q89() -> Dictionary:
 	return {
 		"granary_burned": false,
 		"granary_condition": 100,
@@ -3886,6 +4679,13 @@ static func _default_structure_state() -> Dictionary:
 
 
 static func _normalized_structure_state(raw: Variant) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _normalized_structure_state_q89(raw)
+	ValleyLife.QE("valley_session._normalized_structure_state", _qt)
+	return _qr
+
+
+static func _normalized_structure_state_q89(raw: Variant) -> Dictionary:
 	var out := _default_structure_state()
 	if raw is Dictionary:
 		var d: Dictionary = raw
@@ -3900,10 +4700,24 @@ static func _normalized_structure_state(raw: Variant) -> Dictionary:
 
 
 static func _is_num(v: Variant) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_num_q89(v)
+	ValleyLife.QE("valley_session._is_num", _qt)
+	return _qr
+
+
+static func _is_num_q89(v: Variant) -> bool:
 	return (not (v is bool)) and (v is int or v is float) and is_finite(float(v))
 
 
 static func _is_int_keyed(d: Variant) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_int_keyed_q89(d)
+	ValleyLife.QE("valley_session._is_int_keyed", _qt)
+	return _qr
+
+
+static func _is_int_keyed_q89(d: Variant) -> bool:
 	if not (d is Dictionary):
 		return false
 	for k in (d as Dictionary):

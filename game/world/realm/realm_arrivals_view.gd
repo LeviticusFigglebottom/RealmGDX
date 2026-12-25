@@ -79,6 +79,13 @@ var keeper_stand := Vector2.INF
 
 
 static func of(valley: Node) -> RealmArrivalsView:
+	var _qt := ValleyLife.QB()
+	var _qr: RealmArrivalsView = of_q117(valley)
+	ValleyLife.QE("realm_arrivals_view.of", _qt)
+	return _qr
+
+
+static func of_q117(valley: Node) -> RealmArrivalsView:
 	if valley == null:
 		return null
 	var n := valley.get_node_or_null(NODE_NAME)
@@ -92,14 +99,32 @@ static func of(valley: Node) -> RealmArrivalsView:
 
 
 func _ready() -> void:
+	var _qt := ValleyLife.QB()
+	_ready_q117()
+	ValleyLife.QE("realm_arrivals_view._ready", _qt)
+
+
+func _ready_q117() -> void:
 	_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q117()
+	ValleyLife.QE("realm_arrivals_view._exit_tree", _qt)
+
+
+func _exit_tree_q117() -> void:
 	teardown()
 
 
 func teardown() -> void:
+	var _qt := ValleyLife.QB()
+	teardown_q117()
+	ValleyLife.QE("realm_arrivals_view.teardown", _qt)
+
+
+func teardown_q117() -> void:
 	for w: Walker in walkers.values():
 		_drop_rig(w)
 	walkers.clear()
@@ -109,44 +134,99 @@ func teardown() -> void:
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q117(dt)
+	ValleyLife.QE("realm_arrivals_view._process", _qt)
+
+
+func _process_q117(dt: float) -> void:
 	tick(dt)
 
 
 # ------------------------------------------------------------------ the scene's parts
 
 func _session() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q117()
+	ValleyLife.QE("realm_arrivals_view._session", _qt)
+	return _qr
+
+
+func _session_q117() -> Object:
 	return host.get(&"session") as Object if host != null and is_instance_valid(host) else null
 
 
 func collectors() -> RealmCollectors:
+	var _qt := ValleyLife.QB()
+	var _qr: RealmCollectors = collectors_q117()
+	ValleyLife.QE("realm_arrivals_view.collectors", _qt)
+	return _qr
+
+
+func collectors_q117() -> RealmCollectors:
 	var s := _session()
 	return RealmCollectors.of(s) if s != null else null
 
 
 func _ai() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _ai_q117()
+	ValleyLife.QE("realm_arrivals_view._ai", _qt)
+	return _qr
+
+
+func _ai_q117() -> Object:
 	var a: Variant = host.get(&"ai_director") if host != null and is_instance_valid(host) else null
 	return a as Object if a is Object and is_instance_valid(a) else null
 
 
 func _traffic() -> RoadTraffic:
+	var _qt := ValleyLife.QB()
+	var _qr: RoadTraffic = _traffic_q117()
+	ValleyLife.QE("realm_arrivals_view._traffic", _qt)
+	return _qr
+
+
+func _traffic_q117() -> RoadTraffic:
 	var a := _ai()
 	var t: Variant = a.get(&"traffic") if a != null else null
 	return t as RoadTraffic if t is RoadTraffic and is_instance_valid(t) else null
 
 
 func _rigs() -> CrowdRigFactory:
+	var _qt := ValleyLife.QB()
+	var _qr: CrowdRigFactory = _rigs_q117()
+	ValleyLife.QE("realm_arrivals_view._rigs", _qt)
+	return _qr
+
+
+func _rigs_q117() -> CrowdRigFactory:
 	var a := _ai()
 	var r: Variant = a.get(&"rigs") if a != null else null
 	return r as CrowdRigFactory if r is CrowdRigFactory else null
 
 
 func _nav() -> TownNav:
+	var _qt := ValleyLife.QB()
+	var _qr: TownNav = _nav_q117()
+	ValleyLife.QE("realm_arrivals_view._nav", _qt)
+	return _qr
+
+
+func _nav_q117() -> TownNav:
 	var a := _ai()
 	var n: Variant = a.get(&"nav") if a != null else null
 	return n as TownNav if n is TownNav else null
 
 
 func _ground(x: float, z: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _ground_q117(x, z)
+	ValleyLife.QE("realm_arrivals_view._ground", _qt)
+	return _qr
+
+
+func _ground_q117(x: float, z: float) -> float:
 	var w: Variant = host.get(&"world") if host != null else null
 	if w is Object and is_instance_valid(w) and (w as Object).has_method(&"ground_y_at"):
 		return float((w as Object).call(&"ground_y_at", x, z))
@@ -154,10 +234,24 @@ func _ground(x: float, z: float) -> float:
 
 
 func local_slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = local_slot_q117()
+	ValleyLife.QE("realm_arrivals_view.local_slot", _qt)
+	return _qr
+
+
+func local_slot_q117() -> int:
 	return int(host.get(&"local_slot")) if host != null and is_instance_valid(host) else 0
 
 
 func _player_pos() -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = _player_pos_q117()
+	ValleyLife.QE("realm_arrivals_view._player_pos", _qt)
+	return _qr
+
+
+func _player_pos_q117() -> Variant:
 	var pa: Variant = host.get(&"player_actor") if host != null else null
 	if pa is Node3D and is_instance_valid(pa):
 		return (pa as Node3D).global_position
@@ -167,6 +261,12 @@ func _player_pos() -> Variant:
 # ------------------------------------------------------------------ the frame
 
 func tick(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q117(dt)
+	ValleyLife.QE("realm_arrivals_view.tick", _qt)
+
+
+func tick_q117(dt: float) -> void:
 	var rc := collectors()
 	if rc == null or _traffic() == null:
 		return
@@ -195,6 +295,12 @@ func tick(dt: float) -> void:
 
 ## Brings the walkers in line with RealmCollectors.walkers(): new ones spawn, leavers turn round, the gone vanish.
 func _sync(rc: RealmCollectors) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_q117(rc)
+	ValleyLife.QE("realm_arrivals_view._sync", _qt)
+
+
+func _sync_q117(rc: RealmCollectors) -> void:
 	var now := int(_session().get(&"chronicle").call(&"get_tick"))
 	var want := {}
 	var specs := rc.walkers(now)
@@ -229,11 +335,25 @@ func _sync(rc: RealmCollectors) -> void:
 
 
 func _town_now() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _town_now_q117()
+	ValleyLife.QE("realm_arrivals_view._town_now", _qt)
+	return _qr
+
+
+func _town_now_q117() -> int:
 	return int(_session().get(&"active_settlement_id")) if _session() != null else 0
 
 
 ## The door of the house that does the counting in the town he is in now; Vector2.INF in the home valley.
 func _away_house() -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _away_house_q117()
+	ValleyLife.QE("realm_arrivals_view._away_house", _qt)
+	return _qr
+
+
+func _away_house_q117() -> Vector2:
 	var life := ValleyLife.of(host)
 	var tl := life.provider("townlife") as TownLife if life != null else null
 	var house := TownDuties.at(tl, host as Node, _town_now(), "counting") if tl != null else {}
@@ -243,6 +363,13 @@ func _away_house() -> Vector2:
 
 
 func _stand_of(spec: Dictionary) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _stand_of_q117(spec)
+	ValleyLife.QE("realm_arrivals_view._stand_of", _qt)
+	return _qr
+
+
+func _stand_of_q117(spec: Dictionary) -> Vector2:
 	var st: Vector2 = spec.get("stand", Vector2.INF)
 	if String(spec.role) in SEEKERS:      # he sets out from the counting house's table, elsewhere from the house that serves as one
 		var house := _away_house()
@@ -257,6 +384,13 @@ func _stand_of(spec: Dictionary) -> Vector2:
 
 
 func _spawn(spec: Dictionary, now: int, rc: RealmCollectors) -> Walker:
+	var _qt := ValleyLife.QB()
+	var _qr: Walker = _spawn_q117(spec, now, rc)
+	ValleyLife.QE("realm_arrivals_view._spawn", _qt)
+	return _qr
+
+
+func _spawn_q117(spec: Dictionary, now: int, rc: RealmCollectors) -> Walker:
 	var w := Walker.new()
 	w.id = String(spec.id)
 	w.spec = spec
@@ -287,6 +421,13 @@ func _spawn(spec: Dictionary, now: int, rc: RealmCollectors) -> Walker:
 
 
 func _since(spec: Dictionary, rc: RealmCollectors) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _since_q117(spec, rc)
+	ValleyLife.QE("realm_arrivals_view._since", _qt)
+	return _qr
+
+
+func _since_q117(spec: Dictionary, rc: RealmCollectors) -> int:
 	match String(spec.role):
 		"collector":
 			return int(rc.visit.get("arrive_tick", -1))
@@ -299,6 +440,13 @@ func _since(spec: Dictionary, rc: RealmCollectors) -> int:
 
 ## The road's points from its far end (s1) to where it meets the town (s0), in valley metres.
 func _road_in(road_id: String) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = _road_in_q117(road_id)
+	ValleyLife.QE("realm_arrivals_view._road_in", _qt)
+	return _qr
+
+
+func _road_in_q117(road_id: String) -> PackedVector2Array:
 	var tr := _traffic()
 	if tr == null or not tr.roads.has(road_id):
 		return PackedVector2Array()
@@ -315,6 +463,12 @@ func _road_in(road_id: String) -> PackedVector2Array:
 
 
 func _leave(w: Walker) -> void:
+	var _qt := ValleyLife.QB()
+	_leave_q117(w)
+	ValleyLife.QE("realm_arrivals_view._leave", _qt)
+
+
+func _leave_q117(w: Walker) -> void:
 	w.leaving = true
 	w.at_stand = false
 	w.away = false
@@ -344,6 +498,12 @@ func _leave(w: Walker) -> void:
 
 ## He walks up to the player; there, when no other card is open, he speaks first.
 func _seek(w: Walker, dt: float, pp: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_seek_q117(w, dt, pp)
+	ValleyLife.QE("realm_arrivals_view._seek", _qt)
+
+
+func _seek_q117(w: Walker, dt: float, pp: Vector3) -> void:
 	w.quiet = maxf(0.0, w.quiet - dt)
 	var here := Vector2(w.pos.x, w.pos.z)
 	var to := Vector2(pp.x, pp.z)
@@ -368,6 +528,12 @@ func _seek(w: Walker, dt: float, pp: Vector3) -> void:
 
 
 func _move(w: Walker, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_move_q117(w, dt)
+	ValleyLife.QE("realm_arrivals_view._move", _qt)
+
+
+func _move_q117(w: Walker, dt: float) -> void:
 	w.t += dt
 	w.walking = false
 	if w.path_i >= w.path.size():
@@ -394,6 +560,13 @@ func _move(w: Walker, dt: float) -> void:
 
 
 func _face_yaw(spec: Dictionary, at: Vector2) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _face_yaw_q117(spec, at)
+	ValleyLife.QE("realm_arrivals_view._face_yaw", _qt)
+	return _qr
+
+
+func _face_yaw_q117(spec: Dictionary, at: Vector2) -> float:
 	var to := Vector2(0.0, -17.0)
 	match String(spec.role):
 		"collector":
@@ -409,6 +582,13 @@ func _face_yaw(spec: Dictionary, at: Vector2) -> float:
 # ------------------------------------------------------------------ bodies
 
 func _look_person(w: Walker) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _look_person_q117(w)
+	ValleyLife.QE("realm_arrivals_view._look_person", _qt)
+	return _qr
+
+
+func _look_person_q117(w: Walker) -> Dictionary:
 	var role: StringName = &"commoner"
 	var wealth: StringName = &"common"
 	match String(w.spec.role):
@@ -426,11 +606,24 @@ func _look_person(w: Walker) -> Dictionary:
 
 
 func _culture() -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = _culture_q117()
+	ValleyLife.QE("realm_arrivals_view._culture", _qt)
+	return _qr
+
+
+func _culture_q117() -> StringName:
 	var wd: Variant = host.get(&"world") if host != null else null
 	return StringName(String((wd as Object).get(&"culture_id"))) if wd is Object and is_instance_valid(wd) else &"hearthfolk"
 
 
 func _draw(w: Walker, dt: float, pp: Variant) -> void:
+	var _qt := ValleyLife.QB()
+	_draw_q117(w, dt, pp)
+	ValleyLife.QE("realm_arrivals_view._draw", _qt)
+
+
+func _draw_q117(w: Walker, dt: float, pp: Variant) -> void:
 	var far := pp != null and (pp as Vector3).distance_to(w.pos) > DRAW_M
 	if w.rig == null:
 		if far:
@@ -469,6 +662,12 @@ func _draw(w: Walker, dt: float, pp: Variant) -> void:
 
 
 func _build(w: Walker) -> void:
+	var _qt := ValleyLife.QB()
+	_build_q117(w)
+	ValleyLife.QE("realm_arrivals_view._build", _qt)
+
+
+func _build_q117(w: Walker) -> void:
 	var rigs := _rigs()
 	if rigs == null:
 		return
@@ -502,6 +701,12 @@ func _build(w: Walker) -> void:
 
 
 func _drop_rig(w: Walker) -> void:
+	var _qt := ValleyLife.QB()
+	_drop_rig_q117(w)
+	ValleyLife.QE("realm_arrivals_view._drop_rig", _qt)
+
+
+func _drop_rig_q117(w: Walker) -> void:
 	var rigs := _rigs()
 	if rigs != null:
 		rigs.forget("realm:" + w.id)
@@ -519,6 +724,13 @@ func _drop_rig(w: Walker) -> void:
 
 ## Where the warden stands: on the town side of the stone bridge, by the west road.
 func _keeper_stand() -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _keeper_stand_q117()
+	ValleyLife.QE("realm_arrivals_view._keeper_stand", _qt)
+	return _qr
+
+
+func _keeper_stand_q117() -> Vector2:
 	if keeper_stand != Vector2.INF:
 		return keeper_stand
 	var tr := _traffic()
@@ -542,6 +754,12 @@ func _keeper_stand() -> Vector2:
 ## The local player at the bridge (the warden's post or the deck): once a game day the warden waves him over, or stops him
 ## and asks (RealmCollectors keeps the count per slot).
 func _check_toll(rc: RealmCollectors, pp: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_check_toll_q117(rc, pp)
+	ValleyLife.QE("realm_arrivals_view._check_toll", _qt)
+
+
+func _check_toll_q117(rc: RealmCollectors, pp: Vector3) -> void:
 	var here := Vector2(pp.x, pp.z)
 	var post := _keeper_stand()
 	var on := here.distance_to(ValleyLandscapeBuilder.BRIDGE_CENTER) <= ValleyLandscapeBuilder.BRIDGE_HALF_LEN \
@@ -561,6 +779,13 @@ func _check_toll(rc: RealmCollectors, pp: Vector3) -> void:
 # ------------------------------------------------------------------ the stop
 
 func _busy() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _busy_q117()
+	ValleyLife.QE("realm_arrivals_view._busy", _qt)
+	return _qr
+
+
+func _busy_q117() -> bool:
 	if host == null or (host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open"))) or bool(host.get(&"_in_dungeon")):
 		return true
 	var a := host.get(&"player_actor") as RigActor
@@ -571,6 +796,12 @@ func _busy() -> bool:
 
 ## Walker `id` stops the player standing at `here`: he steps in front of him and his question is on the card.
 func _stop(id: String, here: Vector2, _said := "") -> void:
+	var _qt := ValleyLife.QB()
+	_stop_q117(id, here, _said)
+	ValleyLife.QE("realm_arrivals_view._stop", _qt)
+
+
+func _stop_q117(id: String, here: Vector2, _said := "") -> void:
 	var w: Walker = walkers.get(id, null)
 	if w == null:
 		return
@@ -590,6 +821,12 @@ func _stop(id: String, here: Vector2, _said := "") -> void:
 
 
 func _go(w: Walker, to: Vector2, pace: float) -> void:
+	var _qt := ValleyLife.QB()
+	_go_q117(w, to, pace)
+	ValleyLife.QE("realm_arrivals_view._go", _qt)
+
+
+func _go_q117(w: Walker, to: Vector2, pace: float) -> void:
 	w.away = true
 	w.at_stand = false
 	w.pace = pace
@@ -599,6 +836,12 @@ func _go(w: Walker, to: Vector2, pace: float) -> void:
 
 
 func _go_back(w: Walker) -> void:
+	var _qt := ValleyLife.QB()
+	_go_back_q117(w)
+	ValleyLife.QE("realm_arrivals_view._go_back", _qt)
+
+
+func _go_back_q117(w: Walker) -> void:
 	w.away = false
 	w.at_stand = false
 	w.pace = WALK_SPEED
@@ -611,6 +854,12 @@ func _go_back(w: Walker) -> void:
 
 ## The collector crosses the square to a player who owes and has not been asked on this visit.
 func _seek_player(rc: RealmCollectors, pp: Vector3, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_seek_player_q117(rc, pp, dt)
+	ValleyLife.QE("realm_arrivals_view._seek_player", _qt)
+
+
+func _seek_player_q117(rc: RealmCollectors, pp: Vector3, dt: float) -> void:
 	var day := int(rc.visit.get("day", -1))
 	if _asked_visit == day or not ask.is_empty() or not rc.collector_here():
 		return
@@ -641,6 +890,12 @@ func _seek_player(rc: RealmCollectors, pp: Vector3, dt: float) -> void:
 
 ## The question stands until it is answered: walked away from, it is a refusal; at the bridge, going back is not.
 func _check_ask(rc: RealmCollectors, pp: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_check_ask_q117(rc, pp)
+	ValleyLife.QE("realm_arrivals_view._check_ask", _qt)
+
+
+func _check_ask_q117(rc: RealmCollectors, pp: Vector3) -> void:
 	if ask.is_empty():
 		return
 	var w: Walker = walkers.get(String(ask.id), null)
@@ -667,6 +922,12 @@ func _check_ask(rc: RealmCollectors, pp: Vector3) -> void:
 
 ## While he asks he is a body like any other: the player goes round him, not through him.
 func _solidify(w: Walker, pp: Variant) -> void:
+	var _qt := ValleyLife.QB()
+	_solidify_q117(w, pp)
+	ValleyLife.QE("realm_arrivals_view._solidify", _qt)
+
+
+func _solidify_q117(w: Walker, pp: Variant) -> void:
 	var want := String(ask.get("id", "-")) == w.id
 	if want and w.solid == null:
 		w.solid = StaticBody3D.new()
@@ -695,6 +956,13 @@ func _solidify(w: Walker, pp: Variant) -> void:
 
 ## InteractPick candidates for the walkers within reach of `pos` (standing or walking).
 func interact_candidates(pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q117(pos)
+	ValleyLife.QE("realm_arrivals_view.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q117(pos: Vector3) -> Array:
 	var out: Array = []
 	for w: Walker in walkers.values():
 		if w.leaving or Vector2(w.pos.x, w.pos.z).distance_to(Vector2(pos.x, pos.z)) > TALK_REACH_M:
@@ -705,6 +973,13 @@ func interact_candidates(pos: Vector3) -> Array:
 
 
 static func prompt_for(t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prompt_for_q117(t)
+	ValleyLife.QE("realm_arrivals_view.prompt_for", _qt)
+	return _qr
+
+
+static func prompt_for_q117(t: Dictionary) -> String:
 	match String(t.get("role", "")):
 		"collector":
 			return "[@interact] Speak with %s (the realm's tax)" % String(t.get("name", "the collector"))
@@ -719,6 +994,13 @@ static func prompt_for(t: Dictionary) -> String:
 
 ## Opens the walker's card. True when one was opened.
 func interact(walker_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = interact_q117(walker_id)
+	ValleyLife.QE("realm_arrivals_view.interact", _qt)
+	return _qr
+
+
+func interact_q117(walker_id: String) -> bool:
 	var w: Walker = walkers.get(walker_id, null)
 	var rc := collectors()
 	if w == null or rc == null:
@@ -738,6 +1020,13 @@ func interact(walker_id: String) -> bool:
 
 
 func card_spec(walker_id: String, notice: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = card_spec_q117(walker_id, notice)
+	ValleyLife.QE("realm_arrivals_view.card_spec", _qt)
+	return _qr
+
+
+func card_spec_q117(walker_id: String, notice: Dictionary = {}) -> Dictionary:
 	var w: Walker = walkers.get(walker_id, null)
 	var rc := collectors()
 	if w == null or rc == null:
@@ -760,6 +1049,12 @@ func card_spec(walker_id: String, notice: Dictionary = {}) -> Dictionary:
 
 
 func _on_card_choice(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q117(choice_id)
+	ValleyLife.QE("realm_arrivals_view._on_card_choice", _qt)
+
+
+func _on_card_choice_q117(choice_id: String) -> void:
 	var w: Walker = walkers.get(_card_ref, null)
 	var rc := collectors()
 	if w != null and rc != null and choice_id == "why" and String(w.spec.role) == "toll_keeper":
@@ -793,11 +1088,23 @@ func _on_card_choice(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_dismissed_q117()
+	ValleyLife.QE("realm_arrivals_view._on_card_dismissed", _qt)
+
+
+func _on_card_dismissed_q117() -> void:
 	if host != null and is_instance_valid(host) and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
 
 func _toast(line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q117(line)
+	ValleyLife.QE("realm_arrivals_view._toast", _qt)
+
+
+func _toast_q117(line: String) -> void:
 	if line == "" or host == null:
 		return
 	var h: Variant = host.get(&"hud")
@@ -807,6 +1114,13 @@ func _toast(line: String) -> void:
 
 ## For tests and the photographer: the walker rows {id, role, name, pos, at_stand, leaving, drawn}.
 func roster() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = roster_q117()
+	ValleyLife.QE("realm_arrivals_view.roster", _qt)
+	return _qr
+
+
+func roster_q117() -> Array:
 	var out: Array = []
 	for id: String in walkers.keys():
 		var w: Walker = walkers[id]

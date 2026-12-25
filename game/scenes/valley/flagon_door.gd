@@ -65,6 +65,13 @@ var _lamp: HungLanternT = null
 
 ## The door node under `valley` (a LivingValley), created on first use.
 static func of(valley: Node) -> FlagonDoor:
+	var _qt := ValleyLife.QB()
+	var _qr: FlagonDoor = of_q55(valley)
+	ValleyLife.QE("flagon_door.of", _qt)
+	return _qr
+
+
+static func of_q55(valley: Node) -> FlagonDoor:
 	var n := valley.get_node_or_null(NODE_NAME)
 	if n is FlagonDoor:
 		return n as FlagonDoor
@@ -77,6 +84,13 @@ static func of(valley: Node) -> FlagonDoor:
 
 ## The RealmLauncher above `node` (worlds live under its world host), or null when the scene runs on its own.
 static func launcher_of(node: Node) -> Node:
+	var _qt := ValleyLife.QB()
+	var _qr: Node = launcher_of_q55(node)
+	ValleyLife.QE("flagon_door.launcher_of", _qt)
+	return _qr
+
+
+static func launcher_of_q55(node: Node) -> Node:
 	var p := node.get_parent() if node != null else null
 	while p != null:
 		if p.has_method(&"enter_interior") and p.has_method(&"leave_interior"):
@@ -87,6 +101,13 @@ static func launcher_of(node: Node) -> Node:
 
 ## Minute of the day (0..1439) the valley is at: the sky clock the player sees, else the Chronicle's.
 static func valley_minute_of_day(valley: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = valley_minute_of_day_q55(valley)
+	ValleyLife.QE("flagon_door.valley_minute_of_day", _qt)
+	return _qr
+
+
+static func valley_minute_of_day_q55(valley: Node) -> int:
 	var rig: Variant = valley.get("atmosphere_rig") if valley != null else null
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		return clampi(int(floor((rig as AtmosphereRig).get_hour() * 60.0 + 0.0001)), 0, 1439)
@@ -98,6 +119,13 @@ static func valley_minute_of_day(valley: Node) -> int:
 
 ## The Chronicle's tick at the start of the valley's day (-1 without one): the inn says the realm's date from it.
 static func valley_day_tick(valley: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = valley_day_tick_q55(valley)
+	ValleyLife.QE("flagon_door.valley_day_tick", _qt)
+	return _qr
+
+
+static func valley_day_tick_q55(valley: Node) -> int:
 	var s: Variant = valley.get("session") if valley != null else null
 	if s != null and (s as Object).get("chronicle") != null:
 		var t := int((s as Object).get("chronicle").call(&"get_tick"))
@@ -108,10 +136,24 @@ static func valley_day_tick(valley: Node) -> int:
 # ------------------------------------------------------------------ the door contract
 
 func _world() -> Node:
+	var _qt := ValleyLife.QB()
+	var _qr: Node = _world_q55()
+	ValleyLife.QE("flagon_door._world", _qt)
+	return _qr
+
+
+func _world_q55() -> Node:
 	return host.get("world") as Node if host != null else null
 
 
 func _landscape() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _landscape_q55()
+	ValleyLife.QE("flagon_door._landscape", _qt)
+	return _qr
+
+
+func _landscape_q55() -> Object:
 	var w := _world()
 	if w == null or not is_instance_valid(w):
 		return null
@@ -121,6 +163,13 @@ func _landscape() -> Object:
 ## The Flagon's doorway (see the class notes for the keys): {site_id, name, interior, door, outside, inside, out_dir,
 ## yaw_out, door_width, door_height, floor_y, source = "world" | "minimal"}; empty before the world is built.
 func entry() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = entry_q55()
+	ValleyLife.QE("flagon_door.entry", _qt)
+	return _qr
+
+
+func entry_q55() -> Dictionary:
 	var ls := _landscape()
 	if ls == null:
 		return {}
@@ -138,6 +187,13 @@ func entry() -> Dictionary:
 ## The minimal anchor: the tavern site's door hook (`SITE_DOORS["tavern"]`) on its own quarter turn. Merge point:
 ## once overhaul-world lands, `tavern_entry` is non-empty and this is never used.
 static func minimal_entry(ls: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = minimal_entry_q55(ls)
+	ValleyLife.QE("flagon_door.minimal_entry", _qt)
+	return _qr
+
+
+static func minimal_entry_q55(ls: Object) -> Dictionary:
 	var plan: Variant = ls.get("site_plan")
 	if plan == null:
 		return {}
@@ -166,6 +222,13 @@ static func minimal_entry(ls: Object) -> Dictionary:
 
 ## True when `p` (a hero's feet) stands in or just before the Flagon's doorway, within `reach` m of its plane.
 func at_door(p: Vector3, reach: float = INTERACT_REACH_M) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = at_door_q55(p, reach)
+	ValleyLife.QE("flagon_door.at_door", _qt)
+	return _qr
+
+
+func at_door_q55(p: Vector3, reach: float = INTERACT_REACH_M) -> bool:
 	var e := entry()
 	if e.is_empty() or AwayTown.is_away(host):   # cloud Y: the Sunken Flagon is in the home town only
 		return false
@@ -179,6 +242,13 @@ func at_door(p: Vector3, reach: float = INTERACT_REACH_M) -> bool:
 ## far out as the room would be offered (QA LOOK_1 no. 2: "Rest" two metres before the door, "Enter" on its step, and the
 ## goal said "Go into the Flagon"). Only by day, when no room is let yet: from dusk a tired man may ask for a bed at once.
 func first_visit() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = first_visit_q55()
+	ValleyLife.QE("flagon_door.first_visit", _qt)
+	return _qr
+
+
+func first_visit_q55() -> bool:
 	if not one_verb:
 		return false
 	var hour := valley_minute_of_day(host) / 60 if host != null else 0
@@ -197,6 +267,13 @@ static var one_verb := true
 
 ## Where the door has the words and the key: in the doorway, or on its step outside.
 func on_step(p: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = on_step_q55(p)
+	ValleyLife.QE("flagon_door.on_step", _qt)
+	return _qr
+
+
+func on_step_q55(p: Vector3) -> bool:
 	if at_door(p):
 		return true
 	var e := entry()
@@ -213,6 +290,13 @@ func on_step(p: Vector3) -> bool:
 
 
 static func door_test(e: Dictionary, p: Vector3, reach: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = door_test_q55(e, p, reach)
+	ValleyLife.QE("flagon_door.door_test", _qt)
+	return _qr
+
+
+static func door_test_q55(e: Dictionary, p: Vector3, reach: float) -> bool:
 	var d: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	var rel := Vector2(p.x - d.x, p.z - d.z)
@@ -224,11 +308,25 @@ static func door_test(e: Dictionary, p: Vector3, reach: float) -> bool:
 ## Where "Rest at the Tavern" is offered: the Flagon's door (World's contract, or the minimal anchor), else
 ## `legacy` (the old `tavern_door` anchor, which World leaves in place for the wave 7/8 station tests).
 func rest_point(legacy: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = rest_point_q55(legacy)
+	ValleyLife.QE("flagon_door.rest_point", _qt)
+	return _qr
+
+
+func rest_point_q55(legacy: Vector3) -> Vector3:
 	var e := entry()
 	return e["door"] as Vector3 if not e.is_empty() else legacy
 
 
 static func rest_point_for(valley: Node, legacy: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = rest_point_for_q55(valley, legacy)
+	ValleyLife.QE("flagon_door.rest_point_for", _qt)
+	return _qr
+
+
+static func rest_point_for_q55(valley: Node, legacy: Vector3) -> Vector3:
 	if not (valley is LivingValley) or valley.get("world") == null:
 		return legacy
 	return of(valley).rest_point(legacy)
@@ -236,6 +334,13 @@ static func rest_point_for(valley: Node, legacy: Vector3) -> Vector3:
 
 ## True when the feet are through the door's plane into the doorway's inner half, moving inward.
 func walking_in(p: Vector3, vel: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = walking_in_q55(p, vel)
+	ValleyLife.QE("flagon_door.walking_in", _qt)
+	return _qr
+
+
+func walking_in_q55(p: Vector3, vel: Vector3) -> bool:
 	var e := entry()
 	if e.is_empty() or not at_door(p, 1.0):
 		return false
@@ -247,6 +352,13 @@ func walking_in(p: Vector3, vel: Vector3) -> bool:
 
 ## The HUD's prompt at the door (ValleyHud), "" elsewhere.
 static func prompt_for(valley: Node, player_pos: Vector3) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prompt_for_q55(valley, player_pos)
+	ValleyLife.QE("flagon_door.prompt_for", _qt)
+	return _qr
+
+
+static func prompt_for_q55(valley: Node, player_pos: Vector3) -> String:
 	if not (valley is LivingValley) or bool(valley.get("_in_dungeon")):
 		return ""
 	var n := valley.get_node_or_null(NODE_NAME)
@@ -263,6 +375,12 @@ static func prompt_for(valley: Node, player_pos: Vector3) -> String:
 ## Walking through the open doorway goes in too (the world's hall has no leaf to open): the valley's taproom is the
 ## residents' (and the view through the door); the player's Flagon is the inn scene.
 func _physics_process(_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_physics_process_q55(_dt)
+	ValleyLife.QE("flagon_door._physics_process", _qt)
+
+
+func _physics_process_q55(_dt: float) -> void:
 	if not ThemeTown.offers("door:flagon"):
 		return                           # B5: the active theme has no such house to walk into
 	if _entering or host == null or bool(host.get("_in_dungeon")) or launcher_of(host) == null:
@@ -279,6 +397,13 @@ func _physics_process(_dt: float) -> void:
 
 ## The interact key at the door: step into the Flagon. False when `pos` is not at the door.
 func try_interact(pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = try_interact_q55(pos)
+	ValleyLife.QE("flagon_door.try_interact", _qt)
+	return _qr
+
+
+func try_interact_q55(pos: Vector3) -> bool:
 	if not on_step(pos):
 		return false
 	return bool(enter().get("ok", false))
@@ -286,6 +411,13 @@ func try_interact(pos: Vector3) -> bool:
 
 ## Leaves the valley through the door. The swap is deferred one frame (it frees this scene).
 func enter() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = enter_q55()
+	ValleyLife.QE("flagon_door.enter", _qt)
+	return _qr
+
+
+func enter_q55() -> Dictionary:
 	if _entering:
 		return {"ok": false, "reason": "already_entering"}
 	var launcher := launcher_of(host)
@@ -330,6 +462,13 @@ func enter() -> Dictionary:
 ## `staying`: a save made inside (RealmLauncher.save_journey_from_interior); what it carries is told again with the rest
 ## of the visit when the traveller walks out (`deeds.recorded`), but entered only once.
 func apply_purse_return(cfg: Dictionary, staying := false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = apply_purse_return_q55(cfg, staying)
+	ValleyLife.QE("flagon_door.apply_purse_return", _qt)
+	return _qr
+
+
+func apply_purse_return_q55(cfg: Dictionary, staying := false) -> Dictionary:
 	last_purse_return = {}
 	if cfg.get("journey_purse") is Dictionary:
 		last_purse_return = JourneyPurse.apply_return(host.get("session") as Object, int(host.get("local_slot")), cfg["journey_purse"] as Dictionary)
@@ -345,6 +484,13 @@ var _told_inside: Array = []                         # this visit's deeds that a
 
 
 func after_world_ready() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = after_world_ready_q55()
+	ValleyLife.QE("flagon_door.after_world_ready", _qt)
+	return _qr
+
+
+func after_world_ready_q55() -> Dictionary:
 	ValleyOpening.of(host).apply_all()
 	_hang_lamp()
 	var cfg: Dictionary = host.get("session_config") as Dictionary if host.get("session_config") is Dictionary else {}
@@ -359,6 +505,12 @@ func after_world_ready() -> Dictionary:
 ## prod-first-look: the Flagon's lamp, on an iron bracket over the door and high enough to be seen across the market's
 ## awnings: the light a traveller on the lane walks toward at dusk.
 func _hang_lamp() -> void:
+	var _qt := ValleyLife.QB()
+	_hang_lamp_q55()
+	ValleyLife.QE("flagon_door._hang_lamp", _qt)
+
+
+func _hang_lamp_q55() -> void:
 	if not ThemeTown.offers("door:flagon"):
 		return
 	var e := entry()
@@ -371,6 +523,12 @@ func _hang_lamp() -> void:
 
 
 func _process(_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q55(_dt)
+	ValleyLife.QE("flagon_door._process", _qt)
+
+
+func _process_q55(_dt: float) -> void:
 	var rig: Variant = host.get("atmosphere_rig") if _lamp != null and host != null else null
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		_lamp.burn(WeatherActs.lamp_hour(host, (rig as AtmosphereRig).get_hour()))
@@ -379,6 +537,13 @@ func _process(_dt: float) -> void:
 ## The valley as the player walks out: the Chronicle as it was left (the snapshot), then moved on by the minutes
 ## spent inside so the sky shows `entry_minute + elapsed`; the player on the forecourt, facing out of the door.
 func arrive_from_interior(entry_minute: int, elapsed_min: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = arrive_from_interior_q55(entry_minute, elapsed_min)
+	ValleyLife.QE("flagon_door.arrive_from_interior", _qt)
+	return _qr
+
+
+func arrive_from_interior_q55(entry_minute: int, elapsed_min: int) -> Dictionary:
 	_entering = false   # P1 perf: a parked valley (RealmLauncher.park_valley_at_door) comes back with this same door
 	var res := pass_time(entry_minute, elapsed_min)
 	if not res.has("minute_of_day"):
@@ -394,6 +559,13 @@ func arrive_from_interior(entry_minute: int, elapsed_min: int) -> Dictionary:
 
 ## The Chronicle and the sky `elapsed_min` after `entry_minute` of the day he left at (-1: after the Chronicle's own hour).
 func pass_time(entry_minute: int, elapsed_min: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pass_time_q55(entry_minute, elapsed_min)
+	ValleyLife.QE("flagon_door.pass_time", _qt)
+	return _qr
+
+
+func pass_time_q55(entry_minute: int, elapsed_min: int) -> Dictionary:
 	var s: Object = host.get("session") as Object
 	var res := {"ok": false}
 	if s == null or s.get("chronicle") == null:
@@ -445,6 +617,13 @@ func pass_time(entry_minute: int, elapsed_min: int) -> Dictionary:
 ## Where the hero stands, walking out: ARRIVE_OUT_M straight out of the door, or short of the first thing in the way
 ## (a ray at waist height), never nearer than the door step `outside`.
 func arrive_point(e: Dictionary, body: CollisionObject3D = null) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = arrive_point_q55(e, body)
+	ValleyLife.QE("flagon_door.arrive_point", _qt)
+	return _qr
+
+
+func arrive_point_q55(e: Dictionary, body: CollisionObject3D = null) -> Vector3:
 	var outside: Vector3 = e["outside"]
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
@@ -467,6 +646,13 @@ func arrive_point(e: Dictionary, body: CollisionObject3D = null) -> Vector3:
 
 
 func _stand_outside() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _stand_outside_q55()
+	ValleyLife.QE("flagon_door._stand_outside", _qt)
+	return _qr
+
+
+func _stand_outside_q55() -> bool:
 	var e := entry()
 	var actor: Variant = host.get("player_actor")
 	if e.is_empty() or not (actor is CharacterBody3D) or not is_instance_valid(actor):
