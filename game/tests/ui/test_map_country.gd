@@ -82,6 +82,7 @@ func _go() -> void:
 	await _frames(10)
 	var page := host.map_screen
 	var canvas: Control = page.get(&"_map_canvas")
+	var opened: Rect2 = canvas.call(&"view")          # as it opens, before anything below moves it
 	var whole: RefCounted = Ground.of(w, "country")
 	var home: RefCounted = Ground.of(w, "valley")
 	await _until(func() -> bool: return bool(home.get(&"ready")), 120000)
@@ -103,12 +104,13 @@ func _go() -> void:
 	page.set_zoom_mode(MapScreen.ZOOM_LOCAL)
 	page.call(&"_read_chart")
 	await _until(func() -> bool: return bool(whole.get(&"ready")), 120000)
+	await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)            # back from the wide view, and at rest
 
 	# CM1
 	var foot := v.player_actor.global_position
 	var me := Vector2(foot.x, foot.z)
 	var half := float(w.region.design.half)
-	u.check(host.is_open() and (canvas.call(&"view") as Rect2).has_point(me) and (canvas.call(&"view") as Rect2).size.y < 300.0, "CM1: it opens on the ground about him", canvas.call(&"view"))
+	u.check(host.is_open() and opened.has_point(me) and opened.size.y < 300.0, "CM1: it opens on the ground about him", opened)
 	u.check(canvas.call(&"sheet_rect") == Rect2(-half, -half, half * 2.0, half * 2.0), "CM1: the sheet is the whole plan, %d m across" % roundi(half * 2.0), canvas.call(&"sheet_rect"))
 	var places: Array = canvas.get(&"places")
 	var lost: Array = []
