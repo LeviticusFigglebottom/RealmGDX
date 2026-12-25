@@ -717,3 +717,10 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 16:20:17 1225_155522_creatures-hill_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'red', 'rc': 1, 'sec': 233, 'peak': 4.5, 'se': 1, 'leak': True, 'beside': 1, 'end': '16:20'}
 16:21:05 1225_160133_perf-orphans_gt3 {'name': 'test_region_left_behind__planted', 'verdict': 'red', 'rc': 1, 'sec': 364, 'peak': 5.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '16:21'}
 16:21:47 1225_161306_motion-mounttrace_gt3 {'name': 'test_ride_pose', 'verdict': 'red', 'rc': 1, 'sec': 41, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 0, 'end': '16:21'}
+16:24:13 1225_155522_creatures-hill_gt3 {'name': 'test_place_bodies_stand.termite_cathedral', 'verdict': 'PASS', 'rc': 0, 'sec': 186, 'peak': 4.7, 'se': 1, 'leak': True, 'beside': 1, 'end': '16:24'}
+16:24:24 1225_161101_motion-bench15a_gt3 {'name': 'test_take_seat', 'verdict': 'PASS', 'rc': 0, 'sec': 156, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '16:24'}
+16:29:11 1225_161101_motion-bench15a_gt3 {'name': 'test_take_seat_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 297, 'peak': 4.5, 'se': 0, 'leak': True, 'beside': 1, 'end': '16:29'}
+16:32:38 1225_162154_weapons-slopesJ2_gt3 {'name': 'test_post_feet', 'verdict': 'red', 'rc': 1, 'sec': 206, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 1, 'end': '16:32'}
+16:33:56 1225_160133_perf-orphans_gt3 {'name': 'test_region_close', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 570, 'peak': 6.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '16:33'}
+16:34:49 1225_162603_motion-mounttrace2_gt3 {'name': 'test_ride_pose', 'verdict': 'red', 'rc': 1, 'sec': 52, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '16:34'}
+16:35:25 1225_162118_motion-ice1_gt3 {'name': 'test_we_ice_lands', 'verdict': 'PASS', 'rc': 0, 'sec': 166, 'peak': 4.2, 'se': 1, 'leak': True, 'beside': 1, 'end': '16:35'}
