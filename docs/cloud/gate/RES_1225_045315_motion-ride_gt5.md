@@ -1,4 +1,4 @@
-# Result 1225_045315_motion-ride_gt5 (partial, 05:04 UTC, by GT5; 3 of 4)
+# Result 1225_045315_motion-ride_gt5 (final, 05:17 UTC, by GT5; 4 of 4)
 - taken by GT5, 2026-12-25 04:55 UTC
 - branch: claude/prod-motion-ride @ 6c3ea6d1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,12 +7,18 @@
 | test_horse_ride | **red** (exit 1) | 88 | 2.9 | 0 | 1 |
 | test_ride_pose | PASS | 72 | 2.8 | 0 | 1 |
 | test_every_script_loads | PASS | 246 | 2.9 | 0 | 0 |
+| test_whistle_town | **red** (exit 1) | 1203 | 4.2 | 0 | 1 |
 
-Still to come: test_whistle_town
+
 
 ### test_horse_ride: failing lines
 ```
   [FAIL] PERF :: a ridden tick costs under 100 us — 144.8 us
+```
+
+### test_whistle_town: failing lines
+```
+  [FAIL] ROUND :: planted: without the search she still gives up at one of them at least -- 3 of 3 came
 ```
 
 ## Notes
