@@ -100,6 +100,9 @@ func setup(p_fauna: RegionFauna, opts: Dictionary = {}) -> void:
 		if cr != "":
 			want[cr] = true
 			_crowd_shadow[cr] = bool(_crowd_shadow.get(cr, false)) or bool(kd.get("shadow", false))
+			for w: Array in kd.get("with", []):
+				want[String(w[0])] = true
+				_crowd_shadow[String(w[0])] = _crowd_shadow[cr]
 	var list: Array = []
 	var ks: Array = want.keys()
 	ks.sort()
@@ -546,7 +549,7 @@ func _draw(picked: Array, dt: float) -> void:
 		var coat := maxi(0, cr.model.coats.find(String(kd.get("coat", ""))))
 		var tint := Color(String(kd.get("tint", "#ffffff")))
 		if cls == "ground":
-			_draw_herd(g, kd, cr, plays, coat, tint, refresh, dt)
+			_draw_herd(g, kd, _of_herd(kd, cr, mem), plays, coat, tint, refresh, dt)
 		else:
 			_draw_flock(g, kd, cr, plays, coat, tint, dt)
 	for c2: CreatureCrowd in _crowds.values():
@@ -580,7 +583,26 @@ func _member_ys(g: Dictionary, refresh: float, dt: float, at: Array) -> PackedFl
 	return rec[0] as PackedFloat32Array
 
 
-func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, coat: int, tint: Color, refresh: float, dt: float) -> void:
+## Which body each of a herd has: the kind's own, and by share those that run with it (`with`: [[creature, share]], cows and calves).
+## The first is always of the kind's own.
+func _of_herd(kd: Dictionary, own: CreatureCrowd, mem: Array) -> Array[CreatureCrowd]:
+	var out: Array[CreatureCrowd] = []
+	var others: Array = kd.get("with", [])
+	for i in mem.size():
+		var c := own
+		if i > 0 and not others.is_empty():
+			var at := fposmod(float((mem[i] as Dictionary)["ph"]) * 7.31, 1.0)
+			for w: Array in others:
+				at -= float(w[1])
+				if at < 0.0:
+					var o := _crowd(String(w[0]))
+					c = o if o != null else own
+					break
+		out.append(c)
+	return out
+
+
+func _draw_herd(g: Dictionary, kd: Dictionary, crowds: Array[CreatureCrowd], plays: Array, coat: int, tint: Color, refresh: float, dt: float) -> void:
 	var hs: Dictionary = _herds.get(int(g["id"]), {})
 	var off: Vector2 = hs.get("off", Vector2.ZERO)
 	var moving := bool(hs.get("moving", false))
@@ -599,6 +621,7 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 		var m: Dictionary = mem[i]
 		var p: Vector2 = at[i]
 		var play: CreatureCrowd.Play = plays[i]
+		var cr := crowds[i]
 		var clip := ""
 		var yaw := float(m["yaw"])
 		var lift := 0.0

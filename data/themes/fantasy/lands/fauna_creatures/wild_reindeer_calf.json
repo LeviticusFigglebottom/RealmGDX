@@ -1,0 +1,20 @@
+{
+  "id": "wild_reindeer_calf",
+  "extends": "wild_reindeer",
+  "doc": "A reindeer calf: long in the leg, big in the head, no antlers yet.",
+  "size": 0.5,
+  "parts": [
+    {"name": "beam_l", "drop": true},
+    {"name": "top_l", "drop": true},
+    {"name": "bez_l", "drop": true},
+    {"name": "bezf_l", "drop": true},
+    {"name": "fork_l", "drop": true},
+    {"name": "tine_l", "drop": true},
+    {"name": "brow_l", "drop": true},
+    {"name": "mane", "drop": true},
+    {"name": "head", "rings": [{"s": -1.5, "v": 0.1, "w": 1.42, "h": 1.59}, {"s": 0.4, "v": 0.0, "w": 1.9, "h": 2.12}, {"s": 2.6, "v": -0.1, "w": 1.72, "h": 1.77}, {"s": 4.9, "v": -0.25, "w": 1.21, "h": 1.23}, {"s": 7.0, "v": -0.35, "w": 1.23, "h": 1.19}, {"s": 7.8, "v": -0.4, "w": 0.88, "h": 0.92}]},
+    {"name": "neck", "rings": [{"s": -1.27, "v": -0.45, "w": 2.1, "h": 3.37, "bone": "chest"}, {"s": 3.17, "v": -0.65, "w": 1.83, "h": 2.84, "bone": "neck1"}, {"s": 7.4, "v": -0.55, "w": 1.48, "h": 2.22, "bone": "neck2"}, {"s": 10.57, "v": -0.45, "w": 1.09, "h": 1.51, "bone": "head"}]},
+    {"name": "torso", "rings": [{"s": -11.4, "v": 17.65, "w": 1.42, "h": 1.9, "bone": "hind"}, {"s": -9.8, "v": 17.45, "w": 2.46, "h": 3.11, "bone": "hind"}, {"s": -6.2, "v": 17.45, "w": 2.84, "h": 3.46, "bone": "hind"}, {"s": -1.6, "v": 16.95, "w": 2.65, "h": 3.28, "bone": "body"}, {"s": 2.6, "v": 16.55, "w": 2.93, "h": 3.89, "bone": "chest"}, {"s": 6.2, "v": 16.85, "w": 2.74, "h": 4.14, "bone": "chest"}, {"s": 9.0, "v": 17.45, "w": 2.08, "h": 3.11, "bone": "chest"}, {"s": 10.0, "v": 17.65, "w": 1.42, "h": 2.25, "bone": "chest"}]}
+  ],
+  "colors": {"coat": "#7a6350", "deep": "#5b493a", "light": "#a08c76"}
+}

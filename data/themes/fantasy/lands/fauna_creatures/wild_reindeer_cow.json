@@ -1,0 +1,16 @@
+{
+  "id": "wild_reindeer_cow",
+  "extends": "wild_reindeer",
+  "doc": "A reindeer cow: slighter than the bull, less ruff, and small antlers of her own.",
+  "size": 0.78,
+  "parts": [
+    {"name": "beam_l", "tube": [[0.7, 1.4, -0.4, 0.27], [1.15, 2.2, -1.7, 0.26], [1.95, 3.5, -3.0, 0.24], [2.8, 5.2, -3.5, 0.22], [3.2, 7.0, -2.8, 0.2], [3.05, 8.4, -1.5, 0.16], [2.65, 9.1, -0.5, 0.08]]},
+    {"name": "top_l", "tube": [[3.1, 8.0, -1.9, 0.16], [3.5, 9.1, -2.1, 0.12], [3.55, 9.8, -2.0, 0.06]]},
+    {"name": "bez_l", "tube": [[1.0, 2.0, -1.24, 0.21], [1.72, 3.08, 0.2, 0.18], [2.08, 4.28, 1.16, 0.14], [2.02, 5.12, 1.4, 0.06]]},
+    {"name": "bezf_l", "drop": true},
+    {"name": "fork_l", "drop": true},
+    {"name": "tine_l", "drop": true},
+    {"name": "brow_l", "drop": true},
+    {"name": "mane", "rings": [{"s": -0.2, "v": -3.3, "w": 1.2, "h": 1.0, "bone": "chest"}, {"s": 3.2, "v": -3.3, "w": 1.0, "h": 1.0, "bone": "neck1"}, {"s": 7.0, "v": -2.4, "w": 0.7, "h": 0.7, "bone": "neck2"}, {"s": 9.4, "v": -1.6, "w": 0.35, "h": 0.35, "bone": "head"}]}
+  ]
+}

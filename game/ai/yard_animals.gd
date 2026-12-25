@@ -156,7 +156,10 @@ func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictiona
 				_find_trunks(Vector2((rat as Vector3).x, (rat as Vector3).z) + AiData.v2((r_v as Dictionary).get("offset", [0, 0])), AiData.v2((r_v as Dictionary).get("half", [6, 6])).length() + 2.0)
 		pens.setup(world, rows, lm, nav, _fence_taken, visuals)
 	var cap: Dictionary = {}
+	var worn: Dictionary = {}                  # species -> what it wears here (a kind is one draw: all of it, or none)
 	for f_v: Variant in flocks:
+		if (f_v as Dictionary).has("wears"):
+			worn[String((f_v as Dictionary)["species"])] = (f_v as Dictionary)["wears"]
 		cap[String((f_v as Dictionary)["species"])] = int(cap.get(String((f_v as Dictionary)["species"]), 0)) + int((f_v as Dictionary).get("n", 1))
 	for f_v: Variant in flocks:
 		var f := f_v as Dictionary
@@ -176,7 +179,7 @@ func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictiona
 		for sp: String in cap:
 			if not CreatureLibrary.has(sp):
 				continue
-			var c := CreatureCrowd.make("Yard_" + sp, sp, [], int(cap[sp]), true)
+			var c := CreatureCrowd.make("Yard_" + sp, sp, worn.get(sp, []) as Array, int(cap[sp]), true)
 			add_child(c)
 			_crowds[sp] = c
 	for b in beasts:
@@ -910,11 +913,13 @@ func _on_way(b: Beast, dt: float, d: float, who: Vector2) -> void:
 func _arrive(b: Beast, seen := false) -> void:
 	b.way = PackedVector2Array()
 	b.rest = 0.0
+	if seen and not _in_pen(b, b.pos):                 # through the gate, and on into it on foot
+		b.way.append(b.pos.move_toward(b.home, b.pos.distance_to(b.home) - b.radius * 0.6))
+		b.mode = Mode.WAY
+		return
 	b.mode = Mode.DO
 	if not seen:
 		_put(b)
-	elif not _in_pen(b, b.pos):
-		b.pos = b.pos.move_toward(b.home, maxf(0.0, b.pos.distance_to(b.home) - b.radius + 0.1))
 	for _try in 12:
 		var ang := _draw_f(b, 0.0, TAU)
 		var p := b.home + Vector2(cos(ang), sin(ang)) * b.radius * 0.9 * sqrt(_draw_f(b, 0.0, 1.0))

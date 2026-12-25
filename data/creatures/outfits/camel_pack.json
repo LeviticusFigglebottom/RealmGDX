@@ -1,0 +1,25 @@
+{
+  "id": "camel_pack",
+  "doc": "A caravan camel's load: a woven cloth, a pack saddle of two stuffed pads and poles that goes round the hump, a bale roped to either side, and a halter.",
+  "parts": [
+    {"name": "blanket", "mat": "blanket", "wrap": "torso", "s": [-8.6, 5.4], "grow": 0.25, "sides": [7, 0, 1, 2, 6], "cut": {"2": [0, 0.7], "6": [0.3, 1]}},
+    {"name": "girth", "mat": "strap", "wrap": "torso", "s": [3.0, 4.0], "grow": 0.4},
+    {"name": "padfore", "mat": "sack", "bone": "body", "c": 0.5, "rings": [{"s": 4.0, "v": 26.4, "w": 3.0, "h": 1.5}, {"s": 6.0, "v": 26.6, "w": 2.8, "h": 1.6}]},
+    {"name": "padhind", "mat": "sack", "bone": "body", "c": 0.5, "rings": [{"s": -10.4, "v": 26.2, "w": 2.8, "h": 1.4}, {"s": -8.4, "v": 26.6, "w": 3.0, "h": 1.5}]},
+    {"name": "pole_l", "mat": "wood", "bone": "body", "mirror": true, "tube": [[3.3, 27.9, -11.6, 0.34], [3.7, 28.1, -1.6, 0.34], [3.3, 27.9, 7.2, 0.34]]},
+    {"name": "crossf", "mat": "wood", "bone": "body", "tube": [[-4.2, 28.4, 5.2, 0.3], [4.2, 28.4, 5.2, 0.3]]},
+    {"name": "crossh", "mat": "wood", "bone": "body", "tube": [[-4.2, 28.4, -9.4, 0.3], [4.2, 28.4, -9.4, 0.3]]},
+    {"name": "bale_l", "mat": "sack", "bone": "body", "mirror": true, "c": 0.9, "rings": [{"s": -8.6, "v": 22.6, "x": 6.4, "w": 1.5, "h": 3.0}, {"s": -7.4, "v": 22.4, "x": 6.5, "w": 2.1, "h": 3.9}, {"s": 3.0, "v": 22.4, "x": 6.5, "w": 2.1, "h": 3.9}, {"s": 4.2, "v": 22.6, "x": 6.4, "w": 1.5, "h": 3.0}]},
+    {"name": "ropea_l", "mat": "strap", "wrap": "bale_l", "s": [-5.4, -4.9], "grow": 0.14},
+    {"name": "ropeb_l", "mat": "strap", "wrap": "bale_l", "s": [0.8, 1.3], "grow": 0.14},
+    {"name": "noseband", "mat": "strap", "wrap": "head", "s": [4.6, 5.3], "grow": 0.14},
+    {"name": "browband", "mat": "strap", "wrap": "head", "s": [-0.4, 0.3], "grow": 0.14}
+  ],
+  "mats": {"blanket": {"kind": "matte", "color": "blanket"}, "sack": {"kind": "matte", "color": "sack"}, "strap": {"kind": "leather", "color": "strap"}, "wood": {"kind": "matte", "color": "wood"}},
+  "finish": {"blanket": {"grain": 0.08, "streak": 1, "under": 0.12}, "sack": {"grain": 0.1, "streak": 1, "top": 0.1, "under": 0.22}, "strap": {"grain": 0.08, "streak": 2}, "wood": {"grain": 0.16, "streak": 3}},
+  "colors": {"blanket": "#7a3b2c", "stripe": "#c2a56d", "sack": "#a4906b", "strap": "#4a3626", "wood": "#6b5136"},
+  "paint": [
+    {"color": "stripe", "a": 0.9, "parts": ["blanket"], "z": [-8.0, -7.1]},
+    {"color": "stripe", "a": 0.9, "parts": ["blanket"], "z": [3.6, 4.5]}
+  ]
+}

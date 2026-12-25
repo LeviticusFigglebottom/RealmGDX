@@ -142,14 +142,14 @@ COCKEREL = dict(
 
 GOOSE = {
     "id": "goose", "build": bird, "doc": "A farm goose: heavy behind, long in the neck, flat-footed, and sure that the yard is hers.", "y": 6.0, "hip": 3.4, "legs": {"x": 1.15, "z": .3}, "k": .3, "c": .85, "tilt": 9, "web": 1.9,
-    "body": [(-5.4, .5, .7, .8), (-4.0, .1, 1.9, 2.0), (-1.4, -.5, 2.75, 3.0), (1.6, -.3, 2.6, 2.8), (3.8, .3, 1.7, 1.9), (4.7, .7, .9, 1.1)], "neck_at": (7.4, 3.4), "neck": (1.08, .74),
-    "head_at": (13.2, 5.0, -8), "head": [(-1.0, 0, .7, .75), (-.1, .1, 1.0, 1.05), (.9, 0, .8, .8), (1.4, -.05, .6, .6)], "beak": (1.5, .55), "eye": ([.9, .3, .4], .18),
+    "body": [(-5.4, .5, .7, .8), (-4.0, .1, 1.9, 2.0), (-1.4, -.5, 2.75, 3.0), (1.6, -.3, 2.6, 2.8), (3.8, .3, 1.7, 1.9), (4.7, .7, .9, 1.1)], "neck_at": (7.4, 3.4), "neck": (.94, .6),
+    "head_at": (14.3, 5.1, -8), "head": [(-1.0, 0, .7, .75), (-.1, .1, 1.0, 1.05), (.9, 0, .8, .8), (1.4, -.05, .6, .6)], "beak": (1.5, .55), "eye": ([.9, .3, .4], .18),
     "wing": ((2.6, 6.9, 2.6), 4.6, 1.5), "tail": [(6.6, -4.4, 1.1, .5), (7.2, -7.0, .9, .22)], "wing_dir": 184,
     "colors": {"coat": "#dcd6c8", "wing": "#d2cbbb", "beak": "#cf7f32", "leg": "#c8752c", "bar": "#ece7db", "flank": "#dcd6c8"},
     "paint": [{"color": "flank", "a": .9, "parts": ["torso"], "space": "part", "z": [-9, -1.0], "soft": .8},
               {"color": "bar", "a": .8, "parts": ["wing_*", "tip_*"], "space": "part", "z": [.9, 1.15]}, {"color": "bar", "a": .8, "parts": ["wing_*", "tip_*"], "space": "part", "z": [2.1, 2.35]}],
-    "coats": {"white": {}, "grey": {"colors": {"coat": "#8d8475", "wing": "#665f55", "flank": "#b9b1a1", "bar": "#a89f90", "beak": "#cc8242"}},
-              "pied": {"colors": {"wing": "#8a8172", "bar": "#c9c2b3"}}},
+    "coats": {"white": {}, "grey": {"colors": {"coat": "#8d8475", "wing": "#665f55", "flank": "#b9b1a1", "bar": "#787064", "beak": "#cc8242"}},
+              "pied": {"colors": {"wing": "#8a8172", "bar": "#9b9283"}}},
     "peck": [16, 78, -8], "drop_clips": ["fly", "glide"],
     "clips": {"sit": {"cycle_s": 4.4, "attach": 1, "feet": {"leg_l": [0, 2.8, -.3], "leg_r": [0, 2.8, -.3]}, "pose": {"body": [0, 0, 0, 0, -1.9, 0], "neck1": [-14, 0, 0], "head": [12, 0, 0]}, "osc": [{"bone": "head", "ch": "ry", "amp": 14}, {"bone": "body", "ch": "rx", "amp": .8}]},
               "run": {"stride": .56, "pose": {"body": [6, 0, 0], "neck1": [48, 0, 0], "head": [-46, 0, 0], "wing_l": [10, -46, 40], "wing_r": [10, 46, -40]}, "legs": {"duty": .34, "lift": 1.2, "tuck": 40, "contact": {"leg_l": 0, "leg_r": .5}},

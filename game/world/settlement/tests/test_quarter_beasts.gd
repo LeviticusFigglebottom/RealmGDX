@@ -70,7 +70,7 @@ static func by_quarter(rec: Dictionary, plan: Array) -> Dictionary:
 	return out
 
 
-const WANT := {"fold": ["sheep", "dog"], "landing": ["wild_gull", "cat"], "posting_yard": ["horse"], "farmyard": ["cow", "goose"], "market_green": ["mule"]}
+const WANT := {"fold": ["sheep", "dog"], "landing": ["wild_gull", "cat"], "posting_yard": ["horse"], "farmyard": ["cow", "goose", "pig"], "market_green": ["mule"]}
 ## What each kind of hamlet must show (the first is what it is known by).
 const KNOWN_BY := {"fold": "sheep", "landing": "wild_gull", "posting_yard": "horse", "farmyard": "cow", "saw_yard": "cow", "pit_head": "pony", "mill_yard": "songbird", "forge_yard": "horse"}
 
@@ -83,7 +83,7 @@ func _run() -> void:
 	var wrong: Array[String] = []
 	for k: String in WANT:
 		for sp: String in WANT[k]:
-			if not (got.get(k, {}) as Dictionary).has(sp):
+			if sp != "pig" and not (got.get(k, {}) as Dictionary).has(sp):
 				wrong.append("no %s in the %s" % [sp, k])
 	for k: String in got:
 		for sp: String in ["wild_gull", "sheep", "pig"]:
@@ -193,7 +193,7 @@ func _water() -> void:
 	var rec := village()
 	var trod := PackedVector2Array()
 	for i in 14:
-		trod.append(Vector2(8.0 + float(i), 57.0 + float(i) * 0.9))
+		trod.append(Vector2(2.0 + float(i) * 1.4, 57.0 + float(i) * 0.9))
 	rec["space"] = {"watering": trod}
 	var ctx := SettlementAnimals.clear_of(rec)
 	var said: Array[String] = []

@@ -293,31 +293,27 @@ static func plan(rec: Dictionary, seed_v: int, land := Callable()) -> Array:
 	var total := 0
 	var rules: Array = doc.get("rules", []) as Array
 	var quarters: Array = rec.get("quarters", [])
-	for ri in rules.size():
+	var rows := {}
+	for turn: Array in _turns(rules, rec):
+		var ri: int = turn[1]
 		var rule: Dictionary = rules[ri]
-		var when: Dictionary = rule.get("when", {})
-		if when.has("quarter") == quarters.is_empty() or not matches(when, rec):
-			continue
-		var places: Array = [{}]
-		if not quarters.is_empty():
-			places = quarters.filter(func(q: Dictionary) -> bool: return in_quarter(when, q))
-			if rule.has("quarters_most"):
-				places = places.slice(0, int(rule["quarters_most"]))
+		var places: Array = turn[2]
 		var sp := String(rule["species"])
-		if places.is_empty() or not species.has(sp) and species.size() >= cap_sp:
+		if not species.has(sp) and species.size() >= cap_sp:
 			continue
 		var pen: Dictionary = rule.get("pen", {}) as Dictionary
 		var per := int(pen.get("per", 1))
-		var row := -1
+		var row := int(rows.get(ri, -1))               # (a rule's flocks are numbered through its quarters)
 		for q: Dictionary in places:
 			var used := 0
 			for sd: Dictionary in _spots(rec, pen, crot, seed_v, ent, ri, q):
 				row += 1
+				rows[ri] = row
 				if used >= per or total >= cap_n:
 					break
 				var nn: Array = rule.get("n", [1, 1]) as Array
 				var n := RealmRng.draw_int_range(seed_v, ent, S_PLAN, ri * 64 + row, 0, int(nn[0]), int(nn[1]))
-				n = mini(n, cap_n - total)
+				n = mini(n if quarters.size() < 4 else int(nn[0]), cap_n - total)      # many quarters, a smaller flock in each
 				if n <= 0:
 					break
 				var at: Variant = _fit(ctx, sd, float(pen.get("radius_m", 3.0)), bool(pen.get("streets_ok", false)))
@@ -331,6 +327,8 @@ static func plan(rec: Dictionary, seed_v: int, land := Callable()) -> Array:
 				var f := {"id": "%s/%s/%d" % [String(rec["id"]), String(rule["id"]), row], "rule": String(rule["id"]),
 					"species": sp, "n": n, "coats": coats, "at": a[0], "radius_m": a[1], "habit": String(rule.get("habit", "fowl")),
 					"ring": true, "avoid": sd.get("avoid", []), "house": String(sd.get("house", house_near(rec, a[0], q)))}
+				if rule.has("wears"):
+					f["wears"] = rule["wears"]
 				if rule.has("day"):
 					var day := day_of(rec, ctx, rule["day"], a[0], sd.get("gate", Vector2.INF), land)
 					if not day.is_empty():
@@ -342,6 +340,33 @@ static func plan(rec: Dictionary, seed_v: int, land := Callable()) -> Array:
 				species[sp] = true
 				total += n
 				used += 1
+	return out
+
+
+## Which rules hold here, and where: [[round, rule, places]], in the order they are served. What a quarter is known by comes before any
+## quarter's second thing, so that the caps do not leave the last quarters empty.
+static func _turns(rules: Array, rec: Dictionary) -> Array:
+	var quarters: Array = rec.get("quarters", [])
+	var had := {}                                      # quarter -> how many rules it has been served
+	var out: Array = []
+	for ri in rules.size():
+		var rule: Dictionary = rules[ri]
+		var when: Dictionary = rule.get("when", {})
+		if when.has("quarter") == quarters.is_empty() or not matches(when, rec):
+			continue
+		if quarters.is_empty():
+			out.append([0, ri, [{}]])
+			continue
+		var places: Array = []
+		for kind: Variant in when["quarter"]:          # in the rule's own order: a cart's mule is the market's before the inn's
+			places.append_array(quarters.filter(func(q: Dictionary) -> bool: return String(q["kind"]) == String(kind) and in_quarter(when, q)))
+		if rule.has("quarters_most"):
+			places = places.slice(0, int(rule["quarters_most"]))
+		for q: Dictionary in places:
+			var n := int(had.get(String(q["id"]), 0))
+			had[String(q["id"])] = n + 1
+			out.append([n, ri, [q], out.size()])
+	out.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) * 100000 + int(a[3]) < int(b[0]) * 100000 + int(b[3]))
 	return out
 
 
