@@ -80,6 +80,9 @@ $godotSuites = @(
     @{ Name = "test_we_shelter"; Script = "res://tests/we/test_we_shelter.gd" },
     @{ Name = "test_we_land_snow"; Script = "res://tests/we/test_we_land_snow.gd" },
     @{ Name = "test_we_road_ahead"; Script = "res://tests/we/test_we_road_ahead.gd" },
+    # Cloud WE: a roof on every kilometre of road, asked of country number 3 and later; of an earlier one it is measured.
+    @{ Name = "test_we_roof_every_km"; Script = "res://tests/we/test_we_roof_every_km.gd" },
+    @{ Name = "test_snow_weather"; Script = "res://world/region/tests/test_snow_weather.gd" },
     @{ Name = "test_weather_lands"; Script = "res://world/weather/tests/test_weather_lands.gd" },
     @{ Name = "test_we_horse_unit"; Script = "res://scenes/valley/we/tests/test_we_horse_unit.gd" },
     @{ Name = "test_we_sight"; Script = "res://scenes/valley/tests/test_we_sight.gd" },
@@ -367,6 +370,7 @@ $godotSuites = @(
     @{ Name = "test_we_roads_e2e"; Script = "res://tests/we/test_we_roads_e2e.gd" },
     @{ Name = "test_we_water_e2e"; Script = "res://tests/we/test_we_water_e2e.gd" },
     @{ Name = "test_we_country_e2e"; Script = "res://tests/we/test_we_country_e2e.gd" },
+    @{ Name = "test_we_snow_seen"; Script = "res://tests/we/test_we_snow_seen.gd" },
     @{ Name = "test_we_ice_e2e"; Script = "res://tests/we/test_we_ice_e2e.gd" },
     @{ Name = "test_we_ice_lands"; Script = "res://tests/we/test_we_ice_lands.gd" },
     @{ Name = "test_w_feared_roads"; Script = "res://tests/w_travel/test_w_feared_roads.gd" },

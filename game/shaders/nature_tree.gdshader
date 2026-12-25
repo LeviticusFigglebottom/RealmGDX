@@ -63,10 +63,10 @@ float hash_at(vec2 q) {
 // The snow that lies at a plant's foot, as the ground there draws it (RegionBiomeLook.snow_at for meadow), and its colour.
 vec4 snow_here(vec3 o) {
 	vec4 tx = lk_texel(ivec2(floor((o.xz - look_rect.xy) / look_rect.z)));
-	vec4 out_c = vec4(1.0, 1.0, 1.0, look_snow(o));
+	vec4 out_c = vec4(1.0, 1.0, 1.0, tree_like > 0.5 ? look_snow_crown(o) : look_snow(o));
 	for (int i = 0; i < 2; i++) {
 		int slot = int((i == 0 ? tx.r : tx.g) * 255.0 + 0.5);
-		if (lk_pal(slot, 0).a > 1.5 && lk_pal(slot, 147).w > 0.5) {
+		if (lk_pal(slot, 0).a > 1.5 && lk_snowed(slot)) {
 			out_c.rgb = lk_pal(slot, 145).rgb;
 		}
 	}
@@ -158,12 +158,27 @@ void vertex() {
 	}
 	snow_on = vec4(0.0);
 	if (snowy && region_look) {
-		// Snow lies on what looks up: most boughs where the ground is white, a leaf here and there where it is patchy, less in under the crown.
+		// Snow lies on what looks up, less in under the crown. Every tree takes some of what fell: first the leaves on top and on the side the
+		// weather comes from (north and west, where no sun thaws it), at last all but the inner ones, one tree a little more than the next.
 		vec4 sn = snow_here(org);
 		if (sn.a > 0.01) {
-			float up_k = smoothstep(0.05, 0.55, normalize(mat3(MODEL_MATRIX) * NORMAL).y);
+			vec3 nw = normalize(mat3(MODEL_MATRIX) * NORMAL);
+			float up_k = smoothstep(0.05, 0.55, nw.y);
 			bool own = dot(UV2, UV2) > 1e-6;               // a far crown's mass is no single leaf
-			float held = leafy > 0.5 && own ? smoothstep(hold - 0.15, hold + 0.05, sn.a * 0.92) * smoothstep(0.15, 0.65, openness) : sn.a * (own ? 0.8 : 0.58);
+			float much = tree_like > 0.5 ? sn.a * (0.85 + 0.30 * h1) : sn.a;
+			float held;
+			if (leafy > 0.5 && own) {
+				vec2 out_xz = (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 0.0)).xz;
+				float lee = 0.5 + 0.5 * dot(out_xz / max(length(out_xz), 0.3), vec2(0.55, 0.83));       // 0 on the weather side, 1 behind the bole
+				float last = tree_like > 0.5 ? 0.45 * hold + 0.30 * lee + 0.25 * (1.0 - openness) : hold;
+				held = smoothstep(last - 0.15, last + 0.05, much * 0.92) * smoothstep(0.15, 0.65, openness);
+			} else {
+				float lee = 0.5 + 0.5 * dot(nw.xz, vec2(0.55, 0.83));
+				held = own ? much * 0.8 : much * 0.58 * mix(1.25 - 0.5 * lee, 1.0, much);
+				if (leafy > 0.5 && kind < 0.9 && tree_like > 0.5) {      // a far fir: a white rim on its topmost boughs, broader the more there is
+					held = smoothstep(0.02, 0.15, much) * mix(0.70 - 0.08 * lee, own ? 0.8 : 0.66, much);
+				}
+			}
 			snow_on = vec4(sn.rgb * 0.96, up_k * held);
 		}
 	}

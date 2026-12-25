@@ -29,7 +29,7 @@ func _run() -> void:
 	var hour := float(args.get("hour", "19"))
 	var pf: Dictionary = RegionSites.new().prefab({"kind": "structure", "type": String(args.get("type", "tavern")), "seed": 101 + sv, "style": {"culture": people, "biome": "mixed_forest", "wealth": wealth}})
 	var dw := SettlementDoors.doorway_of(pf)
-	var rm := InnRoom.measure(pf["col"], dw["at"], dw["n"])
+	var rm := InnRoom.measure(pf["col"], dw["at"], dw["n"], people)
 	print("ROOM %d seats, floor %.2f" % [(rm["seats"] as Array).size(), rm["floor"]])
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -89,7 +89,7 @@ func _run() -> void:
 		return not is_nan(ty) and ty - fl > 0.55)
 	if at_table.is_empty():
 		at_table = range(sitters.size())
-	var things := TableSets.plan(sitters, feel, hour, people, wealth, sv, sitters)
+	var things := TableSets.plan(sitters, feel, hour, people, wealth, sv, 0, rm["tables"])
 	for th: Dictionary in things:
 		print("  THING %s %.3f over the floor" % [th["model"], th["pos"].y - fl])
 	var t0 := Time.get_ticks_usec()

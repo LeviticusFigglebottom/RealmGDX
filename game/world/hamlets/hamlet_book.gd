@@ -16,8 +16,10 @@ const SUB_NAME := "hamlets"
 const SCHEMA_VERSION := 1
 const DATA_REL := "hamlets/matters.json"
 const QUEST := "hamlet:"
+const GOAL_MAX := 80                # of a step's reason: with who and where before it the goal line holds 96 (ValleyFirstHour.whole)
 const LEFT := "left"
 const TRACE := "trace"
+const HANDS := "hands"             # the step of work he does himself (a way's `hands`)
 
 static var _data: Dictionary = {}
 static var _data_theme := ""
@@ -301,10 +303,22 @@ static func role_of(run: Dictionary, key: String) -> String:
 	return ""
 
 
+## Whether `role` has something to say that is not what they said last.
+static func has_news(run: Dictionary, role: String) -> bool:
+	var rows: Array = (def(run)["says"] as Dictionary).get(role, [])
+	for i in rows.size():
+		if fits(run, rows[i]):
+			return int((run.get("said", {}) as Dictionary).get(role, -1)) != i
+	return false
+
+
 ## `role` is asked: what they say now. The marks of it are his from here on.
 static func ask(run: Dictionary, role: String) -> String:
-	for row: Dictionary in (def(run)["says"] as Dictionary).get(role, []):
+	var rows: Array = (def(run)["says"] as Dictionary).get(role, [])
+	for i in rows.size():
+		var row: Dictionary = rows[i]
 		if fits(run, row):
+			(run.get_or_add("said", {}) as Dictionary)[role] = i
 			for m: String in row.get("marks", []):
 				mark(run, m)
 			mark(run, "met_" + role)
@@ -333,9 +347,47 @@ static func ways(run: Dictionary, role: String) -> Array:
 	if not open(run) or (role != TRACE and not has(run, "met_" + role)):
 		return out
 	for w: Dictionary in def(run)["ways"]:
-		if String(w["at"]) == role and fits(run, w):
+		if String(w["at"]) == role and fits(run, w) and String(w["id"]) != String((run.get(HANDS, {}) as Dictionary).get("way", "")):
 			out.append({"id": String(w["id"]), "label": fill(run, String(w["label"])), "cost": int((run["money"] as Dictionary).get(String(w.get("cost", "")), 0)),
-				"pay": int((run["money"] as Dictionary).get(String(w.get("pay", "")), 0)), "hours": int(w.get("hours", 0)), "end": String(w.get("end", ""))})
+				"pay": int((run["money"] as Dictionary).get(String(w.get("pay", "")), 0)), "hours": int(w.get("hours", 0)), "end": String(w.get("end", "")), "hands": w.has(HANDS)})
+	return out
+
+
+# ------------------------------------------------------------------ the work he does himself (a way with `hands`)
+
+## The work in hand: the way's `hands` with {way, role, done}, {} for none.
+static func hands(run: Dictionary) -> Dictionary:
+	var h: Dictionary = run.get(HANDS, {})
+	if h.is_empty() or not open(run):
+		return {}
+	for w: Dictionary in def(run)["ways"]:
+		if String(w["id"]) == String(h["way"]) and w.has(HANDS):
+			return (w[HANDS] as Dictionary).merged({"way": h["way"], "role": h["role"], "done": int(h["done"]), "hours": int(w.get("hours", 0))})
+	return {}
+
+
+## He says he will do it: what they answer, and the work waits. "" when the way is not open or asks for no work.
+static func set_to(run: Dictionary, role: String, id: String) -> String:
+	for w: Dictionary in ways(run, role):
+		if String(w["id"]) == id and bool(w[HANDS]):
+			run[HANDS] = {"way": id, "role": role, "done": 0}
+			if String(run["state"]) == "seen":
+				run["state"] = "asked"
+			return text_of(run, hands(run)["begin"])
+	return ""
+
+
+## One piece of the work done: its words; with the last of them the way itself is done. {say, over: what came of it, "" before the last, hours}.
+static func lend_a_hand(run: Dictionary, day: int) -> Dictionary:
+	var h := hands(run)
+	if h.is_empty():
+		return {}
+	var n := int(h["done"])
+	(run[HANDS] as Dictionary)["done"] = n + 1
+	var out := {"say": fill(run, String((h["steps"] as Array)[n])), "over": "", "hours": h["hours"], "way": h["way"]}
+	if n + 1 >= int(h["n"]):
+		run.erase(HANDS)
+		out["over"] = take(run, String(h["role"]), String(h["way"]), day)
 	return out
 
 
@@ -359,6 +411,7 @@ static func close(run: Dictionary, end: String, day: int) -> void:
 	run["end"] = end
 	run["end_day"] = day
 	run["state"] = "ended"
+	run.erase(HANDS)
 	run["sum"] = text_of(run, end_of(run).get("sum", ""))
 
 
@@ -375,6 +428,9 @@ static func due_left(run: Dictionary, day: int) -> bool:
 static func goal(run: Dictionary) -> Dictionary:
 	if not open(run):
 		return {}
+	var h := hands(run)
+	if not h.is_empty():
+		return {"who": HANDS, "why": fill(run, String(h["why"]))}
 	for g: Dictionary in def(run)["goal"]:
 		if fits(run, g) and (String(g["who"]) != TRACE or trace_open(run)):
 			return {"who": String(g["who"]), "why": fill(run, String(g["why"]))}
@@ -394,6 +450,11 @@ static func objective(run: Dictionary) -> String:
 	a["why"] = g["why"]
 	if String(g["who"]) == TRACE:
 		return word("objective_trace", a)
+	if String(g["who"]) == HANDS:
+		var h := hands(run)
+		var by := {"here": a["village"], "other": a["other"], "trace": a["place"]}
+		a.merge({"place": by[h["at"]], "done": h["done"], "all": int(h["n"])}, true)
+		return word("objective_hands", a)
 	var p: Dictionary = run["people"][String(g["who"])]
 	a["who"] = a[String(g["who"])]
 	a["where"] = a["other"] if int(p["far"]) == 1 else a["village"]
@@ -535,6 +596,32 @@ static func folk(run: Dictionary, rec_id: String) -> String:
 	return text_of(run, e.get("folk", "")) if String(run["id"]) == rec_id else (text_of(run, e.get("other", "")) if String(run["other"]) == rec_id else "")
 
 
+## Whether people speak of the end at the Chronicle's minute `tick`: from an hour after it on.
+static func known(run: Dictionary, tick: int) -> bool:
+	return over(run) and tick >= int(run.get("end_tick", int(run["end_day"]) * 1440 + 1380)) + 60
+
+
+## What the village says of it at `tick`: on the evening of the day itself what it is like now, from the next day on what came of it.
+static func says_of_it(run: Dictionary, rec_id: String, tick: int) -> String:
+	if not known(run, tick):
+		return ""
+	if tick / 1440 > int(run["end_day"]):
+		return folk(run, rec_id)
+	return text_of(run, end_of(run).get("eve", "")) if String(run["id"]) == rec_id else ""
+
+
+## Whether `text` speaks of the resident `key` as of somebody else.
+static func names_them(run: Dictionary, key: String, text: String) -> bool:
+	var role := role_of(run, key)
+	return role != "" and text.contains(String(args(run)[role]))
+
+
+## What stays there of it to be looked at: {name, say}, {} for none.
+static func keep(run: Dictionary) -> Dictionary:
+	var k: Dictionary = end_of(run).get("keep", {}) if over(run) else {}
+	return {"name": fill(run, String(k["name"])), "say": fill(run, String(k["say"]))} if not k.is_empty() else {}
+
+
 ## What its businesses ask more or less for now, in basis points.
 static func price_bp(run: Dictionary, day: int) -> int:
 	return int(end_of(run).get("price_bp", 0)) if over(run) and day - int(run["end_day"]) <= int(rule("after_days") + rule("after_for")) else 0
@@ -577,6 +664,7 @@ static func away(hours: Array) -> bool:
 static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 	var errs: Array[String] = []
 	var trades := {}
+	var works := {}                       # no two villages ask for the same work
 	for m: Dictionary in d.get("matters", []):
 		var id := String(m.get("id", "?"))
 		if trades.has(String(m["trade"])):
@@ -604,11 +692,22 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 		for k: String in (m["trace"] as Dictionary)["marks"]:
 			given[k] = 1
 		var by_word := {}
+		var worked := 0
 		for w: Dictionary in m["ways"]:
 			for k: String in w.get("marks", []):
 				given[k] = 1
 			if String(w["at"]) != TRACE and not people.has(String(w["at"])):
 				errs.append("%s: way %s is before nobody" % [id, w["id"]])
+			if w.has(HANDS):
+				var h: Dictionary = w[HANDS]
+				worked += 1
+				if (h.get("steps", []) as Array).size() != int(h.get("n", 0)) or not h.has_all(["begin", "prompt", "why", "model"]) or not (String(h.get("at", "")) in ["here", "other", TRACE]) or w.has("cost") or w.has("pay"):
+					errs.append("%s: the work of way %s is not whole" % [id, w["id"]])
+				if not props.is_empty() and not props.has(String(h.get("model", ""))):
+					errs.append("%s: no prop %s" % [id, h.get("model", "")])
+				if works.has(String(h.get("prompt", ""))):
+					errs.append("%s: the same work as elsewhere" % id)
+				works[String(h.get("prompt", ""))] = true
 			if w.has("end"):
 				by_word[String(w["end"])] = true
 				if not ends.has(String(w["end"])):
@@ -618,6 +717,8 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 					errs.append("%s: way %s has no sum" % [id, w["id"]])
 				if w.has(k) != String(w["label"]).contains("{%s}" % k):
 					errs.append("%s: way %s does not say its price" % [id, w["id"]])
+		if worked == 0:
+			errs.append("%s: nothing in it is done by his own hands" % id)
 		if by_word.size() < 2:
 			errs.append("%s: no real choice" % id)
 		var rows: Array = (m["ways"] as Array) + (m["goal"] as Array) + [{"if": (m["trace"] as Dictionary)["needs"]}]
@@ -630,6 +731,9 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 		var g: Dictionary = (m["goal"] as Array).back()
 		if g.has("if"):
 			errs.append("%s: the first step has no goal" % id)
+		for step: Dictionary in m["goal"]:
+			if String(step["why"]).length() > GOAL_MAX:
+				errs.append("%s: too long for the goal line: %s" % [id, step["why"]])
 		if not (m["goal"] as Array).any(func(r: Dictionary) -> bool: return String((people.get(String(r["who"]), {}) as Dictionary).get("in", "")) == "other"):
 			errs.append("%s: no step leads into the neighbour village" % id)
 		var looks := {}
@@ -637,7 +741,11 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 			var ed: Dictionary = ends[e]
 			if e != LEFT and not by_word.has(e):
 				errs.append("%s: no way leads to %s" % [id, e])
-			for k: String in ["sum", "look", "bark", "folk", "other", "road", "week"]:
+			if e != LEFT:
+				for k: String in ["eve", "regard", "keep"]:
+					if not ed.has(k):
+						errs.append("%s/%s: no %s" % [id, e, k])
+			for k: String in ["sum", "look", "greet", "bark", "folk", "other", "road", "week"]:
 				if not ed.has(k):
 					errs.append("%s/%s: no %s" % [id, e, k])
 			var sig := JSON.stringify(ed.get("look", []))
@@ -653,7 +761,7 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 			if not props.is_empty() and not props.has(String(p[0])):
 				errs.append("%s: no prop %s" % [id, p[0]])
 		for pair: Array in (m["overheard"] as Array) + ends.values().map(func(e: Dictionary) -> Array: return e["bark"]):
-			for l: String in pair:
+			for l: String in pair + ends.values().map(func(e: Dictionary) -> String: return String(e.get("greet", ""))):
 				if l.length() > 30:
 					errs.append("%s: too long to be called: %s" % [id, l])
 		for k: String in ["title", "offer"]:

@@ -1,6 +1,7 @@
 extends SceneTree
 ## Her gaits carry her: at every pace she can reach, on the level and on a hill, a hoof that is down stays where it landed and
 ## on the ground; the legs go at a horse's beat; and the pace is worth the horse.
+##   CHANGE the same from one gait to the next, at every moment of the stride
 ##   HOOF   slide and height of a planted hoof, strides a second, each gait, slow and fast end, level, up and down 15 degrees
 ##   HILL   ridden up and down a hill at the gallop she runs on it, not in it or over it
 ##   PACE   the trot outruns a man who runs his best; a gallop has wind for half a minute, a canter for as long as it is asked, and the wind
@@ -54,6 +55,10 @@ func _run() -> void:
 		for g: StringName in BEAT:
 			for end: float in [0.0, 1.0]:
 				_hooves(g, end, deg)
+	for deg: float in [0.0, 15.0, -15.0]:
+		for two: Array in [[&"walk", &"trot"], [&"trot", &"canter"], [&"canter", &"gallop"]]:
+			_change(two[0], two[1], deg)
+			_change(two[1], two[0], deg)
 	for deg: float in [15.0, -15.0, 25.0]:
 		_hill(deg)
 	_pace()
@@ -124,6 +129,58 @@ func _hooves(g: StringName, end: float, deg: float) -> void:
 	_ok("HOOF", "%s at %.1f m/s, %d degrees" % [g, v, int(deg)], slide <= SLIDE and off <= OFF and hz >= float(BEAT[g][0]) and hz <= float(BEAT[g][1]),
 		"a planted hoof creeps %.1f cm, is %.1f cm off the ground, %.2f strides a second" % [slide * 100.0, off * 100.0, hz])
 	hb.queue_free()
+
+
+## From gait `a` to gait `b` at eight moments of her stride: a hoof that is down when she changes stays where it is, and none goes
+## into the ground. What is down is asked of the legs themselves; that they do come over to the new gait is asked too.
+func _change(a: StringName, b: StringName, deg: float) -> void:
+	var rise := tan(deg_to_rad(deg))
+	var v := maxf(float(MountData.gait(a)["from"]), float(MountData.gait(b)["from"])) + 0.05
+	var slide := 0.0
+	var off := 0.0
+	var under := 0.0
+	var late := 0
+	var seen := 0
+	for k in 8:
+		var hb := _horse(rise)
+		hb.speed = v
+		hb.gait = a
+		var lands := {}
+		var changed := -1
+		for i in 180:
+			if changed < 0 and i > 40 and int(fposmod(hb.stride_phase(), 1.0) * 8.0) == k:
+				changed = i
+				hb.gait = b
+			var x := hb.global_position.x + v * DT
+			hb.global_position = Vector3(x, x * rise, 0.0)
+			hb._apply_visual(DT)
+			hb.rig.speed = v
+			hb.rig.play(String(HorseBody.CLIP_OF[hb.gait]), 0.3, hb.stride_phase())
+			hb.rig.set_phase(hb.stride_phase())
+			hb.rig.advance(DT, true)
+			if i < 40:
+				continue
+			for l in hb.rig.motion.legs.size():
+				var at := hb.global_transform * hb.rig.motion.sole_at(l)
+				var h := (at.y - at.x * rise) * cos(deg_to_rad(deg))
+				under = maxf(under, -h)
+				var s := hb.rig.stance(l)
+				if s < 0.0 or s > 0.7:
+					lands.erase(l)
+					continue
+				seen += 1
+				off = maxf(off, absf(h))
+				if lands.has(l):
+					slide = maxf(slide, at.distance_to(lands[l]))
+				else:
+					lands[l] = at
+			if changed > 0 and i == changed + 60 and not hb.rig._changed():
+				late += 1
+		if changed < 0:
+			late += 1
+		hb.queue_free()
+	_ok("CHANGE", "%s to %s at %.1f m/s, %d degrees" % [a, b, v, int(deg)], slide <= SLIDE and off <= OFF and under <= OFF and late == 0 and seen > 100,
+		"a planted hoof creeps %.1f cm, is %.1f cm off the ground, none more than %.1f cm in it; %d of 8 not in the new gait after a second" % [slide * 100.0, off * 100.0, under * 100.0, late])
 
 
 func _hill(deg: float) -> void:

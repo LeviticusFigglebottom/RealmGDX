@@ -44,10 +44,9 @@ static func half_of(model: String) -> float:
 ## `sitters` [{key, pos (Vector3, the floor under him), yaw}]; `top_at` (Vector2 x, z) -> the height of what is highest there under a man's
 ## chest, NAN for none. [{model, pos, yaw, key ("" for what is shared)}].
 ## `day`: nobody eats today what he ate yesterday, nor what his neighbour at the table has, as long as the kitchen knows two dishes.
-## `seats`: every bench place of the room [{pos, yaw}]; before those without a table the house's small one stands, whoever sits there (`laid`: stands() of the same room, kept).
-static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, wealth: int, seed: int, seats: Array = [], day := 0, laid: Variant = null) -> Array:
+## `small`: the small tables that stand in the room (stands(), InnRoom.measure).
+static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, wealth: int, seed: int, day := 0, small: Array = []) -> Array:
 	var f := fare(people)
-	var small: Array = laid if laid is Array else stands(seats, top_at_in, people)
 	var wide := float((doc()["stands"] as Dictionary)["half"])
 	var top_at := func(p: Vector2) -> float:
 		for t: Dictionary in small:
@@ -141,16 +140,18 @@ static func stands(seats: Array, top_at: Callable, people: String) -> Array:
 		var free := func(p: Vector2) -> bool:
 			var y := float(top_at.call(p))
 			return not is_nan(y) and absf(y - fl) < 0.12
-		var c := at + fwd * float(r["at_m"])
 		var half := float(r["half"])
-		var ok := out.all(func(t: Dictionary) -> bool: return Vector2(t["pos"].x, t["pos"].z).distance_to(c) >= float(r["apart_m"])) \
-				and seats.all(func(o: Dictionary) -> bool: return Vector2(o["pos"].x, o["pos"].z).distance_to(c) >= half + 0.14)
-		for a: float in [-1.0, 0.0, 1.0]:
-			for b: float in [-1.0, 0.0, 1.0]:
-				ok = ok and bool(free.call(c + side * a * half + fwd * b * half))
-			ok = ok and bool(free.call(at + fwd * float(r["past_m"]) + side * a * half)) and bool(free.call(at + fwd * (float(r["past_m"]) - 0.25) + side * a * half))
-		if ok:
-			out.append({"model": "stand_" + kind, "pos": Vector3(c.x, fl, c.y), "yaw": snappedf(float(s["yaw"]), PI * 0.5), "top": fl + float(r[kind]), "his": i == 0})
+		for off: Vector2 in [Vector2.ZERO, Vector2(0.1, 0.0), Vector2(0.0, 0.12), Vector2(0.0, -0.12), Vector2(0.1, 0.12), Vector2(0.1, -0.12)]:      # a hand further, a hand aside
+			var c := at + fwd * (float(r["at_m"]) + off.x) + side * off.y
+			var ok := out.all(func(t: Dictionary) -> bool: return Vector2(t["pos"].x, t["pos"].z).distance_to(c) >= float(r["apart_m"])) \
+					and seats.all(func(o: Dictionary) -> bool: return Vector2(o["pos"].x, o["pos"].z).distance_to(c) >= half + 0.14)
+			for a: float in [-1.0, 0.0, 1.0]:
+				for b: float in [-1.0, 0.0, 1.0]:
+					ok = ok and bool(free.call(c + side * a * half + fwd * b * half))
+				ok = ok and bool(free.call(at + fwd * float(r["past_m"]) + side * a * half)) and bool(free.call(at + fwd * (float(r["past_m"]) - 0.25) + side * a * half))
+			if ok:
+				out.append({"model": "stand_" + kind, "pos": Vector3(c.x, fl, c.y), "yaw": snappedf(float(s["yaw"]), PI * 0.5), "top": fl + float(r[kind]), "his": i == 0})
+				break
 	return out
 
 
