@@ -1,6 +1,6 @@
-# Result 1225_193804_worldgen-twenty (part, 1 to come, by GT6)
+# Result 1225_193804_worldgen-twenty (complete, by GT6)
 - branch: claude/cloud-z-batch10 @ 0e188984; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 0 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT6, the whole of it (19:50 UTC; GT4 gave it back at 19:47 and has worldgen-sixty).** OLD is a tree of 0e188984, NEW one of 26718368, each with its own import and kernel, both on this box. To be quicker the twenty journeys run in four strands of five (0 to 4, 5 to 9, 10 to 14, 15 to 19): your country_by_setting.gd with its loop's bounds from outside, nothing else changed in it. compare_countries.py speaks for each five as it ends, and once for all twenty at the end.
 
@@ -17,6 +17,7 @@ The rest follows; the last word is written here in plain letters when all twenty
 | ways_10_14 | 0e188984 | pass | 619 | 3.5 | 0 |
 | ways_15_19 | 0e188984 | pass | 647 | 3.5 | 0 |
 | ways_0_4 | 0e188984 | pass | 660 | 3.5 | 0 |
+| ways_5_9 | 0e188984 | pass | 611 | 3.5 | 0 |
 
 ways_10_14 @ 0e188984, lines asked for:
 ```
@@ -65,6 +66,23 @@ rc 0
 rc 0
 == compare
 5 countries {'bridge': 6, 'dungeon': 20, 'ground': 412, 'hamlet': 21, 'house': 576, 'journey': 5, 'nest': 15, 'place': 179, 'river': 5, 'road': 118, 'site': 443, 'wayside': 142}
+differ: {}
+compare rc 0
+```
+
+ways_5_9 @ 0e188984, lines asked for:
+```
+== OLD 0e188984, journeys 5 to 9
+SAVED 5 true true  { "preset": "daggerfall_classic", "seed": 135484, "jump_in_year": 42, "player_slots": [0], "home_land": "birch_hills" }
+SAVED 6 true true  { "preset": "old_empire", "seed": 141635, "jump_in_year": 2, "player_slots": [0], "home_land": "olive_terraces" }
+SAVED 7 true true  { "preset": "dark_age", "seed": 147786, "jump_in_year": 22, "player_slots": [0], "home_land": "laurel_forest", "config_overrides": { "settlement.density": 1.4, "world.dungeon_density": 1.5, "content.dark_places": 1.6 } }
+SAVED 8 true true  { "preset": "free_cities", "seed": 153937, "jump_in_year": 42, "player_slots": [0], "home_land": "savanna" }
+SAVED 9 true true  { "preset": "frontier_colonies", "seed": 160088, "jump_in_year": 2, "player_slots": [0], "home_land": "cactus_scrub" }
+rc 0
+== NEW 26718368
+rc 0
+== compare
+5 countries {'bridge': 4, 'dungeon': 24, 'ground': 429, 'hamlet': 22, 'house': 561, 'journey': 5, 'nest': 20, 'place': 200, 'river': 5, 'road': 126, 'site': 431, 'wayside': 151}
 differ: {}
 compare rc 0
 ```
