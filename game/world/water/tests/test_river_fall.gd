@@ -180,6 +180,12 @@ func _run() -> void:
 				bank += 1 if minf(one[k][1], two[k][1]) < 0.8 else 0
 		_ok("J", both > 12 and worst < 0.002, "%s: %d corners of both sheets, at most %.4f m apart (%d and %d on one side only)" % [name, both, worst, one.size() - both, two.size() - both])
 		_ok("J", mid > 5 and bank == 0 and broken < 0.12, "%s: %d corners in midstream, %d of them a bank to one side; broken water differs by at most %.2f" % [name, mid, bank, broken])
+	# Where the country's river hands over to Belorgard's own water above the falls: one line, one height, the whole way across.
+	var foot := _seam([reach], 1, VoxelOverworld.UPPER_FOOT_Z, Vector2(ValleyLandscapeBuilder.WATERFALL_CENTER.x, VoxelOverworld.UPPER_FOOT_Z))
+	var gap := 0.0
+	for k: int in foot:
+		gap = maxf(gap, absf(float(foot[k][0]) - VoxelOverworld.UPPER_WATER_Y))
+	_ok("J", bel.land_rev < VoxelTerrainField.SPRAY_REV or (foot.size() > 12 and gap < 0.002), "above the falls: %d corners at the level of Belorgard's own water there, at most %.4f m off" % [foot.size(), gap])
 	# The whole of the pages that were built.
 	var all: Array = [reach]
 	var cells := [0, 0, 0, 0, 0.0]          # corners asked, off, dry strips, off by the cells' own level, worst
@@ -271,7 +277,10 @@ func _height(f: VoxelTerrainField, a: Array, cells: Array) -> void:
 		if is_finite(told):
 			cells[0] += 1
 			cells[4] = maxf(cells[4], absf(told - y))
-			cells[1] += 1 if absf(told - y) > (0.1 if home or steep.get(key, false) else 0.011) else 0
+			if absf(told - y) > (0.1 if home or steep.get(key, false) else 0.011):
+				cells[1] += 1
+				if int(cells[1]) <= 8:
+					print("       told %.3f, drawn %.3f at (%.2f, %.2f)%s" % [told, y, x, z, " on a rapid" if steep.get(key, false) else ""])
 			cells[3] += 1 if absf((d.bel_reach_level(x, z) if home else (f as RegionPageField).water_at(x, z)) - y) > 0.011 else 0
 		for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var at := key + o

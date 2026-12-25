@@ -44,6 +44,7 @@ uniform vec3 silt_color : source_color = vec3(0.50, 0.38, 0.23);
 
 #include "res://shaders/include/region_look.gdshaderinc"
 #include "res://shaders/include/river_body.gdshaderinc"
+#include "res://shaders/include/deck_shade.gdshaderinc"
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -455,6 +456,10 @@ void fragment() {
 		NORMAL = up_v;
 		ALBEDO = col * gain;
 	}
+	float decked = under_deck(wpos.xz);
+	glow *= 1.0 - 0.85 * decked;                        // under a jetty it mirrors the boards
+	ALBEDO *= 1.0 - 0.5 * decked;
+	AO = 1.0 - 0.6 * decked;
 	EMISSION = glow;
 	ALPHA = alpha;
 	ROUGHNESS = rough;

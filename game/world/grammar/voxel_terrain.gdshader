@@ -10,6 +10,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/include/corner_shade.gdshaderinc"
 #include "res://shaders/include/region_look.gdshaderinc"
 #include "res://shaders/include/bloom_far.gdshaderinc"
+#include "res://shaders/include/deck_shade.gdshaderinc"
 
 uniform float albedo_gain = 0.5;
 global uniform vec3 sky_zenith;
@@ -904,6 +905,9 @@ void fragment() {
 	float pale = smoothstep(0.20, 0.42, dot(alb, vec3(0.2126, 0.7152, 0.0722)));
 	alb *= 1.0 - 0.75 * under * (1.0 - pale);
 	v_gap = under * pale;
+	float decked = under_deck(world_pos.xz);
+	EMISSION *= 1.0 - decked;
+	AO = 1.0 - 0.62 * decked;
 	ALBEDO = alb * albedo_gain;
 	ROUGHNESS = rough;
 	SPECULAR = spec;
