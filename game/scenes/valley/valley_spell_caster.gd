@@ -125,6 +125,7 @@ var _job := {}                      # the step in flight: {task, sites, results,
 var _lod := {}                      # site id -> ticks since its last step (sites with no player in focus)
 var _fluid_pending := {}            # site id -> {chunk: true} fluid chunks still to mesh (worker-owned during a job)
 var _time := 0.0
+var will_waits := false             # he is held under the loading card: Will's clock stands (SpellField.tick)
 var _will_t := 0.0                  # Will's clock (advanced by tick, or by step_once when a test steps directly)
 var _in_tick := false
 var _frame_us := 0
@@ -952,6 +953,8 @@ func _validate_free(spell_id: String) -> String:
 
 ## Will comes back 3 s after the last cast at 1.5 % of the pool per second (MagicSystem's rule), wherever the caster is.
 func _regen_will(dt: float) -> void:
+	if will_waits:
+		return
 	_will_t += dt
 	var b := sk_book()
 	for id: int in will:

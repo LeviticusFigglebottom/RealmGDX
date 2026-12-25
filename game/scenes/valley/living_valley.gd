@@ -283,6 +283,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	if int(session_config.get("home_land_seed", 0)) > 0:      # back from another scene: the ground this journey stands on
 		opts["home_land_seed"] = int(session_config["home_land_seed"])
 		opts["home_land_rev"] = int(session_config.get("home_land_rev", ValleySession.GROUND_REV))
+	if session_config.has(RegionSwitch.KEY):
+		opts[RegionSwitch.KEY] = int(session_config[RegionSwitch.KEY])
 	if session_config.has("home_land"):
 		opts["home_land"] = String(session_config["home_land"])
 	if travel_back:
@@ -334,6 +336,7 @@ func journey_state() -> Dictionary:
 		out["home_land_seed"] = session.home_land_seed
 		out["home_land"] = session.home_land if session.lands_told else "?"
 		out["home_land_rev"] = session.home_land_rev
+		out[RegionSwitch.KEY] = session.country_rev
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id
@@ -2283,8 +2286,10 @@ func back_is_taken() -> bool:
 ## Play review 7 (lane N fights): a card, the talk panel, a road encounter's or a wild site's card, or the start
 ## choice is open. While it is, nobody strikes the player: hostile brains hold (no new blow, no noticing him) and a
 ## blow already in the air passes through (ValleyCombatEncounters row "held"; a lair's beasts take him as untouchable).
+## So too under the loading card (a load, an arrival), until his ground is live: a caster began his spell at him meanwhile.
 func card_hold() -> bool:
-	return (hud_orchestrator != null and (hud_orchestrator.is_interaction_card_open() or hud_orchestrator.is_dialogue_open())) \
+	return (world != null and is_instance_valid(world) and player_actor != null and world.is_held(player_actor)) \
+		or (hud_orchestrator != null and (hud_orchestrator.is_interaction_card_open() or hud_orchestrator.is_dialogue_open())) \
 		or is_road_encounter_open() or is_wilderness_site_open() or ValleyOrientation.is_asking(self) or ValleyAnvil.is_on(self)
 
 
@@ -5261,7 +5266,9 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		return {"ok": false}
 	if element == "arcane":
 		element = _valley_spells().element_of(local_slot)
-	if _valley_spells().magic_silent():            # a journey begun without magic: the staff is a stick, no bolt flies
+	# A journey begun without magic: the staff is a stick, no bolt flies. Nor does one from a caster whose Will is spent (it did, at
+	# once and for nothing: the shot was let go before his Will was asked for); `cast` refuses and says why.
+	if _valley_spells().magic_silent() or _valley_spells().will_short(local_slot):
 		_set_staff_rig_charge(0.0)
 		_staff_charge_t = 0.0
 		return {"ok": false, "spell": _valley_spells().cast(local_slot, player_actor.global_position, player_actor.global_position)}
@@ -5460,7 +5467,7 @@ func _tick_live_combat(dt: float) -> void:
 	var ranged := active_arch == "recurve_bow" or active_arch == "spell_staff"
 	var drawing := false
 	# A crossbow is wound between shots (weapons.json `reload`): the trigger does nothing until it is, and says so once.
-	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" else 0.0
+	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" and GearHolds.model(_equipped_world_weapon) == "crossbow" else 0.0
 	if player_actor.anim != null:
 		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if _reload_t > 0.0 and _reload_s > 0.0 else 0.0
 	if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
