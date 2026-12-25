@@ -194,6 +194,7 @@ static func _root_den(b: Object) -> void:
 			V.fill_taper(foot, a, r + 1.6, r, ids, salt)
 			V.fill_taper(a, c, r, r * 0.75, ids, salt)
 			V.fill_taper(c, d, r * 0.75, 1.0, ids, salt)
+	b.clear_way()
 	b.bones(int(14 * float(b.s)), 8, z_bank + 22, int(b.W) - 9, int(b.Dz) - 8)
 	var fur := _g(b, "fur", "dirt")
 	for sp: Array in _spots(b, 3, int(b.Dz) - 12, 12, 8):
