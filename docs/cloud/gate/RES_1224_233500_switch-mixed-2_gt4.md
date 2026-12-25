@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-mixed-2_gt4 (part, 02:09 UTC, 9 to come)
+# Result 1224_233500_switch-mixed-2_gt4 (part, 02:11 UTC, 8 to come)
 - branch: claude/cloud-t-switch; run on 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 9 pass, 0 not green; SCRIPT ERROR 0
+- 10 pass, 0 not green; SCRIPT ERROR 0
 
 **Taken by GT4: test_ruler_war, test_plot_live, test_walked_valley_soak, test_takeover_anyone, test_your_place, test_play_log, test_door_parking, test_first_ten_minutes_stress, test_core_init_counts, test_voice_lines, test_m_valley_homes_rules, test_voice_names, test_voice_slips, test_quest_old_history, test_ledger_as_player, test_story_fight_fall, test_valley_matters, test_valley_matters_2.** What is not named here is not mine. REALM_REGION unset; a red row runs once more with REALM_REGION=0 (the rows so named).
 
@@ -15,5 +15,6 @@
 | test_core_init_counts | - | PASS | 38 | 2.5 | 0 | - | 4d04747b |
 | test_m_valley_homes_rules | - | PASS | 37 | 2.5 | 0 | - | 4d04747b |
 | test_voice_lines | - | PASS | 174 | 3.7 | 0 | 1414 | 4d04747b |
+| test_voice_names | - | PASS | 112 | 3.8 | 0 | 1414 | 4d04747b |
 
-To come: test_door_parking, test_first_ten_minutes_stress, test_voice_names, test_voice_slips, test_quest_old_history, test_ledger_as_player, test_story_fight_fall, test_valley_matters, test_valley_matters_2
+To come: test_door_parking, test_first_ten_minutes_stress, test_voice_slips, test_quest_old_history, test_ledger_as_player, test_story_fight_fall, test_valley_matters, test_valley_matters_2
