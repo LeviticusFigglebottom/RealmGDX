@@ -1,11 +1,11 @@
-# Result 1225_145413_creatures-hill_gt3 (part, 2 to come, 15:19 UTC, by GT3)
+# Result 1225_145413_creatures-hill_gt3 (part, 1 to come, 15:20 UTC, by GT3)
 - branch: claude/prod-creatures-yards @ d6361649f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_place_bodies_stand, test_place_bodies_walk_lane_cr.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_place_bodies_stand.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Red here as on 7ee4e9547: PB13** (pairs of one plan, the same numbers from start 0 and 901), and one more that is green there: **test_beast_places BP12**, 84 of 85: `the fossil hill has its back in the rising ground, and earth lies against it behind ... -- ["0: 0.20", "1: 0.20", "2: 0.20", "3: 0.20", "4: 0.20", "7: 0.55"] [] []; 8 of 8`.
 
-0 pass, 6 not; SCRIPT ERROR lines 0; leaks at exit: none
+1 pass, 6 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -15,6 +15,7 @@
 | test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_1701 | **red** | 44 | 3.1 | 2 |
 | test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_2101 | **red** | 44 | 3.1 | 2 |
 | test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_901 | **red** | 47 | 3.1 | 2 |
+| test_place_bodies_walk_lane_cr | PASS | 61 | 2.9 | 2 |
 
 test_beast_places:
 ```
