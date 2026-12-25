@@ -1,6 +1,6 @@
-# Result 1225_042014_weapons-slopesP1 (part, 2 to come, by GT6)
+# Result 1225_042014_weapons-slopesP1 (part, 1 to come, by GT6)
 - branch: claude/prod-living-waters @ 857a8862; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 4 red, 2 to come**; SCRIPT ERROR lines: 270; leak or orphan lines: 0
+- **3 pass, 5 red, 1 to come**; SCRIPT ERROR lines: 270; leak or orphan lines: 1
 
 Taken by GT6, 25 December 04:21 UTC.
 
@@ -17,6 +17,7 @@ The two rows with rc -15 I stopped myself. All six run once more with only that 
 | test_settlement_dress | 857a8862 | **FAIL** rc=-15 | 105 | 2.9 | 138 |
 | test_post_rail (voxel_call_mended) | 857a8862 | **FAIL** rc=1 | 40 | 3.4 | 0 |
 | test_river_fall (voxel_call_mended) | 857a8862 | pass | 68 | 3.6 | 0 |
+| test_old_jetty (voxel_call_mended) [--fixed-fps 60] | 857a8862 | **FAIL** rc=1 | 389 | 4.1 | 0 |
 | test_settlement_dress (voxel_call_mended) | 857a8862 | pass | 72 | 2.6 | 0 |
 | test_every_script_loads (voxel_call_mended) | 857a8862 | pass | 116 | 2.8 | 0 |
 
@@ -156,4 +157,12 @@ SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
 ```
 FAIL Y 11 yards and paddocks: 110 posts, 99 bays, 180 m: 0 rails without two posts, 0 pairs of posts nearer than half a bay, 0 bays too long, 0 left out on a steep step, 0 posts alone, 0 places buried, 0 hanging high; 0 of them begin or end elsewhere than their cells
 SUMMARY test_post_rail: 7 checks, 1 failed
+```
+
+**test_old_jetty (voxel_call_mended) [--fixed-fps 60]** @ 857a8862 (rc=1, 389 s)
+```
+  [FAIL] J2 :: 0 kg, under the boards at (-62.5, 30.2), pressed home at (-61.84, -2.19, 30.4): 2.1 m back in three seconds, at (-67.4, 27.9) after 7.8, ashore 60.0 s later
+  [FAIL] J2 :: 0 kg, under the boards at (-61.9, 29.6), pressed home at (-61.58, -2.19, 29.82): 2.8 m back in three seconds, at (-67.6, 29.0) after 6.0, ashore 60.0 s later
+  [FAIL] J2 :: 45 kg, under the boards at (-62.5, 30.2), pressed home at (-61.84, -2.19, 30.4): 1.6 m back in three seconds, at (-63.2, 29.7) after 8.0, ashore 41.8 s later
+SUMMARY test_old_jetty: 3 failed
 ```
