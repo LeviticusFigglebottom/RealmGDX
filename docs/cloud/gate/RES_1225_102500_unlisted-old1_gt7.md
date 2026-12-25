@@ -1,10 +1,19 @@
 # RES 1225_102500_unlisted-old1_gt7
-- **in work, 14 to go**, GT7, 2026-12-25 11:22 UTC. claude/cloud-t-country2 c52442a55. **Taken by GT7, 10:24 UTC: test_m_battle_live, test_p5_rank_manor_scene, test_enlist_journey, test_flagon_first_minute, test_items_valley_live, test_grand_full_game_e2e, test_unified_playable_audit, test_wave10_codex_and_guide, test_wave7_dungeon_reliquary, test_wave7_valley_stations, test_wave8_hud_perf_l10n, test_wave9_wilderness_sites, test_valley_m7_craft_property_faction_e2e, test_m_manor_live, test_directional_live, test_m2_ux_and_knobs, test_playable_world_wiring, test_structure_registry_132.** What is not named here is not mine.
+- **in work, 13 to go**, GT7, 2026-12-25 11:24 UTC. claude/cloud-t-country2 c52442a55. **Taken by GT7, 10:24 UTC: test_m_battle_live, test_p5_rank_manor_scene, test_enlist_journey, test_flagon_first_minute, test_items_valley_live, test_grand_full_game_e2e, test_unified_playable_audit, test_wave10_codex_and_guide, test_wave7_dungeon_reliquary, test_wave7_valley_stations, test_wave8_hud_perf_l10n, test_wave9_wilderness_sites, test_valley_m7_craft_property_faction_e2e, test_m_manor_live, test_directional_live, test_m2_ux_and_knobs, test_playable_world_wiring, test_structure_registry_132.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **4 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
+- **4 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
 
 ## Red
-none
+- `test_grand_full_game_e2e` rc 1, 523 s, 0 SCRIPT ERROR, peak 6960 MB, 1 beside at start
+    - [FAIL] [G02] MainMenu 3-Theme Wizard (Fantasy / Prehistoric / Steampunk), Victorian Brass skin & upright layout -- themes=["fantasy", "prehistoric", "steampunk"] ground=#181512 hashes_distinct=true
+    - [FAIL] [G04] Playable World 1 (LivingValley): Weather + Acoustics + Codex + NoticeBoard + PhotoMode + DevConsole + 0 orphans -- weather=storm amb_fx=2->0/0 orphans=0
+    - [FAIL] [G12] 14-Day Coupled Climate (37x4=148) -> Acoustics + FaunaEcology + Herbalism + Astronomy/Tides/Moonlight -- days=14 hunt=true forage=true moon_delta=true amb_fx=0/0
+    - [FAIL] [G14] CartographySim Fog-of-War + WorldCodexModel (>=500 entries, 6 chapters, per-slot auto-unlock isolation) -- codex=506 hi_cells=197 bliz_cells=21 s0_unlock=true s1_bleed=false
+    - [FAIL] [G23] PostM14Session + Steampunk Pack #3 (3 themes, their ops, live steam torque) + M13 Depth (2P isolated) -- themes=3 ops=51 torque=113166 tax_err=0
+    - [FAIL] [G29] Wave 5 ValleyPillarHub: 5 Waystones on grounded standing stones in the default LivingValley dispatch canonical `interact` -> NoticeFeed + Codex -- waystones=5 grounded=true interact=false s1_clean=true
+    - [FAIL] [G30] Wave 5 CalendarSeasonHud (G-48): zero-overlap, 4-season/storm/Blood-Moon sync & Pause/PhotoMode hiding -- overlap_ok=false seasons=["Spring", "Summer", "Autumn", "Winter"] modal_ok=true
+    - [FAIL] [G34] G-32 Onboarding & Inn Polish: 5-preset OpeningArrivalDirector, 2P isolation, lossless $i64 & Marta portrait cam -- presets=false iso=true i64=true inn_cam=2.25m orphans=0 inn=false (dark true/true hearth true well true thatch true facing true wall true head 0.05 tie true) line=Hold up, stranger — I know that face. A hundred and twenty c
+    - [FAIL] [G35] Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (46 prefs/133 actions) & bootable launcher.tscn -- main=res://scenes/launcher.tscn preset=true scenes=7/7 boot=true orphans=0
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
