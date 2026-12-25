@@ -1,4 +1,4 @@
-# Result 1225_034815_motion-ride_gt3 (final, 04:08 UTC, by GT3)
+# Result 1225_034815_motion-ride_gt3 (final, 04:10 UTC, by GT3)
 - branch: claude/prod-motion-ride @ 9eb311342; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_horse_ride: 85 of 87. The two reds are the two new things the commit calls unproved.**
@@ -20,6 +20,8 @@ test_whistle_town: stopped by me after 756 s, no verdict; the horse's code is re
     NOT COME: he at (26.0, 3.0, 11.0), she from (5.3, 3.2, 3.6) (22 m) looking -2.2: 4.5 m off after 40.0 s; she stands at (25.0, 3.0, 6.6) looking (0.80, 0.60), refused { &"wall": 1054 }
     NOT COME: he at (7.3, 2.2, 69.1), she from (39.9, 2.5, 26.6) (54 m) looking 1.8: 26.7 m off after 40.0 s; she stands at (24.5, 2.3, 48.7) looking (-0.64, 0.77), refused { &"wall": 1686 }
 ```
+
+**test_horse_river_country: GREEN,** CR2 with it, red on d93db416, a206c197 and f55ae016 before.
 
 3 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_horse_river_country, test_valley_saddle, test_we_horse_keys
 
