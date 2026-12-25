@@ -1,8 +1,8 @@
-# Result 1224_233500_switch-mixed-3_gt4 (part, 00:22 UTC, 1 to come)
+# Result 1224_233500_switch-mixed-3_gt4 (part, 00:23 UTC, 1 to come)
 - branch: claude/cloud-t-switch; run on 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 4 pass, 2 not green; SCRIPT ERROR 0
 
-**Taken by GT4: test_ws3_talk, test_ws3_valley_talk_live, test_martas_room, test_health_and_minute, test_talk_face_valley, test_ws9_census_valley.** What is not named here is not mine. REALM_REGION unset; a red row runs once more with REALM_REGION=0 (the rows so named).
+**Taken by GT4: test_ws3_talk, test_ws3_valley_talk_live, test_martas_room, test_health_and_minute, test_talk_face_valley, test_ws9_census_valley, test_ws9_census_hamlet, test_walk_round_live, test_vault_hero.** What is not named here is not mine. REALM_REGION unset; a red row runs once more with REALM_REGION=0 (the rows so named).
 
 **test_ws3_talk, 17 of 19: not the switch's; the same two rows with REALM_REGION=0.** T3: the clerk now has an errand of his own to give first (the carters' guild's timber); his request line tells that one, and "I'll take it on" takes `errand_guild_timber`, while the row still looks for the board's work ("The Empty Sacks of Selomar"). It was green on c6f5dee3 (23 Dec). By the log nothing is broken for a player; the row wants the newer order. (An earlier line here said that nothing came into the journal: that was wrong.)
 
