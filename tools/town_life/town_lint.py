@@ -721,7 +721,7 @@ def validate_fronts(d: dict, kinds: dict, models: set[str]) -> list[str]:
     return out + [f"T03 {k}" for k in at_home if k not in speaks and not d.get("kinds", {}).get(k, {}).get("sign") and not d.get("kinds", {}).get(k, {}).get("front")]
 
 
-PLAIN = {"cottage", "farmstead", "barn", "croft", "townhouse"}       # the planner's own houses, no builder's
+PLAIN = {"cottage", "farmstead", "barn", "croft", "townhouse", "common_oven", "wash_house"}       # the planner's own houses, no builder's
 QUARTER_SIZES = {"hamlet", "village", "town", "city", "seat"}
 
 
