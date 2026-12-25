@@ -7,8 +7,8 @@ extends RefCounted
 ##           by the road less than ahead_m ahead: what comes next is that;
 ##   loop    he walks on: quiet. He stops by somebody: that is a wish, and everyone he stands by may speak;
 ##   bounds  an offer that is up stays until he leaves it; nothing outside the everyday (`everyday` names providers; a candidate
-##           may call itself so: `everyday`) is ever held back. Those named in `passing` (the road posts) are not held back
-##           either, but reading one is no deed: the wait for something worth acting on runs on.
+##           may call itself so: `everyday`) is ever held back. Those named in `passing` (the road posts, the
+##           places) are not held back either, but passing one is no deed: the wait for something worth acting on runs on till he uses it.
 ## The encounters ask it too (WildEncounters): nobody is set on the road while other words have only just gone.
 ## One a valley and local slot; nothing to save: after a load the first offer comes at once.
 

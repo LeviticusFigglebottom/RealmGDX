@@ -383,7 +383,7 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 		return
 	var sid := in_earshot(lv)
 	var town: Dictionary = {} if sid == "" else with_feast_rules(tl.call(&"town_of", lv, sid) as Dictionary, _JourneyKnobs.overrides_of(lv.get(&"session") as Object) if lv.get(&"session") is Object else {})
-	if town.is_empty():
+	if town.is_empty() or sid != TownLife.VALLEY_SID and CityDay.has_day(town):      # a town with a day of its own rings by itself (TownCity._bell)
 		_last_min = now
 		return
 	var crises: Array = tl.call(&"crises_at", lv, sid) as Array
