@@ -1687,7 +1687,7 @@ func send_back(key: String) -> void:
 	hold(key, false)
 	a.walk = PathWalk.new()
 	a.walk_to = int(_plan(a, clock.minute_f(), false)["entry"])
-	a.walk_key = ""
+	a.walk_key = -1
 	a.walk.start(way(a.town, a.pos2, a.spots[a.walk_to]["pt"] as Vector2), a.pos2)
 	a.phase = PH_WALK
 
