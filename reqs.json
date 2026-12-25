@@ -359,5 +359,13 @@
  "1225_060804_z-b9-stand_gt3": {
   "branch": "claude/cloud-z-batch9",
   "commit": "8f74893d3"
+ },
+ "1225_064122_motion-final_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "7707490c5"
+ },
+ "1225_063702_motion-fps15-after_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "7707490c5"
  }
 }
