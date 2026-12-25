@@ -182,7 +182,7 @@ func _drown(lv: LivingValley, vw: ValleyWater, slot: int) -> void:
 		await _seconds(0.25)
 		t += 0.25
 	# what any other fall of this journey would have cost him here
-	var plan: Dictionary = preload("res://scenes/valley/valley_defeat.gd").resolve(&"environment", {}, _JourneyKnobs.overrides_of(lv.session), coin0, hash([lv.valley_seed, slot, lv._defeat_seq]))
+	var plan: Dictionary = preload("res://scenes/valley/valley_defeat.gd").resolve(&"environment", {}, preload("res://core/journey_knobs.gd").overrides_of(lv.session), coin0, hash([lv.valley_seed, slot, lv._defeat_seq]))
 	var told := String(lv.last_defeat.get("text", ""))
 	var paid := coin0 - lv.session.surfaces.coin_of(slot)
 	var robbed := int(plan["coin_taken"]) > 0
