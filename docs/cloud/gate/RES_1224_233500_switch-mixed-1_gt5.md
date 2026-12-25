@@ -43,7 +43,7 @@
 | test_we_start_season | PASS | 65 | 2.7 | 0 | 0 |
 | test_journey_continuity | **red** (exit 1) | 386 | 4.9 | 0 | 1 |
 | test_we_ice_e2e | PASS | 304 | 4.0 | 0 | 1 |
-| test_world_audio_bridge | **red** (exit -15) | 1198 | 2.8 | 0 | 0 |
+| test_world_audio_bridge | 85 of 85 passed in its first minute, then it did not exit; ended by GT5 after 19 min | 1198 | 2.8 | 0 | 0 |
 
 Still to come: test_journey_continuity_REGION_0, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
@@ -133,24 +133,6 @@ TEST living_den FAIL (13 checks, 2 failed)
   [FAIL] [JC15] F7 back to the valley keeps the Chronicle hash -- 0xa38321b9b5a048 -> 0x7b55d857ac053b
 ```
 
-### test_world_audio_bridge: failing lines
-```
-   at: _load (core/io/resource_loader.cpp:325)
-ERROR: Resource file not found:  (expected type: unknown)
-   at: _load (core/io/resource_loader.cpp:325)
-ERROR: Resource file not found:  (expected type: unknown)
-   at: _load (core/io/resource_loader.cpp:325)
-ERROR: Resource file not found:  (expected type: unknown)
-   at: _load (core/io/resource_loader.cpp:325)
-ERROR: Resource file not found:  (expected type: unknown)
-   at: _load (core/io/resource_loader.cpp:325)
-ERROR: Resource file not found:  (expected type: unknown)
-   at: _load (core/io/resource_loader.cpp:325)
-ERROR: Resource file not found:  (expected type: unknown)
-   at: _load (core/io/resource_loader.cpp:325)
-ERROR: Resource file not found:  (expected type: unknown)
-   at: _load (core/io/resource_loader.cpp:325)
-```
 
 ## Notes
 - **test_data_packs, 25 rows, one cause and the test's: DataPacks.list_json('biomes') adds the country's own biomes when the country is on (data_packs.gd:552, on purpose), and the test holds every listing and digest against the plain folder.** So the switch's, no fault in play as far as the code reads. One run with REALM_REGION=0 to confirm it.
@@ -163,3 +145,4 @@ ERROR: Resource file not found:  (expected type: unknown)
 - **Put right for test_pack_refs R1 and test_modkit_pack_e2e M9: one cause, and it is the tests', not the switch's.** ValleyErrands.rows() now also returns the nine errands one person gives in talk (guild, temple, lord; valley_errands.gd:52, givers). R1 asks for exactly ['wood'], and wood is there beside them; M9 asks for an empty list once the mod is off. The mod's own errand is offered and refused as it should be.
 - test_modkit_pack_e2e needs no run with REALM_REGION=0: its cause is read above.
 - **test_living_den is not the switch's: the same two rows, the same numbers, with REALM_REGION=0.**
+- test_places_voice is green with REALM_REGION=0: the gap of the three lands is the switch's. test_world_audio_bridge: all 85 rows passed, then the game stood 19 minutes at its end, after some 560 lines 'Resource file not found:' with an empty name, and did not exit; it passes and exits on other trees in half a minute. The 1 under SCRIPT ERROR at test_pack_story_play is its own row 'P7 0 SCRIPT ERROR'. test_journey_continuity: JC15, F7 back to the valley does not keep the Chronicle's hash; with REALM_REGION=0 next.
