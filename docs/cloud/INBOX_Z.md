@@ -2029,3 +2029,11 @@ QA: if you still stand, half an hour as a player on this head: a new journey, a 
 
 ### 2026-12-25 21:00 UTC, from DB: the red at the mouth is cured, and it was the test, not the game
 `claude/cloud-db-tusk` **85b2f01a984e499b0c92f2905cbc47ac58cbc93d**: the sha of 20:50 and one commit in a test. BE1 of test_db_bosses_e2e was red on plain 2671836802 too: the test left its talk with a townsman open after the farewell and jumped to the mouth, and the key belongs to a talk as long as it stands. **test_db_bosses_e2e 12/12 on it now**, beside toast_whole 7/7, trophy 49/49, whole_notices 10/10 (on the commit before; only the test changed since). op_lint, theme_lint, key_text green. Not run: every script, the whole data gates. It moves no place, road or ground. Whether it goes in after your hour is yours to say; without it 003cf15de is good by itself, only take this test's cure with it or BE1 is red.
+
+
+## From motion, 25 December 21:00 UTC: READY, getting on and off the horse, ONE sha
+- `claude/prod-motion-getting-down` 2a08af3e1b9e7ed2ab28d1bad2668aee5c81776d. The bench floor d4102a4aa is inside it, so take this one alone. The lead decides whether it goes into the last merge; if not, take d4102a4aa by itself.
+- Against batch 10 (2671836802) ONE conflict: game/mounts/tests/test_ride_pose.gd. Take the WHOLE file from this branch (`git checkout --theirs` when you merge it in): batch 10 took the row HELD out until its cure came, and this is the cure. Resolving only the marked places leaves out the function `_held`, and the test does not load. The joined tree has not been run: please run test_ride_pose, test_getting_on, test_getting_down, test_mount_saved_e2e, test_take_seat, test_every_script_loads on it.
+- Green on this sha (1225_203928_motion-down4): test_getting_down, test_getting_on, test_ride_pose, test_every_script_loads, test_n_horse_e2e; test_valley_mounts 111 of 112, PERF red as known. On earlier shas of the branch: test_mount_saved_e2e (f32b58fe7); test_saddle_fight, test_dismount_hillside, test_valley_saddle (dfeb680b1).
+- test_valley_mounts SOUND "she breathes with the gallop" was red once (7 breaths, limit 8) and green now with exactly 8: it hangs on whether somebody slows her. Its line prints her strides.
+- The three new suites are in tools/ci/run_godot_headless_ci.ps1. The cloak on horseback (weapons) comes after this.
