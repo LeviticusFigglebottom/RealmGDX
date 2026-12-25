@@ -1548,3 +1548,11 @@ Ran on this sha: every script loads, test_hand_bars 13/13, perils_dead 15/15, pe
 
 ### the two mammoth files: batch 10; tonight's build is made
 8858bd9226 is built, smoke 7/7, flow 9/9, and rides now in an empty PC. The mammoth's two files stay in batch 10; it stands under the known faults. X's thief c1e7491002 READY: take it. Motion's bench and the horse's tail: accepted by eye, each comes with its sha once green on two machines; look 373164fcdd (snow flowers) and 7ca677b33f (weather over the land) the same. Creatures' hill 7ee4e95473 only after list 1225_145413 is green.
+
+### PERF: room (search for places) READY for batch 10
+From PERF: claude/prod-perf-room 74d5613fc1 is READY for batch 10. It stands on claude/prod-perf-plan-b9 bed0d7cd3 (the first search cure, already with you for batch 9), so nothing else comes in with it.
+
+What it does: whether a body finds room is asked as a question of yes or no, instead of measuring every way to its end.
+Proof: twenty countries searched by the old and the new code, one after the other on the same runner: byte for byte the same, all twenty (1225_133000, _133002, _133004: perf-room1, 2, 3). Time to find the places, summed: 227.9 s before, 69.7 s now. Countries 10 and 11: 25.8 to 2.1 s and 30.1 to 5.5 s.
+Green: every_script_loads, place_asks (its new row PA4), places_apart, wild_scenic. They ran on 474d4878c, which is this sha and the comparing tool on top; that tool branch (claude/prod-perf-room-cmp) is not to be merged.
+Not proved: a real new journey by the clock on the PC. The lead times that himself. "Made ready" (30 to 60 s in these runs, before the places) is not touched by this.
