@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 00:39 UTC, by GT5; 29 of 38)
+# Result 1224_233500_switch-valley_gt5 (partial, 00:41 UTC, by GT5; 30 of 38)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -33,8 +33,9 @@
 | test_ws5b_watch_pursuit | PASS | 265 | 3.8 | 0 | 2 |
 | test_ws5b_market_price | PASS | 80 | 2.7 | 0 | 0 |
 | test_ws5c_one_purse | PASS | 270 | 3.8 | 0 | 2 |
+| test_sellsword_muster_journey | **red** (exit 7) | 1881 | 4.1 | 1 | 1 |
 
-Still to come: test_ws5b_granary_mesh_alone, test_overhaul_p6b_live_combat, test_living_valley_integrated, test_war_band_journey_REGION_0, test_sellsword_muster_journey, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
+Still to come: test_ws5b_granary_mesh_alone, test_overhaul_p6b_live_combat, test_living_valley_integrated, test_war_band_journey_REGION_0, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
@@ -84,6 +85,25 @@ TEST valley_deeds_live FAIL (18 checks, 2 failed)
 ### test_ws5b_granary_mesh: failing lines
 ```
   [FAIL] ARSON: no main-thread slice of the patch is over 33 ms — longest slice 34.08 ms
+```
+
+### test_sellsword_muster_journey: failing lines
+```
+  [FAIL] MUSTER :: while the realm's host is out a banner stands on the muster field off the town — host {  }, field (51.75483, 1.0, -67.75484)
+  [FAIL] MUSTER :: while the realm's host is out a banner stands on the muster field off the town — host {  }, field (51.75483, 1.0, -67.75484)
+  [FAIL] MUSTER :: the interact key at the banner opens the muster field's card — prompt ''
+  [FAIL] MUSTER :: the interact key at the banner opens the muster field's card — prompt ''
+  [FAIL] MUSTER :: the card offers to march with the levy — {  }
+  [FAIL] MUSTER :: the card offers to march with the levy — {  }
+  [FAIL] MUSTER :: marching: the slot marches with the host and 4 levy stand dressed in a line behind the banner — line 0, marching {  }
+  [FAIL] MUSTER :: marching: the slot marches with the host and 4 levy stand dressed in a line behind the banner — line 0, marching {  }
+  [FAIL] MUSTER :: the caption strip says the levy gathers
+  [FAIL] MUSTER :: the caption strip says the levy gathers
+SCRIPT ERROR: Invalid access to property or key 'choice_selected' on a base object of type 'Nil'.
+  [FAIL] MUSTER :: a quick save and load keep the march (saved with the band) and the levy's line — saved 0, marching {  }
+  [FAIL] MUSTER :: a quick save and load keep the march (saved with the band) and the levy's line — saved 0, marching {  }
+  [FAIL] MUSTER :: when the host meets the enemy the battle opens (dev entry, 720 hours) and the levy's line is taken down
+  [FAIL] MUSTER :: when the host meets the enemy the battle opens (dev entry, 720 hours) and the levy's line is taken down
 ```
 
 ## Notes
