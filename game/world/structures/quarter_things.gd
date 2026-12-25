@@ -501,19 +501,19 @@ func _shoeing_frame() -> void:
 			for zg in range(z0, z1 + 1):
 				bx(x4, 50, zg, x4, 64 - absi(zg - 43) * 14 / 24, zg, &"plank")
 		_gable(cx - 14, z0, cx + 14, z1, 50, 66, 6, roof_g())
-	tub(32, 40, -4, 8, 0.0, 6.0, &"trunk")                             # the anvil on its block
-	bx(28, 9, 38, 36, 11, 42, &"lead")
-	bx(26, 12, 38, 38, 14, 42, &"lead")
-	bx(39, 13, 39, 41, 14, 41, &"lead")
-	bx(29, 15, 40, 33, 15, 41, IRON)
+	tub(36, 40, -4, 8, 0.0, 6.0, &"trunk")                             # the anvil on its block
+	bx(32, 9, 38, 40, 11, 42, &"lead")
+	bx(30, 12, 38, 42, 14, 42, &"lead")
+	bx(43, 13, 39, 45, 14, 41, &"lead")
+	bx(33, 15, 40, 37, 15, 41, IRON)
 	for a: int in [-4, 4]:                                             # coals in a pan on legs
 		for b: int in [-4, 4]:
-			bx(32 + a, 0, 22 + b, 32 + a, 9, 22 + b, IRON)
-	tub(32, 22, 8, 11, 0.0, 6.4, IRON)
-	tub(32, 22, 11, 12, 0.0, 5.0, &"ember")
-	bar(Vector3(34, 12, 24), Vector3(40, 18, 30), 0.5, IRON)
-	tub(30, 66, 0, 8, 0.0, 5.0, &"plank")                               # the quenching bucket
-	tub(30, 66, 8, 8, 0.0, 4.0, &"tunic")
+			bx(36 + a, 0, 22 + b, 36 + a, 9, 22 + b, IRON)
+	tub(36, 22, 8, 11, 0.0, 6.4, IRON)
+	tub(36, 22, 11, 12, 0.0, 5.0, &"ember")
+	bar(Vector3(38, 12, 24), Vector3(43, 18, 30), 0.5, IRON)
+	tub(38, 68, 0, 8, 0.0, 5.0, &"plank")                               # the quenching bucket
+	tub(38, 68, 8, 8, 0.0, 4.0, &"tunic")
 	var n := 4 + int(rnd(3) * 4.0)                                    # shoes on their rail, over against it
 	pole(-34, 30, 26, 1)
 	pole(-34, 30 + n * 6, 26, 1)
@@ -526,7 +526,7 @@ func _shoeing_frame() -> void:
 	bx(-37, 0, 34, -31, 5, 44, &"plank")
 	lamp(14, z1, 34, 5)
 	works_at("shoe", 22, 50, 14, 46)
-	works_at("anvil", 32, 52, 32, 40)
+	works_at("anvil", 36, 52, 36, 40)
 	works_at("hold", 0, 14, 0, z0)
 	keeps.append(["horse", cx, 44, 10])
 	door = [cx, 0, d - 1, 24, 40]
@@ -828,7 +828,7 @@ func _weigh_house() -> void:
 		for z: int in [zc - r + 8, zc + r - 8]:
 			if stone_posts:
 				tub(x, z, 1, 52, 0.0, 4.0, &"ashlar")
-				bx(x - 5, 1, z - 5, x + 5, 4, z + 5, &"ashlar")
+				bx(x - 5, 1, z - 5, x + 5, 2, z + 5, &"ashlar")
 				bx(x - 5, 50, z - 5, x + 5, 52, z + 5, &"ashlar")
 			else:
 				post(at(x), 1, z, 52, 2, &"oak")
@@ -867,7 +867,7 @@ func _weigh_house() -> void:
 	bx(-29, 14 - low, zc - 7, -17, 14 - low, zc + 7, &"rope")
 	for k in 3:
 		tub(17 + k * 6, zc - 3 + (k % 2) * 6, 10 + low, 14 + low - k, 0.0, 2.8, IRON)
-	var zd := zc - r + 13                                                 # weights in their order on a shelf, the desk with the book
+	var zd := zc - r + 8                                                 # weights in their order on a shelf, the desk with the book
 	bx(-28, 2, zd - 3, 8, 8, zd + 3, &"oak")
 	for k2 in 6:
 		tub(-24 + k2 * 6, zd, 9, 9 + k2, 0.0, 1.4 + float(k2) * 0.25, IRON)

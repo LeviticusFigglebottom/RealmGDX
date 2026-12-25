@@ -49,8 +49,10 @@ Fifteen things, on CT's list (`docs/cloud/ct/BUILDINGS.md` section 7, `wants` in
 `test_quarter_things` 91 of 91, every row with a planted fault: the same twice and nothing afloat; the rules know its ground; on eight seeds and four purses a man fits at every place of work, walks to it from the front and has
 his work in reach, it is lit, beasts have room; eight seeds give four and more different ones, the other hand not counted; on ground that falls 2.5 m nothing hangs; a loaded cart passes the bar by day and not by night; no two alike from the front.
 
+`test_quarter_things_walk` 15 of 15 on two seeds: the player's own body walks from the front to every place of work and out again, against the real collision (the sawyer's stand on the trunk is left out: a ladder); a hurdle across the front is caught.
+It found two places too narrow, by the anvil and at the clerk's desk; both are wider now.
+
 ## Not proved, or not there
 - No picture from the game, day or night; none has been laid in a hamlet; no frame time.
 - Nobody works at them yet: N and FC have the places and the proposal above. The saw, the sack and the bar do not move.
-- The player's own body has not walked them: the ways are measured on the voxels, steps of two voxels counted as walkable.
 - `ctx.shut` has no caller yet: whoever lays the bar changes the piece at dusk.

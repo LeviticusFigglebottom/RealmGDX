@@ -19,6 +19,7 @@ const FALL := 40
 var _good := 0
 var _bad := 0
 var _group := {}
+var ways := {}                         # place of work, by its row in meta.works -> the voxels one walks over to it (test_quarter_things_walk)
 
 
 func _initialize() -> void:
@@ -153,7 +154,7 @@ func _work(g: Dictionary) -> String:
 			var pz := z + o.y
 			if px < 0 or pz < 0 or px >= sz.x or pz >= sz.z:
 				continue
-			for h: int in [3, 8, 13, 18, 23, TALL]:
+			for h in range(3, TALL + 1, 2):       # a scale's board is two voxels thick
 				if y + h < sz.y and data[(y + h) * lay + pz * sz.x + px] != 0:
 					return false
 		return true
@@ -167,6 +168,7 @@ func _work(g: Dictionary) -> String:
 	var start := Vector2i(int(fd[0]) & ~1, mini(int(fd[2]), sz.z - 1) & ~1)
 	var seen := {start: int(fd[1]) if water else Y0}
 	var q: Array[Vector2i] = [start]
+	var from := {}
 	var head := 0
 	while head < q.size():
 		var c: Vector2i = q[head]
@@ -179,8 +181,11 @@ func _work(g: Dictionary) -> String:
 			if y < 0 or not fit.call(k.x, y, k.y):
 				continue
 			seen[k] = y
+			from[k] = c
 			q.append(k)
-	for w: Array in g["meta"]["works"]:
+	ways.clear()
+	for wi in (g["meta"]["works"] as Array).size():
+		var w: Array = g["meta"]["works"][wi]
 		var y2 := Y0 + int(w[2])
 		var p := Vector2i(int(w[1]), int(w[3]))
 		if not fit.call(p.x, y2, p.y):
@@ -188,11 +193,17 @@ func _work(g: Dictionary) -> String:
 		if y2 > Y0 and data[(y2 - 1) * lay + p.y * sz.x + p.x] == 0:
 			return "nothing to stand on at %s" % w[0]
 		if String(w[0]) not in LADDER:
-			var near := false
+			var near := Vector2i(-1, -1)
 			for k2: Vector2i in seen:
-				near = near or (absi(k2.x - p.x) <= 2 and absi(k2.y - p.y) <= 2 and absi(int(seen[k2]) - y2) <= 2)
-			if not near:
+				if absi(k2.x - p.x) <= 2 and absi(k2.y - p.y) <= 2 and absi(int(seen[k2]) - y2) <= 2:
+					near = k2
+			if near.x < 0:
 				return "no way to %s" % w[0]
+			var way: Array[Vector3i] = []
+			while near != start:
+				way.push_front(Vector3i(near.x, seen[near], near.y))
+				near = from[near]
+			ways[wi] = way
 		var dir := (Vector2(float(w[4]), float(w[5])) - Vector2(p)).normalized()
 		var reach := false
 		for s in range(4, 21):
