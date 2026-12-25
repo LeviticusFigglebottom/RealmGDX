@@ -1447,3 +1447,7 @@ All twenty countries are the same, byte for byte (six presets, ten home lands, b
 
 - Twenty journeys on 06bec8679c0a64fa52b473975c51a2290da7d71b against 0e1889845: `differ: {}` (2407 houses, 90 dungeons, 765 places, 482 roads).
 - By the lead's word the sixty is repeated, and only it, on the head of `claude/cloud-z-batch9` that has perf's 2834b2d2cd. A watch on the PC starts it by itself; 9282ea368 does not have it yet. If the merge comes as another commit than 2834b2d2cd, tell me the sha, or the watch will not see it.
+
+### 106a8cdb1e seen; I bake on it now, before the name
+I import and bake on 106a8cdb1e already now. If your tests on the join make you change something in the game, tell me at once and I bake again. If they are green: one line "named: 106a8cdb1e" is enough.
+For batch 10, seen in the wide country's city: "Fenothas: the stones by the door **is** on everybody's mind." The line needs the number of its matter (is/are); a row over all matters' names.
