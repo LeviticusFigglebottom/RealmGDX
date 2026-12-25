@@ -1,11 +1,23 @@
-# Result 1225_082327_dungeons_gt8 (part, 8 to come, 08:39 UTC, by GT8)
+# Result 1225_082327_dungeons_gt8 (part, 6 to come, 08:51 UTC, by GT8)
 - branch: claude/prod-mouths@f4b4cae0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| entrance_1 | PASS | 0 | 977 | 0 | 0 |
+| entrance_3 | PASS | 0 | 790 | 0 | 0 |
 | test_db_mouths | PASS | 0 | 259 | 0 | 0 |
 | test_db_mouths_walk | **FAIL** | 1 | 306 | 0 | 0 |
 | test_every_script_loads | PASS | 0 | 145 | 0 | 0 |
+
+**entrance_1** (rc=0, 977 s)
+```
+SUMMARY: 58 passed, 0 failed (936229 ms)
+```
+
+**entrance_3** (rc=0, 790 s)
+```
+SUMMARY: 50 passed, 0 failed (743512 ms)
+```
 
 **test_db_mouths** (rc=0, 259 s)
 ```
