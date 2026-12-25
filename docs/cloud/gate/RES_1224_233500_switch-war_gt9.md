@@ -1,6 +1,6 @@
 # Result 1224_233500_switch-war_gt9 (part, 16 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 7 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 14
+- **7 pass, 8 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 15
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
@@ -26,6 +26,7 @@
 | test_war_preset_bound | d7bfed25 | **FAIL** rc=1 | 293 | 4.1 | 0 |
 | test_war_march (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 291 | 4.2 | 0 |
 | test_war_preset_frontier (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 207 | 4.0 | 0 |
+| test_war_preset_bound (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 203 | 4.0 | 0 |
 
 **test_war_march** @ d7bfed25 (rc=1, 444 s)
 ```
@@ -60,4 +61,9 @@ FAIL [MARCH] the march card names both hosts and the war's daily cost  (The host
 **test_war_preset_frontier (REALM_REGION=0)** @ d7bfed25 (rc=1, 207 s)
 ```
 FAIL [FRONTIER] the battle is fought and the ruler, who stayed, hears of it  ([])
+```
+
+**test_war_preset_bound (REALM_REGION=0)** @ d7bfed25 (rc=1, 203 s)
+```
+FAIL [BOUND] the card says before the start that no war can be declared  (A Great Crown / The Chiefdom of Norothas, under Katla of Lorarbrook / 12 towns, 8,518 people, 278,819 in the treasury. / Your strongest neighbour, the Kingdom of Varenmar, can call out 120 men to your 212. The wars here are yours to begin, and yours to pay for.)
 ```
