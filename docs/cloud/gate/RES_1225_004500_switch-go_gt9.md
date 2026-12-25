@@ -4,6 +4,8 @@
 
 **Taken by GT9, 00:49 UTC, from section 2: test_w_place_trade_live, test_w_place_trade, test_w_trade_felt, test_w_grain_run_live, test_w_want_behind, test_w_haggle_live.** The war list goes on beside it (RES_1224_233500_switch-war_gt9.md: test_enlist_walk, test_war_is_named and the other enlist suites).
 
+**test_w_grain_run_live, one row red, GR4, and it is not the switch's:** with REALM_REGION=0 the same row is red. Burning the granary pays: he buys 30 for 128, sells 30 into the want he has made, and is 396 coppers up after the 300 he still owes, and not jailed. GT6 has the row red as well.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_w_place_trade_live | 4d04747b | pass | 199 | 4.3 | 0 |
