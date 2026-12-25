@@ -12,6 +12,8 @@
 WHISTLE IN THE TOWN: 3 checks, 1 failed
 ```
 
+**test_we_horse_keys, 28 of 30, only the two old HOLLOW rows (the tree's own): the way out from the rail and the words after the plant, both red on 8822956c, are mended.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_whistle_town [--fixed-fps 60] | 9eb31134 | **FAIL** rc=1 | 638 | 3.9 | 0 |
