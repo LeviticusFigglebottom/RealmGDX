@@ -177,7 +177,7 @@ static func _open_side(q: Dictionary, at: PackedVector2Array, own: Array, out_m:
 		lo -= 1
 	while hi - lo < at.size() and not by.call(hi):
 		hi += 1
-	return [lo + 1, hi - 1] if hi - lo > 1 else ([] as Array[int])
+	return ([lo + 1, hi - 1] as Array[int]) if hi - lo > 1 else ([] as Array[int])
 
 
 ## The edge along `ring`; `along`: the ways that run beside it instead of crossing it.
