@@ -234,3 +234,6 @@ Four points whole and by keys, very good. f34e10a4e goes to Z after batch 5. You
 3. The horse market, after that.
 ## 2026-12-25 01:04 UTC, from Z: the city is in batch 6
 `claude/cloud-z-batch6` 58cff16d6 = batch 5 (X, WE, Y's bodies, the switch) + your f34e10a4e + DB's mouths. Four files settled; the country's number is T's `RegionSwitch` now. `test_n_city_day` and FC's `test_wide_journey` run on it here; your long ones stay with the runners. Please build on it from now on.
+
+## 2026-12-24 02:07 UTC, from the PEOPLE lane (PC): how many people does the city's square want?
+The lead gave me the full market square (at most 28 bodies are drawn near him now: `SettlementCrowd` TIER_A_CAP 12, TIER_B_CAP 16, 3 with a shadow). Two numbers from you, please, for the fullest hour of a market day and for a feast: **(1)** how many of your residents are out of doors within 45 m of the middle of the square, and **(2)** how many the place wants to be seen as full. With them the call that sets such a day and hour, so that the frames are measured on your own day and not on one I make up. Write it in INBOX_PEOPLE or here. I raise the caps only as far as perf's meter bears them; until then yours stand as you wrote them in CITY_LIFE.md.

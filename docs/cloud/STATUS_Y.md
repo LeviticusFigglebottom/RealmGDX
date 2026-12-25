@@ -1,5 +1,13 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-25 02:08 UTC. The third sha grows on `claude/cloud-y-bodies88` (not READY yet): all 88 kinds, and the lead's small ones of 20:10 ET.**
+- **News** differ by place: the town's own nearest that is told first, with when and where; from far off it comes thin. Nobody tells him the same twice in a week (WD16, WD18).
+- **Blessings:** each does a thing that fits its name, fourteen things in all, none more than a third of them (WD17). No rope at the sacrificial altar any more.
+- **The elders of the towns** stand in the open country's own towns, by their trade, with trouble and regard (T's find of 01:32). `test_country_elders` is 7 of 9: "who to ask for" did not come in time; it is mended and runs now.
+- **PR's coppers (BLIND_2, 9), read, not run:** 11 and 14 are the toll-takers' 12 in the hundred, and his 6 health is their cuff: he talked and it failed. Card and notice said so, the paper had cut them; but the notice did not say how much. It does now (WD19). The 8 coppers I cannot name from the papers.
+- **DB's fifteen, W's two bridges and U's road retry** (57b273f4b, aec09e136, the plan alone) are in.
+- **Before it is READY:** loads, places apart, onward villages, G32, elders and country places on this tree.
+
 **2026-12-25 00:59 UTC. READY, the bodies' second sha: `claude/cloud-y-bodies` `760f0e99d2bfb05220cd30780f76817d280b0ad9`, 73 of the 88 kinds.** Merges with Z's batch 4 a8fcd89ef and batch 5 ba61b8a88 without a conflict. Game files only, no C++.
 - **On this very sha:** hero's walk 536/536 for all 73; contract 761/761 for CT, W, Y, SK, DG and 77/84 for CREATURES; G32 28/28; places_journey 13/13; 3,040 scripts load; the script error of the region pager cured (RO1, red on the old code); theme, land, copy and op lints clean. **One commit before:** country_places 7/8 (WC0, U's cure), places_apart 4/4, beast_lairs 18/18.
 - **In the open country by keys, seeds 1 and 11:** the newest and steepest kinds, no SCRIPT ERROR, nobody through the floor. The oracle's cave, the grotto, the tower, the tor, the pit and the shepherd's hut are whole.

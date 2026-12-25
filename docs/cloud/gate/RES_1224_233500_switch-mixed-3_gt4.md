@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-mixed-3_gt4 (part, 01:46 UTC, 4 to come)
+# Result 1224_233500_switch-mixed-3_gt4 (part, 02:00 UTC, 2 to come)
 - branch: claude/cloud-t-switch; run on 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 36 pass, 8 not green; SCRIPT ERROR 3
+- 40 pass, 10 not green; SCRIPT ERROR 3
 
 **Taken by GT4: test_ws3_talk, test_ws3_valley_talk_live, test_martas_room, test_health_and_minute, test_talk_face_valley, test_ws9_census_valley, test_ws9_census_hamlet, test_walk_round_live, test_vault_hero, test_vault_fight, test_vault_journey, test_arrival_view, test_no_unseen_wall, test_border_walk_1, test_border_walk_2, test_border_walk_3, test_border_walk_4, test_hub_bridge_ridden, test_m_collectors_live, test_m_caravan_road, test_m_realm_watch, test_l10n_runtime_leak_audit, test_settlement_start, test_db_boss_bodies, test_db_first_room, test_db_secret_search, test_db_loot_ten, test_db_trophy, test_db_bots, test_l10n_locale_pack_override, test_m13_sdk_scaffold_roundtrip, test_institutional_realm_hub, test_realm_enterprise_hub, test_realm_civic_martial_hub, test_realm_artisans_hub, test_realm_agrarian_hub, test_realm_court_spectacle_hub, test_pages_after_load, test_overhaul_p1_ui_detox, test_live_play_fixes_a, test_live_play_fixes_b, test_measured_ride, test_valley_life, test_valley_soak, test_gauge_depth.** What is not named here is not mine. REALM_REGION unset; a red row runs once more with REALM_REGION=0 (the rows so named).
 
@@ -10,6 +10,9 @@
 **test_ws9_census_hamlet:** one material too many (10 of 9), as on the playtest build of 23 December (core row 365); the same with REALM_REGION=0.
 
 **test_db_boss_bodies: no verdict on the bodies; the test's own rig is out of date, not the switch.** It lays a prepared level into `_pending` by hand (line 79: `{level, task, out, slain, steps, ctx, ready}`), and `ValleySiteDungeons.prefetch` line 299 now also asks `jobs[lv].plan` ("dropped when the place has another plan by then", cc177d311, joined with the puzzles in d5591a604). No such key: the error ends the mount, no boss stands, and the test waits for its watchdog (900 s). Cure: `plan = plan` in that dictionary (by the code, not tried). Its row with REALM_REGION=0 was left out, it would only show the same.
+
+**test_valley_life LIFE-13 and LIFE-17: these two ARE the switch's** (red with the country, green with REALM_REGION=0; a second pair of runs follows as valley_life_run2). With the country: 3 crows, 2 animals ambling, no deer on its walk frames, no deer to start with an arrow or a cart; without: 13 crows, 15 ambling, all well. LIFE-10 is green in both (13 deer and 11 rabbits against 22 and 27). By the code it is the way the animals are laid, not that they are gone: `WildlifeHerds` places every cell of the old valley at once, but with a streamed country only the cells round the players as they go (`_stream_cells`, the `return` before the loop), and the test's player stands at (900, 900) for the 600 steps of LIFE-13. So the test wants its player near the animals, out of their sight; that a player at Belorgard meets as many as before is not shown by it (13 deer against 22 round him at the start).
+**test_live_play_fixes_b ARCH:** 132 mesh surfaces where 120 are allowed (green on 118f6fbc on 24 Dec); its row with REALM_REGION=0 follows.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -57,6 +60,12 @@
 | test_pages_after_load | - | PASS | 194 | 4.1 | 0 | 1415 | 4d04747b |
 | test_db_bots | - | PASS | 1109 | 3.7 | 0 | - | 4d04747b |
 | test_live_play_fixes_b | - | RED (exit 1) | 110 | 5.4 | 0 | - | 4d04747b |
+| test_valley_soak | - | PASS | 204 | 3.9 | 0 | 1427 | 4d04747b |
+| test_valley_life | - | RED (exit 1) | 210 | 3.7 | 0 | 1426 | 4d04747b |
+| test_valley_life.REALM_REGION=0 | - | PASS | 161 | 3.6 | 0 | 1414 | 4d04747b |
+| test_gauge_depth | --fixed-fps 60 | PASS | 352 | 3.9 | 0 | 1414 | 4d04747b |
+| valley_life_run2.REALM_REGION=0 | - | PASS | 167 | 3.6 | 0 | 1414 | 4d04747b |
+| valley_life_run2 | - | RED (exit 1) | 222 | 3.7 | 0 | 1426 | 4d04747b |
 
 test_ws3_talk, the failing lines:
 ```
@@ -121,4 +130,18 @@ test_live_play_fixes_b, the failing lines:
 LIVE_PLAY_FIXES_B_SUMMARY: passed=9 failed=1 total=10
 ```
 
-To come: test_measured_ride, test_valley_life, test_valley_soak, test_gauge_depth
+test_valley_life, the failing lines:
+```
+  [FAIL] [LIFE-13] Animals amble on their walk frames between mouthfuls, birds peck, a wary rabbit sits up, and there are crows -- crows=3 ambling_now=2 frames_seen=17 missing=deer_walk_a, deer_walk_b rabbit_alert=false
+  [FAIL] [LIFE-17] An arrow landing 3 m from a grazing deer sends it running; a cart passing 7 m off makes a deer look up, and it grazes again once the cart is gone; seats and tables carry world colliders -- arrow_bolts=false cart_wary=false calm_after=false colliders=16
+AI_VALLEY_LIFE_SUMMARY: passed=15 failed=2 total=17
+```
+
+valley_life_run2, the failing lines:
+```
+  [FAIL] [LIFE-13] Animals amble on their walk frames between mouthfuls, birds peck, a wary rabbit sits up, and there are crows -- crows=3 ambling_now=2 frames_seen=17 missing=deer_walk_a, deer_walk_b rabbit_alert=false
+  [FAIL] [LIFE-17] An arrow landing 3 m from a grazing deer sends it running; a cart passing 7 m off makes a deer look up, and it grazes again once the cart is gone; seats and tables carry world colliders -- arrow_bolts=false cart_wary=false calm_after=false colliders=16
+AI_VALLEY_LIFE_SUMMARY: passed=15 failed=2 total=17
+```
+
+To come: test_measured_ride, test_live_play_fixes_b.REALM_REGION=0

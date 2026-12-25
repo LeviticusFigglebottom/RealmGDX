@@ -1,0 +1,92 @@
+# Result 1224_233500_switch-mixed-2_gt8 (part, 11 to come, 02:06 UTC, by GT8)
+- branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_story_anchor_reach (REALM_REGION=0) | **FAIL** | 1 | 286 | 0 | 1 |
+| test_q6_lent_arms | PASS | 0 | 114 | 0 | 1 |
+| test_q6_morning_errand | PASS | 0 | 151 | 0 | 1 |
+| test_rumours_journey | PASS | 0 | 182 | 0 | 1 |
+| test_story_anchor_reach | **FAIL** | 1 | 315 | 0 | 1 |
+| test_story_engine | PASS | 0 | 36 | 0 | 1 |
+| test_story_fight | PASS | 0 | 87 | 0 | 1 |
+| test_story_hours | PASS | 0 | 33 | 0 | 0 |
+| test_story_play_faith | no verdict (killed) | 137 | 181 | 0 | 0 |
+
+**test_story_anchor_reach (REALM_REGION=0)** (rc=1, 286 s)
+```
+FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.7 m short at (-43.4,5.9), 10 s", "jetty (-61,34): 32.4 m short at (-43.4,5.9), 0 s", "mill (-100,20): 57.8 m short at (-43.4,5.9), 0 s", "cottage (-29,33): 30.7 m short at (-43.5,5.9), 0 s", "deepwood (7,64): 76.6 m short at (-43.5,5.9), 0 s", "terraces (128,48): 176.5 m short at (-43.5,5.9), 0 s", "stones (132,149): 226.4 m short at (-43.5,5.9), 0 s", "barrow (-12,133): 131.0 m short at (-43.5,5.9), 0 s", "quarry (5,-142): 155.7 m short at (-43.5,5.9), 0 s", "falls (-72,-154): 162.5 m short at (-43.5,5.9), 0 s", "south_road (-52,120): 114.4 m short at (-43.5,5.9), 0 s"]]
+(tail)
+  WALK stuck at (-43.5,2.2,5.9) on the way to (-52,120); HUD ''; 0 snags
+  REACH south_road (-52,120): 114.4 m short at (-43.5,5.9), 0 s
+FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.7 m short at (-43.4,5.9), 10 s", "jetty (-61,34): 32.4 m short at (-43.4,5.9), 0 s", "mill (-100,20): 57.8 m short at (-43.4,5.9), 0 s", "cottage (-29,33): 30.7 m short at (-43.5,5.9), 0 s", "deepwood (7,64): 76.6 m short at (-
+PASS SA2 none of them stands in a house or a stall  [[]]
+PASS SA3 planted: the middle of the Flagon is told from an open place
+STORY ANCHOR REACH: 3 checks, 1 failed
+WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_q6_lent_arms** (rc=0, 114 s)
+```
+```
+
+**test_q6_morning_errand** (rc=0, 151 s)
+```
+```
+
+**test_rumours_journey** (rc=0, 182 s)
+```
+RUMOURS JOURNEY: 12/12 passed
+```
+
+**test_story_anchor_reach** (rc=1, 315 s)
+```
+FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.6 m short at (-43.4,5.9), 10 s", "jetty (-61,34): 32.4 m short at (-43.5,5.9), 0 s", "mill (-100,20): 57.7 m short at (-43.5,5.9), 0 s", "cottage (-29,33): 30.7 m short at (-43.5,5.9), 0 s", "deepwood (7,64): 76.6 m short at (-43.5,5.9), 0 s", "terraces (128,48): 176.6 m short at (-43.5,5.9), 0 s", "stones (132,149): 226.4 m short at (-43.5,5.9), 0 s", "barrow (-12,133): 131.0 m short at (-43.5,5.9), 0 s", "quarry (5,-142): 155.7 m short at (-43.5,5.9), 0 s", "falls (-72,-154): 162.4 m short at (-43.5,5.9), 0 s", "south_road (-52,120): 114.4 m short at (-43.5,5.9), 0 s"]]
+(tail)
+  WALK stuck at (-43.5,2.7,5.9) on the way to (-52,120); HUD ''; 0 snags
+  REACH south_road (-52,120): 114.4 m short at (-43.5,5.9), 0 s
+FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.6 m short at (-43.4,5.9), 10 s", "jetty (-61,34): 32.4 m short at (-43.5,5.9), 0 s", "mill (-100,20): 57.7 m short at (-43.5,5.9), 0 s", "cottage (-29,33): 30.7 m short at (-43.5,5.9), 0 s", "deepwood (7,64): 76.6 m short at (-
+PASS SA2 none of them stands in a house or a stall  [[]]
+PASS SA3 planted: the middle of the Flagon is told from an open place
+STORY ANCHOR REACH: 3 checks, 1 failed
+WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_story_engine** (rc=0, 36 s)
+```
+PASS SE6d a week on somebody has a word, once, for three weeks; the dead have none; a year on it is talk  [[["met", false, true, true, false, "met", 2], ["missed", false, true, true, false, "passed", 2], ["dead", false, false, true, false, "passed", 2]]]
+SUMMARY 18/18
+```
+
+**test_story_fight** (rc=0, 87 s)
+```
+STORY FIGHT: 3/3 passed
+```
+
+**test_story_hours** (rc=0, 33 s)
+```
+SUMMARY 8/8
+```
+
+**test_story_play_faith** (rc=137, 181 s)
+```
+(tail)
+  STEP 1 [d1 15:00 2281 MB] (5,16) New Journey (buttons) seed 11, way '' => the road's ask: ; answered with key 1 | goal 'Reach the door of the Sunken Flagon before full dark.' | prompt ''
+PASS P0 New Journey by its buttons reaches the valley
+Dungeon: loaded from cache
+Critters: 14 rats, 9 bug haunts, 10 webs, 74 moth lights, 2 roosts, 7 fly clouds
+InnEvening: region collision for 36 of 56 chunks near the spawn and the regulars in 93 ms; the rest in the background
+InnEvening: ready in 7487 ms { &"generate": 313, &"region": 4328, &"world_mesh": 1134, &"set": 733, &"people": 979, &"total": 7487 }
+  STEP 2 [d1 15:00 3089 MB] (-23,-19) in at the Flagon's door; E on Marta; click 'Anyone need a hand?' => talk open true, row true; she says: › Anyone else? Not that one? Goodman Tull was asking too. The wheat terraces, if you want   | goal 'Go into the Flagon and be welcomed by Marta Quillfeather.'
+./g.sh: line 8:  5067 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
+```
+
+**GT3 has this list and 36 suites still to go; GT8 takes the lower eighteen from the bottom up, 01:48 UTC, on claude/pc-country-on 4d04747b, REALM_REGION unset: test_z_one_on_the_way, test_q6_lent_arms, test_q6_morning_errand, test_z_one_teacher, test_z_view_kept, test_rumours_journey, test_wayside_journey, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_anchor_reach, test_story_play_past, test_story_play_war, test_story_bots, test_story_hours, test_story_engine, test_story_fight.** GT3 keeps the upper part.
+<!-- whose -->
+
+| red suite | whose | rows |
+|---|---|---|
+| test_story_anchor_reach | the tree's own: the same rows red with REALM_REGION=0 | FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.6 m short at (-43.4,5.9), 10 s", "jetty (-61,34): 32.4 m short at (-43.5,5.9), 0 s", "mill (-100,20): 57.7 m short at (-43.5,5.9), 0 s", "cottage (-29,33): 3 |
+

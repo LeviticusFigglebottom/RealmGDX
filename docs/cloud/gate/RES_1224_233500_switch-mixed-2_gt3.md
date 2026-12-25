@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-2_gt3 (part, 36 to come, 01:45 UTC, by GT3)
+# Result 1224_233500_switch-mixed-2_gt3 (part, 21 to come, 02:05 UTC, by GT3)
 - branch: claude/pc-country-on @ 4d04747b0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Rows on 4d04747b0 begun after 00:43 UTC use T's mended test files of claude/cloud-t-switch 080afce9 (tests only, among them qa_play_lib.gd); the game itself is 4d04747b0.
@@ -7,18 +7,38 @@ Rows on 4d04747b0 begun after 00:43 UTC use T's mended test files of claude/clou
 
 **test_z_belorgard_fit: 8 of 9; one row, by a centimetre.** FIT1 "no two systems share one spot (< 1.0 m)": the weaver's loom (rehost:prop:weavers_loom) and the villains' board (villains:board) stand 0.99 m apart. The tree's own, not the switch's: the same two at the same 0.99 m were red before the switch in 1224_193459_cloud-n-next6 (GT5) and 1224_230524_dungeons-db-bodies6 (GT8); so not run again with REALM_REGION=0. Nothing a player would meet: both give their words, the nearer takes the key.
 
-7 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_first_ten_minutes, test_old_deeds_live, test_road_life_journey, test_stories_journey, test_story_play_below, test_z_belorgard_fit, test_z_e_rule
+**Shares:** GT8 and GT9 have the lower part (their files name it); GT3 keeps the upper part, and finishes test_wayside_journey and test_story_play_crown, which were running when they claimed. test_story_play_war and the rest of that part are theirs.
+
+**test_story_anchor_reach: SA1 red, the test's own, no fault of the game and not the switch's** (GT8 has it with REALM_REGION=0 too). At (-43.5, 5.9), on the way to the bridge, the card of the bridge toll opens: "Hold there." Bridge-warden Edwin stands in your way ... Toll 4 coppers (probe_stuck.run2 prints what is open). The walker of qa_play_lib does not go on while a card is open and nobody answers it, so all eleven places after it count as not reached. The mend: `go` answers the toll (pay, or turn round) before it walks on, as it does the road's question.
+
+8 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: probe_stuck.run2, test_first_ten_minutes, test_old_deeds_live, test_road_life_journey, test_stories_journey, test_story_anchor_reach, test_story_play_below, test_story_play_crown, test_z_belorgard_fit, test_z_e_rule
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| probe_stuck.run2 | PASS | 223 | - | 2 |
 | test_first_ten_minutes | PASS | 534 | 5.2 | 1 |
 | test_old_deeds_live | PASS | 126 | 3.8 | 2 |
 | test_road_life_journey | PASS | 322 | 3.7 | 2 |
 | test_stories_journey | PASS | 208 | 3.7 | 1 |
+| test_story_anchor_reach | **red** | 343 | 3.8 | 2 |
 | test_story_claim | PASS | 52 | 2.5 | 2 |
 | test_story_play_below | PASS | 656 | 5.3 | 2 |
+| test_story_play_crown | **red** | 904 | 5.3 | 1 |
 | test_z_belorgard_fit | **red** | 1281 | 3.8 | 2 |
 | test_z_e_rule | PASS | 325 | 3.7 | 2 |
+
+test_story_anchor_reach:
+```
+FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.5 m short at (-43.5,5.9), 10 s", "jetty (-61,34): 32.4 m short at (-43.5,5.9), 0 s", "mill (-100,20): 57.7 m short at (-43.5,5.9), 0 s", "cottage (-29,33): 30.7 m short at (-43.5,5.9), 0 s", "deepwood (7,64): 76.6 m short at (-43.5,5.9), 0 s", "terraces (128,48): 176.6 m short at (-43.5,5.9), 0 s", "stones (132,149): 226.4 m 
+```
+
+test_story_play_crown:
+```
+FAIL P2 the line ends as it was played, and the journal settles it  [ending= (of ["crowned"]) journal=active]
+FAIL P5 a week later the ending is in the world  [Fulk of Ithaefell dead false; Ansel of Torogard rules []]
+FAIL P6 a week later somebody has a word about it
+PASS P7 0 SCRIPT ERROR  [[]]
+```
 
 test_z_belorgard_fit:
 ```

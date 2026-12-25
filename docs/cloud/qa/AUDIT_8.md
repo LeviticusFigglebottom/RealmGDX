@@ -183,7 +183,7 @@ Tree `claude/cloud-qa-country4` (ec5216f17 + drivers). Seed 1, country on. The s
 
 **What is left, the worst first** (pictures `look8/country3_places_a.jpg`, `country3_places_b.jpg`; software renderer, NOT GPU-verified: the glaring grass is the renderer's; many are by night, and of those too dark to see I say nothing):
 1. **Y's bodies for the ordinary places are not in this tree.** The barrow, the body in the bog and the giant's grave are one and the same mossy boulder; the charcoal burners, the woodcutters, the hunting lodge and the oracle's "cave" are the same hut; the farmstead is still a path with nobody and nothing; at the altar and the tor nothing can be made out. `cloud-y-bodies-country` is what this row waits for. (Y, lead)
-2. **Who arrives where the ground is not ready is set down elsewhere after 60 s, up to 500 m away.** Twice of 35 jumps here: bound for (-257, -737), set down at (-252, -252). This machine draws by software and is far slower than any player's, so it may never happen to one; but a save opened out there on a slow disk goes the same way, and he would not know where he is. Please look at the time a load takes in the country on the PC, and say it on the screen when it happens. (perf)
+2. **Who arrives where the ground is not ready is set down elsewhere after 60 s, up to 500 m away.** Twice of 35 jumps here: bound for (-257, -737), set down at (-252, -252). This machine draws by software and is far slower than any player's, so it may never happen to one; but a save opened out there on a slow disk goes the same way, and he would not know where he is. Please look at the time a load takes in the country on the PC, and say it on the screen when it happens. (perf) *Weighed later the same night: without drawing, the ground came in 1 to 16 s at ten places, so the limit is far off for a machine with a real card.*
 3. **The horse is still no faster than the man:** 5.3 m/s over the round, he runs 5.0. (motion)
 4. **"A missing person troubles Selomar"** is the news at all six places that have news; this afternoon it was Galormar's shortage. One line for the whole country at any hour. (Y, U)
 5. **"hunting and fighting beasts go better"** is what 9 differently named blessings do, 16 times in this round. (Y, SK)
@@ -191,3 +191,19 @@ Tree `claude/cloud-qa-country4` (ec5216f17 + drivers). Seed 1, country on. The s
 7. **At night a family still travels** after nine, and nothing in the dark comes for him: two wolves stood within reach of the road and let him pass. (WE, U)
 
 **Not judged:** three scenic places gave no words when he stood 3 m before them (the bell field, the needle bridge, the basket shop); at the last two something lived there (a tyrant's guard, bats), which may be why. Stops of the horse beside the road just outside the stable: my rider's steering or hers, not known. The far city, the dungeons' mouths and the road posts were not ridden to on this tree.
+
+## 12. Y's first bodies, `claude/cloud-y-bodies-country` 41141e880, by daylight: row 3's bodies C to **B+**
+Tree `claude/cloud-qa-bodies2`. Seed 1; all 35 kinds of this country walked up to and used, 0 script errors. Pictures `look8/y_bodies_day.jpg`, `y_bodies_late.jpg` (software renderer, NOT GPU-verified; the glaring grass is the renderer's).
+
+**Join this one next.** It turns the worst row of the country into one of its best. From thirty steps one knows what each is:
+- **the hillfort:** banks in rings, a palisade, a gate one walks through (this afternoon: a stump of a tower on the flat);
+- **the hunting lodge:** antlers over the gate, a hall behind, a fence for the hounds; **the woodcutters:** sheds, log stacks, the saw-pit's frame;
+- **the peat cuttings:** trenches, drying stacks, a hut with smoke and a man at work; **the charcoal burners:** the clamp smoking over the trees;
+- **the ruined tower:** a real one, with a door and a room inside; **the spore shrine:** steps under caps that glow; **the hanging tree** with its rope; **the elder tree** hung with offerings; **the tor.**
+
+**When does a body stand?** Without drawing, at ten places: 0 to 2.8 s after its ground. In my first pictures five of them were missing: that was my renderer, not the game. On the PC one look is worth having: does a body appear before the eyes of who gallops up?
+
+**Left:**
+1. **Four kinds in this country still have no body of their own:** the barrow (a mound), the sacrificial altar (nothing seen, a slope), the farmstead (nothing at all, "a house, a byre and a yard of hens"), the crypt (a dark mouth in the grass). None of the four is in the body files; the first two are DB's and marked open. The farmstead is the most ordinary thing a traveller expects: I would take it first. (DB, Y)
+2. **The straight way in is shut at two:** walking right at the place he stands before the hillfort's bank (16 m short) and the oracle's cave (23 m short) and has to go round to find the gate. Nothing wrong in that, if the path or the words lead him; at the cave I saw no sign of the front. The lodge the same from behind. (CT, DG)
+3. The bell field, the needle bridge and the basket shop still give no words 3 m before them, by day too, in two rounds of two. (Y)

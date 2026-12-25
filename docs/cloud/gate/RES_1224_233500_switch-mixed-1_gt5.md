@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:44 UTC, by GT5; 34 of 50)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 02:07 UTC, by GT5; 47 of 51)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -38,8 +38,21 @@
 | test_modkit_pack_e2e | **red** (exit 1) | 126 | 2.5 | 0 | 0 |
 | test_living_den_REGION_0 | **red** (exit 1) | 225 | 3.9 | 0 | 1 |
 | test_places_voice_REGION_0 | PASS | 82 | 2.8 | 0 | 1 |
+| test_pack_story_play | PASS | 484 | 5.5 | 1 | 1 |
+| test_release_readiness | PASS | 380 | 5.1 | 0 | 8 |
+| test_we_start_season | PASS | 65 | 2.7 | 0 | 0 |
+| test_journey_continuity | **red** (exit 1) | 386 | 4.9 | 0 | 1 |
+| test_we_ice_e2e | PASS | 304 | 4.0 | 0 | 1 |
+| test_world_audio_bridge | 85 of 85 passed in its first minute, then it did not exit; ended by GT5 after 19 min | 1198 | 2.8 | 0 | 0 |
+| test_release_dev_gate | PASS | 264 | 4.0 | 0 | 1 |
+| test_release_flow_probe | PASS | 272 | 3.9 | 0 | 2 |
+| test_journey_continuity_REGION_0 | **red** (exit 1) | 243 | 5.1 | 0 | 1 |
+| test_ws8b_ranged_spells | PASS | 92 | 3.0 | 0 | 1 |
+| test_ws8c_lurk_lock | PASS | 81 | 2.9 | 0 | 1 |
+| test_ws8b_species_hooks | PASS | 114 | 2.9 | 0 | 1 |
+| test_ai_round_three | **red** (exit 1) | 350 | 3.8 | 0 | 2 |
 
-Still to come: test_world_audio_bridge, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
@@ -122,6 +135,22 @@ CHECK FAIL LD10 no dead shock is offered ["plague", "drought", "ore_strike"]
 TEST living_den FAIL (13 checks, 2 failed)
 ```
 
+### test_journey_continuity: failing lines
+```
+  [FAIL] [JC15] F7 back to the valley keeps the Chronicle hash -- 0xa38321b9b5a048 -> 0x7b55d857ac053b
+```
+
+
+### test_journey_continuity_REGION_0: failing lines
+```
+  [FAIL] [JC15] F7 back to the valley keeps the Chronicle hash -- 0xa38321b9b5a048 -> 0x7b55d857ac053b
+```
+
+### test_ai_round_three: failing lines
+```
+  [FAIL] [R3-PERF-02] The AI director's tick holds its headless budget: p95 <= 4 ms and p99 <= 8 ms without a rig build, p95 <= 16 ms with one -- steady={ "n": 21119, "mean": 6.148, "p50": 5.743, "p95": 9.554, "p99": 13.339, "max": 70.003 } with_build={ "n": 31, "mean": 17.317, "p50": 16.11, "p95": 23.058, "p99": 29.712, "max": 29.712 } residents={ "n": 21150, "mean": 2.636, "p50": 2.384, "p95": 4.317, "p99": 6.333, "max": 62.587 } traffic={ "n": 21150, "mean": 1.925, "p50": 1.855, "p95": 3.334, "p99": 4.487, "max": 26.169 } wildlife={ "n": 21150, "mean": 1.258, "p50": 1.174, "p95": 1.819, "p99": 2.35, "max": 25.846 }
+```
+
 ## Notes
 - **test_data_packs, 25 rows, one cause and the test's: DataPacks.list_json('biomes') adds the country's own biomes when the country is on (data_packs.gd:552, on purpose), and the test holds every listing and digest against the plain folder.** So the switch's, no fault in play as far as the code reads. One run with REALM_REGION=0 to confirm it.
 - test_data_packs with REALM_REGION=0: green, so it is the switch's and the test's, as read above. test_pack_refs, three rows: R4 (rows that wait for the wide country: none waits when it is on), R1 and its plant (the three errands of the test's mod are not on offer). With REALM_REGION=0 next.
@@ -133,3 +162,5 @@ TEST living_den FAIL (13 checks, 2 failed)
 - **Put right for test_pack_refs R1 and test_modkit_pack_e2e M9: one cause, and it is the tests', not the switch's.** ValleyErrands.rows() now also returns the nine errands one person gives in talk (guild, temple, lord; valley_errands.gd:52, givers). R1 asks for exactly ['wood'], and wood is there beside them; M9 asks for an empty list once the mod is off. The mod's own errand is offered and refused as it should be.
 - test_modkit_pack_e2e needs no run with REALM_REGION=0: its cause is read above.
 - **test_living_den is not the switch's: the same two rows, the same numbers, with REALM_REGION=0.**
+- test_places_voice is green with REALM_REGION=0: the gap of the three lands is the switch's. test_world_audio_bridge: all 85 rows passed, then the game stood 19 minutes at its end, after some 560 lines 'Resource file not found:' with an empty name, and did not exit; it passes and exits on other trees in half a minute. The 1 under SCRIPT ERROR at test_pack_story_play is its own row 'P7 0 SCRIPT ERROR'. test_journey_continuity: JC15, F7 back to the valley does not keep the Chronicle's hash; with REALM_REGION=0 next.
+- **test_journey_continuity is not the switch's: JC15 red with REALM_REGION=0 too, with the same two hashes.**
