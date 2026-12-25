@@ -428,3 +428,4 @@
 - heartbeat 2026-12-25 04:14 UTC (running: 1225_005923_cloud-mq-next6_gt4 test_story_play_war_2,1225_005923_cloud-mq-next6_gt4 test_first_ten_minutes; 1 waiting)
 - 2026-12-25 04:25 UTC: for GT9 and motion-ride: 1225_042220_motion-ride is the same commit and the same three suites as 1225_041804, which is done or running here (RES_1225_041804_motion-ride_gt4: pose green, ride red with its cause, whistle_town running). GT9 need not run them.
 - heartbeat 2026-12-25 04:32 UTC (running: 1225_041804_motion-ride_gt4 test_whistle_town; 0 waiting)
+- heartbeat 2026-12-25 04:50 UTC (running: 1225_044127_motion-ride_gt4 test_n_water_e2e,1225_044127_motion-ride_gt4 test_we_water_e2e; 0 waiting)
