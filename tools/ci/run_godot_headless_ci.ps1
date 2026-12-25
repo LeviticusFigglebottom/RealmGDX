@@ -935,6 +935,7 @@ $godotSuites = @(
     @{ Name = "test_town_blessing"; Script = "res://world/townlife/tests/test_town_blessing.gd" },
     # Cloud CT, A110: the fair's rules (the four days, the rare things, the butts' and the ring's odds), pure.
     @{ Name = "test_town_fair"; Script = "res://world/townlife/tests/test_town_fair.gd" },
+    @{ Name = "test_town_niches"; Script = "res://world/settlement/tests/test_town_niches.gd" },
     @{ Name = "test_land_worth"; Script = "res://world/settlement/tests/test_land_worth.gd" },
     # Cloud CT, A51: the election day's rules (the days, the roll, who wins, once per election, the chair), pure.
     @{ Name = "test_town_election"; Script = "res://world/townlife/tests/test_town_election.gd" },
