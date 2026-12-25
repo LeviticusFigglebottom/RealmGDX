@@ -531,5 +531,17 @@
  "1225_142026_weapons_gt3": {
   "branch": "claude/prod-weapons-probe",
   "commit": "b9ea7074f"
+ },
+ "1225_133000_perf-room1_gt3": {
+  "branch": "claude/prod-perf-room-cmp",
+  "commit": "474d4878c"
+ },
+ "1225_143814_weapons-slopesR2_gt3": {
+  "branch": "claude/prod-slopes-edges",
+  "commit": "ca3a52632"
+ },
+ "1225_140716_perf-marks3_gt3": {
+  "branch": "claude/prod-perf-marks3",
+  "commit": "f1cde5b82"
  }
 }

@@ -1,0 +1,1 @@
+{"req": "1225_140716_perf-marks3_gt3", "name": "day_turn", "wt": "/home/user/w/quick", "cmd": "exec bash /home/user/w/day_turn.sh", "guard": 1600, "mem": 5, "alone": true}
