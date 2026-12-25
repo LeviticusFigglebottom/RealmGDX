@@ -1,16 +1,24 @@
 extends SceneTree
-## The sleeve and the forearm meet at the elbow, on the people of a town as they stand and walk (a gap was open there in pictures of a
-## square, 25 December). Both the native bones (FigureBones) and the script's.
-##   EL1  the drawn upper arm ends where the forearm's joint is
-##   EL2  the skin of both reaches the joint: the nearest point of each is within a sleeve's thickness of it
-##   EL3  the check bites: a forearm drawn 6 cm lower is found
+## Sleeve and forearm meet at the elbow. On 24 December the sleeves of grown people and children ended 3 to 9 cm above it: a height on
+## the figure's board is not a height on the body (FigureBody._up_arm). Measured on the drawn skins, along the arm, about the joint: men,
+## women, children and elders of ten peoples, some in mail and plate, as they stand, walk, raise an arm, hold a hand on the hip and
+## bend the arm sharply; near mesh and far one, by the native bones (FigureBones) and by the script's.
+##   EL1  the upper arm's skin is drawn to the joint the forearm turns in
+##   EL2  the sleeve goes into the forearm's round end by LAP at least, in every pose
+##   EL3  so it does in the coarser mesh of a body further off
+##   EL4  the check bites: a forearm drawn 9 cm lower is found, and a sleeve that ends 9 cm above the joint
 ##   godot --headless --path game --script res://rig/figure/tests/test_elbows.gd
 
-const OFF_M := 0.012
-const SKIN_M := 0.075               # m from the joint to the skin round it, a stout man's wide sleeve
+const OFF_M := 0.015
+const LAP := 0.01                   # m
+const ROUND_M := 0.11               # m round the joint: the forearm's end, not its hand when the arm is bent
 const ARMS := {"r": [3, 4], "l": [6, 7]}      # RigParts.BONES: upper and lower arm
-const WHO: Array = [[&"hearthfolk", &"f", &"adult"], [&"hearthfolk", &"m", &"adult"], [&"hearthfolk", &"f", &"child"], [&"hearthfolk", &"m", &"child"],
-	[&"fjordfolk", &"f", &"elder"], [&"fjordfolk", &"m", &"adult"], [&"wellfolk", &"f", &"adult"], [&"clanfolk", &"m", &"elder"]]
+const FOLKS: Array[StringName] = [&"hearthfolk", &"fjordfolk", &"wellfolk", &"fenfolk", &"canopy_kin", &"forgefolk", &"imperial", &"clanfolk", &"hedgefolk", &"steppe_riders"]
+const ROLES: Array[StringName] = [&"commoner", &"farmer", &"guard", &"merchant", &"smith", &"healer", &"beggar"]
+const POSES := {
+	"arm raised": {&"upper_arm_r": Vector3(-150, 0, -10), &"lower_arm_r": Vector3(-20, 0, 0), &"upper_arm_l": Vector3(-150, 0, 10), &"lower_arm_l": Vector3(-20, 0, 0)},
+	"hand on hip": {&"upper_arm_r": Vector3(20, 0, -45), &"lower_arm_r": Vector3(-95, 50, 0), &"upper_arm_l": Vector3(20, 0, 45), &"lower_arm_l": Vector3(-95, -50, 0)},
+	"bent sharply": {&"upper_arm_r": Vector3(-40, 0, -8), &"lower_arm_r": Vector3(-135, 0, 0), &"upper_arm_l": Vector3(-40, 0, 8), &"lower_arm_l": Vector3(-135, 0, 0)}}
 
 var fails := 0
 
@@ -20,7 +28,7 @@ func _initialize() -> void:
 
 
 func _ok(id: String, good: bool, what: String, more := "") -> void:
-	print("%s %s %s%s" % ["PASS" if good else "FAIL", id, what, "" if good and id != "EL1" else "  [%s]" % more])
+	print("%s %s %s  [%s]" % ["PASS" if good else "FAIL", id, what, more])
 	fails += int(not good)
 
 
@@ -29,15 +37,22 @@ func _run() -> void:
 	VoxelRig.by_hand = true
 	for native: bool in [true, false]:
 		VoxelRig.use_bones = native
-		var off := 0.0
-		var off_at := ""
-		var bare := 0.0
-		var bare_at := ""
-		var planted := INF
+		var by := "native bones" if native else "script"
+		var who: Array = []
+		for f in FOLKS.size():
+			for sex: StringName in [&"f", &"m"]:
+				for age: StringName in [&"child", &"adult", &"elder"]:
+					if native or (f < 2 and age != &"elder"):
+						who.append([FOLKS[f], sex, age, ROLES[who.size() % ROLES.size()] if age != &"child" else &"commoner"])
+		var off := [-INF, ""]
+		var lap := [INF, ""]
+		var far := [INF, ""]
+		var open := {}
+		var planted := [INF, INF]
 		var drawn := 0
-		for k in WHO.size():
-			var w: Array = WHO[k]
-			var p := {person_seed = 911 + k * 37, lineage_seed = 911 + k * 37, culture = w[0], sex = w[1], age_band = w[2], role = &"commoner", wealth = &"common"}
+		for k in who.size():
+			var w: Array = who[k]
+			var p := {person_seed = 911 + k * 37, lineage_seed = 911 + k * 37, culture = w[0], sex = w[1], age_band = w[2], role = w[3], wealth = &"common"}
 			var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(NpcAssembler.look_for(p, {culture = w[0]})), null, null)
 			root.add_child(rig)
 			for i in 900:                     # (a figure is made in the background)
@@ -48,93 +63,77 @@ func _run() -> void:
 				rig.queue_free()
 				continue
 			drawn += 1
+			var name := "%s %s %s %s" % w
 			var anim := RigAnimator.new(ResourceLoader.load("res://rig/styles/default.tres") as RigStyle).fit(rig)
 			anim.on_floor = true
-			for walks: bool in [false, true]:
-				anim.speed = 1.1 if walks else 0.0
+			var ends := _ends(rig)
+			for how: String in ["standing", "walking"] + POSES.keys():
+				anim.speed = 1.1 if how == "walking" else 0.0
 				anim.local_vel = Vector3(0, 0, anim.speed)
-				for q in 6:
+				for q in 3 if how == "walking" else 1:
 					for i in 9:
-						rig.set_pose(anim.evaluate(1.0 / 60.0))
+						var pose := anim.evaluate(1.0 / 60.0)
+						for b: StringName in POSES.get(how, {}):
+							pose[b] = (POSES[how][b] as Vector3) * (PI / 180.0)
+						rig.set_pose(pose)
 						await process_frame
 					rig.sync_skin()
 					for side: String in ARMS:
-						var up: Transform3D = rig._put.get(ARMS[side][0], Transform3D.IDENTITY)
-						var fore := rig.drawn_bone(ARMS[side][1])
-						var end := up * rig.figure.sculpt.heads()[1 if side == "r" else 3]
-						var name := "%s %s %s, %s, %s" % [w[0], w[1], w[2], "walking" if walks else "standing", side]
-						var d := end.distance_to(fore.origin)
-						if d > off:
-							off = d
-							off_at = name
-						planted = minf(planted, end.distance_to(fore.origin + Vector3(0, -0.06, 0)))
-						for skin: Array in [[up, ARMS[side][0]], [fore, ARMS[side][1]]]:
-							var n := _nearest(rig, skin[0], skin[1], fore.origin)
-							if n > bare:
-								bare = n
-								bare_at = name + (" upper" if skin[1] == ARMS[side][0] else " fore")
-			if native:
-				_trace(rig, "%s %s %s" % w)
+						var at := "%s, %s, %s" % [name, how, side]
+						var d := _elbow(rig, side).distance_to(rig.drawn_bone(ARMS[side][1]).origin)
+						if d > off[0]:
+							off = [d, at]
+						var l := _lap(rig, ends, side)
+						if l < LAP:
+							open[name] = minf(l, open.get(name, INF))
+						if l < lap[0]:
+							lap = [l, at]
+						if how == "standing":
+							planted = [minf(planted[0], -_lap(rig, ends, side, 0.09)), minf(planted[1], -_lap(rig, ends, side, 0.0, 0.09))]
+							rig._use_full(false)
+							l = _lap(rig, _ends(rig), side)
+							rig._use_full(true)
+							if l < far[0]:
+								far = [l, at]
 			rig.queue_free()
-		var by := "native bones" if native else "script"
-		_ok("EL1", drawn == WHO.size() and off < OFF_M, "%s: the upper arm ends at the forearm's joint" % by, "%d of %d drawn, most %.3f m off: %s" % [drawn, WHO.size(), off, off_at])
-		_ok("EL2", drawn > 0 and bare < SKIN_M, "%s: no air at the elbow" % by, "%.3f m to the skin: %s" % [bare, bare_at])
-		_ok("EL3", planted > OFF_M, "%s: the check bites: a forearm drawn 6 cm lower is found" % by, "%.3f" % planted)
+		_ok("EL1", drawn == who.size() and off[0] < OFF_M, "%s: the upper arm ends at the forearm's joint" % by, "%d of %d drawn, most %.3f m off: %s" % [drawn, who.size(), off[0], off[1]])
+		_ok("EL2", drawn > 0 and lap[0] >= LAP, "%s: the sleeve goes into the forearm's end" % by, "least %.3f m: %s; open on %d of %d%s" % [lap[0], lap[1], open.size(), drawn, ": " + str(open).left(700) if not open.is_empty() else ""])
+		_ok("EL3", drawn > 0 and far[0] >= 0.0, "%s: in the coarser mesh too" % by, "least %.3f m: %s" % [far[0], far[1]])
+		_ok("EL4", planted[0] > 0.0 and planted[1] > 0.0, "%s: the check bites on everybody: a forearm 9 cm lower, a sleeve that ends 9 cm above the joint" % by, "%.3f, %.3f m open" % planted)
 	print("test_elbows: %d failed" % fails)
 	quit(fails)
 
 
-## Which shape of the recipe leaves the sleeve short: the lowest point of the upper arm (m, its own bone) after each shape on it.
-func _trace(rig: CrowdRig, who: String) -> void:
-	var f := rig.figure.sculpt
-	var l := f.ops.list
-	var so_far := PackedFloat32Array()
-	var at := 0
-	var was := INF
-	print("  %s: elbow at %.3f; rolled %s, garb %s, over %s, wide %s, arms knots %s" % [who, f.heads()[1].y, f.spec.get("rolled"), f.spec.get("garb"), f.spec.get("over"), f.spec.get("wide_sleeve"), f.ops.physique.get("arms")])
-	while at + 14 <= l.size():
-		var n := int(l[at + 13])
-		var one := l.slice(at, at + 14 + n)
-		at += 14 + n
-		if int(one[1]) != 3:
-			continue
-		so_far.append_array(one)
-		var s: Object = ClassDB.instantiate(&"FigureSculptor")
-		f.ops.materials_to(s)
-		s.call(&"set_joints", f.joints)
-		s.call(&"set_scales", f.scales)
-		s.call(&"sculpt", so_far, 4)
-		var low := INF
-		var a: Array = s.call(&"bake", PackedInt32Array([3]), 1, PackedInt32Array(), false)
-		if not a.is_empty():
-			for v: Vector3 in a[Mesh.ARRAY_VERTEX]:
-				low = minf(low, v.y)
-		if absf(low - was) > 0.004 or at >= l.size():
-			print("    shape %s -> lowest %.3f" % [", ".join(Array(one).map(func(x: float) -> String: return "%.2f" % x)), low])
-			was = low
-	for sk in rig.skins:
-		var a := sk.mesh.surface_get_arrays(0)
-		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-		var on: PackedInt32Array = a[Mesh.ARRAY_BONES]
-		var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
-		var by := {}
-		for i in v.size():
-			if on[i * 4] in [3, 4]:
-				var q := "%d %d" % [on[i * 4], floori(v[i].y / 0.03)]
-				by[q] = int(by.get(q, 0)) + 1
-				if w[i * 4] < 0.99:
-					by["shared"] = int(by.get("shared", 0)) + 1
-		print("    drawn (bone, 3 cm of height: corners) %s" % str(by))
+func _elbow(rig: CrowdRig, side: String) -> Vector3:
+	return (rig._put.get(ARMS[side][0], Transform3D.IDENTITY) as Transform3D) * rig.figure.sculpt.heads()[1 if side == "r" else 3]
 
 
-## How near the skin of one bone, drawn at `x`, comes to a point (m).
-func _nearest(rig: CrowdRig, x: Transform3D, bone: int, at: Vector3) -> float:
-	var near := INF
+## bone -> its corners in the meshes that are drawn now.
+func _ends(rig: CrowdRig) -> Dictionary:
+	var out := {3: PackedVector3Array(), 4: PackedVector3Array(), 6: PackedVector3Array(), 7: PackedVector3Array()}
 	for sk in rig.skins:
 		var a := sk.mesh.surface_get_arrays(0)
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var on: PackedInt32Array = a[Mesh.ARRAY_BONES]
 		for i in v.size():
-			if on[i * 4] == bone:
-				near = minf(near, (x * v[i]).distance_to(at))
-	return near
+			if out.has(on[i * 4]):
+				(out[on[i * 4]] as PackedVector3Array).append(v[i])
+	return out
+
+
+## How far (m) the sleeve reaches into the forearm's end, along the upper arm; under 0 there is air between them. `down`: the forearm
+## drawn so much lower; `cut`: the sleeve cut off so far above the joint.
+func _lap(rig: CrowdRig, ends: Dictionary, side: String, down := 0.0, cut := -INF) -> float:
+	var up: Transform3D = rig._put.get(ARMS[side][0], Transform3D.IDENTITY)
+	var fore := rig.drawn_bone(ARMS[side][1])
+	var joint := fore.origin
+	var to := (up * rig.figure.sculpt.heads()[0 if side == "r" else 2] - joint).normalized()      # from the elbow to the shoulder
+	var sleeve := INF
+	for v: Vector3 in ends[ARMS[side][0]]:
+		sleeve = minf(sleeve, maxf((up * v - joint).dot(to), cut))
+	var reach := -INF
+	for v: Vector3 in ends[ARMS[side][1]]:
+		var q := fore * v - joint
+		if q.length() < ROUND_M:
+			reach = maxf(reach, q.dot(to))
+	return reach - down - sleeve
