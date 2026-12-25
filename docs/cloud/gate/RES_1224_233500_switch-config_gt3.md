@@ -1,7 +1,10 @@
-# Result 1224_233500_switch-config_gt3 (part, 19 to come, 00:42 UTC, by GT3)
+# Result 1224_233500_switch-config_gt3 (part, 17 to come, 00:43 UTC, by GT3)
 - branch: claude/pc-country-on @ 4d04747b0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
+Rows on 4d04747b0 begun after 00:43 UTC use T's mended test files of claude/cloud-t-switch 080afce9 (tests only, among them qa_play_lib.gd); the game itself is 4d04747b0.
+
 The whole list is GT3's (22 suites), claimed 00:29 UTC; on 4d04747b0 (claude/pc-country-on).
+- test_config_chronicle_reach and test_config_live_look_knobs not run (T: the switch does not reach them)
 
 3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
