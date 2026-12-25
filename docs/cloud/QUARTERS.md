@@ -45,6 +45,22 @@ What a journey meets first are villages and towns: seed 8's three places (old_em
 - **A hamlet** has 4 to 8 houses by its souls, a rich one 9.
 - **Trades come from ground and road:** wood gives woodcutters or charcoal burners, a hill a pit or a quarry, a crossroads a posting yard or a forge, moor a fold, water a landing. That no two are alike only decides between near equals.
 
-What that means for the record, as planned, not built: it stays ONE record with one settlement id; `quarters` holds the core's (q0 first) and the outlying ones, those with `outlying: true`, their own `name`, `edge`, `common`, `space` and the `path` that leads there; a building says by `quarter` which part it stands in, so who lives where is read there. Say now if one record for all of it is wrong for you.
+What that means for the record, as planned, not built (CORRECTED 19:25 UTC, this replaces the "one record" of 18:50): **each outlying hamlet is a record of its own** in `settlement_recs` and a place of its own in the plan's `hamlets`, with its own `pos`, `radius`, `buildings`, `space`, and
+- `of`: the `hamlet_id` of the village it belongs to (absent on a core and on a place that stands alone),
+- `settlement_id`: the SAME as the village's: one Chronicle place, one law, one store of facts,
+- `population`: its share of the parish; the core's is what remains.
+
+Why: the crowd, the law's reach, the map, the sounds and the beasts all ask "is this point within `radius` of `pos`"; a village whose houses lie 200 m outside its own circle would break every one of them. What to mind: whoever looks a record up by `settlement_id` alone now finds more than one. Take the one without `of` for the village itself.
+
+### What a journey meets, counted (menu's own journeys, near country; houses as laid today, before this)
+51 places: old_empire seeds 1 to 8, frontier_colonies 1 to 6, dark_age 1 to 3.
+| size by the Chronicle | places | souls | houses today (old_empire only) |
+|---|---|---|---|
+| hamlet | 6 | 47 to 131 | 12 (one place) |
+| village | 29 | 162 to 474 | 26 to 30 |
+| town | 13 | 558 to 1727 | 59 to 71 |
+| city | 3 | 1688 to 2028 | 133 (one place) |
+
+They lie 490 to 1010 m from home's middle, most of them about 600 m.
 
 Order of building: hamlet (stands, two pictures to come), village with its outlying hamlets, small town.
