@@ -527,5 +527,9 @@
  "1225_133002_perf-room2_gt3": {
   "branch": "claude/prod-perf-room-cmp",
   "commit": "474d4878c"
+ },
+ "1225_142026_weapons_gt3": {
+  "branch": "claude/prod-weapons-probe",
+  "commit": "b9ea7074f"
  }
 }

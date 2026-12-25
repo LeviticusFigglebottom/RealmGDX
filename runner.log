@@ -635,3 +635,5 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 14:15:27 1225_141140_motion-bench6_gt3 {'name': 'test_take_seat', 'verdict': 'red', 'rc': 1, 'sec': 149, 'peak': 3.1, 'se': 61, 'leak': False, 'beside': 2, 'end': '14:15'}
 14:17:43 1225_141140_motion-bench6_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 135, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '14:17'}
 14:20:42 1225_133002_perf-room2_gt3 {'name': 'test_places_apart', 'verdict': 'PASS', 'rc': 0, 'sec': 179, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '14:20'}
+14:32:31 1225_133002_perf-room2_gt3 {'name': 'plan_cmp_7_12', 'verdict': 'PASS', 'rc': 0, 'sec': 709, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '14:32'}
+14:35:01 1225_141140_motion-bench6_gt3 {'name': 'test_take_seat.with_a_whole_blow', 'verdict': 'red', 'rc': 1, 'sec': 150, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '14:35'}
