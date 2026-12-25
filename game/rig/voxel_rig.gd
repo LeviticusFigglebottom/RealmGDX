@@ -973,7 +973,7 @@ const BOOT := [Vector3(-1.1, 0.5, -1.4), Vector3(1.1, 0.5, -1.4), Vector3(-1.1, 
 const BOOT_CLEAR := 0.5
 const CANTLE := Vector3(3.2, -2.2, -6.0)    # ... from a rider's hips: the upper edge of the saddle behind him
 const CLOAK_HEM := 11.0                    # ... no further out than this at its hem
-const BOARD_TIPS := deg_to_rad(7.7)        # what is strapped over it goes out with it so far at its lower end; there the cloth bends, and hangs out below (_strap)
+const BOARD_TIPS := deg_to_rad(7.4)        # what is strapped over it goes out with it so far at its lower end; there the cloth bends, and hangs out below (_strap)
 const CLOAK_OUT := 18.0                    # ... and its lower bone no further than this
 var astride := false                       # he sits a horse (RigAnimator)
 var _blow := 0.0                           # 0..1: he strikes, and his hips and legs go every way under the cloth (RigAnimator)
@@ -1181,7 +1181,7 @@ func _cloak_stands(needs: PackedVector2Array, plumb: float) -> Vector3:
 	_cloak_plumb = from + plumb * (1.0 - CLOAK_BEND)
 	var hem := _cloak_plumb
 	for n in needs:
-		if n.x > CLOAK_BEND + 0.02:
+		if n.x > CLOAK_BEND + 0.08:           # (nearer the bend the whole cloth carries it)
 			var has := FigureBody.CLOAK_HEM_HAS * smoothstep(FigureBody.CLOAK_BENDS.x, FigureBody.CLOAK_BENDS.y, n.x)
 			hem = maxf(hem, from + (n.y - from) * (1.0 - CLOAK_BEND) / maxf(n.x - CLOAK_BEND, 0.08) * (1.0 + has) / maxf(has, 1.0))      # (so much of it goes with the hem there)
 	return Vector3(minf(hem, CLOAK_HEM * S), out, mid)
