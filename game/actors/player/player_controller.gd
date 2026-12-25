@@ -73,6 +73,8 @@ const TP_TIGHT_SEC := 0.35
 const TP_AIM_HOLD_SEC := 0.12
 const TP_AIM_STAYS_SEC := 0.6     # the lens stays over his shoulder until his shot has come down, and so long after: it went home
                                   # at the release, and his own head was before the beast as the arrow came to it
+const TP_AIM_LEFT := deg_to_rad(20.0)     # ... unless he turns from where he shot, or runs off
+const TP_AIM_RUNS := 3.6          # m/s
 static var watches_shots := true  # (off = a planted fault: test_aim_clear)
 const LOCK_YAW_RATE := 6.0       # rad/s cap while the locked camera follows
 const TP_GROUND_CLEAR := 0.40      # the lens stays this far above the ground under it (m)
@@ -194,6 +196,7 @@ var _tp_clear_t := 0.0
 var _tp_tight_t := 0.0
 var _tp_aim_t := 0.0
 var _tp_aim_stays := 0.0
+var _tp_aim_way := Vector2.ZERO           # yaw and pitch as he let go
 var _lock_angle := LOCK_SIDE_ANGLE        # P3: the locked camera's angle off the hero-target line now (unsigned side, eased)
 var _lock_side := 1.0                     # ... and which side of it the chosen angle is on
 var _lock_pitch_add := 0.0
@@ -1290,10 +1293,16 @@ func _pick_tp_profile(eff_dt: float) -> StringName:
 	_tp_aim_t = _tp_aim_t + eff_dt if ranged_aiming else 0.0
 	if _tp_aim_t >= TP_AIM_HOLD_SEC:
 		_tp_aim_stays = TP_AIM_STAYS_SEC
+		_tp_aim_way = Vector2(cam_yaw, cam_pitch)
 		return &"aim"
 	if is_locked():
 		_tp_aim_stays = 0.0
 		return &"locked"
+	if ranged_aiming:                # he draws again: it stays where it is
+		_tp_aim_way = Vector2(cam_yaw, cam_pitch)
+	elif Vector2(wrapf(cam_yaw - _tp_aim_way.x, -PI, PI), cam_pitch - _tp_aim_way.y).length() > TP_AIM_LEFT \
+			or not actor.is_riding() and Vector2(actor.velocity.x, actor.velocity.z).length() > TP_AIM_RUNS * body_scale:
+		_tp_aim_stays = 0.0
 	if _tp_aim_stays > 0.0 and watches_shots:
 		if not shot_flies:
 			_tp_aim_stays -= eff_dt

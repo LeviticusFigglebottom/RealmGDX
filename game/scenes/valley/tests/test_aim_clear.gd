@@ -5,6 +5,7 @@ extends "res://scenes/valley/tests/test_near_miss.gd"
 ##   AC1 at full draw
 ##   AC2 from the release until the shot has come down
 ##   AC3 then the lens goes home
+##   AC5 he draws again at once: the lens stays where it is; he turns away or runs off: it goes home while the arrow still flies
 ##   AC4 planted: a lens straight behind him, and one that goes home as he lets go, have him before it
 ##   godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_aim_clear.gd
 
@@ -62,6 +63,13 @@ func _run() -> void:
 					var p := await _shot(far, slope)
 					PlayerController.watches_shots = true
 					_ok("AC4", p.hidden > 0, "planted, the lens goes home as he lets go: %s before it, in %d of %d looks" % [p.after if p.after != "" else "nothing of him is", p.hidden, p.looks])
+	await _hold("wpn.ranged.longbow")
+	for what: String in ["draws again", "turns away", "runs off"]:
+		var r := await _after(what)
+		if what == "draws again":
+			_ok("AC5", r.least > 0.7, "he %s: the lens stays %.2f m to his side at least" % [what, r.least])
+		else:
+			_ok("AC5", r.flew and r.end < 0.1, "he %s: the lens is %.2f m to his side 0.6 s later; the arrow still flies: %s" % [what, r.end, r.flew])
 	print("AIM CLEAR: %d of %d" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
 
@@ -107,6 +115,51 @@ func _shot(far: float, slope: float) -> Dictionary:
 		await physics_frame
 		await process_frame
 	r.home = absf(lv.player_ctrl._tp_shoulder_cur)
+	return r
+
+
+## Shoots high and far, and does something else at once. {least, end: how far the lens is to his side, flew: the arrow still does}
+func _after(what: String) -> Dictionary:
+	var r := {least = INF, end = 0.0, flew = false}
+	var at := a.global_position + Vector3.UP * 1.3 + (ahead * cos(0.5) + Vector3.UP * sin(0.5)) * 60.0
+	a.vitals.reset()
+	lv.last_projectile_fired = {}
+	Input.action_press(&"attack")
+	for i in 110:
+		_look(at)
+		await physics_frame
+		await process_frame
+	Input.action_release(&"attack")
+	for i in 60:
+		if not lv.last_projectile_fired.is_empty():
+			break
+		_look(at)
+		await physics_frame
+		await process_frame
+	if what == "draws again":
+		for i in 90:
+			if i == 12:
+				Input.action_press(&"attack")
+			await physics_frame
+			await process_frame
+			r.least = minf(r.least, lv.player_ctrl._tp_shoulder_cur)
+		Input.action_release(&"attack")
+	else:
+		if what == "runs off":
+			Input.action_press(&"move_forward")
+			Input.action_press(&"sprint")
+		for i in 36 if what == "turns away" else 66:      # (he needs half a second to be running)
+			if what == "turns away" and i < 6:
+				lv.player_ctrl.cam_yaw += deg_to_rad(8.0)
+			await physics_frame
+			await process_frame
+		var p: Variant = lv.last_projectile_fired.get("projectile")
+		r.flew = is_instance_valid(p) and (p as RangedArrowProjectile).is_flying()
+		r.end = absf(lv.player_ctrl._tp_shoulder_cur)
+		Input.action_release(&"move_forward")
+		Input.action_release(&"sprint")
+	for i in 130:
+		await physics_frame
 	return r
 
 
