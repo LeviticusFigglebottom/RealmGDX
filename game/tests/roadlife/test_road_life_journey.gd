@@ -306,7 +306,17 @@ func _outlaws(v: LivingValley, rl: RoadLife) -> void:
 	if target.is_empty() or wild == null:
 		_gate("RJ20", false, "outlaws on the road send the travellers near them running", "no traveller to test with")
 		return
-	await LJ.walk_to(self, v, target["pos"], 20.0)
+	# He goes after whoever is nearest until he is by them: they walk on meanwhile, and one may be off the road's end before he comes.
+	for _k in 6:
+		await LJ.walk_to(self, v, target["pos"], 20.0)
+		var me := v.player_actor.global_position
+		var about := rl.parties_near(v, me, 450.0).filter(func(q: Dictionary) -> bool: return String(q["state"]) in ["moving", "camp", "shelter"] and not bool(q.get("chronicle", false)))
+		about.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return me.distance_squared_to(a["pos"]) < me.distance_squared_to(b["pos"]))
+		if about.is_empty():
+			break
+		target = about[0]
+		if me.distance_to(target["pos"]) < 40.0:
+			break
 	if not wild.live_of(slot).is_empty():
 		wild._clear(v, slot)
 	var place := wild.place_info(v, v.player_actor.global_position)

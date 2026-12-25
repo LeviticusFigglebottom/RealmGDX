@@ -138,6 +138,7 @@ func _read(tl: TownLife, lv: Node, who: Dictionary) -> void:
 	var law := house_for(_houses(tl, lv, sid), _row("law"))
 	var other := nearest_with(tl.towns(lv), town, _row("law")) if law.is_empty() else ""
 	facts.append({"k": word("fact_law"), "v": word("law", {"house": law["name"], "hours": hours_words(_hours(tl, lv, law))}) if not law.is_empty() else word("law_none" if other != "" else "law_nowhere", {"other": other})})
+	facts.append_array(SeatWays.board_facts(lv, sid))
 	var said := PackedStringArray([word("body")])
 	for c: Variant in tl.crises_at(lv, sid):
 		var cw := String((doc().get("crises", {}) as Dictionary).get(String(c), ""))
@@ -150,6 +151,11 @@ func _read(tl: TownLife, lv: Node, who: Dictionary) -> void:
 	tl.open_part_page(lv, who, PART, {"title": word("title", {"town": town["name"]}), "subtitle": word("sub", {"town": town["name"]}), "body": "\n\n".join(said), "facts": facts,
 		"choices": [_choice(PART + ":find", word("find"), word("find_hint", {"town": town["name"]})), _choice(PART + ":trade", word("trade"), word("trade_hint")),
 			_choice("leave", word("leave"))], "show_hints": true})
+
+
+## A keeper asked about the town knows where the realm sits and where the nearest city is (TownAbout); the board has it among its facts.
+func about_more(_tl: Object, lv: Node, sid: String) -> Array:
+	return SeatWays.keeper_lines(lv, sid)
 
 
 static func _hours(tl: TownLife, lv: Node, b: Dictionary) -> Dictionary:

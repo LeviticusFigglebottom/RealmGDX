@@ -390,6 +390,7 @@ func open_board() -> Dictionary:
 	for k: Dictionary in OldDeeds.customs(s.chronicle, s.active_settlement_id, player_slot):      # cloud PR: the days this town keeps
 		facts.append({"k": String(k.name), "v": ScreenWords.w("valley.deeds_presenter.kept_since", {"when": String(k.when), "why": String(k.why), "years": String(k.years),
 			"today": ScreenWords.w("valley.deeds_presenter.it_is_today") if int(k.days_to) == 0 else ""})})
+	facts.append_array(SeatWays.board_facts(valley, TownLife.VALLEY_SID))                            # cloud U: where the realm sits, and the nearest city
 	var body := ThemeData.word("board.body", ScreenWords.w("valley.deeds_presenter.notices_are_nailed_one_over")) if not rows.is_empty() else ThemeData.word("board.empty", ScreenWords.w("valley.deeds_presenter.old_nail_holes_and_a_torn"))
 	_card_kind = "board"
 	_ensure_card()

@@ -3931,6 +3931,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.road_trade",
+   "match": "surfacing/road_trade.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.wild_evenings",
    "match": "surfacing/wild_evenings.json",
    "collections": [
@@ -4778,6 +4783,11 @@
   {
    "id": "themes.realm.law_words",
    "match": "themes/*/realm/law_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.seat_words",
+   "match": "themes/*/realm/seat_words.json",
    "collections": []
   },
   {

@@ -1,0 +1,102 @@
+{
+  "format": "realm-seat-words",
+  "schema_version": 1,
+  "doc": "Cloud U (docs/cloud/u/SEAT.md): where the seat of the realm and the nearest city lie, as a traveller, a keeper, a signpost and a notice board say it (SeatWays, game/world/realm/seat_ways.gd). Every fact is the Chronicle's or the walked country's; where there is no seat or no city no line is used. Tokens: {name} the place, {realm}, {ruler}, {way} the quarter it lies in, {dist} from `miles`, {gate} the side on which the road leaves this country, {arm} the post's arm, {draws} what stands there (`draws`). A line is used only where each of its tokens is known. Groups: seat | city | both (one place is both), then walk (it stands in this country), beyond (it does not), here (he stands in it).",
+  "miles": [[500, "a short walk"], [1200, "half a mile"], [2400, "a good mile"], [4000, "two good miles"], [4900, "nearly three miles"], [1000000, "three miles and more"]],
+  "draws_most": 3,
+  "and": " and ",
+  "draws_doc": "What may be told of a place: `kinds` the businesses TownLife keeps in a town of this country, `types` the houses the Chronicle's own plan has standing in a place beyond it. Neither: it is not said.",
+  "draws": [
+    {"id": "law", "kinds": ["courthouse"], "types": ["courthouse"], "text": "a courthouse"},
+    {"id": "bank", "kinds": ["bank"], "types": [], "text": "a counting house"},
+    {"id": "market", "kinds": ["market_hall"], "types": ["market_hall", "covered_bazaar"], "text": "a market hall"},
+    {"id": "exchange", "kinds": [], "types": ["exchange"], "text": "an exchange"}
+  ],
+  "spoken": {
+    "seat_walk": [
+      "If it's {realm} you want a word with, {ruler} sits in {name}, {dist} to the {way}. Wipe your boots first.",
+      "The seat of {realm} is {name}, {dist} to the {way}. A plea goes there. So does everybody else's.",
+      "Whoever wants something settled by {realm} walks to {name}, {dist} to the {way}. Take bread for the waiting.",
+      "{ruler} rules from {name}. That is {dist} to the {way}, and there is {draws} there."
+    ],
+    "seat_beyond": [
+      "If it's {realm} you want a word with, {ruler} sits in {name}. That is out of this country to the {way}, by the road on the {gate} side.",
+      "The seat of {realm} is {name}, a long way to the {way}. Eat before you start.",
+      "Whoever wants something settled by {realm} goes to {name}, far off to the {way}. Most think it over and settle it at home.",
+      "{ruler} rules from {name}, past the last mile of this country, to the {way}. They have {draws} there. Here you have me."
+    ],
+    "seat_here": [
+      "You are standing in the seat of {realm}. A little dust on the boots is forgiven.",
+      "{ruler} sits here in {name}. Whoever has a plea need not walk any further.",
+      "{name} is the seat of {realm}. That is why everybody here knows better."
+    ],
+    "city_walk": [
+      "The nearest city is {name}, {dist} to the {way}. Keep a hand on your purse and the other on your hat.",
+      "For a city you want {name}, {dist} to the {way}. There is {draws} there.",
+      "{name} is a city, they say, and it is one: {dist} to the {way}. You'll hear it before you see it.",
+      "What nobody has here, somebody has in {name}. That is the nearest city, {dist} to the {way}."
+    ],
+    "city_beyond": [
+      "The nearest city is {name}, and it is not near: out by the road on the {gate} side, then on to the {way}.",
+      "For a city you want {name}, far off to the {way}. There is {draws} there, and I wish you good soles.",
+      "There is a city, {name}, a long way to the {way}. In between there is mostly road.",
+      "You will not find a city in this country. The nearest is {name}, out to the {way}."
+    ],
+    "city_here": [
+      "You wanted a city? You are in one. {name} does not get any bigger if you ask twice.",
+      "{name} is the only city you'll reach today, because you are in it."
+    ],
+    "both_walk": [
+      "{name} is {dist} to the {way}: a city, and the seat of {realm}. Two errands, one pair of boots.",
+      "The nearest city is {name}, {dist} to the {way}. {ruler} sits there too, so mind what you say in the taproom.",
+      "Go to {name}, {dist} to the {way}, if you want {realm} to hear you. It is a city, so shout.",
+      "For the seat of {realm} and for a city it is the same way: {name}, {dist} to the {way}. There is {draws} there."
+    ],
+    "both_beyond": [
+      "{name} is a city and the seat of {realm}, and it lies out of this country to the {way}. The road on the {gate} side goes there.",
+      "The nearest city is {name}, far off to the {way}. {ruler} sits there too, and does not come here to ask how we are.",
+      "If you want {realm} to hear you, it is {name}, a long way to the {way}. It is a city, so shout.",
+      "For the seat of {realm} and for a city it is the same way: {name}, far to the {way}. They have {draws} there."
+    ],
+    "both_here": [
+      "You are in {name}: a city, and the seat of {realm}. More than that nobody can show you in one place.",
+      "{ruler} sits here in {name}, and it is a city besides. You can put the map away."
+    ]
+  },
+  "post": {
+    "seat": [
+      "In small letters under the {arm} arm: {name}, the seat of {realm}.",
+      "The way to the {arm} is also the way to {name}, the seat of {realm}. Somebody took the trouble to add it.",
+      "The {arm} arm has a second line cut in it: {name}, where {ruler} sits.",
+      "On the {arm} arm somebody has cut: to {name}, and to {ruler}, if they let you in."
+    ],
+    "seat_named": [
+      "{name}, it says in small letters, is the seat of {realm}.",
+      "By {name} somebody has cut: here sits {ruler}."
+    ],
+    "city": [
+      "In small letters under the {arm} arm: {name}, the nearest city.",
+      "The way to the {arm} is also the way to {name}. That one is a city, says the post."
+    ],
+    "city_named": [
+      "{name} is a city. The post says so, in small letters.",
+      "By {name} somebody has cut: the nearest city."
+    ],
+    "both": [
+      "In small letters under the {arm} arm: {name}, a city and the seat of {realm}.",
+      "The way to the {arm} is also the way to {name}: a city, and {ruler} sits in it."
+    ],
+    "both_named": [
+      "{name}, it says in small letters, is a city and the seat of {realm}.",
+      "By {name} somebody has cut: a city, and the seat of {realm}."
+    ]
+  },
+  "board": {
+    "seat_key": "The seat of {realm}",
+    "city_key": "The nearest city",
+    "both_key": "The seat of {realm}, and a city",
+    "walk": ["{name}, {dist} to the {way}. It has {draws}.", "{name}, {dist} to the {way}"],
+    "beyond": ["{name}, out of this country to the {way}. The road leaves on the {gate} side.", "{name}, far to the {way}"],
+    "here": ["{name}, where you stand"]
+  }
+}
