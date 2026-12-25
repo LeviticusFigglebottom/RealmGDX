@@ -13,6 +13,7 @@
  "rest": {"doc": "a day of rest: who has none to serve goes to the temple, then to the square", "kind": "temple", "p": 0.4, "from": 8, "until": 10},
  "feast": {"doc": "a feast that is kept: p of the town on the square", "p": 0.75, "from": 14, "until": 22, "spared": ["famine", "siege", "fire", "plague"]},
  "show": {"doc": "of those who are free in the evening, p go to see something where such a house is open", "kinds": ["theatre", "arena"], "p": 0.07, "from": 18, "stay_h": 3},
+ "late": {"doc": "of those who sit in the inn at eight so many stay on until until", "p": 0.4, "until": 23},
  "blaze": {"doc": "an open fire on a square, in a town or a village, has people by it of an evening: p of those without a trade", "pieces": ["roadside_campfire"], "p": 0.08, "from": 18, "until": 22},
  "queue": {"doc": "in a dearth one of a household stands in line before the baker's door", "crises": ["famine"], "kinds": ["bakery", "market_hall", "general_shop"], "from": 6, "until": 10, "most": 14, "gap_m": 0.8},
  "stopped": {"doc": "under a curfew one of the watch who comes within near_m of him in the street tells him to go in; grace_min later the next one takes a fine, once a night", "near_m": 7.0, "grace_min": 60, "fine": 6},

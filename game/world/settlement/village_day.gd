@@ -12,7 +12,8 @@ extends RefCounted
 const DATA_REL := "world/village_day.json"
 const SALT := 0x4E80
 
-## Planted faults for the tests: "idle" (nobody in the fields), "deaf" (no feast and no sorrow is kept).
+## Planted faults for the tests: "idle" (nobody in the fields), "deaf" (no feast and no sorrow is kept), "green" (whoever goes to
+## the inn is sent to the middle of the green, as it was).
 static var planted := ""
 
 
@@ -37,7 +38,7 @@ static func _i(ctx: Dictionary, ri: int, what: int, lo: int, hi: int) -> int:
 
 
 static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
-	var ctx := {"village": true, "seed": seed, "ent": RealmRng.hash_string(String(rec["id"])) % 100000, "fields": (rec.get("fields", []) as Array).size(), "tap": String(rec.get(CityDay.INN, ""))}
+	var ctx := {"village": true, "seed": seed, "ent": RealmRng.hash_string(String(rec["id"])) % 100000, "fields": (rec.get("fields", []) as Array).size(), "tap": tap_of(cast)}
 	var pieces := {}
 	for p: Dictionary in rec.get("centre_pieces", []):
 		pieces[String(p["type"])] = true
@@ -85,6 +86,15 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 	for k2 in rank.size():
 		ctx["land"][String((rank[k2] as Array)[1])] = (k2 + 0.5) / rank.size()
 	return ctx
+
+
+## The house the place sits in of an evening: its first inn that stands, by building id ("" for none). (The record's own `inn` is a sort of
+## inn, no house: whoever was sent to that stood on the middle of the green all evening.)
+static func tap_of(cast: Dictionary) -> String:
+	for s: Dictionary in cast.get("services", []):
+		if String(s.get("kind", "")) == "bed":
+			return String(s["building"]) if planted != "green" else "?"
+	return ""
 
 
 static func _season(st: Dictionary) -> int:
@@ -139,7 +149,9 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	var ta := _r("evening")
 	if band != "child" and not keeper:
 		var u := _f(ctx, ri, 8)
-		for h4 in range(int(ta["from"]), int(ta["until"])):
+		# The last table: some of those who sit there stay on when the rest go home.
+		var last := int(ta["late_until"]) if String(ctx["tap"]) != "" and u < float(ta["p"]) * float(ta["late_p"]) else int(ta["until"])
+		for h4 in range(int(ta["from"]), last):
 			if String((out[h4] as Array)[0]) in ["home", "centre", CityDay.INN]:
 				if String(ctx["tap"]) != "" and u < float(ta["p"]):
 					out[h4] = [CityDay.INN, String(ctx["tap"])]

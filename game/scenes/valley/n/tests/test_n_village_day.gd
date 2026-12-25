@@ -3,7 +3,7 @@ extends SceneTree
 ## country's places.
 ##   VD1 LAND     a summer's morning: people at work in the fields, each within a field and an arm's length from the next; hardly any in winter
 ##   VD2 WELL     every place with a well has somebody at it in the morning
-##   VD3 NIGHT    from ten to five nobody is out of doors
+##   VD3 NIGHT    from ten to five nobody is out of doors, but the last table on its way home from the inn at eleven (VILLAGE_EVENING.md)
 ##   VD4 KEPT     a feast has most of the place on the green at six; a sorrow has them stand together at half past eleven, and the fields empty
 ##   VD5 WHERE    `whereabouts` says of everybody what the crowd has them do, now and for an hour to come, and that they sleep at two
 ##   VD7 DOORS    between eight and five at least six doors of ten have somebody behind them at every hour but one at the well
@@ -99,6 +99,8 @@ func _run() -> void:
 					if x["phase"] != "indoors":
 						c[x["kind"]] = int(c.get(x["kind"], 0)) + 1
 				by.append("%d%s" % [h, str(c).replace(" ", "").replace("\"", "")])
+				if h == 23:      # whoever sat late goes home now: not on the road for any other reason
+					c.erase("home")
 				if (h >= 22 or h < 5) and not c.is_empty():
 					night.append("%s at %d: %s" % [who, h, str(c)])
 			print("NOTE   by the hour: %s" % " ".join(by))

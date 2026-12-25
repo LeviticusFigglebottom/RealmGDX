@@ -95,6 +95,7 @@ class Town extends RefCounted:
 	var ctx := {}                  # lane N: what its people's hours hang on (CityDay.context), {} while nobody has given it a day
 	var day := {}                  # and its day as it is now: market, feast, crises ... (`day_of_town`)
 	var called := {}               # whom a matter has called elsewhere (call_out)
+	var asked := {}                # and who has given him his word to be somewhere (ask_out); a matter goes before it
 	var day_rev := 0               # counts the days laid out
 	var laid: Array = []           # that day for each resident: {by_hour, spots, roof} (_lay_town)
 	var unhung := 0                # houses whose doorway is still the planner's guess: their prefab had not grown (_hang_doors)
@@ -428,8 +429,8 @@ func day_of_town(idx: int, st: Dictionary, ctx := {}) -> void:
 	var tw: Town = towns[idx]
 	if not ctx.is_empty():
 		tw.ctx = ctx
-	if not tw.called.is_empty():
-		st = st.merged({"called": tw.called})
+	if not tw.called.is_empty() or not tw.asked.is_empty():
+		st = st.merged({"called": tw.called.merged(tw.asked)})
 	if tw.day == st and ctx.is_empty():
 		return
 	tw.day = st
@@ -445,6 +446,16 @@ func call_out(sid: int, who: Dictionary) -> void:
 	for tw: Town in towns:
 		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid:
 			tw.called = who.duplicate(true)
+			var st := tw.day.duplicate()
+			st.erase("called")
+			day_of_town(tw.idx, st)
+
+
+## The same for one who has given the player his word to be there (TownEvening): kept beside a matter's, which goes first.
+func ask_out(sid: int, who: Dictionary) -> void:
+	for tw: Town in towns:
+		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid and tw.asked != who:
+			tw.asked = who.duplicate(true)
 			var st := tw.day.duplicate()
 			st.erase("called")
 			day_of_town(tw.idx, st)
