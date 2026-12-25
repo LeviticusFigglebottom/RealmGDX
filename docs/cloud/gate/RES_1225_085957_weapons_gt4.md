@@ -2,7 +2,7 @@
 - branch: claude/prod-weapons-probe; run on f34982df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
-**test_cloak_valley measures; its "[FAIL] EXACT" is how it prints a line, not a verdict.** In the living valley, near by, in the order it goes through them (the ways come twice, as the probe asks them):
+**test_cloak_valley measures; its "[FAIL] EXACT" is how it prints a line, and it always ends with quit(1): not a verdict.** In the living valley, near by, in the order it goes through them (the ways come twice, as the probe asks them):
 
 | way | m/s at most | hem in one frame, mm | frames over 45 mm | boot past the cloth's outer face, cm | looks |
 |---|---|---|---|---|---|
