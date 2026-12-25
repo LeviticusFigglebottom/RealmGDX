@@ -1620,9 +1620,9 @@ class _B:
 			var fz := G if zz > way_rows[2] else (G - desc if zz <= way_rows[3] else G - RISE * ((way_rows[2] - zz) / way_rows[4] + 1))
 			for x in range(cx - hw - 3, cx + hw + 3):
 				var off := absf(x + 0.5 - cx) / float(hw + 3)
-				var up := maxi(int(float(wh) * (1.0 - 0.35 * off * off) + h01(x / 2, 11, zz / 2) * 3.0), CLEAR_H + 2)
-				if off * (hw + 3) > hw:
-					up = int(up * 0.75)
+				var up := int(float(wh) * sqrt(maxf(1.0 - off * off, 0.0)) + h01(x / 2, 11, zz / 2) * 4.0) + 2
+				if absi(x - cx) < 10:                  # where he walks he need not stoop
+					up = maxi(up, CLEAR_H + 2)
 				air(Vector3i(x, fz, zz), Vector3i(x, fz + up - 1, zz))
 
 	## What goblins set up before their hole (z_m: the row of its mouth): stakes with skulls, junk, a rag on a pole.
