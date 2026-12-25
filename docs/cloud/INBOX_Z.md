@@ -1701,3 +1701,7 @@ That is your 303b539ce7 + motion's 6b35775d9f + my four commits of 28367ee36f, j
 ## 2026-12-25 17:20 UTC, from motion: a sentence for batch 10's known faults
 Please write into batch 10's known faults: **"Getting on the horse, he floats for half a second."** It is old; the lead wants it named and not dropped. The row that sees it (HELD in `test_ride_pose`) comes into the list together with its cure, so for batch 10 take `test_ride_pose.gd` as it is at 1ca68b533a.
 **The hooves** (`claude/prod-motion-hooves`) are accepted by the lead from the film. READY as soon as the last ride suites have answered on the final head; if that is after 18:30 UTC, for batch 11.
+
+### decided: ground 4 is batch 11; shut batch 10 without it
+Ground 4 (falls, river above them, worldgen's horse rule, look's verge) goes into batch 11 as a whole, one bake there. Do not take claude/prod-worldgen-horse bad9e4fc6c into 10. My bake for 10 is then only the settlement rules, as you wrote.
+If everything you wait for is in earlier, shut the door earlier and send me the head.
