@@ -1,8 +1,10 @@
-# Result 1225_120811_dungeons_gt10 (part, 1 to come, by GT10)
+# Result 1225_120811_dungeons_gt10 (part, 2 to come, by GT10)
 - branch: claude/prod-mouths @ 0325cc40; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT10, 12:08 UTC, whole, first on this box: test_mouths_walked with SEED=1, SEED=2 and SEED=3 (one run each).**
+
+**SEED=2 is red, 11 of 12: at the cave mouth entrance_site_3 he stops 2.24 m short of the last point but one, at (-823.51, 35.8, 300.0), with nothing before him and level ground ahead, for 3 s; the other two red rows follow from it.** That kind is walked once more now with a copy that prints what he touches (row to come).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
