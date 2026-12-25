@@ -275,7 +275,7 @@ func read_square(again := false) -> void:
 				if await p.press_card(id):
 					note("act", "", "I chose: " + said)
 					await p.frames(8)
-					show("Then", card_words())
+					show("In the square, then", card_words())
 				break
 		await close()
 
@@ -436,6 +436,8 @@ func _converse(key: String) -> void:
 				said[l] = true
 				fresh.append(l)
 		note("said", nm, ("[I asked: %s] " % q if q != "" else "") + " ".join(PackedStringArray(fresh)))
+		if q == "":
+			_of_my_doing(nm, " ".join(PackedStringArray(fresh)))
 		p.log_row("talk with " + nm, q + " => " + " ".join(PackedStringArray(fresh)).left(500), "click")
 		var next: Button = null
 		for want: String in QUESTIONS:
@@ -452,6 +454,18 @@ func _converse(key: String) -> void:
 		if not ValleyTalk.of(v).is_open():
 			break
 	await close()
+
+
+## What the town says to him, unasked, of what he did or left undone about a way down stands in the paper whatever the draw lets go:
+## a paper whose story has an end must not lose the end by lot. The game's own words, every one of them that he hears.
+func _of_my_doing(who: String, speech: String) -> void:
+	for id: String in WaysDown.state(v.session, v.local_slot).get("jobs", {}):
+		var r := WaysDown.run_of(v.session, v.local_slot, id)
+		var e: Dictionary = (WaysDown.job(id)["ends"] as Dictionary).get(String(r.get("end", "")), {})
+		for l: String in (e.get("town", []) as Array) + ((e.get("next", {}) as Dictionary).get("town", []) as Array):
+			var t := WaysDown.say(v.session, id, l)
+			if speech.contains(t):
+				note("act", "", "%s said, unasked: \"%s\"" % [who, t])
 
 
 func read_pages() -> void:
@@ -678,7 +692,8 @@ func go_down() -> void:
 		note("act", "", "I pressed the key and did not get down.")
 		return
 	note("act", "", "I went down.")
-	show("At the foot of the stair", p.toasts.slice(n0).map(func(t: Dictionary) -> String: return String(t.text)))
+	for t: Dictionary in p.toasts.slice(n0):
+		note("act", "", "On the screen: \"%s\"" % t.text)
 	p.log_row("down", "", "key")
 	var from := v.world.dungeon_entrance_world()
 	var at := ValleyWaysDown.lamp_pos(v.world)
@@ -688,7 +703,9 @@ func go_down() -> void:
 		n0 = p.toasts.size()
 		await p.key("E")
 		await p.frames(20)
-		show("Below (%s)" % pr, p.toasts.slice(n0).map(func(t: Dictionary) -> String: return String(t.text)))
+		note("act", "", "I pressed the key (%s)." % pr)
+		for t: Dictionary in p.toasts.slice(n0):
+			note("act", "", "On the screen: \"%s\"" % t.text)
 	elif v._in_dungeon:
 		note("act", "", "I did not get as far as what I came for, and turned round.")
 	if v._in_dungeon:
