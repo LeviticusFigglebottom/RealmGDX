@@ -1,6 +1,11 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 25 December, 10:30 UTC (clock; newest)
+## 25 December, 11:13 UTC (newest)
+**READY for Z: `claude/cloud-t-country2` 4fd69f82b65fa6a5b709a089ae9a4ca48cddfe07** (on batch 9 e647d7cfc). What ran and what did not: INBOX_Z, 11:13.
+- **Order 1 goes on:** the unlisted scripts, some 100 to come, most with the runners. `test_site_dungeon_build` (`beast_nest` seed 8919, a stair out of reach: known, mended on the dungeons' branch) and `_entrance`, `_play` need 30 to 50 minutes each: they stay unlisted with that reason, their lane runs them in parts.
+- **Seen, not done:** "N copper" 289 times and "N coppers" 72 times in the data's sentences.
+
+## 25 December, 10:30 UTC 
 Work on **`claude/cloud-t-country2` 2efc77cf37396ba7097384ef0709cd4cd2c8412d** (batch 9 c9cbc260e merged), **not READY yet**: its neighbours and the gates run. No `chronicle/`, no DLL, no golden, no cache baked.
 - **Order 2 is done:** `docs/cloud/t/COUNTRY_LIST.md`. 395 suites play Belorgard only, 111 meet the country, 16 switch it off, 656 play no journey. Counted by reading the scripts.
 - **Seven new country rows, `game/tests/country/`, green:** a companion, a night, a fight and a fall, the horse, an errand, a year, a spell. Trade, crime and weather had theirs (W, X, WE).
