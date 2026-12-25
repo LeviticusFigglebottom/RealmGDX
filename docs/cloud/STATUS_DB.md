@@ -4,7 +4,10 @@
 
 **2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
 
-## NOW (2026-12-25 18:04 UTC, this wins over the notes below)
+## NOW (2026-12-25 18:36 UTC, this wins over the notes below)
+**One small sha more, READY: `claude/cloud-db-worth` 003cf15de091b5aa893c9baf5a23283a1b0ca6b5** (Z has 5722f7a17f in batch 10 already; this is that and one commit). A big body shoved into a nook feels its way out, where two of 449 stepped to and fro for good. test_wide_bodies whole for the first time on batch 10 (6 of 6), barrow_ways_round 3/3, foes_come 17/17, occupants 11/11, mount 25/25, bosses_e2e 12/12, op_lint and theme_lint green. If batch 10 has shut: for 11. **In work:** nothing. **I wait for:** the PC's `prod-mouths-ten` and Y's call at the mouths; neither holds anybody up.
+
+**Below: what 5722f7a17f holds and how it was proved** (WB4, named red there, is the row mended above).
 **READY for batch 10: `claude/cloud-db-worth` 5722f7a17fdf6d21194b15abb410711ca1ce61ab**, on Z's batch 10 a8d79cee56; `git merge-tree` finds no conflict with d5ddd0a12a.
 - **At most two of the heaviest at once** (three on tier 6): fire elementals, wraiths, ghosts, a kurgan's guardians. The plan of no dungeon changes; one begun has the same rooms and one such foe less here and there.
 - **A dungeon pays by its size** (QA's AUDIT_10 row 9): a den 63 coppers, a hold 106, a delve 183, where a hold with a named lord gave about 350. 240 of that came from the old boss engine and was told to nobody.

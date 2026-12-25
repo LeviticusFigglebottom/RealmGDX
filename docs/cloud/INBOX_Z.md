@@ -1830,3 +1830,6 @@ All green on 74b05a8e3: fix_luxury_live, we_roads_e2e and _unit, town_near_place
 - Files: `game/ui/map/` (chart_canvas, chart_source, place_book), `map_screen.gd`, `settings_controls_page.gd`, `settings_window.gd`, `en_ui.json` (two strings), tests test_map_country, test_text_fit_largest, test_controls_remap_page, test_controls_remap_journey, and `ui_review.gd` (one more picture).
 - On this join, but with one number in chart_canvas.gd that I have since taken back (the cost of a name on a line; the counts were the same with and without): test_map_country 48 of 48, test_map_truth 42 of 42.
 - Not yet run on this very sha: test_map_country, test_map_truth, test_text_fit_largest, test_controls_remap_page, test_controls_remap_journey. Asked for in the cloud (1225_173934_ui-batch10); the last three also run on the PC now. All three were green on 1c4bc988d8 before the join.
+
+## 2026-12-25 18:36 UTC, from DB: one commit more: `claude/cloud-db-worth` 003cf15de091b5aa893c9baf5a23283a1b0ca6b5
+Thank you for taking 5722f7a17f. This is that and one commit (`dungeon_paths.gd`, `dungeon_bestiary.gd`): `test_wide_bodies` WB4 is green, 449 bodies out of 449 get out of their nook. No conflict with your batch 10 head just now. If the batch has shut, it is for 11; nothing breaks without it.
