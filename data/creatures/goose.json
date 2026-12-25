@@ -76,7 +76,7 @@
         {"bone": "tail0", "ch": "rx", "amp": 4, "k": 3}
       ]
     },
-    "peck": {"cycle_s": 0.9, "pose": {"body": [16, 0, 0], "neck1": [78, 0, 0], "head": [-8, 0, 0]}, "osc": [{"bone": "neck1", "ch": "rx", "amp": 13}, {"bone": "body", "ch": "rx", "amp": 5, "at": 0.04}]},
+    "peck": {"cycle_s": 0.9, "pose": {"body": [14, 0, 0], "neck1": [77, 0, 0], "head": [-8, 0, 0]}, "osc": [{"bone": "neck1", "ch": "rx", "amp": 13}, {"bone": "body", "ch": "rx", "amp": 5, "at": 0.04}]},
     "walk": {
       "stride": 0.29,
       "legs": {"duty": 0.58, "lift": 1.09, "tuck": 35, "contact": {"leg_l": 0, "leg_r": 0.5}},

@@ -70,6 +70,6 @@
     {"color": "mane", "a": 0.55, "parts": ["fore_*"], "y": [14, 18], "soft": 1.5}
   ],
   "coats": {"sand": {}, "dark": {"colors": {"coat": "#7f5a38", "deep": "#5f4026", "light": "#a67f56", "mane": "#3f2818"}}, "pale": {"colors": {"coat": "#d9c19a", "deep": "#b99c70", "light": "#ebdcbf", "mane": "#a88256"}}},
-  "clips": {"graze": {"cycle_s": 3.2, "pose": {"chest": [4, 0, 0], "neck1": [58, 0, 0], "neck2": [22, 0, 0], "head": [-34, 0, 0]}, "feet": {"fore_l": [0.2, 0, 2.8], "fore_r": [-0.2, 0, -2.4]}, "osc": [{"bone": "head", "ch": "rx", "amp": 5, "k": 2}, {"bone": "neck2", "ch": "ry", "amp": 5}, {"bone": "jaw", "ch": "rx", "amp": 5, "k": 4}, {"bones": ["tail0", "tail1", "tail2"], "ch": "rz", "amp": 8, "k": 2}]}},
+  "clips": {"graze": {"cycle_s": 3.2, "pose": {"chest": [7, 0, 0], "neck1": [66, 0, 0], "neck2": [22, 0, 0], "head": [-32, 0, 0]}, "feet": {"fore_l": [0.2, 0, 2.8], "fore_r": [-0.2, 0, -2.4]}, "osc": [{"bone": "head", "ch": "rx", "amp": 5, "k": 2}, {"bone": "neck2", "ch": "ry", "amp": 5}, {"bone": "jaw", "ch": "rx", "amp": 5, "k": 4}, {"bones": ["tail0", "tail1", "tail2"], "ch": "rz", "amp": 8, "k": 2}]}},
   "mats": {"pad": {"kind": "matte", "color": "pad"}}
 }

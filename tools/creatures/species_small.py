@@ -150,7 +150,7 @@ GOOSE = {
               {"color": "bar", "a": .8, "parts": ["wing_*", "tip_*"], "space": "part", "z": [.9, 1.15]}, {"color": "bar", "a": .8, "parts": ["wing_*", "tip_*"], "space": "part", "z": [2.1, 2.35]}],
     "coats": {"white": {}, "grey": {"colors": {"coat": "#8d8475", "wing": "#665f55", "flank": "#b9b1a1", "bar": "#787064", "beak": "#cc8242"}},
               "pied": {"colors": {"wing": "#8a8172", "bar": "#9b9283"}}},
-    "peck": [16, 78, -8], "drop_clips": ["fly", "glide"],
+    "peck": [14, 77, -8], "drop_clips": ["fly", "glide"],
     "clips": {"sit": {"cycle_s": 4.4, "attach": 1, "feet": {"leg_l": [0, 2.8, -.3], "leg_r": [0, 2.8, -.3]}, "pose": {"body": [0, 0, 0, 0, -1.9, 0], "neck1": [-14, 0, 0], "head": [12, 0, 0]}, "osc": [{"bone": "head", "ch": "ry", "amp": 14}, {"bone": "body", "ch": "rx", "amp": .8}]},
               "run": {"stride": .56, "pose": {"body": [6, 0, 0], "neck1": [48, 0, 0], "head": [-46, 0, 0], "wing_l": [10, -46, 40], "wing_r": [10, 46, -40]}, "legs": {"duty": .34, "lift": 1.2, "tuck": 40, "contact": {"leg_l": 0, "leg_r": .5}},
                       "osc": [{"bone": "body", "ch": "rz", "amp": 8}, {"bone": "body", "ch": "y", "amp": .18, "k": 2}, {"bone": "wing_l", "ch": "rz", "amp": 9, "k": 2}, {"bone": "wing_r", "ch": "rz", "amp": -9, "k": 2}]},
