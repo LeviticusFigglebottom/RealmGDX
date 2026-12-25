@@ -216,6 +216,7 @@ func _tide() -> bool:
 
 
 func _open_forge() -> bool:
+	await _bout_over()                               # (in a bout the town offers him nothing)
 	var at: Variant = ValleyCraftStations.anchor_of(v, "forge")
 	if not at is Vector3:
 		return false
@@ -226,6 +227,8 @@ func _open_forge() -> bool:
 		await _frames(6)
 		if ValleyCraftStations.of(v).is_open():
 			return true
+		print("INFO the forge's card is shut: he at %s, the forge %s, prompt '%s', in a bout %s, talk %s" % [v.player_actor.global_position, at, LJ.prompt(v), _aldric().get("spar_active"),
+			v.hud_orchestrator.is_dialogue_open()])
 	return false
 
 
