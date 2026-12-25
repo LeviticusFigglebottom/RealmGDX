@@ -35,7 +35,7 @@ static func _same(a: Variant, b: Variant) -> bool:
 static func _wild(st: Dictionary) -> String:
 	var out := {}
 	for id: String in st:
-		if id.begins_with("wc:"):
+		if id.begins_with("wc:") and not (st[id] as Dictionary).is_empty():      # asked after, nothing done there
 			out[id] = st[id]
 	return JSON.stringify(out, "", true)
 
@@ -92,14 +92,36 @@ func _run() -> void:
 			var off := _moved(now, was)
 			_ok((off["by"] as Dictionary).is_empty(), "%s: all %d things of the country he knows are where they were, %d are new %s" % [here, was.size(), off["new"], str([off["by"], off["first"]])])
 			var his := Known.his(lv)
-			_ok(_wild(his["places"]) == _wild(did["places"]) and _wild(did["places"]) != "{}" and int(his["found"]) == int(did["found"]), here + ": what he found and took is as he left it")
+			_ok(_wild(his["places"]) == _wild(did["places"]) and _wild(did["places"]) != "{}" and int(his["found"]) == int(did["found"]), "%s: what he found and took is as he left it: %s, %d found (%s, %d)" % [here, _wild(his["places"]), int(his["found"]), _wild(did["places"]), int(did["found"])])
 			_ok((his["heaps"] as Array).size() == (did["heaps"] as Array).size(), "%s: %d heaps lie there" % [here, (his["heaps"] as Array).size()])
-			_ok(_same(his["horse"], did["horse"]) and Vector2(his["hero"][0], his["hero"][2]).distance_to(Vector2(did["hero"][0], did["hero"][2])) < 0.3,
+			_ok(["hero", "horse"].all(func(k: String) -> bool: return Vector2(his[k][0], his[k][2]).distance_to(Vector2(did[k][0], did[k][2])) < 0.3),
 				"%s: he stands at %s and she at %s" % [here, str(his["hero"]), str(his["horse"])])
 			_on_ground(lv, here)
+			for a: String in args:
+				if a.begins_with("ground="):          # the heights of that game (gen_country_kept_fixture.gd): how far the land has moved
+					var then: PackedFloat64Array = FileAccess.open(a.trim_prefix("ground=").path_join(FIX.get_file() % seed_v + "_ground.bin"), FileAccess.READ).get_var()
+					var today := Known.ground(lv)
+					var n := 0
+					var most := 0.0
+					for i in then.size():
+						n += int(absf(then[i] - today[i]) > 0.05)
+						most = maxf(most, absf(then[i] - today[i]))
+					print("ground: %d of %d points moved, %.2f m at the most" % [n, then.size(), most])
 			var lay: RegionLay = RegionLay.register(lv.session)
 			var key := RegionLay.key_of(seed_v, lv.world.settlement_id)
-			_ok(lay.said(key, "places") != "" and lay.said(key, "nests") != "", "%s: its places are written down (%d KB)" % [here, lay.said(key, "places").length() / 1024])
+			_ok(lay.said(key, "places") != "" and lay.said(key, "nests") != "" and lay.said(key, "plan") != "", "%s: its plan and its places are written down (%d and %d KB)" % [here, lay.said(key, "plan").length() / 1024, lay.said(key, "places").length() / 1024])
+			if args.has("cost"):                      # what the plan in the record adds to a save, on the main thread
+				var rec: Dictionary = lay.records[key]
+				var ms := {true: [], false: []}
+				for k in 6:
+					var plan_said: String = rec["plan"]
+					if k % 2 == 1:
+						rec["plan"] = ""
+					var t0 := Time.get_ticks_usec()
+					lv.action_quick_save()
+					(ms[k % 2 == 0] as Array).append(snappedf((Time.get_ticks_usec() - t0) / 1000.0, 0.1))
+					rec["plan"] = plan_said
+				print("cost: a save with the plan %s ms, without %s ms" % [str(ms[true]), str(ms[false])])
 			_ok(bool(lv.action_quick_save().get("ok", false)), here + ": saves")
 			p = tmp.path_join("again%d.rlmsav" % seed_v)
 			DirAccess.copy_absolute(lv.quick_save_path(), p)

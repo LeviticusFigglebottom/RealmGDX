@@ -348,6 +348,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
 		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
+		if session != null:
+			settle_in["country_rev"] = session.country_rev
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
 		if session != null:
 			SitePlansAhead.start(rplan, preload("res://core/journey_knobs.gd").overrides_of(session))

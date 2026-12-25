@@ -217,28 +217,34 @@ func layout(landscape: Object, s: ValleySession) -> Dictionary:
 static var _country_kept: Dictionary = {}
 
 ## A journey keeps them (`lay`, its record under `key`): found once, and read from there ever after.
-static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, world_seed: int, valley_rows: Array, lay: RegionLay = null, lay_key := "") -> Array:
+static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, world_seed: int, valley_rows: Array, rev := RegionSwitch.NEW_JOURNEYS, lay: RegionLay = null, lay_key := "") -> Array:
 	var id := t.d.get_instance_id()
 	var said := lay.said(lay_key, "places") if lay != null else ""
 	if int(_country_kept.get("design", 0)) == id and int(_country_kept.get("seed", 0)) == world_seed and (said == "" or String(_country_kept.get("said", "")) == said):
 		return (_country_kept["list"] as Array).duplicate(true)
 	var t0 := Time.get_ticks_usec()
 	var c := WildCountry.new(p_wp)
+	c.first = RegionSwitch.first(rev)
 	var n := WildCountryNests.new(c)
 	var list: Array = []
 	var dens: Array = []
 	if said != "":
 		list = RegionLay.rows_of(said).filter(func(r: Dictionary) -> bool: return p_wp.places.has(String(r.get("poi", ""))))
+		for rd: Dictionary in t.roads():
+			for i in range(1, (rd["points"] as PackedVector2Array).size()):
+				c.stats["roads_m"] = float(c.stats.get("roads_m", 0.0)) + rd["points"][i].distance_to(rd["points"][i - 1])
 		var dens_said := lay.said(lay_key, "nests")
 		dens = n.from_kept(RegionLay.rows_of(dens_said)) if dens_said != "" else n.plan(world_seed, t, list)
 	else:
 		# The kinds that stand in the valley on this seed whatever happens (not the Chronicle's new battles: those come and go
 		# with the years, and a country place must not move for them).
 		list = c.plan(world_seed, t, valley_rows.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
-		_give_room(c, t, list)
+		if not c.first:
+			_give_room(c, t, list)
 		dens = n.plan(world_seed, t, list)              # where the dens would lie if no beast had its lair yet: they keep their room
 		c.add_scenic(world_seed, t, list, dens, float(n.rules.get("place_clear_m", 260.0)))
-		CampRounds.plan(world_seed, t, c, list)
+		if not c.first:                                 # a camp he knows does not begin to move
+			CampRounds.plan(world_seed, t, c, list)
 		if lay != null:
 			said = lay.say(lay_key, "places", list)
 	_country_kept = {"design": id, "seed": world_seed, "list": list, "said": said, "dens": nest_bodies(null, dens), "nests": dens.map(func(d: Dictionary) -> Vector3: return d["pos"]),
@@ -290,7 +296,7 @@ static func hold_country(landscape: Object, region: Object, hamlets: Array, s: V
 		return
 	var vp := ValleyPlaces.new()
 	var lay := vp.layout(landscape, s)
-	var list := _country_places(vp.wp, WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), int(s.world_seed), lay["places"],
+	var list := _country_places(vp.wp, WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), int(s.world_seed), lay["places"], s.country_rev,
 		RegionLay.register(s), RegionLay.key_of(int(s.world_seed), int(world.get(&"settlement_id"))))
 	var st := ScenicStand.new()
 	st.setup(world, list, int(s.world_seed), false)
@@ -323,7 +329,7 @@ func _plan_country(lv: Node) -> void:
 	var bare := WildCountry.RegionTerrain.new(region.get(&"design"), t.hamlet_places)
 	var kept := RegionLay.register(_session(lv))
 	var kept_key := RegionLay.key_of(_seed(lv), int(w.get(&"settlement_id")))
-	country_list = _country_places(wp, bare, _seed(lv), plan_list, kept, kept_key)
+	country_list = _country_places(wp, bare, _seed(lv), plan_list, _session(lv).country_rev, kept, kept_key)
 	_country_base = country_list
 	country_nests = _country_dens(t, _seed(lv), kept, kept_key)
 	wc.stats["ms"] = float(_country_kept.get("ms", 0.0))
