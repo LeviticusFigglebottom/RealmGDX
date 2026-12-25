@@ -1,6 +1,6 @@
-# Result 1225_192733_creatures-quarters4_gt4 (part, 20:07 UTC, 3 to come)
+# Result 1225_192733_creatures-quarters4_gt4 (part, 20:08 UTC, 2 to come)
 - branch: claude/prod-creatures-quarters; run on 00604ba0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 0 pass, 3 not green; SCRIPT ERROR 824
+- 0 pass, 4 not green; SCRIPT ERROR 918
 
 **test_creatures, 930 of 932:** FLOOR: the goose's head is 42.2 mm in the ground when she pecks (the row was red on earlier heads too, see RES_1225_180156 and RES_1225_184316 of GT3; "a slimmer goose" of 00604ba0 is the newest change to her). BAKED: five shipped bodies are stale: goose, mammoth, mammoth_young, pony, pony+pit_harness; they want `tools/creatures/bake_creatures.gd` run again.
 
@@ -17,6 +17,7 @@ Both rows were red on the earlier heads too (GT3's RES_1225_180156); QB1 and QB4
 | test_creatures | - | RED (exit 2) | 88 | 3.1 | 0 | - | 00604ba0 |
 | test_quarter_beasts | - | RED (exit 1) | 154 | 3.2 | 14 | - | 00604ba0 |
 | test_settlement_animals | - | exit 0, but 810 SCRIPT ERROR | 95 | 3.1 | 810 | - | 00604ba0 |
+| test_biome_fauna | - | exit 0, but 94 SCRIPT ERROR | 153 | 3.9 | 94 | 9 | 00604ba0 |
 
 test_creatures, the failing lines:
 ```
@@ -89,4 +90,48 @@ SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
 SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
 ```
 
-To come: test_biome_fauna, test_yard_animals, test_creature_voices
+test_biome_fauna, the failing lines:
+```
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+```
+
+To come: test_yard_animals, test_creature_voices
