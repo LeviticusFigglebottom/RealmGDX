@@ -286,6 +286,10 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyHuntingLaw.of(host).decorate_talk(host, player_slot, _resident_key(npc), out)  # cloud WE: the clerk writes a licence
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyErrandTalk.decorate(self, out, npc, opening)  # cloud MQ: a resident's errand, its two ways, what came of it
+	if opening and not OneVoice.spoken(out):
+		var law := RealmLawLife.told(host, player_slot, int(_session().get(&"active_settlement_id")), String(((_store().get(&"extra") as Dictionary).get(npc, {}) as Dictionary).get("job", "")), npc)      # cloud U laws: a changed law, once, in one person's words
+		if law != "":
+			(out.get_or_add("lines", []) as Array).append({"who": npc, "text": law, "kind": "news"})
 	out = ValleyMatters.talk_decorate(self, out, npc, opening)  # cloud MQ: the town's quarrel, the paper for names, a week later
 	out = ValleyMagicLife.talk_decorate(self, out, npc)  # cloud SK: the one who teaches the schools of magic
 	out = ValleyTeachers.talk_decorate(self, out, npc)  # cloud SK: "Would you show me how ...?"

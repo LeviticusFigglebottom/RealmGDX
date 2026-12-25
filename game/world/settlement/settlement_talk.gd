@@ -213,7 +213,11 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 		resp["lines"] = lines
 	elif opening:
 		lines.append_array(_trouble(npc))
-		lines.append_array(_news(npc, b))
+		var law := RealmLawLife.told(host, player_slot, _here_sid(), String(ag.r.get("role", "")) if ag != null else "", npc)
+		if law != "":
+			lines.append({"who": npc, "text": law, "kind": "news", "place": _cur})
+		else:
+			lines.append_array(_news(npc, b))
 	if opening:
 		var ll := ValleyLawLife.of(host) if host is LivingValley else null
 		var saw := ll.towns_of(host).what_saw(talking_key) if ll != null else ""      # cloud X roles: he says what he saw you do

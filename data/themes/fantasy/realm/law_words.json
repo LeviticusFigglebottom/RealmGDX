@@ -74,6 +74,66 @@
   "no_motive": "{ruler} gives no reason.",
   "reason_named": "{lean}: {reason}",
   "reason_grudged": "{ruler} would be rid of it, and has not dared. {reason}",
+  "told": {
+    "doc": "One person tells one changed law in their own words, once (RealmLawBook.tell); the rest stands on the board. `folk`: which of the words' `folk` a calling belongs to; the law that touches the teller is told first. For each law `in` and `out`, by whether it suits them (`glad`) or not (`sour`). {law} and {ruler} are filled in. `realm`: when another realm took the town.",
+    "days": 6,
+    "folk": {"guard": ["watch", "soldiers"], "farmer": ["farmers", "householders"], "trader": ["traders", "travellers"], "merchant": ["traders", "guildsmen"], "innkeep": ["innkeepers", "drinkers"], "priest": ["priests"], "smith": ["guildsmen"], "woodcutter": ["hunters", "poor"], "miner": ["poor", "drinkers"], "worker": ["poor", "householders"], "fisher": ["poor", "householders"], "child": []},
+    "any": ["householders"],
+    "realm": [
+      "It's {realm} we belong to now. I went to bed in one country and woke in another, and the hens never noticed.",
+      "Have you heard? We're {realm}'s now. Same mud, new seal on it."
+    ],
+    "laws": {
+      "tolls": {
+        "in": {"glad": "They're asking a coin at the bridge again. About time. Who did they think was mending it?", "sour": "Now I'm to pay to cross a bridge I've crossed all my life. {ruler} must be short of candles."},
+        "out": {"glad": "No more coin at the bridge! I walked over it twice this morning, just because.", "sour": "They've stopped taking coin at the bridge. You wait. First plank that goes, everyone will ask why."}
+      },
+      "tithes": {
+        "in": {"glad": "There's to be a share for the gods again. It's right. We ask them for enough.", "sour": "One part in so many for the gods, says {ruler}. I notice the gods don't send anyone to help with the sacks."},
+        "out": {"glad": "The collector's not coming this week, nor the next. They've done away with it. I keep looking down the road for him.", "sour": "No more share for the gods. I'd not like to be the first one struck by lightning, that's all."}
+      },
+      "curfew": {
+        "in": {"glad": "Everyone in when the bell goes, now. I'll sleep, at last. You carry a light if you must be out.", "sour": "We're to be in bed when the bell rings, like children. If you're out late, take a lantern and a good story."},
+        "out": {"glad": "You can walk about at night again and nobody asks you why. I went out just to look at the moon.", "sour": "The night bell's been stopped. There was singing under my window till two."}
+      },
+      "magic_license": {
+        "in": {"glad": "Whoever casts has to have a paper for it now. Good. My aunt lost her eyebrows to one without.", "sour": "A paper to cast a spell! Old women here have charmed warts for nothing since the hills were made."},
+        "out": {"glad": "No more papers for spells. My neighbour's lit her stove with one every day since, the show-off.", "sour": "They'll let anyone cast now, paper or no paper. Stand well back from the young ones."}
+      },
+      "guest_right": {
+        "in": {"glad": "A stranger gets his bed cheaper now, and nobody drags him out of it. It's how my mother kept house.", "sour": "Whoever's under an inn's roof can't be touched now, the watch says. Rogues have ears too, you know."},
+        "out": {"glad": "A stranger pays for his bed like anyone else again. I'd nothing against them. But I pay for mine.", "sour": "They've dropped the old kindness to strangers. Beds have gone up. Don't look at me."}
+      },
+      "open_market": {
+        "in": {"glad": "Anybody may put up a stall now. My cousin's selling his carvings. Nobody's buying them, but he's selling.", "sour": "They let any fool with a barrow into the square now. Look twice at the weights, that's my advice."},
+        "out": {"glad": "No more stalls for all comers. You'll know whose scales you're standing at again.", "sour": "They've shut the square to outside stalls. It was the only time of the week I met anybody."}
+      },
+      "guild_charter": {
+        "in": {"glad": "Only sworn hands sell in the square now. It costs a bit more, and it doesn't fall apart on the way home.", "sour": "You've to be in the guild to sell so much as an egg. So eggs are dearer, and the hens get nothing out of it."},
+        "out": {"glad": "The guilds have lost the square. I had a whole cheese for what they wanted for the rind.", "sour": "They took the guilds' paper away. Seven years I learned my trade, and now any man may call himself master."}
+      },
+      "forest_law": {
+        "in": {"glad": "The game's kept for {ruler} now. There were hardly any deer left, the way it went.", "sour": "The hares are {ruler}'s now, if you please. I've known those hares since they were small."},
+        "out": {"glad": "We may hunt again! You'll smell it tonight, every pot in the place.", "sour": "Everyone may hunt now. There won't be a deer left by spring, you'll see."}
+      },
+      "conscription": {
+        "in": {"glad": "They're filling the ranks by law. It pays well at the signing, I'll say that for it.", "sour": "They take a name from every house for the host now. I count mine at supper."},
+        "out": {"glad": "No more names for the host. My sister cried into the flour, she was that glad.", "sour": "They've stopped calling men up. I hope somebody has told the other side."}
+      },
+      "water_rights": {
+        "in": {"glad": "The well has a keeper now, and a penny a bucket. It's clean, for once. No boots in it.", "sour": "A coin for a bucket of water. Next it'll be the rain."},
+        "out": {"glad": "The well's free again. I've washed things that weren't dirty.", "sour": "Nobody keeps the well now. Smell it before you drink."}
+      },
+      "blood_price": {
+        "in": {"glad": "A hurt's paid for at a set price now, and there's an end of it. Better than cousins with knives.", "sour": "There's a price on a broken arm now, and a price on a dead man. I looked at the list. I wish I hadn't."},
+        "out": {"glad": "You can't buy your way out of a killing any more. My mother would have liked to see the day.", "sour": "There's no set price for a hurt now. So it'll be cousins with knives again."}
+      },
+      "alms": {
+        "in": {"glad": "There's a loaf for whoever has nothing, now, at the board. You only have to ask. Asking's the hard part.", "sour": "They hand coin to anyone who turns his pockets out. I know a man who has two pairs of trousers for it."},
+        "out": {"glad": "They've stopped handing coin out at the board. Some of those poor men had better boots than I have.", "sour": "There's nothing at the board for the poor any more. We put out a bowl. It's gone by morning."}
+      }
+    }
+  },
   "lines": {
     "page_choice": "Read the laws of {realm}",
     "page_hint": "What a stranger may do here, and what it costs",
@@ -156,6 +216,7 @@
     "change_in": "From today: the {law}. {plain} {reason}",
     "change_out": "The {law} is struck out.",
     "change_same": "The laws stand as they stood.",
+    "change_short": "The laws of {realm} have changed. They hang on the notice board.",
     "rumour_change": "They have been changing the laws again. {text}"
   }
 }

@@ -214,6 +214,7 @@ func _reign(s: ValleySession, tot: Dictionary) -> void:
 		var pr: Array = s.quest_board.proclamations
 		_ok("REIGN", "cried on the board", not pr.is_empty() and String(pr[0].text) == t, String(pr[0].title) if not pr.is_empty() else "")
 		var toasts: Array = s.notice_feed.get_toasts(0) + s.notice_feed.get_pending_toasts(0)
-		_ok("REIGN", "told to the player", toasts.any(func(x: Dictionary) -> bool: return String(x.get("text", "")) == t))
-		_ok("REIGN", "and talked of", s.quest_log.get_rumors(0).any(func(x: Dictionary) -> bool: return String(x.get("text", "")).contains(t)))
+		_ok("REIGN", "told to the player in one short sentence, the text is the board's (QA AUDIT_10 row 5)", toasts.any(func(x: Dictionary) -> bool: return String(x.get("text", "")).contains("notice board")) and not toasts.any(func(x: Dictionary) -> bool: return String(x.get("text", "")) == t))
+		_ok("REIGN", "one person tells it, once", b.tell(0, int(s.active_settlement_id), "farmer", 3) != "" and b.tell(0, int(s.active_settlement_id), "trader", 4) == "")
+		_ok("REIGN", "and written in the journal", s.quest_log.get_rumors(0).any(func(x: Dictionary) -> bool: return String(x.get("text", "")).contains(t)))
 		_ok("REIGN", "once: the next hour says nothing", not bool(b.check(b._now()).changed) and b.proclaimed.size() == n0 + 1)

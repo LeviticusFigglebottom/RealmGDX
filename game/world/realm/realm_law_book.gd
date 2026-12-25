@@ -24,6 +24,9 @@ const CRIME_LAW := {"IllegalCasting": "magic_license", "Poach": "forest_law"}
 ## A caster is charged once an hour, and only for a spell worked this near the middle of the town.
 const CAST_TOWN_M := 90.0
 
+## The planted fault (tests): true lets the townspeople recite the board's text, as they did.
+static var planted_recited := false
+
 var session: Object:
 	get:
 		return _session_ref.get_ref() if _session_ref != null else null
@@ -36,6 +39,7 @@ var pins: Dictionary = {}
 
 var cried: Dictionary = {}          # saved: {realm, town (the one he stood in), ruler, tags, names {tag: name}} the book last cried in the town
 var slots: Dictionary = {}          # saved per slot: {cast_until, hunt_until, alms_day, cast_hour, game, curfew: {...}}
+var news: Dictionary = {}           # saved: {tick, realm, taken, in: [tags], out: [tags]} the last change, for one person to tell each slot (`tell`)
 var proclaimed: Array = []          # every change told, newest last (tests)
 var last_tick := -1
 var _cache: Dictionary = {}         # realm id -> laws, for _cache_key
@@ -238,6 +242,7 @@ static func with_motive(p_session: Object, ev: Dictionary, body: String) -> Stri
 func check(now: int) -> Dictionary:
 	if last_tick >= 0 and now < last_tick - TICKS_PER_DAY:
 		cried = {}                                  # an older world was loaded under this object: start again
+		news = {}
 	last_tick = now
 	apply()
 	var rid := int(_cache.get("home", 0))
@@ -270,12 +275,61 @@ func check(now: int) -> Dictionary:
 	for t: String in ch["out"]:
 		parts.append(line("change_out", "", {"law": String((before.get("names", {}) as Dictionary).get(t, t))}))
 	var text := " ".join(PackedStringArray(parts))
+	news = {"tick": now, "realm": rid, "taken": not same_realm, "in": ch["in"], "out": ch["out"]}
 	_cry(text, now, String(row.name))
 	proclaimed.append({"tick": now, "realm": rid, "in": ch["in"], "out": ch["out"], "text": text})
 	return {"changed": true, "text": text, "in": ch["in"], "out": ch["out"]}
 
 
-## The town crier's three surfaces: the notice board, a notice and a rumour for each slot in the town.
+## Whether a board's proclamation or a journal's entry (its id) is a law as it was cried: that is read there, and nobody recites it.
+static func is_cry(id: String) -> bool:
+	return not planted_recited and (id.begins_with("realm:laws|") or id.begins_with("realm_laws_"))
+
+
+## The last change of the laws as one person of settlement `sid` tells it to `slot`: one law, in their own words, by whether it suits their
+## calling `job`; the rest stands on the board (QA AUDIT_10 row 5). Each slot is told once, by the first who speaks with him; "" after that,
+## in another realm, and when it is old. `mark` false only looks.
+func tell(slot: int, sid: int, job: String, who: int, mark := true) -> String:
+	var t: Dictionary = RealmLaws.words_doc().get("told", {})
+	if news.is_empty() or t.is_empty() or int(slot_state(slot).get("told", -1)) >= int(news["tick"]) or realm_of(sid) != int(news["realm"]) \
+			or _now() - int(news["tick"]) > int(t.get("days", 6)) * TICKS_PER_DAY:
+		return ""
+	var row := realm_row(int(news["realm"]))
+	var vars := {"realm": String(row.get("name", "")), "ruler": String(row.get("ruler", ""))}
+	var said := ""
+	if bool(news["taken"]):
+		var rs: Array = t.get("realm", [])
+		said = String(rs[posmod(who, rs.size())]) if not rs.is_empty() else ""
+	else:
+		var folk: Array = (t.get("folk", {}) as Dictionary).get(job, t.get("any", []))
+		var best := -1
+		for way: String in ["in", "out"]:
+			for tag: String in news[way]:
+				var tpl := RealmLaws.template(tag)
+				var glad := folk.any(func(f: Variant) -> bool: return f in (tpl.get("pleases", []) as Array))
+				var sour := folk.any(func(f: Variant) -> bool: return f in (tpl.get("galls", []) as Array))
+				var w: Dictionary = ((t.get("laws", {}) as Dictionary).get(tag, {}) as Dictionary).get(way, {})
+				var touches := int(glad != sour)
+				if w.is_empty() or touches <= best:
+					continue
+				best = touches
+				var likes := glad if touches == 1 else posmod(who, 2) == 0
+				said = String(w.get("glad" if likes == (way == "in") else "sour", ""))
+	if said != "" and mark:
+		slot_state(slot)["told"] = int(news["tick"])
+	return _cap(RealmLaws.fill(said, vars))
+
+
+## The realm that holds settlement `sid` (0: none).
+func realm_of(sid: int) -> int:
+	var ch := _ch()
+	for s_v: Variant in (ch.call(&"get_settlements") if ch != null else []):
+		if int((s_v as Dictionary).get("id", 0)) == sid:
+			return int((s_v as Dictionary).get("owner", 0))
+	return 0
+
+
+## The town crier's three surfaces: the notice board, a notice (short: it says where to read) and the journal of each slot in the town.
 func _cry(text: String, now: int, realm_name: String) -> void:
 	var s := session
 	var rc := RealmCollectors.of(s)
@@ -283,7 +337,7 @@ func _cry(text: String, now: int, realm_name: String) -> void:
 		return
 	rc._post_board("laws|%d" % now, RealmLaws.fill(line("change_title"), {"realm": realm_name}), text, now)
 	for slot: int in rc._slots_here():
-		rc._notify(slot, "event.PolicyEnacted", text, now, 0.8)
+		rc._notify(slot, "event.PolicyEnacted", RealmLaws.fill(line("change_short"), {"realm": realm_name}), now, 0.8)
 		rc._journal(slot, "laws_%d" % now, line("rumour_change", "", {"text": text}), now)
 	rc._poll(now)
 
@@ -350,7 +404,7 @@ func fine(kind: String, usual: int) -> int:
 
 func slot_state(slot: int) -> Dictionary:
 	if not slots.has(slot):
-		slots[slot] = {"cast_until": -1, "hunt_until": -1, "alms_day": -1, "cast_hour": -1, "game": 0, "curfew": {}}
+		slots[slot] = {"cast_until": -1, "hunt_until": -1, "alms_day": -1, "cast_hour": -1, "game": 0, "curfew": {}, "told": -1}
 	return slots[slot]
 
 
@@ -493,13 +547,15 @@ func on_leave_slot(slot: int) -> void:
 
 func save_shared_dict() -> Dictionary:
 	return {"schema_version": SCHEMA_VERSION, "cried": {} if cried.is_empty() else {"realm": str(int(cried.realm)), "town": str(int(cried.get("town", -1))), "ruler": str(int(cried.ruler)),
-		"tags": (cried.tags as Array).duplicate(), "names": (cried.names as Dictionary).duplicate()}}
+		"tags": (cried.tags as Array).duplicate(), "names": (cried.names as Dictionary).duplicate()},
+		"news": {} if news.is_empty() else {"tick": int(news.tick), "realm": str(int(news.realm)), "taken": bool(news.taken), "in": (news["in"] as Array).duplicate(), "out": (news["out"] as Array).duplicate()}}
 
 
 func load_shared_dict(d: Variant) -> Dictionary:
 	if not (d is Dictionary) or int((d as Dictionary).get("schema_version", -1)) != SCHEMA_VERSION:
 		return {"ok": false, "error": "realm_laws: unsupported shared section"}
 	cried = {}
+	news = {}
 	slots.clear()                                   # each slot's own section follows this one
 	_cache_key = ""
 	last_tick = -1
@@ -512,6 +568,10 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		for t: String in tags:
 			names[t] = String(((c as Dictionary).get("names", {}) as Dictionary).get(t, ""))
 		cried = {"realm": String((c as Dictionary).get("realm", "0")).to_int(), "town": String((c as Dictionary).get("town", "-1")).to_int(), "ruler": String((c as Dictionary).get("ruler", "0")).to_int(), "tags": tags, "names": names}
+	var nw: Variant = (d as Dictionary).get("news", {})
+	if nw is Dictionary and not (nw as Dictionary).is_empty():
+		news = {"tick": int((nw as Dictionary).get("tick", 0)), "realm": String((nw as Dictionary).get("realm", "0")).to_int(), "taken": bool((nw as Dictionary).get("taken", false)),
+			"in": ((nw as Dictionary).get("in", []) as Array).map(func(x: Variant) -> String: return String(x)), "out": ((nw as Dictionary).get("out", []) as Array).map(func(x: Variant) -> String: return String(x))}
 	return {"ok": true, "error": ""}
 
 
@@ -531,7 +591,7 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		return {"ok": false, "error": "NOTB[%d].realm_laws: bad section" % int(slot)}
 	var src: Dictionary = (d as Dictionary)["slot"]
 	var st := slot_state(int(slot))
-	for k: String in ["cast_until", "hunt_until", "alms_day", "cast_hour", "game"]:
+	for k: String in ["cast_until", "hunt_until", "alms_day", "cast_hour", "game", "told"]:
 		st[k] = int(src.get(k, st[k]))
 	var cf: Variant = src.get("curfew", {})
 	if cf is Dictionary:

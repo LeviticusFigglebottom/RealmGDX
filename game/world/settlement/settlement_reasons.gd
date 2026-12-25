@@ -143,12 +143,12 @@ static func news_for(session: Object, slot: int, settlement_id: int) -> Array[St
 		mine = ((density as Object).call(&"get_slot_state", slot) as Dictionary).get("accepted_quests", {})
 	if board != null:
 		for p: Dictionary in board.get(&"proclamations"):
-			if int(p.get("settlement_id", 0)) == settlement_id and String(p.get("text", "")) != "":
+			if int(p.get("settlement_id", 0)) == settlement_id and String(p.get("text", "")) != "" and not RealmLawBook.is_cry(String(p.get("quest_id", ""))):
 				rows.append([int(p.get("tick", 0)), String(p["text"]), mine.has(String(p.get("quest_id", "-")))])
 	var log: Object = session.get(&"quest_log")
 	if log != null:
 		for r: Dictionary in log.call(&"get_rumors", slot):
-			if int(r.get("settlement_id", 0)) == settlement_id and String(r.get("text", "")) != "":
+			if int(r.get("settlement_id", 0)) == settlement_id and String(r.get("text", "")) != "" and not RealmLawBook.is_cry(String(r.get("rumor_id", ""))):
 				rows.append([int(r.get("tick", 0)), String(r["text"]), false])
 	# The realm's wars and tolls fill a town's three pieces of news by themselves: what he had a hand in lately is told him first.
 	var newest := 0

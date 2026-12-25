@@ -506,6 +506,8 @@ func _ground_y(lv: Node, x: float, z: float) -> float:
 
 ## A high place: the higher above the town's square, the farther you see (once per cell per slot a toast).
 func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
+	if ValleyWorld.in_dungeon(pos) and not planted_deep_view:
+		return                    # a dungeon is built far off the country: the height of the ground there is nobody's view (QA AUDIT_10 row 8)
 	var view: Dictionary = _words("view")
 	if is_nan(_town_y):
 		_town_y = _ground_y(lv, 0.0, 0.0)
@@ -527,6 +529,8 @@ func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
 
 
 var _heights: Dictionary = {}        # slot -> [where he was told of the view]
+## The planted fault (tests): true looks out from under the ground too.
+static var planted_deep_view := false
 
 
 ## Is this another height than those he was told of? One hill is told once, however long he walks along its back (QA AUDIT_8: eight times in
