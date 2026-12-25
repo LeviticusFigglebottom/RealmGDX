@@ -1,7 +1,7 @@
 # RES 1225_102500_unlisted-old1_gt7
-- **in work, 13 to go**, GT7, 2026-12-25 11:39 UTC. claude/cloud-t-country2 c52442a55. **Taken by GT7, 10:24 UTC: test_m_battle_live, test_p5_rank_manor_scene, test_enlist_journey, test_flagon_first_minute, test_items_valley_live, test_grand_full_game_e2e, test_unified_playable_audit, test_wave10_codex_and_guide, test_wave7_dungeon_reliquary, test_wave7_valley_stations, test_wave8_hud_perf_l10n, test_wave9_wilderness_sites, test_valley_m7_craft_property_faction_e2e, test_m_manor_live, test_directional_live, test_m2_ux_and_knobs, test_playable_world_wiring, test_structure_registry_132.** What is not named here is not mine.
+- **in work, 12 to go**, GT7, 2026-12-25 11:41 UTC. claude/cloud-t-country2 c52442a55. **Taken by GT7, 10:24 UTC: test_m_battle_live, test_p5_rank_manor_scene, test_enlist_journey, test_flagon_first_minute, test_items_valley_live, test_grand_full_game_e2e, test_unified_playable_audit, test_wave10_codex_and_guide, test_wave7_dungeon_reliquary, test_wave7_valley_stations, test_wave8_hud_perf_l10n, test_wave9_wilderness_sites, test_valley_m7_craft_property_faction_e2e, test_m_manor_live, test_directional_live, test_m2_ux_and_knobs, test_playable_world_wiring, test_structure_registry_132.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **4 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
+- **4 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
 
 ## Red
 - `test_grand_full_game_e2e` rc 1, 523 s, 0 SCRIPT ERROR, peak 6960 MB, 1 beside at start
@@ -14,6 +14,10 @@
     - [FAIL] [G30] Wave 5 CalendarSeasonHud (G-48): zero-overlap, 4-season/storm/Blood-Moon sync & Pause/PhotoMode hiding -- overlap_ok=false seasons=["Spring", "Summer", "Autumn", "Winter"] modal_ok=true
     - [FAIL] [G34] G-32 Onboarding & Inn Polish: 5-preset OpeningArrivalDirector, 2P isolation, lossless $i64 & Marta portrait cam -- presets=false iso=true i64=true inn_cam=2.25m orphans=0 inn=false (dark true/true hearth true well true thatch true facing true wall true head 0.05 tie true) line=Hold up, stranger — I know that face. A hundred and twenty c
     - [FAIL] [G35] Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (46 prefs/133 actions) & bootable launcher.tscn -- main=res://scenes/launcher.tscn preset=true scenes=7/7 boot=true orphans=0
+- `test_enlist_journey` rc 124 (guard: cut for time), 1802 s, 0 SCRIPT ERROR, peak 4545 MB, 1 beside at start
+    - FAIL [SERVE] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Kingdom of Zanilbrook / Serjeant Tilda Crane, for the Kingdom of Zanilbrook / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with th
+    - FAIL [DRUM] the card names both hosts, what is asked, and what staying away costs  (The drum beats: fall in / the Kingdom of Zanilbrook against the Kingdom of Belargard / Leave /  / Your company goes to relieve the men in the siege lines. You fall in now and walk out by the road; the garrison comes out at the trenches most nights. You stand in the line until it is thrown back or you are. Leaving it while it fights is
+    - FAIL [RISE] the serjeant's roll has him so  (The Recruiting Serjeant / Serjeant Tilda Crane, for the Kingdom of Zanilbrook / Leave /  / "File-leader in the host of the Kingdom of Zanilbrook, until 8 Firstthaw," Serjeant Tilda Crane reads from the roll. At war with the Kingdom of Belargard. Its host, 64 strong, lies before Gwynilwick, 2.0 km from here; the drum calls companies to the lines. / Your rank / File-leader /
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
