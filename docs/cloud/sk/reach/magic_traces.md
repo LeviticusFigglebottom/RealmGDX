@@ -27,7 +27,7 @@ on the map. When he goes to look, it is there, or it has grown over and the tale
 
 ## Not done, not proved
 
-- **Nothing was seen.** Neither the black ground, nor the fire near or far, by software or on a card.
+- **Seen by software only, and only the fire** (three distances, llvmpipe, NOT GPU-verified): it draws, near and far. The black ground was seen by nobody.
 - The burnt ground is a thin layer of its own over the terrain; under snow that falls later it would still be black. Trees and crops do not burn.
 - A fan or a line across a road leaves its black on the grass at either side only (by rule, not looked at).
 - Nobody comes to a watch-fire, and no war reads one. That would be the next step, with U.

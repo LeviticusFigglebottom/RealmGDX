@@ -180,7 +180,9 @@ func _run() -> void:
 			v.player_actor.global_position = Vector3(on.x, ice.top_at(on.x, on.y) + 0.1, on.y)
 			await J.frames(self, 40)
 			over = not v.player_actor.in_water and v.player_actor.global_position.y > ice.top_at(on.x, on.y) - 0.1 and _deep(on)
-	_gate("TC2", over and _of_kind("ford").size() == 1, "Frost on the country's river bears him over deep water", "bank %s there %s cast %s, ice %d, stands %s, fords %s" % [bank, there, froze.get("ok", froze), SpellField.of(v).ice.cells().size(), over, _of_kind("ford")])
+	for _i in 5:
+		_tr().froze(slot, SpellField.of(v).ice.cells())        # a mantle's steps: still one ford, once
+	_gate("TC2", over and _of_kind("ford").size() == 1 and int(_of_kind("ford")[0]["casts"]) == 1, "Frost on the country's river bears him over deep water", "bank %s there %s cast %s, ice %d, stands %s, fords %s" % [bank, there, froze.get("ok", froze), SpellField.of(v).ice.cells().size(), over, _of_kind("ford")])
 
 	# the high place
 	_dress()

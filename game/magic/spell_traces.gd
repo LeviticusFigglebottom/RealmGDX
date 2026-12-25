@@ -86,7 +86,7 @@ func _add(kind: String, slot: int, p: Vector3, more: Dictionary) -> Dictionary:
 	var mine := all.filter(func(r: Dictionary) -> bool: return String(r["kind"]) == kind)
 	while mine.size() >= maxi(1, int(num(kind, "keep", 8.0))):
 		all.erase(mine.pop_front())
-	var r := {"kind": kind, "slot": slot, "tick": now(), "x_cm": roundi(p.x * 100.0), "z_cm": roundi(p.z * 100.0)}
+	var r := {"kind": kind, "slot": slot, "tick": now(), "since": now(), "x_cm": roundi(p.x * 100.0), "z_cm": roundi(p.z * 100.0)}
 	r.merge(more)
 	all.append(r)
 	_t = LOOK_S
@@ -204,8 +204,9 @@ func froze(slot: int, cells: Dictionary) -> void:
 	o /= float(cells.size())
 	for r: Dictionary in rows():
 		if String(r["kind"]) == "ford" and at(r).distance_to(o) < num("ford", "same_m", 40.0):
-			r["tick"] = now()
-			r["casts"] = int(r["casts"]) + 1
+			if now() - int(r["tick"]) >= int(num("ford", "again_min", 30.0)):      # one crossing lays many floes, a mantle one a step
+				r["tick"] = now()
+				r["casts"] = int(r["casts"]) + 1
 			return
 	_add("ford", slot, Vector3(o.x, 0.0, o.y), {"casts": 1})
 
@@ -345,7 +346,7 @@ func subjects() -> Array:
 	var groups: Array[Dictionary] = []                 # burnt patches that lie together are one thing to talk about
 	for r: Dictionary in rows():
 		var kind := String(r["kind"])
-		var age := tick - int(r["tick"])
+		var age := tick - int(r["since"])            # renewed or not, it was found once
 		var first := int(num(kind, "found_min", 120.0))
 		if kind == "scorch":
 			var mine := {}
@@ -353,20 +354,20 @@ func subjects() -> Array:
 				if (g["at"] as Vector2).distance_to(at(r)) < num("scorch", "together_m", 25.0):
 					mine = g
 			if mine.is_empty():
-				mine = {"at": at(r), "n": 0, "old": 0, "tick": int(r["tick"])}
+				mine = {"at": at(r), "n": 0, "old": 0}
 				groups.append(mine)
 			mine["n"] = int(mine["n"]) + 1
 			mine["old"] = maxi(int(mine["old"]), age)
-		elif age >= first or (kind == "beacon" and int(r["nights"]) > 1):
-			out.append(_subject(kind, at(r), int(r["tick"]) if kind == "ford" else 0, clampi(int(r.get("casts", r.get("nights", 1))), 1, 3)))
+		elif age >= first:
+			out.append(_subject(kind, at(r), clampi(int(r.get("casts", r.get("nights", 1))), 1, 3)))
 	for g: Dictionary in groups:
 		if int(g["old"]) >= int(num("scorch", "found_min", 120.0)):
 			var steps: Array = rules("scorch").get("levels", [1, 3, 6])
-			out.append(_subject("scorch", g["at"], 0, steps.filter(func(s: Variant) -> bool: return int(g["n"]) >= int(s)).size()))
+			out.append(_subject("scorch", g["at"], steps.filter(func(s: Variant) -> bool: return int(g["n"]) >= int(s)).size()))
 	return out
 
 
-func _subject(kind: String, p: Vector2, _tick: int, level: int) -> Dictionary:
+func _subject(kind: String, p: Vector2, level: int) -> Dictionary:
 	return {"id": "trace:%s:%d:%d" % [kind, roundi(p.x), roundi(p.y)], "topic": "spell_" + kind, "level": level, "name": _word("name_" + kind),
 		"pos": Vector3(p.x, 0.0, p.y), "source": "heard"}
 
@@ -529,6 +530,7 @@ static func _fire() -> Node3D:
 	for i in 3:
 		var fl := VoxelFlame.new()
 		fl.size = 3.2 - 0.6 * float(i)
+		fl.cubes = 30
 		fl.position = Vector3(0.28 * float(i - 1), 0.35, 0.16 * float(i % 2))
 		fl.visibility_range_end = PoiBodyStand.FLAME_M
 		n.add_child(fl)
@@ -547,7 +549,8 @@ static func read(raw: Variant) -> Array:
 		var d := (r as Dictionary).duplicate()
 		if not ["slot", "tick", "x_cm", "z_cm"].all(func(k: String) -> bool: return d.get(k) is int or d.get(k) is float):
 			continue
-		for k: String in ["slot", "tick", "x_cm", "z_cm", "y_cm", "yaw_mrad", "casts", "until", "nights"]:
+		d["since"] = d.get("since", d["tick"])
+		for k: String in ["slot", "tick", "since", "x_cm", "z_cm", "y_cm", "yaw_mrad", "casts", "until", "nights"]:
 			if d.has(k):
 				d[k] = int(d[k])
 		if String(d["kind"]) == "scorch" and not d.has("form") or String(d["kind"]) == "ford" and not d.has("casts") \

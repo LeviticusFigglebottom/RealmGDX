@@ -63,8 +63,8 @@ func _run() -> void:
 	var late := SpellTraces.burns_until(3 * day + 5 * 60 + 30)
 	_gate("ST4", evening == 4 * day + 360 and small == 3 * day + 360 and noon == 3 * day + 15 * 60 and late > 3 * day + 360, "until morning, or some hours by day", str([evening, small, noon, late]))
 
-	var rows := [{"kind": "scorch", "slot": 0, "tick": 5, "x_cm": 1, "z_cm": 2, "form": "bolt", "yaw_mrad": 3}, {"kind": "ford", "slot": 1, "tick": 5, "x_cm": 1, "z_cm": 2, "casts": 2},
-		{"kind": "beacon", "slot": 0, "tick": 5, "x_cm": 1, "z_cm": 2, "y_cm": 9, "place": "p", "until": 99, "nights": 1}]
+	var rows := [{"kind": "scorch", "slot": 0, "tick": 5, "since": 4, "x_cm": 1, "z_cm": 2, "form": "bolt", "yaw_mrad": 3}, {"kind": "ford", "slot": 1, "tick": 5, "since": 5, "x_cm": 1, "z_cm": 2, "casts": 2},
+		{"kind": "beacon", "slot": 0, "tick": 5, "since": 5, "x_cm": 1, "z_cm": 2, "y_cm": 9, "place": "p", "until": 99, "nights": 1}]
 	var back := SpellTraces.read(JSON.parse_string(JSON.stringify(rows)))
 	var bad := SpellTraces.read([{"kind": "scorch", "slot": 0, "tick": 5, "x_cm": 1, "z_cm": 2}, {"kind": "flood"}, 7, {"kind": "ford", "slot": 0, "casts": 1}])
 	var br := ValleyM9SpellBridge.new()
