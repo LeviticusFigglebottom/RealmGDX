@@ -102,6 +102,7 @@ var leg_k := 1.0              # this body's legs against the board's, and its hi
 var hips_rest := 0.5625
 var torso_at := Vector3.ZERO  # the trunk's joint in the hips' frame (m)
 var saddle: SaddleFight = null   # what the rider fights with there (RigActor.saddle), or null
+var sit_to := -1.0            # how far he sits, told by whoever moves him onto a bench (BenchSeat); below 0 it eases by itself
 var ride := false             # astride a mount: the ride pose takes the seat (not `sit`: a rider is not sitting)
 var ride_gait := &"halt"      # the mount's gait: halt | walk | trot | canter | gallop | back
 var ride_phase := 0.0         # her stride, 0..1 per full stride (both diagonals / all four feet)
@@ -656,7 +657,7 @@ func _base(dt: float) -> Dictionary:
 	var target_run := maxf(speed_run, sprint_blend * clampf(speed / maxf(g.g(&"walk_speed", 1.7), 0.1), 0.0, 1.0))
 	run_w = lerpf(run_w, target_run, k)
 	crouch_w = lerpf(crouch_w, 1.0 if crouch and sit == &"" else 0.0, 1.0 - exp(-12.0 * dt))
-	sit_w = lerpf(sit_w, 1.0 if (sit != &"" or ride) else 0.0, 1.0 - exp(-6.0 * dt))
+	sit_w = lerpf(sit_w, 1.0 if (sit != &"" or ride) else 0.0, 1.0 - exp(-6.0 * dt)) if sit_to < 0.0 else sit_to
 	ride_w = lerpf(ride_w, 1.0 if ride else 0.0, 1.0 - exp(-8.0 * dt))
 	air_w = lerpf(air_w, 0.0 if on_floor else 1.0, 1.0 - exp(-(14.0 if on_floor else 9.0) * dt))
 	if on_floor and not _was_floor and -vy > style.t(&"land_min_speed", 2.0):

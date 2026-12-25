@@ -5,6 +5,8 @@ extends SceneTree
 ##   PA2  many heights at once are the heights one by one, pads and yards included
 ##   PA3  how a body lies (PoiBody.site), which leaves out ways that are behind already, against every way asked in full;
 ##        planted: ground that is told a hand too high
+##   PA4  whether a body finds room (PoiBody.has_room), which stops at the first thing in the way and at the first clear way, against
+##        what its lie says, asked for a fraction; planted: the whole ground taken
 ## Run: godot --headless --path game --script res://tests/wild/test_place_asks.gd [-- seed=2]
 
 var fails := 0
@@ -13,6 +15,8 @@ var fails := 0
 class Told extends WildCountry.RegionTerrain:
 	var lift := 0.0
 	var asked := 0
+	var edges := 0
+	var full := false
 	func grounds(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:
 		var out := super(xs, zs)
 		for i in out.size():
@@ -20,7 +24,10 @@ class Told extends WildCountry.RegionTerrain:
 		return out
 	func taken(mid: Vector2, half: Vector2, yaw: float) -> bool:
 		asked += 1
-		return super(mid, half, yaw)
+		return full or super(mid, half, yaw)
+	func road_edge(x: float, z: float) -> float:
+		edges += 1
+		return super(x, z)
 
 
 func _ok(id: String, good: bool, what: String) -> void:
@@ -150,5 +157,25 @@ func _run() -> void:
 		differ_planted += int(PoiBody.site(t, kind, r) != plain)
 		t.lift = 0.0
 	_ok("PA3", differ.is_empty() and differ_planted > 60 and asked[0] < asked[1], "120 bodies of %d kinds lie as with every way asked in full %s; the dearest question put %d times, not %d; planted, %d lie otherwise" % [kinds.size(), str(differ.slice(0, 2)), asked[0], asked[1], differ_planted])
+	var wrong := 0
+	var roomy := 0
+	var wrong_planted := 0
+	var edges := [0, 0]
+	for i in 600:
+		var kind: String = kinds[i % kinds.size()]
+		var at := spots[i * 5]
+		t.edges = 0
+		var room := PoiBody.has_room(t, kind, at)
+		edges[0] += t.edges
+		t.edges = 0
+		var lie := bool(PoiBody.site(t, kind, {"poi": kind, "pos": Vector3(at.x, 0.0, at.y)})["clear"])
+		edges[1] += t.edges
+		wrong += int(room != lie)
+		roomy += int(lie)
+		if i < 100:
+			t.full = true
+			wrong_planted += int(PoiBody.has_room(t, kind, at) != lie)
+			t.full = false
+	_ok("PA4", wrong == 0 and roomy > 60 and roomy < 540 and wrong_planted > 10 and edges[0] < edges[1], "%d of 600 bodies told otherwise than their lie (%d have room); roads asked after %d times, not %d; planted %d of 100" % [wrong, roomy, edges[0], edges[1], wrong_planted])
 	print("PLACE ASKS: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	quit(int(fails > 0))

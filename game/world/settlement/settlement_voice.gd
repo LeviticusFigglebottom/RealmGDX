@@ -21,7 +21,8 @@ static func doc() -> Dictionary:
 
 
 ## What everybody of a town may speak of. `shops` TownModel businesses, `wild` [{title, pos: Vector3}], `crises` the town's, `past` past_of's.
-static func town_facts(rec: Dictionary, cast: Dictionary, all_recs: Array, shops: Array, wild: Array, crises: Array, past := {}) -> Dictionary:
+## `prides`: TownPride.voices (what the town is proud of, and what is said of the neighbours').
+static func town_facts(rec: Dictionary, cast: Dictionary, all_recs: Array, shops: Array, wild: Array, crises: Array, past := {}, prides: Array = []) -> Dictionary:
 	var c: Vector2 = rec["pos"]
 	var houses := {}
 	for r: Dictionary in cast["residents"]:
@@ -32,7 +33,7 @@ static func town_facts(rec: Dictionary, cast: Dictionary, all_recs: Array, shops
 	var type_of := {}
 	for b: Dictionary in rec["buildings"]:
 		type_of[String(b["id"])] = b
-	var out := {"rec": rec, "houses": houses, "buildings": type_of, "crises": crises, "shops": [], "near": [], "wild": [], "work_name": {}, "past": past,
+	var out := {"rec": rec, "houses": houses, "buildings": type_of, "crises": crises, "shops": [], "near": [], "wild": [], "work_name": {}, "past": past, "prides": prides,
 		"doors": (rec["buildings"] as Array).size()}
 	for s: Dictionary in shops:
 		out["work_name"][String(s.get("building_id", ""))] = _the(String(s["name"]))
@@ -98,8 +99,14 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 	var own := _own(facts, r)
 	var rows: Array = []
 	var all: Array = d.get("rows", [])
+	var prides: Array = facts.get("prides", [])
+	var n_all := all.size()
+	all = all + prides
+	var proud := float(int(said.get("pride", 0))) <= asked * float(d.get("pride_share", 0.25))
 	for i in all.size():
 		var row: Dictionary = all[i]
+		if i >= n_all and (not proud or heard.has(String(row["t"]))):
+			continue                # their pride now and then, and each word of it to him once
 		if _fits(row, facts, r, now):
 			# What is wanted first: the town's matter, then a place to go to; what somebody said today comes last.
 			var k := RealmRng.draw_f01(seed, who, S_VOICE, salt, 10 + i)
@@ -107,7 +114,9 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 			k += 0.0 if _sees(row) == see or (matter and row.has("matter")) else 1.0
 			k -= 0.9 if row.has("past") else 0.0
 			k -= 0.6 if row.has("job") or row.has("when") else 0.0
-			k += 0.9 if heard.has(int(i)) else 0.0
+			k += 0.9 if heard.has(int(i)) and i < n_all else 0.0
+			k -= 3.0 if i >= n_all else 0.0         # first of all, but for the town's trouble; and their own before the neighbours'
+			k -= 2.0 if bool(row.get("own", false)) and int(said.get("proud", 0)) < 2 else 0.0
 			k += 16.0 * float(int(said.get("r:%d" % i, 0))) + (8.0 if int(said.get("l:" + String(r["id"]), -1)) == i else 0.0)
 			rows.append([k, i])
 	rows.sort()
@@ -120,7 +129,10 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 		said["r:%d" % int(q[1])] = int(said.get("r:%d" % int(q[1]), 0)) + 1
 		said["n:" + String(r["id"])] = nth + 1
 		said["l:" + String(r["id"])] = int(q[1])
-		heard[int(q[1])] = true
+		heard[int(q[1]) if int(q[1]) < n_all else String(row2["t"])] = true
+		said["pride"] = int(said.get("pride", 0)) + int(int(q[1]) >= n_all)
+		if bool(row2.get("own", false)):
+			said["proud"] = int(said.get("proud", 0)) + 1
 		said["asked"] = int(asked) + 1
 		said["see"] = int(said.get("see", 0)) + int(_sees(row2))
 		said["matter"] = int(said.get("matter", 0)) + int(row2.has("matter"))
@@ -192,7 +204,7 @@ static func next_day(said: Dictionary) -> Dictionary:
 
 
 static func _sees(row: Dictionary) -> bool:
-	return SEE.any(func(t: String) -> bool: return String(row["t"]).contains(t))
+	return bool(row.get("see", false)) or SEE.any(func(t: String) -> bool: return String(row["t"]).contains(t))
 
 
 static func _fits(row: Dictionary, facts: Dictionary, r: Dictionary, now: Dictionary) -> bool:
