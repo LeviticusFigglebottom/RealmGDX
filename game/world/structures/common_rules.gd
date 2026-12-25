@@ -21,7 +21,7 @@ static func table() -> Dictionary:
 
 static func half(type: String, r: Dictionary = {}) -> Vector2:
 	var t: Dictionary = (r.get("things", {}) as Dictionary).get(type, {})
-	if bool(t.get("crown", false)):
+	if bool(t.get("crown", false)):  # theme-lint: ok (a tree's crown, a key of the table)
 		return Vector2(STEM_M, STEM_M)
 	var b: Array = (SettlementPlanner.rules()["bodies"] as Dictionary).get(type, [])
 	return Vector2(float(b[0]), float(b[1])) if b.size() == 2 else SettlementCity._square_half(type, 0)
@@ -142,7 +142,7 @@ static func faults(place: Dictionary, ground: Dictionary, laid: Array, r: Dictio
 				out.append("%s no room beside %s" % [tag, ot])
 			elif fm > 0.0 and not hung and SettlementCity.crosses(ahead, f, ahead_h, o4["pos"], od, oh, -0.02):
 				out.append("%s %s stands before its front" % [tag, ot])
-			elif ot == "market_stall" and not hung and SettlementCity.crosses(p, f, h, (o4["pos"] as Vector2) + od * (oh.y + float(open["cart_m"]) * 0.5), od, Vector2(oh.x, float(open["cart_m"]) * 0.5), -0.02):
+			elif ot == "market_stall" and not hung and SettlementCity.crosses(p, f, h, (o4["pos"] as Vector2) + od * (oh.y + float(open["cart_m"]) * 0.5), od, Vector2(oh.x, float(open["cart_m"]) * 0.5), -0.02):  # theme-lint: ok (a key of the table)
 				out.append("%s stands before a stall" % tag)
 		for bd: Dictionary in ground.get("houses", []):
 			var leans: bool = bool(t.get("wall", false)) or bool(t.get("joins", false)) or bool(t.get("off_way", false))

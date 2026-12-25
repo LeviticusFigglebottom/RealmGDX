@@ -57,7 +57,7 @@ const THING_SIZES := {
 	&"village_cross": Vector3i(88, 118, 88), &"well_house": Vector3i(80, 88, 84), &"wash_stage": Vector3i(120, 44, 88), &"stray_pound": Vector3i(120, 44, 124),
 	&"village_stocks": Vector3i(72, 54, 66), &"bench_tree": Vector3i(140, 146, 140), &"notice_post": Vector3i(56, 64, 44), &"bier_house": Vector3i(80, 84, 88),
 	&"charcoal_clamp": Vector3i(92, 52, 96),
-	&"conduit_house": Vector3i(88, 104, 92), &"arcade": Vector3i(160, 78, 64), &"weigh_beam": Vector3i(84, 72, 56), &"guild_boards": Vector3i(124, 76, 44),
+	&"conduit_house": Vector3i(88, 104, 92), &"arcade": Vector3i(160, 78, 64), &"weigh_beam": Vector3i(84, 72, 56), &"guild_boards": Vector3i(124, 76, 44),      # theme-lint: ok, ids of forms
 	&"corner_stone": Vector3i(40, 34, 40), &"wall_lamp": Vector3i(20, 76, 32), &"toll_court": Vector3i(172, 68, 104), &"old_steps": Vector3i(84, 66, 124),
 	&"terrace_garden": Vector3i(104, 50, 96), &"gutter_mouth": Vector3i(48, 26, 44),      # CommonThings
 }

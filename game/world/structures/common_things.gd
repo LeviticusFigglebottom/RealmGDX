@@ -249,7 +249,7 @@ func _wash_stage() -> void:
 	works_at("wash", -44 + step / 2, 34, -44 + step / 2, 14, 1)
 	works_at("wash", -44 + step / 2 + step * (n - 2), 34, -44 + step / 2 + step * (n - 2), 14, 1)
 	works_at("hang", 30, 62, 20, 62)
-	works_at("copper", 25, 40, 36, 40, 1)
+	works_at("copper", 25, 40, 36, 40, 1)  # theme-lint: ok (a wash kettle, a place of work's id)
 	door = [cx, 0, d - 1, 22, 34]
 
 
