@@ -666,3 +666,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 09:14 UTC: GT3 takes of 1225_093002_unlisted-wide (e6a20152): test_wide_far test_wide_places test_wide_country test_houses_ahead test_far_words test_city_state test_country_ahead test_wide_journey. Results in RES_1225_093002_unlisted-wide_gt3.md.
 - 2026-12-25 09:16 UTC: heartbeat (running: 1225_081425_perf-quick1_gt3 test_quick_save_behind_play, 1225_093002_unlisted-wide_gt3 test_wide_far; 12 waiting)
 - 2026-12-25 09:27 UTC: GT3 takes of 1225_092436_weapons (9c8c00b0): test_cloak_valley. Results in RES_1225_092436_weapons_gt3.md.
+- 2026-12-25 09:33 UTC: GT3's box restarted at 09:30 UTC by itself; running again since 09:32. Two runs were cut off and start again (the quick save with the mended gate, test_far_words). test_cloak_valley left to GT4 and GT9.
