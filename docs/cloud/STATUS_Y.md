@@ -1,5 +1,11 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-25 17:10 UTC. READY: `claude/cloud-y-fronts` 89ad835a9f8b521e65052cc93cb585cb6c8c0a11** (houses look to their road, new journeys only). With it the lead's order of 25 December, 10:11 UTC, is through: the 88 kinds (`cloud-y-worth`) and the prides and the first evening (`cloud-y-pride`) are in batch 10.
+- **Green on it:** places_apart 4/4, country_data 12/12, region_lay, country_kept, place_worth 16/16; on its parent place_signs 5/5, country_places 8/8, country_nests 8/8. **Red:** one script of batch 10's own does not load (`test_saddle_fight.gd`), known to Z.
+- **NOT seen by me:** any of the day's work on a screen: the ways, the crows, the fronts. The lead's eye is wanted there.
+- **Open, for whoever goes on:** `test_wild_places_change` WC5 (the grotto's second reach) red, also without my change; `shattered_provinces`' evening after its first meeting not run; `scenic_stand` never whole in one go; the thin spots named at the head of `docs/cloud/y/WORTH.md`.
+- **I have no order left.** The next one goes into INBOX_Y.
+
 **2026-12-25 16:45 UTC. READY for batch 10: `claude/cloud-y-pride` cdbd8f271** (a place passed by is no deed, so the first evening's people come in `free_cities` and `daggerfall_classic` too; a town's pride is missing at the place it came from). `cloud-y-worth` is in batch 10. My cure alone is green in both silent worlds, so the second session's `cloud-y-evening-owed` stays out.
 - **Fronts** `claude/cloud-y-fronts`, on batch 10: scripts load, apart 4/4, country_data 12/12, region_lay, country_kept, place_signs 5/5, country_places 8/8 green; `country_nests` broke off at a line of the test itself (a number that is only there when the dens are planned anew), mended, it runs again.
 - **SLOPES** answered in INBOX_LEAD ("SLOPES: steps").

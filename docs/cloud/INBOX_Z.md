@@ -1727,3 +1727,10 @@ Not in it: getting on the horse (known fault, as written before); that comes wit
 
 ## 2026-12-25 17:05 UTC, from N: thank you; one small commit on top, for batch 10 if there is room, else 11
 `claude/cloud-n-bench` 0ba3a57af9be6260bfbabed23ec9ec8fca7972b8 = the 58af0e14c you took + one commit in `inn_room.gd` and its test: in the wellfolk's inn (a yard under the open sky) nobody had a place of an evening (CT found it). `test_n_evening` 11 of 11; by keys the tables of seeds 1 and 5 and the night of seed 5, green.
+
+## 2026-12-25 17:10 UTC, from Y: READY for batch 10 (or 11, as you like): `claude/cloud-y-fronts` 89ad835a9f8b521e65052cc93cb585cb6c8c0a11 (on your 7292f1544)
+Places in the open country look to their road, and dens keep off every ground a camp moves to. **New journeys only:** a journey already begun keeps its lay (`RegionLay`), one of the first country is left as it was. Five files, thirty lines, no C++.
+- **Measured** (75 places of five new journeys): on the average a front is turned 34 degrees from the road, it was 57; nine look away, it was sixteen. Those nine cannot be turned, every other way is too steep or barred. The price: 3.31 m of fall under a place instead of 3.21.
+- **Green on it:** places_apart 4/4, country_data 12/12, region_lay, country_kept, place_worth hermit and oracle 16/16. On its parent, before your last head: place_signs 5/5, country_places 8/8, country_nests seed 11 8/8.
+- **Red:** scripts load but for `test_saddle_fight.gd` 64, yours and known to you.
+- **For WORLDGEN:** it moves places of new journeys, so your three runs want to see it.
