@@ -7,6 +7,7 @@ extends SceneTree
 ##   CF4  planted: following each step at once, it is over HEM_FRAME or turns back, at every pace
 ##   CF5  each way he steps, sword and shield in hand: no boot comes through it (BOOT_CM), by the cloth's drawn triangles
 ##   CF6  planted: a cloak that stands off for nobody is run through
+##   CF8  the same with the shield on his back, which lies on the cloak: the cloth does not come through the board; planted, it does
 ##   CF7  ... and while he strikes the hem goes no further in one frame either; planted, without a limit to how fast it is carried out
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_falls.gd
 
@@ -70,6 +71,16 @@ func _run() -> void:
 			_ok("CF5", t.deep <= BOOT_CM, "hem %.1f under the knee, %s: a boot %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth" % [below, way, t.deep, t.at, t.f, t.looks, t.of, t.seen])
 		var p := _boots(b, WAYS["runs"], true)
 		_ok("CF6", seen > 0 and p.deep > BOOT_CM, "hem %.1f, planted, a cloak that stands off for nobody, he runs: %.1f cm (%d corners met cloth, %d in the rows above)" % [below, p.deep, p.seen, seen])
+		# ... and with both put away: the board lies on the cloak, and holds it closer to him
+		b.rig.stowed = true
+		VoxelRig.board_stays = true
+		var stays := _boots(b, WAYS["trots"])
+		VoxelRig.board_stays = false
+		for way: String in WAYS:
+			var t := _boots(b, WAYS[way])
+			_ok("CF8", t.deep <= BOOT_CM and t.seen > 0, "shield on his back, %s: a boot %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth" % [way, t.deep, t.at, t.f, t.looks, t.of, t.seen])
+			_ok("CF8", t.board <= BOARD_CM and t.boards > 0, "... and the cloth is %.1f cm before the board at most (%d places looked at); it tips by %.0f degrees at most" % [t.board, t.boards, t.tips])
+		_ok("CF8", stays.board > BOARD_CM, "planted, the board does not go with the cloth: that is %.1f cm before it" % stays.board)
 		b.queue_free()
 	print("CLOAK FALLS: %d of %d" % [_n - _bad, _n])
 	quit(1 if _bad > 0 else 0)
@@ -97,8 +108,9 @@ func _person(worn: Array, armed := false) -> RigActor:
 ## `flat`: planted, the cloth lies as it hangs and stands off for nobody.
 const WAYS := {"walks": Vector3(0, 0, 1.5), "trots": Vector3(0, 0, 2.6), "runs": Vector3(0, 0, 4.7), "back": Vector3(0, 0, -2.6), "left": Vector3(2.6, 0, 0), "right": Vector3(-2.6, 0, 0)}
 const BOOT_CM := 1.0
+const BOARD_CM := 1.0
 func _boots(a: RigActor, way: Vector3, flat := false) -> Dictionary:
-	var r := {deep = 0.0, at = Vector3.ZERO, f = 0, looks = 0, of = 0, seen = 0}
+	var r := {deep = 0.0, at = Vector3.ZERO, f = 0, looks = 0, of = 0, seen = 0, board = 0.0, boards = 0, tips = 0.0}
 	var skin := cloth_and_boots(a.rig)
 	var v := Vector3.ZERO
 	for f in 330:
@@ -116,6 +128,9 @@ func _boots(a: RigActor, way: Vector3, flat := false) -> Dictionary:
 		r.of += 1
 		r.seen += int(t[2])
 		r.looks += int(t[0] > BOOT_CM)
+		r.board = maxf(r.board, t[3])
+		r.boards += int(t[4])
+		r.tips = maxf(r.tips, t[5])
 		if t[0] > r.deep:
 			r.merge({deep = t[0], at = t[1], f = f - 60}, true)
 	return r
@@ -181,8 +196,10 @@ static func cloth_and_boots(rig: VoxelRig) -> Array:
 	return [cloth, tris, boots]
 
 
-## [how deep (cm), where (voxels from the trunk's joint), corners of the boots with cloth before or behind them]. Behind a corner that is
-## under the cloak there is cloth; a corner with cloth before it only is through it, by the way to the outermost of that cloth.
+## [how deep a boot (cm), where (voxels from the trunk's joint), corners of the boots with cloth before or behind them, how far the cloth is
+## before the face of the board on his back (cm), places of it looked at, how far that board is tipped (degrees)]. Behind a corner that is under the cloak there is cloth; a corner with
+## cloth before it only is through it, if what is before it is the cloth's outer face: before a heel that comes out under the hem
+## there is the hem's under side.
 static func boots_through(rig: VoxelRig, skin: Array, flat := false) -> Array:
 	var inv := rig.drawn_bone(1).affine_inverse()
 	var xf: Array[Transform3D] = []
@@ -199,7 +216,7 @@ static func boots_through(rig: VoxelRig, skin: Array, flat := false) -> Array:
 		faces.append(at[i])
 	var cloth := TriangleMesh.new()
 	cloth.create_from_faces(faces)
-	var out := [0.0, Vector3.ZERO, 0]
+	var out := [0.0, Vector3.ZERO, 0, 0.0, 0, 0.0]
 	for c: Array in skin[2]:
 		var p := _skinned(c, xf)
 		if p.x < box.position.x or p.x > box.end.x or p.y < box.position.y or p.y > box.end.y or p.z > 0.0:
@@ -211,10 +228,29 @@ static func boots_through(rig: VoxelRig, skin: Array, flat := false) -> Array:
 		if before.is_empty() or (before["position"] as Vector3).z > 0.0:         # beside it, under its hem; or the cloth in front of his shoulders
 			continue
 		out[2] += 1
+		if absf((before["normal"] as Vector3).z) < 0.5:
+			continue
 		var deep := ((before["position"] as Vector3).z - p.z) * 100.0
 		if deep > float(out[0]):
 			out[0] = deep
 			out[1] = (p * 16.0).snapped(Vector3.ONE * 0.1)
+	var on := rig.sockets.get(&"shield_back") as Node3D
+	if on != null:
+		var from := (rig.bones[&"torso"] as Node3D).global_transform.affine_inverse()
+		var wood := PackedVector3Array()
+		for m: MeshInstance3D in on.find_children("*", "MeshInstance3D", true, false):
+			wood.append_array(from * m.global_transform * m.mesh.get_faces())
+		var board := TriangleMesh.new()
+		board.create_from_faces(wood)
+		for i in wood.size() / 3:             # as one sees it from behind: is the cloth before the board's face?
+			var p := (wood[i * 3] + wood[i * 3 + 1] + wood[i * 3 + 2]) / 3.0
+			var face := board.intersect_ray(Vector3(p.x, p.y, -2.0), Vector3.BACK)
+			var far := cloth.intersect_ray(Vector3(p.x, p.y, -2.0), Vector3.BACK)
+			if face.is_empty() or far.is_empty():
+				continue
+			out[4] += 1
+			out[3] = maxf(out[3], ((face["position"] as Vector3).z - (far["position"] as Vector3).z) * 100.0)
+		out[5] = rad_to_deg(on.basis.get_rotation_quaternion().angle_to((on.get_meta(&"lies", on.transform) as Transform3D).basis.get_rotation_quaternion()))
 	return out
 
 

@@ -68,10 +68,6 @@ func _run() -> void:
 			for again in (1 if flat else 2):
 				await _look_at(a, "stands", [], 60, 0.0)
 				await _look_at(a, go[0], go[1], go[2], go[3])
-		flat = true
-		for go: Array in [["walks", [&"move_forward"]], ["runs", [&"move_forward", &"sprint"]]]:
-			await _look_at(a, "stands", [], 60, 0.0)
-			await _look_at(a, go[0], go[1], 240, 0.0)
 		a.rig._skeleton = RID()
 		print("CLOAK MEASURED")
 		quit(1)
