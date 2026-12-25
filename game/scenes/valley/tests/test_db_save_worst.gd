@@ -227,8 +227,11 @@ func _lord(slot: int, c: Dictionary) -> void:
 				"SW3 saved in the fight at %.0f health: loaded with %.0f, %.1f m from there" % [hp, back, got.off])
 			_ok(after > back - 0.5, "SW3 nobody strikes him in the first second (%.0f, then %.0f)" % [back, after])
 			lv._load_grace_t = LivingValley.LOAD_GRACE_S
-			lv.action_perform_melee_swing(true)
-			for _g in 12:
+			Input.action_press(&"attack")
+			for _g in 6:
+				await physics_frame
+			Input.action_release(&"attack")
+			for _g2 in 6:
 				await physics_frame
 			_ok(lv._load_grace_t <= 0.0, "SW3 his own blow ends the grace: no free strokes")
 			_ok(got.phase == phase and got.share <= tops + 0.01, "SW3 the lord stands in phase %d as he did (%d) with %.0f %% of his health (%.0f %% when saved, the phase begins at %.0f %%)" % [got.phase, phase, got.share * 100.0, share * 100.0, tops * 100.0])
