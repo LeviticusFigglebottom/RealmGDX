@@ -1,7 +1,7 @@
 # RES 1224_233500_switch-w_gt7
-- **in work, 5 to go**, GT7, 2026-12-25 01:46 UTC. claude/pc-country-on 4d04747b0, REALM_REGION unset. **GT6 has this list whole since 00:29 and stands at the bake first, so GT7 runs the upper part, 01:27 UTC: test_w_ledger_barter, test_w_prices_move, test_w_lord_live, test_town_at_peace, test_w_court_live, test_w_fix_luxury_live, test_w_no_money_loop, test_w_brew_pays, test_w_manor_dues_live, test_w_collector_live, test_w_own_trade_live, test_w_fix_ruler_live, test_w_ledger_chest, test_w_one_ledger_journey. GT6: please go on from test_w_ledger_law downwards.**
+- **in work, 4 to go**, GT7, 2026-12-25 01:48 UTC. claude/pc-country-on 4d04747b0, REALM_REGION unset. **GT6 has this list whole since 00:29 and stands at the bake first, so GT7 runs the upper part, 01:27 UTC: test_w_ledger_barter, test_w_prices_move, test_w_lord_live, test_town_at_peace, test_w_court_live, test_w_fix_luxury_live, test_w_no_money_loop, test_w_brew_pays, test_w_manor_dues_live, test_w_collector_live, test_w_own_trade_live, test_w_fix_ruler_live, test_w_ledger_chest, test_w_one_ledger_journey. GT6: please go on from test_w_ledger_law downwards.**
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **9 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
+- **10 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
 
 ## Red
 - `test_w_fix_luxury_live` [4d04747b] rc 1, 858 s, 0 SCRIPT ERROR, peak 4317 MB, 1 beside at start
@@ -25,3 +25,4 @@
 | test_w_brew_pays | 4d04747b0 | pass | 52 | 2.5 | 0 |
 | test_w_collector_live | 4d04747b0 | pass | 445 | 4.1 | yes |
 | test_w_manor_dues_live | 4d04747b0 | pass | 572 | 4.3 | yes |
+| test_w_own_trade_live | 4d04747b0 | pass | 386 | 4.2 | yes |
