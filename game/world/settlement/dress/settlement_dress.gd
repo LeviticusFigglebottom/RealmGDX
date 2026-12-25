@@ -21,6 +21,7 @@ const Craft := preload("res://world/grammar/voxel_craft.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
+const PostRail := preload("res://world/grammar/post_rail.gd")
 const DressProps := preload("res://world/settlement/dress/dress_props.gd")
 const DATA_REL := "world/settlement_dress.json"
 const S_DRESS := RealmRng.STREAM_CRF_PROFILE
@@ -1454,24 +1455,33 @@ static func _prefab(sites: Object, craft: Craft, type: String, sd: int, drawn :=
 ## The bytes of the arrays in `v`.
 static func _bytes(v: Variant) -> int:
 	var n := 0
-	match typeof(v):
-		TYPE_ARRAY:
-			for x: Variant in v:
-				n += _bytes(x)
-			n += (v as Array).size() * 24
-		TYPE_DICTIONARY:
-			for k: Variant in v:
-				n += 48 + _bytes(v[k])
-		TYPE_PACKED_BYTE_ARRAY:
-			n = v.size()
-		TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_FLOAT32_ARRAY:
-			n = v.size() * 4
-		TYPE_PACKED_VECTOR2_ARRAY, TYPE_PACKED_FLOAT64_ARRAY, TYPE_PACKED_INT64_ARRAY:
-			n = v.size() * 8
-		TYPE_PACKED_VECTOR3_ARRAY:
-			n = v.size() * 12
-		TYPE_PACKED_VECTOR4_ARRAY, TYPE_PACKED_COLOR_ARRAY:
-			n = v.size() * 16
+	var t := typeof(v)                       # if and elif: a match on names is an open operator in a worker (tools/op_lint)
+	if t == TYPE_ARRAY:
+		for x: Variant in (v as Array):
+			n += _bytes(x)
+		n += (v as Array).size() * 24
+	elif t == TYPE_DICTIONARY:
+		var d: Dictionary = v
+		for k: Variant in d:
+			n += 48 + _bytes(d[k])
+	elif t == TYPE_PACKED_BYTE_ARRAY:
+		n = (v as PackedByteArray).size()
+	elif t == TYPE_PACKED_INT32_ARRAY:
+		n = (v as PackedInt32Array).size() * 4
+	elif t == TYPE_PACKED_FLOAT32_ARRAY:
+		n = (v as PackedFloat32Array).size() * 4
+	elif t == TYPE_PACKED_VECTOR2_ARRAY:
+		n = (v as PackedVector2Array).size() * 8
+	elif t == TYPE_PACKED_FLOAT64_ARRAY:
+		n = (v as PackedFloat64Array).size() * 8
+	elif t == TYPE_PACKED_INT64_ARRAY:
+		n = (v as PackedInt64Array).size() * 8
+	elif t == TYPE_PACKED_VECTOR3_ARRAY:
+		n = (v as PackedVector3Array).size() * 12
+	elif t == TYPE_PACKED_VECTOR4_ARRAY:
+		n = (v as PackedVector4Array).size() * 16
+	elif t == TYPE_PACKED_COLOR_ARRAY:
+		n = (v as PackedColorArray).size() * 16
 	return n
 
 
@@ -1538,6 +1548,20 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 		var cells: PackedVector2Array = ch["cells"]
 		var ys: PackedFloat32Array = ch["ys"]
 		var kind := String(ch["kind"])
+		if kind == "fence":
+			var foot := func(x: float, z: float) -> float:
+				var near := INF
+				var y0 := 0.0
+				for q0 in cells.size():
+					var d0 := cells[q0].distance_squared_to(Vector2(x, z))
+					if d0 < near:
+						near = d0
+						y0 = ys[q0]
+				return y0
+			var laid := PostRail.lay(PostRail.line_of(cells), foot)
+			PostRail.draw(laid, craft, batch if visuals else null)
+			PostRail.solid(laid, faces)
+			continue
 		var chain: Array[Vector2i] = []
 		for w: Vector2 in cells:
 			chain.append(Vector2i(int(floor(w.x * 2.0)), int(floor(w.y * 2.0))))

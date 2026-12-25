@@ -11,6 +11,7 @@ const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+const PostRail := preload("res://world/grammar/post_rail.gd")
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 const _Shipped := preload("res://core/shipped_cache.gd")
 const CELL_M := 64.0
@@ -2462,6 +2463,21 @@ func _boundary_pieces(plan: RefCounted) -> Dictionary:
 		var type := String(run["type"])
 		type = hedge if type == "hedge" else ("dry_wall" if type == "wall" and dry else type)
 		var pts: PackedVector2Array = run["pts"]
+		if type == "fence":
+			for laid: Dictionary in fences_of(pts, field, seen):
+				for sp: Vector3 in PostRail.spots(laid):
+					counts.append(Vector2(sp.x, sp.z))
+					piece_n += 1
+				var mid := (laid["posts"] as PackedVector3Array)[0]
+				var key1 := clampi(int((mid.z + 256.0) / REGION_M), 0, 3) * 4 + clampi(int((mid.x + 256.0) / REGION_M), 0, 3)
+				if not b_batches.has(key1):
+					b_batches[key1] = Kit.Batch.new()
+					b_cols[key1] = PackedVector3Array()
+				PostRail.draw(laid, craft, b_batches[key1] if visuals else null)
+				var ff: PackedVector3Array = b_cols[key1]
+				PostRail.solid(laid, ff)
+				b_cols[key1] = ff
+			continue
 		var prev := Vector2i(1 << 20, 0)
 		var chain: Array[Vector2i] = []
 		for p: Vector2 in pts:
@@ -2511,6 +2527,33 @@ func _boundary_pieces(plan: RefCounted) -> Dictionary:
 	return {"batches": b_batches, "cols": b_cols, "counts": counts, "n": piece_n}
 
 
+## The stretches of post and rail along a run's line (PostRail.lay): it breaks at a road, at the water, on a step of the ground, at the
+## barrow's mouth and where a boundary stands already (`seen`: 0.5 m cells taken, filled as it goes).
+static func fences_of(pts: PackedVector2Array, f: VoxelTerrainField, seen: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var cur := PackedVector2Array()
+	var mine := {}
+	var ground := func(x: float, z: float) -> float: return f.height_range(x, z, 0.25, 0.25).x
+	for i in pts.size() * 2 - 1:
+		var p := pts[i / 2] if i % 2 == 0 else (pts[i / 2] + pts[i / 2 + 1]) * 0.5
+		var c := Vector2i(int(floor(p.x * 2.0)), int(floor(p.y * 2.0)))
+		var free := (not seen.has(c) or mine.has(c)) and f.road_edge_at(p.x, p.y) >= 1.2 and f.river_edge_at(p.x, p.y) >= 1.5 \
+			and Vector2(p.x + 14.0, p.y - 136.0).length() >= SitePlan.BARROW_OPEN_M
+		if free:
+			var hr := f.height_range(p.x, p.y, 0.25, 0.25)
+			free = hr.x >= f.water_level + 0.2 and hr.y - hr.x < 0.75
+		if free:
+			seen[c] = true
+			mine[c] = true
+			cur.append(p)
+		if (not free or i == pts.size() * 2 - 2) and not cur.is_empty():
+			var laid := PostRail.lay(PostRail.line_of(cur), ground)
+			if not (laid["bays"] as Array).is_empty():
+				out.append(laid)
+			cur = PackedVector2Array()
+	return out
+
+
 ## The boundary piece at `chain[k]` (cells of the 0.5 m lattice, in order along a run): [mesh arrays, quarter turn,
 ## solid height (m)], or [] where a hedge leaves a gap. Belorgard's runs and a region site's hedge (RegionSites.build,
 ## on a worker with a craft of its own) both choose their pieces here. `hsh`: the cell's hash, 0..999.
@@ -2522,16 +2565,7 @@ static func boundary_pick(p_craft: Craft, type: String, chain: Array[Vector2i], 
 			if hsh % 23 == 0:
 				return []
 			return [p_craft.boundary_piece(type, hsh % 4), 0, 0.8]
-	var c2 := chain[k]
-	var along_x := true
-	if k + 1 < chain.size():
-		along_x = chain[k + 1].x != c2.x
-	elif k > 0:
-		along_x = chain[k - 1].x != c2.x
-	var turn := k > 0 and k + 1 < chain.size() and (chain[k - 1].x != c2.x) != (chain[k + 1].x != c2.x)
-	if k % 4 == 0 or turn:
-		return [p_craft.boundary_piece("fence_post", 0), 0, 0.9]
-	return [p_craft.boundary_piece("fence_rail_x", hsh % 2), 0 if along_x else 1, 0.9]
+	return []                              # post and rail goes by its line, not by cells (PostRail)
 
 
 ## Four walls and a lid (no floor), as collision triangles.

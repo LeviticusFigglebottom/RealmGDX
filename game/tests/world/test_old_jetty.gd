@@ -9,7 +9,7 @@ extends "res://tests/world/test_out_of_the_water.gd"
 
 const JETTY := Vector2(-64.4, 31.9)
 const UNDER: Array[Vector2] = [Vector2(-62.5, 30.2), Vector2(-61.9, 29.6)]
-const BACK_M := 1.2                    # so far he must come in three seconds
+const BACK_M := 1.5                    # so far he must come in three seconds
 
 
 func _put(p: Vector2, kg: float) -> void:

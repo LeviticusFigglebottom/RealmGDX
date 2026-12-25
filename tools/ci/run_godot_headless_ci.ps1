@@ -324,6 +324,7 @@ $godotSuites = @(
     @{ Name = "test_built_waters"; Script = "res://world/water/tests/test_built_waters.gd" },
     @{ Name = "test_built_waters_weather"; Script = "res://world/water/tests/test_built_waters_weather.gd" },
     @{ Name = "test_river_fall"; Script = "res://world/water/tests/test_river_fall.gd" },
+    @{ Name = "test_post_rail"; Script = "res://world/grammar/tests/test_post_rail.gd" },
     @{ Name = "test_old_jetty"; Script = "res://tests/world/test_old_jetty.gd" },
     @{ Name = "test_w_feared_roads"; Script = "res://tests/w_travel/test_w_feared_roads.gd" },
     # Cloud WE: the open country's sky by the player's keys, F5 and F9 (REALM_REGION set in the test).
