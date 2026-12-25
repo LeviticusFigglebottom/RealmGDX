@@ -189,3 +189,4 @@
 - heartbeat 2026-12-25 15:25 UTC: running ky.test_every_script_loads og.test_own_ground q2.test_settlement_dress; 43 parts waiting
 - heartbeat 2026-12-25 15:43 UTC: running pl.5.new2; 31 parts waiting
 - heartbeat 2026-12-25 16:00 UTC: running zt.test_mouths_walked zt.test_take_seat zt.test_take_seat_e2e; 24 parts waiting
+- heartbeat 2026-12-25 16:17 UTC: running b4.test_take_seat j1.test_we_snow_seen j1.test_we_water_e2e; 23 parts waiting
