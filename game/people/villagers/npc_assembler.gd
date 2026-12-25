@@ -272,6 +272,8 @@ static func look_for(person: Dictionary, ctx: Dictionary = {}) -> NpcLook:
 		var v := String(person.get(k, person.get(String(k), ctx.get(String(k), ctx.get(k, "")))))
 		if v != "":
 			look.recipe[k] = StringName(v)
+	if int(person.get("turn", 0)) != 0:           # PlaceLooks: so many steps on in his people's wardrobe, not to be his neighbour's twin
+		look.recipe[&"turn"] = int(person["turn"])
 	return look
 
 

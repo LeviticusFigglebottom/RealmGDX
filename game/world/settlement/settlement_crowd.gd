@@ -67,6 +67,7 @@ class Town extends RefCounted:
 	var waking := false            # between _wake_begin and its last resident (_wake_some)
 	var wake_task := -1            # its street graph and doorways, on a worker
 	var wake_pieces := {}          # building id -> its record, while waking
+	var turns := PackedInt32Array()   # resident -> how far on in the wardrobe he is, not to be a neighbour's twin (PlaceLooks)
 	var agents: Array = []
 	var stood := {}                # anchor -> the points given out round it: nobody stands inside another
 	var by_key: Dictionary = {}
@@ -85,6 +86,7 @@ class Town extends RefCounted:
 class Agent extends RefCounted:
 	var town: Town = null
 	var r: Dictionary = {}
+	var nr := 0                    # his place in the settlement's list
 	var key := ""
 	var name := ""
 	var eid := 0
@@ -680,6 +682,21 @@ func _wake_lay(tw: Town, kit: Object) -> void:
 	# is this near); a building whose prefab is not known yet keeps the planner's door.
 	for dr: Dictionary in SettlementDoors.doors_of(_design, tw.rec, kit):
 		tw.doors[String(dr["id"])] = dr
+	if visuals and tw.turns.is_empty():
+		tw.turns = turns_of(tw)
+
+
+## Pure: who in the settlement is dressed how far on in his people's wardrobe (PlaceLooks), from its cast alone.
+func turns_of(tw: Town) -> PackedInt32Array:
+	var at := {}
+	for b: Dictionary in tw.rec["buildings"]:
+		at[String(b["id"])] = b["pos"]
+	var people: Array = []
+	var homes := PackedVector2Array()
+	for r: Dictionary in tw.cast["residents"]:
+		people.append([_person_of(tw.rec, r), _ctx_of(tw.rec, r)])
+		homes.append(at.get(String(r["home"]), Vector2.ZERO))
+	return PlaceLooks.turns(people, homes)
 
 
 ## The residents, from where the last call left off, for at most `budget_us` (-1: all of them, waiting for the worker).
@@ -702,6 +719,7 @@ func _wake_some(tw: Town, budget_us: int) -> bool:
 		var a := Agent.new()
 		a.town = tw
 		a.r = r
+		a.nr = ri
 		a.key = String(r["id"])
 		a.name = String(r["name"])
 		a.eid = AiData.key_id(a.key)
@@ -1209,33 +1227,47 @@ func _rig_id(a: Agent) -> String:
 	return "settlement:" + a.key
 
 
-func _wealth_of(a: Agent) -> StringName:
-	return WEALTH_LOOK[clampi(int(a.r.get("standing", a.town.rec.get("wealth", 1))), 0, 3)]
+func _wealth_of(rec: Dictionary, r: Dictionary) -> StringName:
+	return WEALTH_LOOK[clampi(int(r.get("standing", rec.get("wealth", 1))), 0, 3)]
 
 
 func _look_person(a: Agent) -> Dictionary:
-	var rec := a.town.rec
-	var role := String(a.r.get("role", "commoner"))
-	var pseed := world_seed * 7919 + (a.eid & 0xFFFFFF)
-	var strict := LookKnobs.num(_look_k(), "strict")
-	if strict < 1.0 and float((a.eid * 2654435761) & 0xFFFF) / 65536.0 >= strict:
-		# people.uniqueness_strictness under 1: this one is let look like others, one of three faces the place has.
-		pseed = world_seed * 7919 + (absi(RealmRng.hash_string(String(rec.get("id", "")))) & 0xFFFF) + (a.eid & 0x3FF) % 3
-	return {
-		named = a.key,
-		person_seed = pseed,
-		lineage_seed = (AiData.key_id(String(a.r.get("household", a.r.get("home", "")))) & 0xFFFF) + 1,
-		culture = StringName(String(rec.get("culture", "hearthfolk"))),
-		role = StringName(String(a.r.get("calling", LOOK_ROLE.get(role, role)))),
-		wealth = _wealth_of(a),
-		sex = StringName(String(a.r.get("sex", "m"))),
-		age_band = StringName(a.age),
-	}
+	var p := _person_of(a.town.rec, a.r)
+	if a.nr < a.town.turns.size():
+		p["turn"] = a.town.turns[a.nr]
+	return p
 
 
 func _look_ctx(a: Agent) -> Dictionary:
-	var rec := a.town.rec
-	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = _wealth_of(a),
+	return _ctx_of(a.town.rec, a.r)
+
+
+## Who a resident is to look at, before his neighbours are thought of (NpcAssembler.look_for's fields).
+func _person_of(rec: Dictionary, r: Dictionary) -> Dictionary:
+	var key := String(r["id"])
+	var eid := AiData.key_id(key)
+	var role := String(r.get("role", "commoner"))
+	var pseed := world_seed * 7919 + (eid & 0xFFFFFF)
+	var strict := LookKnobs.num(_look_k(), "strict")
+	var alike := strict < 1.0 and float((eid * 2654435761) & 0xFFFF) / 65536.0 >= strict
+	if alike:
+		# people.uniqueness_strictness under 1: this one is let look like others, one of three faces the place has.
+		pseed = world_seed * 7919 + (absi(RealmRng.hash_string(String(rec.get("id", "")))) & 0xFFFF) + (eid & 0x3FF) % 3
+	return {
+		named = key,
+		person_seed = pseed,
+		lineage_seed = (AiData.key_id(String(r.get("household", r.get("home", "")))) & 0xFFFF) + 1,
+		culture = StringName(String(rec.get("culture", "hearthfolk"))),
+		role = StringName(String(r.get("calling", LOOK_ROLE.get(role, role)))),
+		wealth = _wealth_of(rec, r),
+		sex = StringName(String(r.get("sex", "m"))),
+		age_band = StringName(String(r.get("age_band", "adult"))),
+		alike = alike,
+	}
+
+
+func _ctx_of(rec: Dictionary, r: Dictionary) -> Dictionary:
+	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = _wealth_of(rec, r),
 		variety = LookKnobs.num(_look_k(), "variety"), gore = "off"}
 
 
