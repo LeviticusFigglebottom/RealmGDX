@@ -798,6 +798,8 @@ class _B extends RefCounted:
 	const KEPT := 250                                  # so far behind the face that nothing is taken
 	const STOOD := 248                                 # the face itself
 	const CHIP := 4
+	const STONE := 7                                   # a stone of the wall is so wide,
+	const STONES := 8                                  # and so far behind the face one may still go
 	const REACH := 30                                  # a ledge up to here can be climbed to
 
 	## A cave's wall is no drum. Over a foot of uneven height it goes back into the rock, here a hand's breadth and there a
@@ -962,7 +964,7 @@ class _B extends RefCounted:
 			var next := PackedInt32Array()
 			for i in at:
 				var k0 := src[i]
-				if deep > most[k0] + ROUGH + 2 or (stand[k0] == 1 and far[i] > 0 and own[i] == 0):
+				if deep > most[k0] + STONES + 2 * STONE + 1 or (stand[k0] == 1 and far[i] > 0 and own[i] == 0):
 					continue
 				var x := i % w
 				var z := i / w
@@ -990,6 +992,10 @@ class _B extends RefCounted:
 		whole.resize(w * n)
 		var bare := PackedByteArray()
 		bare.resize(tall)
+		var loose := {}                                    # by stone: does it go
+		var row_part := PackedInt32Array()                 # no joint over another
+		for k in 64:
+			row_part.append(int(VoxelVolume.hash3(k, 3, seed) * 23.0))
 		var in_rock := {}                                  # by place, for the last ring: how far behind the wall's face, at each height
 		for ring in rings:
 			var now := {}
@@ -1044,6 +1050,10 @@ class _B extends RefCounted:
 				for m in mouths.size():
 					if _gap(mouths[m], x, z) <= ROUGH_KEEP:
 						low = maxi(low, mouth_top[m] + 6)
+				var in_bed := -1
+				var jx := 0
+				var jz := 0
+				var bend := int(VoxelVolume.value_noise(x / 19.0, z / 19.0, seed + 41) * 9.0 + (x + z) * 0.09)      # the beds slant
 				var run := -1                                       # one column of it: cut where the wall goes back this far
 				var inmost := 0
 				var c := x + sx * z
@@ -1054,10 +1064,33 @@ class _B extends RefCounted:
 						in_by = KEPT
 					here[h] = in_by
 					var b := int(back[row + h])
-					# The room was cut out as one outline from floor to roof: a wall that is only taken back evenly keeps its upright
-					# folds. So every stone of it is chipped by itself, buttresses too.
-					if solid_here and in_by <= ROUGH + CHIP and h >= CHIP:
-						b += _chip(x, h, z, seed, CHIP if h > REACH else 2) if h < top - 4 else 0
+					# The room was cut out as one outline, and a slanting outline is a stair of upright edges a voxel wide: whatever
+					# is taken off evenly shows them again. So whole stones go, and what is seen is the flat side of the stones
+					# behind. In reach a stone goes from its own ledge upward, the next behind it from a higher one: nothing hangs
+					# over a ledge but a finger's breadth of the next bed. Higher up the rock lies in beds of stones.
+					if solid_here and in_by > b and in_by <= b + STONES + 2 * STONE and h >= CHIP and h < top - 4:
+						var bed := (h + bend) / 4
+						if bed != in_bed:                               # a bed lies a little askew on the one below
+							in_bed = bed
+							jx = int(VoxelVolume.value_noise(x / 9.0 + bed * 5.3, z / 9.0, seed + 61) * 3.99)
+							jz = int(VoxelVolume.value_noise(x / 9.0, z / 9.0 + bed * 5.3, seed + 63) * 3.99)
+						var sz := (z + jz) / STONE
+						var stone := (x + jx + row_part[sz & 63]) / STONE + (sz << 12)
+						if h >= REACH + HEAD + 2:
+							sz = (z + row_part[(bed * 5 + 7) & 63]) / STONE
+							stone = (x + row_part[bed & 63]) / STONE + (sz << 12) + (bed + 1 << 24)
+						if not loose.has(stone):
+							var deep := in_by - b - 1
+							var own := VoxelVolume.hash3((stone & 0xfff) * 7 + 3, stone >> 12, seed + 47)
+							if deep >= STONES:
+								loose[stone] = 999
+							elif stone >= 1 << 24:
+								loose[stone] = 0 if own + deep * 0.05 < 0.8 else 999
+							else:                                       # shelves run on from stone to stone
+								var shelf := VoxelVolume.value_noise((stone & 0xfff) / 3.0, sz / 3.0, seed + 49)
+								loose[stone] = maxi(CHIP, int(3.0 + deep * 3.6 + (shelf - 0.3) * (8.0 + deep * 2.0) + (own - 0.4) * (6.0 + deep)))
+						if h >= int(loose[stone]):
+							b = in_by
 					if solid_here and in_by <= b:
 						if run < 0:
 							run = h
@@ -1087,9 +1120,15 @@ class _B extends RefCounted:
 		for m in mouths.size():
 			_rough_lintel(mouths[m], mouth_top[m] + 6, tall - 10, fy, seed, mix)
 
-	## How many voxels of the face are chipped off at one place, 0 to `most`: short slanting beds, no two alike.
+	## How many voxels of the face are chipped off at one place, 0 to `most`: the rock lies in slanting beds, each bed is parted
+	## into stones, no joint over another, and every stone has broken off at its own depth. (One soft noise took much the same off
+	## everywhere: the upright folds of the room's outline stayed, as if combed, wherever nothing else was taken.)
 	static func _chip(x: int, h: int, z: int, seed: int, most: int) -> int:
-		return int((float(most) + 0.99) * smoothstep(0.22, 0.78, VoxelVolume.value_noise((x - z) / 4.6 + h * 0.21, h / 3.4 + (x + z) * 0.13, seed + 41)))
+		var bend := VoxelVolume.value_noise(x / 19.0, z / 19.0, seed + 41) * 9.0
+		var bed := floori((h + bend + (x - z) * 0.09) / 5.0)
+		var part := VoxelVolume.hash3(bed, 3, seed) * 23.0 + VoxelVolume.value_noise((x + z) / 6.0, h / 4.0, seed + 43) * 4.0
+		var own := VoxelVolume.hash3(floori((x + part) / 7.0) * 131 + bed, floori((z + part * 0.7) / 7.0), seed + 47)
+		return int(own * (float(most) + 0.99))
 
 	## The rock over a gate, from the gate's top to the roof, is a face of the room as well: grooved like the rest.
 	func _rough_lintel(m: Rect2i, from: int, high: int, fy: int, seed: int, mix: PackedInt32Array) -> void:
