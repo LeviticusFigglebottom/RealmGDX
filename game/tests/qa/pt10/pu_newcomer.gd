@@ -1,4 +1,4 @@
-extends "res://tests/qa/pt6/pq_day.gd"
+extends "res://tests/qa/pt10/pu_base.gd"
 ## QA AUDIT_9, the lead's order of 24 December 23:04 ET, point 1: three evenings and mornings from New Journey by a player who reads
 ## what he is told and does nothing else. The guided road by goal and compass (pq_day), then on by whatever the goal line, the board,
 ## the journal, the map and the people say. Every sentence is kept; those that speak of a way out of Belorgard, of another place by
@@ -10,6 +10,17 @@ var heard := {}
 var places: Array = []           # the names of the other settlements of the country
 var hints := {}
 var asked_of := {}
+
+
+## AUDIT_10: a goal further off than 90 m is reached by the roads, as anybody would.
+func follow(stop := 1.4) -> bool:
+	var at := goal_at()
+	var h := p.v.player_actor.global_position
+	if at != Vector3.INF and p.v.world.region != null and Vector2(at.x - h.x, at.z - h.z).length() > 90.0:
+		print("[free] sets out by the road, %d m as the crow flies, for '%s'" % [Vector2(at.x - h.x, at.z - h.z).length(), p.goal()])
+		var left := await travel(at, 12.0, 600.0, func() -> void: keep("on the road"))
+		say("the road brought him %.0f m from it" % left)
+	return await super.follow(stop)
 
 
 func say(t: String) -> void:
@@ -121,6 +132,9 @@ func _run() -> void:
 	await guided()
 	say("THE GUIDED ROAD IS OVER; goal '%s', compass %s" % [p.goal(), str(goal_at())])
 	await free_days()
+	print("[free] saved at the end: %s; folder %s; at %s" % [await p.save_key(), p.j.tmp, str(p.v.player_actor.global_position)])
+	await p.idle(2.0)
+	print("[free] way stops %s" % JSON.stringify(way_stops).left(3000))
 	print("[free] ==== HINTS of anything beyond the town: %d" % hints.size())
 	for x: String in hints:
 		print("[free]   %s | %s | %s | %s" % [hints[x][0], hints[x][1], hints[x][2], x.left(300)])
@@ -247,7 +261,7 @@ func free_days() -> void:
 			continue
 		var best := {}
 		var bd := 120.0
-		for o: Dictionary in p.v._deeds_presenter().observers():
+		for o: Dictionary in folk_all():
 			var dd := p.v.player_actor.global_position.distance_to(o.pos)
 			if not talked.has("%s/%d" % [o.id, int(p.tick() / 1440)]) and dd < bd:
 				bd = dd

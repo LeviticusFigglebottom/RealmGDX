@@ -197,10 +197,21 @@ func _run() -> void:
 	var m: Vector2 = ent["mouth"]
 	var to_arch := ((ent["pos"] as Vector2) - m).normalized()
 	var from := m - to_arch * 15.0
+	if _is("road"):                            # AUDIT_10: from the nearest point of a road, by keys, as he would find it
+		var rp := Vector2.INF
+		for rid: String in vw.region.design.road_splines:
+			for q: Vector2 in vw.region.design.road_splines[rid]:
+				if rp == Vector2.INF or q.distance_to(m) < rp.distance_to(m):
+					rp = q
+		from = rp
+		out["road_to_mouth_m"] = snappedf(rp.distance_to(m), 0.1)
 	vw.teleport_player(p.v.player_actor, Vector3(from.x, vw.ground_y_at(from.x, from.y) + 0.4, from.y))
 	var t0 := Time.get_ticks_msec()
 	while vw.is_held(p.v.player_actor) and Time.get_ticks_msec() - t0 < 300000:
 		await p.frames(1)
+	if _is("road"):
+		out["words_at_road"] = p.screen_text(300)
+		out["road_left_m"] = snappedf(await p.seek(Vector3(m.x, 0.0, m.y), 2.0, 180.0), 0.1)
 	var walked := await p.go(Vector3(m.x, 0.0, m.y), 1.0, false)
 	out["to_mouth"] = walked
 	p.look_at(Vector3((ent["pos"] as Vector2).x, 0.0, (ent["pos"] as Vector2).y))

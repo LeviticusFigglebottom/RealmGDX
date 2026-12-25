@@ -885,6 +885,8 @@ func _collect_text(n: Node, out: Array) -> void:
 		return
 	if n is CanvasItem and not (n as CanvasItem).visible:
 		return
+	if n is CanvasLayer and not (n as CanvasLayer).visible:      # MQ, 25 Dec: a hidden layer is on no screen
+		return
 	if n is Label and (n as Label).text.strip_edges() != "":
 		out.append((n as Label).text.strip_edges().replace("\n", " ").left(80))
 	elif n is RichTextLabel and (n as RichTextLabel).get_parsed_text().strip_edges() != "":
