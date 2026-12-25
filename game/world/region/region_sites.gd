@@ -522,6 +522,7 @@ static func _road_point(roads: Array, p: Vector2) -> Array:
 	return out
 
 
+const SLOPE_M := 3.5                   # so much of a rise behind it is worth seeking to a mouth that wants a slope
 const MOUTHS_LIE := 3                  # the country's number from which a mouth's ground runs out into the land and its piece has its later look (3: worldgen's GROUNDED)
 
 ## A mouth's piece standing at `c`, its way in to the nearest road: {pos, rot, mouth, y, half, relief, pads, walk, cost}; {} when it
@@ -560,6 +561,9 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 		gap = maxf(float(near[1]), 0.0)
 		bed = _road_at(design, (near[0] as Vector2).x, (near[0] as Vector2).y).y
 		y = clampf(y, minf(bed - gap * TRACK_GRADE, hi), maxf(bed + gap * TRACK_GRADE, lo))      # as near the road's level as the ground lets it
+	if bool(piece.get("slope", false)):          # a rock with a hole in it looks out of a hillside, where there is one: it is no boulder on a lawn
+		var back := c - front * (half.y + 3.0)
+		cost -= clampf(design.sample_height(back.x, back.y) - design.sample_height(mouth.x, mouth.y), 0.0, SLOPE_M) * 5.0
 	y = snappedf(y, 0.25)
 	var apron := maxf(3.0, (hi - lo) * 0.75)
 	var pads := PackedFloat64Array()

@@ -893,11 +893,11 @@ class _B:
 			for x in W:
 				var u := (x - cx) / (W * 0.5)
 				var v := (z - mid) / (mid if z < mid else front + 26 - mid)
-				var t := clampf(1.0 - u * u - v * v, 0.0, 1.0)
+				var t := clampf((1.0 - pow(absf(u), 3.0) - pow(absf(v), 3.0)) * 1.7, 0.0, 1.0)      # broad above, so that the rock's back is in it
 				if t <= 0.0:
 					continue
-				var h := int(high * t * (1.6 - 0.6 * t) * (0.82 + 0.36 * nz(x, z, 22.0, 6)))
-				hcol(x, z, fall(x, z, h, 26.0), soil, top)
+				var h := int(high * t * (0.86 + 0.28 * nz(x, z, 22.0, 6)))
+				hcol(x, z, fall(x, z, h, 34.0), soil, top)
 
 	## A timbered adit cut into a hillside, an open cutting, a spoil heap, a rail and a tipped cart.
 	func adit() -> void:

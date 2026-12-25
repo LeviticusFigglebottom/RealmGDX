@@ -85,9 +85,31 @@ func _table() -> void:
 		last = m
 	_ok(absent.is_empty(), "MO1 the table has every entrance, size, tier and variant (%d ids)" % eids.size(), str(absent.slice(0, 4)) if not absent.is_empty() else "")
 	_ok(stale.is_empty(), "MO1 and is of today's pieces, whatever land and people they stand among (else run tools/bake_mouths.gd)", str(stale.slice(0, 3)) if not stale.is_empty() else "")
+	# what later journeys see (a recipe's "later") stands on the same ground: the way, the door and the cut the same, no wider than its row
+	var wider: Array[String] = []
+	var laters := 0
+	for eid: String in eids:
+		if not ((SiteDungeonEntrance.data().entrances as Dictionary)[eid] as Dictionary).has("later"):
+			continue
+		for q: Array in [["den", 1, 0], ["hold", 2, 1], ["deep_delve", 5, 2]]:
+			var g := SiteMouths.grow({entrance_piece = eid, seed = SiteMouths.seed_of(eid, q[0], q[1], q[2]), tier = q[1], family = "temperate", culture = "", size = q[0], look = 2})
+			var m2 := SiteMouths.measure(g)
+			laters += 1
+			if not _stands_on(T[SiteMouths.row_key(eid, q[0], q[1], q[2])], m2) or not (g.lost as Array).is_empty():
+				wider.append("%s %s: %s, lost %s" % [eid, q[0], JSON.stringify(m2), g.lost])
+	_ok(laters > 0 and wider.is_empty(), "MO1 %d pieces in their later look stand on the ground of their row" % laters, str(wider.slice(0, 3)) if not wider.is_empty() else "")
+	var moved := last.duplicate(true)
+	moved.half = [float(last.half[0]) + 24.0, last.half[1]]
+	_ok(not _stands_on(last, moved), "F1 planted: a later look a metre and a half wider than its row is caught")
 	var off := last.duplicate(true)
 	off.mouth = int(off.mouth) + 1
 	_ok(not _same(last, off), "F1 planted: a row one voxel out is caught")
+
+
+static func _stands_on(row: Dictionary, m: Dictionary) -> bool:
+	var near := row.duplicate()
+	near.half = m.half
+	return _same(near, m) and float(m.half[0]) <= float(row.half[0]) + 8.0 and float(m.half[1]) <= float(row.half[1]) + 8.0
 
 
 func _heads(designs: Dictionary) -> void:

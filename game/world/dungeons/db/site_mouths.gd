@@ -97,6 +97,7 @@ static func piece(spec: Dictionary, head: Dictionary, look := 1) -> Dictionary:
 		"door": Vector3(float(d[0]), float(d[1]), float(d[2])) * S,
 		"dug": Rect2(float(g[0]) * S, float(g[1]) * S, float(int(g[2]) - int(g[0])) * S, float(int(g[3]) - int(g[1])) * S) if not g.is_empty() else Rect2(),
 		"depth_m": float(row.depth) * S,
+		"slope": look >= 2 and (((SiteDungeonEntrance.data().entrances as Dictionary)[eid] as Dictionary).get("later", {}) as Dictionary).has("bank"),
 		"spec": {"entrance_piece": eid, "seed": seed_of(eid, band, tier, k), "tier": tier, "family": fam, "size": band, "culture": cul}.merged({"look": look} if look >= 2 else {})}
 
 

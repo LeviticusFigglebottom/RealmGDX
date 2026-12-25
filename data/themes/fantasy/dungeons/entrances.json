@@ -52,7 +52,7 @@
                     "materials": {"walls": "@masonry", "trim": "@accent", "roof": "stone", "floor": "cobble", "metal": "iron"}},
   "cave_mouth":    {"style": "outcrop", "mood": "plain", "w": [96, 120], "d": [90, 110], "h": [56, 72], "grow": 0.07, "descend": 12, "way_w": 26, "way_h": 46,
                     "materials": {"rock": "@rock", "rock2": "strata", "floor": "@soil", "cover": "@cover"},
-                    "later": {"bank": 0.62}},
+                    "later": {"bank": 0.85}},
   "mine_adit":     {"style": "adit", "mood": "plain", "w": [130, 150], "d": [172, 190], "h": [56, 72], "grow": 0.05, "descend": 0, "way_w": 26, "way_h": 44,
                     "materials": {"hill": "@soil", "rock": "@rock", "timber": "wood", "plank": "plank", "spoil": "rubble", "metal": "iron", "floor": "path"}},
   "ruined_stair":  {"style": "ruin_stair", "mood": "plain", "w": [96, 112], "d": [104, 118], "h": [40, 64], "grow": 0.07, "descend": 48, "way_w": 24, "way_h": 44,

@@ -34,8 +34,7 @@ func _design(sv: int, rev: int) -> RegionDesign:
 	bel.prepare(sv)
 	var d := D.new()
 	d.country_rev = rev
-	var plan: Dictionary = RegionPlanner.plan(RegionPlanInputs.build(sv, [], 0, {}, "?", rev))
-	d.setup(bel, sv, plan, true)
+	d.setup(bel, sv, D.make_plan(sv, [], 0, {}, "?", rev), true)
 	return d
 
 
