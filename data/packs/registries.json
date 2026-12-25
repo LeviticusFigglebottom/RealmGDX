@@ -3843,6 +3843,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.beast_places_life",
+   "match": "surfacing/beast_places_life.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.villages",
    "match": "surfacing/villages.json",
    "collections": []
@@ -3893,17 +3898,6 @@
      "required": [
       "say"
      ]
-    }
-   ]
-  },
-  {
-   "id": "surfacing.beast_places_life",
-   "match": "surfacing/beast_places_life.json",
-   "collections": [
-    {
-     "path": "places",
-     "kind": "map",
-     "required": []
     }
    ]
   },
