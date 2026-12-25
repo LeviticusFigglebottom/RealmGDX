@@ -894,6 +894,7 @@ $godotSuites = @(
     # Cloud U enlist: the rules of serving in a realm's host and the slot's saved service (seconds); then war for one who
     # rules nothing from New Journey: the terms, the roll, the drum, the march, the line, pay, a rank; deserting, making good.
     @{ Name = "test_service_rules"; Script = "res://tests/war/test_service_rules.gd" },
+    @{ Name = "test_war_start_own"; Script = "res://tests/war/test_war_start_own.gd" },
     @{ Name = "test_enlist_serve"; Script = "res://tests/war/test_enlist_serve.gd" },
     @{ Name = "test_enlist_field"; Script = "res://tests/war/test_enlist_field.gd" },
     @{ Name = "test_enlist_miss"; Script = "res://tests/war/test_enlist_miss.gd" },

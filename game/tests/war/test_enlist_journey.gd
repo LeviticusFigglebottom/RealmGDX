@@ -26,7 +26,7 @@ const PlayerWords := preload("res://ui/kit/player_words.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const STUCK_MAX := 12                      # tries at the inn with no hour gone by before _wait gives up
-const WAR_SEED := 7                   # the town's own realm besieges an enemy town
+const WAR_SEED := 12                  # his own realm besieges an enemy town 1.6 km off: three hours on the road, so F5 falls into the march
 const WW := preload("res://tests/war/war_worlds.gd")
 const CAP_DAYS := 40                 # how long he waits for the drum
 
@@ -507,7 +507,10 @@ func _journey_serve() -> void:
 
 
 func _journey_field() -> void:
+	WarStart.planted_any = true          # STAGED: a journey begins in his own realm's war where there is one; this one is of a town that stands aside
+	print("[SETUP] the journey begins in a town whose own realm is at peace")
 	var rid := await _war_boot("field", "FIELD", WW.field_of_others())
+	WarStart.planted_any = false
 	if rid == 0:
 		return
 	_ok("FIELD", "a foreign banner at war in reach takes him, though the town's own realm is at peace", int(_st().realm) != int(_sv()._read().here), String(_st().realm_name))
