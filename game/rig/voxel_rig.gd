@@ -314,6 +314,10 @@ func _figure_skins() -> bool:
 		_cloth = ClassDB.instantiate(&"FigureCloth")
 		_cloth.call(&"set_shape", c.measures, c.legs)
 		_cloth_on = true
+	_gown = BARE_LEGS
+	if not c.is_empty():
+		var m: PackedFloat32Array = c.measures
+		_gown = Vector3(maxf(m[7], m[9]) / S + 0.3, m[10] / S, 0.0)
 	if _fb != null:
 		_fb.call(&"set_cloth", _cloth, FigureOps.bone_index(&"panel_0a"))
 	var groups := _layer_groups()
@@ -964,11 +968,13 @@ func _sway_step(g: Array[Transform3D], moved: int, dt: float) -> void:
 ## weight, not along his back, and behind his hips, which are broader than they are deep. Worked on what the sway has just set
 ## (the library's or the script's), so it is the same with either.
 const HIPS_HALF := Vector2(7.8, 6.2)       # voxels: a gown's half breadth and half depth at its hem, in a stride
-const GOWN_AT_REST := 4.2                    # ... and no deeper than this under a cloak while he only stands or goes
 const CLOAK_CLEAR := Vector2(2.4, 3.8)     # ... how far behind the trunk's middle the cloak's lining is by itself: at the shoulders, at its hem
 const CLOAK_ROUND := 1.8                   # ... less at its edges, where it comes round him
 const KNEE_GOWN := 4.6                     # ... the gown behind a thigh
 const CALF := 2.6                          # ... a leg below it
+const BARE_LEGS := Vector3(2.6, 2.1, 0.0)
+const CALF_AT_REST := 2.1
+var _gown := BARE_LEGS                     # what he wears round his legs, while he only stands or goes: how deep behind his hips, and behind a thigh (FigureSculpt.cloth)
 const BOOT := [Vector3(-1.1, 0.5, -1.4), Vector3(1.1, 0.5, -1.4), Vector3(-1.1, -1.4, -1.4), Vector3(1.1, -1.4, -1.4), Vector3(-1.1, -1.4, 2.85), Vector3(1.1, -1.4, 2.85)]      # ... from the ankle: the back of the boot, its heel, its toe
 const BOOT_CLEAR := 0.5
 const CANTLE := Vector3(3.2, -2.2, -6.0)    # ... from a rider's hips: the upper edge of the saddle behind him
@@ -1207,7 +1213,7 @@ func _cloak_needs(inv: Transform3D, hung: Transform3D, s: Dictionary, w: float) 
 			for i in 12:
 				_round.append(Vector2.from_angle(TAU * i / 12.0))
 		var hx := hips.basis.x * (HIPS_HALF.x * S)
-		var hz := hips.basis.z * (lerpf(GOWN_AT_REST, HIPS_HALF.y, fights) * S)
+		var hz := hips.basis.z * (lerpf(_gown.x, HIPS_HALF.y, fights) * S)
 		var hem := hips.origin - hips.basis.y * (7.0 * S)
 		var half := hips.origin - hips.basis.y * (3.0 * S)
 		for v in _round:                    # round the gown, at its hem and half way up
@@ -1220,13 +1226,13 @@ func _cloak_needs(inv: Transform3D, hung: Transform3D, s: Dictionary, w: float) 
 			var hip := inv * drawn_bone(leg[0]).origin
 			var knee := inv * drawn_bone(leg[1]).origin
 			for along: float in [0.4, 0.7, 1.0]:
-				var p := hip.lerp(knee, along) - Vector3(0.0, 0.0, KNEE_GOWN * S)
+				var p := hip.lerp(knee, along) - Vector3(0.0, 0.0, lerpf(_gown.y, KNEE_GOWN, fights) * S)
 				if p.z < front:
 					at.append(p - Vector3(3.0 * S, 0.0, 0.0))
 					at.append(p)
 					at.append(p + Vector3(3.0 * S, 0.0, 0.0))
 			var foot := inv * drawn_bone(leg[2]).origin
-			var calf := Vector3(0.0, 0.0, CALF * S)
+			var calf := Vector3(0.0, 0.0, lerpf(CALF_AT_REST, CALF, fights) * S)
 			var boot: Array[Vector3] = [knee.lerp(foot, 0.5) - calf]
 			if cloak_by_ankle:
 				boot.append(foot - calf)
