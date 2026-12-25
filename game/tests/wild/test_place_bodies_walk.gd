@@ -136,6 +136,18 @@ func _to_thing(made: Dictionary, to: Vector3) -> float:
 	return left
 
 
+## Back to the spot: straight, or where something lies between (a cook fire) by the way in, backwards.
+func _back(made: Dictionary, spot: Vector3) -> float:
+	var left := await _go(spot)
+	if left <= 0.6:
+		return left
+	var ways := _hooks(made, "way")
+	ways.reverse()
+	for w: Dictionary in ways:
+		await _go(w["pos"], 0.35, 4.0)
+	return await _go(spot)
+
+
 func _one(kind: String, seed_v: int) -> void:
 	var u: Dictionary = await _stand(kind, seed_v)
 	var made: Dictionary = u["made"]
@@ -154,7 +166,7 @@ func _one(kind: String, seed_v: int) -> void:
 			bad.append("%s from the spot, stopped at %s" % [h["kind"], A.global_position.snappedf(0.1)])
 		elif absf(A.global_position.y - hp.y) > 2.0:         # it is offered within 2.2 m of his height: not from under it
 			bad.append("%s is %.1f m over or under him" % [h["kind"], hp.y - A.global_position.y])
-		elif absf(A.global_position.y - spot.y) < 1.0 and await _go(spot) > 0.6:
+		elif absf(A.global_position.y - spot.y) < 1.0 and await _back(made, spot) > 0.6:
 			bad.append("back from %s, stopped at %s" % [h["kind"], A.global_position.snappedf(0.1)])
 	_gate("PW2 " + tag, bad.is_empty(), "to each thing and back", ", ".join(bad))
 	var ins := _hooks(made, "inside")
