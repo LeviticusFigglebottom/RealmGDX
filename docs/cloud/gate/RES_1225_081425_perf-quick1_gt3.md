@@ -1,13 +1,14 @@
-# Result 1225_081425_perf-quick1_gt3 (part, 8 to come, 08:50 UTC, by GT3)
+# Result 1225_081425_perf-quick1_gt3 (part, 7 to come, 08:51 UTC, by GT3)
 - branch: claude/prod-perf-quicksave @ e233425bc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_failed_quick_load_keeps_band, test_leaving_asks, test_owned_places, test_playable_world_wiring, test_quick_save_behind_play, test_save_released_formats, test_valley_save_behind_play, test_ws5b_people_save.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_failed_quick_load_keeps_band, test_leaving_asks, test_owned_places, test_playable_world_wiring, test_quick_save_behind_play, test_valley_save_behind_play, test_ws5b_people_save.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_quick_save_behind_play, first run: no verdict.** The guard of this box stopped it for memory after 533 s, with Q3 already PASS and no FAIL row before it. This suite, test_save_behind_play and test_valley_save_behind_play each start a second game from inside, so one needs about 8 GB, not 4; GT3 had put it beside two others. It runs again with room of its own.
 
-2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | PASS | 187 | 2.9 | 2 |
 | test_save_behind_play | PASS | 1330 | 5.9 | 2 |
+| test_save_released_formats | PASS | 71 | 3.0 | 2 |
