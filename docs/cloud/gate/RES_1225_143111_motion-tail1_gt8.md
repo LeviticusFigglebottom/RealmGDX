@@ -1,4 +1,4 @@
-# Result 1225_143111_motion-tail1_gt8 (part, 3 to come, 14:42 UTC, by GT8)
+# Result 1225_143111_motion-tail1_gt8 (part, 1 to come, 14:43 UTC, by GT8)
 - branch: claude/prod-motion-tail@baa8b2b3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -21,4 +21,6 @@ SUMMARY 910/911
 ```
 
 **Taken by GT8, 14:32 UTC: test_creatures, test_horse_ride, test_ride_pose, test_every_script_loads.** What is not named here is not mine.
+
+**GT5 has claimed the same four; test_horse_ride and test_ride_pose stay with GT5, GT8 runs the other two.** test_creatures 910/911: the baked file of mammoth and mammoth_young is older than its data; this row asks for `tools/creatures/bake_creatures.gd` to be run.
 
