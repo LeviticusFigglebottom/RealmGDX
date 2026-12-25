@@ -416,6 +416,31 @@ func _run() -> void:
 	var left := near_square(tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.phase != &"indoors").map(func(a: SettlementCrowd.Agent) -> Dictionary: return {"pos": a.pos2}))
 	_ok(worst < 0.25 and turned >= 15 and left * 2 < full, "CD7 word of a siege at noon: whoever is seen walks off, nobody jumps", "longest step %.2f m in a thirtieth of a second; %d drawn; on the square %d before, %d half an hour later" % [worst, turned, full, left])
 
+	# ---- houses that grow after the town has woken: the doors are asked again, everybody is laid out anew and nobody is seen to jump
+	give(st_on(md))
+	minute = 11.0 * 60.0
+	for _i in 200:
+		_set_clock(clock, minute)
+		sc.tick(dt, eye)
+		minute += dt * clock.time_scale / 60.0
+	var rev := tw.day_rev
+	tw.unhung = 5
+	worst = 0.0
+	before = {}
+	for f2 in 300:
+		_set_clock(clock, minute)
+		sc.tick(dt, eye)
+		minute += dt * clock.time_scale / 60.0
+		var now2 := {}
+		for a: SettlementCrowd.Agent in sc._drawn:
+			if a.drawn and a.synced:
+				now2[a.key] = a.pos2
+				if before.has(a.key):
+					worst = maxf(worst, (a.pos2 as Vector2).distance_to(before[a.key]))
+		before = now2
+	_ok(tw.unhung == 0 and tw.day_rev > rev and tw.agents.all(func(a: SettlementCrowd.Agent) -> bool: return a.day_rev == tw.day_rev) and worst < 0.25,
+		"CD7 doorways that come late: the town is laid out by them, and nobody jumps", "longest step %.2f m" % worst)
+
 	# ---- CD8
 	var cost := {}
 	for turn in 8:

@@ -36,6 +36,8 @@ const SCAN_PER_FRAME := 16
 ## Lane N: residents a frame who take up their town's new day (CityDay; it is laid out for all of them on a worker, _lay_town).
 const DAYS_PER_FRAME := 8
 const SETTLE_S := 4.0
+## Every so often a living town with houses that were not grown when it woke asks for their doorways again.
+const DOORS_S := 3.0
 ## Main-thread microseconds a frame for the residents of a town that is waking (_wake_some).
 const WAKE_US := 800
 ## Street graph searches the scan may start in one frame (each is one Dijkstra over a few hundred nodes, then cached).
@@ -87,6 +89,10 @@ class Town extends RefCounted:
 	var day := {}                  # and its day as it is now: market, feast, crises ... (`day_of_town`)
 	var day_rev := 0               # counts the days laid out
 	var laid: Array = []           # that day for each resident: {by_hour, spots, roof} (_lay_town)
+	var unhung := 0                # houses whose doorway is still the planner's guess: their prefab had not grown (_hang_doors)
+	var door_task := -1
+	var door_wait := DOORS_S
+	var new_doors := {}
 	var lay_task := -1             # the worker that lays it, for `lay_rev` of `day_asked`
 	var laying: Array = []
 	var day_asked := 0
@@ -366,7 +372,7 @@ func _lay_day(a: Agent, minute: float, lived: bool) -> void:
 		a.walk = null
 		return
 	var due := a.hours[int(fposmod(minute, 1440.0) / 60.0)]
-	if String((a.spots[due] as Dictionary)["anchor"]) == String(was["anchor"]) and (a.spots[due]["pt"] as Vector2).distance_to(was["pt"]) < 0.05:
+	if String((a.spots[due] as Dictionary)["anchor"]) == String(was["anchor"]) and ((a.spots[due]["pt"] as Vector2).distance_to(was["pt"]) < 0.05 or (bool(a.spots[due]["indoors"]) and bool(was["indoors"]))):
 		a.entry = due
 		a.walk_to = due if a.walk != null else -1
 		return
@@ -419,6 +425,8 @@ func tick(dt: float, viewers: Array) -> void:
 		elif not want and (tw.live or tw.waking):
 			changed = changed or tw.live
 			_sleep(tw)
+		if tw.live and tw.unhung > 0:
+			_hang_doors(tw, dt)
 		if tw.live and _lay_due(tw):
 			_lay_look(tw)
 	if _own_rigs and _rigs != null:
@@ -861,8 +869,51 @@ func _wake_lay(tw: Town, kit: Object) -> void:
 	_build_graph(tw)
 	# SETTLEMENTS.md 16: the doorways of the grown buildings (the region's kit has grown them by the time a viewer
 	# is this near); a building whose prefab is not known yet keeps the planner's door.
+	tw.unhung = _doors(tw, kit, tw.doors)
+
+
+## Worker: the doorways as the kit has them now, into `into`; how many are the planner's guess yet (0 without a kit: they stay so).
+func _doors(tw: Town, kit: Object, into: Dictionary) -> int:
+	var guessed := 0
 	for dr: Dictionary in SettlementDoors.doors_of(_design, tw.rec, kit):
-		tw.doors[String(dr["id"])] = dr
+		into[String(dr["id"])] = dr
+		guessed += int(String(dr["source"]) != "prefab")
+	return guessed if is_instance_valid(kit) else 0
+
+
+## A town that woke while its houses were still growing had the planner's doors for good, up to two metres beside the doorway: they
+## are asked again until no more come, and its people's places laid out by them.
+func _hang_doors(tw: Town, dt: float) -> void:
+	if tw.door_task < 0:
+		tw.door_wait -= dt
+		if tw.door_wait > 0.0:
+			return
+		tw.door_wait = DOORS_S
+		tw.new_doors = {}
+		if not _threads():
+			_ask_doors(tw, _kit(), tw.new_doors)
+		else:
+			tw.door_task = WorkerThreadPool.add_task(_ask_doors.bind(tw, _kit(), tw.new_doors), false, "a town's doorways")
+			return
+	elif not WorkerThreadPool.is_task_completed(tw.door_task) or tw.lay_task >= 0:
+		return
+	else:
+		WorkerThreadPool.wait_for_task_completion(tw.door_task)
+		tw.door_task = -1
+	var left: int = int(tw.new_doors.get("", tw.unhung))
+	tw.new_doors.erase("")
+	if left >= tw.unhung:
+		return
+	tw.unhung = left
+	tw.doors = tw.new_doors
+	tw.anchors.clear()                 # the ways begin and end at the doors
+	tw.trees.clear()
+	tw.day_asked += 1
+
+
+func _ask_doors(tw: Town, kit: Object, into: Dictionary) -> void:
+	var left := _doors(tw, kit, into)
+	into[""] = left
 
 
 ## The residents, from where the last call left off, for at most `budget_us` (-1: all of them, waiting for the worker).
@@ -937,6 +988,10 @@ func _sleep(tw: Town) -> void:
 	if tw.lay_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(tw.lay_task)
 		tw.lay_task = -1
+	if tw.door_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(tw.door_task)
+		tw.door_task = -1
+	tw.unhung = 0
 	tw.laid = []
 	tw.laying = []
 	tw.lay_rev = 0                 # to be laid out again when they wake

@@ -434,22 +434,30 @@ func _look() -> Dictionary:
 	return out
 
 
-## The same place in every hour. Within a metre: a house whose prefab had not grown yet when the town woke has the planner's door for the
-## doorway (SettlementDoors), half a metre off, and after a load it has the other (seen: the inn's, 0.5 m).
+## The same place in every hour, to a hand's breadth. (It found a fault: a town that woke before its houses had grown kept the planner's
+## doors, up to 1.8 m beside the doorway, and had others after a load. SettlementCrowd._hang_doors.)
 static func _same_day(a: Array, b: Array) -> bool:
 	if a.size() != b.size():
 		return false
 	for h in a.size():
-		if a[h][0] != b[h][0] or a[h][1] != b[h][1] or (a[h][2] as Vector2).distance_to(b[h][2]) > 1.0:
+		if a[h][0] != b[h][0] or a[h][1] != b[h][1] or (a[h][2] as Vector2).distance_to(b[h][2]) > 0.1:
 			return false
 	return true
+
+
+## Until every house of the city has its true doorway and all have taken up the day.
+func _hung() -> void:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 240000 and (tw().unhung > 0 or tw().lay_task >= 0 or tw().agents.any(func(a: SettlementCrowd.Agent) -> bool: return a.day_rev != tw().day_rev)):
+		await process_frame
+	print("NOTE doorways still the planner's: %d, after %d ms" % [tw().unhung, Time.get_ticks_msec() - t0])
 
 
 func _kept() -> void:
 	await hour_to(20.0)
 	var c: Vector2 = rec["pos"]
 	await D.run_to(Vector3(c.x, 0, c.y))
-	await D.frames(300)
+	await _hung()
 	var before := _look()
 	var shops0 := TownCity.shops_of(tl, v, sid)
 	var st0 := str([tw().day, SettlementTalk.crowd_of(v).sky_asks]).left(900)
@@ -468,7 +476,7 @@ func _kept() -> void:
 			if tl != null and tw() != null and tw().live and not tw().day.is_empty():
 				break
 		await process_frame
-	await D.frames(400)
+	await _hung()
 	clear_fights()
 	var now := _look()
 	var same := now.size() == before.size() and before.keys().all(func(k: String) -> bool: return _same_day(before[k], now.get(k, [])))
