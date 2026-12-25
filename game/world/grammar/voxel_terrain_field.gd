@@ -570,7 +570,7 @@ func bend_nodes_gd() -> PackedFloat32Array:
 				hgt += (_node_hash(wx + (a2 - 2) * BL, wz + (b - 2) * BL) - 0.5) * 2.0 * ROCK_ROUGH * float(rock) / float(m)
 			out[b * BN + a2] = hgt
 	var nodes := out.duplicate()
-	out.resize(BN * BN + BC * BC)
+	out.resize(BN * BN + 2 * BC * BC)
 	var rw := BC + 2
 	var raw := PackedInt32Array()
 	raw.resize(rw * rw)
@@ -583,7 +583,9 @@ func bend_nodes_gd() -> PackedFloat32Array:
 			var near := 0
 			for o: int in [-rw - 1, -rw, -rw + 1, -1, 1, rw - 1, rw, rw + 1]:
 				near += int(raw[q + o] == 1)
-			out[BN * BN + b4 * BC + a4] = 1.0 if raw[q] == 2 or (raw[q] == 1 and near >= CRAG_KIN) else 0.0
+			var stands := raw[q] == 2 or (raw[q] == 1 and near >= CRAG_KIN)
+			out[BN * BN + b4 * BC + a4] = 1.0 if stands else 0.0
+			out[BN * BN + BC * BC + b4 * BC + a4] = 1.0 if not stands and near >= 2 else 0.0      # at a crag's rim (hang_at)
 	return out
 
 
@@ -598,6 +600,25 @@ func bend_at(cx: float, cz: float) -> float:
 	if fz == 0.0:
 		return lo
 	return lerpf(lo, bends[k + BN] if fx == 0.0 else lerpf(bends[k + BN], bends[k + BN + 1], fx), fz)
+
+
+## At a crag's rim the bend hangs down over the wall like a cloth cut in teeth, for its nodes are the mean of what lies above and
+## below. Where it falls steeper than HANG there it is DRAWN as the crag itself, in blocks of half a metre that follow it; what one
+## walks on stays the bend. The height (units) the mesh gives such a cell of the bend, or NO_HANG.
+const HANG := 1.7
+const NO_HANG := -(1 << 30)
+func hang_at(ci: int, cj: int) -> int:
+	if bends[BN * BN + BC * BC + (int(floor(float(cj) / float(BL))) + 1) * BC + int(floor(float(ci) / float(BL))) + 1] == 0.0:
+		return NO_HANG
+	var i := ci & ~1
+	var j := cj & ~1
+	var h00 := bend_at(i, j)
+	var h10 := bend_at(i + 2, j)
+	var h01 := bend_at(i, j + 2)
+	var h11 := bend_at(i + 2, j + 2)
+	var gx := (h10 + h11 - h00 - h01) * 0.25
+	var gz := (h01 + h11 - h00 - h10) * 0.25
+	return int(floor((h00 + h10 + h01 + h11) * 0.25 + 0.5)) if gx * gx + gz * gz > HANG * HANG else NO_HANG
 
 
 ## Whether cell (ci, cj) lies on the bend.

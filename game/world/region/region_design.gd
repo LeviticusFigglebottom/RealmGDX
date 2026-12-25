@@ -154,6 +154,8 @@ var _bkn := 84
 # for a pass or a gorge, which also open the scarp before the unseen wall, and 0 for a side valley, which does not.
 var _pads := PackedFloat64Array()
 var _gaps := PackedFloat64Array()
+# Whether the sides of passes and gorges are broken (`_rise`): a journey begun before ground 4 keeps the smooth ones it has walked.
+var broken_sides := true
 var _gtab := PackedFloat64Array()
 # How far in from the bounds the mountains' foot stands (m), on a FOOT_CELL_M lattice over the bounds: seeded
 # shoulders, held off the plan's roads, hamlets, sites and river (`_setup_foot`).
@@ -200,6 +202,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	bel = p_bel
 	_use_native = use_native
 	seed_val = p_seed
+	broken_sides = p_bel.land_rev >= VoxelTerrainField.SPRAY_REV
 	biome_id = p_bel.biome_id
 	plan = p_plan if not p_plan.is_empty() else make_plan(p_seed)
 	assert(not plan.has("error"), "region plan: %s" % str(plan.get("error", "")))
@@ -277,7 +280,7 @@ func _kernel_data() -> Dictionary:
 		"up_base": _up_base, "dn_base": _dn_base, "rb_start": _rb_start, "rb_items": _rb_items,
 		"sax": _sax, "saz": _saz, "sbx": _sbx, "sbz": _sbz, "shw": _shw, "sha": _sha, "shb": _shb, "skind": _skind,
 		"sb_start": _sb_start, "sb_items": _sb_items, "bk0": _bk0, "bkn": _bkn, "pads": _pads, "gaps": _gaps,
-		"gtab": _gtab, "gnt": GAP_NT, "gstep": GAP_STEP_M, "foot": _foot, "fn": _fn, "forg": _forg, "fcell": FOOT_CELL_M, "foot_max": FOOT_MAX_M, "floor": _floor,
+		"broken": broken_sides, "gtab": _gtab, "gnt": GAP_NT, "gstep": GAP_STEP_M, "foot": _foot, "fn": _fn, "forg": _forg, "fcell": FOOT_CELL_M, "foot_max": FOOT_MAX_M, "floor": _floor,
 		"lfk": _lfk, "lf_has": _lf_has, "lakes": _lakes, "falls_s": _falls_s}
 
 
@@ -2492,7 +2495,7 @@ func _rise(x: float, z: float) -> float:
 		var strength := _gtab[b0 + 3] + (_gtab[b1 + 3] - _gtab[b0 + 3]) * f
 		var lat := absf(rx * _gaps[g + 3] - rz * _gaps[g + 2] - off)
 		var amp := minf((outer - inner) * 0.5, CRAG_M)
-		var rough := _ss(CRAG_ALONG0, CRAG_ALONG1, along) * _ss(WALL_M, WALL_M + 80.0, out)
+		var rough := _ss(CRAG_ALONG0, CRAG_ALONG1, along) * _ss(WALL_M, WALL_M + 80.0, out) if broken_sides else 0.0
 		if rough > 0.0 and lat > inner and lat < outer + amp * 1.3:
 			# One smooth sheet with a ruled upper edge, a kilometre long, is no mountain's side.
 			lat += (_fb(x * 0.0115 + 3.3, z * 0.0115 - 7.1, 3, 397) - 0.5) * 2.6 * amp * rough * _ss(inner, inner + (outer - inner) * 0.3, lat)

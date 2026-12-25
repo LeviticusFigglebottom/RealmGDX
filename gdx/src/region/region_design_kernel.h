@@ -36,6 +36,7 @@ class RegionDesignKernel : public RefCounted {
 	// The gaps' tables (RegionDesign._gtab: gnt entries of 4 a gap, gstep metres apart) and the foot lattice.
 	PackedFloat64Array gtab;
 	int gnt = 1, fn = 1;
+	bool broken = true;               // RegionDesign.broken_sides
 	double gstep = 16, forg = 0, fcell = 40, foot_max = 300;
 
 protected:

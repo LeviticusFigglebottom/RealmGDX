@@ -18,7 +18,7 @@ const DESIGN_APRON := 6
 const BUMP_APRON := APRON                 # cells inside a border that are never bump-fixed: what a neighbour computes of this page
 const _Kernel := &"RegionKernel"          # the native cells and mesher (gdx/src/region); GDScript without it
 const D := preload("res://world/region/region_design.gd")
-const KERNEL_ABI := 13                    # RegionKernel::abi() of the kernel these scripts match (6: river banks)
+const KERNEL_ABI := 14                    # RegionKernel::abi() of the kernel these scripts match (6: river banks)
 const TERRACE_NEAR_M := 6.0               # terraces are cut as Belorgard cuts them this near its border,
 const TERRACE_FAR_M := 56.0               # ... and broken up in full from here on (`_cells_gd`)
 const TERRACE_WANDER := 0.11              # how far a step line's height wanders, m per cell of its step (0.25 m)
@@ -71,11 +71,16 @@ static func kernel_ok() -> bool:
 		and ClassDB.class_has_method(_Kernel, &"abi") and int(ClassDB.class_call_static(_Kernel, &"abi")) == KERNEL_ABI
 
 
+## The shore's sand and the road's verge end in tongues: ground 4. A journey begun before it keeps its page's cells to the last.
+var ragged := true
+
+
 ## The page's frame; cheap, call before anything else. `use_native`: false forces GDScript (A/B runs).
 func setup_page(design: RegionDesign, p: Vector2i, p_seed: int, use_native := true) -> void:
 	landscape = design
 	page = p
 	seed_val = p_seed
+	ragged = design.bel.land_rev >= SPRAY_REV
 	lip = PackedFloat64Array([TERRACE_NEAR_M, TERRACE_FAR_M, LIP_SCALE, LIP_SHARE, float(p_seed + 977)])
 	# The design's hamlet pads (x, z, radius, y) with their 26 m skirts: no terrace is broken up there.
 	terrace = PackedFloat64Array([TERRACE_NEAR_M, TERRACE_FAR_M, TERRACE_WANDER, TERRACE_RAMP, TERRACE_HALF])
@@ -212,7 +217,7 @@ func trim() -> void:
 	if is_instance_valid(native):
 		native.call(&"setup", {"dg": dg, "dx0": dx0, "dz0": dz0, "d_max": d_max, "x0": x0, "z0": z0, "seed": seed_val,
 			"h": d_h, "road": d_road, "bed": d_bed, "kind": d_kind, "river": d_river, "slope": d_slope, "hw": d_hw, "dir": d_dir,
-			"forest": d_forest, "water": d_water, "dry": d_dry, "rock": d_rock, "moss": d_moss, "cell_x": cell_x, "cell_z": cell_z, "terrace": terrace})
+			"forest": d_forest, "water": d_water, "dry": d_dry, "rock": d_rock, "moss": d_moss, "cell_x": cell_x, "cell_z": cell_z, "terrace": terrace, "ragged": ragged})
 
 
 func _find_bumps(only: Array = []) -> Array:
@@ -234,7 +239,7 @@ func _native_setup() -> void:
 	native.call(&"setup", {"dg": dg, "dx0": dx0, "dz0": dz0, "d_max": d_max, "x0": x0, "z0": z0, "seed": seed_val,
 		"h": d_h, "road": d_road, "bed": d_bed, "kind": d_kind, "river": d_river,
 		"slope": d_slope, "hw": d_hw, "dir": d_dir, "forest": d_forest, "water": d_water, "dry": d_dry, "rock": d_rock,
-		"moss": d_moss, "cell_x": cell_x, "cell_z": cell_z, "terrace": terrace})
+		"moss": d_moss, "cell_x": cell_x, "cell_z": cell_z, "terrace": terrace, "ragged": ragged})
 
 
 ## The APRON-deep strip of this page's own cells along `side`, as the neighbour page there needs it:
@@ -680,6 +685,10 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 		verge = road < 0.3 + 1.1 * fr + 0.5 * ff and unit < 4 and slope <= 0.95
 	var by_shore := river < 2.5 and h < wl + 0.6
 	var by_road := road < 0.9 and river > 0.5 and unit < 4 and slope <= 0.95
+	if not ragged:                        # the ruled lines of a journey begun before ground 4
+		sandy = by_shore
+		verge = by_road
+		ff = 0.0
 	if river <= 0.5 and h < wl + 0.05:
 		mat = Mat.SILT if h < wl - 1.1 else Mat.GRAVEL
 		shade = 1 + (shade >> 1)
