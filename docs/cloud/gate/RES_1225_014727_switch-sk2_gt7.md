@@ -1,5 +1,5 @@
 # RES 1225_014727_switch-sk2_gt7
-- **in work, 2 to go**, GT7, 2026-12-25 02:15 UTC. claude/pc-country-on 4f0f99885. **Taken by GT7, 02:07 UTC: test_bout_and_guard, test_first_morning, test_region_safety, test_z_first_hour.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-25 02:17 UTC. claude/pc-country-on 4f0f99885. **Taken by GT7, 02:07 UTC: test_bout_and_guard, test_first_morning, test_region_safety, test_z_first_hour.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
