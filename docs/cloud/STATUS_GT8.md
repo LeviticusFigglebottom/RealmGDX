@@ -129,3 +129,4 @@
 - heartbeat 2026-12-25 00:06 UTC: running j5.test_region_safety j5.test_yard_lessons_near j5.test_z_first_hour; 11 parts waiting
 - heartbeat 2026-12-25 00:24 UTC: running sc.test_sk_magic_saves sd.test_crime_seen sd.test_fix_companions; 11 parts waiting
 - heartbeat 2026-12-25 00:42 UTC: running sd.test_laws_journey sd.test_life_bond sd.test_life_companions; 46 parts waiting
+- heartbeat 2026-12-25 00:57 UTC: running sd.test_life_factions sd.test_life_regard sd.test_life_regard_station; 39 parts waiting
