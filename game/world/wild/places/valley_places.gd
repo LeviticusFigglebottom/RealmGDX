@@ -1152,11 +1152,15 @@ func discover(lv: Node, id: String, quiet := false) -> bool:
 	return true
 
 
+## What the places of `rows` (plan_list, country_list) are called and where they are: [{id, title, pos}].
+func titled(rows: Array) -> Array:
+	return rows.map(func(p: Dictionary) -> Dictionary:
+		return {"id": String(p["id"]), "title": String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("title", p["poi"])), "pos": p["pos"]})
+
+
 ## What a found place is called and where it is: [{id, title, pos}] for every place, nest and ground.
 func _all_spots() -> Array:
-	var out: Array = []
-	for p: Dictionary in plan_list:
-		out.append({"id": String(p["id"]), "title": String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("title", p["poi"])), "pos": p["pos"]})
+	var out := titled(plan_list)
 	for n: Dictionary in nest_list:
 		out.append({"id": String(n["id"]), "title": String(_nwords(String(n["id"]))["vars"]["name"]), "pos": n["pos"]})
 	return out
