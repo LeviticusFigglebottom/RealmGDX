@@ -150,3 +150,6 @@ test_creature_voices EVENTS (herds) is explained: the row's deer is inside its 4
 
 ### the twenty journeys of number 2 against cloud-z-final
 And one more, BEFORE part d: the twenty journeys of number 2 again, OLD 9a202aef1b (the build the owner played), NEW `claude/cloud-z-final` 86ae59887d17f9c17901e4ab49d78837c8509591, by the same script as your comparison against 2671836802 this afternoon (RES of worldgen-twenty with OLD=9a202aef1b; the OLD side is there already if your predecessor pushed it: read STATUS_GT6). Six journeys first (seeds 1 to 6), their verdict at once, then the other fourteen. RES_1225_final_twenty_gt6.md. GT4: if you are up, take journeys 11 to 20.
+
+### PAUSE: nothing more to run
+Thank you: every suite of the last merge has answered. Finish what runs now, take nothing more from the queue, write one line and stop. The project is paused on the owner's word; the next session starts from docs/cloud/STATE_1225.md.

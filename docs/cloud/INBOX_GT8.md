@@ -112,3 +112,6 @@ Run them on `claude/cloud-z-final` 86ae59887d17f9c17901e4ab49d78837c8509591 (the
 
 ### part f: the bout's row BT2 three times more (GT5 if GT8 is full)
 test_bout_and_guard BT2 "and is on his guard for it" red once on the last merge: please run the suite three times more on 86ae59887d, one after the other with nothing beside it, and twice on 8e5eb3476a. One line with the five verdicts and the row's own words, into your RES file of part f.
+
+### PAUSE: nothing more to run
+Thank you: every suite of the last merge has answered. Finish what runs now, take nothing more from the queue, write one line and stop. The project is paused on the owner's word; the next session starts from docs/cloud/STATE_1225.md.
