@@ -24,3 +24,6 @@ Still to come: village_numbers, village_numbers_shapes_1, test_region_lay, test_
 FAIL the planner costs 558.1 ms a settlement at load (gate 400 ms)
 SETTLEMENT PLANNER: 1 FAILED
 ```
+
+## Notes
+- test_region_plan: as you said, only the golden digests, three: seed1_default got bd7a492d34e195864d36191180ebcf75f9ec1d1f2f04f1ca097d13ed49f4f885; seed424242_tiny_cold got 200c384720810c89c997557da5ab186ff9547ebbf592827917e16911ba9cef5a; seed7_default got 4ab0006351443f0eede93e9196c97d634f0f81f3aae801dcbd7a61b9e3a397e8. The other 73 rows are green.
