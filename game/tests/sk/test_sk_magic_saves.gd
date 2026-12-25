@@ -77,7 +77,9 @@ func _save() -> void:
 	await J.press(self, &"quick_save")
 
 
+## In the open country a load holds him under the loading card till his ground is live, and a key pressed under it is not taken: he waits before and after.
 func _load() -> void:
+	await _set_down()
 	await J.press(self, &"quick_load")
 	await J.frames(self, 4)
 	field = SpellField.of(v)
@@ -86,6 +88,12 @@ func _load() -> void:
 	await _set_down()
 	var b := field.pack_slot(slot)
 	under.append([snappedf(float(Time.get_ticks_msec() - t0) / 1000.0, 0.1), a, b, int(_caster().stats.begun) if _caster() != null else 0])
+
+
+func _set_down() -> void:
+	var t0 := Time.get_ticks_msec()
+	while v.world.is_held(v.player_actor) and Time.get_ticks_msec() - t0 < 90000:
+		await J.frames(self, 1)
 
 
 ## A spell of `school` on one body, from two metres off, as a bolt that has reached him.
@@ -163,8 +171,10 @@ func _road() -> void:
 	var was := field.statuses(id)
 	var marks := [float(r.get("sf_bare", 0.0)), float(r.get("sf_deal", 1.0))]
 	var hero := field.pack_slot(slot)
-	var his := _caster().will
-	await _save()                                     # (`was` stays what it was before: the file holds no more than that)
+	var his := _caster().will                         # read in the very frame the save is taken in: a spell he began meanwhile was in the file and not in the count
+	was = field.statuses(id)
+	v.action_quick_save(true)                         # (by its key in MS1, MS4 and MS5)
+	await J.frames(self, 4)
 	field._st.clear()                                 # (what comes back comes from the file)
 	await _load()
 	r = _plain()
