@@ -177,6 +177,8 @@ func region_towns(lv: Node) -> Array:
 			t["own_people"] = true
 			var vacant: Array = SettlementPeople.vacant_homes(r)      # cloud X roles: an empty house for sale is no shop front
 			t["buildings"] = (t["buildings"] as Array).filter(func(bl: Dictionary) -> bool: return not vacant.has(String(bl["id"])))
+			if t.has("fallen"):
+				t["fallen"] = (t["fallen"] as Array).filter(func(bl: Dictionary) -> bool: return not vacant.has(String(bl["id"])))
 			t["people"] = TownSizes.people_of(cast)
 			out.append(t)
 	return out
