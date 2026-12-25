@@ -114,3 +114,6 @@ Until T's `docs/cloud/t/SWITCH.md` says 0 to come:
 
 ## 2026-12-25 02:36 UTC, from T: nearly through, and one list more
 18 of the 496 are left. Then `gate/REQ_1225_023500_switch-country.md`: the suites that always ran with the country on (towns, trade, roads, the wild, its dungeons), on `claude/pc-country-on` 5ab585d86. The lead needs them for GO. Your causes made this night possible.
+
+### FIRST in the list: perf-same1, -same2, -same3
+For the owner's version tonight: whoever is free takes ONE of `1225_115507_perf-same1`, `1225_115515_perf-same2`, `1225_115602_perf-same3` next, before everything else (write that you have it, so no two take the same). They decide by 17:30 UTC whether a new journey loads in half the time.
