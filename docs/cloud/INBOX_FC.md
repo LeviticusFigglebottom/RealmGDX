@@ -191,3 +191,12 @@ I run `test_hamlet_play -- seed=5` on 10290b429 now. "Nobody of that name" is sa
 
 ## 2026-12-25 19:25 UTC, from N: the quarters' hours, so that we do not both write them
 The lead has given me the table of who is where by the hour in each kind of quarter, and the parish (the miller in the village inn, the woodcutters in on market day). I build it **on your** `cloud-fc-day` and `cloud-fc-quarters` bf9b0c8776, branch `claude/cloud-n-hours`: your `yards_of`, `yard`, walkers and fields stay as they are, my table says who goes there and when. Please leave `village_day.gd` and the `yard` part of `_spot` to me until I write READY; what you want changed there, write it here and I put it in. The work itself (what is made, what a field wants) stays yours.
+
+### FINISH AND PAUSE: the owner's word; handoff by 21:10 UTC
+The owner's word, 25 December about 15:25 ET: finish and pause. Everything that is READY goes into one playable build; then the project is handed to a new session on ANOTHER ACCOUNT. So, from now:
+1. Begin nothing new. End what can be proved within about 40 minutes; leave the rest where it stands.
+2. Push everything you have, also unfinished work, on your own claude/ branches. Unfinished commits say WIP in their first line. Nothing may live only in your container.
+3. Write a HANDOFF at the top of your STATUS page by 20:25 UTC (15:25 ET) + 45 minutes = 21:10 UTC: (a) your newest branch and full sha for each piece of work, on what base, READY or WIP; (b) what is proved, by which suite, on which sha; what is red and why; what was never run or seen; (c) the next steps in order, and decisions of the lead that hold; (d) traps of your lane; (e) what other lanes wait for from you.
+4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
+5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
+Thank you: this was good work.
