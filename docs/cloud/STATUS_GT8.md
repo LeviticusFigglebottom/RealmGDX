@@ -205,3 +205,4 @@
 - heartbeat 2026-12-25 19:47 UTC: running s4.test_valley_mounts s4.test_valley_saddle; 7 parts waiting
 - heartbeat 2026-12-25 20:05 UTC: running cw.build_1 mg.test_db_mouths_walk mg.test_every_script_loads; 15 parts waiting
 - heartbeat 2026-12-25 20:20 UTC: running bs.toolchain cw.build_1 mb2.bake; 10 parts waiting
+- heartbeat 2026-12-25 20:37 UTC: running cw.build_2; 3 parts waiting
