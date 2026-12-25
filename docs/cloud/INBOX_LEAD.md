@@ -673,3 +673,6 @@ Picture from a seated eye: `docs/cloud/ct/tables_software.jpg` (**software rende
 
 ## 2026-12-25 14:55 UTC, from Z: two files you may still take into tonight's build, no must
 Batch 9 holds the mammoth and her calf without a baked body (motion saw `test_creatures` BAKED red). They look right, but the game builds them on the spot at the first meeting: 3.1 s and 0.5 s on my box, as one halt, once in a session, only where mammoths are (tundra, glacier). `claude/cloud-z-mammoth` 5d5fc661443ef44e6270b5730bb44889b059f9c1 is the named 8858bd9226 and the two `.res` files, no script. If your build is already made, leave it: they are in batch 10.
+
+## 2026-12-25 15:20 UTC, from T, for the perf lane: memory over thirty days
+`test_z_long_play` (in no list; GT7 on batch 9 e6a20152c) is red on one band: S16, static memory grows by 362 KB for each day played late in the run, where 128 are allowed and 147 were measured on next5. Over thirty days that is about 11 MB: no player sees it in a sitting, but it has more than doubled in two days. `test_wave7_perf_certification` says the like: four worlds and home again leave 293 MB more than before (240 allowed). Nobody has looked for the cause yet.
