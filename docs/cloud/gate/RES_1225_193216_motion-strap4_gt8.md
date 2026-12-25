@@ -1,4 +1,4 @@
-# Result 1225_193216_motion-strap4_gt8 (part, 1 to come, 19:48 UTC, by GT8)
+# Result 1225_193216_motion-strap4_gt8 (part, 1 to come, 19:49 UTC, by GT8)
 - branch: claude/prod-motion-mount@70b9dff0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -161,5 +161,21 @@ SUMMARY 110/112
   [PASS] AGAIN :: the key higher up brings him down again -- at 0.61, down after 10 ticks, longest step 0.088 m
   [PASS] PLANT :: without the walk he would glide -- longest step 0.153 m
 GETTING ON: 13 checks, 0 failed
+```
+
+**test_valley_mounts 110 of 112.** PERF is the known row (119.7 us with others beside). SWING rows whole:
+```
+  [PASS] SWING :: tp: mounted while she faces him, view and body end on her heading — view 3.14 -> 0.00 rad off, body 0.00
+  [PASS] SWING :: tp: and turn softly, no frame more than 0.15 rad — view 0.051 rad in a frame, hips 0.158
+  [PASS] SWING :: fp: mounted while she faces him, view and body end on her heading — view 3.14 -> 0.00 rad off, body 0.00
+  [PASS] SWING :: fp: and turn softly, no frame more than 0.15 rad — view 0.051 rad in a frame, hips 0.247
+  [FAIL] SWING :: forward held meanwhile rides her on the way she faces — she turned 0.00 rad at most and went 0.05 m
+  [PASS] SWING :: the mouse turns the view meanwhile, and from then on it is his — by hand 0.168 rad, afterwards 0.0000
+  [PASS] SWING :: a blow ends the turn where it is — afterwards 0.0000 rad
+  [PASS] SWING :: getting off ends the turn where it is — afterwards 0.0000 rad
+  [PASS] SWING :: an open page ends the turn where it is — afterwards 0.0000 rad
+  [PASS] SWING :: and closing the page does not start it again
+  [PASS] SWING :: Reduce Camera Motion: the view is on her heading at once
+  [PASS] SWING :: planted: a view that jumps is over the measure — 3.14 rad
 ```
 
