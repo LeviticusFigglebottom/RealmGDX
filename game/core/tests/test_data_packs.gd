@@ -57,6 +57,13 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(_tmp)
 	DataRoot.reset()
 	DataPacks.reset()
+	# What the open country puts on top of the folder, first: its own lands and nothing else. Then packs against the folders, as they lie.
+	RegionSwitch.play(RegionSwitch.NONE)
+	var bare := DataPacks.list_json("biomes")
+	RegionSwitch.play(RegionSwitch.NEAR)
+	var more := DataPacks.list_json("biomes").filter(func(n: String) -> bool: return not n in bare)
+	_check(more.size() == (DataRoot.country_registry().get("add", []) as Array).size() and more.size() > 0, "country.its_lands_on_top", str(more))
+	RegionSwitch.play(RegionSwitch.NONE)
 
 	_test_no_pack_identity()
 	_test_parity_with_python()
