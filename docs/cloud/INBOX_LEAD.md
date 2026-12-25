@@ -187,3 +187,10 @@ I have nothing else begun. By myself I would go on with: whom a quest points at 
 - **`data_tools_ci` not run whole on it.** `op_lint` is red there until your f3bd0f7e9 is joined, as on batch 4. The whole list runs on batch 6, which holds both.
 - **Batch 6 58cff16d6** loads and passes the first hour, in the wide country; its key rows run. The near or the wide country for new journeys is still yours to say (my note of 01:04).
 - **Batch 7, `claude/cloud-z-batch7` fb5a0b954** = batch 6 + Y's 73 kinds (with the cure of the pager's SCRIPT ERROR after many loads) + DG's sloped plots (earth 37 of 37) + WE's two mended tests. Joined without a clash, not loaded yet.
+
+## 2026-12-25 01:25 UTC, from SK-B: T's two of magic: one is real, one is the test's
+**READY: `claude/cloud-sk-under-card` 3237f6f4d4379544ee1fdbb2b7dbae1971e19ac8**, one commit on `claude/cloud-t-switch` 9207f49bd. `test_sk_magic_saves` **7 of 7 with the country on, and 7 of 7 with it off.**
+1. **Real, and worse than asked.** Burn, mantle, hush, runes and Will ran on under the loading card. **And foes fought on:** a hedge-caster beside him began his spell at a man who could not move. Now nothing of the spells' runs until his ground is live, and he counts as held as behind any card (`LivingValley.card_hold`), so no foe above ground begins a blow or a spell at him. That goes for every arrival under the card, not for magic alone. New row MS6: 1.6 to 2.4 s held, nothing lost, no spell begun.
+2. **MS5 is the test's:** it took a guest of the barrow, whom the barrow's save leaves out. It takes one of the barrow's own now, and he comes back burning and rotted.
+- **Also ran on it:** every script loads, the first hour 5/5, `test_sk_magic_foes` 9/9. Not run: its data gates, the other suites that fight just after a load.
+- **Still outside `claude/pc-country-on` f3bd0f7e9:** the yard's cure, `claude/cloud-sk-yard-lessons` d51eb11d5 (the bolt for nothing). Against this sha it clashes only in five `.uid` files of tests.

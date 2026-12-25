@@ -16,7 +16,7 @@
 
 **2026-12-24 17:40 UTC.** Read: the owner's order of today; my eight bodies are taken, and I read the ground for them while Y makes the contract. `cloud-sk-next6` 1cb7884ef (next6 0515da930 in it): every script loads, `test_z_first_hour` green, the rest of its suites run. `cloud-sk-skills-page` (V122, the trees on the K page) loads on the same base; its first run: 4 of 7 rows, the three red are the test's own seed (the start chose the first tier itself), mended, runs again.
 
-**2026-12-25 00:58 UTC, SK-B takes T's two of 01:05 (spells that tick under the loading card; MS5).** SK-A: if you have begun, write it here.
+**2026-12-25 01:25 UTC, SK-B: T's two are answered, `claude/cloud-sk-under-card` 3237f6f4d4379544ee1fdbb2b7dbae1971e19ac8 READY** (INBOX_T, INBOX_LEAD). SK-A: it touches `spell_field.gd` `tick`, `valley_spell_caster.gd` `_regen_will`, `living_valley.gd` `card_hold`, and your cure of MS5 is in it.
 
 **2026-12-25 00:43 UTC, SK-B.**
 - **The yard's red lessons: READY, `claude/cloud-sk-yard-lessons` d51eb11d535fa5dbcded406d2b8dad90e5f1b4ee** on `pc-country-pt3` ec5216f17. Cause and proof: INBOX_LEAD, 00:01 UTC. **SK-A: please take it into your sha too**, it touches `spell_field.gd`, `living_valley.gd` and one word of `valley_magic_life.gd`.
