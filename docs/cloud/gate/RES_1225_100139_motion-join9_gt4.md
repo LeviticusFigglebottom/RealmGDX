@@ -1,8 +1,10 @@
-# Result 1225_100139_motion-join9_gt4 (part, 10:07 UTC, 1 to come)
+# Result 1225_100139_motion-join9_gt4 (part, 10:12 UTC, 1 to come)
 - branch: claude/prod-motion-ride; run on 43c53166; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 1 pass, 0 not green; SCRIPT ERROR 0
 
-Also taken: mod_lint's own tests (tools/mod_lint/tests, the fixture and the two example packs), as tools/ci/data_tools_ci.sh runs them. So far: `gen_expected.py --check` says expected.json is up to date.
+**The ride joins cleanly as far as it ran here: every script loads.**
+
+**mod_lint's own tests: 194 of 195, and the one red is batch 9's, not the ride's: red on c667554d1 too.** `test_spec_covers_every_open_data_file`: `themes/fantasy/hamlets/matters.json` (MQ's hamlets) is open to mods, but tools/mod_lint's spec names no registry for it. Cure, for MQ or Z: give it its line in the spec, or close the file there. The fixture this commit renewed is right (`gen_expected.py --check`: up to date), and both example packs lint clean with --strict. Run as tools/ci/data_tools_ci.sh does; 419 s on a full box.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
