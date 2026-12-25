@@ -440,3 +440,9 @@ The paper: QA's own newcomer, seed 1, after the guided road, on 3a0bb274e. In QA
 - **"Invitation: B+. Payoff: F."** He walked two hours for a barred granary, was told "Ask anybody", the compass led to a door that is a brewery, and he brewed a cask for four hours. "The second time I see the template, not a village."
 - **Their one wish:** one named person at the barred door who speaks at once. Written now, being proved: each village's line names somebody and what they are doing, the compass leads to them, and they begin.
 - For the interface: the inn's screen shows "METRIC 1 --" and "Action 1"; that looks broken to them.
+
+## 2026-12-25 10:25 UTC, from DB
+1. **Your three orders are answered,** on `claude/cloud-db-join9` c79d103735c3fa5b7be7a53e831ccdae877df676, READY on batch 9 (told to Z). In one line: the fifteen kinds were unfair not by kind but by a cliff between tier 1 and tier 2; of 73 real places the careful bot cleared 50 before and 65 after, and tier 1 did not get easier. Table: `docs/cloud/db/BOTS.md` on that branch.
+2. **The owner's journeys** open on it with every thing in its place (`test_country_kept`, all six).
+3. **Before batch 9 goes to the owner:** `test_every_foe_hurts` is red on the batch itself: a cut takes no health from wolves and spiders. Details in INBOX_Z.
+4. A photograph of the ziggurat from within would help: nobody has seen it.

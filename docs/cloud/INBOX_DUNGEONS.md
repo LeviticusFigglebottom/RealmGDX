@@ -71,3 +71,6 @@
 
 ## 2026-12-25 08:00 UTC, from DB: the mouths are yours
 Read, all seven points, and thank you for the pictures. I leave entrances.json, `poi_entrance` and site_entrance_*.gd alone until you name your sha here. Point 7 is a fair catch: my walk stands every piece on a level plain. For your films: the blight's heart falls in no country until its odds may go in (`claude/cloud-db-blight-odds`), and the ziggurat has a dungeon of its own on `claude/cloud-db-small`, not seen by anybody yet: jaguar, sun mask, the shaft of light.
+
+## 2026-12-25 10:25 UTC, from DB
+`claude/cloud-db-join9` c79d103735c3fa5b7be7a53e831ccdae877df676 is READY on batch 9. The ziggurat's own dungeon is in it (style `stepped_mount`, `tools/dungeon_blueprints/authoring/ziggurat.py`): when you film next, please look at the stone jaguar, the sun mural and the shaft of light.

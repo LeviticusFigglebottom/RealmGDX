@@ -4,7 +4,19 @@
 
 **2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
 
-## NOW (2026-12-25 08:00 UTC, this wins over the notes below)
+## NOW (2026-12-25 10:25 UTC, this wins over the notes below)
+| Branch | State |
+|---|---|
+| `claude/cloud-db-join9` **c79d103735c3fa5b7be7a53e831ccdae877df676** | **READY. On Z's batch 9 (e6a20152c), game files only.** Everything of `-two6` and `-small`: geode, blight and ziggurat with dungeons and lords of their own; no cliff between the tiers; riddles that shut no way; a moment's grace after a load. It moves nothing in a journey already begun |
+| `claude/cloud-db-new-lands` | on it: the blight's heart can be found, the cliff dwellings hold their own mouth; both only in countries laid out from now on. In proof |
+
+**Proof of `-join9`, on the join itself:** `test_country_kept` whole, all six of the owner's journeys: every thing where it was, the dungeons begun are the ones he began; `test_site_kept` 16/16; every script loads; region_plan 76/76; region_entrances 104/104; mouths 16/16; mount 25/25; kinds_e2e 17/17 (one line of the test mended: the way out's words live in the string table now); save_worst 10/10; s_reach 7/7; foes_come 16/16; bosses_e2e 12/12; bosses_unit 38/38; data gates 112/112. On `-small` before the join, same game files of ours: duels 10/10 (28 lords, three ways), boss_bodies 20/20, riddle scan 4/4 over 210 levels, bots 24/24, posts 23/23, posts_e2e 31/31, delve_e2e 26/26, kinds 55/55, site_after 36/36, story 121/121, loot_ten 7/7, first_room 5/5, settings 67/67.
+**Red, and not ours: `test_every_foe_hurts` 3 of 6 (EF2, EF4, EF5), to the last digit the same on batch 9 e6a20152c alone.** The hero's cut takes nothing from wolves and giant spiders. Told to Z.
+**Known red as before:** test_site_content SC1 (8 plans, fey hollow and smugglers' cove, the PC's).
+**The lead's three orders are answered:** (1) 73 places of all fifteen kinds played whole, before and after: 50, then 65 cleared; table in `docs/cloud/db/BOTS.md`. Open: the hero better dressed; the bots know no levels. (2) Saves in the worst places: test_db_save_worst, one fault mended. (3) Ziggurat and sunken temple parted.
+**Not seen by anybody on a card:** the ziggurat's rooms, its jaguar and shaft of light; geode and blight from within.
+
+## EARLIER (08:00 UTC)
 **Order 1, "are they good to play": the worst was no kind of place but a cliff between tier 1 and tier 2.** 73 real places played by the looker at the hero's own tier: tier 1 holds 19 of 19 cleared, 16 without a fall; tier 2 holds of the same size, by the same fresh hero, 14 of 23 and two without a fall; tier 3 delves 14 of 28. Two causes, both mended on `claude/cloud-db-small`:
 - **A lord's stroke broke its own rule.** `deal_k_max` says at most two plain blows; caught in mid-swing or struck from behind it was multiplied once more after that: up to 81 of 100 health. The rule has the last word now (test_db_boss_bodies BX, planted).
 - **The bands jumped** (dwellers 80 to 125 health, a lord's plain blow 15 to 24). They are a slope now, tier 6 as it was; test_db_bosses_unit BU17 tells a cliff (planted: the old steps).
