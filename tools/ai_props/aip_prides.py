@@ -856,7 +856,7 @@ def one_hand_clock():
             if k % 3 == 0:
                 n = 5.8 if k in (0, 6) else 6.4
                 s.put(int(math.floor(n * math.sin(t) - 0.01)), int(math.floor(39 + n * math.cos(t) - 0.01)), z, "ink")
-        t = sg * math.radians(48)                                          # between one and two
+        t = sg * math.radians(121)                                         # about four
         for q in range(-7, 17):
             px, py = 0.5 * q * math.sin(t), 39 + 0.5 * q * math.cos(t)
             w = 1.6 if q in (9, -6) else (1.0 if q < 13 else 0.75)

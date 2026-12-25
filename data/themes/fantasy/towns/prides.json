@@ -51,7 +51,7 @@
    ],
    "thing": {
     "model": "long_plank",
-    "half": 2.9,
+    "half": 2.75,
     "title": "The plank",
     "prompt": "[@interact] Look at the plank",
     "body": "One plank, out of one tree, with the bark still on its edge. It has been here for sixty years. Nobody has ever needed a plank that long, and nobody has been allowed to cut it."
@@ -141,7 +141,7 @@
    ],
    "thing": {
     "model": "ringing_stone",
-    "half": 1.2,
+    "half": 1.56,
     "title": "The ringing stone",
     "prompt": "[@interact] Look at the hanging stone",
     "body": "A slab of dark stone hangs in a frame, with a pale spot worn into it. It came out of the quarry like that. A mallet leans beside it, and its handle is new."
@@ -226,7 +226,7 @@
    ],
    "thing": {
     "model": "link_chain",
-    "half": 0.9,
+    "half": 1.0,
     "title": "The chain",
     "prompt": "[@interact] Look at the chain",
     "body": "A chain is wound round a post, and round it again, and lies in a heap at the bottom. No two links are alike. Whoever learns the trade in {town} makes one, and it's the first thing of theirs that has to hold."
@@ -326,7 +326,7 @@
    ],
    "thing": {
     "model": "red_lines",
-    "half": 2.0,
+    "half": 1.69,
     "title": "The red lines",
     "prompt": "[@interact] Look at the red cloth",
     "body": "Long cloths hang drying, and they're all red. It's not brick red or wine red. It's the red other reds are trying to be. The ground under the tub will never be any other colour again."
@@ -412,7 +412,7 @@
    ],
    "thing": {
     "model": "hand_stone",
-    "half": 0.9,
+    "half": 0.88,
     "title": "The hand stone",
     "prompt": "[@interact] Look at the worn stone",
     "body": "A stone as high as your hip, with a hollow worn into each side, just where a hand goes. Whatever is agreed with both hands on it is agreed. They don't write much down in {town}."
@@ -494,7 +494,7 @@
    ],
    "thing": {
     "model": "smoke_rack",
-    "half": 1.4,
+    "half": 1.69,
     "title": "The smoke rack",
     "prompt": "[@interact] Look at the smoking fish",
     "body": "Split fish hang in rows over a pit that smokes and never burns. They're the colour of old violins. It smells of alder, salt and somebody's whole childhood."
@@ -582,7 +582,7 @@
    ],
    "thing": {
     "model": "long_loaf",
-    "half": 1.6,
+    "half": 1.69,
     "title": "The Long Loaf",
     "prompt": "[@interact] Look at the loaf",
     "body": "It's one loaf, and it's longer than a bed. Every house brings flour for it, the good and the bad together, and whoever comes by gets a slice. The knife lives beside it. Nobody has ever stolen the knife."
@@ -673,7 +673,7 @@
    ],
    "thing": {
     "model": "grey_wheel",
-    "half": 0.9,
+    "half": 1.5,
     "title": "The Grey Wheel",
     "prompt": "[@interact] Look at the cheese",
     "body": "A cheese stands in a cradle, and it comes up to your ribs. The rind is grey and hard as a road. Somebody has cut a wedge out of it, and in there it's as yellow as a lamp."
@@ -755,7 +755,7 @@
    ],
    "thing": {
     "model": "old_kettle",
-    "half": 0.9,
+    "half": 1.69,
     "title": "The kettle",
     "prompt": "[@interact] Look into the kettle",
     "body": "The kettle hasn't been off the fire for forty years. Whoever eats from it puts something in. There's a crust down its sides that you could tell the years by."
@@ -841,7 +841,7 @@
    ],
    "thing": {
     "model": "plum_still",
-    "half": 0.9,
+    "half": 1.38,
     "title": "The still",
     "prompt": "[@interact] Look at the still",
     "body": "It's a small copper still with a bent neck, on a hearth of bricks. It drips. Tiny cups stand on the shelf, the size of a thimble, and you soon find out why."
@@ -932,7 +932,7 @@
    ],
    "thing": {
     "model": "cracked_bell",
-    "half": 1.2,
+    "half": 1.62,
     "title": "The cracked bell",
     "prompt": "[@interact] Look at the bell",
     "body": "It hung in the temple for two hundred years, and then it was rung for a peace, and cracked. The new one is said to be better. Nobody has come to look at the new one yet."
@@ -1020,7 +1020,7 @@
    ],
    "thing": {
     "model": "names_table",
-    "half": 1.4,
+    "half": 1.62,
     "title": "The table of names",
     "prompt": "[@interact] Look at the table",
     "body": "The table is one board, as thick as a fist, and there's no smooth place on it as wide as a hand. Names, hearts, ships, a pig. Some have been cut again, deeper, by somebody else."
@@ -1106,7 +1106,7 @@
    ],
    "thing": {
     "model": "wall_shot",
-    "half": 1.4,
+    "half": 1.62,
     "title": "The stone in the wall",
     "prompt": "[@interact] Look at the ball in the wall",
     "body": "A piece of the old wall, and a stone ball as big as a calf sunk into it up to the middle. It was the last one they threw. The wall is still here. They went home."
@@ -1203,7 +1203,7 @@
    ],
    "thing": {
     "model": "one_hand_clock",
-    "half": 0.9,
+    "half": 0.88,
     "title": "The clock",
     "prompt": "[@interact] Look at the clock",
     "body": "The clock has one hand, and it has never had another. It says about four. In {town} that's thought to be as much as anybody needs to know."
@@ -1288,7 +1288,7 @@
    ],
    "thing": {
     "model": "key_saint",
-    "half": 0.9,
+    "half": 1.31,
     "title": "The saint of the keys",
     "prompt": "[@interact] Look at the saint",
     "body": "A small stone woman stands in a niche, and round her hang keys, dozens of them. Each one opened something once. People bring them when they've given up on the door."
@@ -1365,7 +1365,7 @@
    ],
    "thing": {
     "model": "boots_saint",
-    "half": 0.9,
+    "half": 1.12,
     "title": "The saint in boots",
     "prompt": "[@interact] Look at the saint's boots",
     "body": "The saint is stone and the boots are leather, and there's fresh mud on them. They're cleaned every evening. In the morning there's mud on them again. {town} has stopped asking and started being proud."
@@ -1446,7 +1446,7 @@
    ],
    "thing": {
     "model": "thief_saint",
-    "half": 0.9,
+    "half": 1.12,
     "title": "The thief",
     "prompt": "[@interact] Look at the hooded saint",
     "body": "He holds out one hand, and the other is under his cloak. The bowl in front of him is chained down. \"He stole from us for nine years,\" says the plinth, \"and in the tenth he gave it back.\""
@@ -1543,7 +1543,7 @@
    ],
    "thing": {
     "model": "split_bench",
-    "half": 1.4,
+    "half": 1.69,
     "title": "The bench",
     "prompt": "[@interact] Look at the two halves",
     "body": "It was one bench, and then it was sawn through. The left half is blue and belongs to the upper street. The right is wine-red and belongs to the lower. What it was about is known exactly, by everybody, differently."
@@ -1649,7 +1649,7 @@
    ],
    "thing": {
     "model": "moved_stone",
-    "half": 0.9,
+    "half": 1.7,
     "title": "The post",
     "prompt": "[@interact] Look at the boundary post",
     "body": "The post is in {neighbour}'s colour, and over that in {town}'s, and somebody has scraped at it. It ought to be standing out on the boundary. It's standing here. \"It was always here,\" says everyone you look at."
@@ -1756,7 +1756,7 @@
    ],
    "thing": {
     "model": "two_pots",
-    "half": 1.3,
+    "half": 1.69,
     "title": "The two pots",
     "prompt": "[@interact] Look at the two pots",
     "body": "There are two pots on two fires, with a rope on the ground between. It's the same soup. One is made with the onion and one is made without, and {town} hasn't sat down together at one table since."
@@ -1878,7 +1878,7 @@
    ],
    "thing": {
     "model": "bee_skeps",
-    "half": 1.3,
+    "half": 1.69,
     "title": "The bees",
     "prompt": "[@interact] Look at the hives",
     "body": "Five straw hives stand on a bench, and one has a black ribbon. Whoever is born, wed or buried in {town}, the bees hear it first. They left once, because nobody had told them about a war."
@@ -1969,7 +1969,7 @@
    ],
    "thing": {
     "model": "crow_board",
-    "half": 0.9,
+    "half": 1.25,
     "title": "The crow's board",
     "prompt": "[@interact] Look at the crow's board",
     "body": "A board stands on a post, and on it in a row lie a button, a nail, half a ring and a piece of green glass. The crow brought them. Somebody mended its wing once, and it's still paying.",
@@ -2060,7 +2060,7 @@
    ],
    "thing": {
     "model": "goat_steps",
-    "half": 1.3,
+    "half": 1.19,
     "title": "The goat",
     "prompt": "[@interact] Look at the goat on the steps",
     "body": "The steps were built for a preacher. He left after the first winter, and since then a goat has stood there every noon. She looks at everybody in turn. {town} says that it has never been better behaved.",
@@ -2158,7 +2158,7 @@
    ],
    "thing": {
     "model": "hog_chair",
-    "half": 1.4,
+    "half": 1.31,
     "title": "The mayor",
     "prompt": "[@interact] Look at the mayor",
     "body": "The mayor lies in fresh straw before a carved chair, and a chain of office hangs over the back. {town} couldn't agree on a man, so it elected a pig. It was meant as a joke. That was three mayors ago.",
@@ -2236,7 +2236,7 @@
    ],
    "thing": {
     "model": "dog_stone",
-    "half": 1.0,
+    "half": 1.5,
     "title": "The dog on the stone",
     "prompt": "[@interact] Look at the dog",
     "body": "A dog lies on a flat stone, and the stone is hollow where he lies. He came with a man who went out by the east road and said \"stay\". This is the fourth dog. The stone was left to him by the third.",
@@ -2320,7 +2320,7 @@
    ],
    "thing": {
     "model": "cock_post",
-    "half": 0.9,
+    "half": 1.06,
     "title": "The cock on the post",
     "prompt": "[@interact] Look at the cock",
     "body": "The cock sits high up under his own little roof. Below him is a slate with strokes on it. He doesn't crow in the morning. He crows when he likes, and {town} bets on it.",
