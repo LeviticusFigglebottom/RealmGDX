@@ -1068,7 +1068,7 @@ func _cloak_hangs(dt: float) -> void:
 				to += Vector3.ONE * maxf(0.0, _cloak_want.x - _cloak_had) / dt * CLOAK_AHEAD_S
 				to = to.min(_cloak_off + Vector3.ONE * CLOAK_RISE * dt)
 			var falls := _cloak_off.lerp(_cloak_want, 1.0 - exp(-dt / (MOUNT_FALLS_S if _mounts and not cloak_flies else CLOAK_FALLS_S)))
-			var goes := Vector3(minf(_cloak_plumb, 0.0) + opens * (CLOAK_HELD_OPENS if _strap_at.x > 0.0 else 1.0), opens, opens)
+			var goes := Vector3(minf(_cloak_plumb, 0.0) * (1.0 - opens / CLOAK_GOING.x) + opens * (CLOAK_HELD_OPENS if _strap_at.x > 0.0 else 1.0), opens, opens)
 			_cloak_off = to.max(goes if cloak_jerks else goes.min(_cloak_off + Vector3.ONE * CLOAK_RISE * dt)).max(falls)
 		else:
 			_cloak_off = _cloak_want
