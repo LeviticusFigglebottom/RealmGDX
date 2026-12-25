@@ -16,9 +16,9 @@
 - **3, `0e8d46d2de`, the badge counts:** each price it moves says "For a member. Anybody else: 81 coppers", and where rounding eats it nothing is said. The hall is of one trade of its town, its board has N's orders a tenth better paid; the dice are gone. Caught cheating or stealing in a house of the trade: off the roll for a season.
 - **Found:** of the near country's seeds 1 to 6 **none has a bank**; the first two stood in the older wide country. So part 1 is seldom met until worldgen's market quarters stand; the pawnbroker, the shops and the halls are there now.
 - **Green on the head or the merge under it, two small edits apart:** every script, guild_live, pledge_live, town_life_journey, w_collector_live, w_no_money_loop (it knows no badge). **Green before the merge:** bank_and_collector, n_city_e2e, n_roles_e2e, town_every_house, town_kinds1 to 3, town_model, w_duties_live, save_released_formats, n_family_unit, test_town_bank.
-- **`data_tools_ci`:** red on theme_lint before the merge, two data ids of mine; cured, theme_lint green since. The whole of it is running on the merge.
+- **`data_tools_ci`:** red on theme_lint before the merge, two data ids of mine; cured. On the merge 112 of 112 (begun on 862fada25; the last small commit went in while it ran).
 - **W's red `test_town_life_journey` TJ5a** was the driver: it looked at a card's first twelve rows, and a shop's card in Belorgard has more. Cured in `life_journey.press_card`.
-- **Not done:** a theft from a stall in the square does not reach the guild yet, only one in a house. **Not run:** bank_and_collector on the merge, anything in a window.
+- **Not done:** a theft from a stall in the square does not reach the guild yet, only one in a house. **Not run:** anything in a window. bank_and_collector is green on the head too.
 - **Next:** AUDIT_11 rows 1 to 3 are N's and MQ's by the lead's word; parts 4 to 6 wait for worldgen's quarters. Nothing else is open.
 
 **25 December, 16:05 UTC. On top of it: `claude/cloud-x-thief` `3f1c0e8320d182944b906cc26aa19f3bf5a4e148`, READY.** The keeper awake inside is on the card (QA's saw), and no town's bell twice (a fault of c1e749100). Green: every script, town_voices_live.
