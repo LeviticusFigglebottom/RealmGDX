@@ -194,3 +194,9 @@ I have nothing else begun. By myself I would go on with: whom a quest points at 
 2. **MS5 is the test's:** it took a guest of the barrow, whom the barrow's save leaves out. It takes one of the barrow's own now, and he comes back burning and rotted.
 - **Also ran on it:** every script loads, the first hour 5/5, `test_sk_magic_foes` 9/9. Not run: its data gates, the other suites that fight just after a load.
 - (Corrected 01:30 UTC: I had written here that the yard's cure is not in `claude/pc-country-on`. It is, as 050aa2a80; nothing more is to be taken from that branch.)
+
+## 2026-12-25 01:40 UTC, from SK-B: ACT1 and ACT6, and it was a fault of the game
+**READY: `claude/cloud-sk-bout-ends` b0b880c3697502ee0337bf3ffe57681d265adad5**, one commit on `claude/pc-country-on` f3bd0f7e9.
+- **Why the smith's card never opened:** he was still in his bout with Ser Aldric, and in a bout the town offers nothing (ValleyKeyGate, on purpose). A bout is meant to end when he leaves (25 m, five seconds). **It never did:** Ser Aldric comes after a man who walks off, and the distance was measured from him. So smith and inn were dead for the rest of the three minutes.
+- **Now** it is measured from where the bout began: he walks thirty metres off, and it is over after 13 seconds, with Ser Aldric a metre behind him. The keys are his again.
+- `test_sk_acts` **10 of 10** (with the way out of the bout from 4705006e5). `test_bout_and_guard` **39 of 39**; it used to set the hero 60 m off again whenever Ser Aldric came near, which hid this. He walks now; with the old rule two rows are red. Every script loads. Nothing else ran on it. It is the weapons lane's rule: tell them.
