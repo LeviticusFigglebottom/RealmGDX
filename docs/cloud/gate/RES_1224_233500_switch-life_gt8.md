@@ -1,13 +1,35 @@
-# Result 1224_233500_switch-life_gt8 (part, 11 to come, 00:27 UTC, by GT8)
+# Result 1224_233500_switch-life_gt8 (part, 10 to come, 00:31 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_crime_seen | PASS | 0 | 259 | 0 | 2 |
+| test_fix_companions | **FAIL** | 1 | 285 | 0 | 2 |
+| test_fix_crime | PASS | 0 | 321 | 0 | 2 |
 
 **test_crime_seen** (rc=0, 259 s)
 ```
 FIX CRIME: 9/9 passed
+```
+
+**test_fix_companions** (rc=1, 285 s)
+```
+FAIL FC8 a night at the Flagon: nobody leaves the party or the war band  [the words came: false, , slept 60 min, party ["comp_bram", "comp_hilda", "comp_maren", "comp_vespera"], band ["comp_bram", "comp_hilda", "comp_maren", "comp_vespera"]]
+FIX COMPANIONS: 10/11 passed
+(tail)
+PASS FC6 Hilda's 300: shut while the purse is short; paid by her join button, she joins  [hint='Hilda Brennick wants 300 copper up front. Your purse holds 70.' paid=300]
+PASS FC7 a good deed earns Alden and he is named; the party cap of 4 keeps him waiting  [told=Word of what you did reaches Ser Alden of Oakhaven. He would ride with you now, if you ask him. hint=Ser Alden of Oakhaven shakes their head. 'You already lead 4. There's no room for me.']
+FAIL FC8 a night at the Flagon: nobody leaves the party or the war band  [the words came: false, , slept 60 min, party ["comp_bram", "comp_hilda", "comp_maren", "comp_vespera"], band ["comp_bram", "comp_hilda", "comp_maren", "comp_vespera"]]
+PASS FC9 after a deed, talk gives each companion's own words (two differ)  [{ "comp_bram": "Bram Ironheel: \"No order made you do it. That\'s the trouble.\"", "comp_hilda": "Hilda Brennick: \"There\'s no glory in that. Only shame.\"" }]
+PASS FC10 0 orphan nodes after the valley is torn down  [delta=0]
+FIX COMPANIONS: 10/11 passed
+WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_fix_crime** (rc=0, 321 s)
+```
+FIX CRIME: 14/14 passed
 ```
 
 **Taken by GT8 on claude/pc-country-on 4d04747b: test_crime_seen, test_fix_companions, test_fix_crime, test_fix_forge, test_fix_lessons, test_groom_bound, test_laws_journey, test_life_bond, test_life_companions, test_life_factions, test_life_family_home, test_life_inheritance.** What is not named here is not mine.
