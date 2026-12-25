@@ -6,7 +6,11 @@ taken by GT6, 10:03 UTC: test_place_bodies_stand on every sixth kind (13 of 77),
 
 **test_place_bodies_stand, the 13 kinds: RED with 4 rows, none of them a mounted one.** BS9 13 of 13 and BS11 13 of 13 green; 113 rows pass in all. The four reds are BS3 (an act on foot at its own thing): fishing_weir help, waterhole help, plague_village take and lay. In each the figure stops 1.9 to 11.1 m short of the thing, so the key there says the place's own words or nothing.
 
-**On c667554d, the three kinds alone (566 s): fishing_weir help is red there too (2.3 m short, no words on the key), so that one is not motion's. waterhole help and plague_village take and lay are GREEN there.** That does not yet make them motion's: the branch played them as three of thirteen kinds, on another day of the journey, the base as three alone. The same three alone run on 43c53166 now; only that compares like with like.
+**On c667554d, the three kinds alone (566 s): fishing_weir help is red there too (2.3 m short, no words on the key), so that one is not motion's. waterhole help and plague_village take and lay are GREEN there.** That does not yet make them motion's: the branch played them as three of thirteen kinds, on another day of the journey, the base as three alone.
+
+**Like for like (the same three kinds alone, 43c53166, 564 s): the same as c667554d, row for row: 28 green and the one red, fishing_weir help, 2.3 m short on both. NONE OF THE FOUR REDS IS MOTION'S.**
+- fishing_weir help is a red of the place (or of the test's walk to it) on both commits: for Y, whose bodies they are.
+- waterhole help and plague_village take and lay are red only when they come sixth to eighth in a long game of thirteen kinds, and green when three kinds are played. The row is touched by what went before (another day, weather, cards of the earlier places); which of these, was not looked for. It asks for no motion cure.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
