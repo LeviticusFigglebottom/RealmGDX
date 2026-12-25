@@ -131,3 +131,4 @@ TEST living_den FAIL (13 checks, 2 failed)
 - test_modkit_pack_e2e: 32 of 33; M9, after the mod is turned off and the game restarted one of its six things is still there. With REALM_REGION=0 next.
 - **Put right for test_pack_refs R1 and test_modkit_pack_e2e M9: one cause, and it is the tests', not the switch's.** ValleyErrands.rows() now also returns the nine errands one person gives in talk (guild, temple, lord; valley_errands.gd:52, givers). R1 asks for exactly ['wood'], and wood is there beside them; M9 asks for an empty list once the mod is off. The mod's own errand is offered and refused as it should be.
 - test_modkit_pack_e2e needs no run with REALM_REGION=0: its cause is read above.
+- **test_living_den is not the switch's: the same two rows, the same numbers, with REALM_REGION=0.**
