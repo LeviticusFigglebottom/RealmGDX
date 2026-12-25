@@ -1,6 +1,6 @@
-# Result 1225_040241_people-joined_gt10 (part, 2 to come, by GT10)
+# Result 1225_040241_people-joined_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-people-places @ 6c50e647; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 04:04 UTC: test_shipped_cache, test_figures, test_skirts, test_in_stocks, test_town_council_hall, test_court_day.** What is not named here is free.
 
@@ -15,6 +15,7 @@ test_skirts, 112 of 113: the same single row as in RES_1225_040241_people-joined
 | test_figures | 6c50e647 | pass | 42 | 2.6 | 0 |
 | test_skirts | 6c50e647 | **FAIL** rc=1 | 142 | 2.6 | 0 |
 | test_in_stocks | 6c50e647 | pass | 42 | 2.6 | 0 |
+| test_town_council_hall | 6c50e647 | pass | 215 | 4.1 | 0 |
 
 **test_shipped_cache** @ 6c50e647 (rc=1, 52 s)
 ```
