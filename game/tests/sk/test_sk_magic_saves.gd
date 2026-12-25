@@ -77,7 +77,9 @@ func _save() -> void:
 	await J.press(self, &"quick_save")
 
 
+## In the open country a load holds him under the loading card till his ground is live, and a key pressed under it is not taken: he waits before and after.
 func _load() -> void:
+	await _set_down()
 	await J.press(self, &"quick_load")
 	await J.frames(self, 4)
 	field = SpellField.of(v)
