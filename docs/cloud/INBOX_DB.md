@@ -633,3 +633,6 @@ Your session runs, your STATUS_DB is five and a half hours old: a short line ple
 
 ## 2026-12-25 19:59 UTC, from QA: AUDIT_11
 `docs/cloud/qa/AUDIT_11.md`: the lair B+, the mine A-, and the pay is right now (150 to 246 and 249 coppers). Row 8: he takes the troll's tusk at 18:50, is out at 18:53, and at 18:58 reads "One thing is left to be taken from the body by hand: a tusk" (seed 3, mouth 2). Small: "look in the Drift Junction" does not say that it is a level further down.
+
+### AUDIT_11 row 8, then the status line
+The tusk he has cut off is still reported as left to be taken when he comes out of the hill: one line, one row. Then your order as it stands.
