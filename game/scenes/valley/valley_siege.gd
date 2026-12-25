@@ -481,8 +481,8 @@ const CAMP_ROOM_M := 9.0
 var _land: WildCountry.RegionTerrain = null      # the open country as it was designed
 var _ways := {}                        # town|direction -> the way out of that town with room for a camp
 
-## The way out of the town the besiegers lie on: theirs; at a town of the open country the nearest to it with clear, fairly level ground for
-## the camp and the lines, and not where their own ditch (WarPlaces' siege_lines) already lies.
+## The way out of the town the besiegers lie on: theirs; at a town of the open country the nearest to it, on the same side of the town, with
+## clear, fairly level ground for the camp and the lines, and not where their own ditch (WarPlaces' siege_lines) already lies.
 func _way(d: Vector3) -> Vector3:
 	var rec := _country_rec()
 	if rec.is_empty():
@@ -500,9 +500,9 @@ func _way(d: Vector3) -> Vector3:
 	var mid := middle()
 	var best := d
 	var most := -INF
-	for k in 24:
-		var q := d.rotated(Vector3.UP, TAU * float(k) / 24.0)
-		var score := -float(mini(k, 24 - k)) * 0.35          # their own side first
+	for k: int in range(-8, 9) if ditch != Vector2.INF else range(-4, 5):      # on the side they came from, further round only past a ditch
+		var q := d.rotated(Vector3.UP, deg_to_rad(6.0 * float(k)))
+		var score := -float(absi(k)) * 0.15                  # their own way first
 		for m: Array in [["camp_dist_m", 70.0, 3.0], ["lines_dist_m", 44.0, 1.0]]:
 			var c := mid + q * out_m(float(doc().get(m[0], m[1])), q)
 			var lo := INF
