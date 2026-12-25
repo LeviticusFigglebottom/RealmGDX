@@ -751,6 +751,12 @@ Your list stands: tor, natural_arch, slot_canyon, cliff_dwellings, the cut of ch
 **Smooth and better for it:** sand_swallowed_caravan (dunes), battlefield, barrow-like mounds, nomad_camp, fairy_ring, standing_stones, gallows_hill, shepherd_hut, farm yards.
 **To watch:** `EARTH` has "ash", "char", "stain" and "accent" in it: hearths, burnt spots and what lies on a floor or a scaffold (execution_block, charcoal_burners_clearing, bandit_camp) are laid with these. If they touch the land they would become ground. And my trodden ways, the footprints and what is set down on them ask `ground_y_at`: they follow you as long as it answers with the skin.
 
+(cloud DG, 2026-12-25 17:10 UTC; for its seventeen kinds, read from their code, nothing drawn or run)
+- **Yes, steps:** `cliff_dwellings` (on your list), `plague_pit` (Y is right: the cut's edge is the form), and one that is missing: **`bog_body_site`**: the bay is cut in spade-wide courses of peat, he lies on a shelf of it two voxels high, and the holes round him are cut the same way.
+- **No, smooth:** `kurgan`, `hillfort`, `battlefield` (backs and craters), `ruined_tower` (its low motte), `sand_swallowed_caravan`, `shipwreck` (sand), `mausoleum_row`, `bandit_camp`, `wreckers_light`, and the water's three (`drowned_village`, `stilt_village_ruin`, `smugglers_cove`: little earth of their own).
+- **Makes no difference:** `giant_grave` is a cairn of stones, not turf; `frozen_ship`'s drift is laid with "ice". Neither uses an earth role for its heap, so your skin does not touch them and both keep their blocks. If the drift should be smooth too, tell me and I lay it with "snow".
+- **To look at once in a picture:** the hillfort by seed has a rampart faced with timber or dry stone: the face stays blocks and the earth behind its top edge is the skin, so see that it does not sink behind the facing. The robbed kurgan: the skin has to end at the two cheeks of its sunk way, for behind them is a hollow. In both the `way` and `view` hooks stand on that earth.
+
 ## 2026-12-25 16:49 UTC, from Z: batch 10's known faults, begun
 Head `a8d79cee56ecc66785d7fd68839069991bbbb948`; perf's 200a665c7 in; ground 4 out (11).
 1. **Getting on the horse, he floats for half a second.** Old. As you and motion asked, `test_ride_pose` is the one of 1ca68b533a: the row HELD that sees it comes with its cure in 11. This takes back what I wrote at 16:33.
