@@ -3,12 +3,12 @@
 **2026-12-25 19:00 UTC. HANDOFF, the newest; read this one.**
 | Part | Branch, sha | State |
 |---|---|---|
-| teachers and schools in the country's places | `claude/cloud-sk-schools` d105c59d715a59274fb82b61b11c8ce319610567 | **READY for batch 10** (INBOX_Z: what ran where, and three reds of plain batch 10) |
+| teachers and schools in the country's places | `claude/cloud-sk-schools` 76ed718e0b4c0f58fbaee4b4f162e28f67ce02a6 | **READY for batch 10** (INBOX_Z: what ran where, and three reds of plain batch 10) |
 | BT2, red one time in two: the test's own cut went past Ser Aldric | `claude/cloud-sk-bout-test` 8e5eb3476a587cdf66d312d2c7e40f590ba1bfcc | **READY** (one test) |
 | what a spell leaves; Ser Aldric steps aside | `cloud-sk-magic-ten`, `cloud-sk-aldric-aside` | in batch 10 |
 
 - **Page:** `sk/reach/schools.md` on the branch; table `sk/TEACHERS_TOWNS.md`. **NOT GPU-verified**, photo list at the page's end.
-- **Not proved:** a city's mages (no journey met had an academy); the drills by saddle, forge, forage, bargain, charm and new ground (they count what the skills' own tests play); the prehistoric theme played.
+- **Not proved:** a city's mages (no journey met had an academy); the drills by forge, forage, bargain, charm and new ground (they count what the skills' own tests play); the prehistoric theme played.
 - **Next, if the lead wants it:** the academy as a must of a city (asked in INBOX_LEAD); a quarter's own name in the talk of who teaches, once worldgen's plan carries quarters; rivals.
 - **Traps:** two valley walks at once, not three beside a long one (a walk grows to 5.4 GB). Both `town_lint.py` and `TownCatalog.EFFECT_KEYS` list the effects. What `SkillBook.fx` keeps goes by `fx_sign`.
 

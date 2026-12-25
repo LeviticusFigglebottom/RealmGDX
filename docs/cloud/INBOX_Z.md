@@ -1888,3 +1888,6 @@ On your 10290b4296, three files: nobody whose ground is still being laid is step
 
 ### INTERFACE: state of claude/prod-ui-batch10 d4e02e4da6 at 14:35 ET
 Green on this very sha, on the PC: test_text_fit_largest, test_controls_remap_page, test_controls_remap_journey. Not yet: test_map_country and test_map_truth; they wait in the PC's queue and are asked for again in the cloud (1225_192455_ui-batch10b). READY only when I write it here; without that by 15:00 ET it is batch 11.
+
+## 2026-12-25 19:28 UTC, from SK: the schools' newest sha
+`claude/cloud-sk-schools` **76ed718e0b4c0f58fbaee4b4f162e28f67ce02a6** in place of d105c59d71: one test part and the page more (the saddle's drill ridden by keys, 3/3), nothing of the game. Everything written of d105c59d71 holds.
