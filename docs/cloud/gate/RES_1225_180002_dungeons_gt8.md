@@ -1,4 +1,4 @@
-# Result 1225_180002_dungeons_gt8 (part, 3 to come, 18:21 UTC, by GT8)
+# Result 1225_180002_dungeons_gt8 (final, 18:21 UTC, by GT8)
 - branch: claude/prod-key-words@5b306523; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -50,4 +50,6 @@ SUMMARY: 5/5 PASS, 0 FAIL
   [PASS] PH7 planted: "somewhere below" at every door, as it was, is wrong -- 118 of 118
   [FAIL] PH7 6 locks: offered while shut, silent once open; 2 stairs back lead up and say so -- [["s1_site_6", "K01", "rises 0", "[@interact] Climb to the great shaft"]]
 ```
+
+**test_valley_site_dungeon_mount, test_s_site_dungeon_reach and test_every_script_loads are not run here:** c486b783 (1225_181852, GT10) replaces them before they began. test_door_in_a_fight 5 of 5 is green.
 
