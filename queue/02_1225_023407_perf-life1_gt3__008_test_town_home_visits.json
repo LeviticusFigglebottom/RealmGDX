@@ -1,0 +1,1 @@
+{"req": "1225_023407_perf-life1_gt3", "name": "test_town_home_visits", "wt": "/home/user/w/plife", "cmd": "exec $G --headless --path game --script res://world/townlife/tests/test_town_home_visits.gd", "guard": 2700, "mem": 3.3}

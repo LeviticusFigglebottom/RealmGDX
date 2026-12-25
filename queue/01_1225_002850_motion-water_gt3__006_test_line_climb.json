@@ -1,1 +1,0 @@
-{"req": "1225_002850_motion-water_gt3", "name": "test_line_climb", "wt": "/home/user/w/mwat", "cmd": "exec $G --headless --path game --script res://actors/player/tests/test_line_climb.gd", "guard": 2700, "mem": 0.7}

@@ -263,5 +263,21 @@
  "1225_023500_switch-country_gt3": {
   "branch": "claude/pc-country-on",
   "commit": "5ab585d86"
+ },
+ "1225_023109_weapons_gt3": {
+  "branch": "claude/prod-weapons-near",
+  "commit": "ba217282c"
+ },
+ "1225_023407_perf-life1_gt3": {
+  "branch": "claude/prod-perf-life",
+  "commit": "ffdf4763c"
+ },
+ "1225_023705_weapons_gt3": {
+  "branch": "claude/prod-weapons-near",
+  "commit": "7534330be"
+ },
+ "1225_023946_look_gt3": {
+  "branch": "claude/look-walls",
+  "commit": "d69b0b8fd"
  }
 }
