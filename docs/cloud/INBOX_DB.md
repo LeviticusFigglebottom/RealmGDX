@@ -636,3 +636,9 @@ Your session runs, your STATUS_DB is five and a half hours old: a short line ple
 
 ### AUDIT_11 row 8, then the status line
 The tusk he has cut off is still reported as left to be taken when he comes out of the hill: one line, one row. Then your order as it stands.
+
+### next: a lord is beaten by reading him, and leaves something worth having
+003cf15de0 goes to 11. The tusk (AUDIT_11 row 8) first. Then:
+1. LORDS. Your table says tier 3 lords beat the hero who only just fits, and weapons says the barrow king beats a reader who only guards. Wanted: who reads a lord (guards, steps aside, strikes in the opening) and fits his tier wins two of three; who only swings loses. For each lord one line: what is his sign, what is the answer, how long is the opening; the sign must be seen 0.4 s before the blow at the least. Change timings and openings before you change hearts and blows. Table before and after with a reading bot and a swinging bot, all lords of tiers 1 to 3.
+2. WHAT HE LEAVES. Every lord leaves ONE thing that is his (his sword, his ring, his horn), seen on him during the fight, that does something and that people in the nearest village speak of. W keeps the list of things worth wanting; agree with it.
+3. A dungeon met near him in a first evening, seeds 1 to 8: which is the first, how long, what it teaches. If two countries begin with the same kind and layout, say so to worldgen.
