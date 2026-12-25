@@ -4,6 +4,8 @@
 
 **Taken by GT10, 16:03 UTC, whole.**
 
+**Two red rows in test_take_seat, neither among those asked for:** TS8, a save on the bench writes (0.030426, -0.002722, -0.755325); TS6, hemmed in: stands at (0.126, -0.002, -0.350), came from (0.3, -0.003, -1.6). TS1, TS11 and TS13 are green, every row below. **test_take_seat_e2e: green.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_take_seat | 1ca68b53 | **FAIL** rc=1 | 150 | 3.2 | 0 |
