@@ -4,6 +4,8 @@
 
 **Taken by GT10, 19:37 UTC, whole.**
 
+**test_ride_pose: the one MOUNT row red still: the left hand is 0.364 m off at 0.38 of the way (0.294 at 0.82 on a9ca0dd7).** The trace lines stand below. STRAP, HELD and DISMOUNT are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_ride_pose (MOUNT_TRACE_1) | 70b9dff0 | **FAIL** rc=1 | 50 | 3.3 | 0 |
