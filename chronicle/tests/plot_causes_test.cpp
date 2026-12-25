@@ -1,13 +1,13 @@
 // Plots with a cause (SIM_CONTRACT 20.22; politics.model=living): in one vast realm a lord plots for a wrong done to his own house.
 //   PC1 sixty worlds of The Old Empire: on the day New Journey opens a plot stands against the ruler of the newcomer's town and still
-//       does two weeks later (WarWorlds.plotted) in 7 to 16 of them (before: 3)
+//       does two weeks later (WarWorlds.plotted) in 7 to 16 of them (before: 3), four at least begun for a wrong
 //   PC2 every plot begun for a wrong names it: its first cause is the event that did the wrong, to the leader or his house, by the ruler
 //       of that day; three kinds of wrong at least are met with
 //   PC3 the levy: a greedy ruler of a poor land is held to it by his governors, once in three years each; one who asks what is borne by none
 //   PC4 a succession: the elder child set aside holds it against the new ruler, the younger and duller one does not; the save keeps it
 //   PC5 where no realm is vast (free_cities, daggerfall_classic) and under politics.model=auto nobody has such a wrong
 //   PC6 the same world on 1 thread and on 8, and across a save while a plot begun for a wrong stands
-//   --plant: every lord forgets his own wrongs at each month's end; PC1 must fail.
+//   --plant: every lord forgets his own wrongs every midnight; PC1 must fail.
 #include "chronicle.h"
 #include "world.h"
 #include "knobs.h"
@@ -51,13 +51,13 @@ static void forget(World& w) {
         for (size_t i = p.facts.size(); i-- > 0;) if (own_wrong(w, p.facts[i])) p.facts.erase(p.facts.begin() + (long)i);
     });
 }
-struct Found { bool lasts = false, plot = false; int members = 0, wrongs = 0, bad = 0; std::string line; std::set<int> kinds; };
+struct Found { bool lasts = false, plot = false, wronged = false; int members = 0, wrongs = 0, bad = 0; std::string line; std::set<int> kinds; };
 static Found newcomer(u64 seed, bool plant) {
     Found r;
     Chronicle ch(nullptr, 1u << 30);
     if (!make(ch, "old_empire", seed)) return r;
     const World& w = ch.world();
-    if (plant) for (Tick t = TICKS_PER_MONTH; t < 100 * TICKS_PER_YEAR; t += TICKS_PER_MONTH) { ch.run_until(t, nullptr); forget(ch.world_mut()); }
+    if (plant) for (Tick t = TICKS_PER_DAY; t < 100 * TICKS_PER_YEAR; t += TICKS_PER_DAY) { ch.run_until(t, nullptr); forget(ch.world_mut()); }
     ch.run_until(100 * TICKS_PER_YEAR, nullptr);
     const EntityId town = largest(w);
     ch.run_until(kOpening, nullptr);
@@ -72,6 +72,7 @@ static Found newcomer(u64 seed, bool plant) {
         const Situation& s = w.situation(plot);
         w.each_faction_living(realm, [&](const Person& q) { r.members += (q.flags & PF_ALIVE) && q.plot == plot; });
         const Event& e = w.event(s.event);
+        r.wronged = e.kind == EK_PLOT_FORMED && e.payload[0] > 0;
         whose = std::string(e.kind == EK_PLOT_FORMED ? grudge_token((u8)e.payload[0]) : "disputed seat") + ", sworn " + std::to_string(r.members) + ", " + std::to_string((w.tick - s.created) / TICKS_PER_MONTH) + " months old";
     }
     ch.run_until(w.tick + 14 * TICKS_PER_DAY, nullptr);
@@ -105,14 +106,14 @@ int main(int argc, char** argv) {
         for (int t = 0; t < std::clamp(j ? std::atoi(j) : 2, 1, 8); ++t)
             pool.emplace_back([&] { for (int i; (i = next++) < worlds;) f[(size_t)i] = newcomer((u64)i + 1, plant); });
         for (auto& t : pool) t.join();
-        int lasts = 0, wrongs = 0, bad = 0; std::set<int> kinds; std::string seeds;
+        int lasts = 0, wronged = 0, wrongs = 0, bad = 0; std::set<int> kinds; std::string seeds;
         for (int i = 0; i < worlds; ++i) {
             const Found& r = f[(size_t)i];
             if (survey) std::printf("  seed %2d %s\n", i + 1, r.line.c_str());
-            if (r.lasts) { ++lasts; seeds += " " + std::to_string(i + 1); }
+            if (r.lasts) { ++lasts; wronged += r.wronged; seeds += " " + std::to_string(i + 1); }
             wrongs += r.wrongs; bad += r.bad; kinds.insert(r.kinds.begin(), r.kinds.end());
         }
-        check(lasts >= 7 && lasts <= 16, "PC1 a lasting plot against a newcomer's ruler in " + std::to_string(lasts) + " of " + std::to_string(worlds) + " worlds of The Old Empire:" + seeds);
+        check(lasts >= 7 && lasts <= 16 && wronged >= 4, "PC1 a lasting plot against a newcomer's ruler in " + std::to_string(lasts) + " of " + std::to_string(worlds) + " worlds of The Old Empire, " + std::to_string(wronged) + " of them begun for a wrong:" + seeds);
         if (plant) { std::printf(g_fail ? "plot_causes: FAILED\n" : "plot_causes: ok\n"); return g_fail ? 1 : 0; }
         std::string names; for (int k : kinds) names += std::string(" ") + grudge_token((u8)k);
         check(wrongs > 0 && bad == 0 && kinds.size() >= 3, "PC2 " + std::to_string(wrongs) + " plots in these histories begun for a wrong, " + std::to_string(bad) + " without its event; kinds:" + names);
