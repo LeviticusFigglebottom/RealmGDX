@@ -2,6 +2,8 @@
 - branch: claude/pc-country-on @ f3bd0f7e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **1 pass, 0 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
+Taken by GT6, 25 December 01:33 UTC. First, unasked, f3bd0f7e with REALM_REGION=0: **the plants are not the switch's doing**, the same e49e11a9e773e9be/11126 and 958a15b216946b3b/6196 as with the country on. So a commit moved them. 800d2654b, 980789b18, ec723966e and 6f49b6927 follow.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_biome_flora (digest_only_country_off) | f3bd0f7e | pass | 54 | 3.7 | 0 |
