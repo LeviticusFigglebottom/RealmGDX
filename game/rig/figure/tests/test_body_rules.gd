@@ -129,7 +129,7 @@ func _colours(who: String, f: FigureSculpt) -> void:
 
 ## Browner than the face, for hands are out in the weather, but the same person's.
 static func hand_like_face(k: float) -> bool:
-	return k > 0.78 and k < 0.9
+	return k > 0.76 and k < 0.84                                 # half way to white gloves (0.89) and to brown ones (0.73)
 
 
 static func middle(a: Array) -> float:

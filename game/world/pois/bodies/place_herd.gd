@@ -49,7 +49,7 @@ func take_over(old: RefCounted) -> void:
 			(b["rec"] as Dictionary)[k] = (was["rec"] as Dictionary)[k]
 
 
-## Twice a second: `hour` of the day, `at_once`: nobody saw where they were.
+## Twice a second: `hour` of the day, `at_once`: nobody saw where they were. `did`: the acts done there -> how long ago.
 func tend(hour: float, at_once: bool, hooks: Callable, did: Dictionary) -> void:
 	at_once = at_once or not _started
 	_started = true
@@ -59,7 +59,7 @@ func tend(hour: float, at_once: bool, hooks: Callable, did: Dictionary) -> void:
 		if o.is_empty():
 			continue
 		var hs: Array = o["hours"]
-		var out := PoiBodyStand.hour_in(hour, float(hs[0]), float(hs[1])) and not bool(did.get(String(o.get("shut", "")), false))
+		var out := PoiBodyStand.hour_in(hour, float(hs[0]), float(hs[1])) and not did.has(String(o.get("shut", "-")))
 		if o.has("by"):
 			if out == bool(b["out"]) and not at_once:
 				continue
