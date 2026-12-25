@@ -156,6 +156,8 @@ var _bkn := 84
 # for a pass or a gorge, which also open the scarp before the unseen wall, and 0 for a side valley, which does not.
 var _pads := PackedFloat64Array()
 var _gaps := PackedFloat64Array()
+# Whether the sides of passes and gorges are broken (`_rise`): a journey begun before ground 4 keeps the smooth ones it has walked.
+var broken_sides := true
 var _gtab := PackedFloat64Array()
 # How far in from the bounds the mountains' foot stands (m), on a FOOT_CELL_M lattice over the bounds: seeded
 # shoulders, held off the plan's roads, hamlets, sites and river (`_setup_foot`).
@@ -196,8 +198,8 @@ var home_land := ""                    # the land Belorgard's basin wears in thi
 
 
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.
-static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, home_land := "?", country_rev := RegionSwitch.NEW_JOURNEYS) -> Dictionary:
-	var inputs := RegionPlanInputs.build(seed_v, settlements, focus_id, overrides, home_land, country_rev)
+static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, home_land := "?", country_rev := RegionSwitch.NEW_JOURNEYS, home_rev := VoxelTerrainField.NEWEST_REV) -> Dictionary:
+	var inputs := RegionPlanInputs.build(seed_v, settlements, focus_id, overrides, home_land, country_rev, home_rev)
 	var out: Dictionary = PlanShelf.plan(inputs) if RegionSwitch.wide(country_rev) else RegionPlanner.plan(inputs)      # a wide one takes seconds: kept on disk
 	if not RegionSwitch.first(country_rev):
 		for site: Dictionary in out.get("sites", []):         # said once, when the country is laid out, and kept with it: a place laid before never changes its ground
@@ -212,8 +214,9 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	bel = p_bel
 	_use_native = use_native
 	seed_val = p_seed
+	broken_sides = p_bel.land_rev >= VoxelTerrainField.SPRAY_REV
 	biome_id = p_bel.biome_id
-	plan = p_plan if not p_plan.is_empty() else make_plan(p_seed)
+	plan = p_plan if not p_plan.is_empty() else make_plan(p_seed, [], 0, {}, "?", country_rev, p_bel.land_rev)
 	assert(not plan.has("error"), "region plan: %s" % str(plan.get("error", "")))
 	assert(int(plan["version"]) == RegionPlan.VERSION)
 	home_land = String(plan["basin"]["biome"])
@@ -295,7 +298,7 @@ func _kernel_data() -> Dictionary:
 		"up_base": _up_base, "dn_base": _dn_base, "rb_start": _rb_start, "rb_items": _rb_items,
 		"sax": _sax, "saz": _saz, "sbx": _sbx, "sbz": _sbz, "shw": _shw, "sha": _sha, "shb": _shb, "skind": _skind,
 		"sb_start": _sb_start, "sb_items": _sb_items, "bk0": _bk0, "bkn": _bkn, "pads": _pads, "gaps": _gaps,
-		"gtab": _gtab, "gnt": GAP_NT, "gstep": GAP_STEP_M, "foot": _foot, "fn": _fn, "forg": _forg, "fcell": FOOT_CELL_M, "foot_max": FOOT_MAX_M, "floor": _floor,
+		"broken": broken_sides, "gtab": _gtab, "gnt": GAP_NT, "gstep": GAP_STEP_M, "foot": _foot, "fn": _fn, "forg": _forg, "fcell": FOOT_CELL_M, "foot_max": FOOT_MAX_M, "floor": _floor,
 		"lfk": _lfk, "lf_has": _lf_has, "lakes": _lakes, "falls_s": _falls_s}
 
 
@@ -808,8 +811,9 @@ func river_fall(x: float, z: float, w: float) -> float:
 			y = minf(y, top - _falls_s[k + 1])
 		elif s < lip + 1.0:                    # it comes to the lip at the height the falls pour from
 			y += (top - ((_up_base + lip - _s_in) if lip >= _s_mid else (_dn_base + lip - _s_out))) * (1.0 - _ss(0.0, 1.0, s - lip))
+	var own := y                               # what the cells were cut by: by the border the drawn river may lie further off them than elsewhere
 	y = lerpf(_up_base if s >= _s_mid else _dn_base, y, _ss(0.0, REACH_JOIN_M, -inside))      # Belorgard's level all along its border
-	if absf(y - w) > 0.2:
+	if absf(y - w) > 0.2 and (absf(own - w) > 0.2 or bel.land_rev < VoxelTerrainField.SPRAY_REV):      # (a journey of an older ground keeps its river)
 		return w
 	return lerpf(y, w, _ss(5.0, 11.0, o[O_EDGE]))       # beside the river its level is a lake's, or nobody's
 
@@ -2470,7 +2474,7 @@ func _pool_centre(cx: float, cz: float) -> PackedFloat64Array:
 ## Has the ground at a point changed since the country had shape `v`? Every change of shape says here where; one that says nothing
 ## may be anywhere. ValleyWorld.settled asks when a journey is opened that was saved on an older shape.
 func moved_since(_x: float, _z: float, v: int) -> bool:
-	return v < VERSION
+	return v < VERSION and broken_sides
 
 
 ## How far the ground has climbed toward the mountains. The climb starts along a line that wanders some 50 m either
@@ -2516,7 +2520,7 @@ func _rise(x: float, z: float) -> float:
 		var strength := _gtab[b0 + 3] + (_gtab[b1 + 3] - _gtab[b0 + 3]) * f
 		var lat := absf(rx * _gaps[g + 3] - rz * _gaps[g + 2] - off)
 		var amp := minf((outer - inner) * 0.5, CRAG_M)
-		var rough := _ss(CRAG_ALONG0, CRAG_ALONG1, along) * _ss(WALL_M, WALL_M + 80.0, out)
+		var rough := _ss(CRAG_ALONG0, CRAG_ALONG1, along) * _ss(WALL_M, WALL_M + 80.0, out) if broken_sides else 0.0
 		if rough > 0.0 and lat > inner and lat < outer + amp * 1.3:
 			# One smooth sheet with a ruled upper edge, a kilometre long, is no mountain's side.
 			lat += (_fb(x * 0.0115 + 3.3, z * 0.0115 - 7.1, 3, 397) - 0.5) * 2.6 * amp * rough * _ss(inner, inner + (outer - inner) * 0.3, lat)
@@ -2764,7 +2768,9 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			var worn: Variant = session.get("home_land")
 			var begun: Variant = session.get("country_rev")
 			var rev := int(begun) if begun is int else RegionSwitch.NEW_JOURNEYS
-			var make := func() -> Dictionary: return make_plan(seed_v, rows, settlement_id, over, String(worn) if worn is String else "?", rev)
+			var ground: Variant = session.get("home_land_rev")
+			var home_rev := int(ground) if ground is int else VoxelTerrainField.NEWEST_REV
+			var make := func() -> Dictionary: return make_plan(seed_v, rows, settlement_id, over, String(worn) if worn is String else "?", rev, home_rev)
 			var p: Dictionary = lay.plan(RegionLay.key_of(seed_v, settlement_id), make) if lay != null else make.call()
 			if not p.has("error"):
 				if RegionSwitch.first(rev):                    # what lies behind its mouths is drawn as it was then (SiteDungeonRoster.rows_of)

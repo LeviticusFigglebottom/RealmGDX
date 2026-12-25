@@ -93,6 +93,45 @@ float look_snow(vec3 wp) {
 	return look_snow_on(wp, 0.0);
 }
 
+// Rock that lies in no beds (granite, gneiss, old hard stone): it stands in pillars from two to five metres wide that lean a little and
+// break at no common height, neighbours nearly of one stone, dark where a joint has opened, with hair cracks. In courses of half a metre,
+// the same from end to end, a cliff was a garden wall. Read by eighths of a metre: its lines are broken as the blocks are. What is finer
+// than a pixel (`px` metres) is left out.
+vec3 lk_mass(int s, vec3 p, int cnt, float px) {
+	float y = floor(p.y * 8.0 + 0.002) / 8.0;
+	float run = floor((p.x + p.z) * 8.0 + 0.002) / 8.0 + y * 0.10 + (lk_n(vec2(y * 0.9, (p.x + p.z) * 0.04)) - 0.5) * 0.55
+		+ (lk_n(vec2(y * 2.6, (p.x + p.z) * 0.3 + 9.0)) - 0.5) * 0.3;
+	float u = run / 3.4 + (lk_n(vec2(run * 0.13, 41.0)) - 0.5) * 1.8;
+	float n = floor(u);
+	float fu = u - n;
+	float high = 3.2 + 8.5 * lk_h(vec2(n, 3.0)) * lk_h(vec2(n, 8.0));
+	float v = y / high + lk_h(vec2(n, 5.0)) * 9.0 + (lk_n(vec2(run * 0.8, n * 3.3)) - 0.5) * 0.30 + (fu - 0.5) * (lk_h(vec2(n, 12.0)) - 0.5) * 0.5;
+	float m = floor(v);
+	float stone = lk_n(vec2(n * 0.31 + 3.0, (m + 0.5) * high * 0.09 - 9.0)) * 0.86 + lk_h(vec2(n, m)) * 0.14;
+	float pick = clamp((stone * 1.3 - 0.15) * float(cnt), 0.0, float(cnt) - 1.001);
+	int a = int(pick);
+	vec3 col = mix(lk_pal(s, 132 + a).rgb, lk_pal(s, 132 + min(a + 1, cnt - 1)).rgb, smoothstep(0.2, 0.8, fract(pick)));
+	vec3 mean = vec3(0.0);
+	for (int k = 0; k < cnt; k++) {
+		mean += lk_pal(s, 132 + k).rgb;
+	}
+	col = mix(col, mean / float(cnt), 0.35) * (0.90 + 0.20 * lk_h(vec2(n * 2.0 + 1.0, m + 60.0)));
+	float side = n + step(0.5, fu);
+	float open = smoothstep(0.30, 0.75, lk_n(vec2(side * 7.1, y * 0.17)));      // a joint opens and closes on its way up
+	float joint = (1.0 - smoothstep(0.04, 0.10 + 0.20 * open, min(fu, 1.0 - fu) * 3.4)) * open;
+	float ledge = (1.0 - smoothstep(0.10, 0.22, (v - m) * high)) * smoothstep(0.35, 0.6, lk_n(vec2(run * 0.5, m * 3.7 + n)));
+	float close = 1.0 - smoothstep(0.10, 0.35, px);
+	float hair = (1.0 - smoothstep(0.012, 0.03, abs(lk_n(vec2(run * 0.9 + 4.0, y * 0.35)) - 0.5))) * smoothstep(0.5, 0.7, lk_n(vec2(run, y) * 0.2 + vec2(0.0, 30.0)));
+	col *= 1.0 - min(0.45 * max(joint, ledge * 0.75) * (1.0 - 0.6 * smoothstep(0.2, 0.8, px)) + 0.22 * hair * close, 0.5);
+	return col * (1.0 + 0.22 * (lk_n(vec2(run * 1.1, y * 0.12)) - 0.5) + 0.12 * (lk_n(vec2(run * 3.0, y * 2.2)) - 0.5) * close);
+}
+
+// Whether the rock at xz lies in beds (look data `strata.mode` layers).
+bool look_layered(vec2 xz) {
+	int s = look_home_only ? look_home_row : int(lk_texel(ivec2(floor((xz - look_rect.xy) / look_rect.z))).r * 255.0 + 0.5);
+	return s >= 0 && lk_pal(s, 146).a > 0.5;
+}
+
 // The colour of the rock's bed at p: beds dip, bend, swell and pinch out, and no run of eight comes twice in the same order.
 vec3 lk_bed(int s, vec3 p, float band, int cnt, bool layers) {
 	vec4 bd = lk_pal(s, 152);
@@ -146,7 +185,7 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, float trod
 	if (face == 1) {
 		vec4 pa = lk_pal(s, 146);
 		int cnt = max(int(pb.z + 0.5), 1);
-		vec3 bed = lk_bed(s, wp, pa.z, cnt, pa.w > 0.5);
+		vec3 bed = pa.w > 0.5 ? lk_bed(s, wp, pa.z, cnt, true) : lk_mass(s, wp, cnt, px);
 		if (pb.w > 0.5) {
 			// A steep face holds no cover, but its ledges do: broken rows of snow a block high, the more the deeper the winter.
 			float deep = smoothstep(0.3, 1.0, lk_snow_much(s, wp.y, 0.0));
@@ -259,6 +298,9 @@ vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, float px, flo
 	// The baked corner shade as a factor of the plain colour. Under MSAA a far terrace seen edge-on is shaded past its own
 	// edge, where the interpolated colour runs off to black, blue or white: held to what the mesher can bake.
 	vec3 shade_k = clamp(base / max(ref, vec3(0.0001)), vec3(face == 0 ? 0.35 : 0.2), vec3(face == 0 ? 1.15 : 2.2));
+	if (face == 1) {
+		shade_k = vec3(0.94);      // the baked courses lie at the same heights in every land: the rock here has beds or pillars of its own
+	}
 	base = shade_k * ref;
 	float home_much = 0.0;
 	vec3 home_snow = vec3(0.0);

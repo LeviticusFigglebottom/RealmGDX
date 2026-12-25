@@ -439,6 +439,10 @@ static func _faces(f: VoxelTerrainField, tops: PackedFloat32Array, k: int, side:
 			for q in 4:
 				gh = maxi(gh, f.cell_h((li + d.x) * 2 + (q & 1), (lj + d.y) * 2 + (q >> 1)))
 			nw = float(gh) * 0.25
+			if y_at.is_valid():                  # over a bar in a riffle the sheet's own edge counts, not its cell's middle
+				var e0 := at + Vector2i(maxi(d.x, 0), maxi(d.y, 0))
+				if nw >= maxf(float(y_at.call(e0.x, e0.y, w)), float(y_at.call(e0.x + absi(d.y), e0.y + absi(d.x), w))) - eps * 0.95:
+					continue
 		if nw >= w - (eps * 0.95 if eps > 0.01 else 0.001):
 			continue
 		var p: Array

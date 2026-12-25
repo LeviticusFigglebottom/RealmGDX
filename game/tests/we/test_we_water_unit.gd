@@ -49,6 +49,22 @@ class Bank extends HorseTerrain:
 		return true
 
 
+## A ford a hand deep with one deep furrow in it, narrower than the distance between her two looks (x 0.42 to 0.78), dry land on either side.
+class Furrow extends HorseTerrain:
+	func ground_y(x: float, _z: float) -> float:
+		return 0.1 if absf(x) >= 6.0 else (-1.8 if x > 0.42 and x < 0.78 else -0.3)
+	func water_y(p: Vector3) -> float:
+		return 0.0 if absf(p.x) < 6.0 else -INF
+	func current(_p: Vector3) -> Vector3:
+		return Vector3.ZERO
+	func swims(_p: Vector3) -> StringName:
+		return &"flood"
+	func on_road(_x: float, _z: float) -> bool:
+		return false
+	func inside(_x: float, _z: float) -> bool:
+		return true
+
+
 ## The metres she may come to from `from`, inside `box`, by her own answer (as mounts/tests/test_horse_river.gd asks it).
 func _reach(hb: HorseBody, from: Array[Vector2i], box: Rect2, fresh: bool) -> Dictionary:
 	var seen := {}
@@ -104,7 +120,6 @@ func _horse(rg: RegionPager, page: Rect2) -> void:
 		bank.flood = WeatherActs.river_word(r) == &"flood"
 		var at := 0
 		var over := 0
-		var slipped := 0
 		var caught: Array[String] = []
 		for i in range(2, d._rx.size() - 2):
 			var mid := Vector2(d._rx[i], d._rz[i])
@@ -123,18 +138,22 @@ func _horse(rg: RegionPager, page: Rect2) -> void:
 			var seen := _reach(hb, land, box, true)
 			var got := seen.keys().any(func(c: Vector2i) -> bool: return _side_of(d, Vector2(c)) < 0.0 and _deep(hb, c) < 0.05)
 			over += 1 if got else 0
-			if bank.flood:                                  # as it was: she never asked about the cell between her two looks
-				HorseBody.water_between = false
-				hb._wet_at = Vector2.INF
-				slipped += 1 if _reach(hb, land, box, true).keys().any(func(c: Vector2i) -> bool: return _side_of(d, Vector2(c)) < 0.0 and _deep(hb, c) < 0.05) else 0
-				HorseBody.water_between = true
 			hb._wet_at = mid
 			var out := _reach(hb, [Vector2i(mid)], box, false)
 			if not out.keys().any(func(c: Vector2i) -> bool: return absf((Vector2(c) - mid).dot(side)) > 10.0 and _deep(hb, c) < 0.05):
 				caught.append(str(mid.round()))
 		if bank.flood:
 			_ok("H", at > 3 and over == 0 and caught.is_empty(), "river at %.1f: no way in for her at %d of %d places; from the middle she comes out everywhere (caught at %s)" % [r, at - over, at, caught])
-			_ok("H", slipped > 0, "(fault) with a cell before her that she never asked about she slipped through at %d" % slipped)
+			# The deep cell between her two looks (it was at (119, -747) on this seed, and an even river may have none): one is dug for her.
+			hb.terrain = Furrow.new()
+			var ford: Array = []
+			for asks: bool in [true, false]:
+				HorseBody.water_between = asks
+				hb._wet_at = Vector2.INF
+				ford.append(_reach(hb, [Vector2i(-9, 0)], Rect2(-12.0, -6.0, 24.0, 12.0), true).keys().any(func(c: Vector2i) -> bool: return c.x > 6))
+			HorseBody.water_between = true
+			hb.terrain = bank
+			_ok("H", not ford[0] and ford[1], "a furrow in a flooded ford, narrower than her stride, stops her (over: %s); (fault) with a cell before her that she never asked about she slips through: %s" % ford)
 		else:
 			_ok("H", at > 3 and over * 10 >= at * 8 and caught.is_empty(), "river at %.1f: she comes over within 24 m of %d of %d places; from the middle she comes out everywhere (caught at %s)" % [r, over, at, caught])
 	HorseBody.scramble = false

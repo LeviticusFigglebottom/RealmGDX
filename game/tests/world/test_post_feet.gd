@@ -75,7 +75,11 @@ func _run() -> void:
 		land.prepare(1, &"temperate_meadow", false, rev)
 		var at := {}
 		for st: Dictionary in land.site_plan.sites:
-			at[String(st["kind"])] = Vector3((st["pos"] as Vector2).x, float(st["y"]), (st["pos"] as Vector2).y) if st.has("y") else Vector3.ZERO
+			at[String(st.get("type", ""))] = Vector3((st["pos"] as Vector2).x, float(st.get("y", NAN)), (st["pos"] as Vector2).y)
+		if not (at.has("jetty") and at.has("stone_bridge")) or is_nan(at["jetty"].y + at["stone_bridge"].y):
+			_ok("F1", false, "ground %d: no jetty or no bridge at a height of its own: %s" % [rev, at.keys()])
+			quit(1)
+			return
 		var r := hung(posts, at["jetty"], land.voxel_field)
 		_ok("F1", int(r[0]) > 20 and int(r[1]) == 0, "ground %d: of %d posts under the jetty %d hang; the shallowest foot is %.2f m in the ground" % [rev, r[0], r[1], r[2]])
 		var b := hung(piers, at["stone_bridge"], land.voxel_field)

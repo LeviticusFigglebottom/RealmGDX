@@ -51,6 +51,7 @@ enum { K_WIND_X, K_WIND_Z, K_ROAD0, K_ROAD1, K_RIV0, K_RIV1, K_POOL_DEPTH, K_POO
 
 void RegionDesignKernel::setup(const Dictionary &p) {
 	seed = p["seed"];
+	broken = (bool)p.get("broken", true);
 	half = p["half"]; skirt = p["skirt"]; depth = p["depth"];
 	el = p["el"]; en = p["en"]; ecell = p["ecell"]; eorg = p["eorg"];
 	bio = p["bio"]; bn = p["bn"]; bcell = p["bcell"]; borg = p["borg"]; bk = p["bk"]; bparam = p["bparam"];
@@ -293,7 +294,7 @@ double RegionDesignKernel::rise(double x, double z) const {
 		double lat = std::fabs(rx_ * G[g + 3] - rz_ * G[g + 2] - off);
 		double amp = (outer - inner) * 0.5;
 		if (amp > CRAG_M) amp = CRAG_M;
-		double rough = ss(CRAG_ALONG0, CRAG_ALONG1, along) * ss(WALL_M, WALL_M + 80.0, out);
+		double rough = broken ? ss(CRAG_ALONG0, CRAG_ALONG1, along) * ss(WALL_M, WALL_M + 80.0, out) : 0.0;
 		if (rough > 0.0 && lat > inner && lat < outer + amp * 1.3) {
 			// One smooth sheet with a ruled upper edge, a kilometre long, is no mountain's side.
 			lat += (fb(x * 0.0115 + 3.3, z * 0.0115 - 7.1, 3, 397) - 0.5) * 2.6 * amp * rough * ss(inner, inner + (outer - inner) * 0.3, lat);

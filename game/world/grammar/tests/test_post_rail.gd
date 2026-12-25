@@ -224,6 +224,17 @@ func _run() -> void:
 	_ok("B", runs > 1 and _good(s) and off < 0.5, "%d runs by the trails: %s; at most %.2f m beside the run" % [runs, _told(s), off])
 	_ok("B", int(s.get("alone", 0)) * 50 <= int(s["posts"]) and int(s.get("buried", 0)) + int(s.get("high", 0)) <= int(s["bays"]) / 50, "hardly a post alone, hardly a rail in the ground or a sheep's height over it")
 	_ok("D", idle.is_empty() and float(s["m"]) > 0.0 and whole_m > float(s["m"]), "rails by the trails only before a drop, end to end: %.0f m; (fault) with every run railed %.0f m; for nothing: %s" % [s["m"], whole_m, ", ".join(idle)])
+	var tips: Array[Vector3] = []
+	for run2: Dictionary in bel.site_plan.get(&"runs"):
+		if String(run2["type"]) == "fence":
+			for laid2: Dictionary in VoxelOverworld.fences_of(run2["pts"], f, {}):
+				var sp2 := PostRail.spots(laid2)
+				tips.append_array([sp2[0], sp2[-1]])
+	var gaps: Array[String] = []
+	for a in range(1, tips.size() - 1, 2):
+		if tips[a].distance_to(tips[a + 1]) < 2.4 and f.road_edge_at((tips[a].x + tips[a + 1].x) * 0.5, (tips[a].z + tips[a + 1].z) * 0.5) >= 1.2:
+			gaps.append("%.1f m at (%.0f, %.0f)" % [tips[a].distance_to(tips[a + 1]), tips[a].x, tips[a].z])
+	_ok("D", gaps.is_empty() and tips.size() > 2, "no rail ends a step before the next begins where no way goes through: %d rails; %s" % [tips.size() / 2, ", ".join(gaps)])
 	_ok("F", old.y * 2 > old.x, "(fault) as a stair %d of the %d pieces by the trails were posts; %s" % [old.y, old.x, ", ".join(told)])
 	_ok("G", crossing == 0, "%d rails across a road; the nearest lies %.2f m from its edge" % [crossing, close])
 	var hit := false

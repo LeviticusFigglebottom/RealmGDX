@@ -2685,8 +2685,8 @@ func _orthostat(p: Pen, x: int, z: int, hw: int, hd: int, h: int, k: int) -> voi
 ## The fishing jetty: a plank walk from the east bank (+X) to a broad head over the pond, on oak piles, with mooring
 ## posts, a lantern, a net rack and a skiff tied alongside. The origin is the deck top.
 func _jetty(sd: int) -> Dictionary:
-	var p := Pen.new(pal, 208, 104, 120, sd)
-	p.gy = 56
+	var p := Pen.new(pal, 208, 108, 120, sd)
+	p.gy = 60                           # so deep the posts go under the boards: a quarter of a metre and more into the deepest bed (test_post_feet)
 	for part: Array in [[-100, -44, -17, 43], [-16, -14, 100, 13]]:
 		var x0 := int(part[0])
 		var z0 := int(part[1])
@@ -2700,7 +2700,7 @@ func _jetty(sd: int) -> Dictionary:
 		var px := int(pile[0])
 		var pz := int(pile[1])
 		var top := 10 if (absi(px) + absi(pz)) % 3 == 0 else -1
-		p.fill(p.one(&"oak", px), px, -56, pz, px + 2, top, pz + 2)
+		p.fill(p.one(&"oak", px), px, -p.gy, pz, px + 2, top, pz + 2)
 		if top > 0:
 			p.fill(p.one(&"rope", 0), px - 1, 5, pz - 1, px + 3, 6, pz + 3)
 	# Fender posts under its edge down to the bed, too close for a man: under the deck a swimmer found no way out, and in plate he
@@ -2710,7 +2710,7 @@ func _jetty(sd: int) -> Dictionary:
 		for k in n + 1:
 			var fx := int(run[0]) + (int(run[2]) - int(run[0])) * k / n
 			var fz := int(run[1]) + (int(run[3]) - int(run[1])) * k / n
-			p.fill(p.one(&"oak", (fx * 7 + fz * 3) & 3), fx, -56, fz, fx + 1, -5, fz + 1)
+			p.fill(p.one(&"oak", (fx * 7 + fz * 3) & 3), fx, -p.gy, fz, fx + 1, -5, fz + 1)
 	# Lantern post, net rack, fish barrel and baskets.
 	p.fill(p.one(&"oak", 1), -98, 0, 20, -97, 40, 21)
 	p.fill(p.one(&"oak", 1), -98, 39, 20, -92, 40, 21)

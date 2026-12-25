@@ -471,14 +471,20 @@ func reach_water_y(x: float, z: float) -> float:
 		return -INF
 	var f: VoxelTerrainField = bel.voxel_field
 	var w := Water.reach_top(design, f, int(floor((x - f.x0) * 2.0)), int(floor((z - f.z0) * 2.0)))
-	return Water.level(design, x, z, w) if w > -999.0 else -INF
+	return Water.drawn(design, x, z, w) if w > -999.0 else -INF
 
 
 ## The river's surface over a point, as it is drawn there, or -INF where there is no water. The level is the place's own,
 ## never one number for a page.
 func water_y(x: float, z: float) -> float:
 	var f := page_field(x, z)
-	var w := Water.level(design, x, z, f.water_at(x, z) if f != null else design.water_at(x, z))
+	var w := -1000.0
+	if f != null:                          # as the sheet lies: from the middle of its half metre to that one's corners (WaterSurface.mesh)
+		var cx := floorf(x * 2.0) * 0.5 + 0.25
+		var cz := floorf(z * 2.0) * 0.5 + 0.25
+		w = Water.drawn(design, x, z, Water.level(design, cx, cz, f.water_at(cx, cz)))
+	else:
+		w = Water.level(design, x, z, design.water_at(x, z))
 	if w < -999.0:
 		return -INF
 	w += river_up(x, z)

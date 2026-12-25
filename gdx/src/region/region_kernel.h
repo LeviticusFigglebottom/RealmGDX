@@ -24,6 +24,7 @@ class RegionKernel : public RefCounted {
 	GDCLASS(RegionKernel, RefCounted)
 
 	int dg = 0;
+	bool ragged = true;               // sand and verge end in tongues (ground 4); an older journey keeps its ruled lines
 	int64_t seed = 1, gi = 0, gj = 0; // gi, gj: the region cell of this page's cell 0 (broad shade fields run on it)
 	double dx0 = 0, dz0 = 0, d_max = 0, x0 = 0, z0 = 0;
 	PackedFloat64Array terrace; // RegionPageField.terrace: [near, far, wander, ramp, half, then x, z, r of each calm circle], or empty
@@ -60,7 +61,7 @@ public:
 	// in the GDScript's order (tile by tile as listed, row by row).
 	static PackedInt32Array find_bumps(const Array &tiles_h, const PackedInt32Array &ids, int apron);
 	// The version of this kernel's contract with the scripts (RegionPageField.KERNEL_ABI). Raise both together.
-	static int abi() { return 12; }   // 12: the open ground's cover follows the land; 11: bare rock bends too, in planes (cell flag 3); 10: natural ground bends (bend_nodes); 9: rock steps up to a metre; 8: small steps in rock too; 7: small steps in the colour of their top (and the shore, water lane); 6: banks that lie back, a waterline that wanders; 5: jointed tors; 4: mesa caps in ledges, landforms eased on the shoulders (3: landforms, lakes and pools)
+	static int abi() { return 14; }   // 14: a journey begun before ground 4 keeps its cells (`ragged`, `broken`), a cliff's edge is no hanging sheet; 13: the shore's sand and the road's verge fray; 12: the open ground's cover follows the land; 11: bare rock bends too, in planes (cell flag 3); 10: natural ground bends (bend_nodes); 9: rock steps up to a metre; 8: small steps in rock too; 7: small steps in the colour of their top (and the shore, water lane); 6: banks that lie back, a waterline that wanders; 5: jointed tors; 4: mesa caps in ledges, landforms eased on the shoulders (3: landforms, lakes and pools)
 
 	// The design grids of a page (or any lattice of `step` metres), filled on any number of threads:
 	//   design_begin(...)       sizes the grids; nodes i0..i1 x j0..j1 will be filled, node (i, j) at

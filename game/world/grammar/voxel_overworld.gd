@@ -2650,6 +2650,7 @@ static func fences_of(pts: PackedVector2Array, f: VoxelTerrainField, seen: Dicti
 	var cur := PackedVector2Array()
 	var mine := {}
 	var ground := func(x: float, z: float) -> float: return f.height_range(x, z, 0.25, 0.25).x
+	var stepped := 0
 	for i in pts.size() * 2 - 1:
 		var p := pts[i / 2] if i % 2 == 0 else (pts[i / 2] + pts[i / 2 + 1]) * 0.5
 		var c := Vector2i(int(floor(p.x * 2.0)), int(floor(p.y * 2.0)))
@@ -2658,7 +2659,11 @@ static func fences_of(pts: PackedVector2Array, f: VoxelTerrainField, seen: Dicti
 		if free:
 			var hr := f.height_range(p.x, p.y, 0.25, 0.25)
 			free = hr.x >= f.water_level + 0.2 and hr.y - hr.x < 0.75
+			if not free and hr.x >= f.water_level + 0.2 and not cur.is_empty() and stepped < RAIL_STEP and i < pts.size() * 2 - 2:
+				stepped += 1                      # one step of the ground is no end: no post on it, the rail goes over
+				continue
 		if free:
+			stepped = 0
 			seen[c] = true
 			mine[c] = true
 			cur.append(p)
@@ -2667,12 +2672,14 @@ static func fences_of(pts: PackedVector2Array, f: VoxelTerrainField, seen: Dicti
 			if not (laid["bays"] as Array).is_empty():
 				out.append(laid)
 			cur = PackedVector2Array()
+			stepped = 0
 	return out
 
 
 const DROP_M := 1.5                    # so far down within DROP_REACH_M of the rail, on the side away from the way: a man falls, a cart goes over
 const DROP_REACH_M := 3.0
 const RAIL_LEAST := 5                  # a rail's stretch in metres: less is a post by itself
+const RAIL_STEP := 3                   # half metres of a step in the ground a rail goes over
 const RAIL_BRIDGE := 6                 # ... and a break in the drop so short is railed too
 
 
