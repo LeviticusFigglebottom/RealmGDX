@@ -609,8 +609,8 @@ static func whole(g: String, cap: int) -> String:
 
 
 ## "A Land at War" (experiences.json `begins`: at_war): until he has put his hand to a roll the goal is the man who calls for hands
-## (QA V10: the board and the Flagon it named know of no war). He comes first in the line: with long names only the first sentence
-## has room (`whole`), and then the line said that there is a war and not what to do. "" in every other journey, and where no banner is at war.
+## (QA V10: the board and the Flagon it named know of no war). The war and the man stand in one sentence: with long names only the
+## first has room (`whole`), and then the line said that there is a war and not what to do. "" in every other journey, and where no banner is at war.
 static func war_goal(p_host: Node, slot: int) -> String:
 	var s: Variant = p_host.get(&"session")
 	var j: Variant = (s as Object).get(&"journey") if s != null else null
@@ -622,7 +622,7 @@ static func war_goal(p_host: Node, slot: int) -> String:
 	if String(sv.state(slot).get("status", "")) != "" or calling.is_empty():
 		return ""
 	var b0: Dictionary = calling[0]         # which war: named (QA AUDIT_6 no. 5), in the short names people use, to stay on one line
-	return UiPanelModel.shared_strings().tr_key("hud.goal.war", {"who": sv.serjeant_name(), "realm": short_realm(String(b0.get("name", ""))), "foe": short_realm(String(b0.get("enemy_name", "")))})
+	return UiPanelModel.shared_strings().tr_key("hud.goal.war", {"who": sv.serjeant_name(), "foe": short_realm(String(b0.get("enemy_name", "")))})
 
 
 ## "the Holy See of Torimund" -> "Torimund"; a name without "of" stays whole.

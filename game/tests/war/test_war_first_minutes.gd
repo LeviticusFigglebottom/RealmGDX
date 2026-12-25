@@ -112,7 +112,7 @@ func _run() -> void:
 		_gate("FM2", not (g.seen as Dictionary).is_empty(), "he can see it", str((g.seen as Dictionary).keys()))
 		var first: String = goals[0] if not goals.is_empty() else ""
 		var old := "Belilgard is at war with Torilwick. Serjeant Maximilian Winterbourne, by the training yard, signs men on."
-		_gate("FM5", first.contains(String(g.serjeant)) and first.contains("signs men on") and not ValleyFirstHour.whole(old, 96).contains("signs men on"), "and what he can do about it", first)
+		_gate("FM5", first.contains(String(g.serjeant)) and first.contains("signs men on for the war with") and not ValleyFirstHour.whole(old, 96).contains("signs men on"), "and what he can do about it", first)
 		var worst := 0
 		for l: Array in g.told:
 			var n := 0
