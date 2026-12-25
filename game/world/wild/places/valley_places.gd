@@ -276,6 +276,7 @@ static func hold_country(landscape: Object, region: Object, hamlets: Array, s: V
 	(held[1] as Array).append_array(bh[1])
 	for at: Vector3 in _country_kept.get("nests", []):       # a den or a ground without a body of its own is found in the open too, not in a thicket (T)
 		(held[0] as Array).append(Vector3(at.x, at.z, NEST_CLEAR_M))
+	(held[1] as Array).append_array(PlaceSigns.floors(WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), list))      # no blade on the ways from the road
 	woods.call(&"hold", held[0], held[1])
 
 
@@ -303,6 +304,7 @@ func _plan_country(lv: Node) -> void:
 	wc.stats["roads_m"] = float(_country_kept.get("roads_m", 0.0))
 	wn.set_country(country_nests)
 	_stand_scenic(lv, w, region)
+	_set_signs(lv, w, region, bare)
 	country_ms = float(wc.stats.get("ms", 0.0)) + float(wcn.stats.get("ms", 0.0))
 
 
@@ -372,6 +374,19 @@ func camp_heard(lv: Node, from: Vector3) -> String:
 		know_camp(lv, r)
 		return CampRounds.heard(from, r, (wp.data.get("words", {}) as Dictionary).get("dirs", []))
 	return ""
+
+
+var signs: PlaceSigns = null         # what leads a rider to a place of the open country: a trodden way, birds, a smoke
+
+
+func _set_signs(lv: Node, w: Object, region: Object, t: WildCountry.CountryTerrain) -> void:
+	if is_instance_valid(signs):
+		signs.queue_free()
+	signs = PlaceSigns.new()
+	signs.name = "PlaceSigns"
+	lv.add_child(signs)
+	signs.state_of = body_state.bind(lv)
+	signs.setup(w, t, country_list, (region.get(&"design") as Object).get(&"sites"), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
 
 
 ## The scenic places' own forms (scenic_stand.gd), and the woods told to keep off their ground.
@@ -519,6 +534,8 @@ func _tend_bodies(lv: Node) -> void:
 	if a != null and is_instance_valid(a):
 		eyes.append(a.global_position)
 	bodies.tend(eyes, hour(lv), darkness(hour(lv)))
+	if is_instance_valid(signs):
+		signs.tend(eyes, hour(lv))
 	if not eyes.is_empty():
 		dens.tick(lv, self, eyes[0], hour(lv), WildNests.season_of_day(today(lv)))
 
