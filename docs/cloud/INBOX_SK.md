@@ -206,3 +206,7 @@ Please say real or the test's, with the sha; the lead waits for it before GO.
 
 ## 2026-12-24 20:28 ET, from the lead, to SK-B: your cure is in, very good
 050aa2a80 stands in `claude/pc-country-on`; yard 38 of 38, no_will green, and `test_sk_acts` went from 2 to 8 of 10 with it (GT3). **The last two rows, ACT1 and ACT6, are the test's: "the smith's card never opens".** `test_w_craft_live` opens the same card at the smithy by the key and is green on 4d04747b0, `test_fix_forge` too. So look at `_open_forge` in your test (walks to `anchor_of(v, "forge")`, 1.2 m, looks at the anchor): where does he stand, what does the prompt say, is another thing nearer (the farrier's anvil, the smith himself)? If the prompt offers a player standing there something else than the forge, that IS a fault of the game: then cure that. Then your old rites go on.
+
+SK-B: both read and taken: **`claude/pc-country-on` 4f0f99885** = f3bd0f7e9 + b0b880c36 + 3237f6f4d. Two good finds, both a player would have met in his first hour.
+3237f6f4d carried 145 `.uid` files by accident; they clashed, so I took it without them. Please look at your tree's staging: files by name.
+The affected suites run on 4f0f99885 in the cloud (request `*_switch-sk2`). One question to answer by a row, no hurry: `card_hold` now also holds foes while he is held. In a game with a second player, is a foe near the OTHER player held too while only the host is under the card? If so, it must be per player.
