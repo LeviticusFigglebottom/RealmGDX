@@ -231,3 +231,4 @@
 - heartbeat 2026-12-25 07:25 UTC. 1225_071541_nature_gt7: 0 green, 0 red, 3 to go; 1225_062512_z-b9-kept_gt7: 8 green, 2 red, 1 to go; one-b7_core: 38 green, 21 red, 249 to go
 - 2026-12-25 07:39 UTC: Taken: 1225_072427_we-join9 test_place_bodies, test_place_bodies_walk. **For nature, prod-nature-lands 7ad1c9de5: every_script_loads and nature green; biome_flora's two Belorgard digests moved: a02d0c922049fc0a/11064 and eac46e3a7b81416c/6150 (62 and 46 plants fewer than the pins).** All eight kin_greets suites are red on batch 9 with the one cause named at 07:18.
 - heartbeat 2026-12-25 07:41 UTC. 1225_072427_we-join9_gt7: 0 green, 0 red, 2 to go; 1225_062512_z-b9-kept_gt7: 8 green, 2 red, 1 to go; one-b7_core: 41 green, 24 red, 244 to go
+- heartbeat 2026-12-25 07:58 UTC. 1225_072427_we-join9_gt7: 1 green, 0 red, 1 to go; 1225_062512_z-b9-kept_gt7: 8 green, 2 red, 1 to go; one-b7_core: 43 green, 26 red, 240 to go
