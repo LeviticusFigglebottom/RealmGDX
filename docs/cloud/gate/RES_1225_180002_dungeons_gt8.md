@@ -1,9 +1,19 @@
-# Result 1225_180002_dungeons_gt8 (part, 5 to come, 18:11 UTC, by GT8)
+# Result 1225_180002_dungeons_gt8 (part, 4 to come, 18:14 UTC, by GT8)
 - branch: claude/prod-key-words@5b306523; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| byhand_s1_site_12 | **FAIL** | 1 | 512 | 0 | 0 |
 | test_door_in_a_fight | PASS | 0 | 169 | 0 | 1 |
+
+**byhand_s1_site_12** (rc=1, 512 s)
+```
+PASS lines: 24
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+  [FAIL] PH7 6 locks: offered while shut, silent once open; 2 stairs back lead up and say so -- [["s1_site_6", "K01", "rises 0", "[@interact] Climb to the great shaft"]]
+SUMMARY: 24/25 PASS, 1 FAIL
+```
 
 **test_door_in_a_fight** (rc=0, 169 s)
 ```
