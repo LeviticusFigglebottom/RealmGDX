@@ -1,5 +1,7 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+**2026-12-25 07:15 UTC: new session started** (the one before stood still since 04:35). Base: `claude/cloud-z-batch9` 5e54a807d; branch `claude/cloud-w-day9`. The toolchain builds. Order: the luxury run, then the three country towns as markets with CT, then one measure of time for riding and the road post.
+
 **2026-12-25 04:34 UTC, the horse out of reach (lead, 24 Dec 21:30 ET): READY, `claude/cloud-w-stray` a0361f111719aa68e32ac4e7eafbde48fec30c25**, on `cloud-w-pt3-all` 849a82289, so on Z's batch 7 and **with all of the four points below in it: this one sha is all of W.** No `chronicle/`.
 - **There was nothing like it before.** Now Maud's card at Harrow's Stable has a row for each horse of his that is loose and more than 30 m off, and so has the stable of every town in the country (its inn, where it has no stable). A lad goes out; she stands in her stall, or before the house he was asked at.
 - **Fee and time fit the way:** 4 coppers and 3 a kilometre, 24 at the most; 40 minutes at the least, 10 hours at the most. Without the money he owes it, she is brought all the same, and nobody goes a second time until he has paid. There is no work offered for the debt: owing does it.
