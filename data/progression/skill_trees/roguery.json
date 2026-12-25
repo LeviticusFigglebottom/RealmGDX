@@ -32,6 +32,27 @@
       "max_per_use": 25,
       "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
       "doc": "a parcel carried for the Nightmarket Cutpurses and the pay collected (one job a night)"
+    },
+    "practice:pin": {
+      "skill": "roguery",
+      "xp": 6,
+      "max_per_use": 6,
+      "hook": "game/scenes/valley/valley_activity_stations.gd",
+      "doc": "a pin set at the guild's practice lock: ten minutes, taught once a day (ValleySkillLessons bound \"pin\")"
+    },
+    "practice:feel": {
+      "skill": "roguery",
+      "xp": 4,
+      "max_per_use": 4,
+      "hook": "game/scenes/valley/valley_activity_stations.gd",
+      "doc": "a false pin felt for at the practice lock: ten minutes, taught once a day (bound \"feel\")"
+    },
+    "practice:trap": {
+      "skill": "roguery",
+      "xp": 8,
+      "max_per_use": 8,
+      "hook": "game/scenes/valley/valley_activity_stations.gd",
+      "doc": "the guild's practice trap disarmed: twenty minutes, taught once a day (bound \"trap\")"
     }
   },
   "effect_keys": {

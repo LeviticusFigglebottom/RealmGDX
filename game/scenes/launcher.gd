@@ -151,6 +151,8 @@ var _veiled_busy: bool = false
 ## ws7b: the purse, satchel and deeds of a door-entered interior left by realm travel (F7) instead of its door, held
 ## until the next valley arrival (JourneyPurse / InnDeedsBridge apply it there).
 var _pending_interior_purse: Dictionary = {}
+## Planted fault for the tests: only the roads to and from the vault take their hours, as it was.
+static var planted_vault_roads_only := false
 var _vault_road: Dictionary = {}               # dungeons lane: what the traveller has on him between the valley and the vault
 
 
@@ -1564,26 +1566,34 @@ func _carry_interior_purse(next_cfg: Dictionary, opts: Dictionary, norm: String)
 
 
 ## Dungeons lane: the traveller's own purse, pack and hours on the way to the Sunken Vault and home (VaultJourney). However
-## many hops lie between, they reach the valley on the next arrival there. A road that never touches the vault is left as
-## it was.
+## many hops lie between, they reach the valley on the next arrival there. Lane N (spec P121): every road takes the hours
+## its signpost names, there and back, and what he spends in Halungard or a far taproom counts by that place's own clock;
+## `road_minute` is the hour of the day he comes there.
 func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, eff_slot: int) -> void:
 	var valley: Node = active_world if from_scene == SCENE_VALLEY else (_parked_valley if _parked_valley_ok() else null)
-	if _vault_road.is_empty() and norm != SCENE_VALLEY and valley != null and is_instance_valid(valley) and valley.get("session") != null:
-		_vault_road = VaultJourney.pack_for(valley.get("session") as Object, eff_slot)
+	if _vault_road.is_empty() and valley != null and is_instance_valid(valley) and valley.get("session") != null:
+		# Out of the taproom he entered by its door and home by the road: his purse goes the door's own way.
+		_vault_road = VaultJourney.pack_for(valley.get("session") as Object, eff_slot) if norm != SCENE_VALLEY else {"minutes": 0}
 		if not _vault_road.is_empty():
 			if not _pending_interior_purse.is_empty():             # out of the inn by the signpost: what he has is the inn's
 				_vault_road["purse"] = {"slot": eff_slot, "coin_cp": int(_pending_interior_purse.get("coin_out", 0)),
 					"ledger": _pending_interior_purse.get("ledger_out", {}), "cp_per_crown": JourneyPurse.CP_PER_CROWN}
 			_vault_road["minutes"] = 0
+			if norm != SCENE_VALLEY:
+				_vault_road["upland"] = ValleyUpland.pack(valley, eff_slot)      # lane N: his land above Halungard goes with him
 			# The vault keeps no save of its own: leaving the game down there, he stands at this hour again, with nothing lost before it.
 			if from_scene == SCENE_VALLEY and norm == SCENE_DUNGEON and valley.has_method(&"request_valley_autosave"):
 				valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Setting out for the Sunken Vault", true, {"force": true, "background": false})
 			var rig: Variant = valley.get("atmosphere_rig")
-			_vault_road["left_minute"] = floori((rig as AtmosphereRig).get_hour() * 60.0) if rig is AtmosphereRig and is_instance_valid(rig) else -1
+			_vault_road["left_minute"] = floori((rig as AtmosphereRig).get_hour() * 60.0 + 0.0001) if rig is AtmosphereRig and is_instance_valid(rig) else -1
 	if _vault_road.is_empty():
 		return
-	if from_scene == SCENE_DUNGEON or norm == SCENE_DUNGEON:
+	if not planted_vault_roads_only or from_scene == SCENE_DUNGEON or norm == SCENE_DUNGEON:
 		_vault_road["minutes"] = int(_vault_road["minutes"]) + RealmTravelSignpostT.route_minutes(from_scene, norm)
+	if from_scene == SCENE_HAMLET and active_world != null and is_instance_valid(active_world) and active_world.has_method(&"upland_out"):
+		ValleyUpland.out_of_road(_vault_road, active_world.call(&"upland_out") as Dictionary)
+	if from_scene in [SCENE_HAMLET, SCENE_INN] and active_world != null and is_instance_valid(active_world) and active_world.has_method(&"interior_elapsed_minutes"):
+		_vault_road["minutes"] = int(_vault_road["minutes"]) + int(active_world.call(&"interior_elapsed_minutes"))
 	if from_scene == SCENE_DUNGEON and active_world != null and is_instance_valid(active_world):
 		var vj := active_world.get("vault_journey") as VaultJourney
 		if vj != null:
@@ -1599,8 +1609,13 @@ func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, e
 	if norm == SCENE_DUNGEON:
 		next_cfg["vault_road"] = _vault_road.duplicate(true)
 	elif norm == SCENE_VALLEY:
+		_vault_road["from"] = from_scene
 		next_cfg["vault_road_home"] = _vault_road
 		_vault_road = {}
+	elif int(_vault_road.get("left_minute", -1)) >= 0:
+		if norm == SCENE_HAMLET:
+			next_cfg["upland"] = ValleyUpland.into_road(_vault_road)
+		next_cfg["road_minute"] = posmod(int(_vault_road["left_minute"]) + int(_vault_road["minutes"]), 1440)
 
 
 ## Opens the upright Cross-Realm Waypost & Carriage Route overlay for `slot_id`.

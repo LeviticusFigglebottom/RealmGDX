@@ -358,7 +358,7 @@ func _draw_card() -> void:
 			price = GearCatalog.word("money") % VoiceWords.money(shop.ask(_pick))
 			if session.purse.coin(slot) < shop.ask(_pick):
 				note = "More than you have."
-	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "note": note})
+	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "note": note, "ledger": gear.ledger})
 
 
 func _draw_acts() -> void:

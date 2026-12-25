@@ -50,6 +50,7 @@ func _on_bind() -> void:
 	on_sim(&"homestead_deliver", _on_build.bind("build_stage"))
 	on_sim(&"homestead_furnish", _on_build.bind("build_furnish"))
 	on_sim(&"repair_item", _on_repair)
+	on_sim(&"station_mend", _on_repair)
 
 
 func _on_unbind() -> void:
@@ -239,7 +240,7 @@ func _on_build(_cmd: GameCommand, result: Dictionary, source_id: String) -> void
 
 ## A repair: XP by the durability hits it restored (ItemModel writes "(<before> -> <after> hits)" in its history).
 func _on_repair(cmd: GameCommand, result: Dictionary) -> void:
-	if not bool(result.get("ok", false)):
+	if not bool(result.get("ok", false)) or String(cmd.args.get("by", "self")) != "self":     # the smith's mending teaches him nothing
 		return
 	var s := session()
 	var led: ItemLedger = s.m9_world.item_ledger if s != null and s.m9_world != null else null

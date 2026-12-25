@@ -231,7 +231,7 @@ func _run() -> void:
 	var c4 := SitePuzzleSolver.check(P, {puzzles = [f4]})
 	_ok("F4", _has(c4.violations, "NO_SKIP:"), "planted: a puzzle whose only skips need an item is rejected", str(c4.violations))
 
-	var ms_total := Time.get_ticks_msec() - t0 - ms_plans            # (T1: the riddles alone; neither the plans nor the 3320 throws below are in it)
+	var ms_total := Time.get_ticks_msec() - t0 - ms_plans      # (T1: what it always counted; the 3320 throws below are not in it)
 	# S12: whatever a model's dice throw, its start has a way by thought. One spire in seeds 1 to 12 had dials no turning could
 	# bring home: the throw had come out solved, and one ring was then moved without the ring it is linked to.
 	var no_way: Array = []
@@ -262,7 +262,7 @@ func _run() -> void:
 
 	print("  sample: %s" % _sample(P))
 	# The riddles' own time. The plans they are dealt into are another suite's (test_site_dungeon_plan): since the floor of
-	# content (23 December) a site is drawn up to 36 times over, and that was two thirds of what this row then counted.
+	# content (23 December) a site is drawn up to 36 times over, more than a third of what this row then counted.
 	_ok("T1", ms_total < 90000, "the riddles' own runtime under 90 s", "%d ms, beside %d ms for the plans" % [ms_total, ms_plans])
 	print("=== %d passed, %d failed ===" % [_pass, _fail])
 	quit(0 if _fail == 0 else 1)

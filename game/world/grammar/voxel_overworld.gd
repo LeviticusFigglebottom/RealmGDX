@@ -40,6 +40,9 @@ var _tree_hash := {}                # species -> {Vector2i (32 m cell): [Transfo
 var _tree_shadow := {}              # species -> MultiMeshInstance3D (shadows only): the trees near the cameras
 var _shadow_focus: Array[Vector3] = []
 var _shadow_used := {}             # species -> slots written at the last refresh
+## Lane N: [Vector3(x, z, radius)] round each wild place: nothing of a plant, its crown among it, reaches in
+## (ValleySight.clear_for_places). `keep_clear` measures from the foot, and a wide crown on a foot 13.5 m off hung over it.
+var place_clear: Array = []
 var keep_clear: Array = []          # [Vector3(x, z, radius)] circles flora and cover stay out of (vignettes, buildings)
 var kept: Array[Vector3] = []       # KeptPlaces: where his things lie in an older journey; no plant, but the grass grows
 var built_ground: RefCounted = null         # nature/built_ground.gd: no plant in a fence, a pen, a prop's place or a field, nor within a metre of it
@@ -925,6 +928,44 @@ func _clear_of_keepouts(x: float, z: float, pad: float) -> bool:
 	return true
 
 
+const PLACE_HIGH_M := 12.0           # a crown higher than this over a wild place's ground hangs in nobody's way
+const PLACE_LOOK_M := 30.0
+
+
+## True when no box of plant `vname`, as it finally stands (`xf`, turned and sized), reaches into a wild place's clearing.
+func _clear_of_places(vname: String, xf: Transform3D) -> bool:
+	for k: Vector3 in place_clear:
+		if Vector2(xf.origin.x - k.x, xf.origin.z - k.y).length_squared() > PLACE_LOOK_M * PLACE_LOOK_M:
+			continue
+		var sc := xf.basis.x.length()
+		var here := xf.affine_inverse() * Vector3(k.x, xf.origin.y, k.y)
+		var top := (field.height_at(k.x, k.y) + PLACE_HIGH_M - xf.origin.y) / sc
+		for bx_v: Variant in bank.boxes_for(vname):
+			var bx := bx_v as Array
+			var c: Vector3 = bx[0]
+			var h: Vector3 = (bx[1] as Vector3) * 0.5
+			if c.y - h.y > top:
+				continue
+			if Vector2(maxf(0.0, absf(here.x - c.x) - h.x), maxf(0.0, absf(here.z - c.z) - h.z)).length() * sc < k.z:
+				return false
+	return true
+
+
+## The plants whose crowns or boughs would reach into a wild place are not sown (after every one has its pose and its
+## boxes). Returns how many were left out.
+func _clear_places(buckets: Dictionary) -> int:
+	var out := 0
+	if place_clear.is_empty():
+		return out
+	for bk: String in buckets:
+		var list: Array = buckets[bk]
+		for i in range(list.size() - 1, -1, -1):
+			if not _clear_of_places(bk.get_slice("|", 2), list[i]):
+				list.remove_at(i)
+				out += 1
+	return out
+
+
 func _xf(x: float, z: float, rot: int, sink := 0.0) -> Transform3D:
 	var sx := snappedf(x, 1.0 / 16.0)
 	var sz := snappedf(z, 1.0 / 16.0)
@@ -1243,6 +1284,7 @@ func _build_flora() -> void:
 		if not (ring_design is RegionDesign):
 			bank.region.call(&"let_go")          # no pager will: its helpers have built all there is and are given back here
 		LoadTrace.add("flora.home_kinds", lt)
+	stats["flora_left_out"] = _clear_places(buckets)
 	lt = Time.get_ticks_usec()
 	_build_flora_collision(buckets)
 	LoadTrace.add("flora.collision", lt)

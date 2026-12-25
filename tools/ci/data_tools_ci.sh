@@ -347,6 +347,7 @@ gate "level_audit (made sounds held to data/audio/mix.json)"          $PY -B too
 gate "music_synth tests (instruments, composition, files)"          pytest_suite tools/music_synth/tests
 gate "audio_bus_lint tests"                                         pytest_suite tools/audio_bus_lint/tests
 gate "audio_bus_lint check (buses only under the audio lock)"       $PY -I -B tools/audio_bus_lint/audio_bus_lint.py
+gate "road_gauge tests"                                           pytest_suite tools/roadside/tests
 gate "copy_write_lint tests"                                      pytest_suite tools/copy_write_lint/tests
 gate "copy_write_lint check (no write lost in a cast)"            $PY -I -B tools/copy_write_lint/copy_write_lint.py
 gate "datalint tests"                                             pytest_suite tools/datalint/tests

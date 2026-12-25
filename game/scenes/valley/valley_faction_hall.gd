@@ -71,7 +71,8 @@ func interact_prompt(v: Node, _t: Dictionary) -> String:
 	lv = v
 	var c := council()
 	var fid := c.home(_slot()) if c != null else ""
-	return "[@interact] %s" % W("title", {"realm": c.realm_name(fid) if c != null else ""})
+	var words := "[@interact] %s" % W("title", {"realm": c.realm_name(fid) if c != null else ""})
+	return words + W("prompt_sits") if TownCouncilHall.state_of(v) == "sitting" else words
 
 
 func use_interact_target(v: Node, _t: Dictionary) -> bool:
@@ -190,16 +191,16 @@ func open_hall() -> Dictionary:
 			"enabled": true})
 	else:
 		choices.append({"id": "rank", "text": W("promote_max", {"realm": realm}), "hint": "", "enabled": false})
-	facts.append({"k": W("fact_council"), "v": W("fact_council_v", {"days": c.sits_in_days()})})
+	facts.append({"k": W("fact_council"), "v": W("fact_council_v", {"when": c.sits_when()})})
 	var open := c.open_motions(fid)
 	for m: Dictionary in open:
 		facts.append({"k": W("fact_motion"), "v": W("fact_motion_v", {"title": String(m.get("title", "")),
-			"sponsor": W("sponsor_you" if int(m.get("sponsor_slot", -1)) == slot else "sponsor_other")})})
+			"sponsor": c.sponsor_of(m, slot)})})
 	for line: String in c.effect_lines(fid):
 		facts.append({"k": W("fact_policy"), "v": line})
 	var elder := ValleyCouncil.rank_label(int((FactionLedger.RANK_VERBS["sponsor_decree"] as Dictionary)["min_rank"]))
 	var sworn := ValleyCouncil.rank_label(int((FactionLedger.RANK_VERBS["petition_council"] as Dictionary)["min_rank"]))
-	choices.append({"id": "motion", "text": W("motion"), "hint": W("motion_hint", {"rank": elder, "days": c.sits_in_days()}), "enabled": true})
+	choices.append({"id": "motion", "text": W("motion"), "hint": W("motion_hint", {"rank": elder, "when": c.sits_when()}), "enabled": true})
 	choices.append({"id": "lobby", "text": W("lobby"), "hint": W("lobby_hint", {"rank": sworn}), "enabled": not open.is_empty()})
 	if not open.is_empty() and ridx >= int((FactionLedger.RANK_VERBS["cast_council_vote"] as Dictionary)["min_rank"]):
 		choices.append({"id": "vote", "text": W("vote", {"title": String(open[0].get("title", ""))}), "hint": W("vote_hint"), "enabled": true})
@@ -209,6 +210,8 @@ func open_hall() -> Dictionary:
 		"enabled": true})
 	if ridx > 0:          # cloud X rank: the realm's bread for its own, once a day (page K's requisition, made real)
 		choices.append({"id": "rations", "text": W("rations"), "hint": W("rations_hint"), "enabled": true})
+	if not TownCouncilHall.is_inside(lv):
+		choices.push_front(TownCouncilHall.way_in(lv))
 	choices.append({"id": "leave", "text": W("leave"), "enabled": true})
 	var rg := ValleyRegard.of(_session(), slot)
 	var body := String({"ruler": "body_ruler", "fallen": "body_fallen", "wanted": "body_wanted"}.get(rg, "body_member" if ridx > 0 else ("body_served" if int(r.get("standing", 0)) > 0 else "body_outsider")))
@@ -293,6 +296,10 @@ func _on_choice(id: String) -> void:
 		return
 	if id == "back":
 		open_hall()
+		return
+	if id == TownCouncilHall.WAY_IN:
+		close_card()
+		TownCouncilHall.step(lv, true)
 		return
 	match id:
 		"rank":

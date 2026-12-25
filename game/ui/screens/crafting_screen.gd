@@ -903,10 +903,10 @@ func page_title() -> String:
 func page_subtitle() -> String:
 	if _ledger == null or not _ledger.is_slot_active(player_slot):
 		return ""
-	return "Craft %.0f · iron %d · timber %d · %d cp".replace(" cp", Page.money()) % [
+	return VoiceWords.say("Craft %.0f · iron %d · timber %d · %d cp" % [
 		_slot_craft_skill(), _get_slot_good_count("iron"), _get_slot_good_count("timber"),
 		int(_ledger.slot_state(player_slot).get("coin", 0)),
-	]
+	])
 
 
 func _ensure_ui() -> void:
@@ -1251,7 +1251,7 @@ func _render_all() -> void:
 	var iron_n := _get_slot_good_count("iron")
 	var wood_n := _get_slot_good_count("timber")
 	var coin_n := int(_ledger.slot_state(player_slot).get("coin", 0)) if (_ledger != null and _ledger.is_slot_active(player_slot)) else 0
-	_stock_lbl.text = "iron %d · timber %d · %d cp".replace(" cp", Page.money()) % [iron_n, wood_n, coin_n]
+	_stock_lbl.text = VoiceWords.say("iron %d · timber %d · %d cp" % [iron_n, wood_n, coin_n])
 
 	var cat_sz: int = Page.button_px(text_scale)
 	for cid: StringName in CATEGORY_ORDER:

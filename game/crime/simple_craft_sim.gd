@@ -106,6 +106,17 @@ static func gauge_pos_at(phase_acc: float) -> float:
 	return cycle if cycle <= 1.0 else (2.0 - cycle)
 
 
+## The billet's heat after `dt_s` more seconds of `act` (bellows: up toward the fire's most; heat: toward the best working
+## heat; anything else: it cools on the anvil). step_forge advances by it, and a live gauge draws the time between by it.
+static func billet_after(sess: Dictionary, dt_s: float, act: String) -> float:
+	var temp := float(sess.get("billet_temp_c", 25.0))
+	if act == "anvil":
+		return 25.0 + (temp - 25.0) * exp(-0.036 * dt_s)
+	var src_max := float(sess.get("source_max_c", 1100.0))
+	var target_t := src_max if act == "bellows" else minf(src_max, float(sess.get("optimal_c", 1000.0)) + 35.0)
+	return temp + (target_t - temp) * (1.0 - exp(-(0.42 if act == "bellows" else 0.28) * dt_s))
+
+
 ## Grades a hammer timing strike position (0.0..1.0, sweet spot centered at 0.50).
 static func evaluate_timing_gauge(pos: float) -> Dictionary:
 	if not is_finite(pos):
@@ -297,18 +308,8 @@ func step_forge(slot: int, dt_s: float, action: String = "") -> Dictionary:
 		cur_phase = "forging"
 	sess["phase"] = cur_phase
 
-	var temp := float(sess["billet_temp_c"])
-	var src_max := float(sess["source_max_c"])
-	var opt_c := float(sess["optimal_c"])
-	var target_t := minf(src_max, opt_c + 35.0) if act != "bellows" else src_max
-
-	if cur_phase == "heating" or cur_phase == "reheating":
-		var rate := 0.42 if act == "bellows" else 0.28
-		temp = temp + (target_t - temp) * (1.0 - exp(-rate * dt_s))
-	else:
-		var cool_rate := 0.036
-		temp = 25.0 + (temp - 25.0) * exp(-cool_rate * dt_s)
-
+	var fired := cur_phase == "heating" or cur_phase == "reheating"
+	var temp := billet_after(sess, dt_s, ("bellows" if act == "bellows" else "heat") if fired else "anvil")
 	temp = _round_n(clampf(temp, 20.0, 2200.0), 2)
 	sess["billet_temp_c"] = temp
 	sess["peak_temp_c"] = _round_n(maxf(float(sess["peak_temp_c"]), temp), 2)

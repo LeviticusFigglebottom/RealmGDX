@@ -373,18 +373,28 @@ func apply_corrosion(steps: int, tick: int, year: int, place: String, cause: Str
 
 
 ## Smith repair restores durability & clears corrosion; broken items require reforging!
-func repair(smith_id: int, smith_name: String, settlement: String, tick: int, year: int) -> Dictionary:
-	if String(condition.get("state", "sound")) == "broken" or int(condition.get("durability_hits", 0)) <= 0:
+## `reach` (0..1): the share of its make the hand can bring it back to (cloud W, MendRules); `remake`: a smith's reforging.
+func repair(smith_id: int, smith_name: String, settlement: String, tick: int, year: int, reach := 1.0, remake := false) -> Dictionary:
+	if not remake and (String(condition.get("state", "sound")) == "broken" or int(condition.get("durability_hits", 0)) <= 0):
 		return {"ok": false, "error": "broken item cannot be repaired (must be reforged)"}
-	var mx := maxi(1, int(condition.get("max_durability_hits", 1)))
-	var prev := int(condition.get("durability_hits", mx))
+	var make := maxi(1, int(condition.get("max_durability_hits", 1)))
+	var prev := int(condition.get("durability_hits", make))
+	var mx := mini(make, roundi(float(make) * clampf(reach, 0.0, 1.0)))
+	if mx <= prev and reach < 1.0 and int(condition.get("corrosion_steps", 0)) > 0:
+		mx = prev          # nothing to beat out, only rust to take off
+	elif mx <= prev and reach < 1.0:
+		return {"ok": false, "error": "nothing to gain"}
 	condition["durability_hits"] = mx
-	condition["state"] = "sound"
+	condition["state"] = "sound" if float(mx) / float(make) > 0.60 else "worn"
+	if reach >= 1.0 or mx >= make:
+		condition.erase(MendRules.PATCHED)
+	else:
+		condition[MendRules.PATCHED] = true
 	condition["corrosion_steps"] = 0
 	condition["dents"] = 0
 	record_event("repaired", tick, year, smith_id, smith_name, settlement,
 			"Repaired by %s (%d -> %d hits)" % [smith_name, prev, mx])
-	return {"ok": true, "durability_hits": mx, "state": "sound"}
+	return {"ok": true, "durability_hits": mx, "state": String(condition["state"]), "from_hits": prev}
 
 
 func effective_weight_kg() -> float:

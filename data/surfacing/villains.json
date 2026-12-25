@@ -2,7 +2,7 @@
   "format": "realm-villains/1",
   "theme": "fantasy",
   "area": "wild",
-  "doc": "Cloud Y part 2 (game/world/wild/villains/): the words for villains cast from the live Chronicle (VillainRoll) and met in the walked valley (ValleyVillains). {placeholders}: name, ruler, realm, band, lair, rival, cost, followers, goal, power, grudge. The numbers that drive the villains are named constants in villain_roll.gd; only words live here.",
+  "doc": "Cloud Y part 2 (game/world/wild/villains/): the words for villains cast from the live Chronicle (VillainRoll) and met in the walked valley (ValleyVillains). {placeholders}: name, ruler, realm, band, lair, rival, cost, followers, goal, power, grudge. The numbers that drive the villains are named constants in villain_roll.gd; only words live here. The section word: whoever a villain sends when a crime of the player's has reached them (VillainEars): word.<role>.<stage>.body by crime and how it was heard of (theft_named, theft_hood, theft_unseen, arson, any), choices.<id> with text, hint, hint_no (when it cannot be chosen), done (said at once), talk and talk_keeper (what the town and the robbed keeper say of it from the next day), memory and memory_foe (what the villain, or the one it was done to, says of it at home). More placeholders there: keeper, taken, fine, cost, days, foe, foe_band; sums come with their money word.",
   "kinds": {
     "tyrant": {
       "title": "Tyrant",
@@ -14,7 +14,7 @@
       "title": "Usurper",
       "goal": "take the seat of {realm}",
       "band": "the claimant's party",
-      "haunt": "a hall of sworn friends"
+      "haunt": "a camp of sworn friends on the west road"
     },
     "bandit_chief": {
       "title": "Bandit chief",
@@ -86,7 +86,10 @@
     "join_result": "You join {band}. The watch of {home} will not forget it.",
     "leave_result": "You leave {band}. {name} does not forgive it.",
     "seize_result": "You take {name} captive. Bring them to the notice board.",
-    "fight_result": "{name} draws steel."
+    "fight_result": "{name} draws steel.",
+    "incite": "Tell {name} where to find {foe}'s people",
+    "incite_hint": "What you know of {foe} is spent on it. {foe} loses men, and will guess who talked.",
+    "incite_result": "{name} listens to the end without blinking, then sends for boots and lanterns. {foe} will have a bad night."
   },
   "patrol": {
     "prompt": "[@interact] Face the ruler's patrol",
@@ -129,7 +132,10 @@
     "ransomed": "{name} is ransomed back to {band}.",
     "overthrown": "The grip of {name} on {home} is broken.",
     "grudge": "{name} holds a grudge against you; watch the roads.",
-    "by_you": "you"
+    "by_you": "you",
+    "clash": "{name}'s people came off worse in a scuffle with {foe}'s, and are fewer for it.",
+    "crowned": "{name} has the seat of {realm} at last, and the levy goes up to pay for it.",
+    "escaped": "{name} has slipped the rope and is back with {band}."
   },
   "facts": {
     "kind": "Who",
@@ -180,6 +186,293 @@
       ],
       "stands": "altar",
       "stands_back_m": 4.2
+    },
+    "word": {
+      "outlaw": {
+        "who": {
+          "role": "commoner",
+          "wealth": "poor",
+          "sex": "m"
+        },
+        "holds": "basket"
+      },
+      "tyrant": {
+        "who": {
+          "role": "guard",
+          "gear_kit": "sergeant",
+          "sex": "m"
+        },
+        "holds": ""
+      },
+      "cult": {
+        "who": {
+          "role": "priest",
+          "wealth": "poor",
+          "sex": "f"
+        },
+        "holds": "lantern"
+      },
+      "usurper": {
+        "who": {
+          "role": "merchant",
+          "wealth": "wealthy",
+          "sex": "m"
+        },
+        "holds": ""
+      }
+    }
+  },
+  "word": {
+    "leave": "Say nothing yet",
+    "outlaw": {
+      "prompt": "[@interact] Speak with the loafer behind the wanted post",
+      "title": "A loafer with clean hands",
+      "subtitle": "He runs errands for {name}",
+      "first": {
+        "notice": "A boy tugs your sleeve. A man is waiting for you behind the wanted post, about something from a stall.",
+        "body": {
+          "theft_named": "\"Half the square can describe you, right down to the boots,\" he says. \"{name} can too, now. The market is {name}'s to rob, you see. {keeper} already pays us not to be.\"",
+          "theft_hood": "\"Somebody in a hood helped himself at {keeper}'s stall,\" he says, and looks at how you stand. \"The watch wants a face. {name} only wants to know whose market you took it for.\"",
+          "theft_unseen": "\"{keeper} is short and blames the cat,\" he says. \"Nobody saw a thing. That is what gave you away: {name} knows everyone else in {home} who is that good.\"",
+          "any": "\"You lifted something from {keeper}'s stall,\" he says. \"{name} would like a word about whose stall that is.\""
+        },
+        "choices": {
+          "share": {
+            "text": "Give {name} a share ({cost})",
+            "hint": "The market is open to you for ten days, as far as they mind it.",
+            "hint_no": "Your purse does not hold {cost}.",
+            "done": "He counts {cost} into a sock. \"{name} likes people who can divide. Ten days. Mind the watch, they do not take shares. Well, not from you.\"",
+            "talk": "Somebody saw you counting coins with that loafer by the wanted post. Folk count along, you know.",
+            "talk_keeper": "The thieves say you are paid up with them. I pay them too. It is a comfort to have it in common.",
+            "memory": "\"You sent my share without being asked twice. I remember that sort of thing.\""
+          },
+          "sell": {
+            "text": "Sell him what you lifted ({cost})",
+            "hint": "Less than the man behind the tavern gives, but he asks in daylight. You see where the goods go: evidence.",
+            "hint_no": "You have no lifted goods on you.",
+            "done": "The goods go into a basket of turnips and {cost} comes out. You watch the basket leave by the south road, and who takes it.",
+            "talk": "Goods from the market have turned up on the south road again, sold by a man with a turnip basket. Funny sort of turnips.",
+            "talk_keeper": "I saw my own wares on a barrow by the south road, going cheap. I had half a mind to buy them back.",
+            "memory": "\"Your goods sold well. The turnips, less so.\""
+          },
+          "job": {
+            "text": "Ask what {name} would pay for more",
+            "hint": "Lift from another stall than {keeper}'s within {days}: {cost}, and a good word. Fail, and they hold it against you.",
+            "done": "\"Any stall but {keeper}'s, within {days},\" he says. \"{cost} when it is done. We shall know. We do not need telling.\"",
+            "talk": "The keepers have started tying their goods down. They say {name} is trying out somebody new.",
+            "talk_keeper": "They tell me the next one will not be my stall. I was not sure whether to thank them.",
+            "failed": {
+              "talk": "Whoever {name} hired for the market never did the work. I should not like to be owing that household.",
+              "memory": "\"You took a job from me and went for a walk. I dislike walks.\""
+            }
+          },
+          "refuse": {
+            "text": "Tell him the market is nobody's",
+            "hint": "They will take it as an answer, and look for you on the road.",
+            "done": "\"I shall say you were busy,\" he says, not unkindly. \"{name} will say something else. Keep off the roads after dark. Or before it.\"",
+            "talk": "I hear you told {name}'s man no to his face. Brave. Are you taking the road home?",
+            "talk_keeper": "You robbed me, and then you would not split it with them. I do not know what to make of you.",
+            "memory": "\"My man says the market is nobody's. He was quoting you. I had him say it twice.\""
+          }
+        },
+        "lapsed": {
+          "talk": "That loafer behind the wanted post waited days for somebody. He left looking like bad news.",
+          "memory": "\"I sent a man to speak with you. He tells me it is a nice view, the back of a post.\""
+        }
+      },
+      "job_done": {
+        "notice": "The loafer is behind the wanted post again, and this time he is smiling.",
+        "body": {
+          "any": "\"Two stalls, one pair of hands,\" he says. \"{name} is pleased, and that is rarer than money. Here is the money, though. If you would like it regular, I am to say there is a place for you by the fire.\""
+        },
+        "choices": {
+          "take": {
+            "text": "Take the {cost} and go",
+            "hint": "Paid and quits. They think the better of you.",
+            "done": "He pays {cost} in worn coppers. \"Pity,\" he says. \"The fire is a good one.\"",
+            "talk": "Two stalls robbed in a week, and nobody hanged for it. The watch says it is following a trail. It has been following it into the Flagon.",
+            "memory": "\"The one from the market. Good hands. You might have stayed for supper.\""
+          },
+          "join": {
+            "text": "Take the {cost} and the place by the fire",
+            "hint": "You ride with {band}. His word stands for you, so the watch hears nothing.",
+            "done": "He pays {cost} and shakes your hand, which costs you a ring's worth of nerves. \"Up at the crag, then. Knock before you come round the rocks.\"",
+            "talk": "They say {name} has a new hand, somebody from the town. Everybody is being very polite to everybody.",
+            "memory": "\"My runner spoke for you. He has never spoken for anyone. Do not make him sorry.\""
+          }
+        },
+        "lapsed": {
+          "talk": "That loafer stood behind the wanted post with a purse in his hand for three days. Nobody robbed him, which tells you whose purse it was."
+        }
+      }
+    },
+    "tyrant": {
+      "prompt": "[@interact] See what the ruler's sergeant wants",
+      "title": "The ruler's sergeant",
+      "subtitle": "Collecting for {name}",
+      "first": {
+        "notice": "One of {name}'s sergeants is asking after you by the wanted post. He has {keeper}'s name on a paper.",
+        "body": {
+          "theft_named": "\"{keeper}'s stall was robbed, so {keeper}'s levy came up short,\" says the sergeant. \"The loss is the keeper's fault, for being robbed. {fine}, or the stall is shut. You were standing near it, I hear. Very near.\"",
+          "theft": "\"{keeper}'s stall was robbed, so {keeper}'s levy came up short,\" says the sergeant. \"No thief, no excuse. {fine} by tonight, or the stall is shut. I am asking about for anyone who saw something. Did you see something?\"",
+          "arson": "\"The tithe grain is ash, and it was {name}'s ash by rights,\" says the sergeant. \"{keeper} had the keeping of it, so {keeper} has the paying: {fine} to start with. Unless somebody would care to tell me a better story.\"",
+          "any": "\"{keeper} owes {name} {fine},\" says the sergeant. \"Unless you have a better story.\""
+        },
+        "choices": {
+          "pay": {
+            "text": "Pay {keeper}'s fine ({cost})",
+            "hint": "{keeper} keeps the stall, and will hear who paid.",
+            "hint_no": "Your purse does not hold {cost}.",
+            "done": "The sergeant bites a copper out of habit. \"Very neighbourly,\" he says, and scratches {keeper} off the paper.",
+            "talk": "You paid {keeper}'s fine to the ruler's men. Nobody does that. People have been trying to work out why.",
+            "talk_keeper": "You paid my fine. I have thought about why you would, and I have decided not to think about it any more. Thank you."
+          },
+          "own_up": {
+            "text": "Say it was you",
+            "hint": "The watch puts {cost} on your head, and {keeper} is let alone.",
+            "done": "He looks at you for some time. \"That is not how this usually goes,\" he says, and writes {cost} beside your name instead of {keeper}'s.",
+            "talk": "You owned up to the ruler's own sergeant. My mother would have liked you. She would have locked the pantry, mind.",
+            "talk_keeper": "You told them it was you, so they let me be. I am still angry. I am angry and I still have a stall."
+          },
+          "blame": {
+            "text": "Say it was {foe_band}",
+            "hint": "The patrols go up after {foe}, who will find out who sent them.",
+            "done": "\"{foe}. Naturally,\" says the sergeant, and he almost runs. By evening there are lanterns on the south road.",
+            "talk": "The ruler's men went up after {foe} over a robbery. {foe}'s people swear it was not them, and for once they sound hurt.",
+            "talk_keeper": "They say it was {foe} who robbed me. I have been robbed by {foe}'s people for years. They have always said good morning first.",
+            "memory_foe": "\"I have been hunted for a great many things I did. Yours was the first I did not.\""
+          },
+          "silent": {
+            "text": "Say you saw nothing",
+            "hint": "{keeper} pays {cost} for having been robbed. The town will talk about that, at night, in low voices.",
+            "done": "\"Nobody ever does,\" says the sergeant, and goes to see {keeper} with two men and a box.",
+            "talk": "{keeper} was robbed, and then fined for it. Some of us have had about enough of {name}.",
+            "talk_keeper": "First the thief, then the sergeant. The thief was quicker about it, and took less."
+          }
+        },
+        "lapsed": {
+          "talk": "The sergeant got tired of asking and fined {keeper} anyway. Some of us have had about enough of {name}.",
+          "talk_keeper": "The sergeant asked everybody who robbed me. Nobody would say. So I paid for it."
+        }
+      }
+    },
+    "cult": {
+      "prompt": "[@interact] Speak with the woman in grey",
+      "title": "A woman in grey",
+      "subtitle": "She has walked in from the quarry",
+      "first": {
+        "notice": "A woman in grey has been sitting behind the wanted post since morning. She says she will wait for you, and she has your boots right.",
+        "body": {
+          "theft": "\"They have your name on a paper,\" she says. \"{name} says a name is a thing other people put on you. We have a hood that will take it off again. {name} asks nothing for it. Not today.\"",
+          "arson": "\"You lit a great light, and now they are all looking for you by it,\" she says. \"{name} was moved. We have a hood for you. {name} asks nothing for it. Not today.\"",
+          "any": "\"The watch is looking for you,\" she says. \"{name} is not looking. {name} has found you.\""
+        },
+        "choices": {
+          "hood": {
+            "text": "Take the hood",
+            "hint": "A grey hood and coat: from a few steps off, nobody will know you. They will ask something back within days.",
+            "done": "The coat smells of candle and wet stone. She does up the collar for you like a mother. \"There,\" she says. \"Nobody.\"",
+            "talk": "There is one more grey hood about than there was last week. I counted. I count them every night now.",
+            "memory": "\"The hood suits you. Everyone it has ever fitted said the same.\""
+          },
+          "ask": {
+            "text": "Ask what {name} wants with you",
+            "hint": "She answers honestly, which is worse. Evidence against {name}.",
+            "done": "She tells you: the names given up, the houses signed over, the well they are digging and what it is for. She thinks it is good news.",
+            "talk": "Somebody has been asking what goes on up at the quarry. Good. I was beginning to think it was only me who heard the digging.",
+            "memory": "\"You ask questions. The well likes questions. It keeps them.\""
+          },
+          "inform": {
+            "text": "Tell the watch where she sleeps",
+            "hint": "{name} is exposed and the watch goes up to the quarry. {band} will not forgive it.",
+            "done": "The watch thanks you in the voice it keeps for people it is also looking for. By dark there are torches at the quarry.",
+            "talk": "The watch has been up at the quarry with torches. They came back quieter than they went.",
+            "memory": "\"You sent us visitors. Two of them stayed.\""
+          },
+          "refuse": {
+            "text": "Send her home",
+            "hint": "She will not ask again over this.",
+            "done": "\"It will keep,\" she says, and folds the hood as if for a child who has gone up a size.",
+            "talk": "That woman in grey walked back to the quarry alone. She was humming. I would rather she had been cross.",
+            "memory": "\"You were offered a door and preferred the weather. The door is still there.\""
+          }
+        },
+        "lapsed": {
+          "talk": "That woman in grey sat behind the wanted post for three days and never ate. Then she thanked the post and left."
+        }
+      },
+      "favour": {
+        "notice": "The woman in grey is behind the wanted post again. She is looking at your hood as if it were hers.",
+        "body": {
+          "any": "\"{name} hoped you were keeping warm,\" she says. \"There are new ones up at the quarry, and new ones eat. You will want to help. People do.\""
+        },
+        "choices": {
+          "give": {
+            "text": "Give for the new ones ({cost})",
+            "hint": "The debt is paid, and {band} grow on it.",
+            "hint_no": "Your purse does not hold {cost}.",
+            "done": "She takes {cost} without counting it. \"Now we are even,\" she says. \"It is a lonely feeling, being even. You know where we are.\"",
+            "talk": "They have been buying bread for forty up at the quarry. There were thirty of them last week.",
+            "memory": "\"You fed us once. You may eat with us whenever you are hungry enough.\""
+          },
+          "refuse": {
+            "text": "Tell her you owe nobody",
+            "hint": "The hood is yours. So is the grudge.",
+            "done": "\"No,\" she agrees. \"Nobody. That is what we made you.\" She does not say goodbye.",
+            "talk": "Somebody has chalked a hood on the wall by the well, with no face in it. I would wash it off, but you first.",
+            "memory": "\"You kept the hood and forgot the hand that gave it. We have not forgotten the head.\""
+          }
+        },
+        "lapsed": {
+          "talk": "The woman in grey came back for somebody, and somebody did not come. She has chalked a hood on the wall by the well.",
+          "memory": "\"She waited for you. We take note of who is waited for.\""
+        }
+      }
+    },
+    "usurper": {
+      "prompt": "[@interact] Speak with the gentleman in good boots",
+      "title": "A gentleman in good boots",
+      "subtitle": "He gives no name, but he gives {name}'s",
+      "first": {
+        "notice": "A gentleman in very good boots is reading the wanted notices, and not turning the page. He nods to you.",
+        "body": {
+          "arson": "\"Somebody has burnt the ruler's grain,\" he says pleasantly. \"{name} deplores it. {name} also keeps a place for people who deplore the ruler in so practical a way. There is {cost} in it, and there will be a great deal more when the seat changes hands.\"",
+          "any": "\"The ruler's men dislike you,\" he says. \"{name} takes that for a reference.\""
+        },
+        "choices": {
+          "retainer": {
+            "text": "Take {name}'s coin ({cost})",
+            "hint": "You stand with the claimant. If a hard hand holds the town, those who would rise against it gain a friend.",
+            "done": "He pays {cost} and has you initial for it, which he seems to find funny. \"The west road,\" he says, \"past the bridge. Somebody will know you.\"",
+            "talk": "They say {name} is paying people in this town. Nobody will say who. Several have new boots.",
+            "memory": "\"The one with the torch. I tell people I never heard of you. I tell them so warmly.\""
+          },
+          "proof": {
+            "text": "Ask to have the offer in writing",
+            "hint": "He is vain enough. A letter in {name}'s hand is evidence.",
+            "done": "He writes it out on his knee and signs with a flourish. It is treason in a very fair hand, and it is in your pocket.",
+            "talk": "Somebody has a letter of {name}'s that ought to have been burnt. Everyone has heard of it. I should not like to be holding it.",
+            "memory": "\"You have a letter of mine. I think of it often. I think of you, too.\""
+          },
+          "sell_out": {
+            "text": "Hand him to the watch ({cost})",
+            "hint": "{name} is exposed, and hunted. So will you be, by {name}'s friends.",
+            "done": "The boots turn out to be poor for running. The watch pays you {cost} and asks you nothing about grain, this once.",
+            "talk": "They took a gentleman in good boots by the wanted post, and now {name} is wanted by name. Who talked, I wonder.",
+            "memory": "\"He was my cousin. The boots were a present.\""
+          },
+          "refuse": {
+            "text": "Tell him you burnt it for no one",
+            "hint": "He will not press. A claimant can wait.",
+            "done": "\"How alarming,\" he says, and means it. \"Then I was never here. Neither were you, with luck.\"",
+            "talk": "Whoever lit the granary did it for nobody, they say. I would have liked it better if there had been a plan.",
+            "memory": "\"You are the one who does it for nothing. Sit where I can see you.\""
+          }
+        },
+        "lapsed": {
+          "talk": "That gentleman in the good boots read the same wanted notice for three days. He must have it by heart."
+        }
+      }
     }
   }
 }

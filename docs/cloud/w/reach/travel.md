@@ -172,6 +172,13 @@ All three registered in `tools/ci/run_godot_headless_ci.ps1`.
 - One decree of each kind per realm at a time (Chronicle rule; several kinds hold together since the ruler fix,
   `test_w_fix_ruler_live`); each decree is still tested in its own journey here.
 - The levy and the road robbers use the combat encounter bodies; no mustering drill animation.
+- **The road's due (G063):** who holds land (`ValleyManor`) at either end of the road finds "Take the road's due" on a caravan's
+  card. It goes into that land's chest; each one taken in a fortnight halves the next (`progression/manor_live.json` `road_due`,
+  `ValleyManor.road_due`, saved in the manor's record; `test_w_manor_dues_live` MD7).
+- **The collector and the reeve in other towns:** they set out from the house that does the counting there (`TownDuties`
+  "counting": bank, money changer, town hall, shop, inn), and go back into it (`test_w_duties_live` TD7).
+- **Not done, coin's weight (A63):** the pack's weight slows nobody in the walked world (only what is worn does), so a
+  heavy purse would be a number with nothing behind it. It wants the lead's word first: shall a full pack slow a man?
 - The road party's other people (carters, watch, pilgrims) have no bodies; the caravan shows a wagon only.
 - A road party left standing when the game is saved is not restored (the trip row keeps `met`).
 - Region on (`REALM_REGION=1`): trips skip hamlets outside the open country (`hamlet_in_country`) and the places are placed on

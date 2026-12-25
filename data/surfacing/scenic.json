@@ -53,7 +53,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "It has a voice like a wet glass. Far below, somebody's living herd answers. {boon_text}"
+     "result": "It has a voice like a wet glass. Far below, somebody's living herd answers. {boon_note}"
     },
     {
      "id": "hang",
@@ -214,7 +214,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "At the end of the stone the big prints go on, deep and even, towards the good land. He got there. {boon_text}"
+     "result": "At the end of the stone the big prints go on, deep and even, towards the good land. He got there. {boon_note}"
     },
     {
      "id": "sweep",
@@ -251,7 +251,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "It smells of eggs and it is wonderful. {boon_text}"
+     "result": "It smells of eggs and it is wonderful. {boon_note}"
     },
     {
      "id": "break",
@@ -294,7 +294,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You had meant to say something clever. What you do say you have never told anybody. A little clay runs down one long neck. {boon_text}"
+     "result": "You had meant to say something clever. What you do say you have never told anybody. A little clay runs down one long neck. {boon_note}"
     },
     {
      "id": "knock",
@@ -312,41 +312,45 @@
     }
    ]
   },
-  "sc:giants_cradle": {
+  "sc:agate_log": {
    "template": "scenic",
    "biome": "badlands",
-   "title": "the ribs in the hillside",
-   "prompt": "Climb in between the ribs",
-   "line": "A row of ribs taller than a house arches out of the striped bank. Inside, out of the wind, a small one lies curled up, also stone.",
-   "tale": "Scholars came with crates and ropes, and saw how the two were lying, and went home to argue about something else.",
-   "form": "Eight brown fossil ribs 5 m high curving out of a cream and red clay bank, a second skeleton no longer than a cart curled inside them, soft dust floor, a hawk's nest of white sticks",
+   "title": "the log that would not burn",
+   "prompt": "Knock on the fallen log",
+   "line": "A great tree lies in drums on the clay, sawn as neatly as if for the winter. The cut ends are red and yellow and blue, and shine.",
+   "tale": "A settler's boy was sent for firewood and came back at dark with a bent axe and a splinter of it. His father threw it on the fire. It lay there all winter among the coals, looking at them, and in the spring they sold the farm and bought a horse with it, and a town.",
+   "form": "A stone tree trunk 14 m long and 1.3 m thick lying on grey clay, broken into eleven drums, bark of brown stone, polished cut faces ringed in scarlet, honey yellow, violet and white crystal that catch the sun, a scatter of bright chips",
    "hours": "",
    "occupants": {
-    "default": "a hawk's nest in the third rib"
+    "default": "a lizard, on the stump, the colour of the stump"
    },
    "more": [
     {
-     "id": "shelter",
-     "text": "Lie down between the ribs for a while",
-     "hint": "It is the only shade for miles.",
+     "id": "count",
+     "text": "Count the rings on the largest drum",
+     "hint": "All of them.",
      "effect": {
-      "heal": 0.5,
+      "boon": "patience",
+      "boon_days": 2,
       "once_per_day": true
      },
-     "result": "The wind goes over the top. You sleep as you have not slept since you were small."
+     "result": "Four hundred and six. In the two hundredth year it was dry. It does not seem to have worried since. {boon_note}"
     },
     {
-     "id": "dig",
-     "text": "Dig out a tooth to sell",
-     "hint": "There are plenty. One will be missed by nobody who can say so.",
+     "id": "chip",
+     "text": "Pick out a loose heart of crystal",
+     "hint": "The tree is past minding. The clay is not.",
      "effect": {
-      "item": "giant_tooth",
+      "item": "crystal_core",
       "count": 1,
       "loot_days": 25,
-      "boon": "ill_omen",
-      "boon_days": 2
+      "risk": {
+       "p": 0.35,
+       "hurt": 0.09,
+       "text": "The drum had been waiting two hundred million years to roll over."
+      }
      },
-     "result": "It takes an hour, and comes out as long as your hand. The wind finds its way in, just where you were working.",
+     "result": "It is a violet thing, the size of an egg. It is quite cold, and stays so in your hand.",
      "refused_state": "It has given what it had. Leave it some days."
     }
    ]
@@ -373,7 +377,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "It comes back in your voice, only it sounds pleased to see you. {boon_text}"
+     "result": "It comes back in your voice, only it sounds pleased to see you. {boon_note}"
     },
     {
      "id": "insult",
@@ -384,7 +388,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "The word goes out, thinks better of it, and comes back as something about breakfast. {boon_text}"
+     "result": "The word goes out, thinks better of it, and comes back as something about breakfast. {boon_note}"
     }
    ]
   },
@@ -410,7 +414,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "By the end you have a voice like a clerk. It is quieter than when you began. {boon_text}"
+     "result": "By the end you have a voice like a clerk. It is quieter than when you began. {boon_note}"
     },
     {
      "id": "carve",
@@ -421,7 +425,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You make a poor job of the second letter. You leave room under it. {boon_text}"
+     "result": "You make a poor job of the second letter. You leave room under it. {boon_note}"
     }
    ]
   },
@@ -459,7 +463,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "She makes you hold out both hands. \"Don't boil them,\" she says. \"Put them in somewhere that needs it.\" {boon_text}"
+     "result": "She makes you hold out both hands. \"Don't boil them,\" she says. \"Put them in somewhere that needs it.\" {boon_note}"
     }
    ]
   },
@@ -485,7 +489,7 @@
       "boon_days": 3,
       "once_per_day": true
      },
-     "result": "Tick, it says. Then the bread is dust, and the chairs, and the whole house lets out its breath. It is ten past four. {boon_text}"
+     "result": "Tick, it says. Then the bread is dust, and the chairs, and the whole house lets out its breath. It is ten past four. {boon_note}"
     },
     {
      "id": "bread",
@@ -525,7 +529,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "The petals think about it. Then they turn, all of them, towards you. {boon_text}"
+     "result": "The petals think about it. Then they turn, all of them, towards you. {boon_note}"
     },
     {
      "id": "clear",
@@ -563,7 +567,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "The bread tastes of the best day you ever had. When you say thank you, twelve chairs creak. {boon_text}"
+     "result": "The bread tastes of the best day you ever had. When you say thank you, twelve chairs creak. {boon_note}"
     },
     {
      "id": "spoon",
@@ -618,23 +622,23 @@
     }
    ]
   },
-  "sc:white_hand": {
+  "sc:down_moon": {
    "template": "scenic",
    "biome": "chalk_downs",
-   "title": "the white hand",
-   "prompt": "Lay your palm in the great palm",
-   "line": "A hand is cut into the turf, forty paces from wrist to fingertip, with the chalk showing white. It is held up as if to say stop. Or good morning.",
-   "tale": "Every village keeps one finger clean. The thumb belonged to a village that is not there any more. Somebody keeps it clean.",
-   "form": "A 40 m open hand cut through green turf to bright chalk on a steep slope, crisp edges but for one blurred finger, wooden pegs, seen whole only from across the valley",
+   "title": "the moon on the down",
+   "prompt": "Put your shoulder to the white ball",
+   "line": "A white ball stands on the top of the ridge, twice as high as a man, so round that you took it for the moon coming up.",
+   "tale": "On the longest day the upper village rolls it down to the lower, and on the shortest the lower village pushes it back. They give it a coat of lime each time. The oldest song about it calls it the apple.",
+   "form": "A perfect ball of limewashed chalk 3.4 m across on the crown of a bare green ridge, faint rings where old coats have flaked, a groove of worn turf leading away on either side, a lime bucket and a long brush, wedges under it",
    "hours": "",
    "occupants": {
-    "default": "a lark, going up out of the ring finger"
+    "default": "two rams, one on either side, each waiting for the other to begin"
    },
    "more": [
     {
-     "id": "scour",
-     "text": "Scour a yard of the thumb",
-     "hint": "There is a scraper under the gorse.",
+     "id": "lime",
+     "text": "Give it a coat of lime",
+     "hint": "It is thirstier than it looks.",
      "effect": {
       "tend_days": 10,
       "rumour": "tended",
@@ -642,21 +646,23 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "White dust to your elbows. From across the valley you could cover what you did with one grain of rice. It is clean, though. {boon_text}"
+     "result": "One side of the moon is new. It is a good deal bigger than you thought, and by one coat bigger than it was. {boon_note}"
     },
     {
-     "id": "stone",
-     "text": "Prise a flint out of the wrist",
-     "hint": "Good flint, the size of a loaf.",
+     "id": "push",
+     "text": "Take out the wedge and push",
+     "hint": "Everyone wants to know.",
      "effect": {
-      "item": "stone_dust",
-      "count": 1,
-      "loot_days": 9,
-      "boon": "ill_omen",
-      "boon_days": 1
+      "boon": "light_feet",
+      "boon_days": 1,
+      "risk": {
+       "p": 0.3,
+       "hurt": 0.1,
+       "text": "It moves. It moves back."
+      },
+      "once_per_day": true
      },
-     "result": "It leaves a hole, right where one would feel for a pulse.",
-     "refused_state": "It has given what it had. Leave it some days."
+     "result": "It goes an inch, sighs, and settles. In two villages, doors open. {boon_note}"
     }
    ]
   },
@@ -682,7 +688,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You are a little flat. It waits for you. Then for one breath there is one voice, and it goes down to the bottom of the world. {boon_text}"
+     "result": "You are a little flat. It waits for you. Then for one breath there is one voice, and it goes down to the bottom of the world. {boon_note}"
     },
     {
      "id": "lower",
@@ -726,7 +732,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "A sail, then a gull, then a sail that was a gull. By the time you get up you have forgiven somebody. {boon_text}"
+     "result": "A sail, then a gull, then a sail that was a gull. By the time you get up you have forgiven somebody. {boon_note}"
     },
     {
      "id": "coin",
@@ -738,7 +744,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "There are eight there already, all green. You put yours down beside the smallest. {boon_text}"
+     "result": "There are eight there already, all green. You put yours down beside the smallest. {boon_note}"
     }
    ]
   },
@@ -764,7 +770,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "For as long as the sun allows, you have a red heart that anyone could see. {boon_text}"
+     "result": "For as long as the sun allows, you have a red heart that anyone could see. {boon_note}"
     },
     {
      "id": "flake",
@@ -807,7 +813,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "It is a tune by the time you reach the end. You did not make it up. It was in the order in which they stood. {boon_text}"
+     "result": "It is a tune by the time you reach the end. You did not make it up. It was in the order in which they stood. {boon_note}"
     },
     {
      "id": "sleep",
@@ -844,7 +850,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "You had forgotten how warm it is to be seen. {boon_text}"
+     "result": "You had forgotten how warm it is to be seen. {boon_note}"
     },
     {
      "id": "seed",
@@ -881,7 +887,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You tell him about the last town, and the price of bread. A long time after, a leaf blows out from under his nose. {boon_text}"
+     "result": "You tell him about the last town, and the price of bread. A long time after, a leaf blows out from under his nose. {boon_note}"
     },
     {
      "id": "beard",
@@ -919,7 +925,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "It roars like a bull the whole way, and so do you. {boon_text}"
+     "result": "It roars like a bull the whole way, and so do you. {boon_note}"
     },
     {
      "id": "still",
@@ -958,7 +964,7 @@
       "boon_days": 3,
       "once_per_day": true
      },
-     "result": "On the other side is exactly the same sand. You wipe your feet all the same, and something in the wind lets you be. {boon_text}"
+     "result": "On the other side is exactly the same sand. You wipe your feet all the same, and something in the wind lets you be. {boon_note}"
     },
     {
      "id": "sill",
@@ -976,47 +982,45 @@
     }
    ]
   },
-  "sc:lantern_row": {
+  "sc:flowering_boots": {
    "template": "scenic",
    "biome": "fen",
-   "title": "the lanterns nobody lights",
-   "prompt": "Follow the row of posts",
-   "line": "Eleven posts go out across the black water with a lantern on each. They are lit. The oil dried up in them in your grandmother's time.",
-   "tale": "A ferryman lit them each night for the one who was late. Then he was late himself. The fen has had to do it, and does it as well as it can, in green.",
-   "form": "Eleven leaning tarred posts in a curve over still black water, an iron lantern on each with a small green flame that has no wick, mist at knee height, rotten planks between them",
+   "title": "the boots that stayed",
+   "prompt": "Look at the row of boots",
+   "line": "Boots stand in the black mud, forty or so, singly and in pairs, all of them going the same way. Marsh marigolds are growing out of them.",
+   "tale": "The fen takes hold by the boots. Those who let go of them came home in their socks, and were laughed at, and had grandchildren. It is said that you can tell the others. There the flowers come up in the middle of nowhere, with no boot at all.",
+   "form": "Some forty old leather boots of all sizes sunk to the ankle in glossy black mud in a straggling line 20 m long, tops full of yellow marsh marigolds and moss, laces trailing, one very small red pair side by side, brown water between",
    "hours": "",
    "occupants": {
-    "default": "a bittern, somewhere, like a man blowing over a jug"
+    "default": "a frog, in a left one, size nine"
    },
    "more": [
     {
-     "id": "trim",
-     "text": "Clean the glass of the first lantern",
-     "hint": "With your sleeve. It has been a while.",
+     "id": "unlace",
+     "text": "Loosen your own laces",
+     "hint": "It is what the place is for.",
      "effect": {
-      "tend_days": 6,
-      "rumour": "tended",
-      "boon": "fair_meeting",
-      "boon_days": 1,
+      "boon": "safe_passage",
+      "boon_days": 2,
       "once_per_day": true
      },
-     "result": "Under the grime the green goes gold. One after another, all down the row, they stand up straighter. {boon_text}"
+     "result": "You walk on a little ridiculously, and a good deal safer. {boon_note}"
     },
     {
-     "id": "follow",
-     "text": "Go out along them to the last",
-     "hint": "The planks are not what they were.",
+     "id": "pull",
+     "text": "Pull out a good pair",
+     "hint": "They look nearly new.",
      "effect": {
-      "item": "tomb_amulet",
+      "item": "peat",
       "count": 1,
-      "loot_days": 25,
+      "loot_days": 6,
       "risk": {
-       "p": 0.45,
-       "hurt": 0.1,
-       "text": "The seventh plank is not there. The water is a good deal deeper than it looks and tastes of a thousand years."
+       "p": 0.4,
+       "hurt": 0.07,
+       "text": "It holds on. When it lets go, it does so all at once, and you sit down hard."
       }
      },
-     "result": "At the end is a boat with nobody in it, and on the seat something left as a fare.",
+     "result": "The boot comes up with a sigh. No boot in it: a boot's shape, all peat.",
      "refused_state": "It has given what it had. Leave it some days."
     }
    ]
@@ -1044,7 +1048,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You tie the knot and let it go. It goes down for a surprisingly long time. {boon_text}"
+     "result": "You tie the knot and let it go. It goes down for a surprisingly long time. {boon_note}"
     },
     {
      "id": "pull",
@@ -1062,47 +1066,41 @@
     }
    ]
   },
-  "sc:breathing_ring": {
+  "sc:lace_lady": {
    "template": "scenic",
    "biome": "fungal_forest",
-   "title": "the ring that breathes",
-   "prompt": "Breathe when the ring breathes",
-   "line": "Seven caps as wide as cartwheels rise and sink together, slowly, with a sigh of blue dust. After a minute you are doing it too.",
-   "tale": "The mushroom folk bring their quarrels here. They stand in the ring until all are breathing alike. After that, they say, it is hard to remember which of them was angry.",
-   "form": "A ring of seven teal caps 2 m wide on pale stems, lamellae glowing faintly, all swelling and settling in one slow rhythm, blue motes puffing out on the outbreath, soft dark loam",
+   "title": "the lady in lace",
+   "prompt": "Lift the hem of the lace",
+   "line": "One mushroom stands apart from the others, twice your height, and from under its cap a white net falls all the way to the ground, as fine as anything in a church.",
+   "tale": "A lacemaker lived in here for a summer to learn the pattern. She learned it. Queens have worn it. None of them has been told why there is always a window open wherever it hangs.",
+   "form": "A pale stalk 3.5 m tall under a small green-brown pitted cap, a white lace skirt of open hexagons hanging from it to the ground in a bell 3 m wide, faint light inside, dark loam and small orange cups at the hem, slow flies",
    "hours": "",
    "occupants": {
-    "default": "seven big mushrooms, or one"
+    "default": "flies, in evening dress"
    },
    "more": [
     {
-     "id": "breathe",
-     "text": "Stay for a hundred breaths",
-     "hint": "Count, if you can.",
+     "id": "inside",
+     "text": "Go in under the lace and look out",
+     "hint": "Breathe through your mouth.",
      "effect": {
-      "heal": 0.5,
-      "boon": "patience",
-      "boon_days": 1,
+      "boon": "clear_head",
+      "boon_days": 2,
+      "heal": 0.2,
       "once_per_day": true
      },
-     "result": "You get to thirty. Much later somebody is still counting, and it is not you. {boon_text}"
+     "result": "The whole wood is drawn on white squares, each a little different. You stay for as long as you can hold your breath. {boon_note}"
     },
     {
-     "id": "dust",
-     "text": "Gather the blue dust in a cloth",
-     "hint": "Hold your breath.",
+     "id": "learn",
+     "text": "Copy one square on the back of your hand",
+     "hint": "With a burnt stick.",
      "effect": {
-      "item": "moth_dust",
-      "count": 1,
-      "loot_days": 8,
-      "risk": {
-       "p": 0.4,
-       "hurt": 0.08,
-       "text": "You did not hold your breath. For a while everyone you have ever met is very small and wants to shake your hand."
-      }
+      "boon": "humble_heart",
+      "boon_days": 2,
+      "once_per_day": true
      },
-     "result": "The cloth glows in your bag like a stolen evening.",
-     "refused_state": "It has given what it had. Leave it some days."
+     "result": "It took you six tries, and it is wrong in the corner. She got the rest of it by August. {boon_note}"
     }
    ]
   },
@@ -1139,49 +1137,46 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "A pulse goes out from your hand in every direction. Far off, something that had been following you sits down. {boon_text}"
+     "result": "A pulse goes out from your hand in every direction. Far off, something that had been following you sits down. {boon_note}"
     }
    ]
   },
-  "sc:blue_nave": {
+  "sc:returned_things": {
    "template": "scenic",
    "biome": "glacier",
-   "title": "the blue hall in the ice",
-   "prompt": "Go in under the blue",
-   "line": "The ice has opened in one long arch, and the light inside is the colour that other blues are copied from. It creaks like a ship.",
-   "tale": "Pilgrims cut a bench in the wall, so long ago that the glacier has carried it half a mile. The place where they sat to look at the mountain now looks at the sea.",
-   "form": "A smooth meltwater arch 5 m high and 20 m deep in glowing blue ice, scalloped walls with bubbles in lines, a carved bench tilted by the ice's movement, one clear drip",
+   "title": "the counter of lost things",
+   "prompt": "See what the ice has given back",
+   "line": "Flat rocks stand on stems of blue ice, like tables, and on each somebody has laid things out in a row: a ladder, a kettle, one snowshoe, a hat.",
+   "tale": "The ice takes what is dropped up there and brings it down to here in forty years or so. People come in August to see whether anything is theirs. A man found the ring that he had been thrown out for losing. He took it home. She said that she had meant it as a figure of speech.",
+   "form": "Seven flat grey boulders each balanced on a waisted stem of clear blue ice 0.8 to 1.6 m tall, set about in dirty snow, on them a broken ladder, a kettle, a snowshoe, a red hat, a fiddle without strings, a boot, a row of buttons; meltwater trickling between",
    "hours": "",
    "occupants": {
-    "default": "nobody; a drip, counting"
+    "default": "an ermine, minding the counter"
    },
    "more": [
     {
-     "id": "sit",
-     "text": "Sit on the pilgrims' bench",
-     "hint": "Keep your cloak under you.",
+     "id": "claim",
+     "text": "Say that the hat is yours",
+     "hint": "Nobody here will argue.",
      "effect": {
       "boon": "frost_ward",
       "boon_days": 3,
       "once_per_day": true
      },
-     "result": "You sit where they sat, half a mile further on. It is a long time since anyone has gone so far by doing so little. {boon_text}"
+     "result": "It fits. You find yourself thinking of a mountain that you have never seen. {boon_note}"
     },
     {
-     "id": "hum",
-     "text": "Hum, and wait",
-     "hint": "The ice hums back. It is also what holds up the roof.",
+     "id": "lay",
+     "text": "Lay out what has melted free since",
+     "hint": "It is only fair to the owners.",
      "effect": {
-      "boon": "far_dream",
+      "tend_days": 8,
+      "rumour": "tended",
+      "boon": "humble_heart",
       "boon_days": 1,
-      "risk": {
-       "p": 0.25,
-       "hurt": 0.12,
-       "text": "The roof answers with a piece of itself."
-      },
       "once_per_day": true
      },
-     "result": "It takes your one note away down the hall and brings back a chord. {boon_text}"
+     "result": "Half a spoon, a horseshoe, a small tin soldier. You put him in the front row, where he can see who is coming. {boon_note}"
     }
    ]
   },
@@ -1207,7 +1202,7 @@
       "boon_days": 3,
       "once_per_day": true
      },
-     "result": "You whistle it through, and once again. It is only the light that moved. It was only the light. {boon_text}"
+     "result": "You whistle it through, and once again. It is only the light that moved. It was only the light. {boon_note}"
     },
     {
      "id": "brooch",
@@ -1226,45 +1221,41 @@
     }
    ]
   },
-  "sc:cairn_of_names": {
+  "sc:eleven_shirts": {
    "template": "scenic",
    "biome": "highland_moor",
-   "title": "the cairn that grows",
-   "prompt": "Add a stone to the cairn",
-   "line": "Everyone who passes adds a stone, and so the cairn is as high as a house, though there is no house for miles, and hardly anyone passes.",
-   "tale": "In the great mist a pedlar walked round it all night, one hand on the stones, telling them what he had to sell. He went home and gave up selling. He said that he had never had such good customers.",
-   "form": "A rough cone of grey stones 5 m high on a bare heather ridge, one white stone near the top, a dark handhold worn round it at waist height, mist lying below",
+   "title": "the eleven shirts",
+   "prompt": "Feel whether the shirts are dry",
+   "line": "A tall post with four crossbars stands alone on the ridge, like a ship's mast. Eleven white shirts are flying from it. There is no house.",
+   "tale": "Whoever comes over the moor wet through may take a dry one, and hang up his own. That was sixty years ago, and there are still eleven. One has been to sea. One was married in, twice, by different men. They are not the same shirts, of course. But they are.",
+   "form": "A weathered post 5 m tall with four crossbars like a ship's yards on a bare heather ridge, eleven white shirts streaming level from it, each beating at its own time, wooden pegs, a smooth stone to stand on, low cloud behind",
    "hours": "",
    "occupants": {
-    "default": "the wind, going through its pockets"
+    "default": "the wind, in all of them at once"
    },
    "more": [
     {
-     "id": "add",
-     "text": "Find a good one and carry it up",
-     "hint": "From the bottom of the hill, or it does not count.",
+     "id": "change",
+     "text": "Change your shirt for a dry one",
+     "hint": "Yours will do for the next man.",
      "effect": {
-      "tend_days": 5,
-      "rumour": "tended",
-      "boon": "careful_step",
+      "heal": 0.3,
+      "boon": "warm_bones",
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You set it where it wants to go. The whole heap gives a click, like a tongue. {boon_text}"
+     "result": "It is too long in the arms, and smells of heather. Behind you your own fills up and waves. {boon_note}"
     },
     {
-     "id": "take",
-     "text": "Take the white stone from near the top",
-     "hint": "Everyone's eye goes to it.",
+     "id": "sew",
+     "text": "Sew on a button",
+     "hint": "There is a needle stuck in the post.",
      "effect": {
-      "item": "tribal_token",
-      "count": 1,
-      "loot_days": 30,
-      "boon": "ill_omen",
-      "boon_days": 2
+      "tend_days": 7,
+      "rumour": "tended",
+      "once_per_day": true
      },
-     "result": "There is a name on the underside. The mist, which was down in the valley, is not.",
-     "refused_state": "It has given what it had. Leave it some days."
+     "result": "Not a good button, but the right side out. Somebody will be glad of it in February."
     }
    ]
   },
@@ -1292,7 +1283,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "It catches. Beyond the wall a spoon stops against a pot, and after a while goes on. {boon_text}"
+     "result": "It catches. Beyond the wall a spoon stops against a pot, and after a while goes on. {boon_note}"
     },
     {
      "id": "warm",
@@ -1333,7 +1324,7 @@
       },
       "once_per_day": true
      },
-     "result": "You put your head up through a green floor into a room full of birds, all of them talking about you. {boon_text}"
+     "result": "You put your head up through a green floor into a room full of birds, all of them talking about you. {boon_note}"
     },
     {
      "id": "root",
@@ -1370,7 +1361,7 @@
       "heal": 0.2,
       "once_per_day": true
      },
-     "result": "One. Then six. Then the whole sky's worth, and at the end of it, exactly on the beat, the rain. {boon_text}"
+     "result": "One. Then six. Then the whole sky's worth, and at the end of it, exactly on the beat, the rain. {boon_note}"
     },
     {
      "id": "gold",
@@ -1425,50 +1416,46 @@
       },
       "once_per_day": true
      },
-     "result": "In the middle you stop, and the whole thing goes on walking a little without you. {boon_text}"
+     "result": "In the middle you stop, and the whole thing goes on walking a little without you. {boon_note}"
     }
    ]
   },
-  "sc:river_goes_home": {
+  "sc:basket_shop": {
    "template": "scenic",
    "biome": "karst",
-   "title": "the hole where the river goes",
-   "prompt": "Watch the river go down the hole",
-   "line": "A whole river walks up to this hole and steps in. There is no splash. If you wait, there is a sound like someone putting down a trunk.",
-   "tale": "They threw in a barrel of red dye, to see where it came out. It came out nine days later, in three villages and one well, and the priest there had to answer some questions.",
-   "form": "A clear stream 4 m wide sliding over a smooth lip into a round black shaft hung with ferns, a rainbow in the spray, a carved warning post, wet stone polished like a shoulder",
+   "title": "the shop on a rope",
+   "prompt": "Pull the string beside the basket",
+   "line": "A basket hangs from a rope at the foot of a stone needle. The rope goes up, and up, into the leaves at the top. There is a slate with prices.",
+   "tale": "He went up thirty years ago to be alone, and found that he missed selling things. The prices are those of the year he went. People have tried to tell him, by letter. He sends down the change, and once, a cabbage, with regards.",
+   "form": "A limestone needle 13 m tall and hardly 3 m thick, streaked grey and rust with ferns in its cracks, a green mop of trees on its head, a rope and pulley at the rim, a wide wicker basket at the foot beside a chalked slate, a bell on a string",
    "hours": "",
    "occupants": {
-    "default": "a dipper, thinking better of it"
+    "default": "a hat, very small, right at the top"
    },
    "more": [
     {
-     "id": "send",
-     "text": "Send a leaf boat down with a wish in it",
-     "hint": "Somebody will find it at the other end.",
+     "id": "buy",
+     "text": "Put in three coppers and pull",
+     "hint": "Honey, it says. The three is written like an eight.",
      "effect": {
-      "boon": "small_wish",
+      "cost_cp": 3,
+      "item": "honey",
+      "count": 1,
+      "loot_days": 5
+     },
+     "result": "Up it goes, turning. After some time it comes down again with a pot of honey and one copper too few, or too many. You never work it out.",
+     "refused_state": "It has given what it had. Leave it some days."
+    },
+    {
+     "id": "letter",
+     "text": "Send up a letter with the news",
+     "hint": "He might like to know who is king.",
+     "effect": {
+      "boon": "road_news",
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "It goes round twice, for the look of the thing, and is gone. {boon_text}"
-    },
-    {
-     "id": "ledge",
-     "text": "Reach down to what has caught on the ledge",
-     "hint": "Rivers drop things when they are in a hurry.",
-     "effect": {
-      "item": "river_pearl",
-      "count": 1,
-      "loot_days": 11,
-      "risk": {
-       "p": 0.35,
-       "hurt": 0.12,
-       "text": "The rock is as smooth as it looks."
-      }
-     },
-     "result": "Your fingers close on a mussel the river had not finished opening.",
-     "refused_state": "It has given what it had. Leave it some days."
+     "result": "It comes back with a line under yours, in chalk: Who was it before? {boon_note}"
     }
    ]
   },
@@ -1504,49 +1491,46 @@
       "boon_days": 3,
       "once_per_day": true
      },
-     "result": "He looks at the lake for a long time. \"Next year,\" he says. But he has put his boots on. {boon_text}"
+     "result": "He looks at the lake for a long time. \"Next year,\" he says. But he has put his boots on. {boon_note}"
     }
    ]
   },
-  "sc:heron_court": {
+  "sc:glass_shore": {
    "template": "scenic",
    "biome": "lakeland",
-   "title": "the island of grey judges",
-   "prompt": "Wade out to the herons' island",
-   "line": "On a small island every branch holds a heron, and every heron stands on one leg. They look down at you over their collars.",
-   "tale": "The fishermen bring their disputes here. Each man states his case, aloud. Whichever of them the herons fly away from has lost. There has never been an appeal.",
-   "form": "An islet 15 m across crowned with three bare white-streaked trees, big stick nests, thirty grey herons on one leg facing the same way, lilies all round, a plank for the plaintiff",
+   "title": "the bay of glass balls",
+   "prompt": "Wade in among the glass",
+   "line": "The whole of the little bay is full of glass balls, green and blue and amber, thousands of them, knocking together as the water breathes.",
+   "tale": "There is a glass blower on the far shore. He blows one for every day that his daughter is away, and lets it go, so that she can find the way home. She came home years ago. She lives on this side, and cannot think how to tell him.",
+   "form": "A pebble cove 12 m wide heaped with hollow glass balls from fist to head size in sea green, cobalt and amber, piled at the back and thinning to the waterline, each with a hard glint and a coloured shade, one wrapped in old net, a small hut's smoke across the water",
    "hours": "",
    "occupants": {
-    "default": "thirty herons. They will hear you now"
+    "default": "the sun, in all of them"
    },
    "more": [
     {
-     "id": "plead",
-     "text": "Say what you did, and why",
-     "hint": "Speak up. They are old.",
+     "id": "hold",
+     "text": "Hold one up and look at the lake through it",
+     "hint": "A blue one.",
      "effect": {
-      "boon": "true_answer",
+      "boon": "far_dream",
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You put it as fairly as you can, and then more fairly than that. Nobody flies away. {boon_text}"
+     "result": "Everything is upside down and very small, and all of it is there: the far shore, a chimney, and a man on a jetty. {boon_note}"
     },
     {
-     "id": "feather",
-     "text": "Take a dropped feather from under the nests",
-     "hint": "Mind your hat.",
+     "id": "keep",
+     "text": "Take one of the old ones, with a pearl of water in it",
+     "hint": "He has made a few.",
      "effect": {
-      "item": "crow_feather",
+      "item": "river_pearl",
       "count": 1,
-      "loot_days": 6,
-      "risk": {
-       "p": 0.5,
-       "hurt": 0.03,
-       "text": "The court gives its finding, from above, all at once."
-      }
+      "loot_days": 12,
+      "boon": "fair_meeting",
+      "boon_days": 1
      },
-     "result": "Long and grey, with a point as if it had been cut to write with.",
+     "result": "The drop inside is older than the road. On the far shore, a small light goes on. {boon_note}",
      "refused_state": "It has given what it had. Leave it some days."
     }
    ]
@@ -1575,7 +1559,7 @@
       "hours": "night",
       "once_per_day": true
      },
-     "result": "In, and the whole river is gold. Out, and there is no river. After a while you could not say who is keeping time. {boon_text}",
+     "result": "In, and the whole river is gold. Out, and there is no river. After a while you could not say who is keeping time. {boon_note}",
      "refused_hours": "Nothing yet. The place keeps this for {hours_word}."
     },
     {
@@ -1620,7 +1604,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You put it down and go. There is a puff of pipe smoke. It was probably mist. {boon_text}"
+     "result": "You put it down and go. There is a puff of pipe smoke. It was probably mist. {boon_note}"
     },
     {
      "id": "saucer",
@@ -1633,7 +1617,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "Two knots on a floating log open, and look at you, and shut. {boon_text}"
+     "result": "Two knots on a floating log open, and look at you, and shut. {boon_note}"
     }
    ]
   },
@@ -1661,7 +1645,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "It takes much longer than you expected, to find one. You write it as neatly as you can. {boon_text}"
+     "result": "It takes much longer than you expected, to find one. You write it as neatly as you can. {boon_note}"
     },
     {
      "id": "read",
@@ -1709,48 +1693,47 @@
       "hurt": 0.03,
       "once_per_day": true
      },
-     "result": "You pull until you see stars. The axe stays where it is. But you could swear that the oak leaned back. {boon_text}"
+     "result": "You pull until you see stars. The axe stays where it is. But you could swear that the oak leaned back. {boon_note}"
     }
    ]
   },
-  "sc:street_of_lamps": {
+  "sc:hour_graves": {
    "template": "scenic",
    "biome": "necropolis_plain",
-   "title": "the street where they are at home",
-   "prompt": "Walk down the street of tombs",
-   "line": "Two rows of small stone houses face each other across a lane. In front of each stands a lamp, a doorstep and a boot scraper.",
-   "tale": "The masons were told to build tombs, and had only ever built houses. The dead are known to be quieter here than anywhere on the plain. There is a waiting list.",
-   "form": "A straight 40 m lane between twenty small mausoleums built like cottages, doorsteps, shutters and iron lamps, some lit, long shadows under a low violet sun, swept gravel",
+   "title": "the family of the hours",
+   "prompt": "Stand where the shadow lies",
+   "line": "A thin black needle of stone stands on the plain, with twelve graves round it in half a ring. Its shadow is lying across one of them.",
+   "tale": "A clockmaker set it up for his household, and gave each of them an hour. So everyone is called on, every fine day, and nobody has to wait more than one. The youngest was afraid of the dark. She has noon.",
+   "form": "A slender four-sided obelisk of black stone 9 m tall with a gilt tip, twelve low white slabs laid round it in a half circle 14 m across, each with a number and a name, one long hard shadow like a clock hand across pale violet gravel",
    "hours": "",
    "occupants": {
-    "default": "the neighbours. Most of them are in"
+    "default": "a raven, on time"
    },
    "more": [
     {
-     "id": "light",
-     "text": "Light the lamps that have gone out",
-     "hint": "Knock first. It is polite.",
+     "id": "wait",
+     "text": "Wait with one of them until the shadow has passed",
+     "hint": "An hour, at the most.",
      "effect": {
       "boon": "quiet_dead",
       "boon_days": 3,
-      "tend_days": 7,
-      "rumour": "tended",
+      "heal": 0.2,
       "once_per_day": true
      },
-     "result": "You go down one side and up the other. By the last house somebody has left a chair out. {boon_text}"
+     "result": "It comes over the stone, and over your hands, and is gone. It felt very much like being remembered. {boon_note}"
     },
     {
-     "id": "door",
-     "text": "Try a door that stands ajar",
-     "hint": "They are out, perhaps.",
+     "id": "gild",
+     "text": "Scrape some gold from the tip where it has fallen",
+     "hint": "It is only the one flake.",
      "effect": {
       "item": "grave_goods",
       "count": 1,
-      "loot_days": 20,
+      "loot_days": 25,
       "boon": "ill_omen",
-      "boon_days": 3
+      "boon_days": 2
      },
-     "result": "It is laid out as neatly as a bride's chest. When you turn round, every door in the street is ajar.",
+     "result": "Gold leaf, as thin as an excuse. The shadow has got as far as your foot, and does not seem to be going on.",
      "refused_state": "It has given what it had. Leave it some days."
     }
    ]
@@ -1778,7 +1761,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You find yourself explaining the bread. The wind goes through the thyme like someone putting in a pinch more. {boon_text}"
+     "result": "You find yourself explaining the bread. The wind goes through the thyme like someone putting in a pinch more. {boon_note}"
     },
     {
      "id": "herbs",
@@ -1817,7 +1800,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "It takes an hour. The boy hands you a cup without looking away from the stone. No water was ever so much your own. {boon_text}"
+     "result": "It takes an hour. The boy hands you a cup without looking away from the stone. No water was ever so much your own. {boon_note}"
     },
     {
      "id": "sneak",
@@ -1856,7 +1839,7 @@
       "boon_days": 3,
       "once_per_day": true
      },
-     "result": "It was for a goat. You leave the coins on the bench and undo the knot. Somewhere, a man sleeps better, or his grandson. {boon_text}"
+     "result": "It was for a goat. You leave the coins on the bench and undo the knot. Somewhere, a man sleeps better, or his grandson. {boon_note}"
     },
     {
      "id": "tie",
@@ -1867,46 +1850,46 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You make the knot tight. It is good to see it hanging there with all the others, and moving a little in the wind. {boon_text}"
+     "result": "You make the knot tight. It is good to see it hanging there with all the others, and moving a little in the wind. {boon_note}"
     }
    ]
   },
-  "sc:black_mirror": {
+  "sc:combed_gold": {
    "template": "scenic",
    "biome": "obsidian_fields",
-   "title": "the glass that is slow",
-   "prompt": "Look at yourself in the black glass",
-   "line": "One wall of the frozen flow is as flat as a mirror, and black. You are in it, very clear. You are a little late.",
-   "tale": "A captain shaved here on the morning of the battle, and saw himself wipe the razor, turn, and fall. He went home to his farm. People still say that he ran. He let them.",
-   "form": "A vertical sheet of flawless black volcanic glass 3 m high in a jagged flow, a perfect dark reflection of the sky and a thin orange seam at its foot, a razor and a dry bowl on a ledge",
+   "title": "the golden hair",
+   "prompt": "Touch the golden drift",
+   "line": "Something lies along the black rock in the lee of every edge, yellow as straw and as fine as hair. It stirs when you breathe.",
+   "tale": "When the mountain is angry, the wind pulls the fire out into threads, and this is where it lets them fall. A bride once had a dress spun of it. She was the most beautiful thing that anyone had ever seen, and she did not sit down all day.",
+   "form": "Drifts of hair-thin golden volcanic glass up to a metre deep, combed by the wind into long parallel strands against jagged black glass, tufts streaming from every spike, a wooden comb and one torn glove on a ledge",
    "hours": "",
    "occupants": {
-    "default": "you"
+    "default": "nobody; a small brown bird that has learned to line its nest with something else"
    },
    "more": [
     {
-     "id": "wait",
-     "text": "Wait for yourself to catch up",
-     "hint": "Stand quite still.",
-     "effect": {
-      "boon": "careful_step",
-      "boon_days": 3,
-      "once_per_day": true
-     },
-     "result": "At last you both blink at once. He nods first. {boon_text}"
-    },
-    {
-     "id": "shard",
-     "text": "Break a blade from the edge",
-     "hint": "The sharpest thing in the world, and no handle.",
+     "id": "gather",
+     "text": "Gather some with your gloves on",
+     "hint": "It gets through gloves.",
      "effect": {
       "item": "obsidian_shard",
       "count": 1,
-      "loot_days": 8,
-      "hurt": 0.08
+      "loot_days": 9,
+      "hurt": 0.05
      },
-     "result": "You do not feel it cut you. You only see it, in the glass, a moment afterwards.",
+     "result": "The rock beneath is sharper than the hair. You come away with a piece of it, and with forty small regrets.",
      "refused_state": "It has given what it had. Leave it some days."
+    },
+    {
+     "id": "comb",
+     "text": "Draw the comb through it, once",
+     "hint": "Slowly. With the wind.",
+     "effect": {
+      "boon": "glass_chime",
+      "boon_days": 2,
+      "once_per_day": true
+     },
+     "result": "It goes through without catching. The whole drift rings, thinly, like somebody thinking of a tune. {boon_note}"
     }
    ]
   },
@@ -1933,7 +1916,7 @@
       "heal": 0.2,
       "once_per_day": true
      },
-     "result": "It is up before you have finished your bread. You would not have thought that you could be so proud of a radish. {boon_text}"
+     "result": "It is up before you have finished your bread. You would not have thought that you could be so proud of a radish. {boon_note}"
     },
     {
      "id": "coal",
@@ -1946,47 +1929,50 @@
       "boon": "warm_bones",
       "boon_days": 2
      },
-     "result": "It does not. It does not seem to like you, either, but it is warm. {boon_text}",
+     "result": "It does not. It does not seem to like you, either, but it is warm. {boon_note}",
      "refused_state": "It has given what it had. Leave it some days."
     }
    ]
   },
-  "sc:resin_saint": {
+  "sc:acorn_bank": {
    "template": "scenic",
    "biome": "pine_upland",
-   "title": "the saint in the pine",
-   "prompt": "Look into the amber",
-   "line": "Resin has run down the oldest pine for so long that it has made a window, gold and as deep as your arm. There is something in it with folded hands.",
-   "tale": "It is a wooden saint that a woodcutter nailed there after a bad fall. He had meant to paint it. The tree has done it for him. It took a hundred years over the face.",
-   "form": "A massive old pine with a fall of clear golden resin 2 m tall over a hollow, a little wooden figure and a bee held inside, sun coming through from behind, needles and pale granite",
+   "title": "the bank of acorns",
+   "prompt": "Look closely at the studded trunk",
+   "line": "A dead pine stands silver in the sun, and from the root to the broken top it is set with acorns, each knocked into a hole of its own.",
+   "tale": "The savings bank in the valley failed on a Monday. On the Tuesday someone nailed its brass plate up here. The woodpeckers have never missed a payment since, and there is a clerk who walks up on Sundays to look at the books.",
+   "form": "A barkless silver pine trunk 9 m tall and 1.2 m through, covered in thousands of brown acorns fitted flush in rows like studs, a tarnished brass plate at eye level, chips and old cups heaped round its foot",
    "hours": "",
    "occupants": {
-    "default": "a saint, and one surprised bee"
+    "default": "a red-capped woodpecker, who would like to see some proof of who you are"
    },
    "more": [
     {
-     "id": "polish",
-     "text": "Rub the amber clear with your sleeve",
-     "hint": "He likes to see out.",
+     "id": "deposit",
+     "text": "Find an acorn and knock it in",
+     "hint": "It has to fit the hole. That is the whole of banking.",
      "effect": {
-      "tend_days": 8,
-      "rumour": "tended",
-      "boon": "frost_ward",
-      "boon_days": 1,
+      "boon": "patience",
+      "boon_days": 2,
       "once_per_day": true
      },
-     "result": "It comes up like honey against a window. The bee, you notice, is looking at the saint. {boon_text}"
+     "result": "The fourth hole takes it. A red cap looks round the trunk, checks it with two knocks, and lets it stand. {boon_note}"
     },
     {
-     "id": "drop",
-     "text": "Take a drop that has fallen",
-     "hint": "He has plenty. He made them.",
+     "id": "withdraw",
+     "text": "Take the wax and feathers from the hollow",
+     "hint": "It is where they keep the reserve.",
      "effect": {
-      "item": "peat_resin",
+      "item": "crow_feather",
       "count": 1,
-      "loot_days": 6
+      "loot_days": 8,
+      "risk": {
+       "p": 0.45,
+       "hurt": 0.04,
+       "text": "The whole board of directors comes down on your hat."
+      }
      },
-     "result": "It is still warm. It smells like the inside of a violin.",
+     "result": "Feathers, and a good many eyes on your back.",
      "refused_state": "It has given what it had. Leave it some days."
     }
    ]
@@ -2013,7 +1999,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "The wheel gives one more turn, out of habit. Then you hear how much birdsong there was behind it. {boon_text}"
+     "result": "The wheel gives one more turn, out of habit. Then you hear how much birdsong there was behind it. {boon_note}"
     },
     {
      "id": "grease",
@@ -2028,134 +2014,123 @@
     }
    ]
   },
-  "sc:ladder_town": {
+  "sc:hand_wall": {
    "template": "scenic",
    "biome": "redrock_canyon",
-   "title": "the town with the ladders drawn up",
-   "prompt": "Call up to the windows",
-   "line": "High in the red wall there is a town, with doors and windows, and corn on the sills. The ladders have been pulled up. It was a long time ago.",
-   "tale": "They saw something come up the river, and pulled up the ladders, and waited for it to go. No one knows what it was. They are said to have been very patient people.",
-   "form": "A sandstone alcove 30 m up a banded red cliff holding two dozen neat square houses with dark windows, ladders hanging just out of reach, corn cobs on a sill, a ribbon of green river below",
+   "title": "the wall of hands",
+   "prompt": "Hold your hand up to the wall",
+   "line": "Under the overhang the red rock is covered with hands, white and black and yellow, hundreds of them, the lowest no higher than your knee.",
+   "tale": "Each child is lifted up to leave one. The next year it is measured against it, and leaves another. There is one that comes back forty times, always the left. In the end it is held up by somebody else, and beside it there is a very small new one.",
+   "form": "A leaning red sandstone wall 9 m long and 4 m high under an overhang, crowded with some three hundred stencilled handprints in white, charcoal and ochre, small ones low and large ones high, clay bowls of dried paint on a ledge, warm bounced light",
    "hours": "",
    "occupants": {
-    "default": "someone's row of clay pots"
+    "default": "swifts, in a hurry"
    },
    "more": [
     {
-     "id": "call",
-     "text": "Call up that it has gone",
-     "hint": "Somebody ought to tell them.",
+     "id": "press",
+     "text": "Leave your own",
+     "hint": "There is paint in the bowl, if you spit.",
+     "effect": {
+      "boon": "ancestors_nod",
+      "boon_days": 3,
+      "once_per_day": true
+     },
+     "result": "Between a tall yellow one and one with a finger missing there was a space. It fits you as if it had been kept. {boon_note}"
+    },
+    {
+     "id": "find",
+     "text": "Look for the one that comes back",
+     "hint": "It has a crooked thumb.",
      "effect": {
       "boon": "humble_heart",
       "boon_days": 2,
+      "heal": 0.2,
       "once_per_day": true
      },
-     "result": "It has gone, says the wall. Gone, say the windows. A little later one small stone falls, as if someone had stood up. {boon_text}"
-    },
-    {
-     "id": "climb",
-     "text": "Climb the finger holds",
-     "hint": "Cut for smaller hands.",
-     "effect": {
-      "item": "tribal_token",
-      "count": 1,
-      "loot_days": 20,
-      "risk": {
-       "p": 0.4,
-       "hurt": 0.18,
-       "text": "The fifth hold was made to come out. They had thought about it, too."
-      }
-     },
-     "result": "The floor is swept. On it a child's game is laid out, half played. You take the piece that is winning.",
-     "refused_state": "It has given what it had. Leave it some days."
+     "result": "You lose it at about twenty, and find it again at thirty, a little higher, in blue. Something must have gone well that year. {boon_note}"
     }
    ]
   },
-  "sc:the_kiss": {
+  "sc:long_swing": {
    "template": "scenic",
    "biome": "redrock_canyon",
-   "title": "the two stones that lean",
-   "prompt": "Stand under the two stones",
-   "line": "Two red towers lean together high overhead, and do not quite touch. There is a hand's breadth of blue between them.",
-   "tale": "They say it was a yard, in the old songs, and the songs are exact. The young people measure it on midsummer day, with a kite. There is going to be such a party.",
-   "form": "Two banded sandstone fins 25 m tall curving to within a hand of each other at the top, a sliver of blue sky, kite tails caught in the gap, warm bounced light on cream sand below",
+   "title": "the long swing",
+   "prompt": "Sit down on the swing",
+   "line": "Two ropes come down out of the sky, from the lip of the red rock, and there is a board between them. It is moving, a little.",
+   "tale": "A rope maker had a daughter who was afraid of falling. He said that one cannot fall from a thing which is always coming back. Nobody knows how he got up there. She sits in it on her name day. She is seventy, and he would not like her to go so high.",
+   "form": "A leaning red sandstone fin 11 m tall with a jutting lip, two pale ropes hanging 9 m from it to a worn plank seat that swings in a slow wide arc, a scuffed hollow in the cream sand below, ropes spliced in many colours of new and old hemp",
    "hours": "",
    "occupants": {
-    "default": "a wren in the gap, being tactful"
+    "default": "the wind, having its turn"
    },
    "more": [
     {
-     "id": "lie",
-     "text": "Lie on your back and look up through the gap",
-     "hint": "One cloud at a time.",
+     "id": "swing",
+     "text": "Swing, as high as it goes",
+     "hint": "Oh, go on.",
      "effect": {
-      "heal": 0.35,
       "boon": "light_feet",
-      "boon_days": 1,
-      "once_per_day": true
-     },
-     "result": "You could swear it is less than a hand. You could swear you heard them hold their breath. {boon_text}"
-    },
-    {
-     "id": "kite",
-     "text": "Free the oldest kite tail",
-     "hint": "It has been there since your grandmother's time.",
-     "effect": {
-      "boon": "fair_meeting",
       "boon_days": 2,
+      "heal": 0.2,
       "risk": {
-       "p": 0.25,
-       "hurt": 0.1,
-       "text": "The kite comes down. So does what held it."
+       "p": 0.15,
+       "hurt": 0.08,
+       "text": "You let go at the wrong end of it."
       },
       "once_per_day": true
      },
-     "result": "There is a name on it, and another name. Both are quite common hereabouts now. {boon_text}"
-    }
-   ]
-  },
-  "sc:drowned_bell": {
-   "template": "scenic",
-   "biome": "river_delta",
-   "title": "the tower that stands in the river",
-   "prompt": "Row your hand in the water by the bell",
-   "line": "The top of a tower stands out of the brown river, just the bell and the roof. Swallows live in it. Below it is the town.",
-   "tale": "The river moved house one night, and the town was in the way. Each year, on that night, the ferrymen rest their oars, and the bell rings by itself for as long as it takes to climb to the roof.",
-   "form": "A tiled bell stage standing 3 m clear of a wide brown channel, a green bronze bell, swallows' nests under every beam, roof ridges just visible under the water, papyrus on both banks",
-   "hours": "",
-   "occupants": {
-    "default": "swallows, coming in over the old high street"
-   },
-   "more": [
+     "result": "At the top there is a moment without any weight in it at all. You have it eleven times. {boon_note}"
+    },
     {
-     "id": "ring",
-     "text": "Ring it once, with your hand",
-     "hint": "Once is for thank you.",
+     "id": "splice",
+     "text": "Look over the splices and tar the worn one",
+     "hint": "Someone is going to sit in it.",
      "effect": {
-      "boon": "storm_sense",
-      "boon_days": 1,
-      "tend_days": 6,
+      "tend_days": 9,
       "rumour": "tended",
       "once_per_day": true
      },
-     "result": "The note goes along the water and then, it seems, down. All the swallows leave and all come back. {boon_text}"
+     "result": "You tar it, and test it with your whole weight, and then once more, for no reason that you would give."
+    }
+   ]
+  },
+  "sc:stray_field": {
+   "template": "scenic",
+   "biome": "river_delta",
+   "title": "the field that came with the flood",
+   "prompt": "Open the gate of the stray field",
+   "line": "A bean field lies on the mud bank, a little crooked, with its fence, its gate and its row of sunflowers. It was not here before the flood.",
+   "tale": "It came down in the night with the farmer asleep in the hut. He woke up in another parish. The neighbours brought him soup, and wanted to know about his beans. He pays his tax up the river, his tithe down it, and has asked the flood to be good enough to leave it at that.",
+   "form": "A raft of logs and packed reeds 9 m long, aground and tilted by a hand's breadth, black soil on top with bean poles, cabbages in rows and a line of tall sunflowers, a wattle fence, a painted gate, roots hanging over the edge into the mud",
+   "hours": "",
+   "occupants": {
+    "default": "a farmer, hoeing, on what he calls the poop"
+   },
+   "more": [
+    {
+     "id": "hoe",
+     "text": "Hoe a row for him",
+     "hint": "It does not take long. It is a short field.",
+     "effect": {
+      "tend_days": 6,
+      "rumour": "tended",
+      "boon": "deep_roots",
+      "boon_days": 1,
+      "once_per_day": true
+     },
+     "result": "He looks along your row and says that it leans to the north. Then he says that everything here does. {boon_note}"
     },
     {
-     "id": "dive",
-     "text": "Dive for what lies on the roofs",
-     "hint": "You can see the ridge tiles from here.",
+     "id": "rope",
+     "text": "Help him double the mooring rope",
+     "hint": "He would like to stay.",
      "effect": {
-      "item": "drowned_pearl",
-      "count": 1,
-      "loot_days": 14,
-      "risk": {
-       "p": 0.4,
-       "hurt": 0.14,
-       "text": "The high street has a current in it."
-      }
+      "boon": "safe_harbour",
+      "boon_days": 2,
+      "once_per_day": true
      },
-     "result": "Your hand finds a gutter, and in the gutter a string of something round. A fish looks out of a window at you.",
-     "refused_state": "It has given what it had. Leave it some days."
+     "result": "Two turns round the willow. He pats the gatepost as if it were a horse. {boon_note}"
     }
    ]
   },
@@ -2181,7 +2156,7 @@
       "boon_days": 3,
       "once_per_day": true
      },
-     "result": "It is shorter than you thought. She finds you a place on the lowest shelf, and moves somebody up without saying who. {boon_text}"
+     "result": "It is shorter than you thought. She finds you a place on the lowest shelf, and moves somebody up without saying who. {boon_note}"
     },
     {
      "id": "take",
@@ -2192,7 +2167,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "\"The road by the three willows is the safe one,\" it says, \"tell him so, if he comes.\" You would know those willows anywhere. {boon_text}"
+     "result": "\"The road by the three willows is the safe one,\" it says, \"tell him so, if he comes.\" You would know those willows anywhere. {boon_note}"
     }
    ]
   },
@@ -2219,7 +2194,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "They go quiet, then loud again. One uses your foot to be taller. {boon_text}"
+     "result": "They go quiet, then loud again. One uses your foot to be taller. {boon_note}"
     },
     {
      "id": "nails",
@@ -2264,7 +2239,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "You do the sleeve and then, as well as you can, the cheek. You find that you have been careful about the eyes. {boon_text}"
+     "result": "You do the sleeve and then, as well as you can, the cheek. You find that you have been careful about the eyes. {boon_note}"
     },
     {
      "id": "pinch",
@@ -2277,7 +2252,7 @@
       "boon": "small_wish",
       "boon_days": 1
      },
-     "result": "It is very good salt. You look down the road too. It is hard not to. {boon_text}",
+     "result": "It is very good salt. You look down the road too. It is hard not to. {boon_note}",
      "refused_state": "It has given what it had. Leave it some days."
     }
    ]
@@ -2314,7 +2289,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You are quite sure of yourself, until it is the other one's turn. It takes most of the jar. {boon_text}"
+     "result": "You are quite sure of yourself, until it is the other one's turn. It takes most of the jar. {boon_note}"
     }
    ]
   },
@@ -2341,7 +2316,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "There is a hollow, and in the hollow a wet place the shape of a foot. You drink from it lying down. {boon_text}"
+     "result": "There is a hollow, and in the hollow a wet place the shape of a foot. You drink from it lying down. {boon_note}"
     },
     {
      "id": "tusk",
@@ -2359,42 +2334,46 @@
     }
    ]
   },
-  "sc:rain_from_below": {
+  "sc:leashed_stone": {
    "template": "scenic",
    "biome": "skyshard_reach",
-   "title": "the rain that goes up",
-   "prompt": "Put out your hand over the pool",
-   "line": "The pool is raining. Drop after drop lets go of the water and climbs past your face and is gone into the sky.",
-   "tale": "A child asked where it goes. Her father said that somewhere up there somebody must be standing under it, looking up and saying what odd weather. She has set out a cup for him, up on a pole. It is upside down.",
-   "form": "A still round pool 6 m wide from which slow bright drops rise in columns to a floating rock overhead trailing roots, a tin cup inverted on a tall pole, rings on the water closing inwards",
+   "title": "the stone on a leash",
+   "prompt": "Lay your hand on the chain",
+   "line": "A ship's chain comes up out of the ground and goes straight into the air. At the other end of it a rock as big as a barn is pulling, like a dog that has seen something.",
+   "tale": "They bought it from a village up the ridge, for the shade. In a dry summer it is walked over the turnips, eight men to the chain. It broke loose once and was gone for a week. It came back by itself, in the night, and somebody had tied a ribbon on it.",
+   "form": "A mossy boulder 6 m across hanging 9 m up, straining at a taut ship's chain that slants from a great iron ring in the bedrock, slow tugs running down the links, dust and pebbles drifting upwards from it, a faded ribbon, a round cold shade on the grass",
    "hours": "",
    "occupants": {
-    "default": "nobody; a cup on a pole, the wrong way up"
+    "default": "a rock. It leans down a little"
    },
    "more": [
     {
-     "id": "catch",
-     "text": "Drink it as it goes by",
-     "hint": "You have to be over it.",
+     "id": "stay",
+     "text": "Sit for a while in its shade",
+     "hint": "It goes where you go.",
      "effect": {
-      "drink": 1.0,
-      "boon": "far_dream",
+      "heal": 0.35,
+      "boon": "stone_calm",
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "It tickles your chin. It tastes of having somewhere to be. {boon_text}"
+     "result": "You move a little to the left. After a decent pause, so does the shade. {boon_note}"
     },
     {
-     "id": "send",
-     "text": "Send up something to whoever is there",
-     "hint": "It would be only polite.",
+     "id": "walk",
+     "text": "Unhook the chain and take it for a turn",
+     "hint": "Eight men, they said.",
      "effect": {
-      "cost_cp": 1,
-      "boon": "fey_luck",
+      "boon": "light_feet",
       "boon_days": 2,
+      "risk": {
+       "p": 0.35,
+       "hurt": 0.12,
+       "text": "It has seen something."
+      },
       "once_per_day": true
      },
-     "result": "You hold the copper over the pool and let go of it. It turns over once, winks, and goes up like a lark. {boon_text}"
+     "result": "You take it to the thorn tree and back, mostly on the ground. {boon_note}"
     }
    ]
   },
@@ -2437,7 +2416,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "You have time to choose. It comes down into your hand like a remark. {boon_text}"
+     "result": "You have time to choose. It comes down into your hand like a remark. {boon_note}"
     }
    ]
   },
@@ -2465,7 +2444,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You make a good knot of it. All along the skyline the grass lies down and gets up again, as if something had gone by at a gallop. {boon_text}"
+     "result": "You make a good knot of it. All along the skyline the grass lies down and gets up again, as if something had gone by at a gallop. {boon_note}"
     },
     {
      "id": "sleep",
@@ -2503,7 +2482,7 @@
       "boon_days": 3,
       "once_per_day": true
      },
-     "result": "One drop falls on it, out of nothing at all. You go over what it might have meant all the rest of the day. {boon_text}"
+     "result": "One drop falls on it, out of nothing at all. You go over what it might have meant all the rest of the day. {boon_note}"
     },
     {
      "id": "strike",
@@ -2519,7 +2498,7 @@
       },
       "once_per_day": true
      },
-     "result": "The sound goes out as a ring in the grass. You watch it go. It does not come back. {boon_text}"
+     "result": "The sound goes out as a ring in the grass. You watch it go. It does not come back. {boon_note}"
     }
    ]
   },
@@ -2546,7 +2525,7 @@
       "boon_days": 3,
       "once_per_day": true
      },
-     "result": "You have never been so hot, and then so cold, or made such a noise. You come out new. There is a third towel. {boon_text}"
+     "result": "You have never been so hot, and then so cold, or made such a noise. You come out new. There is a third towel. {boon_note}"
     },
     {
      "id": "wood",
@@ -2584,7 +2563,7 @@
       "boon_days": 3,
       "once_per_day": true
      },
-     "result": "You walk away and do not look back, as one is told. Something cracks a bone, politely. {boon_text}"
+     "result": "You walk away and do not look back, as one is told. Something cracks a bone, politely. {boon_note}"
     },
     {
      "id": "fur",
@@ -2602,40 +2581,40 @@
     }
    ]
   },
-  "sc:hedge_door": {
+  "sc:scarecrow_wedding": {
    "template": "scenic",
    "biome": "temperate_meadow",
-   "title": "the gate that stays where it was",
-   "prompt": "Go through the gate",
-   "line": "A gate stands in the middle of a hayfield. The hedge it belonged to is long gone. All the footpaths still go through it.",
-   "tale": "They grubbed the hedge out in his father's time. He meant to take down the gate, but he had always kissed his wife there. So have their children, though not each other's wives, or not often.",
-   "form": "A silver-grey five-bar gate alone in deep hay, three trodden paths meeting at it and parting beyond, a worn latch, buttercups, a robin, thatch and elm trees far off",
+   "title": "the scarecrows' wedding",
+   "prompt": "Take a place among the guests",
+   "line": "Two rows of scarecrows stand in the barley in their best clothes, all turned one way. The two at the front are holding hands.",
+   "tale": "The bride's father lost the hay and called it off until a better year. The clothes were made by then. Her aunts could not bear to fold them away, so they gave the wedding to somebody who had the time.",
+   "form": "Twenty-two straw figures 1.6 m tall in faded good coats, hats and skirts, two rows either side of a trodden aisle in ripe barley, bride and groom at the head with stuffed gloves pinned together, her veil lifting in the wind, a crow on most shoulders",
    "hours": "",
    "occupants": {
-    "default": "a robin on the top bar"
+    "default": "crows, on both sides of the family"
    },
    "more": [
     {
-     "id": "through",
-     "text": "Go through, and shut it behind you",
-     "hint": "One does.",
+     "id": "toast",
+     "text": "Say a few words about the couple",
+     "hint": "Somebody ought to.",
      "effect": {
-      "boon": "light_feet",
-      "boon_days": 1,
-      "heal": 0.15,
+      "boon": "fair_meeting",
+      "boon_days": 2,
       "once_per_day": true
      },
-     "result": "There is nothing on the other side that was not there before. But you have arrived. {boon_text}"
+     "result": "You do it rather well. One hat falls off, at the right moment. {boon_note}"
     },
     {
-     "id": "swing",
-     "text": "Sit on the top bar and swing",
-     "hint": "It squeaks in two notes.",
+     "id": "restuff",
+     "text": "Put fresh straw in the best man",
+     "hint": "He has been letting himself go.",
      "effect": {
-      "heal": 0.3,
+      "tend_days": 7,
+      "rumour": "tended",
       "once_per_day": true
      },
-     "result": "Out, and back. A long time ago somebody told you to get down from there."
+     "result": "He stands up straight again. From the lane you would swear that he was sober."
     }
    ]
   },
@@ -2699,7 +2678,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "It takes one step. You find that you took it slowly. {boon_text}"
+     "result": "It takes one step. You find that you took it slowly. {boon_note}"
     },
     {
      "id": "shelter",
@@ -2714,44 +2693,40 @@
     }
    ]
   },
-  "sc:aurora_strings": {
+  "sc:red_thread": {
    "template": "scenic",
    "biome": "tundra",
-   "title": "the harp for the lights",
-   "prompt": "Sit down behind the harp",
-   "line": "A mammoth's ribs have been set in the ground in a row, with gut strung between them. There is nobody to play it. That is not what it is for.",
-   "tale": "It is tuned for the green light. On the best nights all of it sounds, they say, and the dogs lie down. An old man tuned it for sixty years by ear. He was asked what the note was. He said, \"You will know.\"",
-   "form": "Twelve curved mammoth ribs 3 m tall in a fan on bare tundra strung with pale gut, little stone weights turning, snow in the strings, green curtains of light above after dark",
-   "hours": "night",
+   "title": "the red thread",
+   "prompt": "Take hold of the thread",
+   "line": "A red woollen line runs over the grey ground on knee-high pegs, straight as a rule, out to where the sky begins. It is tied with a bow.",
+   "tale": "A woman went out for water in a white wind and was found in the thaw, ten steps from her door. Since then every house gives a ball of wool a year, all of it red. The line is eleven miles long, and nobody has been lost along it but one, who was colour blind.",
+   "form": "A taut red wool line at knee height on two dozen driftwood pegs running dead straight across grey and rust lichen, frayed ends blown all one way, a bow at the near post, a basket of red balls under a flat stone, nothing else in sight",
+   "hours": "",
    "occupants": {
-    "default": "snow, trying the low strings"
+    "default": "nobody; a snow bunting, using a peg"
    },
    "more": [
     {
-     "id": "night",
-     "text": "Wait for the lights",
-     "hint": "After dark, if at all.",
+     "id": "follow",
+     "text": "Shut your eyes and follow it a while",
+     "hint": "A hundred steps, by the hand alone.",
      "effect": {
-      "boon": "far_dream",
+      "boon": "careful_step",
       "boon_days": 3,
-      "hours": "night",
       "once_per_day": true
      },
-     "result": "It begins in your feet. Green goes over from one side of the world to the other, and every string says what it saw. You know. {boon_text}",
-     "refused_hours": "Nothing yet. The place keeps this for {hours_word}."
+     "result": "You open them again in just the place you thought. It is the first time that has ever happened. {boon_note}"
     },
     {
-     "id": "tune",
-     "text": "Hang a new weight on a slack string",
-     "hint": "Turn it until it stops arguing.",
+     "id": "mend",
+     "text": "Knot in a new length where it is worn",
+     "hint": "Your own fingers are the needle.",
      "effect": {
-      "tend_days": 9,
+      "tend_days": 10,
       "rumour": "tended",
-      "boon": "glass_chime",
-      "boon_days": 1,
       "once_per_day": true
      },
-     "result": "It grumbles, it whines, and then all at once it is not there, because it is in with the others. {boon_text}"
+     "result": "Three frayed yards made good. It hums a little when you let go."
     }
    ]
   },
@@ -2778,7 +2753,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "You find the Plough. Then the Plough eats a moth. {boon_text}"
+     "result": "You find the Plough. Then the Plough eats a moth. {boon_note}"
     },
     {
      "id": "name",
@@ -2789,7 +2764,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You choose a middling one near the wall. It goes out, and you are sorry, and then it comes on again. {boon_text}"
+     "result": "You choose a middling one near the wall. It goes out, and you are sorry, and then it comes on again. {boon_note}"
     }
    ]
   },
@@ -2815,7 +2790,7 @@
       "boon_days": 3,
       "once_per_day": true
      },
-     "result": "It swells. It thinks. It has the whole hall in it upside down, and you. Then it is stone. {boon_text}"
+     "result": "It swells. It thinks. It has the whole hall in it upside down, and you. Then it is stone. {boon_note}"
     },
     {
      "id": "tally",
@@ -2852,7 +2827,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "It is an A, or it was. Across the field the crows get up, and settle, and are quiet until it has died away. {boon_text}"
+     "result": "It is an A, or it was. Across the field the crows get up, and settle, and are quiet until it has died away. {boon_note}"
     },
     {
      "id": "wire",
@@ -2894,7 +2869,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "You go over it as they did not. You shake out your hand. It is nothing to look at, this year. {boon_text}"
+     "result": "You go over it as they did not. You shake out your hand. It is nothing to look at, this year. {boon_note}"
     },
     {
      "id": "helmet",
@@ -2937,7 +2912,7 @@
       "boon_days": 2,
       "once_per_day": true
      },
-     "result": "It is not like at all, until you put the light in. Then you have to look at something else for a while. {boon_text}"
+     "result": "It is not like at all, until you put the light in. Then you have to look at something else for a while. {boon_note}"
     },
     {
      "id": "gossip",
@@ -2988,7 +2963,240 @@
       "boon_days": 3,
       "once_per_day": true
      },
-     "result": "The whole house shivers, down to its feet. You hear it humming long after you are out of sight, and once, you think, a footstep. {boon_text}"
+     "result": "The whole house shivers, down to its feet. You hear it humming long after you are out of sight, and once, you think, a footstep. {boon_note}"
+    }
+   ]
+  },
+  "sc:pointing_arm": {
+   "template": "scenic",
+   "biome": "cactus_scrub",
+   "title": "the cactus that points",
+   "prompt": "Follow the arm to the last well",
+   "line": "A cactus four times your height has one arm held straight out, and tied to a pole. Nine dry wells lie round it in a curve. The arm points at the tenth.",
+   "tale": "The well digger bound the arm to a pole when it was as long as his thumb, toward the place his mother had dreamt of. It grew, and swung a little every year, and every year he dug where it pointed. He was seventy-one when it stopped moving.",
+   "form": "A ribbed green column cactus 10.5 m tall with three arms raised and one level arm 4 m long lashed to a propped pole, pink and yellow flowers on its crowns, a curve of nine small stone well heads with plank lids and notched sticks, a tenth with a sweep and bucket, blue agaves on pale ground",
+   "hours": "",
+   "occupants": {
+    "default": "nobody; a wren, in a hole in the elbow"
+   },
+   "more": [
+    {
+     "id": "draw",
+     "text": "Draw a bucket from the tenth",
+     "hint": "It is a long way down, and cold when it comes.",
+     "effect": {
+      "drink": 1.0,
+      "boon": "deep_roots",
+      "boon_days": 1,
+      "once_per_day": true
+     },
+     "result": "The rope is out to its last knot before you hear water. It tastes of stone, and of somebody being right. {boon_note}"
+    },
+    {
+     "id": "untie",
+     "text": "Cut the arm loose from its pole",
+     "hint": "The cord is good, and the job is done. The arm has leaned on it for sixty years.",
+     "effect": {
+      "item": "vine_fibre",
+      "count": 1,
+      "loot_days": 14,
+      "boon": "ill_omen",
+      "boon_days": 1
+     },
+     "result": "You have the cord. Behind you the arm goes down a hand's breadth, slowly, and now it points at nothing.",
+     "refused_state": "It has given what it had. Leave it some days."
+    }
+   ]
+  },
+  "sc:long_race": {
+   "template": "scenic",
+   "biome": "cactus_scrub",
+   "title": "the long race",
+   "prompt": "Take a seat at the long race",
+   "line": "Two lanes marked with white stones, a ribbon at one end, and three benches under a striped awning. The runners are both on the course. They are tortoises.",
+   "tale": "It began on a market day thirty-one years ago, for a mule. The man who bet on the red one has died, and so has the mule. His son has the slip. By common consent nobody helps, nobody hurries them, and nobody goes home for good.",
+   "form": "Two lanes 14 m long edged with white pebbles on pale ground, a red ribbon between two painted posts at one end, a tortoise with a red number eleven steps from it and one with a blue number asleep among flowers, a red and white awning over three stepped benches, a slate of odds, a jar of stakes on a stool, flat prickly pears",
+   "hours": "",
+   "occupants": {
+    "default": "two tortoises, one of them asleep; a hat, keeping somebody's seat"
+   },
+   "more": [
+    {
+     "id": "bet",
+     "text": "Put two copper on the blue one",
+     "hint": "It is asleep. The odds are very good.",
+     "effect": {
+      "cost_cp": 2,
+      "boon": "patience",
+      "boon_days": 2,
+      "once_per_day": true
+     },
+     "result": "They write your name on the slate under a great many others. The blue one opens an eye, looks at the ribbon, and shuts it again. {boon_note}"
+    },
+    {
+     "id": "stakes",
+     "text": "Walk off with the jar of stakes",
+     "hint": "Thirty-one years of small bets, and nobody is looking but the runners.",
+     "effect": {
+      "item": "bandit_loot",
+      "count": 1,
+      "loot_days": 25,
+      "boon": "ill_omen",
+      "boon_days": 2
+     },
+     "result": "It is heavy. At the edge of the scrub you look back. The red one has stopped, with one foot in the air, and has turned its head.",
+     "refused_state": "It has given what it had. Leave it some days."
+    }
+   ]
+  },
+  "sc:fog_harp": {
+   "template": "scenic",
+   "biome": "laurel_forest",
+   "title": "the harp that drinks the cloud",
+   "prompt": "Hold your hand under the strings",
+   "line": "A harp as tall as a house stands in the fog on the ridge. Every string runs with water, and at its foot seven jars are filling, each with its own note.",
+   "tale": "A harper was fined for playing on a day of mourning: he was to carry the hill village its water for a year. He looked at the hill, and at the cloud that never leaves it, and strung this. On the last day of the year they paid him to stay.",
+   "form": "A harp frame 8.8 m tall of three grey laurel trunks on a mossy ridge, forty pale strings beaded with drops, bearded moss blowing from its neck, a hollowed log along the slanting foot leading to seven clay jars that grow in size, a stone basin brim full, tree ferns round it",
+   "hours": "",
+   "occupants": {
+    "default": "nobody; drops, going down the strings in turn"
+   },
+   "more": [
+    {
+     "id": "drink",
+     "text": "Drink from the largest jar",
+     "hint": "It has been cloud until this morning.",
+     "effect": {
+      "drink": 1.0,
+      "boon": "clear_head",
+      "boon_days": 2,
+      "once_per_day": true
+     },
+     "result": "It has no taste at all. You had forgotten that water could do that. {boon_note}"
+    },
+    {
+     "id": "string",
+     "text": "Cut a string out of it",
+     "hint": "They are good gut and as long as a well rope. The harp has forty, and the village has the harp.",
+     "effect": {
+      "item": "vine_fibre",
+      "count": 1,
+      "loot_days": 12,
+      "boon": "ill_omen",
+      "boon_days": 1
+     },
+     "result": "It lets go with a note you feel in your teeth. In the sixth jar the drip stops.",
+     "refused_state": "It has given what it had. Leave it some days."
+    }
+   ]
+  },
+  "sc:forty_parasols": {
+   "template": "scenic",
+   "biome": "laurel_forest",
+   "title": "the forty umbrellas",
+   "prompt": "Go in among the umbrellas",
+   "line": "Red, yellow and blue, they stand open in the moss under the black trees, forty of them, handles in the ground. There is one small stone in the middle.",
+   "tale": "It has never been dry here. When the umbrella mender was buried, forty people came, each under one that she had mended, and as she went down the rain stopped. They stood a while and did not know what to do. Then they put them in the ground round her, open, and walked home in the sun.",
+   "form": "Forty open umbrellas of oiled cloth in red, yellow, blue, plum and cream, waist high to head high, standing by their handles in deep moss in three loose rings round a small grey stone with an open umbrella carved on it, a gap in the rings towards the path, four blown over, ferns and fallen red camellias",
+   "hours": "",
+   "occupants": {
+    "default": "nobody; it is raining, but only out there"
+   },
+   "more": [
+    {
+     "id": "borrow",
+     "text": "Borrow one for the road",
+     "hint": "The custom is to bring it back. Nobody counts, and there have always been forty.",
+     "effect": {
+      "boon": "wayfarers_grace",
+      "boon_days": 3,
+      "once_per_day": true
+     },
+     "result": "You take a yellow one with a patch at the rim. It comes out of the moss with a small kiss, and the rain above you starts to talk about something else. {boon_note}"
+    },
+    {
+     "id": "right",
+     "text": "Set the blown ones up again",
+     "hint": "Four are on their sides, filling.",
+     "effect": {
+      "tend_days": 8,
+      "rumour": "tended",
+      "once_per_day": true
+     },
+     "result": "You shake them out and push the handles in deep. Under the last one a dormouse has been living. You leave her that one as it was."
+    }
+   ]
+  },
+  "sc:runaway_wheel": {
+   "template": "scenic",
+   "biome": "olive_terraces",
+   "title": "the wheel that ran away",
+   "prompt": "Stand where the wheel stopped",
+   "line": "Every wall on the hillside has the same gap in it, one under the other, all the way down. At the bottom a millstone taller than you stands on its edge, a hand from somebody's door.",
+   "tale": "It got away from the oxen on the morning of a wedding, up at the mill, and took five terraces and a goose. The bride was in the doorway with her mouth full of pins. She said that anything which had come that far to see her had better stay.",
+   "form": "Five dry-stone terraces stepping up a hillside with silver olives on them, all five walls broken by one straight gap 1.6 m wide with the stones lying where they fell, a grey millstone 2.1 m across standing on edge at the foot, its rut behind it, one hand from the blue door of a small whitewashed house with a tiled roof",
+   "hours": "",
+   "occupants": {
+    "default": "a cat, asleep on top of the wheel"
+   },
+   "more": [
+    {
+     "id": "door",
+     "text": "Stand between the wheel and the door",
+     "hint": "There is room, if you breathe out. It has not moved for ninety years.",
+     "effect": {
+      "boon": "careful_step",
+      "boon_days": 2,
+      "once_per_day": true
+     },
+     "result": "The stone is warm along your back. You find that you are thinking very clearly about everything you still mean to do. {boon_note}"
+    },
+    {
+     "id": "wall",
+     "text": "Close up a yard of the lowest wall",
+     "hint": "The stones are all still there. Every family mends one yard, and then remembers something urgent.",
+     "effect": {
+      "tend_days": 9,
+      "rumour": "tended",
+      "once_per_day": true
+     },
+     "result": "The last stone goes in as if it had been waiting. From here you can see up through the other four, to the sky."
+    }
+   ]
+  },
+  "sc:noon_awning": {
+   "template": "scenic",
+   "biome": "olive_terraces",
+   "title": "the tax collector's shade",
+   "prompt": "Go in under the awning",
+   "line": "A white sail stands on four poles over one old olive tree, and round the tree the ground is worn in a ring. There is a pillow on the bench.",
+   "tale": "The tax collector lay down here at noon for as long as it takes to eat a fig. Nine villages took turns at the poles, and carried the shade round the tree with the sun so that he should not wake. They kept it up for three days, until the quarter had ended. He got the pillow afterwards, with a card.",
+   "form": "A very old hollow olive with a trunk like wrung cloth and a round whitewashed bench about it, a square white canvas 5 m wide on four long poles beside it, a ring of bare red earth worn round the tree, a folding desk with an open ledger, a pen and an ink pot, a blue pillow, nine pairs of sandals in a row",
+   "hours": "",
+   "occupants": {
+    "default": "nobody. The ledger is open where he left it"
+   },
+   "more": [
+    {
+     "id": "lie",
+     "text": "Lie down where he lay",
+     "hint": "For a moment only.",
+     "effect": {
+      "heal": 0.45,
+      "once_per_day": true
+     },
+     "result": "When you open your eyes the shadow is where it was, and so are you, and somebody has put a fig beside your head."
+    },
+    {
+     "id": "strike",
+     "text": "Strike one name out of the ledger",
+     "hint": "The pen is dry, but there is ink. It is still the ledger they use.",
+     "effect": {
+      "boon": "fair_meeting",
+      "boon_days": 3,
+      "once_per_day": true
+     },
+     "result": "You choose with your eyes shut: a widow, two goats, eleven years behind. She will never know who it was, and will suspect everybody kindly. {boon_note}"
     }
    ]
   }
@@ -3008,7 +3216,7 @@
   ],
   "badlands": [
    "sc:listening_heads",
-   "sc:giants_cradle"
+   "sc:agate_log"
   ],
   "birch_hills": [
    "sc:answering_hollow",
@@ -3024,7 +3232,7 @@
   ],
   "chalk_downs": [
    "sc:dew_mirror",
-   "sc:white_hand"
+   "sc:down_moon"
   ],
   "coastal_cliffs": [
    "sc:organ_cave",
@@ -3043,19 +3251,19 @@
    "sc:door_in_sand"
   ],
   "fen": [
-   "sc:lantern_row",
+   "sc:flowering_boots",
    "sc:butter_hole"
   ],
   "fungal_forest": [
-   "sc:breathing_ring",
+   "sc:lace_lady",
    "sc:post_office"
   ],
   "glacier": [
-   "sc:blue_nave",
+   "sc:returned_things",
    "sc:the_waltz"
   ],
   "highland_moor": [
-   "sc:cairn_of_names",
+   "sc:eleven_shirts",
    "sc:two_crofts"
   ],
   "jungle": [
@@ -3064,11 +3272,11 @@
   ],
   "karst": [
    "sc:needle_bridge",
-   "sc:river_goes_home"
+   "sc:basket_shop"
   ],
   "lakeland": [
    "sc:upside_down_boat",
-   "sc:heron_court"
+   "sc:glass_shore"
   ],
   "mangrove": [
    "sc:lamp_trees",
@@ -3079,7 +3287,7 @@
    "sc:borrowed_axe"
   ],
   "necropolis_plain": [
-   "sc:street_of_lamps",
+   "sc:hour_graves",
    "sc:kings_picnic"
   ],
   "oasis": [
@@ -3087,19 +3295,19 @@
    "sc:palm_of_debts"
   ],
   "obsidian_fields": [
-   "sc:black_mirror",
+   "sc:combed_gold",
    "sc:ember_nursery"
   ],
   "pine_upland": [
-   "sc:resin_saint",
+   "sc:acorn_bank",
    "sc:echo_saw"
   ],
   "redrock_canyon": [
-   "sc:ladder_town",
-   "sc:the_kiss"
+   "sc:hand_wall",
+   "sc:long_swing"
   ],
   "river_delta": [
-   "sc:drowned_bell",
+   "sc:stray_field",
    "sc:silt_library"
   ],
   "salt_marsh": [
@@ -3111,7 +3319,7 @@
    "sc:elephants_road"
   ],
   "skyshard_reach": [
-   "sc:rain_from_below",
+   "sc:leashed_stone",
    "sc:staircase_house"
   ],
   "steppe": [
@@ -3123,12 +3331,12 @@
    "sc:wolf_mother"
   ],
   "temperate_meadow": [
-   "sc:hedge_door",
+   "sc:scarecrow_wedding",
    "sc:hay_cathedral"
   ],
   "tundra": [
    "sc:one_tree",
-   "sc:aurora_strings"
+   "sc:red_thread"
   ],
   "underdeep": [
    "sc:glow_stair",
@@ -3141,6 +3349,18 @@
   "witchwood": [
    "sc:gourd_council",
    "sc:crooked_house"
+  ],
+  "cactus_scrub": [
+   "sc:pointing_arm",
+   "sc:long_race"
+  ],
+  "laurel_forest": [
+   "sc:fog_harp",
+   "sc:forty_parasols"
+  ],
+  "olive_terraces": [
+   "sc:runaway_wheel",
+   "sc:noon_awning"
   ]
  }
 }

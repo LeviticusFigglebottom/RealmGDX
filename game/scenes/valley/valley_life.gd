@@ -20,6 +20,8 @@ const KIND := "life"
 
 var _providers: Dictionary = {}   # name -> Object
 var _order: Array[String] = []
+var _passing_text := ""
+var quiet := RoadQuiet.new()      # cloud Y (G137): the road's everyday life does not ask at every step
 
 
 static func of(lv: Node) -> ValleyLife:
@@ -36,10 +38,13 @@ static func of(lv: Node) -> ValleyLife:
 ## One line per B2 part. Keep this list sorted by name.
 func register_all(_lv: Node) -> void:
 	add_provider("companions", ValleyCompanionLife.new())  # B2 part 3: recruit, follow, opinions, camp, gear
+	add_provider("council_hall", TownCouncilHall.new())  # cloud CT, V91: the council's chamber under its hall (game/world/townlife/council_hall.gd)
+	add_provider("entering", PlaceTroubles.new())  # cloud Y (G128): what is wrong in a town, found on coming into it (game/world/wild/entering)
 	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
 	add_provider("home_visits", HomeVisits.new())  # cloud CT, P50: the ordinary homes, knocked at and walked into (game/world/townlife/home_visits.gd)
 	add_provider("horses", ValleyHorseDealings.new())  # cloud WE: other people's horses, his own stolen, saddlebags (scenes/valley/we)
 	add_provider("hunting", ValleyHuntingLaw.new())  # cloud WE: the kept hunting, its forester, licence and post (scenes/valley/we)
+	add_provider("homestead", ValleyHouseInside.Keys.new())  # lane N V118: inside the player's own house (n/valley_house_inside.gd)
 	add_provider("law", ValleyLawLife.new())  # cloud X B2 part 5: lock-up, assize, fence (valley_law_life.gd)
 	add_provider("magic", ValleyMagicLife.new())  # cloud SK: where magic is learned and spells are written (game/scenes/valley/sk/valley_magic_life.gd)
 	add_provider("onward", ValleyOnward.new())  # cloud Y: short threads for days two to four (game/world/onward)
@@ -76,9 +81,19 @@ func provider_names() -> Array[String]:
 	return _order.duplicate()
 
 
+## The provider whose own closed room `pos` is in ("" for none): the street above it is out of reach there.
+func room_of(lv: Node, pos: Vector3) -> String:
+	for n: String in _order:
+		var p: Object = _providers[n]
+		if p != null and p.has_method(&"holds_player") and bool(p.call(&"holds_player", lv, pos)):
+			return n
+	return ""
+
+
 func candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 	var out: Array = []
-	for n: String in _order:
+	var only := room_of(lv, pos)
+	for n: String in ([only] as Array[String] if only != "" else _order):
 		var p: Object = _providers[n]
 		if p == null or not p.has_method(&"interact_candidates"):
 			continue
@@ -88,7 +103,7 @@ func candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 				d["kind"] = KIND
 				d["provider"] = n
 				out.append(d)
-	return out
+	return quiet.filter(out, pos)
 
 
 func prompt(lv: Node, t: Dictionary) -> String:
@@ -113,7 +128,27 @@ func loaded(lv: Node) -> void:
 			p.call(&"on_loaded", lv)
 
 
+## Whether the words on the screen are a passer-by's or a beast's (they stand there a moment longer than the offer).
+func _passing(lv: Node, text: String) -> bool:
+	for c: Dictionary in quiet.offered:
+		if _passing_text != text and prompt(lv, c) == text:
+			_passing_text = text
+	return _passing_text == text
+
+
 func tick(lv: Node, dt: float) -> void:
+	var a := lv.get(&"player_actor") as Node3D
+	if a != null and is_instance_valid(a):
+		quiet.tick(a.global_position, dt)
+		var ms := WildEncounters.town_edges_m(lv, a.global_position)
+		var wild := provider("wild") as WildEncounters
+		var places := provider("places") as ValleyPlaces
+		if wild != null and places != null and WildEncounters.is_country(lv):
+			ms.append_array(wild.place_edges_m(lv, places, a.global_position))
+		quiet.ahead(ms)
+		var hud: Variant = lv.get(&"hud")
+		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible():
+			quiet.heard(_passing(lv, (hud as ValleyHUD).prompt_text()))
 	for n: String in _order:
 		var p: Object = _providers[n]
 		if p != null and p.has_method(&"on_valley_tick"):

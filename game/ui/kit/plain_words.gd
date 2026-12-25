@@ -4,10 +4,7 @@ extends RefCounted
 ## ("0 Parries · 0 Ripostes"). Meaning is never added; a line that says nothing comes back empty.
 ## Stateless, English UI text only (a translated table brings its own words); no player singletons.
 
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
-
 const SWAPS := [
-	["\\b(\\d[\\d,]*) ?cp\\b", "$1 {money}"], ["\\bcp\\b", "{money}"],
 	["\\bStam\\b", "Stamina"], ["\\bDur (\\d+)%", "$1% sound"],
 	["\\s*\\[[^\\]]{1,24}\\]", ""], [" & ", " and "], ["\\+0(?:\\.0)?(?:%|°C)? [A-Z]\\w+", ""],
 ]
@@ -18,8 +15,8 @@ static var _res: Array = []
 static func line(text: String) -> String:
 	if _res.is_empty():
 		for sw: Array in SWAPS:
-			_res.append([RegEx.create_from_string(String(sw[0])), String(sw[1]).replace("{money}", ScreenWords.w("screen.words.money"))])
-	var t := text
+			_res.append([RegEx.create_from_string(String(sw[0])), String(sw[1])])
+	var t := VoiceWords.say(text)
 	for r: Array in _res:
 		t = (r[0] as RegEx).sub(t, String(r[1]), true)
 	var words := t.split(" ")
