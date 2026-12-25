@@ -113,13 +113,18 @@ func _village(rec: Dictionary) -> Dictionary:
 ## What stands about him now, gathered over the ride.
 func _look(seen: Dictionary, pl: ValleyPlaces) -> void:
 	var me := v.player_actor.global_position
+	var needs: Dictionary = v.session.needs.state_of(v.local_slot)
+	seen["wet"] = maxf(float(seen.get("wet", 0.0)), float(needs["wetness"]))
+	seen["cold"] = maxf(float(seen.get("cold", 0.0)), float(needs["cold"]))
 	var rl := ValleyLife.of(v).provider("roadlife") as RoadLife
 	for q: Dictionary in rl.near():
 		if (q["pos"] as Vector3).distance_to(me) < 60.0:
 			var k := String(q["sid"])
 			var was: Array = (seen["parties"] as Dictionary).get(k, [String(q["kind"]), q["pos"], 0.0, false])
 			was[2] = maxf(float(was[2]), (was[1] as Vector3).distance_to(q["pos"]))
-			was[3] = bool(was[3]) or bool(q.get("sheltering", q.get("halted", false)))
+			was[3] = bool(was[3]) or String(q.get("state", "")) == "shelter"
+			if bool(q.get("chronicle", false)):
+				was[0] = "the history's " + String(q["kind"])
 			seen["parties"][k] = was
 	var ways := ValleyLife.of(v).provider("wayside") as WaysideLife
 	for sc: Dictionary in ways.scenes_now(v):
@@ -302,12 +307,11 @@ func _season(season: String, way: PackedVector2Array, rec: Dictionary, pl: Valle
 	var roofs: Array = seen["roof_m"]
 	var close := roofs.filter(func(d: float) -> bool: return d <= 160.0).size()
 	var fair := roofs.filter(func(d: float) -> bool: return d <= 300.0).size()
-	var st: Dictionary = v.session.needs.state_of(v.local_slot)
 	print("SEASON seed %s %s%s: sky %s, then %s | ridden %.0f m, pushed on %d times, short of the village %.0f m | on the road %s | beside it %s | fires %s | herds %s | a roof within 160 m on %d of 100, within 300 m on %d of 100 | snow on the road %.2f, on the land %.2f | wet %.0f cold %.0f | F9: %s | the village in it %s, after %s | told %s" % [
 		opt["seed"], season, " (weather SET)" if forced else "", sky0, _sky_now(), ridden, pushed, arrived,
-		(seen["parties"] as Dictionary).values().map(func(x: Array) -> String: return "%s%s" % [x[0], " stands" if float(x[2]) < 1.0 else ""]), (seen["wayside"] as Dictionary).values(), (seen["fires"] as Dictionary).values(), (seen["herds"] as Dictionary).values(),
+		(seen["parties"] as Dictionary).values().map(func(x: Array) -> String: return "%s%s" % [x[0], " stands at the verge" if bool(x[3]) else ""]), (seen["wayside"] as Dictionary).values(), (seen["fires"] as Dictionary).values(), (seen["herds"] as Dictionary).values(),
 		roundi(100.0 * close / maxi(1, roofs.size())), roundi(100.0 * fair / maxi(1, roofs.size())), float(seen["snow_road"]), float(seen["snow_land"]),
-		float(st["wetness"]), float(st["cold"]), saved, in_it, after, said])
+		float(seen.get("wet", 0.0)), float(seen.get("cold", 0.0)), saved, in_it, after, said])
 
 
 ## F5 and F9 where he stands: is it the same weather, ground and season? "same", or what is not.
