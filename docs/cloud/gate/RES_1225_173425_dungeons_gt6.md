@@ -723,6 +723,10 @@ S2  20 #########################################################################
 S2  18 ####################################################################################################
 ```
 
+**Read from it: with the leaf shut the lock (364, 24, 138) IS in reach** (`closed ["lock:lock0"] points ["lock:lock0"]`); behind it lie L5R01 and the lord, as they should.
+
+**A warning for 1225_173826 (17:40 UTC): the one word may not be enough.** In a run of mine where the key's moment did count (line 1558/1581 with `_progress()`), he still did not go down: from level 4 `_pick_link` takes level 3 before level 5 (both have work, the same distance, and `- float(lv)` favours the smaller number, though the comment says "the deeper one first"); so he climbs to 0, and there he goes 0, 1, 0, 1 ... without end, because `_worth` walks the plan's links both ways and takes the shut one-way rope K06 (5 to 0) for a way from 0 to 5. A run in which he is led straight to level 5 with the key is under way; it says whether the door opens.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | lock_look | 8858bd92 | pass | 56 | 3.2 | 0 |
