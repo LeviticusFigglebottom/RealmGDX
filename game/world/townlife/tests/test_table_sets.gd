@@ -6,6 +6,8 @@ extends SceneTree
 ##   TS4  a bench with no table before it gets nothing, a table with nobody at it neither
 ##   TS5  by the hour: food at noon, bones as the meal ends, late more empty mugs than full, a light when it is dark and none at noon
 ##   TS6  no two peoples' tables are laid alike, a poor inn's not as a rich one's, and the same evening is laid the same again
+##   TS7  a house whose benches have no table gets its people's small ones: before each bench place or its neighbour's, a mug on it, never where the
+##        way past would be shut (planted: a wall 1.2 m before the bench) nor before a bench that has its table; as high as its body is drawn
 ##   godot --headless --path game --script res://world/townlife/tests/test_table_sets.gd
 
 const Y := 0.875
@@ -101,5 +103,20 @@ func _run() -> void:
 		seen[laid.call(p5, 1)] = p5
 	_ok("TS6", seen.size() >= 9 and laid.call("hearthfolk", 0) != laid.call("hearthfolk", 3) and str(TableSets.plan(four(), top, 19.0, "imperial", 2, 7)) == str(TableSets.plan(four(), top, 19.0, "imperial", 2, 7)),
 		"%d different tables of ten peoples" % seen.size())
+	var bench: Array = range(4).map(func(i: int) -> Dictionary: return {"key": "b%d" % i, "pos": Vector3(0.75 * i, 0, 0), "yaw": 0.0})
+	var hall := func(p: Vector2) -> float: return 0.0
+	var narrow := func(p: Vector2) -> float: return 0.0 if p.y < 1.2 else 2.0
+	var said: Array = []
+	for p6: String in PEOPLES:
+		var all := TableSets.plan(bench, hall, 19.0, p6, 1, 7, bench)
+		var small := all.filter(func(x: Dictionary) -> bool: return String(x["model"]).begins_with("stand_"))
+		var cups := all.filter(func(x: Dictionary) -> bool: return String(x["model"]).begins_with("mug_"))
+		if small.size() < 2 or cups.size() < small.size():
+			said.append("%s: %d tables, %d mugs" % [p6, small.size(), cups.size()])
+		for t: Dictionary in small:
+			var tall := AiVoxelModels.size_m(t["model"]).y
+			if cups.any(func(x: Dictionary) -> bool: return absf(x["pos"].y - tall) > 0.001):
+				said.append("%s: a mug at %s, the %s is %.3f high" % [p6, cups[0]["pos"].y, t["model"], tall])
+	_ok("TS7", said.is_empty() and TableSets.stands(bench, narrow, "hearthfolk").is_empty() and TableSets.stands(four(), top, "hearthfolk").is_empty(), "small tables where there are none", str(said))
 	print("RESULT table_sets %s" % ("ALL_PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(int(fails > 0))

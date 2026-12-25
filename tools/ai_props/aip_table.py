@@ -4,7 +4,8 @@ rim, a handle and beer in it. One draw for a whole table: the pieces are merged 
 
     mug_<ware>, mug_<ware>_e      a full one and an empty one: wood, clay, pewter, horn, cup (wine), glass (tea), bowl (kumis), cane
     dish_<what>                   one man's food with what he eats it with; dish_done is what is left of it
-    loaf_*, cheese_cut, jug_*, candle_lit, candle_out, dice_cup, card_game      in the middle, for all who sit there"""
+    loaf_*, cheese_cut, jug_*, candle_lit, candle_out, dice_cup, card_game      in the middle, for all who sit there
+    stand_<kind>                  a small table for a bench that has none (a prop of its full size, 1 voxel = 1/16 m)"""
 import math
 
 from aip_prides import PAL as PRIDES_PAL, _turned
@@ -378,6 +379,46 @@ def _cards():
     return s
 
 
+# ------------------------------------------------------------------ the small table itself, 1 voxel = 1/16 m like the house it stands in
+
+def _stand(kind):
+    """What stands before a bench in a house that has no table there. The top is flat and 9 voxels square, STANDS[kind] high."""
+    s = _s()
+    top = STANDS[kind] - 1
+    if kind == "barrel":
+        _turned(s, 0, 0, [(0, 3.2), (4, 4.2), (top - 1, 3.6)], lambda a, y, b, d, r: "hoop" if y in (1, 7) and d > r - 1 else ("stave", "stave_d", "stave_l")[(a * 2 + b * 3) % 3], None)
+        for (a, b, d) in disc_cells(4.6):
+            s.put(a, top, b, "stave_l" if (a // 2) % 2 else "stave")
+    elif kind == "stump":
+        _turned(s, 0, 0, [(0, 4.8), (2, 4.0), (top - 1, 3.8)], lambda a, y, b, d, r: "bark" if d > r - 1 else "wood_d", None)
+        for (a, b, d) in disc_cells(4.6):
+            s.put(a, top, b, "bark" if d > 3.9 else ("ring" if int(d) % 2 else "raw"))
+    elif kind == "round":                                                 # turned, on one foot
+        for (a, b, d) in disc_cells(4.6):
+            s.put(a, top, b, "marble" if (a + b * 2) % 7 else "marble_d")
+        _turned(s, 0, 0, [(0, 3.4), (1, 1.4), (top - 1, 1.4)], "bronze", None)
+    elif kind == "tray":                                                  # a brass tray on crossed legs
+        for (a, b, d) in disc_cells(4.6):
+            s.put(a, top, b, "brass_l" if d > 3.7 or d < 1.4 else "gild")
+        for z in (-3, 2):
+            s.line((-4, 0, z), (3, top - 1, z), "wood_d")
+            s.line((3, 0, z), (-4, top - 1, z), "wood_d")
+        s.box(-4, top - 1, -4, 3, top - 1, 3, "wood_d")
+    else:                                                                 # a board on four legs: painted, or of cane, or plain
+        a, b, leg = {"painted": ("card_b", "gild", "card_k"), "cane": ("cane", "cane_d", "cane_d"), "board": ("board", "board_d", "wood_d")}[kind]
+        for x in range(-5, 5):
+            for z in range(-4, 5):
+                s.put(x, top, z, b if x in (-5, 4) or z in (-4, 4) or (kind == "cane" and x % 2) else a)
+        for x in (-4, 3):
+            for z in (-3, 3):
+                s.box(x, 0, z, x, top - 1, z, leg)
+        s.box(-4, top - 1, -3, 3, top - 1, -3, leg)
+        s.box(-4, top - 1, 3, 3, top - 1, 3, leg)
+    return s
+
+
+STANDS = {"barrel": 11, "stump": 9, "round": 11, "tray": 8, "painted": 7, "cane": 7, "board": 10}      # voxels high; towns/table.json has the metres
+
 WARES = ["wood", "clay", "pewter", "horn", "cup", "glass", "bowl", "cane"]
 DISHES = ["trencher", "stew", "porridge", "fish", "rice", "flat", "pie", "done"]
 
@@ -391,6 +432,8 @@ def build():
         out["dish_" + d] = _dish(d)
     for k in ("cut", "round", "flat"):
         out["loaf_" + k] = _loaf(k)
+    for k in STANDS:
+        out["stand_" + k] = _stand(k)
     out["cheese_cut"] = _cheese()
     for w in ("clay", "pewter", "wine"):
         out["jug_" + w] = _jug(w)

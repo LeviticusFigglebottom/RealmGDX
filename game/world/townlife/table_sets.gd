@@ -43,12 +43,20 @@ static func half_of(model: String) -> float:
 
 ## `sitters` [{key, pos (Vector3, the floor under him), yaw}]; `top_at` (Vector2 x, z) -> the height of what is highest there under a man's
 ## chest, NAN for none. [{model, pos, yaw, key ("" for what is shared)}].
-static func plan(sitters: Array, top_at: Callable, h: float, people: String, wealth: int, seed: int) -> Array:
+## `seats`: every bench place of the room [{pos, yaw}]; before those without a table the house's small one stands, whoever sits there.
+static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, wealth: int, seed: int, seats: Array = []) -> Array:
 	var f := fare(people)
+	var small := stands(seats, top_at_in, people)
+	var wide := float((doc()["stands"] as Dictionary)["half"])
+	var top_at := func(p: Vector2) -> float:
+		for t: Dictionary in small:
+			if p.distance_to(Vector2(t["pos"].x, t["pos"].z)) <= wide:
+				return float(t["top"])
+		return float(top_at_in.call(p))
 	var w := clampi(wealth, 0, 3)
 	var meal := meal_at(h)
 	var late := h >= rule("late_from") or h < 5.0
-	var out: Array = []
+	var out: Array = small.map(func(t: Dictionary) -> Dictionary: return {"model": t["model"], "pos": t["pos"], "yaw": t["yaw"], "key": ""})
 	var tables: Array = []                                # [{mid: Vector2, n, y, dir}]
 	for s: Dictionary in sitters:
 		var at := Vector2(s["pos"].x, s["pos"].z)
@@ -59,7 +67,7 @@ static func plan(sitters: Array, top_at: Callable, h: float, people: String, wea
 		var y := NAN
 		for reach: float in [rule("reach_m"), rule("reach_m") + 0.12, rule("reach_m") - 0.12]:
 			y = float(top_at.call(at + fwd * reach))
-			if not is_nan(y) and y - floor_y >= rule("low_m") and y - floor_y <= rule("high_m"):
+			if not is_nan(y) and y - floor_y >= (rule("low_m") if small.is_empty() else 0.4) and y - floor_y <= rule("high_m"):
 				p = at + fwd * reach
 				break
 		if p == Vector2.INF:                               # a bench by the wall, a settle by the fire
@@ -68,13 +76,13 @@ static func plan(sitters: Array, top_at: Callable, h: float, people: String, wea
 		var draw := func(n: int) -> float: return RealmRng.draw_f01(seed, id, RealmRng.STREAM_TWN_LIFE, SALT + int(h) * 16, n)
 		var empty: bool = draw.call(0) < (0.75 if late else 0.2)
 		var ware: String = (f["mugs"] as Array)[mini(w, (f["mugs"] as Array).size() - 1)]
+		_put(out, "mug_" + ware + ("_e" if empty else ""), p + right * 0.21 + fwd * 0.05, y, float(s["yaw"]) + 0.5 + draw.call(4), s["key"], top_at, [Vector2.ZERO, -right * 0.42, -right * 0.12 + fwd * 0.16, fwd * 0.1, -right * 0.21 - fwd * 0.08, -right * 0.21 - fwd * 0.16])
 		if meal[0] != "" and draw.call(1) < rule("eats"):
 			var menu: Array = f[meal[0]]
 			var dish: String = menu[mini(int(draw.call(2) * float(w + 1)), menu.size() - 1)]
 			if float(meal[1]) > 0.35 + 0.6 * draw.call(3):
 				dish = "done"
 			_put(out, "dish_" + dish, p, y, float(s["yaw"]), s["key"], top_at, [Vector2.ZERO, fwd * 0.06, -right * 0.08])
-		_put(out, "mug_" + ware + ("_e" if empty else ""), p + right * 0.21 + fwd * 0.05, y, float(s["yaw"]) + 0.5 + draw.call(4), s["key"], top_at, [Vector2.ZERO, -right * 0.42, -right * 0.12 + fwd * 0.16, fwd * 0.1])
 		var with := {}
 		for t: Dictionary in tables:
 			if (t["mid"] as Vector2).distance_to(p) < rule("shared_m") and absf(float(t["y"]) - y) < 0.05:
@@ -106,6 +114,35 @@ static func plan(sitters: Array, top_at: Callable, h: float, people: String, wea
 			for k2 in 9:
 				spots.append(dir * 0.13 * float(ceili(k2 * 0.5)) * (1.0 if k2 % 2 == 0 else -1.0) + Vector2(-dir.y, dir.x) * 0.1)
 			_put(out, things[i], mid, float(t2["y"]), yaw + (draw2.call(2 + i) - 0.5) * 0.7, "", top_at, spots)
+	return out
+
+
+## The small tables of a room: one before each bench place that has none, where the floor under it is free, its neighbour's is a step away and one
+## can still go past it. [{model, pos, yaw, top}].
+static func stands(seats: Array, top_at: Callable, people: String) -> Array:
+	var r: Dictionary = doc()["stands"]
+	var kind := String(fare(people).get("stand", ""))
+	var out: Array = []
+	if kind == "" or not r.has(kind):
+		return out
+	for s: Dictionary in seats:
+		var at := Vector2(s["pos"].x, s["pos"].z)
+		var fwd := Vector2(sin(float(s["yaw"])), cos(float(s["yaw"])))
+		var side := Vector2(-fwd.y, fwd.x)
+		var fl: float = s["pos"].y
+		var free := func(p: Vector2) -> bool:
+			var y := float(top_at.call(p))
+			return not is_nan(y) and absf(y - fl) < 0.12
+		var c := at + fwd * float(r["at_m"])
+		var half := float(r["half"])
+		var ok := out.all(func(t: Dictionary) -> bool: return Vector2(t["pos"].x, t["pos"].z).distance_to(c) >= float(r["apart_m"])) \
+				and seats.all(func(o: Dictionary) -> bool: return Vector2(o["pos"].x, o["pos"].z).distance_to(c) >= half + 0.14)
+		for a: float in [-1.0, 0.0, 1.0]:
+			for b: float in [-1.0, 0.0, 1.0]:
+				ok = ok and bool(free.call(c + side * a * half + fwd * b * half))
+			ok = ok and bool(free.call(at + fwd * float(r["past_m"]) + side * a * half)) and bool(free.call(at + fwd * (float(r["past_m"]) - 0.25) + side * a * half))
+		if ok:
+			out.append({"model": "stand_" + kind, "pos": Vector3(c.x, fl, c.y), "yaw": snappedf(float(s["yaw"]), PI * 0.5), "top": fl + float(r[kind])})
 	return out
 
 

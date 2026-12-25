@@ -87,7 +87,9 @@ func _run() -> void:
 		var f1 := Vector2(sin(sitters[i1]["yaw"]), cos(sitters[i1]["yaw"]))
 		var ty := float(feel.call(Vector2(sitters[i1]["pos"].x, sitters[i1]["pos"].z) + f1 * 0.52))
 		return not is_nan(ty) and ty - fl > 0.55)
-	var things := TableSets.plan(sitters, feel, hour, people, wealth, sv)
+	if at_table.is_empty():
+		at_table = range(sitters.size())
+	var things := TableSets.plan(sitters, feel, hour, people, wealth, sv, sitters)
 	for th: Dictionary in things:
 		print("  THING %s %.3f over the floor" % [th["model"], th["pos"].y - fl])
 	var t0 := Time.get_ticks_usec()

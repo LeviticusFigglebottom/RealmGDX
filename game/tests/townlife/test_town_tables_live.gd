@@ -1,0 +1,84 @@
+extends SceneTree
+## Cloud CT: an inn's tables in the running game (TownTables, TableSets). New Journey, seed 1, the near country: at half past seven in the evening
+## he stands in the inn of each place, and at the Flagon in Belorgard.
+##   TL1  who sits there is found, and at least half of the benches that have a table before them have a mug on it
+##   TL2  every thing stands on a board: 0.55 to 1.1 m over the floor, inside the house, in no other thing
+##   TL3  the places eat as their people do, and with nobody there nothing is laid (planted: at four in the morning)
+##   godot --headless --path game --script res://tests/townlife/test_town_tables_live.gd [-- seed=1]
+
+const LC := preload("res://tests/life/life_country.gd")
+
+var c: RefCounted = null
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var sv := 1
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("seed="):
+			sv = int(a.get_slice("=", 1))
+	c = LC.new()
+	if not c.gate("TL0", await c.boot_seed(self, "town_tables", sv, {}), "New Journey with the near country"):
+		quit(await c.end("TOWN TABLES"))
+		return
+	var ev: TownEvening = c.tl().handlers["evening"]
+	var bare: Array = []
+	var bad: Array = []
+	var laid := 0
+	var met := 0
+	var inns: Array = SettlementServices.design_of(c.v).settlement_recs.map(func(rec: Dictionary) -> Array:
+		for b: Dictionary in rec["buildings"]:
+			if String(b["role"]) == "inn":
+				return [rec["name"], Vector2(b["pos"]), rec]
+		return [rec["name"], Vector2.INF, rec])
+	inns.append(["the Flagon", Vector2(-23.0, -22.0), {}])
+	for inn: Array in inns:
+		if inn[1] == Vector2.INF:
+			continue
+		await c.pass_to_hour(19.5)
+		if not (inn[2] as Dictionary).is_empty():
+			await c.into(inn[2])
+		await c.go(inn[1])
+		var who := {}
+		for k in 40:
+			await c.seconds(0.5)
+			who = TownTables.who_sits(c.tl(), c.v)
+			if (who["sitters"] as Array).size() >= 2:
+				break
+		var sit: Array = who["sitters"]
+		if sit.is_empty():
+			print("  %s: nobody on a bench (people %s, evening house %s, seated %d)" % [inn[0], who["people"], ev._room_of, ev.seated.size()])
+			continue
+		met += 1
+		var fl: float = sit[0]["pos"].y
+		var feel := TownTables.top_of(c.v, fl)
+		var t0 := Time.get_ticks_usec()
+		var things := TableSets.plan(sit, feel, who["hour"], who["people"], who["wealth"], int(who["seed"]))
+		var ms := (Time.get_ticks_usec() - t0) / 1000.0
+		var at_table := sit.filter(func(s: Dictionary) -> bool:
+			var y := float(feel.call(Vector2(s["pos"].x, s["pos"].z) + Vector2(sin(float(s["yaw"])), cos(float(s["yaw"]))) * TableSets.rule("reach_m")))
+			return not is_nan(y) and y - fl >= TableSets.rule("low_m") and y - fl <= TableSets.rule("high_m"))
+		var mugs := things.filter(func(x: Dictionary) -> bool: return String(x["model"]).begins_with("mug_"))
+		laid += things.size()
+		print("  %s, %s, %.1f h: %d on benches, %d at a table, %d mugs, %.1f ms: %s" % [inn[0], who["people"], who["hour"], sit.size(), at_table.size(), mugs.size(), ms, ", ".join(PackedStringArray(things.map(func(x: Dictionary) -> String: return x["model"])))])
+		if mugs.size() * 2 < at_table.size():
+			bare.append(inn[0])
+		for i in things.size():
+			var p: Vector3 = things[i]["pos"]
+			if p.y - fl < 0.55 or p.y - fl > 1.1 or Vector2(p.x, p.z).distance_to(inn[1]) > 9.0:
+				bad.append("%s: %s at %s" % [inn[0], things[i]["model"], p])
+			for k2 in i:
+				if p.distance_to(things[k2]["pos"]) < TableSets.half_of(things[i]["model"]) + TableSets.half_of(things[k2]["model"]) - 0.001:
+					bad.append("%s: %s in %s" % [inn[0], things[i]["model"], things[k2]["model"]])
+	c.gate("TL1", met >= 2 and laid > 4 and bare.is_empty(), "%d rooms with people on benches, %d things laid" % [met, laid], str(bare))
+	c.gate("TL2", bad.is_empty(), "each on a board and in no other thing", str(bad.slice(0, 6)))
+	await c.pass_to_hour(4.0)
+	await c.seconds(3.0)
+	var night := TownTables.who_sits(c.tl(), c.v)
+	c.gate("TL3", (night["sitters"] as Array).is_empty(), "at four in the morning nobody sits there and nothing is laid", str(night["sitters"]))
+	quit(await c.end("TOWN TABLES"))

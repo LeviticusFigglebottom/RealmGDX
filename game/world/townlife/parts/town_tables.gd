@@ -34,14 +34,14 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 	if key == _key and (key == 0 or is_instance_valid(_root)):
 		return
 	_key = key
-	_things = [] if key == 0 else TableSets.plan(here["sitters"], top_of(lv, float(here["sitters"][0]["pos"].y)), h, here["people"], here["wealth"], int(here["seed"]))
+	_things = [] if key == 0 else TableSets.plan(here["sitters"], top_of(lv, float(here["sitters"][0]["pos"].y)), h, here["people"], here["wealth"], int(here["seed"]), here["seats"])
 	if _things.is_empty():
 		_draw(lv, [])
 
 
 ## {sitters, people, wealth, hour, seed}: everybody on a bench within draw_m of him, and himself.
 static func who_sits(tl: Object, lv: Node) -> Dictionary:
-	var out := {"sitters": [], "people": "", "wealth": 1, "seed": 1, "hour": 12.0}
+	var out := {"sitters": [], "seats": [], "people": "", "wealth": 1, "seed": 1, "hour": 12.0}
 	var body := lv.get(&"player_actor") as Node3D
 	if body == null or not is_instance_valid(body) or bool(lv.get(&"_in_dungeon")):
 		return out
@@ -62,6 +62,8 @@ static func who_sits(tl: Object, lv: Node) -> Dictionary:
 			var s: Dictionary = ev.seated[k]
 			if bool(s["sit"]) and (s["pos"] as Vector3).distance_to(me) < far:
 				out["sitters"].append({"key": k, "pos": s["pos"], "yaw": s["yaw"]})
+		for q: Dictionary in ev.room.get("seats", []):
+			out["seats"].append({"pos": Vector3((q["at"] as Vector3).x, float(ev.room["floor"]), (q["at"] as Vector3).z), "yaw": float(q["yaw"])})
 		var sc := SettlementTalk.crowd_of(lv)
 		for tw: SettlementCrowd.Town in (sc.towns if sc != null else []):
 			if tw.live and Vector2(me.x, me.z).distance_to(tw.rec["pos"]) < float(tw.rec.get("radius", 200.0)) + 40.0:
@@ -73,13 +75,13 @@ static func who_sits(tl: Object, lv: Node) -> Dictionary:
 	return out
 
 
-## Feels for a table's top with a ray from a man's chin down to his knees over the floor `y`.
+## Feels for a table's top, or the floor, with a ray from a man's chin down over the floor `y`.
 static func top_of(lv: Node, y: float) -> Callable:
 	var space := (lv as Node3D).get_world_3d().direct_space_state if lv is Node3D else null
 	return func(p: Vector2) -> float:
 		if space == null:
 			return NAN
-		var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 1.25, p.y), Vector3(p.x, y + 0.4, p.y), 1)
+		var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 1.25, p.y), Vector3(p.x, y - 0.3, p.y), 1)
 		var hit := space.intersect_ray(q)
 		return NAN if hit.is_empty() else float((hit["position"] as Vector3).y)
 
@@ -109,5 +111,5 @@ static func lay(host: Node, things: Array) -> Node3D:
 		mm.multimesh.visible_instance_count = (by[m] as Array).size()
 		for i in (by[m] as Array).size():
 			var x: Dictionary = by[m][i]
-			mm.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(x["yaw"])).scaled(Vector3.ONE * TableSets.rule("scale")), x["pos"]))
+			mm.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(x["yaw"])).scaled(Vector3.ONE * (1.0 if m.begins_with("stand_") else TableSets.rule("scale"))), x["pos"]))
 	return root
