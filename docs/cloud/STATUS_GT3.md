@@ -729,3 +729,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 15:18 UTC: GT3 takes of 1225_151707_weapons (309da730): test_cloak_falls test_figure_bones test_shoulder_closed test_at_ease test_arms_worn test_every_script_loads. Results in RES_1225_151707_weapons_gt3.md.
 - 2026-12-25 15:18 UTC: GT3 takes of 1225_151646_weapons (5e51fa31): test_fig_hash. Results in RES_1225_151646_weapons_gt3.md.
 - 2026-12-25 15:23 UTC: heartbeat (running: 1225_151707_weapons_gt3 test_cloak_falls, 1225_151707_weapons_gt3 test_shoulder_closed, 1225_151707_weapons_gt3 test_at_ease; 2 waiting)
+- 2026-12-25 15:26 UTC: GT3 takes of 1225_133557_people-walk (a2ca4ebe): test_every_script_loads test_place_herd test_body_rules test_figure_sculpt test_arm_clear test_arms_worn test_figures test_npc_kits test_place_bodies test_place_folk test_place_folk_walk. Results in RES_1225_133557_people-walk_gt3.md.
