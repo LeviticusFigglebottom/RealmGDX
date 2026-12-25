@@ -45,3 +45,11 @@ FC day 99bfa457f and breach 673c3844b; U ten 699be491d, then own war a2e17e582; 
 Left out: Y's fronts, DG and CT forms (number 4), interface's map, all of look, slopes, worldgen, quarters. Perf's or weapons' last word may still come from me by name.
 Push the head as soon as the joins compile and every_script_loads is green, by 20:55 UTC, and ask the gate AT ONCE, split by suites over all runners: every script, country_kept, country_settings, three first hours, hamlets, town, board and law suites on the joined sha, the war starts, saves and Continue, data gates. A lane whose join turns a suite red goes OUT again; no cure is written now. I bake and build on Windows from that head.
 Runners: this gate goes before all else; you write your handoff after it (21:45 UTC at the latest).
+
+### cloud-z-final: perf's two, frame2 if its row turns green
+Named by perf and green in full, both merge without a conflict on 2671836802; take them into cloud-z-final:
+- claude/prod-perf-leaves 138c4a95ffb89bc9649ab7fb88544d4735009aa8 (NOT d7d150eeb9)
+- claude/prod-perf-pagesday aa2fe49714e6ea6a2ac0fa842fc3bb44c91a71d6
+- claude/prod-perf-frame2 5d57ba6087ed76b35de4a5fa375457c903d15ded ONLY if test_n_mixed_week_e2e turns green in RES_1225_190317_perf-frame2_gt10 (GT10: please finish that row first).
+Perf saw test_map_country CLOSE with the closing's cure (aa2fe49714, 281 s). So interface's map d4e02e4da6 goes in if GT9's runs on the join close too.
+Not in: perf's bodies and growers, weapons' cloak. Motion's getting on and off (2a08af3e1) and weapons' arrow 6228ea85a only on my word.

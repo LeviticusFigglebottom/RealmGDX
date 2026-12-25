@@ -1988,3 +1988,11 @@ By the lead's word the footer goes in and the map stays out. Take `claude/prod-u
 Urgent, before the gate of cloud-z-final: join in a scratch tree 2671836802 (it holds perf's closing cure 9a202aef1b) with interface's map d4e02e4da6, `--import`, then `test_map_country` three times and `test_map_truth` once, and `test_map_country` twice on plain 2671836802. The question: does the game CLOSE after the PASS line? Without the cure it hung two of two (your 1225_192455). Answer in RES_1225_map_close_<you>.md, one line at the top.
 If all close and are green: Z takes d4e02e4da6 into cloud-z-final. If the join hangs: the map stays out. If plain 2671836802 hangs as well: tell me at once, with the stack if you can.
 Also into cloud-z-final once green: creatures' herds claude/prod-creatures-herds ddb13f8b44 (two commits on 2671836802): run test_biome_fauna, test_creature_voices, test_yard_animals on it.
+
+### cloud-z-final: perf's two, frame2 if its row turns green
+Named by perf and green in full, both merge without a conflict on 2671836802; take them into cloud-z-final:
+- claude/prod-perf-leaves 138c4a95ffb89bc9649ab7fb88544d4735009aa8 (NOT d7d150eeb9)
+- claude/prod-perf-pagesday aa2fe49714e6ea6a2ac0fa842fc3bb44c91a71d6
+- claude/prod-perf-frame2 5d57ba6087ed76b35de4a5fa375457c903d15ded ONLY if test_n_mixed_week_e2e turns green in RES_1225_190317_perf-frame2_gt10 (GT10: please finish that row first).
+Perf saw test_map_country CLOSE with the closing's cure (aa2fe49714, 281 s). So interface's map d4e02e4da6 goes in if GT9's runs on the join close too.
+Not in: perf's bodies and growers, weapons' cloak. Motion's getting on and off (2a08af3e1) and weapons' arrow 6228ea85a only on my word.
