@@ -573,7 +573,19 @@ func _by_hand(pid: String) -> void:
 	var log: Array = out.get_or_add("by_hand", [])
 	if not bool(bot.call(&"_clues_known", pz)):
 		log.append("%s: its clues are not all read yet" % String(pz.get("family", "")))
-		((bot.mem[bot.level] as Dictionary).read as Dictionary).erase("puzzle:" + pid)
+		_again[pid] = int(_again.get(pid, 0)) + 1
+		if int(_again[pid]) <= 3:                  # AUDIT_11: he came back for ever; after three times he leaves it, and it is written down why
+			((bot.mem[bot.level] as Dictionary).read as Dictionary).erase("puzzle:" + pid)
+		else:
+			var told: Array = bot.save.slot_state(bot.pslot, bot.site_id).get("clues_read", [])
+			var fl := bot._flood_from(bot._key_of(_me()))
+			for c: Dictionary in pz.get("clues", []):
+				var room := String(c.get("room", ""))
+				var n := 0
+				for k: Vector3i in bot._room_cells.get(room, []):
+					n += int((fl.dist as Dictionary).has(k))
+				print("PLAY_CLUE %s in %s (%s): room %s, level %s, he has been there %s, floor of it he can get to from here %d of %d cells; clue %s; read so far %s" % [pid, String(pz.get("room", "")), pz.family,
+					room, str(c.get("level", "?")), str(((bot.mem[bot.level] as Dictionary).visited as Dictionary).has(room)), n, (bot._room_cells.get(room, []) as Array).size(), str(c).left(300), str(told)])
 		return
 	var s := st.state_of(pid)
 	for step: Array in SitePuzzleHands.way_from(pz, s):
@@ -957,6 +969,7 @@ func _take_trophy() -> void:
 
 ## After the clear: the kind's way out from the boss room if he can reach it, then out by the mouth.
 var _leaving := false
+var _again := {}
 
 
 func _leave(plan: Dictionary) -> void:
