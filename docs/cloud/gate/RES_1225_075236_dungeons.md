@@ -1,6 +1,6 @@
-# Result 1225_075236_dungeons (part, 3 to come, by GT6)
+# Result 1225_075236_dungeons (part, 6 to come, by GT6)
 - branch: claude/prod-mouths @ 4d7bd186; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 1
+- **3 pass, 3 red, 6 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 1
 
 Taken by GT6 whole, 07:53 UTC: test_db_mouths_walk first, then test_db_mouths, test_site_dungeon_entrance, test_region_entrances, then test_country_kept.
 
@@ -24,11 +24,15 @@ SUMMARY: 140/140 PASS, 0 FAIL
 
 **The cure is pushed: 3fbae597** gives the sills' function another name. test_every_script_loads and test_country_kept run on that sha.
 
+- **test_region_entrances is green** (with the line mended, 550 s).
+- test_site_dungeon_entrance (rc -15): stopped by me at 820 s, green as far as it had come. In one piece it takes some 49 minutes, more than my limit; it runs again on 3fbae597 in four parts by `--id`, all 34 mouths together.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_db_mouths | 4d7bd186 | **FAIL** rc=-15 | 72 | 3.1 | 0 |
 | test_db_mouths_walk [--fixed-fps 60] | 4d7bd186 | **FAIL** rc=-15 | 185 | 3.2 | 56 |
 | test_db_mouths (ease_mended) | 4d7bd186 | pass | 249 | 3.3 | 0 |
+| test_site_dungeon_entrance (ease_mended) | 4d7bd186 | **FAIL** rc=-15 | 849 | 3.2 | 0 |
 | test_region_entrances (ease_mended) | 4d7bd186 | pass | 550 | 6.1 | 0 |
 | test_db_mouths_walk (ease_mended) [--fixed-fps 60] | 4d7bd186 | pass | 327 | 3.5 | 0 |
 
@@ -145,6 +149,23 @@ SCRIPT ERROR: Invalid call. Nonexistent function 'prefab' in base 'GDScript'.
 SCRIPT ERROR: Invalid access to property or key 'door' on a base object of type 'Dictionary'.
   [PASS] MW4 altar_ring hold 1: never held up
 SCRIPT ERROR: Invalid access to property or key 'door' on a base object of type 'Dictionary'.
+```
+
+**test_site_dungeon_entrance (ease_mended)** @ 4d7bd186 (rc=-15, 849 s)
+```
+... last lines:
+  [PASS] [U:buried_street] inside budget -- max 12108375 cells, 3231040 solid, 14.9 m wide; build mean 576 ms max 684 ms
+  [PASS] [V:buried_street] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:buried_street] same plan, same voxels -- 2a1804aca5ea0243
+  [PASS] [W:buried_street] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
+  [PASS] [Z:buried_street] every size band from den to deep delve walks and keeps the budget -- biggest (266, 232, 227)
+  [PASS] [F:buried_street] nothing hangs in the air (2 seeds x 3 tiers x 2 families)
+  [PASS] [S:buried_street] size, door, mouth and cut do not depend on family or culture
+  [PASS] [B:cave_mouth] 240 builds (4 families x tiers 1/3/5 x 20 seeds), door and trigger inside
+  [PASS] [U:cave_mouth] inside budget -- max 7140672 cells, 1710539 solid, 12.4 m wide; build mean 154 ms max 286 ms
+  [PASS] [V:cave_mouth] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:cave_mouth] same plan, same voxels -- c6f2b46f1e6e2e25
+  [PASS] [W:cave_mouth] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
 ```
 
 test_db_mouths_walk (ease_mended) [--fixed-fps 60] @ 4d7bd186, lines asked for:
