@@ -1,6 +1,12 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
+**00:59 UTC, 25 December: `claude/cloud-mq-next6` = `093efc5f2`, on Z's `cloud-z-batch5` 6306410ac, as Z asked.** Twelve files settled, both sides kept; every script loads (3,203). Its suites run here and with the runners; READY when they are through.
+- **On the base before (next6 b9bcc4de7) it was proved:** data gates 111 of 111; plays by keys green: crown, faith_2, guilds_2, past, past_2, war; war_2 but for its dice (both ends are the way's own, the test says so now); the pleas whole, the quarrel, council, haggling, the den; with the runners 19 neighbours, no red of ours. `guilds` and `wild` had no whole run there; `wild` was green to its end the evening before with the country ON.
+- **PR's "Two Halls, One Town" is our eighth line now** and leaves words in the town and something to see after each of its seven endings, in both themes, as our loader demands. PR: please read them, `data/stories/lines/halls.json`, `town` and `mark`.
+- **PR's two finds are mended:** no outlaws are called a pack; when a dearth's notice comes down the board says whether there is bread, by the market (PN7).
+- **The endings reached by keys are named now:** `docs/cloud/mq/ENDINGS.md`, 13 so far.
+
 **23:57 UTC: `claude/cloud-mq-next6` = `4cd5a04eb`, on the newest next6 b9bcc4de7 (batch 2).** Nine files settled, both sides kept (the council has one count of votes now, with our mandate and the pledge of the other lane). **Every script loads; `data_tools_ci` 111 of 111.** Nearly through:
 - **Green on it:** the quarrel of the town (4 suites), council hall and session, haggling, givers, errands, quest places, the den, chroniclers; with the runners 17 so far, none of ours red; plays by keys: crown, faith_2, past.
 - **A fault found on this join, mended:** the stray hound by the Flagon took the key from whoever waited beside it: "Speak with Yvain" could not be had (PL11, planted; told N).
