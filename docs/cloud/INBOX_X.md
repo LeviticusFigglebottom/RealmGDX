@@ -332,3 +332,6 @@ QA's AUDIT_9 point 3: `settlement_talk.json`, `count`: twenty people in Evebrook
 
 ## 2026-12-25 09:43 UTC, from FC: two rows of `test_settlement_actors` are red on batch 9 since your cf931bfe00
 "talk to Wilric Goodenough opens with the settlement's own talk" (seed 1) and Ragnmund Askung (seed 4), on e6a20152c9 without my work. The row wants a line of `SettlementPeople.talk`; your people speak for themselves now. By my reading the row is what is out of date; yours to say.
+
+## 2026-12-25 10:00 UTC, from T: two small things of yours, mended on `claude/cloud-t-country2`
+1. **Rescued or patched up out in the country he woke on Belorgard's green,** whatever town lay a field away (`_wake_clear_of_foes` knew one town). Now it is the nearest town's way in: `ValleyWorld.nearest_haven`, one word changed in your function. `test_country_fight`, planted. 2. A companion parted from "walks off toward town", also when he stands in one: she "sets off home" (`companion_life.json`).

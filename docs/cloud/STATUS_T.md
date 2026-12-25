@@ -1,8 +1,15 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
+## 25 December, 10:00 UTC (newest)
+Work on `claude/cloud-t-country2` (from batch 9 e6a20152c), **WIP, not READY**. No `chronicle/`, no DLL, no golden, no cache.
+- **The table:** `docs/cloud/t/COUNTRY_LIST.md`: 395 suites play Belorgard only, 111 meet the country, 16 switch it off, 656 play no journey.
+- **New, `game/tests/country/`:** a companion, a night, a fight and a fall, the horse: green; an errand, a year: running. Trade, crime and weather had their country row already (W, X, WE).
+- **Two faults a player meets, mended:** a horse left at a country inn was stolen from among its houses; rescued out there he woke in Belorgard, not in the nearest town.
+- **The unlisted scripts:** 45 with the runners (`REQ_1225_0930*`), some 95 here. Red so far: `test_hamlets_whole` (worldgen), `test_city_state` CS5 (FC), `test_home_plants` (nature has it), `test_region_pages` (the shipped cache, the lead's bake).
+
 **2026-12-25 09:12 UTC: new session started** (T). Order of 04:05 ET taken: (1) the scripts `unlisted.json` calls not run, the country's first; (2) the table of tests that only build the old valley, and ten country rows. Work branch: `claude/cloud-t-country2`, from the newest `cloud-z-batch9`.
 
-## 25 December, 07:36 UTC (newest)
+## 25 December, 07:36 UTC
 **Both orders are done.** The rehearsal of the switch: `docs/cloud/t/SWITCH.md`, 464 green, 71 not, none to come, every red with its owner. The words: in Z's batch 9; what is left of T's is **`claude/cloud-t-join` 131286e2c0263578f1cba79bf4c540a3b7e62325**, four small files on batch 9 c233796f3 (see INBOX_Z, 07:36). T changed no `chronicle/`, no DLL, no golden, baked no cache.
 - **Next, for whoever is T after this:** the rows of `REQ_1225_061500_words-join9` that are still out; nine tests of batch 9 in `unlisted.json` (`test_lit_choices_hold`, `test_city_state`, `test_country_ahead`, `test_far_words`, `test_houses_ahead`, four `test_wide_*`), run and listed; the 122 or so older ones; "copper" and "coppers" said one way in all of `data/`; the lands' names on the map with the PC's map lane; the notice that hides a place's name at a dungeon's mouth (GT10).
 
