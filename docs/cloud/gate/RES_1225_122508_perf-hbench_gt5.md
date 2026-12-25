@@ -82,3 +82,6 @@ TICK ridden 192.1 us, idle 8.1 us
 TRACK 4608 rows, 4565 turned away, sum 69086f368f0323cfa13f0ef87c7852b2
 CMP track_old1 and track_new1 are the same
 ```
+
+## Notes
+- **New against old, one after the other with nothing beside: the ridden tick is 177 to 194 us new, 205 to 213 old, and the second new run stands above; about a tenth less. The tracks are the same (cmp, and the sums 69086f36...).** The parts that moved: _stamina 1.4 for 2.4 us, _blocked_along 40 for 43.
