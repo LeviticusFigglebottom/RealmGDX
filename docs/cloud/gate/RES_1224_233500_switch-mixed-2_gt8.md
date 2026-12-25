@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-2_gt8 (part, 5 to come, 02:41 UTC, by GT8)
+# Result 1224_233500_switch-mixed-2_gt8 (part, 4 to come, 02:54 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_story_play_past (REALM_REGION=0) | **FAIL** | 1 | 325 | 0 | 1 |
 | again_test_story_play_faith | PASS | 0 | 720 | 0 | 1 |
 | again_test_story_play_guilds | PASS | 0 | 545 | 0 | 1 |
+| again_test_story_play_war | PASS | 0 | 833 | 0 | 1 |
 | test_q6_lent_arms | PASS | 0 | 114 | 0 | 1 |
 | test_q6_morning_errand | PASS | 0 | 151 | 0 | 1 |
 | test_rumours_journey | PASS | 0 | 182 | 0 | 1 |
@@ -61,6 +62,11 @@ PASS P7 0 SCRIPT ERROR  [[]]
   STEP 79 [d9 07:00 3238 MB] (-23,-16) sleep at the Flagon (E on the forecourt) (a week after the ending) (wait key: wait_dawn) => HUD said '[@interact] Rest at the tavern'; clock +780 min; The crier of Belorgard: the council of the Empire of Osuric has passed 'Fund Town Watch' (3-1). The watch pays up to hal | goal 'Buy at the market, and read the notice board by the market cross.' | prompt '[@interact] Rest at the tavern'
 The crier of Belorgard: the council of the Empire of Osuric has passed 'Fund Town Wat | goal 'Read the notice board by the market cross. The market opens at half past seven.' | prompt ''
 PASS P7 0 SCRIPT ERROR  [[]]
+```
+
+**again_test_story_play_war** (rc=0, 833 s)
+```
+PASS PW6 0 SCRIPT ERROR  [[]]
 ```
 
 **test_q6_lent_arms** (rc=0, 114 s)
