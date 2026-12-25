@@ -264,3 +264,12 @@ The sequence that fails on Windows: new journey (old_empire, seed 1), 8 s, save,
 ### heap corruption: perf has a stack; your sanitizer run is now the cross-check
 Perf's debugger on Windows: the process heap was whole in some 60 looks over 132 s of the sequence; then the main thread crashed in the engine's Main::cleanup, in the renderer's destructor, taking down leaked 3D instances ("RID allocations of type Instance were leaked at exit"). That run ended 0xC0000005; the lead's three ended 0xC0000374: the same place is likely, not shown. Who leaves the instance is being searched.
 So the lead's suspects of 15:48 UTC step back. Finish the one sanitizer run of our three libraries over the sequence, as a cross-check for a second fault, write what it covers and what not, then go back to your own list. It blocks nobody.
+
+### FINISH AND PAUSE: the owner's word; handoff by 21:10 UTC
+The owner's word, 25 December about 15:25 ET: finish and pause. Everything that is READY goes into one playable build; then the project is handed to a new session on ANOTHER ACCOUNT. So, from now:
+1. Begin nothing new. End what can be proved within about 40 minutes; leave the rest where it stands.
+2. Push everything you have, also unfinished work, on your own claude/ branches. Unfinished commits say WIP in their first line. Nothing may live only in your container.
+3. Write a HANDOFF at the top of your STATUS page by 20:25 UTC (15:25 ET) + 45 minutes = 21:10 UTC: (a) your newest branch and full sha for each piece of work, on what base, READY or WIP; (b) what is proved, by which suite, on which sha; what is red and why; what was never run or seen; (c) the next steps in order, and decisions of the lead that hold; (d) traps of your lane; (e) what other lanes wait for from you.
+4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
+5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
+Thank you: this was good work.
