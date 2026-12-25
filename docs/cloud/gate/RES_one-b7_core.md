@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 289 to go**, GT7, 2026-12-25 05:16 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 288 to go**, GT7, 2026-12-25 05:18 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **22 green, 9 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 15 suites.
+- **22 green, 10 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 16 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` and `test_dg_hold_e2e` are red on batch 7, and DG has both green on its own trees.** country_build: the first house at (258, 30, -376) does not go up whole, and all after it follows (no houses, no place, no folk, two SCRIPT ERRORs of the test). hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). Both run again, hold alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -61,6 +61,8 @@
     - [FAIL] HO1 :: one from above in its floor -- (-46.66174, 3.995188, 56.73736)
     - [FAIL] HO5 :: he stands in a passage under whole turf and is let be -- (0.03125, 3.250193, 0.03125) of (-40.76173, 2.8, 56.63736)
     - [FAIL] HO2 :: and she scrambles out of it -- 0.0 m on
+- `test_dg_perils_beasts_e2e` rc 1, 350 s, 0 SCRIPT ERROR, peak 5502 MB, 1 beside at start
+    - [FAIL] COST :: a raid's own frames stay under 4 ms (holds false, with the fault false) -- us at most: planned 1917, a body 32742, else 7925
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
