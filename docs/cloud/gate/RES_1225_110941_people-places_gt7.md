@@ -1,7 +1,14 @@
 # RES 1225_110941_people-places_gt7
-- **FINAL**, GT7, 2026-12-25 12:12 UTC. claude/prod-people-places 8faaa7444. **Taken by GT7, 11:20 UTC: test_every_script_loads, test_place_looks, test_said_gestures, test_court_day, test_court_day_keys, test_assembly, test_in_stocks, test_trouble, test_greetings, test_hamlet_people_names, test_seats, test_skirts, test_m2_fixes, test_grammar_fixes, test_place_folk, test_elbows, test_arm_clear, test_home_land, test_shipped_cache, test_npc_kits.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 12:13 UTC. claude/prod-people-places 8faaa7444. **Taken by GT7, 11:20 UTC: test_every_script_loads, test_place_looks, test_said_gestures, test_court_day, test_court_day_keys, test_assembly, test_in_stocks, test_trouble, test_greetings, test_hamlet_people_names, test_seats, test_skirts, test_m2_fixes, test_grammar_fixes, test_place_folk, test_elbows, test_arm_clear, test_home_land, test_shipped_cache, test_npc_kits.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **18 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
+
+- **`test_shipped_cache`, for people and Z: more than the missing bake. The mark of the sources is empty** ("the scripts say ''"; on the people branch GT10 had at 04:02 it still read 7aab7e7fe7f0d36b). `room_mark.gd` follows every script the builder names, and gives nothing as soon as one cannot be read. Traced here from the sources: `dungeon_builder` -> `voxel_palette` -> `theme_data` -> **`theme_wording`**, and that names 1,275 scripts, half the game, three of them not there: `creatures/lord_show.gd` (a string in `site_trophy.gd`), and the two patterns `themes/%s/%s_%s.gd` (`theme_registry.gd`) and `world/pois/bodies/%s/%s.gd` (`poi_body.gd`).
+  - What it does in the game: `current()` takes an empty mark for "cannot be judged" and says yes, so **a stale shipped room is no longer refused** (SC08 is red for that), and the houses' key falls back to the constant.
+  - Likely mend, not tried: end the chain at `theme_wording.gd` (or `theme_data.gd`), as `NOT_FOLLOWED` does for the houses; the room's own chain has no such list. The houses' mark is empty too; its way was not traced.
+  - SC07 and the STALE rows are the bake that is due anyway.
+- `test_court_day` D1: "called, moved 0.64, card false" with one game beside; the keys' suite `test_court_day_keys` is green.
+- Every other suite of the twenty is green, `test_home_land` with them.
 
 ## Red
 - `test_court_day` rc 1, 225 s, 0 SCRIPT ERROR, peak 4378 MB, 1 beside at start
