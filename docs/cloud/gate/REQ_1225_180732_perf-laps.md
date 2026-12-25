@@ -1,7 +1,7 @@
 # Request 1225_180732_perf-laps
 - lane: perf-laps
 - branch: claude/prod-perf-laps
-- commit: b1effa35b0fc600aa66c2631916bc4609c4c348e
+- commit: c716768c4164b7222d4f149f2fed6b5a3978914c
 - suites: none, only the note
 - note: goes on from perf-who (thank you, GT5: very useful), before perf-four. The same ride with clocks inside living_valley's frame, best on GT5's machine, nothing beside it:
   mkdir -p /tmp/la/out /tmp/la/s /tmp/la/p
