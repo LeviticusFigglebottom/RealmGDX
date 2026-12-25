@@ -9,6 +9,8 @@ extends SceneTree
 ##   CD5 FEAST    half the town and more on the square at five in the afternoon; none in a hungry year
 ##   CD6 SAME     the same day twice is the same to the bit, and another crowd has it too
 ##   CD7 WALK     when the day turns under one who is out, he walks from where he stands: no step longer than a stride allows
+##   CD9 RUINS    some homes burnt and in ruins after a load: their people live next door, and nobody else has another house, name, trade or
+##                hour. Planted: SettlementPeople.planted "by_role" (test_n_city_e2e CE6 found it)
 ##   CD8 COST     the crowd's tick on a market day is no dearer than with the plain day by more than 0.3 ms. (Not the tenth CITY_LIFE.md
 ##                first named: as many are drawn, but on a full square more of them walk and each has more neighbours to step round,
 ##                measured 19 walkers of 26 for 15. That is the crowd asked for, and the caps bound it.)
@@ -141,6 +143,40 @@ func disagree(st: Dictionary) -> Array:
 			elif not open and not opening and (staff[bid] as Array).any(func(p: Array) -> bool: return String(p[h][0]) in ["work", "inside"] and String(p[h][1]) == bid):
 				out.append("%s at %d: shut, somebody works" % [shops[bid], h])
 	return out
+
+
+## Everybody's name, house and day by the record as it stands: id -> [name, home, 24 places].
+func _days() -> Dictionary:
+	var cast := SettlementPeople.cast(tw.rec, sc.seed_val)
+	CityDay.appoint(tw.rec, cast, sc.seed_val)
+	var ctx := CityDay.context(tw.rec, cast, shops, sc.seed_val)
+	var out := {}
+	for ri in (cast["residents"] as Array).size():
+		var r: Dictionary = cast["residents"][ri]
+		out[String(r["id"])] = [r["name"], r["home"], CityDay.hours_of_day(r, ri, ctx, tw.day)]
+	return out
+
+
+## [how many of the burnt houses live elsewhere now, those of other houses who have another name, home or day].
+func _moved(was: Dictionary, marks: Dictionary) -> Array:
+	var now := _days()                         # with the shops as the cards have them: a burnt one still stands in that list
+	var n := 0
+	var others: Array = []
+	for id: String in was:
+		if marks.has(was[id][1]):
+			n += int(now.has(id) and now[id][0] == was[id][0] and not marks.has(now[id][1]))
+		elif not now.has(id) or str(now[id]) != str(was[id]):
+			if marks.keys().any(func(m: String) -> bool: return str(was[id][2]).contains("\"%s\"" % m)):
+				continue                       # the house he worked in has burnt
+			var why := "gone"
+			if now.has(id):
+				why = "%s %s" % [now[id][0], now[id][1]]
+				for h in 24:
+					if str(now[id][2][h]) != str(was[id][2][h]):
+						why += " at %d %s not %s" % [h, now[id][2][h], was[id][2][h]]
+						break
+			others.append("%s, %s of %s" % [why, was[id][0], was[id][1]])
+	return [n, others]
 
 
 func _run() -> void:
@@ -333,6 +369,28 @@ func _run() -> void:
 	var wet_line := at(7.75 * 60.0).filter(func(x: Dictionary) -> bool: return x["kind"] == "queue" and x["phase"] == "at").size()
 	sc.sky(&"", 600.0, true)
 	_ok(trades > 20 and kept_in == trades and wet == 0 and wet_line >= 8, "CD4 a cloudburst: nobody without a duty stands in it, and each of the %d at work goes into his own shop, not home" % trades, "%d there, %d stand in the street; the hungry stay in their line: %d" % [kept_in, wet, wet_line])
+
+	# ---- CD9
+	give(st_on(pd))
+	var rows0 := _days()
+	var marks := SettlementPlanner.ruin_marks(tw.rec, 0.12, seed_v)
+	SettlementPlanner.apply_marks(dz, tw.rec, func(_s: int, house: String) -> String: return String(marks.get(house, "")))
+	var burnt := _moved(rows0, marks)
+	SettlementPeople.planted = "by_role"
+	var old_way := _moved(rows0, marks)
+	SettlementPeople.planted = ""
+	var in_ruins := PackedStringArray()                # and nobody lives, works or minds a shop in one, however much has burnt
+	for share: float in [0.12, 0.3, 0.5, 0.7]:
+		var more := SettlementPlanner.ruin_marks(tw.rec, share, seed_v)
+		SettlementPlanner.apply_marks(dz, tw.rec, func(_s: int, house: String) -> String: return String(more.get(house, "")))
+		for row: Array in _days().values():
+			for m: String in more:
+				if str(row[2]).contains("\"%s\"" % m):
+					in_ruins.append("%s in %s" % [row[0], m])
+	SettlementPlanner.apply_marks(dz, tw.rec, func(_s: int, _h: String) -> String: return "")
+	_ok(in_ruins.is_empty(), "CD9 nobody is sent into a ruin", "%d: %s" % [in_ruins.size(), ", ".join(in_ruins.slice(0, 4))])
+	_ok(marks.size() >= 6 and burnt[0] > 20 and burnt[1].is_empty() and old_way[1].size() > 50, "CD9 %d homes in ruins: %d people live next door, and nobody else has another house, name or day" % [marks.size(), burnt[0]],
+		"%d others: %s; planted: %d others" % [burnt[1].size(), ", ".join(PackedStringArray(burnt[1].slice(0, 4))), old_way[1].size()])
 
 	# ---- whoever knocks finds them at home by today's hours: TownCity.household_today over the crowd (a host with it alone)
 	give(st_on(md))
