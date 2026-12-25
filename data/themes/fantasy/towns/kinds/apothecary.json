@@ -68,7 +68,7 @@
    "label": "Gather simples for the apothecary",
    "hint": "An hour in the hedges with a basket and a list. A few coppers and a lesson in what not to pick.",
    "once_per_day": true,
-   "effects": [{"coin": 5}, {"friend": 3}, {"tire": 50.0}, {"keep": "herb_sprig"}],
+   "effects": [{"skill": ["medicine", 200]}, {"coin": 5}, {"friend": 3}, {"tire": 50.0}, {"keep": "herb_sprig"}],
    "text": "Comfrey, feverfew, a nettle sting or two. Five copper, and a sprig the apothecary says to keep under your pillow."
   }
  ],

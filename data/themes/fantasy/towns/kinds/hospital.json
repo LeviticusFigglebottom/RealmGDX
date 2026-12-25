@@ -76,7 +76,7 @@
    "hint": "The surgeon needs steady hands and a strong stomach. Faint and they will not ask again.",
    "once_per_day": true,
    "chance": {"p": 0.55, "friend_bp": 20,
-    "win": [{"coin": 12}, {"fame": 2}, {"friend": 3}, {"buff": {"id": "lesson_surgery", "label": "Lesson: how a wound is closed", "hours": 72}}],
+    "win": [{"skill": ["medicine", 450]}, {"coin": 12}, {"fame": 2}, {"friend": 3}, {"buff": {"id": "lesson_surgery", "label": "Lesson: how a wound is closed", "hours": 72}}],
     "lose": [{"friend": -2}, {"tire": 40.0}],
     "win_text": "Saw, cautery, silk. You do not look away once. \"You'll do,\" says the surgeon, and pays you.",
     "lose_text": "The saw bites bone and the floor comes up to meet you. You wake on a bench with a cold cloth on your face."}

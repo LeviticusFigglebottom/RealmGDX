@@ -5707,6 +5707,7 @@
     "skilltree.pace.slowing": "Learning slows near the limit",
     "skilltree.pace.stopped": "At the limit: focus or the attribute would take it further",
     "skilltree.chosen": "Chosen: {perks}",
+    "skilltree.shown": "Shown to you: {step}. {doc}",
     "skilltree.next_tier": "Next choice at level {level}",
     "skilltree.tier.chosen": "Chosen",
     "skilltree.tier.open": "Open",
