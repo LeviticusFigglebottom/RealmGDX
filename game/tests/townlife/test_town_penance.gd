@@ -74,6 +74,26 @@ func _book() -> float:
 	return float((ValleyLaw.of(v.session).call(&"atone_state", v.local_slot) as Dictionary)["left"])
 
 
+## At the stall of `key`: E, the card's row for the word that is owed, and their talk is open. False where they keep no stall now.
+func _over_counter(key: String) -> bool:
+	for _i in 4:
+		var at: Vector3 = _agent(key).get(&"pos")
+		var off := v.player_actor.global_position - at
+		await D.run_to(at + Vector3(off.x, 0.0, off.z).normalized() * 1.2, at)
+		LJ.face(v, _agent(key).get(&"pos"))
+		await D.frames(2)
+		if String(v.interact_target().get("kind", "")) == "deeds_stall":
+			await D.press(&"interact")
+			await D.frames(4)
+			if await D.click("word"):
+				await D.frames(4)
+			if _talk().is_open() and _talk()._resident_key(_talk().talking) == key:
+				return true
+			await D.press(&"ui_cancel")
+			await D.frames(10)
+	return false
+
+
 func _penance() -> void:
 	_again()
 	var law := ValleyLaw.of(v.session)
@@ -152,7 +172,10 @@ func _penance() -> void:
 	await _bye()
 	oid = int(v.session.deeds.person_by_key(robbed))
 	var me := int(v.session.deeds.person_of(v.local_slot))
-	await _meet(robbed)
+	var over := await _over_counter(robbed)      # a stallholder trades by day: the word is on the stall's card then
+	if not over:
+		await _meet(robbed)
+	print("  said %s" % ("over the counter" if over else "in the talk by the key"))
 	var has := _ids().has("penance:say")
 	b0 = _book()
 	var o0 := int(v.session.deeds.store.opinion(oid, me))

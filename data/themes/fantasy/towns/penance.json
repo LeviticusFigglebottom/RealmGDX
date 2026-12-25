@@ -58,6 +58,7 @@
   "cleared": "There is nothing left in the town's book against you.",
   "unheard": "It is said, and it was right to say it. But the watch has a new charge against you, and the town looks at that.",
   "say": "\"I wronged you, and I came to say so.\"",
+  "say_hint": "Said over the counter, whoever else is standing there.",
   "warm": [
    "\"I didn't think you'd come.\" A long look. \"All right. All right, then.\"",
    "\"You know what, I'd stopped expecting anybody to say it.\" The hand comes out, slowly."
