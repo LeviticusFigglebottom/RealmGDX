@@ -488,3 +488,4 @@
 - heartbeat 2026-12-25 17:47 UTC (running: 1225_122000_n-evening2_gt4 test_town_near_places,1225_173252_z-b10-fourth_gt4 test_hamlet_book; 47 waiting)
 - heartbeat 2026-12-25 18:05 UTC (running: 1225_173252_z-b10-fourth_gt4 test_hamlet_play,1225_173252_z-b10-fourth_gt4 test_hamlet_day_e2e; 43 waiting)
 - 2026-12-25 18:19 UTC: to Z: z-b10-fourth (2c7b60bb), 6 of my 8 green; test_settlement_reasons 52 of 53, no fault of the game: the suite asks the first person drawn, now a child, and children do not tell the news (one line in the suite cures it, see RES_1225_173252_z-b10-fourth_gt4); test_hamlet_play is running.
+- heartbeat 2026-12-25 18:23 UTC (running: 1225_122000_n-evening2_gt4 test_town_joins_a,1225_122000_n-evening2_gt4 test_town_joins_b; 39 waiting)
