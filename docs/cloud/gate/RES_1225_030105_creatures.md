@@ -1,6 +1,6 @@
-# Result 1225_030105_creatures (part, 3 to come, by GT6)
+# Result 1225_030105_creatures (part, 2 to come, by GT6)
 - branch: claude/prod-creatures-bodies @ 3f5a0048; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 Taken by GT6 whole, 25 December 03:08 UTC.
 
@@ -13,6 +13,7 @@ Taken by GT6 whole, 25 December 03:08 UTC.
 | test_beast_places | 3f5a0048 | **FAIL** rc=1 | 74 | 2.9 | 0 |
 | test_beast_lairs | 3f5a0048 | **FAIL** rc=1 | 44 | 3.1 | 0 |
 | test_place_bodies_walk -- lane=cr [--fixed-fps 60] | 3f5a0048 | pass | 66 | 2.8 | 0 |
+| test_beast_lairs (traced) | 3f5a0048 | **FAIL** rc=1 | 50 | 3.1 | 0 |
 
 **test_beast_places** @ 3f5a0048 (rc=1, 74 s)
 ```
@@ -28,4 +29,20 @@ FAIL BL4 monster_lair roused all at once; driven off they run, and are gone
 FAIL BL7 monster_lair a week later it is what it has become: more of them, no young in the snow (planted: summer has them)  [6 live, young [0, 4]]
 FAIL BL4 bone_pit roused all at once; driven off they run, and are gone
 BEAST LAIRS: FAIL (17 passed, 4 failed)
+```
+
+**test_beast_lairs (traced)** @ 3f5a0048 (rc=1, 50 s)
+```
+FAIL BL4 wolf_den roused all at once; driven off they run, and are gone
+FAIL BL4 monster_lair roused all at once; driven off they run, and are gone
+FAIL BL7 monster_lair a week later it is what it has become: more of them, no young in the snow (planted: summer has them)  [6 live, young [0, 4]]
+FAIL BL4 bone_pit roused all at once; driven off they run, and are gone
+BEAST LAIRS: FAIL (17 passed, 4 failed)
+```
+
+test_beast_lairs (traced) @ 3f5a0048, lines asked for:
+```
+GT6 wolf_den: roused true, still live false, all out of sight at the end false, no leap true; shown at the end ["? gone (-1.9, 0.0, -1.3)", "? gone (1.9, 0.7, -4.8)", "? gone (0.7, 0.0, 0.5)", "? gone (1.2, 0.0, 0.1)", "? gone (-0.5, 0.0, -2.3)", "? SEEN (6.0, 13.4, -4.1)", "? SEEN (-2.5, 15.4, -1.5)", "? SEEN (-3.7, 15.5, -9.5)", "? gone (-3.1, 0.0, 0.6)", "? gone (3.0, 0.0, -0.9)", "? gone (-2.6, 0.0, 2.0)"]; paths 3
+GT6 monster_lair: roused true, still live false, all out of sight at the end false, no leap true; shown at the end ["? gone (-0.5, 0.0, -2.0)", "? gone (-1.6, 0.0, -0.5)", "? gone (-2.2, 0.0, -0.2)", "? gone (-2.7, 0.0, 0.2)", "? gone (-3.2, 0.0, -0.5)", "? SEEN (7.2, 14.3, -3.8)", "? SEEN (-2.6, 16.4, -0.4)", "? SEEN (-2.7, 16.8, -8.3)", "? gone (1.9, 0.0, -1.4)", "? gone (-3.4, 0.0, -1.8)", "? gone (1.2, 0.0, 2.2)", "? gone (-3.0, 0.0, 0.6)"]; paths 2
+GT6 bone_pit: roused true, still live false, all out of sight at the end false, no leap true; shown at the end ["? SEEN (-5.9, 8.7, -7.1)", "? SEEN (-3.4, 2.1, -8.0)", "? SEEN (3.4, 2.0, -6.5)", "? SEEN (-3.4, 0.3, -5.0)", "? gone (-1.9, 0.0, -3.5)", "? gone (2.3, 0.0, -2.9)", "? gone (0.8, 0.0, -3.2)", "? SEEN (-3.4, 0.0, -2.0)", "? SEEN (3.4, 1.7, -3.5)", "? gone (2.6, 0.0, -0.9)", "? gone (-2.7, 0.0, -1.2)"]; paths 2
 ```
