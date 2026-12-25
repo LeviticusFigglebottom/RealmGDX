@@ -120,6 +120,8 @@ func _run() -> void:
 
 
 func _pick(ids: Array) -> String:
+	if "story:along" in ids:                              # he goes with them, as they ask him to, and does not walk the levy's road alone
+		return "story:along"
 	var e := StoryEngine.of(p.v.session)
 	var run := e.run_of(p.v.local_slot, line_id)
 	if run.is_empty() or not (String(run["state"]) in ["lead", "active"]):
