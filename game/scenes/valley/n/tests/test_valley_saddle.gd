@@ -281,7 +281,14 @@ func _saddle(lv: LivingValley) -> void:
 	while t < 60.0 and hb.global_position.distance_to(lv.player_actor.global_position) > 3.0:
 		await _seconds(0.5)
 		t += 0.5
-	_ok("SADDLE", "whistled, she comes", hb.global_position.distance_to(lv.player_actor.global_position) <= 3.5, "%.1f s" % t)
+		if OS.has_environment("WHISTLE_TRACE"):
+			print("   %.1f s: %s at %s, %.1f m/s, refuses '%s' %s, goes %s at %.1f, he is at %s" % [t, hb.mode, hb.global_position.snapped(Vector3.ONE * 0.1), hb.speed, hb.refusal, hb.refusals,
+				hb.comes.dir.snapped(Vector3.ONE * 0.01) if hb.comes != null else null, hb.comes.speed if hb.comes != null else 0.0, lv.player_actor.global_position.snapped(Vector3.ONE * 0.1)])
+	_ok("SADDLE", "whistled, she comes", hb.global_position.distance_to(lv.player_actor.global_position) <= 3.5,
+		"%.1f s; she is %s at %s, he at %s, refused %s, on her way %s" % [t, hb.mode, hb.global_position, lv.player_actor.global_position, hb.refusals, hb.comes != null])
+	if OS.has_environment("WHISTLE_ONLY"):
+		quit(_failed)
+		return
 	if OS.get_environment("SADDLE_VIEW") == "fp":
 		lv.player_ctrl.set_view(&"fp")                # the same ride seen by the rider himself
 	_film_at(hb.global_position, "mount")
@@ -313,6 +320,10 @@ func _saddle(lv: LivingValley) -> void:
 	var measure := func(_slot: int, _res: Dictionary) -> void:
 		var row := {"feet": _man["pos"], "radius": 0.45, "height": 1.7, "node": _man.get("actor")}
 		_touch = float(MeleeContact.blade_gap(lv.player_actor.weapon_segment(), row, MeleeContact.boxes_of(row))[0])
+		var her := Basis(Vector3.UP, hb.heading).inverse() * ((_man["pos"] as Vector3) - lv.player_actor.global_position)
+		var is_at := (_man["actor"] as Node3D).global_position if is_instance_valid(_man.get("actor")) else Vector3.INF
+		_told = "clip %.3f, he stood %s from the rider, his body %.2f m from his record, blade %s to %s" % [lv.player_actor.fsm.clip_t, str(her.snapped(Vector3.ONE * 0.01)), is_at.distance_to(_man["pos"]),
+			str((lv.player_actor.weapon_segment()[0] as Vector3 - is_at).snapped(Vector3.ONE * 0.01)), str((lv.player_actor.weapon_segment()[1] as Vector3 - is_at).snapped(Vector3.ONE * 0.01))]
 	vs.struck.connect(measure)
 	var charges0 := vs.charges
 	var st0 := hb.stamina
@@ -401,7 +412,8 @@ func _saddle(lv: LivingValley) -> void:
 		_ok("SADDLE", "riding by, the attack key strikes him with the %s, the rider's %s" % [row[0], "right" if float(row[1]) < 0.0 else "left"], hit_swing and String(vs.last_strike.get("kind", "")) == "swing"
 			and held.begins_with("wpn.polearm." if row[0] == "ash_spear" else "wpn.blade.")
 			and float(vs.last_strike.get("damage", 0.0)) > 0.0 and float(vs.last_strike.get("damage", 0.0)) < lance_dmg, str(vs.last_strike) + " lance=%.1f" % lance_dmg)
-		_ok("SADDLE", "and the steel is in him", _touch < 0.30, "%.2f m from his body" % _touch)
+		var fl: Dictionary = lv.dungeon_fight()._st(lv.local_slot).last
+		_ok("SADDLE", "and the steel is in him", _touch < 0.30, "%.2f m from his body as it was told; %.2f m as it was judged, at clip %.3f; %s" % [_touch, float(fl.get("contact_gap_m", INF)), float(fl.get("contact_clip_t", -1.0)), _told])
 	await _seconds(1.0)
 	await _thrown(lv, vm, vs, hb)
 	if OS.get_environment("SADDLE_FILM") != "":
@@ -634,6 +646,7 @@ var _man := {}                     # the man in the lane
 var _wind := 0.0                   # her stamina as the last charge struck
 var _t := 0.0                     # (members: a lambda has only copies of its function's own)
 var _hit := false
+var _told := ""                   # and where all stood then
 var _touch := INF                 # how far the steel was from the straw man as the last blow was told
 
 

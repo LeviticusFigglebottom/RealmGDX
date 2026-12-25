@@ -4896,6 +4896,11 @@
    "collections": []
   },
   {
+   "id": "themes.hamlets.matters",
+   "match": "themes/*/hamlets/matters.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.horses",
    "match": "themes/*/towns/horses.json",
    "collections": []

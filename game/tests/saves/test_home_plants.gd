@@ -4,6 +4,7 @@ extends SceneTree
 ## what he gathered stays gathered. Where a tree of today would stand in his way it is left out for that journey (KeptPlaces).
 ##   godot --headless --path game --script res://tests/saves/test_home_plants.gd [-- plant=1] [only=<part of a save's name>|new]
 ## plant=1: the places are not kept. The tree that stands where he laid a thing must then be found, and the test fails.
+## plant=earth: the earth put in place of the ground round a lode lies a foot (0.3 m) too low. It must be found under the plants there.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const DIR := "res://tests/saves/fixtures/released/"
@@ -12,6 +13,7 @@ const Stock := preload("res://world/nature/tree_stock.gd")
 
 var fails := 0
 var tmp := ""
+var earth_down := 0.0            # plant=earth
 var looked := 0                  # plants the last look got through: a look that broke off proves nothing
 
 
@@ -48,15 +50,22 @@ func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
 	var fld: VoxelTerrainField = lv.world.landscape.voxel_field
 	var space := lv.world.get_world_3d().direct_space_state
 	var skip: Array[RID] = []
+	var earth: Array[RID] = []                               # the opened ground round a lode or a hole: ground as well, asked of its height below
 	for body: Node in lv.world.find_children("*", "StaticBody3D", true, false):
 		if body.get_parent().name == &"FloraCollision" or String(body.name).begins_with("Flora_") or String(body.name).contains("Terrain") or body.name == &"Ground" or body.name == &"FallNet":
 			skip.append((body as StaticBody3D).get_rid())
+	for body: Node in lv.find_children("*", "StaticBody3D", true, false):      # it hangs beside the world, not in it
+		if body.has_meta(&"earth"):
+			earth.append((body as StaticBody3D).get_rid())
+	skip.append_array(earth)
 	var round := CylinderShape3D.new()
 	round.height = 0.8
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = round
 	q.exclude = skip
 	q.collision_mask = 0xFFFFFFFF
+	var not_earth: Array[RID] = skip.filter(func(b: RID) -> bool: return not earth.has(b))
+	var on_earth := 0
 	var things: Array[Vector3] = []
 	for h: Dictionary in lv.valley_gear.gear.heaps():
 		things.append(ValleyGear._heap_at(h))
@@ -84,6 +93,18 @@ func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
 		var r := fld.surface_range(at.x, at.z, 0.35, 0.35)
 		if at.y < r.x - 0.15 or at.y > r.y + 0.02:
 			say.call("the air or the earth (%+.2f)" % snappedf(at.y - r.x, 0.05), p)
+		var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 2.0, at + Vector3.DOWN * 2.0, 0xFFFFFFFF)
+		ray.hit_back_faces = false
+		ray.exclude = not_earth
+		var floor_hit := space.intersect_ray(ray) if not earth.is_empty() else {}
+		if not floor_hit.is_empty() and earth.has(floor_hit["rid"]):
+			on_earth += 1
+			var sown := float(lv.world.natural_y_at(at.x, at.z))         # a plant on a slope is set as low as its foot's lowest edge: the ground is asked, not the plant
+			var off := (floor_hit["position"] as Vector3).y - earth_down - sown
+			if at.y - sown < -0.15:
+				print("     on opened ground %s (%.1f, %.1f): %.2f m under the ground it was sown on, the opened ground %+.2f from it" % [p[0], at.x, at.z, sown - at.y, off])
+			if absf(off) > 0.13:                             # half a cell
+				say.call("the opened ground's height (%+.2f)" % snappedf(off, 0.05), p)
 		round.radius = 1.0 + foot
 		q.transform = Transform3D(Basis.IDENTITY, at + Vector3.UP * 1.0)
 		for hit: Dictionary in space.intersect_shape(q, 4):
@@ -103,6 +124,7 @@ func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
 						whose += " %s %s" % [st["id"], st["pos"]]
 			say.call("%s/%s%s" % [up.name if up != null else &"", who.rstrip("0123456789@"), whose], p)
 		looked += 1
+	print("     %d pieces of opened ground, %d plants on them" % [earth.size(), on_earth])
 	return bad
 
 
@@ -127,6 +149,7 @@ func _gathered(lv: LivingValley) -> String:
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "0")
 	var spoil := OS.get_cmdline_user_args().has("plant=1")
+	earth_down = 0.3 if OS.get_cmdline_user_args().has("plant=earth") else 0.0
 	var only := ""
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("only="):
