@@ -87,6 +87,18 @@ func _run() -> void:
 			var t0 := Time.get_ticks_msec()
 			var b := SiteDungeonEntrance.build({entrance_piece = eid, seed = v.seed, tier = v.tier, family = v.family,
 				era_layers = [{era = "builder", culture = v.culture}], look = look_n})
+			if not (b.get("hill", {}) as Dictionary).is_empty():      # its hill is no voxels (MouthGround): the skin, as voxels for this picture
+				var own := MouthGround.shape(MouthGround.pack(b.hill), Transform3D.IDENTITY, int(v.seed), func(_x: float, _z: float) -> float: return 0.0, 0)
+				var sz: Vector3i = b.size
+				var turf := int((b.pal as VoxelPalette).groups[&"grass"][0])
+				for z in sz.z:
+					for x in sz.x:
+						var y := own.local_y((x + 0.5 - sz.x / 2) / 16.0, (z + 0.5 - sz.z / 2) / 16.0) if own != null else OwnGround.GONE
+						if y > 0.0:
+							var top := int(b.ground_y) + int(y * 16.0) - 1
+							for h in range(top - 1, top + 1):
+								if (b.volume as VoxelVolume).get_voxel(x, h, z) == 0:
+									(b.volume as VoxelVolume).set_voxel(x, h, z, turf)
 			var cam := camera(b)
 			var img := render(b, cam)
 			var k := int(one.get("n", n + 1)) if one.has("seed") else n + 1

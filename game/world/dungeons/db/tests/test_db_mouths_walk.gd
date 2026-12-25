@@ -6,6 +6,8 @@ extends SceneTree
 ##   MW4  by the forward key alone, and never held up: at no place does he stand still for longer than HELD_S
 ##   MW5  no rise or drop of the way is higher than he walks up by himself (SiteMouths.steps), one piece of every kind, band and variant
 ##   MW6  every material a recipe names is there: one that no palette has comes out as plain stone, and nothing else tells
+##   MW7  where the hill is the land's own ground (MouthGround): over it from behind to above the way in, on its skin and never under it;
+##        down at the door he is under the hill and not taken for one who is buried in it
 ##   MW3  planted: land left uncut over a stair, a wall across the way and a piece without its sills are told
 ## godot --headless --fixed-fps 60 --path game --script res://world/dungeons/db/tests/test_db_mouths_walk.gd [-- ids=mine_adit,... n=2 look=2 say=1]
 ## look=1 the fronts of the journeys of before, look=2 the later ones (those recipes that have one); both when none is said.
@@ -23,6 +25,8 @@ var P: PlayerController
 var A: RigActor
 var say := false
 static var look := 1
+var hill: OwnGround                    # of the piece that stands
+var hills := 0
 
 
 func _initialize() -> void:
@@ -60,16 +64,26 @@ func _run() -> void:
 		for jl in n * looks.size():
 			var j := jl % n
 			look = looks[jl / n]
-			if look > 1 and not (SiteDungeonEntrance.data().entrances[eid] as Dictionary).has("later"):
-				continue
 			var c: Array = CASES[(i + j) % CASES.size()]
 			var piece := _piece(eid, String(c[0]), int(c[1]), j)
+			if look > 1 and not (SiteDungeonEntrance.data().entrances[eid] as Dictionary).has("later") and not SiteMouths.prefab(piece).has("hill"):
+				continue
 			var stood := await _stand(piece)
 			var why := await _walk(piece)
 			_ok(why == "", "MW %s %s %d: down to its door and out again" % [eid, c[0], c[1]] + (", the later look" if look > 1 else ""), why)
 			_ok(why != "" or held <= int(HELD_S * 60.0), "MW4 %s %s %d: never held up" % [eid, c[0], c[1]], "%.1f s at %s" % [held / 60.0, held_at.snappedf(0.01)])
 			if kept.is_empty() and float((piece.door as Vector3).y) < -1.5 and why == "":
 				kept = piece
+			if hill != null:
+				hills += 1
+				var over := await _over(piece)
+				_ok(over == "", "MW7 %s %s %d: over its hill, and under it at the door" % [eid, c[0], c[1]], over)
+				if hills == 1:
+					var whole := hill.hollow
+					hill.hollow = PackedFloat32Array()
+					_ok(await _over(piece) != "", "MW3 planted: a hill that knows of no passage under it is told")
+					hill.hollow = whole
+				OwnGround.lift("mouth")
 			stood.queue_free()
 			await physics_frame
 	var high: Array = []
@@ -132,13 +146,25 @@ static func _box(body: Node, at: Vector3, size: Vector3) -> void:
 ## The piece on its land: the ground a plain with the cut in it, as the region's pads lay it (the cut's edge half a metre out).
 func _stand(piece: Dictionary, uncut := false) -> StaticBody3D:
 	var body := StaticBody3D.new()
-	var col: PackedVector3Array = SiteMouths.prefab(piece)["col"]
+	var pf := SiteMouths.prefab(piece)
+	var col: PackedVector3Array = pf["col"]
 	var sh := ConcavePolygonShape3D.new()
 	sh.set_faces(col)
 	sh.backface_collision = true
 	var cs := CollisionShape3D.new()
 	cs.shape = sh
 	body.add_child(cs)
+	hill = null
+	if pf.has("hill"):
+		hill = MouthGround.shape(pf["hill"], Transform3D.IDENTITY, int(piece.seed), func(_x: float, _z: float) -> float: return 0.0, 0)
+	if hill != null:
+		OwnGround.lay("mouth", hill)
+		var hs := ConcavePolygonShape3D.new()
+		hs.set_faces(hill.faces())
+		hs.backface_collision = true
+		var hc := CollisionShape3D.new()
+		hc.shape = hs
+		body.add_child(hc)
 	var g: Rect2 = piece.dug
 	if g.has_area() and not uncut:
 		g = g.grow(0.5)
@@ -193,6 +219,31 @@ func _go(to: Vector3, stop: float, secs := 14.0) -> float:
 	if say:
 		print("    to %s: %.2f left, at %s" % [to.snappedf(0.01), left, A.global_position.snappedf(0.01)])
 	return left
+
+
+## From behind the hill up to where it lies over the way in, by the forward key; then down at the door: who is under it is told apart.
+func _over(piece: Dictionary) -> String:
+	var door: Vector3 = piece.door
+	var z0 := hill.z0
+	while z0 < door.z and hill.local_y(0.0, z0) <= OwnGround.GONE:
+		z0 += 0.25
+	await _put(Vector3(0, maxf(hill.local_y(0.0, z0), 0.0) + 0.3, z0 - 1.5))
+	var to := Vector3(0, 0, minf(door.z, hill.z0 + hill.nz * OwnGround.CELL))
+	while to.z > z0 + 1.0 and hill.local_y(0.0, to.z) <= OwnGround.GONE:
+		to.z -= 0.25
+	var left := await _go(to, 0.6)
+	var at := A.global_position
+	if left > 0.9:
+		return "%.2f m short of above the door, at %s" % [left, at.snappedf(0.01)]
+	if absf(at.y - hill.local_y(at.x, at.z)) > 0.35:
+		return "he stands at %.2f, the hill at %.2f" % [at.y, hill.local_y(at.x, at.z)]
+	if OwnGround.under_at(at):
+		return "on top of it he is taken for one under it"
+	await _put(door + Vector3(0, 0.2, 0))
+	at = A.global_position
+	if OwnGround.y_at(at.x, at.z) > at.y + 1.0 and not OwnGround.under_at(at):
+		return "at the door, %s, he is taken for one buried in the hill" % at.snappedf(0.01)
+	return ""
 
 
 func _walk(piece: Dictionary) -> String:
