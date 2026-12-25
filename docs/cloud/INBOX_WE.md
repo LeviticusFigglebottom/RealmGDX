@@ -164,3 +164,5 @@ Both HOLLOW rows are red without the ride too (6ce63bb1). It is not the horse. B
 `we_weather_life.gd` 121 (`read`): `int(v.get(&"local_slot"))` is `int(null)` for a host without that field, 196 times in the crowds part, whose host is the bare probe. The valley itself has the field, so no player meets it. Cure: ask `v.get(&"local_slot")` for null first and use 0. Not touched by X.
 
 `we_weather_life.gd:121` calls `v.get` on a null valley: 70 script errors in `test_settlement_actors` on batch 8 (came with 6fd57474d). Cure it before the shelter work, with a row that runs the suite without one script error, and READY to Z today for batch 9: the owner's next version is built on it. Look for the same pattern (the valley gone or not yet there) in your other files of that commit.
+
+QA's AUDIT_9 point 5: "She labours in it and will not give you her best" is said to a man on foot and to a swimmer after a load: `valley_we_roads.gd` line 199 takes the arrival's hold for a horse. With the null valley of `we_weather_life.gd` in one small sha, READY to Z for batch 9.
