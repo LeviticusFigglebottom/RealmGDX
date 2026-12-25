@@ -1,7 +1,7 @@
 class_name TownMemory
 extends RefCounted
 ## What the people of the country's towns remember of a player: who sold him bread, whose bed he slept in, whom he sold to, cheated
-## or helped, and what the whole place knows (`ALL`: the house or the horse he bought, a trouble he saw to). The next greeting says it
+## or helped, and what the whole place knows (`ALL`: the house or the mount he bought, a trouble he saw to). The next greeting says it
 ## (SettlementTalk; the words: voices.json "remember"). docs/cloud/x/voices.md.
 ##
 ## The GameSession subsystem `town_memory` (PLYR chunk, per slot, canonical JSON): settlement id (as text) -> person's name (or ALL) ->
@@ -12,7 +12,7 @@ const SUB_NAME := "town_memory"
 const META := &"town_memory"
 const SCHEMA_VERSION := 1
 const ALL := "*"
-const KINDS: Array[String] = ["met", "bought", "sold", "slept", "paid", "caught", "helped", "horse", "house"]
+const KINDS: Array[String] = ["met", "bought", "sold", "slept", "paid", "caught", "helped", "mount", "house"]
 const TOWNS := 24
 const FOLK := 40
 const DAY := 1440

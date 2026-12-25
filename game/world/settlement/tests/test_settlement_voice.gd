@@ -156,7 +156,7 @@ func _memory() -> void:
 	for r: Dictionary in folk:
 		for kind: String in TownMemory.KINDS:
 			for n: int in [1, 4]:
-				if String(r["age_band"]) != "child" or kind in ["helped", "horse", "house", "met"]:
+				if String(r["age_band"]) != "child" or kind in ["helped", "mount", "house", "met"]:
 					var line := SettlementVoice.recall(facts, r, {"kind": kind, "n": n, "days": 5, "what": "the loaf"}, 5, {}, 3)
 					if line == "" or line.contains("{"):
 						dumb.append([r["age_band"], kind, n, line])

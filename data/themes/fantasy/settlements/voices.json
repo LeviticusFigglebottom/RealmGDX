@@ -1317,7 +1317,7 @@
    ]
   },
   {
-   "kind": "horse",
+   "kind": "mount",
    "t": "That's the horse you bought here {ago}, is it? She's looking well on it.",
    "who": [
     "youth",
@@ -1326,7 +1326,7 @@
    ]
   },
   {
-   "kind": "horse",
+   "kind": "mount",
    "t": "{what_c}'s looking well. I knew her when she bit everybody.",
    "who": [
     "youth",
@@ -1335,7 +1335,7 @@
    ]
   },
   {
-   "kind": "horse",
+   "kind": "mount",
    "t": "You bought the horse! Can I sit on the horse?",
    "who": [
     "child"
