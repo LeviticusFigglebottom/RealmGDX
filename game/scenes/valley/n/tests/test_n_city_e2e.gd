@@ -430,8 +430,19 @@ func _fire() -> void:
 func _look() -> Dictionary:
 	var out := {}
 	for a: SettlementCrowd.Agent in tw().agents:
-		out[a.key] = str(Array(a.by_hour).map(func(e: int) -> Array: return [a.spots[e]["kind"], a.spots[e]["anchor"], a.spots[e]["pt"]]))
+		out[a.key] = Array(a.by_hour).map(func(e: int) -> Array: return [a.spots[e]["kind"], a.spots[e]["anchor"], a.spots[e]["pt"]])
 	return out
+
+
+## The same place in every hour. Within a metre: a house whose prefab had not grown yet when the town woke has the planner's door for the
+## doorway (SettlementDoors), half a metre off, and after a load it has the other (seen: the inn's, 0.5 m).
+static func _same_day(a: Array, b: Array) -> bool:
+	if a.size() != b.size():
+		return false
+	for h in a.size():
+		if a[h][0] != b[h][0] or a[h][1] != b[h][1] or (a[h][2] as Vector2).distance_to(b[h][2]) > 1.0:
+			return false
+	return true
 
 
 func _kept() -> void:
@@ -440,6 +451,7 @@ func _kept() -> void:
 	await D.run_to(Vector3(c.x, 0, c.y))
 	await D.frames(300)
 	var before := _look()
+	var shops0 := TownCity.shops_of(tl, v, sid)
 	var st0 := str([tw().day, SettlementTalk.crowd_of(v).sky_asks]).left(900)
 	var day := TownLife.today(v)
 	await D.press(&"quick_save")
@@ -459,14 +471,24 @@ func _kept() -> void:
 	await D.frames(400)
 	clear_fights()
 	var now := _look()
-	var same := now == before
+	var same := now.size() == before.size() and before.keys().all(func(k: String) -> bool: return _same_day(before[k], now.get(k, [])))
 	if not same:
 		print("NOTE before %s\nNOTE after  %s" % [st0, str([tw().day, SettlementTalk.crowd_of(v).sky_asks]).left(900)])
-		var shown := 0
+		var shops1 := TownCity.shops_of(tl, v, sid)
+		for bid: String in shops0.merged(shops1):
+			if shops0.get(bid, "") != shops1.get(bid, ""):
+				print("NOTE house %s was a %s, is a %s" % [bid, shops0.get(bid, "-"), shops1.get(bid, "-")])
+		var others := 0
 		for k: String in before:
-			if now.get(k, "") != before[k] and shown < 2:
-				shown += 1
-				print("NOTE %s was %s\nNOTE     is  %s" % [k, String(before[k]).left(500), String(now.get(k, "")).left(500)])
+			var is_now: Array = now.get(k, [])
+			if not _same_day(before[k], is_now):
+				others += 1
+				if others <= 6:
+					for h in 24:
+						if is_now.is_empty() or is_now[h] != before[k][h]:
+							print("NOTE %s at %d was %s, is %s" % [k, h, before[k][h], is_now[h] if not is_now.is_empty() else "gone"])
+							break
+		print("NOTE %d of %d have another day" % [others, before.size()])
 	var day2 := TownLife.today(v)
 	for _i in 7:
 		ValleyOrientation.pass_minutes(v, 1440)
