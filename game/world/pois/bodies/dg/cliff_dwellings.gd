@@ -39,7 +39,9 @@ static func _all(c: PoiCanvas, spec: Dictionary) -> void:
 		_houses(c, side, hw, worn, spec)
 		_kiva(c, -side * 5.4, -1.2, D.used(spec, "robbed")))
 	var sx := side * -(hw - 1.6)
-	D.on(c, maxi(y, D.high(c, sx, 3.4, 1.2)), func() -> void: _signs(c, sx, D.used(spec, "read")))
+	var sy := maxi(y, D.high(c, sx, 3.4, 1.2))
+	D.on(c, sy, func() -> void: _signs(c, sx, D.used(spec, "read")))
+	D.sink(c, sx - 1.4, 1.75, sx + 1.4, 3.1, sy, "stone", land)
 	D.sink(c, -16.0, -8.0, 16.0, 7.0, y, "rubble", land)
 	# The lip of the terrace, and the steps to it from the land.
 	D.grade(c, PackedVector2Array([foot, lip]), 2.4)
