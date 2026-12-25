@@ -742,6 +742,7 @@ $godotSuites = @(
     @{ Name = "test_life_law_country"; Script = "res://tests/life/test_life_law_country.gd" },
     @{ Name = "test_life_home_country"; Script = "res://tests/life/test_life_home_country.gd" },
     @{ Name = "test_town_voices_live"; Script = "res://tests/life/test_town_voices_live.gd" },
+    @{ Name = "test_life_thief_country"; Script = "res://tests/life/test_life_thief_country.gd" },
     # Cloud X night (docs/cloud/x/night.md): a curfew that is kept (word, coin, heels), a thief met in the dark; F5/F9; planted faults (about 8 min).
     @{ Name = "test_life_curfew"; Script = "res://tests/life/test_life_curfew.gd" },
     # Cloud X night: a thief reported, held, judged by the reeve, in the stocks and away from the stall, back after; F5/F9; planted faults (about 6 min).
@@ -894,6 +895,8 @@ $godotSuites = @(
     @{ Name = "test_realm_law_book"; Script = "res://tests/laws/test_realm_law_book.gd" },
     @{ Name = "test_laws_journey"; Script = "res://tests/laws/test_laws_journey.gd" },
     @{ Name = "test_law_abroad"; Script = "res://tests/laws/test_law_abroad.gd" },
+    # QA AUDIT_10 row 8: the far view is said where one sees far; home's election stays at home.
+    @{ Name = "test_far_view_and_vote"; Script = "res://tests/rumours/test_far_view_and_vote.gd" },
     # G075: the bridge-warden and the collector stop the player, name the law, wait for yes or no; walking on is a refusal.
     @{ Name = "test_stop_and_ask_toll"; Script = "res://tests/laws/test_stop_and_ask_toll.gd" },
     @{ Name = "test_stop_and_ask_tithe"; Script = "res://tests/laws/test_stop_and_ask_tithe.gd" },
@@ -924,6 +927,9 @@ $godotSuites = @(
     # Cloud CT: a region town's crises read live from a real Chronicle (a siege begins and ends, a fire is lit) with no replan.
     @{ Name = "test_town_crises"; Script = "res://world/townlife/tests/test_town_crises.gd" },
     @{ Name = "test_town_plans"; Script = "res://world/townlife/tests/test_town_plans.gd" },
+    # Cloud CT: what each town of the country is proud of, no two of a country the same (pure).
+    @{ Name = "test_town_pride"; Script = "res://world/townlife/tests/test_town_pride.gd" },
+    @{ Name = "test_table_sets"; Script = "res://world/townlife/tests/test_table_sets.gd" },
     @{ Name = "test_town_bank"; Script = "res://world/townlife/tests/test_town_bank.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
     @{ Name = "test_town_own_card"; Script = "res://world/townlife/tests/test_town_own_card.gd" },
@@ -1030,6 +1036,7 @@ $godotSuites = @(
     @{ Name = "test_dg_bodies_a"; Script = "res://world/pois/bodies/dg/tests/test_dg_bodies_a.gd" },
     @{ Name = "test_culture_halls"; Script = "res://world/structures/tests/test_culture_halls.gd" },
     @{ Name = "test_region_site_out"; Script = "res://world/region/tests/test_region_site_out.gd" },
+    @{ Name = "test_region_left_behind"; Script = "res://world/region/tests/test_region_left_behind.gd" },
     @{ Name = "test_dg_bodies_b"; Script = "res://world/pois/bodies/dg/tests/test_dg_bodies_b.gd" },
     # ... and those with a floor of their own, entered by keys where the land falls.
     @{ Name = "test_dg_bodies_steep"; Script = "res://world/pois/bodies/dg/tests/test_dg_bodies_steep.gd" },
@@ -1440,6 +1447,8 @@ $godotSuites = @(
     @{ Name = "test_climb_out"; Script = "res://surfaces/tests/test_climb_out.gd" },
     @{ Name = "test_line_climb"; Script = "res://actors/player/tests/test_line_climb.gd" },
     @{ Name = "test_ledge"; Script = "res://actors/player/tests/test_ledge.gd" },
+    @{ Name = "test_take_seat"; Script = "res://actors/player/tests/test_take_seat.gd" },
+    @{ Name = "test_take_seat_e2e"; Script = "res://scenes/valley/tests/test_take_seat_e2e.gd" },
     @{ Name = "test_dodge_feet"; Script = "res://actors/player/tests/test_dodge_feet.gd" },
     @{ Name = "test_hero_way"; Script = "res://actors/player/tests/test_hero_way.gd" },
     # lane N family: courtship, the wedding, children, the heir, pets, dice and the barrel (e2e from New Journey ~8 min).
@@ -1591,6 +1600,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_lands_asked"; Script = "res://tests/country/test_lands_asked.gd" },
         @{ Name = "test_map_rim"; Script = "res://tests/country/test_map_rim.gd" },
         @{ Name = "test_interact_pick"; Script = "res://core/tests/test_interact_pick.gd" },
+        @{ Name = "test_band_view_asks"; Script = "res://scenes/valley/n/tests/test_band_view_asks.gd" },
         @{ Name = "test_royal_armoury_integrated"; Script = "res://crafting/armoury/tests/test_royal_armoury_integrated.gd" },
         @{ Name = "test_ceramics_majolica_integrated"; Script = "res://crafting/ceramics/tests/test_ceramics_majolica_integrated.gd" },
         @{ Name = "test_chandlers_perfumery_integrated"; Script = "res://crafting/chandlers/tests/test_chandlers_perfumery_integrated.gd" },
@@ -1802,6 +1812,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_region_switch"; Script = "res://tests/saves/test_region_switch.gd" },
         @{ Name = "test_two_countries"; Script = "res://tests/saves/test_two_countries.gd" },
         @{ Name = "test_city_hours"; Script = "res://world/region/tests/test_city_hours.gd" },
+        @{ Name = "test_hamlet_hours"; Script = "res://world/region/tests/test_hamlet_hours.gd" },
+        @{ Name = "test_hamlet_day_e2e"; Script = "res://world/region/tests/test_hamlet_day_e2e.gd" },
         @{ Name = "test_region_switch_released"; Script = "res://tests/saves/test_region_switch_released.gd" },
         @{ Name = "test_owned_places"; Script = "res://tests/saves/test_owned_places.gd" },
         @{ Name = "test_valley_save_behind_play"; Script = "res://scenes/valley/tests/test_valley_save_behind_play.gd" },
@@ -1823,6 +1835,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_town_home_country"; Script = "res://tests/townlife/test_town_home_country.gd" },
         @{ Name = "test_town_every_house"; Script = "res://tests/townlife/test_town_every_house.gd" },
         @{ Name = "test_town_near_places"; Script = "res://tests/townlife/test_town_near_places.gd" },
+        @{ Name = "test_town_pride_journey"; Script = "res://tests/townlife/test_town_pride_journey.gd" },
+        @{ Name = "test_town_tables_live"; Script = "res://tests/townlife/test_town_tables_live.gd" },
         # Cloud CT days: a stranger lives three days in a country town by player commands; day 3 has what day 1 had not (about 15 to 25 minutes: run it with --timeout 2400).
         @{ Name = "test_town_three_days"; Script = "res://tests/townlife/test_town_three_days.gd" },
         # Cloud CT: two crisis matters lived over three days (unrest the Chronicle has by itself, a fire lit in it), and one whose crisis ends half way.

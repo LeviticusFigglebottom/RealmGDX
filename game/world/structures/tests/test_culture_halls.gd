@@ -8,6 +8,8 @@ extends SceneTree
 ##   SIGN    bank, store and stable say what they are to somebody in the street, without letters
 ##   FOOT    the rules' own footprint (settlement_rules.json bodies) holds what is grown
 ##   APART   no two forms of one house look alike from the front
+##   GATE    a loaded cart goes through every people's gate, and no two gates look alike
+##   THING   jetty, spoil heap, pans and frames: whole, nothing afloat, and a way in to the middle of them
 ## Every gate has its planted fault.
 ## godot --headless --path game --script res://world/structures/tests/test_culture_halls.gd
 
@@ -288,5 +290,67 @@ func _run() -> void:
 			for b in a:
 				most = maxf(most, _alike(fronts[a], fronts[b]))
 		_ok("%s: no two alike from the street" % kind, most < 0.5, _alike(fronts[0], fronts[0]) < 0.5, "the two most alike share %.0f of 100 squares" % (most * 100.0))
+	await _things(rules)
 	print("CULTURE_HALLS_SUMMARY: passed=%d failed=%d" % [_good, _bad])
 	quit(0 if _bad == 0 else 1)
+
+
+## Whether a loaded cart goes through a gate from end to end.
+func _cart_through(v: VoxelVolume) -> bool:
+	var sz := v.get_size()
+	for z in sz.z:
+		for x in range(sz.x / 2 - CultureHalls.GATE_HALF, sz.x / 2 + CultureHalls.GATE_HALF + 1):
+			for y in range(Y0, Y0 + CultureHalls.GATE_HIGH + 1):
+				if v.get_voxel(x, y, z) != 0:
+					return false
+	return true
+
+
+## How far in from the front one walks on a floor, a metre wide with room over his head, before something stops him (voxels).
+func _walk_in(g: Dictionary) -> int:
+	var v: VoxelVolume = g["vol"]
+	var fd: Array = g["meta"]["front_door"]
+	var y := int(fd[1])
+	var z := int(fd[2])
+	while z >= 0:
+		for x in range(int(fd[0]) - 8, int(fd[0]) + 9):
+			if v.get_voxel(x, y - 1, z) == 0 and v.get_voxel(x, y - 2, z) == 0:
+				return int(fd[2]) - z
+			for h in range(y + 1, y + 30):
+				if v.get_voxel(x, h, z) != 0:
+					return int(fd[2]) - z
+		z -= 1
+	return int(fd[2])
+
+
+func _things(rules: Dictionary) -> void:
+	var need := {&"jetty": 150, &"spoil_heap": 16, &"salt_pans": 100, &"hide_frames": 100}      # the heap: to the foot of its planks
+	var fronts: Array[Dictionary] = []
+	for t: StringName in CultureForms.THING_SIZES:
+		var g := CultureForms.grow(t, 101, {"wealth": 2})
+		var v: VoxelVolume = g["vol"]
+		var same: bool = CultureForms.grow(t, 101, {"wealth": 2})["vol"].get_data() == v.get_data()
+		var loose := CultureForms.loose_runs(v, Y0).size()
+		var hf := _half(g)
+		var b: Variant = rules.get(String(t))
+		var fits: bool = b is Array and hf.x <= float(b[0]) + 0.001 and hf.y <= float(b[1]) + 0.001 and hf.x > float(b[0]) - 0.11 and hf.y > float(b[1]) - 0.11
+		var whole: bool = same and loose == 0 and int(g["meta"]["pruned"]) < 260 and fits
+		var way := _cart_through(v) if String(t).begins_with("gate_") else _walk_in(g) >= int(need[t])
+		var walked := _walk_in(g)
+		if String(t).begins_with("gate_"):
+			fronts.append(_front(g))
+		# the faults: a bar hung in the air, across the way
+		var sz := v.get_size()
+		v.fill_box(Vector3i(2, Y0 + 24, sz.z - 9), Vector3i(sz.x - 3, Y0 + 25, sz.z - 8), 5)
+		var way_f := _cart_through(v) if String(t).begins_with("gate_") else _walk_in(g) >= int(need[t])
+		var up := VoxelVolume.new()
+		up.create(sz)
+		up.fill_box(Vector3i(4, Y0 + 20, 4), Vector3i(9, Y0 + 21, 9), 5)
+		_ok("%s: whole, the same twice, the rules know its ground" % t, whole, CultureForms.loose_runs(up, Y0).is_empty(), "%d loose, %d trimmed, %s" % [loose, g["meta"]["pruned"], hf])
+		_ok("%s: %s" % [t, "a loaded cart goes through" if String(t).begins_with("gate_") else "one walks in to the middle of it"], way, way_f, "" if String(t).begins_with("gate_") else "%.1f m" % (float(walked) / 16.0))
+		await process_frame
+	var most := 0.0
+	for a in fronts.size():
+		for c in a:
+			most = maxf(most, _alike(fronts[a], fronts[c]))
+	_ok("ten gates, no two alike", fronts.size() == 10 and most < 0.5, _alike(fronts[0], fronts[0]) < 0.5, "the two most alike share %.0f of 100 squares" % (most * 100.0))

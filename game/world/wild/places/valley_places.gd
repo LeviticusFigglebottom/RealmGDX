@@ -381,19 +381,17 @@ const ROOM_M: Array[float] = [12.0, 24.0, 36.0, 48.0]
 static func _give_room(c: WildCountry, t: WildCountry.CountryTerrain, list: Array) -> void:
 	for r: Dictionary in list:
 		var poi := String(r["poi"])
-		if not PoiBody.has_body(poi) or not PoiBody.planned(r).is_empty() or bool(PoiBody.site(t, poi, r)["clear"]):
-			continue
 		var at: Vector3 = r["pos"]
+		if not PoiBody.has_body(poi) or not PoiBody.planned(r).is_empty() or PoiBody.has_room(t, poi, Vector2(at.x, at.z)):
+			continue
 		var found := false
 		for m in ROOM_M:
 			for k in 12:
 				var q := Vector2(at.x, at.z) + Vector2.from_angle(TAU * float(k) / 12.0) * m
 				if c.ground_ok(t, q.x, q.y) != "":
 					continue
-				var tried := r.duplicate()
-				tried["pos"] = Vector3(q.x, t.height(q.x, q.y), q.y)
-				if bool(PoiBody.site(t, poi, tried)["clear"]):
-					r["pos"] = tried["pos"]
+				if PoiBody.has_room(t, poi, q):
+					r["pos"] = Vector3(q.x, t.height(q.x, q.y), q.y)
 					found = true
 					break
 			if found:
@@ -1044,6 +1042,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	ValleyLife.of(lv).quiet.heard()                      # to use it is a deed; to pass it by is none (road_quiet.json, passing)
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	if id.contains(ACT):                                 # done here and now; the card says how it went
 		var own := _magic_at(lv, id)
@@ -1676,8 +1675,9 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var trade := PlaceTrade.choices(lv, _slot(lv), p)      # cloud W: a load of what is made here, for the market
 	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
 	choices = PlaceMagic.rows(lv, id, poi, choices)        # cloud SK magic: what is done at this place and nowhere else
+	var pride := TownPrides.told_at(lv, id)                # cloud CT: a town is proud of something that came from here, and here is where it is missing
 	var card := {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
-		"body": (String(e.get("line", "")) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, poi, int(ctx["day"]))).strip_edges(), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
+		"body": (String(e.get("line", "")) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, poi, int(ctx["day"]))).strip_edges() + ("\n" + pride if pride != "" else ""), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	OldRites.on_card(lv, self, id, card)                  # cloud SK magic: the one thing done here and nowhere else
 	SpellTraces.on_card(lv, p, card)                      # ... and what a fire on a high place is good for
 	return card
