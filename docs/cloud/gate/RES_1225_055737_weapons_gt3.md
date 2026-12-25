@@ -1,1 +1,10 @@
-# Result 1225_055737_weapons_gt3 (taken by GT3, 05:58 UTC: test_cloak_falls test_cover test_every_script_loads)
+# Result 1225_055737_weapons_gt3 (part, 2 to come, 06:02 UTC, by GT3)
+- branch: claude/prod-weapons-cloak @ 48b3101b6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: test_cover, test_every_script_loads.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_cloak_falls | PASS | 152 | 2.5 | 2 |
