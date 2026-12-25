@@ -66,18 +66,28 @@ func _shut() -> void:
 			await D.click(id)
 
 
-## E at the door of `b` until its own card is up; the prompt he read there.
+## E at the door of `b` until its own card is up; the prompt he read there. Somebody may stand before the door and be spoken to by the
+## same key: then he steps to the side until the key names the house.
 func _door(b: Dictionary) -> String:
 	var pr := ""
-	for i in 4:
-		await _shut()
-		await D.go_to({"pos": b["pos"]})
+	await _shut()
+	for i in 24:
+		var at: Vector3 = b["pos"]
+		var a := TAU * float(i) / 8.0
+		if i % 8 == 0:
+			await D.go_to({"pos": at})
+		else:
+			await D.run_to(at + Vector3(sin(a), 0.0, cos(a)) * 1.4, at)
+		await D.frames(20)
 		pr = D.prompt()
+		if not pr.contains(String(b["name"])):
+			continue
 		await D.press(&"interact")
 		if tl.card_open() and String(tl._talk.get("bid", "")) == String(b["bid"]):
-			break
+			return pr
 		await D.press(&"ui_cancel")
-		await D.frames(60)
+		await D.frames(30)
+	print("  NOTE at %s, %.1f h: no card, '%s', %s (a window: %s)" % [b["name"], TownLife.hour_of(v), pr, str(D.card_ids()), v._is_any_modal_open()])
 	return pr
 
 
@@ -234,7 +244,7 @@ func _nights() -> void:
 	TownLife.planted = "shelf"
 	await D.click(String(beds[0]["id"]))
 	await _slept_until_morning(day)
-	_gate("IB4p", _bad_morning(day) != "", "planted: waking on the price list is seen", _bad_morning(day))
+	_gate("IB4p", _bad_morning(day).begins_with("not the first page"), "planted: waking on the price list is seen", _bad_morning(day))
 	await _shut()
 	heard.clear()
 	TownLife.planted = "home_bell"
