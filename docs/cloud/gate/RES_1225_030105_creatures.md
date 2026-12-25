@@ -14,6 +14,9 @@ Taken by GT6 whole, 25 December 03:08 UTC.
 
 **test_place_bodies lane=cr, 82 of 84:** PB13 alone (twenty seeds are twenty places): `wolf_den` 3 and `bone_pit` 4 of 190 pairs are one plan (most alike 0.94 and 0.92, on average 0.43 and 0.34). The five other kinds pass it.
 
+**test_place_bodies_stand, the seven kinds with the country on (seed 11), 52 of 54.** Wolf den, monster lair, bone pit, termite cathedral, mammoth graveyard and dragon skeleton are wholly green: walked to by keys, every act done at its own thing, kept through a load, from the saddle too. No script error, nobody through the floor.
+- **BS3 `fossil_bed`, two acts red:** he does not get to the thing. He stops 8.5 m short of "Pay your respects" and 10.5 m short of "Dig for grave goods", so E gives "Look over the fossil bed" instead; the third act, "Read the stones", he reaches (0.7 m) and it is done. The walker had tried straight, round it from the front, and by the body's own `way` points. The bed lies on ground that falls 4.1 m under it. What stops him I have not looked for: 6bb04a5d builds the fossils anew, and its own run (RES_1225_035040_creatures) is the one to go by.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_beast_places | 3f5a0048 | **FAIL** rc=1 | 74 | 2.9 | 0 |
