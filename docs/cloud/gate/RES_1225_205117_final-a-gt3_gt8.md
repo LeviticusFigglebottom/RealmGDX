@@ -1,4 +1,4 @@
-# Result 1225_205117_final-a-gt3_gt8 (part, 1 to come, 21:22 UTC, by GT8)
+# Result 1225_205117_final-a-gt3_gt8 (part, 2 to come, 21:23 UTC, by GT8)
 - branch: claude/cloud-z-final@86ae5988; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -26,4 +26,6 @@ CLOSED IN THE VALLEY: FAIL (1)
 ```
 
 **Taken by GT8, 21:07 UTC, on 86ae5988 as INBOX_GT8 says: test_country_settings, test_quit_while_loading, test_closed_in_the_valley.** What is not named here is not mine.
+
+**test_country_settings green. test_closed_in_the_valley: one red, and it is the plant (CV3): this time the engine did not notice the two sheets left at work.** All that the player meets is green: closed 1, 3 and 8 s after the valley stands it ends with 0 and leaves nothing (CV1, CV2). It took 745 s here with others beside, 435 s on 23883a83, where it was green. One run on the plain 2671836802 follows.
 
