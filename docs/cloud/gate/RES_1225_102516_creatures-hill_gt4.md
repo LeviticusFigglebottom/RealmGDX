@@ -1,6 +1,6 @@
-# Result 1225_102516_creatures-hill_gt4 (part, 10:53 UTC, 3 to come)
+# Result 1225_102516_creatures-hill_gt4 (part, 11:07 UTC, 2 to come)
 - branch: claude/prod-creatures-hill; run on 0ce26e18; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 1 pass, 1 not green; SCRIPT ERROR 0
+- 2 pass, 1 not green; SCRIPT ERROR 0
 
 GT4 has the whole request: both runs of test_place_bodies and the fossil bed as well.
 
@@ -10,10 +10,11 @@ GT4 has the whole request: both runs of test_place_bodies and the fossil bed as 
 |---|---|---|---|---|---|---|---|
 | test_beast_places | - | RED (exit 1) | 78 | 2.7 | 0 | - | 0ce26e18 |
 | test_place_bodies_stand fossil_bed | - | PASS | 250 | 4.3 | 0 | 1414 | 0ce26e18 |
+| test_place_bodies_walk | --fixed-fps 60 lane=cr | PASS | 80 | 2.7 | 0 | - | 0ce26e18 |
 
 test_beast_places, the failing lines:
 ```
   [FAIL] BP12 the fossil hill has its back in the rising ground, and earth lies against it behind (planted: a place that does not ask lies otherwise) -- [] [] ["5: earth before the bones", "21: earth before the bones"]; 8 of 8
 ```
 
-To come: test_place_bodies, test_place_bodies_walk, test_place_bodies lane=cr from=901
+To come: test_place_bodies, test_place_bodies lane=cr from=901
