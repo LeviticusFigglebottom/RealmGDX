@@ -8,6 +8,21 @@
 
 **Seed 2: all twelve places are played to their end.** The one FAIL of that run is the known PH1 s3_site_12 plate4 (it is told in every run, whatever ONLY says).
 
+**Seed 3: all twelve places are played to their end** (s3_site_12 with its plates too). The one FAIL is the known PH1 plate4.
+
+**s1_site_12 again, alone, with the lines you asked for (REALM_PZ_QUICK=1):**
+```
+ended stuck; refused: L3 reward:2 (the_mechanism_holds_it) from L3R01
+refused: L4 key:lock0 (the_mechanism_holds_it) from L4R01
+not seen: L5 L5R01 (boss)
+lock lock0 kind=key open=false key=true
+levels seen [0, 1, 2, 3, 4, 5]; reached points ["reward:1", "secret:sec1", "set_piece:L0R03", "trap:trap0"]
+at level 0: grid rooms ["L0R01", "L0R00", "L0R02", "L0R03", "L0R04"]; peeked []; reached links ["K00", "K01", "K06"]
+plan links ["K00:-1->0 surface", "K01:0->1 spiral", "K02:1->2 spiral", "K03:2->3 spiral", "K04:3->4 spiral", "K05:4->5 spiral", "K06:5->0 rope"]
+[FAIL] PH6 s1_site_12 spire: 3 puzzles, 14 rooms, 7 min -- ["lock lock0", "never in L5R01"] [] (53968 ms)
+```
+**He HAS the lord's key (`key=true`) when he gives up; he just never goes back down with it.** He was on level 5 before he had the key; on level 4 he works the riddle, takes the key, and then walks up through 3, 2, 1 to 0 and stops. My reading: the bot, not the place. `delve_bot.gd` `_work_left` (1558) holds a level for finished while `_opened_count()` is the same as when he left it, and that is a bare count of keys, locks and secrets: the riddle's own key taken on level 5 (+1), spent on level 4 (-1), the lord's key taken (+1) make the same number, so level 5 "has no work left". A run with that line counting the riddles too (`_progress()`) is on its way; it decides.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_site_puzzles_by_hand (s1_) | 8858bd92 | **FAIL** rc=1 | 1628 | 4.6 | 0 |
