@@ -1,7 +1,7 @@
 {
  "format": "realm-town-prides",
  "schema_version": 1,
- "doc": "Cloud CT: what each town of the open country is proud of (TownPride, game/world/townlife/town_pride.gd; drawn, read and done by parts/town_prides.gd). One each, never the same twice in a country, and as few as possible of one `sort`. `needs`: trades (the town's first), families, facts, kinds (any of these houses stands there), not_kinds, neighbour (it has one). `known`: said after 'is known for'. `thing`: the voxel model on the square (`half` its half width in metres), `beast` who sits on it (its model's `beast` marker), `sound` [cue, decibels, metres, pitch] when he does something there. `acts`: town_life acts, done at the thing and at the card of the first house of `host` the town has; `or`: only one of them a day. `text`: what happens. `after`: what the thing says to one who did it before, by act. `say`: by whom of the town ('who': age bands). `near`: what the neighbours say, {near} is the town. `wild`: the nearest of these kinds of place in the country (data/surfacing/wild_places.json) and what ties it to the pride. `matters`: a line while the village has a matter of its own (hamlets/matters.json). Tokens: {town} {neighbour} {keeper} {house} {wild}.",
+ "doc": "Cloud CT: what each town of the open country is proud of (TownPride, game/world/townlife/town_pride.gd; drawn, read and done by parts/town_prides.gd). One each, never the same twice in a country, and as few as possible of one `sort`. `needs`: trades (the town's first), families, facts, kinds (any of these houses stands there), not_kinds, neighbour (it has one). `known`: said after 'is known for'. `thing`: the voxel model on the square (`half` its half width in metres), `beast` who sits on it (its model's `beast` marker), `sound` [cue, decibels, metres, pitch] when he does something there. `acts`: town_life acts, done at the thing and at the card of the first house of `host` the town has; `or`: only one of them a day. `text`: what happens. `after`: what the thing says to one who did it before, by act. `say`: by whom of the town ('who': age bands). `near`: what the neighbours say, {near} is the town. `wild`: the nearest of these kinds of place in the country (data/surfacing/wild_places.json) and what ties it to the pride: `t` said in the town, `there` seen at the place itself (TownPrides.told_at). `matters`: a line while the village has a matter of its own (hamlets/matters.json). Tokens: {town} {neighbour} {keeper} {house} {wild}.",
  "rules": {
   "reach_m": 2.8,
   "from_m": 4.5,
@@ -120,7 +120,8 @@
      "witch_hut",
      "standing_stones"
     ],
-    "t": "The tree stood by {wild}, they say. The stump would seat a wedding."
+    "t": "The tree stood by {wild}, they say. The stump would seat a wedding.",
+    "there": "There's a stump here, wide enough for a table and eight chairs. The plank of {town} came out of it."
    }
   },
   {
@@ -205,7 +206,8 @@
      "standing_stones",
      "hillfort"
     ],
-    "t": "The best of the rock near {wild} rings too, if you know where to knock."
+    "t": "The best of the rock near {wild} rings too, if you know where to knock.",
+    "there": "You knock on the rock with a pebble, here and there, feeling foolish. The fourth place answers. {town} would know the note."
    }
   },
   {
@@ -306,7 +308,8 @@
      "hillfort",
      "tor"
     ],
-    "t": "The oldest links are made from what was picked up at {wild}."
+    "t": "The oldest links are made from what was picked up at {wild}.",
+    "there": "Rust has coloured the ground in one spot. {town} picked it clean long ago, down to the nails."
    }
   },
   {
@@ -393,7 +396,8 @@
      "oracle_cave",
      "waterfall_grotto"
     ],
-    "t": "Somebody goes out to {wild} for it by night, with a basket. Nobody says for what."
+    "t": "Somebody goes out to {wild} for it by night, with a basket. Nobody says for what.",
+    "there": "Somebody has knelt here, more than once, and not to pray. There's a red thumbprint on a stone. {town} says nothing about it."
    }
   },
   {
@@ -475,7 +479,8 @@
      "tor",
      "wayshrine"
     ],
-    "t": "It was carted in from {wild}. The place it stood is still bare."
+    "t": "It was carted in from {wild}. The place it stood is still bare.",
+    "there": "A square of bare earth, as big as a barrel. Nothing has grown there since {town} came with a cart."
    }
   },
   {
@@ -563,7 +568,8 @@
      "waterfall_grotto",
      "stilt_village_ruin"
     ],
-    "t": "The best of them come up past {wild}, in the dark."
+    "t": "The best of them come up past {wild}, in the dark.",
+    "there": "Fish scales on a flat stone, and a row of knots in a string, one for each hundred. Somebody from {town} counts here at night."
    }
   },
   {
@@ -655,7 +661,8 @@
      "shepherd_hut",
      "hermit_cottage"
     ],
-    "t": "The first one was baked with flour from {wild}, and carried here on a door."
+    "t": "The first one was baked with flour from {wild}, and carried here on a door.",
+    "there": "In a crack lies some flour, grey and hard as mortar. From here they carried the first loaf to {town}, on a door."
    }
   },
   {
@@ -743,7 +750,8 @@
      "waterfall_grotto",
      "oracle_cave"
     ],
-    "t": "It lay its first ten years in the cold, near {wild}."
+    "t": "It lay its first ten years in the cold, near {wild}.",
+    "there": "It's cold in the shade here, even at noon. On a ledge is a round, pale mark, as wide as the cheese of {town}."
    }
   },
   {
@@ -828,7 +836,8 @@
      "hermit_cottage",
      "battlefield"
     ],
-    "t": "An army left the kettle behind at {wild}. It was still warm."
+    "t": "An army left the kettle behind at {wild}. It was still warm.",
+    "there": "Three stones, black on the inside, stand just far enough apart for a very large kettle. {town} has it now."
    }
   },
   {
@@ -915,7 +924,8 @@
      "hermit_cottage",
      "fairy_ring"
     ],
-    "t": "The plums grow wild near {wild}. Nobody planted them, and nobody will say so."
+    "t": "The plums grow wild near {wild}. Nobody planted them, and nobody will say so.",
+    "there": "Small sour plums lie in the grass, and between them the prints of a barrow. It goes towards {town} by night."
    }
   },
   {
@@ -1006,7 +1016,8 @@
      "mausoleum_row",
      "hillfort"
     ],
-    "t": "It was rung for the peace after {wild}. Look at the place, and you'll know why they rang so hard."
+    "t": "It was rung for the peace after {wild}. Look at the place, and you'll know why they rang so hard.",
+    "there": "Nothing rings here. It was very loud once, and when it stopped, {town} rang until the bell broke."
    }
   },
   {
@@ -1088,7 +1099,8 @@
      "gallows_hill",
      "hillfort"
     ],
-    "t": "The board came from a tree near {wild}. It was the only one left standing there."
+    "t": "The board came from a tree near {wild}. It was the only one left standing there.",
+    "there": "One stump, among many that burnt. The rings are close together. {town} eats off the rest of it."
    }
   },
   {
@@ -1182,7 +1194,8 @@
      "battlefield",
      "ruined_tower"
     ],
-    "t": "Their engines stood by {wild}. You can still see where the wheels sank."
+    "t": "Their engines stood by {wild}. You can still see where the wheels sank.",
+    "there": "Four ruts in the ground, and a heap of round stones nobody fetched home. They all point at {town}."
    }
   },
   {
@@ -1276,7 +1289,8 @@
      "hillfort",
      "standing_stones"
     ],
-    "t": "Before the clock they went by the shadow at {wild}. It had one hand as well."
+    "t": "Before the clock they went by the shadow at {wild}. It had one hand as well.",
+    "there": "The shadow lies about where you'd expect it at this hour. Somebody has scratched a small 4 into the ground. {town} still comes to look."
    }
   },
   {
@@ -1353,7 +1367,8 @@
      "hermit_cottage",
      "oracle_cave"
     ],
-    "t": "She was found at {wild}, in the grass, face down. Even she had been lost."
+    "t": "She was found at {wild}, in the grass, face down. Even she had been lost.",
+    "there": "In the grass is a hollow the length of a forearm. Someone from {town} lays a flower in it, and never the same one twice."
    }
   },
   {
@@ -1434,7 +1449,8 @@
      "peat_cuttings",
      "shepherd_hut"
     ],
-    "t": "There are prints like his by {wild}, they say. Going out. Never coming back."
+    "t": "There are prints like his by {wild}, they say. Going out. Never coming back.",
+    "there": "One print, large and deep, with the toe towards the hills. The mud in it is still wet. {town} cleans those boots every evening."
    }
   },
   {
@@ -1532,7 +1548,8 @@
      "hermit_cottage",
      "bandit_camp"
     ],
-    "t": "What he hadn't given back yet is supposed to lie near {wild}. People go there on Sundays with a stick."
+    "t": "What he hadn't given back yet is supposed to lie near {wild}. People go there on Sundays with a stick.",
+    "there": "The ground is full of little holes, as if a hen had been given a stick. {town} was here on Sunday."
    }
   },
   {
@@ -1636,7 +1653,8 @@
      "giant_tree",
      "gallows_hill"
     ],
-    "t": "Both streets had sworn peace at {wild} the year before. On the same bench, they say; they'd carried it out there."
+    "t": "Both streets had sworn peace at {wild} the year before. On the same bench, they say; they'd carried it out there.",
+    "there": "Four dents in the turf, where a bench stood once with both halves on it. {town} was at peace that day."
    }
   },
   {
@@ -1745,7 +1763,8 @@
      "tor",
      "wayshrine"
     ],
-    "t": "Properly it stands by {wild}. There's a hole there, and everyone knows how deep."
+    "t": "Properly it stands by {wild}. There's a hole there, and everyone knows how deep.",
+    "there": "A hole, square, with clean sides. You could put a post in it tonight, and {town} knows that too."
    }
   },
   {
@@ -1866,7 +1885,8 @@
      "hermit_cottage",
      "fairy_ring"
     ],
-    "t": "A woman from near {wild} brought the recipe, and only told each half of the town its half."
+    "t": "A woman from near {wild} brought the recipe, and only told each half of the town its half.",
+    "there": "Wild onions grow here, on one side of the path only. You think of {town}, and laugh, alone."
    }
   },
   {
@@ -1958,7 +1978,8 @@
      "giant_tree",
      "hermit_cottage"
     ],
-    "t": "The first swarm hung in a tree by {wild}, and they talked it down."
+    "t": "The first swarm hung in a tree by {wild}, and they talked it down.",
+    "there": "High up on a branch is a scar where a swarm hung. You find you've lowered your voice. It's {town}'s doing."
    }
   },
   {
@@ -2049,7 +2070,8 @@
      "battlefield",
      "giant_tree"
     ],
-    "t": "It sleeps out by {wild}. If you go, look under the tree and not up."
+    "t": "It sleeps out by {wild}. If you go, look under the tree and not up.",
+    "there": "Under the tree lie eleven buttons, sorted by size. The board in {town} only gets the good ones."
    }
   },
   {
@@ -2143,7 +2165,8 @@
      "shepherd_hut",
      "standing_stones"
     ],
-    "t": "She came down from {wild} by herself, one market day, and went straight up the steps."
+    "t": "She came down from {wild} by herself, one market day, and went straight up the steps.",
+    "there": "Goat droppings, on the very highest point. From here you can see {town}, and it looks as if it needed a word."
    }
   },
   {
@@ -2226,7 +2249,8 @@
      "fairy_ring",
      "hermit_cottage"
     ],
-    "t": "The first of them walked in from {wild} on election day. Nobody had invited him."
+    "t": "The first of them walked in from {wild} on election day. Nobody had invited him.",
+    "there": "Something large has wallowed here, with dignity. There's a straight track from here to {town}, and none back."
    }
   },
   {
@@ -2311,7 +2335,8 @@
      "peat_cuttings",
      "tor"
     ],
-    "t": "The man was last seen near {wild}. The dog doesn't go there. He was told to stay."
+    "t": "The man was last seen near {wild}. The dog doesn't go there. He was told to stay.",
+    "there": "There's a strap here, cut through, and a dog's biscuit, gone hard. Somebody meant to go back to {town}."
    }
   },
   {
@@ -2398,7 +2423,8 @@
      "fairy_ring",
      "windmill"
     ],
-    "t": "He came out of an egg somebody found by {wild}. That's what one gets."
+    "t": "He came out of an egg somebody found by {wild}. That's what one gets.",
+    "there": "An eggshell, blackish, and too big. You put it back exactly as it lay. {town} should've done the same."
    }
   }
  ]

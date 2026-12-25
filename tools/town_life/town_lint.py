@@ -789,6 +789,7 @@ def validate_prides(d: dict, top: dict, kinds: dict, poi: set[str], matters: set
             out.append(f"H06 {pid}: {sorted(set(w.get('poi', [])) - poi)}")
         else:
             text(pid, "wild", w.get("t", ""))
+            text(pid, "say", w.get("there", ""))
     if set(d.get("matters", {})) != matters:
         out.append(f"H07 matters {sorted(set(d.get('matters', {})) ^ matters)}")
     return out

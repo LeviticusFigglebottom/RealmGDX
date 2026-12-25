@@ -54,6 +54,8 @@ static func decorate(towns: Array, seed := 1, kept: Dictionary = {}) -> Dictiona
 			head = marks[0]
 		var second: Array = []
 		for m2: Array in marks:
+			if pride.get("sort", "") == m2[0]:          # "its smoked fish, and its catch" is one thing said twice
+				continue
 			if not head.is_empty() and String(m2[0]) != String(head[0]) and String(m2[2]) != String(head[2]):
 				second = m2
 				break

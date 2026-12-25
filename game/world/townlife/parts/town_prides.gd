@@ -135,7 +135,7 @@ static func _args(tl: TownLife, lv: Node, t: Dictionary) -> Dictionary:
 	return out
 
 
-## The place of the country the pride is tied to: the nearest of the row's kinds, {title, pos, dir} or {}.
+## The place of the country the pride is tied to: the nearest of the row's kinds, {id, title, pos, dir} or {}.
 static func wild_of(lv: Node, t: Dictionary) -> Dictionary:
 	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces if lv is LivingValley else null
 	var want: Dictionary = TownPride.of_town(t).get("wild", {})
@@ -150,7 +150,16 @@ static func wild_of(lv: Node, t: Dictionary) -> Dictionary:
 		if (want["poi"] as Array).has(String(p["poi"])) and at.distance_to(c) < least:
 			least = at.distance_to(c)
 			best = p
-	return {} if best.is_empty() else {"title": vp.titled([best])[0]["title"], "pos": best["pos"], "dir": SettlementVoice._dir(Vector2(best["pos"].x, best["pos"].z) - c)}
+	return {} if best.is_empty() else {"id": String(best["id"]), "title": vp.titled([best])[0]["title"], "pos": best["pos"], "dir": SettlementVoice._dir(Vector2(best["pos"].x, best["pos"].z) - c)}
+
+
+## What is to be seen of a town's pride at the place `id` of the country (ValleyPlaces' card), "" where none came from there.
+static func told_at(lv: Node, id: String) -> String:
+	var tl := ValleyLife.of(lv).provider("townlife") as TownLife if lv is LivingValley else null
+	for e: Dictionary in (tl.towns(lv) if tl != null else []):
+		if String(wild_of(lv, e["town"]).get("id", "")) == id:
+			return TownModel.fill(String((TownPride.of_town(e["town"])["wild"] as Dictionary)["there"]), {"town": e["town"]["name"]})
+	return ""
 
 
 ## What he did there last, by the business's own record: an act's id, "" for nothing.
