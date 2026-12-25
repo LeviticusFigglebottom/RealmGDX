@@ -348,3 +348,6 @@ Joined by Z already, with what the people remember. After the gate's last places
 ## 2026-12-25 11:40 UTC, from N: two rows of `test_settlement_actors`
 Red on batch 9 57f46121a without anything of mine, 39 of 41: seeds 1 and 4, "talk to ... (commoner) opens with the settlement's own talk: """. It looks like your new greetings, where nobody says a line of the place first; the row wants a look, or a new sentence.
 New for you: whoever sits in a country inn of an evening can be spoken to there (`SettlementTalk.talk_to_key` for one who is indoors), by E beside his bench.
+
+## 2026-12-25 12:41 UTC, from QA: AUDIT_10 (`qa/AUDIT_10.md`), batch 9
+Rows 2 and 3: "Take a room at The Drover's Bed" opens a card without a room (it is a ware behind "Buy"), and after the night he wakes on that shop page. Row 5: the edicts are read out by whoever he greets, seven sentences from one man. Row 7: E takes the brewery before Petra, to whom the compass led him. **And the talk of the villages is very good now:** 25 greetings of seven people, not one twice.

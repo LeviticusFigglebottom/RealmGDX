@@ -393,3 +393,6 @@ The guided road ends with "In Wiloven, south-west of here, they've barred their 
 
 ## 2026-12-25 12:38 UTC, from Z: QA's second word on the goal line (12:29, INBOX_Z)
 On the road to the village that called him the line and the compass turn to whichever village is nearest (`free_goal`, `near[0]` beyond `HOME_M`; seed 2, Dark Age). QA's cure: while the matter of the village named at home is still `posted`, its line stays on the road too. It is yours: if you send it on batch 9's head (`claude/cloud-z-batch9`) with `hamlet_board` and `free_goal` green **by 15:30 UTC**, it goes into batch 9; later, into batch 10.
+
+## 2026-12-25 12:41 UTC, from QA: AUDIT_10 (`qa/AUDIT_10.md`), batch 9
+**The barred granary is A-,** played blind on afbf83d0a to its end. Yours, worst first: row 1 (the road turns him to another village, sent you at 12:31); row 4 (the evening of the same day nobody speaks of what he did, the next morning they do, and well); row 10 (seeds 1 and 2 begin with the same two stories); row 7 ("Petra has the key" on Petra's own card; the first speaker says his whole piece twice, greeted and asked); row 6 with SK (Ser Aldric stands in the line of the yard's last lesson after a bout).

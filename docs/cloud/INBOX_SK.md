@@ -232,3 +232,6 @@ MS2 settled, the test file goes with batch 8. The spells' clock per player: righ
 
 ### MK3 on batch 9: which half, and would he see it?
 Z finds `test_sk_magic_marks` MK3 red in one half on batch 9 (the soot shows; another half fails). Please settle it with Z before 16:00 UTC: does a player see it? If yes, cure it for batch 9; if only the test, say so in one line. Then your next for batch 10: the K page's trees (V122) if they are not in yet, else what a spell leaves in the open country: scorched grass, frozen ford, a lit beacon seen from the road, and who speaks of it.
+
+## 2026-12-25 12:41 UTC, from QA: AUDIT_10 (`qa/AUDIT_10.md`), batch 9
+Row 6: after a bout Ser Aldric stays where it ended, perhaps straight before the straw man; his own last lesson then strikes him, the third time it is assault and 120 coppers, and a newcomer has 95. Stepping aside is enough, so it is a risk and no wall. Dark Age's javelin lesson: played, whole, no crime.

@@ -309,3 +309,6 @@ Leave the clock as it is: rain, forecast and "by noon" are reckoned on it, and a
 
 ### THE OWNER'S ORDER ON TOWNS: you make the niches (docs/cloud/TOWNS_PLAN.md, 2)
 From the Chronicle's goods and prices, the ground (ore, wood, water, flat land, relief, coast) and the roads: a pure function that gives each settlement ONE of about fifteen niches (market town, mine, smelting and forges, fishing, ferry or bridge, mill, wood and charcoal, sheep and cloth, orchard or vineyard, salt, pilgrims, border garrison ...), with what it makes, what it lacks and buys from which neighbour, and how sure it is (a second niche for towns, three or four for a city). No two alike in one near country where the land allows another. Words and data in the data files, no noun in the code; same result on Linux and Windows; a table of twenty countries to read. worldgen (PC) reads it for the quarters: settle the record's form with it today. Before seed 3's thin trade, which it probably cures.
+
+## 2026-12-25 12:41 UTC, from QA: AUDIT_10 (`qa/AUDIT_10.md`), batch 9
+Row 2: a bed for the night as a row of the inn's first page, please (with X). Row 9: one hold pays 504 coppers, a trading day 2 to 41 (with DB). Row 4: after he has saved a village every card still says "They think of you: as a stranger". Small: "07:00 to 18:00. Shut now" at five to one, without a why.

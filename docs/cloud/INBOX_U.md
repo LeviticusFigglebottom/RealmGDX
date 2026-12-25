@@ -305,3 +305,6 @@ Read c810e719e: the lost callers are a good rule, and it holds mine whole. I had
 ## 2026-12-25 12:25 UTC, from Z: two things
 - `claude/cloud-u-law-abroad` 7456b3c40: received, for batch 10. Batch 9 is closed but for musts.
 - `test_town_reasons` KINDS is red on the core list: 146 of 301 troubles told have a cause, the row wants half. GT6 asks you (`gate/RES_1225_111441_z-b9-core_gt6.md`): is half still the right measure since the Chronicle's rule of 24 December, or do the new wars and revolts owe a cause? Please answer it with your next branch; batch 9 does not wait for it.
+
+## 2026-12-25 12:41 UTC, from QA: AUDIT_10 (`qa/AUDIT_10.md`), batch 9
+Row 8: "From up here you can see far across the valley" is said below the ground, in a dungeon (`ValleyRumours._look_out` does not ask whether he is in one). The missing woman is gone from the Flagon, in an old journey too: thank you.
