@@ -459,6 +459,7 @@ func _yards(design: RegionDesign, ch: RefCounted) -> void:
 	var lands := {}
 	var wrong := {}
 	var planted := 0
+	var snowed := 0
 	for k in 3600:
 		var x := -900.0 + float(k % 60) * 30.0
 		var z := -900.0 + floorf(float(k) / 60.0) * 30.0
@@ -469,12 +470,20 @@ func _yards(design: RegionDesign, ch: RefCounted) -> void:
 		lands[design.biome_ids[bi]] = true
 		for tree: bool in [true, false]:
 			var got: String = ch.call(&"kept_tree", "pine_a" if tree else "thicket", tree, x, z, -50.0)
-			if not got in ((own[0 if tree else 1] as Array)[0] as Array) or not got in ch.names:
+			# Drifts lie at any height in a snowy land: a kind's snow form stands where snow does, and nowhere else.
+			var bears: Array = (own[0 if tree else 1] as Array)[0]
+			var share: float = ch.call(&"snow_share", x, z, -50.0)
+			var fits: bool = got in bears and (share < 0.5 or not ch._snow_as.has(got))      # RegionFlora.SNOW_FROM: from a quarter some give way, from a half all
+			if share >= 0.25:
+				snowed += 1
+				for v: String in bears:
+					fits = fits or (ch._snow_as.has(v) and got in ch._snow_as[v])
+			if not fits or not got in ch.names:
 				wrong[got] = design.biome_ids[bi]
 		ch.entries[bi]["yard"] = []
 		planted += 1 if ch.call(&"kept_tree", "pine_a", true, x, z, -50.0) == "pine_a" else 0
 		ch.entries[bi]["yard"] = own
-	_ok(lands.size() >= 3 and wrong.is_empty(), "G in the villages of %s stands only what the land bears: %s" % [lands.keys(), wrong])
+	_ok(lands.size() >= 3 and wrong.is_empty(), "G in the villages of %s stands only what the land bears, in its snow form where snow lies (%d of the draws): %s" % [lands.keys(), snowed, wrong])
 	_ok(planted > 200, "G planted, without the list: a spruce at %d places" % planted)
 
 
