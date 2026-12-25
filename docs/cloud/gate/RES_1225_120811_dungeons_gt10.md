@@ -6,6 +6,8 @@
 
 **SEED=2 is red, 11 of 12: at the cave mouth entrance_site_3 he stops 2.24 m short of the last point but one, at (-823.51, 35.8, 300.0), with nothing before him and level ground ahead, for 3 s; the other two red rows follow from it.** That kind is walked once more now with a copy that prints what he touches (row to come).
 
+**SEED=3 is red by one row only: every mouth is walked in and out, but at abandoned_mine entrance_site_12 he is held up for 0.58 s at (852.91, 76.26, -356.66), longer than the suite's STUCK_S.** All the other mouths of that seed: 0.18 s at most.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_mouths_walked (SEED_1) | 0325cc40 | pass | 586 | 5.7 | 0 |
