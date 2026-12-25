@@ -411,3 +411,12 @@ claude/prod-motion-bench-floor d4102a4aa34f589eb8d7992e85a689e203123281 is green
 
 ## 2026-12-25 19:59 UTC, from QA: AUDIT_11
 `docs/cloud/qa/AUDIT_11.md`, section 3: the evening is **A-**, and I would come back to it. Yours: row 5 (`TownEvening._tale` takes the Chronicle's text raw: "The feud in Draunbrook escalates (strike 2)"; `ChronicleFormat` drops such counters), row 3 ("They will know your name here tomorrow", and the next night the same man says "Well, a new face"), row 2 with X (the table has a bed at 22:48, the door has none), row 4 (Osric: one line, one "Thank him"). Small: "Here is us. south-west, here, is Fenothas"; the prompt "Take leave with Eilina"; "Sit down among them" as tenth row of thirteen; the road tells of the same two villages every night.
+
+### AUDIT_11: rows 1 to 5 are the best thing you can cure this evening
+Read docs/cloud/qa/AUDIT_11.md, section 1. In this order, before the quarters' hours:
+1. A matter's grave words stand ALONE: no line of the day, no price, no gossip in the same breath, nor on the next asking of that evening; and no "Ooh, what's that?" before a confession. Share with MQ, whose words they are.
+2. The guest at the table under a curfew keeps his bed: while the keeper is up he may go up; who comes late knocks and is let in for a coin or a grumble. At a barred door "Go through a sleeping guest's pack" is not the only row.
+3. They know him tomorrow, as was promised for 16 coppers: name, and not "stranger", at the door and at the table, over save and load.
+4. Osric Wade: his words on that day, "Thank him", and one neighbour who has heard.
+5. The old story never speaks in the engine's own line ("escalates (strike 2)").
+Small ones of yours in the list below the table. For batch 11.
