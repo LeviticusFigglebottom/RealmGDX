@@ -10,6 +10,7 @@ extends SceneTree
 ##   CF4  he wakes on his feet on the country's ground, clear of the foe, and the words say where the row says he woke
 ##   CF5  nobody strikes him for the grace, and ten seconds on he still stands there: no second fall, not thrown home
 ##   CF6  carried to a town he wakes in the nearest one (or where he fell), not across the country
+##        PLANTED: with Belorgard the only safe place (as it was) he would be carried past the nearest town
 ##   CF7  F5 and F9: the same place, purse, record; the beaten robber does not stand again
 ##   CF8  PLANTED: a robber who was never told of him gives no blow (CF1's look fails)
 ##   godot --headless --path game --script res://tests/country/test_country_fight.gd [-- outcome=rescued]
@@ -160,7 +161,7 @@ func _run() -> void:
 	var ld: Dictionary = c.v.last_defeat
 	var row: Dictionary = _defeats().back() if not _defeats().is_empty() else {}
 	print("  the fall: %s" % str(ld).left(500))
-	c.gate("CF3", down and _defeats().size() == 1 and c.purse() <= p0 and p0 - c.purse() == int(row.get("coin", row.get("coin_taken", p0 - c.purse()))), "beaten: one defeat, one price", "%d -> %d, %s" % [p0, c.purse(), str(row).left(300)])
+	c.gate("CF3", down and _defeats().size() == 1 and c.purse() <= p0 and p0 - c.purse() == int(row.get("coin_taken", -1)), "beaten: one defeat, one price", "%d -> %d, %s" % [p0, c.purse(), str(row).left(300)])
 	var held := bool(ld.get("held", false))
 	var foe: Vector3 = (_f(two)["actor"] as Node3D).global_position if not _f(two).is_empty() else Vector3.INF
 	c.gate("CF4", not a.is_down() and c.grounded() and (held or not foe.is_finite() or foe.distance_to(c.pos()) > 20.0) and String(ld.get("text", "")) != "", "he wakes on his feet, on the ground, clear of him",
@@ -169,6 +170,12 @@ func _run() -> void:
 	var moved := Vector2(woke.x - fell.x, woke.z - fell.z).length()
 	# He may be carried to the town he fell before, never past it to one farther away.
 	c.gate("CF6", moved < c.next_town_from(fell) + 60.0, "he wakes near where he fell, or in the nearest town", "%.0f m from where he fell; the nearest town is %.0f m from there (%s)" % [moved, c.next_town_from(fell), ld.get("outcome", "")])
+	var haven: Vector3 = c.v.world.nearest_haven(fell)
+	ValleyWorld.planted_haven_home = true
+	var as_was: Vector3 = c.v.world.nearest_haven(fell)
+	ValleyWorld.planted_haven_home = false
+	c.gate("CF6p", Vector2(haven.x - fell.x, haven.z - fell.z).length() < c.next_town_from(fell) + 60.0 and Vector2(as_was.x - fell.x, as_was.z - fell.z).length() > c.next_town_from(fell) + 60.0, "planted: Belorgard is not the nearest safety here",
+		"%.0f m, planted %.0f m" % [haven.distance_to(fell), as_was.distance_to(fell)])
 	var falls0: int = c.v.world.fall_net.respawns
 	await c.seconds(10.0)
 	c.gate("CF5", _defeats().size() == 1 and not a.is_down() and c.v.world.fall_net.respawns == falls0 and c.pos().distance_to(woke) < 5.0 and c.grounded(), "ten seconds on he stands there still")
