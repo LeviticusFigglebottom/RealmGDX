@@ -56,6 +56,7 @@ var _prompt_owned := false
 var _seen_load := 0
 var _saved_layers: Dictionary = {}   # actor instance id -> [layer, mask]
 var drowned: Dictionary = {}         # slot -> where the water beat him, until he is told what came of it
+var _had_out: Dictionary = {}        # slot -> true from the plan of his rescue until he is set down on dry land
 var _fight_told: Dictionary = {}     # slot -> true while the fight he was told of goes on
 var _gasp_lock: Dictionary = {}      # slot -> true until breath is back
 const COUGH_S := 2.5                 # he bobs at the surface as he comes up: that is one cough, not one for each wave over his face
@@ -401,6 +402,8 @@ func card_choices(slot: int) -> Array:
 	var open := boatwright_open()
 	var out: Array = []
 	var purse_hint := String(card.get("purse", "")).format({"have": have})
+	if _to_thank():
+		out.append({"id": "thank", "text": String(card.get("thank", "")), "hint": String(card.get("thank_hint", "")), "enabled": true})
 	if hires.has(slot):
 		var bid := int((hires[slot] as Dictionary)["boat_id"])
 		var at_jetty := is_at_jetty(bid)
@@ -417,10 +420,41 @@ func card_choices(slot: int) -> Array:
 	return out
 
 
+## Whether Osric Wade had him out of the water today or yesterday, and he has not thanked him yet.
+func _to_thank() -> bool:
+	var r := saved_row()
+	return not r.is_empty() and not bool(r["thanked"])
+
+
+## What is kept of it for that day and the next ({day, thanked, told}), {} else.
+func saved_row() -> Dictionary:
+	var s := _session()
+	var r: Variant = s.journey.get("wade_saved") if s != null else null
+	return r if r is Dictionary and _day() - int((r as Dictionary).get("day", -9)) in [0, 1] else {}
+
+
+## The first of the home town who speaks with him after it has heard ("" for nobody else, nor for Osric himself).
+static func heard_line(p_host: Node) -> String:
+	var w := p_host.get_node_or_null(NODE_NAME) as ValleyWater if p_host != null else null
+	var r := w.saved_row() if w != null else {}
+	if r.is_empty() or bool(r["told"]):
+		return ""
+	r["told"] = true
+	return line("heard")
+
+
+func _day() -> int:
+	return floori(TownLife.now_min(host) / 1440.0)
+
+
 ## The card's choice `choice_id` for `slot` (the buttons call this): {ok, line, boat_id?}.
 func choose(slot: int, choice_id: String) -> Dictionary:
 	var sk := skiff()
 	match choice_id:
+		"thank":
+			if _to_thank():
+				_session().journey["wade_saved"]["thanked"] = true
+			return {"ok": false, "line": line("thanked")}      # (his card stays up)
 		"hire":
 			if not boatwright_open():
 				return {"ok": false, "line": line("shut")}
@@ -491,7 +525,7 @@ func _present_card(notice: Dictionary) -> void:
 	_card.present({
 		"title": String(card.get("title", "")),
 		"subtitle": String(card.get("subtitle", "")),
-		"body": line("greet") if boatwright_open() else line("shut"),
+		"body": line("saved") if _to_thank() else line("greet") if boatwright_open() else line("shut"),
 		"facts": [{"k": String(sk.get("name", "")), "v": "%d / %d" % [int(sk.get("hire_cp", 6)), int(sk.get("price_cp", 90))]}],
 		"notice": notice,
 		"choices": card_choices(_card_slot),
@@ -772,6 +806,15 @@ func _tick_swim(slot: int, dt: float) -> void:
 	var a := _actor(slot)
 	if sess == null or sess.swim == null or a == null or not sess.swim.has_slot(slot):
 		return
+	# He who was had out of the water is set down where the land may still be being laid, and nobody steps his swim there: it stayed the
+	# one he drowned in, and he choked on, on dry land, until he fell a second time (QA AUDIT_11).
+	if _had_out.has(slot) and not a.is_down():
+		_had_out.erase(slot)
+		sess.swim.had_out(slot)
+		a.in_water = false
+		a.is_swimming = false
+	if world != null and world.is_held(a) and sess.swim.fight_of(slot) <= 0.0 and bool(sess.swim.state_of(slot).get("head_under", false)):
+		return                                           # (taken up again under water: he holds his breath until the water is there)
 	var sst := sess.swim.state_of(slot)
 	var swimming := bool(sst.get("swimming", false))
 	if swimming and a.vitals != null:
@@ -837,6 +880,7 @@ static func rescue(p_host: Node, plan: Dictionary) -> Dictionary:
 		return plan
 	var at: Vector3 = w.drowned[slot]
 	w.drowned.erase(slot)
+	w._had_out[slot] = true
 	var out := plan.duplicate()
 	out["victor"] = &"water"
 	var taken := int(out.get("coin_taken", 0))
@@ -847,6 +891,9 @@ static func rescue(p_host: Node, plan: Dictionary) -> Dictionary:
 		out["text"] = VoiceWords.fill(prompt("rescue_robbed"), {"paid": VoiceWords.money(taken)}) if taken > 0 else prompt("rescue_alone")
 	elif w.post_pos.is_finite() and at.distance_to(w.post_pos) <= w.rf("swim", "rescue_reach_m", 160.0):
 		out["text"] = prompt("rescue_wade")
+		var s := w._session()
+		if s != null:
+			s.journey["wade_saved"] = {"day": w._day(), "thanked": false, "told": false}             # his first word that day is for that, and there is a row to thank him (JSON, saved)
 		out["wake_at"] = w.beside_wade()
 		out["wake_toward"] = w.wade_pos()
 	else:
@@ -934,6 +981,8 @@ func _own_interact_target(slot: int) -> Dictionary:
 				best = {"kind": "board" if bool(may["ok"]) else "iced", "boat": bid, "distance_m": d}
 	if post_pos.is_finite() and not a.is_riding():
 		var dp := Vector2(a.global_position.x - post_pos.x, a.global_position.z - post_pos.z).length()
+		if _to_thank():                                          # he stands before the man who had him out: that is who he speaks with
+			dp = minf(dp, Vector2(a.global_position.x - wade_pos().x, a.global_position.z - wade_pos().z).length())
 		if dp <= POST_REACH_M and absf(a.global_position.y - post_pos.y) < 2.5 and dp < best_d:
 			best = {"kind": "post", "distance_m": dp}
 	return best

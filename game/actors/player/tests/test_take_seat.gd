@@ -11,6 +11,7 @@ extends SceneTree
 ##   TS8  what a save writes is a place he can stand
 ##   TS9  refused: down, and in the middle of a blow
 ##   TS13 all the way over it one foot is on the floor, and the row sees a man who floats
+##   TS14 the same on seats of 0.38, 0.44 and 0.56 m, and there both soles are on the floor as he sits; the row sees legs that do not bend
 ##   TS11 from behind he swings one leg over after the other: neither foot goes through the bench
 ##   TS10 planted: held by the ordinary step instead, he does not stay on the seat
 ##   godot --headless --path game --script res://actors/player/tests/test_take_seat.gd
@@ -52,10 +53,10 @@ func _box(lo: Vector3, hi: Vector3) -> void:
 
 
 ## A floor, a bench along x at _at (its middle 0.12 m behind the people's origin) and, `table`, one before it. He looks to +z there.
-func _room(table: bool) -> Vector3:
+func _room(table: bool, seat_h := SEAT_H) -> Vector3:
 	_at += 20.0
 	_box(Vector3(_at - 6, -1, -6), Vector3(_at + 6, 0, 6))
-	_box(Vector3(_at - 1.0, 0, -0.3), Vector3(_at + 1.0, SEAT_H, 0.06))
+	_box(Vector3(_at - 1.0, 0, -0.3), Vector3(_at + 1.0, seat_h, 0.06))
 	if table:
 		_box(Vector3(_at - 1.2, 0, 0.5), Vector3(_at + 1.2, 0.8, 1.3))
 	return Vector3(_at, 0, 0)
@@ -97,17 +98,44 @@ func _seated(seat: Vector3, from: Vector3) -> RigActor:
 
 
 ## How far the lower of his two soles is over the floor (heel or ball of the foot, whichever is lower); 0 once the seat has him.
-func _over_floor(a: RigActor, floor_at: Vector3) -> float:
-	if (a.rig.bones[&"upper_leg_l"] as Node3D).global_position.y - floor_at.y < SEAT_H + 0.08:
+func _over_floor(a: RigActor, floor_at: Vector3, seat_h := SEAT_H) -> float:
+	if (a.rig.bones[&"upper_leg_l"] as Node3D).global_position.y - floor_at.y < seat_h + 0.08:
 		return 0.0
+	return minf(_sole(a, &"foot_r", floor_at), _sole(a, &"foot_l", floor_at))
+
+
+## How far a sole is over the floor, heel or ball, whichever is lower.
+func _sole(a: RigActor, side: StringName, floor_at: Vector3) -> float:
 	var low := INF
 	var ankle := ((a.rig.rest[&"hips"] as Vector3).y + (a.rig.rest[&"upper_leg_l"] as Vector3).y + (a.rig.rest[&"lower_leg_l"] as Vector3).y + (a.rig.rest[&"foot_l"] as Vector3).y) * a.rig.scale.y
-	for side: StringName in [&"foot_r", &"foot_l"]:
-		var f := a.rig.bones[side] as Node3D
-		var turn := f.global_basis.orthonormalized()
-		for z: float in [-0.04, 0.13]:
-			low = minf(low, (f.global_position + turn * Vector3(0.0, -ankle, z)).y - floor_at.y)
+	var f := a.rig.bones[side] as Node3D
+	var turn := f.global_basis.orthonormalized()
+	for z: float in [-0.04, 0.13]:
+		low = minf(low, (f.global_position + turn * Vector3(0.0, -ankle, z)).y - floor_at.y)
 	return low
+
+
+## Over a bench `h` high and back: [the lower sole over the floor at worst, in it, the worse sole's distance from it as he sits, the thigh over the seat].
+func _on_height(h: float) -> Array[float]:
+	var mid := _room(true, h)
+	var a := _man(mid + Vector3(0, 0, -0.8))
+	await _wait(a, 0.3)
+	a.take_seat(mid + Vector3(0.0, h - SEAT_H, 0.0), 0.0, mid.y)
+	var r: Array[float] = [0.0, 0.0, 0.0, 0.0]
+	for up in 2:
+		for i in 240:
+			a.tick(DT)
+			var low := _over_floor(a, mid, h)
+			r[0] = maxf(r[0], low)
+			r[1] = maxf(r[1], -low)
+			await physics_frame
+		if up == 0:
+			for side: StringName in [&"foot_r", &"foot_l"]:
+				r[2] = maxf(r[2], absf(_sole(a, side, mid)))
+			r[3] = (a.rig.bones[&"upper_leg_l"] as Node3D).global_position.y - mid.y - h
+			a.leave_seat()
+	a.queue_free()
+	return r
 
 
 func _clear(a: RigActor) -> bool:
@@ -192,6 +220,14 @@ func _run() -> void:
 		hangs = maxf(hangs, _over_floor(o, over))
 		await physics_frame
 	BenchSeat.floats = false
+	for h: float in [0.38, 0.44, 0.56]:
+		var r := await _on_height(h)
+		_ok("TS14", r[0] < HANGS and r[1] < SINKS and r[2] < HANGS and r[3] > -0.01 and r[3] < 0.16, "a seat of %.2f m: on the way %.3f m over the floor at worst and %.3f m in it; as he sits his soles are %.3f m from it, his hip %.3f m over the seat" % [h, r[0], r[1], r[2], r[3]])
+	BenchSeat.bends = false
+	for h: float in [0.44, 0.56]:                    # (the pose by itself is 4 cm over the floor on a bench of 0.44; on 0.38 the two errors cancel)
+		var r := await _on_height(h)
+		_ok("TS14", r[2] > HANGS, "planted, legs that do not bend are seen on a seat of %.2f m: %.3f m" % [h, r[2]])
+	BenchSeat.bends = true
 	_ok("TS13", hangs > HANGS, "planted, he floats, and the row sees it: %.3f m" % hangs)
 	o.queue_free()
 	for at_s: float in [0.3, 0.9, 1.4]:

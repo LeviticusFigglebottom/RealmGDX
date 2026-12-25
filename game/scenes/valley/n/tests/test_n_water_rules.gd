@@ -13,6 +13,7 @@ extends SceneTree
 ##   SADDLE   in the valley (LivingValley spawned directly): in Bramble's riding saddle the attack is refused as before
 ##            and a heavy blow does not throw the rider; in a war saddle a heavy blow throws him beside her, his health
 ##            never below 1, a light one does not
+##   THANK    who was had out by Osric Wade can say so to him
 ##   CHOKE    without breath the water takes health; at none left a defeat (down, not dead), a rescue and its bounded price
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_water_rules.gd
 
@@ -234,6 +235,18 @@ func _valley() -> void:
 		_ok("CHOKE", "%s: hours, health, wound and purse as after any other fall, told in the water's words" % how, same and String(plan["text"]) != "x" and not String(plan["text"]).contains("{") and not String(plan["wound_text"]).contains("fight"), str(plan))
 		_ok("CHOKE", "%s: he does not wake in the water" % how, (lies == null and how == &"rescued") or (lies is Vector3 and sc.world.query_water_y(lies as Vector3) < (lies as Vector3).y), str(lies))
 		_ok("CHOKE", "%s: told once, the next fall is its own" % how, ValleyWater.rescue(sc, own) == own)
+	# THANK: had out by Osric Wade he is met with that and can thank him, once; the day after tomorrow it is over
+	sc.session.journey.erase("wade_saved")
+	var has := func() -> bool: return vw.card_choices(slot).any(func(c: Dictionary) -> bool: return String(c["id"]) == "thank")
+	var none: bool = has.call()
+	sc.session.journey["wade_saved"] = {"day": vw._day(), "thanked": false, "told": false}
+	var there: bool = has.call()
+	var says := String(vw.choose(slot, "thank").get("line", ""))
+	_ok("THANK", "a row to thank him on the day he had him out, gone once it is said", not none and there and says != "" and not bool(has.call()), says)
+	_ok("THANK", "one neighbour has heard, and one only", ValleyWater.heard_line(sc) != "" and ValleyWater.heard_line(sc) == "")
+	sc.session.journey["wade_saved"] = {"day": vw._day() - 2, "thanked": false, "told": false}
+	_ok("THANK", "planted: two days later it is no news any more", not bool(has.call()))
+	sc.session.journey.erase("wade_saved")
 	# EDGE: told by the picture's edge and his breath; a line only the first time
 	_ok("EDGE", "nothing in the shallows, more with less air, and closing as he goes under", ValleyWater.edge_of(false, false, 100.0, 0.1, 0.0) == 0.0 and ValleyWater.edge_of(true, false, 100.0, 1.0, 0.0) == 0.0
 		and ValleyWater.edge_of(true, false, 100.0, 0.05, 0.0) > 0.2 and ValleyWater.edge_of(true, true, 10.0, 1.0, 0.0) > ValleyWater.edge_of(true, true, 35.0, 1.0, 0.0)

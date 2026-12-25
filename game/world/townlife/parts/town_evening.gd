@@ -36,7 +36,7 @@ static func _rec(lv: Node) -> Dictionary:
 	if int(rec.get("night", -1)) != night:
 		var guide: Variant = rec.get("guide", {})
 		var was := {"night": int(rec.get("night", -1)), "sid": String(rec.get("sid", "")), "sat": bool(rec.get("sat", false)), "won": int(rec.get("won", 0)),
-			"drinks": bool(rec.get("drinks", false)), "song": bool(rec.get("song", false))}
+			"drinks": bool(rec.get("drinks", false)), "song": bool(rec.get("song", false)), "road": (rec.get("road", []) as Array).duplicate()}
 		rec.clear()
 		rec.merge({"night": night, "sid": "", "sat": false, "heard": [], "road": [], "rounds": 0, "won": 0, "game": {}, "song": false, "drinks": false, "tale": false,
 			"guide": guide if guide is Dictionary else {}, "last": was})
@@ -336,7 +336,7 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 		return []
 	var who := sitters(_town(lv, String(biz["sid"])), String(biz["building_id"]))
 	var text := TavernEvening.word("row_none") if who.is_empty() else (TavernEvening.word("row_one", {"who": who[0]["name"]}) if who.size() == 1 else TavernEvening.word("row", {"n": who.size()}))
-	return [{"id": PART + ":sit", "text": text, "enabled": true, "hint": TavernEvening.word("row_hint")}]
+	return [{"id": PART + ":sit", "text": text, "enabled": true, "hint": TavernEvening.word("row_hint"), "early": true}]
 
 
 ## The same door has a card of its beds (SettlementServices.open_inn_card), and which of the two answers the key hangs on a step to the
@@ -540,6 +540,12 @@ static func _eldest(who: Array) -> Dictionary:
 	return who[0]
 
 
+## `name` of the place keeps this evening in mind (TownMemory): the next greeting says so.
+static func _minds(lv: Node, tw: SettlementCrowd.Town, name: String) -> void:
+	if tw != null:
+		TownMemory.note(lv.get(&"session") as Object, TownLife._slot(lv), int(tw.rec.get("settlement_id", 0)), name, "drank")
+
+
 func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var t := tl as TownLife
 	var rec := _rec(lv)
@@ -566,6 +572,8 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 		"guide":
 			out["text"] = _promise(lv, rec)
 			out["ok"] = String(out["text"]) != ""
+			if out["ok"]:
+				_minds(lv, tw, String((rec["guide"] as Dictionary).get("name", "")))
 			_page(t, lv, biz, String(out["text"]))
 		"drinks":
 			var cost := mini(who.size() + 1, int(TavernEvening.num("drink_most"))) * int(TavernEvening.num("drink_cost"))
@@ -575,9 +583,11 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 				t.pay(lv, -cost)
 				TownLifeLog.of(lv.get(&"session")).add_fame(TownLife._slot(lv), String(biz["sid"]), 2)
 				var st := t.state_of(lv, biz)
-				t._friend(st, 2)
+				t._friend(st, maxi(2, TownModel.REGULAR - int(st.get("friend", 0))))      # they know him here tomorrow, as was said
 				TownLifeLog.of(lv.get(&"session")).set_biz(TownLife._slot(lv), String(biz["bid"]), st)
 				t._needs(lv, TownLife._slot(lv), {"kind": "drink", "amount": 25.0})
+				for s0: Dictionary in who:                   # they drank to him, and asked his name: tomorrow he is no stranger to them
+					_minds(lv, tw, String(s0["name"]))
 				out["text"] = TavernEvening.word("drinks_said", {"keeper": _first(String(biz["keeper"])), "n": who.size() + 1})
 			_page(t, lv, biz, String(out["text"]))
 		"song":
@@ -628,7 +638,7 @@ func _take_seat(pc: Node3D, bid: String) -> void:
 		return
 	var s: Dictionary = seats[seats.size() - 1]
 	var up := float(s["h"]) - InnRoom.BENCH_M              # he sits as on a bench of that height
-	pc.call(&"take_seat", Vector3((s["at"] as Vector3).x, float(room["floor"]) + up, (s["at"] as Vector3).z), float(s["yaw"]))
+	pc.call(&"take_seat", Vector3((s["at"] as Vector3).x, float(room["floor"]) + up, (s["at"] as Vector3).z), float(s["yaw"]), float(room["floor"]))
 
 
 # ------------------------------------------------------------------ how the day went
@@ -649,7 +659,7 @@ func told(tl: TownLife, lv: Node, biz: Dictionary, tw: SettlementCrowd.Town, who
 		out.append({"id": id, "text": TavernEvening.line("day", id, night, args.merged({"who": by.call(whys, out.size())}))})
 	var dead: Array = st.get("dead", [])
 	if bool(st.get("sorrow", false)) and not dead.is_empty():
-		add.call("sorrow", ["mourn"], {"text": ValleyWarCampaign._sentence(String(dead[0]["text"]))})
+		add.call("sorrow", ["mourn"], {"text": told_as(String(dead[0]["text"]), 0)})
 	for c: Variant in st.get("crises", []):
 		if (TavernEvening.doc()["day"] as Dictionary).has("crisis_" + String(c)):
 			add.call("crisis_" + String(c), ["work", "idle"], {})
@@ -758,10 +768,16 @@ func roads(tl: TownLife, lv: Node, tw: SettlementCrowd.Town) -> Array:
 
 
 func _next_road(tl: TownLife, lv: Node, _biz: Dictionary, tw: SettlementCrowd.Town, rec: Dictionary) -> Dictionary:
+	var old := {}                                     # what was told last night comes last tonight
+	var last: Array = (rec.get("last", {}) as Dictionary).get("road", [])
 	for r: Dictionary in roads(tl, lv, tw):
-		if not r["id"] in (rec["road"] as Array):
+		if r["id"] in (rec["road"] as Array):
+			continue
+		if not r["id"] in last:
 			return r
-	return {}
+		if old.is_empty():
+			old = r
+	return old
 
 
 func _tell_road(tl: TownLife, lv: Node, biz: Dictionary, tw: SettlementCrowd.Town, who: Array, rec: Dictionary) -> Dictionary:
@@ -891,6 +907,12 @@ func _song(tl: TownLife, lv: Node, biz: Dictionary, tw: SettlementCrowd.Town, si
 
 ## Something the Chronicle has of this very place, older than a season, no secret; what was heaviest is told most. Where nothing ever
 ## happened, of the nearest place where something did, and he says so.
+## What the Chronicle writes, as somebody says it: whole sentences, no counters of its own ("(strike 2)").
+static func told_as(text: String, tick: int) -> String:
+	var row := ChronicleFormat.parse_event_line(text, tick)
+	return ValleyWarCampaign._sentence(ChronicleFormat.prose(String(row.get("tag", "")), String(row.get("body", text))))
+
+
 func _tale(lv: Node, tw: SettlementCrowd.Town, teller: Dictionary, night: int) -> String:
 	var ch: Variant = (lv.get(&"session") as Object).get(&"chronicle")
 	var by := {}                      # settlement -> [[importance, days, event, text]]
@@ -929,7 +951,7 @@ func _tale(lv: Node, tw: SettlementCrowd.Town, teller: Dictionary, night: int) -
 	var years := int(r[1]) / 360
 	var when: Dictionary = TavernEvening.doc()["tale_when"]
 	var said := TavernEvening.list("tale_said" if at == own else "tale_there")
-	return VoiceWords.fill(String(said[posmod(night, said.size())]), {"who": teller["name"], "text": ValleyWarCampaign._sentence(DirectiveDesk._body(String(r[3]), int(r[4]))), "village": where,
+	return VoiceWords.fill(String(said[posmod(night, said.size())]), {"who": teller["name"], "text": told_as(String(r[3]), int(r[4])), "village": where,
 		"when": VoiceWords.fill(String(when["season" if years < 1 else ("year" if years < 45 else "life")]), {"years": years})})
 
 

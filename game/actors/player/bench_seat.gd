@@ -23,10 +23,10 @@ const OVER_S := 1.05              # longer, over the bench
 ## follow: a foot that stands stands on the floor, and his hips are no higher than the leg he stands on reaches.
 ## Rows [when, before the seat (m), over the floor (m)] of his ankles. NAN: where he stood before; above ANKLE as his own is.
 const RIGHT: Array[Vector3] = [Vector3(0, NAN, 0), Vector3(0.08, NAN, 0), Vector3(0.16, NAN, 0.06), Vector3(0.27, -0.34, 0.45), Vector3(0.36, -0.02, 0.465),
-	Vector3(0.39, 0.08, 0.45), Vector3(0.47, 0.24, 0), Vector3(0.84, 0.24, 0), Vector3(1, 0.25, 0.04)]
+	Vector3(0.39, 0.08, 0.45), Vector3(0.47, 0.24, 0), Vector3(0.84, 0.24, 0), Vector3(1, 0.25, 0)]
 const LEFT: Array[Vector3] = [Vector3(0, NAN, 0), Vector3(0.03, NAN, 0), Vector3(0.09, INF, 0.05), Vector3(0.15, -0.42, 0), Vector3(0.28, -0.42, 0),
 	Vector3(0.36, -0.42, 0.05), Vector3(0.46, -0.42, 0.06), Vector3(0.57, -0.34, 0.46), Vector3(0.67, -0.02, 0.47), Vector3(0.7, 0.08, 0.45),
-	Vector3(0.8, 0.25, 0.02), Vector3(1, 0.25, 0.04)]
+	Vector3(0.8, 0.25, 0.02), Vector3(0.88, 0.25, 0), Vector3(1, 0.25, 0)]
 const OVER_GO: Array[Vector2] = [Vector2(0, NAN), Vector2(0.07, NAN), Vector2(0.15, INF), Vector2(0.25, -0.37), Vector2(0.36, -0.2), Vector2(0.47, -0.03),
 	Vector2(0.55, 0.08), Vector2(0.68, 0.12), Vector2(0.8, 0.06), Vector2(1, 0)]
 const LEG_LONG := 0.985           # of its length: as straight as a leg he stands on gets
@@ -40,9 +40,11 @@ const SPOTS: Array[Vector2] = [Vector2(0, 0.62), Vector2(0.5, 0.62), Vector2(-0.
 	Vector2(0, -0.66), Vector2(0.55, -0.66), Vector2(-0.55, -0.66), Vector2(1.15, 0), Vector2(-1.15, 0), Vector2(0, 1.1), Vector2(0, -1.1),
 	Vector2(1.15, -0.9), Vector2(-1.15, -0.9)]
 
+static var bends := true          # (a test sets it to false: his legs know nothing of the floor)
 static var floats := false        # a planted fault (test_take_seat): his legs do not reach the floor
 
-var at := Vector3.ZERO            # the floor under the seat
+var at := Vector3.ZERO            # his place on the seat: SEAT_VOX under its top. The floor, by a bench as high as the people's
+var floor_y := 0.0                # the floor his feet are on there
 var yaw := 0.0                    # the way he looks there
 var phase := GOES
 var k := 0.0                      # how far he sits, 0 .. 1 (the pose follows it)
@@ -63,8 +65,9 @@ var _hit: Dictionary = {}
 var _let_go := false              # the key he came with is up: from now on a step is a step
 
 
-func _init(a: RigActor, at_: Vector3, yaw_: float) -> void:
+func _init(a: RigActor, at_: Vector3, yaw_: float, floor_ := NAN) -> void:
 	at = at_
+	floor_y = floor_ if is_finite(floor_) else at_.y
 	yaw = yaw_
 	came_from = a.global_position
 	_hit = a.last_hit
@@ -233,15 +236,23 @@ static func _place(v: float, stood: float, from: float, next: float) -> float:
 	return stood if is_nan(v) else ((from + next) * 0.5 if is_inf(v) else v)
 
 
-## An ankle at `_x`: (m before the seat, m over its own height on the floor under the seat).
-func _ankle(rows: Array[Vector3], stood: float, floor_up: float) -> Vector2:
+## An ankle at `_x`: (m before the seat, m over its own height as he stood at `at`, m over what is under it).
+func _ankle(rows: Array[Vector3], stood: float, floor_up: float) -> Vector3:
 	for i in range(1, rows.size()):
 		if _x <= rows[i].x:
 			var w := smoothstep(rows[i - 1].x, rows[i].x, _x)
-			var a := Vector2(_place(rows[i - 1].y, stood, stood, -0.42), rows[i - 1].z + (floor_up if rows[i - 1].y < -0.38 or not is_finite(rows[i - 1].y) else 0.0))
-			var b := Vector2(_place(rows[i].y, stood, stood, -0.42), rows[i].z + (floor_up if rows[i].y < -0.38 or not is_finite(rows[i].y) else 0.0))
+			var a := Vector3(_place(rows[i - 1].y, stood, stood, -0.42), rows[i - 1].z + _under(rows[i - 1], floor_up), rows[i - 1].z)
+			var b := Vector3(_place(rows[i].y, stood, stood, -0.42), rows[i].z + _under(rows[i], floor_up), rows[i].z)
 			return a.lerp(b, w)
-	return Vector2(rows[rows.size() - 1].y, rows[rows.size() - 1].z)
+	var last := rows[rows.size() - 1]
+	return Vector3(last.y, last.z + _under(last, floor_up), last.z)
+
+
+## What a row's height is counted from, over `at`: the floor behind the bench, the bench's top (its place under the seat), the floor before it.
+func _under(row: Vector3, floor_up: float) -> float:
+	if row.y < -0.38 or not is_finite(row.y):
+		return floor_up
+	return 0.0 if row.z > 0.3 else floor_y - at.y
 
 
 ## Where he can stand by the seat now, the best first: those on the way he wants to go before the others.
@@ -291,9 +302,34 @@ func lay(pose: Dictionary, rig: VoxelRig) -> void:
 	pose[&"hips_offset"] = ho.lerp(Vector3(0.0, ((SEAT_VOX + 0.6) * RigActor.S / maxf(rig.scale.y, 0.01) - hip) / maxf(rig.leg_k, 0.01), -2.0 * RigActor.S / maxf(rig.leg_k, 0.01)), k)
 	var lean := deg_to_rad(24.0) * sin(PI * k)
 	pose[&"torso"] = (pose.get(&"torso", Vector3.ZERO) as Vector3) + Vector3(lean, 0.0, 0.0)
+	_to_floor(pose, rig)
 	if _over and phase != SITS:
 		_legs_over(pose, rig)
 	pose[&"head"] = (pose.get(&"head", Vector3.ZERO) as Vector3) - Vector3(lean * 0.6, 0.0, 0.0)
+
+
+## However high the seat: as he sits his legs are bent so far that his soles lie flat on the floor (the pose by itself holds them 4 cm over it).
+func _to_floor(pose: Dictionary, rig: VoxelRig) -> void:
+	if not bends:
+		return
+	var u := maxf(rig.scale.y, 0.01)
+	var hips: Vector3 = rig.rest[&"hips"]
+	var ho: Vector3 = pose.get(&"hips_offset", Vector3.ZERO)
+	if not pose.has(&"hips_abs"):
+		ho = VoxelRig.real_hips(ho, rig.leg_k, hips.y)
+	var thigh := -(rig.rest[&"lower_leg_r"] as Vector3).y * u
+	var shin := -(rig.rest[&"foot_r"] as Vector3).y * u
+	var drop := ho.y * u + (_put.y if _put.is_finite() else at.y) - floor_y + thigh + shin      # from the hip joint to an ankle that stands on the floor
+	for sfx: String in ["_r", "_l"]:
+		var up: Vector3 = pose.get(StringName("upper_leg" + sfx), Vector3.ZERO)
+		var lo: Vector3 = pose.get(StringName("lower_leg" + sfx), Vector3.ZERO)
+		var ft: Vector3 = pose.get(StringName("foot" + sfx), Vector3.ZERO)
+		var ahead := -up.x
+		var to := Vector2(thigh * sin(ahead) + shin * sin(ahead - lo.x), lerpf(thigh * cos(ahead) + shin * cos(ahead - lo.x), drop, k))
+		var bent := _bent(to, thigh, shin)
+		pose[StringName("upper_leg" + sfx)] = Vector3(-bent.x, up.y, up.z)
+		pose[StringName("lower_leg" + sfx)] = Vector3(bent.y, lo.y, lo.z)
+		pose[StringName("foot" + sfx)] = Vector3(lerpf(ft.x + up.x + lo.x, 0.0, k) + bent.x - bent.y, ft.y, ft.z)
 
 
 ## One leg over the bench after the other: hips and legs from where his feet are (RIGHT, LEFT). In metres, in the plane he looks along.
@@ -334,19 +370,26 @@ func _legs_over(pose: Dictionary, rig: VoxelRig) -> void:
 	pose[&"hips_abs"] = Vector3.ONE
 	if pose.has(&"plant"):                # (or his soles are held on the floor, wherever his legs go)
 		pose[&"plant"] = (pose[&"plant"] as Vector3) * Vector3(1.0 - takes, 1.0, 1.0)
-	_leg(pose, [&"upper_leg_r", &"lower_leg_r", &"foot_r"], Vector2(r.x - z, y - sole - r.y), thigh, shin, r.y, takes)
-	_leg(pose, [&"upper_leg_l", &"lower_leg_l", &"foot_l"], Vector2(l.x - z, y - sole - l.y), thigh, shin, l.y, takes)
+	_leg(pose, [&"upper_leg_r", &"lower_leg_r", &"foot_r"], Vector2(r.x - z, y - sole - r.y), thigh, shin, r.z, takes)
+	_leg(pose, [&"upper_leg_l", &"lower_leg_l", &"foot_l"], Vector2(l.x - z, y - sole - l.y), thigh, shin, l.z, takes)
 
 
 static func _reach(leg: float, off: float) -> float:
 	return sqrt(maxf(0.0, pow(leg * LEG_LONG, 2.0) - off * off))
 
 
+## (how far the thigh is before the plumb line, how far the knee is bent) for an ankle at `to` from the hip joint (m forward, m down).
+static func _bent(to: Vector2, thigh: float, shin: float) -> Vector2:
+	var far := clampf(to.length(), absf(thigh - shin) + 0.02, (thigh + shin) * 0.999)
+	return Vector2(atan2(to.x, to.y) + acos(clampf((thigh * thigh + far * far - shin * shin) / (2.0 * thigh * far), -1.0, 1.0)),
+		PI - acos(clampf((thigh * thigh + shin * shin - far * far) / (2.0 * thigh * shin), -1.0, 1.0)))
+
+
 ## `to`: the ankle from the hip joint (m forward, m down). The foot lies flat on the floor and hangs from the ankle over it.
 static func _leg(pose: Dictionary, bones: Array[StringName], to: Vector2, thigh: float, shin: float, over: float, w: float) -> void:
-	var far := clampf(to.length(), absf(thigh - shin) + 0.02, (thigh + shin) * 0.999)
-	var ahead := atan2(to.x, to.y) + acos(clampf((thigh * thigh + far * far - shin * shin) / (2.0 * thigh * far), -1.0, 1.0))
-	var knee := PI - acos(clampf((thigh * thigh + shin * shin - far * far) / (2.0 * thigh * shin), -1.0, 1.0))
+	var bent := _bent(to, thigh, shin)
+	var ahead := bent.x
+	var knee := bent.y
 	var toe := asin(clampf(over / TOE, 0.0, 0.5))
 	var want: Array[float] = [-ahead, knee, ahead - knee + toe]
 	for i in 3:

@@ -540,6 +540,7 @@ $godotSuites = @(
     # Props lane: the WS7 mechanics without a prop stand on grounded voxel props (one draw call each), open from
     # them, nothing floats; the raided cart is a wreck by the verge, an escorted cart flies a pennant.
     @{ Name = "test_grounded_props"; Script = "res://scenes/valley/tests/test_grounded_props.gd" },
+    @{ Name = "test_frame_asks"; Script = "res://scenes/valley/tests/test_frame_asks.gd" },
     # WS5b: the burnt granary in the live town chunk (CraftCellPatch); people, board, director, Council and Crime in
     # the save; the watch walking to a wanted player; the Market's shown sell price is the price paid.
     @{ Name = "test_ws5b_granary_mesh"; Script = "res://scenes/valley/tests/test_ws5b_granary_mesh.gd" },
@@ -1522,6 +1523,7 @@ $godotSuites = @(
     # lane N: no stall of the country is laid out and lit without its keeper behind it: five seeds, every place and hour (~2 min).
     @{ Name = "test_n_stalls"; Script = "res://scenes/valley/n/tests/test_n_stalls.gd" }
     # lane N: the near country's villages by the hour: fields, well, tavern, feast, sorrow, and where somebody is (~1 min).
+    @{ Name = "test_n_quarter_hours"; Script = "res://scenes/valley/n/tests/test_n_quarter_hours.gd" },
     @{ Name = "test_n_village_day"; Script = "res://scenes/valley/n/tests/test_n_village_day.gd" }
     # lane N: an evening at the inn: every inn's room and benches, who sits there, the dice, the words (~1 min).
     @{ Name = "test_n_evening"; Script = "res://scenes/valley/n/tests/test_n_evening.gd" }
