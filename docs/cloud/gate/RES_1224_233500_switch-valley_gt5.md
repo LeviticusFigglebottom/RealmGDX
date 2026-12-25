@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 00:21 UTC, by GT5; 23 of 34)
+# Result 1224_233500_switch-valley_gt5 (partial, 00:21 UTC, by GT5; 23 of 35)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -28,7 +28,7 @@
 | test_war_band_journey | **red** (exit 4) | 1252 | 3.9 | 0 | 1 |
 | test_walked_siege_journey_REGION_0 | PASS | 261 | 4.1 | 0 | 1 |
 
-Still to come: test_sellsword_muster_journey, test_ws7_economy, test_grounded_props, test_ws5b_granary_mesh, test_ws5b_watch_pursuit, test_ws5b_market_price, test_ws5c_one_purse, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
+Still to come: test_war_band_journey_REGION_0, test_sellsword_muster_journey, test_ws7_economy, test_grounded_props, test_ws5b_granary_mesh, test_ws5b_watch_pursuit, test_ws5b_market_price, test_ws5c_one_purse, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
