@@ -376,3 +376,10 @@
 03:05:26 1225_025508_weapons_gt3 {'name': 'test_shot_as_drawn', 'verdict': 'PASS', 'rc': 0, 'sec': 311, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 2, 'end': '03:05'}
 03:09:57 1225_023442_perf-life2_gt3 {'name': 'test_town_home_country', 'verdict': 'PASS', 'rc': 0, 'sec': 270, 'peak': 4.4, 'se': 0, 'leak': True, 'beside': 2, 'end': '03:09'}
 03:13:53 1225_023442_perf-life2_gt3 {'name': 'test_fix_companions', 'verdict': 'red', 'rc': 1, 'sec': 235, 'peak': 3.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '03:13'}
+03:16:13 1225_030939_weapons_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 139, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:16'}
+03:16:50 1225_023442_perf-life2_gt3 {'name': 'test_town_towns_journey', 'verdict': 'PASS', 'rc': 0, 'sec': 1078, 'peak': 4.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '03:16'}
+03:20:54 1225_025508_weapons_gt3 {'name': 'test_we_fire_journey', 'verdict': 'PASS', 'rc': 0, 'sec': 212, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '03:20'}
+03:21:30 1225_023442_perf-life2_gt3 {'name': 'test_we_open_sky_journey', 'verdict': 'red', 'rc': 1, 'sec': 254, 'peak': 4.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '03:21'}
+03:22:11 1225_023442_perf-life2_gt3 {'name': 'test_n_waking_unit', 'verdict': 'PASS', 'rc': 0, 'sec': 4, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:22'}
+03:24:43 1225_030939_weapons_gt3 {'name': 'test_near_miss', 'verdict': 'PASS', 'rc': 0, 'sec': 14, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 1, 'end': '03:24'}
+03:27:26 1225_025508_weapons_gt3 {'name': 'test_overhaul_p6b_live_combat', 'verdict': 'PASS', 'rc': 0, 'sec': 13, 'peak': 5.7, 'se': 0, 'leak': True, 'beside': 1, 'end': '03:27'}

@@ -1,1 +1,0 @@
-{"req": "1225_023442_perf-life2_gt3", "name": "test_we_open_sky_journey", "wt": "/home/user/w/plife", "cmd": "exec $G --headless --path game --script res://tests/we/test_we_open_sky_journey.gd", "guard": 2700, "mem": 3.3}
