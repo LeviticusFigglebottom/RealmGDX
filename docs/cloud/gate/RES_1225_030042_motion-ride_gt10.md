@@ -1,8 +1,13 @@
-# Result 1225_030042_motion-ride_gt10 (complete, by GT10)
+# Result 1225_030042_motion-ride_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-motion-ride @ 8822956c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT10, 03:04 UTC: test_every_script_loads, test_we_horse_unit, test_we_horse_keys, test_we_water_e2e.** What is not named here is free.
+
+**test_we_horse_keys, 26 of 30:**
+- HOLLOW (two rows): old, the tree's own; red without the country as well (GT3, GT7 in 1224_233500_switch-first-a).
+- **RIDE: the move keys take her 16.0 m of the 22 out from the rail, then she stands before a wall** at (22.0, -11.1), wanted (16.9, -8.2), refused "wall" 3190 times, free all round her. Without the country this row was green on d7bfed25, and this branch has no switch in it, so it may be the new riding. It runs on 6ce63bb1, the parent without the ride (row "parent").
+- PLANTED: four frames after the horses' provider is put back Crumb has no words yet; the very next key opens her card, so she has them a moment later.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
