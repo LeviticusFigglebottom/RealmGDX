@@ -165,7 +165,7 @@ func _story() -> void:
 				var door: Vector2 = (a.spots[a.entry] as Dictionary)["pt"]
 				if (seen[a.key] as Vector2).distance_to(door) > 2.5:
 					gone_from_sight.append([a.key, seen[a.key], door])
-			if a.phase != SettlementCrowd.PH_INDOORS and near:
+			if a.phase != SettlementCrowd.PH_INDOORS and near and a.drawn:
 				seen[a.key] = a.pos2
 			else:
 				seen.erase(a.key)
@@ -185,7 +185,7 @@ func _story() -> void:
 	y = _yard(id)
 	var wet2 := _people(rec)
 	var u2 := _under(y)
-	_gate("HJ3", int(wet2[1]) == 0 and int(wet2[0]) <= int(wet[0]) + 1 and int(u2[0]) >= int(u2[1]) - 1 and int(u2[1]) == int(u1[1]) and v.ai_director.weather_life.hamlet.shut(), "F5 and F9 in it: the same", "%s, %s" % [wet2, u2])
+	_gate("HJ3", int(wet2[1]) == 0 and int(wet2[0]) <= int(wet[0]) + 1 and int(u2[0]) >= int(u2[1]) - 1 and int(u2[1]) == int(u1[1]) and v.ai_director.weather_life.hamlet.shut(), "F5 and F9 in it: the same", "%s, %s, %d beasts, %d roofs, %d herds without yet" % [wet2, u2, y.beasts.size(), y.byres.size(), y._byre_todo.size()])
 	# over
 	_sky("clear")
 	await _frames(60 * 150)
