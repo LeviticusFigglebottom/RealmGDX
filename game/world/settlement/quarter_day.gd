@@ -124,8 +124,10 @@ static func _give(ctx: Dictionary, rec: Dictionary, folk: Array, q: Dictionary, 
 	else:
 		who = free[String(row["who"])]
 	var n := mini(int(row["n"]), who.size())
-	if n == 0 or bool(row.get("pair", false)) and n < int(row["n"]) and planted != "one_saw":
+	if n == 0 or bool(row.get("pair", false)) and n < int(row["n"]):
 		return
+	if planted == "one_saw" and bool(row.get("pair", false)):
+		n = 1
 	var spots := _places(ctx, rec, q, row, n, flock)
 	if spots.is_empty():
 		return

@@ -290,7 +290,13 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 	if kind in ["fold", "farmyard"]:
 		for day2: Dictionary in [{}, {"rest": true}, {"feast": true}, {"market": true}]:
 			_give(tw, day2)
+			var keeps := String(tw.ctx["stays"])
+			if keeps == "":
+				bad[6].append("%s: nobody keeps the hearth" % who)
 			for h4 in 24:
+				for y6: Dictionary in _at(h4 * 60.0 + 30.0):       # (beasts of so small a place are his too)
+					if String(y6["key"]) == keeps and not y6["kind"] in ["home", "beasts"]:
+						bad[6].append("%s, %s %d:30: who keeps the hearth is at %s" % [who, str(day2.keys()), h4, y6["kind"]])
 				if not _at(h4 * 60.0 + 30.0).any(func(y: Dictionary) -> bool: return y["phase"] == "indoors" and not y["kind"] in ["part", "parish"]):
 					bad[6].append("%s, %s %d:30: every house is empty" % [who, str(day2.keys()), h4])
 	# ---- QH7
