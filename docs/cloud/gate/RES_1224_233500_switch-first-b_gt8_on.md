@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-b_gt8_on (final, 00:41 UTC, by GT8)
+# Result 1224_233500_switch-first-b_gt8_on (final, 03:42 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -119,4 +119,5 @@ WARNING: 1415 ObjectDB instances were leaked at exit (run with `--verbose` for d
 |---|---|---|
 | test_sk_magic_saves | **in part the SWITCH'S: these rows are red only with the country on** | FAIL MS1 a load leaves nothing of the other journey's spells  [had { "rotted": 180.0, "wet": 18.0, "off_balance": 5.0 }, planted { "rotted": 179.873204333333, "wet": 17.8732043333333, "off_balance": 4.87320433333333 }, after { "ro |
 | test_valley_saddle | the tree's own: the same rows red with REALM_REGION=0 | [FAIL] SADDLE :: and the steel is in him -- 0.43 m from his body |
+<!-- /whose -->
 

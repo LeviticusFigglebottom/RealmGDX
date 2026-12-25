@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-b_gt8 (final, 00:35 UTC, by GT8)
+# Result 1224_233500_switch-first-b_gt8 (final, 03:42 UTC, by GT8)
 - branch: claude/cloud-t-switch@d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -145,4 +145,5 @@ What had not begun on d7bfed25 is in RES_1224_233500_switch-first-b_gt8_on.md.
 | test_camp_pay_e2e | the tree's own: the same rows red with REALM_REGION=0 | CHECK FAIL P6: and every one shuts<br>CHECK FAIL P6: a page opens with F1 |
 | test_ruler_save | the tree's own: the same rows red with REALM_REGION=0 | CHECK FAIL RS9: the realm's ruler is the heir by name ["heir_too_small", "Edda of Loriwick", "Rowan Hearthbrook", "Edda of Loriwick"]<br>CHECK FAIL RS10: a succession by right, in the annals with both names []<br>CHECK FAIL RS11: saved, loaded, and the heir rules ["", ""] |
 | test_sk_magic_saves | **in part the SWITCH'S: these rows are red only with the country on** | FAIL MS1 a load leaves nothing of the other journey's spells  [had { "rotted": 180.0, "wet": 18.0, "off_balance": 5.0 }, planted { "rotted": 179.851590666667, "wet": 17.8515906666667, "off_balance": 4.85159066666668 }, after { "ro<br>FAIL MS2 rot, water and earth on a toll-taker, the caster's Will: as they were  [{ "rotted": 179.333333333333, "wet": 17.3333333333333, "off_balance": 4.33333333333333 } -> {  }, armour less 0.00 -> 0.00, his Will 6.2 -> 6.2 of 32 |
+<!-- /whose -->
 
