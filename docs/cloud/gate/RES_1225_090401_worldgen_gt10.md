@@ -5,6 +5,22 @@
 **Taken by GT10, 09:26 UTC: test_country_kept, test_wild_country_places, test_wild_country_nests, test_place_bodies_stand.** What is not named here is free.
 test_country_kept is run plain: it opens all six journeys, the three of `-- well` among them.
 
+**All 4 of this part are done: test_country_kept (plain, all six journeys), test_wild_country_places and test_wild_country_nests are green; test_place_bodies_stand is 137 of 145.** No SCRIPT ERROR, he falls through nothing, all 15 kinds walked stand and are as he left them after a load. This country lays its places anew, so the walk is not the one of 83d5fa03 (145 of 152), and the rows can be set side by side only by kind:
+
+| row | 83d5fa03 | 16d296f1 |
+|---|---|---|
+| battlefield, names and search | red | **green** |
+| battlefield, bury | 9.9 m short | 5.9 m short |
+| hillfort, view | red | **green** |
+| hillfort, BS6 in by keys | green | **red**: stays at (-461.7, 31.9, -428.7), its inside at (-457.5, 32.8, -429.5) |
+| standing_stones, rest | not in that country | **red**: 3.5 m short, no prompt |
+| the camp ground, track and rest | red (nothing to be seen of it) | the same |
+| the camp ground, BS2 and BS8 | green | **red**, see below |
+| BS0 | 16 of 77, the way of asking | 15 of 77, the same |
+
+- The camp ground's BS2 and BS8 are one thing: where he comes to it now his key already reads "Sit by the cold hearth a while", an act, and not the place's own "Look over the empty camp ground". The test presses it, so an act is done before the first look (BS8), and `rest` later answers "You have done that here today."
+- hermit_cottage and nomad_camp are green in every row.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_country_kept | 16d296f1 | pass | 562 | 5.0 | 0 |
