@@ -666,3 +666,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 09:16 UTC: heartbeat (running: 1225_081425_perf-quick1_gt3 test_quick_save_behind_play, 1225_093002_unlisted-wide_gt3 test_wide_far; 12 waiting)
 - 2026-12-25 09:27 UTC: GT3 takes of 1225_092436_weapons (9c8c00b0): test_cloak_valley. Results in RES_1225_092436_weapons_gt3.md.
 - 2026-12-25 09:50 UTC: heartbeat (running: 1225_081425_perf-quick1_gt3 test_playable_world_wiring, 1225_081425_perf-quick1_gt3 test_leaving_asks; 1 waiting)
+- 2026-12-25 09:57 UTC: GT3 takes of 1225_095615_perf-quit2 (d1885386): test_every_script_loads test_quit_while_loading. Results in RES_1225_095615_perf-quit2_gt3.md.
