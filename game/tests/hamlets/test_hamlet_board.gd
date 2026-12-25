@@ -7,7 +7,7 @@ extends SceneTree
 ##   HO4  on the road and in the village the free goal line knows where he is
 ##   HO4c on the road to the village that called, neither line nor compass turns to one that lies nearer (seed 2 has such places)
 ##   HO4b in the village the line names one person, the compass leads there, and they begin of themselves; the counters have heard of it
-##   HO5  whoever the notice names is met there and speaks of it
+##   HO5  met again they do not say the same piece twice; the row to ask is there when there is something new
 ##   HO6  a day later another notice; a small errand taken is done by a word to somebody of a village, paid once, and saved (F5, F9)
 ##   HO7  whoever a notice calls missing is cast for nothing and asks for nobody (planted: without the rule the first one is)
 ##   HO8  0 SCRIPT ERROR
@@ -167,9 +167,10 @@ func _all() -> void:
 		return
 	await p.travel(ValleyHamlets.person_pos(p.v, run, who), 5.0, 120.0)
 	var met: bool = await p.talk_with(String(run["people"][who]["key"]))
-	var told: String = await p.say(ValleyHamlets.ASK + String(run["hid"])) if met else ""
+	var again: String = str(SettlementTalk.of(p.v).last_response.get("lines", []))
+	var row: bool = p.rows().has(ValleyHamlets.ASK + String(run["hid"]))
 	await _leave()
-	_gate("HO5", met and told != "" and HamletBook.has(run, "met_" + who), "%s, in %s: %s" % [run["people"][who]["name"], village, told.left(160)])
+	_gate("HO5", met and not again.contains(begins.left(60)) and row == HamletBook.has_news(run, who) and HamletBook.has(run, "met_" + who), "%s, in %s, has said it once and does not say it again" % [run["people"][who]["name"], village], "%s | %s %s" % [again, row, HamletBook.has_news(run, who)])
 	await _errand(b)
 	_missing()
 

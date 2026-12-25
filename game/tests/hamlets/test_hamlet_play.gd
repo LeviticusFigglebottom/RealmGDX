@@ -7,6 +7,8 @@ extends SceneTree
 ##   HP4  the steps lead through its people, the thing outside by its place, and the neighbour hamlet, each found where the goal says
 ##   HP5  saved in the middle and loaded: the same marks, the same goal
 ##   HP6  an end by his word: the journal settles it, other things stand there, the price is other, and the next day people speak of it
+##   HP6d the same evening: the thing that stays there is looked at by the key, its houses think other of him, and whoever is still about
+##        speaks of it
 ##   HP7  a week after somebody has a word for him; whoever has gone away is not met
 ##   HP8  the neighbour hamlet, which he rode through and let be, has come to its own end
 ##   HP9  0 SCRIPT ERROR
@@ -18,6 +20,7 @@ var p: Object = null
 var seed_val := 5
 var fails := 0
 var checks := 0
+var worked := 0
 
 
 func _initialize() -> void:
@@ -97,7 +100,9 @@ func _run() -> void:
 		went[who] = int(went.get(who, 0)) + 1
 		if went[who] > 5:
 			break
-		if who == HamletBook.TRACE:
+		if who == HamletBook.HANDS:
+			await _work(run)
+		elif who == HamletBook.TRACE:
 			await _outside(run)
 		else:
 			await _with(run, who)
@@ -110,8 +115,41 @@ func _run() -> void:
 	if HamletBook.open(run):
 		await _end()
 		return
+	await _evening(rec, run)
 	await _after(rec, hid)
 	await _end()
+
+
+func _evening(rec: Dictionary, run: Dictionary) -> void:
+	await p.close_all()
+	await p.travel(c_of(rec), 14.0, 500.0)
+	var at := ValleyHamlets.keep_spot(p.v, run)
+	await p.travel(at, 1.2, 60.0)
+	p.look_at(at)
+	await p.frames(20)
+	var asked: String = p.prompt()
+	await p.key(KEY_E)
+	await p.frames(10)
+	var read := String(p.card_spec().get("body", ""))
+	await p.close_all()
+	var n := int(HamletBook.end_of(run)["regard"])
+	var tl := ValleyLife.of(p.v).provider("townlife") as TownLife
+	var friends: Array = []
+	for e: Dictionary in tl.towns(p.v):
+		if String(e["town"]["sid"]) == "s" + String(run["sid"]):
+			friends = (e["businesses"] as Array).map(func(b: Dictionary) -> int: return int(tl.state_of(p.v, b).get("friend", 0)))
+	if not HamletBook.known(run, p.chron()):
+		await p.wait_for(["wait_hour"])
+	var eve := HamletBook.says_of_it(run, String(rec["id"]), p.chron())
+	var there: Array = SettlementTalk.crowd_of(p.v).drawn_agents().filter(func(a: SettlementCrowd.Agent) -> bool: return String(a.town.rec["id"]) == String(rec["id"]) and HamletBook.role_of(run, a.key) == "" and a.age != "child" and a.phase != SettlementCrowd.PH_INDOORS)
+	there.sort_custom(func(a: SettlementCrowd.Agent, b: SettlementCrowd.Agent) -> bool: return a.pos.distance_to(p.pos()) < b.pos.distance_to(p.pos()))
+	var met := false
+	for a: SettlementCrowd.Agent in there.slice(0, 4):
+		if not met and await p.talk_with(a.key):
+			met = true
+			await _leave()
+	var spoke: bool = p.heard.any(func(h: String) -> bool: return eve != "" and h.contains(eve))
+	_gate("HP6d", read == String(HamletBook.keep(run)["say"]) and not friends.is_empty() and friends.all(func(f: int) -> bool: return signi(f) == signi(n)) and (spoke or not met), "the same evening: '%s' %s" % [asked, read], "%s; friends %s of %d; met somebody %s, spoke of it %s: %s" % [p.clock_str(), str(friends), n, met, spoke, eve])
 
 
 func _overheard(rec: Dictionary, hid: String) -> Array:
@@ -183,13 +221,36 @@ func _with(run: Dictionary, role: String) -> void:
 			break
 		print("  he says: %s" % (p.rows()[mine[0]] as Button).text)
 		print("  %s: %s" % [run["people"][role]["name"], await p.say(mine[0])])
-		if not HamletBook.open(p.runs()[hid]):
+		if not HamletBook.open(p.runs()[hid]) or not HamletBook.hands(p.runs()[hid]).is_empty():
 			break
 	await _leave()
 
 
 static func _been_next_door(run: Dictionary) -> bool:
 	return (run["people"] as Dictionary).keys().any(func(r: String) -> bool: return int(run["people"][r]["far"]) == 1 and HamletBook.has(run, "met_" + r))
+
+
+## The work he has said he will do, piece by piece, each by the key where it lies.
+func _work(run: Dictionary) -> void:
+	for _i in 12:
+		var h := HamletBook.hands(run)
+		if h.is_empty():
+			break
+		var at: Vector3 = p.hamlets().work_spots(p.v, run)[0]
+		await p.travel(at, 0.9, 500.0)
+		at = p.hamlets().work_spots(p.v, run)[0]
+		await p.travel(at, 0.9, 40.0)
+		p.look_at(at)
+		await p.frames(20)
+		var asked: String = p.prompt()
+		await p.key(KEY_E)
+		await p.frames(10)
+		print("  by hand, '%s': %s" % [asked, str((p.hamlets().log.back() as Dictionary).get("text", p.hamlets().log.back()))])
+		if HamletBook.hands(run).is_empty():
+			print("  %s" % str(p.card_spec().get("body", "")))
+			worked += 1
+			await p.press_card("close")
+		await p.close_all()
 
 
 func _outside(run: Dictionary) -> void:

@@ -22,6 +22,7 @@ func about_more(_tl: Object, lv: Node, sid: String) -> Array:
 			continue
 		if HamletBook.open(run):
 			return [HamletBook.hint(run)]
-		if HamletBook.over(run) and ValleyHamlets.today(lv) > int(run["end_day"]):
-			return [HamletBook.folk(run, String(run["id"]))]
+		var said := HamletBook.says_of_it(run, String(run["id"]), ValleyHamlets._tick(lv.get(&"session")))
+		if said != "":
+			return [said]
 	return []
