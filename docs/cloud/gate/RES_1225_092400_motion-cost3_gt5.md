@@ -1,4 +1,4 @@
-# Result 1225_092400_motion-cost3_gt5 (partial, 09:39 UTC, by GT5; 3 of 7)
+# Result 1225_092400_motion-cost3_gt5 (partial, 09:48 UTC, by GT5; 4 of 7)
 - taken by GT5, 2026-12-25 09:25 UTC
 - branch: claude/prod-motion-ride @ 0e9ce8d3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,5 +7,18 @@
 | test_horse_ride | PASS | 63 | 2.8 | 0 | 1 |
 | test_horse_gaits | PASS | 70 | 2.8 | 0 | 0 |
 | test_every_script_loads | PASS | 197 | 2.9 | 0 | 0 |
+| test_valley_mounts_alone_1_OLD_1_e6a20152 | **red** (exit 1) | 411 | 4.6 | 0 | 2 |
 
-Still to come: test_valley_mounts_alone_4_OLD_2_e6a20152, test_valley_mounts_alone_3_NEW_2_0e9ce8d3, test_valley_mounts_alone_2_NEW_1_0e9ce8d3, test_valley_mounts_alone_1_OLD_1_e6a20152
+Still to come: test_valley_mounts_alone_4_OLD_2_e6a20152, test_valley_mounts_alone_3_NEW_2_0e9ce8d3, test_valley_mounts_alone_2_NEW_1_0e9ce8d3
+
+### test_valley_mounts_alone_1_OLD_1_e6a20152: 3 lines
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 231.4 us, idle 10.8 us, live average 289.2 us
+  [PASS] PERF :: posing her whole body (37 joints, four legs solved to the ground) costs under 0.4 ms a tick — 108 us
+  [PASS] PERF :: the horse is one MeshInstance3D of one surface, with her tack or without (one draw call, plus its shadow)
+```
+
+### test_valley_mounts_alone_1_OLD_1_e6a20152: failing lines
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 231.4 us, idle 10.8 us, live average 289.2 us
+```
