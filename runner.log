@@ -295,3 +295,16 @@
 00:40:34 1225_002007_actson_gt3 {'name': 'test_yard_lessons_near', 'verdict': 'PASS', 'rc': 0, 'sec': 254, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:40'}
 00:41:45 1224_233500_switch-config_gt3 {'name': 'test_config_live_combat', 'verdict': 'PASS', 'rc': 0, 'sec': 7, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 3, 'end': '00:41'}
 00:42:19 1224_233500_switch-first-a_gt3 {'name': 'probe_rail.region_0.run2', 'verdict': 'PASS', 'rc': 0, 'sec': 13, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:42'}
+00:48:14 1224_233500_switch-first-a_gt3 {'name': 'test_site_kept', 'verdict': 'PASS', 'rc': 0, 'sec': 2604, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '00:48'}
+00:49:15 1224_233500_switch-first-a_gt3 {'name': 'test_valley_mounts', 'verdict': 'red', 'rc': 1, 'sec': 59, 'peak': 4.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:49'}
+00:50:15 1224_233500_switch-config_gt3 {'name': 'test_config_region_reach', 'verdict': 'PASS', 'rc': 0, 'sec': 134, 'peak': 4.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '00:50'}
+00:50:43 1224_233500_switch-first-a_gt3 {'name': 'test_valley_spell_barrow', 'verdict': 'PASS', 'rc': 0, 'sec': 86, 'peak': 3.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '00:50'}
+00:51:23 1224_233500_switch-first-a_gt3 {'name': 'test_valley_site_draw', 'verdict': 'PASS', 'rc': 0, 'sec': 126, 'peak': 5.6, 'se': 0, 'leak': False, 'beside': 1, 'end': '00:51'}
+00:54:56 1224_233500_switch-first-a_gt3 {'name': 'test_valley_mounts.region_0', 'verdict': 'red', 'rc': 1, 'sec': 281, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:54'}
+00:55:50 1224_233500_switch-mixed-2_gt3 {'name': 'test_story_claim', 'verdict': 'PASS', 'rc': 0, 'sec': 52, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '00:55'}
+01:00:17 1224_233500_switch-mixed-2_gt3 {'name': 'test_first_ten_minutes', 'verdict': 'PASS', 'rc': 0, 'sec': 534, 'peak': 5.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '01:00'}
+01:02:22 1224_233500_switch-mixed-2_gt3 {'name': 'test_old_deeds_live', 'verdict': 'PASS', 'rc': 0, 'sec': 126, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:02'}
+01:07:47 1224_233500_switch-mixed-2_gt3 {'name': 'test_z_e_rule', 'verdict': 'PASS', 'rc': 0, 'sec': 325, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:07'}
+01:12:45 1224_233500_switch-mixed-2_gt3 {'name': 'test_z_belorgard_fit', 'verdict': 'red', 'rc': 1, 'sec': 1281, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:12'}
+01:13:09 1224_233500_switch-mixed-2_gt3 {'name': 'test_road_life_journey', 'verdict': 'PASS', 'rc': 0, 'sec': 322, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:13'}
+01:13:34 1224_233500_switch-mixed-2_gt3 {'name': 'test_z_belorgard_fit.region_0', 'verdict': 'red', 'rc': -15, 'sec': 25, 'peak': 2.6, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:13'}
