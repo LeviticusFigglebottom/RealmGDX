@@ -1,11 +1,16 @@
-# Result 1225_210112_final-j-horse2_gt8 (part, 5 to come, 21:06 UTC, by GT8)
+# Result 1225_210112_final-j-horse2_gt8 (part, 4 to come, 21:10 UTC, by GT8)
 - branch: claude/cloud-z-final@d2183722; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_dismount_hillside | PASS | 0 | 45 | 0 | 0 |
+| test_saddle_fight | PASS | 0 | 71 | 0 | 0 |
 
 **test_dismount_hillside** (rc=0, 45 s)
+```
+```
+
+**test_saddle_fight** (rc=0, 71 s)
 ```
 ```
 
