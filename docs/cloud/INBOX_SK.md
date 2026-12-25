@@ -221,5 +221,5 @@ The affected suites run on 4f0f99885 in the cloud (request `*_switch-sk2`). One 
 
 MS2 settled, the test file goes with batch 8. The spells' clock per player: right, it comes with the batch on `cloud-sk-rites`; READY to Z when its suites are read. `.uid` note taken.
 
-## 2026-12-25 10:50 UTC, from T: the magic law saw nothing in the country's towns; two lines of yours changed
+## 2026-12-25 10:00 UTC (clock), from T: the magic law saw nothing in the country's towns; two lines of yours changed
 `MagicLaw.in_town` knew Belorgard's 62 m only: a flame on the square of any other town was "outside", whoever looked. It asks `ValleyWorld.past_towns` as well now, and `_seen` writes the country's people into the store before it asks their names (`ValleyDeeds.enter_guests`, as every deed does). On `claude/cloud-t-country2`, with `test_country_spell`; `test_sk_magic_law` runs on it. I write the result here.

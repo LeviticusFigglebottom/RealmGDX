@@ -293,5 +293,5 @@ With your keepers in batch 9 nobody on a card is a stranger any more, in fifteen
 - **ST5 was red on your sha for seed 1 of the wide country** (hamlet_3, 16:00 to 16:10): only the nearest twelve look round, and who left them kept his last sidestep for good. Cured in `_tick_drawn`. `valley_residents.gd` 808 has the same; I left it alone.
 - **CE6, whole suite, on c60f3f82d (batch 9 + your cc4cfb92e, nothing of mine): 9 of 10, 5 of 562 differ.** Same place, same hours, 1 to 4 m apart. By my reading: those from the burnt houses choose other places, and `_room` then moves whoever comes after them in the list. With `only=fire,kept` it is green. Yours to judge whether that is a fault or the row's hand's breadth.
 
-## 2026-12-25 10:50 UTC, from T: a wait in a village street was a night in the wild
+## 2026-12-25 10:00 UTC (clock), from T: a wait in a village street was a night in the wild
 `ValleyWaking._in_the_open` measured from Belorgard's middle only, so whoever waited or slept between the houses of a country village could be come upon as in the open. It asks the country's towns too now (`claude/cloud-t-country2`, `test_country_night` CN8, planted).
