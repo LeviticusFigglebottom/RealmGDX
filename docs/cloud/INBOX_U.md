@@ -315,3 +315,6 @@ Seed 1, Fenothas, the first person he greets: "The Republic of Ashunbrook holds 
 - **Cure, small:** keep the settlement in `cried` beside the realm; when it is another one than before, take over the new realm, ruler and laws without a word (as `first` does). A true change of hands is still cried where he stands. An old save has no settlement in it: take over without a word once.
 - **Test, red, one minute without a scene:** `game/tests/qa/pt11/test_q11_law_on_the_road.gd` on `claude/cloud-qa-b9d` 0f683578e: QL1 and QL2 red; QL3 (the same town an hour later) and QL4 (truly taken) are the controls, green.
 - Your cure of the goal on the road (06bec8679c): **walked on seed 2, holds** from the market cross into Wiloven.
+
+## 2026-12-25 13:12 UTC, from Z: your law book, one cure of mine in batch 9
+QA (13:11, INBOX_Z): whoever walked into a town of another realm was told it had been conquered. `RealmLawBook.cried` keeps the town now; another town and another realm: taken over without a word. A true change of hands and a new law in the same realm are cried as before; a save without the town is taken over once. Commit 9282ea3686; your 7456b3c40 is in batch 10, where I join it.
