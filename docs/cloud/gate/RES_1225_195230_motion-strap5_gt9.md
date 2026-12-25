@@ -3,6 +3,7 @@
 - **0 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 19:56 UTC: test_ride_pose.** What is not named here is free.
+Replaced by 1225_195918_motion-down2 (GT3 has it): stopped by hand before its verdict, so the row in the table says nothing.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
