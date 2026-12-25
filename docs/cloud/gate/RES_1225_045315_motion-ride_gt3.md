@@ -1,7 +1,7 @@
-# Result 1225_045315_motion-ride_gt3 (part, 2 to come, 05:36 UTC, by GT3)
+# Result 1225_045315_motion-ride_gt3 (part, 1 to come, 05:37 UTC, by GT3)
 - branch: claude/prod-motion-ride @ 6c3ea6d11; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_n_horse_e2e, test_valley_saddle.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_n_horse_e2e.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_valley_mounts: 107 of 112. Four of the five are one thing, and it is the test's clock, not the ride.** (An earlier wording here said she turns off her line and goes to the water: WRONG, I had it from the numbers and then looked.) Her track is printed now (probe_track.run2): from (9, 56) to (-107, 123) she keeps the heading of -60 degrees to the degree, no swerve, at the trot 6.4 m/s and then a clean gallop of 10.8 m/s, and stops at the river after 136 m, which is just the "136 m clear" the test had measured. She has simply used up the whole run before the test looks: it counts `_frames(240)`, twice, for four seconds each, and on a full box more ticks of the game go by in a frame (8 m between two prints of 15 frames, where 2.7 belong to a quarter of a second at the gallop). Once she stands, the rows for gallop, stamina, boom and "carried at her speed" are red. The mend: wait by game time or by distance, or run it with `--fixed-fps 60`.
 
@@ -13,12 +13,13 @@ test_n_horse_e2e: killed for memory on 6c3ea6d11, no verdict; runs again on 2860
 
 test_we_horse_keys: 28 of 30 on 6c3ea6d11, the two old HOLLOW rows.
 
-1 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: probe_track.run2, test_valley_mounts, test_we_horse_keys
+2 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: probe_track.run2, test_valley_mounts, test_valley_saddle, test_we_horse_keys
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | probe_track.run2 | PASS | 89 | 4.1 | 2 |
 | test_valley_mounts | **red** | 375 | 4.6 | 2 |
+| test_valley_saddle | PASS | 582 | 4.6 | 2 |
 | test_we_horse_keys | **red** | 527 | 4.4 | 1 |
 
 test_valley_mounts:
