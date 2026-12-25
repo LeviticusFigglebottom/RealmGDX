@@ -1,5 +1,7 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
+**2026-12-25 11:10 UTC: new CT session started** (the lead's newest order: what a town is proud of, for batch 10). Branch `claude/cloud-ct-pride`, on `cloud-z-batch9` 87964393d.
+
 **2026-12-25 04:15 UTC: new CT session started** (the lead's newest order: the three places of the near country walked by keys and tabled, dear and cheap goods from the land, fair against the dark board, MQ's part "hamlet"). Branch `claude/cloud-ct-near`.
 ## HANDOFF, 25 December, 08:47 UTC (newest; the Handoffs below are history)
 **READY for Z: `claude/cloud-ct-near` `44a468f5898222f5fea095635b18d877afeccbfe`** = batch 9 66a1a6341 + CT's answer to the lead's order of 23:05 ET. No `chronicle/` change, no cache baked. The account with fifteen places, house by house: `docs/cloud/ct/NEAR_PLACES.md`.
