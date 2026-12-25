@@ -1,7 +1,8 @@
-# Result 1225_145413_creatures-hill_gt3 (final, 15:29 UTC, by GT3)
+# Result 1225_145413_creatures-hill_gt3 (final, 15:41 UTC, by GT3)
 - branch: claude/prod-creatures-yards @ d6361649f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Red here as on 7ee4e9547: PB13** (pairs of one plan, the same numbers from start 0 and 901), and one more that is green there: **test_beast_places BP12**, 84 of 85: `the fossil hill has its back in the rising ground, and earth lies against it behind ... -- ["0: 0.20", "1: 0.20", "2: 0.20", "3: 0.20", "4: 0.20", "7: 0.55"] [] []; 8 of 8`.
+**test_place_bodies_stand (fossil_bed) is red too, 11 of 13:** `BS11 at a trot the key reins in and asks; the next one sets him down`, he is asked "Dismount at the fossil bed" but the row is not satisfied (0.0 m/s); `BS9 from the saddle he reads where he is`: no text.
 
 1 pass, 7 not; SCRIPT ERROR lines 0; leaks at exit: test_place_bodies_stand
 
