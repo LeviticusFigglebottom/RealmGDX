@@ -1171,7 +1171,7 @@ func _cloak_stands(needs: PackedVector2Array) -> Vector3:
 	if _strap_at.x <= 0.0:
 		for n in needs:
 			if n.x > CLOAK_BEND + 0.02:
-				mid = maxf(mid, n.y * lerpf(1.0, 0.5, (n.x - CLOAK_BEND) / (1.0 - CLOAK_BEND)))
+				mid = maxf(mid, n.y * lerpf(1.0, 0.8, (n.x - CLOAK_BEND) / (1.0 - CLOAK_BEND)))
 		mid = minf(mid, CLOAK_HEM * S)
 		out = maxf(out, mid)
 	var from := minf(mid, _strap_at.y) if _strap_at.x > 0.0 else mid
