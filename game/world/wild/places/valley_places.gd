@@ -135,6 +135,12 @@ func _seed(lv: Node) -> int:
 	return int(s.world_seed) if s != null else 1
 
 
+## The town at the middle of this world: in the country the valley's own, wherever he is (the session's active settlement is the town he
+## was last in: with it, a visit to the next town moved that town's name, news and sites into the valley).
+static func home_sid(s: ValleySession) -> int:
+	return s.valley_map.hub_settlement_id() if ValleyWorld.region_on() and s.valley_map != null else int(s.active_settlement_id)
+
+
 func _settlement_row(lv: Node) -> Dictionary:
 	return _home_row(_session(lv))
 
@@ -143,7 +149,7 @@ static func _home_row(s: ValleySession) -> Dictionary:
 	if s == null or s.chronicle == null:
 		return {}
 	for r_v: Variant in s.chronicle.call(&"get_settlements"):
-		if r_v is Dictionary and int((r_v as Dictionary).get("id", 0)) == int(s.active_settlement_id):
+		if r_v is Dictionary and int((r_v as Dictionary).get("id", 0)) == home_sid(s):
 			return r_v
 	return {}
 
@@ -206,7 +212,7 @@ func layout(landscape: Object, s: ValleySession) -> Dictionary:
 	var t := WildPlaces.ValleyTerrain.new(landscape)
 	var rows: Array = s.chronicle.call(&"get_sites", "") if s != null and s.chronicle != null else []
 	var home := _home_row(s)
-	var sid := int(s.active_settlement_id) if s != null else 0
+	var sid := home_sid(s) if s != null else 0
 	# The day's plan is the day before's while nothing it hangs on is another: the ground, the town, and the Chronicle's sites by it.
 	var key := [t.ground_key(), int(s.world_seed) if s != null else 1, sid, float(home.get("x", 0)), float(home.get("z", 0)), s != null,
 		rows.filter(func(r: Variant) -> bool: return r is Dictionary and int((r as Dictionary).get("near", 0)) == sid and wp.chronicle_poi(r) != "")]
@@ -234,8 +240,8 @@ func _layout_new(t: WildPlaces.Terrain, landscape: Object, s: ValleySession, row
 			continue
 		nests.append({"id": id, "kind": String(r["kind"]), "pos": at})
 		reserved.append([Vector2(at.x, at.z), 30.0])
-	var places := wp.plan(int(s.world_seed) if s != null else 1, t, rows, int(s.active_settlement_id) if s != null else 0,
-		Vector2(float(home.get("x", 0)), float(home.get("z", 0))), reserved, ValleyMemory.own_places(int(s.active_settlement_id)) if s != null else [])
+	var places := wp.plan(int(s.world_seed) if s != null else 1, t, rows, home_sid(s) if s != null else 0,
+		Vector2(float(home.get("x", 0)), float(home.get("z", 0))), reserved, ValleyMemory.own_places(home_sid(s)) if s != null else [])
 	ValleyMemory.face_roads(places, landscape)
 	for p: Dictionary in places:                        # one with a body: the ground it takes, behind where one stands
 		if PoiBody.has_body(String(p["poi"])) and not bool(p.get("anchor", false)):
@@ -567,7 +573,7 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 		bodies.state_of = body_state.bind(lv)
 		bodies.sky_of = func(id: String) -> Dictionary: return sky_of_place(lv, plan_row(id))
 	var ses := _session(lv)
-	var home := ses.settlement_culture(ses.active_settlement_id) if ses != null else ""
+	var home := ses.settlement_culture(home_sid(ses)) if ses != null else ""
 	var home_land := LandOf.home(ses) if ses != null else LandOf.MEADOW
 	var vt := WildPlaces.ValleyTerrain.new(w.landscape)
 	bodies.set_rows((plan_list + nest_bodies(wn, nest_list)).filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])),
@@ -804,7 +810,7 @@ func history_den(lv: Node) -> Dictionary:
 	var best := {}
 	for r_v: Variant in s.chronicle.call(&"get_sites", "lair"):
 		var r: Dictionary = r_v
-		if r.has("beasts") and int(r.get("near", 0)) == int(s.active_settlement_id) and int(r["beasts"]) > int(best.get("beasts", 0)):
+		if r.has("beasts") and int(r.get("near", 0)) == home_sid(s) and int(r["beasts"]) > int(best.get("beasts", 0)):
 			best = r
 	return best
 
@@ -1414,10 +1420,10 @@ func _news_towns(lv: Node) -> Array:
 	var names := {}
 	for r_v: Variant in s.chronicle.call(&"get_settlements"):
 		names[int((r_v as Dictionary).get("id", 0))] = String((r_v as Dictionary).get("name", ""))
-	out.append({"sid": int(s.active_settlement_id), "pos": Vector2.ZERO, "name": names.get(int(s.active_settlement_id), "")})
+	out.append({"sid": home_sid(s), "pos": Vector2.ZERO, "name": names.get(home_sid(s), "")})
 	for t: Dictionary in WildEncounters.towns(lv):
 		var sid := int(t.get("settlement_id", 0))
-		if sid != 0 and sid != int(s.active_settlement_id):
+		if sid != 0 and sid != home_sid(s):
 			var q: Variant = t["pos"]
 			out.append({"sid": sid, "pos": q if q is Vector2 else Vector2((q as Vector3).x, (q as Vector3).z), "name": names.get(sid, "")})
 	return out
@@ -1454,7 +1460,7 @@ static func event_words(ev: Dictionary) -> String:
 func _battle_years_ago(lv: Node, p: Dictionary, bat: Dictionary, year: int) -> int:
 	var s := _session(lv)
 	var own := String((p.get("site", {}) as Dictionary).get("kind", "")) == "battlefield"
-	var near_town := s != null and int(bat.get("near", 0)) == int(s.active_settlement_id)
+	var near_town := s != null and int(bat.get("near", 0)) == home_sid(s)
 	if own or (String(p.get("poi", "")) == "battlefield" and near_town):
 		return maxi(0, year - int(bat.get("year", year)))
 	return -1
@@ -1500,7 +1506,7 @@ static func _town_of(towns: Array, p: Dictionary, home: int) -> int:
 
 func _town_events(lv: Node, sid := 0) -> Array:
 	var s := _session(lv)
-	var of := sid if sid != 0 else int(s.active_settlement_id)
+	var of := sid if sid != 0 else home_sid(s)
 	var ch: Object = s.chronicle
 	var n := int(ch.call(&"event_count")) if ch.has_method(&"event_count") else 0
 	var out: Array = []
@@ -1794,7 +1800,7 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	if String(r.get("rumour", "")) == "tended":
 		var tended := "tended_scenic" if poi.begins_with(WildPlaces.SCENIC) else ""
 		var line := WildPlaces.fill(String(w.get(tended, "")) if tended != "" else String(wp.rules.get("tended_rumour", "")), {"title": String((wp.places[poi] as Dictionary).get("title", poi)),
-			"town": String(s.settlement_name(int(s.active_settlement_id)))})
+			"town": String(s.settlement_name(home_sid(s)))})
 		st.add_log(day, "tended", id, line)
 		_rumour(lv, "wild_place:%s:tended:%d" % [id, day], line)
 	if bool(r.get("mark", false)) and s.surfaces != null:

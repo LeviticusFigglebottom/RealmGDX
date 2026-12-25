@@ -100,6 +100,7 @@ var last_hit_strength := 0.6  # the last hit_react strength
 var arm_m := REACH_ARM_M     # shoulder to wrist (m)
 var leg_k := 1.0              # this body's legs against the board's, and its hips at rest (m): RigActor sets them
 var hips_rest := 0.5625
+var torso_at := Vector3.ZERO  # the trunk's joint in the hips' frame (m)
 var saddle: SaddleFight = null   # what the rider fights with there (RigActor.saddle), or null
 var ride := false             # astride a mount: the ride pose takes the seat (not `sit`: a rider is not sitting)
 var ride_gait := &"halt"      # the mount's gait: halt | walk | trot | canter | gallop | back
@@ -316,6 +317,7 @@ func fit(rig: VoxelRig) -> RigAnimator:
 	leg_k = rig.leg_k
 	arm_m = (rig.rest[&"lower_arm_r"] as Vector3).length() + (rig.rest[&"hand_r"] as Vector3).length()
 	hips_rest = (rig.rest[&"hips"] as Vector3).y
+	torso_at = rig.rest[&"torso"]
 	return self
 
 
@@ -1655,6 +1657,7 @@ var _ride_string := 0.0           # the bow's string, for the gear (0..1)
 var _ride_loose := false          # both hands are off the reins
 var _ride_block := 0.0
 var _ride_sit := 0.0              # 0 the gait's own seat .. 1 sat down to fight
+const RIDE_DIP := 0.7              # rad a cut falls steeper for every metre the man stands lower
 var _ride_do := &""               # what he is doing up there ...
 var _ride_was := {}               # ... and the pose he left for it
 var _ride_now := {}
@@ -1744,6 +1747,16 @@ func _ride_key(act: StringName, part: StringName, sp: Dictionary) -> Dictionary:
 		return {}
 	var k := sk.duplicate()
 	k.erase("aim")
+	if saddle.low > 0.01 and act in [&"right", &"left"] and part != &"wind":
+		# He stands lower than her hooves: the rider leans out and down after him, and the blade falls steeper.
+		var r: Dictionary = (sk["r"] as Dictionary).duplicate()
+		var fwd: Vector3 = r["fwd"]
+		var dip := Basis(fwd.cross(Vector3.UP).normalized(), -RIDE_DIP * saddle.low)
+		k["torso"] = (sk["torso"] as Vector3) + Vector3(24.0, 0.0, 18.0 if act == &"right" else -18.0) * saddle.low
+		r["fwd"] = dip * fwd
+		r["up"] = dip * (r["up"] as Vector3)
+		r["fist"] = (r["fist"] as Vector3) + Vector3(0.0, -6.0 * saddle.low, 0.0)
+		k["r"] = r
 	if sk.has("aim"):
 		var aim := saddle.lance_aim if act == &"lance" else saddle.jab_aim()
 		var way := Basis(Vector3.UP, aim.x) * (Basis(Vector3.RIGHT, aim.y) * Vector3.BACK)
@@ -1921,7 +1934,12 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 		kp = _mirror(kp)
 	# The limbs: the clip over everything (its first key fades in from what the body was doing, its last hands over
 	# to the seat or to standing, which the layers beneath already hold).
-	var w := (1.0 if _mclip_waits else smoothstep(0.0, 0.08, _mclip_t)) * (1.0 - smoothstep(length - 0.12, length, _mclip_t))
+	# (Getting off, the first key is the seat he is in: faded in from standing he stood through the saddle for two frames.)
+	var w := (1.0 if _mclip_waits or _mclip == &"dismount" else smoothstep(0.0, 0.08, _mclip_t)) * (1.0 - smoothstep(length - 0.12, length, _mclip_t))
+	var hang := {}
+	if _mclip == &"dismount":
+		for b: StringName in ARMS:
+			hang[b] = p.get(b, Vector3.ZERO)
 	var base_hips := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
 	_blend_into(p, kp, w, false)
 	if _mclip_turn != 0.0:
@@ -1938,15 +1956,50 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 		ax = smoothstep(0.25, 1.0, u)
 		lift = sin(clampf((u - 0.3) / 0.6, 0.0, 1.0) * PI) * 0.12
 	else:
-		ax = smoothstep(0.08, 0.8, u)
-		ay = smoothstep(0.25, 0.95, u)
+		# Down close by her side, where he can hold the saddle; from her, the last step, as his feet touch.
+		ax = 0.62 * smoothstep(0.08, 0.6, u) + 0.38 * smoothstep(0.7, 1.0, u)
+		ay = smoothstep(0.25, 0.88, u)
 		lift = sin(clampf(u / 0.55, 0.0, 1.0) * PI) * 0.1
 	var hip := Vector3(lerpf(_mclip_from.x, base_hips.x, ax), lerpf(_mclip_from.y, base_hips.y, ay), lerpf(_mclip_from.z, base_hips.z, ax))
 	p[&"hips_offset"] = hip + Vector3(0, lift, 0)
 	p[&"hips_abs"] = Vector3.ONE            # metres on this very rig (VoxelRig.set_pose)
+	if _mclip == &"dismount":
+		# He comes down with his chest to her and turns away as he steps off.
+		var toward := (-1.0 if _mclip_from.x < 0.0 else 1.0) * OFF_TURN * smoothstep(0.15, 0.5, u) * (1.0 - smoothstep(0.72, 1.0, u))
+		p[&"hips"] = (p.get(&"hips", Vector3.ZERO) as Vector3) + Vector3(0.0, toward, 0.0)
+		_off_the_pommel(p, hang, u)
 	if _mclip_t >= length:
 		event.emit(&"mount_seated" if _mclip == &"mount" else &"dismount_land", {})
 		_mclip = &""
+
+
+## Getting off, his hands hold what he comes down from: the one next to her the cantle, the other the pommel, until his feet are down;
+## then they hang as they do when he stands. (The clip alone stretched both arms into the air.)
+const POMMEL := Vector3(0.0, 0.10, 0.29)       # from his hips in the saddle (m): the wrist over the horn
+const FLAP := Vector2(0.20, -0.42)             # from the top of the saddle to its flap: out to his side, and down
+const OFF_TURN := 65.0
+const CANTLE := Vector3(0.0, 0.06, -0.20)      # ... and over the seat's hind edge
+
+
+func _off_the_pommel(p: Dictionary, hang: Dictionary, u: float) -> void:
+	var near := -1 if _mclip_from.x < 0.0 else 1
+	var hips := Basis.from_euler((p.get(&"hips", Vector3.ZERO) as Vector3) * (PI / 180.0))
+	var trunk := Basis.from_euler((p.get(&"torso", Vector3.ZERO) as Vector3) * (PI / 180.0))
+	for side: int in [-1, 1]:
+		var sfx := "_r" if side < 0 else "_l"
+		# (In the seat both come from the reins to the pommel; the near one goes back to the cantle as his seat leaves it.)
+		var on_it := POMMEL.lerp(CANTLE, smoothstep(0.15, 0.45, u)) if side == near else POMMEL
+		# As he sinks they slide down the saddle's flap: on the ground the pommel is over his head's height and out of his reach.
+		on_it += Vector3(FLAP.x * -float(near), FLAP.y, 0.0) * smoothstep(0.42, 0.75, u)
+		var wrist := trunk.inverse() * (hips.inverse() * (_mclip_from + on_it - (p[&"hips_offset"] as Vector3)) - torso_at) / (S * arm_m / REACH_ARM_M)
+		var far := wrist.distance_to(Vector3(RigPoseKit.SHOULDER.x * side, RigPoseKit.SHOULDER.y, RigPoseKit.SHOULDER.z))
+		var hold := 1.0 - maxf(smoothstep(10.0, 13.0, far), smoothstep(0.82, 1.0, u))
+		var arm := RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(wrist), out = Vector3(0.3 * side, 1.0, 0.2), pole = Vector3(0.8 * side, -0.5, -0.4)})
+		var takes := smoothstep(0.0, 0.12, u)       # from the reins
+		for b: String in ["upper_arm", "lower_arm", "hand", "shoulder"]:
+			var k := StringName(b + sfx)
+			var on: Vector3 = _lerp_near(p.get(k, Vector3.ZERO), arm[k], takes)
+			p[k] = _lerp_near(hang[k], on, hold)
 
 
 ## Where the whistling hand's wrist goes (voxels, the torso's frame): the fist 7 cm from the lips. (8.6, 4.4 fell short,
