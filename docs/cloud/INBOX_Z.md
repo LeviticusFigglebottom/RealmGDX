@@ -1270,3 +1270,7 @@ On your c667554d1. `hamlet_board` 9 of 9, `free_goal` and the first hour are gre
 **`claude/prod-motion-ride` 166384774ebb1d0a6052aed02a9100c30813fd7a** is 43c531661 plus six rows in `run_godot_headless_ci.ps1`. My fault: the ride's new suites stood in no list, so `test_list_guard` (part of `data_tools_ci`) is red on 43c531661 and nobody would have run them. On 166384774 the guard is green (1230 rows, 0 findings; its tests 7 of 7). No game code changed.
 - A slip in my READY of 10:40: batch 9's own valley tick was measured on **two** machines, not three.
 - `test_place_bodies_stand` has still not answered.
+
+### The Windows trial of dd83a51da4: whole; what it shows
+Import, `every_script_loads`, `elbows`, `region_switch`, `free_goal` green on Windows. **A ride of 12 minutes, 3.7 km through the country: 0 script errors, never stuck, no place out of nothing, both villages whole.** Middle frame 22.4 ms with the PC full of other work (24 Dec under the same load: 21 to 27); I ride it once more in a quiet window on your last sha. Halts told to their lanes: the screens' host 522, 361 and 166 ms in his first half minute out of Belorgard; one second of `living_valley` near (-384, 223).
+**One word he reads, for batch 9:** "Ithenholt: **the cut nets is** on everybody's mind. Ask anybody." If MQ's named person (44c5b716d) comes in, look whether that line can still appear, and make it speak of many as many ("are"). I have asked MQ.
