@@ -1,6 +1,6 @@
 # Result 1225_055343_people-elbows_gt10 (part, 2 to come, by GT10)
 - branch: claude/prod-people-places @ 89209f1f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 05:58 UTC: test_elbows, test_place_folk, test_place_looks, test_said_gestures, test_court_day.** What is not named here is free.
 
@@ -15,6 +15,7 @@
 | test_elbows | 89209f1f | **FAIL** rc=2 | 64 | 3.1 | 0 |
 | test_place_folk | 89209f1f | **FAIL** rc=1 | 123 | 3.2 | 0 |
 | test_place_looks | 89209f1f | pass | 159 | 3.0 | 0 |
+| test_said_gestures | 89209f1f | pass | 42 | 3.0 | 0 |
 
 **test_elbows** @ 89209f1f (rc=2, 64 s)
 ```
