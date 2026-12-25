@@ -49,7 +49,7 @@ func _fossil_bed() -> void:
 			wide = Vector2(rr(8.6, 9.4), rr(8.6, 9.4))
 			wide[posmod(sd / 5, 2)] = rr(10.4, 11.7)
 			fore[far] = rr(3.2, 6.6)
-			step = Vector3(brow.x + rr(-4.5, 4.5), rr(3.0, 4.6), rr(0.5, 1.4))
+			step = Vector3(brow.x + rr(-4.5, 4.5), rr(3.0, 4.6), rr(0.4, 1.9))
 		1:                                              # it comes round on one hand, and the cut runs into the corner
 			high = rr(3.2, 4.8)
 			cx = -s * rr(0.6, 1.3)
@@ -59,6 +59,7 @@ func _fossil_bed() -> void:
 			fore[far] = rr(6.4, 9.8)
 			ends[far] = rr(1.4, 2.2)
 			tent = Vector2(-s * rr(7.2, 8.2), rr(0.4, 1.6))
+			step = Vector3(brow.x + rr(-5.5, 5.5), rr(2.8, 4.4), rr(0.1, 1.5))
 		2:                                              # it stands alone, all else washed away from about it
 			high = rr(4.6, 5.6)
 			cx = s * rr(1.0, 2.6)
