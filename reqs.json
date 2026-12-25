@@ -619,5 +619,9 @@
  "1225_164015_worldgen_gt3": {
   "branch": "claude/prod-worldgen-horse",
   "commit": "bad9e4fc6"
+ },
+ "1225_171451_motion-mount2_gt3": {
+  "branch": "claude/prod-motion-mount",
+  "commit": "3c6699978"
  }
 }

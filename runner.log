@@ -730,3 +730,15 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 16:52:00 1225_163040_weapons-ownground3_gt3 {'name': 'test_place_bodies', 'verdict': 'red', 'rc': -15, 'sec': 488, 'peak': 3.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '16:52'}
 16:59:01 1225_162118_motion-ice1_gt3 {'name': 'test_out_of_the_water', 'verdict': 'red', 'rc': -15, 'sec': 1504, 'peak': 4.7, 'se': 0, 'leak': False, 'beside': 1, 'end': '16:59'}
 17:05:40 1225_164015_worldgen_gt3 {'name': 'test_home_land', 'verdict': 'PASS', 'rc': 0, 'sec': 763, 'peak': 4.9, 'se': 0, 'leak': True, 'beside': 1, 'end': '17:05'}
+17:08:27 1225_164015_worldgen_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 166, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '17:08'}
+17:08:32 1225_164015_worldgen_gt3 {'name': 'test_horse_comes_back', 'verdict': 'red', 'rc': 1, 'sec': 571, 'peak': 3.9, 'se': 0, 'leak': False, 'beside': 1, 'end': '17:08'}
+17:10:05 1225_164015_worldgen_gt3 {'name': 'test_kept_ground', 'verdict': 'PASS', 'rc': 0, 'sec': 265, 'peak': 4.7, 'se': 0, 'leak': True, 'beside': 1, 'end': '17:10'}
+17:13:15 1225_164015_worldgen_gt3 {'name': 'test_kept_ground_newer', 'verdict': 'PASS', 'rc': 0, 'sec': 282, 'peak': 4.8, 'se': 0, 'leak': True, 'beside': 1, 'end': '17:13'}
+17:15:12 1225_164015_worldgen_gt3 {'name': 'test_valley_mounts', 'verdict': 'red', 'rc': 1, 'sec': 306, 'peak': 4.8, 'se': 0, 'leak': True, 'beside': 1, 'end': '17:15'}
+17:15:35 1225_164015_worldgen_gt3 {'name': 'test_home_roads_ridden', 'verdict': 'PASS', 'rc': 0, 'sec': 139, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '17:15'}
+17:16:31 1225_164015_worldgen_gt3 {'name': 'test_horse_ride', 'verdict': 'red', 'rc': 2, 'sec': 55, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '17:16'}
+17:17:59 1225_164015_worldgen_gt3 {'name': 'test_horse_river_country', 'verdict': 'PASS', 'rc': 0, 'sec': 283, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 1, 'end': '17:17'}
+17:18:29 1225_164015_worldgen_gt3 {'name': 'test_horse_river', 'verdict': 'PASS', 'rc': 0, 'sec': 196, 'peak': 4.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '17:18'}
+17:19:27 1225_164015_worldgen_gt3 {'name': 'test_we_water_unit', 'verdict': 'red', 'rc': 1, 'sec': 175, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '17:19'}
+17:19:30 1225_171451_motion-mount2_gt3 {'name': 'test_getting_on', 'verdict': 'red', 'rc': 1, 'sec': 2, 'peak': 0, 'se': 1, 'leak': False, 'beside': 2, 'end': '17:19'}
+17:20:18 1225_171451_motion-mount2_gt3 {'name': 'test_ride_pose', 'verdict': 'PASS', 'rc': 0, 'sec': 47, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '17:20'}
