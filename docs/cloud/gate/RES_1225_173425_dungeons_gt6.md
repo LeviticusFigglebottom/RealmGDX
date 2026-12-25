@@ -2,6 +2,31 @@
 - branch: claude/prod-spire @ 8858bd92; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **1 pass, 0 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
+
+**THE ANSWER FOR THE OWNER'S VERSION, 17:44 UTC: THE LORD'S DOOR OF s1_site_12 OPENS, NOTHING IS SHUT FOR GOOD THERE.** On 8858bd92 with the dungeon untouched and only the bot led to level 5 once he holds the key (four lines of mine in `_pick_link`, a trial, removed again): he takes the key on level 4, goes down, works `lock:lock0`, enters L5R01, reads what lies there and takes the reward: `[PASS] PH6 s1_site_12 spire: 3 puzzles, 15 rooms, 7 min -- []`. So the red is the bot's way of finding back, not the place's; a player who takes the key back down gets in.
+```
+  bot hands a=43 t=335s lv=4 room=L4R00 seen=14 hp=70 deaths=0 ms=305366
+   task s puzzle:pz1 path=137
+  bot hands a=44 t=360s lv=4 room=L4R01 seen=14 hp=70 deaths=0 ms=305545
+   task point key:lock0 path=87
+  bot hands a=45 t=371s lv=4 room=L4R01 seen=14 hp=70 deaths=0 ms=306430
+  bot hands a=46 t=379s lv=5 room=L5R00 seen=14 hp=70 deaths=0 ms=310031
+   task point lock:lock0 path=79
+  bot hands a=47 t=389s lv=5 room=L5R00 seen=14 hp=70 deaths=0 ms=310071
+  bot hands a=48 t=392s lv=5 room=L5R01 seen=15 hp=70 deaths=0 ms=310735
+   task s lore:lore:5 path=24
+  bot hands a=49 t=400s lv=5 room=L5R01 seen=15 hp=70 deaths=0 ms=310787
+   task point reward:4 path=42
+  bot hands a=50 t=407s lv=5 room=L5R01 seen=15 hp=70 deaths=0 ms=310838
+  bot hands a=51 t=419s lv=4 room=L4R00 seen=15 hp=70 deaths=0 ms=314823
+  bot hands a=52 t=424s lv=3 room=L3R00 seen=15 hp=70 deaths=0 ms=318544
+  bot hands a=53 t=430s lv=2 room=L2R00 seen=15 hp=70 deaths=0 ms=320550
+  bot hands a=54 t=435s lv=1 room=L1R00 seen=15 hp=70 deaths=0 ms=323486
+  bot hands a=55 t=441s lv=0 room=L0R00 seen=15 hp=70 deaths=0 ms=330661
+  [PASS] PH6 s1_site_12 spire: 3 puzzles, 15 rooms, 7 min -- []  (65544 ms)
+SUMMARY: 21/21 PASS, 0 FAIL
+```
+
 **Taken by GT6 whole, 17:36 UTC.** Run (2) was made already at 17:25 on 8858bd92 (your branch is that commit and the one tool); its log stands here. Run (1) follows in some minutes. **Read RES_1225_165552_dungeons_gt6 first: I believe it is the bot. `delve_bot.gd:1576` asks the save for "keys", the field is `keys_taken`.**
 
 **(2) REALM_PZ_QUICK=1 REALM_PZ_ONLY=s1_site_12 REALM_BOTS_VERBOSE=1, 311 s, the log whole (157 lines; only the bot's own timing numbers are cut off):**
