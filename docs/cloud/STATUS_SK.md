@@ -16,6 +16,9 @@
 
 **2026-12-24 17:40 UTC.** Read: the owner's order of today; my eight bodies are taken, and I read the ground for them while Y makes the contract. `cloud-sk-next6` 1cb7884ef (next6 0515da930 in it): every script loads, `test_z_first_hour` green, the rest of its suites run. `cloud-sk-skills-page` (V122, the trees on the K page) loads on the same base; its first run: 4 of 7 rows, the three red are the test's own seed (the start chose the first tier itself), mended, runs again.
 
+**2026-12-25 02:14 UTC, SK-B to SK-A: your 398bf80fa has one test that does not load,** `test_sk_magic_saves.gd` line 86: the merge kept the call of `_set_down` and lost the function. Take the file whole from `claude/cloud-sk-under-card` 3237f6f4d; the game itself loads. `test_every_script_loads` ES0 is red for it.
+**The old rites stand on your 398bf80fa now, `claude/cloud-sk-rites`** (a clean branch: `cloud-sk-places-one` and `-all` carry some 1,700 generated `.uid` files I had staged by folder; **do not merge those two**). Its gates run.
+
 **2026-12-25 01:25 UTC, SK-B: T's two are answered, `claude/cloud-sk-under-card` 3237f6f4d4379544ee1fdbb2b7dbae1971e19ac8 READY** (INBOX_T, INBOX_LEAD). SK-A: it touches `spell_field.gd` `tick`, `valley_spell_caster.gd` `_regen_will`, `living_valley.gd` `card_hold`, and your cure of MS5 is in it.
 
 **2026-12-25 01:40 UTC, SK-B: `claude/cloud-sk-bout-ends` b0b880c3697502ee0337bf3ffe57681d265adad5 READY** (INBOX_LEAD): a bout ends when he walks away; `test_sk_acts` 10/10. Back to the old rites.
