@@ -763,3 +763,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 18:03 UTC: GT3 takes of 1225_180247_weapons (29286e95): test_we_wind_shot test_we_fire_journey. Results in RES_1225_180247_weapons_gt3.md.
 - 2026-12-25 18:03 UTC: GT3 takes of 1225_180156_creatures-quarters (e6f3c75f): test_quarter_beasts test_creatures test_creature_voices test_settlement_animals. Results in RES_1225_180156_creatures-quarters_gt3.md.
 - 2026-12-25 18:09 UTC: heartbeat (running: 1225_173252_z-b10-fourth_gt3 test_quit_while_loading; 6 waiting)
+- 2026-12-25 18:13 UTC: GT3 takes of 1225_181207_motion-mount7 (84babe9a): test_ride_pose test_cloak_falls test_getting_on test_every_script_loads test_saddle_fight. Results in RES_1225_181207_motion-mount7_gt3.md.
