@@ -34,7 +34,6 @@ SUMMARY: 7/7 PASS, 0 FAIL
 SUMMARY: 25/25 PASS, 0 FAIL
 ```
 
-**Taken by GT8, 02:22 UTC, on claude/pc-country-on 5ab585d8: test_foes_come, test_door_in_a_fight, test_valley_site_dungeon_mount, test_s_site_dungeon_reach, test_db_posts_e2e, test_delve_e2e.** The other nine of part 2 are free.
+**Taken by GT8, 02:22 UTC, on claude/pc-country-on 5ab585d8: test_foes_come, test_door_in_a_fight, test_valley_site_dungeon_mount, test_s_site_dungeon_reach, test_db_posts_e2e, test_delve_e2e.** The others are named in the files of GT5, GT6, GT7, GT9 and GT10.
 
-**And taken by GT8, 02:38 UTC: .**
 
