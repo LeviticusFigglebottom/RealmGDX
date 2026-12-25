@@ -1,7 +1,5 @@
-# Result 1225_041217_creatures_gt3 (part, 1 to come, 04:34 UTC, by GT3)
+# Result 1225_041217_creatures_gt3 (final, 04:37 UTC, by GT3)
 - branch: claude/prod-creatures-bodies @ f36351e50; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: probe_fossil.run2.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_place_bodies (lane=cr): 83 of 84; it compiles again and dragon_skeleton is whole.** Left is the row known from 6bb04a5d: PB13 bone_pit, "twenty seeds are twenty places": 4 of 190 pairs are one plan (most alike 0.91, on average 0.33).
 
@@ -9,10 +7,11 @@ test_beast_places, test_beast_lairs and test_place_bodies_walk (lane=cr): green.
 
 **test_place_bodies_stand, seven kinds, country on: 52 of 54, the two reds GT6 has on 6bb04a5d, to the metre.** fossil_bed: he stops 8.2 m short of "Pay your respects" and 10.2 m short of "Dig for grave goods"; "Read the stones" he reaches. What stops him is being measured (row probe_fossil).
 
-3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_place_bodies_stand
+4 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: probe_fossil.run2, test_place_bodies_stand
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| probe_fossil.run2 | PASS | 199 | 4.3 | 1 |
 | test_beast_lairs | PASS | 45 | 3.0 | 2 |
 | test_beast_places | PASS | 66 | 2.8 | 2 |
 | test_place_bodies_lane_cr | **red** | 119 | 2.9 | 2 |
