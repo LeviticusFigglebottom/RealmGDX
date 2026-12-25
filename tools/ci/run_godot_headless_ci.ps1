@@ -878,6 +878,9 @@ $godotSuites = @(
     # Cloud U trade: carters bring what one place makes to the one that lacks it; what is told of a price is on its board (TRADE_ROADS.md).
     @{ Name = "test_trade_runs"; Script = "res://tests/roadlife/test_trade_runs.gd" },
     @{ Name = "test_trade_met"; Script = "res://tests/roadlife/test_trade_met.gd" },
+    # Cloud U: the seat of the realm and the nearest city, pure over ten worlds, and as told by a board, a post, travellers and a keeper; planted faults (about 4 min).
+    @{ Name = "test_seat_ways"; Script = "res://tests/roadlife/test_seat_ways.gd" },
+    @{ Name = "test_seat_told"; Script = "res://tests/roadlife/test_seat_told.gd" },
     @{ Name = "test_missing_woman"; Script = "res://tests/people/test_missing_woman.gd" },
     @{ Name = "test_country_parties"; Script = "res://tests/roadlife/test_country_parties.gd" },
     @{ Name = "test_war_places"; Script = "res://tests/war/test_war_places.gd" },

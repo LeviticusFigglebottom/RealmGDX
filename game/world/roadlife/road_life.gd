@@ -85,12 +85,16 @@ var _errands: Dictionary = {}        # WorldErrands' id -> its record on each ro
 var _hear_t := 0.0
 var _errand_seed := 0
 var _errand_days: Dictionary = {}    # what WorldErrands.under_way keeps of the days
+<<<<<<< HEAD
 var _lv: WeakRef = null              # the living valley the Chronicle was read for last
 var _trade_pairs: Array = []         # cloud U trade: TradeRuns.pairs of this country (who brings what to whom)
 var _trades: Dictionary = {}         # TradeRuns' id -> its record on each road of its way
 var _trade_kept: Dictionary = {}     # what TradeRuns.on_the_road keeps of the legs under way
 var _trade_said: Array = [-1, []]    # [the hour it was read in, trade_rows]
 var _places_by_name: Dictionary = {} # a town of this country by its name -> its settlement record
+=======
+var _way_told: Dictionary = {}       # sid -> how many he had asked the way before this one (SeatWays)
+>>>>>>> claude/cloud-u-seat
 var _world_names: Dictionary = {}    # WildWorldRead's words: realm, enemy, place, home
 
 
@@ -1340,7 +1344,8 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 				return {"ok": false, "error": "they will not talk to you"}
 			out["text"] = _news(lv, p, v)
 		"way":
-			out["text"] = fill(String(td.get("reply_way", "")), v)
+			var nth := int(_way_told.get_or_add(String(p["sid"]), _way_told.size()))      # who he asks next says it otherwise
+			out["text"] = SeatWays.way_line(fill(String(td.get("reply_way", "")), v), lv, p.get("pos", Vector3.ZERO), nth)
 		"sky":                                               # cloud WE: what truly comes, and over the land ahead
 			if harmed:
 				return {"ok": false, "error": "they will not talk to you"}
@@ -1446,7 +1451,7 @@ func vars_of(p: Dictionary) -> Dictionary:
 		var on_road := float(p.get("s", 0.0)) if float(p.get("heading", 1.0)) > 0.0 else float(r.get("len", 0.0)) - float(p.get("s", 0.0))
 		left = maxf(0.0, float((p["ends_m"] as Array)[1]) - float((p["ends_m"] as Array)[0]) - on_road)
 	var dw: Dictionary = td.get("distance_words", {}) as Dictionary
-	var dist := String(dw.get("near", "")) if left < 500.0 else fill(String(dw.get("far", "")), {"km": "%.1f" % (left / 1000.0)})
+	var dist := String(dw.get("near", "")) if left < 500.0 else String(dw.get("far", "")).replace("{km}", "%.1f" % (left / 1000.0))      # in the middle of a sentence: no capital
 	var greet := _greet_line(p)
 	var out := {"name": String(names[0]) if not names.is_empty() else "", "kind": kw, "kind_cap": kw.capitalize() if kw != "" else "",
 		"from": String(p.get("from", "")), "to": String(p.get("to", "")), "road": String(rn.get(String(p.get("road", "")), r.get("words", r.get("inner_words", "")))),
