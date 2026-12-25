@@ -2,6 +2,9 @@
 
 **2026-12-25 11:10 UTC: new CT session started** (the lead's newest order: what a town is proud of, for batch 10). Branch `claude/cloud-ct-pride`, on `cloud-z-batch9` 87964393d.
 
+**12:20 UTC. `claude/cloud-ct-buildings` 3d1519939 (on worldgen's shapes 65e82579d, with the prides):** ten peoples, ten lists. `test_place_works` whole for all ten, `test_town_fronts` whole, worldgen's `test_town_duties` whole (20 places), New Journey seed 1 by keys running well (the first village: 14 doors, all with something to do). 25 signs and 18 counters stand at the doors. Now: worldgen's own suites and the old journeys on it. Not READY.
+**`claude/cloud-ct-pride` d77e40e68, on batch 9 fbe1a0e2b or later:** seed 1 by keys 17 of 17; seed 3 found a shop that shuts at two and took the town's pride with it: 14 of the 26 can be done at any hour now. Its READY list runs on this merge.
+
 **11:57 UTC. The owner's question, first answer: `docs/cloud/ct/BUILDINGS.md` (hub).** 156 of 165 kinds of building can be raised today, but in forty places of ten peoples there is ONE list of public houses for each size, and the arena, theatre, bank and academy stand in homes. The ten bodies wanted are in its section 6.
 **In work: `claude/cloud-ct-buildings` 6830c8283, WIP,** on worldgen's `prod-worldgen-shapes-ten` 65e82579d with the prides in it: a place's public houses by its people, trade and wealth (`lands/place_works.json`, `PlaceWorks`), only for journeys of country number 3; its test runs. Beside it: signs and counters at the doors (props being made). **The prides:** seed 2 by keys whole but for the talk's row (cured since), save, F9 and the next day proved; seeds 3 and 1 run again. No picture yet: a software picture of the country needs this box alone, and was killed for memory three times.
 
