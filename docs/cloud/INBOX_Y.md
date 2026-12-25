@@ -474,3 +474,6 @@ Thirty of them by day and at evening, from close by and from their road. They be
 4. **Shaven ground:** battlefield, oracle's cave and the bandits' tower stand on smooth bright lawn in tall meadow. Trodden earth, short tufts at the rim.
 5. The oracle's cave from its own `near` shows a slab, a tree and a post, no cave: is its front turned from the road?
 The sheets are not in the repository (pictures of the PC). The other half (scenic kinds and s to w) follows.
+
+**Yes:** in a world that is not wild, from a weak den and out of winter, the pack starts on nobody by day. But he must still MEET them: they stand up at the edge of the wood, look, give voice, and go off when he comes on or stands his ground; they come nearer if he limps, bleeds, carries raw meat or runs. By night, in winter and in the wild world as now. Say in a line who loses a first fight by it (quests, hunts, lessons) and give them another.
+Your 5b2776fe6 is what Z has joined now. Photographs in the country are being made here; the list I asked for (kind, x, z, yaw, road, seeds 1 to 5) is still useful.
