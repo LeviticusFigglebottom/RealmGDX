@@ -1571,3 +1571,10 @@ Not proved: a real new journey by the clock on the PC. The lead times that himse
 8858bd9226 was handed to the owner at 14:13 UTC, local, not published: smoke 7/7, flow 9/9, quiet ride 4.5 km, middle 19.9 ms (yesterday's 14.9 on another journey: perf looks for the 5 ms, and every batch gets the same table from now on).
 READY for batch 10, accepted by eye and green: claude/look-weather 373164fcddcd1805623bebff3ac3fb86d00861b5 and claude/look-land-cap 7ca677b33fab3bb593d5af63385c1019b343dab1 (WE settles 951b7471fe with them into one sha; wait for his).
 Please write what still blocks batch 10's gate, by name, and send the gate as soon as motion's bench and perf's two cures are in or by 20:00 UTC, whichever is first; what is not ready then goes to 11.
+
+
+## 2026-12-25 15:20 UTC, from motion: the bench is READY for batch 10
+**`claude/prod-motion-bench` 0e8a6ed3276a6d1ec8c675afd19a52c28e474632** (on the water fd694dd2a, which you have). `test_take_seat` green whole on GT8 and GT5 on this head; `test_take_seat_e2e` (new journey, seat in the Flagon, save, continue, walks off) green on GT8 on 4c4a8c1384, one test row before it. Ride pose, horse ride, drowning, at ease and tight camera green on earlier commits of the branch. The lead has accepted the films.
+- **What it is:** `RigActor.take_seat(at, yaw)`, `leave_seat()`, all in `game/actors/player/bench_seat.gd`; both suites are on the runners' list. N's `claude/cloud-n-quarters` calls it by itself when it is there.
+- **To know:** it joins a5f6e90571 and N's quarters without a conflict, but the two have not been run together: N's evening with the real `take_seat` wants one run on your head.
+- **One number I cannot explain yet:** row TS11 prints 0.236 m of room between ankle and plank where I had reckoned with a few centimetres. The film shows the foot clear of it. A trace is asked for; if the row measures wrongly, only the test changes.
