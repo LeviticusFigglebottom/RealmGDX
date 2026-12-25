@@ -342,6 +342,7 @@ func _show(resp: Dictionary, opening: bool) -> Dictionary:
 	if opening:
 		_own_tic(out)
 	out = _decorate(out, opening)
+	out = ValleyErrands.talk_decorate(self, out, opening)      # the word an errand of a mod's carries to them
 	out = SiteAfterLive.talk_decorate(self, out, opening)   # cloud DB life after: the town's news of a changed site
 	last_response = out
 	history.append(out)
@@ -381,7 +382,7 @@ func _own_tic(resp: Dictionary) -> void:
 		var rig := _speaker_rig(npc)
 		var own := ""
 		for i in 8:                      # one whose gesture this body can do now, sitting or with a hoe in the hand
-			own = svc.get(&"grammar").call(&"realise", "quirk.tic", c, seed + i * 7919, {"transforms": false, "conditioned_only": true})
+			own = svc.get(&"grammar").call(&"realise", "quirk.tic", c, seed + i * 7919, {"transforms": false, "conditioned_only": true, "memory": svc.call(&"memory", pid)})
 			if SaidGestures.can(rig, own):
 				break
 		if not SaidGestures.can(rig, own):       # what he says of it himself

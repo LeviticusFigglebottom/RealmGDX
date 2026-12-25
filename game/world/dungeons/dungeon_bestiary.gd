@@ -1142,6 +1142,50 @@ func is_player_in_combat(slot: int = 0) -> bool:
 	return false
 
 
+## Cloud X (V85): the hero who fell here has been carried off: whoever lives goes back to its post and knows nothing of
+## `slot` any more. One he had struck used to hunt him for good (`hurt_by_slot`), at any distance: he came down the stair
+## again into the same bodies that had felled him. The dead, the opened chests and every wound stay. Returns how many.
+func stand_down(slot: int) -> int:
+	var n := 0
+	for rec: Dictionary in occupants:
+		var ai: MonsterAI = rec.ai
+		ai.debuffs_by_slot.erase(slot)            # his venom is slept out
+		if not bool(rec.alive):
+			continue
+		if _on_another(rec, slot):
+			continue                              # it fights another player, who still stands
+		n += 1 if bool(rec.awake) or int(rec.hurt_by_slot) == slot else 0
+		rec.awake = false
+		rec.hurt_by_slot = -1
+		rec["called_slot"] = -1
+		rec["rouse_t"] = -1.0
+		rec.seen_t = -1.0
+		rec["lost_t"] = -1.0
+		rec["hunt"] = {}
+		rec["astray"] = false
+		rec.erase("last_hero")
+		rec.special = ""
+		rec.special_slot = -1
+		rec.hold_t = 0.0
+		rec.reel_t = 0.0
+		rec.reel_kind = ""
+		rec.attack_t = -1.0
+		rec.cell = Vector3(rec.home)
+		var off := Vector3((arenas[String(rec.arena)] as Dictionary).origin as Vector3i) if String(rec.arena) != "" and arenas.has(String(rec.arena)) else Vector3.ZERO
+		ai.cell_pos = Vector3(rec.home) - off
+		ai.actors_by_slot.clear()
+		ai.aggro_by_slot.clear()
+		ai.target_slot = -1
+		ai.state = &"idle"
+	_dropped.clear()
+	return n
+
+
+## `rec` has its eyes on a player other than `slot`.
+static func _on_another(rec: Dictionary, slot: int) -> bool:
+	return bool(rec.awake) and (rec.ai as MonsterAI).target_slot >= 0 and (rec.ai as MonsterAI).target_slot != slot
+
+
 func alive_count() -> int:
 	var n := 0
 	for rec: Dictionary in occupants:
@@ -1826,6 +1870,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		knock = 0.9, guard_break = guard_break, poise = 12.0 * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
 		riposte = false, clip_t = 0.0, counter = counter > 1.0, foe_id = String(rec.id),
 		attack_id = "%s_strike" % String(rec.species), attacker_name = String(rec.display_name),
+		victor_kind = DefeatRules.victor_of((rec.ai as MonsterAI).species_data),
 	}
 	var side := StringName(String(rec.get("side", "")))
 	if side != &"":
@@ -3335,7 +3380,7 @@ func _sync_crowds(dt: float) -> void:
 			phase = clampf((float(rec.rouse_t) - ROUSE_TURN_S) / (ROUSE_S - ROUSE_TURN_S), 0.0, 1.0)
 		elif metres > 0.0015:
 			clip = "run" if kit and float(rec.gait_mps) > RUN_MPS and crowd.has_clip("run") else "walk"
-		elif kit and not bool(rec.awake) and float(rec.get("rouse_t", -1.0)) < ROUSE_TURN_S:
+		elif (kit or bool(rec.get("own_day", false))) and not bool(rec.awake) and float(rec.get("rouse_t", -1.0)) < ROUSE_TURN_S:
 			clip = String(rec.get("doing", "rest" if posmod(int(rec.uid), 3) != 1 else "feed"))
 		# A blow from a side (OccupantBody.side_of): wound up with the body turned and tipped to that side, square to him as it
 		# lands, and carried on past him.

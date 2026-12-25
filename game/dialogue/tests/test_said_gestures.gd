@@ -6,6 +6,7 @@ extends SceneTree
 ##   SG4 a body: the flask is in the hand and comes to the mouth, and is gone when the panel closes
 ##   SG5 a hand that holds a hoe, and a body that sits, does nothing of it: the words lose the gesture, or another line comes
 ##   SG7 no habit lifts an arm sideways above the shoulder, where the sculpted arm comes off it
+##   SG8 a gesture is never a caption, nor does the mouth say it
 ##   SG6 who stops standing there (walks off) puts the thing away by himself; a "still" line stops his own habits
 ## godot --headless --path game --script res://dialogue/tests/test_said_gestures.gd
 
@@ -26,7 +27,8 @@ func _ok(what: String, good: bool, more := "") -> void:
 func _find(v: Variant, where: String, into: Dictionary) -> void:
 	if v is Dictionary:
 		for k: Variant in v:
-			if not str(k) in ["doc", "_doc", "note"]:
+			# (chroniclers.json: a row with an "re" has patterns in "re" and "truth", which nobody says)
+			if not str(k) in ["doc", "_doc", "note"] and not ((v as Dictionary).has("re") and str(k) in ["re", "truth"]):
 				_find(v[k], where, into)
 	elif v is Array:
 		for x: Variant in v:
@@ -201,6 +203,12 @@ func _run() -> void:
 		IdleManners.apply(q, look, i * 0.5, true, true, rig)
 		moved = moved or not (q.get(&"upper_arm_r", Vector3.ZERO) as Vector3).is_zero_approx()
 	_ok("SG6 and without a line his own habits come", moved)
+	var gate := AmbientBarkGate.new(1)
+	var mute := gate.say("Marta", "*hums a little tune*")
+	var half := gate.say("Marta", "*sniffs* Soup's on.")
+	_ok("SG8 the caption strip has his words and never what he does", not mute and half and String(gate.last_record["text"]) == "Soup's on." and BarkLabel.spoken("*sniffs* Soup. *sniffs*") == "Soup.", str(gate.last_record))
+	rig.say([["*hums a little tune*", "rest"]])
+	_ok("SG8 the mouth does not say what he does", rig._talk_ms <= Time.get_ticks_msec(), "%d ms of talk" % (rig._talk_ms - Time.get_ticks_msec()))
 	rig.queue_free()
 	await process_frame
 	print("said_gestures: %d failed" % _bad)

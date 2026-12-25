@@ -56,7 +56,9 @@ func step(i: int, dt: float, place: Vector2, pace: Vector2, yaw: float, most: fl
 	if pace == Vector2.ZERO and to.length() < 0.03 and v.length() < 0.12:
 		v = Vector2.ZERO
 	vel[i] = v
-	at[i] += v * dt
+	at[i] = HandBars.slide(at[i], at[i] + v * dt, dt, ways[i].hands, ways[i]._over)      # lane DG: never into a wall
+	if HandBars.about(at[i]):
+		HandBars.knock(at[i], v.normalized())
 	travelled[i] = v.length() * dt
 	face[i] = PathWalk.turn(face[i], atan2(v.x, v.y) if v.length() > 0.25 else yaw, dt, turn)
 

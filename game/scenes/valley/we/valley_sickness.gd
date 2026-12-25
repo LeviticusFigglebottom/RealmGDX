@@ -428,7 +428,7 @@ class Adapter extends RefCounted:
 	var load_seq := 0
 
 	func save_chunk_tag() -> String:
-		return "TRVL"
+		return "TRVL"      # l10n: ok (the name of a save's chunk)
 
 	func save_chunk_scope() -> String:
 		return "mixed"

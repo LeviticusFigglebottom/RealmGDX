@@ -11,6 +11,7 @@ extends CanvasLayer
 ##
 ## Per launcher (no singleton). No RNG: the tip is picked by a counter.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const UiArtT := preload("res://ui/kit/ui_art.gd")
 const LAYER := 120
 const FADE_IN_S := 0.18
@@ -31,14 +32,14 @@ const HEADLINE_FADE_MS := 350.0
 const HEADLINES_MAX := 5
 
 const TIPS: Array[String] = [
-	"The Flagon's door is always open: walk in, or stand at it and press [@interact].",
-	"[@open_travel] opens the waypost's carriage routes; the signpost itself stands where the highroad leaves the square.",
-	"The valley keeps its own hours. What you leave at dusk may be different by morning.",
-	"People remember who helped them, and who did not.",
-	"A rest at the tavern passes the night; the valley's clock moves on with you.",
-	"Roads are safer than woods, and woods are richer than roads.",
-	"The notice board in the square carries the realm's small troubles. Some of them pay.",
-	"[@pause] opens the menu and its settings; [@toggle_help] shows the keys for the place you are in.",
+	"loading.the_flagons_door_is_always_open",
+	"loading.opens_the_wayposts_carriage",
+	"loading.the_valley_keeps_its_own_hours",
+	"loading.people_remember_who_helped_them",
+	"loading.a_rest_at_the_tavern_passes_the",
+	"loading.roads_are_safer_than_woods_and",
+	"loading.the_notice_board_in_the_square",
+	"loading.opens_the_menu_and_its_settings",
 ]
 
 var _root: Control
@@ -225,7 +226,7 @@ func set_text_scale(v: float) -> void:
 ## The tips under the place's name: the theme's own (`card.tips`, "|" between them), else the game's.
 static func tips() -> PackedStringArray:
 	var own := ThemeData.word("card.tips", "")
-	return own.split("|") if own != "" else PackedStringArray(TIPS)
+	return own.split("|") if own != "" else PackedStringArray(ScreenWords.said(TIPS))
 
 
 func next_tip() -> String:
@@ -247,6 +248,8 @@ func raise(title: String, line: String = "", place: String = "", progress: float
 	set_progress(progress)
 	raised += 1
 	longest_still_ms = 0
+	if not _up:
+		_held_before = InputMap.get_actions().filter(func(a: StringName) -> bool: return Input.is_action_pressed(a))
 	_up = true
 	_shown_at_ms = Time.get_ticks_msec()
 	visible = true
@@ -497,10 +500,14 @@ func _finish_lower() -> void:
 		visible = false
 
 
-## Actions held only because their press arrived during the load are let go (no walking off, no menu toggle).
+## Actions held only because their press arrived during the load are let go (no walking off, no menu toggle). What he
+## held before the card and holds still stays pressed: a rider who keeps his key down rides on when it goes.
+var _held_before: Array = []
+
+
 func _release_held_actions() -> void:
 	for a: StringName in InputMap.get_actions():
-		if String(a).begins_with("ui_"):
+		if String(a).begins_with("ui_") or a in _held_before:
 			continue
 		if Input.is_action_pressed(a):
 			Input.action_release(a)

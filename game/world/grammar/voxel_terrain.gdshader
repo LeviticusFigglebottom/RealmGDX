@@ -176,6 +176,21 @@ float worn(vec2 xz, int own, float px) {
 	return sum;
 }
 
+// How near a way, a yard or a doorstep is, 0..1 (1 = under foot): two rings of looks at the covers, 0.9 and 2.1 m out.
+float by_a_way(vec2 xz, float px) {
+	if (px > 0.5) {
+		return 0.0;
+	}
+	float sum = 0.0;
+	for (int k = 0; k < 12; k++) {
+		float a = float(k) * 0.5236;
+		int m = cover_at(xz + vec2(cos(a), sin(a)) * ((k & 1) == 0 ? 2.1 : 0.9));
+		int c = m / 4;
+		sum += m >= 0 && ((c >= M_DIRT && c <= M_GRAVEL) || c == M_YARD || c == M_COBBLE_Z || c == M_KERB) ? 1.0 : 0.0;
+	}
+	return min(sum / 6.0, 1.0);
+}
+
 int frayed(vec2 xz, int mat, int state, float px) {
 	vec2 q = floor(xz * 8.0 + 0.002) / 8.0;
 	vec2 far_j = vec2(vnoise(q * 0.8 + 3.0), vnoise(q * 0.8 + vec2(41.0, -17.0))) - 0.5;
@@ -203,6 +218,21 @@ vec2 ripples(vec2 p, float len) {
 // The lie of fallen snow at p, 0..1: soft humps a stride across, smaller ones on them.
 float snow_lie(vec2 p) {
 	return vnoise(p * 0.55 + 13.0) * 0.58 + vnoise(p * 1.7 - 21.0) * 0.28 + vnoise(p * 5.3 + 7.0) * 0.14;
+}
+
+// How a crag's blocks turn the light at p: masses as broad as a house, and on them blocks where a pixel is small enough. In whole
+// blocks of two or three pixels and more, so that an edge is an edge; smooth, it lay on the mountain like a smear.
+vec3 crag_turn(vec3 p, float px) {
+	float b = exp2(ceil(log2(max(px * 2.5, 0.5))));
+	p = (floor(p / b + 0.002) + 0.5) * b;
+	vec3 q = p * vec3(0.043, 0.071, 0.043);
+	vec3 turn = vec3(vnoise3(q), vnoise3(q + 31.7), vnoise3(q - 17.3)) - 0.5;
+	float close = 1.0 - smoothstep(1.5, 5.0, px);
+	if (close > 0.0) {
+		q = p * vec3(0.15, 0.31, 0.15);
+		turn += (vec3(vnoise3(q - 7.1), vnoise3(q + 11.9), vnoise3(q + 53.3)) - 0.5) * 0.7 * close;
+	}
+	return turn;
 }
 
 // Fallen needles at p, each a finger long and lying as it fell: over 0 a pale one, under 0 a dark one.
@@ -268,6 +298,7 @@ int far_cover(vec3 p, float slope, vec4 f, float hol, float wet, float px) {
 	if (slope > 1.0 + e * 0.8 || bare > 0.62) {
 		float warp = (vnoise(p.xz * 0.07 + vec2(4.0, -6.0)) - 0.5) * 5.0;
 		float ledge = mix(0.5, vnoise(vec2(p.y * 0.85 + warp, 7.5)), mid) * 0.6 + vnoise(p.xz * 0.31) * 0.4;
+		ledge += (vnoise3(p * vec3(0.047, 0.083, 0.047) + 9.0) - 0.5) * 0.55;      // turf holds on some ledges and not on others: on every one it drew a contour map
 		float hold = 0.50 + 0.28 * smoothstep(0.9, 1.9, slope) + f.z * 0.12;
 		m = ledge < hold ? M_ROCK : (ledge < hold + 0.05 ? M_SCREE : 0);
 	} else if (bare > 0.52) {
@@ -741,9 +772,13 @@ void fragment() {
 			}
 			alb = bare_skin(alb, world_pos, v, mat, px, fade, white, skin, clay, plate, lean);
 			damp *= 1.0 - white * (1.0 - frost);         // under snow an unfrozen hollow is covered: no black pool stands open in a white field
-			if (damp > 0.02) {          // a pool's edge is the hollow's own, never the square of a cover's cell
-				// Standing water between the hummocks: black, its rim soaked, the sky in it.
-				float low = vnoise(world_pos.xz * 0.21 + 80.0) * 0.55 + vnoise(world_pos.xz * 0.83 + 14.0) * 0.45 + 0.05 - 1.6 * max(steep - 0.10, 0.0);
+			if (damp > 0.02 && (mat < 4 || mat == M_SAND || mat == M_MOSS)) {          // a pool's edge is the hollow's own, never the square of a cover's cell; no way and no yard holds one
+				// Standing water in the low of the ground: black, its rim soaked, the sky in it. Few and broad, a room's to a barn's
+				// breadth, and the more of them the wetter the land (a twenty-fifth of a taiga's level ground, a quarter of a
+				// fen's): small ones at one share everywhere lay over every meadow like a net.
+				float low = vnoise(world_pos.xz * 0.075 + 80.0) * 0.70 + vnoise(world_pos.xz * 0.27 + 14.0) * 0.24 + vnoise(world_pos.xz * 0.83 + 3.0) * 0.06 - 1.6 * max(steep - 0.10, 0.0);
+				low -= mix(0.18, 0.0, smoothstep(0.30, 0.95, damp));
+				low -= low > 0.48 ? 0.5 * by_a_way(world_pos.xz, px) : 0.0;
 				low += (vnoise(world_pos.xz * 4.7 + 2.0) - 0.5) * 0.05 * (1.0 - smoothstep(0.1, 0.4, px));      // its rim runs in and out between the tufts
 				float soak = smoothstep(0.50, 0.60, low) * damp;
 				float pool = smoothstep(0.60, 0.605 + clamp(0.1 * px, 0.0, 0.05), low) * step(0.3, damp);
@@ -818,6 +853,16 @@ void fragment() {
 			rough = mix(rough, 0.48, water);
 			spec = mix(spec, 0.32, water);
 		}
+	}
+	if (far_ground && steep > 0.6) {
+		// A far cliff is a smooth sheet a few corners wide: lit so, it hung there like a curtain. Crags as broad as a house, and on them
+		// blocks where a pixel is small enough, turn its light; and every bed that juts shades the one under it.
+		float crag = smoothstep(0.6, 1.3, steep);
+		vec3 turn = crag_turn(world_pos, px);
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(turn * vec3(1.0, 0.7, 1.0), 0.0)).xyz * 1.2 * crag);
+		float bed = world_pos.y * 0.17 + (vnoise(world_pos.xz * 0.031 + 5.0) - 0.5) * 3.0 + turn.x * 0.5;
+		float foot = smoothstep(0.62, 0.95, 1.0 - fract(bed)) * (1.0 - smoothstep(2.0, 6.0, px));
+		alb *= 1.0 - 0.30 * crag * foot * smoothstep(0.35, 0.75, vnoise(vec2(floor(bed) * 7.3, (world_pos.x + world_pos.z) * 0.04)));
 	}
 	// Between two pieces of near ground a pixel falls through now and then. Under a wood's dark floor what lies below is dark, not
 	// a white row of dots; under snow or chalk it has the ground's own tone, where a dark one drew dotted lines.

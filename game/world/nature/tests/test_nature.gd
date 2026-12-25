@@ -22,6 +22,10 @@ const Pieces := preload("res://world/nature/nature_pieces.gd")
 const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 
+## What may stand on a road's verge (never on its bed): GroundCarpet sows the verge as its land has it, and in a land of long grass that is
+## the tall tuft and the shaft in it (25 Dec: 182 of them, all on the verge).
+const VERGE_KINDS: Array[String] = ["grass", "tall", "shaft"]
+
 var fails := 0
 
 
@@ -306,6 +310,7 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 	var cp := GroundCarpet.new()
 	cp.setup(vw.overworld, rg, rg.seed_val, String(vw.biome_id), 1.0)
 	var bad_road := 0
+	var on_road := {}
 	var bad_air := 0
 	var bad_keep := 0
 	var n := 0
@@ -330,15 +335,17 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 						n += 1
 						var x := b[o + 3]
 						var z := b[o + 11]
-						if f.road_edge_at(x, z) < 0.24 and not (kind.begins_with("grass") and f.mat_at(x, z) == VoxelTerrainField.Mat.VERGE):
+						if f.road_edge_at(x, z) < 0.24 and not (VERGE_KINDS.any(func(vk: String) -> bool: return kind.begins_with(vk)) and f.mat_at(x, z) == VoxelTerrainField.Mat.VERGE):
 							bad_road += 1
+							var bk := "%s on mat %d" % [kind, f.mat_at(x, z)]
+							on_road[bk] = int(on_road.get(bk, 0)) + 1
 						# (A foot on a cell's very edge may read as the next cell's once stored in 32 bits: a few in ten thousand.)
 						if absf(b[o + 7] + 0.012 - f.surface_at(x, z)) > 0.30:
 							bad_air += 1
 						for rc: Rect2 in ko[0]:
 							if rc.has_point(Vector2(x, z)):
 								bad_keep += 1
-	_ok(n > 5000 and bad_road == 0 and bad_air * 5000 < n and bad_keep == 0, "N5 %d plants on the block: %d on a road, %d off the ground, %d in a keep-out" % [n, bad_road, bad_air, bad_keep])
+	_ok(n > 5000 and bad_road == 0 and bad_air * 5000 < n and bad_keep == 0, "N5 %d plants on the block: %d on a road %s, %d off the ground, %d in a keep-out" % [n, bad_road, on_road, bad_air, bad_keep])
 	print("     by kind: ", by)
 	print("     N6 a cell takes %.2f ms on average" % (float(us) / 1000.0 / float(cells)))
 	var c0 := Vector2i(int(floor(best.get_center().x / GroundCarpet.CELL)), int(floor(best.get_center().y / GroundCarpet.CELL)))
@@ -354,6 +361,20 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 		counts.append(m)
 	_ok(int(counts[0]) * 2 < int(counts[1]) and int(counts[1]) * 1.4 < int(counts[2]), "N5 density 0.35, 1, 1.75: %s plants on the same 32 m" % [counts])
 	_ok(cp.cell_plants("near", c0, f, false, 1.0) == cp.cell_plants("near", c0, f, false, 1.0), "N5 a cell twice is the same")
+	# N5b: home's own cells grow on a worker, as the game grows them: a node may not be asked there (24 Dec: a meta read on the worker
+	# failed for every cell and no grass came up at home; nothing without a display ever grows them).
+	var home_list: Array = []
+	for hx in 6:
+		for hz in 6:
+			home_list.append(["near", Vector2i(int(130.0 / GroundCarpet.CELL) + hx * 3, int(-150.0 / GroundCarpet.CELL) + hz * 3), vw.overworld.field, true])
+	vw.overworld.set_meta(&"grass_to", {Vector3(130.0, -150.0, 12.0): 2.2})
+	cp._grass_to = vw.overworld.get_meta(&"grass_to")
+	var by_worker: Array = []
+	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(cp._cells_job.bind(home_list, by_worker, 1.0)))
+	var by_main: Array = []
+	cp._cells_job(home_list, by_main, 1.0)
+	var grown := by_worker.filter(func(o: Variant) -> bool: return o is Dictionary and not (o as Dictionary).is_empty()).size()
+	_ok(grown > 4 and by_worker == by_main, "N5b home's grass comes up on a worker as on the main thread (%d of %d cells grown)" % [grown, home_list.size()])
 	_far_flowers(cp, f)
 	cp.free()
 

@@ -115,10 +115,11 @@ func _clock_leapt() -> bool:
 func read(first := false) -> void:
 	var v := _valley()
 	var m := _minute()
-	_lit = WeHandLight.burning(v)
+	_lit = WeHandLight.burning(v) or ValleyStealth.stands_lit(v)      # cloud X: a fire or a lantern beside him shows him as well
 	_eyes = WeatherActs.sight(v, m, WeatherActs.PERSON, _lit)
 	_eyes_lit = WeatherActs.sight(v)
-	_scent = WeatherActs.beast_finds(v, m, _lit)
+	var slot: Variant = v.get(&"local_slot") if v != null else null      # (a probe's bare host has no slot, a director without a valley no host)
+	_scent = WeatherActs.beast_finds(v, m, _lit) * ValleyPlaces.felt(v, int(slot) if slot is int else 0, "calm")      # cloud Y: a blessing of the wild
 	_why = WeatherActs.sight_why(v, -1.0 if _lit else m)
 	_why_lit = WeatherActs.sight_why(v)
 	weather = WeatherActs.state(v)
@@ -277,7 +278,11 @@ func answer(npc: int, old := false) -> String:
 		else (doc().get("answers", {}) as Dictionary).get(String(c["state"]), [])) as Array
 	if pool.is_empty():
 		return ""
-	var t := String(pool[posmod(pick, pool.size())])
+	# What he has heard from somebody else today is not said again while there is another way to say it.
+	var lm := LineMemory.of(v.get(&"session")) if v != null else null
+	var t := String(lm.pick(int(v.get(&"local_slot")), "weather", pool, {"speaker": npc}).get("text", "")) if lm != null else ""
+	if t == "":
+		t = String(pool[posmod(pick, pool.size())])
 	if not c.is_empty():
 		t = t.replace("{when}", when_word(_minute(), float(c["in_hours"]))).replace("{hours}", hours_word(float(c["in_hours"])))
 	if v != null and v.get(&"world") is ValleyWorld and (v.get(&"world") as ValleyWorld).region != null:

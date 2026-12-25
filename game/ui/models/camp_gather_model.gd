@@ -54,7 +54,7 @@ func _shelter_label(tier: String) -> String:
 	if strings.has_key(key):
 		return t(key)
 	var spec: Dictionary = CampcraftHearthSim.SHELTER_SPECS.get(tier, {})
-	var lbl := String(spec.get("label", ""))
+	var lbl := t(String(spec.get("label", "")))
 	return lbl if lbl != "" else tier.replace("_", " ").capitalize()
 
 
@@ -63,7 +63,7 @@ func _fuel_label(fuel: String) -> String:
 	if strings.has_key(key):
 		return t(key)
 	var spec: Dictionary = CampcraftHearthSim.FUEL_WOOD_SPECS.get(fuel, {})
-	var lbl := String(spec.get("label", ""))
+	var lbl := t(String(spec.get("label", "")))
 	return lbl if lbl != "" else fuel.replace("_", " ").capitalize()
 
 
@@ -72,7 +72,7 @@ func _recipe_label(recipe_id: String) -> String:
 	if strings.has_key(key):
 		return t(key)
 	var spec: Dictionary = CampcraftHearthSim.RECIPE_SPECS.get(recipe_id, {})
-	var lbl := String(spec.get("label", ""))
+	var lbl := t(String(spec.get("label", "")))
 	return lbl if lbl != "" else recipe_id.replace("_", " ").capitalize()
 
 

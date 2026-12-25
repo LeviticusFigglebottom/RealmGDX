@@ -37,6 +37,7 @@ const E := preload("res://people/people_enums.gd")
 
 var host: Node = null
 var auto_tick := true
+static var planted_band_upright := false      # tests only (test_life_friends): they walk on upright while he creeps, as before
 var sim_time := 0.0
 var deeds := CombatDeeds.new()
 ## Extra leaders: slot -> RigActor (a second local or remote player). The local slot's leader is the host's player_actor.
@@ -109,6 +110,12 @@ func _exit_tree() -> void:
 func _session() -> Object:
 	var s: Variant = host.get(&"session") if host != null else null
 	return s as Object if s != null and is_instance_valid(s) else null
+
+
+func _tick_now() -> int:
+	var s := _session()
+	var ch: Variant = s.get(&"chronicle") if s != null else null
+	return maxi(0, int((ch as Object).call(&"get_tick"))) if ch != null and is_instance_valid(ch) else -1
 
 
 func band() -> WarBand:
@@ -591,13 +598,17 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	var speed := float(m["move_speed"])
 	var moved := 0.0
 	m["hp"] = maxf(0.0, actor.hp)
-	# Down or dead (the enemy's blow came through RigActor.receive_hit on this body).
+	# Down or dead (the enemy's blow came through RigActor.receive_hit on this body). Every fall since the morning makes
+	# the next blade's blow likelier to be the last one (cloud X: a friend knocked down five times never died).
+	actor.fall_wear = float(WarBand.falls_today(m, _tick_now())) * WarBandData.fight_f("fall_wear_overkill", 15.0)
 	if actor.dead:
 		_member_fell(b, slot, bd, m, "dead")
 		return
 	if actor.is_down():
 		if not bool(m["down"]):
 			b.member_downed(slot, String(m["id"]))
+			if b.count_fall(slot, String(m["id"]), _tick_now()) == int(WarBandData.fight_f("last_fall_warned_at", 2.0)) and slot == local_slot():
+				_toast(WarBandData.caption("badly_hurt") % String(m["name"]))
 			fall_log.append({"slot": slot, "member": String(m["id"]), "how": "downed"})
 			_bark(slot, String(m["id"]), WarBandData.pick(WarBandData.barks("downed"), b.world_seed, slot * 1000 + int(m["num"]), fall_log.size(), 0))
 			bd["down_t"] = 0.0
@@ -622,6 +633,7 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	var tgt := _pick_target(bd, spot_p, foes, lp, order, routed)
 	bd["target_id"] = String(tgt.get("id", ""))
 	var state := "form"
+	var low := false
 	var fs := actor.fsm.state
 	var attacking := actor.fsm.is_attack()
 	if routed:
@@ -684,6 +696,10 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 			sv = sv.lerp((Vector3(spot_p.x - sw.x, 0.0, spot_p.z - sw.z) / dt).limit_length(most), 1.0 - exp(-6.0 * dt))
 		bd["spot_v"] = sv
 		bd["spot_was"] = spot_p
+		# Cloud X: when he goes low they go low, once they are up with him; who is behind runs up first.
+		low = order == "follow" and lead != null and lead.crouched and not planted_band_upright and _flat(pos, lp) <= WarBandData.fight_f("crouch_with_m", 7.0)
+		if low:
+			most = minf(most, RigActor.CROUCH * WarBandData.fight_f("crouch_catch_up", 1.35))
 		var go: Vector3 = bd.get("go", Vector3.ZERO)
 		var want := Vector3.ZERO if attacking or (d < 0.35 and sv.length() < 0.25 and go.length() < 0.2) else (sv + to_s * 1.8).limit_length(most)
 		var round_it := WalkRound.of(bd)
@@ -720,6 +736,8 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	actor.place(pos, yaw)
 	actor.targets = []                               # a member's blow is resolved by the encounter's rules, not the sweep
 	actor.move_speed_now = moved
+	actor._crouch(low)
+	actor.anim.crouch = actor.crouched
 	actor.overlay = _overlay(state)
 	# With no foe about and a leader at peace, blades are put away, in a camp that holds its ground as well; they come out when
 	# the leader's does or a foe is up, near the leader or near where they stand.
@@ -908,6 +926,8 @@ func member_person(slot: int, m: Dictionary) -> int:
 		return 0
 	var key := StringName("warband:%d:%s" % [slot, String(m["id"])])
 	var pid := int(st.call(&"person_by_key", key))
+	if ValleyFriends.is_resident(String(m["id"])):         # one of the town's own is themselves
+		pid = int(m.get("person_id", 0)) if (st.get(&"persons") as Dictionary).has(int(m.get("person_id", 0))) else pid
 	if pid == 0:
 		var nm := String(m["name"])
 		pid = int(st.call(&"add_person", {"name": nm, "first": nm.split(" ")[0], "sex": "x", "role": "role.guard",
@@ -1077,6 +1097,7 @@ func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: Str
 	if slot == local_slot():
 		_toast(WarBandData.caption("fallen") % String(m["name"]))
 	bd["corpse_t"] = CORPSE_S
+	var estate := Callable()
 	if String(m["source"]) == "companion":
 		# B2 companions: a companion who falls in the field is gone (CompanionParty's defeat: dead under the
 		# player.companion_death knob, else downed and recovering); the valley's companion life voices it.
@@ -1090,8 +1111,10 @@ func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: Str
 			if not bool(fell.get("ok", false)):
 				cpp.dismiss_companion(slot, String(m["companion_id"]), "fell_in_battle")
 			elif bool(fell.get("died", false)) and estate_fn.is_valid():
-				estate_fn.call(s, slot, String(m["companion_id"]), tk)      # cloud X: the house they leave behind
+				estate = estate_fn.bind(s, slot, String(m["companion_id"]), tk)      # cloud X: the house they leave behind
 	b.member_died(slot, mid)
+	if estate.is_valid():
+		estate.call()                     # after the death stands written, not before it
 
 
 ## The body goes on the next tick (dead ones after CORPSE_S). A departure the player did not order at the card is
@@ -1144,7 +1167,9 @@ func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
 	if _style == null:
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	var seed_i := int(m.get("look_seed", 0))
-	var look: NpcLook = NpcAssembler.look_for(({
+	var pr: Variant = _session().get(&"progression") if _session() != null else null
+	var own := ValleyFriends.look_in((pr as Object).get(&"companion_party") as CompanionParty if pr != null else null, String(m["id"]))
+	var look: NpcLook = NpcAssembler.look_for(own if not own.is_empty() else ({
 		"person_seed": seed_i, "lineage_seed": seed_i / 3, "culture": &"hearthfolk", "role": StringName(String(m.get("role", "guard"))),
 		"gear_kit": StringName(String(m.get("gear_kit", "watch"))), "wealth": &"common",
 		"sex": &"f" if (seed_i & 3) == 1 else &"m", "age_band": &"adult",

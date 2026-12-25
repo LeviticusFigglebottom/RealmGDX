@@ -16,6 +16,8 @@ const HELPFUL := [&"Rescue", &"Heal", &"Gift", &"Free", &"Extinguish", &"Repair"
 const CRIMES := [&"Kill", &"Wound", &"Assault", &"Theft", &"Arson", &"Vandalism", &"Desecrate", &"Pickpocket",
 	&"LockPicked", &"Poison", &"Poach", &"Plant", &"Threaten", &"Bribe",
 	&"IllegalCasting"]        # cloud SK magic (MagicLaw)
+## Deeds that are a crime only as one thing: a side betrayed is no matter for the watch, the town itself is (SiegeTurncoat).
+const CRIME_SUBKINDS := {&"Betray": [&"own_town"]}
 const FALLBACK := {&"Poach": &"Theft", &"Pickpocket": &"Theft", &"Plant": &"Theft", &"LockPicked": &"Theft",
 	&"Dig": &"Vandalism", &"Poison": &"Assault"}
 
@@ -51,8 +53,58 @@ static func is_harmful(kind: StringName) -> bool:
 	return kind in HARMFUL
 
 
-static func is_crime(kind: StringName) -> bool:
-	return kind in CRIMES
+static func is_crime(kind: StringName, subkind: StringName = &"") -> bool:
+	return kind in CRIMES or (subkind != &"" and subkind in (CRIME_SUBKINDS.get(kind, []) as Array))
+
+
+## A crime as the watch charges it ("theft", "bribery"): what a fine is for, in the words of every card and voice.
+static func crime_word(kind: String) -> String:
+	match kind:
+		"Theft", "Pickpocket":
+			return "theft"
+		"Assault", "Wound":
+			return "assault"
+		"Kill":
+			return "murder"
+		"Vandalism":
+			return "damage to property"
+		"Fine":
+			return "an unpaid fine"
+		"Bribe":
+			return "bribery"
+		"Threaten":
+			return "making threats"
+		"LockPicked":
+			return "breaking a lock"
+		"Poison":
+			return "poisoning"
+		"Poach":
+			return "poaching"
+		"Plant":
+			return "planting stolen goods"
+		"Desecrate":
+			return "desecration"
+		"Betray":
+			return "plotting"
+	return kind.capitalize().to_lower()
+
+
+## The charge crime event `ev` (a store event row) is: a bribe says whether it was the watch, and whether it was taken.
+static func charge_word(store: Object, ev: Dictionary) -> String:
+	var dk := int(ev.get("deed_kind", -1))
+	if dk < 0 or dk >= E.DEED_KINDS.size():
+		return ""
+	var victim: Dictionary = store.persons.get(_actor(ev, E.R_VICTIM), {})
+	if E.DEED_KINDS[dk] == &"Bribe" and not victim.is_empty() and StringName(store.token(int(victim.role))) == &"role.guard":
+		return "trying to bribe the watch" if StringName(store.token(int(ev.subkind))) == &"refused" else "bribing the watch"
+	return crime_word(String(E.DEED_KINDS[dk]))
+
+
+## Whether `who` took the bribe of event `ev`: what is taken is kept. They bring no warrant for it, tell nobody, and do
+## not speak of it. Anybody else who saw it may.
+static func took_bribe(store: Object, who: int, ev: Dictionary) -> bool:
+	return int(ev.get("deed_kind", -1)) == E.deed_kind(&"Bribe") and _actor(ev, E.R_VICTIM) == who \
+		and int((ev.get("payload", [0]) as Array)[0]) > 0 and StringName(store.token(int(ev.subkind))) != &"refused"
 
 
 ## J of `judge` (a Person id) about Event `ev` (a store event row). Returns 0 for non-Deed events.

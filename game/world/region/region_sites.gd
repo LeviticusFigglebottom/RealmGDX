@@ -120,11 +120,16 @@ static func plan(design: RegionDesign) -> void:
 	# The outlying settlements (cloud F, docs/slice/b1/SETTLEMENTS.md): their sites and pads join the farmstead's. They
 	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
 	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
+	design._setup_clearings()                 # the woods stand back from a town, before anything is set among them
+	LoadTrace.tick()
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
 	for rec: Dictionary in design.settlement_recs:
 		SettlementPlanner.assign_variants(design, rec)
-		if design.variant_of.is_valid():
-			SettlementPlanner.apply_marks(design, rec, design.variant_of)
+		var ruins := SettlementPlanner.ruin_marks(rec, float(design.ruined.get(int(rec.get("settlement_id", 0)), 0.0)), design.seed_val)
+		if design.variant_of.is_valid() or not ruins.is_empty():
+			SettlementPlanner.apply_marks(design, rec, func(sid: int, house: String) -> String:
+				var own := String(design.variant_of.call(sid, house)) if design.variant_of.is_valid() else ""
+				return own if own != "" else String(ruins.get(house, "")))
 	var own: Array[PackedVector2Array] = []
 	for rec2: Dictionary in design.settlement_recs:
 		if (rec2.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2:
@@ -135,9 +140,11 @@ static func plan(design: RegionDesign) -> void:
 	for gt: Dictionary in gates:
 		if not own.is_empty() and bool(gt["road"]):         # the road is the town's to a little way outside its gate
 			own.append_array(gt["grounds"])
+	LoadTrace.tick()
 	if not own.is_empty():
 		design.give_ground(own, towns)
 	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
+	LoadTrace.tick()
 	PoiPlan.plan_into(design)
 	design.index_site_pads()
 	if not gates.is_empty():
@@ -441,7 +448,7 @@ static func plan_mouths(design: RegionDesign) -> Array:
 	var by_id := {}
 	for ps: Dictionary in design.plan.get("sites", []):
 		by_id[String(ps.get("id", ""))] = ps
-	var heads := SiteMouths.heads(design.plan, design.dungeon_roster) if not specs.is_empty() else {}
+	var heads := SiteMouths.heads(design.plan, design.dungeon_roster) if not specs.is_empty() and not RegionSwitch.first(design.country_rev) else {}      # the first country keeps its arches
 	for spec: Dictionary in specs:
 		var ps: Dictionary = by_id.get(String(spec.id), {})
 		if ps.is_empty():
@@ -1597,6 +1604,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var fbatch := Kit.Batch.new()        # ... and the panes of their coarse forms, whose walls stand a little further out
 	var chimneys := PackedVector3Array()
 	var places: Array = []                # [prefab key, transform]: collision shared by its repeats
+	var stall_craft := Craft.new() if visuals and dressed and (st["parts"] as Array).any(SettlementStall.is_stall) else null
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
 		if pf.is_empty():
@@ -1616,6 +1624,9 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 				faces.append_array(xf * cf)
 		if dressed and String(p["kind"]) == "structure":
 			faces.append_array(xf * door_ramp(pf))
+		if dressed and SettlementStall.is_stall(p):       # lane N: laid out and lit only while its keeper is behind it
+			SettlementStall.stand(node, xf, int(p["seed"]), func(what: String, sd: int) -> Dictionary: return SettlementDress._prefab(self, stall_craft, what, sd), visuals, dbatch, mat, glow_mat, ups)
+			continue
 		if not visuals or not (pf.has("mesh") or pf.has("surfaces")):
 			continue
 		# A town's wall pieces (`wall`): their caps look like chimney tops to _chimney_top, and nothing burns under them.

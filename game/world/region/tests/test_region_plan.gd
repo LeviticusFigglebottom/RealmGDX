@@ -27,9 +27,11 @@ const RegionPlanValidator := preload("res://world/region/region_plan_validator.g
 const GOLDENS := {
 	# (24 December 2026: twelve dungeon sites where there were three, eight more kinds of place among them, by the owner's order; measured on the join with
 	# next6 b9bcc4de7, whose lands by climate and seed had moved them to bca86000..., 62c6e637..., be1ebb4b...)
-	"seed1_default": "8ca0ceafec8e438fad93655b1144d9c6a5c74bfe7df9b5d71ee6e5cffaef4578",
-	"seed7_default": "1f04dbb3acc3655dd7fe21ce19dfb70161bdb787bd99a036316c22f512bf6d00",
-	"seed424242_tiny_cold": "b5543912bcec6cff4329d5d260f99a5cd6f5d5c6bc482847fd4796e4d2dafc2b",
+	# (25 December 2026, batch 7: only inputs.data_digest moved. WE took the words `ice_line` out of region_basin.json and changed its doc line; with
+	# that file as it was at b9bcc4de7 this very tree still gives 8ca0ceaf..., 1f04dbb3..., b5543912..., 76 of 76: no plan is another.)
+	"seed1_default": "7f7519b5e9e13d8eb07b1a9f0089432776201b4a0bc3d0ba1c0ea9a2a361752c",
+	"seed7_default": "1a0539cec79ce5c34a74ca0109cd9c1d1ac53be061ae8a744bfb34d40679207f",
+	"seed424242_tiny_cold": "d1fe8c2ece2bb485c3743d09ce2bd378985df16ef0fc7c6ee33fd98727726eaa",
 }
 
 var _passed := 0

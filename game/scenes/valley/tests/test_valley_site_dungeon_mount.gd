@@ -433,15 +433,15 @@ func _region_on() -> void:
 			if not t.is_empty():
 				next = int(t.level)
 				by = id
-		for _i in 1800:
-			if sd.is_ready(lslot, next):
-				break
+		var t_wait := Time.get_ticks_msec()          # by the clock: 1,800 frames are 30 s in play and two on a bare server
+		while not sd.is_ready(lslot, next) and Time.get_ticks_msec() - t_wait < 60000:
 			await process_frame
+		var waited := Time.get_ticks_msec() - t_wait
 		var ready := next >= 0 and sd.is_ready(lslot, next) and int(sd.state(lslot).level) == here
 		var t0 := Time.get_ticks_msec()
 		var r := sd.take_link(lslot, by)
 		var took := Time.get_ticks_msec() - t0
-		_ok(ready and bool(r.ok) and int(r.level) == next, "SM14 the level behind the stair was built ahead of him; going down took %d ms on the main thread" % took)
+		_ok(ready and bool(r.ok) and int(r.level) == next, "SM14 the level behind the stair was built ahead of him; going down took %d ms on the main thread (waited %d ms for it; level %d by %s, ready %s, %s)" % [took, waited, next, by, ready, r])
 		sd.take_link(lslot, by)
 		# SM15: whoever was carried out from a lower level finds the first one behind the mouth again
 		vw.site_dungeon_slot(lslot, 1)
@@ -508,7 +508,7 @@ func _region_on() -> void:
 	await _frames(5)
 	await _held_out(lv)
 	await _frames(5)
-	_ok(prompt_at_entry == LivingValley.WAY_OUT_WORDS and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
+	_ok(prompt_at_entry == UiPanelModel.shared_strings().tr_marked(LivingValley.WAY_OUT_WORDS) and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
 		"SM2 at the entry the key is the way out (prompt '%s', out at %s)" % [prompt_at_entry, lv.player_actor.global_position])
 	var had := _loose(vw)
 	sd.clear()
@@ -528,7 +528,11 @@ func _region_on() -> void:
 	var alike := StaticBody3D.new()
 	alike.name = "Flora_9_0"
 	left = _new_loose(vw, had)
-	_ok(left.size() == 2, "SM8 two planted orphans are both counted (%s)" % ", ".join(left))
+	t_loose = Time.get_ticks_msec()
+	while left.size() > 2 and Time.get_ticks_msec() - t_loose < 8000:      # what the workers are making just now, as above
+		await process_frame
+		left = _new_loose(vw, had)
+	_ok(left.size() == 2 and left.has("DungeonSlot_1 (Node3D)") and left.has("Flora_9_0 (StaticBody3D)"), "SM8 two planted orphans are both counted (%s)" % ", ".join(left))
 	stray.free()
 	alike.free()
 	await _drop(lv)
