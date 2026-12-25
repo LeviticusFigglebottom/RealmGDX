@@ -1,5 +1,6 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
+**2026-12-25 04:15 UTC: new CT session started** (the lead's newest order: the three places of the near country walked by keys and tabled, dear and cheap goods from the land, fair against the dark board, MQ's part "hamlet"). Branch `claude/cloud-ct-near`.
 **2026-12-24 17:10 UTC: new CT session started** (lead 12:10 ET, RESTART). Order: civic on the newest next6, its list, READY; then cards2, then penance after X.
 
 **17:30 UTC:** `cloud-ct-civic` = `8c0bb6444`: it holds next6 0515da930 (no conflict). **GT4: 1224_021700_cloud-ct-civic and 1224_030000_cloud-ct-civic2 are withdrawn**, with thanks for the row that ran: CT runs the whole list here, so that the playtest has your boxes.
