@@ -1,6 +1,6 @@
-# Result 1225_074903_w-one-time2_gt9 (part, 2 to come, by GT9)
+# Result 1225_074903_w-one-time2_gt9 (part, 1 to come, by GT9)
 - branch: claude/cloud-w-one-time @ 9767a560; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
+- **5 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 7
 
 **Taken by GT9, 07:49 UTC: test_w_travel_live, test_w_one_time_live, test_w_country_run_live, test_we_roads_e2e, test_arrival_truth, test_w_duties_live.** What is not named here is free.
 
@@ -16,6 +16,7 @@
 | test_we_roads_e2e | 9767a560 | pass | 277 | 4.7 | 0 |
 | test_w_duties_live | 9767a560 | **FAIL** rc=1 | 345 | 4.8 | 0 |
 | test_w_travel_live (base) | 7952693a | pass | 303 | 5.1 | 0 |
+| test_w_duties_live (base) | 7952693a | pass | 175 | 4.7 | 0 |
 
 **test_w_travel_live** @ 9767a560 (rc=1, 253 s)
 ```
