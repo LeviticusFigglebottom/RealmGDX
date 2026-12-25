@@ -38,18 +38,19 @@ var rules: Dictionary = {}
 
 
 static func load_json(rel: String) -> Dictionary:
+	var key := rel + ("|country" if DataRoot.country_on() else "")      # the list of lands is another one with the country on
 	_cache_mutex.lock()
-	var had: Variant = _cache.get(rel)
+	var had: Variant = _cache.get(key)
 	_cache_mutex.unlock()
 	if had is Dictionary:
 		return had
 	var d: Variant = DataRoot.load_json(rel)
 	var out: Dictionary = d if d is Dictionary else {}
 	_cache_mutex.lock()
-	if _cache.has(rel):                          # another was first: one copy for all
-		out = _cache[rel]
+	if _cache.has(key):                          # another was first: one copy for all
+		out = _cache[key]
 	else:
-		_cache[rel] = out
+		_cache[key] = out
 	_cache_mutex.unlock()
 	return out
 

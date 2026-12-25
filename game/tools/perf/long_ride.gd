@@ -4,6 +4,7 @@ extends "res://world/settlement/tools/settlement_photos.gd"
 ## horse was not there yet, the memory, and where he was. Every frame over `long` ms by name: what the pager did in it, and whether a clock
 ## on a thread of its own, which touches nothing but the time, stood still with it (then the machine held it, not the game).
 ## POPPED: a place that came to stand out of nothing, no silhouette before it. NEAR: one whose houses came nearer than `near` m before him.
+## Before a cart that comes the other way he turns out, right, then left; only then is he set down further on (HELPED, what stood there, a picture).
 ## He rides as one who minds his horse: she is let breathe at a trot before she is blown.
 ## tour=1 (2: the other way round): from Belorgard's square by the roads to the smallest village, a middling town, the largest place and home, over again until
 ## the time is out; LEG lines give each way's frame times, the card's, the memory of game and card, and with shots=1 a picture of each
@@ -15,6 +16,7 @@ extends "res://world/settlement/tools/settlement_photos.gd"
 ##   REALM_REGION=1 godot --path game --script res://tools/perf/long_ride.gd -- normalprio out=<dir> --saves-root=<dir> --prefs-dir=<dir> [minutes=60] [long=50] [near=140] [tour=1] [parts=1] [shots=1] [pid=<file>] [plant=1]
 
 const AHEAD_M := 14.0
+const REIN_M := 7.0
 const STUCK_S := 6.0
 
 const PART_US := 1000                    # a turn shorter than this is not written down
@@ -118,6 +120,22 @@ func _stood(from: int, to: int) -> int:
 	return out / 1000
 
 
+## What stands before the horse where she could not go on: every body in a box as wide as she is, 3 m ahead of her.
+func _in_the_way(hb: HorseBody, ahead: Vector2) -> void:
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.2, 1.5, 3.0)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = box
+	q.collision_mask = 0xFFFFFFFF
+	var d := Vector3(ahead.x, 0.0, ahead.y).normalized()
+	q.transform = Transform3D(Basis.looking_at(d), hb.global_position + d * 2.2 + Vector3.UP * 1.25)
+	for hit: Dictionary in hb.get_world_3d().direct_space_state.intersect_shape(q, 12):
+		var n := hit["collider"] as Node3D
+		if n != null:
+			print("IN THE WAY %s (%s) at %s, layer %d; she stands at %s, refuses '%s'" % [n.get_path(), n.get_class(), n.global_position.snapped(Vector3.ONE * 0.1), int(n.get(&"collision_layer")),
+				hb.global_position.snapped(Vector3.ONE * 0.1), hb.refusal])
+
+
 func _xz(p: Vector3) -> Vector2:
 	return Vector2(p.x, p.z)
 
@@ -140,6 +158,7 @@ func _run() -> void:
 	await _seconds(1.0)
 	_menu().call("launch_new_world")
 	await _until(func() -> bool: return _valley() != null, 90.0)
+	await _until(func() -> bool: return not bool(_launcher.call(&"is_veiled")), 300.0)      # the loading card is down, as for a player
 	await _seconds(8.0)
 	var lv := _valley() as LivingValley
 	var orient := ValleyOrientation.of(lv)
@@ -171,7 +190,10 @@ func _run() -> void:
 		print("TOUR %s, %.0f m" % [tl["to"], SettlementPlanner.poly_len(tl["way"])])
 	var from: Vector2 = way[0]
 	lv.world.teleport_player(lv.player_actor, Vector3(from.x, float(lv.world.ground_y_at(from.x, from.y)) + 0.1, from.y))
-	await _until(func() -> bool: return lv.world.held_points().is_empty() and rg.collision_live(from.x, from.y), 180.0)
+	# (ground_live_at: Belorgard's own ground is no page of the pager's, whose collision_live says no there for ever)
+	var t_ground := Time.get_ticks_msec()
+	await _until(func() -> bool: return lv.world.held_points().is_empty() and lv.world.ground_live_at(from.x, from.y), 180.0)
+	print("GROUND under the start after %.1f s" % ((Time.get_ticks_msec() - t_ground) / 1000.0))
 	await _seconds(2.0)
 	_saddle(lv, vm, hb, slot, from, way[1])
 	await _seconds(2.0)
@@ -296,7 +318,7 @@ func _run() -> void:
 			else:
 				Input.action_press(&"sprint")
 		var pts: PackedVector2Array = way
-		while i < pts.size() - 1 and here.distance_to(pts[i]) < AHEAD_M:
+		while i < pts.size() - 1 and _passed(pts, i, here):
 			i += 1
 		if i >= pts.size() - 1 and here.distance_to(pts[-1]) < AHEAD_M:
 			i = 1
@@ -315,7 +337,9 @@ func _run() -> void:
 			_parts = []
 			leg_from = Time.get_ticks_usec()
 			continue
-		var aim := pts[i] - here
+		var aim := _ahead(pts, i, here) - here
+		if stuck_ms > 1500:                           # a cart comes the other way: round it, first by the right, then by the left
+			aim = aim.normalized().rotated(1.1 if stuck_ms < 3700 else -1.1)
 		lv.player_ctrl.cam_yaw = atan2(aim.x, aim.y) + PI
 		if not vm.is_mounted(slot):                    # thrown, or down: on again where she stands
 			unhorsed += 1
@@ -333,6 +357,8 @@ func _run() -> void:
 			if there:                                 # the ground is there and he does not get on: that is the way's fault, and told
 				helped += 1
 				print("HELPED at %.1f s: no way on at %s, set down %s further on; mounted %s" % [(now - t0) / 1.0e6, here.round(), pts[i].round(), vm.is_mounted(slot)])
+				_in_the_way(hb, _xz(hb.forward()))
+				root.get_texture().get_image().save_png(_out.path_join("helped_%02d.png" % helped))
 				_saddle(lv, vm, hb, slot, pts[i], pts[mini(i + 1, pts.size() - 1)])
 			stuck_ms = 0
 		if (now - t0) / 60.0e6 > int(minute["n"]) + 1:
@@ -461,6 +487,26 @@ func _saddle(lv: LivingValley, vm: ValleyMounts, hb: HorseBody, slot: int, p: Ve
 
 
 ## The road ridden least that begins or ends nearest, from the end that lies nearer: its points in that order.
+## He keeps to the road round its bends: he looks REIN_M ahead ALONG the line from where he is beside it. Aiming at the next point itself cut
+## the corner by Belorgard's mill and took him down the bank (24 Dec).
+func _ahead(pts: PackedVector2Array, i: int, here: Vector2) -> Vector2:
+	var at := Geometry2D.get_closest_point_to_segment(here, pts[i - 1], pts[i])
+	var left := REIN_M
+	for k in range(i, pts.size()):
+		var step := at.distance_to(pts[k])
+		if step >= left:
+			return at.move_toward(pts[k], left)
+		left -= step
+		at = pts[k]
+	return at
+
+
+func _passed(pts: PackedVector2Array, i: int, here: Vector2) -> bool:
+	var on := Geometry2D.get_closest_point_to_segment(here, pts[i - 1], pts[i])
+	var next := Geometry2D.get_closest_point_to_segment(here, pts[i], pts[i + 1])
+	return on.distance_to(pts[i]) < 0.5 or here.distance_to(next) < here.distance_to(on)
+
+
 func _next(roads: Array, from: Vector2) -> PackedVector2Array:
 	var best := {}
 	var best_d := INF
