@@ -18,6 +18,10 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+func _measure() -> Object:
+	return Things.new()
+
+
 func _run() -> void:
 	var only: PackedStringArray = []
 	var seeds: Array = [101, 202]
@@ -26,8 +30,8 @@ func _run() -> void:
 			only = a.trim_prefix("only=").split(",")
 		elif a.begins_with("seeds="):
 			seeds = Array(a.trim_prefix("seeds=").split(",")).map(func(x: String) -> int: return int(x))
-	var measure: Object = Things.new()
-	for t: StringName in Things.things():
+	var measure: Object = _measure()
+	for t: StringName in measure.call("_list"):
 		if not only.is_empty() and String(t) not in only:
 			continue
 		var faults: Array[String] = []

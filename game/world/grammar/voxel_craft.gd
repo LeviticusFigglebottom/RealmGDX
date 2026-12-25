@@ -747,7 +747,7 @@ func finish_structure(g: Dictionary) -> Dictionary:
 	var out2 := _drawn(vol, Vector2i(sz.x, sz.z), off2 / S)
 	out2.merge({"col": ccol,
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
-		"hooks": [], "top": _chimney_top(vol, off2)})
+		"hooks": [], "top": _smoke_of(meta, off2) if meta.has("smoke") else _chimney_top(vol, off2)})
 	_plant_boxes(out2, boxes, off2)
 	_inside_of(meta, off2, out2)
 	return out2
@@ -795,6 +795,12 @@ func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
 	for sf: Array in RegionPager.batch_surfaces(bt, null, null):
 		out[1 if bool(sf[2]) else 0] = sf[0]
 	return out
+
+
+## Where a thing says its smoke rises (CultureForms.THING_SIZES), or Vector3.INF where nothing burns.
+static func _smoke_of(meta: Dictionary, off: Vector3) -> Vector3:
+	var at: Array = meta["smoke"]
+	return Vector3(float(at[0]) + 0.5, float(at[1]), float(at[2]) + 0.5) * S + off if at.size() == 3 else Vector3.INF
 
 
 ## Where smoke leaves a building: the centre of its highest voxels when that is a chimney-sized cap (m, prefab

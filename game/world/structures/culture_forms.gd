@@ -54,11 +54,18 @@ const THING_SIZES := {
 	&"long_table": Vector3i(100, 48, 96), &"candle_stand": Vector3i(76, 54, 60), &"stockade_gate": Vector3i(136, 88, 64), &"stall_posts": Vector3i(116, 40, 120),
 	&"first_stone": Vector3i(64, 58, 64), &"yard_gate": Vector3i(120, 62, 40), &"rag_shelter": Vector3i(84, 48, 80), &"bout_ring": Vector3i(152, 60, 152),
 	&"lamp_string": Vector3i(136, 100, 34),
+	&"village_cross": Vector3i(88, 118, 88), &"well_house": Vector3i(80, 88, 84), &"wash_stage": Vector3i(120, 44, 88), &"stray_pound": Vector3i(120, 44, 124),
+	&"village_stocks": Vector3i(72, 54, 66), &"bench_tree": Vector3i(140, 146, 140), &"notice_post": Vector3i(56, 64, 44), &"bier_house": Vector3i(80, 84, 88),
+	&"charcoal_clamp": Vector3i(92, 52, 96),
+	&"conduit_house": Vector3i(88, 104, 92), &"arcade": Vector3i(160, 78, 64), &"weigh_beam": Vector3i(84, 72, 56), &"guild_boards": Vector3i(124, 76, 44),
+	&"corner_stone": Vector3i(40, 34, 40), &"wall_lamp": Vector3i(20, 76, 32), &"toll_court": Vector3i(172, 68, 104), &"old_steps": Vector3i(84, 66, 124),
+	&"terrace_garden": Vector3i(104, 50, 96), &"gutter_mouth": Vector3i(48, 26, 44),      # CommonThings
 }
 
 const HALLS := "res://world/structures/culture_halls.gd"        # the houses a community is known by: more forms on the same strokes
 
 const THINGS := "res://world/structures/quarter_things.gd"      # what is worked at in a quarter: the same strokes again
+const COMMONS := "res://world/structures/common_things.gd"      # what stands on a village's and a town's common ground
 
 ## Pieces of a people's town wall (SettlementCity wall_part, rules town_cultures "wall_swap"): grown like the houses, not lived in.
 const WALL_SIZES := {
@@ -78,6 +85,7 @@ var uses := []                         # [what, [[x, z], ..]]: what the house is
 var board := []                        # [x, y, z] of its sign over the street
 var works := []                        # [what, x, y, z, look x, look z]: who works at it stands there (QuarterThings)
 var keeps := []                        # [species, x, z, radius]: beasts kept in it
+var smoke := []                        # [x, y, z]: where smoke rises from a thing's fire
 var shut := false                      # by night: a bar is down
 var afloat := false                    # only what stands on the bed goes down with ctx.foot
 var door := []                        # [x, y, z, w, h] in the form's own frame (y over the ground)
@@ -93,6 +101,8 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		f = (load(HALLS) as GDScript).new() as CultureForms
 	if not f.has_method("_" + String(t)):
 		f = (load(THINGS) as GDScript).new() as CultureForms
+	if not f.has_method("_" + String(t)):
+		f = (load(COMMONS) as GDScript).new() as CultureForms
 	f.shut = bool(ctx.get("shut", false))
 	f.sd = seed_v
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
@@ -127,6 +137,8 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		meta["works"] = f.works
 	if not f.keeps.is_empty():
 		meta["keeps"] = f.keeps
+	if THING_SIZES.has(t):                           # said, not guessed: the tip of a saw or a mast is no chimney (VoxelCraft.finish_structure)
+		meta["smoke"] = [] if f.smoke.is_empty() else [int(f.smoke[0]), int(f.smoke[1]) + gy, int(f.smoke[2])]
 	if not f.uses.is_empty():
 		meta["uses"] = f.uses
 	if not f.board.is_empty():
