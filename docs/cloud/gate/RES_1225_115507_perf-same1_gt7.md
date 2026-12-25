@@ -1,9 +1,9 @@
 # RES 1225_115507_perf-same1_gt7
-- **FINAL**, GT7, 2026-12-25 13:04 UTC. claude/prod-perf-plan-cmp bd52a9de5. **Taken by GT7, 12:38 UTC, whole: test_place_asks and the comparison of countries 3 to 8.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 13:05 UTC. claude/prod-perf-plan-cmp bd52a9de5. **Taken by GT7, 12:38 UTC, whole: test_place_asks and the comparison of countries 3 to 8.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **4 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
-**Countries 3 to 8: the old and the new search lay the SAME, byte for byte, all six.** `diff -rq old new` said nothing; every run reached "CMP done"; `test_place_asks` green (97 s). Every md5 is one and the same for old and new.
+**Countries 3 to 8: the old and the new search lay the SAME, byte for byte, all six.** `diff -rq old new` said nothing; every run reached "CMP done"; `test_place_asks` green (113 s). Every md5 is one and the same for old and new.
 Done as asked but for this: old and new ran in two checkouts of bd52a9de5, the old one with the four files of e6a20152c, so that both could run at once (two or three games beside each other; the milliseconds are those of a full box). Both were imported anew.
 
 ```
