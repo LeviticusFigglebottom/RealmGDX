@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-2_gt8 (part, 10 to come, 02:09 UTC, by GT8)
+# Result 1224_233500_switch-mixed-2_gt8 (part, 10 to come, 02:12 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -12,6 +12,7 @@
 | test_story_engine | PASS | 0 | 36 | 0 | 1 |
 | test_story_fight | PASS | 0 | 87 | 0 | 1 |
 | test_story_hours | PASS | 0 | 33 | 0 | 0 |
+| test_story_play_crown | **FAIL** | 3 | 836 | 0 | 1 |
 | test_story_play_faith | no verdict (killed) | 137 | 181 | 0 | 0 |
 
 **test_story_anchor_reach (REALM_REGION=0)** (rc=1, 286 s)
@@ -77,6 +78,15 @@ STORY FIGHT: 3/3 passed
 **test_story_hours** (rc=0, 33 s)
 ```
 SUMMARY 8/8
+```
+
+**test_story_play_crown** (rc=3, 836 s)
+```
+  STEP 67 [d9 07:00 3191 MB] (-43,5) sleep at the Flagon (E on the forecourt) (waiting: 'The Crown: Ansel of Torogard, the mill, after dark. The rising goes tonight. Ans') (wait key: wait_dawn) => HUD said ''; clock +600 min; A proclamation is nailed to the notice board: The council: Fund Town Watch passed
+FAIL P2 the line ends as it was played, and the journal settles it  [ending= (of ["crowned"]) journal=active]
+FAIL P5 a week later the ending is in the world  [Fulk of Ithaefell dead false; Ansel of Torogard rules []]
+FAIL P6 a week later somebody has a word about it
+PASS P7 0 SCRIPT ERROR  [[]]
 ```
 
 **test_story_play_faith** (rc=137, 181 s)
