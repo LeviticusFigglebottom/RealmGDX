@@ -1,3 +1,14 @@
-# Result 1225_195109_dungeons_gt8 (taken by GT8, 19:52 UTC)
+# Result 1225_195109_dungeons_gt8 (part, 6 to come, 20:33 UTC, by GT8)
+- branch: claude/prod-places@8bb2d443; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| build_1 | PASS | 0 | 754 | 0 | 0 |
+
+**build_1** (rc=0, 754 s)
+```
+SUMMARY: 24/24 PASS, 0 FAIL
+```
 
 **Taken by GT8, 19:52 UTC: test_lord_halls, test_wide_bodies, test_site_dungeon_build (five parts, the same kinds in each as under 1225_103351 on this box).** What is not named here is not mine.
+
