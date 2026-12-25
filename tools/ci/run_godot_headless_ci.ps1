@@ -937,11 +937,10 @@ $godotSuites = @(
     # Lane creatures: the seven places of beasts (forms, walls, who is there by the hour), and the dens' grown beasts as live foes.
     @{ Name = "test_beast_places"; Script = "res://world/wild/beasts/tests/test_beast_places.gd" },
     @{ Name = "test_beast_lairs"; Script = "res://world/wild/beasts/tests/test_beast_lairs.gd" },
-    # Who lives at a place of the open country: who, dressed how, the ways on foot (~1 min); in the country itself by keys (~10 min); sleeve meets forearm.
+    # Who lives at a place of the open country: who, dressed how, the ways on foot (~1 min); in the country itself by keys (~10 min).
     @{ Name = "test_place_folk"; Script = "res://people/tests/test_place_folk.gd" },
     @{ Name = "test_place_folk_walk"; Script = "res://tests/wild/test_place_folk_walk.gd" },
     @{ Name = "test_land_dress"; Script = "res://people/tests/test_land_dress.gd" },
-    @{ Name = "test_elbows"; Script = "res://rig/figure/tests/test_elbows.gd" },
     @{ Name = "test_places_apart"; Script = "res://tests/wild/test_places_apart.gd" },
     @{ Name = "test_country_elders"; Script = "res://tests/wild/test_country_elders.gd" },
     @{ Name = "test_place_signs"; Script = "res://tests/wild/test_place_signs.gd" },

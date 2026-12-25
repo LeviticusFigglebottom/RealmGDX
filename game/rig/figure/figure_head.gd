@@ -302,6 +302,8 @@ func _hair() -> void:
 	var hat: String = f.get("hat", "")
 	var covered := hat not in FigureGarb.OPEN        # only what shows below a hat
 	var hid := hat in CLOSE_HATS
+	if hat == "wimple":
+		return                                  # it covers all of it: the hair before its edge stood out at the temples as black splinters
 	if hat in ["kerchief", "coif"]:
 		_cap(5.6, 2.3, 0.26, {pd = 0.0})       # pinned flat, so the cloth over it lies smooth
 		return
