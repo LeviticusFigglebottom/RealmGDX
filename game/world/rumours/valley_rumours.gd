@@ -308,11 +308,11 @@ func tell(lv: Node, teller: Dictionary) -> Dictionary:
 		var pa: Variant = lv.get(&"player_actor")
 		t["pos"] = (pa as Node3D).global_position if pa is Node3D else Vector3.ZERO
 	if n >= mill.per_day(kind) or not mill.may_tell(seed, tid, d, n, b.open_count(slot)):
-		last_told = _retell(lv, b, slot, kind)
+		last_told = _retell(lv, b, slot, tid)
 		return last_told
 	var comp := mill.compose(seed, t, subjects(lv), b.known_subjects(slot), d, n)
 	if comp.is_empty():
-		last_told = _retell(lv, b, slot, kind)
+		last_told = _retell(lv, b, slot, tid)
 		return last_told
 	var sb: Dictionary = comp["subject"]
 	var at: Vector3 = sb["pos"]
@@ -340,13 +340,23 @@ func tell(lv: Node, teller: Dictionary) -> Dictionary:
 	return last_told
 
 
-func _retell(lv: Node, b: RumourBook, slot: int, kind: String) -> Dictionary:
+## A rumour the player holds already: from the one who told it ("As I told you"), else from somebody else in words of their own.
+## LineMemory keeps one wording from two mouths in a day.
+func _retell(lv: Node, b: RumourBook, slot: int, tid: String) -> Dictionary:
 	var open := b.open_rumours(slot)
 	var told: Dictionary = _words("told")
 	if open.is_empty():
 		return {}
-	var r: Dictionary = open[(today(lv) + kind.length()) % open.size()]
-	var line := RumourMill.fill(String(told.get("retell", "{claim}")), {"claim": String(r["text"]), "Way": RumourMill.cap(String(r.get("way", ""))), "way": String(r.get("way", ""))})
+	var r: Dictionary = open[posmod(today(lv) + tid.hash(), open.size())]
+	for o: Dictionary in open:
+		if String(o.get("teller_id", "")) == tid:
+			r = o
+			break
+	var pool := "retell" if String(r.get("teller_id", "")) == tid else "retell_other"
+	var words: Array = told.get(pool, ["{claim}."])
+	var lm := LineMemory.of(_session(lv))
+	var said := String(lm.pick(slot, "rumour." + pool, words, {"speaker": tid.hash()}).get("text", "")) if lm != null else String(words[0])
+	var line := RumourMill.fill(said, {"claim": String(r["text"]), "Way": RumourMill.cap(String(r.get("way", ""))), "way": String(r.get("way", ""))})
 	return {"rumour_id": String(r["rid"]), "text": String(r["text"]), "line": line, "mark": String(r["mark"]), "retold": true}
 
 

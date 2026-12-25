@@ -1,0 +1,51 @@
+{
+ "doc": "Cloud X (docs/cloud/x/defeat.md): held at the outlaws' camp. ValleyCaptive reads it. Theme data: another theme ships its own copy.",
+ "taken": "They did not kill you. You were dragged up to their camp, and you wake with your hands tied to a post.",
+ "prompt": "[@interact] Think how to get away",
+ "title": "Tied to a post",
+ "subtitle": "The outlaws' camp",
+ "body": "Rough rope, a cold fire and voices beyond it. \"Somebody will pay for this one,\" says one of them, and looks at your belt.",
+ "fact_ransom": "They want",
+ "fact_purse": "In your purse",
+ "fact_left": "Until they tire of you",
+ "choices": {
+  "pay": {
+   "text": "Pay them ({ransom|money})",
+   "hint": "They cut the rope and you walk away now.",
+   "poor": "You have {coin|money}. It is not enough for them."
+  },
+  "slip": {
+   "text": "Work the rope loose and slip away",
+   "hint": "If they hear you, they will beat you and tie it tighter. A rope worked at once gives sooner the next night.",
+   "day": "Not by day, with their eyes on you. Wait for the dark.",
+   "tried": "They are watching you tonight. Tomorrow night, perhaps."
+  },
+  "friend": {
+   "text": "Wait for {friend}",
+   "hint": "{friend} is out there and will come after dark, with {share|money} of yours to buy a sleepy guard."
+  },
+  "work": {
+   "text": "Offer to work it off",
+   "hint": "Water, wood and their dirty pots, {work|hour} of it. Then you owe them nothing."
+  },
+  "dark": {
+   "text": "Wait for the dark",
+   "hint": "The rope and the day both wear thin."
+  },
+  "hour": {
+   "text": "Wait an hour",
+   "hint": "In {hours|hour} they will have had enough of feeding you, and take half your purse for it."
+  }
+ },
+ "told": {
+  "pay": "You pay {paid|money}. They cut the rope and point you down the hill.",
+  "slip": "The rope gives. You crawl past the fire and are gone before anyone turns a head.",
+  "caught": "A hand on your collar. They beat you, and tie the rope tighter than before. Hours go by.",
+  "friend": "A shadow by the post, and the rope falls. {friend} gave a guard {paid|money} to look the other way.",
+  "work": "You haul and scrub until your back is on fire. They untie you and laugh you out of the camp.",
+  "over": "They are tired of feeding you. They shake {paid|money} out of your purse and throw you out of the camp.",
+  "empty": "Nobody is left in the camp to hold you. You rub the rope through on a stone and go.",
+  "waited": "Time passes. The rope holds."
+ },
+ "journal": "Held at the outlaws' camp"
+}

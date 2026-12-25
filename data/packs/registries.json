@@ -4805,6 +4805,53 @@
    "id": "world.sickness",
    "match": "world/sickness.json",
    "collections": []
+  },
+  {
+   "id": "themes.dialogue.people",
+   "match": "themes/*/dialogue/people.json",
+   "collections": []
+  },
+  {
+   "id": "progression.night_live",
+   "match": "progression/night_live.json",
+   "collections": []
+  },
+  {
+   "id": "world.stealth",
+   "match": "world/stealth.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.stealth_words",
+   "match": "themes/*/realm/stealth_words.json",
+   "collections": []
+  },
+  {
+   "id": "ai.town_lives",
+   "match": "ai/town_lives.json",
+   "collections": [
+    {
+     "path": "relations",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "sex",
+      "age",
+      "word"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.realm.captive_words",
+   "match": "themes/*/realm/captive_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.journeys_end",
+   "match": "themes/*/realm/journeys_end.json",
+   "collections": []
   }
  ]
 }

@@ -300,7 +300,7 @@ func _drawn(lv: LivingValley, dummy: Vector3, side: Vector3, view: StringName) -
 	for e: Dictionary in fx._live:
 		off = e.get("off", off)
 	var struck := await _struck("spell_bolt")
-	await _both(20)
+	await _both(75)                          # (he burns: a tick each half second is drawn on him as well)
 	var on_him := int(marks.call())
 	await _rest(lv)
 	await _stand(lv, dummy, side, 5.5)
@@ -375,6 +375,8 @@ func _rest(lv: LivingValley) -> void:
 		if lv.player_actor.fsm.state == ActionFSM.State.IDLE and lv._active_projectiles.is_empty():
 			break
 	lv.player_actor.vitals.reset()
+	var w := lv._valley_spells().will_of(lv.player_actor.actor_id)      # his Will as his wind: this test asks where a spell goes (test_sk_no_will: what a spent man gets)
+	w["cur"] = w["max"]
 	lv.last_projectile_fired = {}
 	hits.clear()
 
@@ -427,8 +429,15 @@ func _run() -> void:
 		_ok(not bolts.values().has(false), "YN1 %s: the bolt strikes the straw man at %s m" % [view, bolts])
 		await _stand(lv, dummy, side, 1.0)
 		hits.clear()
-		lv.action_cast_spell_touch()             # (what the key did here before)
-		_ok(by_reach_only >= 2 and not await _struck("spell_bolt"), "YN1 %s planted: the touch, which %d of them were by reach alone, strikes nobody" % [view, by_reach_only])
+		lv.action_cast_spell_touch()             # (what the key did here before; harmless then, it strikes since magic has bodies: SpellField._touch)
+		_ok(by_reach_only >= 2 and await _struck("spell_bolt"), "YN1 %s: the touch, which %d of them were by reach alone, strikes him too" % [view, by_reach_only])
+		await _rest(lv)
+		await _stand(lv, dummy, side, 4.0)
+		lv.player_ctrl.cam_yaw += deg_to_rad(50.0)
+		await _both(6)
+		hits.clear()
+		root.push_input(_key(&"cast_bolt"))
+		_ok(not await _struck("spell_bolt"), "YN1 %s planted: with the crosshair beside him the same look says nobody was struck" % view)
 		await _rest(lv)
 		await _turns(lv, dummy, side, view)
 		if not lane.is_empty():

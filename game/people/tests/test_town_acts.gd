@@ -15,6 +15,7 @@ extends SceneTree
 ##        rule names (war, unrest, want) change nothing
 ##   TA4  town_acts data is sound: reasons are TownPressure tokens, zones, activities and anchors exist
 ##   TA6  every activity a rule moves people into has ambient lines of its own (data/ai/ambient_barks.json)
+##   TA7  hard times never empty the market: one keeper minds a stall (a first morning's errand is bought there)
 ##   TA5  planted faults: the town weights zeroed (store), the shares zeroed (table) and a rule naming an unknown
 ##        activity are each caught by the same judges
 ## Prints the measured shifts (the note for docs/WORLD_VITALITY.md).
@@ -59,7 +60,29 @@ func _go() -> void:
 		u.check(reasons[r] == [r], "TownPressure names %s for its row" % r, str(reasons[r]))
 	_store_part(reasons)
 	_table_part(reasons)
+	var none := _empty_markets(true)
+	u.check(none.is_empty(), "TA7: in forty worlds, through siege, famine, fire and hunger, somebody minds a stall from eight to four", str(none))
+	var planted := _empty_markets(false)
+	u.check(not planted.is_empty(), "TA7: planted fault (nobody is kept back) is caught", str(planted.slice(0, 6)))
 	quit(u.finish())
+
+
+## "seed reason hour" where nobody stands behind any counter (`kept`: with the rules' `not_keys`, or without them).
+func _empty_markets(kept: bool) -> Array:
+	var bad: Array = []
+	for sd in range(1, 41):
+		var t := ResidentScheduleTable.new(sd, true)
+		if not kept:
+			t.set(&"_town_rules", (t.get(&"_town_rules") as Array).map(func(r: Dictionary) -> Dictionary:
+				var c := r.duplicate()
+				c.erase("not_keys")
+				return c))
+		for why: String in ["siege", "famine", "fire", "hunger"]:
+			t.town_reasons = [why]
+			for m in range(8 * 60, 16 * 60, 60):
+				if not (t.get(&"people") as Array).any(func(p: Dictionary) -> bool: return String((t.at_person(p, m, false) as Dictionary).get("activity", "")) == "stall_front"):
+					bad.append("%d %s %02d:00" % [sd, why, m / 60])
+	return bad
 
 
 # ------------------------------------------------------------------ the store (inn-evening scoring)

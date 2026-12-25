@@ -20,6 +20,9 @@ static func knows(role: String, building: String) -> bool:
 	return KNOWING.has(role) or building == "tavern" or building == "market"     # theme-lint: ok (building token)
 
 
+const WAYS := 12                      # ways to say each step, in the theme's war_words.json (reasons.<step>.0 ..)
+
+
 static func _w(key: String) -> String:
 	return ValleyWarCampaign.words("reasons." + key)
 
@@ -56,14 +59,14 @@ static func rows(ch: Object, sid: int, teller := 0) -> Array:
 static func _row(ch: Object, kind: String, ev: Dictionary, teller: int) -> Dictionary:
 	var chain: Array = ch.call(&"why_events", int(ev.id))
 	var body := func(e: Dictionary) -> String: return ValleyWarCampaign._sentence(DirectiveDesk._body(String(e.get("text", "")), int(e.get("tick", 0))))
-	var way := posmod(teller, 3)
-	var out := {"event": int(ev.id), "kind": kind, "cause": 0, "root": 0, "text": _w("what.%d" % way) % String(body.call(ev))}
+	var way := func(step: int) -> int: return posmod(teller * [1, 5, 7, 11][step] + step, WAYS)      # not the same three words together from two mouths
+	var out := {"event": int(ev.id), "kind": kind, "cause": 0, "root": 0, "text": _w("what.%d" % way.call(0)) % String(body.call(ev))}
 	if chain.size() < 2:
-		out["text"] += " " + _w("nobody_knows.%d" % way)
+		out["text"] += " " + _w("nobody_knows.%d" % way.call(3))
 		return out
 	out["cause"] = int(chain[1].id)
-	out["text"] += " " + _w("because.%d" % way) % String(body.call(chain[1]))
+	out["text"] += " " + _w("because.%d" % way.call(1)) % String(body.call(chain[1]))
 	if chain.size() > 2:
 		out["root"] = int(chain[-1].id)
-		out["text"] += " " + _w("behind.%d" % way) % String(body.call(chain[-1]))
+		out["text"] += " " + _w("behind.%d" % way.call(2)) % String(body.call(chain[-1]))
 	return out

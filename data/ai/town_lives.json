@@ -1,0 +1,177 @@
+{
+ "schema": "realm-ai/1",
+ "id": "town_lives",
+ "version": 1,
+ "doc": "Births, deaths and heirs among Belorgard's walked people (docs/cloud/x/lives.md). Read by game/people/town_lives.gd (rules), game/ai/resident_schedule_table.gd (who stands where) and game/scenes/valley/valley_lives_life.gd (graveside, cradle, talk). Rates are the Chronicle's own (chronicle/src/sys_people.cpp intent_demography): death_pm is deaths in a thousand a year by age band, hunger and plague multiply it as there; births are the town's deaths in a common year plus the growth its head count shows. Braces in words: {first} {name} {age} the dead or the child; {heir} {hfirst} {rel} the heir; {kin} the nearest left; {parent} {pfirst} the parent; {trade}; {when}; {cost}.",
+ "rules": {
+  "doc": "Days are game days, a year is 360. gap_days: least days between two deaths of walked people; year_max: most in any 360 days (a plague too). heir_days: how long a post stands empty (least, most). talk_days: how long the dead are spoken of. home_days: how long a parent keeps to the house. cradle_days: how long the cradle stands out. foretell_days: how long before a birth it is spoken of. cast_birth_pm: share of the town's births that fall to a walked household. street: how many heads the walked people know by name behind the other doors; a bigger town buries and christens the rest without them. phase_pm: how much of the first wait is already behind the town when a journey begins (least, most), a thousandth of one death or birth.",
+  "death_pm": [[5, 45], [15, 6], [40, 9], [55, 18], [65, 40], [75, 90], [85, 200], [999, 400]],
+  "street": 90,
+  "town_death_pm": 24,
+  "town_birth_pm": 30,
+  "gap_days": 45,
+  "year_max": 3,
+  "town_gap_days": 12,
+  "heir_days": [2, 4],
+  "talk_days": 10,
+  "home_days": 7,
+  "cradle_days": 14,
+  "foretell_days": 20,
+  "cast_birth_pm": 350,
+  "birth_ages": [19, 42],
+  "birth_rest_days": 540,
+  "elder_age": 62,
+  "grown_age": 14,
+  "play_age": 5,
+  "phase_pm": {"cast": [820, 980], "town": [600, 950], "birth": [500, 900]},
+  "graves_max": 12,
+  "kin_opinion_pm": 60,
+  "friend_opinion_pm": 20,
+  "gift_cost": 6,
+  "gift_opinion_pm": 50,
+  "gather": "09:30",
+  "burial": ["11:00", "13:30"],
+  "home_hours": ["08:00", "18:00"]
+ },
+ "spare": {"doc": "People this never takes: the Flagon's keeper and the lord of the yard carry scenes written round them (the first hour, the bout).", "always": ["marta_quillfeather", "ser_aldric"]},
+ "keepers": {"doc": "Posts the player leans on most: never two of these in a row.", "keys": ["orin_forge", "edyth_barrow", "torwald_reed", "odile_vane", "rowan_ash", "maelis_coin"]},
+ "no_child": ["odile_vane", "ser_aldric", "marta_quillfeather", "edyth_barrow", "wendel_marsh"],
+ "ages": {"orin_forge": 47, "marta_quillfeather": 44, "maelis_coin": 41, "vela_loom": 33, "dain_copper": 38, "tessa_road": 31, "wendel_marsh": 71, "harl_tenpenny": 36, "odile_vane": 39, "ser_aldric": 43, "torwald_reed": 49, "garren_pike": 37, "lyra_fenwick": 29, "rowan_ash": 34, "edyth_barrow": 68, "baker": 35, "night_watch": 30, "children_0": 8, "children_1": 6},
+ "trades": {"orin_forge": "the smith", "marta_quillfeather": "the innkeeper", "maelis_coin": "the factor", "vela_loom": "the weaver", "dain_copper": "the broker", "tessa_road": "the caravaner", "wendel_marsh": "the farmer", "harl_tenpenny": "the carter", "odile_vane": "the priest", "ser_aldric": "the knight", "torwald_reed": "captain of the watch", "garren_pike": "sergeant of the watch", "lyra_fenwick": "warden of the watch", "rowan_ash": "the clerk", "edyth_barrow": "the healer", "baker": "the baker", "night_watch": "of the night watch"},
+ "titles": {"torwald_reed": {"f": "Captain", "m": "Captain"}, "garren_pike": {"f": "Sergeant", "m": "Sergeant"}, "lyra_fenwick": {"f": "Warden", "m": "Warden"}, "rowan_ash": {"f": "Clerk", "m": "Clerk"}, "odile_vane": {"f": "Sister", "m": "Brother"}, "edyth_barrow": {"f": "Matron", "m": ""}},
+ "sworn": {"doc": "Posts nobody inherits by blood: a new hand is named to them.", "keys": ["torwald_reed", "garren_pike", "lyra_fenwick", "night_watch", "odile_vane", "rowan_ash"]},
+ "stand_in": {"doc": "Who may mind a post while its keeper is at home with a child, in order.", "keys": ["tessa_road", "dain_copper", "vela_loom", "harl_tenpenny", "maelis_coin"], "work": ["stall_front", "closing_stall", "smith_hammering", "lighting_forge", "tallying"]},
+ "names": {
+  "f": ["Thirza", "Damaris", "Ysolt", "Philippa", "Amabel", "Clemence", "Edony", "Avice", "Sidony", "Petronel", "Bettris", "Idony", "Marjory", "Lettice", "Sibley", "Ellota", "Aldith", "Orabel", "Rohese", "Melisent", "Muriel", "Agace", "Elfreda", "Heloise", "Isolda", "Osanna"],
+  "m": ["Aubrey", "Bartram", "Colman", "Diggory", "Jocelin", "Miles", "Noll", "Warin", "Jankin", "Crispin", "Clement", "Osbern", "Gamel", "Emmot", "Everard", "Lucas", "Thorold", "Hubert", "Reynold", "Nicol", "Symond", "Elyas", "Gerold", "Leofwin", "Norris", "Quentin"]
+ },
+ "surnames": ["Stroud", "Thacker", "Wickham", "Garside", "Marlow", "Penhallow", "Dray", "Sallow", "Mott", "Hurst"],
+ "relations": [
+  {"id": "mother", "sex": "f", "age": [22, 34], "word": "mother", "once": true, "under": 50},
+  {"id": "father", "sex": "m", "age": [24, 36], "word": "father", "once": true, "under": 50},
+  {"id": "aunt", "sex": "f", "age": [14, 30], "word": "aunt"},
+  {"id": "uncle", "sex": "m", "age": [14, 30], "word": "uncle"},
+  {"id": "cousin_f", "sex": "f", "age": [4, 18], "word": "cousin"},
+  {"id": "cousin_m", "sex": "m", "age": [4, 18], "word": "cousin"}
+ ],
+ "causes": {
+  "plague": "of the fever",
+  "hunger": "of the hungry months",
+  "winter": "of the cold",
+  "age": "in their sleep, of old age",
+  "sickness": "of a sickness of the lungs",
+  "hurt": "of a fall",
+  "war": "in the war",
+  "blade": "by a blade"
+ },
+ "words": {
+  "prompt_burial": "[@interact] Stand with them at {first}'s grave",
+  "prompt_grave": "[@interact] Read the stone",
+  "prompt_cradle": "[@interact] Leave {cost} for {first}, new born",
+  "prompt_cradle_look": "[@interact] Look in on {first}",
+  "news_death": "{name}, {trade}, has died {cause}. The burial is tomorrow at noon, by the shrine on the east road.",
+  "news_death_kin": "{name}, {kin}'s {rel}, has died {cause}. The burial is tomorrow at noon, by the shrine on the east road.",
+  "news_death_war": "{name}, {trade}, fell in the war. A stone is set tomorrow at noon, by the shrine on the east road.",
+  "news_burial": "{name} is buried today at noon, by the shrine on the east road. You may stand with them.",
+  "news_heir": "{heir}, {late}'s {rel}, has taken up as {trade}.",
+  "news_heir_sworn": "{heir} is named {trade} in place of {late}.",
+  "news_heir_new": "{heir} has taken over from {late} as {trade}.",
+  "news_birth": "{parent} has a {child}: {first}. The cradle stands by the door.",
+  "away": "While you were away: {list}",
+  "away_death": "{name} died",
+  "away_heir": "{heir} took up {late}'s post",
+  "away_birth": "{first} was born to {parent}",
+  "attended": "You stand with them a while. Nobody says much. {kin} will remember that you came.",
+  "attended_alone": "You stand by the grave a while. The wind does the talking.",
+  "stone": "{name}, {trade}. Laid here on {date}, aged {age}.",
+  "stone_kin": "{name}, {rel} to {kin}. Laid here on {date}, aged {age}.",
+  "gift": "You tuck {cost} into the blanket. {parent} thanks you twice.",
+  "gift_poor": "You have not {cost} to leave.",
+  "cradle_look": ["{first} is asleep, both fists shut.", "{first} looks at you as if you owed money.", "{first} yawns at the whole valley.", "{first} is awake, and has opinions."],
+  "journal_death": "A burial in Belorgard",
+  "journal_heir": "A new face at an old post",
+  "journal_birth": "A child in Belorgard"
+ },
+ "talk": {
+  "death_fond": [
+   "{first} is dead, {cause}. I keep setting out two cups.",
+   "We lost {first}. {age} years old, and I thought we had longer.",
+   "You heard about {first}? I am not done being sorry yet.",
+   "{first} would have had something to say about all this quiet.",
+   "I walked past {first}'s door this morning and knocked. Habit."
+  ],
+  "death_plain": [
+   "{first} died, {cause}. {age}. It comes to all of us.",
+   "They say {first} went {cause}. A decent neighbour, all told.",
+   "{first} is gone. The town is one short, and you notice it at odd moments.",
+   "You will have heard about {first}. {age} years. Not a bad count.",
+   "It is {first} everyone is talking of. Dead, {cause}."
+  ],
+  "death_cold": [
+   "{first} is dead. I will not pretend we were friends.",
+   "They are all weeping for {first}. I will be civil and say nothing.",
+   "{first} still owed me an apology. I suppose I will not get it now.",
+   "Dead, {cause}. {first} and I never did agree on anything. Not even that."
+  ],
+  "death_kin": [
+   "{first} was my own blood. Forgive me if I am slow today.",
+   "I keep thinking I must tell {first} about it. And then I remember.",
+   "{age} years, {first} had. I was there for a good many of them.",
+   "We put on our good coats for {first}. That was the whole of what we could do."
+  ],
+  "burial_ahead": [
+   "The burial is {when} at noon, by the shrine on the east road. Come, if you like.",
+   "We lay {first} to rest {when}, noon, out by the shrine.",
+   "It is {when} at noon, at the shrine. {first} would like a crowd.",
+   "Noon {when}, by the shrine. Wear something dark."
+  ],
+  "thanks": [
+   "You stood with us at {first}'s grave. I have not forgotten it.",
+   "You came for {first}. That was kindly done.",
+   "I saw you at the graveside. {first} would have been pleased, and pretended not to be.",
+   "Not everyone came out for {first}. You did."
+  ],
+  "heir_warm": [
+   "{late} spoke well of you. I hope I can keep that up. I am {hfirst}.",
+   "So you are the one {late} went on about. {hfirst}. I have the post now.",
+   "{hfirst}. {late} said you were to be treated fairly here, so you will be.",
+   "I know you from {late}'s stories. I am {hfirst}, and I will try to be as good."
+  ],
+  "heir_plain": [
+   "You will be looking for {late}. It is me now. {hfirst}.",
+   "I am {hfirst}. I took over from {late}. Bear with me, I am still finding where things are kept.",
+   "{late} is gone. I am {hfirst}, and the work is the same.",
+   "{hfirst}. Yes, {late}'s old post. No, I do not do it the same way."
+  ],
+  "heir_cold": [
+   "{late} told me about you. I am {hfirst}, and I listened.",
+   "I am {hfirst}. {late} had a few words for you, and I will not repeat them.",
+   "You. {late} warned me. {hfirst}, if you must call me something.",
+   "{hfirst}. I have {late}'s post, and {late}'s opinion of you."
+  ],
+  "expect_self": [
+   "There will be one more in the house before the month is out. I tell everyone. I cannot help it.",
+   "I am to have a child, any day now. Do not make me laugh, it hurts.",
+   "If I am not here next time, I am at home with a small loud person.",
+   "We have borrowed a cradle. It squeaks. We will be sorry about that."
+  ],
+  "expect_other": [
+   "{parent} is expecting. The whole town has advice and most of it is wrong.",
+   "There is a child coming at {parent}'s. I have knitted something. It may be a hat.",
+   "{pfirst} is near her time, they say. The healer has been twice.",
+   "Any day now at {parent}'s. We could do with some good news."
+  ],
+  "birth_self": [
+   "{first}. That is the name. I have said it so often it sounds strange.",
+   "I have not slept since {first} came, and I have never been so pleased about it.",
+   "{first} has my nose. Poor little thing.",
+   "You must look in on {first}. By the door, in the cradle. Go softly."
+  ],
+  "birth_other": [
+   "{parent} has a {child}. {first}, they are calling the little one.",
+   "Have you seen {first}? All fists. {parent} is worn out and shining.",
+   "A {child} at {parent}'s. {first}. That makes one more of us.",
+   "{first} was born to {parent}. You can hear it from the well."
+  ]
+ }
+}

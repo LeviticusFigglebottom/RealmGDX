@@ -4,6 +4,7 @@ extends "res://world/settlement/tools/settlement_photos.gd"
 ## horse was not there yet, the memory, and where he was. Every frame over `long` ms by name: what the pager did in it, and whether a clock
 ## on a thread of its own, which touches nothing but the time, stood still with it (then the machine held it, not the game).
 ## POPPED: a place that came to stand out of nothing, no silhouette before it. NEAR: one whose houses came nearer than `near` m before him.
+## Before a cart that comes the other way he turns out, right, then left; only then is he set down further on (HELPED, what stood there, a picture).
 ## He rides as one who minds his horse: she is let breathe at a trot before she is blown.
 ## tour=1 (2: the other way round): from Belorgard's square by the roads to the smallest village, a middling town, the largest place and home, over again until
 ## the time is out; LEG lines give each way's frame times, the card's, the memory of game and card, and with shots=1 a picture of each
@@ -116,6 +117,22 @@ func _stood(from: int, to: int) -> int:
 			if b - a > 15000.0:
 				out += int(minf(b, to) - maxf(a, from))
 	return out / 1000
+
+
+## What stands before the horse where she could not go on: every body in a box as wide as she is, 3 m ahead of her.
+func _in_the_way(hb: HorseBody, ahead: Vector2) -> void:
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.2, 1.5, 3.0)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = box
+	q.collision_mask = 0xFFFFFFFF
+	var d := Vector3(ahead.x, 0.0, ahead.y).normalized()
+	q.transform = Transform3D(Basis.looking_at(d), hb.global_position + d * 2.2 + Vector3.UP * 1.25)
+	for hit: Dictionary in hb.get_world_3d().direct_space_state.intersect_shape(q, 12):
+		var n := hit["collider"] as Node3D
+		if n != null:
+			print("IN THE WAY %s (%s) at %s, layer %d; she stands at %s, refuses '%s'" % [n.get_path(), n.get_class(), n.global_position.snapped(Vector3.ONE * 0.1), int(n.get(&"collision_layer")),
+				hb.global_position.snapped(Vector3.ONE * 0.1), hb.refusal])
 
 
 func _xz(p: Vector3) -> Vector2:
@@ -316,6 +333,8 @@ func _run() -> void:
 			leg_from = Time.get_ticks_usec()
 			continue
 		var aim := pts[i] - here
+		if stuck_ms > 1500:                           # a cart comes the other way: round it, first by the right, then by the left
+			aim = aim.normalized().rotated(1.1 if stuck_ms < 3700 else -1.1)
 		lv.player_ctrl.cam_yaw = atan2(aim.x, aim.y) + PI
 		if not vm.is_mounted(slot):                    # thrown, or down: on again where she stands
 			unhorsed += 1
@@ -333,6 +352,8 @@ func _run() -> void:
 			if there:                                 # the ground is there and he does not get on: that is the way's fault, and told
 				helped += 1
 				print("HELPED at %.1f s: no way on at %s, set down %s further on; mounted %s" % [(now - t0) / 1.0e6, here.round(), pts[i].round(), vm.is_mounted(slot)])
+				_in_the_way(hb, _xz(hb.forward()))
+				root.get_texture().get_image().save_png(_out.path_join("helped_%02d.png" % helped))
 				_saddle(lv, vm, hb, slot, pts[i], pts[mini(i + 1, pts.size() - 1)])
 			stuck_ms = 0
 		if (now - t0) / 60.0e6 > int(minute["n"]) + 1:
