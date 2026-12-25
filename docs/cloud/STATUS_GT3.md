@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 14:50 UTC, renewed by a script every quarter of an hour)
+(state of 15:06 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,10 +39,9 @@
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1225_103351_dungeons_gt3 | claude/prod-places f35150f82 | 8 green, 1 not | test_site_puzzles_by_hand.PH6_seeds_9_10 | - |
 | 1225_125231_motion-water12c_gt3 | claude/prod-motion-water 00f623297 | 0 green, 2 not | - | test_defeat_frame.alone |
-| 1225_133000_perf-room1_gt3 | claude/prod-perf-room-cmp 474d4878c | 1 green, 0 not | test_place_asks, plan_cmp_0_6 | - |
-| 1225_140716_perf-marks3_gt3 | claude/prod-perf-marks3 f1cde5b82 | 0 green, 0 not | - | day_turn, test_every_script_loads |
+| 1225_140716_perf-marks3_gt3 | claude/prod-perf-marks3 f1cde5b82 | 1 green, 0 not | day_turn | - |
+| 1225_145413_creatures-hill_gt3 | claude/prod-creatures-yards d6361649f | 0 green, 0 not | - | test_beast_places, test_place_bodies_kinds_fossil_bed_lane_cr, test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_1301, test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_1701, test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_2101, test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_901, test_place_bodies_stand, test_place_bodies_walk_lane_cr |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
