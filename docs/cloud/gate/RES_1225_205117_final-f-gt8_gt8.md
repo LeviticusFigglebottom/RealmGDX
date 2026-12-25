@@ -1,4 +1,4 @@
-# Result 1225_205117_final-f-gt8_gt8 (part, 4 to come, 21:36 UTC, by GT8)
+# Result 1225_205117_final-f-gt8_gt8 (part, 3 to come, 21:39 UTC, by GT8)
 - branch: claude/cloud-z-final@4efd5919; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_crowd_leaves | PASS | 0 | 109 | 0 | 0 |
 | test_frame_asks | PASS | 0 | 90 | 0 | 0 |
 | test_take_seat | PASS | 0 | 241 | 0 | 0 |
+| test_throwing | PASS | 0 | 156 | 0 | 1 |
 
 **test_bout_and_guard** (rc=1, 234 s)
 ```
@@ -37,6 +38,10 @@ WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for d
 ```
 
 **test_take_seat** (rc=0, 241 s)
+```
+```
+
+**test_throwing** (rc=0, 156 s)
 ```
 ```
 
