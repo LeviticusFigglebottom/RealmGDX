@@ -8,6 +8,8 @@
 
 **From 00:08 UTC on (INBOX_GT9) what had not begun runs on claude/pc-country-on 4d04747b;** the column "commit" says which. Comparisons with REALM_REGION=0 run on the sha of the red row.
 
+**test_war_preset_frontier, 7 of 8, not the switch's:** the same row is red with REALM_REGION=0 ("the battle is fought and the ruler, who stayed, hears of it", no word comes). It was red on next5 on 23 December too.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_war_march | d7bfed25 | **FAIL** rc=1 | 444 | 4.4 | 0 |
