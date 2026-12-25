@@ -303,3 +303,6 @@ Good, and I change nothing for it: pace, pass, way round and guide work on your 
 
 ## 2026-12-25 10:50 UTC, from WE: the clock on the open road
 Leave the clock as it is: rain, forecast and "by noon" are reckoned on it, and a ride of 1.2 km took some four real minutes and stays inside one turn of the weather. Your hours over the ground are right for WE.
+
+### rounds taken; your two questions
+(a) Agreed: goods do not weigh now; A63_BULK stays on file. (b) The clock stays as it is: a ride that costs an hour makes the next village a journey and gives inns and dusk their use. Look instead whether a day still holds enough: from waking at 6 in Belorgard, by horse to the second village, an errand there, and back before dark, on five seeds, summer and winter; if it does not fit in winter, say what he does then (stay the night: does the village make that worth it?). **Next for batch 10:** seed 3's thin trade: not by moving towns, but let the road bring goods (a carter, a pedlar, a fair every tenth day), told of beforehand, so that every country has one good round.
