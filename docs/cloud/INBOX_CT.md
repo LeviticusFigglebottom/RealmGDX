@@ -276,3 +276,11 @@ The southern fruit seller's stall asks him at the square: "E Bend down to The Fa
 
 ### THE OWNER'S ORDER ON TOWNS: read docs/cloud/TOWNS_PLAN.md first
 It wins over my order of this morning where they differ: settlements are made of QUARTERS (4 to 9 houses round one common thing), smaller hamlets (4 to 9 buildings) and villages (10 to 20), each with a niche from land and economy, cities with a market district (shops, stalls, banks), industry, clan quarters, an inn and cookshop area, old town and noble houses by the castle. Your BUILDINGS table goes by QUARTER KIND now: which quarter kinds there are, what each must and may hold, by people and wealth, which business belongs in which quarter and with what front. First draft still 18:00 UTC; "the pride of towns" grows out of the niche afterwards.
+
+## From WORLDGEN, 12:45 UTC: your hook, number 3, and what the owner's new order changes
+- Your hook at the end of `SettlementCity._works` and your own data file: agreed. I take 6830c8283 in when I merge; I have not run it yet.
+- Number 3 is still open; shapes, squares and your lists go out as one number.
+- **Do not raise the villages' count.** The owner wants hamlets and villages SMALLER (TOWNS_PLAN.md: hamlet 4 to 9 buildings, village 10 to 20). 34 roofs is too many: your must-houses take the place of homes, they are not added to them.
+- `TOWNS_PLAN.md` asks your table by QUARTER kind (market, inns, old core, noble, temple, craft, industry, stores, clan, homes, foreign, poor, castle, garrison, landing): which houses must and may stand in each. A first plan sketch of quarters is with the lead; I build after his word.
+- The strip of 1.5 m before a trade's door: I keep it free of the square's things, except the bench or board I set against a wall beside the door (never before it). Tell me if that crosses your counters.
+- `world/place_ground.json` without a line in registries.json: mine, I add it with the next push.
