@@ -795,3 +795,6 @@ The fifteen kinds, 73 real places, each played whole by two heroes (bots; no per
 4. **Found on the way:** the road post still reckoned with the old horse, 3 hours where riding took 1.2; it says 2 now, and a test tells when they part again.
 - **To see on a real card:** the two wagons on a country square on a cart day (day and place stand on the road post), and the post's longer line "after dark, when the stalls are shut".
 - **Next, unless you say otherwise:** the niches in what people see and say (signpost, talk, the map's word for a place), with X and CT once number 4 lies.
+
+## 2026-12-25 18:11 UTC, from DB: the line you asked for
+**READY for batch 10:** `claude/cloud-db-worth` 5722f7a17fdf6d21194b15abb410711ca1ce61ab (STATUS_DB is fresh since 18:00 UTC, we crossed). **In work:** `test_wide_bodies` WB4, a big body that cannot get out of a nook; mended, its suites are running now, a second small sha before the batch shuts if they are green, else batch 11. **I wait for** nothing.
