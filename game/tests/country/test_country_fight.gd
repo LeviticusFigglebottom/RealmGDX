@@ -118,29 +118,29 @@ func _run() -> void:
 	var a: RigActor = c.v.player_actor
 	# ---- a robber who was told nothing
 	var idle: String = await _robber(false)
-	var hp0: float = a.vitals.health
+	var hp0: float = a.vitals.hp
 	await c.seconds(8.0)
-	c.gate("CF8", idle != "" and a.vitals.health >= hp0 - 0.01, "planted: one who has nothing against him strikes no blow")
+	c.gate("CF8", idle != "" and a.vitals.hp >= hp0 - 0.01, "planted: one who has nothing against him strikes no blow")
 	# ---- the first
 	var one := await _robber(true)
 	(_f(one))["hp"] = minf(float(_f(one).get("hp", 70.0)), 60.0)
-	hp0 = a.vitals.health
+	hp0 = a.vitals.hp
 	var came := false
 	for _i in 1500:
 		await physics_frame
-		if a.vitals.health < hp0 - 0.5 or a.is_down():
+		if a.vitals.hp < hp0 - 0.5 or a.is_down():
 			came = true
 			break
 	var g: Vector3 = (_f(one)["actor"] as Node3D).global_position if not _f(one).is_empty() else Vector3.INF
-	c.gate("CF1", came and absf(g.y - float(c.v.world.ground_y_at(g.x, g.z))) < 1.2, "a robber comes over the field and strikes", "%.0f of %.0f health, he %.1f m away" % [a.vitals.health, hp0, g.distance_to(c.pos())])
-	a.vitals.health = a.vitals.max_health
+	c.gate("CF1", came and absf(g.y - float(c.v.world.ground_y_at(g.x, g.z))) < 1.2, "a robber comes over the field and strikes", "%.0f of %.0f health, he %.1f m away" % [a.vitals.hp, hp0, g.distance_to(c.pos())])
+	a.vitals.hp = a.vitals.max_hp
 	var won := await _fight(one, 60.0)
 	await c.seconds(2.0)
 	var lies: Vector3 = (_f(one)["actor"] as Node3D).global_position if not _f(one).is_empty() and is_instance_valid(_f(one)["actor"]) else g
-	c.gate("CF2", won and not a.is_down() and _defeats().is_empty() and absf(lies.y - float(c.v.world.ground_y_at(lies.x, lies.z))) < 1.2, "by the attack key he beats him, and the body lies on the ground", "he has %.0f health left" % a.vitals.health)
+	c.gate("CF2", won and not a.is_down() and _defeats().is_empty() and absf(lies.y - float(c.v.world.ground_y_at(lies.x, lies.z))) < 1.2, "by the attack key he beats him, and the body lies on the ground", "he has %.0f health left" % a.vitals.hp)
 	# ---- the second
 	var two := await _robber(true)
-	a.vitals.health = 12.0
+	a.vitals.hp = 12.0
 	var p0: int = c.purse()
 	var fell := c.pos() as Vector3
 	var down := false

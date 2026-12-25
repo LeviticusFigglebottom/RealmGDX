@@ -106,3 +106,14 @@ func hold_w(to: Vector3, stop := 6.0, secs := 60.0) -> bool:
 		await D.tree.physics_frame
 	Input.action_release(&"move_forward")
 	return there
+
+
+## A whole day goes by where he stands (STAGED as pass_to_hour is), and it is `h` o'clock.
+func next_day(h: float) -> void:
+	ValleyLawLife.pass_minutes(v, 720)
+	await D.frames(2)
+	ValleyLawLife.pass_minutes(v, 720)
+	await D.frames(2)
+	if absf(hour() - h) > 1.0:
+		await pass_to_hour(h)
+	await seconds(1.0)

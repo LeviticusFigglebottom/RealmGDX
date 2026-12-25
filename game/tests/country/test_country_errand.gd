@@ -6,7 +6,7 @@ extends SceneTree
 ##   CE3  with too little in his pack it cannot be handed over
 ##   CE4  he buys what is wanted at the stalls and shops of that town or of the country, or has it (STAGED when nobody sells it), and
 ##        gives it: the sum is his, the goods are gone, once
-##   CE5  the day after next the house says what came of it
+##   CE5  some days later the house says what came of it
 ##   CE6  PLANTED: handed over twice it would pay twice; the second time there is nothing to give it for
 ##   godot --headless --path game --script res://tests/country/test_country_errand.gd
 
@@ -58,7 +58,7 @@ func _run() -> void:
 			await c.leave()
 		if not town.is_empty():
 			break
-		await c.pass_to_hour(9.9 if c.hour() > 10.0 else 10.0)
+		await c.next_day(10.0)
 	var o := _order().duplicate()
 	if not c.gate("CE1", not town.is_empty() and String(o.get("who", "")) != "" and words.contains(String(o["who"])) and not words.contains("{"), "in %s somebody is short of something" % town.get("name", "no town"), words.left(400)):
 		quit(await c.end("COUNTRY ERRAND"))
@@ -109,7 +109,7 @@ func _run() -> void:
 	await c.leave()
 	var after := ""
 	for _d in 4:
-		await c.pass_to_hour(9.9 if c.hour() > 10.0 else 10.0)
+		await c.next_day(10.0)
 		if await _ask(b):
 			after = _page()
 		await c.leave()

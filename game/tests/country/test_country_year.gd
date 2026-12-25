@@ -76,7 +76,7 @@ func _run() -> void:
 	await c.D.wait_ground()
 	var gone: int = c.tick() - t0
 	c.gate("CY1", absi(gone - days * 1440) <= 60 and absi(ValleyOrientation.visible_minute(c.v) - m0 - days * 1440) <= 5, "%d days pass" % days, "the Chronicle %d minutes, the sky %d" % [gone, ValleyOrientation.visible_minute(c.v) - m0])
-	c.gate("CY2", c.pos().distance_to(at) < 5.0 and c.grounded() and not c.v.player_actor.is_down() and c.v.world.fall_net.respawns == falls, "he stands where he stood", "%.1f m, %.0f health" % [c.pos().distance_to(at), c.v.player_actor.vitals.health])
+	c.gate("CY2", c.pos().distance_to(at) < 5.0 and c.grounded() and not c.v.player_actor.is_down() and c.v.world.fall_net.respawns == falls, "he stands where he stood", "%.1f m, %.0f health" % [c.pos().distance_to(at), c.v.player_actor.vitals.hp])
 	var now := _towns()
 	var mv := _moved(before, now)
 	print("  %s: %s" % [town["name"], str(now.get(sid, {})).left(500)])
