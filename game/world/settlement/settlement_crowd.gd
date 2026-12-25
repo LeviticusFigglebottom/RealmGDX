@@ -954,6 +954,8 @@ func sky(asks: StringName, minute: float, first := false) -> void:
 ## under their own roof (or the inn's) instead.
 func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 	var out := a.by_hour.duplicate()
+	if a.town.called.has(a.key):               # somebody waits for them (call_out): to the door, ill or not, in any weather
+		return out
 	if a.under_roof >= 0 and not a.on_duty and (a.ill or (a.town.plague and a.idle)):
 		for h in 24:            # the sick show themselves for an hour or two at noon, the children are kept in
 			if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and not (a.ill and asks == &"" and h >= ILL_OUT_H[0] and h < ILL_OUT_H[1]):
