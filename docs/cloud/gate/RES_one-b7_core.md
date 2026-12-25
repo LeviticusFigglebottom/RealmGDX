@@ -1,5 +1,5 @@
 # RES one-b7_core
-- **in work, 258 to go**, GT7, 2026-12-25 06:31 UTC. claude/cloud-z-batch9 **dca0b2f01** since 05:45 UTC (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 255 to go**, GT7, 2026-12-25 06:33 UTC. claude/cloud-z-batch9 **63154ca6c** since 06:33 UTC, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **37 green, 16 red.** SCRIPT ERROR lines: 5. Orphan or leak lines: 33 suites.
 
@@ -9,6 +9,10 @@
 - `test_db_barrow_e2e` BE1: he walks by keys to Hollowbone Barrow's mouth and is stuck 73 m short; the prompt does come up in the end.
 - `test_dg_bot_e2e`, `test_dg_earth_e2e` were killed for memory (4.8 GB each, three beside each other), no verdict; they run again.
 - `test_dg_perils_dead_e2e` WHO: the dead one at the door is "Lamwin Tedrics", the one missing from the roll "Aga Tedrics": two of one house, the wrong name on one side; SAVED follows from it. COST (also in perils_beasts) is milliseconds beside other games.
+- The camp on batch 9: `test_camp_mod_e2e` and `test_camp_days_e2e` green; **`test_camp_pay_e2e` P6 stays red:** F1's page does not open, and a line of the camp names coin ("A copper says that crow goes first.").
+- **`test_inn_key_as_told` (dca0b2f01; killed for memory at 298 s, no verdict yet): the net under the inn's bodies caught the player 79 times**, "sunk 0.25 m into solid voxels" and put back at (-8.12, 3.05, 3.38), from the first place the test sets him on, (-2.22, 3.05, 1.98). Whether the test sets him down inside the floor or the inn's floor is wrong there, was not looked at; it runs again.
+- `test_envoys` EMBASSY: in 614 days no neighbour's court turned to him (wanted within two and a half years); red on the switch's list too.
+- `test_enlist_frontier`, `test_key_as_told_country` were killed for memory and run again.
 
 ## Red
 - `test_camp_mod_e2e` [b9474058] rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
