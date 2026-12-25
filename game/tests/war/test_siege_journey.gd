@@ -111,11 +111,12 @@ func _swing_until_over(vb: ValleyBattle, t_end: int) -> void:
 
 func _journey_host() -> void:
 	print("-- HOST")
-	if not await _boot("siege_host"):
+	if not await _boot("siege_host", "great", WW.crown_where("", "great", WW.prey_next_door, 8, true)):
 		_ok("HOST", "New Journey boots the valley", false)
 		return
 	var home := int(v.session.active_settlement_id)
-	if (await _declare("HOST")).is_empty():
+	if (await _declare("HOST", false, true)).is_empty():
+		_ok("HOST", "a neighbour holds a town of this country", false, "none in reach")
 		await _quit_journey()
 		return
 	await _flagon("sleep")
@@ -130,7 +131,7 @@ func _journey_host() -> void:
 	var town := int(ride.get_slice(":", 1))
 	for _i in 600:
 		await _frames(1)
-		if int(v.session.active_settlement_id) == town and _vs().props != null:
+		if int(v.session.active_settlement_id) == town and _vs().props != null and not v.world.is_held(v.player_actor):
 			break
 	_ok("HOST", "the ride takes the player to the besieged town", town != 0 and int(v.session.active_settlement_id) == town, "%s; at %d" % [ride, int(v.session.active_settlement_id)])
 	if town == 0:

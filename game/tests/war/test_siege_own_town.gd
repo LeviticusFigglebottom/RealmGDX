@@ -16,7 +16,7 @@ extends SceneTree
 const LJ := preload("res://tests/life/life_journey.gd")
 const WW := preload("res://tests/war/war_worlds.gd")
 const E := preload("res://people/people_enums.gd")
-const PRESET := "shattered_provinces"
+const PRESET := "old_empire"          # where no rule bounds a realm: in the Provinces one at its limit sacks a town and goes, and nothing falls (cloud PR)
 const HOST_MEN := 5000
 const FEW := 40                      # the fewest debug_set_host_troops takes
 
@@ -267,7 +267,9 @@ func _journey() -> void:
 		return
 	LJ.press_card(v, "leave")
 	await _frames(2)
-	_ok("CARD", "reading it has cost him nothing", _charges().is_empty() and _events(v.session.deeds.ensure()).is_empty() and _reading() == was)
+	var now := _reading()
+	_ok("CARD", "reading it has cost him nothing", _charges().is_empty() and _events(v.session.deeds.ensure()).is_empty() and int(now.town) == int(was.town) and int(now.realm) == int(was.realm) and int(now.opinion) >= int(was.opinion) - 20,
+		"%s -> %s, %s" % [str(was), str(now), str(_charges())])      # what people think of him drifts a little with the hours; the storm itself costs him over a hundred
 	if not await _save("before"):
 		_ok("HOLD", "the hour before the storm is saved", false)
 		return

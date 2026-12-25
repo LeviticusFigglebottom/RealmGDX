@@ -242,6 +242,27 @@ static func march_and_lose(ch: Object, r: Dictionary) -> bool:
 	return bool(f.ok) and not bool(f.won) and int(f.hours) >= 2
 
 
+## At peace, and a neighbour he beats holds one of the towns nearest to his seat (with the open country on those are its places): the war is
+## begun against that town, and `ch` runs until his host lies before it, a day at least. Spends `ch`.
+static func prey_next_door(ch: Object, r: Dictionary) -> bool:
+	if not in_peace(ch, r):
+		return false
+	var by: Array = towns_near(ch, int(r.get("seat", 0)))
+	for t: Dictionary in targets(ch, r):
+		if bool(t.ok) and int(t.settlement) in by and int(t.enemy_levy) * 3 <= int(t.levy) * 2 and _peaceful(ch, int(t.realm)):
+			ch.call(&"player_join", 0, int(r.get("seat", 0)), int(r.ruler))
+			ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
+			if not bool(ch.call(&"submit_directive", int(r.ruler), 0, WAR_KIND, int(t.settlement), 1)):
+				return false
+			for _q in 40 * 4:
+				ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 360)
+				if by.any(func(sid: int) -> bool: return bool(row_of(ch, sid).get("besieged", false)) and int(row_of(ch, sid).get("owner", 0)) == int(t.realm)):
+					ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1440)
+					return by.any(func(sid: int) -> bool: return bool(row_of(ch, sid).get("besieged", false)))
+			return false
+	return false
+
+
 ## At peace, with a neighbour to send envoys to and a third realm that no pact binds: it can attack a friend.
 static func has_outsider(ch: Object, r: Dictionary) -> bool:
 	var me := int(realm_of(ch, r).get("id", 0))

@@ -6,14 +6,13 @@ extends SceneTree
 ##   RC2  the countries of U_ROAD_SEEDS (default 5,12,40; "1-40" for all forty): no scene's reach meets a place's
 ##        (planted fault: the same without the grounds: some do)
 ##   RC3  the same countries: at least 3 places along the roads of each, and no stretch longer than ROAD_EMPTY_M without one of any sort
-##        near the road (planted fault, seed 12: its short roads are not gone along once more)
+##        near the road (planted fault: roads that end before their first gap, not gone along once more)
 ##   RC4  a scene that gives way takes nothing from the others: all sites clear of the grounds are the same with them and without
 ##
 ## Run: U_ROAD_SEEDS=1-40 godot --headless --path game --script res://tests/wayside/test_roadside_clear.gd
 
 const M := preload("res://world/wayside/wayside_model.gd")
 const MIN_ROAD_PLACES := 3
-const FAULT_SEED := 12
 const ROAD_EMPTY_M := 1900.0
 const NEAR_ROAD_M := 90.0
 
@@ -104,7 +103,7 @@ func _countries(pl: ValleyPlaces) -> void:
 	var few: Array = []
 	var changed: Array = []
 	var fault_on := 0
-	var fault_few := not FAULT_SEED in _seeds()
+	var fault_few := false
 	var seeds := _seeds()
 	for sd: int in seeds:
 		var bel := ValleyLandscapeBuilder.new()
@@ -141,12 +140,16 @@ func _countries(pl: ValleyPlaces) -> void:
 			float(pl.wc.stats["roads_m"]), by_road.size(), rows.size(), float(empty[0]), str(empty[1]), with.size(), _on(without, g).size()])
 		if thin:
 			few.append("seed %d: %d, %.0f m" % [sd, by_road.size(), float(empty[0])])
-		if sd == FAULT_SEED:                         # its short roads end before their first gap does
-			pl.wc.rules = pl.wc.rules.duplicate()
+		if sd == int(seeds[0]):                      # each road ends before its first gap does: only the second going along helps
+			var by_road_now := func() -> int: return pl.wc.plan(sd, t).filter(func(r: Dictionary) -> bool: return String(r["how"]) == "road").size()
+			var rules: Dictionary = pl.wc.rules
+			pl.wc.rules = rules.duplicate()
+			pl.wc.rules["road_first_m"] = 99999.0
+			var helped: int = by_road_now.call()
 			pl.wc.rules["road_least"] = 0
-			fault_few = pl.wc.plan(sd, t).filter(func(r: Dictionary) -> bool: return String(r["how"]) == "road").size() < MIN_ROAD_PLACES
-			pl.wc.rules["road_least"] = MIN_ROAD_PLACES
+			fault_few = helped >= MIN_ROAD_PLACES and int(by_road_now.call()) == 0
+			pl.wc.rules = rules
 	_gate("RC2", bad.is_empty() and fault_on > 0, "in %d countries no scene by the road takes a place's key (planted fault: without the grounds some do)" % seeds.size(),
 		"%s; without: %d" % [str(bad.slice(0, 6)), fault_on])
-	_gate("RC3", few.is_empty() and fault_few, "every country has places along its roads (planted fault: seed 12, whose short roads are not gone along once more, has too few)", str(few))
+	_gate("RC3", few.is_empty() and fault_few, "every country has places along its roads (planted fault: roads that end before their first gap have none, unless they are gone along once more)", str(few))
 	_gate("RC4", changed.is_empty(), "a scene that gives way changes no other", str(changed.slice(0, 6)))
