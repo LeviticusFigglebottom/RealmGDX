@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:04 UTC, by GT5; 3 of 45)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:06 UTC, by GT5; 4 of 45)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,5 +7,35 @@
 | test_we_roads_unit | PASS | 59 | 2.7 | 0 | 0 |
 | test_shots_fly_through | PASS | 111 | 3.3 | 0 | 0 |
 | test_snow_rule | PASS | 182 | 3.3 | 0 | 0 |
+| test_data_packs | **red** (exit 1) | 256 | 2.9 | 0 | 0 |
 
-Still to come: test_data_packs, test_b5_second_theme_journey, test_pack_preset_e2e, test_pack_preset_off_e2e, test_pack_refs, test_m10_prehistoric_session_e2e, test_valley_load_stress, test_tavern_interior, test_landmarks_dry, test_living_clock, test_living_clock_valley, test_town_world, test_settings_dead_no_more, test_three_difficulties, test_merchant_shop, test_town_feast, test_household_service, test_watch_and_century, test_living_den, test_fallen_ruler_told, test_world_sound, test_deed_sounds, test_heard_gauge, test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_b5_second_theme_journey, test_pack_preset_e2e, test_pack_preset_off_e2e, test_pack_refs, test_m10_prehistoric_session_e2e, test_valley_load_stress, test_tavern_interior, test_landmarks_dry, test_living_clock, test_living_clock_valley, test_town_world, test_settings_dead_no_more, test_three_difficulties, test_merchant_shop, test_town_feast, test_household_service, test_watch_and_century, test_living_den, test_fallen_ruler_told, test_world_sound, test_deed_sounds, test_heard_gauge, test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+
+### test_data_packs: failing lines
+```
+FAIL [nopack.list_json_matches_folders]: 81 of 82
+FAIL [parity.no_packs.list.biomes]
+FAIL [parity.example.list.biomes]
+FAIL [parity.two_packs.list.biomes]
+FAIL [parity.broken_rows.list.biomes]
+FAIL [parity.hostile_script.list.biomes]
+FAIL [parity.hostile_traversal.list.biomes]
+FAIL [parity.hostile_malformed.list.biomes]
+FAIL [parity.hostile_resource.list.biomes]
+FAIL [parity.wrong_manifest.list.biomes]
+FAIL [parity.bad_folder_name.list.biomes]
+FAIL [parity.other_theme.list.biomes]
+FAIL [parity.hostile_strings.list.biomes]
+FAIL [parity.append_only.list.biomes]
+FAIL [parity.everything.list.biomes]
+FAIL [parity.hostile_shape.list.biomes]
+FAIL [parity.hostile_report.list.biomes]
+FAIL [parity.hostile_dupkeys.list.biomes]
+FAIL [parity.hostile_manifest.list.biomes]
+FAIL [parity.hostile_siblings.list.biomes]
+FAIL [parity.remove_then_add.list.biomes]
+FAIL [identity.nopack.dataroot_equals_raw_bytes]: 27540c8ec318dcd1a4dca7e925290079523151c7adb7534affb8ef3c0ab52bce
+FAIL [identity.blank_pack.dataroot_equals_raw_bytes]
+FAIL [identity.untouched_files_equal_raw_bytes]
+FAIL [identity.core_again_without_pack]
+```
