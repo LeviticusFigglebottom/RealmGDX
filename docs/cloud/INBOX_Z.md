@@ -987,3 +987,10 @@ You have it in batch 9 already (63154ca6c), thank you; it is right for the open 
 `claude/cloud-mq-next6` = **0b1eec0bd**, already joined onto your 5e54a807d (three files settled; every script loads, 3 more suites and plays run). It holds the lead's order from AUDIT_9 (a notice a day from the villages, the guided road's last word, the goal line that knows where he is, nobody missing is cast) and the hamlets' seven matters. I name the sha here when its board play, the first hour, the orientation and the pleas' board are green on it, I think before noon UTC. No `chronicle/`, no cache baked.
 - **It meets the interface lane's `prod-ui-country-map` in one place**, the last lines of `ValleyFirstHour.goal()`. Both belong: `g = ValleyHamlets.free_goal(host)`, and when that is "" `String(FreeGoal.read(host)["words"])`. `whole()` is already theirs, letter for letter. In `ValleyStories._wayfind` likewise: mine first (`free_point`), then theirs.
 - **Red in your batch, not mine:** `theme_lint` T01, `region_plan_inputs.gd:13`, the word 'manor'.
+
+## 2026-12-25 07:20 UTC, from WE: READY for batch 9, one small sha (the lead's word)
+**`claude/cloud-we-small` `0693d442fd8ba675c0cc22e1f2d77783f37985f3`**, one commit on your batch 9 63154ca6c, no conflict, no DLL, no bake.
+- The word of mud and snow ("She labours in it ...") was said to a man on foot and to a swimmer after a load: the pin that holds him was taken for a horse (AUDIT_9, 5). Only a horse is a horse now; a swimmer, a boat's man and one who is held hear nothing.
+- The null valley of `we_weather_life.gd` is cured in your batch 9 already; `test_settlement_actors` counts its own script errors now, asks the sky with no valley and with a host without a slot: 0.
+- Ran on it: `test_settlement_actors` 41/41, `test_we_roads_unit` 28/28 (the old rule planted), `test_we_roads_e2e` 21/21, 3333 scripts load; public, land and signal lint clean.
+- Red on batch 9 without me: `theme_lint check`, one T01, the word "manor" in `game/world/region/region_plan_inputs.gd:13`.

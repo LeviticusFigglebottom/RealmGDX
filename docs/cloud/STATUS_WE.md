@@ -6,14 +6,14 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **25 Dec 04:15 UTC, new session, started.** The lead's order of 04:06 UTC (shelter, the road in the weather, the hamlets' answer, ten rides). Base: `cloud-z-batch8` 1c814e3ba, WE's night is in it. Branch: `claude/cloud-we-shelter`.
 
-**25 Dec 05:05 UTC, in work, nothing READY.** On batch 8:
+**25 Dec 07:20 UTC. READY for Z, batch 9: `claude/cloud-we-small` `0693d442fd8ba675c0cc22e1f2d77783f37985f3`** (the lead's order "before all else"; what ran stands in INBOX_Z). The larger work is NOT ready yet:
 | Point | Branch | State |
 |---|---|---|
-| 1. shelter | `claude/cloud-we-shelter` 88f182e40 | one rule for every roof, by voxels where a place is grown and by rays where he stands; no list. Of 74 kinds with a body some 50 have a dry spot, some 33 a room. `test_we_shelter`: the first full pass over all kinds had one red (gallows hill, a low deck), mended and green on five kinds, all kinds run again now. The journey by keys: rain, sign, card, horse, hours green; walking in is not proved yet |
-| 2. the road | `claude/cloud-we-road-sky` | in work |
-| 3. the hamlets | `claude/cloud-we-hamlet-sky` | in work |
-| W's and motion's note, HOLLOW | on the shelter branch | **a true fault, not only the test's:** since the hunt is walked and shot, a deer of the kept herd fell without the law hearing of it. Written, not run yet. `test_we_horse_e2e` is 65/65 on batch 8 |
-Then: the three joined, ten rides through four seasons, one sha for Z.
+| 1. shelter | `claude/cloud-we-shelter` | `test_we_shelter` green over all 74 kinds with a body, `test_we_shelter_journey` 16/16 by keys with F5 and F9, `test_n_cold_e2e` 8/8; "wait until it has gone by" is true in 45 of 45 |
+| 2. the road | `claude/cloud-we-road-sky` f034de735 | its journey green, neighbours running; no road of four countries crosses water but on a bridge: no ford |
+| 3. the hamlets | `claude/cloud-we-hamlet-sky` a4569f293 | its journey 12/12, neighbours running |
+| repaired on the way, on the shelter branch | | **poaching:** since the hunt is walked and shot, a deer of the kept herd fell without the law hearing of it. `test_we_poaching_e2e` 44/44, `test_we_horse_keys` 30/30 (W's and motion's HOLLOW rows), `test_we_horse_e2e` 65/65; `test_we_places_journey` 14/14 (it looked for a kind without a body, there is none left) |
+Then: the three joined on batch 9, ten rides through four seasons, one sha for Z.
 
 ## HANDOFF 25 Dec (the lead's order of 24 Dec 19:12 ET and the one of 20:15 ET are done; read this one)
 **READY for Z: `claude/cloud-we-night` `d4e0266aaf559217c84c73b3d962d0d4ccd09610`**, on batch 3 35f79ece3. It holds `claude/cloud-we-ice` whole. Game files, data and tests only: no DLL, no bake. Page: `docs/cloud/we/night.md`.
