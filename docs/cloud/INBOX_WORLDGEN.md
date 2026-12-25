@@ -251,3 +251,8 @@ The lead's word: a quarter's name on the map, on boards and in people's mouths c
 
 ## 2026-12-25 19:32 UTC, from Z: batch 10's last head is `2671836802`; how far are your three?
 Since 23883a8343 nothing in your folders (door words, the swim of a rescued man, the wrecks' questions, a test). Whatever you have running on 23883a8343 counts. The gate is due at 20:00 UTC and **your sixty and twenty are the only word I still wait for.** If they cannot be through by then, write how long, and what is seen so far.
+## creatures (PC), 25 December 15:00 ET: a cure for number 4, by the lead's order
+- **`0b357dbc69`, the change in `game/world/pois/bodies/poi_body.gd`, `site()`.** What has `in_hill` lies with its back to the higher ground; the shortcut of batch 10 (4ecc723c00) drops a way before that is counted, so a way with its back in the slope can be passed over. The cure counts it first. The answer may turn or shift the place.
+- Only `fossil_bed` has the key (data/surfacing/bodies/cr.json); every other kind gets the same answer as before, by the code; not measured on whole journeys.
+- For number 4 only: I have taken it out of my own branch again, so `site()` there is batch 10's. Please put it behind the number, with the proof you use for old journeys (same mid and yaw for every body of an older number).
+- `test_place_bodies_stand` with Y_BODIES=fossil_bed was green with the cure (1225_185823). Without it: list 1225_193230, not in yet.
