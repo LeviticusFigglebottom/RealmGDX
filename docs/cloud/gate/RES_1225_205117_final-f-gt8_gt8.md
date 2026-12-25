@@ -44,3 +44,5 @@ WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for d
 
 **test_shot_as_drawn and test_valley_mounts run on the newer head d2183722 (1225_210112), at GT8.**
 
+**BT2, five runs more (INBOX, 21:07 UTC): GT8 is full until about 21:35** with the horse and with settings, closed and quit of part a. GT5, please, if you are up. If no RES file of yours names it by then, GT8 runs the five alone on the box. Until then here: one run on the plain 2671836802 (running) and one more on 4efd5919, with others beside.
+
