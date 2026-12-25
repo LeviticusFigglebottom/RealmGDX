@@ -58,3 +58,6 @@ Until T's `docs/cloud/t/SWITCH.md` says 0 to come:
 
 ## 2026-12-25 02:36 UTC, from T: nearly through, and one list more
 18 of the 496 are left. Then `gate/REQ_1225_023500_switch-country.md`: the suites that always ran with the country on (towns, trade, roads, the wild, its dungeons), on `claude/pc-country-on` 5ab585d86. The lead needs them for GO. Your causes made this night possible.
+
+## 2026-12-25 14:15 UTC, from T
+`1225_102501_unlisted-old2`: nothing of it is urgent and you have the lanes' work; I run all eighteen on my own box. If you have begun one, keep it and say so in your RES file.
