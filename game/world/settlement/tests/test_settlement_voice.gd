@@ -5,6 +5,7 @@ extends SceneTree
 ##   VO2  one in three names a shop, a town or a wild place one can go and see
 ##   VO3  a child speaks as a child, a calling's lines come from that calling
 ##   VO4  a dearth is spoken of, by those it touches in their own words; without it nobody speaks of it
+##   VO7  what happened in the place is told by those who were old enough then as their own, by the others as hearsay
 ##   VO5  every row can be said: no {token} left, each age has enough for a day's talk
 ##   VO6  PLANTED: the old talk of the place, four to eight sentences for everybody, fails VO1 by the same measure
 ##   godot --headless --path game --script res://world/settlement/tests/test_settlement_voice.gd [-- show]
@@ -98,9 +99,44 @@ func _run() -> void:
 	u.check(few.is_empty(), "VO2 one in three names something to go and see", few.slice(0, 6))
 	u.check(wrong.is_empty(), "VO3 a child speaks as a child, a smith as a smith", wrong.slice(0, 5))
 	u.check(dearth.is_empty() and quiet.is_empty(), "VO4 a dearth is told by those it touches, and only then", [dearth.slice(0, 5), quiet.slice(0, 5)])
+	_past()
 	u.check(broken.is_empty() and _ages_have_enough(), "VO5 every row can be said (%d of %d heard)" % [used.size(), (doc["rows"] as Array).size()], broken.slice(0, 5))
 	u.check(planted == places, "VO6 planted: the old talk of the place has too few sentences for twenty people", planted)
 	quit(u.finish())
+
+
+class History extends RefCounted:
+	var evs: Array = []
+	func event_count() -> int: return evs.size()
+	func events_since(i: int, _imp: float, _secret: bool) -> Array: return evs.slice(i)
+	func get_tick() -> int: return 100 * 360 * 1440
+
+
+## A flood twenty years ago in town 7, an older one, a fire elsewhere; and one more event while the journey runs.
+func _past() -> void:
+	var E := preload("res://people/people_enums.gd")
+	var h := History.new()
+	var add := func(kind: StringName, place: int, years: int) -> void:
+		h.evs.append({"id": h.evs.size() + 1, "kind": E.EVENT_KINDS.find(kind), "place": place, "tick": (100 - years) * 360 * 1440, "text": ""})
+	add.call(&"Flood", 7, 60)
+	add.call(&"Flood", 7, 20)
+	add.call(&"FireStarted", 8, 3)
+	add.call(&"Sacked", 7, 90)
+	var got := SettlementVoice.past_of(h, 7)
+	var first := got == {"flood": 20 * 360}
+	add.call(&"Sacked", 7, 1)
+	var then := SettlementVoice.past_of(h, 7)
+	var rec := {"id": "t", "name": "Testham", "pos": Vector2.ZERO, "buildings": [], "tier": "village", "trade": "grain"}
+	var folk := [{"id": "old", "name": "Ada Reed", "age": 60, "age_band": "elder", "role": "commoner", "work": "", "home": "", "household": "h"},
+		{"id": "boy", "name": "Bo Reed", "age": 9, "age_band": "child", "role": "child", "work": "", "home": "", "household": "h"}]
+	var facts := SettlementVoice.town_facts(rec, {"residents": folk}, [rec], [], [], [], got)
+	var rows: Array = (doc["rows"] as Array).filter(func(r: Dictionary) -> bool: return String(r.get("past", "")) == "flood")
+	var fits := func(p: Dictionary) -> Array: return rows.filter(func(r: Dictionary) -> bool: return SettlementVoice._fits(r, facts, p, {})).map(func(r: Dictionary) -> bool: return bool(r["saw"]))
+	var heard := ""
+	for day in 12:
+		heard += String(SettlementVoice.pick(facts, folk[0], {"hour": 11.0}, day, {}, 5).get("text", "")) + "|"
+	u.check(first and then == {"flood": 20 * 360, "sack": 360} and fits.call(folk[0]) == [true] and fits.call(folk[1]) == [false] and heard.contains("with a goose") and heard.contains("ago"),
+		"VO7 who was there tells it as their own, who was not as hearsay", [got, then, heard.get_slice("|", 0)])
 
 
 ## Twenty people of the place, every age among them when it has them.

@@ -252,7 +252,8 @@ func _voice(a: SettlementCrowd.Agent, b: Dictionary) -> String:
 		var shops: Array = tl.businesses(host).filter(func(q: Dictionary) -> bool: return String(q["sid"]) == key) if tl != null else []
 		var vp := life.provider("places") as ValleyPlaces if life != null else null
 		b["voice"] = {"day": day, "said": SettlementVoice.next_day((b.get("voice", {}) as Dictionary).get("said", {})), "facts": SettlementVoice.town_facts(a.town.rec, a.town.cast, recs, shops,
-			vp.titled(vp.country_list) if vp != null else [], tl.crises_at(host, key) if tl != null else [])}
+			vp.titled(vp.country_list) if vp != null else [], tl.crises_at(host, key) if tl != null else [],
+			SettlementVoice.past_of(ch as Object if ch is Object else null, int(a.town.rec.get("settlement_id", 0))))}
 	var v: Dictionary = b["voice"]
 	return String(SettlementVoice.pick(v["facts"], a.r, {"hour": sc.clock.minute_f() / 60.0 if sc.clock != null else 12.0, "wet": sc.sky_asks != &""}, day, v["said"], sc.seed_val, heard).get("text", ""))
 

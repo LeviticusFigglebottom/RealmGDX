@@ -1,7 +1,7 @@
 {
  "format": "realm-settlement-voices",
  "schema_version": 1,
- "doc": "What one person of a country town says as a talk opens (game/world/settlement/settlement_voice.gd): by age, calling, house, hour, weather and the town's own matter. who: age bands; job: role or calling (a word or a list); working: has a place of work; when: morning (before 9), evening (from 18), wet; shop: the kinds of shop it may name (town_life kinds), any without; matter: only while the town has that crisis (town_life.json crisis_order). A row is used only where each of its {tokens} is known: {mate} somebody of the same house, {folkn} how many live there, {home}, {age}, {work}, {place}, {centre}, {doors}, {goods}, {shop} {keeper} {shopdir}, {near} {neardir}, {wild} {wilddir} {wildfar}. Rows that name a shop, a neighbour town or a wild place are the ones that send him somewhere: at least see_share of what is said in a day is such a row, and while the town has a matter at least matter_share is of it.",
+ "doc": "What one person of a country town says as a talk opens (game/world/settlement/settlement_voice.gd): by age, calling, house, hour, weather and the town's own matter. who: age bands; job: role or calling (a word or a list); working: has a place of work; when: morning (before 9), evening (from 18), wet; past, saw: only where that happened (see past), said by those who were old enough then (saw) or by those who were not; {ago} how long since; shop: the kinds of shop it may name (town_life kinds), any without; matter: only while the town has that crisis (town_life.json crisis_order). A row is used only where each of its {tokens} is known: {mate} somebody of the same house, {folkn} how many live there, {home}, {age}, {work}, {place}, {centre}, {doors}, {goods}, {shop} {keeper} {shopdir}, {near} {neardir}, {wild} {wilddir} {wildfar}. Rows that name a shop, a neighbour town or a wild place are the ones that send him somewhere: at least see_share of what is said in a day is such a row, and while the town has a matter at least matter_share is of it.",
  "far": [
   [
    250,
@@ -924,8 +924,211 @@
     "elder"
    ],
    "matter": "unrest"
+  },
+  {
+   "t": "I stood in the line with a bucket when it burned here, {ago}. We saved the well. The well was never going to burn.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "past": "fire",
+   "saw": true
+  },
+  {
+   "t": "There was a fire here {ago}. I'm told I'd only have been in the way.",
+   "who": [
+    "youth",
+    "child",
+    "adult"
+   ],
+   "past": "fire",
+   "saw": false
+  },
+  {
+   "t": "They came through {ago} and took the spoons. The spoons! I still count mine.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "past": "sack",
+   "saw": true
+  },
+  {
+   "t": "Soldiers took what they liked here {ago}. The old ones still bury their silver. They forget where.",
+   "who": [
+    "youth",
+    "child",
+    "adult"
+   ],
+   "past": "sack",
+   "saw": false
+  },
+  {
+   "t": "I went to bed under one banner and got up under another, {ago}. The bread cost the same.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "past": "taken",
+   "saw": true
+  },
+  {
+   "t": "We belonged to somebody else {ago}. Nobody asked the cows.",
+   "who": [
+    "youth",
+    "adult"
+   ],
+   "past": "taken",
+   "saw": false
+  },
+  {
+   "t": "{ago_c} there was no bread to be had. I still put a crust in my pocket.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "past": "hunger",
+   "saw": true
+  },
+  {
+   "t": "The old ones hide crusts. It's from the hungry year, {ago}. Don't laugh at them.",
+   "who": [
+    "youth",
+    "child",
+    "adult"
+   ],
+   "past": "hunger",
+   "saw": false
+  },
+  {
+   "t": "The sickness was here {ago}. I say their names now and then, the ones I remember.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "past": "sickness",
+   "saw": true
+  },
+  {
+   "t": "There are beds in {place} nobody will sleep in. That was the sickness, {ago}.",
+   "who": [
+    "youth",
+    "adult"
+   ],
+   "past": "sickness",
+   "saw": false
+  },
+  {
+   "t": "The water came into the houses {ago}. I sat on the roof with a goose.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "past": "flood",
+   "saw": true
+  },
+  {
+   "t": "They say you could row down the lane {ago}. I'd have liked that.",
+   "who": [
+    "youth",
+    "child"
+   ],
+   "past": "flood",
+   "saw": false
+  },
+  {
+   "t": "Something came out of the dark {ago} and went off with the best ram. We never found the ram. We found the bell.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "past": "raid",
+   "saw": true
+  },
+  {
+   "t": "Mind the dusk. {ago_c} something came in as far as the last house, they say.",
+   "who": [
+    "youth",
+    "child",
+    "adult"
+   ],
+   "past": "raid",
+   "saw": false
+  },
+  {
+   "t": "A caravan was lost on our road {ago}. I knew the one who drove it. Good teeth.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "past": "caravan",
+   "saw": true
+  },
+  {
+   "t": "There's a caravan that never came, {ago}. We go and look for it when we're dared to.",
+   "who": [
+    "youth",
+    "child",
+    "adult"
+   ],
+   "past": "caravan",
+   "saw": false
+  },
+  {
+   "t": "{ago_c} it didn't rain till there was nothing left to save. I can't hear rain now without standing up.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "past": "drought",
+   "saw": true
+  },
+  {
+   "t": "They struck ore here {ago} and everyone was going to be rich. I kept the shovel.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "past": "ore",
+   "saw": true
+  },
+  {
+   "t": "There was fighting hard by here {ago}. I found a helmet. I gave it back to the field.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "past": "battle",
+   "saw": true
+  },
+  {
+   "t": "There was a battle near here {ago}. We dig for it. So far it's been stones.",
+   "who": [
+    "youth",
+    "child"
+   ],
+   "past": "battle",
+   "saw": false
   }
  ],
  "see_share": 0.4,
- "matter_share": 0.3
+ "matter_share": 0.3,
+ "past": {
+  "doc": "The Chronicle's events (PeopleEnums.EVENT_KINDS) a place still speaks of, for so many years; the newest of each.",
+  "years": 70,
+  "kinds": {
+   "FireStarted": "fire",
+   "BuildingBurned": "fire",
+   "Sacked": "sack",
+   "SettlementCaptured": "taken",
+   "Famine": "hunger",
+   "Plague": "sickness",
+   "Flood": "flood",
+   "MonsterRaid": "raid",
+   "CaravanLost": "caravan",
+   "Drought": "drought",
+   "OreStrike": "ore",
+   "Battle": "battle"
+  }
+ }
 }

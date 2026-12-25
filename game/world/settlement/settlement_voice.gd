@@ -8,6 +8,7 @@ extends RefCounted
 ## Pure: `town_facts` gathers what the town has, `pick` chooses. A row is used only where each of its {tokens} is known. In one
 ## day no row is said twice while there is another that fits, and no sentence at all.
 
+const E := preload("res://people/people_enums.gd")
 const REL := "settlements/voices.json"
 const S_VOICE := 0x5601CE
 const REACH_M := 1300.0            # a wild place farther off is nobody's daily talk
@@ -19,8 +20,8 @@ static func doc() -> Dictionary:
 	return v if v is Dictionary else {}
 
 
-## What everybody of a town may speak of. `shops` TownModel businesses, `wild` [{title, pos: Vector3}], `crises` the town's.
-static func town_facts(rec: Dictionary, cast: Dictionary, all_recs: Array, shops: Array, wild: Array, crises: Array) -> Dictionary:
+## What everybody of a town may speak of. `shops` TownModel businesses, `wild` [{title, pos: Vector3}], `crises` the town's, `past` past_of's.
+static func town_facts(rec: Dictionary, cast: Dictionary, all_recs: Array, shops: Array, wild: Array, crises: Array, past := {}) -> Dictionary:
 	var c: Vector2 = rec["pos"]
 	var houses := {}
 	for r: Dictionary in cast["residents"]:
@@ -31,7 +32,7 @@ static func town_facts(rec: Dictionary, cast: Dictionary, all_recs: Array, shops
 	var type_of := {}
 	for b: Dictionary in rec["buildings"]:
 		type_of[String(b["id"])] = b
-	var out := {"rec": rec, "houses": houses, "buildings": type_of, "crises": crises, "shops": [], "near": [], "wild": [], "work_name": {},
+	var out := {"rec": rec, "houses": houses, "buildings": type_of, "crises": crises, "shops": [], "near": [], "wild": [], "work_name": {}, "past": past,
 		"doors": (rec["buildings"] as Array).size()}
 	for s: Dictionary in shops:
 		out["work_name"][String(s.get("building_id", ""))] = _the(String(s["name"]))
@@ -46,6 +47,41 @@ static func town_facts(rec: Dictionary, cast: Dictionary, all_recs: Array, shops
 		var d := Vector2((w["pos"] as Vector3).x, (w["pos"] as Vector3).z) - c
 		if d.length() <= REACH_M and String(w["title"]).begins_with("the "):
 			(out["wild"] as Array).append({"wild": String(w["title"]), "wilddir": _dir(d), "wildfar": _far(d.length())})
+	return out
+
+
+const YEAR := 360
+const SAW_AGE := 6                 # who was younger has it from others
+
+static var _read := {}             # the Chronicle's instance -> {n, last, rows}: read on from where it was read to
+
+
+## What happened in settlement `sid` within living memory: {what: days ago}, the newest of each kind (voices.json "past").
+static func past_of(ch: Object, sid: int) -> Dictionary:
+	if ch == null or sid == 0 or not ch.has_method(&"events_since") or not ch.has_method(&"event_count"):
+		return {}
+	var cfg: Dictionary = doc().get("past", {})
+	var kinds: Dictionary = cfg.get("kinds", {})
+	var n := int(ch.call(&"event_count"))
+	var c: Dictionary = _read.get(ch.get_instance_id(), {})
+	if not c.is_empty() and (int(c["n"]) > n or TownFalls.last_stamp(ch, int(c["n"])) != String(c["last"])):
+		c = {}                      # another history under the same object
+	var rows: Array = c.get("rows", [])
+	if c.is_empty() or int(c["n"]) != n:
+		for ev: Dictionary in ch.call(&"events_since", int(c.get("n", 0)), 0.0, false):
+			var k := int(ev.get("kind", 0))
+			var what := String(kinds.get(String(E.EVENT_KINDS[k]), "")) if k > 0 and k < E.EVENT_KINDS.size() else ""
+			if what != "" and int(ev.get("place", 0)) != 0 and not bool(ev.get("secret", false)):
+				rows.append([int(ev["place"]), what, int(ev.get("tick", 0))])
+		if _read.size() > 4:
+			_read.clear()
+		_read[ch.get_instance_id()] = {"n": n, "last": TownFalls.last_stamp(ch, n), "rows": rows}
+	var now := int(ch.call(&"get_tick"))
+	var out := {}
+	for r: Array in rows:                  # oldest first
+		var days := (now - int(r[2])) / 1440
+		if int(r[0]) == sid and days <= int(cfg.get("years", 70)) * YEAR:
+			out[r[1]] = days
 	return out
 
 
@@ -69,6 +105,7 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 			var k := RealmRng.draw_f01(seed, who, S_VOICE, salt, 10 + i)
 			k += 0.0 if row.has("matter") == matter else 4.0 if matter else 2.0
 			k += 0.0 if _sees(row) == see or (matter and row.has("matter")) else 1.0
+			k -= 0.9 if row.has("past") else 0.0
 			k -= 0.6 if row.has("job") or row.has("when") else 0.0
 			k += 0.9 if heard.has(int(i)) else 0.0
 			k += 16.0 * float(int(said.get("r:%d" % i, 0))) + (8.0 if int(said.get("l:" + String(r["id"]), -1)) == i else 0.0)
@@ -115,6 +152,10 @@ static func _fits(row: Dictionary, facts: Dictionary, r: Dictionary, now: Dictio
 		return false
 	if row.has("matter") and not (facts["crises"] as Array).has(String(row["matter"])):
 		return false
+	if row.has("past"):
+		var ago := int((facts["past"] as Dictionary).get(String(row["past"]), -1))
+		if ago < 0 or (float(int(r.get("age", 0))) - float(ago) / YEAR >= SAW_AGE) != bool(row["saw"]):
+			return false
 	var h := float(now.get("hour", 12.0))
 	match String(row.get("when", "")):
 		"morning": return h >= 4.0 and h < 9.0
@@ -177,6 +218,8 @@ static func _say(row: Dictionary, facts: Dictionary, own: Dictionary, seed: int,
 			return ""
 		v.merge(best, true)
 		named.append("s:" + String(best[g[1]]))
+	if row.has("past"):
+		v["ago"] = TownFalls.ago(int(facts["past"][row["past"]]))
 	v.erase("mates")
 	for k2: String in v.keys():
 		v[k2 + "_c"] = _cap(String(v[k2]))
