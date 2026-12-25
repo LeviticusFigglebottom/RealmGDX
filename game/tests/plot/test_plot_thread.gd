@@ -31,7 +31,7 @@ func _run() -> void:
 	_desk()
 	_given()
 	print("plot_thread: %d/%d checks pass" % [_checks - _fails, _checks])
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 func _rules() -> void:

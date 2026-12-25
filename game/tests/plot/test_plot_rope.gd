@@ -1,5 +1,5 @@
 extends "res://tests/plot/test_plot_join.gd"
-## Cloud U plot (docs/cloud/u/PLOT.md): the gallows and the ways out of it. "The Open World", The Old Empire, seed 4.
+## Cloud U plot (docs/cloud/u/PLOT.md): the gallows and the ways out of it. "The Open World", The Old Empire.
 ##   [SETUP] he has joined the realm's plot and it is found out (test_plot_join plays that by keys)
 ##   TOLD    before he joins, the card says what is left him if it comes out
 ##   PLEAD   from the cell, F5; everything he owns, at the odds on the card: prison instead, or not; F9 until both were seen
@@ -13,7 +13,7 @@ func _run() -> void:
 	print("== under the rope ==")
 	await _rope()
 	print("plot_rope: %d/%d checks pass" % [_checks - _fails, _checks])
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 func _cell_card() -> void:
@@ -40,7 +40,7 @@ func _again(h: int) -> void:
 
 
 func _rope() -> void:
-	if not await _open_world("rope", 4):
+	if not await _open_world("rope", plot_world()):
 		_ok("BOOT", "New Journey boots the valley", false)
 		return
 	var desk := v.session.plot_desk()

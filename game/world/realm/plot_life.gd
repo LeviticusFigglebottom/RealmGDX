@@ -905,7 +905,7 @@ func _put_out(lv: Node) -> void:
 	if tw != null:                              # out of that town, by the side he was found on
 		var mid: Vector2 = tw.rec["pos"]
 		var side := (Vector2(a.global_position.x, a.global_position.z) - mid).normalized()
-		var far := mid + (side if side != Vector2.ZERO else Vector2(0.0, 1.0)) * (float(tw.rec.get("reach_m", 0.0)) + OUT_OF_TOWN_M)
+		var far := mid + (side if side != Vector2.ZERO else Vector2(0.0, 1.0)) * (float(tw.rec.get("radius", 0.0)) + OUT_OF_TOWN_M)
 		(lv.get(&"world") as Object).call(&"teleport_player", a, m._on_ground(WalkRound.outside3(Vector3(far.x, 0.0, far.y))) + Vector3(0.0, 0.1, 0.0))
 		return
 	var road := m._road_in()

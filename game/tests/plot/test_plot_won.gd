@@ -14,7 +14,7 @@ func _run() -> void:
 	await _journey(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 4)
 	_ok("END", "the seat was taken", _way_it_went == "won", _way_it_went)
 	print("plot_won: %d/%d checks pass" % [_checks - _fails, _checks])
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 func _night(ruler: int) -> Dictionary:

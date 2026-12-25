@@ -260,7 +260,7 @@ static func country_town(lv: Node) -> SettlementCrowd.Town:
 		return null
 	var p := Vector2((a as Node3D).global_position.x, (a as Node3D).global_position.z)
 	for tw: SettlementCrowd.Town in crowd.towns:
-		if tw.live and CityDay.has_day(tw.rec) and p.distance_to(tw.rec["pos"]) <= float(tw.rec.get("reach_m", 0.0)) + 10.0:
+		if tw.live and CityDay.has_day(tw.rec) and p.distance_to(tw.rec["pos"]) <= float(tw.rec.get("radius", 0.0)) + 10.0:
 			return tw
 	return null
 
@@ -278,22 +278,20 @@ static func realm_of(lv: Node, sid: int) -> String:
 	return ""
 
 
-## Whether this realm's law stands where he is out in the country: a town of the same realm that keeps no other hour of its own.
-func _same_law(lv: Node) -> bool:
+## A town of the country that keeps the law's hour: the book reads the laws of the realm whose town he is in (RealmLawBook.home_realm),
+## so its curfew is that town's own; one in trouble has its own bell and its own fine besides (TownCity), and that goes first.
+func _keeps_the_hour(lv: Node) -> bool:
 	var tw := country_town(lv)
-	if tw == null or int(tw.day.get("curfew_from", -1)) >= 0:       # a town in trouble has its own bell and its own fine (TownCity)
-		return false
-	var home := realm_of(lv, int(lv.get(&"session").get(&"active_settlement_id")))
-	return home != "" and realm_of(lv, int(tw.rec.get("settlement_id", 0))) == home
+	return tw != null and int(tw.day.get("curfew_from", -1)) < 0
 
 
-## Out of doors in the town, or in another town under the same law: and no roof over the head.
+## Out of doors in Belorgard or in a town of the country with a watch, and no roof over the head.
 func _abroad(lv: Node) -> bool:
 	var a: Variant = lv.get(&"player_actor")
 	if not (a is Node3D) or not is_instance_valid(a) or not (a as Node3D).is_inside_tree():
 		return false
 	var p := (a as Node3D).global_position
-	if Vector2(p.x, p.z).length() > RealmLawBook.CAST_TOWN_M and not _same_law(lv):
+	if Vector2(p.x, p.z).length() > RealmLawBook.CAST_TOWN_M and not _keeps_the_hour(lv):
 		return false
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0.0, 2.1, 0.0), p + Vector3(0.0, ROOF_M, 0.0), 1)
 	return (a as Node3D).get_world_3d().direct_space_state.intersect_ray(q).is_empty()

@@ -89,6 +89,21 @@ static func town_where(preset: String, way: String, fits: Callable, first := 11)
 	return 0
 
 
+## Somebody plots against the ruler of the newcomer's town, and `days` later still does (town_where; spends `ch`). Worlds' histories change
+## with the Chronicle, so the plots' tests ask for their world and name no seed.
+static func plotted(ch: Object, row: Dictionary, days := 14) -> bool:
+	ch.call(&"player_join", 0, int(row.id), 0)
+	var me := 0
+	ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 60)
+	for p: Dictionary in ch.call(&"players"):
+		me = int(p.get("person", me)) if int(p.get("slot", -1)) == 0 else me
+	var plot := int((ch.call(&"plot_state", me) as Dictionary).get("plot", 0))
+	if me == 0 or plot == 0:
+		return false
+	ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + days * 1440)
+	return int((ch.call(&"plot_state", me) as Dictionary).get("plot", 0)) == plot
+
+
 ## SETUP (S27): every other living realm makes war on the realm of town `sid`, the hosts of its enemies count `men`, and `ch` runs until
 ## one of them lies before the town (at most `days`). The days it took, -1 when none came.
 static func besiege(ch: Object, sid: int, men: int, days := 70, by_small := false) -> int:
