@@ -1,0 +1,1 @@
+{"req": "1225_102226_worldgen_gt3", "name": "test_country_settings", "wt": "/home/user/w/zb9", "cmd": "exec $G --headless --path game --script res://tests/saves/test_country_settings.gd", "guard": 2700, "mem": 3.3}

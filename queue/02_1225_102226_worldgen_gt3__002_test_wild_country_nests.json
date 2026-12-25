@@ -1,0 +1,1 @@
+{"req": "1225_102226_worldgen_gt3", "name": "test_wild_country_nests", "wt": "/home/user/w/zb9", "cmd": "exec $G --headless --path game --script res://tests/wild/test_wild_country_nests.gd", "guard": 2700, "mem": 4.9}

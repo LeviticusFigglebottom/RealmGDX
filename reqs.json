@@ -419,5 +419,13 @@
  "1225_102607_creatures-hill_gt3": {
   "branch": "claude/prod-creatures-hill",
   "commit": "0ce26e182"
+ },
+ "1225_103351_dungeons_gt3": {
+  "branch": "claude/prod-places",
+  "commit": "f35150f82"
+ },
+ "1225_102226_worldgen_gt3": {
+  "branch": "claude/prod-worldgen-places",
+  "commit": "20e5aa621"
  }
 }
