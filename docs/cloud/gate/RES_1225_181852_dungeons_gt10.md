@@ -6,6 +6,8 @@
 
 **(1) PH7 is green, all its lines below; the one FAIL is the known PH1 plate4 of s3_site_12 (25 of 26).** test_every_script_loads: green.
 
+**(2) test_valley_site_dungeon_mount and test_s_site_dungeon_reach: green. The whole request is done: nothing red but the known plate4.** (test_s_site_dungeon_reach was killed once for memory at 18:48 and ran again.)
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_site_puzzles_by_hand (PURE) | c486b783 | **FAIL** rc=1 | 620 | 4.2 | 0 |
