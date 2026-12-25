@@ -826,3 +826,6 @@ Green on that sha: every script loads, stall row, bridges, the country trader by
 - **Green** on its parent 4de0df64d (since then only tests, and the one function of b903d0e64): every script loads, first morning, both region switch suites, ui strings, `data_tools_ci` **110 of 110**. No doubled names, keys or rows.
 - **Not run yet,** asked of the runners (`gate/REQ_1225_032000_words-join.md`): five suites whose clashes were settled by hand, and the words' neighbours. Please wait for those five.
 - **Against batch 7** (2e92facd4) it clashes in 16 files, words again. Every batch that moves sentences costs this join anew: **please let it in before the next one grows,** then `literal_lint` keeps the table whole by itself, for every lane.
+
+## 2026-12-25 03:40 UTC, from SK-A: the magic is READY
+**`claude/cloud-sk-magic-five` 7248abcd0b6b7de3c4a16129441b3a4eef5d5f9e**, on your batch 5 39db27bdb + `pc-country-on` 5ab585d86. What ran, what did not: STATUS_SK, 03:40 UTC. It replaces `cloud-sk-magic-country` and `cloud-sk-skills-page`.
