@@ -1,11 +1,11 @@
-# Result 1225_080434_worldgen_gt3 (final, 09:01 UTC, by GT3)
+# Result 1225_080434_worldgen_gt3 (final, 09:08 UTC, by GT3)
 - branch: claude/prod-worldgen-kept-nine @ 997180666; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_country_kept -- well: GREEN on 997180666, 110 of 110: the three well travelled journeys, opened, saved by today's game and opened again; every dungeon is what it was, in seed 2 the hand-made tower_downward too.** Together with seeds 1, 2 and 3 on 83d5fa033 (81 rows; the one line between the two shas is the choice of hand-made dungeons, and those three journeys have no row that asks it): **all six of the owner's journeys keep what they know.**
 
 (The run was begun four minutes before this commit came, on 83d5fa033 with the very same line in my copy, letter for letter; so what ran IS this commit.)
 
-test_dungeon_roster and test_db_mouths: GREEN on 997180666. test_site_kept runs; it needs 45 minutes here.
+test_dungeon_roster and test_db_mouths: GREEN on 997180666. test_site_kept: GREEN, 16 of 16 (45 minutes; the last of this request).
 
 4 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_country_kept.well_travelled
 
