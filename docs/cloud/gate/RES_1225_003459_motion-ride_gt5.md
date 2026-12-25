@@ -5,3 +5,6 @@
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_horse_river_country | PASS | 363 | 3.9 | 0 | 1 |
+
+## Notes
+- test_horse_river_country is green on c8bd3f20, CR1 and CR2 both: the place at (56, -880), red on f55ae016, is mended.
