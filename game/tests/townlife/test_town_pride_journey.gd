@@ -133,12 +133,21 @@ func _place(tag: String, rec: Dictionary, sid: String) -> String:
 	await c.into(rec)
 	await c.pass_to_hour(10.5)                  # once he is there: the ride takes hours
 	await c.into(rec)
+	var host := tl.business(c.v, String(t["identity"]["host"]))
+	if bool(TownBoard._hours(tl, c.v, host).get("shut", false)):          # the day of rest: he reads that, and comes the day after
+		await _open(t)
+		print("  REST %s" % String(tl.last_card.get("body", "")).get_slice("\n\n", 2))
+		await c.D.click("leave")
+		await c.pass_to_hour(9.0)
+		await c.pass_to_hour(10.5)
+		await c.into(rec)
 	var way := edge.distance_to(s.get("pos", Vector2.INF))
 	var op: Array = await _open(t)
 	var t0 := Time.get_ticks_usec()              # done once for each place, on the frame he comes near
 	TownPride.spot(rec, float(r["thing"]["half"]), TownPride.solids_of(SettlementServices.design_of(c.v), rec))
 	print("  COST %.1f ms to find the spot among %d houses" % [(Time.get_ticks_usec() - t0) / 1000.0, (rec["buildings"] as Array).size()])
 	print("PRIDE %s | %s of the %s | %s | %s | %s | %.0f m from the middle" % [t["name"], rec.get("tier", ""), rec["culture"], t["trades"], r["id"], r["sort"], (s["pos"] as Vector2).distance_to(rec["pos"])])
+	print("  HOUR %.1f, day %d, %s" % [c.hour(), TownLife.today(c.v), tl.rhythm_at(c.v, sid).get("market_day", false)])
 	c.gate("PJ%s1" % tag, op[0] and way / RUN_MPS < 60.0 and String(op[1]).contains(String(r["thing"]["prompt"]).get_slice("] ", 1)),
 		"%s: '%s', %.0f s from the edge" % [t["name"], op[1], way / RUN_MPS], str(tl.last_card.get("title", "")))
 	print("  PAGE %s" % String(tl.last_card.get("body", "")).replace("\n\n", " / "))
