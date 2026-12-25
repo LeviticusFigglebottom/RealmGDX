@@ -1,4 +1,4 @@
-# Result 1225_103351_dungeons_gt8 (part, 13 to come, 11:53 UTC, by GT8)
+# Result 1225_103351_dungeons_gt8 (part, 13 to come, 12:00 UTC, by GT8)
 - branch: claude/prod-places@f35150f8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -116,7 +116,7 @@ SUMMARY: 6 passed, 0 failed
 
 **The building is green in all of it, for the first time: test_site_dungeon_build with all 27 kinds, test_lord_halls (blight 2: 0 cells low, least 73 of 72), test_wide_bodies, test_site_presets, test_db_site_after.**
 
-**One red, in the riddles: byhand_pure PH1,** of 9801 tangles one is refused: `s3_site_12 pz1 pressure_plates: ["plate4", (0.0, 0.0)] refused`. Whether a player with keys is held up by it, byhand_s3_ shows; it runs next.
+**One red, in the riddles: byhand_pure PH1,** of 9801 tangles one is refused: `s3_site_12 pz1 pressure_plates: ["plate4", (0.0, 0.0)] refused`. **A player is not held up by it:** byhand_s3_ (REALM_PZ_ONLY=s3_, 34/35, only this PH1 red) plays every place of seed 3 through with the keys, s3_site_12 too (barrow, 2 puzzles, 12 rooms, 5 min). So the red is the solver's own list, one plate it is refused.
 
 **Taken by GT8 whole, 10:36 UTC, on claude/prod-places f35150f8.** test_site_dungeon_build runs in five parts by --kinds; test_site_puzzles_by_hand as byhand_pure (REALM_PZ_PURE=1) and a part for each seed and each place by name (REALM_PZ_ONLY with REALM_PZ_QUICK=1: the named place is played whole).
 
