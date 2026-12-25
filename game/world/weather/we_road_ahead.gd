@@ -302,7 +302,9 @@ static func round_way(n: Net, path: PackedInt32Array, bad: Callable) -> Dictiona
 	var other := n.star.get_id_path(path[0], goal)
 	if other.is_empty():
 		return {}
-	var got := PackedInt32Array(other)
+	var got := PackedInt32Array()
+	for q in other:
+		got.append(q)
 	var straight := length(n, path)
 	var m := length(n, got)
 	if m > straight * num("round_most", 3.0) or bad_m(n, got, kinds) > bad_m(n, path, kinds) * num("round_left", 0.25):
