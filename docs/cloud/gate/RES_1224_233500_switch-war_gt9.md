@@ -20,7 +20,7 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 
 **test_siege_host, 14 of 21: THE SWITCH'S.** On the same sha 4d04747b it is green with REALM_REGION=0 and red with the country on. The first red row brings the others: **the ride does not take the player to the besieged town.** Asked for settlement ...783818 he stands at ...783835, another place. So his storm is not at the town's walls: no climb, the town is not taken, no ruins and no burnt houses after. The other siege suite, test_siege_town, is green with the country on.
 
-**test_enlist_field and test_enlist_miss, the row TERMS: a word, not the switch.** The test wants "10 copper a day, and 10 more for a battle stood"; the card says "10 coppers a day" now. All other numbers stand on it. Every enlist suite with a TERMS row will show it; mend the test. test_enlist_field has a second red row, AMEND (the deserter's fine at the post, which the card gives as "70 coppers"). Its run with REALM_REGION=0 follows.
+**The enlist suites, rows TERMS, AMEND and RISE: a word, not the switch.** The game says "coppers" now ("10 coppers a day", "Pay the deserter's fine (70 coppers)"); test_enlist_journey.gd still wants "copper" in lines 269, 270, 458, 464 and 516. Mend those five lines and the rows are green; the numbers on the cards are there. The whole enlist journey was green on bff5aa4f, before the word changed.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
