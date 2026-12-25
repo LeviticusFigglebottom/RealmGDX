@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-wild_gt10 (part, 14 to come, by GT10)
+# Result 1224_233500_switch-wild_gt10 (part, 13 to come, by GT10)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 5 red, 14 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
+- **7 pass, 5 red, 13 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 10
 
 **Taken by GT10, 23:27 UTC: test_wild_director, test_wild_encounters_journey, test_wild_evenings_journey, test_wild_evenings_journey_2, test_wild_evenings_journey_3, test_toll_takers_strike, test_wild_hunt_journey, test_wild_places_journey, test_wild_places_reach, test_wild_places_change, test_valley_memory_data, test_valley_memory_journey.** What is not named here is free (ten suites). REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
@@ -33,6 +33,7 @@ test_toll_takers_strike and test_wild_places_change (4d04747b): the runner was r
 | test_toll_takers_strike | 4d04747b | pass | 802 | 4.5 | 0 |
 | test_wild_hunt_journey [--fixed-fps 60] | 4d04747b | **FAIL** rc=1 | 590 | 4.3 | 0 |
 | test_wild_places_journey | 4d04747b | **FAIL** rc=1 | 365 | 4.3 | 0 |
+| test_wild_places_reach | 4d04747b | pass | 231 | 4.1 | 0 |
 | test_wild_places_change | 4d04747b | pass | 505 | 4.2 | 0 |
 | test_valley_memory_data | 4d04747b | pass | 42 | 2.6 | 0 |
 | test_wild_evenings_journey -- preset=old_empire seed=11 (REALM_REGION=0) | d7bfed25 | pass | 636 | 4.5 | 0 |
