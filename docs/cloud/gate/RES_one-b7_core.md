@@ -1,7 +1,13 @@
 # RES one-b7_core
-- **in work, 289 to go**, GT7, 2026-12-25 05:05 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 287 to go**, GT7, 2026-12-25 05:20 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **21 green, 7 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 12 suites.
+- **23 green, 10 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 17 suites.
+
+- **For DG and Z: `test_dg_country_build_e2e` and `test_dg_hold_e2e` are red on batch 7, and DG has both green on its own trees.** country_build: the first house at (258, 30, -376) does not go up whole, and all after it follows (no houses, no place, no folk, two SCRIPT ERRORs of the test). hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). Both run again, hold alone.
+- `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
+- **The camp (`test_camp_mod_e2e` K4, `test_camp_days_e2e` "planted", `test_camp_pay_e2e` P6)**: T has these mended in ade0b6197, which batch 7 does not hold; it comes with `claude/cloud-t-join`.
+- `test_db_barrow_e2e` BE1: he walks by keys to Hollowbone Barrow's mouth and is stuck 73 m short; the prompt does come up in the end.
+- `test_dg_bot_e2e`, `test_dg_earth_e2e` were killed for memory (4.8 GB each, three beside each other), no verdict; they run again.
 
 ## Red
 - `test_camp_mod_e2e` rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
@@ -39,6 +45,24 @@
     - [FAIL] FOLK :: a household has come to live there (holds false, with the fault false) -- 0 people after 60 days
     - SCRIPT ERROR: Invalid access to property or key 'population' on a base object of type 'Dictionary'.
     - SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+- `test_dg_country_build_e2e` rc 0, 263 s, 0 SCRIPT ERROR, peak 5336 MB, 1 beside at start **green this time**
+- `test_dg_earth_e2e` rc -9 (killed, memory?), 386 s, 0 SCRIPT ERROR, peak 4879 MB, 1 beside at start
+    - no FAIL line; last lines:
+    -   (info) shoulder: marked (250, 11, 141), struck (250, 11, 141), busy true, last { "ok": true, "broken": true, "mat": "turf", "dug": { "turf": 1 }, "goods": {  }, "deed": &"" }
+    -   (info) shoulder: marked (249, 10, 143), struck (249, 10, 143), busy true, last { "ok": true, "broken": true, "mat": "turf", "dug": { "turf": 1 }, "goods": {  }, "deed": &"" }
+    -   (info) shoulder: marked (249, 10, 145), struck (249, 10, 145), busy true, last { "ok": true, "broken": true, "mat": "turf", "dug": { "turf": 1 }, "goods": {  }, "deed": &"" }
+    -   [PASS] GROUND :: over the shoulder too the blow lands where the mark was -- 4 of 4
+    -   [PASS] TOOL :: the key changes spade for pick
+    -   [PASS] GOODS :: there is bare stone to work by the quarry -- (17.03074, -148.1955)
+- `test_dg_hold_e2e` rc 6, 222 s, 0 SCRIPT ERROR, peak 4332 MB, 2 beside at start
+    - [FAIL] HO4 :: opening eight plots and more holds the main thread shortly -- 21805 us; 12 plots, 4 were open before
+    - [FAIL] HO4 :: two hundred strokes: each job taken and started in time -- 78 cells; median frame 0 us, 95 of 100 under 3816 us, longest 12807 us; a stroke itself 5636 us at most; a sum of about half a millisecond took up to 522 us; worker job 214 ms; { "copy": 165, "task": 6838, "plot": 44, "floor": 12768, "plants": 7 }
+    - [FAIL] HO1 :: a shot in the pit stops in its wall -- at (-37.57238, 4.0, 56.73736), -0.25 m under the grass
+    - [FAIL] HO1 :: one from above in its floor -- (-46.66174, 3.995188, 56.73736)
+    - [FAIL] HO5 :: he stands in a passage under whole turf and is let be -- (0.03125, 3.250193, 0.03125) of (-40.76173, 2.8, 56.63736)
+    - [FAIL] HO2 :: and she scrambles out of it -- 0.0 m on
+- `test_dg_perils_beasts_e2e` rc 1, 350 s, 0 SCRIPT ERROR, peak 5502 MB, 1 beside at start
+    - [FAIL] COST :: a raid's own frames stay under 4 ms (holds false, with the fault false) -- us at most: planned 1917, a body 32742, else 7925
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
@@ -64,3 +88,5 @@
 | test_dg_cellar_e2e | b94740585 | pass | 318 | 4.7 | yes |
 | test_dg_country_e2e | b94740585 | pass | 243 | 4.5 | yes |
 | test_dg_hamlet_unit | b94740585 | pass | 48 | 3.0 | 0 |
+| test_dg_hamlet_e2e | b94740585 | pass | 459 | 4.9 | yes |
+| test_dg_ore_e2e | b94740585 | pass | 482 | 4.8 | yes |

@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 04:59 UTC (running: 1225_043721_perf-life8_gt6 test_every_script_loads, 1225_005923_cloud-mq-next6_gt6 test_story_play_below_2; 11 suites waiting)
+Heartbeat: 2026-12-25 05:11 UTC (running: 1225_043721_perf-life8_gt6 test_wild_country_places, 1225_043721_perf-life8_gt6 test_wild_country_nests; 12 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -171,3 +171,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-25 03:41 UTC: worldgen b/c/home unit green on 0e188984; wild places e232b155 all three green (place_room with the tor too); words-join 3 green, data_packs red by the missing bake; taken: db-two6 rest (4, on cba5b83e), MQ six story plays (on 274d7ccf).
 - 2026-12-25 04:18 UTC: creatures 3f5a0048/6bb04a5d answered (6bb04a5d did not compile, fossil_bed's two acts out of reach; f36351e5 is GT3's); db-two6 rest done, one red (prospectors have no words); people-joined 9 of mine under way (skirts red by its own plant); perf-ring taken; MQ six plays next.
 - 2026-12-25 04:41 UTC: people-joined: folk of places never walk (Chronicle's tick is whole hours, LEAP_H 0.4), cure on trial; slopesP1 857a8862 did not compile (voxel_craft.gd:992), its rows run with the call mended; taken: nature 741109cd (3), perf-life8 (5 of 15); story_play_below green.
+- 2026-12-25 05:12 UTC: nature 741109cd green (3); perf-ring2 07b88622 green (2); slopesP1 answered; perf-life8: every script loads, wild_country_places under way; people-c939: five short ones taken. The folk's walk is cured by the lane.

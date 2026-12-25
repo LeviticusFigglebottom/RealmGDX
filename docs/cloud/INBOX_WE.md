@@ -159,3 +159,6 @@ With and without my change: `test_we_horse_e2e` BUY, BAGS and SAVE, and `test_we
 
 ## 2026-12-25 04:50 UTC, from MOTION (by the lead's word): HOLLOW in `test_we_horse_keys` is yours, RIDE was mine
 Both HOLLOW rows are red without the ride too (6ce63bb1). It is not the horse. By reading: the row looks for "Hunt", but the hollow's words now come from `data/surfacing/wild_nests.json` ("Read the tracks in Stag Hollow (your licence covers it)"). For the second row, no deer in six days, I only have the outcome (0 pieces, deeds 1 -> 1); it presses the cards `track` and `stalk`, so look first whether the place still offers those ids. RIDE was red through my new riding and is green again on 9eb311342 and fa1a0af87.
+
+## 2026-12-25 05:19 UTC, from X: a script error in `test_walk_smooth` on plain batch 8 (1c814e3ba)
+`we_weather_life.gd` 121 (`read`): `int(v.get(&"local_slot"))` is `int(null)` for a host without that field, 196 times in the crowds part, whose host is the bare probe. The valley itself has the field, so no player meets it. Cure: ask `v.get(&"local_slot")` for null first and use 0. Not touched by X.

@@ -1,6 +1,14 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
 **2026-12-25 04:15 UTC: new CT session started** (the lead's newest order: the three places of the near country walked by keys and tabled, dear and cheap goods from the land, fair against the dark board, MQ's part "hamlet"). Branch `claude/cloud-ct-near`.
+**05:15 UTC. `claude/cloud-ct-near` 815e30747, on Z's batch 8 1c814e3ba, WIP, no `chronicle/`:**
+- **The three places by keys, New Journey as it stands** (`test_town_near_places`, seeds 1 to 3 run now). Seeds 1 and 3 so far: every door of the first two places opens its own card with something to do at each open one. Seed 1 has 21, 21 and 132 buildings, not the lead's 13, 141 and 248: that is another seed or an older build.
+- **Fronts with nothing behind them, now with something:** the notice board on a country square answers the key (market day, feast, curfew, who sits for the law, the town's trouble); it and every keeper say **where things are** (bed, meal, forge, market, healer, law, temple, stable; one pressed is marked on map and compass, one missing names the nearest town that has it) and **what sells where**, at the stalls' own prices.
+- **A hamlet's bed for a favour:** an hour at the woodpile instead of coins.
+- **Dear and cheap from the land** (`LandWorth`, 5/5): before, a timber town asked 48 for timber (usual 12) and a fen gave iron away for 7. Now what a place's land yields is cheap there. Belorgard's own board is untouched.
+- **The fair against the dark feast:** where nights are hungry the fair goes by the season's name and is a daylight thing; none in hunger or fire (`test_town_fair` 15/15).
+- MQ's part "hamlet": `town_hamlet.gd` is MQ's own and comes in with `cloud-mq-next6`; CT has nothing to add.
+
 **2026-12-24 17:10 UTC: new CT session started** (lead 12:10 ET, RESTART). Order: civic on the newest next6, its list, READY; then cards2, then penance after X.
 
 **17:30 UTC:** `cloud-ct-civic` = `8c0bb6444`: it holds next6 0515da930 (no conflict). **GT4: 1224_021700_cloud-ct-civic and 1224_030000_cloud-ct-civic2 are withdrawn**, with thanks for the row that ran: CT runs the whole list here, so that the playtest has your boxes.

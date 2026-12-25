@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 1 to come, 04:47 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (final, 05:16 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -21,6 +21,7 @@
 | test_site_closed | PASS | 0 | 1698 | 0 | 0 |
 | test_site_content | PASS | 0 | 521 | 0 | 0 |
 | test_site_dungeon_plan | PASS | 0 | 1422 | 0 | 0 |
+| test_site_kept | **FAIL** | 1 | 3533 | 0 | 0 |
 | test_site_presets | **FAIL** | 1 | 344 | 0 | 0 |
 | test_wide_bodies | **FAIL** | 1 | 714 | 0 | 0 |
 
@@ -167,6 +168,21 @@ SUMMARY test_site_content: 3 passed, 0 failed
 SUMMARY: 144/144 PASS, 0 FAIL
 ```
 
+**test_site_kept** (rc=1, 3533 s)
+```
+  [FAIL] KE6 rev 2: 270 levels, 2 with a fault: cave 2 1 L1 ["HEADROOM_LOW:30<32@(490, 28, 575)"]; cave 3 1 L2 ["HEADROOM_LOW:28<32@(1000, 33, 872)"]
+SUMMARY test_site_kept: 15 passed, 1 failed
+(tail)
+  [FAIL] KE6 rev 2: 270 levels, 2 with a fault: cave 2 1 L1 ["HEADROOM_LOW:30<32@(490, 28, 575)"]; cave 3 1 L2 ["HEADROOM_LOW:28<32@(1000, 33, 872)"]
+  [PASS] KE3 rev 2: the mine is that of that playtest: true (today's would be another: true); the barrow never entered is today's: true
+  [PASS] KE3 it mounts; 5 of 5 rooms stand where they stood; the walk finds []
+  [PASS] KE3 lock lock0 is open, the chest of L0R03 empty, of the pack of 2 that fell nobody stands again (5 stand, 5 due); open: ["lock:lock0"]
+  [PASS] KE4 the save has the plan (3282 letters), and it is the one he gets
+  [PASS] KE5 the catacomb entered today is the same under another planner: true
+  [PASS] KE7 a save of the 21st, of the 23rd, and one of the 21st saved again since are told apart
+SUMMARY test_site_kept: 15 passed, 1 failed
+```
+
 **test_site_presets** (rc=1, 344 s)
 ```
   [FAIL] [P2b:tower_downward] room to fight, clear height, ways wide enough, after dressing -- ["L0 WAY_NARROW:L0E01:40<48@(256, 132, 214)"]
@@ -213,4 +229,6 @@ All five build parts are in: a fourth kind has it too, lair seed 16838 tier 3 le
 **test_wide_bodies WB4: the ice cavern is mended, one boss is stuck in another place now:** smugglers_cove seed 1 level 1, room L1R00, 1.13 m wide, put at (253, 24, 402), ends at (273, 24, 392); 443 of 444 get free.
 
 **test_dungeon_space:** S:siege_tunnel is old (ways 47 high of 48, red on earlier trees too). **S:blight is new here:** seven fought rooms are too tight, 52 to 62 of 64 (seeds 300, 307, 314); the blight again, as in the build and in the lords' halls. test_site_closed, test_db_kinds, test_site_dungeon_plan are green.
+
+**test_site_kept KE6, 268 of 270 kept levels walk clean, two caves do not: HEADROOM_LOW once more,** "cave 2 1 L1" at (490, 28, 575) 30 of 32, "cave 3 1 L2" at (1000, 33, 872) 28 of 32. With geode, blight, dragon_roost and lair that makes five kinds. The suite was green on claude/prod-cave-walls 0f9df624.
 

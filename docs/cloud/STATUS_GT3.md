@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 05:00 UTC, renewed by a script every quarter of an hour)
+(state of 05:15 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -40,9 +40,9 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
 | 1225_043721_perf-life8_gt3 | claude/prod-perf-life8 c93964e13 | 1 green, 0 not | test_place_bodies_stand | test_life_births_deaths |
-| 1225_044127_motion-ride_gt3 | claude/prod-motion-ride 35658503d | 2 green, 0 not | test_ride_beats_running | test_we_horse_unit |
-| 1225_044526_weapons-slopesP2_gt3 | claude/prod-living-waters 9992f37c6 | 0 green, 0 not | - | test_every_script_loads, test_old_jetty, test_post_rail, test_river_fall, test_settlement_dress, test_yard_animals |
-| 1225_045315_motion-ride_gt3 | claude/prod-motion-ride 6c3ea6d11 | 0 green, 0 not | - | test_n_horse_e2e, test_valley_mounts, test_valley_saddle, test_we_horse_keys |
+| 1225_044526_weapons-slopesP2_gt3 | claude/prod-living-waters 9992f37c6 | 1 green, 0 not | - | test_old_jetty, test_post_rail, test_river_fall, test_settlement_dress, test_yard_animals |
+| 1225_045315_motion-ride_gt3 | claude/prod-motion-ride 6c3ea6d11 | 0 green, 0 not | test_valley_mounts | test_n_horse_e2e, test_valley_saddle, test_we_horse_keys |
+| 1225_050938_motion-ride_gt3 | claude/prod-motion-ride 14820ab3f | 0 green, 0 not | - | test_horse_ride, test_whistle_town |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -626,3 +626,5 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 04:51 UTC: 1225_045006_creatures (seven kinds) runs once together with 1225_044249; answer in RES_1225_044249_creatures_gt3.md.
 - 2026-12-25 04:55 UTC: GT3 takes of 1225_045315_motion-ride (6c3ea6d1): test_valley_mounts test_we_horse_keys test_n_horse_e2e test_valley_saddle. Results in RES_1225_045315_motion-ride_gt3.md.
 - 2026-12-25 04:59 UTC: heartbeat (running: 1225_043721_perf-life8_gt3 test_place_bodies_stand, 1225_044127_motion-ride_gt3 test_ride_beats_running; 12 waiting)
+- 2026-12-25 05:11 UTC: GT3 takes of 1225_050938_motion-ride (14820ab3): test_horse_ride test_whistle_town. Results in RES_1225_050938_motion-ride_gt3.md.
+- 2026-12-25 05:18 UTC: heartbeat (running: 1225_043721_perf-life8_gt3 test_place_bodies_stand, 1225_050938_motion-ride_gt3 test_whistle_town; 9 waiting)
