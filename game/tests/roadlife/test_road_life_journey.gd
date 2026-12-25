@@ -66,6 +66,12 @@ func _run() -> void:
 	var outer_words: Array = (hr.get("outer", []) as Array).map(func(o: Dictionary) -> String: return String(o["words"]))
 	_gate("RJ2", not hr.is_empty() and roads.size() >= 6 and String(hr["inner_words"]) != "" and not ("" in outer_words),
 		"the valley's roads lead from %s to named places" % String(hr.get("inner_words", "")), "%d roads; highroad: %s" % [roads.size(), str(outer_words)])
+	# ---- the weather turns, and with it who sets out: the roads near him are drawn anew before that look, a few a frame
+	var ahead := await _turned(v, rl, "storm", true)
+	var at_once := await _turned(v, rl, "clear", false)
+	_gate("RJ21", int(ahead[0]) >= 0 and int(ahead[0]) <= 4 * roads.size() and int(at_once[0]) > 40 * int(maxi(int(ahead[0]), 1)) / roads.size() and int(at_once[0]) > 200,
+		"a storm comes up: %d numbers drawn in the frame that turns, %d before it; planted, nothing drawn ahead, %d" % [ahead[0], ahead[1], at_once[0]])
+	v.session.weather_sim.set(&"_manual_override_active", false)
 	# ---- walk out on the highroad, then the other roads, meeting whoever is on them
 	var order := ["east_caravan_highroad", "east_farmland_lane", "west_bridge_mill", "north_quarry_road", "south_watchtower_switchback", "deepwood_glade_trail"]
 	var rounds := 0
@@ -321,6 +327,26 @@ func _outlaws(v: LivingValley, rl: RoadLife) -> void:
 		"toll-takers on the road: the %s near them flee back the way they came, and the danger is noted" % String(target["kind"]),
 		"%s, dangers %d -> %d" % [String(after.get("state", "gone")), d0, d1])
 	wild._clear(v, slot)
+
+
+## [numbers drawn in the frame in which the facts turn (-1: they did not), numbers drawn in the frames before it].
+func _turned(v: LivingValley, rl: RoadLife, weather: String, draws_ahead: bool) -> Array:
+	rl.draws_ahead = draws_ahead
+	for _i in 20:
+		await process_frame
+	v.session.weather_sim.set_weather_override(weather)
+	rl._facts_t = rl._real_t - RoadLife.FACTS_S + RoadLife.AHEAD_S + 0.3
+	var was := float(rl._facts.get("storm", 0.0))
+	var before := 0
+	var until := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < until:
+		var n := RoadParties.drawn_n
+		await process_frame
+		if float(rl._facts.get("storm", 0.0)) != was:
+			rl.draws_ahead = true
+			return [RoadParties.drawn_n - n, before]
+		before += RoadParties.drawn_n - n
+	return [-1, before]
 
 
 func _end(j: Dictionary) -> void:
