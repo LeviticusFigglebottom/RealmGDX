@@ -292,6 +292,13 @@ static func state(rec: Dictionary, day: int) -> String:
 	return "done" if int(rec["day"]) == day else "open"
 
 
+## He stands under the hills, or was there: a knot tied before may be undone.
+static func went_below(session: Object, slot: int) -> void:
+	var rec: Variant = WildEncounterLog.of(session).slot(slot).get(KEY) if session != null else null
+	if rec is Dictionary and bool((rec as Dictionary).get("tied", false)):
+		(rec as Dictionary)["been"] = true
+
+
 ## The choices open to him now.
 static func choices(rec: Dictionary, day: int) -> Array:
 	var st := state(rec, day)

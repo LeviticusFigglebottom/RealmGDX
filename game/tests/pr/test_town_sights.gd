@@ -156,7 +156,7 @@ func _custom(u: Object, s: S, kit: String, args: Dictionary) -> void:
 			ok = ok and not bool(again["ok"])
 		"below":
 			ok = ok and not bool(again["ok"]) and TownSights.state(r, 0) == "tied"
-			r["been"] = true
+			TownSights.went_below(s, 1)
 			ok = ok and TownSights.state(r, 0) == "home"
 			var un := TownSights.take(s, 1, "undo", 0)
 			ok = ok and bool(un["ok"]) and float(un["standing"]) > 0.0 and TownSights.state(r, 0) == "open"

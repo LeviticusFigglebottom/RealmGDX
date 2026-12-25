@@ -238,6 +238,41 @@ func look_round() -> void:
 		await p.idle(0.8)
 
 
+## What stands in the square and by the road: he reads each once, and takes the first answer offered; on later days he comes
+## back to whoever asked something of him.
+func read_square(again := false) -> void:
+	p.doing = "looking at what stands in the square"
+	for t: Dictionary in ValleyTownSights.things(v):
+		if again and not bool(t["row"].get("custom", false)):
+			continue
+		var at := Vector3((t["pos"] as Vector3).x, v.player_actor.global_position.y, (t["pos"] as Vector3).z)
+		await come(at, 1.6, day == 1)
+		var pr := ""
+		for k in 7:
+			p.look_at(at)
+			await p.frames(4)
+			pr = p.hud_prompt()
+			if String(v.interact_target().get("thing", "")) == String(t["id"]):
+				break
+			var a := TAU * k / 6.0
+			await p.walk_keys(at + Vector3(sin(a), 0, cos(a)) * 1.7, 0.5, 2.0)
+		if String(v.interact_target().get("thing", "")) != String(t["id"]):
+			continue
+		await p.key("E")
+		await p.frames(8)
+		show("In the square (%s)" % pr, card_words())
+		for id: String in p.card_ids():
+			var b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", id) as Button
+			if id != "close" and b != null and not b.disabled:
+				var said := b.text
+				if await p.press_card(id):
+					note("act", "", "I chose: " + said)
+					await p.frames(8)
+					show("Then", card_words())
+				break
+		await close()
+
+
 func read_board(take: bool) -> void:
 	p.doing = "reading the notice board"
 	if not await use("deeds_board", ValleyDeeds.NOTICE_BOARD_POS):
@@ -886,6 +921,7 @@ func _run() -> void:
 	await look_round()
 	p.doing = "walking to the town"
 	await p.go(Vector3(0, 0, -8), 3.0)
+	await read_square()
 	await talk_round(2, 90.0)
 	await read_board(true)
 	await read_stall(true)
@@ -901,6 +937,7 @@ func _run() -> void:
 	await bed()
 	# ---- the second
 	await read_board(true)
+	await read_square(true)
 	await talk_round(5, 130.0)
 	await wait_until(8.0)
 	await read_stall(true)
@@ -916,6 +953,7 @@ func _run() -> void:
 	await bed()
 	# ---- the third
 	await read_board(true)
+	await read_square(true)
 	await talk_round(4, 120.0)
 	await wait_until(8.0)
 	await read_stall(true)

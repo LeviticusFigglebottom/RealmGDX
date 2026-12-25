@@ -57,8 +57,6 @@ func sync(lv: Node) -> void:
 	var rec := TownSights.record(s, _slot(lv)) if s != null else {}
 	if rec.is_empty():
 		return
-	if bool(rec["tied"]) and bool(lv.get(&"_in_dungeon")):
-		rec["been"] = true
 	_stand(lv, rec)
 	if bool(lv.get(&"_in_dungeon")):
 		return
@@ -137,15 +135,15 @@ static func _light(on: Node3D) -> Node3D:
 	root.add_child(li)
 	var p := CPUParticles3D.new()
 	p.name = "Flames"
-	p.amount = 26
+	p.amount = 40
 	p.lifetime = 0.9
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	p.emission_sphere_radius = 0.32
+	p.emission_sphere_radius = 0.38
 	p.direction = Vector3.UP
 	p.spread = 10.0
 	p.gravity = Vector3(0.0, 1.2, 0.0)
-	p.initial_velocity_min = 0.6
-	p.initial_velocity_max = 1.3
+	p.initial_velocity_min = 0.9
+	p.initial_velocity_max = 2.0
 	p.scale_amount_min = 0.5
 	p.scale_amount_max = 1.5
 	var cv := Curve.new()
@@ -157,13 +155,13 @@ static func _light(on: Node3D) -> Node3D:
 	ramp.set_color(1, Color(0.75, 0.2, 0.06))
 	p.color_ramp = ramp
 	var bm := BoxMesh.new()
-	bm.size = Vector3.ONE * 0.125
+	bm.size = Vector3.ONE * 0.1875
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.vertex_color_use_as_albedo = true
 	bm.material = mat
 	p.mesh = bm
-	p.position = Vector3(0.0, 0.45, 0.0)
+	p.position = Vector3(0.0, 0.55, 0.0)
 	root.add_child(p)
 	return root
 
