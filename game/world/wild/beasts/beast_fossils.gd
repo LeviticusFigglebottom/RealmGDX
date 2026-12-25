@@ -41,6 +41,7 @@ func _fossil_bed() -> void:
 			cx = s * rr(-0.6, 1.4)
 			var w := rr(6.4, 9.4)
 			var x1 := rr(-1.4, 1.4) * clampf(9.4 - w, 0.0, 1.0)      # a shorter one lies more to one hand
+			cx = clampf(cx, x1 - w + half, x1 + w - half)             # the cut stays within the rock
 			stack(Vector2(x1, -7.6), Vector2(w, 3.4), 0.0, beds, 41 + sd, 0.34, dip, _cutter(cx, half, face), 0.5)
 			var x2 := -s * rr(3.0, 5.0)
 			var w2 := rr(3.0, 4.0)
