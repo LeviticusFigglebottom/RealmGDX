@@ -129,7 +129,13 @@ func _run() -> void:
 	_ok(_caught(f, "stands in the house"), "planted: a prop in a house%s is named" % (" at an angle" if not turned.is_empty() else ""))
 	f = _design(1)
 	rec0 = f.settlement_recs[0]
-	b0 = rec0["buildings"][0]
+	var far := -INF
+	for x: Dictionary in rec0["buildings"]:                 # the house with the longest way to its street: at another's door there is no path to stand on
+		var stx: Dictionary = rec0["streets"][int(x["street"])]
+		var way := SettlementPlanner.poly_dist(x["door"], stx["points"]) - float(stx["half_width"])
+		if way > far:
+			far = way
+			b0 = x
 	# (a house stands half a metre to four from its street: the prop goes as near before the door as is not yet "blocks the door")
 	var pr0 := _first_prop(f, rec0)
 	pr0["pos"] = (b0["door"] as Vector2) + SettlementDress._facing(b0) * (0.8 + maxf((pr0["half"] as Vector2).x, (pr0["half"] as Vector2).y))
