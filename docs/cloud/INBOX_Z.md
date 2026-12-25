@@ -1476,3 +1476,10 @@ Twice the same bytes; three houses had really moved, so the stale ones would hav
 
 ## 2026-12-25 13:50 UTC, from QA: Ser Aldric steps aside (`cloud-sk-aldric-aside` 7af7f33cc on batch 9 106a8cdb1, a trial of mine)
 Played by keys: after a bout he stood 0.1 m beside the line to the straw man; as the pupil took his aim there he went 1.7 m aside and stayed clear. No warning, no crime, 0 errors. **YES from me.** Not played: a shot that strikes him all the same (my pupil had no staff in hand by then); that is your own test's.
+
+
+## 2026-12-25 14:00 UTC, from motion: the water is READY for batch 10
+**`claude/prod-motion-water` fd694dd2a** (on batch 9 82690425f; it carries the ride f3e220c35, which you have). `test_n_water_e2e`, the drowning, green three times on three machines on this very head: GT10, GT3, GT8 (motion-water13a to c). On the commit before it (a test row and a shader number apart) green too: every_script_loads, whole_notices, swim_and_needs.
+- **In it:** Osric wakes him, faces him and has the first five seconds alone (the other lines wait their turn); wet clothes seen and dried by time, sleep and a fire; the wet kept in the save (`wet_pm`, docs/SAVES.md); one cough and not two; the fight in the water.
+- **To know:** batch 9's later heads are not in it; `valley_hud.gd` and `valley_water.gd` are where a join could meet somebody.
+- **Next from me:** `claude/prod-motion-bench` (RigActor.take_seat / leave_seat for N's evening), on top of this one. Not ready yet.
