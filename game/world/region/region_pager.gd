@@ -304,6 +304,7 @@ var _open_from := {}                   # SiteRun -> whether the land leaves the 
 var _open_eye := Vector3.INF
 var shy := true                        # false: what an arrival did not wait for comes when it is ready, before his eyes or not (tests: the planted fault)
 var _late := {}                        # pages an arrival was let go without: their silhouettes were behind him or a hill
+static var planted_left := false       # tests only: what the waiting steps bring is left behind, as before
 var _late_steps: Array = []            # [step, what it brings (SiteRun or page)]: ready, and waiting until he looks elsewhere
 var hold_all := false                 # tests only, the planted fault: every site of the country is wanted, as it once was
 var _want := {}                       # prefab key -> its need (_wanted_keys), and when it was made
@@ -411,6 +412,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 			ring.mesh.surface_set_material(0, _page_mat)       # its cover is told to the ground shader, as the far pages'
 		_shown_start()
 		_water_mat = look.water_material(_water_mat)
+		overworld.snow_by(look)
 		look.dress_plants(overworld.tree_material())
 		look.dress_plants(overworld.material())      # snow lies on roofs and walls as on the ground round them
 	for hx in VoxelOverworld.RING_COLS:
@@ -715,12 +717,16 @@ func _exit_tree() -> void:
 				(job[1][nk] as Node).free()
 	_far_jobs.clear()
 	_site_far_jobs.clear()
-	for late: Array in _late_steps:
-		if late[1] is Vector2i:
+	# A step brings its page's ground or silhouettes in its hand, and nobody else knows them: he who went to the title a few
+	# seconds after a load left them behind for good, and the engine fell over them when the game closed.
+	var waiting: Array = [] if planted_left else (_misc_steps + _late_steps.map(func(late: Array) -> Callable: return late[0]))
+	for step: Callable in waiting:
+		for brought: Variant in step.get_bound_arguments():
 			for nk2: String in ["node", "smoke"]:
-				var nd2: Variant = ((late[0] as Callable).get_bound_arguments()[0] as Dictionary).get(nk2)
-				if nd2 != null:
+				var nd2: Variant = (brought as Dictionary).get(nk2) if brought is Dictionary else null
+				if is_instance_valid(nd2) and nd2 is Node and (nd2 as Node).get_parent() == null:
 					(nd2 as Node).free()
+	_misc_steps.clear()
 	_late_steps.clear()
 	for q in _quads:
 		if q.task >= 0:

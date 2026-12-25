@@ -55,6 +55,7 @@ var flora_k := 1.0                            # content.flora_density
 var weather_fn := Callable()                 # () -> {state: String}: the small fliers keep under leaves in rain (AiDirector)
 var calm := 1.0
 var _year := Vector2(-1.0, -1.0)
+var _plant_year := Vector2(-1.0, -1.0)
 var _dark := false
 var stats := {"cells": 0, "plants": 0, "kinds": 0, "cell_us": 0, "tris": 0}
 
@@ -64,6 +65,7 @@ var _habitats := {}                           # biome id -> prepared lists
 var _fey: Array = []                         # biomes where a fey patch may lie, and a stark one (data `moods`)
 var _stark: Array = []
 var _mat: ShaderMaterial = null
+var _snow_look: RegionBiomeLook = null      # whose snow _mat has been told of
 var _air_mat: ShaderMaterial = null
 var _shaft_mat: ShaderMaterial = null
 var _meshes := {}                             # kind -> ArrayMesh
@@ -232,6 +234,12 @@ func _process(dt: float) -> void:
 		_built = {}
 	if not is_visible_in_tree():
 		return
+	if overworld != null:
+		var of_land: RegionBiomeLook = region.look if is_instance_valid(region) and is_instance_valid(region.look) else (overworld.call(&"home_look") if overworld.has_method(&"home_look") else null)
+		if of_land != _snow_look:                # the country opens after the valley, with a table of its own
+			_snow_look = of_land
+			if of_land != null:
+				of_land.dress_plants(_mat)
 	if bloom != null and overworld != null:
 		bloom.tick(dt, [(overworld.call(&"home_ground_material") if overworld.has_method(&"home_ground_material") else overworld.terrain_material()), region.get(&"_page_mat") if is_instance_valid(region) else null])
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
@@ -242,6 +250,11 @@ func _process(dt: float) -> void:
 		var wx: Dictionary = weather_fn.call()
 		var want := float(CALM.get(String(wx.get("state", "clear")), 1.0))
 		var yr := year_of(int(wx.get("season", 1)), float(wx.get("season_t", 0.5)))
+		if not yr.is_equal_approx(_plant_year):      # no flower stands in winter, near or far
+			_plant_year = yr
+			_mat.set_shader_parameter(&"year", yr)
+			if bloom != null:
+				bloom.flowering = 1.0 - smoothstep(0.64, 0.98, yr.x)
 		if not yr.is_equal_approx(_year) and overworld != null and VoxelOverworld.Bank.Fine.on():
 			_year = yr
 			overworld.tree_material().set_shader_parameter(&"year", yr)

@@ -171,9 +171,9 @@ static func _common_rooms(ctx: Dictionary, rec: Dictionary, cast: Dictionary) ->
 	ctx["room_of"] = {}
 	ctx["quarter"] = {}                # resident id -> the quarter he works in, else lives in
 	ctx["regulars"] = {}
-	ctx["house_quarter"] = {}
+	ctx["stands_in"] = {}              # the same by quarter_id, of residents and of the houses
 	for h0: String in houses:
-		ctx["house_quarter"][h0] = quarter_of(at[h0])
+		ctx["stands_in"][h0] = quarter_id(at[h0])
 	if houses.is_empty():
 		return
 	var lots := {}
@@ -186,10 +186,11 @@ static func _common_rooms(ctx: Dictionary, rec: Dictionary, cast: Dictionary) ->
 		var from: Dictionary = at.get(work_of(r, ctx), at.get(String(r.get("home", "")), {}))
 		var best := String(houses[0])
 		ctx["quarter"][id] = quarter_of(from)
+		ctx["stands_in"][id] = quarter_id(from)
 		if not from.is_empty() and not (ctx["sellers"] as Dictionary).has(id) and planted != "one_room":
 			var bd := INF
 			for h: String in houses:
-				var d := (from["pos"] as Vector2).distance_to(at[h]["pos"]) + (0.0 if quarter_of(from) == quarter_of(at[h]) else float(co["other_quarter_m"]))
+				var d := (from["pos"] as Vector2).distance_to(at[h]["pos"]) + (0.0 if quarter_id(from) == quarter_id(at[h]) else float(co["other_quarter_m"]))
 				if d < bd:
 					bd = d
 					best = h
@@ -225,7 +226,13 @@ static func _tonight(out: Array, co: Dictionary, seed: int, ent: int, ri: int, q
 
 
 ## The quarter a building of a settlement record stands in, "" where the place has none. The one place that knows how the plan calls it.
+## (A country laid in quarters writes `quarter_kind`, "forge_yard", beside `quarter`, "q1": a town may have two of one kind.)
 static func quarter_of(b: Dictionary) -> String:
+	return String(b.get("quarter_kind", b.get("quarter", b.get("district", ""))))
+
+
+## Which of the place's quarters it is, for asking whether two houses stand in the same one.
+static func quarter_id(b: Dictionary) -> String:
 	return String(b.get("quarter", b.get("district", "")))
 
 
@@ -460,7 +467,7 @@ static func _own_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary) ->
 		if not reg:
 			_tonight(out, co, seed, ent, ri, String(ctx["quarter"][id]), st, home)
 		var to := rm if is_open(ctx, st, rm, int(co["from"])) else String((ctx["houses"] as Array)[0])      # one house an evening: when it shuts he goes home
-		var across := int(st.get("curfew_from", -1)) >= 0 and String(ctx["quarter"][id]) != String(ctx["house_quarter"][to])      # with a curfew on nobody crosses the town for a drink
+		var across := int(st.get("curfew_from", -1)) >= 0 and String(ctx["stands_in"][id]) != String(ctx["stands_in"][to])      # with a curfew on nobody crosses the town for a drink
 		for h13 in range(int(co["from"]), int(co["until"])):
 			var was := String((out[h13] as Array)[0])
 			if was != INN and not (reg and was in ["home", "centre"]):
@@ -502,7 +509,7 @@ static func _own_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary) ->
 		var lodge: Array = []
 		if by_law and rm != "" and (ctx["regulars"] as Dictionary).has(id) and String((out[cf - 1] as Array)[0]) == INN:
 			lodge = out[cf - 1]                                    # by the law's bell the regulars stay where they sit, till morning
-		var far := rm != "" and String(ctx["quarter"][id]) != String(ctx["house_quarter"][rm])
+		var far := rm != "" and String(ctx["stands_in"][id]) != String(ctx["stands_in"][rm])
 		for h8 in DAY_H:
 			if _in(h8, cf - (2 if far else 1), until) and String((out[h8] as Array)[0]) in ["centre", INN, "home"]:
 				if not lodge.is_empty():

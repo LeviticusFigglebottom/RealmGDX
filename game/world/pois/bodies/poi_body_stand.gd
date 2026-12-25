@@ -61,6 +61,11 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 		now[id] = {"id": id, "kind": kind, "pos": at, "lie": lie, "seed": seed_of(key, id), "row": r,
 			"biome": String(biome_at.call(at.x, at.z)) if biome_at.is_valid() else "temperate_meadow",      # land: ok, only where nobody can be asked (a stand set up alone)
 			"culture": String(culture_at.call(at.x, at.z)) if culture_at.is_valid() else "hearthfolk"}
+		var other: String = {CampRounds.OLD: CampRounds.KIND, CampRounds.KIND: CampRounds.OLD}.get(kind, "") if r.has("camp") or (r.get("rounds", []) as Array).size() > 1 else ""
+		if other != "":                                  # a camp comes back to this ground, and lies on it otherwise than its cold hearths do
+			var q := r.duplicate()
+			q["poi"] = other
+			now[id]["also"] = {"kind": other, "lie": lie_of(terrain, q)}
 	for id: String in _up.keys():
 		if not now.has(id) or now[id] != rows.get(id):
 			_drop(id)
@@ -69,6 +74,16 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 
 static func seed_of(world_key: int, id: String) -> int:
 	return (hash(id) ^ world_key) & 0xFFFFF
+
+
+## The circles (x, z, radius) of ground the place `r` of `rows` holds, in every season: nobody builds there.
+static func held(r: Dictionary) -> Array[Vector3]:
+	var at := Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
+	var out: Array[Vector3] = []
+	for b: Dictionary in ([r, r["also"]] if r.has("also") else [r]):
+		if (b.get("lie", {}) as Dictionary).has("mid"):
+			out.append_array(PoiBody.keep_of(String(b["kind"]), b["lie"], at)["keep_clear"])
+	return out
 
 
 static func lie_of(t: WildPlaces.Terrain, r: Dictionary) -> Dictionary:
@@ -99,6 +114,11 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 
 func is_up(id: String) -> bool:
 	return _up.has(id)
+
+
+## Does it stand as it will stay: grown on the ground itself, not on the plan of a page still to come, and not being grown anew?
+func is_settled(id: String) -> bool:
+	return _up.has(id) and not _busy.has(id) and bool((rows[id] as Dictionary).get("settled", false))
 
 
 func node_of(id: String) -> Node3D:

@@ -238,6 +238,7 @@ var _jumped_this_air := false
 var work_pose := &""          # a ResidentPoses loop laid over the stance while he works at a place (the anvil); "" none
 var work_t := 0.0             # that loop's own time (s)
 var work_at := Vector3.INF    # what his hands work on, in the world (the iron on the anvil)
+var bench: BenchSeat = null    # on a bench, or on his way onto it or off it (take_seat)
 var held_still := false       # kept on its spot without move_and_slide (a seated regular): never "in the air"
 var _peak_fall_speed := 0.0
 var _landing_dip_v := 0.0
@@ -375,6 +376,10 @@ func _physics_process(delta: float) -> void:
 ## Executes one command addressed to this actor (the bus already validated slot ownership and seq).
 func execute(cmd: GameCommand) -> void:
 	var a := cmd.args
+	if bench != null and (cmd.op in [&"jump", &"attack_press", &"dodge", &"shove"] or cmd.op == &"block" and bool(a.get("on", false)) or cmd.op == &"sit"):
+		leave_seat()                           # first onto his feet
+		executed.emit(cmd)
+		return
 	match cmd.op:
 		&"move":
 			var d: Vector3 = a.get("dir", Vector3.ZERO)
@@ -586,6 +591,34 @@ func tick(dt: float) -> void:
 
 # ---------- movement ----------
 
+## He sits down on a bench: `at` is the floor under the seat (the people's own origin there), `yaw` the way he looks. False
+## where he cannot now: down, riding, in the water, climbing, in the middle of a blow.
+func take_seat(at: Vector3, yaw: float) -> bool:
+	if is_down() or dead or yielded or is_riding() or is_swimming or climbing() or on_line != null or bench != null or not is_inside_tree() \
+			or fsm.state not in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
+		return false
+	if fsm.state == ActionFSM.State.BLOCK:
+		fsm.set_block(false)
+	sitting = &""
+	bench = BenchSeat.new(self, at, yaw)
+	return true
+
+
+## Onto his feet again, where there is room. A step, a jump, a blow (his or one he takes), a dodge do it too.
+func leave_seat() -> void:
+	if bench != null:
+		bench.rise(self)
+
+
+func on_seat() -> bool:
+	return bench != null and bench.phase != BenchSeat.GOES
+
+
+## Where he stands, or would stand if he got up now: what a save writes.
+func stand_place() -> Vector3:
+	return bench.stand_place(self) if bench != null else global_position
+
+
 func _move(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"carry", self, dt)      # lane prod-mount: in the saddle the horse moves the body
@@ -597,6 +630,14 @@ func _move(dt: float) -> void:
 	if climbing():
 		_climb_step(dt)
 		return
+	if bench != null:
+		if bench.step(self, dt):
+			want_jump = false
+			_yaw_rate = 0.0
+			_prev_yaw = rotation.y
+			turn_velocity = 0.0
+			return
+		bench = null
 	var on_floor := is_on_floor()
 	_crouch(want_crouch and not is_down() and not is_swimming)
 	var sm := CombatRules.stance_mods(stance)
@@ -1614,6 +1655,7 @@ func _animate(dt: float) -> void:
 	anim.guard_side = block_dir if fsm.state == ActionFSM.State.BLOCK else &""
 	anim.crouch = crouched
 	anim.sit = sitting
+	anim.sit_to = bench.k if on_seat() else -1.0
 	anim.ride = is_riding()
 	_put_away(dt)
 	anim.saddle = saddle
@@ -1634,6 +1676,8 @@ func _animate(dt: float) -> void:
 		ResidentPoses.apply(pose, work_pose, work_t, 0.5, iron)
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
+	if on_seat():
+		bench.lay(pose, rig)
 	_ill_pose(pose, dt)
 	_pose(pose)
 
@@ -1664,7 +1708,15 @@ var shot_dir := Vector3.ZERO          # ... or simply written here each tick (a 
 
 const AIM_TURN := 18.0                # rad/s: how fast a drawn shot is brought round: a flick of the lens is a swing of the bow, not a jump
 const AIM_ON := deg_to_rad(3.0)
+const AIM_SLIDE := deg_to_rad(60.0)   # rad/s, and AIM_EASE of what is left a tick: when the mark leaps (the edge of a trunk crosses
+const AIM_EASE := 0.10                # the crosshair) and the lens did not turn, the bow is swung over to it in a few frames, not thrown
+const AIM_DRAWN := Vector2(0.75, 0.95)      # ... once it is drawn: while he still raises it the lens comes over his shoulder, and it goes along
+static var aim_leaps := false         # a planted fault: as it was, the whole leap in one frame (test_shot_as_drawn)
+var shot_look := Vector3.ZERO         # the way the lens looks as `shot_way` is asked: what it turns by, the bow follows at once
 var _aim_yaw := 0.0
+var _aim_up := 0.0
+var _aim_look := Vector2.ZERO
+var _aim_owed := Vector2.ZERO         # turned by the lens, not yet by the bow
 
 
 func _aim_along(dt: float) -> void:
@@ -1675,10 +1727,27 @@ func _aim_along(dt: float) -> void:
 		yaw = atan2(w.x, w.z)
 		up = asin(clampf(w.normalized().y, -1.0, 1.0))
 	var fp := String(fsm.tuning.get("profile", "tp")) == "fp"
-	_aim_yaw = yaw if anim.aim_w <= 0.0 or fp else rotate_toward(_aim_yaw, yaw, AIM_TURN * dt)
+	var turn := yaw if fp else rotate_toward(_aim_yaw, yaw, AIM_TURN * dt)
+	var look := Vector2(atan2(shot_look.x, shot_look.z), asin(clampf(shot_look.y, -1.0, 1.0)))
+	if anim.aim_w <= 0.0 or not shot_way.is_valid() or aim_leaps:
+		_aim_yaw = yaw if anim.aim_w <= 0.0 else turn
+		_aim_up = up
+		_aim_owed = Vector2.ZERO
+	else:
+		_aim_owed += Vector2(absf(angle_difference(_aim_look.x, look.x)), absf(look.y - _aim_look.y))
+		var left := Vector2(absf(angle_difference(_aim_yaw, yaw)), absf(up - _aim_up))
+		var drawn := smoothstep(AIM_DRAWN.x, AIM_DRAWN.y, anim.bow_draw_weight) if fsm.is_ranged_draw() else 0.0
+		var share := lerpf(1.0, AIM_EASE, drawn)
+		var slide := Vector2(maxf(AIM_SLIDE * dt, left.x * share), maxf(AIM_SLIDE * dt, left.y * share))
+		var was := _aim_yaw
+		_aim_yaw = rotate_toward(_aim_yaw, yaw, minf(absf(angle_difference(_aim_yaw, turn)), _aim_owed.x + slide.x))
+		_aim_up = move_toward(_aim_up, up, _aim_owed.y + slide.y)
+		_aim_owed.x = 0.0 if is_equal_approx(_aim_yaw, yaw) else maxf(0.0, _aim_owed.x + slide.x - absf(angle_difference(was, _aim_yaw)))
+		_aim_owed.y = 0.0
+	_aim_look = look
 	# He looses when the arrow is on its way, never across it: the string waits the tenth of a second the bow needs.
-	fsm.astray = not fp and anim.aim_w > 0.0 and fsm.is_ranged_draw() and absf(angle_difference(_aim_yaw, yaw)) > AIM_ON
-	anim.aim_off = Vector2(angle_difference(global_rotation.y, _aim_yaw), up)
+	fsm.astray = anim.aim_w > 0.0 and fsm.is_ranged_draw() and maxf(absf(angle_difference(_aim_yaw, yaw)), absf(up - _aim_up)) > AIM_ON
+	anim.aim_off = Vector2(angle_difference(global_rotation.y, _aim_yaw), _aim_up)
 
 
 ## The room before the body for a blow's drawn step (VoxelRig.step_room): the capsule does not move with the lunge,
@@ -1952,7 +2021,7 @@ func _put_away(dt: float) -> void:
 		and not (weapon != null and is_instance_valid(weapon) and carried_in_hand(weapon))
 	if rests_arms and anim.ready:
 		_fought_t = minf(_fought_t, 0.0)
-	var want := _sheathes() and not fighting and (_wet_s > 0.0 or at_ease or sitting == &"sit_ground" or is_riding() and _fought_t > PUT_AWAY_AFTER_S or anim.mount_active())
+	var want := _sheathes() and not fighting and (_wet_s > 0.0 or at_ease or sitting == &"sit_ground" or bench != null or is_riding() and _fought_t > PUT_AWAY_AFTER_S or anim.mount_active())
 	if want != rig.stowed:
 		if fighting or climbing() or dt <= 0.0 or not _sheathes():
 			rig.stowed = want and dt > 0.0

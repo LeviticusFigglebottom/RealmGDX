@@ -239,6 +239,12 @@ func check(kinds: Array = []) -> Array[String]:
 			e.append("caps.room_cp tier %d: low above high" % (t + 1))
 		if int((c.site_cp as Array)[t]) > int(c.ceiling_site_cp):
 			e.append("caps.site_cp tier %d above the ceiling" % (t + 1))
+	var paid := 0
+	for sz: String in ["den", "hold", "delve", "deep_delve"]:       # a bigger place is worth more to the town than a smaller one
+		var b: Array = (c.get("bounty", {}) as Dictionary).get(sz, [0, 0])
+		if int(b[0]) + int(b[1]) <= paid:
+			e.append("caps.bounty.%s pays %d, no more than the size below it (%d)" % [sz, int(b[0]) + int(b[1]), paid])
+		paid = int(b[0]) + int(b[1])
 	var rooms: Dictionary = rules.get("rooms", {})
 	for rk: String in _ids(rooms):
 		var r: Dictionary = rooms[rk]

@@ -845,20 +845,21 @@ func capture_player_slot(slot: int) -> Dictionary:
 	if not (actor is Node3D) or not is_instance_valid(actor):
 		return {}
 	var a := actor as Node3D
+	var at := (a as RigActor).stand_place() if a is RigActor else a.global_position      # (from a bench: where he gets up)
 	var yaw := float(a.get("face_yaw")) if a.get("face_yaw") != null else a.rotation.y
 	var lo_d := {}      # items lane: what he holds and wears and the quick bar are the ledger's (LDGR); a second list here could only disagree
 	# b1 safety: the world position is the truth. In the paged country the hamlet is read off it, and so is "in the
 	# dungeon"; the valley of one hamlet (region off) writes what it always wrote.
 	var w := host.get("world") as ValleyWorld
 	if w != null and w.region != null:
-		var rec := ValleyEconomySave.make_player_slot(a.global_position, yaw, w.hamlet_index_at(a.global_position),
+		var rec := ValleyEconomySave.make_player_slot(at, yaw, w.hamlet_index_at(a.global_position),
 			ValleyWorld.in_dungeon(a.global_position), lo_d, "country")
 		var mouth := SettlementEntrances.to_save(host) if ValleyWorld.in_dungeon(a.global_position) else {}
 		if not mouth.is_empty():
 			rec["mouth"] = mouth        # ENTRANCES.md: the mouth this player went in by, for the way out after a load
 		_add_vitals(rec, a)
 		return rec
-	var rec1 := ValleyEconomySave.make_player_slot(a.global_position, yaw, int(host.get("_hamlet_idx")),
+	var rec1 := ValleyEconomySave.make_player_slot(at, yaw, int(host.get("_hamlet_idx")),
 		bool(host.get("_in_dungeon")), lo_d)
 	_add_vitals(rec1, a)
 	return rec1

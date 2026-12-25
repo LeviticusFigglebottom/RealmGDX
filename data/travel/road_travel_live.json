@@ -7,7 +7,7 @@
     "encounter_out_m": 10.0,
     "party_reach_m": 5.0
   },
-  "way": {"doc": "Cloud W (FC, 25 December): one measure of time for the road post and for one who rides himself. In the open country a trip is as long as its roads are on the ground (game/world/region/road_ways.gd) and takes the hours that ground takes at these paces, by the day's own length. walk_mps: his own walk (RigActor.WALK). ride_mps: a trot on a road (3.9 x 1.15, data/ai/mounts.json) with rests. Whoever rides himself may canter and is there about a fifth sooner. off_road: how many times the straight line, where no road joins two towns.", "walk_mps": 2.8, "ride_mps": 4.2, "off_road": 1.4},
+  "way": {"doc": "Cloud W (FC, 25 December): one measure of time for the road post and for one who rides himself. In the open country a trip is as long as its roads are on the ground (game/world/region/road_ways.gd) and takes the hours that ground takes at these paces, by the day's own length. walk_mps: his own walk (RigActor.WALK). ride_mps: a trot on a road (6.4 x 1.15, data/ai/mounts.json) with rests; it follows the horse, and test_w_one_time_live OT5 says so when one is changed without the other. Whoever rides himself may canter and is there about two fifths sooner. off_road: how many times the straight line, where no road joins two towns.", "walk_mps": 2.8, "ride_mps": 6.4, "off_road": 1.4},
   "ferry": {
     "dest_hamlet": "west_lakeland",
     "home_hamlet": "hub_meadow",
@@ -140,6 +140,7 @@
     "trip_offer_hint": "The clock runs {hours} hours on; road risk {risk}%. News waits at the other end.",
     "trip_arrive": " You would be there about {clock}.",
     "trip_arrive_shut": " You would be there about {clock}, when the stalls are shut.",
+    "trip_arrive_dark": " You would be there about {clock}, after dark, when the stalls are shut.",
     "trip_price_word": " Word from there: {good} fetches {there|money} a unit (here {here|money}).",
     "trip_bring_word": " Worth carrying there: {good}, {cost|money} at the stalls here and {there|money} there.",
     "ice_holds": "The ice is white and thick here. It bears you, though it would not bear a horse.",
