@@ -72,7 +72,7 @@ static func overdue(s: ValleySession, slot: int) -> Array:
 
 ## His name: one of the counting house's people, the same for one debt.
 static func name_of(s: ValleySession, d: Dictionary) -> String:
-	var names: Array = cfg().get("names", ["Osric Vane"])
+	var names: Array = cfg().get("names", [""])
 	return String(names[posmod(int(s.world_seed) + int(d.get("loan_id", 0)), names.size())])
 
 

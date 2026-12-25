@@ -385,7 +385,7 @@
       "min_spacing_km": 4.0,
       "situations": ["threat", "lost_item"],
       "doc": "Rooms built into an overhang, ladders between; abandoned or inhabited.",
-      "tags": ["ruin", "npc"]
+      "tags": ["ruin", "npc", "dungeon_entry"]
     },
     {
       "id": "natural_arch",
@@ -594,7 +594,7 @@
       "min_spacing_km": 3.0,
       "situations": ["lost_item"],
       "doc": "A cracked geode big enough to walk into; crystal glow.",
-      "tags": ["loot"]
+      "tags": ["loot", "dungeon_entry"]
     },
     {
       "id": "resonance_spire",
@@ -790,7 +790,7 @@
       "min_spacing_km": 2.5,
       "situations": ["threat", "lost_item"],
       "doc": "Family crypt or old ossuary-church crypt; mission-graph dungeon.",
-      "tags": [],
+      "tags": ["dungeon_entry"],
       "gore_variants": {
         "off": "sealed coffins",
         "low": "open coffins with bones",
@@ -806,7 +806,7 @@
       "min_spacing_km": 2.0,
       "situations": ["threat", "lost_item"],
       "doc": "Grassy long barrow with a stone portal; grave goods and wights.",
-      "tags": [],
+      "tags": ["dungeon_entry"],
       "gore_variants": {
         "off": "dust and grave goods",
         "low": "skeletal kings in armour",
@@ -854,7 +854,7 @@
       "min_spacing_km": 5.0,
       "situations": ["heresy"],
       "doc": "Chapel decorated with bones; monks keep the count.",
-      "tags": [],
+      "tags": ["dungeon_entry"],
       "gore_variants": {
         "off": "tidy skull niches",
         "low": "bone chandeliers",
@@ -886,7 +886,7 @@
       "min_spacing_km": 10.0,
       "situations": ["threat", "heresy"],
       "doc": "Black tower with corrupt-stone base and a lantern of coldlamp.",
-      "tags": [],
+      "tags": ["dungeon_entry"],
       "gore_variants": {
         "off": "bone decor",
         "low": "corpse workbenches",
@@ -918,7 +918,7 @@
       "min_spacing_km": 5.0,
       "situations": ["heresy", "plot_forming"],
       "doc": "Cult altar with stained stone; corrupt field around it.",
-      "tags": [],
+      "tags": ["dungeon_entry"],
       "gore_variants": {
         "off": "blackened stone",
         "low": "dark dried stains on the stone",
@@ -1014,7 +1014,7 @@
       "min_spacing_km": 10.0,
       "situations": ["threat", "heresy"],
       "doc": "The festering source of a blight: a corrupt monolith, tree or crater; sanctity can cleanse it.",
-      "tags": [],
+      "tags": ["dungeon_entry"],
       "gore_variants": {
         "off": "pulsing corrupt stone",
         "low": "fused animal bones",

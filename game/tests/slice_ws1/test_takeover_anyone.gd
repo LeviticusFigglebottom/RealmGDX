@@ -61,9 +61,9 @@ func _go() -> void:
 	menu.set_wizard_step(MainMenu.STEP_ORIGIN)
 	await process_frame
 	var list := _find(menu, "TakeoverList")
-	var pick: Dictionary = people[mini(MainMenu.TAKEOVER_SHOWN, people.size()) - 1]   # the humblest life on the page
+	var pick: Dictionary = people[mini(TownFolk.page_size() - 2, people.size()) - 1]   # the humblest of the notables on the first page
 	var card := _find(menu, "Takeover_%d" % int(pick["id"]))
-	u.check(list != null and card != null and list.get_child_count() == mini(MainMenu.TAKEOVER_SHOWN, people.size()),
+	u.check(list != null and card != null and list.get_child_count() == mini(TownFolk.page_size(), menu.spawn_picker.takeover_everyone(menu.watch_mode.ch, sid, 0).size()),
 		"T2: the origin page shows the residents as cards (%d)" % (list.get_child_count() if list != null else -1))
 	if card != null:
 		(card.find_child("Choose", true, false) as Button).pressed.emit()

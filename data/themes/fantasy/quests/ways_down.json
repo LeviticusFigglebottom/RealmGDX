@@ -1,0 +1,207 @@
+{
+ "format": "realm-ways-down/1",
+ "schema_version": 1,
+ "doc": "Cloud PR: the ways down under the hills, and the people who live by them (game/world/ways_down/). Everything here hangs on the world's rules: `deep` is how thick the land is with old places (TownWorld.deep_level, from world.dungeon_density: 0 where they are as rare as usual, 3 where they are the thing the land is known for). doors: a way down that can be walked to and gone into; `way` says how to get there, `said` is what people say of it (one of them each, by who speaks). jobs: work that can be begun and ended: the person stands at `at` (metres), the notice names them; `goal` is lamp (a thing to be taken up in the barrow), stone (read the stone or open the chest at its end) or been (gone into that door since and come home). Texts take {who}, {lost}, {home}, {place}, {where}, {pay}, {days}. Theme data: another theme ships its own copy.",
+ "out_max": 2,
+ "stands_days": 12,
+ "told_days": 14,
+ "words": {
+  "prompt": "[@interact] Speak with {who}",
+  "ask": "Are there old places under these hills?",
+  "ask_again": "What else is under there?",
+  "ask_none": "That's all the holes I know. If I find another I'll sell it to you.",
+  "found_out": "{place} is marked on your map.",
+  "clock": "It hangs until somebody goes",
+  "clock_taken": "You have said you will",
+  "objective_hear": "{title}: hear what {who} has to say, {where}.",
+  "objective_go": "{title}: {go}",
+  "objective_back": "{title}: go back to {who}, {where}.",
+  "pin_hear": "{who} ({title})",
+  "pin_go": "{place} ({title})",
+  "pin_back": "{who} is waiting ({title})",
+  "pin_door": "{place}",
+  "lapsed": "{who} has stopped asking. Somebody else went, or nobody will.",
+  "proclaim": "Let it be known in {home}: {told}",
+  "later": "Not now",
+  "leave": "Go",
+  "fact_who": "Who",
+  "fact_place": "The place",
+  "fact_way": "The way there",
+  "fact_pay": "The pay",
+  "fact_purse": "Your purse"
+ },
+ "doors": {
+  "barrow": {
+   "place": "Hollowbone Barrow",
+   "spot": "barrow_pos",
+   "way": "Out by the south road, under the crag with the watchtower. There is an arch in the hill, and a stair behind it.",
+   "said": [
+    "There's Hollowbone, up the south road, under the crag. A lord lies at the bottom of it with his sword in his hands. Goblins have the upper rooms, and they don't pay him any rent.",
+    "Hollowbone Barrow. Take the south road and look for the arch in the hill. Two came up out of it last spring who had gone down as four.",
+    "My uncle went down Hollowbone for a bet. It's under the crag, on the south road. He won the bet. He sleeps with a candle now.",
+    "You'll want Hollowbone, on the south road. Go down with a light and count your turnings. The way up is only at the stair you came by."
+   ]
+  },
+  "vault": {
+   "place": "The Sunken Vault",
+   "way": "Four hours on foot. The signpost at the east edge of the square shows the road.",
+   "said": [
+    "There's the Sunken Vault. Four hours by the road, and the signpost by the square shows it. A saint is buried there behind five seals. Somebody was very sure he should stay put.",
+    "The Vault, they call it. The signpost on the east side of the square will put you on the road. It's dry now. It wasn't when they named it.",
+    "Four hours' walk, and then a hall with five seals in the floor and one old soldier who has never been told to go home. That's the Sunken Vault.",
+    "People go to the Sunken Vault for the saint's things. The road's on the signpost. The ones who come back say that the font mends you, and that you'll need it."
+   ]
+  }
+ },
+ "site_said": [
+  "There's {place}, {way}. I've not been in. I have thrown a stone in, and I didn't hear it land.",
+  "{place} is {way}. The grass has grown back over the path, so nobody has been this year, or nobody has come back.",
+  "They say {place} goes a long way down. It's {way}. Take more light than you think."
+ ],
+ "jobs": [
+  {
+   "id": "lamp",
+   "deep": 1,
+   "from_day": 0,
+   "door": "barrow",
+   "goal": "lamp",
+   "title": "The Lamp from Hollowbone",
+   "at": [-19.0, 4.5],
+   "where": "west of the green, on the road to the bridge",
+   "who": ["Gunnora Stray", "Lettice Munnion", "Ede Vorrel"],
+   "lost": ["Osgar", "Bertil", "Folke"],
+   "look": {"role": "commoner", "sex": "f", "wealth": "poor", "age_band": "adult"},
+   "pay": 24,
+   "notice": {
+    "title": "A lamp left in Hollowbone Barrow",
+    "text": "My husband went down with two others and has not come up. Whoever brings me his lamp has {pay} coppers. {who}, west of the green.",
+    "objective": "Hear what {who} has to say."
+   },
+   "start": {
+    "title": "Three Went Down",
+    "body": "{who} has a coil of rope over one arm and has forgotten that it is there. \"Nine days ago {lost} went down Hollowbone with two men from the hills. They came up on the third day. They say he was right behind them.\" The rope is moved to the other arm. \"They bought a round with his share. I don't want him looked for. I can count to nine. I want his lamp. It's brass, with a dent in it. If it stands upright, he put it down himself.\"",
+    "choices": [
+     {"id": "take", "text": "I'll go down for the lamp.", "hint": "{pay} coppers when she has it. The upper rooms of the barrow are not empty.", "result": "\"South road, under the crag,\" she says. \"He always turned right first. He said that a man should have one rule.\""},
+     {"id": "no", "text": "I'm sorry. I won't go down there.", "hint": "She will take the notice down.", "result": "\"No,\" says {who}. \"He shouldn't have either.\""}
+    ]
+   },
+   "go": "find the brass lamp in Hollowbone Barrow, south of town, under the crag.",
+   "below": {
+    "prompt": "[@interact] Take up the brass lamp",
+    "text": "The lamp stands upright on the floor, with a dent in its side and the wick trimmed for a long wait. A rope hangs beside it. The end of the rope is not frayed. It was cut, in one pull."
+   },
+   "back": {
+    "title": "A Brass Lamp",
+    "body": "{who} takes the lamp in both hands and looks for the dent before looking at you. \"Upright?\" You nod. \"Then he waited for them.\" The two men from the hills are drinking at the Flagon, thirty paces away. \"What about the rope?\"",
+    "choices": [
+     {"id": "cut", "text": "It was cut. One pull, with a good knife.", "hint": "It is the truth. She will know what to do with it, and so will the watch.", "result": "She nods for some time. Then she gives you the {pay} coppers, counted twice, and walks to the watch-house with the rope still on her arm. She doesn't hurry.", "end": "cut", "standing": 1.0},
+     {"id": "worn", "text": "It had worn through. Nobody could have known.", "hint": "She will sleep. So will they.", "result": "\"Worn through,\" says {who}. \"He bought it cheap. I told him.\" She pays you the {pay} coppers. The rope over her arm is new, and you both look at it.", "end": "worn"}
+    ]
+   },
+   "ends": {
+    "cut": {
+     "told": "the brass lamp is come home out of Hollowbone, and two men are in the lock-up over a cut rope.",
+     "town": ["You brought the lamp up. They took those two at the Flagon before they'd finished their beer.", "A cut rope. My brother goes down with those hill men. He's going to ask to see theirs.", "She lights that lamp every evening now. You did that, didn't you?"]
+    },
+    "worn": {
+     "told": "the brass lamp is come home out of Hollowbone.",
+     "town": ["You're the one who brought up the lamp. She told everyone he'd bought a cheap rope.", "Those two hill men have gone down Hollowbone again. They've taken a new lad with them.", "You went to the bottom of that stair for a lamp. People have been asking what you're like."]
+    }
+   }
+  },
+  {
+   "id": "map",
+   "deep": 2,
+   "from_day": 0,
+   "door": "vault",
+   "goal": "been",
+   "title": "The Hole in the Map",
+   "at": [19.0, -12.5],
+   "where": "by the signpost on the east side of the square",
+   "who": ["Quillon Dask", "Merle Oakum", "Halka Brume"],
+   "lost": ["Odger"],
+   "look": {"role": "merchant", "wealth": "poor", "age_band": "elder"},
+   "holds": "ledger",
+   "pay": 30,
+   "notice": {
+    "title": "Wanted: a pair of eyes for the Sunken Vault",
+    "text": "I have drawn the Vault four times and never been inside it. {pay} coppers to anyone who will go in, look, and come back to tell me. Ask {who}, by the signpost.",
+    "objective": "Hear what {who} has to say."
+   },
+   "start": {
+    "title": "Four Maps of One Place",
+    "body": "{who} sells maps from a tray, two coppers for a hill and five for a hole. The four of the Sunken Vault are all different. \"I drew them from what people tell me. This man said three doors. This one said there was a tree. My knees won't do the stair, so I have to believe everybody.\" The tray is shut with care. \"People go down holding these. Go in, look about you, and come and tell me which of them is a liar.\"",
+    "choices": [
+     {"id": "take", "text": "I'll go and look.", "hint": "{pay} coppers for a true account. It is four hours by the road, and four back.", "result": "\"The signpost will put you on the road,\" says {who}, already sharpening something. \"Count the seals. Everybody counts the seals differently.\""},
+     {"id": "no", "text": "Let them stay wrong.", "hint": "The notice comes down.", "result": "\"They sell just as well,\" {who} admits."}
+    ]
+   },
+   "go": "go into the Sunken Vault and come back. The signpost on the east side of the square shows the road.",
+   "back": {
+    "title": "Which One Is the Liar",
+    "body": "{who} has a clean sheet out before you have sat down. \"Slowly. Begin at the stair, and tell me which way you were facing.\" It takes some time. Two of the old maps go into the brazier. \"Now the end of it. What's behind the last seal? That's the part they pay for.\"",
+    "choices": [
+     {"id": "true", "text": "Tell it as it was.", "hint": "{pay} coppers. The map will be right.", "result": "The pen goes on for a while after you have stopped. \"One saint, one old soldier and a font,\" says {who}. \"It'll sell badly. People like a tree.\" You are paid {pay} coppers.", "end": "true", "standing": 0.6},
+     {"id": "tale", "text": "Give it a second door, with gold behind it.", "hint": "{more} coppers. People will go and look for that door.", "result": "\"A second door,\" says {who}, and looks at you, and draws it. You are paid {more} coppers. By evening there are six on the tray.", "end": "tale", "pay": 45}
+    ]
+   },
+   "ends": {
+    "true": {
+     "told": "there is a true map of the Sunken Vault to be had by the signpost, at five coppers.",
+     "town": ["I bought the new map of the Vault. It's got nothing on it but what's there. First time I've seen that.", "You're the one who walked round the Vault counting. We heard. It's more than most of them do.", "Two of ours went to the Vault with your map, and they were home the next night."]
+    },
+    "tale": {
+     "told": "a new map of the Sunken Vault is to be had by the signpost, with a second door on it.",
+     "town": ["My cousin's gone to the Vault after that second door. He sold his cow for the lamp oil.", "Did you see it yourself, the second door? He says you saw it yourself.", "They came home last night with their hands bleeding. They had dug where the map said."]
+    }
+   }
+  },
+  {
+   "id": "stone",
+   "deep": 2,
+   "from_day": 1,
+   "door": "barrow",
+   "goal": "stone",
+   "title": "What the Stone Says",
+   "at": [10.0, 38.0],
+   "where": "at the south end of town, where the road goes out to the barrow",
+   "who": ["Tove Underhay", "Berrin Lint", "Sunniva Crake"],
+   "lost": ["Orrin"],
+   "look": {"role": "commoner", "wealth": "common", "age_band": "elder"},
+   "holds": "",
+   "pay": 40,
+   "notice": {
+    "title": "Can you read? Work below",
+    "text": "I have stood at the end of Hollowbone three times, and there is writing there. I never learned. {pay} coppers for the words. {who}, at the south end of town.",
+    "objective": "Hear what {who} has to say."
+   },
+   "start": {
+    "title": "Forty Years on a Rope",
+    "body": "{who} has the hands of somebody who has held a wet rope for forty years, and they don't quite open any more. \"I know every step of Hollowbone. I've been to the end of it three times. There's a man laid out in stone, with a sword, and there's writing at his head. I stood and looked at it like a dog at a door.\" A pause. \"I've carried off things that he might have wanted. I'd like to know his name before I die. It seems rude, otherwise.\"",
+    "choices": [
+     {"id": "take", "text": "I'll read it for you.", "hint": "{pay} coppers. It is at the very end of the barrow, and what lives there will have to be fought or passed.", "result": "\"Take two lights,\" says {who}. \"One for you, and one to leave behind you, so that you can see where the way out was.\""},
+     {"id": "no", "text": "Find a priest.", "hint": "The notice comes down.", "result": "\"I asked one,\" says {who}. \"He asked me what I'd taken.\""}
+    ]
+   },
+   "go": "read the stone at the end of Hollowbone Barrow, south of town, under the crag.",
+   "back": {
+    "title": "His Name",
+    "body": "{who} gets up when you come, which takes a while. \"Well? Don't make it better than it is.\"",
+    "choices": [
+     {"id": "name", "text": "Orrin. He held the ford against nine.", "hint": "{pay} coppers, and what it says is true.", "result": "\"Orrin,\" says {who}, and tries it again, more quietly. \"Nine. And I've had his candlesticks since I was thirty.\" You are paid {pay} coppers. The candlesticks go back up the south road before dark, wrapped in a good shirt.", "end": "name", "standing": 0.8},
+     {"id": "curse", "text": "It says he knows who took his things.", "hint": "{more} coppers. It is not what it says.", "result": "Nothing moves in {who}'s face at all. Then a bag comes off a nail, and out of the bag come {more} coppers, all of it. \"Give him that,\" says {who}. You both know that you won't.", "end": "curse", "pay": 70}
+    ]
+   },
+   "ends": {
+    "name": {
+     "told": "the lord of Hollowbone was called Orrin, and held the ford against nine.",
+     "town": ["Orrin, his name was. My girl's called the ford after him, and now everybody does.", "You read the stone at the bottom of Hollowbone. Forty years they've been going down there, and nobody thought to.", "Somebody carried two candlesticks down into Hollowbone and came up without them. I never saw that before."]
+    },
+    "curse": {
+     "told": "the stone in Hollowbone is read, and those who took things out of it are advised to put them back.",
+     "town": ["Is it true, about the stone? My brother has a cup from down there. He's buried it in the garden.", "There's a ring been left on the barrow step. Nobody will touch it.", "You read the curse, didn't you? What did it say about spoons?"]
+    }
+   }
+  }
+ ]
+}

@@ -49,6 +49,7 @@ struct PartySnapshot {
     EntityId origin = 0;         // leg origin settlement (caravans)
     EntityId goal = 0;           // leg destination settlement
     u8 order = PO_IDLE;
+    bool relief = false;         // grain for a hungry town, by its ruler's order (PTF_RELIEF)
     i32 x = 0, z = 0;            // evaluated party_pos(p, tick)
     i32 origin_x = 0, origin_z = 0;
     i32 speed = 0;

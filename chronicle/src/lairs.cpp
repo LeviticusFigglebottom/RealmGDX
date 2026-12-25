@@ -28,6 +28,11 @@ bool raided_within(const World& w, const Site& l, Tick t, Tick span) {
     return !l.history.empty() && t - w.event(l.history.back()).tick <= span;
 }
 
+void remember_raid(Site& l, EventId ev) {
+    if (l.history.size() >= kRaidsKept) l.history.erase(l.history.begin());
+    l.history.push_back(ev);
+}
+
 EntityId town_of(const World& w, const Site& l) {
     if (w.map.empty()) return 0;
     const size_t cell = (size_t)w.map.cell_of(l.cell_x, l.cell_z);
@@ -122,9 +127,7 @@ EventId lair_raid(World& w, EntityId id, EventId cause) {
             if ((a.flags & AF_HERD) && !(a.flags & AF_PENNED) && a.count > 2) { animal_reduce_count(w, aid, 1); head = true; break; }
         }
     const EventId ev = w.emit(EK_MONSTER_RAID, sid, {{sid, AR_VICTIM}, {id, AR_AGENT}}, cause, 0, th, F(28, 100), fxl_floor(lost), head ? 1 : 0, EF_GORE);
-    Site& l = w.site(id);
-    if (l.history.size() >= kRaidsKept) l.history.erase(l.history.begin());
-    l.history.push_back(ev);
+    remember_raid(w.site(id), ev);
     w.witness(ev);
     return ev;
 }
@@ -163,7 +166,8 @@ void lairs_day(World& w, Tick t) {
                 size_t old = ns;
                 for (size_t k = 0; k < ns && old == ns; ++k)
                     if (w.sites[k].kind == SR_LAIR && !w.sites[k].population && t - w.sites[k].last_entered_tick >= w.P.lair_empty_ticks) old = k;
-                const auto& roads = w.routes[id_index(sid)];
+                std::vector<u32> roads = w.routes[id_index(sid)];     // a player's place has no ground of its own for a den
+                if (!w.places.empty()) roads.erase(std::remove_if(roads.begin(), roads.end(), [&](u32 j) { return w.place_of(w.settlements[j].id) != nullptr; }), roads.end());
                 bool went = false;
                 if (old < ns) { set_beasts(w.sites[old], out); went = true; }
                 else went = dig_den(w, roads.empty() ? w.settlement(sid) : w.settlements[roads[rm.below((u32)roads.size())]], rm, out);
@@ -174,7 +178,10 @@ void lairs_day(World& w, Tick t) {
         RngCursor rr(w.R, id, Stream::MON_Raid, (u64)t);
         const fx hungry = fx_mul(F(7, 100), w.sites[i].threat);
         if (rr.chance(winter ? fx_mul(hungry, fx_from_int(2)) : hungry)) {
-            const EventId ev = lair_raid(w, id, 0);
+            // One raid, one victim: a player's place on this ground takes its share of them (places.cpp).
+            const EventId at_place = w.places.empty() ? 0 : place_takes_raid(w, id, sid, t);
+            if (at_place) remember_raid(w.sites[i], at_place);
+            const EventId ev = at_place ? 0 : lair_raid(w, id, 0);
             // What nobody has asked help with yet goes on the board: the town wants the den dealt with.
             if (ev && w.P.quests_density > 0) open_lair_threat(w, sid, id, ev);
         }
@@ -201,10 +208,11 @@ void lairs_day(World& w, Tick t) {
 // The strongest den outside the province leaves its ground for the emptiest town here (its old den stands empty); where the
 // world has no other den a pack comes in from beyond the map. They are hungry: they fall on the town as they come.
 bool beasts_migrate(World& w, EntityId pid) {
-    const Province& pv = w.province(pid);
-    if (pv.settlements.empty() || w.map.empty()) return false;
+    std::vector<EntityId> towns = w.province(pid).settlements;
+    if (!w.places.empty()) towns.erase(std::remove_if(towns.begin(), towns.end(), [&](EntityId s) { return w.place_of(s) != nullptr; }), towns.end());
+    if (towns.empty() || w.map.empty()) return false;
     RngCursor r(w.R, pid, Stream::INJ_MonsterMigration, (u64)w.tick);
-    const EntityId sid = pv.settlements[r.below((u32)pv.settlements.size())];
+    const EntityId sid = towns[r.below((u32)towns.size())];
     if (!w.settlement(sid).population || lair_of_town(w, sid)) return false;
     size_t from = w.sites.size();
     for (size_t i = 0; i < w.sites.size(); ++i) {

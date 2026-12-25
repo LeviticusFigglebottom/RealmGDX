@@ -3,6 +3,8 @@ extends SceneTree
 ## as duelists, could not be struck and struck nobody.
 ##   SF1  the hero's own blows bring the story's foe down, and the fight counts as won
 ##   SF2  the foe comes at him: he is on guard and engaged
+##   SF4  after a lost fight the victor is gone, and a second try meets one of him
+##   SF5  won or lost, it is told
 ##   SF3  planted: the same foe as a duelist takes no cut
 ##   godot --headless --path game --script res://tests/stories/test_story_fight.gd
 
@@ -65,6 +67,19 @@ func _go() -> void:
 		await process_frame
 	var p := await _blows(v, "planted_duelist", 8)
 	_ok("SF3", bool((p[2] as Dictionary).get("alive", false)) and String(p[1]) == "no_bout", "planted: as a duelist he takes no cut", p)
+	# a lost fight: the victor goes, and a second try meets one of him, not two
+	var g := vs.start_fight(v, "crown", {"cast": {"name": "Hob the Fist", "ref": 7}, "hp": 80.0, "damage": 1.0})
+	var lost_id := String(g.get("fid", ""))
+	var stood := bool(v.combat_encounters.get_target_status(lost_id).get("alive", false))
+	LJ.stand(v, (g["pos"] as Vector3) + Vector3(ValleyStories.FIGHT_GIVE_UP_M + 6.0, 0.0, 0.0))
+	for _i in 30:
+		await process_frame
+	var left := v.combat_encounters._fighters.filter(func(x: Dictionary) -> bool: return String(x["id"]) == lost_id).size()
+	vs.start_fight(v, "crown", {"cast": {"name": "Hob the Fist", "ref": 7}, "hp": 80.0, "damage": 1.0})
+	var hobs := v.combat_encounters._fighters.filter(func(x: Dictionary) -> bool: return String(x.get("faction", "")) == "story_crown" and bool(v.combat_encounters.get_target_status(String(x["id"])).get("alive", false))).size()
+	_ok("SF4", stood and left == 0 and hobs == 1, "after a lost fight the victor is gone; a second try meets one", [stood, left, hobs])
+	var told := (ValleyFirstHour.of(v).queue.map(func(q: Dictionary) -> String: return String(q["text"])) as Array) + [String(v.hud._status_toast_lbl.text)]
+	_ok("SF5", told.any(func(t: String) -> bool: return t.contains(StoryEngine.word("fight.won")) or t.contains(StoryEngine.word("fight.lost"))), "how a fight went is told", told)
 	await LJ.finish(self, j)
 	print("STORY FIGHT: %d/%d passed" % [_checks - _failed, _checks])
 	quit(1 if _failed > 0 else 0)

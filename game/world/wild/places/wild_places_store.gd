@@ -11,7 +11,7 @@ const SUB_NAME := "wild_places"
 const SCHEMA_VERSION := 1
 const LOG_MAX := 32
 
-var places: Dictionary = {}      # place id -> {tended_until, laid_until, looted_until, cleared_until}
+var places: Dictionary = {}      # place id -> {tended_until, laid_until, looted_until, cleared_until, did_<choice>: the day (kinds with a body)}
 var nests: Dictionary = {}       # nest/ground id -> WildNests state
 var last_day := -1               # the last day the nests were lived to
 var log: Array = []              # [{day, kind, id, text}], newest last, LOG_MAX

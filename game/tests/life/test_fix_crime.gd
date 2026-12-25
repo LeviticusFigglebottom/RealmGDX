@@ -260,6 +260,11 @@ func _run() -> void:
 		await _end(j, base_orphans)
 		return
 	slot = v.local_slot
+	# The realm's laws are drawn for each world (cloud U): under guest-right no innkeeper turns a wanted man out. Set aside
+	# here, but for CR6's own look at it.
+	var book := RealmLawBook.of(v.session)
+	print("  the realm's own laws: %s" % str(book.here().map(func(l: Dictionary) -> String: return String(l.tag))))
+	book.pins = {0: ["alms", "tolls"]}
 	await _frames(4)
 	var slept0 := await _rest()
 	print("  a night at the Flagon: %d min, now %02d:%02d" % [slept0, posmod(tick(), 1440) / 60, posmod(tick(), 1440) % 60])
@@ -369,6 +374,10 @@ func _run() -> void:
 		_gate("CR6", not had_right and law().refuses_rest(slot), "the guest right shelters a wanted man under the inn's roof; without it he is refused")
 	var slept6 := await _rest()
 	_gate("CR6", slept6 == 0 and not v.session.deeds.arrest_goal(slot).is_empty(), "no quiet night at the Flagon while the watch holds a warrant", "slept %d min" % slept6)
+	book.pins = {0: ["alms", "guest_right"]}
+	var sheltered := not law().refuses_rest(slot)
+	book.pins = {0: ["alms", "tolls"]}
+	_gate("CR6b", sheltered and law().refuses_rest(slot), "but where guest-right is the law, his roof is his own")
 
 	# ---- CR7: the assize ----
 	await _esc()
@@ -412,6 +421,12 @@ func _run() -> void:
 	_gate("CR9", bool(cs9.open) and int(cs9.bounty) == 0 and not bool(cs9.wanted), "the Crime screen (U) shows the same clean record", str(cs9))
 
 	# ---- CR10: a night's sleep; next morning nobody comes ----
+	# The cell costs no less than the fine (docs/cloud/x/defeat.md): the court left him with next to nothing. By code: two
+	# days' wages, for the bed here and the debt of CR11.
+	print("  his purse after the court: %d" % purse())
+	v.session.surfaces.credit_coin(slot, 60)
+	v.session.purse.reconcile(slot)
+	await _frames(2)
 	var slept10 := await _rest()
 	var pursued := false
 	var carded := false

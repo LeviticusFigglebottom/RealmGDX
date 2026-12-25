@@ -83,6 +83,7 @@
   "famous": "Everyone in {town} knows your name by now, and most say it kindly.",
   "known": "They've seen you about {town}. You're no stranger any more.",
   "trouble": "In {town} they lock the till when you walk in. Word of you got round.",
+  "own": "You're {town}'s own. What {town} thinks of you, you know better than I do.",
   "warm": "A stranger in {town} gets a seat by the fire and a question or two.",
   "wary": "Strangers in {town} get watched until they've paid for something.",
   "cold": "{town} does not care for strangers, and makes no secret of it.",

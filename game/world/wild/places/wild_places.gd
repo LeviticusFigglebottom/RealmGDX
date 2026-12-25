@@ -79,7 +79,7 @@ const SCENIC := "sc:"             # a scenic place's kind: sc:<id>; each stands 
 
 ## The whole of the wild places' data: the registry's kinds, the scenic places, the nature lane's set pieces.
 static func whole(acts: Dictionary) -> Dictionary:
-	return with_acts(with_acts(load_json(DATA_REL), load_json(SCENIC_REL)), acts)
+	return with_acts(with_acts(with_acts(load_json(DATA_REL), load_json(SCENIC_REL)), load_json(WarPlaces.ACTS_REL)), acts)
 
 
 ## The registry's POI ids (data/biomes/_pois.json), in registry order.
@@ -175,6 +175,8 @@ func consequence_gaps(ids: Array[String]) -> Array[String]:
 
 ## What the planner needs to know of the ground. The valley's own is ValleyTerrain; tests may give their own.
 class Terrain extends RefCounted:
+	func ground_key() -> Array:                         # what the shape of the ground hangs on; [] = not to be kept
+		return []
 	func height(_x: float, _z: float) -> float:
 		return 0.0
 	func road_edge(_x: float, _z: float) -> float:      # metres from the nearest road's edge (negative on it)
@@ -183,6 +185,8 @@ class Terrain extends RefCounted:
 		return 999.0
 	func building_clear(_x: float, _z: float) -> bool:
 		return true
+	func taken(_mid: Vector2, _half: Vector2, _yaw: float) -> bool:      # does a box of ground lie on what something else holds?
+		return false
 	func forest(_x: float, _z: float) -> float:
 		return 0.0
 	func rock(_x: float, _z: float) -> float:
@@ -200,6 +204,8 @@ class ValleyTerrain extends Terrain:
 	var ls: Object
 	func _init(p_landscape: Object) -> void:
 		ls = p_landscape
+	func ground_key() -> Array:
+		return [ls.get_instance_id(), combat_rings(), (ls.get(&"landmarks") as Dictionary).duplicate(), hash([ls.get(&"clearance_rects"), ls.get(&"clearance_circles")])]
 	func height(x: float, z: float) -> float:
 		return float(ls.call(&"ground_y_at", x, z))
 	func road_edge(x: float, z: float) -> float:
@@ -239,7 +245,21 @@ class _Cell:
 	var district := ""
 
 
+## Kept while the ground is the same: the valley is planned anew every day, and its 1500 squares were measured again each time.
+var _cells_kept: Array = []
+var _cells_key: Array = []
+
 func _cells(t: Terrain) -> Array:
+	var key := t.ground_key()
+	if key.is_empty():
+		return _cells_new(t)
+	if key != _cells_key:
+		_cells_kept = _cells_new(t)
+		_cells_key = key
+	return _cells_kept
+
+
+func _cells_new(t: Terrain) -> Array:
 	var out: Array = []
 	var b := float(valley.get("bounds_m", 228.0))
 	var g := float(valley.get("grid_m", 12.0))
@@ -658,8 +678,13 @@ func choices_of(poi: String, states: Array[String]) -> Array:
 	for m_v: Variant in e.get("more", []):                 # acts only this place has, before the last ("go on your way")
 		rows.insert(maxi(0, rows.size() - 1), m_v)
 	var also: Dictionary = e.get("also", {})               # what a template's act does besides, here: {choice id: effect keys}
+	var says: Dictionary = e.get("says", {})               # its own words for what a template's act brings: {choice id: words; choice id + "_day": refused by day}
 	for c_v: Variant in rows:
 		var c: Dictionary = (c_v as Dictionary).duplicate(true)
+		if says.has(String(c.get("id", ""))):
+			c["result"] = String(says[String(c["id"])])
+		if says.has(String(c.get("id", "")) + "_day"):
+			c["refused_hours"] = String(says[String(c["id"]) + "_day"])
 		var eff: Dictionary = c.get("effect", {})
 		eff.merge(also.get(String(c.get("id", "")), {}) as Dictionary, true)
 		for k: Variant in eff.keys():
@@ -686,6 +711,29 @@ static func _as_int(v: Variant) -> int:
 
 
 # ------------------------------------------------------------------ a choice and its outcome
+
+## Why a choice (a row of choices_of) would be refused now: [why, the words], ["", ""] when it holds. Asked by the card's button
+## and by the deed, so that no lit button refuses (cloud CT, S12). ctx as `resolve` has it.
+func refusal(poi: String, c: Dictionary, ctx: Dictionary, states: Array[String]) -> Array:
+	var eff: Dictionary = c.get("effect", {})
+	var w: Dictionary = data.get("words", {})
+	var vars := vars_of(poi, states)
+	if String(eff.get("hours", "")) != "" and not in_hours(String(eff["hours"]), float(ctx.get("hour", 12.0))):
+		return ["hours", fill(String(c.get("refused_hours", w.get("once_today", ""))), vars)]
+	var gone := fill(String(c.get("refused_state", "")), vars)
+	if String(eff.get("needs_state", "")) != "" and not (String(eff["needs_state"]) in states):
+		return ["state", gone]
+	if String(eff.get("needs_not_state", "")) != "" and String(eff["needs_not_state"]) in states:
+		return ["state", gone]
+	if eff.has("item") and eff.has("loot_days") and "looted" in states:
+		return ["state", gone]
+	var used: Dictionary = (ctx.get("slot_st", {}) as Dictionary).get("used", {})
+	if bool(eff.get("once_per_day", false)) and int(used.get("%s|%s" % [poi, String(c.get("id", ""))], -1)) == int(ctx.get("day", 0)):
+		return ["today", String(w.get("once_today", ""))]
+	if int(eff.get("cost_cp", 0)) > int(ctx.get("money", 0)):
+		return ["broke", String(w.get("broke", ""))]
+	return ["", ""]
+
 
 ## What happens when a player takes `choice_id` at a place. Pure: returns the outcome; the caller applies it.
 ## ctx: {day, hour, money (copper the slot holds), st (the place's shared state), slot_st (the slot's), facts (lore and state facts)}
@@ -714,34 +762,16 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 		out["leave"] = true
 		return out
 	var used_key := "%s|%s" % [poi, choice_id]
-	if String(eff.get("hours", "")) != "" and not in_hours(String(eff["hours"]), hour):
-		out["refused"] = "hours"
-		out["text"] = fill(String(c.get("refused_hours", w.get("once_today", ""))), vars)
-		return out
-	if String(eff.get("needs_state", "")) != "" and not (String(eff["needs_state"]) in states):
-		out["refused"] = "state"
-		out["text"] = fill(String(c.get("refused_state", "")), vars)
-		return out
-	if String(eff.get("needs_not_state", "")) != "" and (String(eff["needs_not_state"]) in states):
-		out["refused"] = "state"
-		out["text"] = fill(String(c.get("refused_state", "")), vars)
-		return out
-	if eff.has("item") and eff.has("loot_days") and "looted" in states:
-		out["refused"] = "state"
-		out["text"] = fill(String(c.get("refused_state", "")), vars)
-		return out
-	if bool(eff.get("once_per_day", false)) and int((slot_st.get("used", {}) as Dictionary).get(used_key, -1)) == day:
-		out["refused"] = "today"
-		out["text"] = String(w.get("once_today", ""))
-		return out
 	var cost := int(eff.get("cost_cp", 0))
-	if cost > int(ctx.get("money", 0)):
-		out["refused"] = "broke"
-		out["text"] = String(w.get("broke", ""))
+	var no := refusal(poi, c, ctx, states)
+	if String(no[0]) != "":
+		out["refused"] = no[0]
+		out["text"] = no[1]
 		return out
 	out["ok"] = true
 	out["cost_cp"] = cost
 	out["pay_cp"] = int(eff.get("pay_cp", 0))
+	out["minutes"] = int(eff.get("minutes", 0))          # what the act takes of the day (ValleyPlaces passes it)
 	out["heal"] = float(eff.get("heal", 0.0))
 	out["hurt"] = float(eff.get("hurt", 0.0))
 	out["item"] = String(eff.get("item", ""))

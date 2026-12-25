@@ -73,15 +73,25 @@ static func _with(menu: Array, row: Dictionary) -> Array:
 	return m
 
 
-static func grade_words(level: int) -> String:
+static func grade_words(level: int, seed_v := 0, talk: ResidentTalk = null) -> String:
 	for g_v: Variant in (words().get("grade", []) as Array):
 		if level <= int((g_v as Array)[0]):
-			return String((g_v as Array)[1])
+			return _one(talk, "grade%d" % int((g_v as Array)[0]), (g_v as Array)[1], seed_v)
 	return ""
 
 
+## One of the lines `v` (a line, or a list), and not one the player has heard today from somebody else while another is left.
+static func _one(talk: ResidentTalk, pool: String, v: Variant, seed_v: int) -> String:
+	if not (v is Array):
+		return String(v)
+	var ls: Array = v
+	var lm := LineMemory.of(talk.host.get(&"session")) if talk != null and talk.host != null else null
+	var t := String(lm.pick(talk.player_slot, "upbringing." + pool, ls, {"speaker": seed_v}).get("text", "")) if lm != null else ""
+	return t if t != "" else String(ls[seed_v % ls.size()])
+
+
 ## What they answer: their house, then how good they are ([] for nobody).
-static func answer(p: Dictionary) -> Array:
+static func answer(p: Dictionary, talk: ResidentTalk = null) -> Array:
 	var trade := String(p["raised"])
 	var w := words()
 	var seed_v := AiData.key_id(String(p["key"]))
@@ -93,7 +103,7 @@ static func answer(p: Dictionary) -> Array:
 	var ls: Array = rows.get("own" if HouseholdSkills.trade_of_job(String(p["job"])) == trade else "left", [])
 	if ls.is_empty():
 		return []
-	return [String(ls[seed_v % ls.size()]), grade_words(int(HouseholdSkills.best(HouseholdSkills.levels(p)).get("level", 0)))]
+	return [String(ls[seed_v % ls.size()]), grade_words(int(HouseholdSkills.best(HouseholdSkills.levels(p)).get("level", 0)), seed_v, talk)]
 
 
 ## The lesson `npc` can give `slot` now: {skill, level, own, price_cp, raw_xp, ok, reason}; reason "" | "outgrown" |
@@ -133,11 +143,11 @@ static func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 		var m := _menu(talk, npc)
 		if o.has("skill") and String(o["reason"]) != "outgrown":
 			m = _with(m, {"id": PREFIX + "learn", "label": String(words()["learn"]) % [_book(talk).word("skills", String(o["skill"])), int(o["price_cp"])]})
-		return _resp(talk, npc, answer(p), m, "raised")
+		return _resp(talk, npc, answer(p, talk), m, "raised")
 	if choice != PREFIX + "learn":
 		return {}
 	if not bool(o["ok"]):
-		return _resp(talk, npc, [String(words().get(String(o["reason"]), ""))], _menu(talk, npc), "refused")
+		return _resp(talk, npc, [_one(talk, String(o["reason"]), words().get(String(o["reason"]), ""), AiData.key_id(String(p["key"])))], _menu(talk, npc), "refused")
 	var s := talk.host.get(&"session") as ValleySession
 	var slot := talk.player_slot
 	var got := _book(talk).lesson(slot, String(o["skill"]), int(o["level"]), float(o["raw_xp"]))

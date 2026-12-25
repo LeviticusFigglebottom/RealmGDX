@@ -767,7 +767,7 @@ static func _inside_of(meta: Dictionary, off2: Vector3, out2: Dictionary) -> voi
 			var look := {"kind": String(l[0]), "floor": String(l[1]),
 				"pos": Vector3(float(l[2]) + 0.5, float(l[3]), float(l[4]) + 0.5) * S + off2}
 			if l.size() > 6:
-				look["way"] = Vector3(float(l[5]), 0.0, float(l[6]))      # the keeper's face
+				look["way"] = Vector3(float(l[5]), 0.0, float(l[6]))      # the keeper's face; in the player's house, toward the piece
 			looks.append(look)
 		out2["looks"] = looks
 

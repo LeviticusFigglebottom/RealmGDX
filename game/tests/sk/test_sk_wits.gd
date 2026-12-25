@@ -171,6 +171,8 @@ func _shift() -> void:
 	await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
 	await _press(&"interact")
 	await _frames(2)
+	LJ.take_shift(v)          # the smith asks first
+	await _frames(4)
 
 
 ## A night at the Sunken Flagon (test_life_law's way): forge shifts first if the room cannot be paid.

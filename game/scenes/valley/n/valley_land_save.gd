@@ -34,7 +34,7 @@ class Adapter extends RefCounted:
 	var load_seq := 0
 
 	func save_chunk_tag() -> String:
-		return "ECON"
+		return "ECON"  # l10n: ok (a save's fault, for the log)
 
 	func save_chunk_scope() -> String:
 		return "mixed"
@@ -198,19 +198,19 @@ static func validate_slot(d: Dictionary) -> String:
 		return "unsupported schema_version"
 	for k: String in SLOT_INTS + ["best_g", "scraps"]:
 		if d.has(k) and not _whole(d[k]):
-			return "%s must be a whole number" % k
+			return "%s must be a whole number" % k  # l10n: ok (a save's fault, for the log)
 	for m: String in ["tools", "sold", "bunches"]:
 		if d.has(m):
 			if not (d[m] is Dictionary):
-				return "%s must be a Dictionary" % m
+				return "%s must be a Dictionary" % m  # l10n: ok (a save's fault, for the log)
 			for v: Variant in (d[m] as Dictionary).values():
 				if not _whole(v):
-					return "%s holds a value that is not a whole number" % m
+					return "%s holds a value that is not a whole number" % m  # l10n: ok (a save's fault, for the log)
 	if not (d.get("stands", {}) is Dictionary):         # settlement id -> {place id: [x, z in mm]}: his strip and pen (not in older saves)
-		return "stands must be a Dictionary"
+		return "stands must be a Dictionary"  # l10n: ok (a save's fault, for the log)
 	for town: Variant in (d.get("stands", {}) as Dictionary).values():
 		if not (town is Dictionary) or not (town as Dictionary).values().all(func(a: Variant) -> bool: return a is Array and (a as Array).size() == 2 and (a as Array).all(_whole)):
-			return "stands must name places of two whole numbers"
+			return "stands must name places of two whole numbers"  # l10n: ok (a save's fault, for the log)
 	var bad := ValleyOrders.validate(d)
 	bad = bad if bad != "" else ValleyHands.validate(d)
 	return bad if bad != "" else ValleyUpland.validate(d)
@@ -220,14 +220,14 @@ static func validate_shared(d: Dictionary) -> String:
 	if int(d.get("schema_version", -1)) != SCHEMA_VERSION:
 		return "unsupported schema_version"
 	if not _whole(d.get("day", 0)):
-		return "day must be a whole number"
+		return "day must be a whole number"  # l10n: ok (a save's fault, for the log)
 	for m: String in ["stock", "glut", "base_bp", "culled"]:
 		if d.has(m):
 			if not (d[m] is Dictionary):
-				return "%s must be a Dictionary" % m
+				return "%s must be a Dictionary" % m  # l10n: ok (a save's fault, for the log)
 			for v: Variant in (d[m] as Dictionary).values():
 				if not _whole(v):
-					return "%s holds a value that is not a whole number" % m
+					return "%s holds a value that is not a whole number" % m  # l10n: ok (a save's fault, for the log)
 	if d.has("glut_away"):
 		if not (d["glut_away"] is Dictionary) or not _whole(d.get("glut_sid", 0)):
 			return "glut_away must be a Dictionary and glut_sid a whole number"

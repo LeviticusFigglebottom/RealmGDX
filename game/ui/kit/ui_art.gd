@@ -13,6 +13,7 @@ const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
 const TEX_DIR := "res://ui/textures/"
+const HUD := "hud_iron"  # theme-lint: ok (the folder of the HUD's drawn art, not a word shown)
 const MATERIALS: PackedStringArray = ["hud_iron", "forge_iron", "menu_gilt", "manuscript"]
 
 const FONT_TITLE := "res://fonts/IMFellEnglishSC-Regular.ttf"

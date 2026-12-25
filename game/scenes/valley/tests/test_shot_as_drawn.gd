@@ -244,6 +244,7 @@ func _on_foot() -> void:
 			_ok("AS5", float(r.cant) <= 25.0 and float(r.eyes) <= 14.0, "standing, %s: the limbs lean %.0f degrees, his eyes are %.0f off the mark" % [p[0], r.cant, r.eyes])
 	pitch = 0.0
 	for w: Array in [["ahead", &"move_forward"], ["to his left", &"move_left"], ["to his right", &"move_right"], ["back", &"move_back"]]:
+		await _lane(Vector3({&"move_left": -1.0, &"move_right": 1.0}.get(w[1], 0.0), 0.0, {&"move_forward": -1.0, &"move_back": 1.0}.get(w[1], 0.0)))
 		Input.action_press(w[1])
 		await _go(20)
 		var r := await _shoot(66)
@@ -470,6 +471,31 @@ func _casts() -> void:
 
 
 ## Open, level ground outside the town, where nobody walks through the crosshair (they do in the market, and the mark leaps).
+## A lane to shoot along while he walks `way` (as the lens sees it): he turns to where what lies under the crosshair stays the longest
+## way off, or changes its distance least, over the five metres he goes. Past the edge of a near trunk the mark leaps from it into the
+## field, the shot's way with it by up to 8 degrees, and once in some runs that fell into the very tick of the loose.
+func _lane(way: Vector3) -> void:
+	var space := a.get_world_3d().direct_space_state
+	var best := INF
+	var to := yaw
+	for k in 48:
+		var b := Basis(Vector3.UP, yaw + TAU * k / 48.0)
+		var worst := 0.0
+		var was := INF
+		for i in 26:
+			var eye := a.global_position + Vector3.UP * 1.62 + b * (way * 0.2 * i + Vector3(0.8, 0.0, 0.0))
+			var ap := AimSolver.aim_point(space, eye, b * Vector3.FORWARD, lv.call(&"_player_shot_exclude"), a.global_position + Vector3.UP * 1.2)
+			var off := rad_to_deg(atan(0.8 / maxf(float(ap["distance"]), 0.5)))
+			worst = maxf(worst, off * 0.2 + (absf(off - was) if was != INF else 0.0))
+			was = off
+		if worst < best:
+			best = worst
+			to = yaw + TAU * k / 48.0
+	yaw = to
+	print("  a lane: the mark leaps by %.1f degrees at most along it" % best)
+	await _go(50)
+
+
 func _open() -> void:
 	var from := a.global_position
 	var spots: Array = []

@@ -281,7 +281,7 @@ func step_back() -> void:
 
 func _leave() -> void:
 	_over = true
-	name = NODE_NAME + "Done"                    # is_on is false from here
+	name = NODE_NAME + "Done"                    # is_on is false from here  # l10n: ok (a node's name)
 	if _layer != null:
 		_layer.visible = false
 	if host != null and is_instance_valid(host):

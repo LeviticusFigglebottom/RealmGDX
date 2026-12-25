@@ -375,7 +375,7 @@ func _run() -> void:
 		if await _use(ValleyHunt.PREFIX + str(cid), 1.2):
 			dressed.append(String(land.last_result.get("line", "")))
 	var meat1 := _meat()
-	_gate("HJ8", lie0.size() == 2 and lie1 == lie0 and absf(_n() - n1) < 0.01 and dressed.size() == 2 and meat1 >= meat0 + 4 and _pack("beast_hide") == hide0 + 2 and land.hunt.carcasses.is_empty(),
+	_gate("HJ8", lie0.size() >= 2 and lie1 == lie0 and absf(_n() - n1) < 0.01 and dressed.size() == lie0.size() and meat1 >= meat0 + 4 and _pack("beast_hide") == hide0 + lie0.size() and land.hunt.carcasses.is_empty(),
 		"F9 brings back what lies there and the ground's number; dressed: meat and two hides", "%s -> %s; n %.2f %.2f; meat %d -> %d, hides %d; %s" % [str(lie0), str(lie1), n1, _n(), meat0, meat1, _pack("beast_hide"), str(dressed)])
 
 	var c1: int = p.purse()

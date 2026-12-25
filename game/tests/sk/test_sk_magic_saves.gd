@@ -171,8 +171,10 @@ func _road() -> void:
 	var was := field.statuses(id)
 	var marks := [float(r.get("sf_bare", 0.0)), float(r.get("sf_deal", 1.0))]
 	var hero := field.pack_slot(slot)
-	var his := _caster().will
-	await _save()                                     # (`was` stays what it was before: the file holds no more than that)
+	var his := _caster().will                         # read in the very frame the save is taken in: a spell he began meanwhile was in the file and not in the count
+	was = field.statuses(id)
+	v.action_quick_save(true)                         # (by its key in MS1, MS4 and MS5)
+	await J.frames(self, 4)
 	field._st.clear()                                 # (what comes back comes from the file)
 	await _load()
 	r = _plain()

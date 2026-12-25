@@ -1,7 +1,8 @@
 {
  "format": "realm-theme-chronicle-calendar/1",
  "theme": "fantasy",
- "doc": "The twelve month names ChronicleFormat writes into dates (format_due_day, format_calendar_tick; ChronicleFormat.month_names). The compiled chronicle writes months as numbers (chronicle/theme/theme.cpp date()), so these are the only month words of the chronicle's dates. Moved out of game/core/chronicle_format.gd (docs/prod/theme/AUDIT.md finding 24). The HUD calendar (game/ui/calendar_hud.gd) and the menu (game/scenes/menu/menu_format.gd) still keep their own copies (PC-owned, finding 54).",
+ "doc": "The twelve month names ChronicleFormat writes into dates (format_due_day, format_calendar_tick; ChronicleFormat.month_names). The compiled chronicle writes months as numbers (chronicle/theme/theme.cpp date()), so these are the only month words of the chronicle's dates. Moved out of game/core/chronicle_format.gd (docs/prod/theme/AUDIT.md finding 24). The HUD calendar, the season page and the menu read them too. leap_day: the name of the day between two years.",
+ "leap_day": "Yearstide",
  "months": [
   "Firstthaw",
   "Seedmoon",

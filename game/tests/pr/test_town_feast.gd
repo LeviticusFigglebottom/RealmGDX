@@ -7,6 +7,7 @@ extends SceneTree
 ##   TF04 F5 and F9 on the day: the same feast, kept the same way, and his seat is still taken
 ##   TF05 the harvest feast of the walked town is the one the Chronicle wrote down, rich or plain
 ## The rule itself, on a stand-in town:
+##   TF07 where the nights are hungry no feast is held in the open, however full the barns; one step less wild, it is
 ##   TF06 hunger, a siege and a fire each keep it from being held, with the reason; full stores make it a rich one
 ##
 ##   godot --headless --path game --script res://tests/pr/test_town_feast.gd [-- --plant]   (exit = failures)
@@ -31,6 +32,7 @@ class StandIn extends RefCounted:
 class StandSession extends RefCounted:
 	var chronicle: Object = null
 	var active_settlement_id := 7
+	var config_overrides := {}
 	func settlement_culture() -> String: return "hearthfolk"
 
 
@@ -39,13 +41,14 @@ func _initialize() -> void:
 	_go.call_deferred()
 
 
-func _at(row: Dictionary, doy0: int, log_rows: Array = []) -> Dictionary:
+func _at(row: Dictionary, doy0: int, log_rows: Array = [], ov := {}) -> Dictionary:
 	var ch := StandIn.new()
 	ch.tick = (360 * 4 + doy0) * DAY + 700
 	ch.row = {"id": 7, "food_security": 1.0, "food_days": 40.0, "prosperity": 0.9}.merged(row, true)
 	ch.log_rows = log_rows
 	var s := StandSession.new()
 	s.chronicle = ch
+	s.config_overrides = ov
 	return TownFeast.at(s)
 
 
@@ -70,6 +73,10 @@ func _go() -> void:
 	var wrote := _at({"food_days": 10.0}, harvest, [{"tick": t0 - 5, "text": "BIRTH x"}, {"tick": t0, "text": "FEAST     x", "place": 7, "subkind": 2}])
 	var others := _at({"food_days": 90.0}, harvest, [{"tick": t0, "text": "FEAST     y", "place": 8, "subkind": 2}])
 	u.check(wrote.get("kept") == "rich" and others.get("kept") == "none", "TF05 what the Chronicle wrote of the day is what is found", [wrote, others])
+	var dark := _at({"food_days": 90.0}, harvest, [], {"monsters.pressure": "very_high"})
+	var wild := _at({"food_days": 90.0}, harvest, [], {"monsters.pressure": "high"})
+	u.check(dark.get("kept") == "none" and dark.get("why") == "dark" and String(dark.get("name")) == "the Thin Sheaf" and wild.get("kept") == "rich",
+		"TF07 no feast in the open where the nights are hungry", [dark, wild])
 	# ---- a journey
 	var d = TD.new(self, "town_feast")
 	var j: Dictionary = await d.boot("sandbox", 11)

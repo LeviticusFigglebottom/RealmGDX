@@ -117,7 +117,8 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 		_winter_kinds[wk] = true
 	_kinds = _data.get("kinds", {})
 	var def: Dictionary = _data.get("default", {})
-	var table: Dictionary = _data.get("biomes", {})
+	var land: RegionDesign = region.design if is_instance_valid(region) else null
+	var table: Dictionary = preload("res://world/region/land_rows.gd").whole(_data, land.biome_ids if is_instance_valid(land) else [], "what grows on its ground").get("biomes", {})
 	_habitats[""] = _prepare(def, {})
 	for id: String in table:
 		_habitats[id] = _prepare(def, table[id])
@@ -358,7 +359,45 @@ func _want(focus: Array[Vector3]) -> void:
 		if list.is_empty():
 			continue
 		var out: Array = []
+		_grass_to = overworld.get_meta(&"grass_to", {})          # here: a node's meta is not to be had on a worker (its grass came up nowhere)
 		_jobs.append([WorkerThreadPool.add_task(_cells_job.bind(list, out, _q), arriving, "ground plants"), list, out])
+
+
+var _bare := {}                               # lane DG: Vector2i (0.25 m column) -> true where the ground was dug: nothing stands there
+
+## Lane DG: these columns' ground is no longer nature's; what stood on them goes. `cols`: Vector2i -> true, all of them.
+func clear_ground(cols: Dictionary, fresh := cols) -> void:      # `fresh`: those of them that are new
+	_bare = cols
+	for ring: String in _cells:
+		var have: Dictionary = _cells[ring]
+		for c: Vector2i in cells_of(fresh, CELL):
+			if have.has(c):
+				have[c] = _without_bare(have[c])
+				_dirty = true
+
+
+## The cells of `size` metres that hold these columns.
+static func cells_of(cols: Dictionary, size: float) -> Array:
+	var out := {}
+	for c: Vector2i in cols:
+		out[Vector2i(floori((float(c.x) + 0.5) * 0.25 / size), floori((float(c.y) + 0.5) * 0.25 / size))] = true
+	return out.keys()
+
+
+func _without_bare(plants: Dictionary) -> Dictionary:
+	var out := {}
+	for kind: String in plants:
+		out[kind] = thin(plants[kind], STRIDE, _bare)
+	return out
+
+
+## A buffer of instances (origin at floats 3 and 11) without those over the bare columns.
+static func thin(buf: PackedFloat32Array, stride: int, bare: Dictionary) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for o in range(0, buf.size(), stride):
+		if not bare.has(Vector2i(floori(buf[o + 3] * 4.0), floori(buf[o + 11] * 4.0))):
+			out.append_array(buf.slice(o, o + stride))
+	return out
 
 
 func _gather() -> void:
@@ -373,6 +412,8 @@ func _gather() -> void:
 			var e: Array = j[1][i]
 			_busy.erase(Vector3i((e[1] as Vector2i).x, RINGS.keys().find(e[0]), (e[1] as Vector2i).y))
 			(_cells[e[0]] as Dictionary)[e[1]] = out[i]
+			if not _bare.is_empty():
+				_cells[e[0]][e[1]] = _without_bare(out[i])
 		_dirty = true
 	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
 		WorkerThreadPool.wait_for_task_completion(_pack_task)
@@ -556,6 +597,8 @@ func _push(focus: Array[Vector3], dt: float) -> void:
 
 # ------------------------------------------------------------------ a cell's plants (pool threads; pure)
 
+var _grass_to := {}          # as it was when the job went out; ValleySight puts a new one there, it never changes this one
+
 func _cells_job(list: Array, out: Array, k: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	for e: Array in list:
@@ -720,9 +763,14 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	for rc: Rect2 in src[0]:
 		if near.intersects(rc):
 			rects.append(rc)
+	var let_near: Array = []
+	var let: Dictionary = _grass_to if home else {}      # a wild place keeps the trees off; the grass comes up to it (ValleySight)
 	for kc: Vector3 in src[1]:
-		if near.grow(kc.z).has_point(Vector2(kc.x, kc.y)):
-			circles.append(kc)
+		var kg := Vector3(kc.x, kc.y, float(let.get(kc, kc.z)))
+		if near.grow(kg.z).has_point(Vector2(kg.x, kg.y)):
+			circles.append(kg)
+		if let.has(kc) and near.grow(kg.z + RISE_M).has_point(Vector2(kg.x, kg.y)):
+			let_near.append(kg)
 	var bare: Array = region.places.bare(rect) if not home and is_instance_valid(region) and is_instance_valid(region.places) else []
 	var s := seed_val
 	var step := {"near": 0.36, "mid": 0.72, "far": 0.80}[ring] as float / sqrt(clampf(k, 0.12, 2.4))
@@ -957,5 +1005,26 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			if hab == "forest":                                      # the floor of a shut stand lies in deep shade
 				var dim := lerpf(1.0, 0.62, float(sub[7]))
 				tint = Color(tint.r * dim, tint.g * dim, tint.b * dim)
+			if not bare.is_empty() or not let_near.is_empty():
+				var low := _shorter(bare, let_near, x, z)
+				sy *= low
+				sc *= lerpf(1.0, low, 0.4)
 			_put(out, kind, x, hr.x - 0.012, z, NatureDesign.h2(gi, gj, sal + 8) * TAU, sc, sy, tint, rnd)
 	return out
+
+
+## Round a place nothing stands high: short by its edge, longer by and by, the land's own height RISE_M off (QA AUDIT_8, the lead's
+## one rule for home and country: no shaven disc, no edge, and nothing small drowns).
+const RISE_M := 5.0
+const SHORT := 0.32
+
+static func _shorter(bare: Array, circles: Array, x: float, z: float) -> float:
+	var d := RISE_M
+	for b: Array in bare:
+		var q := Vector3(x - (b[0] as Vector2).x, 0.0, z - (b[0] as Vector2).y).rotated(Vector3.UP, -float(b[1]))
+		var h: Vector2 = b[2]
+		if h.x > 2.9 or h.y > 2.9:                           # a place; not a little pool or a hill of ants
+			d = minf(d, Vector2(maxf(absf(q.x) - h.x, 0.0), maxf(absf(q.z) - h.y, 0.0)).length())
+	for c: Vector3 in circles:
+		d = minf(d, maxf(Vector2(x - c.x, z - c.y).length() - c.z, 0.0))
+	return lerpf(SHORT, 1.0, smoothstep(0.0, RISE_M, d))

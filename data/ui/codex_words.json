@@ -599,7 +599,7 @@
   "poi:spore_shrine": {
    "line": "An altar of fungus. Breathe there, and you see something that is happening far away."
   },
-  "poi:sulfur_vent": {
+  "poi:sulfur_vent": {"title": "Sulphur Vent", 
    "line": "A yellow-crusted vent. It lights what is brought too near."
   },
   "poi:sunken_temple": {

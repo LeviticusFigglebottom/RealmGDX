@@ -32,6 +32,13 @@
     "told": "{who} is looking for you: {where}.",
     "subtitle": "{title} - a week on"
   },
+  "along_hint_one": "You go with them and are there tomorrow. They feed you.",
+  "along_hint": "You go with them and are there in {days} days. They feed you. The town gets on without you.",
+  "board_clock": {
+    "one": "It will be settled by tomorrow",
+    "many": "{days} days until it is settled, with you or without",
+    "none": "It is being settled now"
+  },
   "lead_told": "{who} is asking for you: {where}.",
   "due_told": "{title}: {who} is waiting for you now: {where}.",
   "where_when": "{where}, {when}",
@@ -43,7 +50,8 @@
     "noon": {"from": 11, "to": 14, "when": "about noon"},
     "dusk": {"from": 17.5, "to": 21, "when": "at dusk"},
     "night": {"from": 21, "to": 5, "when": "after dark"},
-    "midnight": {"from": 23, "to": 2, "when": "about midnight"}
+    "midnight": {"from": 23, "to": 2, "when": "about midnight"},
+    "market": {"from": 8, "to": 18, "when": "on market day", "market_day": true}
   },
   "ask": {
     "label": "Anyone need a hand?",

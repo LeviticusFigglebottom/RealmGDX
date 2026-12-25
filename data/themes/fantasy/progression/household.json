@@ -70,15 +70,15 @@
     "herder": ["I can whistle so the dog comes. Do you want to hear?"]
   },
   "grade": [
-    [12, "I had a little of it, no more than that."],
-    [25, "I know the plain work of it."],
-    [40, "I am a fair hand at it, still."],
-    [999, "Few in this town would show you better."]
+    [12, ["I had a little of it, no more than that.", "I could hold the tools. That was about all.", "I learned enough to know a good one from a bad one."]],
+    [25, ["I know the plain work of it.", "I can do it so that nobody complains.", "I'd manage, if you gave me the day and didn't watch.", "The simple things I can do with my eyes shut. The rest I leave alone."]],
+    [40, ["I am a fair hand at it, still.", "I've not lost it. The hands remember, whatever I say.", "I'm good enough that my neighbours borrow me.", "I'd put my work beside most people's.", "It comes easily. It didn't always, mind.", "Ask me on a good day and I'll surprise you."]],
+    [999, ["Few in this town would show you better.", "I'm good at it. There, I've said it.", "I could do it before I could spell it, and I've got better since.", "People come over from the next valley to have me do it.", "There's one who does it better, and she's dead.", "I still find something new in it, most weeks.", "If mine isn't right I do it again, so mine's right.", "My teacher said I'd passed him. He didn't speak to me for a month after.", "I've forgotten more of it than most have learned, and I've not forgotten much.", "I can tell you who made a thing by looking at it. That comes with the years."]]
   ],
   "learnt": ["You spend an hour at it together. \"Again. No. Again. There.\"", "\"Watch the hands, not me.\" By the end of the hour yours do as they are told, now and then."],
   "outgrown": "\"You do it better than I do already. I ought to be asking you.\"",
   "at_limit": "\"You have it as well as you'll have it from being shown. The rest is years.\"",
   "broke": "\"Come back with the coin. An hour is an hour.\"",
-  "tired": "\"You have had your lesson today. Sleep on it.\"",
+  "tired": ["\"You have had your lesson today. Sleep on it.\"", "\"Your hands are still busy with the last one. Tomorrow.\"", "\"No more today. It wouldn't stay in.\"", "\"One a day. My mother held to that, and look at me.\"", "\"Somebody's been teaching you already, I can see it in your shoulders. Come tomorrow.\"", "\"You'd nod off over it. Tomorrow, with a night behind you.\"", "\"Not two in a day. The second pushes out the first.\"", "\"Go and use what you learned today. Then come back to me.\"", "\"You've learned enough for one day. I never thought I'd say that to anybody.\"", "\"Let it settle. Bread and lessons both want a night.\"", "\"Tomorrow. I want you fresh or not at all.\"", "\"You've had an hour of somebody's time today already. Leave some for the rest.\""],
   "heir": "%s has your hands for it: %s, already."
 }
