@@ -65,6 +65,7 @@ static func shaped_rules() -> Dictionary:
 		return kept
 	var ov := VillageShape.over()
 	var r: Dictionary = RegionPlanInputs.laid_over(rules().duplicate(true), ov.get("settlement", {}))
+	r = RegionPlanInputs.laid_over(r, PlaceWorks.over().get("settlement", {}))      # cloud CT: which public houses, by people, trade and wealth
 	for t: Dictionary in r.get("trades", []):
 		if (ov.get("trade_needs", {}) as Dictionary).has(t["id"]):
 			t["needs"] = ov["trade_needs"][t["id"]]
@@ -1163,7 +1164,7 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
 	if bool(o["town"]):
-		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground", "shape"]:
+		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground", "shape", "own_houses"]:
 			rec[k9] = o[k9]
 	var arr := arrival
 	if not plan.is_empty():

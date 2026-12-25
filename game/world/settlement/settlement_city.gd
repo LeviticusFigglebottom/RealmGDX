@@ -1046,7 +1046,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		b.pockets()
 	b.outside(tr, trade, ms, s, ent, walled)
 	b.lamps_on(plots, wealth)
-	return SettlementPlanner.finish_place(cx, pf, r, cplan, {"sid": sid, "tier": tier, "layout": town["layout"], "net": town["net"], "districts": districts,
+	return SettlementPlanner.finish_place(cx, pf, r, cplan, {"sid": sid, "tier": tier, "own_houses": PlaceWorks.on(r), "layout": town["layout"], "net": town["net"], "districts": districts,
 		"walls": wall_recs, "town": true, "target": target, "wealth": wealth, "buildings": b.buildings, "pieces": pieces, "lamps": b.lamps,
 		"fields": b.fields, "arrival": arrival, "compounds": placed.map(func(x: Dictionary) -> Dictionary: return {"id": x["id"], "rect": x["rect"], "rot": x["rot"]}),
 		"square": sq_rect, "own_ground": b.own_ground, "shape": String(town.get("shape", ""))})
@@ -1057,6 +1057,7 @@ static func _types_used(r: Dictionary, tr: Dictionary, cr: Dictionary) -> Array:
 	var out: Array = (r.get("crafts", []) as Array).duplicate()
 	out.append_array(tr.get("classic_works", []))
 	out.append_array(tr.get("tier_works", []))
+	out.append_array(PlaceWorks.types(r))
 	for duty: Array in tr.get("duties", []):
 		out.append(String(duty[0]))
 	var rows: Array = (cr.get("homes", []) as Array).duplicate()
@@ -1154,6 +1155,8 @@ static func _works(r: Dictionary, tr: Dictionary, cplan: Dictionary, pwork: Arra
 		var at := int(RealmRng.draw_f01(s, ent, C_PLACE, 77) * shops.size())
 		for q in crafts:
 			out.append({"type": String(shops[(at + q) % shops.size()]), "role": "work", "district": "craft"})
+	if PlaceWorks.on(r):                         # cloud CT: this people's own houses, its trade's and its purse's
+		return PlaceWorks.apply(out, r, String(pf["culture"]), tier, String(pf["trade"]), wealth, s, ent)
 	return out
 
 

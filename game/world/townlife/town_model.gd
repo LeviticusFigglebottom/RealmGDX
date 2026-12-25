@@ -243,7 +243,8 @@ static func may_have(seed: int, town: Dictionary, id: String) -> bool:
 		return false
 	if built_for(town, id):
 		return true
-	if not bool(k.get("frontage", true)) and not _has_house(town, id):
+	var public := bool(town.get("own_houses", false)) and id in (TownCatalog.top().get("own_house_kinds", []) as Array)      # no arena in a home
+	if (public or not bool(k.get("frontage", true))) and not _has_house(town, id):
 		return false
 	var nd: Dictionary = k.get("needs", {}) as Dictionary
 	if int(town.get("wealth", 1)) < int(nd.get("wealth_min", 0)):

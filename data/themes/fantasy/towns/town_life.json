@@ -50,6 +50,8 @@
   "stay_away": ["siege", "plague"],
   "words": {"eve": "Tomorrow is market day. Coming to the cross: {who}.", "and": "%s and %s"}
  },
+ "own_house_kinds": ["arena", "theatre", "academy", "town_hall", "bank", "barracks", "gaming_house", "library", "hospital", "bathhouse"],
+ "own_house_kinds_doc": "In a place whose public houses follow its people (settlement record own_houses, PlaceWorks; journeys of the grounded country on) these stand in a house of their own type or not at all: no arena in a home.",
  "act_minutes": 10,
  "act_minutes_doc": "What an act takes when it names no length. An act's own: `minutes`, or `from_hour` + `until_hour` for a night's work (on offer between them, and it lasts until the second). An act whose effects are a night's sleep takes the sleep's hours; a part's page (handler) keeps its own time.",
  "break_in_doc": "What a barred door leaves a thief (QA AUDIT_6: a shut shop still offered the theft of its open hours). Any kind with a shelf, unless it is in `not_at` or its own thief's act is a night's work already (open_only false); between from_hour and until_hour, while the shop is shut. `watched` is the running buff that holds every other shutter in town shut to him till the next evening: one try a night.",
