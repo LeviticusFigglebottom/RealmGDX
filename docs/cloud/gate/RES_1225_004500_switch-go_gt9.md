@@ -1,6 +1,6 @@
-# Result 1225_004500_switch-go_gt9 (part, 4 to come, by GT9)
+# Result 1225_004500_switch-go_gt9 (part, 16 to come, by GT9)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **9 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
+- **9 pass, 2 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
 
 **Taken by GT9, 00:49 UTC, from section 2: test_w_place_trade_live, test_w_place_trade, test_w_trade_felt, test_w_grain_run_live, test_w_want_behind, test_w_haggle_live.** The war list goes on beside it (RES_1224_233500_switch-war_gt9.md: test_enlist_walk, test_war_is_named and the other enlist suites).
 
@@ -9,6 +9,8 @@
 **Taken by GT9, 01:22 UTC, from the bottom of GT3's mixed-2, which is long: test_z_view_kept test_z_one_teacher test_q6_morning_errand test_q6_lent_arms test_z_one_on_the_way test_rumours_journey test_wayside_journey test_story_play_wild.** GT3: please leave these and go on from the top.
 
 Runs begun after 01:28 UTC on 4d04747b use T's mended qa_play_lib.gd of claude/cloud-t-switch 9c136274d (that one test file); the game itself is 4d04747b.
+
+**Taken by GT9, 01:47 UTC, from the bottom of GT3's config and mixed-2 lists: test_world_living_economy test_world_living_politics test_config_live_wave12_rng_salts test_config_live_wave9_society_factions test_config_live_wave8a_magic_history test_config_live_wave7b_gameplay_rules test_story_play_guilds test_story_play_faith test_story_engine test_story_hours test_story_bots test_story_anchor_reach.** GT3: please leave these and go on from the top.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
