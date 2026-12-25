@@ -973,7 +973,7 @@ const BOOT := [Vector3(-1.1, 0.5, -1.4), Vector3(1.1, 0.5, -1.4), Vector3(-1.1, 
 const BOOT_CLEAR := 0.5
 const CANTLE := Vector3(3.2, -2.2, -6.0)    # ... from a rider's hips: the upper edge of the saddle behind him
 const CLOAK_HEM := 11.0                    # ... no further out than this at its hem
-const BOARD_TIPS := deg_to_rad(8.3)        # what is strapped over it goes out with it so far at its lower end; there the cloth bends, and hangs out below (_strap)
+const BOARD_TIPS := deg_to_rad(7.7)        # what is strapped over it goes out with it so far at its lower end; there the cloth bends, and hangs out below (_strap)
 const CLOAK_OUT := 18.0                    # ... and its lower bone no further than this
 var astride := false                       # he sits a horse (RigAnimator)
 var _blow := 0.0                           # 0..1: he strikes, and his hips and legs go every way under the cloth (RigAnimator)
@@ -981,11 +981,11 @@ var _cloak_laid := false
 const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a fight, it is worked out every frame; further off in turns
 const CLOAK_TURNS := 2
 const CLOAK_FALLS_S := 0.9
-const CLOAK_HELD_OPENS := 1.8              # ... the hem more, where the rest is held to his back
-const CLOAK_GOING := Vector2(0.2, 2.0)     # it stands off this far (m) for somebody who goes this fast (m/s)
+const CLOAK_HELD_OPENS := 2.0              # ... the hem more, where the rest is held to his back
+const CLOAK_GOING := Vector2(0.2, 1.5)     # it stands off this far (m) for somebody who goes this fast (m/s)
 var _cloak_now := Transform3D()            # its lower bone, as handed to the renderer (tests)
 var _hem_now := Transform3D()              # ... and its hem's
-const CLOAK_RISE := 2.4                    # m/s: no faster than this does what kicks it carry it out ...
+const CLOAK_RISE := 2.6                    # m/s: no faster than this does what kicks it carry it out ...
 const CLOAK_AHEAD_S := 0.05                # ... and it begins so much before the heel is there
 const MOUNT_FALLS_S := 0.22                # he swings into the saddle or out of it: slow, and the cloth drags over her croup
 const MOUNT_LEG := 6.0                     # ... and the leg that goes over does not carry it
@@ -1172,12 +1172,11 @@ func _cloak_stands(needs: PackedVector2Array, plumb: float) -> Vector3:
 	out = minf(out, CLOAK_OUT * S)
 	# Below the bend it hangs down from there, but over a boot that is kicked up behind. One that comes right under the bend carries all
 	# of the cloth with it, one at the hem only the hem and a little of the rest: a lever that short would throw the hem up.
-	if _strap_at.x <= 0.0:
-		for n in needs:
-			if n.x > CLOAK_BEND + 0.02:
-				mid = maxf(mid, n.y * lerpf(1.0, 0.9, (n.x - CLOAK_BEND) / (1.0 - CLOAK_BEND)))
-		mid = minf(mid, CLOAK_HEM * S)
-		out = maxf(out, mid)
+	for n in needs:
+		if n.x > CLOAK_BEND + 0.02:
+			mid = maxf(mid, n.y * lerpf(1.0, 0.95, (n.x - CLOAK_BEND) / (1.0 - CLOAK_BEND)))
+	mid = minf(mid, CLOAK_HEM * S)
+	out = maxf(out, mid)
 	var from := minf(mid, _strap_at.y) if _strap_at.x > 0.0 else mid
 	_cloak_plumb = from + plumb * (1.0 - CLOAK_BEND)
 	var hem := _cloak_plumb
