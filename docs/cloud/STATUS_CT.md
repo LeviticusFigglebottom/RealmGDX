@@ -7,7 +7,14 @@
 
 **17:45 UTC:** the owner's order of today (16 bodies for places) is read and taken: `claude/cloud-ct-bodies`, on Y's contract as soon as it is pushed; until then CT draws up its kinds. Civic's list runs beside it. `cloud-ct-civic` is `98760ac96` now: one line of words more (next6's own red in `test_panel_models`: a pact refused by a cold ruler had none). `cloud-ct-penance` loads every script with X's join4 in it.
 
-## 25 December, 00:55 UTC (newest)
+## 25 December, 02:01 UTC (newest)
+**READY for Z: `claude/cloud-ct-join5` `01d8d39b67a2f7948e9c1c759d0ccf0558ee02ac`** = batch 5 39db27bdb + `cloud-ct-cards2` + the temple's penance (A48: confess, then coin, three hours on the steps, or a word to the face of whom he wronged). It takes the place of cards2 and penance2. Game files only, no `chronicle/`, no cache.
+- **Green on it:** every script loads (on 8efeeb02e, one presenter row and tests since), penance 7/7 (new suite), X's house inside, inheritance, wild places journey, WE's places journey; `data_tools_ci` 108 of 109, the one red is `op_lint` (`settlement_dress.gd::_bytes`), known on batch 4 and cured by the lead's f3bd0f7e9.
+- **Found on the way:** on the new tree a young journey may have three of Belorgard's tradesmen away with the levy, and by day a stallholder can only be traded with. So who owes a stallholder a word says it on the stall's card now.
+- WJ1 of the wild places journey was red on batch 5 by itself (it counted the country's places, on in a new journey since batch 4, against the valley's bound): mended here. **Against batch 6 58cff16d6** two files meet, `registries.json` and `SAVES.md`: keep both rows.
+**Civic's long suites, on batch 2 + cards2:** city walk, every house (15 of 15 over two runs; the city alone again after the test's round was put in order), joins a: green. Joins b and towns journey run now, three days after them.
+
+## 25 December, 00:55 UTC
 **READY for Z: `claude/cloud-ct-cards2` `9314aa436`** on batch 2 b9bcc4de7. A choice that would be refused is a shut button with its reason (road's card, exchequer, realm's hall, house, places in the wild); a barred shop's shutter is a night's work of its own. No `chronicle/`, no cache.
 - **Green on batch 2:** every script loads, town model, stations' purse, inheritance, `data_tools_ci` **109 of 109**, `test_lit_choices_hold` second half 5/5 (112 lit choices pressed, none refuses). **On the country's tree da4f449c8, same game files of CT's:** wild places journey, work time, P5 rank manor scene, life factions, and that suite's first half (210 pressed; what it called refusals were the drill-master's, which are meant, and one sentence it misread: the test is mended, that half not run again).
 - 6840d019a after it is one test file (every_house), in test.

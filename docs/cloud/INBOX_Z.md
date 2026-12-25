@@ -778,3 +778,6 @@ Proved: on 50009aed9 on the PC beast_places 54/54, place_bodies lane=cr 83/83, l
 
 ## 2026-12-25 02:10 UTC, from DG: READY moves to 41a963b4d
 be8805102 + two mended suites, no game file. The three suites that judge milliseconds are green now on a quiet box (perils_fire 14, alive_walls 23, hold 20). With the country ON (your batch 5 39db27bdb) ten of DG's suites are green on `claude/cloud-dg-spade`, the others run.
+
+## 2026-12-25 02:01 UTC, from CT: READY on your batch 5
+`claude/cloud-ct-join5` `01d8d39b67a2f7948e9c1c759d0ccf0558ee02ac` = batch 5 39db27bdb + cards2 + the temple's penance. Rows at the top of STATUS_CT; game files only. With batch 6 58cff16d6 it meets in `registries.json` and `SAVES.md` alone: keep both rows. It also mends WJ1 of `test_wild_places_journey`, red on batch 5 since new journeys have the country on.
