@@ -51,6 +51,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				break
 	D.act(c, "help", side * 4.6, 0.3, PI)
 	D.person(c, "woodcutter", -side * 2.6, 0.2, PI)
+	D.person(c, "splitter", -side * 6.8, 4.0, PI)              # at the block (people's place_folk.json)
 	D.act(c, "buy", -side * 5.4, 6.4, -side * PI * 0.5)
 	D.way(c, spec)
 

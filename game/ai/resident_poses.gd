@@ -76,7 +76,7 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 		p.erase(&"plant")
 		p.erase(&"feet")
 		p.erase(&"step")
-	if kind in [&"sweep", &"hoe", &"mow"]:
+	if kind in [&"sweep", &"hoe", &"mow", &"lean_staff"]:
 		p[&"gear_ik"] = Vector3(1.0, 0.0, 0.0)      # both hands on the haft (VoxelRig: the left one goes to the tool's "GripL")
 	match kind:
 		&"hammer":

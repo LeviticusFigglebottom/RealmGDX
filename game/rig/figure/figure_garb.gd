@@ -308,6 +308,7 @@ static func _dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	out.erase("no_buckle")
 	if row.has("soot"):                            # who works in smoke has it in his face, and his apron is no clean linen
 		out.soot = true
+		out.black_arms = true
 		_colour(sp, &"over", "apron")
 	if row.has("sash"):
 		var s := _pick(row.sash, sd, 42)
@@ -436,6 +437,9 @@ func cloth() -> void:
 		if r != "over":
 			_weave(StringName(r), s.pats[r])
 	_bands(false)
+	if s.get("black_arms", false) and s.get("rolled", false):       # to the elbow (the hands are BodyMarks' soot, StandIns)
+		for side: int in [-1, 1]:
+			o.box(StringName("lower_arm" + ("_r" if side < 0 else "_l")), _ramp(&"soot_arm", ["#8a6a55", "#6b4f3e", "#4d382c", "#33251d"], VoxelPalette.Surface.SKIN), Vector3(side * b.half, (b.wrist + b.elbow) * 0.5, b.az), Vector3(3, (b.elbow - b.wrist) * 0.5 - 0.15, 3), 0.0, {mode = FigureOps.PAINT, only = b.m(&"skin")})
 	if has("patchwork"):
 		_patchwork()
 	if has("white_cuffs"):
