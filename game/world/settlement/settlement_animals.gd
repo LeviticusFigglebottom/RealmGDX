@@ -184,7 +184,8 @@ func _wake(h: Herd) -> void:
 	y.name = "Animals_%s" % String(h.rec["id"])
 	add_child(y)
 	y.setup(world, clock, null, {"world_seed": seed_val, "visuals": visuals, "settlement": String(h.rec["id"]), "flocks": h.flocks, "habits": _habits,
-		"keep_out": func(p: Vector2) -> bool: return SettlementAnimals.blocked(ctx, p, [], false), "trunks": _trunks_round(h.rec)})
+		"keep_out": func(p: Vector2) -> bool: return SettlementAnimals.blocked(ctx, p, [], false), "trunks": _trunks_round(h.rec),
+		"byre_free": func(p: Vector2) -> bool: return not SettlementAnimals.blocked(ctx, p), "houses": (ctx["walls"] as Array)})
 	h.yard = y
 
 

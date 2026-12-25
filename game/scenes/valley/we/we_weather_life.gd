@@ -48,6 +48,7 @@ var _why_lit: StringName = &""
 var _told := {}                      # "why:kind" -> day: once a day each
 var _calls: Array = []               # [{lines, who: Callable-free kind, left}]
 var _covers: Node3D = null
+var hamlet: HamletSky = null         # washing, shutters: the houses' own answer
 
 
 static func doc() -> Dictionary:
@@ -69,6 +70,9 @@ static func on(valley: Object) -> WeWeatherLife:
 
 func bind(p_director: AiDirector) -> void:
 	director = p_director
+	hamlet = HamletSky.new()
+	hamlet.name = "HamletSky"
+	director.add_child(hamlet)
 	read(true)
 
 
@@ -89,6 +93,7 @@ func tick(dt: float) -> void:
 	if _clock_leapt():
 		_leapt = LEAP_S
 		_t = READ_S                  # before the people are put where the new hour has them
+	hamlet.tick(dt)
 	if _t < READ_S:
 		return
 	var step := _t
@@ -130,11 +135,15 @@ func read(first := false) -> void:
 		y.sheltering = shelter != &""
 	var now := WeatherActs.shelter(v)
 	if director != null and director.settlements != null and is_instance_valid(director.settlements):
-		director.settlements.sky(now, m, first or _leapt > 0.0)      # the people of the other settlements go by the same sky
+		director.settlements.sky(crowd_asks(now), m, first or _leapt > 0.0)      # the people of the other settlements go by the same sky
 	if now == shelter and not first:
 		return
 	var was := shelter
 	shelter = now
+	hamlet.turn(now, first or _leapt > 0.0)
+	if _leapt > 0.0:
+		for y2: YardAnimals in (director._yards() if director != null else []):
+			y2.settle_under()
 	if director != null and director.table != null:
 		director.table.sky_turned([] if now == &"" else ["weather_" + String(now)], int(m), first or _leapt > 0.0)
 	if first or director == null:
@@ -149,8 +158,14 @@ func read(first := false) -> void:
 		_calls.append({"lines": doc().get("passed", []), "who": "any", "left": CALL_FOR_S * 2.0})
 	elif was != &"hard":
 		_calls.append({"lines": (doc().get("calls", {}) as Dictionary).get(String(now), []), "who": "mother", "left": CALL_FOR_S})
+		_calls.append({"lines": (doc().get("hamlet_sky", {}) as Dictionary).get("washing", []), "who": "any", "left": CALL_FOR_S})
 		if now == &"hard":
 			_calls.append({"lines": doc().get("goods", []), "who": "keeper", "left": CALL_FOR_S})
+
+
+## What the sky asks of the settlements' people: rain besides keeps everybody from the well.
+func crowd_asks(now := shelter) -> StringName:
+	return &"pour" if now == &"wet" and WeatherActs.rain01(_valley()) > 0.0 else now
 
 
 ## The share of their sight people keep when they look at the player now. `by_light`: what they look at is lit.

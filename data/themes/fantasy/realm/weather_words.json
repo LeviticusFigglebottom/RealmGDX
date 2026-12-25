@@ -52,6 +52,7 @@
     "wet": ["Children! In, it's wet!", "In with you, it's raining!", "Come in out of the wet!"],
     "hard": ["Children! Inside, now!", "In, in! Bar the shutters!", "Leave that! Come inside!"]
   },
+  "hamlet_sky": {"washing": ["The washing! Get it in!", "The sheets, quick, before they're soaked.", "Mind the line! It's coming down wet."]},
   "goods": ["Get the cover on!", "Tie it down, quick!", "Mind the cloth!"],
   "passed": ["It's blown over.", "Out you go, it's done.", "There. That's the worst."],
   "ask": "What will the weather do?",
