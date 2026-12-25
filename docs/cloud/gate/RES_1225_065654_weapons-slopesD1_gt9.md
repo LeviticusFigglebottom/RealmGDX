@@ -1,6 +1,6 @@
-# Result 1225_065654_weapons-slopesD1_gt9 (part, 1 to come, by GT9)
+# Result 1225_065654_weapons-slopesD1_gt9 (complete, by GT9)
 - branch: claude/prod-living-waters @ 478c3a72; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **1 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT9, 06:59 UTC: test_old_jetty, test_out_of_the_water.** What is not named here is free.
 
@@ -9,6 +9,7 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_old_jetty [--fixed-fps 60] | 478c3a72 | **FAIL** rc=1 | 339 | 4.1 | 0 |
+| test_out_of_the_water | 478c3a72 | pass | 1400 | 4.0 | 0 |
 
 **test_old_jetty [--fixed-fps 60]** @ 478c3a72 (rc=1, 339 s)
 ```
