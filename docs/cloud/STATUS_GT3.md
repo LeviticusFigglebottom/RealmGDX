@@ -604,3 +604,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 02:38 UTC: GT3 takes of 1225_023705_weapons (7534330b): test_near_miss. Results in RES_1225_023705_weapons_gt3.md.
 - 2026-12-25 02:43 UTC: GT3 takes of 1225_023946_look (d69b0b8f): test_home_land test_kept_ground test_kept_ground_newer test_valley_ground test_region_far test_every_script_loads test_homestead test_house_inside test_works. Results in RES_1225_023946_look_gt3.md.
 - 2026-12-25 02:51 UTC: heartbeat (running: 1225_002850_motion-water_gt3 test_out_of_the_water, 1225_023946_look_gt3 test_home_land, 1225_023946_look_gt3 test_kept_ground_newer; 8 waiting)
+- 2026-12-25 02:52 UTC: GT3 takes of 1225_023442_perf-life2 (ffdf4763): test_town_towns_journey test_town_home_country test_fix_companions test_road_life_journey test_we_open_sky_journey test_n_waking_unit. Results in RES_1225_023442_perf-life2_gt3.md.
