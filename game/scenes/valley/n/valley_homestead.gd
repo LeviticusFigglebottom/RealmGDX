@@ -677,6 +677,8 @@ func stage_mesh(slot: int) -> ArrayMesh:
 		(pf["pal"] as VoxelPalette).apply_to(cut)
 		cut.set_data(v.get_data())
 		cut.fill_box(Vector3i(0, cy + 1, 0), sz - Vector3i.ONE, 0)
+	if cut.has_method(&"mark_cover"):
+		cut.call(&"mark_cover")                           # no snow under what is built over it
 	# build_mesh counts its offset in voxels; given metres, the drawn house stood 3 m beside its own walls (V118)
 	var m: Variant = cut.build_mesh(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, (hv.get("off", Vector3.ZERO) as Vector3) / S)
 	return m as ArrayMesh if m is ArrayMesh else null

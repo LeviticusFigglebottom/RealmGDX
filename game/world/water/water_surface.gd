@@ -19,6 +19,7 @@ const RUN := 4
 const G := 12                          # the ring of neighbour cells `tops` carries: the bank's distance and the shore's slope
 const RIM_UP := 1.35                   # the shore's skin ends by this far over the water
 const WALL_UP := 1.3                   # ground this far over the water beside it is a cliff: no skin on it
+const DROP := 1.0                       # dry ground this far under the water beside it is the edge of a fall: no skin runs out there
 const STEEP_UP := 3.7                  # ... but a bank the caller calls steep is skinned up to this far over the water
 const NEAR := 8.0                      # cells from the waterline that are looked at for the skin
 const NONE := -1.0e6
@@ -108,6 +109,8 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 			var up := steep.is_valid() and bool(steep.call((float(li) + 0.5) * 0.5 + f.x0, (float(lj) + 0.5) * 0.5 + f.z0))
 			var wall := y - lv > (STEEP_UP if up else WALL_UP) or (y > lv - 0.4 and f.cell_m(li * 2, lj * 2) >> 2 in BUILT)
 			if not wall and bare.is_valid() and bool(bare.call((float(li) + 0.5) * 0.5 + f.x0, (float(lj) + 0.5) * 0.5 + f.z0)):
+				wall = true
+			if wet_d[k] > 0.0 and y < lv - DROP:      # no shore but the edge of a fall: turf hung out over the cliff there
 				wall = true
 			for q in 4:
 				var c := (j + (q >> 1)) * cw + i + (q & 1)
@@ -305,7 +308,7 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 		if m == 0:                             # inside the bank: so far under it
 			dep = minf(under * 0.25, 0.0)
 		var kc := (cj + G) * cw + ci + G
-		if sy[kc] > -999.0:
+		if sy[kc] > -999.0 and cover[kc] >= 0.02:      # (where the skin is not drawn, by a cliff, the bed lay dry before the hero)
 			dep = minf(dep, w - sy[kc] - 0.03)
 		var x := float(li0 + ci) * 0.5 + f.x0
 		var z := float(lj0 + cj) * 0.5 + f.z0

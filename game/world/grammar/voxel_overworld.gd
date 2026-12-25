@@ -2697,6 +2697,8 @@ func _build_water() -> void:
 	var wm := water_material(field.water_level)
 	if home_look() != null:
 		wm = home_look().water_material(wm)
+	wm.set_shader_parameter(&"home_woods", true)
+	wm.set_shader_parameter(&"stony", Vector3(ValleyLandscapeBuilder.WATERFALL_CENTER.x + 2.0, -160.0, 26.0))      # the plunge pool
 	var mi := MeshInstance3D.new()
 	mi.name = "VoxelWater"
 	mi.mesh = batch.commit(wm, wm)
@@ -2925,7 +2927,7 @@ static func water_material(level: float) -> ShaderMaterial:
 	wm.set_shader_parameter(&"pool_y", level)
 	wm.set_shader_parameter(&"fall_top_y", UPPER_WATER_Y)
 	M.ensure_tables()
-	for sh: Array in [[&"shore_sand", F.Mat.SAND], [&"shore_stone", F.Mat.GRAVEL], [&"shore_mud", F.Mat.SILT], [&"shore_turf", F.Mat.MEADOW]]:
+	for sh: Array in [[&"shore_sand", F.Mat.SAND], [&"shore_stone", F.Mat.GRAVEL], [&"shore_mud", F.Mat.SILT], [&"shore_turf", F.Mat.MEADOW], [&"shore_wood", F.Mat.FOREST]]:
 		wm.set_shader_parameter(sh[0], M._top[int(sh[1]) * 4 + 1].linear_to_srgb())
 	return wm
 
@@ -3199,6 +3201,8 @@ func _water_top(li: int, lj: int) -> float:
 	if z < FALLS_FOOT_Z and absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0:
 		var re := field.river_edge_at(x, z)
 		if z < FALLS_TOP_Z:
+			if z > FALLS_TOP_Z - 2.2 and (x < FALLS_X0 - 0.5 or x > FALLS_X1 + 0.5):
+				return -1000.0      # the lip beside the falls is rock: the river's last strip hung down the cliff there in blue rags
 			return UPPER_WATER_Y if (re < 3.0 and ground_lo < UPPER_WATER_Y - 0.1) else -1000.0
 		var tier := ValleyLandscapeBuilder.falls_bed(z, x) + LEDGE_WATER
 		if re < 0.6 and float(hi) * 0.25 < tier - 0.05:
@@ -3227,12 +3231,21 @@ func _by_watering(p: Vector2, r: float) -> bool:
 
 ## How trodden the bank is at (x, z), 0..1: bare damp earth on the watering place and the path to it, no turf (WaterSurface.mesh `worn`).
 func _trodden(x: float, z: float) -> float:
+	var spit := SitePlan.FALLS_SPIT.distance_to(Vector2(x, z))
+	if spit < 8.0:                       # the turf thins out toward the bare stone before the falls: it ended there in a row of teeth
+		return 1.0 - smoothstep(5.2, 7.6, spit + (ValleyLandscapeBuilder._vnoise(x * 0.9, z * 0.9, 6197) - 0.5) * 1.6)
 	if x < -86.0 or x > -72.0 or z < 0.0 or z > 15.0:
 		return 0.0
 	var out := 0.0
 	for wp: Array in _watering:
 		out = maxf(out, 1.0 - smoothstep(float(wp[1]) + 0.1, float(wp[1]) + 0.9, (wp[0] as Vector2).distance_to(Vector2(x, z))))
 	return out
+
+
+## Where the shore's skin does not lie: along what is built, and round the plunge pool, whose own bank is stone (F._pool_bank): in soft green
+## patches it hung over the steps there, torn at its edge.
+func _shore_bare(x: float, z: float) -> bool:
+	return _mill_channel(x, z) or (field.land_rev >= F.SPRAY_REV and F._pool_shore(x, z + 5.0 * (ValleyLandscapeBuilder._vnoise(x * 0.35, z * 0.35, 6203) - 0.5)))
 
 
 ## The millrace is cut and walled, the spit before the falls is stone: no beach grows there (WaterSurface.mesh `bare`). On the spit the
@@ -3300,4 +3313,4 @@ func _water_task(t: int, out: Array) -> void:
 	var skip := func(zc: float, w: float) -> bool:      # the falls' ledges: the curved sheet is drawn over them (_falls_task)
 		return (w > wl + 0.01 and w < UPPER_WATER_Y - 0.01) or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01)
 	var winter := is_instance_valid(_home_look) and bool(_home_look.wear.get("winter", false))
-	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _mill_channel, _mill_bank, _trodden, _ice_at if winter else Callable())
+	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _shore_bare, _mill_bank, _trodden, _ice_at if winter else Callable())
