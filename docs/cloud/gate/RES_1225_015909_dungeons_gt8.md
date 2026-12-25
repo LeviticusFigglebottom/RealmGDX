@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 5 to come, 04:02 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 3 to come, 04:06 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -16,7 +16,9 @@
 | test_db_loot_rules | PASS | 0 | 34 | 0 | 0 |
 | test_db_site_after | **FAIL** | 1 | 53 | 0 | 0 |
 | test_lord_halls | **FAIL** | 1 | 679 | 0 | 0 |
+| test_room_blueprints | PASS | 0 | 370 | 0 | 0 |
 | test_site_content | PASS | 0 | 521 | 0 | 0 |
+| test_site_dungeon_plan | PASS | 0 | 1422 | 0 | 0 |
 | test_site_presets | **FAIL** | 1 | 344 | 0 | 0 |
 | test_wide_bodies | **FAIL** | 1 | 714 | 0 | 0 |
 
@@ -130,10 +132,20 @@ HALL vault_library 5: 0 of 28664 floor low, least 70 of 68 at (211, 94, 511) (hm
 SUMMARY: 4 passed, 1 failed
 ```
 
+**test_room_blueprints** (rc=0, 370 s)
+```
+=== ROOM BLUEPRINTS: 211 passed, 0 failed (322973 ms) ===
+```
+
 **test_site_content** (rc=0, 521 s)
 ```
 SUMMARY test_site_content: 3 passed, 0 failed
 29 rows
+```
+
+**test_site_dungeon_plan** (rc=0, 1422 s)
+```
+SUMMARY: 144/144 PASS, 0 FAIL
 ```
 
 **test_site_presets** (rc=1, 344 s)
@@ -178,4 +190,6 @@ All five build parts are in: a fourth kind has it too, lair seed 16838 tier 3 le
 **test_lord_halls LH1:** of 52 halls one has something lower than its lord needs, blight 2. It fits the headroom found in the build.
 
 **test_db_site_after A1 is still the old gap:** kinds.geode.cleared -> resettled: who `prospectors` has no text (RES_1224_201330). **test_site_presets P2b tower_downward** is the known one, 40 of 48. **test_site_content is green for the first time** (SC1, SC2).
+
+**test_wide_bodies WB4: the ice cavern is mended, one boss is stuck in another place now:** smugglers_cove seed 1 level 1, room L1R00, 1.13 m wide, put at (253, 24, 402), ends at (273, 24, 392); 443 of 444 get free.
 
