@@ -1,5 +1,7 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2026-12-25 11:15 UTC: new SK session started.** Nothing was pushed by SK since 09:15 UTC. First: MK3 (and the row MD3) on `cloud-z-batch9` 87964393d, for Z before 16:00 UTC. Then for batch 10, on `claude/cloud-sk-magic-ten`: what a spell leaves in the open country (scorched grass, frozen ford, lit beacon), and who speaks of it.
+
 **2026-12-23 00:10 UTC: new session started** (carries on from the magic Handoff; INBOX 19:10 ET: magic onto `claude/cloud-z-nextfix` as `claude/cloud-sk-magic-next`).
 
 **2026-12-23 06:00 UTC: new session started** (carries on from session 3; merging `claude/one` into `cloud-sk-magic-next`, building the toolchain).
