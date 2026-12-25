@@ -635,3 +635,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 05:54 UTC: heartbeat (running: 1225_044526_weapons-slopesP2_gt3 test_old_jetty, 1225_052629_motion-ride_gt3 test_valley_mounts.fixed_fps_60; 4 waiting)
 - 2026-12-25 05:58 UTC: GT3 takes of 1225_055737_weapons (48b3101b): test_cloak_falls test_cover test_every_script_loads. Results in RES_1225_055737_weapons_gt3.md.
 - 2026-12-25 06:11 UTC: GT3 takes of 1225_060607_worldgen (5bf53f90): test_country_kept. Results in RES_1225_060607_worldgen_gt3.md.
+- 2026-12-25 06:12 UTC: GT3 takes of 1225_060804_z-b9-stand (8f74893d): test_place_bodies_stand. Results in RES_1225_060804_z-b9-stand_gt3.md.
