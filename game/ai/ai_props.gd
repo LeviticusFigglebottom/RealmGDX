@@ -107,6 +107,22 @@ const FIT := {
 }
 
 
+## A staff somebody leans on, standing: it slides through his fist until its foot is on the ground (`ground_y`), whatever his
+## height and however he holds it. `walks`: the swung staff is gripped where it was made to be. After the pose is set.
+static func foot_down(staff: Node3D, ground_y: float, walks: bool) -> void:
+	var mi := staff.get_node_or_null(^"Mesh") as MeshInstance3D if staff != null else null
+	if mi == null:
+		return
+	if not staff.has_meta(&"foot_y"):
+		staff.set_meta(&"foot_y", (mi.transform * mi.mesh.get_aabb()).position.y)
+		staff.set_meta(&"grip_y", mi.position.y)
+	var up := staff.global_basis.y
+	var slide := 0.0
+	if not walks and up.y > 0.7:
+		slide = clampf((staff.global_position.y + up.y * float(staff.get_meta(&"foot_y")) - ground_y) / up.y, -0.3, 0.6)
+	mi.position.y = float(staff.get_meta(&"grip_y")) - slide
+
+
 ## A tankard that stands on a table instead of hanging in a fist (TableThings): the middle of its foot at `at`, its handle
 ## turned by `yaw`: from handle to body is +z then. (In the model the mouth is at +z, the foot three voxels under the fist
 ## and the middle of the body five beyond it.)

@@ -331,7 +331,9 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 	w["owed"] = 0.0
 	if w["look"] != null:
 		pose = NpcAssembler.apply_posture(pose, w["look"], sits, 7.0)
-	ResidentPoses.apply(pose, kind, float(w["t"]), rig.leg_drop_m)
+	if sits and (w["person"] as Dictionary).get("calling", "") == "bather":
+		kind = &"soak"
+	ResidentPoses.apply(pose, kind, 0.0 if kind == &"staff" and not walks else float(w["t"]), rig.leg_drop_m)      # (who stands does not swing it)
 	if assembly != null and assembly.seats.has(id):
 		assembly.pose(id, pose, w["look"], rig)
 	elif d < LOOK_M and not walks:                                 # whoever comes up is looked at, as far as a neck turns
@@ -340,6 +342,8 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 			w["head"] = lerpf(float(w.get("head", 0.0)), clampf(rad_to_deg(to), -TURN_DEG, TURN_DEG), minf(1.0, dt * 4.0))
 			pose[&"head"] = Vector3((pose.get(&"head", Vector3.ZERO) as Vector3).x, deg_to_rad(float(w["head"])), 0.0)
 	rig.set_pose(pose)
+	if w["held"] == &"staff":
+		AiProps.foot_down(rig.held(&"weapon_r"), rig.global_position.y, walks)
 
 
 func _build(id: String, w: Dictionary) -> void:

@@ -343,6 +343,11 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_arms(p, {r = {fist = _bd(Vector3(-3.4, 3.9, 3.0)), fwd = Vector3(-0.05, -0.35, 0.94), up = Vector3(0.0, -0.8, -0.5), pole = Vector3(-0.6, -1.0, 0.2)}})
 			_plus(p, &"torso", Vector3(4.0, 0.0, 2.0))
 			_plus(p, &"head", Vector3(-3.0, 0.0, -1.5))
+		&"soak":
+			# Sitting in a warm pool: the arms down beside him, the hands under the water, moved a little by it.
+			var drift := 0.25 * sin(t * 0.7)
+			_arms(p, {r = {fist = _bd(Vector3(-6.0 - drift, -9.2, 1.6)), fwd = Vector3(0.0, -0.5, 0.86), up = Vector3(0.0, 0.86, 0.5), pole = Vector3(-0.8, -0.8, -0.3)},
+					l = {fist = _bd(Vector3(6.0 + drift, -9.2, 1.6)), fwd = Vector3(0.0, -0.5, 0.86), up = Vector3(0.0, 0.86, 0.5), pole = Vector3(0.8, -0.8, -0.3)}})
 		&"run_play":
 			_plus(p, &"upper_arm_r", Vector3(0.0, 0.0, -18.0))
 			_plus(p, &"upper_arm_l", Vector3(0.0, 0.0, 18.0))
@@ -354,7 +359,7 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 static func is_known(kind: StringName) -> bool:
 	return kind in [&"hammer", &"anvil", &"quench", &"stoke", &"sweep", &"sit_drink", &"sit_talk", &"stand_drink", &"sit_give", &"carry",
 		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"guard_talk", &"patrol", &"lantern", &"talk",
-		&"tally", &"shoulder", &"sack", &"staff", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &""]
+		&"tally", &"shoulder", &"sack", &"staff", &"soak", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &""]
 
 
 # ------------------------------------------------------------------ the sick (cloud WE, docs/cloud/we/sickness.md)
