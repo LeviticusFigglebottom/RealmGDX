@@ -1,7 +1,8 @@
 extends SceneTree
 ## Probe (not a test): the places of the near country, planned without building the valley. For each: size, tier, land, trade; every
 ## business with its keeper, hours and house; every workplace nobody keeps; each good's price at its stalls; and what a load carried
-## from one place to another leaves, unit by unit as the stalls count it.
+## from one place to another leaves, unit by unit as the stalls count it (without the glut a sale leaves).
+## Begun at the world's first town, not at the home New Journey picks: its places are not those test_town_near_places walks for a seed.
 ##   godot --headless --path game --script res://tests/townlife/probe_near_places.gd -- seeds=1,2,3 [preset=old_empire] [short=1]
 
 func _initialize() -> void:

@@ -111,7 +111,8 @@ func valley_town(lv: Node) -> Dictionary:
 		var pos := (at as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))
 		places.append({"kind": String(p["kind"]), "pos": pos, "building_id": "valley:" + String(p.get("landmark", ""))})
 	var s: Object = lv.get(&"session")
-	var name := String(s.call(&"settlement_name")) if s != null and s.has_method(&"settlement_name") else ""
+	# In the open country the walked place is another town and this one stays home by its own name (`settlement_name()` is where he stands).
+	var name := String(s.call(&"settlement_name", AwayTown.sid_of(lv) if AwayTown.is_away(lv) else AwayTown.home_of(lv))) if s != null and s.has_method(&"settlement_name") else ""
 	# Cloud Y: down the road (region off) the same doors are another town's, with its own keepers, shelves and friends.
 	var away := AwayTown.sid_of(lv) & 0xFFFFFF if AwayTown.is_away(lv) else 0
 	return {"sid": VALLEY_SID if away == 0 else "%s_%d" % [VALLEY_SID, away], "entity": 1 + away, "name": name, "tier": String(vd.get("tier", "village")), "wealth": int(vd.get("wealth", 1)),
