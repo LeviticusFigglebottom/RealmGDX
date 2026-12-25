@@ -179,6 +179,7 @@ func _run() -> void:
 	# RJ8: buy the valley's map from a trader.
 	var coin0 := int(v.session.surfaces.coin_of(slot))  # theme-lint: ok (ValleySurfaces API name)
 	var cells0 := mk.revealed_cells(slot)
+	var dark0 := _dark_road(v, mk, slot)          # before he buys some road lies dark on his map: the same count is the planted fault
 	var trader := "marta_quillfeather"
 	await _walk_to_person(v, trader)
 	await LJ.press(self, v, &"interact")
@@ -197,7 +198,7 @@ func _run() -> void:
 	var known_all := true
 	for id: String in all_roads:
 		known_all = known_all and mk.knows_road(slot, id)
-	_gate("RJ8", talk.is_open() and trader != "" and talk.talking_key == trader and offered and coin1 == coin0 - price and known_all and mk.revealed_cells(slot) > cells0 + 20
+	_gate("RJ8", talk.is_open() and trader != "" and talk.talking_key == trader and offered and coin1 == coin0 - price and known_all and dark0 > 0 and _dark_road(v, mk, slot) == 0 and mk.revealed_cells(slot) > cells0
 		and again and coin2 == coin1, "a trader sells the valley's map: paid once, every road and its band revealed",
 		"%s %s coin %d -> %d -> %d cells %d -> %d" % [talk.talking_key, str(menu_ids), coin0, coin1, coin2, cells0, mk.revealed_cells(slot)])
 	_talk_button(talk, "farewell")
@@ -235,3 +236,18 @@ func _run() -> void:
 	var out := vr2.resolve(v, forged, vr2.subject_by_id(v, "place:nowhere"))
 	_gate("RJ11", out == "false", "planted fault: a rumour about a place that does not exist resolves false", out)
 	await LJ.finish(self, j)
+
+
+## Points of the valley's drawn roads, ten metres apart, that lie dark on his map. (Counting the cells a map opens says as much of where he
+## has walked before as of the map: it was red once the first rumour led him along one of these roads.)
+func _dark_road(v: LivingValley, mk: MapKnowledge, slot: int) -> int:
+	var n := 0
+	var rds := ValleyRumours.roads(v)
+	for id: String in rds:
+		var pts: PackedVector2Array = rds[id]["pts"]
+		for i in range(1, pts.size()):
+			var steps := maxi(1, ceili(pts[i - 1].distance_to(pts[i]) / 10.0))
+			for k in steps:
+				var q := pts[i - 1].lerp(pts[i], float(k) / float(steps))
+				n += int(not mk.is_revealed(slot, q.x, q.y))
+	return n

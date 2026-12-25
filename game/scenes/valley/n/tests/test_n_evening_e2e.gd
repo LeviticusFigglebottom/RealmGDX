@@ -3,7 +3,8 @@ extends SceneTree
 ## each inn (code: the road is other suites'), and from then on E, the card's buttons, F5 and F9 are his. The clock is moved to each hour.
 ##   EV1 TABLE    at 18, 20 and 22 in every place with an inn: E at its door, the row, the table's card: at least three things to do at each hour,
 ##                and people of the place there at 20 and 22. Printed as a table
-##   EV2 BENCH    whoever is in the inn has a place in its room, inside its walls, no two in one; E beside one opens his talk
+##   EV2 BENCH    whoever is in the inn has a place in its room, inside its walls, no two in one; E beside one opens his talk; he himself sits on
+##                the seat left for him while the table's card is open, in nobody's lap, and walks off it
 ##   EV3 TOLD     how the day went: every telling has a teller who sits there, and the number in the fields is the true one
 ##   EV4 ROAD     news of the road names a place that is there, puts it on his map, and nothing told is false
 ##   EV5 DICE     a round of One and Out by its buttons: his purse has moved by what the card said
@@ -220,6 +221,7 @@ func _table(recs: Array) -> void:
 			if CityDay.has_day(rec):
 				print("NOTE   %s" % String(tl.last_card.get("body", "")).replace("\n", " / "))
 			if h == 20.0:
+				await _sat(rec, squeezed)
 				await leave()
 				await _bench(rec, bz, squeezed)
 			else:
@@ -237,6 +239,7 @@ func _table(recs: Array) -> void:
 			print("NOTE   %s" % String(tl.last_card.get("body", "")).replace("\n", " / "))
 			if ids2.size() < 3 or who2.size() < 3 or who2.any(func(s2: Dictionary) -> bool: return TownEvening.sitters(town(rec)).any(func(s1: Dictionary) -> bool: return s1["key"] == s2["key"])):
 				poor.append("%s, %s: %d there, %s" % [rec["name"], bz2["name"], who2.size(), str(ids2)])
+			await _sat(rec, squeezed)
 			await leave()
 			await _bench(rec, bz2, squeezed)
 		var tw := town(rec)
@@ -252,6 +255,28 @@ func _table(recs: Array) -> void:
 	_ok("EV1", poor.is_empty() and not recs.is_empty(), "in %d places there is something to do at 18, 20 and 22, and somebody to do it with" % recs.size(), "; ".join(poor))
 	_ok("EV2", squeezed.is_empty(), "whoever is in the inn has a place in its room, and E beside one opens his talk", "; ".join(squeezed))
 	_ok("EV3", told_wrong.is_empty(), "what is told of the day is so, and somebody at the table tells it", "; ".join(told_wrong))
+
+
+## With the table's card open he sits on the seat that is left for him, and in nobody's lap. (That he gets up again: _bench walks him off.)
+func _sat(rec: Dictionary, bad: PackedStringArray) -> void:
+	var seats: Array = ev.room.get("seats", [])
+	if seats.is_empty():
+		print("NOTE %s: no bench, he stands" % rec["name"])
+		return
+	var pc: RigActor = v.player_actor
+	for _i in 420:
+		if pc.bench != null and pc.bench.phase == BenchSeat.SITS:
+			break
+		await physics_frame
+	var s: Dictionary = seats[seats.size() - 1]
+	var off := Vector2(pc.global_position.x - (s["at"] as Vector3).x, pc.global_position.z - (s["at"] as Vector3).z).length()
+	var up := pc.global_position.y - float(ev.room["floor"])
+	print("NOTE %s: he sits %s, %.2f m from his seat (%.2f high), %.2f over the floor" % [rec["name"], pc.on_seat(), off, float(s["h"]), up])
+	if not pc.on_seat() or off > 0.15 or absf(angle_difference(pc.rotation.y, float(s["yaw"]))) > 0.2:
+		bad.append("%s: he does not sit on his seat (%s, %.2f m off)" % [rec["name"], pc.on_seat(), off])
+	for key: String in ev.seated:
+		if (ev.seated[key]["pos"] as Vector3).distance_to(pc.global_position) < 0.5:
+			bad.append("%s: he sits in %s's lap" % [rec["name"], ev.seated[key]["name"]])
 
 
 func _bench(rec: Dictionary, bz: Dictionary, bad: PackedStringArray) -> void:
