@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-war_gt9 (part, 8 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (part, 10 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **12 pass, 12 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 24
+- **12 pass, 12 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 24
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
@@ -17,6 +17,8 @@
 **test_envoys, 15 of 16, not the switch's:** the same row is red with REALM_REGION=0: "the card says who asks what, both hosts, and until when". The card holds a ruler, 597 men, "5 days from now"; test_envoys.gd:132 wants the ruler's name, the men as the history counts them and "days from now", so one of the first two differs from the card.
 
 The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: not the switch's.
+
+**test_siege_host, 14 of 21: THE SWITCH'S.** On the same sha 4d04747b it is green with REALM_REGION=0 and red with the country on. The first red row brings the others: **the ride does not take the player to the besieged town.** Asked for settlement ...783818 he stands at ...783835, another place. So his storm is not at the town's walls: no climb, the town is not taken, no ruins and no burnt houses after. The other siege suite, test_siege_town, is green with the country on.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
