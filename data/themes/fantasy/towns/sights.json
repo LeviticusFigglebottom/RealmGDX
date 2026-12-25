@@ -7,6 +7,22 @@
   "too_poor": "You have not got that much.",
   "day_one": "a day by cart",
   "days": "{n} days by cart",
+  "some": "some {n}",
+  "some_hundred": "a hundred",
+  "some_hundreds": "some {n} hundred",
+  "tens": [
+   "",
+   "ten",
+   "twenty",
+   "thirty",
+   "forty",
+   "fifty",
+   "sixty",
+   "seventy",
+   "eighty",
+   "ninety",
+   "a hundred"
+  ],
   "winds": [
    "north",
    "north-east",
@@ -54,7 +70,7 @@
      "title": "The Watch Fire",
      "body": [
       "It is lit before the sun is down and it does not go out.",
-      "The wild has come down on {town} {raids} times that anybody has written down.",
+      "The wild has come down on {town} {raids} times, by the watch's book.",
       "They stop where the light stops."
      ],
      "fire": true,
@@ -79,7 +95,7 @@
       "Before that {lost_2}, and {lost_3}.",
       "On {lost_4}'s nothing can be read any more but the name.",
       "There are {lost_n} names in the book, and room on the boards for more.",
-      "One is older and larger than the others. It says: {dead_realm}."
+      "Behind them stands one for {dead_realm}, all of it. Somebody thought that they should have one too."
      ],
      "half": 1.4
     }
@@ -104,7 +120,15 @@
       "\"One log each. Whoever sleeps here tonight lays one, lord or beggar. That's the only tax we have that nobody grumbles at.\"",
       "\"{lost_1} laid one every night. The one night it was raining, that was the night.\""
      ],
-     "custom": true
+     "custom": true,
+     "again": {
+      "log": [
+       "\"Yours held till morning,\" she says. \"I put it at the bottom, where it counts.\""
+      ],
+      "name": [
+       "\"They said the name again last night, after you had gone,\" she says. \"Twice. We had nearly stopped.\""
+      ]
+     }
     }
    ],
    "custom": {
@@ -226,7 +250,12 @@
      "hours": [
       6,
       21
-     ]
+     ],
+     "again": {
+      "undo": [
+       "\"Home,\" he says, and looks you over as if he were counting. \"One more that I don't have to go and tell somebody about.\""
+      ]
+     }
     }
    ],
    "custom": {
@@ -328,7 +357,14 @@
       "Twelve beams, drying. Somebody has chalked on the ends whose house they will be.",
       "One end has no name on it yet."
      ],
-     "half": 1.3
+     "half": 1.3,
+     "at_once": true,
+     "again": {
+      "": [
+       "Twelve beams, drying, with names chalked on the ends.",
+       "The one without a name has a notch cut in it now. It is your notch. Nobody has said anything about it."
+      ]
+     }
     }
    ],
    "people": [
@@ -356,7 +392,15 @@
       6,
       20
      ],
-     "holds": "hammer"
+     "holds": "hammer",
+     "again": {
+      "deep": [
+       "\"They have all been to look at it,\" she says. \"They say they were only passing.\""
+      ],
+      "small": [
+       "\"She came and put her hand over the two of them,\" the carpenter says. \"Then she went in and baked. There's been no smell like it since spring.\""
+      ]
+     }
     }
    ],
    "custom": {
@@ -521,7 +565,12 @@
      "hours": [
       7,
       20
-     ]
+     ],
+     "again": {
+      "": [
+       "\"Back for more? It's another sack, and I've told nobody, not even the mayor. The mayor least of all.\""
+      ]
+     }
     },
     {
      "id": "carter",
@@ -661,14 +710,34 @@
      "hours": [
       6,
       21
-     ]
+     ],
+     "again": {
+      "rope": [
+       "\"There you are. It's been said in the Flagon that you're one of {ruler}'s now. You took hold of a rope, that's all, I told them. They said that's how it starts.\""
+      ],
+      "stump": [
+       "\"I went out in the night and wiped the worst of it off,\" she says, and does not look at the mud. \"You didn't ask me anything.\""
+      ],
+      "no": [
+       "\"Cold hands?\" she asks. She has remembered you exactly."
+      ]
+     }
     }
    ],
    "custom": {
     "rhythm": "daily",
     "counts": 3,
     "done_body": [
-     "The colours are up. You helped, or you didn't, and people saw which."
+     "The colours are up."
+    ],
+    "done_body_rope": [
+     "The colours are up. You helped, and people saw it."
+    ],
+    "done_body_no": [
+     "The colours are up. You watched, and people saw that too."
+    ],
+    "done_body_stump": [
+     "The colours are up. She does not look at the third pole while you are there."
     ],
     "choices": [
      {
@@ -787,16 +856,21 @@
       7,
       19
      ],
-     "holds": "ledger"
+     "holds": "ledger",
+     "again": {
+      "": [
+       "\"You have had your answer? Then you have had what there is. You may ask again. People do. It gives them something to come into town for.\""
+      ]
+     }
     }
    ],
    "custom": {
     "rhythm": "daily",
     "counts": 2,
-    "reply_days": 3,
+    "reply_days": 2,
     "reply_title": "{realm} has answered your petition",
     "done_body": [
-     "Your sheet is in the box with the others. In three days there will be an answer. There always is."
+     "Your sheet has gone up to be read. The answer will be here two days after it was written. It always is."
     ],
     "replies": {
      "bread": [
@@ -819,7 +893,7 @@
       "after": [
        "You write it out fair. The clerk sands it, folds it, seals it, numbers it. The number has five figures."
       ],
-      "journal": "I put a petition about bread into the box at {town}. The answer is to come in three days."
+      "journal": "I put a petition about bread into the box at {town}. The answer is to come in two days."
      },
      {
       "id": "road",
@@ -830,7 +904,7 @@
       "after": [
        "You write it out fair. \"Roads,\" says the clerk, and reaches without looking for the fullest shelf."
       ],
-      "journal": "I put a petition about the roads into the box at {town}. The answer is to come in three days."
+      "journal": "I put a petition about the roads into the box at {town}. The answer is to come in two days."
      },
      {
       "id": "tax",
@@ -840,7 +914,7 @@
       "after": [
        "The clerk reads it, and then reads your face, and then writes something on a sheet of her own."
       ],
-      "journal": "I put a petition about the taxes into the box at {town}. The answer is to come in three days."
+      "journal": "I put a petition about the taxes into the box at {town}. The answer is to come in two days."
      }
     ]
    }

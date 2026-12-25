@@ -109,6 +109,18 @@ static func history(ch: Object, sid: int) -> Dictionary:
 	return {"lost": lost.slice(0, 6), "lost_n": lost.size(), "raids": raids}
 
 
+## A count as people remember it: "seven", "some thirty", "some four hundred".
+static func about(n: int) -> String:
+	if n < TownWorld.NUMBERS.size() - 1:
+		return number(n)
+	var tens: Array = (doc().get("words", {}) as Dictionary).get("tens", [])
+	var k := roundi(n / 10.0)
+	if n >= 95:
+		k = roundi(n / 100.0)
+		return word("some_hundred") if k <= 1 else word("some_hundreds").replace("{n}", number(k))
+	return word("some").replace("{n}", String(tens[k]))
+
+
 static func number(n: int) -> String:
 	return String(TownWorld.NUMBERS[n]) if n >= 1 and n < TownWorld.NUMBERS.size() - 1 else str(n)
 
@@ -177,7 +189,7 @@ static func args_of(session: Object, slot: int) -> Dictionary:
 		out["quarrel_b"] = String(w["quarrel_b"])
 	_trade(out, ch, sid, towns, home)
 	if int(rec["raids"]) > 0:
-		out["raids"] = str(int(rec["raids"]))
+		out["raids"] = about(int(rec["raids"]))
 	if int(rec["lost_n"]) > 1:
 		out["lost_n"] = number(int(rec["lost_n"]))
 	for i in (rec["lost"] as Array).size():
@@ -289,7 +301,16 @@ static func state(rec: Dictionary, day: int) -> String:
 			return "done" if int(rec["times"]) > 0 else "open"
 		"below":
 			return ("home" if bool(rec["been"]) else "tied") if bool(rec["tied"]) else "open"
-	return "done" if int(rec["day"]) == day else "open"
+	return "done" if int(rec["day"]) == day or not (rec.get("owed", {}) as Dictionary).is_empty() else "open"
+
+
+## What a thing or its keeper says on a later day to one who took part: by what he did last (`again`, "" for whatever it was);
+## [] on the first day, or where nothing is remembered.
+static func again(rec: Dictionary, row: Dictionary, day: int) -> Array:
+	if int(rec["times"]) <= 0 or not (rec.get("owed", {}) as Dictionary).is_empty() or int(rec["day"]) == day and not bool(row.get("at_once", false)):
+		return []
+	var by: Dictionary = row.get("again", {})
+	return by.get(String(rec["did"]), by.get("", []))
 
 
 ## He stands under the hills, or was there: a knot tied before may be undone.

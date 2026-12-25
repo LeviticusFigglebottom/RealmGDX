@@ -151,7 +151,7 @@ func _custom(u: Object, s: S, kit: String, args: Dictionary) -> void:
 	var again := TownSights.take(s, 1, id, 50)
 	match String(c["rhythm"]):
 		"daily":
-			ok = ok and bool(again["ok"])
+			ok = ok and bool(again["ok"]) != c.has("replies")      # nobody writes again before he is answered
 		"once":
 			ok = ok and not bool(again["ok"])
 		"below":
@@ -168,17 +168,24 @@ func _custom(u: Object, s: S, kit: String, args: Dictionary) -> void:
 			var g := TownSights.take(s, 1, "middle", 5)
 			ok = ok and int(g["pay"]) == (3 if TownSights.right_guess(s, 1, TownSights.today(s), 3) == 1 else 0)
 		ok = ok and hits.size() == 3
+	var kept_by: Dictionary = (TownSights.kit_row(kit)["people"] as Array)[0]              # who minds it knows him the next day
+	var later := TownSights.today(s) + 3
+	ok = ok and TownSights.again(r, kept_by, int(r["day"])).is_empty()
+	for did: String in (kept_by["again"] as Dictionary):
+		var back := TownSights.say(TownSights.again({"times": 1, "day": 0, "did": did}, kept_by, later), args)
+		ok = ok and back != "" and not back.contains("{") and back != TownSights.say(kept_by["body"], args)
 	for x: Dictionary in (c["choices"] as Array) + (c.get("home", []) as Array):
 		var t := TownSights.say(x["after"], args)
 		ok = ok and not t.contains("{") and (t != "" or x.has("guess"))
 	u.check(ok, "TS03 the custom of %s" % kit, [c["rhythm"], log])
 	if c.has("replies"):
 		s.chronicle = Shift.new(real, 60)
-		TownSights.take(s, 1, "bread", 9)
+		TownSights.answer_due(s, 1)
+		ok = bool(TownSights.take(s, 1, "bread", 9)["ok"])
 		var early := TownSights.answer_due(s, 1)
-		s.chronicle = Shift.new(real, 63)
+		s.chronicle = Shift.new(real, 62)
 		var due := TownSights.answer_due(s, 1)
-		u.check(early.is_empty() and String(due["text"]).contains(String(args["food_days"])) and TownSights.answer_due(s, 1).is_empty(), "TS04 an answer always comes, once", due)
+		u.check(ok and early.is_empty() and String(due["text"]).contains(String(args["food_days"])) and TownSights.answer_due(s, 1).is_empty(), "TS04 an answer always comes, once", due)
 	s.chronicle = real
 	var lg := WildEncounterLog.of(s)
 	var kept: Dictionary = (lg.slot(1)[TownSights.KEY] as Dictionary).duplicate(true)

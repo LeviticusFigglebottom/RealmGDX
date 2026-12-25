@@ -22,3 +22,5 @@ Second reading, 24 December, tree da3fda57c (three of them with the driver of 17
 - world_P: dark_age, seed 2
 - world_Q: daggerfall_classic, seed 1
 - world_R: old_empire, seed 1
+
+Third reading, 25 December: S Shattered Provinces, T The Wide Country, U Frontier Colonies, V Dark Age, W The Old Empire, X Free Cities.

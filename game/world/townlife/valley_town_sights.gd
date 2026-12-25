@@ -212,13 +212,14 @@ func card_spec(lv: Node) -> Dictionary:
 	var leave := {"id": "close", "text": TownSights.word("leave"), "hint": "", "enabled": true}
 	if _after != "":
 		return out.merged({"body": _after, "choices": [leave]})
-	var body := TownSights.say(r.get("body", []), args)
+	var more := TownSights.again(rec, r, TownSights.today(s))          # who comes back is known here
+	var body := TownSights.say(r.get("body", []) if more.is_empty() else more, args)
 	var ch: Array = []
 	if bool(r.get("custom", false)):
 		var c := TownSights.custom(rec)
 		var st := TownSights.state(rec, TownSights.today(s))
-		if st != "open":
-			body = TownSights.say(c.get(st + "_body", ""), args)
+		if st != "open" and (more.is_empty() or st != "done"):
+			body = TownSights.say(c.get(st + "_body_" + String(rec["did"]), c.get(st + "_body", "")), args)
 		var mn := ValleyManor.of(s)
 		var purse := mn.purse_of(_slot(lv)) if mn != null else -1
 		for x: Dictionary in TownSights.choices(rec, TownSights.today(s)):
