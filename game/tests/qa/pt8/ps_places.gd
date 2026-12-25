@@ -107,6 +107,9 @@ func one(pls: ValleyPlaces, r: Dictionary) -> void:
 		ValleyOrientation.pass_minutes(p.v, int(fposmod(10.0 - hr, 24.0) * 60.0))
 		await p.idle(1.0)
 	await set_down(from)
+	while p.v.world.is_held(p.v.player_actor):
+		await process_frame
+	await wait_body(at, String(r.poi))
 	while w.is_held(p.v.player_actor) and Time.get_ticks_msec() - t < 90000:
 		await process_frame
 	var wait := Time.get_ticks_msec() - t
@@ -183,6 +186,20 @@ func shots(id: String, at: Vector3, from: Vector3) -> void:
 
 ## On the country's own ground (LifeJourney.stand asks Belorgard's landscape, which out here lies up to 100 m too deep: the first
 ## run fell through the world four times by my own hand).
+## The body of the place stands (HARNESS: this renderer is slower than the walk; in play it stands 0 to 3 s after the ground).
+func wait_body(at: Vector3, kind: String) -> void:
+	if not PoiBody.has_body(kind):
+		return
+	var t := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t < 90000:
+		for n: Node in root.find_children("Walls", "", true, false):
+			if n is Node3D and Vector2((n as Node3D).global_position.x - at.x, (n as Node3D).global_position.z - at.z).length() < 30.0:
+				await p.idle(3.0)
+				return
+		await p.idle(0.5)
+	print("[place] %s: no body after 90 s" % kind)
+
+
 func set_down(to: Vector3) -> void:
 	var w := p.v.world
 	w.teleport_player(p.v.player_actor, Vector3(to.x, w.ground_y_at(to.x, to.z) + 0.1, to.z))
