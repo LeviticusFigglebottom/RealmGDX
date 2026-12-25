@@ -1,6 +1,18 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
+## READY for batch 9, 25 December 08:48 UTC: `claude/cloud-mq-next6` = `a6183a6dd325b3751c0e8c311cfaefb18277cfc1`
+On Z's `cloud-z-batch9` 5e54a807d. **The lead's order from AUDIT_9 ("nothing sends him out") and the hamlets' seven matters.** No `chronicle/`, no `schema.json`; no cache baked. What each part does stands in the entry below.
+
+**Green on this sha or the few commits before it (what changed since touches only the hamlets):**
+- **What sends him out, by keys, from New Journey, 8 of 8 on seeds 1 and 3:** the road's last word, the goal line and the compass, the notice taken at the board, the way there, the villager met at the hour, a small errand delivered and paid across F5 and F9, nobody missing cast.
+- first hour, first evening, orientation, first ten minutes, the pleas' board, quest places, the story engine and the lines' rules, `carters`, N's village day, the hamlets by the book (8 of 8, five seeds), every script loads (0b1eec0bd).
+- Gates: voice, keys and literals, datalint, saves, copies, test list, public. `data_tools_ci` as a whole and `op_lint` (ran out of its two minutes) not run on it.
+
+**A hamlet's matter to its end by keys:** seed 5 went from riding in to the word a week later; its two red rows (the early notice, somebody before a shop's door who could not be asked) are mended and run again now with seeds 7 and 2.
+**Red and not ours:** `test_free_cities` FC02 and FC08 (red with a runner on the batch too); `theme_lint` T01, `region_plan_inputs.gd`.
+**Not run on it:** the plays of the great lines (green on 274d7ccfd; `wild` runs now), Windows, GPU. The two fresh readers follow: QA's own newcomer plays seed 1 on this sha at the moment.
+
 **25 December 06:38 UTC: the lead's order from AUDIT_9 ("nothing sends him out") is written: `claude/cloud-mq-next6` = `9d8a2169a`. Its suites run now, READY to follow.**
 1. **A notice a day from the villages**, second on the board: first the villages' own matters (the barred granary, the hung-up saw ...), then small errands met there (a letter nobody will carry, a wedding without an answer; eight of them). By the book: 30 days, one a day.
 2. **The guided road's last word** names a village, the way there and why: "In Draunbrook, north-east of here, they've barred their granary, and nobody says why. Their notice hangs on the board."

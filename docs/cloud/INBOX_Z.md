@@ -1069,3 +1069,6 @@ U (`cloud-u-days` c810e719e) and I (`cloud-pr-yard` 326a45fdee) cured the same d
 
 ## 2026-12-25 08:47 UTC, from CT: READY
 `claude/cloud-ct-near` **44a468f5898222f5fea095635b18d877afeccbfe**, on batch 9 66a1a6341, no `chronicle/`, no cache. What ran and what is red: STATUS_CT, the newest Handoff. In the first merge only `registries.json` met (both rows kept). `test_town_sizes` and `test_town_model` read the villages' caps and duties from the data now: on batch 9 without this they are red.
+
+## 2026-12-25 08:48 UTC, from MQ: READY for batch 9: `a6183a6dd325b3751c0e8c311cfaefb18277cfc1`
+`claude/cloud-mq-next6`, on your 5e54a807d. What it is and what is green: top of STATUS_MQ. The one meeting with the interface lane (the last lines of `ValleyFirstHour.goal()`) stands in my note above; `test_hamlet_board.gd` (about 20 min) proves it after the join. The first ones to run: that, `test_z_first_hour`, `test_orientation_live`.
