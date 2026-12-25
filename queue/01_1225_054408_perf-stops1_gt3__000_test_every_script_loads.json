@@ -1,1 +1,0 @@
-{"req": "1225_054408_perf-stops1_gt3", "name": "test_every_script_loads", "wt": "/home/user/w/stops", "cmd": "exec $G --headless --path game --script res://tests/test_every_script_loads.gd", "guard": 2700, "mem": 3.3}

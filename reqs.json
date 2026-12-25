@@ -347,5 +347,9 @@
  "1225_054408_perf-stops1_gt3": {
   "branch": "claude/prod-perf-stops",
   "commit": "57d3abb8f"
+ },
+ "1225_055737_weapons_gt3": {
+  "branch": "claude/prod-weapons-cloak",
+  "commit": "48b3101b6"
  }
 }

@@ -461,3 +461,12 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 05:39:41 1225_044526_weapons-slopesP2_gt3 {'name': 'test_river_fall', 'verdict': 'PASS', 'rc': 0, 'sec': 77, 'peak': 3.4, 'se': 0, 'leak': False, 'beside': 2, 'end': '05:39'}
 05:41:30 1225_052821_z-b9-lands_gt3 {'name': 'test_near_miss', 'verdict': 'red', 'rc': 1, 'sec': 293, 'peak': 4.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '05:41'}
 05:41:37 1225_052821_z-b9-lands_gt3 {'name': 'test_throwing', 'verdict': 'PASS', 'rc': 0, 'sec': 248, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '05:41'}
+05:47:29 1225_052821_z-b9-lands_gt3 {'name': 'test_we_fire_journey', 'verdict': 'PASS', 'rc': 0, 'sec': 358, 'peak': 4.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '05:47'}
+05:48:35 1225_052821_z-b9-lands_gt3 {'name': 'test_shot_as_drawn', 'verdict': 'PASS', 'rc': 0, 'sec': 417, 'peak': 4.4, 'se': 0, 'leak': True, 'beside': 2, 'end': '05:48'}
+05:50:26 1225_043721_perf-life8_gt3 {'name': 'test_life_births_deaths', 'verdict': 'PASS', 'rc': 0, 'sec': 644, 'peak': 4.4, 'se': 0, 'leak': True, 'beside': 2, 'end': '05:50'}
+05:51:03 1225_054408_perf-stops1_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 142, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '05:51'}
+05:51:08 1225_054408_perf-stops1_gt3 {'name': 'test_town_nav', 'verdict': 'PASS', 'rc': 0, 'sec': 4, 'peak': 0.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '05:51'}
+05:51:50 1225_044526_weapons-slopesP2_gt3 {'name': 'test_yard_animals', 'verdict': 'PASS', 'rc': 0, 'sec': 83, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 2, 'end': '05:51'}
+05:53:02 1225_054408_perf-stops1_gt3 {'name': 'test_settlement_services', 'verdict': 'PASS', 'rc': 0, 'sec': 117, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 3, 'end': '05:53'}
+05:56:40 1225_044526_weapons-slopesP2_gt3 {'name': 'test_old_jetty', 'verdict': 'red', 'rc': 1, 'sec': 480, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 1, 'end': '05:56'}
+05:56:43 1225_052629_motion-ride_gt3 {'name': 'test_valley_mounts.fixed_fps_60', 'verdict': 'red', 'rc': 1, 'sec': 292, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '05:56'}
