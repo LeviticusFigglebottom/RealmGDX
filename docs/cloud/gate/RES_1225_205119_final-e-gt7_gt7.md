@@ -1,5 +1,5 @@
 # RES 1225_205119_final-e-gt7_gt7
-- **in work, 2 to go**, GT7, 2026-12-25 21:38 UTC. claude/cloud-z-final **4efd5919d9** (the last merge), GT7's part of its gate, whole, taken 20:56 UTC, before everything else; the shortest first; a red row once on plain 2671836802 too.
+- **in work, 2 to go**, GT7, 2026-12-25 21:40 UTC. claude/cloud-z-final **4efd5919d9** (the last merge), GT7's part of its gate, whole, taken 20:56 UTC, before everything else; the shortest first; a red row once on plain 2671836802 too.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **10 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
 
