@@ -1,6 +1,6 @@
-# Result 1225_165552_dungeons_gt6 (part, 1 to come, by GT6)
+# Result 1225_165552_dungeons_gt6 (complete, by GT6)
 - branch: claude/cloud-z-batch9 @ 8858bd92; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 5 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 6 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 
 **THE ANSWER FOR THE OWNER'S VERSION, 17:44 UTC: THE LORD'S DOOR OF s1_site_12 OPENS, NOTHING IS SHUT FOR GOOD THERE.** On 8858bd92 with the dungeon untouched and only the bot led to level 5 once he holds the key (four lines of mine in `_pick_link`, a trial, removed again): he takes the key on level 4, goes down, works `lock:lock0`, enters L5R01, reads what lies there and takes the reward: `[PASS] PH6 s1_site_12 spire: 3 puzzles, 15 rooms, 7 min -- []`. So the red is the bot's way of finding back, not the place's; a player who takes the key back down gets in.
@@ -53,6 +53,7 @@ plan links ["K00:-1->0 surface", "K01:0->1 spiral", "K02:1->2 spiral", "K03:2->3
 | test_site_puzzles_by_hand (s1_) | 8858bd92 | **FAIL** rc=1 | 1628 | 4.6 | 0 |
 | test_site_puzzles_by_hand (s2_) | 8858bd92 | **FAIL** rc=1 | 1496 | 4.5 | 0 |
 | test_site_puzzles_by_hand (s3_) | 8858bd92 | **FAIL** rc=1 | 1616 | 4.4 | 0 |
+| test_site_puzzles_by_hand (s4_) | 8858bd92 | **FAIL** rc=1 | 1340 | 4.6 | 0 |
 | test_site_puzzles_by_hand (s1_site_12_why) | 8858bd92 | **FAIL** rc=1 | 311 | 4.1 | 0 |
 | test_site_puzzles_by_hand (s1_site_12_bot_mended) | 8858bd92 | **FAIL** rc=-15 | 393 | 4.2 | 0 |
 | test_site_puzzles_by_hand (s1_site_12_led_to_the_lock) | 8858bd92 | pass | 333 | 4.1 | 0 |
@@ -193,6 +194,52 @@ test_site_puzzles_by_hand (s3_) @ 8858bd92, lines asked for:
   [PASS] PH6 s3_site_10 barrow: 3 puzzles, 14 rooms, 6 min -- []  (57359 ms)
   [PASS] PH6 s3_site_11 beast_nest: 5 puzzles, 15 rooms, 8 min -- []  (67668 ms)
   [PASS] PH6 s3_site_12 barrow: 2 puzzles, 12 rooms, 5 min -- []  (40242 ms)
+SUMMARY: 34/35 PASS, 1 FAIL
+```
+
+**test_site_puzzles_by_hand (s4_)** @ 8858bd92 (rc=1, 1340 s)
+```
+  [FAIL] PH1 9825 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
+SUMMARY: 34/35 PASS, 1 FAIL
+```
+
+test_site_puzzles_by_hand (s4_) @ 8858bd92, lines asked for:
+```
+  [PASS] PH0 150 places, 410 puzzles, 13 families -- { "mirror_beam": 41, "star_dials": 44, "bell_chime": 56, "water_channels": 30, "history_seal": 27, "counterweight_scales": 22, "ancestor_bones": 28, "statue_push": 31, "brazier_ring": 37, "sluice_pools": 27, "many_way_lock": 34, "lever_bank": 19, "pressure_plates": 14 }
+  [FAIL] PH1 9825 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
+  [PASS] PH2 410 old bolts give -- []
+  [PASS] PH3 how a puzzle stands is read back as written -- []
+  [PASS] PH3 the save keeps one line a puzzle -- {"plans":{"a":{"rev":3}},"schema_version":1,"sites":{"a":{"boss_slain":0,"cleared":0,"locks_opened":[],"oneways_opened":[],"packs_slain":[],"puzzle_marks":["pz0=2;0;3","pz1=1,1;1;0"],"rewards_looted":[],"secrets_opened":[],"shortcut_opened":0,"traps_sprung":[]}}}
+  [PASS] PH3 an untouched puzzle writes nothing
+  [PASS] PH4 138 things of 13 families have words and a shape -- []
+  [PASS] PH5 the key is for what he looks at (the bells, 119 places, 1 more are inside the next thing) -- 0 wrong []
+  [PASS] PH5 planted: with the elbow counting as before, another bell than the one he looks at rings -- 7 places
+  [PASS] PH5 a blow rings the bell before him -- pz0/bell3 { &"v": [1], &"hold": -1, &"force": 0, "solved": false }
+  [PASS] PH5 a blow the other way rings nothing
+  [PASS] PH5 a wrong bell begins the verse again and says so -- Emmon is called. 0 / 5 names are told in their order.
+  [PASS] PH5 an arrow rings it too -- pz0/bell3
+  [PASS] PH5 what the other did stands, also after the level was left -- { &"v": [2], &"hold": -1, &"force": 0, "solved": false }
+  [PASS] PH5 a save loaded in the middle has it as it was
+  [PASS] PH5 the verse rung through solves it
+  [PASS] PH4 planted: one bell without a prompt is found -- ["pz0/bell0"]
+  [PASS] PH5 fire lights a cold brazier, water smothers it, a plain arrow does neither -- s1_site_7
+  [PASS] PH5 planted: the torch put out, the words are the old ones -- [@interact] Strike a light to it
+  [PASS] PH5 with a torch in his hand he lights it from the torch -- [@interact] Strike a light to it / [@interact] Light it from your torch
+  [PASS] PH5 a thing let fall sinks the next plate; a foe on a sunken one gets the darts and all come up -- s2_site_3 2,6;0;0
+  [PASS] PH5 the key is for what he looks at (levers of s2_site_2, 112 places, 8 more are inside the next thing) -- 0 wrong []
+  [PASS] PH5 the needle stays where the last try left it, for whoever comes later -- s2_site_2 4 of 5, at -0.66
+  [PASS] PH6 s4_site_1 crypt: 3 puzzles, 14 rooms, 6 min -- []  (76748 ms)
+  [PASS] PH6 s4_site_2 barrow: 3 puzzles, 17 rooms, 7 min -- []  (63165 ms)
+  [PASS] PH6 s4_site_3 fey_hollow: 2 puzzles, 7 rooms, 3 min -- []  (17633 ms)
+  [PASS] PH6 s4_site_4 cave: 2 puzzles, 13 rooms, 4 min -- []  (50975 ms)
+  [PASS] PH6 s4_site_5 sunken_temple: 4 puzzles, 37 rooms, 12 min -- []  (96619 ms)
+  [PASS] PH6 s4_site_6 sunken_temple: 3 puzzles, 29 rooms, 9 min -- []  (127638 ms)
+  [PASS] PH6 s4_site_7 smugglers_cove: 2 puzzles, 14 rooms, 4 min -- []  (35958 ms)
+  [PASS] PH6 s4_site_8 cult_shrine: 4 puzzles, 21 rooms, 9 min -- []  (70533 ms)
+  [PASS] PH6 s4_site_9 delve_hold: 3 puzzles, 22 rooms, 8 min -- []  (67154 ms)
+  [PASS] PH6 s4_site_10 crypt: 2 puzzles, 14 rooms, 6 min -- []  (33370 ms)
+  [PASS] PH6 s4_site_11 mine: 2 puzzles, 11 rooms, 4 min -- []  (43365 ms)
+  [PASS] PH6 s4_site_12 barrow: 2 puzzles, 14 rooms, 4 min -- []  (49804 ms)
 SUMMARY: 34/35 PASS, 1 FAIL
 ```
 
