@@ -1,6 +1,7 @@
 extends SceneTree
 ## The map with the open country round Belorgard (REALM_REGION=1): one map, from the village green to the country's edge.
 ##   CM1  it opens on the ground about him; the sheet is the whole plan, and every village of it lies there where it stands
+##   CM10 opened before the whole country is drawn, the page has home, names and a line that says the rest comes, and it fills by itself
 ##   CM2  at every nearness and size no name lies on another, none is cut; planted: two names on one spot are caught
 ##   CM3  closer, the ground is drawn in a finer hand where he looks, one sheet at a time, and no more are kept than KEPT
 ##   CM4  looked far away from himself, an arrow at the edge says where he is; its key, and the controller's, bring him back
@@ -81,6 +82,24 @@ func _go() -> void:
 	var page := host.map_screen
 	var canvas: Control = page.get(&"_map_canvas")
 	var whole: RefCounted = Ground.of(w, "country")
+	var home: RefCounted = Ground.of(w, "valley")
+	await _until(func() -> bool: return bool(home.get(&"ready")), 120000)
+	var early: RefCounted = Ground.new()                    # a broad sheet not drawn yet, however fast this PC is
+	early.set(&"rect", whole.get(&"rect"))
+	canvas.set(&"ground", early)
+	canvas.set(&"finer", func(_view: Rect2) -> Array[RefCounted]: return [home] as Array[RefCounted] if not early.get(&"ready") else [] as Array[RefCounted])
+	page.set_zoom_mode(MapScreen.ZOOM_WORLD)
+	canvas.set(&"ground", early)
+	canvas.call(&"ask_finer")
+	await _frames(2)
+	u.check(bool(canvas.call(&"waits")) and (canvas.get(&"_over") as Array).has(home) and (canvas.call(&"layout") as Array).size() > 2 and String((canvas.get(&"words") as Dictionary)["drawing"]).contains("drawn"),
+		"CM10: opened early, home and the names are there and a line says the rest comes", [canvas.call(&"waits"), (canvas.get(&"_over") as Array).size(), canvas.get(&"words")])
+	early.set(&"ready", true)
+	early.emit_signal(&"drawn")
+	await _frames(1)
+	u.check(not bool(canvas.call(&"waits")) and not (canvas.get(&"_over") as Array).has(home), "CM10: and it fills by itself when the sheet is there")
+	page.set_zoom_mode(MapScreen.ZOOM_LOCAL)
+	page.call(&"_read_chart")
 	await _until(func() -> bool: return bool(whole.get(&"ready")), 120000)
 
 	# CM1
@@ -95,6 +114,8 @@ func _go() -> void:
 		if not places.any(func(p: Dictionary) -> bool: return String(p["kind"]) == "town" and (p["at"] as Vector2).distance_to(h["pos"]) < 2.0):
 			lost.append(h.get("name", h["pos"]))
 	u.check(lost.is_empty() and w.hamlet_places.size() > 0, "CM1: all %d villages lie on it where they stand" % w.hamlet_places.size(), lost)
+
+	u.check(Ground.finer(w, whole.get(&"rect")).is_empty(), "CM10: once the whole is drawn, home does not lie on it", Ground.finer(w, whole.get(&"rect")).size())
 
 	# CM2
 	var crowd: Array[Dictionary] = []

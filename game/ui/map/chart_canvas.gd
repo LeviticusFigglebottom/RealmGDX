@@ -39,7 +39,11 @@ var near := false:
 			_free_span = 0.0                     # the two buttons lead back from wherever he has moved the sheet
 		near = v
 		_rows_ok = false
-var ground: RefCounted = null
+var ground: RefCounted = null:           # one that is still being drawn calls when it is there
+	set(g):
+		ground = g
+		if g != null and not g.get(&"ready") and not g.is_connected(&"drawn", _ground_drawn):
+			g.connect(&"drawn", _ground_drawn, CONNECT_ONE_SHOT)
 var finer := Callable()                # (view: Rect2) -> the finer sheets that lie there (chart_ground.gd finer())
 ## {id, name, at, kind (town | dungeon | landmark), rank (0 first), known, crisis}
 var places: Array[Dictionary] = []
@@ -190,6 +194,16 @@ func ask_finer() -> void:
 	if _fading():
 		set_process(true)
 	_sheet.queue_redraw()
+
+
+func _ground_drawn() -> void:
+	redraw()
+	ask_finer()
+
+
+## The chart is opened before its broad sheet is drawn: what is there of home stands on the paper, and a line says the rest comes.
+func waits() -> bool:
+	return ground != null and not ground.get(&"ready")
 
 
 ## Closer or farther by a step, about the middle of what he sees (keys and controller; the wheel goes by the pointer).
@@ -757,6 +771,10 @@ func _draw_pen() -> void:
 		for k: Array in [[HALO, 5.0], [INK, 2.0]]:
 			for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 				_pen.draw_line(mid + d * 6.0, mid + d * 17.0, k[0], k[1], true)
+	if waits() and small_font != null:
+		var says := String(words.get("drawing", ""))
+		var px := _px(17.0)
+		_write(_pen, small_font, Vector2((size.x - small_font.get_string_size(says, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x) * 0.5, 22.0 + small_font.get_ascent(px)), says, px, INK)
 	_draw_rose()
 	var sr := _scale_rect()
 	var len_px := _scale_m() / view().size.x * size.x

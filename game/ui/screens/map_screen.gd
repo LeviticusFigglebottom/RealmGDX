@@ -1010,7 +1010,7 @@ func _sync_canvas() -> void:
 	_map_canvas.pins = pins
 	_map_canvas.selected_id = _selected_site_id
 	_map_canvas.text_scale = text_scale
-	_map_canvas.words = {"scale": _words("scale"), "you": _words("legend.hero")}
+	_map_canvas.words = {"scale": _words("scale"), "you": _words("legend.hero"), "drawing": _words("drawing")}
 	_map_canvas.name_font = th.get_font("font", "HeadingLabel") if th != null else null
 	_map_canvas.small_font = th.get_font("font", "Label") if th != null else null
 	_map_canvas.set_fog(_chart.get("fog", null))
