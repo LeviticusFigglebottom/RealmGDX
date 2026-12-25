@@ -1,4 +1,4 @@
-# Result 1225_204139_weapons_gt8 (part, 4 to come, 21:02 UTC, by GT8)
+# Result 1225_204139_weapons_gt8 (final, 21:03 UTC, by GT8)
 - branch: claude/prod-weapons-ride@b985ed15; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -31,4 +31,6 @@
   [PASS] CR4 he sits at tick 83, the cloth lies on her at tick 111
   [PASS] CR5 planted, no horse under it: hem 0.53 m wide, its edges 4.57 m lower than its middle, 23.8 cm into her, 0.7 cm off his back, -0.06 m over her croup
 ```
+
+**FREE: test_getting_on, test_getting_down, test_ride_pose, test_every_script_loads, not begun by GT8:** the last merge goes first.
 
