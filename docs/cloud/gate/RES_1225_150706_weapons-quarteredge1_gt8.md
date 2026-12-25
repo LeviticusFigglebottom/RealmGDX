@@ -1,9 +1,14 @@
-# Result 1225_150706_weapons-quarteredge1_gt8 (part, 5 to come, 15:13 UTC, by GT8)
+# Result 1225_150706_weapons-quarteredge1_gt8 (part, 4 to come, 15:16 UTC, by GT8)
 - branch: claude/prod-slopes-edges@da9ace18; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_every_script_loads | PASS | 0 | 105 | 0 | 0 |
 | test_post_rail | PASS | 0 | 68 | 0 | 0 |
+
+**test_every_script_loads** (rc=0, 105 s)
+```
+```
 
 **test_post_rail** (rc=0, 68 s)
 ```
