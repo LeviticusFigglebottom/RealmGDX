@@ -1,7 +1,7 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
-**25 December 03:55 UTC: the hamlets' matters are written and go: `claude/cloud-mq-next6` = `8d563a133` (WIP, on batch 7).** Not three but seven, one for each trade the land gives out, because any three of them can be a journey's own (`docs/cloud/mq/HAMLETS.md`). 31 ends, each with another look of the village, other prices, other people there, and words at home, next door and on the road.
+**25 December 03:46 UTC: the hamlets' matters are written and go: `claude/cloud-mq-next6` = `8d563a133` (WIP, on batch 7).** Not three but seven, one for each trade the land gives out, because any three of them can be a journey's own (`docs/cloud/mq/HAMLETS.md`). 31 ends, each with another look of the village, other prices, other people there, and words at home, next door and on the road.
 - **By the book green (7/7):** five seeds that are not 1, 15 hamlets, each a matter of its own out of its own cast; every end by word reached; nine planted faults found.
 - **By keys, first try:** seed 5, he walks 661 m to Fenarbrook, is told of eleven sheep too many, saves, loads, goes on. Not green yet: nobody was overheard, and a person had no hours at noon. Both mended, seeds 5 and 7 run now.
 - **Lints green:** theme, voice, saves, datalint, input text, test list, op, random. `data_tools_ci` as a whole not run on it.
