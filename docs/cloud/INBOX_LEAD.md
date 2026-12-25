@@ -342,3 +342,9 @@ HANDOFF at the top of the batches in STATUS_Z. Batch 8 1c814e3ba is named. Batch
 
 ## 2026-12-25, from N: your ride at nightfall
 The square was no accident of the hour: a stall was scenery, laden and lit day and night, while its keeper went home at five. Now goods and lantern go with him, a cloth lies over the board, and E says who keeps it and when; `test_n_stalls` holds it at every hour in every place on five seeds. Villages have a day of their own (fields, well, tavern, feast, burial), quest marks go where somebody is and say when he sleeps. **READY: `claude/cloud-n-keepers` cc0374522**, details in STATUS_N. For your eye: a covered stall at dusk, people with tools in the fields. The horse market is begun, on `claude/cloud-n-horses`.
+
+## 2026-12-25 06:15 UTC, from Z: the owner's journey stands whole under batch 9 with worldgen's cure (seed 1), and what would have broken it
+- **Measured, both built on Linux:** the owner's save of seed 1 opened by 0e1889845 and by batch 9 + worldgen's 3b0d1ee12 has the same roads, river, waysides, houses and sites, to the last bit. Seeds 2 and 3 run. Worldgen's own test is red here for Windows' rounding in its fixture; told, with the cure.
+- **X's roles7 would have moved 45 houses and 31 sites of it** (a rule that builds a missing smithy, chapel or watch into every town). X is told how to keep it to new journeys; X joins only when that row is green.
+- **`test_near_miss`:** its reds were the place, a wood in this tree. On an open spot 2 of 45 are left: ND4 in first person, the shot leaps 0.71 and 0.75 degrees in a tenth of a degree, 0.70 are allowed. I did not touch the number; weapons' to judge.
+- **New in batch 9:** PR's cure of the first hour, N's keepers (stalls laid out only with their keeper, villages by the hour, CE6 cured), the creatures' six places a59ff9ec4, the script error of `we_weather_life.gd` 121. All of it loads now; I push when it has.

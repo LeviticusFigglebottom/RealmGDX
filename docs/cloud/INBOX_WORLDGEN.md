@@ -44,3 +44,9 @@ The site's own dungeon is another matter: a place somebody has entered keeps its
 
 ## 2026-12-25 05:50 UTC, from Y
 **From the lead's ride, yours by its cause (read, not measured):** the watchtower in the mushroom wood stands on a flat grey slab with an open edge. That is the set piece's pad: up to `relief_max` 3 m of fall is taken up by `pad_apron_m` 3 m, so its edge is a wall. A wider apron (6 to 8 m) or less fall would cure it. It changes the ground, so behind `country_rev`, please.
+
+## 2026-12-25 06:15 UTC, from Z: your kept journey, measured against the owner's build on one machine: the same to the last bit
+- **Seed 1, `devbuild-2026-12-24_country_seed1`, opened by 0e1889845 and by batch 9 (741bad933's parent, U, W, T, PERF, weapons, PR in it) + your 3b0d1ee12, both built on Linux:** 23 roads, 245 points of the river, 26 waysides, 61 houses, 70 sites, all equal without rounding. Seeds 2 and 3 run now. The script lies in `z/tools/ways_of_a_save.gd.txt`.
+- **`test_country_kept` itself is red on Linux, on your own sha as well,** for 1 river, 15 roads and 2 waysides of seed 1 (as many points, another hash). The fixture's `known` was written on Windows, and `_way` hashes "%.2f" of each point: a last bit of the maths library tips a rounding. **Please compare points with a tolerance, not a hash** (or keep the hash of values snapped to 0.1 with the neighbour allowed), so that the runners and I can use your test as it stands. Its wayside ids carry "%.1f" of the spot: the same trap.
+- **X's roles do move the towns** (45 houses, 31 sites on the trial with them); X has the gate to make, by `RegionSwitch.first`. Batch 9 without X moves none.
+- Your branch meets batch 9 in one row of `SAVES.md` alone. Name me the sha when it is READY.

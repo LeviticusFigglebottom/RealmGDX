@@ -1,0 +1,36 @@
+extends SceneTree
+## opens a released journey and writes its roads', river's and waysides' true points: -- save=FILE.gz out=FILE seed=N
+const Lib := preload("res://tests/saves/home_land_lib.gd")
+func _initialize() -> void:
+	_run.call_deferred()
+func _run() -> void:
+	var a := {}
+	for s: String in OS.get_cmdline_user_args():
+		a[s.get_slice("=", 0)] = s.get_slice("=", 1)
+	var tmp := OS.get_user_data_dir().path_join("zz")
+	DirAccess.make_dir_recursive_absolute(tmp)
+	var p := tmp.path_join("old.rlmsav")
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	f.store_buffer(FileAccess.get_file_as_bytes(a["save"]).decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
+	f.close()
+	var lv: LivingValley = await Lib.open(self, tmp, {"seed": int(a["seed"]), "save_path": p})
+	for _i in 60:
+		await physics_frame
+	var d: RegionDesign = lv.world.region.design
+	var out := {"roads": {}, "river": [], "way": [], "houses": [], "sites": []}
+	for id: String in d.road_splines:
+		out["roads"][id] = Array(d.road_splines[id]).map(func(q: Vector2) -> Array: return [q.x, q.y])
+	for i in d._rx.size():
+		out["river"].append([d._rx[i], d._rz[i]])
+	for it: Dictionary in lv.world.region.roadside.items:
+		out["way"].append([it["kind"], (it["pos"] as Vector2).x, (it["pos"] as Vector2).y])
+	for rec: Dictionary in d.settlement_recs:
+		for b: Dictionary in rec["buildings"]:
+			out["houses"].append([String(rec["hamlet_id"]) + b["id"], b["type"], b["pos"].x, b["pos"].y])
+	for s: Dictionary in d.sites:
+		out["sites"].append([s["id"], s["pos"].x, s["pos"].y])
+	var o := FileAccess.open(a["out"], FileAccess.WRITE)
+	o.store_string(JSON.stringify(out, "", true, true))
+	o.close()
+	print("WAYS written ", (out["roads"] as Dictionary).size())
+	quit()
