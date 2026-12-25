@@ -332,6 +332,13 @@ func _gate_wall() -> void:
 	var free_way := c._past(c.global_position, X)
 	sf.lance_down = 1.0
 	_ok("WALL", "with the lance down she never turns off his line", c._past(c.global_position, X) == X and free_way != X, "with it up she goes %.0f degrees aside" % rad_to_deg(free_way.angle_to(X)))
+	sf.lance_down = 0.0
+	sf.rider = man
+	man.fsm = ActionFSM.new(null)
+	man.fsm.state = ActionFSM.State.ACTIVE
+	_ok("WALL", "nor with a sword's blow in hand", sf.hands_busy() and c._past(c.global_position, X) == X, "hands busy %s" % sf.hands_busy())
+	man.fsm.state = ActionFSM.State.IDLE
+	_ok("WALL", "planted: the blow over, she goes past again", not sf.hands_busy() and c._past(c.global_position, X) != X)
 	c.rider = null
 	c.free()
 	man.free()

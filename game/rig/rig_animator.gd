@@ -1974,7 +1974,7 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 ## Getting off, his hands hold what he comes down from: the one next to her the cantle, the other the pommel, until his feet are down;
 ## then they hang as they do when he stands. (The clip alone stretched both arms into the air.)
 const POMMEL := Vector3(0.0, 0.10, 0.29)       # from his hips in the saddle (m): the wrist over the horn
-const FLAP := Vector2(0.28, -0.42)             # from the top of the saddle to its flap: out to his side, and down
+const FLAP := Vector2(0.20, -0.42)             # from the top of the saddle to its flap: out to his side, and down
 const OFF_TURN := 65.0
 const CANTLE := Vector3(0.0, 0.06, -0.20)      # ... and over the seat's hind edge
 

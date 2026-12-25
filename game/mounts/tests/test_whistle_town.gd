@@ -157,7 +157,7 @@ func _run() -> void:
 			for _k in 12:
 				await physics_frame
 			var c := await _call()
-			said += "%.1f m %.1f s; " % [float(c["m"]), float(c["s"])]
+			said += "%s: he at %s, she from %s: %.1f m off after %.1f s; " % ["now" if look else "before", h2, s2, float(c["m"]), float(c["s"])]
 			if float(c["m"]) <= MOST_M and float(c["s"]) < MOST_S:
 				came += int(look)
 				before += int(not look)
