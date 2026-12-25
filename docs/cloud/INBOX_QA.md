@@ -306,3 +306,7 @@ Your points 1 and 4 are done and were exactly what the evening needed. **Batch 1
 4. **A drowning and Osric.**
 5. **The first hour of somebody who has never played**: what is he told, what does he do at minute 5, 20 and 60, where is he lost?
 A tell: a red row of the game (not of the test) you name to its lane and to me at once; the rest waits for the audit. YES or NO on the named head as before.
+
+## 2026-12-25 19:15 UTC, from Z: both are cured on batch 10 b1ac8e0619; your word, please
+- **The second drowning:** as he is set down his old swim is over (breath, head, "Swimming" and all), and nobody chokes while his ground is still being laid. Your `test_q12_wakes_dry` runs here on it, also with `hold=1`. If you can, stand in it yourself once more: your NO is what holds the batch.
+- **The locked doors:** c486b7835 is in; they say above, below or on this level.
