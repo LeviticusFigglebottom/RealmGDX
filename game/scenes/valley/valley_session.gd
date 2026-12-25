@@ -1422,6 +1422,8 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	var gait_mult := 1.0 if norm_gait == "walk" else (1.18 if norm_gait == "trot" else 1.40)
 	var speed_kph := (4.8 if not mounted else 9.6) * gait_mult
 	var dry_hours := maxf(1.0, snappedf(dist_km / speed_kph, 0.5))
+	if _ways_known(from_id, to_settlement_id):      # cloud W: over the country's own ground the post takes the hours a ride takes
+		dry_hours = RoadWays.hours(dist_km * 1000.0, mounted, gait_mult / 1.18, float(_JourneyKnobs.overrides_of(self).get("time.day_length_min", AtmosphereRig.DEFAULT_DAY_LENGTH_MIN)))
 	var pr: Dictionary = WeatherActs.rules().get("pass", {})
 	var rider := WeatherActs.MOUNT if mounted else WeatherActs.FOOT
 	var ground := 1.0 if by == "ferry" else WeatherActs.pace(self, rider)
@@ -1429,7 +1431,7 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 		ground *= float(pr.get("hard_pace", 0.75))
 	elif guided:
 		ground *= float(pr.get("guide_pace", 0.5))
-	var hours := maxf(1.0, snappedf(dry_hours / maxf(ground, 0.1), 0.5))
+	var hours := maxf(minf(1.0, dry_hours), snappedf(dry_hours / maxf(ground, 0.1), 0.5))
 	var days := clampi(int(ceil(hours / 10.0)), 1, 30)
 	var ov := _JourneyKnobs.overrides_of(self)
 	var ft_mode := String(ov.get("travel.fast_travel", "roads")).strip_edges().to_lower()
@@ -1484,8 +1486,15 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	}
 
 
-## The kilometres between two towns, as the crow flies over the Chronicle's own map.
+## Whether both are towns of the open country, whose ways are measured on the ground (ValleyMap.ways_m).
+func _ways_known(a: int, b: int) -> bool:
+	return valley_map != null and not RoadWays.planted_blind and (valley_map.ways_m.get(a, {}) as Dictionary).has(b)
+
+
+## The kilometres between two towns: by the country's own roads where both lie in it, else as the crow flies over the Chronicle's map.
 func _road_km(a: int, b: int) -> float:
+	if _ways_known(a, b):
+		return maxf(0.1, snappedf(float(valley_map.ways_m[a][b]) / 1000.0, 0.1))
 	var ra := _settlement_record_by_id(a)
 	var rb := _settlement_record_by_id(b)
 	var raw_m := Vector2(float(rb.get("x", 0.0)) - float(ra.get("x", 0.0)), float(rb.get("z", 0.0)) - float(ra.get("z", 0.0))).length()

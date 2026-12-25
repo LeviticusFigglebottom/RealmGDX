@@ -137,6 +137,7 @@ const ROAD_EDGES := [
 
 var seed: int = 1
 var place_lands: Dictionary = {}      # cloud CT: the open country's places by settlement id, for their prices (LandWorth.bind)
+var ways_m: Dictionary = {}           # cloud W: metres by the country's roads, {settlement id: {settlement id: metres}} (RoadWays.between); {} without the country
 var hamlets: Array[Dictionary] = []
 var zones: Array[Dictionary] = []
 var roads: Array[Dictionary] = []
@@ -262,6 +263,7 @@ func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> vo
 		})
 
 	if not DataRoot.country_on():
+		ways_m = {}
 		plan_hamlets = []                          # a journey of the old valley opened over one of the country: none of its places
 	if not plan_hamlets.is_empty() and int(plan_hamlets[0].get("settlement_id", 0)) == int(hamlets[0]["settlement_id"]):
 		_apply_plan(chronicle, all_setls)          # a roster built again (a load) is the country's again
