@@ -27,3 +27,5 @@ SUMMARY 29/30
 
 **Taken by GT8, 15:24 UTC: test_settlement_doors.** What is not named here is not mine.
 
+**The red row stands on this base too: seed 1, 52 of 53.** So it is not the quarter edges that shut the way (da9ace18 has the same row). Which house it is, a copy of the test that leaves out the "doorway is shut" lines will print on d780be36.
+
