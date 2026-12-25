@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 259 to go**, GT7, 2026-12-25 06:29 UTC. claude/cloud-z-batch9 **dca0b2f01** since 05:45 UTC (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 259 to go**, GT7, 2026-12-25 06:31 UTC. claude/cloud-z-batch9 **dca0b2f01** since 05:45 UTC (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **37 green, 14 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 32 suites.
+- **37 green, 15 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 32 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` was red once on batch 7 (the first house at (258, 30, -376) did not go up whole, all else followed) and green the second time: 1 of 2, not a steady fault. `test_dg_hold_e2e` is red on batch 7, green on DG's own trees;** hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). It runs again alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -95,6 +95,14 @@
     -          [2] _guard_bodies (res://scenes/inn/inn_bubble.gd:539)
     -          [3] _physics_process (res://scenes/inn/inn_bubble.gd:365)
     - InnEvening: FALL-THROUGH caught #79: actor 72057594037927946 at (14.25, 3.31, 14.96) sunk 0.25 m into solid voxels; respawned at (-8.12, 3.05, 3.38)
+- `test_key_as_told_country` [dca0b2f0] rc -9 (killed, memory?), 361 s, 0 SCRIPT ERROR, peak 4756 MB, 2 beside at start
+    - no FAIL line; last lines:
+    -   [PASS] [KC1] 52 places, nests and lookouts have words  [without: []]
+    - ValleyWorld arrival: Actor1001 held at (-317.95, 25.05, -592.97) until the ground there is live
+    - ValleyWorld arrival: Actor1001 set down at (-317.95, 25.05, -592.97) after 3.2 s
+    - ValleyWorld arrival: Actor1001 held at (472.10, 32.05, 499.75) until the ground there is live
+    - ValleyWorld arrival: Actor1001 set down at (472.10, 32.05, 499.75) after 9.0 s
+    - ValleyWorld arrival: Actor1001 held at (-773.75, 46.05, -180.00) until the ground there is live
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
