@@ -607,5 +607,17 @@
  "1225_162603_motion-mounttrace2_gt3": {
   "branch": "claude/motion-mount-trace",
   "commit": "660a7aa2b"
+ },
+ "1225_163311_weapons-slopesG5b_gt3": {
+  "branch": "claude/prod-living-waters",
+  "commit": "a9a18fe6c"
+ },
+ "1225_163040_weapons-ownground3_gt3": {
+  "branch": "claude/prod-slopes-ground",
+  "commit": "e6fa81ebd"
+ },
+ "1225_164015_worldgen_gt3": {
+  "branch": "claude/prod-worldgen-horse",
+  "commit": "bad9e4fc6"
  }
 }

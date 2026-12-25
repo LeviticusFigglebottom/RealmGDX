@@ -724,3 +724,7 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 16:33:56 1225_160133_perf-orphans_gt3 {'name': 'test_region_close', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 570, 'peak': 6.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '16:33'}
 16:34:49 1225_162603_motion-mounttrace2_gt3 {'name': 'test_ride_pose', 'verdict': 'red', 'rc': 1, 'sec': 52, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '16:34'}
 16:35:25 1225_162118_motion-ice1_gt3 {'name': 'test_we_ice_lands', 'verdict': 'PASS', 'rc': 0, 'sec': 166, 'peak': 4.2, 'se': 1, 'leak': True, 'beside': 1, 'end': '16:35'}
+16:41:41 1225_161745_perf-orphans-alone_gt3 {'name': 'test_region_left_behind', 'verdict': 'red', 'rc': 1, 'sec': 376, 'peak': 5.8, 'se': 0, 'leak': False, 'beside': 1, 'end': '16:41'}
+16:49:43 1225_163040_weapons-ownground3_gt3 {'name': 'test_own_ground', 'verdict': 'red', 'rc': 1, 'sec': 352, 'peak': 3.2, 'se': 0, 'leak': False, 'beside': 1, 'end': '16:49'}
+16:51:41 1225_160133_perf-orphans_gt3 {'name': 'test_region_pages', 'verdict': 'red', 'rc': -15, 'sec': 117, 'peak': 4.4, 'se': 0, 'leak': False, 'beside': 2, 'end': '16:51'}
+16:52:00 1225_163040_weapons-ownground3_gt3 {'name': 'test_place_bodies', 'verdict': 'red', 'rc': -15, 'sec': 488, 'peak': 3.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '16:52'}
