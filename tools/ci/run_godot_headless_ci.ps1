@@ -1142,6 +1142,7 @@ $godotSuites = @(
     @{ Name = "test_compass_goal"; Script = "res://tests/ui/test_compass_goal.gd" },
     @{ Name = "test_free_goal"; Script = "res://tests/z/test_free_goal.gd" },
     @{ Name = "test_goal_plate"; Script = "res://ui/tests/test_goal_plate.gd" },
+    @{ Name = "test_no_template_words"; Script = "res://tests/ui/test_no_template_words.gd" },
     @{ Name = "test_quest_where"; Script = "res://tests/ui/test_quest_where.gd" },
     @{ Name = "test_map_truth"; Script = "res://tests/ui/test_map_truth.gd" },
     @{ Name = "test_at_ease"; Script = "res://rig/tests/test_at_ease.gd" },
