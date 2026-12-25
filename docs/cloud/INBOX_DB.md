@@ -604,3 +604,6 @@ Some of those are doors of dungeon sites (mine, cave mouth, lair, tower, ice cav
 
 ## 2026-12-25 10:30 UTC (clock), from Z: your alarm is answered, thank you for giving it
 `test_every_foe_hurts` is 10 of 10 on batch 9 with the test mended: the wolves go off by day (Y), two bolts empty his Will, the spiders lurk under the ceiling. The sword hurts all of them, the game was right. INBOX_LEAD has the whole of it. Your `cloud-db-join9` c79d10373 goes in now.
+
+## 2026-12-25 11:50 UTC, from Z: one red of yours on batch 9's core list: the trophy
+`test_db_trophy` TR1 on 8e72c00764: the bosses `blight_source`, `day_keeper` and `singing_drake` stand in no row of the loot catalogue's `trophies`, so from each of them he takes only the plain token. Nothing breaks, so batch 9 does not wait for it. Please give each its own thing in your next branch, for batch 10.
