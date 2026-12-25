@@ -83,7 +83,12 @@ func _settled(p: Vector2) -> void:
 func _to(a: SettlementCrowd.Agent, seconds := 40.0) -> String:
 	var t := 0.0
 	while t < seconds and not v.interact_prompt().contains(a.name.get_slice(" ", 0)):
-		await D.run_to(Vector3(a.pos.x, a.pos.y, a.pos.z), Vector3.INF, 1.3)
+		var from := Vector3.ZERO
+		if t > 2.0:                            # somebody else is nearer from here: round him
+			from = Vector3(1.0, 0.0, 0.0).rotated(Vector3.UP, t * 1.7) * 1.2
+			await D.run_to(a.pos + from, a.pos)
+		else:
+			await D.run_to(Vector3(a.pos.x, a.pos.y, a.pos.z), Vector3.INF, 1.3)
 		await D.frames(4)
 		t += 0.5
 	return v.interact_prompt()
@@ -226,7 +231,11 @@ func _run() -> void:
 				break
 		var a3 := crowd().agent(id)
 		var pr := await _to(a3) if a3 != null else ""
-		_ok("HD4", a3 != null and a3.place_kind == "abroad" and a3.phase == SettlementCrowd.PH_AT and pr.contains(a3.name.get_slice(" ", 0)), "he stands where his errand took him, and answers", "%s, prompt \"%s\", at %.1f h, says %s" % [str(row["place"]), pr, TownLife.hour_of(v), TownCity.guest_line(v, crowd(), a3) if a3 != null else ""])
+		var by := INF
+		for o: SettlementCrowd.Agent in crowd().drawn_agents():
+			if a3 != null and o != a3 and o.phase == SettlementCrowd.PH_AT:
+				by = minf(by, o.pos2.distance_to(a3.pos2))
+		_ok("HD4", a3 != null and a3.place_kind == "abroad" and a3.phase == SettlementCrowd.PH_AT and pr.contains(a3.name.get_slice(" ", 0)) and by > 0.7, "he stands where his errand took him, and answers", "%s, the next one %.2f m from him, prompt \"%s\", at %.1f h, says %s" % [str(row["place"]), by, pr, TownLife.hour_of(v), TownCity.guest_line(v, crowd(), a3) if a3 != null else ""])
 	else:
 		print("NOTE HD4 not asked: he was on his way home")
 	# ---- the village: beasts and the meal
