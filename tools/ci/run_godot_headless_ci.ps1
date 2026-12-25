@@ -1508,6 +1508,10 @@ $godotSuites = @(
     @{ Name = "test_n_month_e2e"; Script = "res://scenes/valley/n/tests/test_n_month_e2e.gd" }
     # lane DG ways: the rules (a hole under a wall, the save, fire over a trench in a real cottage's matter, ditch water, the mine's heap, the siege's numbers, the words) (~4 min).
     @{ Name = "test_dg_ways_unit"; Script = "res://scenes/valley/dg/tests/test_dg_ways_unit.gd" }
+    # lane DG ways: what lies in the ground of an old place: the finds and their worth, the guard, the depth, the save (seconds).
+    @{ Name = "test_dg_ways_places"; Script = "res://scenes/valley/dg/tests/test_dg_ways_places.gd" }
+    # lane DG ways: the same from New Journey, dug by key: a field, a grave meant and laid back, a load, a week (~5 min).
+    @{ Name = "test_dg_ways_places_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ways_places_e2e.gd" }
     # lane DG ways: out of the lock-up by a hole under its bars, from New Journey (a theft, the watch, the spoon, the pick, the round, the stone floor) (~5 min).
     @{ Name = "test_dg_ways_cell_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ways_cell_e2e.gd" }
     # lane DG ways: a sap under the besiegers' palisade, from New Journey: the raid, the props fired, the next assault smaller (~5 min).
