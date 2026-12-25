@@ -295,6 +295,7 @@ func _tints(r: Dictionary) -> PackedColorArray:
 
 
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
+	spec["cover"] = true
 	var made := PoiBody.make(spec, p_visuals)
 	made["shape"] = shape_of(made["faces"])
 	for p: Dictionary in made["parts"]:

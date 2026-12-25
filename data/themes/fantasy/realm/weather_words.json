@@ -89,7 +89,7 @@
   "country_doc": "The open country (ValleyOpenSky). enter: said once on coming into a land ({0} its name, {1} its sky, from `sky`). ahead: what is seen over the land ahead ({0} its name). coming: what the land shows before a change ({0} = rough time). says_ahead: added by a traveller who is asked. The rest: heat, the hum before lightning and what comes of it, a gale.",
   "country": {
     "enter": "{0}. {1}",
-    "sky": {"clear": "A clear sky.", "overcast": "Grey and dry.", "fog": "Fog lies on it.", "rain": "It is raining here.", "storm": "There is thunder in it.", "snow": "Snow is falling.", "blizzard": "A white wind blows.", "sandstorm": "Sand is blowing.", "heatwave": "The heat stands still."},
+    "sky": {"clear": "A clear sky.", "overcast": "Grey and dry.", "fog": "Fog lies on it.", "rain": "It is raining.", "storm": "There is thunder in it.", "snow": "Snow is falling.", "blizzard": "A white wind blows.", "sandstorm": "Sand is blowing.", "heatwave": "The heat stands still."},
     "ahead": {
       "fog": "White fog lies over the {0} ahead.",
       "rain": "A grey curtain of rain hangs over the {0} ahead.",
@@ -126,5 +126,113 @@
     "struck": "Lightning! It throws you down, and your ears ring.",
     "gale": "The wind leans on you. With it at your back, or in the lee of a hill, you would go faster.",
     "gale_ride": "Your horse puts her head down into the wind. With it at your back she would go faster."
+  },
+  "shelter": {
+    "fact_roof": "Shelter",
+    "fact_horse": "Your horse",
+    "roof_room": "A roof and walls: dry, and out of the wind",
+    "roof_roof": "A roof, open at the sides",
+    "roof_lee": "No roof, but a wall against the wind",
+    "roof_open": "None",
+    "horse_dry": "Under a roof as well",
+    "horse_out": "Stands out in it",
+    "body_dry": "What falls, falls outside. You can sit here as long as it lasts, and your clothes will dry.",
+    "body_lee": "The wind goes over you here. It is cold, but it can be borne.",
+    "body_open": "There is nothing over you. An hour and more of this, and you will be wet through and cold, and your horse stiff. Under a roof you would wait it out dry.",
+    "wait_fair": "Wait until it has gone by ({until})",
+    "fire": "Make a small fire and dry yourself (half an hour)",
+    "fire_line": "The sticks smoke, then catch.",
+    "fire_done": "You are dry and warm again.",
+    "no_fire_wet": "No fire takes with this falling on it. Under a roof it would.",
+    "no_fire_wind": "The wind would have it before it caught. Behind a wall it would burn.",
+    "horse_stiff": "Your horse has stood out in it for hours and is stiff with cold. Walk her a while before you ask for more.",
+    "sign_room": "There is a roof to the {dir}, some {m} metres off, with walls round it. It would keep this off you.",
+    "sign_roof": "There is a roof to the {dir}, some {m} metres off. It would keep the wet off you.",
+    "sign_name": "That is {title}.",
+    "prompt": "[@interact] Speak to the {who}",
+    "company_sub": "In here out of the weather",
+    "ask_weather": "\"How long will it last?\"",
+    "ask_road": "\"Where do you come from? How is the way?\"",
+    "ask_leave": "Leave them be",
+    "says_by": "It will have gone by {when}, I think. I am not going out before.",
+    "says_holds": "That one has settled in. It will hold through the night and longer. If you must go on, go warm.",
+    "says_over": "Over already, by the sound of it. I only stay for my feet.",
+    "people": [
+      {
+        "name": "pedlar",
+        "title": "A pedlar",
+        "role": "merchant",
+        "does": "idle_look",
+        "greets": [
+          "Come in, there is room for two and a pack. Mind the needles.",
+          "Wet ribbons sell to nobody. So here I stand.",
+          "Shake yourself out over there, if you please. This is all paper."
+        ],
+        "came": [
+          "From the last village, with half of what I took there.",
+          "I go from door to door. Today the doors were far apart."
+        ]
+      },
+      {
+        "name": "drover",
+        "title": "A drover",
+        "role": "farmer",
+        "does": "idle_look",
+        "greets": [
+          "The beasts have more sense. They lay down an hour ago.",
+          "I left the herd in the hollow. They will keep, and so will I.",
+          "You ride in this? I would not send a dog."
+        ],
+        "came": [
+          "Up from the low pastures, on foot, behind forty tails.",
+          "From the market. Sold well, walked badly."
+        ]
+      },
+      {
+        "name": "pilgrim",
+        "title": "A pilgrim",
+        "role": "commoner",
+        "does": "idle_look",
+        "greets": [
+          "A roof is a prayer somebody finished. Sit down.",
+          "I have walked eleven days, and nine of them were wet.",
+          "There is always one more under a roof than one thinks. Be welcome."
+        ],
+        "came": [
+          "From shrine to shrine. This is no shrine, but it is dry.",
+          "From my own door, eleven days back. I no longer count the hills."
+        ]
+      },
+      {
+        "name": "charcoal burner",
+        "title": "A charcoal burner",
+        "role": "labourer",
+        "does": "idle_look",
+        "greets": [
+          "My clamps can look after themselves in this. I cannot.",
+          "Do not mind the black. It does not come off, wet or dry.",
+          "Quiet. One hears the drops change before it turns."
+        ],
+        "came": [
+          "Out of the wood. Three clamps lit, and now this.",
+          "From the clearings. Nobody passes there but owls."
+        ]
+      },
+      {
+        "name": "messenger",
+        "title": "A messenger",
+        "role": "commoner",
+        "does": "idle_look",
+        "greets": [
+          "An hour, no more. The letter is dry, and that is what counts.",
+          "If anybody asks, I was never standing still.",
+          "Good, somebody else who is not mad enough to go on."
+        ],
+        "came": [
+          "From one lord to another. They never write in fair weather.",
+          "Straight along the road, since before light."
+        ]
+      }
+    ]
   }
 }

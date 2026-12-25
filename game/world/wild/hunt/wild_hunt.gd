@@ -347,6 +347,9 @@ func _fallen(lv: Node, land: ValleyLand, st: WildPlacesStore) -> void:
 		for id: String in herds:
 			if (herds[id]["kin"] as Dictionary).has(cid):
 				_taken(lv, id)
+				if ValleyHuntingLaw.of(lv) != null:
+					c["kept"] = ValleyHuntingLaw.kept(id)
+					ValleyHuntingLaw.of(lv).on_fallen(lv, ValleyPlaces._slot(lv), id, p)      # cloud WE: whose deer it was
 	st.lies = lies
 
 

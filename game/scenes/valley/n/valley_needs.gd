@@ -435,7 +435,7 @@ func _env(slot: int, exertion: float) -> Dictionary:
 	if ValleyHouseInside.sheltered(host) and slot == _slot():      # V118: under his own roof, by his own fire
 		rain = 0.0
 		near_h = near_h or ValleyHouseInside.by_fire(host)
-	return {
+	return ValleyShelter.env(host, slot, {      # cloud WE: a roof, a wall, the open wind
 		"exertion": exertion,
 		"ambient_temp_c": amb,
 		"rain": rain,
@@ -448,7 +448,7 @@ func _env(slot: int, exertion: float) -> Dictionary:
 		"wet_cold_dt_sec": 0.0,        # NeedsSim's wet and cold are stepped by the frame (LivingValley._process)
 		"tick": _tick_now(),
 		"settlement_id": maxi(1, s.active_settlement_id),
-	}
+	})
 
 
 ## LivingClock.chronicle_advanced: the game minutes it moved wait for the next drain (only with needs full).

@@ -916,6 +916,10 @@ func camp_check(lv: Node) -> Dictionary:
 			fresh = true
 	if not fresh:
 		return {"ok": false, "why": _line("card.camp_done_today")}
+	var roof := ValleyShelter.of(lv)       # cloud WE: no camp fire burns with the rain on it
+	var wet := roof.fire_refusal(lv) if roof != null else ""
+	if wet != "":
+		return {"ok": false, "why": wet}
 	return {"ok": true, "why": ""}
 
 
