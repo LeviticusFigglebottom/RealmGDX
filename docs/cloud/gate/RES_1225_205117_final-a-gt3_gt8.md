@@ -1,9 +1,25 @@
-# Result 1225_205117_final-a-gt3_gt8 (part, 2 to come, 21:13 UTC, by GT8)
+# Result 1225_205117_final-a-gt3_gt8 (part, 1 to come, 21:22 UTC, by GT8)
 - branch: claude/cloud-z-final@86ae5988; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_closed_in_the_valley | **FAIL** | 1 | 745 | 0 | 0 |
 | test_country_settings | PASS | 0 | 241 | 0 | 0 |
+
+**test_closed_in_the_valley** (rc=1, 745 s)
+```
+FAIL CV3 planted, the sheets left at work: the engine finds [] (CLOSED after 1.0 s: 2 sheets of the map at work)
+CLOSED IN THE VALLEY: FAIL (1)
+(tail)
+ok   CV1 closed 3 s after the valley stands: ends with 0, left in the pool []
+ok   CV2 CLOSED after 3.0 s: 2 sheets of the map at work
+ok   CV2 at the tree's end the sheets have tasks and groups open: LEFT 0
+ok   CV1 closed 8 s after the valley stands: ends with 0, left in the pool []
+ok   CV2 CLOSED after 8.0 s: 2 sheets of the map at work
+ok   CV2 at the tree's end the sheets have tasks and groups open: LEFT 0
+FAIL CV3 planted, the sheets left at work: the engine finds [] (CLOSED after 1.0 s: 2 sheets of the map at work)
+CLOSED IN THE VALLEY: FAIL (1)
+```
 
 **test_country_settings** (rc=0, 241 s)
 ```
