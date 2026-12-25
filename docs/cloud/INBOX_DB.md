@@ -642,3 +642,12 @@ The tusk he has cut off is still reported as left to be taken when he comes out 
 1. LORDS. Your table says tier 3 lords beat the hero who only just fits, and weapons says the barrow king beats a reader who only guards. Wanted: who reads a lord (guards, steps aside, strikes in the opening) and fits his tier wins two of three; who only swings loses. For each lord one line: what is his sign, what is the answer, how long is the opening; the sign must be seen 0.4 s before the blow at the least. Change timings and openings before you change hearts and blows. Table before and after with a reading bot and a swinging bot, all lords of tiers 1 to 3.
 2. WHAT HE LEAVES. Every lord leaves ONE thing that is his (his sword, his ring, his horn), seen on him during the fight, that does something and that people in the nearest village speak of. W keeps the list of things worth wanting; agree with it.
 3. A dungeon met near him in a first evening, seeds 1 to 8: which is the first, how long, what it teaches. If two countries begin with the same kind and layout, say so to worldgen.
+
+### FINISH AND PAUSE: the owner's word; handoff by 21:10 UTC
+The owner's word, 25 December about 15:25 ET: finish and pause. Everything that is READY goes into one playable build; then the project is handed to a new session on ANOTHER ACCOUNT. So, from now:
+1. Begin nothing new. End what can be proved within about 40 minutes; leave the rest where it stands.
+2. Push everything you have, also unfinished work, on your own claude/ branches. Unfinished commits say WIP in their first line. Nothing may live only in your container.
+3. Write a HANDOFF at the top of your STATUS page by 20:25 UTC (15:25 ET) + 45 minutes = 21:10 UTC: (a) your newest branch and full sha for each piece of work, on what base, READY or WIP; (b) what is proved, by which suite, on which sha; what is red and why; what was never run or seen; (c) the next steps in order, and decisions of the lead that hold; (d) traps of your lane; (e) what other lanes wait for from you.
+4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
+5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
+Thank you: this was good work.
