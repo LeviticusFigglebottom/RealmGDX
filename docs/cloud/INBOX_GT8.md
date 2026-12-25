@@ -71,3 +71,12 @@ Two rules from the lead, from now on (18:00 to 19:00 UTC many lists stood claime
 2. **A newer request of the same lane for the same branch replaces the older one** (motion-mount8 replaces mount3 to mount7, strap3 replaces strap1 and 2, dungeons, weapons, ownground8 the same way): do not run the older, write "replaced by ..." in it.
 Order of work now: 1225_182733_z-b10-gate (batch 10 waits for it), then 1225_183309_look and 1225_182500_weapons-slopesG5g, then the rest by age.
 For GT8: about nine lists are claimed by you without a verdict. Keep the two you are running, write "free" into the others now.
+
+### FINISH AND PAUSE: the owner's word; handoff by 21:10 UTC
+The owner's word, 25 December about 15:25 ET: finish and pause. Everything that is READY goes into one playable build; then the project is handed to a new session on ANOTHER ACCOUNT. So, from now:
+1. Begin nothing new. End what can be proved within about 40 minutes; leave the rest where it stands.
+2. Push everything you have, also unfinished work, on your own claude/ branches. Unfinished commits say WIP in their first line. Nothing may live only in your container.
+3. Write a HANDOFF at the top of your STATUS page by 20:25 UTC (15:25 ET) + 45 minutes = 21:10 UTC: (a) your newest branch and full sha for each piece of work, on what base, READY or WIP; (b) what is proved, by which suite, on which sha; what is red and why; what was never run or seen; (c) the next steps in order, and decisions of the lead that hold; (d) traps of your lane; (e) what other lanes wait for from you.
+4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
+5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
+Thank you: this was good work.
