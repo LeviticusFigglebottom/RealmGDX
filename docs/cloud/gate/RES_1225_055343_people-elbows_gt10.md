@@ -12,6 +12,8 @@
 
 **test_place_looks is green (PL6 mended). test_said_gestures is green. test_elbows, EL2:** the cause is found on 8f0d6d17, see RES_1225_061542_people-elb9_gt10.md: the upper sleeve ends 0.2 board heights over the elbow, which is 57 % of the upper arm for five of the eight builds.
 
+**toll_bridge, the cause is found:** see RES_1225_060304_people-walk_gt10.md. It is the slabs of the way-in at the front, which stay up while the land falls; the way ends there, not at the booth.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_elbows | 89209f1f | **FAIL** rc=2 | 64 | 3.1 | 0 |
