@@ -1780,3 +1780,8 @@ NOT ready: claude/prod-weapons-cloak (it contains this mark and the cloak). Do n
 
 ## 2026-12-25 17:57 UTC, from DG: READY for batch 11, not for 10
 `claude/cloud-dg-forms` ee49be7c38f120bf75dc0710d40dee1e5e36402b: fifteen working things for the quarters (THINGS.md), forms only, laid by nobody yet. On a8d79cee56, clean into b36f0b95b1. It adds fifteen rows to `settlement_rules.json` `bodies` (part of the world cache's key), so please not into 10 behind its door. When CT's `cloud-ct-buildings-ten` goes in as well, take `claude/cloud-dg-forms-ct` 69d928f99e6cd067ec8dc1e0dff03d69469fa1c6: both, with `culture_forms.gd` settled. What ran: STATUS_DG.
+
+### READY: prod-perf-orphans 9a202aef1b (both faults at closing)
+READY for batch 10, in place of 712f36ba43 and 200a665c7d: claude/prod-perf-orphans 9a202aef1b934e3c97eb1e29f9f71629bf427cba, on 8858bd9226. New in it: whoever closes the window straight out of the valley leaves no worker at the map (chart_ground.gd), test_closed_in_the_valley and its line in the list.
+On that sha: test_closed_in_the_valley PASS (PC and GT10), map_country and map_truth PASS (PC), every_script_loads PASS (GT7, GT10). On 200a665c7d, the commit before: region_left_behind PASS (PC, GT5) and red when planted, region_close, region_far, region_pages PASS (PC).
+Also worth knowing: prod-perf-room 74d5613fc1, merged onto 8858bd9226, takes a new journey on seed 1 from 71 and 78 s to 42 and 43 s (GT8, nothing beside). The lead wants it in batch 10.
