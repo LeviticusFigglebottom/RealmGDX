@@ -1,18 +1,22 @@
-# Result 1224_233500_switch-first-a_gt3 (part, 7 to come, 00:06 UTC, by GT3)
+# Result 1224_233500_switch-first-a_gt3 (part, 7 to come, 00:15 UTC, by GT3)
 - branch: claude/cloud-t-switch @ d7bfed25c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **From 00:08 UTC on `claude/pc-country-on` 4d04747b0:** test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts and a second look at the crash (row test_config_menu_offer.on_4d04747b). All others here are d7bfed25c. test_ws8b_valley_barrow, test_barrow_end and test_valley_save_behind_play are GT4's.
 
 REALM_REGION unset: the country as a new journey gets it. A row ending in `.region_0` is the same suite on the same sha with REALM_REGION=0: green there, the red is the switch's; red there too, it is the tree's own.
 
-**test_config_menu_offer: the switch's, twice over (whole and without a crash with REALM_REGION=0).**
+**test_config_menu_offer on 4d04747b0: the crash is GONE** (ends by itself, exit 1 for one row, no "Error calling deferred method"); **34 of 35 green. The row left is the test's, not the page's:** "O1: no rule nothing reads is offered" lists 24 rules (world.size, biomes.edge_blend_m, content.clutter ...). The page (schema_config.gd is_offered, line 286) offers a country rule, or one with `reach_region: live`, as soon as the country is on; the test's `want` still asks for `reach` "live" or "chronicle", and those 24 say `reach: pending` in schema.json. `want` needs the same two ways in when `country` is true. Nothing for the player to notice.
+
+What follows is d7bfed25c. **test_config_menu_offer: the switch's, twice over (whole and without a crash with REALM_REGION=0).**
 
 1. **A crash as the game ends, in both runs** (exit -6, "corrupted size vs. prev_size in fastbins"), right after "Error calling deferred method: 'RefCounted::_made'". `_made` is in scenes/menu/journey_places.gd: with the country on, New Journey has a worker make the country's plan ("start places"), and that worker calls `_made.call_deferred` when it is done. Nobody waits for it when the page or the game is left before that. By the source, not proved on a player's way: **who quits from New Journey within the seconds the plan takes can meet it.** Cure: keep the task's id, wait for it when the page goes (NOTIFICATION_PREDELETE or the menu's exit) and call nothing after that.
 2. **Six rows O1 want the country's rules hidden,** and with the country on they are offered: world.size, world.size_km, world.climate_spread, world.dungeon_density, biomes.target_count and the like. That is what the switch is for; the test has to ask for them by whether the country is open. For T: is each of them meant to be on the page tonight?
 
 **test_camp_mod_e2e: the tree's own, not the switch's:** the same two rows K4 are red with REALM_REGION=0. The barter for the string of shells is shut ("barter:7 (shut)") when he comes to it: after flint for a hide only barter 1 and 2 stand open, so the chain of three trades does not get to its end, and the pack's good never reaches his hands.
 
-8 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_text_fit_inn_talk
+**test_save_memory: one row, M2; whose it is comes with test_save_memory.region_0.** With the country on the ten saves "add" 216 MB by the autosaves (at most 8) and 243 in all. The growth levels off (85, 138, 187, 199, 206, 212, 216), which looks more like the country still arriving round him during the measurement than like saves that hold something; M3, M5 and M6 (nothing decoded is held, nothing of the old world left after F9) are green. test_save_memory.run2_after_settling is my own copy on 4d04747b0 that first waits, without a save, until the memory stands still: it decides between the two.
+
+9 pass, 7 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_save_memory, test_text_fit_inn_talk, test_we_horse_keys
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -20,12 +24,16 @@ REALM_REGION unset: the country as a new journey gets it. A row ending in `.regi
 | test_camp_mod_e2e | **red** | 283 | 3.3 | 2 |
 | test_camp_mod_e2e.region_0 | **red** | 301 | 3.4 | 2 |
 | test_config_menu_offer | **red** | 73 | 2.5 | 2 |
+| test_config_menu_offer.on_4d04747b | **red** | 78 | 2.5 | 2 |
+| test_config_menu_offer.on_4d04747b.region_0 | PASS | 85 | 2.5 | 2 |
 | test_config_menu_offer.region_0 | PASS | 81 | 2.5 | 2 |
 | test_config_menu_offer.run2 | **red** | 89 | 2.5 | 2 |
 | test_controls_remap_journey | PASS | 246 | 3.9 | 2 |
 | test_pack_dungeon_e2e | PASS | 202 | 3.8 | 3 |
 | test_pad_first_hour | PASS | 373 | 4.4 | 2 |
+| test_save_memory | **red** | 353 | 4.2 | 2 |
 | test_text_fit_inn_talk | PASS | 98 | 4.8 | 1 |
+| test_we_horse_keys | **red** | 579 | 4.1 | 1 |
 | test_world_days_follow | PASS | 52 | 2.7 | 2 |
 | test_ws8b_barrow_save | PASS | 219 | 2.9 | 3 |
 
@@ -54,6 +62,12 @@ CHECK FAIL O1: world.climate_spread is not offered
 TEST config_menu_offer FAIL (35 checks, 6 failed)
 ```
 
+test_config_menu_offer.on_4d04747b:
+```
+CHECK FAIL O1: no rule nothing reads is offered ["world.size", "world.size_km", "world.climate_spread", "world.climate_axis", "world.dungeon_density", "world.poi_density", "biomes.enabled", "biomes.weights", "biomes.target_count", "biomes.patch_scale_km", "biomes.climate_fidelity", "biomes.edge_blend_m", "biomes.overlay_rate", "people.uniqueness_strictness", "culture.style_spread", "culture.biome_
+TEST config_menu_offer FAIL (35 checks, 1 failed)
+```
+
 test_config_menu_offer.run2:
 ```
 CHECK FAIL O1: no rule nothing reads is offered ["world.size", "world.size_km", "world.climate_spread", "world.climate_axis", "world.dungeon_density", "world.poi_density", "biomes.enabled", "biomes.weights", "biomes.target_count", "biomes.patch_scale_km", "biomes.climate_fidelity", "biomes.edge_blend_m", "biomes.overlay_rate", "people.uniqueness_strictness", "culture.style_spread", "culture.biome_
@@ -63,4 +77,17 @@ CHECK FAIL O1: biomes.target_count is not offered
 CHECK FAIL O1: world.dungeon_density is not offered 
 CHECK FAIL O1: world.climate_spread is not offered 
 TEST config_menu_offer FAIL (35 checks, 6 failed)
+```
+
+test_save_memory:
+```
+FAIL M2 ten saves (10 written, 4 of 4 files whole): the autosaves add 216.0 MB (at most 8), all together 242.6 (at most 40): interval +84.9, travel +137.9, rest +186.8, interval +198.7, travel +206.4, interval +211.8, rest +216.0, quick +244.2, quick +234.1, quick +242.6
+SAVE MEMORY: FAIL (5/6)
+```
+
+test_we_horse_keys:
+```
+  [FAIL] RIDE :: the move keys take her out from the rail -- 8.4 m from home
+  [FAIL] HOLLOW :: in the hollow the key hunts, and says the licence covers it -- [@interact] Read the tracks in Stag Hollow (your licence covers it)
+  [FAIL] HOLLOW :: a deer falls to him, and it is no deed -- 0 pieces, deeds 1 -> 1
 ```

@@ -1,12 +1,20 @@
-# Result 1224_233500_switch-war_gt9 (part, 18 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (part, 15 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 4 red, 18 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 11
+- **7 pass, 9 red, 15 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 16
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
 **test_war_march, 26 of 27, not the switch's:** the same row alone is red with REALM_REGION=0, so it is the tree's own: "the march card names both hosts and the war's daily cost" (test_war_campaign_journey.gd:507 wants the words "men" and "coin a day" on the card).
 
 **From 00:08 UTC on (INBOX_GT9) what had not begun runs on claude/pc-country-on 4d04747b;** the column "commit" says which. Comparisons with REALM_REGION=0 run on the sha of the red row.
+
+**test_war_preset_frontier, 7 of 8, not the switch's:** the same row is red with REALM_REGION=0 ("the battle is fought and the ruler, who stayed, hears of it", no word comes). It was red on next5 on 23 December too.
+
+**test_war_preset_bound, 2 of 3, not the switch's:** the same row is red with REALM_REGION=0, and was on next5 on 23 December: the card says "The wars here are yours to begin" where the test wants a seed on which no war can be declared.
+
+**test_war_preset_wide, 12 of 13:** "the league was called by the click". Known red on next5 on 23 December; the run with REALM_REGION=0 follows.
+
+**test_envoys, 15 of 16, not the switch's:** the same row is red with REALM_REGION=0: "the card says who asks what, both hosts, and until when". The card holds a ruler, 597 men, "5 days from now"; test_envoys.gd:132 wants the ruler's name, the men as the history counts them and "days from now", so one of the first two differs from the card.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -20,7 +28,12 @@
 | test_war_preset_dark | d7bfed25 | pass | 337 | 4.3 | 0 |
 | test_war_preset_cities | d7bfed25 | pass | 265 | 4.1 | 0 |
 | test_war_preset_frontier | d7bfed25 | **FAIL** rc=1 | 273 | 4.3 | 0 |
+| test_war_preset_wide | d7bfed25 | **FAIL** rc=1 | 536 | 4.5 | 0 |
+| test_war_preset_bound | d7bfed25 | **FAIL** rc=1 | 293 | 4.1 | 0 |
 | test_war_march (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 291 | 4.2 | 0 |
+| test_envoys (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 453 | 4.5 | 0 |
+| test_war_preset_frontier (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 207 | 4.0 | 0 |
+| test_war_preset_bound (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 203 | 4.0 | 0 |
 
 **test_war_march** @ d7bfed25 (rc=1, 444 s)
 ```
@@ -37,7 +50,32 @@ FAIL [EMBASSY] the card says who asks what, both hosts, and until when  (A tribu
 FAIL [FRONTIER] the battle is fought and the ruler, who stayed, hears of it  ([])
 ```
 
+**test_war_preset_wide** @ d7bfed25 (rc=1, 536 s)
+```
+FAIL [CALL] the league was called by the click
+```
+
+**test_war_preset_bound** @ d7bfed25 (rc=1, 293 s)
+```
+FAIL [BOUND] the card says before the start that no war can be declared  (A Great Crown / The Chiefdom of Norothas, under Katla of Lorarbrook / 12 towns, 8,518 people, 278,819 in the treasury. / Your strongest neighbour, the Kingdom of Varenmar, can call out 120 men to your 212. The wars here are yours to begin, and yours to pay for.)
+```
+
 **test_war_march (REALM_REGION=0)** @ d7bfed25 (rc=1, 291 s)
 ```
 FAIL [MARCH] the march card names both hosts and the war's daily cost  (The host marches / the Empire of Vararford against the Holy See of Caeloias / Leave /  / The levy falls in behind the banners on the road toward Torenfell. You said you would march with it: the hours pass on the road until the hosts meet, and you and your band stand in its line. Or stay, and hear th)
+```
+
+**test_envoys (REALM_REGION=0)** @ d7bfed25 (rc=1, 453 s)
+```
+FAIL [EMBASSY] the card says who asks what, both hosts, and until when  (A tribute is asked / the Empire of Vararford / Leave /  / The envoy of the Empire of Vararford does not sit down. "My lord asks 400 coppers, for the peace between us, and does not ask it twice." Sent home without it, they may come back with their host. He waits until 00:00, 5 days from now; silence sends him home too. / Their ruler / Dagna of Pellorwick / Can call out / 597 men / Our host / 81 men /  /  / Pay the tribute / 400 coppers; the crown's standing suffers a little, and their ruler is content / Send him home witho
+```
+
+**test_war_preset_frontier (REALM_REGION=0)** @ d7bfed25 (rc=1, 207 s)
+```
+FAIL [FRONTIER] the battle is fought and the ruler, who stayed, hears of it  ([])
+```
+
+**test_war_preset_bound (REALM_REGION=0)** @ d7bfed25 (rc=1, 203 s)
+```
+FAIL [BOUND] the card says before the start that no war can be declared  (A Great Crown / The Chiefdom of Norothas, under Katla of Lorarbrook / 12 towns, 8,518 people, 278,819 in the treasury. / Your strongest neighbour, the Kingdom of Varenmar, can call out 120 men to your 212. The wars here are yours to begin, and yours to pay for.)
 ```

@@ -8,14 +8,15 @@
 
 **2026-12-24 17:10 UTC: new session started** (after the usage limit). First next5's two open rows and its final sha, then the levy's stalls and next6 0515da930.
 
-## 24 December, 22:35 UTC: where the batches stand (newest; kept true)
+## 25 December, 00:16 UTC: where the batches stand (newest; kept true)
 | Batch | branch | State |
 | --- | --- | --- |
 | next5 | `claude/cloud-z-next5` c51d725a4 | closed; in the country's tree |
 | 1 | c1294f9b5 | taken by the lead, libraries built |
-| **2** | **`claude/cloud-z-next6` b9bcc4de7** | **FINAL, named to the lead (INBOX_LEAD, 22:35 UTC).** On `pc-country-pt3`; Y join8, DB's hands, N with W, CT's civic, WE's fixes, all READY. No C++ |
-| **3** | `claude/cloud-z-batch3` | PR-true (READY da3fda57c), U (READY a5c25cc27), DG (`-batch3` f9614ccd3): joined on batch 2, `chronicle_ci` whole on the rehearsal; needs one build of the libraries |
-| 4 | | T joins itself onto batch 2; X (`join6` e34bfe3bd on batch 2), Y's bodies, SK, MQ as each is READY |
+| 2 | `claude/cloud-z-next6` b9bcc4de7 | taken by the lead, baked and proved in `pc-country-pt3` (f389ba79b) |
+| **3** | **`claude/cloud-z-batch3` 35f79ece3** | **NAMED to the lead (INBOX_LEAD).** On pc-country-pt3 ec5216f17; PR-true, U-next6, DG, N-relief, WE-ice, the loom. Needs one build of the libraries. Red: dg_earth 35/36 (DG), siege_town and plot_crown (U, seeds), we_ice_lands IL3 (WE, red on its own sha too) |
+| 4 | `claude/cloud-z-batch4` a8fcd89ef | batch 3 + Y's 58 bodies 41141e880; game files only; being proved |
+| 5 | `claude/cloud-z-batch5` ba61b8a88 | batch 4 + X join6 15eb514b7 (13 files settled); not loaded yet. Next on it, as each is READY: DG's slope 7d640a8da, T (`cloud-t-switch`), U-country, MQ, SK, Y's second sha |
 
 **Batch 2, what was proved on the way**: 2,900 scripts load, first hour, P4-06 whole again (the barrow's 45 single boxes are one mesh a thing: 104 surfaces of 120), the barrow's traps 56 of 56 and its journey, the council's hall, N's share, W's barter without a loop, land_lint, save_audit. **Was red, cured:** `test_wayside_journey` WJ7 (the road's camps break up every two hours, and in the rain: the test goes on to the next), `test_onward_villages` (it answers the bridge's warden; then it found Belorgard's horses in another town).
 **What the joins showed, and only they:** N's price rule with PR's terms; the horse's keep and the share's save registered twice; W's loom on the step of Y's board; two cures for the sky's day (N's stays, U's names call it); `EK_RELIEF` (PR) without a name in the game's list, one number before DG's six; a merge marker committed in PR's `SAVES.md`. I run a check of doubled names, keys and registrations after each merge now.

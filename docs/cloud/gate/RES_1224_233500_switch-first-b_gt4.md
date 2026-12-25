@@ -1,12 +1,14 @@
-# Result 1224_233500_switch-first-b_gt4 (part, 00:02 UTC, 5 to come)
-- branch: claude/cloud-t-switch; run on d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 15 pass, 4 not green; SCRIPT ERROR 318
+# Result 1224_233500_switch-first-b_gt4 (part, 00:13 UTC, 4 to come)
+- branch: claude/pc-country-on 4d04747b0 (rows begun before 00:06 UTC on claude/cloud-t-switch d7bfed25; the commit stands in each row); run on d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 16 pass, 4 not green; SCRIPT ERROR 318
 
 **Taken by GT4: test_barrow_keeps_him, test_barrow_mouth, test_ws8_valley_dungeon_combat, test_save_long_war, test_save_behind_play, test_n_horse_e2e, test_db_barrow_king, test_valley_site_dungeons_live_backend, test_qa_first_hour_and_save_fuzz_bot, test_two_slot_valley_soak, test_inn_purse, test_ws9_census_dungeon, test_orientation_card_moves_on, test_orientation_never_sticks, test_orientation_line, test_map_stall, test_town_election_day, test_town_market_day, test_defeat_frame, test_fix_defeat, test_site_puzzles_by_hand.** What is not named here is not mine. REALM_REGION unset; a red row runs once more with REALM_REGION=0 (the rows so named).
 
 **test_save_long_war: not the switch's; the same with REALM_REGION=0.**
 - LW1 wants a save over 20 MB ("a large one") after thirty days of war; it is 3.7 MB on both. Saves have become smaller, so the row asks nothing any more until its size is set anew (or the days are not what they were).
 - **LW4 is green but does not see everything:** its own `_diff` (line 32) compares a Dictionary with a number and breaks off, 159 times on both. So there are places in the save that hold a dictionary on one side and a number on the other after loading and saving again, and the row cannot say so. `typeof(a) != typeof(b)` asked first would show them.
+
+**test_save_behind_play, 30 of 31: not the switch's; S9 has no verdict here.** Its nine child games are given 30 s to write a sixth save, and none had written one ("up to save 0"), so nothing was killed in the middle of a save. The reason: a child must first load the test's own script, and that takes 37.6 s on this tree and 55 s on e9cb4dfe, which has no switch (measured on a busy box, a script that only loads it). The suite ran in 41 to 51 s on older commits and took 883 s here. The test names `GameSession`, whose scripts reach the whole game since next6 joined. S1 to S8 and S10 (killed at every single step, damaged files) are green. For the test: count the 30 s from the child's first save. The row with REALM_REGION=0 was stopped, it could not say anything else.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -29,6 +31,7 @@
 | test_town_election_day | - | PASS | 339 | 4.2 | 0 | 1414 | d7bfed25 |
 | test_defeat_frame | - | RED (exit 1) | 333 | 4.1 | 0 | 2828 | d7bfed25 |
 | test_fix_defeat | - | PASS | 398 | 3.9 | 0 | 2828 | d7bfed25 |
+| test_town_market_day | - | PASS | 172 | 4.0 | 0 | 1414 | d7bfed25 |
 
 test_save_long_war, the failing lines:
 ```
@@ -129,4 +132,4 @@ FAIL DF3 no frame of the defeat or the wake over 100 ms  [longest, best of up to
 DEFEAT FRAME: 18/19 passed
 ```
 
-To come: test_inn_purse, test_town_market_day, test_site_puzzles_by_hand, test_defeat_frame.REALM_REGION=0, defeat_frame_alone
+To come: test_inn_purse, test_site_puzzles_by_hand, test_defeat_frame.REALM_REGION=0, defeat_frame_alone

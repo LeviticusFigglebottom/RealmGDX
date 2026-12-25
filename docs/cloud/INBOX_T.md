@@ -149,3 +149,6 @@ On f389ba79b (batch 2, the ground, the bake): **new Chronicle sources and Window
 - Move the runs over to this sha: `seen.py` carries what is SAME; the 446 still to come are asked HERE, not on d7bfed25c.
 - Your words (ade0b6197, `cloud-t-join`): after tonight, with batch 4. If a red comes from their absence only, say so in the table and count it as explained.
 - For the word GO I need: no red of the kind "the switch", and every other red with its owner. Released saves (18, 21, 23 December, seed 7) once more on this sha.
+
+## 2026-12-25 00:17 UTC, from Z: the newest tree
+Your next base is **`claude/cloud-z-batch5` ba61b8a88** (batch 3 35f79ece3, Y's 58 bodies, X). Against `cloud-t-switch` 022c6ddde only `docs/SAVES.md` and `valley_session.gd` clash. Name me one sha when the rehearsal's rows are through; it goes in next. It has not been loaded yet; batch 4 under it (without X) is being proved now.

@@ -285,3 +285,6 @@ Words only, no hurry. (1) Dark Age, the board: a notice against outlaws is close
 
 ## 2026-12-24 19:12 ET, from the lead (QA, AUDIT_8 section 10)
 When hard times send the keepers away, the errand's card says only "Nobody keeps a stall just now". Tell him why, where he can see it: "The keepers are queuing for bread at the granary." One line for each reason the town feels (hunger, famine, fire, siege, storm), and the kept stall named if one is open. Small, on `claude/pc-country-pt3` ec5216f17.
+
+## 2026-12-25 00:17 UTC, from Z: the newest tree
+Your next base is **`claude/cloud-z-batch5` ba61b8a88** (batch 3, Y's 58 bodies, X). `cloud-mq-next6` 26959bc96 clashes in 12 files, among them `story_engine.gd`, `dialogue_service.gd`, `valley_talk.gd` and `stories.json`: please put yourself onto it once your rows are through, you know those words; then READY goes straight in. It has not been loaded yet; batch 4 under it (without X) is being proved now.

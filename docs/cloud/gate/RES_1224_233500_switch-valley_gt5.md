@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 00:05 UTC, by GT5; 17 of 33)
+# Result 1224_233500_switch-valley_gt5 (partial, 00:19 UTC, by GT5; 22 of 34)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -21,8 +21,13 @@
 | test_we_fire_journey | PASS | 424 | 3.8 | 0 | 1 |
 | test_valley_spell_granary | PASS | 402 | 2.8 | 0 | 0 |
 | test_valley_deeds_live_REGION_0 | **red** (exit 1) | 128 | 3.6 | 0 | 2 |
+| test_we_sickness_journey_REGION_0 | PASS | 383 | 4.1 | 0 | 1 |
+| test_walked_siege_journey | **red** (exit 1) | 217 | 3.9 | 0 | 1 |
+| test_valley_town_crisis | PASS | 158 | 2.6 | 0 | 0 |
+| test_valley_town_voices | PASS | 126 | 2.5 | 0 | 0 |
+| test_war_band_journey | **red** (exit 4) | 1252 | 3.9 | 0 | 1 |
 
-Still to come: test_walked_siege_journey, test_sellsword_muster_journey, test_valley_town_crisis, test_valley_town_voices, test_ws7_economy, test_grounded_props, test_ws5b_granary_mesh, test_ws5b_watch_pursuit, test_ws5b_market_price, test_ws5c_one_purse, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones, test_we_sickness_journey_REGION_0, test_war_band_journey
+Still to come: test_walked_siege_journey_REGION_0, test_sellsword_muster_journey, test_ws7_economy, test_grounded_props, test_ws5b_granary_mesh, test_ws5b_watch_pursuit, test_ws5b_market_price, test_ws5c_one_purse, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
@@ -51,8 +56,28 @@ CHECK FAIL an Arson deed in Belorgard's store, witnesses from the drawn resident
 TEST valley_deeds_live FAIL (18 checks, 2 failed)
 ```
 
+### test_walked_siege_journey: failing lines
+```
+  [FAIL] SHORTAGE :: three days on the siege still holds the town — severity 0.00
+  [FAIL] SHORTAGE :: three days on the siege still holds the town — severity 0.00
+```
+
+### test_war_band_journey: failing lines
+```
+  [FAIL] JOURNEY :: the valley's realm is at war (the Kingdom of Yrorwick) — enemies [], host 0
+  [FAIL] JOURNEY :: the valley's realm is at war (the Kingdom of Yrorwick) — enemies [], host 0
+  [FAIL] BATTLE :: the muster card offers to march with the realm's host
+  [FAIL] BATTLE :: the muster card offers to march with the realm's host
+  [FAIL] BATTLE :: the slot marches with the host — {  }
+  [FAIL] BATTLE :: the slot marches with the host — {  }
+  [FAIL] BATTLE :: a battle of the realm's real hosts is on the field around the player (dev entry fallback)
+  [FAIL] BATTLE :: a battle of the realm's real hosts is on the field around the player (dev entry fallback)
+```
+
 ## Notes
 - test_overhaul_p4_valley_world: P4-01 asks for a basin of 512 by 512 m and finds the country's bounds, 2144 by 2144 m; the relief itself is 40.5 m (18 asked). It reads like the test's old number, not a fault of the world; it runs with REALM_REGION=0 next.
 - test_overhaul_p4_valley_world is green with REALM_REGION=0: **the red is the switch's, and it is the test's number (512 m), not the world.** test_we_sickness_journey: four rows of SJ9 (the cold: snow and chill) are red with the country on; it runs with REALM_REGION=0 next.
 - test_valley_deeds_live: 16 of 18; the arson finds no witness (-1) and the Chronicle does not take the deed, so the granary does not burn. With REALM_REGION=0 next.
 - From here on these rows run on 4d04747b (claude/pc-country-on, by T's word of 00:04 UTC): test_awareness_eye, test_grounded_props, test_sellsword_muster_journey, test_valley_town_crisis, test_valley_town_voices, test_walked_siege_journey, test_waystone_stones, test_we_poaching_e2e, test_ws5b_granary_mesh, test_ws5b_market_price, test_ws5b_watch_pursuit, test_ws5c_granary_lights, test_ws5c_one_purse, test_ws7_economy.
+- **test_valley_deeds_live is not the switch's: red in the same two rows with REALM_REGION=0.** The test looks two frames after 'burn' is pressed and finds no fire and no deed; the rows after it are green, the sergeant asks his fine and grain costs more a day on. So the deed may only come later than the test looks: read from the lines, not tried.
+- **test_we_sickness_journey is the switch's: green with REALM_REGION=0.** Set to snow, the open sky chills 42.9 there and 29.1 with the country on, the very number of the roofed place: in the country nothing falls on him (the air is 0.1 C in both). test_walked_siege_journey: one row, SHORTAGE, 'three days on the siege still holds the town' finds severity 0.00; it runs with REALM_REGION=0 next.
