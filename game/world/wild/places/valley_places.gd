@@ -566,12 +566,13 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 		lv.add_child(bodies)
 		bodies.setup(w, _body_ground(w, d), _seed(lv), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
 		bodies.state_of = body_state.bind(lv)
-		bodies.sky_of = func(id: String) -> Dictionary: return sky_of_place(lv, plan_row(id))
+		bodies.sky_of = func(id: String) -> Dictionary: return sky_of_place(lv, body_row(id))
 	var ses := _session(lv)
 	var home := ses.settlement_culture(home_sid(ses)) if ses != null else ""
 	var home_land := LandOf.home(ses) if ses != null else LandOf.MEADOW
 	var vt := WildPlaces.ValleyTerrain.new(w.landscape)
-	bodies.set_rows((plan_list + nest_bodies(wn, nest_list)).filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])),
+	_mouth_bodies = mouth_rows(d.get(&"entrances") if d != null and d.get(&"entrances") is Array else [])
+	bodies.set_rows((plan_list + nest_bodies(wn, nest_list)).filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])) + _mouth_bodies,
 		func(x: float, z: float) -> String: return PoiSetpiecePlan._culture(d as RegionDesign, Vector2(x, z), String(d.call(&"biome_at", x, z)), _seed(lv), hash(Vector2i(int(x), int(z)))) if d != null and not BASIN.has_point(Vector2(x, z)) else (home if home != "" else "hearthfolk"),
 		func(x: float, z: float) -> String: return String(d.call(&"biome_at", x, z)) if d != null and not BASIN.has_point(Vector2(x, z)) else _valley_biome(vt.district(x, z), home_land))
 
@@ -588,6 +589,32 @@ static func nest_bodies(p_wn: WildNests, list: Array) -> Array:
 
 const BASIN := Rect2(-256, -256, 512, 512)
 const MOUTH_M := 20.0               # a dungeon's mouth has its own body (DB, SiteMouths): no second one there
+
+
+var _mouth_bodies: Array[Dictionary] = []      # the bodies that hold a dungeon's mouth, as rows of places
+
+
+## The dungeons' places whose own body has the mouth in it (PoiBody.holds_mouth), as rows for the stand: the region laid their ground
+## (RegionSites.plan_mouths), so they lie as `planned` ones do. They are no places of the plan: no card, the key there is the mouth's.
+static func mouth_rows(entrances: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e: Dictionary in entrances:
+		if e.has("body"):
+			var m: Vector2 = e["mouth"]
+			var o: Vector2 = e["out"]
+			out.append({"id": String(e["id"]), "poi": String(e["body"]), "pos": Vector3(m.x, float(e["y"]), m.y),
+				"ground": {"pos": e["pos"], "y": float(e["y"]), "yaw": atan2(o.x, o.y), "ground": "level"}})
+	return out
+
+
+## The row a body stands for: a place of the plan, or a dungeon's mouth.
+func body_row(id: String) -> Dictionary:
+	var p := plan_row(id)
+	if p.is_empty():
+		for r in _mouth_bodies:
+			if String(r["id"]) == id:
+				return r
+	return p
 
 
 static func _at_mouth(d: Object, at: Vector3) -> bool:
@@ -631,7 +658,7 @@ class BodyGround extends WildPlaces.Terrain:
 
 ## What a place's body is to show (PoiBody.spec_of): what was done to it, what the world does to it. The Chronicle and the store say it.
 func body_state(id: String, lv: Node) -> Dictionary:
-	var p := plan_row(id)
+	var p := body_row(id)
 	var day := today(lv)
 	if p.is_empty():
 		if wn.rec(id).is_empty():
@@ -887,7 +914,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var at_thing := {}                                  # places at one of whose things he stands: there the key is the thing's, the place's own a step aside
 	if is_instance_valid(bodies):                       # an act of its card, at the thing itself
 		for h: Dictionary in bodies.acts_near(pos):
-			if _choice_open(lv, String(h["id"]), String(h["choice"])):
+			if not plan_row(String(h["id"])).is_empty() and _choice_open(lv, String(h["id"]), String(h["choice"])):
 				var hp: Vector3 = h["pos"]
 				out.append({"id": CAND + String(h["id"]) + ACT + String(h["choice"]), "pos": hp, "reach": PoiBodyStand.ACT_M, "fixed": true, "bias_deg": -20.0})
 				if Vector2(hp.x - pos.x, hp.z - pos.z).length() <= AT_THING_M:

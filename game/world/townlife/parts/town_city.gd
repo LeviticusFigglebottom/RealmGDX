@@ -74,7 +74,7 @@ func look(tl: TownLife, lv: Node) -> void:
 		fire = null
 	var day := day_index(TownLife.now_min(lv))
 	for tw: SettlementCrowd.Town in crowd.towns:
-		if not tw.live and at.distance_to(tw.rec["pos"]) - float(tw.rec.get("reach_m", 0.0)) > SettlementCrowd.LIVE_M + NEAR_M:
+		if not tw.live and at.distance_to(tw.rec["pos"]) - float(tw.rec.get("radius", 0.0)) > SettlementCrowd.LIVE_M + NEAR_M:
 			continue
 		if CityDay.has_day(tw.rec):
 			_give(tl, lv, crowd, tw, day)
@@ -273,7 +273,7 @@ func _curfew(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> voi
 	var c := CityDay._r("stopped")
 	for tw: SettlementCrowd.Town in crowd.towns:
 		var from := int(tw.day.get("curfew_from", -1)) if tw.live else -1
-		if from < 0 or not CityDay._in(int(h), from, int(tw.day.get("curfew_until", 6))) or at.distance_to(tw.rec["pos"]) > float(tw.rec.get("reach_m", 0.0)) + 10.0:
+		if from < 0 or not CityDay._in(int(h), from, int(tw.day.get("curfew_until", 6))) or at.distance_to(tw.rec["pos"]) > float(tw.rec.get("radius", 0.0)) + 10.0:
 			continue
 		var who: SettlementCrowd.Agent = null
 		for a: SettlementCrowd.Agent in crowd.drawn_agents():
@@ -480,7 +480,7 @@ func _bell(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> void:
 		return
 	var here: SettlementCrowd.Town = null
 	for tw: SettlementCrowd.Town in crowd.towns:
-		if at.distance_to(tw.rec["pos"]) <= maxf(float(tw.rec.get("reach_m", 0.0)), 40.0) + 20.0 and CityDay.has_day(tw.rec):
+		if at.distance_to(tw.rec["pos"]) <= maxf(float(tw.rec.get("radius", 0.0)), 40.0) + 20.0 and CityDay.has_day(tw.rec):
 			here = tw
 	var s: Object = lv.get(&"session")
 	if here == null or s == null or (TownLifeLog.of(s).slot(TownLife._slot(lv))["biz"] as Dictionary).is_empty():

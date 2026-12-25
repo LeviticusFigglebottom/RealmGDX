@@ -295,6 +295,9 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 			return int(turn.call(a)) < int(turn.call(b))
 		if bool(a.local) != bool(b.local):
 			return bool(a.local)
+		var own := func(n: Dictionary) -> bool: return not bool(n.accepted) and StoryEngine.beside(String(n.quest_id).trim_prefix(STORY_PREFIX))
+		if bool(own.call(a)) != bool(own.call(b)):       # cloud PR: the town's own story first, until he has taken it down
+			return bool(own.call(a))
 		if int(a.days_remaining) != int(b.days_remaining):
 			return int(a.days_remaining) < int(b.days_remaining)
 		return String(a.quest_id) < String(b.quest_id))

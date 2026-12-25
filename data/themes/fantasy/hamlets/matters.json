@@ -43,6 +43,7 @@
   "posted": "From {village}",
   "out_there": "In {village}, {dir} of here, {breath}. Their notice hangs on the board.",
   "free_home": "{village}, {dir} of here: {breath}. Ask on the board, or go and see.",
+  "free_called": "{village}, {dir} by the road: {breath}.",
   "free_road": "{village} is the nearest place from here, {dir} by the road.",
   "errand_objective": "{who}, in {village}: {why}.",
   "errand_paid": "{title}: done, and {pay} for it.",

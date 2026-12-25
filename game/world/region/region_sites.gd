@@ -409,6 +409,7 @@ const MOUTH_SEEK_M := 24.0             # how far from the site a calmer spot is 
 const MOUTH_SEEK_STEP_M := 2.0
 const MOUTH_WALK_M := 4.0              # and its forecourt likes a walk of about this length, so that who stands there is not in the road
 const CUT_APRON := 0.5                 # the wall of a cut under a stair, hidden in the piece's own earth
+const BODY_FORE_M := 4.0               # the forecourt before a body that holds a mouth
 const MOUTH_OFF_M := 1.5               # its ground keeps this far from a road's edge
 
 
@@ -426,6 +427,11 @@ static func roster_of(design: RegionDesign) -> Dictionary:
 ## a mine's adit, a temple's steps; its row also says where the mouth is and what ground is cut under its stair). Where the
 ## theme has no such pieces, Belorgard's barrow arch (the settlement rules' `entrances` give its size), one prefab for all.
 static func entrance_piece(spec: Dictionary, head := {}) -> Dictionary:
+	var poi := String(spec.get("poi", ""))
+	if bool(spec.get("in_body", false)) and PoiBody.holds_mouth(poi):       # (the plan says it: RegionDesign.make_plan)
+		# the place's own body has the mouth in it: nothing is built here, ValleyPlaces sets the body down
+		var bh := PoiBody.half_of(poi)
+		return {"type": "body/" + poi, "body": poi, "half": bh, "forecourt_m": BODY_FORE_M, "mouth_m": PoiBody.mouth_of(poi).y, "gate_m": bh.y + BODY_FORE_M * 0.5, "seed": 0}
 	if not head.is_empty():
 		var own := SiteMouths.piece(spec, head)
 		if not own.is_empty():
@@ -453,6 +459,8 @@ static func plan_mouths(design: RegionDesign) -> Array:
 		var ps: Dictionary = by_id.get(String(spec.id), {})
 		if ps.is_empty():
 			continue
+		if bool(ps.get("in_body", false)):
+			spec = spec.merged({"in_body": true})
 		var piece := entrance_piece(spec, heads.get(String(spec.id), {}))
 		var site_c: Vector2 = (ps["pos"] as Vector2).snapped(Vector2(0.5, 0.5))
 		var best := _mouth_spot(design, site_c, piece)
@@ -470,13 +478,19 @@ static func plan_mouths(design: RegionDesign) -> Array:
 		if piece.has("spec"):
 			part["kind"] = String(piece["kind"])
 			part["spec"] = piece["spec"]
+		var gate: Vector2 = best["gate"]
+		var clear: Array = [Vector3(gate.x, gate.y, fm)]
+		if gate != mouth:                       # the way through a body to the mouth in it
+			clear.append(Vector3(mouth.x, mouth.y, fm))
 		design.sites.append({"id": id, "kind": "entrance", "pos": c2, "rot": rot, "seed": sd, "y": y, "half": half,
-			"parts": [part], "hedge": PackedVector2Array(), "posts": PackedVector2Array(), "gate": mouth,
+			"parts": [] if piece.has("body") else [part], "hedge": PackedVector2Array(), "posts": PackedVector2Array(), "gate": gate,
 			"track": PackedVector2Array(), "door": mouth, "keep_rects": [Rect2(c2 - half - Vector2(1, 1), half * 2.0 + Vector2(2, 2))],
-			"keep_clear": [Vector3(mouth.x, mouth.y, fm)] + (best["walk"] as Array).map(func(w: Vector2) -> Vector3: return Vector3(w.x, w.y, TRACK_R + 0.5)), "pads": best["pads"], "road": "", "reach": half.length() + fm})
+			"keep_clear": clear + (best["walk"] as Array).map(func(w: Vector2) -> Vector3: return Vector3(w.x, w.y, TRACK_R + 0.5)), "pads": best["pads"], "road": "", "reach": half.length() + fm})
 		design.site_pads.append_array(best["pads"])
 		out.append({"id": id, "plan_site": String(spec.id), "poi": String(spec.get("poi", "")), "slot": int(spec.slot), "pos": c2,
 			"rot": rot, "y": y, "mouth": mouth, "out": SitePlan.turn(rot, Vector2(0, 1)), "seed": sd, "piece": String(piece["type"])})
+		if piece.has("body"):
+			(out[-1] as Dictionary)["body"] = String(piece["body"])
 		if piece.has("door"):                    # the foot of its way in: the prompt is there too, for who walks down
 			var dv: Vector3 = piece["door"]
 			var dw := c2 + SitePlan.turn(rot, Vector2(dv.x, dv.z))
@@ -549,7 +563,8 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 		hi = maxf(hi, h)
 	var y := (lo + hi) * 0.5
 	var mouth := c + front * (float(piece["mouth_m"]) if piece.has("mouth_m") else half.y + fm * 0.5)
-	var near := _road_point(roads, mouth)
+	var gate := c + front * float(piece["gate_m"]) if piece.has("gate_m") else mouth      # where its walk ends: before the piece, or before the body the mouth is in
+	var near := _road_point(roads, gate)
 	var walk: Array = []
 	var cost := hi - lo + maxf(hi - lo - MOUTH_RELIEF_M, 0.0) * 10.0 + (1.0 - front.dot(look)) * 8.0
 	var bed := 0.0
@@ -566,11 +581,11 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 		var steps := int(ceil(gap))
 		for k in range(steps, 0, -1):                       # the walk: an even slope from the road to the forecourt
 			var t := float(k) / float(steps)
-			var q := mouth + ((near[0] as Vector2) - mouth).normalized() * (gap * t)
+			var q := gate + ((near[0] as Vector2) - gate).normalized() * (gap * t)
 			walk.append(q)
 			pads.append_array(PackedFloat64Array([q.x, q.y, TRACK_R, snappedf(lerpf(y, bed, t), 0.25), float(F.Mat.DIRT), 0.0, 0.0, TRACK_APRON]))
 	pads.append_array(PackedFloat64Array([c.x, c.y, 0.0, y, -1.0, half.x, half.y, apron,
-		mouth.x, mouth.y, fm * 0.6, y, float(F.Mat.DIRT), 0.0, 0.0, maxf(2.0, apron * 0.75)]))
+		gate.x, gate.y, fm * 0.6, y, float(F.Mat.DIRT), 0.0, 0.0, maxf(2.0, apron * 0.75)]))
 	if (piece.get("dug", Rect2()) as Rect2).has_area():       # under its stair the land is cut away: the piece brings its own earth
 		var dg: Rect2 = piece["dug"]
 		var dm := c + SitePlan.turn(rot, dg.get_center())
@@ -579,7 +594,7 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 	for p in range(0, pads.size(), 8):
 		if not pad_allowed(design, pads, p):
 			return {}
-	return {"pos": c, "rot": rot, "mouth": mouth, "y": y, "half": half, "relief": hi - lo, "pads": pads, "walk": walk, "cost": cost}
+	return {"pos": c, "rot": rot, "mouth": mouth, "gate": gate, "y": y, "half": half, "relief": hi - lo, "pads": pads, "walk": walk, "cost": cost}
 
 
 ## Every dungeon's mouth and farmstead that stands in a road's way, in words (none should: they belong beside it).
