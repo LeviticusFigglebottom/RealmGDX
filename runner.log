@@ -785,3 +785,6 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 18:37:18 1225_182618_creatures-hill-a_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_1301', 'verdict': 'red', 'rc': 1, 'sec': 47, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '18:37'}
 18:37:30 1225_182624_creatures-hill-b_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_1701', 'verdict': 'PASS', 'rc': 0, 'sec': 48, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '18:37'}
 18:37:53 1225_182624_creatures-hill-b_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_2101', 'verdict': 'PASS', 'rc': 0, 'sec': 47, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '18:37'}
+18:38:37 1225_182624_creatures-hill-b_gt3 {'name': 'test_place_bodies_walk_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 65, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '18:38'}
+18:40:27 1225_182624_creatures-hill-b_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'PASS', 'rc': 0, 'sec': 188, 'peak': 4.7, 'se': 1, 'leak': True, 'beside': 2, 'end': '18:40'}
+18:51:10 1225_173252_z-b10-fourth_gt3 {'name': 'test_region_close', 'verdict': 'PASS', 'rc': 0, 'sec': 641, 'peak': 5.7, 'se': 0, 'leak': False, 'beside': 0, 'end': '18:51'}

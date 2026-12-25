@@ -659,5 +659,13 @@
  "1225_182624_creatures-hill-b_gt3": {
   "branch": "claude/prod-creatures-yards",
   "commit": "fbdee0fb9"
+ },
+ "1225_183309_look_gt3": {
+  "branch": "claude/look-trial-kept",
+  "commit": "28987d006"
+ },
+ "1225_184316_creatures-lands_gt3": {
+  "branch": "claude/prod-creatures-quarters",
+  "commit": "eea259418"
  }
 }
