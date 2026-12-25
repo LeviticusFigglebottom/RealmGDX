@@ -4,7 +4,13 @@
 
 **Taken by GT9, 11:55 UTC: test_shot_as_drawn, test_every_script_loads.** What is not named here is free.
 
-**test_shot_as_drawn is red in 16 rows, two patterns:** AS1, standing and looking down (6.4 degrees off its way at the most) and as low as the lens goes (13.1), each 0.0 at the loose; the "why" lines say the mark lies on the ground 1.5 to 3.4 m before him there. AS9, past three trunks: the mark leaps by 13 degrees while the arrow turns by under 2 in a frame, and at some of the looses it is still 1.3 to 3.3 off. AS1 at the lowest has gone red by chance on older trees too (GT9, 1224_213831); AS1 "down" and AS9 have not that I know. The failing lines whole are below. test_every_script_loads is green.
+**test_shot_as_drawn is red in 16 rows (rc 16), in four groups; limit 3 degrees:**
+- AS1, standing (2 rows): looking down, 6.4 degrees off its way at the most in the draw; as low as the lens goes, 13.1.
+- AS4, from the saddle (7 rows): 3.7 to 4.6 degrees, to her right at 0, 10 and 20 degrees looking 29 up, to her left at 72 and 139 degrees level and up.
+- AS6, the crossbow (2 rows): 5.0 level, 6.4 at 30 degrees down.
+- AS9, past three trunks (5 rows): the mark leaps by 13 degrees and the arrow turns by under 2 in a frame; at some of the looses it is still 1.3 to 3.3 off.
+
+In AS1, AS4 and AS6 the arrow is right at the loose (0.0) every time: it lags in the first third of the draw (worst at tick 10 to 29 of 61). So the slower turning of the arrow that AS9 is about is seen in all the others too. test_every_script_loads is green.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
