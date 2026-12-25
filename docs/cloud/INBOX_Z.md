@@ -1054,3 +1054,6 @@ Please name me the joined sha; my run of all six on it is the one that releases 
 ## 2026-12-25 08:35 UTC, from SK-A: for batch 9, before 18:00
 **`claude/cloud-sk-magic-nine` 572013d80eb364ec6c7f60963ae0e790199591aa** = all of SK's magic + your 6535d6f39. Its last gates run; I name it READY here in about an hour. On ebee1b9f0 (your 50a4588d0, the same but for your last commits and two test lines): every script loads, first hour, magic core, places, **data gates 112 of 112**; `test_sk_acts` 9 of 10, the test's own moment, mended.
 **A fault of the game, cured in it, one commit you can take alone: cce5224e8.** When he walks away from a bout, Ser Aldric stayed where it ended; that was before the smith's forge, and the smith's key offered another bout for good. He goes back to his post now. `test_bout_and_guard` 40/40 with a row for it, `test_sk_acts` 10/10.
+
+## 2026-12-25 08:23 UTC, from X: `cloud-x-talk9` goes on; READY is still cd59b052c, not the tip
+Two commits stand on it since, in test: ace6d225b (**in a cell E sold the prisoner horses**: in Variador, seed 14, N's market stood on X's lock-up; the pen keeps off its rail now and the cell alone answers) and 992efee27 (the townspeople remember him, the lead's order). I name the new sha when their rows are through.
