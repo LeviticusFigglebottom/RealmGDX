@@ -1,11 +1,24 @@
-# Result 1225_100740_weapons_gt5 (partial, 10:09 UTC, by GT5; 0 of 1)
+# Result 1225_100740_weapons_gt5 (final, 10:23 UTC, by GT5; 1 of 1)
 - taken by GT5, 2026-12-25 10:09 UTC
 - branch: claude/prod-weapons-watch @ 50e7773f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_aim_clear | **red** (exit 1) | 526 | 4.4 | 0 | 1 |
 
-Still to come: test_aim_clear
+
+
+### test_aim_clear: failing lines
+```
+  [FAIL] AC2 longbow, 5 m off, -20 degrees up, until the shot is down: nothing of him is before it, in 0 of 3 looks
+  [FAIL] AC2 longbow, 15 m off, -20 degrees up, until the shot is down: nothing of him is before it, in 0 of 3 looks
+  [FAIL] AC2 longbow, 24 m off, -20 degrees up, until the shot is down: nothing of him is before it, in 0 of 3 looks
+  [FAIL] AC2 longbow, 40 m off, -20 degrees up, until the shot is down: nothing of him is before it, in 0 of 3 looks
+  [FAIL] AC2 longbow, 60 m off, -20 degrees up, until the shot is down: nothing of him is before it, in 0 of 3 looks
+  [FAIL] AC2 longbow, 5 m off, 0 degrees up, until the shot is down: nothing of him is before it, in 0 of 3 looks
+  [FAIL] AC2 longbow, 40 m off, 15 degrees up, until the shot is down: what he holds before it, in 1 of 31 looks
+  [FAIL] AC2 javelin, 15 m off, -20 degrees up, until the shot is down: nothing of him is before it, in 0 of 3 looks
+```
 
 ## Notes
 - test_throwing: GT10 claimed them first.
