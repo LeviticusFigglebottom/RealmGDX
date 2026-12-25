@@ -21,6 +21,7 @@ const WEAR: Array[String] = ["wishing_well", "fairy_ring", "ice_shrine"]
 
 var checks := 0
 var fails := 0
+var least := 8                       # so many rows it has: fewer is a run that stopped
 var v: LivingValley
 var slot := 0
 var worn := {}                       # place id -> the kind it wears
@@ -42,7 +43,7 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 func _end(j: Dictionary) -> void:
 	await LJ.finish(self, j)
 	print("sk_old_rites_live: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 8 else 0)
+	quit(1 if fails > 0 or checks < least else 0)
 
 
 func _pl() -> ValleyPlaces:

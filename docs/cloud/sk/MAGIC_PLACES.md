@@ -38,6 +38,7 @@ Prices and practice are first guesses. The rites hurt but never kill (he keeps t
 - `test_sk_old_rites` 5/5 (rules; six planted faults named; what stays is seen on six seeds of each; nobody is stuck by it).
 - `test_sk_old_rites_live` 8/8: New Journey, his own keys for staff, spell and cast; quick load to before it leaves nothing; quick save keeps all, body for body.
 - `test_sk_old_rites_all` 40/40 in two halves: every rite, its wrong hour, its price, its win, its card and its body.
-- **Set, not walked, in the live tests:** Belorgard's other places wear the kinds in turn, and he is set down 12 m off. Nothing has been done in the open country yet, and **nothing is GPU-verified**.
+- `test_sk_old_rites_country` 8/8: in the open country (seed 5) at places the country laid itself, a fairy ring and a wishing well: done, left 600 m behind, found as he left them, kept by quick save and quick load.
+- **Set, not walked:** in the other live tests Belorgard's places wear the kinds in turn; in all of them he is set down a few metres off and walks the rest. **Nothing is GPU-verified.**
 
 **The PC, please photograph** (`body_studio.gd -- kinds=<kind> rites=<id>`): the stones at dusk (`wake`), the well (`raise,take` and `raise,give`), the ice (`free`), the frond at dusk (`heal`), the isle's chain (`moor`), the manor at night (`rest`). Mine: `bodies/old_rites.jpg`, llvmpipe / NOT GPU-verified.
