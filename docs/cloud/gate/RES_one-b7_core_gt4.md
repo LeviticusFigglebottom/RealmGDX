@@ -1,4 +1,4 @@
-# Result one-b7_core_gt4 (part, 07:21 UTC, 14 to come)
+# Result one-b7_core_gt4 (part, 07:38 UTC, 1 to come)
 - branch: claude/pc-country-b7; run on b9474058; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 13 pass, 5 not green; SCRIPT ERROR 0
 
@@ -15,6 +15,8 @@ Nobody asked: this fills the gaps between requests, beside GT7's `RES_one-b7_cor
 - SHAPE: 18 for 16 are the weaver's loom and the potter's wheel, which came after the row; both are solid and open (REACH has them green).
 
 **test_ws9_census_valley, four budgets over: the same numbers to the piece as on 4d04747b** (start view 66 for 35, worst heading 81 for 48, geometry 72 for 49, surfaces 73 for 50); see RES_1224_233500_switch-mixed-3_gt4. Nothing worse came with the batches since.
+
+**Closed at 07:39 UTC: batch 9 has taken the place of batch 7.** Not run, and free: test_n_family_e2e, test_n_hunt_e2e, test_db_loot_reach, test_valley_site_dungeon_mount, test_vault_way_up, test_z_stations_purse, test_map_truth, test_z_e_rule, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_bots.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -75,4 +77,4 @@ test_ws9_census_valley, the failing lines:
   [FAIL][mesh_surfaces] mesh_surfaces = 73 (budget 50)
 ```
 
-To come: test_n_family_e2e, test_n_hunt_e2e, test_db_loot_reach, test_valley_site_dungeon_mount, test_vault_way_up, test_z_stations_purse, test_z_audit2, test_map_truth, test_z_e_rule, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_bots
+To come: test_z_audit2
