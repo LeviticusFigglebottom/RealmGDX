@@ -6,6 +6,8 @@
 
 **test_horse_ride, one row red, CALL:** whistled from 60 m she stands 10.50 m off after 20 s, 16 steps refused for the slope. The same row as on fa1a0af8, whose cause another runner has proved: the new search for a way round in horse_comes.gd (with `seeks = false` she is there after 13.5 s). badc8601 has not mended it.
 
+**test_whistle_town, 3 of 5:** of 60 whistles in the town she did not come to 5, though each had a way for a horse (COMES); and one of the places she had given up before is slow, 40.0 s from 17.2 m (ROUND). Both rows whole below. The longest of the whistles she did come to took 32.2 s.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_horse_ride | badc8601 | **FAIL** rc=1 | 44 | 2.6 | 0 |
