@@ -83,3 +83,6 @@ Urgent, batch 10 waits: `..._worldgen-twenty` goes before every other list, on t
 
 ### twenty once more: begun on 9a202aef1b, read by 2671836802 (GT6 first, else GT4)
 Urgent, batch 10 waits for it: the same twenty as 1225_193804_worldgen-twenty (four strands of five, your way was the quickest), but OLD = 9a202aef1b (the owner s build of this afternoon, new journeys there are country number 2), NEW = 2671836802. OLD begins and saves, NEW reads. If the script begins its journeys with number 0 by itself, let them begin as a player does (NEW_JOURNEYS), and say in the result which number they had. Word to worldgen and to the lead.
+
+### the twenty: how to see that the number is 2
+From worldgen for the twenty with OLD = 9a202aef1b: change no line. Proof in your result: each row "journey" in old.json must end with the number 2 ([preset, seed, home_land, 2]); one that ends with 0 makes the run void.
