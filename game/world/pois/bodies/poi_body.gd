@@ -534,11 +534,12 @@ static func _worn(c: PoiCanvas, spec: Dictionary) -> void:
 			if t < 0 or not turf.has(c.vol.get_voxel(i, t, k)):
 				continue
 			var near := Vector2(float(i - c.cx) * S - spot.x, float(k - c.cz) * S - spot.y).length()
-			var n := VoxelVolume.value_noise(float(i) / 11.0, float(k) / 11.0, c.seed_v + 501) * 0.6 + VoxelVolume.value_noise(float(i) / 4.0, float(k) / 4.0, c.seed_v + 502) * 0.25 + c.h(i, k, 59) * 0.15
+			# By patches, not by grains: every grain of another shade is triangles (the smugglers' cove went over its bounds).
+			var n := VoxelVolume.value_noise(float(i) / 11.0, float(k) / 11.0, c.seed_v + 501) * 0.75 + VoxelVolume.value_noise(float(i) / 5.0, float(k) / 5.0, c.seed_v + 502) * 0.25
 			if n + 0.3 * clampf(1.0 - near / 5.0, 0.0, 1.0) > WORN:
-				c.vol.set_voxel(i, t, k, c.shade("path" if n < 0.7 else "soil", i / 5, k / 5))
+				c.vol.set_voxel(i, t, k, c.shade("path", 0))
 			else:
-				c.vol.set_voxel(i, t, k, c.shade("ground", int(n * 23.0), i / 3 + k / 3))
+				c.vol.set_voxel(i, t, k, c.shade("ground", int(VoxelVolume.value_noise(float(i) / 9.0, float(k) / 9.0, c.seed_v + 503) * 3.99)))
 
 
 ## No rug under a place: earth, sand, ash or turf a kind laid no more than two voxels high thins out toward its rim, by patches, till the
