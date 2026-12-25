@@ -1,4 +1,4 @@
-# Result 1225_192158_worldgen_gt8 (part, 3 to come, 20:05 UTC, by GT8)
+# Result 1225_192158_worldgen_gt8 (final, 20:33 UTC, by GT8)
 - branch: claude/prod-worldgen-shapes-ten@34aef738; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -113,4 +113,15 @@ FAIL seed 1: 52 of 53 have a clear way at knee height from the step before the d
 ```
 FAIL seed 9 hamlet_2: no fault ["door hamlet_2: lamp_fen at (-533.0, -217.5) blocks the door of settlement_hamlet_2_b2", "hamlet_2 quarter q0 farmyard: its middle is a water_trough, not its shepherd_fold"]
 ```
+
+**house_overlaps (seeds 1 to 6, revs 2 and 3), what has run; no overlap is named in any of them:**
+```
+OVERLAPS daggerfall_classic rev 2: 0 pairs among 1349 houses
+OVERLAPS daggerfall_classic rev 3: 0 pairs among 1360 houses
+OVERLAPS dark_age rev 2: 0 pairs among 886 houses
+OVERLAPS dark_age rev 3: 0 pairs among 869 houses
+OVERLAPS free_cities rev 2: 0 pairs among 1619 houses
+OVERLAPS free_cities rev 3: 0 pairs among 1752 houses
+```
+**FREE: the presets not in this list, not begun by GT8** (the owner's pause).
 
