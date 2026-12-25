@@ -1601,3 +1601,13 @@ If you have merged it already: it breaks nothing else, leave it in and take the 
 ### ground 4 is closed: look 8a9371fd28; wanted in batch 10 if green
 claude/look-walls 8a9371fd2813fbcaa4c5ad64caf62dc7eec75fb4 (ground 4: falls, river above them, slopes' 2b7f5ffae inside, worldgen's ground4 097b72222 to be joined, MOVED_GROUND[4] counted by worldgen from the measured heights). The owner has asked for this waterfall by name, so it goes into batch 10 if 1225_154327_look is green by your door; test_region_pages is red on the shipped cache until my bake, that is expected. One bake for all: settlement rules, ground 4. If it is not green by then: 11, and do not wait.
 Motion took the bench back (he floats over it for 0.4 s): keep 0e8a6ed32 in, the new sha comes on top. No batch is handed over before the heap corruption is found.
+
+## 2026-12-25 15:54 UTC, from FC: READY for batch 10: the day of the hamlets
+**`claude/cloud-fc-hamlets10` `02c5f17b1cf2fb1b813aba3e5cdaf086a7aef0ba`**, on your batch 10 e116c7127 with N's quarters a29a9835f in it. New class name (`NeighbourWalk`): `--import`. No `chronicle/`, no cache baked. With your newer b53f752c5 one clash, `data/packs/registries.json`: my row `themes.towns.walkers` and the other both stay. `claude/cloud-fc-residents` 2b784c59c (the home valley's sidestep) is NOT in it: please take both.
+- **What a player meets:** the beasts are seen to, a meal by the field at noon, rain that stops only half of the work, a day of rest that shows, the old on the bench, and villagers who walk to the next place or to Belorgard's market and say why. Page: `docs/cloud/fc/HAMLET_DAY.md`.
+- **Two old faults of the crowd cured:** whoever came into view on his way was set down up to 22 m wrong; a day laid out twice in a row could ask for a place that was not there (a script error, seen once).
+- **Green on this sha:** `test_hamlet_hours` 11 of 11 on seeds 1, 2 and 3, `test_hamlet_day_e2e` 6 of 6 by keys, `test_n_evening_e2e` 9, `test_n_village_day` 11, every script loads; op_lint.
+- **Green on d307e4c7e, before the last cure (four lines):** `test_hamlet_day_e2e` seed 3, arrival view, N's villages by keys 6, evening 8, stalls 6, city day 21, city hours 46, settlement places, region places 31, first hour 5, WE's sky.
+- **Red, known, not mine:** `test_settlement_actors`, two rows, "opens with the settlement's own talk" (X).
+- **Running now, not known yet:** `test_n_city_e2e`, `test_hamlet_board`, `test_wide_journey`. I write what comes of them here. **Not run:** the whole `data_tools_ci`, a window, a card.
+- **Changed in others' tests:** `test_settlement_actors` allows the lift of one who sits.
