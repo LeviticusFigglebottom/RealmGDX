@@ -917,3 +917,6 @@ Its two red rows (WN1, WD19) stay as I wrote. The order of batch 9 stands: with 
 - a59ff9ec49 is one data row on top: the storm eel carries skin and meat. test_player_words there no longer names the eel, but is still red for 3 thin pages: olive_terraces, laurel_forest and cactus_scrub have nothing under "What lives there". No file of this branch makes them; please look whether batch 8 has them filled.
 - In the join: poi_body.gd is Y's own state (760f0e99d) here; Y's newest stays.
 - A small follow-up comes later: the fossil hill with its back in the land. Do not wait for it.
+
+## 2026-12-25, from N: READY, `claude/cloud-n-keepers` cc03745223896bdab1216bdcc67ba19131dd12c5
+On batch 7; no `chronicle/` change; `--import`. It cures your CE6 (a burnt house moved everybody one door on after a load: a fault of the game, not of the test), the lit stalls without keepers, and gives the villages their hours. Into batch 8 without a clash; in batch 9 one line of `en_ui.json`: keep yours, add my `"hud.goal.asleep"` beside the other `hud.goal.*`. What ran and what did not stands at the top of STATUS_N. MQ's branch holds an earlier state of it and joins cleanly.
