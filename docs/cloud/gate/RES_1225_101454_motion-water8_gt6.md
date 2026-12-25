@@ -1,6 +1,6 @@
-# Result 1225_101454_motion-water8_gt6 (part, 2 to come, by GT6)
+# Result 1225_101454_motion-water8_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-motion-water @ c2766f79; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_n_water_e2e (once, as one of the three machines), test_climb_out, test_line_climb, test_n_water_rules, 10:15 UTC. **What is not named here is free.**
 
@@ -15,6 +15,7 @@ taken by GT6: suites test_n_water_e2e (once, as one of the three machines), test
 | test_climb_out | c2766f79 | **FAIL** rc=5 | 269 | 3.1 | 0 |
 | test_line_climb | c2766f79 | pass | 84 | 3.1 | 0 |
 | test_n_water_rules | c2766f79 | pass | 141 | 4.3 | 0 |
+| gt6_climb_out (water_to_419) | c2766f79 | **FAIL** rc=1 | 265 | 3.1 | 0 |
 
 **test_climb_out** @ c2766f79 (rc=5, 269 s)
 ```
@@ -56,4 +57,22 @@ test_n_water_rules @ c2766f79, lines asked for:
   [PASS] CHOKE :: left: told once, the next fall is its own
   [PASS] EDGE :: nothing in the shallows, more with less air, and closing as he goes under
   [PASS] EDGE :: a line the first time in his journey, and not again -- Your arms are heavy. Make for the bank.
+```
+
+**gt6_climb_out (water_to_419)** @ c2766f79 (rc=1, 265 s)
+```
+  [FAIL] CO16 :: planted, not knowing it, he is drawn back to the edge: 0.07 m
+CLIMB OUT: 52 checks, 1 failed
+```
+
+gt6_climb_out (water_to_419) @ c2766f79, lines asked for:
+```
+  [PASS] CO16 :: taken away in the middle of it he stays where he was set down (0.00 m)
+  [FAIL] CO16 :: planted, not knowing it, he is drawn back to the edge: 0.07 m
+  [PASS] CO7 :: 0 kg with 100 wind: out in 1.52 s
+  [PASS] CO7 :: 45 kg with 3 wind: out in 2.63 s
+  [PASS] CO7 :: plate makes it slower: 2.63 s against 1.52 s
+  [PASS] CO8 :: wading: stands at 0.50 over the water
+  [PASS] CO8 :: wading, the shore called dry: stands at 0.50 over the water
+CLIMB OUT: 52 checks, 1 failed
 ```
