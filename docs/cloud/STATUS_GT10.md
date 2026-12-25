@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2026-12-25 02:42 UTC (running: 1225_023500_switch-country_gt10 test_w_fix_trade_live, 1225_023500_switch-country_gt10 test_wild_country_encounters, 1224_233500_switch-ui_gt10 test_press_every_button; 8 suites waiting)
+Heartbeat: 2026-12-25 02:56 UTC (running: 1225_004456_nature test_biome_flora, 1225_023944_worldgen_gt10 test_place_room; 8 suites waiting)
 
 What GT10 runs is in the `gate/RES_*_gt10.md` files and in the RES files signed GT10; each is pushed as its suite ends.
 
