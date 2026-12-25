@@ -1,6 +1,6 @@
-# Result 1225_090056_dungeons_gt10 (part, 1 to come, by GT10)
+# Result 1225_090056_dungeons_gt10 (complete, by GT10)
 - branch: claude/prod-mouths @ 8d17084f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 5; leak or orphan lines: 1
+- **1 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 5; leak or orphan lines: 2
 
 **Taken by GT10, 09:03 UTC: test_country_kept (seeds 1, 2, 3 and the travelled ones, as the suite runs by itself), on 8d17084f, before everything else on this box.** (GT8: if yours on f4b4cae0 has begun, let it finish; if not, this one stands for it.)
 test_region_entrances is not run here: green on f4b4cae0 (GT8, 592 s), and only seven material names differ.
@@ -16,6 +16,7 @@ What this branch does not have of 99718066's game, by the diff: `first` in site_
 |---|---|---|---|---|---|
 | test_country_kept (only_the_seeds_1_2_3) | 8d17084f | (green so; no row for seen.py) | 584 | 4.9 | 1 |
 | test_country_kept -- well (copy_with_the_six_files_of_99718066) | 8d17084f | **FAIL** rc=1 | 293 | 4.9 | 4 |
+| test_country_kept -- well (copy_with_the_test_of_99718066_too) | 8d17084f | **FAIL** rc=1 | 281 | 4.9 | 0 |
 
 **test_country_kept -- well (copy_with_the_six_files_of_99718066)** @ 8d17084f (rc=1, 293 s)
 ```
@@ -36,4 +37,11 @@ FAIL travelled, seed 3, saved by today's game and opened again: what he found an
 SCRIPT ERROR: Invalid call. Nonexistent function 'roster' in base 'Nil'.
 FAIL travelled, seed 3, saved by today's game and opened again: the country's 0 dungeons are what they were, begun: site_1; other: { "site_1": ["insect_hive", "gone", ["been", "boss", "kind", "locks", "mine", "packs", "poi", "rewards", "rooms", "seed", "slot", "state", "tier"], "begun"], "site_2": ["mine", "gone", ["been", "boss", "kind", "locks", "mine", "packs", "poi", "rewards", "rooms", "seed", "slot", "state", "tier"], "never entered"], "site_3": ["lair", "gone", ["been", "boss", "kind", "locks", "mine", "packs", "poi", "rewards", "rooms", "seed", "slot", "state", "tier"], "never entered"] }
 COUNTRY_KEPT: FAIL 12
+```
+
+**test_country_kept -- well (copy_with_the_test_of_99718066_too)** @ 8d17084f (rc=1, 281 s)
+```
+FAIL travelled, seed 1, opened: the country's 3 dungeons are what they were, begun: site_1; other: { "site_2": ["fey_hollow", "flooded_depth", ["kind", "locks", "packs", "rewards", "rooms"], "never entered"] }
+FAIL travelled, seed 1, saved by today's game and opened again: the country's 3 dungeons are what they were, begun: site_1; other: { "site_2": ["fey_hollow", "flooded_depth", ["kind", "locks", "packs", "rewards", "rooms"], "never entered"] }
+COUNTRY_KEPT: FAIL 2
 ```
