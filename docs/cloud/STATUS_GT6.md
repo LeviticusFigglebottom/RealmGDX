@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 10:14 UTC (running: 1225_100021_motion-water7_gt6 gt6_n_water_e2e, 1225_100740_weapons_gt6 test_aim_clear; 34 suites waiting)
+Heartbeat: 2026-12-25 10:28 UTC (running: 1225_102104_weapons test_aim_clear, 1225_101454_motion-water8_gt6 test_n_water_rules; 13 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
