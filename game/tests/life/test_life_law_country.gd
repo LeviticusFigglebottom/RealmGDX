@@ -5,6 +5,7 @@ extends SceneTree
 ##   LC0  the journey begins, with a village and a town in the country
 ##   LC1  every town has its watch, lock-up, court and alley by role; the pens stand clear of houses; the home valley's come
 ##        out of the same lookup, where they stood
+##   LC1b the watch sets out from where its people are, not from where they were last seen
 ##   in the village:
 ##   LC2  PLANTED FAULT: with its people blind, a theft from a stall is charged to nobody there and then
 ##   LC3  a theft from a stall or a shop, seen by its own people, is charged, and the sheet says where
@@ -35,6 +36,26 @@ func _initialize() -> void:
 
 func _slot() -> int:
 	return c.v.local_slot
+
+
+## Where the watch would set out from: the body of every townsman stands where their day has them, indoors and never drawn too.
+## (Selomar, seed 10: the watchman was indoors, their body at the map's middle, 601 m off, and nobody ever came for a thief.)
+func _bodies() -> void:
+	var crowd := SettlementTalk.crowd_of(c.v)
+	var pu: Object = c.v._deeds_presenter().pursuit
+	pu.crowd = crowd
+	var unseen := 0
+	var was_off := 0                    # PLANTED: without the pursuit's own look, so many are somewhere else
+	var off: Array = []
+	for a: SettlementCrowd.Agent in crowd._all:
+		if a.drawn or a.held:
+			continue
+		unseen += 1
+		was_off += int(Vector2(a.pos.x, a.pos.z).distance_to(a.pos2) > 1.0)
+		var b: SettlementCrowd.Agent = pu.agent(null, a.key)
+		if b == null or Vector2(b.pos.x, b.pos.z).distance_to(b.pos2) > 0.1:
+			off.append(a.key)
+	c.gate("LC1b", unseen >= 10 and was_off > 0 and off.is_empty(), "whoever is out of sight still has a place the watch can set out from", "%d unseen, %d of them elsewhere before, off %s" % [unseen, was_off, str(off.slice(0, 4))])
 
 
 ## One theft in `rec`'s town where most eyes are: from a manned stall, else the thief's act of an open shop. True when a deed
@@ -160,6 +181,7 @@ func _roles() -> void:
 		var at := TownDuties.at(c.tl(), v, c.law().home_sid(), String(d[0]))
 		same = same and bool(at["home"]) and at["pos"] is Vector3 and (at["pos"] as Vector3).is_equal_approx(home[d[1]])
 	c.gate("LC1", n >= 3 and bad.is_empty() and same, "%d towns have the law's places by role, and home's come from the same lookup" % n, str(bad.slice(0, 6)) + str(home))
+	_bodies()
 
 
 func _village(rec: Dictionary) -> void:

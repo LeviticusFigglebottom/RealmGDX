@@ -128,6 +128,8 @@ func agent(residents: Object, key: String) -> Object:
 	var a: Object = residents.call(&"agent", key) if residents != null and is_instance_valid(residents) else null
 	if a == null and crowd != null and is_instance_valid(crowd):
 		a = crowd.agent(key)
+		if a != null:
+			crowd.stand(a as SettlementCrowd.Agent)
 	return a
 
 

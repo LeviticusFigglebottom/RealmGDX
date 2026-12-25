@@ -827,6 +827,13 @@ func _look_round(a: Agent) -> void:
 	a.aside.think(a.base, a.walk.dir if walking else Vector2.ZERO, a.walk.v if walking else 0.0, movers)
 
 
+## Sets `a`'s body where their day has them. Only the drawn ones are set in every frame: the body of whoever sits indoors
+## is still where it was last seen, or at the map's middle if it never was (a watchman there was never "near" a thief).
+func stand(a: Agent) -> void:
+	if not a.drawn and not a.held:
+		_ground(a)
+
+
 func _ground(a: Agent) -> void:
 	if a.pos2.distance_squared_to(a.y_at) > 0.0025:
 		a.y_at = a.pos2

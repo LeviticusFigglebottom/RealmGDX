@@ -340,12 +340,16 @@ func _gaol(rec: Dictionary, full: bool) -> Dictionary:
 		if i == 160:
 			ValleyLawLife.pass_minutes(c.v, 61)
 		await c.seconds(0.5)
+	if not jailed:
+		_why("the watch did not take him", c.v.player_actor.global_position)
 	await c.seconds(1.0)
 	var pl: Dictionary = c.life().places(c.v)
 	var there: bool = jailed and int(pl.get("sid", 0)) == int(rec["settlement_id"]) and ValleyLawLife._flat(c.v.player_actor.global_position, pl.cell) < 2.5
 	await c.D.press(&"interact")
 	await c.D.frames(3)
 	var out: bool = await c.D.click("wait_out")
+	if not jailed:                     # he is where he was: whatever E opened there is put away
+		SettlementServices.of(c.v).close_card()
 	for _i in 600:
 		if not c.law().serving(_slot()):
 			break
@@ -420,6 +424,8 @@ func _homes(rec: Dictionary, full: bool) -> Dictionary:
 	var ok: bool = "home_buy" in c.D.card_ids() and words.contains("For sale")
 	var out := {"ok": ok, "how": "%d of them" % list.size(), "saw": "%s '%s' %s" % [h["label"], words, str(c.D.card_ids())]}
 	var hl := ValleyLife.of(c.v).provider("property") as ValleyHomesLife
+	if not ok:
+		_why("the door of %s" % h["label"], ValleyHomesLife.door_point(h))
 	if not ok or not full:
 		hl.close_card()
 		return out
@@ -437,6 +443,26 @@ func _homes(rec: Dictionary, full: bool) -> Dictionary:
 	out["ok"] = bought and slept and c.tick() - t0 > 180 and ValleyHomes.of(c.v.session).owner_of(int(h["bid"])) == _slot()
 	out["how"] = "bought, slept in" if out["ok"] else "bought %s, slept %s" % [bought, slept]
 	return out
+
+
+## What stands round him when something did not come about: the open card, what E would do, the stalls, whom the watch sent.
+func _why(what: String, at: Vector3) -> void:
+	var p: Vector3 = c.v.player_actor.global_position
+	var stalls: Array = []
+	for pt: Dictionary in SettlementServices.points_of(SettlementServices.design_of(c.v), SettlementServices.kit_of(c.v)):
+		var d := Vector2((pt["pos"] as Vector3).x - p.x, (pt["pos"] as Vector3).z - p.z).length()
+		if d < 8.0:
+			stalls.append("%s %.1f m" % [pt["kind"], d])
+	var pu: Object = c.v._deeds_presenter().pursuit
+	var ag: Dictionary = c.v.session.deeds.arrest_goal(_slot())
+	var body: Object = c.v._deeds_presenter()._body_of(String(ag.get("guard_key", "")))
+	var we := WeWeatherLife.on(c.v)
+	print("  WHY guard: %s; the law holds the watch: %s; in a fight %s; sight %.2f, air '%s'; body %s" % [ag.get("guard_name", "-"), c.law().holds_watch(_slot(), p, Vector3.INF), c.v._deeds_presenter()._in_a_fight(),
+		(we.eyes() if we != null else 1.0) * ValleyStealth.share(c.v), we.air() if we != null else "", "none" if body == null else "%s, %.1f m, phase %s, held %s" % [str(body.pos), Vector2(body.pos.x - p.x, body.pos.z - p.z).length(), str(body.phase), str(body.get(&"held"))]])
+	print("  WHY %s: he at %s, %.1f m from it, %02d:%02d; card %s, services' card %s; E: %s; near: %s; goal %s; pursuit %s" % [what, str(p.snapped(Vector3.ONE * 0.1)),
+		Vector2(p.x - at.x, p.z - at.z).length(), int(c.hour()), int(fposmod(c.hour(), 1.0) * 60.0), str(c.D.card_ids()), str(SettlementServices.of(c.v)._card_ctx.keys()),
+		str(c.v.interact_target()).left(200), str(stalls), str(c.v.session.deeds.arrest_goal(_slot())).left(300),
+		str(pu.get_property_list().filter(func(q: Dictionary) -> bool: return int(q["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE != 0).map(func(q: Dictionary) -> String: return "%s=%s" % [q["name"], str(pu.get(q["name"])).left(60)])).left(900)])
 
 
 ## PLANTED FAULT: every house that could heal (the table names several, one stands in for the other) is taken from the plan of the last place.
