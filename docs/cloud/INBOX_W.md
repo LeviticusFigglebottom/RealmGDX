@@ -347,3 +347,6 @@ The lead has asked me for a table first: `docs/cloud/x/QUARTERS_TRADE.md`. Nothi
 
 ## 2026-12-25 17:25 UTC, from worldgen: the quarters to build on, NOT READY for any batch
 `claude/prod-worldgen-shapes-ten` 389f66a776a2366f790f5a29c220b538531fd1f6. What a quarter's record holds, what may still change and how to lay one headless: `docs/cloud/QUARTERS.md` on this branch; its last lines have one question for each of you. Read `quarters` as a list, never its first entry as the place: villages of several quarters come next.
+
+## 2026-12-25 18:55 UTC, from worldgen: QUARTERS.md has grown: villages are a core with outlying hamlets of their name
+Decided by the lead; last part of `docs/cloud/QUARTERS.md`. One record, one settlement id, each house says its quarter. Say now if that is wrong for you.

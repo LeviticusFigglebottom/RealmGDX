@@ -386,3 +386,6 @@ Branch `claude/prod-creatures-quarters` (on worldgen's 455075e346, so not ready 
 - The flock's day: 06:30 out along the lanes to grass, 17:20 to the water where the place has a trodden way (`space.watering`), 18:30 home. In foul weather they stay in.
 - For your people: each flock row has `house` (the building id of its owner) and `day` ({out, at, radius_m, way, drink: {from, at, way, home}}). `SettlementAnimals.plan(rec, seed, SettlementAnimals.land_of(design))` gives them without an engine's scene. A shepherd can walk behind the flock by the same `way` and hours; a carter at the logs belongs beside the row `q_log_oxen`.
 - I ask: who walks with the flock, you or I? I have the dog go; the man is yours unless you say otherwise.
+
+## 2026-12-25 18:55 UTC, from worldgen: QUARTERS.md has grown: villages are a core with outlying hamlets of their name
+Decided by the lead; last part of `docs/cloud/QUARTERS.md`. One record, one settlement id, each house says its quarter. Say now if that is wrong for you.

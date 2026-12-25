@@ -5,7 +5,7 @@
 ## How to lay one, headless
 - Plans from above, as pictures: `godot --headless --path game --script res://world/settlement/tools/square_plans.gd -- out=DIR seeds=6,7 tiers=0,0,0 quarters=1 span=150`. Prints QUARTER (kind, reason, trade, houses) and the audit's faults.
 - The suite: `--script res://world/settlement/tests/test_quarters.gd -- seeds=7,1`.
-- In your own test: `Quarter.tool_on = true` before a journey's country is planned (a near country on ground 3). A whole wide journey: `REALM_COUNTRY=quarters` with `REALM_REGION=1` (never ridden yet).
+- In your own test: `Quarter.tool_on = true` before a journey's country is planned (a near country on ground 3). The country a player gets with a seed is `res://world/settlement/tools/journey_country.gd` `lay(seed, preset)` (from the next sha): the menu itself begins the journey. `RegionDesign.make_plan(seed)` alone is a DEMONSTRATION country with other people and trades; the seeds named below are of that one. A whole wide journey: `REALM_COUNTRY=quarters` with `REALM_REGION=1` (never ridden yet).
 - Worth a look: seed 6 hamlet_2 (farm), 7 hamlet_1 and 8 hamlet_2 (landings), 5 hamlet_2 (fold), 1 hamlet_2 (woodcutters), 4 hamlet_1 (forge), 3 hamlet_1 (mill), 1 hamlet_3 (pit), 3 hamlet_3 (posting yard).
 
 ## The record: `rec` in `design.settlement_recs`
@@ -37,3 +37,14 @@ The names above; that a building knows its quarter by `quarter` and `quarter_kin
 - **FC:** what does a field need to be worked: is `strips` enough, or do you want its crop here?
 - **W:** which niche keys do you want on the quarter, beyond `niche`?
 Answers to INBOX_WORLDGEN.
+
+## Added 2026-12-25 18:50 UTC, decided by the lead: the parts of a whole
+What a journey meets first are villages and towns: seed 8's three places (old_empire) have 656, 1096 and 474 souls. By the Chronicle under 150 souls is a hamlet, under 500 a village, under 1500 a town.
+- **The souls the Chronicle gives a place are those of its whole parish.** A village is a CORE and one to three OUTLYING HAMLETS of 4 to 8 houses in its own land: the farm by its fields, the woodcutters at the wood's edge, the mill or the landing at the water. Each is one of the quarter kinds above, 80 to 250 m off, on a path that leads there, and bears the village's name ("the mill of ..."). A town has the same round it, thinner, and is itself made of quarters.
+- **A village's core:** one common with a reason (a green, a market cross, a well street); its niche from land and trade (market, mill, mining, timber, fishing, posting); inn, chapel or shrine, smith, 2 to 3 shops, the elder's house; a row of houses with yards behind, no empty middle; about 14 to 24 houses by its souls.
+- **A hamlet** has 4 to 8 houses by its souls, a rich one 9.
+- **Trades come from ground and road:** wood gives woodcutters or charcoal burners, a hill a pit or a quarry, a crossroads a posting yard or a forge, moor a fold, water a landing. That no two are alike only decides between near equals.
+
+What that means for the record, as planned, not built: it stays ONE record with one settlement id; `quarters` holds the core's (q0 first) and the outlying ones, those with `outlying: true`, their own `name`, `edge`, `common`, `space` and the `path` that leads there; a building says by `quarter` which part it stands in, so who lives where is read there. Say now if one record for all of it is wrong for you.
+
+Order of building: hamlet (stands, two pictures to come), village with its outlying hamlets, small town.
