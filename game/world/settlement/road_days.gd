@@ -118,8 +118,15 @@ static func brought(sid: int, good: String, day: int) -> int:
 	return int((doc()["brings"] as Dictionary)["stock"]) if not v.is_empty() and good in (v["brings"] as Array) else 0
 
 
-static func purse(sid: int, day: int) -> int:
-	return int(doc().get("purse", 0)) if not here(sid, day).is_empty() else 0
+## The market record `mk` (ValleySurfaces.open_market) of the place `sid` filled with what they bring and pay with, once a visit.
+static func unload(mk: Dictionary, sid: int, day: int) -> void:
+	var v := here(sid, day)
+	if v.is_empty() or int(mk.get("visit_day", -1)) == day:
+		return
+	mk["visit_day"] = day
+	mk["merchant_coin"] = mini(int(mk["merchant_coin"]) + int(doc().get("purse", 0)), ValleySurfaces.MAX_COIN)      # theme-lint: ok (a key of the market's record)
+	for g: String in v["brings"]:
+		mk["stock"][StringName(g)] = maxi(int(mk["stock"].get(StringName(g), 0)), brought(sid, g, day))
 
 
 # ------------------------------------------------------------------ in words
@@ -147,7 +154,7 @@ static func told(where: int, day: int, hour: float, name_of: Callable) -> String
 	return word("here" if left == 0 and int(v["sid"]) == where else "told", args)
 
 
-## Where the carts stand in the place `rec`: up to `carts` free spots round the middle of its square, [Vector2, ...]: clear of every
+## Where the carts stand in the place `rec`: up to `stands` free spots round the middle of its square, [Vector2, ...]: clear of every
 ## house, of what stands on the square, and of the streets' middle line.
 static func spots(rec: Dictionary) -> Array:
 	var out: Array = []
@@ -163,6 +170,6 @@ static func spots(rec: Dictionary) -> Array:
 			free = free and p.distance_to(q2["pos"]) > gap
 		if free:
 			out.append(p)
-		if out.size() >= int(doc().get("carts", 2)):
+		if out.size() >= int(doc().get("stands", 2)):
 			break
 	return out

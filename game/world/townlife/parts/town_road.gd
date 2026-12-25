@@ -59,7 +59,7 @@ func tick(_tl: Object, lv: Node, _dt: float) -> void:
 		var side := Vector3(out.z, 0.0, -out.x)
 		var yaw := atan2(-out.x, -out.z)
 		look.append({"pos": at, "yaw": yaw})
-		h.prop(_wagon(String(props.get("cart", ""))), at, yaw + PI, true)
+		h.prop(_wagon(String(props.get("main", ""))), at, yaw + PI, true)
 		h.person("carter%d" % i, {"role": &"merchant", "wealth": &"common"}, StandIns.low_ground(lv.get(&"world"), at + side * 1.7 - out * 0.4), yaw, &"idle_look")
 		for k in mini((props.get("goods", []) as Array).size(), 2):
 			h.prop(String(props["goods"][k]), StandIns.low_ground(lv.get(&"world"), at - side * (1.6 + 0.9 * k) - out * 0.3), yaw, k == 0)

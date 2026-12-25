@@ -89,7 +89,7 @@ func _far() -> void:
 	if not here.is_empty():
 		ids = await _open(here[0])
 	var text := _card_text(v)
-	_gate("RL2", there and here.size() == int(RoadDays.doc()["carts"]) and text.contains(RoadDays.word("title")) and ("sell:" + String(best["good"])) in ids, "on the day the carts stand in %s, and E opens their card" % place,
+	_gate("RL2", there and here.size() == int(RoadDays.doc()["stands"]) and text.contains(RoadDays.word("title")) and ("sell:" + String(best["good"])) in ids, "on the day the carts stand in %s, and E opens their card" % place,
 		"%d carts at %.1f h, %s | %s" % [here.size(), posmod(ValleyOrientation.visible_minute(v), 1440) / 60.0, str(ids), text.left(260).replace("\n", " / ")])
 	RoadDays.planted_none = true
 	SettlementServices.open_market(sf, s.place_lands[int(visit["sid"])], s.chronicle, s)
@@ -129,7 +129,7 @@ func _far() -> void:
 	await _shut()
 	_gate("RL4", asks > 0 and asks < int(ValleySurfaces.BASE_PRICES[bring]) and s.purse.coin(slot) < c2 and left2 == left, "what they bring is cheap, and is unloaded once", "%s for %d (usual %d), %d left, %d after a load" % [bring, asks, ValleySurfaces.BASE_PRICES[bring], left, left2])
 	await _pass_to(int(visit["day"]), 18.5)
-	var gone := _carts().is_empty() and (here.is_empty() or SettlementServices.of(v).point_near(here[0]["pos"]).get("id", "") != "carts")
+	var gone := _carts().is_empty() and (here.is_empty() or SettlementServices.of(v).point_near(here[0]["pos"]).get("id", "") != "visit")
 	var next := RoadDays.next(int(visit["day"]) + 1)
 	var said2 := await _post_text()
 	_gate("RL5", gone and said2.contains(s.settlement_name(int(next["sid"]))) and int(next["day"]) == int(visit["day"]) + int(RoadDays.doc()["every"]), "after dusk they are gone, and the next place is named", said2.left(300).replace("\n", " / "))

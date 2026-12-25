@@ -134,7 +134,7 @@ func _run() -> void:
 		ds.setup(bel, sd, D.make_plan(sd), true)
 		for rec: Dictionary in ds.settlement_recs:
 			places += 1
-			if RoadDays.spots(rec).size() < int(RoadDays.doc()["carts"]):
+			if RoadDays.spots(rec).size() < int(RoadDays.doc()["stands"]):
 				none.append([sd, rec["hamlet_id"], RoadDays.spots(rec).size()])
 	_ok("RD7", places >= 6 and none.is_empty(), "two carts find room in each of %d places" % places, str(none))
 	print("ROAD DAYS: %d/%d passed" % [_n - _fails, _n])

@@ -157,8 +157,8 @@ static func carts_of(design: RegionDesign, day: int, hour: float) -> Array:
 	for rec: Dictionary in design.settlement_recs:
 		if int(rec.get("settlement_id", 0)) == int(visit["sid"]):
 			var goods: Array = (visit["brings"] as Array) + (visit["buys"] as Array)
-			return RoadDays.spots(rec).map(func(p: Vector2) -> Dictionary: return {"kind": "stall", "id": "carts", "settlement": String(rec["id"]),
-				"pos": Vector3(p.x, float(rec["ground_y"]), p.y), "rec": rec, "stall": {"id": "carts", "goods": goods, "carts": true}, "seller": ""})
+			return RoadDays.spots(rec).map(func(p: Vector2) -> Dictionary: return {"kind": "stall", "id": "visit", "settlement": String(rec["id"]),
+				"pos": Vector3(p.x, float(rec["ground_y"]), p.y), "rec": rec, "stall": {"id": "visit", "goods": goods, "visit": true}, "seller": ""})
 	return []
 
 
@@ -441,17 +441,12 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 	var coins: Array = cf.get("merchant_coin_by_wealth", [300, 600, 1200, 2400])
 	var mid := market_id(rec)
 	var day := int(chronicle.call(&"get_tick")) / 1440 if chronicle != null and chronicle.has_method(&"get_tick") else -1
-	var visit := RoadDays.here(int(rec.get("settlement_id", 0)), day)
 	var mk := surfaces.open_market(mid, place_name(rec), mult, stock, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]))
 	mk["settlement"] = int(rec.get("settlement_id", 0))      # whose stock a trade here moves (ValleyTradeFlow), and whose glut its prices bear (ValleyLand.unit_bp)
 	if chronicle != null and chronicle.has_method(&"get_tick"):
 		surfaces.refill_market(mid, int(chronicle.call(&"get_tick")) / 1440, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]), stock,
 			int(cf.get("funds_back_bp", 800)), int(cf.get("stock_back_bp", 2500)))
-	if not visit.is_empty() and int(mk.get("carts", -1)) != day:      # cloud W: what the long carts unload, once, the day they stand there (RoadDays)
-		mk["carts"] = day
-		mk["merchant_coin"] = mini(int(mk["merchant_coin"]) + RoadDays.purse(int(rec["settlement_id"]), day), ValleySurfaces.MAX_COIN)
-		for g3: String in visit["brings"]:
-			mk["stock"][StringName(g3)] = maxi(int(mk["stock"].get(StringName(g3), 0)), RoadDays.brought(int(rec["settlement_id"]), g3, day))
+	RoadDays.unload(mk, int(rec.get("settlement_id", 0)), day)      # cloud W: what the long carts bring, once, the day they stand there
 	return mid
 
 
@@ -572,7 +567,7 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		choices.append({"id": "steal", "text": word("steal") % seller.get_slice(" ", 0), "enabled": true, "hint": word("steal_hint")})
 	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	_card_ctx = {"kind": "stall", "pt": pt}
-	var carts := bool((pt["stall"] as Dictionary).get("carts", false))
+	var carts := bool((pt["stall"] as Dictionary).get("visit", false))
 	var body := word("stall_body") % place_name(rec) if not carts else RoadDays.told(int(rec["settlement_id"]), _day(), _hour(), func(_i: int) -> String: return place_name(rec))
 	var road: Array = (pt["stall"] as Dictionary).get("road", [])
 	if road.size() == 2 and String(road[0]) in goods:

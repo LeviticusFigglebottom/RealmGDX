@@ -13,7 +13,7 @@ carts stand in Evilfell in 2 days. They pay well for timber and iron, and bring 
 card with their goods.
 
 **One price.** `LandWorth` stays the one rule; it asks `RoadDays.price` last, so the stalls, the road post, the map and the keepers say one number. Nothing is saved but the day a market was
-last filled (`markets[..].carts`), so that a load does not fill it twice.
+last filled (`markets[..].visit_day`), so that a load does not fill it twice.
 
 **No way to get rich by waiting.** What they brought stays cheap in that place for three days after, and he cannot carry a price beyond the common steps. Fine things are never among it.
 
