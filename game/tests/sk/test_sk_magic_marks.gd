@@ -3,7 +3,7 @@ extends SceneTree
 ## staff), spells cast by the keys, and then what the body that is drawn really says: the uniform on its skins and on the
 ## first-person arms, the faces of its hands, the scars in its sculpting plan. The sculptor is turned on (headless runs
 ## leave it off); no pixel is looked at.
-## Seeded, said here: the deed counters are put one short of a step (a mark takes days of play), always through
+## Seeded, said here: a casting licence; the deed counters are put one short of a step (a mark takes days of play), always through
 ## BodyMarks.count on days before this one, and one more is then done by the player; the hero is healed, and struck or downed by hand
 ## in MK7 and MK8; he is set in the mill pond in MK10; the leather gloves are put into his pack in MK5.
 ##   MK0   New Journey: a clean body, both hands bare, the drawn mesh says where its hands' skin lies
@@ -183,6 +183,9 @@ func _run() -> void:
 		return
 	v.enable_autosave = false
 	slot = v.local_slot
+	# A licence: without one the third fire on the square brings the watch, and the arrest card, which rightly holds the view key and the
+	# cast key, stood open in MK3 or not, as the watchman happened to walk.
+	ValleyMagicLife.craft(v)._st(slot)["licence_until"] = 1 << 40
 	await settle()
 	var wore := []
 	for s: String in ["hands:mid", "hands:over"]:
@@ -236,7 +239,7 @@ func _soot() -> void:
 	await settle(20)
 	var a := arms()
 	await view(&"tp")
-	_gate("MK3", v.player_ctrl.view == &"tp" and is_equal_approx((a["marks"] as Vector4).x, want) and int(a["bare"]) >= 2 and is_equal_approx(hero().x, want), "the arms of his own view show the same", str(a))
+	_gate("MK3", v.player_ctrl.view == &"tp" and is_equal_approx((a["marks"] as Vector4).x, want) and int(a["bare"]) >= 2 and is_equal_approx(hero().x, want), "the arms of his own view show the same", "%s, then view %s, himself %s; law %s, a card open %s" % [a, v.player_ctrl.view, hero(), ValleyMagicLife.of(v).last_law.get("what"), v._is_any_modal_open()])
 
 
 func _saved() -> void:

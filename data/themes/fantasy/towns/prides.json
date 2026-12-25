@@ -1,7 +1,7 @@
 {
  "format": "realm-town-prides",
  "schema_version": 1,
- "doc": "Cloud CT: what each town of the open country is proud of (TownPride, game/world/townlife/town_pride.gd; drawn, read and done by parts/town_prides.gd). One each, never the same twice in a country, and as few as possible of one `sort`. `needs`: trades (the town's first), families, facts, kinds (any of these houses stands there), not_kinds, neighbour (it has one). `known`: said after 'is known for'. `thing`: the voxel model on the square (`half` its half width in metres), `beast` who sits on it (its model's `beast` marker), `sound` [cue, decibels, metres, pitch] when he does something there. `acts`: town_life acts, done at the thing and at the card of the first house of `host` the town has; `or`: only one of them a day. `text`: what happens. `after`: what the thing says to one who did it before, by act. `say`: by whom of the town ('who': age bands). `near`: what the neighbours say, {near} is the town. `wild`: the nearest of these kinds of place in the country (data/surfacing/wild_places.json) and what ties it to the pride: `t` said in the town, `there` seen at the place itself (TownPrides.told_at). `matters`: a line while the village has a matter of its own (hamlets/matters.json). Tokens: {town} {neighbour} {keeper} {house} {wild}.",
+ "doc": "Cloud CT: what each town of the open country is proud of (TownPride, game/world/townlife/town_pride.gd; drawn, read and done by parts/town_prides.gd). One each, never the same twice in a country, and as few as possible of one `sort`. `needs`: trades (the town's first), families, facts, kinds (any of these houses stands there), not_kinds, neighbour (it has one). `known`: said after 'is known for'. `thing`: the voxel model on the square (`half` its half width in metres), `beast` who sits on it (its model's `beast` marker), `sound` [cue, decibels, metres, pitch] when he does something there. `acts`: town_life acts, done at the thing and at the card of the first house of `host` the town has; `or`: only one of them a day; `open_only` false: it needs nobody's hands but his own, so it can be done at any hour. `text`: what happens. `after`: what the thing says to one who did it before, by act. `say`: by whom of the town ('who': age bands). `near`: what the neighbours say, {near} is the town. `wild`: the nearest of these kinds of place in the country (data/surfacing/wild_places.json) and what ties it to the pride: `t` said in the town, `there` seen at the place itself (TownPrides.told_at). `matters`: a line while the village has a matter of its own (hamlets/matters.json). Tokens: {town} {neighbour} {keeper} {house} {wild}.",
  "rules": {
   "reach_m": 2.8,
   "from_m": 4.5,
@@ -83,7 +83,8 @@
       ],
       "win_text": "You get to the end, turn round and walk back, which nobody asked for. Somebody claps.",
       "lose_text": "In the middle it begins to swing, and so do you. \"There,\" says a woman with a basket. \"That's where everybody goes.\""
-     }
+     },
+     "open_only": false
     }
    ],
    "after": {
@@ -169,7 +170,8 @@
        "friend": 1
       }
      ],
-     "text": "It doesn't ring like a stone. It's one long clear note, and you feel it in your teeth after your ears have done with it. All over {town} people lift their heads, and then go on."
+     "text": "It doesn't ring like a stone. It's one long clear note, and you feel it in your teeth after your ears have done with it. All over {town} people lift their heads, and then go on.",
+     "open_only": false
     }
    ],
    "after": {
@@ -443,7 +445,8 @@
        "friend": 3
       }
      ],
-     "text": "The hollow fits. An old trader puts a hand into the other one and looks at you for longer than is polite. \"Good,\" he says. \"Now they'll have to give you a proper price.\""
+     "text": "The hollow fits. An old trader puts a hand into the other one and looks at you for longer than is polite. \"Good,\" he says. \"Now they'll have to give you a proper price.\"",
+     "open_only": false
     }
    ],
    "after": {
@@ -979,7 +982,8 @@
        }
       }
      ],
-     "text": "It doesn't ring. It says one low, broken word, like somebody turning over in their sleep. An old woman crosses the square, puts her hand flat on the bronze until it's quiet, and nods to you."
+     "text": "It doesn't ring. It says one low, broken word, like somebody turning over in their sleep. An old woman crosses the square, puts her hand flat on the bronze until it's quiet, and nods to you.",
+     "open_only": false
     }
    ],
    "after": {
@@ -1158,7 +1162,8 @@
       ],
       "win_text": "It moves. It's the width of a hair, and everybody saw it. There's a silence, and then there's no silence at all.",
       "lose_text": "Nothing. You could as well push the sky. Somebody hands you a cup of water without being asked. They keep it ready."
-     }
+     },
+     "open_only": false
     }
    ],
    "after": {
@@ -1253,7 +1258,8 @@
        "coin": 2
       }
      ],
-     "text": "At sixty you know why they let strangers do it. At ninety something inside catches and begins to walk, tock, tock, and the hand gives a little jump. It's still about four."
+     "text": "At sixty you know why they let strangers do it. At ninety something inside catches and begins to walk, tock, tock, and the hand gives a little jump. It's still about four.",
+     "open_only": false
     }
    ],
    "after": {
@@ -1331,7 +1337,8 @@
        "fame": 1
       }
      ],
-     "text": "You think of it as clearly as you can. Nothing happens. But when you turn round, somebody has stopped behind you who hadn't meant to stop, and says something you'd never have asked about."
+     "text": "You think of it as clearly as you can. Nothing happens. But when you turn round, somebody has stopped behind you who hadn't meant to stop, and says something you'd never have asked about.",
+     "open_only": false
     }
    ],
    "after": {
@@ -1412,7 +1419,8 @@
        "fame": 1
       }
      ],
-     "text": "It's good mud, dark, with a fir needle in it, and there are no firs here. You put the boots back on the stone feet. They go on easily, as if somebody had helped."
+     "text": "It's good mud, dark, with a fir needle in it, and there are no firs here. You put the boots back on the stone feet. They go on easily, as if somebody had helped.",
+     "open_only": false
     }
    ],
    "after": {
@@ -1490,7 +1498,8 @@
        "fame": 1
       }
      ],
-     "text": "You take one. Nobody shouts. A man going by lifts his hat. \"He took from everybody,\" he says, \"so everybody may take from him.\" It's surprisingly hard to put away."
+     "text": "You take one. Nobody shouts. A man going by lifts his hat. \"He took from everybody,\" he says, \"so everybody may take from him.\" It's surprisingly hard to put away.",
+     "open_only": false
     },
     {
      "id": "pride_thief_give",
@@ -1510,7 +1519,8 @@
        "fame": 2
       }
      ],
-     "text": "They fall on the others with a very small noise. Under the cloak, you now see, the hidden hand is open and empty. You have to stand just here to see it."
+     "text": "They fall on the others with a very small noise. Under the cloak, you now see, the hidden hand is open and empty. You have to stand just here to see it.",
+     "open_only": false
     }
    ],
    "after": {
@@ -1588,7 +1598,8 @@
        "friend": 2
       }
      ],
-     "text": "It's a bench. It's quite comfortable. After a minute an old man sits down on yours, a little too close, and says to nobody: \"Good air on this side.\""
+     "text": "It's a bench. It's quite comfortable. After a minute an old man sits down on yours, a little too close, and says to nobody: \"Good air on this side.\"",
+     "open_only": false
     },
     {
      "id": "pride_bench_right",
@@ -1616,7 +1627,8 @@
        }
       }
      ],
-     "text": "It's a bench. It has a view of the other half. A woman comes out, looks at you, goes in and comes back with a plum. \"For your trouble,\" she says, loud enough for the upper street."
+     "text": "It's a bench. It has a view of the other half. A woman comes out, looks at you, goes in and comes back with a plum. \"For your trouble,\" she says, loud enough for the upper street.",
+     "open_only": false
     }
    ],
    "after": {
@@ -2032,7 +2044,8 @@
       ],
       "win_text": "The crow looks at the copper with one eye, and then with the other, and flies off. You've almost gone when something drops in front of your boots. It's a silver pin, a bit bent.",
       "lose_text": "The crow walks along the row, puts your copper between the nail and the button, moves it a little to the left, and looks at you as though you might go now."
-     }
+     },
+     "open_only": false
     }
    ],
    "after": {
@@ -2128,7 +2141,8 @@
       ],
       "win_text": "She chews. She looks at you, and goes on looking, and you think of two or three things you'd rather not have done. Then she says one short word, and you're let go.",
       "lose_text": "She chews. It takes you a while to see that it's your sleeve."
-     }
+     },
+     "open_only": false
     }
    ],
    "after": {
@@ -2297,7 +2311,8 @@
        }
       }
      ],
-     "text": "You sit. He doesn't look at you, he looks at the road, and after some time you look at it as well. Nobody comes. It isn't as sad as you'd expected. When you get up, he lays his head where you were sitting."
+     "text": "You sit. He doesn't look at you, he looks at the road, and after some time you look at it as well. Nobody comes. It isn't as sad as you'd expected. When you get up, he lays his head where you were sitting.",
+     "open_only": false
     }
    ],
    "after": {
@@ -2386,7 +2401,8 @@
       ],
       "win_text": "At ninety-one he stands up, shakes himself and lets out a cry like a gate being murdered. You're six coppers better off, and three people have dropped something.",
       "lose_text": "At a hundred he puts his head under his wing. You've hardly paid when he crows, twice."
-     }
+     },
+     "open_only": false
     }
    ],
    "after": {

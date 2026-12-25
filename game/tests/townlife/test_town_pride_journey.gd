@@ -1,6 +1,6 @@
 extends SceneTree
 ## Cloud CT (lead, 25 December): the country's towns as different places to a man with ears and a purse. New Journey as it stands on
-## one seed; he rides into each place by its road, at half past ten, and prints the rows docs/cloud/ct/PRIDES.md is made of.
+## one seed; he rides into each place by its road, waits for half past ten, and prints the rows docs/cloud/ct/PRIDES.md is made of.
 ##   PJ0  New Journey boots the near country, and every place in it has a pride of its own
 ##   PJ1  Belorgard's shopkeeper says what the places round about are known for, and marks one on his map
 ##   per place (a, b, c):
@@ -53,7 +53,6 @@ func _run() -> void:
 	var marks := 0
 	var tied := 0
 	for i in recs.size():
-		await c.pass_to_hour(10.5)
 		var rec: Dictionary = recs[i]
 		var sid := "s%d" % int(rec["settlement_id"])
 		did[sid] = await _place(tags[i], rec, sid)
@@ -131,6 +130,8 @@ func _place(tag: String, rec: Dictionary, sid: String) -> String:
 	var s := _part().spot_of(c.v, t)
 	var edge: Vector2 = rec.get("arrival", (rec["pos"] as Vector2) + Vector2(float(rec["radius"]), 0.0))
 	await c.go(edge)
+	await c.into(rec)
+	await c.pass_to_hour(10.5)                  # once he is there: the ride takes hours
 	await c.into(rec)
 	var way := edge.distance_to(s.get("pos", Vector2.INF))
 	var op: Array = await _open(t)
@@ -216,9 +217,10 @@ func _after(recs: Array, ids: Dictionary, did: Dictionary) -> void:
 	tl = c.tl()
 	var same := _prides() == ids
 	var kept := TownPrides.kept(c.v.session)
+	var rec: Dictionary = recs.back()
+	await c.into(rec)
 	await c.pass_to_hour(9.0)                                  # a night goes by
 	await c.pass_to_hour(10.5)
-	var rec: Dictionary = recs.back()
 	var sid := "s%d" % int(rec["settlement_id"])
 	var t := tl.town_of(c.v, sid)
 	await c.into(rec)
