@@ -7,6 +7,9 @@ Taken by GT6, 25 December 04:21 UTC.
 **857a8862 does not compile, so its own rows are no verdict.** `game/world/grammar/voxel_craft.gd:992`, in the new `_post_rail`: `p.vol.set_voxel(Vector3i(...), 0)`, but `set_voxel` takes `x, y, z, value`. With it `voxel_craft.gd` and much that depends on it fails to load ("Failed to compile depended scripts"). Cure: `p.vol.set_voxel(1 + (variant % 2) * 2, p.gy + tall, 1, 0)`.
 The two rows with rc -15 I stopped myself. All six run once more with only that call mended in my own checkout (rows "voxel_call_mended"), so the lane sees what else there is; the pushed cure is judged on its own sha.
 
+**With the call mended (rows "voxel_call_mended"):**
+- `test_post_rail` 6 of 7, no script error. Red is Y, by number only: it wants more than 20 yards and paddocks (`chains > 20`, line 171) and the plan of its seed has 11 of kind `fence`; those 11 are sound (110 posts, 99 bays, 180 m, 0 faults of any sort, 0 that begin or end beside their cells). It is a new test, so there is no older number to say whether there were ever more.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_post_rail | 857a8862 | **FAIL** rc=1 | 66 | 2.9 | 65 |
