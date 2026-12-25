@@ -2,6 +2,8 @@
 - branch: claude/prod-motion-water; run on f2af7c01; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 1 pass, 0 not green; SCRIPT ERROR 0
 
+**test_n_water_e2e, on the machine where he did not drown on 932b17740: green whole.** The two SWIM rows that were red on c2766f794 (all machines) are green too. The DROWN, SWIM and SAVE lines are below.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_n_water_e2e | - | PASS | 406 | 4.8 | 0 | 4242 | f2af7c01 |
