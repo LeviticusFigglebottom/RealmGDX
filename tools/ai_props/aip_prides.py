@@ -13,14 +13,14 @@ from aip_things import disc_cells
 PAL = dict(PLACES_PAL)
 PAL.update({
     "marble": ("#a8a59b", "STONE"), "marble_d": ("#8d8a81", "STONE"), "bronze": ("#6f5a34", "METAL"), "bronze_d": ("#574729", "METAL"),
-    "bronze_l": ("#8c7343", "METAL"), "verd": ("#5c7466", "METAL"),
+    "bronze_l": ("#8c7343", "METAL"), "verd": ("#5c7466", "METAL"), "brass_l": ("#b3954f", "METAL"),
     "raw": ("#a98455", "WOOD"), "raw_d": ("#8f6d43", "WOOD"), "ring": ("#c0a071", "WOOD"), "polish": ("#c9ac7c", "WOOD"),
     "coal": ("#d9722a", "MATTE", True), "rust": ("#6e4530", "METAL"), "slate": ("#40454a", "STONE"), "slate_d": ("#33373b", "STONE"),
     "slate_l": ("#5a6066", "STONE"), "strike": ("#b4b5b0", "STONE"),
     "dye": ("#97282a", "CLOTH"), "dye_d": ("#74201f", "CLOTH"), "dye_l": ("#a53a33", "CLOTH"),
     "touch": ("#3f3b36", "STONE"), "touch_d": ("#2d2a27", "STONE"),
     "fish": ("#b07f43", "MATTE"), "fish_d": ("#83592c", "MATTE"), "fish_l": ("#c79a5a", "MATTE"),
-    "crust": ("#9c6832", "MATTE"), "crust_d": ("#774b23", "MATTE"), "crust_l": ("#bd8b4d", "MATTE"), "crumb": ("#ddcda3", "MATTE"),
+    "crust": ("#ab783b", "MATTE"), "crust_d": ("#86592c", "MATTE"), "crust_l": ("#cba062", "MATTE"), "crumb": ("#ddcda3", "MATTE"),
     "rind": ("#7f7f78", "MATTE"), "rind_d": ("#686860", "MATTE"), "rind_l": ("#96958b", "MATTE"),
     "cheese": ("#d0ac5e", "MATTE"), "cheese_d": ("#b8934b", "MATTE"),
     "soot": ("#24242a", "METAL"), "soot_l": ("#36363b", "METAL"), "burnt": ("#7a5a38", "MATTE"), "burnt_d": ("#553d27", "MATTE"),
@@ -281,10 +281,10 @@ def link_chain():
             out.append((x - 0.5 * (x > 4.9), lerp(y0, y1, i / float(n)), z - 0.5 * (z > 4.9)))
         return out
 
-    _chain(s, around(11.5, 24.5, 2.0), (0, 1, 0), ("iron", "iron", "rust"), 6, 2)
-    _chain(s, around(29.5, 32.5, 1.0), (0, 1, 0), ("bronze_l", "bronze_l", "brass"), 4, 1)
-    _chain(s, around(34.5, 37.5, 1.0), (0, 1, 0), ("silver", "steel"), 4, 1)
-    _chain(s, around(39.5, 42.5, 1.0), (0, 1, 0), ("rust", "iron", "rust"), 5, 1)
+    _chain(s, around(12.5, 24.5, 2.0), (0, 1, 0), ("iron", "iron", "rust"), 6, 2)
+    _chain(s, around(28.5, 36.5, 2.0), (0, 1, 0), ("brass_l", "brass_l", "bronze_l"), 4, 1)
+    _chain(s, around(39.5, 42.5, 1.0), (0, 1, 0), ("silver", "steel"), 4, 1)
+    _chain(s, [(5.5, 43.0, 4.5), (7.0, 41.0, 7.5), (8.0, 30.0, 9.5), (8.5, 18.0, 10.5), (9.5, 7.0, 11.0), (4.0, 5.0, 12.0)], None, ("iron_d", "rust", "iron_d"), 6, 2)
 
     def lying(r0, r1, a0, a1, bump):
         out = []
@@ -327,14 +327,14 @@ def red_lines():
     not know how to make; under them the tub it came out of, red to the brim, and a red ground."""
     s = _pr()
     _floor(s, 26, 11, ("earth", "earth_d", "earth"), 4, 0, 1)
-    poles = ((-26, 2), (0, -8), (25, 2))
+    poles = ((-25, 2), (0, -8), (24, 2))
     for (x, z) in poles:
         s.box(x - 1, 0, z - 1, x, 47, z, "wood_d")
-        s.box(x - 3, 0, z - 3, x + 2, 1, z + 2, "stone_d")
+        s.box(x - 2, 0, z - 3, x + 1, 1, z + 2, "stone_d")
         s.box(x - 1, 48, z - 1, x, 48, z, "wood_l")
-    cloths = ((-24, -14, 12, 0), (-12, -4, 19, 1), (3, 12, 9, 0), (14, 23, 16, 1))
+    cloths = ((-23, -13, 12, 0), (-11, -4, 19, 1), (3, 12, 9, 0), (14, 22, 16, 1))
     pz = None
-    for x in range(-26, 25):
+    for x in range(-25, 24):
         a, b = (poles[0], poles[1]) if x < 0 else (poles[1], poles[2])
         t = (x - a[0]) / float(b[0] - a[0])
         z = int(round(lerp(a[1], b[1], t)))
@@ -502,11 +502,11 @@ def long_loaf():
         s.box(x, 12, -10, x + 1, 12, 9, "wood_d")
     for z in range(-13, 14):
         y = 47 - (z + 13) * 7 // 27
-        for x in range(-29, 29):
-            m = "wine" if ((x + 29) // 6) % 2 else "canvas"
+        for x in range(-27, 27):
+            m = "wine" if ((x + 27) // 6) % 2 else "canvas"
             s.box(x, y, z, x, y + (1 if (z + 13) * 7 % 27 < 7 and z > -13 else 0), z, m)
             if z == 13:
-                s.box(x, y - 3 + ((x + 29) % 6 in (0, 5)), z, x, y, z, m)
+                s.box(x, y - 3 + ((x + 27) % 6 in (0, 5)), z, x, y, z, m)
     _few(s, raw_d="wood_l", iron="wood_d")
     s.markers = {"use": (0, 0, 20)}
     return s
@@ -541,7 +541,7 @@ def grey_wheel():
         if m.startswith("rind") and z > -3:
             for q in FACES[:4]:
                 n = (x + q[0], y + q[1], z)
-                if n not in s.cells and math.hypot(n[0] + 0.5, n[1] + 0.5 - cy) < r - 0.6 and x > -4 and y > cy - 4 and d > 0.3:
+                if n not in s.cells and math.hypot(n[0] + 0.5, n[1] + 0.5 - cy) < r - 1.1 and x > -4 and y > cy - 4 and (d < r - 1.6 or 20 < math.degrees(math.atan2(y + 0.5 - cy, x + 0.5)) < 96):
                     s.put(x, y, z, "cheese_d" if d < r - 1.6 else "rind_l")
     for (x, y) in ((3, 16), (5, 18), (2, 19), (6, 15)):
         if s.get(x, y, -3) == "cheese":
@@ -857,9 +857,9 @@ def one_hand_clock():
                 n = 5.8 if k in (0, 6) else 6.4
                 s.put(int(math.floor(n * math.sin(t) - 0.01)), int(math.floor(39 + n * math.cos(t) - 0.01)), z, "ink")
         t = sg * math.radians(48)                                          # between one and two
-        for q in range(-7, 16):
+        for q in range(-7, 17):
             px, py = 0.5 * q * math.sin(t), 39 + 0.5 * q * math.cos(t)
-            w = 1.0 if q < 8 else 0.75 + (14 - q) * 0.32
+            w = 1.6 if q in (9, -6) else (1.0 if q < 13 else 0.75)
             for (a, b, d) in disc_cells(w):
                 s.put(int(round(px)) + a, int(round(py)) + b, z + sg, "iron_d")
         s.box(-1, 38, z + 2 * sg, 0, 39, z + 2 * sg, "brass")
@@ -1000,7 +1000,7 @@ def thief_saint():
     """The thieves' saint: a hooded stone figure, one hand under his cloak and the other held out; the bowl for offerings stands
     before him on its own stone, chained to the plinth with a chain that would hold an ox."""
     s = _pr()
-    s.box(-13, 0, -11, 12, 1, 19, "stone_d")
+    s.box(-15, 0, -11, 14, 1, 17, "stone_d")
     for y in range(2, 13):
         w = 10 if y in (2, 3, 11, 12) else 9
         for x in range(-w, w):
@@ -1029,14 +1029,16 @@ def thief_saint():
     s.box(-2, 38, 2, 1, 41, 2, "marble_d")
     s.box(-1, 40, 3, 0, 42, 3, "marble_d")
     s.box(-1, 39, 2, 0, 39, 2, "touch_d")
-    s.box(3, 2, 12, 11, 6, 19, "stone")                                    # the bowl on its stone, and the chain
-    s.box(3, 6, 12, 11, 6, 19, "slab_d")
-    _turned(s, 7, 16, [(7, 2.6), (9, 4.4), (11, 5.2)], lambda a, y, b, d, r: "bronze_l" if y == 11 else "bronze", 1.5)
+    s.box(5, 2, 9, 13, 6, 16, "stone")                                    # the bowl on its stone, and the chain
+    s.box(5, 6, 9, 13, 6, 16, "slab_d")
+    _turned(s, 9, 13, [(7, 2.6), (9, 4.4), (11, 5.2)], lambda a, y, b, d, r: "bronze_l" if y == 11 else "bronze", 1.5)
     for (a, b, d) in disc_cells(3.8):
-        s.put(7 + a, 9, 16 + b, "brass" if hash3(a // 2, 0, b // 2, 4) % 3 == 0 else "bronze_d")
-    s.box(8, 10, 15, 9, 10, 16, "silver")
-    s.box(-5, 7, 6, -2, 11, 7, "iron")
-    _chain(s, [(-4.0, 9.0, 8.5), (-6.0, 5.0, 10.0), (-5.0, 3.0, 13.5), (-1.0, 3.0, 16.5), (1.0, 6.0, 18.5), (3.0, 9.0, 19.5)], None, ("iron", "rust"), 6, 2)
+        s.put(9 + a, 9, 13 + b, "brass" if hash3(a // 2, 0, b // 2, 4) % 3 == 0 else "bronze_d")
+    s.box(10, 10, 12, 11, 10, 13, "silver")
+    s.box(-9, 8, 6, -6, 12, 7, "iron_d")
+    for z in (8.5, 9.5):
+        _chain(s, [(-7.5, 10.5, z), (-6.5, 6.5, z), (-4.0, 4.0, z), (0.5, 3.8, z), (3.0, 6.0, z), (4.5, 10.5, z)], None, ("iron", "rust", "iron"), 5, 1)
+    s.box(3, 10, 9, 5, 11, 12, "iron_d")
     _hollow(s)
     s.markers = {"use": (0, 0, 25)}
     return s
@@ -1048,9 +1050,9 @@ def split_bench():
     """The bench that was sawn in two when they stopped speaking: one long bench with a hand's breadth cut clean out of it, the
     fresh wood showing at the cut, one half painted blue and the other wine, both long faded."""
     s = _pr()
-    _flags(s, -29, -8, 28, 7, 5, "slab_d", "stone_d")
+    _flags(s, -27, -8, 26, 7, 5, "slab_d", "stone_d")
     for sg in (-1, 1):
-        lo, hi = (-28, -2) if sg < 0 else (1, 27)
+        lo, hi = (-26, -2) if sg < 0 else (1, 25)
         a, b = ("blue_f", "blue_fd") if sg < 0 else ("wine_f", "wine_fd")
 
         def paint(x, y, z, k):
@@ -1183,15 +1185,15 @@ def bee_skeps():
     """Five straw skeps in a row on a bench with a little roof over them, coiled and bulging, a dark door in each; round one a
     strip of black cloth is tied, for the bees must be told when somebody has died; flowers under the bench."""
     s = _pr()
-    _floor(s, 27, 11, ("turf", "turf_d", "earth"), 3, 0, 1)
-    for x in (-27, -1, 25):
+    _floor(s, 26, 11, ("turf", "turf_d", "earth"), 3, 0, 1)
+    for x in (-25, -1, 23):
         s.box(x, 0, -8, x + 1, 32, -7, "wood_d")
-    for x in (-27, 25):
+    for x in (-25, 23):
         s.box(x, 0, 5, x + 1, 29, 6, "wood_d")
         s.box(x, 9, -7, x + 1, 10, 6, "wood_d")
     s.box(-1, 0, 4, 0, 10, 5, "wood_d")
     for z in range(-7, 7):
-        s.box(-28, 11, z, 27, 12, z, ("wood", "wood_l", "wood")[(z + 7) // 5])
+        s.box(-26, 11, z, 25, 12, z, ("wood", "wood_l", "wood")[(z + 7) // 5])
     for k in range(5):
         cx = -21 + k * 10 + (1 if k > 2 else 0)
         h = (13, 14, 13, 12, 14)[k]
@@ -1212,11 +1214,11 @@ def bee_skeps():
             s.box(cx + 3, 14, 4, cx + 3, 17, 5, "black")
     for z in range(-11, 10):                                               # the roof
         y = 34 - (z + 11) * 5 // 21
-        for x in range(-30, 30):
-            s.box(x, y, z, x, y + 1, z, "bark" if hash3((x + 30) // 5, 0, 0, 5) % 3 == 0 else ("wood_d" if (x + 30) // 5 % 2 else "wood"))
-    s.box(-28, 28, 5, 27, 29, 6, "wood_d")
-    s.box(-28, 32, -8, 27, 33, -7, "wood_d")
-    for i, x in enumerate(range(-24, 25, 3)):                              # flowers below
+        for x in range(-27, 27):
+            s.box(x, y, z, x, y + 1, z, "bark" if hash3((x + 27) // 5, 0, 0, 5) % 3 == 0 else ("wood_d" if (x + 27) // 5 % 2 else "wood"))
+    s.box(-26, 28, 5, 25, 29, 6, "wood_d")
+    s.box(-26, 32, -8, 25, 33, -7, "wood_d")
+    for i, x in enumerate(range(-21, 22, 3)):                              # flowers below
         z = 1 + hash3(x, 0, 0, 4) % 8
         if abs(x) < 2 and z < 6:
             continue
@@ -1358,21 +1360,19 @@ def hog_chair():
         t = i / 24.0
         x = lerp(-10.0, 10.0, t)
         pts.append((x, 34.5 - 13.0 * (1.0 - (x / 10.0) ** 2) ** 0.8, -12.5))
-    _chain(s, pts, None, ("bronze_l", "brass"), 4, 1)
+    _chain(s, pts, None, ("brass_l", "bronze_l"), 4, 1)
     s.box(-11, 34, -13, -10, 36, -12, "iron")
     s.box(9, 34, -13, 10, 36, -12, "iron")
     for (a, b, d) in disc_cells(3.4):
-        s.put(a, 18 + b, -13, "bronze_l")
-        s.put(a, 18 + b, -12, "bronze_l" if d > 2.2 else "wine")
-    s.box(-13, 0, 15, 12, 1, 22, "stone_d")                                # the trough
-    s.box(-13, 2, 15, 12, 6, 22, "wood_d")
-    s.box(-13, 6, 15, 12, 6, 22, "wood")
-    s.box(-11, 4, 16, 10, 6, 21, None)
-    s.box(-11, 4, 16, 10, 4, 21, "soup")
-    for (x, z) in ((-8, 17), (-3, 19), (3, 17), (7, 19)):
+        s.put(a, 18 + b, -13, "brass_l")
+        s.put(a, 18 + b, -12, "brass_l" if d > 2.2 else "wine")
+    s.box(-13, 0, 14, 12, 1, 20, "stone_d")                                # the trough
+    s.box(-13, 2, 14, 12, 6, 20, "wood_d")
+    s.box(-13, 6, 14, 12, 6, 20, "wood")
+    s.box(-11, 4, 15, 10, 6, 19, None)
+    s.box(-11, 4, 15, 10, 4, 19, "soup")
+    for (x, z) in ((-8, 16), (-3, 18), (3, 16), (7, 18)):
         s.box(x, 4, z, x + 1, 5, z + 1, "apple" if x % 2 else "turnip")
-    s.box(-11, 2, 13, -9, 3, 15, "wood_d")
-    s.box(8, 2, 13, 10, 3, 15, "wood_d")
     _hollow(s)
     s.markers = {"use": (0, 0, 28), "beast": (0, 5, 0)}
     return s
@@ -1389,7 +1389,7 @@ def dog_stone():
             if d > 1.0:
                 continue
             h = 6 if d < 0.8 else 5
-            q = math.hypot((x + 3.0) / 11.2, (z + 0.6) / 7.4)
+            q = math.hypot((x + 3.0) / 12.4, (z + 0.6) / 8.6)
             if q < 1.0:
                 h = 4 if q < 0.93 else 5
             for y in range(0, h + 1):
@@ -1457,7 +1457,7 @@ def cock_post():
     s.box(-2, 56, -10, 1, 56, 7, "straw_d")
     s.box(-8, 9, -1, 7, 22, 0, "wood_d")                                   # the slate
     s.box(-7, 10, 1, 6, 21, 1, "slate_d")
-    for y, more in ((18, 2), (14, 3), (10, 1)):                            # in fives, and the week that is not over
+    for y, more in ((18, 2), (14, 2), (10, 1)):                            # in fives, and the week that is not over
         for k in range(4 + more):
             x = -6 + 2 * k + (k > 3)
             s.box(x, y + (y == 10), 1, x, y + 2 + (y == 10), 1, "chalk")
