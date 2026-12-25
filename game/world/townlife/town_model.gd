@@ -51,6 +51,8 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 	var must := duties_of(seed, town, have)
 	for kid: String in must:
 		allowed.erase(kid)
+	if bool(town.get("own_houses", false)):           # who lives in a house of its own or nowhere takes it first: the bank, before the money changer
+		allowed.assign(allowed.filter(func(k: String) -> bool: return needs_house(town, k)) + allowed.filter(func(k: String) -> bool: return not needs_house(town, k)))
 	# Three passes, so a building goes to the kind it was built for: first each kind at a building of its first-named
 	# type (a gaming house's own hall, before a tavern that could also use it), then at any of its types, then at a
 	# free frontage (a shop front in its districts).
@@ -75,7 +77,7 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 					if (pass_i == 0 and not types.is_empty() and bt == String(types[0])) or (pass_i == 1 and (bt in types or (br != "" and br in roles))):
 						pick = b
 						break
-			elif bool(TownCatalog.kind(kid).get("frontage", true)):
+			elif bool(TownCatalog.kind(kid).get("frontage", true)) and not needs_house(town, kid):
 				pick = _frontage(bs, used_b, top.get("frontage_types", []) as Array, TownCatalog.kind(kid).get("districts", []) as Array)
 				if pick.is_empty():
 					pick = _frontage_by_role(bs, used_b, top.get("frontage_roles", []) as Array, TownCatalog.kind(kid).get("districts", []) as Array)
@@ -92,6 +94,12 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 	if own:
 		_keep_the_rest(seed, town, bs, used_b, have, out)
 	return out
+
+
+## Whether the kind stands in a house of its own type or not at all (town_life.json own_house_kinds: no arena in a home), in a place whose public
+## houses follow its people (PlaceWorks).
+static func needs_house(town: Dictionary, id: String) -> bool:
+	return bool(town.get("own_houses", false)) and id in (TownCatalog.top().get("own_house_kinds", []) as Array)
 
 
 ## Whether a building of any of the kind's types stands in `town`: a kind that takes no shop front needs one.
@@ -243,8 +251,7 @@ static func may_have(seed: int, town: Dictionary, id: String) -> bool:
 		return false
 	if built_for(town, id):
 		return true
-	var public := bool(town.get("own_houses", false)) and id in (TownCatalog.top().get("own_house_kinds", []) as Array)      # no arena in a home
-	if (public or not bool(k.get("frontage", true))) and not _has_house(town, id):
+	if (needs_house(town, id) or not bool(k.get("frontage", true))) and not _has_house(town, id):
 		return false
 	var nd: Dictionary = k.get("needs", {}) as Dictionary
 	if int(town.get("wealth", 1)) < int(nd.get("wealth_min", 0)):

@@ -913,6 +913,7 @@ $godotSuites = @(
     @{ Name = "test_town_plans"; Script = "res://world/townlife/tests/test_town_plans.gd" },
     # Cloud CT: what each town of the country is proud of, no two of a country the same (pure).
     @{ Name = "test_town_pride"; Script = "res://world/townlife/tests/test_town_pride.gd" },
+    @{ Name = "test_town_fronts"; Script = "res://world/townlife/tests/test_town_fronts.gd" },
     @{ Name = "test_town_bank"; Script = "res://world/townlife/tests/test_town_bank.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
     @{ Name = "test_town_own_card"; Script = "res://world/townlife/tests/test_town_own_card.gd" },

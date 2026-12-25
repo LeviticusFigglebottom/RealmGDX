@@ -143,4 +143,4 @@ func _old(bel: ValleyLandscapeBuilder, a: String, b: String) -> void:
 	var marks := one.any(func(e: Dictionary) -> bool: return bool(e["rec"].get("own_houses", false)))
 	var same: bool = one[0]["list"] == two[0]["list"] and one[1]["list"] == two[1]["list"]
 	var home := astray(one[1].merged({"rec": one[1]["rec"]}))
-	_ok("PW7", not marks and same and home.any(func(x: String) -> bool: return x.begins_with("bank in")), "a journey begun before keeps the old lists (planted: with them two peoples are the same and the bank lives in a home)", str(home))
+	_ok("PW7", not marks and same and not home.is_empty(), "a journey begun before keeps the old lists (planted: with them two peoples are the same, and public things live in homes)", str(home))

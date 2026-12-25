@@ -58,6 +58,7 @@ and of `towns/fair.json` (the season's fair, TownFair), when the folder has one:
     F05 no entry, a prize that is not bounded (sum 1..60, fame 1..6), or a skill that is no weapon skill
     F06 words: a game, mark, move, habit or wind without its words; a prop that is no model
 
+and of `towns/fronts.json` (signs and counters before the doors, TownFronts), when the folder has one: T01 to T03, see validate_fronts
 and of `towns/prides.json` (what a country town is proud of, TownPride), when the folder has one: H01 to H07, see validate_prides
 and of `towns/board.json` (a country square's notice board, TownBoard), when the folder has one:
     B01 a thing to look for with no name, or found by neither a duty of duties.json nor known kinds
@@ -693,6 +694,18 @@ def validate_board(d: dict, top: dict, duties: set[str], asked: set[str]) -> lis
     return out
 
 
+def validate_fronts(d: dict, kinds: dict, models: set[str]) -> list[str]:
+    """T01 a kind that is none, T02 a thing that is no model, T03 a trade that may live in a home and has nothing before its door."""
+    out = [f"T01 {k}" for k in list(d.get("kinds", {})) + d.get("poor_for", []) if k not in kinds]
+    out += [f"T02 {k}: {m}" for k, r in d.get("kinds", {}).items() for m in r.values() if m not in models]
+    if d.get("poor") not in models:
+        out.append(f"T02 poor: {d.get('poor')}")
+    top = json.loads((THEME / "town_life.json").read_text(encoding="utf-8"))
+    at_home = [k for k, v in kinds.items() if v.get("frontage", True) and k not in top.get("own_house_kinds", [])]
+    speaks = {"temple", "courthouse", "gaol", "guard_tower", "noble_house"}
+    return out + [f"T03 {k}" for k in at_home if k not in speaks and not d.get("kinds", {}).get(k, {}).get("sign") and not d.get("kinds", {}).get(k, {}).get("front")]
+
+
 def wild_kinds(root: Path = ROOT) -> set[str]:
     return set(json.loads((root / "data/surfacing/wild_places.json").read_text(encoding="utf-8"))["places"])
 
@@ -821,6 +834,9 @@ def main(argv=None) -> int:
         asked = set(re.findall(r'word\("([a-z_]+)"', code)) | set(re.findall(r'if [^"\n]* else "([a-z_]+)"', code)) | {"cheap", "dear", "carry", "bring"}
         found += validate_board(json.loads(dp.read_text(encoding="utf-8")), top,
                                 {r["id"] for r in json.loads((root / "duties.json").read_text(encoding="utf-8"))["duties"]}, asked)
+    qp = root / "fronts.json"
+    if qp.exists():
+        found += validate_fronts(json.loads(qp.read_text(encoding="utf-8")), kinds, prop_models())
     rp = root / "prides.json"
     if rp.exists():
         found += validate_prides(json.loads(rp.read_text(encoding="utf-8")), top, kinds, wild_kinds(), hamlet_matters(root), prop_models(), sound_cues())
