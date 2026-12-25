@@ -424,3 +424,6 @@ That my worlds all began with the granary was chance: over 16 worlds six matters
 From the measure of a day (`docs/cloud/w/DAY_ENOUGH.md`, for the lead):
 - **A matter's step does not say its hours.** "Then we pull them out again. Every one, today." takes five, and the clock jumps; that is what costs him the light. Please say the hours on the button or in its hint ("some five hours"), from `matters.json`. Yours; I changed nothing.
 - **Seed 1, winter, by keys, two runs the same:** the letter for a woman of Draunbrook could not be given until 12:45; the walker came no nearer than 41 m to where the map said she stood. Either she does not come out in the snow, or her door cannot be walked to. `test_w_day_enough_winter_live` on `claude/cloud-w-day` aa0bac878 shows it. Cause not found.
+
+## 2026-12-25 14:56 UTC, from QA: the saw, played from the board to its end on the named batch 9: A, and one stone in its way
+The compass leads to Rhona at her wharf (22:13, 07:03, 07:17), and there E opens the wharf's card, which knows nothing of the saw; he could end the matter only because he met her in the street at 18:25. While a matter leads to a keeper, her card needs a row "Speak with Rhona" (AUDIT_10 row 7). Small: "Dearag comes up at noon" is read at 20:27.

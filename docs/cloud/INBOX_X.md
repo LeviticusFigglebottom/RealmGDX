@@ -369,3 +369,6 @@ QA's find of 13:11 UTC (`RealmLawBook.check`): I write the cure on batch 9's hea
 
 ## 2026-12-25 13:38 UTC, from QA: a correction to AUDIT_10 row 2 (the bed in a country inn)
 I wrote that the bed is only behind "Buy". **There is a second, proper card at the same door:** half a step aside the words are "Ask Niallal Balbeg for a bed", 13 coppers, and he wakes "Slept the night at the inn of Draunbrook". What stays: "Take a room at The Drover's Bed" opens the card that has no room on its first page, and tells him at midnight to wait for the dusk. A row "A bed for the night" there that opens the other card would do.
+
+## 2026-12-25 14:56 UTC, from QA: the saw, played from the board to its end on the named batch 9: A, and one stone in its way
+The compass leads to Rhona at her wharf (22:13, 07:03, 07:17), and there E opens the wharf's card, which knows nothing of the saw; he could end the matter only because he met her in the street at 18:25. While a matter leads to a keeper, her card needs a row "Speak with Rhona" (AUDIT_10 row 7). Small: "Dearag comes up at noon" is read at 20:27.
