@@ -373,6 +373,7 @@ static func hold_country(landscape: Object, region: Object, hamlets: Array, s: V
 	(held[1] as Array).append_array(bh[1])
 	for at: Vector3 in _country_kept.get("nests", []):       # a den or a ground without a body of its own is found in the open too, not in a thicket (T)
 		(held[0] as Array).append(Vector3(at.x, at.z, NEST_CLEAR_M))
+	(held[1] as Array).append_array(PlaceSigns.floors(WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), list))      # no blade on the ways from the road
 	woods.call(&"hold", held[0], held[1])
 
 
@@ -401,6 +402,7 @@ func _plan_country(lv: Node) -> void:
 	wc.stats["roads_m"] = float(_country_kept.get("roads_m", 0.0))
 	wn.set_country(country_nests)
 	_stand_scenic(lv, w, region)
+	_set_signs(lv, w, region, bare)
 	country_ms = float(wc.stats.get("ms", 0.0)) + float(wcn.stats.get("ms", 0.0))
 
 
@@ -479,6 +481,19 @@ func camp_heard(lv: Node, from: Vector3) -> String:
 		know_camp(lv, r)
 		return CampRounds.heard(from, r, (wp.data.get("words", {}) as Dictionary).get("dirs", []))
 	return ""
+
+
+var signs: PlaceSigns = null         # what leads a rider to a place of the open country: a trodden way, birds, a smoke
+
+
+func _set_signs(lv: Node, w: Object, region: Object, t: WildCountry.CountryTerrain) -> void:
+	if is_instance_valid(signs):
+		signs.queue_free()
+	signs = PlaceSigns.new()
+	signs.name = "PlaceSigns"
+	lv.add_child(signs)
+	signs.state_of = body_state.bind(lv)
+	signs.setup(w, t, country_list, (region.get(&"design") as Object).get(&"sites"), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
 
 
 ## The scenic places' own forms (scenic_stand.gd), and the woods told to keep off their ground.
@@ -627,6 +642,8 @@ func _tend_bodies(lv: Node) -> void:
 	if a != null and is_instance_valid(a):
 		eyes.append(a.global_position)
 	bodies.tend(eyes, hour(lv), darkness(hour(lv)))
+	if is_instance_valid(signs):
+		signs.tend(eyes, hour(lv))
 	if not eyes.is_empty():
 		dens.tick(lv, self, eyes[0], hour(lv), season_now(lv))
 
@@ -870,6 +887,7 @@ const ACT := "#act:"
 const AT_THING_M := 1.0
 const NEST_CLEAR_M := 6.5
 const OWN_WALLS_M := 30.0          # the far wall of the largest body lies this far from its spot
+const JourneyKnobsT := preload("res://core/journey_knobs.gd")
 const LandOf := preload("res://world/region/land_of.gd")
 
 
@@ -1003,9 +1021,13 @@ func _discover(lv: Node) -> void:
 	var keen := discover_m(lv) - DISCOVER_M      # cloud SK: the scout's eye sees a place from farther off
 	var we := WeWeatherLife.on(lv)
 	var air := we.eyes() if we != null else 1.0          # cloud WE: fog, rain and the dark shorten the player's sight too
+	# Out of a town's streets nothing is found by looking: a mill over the roofs told him "Found" before his first step (Z, 25 December).
+	var streets := bool(WildEncounters.town_at(lv, actor.global_position)["in_town"])
 	for p: Dictionary in plan_list:
 		if not found.has(String(p["id"])) and _stands_at(actor.global_position, p):      # where the key already offers it, it is found, whichever way he came
 			discover(lv, String(p["id"]))
+		elif streets:
+			continue
 		elif not found.has(String(p["id"])) and bool(sees(lv, p["pos"], (sight_m_of(String(p["id"])) + keen) * air, maxf(maxf(ScenicStand.tall_m(String(p["poi"])), PoiBody.tall_m(String(p["poi"])) * 0.8 if PoiBody.stands(p) else 0.0), ValleyMemory.tall_m(p)))["seen"]):
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
@@ -2159,6 +2181,48 @@ func _calm_pack(lv: Node) -> void:
 		if String(wn.rec(id).get("fight", "")) == "live_pack":
 			ce.call(&"set_wolves_lie_low", int(nest_state(lv, id).get("paused_until", -1)) > today(lv) or is_zero_approx(wn.rule("keep"))
 				or ValleyStories.keeps_peace(lv, pos_of(lv, id)))
+			if ce.has_method(&"set_wolves_wary"):
+				ce.call(&"set_wolves_wary", _rests_now(lv), _lure_of(lv))
+
+
+## By day a wood's pack starts on nobody where the world is not a wild one, the den is not strong and it is not winter: it answers a
+## blow, and hunts from dusk (the lead's yes of 25 December: the same three wolves met him on the second morning in every world).
+static func pack_rests(h: float, wild: int, den: int, strong: int, season: String) -> bool:
+	return h >= PROWL_TO + 1.0 and h < PROWL_FROM - 1.0 and wild <= 1 and den < strong and season != "winter"
+
+
+## What draws a wolf nearer: he limps or bleeds, he runs, he has raw meat on him.
+func _lure_of(lv: Node) -> float:
+	var s := _session(lv)
+	var a := lv.get(&"player_actor") as Node3D
+	if s == null or s.surfaces == null or a == null or not bool(s.surfaces.call(&"has_player", _slot(lv))):
+		return 0.0
+	var st: Dictionary = s.surfaces.call(&"player_state", _slot(lv))
+	var v: Variant = a.get(&"velocity")
+	var runs := v is Vector3 and Vector2((v as Vector3).x, (v as Vector3).z).length() > 4.6
+	return clampf((1.0 if int(st.get("hp", 100)) < 45 else 0.0) + (0.6 if runs else 0.0) + (0.6 if int(s.surfaces.call(&"goods_of", _slot(lv), &"meat_fish")) > 0 else 0.0), 0.0, 1.0)
+
+
+var _rests := ["", false]
+
+
+## Asked twice a second, read from the history twice an hour.
+func _rests_now(lv: Node) -> bool:
+	var k := "%d:%d:%d" % [_session(lv).get_instance_id(), today(lv), int(hour(lv) * 2.0)]
+	if String(_rests[0]) != k:
+		_rests = [k, pack_rests(hour(lv), _wild_level(lv), int(history_den(lv).get("beasts", 0)), int(wn.model.get("prowl_beasts", 10)), season_now(lv))]
+	return bool(_rests[1])
+
+
+var _wild_of := [0, 1]
+
+
+## How wild this world's rules make it (TownWorld.levels: 1 is the usual).
+func _wild_level(lv: Node) -> int:
+	var s := _session(lv)
+	if s != null and int(_wild_of[0]) != s.get_instance_id():
+		_wild_of = [s.get_instance_id(), int(TownWorld.levels(JourneyKnobsT.overrides_of(s)).get("wild", 1))]
+	return int(_wild_of[1])
 
 
 ## Clears a nest: its beasts gone, its raids stopped, and LairSim's lair of the same den cleared too. The nest that is the
