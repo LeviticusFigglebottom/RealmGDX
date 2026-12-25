@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-sk_gt8 (part, 11 to come, 01:41 UTC, by GT8)
+# Result 1224_233500_switch-sk_gt8 (part, 7 to come, 01:44 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -23,6 +23,10 @@
 | test_sk_magic_marks | **FAIL** | 1 | 248 | 0 | 1 |
 | test_sk_magic_places | PASS | 0 | 189 | 0 | 1 |
 | test_sk_magic_rain | PASS | 0 | 150 | 0 | 1 |
+| test_sk_magic_seat | PASS | 0 | 261 | 0 | 1 |
+| test_sk_magic_town | PASS | 0 | 347 | 0 | 1 |
+| test_sk_might | PASS | 0 | 181 | 0 | 2 |
+| test_sk_might_keys | PASS | 0 | 39 | 0 | 0 |
 
 **test_sk_balance (REALM_REGION=0)** (rc=1, 140 s)
 ```
@@ -153,6 +157,24 @@ WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for d
 
 **test_sk_magic_rain** (rc=0, 150 s)
 ```
+```
+
+**test_sk_magic_seat** (rc=0, 261 s)
+```
+```
+
+**test_sk_magic_town** (rc=0, 347 s)
+```
+```
+
+**test_sk_might** (rc=0, 181 s)
+```
+SK might: 11/11 passed
+```
+
+**test_sk_might_keys** (rc=0, 39 s)
+```
+SK might keys: 12/12 checks passed
 ```
 
 **Taken by GT8 on claude/pc-country-on 4d04747b: test_sk_acts, test_sk_acts_keys, test_sk_acts_rules, test_sk_balance, test_sk_bars, test_sk_finesse, test_sk_grit, test_sk_lore, test_sk_lore_keys, test_sk_magic_bodies, test_sk_magic_bodies_keys, test_sk_magic_core, test_sk_magic_foes, test_sk_magic_foes_keys, test_sk_magic_law.** What is not named here is free.
