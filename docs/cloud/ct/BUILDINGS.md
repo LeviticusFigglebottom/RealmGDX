@@ -4,17 +4,18 @@
 houses, a well and a shrine, which other hands raise). The planner does not ask for them. It gives every people the same list, and it gives most
 trades no house. So the cure is mostly a better list, and something in front of each door that says what is sold there; only ten bodies are really missing (section 6).
 
-## 1. What is laid today (measured, `probe_building_kinds.gd`: one place of each size for each people, seed 1)
+## 1. What is laid today (measured, `probe_building_kinds.gd`: one place of each size for each of ten peoples, seed 1, forty places)
 | Size | Houses | Public houses | Between two peoples |
 | --- | --- | --- | --- |
 | hamlet | 13 | tavern, churchyard, granary | the same three |
 | village | 23 to 30 | tavern, grove, barn, charcoal camp, sawmill, smithy, watchtower | the same seven |
-| town | 64 to 71 | 18: tavern, chapel, temple, apothecary, two bakeries, barn, dyeworks, fishery, gaol, goldsmith, granary, guildhall, market hall, moot hall, smithy, warehouse, watchtower | the same 18, a riders' town and a hearthfolk town alike |
-| city | 112 to 139 | 30 | the same 30 |
+| town | 60 to 73 | 17 kinds: tavern, chapel, temple, apothecary, two bakeries, barn, dyeworks, fishery, gaol, goldsmith, granary, guildhall, market hall, moot hall, smithy, warehouse, watchtower | the same 17, a riders' town and a hearthfolk town alike |
+| city | 111 to 139 | 28 kinds | the same 28 |
 
-(Their walls and roofs do differ: `swap` gives a clan its blackhouse for the tavern. The LIST does not.) **Businesses that live in a home which looks like every other home:**
+**In all forty places there is one list for each size, whichever of the ten peoples lives there.** Said plainly: these are the sizes' own lists by one trade each; in a journey the Chronicle's plan of a
+place adds a few of its own, which is why the lead's fifteen differ a little more. (Their walls and roofs do differ: `swap` gives a clan its blackhouse for the tavern. The LIST does not.) **Businesses that live in a home which looks like every other home:**
 - **village:** general shop, apothecary, bakery, tavern beside the inn. **town:** bank, tavern, alchemist, cookshop, pawnbroker, gaming house, often the barracks.
-- **city:** the **arena, the theatre, the academy, the town hall** (in a yurt, with the riders), bank, alchemist, cookshop, gaming house, wharf.
+- **city:** the **arena, the theatre, the academy, the town hall** (in ten of ten; with the riders in a yurt), bank, alchemist, cookshop, gaming house, wharf.
 
 ## 2. By size: what stands there, and what for
 MUST: no place of the size is without it. TRADE, WEALTH, HISTORY: only where the reason is. Each people puts its own house for it (section 3). **New** against today in bold.
