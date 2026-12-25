@@ -222,3 +222,4 @@
 - 2026-12-25 05:44 UTC: Taken: z-b9-roads roadside_clear, wild_country_places, region_safety (alone); z-b9-words config_menu_offer, l10n_pseudo_screens, life_law, pad_pages, text_fit_largest, valley_deeds_live. **The never-green core moves from batch 7 to batch 9 dca0b2f01.** Batch 7: dg_country_build_e2e green on its second run (1 of 2). **For DG: dg_perils_dead_e2e WHO: the dead one is called Lamwin Tedrics, the one missing is Aga Tedrics.**
 - heartbeat 2026-12-25 05:47 UTC. 1225_052821_z-b9-words_gt7: 0 green, 0 red, 6 to go; 1225_052821_z-b9-roads_gt7: 0 green, 0 red, 3 to go; one-b7_core: 31 green, 12 red, 269 to go
 - heartbeat 2026-12-25 06:03 UTC. 1225_052821_z-b9-words_gt7: 3 green, 1 red, 2 to go; 1225_052821_z-b9-roads_gt7: 1 green, 0 red, 2 to go; one-b7_core: 32 green, 13 red, 267 to go
+- heartbeat 2026-12-25 06:18 UTC. one-b7_core: 32 green, 13 red, 266 to go
