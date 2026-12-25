@@ -6,6 +6,8 @@
 
 **And from 19:27 UTC the rest: test_road_breaks, test_hand_bars, test_dg_alive_walls_e2e, test_n_mixed_week_e2e** (that last one takes half an hour).
 
+**test_frame_asks finds its planted fault (the one red row); all else so far is green.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 5d57ba60 | pass | 143 | 3.2 | 0 |
