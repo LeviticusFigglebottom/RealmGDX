@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-war_gt9 (part, 8 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (part, 7 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **12 pass, 19 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 31
+- **12 pass, 20 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 32
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
@@ -44,6 +44,7 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 | test_enlist_peace | 4d04747b | **FAIL** rc=1 | 265 | 4.1 | 0 |
 | test_enlist_walk | 4d04747b | **FAIL** rc=1 | 273 | 4.4 | 0 |
 | test_enlist_frontier | 4d04747b | **FAIL** rc=1 | 345 | 4.1 | 0 |
+| test_enlist_absent | 4d04747b | **FAIL** rc=1 | 205 | 3.9 | 0 |
 | test_war_march (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 291 | 4.2 | 0 |
 | test_envoys (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 453 | 4.5 | 0 |
 | test_war_preset_frontier (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 207 | 4.0 | 0 |
@@ -123,6 +124,11 @@ FAIL [WALK] the price is named before the last click: the pay lost, the fine, th
 FAIL [SERVE] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Colony of Bramoias / Serjeant Cobb Longstride, for the Colony of Bramoias / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. At war with the Colony of Moraven. Its host, 40 strong, lies before Wilowyn, 2.9 km from here; the drum calls companies to the lines. By the Dyke Muster
 FAIL [DRUM] the card names both hosts, what is asked, and what staying away costs  (The drum beats: fall in / the Colony of Bramoias against the Colony of Moraven / Leave /  / Your company goes to relieve the men in the siege lines. You fall in now and walk out by the road; the garrison comes out at the trenches most nights. You stand in the line until it is thrown back or you are. Leaving it while it fights is desertion. / Our host / 40 men / Before / Wilowyn, 2.9 km /  /  / Fall in and march / Some hours on the road / Do not answer / 20 coppers from your pay and a mark against you / )
 FAIL [RISE] the serjeant's roll has him so  (The Recruiting Serjeant / Serjeant Cobb Longstride, for the Colony of Bramoias / Leave /  / "File-leader in the host of the Colony of Bramoias, until day 3337," Serjeant Cobb Longstride reads from the roll. At war with the Colony of Moraven. Its host, 40 strong, lies before Wilowyn, 2.9 km from here; the drum calls companies to the lines. / Your rank / File-leader / The wage / 15 coppers a day / Next roll / by day 3333 (today is day 3330) / In the line / battles 1, marks 4; serjeant at 9 marks and 2 battles /  /  / Answer the roll / Nothing is due b
+```
+
+**test_enlist_absent** @ 4d04747b (rc=1, 205 s)
+```
+FAIL [ABSENT] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Empire of Caelenwyn / Serjeant Linnet Thatch, for the Empire of Caelenwyn / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. No war now: you hold the town and answer the roll. You will be called if war comes. / The wage / 10 coppers a day, and 10 more for a battle stood / If 
 ```
 
 **test_war_march (REALM_REGION=0)** @ d7bfed25 (rc=1, 291 s)
