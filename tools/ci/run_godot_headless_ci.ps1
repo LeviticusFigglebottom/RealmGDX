@@ -190,6 +190,7 @@ $godotSuites = @(
     @{ Name = "test_watch_and_century"; Script = "res://tests/pr/test_watch_and_century.gd" },
     @{ Name = "test_first_evening"; Script = "res://tests/pr/test_first_evening.gd" },
     @{ Name = "test_hungry_night"; Script = "res://tests/pr/test_hungry_night.gd" },
+    @{ Name = "test_we_wood_night"; Script = "res://tests/we/test_we_wood_night.gd" },
     @{ Name = "test_free_cities"; Script = "res://tests/pr/test_free_cities.gd" },
     @{ Name = "test_wide_country_down"; Script = "res://tests/pr/test_wide_country_down.gd" },
     @{ Name = "test_any_sword"; Script = "res://tests/pr/test_any_sword.gd" },
@@ -1179,6 +1180,8 @@ $godotSuites = @(
     # lane DG alive: what a player built or dug is in the way of all who walk (HandBars; seconds), and the walked valley proves it from New Journey (~5 min).
     @{ Name = "test_hand_bars"; Script = "res://ai/tests/test_hand_bars.gd" },
     @{ Name = "test_road_breaks"; Script = "res://ai/tests/test_road_breaks.gd" },
+    @{ Name = "test_road_meet"; Script = "res://ai/tests/test_road_meet.gd" },
+    @{ Name = "test_we_road_meet_e2e"; Script = "res://tests/we/test_we_road_meet_e2e.gd" },
     @{ Name = "test_dg_alive_walls_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_walls_e2e.gd" },
     # lane DG alive: a house the player raised burns on the matter simulation (~10 min); the raid the Chronicle tells of, met and answered (needs a chronicle built with PLA_ANSWER).
     @{ Name = "test_dg_alive_fire_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_fire_e2e.gd" },

@@ -88,6 +88,7 @@ class Group extends RefCounted:
 	var told := false          # ... and said so to whoever is near
 	var turned := 0            # ... and how often it has turned back at one
 	var turning := false       # ... and is going about now
+	var light: Node3D = null   # cloud WE: the lantern of the first of them, after dark
 	var yields := false        # cloud WE: a cart keeps to its right, or goes round whoever stands before it
 	var side := 1.0            # ... 1 to the right, -1 to the left
 	var waited := 0.0          # ... after it has stood this long (s)
@@ -760,9 +761,12 @@ func _place(g: Group, dt: float, players: Array) -> void:
 		var ahead := to.dot(d)
 		if g.is_cart or g.mules > 0:
 			var over := to.dot(right)
-			if meets and ahead > -_num("tail_m") and ahead < _num("see_m") and absf(over) < _num("lane_m"):
-				var came := (pp - (_were[pi] as Vector3)) / dt if dt > 0.0 and pi < _were.size() else Vector3.ZERO
-				if g.yields or ahead > _cart_stop and Vector2(came.x, came.z).dot(d) < -0.5 or g.waited > _num("stand_s"):
+			var came := (pp - (_were[pi] as Vector3)) / dt if dt > 0.0 and pi < _were.size() else Vector3.ZERO
+			var comes := -Vector2(came.x, came.z).dot(d)            # m/s: a gallop is given way to from further off
+			if comes > 40.0:
+				comes = 0.0                                         # set down there, not ridden
+			if meets and ahead > -_num("tail_m") and ahead < maxf(_num("see_m"), comes * _num("see_s")) and absf(over) < _num("lane_m"):
+				if g.yields or ahead > _cart_stop and comes > 0.5 or g.waited > _num("stand_s"):
 					met = true
 					if not g.yields:                             # to its right, unless he is there already
 						g.side = 1.0 if over < 0.6 else -1.0
@@ -773,7 +777,7 @@ func _place(g: Group, dt: float, players: Array) -> void:
 					g.waited += dt
 			if ahead > -1.0 and absf(over - g.aside) < (2.4 if not met else _num("clear_m") - 0.15):
 				if met and ahead > _num("nose_m") and absf(give) > absf(g.aside) + 0.05:
-					want_slow = minf(want_slow, 0.35 if ahead < _cart_stop else 0.7)      # turning out, still on the roll
+					want_slow = minf(want_slow, 0.35 if ahead < _cart_stop else (0.7 if ahead < _cart_slow else 1.0))      # turning out, still on the roll
 				elif ahead < _cart_stop:
 					want_slow = 0.0
 				elif ahead < _cart_slow:
@@ -792,7 +796,7 @@ func _place(g: Group, dt: float, players: Array) -> void:
 	g.slow = move_toward(g.slow, want_slow, dt / (0.4 if want_slow < g.slow else 1.5))
 	var was := g.aside
 	var wheels := g.is_cart or g.mules > 0
-	g.aside = move_toward(g.aside, want_aside, dt * (1.6 if not wheels else 0.75 * g.slow + 0.05 * float(g.yields)))      # a cart turns out as it rolls
+	g.aside = move_toward(g.aside, want_aside, dt * (1.6 if not wheels else 0.9 * g.slow + 0.05 * float(g.yields)))      # a cart turns out as it rolls
 	p2 += right * g.aside
 	if wheels and dt > 0.0 and absf(g.aside - was) > 0.0001:
 		d = (d * maxf(g.speed * g.slow, 0.5) + right * ((g.aside - was) / dt)).normalized()
@@ -809,7 +813,7 @@ func _place(g: Group, dt: float, players: Array) -> void:
 
 
 func _num(key: String) -> float:
-	return float(_meet.get(key, {"see_m": 26.0, "tail_m": 6.0, "lane_m": 3.2, "clear_m": 2.0, "over_m": 1.8, "nose_m": 2.2, "stand_s": 10.0, "say_m": 14.0}[key]))
+	return float(_meet.get(key, {"see_m": 26.0, "see_s": 4.5, "tail_m": 6.0, "lane_m": 3.2, "clear_m": 2.0, "over_m": 1.8, "nose_m": 2.2, "stand_s": 10.0, "say_m": 14.0}[key]))
 
 
 ## How far to its right (m, at most `want`) a team can go here: nothing solid, no water and no bank beside the road.
@@ -936,7 +940,9 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 			elif g.type == "pilgrim":
 				if i == 0:
 					ResidentPoses.apply(pose, &"staff", anim.phase)
-				if night:
+			if i == 0 and g.light != null and is_instance_valid(g.light):      # who is abroad after dark carries a light
+				g.light.visible = night
+				if night and stop_pose == &"":
 					ResidentPoses.apply(pose, &"lantern", g.t)
 			rig.set_pose(pose)
 		elif walk > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
@@ -988,6 +994,10 @@ func _build_people(g: Group) -> void:
 			rig.hold(&"weapon_r", AiProps.make_prop(&"sack"))
 		elif g.type == "pilgrim" and i == 0:
 			rig.hold(&"weapon_r", AiProps.make_prop(&"staff"))
+		if i == 0:
+			g.light = AiProps.make_prop(&"lantern")
+			g.light.visible = false
+			rig.hold(&"weapon_l", g.light)
 		g.rigs.append(rig)
 		g.anims.append(RigAnimator.new(_style).fit(rig))
 		g.looks.append(got["look"] as NpcLook)
