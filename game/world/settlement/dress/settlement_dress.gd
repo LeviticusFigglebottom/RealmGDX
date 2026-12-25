@@ -22,6 +22,7 @@ const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const PostRail := preload("res://world/grammar/post_rail.gd")
+const QuarterEdge := preload("res://world/settlement/dress/quarter_edge.gd")
 const DressProps := preload("res://world/settlement/dress/dress_props.gd")
 const DATA_REL := "world/settlement_dress.json"
 const S_DRESS := RealmRng.STREAM_CRF_PROFILE
@@ -69,6 +70,7 @@ class _Cx:
 	var solid: Array = []          # [Rect2, tag]
 	var paths: Array = []          # [a, b, building id]
 	var out := {}                  # site id -> dress dict
+	var lined := {}                # quarter id -> true: it has an edge of its own, its homes no yard rings
 	var rings := {}                # home id -> its yard ring's Rect2 (the rings pass)
 	var n_props := 0
 	var street_bb: Array[Rect2] = []
@@ -261,6 +263,18 @@ class _Cx:
 				if not clear(rc, street_m, "", n if b.has("dir") else Vector2.ZERO, pl):
 					continue
 				put(type, pos, rot, String(b["id"]), "", n if b.has("dir") else Vector2.ZERO)
+				return true
+		return false
+
+	## Does a circle touch the place's own open ground (rec.space)? Its paving and its green take no worn spots.
+	func on_space(p: Vector2, r: float) -> bool:
+		var poly: PackedVector2Array = (rec.get("space", {}) as Dictionary).get("poly", PackedVector2Array())
+		if poly.size() < 3:
+			return false
+		if Geometry2D.is_point_in_polygon(p, poly):
+			return true
+		for q in poly.size():
+			if Geometry2D.get_closest_point_to_segment(p, poly[q], poly[(q + 1) % poly.size()]).distance_to(p) < r:
 				return true
 		return false
 
@@ -493,6 +507,7 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 	var summary := {"yards": [], "paddocks": [], "styles": {}, "repeats": 0, "entrance": Vector2.INF, "rails": 0, "ring_why": {}}
 	_styles(cx, summary)
 	_entrance(cx, summary)
+	_quarters(cx)
 	_paddocks(cx, pens, summary)
 	for row3: Dictionary in pens:                 # the animals' plan keeps the inn's horses in a ring of their own
 		if String(row3.get("rule", "")) == "inn_horses":
@@ -527,6 +542,51 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 			sp.append_array(dp)
 			st3["pads"] = sp
 			design.site_pads.append_array(dp)
+
+
+## The edges of the quarters (rec.quarters, journeys whose places are made of them): each planned once, kept with its quarter as `line`,
+## given to the site nearest its middle, and solid to what is put after it.
+static func _quarters(cx: _Cx) -> void:
+	for q: Dictionary in cx.rec.get("quarters", []):
+		var pl := _edge_of(cx.design, cx.rec, q)
+		q["line"] = pl
+		if String((pl["form"] as Dictionary)["line"]) != "none":
+			cx.lined[String(q["id"])] = true
+		if (pl["runs"] as Array).is_empty() and (pl["gates"] as Array).is_empty():
+			continue
+		var mid := Vector2.ZERO
+		for p: Vector2 in pl["ring"]:
+			mid += p / (pl["ring"] as PackedVector2Array).size()
+		var d := cx.dress_of(mid)
+		if not d.has("edges"):
+			d["edges"] = []
+		(d["edges"] as Array).append({"plan": pl, "seed": cx.ent % 9973})
+		for run: PackedVector2Array in pl["runs"]:
+			for k in run.size() - 1:
+				var n := maxi(1, ceili(run[k].distance_to(run[k + 1]) * 2.0))
+				for i in n + 1:
+					cx.add_solid(Rect2(run[k].lerp(run[k + 1], float(i) / n) - Vector2(0.25, 0.25), Vector2(0.5, 0.5)), "ring")
+		for g: Dictionary in pl["gates"]:
+			for e: Vector2 in [g["a"], g["b"]]:
+				cx.add_solid(Rect2(e - Vector2(0.75, 0.75), Vector2(1.5, 1.5)), "ring")
+
+
+static func _edge_of(design: RegionDesign, rec: Dictionary, q: Dictionary) -> Dictionary:
+	var doors: Array = []
+	for b: Dictionary in rec["buildings"]:
+		if String(b.get("quarter", "")) == String(q["id"]):
+			var st: Dictionary = rec["streets"][int(b["street"])]
+			doors.append([b["door"], (b["door"] as Vector2) + _facing(b) * maxf(SettlementPlanner.poly_dist(b["door"], st["points"]) - float(st["half_width"]), 0.0)])
+	return QuarterEdge.plan(q, rec["buildings"], rec["streets"], _ground.bind(design), _dry.bind(design), doors)
+
+
+## Dry as the planner has it (SettlementPlanner._Ctx.dry).
+static func _dry(p: Vector2, design: RegionDesign) -> bool:
+	return design._query_river_info(p.x, p.y).x >= float(SettlementPlanner.rules()["plots"]["river_clear_m"]) and design.water_at(p.x, p.y) <= RegionDesign.NO_WATER
+
+
+static func _ground(x: float, z: float, design: RegionDesign) -> float:
+	return roundf(design.sample_height(x, z) * 4.0) * 0.25
 
 
 ## A trade builds in its own materials; the inn in its own; no house model more than twice.
@@ -685,7 +745,7 @@ static func _yard_why(cx: _Cx, b: Dictionary, rc: Rect2) -> String:
 ## until something is in the way; a fence, hedge, wattle or wall by trade, biome and culture; its gate on the door path.
 static func _ring(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 	var id := String(b["id"])
-	if String(b["role"]) != "home":
+	if String(b["role"]) != "home" or cx.lined.has(String(b.get("quarter", ""))):      # a close, a clan's court: its line is the fence, the gardens lie open in it
 		return
 	if b.has("dir") and maxf(absf((b["dir"] as Vector2).x), absf((b["dir"] as Vector2).y)) < 0.999:
 		_back_yard(cx, b, summary)
@@ -966,6 +1026,8 @@ static func _worn(cx: _Cx) -> void:
 						foreign = true
 				if foreign:
 					continue
+			if cx.on_space(p, r):
+				continue
 			cx.pad(p, r, float(b["y"]), F.Mat.DIRT if (home or cx.f() < 0.35) else F.Mat.YARD, 1.0)
 	var step := float(wd.get("verge_step_m", 3.0))
 	for st: Dictionary in cx.rec["streets"]:
@@ -989,7 +1051,7 @@ static func _worn(cx: _Cx) -> void:
 			for so2: Array in cx.solids_near(Rect2(p2 - Vector2(r2, r2), Vector2(r2, r2) * 2.0)):
 				if String(so2[1]) != "ring" and String(so2[1]) != "dress" and not String(so2[1]).ends_with("_keep") and (so2[0] as Rect2).intersects(Rect2(p2 - Vector2(r2, r2), Vector2(r2, r2) * 2.0)):
 					hit = true
-			if not hit:
+			if not hit and not cx.on_space(p2, r2):
 				cx.pad(p2, r2, cx.gy, F.Mat.DIRT, 0.5)
 
 
@@ -1192,6 +1254,21 @@ static func _settle(design: RegionDesign, st: Dictionary) -> void:
 			ch["ys"] = ys
 			chains.append(ch)
 	d["chains"] = chains
+	for ed: Dictionary in d.get("edges", []):      # the ground under it, for the build (a worker without the design)
+		var at := PackedVector2Array()
+		for run: PackedVector2Array in ed["plan"]["runs"]:
+			for k in run.size() - 1:
+				var n := maxi(1, ceili(run[k].distance_to(run[k + 1]) * 2.0))
+				for i in n + 1:
+					at.append(run[k].lerp(run[k + 1], float(i) / n))
+		for g: Dictionary in ed["plan"]["gates"]:
+			at.append(g["a"])
+			at.append(g["b"])
+		var ats := PackedFloat32Array()
+		for p2 in at:
+			ats.append(_ground(p2.x, p2.y, design))
+		ed["at"] = at
+		ed["ys"] = ats
 
 
 # ------------------------------------------------------------------ the rule (the test's, with planted faults)
@@ -1300,6 +1377,11 @@ static func audit(design: RegionDesign) -> Array:
 			if not closed:
 				out.append("%s: the ring of %s is not closed" % [id, nm])
 		out.append_array(free_ends(rec, by_set.get(id, [])))
+		for q9: Dictionary in rec.get("quarters", []):
+			var pl9: Dictionary = q9.get("line", {})
+			if not pl9.is_empty():
+				out.append_array((pl9["faults"] as Array).map(func(f9: String) -> String: return "%s: %s" % [id, f9]))
+				out.append_array(QuarterEdge.leaks(q9, pl9, rec["buildings"], _ground.bind(design), _dry.bind(design)))
 		for b2: Dictionary in rec["buildings"]:
 			if String(b2["role"]) == "landmark":
 				continue
@@ -1529,6 +1611,16 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 			if visuals:
 				batch.add_arrays(pick[0], Transform3D(Basis(Vector3.UP, float(int(pick[1])) * PI * 0.5), Vector3(cells[q].x, y, cells[q].y)))
 			VoxelOverworld._box_faces(faces, Vector3(cells[q].x - 0.25, y - 0.25, cells[q].y - 0.25), Vector3(cells[q].x + 0.25, y + float(pick[2]), cells[q].y + 0.25))
+	for ed: Dictionary in d.get("edges", []):
+		var at: PackedVector2Array = ed["at"]
+		var ats: PackedFloat32Array = ed["ys"]
+		var under := func(x: float, z: float) -> float:
+			var best := 0
+			for q3 in at.size():
+				if at[q3].distance_squared_to(Vector2(x, z)) < at[best].distance_squared_to(Vector2(x, z)):
+					best = q3
+			return ats[best]
+		QuarterEdge.build(ed["plan"], under, craft, batch if visuals else null, faces, Vector3.ZERO, int(ed["seed"]))
 	if not visuals:
 		return faces
 	if not batch.is_empty():

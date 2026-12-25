@@ -346,6 +346,7 @@ $godotSuites = @(
     @{ Name = "test_old_jetty"; Script = "res://tests/world/test_old_jetty.gd" },
     @{ Name = "test_leap_out"; Script = "res://surfaces/tests/test_leap_out.gd" },
     @{ Name = "test_own_stoop"; Script = "res://surfaces/tests/test_own_stoop.gd" },
+    @{ Name = "test_quarter_edge"; Script = "res://world/settlement/dress/tests/test_quarter_edge.gd" },
     @{ Name = "test_we_ice_lands"; Script = "res://tests/we/test_we_ice_lands.gd" },
     @{ Name = "test_w_feared_roads"; Script = "res://tests/w_travel/test_w_feared_roads.gd" },
     # Cloud WE: the open country's sky by the player's keys, F5 and F9 (REALM_REGION set in the test).
