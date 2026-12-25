@@ -831,6 +831,7 @@ $godotSuites = @(
     @{ Name = "test_wild_scenic_stand"; Script = "res://tests/wild/test_wild_scenic_stand.gd" },
     # Cloud Y, days two to four: the threads that call him onward, their data and rules (headless, seconds).
     @{ Name = "test_onward_data"; Script = "res://tests/wild/test_onward_data.gd" },
+    @{ Name = "test_onward_start"; Script = "res://tests/wild/test_onward_start.gd" },
     # The same as a player meets them: New Journey by clicks, keys and card buttons, a load in the middle (minutes).
     @{ Name = "test_onward_journey"; Script = "res://tests/wild/test_onward_journey.gd" },
     # Cloud Y part 2: villains cast from the live Chronicle, their rise, fall, grudges and save (unit, about 10 s).
