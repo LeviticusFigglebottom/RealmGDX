@@ -1,7 +1,7 @@
-# Result 1225_181207_motion-mount7_gt3 (part, 3 to come, 18:21 UTC, by GT3)
+# Result 1225_181207_motion-mount7_gt3 (part, 2 to come, 18:24 UTC, by GT3)
 - branch: claude/prod-motion-mount @ 84babe9a5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_every_script_loads, test_getting_on, test_saddle_fight.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_every_script_loads, test_saddle_fight.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_ride_pose: 53 of 53.** MOUNT and DISMOUNT whole:
     [PASS] MOUNT :: both hands are on the saddle until he is over it — 76 readings, 0.102 m off at the worst: l at 0.38, (0.198698, -0.421552, 0.268166)
@@ -17,9 +17,10 @@
     [PASS] DISMOUNT :: it ends standing beside her — hips 0.81 m over the feet (standing 0.84)
     [PASS] DISMOUNT :: dismount_start and dismount_land are emitted
 
-2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_getting_on
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_cloak_falls | PASS | 43 | 2.9 | 2 |
+| test_getting_on | PASS | 196 | 4.4 | 2 |
 | test_ride_pose | PASS | 41 | 3.1 | 1 |
