@@ -1,3 +1,26 @@
-# Result 1225_023500_switch-country_gt8 (taken by GT8, 02:22 UTC)
+# Result 1225_023500_switch-country_gt8 (part, 3 to come, 02:35 UTC, by GT8)
+- branch: claude/pc-country-on@5ab585d8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_db_posts_e2e | PASS | 0 | 170 | 0 | 1 |
+| test_delve_e2e | PASS | 0 | 218 | 0 | 1 |
+| test_door_in_a_fight | PASS | 0 | 136 | 0 | 1 |
+
+**test_db_posts_e2e** (rc=0, 170 s)
+```
+SUMMARY: 31/31 PASS, 0 FAIL
+```
+
+**test_delve_e2e** (rc=0, 218 s)
+```
+SUMMARY: 26/26 PASS, 0 FAIL
+```
+
+**test_door_in_a_fight** (rc=0, 136 s)
+```
+SUMMARY: 5/5 PASS, 0 FAIL
+```
 
 **Taken by GT8, 02:22 UTC, on claude/pc-country-on 5ab585d8: test_foes_come, test_door_in_a_fight, test_valley_site_dungeon_mount, test_s_site_dungeon_reach, test_db_posts_e2e, test_delve_e2e.** The other nine of part 2 are free.
+
