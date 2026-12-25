@@ -1,6 +1,6 @@
-# Result 1225_100139_motion-join9_gt4 (part, 10:12 UTC, 1 to come)
+# Result 1225_100139_motion-join9_gt4 (final)
 - branch: claude/prod-motion-ride; run on 43c53166; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 1 pass, 0 not green; SCRIPT ERROR 0
+- 1 pass, 1 not green; SCRIPT ERROR 0
 
 **The ride joins cleanly as far as it ran here: every script loads.**
 
@@ -9,5 +9,17 @@
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_every_script_loads | - | PASS | 182 | 3.0 | 0 | - | 43c53166 |
+| test_valley_mounts | - | RED (exit 1) | 292 | 4.4 | 0 | 2829 | 43c53166 |
 
-To come: test_valley_mounts
+test_valley_mounts, the failing lines:
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 121.9 us, idle 4.4 us, live average 199.6 us
+SUMMARY 111/112
+```
+
+test_valley_mounts, the lines asked for:
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 121.9 us, idle 4.4 us, live average 199.6 us
+  [PASS] PERF :: posing her whole body (37 joints, four legs solved to the ground) costs under 0.4 ms a tick — 66 us
+  [PASS] PERF :: the horse is one MeshInstance3D of one surface, with her tack or without (one draw call, plus its shadow)
+```
