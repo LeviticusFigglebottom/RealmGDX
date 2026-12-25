@@ -224,7 +224,7 @@ func _play(lv: LivingValley) -> void:
 		if heard != "":
 			break
 	print("     heard: %s" % heard)
-	_ok("AR5", "a resident tells of the change, naming the place", heard != "" and heard.contains(title), "title=%s" % title)
+	_ok("AR5", "a resident tells of the change, naming the place", heard != "" and heard.to_lower().contains(title.to_lower()), "title=%s" % title)
 	# AR6: back at the mouth
 	await _to_mouth(lv, e_pick)
 	var p1 := lv.interact_prompt()

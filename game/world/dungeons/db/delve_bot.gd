@@ -1539,6 +1539,8 @@ func _worth(lv: int) -> bool:
 		if _work_left(x):
 			return true
 		for l: Dictionary in plan.get("links", []):
+			if bool(l.get("shortcut", false)) and int(l.from_level) != x:
+				continue                          # (a rope let down from the roof is no way up: he went to and fro below it)
 			if int(l.from_level) == x and int(l.to_level) >= 0:
 				q.append(int(l.to_level))
 			elif int(l.to_level) == x and int(l.from_level) >= 0:
