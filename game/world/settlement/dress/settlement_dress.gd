@@ -1548,7 +1548,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 		var cells: PackedVector2Array = ch["cells"]
 		var ys: PackedFloat32Array = ch["ys"]
 		var kind := String(ch["kind"])
-		if kind == "fence":
+		if kind == "fence" or kind == "wattle":
 			var foot := func(x: float, z: float) -> float:
 				var near := INF
 				var y0 := 0.0
@@ -1559,8 +1559,15 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 						y0 = ys[q0]
 				return y0
 			var laid := PostRail.lay(PostRail.line_of(cells), foot)
-			PostRail.draw(laid, craft, batch if visuals else null)
-			PostRail.solid(laid, faces)
+			if kind == "fence":
+				PostRail.draw(laid, craft, batch if visuals else null)
+				PostRail.solid(laid, faces)
+				continue
+			for pt: Transform3D in PostRail.panels(laid):      # the dressing's own hurdles (DressProps.wattle)
+				if visuals:
+					var hw := int(VoxelOverworld._h2(int(floor(pt.origin.x * 2.0)), int(floor(pt.origin.z * 2.0)), int(ch["seed"]) + 77) * 1000.0)
+					batch.add_arrays(DressProps.wattle(craft, hw % 3), pt)
+			PostRail.solid(laid, faces, Vector3.ZERO, 1.1)
 			continue
 		var chain: Array[Vector2i] = []
 		for w: Vector2 in cells:
@@ -1570,10 +1577,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 			var ends := q == 0 or q == chain.size() - 1
 			var hsh := int(VoxelOverworld._h2(c2.x, c2.y, int(ch["seed"]) + 77) * 1000.0)
 			var pick: Array = []
-			if kind == "wattle":                     # the dressing's own hurdles (DressProps.wattle), turned along the run
-				var nb := chain[q + 1] if q + 1 < chain.size() else (chain[q - 1] if q > 0 else c2)
-				pick = [DressProps.wattle(craft, hsh % 3), 0 if nb.y == c2.y else 1, 1.1]
-			elif ends and kind != "wall":
+			if ends and kind != "wall":
 				pick = [craft.boundary_piece("rail_post", 0), 0, 0.9]
 			else:
 				pick = VoxelOverworld.boundary_pick(craft, kind, chain, q, hsh)

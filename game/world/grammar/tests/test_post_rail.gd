@@ -4,6 +4,7 @@ extends SceneTree
 ##   B  Belorgard's trails: the same on its own ground, by its own runs; the line lies within the old cells' reach; no gap but where the
 ##      way, the water, a step or another boundary is
 ##   Y  the settlements' yards and paddocks: the same; a fence begins and ends where its cells do, so no gate is wider or narrower
+##   W  woven hurdles stand edge to edge on the same line
 ##   P  a pen: closed but for its gate, one post at each corner
 ##   G  no rail lies across a road, a street, a door's path or a door; where a run breaks for one, a stout post stands on either side
 ##   C  he walks against it and is stopped; he jumps and is over, as over any wall of its height
@@ -219,13 +220,17 @@ func _run() -> void:
 	for rec: Dictionary in d.settlement_recs:
 		recs[String(rec["id"])] = rec
 	var barred: Array[String] = []
+	var woven := 0
+	var apart := 0.0
+	var panes := 0
 	var named := 0
 	for st: Dictionary in d.sites:
 		if not st.has("dress"):
 			continue
 		for ch: Dictionary in st["dress"]["chains"]:
-			if String(ch["kind"]) != "fence":
+			if not String(ch["kind"]) in ["fence", "wattle"]:
 				continue
+			woven += 1 if String(ch["kind"]) == "wattle" else 0
 			var cells: PackedVector2Array = ch["cells"]
 			var ys: PackedFloat32Array = ch["ys"]
 			var foot := func(x: float, z: float) -> float:
@@ -240,6 +245,12 @@ func _run() -> void:
 				ends += 1 if cells.size() > 3 else 0
 				continue
 			_judge(laid, foot, s)
+			if String(ch["kind"]) == "wattle":
+				var ps := PostRail.panels(laid)
+				panes += ps.size()
+				for q in range(1, ps.size()):      # one hurdle's end is the next one's beginning
+					var gap := (ps[q - 1] * Vector3(0.25, 0, 0)).distance_to(ps[q] * Vector3(-0.25, 0, 0))
+					apart = maxf(apart, gap)
 			var rec1: Dictionary = recs.get(String(st.get("settlement", "")), {})
 			for sp in PostRail.spots(laid):
 				var why := _bars(rec1, Vector2(sp.x, sp.z))
@@ -255,6 +266,7 @@ func _run() -> void:
 			var fd := SettlementDress._facing(b)
 			named += 1 if _bars(rec, (b["door"] as Vector2) + fd * 0.8) != "" else 0
 	_ok("G", barred.is_empty() and named > 20, "%d rails across a street, a door's path or a door %s; (fault) a rail before the door is named at %d houses" % [barred.size(), ", ".join(barred.slice(0, 4)), named])
+	_ok("W", woven > 0 and panes > 10 and apart < 0.01, "%d woven fences of %d hurdles, no two of them further apart than %.3f m" % [woven, panes, apart])
 	# P
 	var rim := {"n": [], "e": [], "s": [], "w": []}
 	for k in range(-10, 11):

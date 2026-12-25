@@ -1,5 +1,6 @@
 extends RefCounted
-## Post and rail, the one maker of it: by Belorgard's trails (VoxelOverworld), round the settlements' yards and paddocks
+## Post and rail, the one maker of it: by Belorgard's trails (VoxelOverworld), round the settlements' yards and paddocks,
+## where a woven hurdle stands on the same line (panels),
 ## (SettlementDress) and round the stock's pens (StockPens). Posts stand at even distance on the run's true line, at its corners and,
 ## stouter, at its ends, where a gate, a door's path or a road goes through; the rails slant from post to post as the ground does. (Laid as a stair of half-metre cells, every turn of the stair was a
 ## post: a fence that ran aslant was nothing but posts with stumps of rail.)
@@ -124,8 +125,23 @@ static func _pick(p: Vector3, n: int) -> int:
 	return posmod(roundi(p.x * 7.0) * 31 + roundi(p.z * 7.0) * 17, n)
 
 
+## Where the half-metre pieces of a woven fence stand on the same line: each drawn out a little to fill its bay and sheared up with the
+## ground, edge to edge. (By the cells, a hurdle that ran aslant was a stair of loose screens.)
+static func panels(laid: Dictionary, wide := 0.5) -> Array[Transform3D]:
+	var posts: PackedVector3Array = laid["posts"]
+	var out: Array[Transform3D] = []
+	for bay: Vector2i in laid["bays"]:
+		var d := posts[bay.y] - posts[bay.x]
+		var flat := Vector3(d.x, 0.0, d.z)
+		var n := maxi(1, roundi(flat.length() / wide))
+		var lean := Basis(d / (float(n) * wide), Vector3.UP, flat.normalized().cross(Vector3.UP))
+		for q in n:
+			out.append(Transform3D(lean, posts[bay.x].lerp(posts[bay.y], (float(q) + 0.5) / float(n))))
+	return out
+
+
 ## What a body and a beast walk against: a wall a bay, its top slanting with the rails.
-static func solid(laid: Dictionary, faces: PackedVector3Array, origin := Vector3.ZERO) -> void:
+static func solid(laid: Dictionary, faces: PackedVector3Array, origin := Vector3.ZERO, high := SOLID_H) -> void:
 	var posts: PackedVector3Array = laid["posts"]
 	var bays: Array[Vector2i] = laid["bays"]
 	for k in bays.size():
@@ -138,7 +154,7 @@ static func solid(laid: Dictionary, faces: PackedVector3Array, origin := Vector3
 			b += along * END_M
 		var side := along.cross(Vector3.UP) * HALF_M
 		var lo := Vector3(0, -0.25, 0)
-		var hi := Vector3(0, SOLID_H, 0)
+		var hi := Vector3(0, high, 0)
 		var c: Array[Vector3] = [a - side + lo, b - side + lo, b + side + lo, a + side + lo, a - side + hi, b - side + hi, b + side + hi, a + side + hi]
 		for i: int in WALLS:
 			faces.append(c[i])
