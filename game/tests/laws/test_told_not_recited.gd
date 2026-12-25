@@ -5,6 +5,7 @@ extends SceneTree
 ##   TN2  after F5 and F9 nobody tells it again
 ##   TN3  home's election is neither cried nor told in that town; planted: it is
 ##   TN4  below the ground nobody looks far across the valley; planted: he does
+##   TN5  nor in a wood, nor in fog, nor by night, nor with hills round him; on an open height by day he does; planted: everywhere
 ## Set up by hand, and printed so: which laws stand (RealmLawBook.pins), the election's eve.
 ##   godot --headless --path game --script res://tests/laws/test_told_not_recited.gd
 
@@ -58,7 +59,7 @@ func _run() -> void:
 	c.gate("TN2", after == "" and not b.news.is_empty(), "after F5 and F9 it is not told again", after)
 	await c.into(rec)
 	await _election(sid)
-	_view()
+	await _view()
 	quit(await c.end("TOLD NOT RECITED"))
 
 
@@ -126,4 +127,45 @@ func _view() -> void:
 	ValleyRumours.planted_deep_view = true
 	ru._look_out(c.v, slot, under)
 	ValleyRumours.planted_deep_view = false
+	await _far(ru)
 	c.gate("TN4p", (ru._views.get(slot, {}) as Dictionary).size() == n + 1, "PLANTED: he looks out over the valley from there")
+
+
+func _far(ru: ValleyRumours) -> void:
+	var view: Dictionary = ru._words("view")
+	var hill := func(x: float, z: float) -> float: return maxf(0.0, 40.0 - Vector2(x, z).length() * 0.2)
+	var bowl := func(x: float, z: float) -> float: return Vector2(x, z).length() * 0.2
+	c.gate("TN5a", ValleyRumours.open_sides(hill, Vector3.ZERO, view) == 16 and ValleyRumours.open_sides(bowl, Vector3.ZERO, view) == 0 \
+		and ValleyRumours.open_sides(func(_x: float, _z: float) -> float: return 30.0, Vector3.ZERO, view) == 0, "a hill looks out, a bowl and a high plain do not")
+	# An open height and a wooded one of this very country, off its own plan.
+	var open_at := Vector3.INF
+	var wood_at := Vector3.INF
+	for ix in range(-30, 31):
+		for iz in range(-30, 31):
+			var q := Vector3(ix * 30.0, 0.0, iz * 30.0)
+			var w := HungryNight.woods_at(c.v, q)
+			if open_at != Vector3.INF and wood_at != Vector3.INF:
+				break
+			if ValleyRumours.open_sides(func(x: float, z: float) -> float: return ValleyRumours._ground_y(c.v, x, z), q, view) < int(view["open_sides"]):
+				continue
+			if w < 0.1 and open_at == Vector3.INF:
+				open_at = q
+			elif w > 0.6 and wood_at == Vector3.INF:
+				wood_at = q
+	if not c.gate("TN5b", open_at != Vector3.INF and wood_at != Vector3.INF, "this country has an open height and a wooded one", "%s %s" % [open_at, wood_at]):
+		return
+	var ws := WeatherActs.sim_of(c.v.session)
+	ws.set_weather_override("clear", "Summer", 12, 40, 90, 200, 0, 800, 0)
+	var day := ValleyRumours.blind_why(c.v, open_at, view)
+	var wood := ValleyRumours.blind_why(c.v, wood_at, view)
+	ws.set_weather_override("fog", "Autumn", 12, 5, 90, 80, 0, 100, 0)
+	var fog := ValleyRumours.blind_why(c.v, open_at, view)
+	ValleyRumours.planted_sees_all = true
+	var all := ValleyRumours.blind_why(c.v, open_at, view) + ValleyRumours.blind_why(c.v, wood_at, view)
+	ValleyRumours.planted_sees_all = false
+	ws.set_weather_override("clear", "Summer", 12, 40, 90, 200, 0, 800, 0)
+	await c.pass_to_hour(23.0)
+	ws.set_weather_override("clear", "Summer", 23, 40, 90, 200, 0, 800, 0)
+	var night := ValleyRumours.blind_why(c.v, open_at, view)
+	c.gate("TN5", [day, wood, fog, night] == ["", "wood", "air", "dark"], "an open height by day, a wood, fog, night", str([day, wood, fog, night]))
+	c.gate("TN5p", all == "", "PLANTED: asked nothing, he sees far in fog and wood")
