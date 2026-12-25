@@ -240,50 +240,50 @@ static func _scaled_i32(values: PackedFloat32Array) -> PackedByteArray:
 
 ## Canonical text of any plan value (PLAN_FORMAT.md section 3).
 static func canonical_text(v: Variant) -> String:
-	match typeof(v):
-		TYPE_NIL:
-			return "null"
-		TYPE_BOOL:
-			return "true" if v else "false"
-		TYPE_INT:
-			return str(int(v))
-		TYPE_FLOAT:
-			return "f%d" % int(roundf(float(v) * DIGEST_SCALE))
-		TYPE_STRING, TYPE_STRING_NAME:
-			return JSON.stringify(String(v))
-		TYPE_VECTOR2:
-			var p: Vector2 = v
-			return "v(%d,%d)" % [int(roundf(float(p.x) * DIGEST_SCALE)), int(roundf(float(p.y) * DIGEST_SCALE))]
-		TYPE_ARRAY:
-			var parts := PackedStringArray()
-			for e: Variant in (v as Array):
-				parts.append(canonical_text(e))
-			return "[" + ",".join(parts) + "]"
-		TYPE_DICTIONARY:
-			var d: Dictionary = v
-			var keys: Array = []
-			for k: Variant in d.keys():
-				keys.append(String(k))
-			keys.sort()
-			var parts2 := PackedStringArray()
-			for k: String in keys:
-				parts2.append(JSON.stringify(k) + ":" + canonical_text(d[k]))
-			return "{" + ",".join(parts2) + "}"
-		TYPE_PACKED_VECTOR2_ARRAY:
-			var pv: PackedVector2Array = v
-			var flat := PackedFloat32Array()
-			flat.resize(pv.size() * 2)
-			for i in pv.size():
-				flat[i * 2] = pv[i].x
-				flat[i * 2 + 1] = pv[i].y
-			return "v2a:%d:%s" % [pv.size(), _sha256_hex(_scaled_i32(flat))]
-		TYPE_PACKED_FLOAT32_ARRAY:
-			var pf: PackedFloat32Array = v
-			return "f32:%d:%s" % [pf.size(), _sha256_hex(_scaled_i32(pf))]
-		TYPE_PACKED_BYTE_ARRAY:
-			var pb: PackedByteArray = v
-			return "u8:%d:%s" % [pb.size(), _sha256_hex(pb)]
-	return "?%d" % typeof(v)
+	var t: int = typeof(v)                       # (no `match` with names: workers seal a plan too, and its first run by two of them can end the game: tools/op_lint)
+	if t == TYPE_NIL:
+		return "null"
+	if t == TYPE_BOOL:
+		return "true" if v else "false"
+	if t == TYPE_INT:
+		return str(int(v))
+	if t == TYPE_FLOAT:
+		return "f%d" % int(roundf(float(v) * DIGEST_SCALE))
+	if t == TYPE_STRING or t == TYPE_STRING_NAME:
+		return JSON.stringify(String(v))
+	if t == TYPE_VECTOR2:
+		var p: Vector2 = v
+		return "v(%d,%d)" % [int(roundf(float(p.x) * DIGEST_SCALE)), int(roundf(float(p.y) * DIGEST_SCALE))]
+	if t == TYPE_ARRAY:
+		var parts := PackedStringArray()
+		for e: Variant in (v as Array):
+			parts.append(canonical_text(e))
+		return "[" + ",".join(parts) + "]"
+	if t == TYPE_DICTIONARY:
+		var d: Dictionary = v
+		var keys: Array = []
+		for k: Variant in d.keys():
+			keys.append(String(k))
+		keys.sort()
+		var parts2 := PackedStringArray()
+		for k: String in keys:
+			parts2.append(JSON.stringify(k) + ":" + canonical_text(d[k]))
+		return "{" + ",".join(parts2) + "}"
+	if t == TYPE_PACKED_VECTOR2_ARRAY:
+		var pv: PackedVector2Array = v
+		var flat := PackedFloat32Array()
+		flat.resize(pv.size() * 2)
+		for i in pv.size():
+			flat[i * 2] = pv[i].x
+			flat[i * 2 + 1] = pv[i].y
+		return "v2a:%d:%s" % [pv.size(), _sha256_hex(_scaled_i32(flat))]
+	if t == TYPE_PACKED_FLOAT32_ARRAY:
+		var pf: PackedFloat32Array = v
+		return "f32:%d:%s" % [pf.size(), _sha256_hex(_scaled_i32(pf))]
+	if t == TYPE_PACKED_BYTE_ARRAY:
+		var pb: PackedByteArray = v
+		return "u8:%d:%s" % [pb.size(), _sha256_hex(pb)]
+	return "?%d" % t
 
 
 static func compute_digest(plan: Dictionary) -> String:
