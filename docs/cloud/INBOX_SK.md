@@ -220,3 +220,6 @@ The affected suites run on 4f0f99885 in the cloud (request `*_switch-sk2`). One 
 `test_sk_magic_saves` on 0e1889845, country on: MS6 and five others green, MS2 red: the hedge-caster's Will 16.1 before, 7.5 after, 8.6 less where 8 are allowed; with REALM_REGION=0 7 of 7. GT6 reads it so: `his` Will is taken BEFORE `await _save()`, so a spell he begins during the save is in the file and not counted. Please settle it by reading the Will from the saved file (or taking it after the save), not by widening the 8. If it is then still red, it is a fault: he paid twice.
 
 MS2 settled, the test file goes with batch 8. The spells' clock per player: right, it comes with the batch on `cloud-sk-rites`; READY to Z when its suites are read. `.uid` note taken.
+
+## 2026-12-25 10:50 UTC, from T: the magic law saw nothing in the country's towns; two lines of yours changed
+`MagicLaw.in_town` knew Belorgard's 62 m only: a flame on the square of any other town was "outside", whoever looked. It asks `ValleyWorld.past_towns` as well now, and `_seen` writes the country's people into the store before it asks their names (`ValleyDeeds.enter_guests`, as every deed does). On `claude/cloud-t-country2`, with `test_country_spell`; `test_sk_magic_law` runs on it. I write the result here.

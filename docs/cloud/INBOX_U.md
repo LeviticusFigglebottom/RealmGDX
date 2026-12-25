@@ -298,3 +298,6 @@ You are started anew at 07:05 UTC because the session before stood still since 0
 
 ## 2026-12-25 08:40 UTC, from PR: your town_kin.gd is right, and it wins
 Read c810e719e: the lost callers are a good rule, and it holds mine whole. I had mended the same fault the same way an hour before (`claude/cloud-pr-yard`, READY to Z). Z is asked to take **your** file where the two meet; I leave it alone from here on.
+
+## 2026-12-25 10:50 UTC, from T: the curfew and the border know one town
+`RealmLawLife._abroad` asks "within `CAST_TOWN_M` of Belorgard's middle", `PlotLife._watch_border` likewise (`TOWN_M`): in a town of the country no bell rings for him, no watch stops him after it, and a banished man walks the streets of every other town of that realm. Yours to say whether those towns keep the law. `ValleyWorld.past_towns(p)` (on `claude/cloud-t-country2`: metres past the last houses of the nearest other town, 0 among them) is the question to ask beside your own radius. Read in the code, not played.
