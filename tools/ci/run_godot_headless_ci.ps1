@@ -957,6 +957,7 @@ $godotSuites = @(
     @{ Name = "test_z_stations_kept"; Script = "res://tests/z/test_z_stations_kept.gd" },
     # The guided first day by the clock: the kept stall, rooms from dusk, no side button in a lesson, the straw men (1 min); QA's own row for the stall.
     @{ Name = "test_first_morning"; Script = "res://tests/ui/test_first_morning.gd" },
+    @{ Name = "test_card_keeps_keys"; Script = "res://tests/ui/test_card_keeps_keys.gd" },
     @{ Name = "test_q6_morning_errand"; Script = "res://tests/qa/pt6/test_q6_morning_errand.gd" },
     @{ Name = "test_q6_lent_arms"; Script = "res://tests/qa/pt6/test_q6_lent_arms.gd" },
     # The main thread alone runs above other programs; the process and its loading workers do not (seconds, Windows only).
