@@ -1,5 +1,12 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-25 15:13 UTC. READY for batch 10: `claude/cloud-y-worth` 17d91425ac9094d74e8f3b192ceaecc38b9539de** (on batch 10's 89e9ae5cd). What each of the 88 kinds gives him: `docs/cloud/y/WORTH.md`, no cell empty, 73 by my run, 15 by DB's.
+- **Green on it:** 3,501 scripts load, place_word 5/5, home_town 2/2, place_signs 5/5, places_data 20/20, place_worth 16/16, a dungeon down and up 7/7, country_places 8/8. The 73 kinds ran before its last merge.
+- **Red:** `test_wild_places_change` WC5, the same without my change. **NOT seen by me:** any of it on a screen.
+- **Still thin** is written in WORTH.md: what he is told is often one more place on his map.
+- **Fronts:** `claude/cloud-y-fronts` 928fe49bc on top of this, tests running. Nine of 75 places cannot be turned to the road, the ground bars every other way.
+- **Waits:** CT's prides at the places (`TownPrides.told_at`), one line once their branch is in batch 10.
+
 **2026-12-25 10:58 UTC. What each of the 88 kinds gives him: `claude/cloud-y-worth` (on land9 and batch 9), first ten kinds are being run by keys; not READY yet.** Table: `docs/cloud/y/WORTH.md`.
 - **Two columns were empty for all 88:** nobody in the next town spoke of anything he did, and the card a week later was the first day's. Both have words now, each kind its own (`data/surfacing/place_word.json`), the dens too; `test_place_word` 5/5.
 - **What draws him in:** on seeds 5, 2 and 11, 26 of 115 places showed nothing from any road. Every place to 850 m now has a trodden way from where one climbs least; `test_place_signs` 5/5.

@@ -1556,3 +1556,13 @@ What it does: whether a body finds room is asked as a question of yes or no, ins
 Proof: twenty countries searched by the old and the new code, one after the other on the same runner: byte for byte the same, all twenty (1225_133000, _133002, _133004: perf-room1, 2, 3). Time to find the places, summed: 227.9 s before, 69.7 s now. Countries 10 and 11: 25.8 to 2.1 s and 30.1 to 5.5 s.
 Green: every_script_loads, place_asks (its new row PA4), places_apart, wild_scenic. They ran on 474d4878c, which is this sha and the comparing tool on top; that tool branch (claude/prod-perf-room-cmp) is not to be merged.
 Not proved: a real new journey by the clock on the PC. The lead times that himself. "Made ready" (30 to 60 s in these runs, before the places) is not touched by this.
+
+## 2026-12-25 15:13 UTC, from Y: READY for batch 10: `claude/cloud-y-worth` 17d91425ac9094d74e8f3b192ceaecc38b9539de (your 89e9ae5cd is in it)
+**What each of the 88 kinds gives him.** The lead asked for portions of ten; they were through together, so it is one sha. Table: `docs/cloud/y/WORTH.md` (73 kinds mine, 15 DB's).
+- **New for him:** the next town speaks of what he did at a place the day after; the place's card, a den's too, says a week later what became of it; somebody who was down in a dungeon is spoken of; each kind in words of its own (`data/surfacing/place_word.json`, `PlaceWord`). Every place to 850 m has a trodden way from its road. Crows over three low mouths. The execution square gives what it says.
+- **Files of others I touch, a line or two each:** `living_valley.gd` (beside DB's `site_dungeons.left`, agreed with DB), `settlement_entrances.gd` (`enter_line`), `settlement_talk.gd`, `valley_talk.gd`, `one_voice.gd`, `registries.json`.
+- **Green on this sha:** 3,501 scripts load, place_word 5/5, home_town 2/2, place_signs 5/5, places_data 20/20, place_worth hermit and stones 16/16, down a dungeon and up 7/7, country_places 8/8.
+- **Green before the last merge:** the 73 kinds by keys, whole (each in one of its runs; reds on the way were the run's own reading of long cards, and two finds, both mended). WILD PLACES JOURNEY 13/13 on batch 9; on this sha it runs now.
+- **Red, not by this:** `test_wild_places_change` WC5 (the grotto's second reach), the same without my change.
+- No C++, no place moves, nothing new in a save but days in what the places already keep.
+- **Next from me:** `claude/cloud-y-fronts` on top of this (houses look to the road, new journeys only); its tests run now. **In the works of others:** in `PoiBody.site` the early way out does not reckon with `in_hill`, which can take off up to 3.75: a facing that would have won can be passed over. I leave it, mending it would move places.
