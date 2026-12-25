@@ -187,6 +187,13 @@ func _clip(clip: String, eye: String) -> void:
 			if i == 30:
 				_lv.session.swim.ensure_slot(_lv.local_slot)["fight"] = 0.01
 				_lv.session.swim.ensure_slot(_lv.local_slot)["lunge"] = 0.5
+		if clip == "drown" and cam != null and i > 60 and (_lv.last_defeat as Dictionary).has("wake_at") and not _a.is_down():
+			if eye == "front":                                      # from close by: how wet he is
+				way = Vector2(sin(_a.face_yaw), cos(_a.face_yaw)).rotated(0.9) * 0.62
+			else:
+				cam.queue_free()                                     # what he himself sees when he wakes
+				cam = null
+				_pc.cam.make_current()
 		if clip == "under" and i > 30:
 			_a.swim_vertical = 0.0
 		if cam != null:

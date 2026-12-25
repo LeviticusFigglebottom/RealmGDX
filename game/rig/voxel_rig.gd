@@ -918,7 +918,7 @@ func _skirt_step(g: Array[Transform3D], moved: int, dt: float) -> void:
 
 ## In the water (RigActor._swim_look): how far a cloak floats (0 dry .. 1), the way he goes (world, m/s), the kick's lift.
 var cloth_wet := 0.0
-const DRY_S := 50.0
+const DRY_S := 900.0
 var wetness := 0.0                # 1 in the water; the clothes are dry again DRY_S after it
 var _wet_shown := 0.0
 

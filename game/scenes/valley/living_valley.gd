@@ -2061,9 +2061,10 @@ func _wake_clear_of_foes() -> void:
 				player_actor.face_yaw = atan2(way.x, way.z)
 				player_actor.rotation.y = player_actor.face_yaw
 				if player_ctrl != null:
-					player_ctrl.cam_yaw = atan2(-way.x, -way.z)
+					player_ctrl.cam_yaw = atan2(-way.x, -way.z) + (0.0 if player_ctrl.view == &"fp" else 0.5)      # (past his own back)
+					player_ctrl.cam_pitch = -0.08
 	if bool(last_defeat.get("wake_wet", false)) and player_actor.rig != null:
-		player_actor.rig.wetness = 1.0
+		player_actor.soaked_through()
 	_revive_grace_t = DEFEAT_WAKE_GRACE_S
 	last_defeat["woke"] = woke
 	last_defeat["woke_at"] = player_actor.global_position
@@ -2220,6 +2221,8 @@ func _process(dt: float) -> void:
 			hearth_strength = 1.5 if near_h else 0.0,
 			heat_load = ValleyOpenSky.load_of(self),      # cloud WE: the open country's sun
 		}))
+		if near_h and player_actor.rig != null and player_actor.rig.wetness > 0.0 and not player_actor.is_swimming:
+			player_actor.rig.soak(false, dt * 9.0)       # by a fire his clothes are dry in a tenth of the time
 		# lane N needs: player.needs = full drains on the game clock in ValleyNeeds (scenes/valley/n/valley_needs.gd)
 		if near_h != _last_near_hearth:
 			_last_near_hearth = near_h

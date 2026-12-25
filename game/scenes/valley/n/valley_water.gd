@@ -750,6 +750,14 @@ func _physics_process(dt: float) -> void:
 func _process(_dt: float) -> void:
 	if world != null and rowboats() != null:
 		_sync_prompt()
+	if _post_node is StandIns:                             # Wade turns to whoever stands before him, and back to his place
+		var a := _actor(_slot())
+		var by := wade_pos()
+		var near := a != null and Vector2(a.global_position.x - by.x, a.global_position.z - by.z).length() < WADE_MINDS_M
+		(_post_node as StandIns).turn("osric_wade", StandIns.yaw_to(by, a.global_position) if near else _inland())
+
+
+const WADE_MINDS_M := 4.5
 
 
 # ------------------------------------------------------------------ swimming rules
@@ -1024,7 +1032,8 @@ func capture_body(slot: int) -> Dictionary:
 	if a == null or a.vitals == null or a.is_down():
 		return {}
 	return {"hp_pm": clampi(roundi(a.vitals.hp / maxf(a.vitals.max_hp, 1.0) * 1000.0), 1, 1000),
-		"wind_pm": clampi(roundi(a.vitals.stamina / maxf(a.vitals.max_stamina, 1.0) * 1000.0), 0, 1000)}
+		"wind_pm": clampi(roundi(a.vitals.stamina / maxf(a.vitals.max_stamina, 1.0) * 1000.0), 0, 1000),
+		"wet_pm": clampi(roundi(a.rig.wetness * 1000.0), 0, 1000) if a.rig != null else 0}
 
 
 func restore_body(slot: int, d: Dictionary) -> void:
@@ -1033,6 +1042,9 @@ func restore_body(slot: int, d: Dictionary) -> void:
 		return
 	a.vitals.hp = a.vitals.max_hp * float(d.get("hp_pm", 1000)) / 1000.0
 	a.vitals.stamina = a.vitals.max_stamina * float(d.get("wind_pm", 1000)) / 1000.0
+	if a.rig != null:
+		a.rig.wetness = float(d.get("wet_pm", 0)) / 1000.0
+		a.rig.soak(false, 0.0)
 
 
 ## Puts back what a load read for `slot`: the hire; and whoever was aboard is seated again (_sync_boats).

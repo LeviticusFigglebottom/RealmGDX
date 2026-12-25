@@ -158,7 +158,7 @@ func _at_wades_feet(lv: LivingValley, vw: ValleyWater) -> bool:
 	var to := vw.wade_pos() - a.global_position
 	var off := Vector2(a.global_position.x - vw.post_pos.x, a.global_position.z - vw.post_pos.z).length()
 	print("    at Wade's feet: %.2f m from the post, %.2f m from him, turned %.0f degrees off him, wet %.2f" % [off, Vector2(to.x, to.z).length(), rad_to_deg(absf(angle_difference(a.face_yaw, atan2(to.x, to.z)))), a.rig.wetness])
-	return off > 1.7 and absf(angle_difference(a.face_yaw, atan2(to.x, to.z))) < 0.3 and a.rig.wetness > 0.9
+	return off > 1.7 and absf(angle_difference(a.face_yaw, atan2(to.x, to.z))) < 0.1 and a.rig.wetness > 0.9
 
 
 ## DROWN: he dives and does not come up: the water beats him; the boatwright pulls him out, hours pass, his purse pays,
@@ -378,6 +378,7 @@ func _water(lv: LivingValley) -> void:
 	a = lv.player_actor
 	a.vitals.hp = a.vitals.max_hp * 0.42            # (hurt, as he is saved)
 	_hurt = a.vitals.hp / a.vitals.max_hp
+	a.rig.wetness = 0.6                              # (and half dry)
 
 	# SAVE -> Continue: the boat lies where she was left, the hire is kept.
 	lv = await _save_and_continue()
@@ -389,6 +390,7 @@ func _water(lv: LivingValley) -> void:
 	var p_back: Vector3 = rb.state_of_boat(bid)["pos"] if rb.has_boat(bid) else Vector3.INF
 	var now: RigActor = lv.player_actor
 	_ok("SAVE", "a load does not heal him", absf(now.vitals.hp / now.vitals.max_hp - _hurt) < 0.08, "%.2f, saved at %.2f" % [now.vitals.hp / now.vitals.max_hp, _hurt])
+	_ok("SAVE", "and does not dry him", now.rig.wetness > 0.4 and now.rig.wetness <= 0.6, "%.2f, saved at 0.60" % now.rig.wetness)
 	now.vitals.hp = 0.0
 	now._fall({"attacker": null, "family": &"water", "kind": &"environment", "dtype": "crush", "zone": &"torso"}, Vector3.ZERO, 0)
 	var falls := ((lv.session.journey as Dictionary).get("defeats", []) as Array).size()

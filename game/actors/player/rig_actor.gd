@@ -1800,6 +1800,38 @@ func _surfaces(dt: float) -> void:
 	_wake.kick(Vector3(global_position.x + way.x, level, global_position.z + way.y), clampf(velocity.y * 0.7, 0.3, 1.0))
 
 
+## Out of the water it runs off his hands and the hem of what he wears, fast at first, for half a minute.
+const DRIP_S := 30.0
+var _drip_left := 0.0
+var _drip_t := 0.0
+var _drip_n := 0
+
+func _drips(dt: float) -> void:
+	if is_swimming:
+		_drip_left = DRIP_S
+		return
+	if _drip_left <= 0.0 or not is_inside_tree() or DisplayServer.get_name() == "headless":
+		return
+	_drip_left -= dt
+	_drip_t -= dt
+	if _drip_t > 0.0:
+		return
+	_drip_t = lerpf(0.7, 0.05, _drip_left / DRIP_S)
+	_drip_n += 1
+	if _wake == null or not is_instance_valid(_wake):
+		_wake = SwimWake.of(get_parent())
+	var from: StringName = [&"hand_l", &"lower_leg_r", &"hand_r", &"lower_leg_l"][posmod(_drip_n, 4)]
+	var off := Vector2.from_angle(float(_drip_n) * 2.4) * (0.05 if posmod(_drip_n, 2) == 0 else 0.13)
+	_wake.drip((rig.bones[from] as Node3D).global_position + Vector3(off.x, -0.05, off.y))
+
+
+## Put on the bank by somebody who had him out: wet to the skin, as if he had walked out of it himself.
+func soaked_through() -> void:
+	rig.wetness = 1.0
+	rig.soak(false, 0.0)
+	_drip_left = DRIP_S
+
+
 ## White water where the feet are: at each beat of the crawl, once behind the kick of the breast stroke and less of it.
 func _kicks(was: float, crawls: bool) -> void:
 	var beats := 6.0 if crawls else 1.0
@@ -1821,6 +1853,7 @@ func _swim_look(dt: float) -> void:
 	rig.cloth_wet = move_toward(rig.cloth_wet, 1.0 if anim.swim else 0.0, dt * 2.0)
 	if is_swimming or rig.wetness > 0.0:
 		rig.soak(is_swimming, dt)
+		_drips(dt)
 	if not anim.swim:
 		return
 	# the cloak lies along the water he goes through (his way, in the trunk's own frame), and each kick lifts it

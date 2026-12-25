@@ -47,7 +47,7 @@ func _ready() -> void:
 	var bead := BoxMesh.new()
 	bead.size = Vector3.ONE * 0.008
 	var wet := StandardMaterial3D.new()
-	wet.albedo_color = Color(0.82, 0.91, 0.95)
+	wet.albedo_color = Color(0.66, 0.78, 0.84)
 	wet.roughness = 0.15
 	bead.material = wet
 	var vee := ShaderMaterial.new()
@@ -88,6 +88,14 @@ func hand_in(at: Vector3, strength: float) -> void:
 	_ring_at(at, lerpf(0.16, 0.60, strength))
 	if strength >= 0.45:
 		_throw(at, int(5.0 + 9.0 * strength), 0.5 + 0.5 * strength)
+
+
+## A drop off somebody who has come out of the water: it only falls.
+func drip(at: Vector3) -> void:
+	_drop[_next_d] = Vector4(at.x, at.y, at.z, 0.0)
+	_fly[_next_d] = Vector3.ZERO
+	_next_d = (_next_d + 1) % DROPS
+	set_process(true)
 
 
 func _throw(at: Vector3, count: int, strength: float) -> void:
@@ -185,7 +193,7 @@ func _process(dt: float) -> void:
 			_drops.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 		else:
 			_live += 1
-			_drops.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * clampf(eye.distance_to(p) / 1.6, 0.25, 1.0)), p))      # (before his own eyes a drop is no die)
+			_drops.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale((Vector3(0.55, 1.0 + 0.8 * minf(d.w * 9.0, 3.0), 0.55) if _fly[i].x == 0.0 else Vector3.ONE) * clampf(eye.distance_to(p) / 1.6, 0.25, 1.0)), p))      # (before his own eyes a drop is no die)
 		_drop[i] = Vector4(p.x, p.y, p.z, d.w)
 	_draw_vee(dt)
 	if _live == 0:
