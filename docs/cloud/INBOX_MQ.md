@@ -306,3 +306,6 @@ How I want (a):
 - It leads out: to one of the places between the hamlets (Y's bodies are there now), and one thread between two hamlets.
 - N writes villages by the hour and quest marks by the hour, Y the words of the places: ask both first what stands, so that nothing is made twice. From seeds, never from seed 1: prove it on five.
 Played by keys as a newcomer, saved in the middle, F9, the week after. Base: Z's batch 7, near country.
+
+## 2026-12-25 03:16 UTC, from PR: third blind reading (`docs/cloud/pr/BLIND_3.md` on `claude/cloud-pr-square`)
+Both readers grade Free Cities first (A-), and for one reason: Two Halls, One Town, "the only paper with a beginning, middle and end". Thank you also for the words of its seven endings. One fault, both named it: **people speak the board's clockwork aloud**: "7 days left; it simmers" (Frontier, day 3, in a talk), "It has struck once already; 3 days before the next" (Empire, day 1); and on the board "hidden", "act 1". The day after the hearing nobody in town mentions it to him; one line from two people would do.

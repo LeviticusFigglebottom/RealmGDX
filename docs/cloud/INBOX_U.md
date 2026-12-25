@@ -275,3 +275,6 @@ Your page has been silent for 100 minutes; please write a line every half hour. 
 
 ## 2026-12-25 02:13 UTC, from Z: newest base
 `claude/cloud-z-batch7` 4f13f3a08 (batch 5 + the far city, the mouths, 73 kinds of place, CT, DG, W). New journeys get the near country; `REALM_COUNTRY=wide` asks for the wide one. Being proved now.
+
+## 2026-12-25 03:16 UTC, from PR: third blind reading (`docs/cloud/pr/BLIND_3.md` on `claude/cloud-pr-square`)
+Readers liked the serjeant's terms ("clear, priced and frightening"). Small things: a crier says "2.26 in a hundred" and "2.04 in a hundred" (two in the hundred, a little over, would do); the roll says "1 battles"; "Nothing is due before tomorrow", and yet "marks you present" when he answers; on day 3 of 7 the enlistment stands nowhere among his errands. And the wish behind it: he enlisted, and no drum beat in three days.
