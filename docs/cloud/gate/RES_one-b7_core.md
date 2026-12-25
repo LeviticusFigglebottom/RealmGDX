@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 289 to go**, GT7, 2026-12-25 05:05 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 288 to go**, GT7, 2026-12-25 05:07 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **21 green, 7 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 12 suites.
+- **21 green, 9 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 13 suites.
 
 ## Red
 - `test_camp_mod_e2e` rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
@@ -39,6 +39,21 @@
     - [FAIL] FOLK :: a household has come to live there (holds false, with the fault false) -- 0 people after 60 days
     - SCRIPT ERROR: Invalid access to property or key 'population' on a base object of type 'Dictionary'.
     - SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+- `test_dg_earth_e2e` rc -9 (killed, memory?), 386 s, 0 SCRIPT ERROR, peak 4879 MB, 1 beside at start
+    - no FAIL line; last lines:
+    -   (info) shoulder: marked (250, 11, 141), struck (250, 11, 141), busy true, last { "ok": true, "broken": true, "mat": "turf", "dug": { "turf": 1 }, "goods": {  }, "deed": &"" }
+    -   (info) shoulder: marked (249, 10, 143), struck (249, 10, 143), busy true, last { "ok": true, "broken": true, "mat": "turf", "dug": { "turf": 1 }, "goods": {  }, "deed": &"" }
+    -   (info) shoulder: marked (249, 10, 145), struck (249, 10, 145), busy true, last { "ok": true, "broken": true, "mat": "turf", "dug": { "turf": 1 }, "goods": {  }, "deed": &"" }
+    -   [PASS] GROUND :: over the shoulder too the blow lands where the mark was -- 4 of 4
+    -   [PASS] TOOL :: the key changes spade for pick
+    -   [PASS] GOODS :: there is bare stone to work by the quarry -- (17.03074, -148.1955)
+- `test_dg_hold_e2e` rc 6, 222 s, 0 SCRIPT ERROR, peak 4332 MB, 2 beside at start
+    - [FAIL] HO4 :: opening eight plots and more holds the main thread shortly -- 21805 us; 12 plots, 4 were open before
+    - [FAIL] HO4 :: two hundred strokes: each job taken and started in time -- 78 cells; median frame 0 us, 95 of 100 under 3816 us, longest 12807 us; a stroke itself 5636 us at most; a sum of about half a millisecond took up to 522 us; worker job 214 ms; { "copy": 165, "task": 6838, "plot": 44, "floor": 12768, "plants": 7 }
+    - [FAIL] HO1 :: a shot in the pit stops in its wall -- at (-37.57238, 4.0, 56.73736), -0.25 m under the grass
+    - [FAIL] HO1 :: one from above in its floor -- (-46.66174, 3.995188, 56.73736)
+    - [FAIL] HO5 :: he stands in a passage under whole turf and is let be -- (0.03125, 3.250193, 0.03125) of (-40.76173, 2.8, 56.63736)
+    - [FAIL] HO2 :: and she scrambles out of it -- 0.0 m on
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
