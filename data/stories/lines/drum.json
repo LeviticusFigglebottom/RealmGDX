@@ -275,19 +275,6 @@
       "journal": "Both hands are up at the stone bridge, and somebody has thrown a stone.",
       "choices": [
         {
-          "id": "strike",
-          "text": "Go in now, before they do.",
-          "hint": "You'd have the bridge, and the mill behind it. {across} is in your way, and you know by now who that is.",
-          "result": "{file}'s arm comes down, because you have gone. Everybody goes, because somebody has.",
-          "fight": {
-            "role": "across",
-            "hp": 70,
-            "damage": 10,
-            "win": "end:held",
-            "lose": "end:broken"
-          }
-        },
-        {
           "id": "down",
           "text": "Lay your spear down on the planks.",
           "hint": "Somebody has to be first. They'd sooner follow one they know.",
@@ -349,6 +336,19 @@
             }
           },
           "hidden": true
+        },
+        {
+          "id": "strike",
+          "text": "Go in now, before they do.",
+          "hint": "You'd have the bridge, and the mill behind it. {across} is in your way, and you know by now who that is.",
+          "result": "{file}'s arm comes down, because you have gone. Everybody goes, because somebody has.",
+          "fight": {
+            "role": "across",
+            "hp": 70,
+            "damage": 10,
+            "win": "end:held",
+            "lose": "end:broken"
+          }
         },
         {
           "id": "run",

@@ -233,5 +233,6 @@ An ending has four echoes the player meets without looking for them (`StoryEngin
 - **`mark`** (every ending): a thing left to be seen, for good: `{at: anchor, off: [x, z] metres, prop: an AiVoxelModels model,
   prompt, title, look}`. One a line, the last ending's, for everybody (from the shared record of endings). The interact key looks
   at it after anybody who stands there. `tests/stories/test_story_marks.gd -- find` prints an `off` on open ground.
+- **An ending that falls with the last blow of a fight, or by the clock,** is told to him once on a card as soon as he is out of the fight (`untold`).
 - **`later`**: `LATER_DAYS` (360) after, the words go round as a rumour in the journal and a notice. (Until
   2026-12-22 they were written and checked, and shown nowhere.)
