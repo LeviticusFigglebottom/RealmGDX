@@ -756,6 +756,11 @@ func _eyed_birch(k: int, look: float) -> void:
 # ------------------------------------------------------------------ the wall between two hearths
 
 ## One croft of the two, from the shared gable at x 0 out to x `s` * 4. `kept`: roofed, limed, lit.
+## Sods of a roof: turf, some of them green with ling, one in thirty in flower (whole clods of the heather's purple looked like paint).
+static func _sod(q: float) -> String:
+	return "turf" if q < 0.75 else ("heather" if q > 0.97 else "heathgreen")
+
+
 func _croft(s: float, kept: bool) -> void:
 	const L := 4.0
 	const D := 1.55
@@ -798,7 +803,7 @@ func _croft(s: float, kept: bool) -> void:
 					var t := float(row) / 5.0
 					var z := side * lerpf(0.12, D + 0.42, t)
 					var y := 2.95 - 1.25 * pow(t, 1.35)
-					mass(Vector3(s * (0.25 + 0.48 * float(k)), y, z), Vector3(0.36, 0.13, 0.30), "turf" if r() < 0.75 else "heather", 0.25, rr(0.8, 1.0), 0.0, 0.95, STONE)
+					mass(Vector3(s * (0.25 + 0.48 * float(k)), y, z), Vector3(0.36, 0.13, 0.30), _sod(r()), 0.25, rr(0.8, 1.0), 0.0, 0.95, STONE)
 			for k in 3:
 				var x := s * (0.9 + 1.25 * float(k))
 				rope(Vector3(x, 3.10, 0), Vector3(x, 1.72, side * (D + 0.62)), 0.018, -0.28)

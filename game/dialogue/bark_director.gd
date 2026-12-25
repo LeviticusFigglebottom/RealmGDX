@@ -82,7 +82,7 @@ func update(dt: float, hearers: Array, speakers: Dictionary) -> void:
 				_seen[k] = t
 				_first_sight(int(h.id), sid)
 			# idle / place barks
-			if rate > 0.0:
+			if rate > 0.0 and not store.is_visitor(sid):          # another town's people do not talk of ours
 				if not _next_idle.has(sid):
 					_next_idle[sid] = t + _jitter(sid, 6.0, 30.0) / rate
 				elif t >= float(_next_idle[sid]):

@@ -568,6 +568,9 @@ func goal() -> String:
 				obj = String(e.get("title", "")).strip_edges()
 			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):
 				g = obj
+		var abed := _QuestGoal.sleeps(host, slot) if g != "" else ""      # lane N: the mark leads to a door behind which somebody sleeps
+		if abed != "":
+			g = abed
 	if g == "":
 		g = ThemeLife.goal_for(host, slot)      # B5: the theme's own first days (ThemeLife), "" for the default theme
 	if g == "":

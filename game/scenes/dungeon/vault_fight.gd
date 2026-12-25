@@ -12,6 +12,7 @@ extends Node
 ## session (`Dungeon._mount_hero`); the frame tools and tests ask for it (`Dungeon.mount_vault_fight`).
 ## One per vault; `rows` carries one entry per joined player slot.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const ValleyDefeatT := preload("res://scenes/valley/valley_defeat.gd")
 const ROSTER: Array = [{species = "skeleton", count = [2, 3], where = "hero_room", matter = ""}]
 const RING_MAX_VOX := 120              # the bones lie within 7.5 m of the altar (and 3 m out: the plan's entrance rule)
@@ -20,7 +21,7 @@ const HEADROOM_VOX := 28               # a stand cell has this much air above it
 const DOWNED_S := 3.0                  # a downed hero lies this long, then wakes by the way in (`_wake`)
 const WAKE_GRACE_S := 8.0              # and nobody strikes him for this long (LivingValley.DEFEAT_WAKE_GRACE_S)
 const RATTLE := &"bone_rattle"
-const RATTLE_CAPTION := "Bones rattle and stir on the floor"
+const RATTLE_CAPTION := "dungeon.vault_fight.bones_rattle"   # a key of the string table
 const HEAP_RING_M := Vector2(3.0, 7.0)   # the heaps lie this far from the altar
 const HEAP_APART_M := 2.0
 const DOOR_LINE_CLEAR_M := 1.6         # none on the walk from the hall's way in to the altar
@@ -499,7 +500,7 @@ func _on_stirring(_id: String, at: Vector3) -> void:
 			var strip: CaptionStrip = (rb as DungeonReliquaryBridge).get_slot_caption_strip(int(r.slot))
 			if strip == null:
 				strip = (rb as DungeonReliquaryBridge).ensure_slot_caption_strip(int(r.slot))
-			if strip != null and strip.push_caption(RATTLE, RATTLE_CAPTION, SoundBank.BUS_SFX):
+			if strip != null and strip.push_caption(RATTLE, ScreenWords.w(RATTLE_CAPTION), SoundBank.BUS_SFX):
 				captions_shown += 1
 	_dust(at)
 

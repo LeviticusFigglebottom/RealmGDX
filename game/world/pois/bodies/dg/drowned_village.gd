@@ -178,9 +178,11 @@ static func _tower(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, pl: Dictionary,
 	c.hook("act:view", Vector3(x, BOARDS, z + 3.6), PI)
 	if D.used(spec, "robbed"):
 		# They let the bell down on a rope, and the beam lies where it was sawn.
-		f.bar("timber", Vector3(-hw + 0.7, top + 0.12, 0.9), Vector3(hw - 0.9, top + 0.12, 0.3), 0.26)
-		D.rope(c, f.w(Vector3(0.35, top + 0.6, hw + 0.1)), Vector3(x + 0.4, BOARDS, z + 4.1), 0.5)
-		D.rope(c, f.w(Vector3(-0.35, top + 0.6, hw + 0.1)), Vector3(x - 0.4, BOARDS, z + 4.1), 0.7)
+		# (Beam by the wall away from the stair's head, ropes to both sides of the boards: a man still goes in and up, Y's PW7.)
+		var by := -signf(last.y) * (hw - 0.5) if absf(last.y) > 0.05 else -(hw - 0.5)
+		f.bar("timber", Vector3(-hw + 0.7, top + 0.12, by), Vector3(hw - 0.9, top + 0.12, by), 0.26)
+		D.rope(c, f.w(Vector3(0.6, top + 0.6, hw + 0.1)), Vector3(x + 1.25, BOARDS, z + 4.1), 0.5)
+		D.rope(c, f.w(Vector3(-0.6, top + 0.6, hw + 0.1)), Vector3(x - 1.25, BOARDS, z + 4.1), 0.7)
 	else:
 		f.bar("timber", Vector3(-hw + 0.2, plate - 0.2, 0.0), Vector3(hw - 0.2, plate - 0.2, 0.0), 0.3)
 	match int(pl["head"]):

@@ -24,6 +24,7 @@ extends CanvasLayer
 
 signal choice_selected(npc: int, choice: String)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const PortraitT := preload("res://dialogue/ui/dialogue_portrait.gd")
@@ -175,8 +176,8 @@ func _refresh_key_hint() -> void:
 	# Actions, not keys: the slot's present keys or pad buttons (InputPrompt), redrawn on a remap or device switch.
 	var slot := player_slot
 	InputPrompt.live(_hint_label, func() -> String:
-		var choose := "[@ui_accept] choose" if InputDeviceMode.is_pad(slot) else "[@dialogue_choice_1]–[@dialogue_choice_9] choose"
-		return choose + " · [@dialogue_close] leave", slot)
+		var choose := ScreenWords.raw("dialogue.choose") if InputDeviceMode.is_pad(slot) else ScreenWords.raw("dialogue.choose_2")
+		return choose + ScreenWords.raw("dialogue.leave"), slot)
 
 
 func _build() -> void:
@@ -230,7 +231,7 @@ func _build() -> void:
 	_hint_label = Label.new()
 	_hint_label.name = "KeyHint"
 	_hint_label.theme_type_variation = "SectionLabel"
-	_hint_label.text = InputPrompt.fill("[@dialogue_choice_1]–[@dialogue_choice_9] choose · [@dialogue_close] leave", player_slot)
+	_hint_label.text = InputPrompt.fill(ScreenWords.raw("dialogue.choose_leave"), player_slot)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_head.add_child(_hint_label)
@@ -362,9 +363,9 @@ func apply_skin(skin_id: String, dark_override: bool = false, rot_override: bool
 	if _eyebrow != null:
 		# The frame's skin already says whose voice this is; the eyebrow only names a place of dread.
 		if use_rot:
-			_eyebrow.text = "A blighted place"
+			_eyebrow.text = ScreenWords.w("dialogue.a_blighted_place")
 		elif sid == "dark":
-			_eyebrow.text = "A dark place"
+			_eyebrow.text = ScreenWords.w("dialogue.a_dark_place")
 		else:
 			_eyebrow.text = ""
 	_skin_portrait()
@@ -547,9 +548,9 @@ func _sync_more() -> void:
 			below += 1
 	var parts := PackedStringArray()
 	if above > 0:
-		parts.append("%d more above" % above)
+		parts.append(ScreenWords.w("dialogue.more_above", {"above": int(above)}))
 	if below > 0:
-		parts.append("%d more below" % below)
+		parts.append(ScreenWords.w("dialogue.more_below", {"below": int(below)}))
 	_more.text = " · ".join(parts)
 
 
