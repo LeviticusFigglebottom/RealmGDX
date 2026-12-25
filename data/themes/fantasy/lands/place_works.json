@@ -545,6 +545,9 @@
       "capital": [
        "brewery",
        "printing_house"
+      ],
+      "hamlet": [
+       "watermill"
       ]
      },
      "instead": {}
@@ -620,6 +623,10 @@
       "capital": [
        "stone_circle",
        "hillfort"
+      ],
+      "hamlet": [
+       "corn_kiln",
+       "holy_well"
       ]
      },
      "instead": {
@@ -691,6 +698,9 @@
       ],
       "capital": [
        "shipyard",
+       "stabbur"
+      ],
+      "hamlet": [
        "stabbur"
       ]
      },
@@ -785,6 +795,9 @@
        "library",
        "academy",
        "barracks"
+      ],
+      "hamlet": [
+       "columbarium"
       ]
      },
      "instead": {
@@ -867,6 +880,9 @@
       "capital": [
        "shipyard",
        "printing_house"
+      ],
+      "hamlet": [
+       "windmill"
       ]
      },
      "instead": {
@@ -949,6 +965,9 @@
       "capital": [
        "sky_burial_tower",
        "mystery_sanctum"
+      ],
+      "hamlet": [
+       "cistern"
       ]
      },
      "instead": {
@@ -1033,6 +1052,9 @@
       "capital": [
        "sky_altar",
        "bowyer"
+      ],
+      "hamlet": [
+       "herder_camp"
       ]
      },
      "instead": {
@@ -1113,6 +1135,9 @@
       ],
       "capital": [
        "temple_citadel"
+      ],
+      "hamlet": [
+       "ancestor_hall"
       ]
      },
      "instead": {
@@ -1195,6 +1220,9 @@
       "capital": [
        "mystery_sanctum",
        "alchemist"
+      ],
+      "hamlet": [
+       "stone_circle"
       ]
      },
      "instead": {
@@ -1302,6 +1330,9 @@
       "capital": [
        "glassworks",
        "goldsmith"
+      ],
+      "hamlet": [
+       "bellows_house"
       ]
      },
      "instead": {
