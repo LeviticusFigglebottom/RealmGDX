@@ -144,10 +144,12 @@ func household(lv: Node, site: String) -> Array:
 	var r := _residents(lv)
 	if r == null:
 		return out
+	var away := ValleyFriends.away_of(lv)
 	for a: ValleyResidents.Agent in r.agents:
 		if String(a.person.get("home", "")) == site:
-			out.append({"key": a.key, "name": String(a.person.get("speaker", a.person.get("name", ""))), "zone": a.zone,
-				"asleep": bool(a.act.get("indoors", false))})
+			var gone := away.has(a.key)          # out on the road with a player: the bed is empty
+			out.append({"key": a.key, "name": String(a.person.get("speaker", a.person.get("name", ""))), "zone": "road" if gone else a.zone,
+				"asleep": not gone and bool(a.act.get("indoors", false))})
 	return out
 
 
@@ -346,7 +348,7 @@ func _keep(lv: Node, at: Vector3) -> void:
 			continue
 		var h: Dictionary = hs[site]
 		var spot := _keeper_spot(h)
-		var here := not spot.is_empty() and home_state(lv, site) == "trade" and (h["door"] as Vector3).distance_to(at) < KEEPER_DRAW_M
+		var here := not spot.is_empty() and (h["door"] as Vector3).distance_to(at) < KEEPER_DRAW_M and home_state(lv, site) == "trade"
 		if here == _at_work.has(site):
 			continue
 		if _keepers == null or not is_instance_valid(_keepers):
@@ -410,7 +412,8 @@ func _design(lv: Node) -> RegionDesign:
 	return w.region.design if w != null and w.region != null else null
 
 
-## The ordinary houses near `pos`: [{rec, b, door}], those no business keeps.
+## The ordinary houses near `pos`: [{rec, b, door}], those no business keeps and somebody lives in: the door of an empty one is
+## its sale card's, and its owner's after that (ValleyHomesCountry, ValleyHomesLife).
 func _town_near(lv: Node, pos: Vector3) -> Array:
 	var out: Array = []
 	var d := _design(lv)
@@ -420,9 +423,10 @@ func _town_near(lv: Node, pos: Vector3) -> Array:
 		var c: Vector2 = rec["pos"]
 		if absf(c.x - pos.x) > 260.0 or absf(c.y - pos.z) > 260.0:
 			continue
+		var empty := SettlementPeople.vacant_homes(rec)
 		for b: Dictionary in rec["buildings"]:
 			var bp: Vector2 = b["pos"]
-			if String(b.get("role", "")) == "home" and absf(bp.x - pos.x) < NEAR_M and absf(bp.y - pos.z) < NEAR_M and not _is_shop(lv, String(b["id"])):
+			if String(b.get("role", "")) == "home" and not empty.has(String(b["id"])) and absf(bp.x - pos.x) < NEAR_M and absf(bp.y - pos.z) < NEAR_M and not _is_shop(lv, String(b["id"])):
 				out.append(_house(lv, d, rec, b))
 	return out
 

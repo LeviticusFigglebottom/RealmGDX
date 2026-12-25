@@ -175,10 +175,12 @@ func _night(u: Object) -> void:
 	var ov: Dictionary = v.session.game_session.config_overrides
 	v.session.game_session.config_overrides = {}
 	(WildEncounterLog.of(v.session).slot(v.local_slot) as Dictionary).erase("night")
+	_hn().wood_on = false                               # cloud WE: a world without hungry nights has the wood's own (test_we_wood_night)
 	var n0 := _hn().met.size()
 	await _pace(func() -> bool: return _pack() != null, 2400)
 	u.check(HungryNight.is_dark(WildEncounters.hour_of(v)) and _pack() == null and _hn().met.size() == n0 and not (WildEncounterLog.of(v.session).slot(v.local_slot) as Dictionary).has("night"), "HN11 planted fault: rules untold, an empty road", WildEncounters.hour_of(v))
 	v.session.game_session.config_overrides = ov
+	_hn().wood_on = true
 	said.clear()
 	v.set_live_weather("clear")                        # a dry night: HN13 is the wet one
 	await _till(20 * 60 + 35)

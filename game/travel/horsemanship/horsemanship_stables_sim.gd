@@ -21,6 +21,7 @@ extends RefCounted
 ##   - Lossless `$i64` persistence via `export_state_dict()` / `import_state_dict()` and
 ##     canonical SHA-256 `state_digest()` (ZERO `var_to_bytes`, ZERO `store_var`, ZERO disk writes).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SCHEMA_FORMAT := "realm_horsemanship_stables_sim/1"
 const SCHEMA_VERSION := 1
 const SOUNDS_CATALOG_PATH := "res://audio/sounds.json"
@@ -770,7 +771,7 @@ func acquire_mount(slot_id: int, breed_id: String, mount_name: String = "", opts
 		sid,
 		String(st["rider_name"]),
 		"door_open",
-		"%s leads %s (%s) from the timber stall into the courtyard." % [String(st["rider_name"]), mname, String(bspec["label"])],
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.leads_from_the_timber_stall", {"rider_name": String(st["rider_name"]), "mname": mname, "label": String(bspec["label"])}),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1069,7 +1070,7 @@ func ride_gait(slot_id: int, mount_id: int, gait_id: String, surface_id: String,
 			sid,
 			String(st["rider_name"]),
 			"ui_level_unlock",
-			"%s advances to Bond Tier: %s!" % [String(m["name"]), String((BOND_TIER_SPECS[String(m["bond_tier"])] as Dictionary)["label"])],
+			ScreenWords.w("horsemanship.horsemanship_stables_sim.advances_to_bond_tier", {"name": String(m["name"]), "label": String((BOND_TIER_SPECS[String(m["bond_tier"])] as Dictionary)["label"])}),
 			"triumph",
 			SoundBank.BUS_SFX
 		)
@@ -1152,7 +1153,7 @@ func execute_couched_lance_charge(
 		sid,
 		String(st["rider_name"]),
 		"wpn_swing_polearm",
-		"%s couches the ashwood lance — %s thunder-charges at %.1f m/s!" % [String(st["rider_name"]), String(m["name"]), float(charge_speed) / 1000.0],
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.couches_the_ashwood_lance", {"rider_name": String(st["rider_name"]), "name": String(m["name"]), "charge_speed": "%.1f" % [float(charge_speed) / 1000.0]}),
 		"triumph",
 		SoundBank.BUS_SFX
 	)
@@ -1160,12 +1161,7 @@ func execute_couched_lance_charge(
 		sid,
 		String(st["rider_name"]),
 		impact_cue,
-		"Couched impact: %d.%d kJ shock! %s deflects %d%% of counter-strike." % [
-			shock_power_milli_j / 1000000,
-			(shock_power_milli_j % 1000000) / 100000,
-			String(bardspec["label"]),
-			base_deflect / 10,
-		],
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.couched_impact_kj_shock", {"shock_power_milli_j": int(shock_power_milli_j / 1000000), "shock_power_milli_j2": int((shock_power_milli_j % 1000000) / 100000), "label": String(bardspec["label"]), "base_deflect": int(base_deflect / 10)}),
 		"triumph",
 		SoundBank.BUS_SFX
 	)
@@ -1231,13 +1227,7 @@ func groom_mount(slot_id: int, mount_id: int = 0) -> Dictionary:
 		sid,
 		String(st["rider_name"]),
 		"innkeeper_polish",
-		"%s brushes %s with the curry-comb (bond %d%% -> %d%% · %s)." % [
-			String(st["rider_name"]),
-			String(m["name"]),
-			bond_before / 10,
-			int(m["bond_milli"]) / 10,
-			String((BOND_TIER_SPECS[String(m["bond_tier"])] as Dictionary)["label"]),
-		],
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.brushes_with_the_curry_comb", {"rider_name": String(st["rider_name"]), "name": String(m["name"]), "bond_before": int(bond_before / 10), "bond_milli": int(int(m["bond_milli"]) / 10), "label": String((BOND_TIER_SPECS[String(m["bond_tier"])] as Dictionary)["label"])}),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1246,7 +1236,7 @@ func groom_mount(slot_id: int, mount_id: int = 0) -> Dictionary:
 			sid,
 			String(st["rider_name"]),
 			"ui_level_unlock",
-			"%s reaches Bond Tier: %s!" % [String(m["name"]), String((BOND_TIER_SPECS[String(m["bond_tier"])] as Dictionary)["label"])],
+			ScreenWords.w("horsemanship.horsemanship_stables_sim.reaches_bond_tier", {"name": String(m["name"]), "label": String((BOND_TIER_SPECS[String(m["bond_tier"])] as Dictionary)["label"])}),
 			"triumph",
 			SoundBank.BUS_SFX
 		)
@@ -1287,13 +1277,7 @@ func feed_mount(slot_id: int, mount_id: int = 0, ration_type: String = "oat_bag"
 		sid,
 		String(st["rider_name"]),
 		String(rspec["cue_id"]),
-		"%s feeds %s a %s (stamina %d%% · bond %d%%)." % [
-			String(st["rider_name"]),
-			String(m["name"]),
-			String(rspec["label"]),
-			(int(m["stamina_milli"]) * 100) / maxi(1, int(m["stamina_max_milli"])),
-			int(m["bond_milli"]) / 10,
-		],
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.feeds_a_stamina_bond", {"rider_name": String(st["rider_name"]), "name": String(m["name"]), "label": String(rspec["label"]), "stamina_max_milli": int((int(m["stamina_milli"]) * 100) / maxi(1, int(m["stamina_max_milli"]))), "bond_milli": int(int(m["bond_milli"]) / 10)}),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1302,7 +1286,7 @@ func feed_mount(slot_id: int, mount_id: int = 0, ration_type: String = "oat_bag"
 			sid,
 			String(st["rider_name"]),
 			"ui_level_unlock",
-			"%s reaches Bond Tier: %s!" % [String(m["name"]), String((BOND_TIER_SPECS[String(m["bond_tier"])] as Dictionary)["label"])],
+			ScreenWords.w("horsemanship.horsemanship_stables_sim.reaches_bond_tier", {"name": String(m["name"]), "label": String((BOND_TIER_SPECS[String(m["bond_tier"])] as Dictionary)["label"])}),
 			"triumph",
 			SoundBank.BUS_SFX
 		)
@@ -1339,7 +1323,7 @@ func water_mount(slot_id: int, mount_id: int = 0) -> Dictionary:
 		sid,
 		String(st["rider_name"]),
 		"water_lap",
-		"%s drinks deeply at the stone water trough (lather %d%% -> %d%%)." % [String(m["name"]), lather_before / 10, int(m["lather_milli"]) / 10],
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.drinks_deeply_at_the_stone", {"name": String(m["name"]), "lather_before": int(lather_before / 10), "lather_milli": int(int(m["lather_milli"]) / 10)}),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1492,18 +1476,18 @@ func farrier_hot_shoe(slot_id: int, mount_id: int, shoe_type: String) -> Diction
 
 	_emit_audio_and_caption(
 		sid,
-		"Master Farrier",
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.master_farrier"),
 		String(shspec["forge_cue"]),
-		"Hammer rings on the anvil! %s fitted with %s (%d silver)." % [String(m["name"]), String(shspec["label"]), cost],
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.hammer_rings_on_the_anvil", {"name": String(m["name"]), "label": String(shspec["label"]), "cost": VoiceWords.money(cost)}),
 		"info",
 		SoundBank.BUS_SFX
 	)
 	if nshoe != "unshod":
 		_emit_audio_and_caption(
 			sid,
-			"Master Farrier",
+			ScreenWords.w("horsemanship.horsemanship_stables_sim.master_farrier"),
 			"matter_quench_steam",
-			"Red-hot %s hissed into the quench tub and nailed snug to %s's hooves." % [String(shspec["label"]), String(m["name"])],
+			ScreenWords.w("horsemanship.horsemanship_stables_sim.red_hot_hissed_into_the_quench", {"label": String(shspec["label"]), "name": String(m["name"])}),
 			"info",
 			SoundBank.BUS_SFX
 		)
@@ -1540,12 +1524,7 @@ func equip_barding(slot_id: int, mount_id: int, barding_tier: String) -> Diction
 		sid,
 		String(st["rider_name"]),
 		String(bardspec["equip_cue"]),
-		"%s outfitted with %s (armour %d%% · deflection %d%%)." % [
-			String(m["name"]),
-			String(bardspec["label"]),
-			int(bardspec["armour_rating_milli"]) / 10,
-			int(bardspec["deflection_milli"]) / 10,
-		],
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.outfitted_with_armour", {"name": String(m["name"]), "label": String(bardspec["label"]), "armour_rating_milli": int(int(bardspec["armour_rating_milli"]) / 10), "deflection_milli": int(int(bardspec["deflection_milli"]) / 10)}),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1610,15 +1589,7 @@ func load_saddlebag_item(
 		sid,
 		String(st["rider_name"]),
 		"hit_leather",
-		"Buckled %dx %s into %s's saddlebags (%d.%d / %d.%d kg)." % [
-			fit_qty,
-			label,
-			String(m["name"]),
-			int(m["saddlebag_load_milli_kg"]) / MILLI,
-			(int(m["saddlebag_load_milli_kg"]) % MILLI) / 100,
-			cap_mkg / MILLI,
-			(cap_mkg % MILLI) / 100,
-		],
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.buckled_x_into_s_saddlebags_kg", {"fit_qty": fit_qty, "label": label, "name": String(m["name"]), "saddlebag_load_milli": int(int(m["saddlebag_load_milli_kg"]) / MILLI), "saddlebag_load_milli2": int((int(m["saddlebag_load_milli_kg"]) % MILLI) / 100), "cap_mkg": int(cap_mkg / MILLI), "cap_mkg2": int((cap_mkg % MILLI) / 100)}),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1680,9 +1651,9 @@ func issue_courier_voucher(slot_id: int, station_name: String, relay_breed: Stri
 
 	_emit_audio_and_caption(
 		sid,
-		"Post-Master",
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.post_master"),
 		"page_turn",
-		"Wax-sealed Courier Post-Voucher stamped for %s (fresh %s waiting)." % [String(voucher["station"]), String((BREED_SPECS[nb] as Dictionary)["label"])],
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.wax_sealed_courier_post_voucher", {"station": String(voucher["station"]), "label": String((BREED_SPECS[nb] as Dictionary)["label"])}),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1690,7 +1661,7 @@ func issue_courier_voucher(slot_id: int, station_name: String, relay_breed: Stri
 		sid,
 		String(st["rider_name"]),
 		"ui_coin_clink",
-		"%d silver paid to the Royal Post-Stable ledger." % fee,
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.silver_paid_to_the_royal_post", {"fee": VoiceWords.money(fee)}),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1759,9 +1730,9 @@ func redeem_courier_relay_swap(slot_id: int, voucher_id: int, new_mount_name: St
 
 	_emit_audio_and_caption(
 		sid,
-		"Post-Master",
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.post_master"),
 		"ui_notice_chime",
-		"Courier relay swap at %s! Fresh %s saddled; lathered steed led to oats & straw." % [String(found_v["station"]), relay_name],
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.courier_relay_swap_at_fresh", {"station": String(found_v["station"]), "relay_name": relay_name}),
 		"triumph",
 		SoundBank.BUS_SFX
 	)

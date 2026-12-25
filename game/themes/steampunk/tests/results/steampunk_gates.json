@@ -2,12 +2,12 @@
   "suite": "steampunk_theme_pack_3",
   "pass": 26,
   "total": 26,
-  "digest": "bebff85dce577638f9f533bfef35d14132171f3816aae00ae9100de1478ec4ad",
+  "digest": "1dd5f8eafa5ef7b807793370b54d7011ba4eb0b0966bec52a0a179eac94a2595",
   "gates": [
     {
       "id": "A1",
       "ok": true,
-      "msg": "3 themes coexisting ([\"fantasy\", \"prehistoric\", \"steampunk\"]), switching ok, 21 ops registered (4 core + 2 fan + 6 pre + 9 stm, 0 collisions)"
+      "msg": "3 themes coexisting ([\"fantasy\", \"prehistoric\", \"steampunk\"]), switching ok, 51 ops registered (22 in script: 4 core + 2 fan + 7 pre + 9 stm; 29 declared as data, 0 collisions)"
     },
     {
       "id": "A2",
@@ -72,17 +72,17 @@
     {
       "id": "C4",
       "ok": true,
-      "msg": "boiler_tenement RigActor multi-room walk ((3.78,0.97,5.66) -> (3.78,1.01,3.12)): arrived=true, dist=2.54m, falls=0, g_steps=0, air=0"
+      "msg": "boiler_tenement RigActor multi-room walk ((3.78,0.97,5.66) -> (3.78,1.01,3.09)): arrived=true, dist=2.56m, falls=0, g_steps=0, air=0"
     },
     {
       "id": "C5",
       "ok": true,
-      "msg": "clockwork_foundry RigActor multi-room walk ((3.91,0.97,6.03) -> (3.91,1.01,3.11)): arrived=true, dist=2.92m, falls=0, g_steps=0, air=0"
+      "msg": "clockwork_foundry RigActor multi-room walk ((3.91,0.97,6.03) -> (3.91,1.01,3.13)): arrived=true, dist=2.90m, falls=0, g_steps=0, air=0"
     },
     {
       "id": "C6",
       "ok": true,
-      "msg": "airship_mooring_mast RigActor multi-room walk ((3.78,0.97,5.78) -> (3.78,1.01,3.36)): arrived=true, dist=2.42m, falls=0, g_steps=0, air=0"
+      "msg": "airship_mooring_mast RigActor multi-room walk ((3.78,0.97,5.78) -> (3.78,1.01,3.34)): arrived=true, dist=2.44m, falls=0, g_steps=0, air=0"
     },
     {
       "id": "C7",

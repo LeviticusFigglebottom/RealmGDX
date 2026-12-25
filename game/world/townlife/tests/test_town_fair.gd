@@ -82,6 +82,22 @@ func _run() -> void:
 		if fs.size() != 4:
 			bad.append(cid)
 		said.append(fs.map(func(f: Dictionary) -> String: return f["name"]))
+	# FA1r  the year's fairs as remembered are the year's fairs worked out; planted: one lost from what is remembered
+	var apart := 0
+	for cid: String in ["hearthfolk", "fjordfolk", "imperial", ""]:
+		for s2: int in [11, 12, 777]:
+			for town: Dictionary in [TOWN, {"sid": "r:4", "entity": 9}, {"sid": "r:5", "entity": 23}]:
+				for d in [3, 359, 360, 5000]:
+					TownFair.fairs_of_year(s2, town, cid, d)
+					apart += int(TownFair.fairs_of_year(s2, town, cid, d) != TownFair._work_out_year(s2, town, cid, d))
+	var his := TownFair.fairs_of_year(11, TOWN, "hearthfolk", 5000)
+	his[0]["day"] = -1                                  # who asks may write on his copy
+	var clean: bool = TownFair.fairs_of_year(11, TOWN, "hearthfolk", 5000) == TownFair._work_out_year(11, TOWN, "hearthfolk", 5000)
+	for k: String in TownFair._years:
+		(TownFair._years[k] as Array).pop_back()
+	var caught: bool = TownFair.fairs_of_year(11, TOWN, "hearthfolk", 5000) != TownFair._work_out_year(11, TOWN, "hearthfolk", 5000)
+	TownFair._years.clear()
+	_ok("FA1r", apart == 0 and clean and caught, "a year's fairs remembered are those worked out, and a loss would be seen", "%d apart, clean %s, caught %s" % [apart, clean, caught])
 	var seen := {}
 	for d in range(5000, 5000 + 720):
 		var f := TownFair.next_fair(11, TOWN, "hearthfolk", d)

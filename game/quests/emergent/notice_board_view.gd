@@ -12,6 +12,7 @@ extends Control
 signal contract_selected(contract_id: int)
 signal command_requested(op_name: StringName, args: Dictionary, player_slot: int)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _Skin = preload("res://ui/ui_skin.gd")
 const _Art = preload("res://ui/kit/ui_art.gd")
 const _Metrics = preload("res://ui/kit/ui_metrics.gd")
@@ -469,7 +470,7 @@ func _ensure_ui() -> void:
 	var l_head := HBoxContainer.new()
 	left.add_child(l_head)
 	var l_title := Label.new()
-	l_title.text = "Writs posted"
+	l_title.text = ScreenWords.w("emergent.notice_board_view.writs_posted")
 	l_title.theme_type_variation = "SectionLabel"
 	l_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l_head.add_child(l_title)
@@ -533,7 +534,7 @@ func _ensure_ui() -> void:
 	right.add_child(_clue_web)
 
 	var know := Label.new()
-	know.text = "What you know"
+	know.text = ScreenWords.w("emergent.notice_board_view.what_you_know")
 	know.theme_type_variation = "SectionLabel"
 	right.add_child(know)
 	_evidence_notes_box = VBoxContainer.new()
@@ -596,7 +597,7 @@ func refresh() -> void:
 	if not _ui_built or engine == null:
 		return
 	var all_contracts := engine.list_contracts()
-	_board_count_lbl.text = "%d in all" % all_contracts.size()
+	_board_count_lbl.text = ScreenWords.w("emergent.notice_board_view.in_all", {"all_contracts": all_contracts.size()})
 	var had_focus := _focus_inside()
 
 	if selected_contract_id == 0 or engine.get_contract(selected_contract_id).is_empty():
@@ -681,7 +682,7 @@ func _rebuild_contract_cards(all_contracts: Array[Dictionary]) -> void:
 		seal.is_escalated = bool(c.get("escalated", false))
 		seal.label_font = f_lbl
 		seal.body_font = f_semi
-		seal.tooltip_text = "Reward: %s" % VoiceWords.money(int(c["escrow_coin_cp"]))
+		seal.tooltip_text = ScreenWords.w("emergent.notice_board_view.reward_copper", {"escrow_coin_cp": int(c["escrow_coin_cp"])})
 		row.add_child(seal)
 
 		var info := VBoxContainer.new()
@@ -690,7 +691,7 @@ func _rebuild_contract_cards(all_contracts: Array[Dictionary]) -> void:
 		row.add_child(info)
 
 		var kind_lbl := Label.new()
-		kind_lbl.text = "%s · %s" % [_sentence(String(c.get("badge", "Writ"))), _format_status_pill(c)]
+		kind_lbl.text = "%s · %s" % [_sentence(String(c.get("badge", ScreenWords.w("emergent.notice_board_view.writ")))), _format_status_pill(c)]
 		kind_lbl.theme_type_variation = "SectionLabel"
 		kind_lbl.add_theme_font_size_override("font_size", _Metrics.FLOOR_LABEL)
 		kind_lbl.add_theme_color_override("font_color", _status_color(c))
@@ -727,8 +728,8 @@ func _rebuild_clue_web_panel() -> void:
 	_clear_children(_evidence_notes_box)
 	_clear_children(_action_row)
 	if c.is_empty() or ic == null:
-		_case_title_lbl.text = "No writ chosen"
-		_case_meta_lbl.text = "Nothing is posted here yet."
+		_case_title_lbl.text = ScreenWords.w("emergent.notice_board_view.no_writ_chosen")
+		_case_meta_lbl.text = ScreenWords.w("emergent.notice_board_view.nothing_is_posted_here_yet")
 		_case_conf_bar.value = 0.0
 		_case_conf_lbl.text = ""
 		_clue_web.bind_case(null, {}, {}, null, null, null)
@@ -742,15 +743,9 @@ func _rebuild_clue_web_panel() -> void:
 	var g_cnt := int(ded.get("gathered_count", 0))
 	var tot_cnt := int(ded.get("total_clues", ic.clues.size()))
 	_case_title_lbl.text = String(c["title"])
-	_case_meta_lbl.text = "Posted by %s at %s, %s. Reward %d coppers, and %d more for full proof." % [
-		String(c["issuer_name"]),
-		String(c["settlement_name"]),
-		String(c["faction_name"]),
-		int(c["escrow_coin_cp"]),
-		int(c["full_evidence_bonus_cp"]),
-	]
+	_case_meta_lbl.text = ScreenWords.w("emergent.notice_board_view.posted_by_at_reward_copper_and", {"issuer_name": String(c["issuer_name"]), "settlement_name": String(c["settlement_name"]), "faction_name": String(c["faction_name"]), "escrow_coin_cp": int(c["escrow_coin_cp"]), "full_evidence_bonus_": int(c["full_evidence_bonus_cp"])})
 	_case_conf_bar.value = float(conf_pct)
-	_case_conf_lbl.text = ("%d of %d leads followed" % [g_cnt, tot_cnt]) + ("" if g_cnt == 0 else ", %d%% sure" % conf_pct)
+	_case_conf_lbl.text = (ScreenWords.w("emergent.notice_board_view.of_leads_followed", {"g_cnt": g_cnt, "tot_cnt": tot_cnt})) + ("" if g_cnt == 0 else ScreenWords.w("emergent.notice_board_view.sure", {"conf_pct": conf_pct}))
 
 	var f_body: Font = _Skin.load_font(_Skin.FONT_BODY_REGULAR)
 	var f_bold: Font = _Skin.load_font(_Skin.FONT_BODY_SEMIBOLD)
@@ -761,7 +756,7 @@ func _rebuild_clue_web_panel() -> void:
 	var gathered_ids: Array = ded.get("gathered_clue_ids", [])
 	if gathered_ids.is_empty():
 		var empty_l := Label.new()
-		empty_l.text = "Nothing yet. Take the writ and follow a lead."
+		empty_l.text = ScreenWords.w("emergent.notice_board_view.nothing_yet_take_the_writ_and")
 		empty_l.theme_type_variation = "SubtitleLabel"
 		empty_l.add_theme_font_size_override("font_size", _Metrics.FLOOR_BODY)
 		_evidence_notes_box.add_child(empty_l)
@@ -783,7 +778,7 @@ func _rebuild_clue_web_panel() -> void:
 			_evidence_notes_box.add_child(line)
 		if gathered_ids.size() > max_lines:
 			var more := Label.new()
-			more.text = "and %d more on the web above" % (gathered_ids.size() - max_lines)
+			more.text = ScreenWords.w("emergent.notice_board_view.and_more_on_the_web_above", {"gathered_ids": int((gathered_ids.size() - max_lines))})
 			more.theme_type_variation = "SubtitleLabel"
 			more.add_theme_font_size_override("font_size", 14)
 			_evidence_notes_box.add_child(more)
@@ -849,26 +844,22 @@ func _rebuild_outcome() -> void:
 	var text := ""
 	match String(rec.get("outcome", "")):
 		"true_conviction":
-			title = "Justice done"
-			text = "%s was convicted in %s on %d of %d leads. The trouble is over and the town thinks better of you." % [
-				String(rec.get("accused_name", "The culprit")), String(rec.get("settlement_name", "the town")),
-				int(rec.get("clues_gathered", 0)), int(rec.get("total_clues", 0))]
+			title = ScreenWords.w("emergent.notice_board_view.justice_done")
+			text = ScreenWords.w("emergent.notice_board_view.was_convicted_in_on_of_leads", {"accused_name": String(rec.get("accused_name", ScreenWords.w("emergent.notice_board_view.the_culprit"))), "settlement_name": String(rec.get("settlement_name", ScreenWords.w("emergent.notice_board_view.the_town"))), "clues_gathered": int(rec.get("clues_gathered", 0)), "total_clues": int(rec.get("total_clues", 0))})
 			var c_con := engine.get_contract(selected_contract_id)
 			var iid := int(c_con.get("provenance_item_id", 0))
 			if iid != 0 and ledger != null:
 				var it := ledger.get_item(int(rec.get("player_slot", viewer_slot)), iid)
 				if it != null:
-					text += " You were given %s." % it.display_name
+					text += ScreenWords.w("emergent.notice_board_view.you_were_given", {"display_name": it.display_name})
 		"false_accusation":
-			title = "An innocent disgraced"
-			text = "%s was wrongly named in %s. The scandal is on every tongue, and the true culprit walked free." % [
-				String(rec.get("accused_name", "An innocent")), String(rec.get("settlement_name", "the town"))]
+			title = ScreenWords.w("emergent.notice_board_view.an_innocent_disgraced")
+			text = ScreenWords.w("emergent.notice_board_view.was_wrongly_named_in_the", {"accused_name": String(rec.get("accused_name", ScreenWords.w("emergent.notice_board_view.an_innocent"))), "settlement_name": String(rec.get("settlement_name", ScreenWords.w("emergent.notice_board_view.the_town")))})
 		"bribe_cover_up":
-			title = "Buried for coin"
-			text = "You took %d copper to bury the matter in %s. %s is still at large." % [
-				int(rec.get("hush_money_cp", 0)), String(rec.get("settlement_name", "the town")), String(rec.get("culprit_name", "The culprit"))]
+			title = ScreenWords.w("emergent.notice_board_view.buried_for_coin")
+			text = ScreenWords.w("emergent.notice_board_view.you_took_copper_to_bury_the", {"hush_money_cp": int(rec.get("hush_money_cp", 0)), "settlement_name": String(rec.get("settlement_name", ScreenWords.w("emergent.notice_board_view.the_town"))), "culprit_name": String(rec.get("culprit_name", ScreenWords.w("emergent.notice_board_view.the_culprit")))})
 			if not restrike.is_empty():
-				text += " They have struck %s again, and a harsher writ is posted." % String(restrike.get("settlement_name", "the town"))
+				text += ScreenWords.w("emergent.notice_board_view.they_have_struck_again_and_a", {"settlement_name": String(restrike.get("settlement_name", ScreenWords.w("emergent.notice_board_view.the_town")))})
 		_:
 			return
 	_outcome_title.text = title

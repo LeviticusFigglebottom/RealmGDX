@@ -103,18 +103,18 @@ func _build_ui() -> void:
 
 	# Title + world subtitle
 	var title := Label.new()
-	title.text = "Shared Realm Ledger"
+	title.text = ScreenWords.w("coop.lobby_hud.shared_realm_ledger")
 	title.theme_type_variation = "TitleLabel"
 	title.add_theme_font_size_override("font_size", 28)
 	root_v.add_child(title)
 
 	_world_sub_lbl = Label.new()
-	_world_sub_lbl.text = "Lockstep Tick 0 · Chronicle Year 0 · 0/4 Active Slots"
+	_world_sub_lbl.text = ScreenWords.w("coop.lobby_hud.lockstep_tick_0_chronicle_year")
 	_world_sub_lbl.theme_type_variation = "SubtitleLabel"
 	root_v.add_child(_world_sub_lbl)
 
 	_digest_lbl = Label.new()
-	_digest_lbl.text = "SHA-256: — · Chronicle: —"
+	_digest_lbl.text = ScreenWords.w("coop.lobby_hud.sha_256_chronicle")
 	_digest_lbl.add_theme_font_size_override("font_size", 14)
 	_digest_lbl.add_theme_color_override("font_color", _skin_spec.get("muted_ink_color", Color.html("#c4b69e")))
 	root_v.add_child(_digest_lbl)
@@ -156,7 +156,7 @@ func _build_ui() -> void:
 		r1.add_child(name_lbl)
 
 		var ready_lbl := Label.new()
-		ready_lbl.text = "OPEN"
+		ready_lbl.text = ScreenWords.w("coop.lobby_hud.open")
 		ready_lbl.theme_type_variation = "SectionLabel"
 		ready_lbl.add_theme_font_size_override("font_size", 11)
 		r1.add_child(ready_lbl)
@@ -172,7 +172,7 @@ func _build_ui() -> void:
 		cv.add_child(r2)
 
 		var net_lbl := Label.new()
-		net_lbl.text = "RTT 0 ms · Jitter 0 ms · Drop 0.0% · SHA —"
+		net_lbl.text = ScreenWords.w("coop.lobby_hud.rtt_0_ms_jitter_0_ms_drop_0_0")
 		net_lbl.add_theme_font_size_override("font_size", 14)
 		net_lbl.add_theme_color_override("font_color", _skin_spec.get("muted_ink_color", Color.html("#c4b69e")))
 		net_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -188,7 +188,7 @@ func _build_ui() -> void:
 		r2.add_child(bw_pb)
 
 		var r3 := Label.new()
-		r3.text = "Entity — · Deeds 0 · Notices 0"
+		r3.text = ScreenWords.w("coop.lobby_hud.entity_deeds_0_notices_0")
 		r3.add_theme_font_size_override("font_size", 13)
 		r3.add_theme_color_override("font_color", _skin_spec.get("muted_ink_color", Color.html("#c4b69e")))
 		cv.add_child(r3)
@@ -211,7 +211,7 @@ func _build_ui() -> void:
 	root_v.add_child(bw_row)
 
 	_bw_label = Label.new()
-	_bw_label.text = "BANDWIDTH BUDGET · 0.0 / 64.0 KB/S"
+	_bw_label.text = ScreenWords.w("coop.lobby_hud.bandwidth_budget_0_0_64_0_kb_s")
 	_bw_label.theme_type_variation = "SectionLabel"
 	_bw_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bw_row.add_child(_bw_label)
@@ -237,24 +237,24 @@ func _build_ui() -> void:
 	root_v.add_child(ctrl_row)
 
 	_invite_lbl = Label.new()
-	_invite_lbl.text = "INVITE: RLM-00000000"
+	_invite_lbl.text = ScreenWords.w("coop.lobby_hud.invite_rlm_00000000")
 	_invite_lbl.theme_type_variation = "SectionLabel"
 	_invite_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ctrl_row.add_child(_invite_lbl)
 
 	_invite_btn = Button.new()
-	_invite_btn.text = "COPY INVITE"
+	_invite_btn.text = ScreenWords.w("coop.lobby_hud.copy_invite")
 	_invite_btn.pressed.connect(_on_invite_pressed)
 	ctrl_row.add_child(_invite_btn)
 
 	_ready_btn = Button.new()
-	_ready_btn.text = "READY ✓"
+	_ready_btn.text = ScreenWords.w("coop.lobby_hud.ready")
 	_ready_btn.theme_type_variation = "PrimaryButton"
 	_ready_btn.pressed.connect(_on_ready_pressed)
 	ctrl_row.add_child(_ready_btn)
 
 	_resync_btn = Button.new()
-	_resync_btn.text = "VERIFY SYNC"
+	_resync_btn.text = ScreenWords.w("coop.lobby_hud.verify_sync")
 	_resync_btn.pressed.connect(_on_resync_pressed)
 	ctrl_row.add_child(_resync_btn)
 
@@ -265,7 +265,7 @@ func _on_invite_pressed() -> void:
 
 func _on_ready_pressed() -> void:
 	local_ready = not local_ready
-	_ready_btn.text = "READY ✓" if local_ready else "MARK READY"
+	_ready_btn.text = ScreenWords.w("coop.lobby_hud.ready") if local_ready else ScreenWords.w("coop.lobby_hud.mark_ready")
 	ready_toggled.emit(viewing_slot, local_ready)
 
 
@@ -303,19 +303,9 @@ func update_from_telemetry(telemetry: Dictionary) -> void:
 		_sync_badge_lbl.add_theme_color_override("font_color", _status_color("RESYNCING"))
 
 	var date_part := (" · " + cdate) if cdate != "" else ""
-	_world_sub_lbl.text = "Lockstep Tick %d%s · %d/%d Active Slots · %d Cmds · %d Deeds" % [
-		tick,
-		date_part,
-		active_count,
-		MAX_SLOTS,
-		int(telemetry.get("total_commands_applied", 0)),
-		int(telemetry.get("total_deeds_applied", 0)),
-	]
-	_digest_lbl.text = "World SHA-256: %s  |  Chronicle: %s" % [
-		full_sha.substr(0, 16) if full_sha.length() >= 16 else "—",
-		chash if chash != "" else "—",
-	]
-	_invite_lbl.text = "INVITE: %s" % invite
+	_world_sub_lbl.text = ScreenWords.w("coop.lobby_hud.lockstep_tick_active_slots_cmds", {"tick": tick, "date_part": date_part, "active_count": int(active_count), "max_slots": int(MAX_SLOTS), "total_commands_appli": int(telemetry.get("total_commands_applied", 0)), "total_deeds_applied": int(telemetry.get("total_deeds_applied", 0))})
+	_digest_lbl.text = ScreenWords.w("coop.lobby_hud.world_sha_256_chronicle", {"full_sha": full_sha.substr(0, 16) if full_sha.length() >= 16 else "—", "chash": chash if chash != "" else "—"})
+	_invite_lbl.text = ScreenWords.w("coop.lobby_hud.invite", {"invite": invite})
 
 	for i in mini(MAX_SLOTS, _slot_widgets.size()):
 		var w: Dictionary = _slot_widgets[i]
@@ -330,8 +320,8 @@ func update_from_telemetry(telemetry: Dictionary) -> void:
 
 		if not occ:
 			name_lbl.text = ScreenWords.w("screen.coop.seat_open", {"seat": ScreenWords.seat(i)})
-			ready_lbl.text = "OPEN"
-			badge_lbl.text = "WAITING"
+			ready_lbl.text = ScreenWords.w("coop.lobby_hud.open")
+			badge_lbl.text = ScreenWords.w("coop.lobby_hud.waiting")
 			badge_lbl.add_theme_color_override("font_color", _status_color("OPEN"))
 			net_lbl.text = ScreenWords.w("screen.coop.invite")
 			detail_lbl.text = ScreenWords.w("screen.coop.waiting")
@@ -343,7 +333,7 @@ func update_from_telemetry(telemetry: Dictionary) -> void:
 		var cult := String(rec.get("culture", "neutral")).capitalize()
 		name_lbl.text = ScreenWords.w("screen.coop.seat_taken", {"seat": ScreenWords.seat(i),
 			"name": PlayerWords.name_for(i, String(rec.get("display_name", ""))), "role": role_tag, "people": cult})
-		ready_lbl.text = "READY" if bool(rec.get("ready", false)) else "NOT READY"
+		ready_lbl.text = ScreenWords.w("coop.lobby_hud.ready_2") if bool(rec.get("ready", false)) else ScreenWords.w("coop.lobby_hud.not_ready")
 
 		var st := String(rec.get("sync_state", "SYNCED"))
 		if st == "SYNCED":
@@ -360,31 +350,17 @@ func update_from_telemetry(telemetry: Dictionary) -> void:
 		var sha_s := String(rec.get("digest_short", ""))
 		var tx_kb := float(int(rec.get("tx_bps", 0)) + int(rec.get("rx_bps", 0))) / 1024.0
 		var steady_budget_kb := 8.0
-		net_lbl.text = "RTT %dms · Jit %dms · Drop %d.%d%% · %.1f KB/s · #%s" % [
-			rtt, jit, drop_pm / 10, drop_pm % 10, tx_kb, sha_s if sha_s != "" else "—"
-		]
+		net_lbl.text = ScreenWords.w("coop.lobby_hud.rtt_ms_jit_ms_drop_kb_s", {"rtt": rtt, "jit": jit, "drop_pm": int(drop_pm / 10), "drop_pm2": int(drop_pm % 10), "tx_kb": "%.1f" % [tx_kb], "sha_s": sha_s if sha_s != "" else "—"})
 		var pid_hex := String(rec.get("person_id_hex", ""))
 		var pid_short := pid_hex.substr(0, 4) + "…" + pid_hex.substr(12, 4) if pid_hex.length() == 16 else "—"
-		detail_lbl.text = "Person #%s · Ack Tick %d · Deeds %d · Notices %d · Resyncs %d" % [
-			pid_short,
-			int(rec.get("last_acked_tick", 0)),
-			int(rec.get("deeds_done", 0)),
-			int(rec.get("notices_pushed", 0)),
-			int(rec.get("resync_count", 0)),
-		]
+		detail_lbl.text = ScreenWords.w("coop.lobby_hud.person_ack_tick_deeds_notices", {"pid_short": pid_short, "last_acked_tick": int(rec.get("last_acked_tick", 0)), "deeds_done": int(rec.get("deeds_done", 0)), "notices_pushed": int(rec.get("notices_pushed", 0)), "resync_count": int(rec.get("resync_count", 0))})
 		bw_pb.value = clampf((tx_kb / steady_budget_kb) * 100.0, 4.0 if tx_kb > 0.0 else 0.0, 100.0)
 
 	var net_tel: Dictionary = telemetry.get("transport", {})
 	var total_bps := int(net_tel.get("total_tx_bps", 0)) + int(net_tel.get("total_rx_bps", 0))
 	var total_kb := float(total_bps) / 1024.0
 	var cap_kb := 32.0
-	_bw_label.text = "WIRE BANDWIDTH · %.1f / %.0f KB/S · DROPS %d · RETRANS %d · REORD %d" % [
-		total_kb,
-		cap_kb,
-		int(net_tel.get("total_dropped", 0)),
-		int(net_tel.get("total_retransmitted", 0)),
-		int(net_tel.get("total_reordered", 0)),
-	]
+	_bw_label.text = ScreenWords.w("coop.lobby_hud.wire_bandwidth_kb_s_drops", {"total_kb": "%.1f" % [total_kb], "cap_kb": "%.0f" % [cap_kb], "total_dropped": int(net_tel.get("total_dropped", 0)), "total_retransmitted": int(net_tel.get("total_retransmitted", 0)), "total_reordered": int(net_tel.get("total_reordered", 0))})
 	_bw_bar.value = clampf((total_kb / cap_kb) * 100.0, 2.0 if total_kb > 0.0 else 0.0, 100.0)
 
 	_security_lbl.text = ScreenWords.w("screen.coop.security", {

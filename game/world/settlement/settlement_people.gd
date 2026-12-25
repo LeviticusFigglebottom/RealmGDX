@@ -78,11 +78,14 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 	var homes: Array = []
 	var works: Array = []
 	var inns: Array = []
+	var empty := vacant_homes(rec)
 	for b: Dictionary in rec.get("buildings", []):
 		# Lane N: by what the house was laid as. A home that burnt once dropped out of this list after a load, and everybody after it moved
 		# one house on, with another name and other kin (test_n_city_e2e CE6). Its people are cast as ever and go to live next door (_homeless).
 		match String((b if planted == "by_role" else b.get("laid", b) as Dictionary).get("role", "")):
-			"home": homes.append(b)
+			"home":
+				if not empty.has(String(b["id"])):
+					homes.append(b)
 			"work": works.append(b)
 			"inn": inns.append(b)
 	var pieces: Array = []
@@ -352,7 +355,7 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 		if call != "" and String(r2["age_band"]) != "child":
 			r2["calling"] = call
 
-	var out := {"residents": residents, "households": households, "stalls": stalls, "services": services}
+	var out := {"residents": residents, "households": households, "stalls": stalls, "services": services, "vacant": empty}
 	out["hash"] = _hash(out)
 	return out
 
@@ -385,6 +388,21 @@ static func _homeless(homes: Array, works: Array, residents: Array, households: 
 			r["work"] = ""
 	for hh: Dictionary in households:
 		hh["building"] = to.get(String(hh["building"]), hh["building"])
+
+
+## The homes of `rec` nobody lives in, by building id: for sale (ValleyHomesCountry). Some by the place's tier, the last of its
+## homes; none where too few would be left. From the record alone, so every reader has the same.
+## In a journey of the first country (`first`) none: he may know who lives there.
+static func vacant_homes(rec: Dictionary) -> Array[String]:
+	if bool(rec.get("first", false)):
+		return []
+	var c: Dictionary = _data(PEOPLE_REL).get("vacant", {})
+	var ids: Array[String] = []
+	for b: Dictionary in rec.get("buildings", []):
+		if String((b.get("laid", b) as Dictionary).get("role", "")) == "home":      # (by what it was laid as: a fire empties no other house)
+			ids.append(String(b["id"]))
+	var n := clampi(int((c.get("by_tier", {}) as Dictionary).get(String(rec.get("tier", "hamlet")), 0)), 0, maxi(0, ids.size() - int(c.get("min_left", 3))))
+	return ids.slice(ids.size() - n)
 
 
 ## A name from the culture's name rules (HamletPeople.generate). Some cultures write a rule as one plain template

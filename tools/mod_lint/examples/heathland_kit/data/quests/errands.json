@@ -16,6 +16,52 @@
     "hoard": "heath_gift",
     "spell": "peat_spark"
    }
+  },
+  {
+   "id": "word_of_the_fires",
+   "title": "Word of the heath fires",
+   "offer": "The heath burns under the turf this summer. Somebody should tell the smith to keep sand by his forge.",
+   "objective": "Speak to Mastersmith Orin Hartley, then come back to the notice board.",
+   "done_line": "The cutters nod. One warning is worth ten buckets.",
+   "days": 6,
+   "goal": {
+    "kind": "word",
+    "to": "orin_forge",
+    "say": "Fire under the turf, you say? Then I'll keep a barrel of sand by the door. Tell the cutters I am obliged."
+   },
+   "reward": {
+    "pay": 60
+   }
+  },
+  {
+   "id": "stones_on_the_moor",
+   "title": "The stones on the rise",
+   "offer": "The heathkin raised stones like ours once. Has anyone here looked at them of late?",
+   "objective": "Find the standing stones, then come back to the notice board.",
+   "done_line": "Still standing, then. The old cutters will sleep better.",
+   "days": 7,
+   "goal": {
+    "kind": "look",
+    "place": "standing_stones"
+   },
+   "reward": {
+    "pay": 40
+   }
+  },
+  {
+   "id": "boars_in_the_alders",
+   "title": "Boars in the alders",
+   "offer": "Boars root up the peat racks and lie up in the alders by the river. Clear them out and the heath will pay.",
+   "objective": "Clear the boar wallow in the alders, then come back to the notice board.",
+   "done_line": "No tracks round the racks this morning. The cutters count out the money gladly.",
+   "days": 8,
+   "goal": {
+    "kind": "clear",
+    "den": "alder_boar_wallow"
+   },
+   "reward": {
+    "pay": 240
+   }
   }
  ]
 }
