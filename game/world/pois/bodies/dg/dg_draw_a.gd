@@ -136,12 +136,13 @@ static func steps(c: PoiCanvas, from: Vector2, dir: Vector2, y: int, wide: float
 
 ## Makes a way walkable whatever the land does under it: over a band `wide` metres broad along `pts` the ground (land, and what was
 ## raised on it) is filled up, never cut, to the lowest ground that nowhere climbs steeper than one voxel in two. So a riser is
-## one voxel, and both ends run out into the ground that is there. Where it already climbs gently nothing is laid.
-static func ease(c: PoiCanvas, pts: PackedVector2Array, wide: float, role := "path", under := "rubble") -> void:
+## one voxel, and both ends run out into the ground that is there. Where it already climbs gently nothing is laid. Its sides go down
+## one in one over `skirt` metres: who comes from beside it is not held by a wall, and falls into no trench.
+static func ease(c: PoiCanvas, pts: PackedVector2Array, wide: float, role := "path", under := "rubble", skirt := 1.5) -> void:
 	var box := Rect2(pts[0], Vector2.ZERO)
 	for p in pts:
 		box = box.expand(p)
-	box = box.grow(wide * 0.5 + 0.25)
+	box = box.grow(wide * 0.5 + skirt + 0.25)
 	var i0 := maxi(c.vi(box.position.x), PoiCanvas.BORDER + 1)
 	var k0 := maxi(c.vk(box.position.y), PoiCanvas.BORDER + 1)
 	var w := mini(c.vi(box.end.x), c.sx - PoiCanvas.BORDER - 2) - i0 + 1
@@ -150,12 +151,16 @@ static func ease(c: PoiCanvas, pts: PackedVector2Array, wide: float, role := "pa
 		return
 	var hs := PackedInt32Array()                # quarters of a voxel, 0 off the way
 	hs.resize(w * d)
+	var side := PackedByteArray()
+	side.resize(w * d)
 	for q in range(1, d - 1):
 		for p2 in range(1, w - 1):
 			var i := i0 + p2
 			var k := k0 + q
-			if near_way(pts, Vector2(float(i - c.cx) + 0.5, float(k - c.cz) + 0.5) * PoiCanvas.S) <= wide * 0.5:
-				hs[p2 + q * w] = c.ground_at(i, k) * 4
+			var off := near_way(pts, Vector2(float(i - c.cx) + 0.5, float(k - c.cz) + 0.5) * PoiCanvas.S) - wide * 0.5
+			if off <= skirt:
+				hs[p2 + q * w] = c.ground_at(i, k) * 4 if off <= 0.0 else 1      # the sides know the way alone: a hill beside it is not heaped over it
+				side[p2 + q * w] = int(off > 0.0)
 	var on := true
 	var turns := 0
 	while on and turns < 24:                      # forth and back until nothing moves: a bend wants a second look
@@ -169,7 +174,11 @@ static func ease(c: PoiCanvas, pts: PackedVector2Array, wide: float, role := "pa
 					var h := hs[at]
 					if h == 0:
 						continue
-					var n := maxi(maxi(hs[at + s], hs[at + s * w]) - 2, maxi(hs[at + s * (w + 1)], hs[at + s * (w - 1)]) - 3)
+					var n := h
+					for r in 4:
+						var o: int = at + s * [1, w, w + 1, w - 1][r]
+						if side[at] >= side[o]:
+							n = maxi(n, hs[o] - (2 if r < 2 else 3) * (1 + side[at]))
 					if n > h:
 						hs[at] = n
 						on = true
@@ -182,8 +191,8 @@ static func ease(c: PoiCanvas, pts: PackedVector2Array, wide: float, role := "pa
 			if t <= g:
 				continue
 			if t - 2 >= g - 1:
-				c.fill_id(c.shade(under, i2 / 12, k2 / 12), i2, maxi(g - 1, 1), k2, i2, t - 2, k2)
-			c.fill_id(c.shade(role, i2 / 12, k2 / 12), i2, t - 1, k2, i2, t - 1, k2)
+				c.fill_id(c.shade(under, i2 / 24, k2 / 24), i2, maxi(g - 1, 1), k2, i2, t - 2, k2)
+			c.fill_id(c.shade(role, i2 / 24, k2 / 24), i2, t - 1, k2, i2, t - 1, k2)
 			c.stand[i2 + k2 * c.sx] = t
 
 
@@ -302,7 +311,8 @@ static func top_m(c: PoiCanvas, x: float, z: float) -> float:
 ## inside), a shade to a patch and not to a voxel: a bank costs its face and not its mass. `top` skins what is near flat, `side` what is steep, `under` lies beneath. `pads`:
 ## Vector4(x, z, r, up): level ground of radius r, `up` metres over the land at its middle. `fine.call(x, z) -> bool`: a way a man
 ## walks: single voxels on a quarter-metre grid, for a riser of two holds him (keep such a way under one in two).
-static func land(c: PoiCanvas, r: Rect2, rule: Callable, top := "ground", under := "soil", side := "", pads: Array[Vector4] = [], G := 4, lift := 2, fine := Callable()) -> void:
+## `gentle.call(x, z) -> bool`: level ground people live on: it takes the land's own slope in single voxels and is not cut in turves.
+static func land(c: PoiCanvas, r: Rect2, rule: Callable, top := "ground", under := "soil", side := "", pads: Array[Vector4] = [], G := 4, lift := 2, fine := Callable(), gentle := Callable()) -> void:
 	var i0 := clampi(c.vi(r.position.x), PoiCanvas.BORDER + 2, c.sx - PoiCanvas.BORDER - 8) & ~3
 	var i1 := clampi(c.vi(r.end.x), PoiCanvas.BORDER + 2, c.sx - PoiCanvas.BORDER - 8)
 	var k0 := clampi(c.vk(r.position.y), PoiCanvas.BORDER + 2, c.sz - PoiCanvas.BORDER - 8) & ~3
@@ -328,6 +338,8 @@ static func land(c: PoiCanvas, r: Rect2, rule: Callable, top := "ground", under 
 			gs[p + q * w] = g
 			var up := float(rule.call(x, z))
 			var t := g + (g & 1) + (int(roundf(up * PoiCanvas.INV / float(lift))) * lift if up > 0.0 else -(g & 1))
+			if gentle.is_valid() and bool(gentle.call(x, z)):
+				t = g + maxi(int(roundf(up * PoiCanvas.INV)), 0)
 			for n in pads.size():
 				var e := Vector2(x - pads[n].x, z - pads[n].y).length() - pads[n].z
 				if e < 0.9:

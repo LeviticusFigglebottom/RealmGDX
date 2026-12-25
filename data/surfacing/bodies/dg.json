@@ -59,7 +59,7 @@
    ]
   },
   "bandit_camp": {
-   "half": [14.0, 14.5], "height": 13.0, "lay": "level", "ground": "level", "passes": [],
+   "half": [14.0, 14.5], "height": 13.0, "lay": "level", "ground": "level", "passes": [], "fray": false,
    "spot": [0.0, 7.0], "seen": 380.0, "found": 60.0,
    "people": [
     {"hook": "person:leader", "look": {"role": "guard", "gear_kit": "outlaw", "sex": "m"}, "does": "idle_look", "hours": [7.0, 1.0]},

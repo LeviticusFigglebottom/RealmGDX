@@ -80,14 +80,15 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		return out if out > 0.06 else 0.0
 	# Round the level: houses where they stood, their doors to the middle, each on a floor of its own.
 	var n2 := 2 if live else c.rint(2, 3)
-	var a0 := -PI * 0.5 + c.rrange(-0.7, 0.7)
+	# The great house (the second) stands on the other side than the way up to the crest: its eaves would hang over that.
+	var a0 := -PI * 0.5 - side * absf(c.rrange(-0.7, 0.7)) - (0.625 if n2 == 2 else 0.0)
 	var homes: Array[Vector2] = []
 	var radii: Array[float] = []
 	var pads: Array[Vector4] = [Vector4(post.x, post.y, 1.6, FLOOR)]
 	for q2 in n2:
 		var a2 := a0 + (float(q2) - float(n2 - 1) * 0.5) * (1.05 if n2 == 4 else 1.25)
 		var r := c.rrange(1.9, 2.3) if q2 != 1 else 2.6
-		var p: Vector2 = ring_at.call(-3.0 - r, a2)
+		var p: Vector2 = ring_at.call(-3.0 - r if q2 != 1 else -2.7 - r, a2)              # (the great one well back: its eaves would hang over the middle)
 		# None where the way up to the crest runs.
 		if q2 != 1 and Geometry2D.get_closest_point_to_segment(p, way_a, way_b).distance_to(p) < r + 2.4:
 			r = 0.0
@@ -96,17 +97,19 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if r == 0.0:
 			continue
 		# Level with the highest ground under it: on a slope the hill would else lie in its door.
-		pads.append(Vector4(p.x, p.y, r + 0.7, maxf(FLOOR, float(D.high(c, p.x, p.y, r + 0.4) - c.ground_m(p.x, p.y)) * PoiCanvas.S + 0.125)))
+		pads.append(Vector4(p.x, p.y, r + 0.7, maxf(FLOOR, float(D.high(c, p.x, p.y, r + 1.2) - c.ground_m(p.x, p.y)) * PoiCanvas.S + 0.125)))
 	# Banks in half-metre steps, too high to run up; the gate and the way up to the crest inside in single voxels.
 	D.land(c, Rect2(-c.half.x, -c.half.y, c.half.x * 2.0, c.half.y * 2.0), rule, "ground", "soil", ["ground", "deadwood" if not live else "timber", "stone"][plan], pads, 4, 4, func(x: float, z: float) -> bool:
 		if z > gz0 - 4.0 and z < gz0 + 3.0 and absf(x - g2) < 1.7:
 			return true
 		var on_way := Geometry2D.get_closest_point_to_segment(Vector2(x, z), way_a, way_b)
-		return on_way.distance_to(Vector2(x, z)) < 0.9)
+		return on_way.distance_to(Vector2(x, z)) < 0.9, func(x: float, z: float) -> bool: return float(out_of.call(Vector2(x, z))) < -1.1)
 	# From the land before the gate to the middle and to the first door: the hill may fall as it likes.
 	var into := (post - homes[1]).normalized()
 	var sill := homes[1] + into * (radii[1] + 1.1)
-	D.ease(c, PackedVector2Array([Vector2(g2, 19.4), Vector2(g2, gz0 - 1.0), post, sill, homes[1] + into * (radii[1] - 0.6)]), 1.8, "path", "soil")
+	D.ease(c, PackedVector2Array([Vector2(g2, 19.4), post]), 3.0, "path", "soil", 3.0)
+	D.ease(c, PackedVector2Array([post, sill, homes[1] + into * (radii[1] - 0.6)]), 1.8, "path", "soil")
+	D.ease(c, PackedVector2Array([post, way_a, way_b]), 1.5, "ground", "soil")
 	_palisade(c, ring_at, 0.4 if plan == 2 else 0.0, (Vector2(g2, gz0) - mid).angle(), 1.9 / Vector2(g2, gz0).distance_to(mid), live, burnt, D.wear(spec))
 	# The outer crest keeps only stumps.
 	if plan != 1 and not live:
@@ -168,7 +171,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.hook(c, "act:view", vp.x, vp.y, 0.0, atan2(vp.x - mid.x, vp.y - mid.y))
 	D.hook(c, "act:read", sp.x + side * 0.9, sp.y + 0.8, 0.0, PI)
 	D.hook(c, "dig", dp.x, dp.y)
-	for w: Vector2 in [Vector2(g2, minf(gz0 + 4.6, 19.4)), Vector2(g2, gz0 + 1.6), Vector2(g2, gz0 - 2.6), post]:      # whoever comes over the bank beside the gate is led round to it
+	for w: Vector2 in [Vector2(g2, 18.2), Vector2(g2, gz0 + 1.6), Vector2(g2, gz0 - 2.6), post, way_a, vp, way_a, post]:      # whoever comes over the bank beside the gate is led round to it; up for the view, and down again
 		D.hook(c, "way", w.x, w.y)
 	D.hook(c, "inside", homes[1].x, homes[1].y)
 	D.hook(c, "way", door.x, door.y)
