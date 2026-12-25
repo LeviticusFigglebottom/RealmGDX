@@ -18,3 +18,5 @@ By the lead's order of 24 December, 17:40 ET. Rules: `game/world/townlife/town_s
 **No house, stall or lamp was moved.** Three spots: (-5.2, -5.7), (-3.3, 7.8), (9.2, 11.8), off the roads and at least a metre from the watch's rounds (TS07 asks).
 
 **Gates:** `game/tests/pr/test_town_sights.gd` (pure, six real histories, about a minute), `test_town_sights_walk.gd` (by keys from New Journey; `--preset=`, `--planted`). Pictures: `pr_square_look.gd` (`--bare=1`: without them).
+
+**Pictures:** `docs/cloud/pr/square/six_arrival_SOFTWARE_not_gpu.jpg`: all six from the spot where he arrives, first seed, noon. Software-rendered (llvmpipe), NOT GPU-verified; the garish flowers are the software renderer. For the PC to photograph: that same spot in all six, the fire in Dark Age at dusk (from (3, -13) toward it), the Empire's column from its foot.
