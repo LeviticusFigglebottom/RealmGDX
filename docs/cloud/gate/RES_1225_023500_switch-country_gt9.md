@@ -1,6 +1,6 @@
-# Result 1225_023500_switch-country_gt9 (part, 4 to come, by GT9)
+# Result 1225_023500_switch-country_gt9 (part, 3 to come, by GT9)
 - branch: claude/pc-country-on @ 5ab585d8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
+- **2 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 3
 
 **Taken by GT9, 02:23 UTC, on claude/pc-country-on 5ab585d8, REALM_REGION unset: test_quickload_lets_go, test_wild_road_party, test_wild_country_places, test_wild_country_nests, test_n_roles_e2e, test_home_land.** What is not named here is not mine.
 **For GT6, who named the same six a minute later: test_quickload_lets_go and test_wild_road_party have ended here, test_wild_country_places and test_wild_country_nests are running, test_n_roles_e2e and test_home_land come next.** Please keep test_shot_as_drawn, test_torch_at_brazier and test_sk_magic_wilds.
@@ -11,6 +11,7 @@
 |---|---|---|---|---|---|
 | test_quickload_lets_go | 5ab585d8 | pass | 390 | 4.5 | 0 |
 | test_wild_road_party | 5ab585d8 | **FAIL** rc=1 | 486 | 3.9 | 1 |
+| test_wild_country_nests | 5ab585d8 | pass | 390 | 4.4 | 0 |
 
 **test_wild_road_party** @ 5ab585d8 (rc=1, 486 s)
 ```
