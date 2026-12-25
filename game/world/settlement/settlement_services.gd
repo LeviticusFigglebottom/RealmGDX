@@ -26,6 +26,7 @@ const NEAR_M := 80.0                    # a stall or bed whose house stands furt
 const NEAR_MOVED_M := 25.0              # and all are asked again once he has gone this far
 var _card: InteractionCardPresenter = null
 var _card_ctx: Dictionary = {}
+const TALK_M := 4.0                # so near their stall its keeper is spoken to over it
 
 
 # ------------------------------------------------------------------ the hook
@@ -538,6 +539,8 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 	elif keeper != 0:               # cloud W: a talk moves his prices, as at the home market (ValleyHaggle)
 		choices.append(ValleyHaggle.row(sf, slot, keeper, _day(), String(pt["seller"]).get_slice(" ", 0)))
 	var seller := String(pt.get("seller", ""))
+	if _at_stall(pt) != "":              # cloud X: who stands at it all day can be spoken to, as at the home market (ValleyMatters)
+		choices.append({"id": "talk", "text": TownMatters.word("stall_talk", {"who": seller.get_slice(" ", 0)}), "enabled": true, "hint": TownMatters.word("stall_talk_hint")})
 	if seller != "" and ll != null:      # cloud X roles: a deed the town's own people see and its watch answers
 		choices.append({"id": "steal", "text": word("steal") % seller.get_slice(" ", 0), "enabled": true, "hint": word("steal_hint")})
 	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
@@ -553,6 +556,19 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		"notice": notice, "choices": choices, "show_hints": true}))
 	_sync_modal()
 	return res
+
+
+## The key of the seller (as _as_lived names them) when they stand by their stall now, "" when they are somewhere else.
+func _at_stall(pt: Dictionary) -> String:
+	var crowd := SettlementTalk.crowd_of(host)
+	var at: Vector3 = pt["pos"]
+	for tw: SettlementCrowd.Town in (crowd.towns if crowd != null else []):
+		if String(tw.rec["id"]) != String(pt["settlement"]):
+			continue
+		for a: SettlementCrowd.Agent in tw.agents:
+			if a.name == String(pt.get("seller", "")) and a.drawn and a.phase != SettlementCrowd.PH_INDOORS and a.pos2.distance_to(Vector2(at.x, at.z)) <= TALK_M:
+				return a.key
+	return ""
 
 
 ## The seller at a stall as a number of his own, the same every day (0: nobody by name stands there).
@@ -647,6 +663,12 @@ func _on_choice(id: String) -> void:
 		close_card()
 		ValleyLawLife.of(host).towns_of(host).steal_from_stall(pt)
 		return
+	if id == "talk":
+		var who := _at_stall(pt)
+		close_card()
+		if who != "":
+			SettlementTalk.of(host).talk_to_key(who)
+		return
 	if id == "haggle":
 		open_haggle_card(pt)
 		return
@@ -670,6 +692,8 @@ func _on_choice(id: String) -> void:
 	_foley(&"coin_clink" if bool(r["ok"]) else &"button_click")
 	var line := ""
 	if bool(r["ok"]):
+		TownMemory.note(s, slot, int((pt["rec"] as Dictionary).get("settlement_id", 0)), String(pt.get("seller", "")), "bought" if op == "buy" else "sold",
+			TownMemory.thing(ValleySurfaces.display_name(StringName(good)).to_lower()))
 		line = word("bought" if op == "buy" else "sold") % [ValleySurfaces.display_name(StringName(good)), absi(int(r["paid"]))]
 	else:
 		line = word("no_trade_why") % String(r["error"]) if String(r["error"]) != "" else word("no_trade")
@@ -688,6 +712,7 @@ func rest_here(pt: Dictionary) -> Dictionary:
 	var r := rest(sf, slot, pt["rec"], pt["service"], _chronicle())
 	_reconcile(slot)
 	if bool(r["ok"]):
+		TownMemory.note(s, slot, int((pt["rec"] as Dictionary).get("settlement_id", 0)), String(pt.get("seller", "")), "slept")
 		ValleyOrientation.after_rest(host, int(r["rest_count_before"]), _woken.bind(pt, int(r["paid"])))
 	else:
 		_toast(word("no_bed") % [place_name(pt["rec"]), int(r["rate"])])
