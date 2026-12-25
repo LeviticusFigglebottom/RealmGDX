@@ -6,7 +6,7 @@ extends SceneTree
 ## kind is most often found in, the kind's builder cultures):
 ##   docs/slice/site-dungeons/entrances/<entrance_id>_<n>.png
 ## godot --headless --path game --script res://world/dungeons/tools/site_entrance_frames.gd -- [--id x] [--out dir]
-##   [--seed n --tier t --family f --culture c --n k] (one picture)
+##   [--seed n --tier t --family f --culture c --n k] (one picture) [--look 2] (as later journeys have it)
 
 const IW := 480
 const IH := 320
@@ -60,6 +60,7 @@ func _run() -> void:
 	var only := ""
 	_out = ProjectSettings.globalize_path("res://").path_join("../docs/slice/site-dungeons/entrances")
 	var one := {}
+	var look_n := 1
 	for i in args.size():
 		var nxt := args[i + 1] if i + 1 < args.size() else ""
 		match args[i]:
@@ -70,6 +71,7 @@ func _run() -> void:
 			"--family": one["family"] = nxt
 			"--culture": one["culture"] = nxt
 			"--n": one["n"] = int(nxt)
+			"--look": look_n = int(nxt)
 	DirAccess.make_dir_recursive_absolute(_out)
 	var ED := SiteDungeonEntrance.data()
 	var ids: Array = (ED.get("entrances", {}) as Dictionary).keys()
@@ -84,7 +86,7 @@ func _run() -> void:
 			var v: Dictionary = vs[n]
 			var t0 := Time.get_ticks_msec()
 			var b := SiteDungeonEntrance.build({entrance_piece = eid, seed = v.seed, tier = v.tier, family = v.family,
-				era_layers = [{era = "builder", culture = v.culture}]})
+				era_layers = [{era = "builder", culture = v.culture}], look = look_n})
 			var cam := camera(b)
 			var img := render(b, cam)
 			var k := int(one.get("n", n + 1)) if one.has("seed") else n + 1

@@ -9,7 +9,7 @@ extends RefCounted
 ## a step above the ground row) outside the way's keep-clear band, so it never blocks the way in.
 ## Called by SiteDungeonEntrance.build with its builder `b` (SiteDungeonEntrance._B); pure, worker-safe, SiteRng only.
 
-const STYLES := ["mausoleum", "roost", "nest_burrow", "hive", "gaol", "sea_cave", "gate_piers", "ice_arch", "root_door",
+const STYLES := ["mausoleum", "roost", "nest_burrow", "root_den", "hive", "gaol", "sea_cave", "gate_piers", "ice_arch", "root_door",
 	"shrine", "sap_trench", "library_porch"]
 
 
@@ -20,6 +20,7 @@ static func build(b: Object, style: String) -> bool:
 		"mausoleum": _mausoleum(b)
 		"roost": _roost(b)
 		"nest_burrow": _nest_burrow(b)
+		"root_den": _root_den(b)
 		"hive": _hive(b)
 		"gaol": _gaol(b)
 		"sea_cave": _sea_cave(b)
@@ -140,6 +141,62 @@ static func _nest_burrow(b: Object) -> void:
 	b.bones(int(18 * float(b.s)), 6, int(int(b.Dz) * 0.5), int(b.W) - 7, int(b.Dz) - 6)
 	var fur := _g(b, "fur", "dirt")
 	for sp: Array in _spots(b, 2, int(b.Dz) - 10, 12, 8):
+		_box(b, int(sp[0]) - 2, int(sp[1]), int(sp[2]) - 1, int(sp[0]) + 2, int(sp[1]), int(sp[2]) + 1, fur)
+
+
+## A pack's den: the hole is dug out under an old tree on its bank, whose roots come down on both sides of it like fingers and run
+## out over the scratched earth; bones and tufts of fur lie where they were dropped. No stake and no rag: nobody here has hands.
+static func _root_den(b: Object) -> void:
+	b.burrow(true)
+	var V: VoxelVolume = b.vol
+	var R: SiteRng = b.R
+	var root := _g(b, "roots", "trunk")
+	var ids: PackedInt32Array = b.ids(root)
+	var cx := int(b.cx)
+	var hw := int(b.hw)
+	var z_bank := int(b.Dz) - 60
+	var lean := 1 if R.chance(0.5) else -1
+	var z_t := z_bank - 16
+	var x_t := cx + lean * 5
+	var y_t := V.get_column_top(x_t, z_t)
+	var foot := Vector3(x_t, y_t + 3, z_t)
+	var salt := int(b.salt) % 97
+	# the trunk: short, thick, twisted, leaning back from the hole
+	var knee := foot + Vector3(-lean * 3, 18, -4)
+	var fork := knee + Vector3(lean * 6, 16, -5)
+	V.fill_taper(foot + Vector3(0, -8, 0), knee, 11.0, 7.5, ids, salt)
+	V.fill_taper(knee, fork, 7.5, 5.5, ids, salt)
+	var top_y := int(b.H) - 4
+	var leafy := String((b.fam as Dictionary).get("tree", "")) in ["oak", "pine"]
+	for k in 5:
+		var a := TAU * k / 5.0 + R.f() * 0.7
+		var e := fork + Vector3(cos(a) * R.i(14, 22), R.i(8, 16), sin(a) * R.i(10, 16))
+		e.y = minf(e.y, top_y - 12)
+		V.fill_taper(fork, e, 3.6, 1.6, ids, salt)
+		var tw := e + Vector3(cos(a + 0.7) * 8.0, 6, sin(a + 0.7) * 8.0)
+		V.fill_taper(e, tw, 1.5, 0.6, ids, salt)
+		if leafy:
+			b.blob(e + Vector3(0, 3, 0), Vector3(R.i(9, 13), R.i(6, 9), R.i(9, 12)), &"leaf", 0.45, true)
+	# the roots: out of the trunk's foot, over the lip on both sides of the hole and along the ground
+	for side: int in [-1, 1]:
+		for k in 3:
+			var out := hw + 11 + k * 11
+			var z_lip := z_bank + 10 - k * 7
+			var a := Vector3(cx + side * (out - 4), 0, z_lip)
+			a.y = maxf(V.get_column_top(int(a.x), int(a.z)) + 1, int(b.G) + (int(b.wh) + 4 if k == 0 else 6))
+			var c := Vector3(cx + side * (out + 2), 0, z_lip + 14)
+			c.y = V.get_column_top(int(c.x), int(c.z)) + 2
+			var d := Vector3(cx + side * (out + R.i(5, 11)), 0, z_lip + 14 + R.i(12, 20))
+			d.x = clampf(d.x, 5, int(b.W) - 6)
+			d.z = minf(d.z, int(b.Dz) - 6)
+			d.y = V.get_column_top(int(d.x), int(d.z)) - 1
+			var r := 4.6 - k * 0.8
+			V.fill_taper(foot, a, r + 1.6, r, ids, salt)
+			V.fill_taper(a, c, r, r * 0.75, ids, salt)
+			V.fill_taper(c, d, r * 0.75, 1.0, ids, salt)
+	b.bones(int(14 * float(b.s)), 8, z_bank + 22, int(b.W) - 9, int(b.Dz) - 8)
+	var fur := _g(b, "fur", "dirt")
+	for sp: Array in _spots(b, 3, int(b.Dz) - 12, 12, 8):
 		_box(b, int(sp[0]) - 2, int(sp[1]), int(sp[2]) - 1, int(sp[0]) + 2, int(sp[1]), int(sp[2]) + 1, fur)
 
 

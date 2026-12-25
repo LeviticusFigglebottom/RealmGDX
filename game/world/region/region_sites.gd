@@ -425,9 +425,9 @@ static func roster_of(design: RegionDesign) -> Dictionary:
 ## axes), forecourt_m, seed}. ONE function chooses it: the entrance piece of what lies below (`head`, SiteMouths.heads:
 ## a mine's adit, a temple's steps; its row also says where the mouth is and what ground is cut under its stair). Where the
 ## theme has no such pieces, Belorgard's barrow arch (the settlement rules' `entrances` give its size), one prefab for all.
-static func entrance_piece(spec: Dictionary, head := {}) -> Dictionary:
+static func entrance_piece(spec: Dictionary, head := {}, look := 1) -> Dictionary:
 	if not head.is_empty():
-		var own := SiteMouths.piece(spec, head)
+		var own := SiteMouths.piece(spec, head, look)
 		if not own.is_empty():
 			return own
 	var er: Dictionary = SettlementPlanner.rules().get("entrances", {})
@@ -453,7 +453,7 @@ static func plan_mouths(design: RegionDesign) -> Array:
 		var ps: Dictionary = by_id.get(String(spec.id), {})
 		if ps.is_empty():
 			continue
-		var piece := entrance_piece(spec, heads.get(String(spec.id), {}))
+		var piece := entrance_piece(spec, heads.get(String(spec.id), {}), 2 if design.country_rev >= MOUTHS_LIE else 1)
 		var site_c: Vector2 = (ps["pos"] as Vector2).snapped(Vector2(0.5, 0.5))
 		var best := _mouth_spot(design, site_c, piece)
 		if best.is_empty():
@@ -522,6 +522,8 @@ static func _road_point(roads: Array, p: Vector2) -> Array:
 	return out
 
 
+const MOUTHS_LIE := 3                  # the country's number from which a mouth's ground runs out into the land and its piece has its later look (3: worldgen's GROUNDED)
+
 ## A mouth's piece standing at `c`, its way in to the nearest road: {pos, rot, mouth, y, half, relief, pads, walk, cost}; {} when it
 ## would stand in a road, in water (`dry`) or by a bridge, or its pads may not lie there.
 static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads: Array, dry: bool) -> Dictionary:
@@ -561,6 +563,10 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 	y = snappedf(y, 0.25)
 	var apron := maxf(3.0, (hi - lo) * 0.75)
 	var pads := PackedFloat64Array()
+	# From MOUTHS_LIE on the walk is graded like a street and the forecourt is trodden ground: neither ends in a block.
+	var lie := design.country_rev >= MOUTHS_LIE
+	var trod := float(F.Mat.DIRT) + (RegionPageField.SOFT if lie else 0.0)
+	var way := float(F.Mat.DIRT) + (RegionPageField.WAY if lie else 0.0)
 	if not near.is_empty():
 		cost += absf(float(near[1]) - MOUTH_WALK_M) * 0.8 + maxf(absf(y - bed) - gap * TRACK_GRADE, 0.0) * 8.0
 		var steps := int(ceil(gap))
@@ -568,9 +574,9 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 			var t := float(k) / float(steps)
 			var q := mouth + ((near[0] as Vector2) - mouth).normalized() * (gap * t)
 			walk.append(q)
-			pads.append_array(PackedFloat64Array([q.x, q.y, TRACK_R, snappedf(lerpf(y, bed, t), 0.25), float(F.Mat.DIRT), 0.0, 0.0, TRACK_APRON]))
+			pads.append_array(PackedFloat64Array([q.x, q.y, TRACK_R, lerpf(y, bed, t) if lie else snappedf(lerpf(y, bed, t), 0.25), way, 0.0, 0.0, TRACK_APRON]))
 	pads.append_array(PackedFloat64Array([c.x, c.y, 0.0, y, -1.0, half.x, half.y, apron,
-		mouth.x, mouth.y, fm * 0.6, y, float(F.Mat.DIRT), 0.0, 0.0, maxf(2.0, apron * 0.75)]))
+		mouth.x, mouth.y, fm * 0.6, y, trod, 0.0, 0.0, maxf(2.0, apron * 0.75)]))
 	if (piece.get("dug", Rect2()) as Rect2).has_area():       # under its stair the land is cut away: the piece brings its own earth
 		var dg: Rect2 = piece["dug"]
 		var dm := c + SitePlan.turn(rot, dg.get_center())

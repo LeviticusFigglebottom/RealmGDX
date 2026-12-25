@@ -22,21 +22,29 @@ func _run() -> void:
 		for band: String in SiteMouths.BANDS:
 			for tier in range(int(SiteMouths.BANDS[band][0]), int(SiteMouths.BANDS[band][1]) + 1):
 				for k in SiteMouths.KS:
-					jobs.append([eid, band, tier, k])
+					jobs.append([eid, band, tier, k, 1])
+					if ((SiteDungeonEntrance.data().entrances as Dictionary)[eid] as Dictionary).has("later"):
+						jobs.append([eid, band, tier, k, 2])
 	var rows: Array = []
 	rows.resize(jobs.size())
 	var t0 := Time.get_ticks_msec()
 	var task := WorkerThreadPool.add_group_task(func(i: int) -> void:
 		var j: Array = jobs[i]
 		rows[i] = SiteMouths.measure(SiteMouths.grow({entrance_piece = j[0], seed = SiteMouths.seed_of(j[0], j[1], j[2], j[3]), tier = j[2],
-			family = "temperate", culture = "", size = j[1]})), jobs.size())
+			family = "temperate", culture = "", size = j[1], look = j[4]})), jobs.size())
 	WorkerThreadPool.wait_for_group_task_completion(task)
 	var path := DataRoot.dir().path_join("themes/%s" % ThemeData.active_id()).path_join(SiteMouths.TABLE)
 	var pieces := {}
 	if only != "":
 		pieces = SiteMouths.table().duplicate(true)
 	for i in jobs.size():
-		pieces[SiteMouths.row_key(jobs[i][0], jobs[i][1], jobs[i][2], jobs[i][3])] = rows[i]
+		var key := SiteMouths.row_key(jobs[i][0], jobs[i][1], jobs[i][2], jobs[i][3])
+		if int(jobs[i][4]) == 1:
+			pieces[key] = rows[i]
+		elif JSON.stringify(rows[i], "", true) != JSON.stringify(pieces[key], "", true):      # its own row only where the later look takes other ground
+			pieces[key + SiteMouths.LATER] = rows[i]
+		else:
+			pieces.erase(key + SiteMouths.LATER)
 	var keys := pieces.keys()
 	keys.sort()
 	var L: Array[String] = []

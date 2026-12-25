@@ -16,6 +16,7 @@ extends RefCounted
 ## Pure and worker-safe.
 
 const TABLE := "dungeons/mouth_pieces.json"
+const LATER := "|2"                   # a piece of look 2 (a recipe's "later"): in its key, and in the table where its measures differ
 const VERSION := 6                     # part of the prefab's key: raise it when a piece's look changes
 const S := 1.0 / 16.0
 const KS := 3                          # so many of a kind, band and tier, in size, plan and wear
@@ -74,7 +75,7 @@ static func row_key(eid: String, band: String, tier: int, k: int) -> String:
 ## The piece of a site: {type, seed, half: Vector2 (m, its axes), forecourt_m, mouth_m (from its middle to the mouth, along the
 ## way out), door: Vector3 (the foot of the way in, piece space), dug: Rect2 (the cut, piece space), depth_m, spec}; {} when
 ## the table has none (another theme's): the caller stands the arch there.
-static func piece(spec: Dictionary, head: Dictionary) -> Dictionary:
+static func piece(spec: Dictionary, head: Dictionary, look := 1) -> Dictionary:
 	var eid := String(head.get("entrance", ""))
 	var tier := clampi(int(head.get("tier", 1)), 1, 6)
 	var band := String(head.get("size", ""))
@@ -83,7 +84,7 @@ static func piece(spec: Dictionary, head: Dictionary) -> Dictionary:
 		band = "hold"
 	tier = clampi(tier, int(span[0]), int(span[1]))
 	var k := int((RealmRng.splitmix64(int(spec.get("seed", 0)) ^ 0x6D07) & 0x7fffffff) % KS)
-	var row: Dictionary = table().get(row_key(eid, band, tier, k), {})
+	var row: Dictionary = table().get(row_key(eid, band, tier, k) + (LATER if look >= 2 else ""), table().get(row_key(eid, band, tier, k), {}))
 	if row.is_empty():
 		return {}
 	var fam := String(head.get("family", ""))
@@ -91,18 +92,18 @@ static func piece(spec: Dictionary, head: Dictionary) -> Dictionary:
 	var h: Array = row.half
 	var d: Array = row.door
 	var g: Array = row.dug
-	return {"kind": "mouth", "type": "%s/%s/%d/%s/%s/v%d" % [eid, band, tier, fam, cul, VERSION], "seed": seed_of(eid, band, tier, k),
+	return {"kind": "mouth", "type": "%s/%s/%d/%s/%s/v%d%s" % [eid, band, tier, fam, cul, VERSION, LATER if look >= 2 else ""], "seed": seed_of(eid, band, tier, k),
 		"half": Vector2(float(h[0]), float(h[1])) * S, "forecourt_m": 3.0, "mouth_m": float(row.mouth) * S,
 		"door": Vector3(float(d[0]), float(d[1]), float(d[2])) * S,
 		"dug": Rect2(float(g[0]) * S, float(g[1]) * S, float(int(g[2]) - int(g[0])) * S, float(int(g[3]) - int(g[1])) * S) if not g.is_empty() else Rect2(),
 		"depth_m": float(row.depth) * S,
-		"spec": {"entrance_piece": eid, "seed": seed_of(eid, band, tier, k), "tier": tier, "family": fam, "size": band, "culture": cul}}
+		"spec": {"entrance_piece": eid, "seed": seed_of(eid, band, tier, k), "tier": tier, "family": fam, "size": band, "culture": cul}.merged({"look": look} if look >= 2 else {})}
 
 
 ## SiteDungeonEntrance.build of a part's `spec`.
 static func grow(spec: Dictionary) -> Dictionary:
 	var p := {entrance_piece = String(spec.entrance_piece), seed = int(spec.seed), tier = int(spec.tier), family = String(spec.family),
-		size = String(spec.size), era_layers = []}
+		size = String(spec.size), era_layers = [], look = int(spec.get("look", 1))}
 	if String(spec.culture) != "":
 		p.era_layers = [{era = "builder", culture = String(spec.culture)}]
 	return SiteDungeonEntrance.build(p)
@@ -201,8 +202,11 @@ static func strip(b: Dictionary, sills := true) -> Rect2i:
 	var dug: Rect2i = m.dug
 	var round_cut := dug.grow(COVER) if dug.size.x > 0 else Rect2i()
 	var hides := dug.grow(HIDE)
+	var leaves: Array = b.get("leaves", [])
 	for z in Dz:
 		for x in W:
+			if int(m.kind[z * W + x]) == 1 and not leaves.is_empty() and _under_leaves(vol, x, z, G, int(m.top[z * W + x]), leaves):
+				m.kind[z * W + x] = 0               # only a tree's crown is over it: the land's own grass lies there, not a patch of the piece's
 			if round_cut.has_point(Vector2i(x, z)):
 				# no rug with a cut edge: past what hides the land's cut the piece's own ground frays out into the land's
 				if int(m.kind[z * W + x]) != 0:
@@ -281,6 +285,15 @@ static func lay_sills(b: Dictionary, dug: Rect2i) -> void:
 					var z := z_hi + out * d
 					if z >= 0 and z < Dz and floor_at(b, dug, x, z, lo) <= lo + 1:
 						vol.fill_column(x, z, maxi(lo - FOOT, 0), lo + (hi - lo) / 2 - 1, g)
+
+
+## Whether what is over the ground at (x, z) begins with a tree's leaves, a man's height up or more.
+static func _under_leaves(vol: VoxelVolume, x: int, z: int, G: int, top: int, leaves: Array) -> bool:
+	for y in range(G, top + 1):
+		var id := vol.get_voxel(x, y, z)
+		if id != 0:
+			return y > G + 16 and leaves.has(id)
+	return false
 
 
 # ------------------------------------------------------------------ the prefab (RegionSites.prefab)

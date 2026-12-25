@@ -67,6 +67,19 @@ static func builder_culture(plan: Dictionary) -> String:
 	return ""
 
 
+## A recipe as journeys of a later country have it: what its "later" says laid over it, materials and groups one by one. A mouth
+## of a journey begun before keeps the look it had (`look` 1, SiteMouths.piece).
+static func _later(rec: Dictionary) -> Dictionary:
+	var out := rec.duplicate(true)
+	var l: Dictionary = rec["later"]
+	for k: String in l:
+		if l[k] is Dictionary and out.get(k) is Dictionary:
+			(out[k] as Dictionary).merge(l[k], true)
+		else:
+			out[k] = l[k]
+	return out
+
+
 ## Builds the entrance piece of `plan`. Returns {} (and pushes an error) when the entrance id has no recipe.
 static func build(plan: Dictionary, p_data: Dictionary = {}) -> Dictionary:
 	var D := p_data if not p_data.is_empty() else data()
@@ -76,7 +89,11 @@ static func build(plan: Dictionary, p_data: Dictionary = {}) -> Dictionary:
 		push_error("SiteDungeonEntrance: no recipe for entrance '%s'" % eid)
 		return {}
 	var t0 := Time.get_ticks_usec()
+	var look := int(plan.get("look", 1))
+	if look >= 2 and rec.has("later"):
+		rec = _later(rec)
 	var b := _B.new(plan, rec, D, eid)
+	b.look = look
 	match String(rec.style):
 		"mound": b.mound()
 		"crypt_house": b.crypt_house()
@@ -95,6 +112,7 @@ static func build(plan: Dictionary, p_data: Dictionary = {}) -> Dictionary:
 	SiteEntranceKinds.marks(b, SiteSize.entrance_marks(plan, D))      # cloud DB: the size band read from outside
 	var out := b.result()
 	out["lost"] = b.lost
+	out["leaves"] = Array(b.ids(&"leaf")) + Array(b.ids(&"pine")) if look >= 2 else []
 	out["build_ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 	return out
 
@@ -104,6 +122,7 @@ class _B:
 	var rec: Dictionary
 	var D: Dictionary
 	var eid := ""
+	var look := 1                   # 2: as journeys from the country's number 3 on have it (_later)
 	var R: SiteRng
 	var seed := 0
 	var salt := 0
@@ -477,6 +496,12 @@ class _B:
 	func tree(x: int, z: int, kind: String, h := 0) -> void:
 		if kind == "" or in_keep(x, z, 10):
 			return
+		if look >= 2:
+			var in_box := _whole_tree(x, z, kind)
+			if in_box.x < 0:
+				return                                   # no room for a whole tree here
+			x = in_box.x
+			z = in_box.y
 		var y := vol.get_column_top(x, z) + 1
 		var th := h if h > 0 else R.i(56, 90)
 		if y + th + 20 >= H:
@@ -509,6 +534,16 @@ class _B:
 					vol.fill_taper(a, e, 1.8 - 0.2 * k, 0.6, ids(g), salt % 97)
 					var e2 := e + Vector3(cos(ang + 0.9) * ln * 0.4, ln * 0.35, sin(ang + 0.9) * ln * 0.4)
 					vol.fill_taper(e.lerp(a, 0.3), e2, 0.9, 0.5, ids(g), salt % 97)
+
+	## Where a tree meant for (x, z) stands so that its crown stays within the piece (cut off flat at the edge it was no tree);
+	## (-1, 0) where the ground there is not the same.
+	func _whole_tree(x: int, z: int, kind: String) -> Vector2i:
+		var wide := 30 if kind == "oak" else 17
+		var ix := clampi(x, mini(wide, W / 2), maxi(W - 1 - wide, W / 2))
+		var iz := clampi(z, mini(wide, Dz / 2), maxi(Dz - 1 - wide, Dz / 2))
+		if (ix != x or iz != z) and (in_keep(ix, iz, 10) or vol.get_column_top(ix, iz) > maxi(vol.get_column_top(x, z), G - 1) + 6):
+			return Vector2i(-1, 0)
+		return Vector2i(ix, iz)
 
 	func trees(x0: int, z0: int, x1: int, z1: int) -> void:
 		var tr: Array = fam.get("trees", [0, 1])
@@ -789,6 +824,8 @@ class _B:
 		var rock := m("rock")
 		var rock2 := m("rock2")
 		var zc := Dz - 56 - b
+		if rec.has("bank"):
+			_bank_behind(zc + b / 4, hm * float(rec["bank"]))
 		blob(Vector3(cx + R.i(-6, 6), G + hm * 0.3, zc), Vector3(a, hm * 0.8, b), rock, 0.35)
 		for k in R.i(4, 6):
 			var c := Vector3(cx + R.i(-a * 7 / 10, a * 7 / 10), G + R.i(0, hm * 6 / 10), zc + R.i(-b * 6 / 10, b / 2))
@@ -845,6 +882,22 @@ class _B:
 		var tk := String(fam.get("tree", ""))
 		if tk != "":
 			tree(cx + R.i(-a / 2, a / 2), zc - R.i(0, b / 2), tk, R.i(50, 70))
+
+	## The slope a rock looks out of: earth and turf rising from the piece's edges to `high` round (cx, behind `front`), so that the
+	## rock belongs to a hill and is no boulder on a lawn.
+	func _bank_behind(front: int, high: float) -> void:
+		var soil := StringName(String(fam.get("soil", "dirt")))
+		var top := gnd()
+		var mid := front * 0.42
+		for z in front + 26:
+			for x in W:
+				var u := (x - cx) / (W * 0.5)
+				var v := (z - mid) / (mid if z < mid else front + 26 - mid)
+				var t := clampf(1.0 - u * u - v * v, 0.0, 1.0)
+				if t <= 0.0:
+					continue
+				var h := int(high * t * (1.6 - 0.6 * t) * (0.82 + 0.36 * nz(x, z, 22.0, 6)))
+				hcol(x, z, fall(x, z, h, 26.0), soil, top)
 
 	## A timbered adit cut into a hillside, an open cutting, a spoil heap, a rail and a tipped cart.
 	func adit() -> void:
@@ -1496,9 +1549,10 @@ class _B:
 		scatter(int(40 * s), 4, 4, W - 5, Dz - 5)
 
 	## A ragged hole in a bank, spill heaps, a crooked stake fence with skulls, bones and junk, roots over the lip.
-	func burrow() -> void:
+	## `bare`: only the hole itself, for a style that says otherwise who lives there.
+	func burrow(bare := false) -> void:
 		var hb := rr("h", [40, 52])
-		begin(rr("w", [110, 130]), desc + 10 + hb + 70, rr("d", [120, 140]), desc + 10)
+		begin(rr("w", [110, 130]), desc + 10 + hb + (110 if bare else 70), rr("d", [120, 140]), desc + 10)
 		slab()
 		var bank := m("bank")
 		var top := gnd()
@@ -1546,6 +1600,16 @@ class _B:
 		# spill heaps
 		for side: int in [-1, 1]:
 			vol.fill_cone(Vector3(cx + side * (hw + 28), G - 2, z_m + 10), 9.0 * s, 20.0, 3.0, ids(StringName(String(fam.get("soil", "dirt")))), 0.35, salt % 53)
+		if not bare:
+			_camp_before(z_m)
+		bones(int(20 * s), 6, z_m - 4, W - 7, Dz - 6)
+		cover_tops(0, 0, W - 1, Dz - 1, StringName(String(fam.get("cover", "moss"))), 0.1, G + 6)
+		path_strip(z_m - 2, floor)
+		scatter(int(60 * s), 4, 4, W - 5, Dz - 5)
+		trees(4, 4, W - 5, z_bank - 30)
+
+	## What goblins set up before their hole (z_m: the row of its mouth): stakes with skulls, junk, a rag on a pole.
+	func _camp_before(z_m: int) -> void:
 		# the stake fence with skulls
 		var stake := m("stake")
 		for k in 16:
@@ -1597,11 +1661,6 @@ class _B:
 				vol.set_voxel(x, y, pole_z, pal.pick(&"rag" if pal.groups.has(&"rag") else &"trous", x, y, 0))
 		for y in range(py + 27, py + 33):
 			vol.set_voxel(pole_x + 5 + (y - py - 27) / 2, y, pole_z, pal.groups[&"paint"][0])
-		bones(int(20 * s), 6, z_m - 4, W - 7, Dz - 6)
-		cover_tops(0, 0, W - 1, Dz - 1, StringName(String(fam.get("cover", "moss"))), 0.1, G + 6)
-		path_strip(z_m - 2, floor)
-		scatter(int(60 * s), 4, 4, W - 5, Dz - 5)
-		trees(4, 4, W - 5, z_bank - 30)
 
 	## A wide well-head: broken parapet, a winch, a stone causeway stepping down the flooded shaft to a dark door.
 	func well_head() -> void:
@@ -1796,6 +1855,8 @@ class _B:
 				var ee := e + (nz(x, z, 10.0) - 0.5) * 0.25
 				if ee >= 1.0:
 					continue
+				if look >= 2 and absi(x - cx) >= hw + 6 and z > Dz - 5 - int(nz(x, 7, 13.0) * 22.0):
+					continue                           # its rim wanders: cut off at the piece's edge it was ruler straight
 				var k := clampi((z - z_rf) / tl, 0, n)
 				var dq := desc - RISE * k
 				var d := dq if absi(x - cx) < hw + 6 else int(dq * clampf((1.0 - ee) * 2.2, 0.0, 1.0))

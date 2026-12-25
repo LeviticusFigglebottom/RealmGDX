@@ -418,8 +418,8 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, _my_pads: Array) -> Array:
 		if pd.is_empty():
 			return native.call(&"cells", ci0, cj0, nw, nh)
 		if native_pads and kernel_pads_ok():
-			return _ways(native.call(&"cells_padded", ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd)
-	return _ways(_cells_gd(ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd)
+			return _softs(_ways(native.call(&"cells_padded", ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd)
+	return _softs(_ways(_cells_gd(ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd)
 
 
 ## A pad laid as a way (a town's street: its material number and a half, WAY) is graded like a road: its cells carry the road
@@ -430,6 +430,52 @@ const WAY := 0.5
 
 static func is_way(pads: PackedFloat64Array, p: int) -> bool:
 	return pads[p + 4] >= 0.0 and pads[p + 4] - floorf(pads[p + 4]) > 0.25
+
+
+## A pad laid soft (its material number and a fifth, SOFT) is trodden ground, no floor: its cells lie on the bend like the land
+## round them, so its edge runs out into the land instead of standing as a quarter-metre block. A level pad stays level.
+const SOFT := 0.2
+
+
+static func is_soft(pads: PackedFloat64Array, p: int) -> bool:
+	var part := pads[p + 4] - floorf(pads[p + 4])
+	return pads[p + 4] >= 0.0 and part > 0.1 and part <= 0.25
+
+
+## The cells whose uppermost pad is a soft one get the flag of natural ground, by the material they show.
+func _softs(c: Array, ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array) -> Array:
+	var any := false
+	for p in range(0, pd.size(), PAD_N):
+		any = any or is_soft(pd, p)
+	if not any:
+		return c
+	var mm: PackedByteArray = c[1]
+	var rr: PackedByteArray = c[2]
+	var soft := PackedByteArray()
+	soft.resize(nw * nh)
+	for p in range(0, pd.size(), PAD_N):
+		var on := 1 if is_soft(pd, p) else 0
+		var hx := pd[p + 5]
+		var ex := hx if hx > 0.0 else pd[p + 2]
+		var ez := pd[p + 6] if hx > 0.0 else pd[p + 2]
+		var i0 := maxi(int(floor((pd[p] - ex - x0) * INV_CELL)) - 1 - ci0, 0)
+		var i1 := mini(int(ceil((pd[p] + ex - x0) * INV_CELL)) + 1 - ci0, nw - 1)
+		var j0 := maxi(int(floor((pd[p + 1] - ez - z0) * INV_CELL)) - 1 - cj0, 0)
+		var j1 := mini(int(ceil((pd[p + 1] + ez - z0) * INV_CELL)) + 1 - cj0, nh - 1)
+		for j in range(j0, j1 + 1):
+			var dz := (floorf(((float(cj0 + j) + 0.5) * CELL + z0) * 2.0) + 0.5) * 0.5 - pd[p + 1]
+			for i in range(i0, i1 + 1):
+				var dx := (floorf(((float(ci0 + i) + 0.5) * CELL + x0) * 2.0) + 0.5) * 0.5 - pd[p]
+				var lies := absf(dx) <= hx and absf(dz) <= ez if hx > 0.0 else dx * dx + dz * dz <= ex * ex
+				if lies:
+					soft[j * nw + i] = on
+	var at := soft.find(1)
+	while at >= 0:
+		if rr[at] == LIES_STEPPED:
+			rr[at] = LIES_BENT_ROCK if (mm[at] >> 2) == int(Mat.ROCK) else LIES_BENT      # trodden dirt too, which bend_flag leaves standing
+		at = soft.find(1, at + 1)
+	c[2] = rr
+	return c
 
 
 ## How much a way pad's height counts at `d` metres from its middle: all of it there, none at its edge.

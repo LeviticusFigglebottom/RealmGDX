@@ -29,7 +29,8 @@ static var _now := NEW_JOURNEYS
 
 ## What a journey begun this moment gets.
 static func for_new() -> int:
-	return _told(WIDE if OS.get_environment("REALM_COUNTRY") == "wide" else NEW_JOURNEYS)
+	var said := OS.get_environment("REALM_COUNTRY")         # a tester's word: "wide", or a country's number
+	return _told(WIDE if said == "wide" else (int(said) if said.is_valid_int() else NEW_JOURNEYS))
 
 
 ## The wide country's number?
