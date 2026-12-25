@@ -1,5 +1,7 @@
 # STATUS PR
 
+**2026-12-25 13:15 UTC: new session started.** Order: the first law abroad (QA 13:11), the lives of Dark Age, Provinces and Wide Country, then the Old Empire's plots by causes (batch 11, own branch).
+
 **2026-12-24 00:58 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `dark` and `wide` to be run and proved, on `cloud-pr-join5` (past + next5); then the gate, then the second blind reading.
 
 **2026-12-24 17:10 UTC: new session started (after the usage limit).** Going on with `claude/cloud-pr-six` b4aa142c7: newest next6 in, the lane's gate, one sha READY; then the second blind playing, DG's word about old_empire.
