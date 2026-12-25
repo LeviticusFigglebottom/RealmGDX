@@ -12,6 +12,12 @@ ride 150: (-107.1, 123.2) 0.0 m/s halt, 0 degrees off his way water
 ```
 She trots, canters and gallops at 10.8 m/s, never off his way, and stands before the river at the end of the measured stretch well before frame 240, when the rows look. The two SWING rows (0.157 and 0.163 rad in a frame, 0.15 allowed) and PERF (271.9 us beside other games) go by the length of a frame too. The suite runs again with --fixed-fps 60 (row `fixed_fps_60`); on c735d44e that gave 111 of 112, with only PERF red (GT3).
 
+**With --fixed-fps 60 it is 111 of 112:** the RIDE and SWING rows are all green. Left red:
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 177.9 us, idle 10.4 us, live average 287.9 us
+```
+That is a time, measured beside other games.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_valley_mounts | 676d4ca4 | **FAIL** rc=7 | 422 | 4.7 | 0 |
