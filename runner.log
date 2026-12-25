@@ -395,3 +395,8 @@
 03:41:40 1225_005743_dungeons-db-two6_gt3 {'name': 'test_site_secrets', 'verdict': 'PASS', 'rc': 0, 'sec': 124, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:41'}
 03:42:54 1225_005743_dungeons-db-two6_gt3 {'name': 'test_db_secret_search', 'verdict': 'PASS', 'rc': 0, 'sec': 74, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:42'}
 03:43:47 1225_005743_dungeons-db-two6_gt3 {'name': 'test_db_history', 'verdict': 'PASS', 'rc': 0, 'sec': 51, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:43'}
+03:54:22 1225_005743_dungeons-db-two6_gt3 {'name': 'test_db_posts', 'verdict': 'red', 'rc': 1, 'sec': 765, 'peak': 3.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:54'}
+03:55:05 1225_023946_look_gt3 {'name': 'test_home_land', 'verdict': 'PASS', 'rc': 0, 'sec': 839, 'peak': 4.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '03:55'}
+03:56:54 1225_023946_look_gt3 {'name': 'test_region_far', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 108, 'peak': 5.4, 'se': 0, 'leak': False, 'beside': 1, 'end': '03:56'}
+03:57:38 1225_034815_motion-ride_gt3 {'name': 'test_horse_ride', 'verdict': 'red', 'rc': 2, 'sec': 43, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:57'}
+03:58:20 1225_034815_motion-ride_gt3 {'name': 'test_ride_pose', 'verdict': 'red', 'rc': 2, 'sec': 40, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:58'}

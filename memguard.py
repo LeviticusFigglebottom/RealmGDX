@@ -14,7 +14,7 @@ def peaks():
         except Exception: continue
         n=d['name'].split('.')[0]
         if isinstance(d['peak'],(int,float)): pk[n]=max(pk.get(n,0),d['peak'])
-    pk.update(test_region_lands=2.0,test_db_boss_duels=max(3.9,pk.get('test_db_boss_duels',0))); return pk
+    pk.update(test_region_lands=2.0,test_region_far=9.0,test_home_land=8.0,test_db_boss_duels=max(3.9,pk.get('test_db_boss_duels',0))); return pk
 pk=peaks(); t0=time.time()
 while True:
     if time.time()-t0>300: pk=peaks(); t0=time.time()

@@ -295,5 +295,9 @@
  "1225_005743_dungeons-db-two6_gt3": {
   "branch": "claude/cloud-db-small",
   "commit": "e2397ce04"
+ },
+ "1225_034815_motion-ride_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "9eb311342"
  }
 }
