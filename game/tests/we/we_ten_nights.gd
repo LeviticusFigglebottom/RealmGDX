@@ -1,14 +1,14 @@
 extends SceneTree
 ## Cloud WE, a driver and no gate: ten nights of a rider in the open country, by the keys (W and Shift held, the mouse steering), nine in the
 ## evening to about three: along this country's roads, town to town, at the horse's own pace. Counts what he heard, saw and lost.
-##   preset=old_empire|dark_age  nights=10  foot=1 (he walks)  off=1 (he rides 20 m beside the road)
+##   preset=old_empire|dark_age  nights=10  first=0 (days let go by before)  foot=1 (he walks)  off=1 (he rides 20 m beside the road)
 ## godot --headless --fixed-fps 60 --path game --script res://tests/we/we_ten_nights.gd -- nights=10
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const ZJ := preload("res://tests/z/z_journey.gd")
 
 var v: LivingValley = null
-var opt := {"preset": "old_empire", "nights": "10", "foot": "0", "off": "0", "seed": "1", "m": "3000"}
+var opt := {"preset": "old_empire", "nights": "10", "foot": "0", "off": "0", "seed": "1", "m": "3000", "first": "0"}
 var said: Array[String] = []
 
 
@@ -45,9 +45,12 @@ func _run() -> void:
 	var roads := wild.roads(v)
 	var ids: Array = roads.keys()
 	ids.sort_custom(func(a: String, b: String) -> bool: return float(roads[a]["s1"]) > float(roads[b]["s1"]))
+	for _i in int(opt["first"]):
+		ValleyOrientation.pass_minutes(v, 1440)       # HARNESS: the days before
+		await _frames(10)
 	var sum := {"met": 0, "hurt": 0, "downs": 0}
-	for night in int(opt["nights"]):
-		ValleyOrientation.pass_minutes(v, int(fposmod(21.0 - WildEncounters.hour_of(v), 24.0) * 60.0) + (0 if night == 0 else 0))
+	for night in range(int(opt["first"]), int(opt["first"]) + int(opt["nights"])):
+		ValleyOrientation.pass_minutes(v, int(fposmod(21.0 - WildEncounters.hour_of(v), 24.0) * 60.0))
 		await _frames(30)
 		var a := v.player_actor
 		a.vitals.hp = a.vitals.max_hp
