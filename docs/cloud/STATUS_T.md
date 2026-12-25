@@ -1,11 +1,12 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 25 December, 10:00 UTC (newest)
-Work on `claude/cloud-t-country2` (from batch 9 e6a20152c), **WIP, not READY**. No `chronicle/`, no DLL, no golden, no cache.
-- **The table:** `docs/cloud/t/COUNTRY_LIST.md`: 395 suites play Belorgard only, 111 meet the country, 16 switch it off, 656 play no journey.
-- **New, `game/tests/country/`:** a companion, a night, a fight and a fall, the horse: green; an errand, a year: running. Trade, crime and weather had their country row already (W, X, WE).
-- **Two faults a player meets, mended:** a horse left at a country inn was stolen from among its houses; rescued out there he woke in Belorgard, not in the nearest town.
-- **The unlisted scripts:** 45 with the runners (`REQ_1225_0930*`), some 95 here. Red so far: `test_hamlets_whole` (worldgen), `test_city_state` CS5 (FC), `test_home_plants` (nature has it), `test_region_pages` (the shipped cache, the lead's bake).
+## 25 December, 10:30 UTC (clock; newest)
+Work on **`claude/cloud-t-country2` 2efc77cf37396ba7097384ef0709cd4cd2c8412d** (batch 9 c9cbc260e merged), **not READY yet**: its neighbours and the gates run. No `chronicle/`, no DLL, no golden, no cache baked.
+- **Order 2 is done:** `docs/cloud/t/COUNTRY_LIST.md`. 395 suites play Belorgard only, 111 meet the country, 16 switch it off, 656 play no journey. Counted by reading the scripts.
+- **Seven new country rows, `game/tests/country/`, green:** a companion, a night, a fight and a fall, the horse, an errand, a year, a spell. Trade, crime and weather had theirs (W, X, WE).
+- **Four faults a player meets, all one mistake ("in town" meant "near the map's middle"), mended:** a horse left at a country inn was stolen from among the houses; rescued out there he woke in Belorgard; the magic law saw nothing in any other town; a wait in a village street was a night in the wild. Asked of U and X: the curfew, the watch's night, the banished man's border.
+- **Order 1, the unlisted scripts: 25 green and listed, 8 not green, about 105 to come** (with the runners: `REQ_1225_0930*`, `REQ_1225_1025*`; the rest here). Not green: `test_hamlets_whole` (worldgen), `test_city_state` CS5 (FC), `test_home_plants` and `test_biome_flora` (nature's pins, nature has both), `test_region_pages` (the shipped cache, the lead's bake); `test_region_close`, `_valley_build`, `_stream_cost` were killed for memory here and are no verdict, they run again alone.
+- **A slip of T's, mended:** 9aac06bd0 carried 68 generated `.uid` files (staged by folder); c52442a55 takes them out again. Take nothing between the two.
 
 **2026-12-25 09:12 UTC: new session started** (T). Order of 04:05 ET taken: (1) the scripts `unlisted.json` calls not run, the country's first; (2) the table of tests that only build the old valley, and ten country rows. Work branch: `claude/cloud-t-country2`, from the newest `cloud-z-batch9`.
 

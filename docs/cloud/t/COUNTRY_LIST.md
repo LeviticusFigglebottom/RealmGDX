@@ -1,6 +1,6 @@
 # Which tests play the country he plays (T, for the lead's order of 25 December, 04:05 ET)
 
-**How it was counted.** By reading, not by running: `tools`-free, each of the 1178 Godot suites of the full list on `claude/cloud-z-batch9` e6a20152c, with every script it extends. A suite "plays" when it begins a journey or builds the valley. It "meets the country" when it switches it on by name or its own code asks for a town, road, place or dungeon beyond Belorgard. "Belorgard only" is the rest: **since the switch the country is there round him in these runs, but he never goes out to it,** so a fault out there does not show. The count is a little rough at its edges: a suite that wanders out without naming a town of it is counted as Belorgard's.
+**How it was counted.** By reading, not by running: each of the 1178 Godot suites of the full list on `claude/cloud-z-batch9` e6a20152c, with every script it extends. A suite "plays" when it begins a journey or builds the valley. It "meets the country" when it switches it on by name or its own code asks for a town, road, place or dungeon beyond Belorgard. "Belorgard only" is the rest: **since the switch the country is there round him in these runs, but he never goes out to it,** so a fault out there does not show. The count is a little rough at its edges: a suite that wanders out without naming a town of it is counted as Belorgard's.
 
 - **656** play no journey (rules, data, bodies, plans): the country makes no difference to them.
 - **395** play Belorgard only, **111** meet the country, **16** switch it off.
@@ -8,16 +8,17 @@
 ## The ten most telling, and the country row beside each
 | What he does | The old row | The country's row | State |
 |---|---|---|---|
-| Sleep | `test_flagon_night_counts`, `test_sleep_frame` | **`test_country_night`** (new) | green, 8 of 8 |
-| Trade | `test_w_fix_luxury_live` (switched off) | `test_w_country_run_live` (W) | in the list, green on W's 12afa509c |
-| Crime | `test_valley_crime_chain` | `test_life_law_country` (X) | in the list |
-| A fight | `test_ws8b_valley_barrow`, `test_first_ten_minutes` | **`test_country_fight`** (new), CF1, CF2 | green, 10 of 10; once more with the rescue mended |
-| A companion | `test_life_companions` | **`test_country_companion`** (new) | green, 8 of 8 |
-| The horse | `test_n_horse_e2e`, `test_valley_mounts` | **`test_country_horse`** (new) | green, 10 of 10, after a fault mended |
-| An errand | `test_errands_walked`, `test_q6_morning_errand` | **`test_country_errand`** (new) | runs |
-| A death and what follows | `test_life_dungeon_defeat`, `test_fix_defeat` | **`test_country_fight`** CF3 to CF7 (`test_region_defeat_wake` has the ground only, the foe a stand-in) | green, 10 of 10; once more with the rescue mended |
-| Weather | `test_we_start_season`, `test_we_sickness_journey` | `test_we_country_e2e` (WE) | in the list |
-| A year passing | `test_n_month_e2e`, `test_valley_soak` | **`test_country_year`** (new) | written, runs next |
+| Sleep | `test_flagon_night_counts`, `test_sleep_frame` | **`test_country_night`** (new) | green, 9 of 9 |
+| Trade | `test_w_fix_luxury_live` (switched off) | `test_w_country_run_live` (W) | in the list; green on W's 12afa509c by W's word, not run by T |
+| Crime | `test_valley_crime_chain` | `test_life_law_country` (X) | in the list, not run again by T |
+| A fight | `test_ws8b_valley_barrow`, `test_first_ten_minutes` | **`test_country_fight`** (new), CF1, CF2 | green: 10 of 10 held for ransom (before its last planted row came), 11 of 11 rescued |
+| A companion | `test_life_companions` | **`test_country_companion`** (new) | green, 7 of 7 |
+| The horse | `test_n_horse_e2e`, `test_valley_mounts` | **`test_country_horse`** (new) | green, 9 of 9 |
+| An errand | `test_errands_walked`, `test_q6_morning_errand` | **`test_country_errand`** (new) | green, 8 of 8 |
+| A death and what follows | `test_life_dungeon_defeat`, `test_fix_defeat` | **`test_country_fight`** CF3 to CF7 (`test_region_defeat_wake` has the ground only, the foe a stand-in) | green: 10 of 10 held for ransom (before its last planted row came), 11 of 11 rescued |
+| Weather | `test_we_start_season`, `test_we_sickness_journey` | `test_we_country_e2e` (WE) | in the list, not run again by T |
+| A year passing | `test_n_month_e2e`, `test_valley_soak` | **`test_country_year`** (new) | green, 8 of 8 (360 days, eleven minutes) |
+| (one more) A spell in the street | `test_sk_magic_law` | **`test_country_spell`** (new) | green, 6 of 6 |
 
 The new ones begin New Journey as a player does, no rule touched and `REALM_REGION` unset, so they play what the switch gives him. Each has a planted fault.
 
@@ -25,6 +26,11 @@ The new ones begin New Journey as a player does, no rule touched and `REALM_REGI
 - **A horse left at an inn of the country was led off in the night** (`ValleyHorseDealings`, the rule `town_m`): only Belorgard counted as a town, so at the door of the inn in Fenarbrook she stood "in the wild". Mended: the towns of the country count. `test_country_horse` CH5, CH5b, planted.
 - **A companion parted from out there "walks off toward town"**, meaning Belorgard, while he stands in a town. She "sets off home" now.
 - **Rescued out in the country he was carried to Belorgard** (`LivingValley._wake_clear_of_foes`), whatever town lay a field away. He wakes at the nearest one now (`ValleyWorld.nearest_haven`). `test_country_fight` CF6, CF6p.
+- **The magic law saw nothing in any town but Belorgard** (`MagicLaw.in_town`): a flame on the square of Belunford was "outside", whoever looked. Now it is warned of and charged there, on that town's sheet. `test_country_spell`, planted.
+- **A wait in a village street was a night in the open** (`ValleyWaking`), so robbers could come upon him between the houses. `test_country_night` CN8, planted.
+- **Asked, not changed:** the curfew, the watch's night round and the banished man's border ask for Belorgard's middle too (`RealmLawLife._abroad`, `ValleyNightLife._abroad`, `PlotLife._watch_border`): in the country's towns there is no curfew and an exile walks free. U's and X's to decide.
+
+All of them were one mistake in several places: "in town" meant "near the middle of the map". `ValleyWorld.past_towns(p)` answers for the other towns now.
 
 ## Switched off, and why
 | Suite | Why |
