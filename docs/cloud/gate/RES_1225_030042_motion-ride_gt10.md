@@ -9,6 +9,8 @@
 - **RIDE: the move keys take her 16.0 m of the 22 out from the rail, then she stands before a wall** at (22.0, -11.1), wanted (16.9, -8.2), refused "wall" 3190 times, free all round her. Without the country this row was green on d7bfed25, and this branch has no switch in it, so it may be the new riding. It runs on 6ce63bb1, the parent without the ride (row "parent").
 - PLANTED: four frames after the horses' provider is put back Crumb has no words yet; the very next key opens her card, so she has them a moment later.
 
+**The parent 6ce63bb1 has 28 of 30: only the two old HOLLOW rows are red.** RIDE is green there and PLANTED too. So both of these are the ride's own: on 8822956c the move keys no longer bring her out to the open ground from the rail, she ends at a wall after 16 m (the test's rider keeps the keys towards the goal; she takes another line, wider or faster, than before).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 8822956c | pass | 163 | 2.6 | 0 |
