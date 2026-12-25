@@ -205,7 +205,10 @@ func _plan() -> void:
 	for kid: String in KINDS:
 		if int(counts.get(kid, 0)) >= towns:
 			everywhere.append(kid)
-	_ok("PLAN", "no kind of batch 1 in every town", everywhere.is_empty(), str(everywhere))
+	var due: Array = []                    # what no town may lack (town_life.json duties)
+	for row: Array in (TownCatalog.top()["duties"] as Dictionary)["town"]:
+		due.append_array(row)
+	_ok("PLAN", "no kind of batch 1 in every town but what is a duty", everywhere.all(func(k: String) -> bool: return k in due), str(everywhere))
 	var seen := 0
 	for kid: String in KINDS:
 		if int(counts.get(kid, 0)) > 0:

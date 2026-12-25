@@ -76,7 +76,7 @@ const WORDS_REL := "settlements/services.json"
 ## Stand-ins with the same placeholders, used only when the theme ships no settlements/services.json "text" key.
 const _NEUTRAL_WORDS := {
 	"money": "%d", "buy": "Buy %s for %d", "buy_hint": "%d left. You hold %d.", "sell": "Sell %s for %d",
-	"sell_hint": "You carry %d.", "leave_stall": "Leave", "wares": "See what hangs on the boards", "wares_hint": "Arms, clothes and things for the road, bought and sold.", "chest": "Open your chest", "chest_hint": "The house keeps it for you. What lies in it weighs nothing on the road.", "stall_title": "%s's Wares", "stall_title_anon": "Wares",
+	"sell_hint": "You carry %d.", "leave_stall": "Leave", "steal": "Lift something while %s looks away", "steal_hint": "Theft is a deed. Eyes in the square may be on you.", "wares": "See what hangs on the boards", "wares_hint": "Arms, clothes and things for the road, bought and sold.", "chest": "Open your chest", "chest_hint": "The house keeps it for you. What lies in it weighs nothing on the road.", "stall_title": "%s's Wares", "stall_title_anon": "Wares",
 	"stall_body": "Wares at %s's own prices.", "stall_road": "The %s came by the road from %s.", "fact_purse": "You hold", "fact_stall_purse": "Seller holds",
 	"bed_title": "A Bed", "bed_body": "%s keeps a bed for travellers.", "bed_body_anon": "A bed for travellers.",
 	"fact_night": "A night", "sleep": "Sleep here", "sleep_hint": "Sleep until morning.", "not_tonight": "Not tonight",
@@ -434,6 +434,8 @@ func _ensure_card() -> void:
 
 
 func close_card() -> void:
+	if _session() != null and _session().get(&"surfaces") != null:
+		(_session().get(&"surfaces") as ValleySurfaces).risk_bp.erase(_slot())       # dear at that counter only
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 
@@ -449,6 +451,11 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 	var rec: Dictionary = pt["rec"]
 	var mid := open_market(sf, rec, _chronicle(), s)
 	var m := sf.market_of(mid)
+	var ll := ValleyLawLife.of(host) if host is LivingValley else null
+	var meets: Dictionary = ll.towns_of(host).seller_manner(pt) if ll != null else {"manner": "", "line": ""}      # a warrant shuts doors here too (SP S26)
+	sf.risk_bp.erase(slot)
+	if String(meets["manner"]) == "dear":
+		sf.risk_bp[slot] = int((ValleyRegard.data().get("keepers", {}) as Dictionary).get("dear_bp", 15000))
 	var goods := tradable((pt["stall"] as Dictionary).get("goods", []), rec)
 	var keeper := keeper_id(pt)
 	if keeper != 0:
@@ -473,10 +480,14 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 			"enabled": int(m.merchant_coin) >= sp, "hint": word("sell_hint") % sf.goods_of(slot, gk)})
 	if host != null and host.get(&"valley_gear") is ValleyGear:
 		choices.push_front({"id": "wares", "text": word("wares"), "enabled": true, "hint": word("wares_hint")})
-	if keeper != 0:                 # cloud W: a talk moves his prices, as at the home market (ValleyHaggle)
+	if String(meets["manner"]) == "refuse":
+		choices.clear()
+	elif keeper != 0:               # cloud W: a talk moves his prices, as at the home market (ValleyHaggle)
 		choices.append(ValleyHaggle.row(sf, slot, keeper, _day(), String(pt["seller"]).get_slice(" ", 0)))
-	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	var seller := String(pt.get("seller", ""))
+	if seller != "" and ll != null:      # cloud X roles: a deed the town's own people see and its watch answers
+		choices.append({"id": "steal", "text": word("steal") % seller.get_slice(" ", 0), "enabled": true, "hint": word("steal_hint")})
+	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	_card_ctx = {"kind": "stall", "pt": pt}
 	var body := word("stall_body") % place_name(rec)
 	var road: Array = (pt["stall"] as Dictionary).get("road", [])
@@ -484,7 +495,7 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		body += " " + word("stall_road") % [ValleySurfaces.display_name(StringName(String(road[0]))).to_lower(), String(road[1])]
 	_ensure_card()
 	var res := _card.present(_with_material({"title": (word("stall_title") % seller.get_slice(" ", 0)) if seller != "" else word("stall_title_anon"),
-		"subtitle": place_name(rec), "body": body,
+		"subtitle": place_name(rec), "body": body if String(meets["line"]) == "" else String(meets["line"]),
 		"facts": [{"k": word("fact_purse"), "v": word("money") % sf.coin_of(slot)}, {"k": word("fact_stall_purse"), "v": word("money") % int(m.merchant_coin)}],
 		"notice": notice, "choices": choices, "show_hints": true}))
 	_sync_modal()
@@ -579,6 +590,10 @@ func _on_choice(id: String) -> void:
 	if id == "leave":
 		close_card()
 		return
+	if id == "steal":
+		close_card()
+		ValleyLawLife.of(host).towns_of(host).steal_from_stall(pt)
+		return
 	if id == "haggle":
 		open_haggle_card(pt)
 		return
@@ -663,6 +678,8 @@ func _sync_modal() -> void:
 
 
 func _on_dismissed() -> void:
+	if _session() != null and _session().get(&"surfaces") != null:
+		(_session().get(&"surfaces") as ValleySurfaces).risk_bp.erase(_slot())
 	_card_ctx = {}
 	var s := _session()
 	if s != null and s.get(&"surfaces") is ValleySurfaces:

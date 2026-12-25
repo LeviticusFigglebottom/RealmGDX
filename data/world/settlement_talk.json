@@ -7,6 +7,12 @@
     8
   ],
   "unnamed_place": "this place",
+  "witness": {
+    "theft": ["I saw your hand go where it had no business. I will say so to whoever asks.", "You took what was not yours, in broad view. I have eyes, and so has the watch.", "That was thieving, what you did. I saw it from where I stood."],
+    "pickpocket": ["I saw whose purse you had your fingers in.", "Keep your hands where I can see them. I saw what they did before."],
+    "deed": ["I saw what you did here. I will not swear to anything else.", "People saw that, you know. I was one of them."],
+    "answered": ["You have answered for it, they tell me. Then I have nothing more to say of it.", "I saw what you did. It is paid now, so let it lie."]
+  },
   "directions": {
     "n": "north",
     "ne": "north-east",
