@@ -179,3 +179,4 @@
 - heartbeat 2026-12-25 12:43 UTC: running v7.byhand_s1_ v7.byhand_s4_ va.test_mouths_walked_SEED_3_COUNTRY_3; 34 parts waiting
 - heartbeat 2026-12-25 12:59 UTC: running pj.toolchain pq.test_place_folk pq.test_place_folk_walk pq.test_shipped_cache; 31 parts waiting
 - heartbeat 2026-12-25 13:14 UTC: running mc.test_n_water_e2e mc.test_out_of_the_water; 38 parts waiting
+- heartbeat 2026-12-25 13:31 UTC: running mc.test_out_of_the_water sl.test_region_pages sl.test_settlement_doors; 31 parts waiting
