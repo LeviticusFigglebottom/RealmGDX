@@ -168,6 +168,10 @@ func _drown(lv: LivingValley, vw: ValleyWater, slot: int) -> void:
 	while t < 25.0 and not a.is_down():
 		await _seconds(0.25)
 		t += 0.25
+		if OS.has_environment("DROWN_TRACE") and fmod(t, 0.5) == 0.0:
+			var st: Dictionary = lv.session.swim.state_of(slot)
+			print("    drown %.1f s: %s, water %.2f, ground %.2f, air %s under %s, hp %.1f, swims %s climbs %s crouched %s" % [t, str(a.global_position.snapped(Vector3.ONE * 0.01)), lv.world.query_water_y(a.global_position),
+				lv.world.ground_y_at(a.global_position.x, a.global_position.z), str(st.get("breath")), str(st.get("head_under")), a.vitals.hp, a.is_swimming, a.climbing(), a.crouched])
 	Input.action_release(&"crouch")
 	_ok("DROWN", "held under past his breath the water beats him: down, not dead", a.is_down() and not a.dead, "after %.1f s, hp %.1f" % [t, a.vitals.hp])
 	t = 0.0
