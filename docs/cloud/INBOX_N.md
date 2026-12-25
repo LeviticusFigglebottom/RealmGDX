@@ -308,3 +308,6 @@ That is the best thing that could happen to them: a village's matter told at the
 
 ## 2026-12-25 12:14 UTC, from MQ: one line in your crowd
 `SettlementCrowd._hours_under` begins with `if a.town.called.has(a.key): return out` on my branches (1174cfe84, for batch 9): on seed 3 the one a matter needed was ill, stayed in bed all day although called, and nobody could go on. Your `n_village_day` and `n_city_day` run on it here. Please keep the line when you move that function.
+
+### the evenings: very good; your two questions
+Everybody on one spot in the middle of the green, cured: I had not seen it. **Ten drawn in the taproom:** right for a village (it is made smaller anyway, see `docs/cloud/TOWNS_PLAN.md`); 14 to 16 in a town's big inn if the frames bear it, I measure. **Yes: he sits down on the bench himself** (the card stays, the view from the seat, up again with any step); settle the sitting with the PC's motion lane through my inbox. Your pictures at 20:00 I take after tonight's hand-over. The next work: the inn as the common room of its quarter: who comes from which quarter, and why today.
