@@ -301,3 +301,4 @@ GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate
 - heartbeat 2026-12-25 20:06 UTC. 1225_182733_z-b10-gate_gt7: 28 green, 4 red, 21 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go
 - heartbeat 2026-12-25 20:21 UTC. 1225_182733_z-b10-gate_gt7: 33 green, 4 red, 16 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go
 - 2026-12-25 20:33 UTC: **INBOX (FINISH AND PAUSE) read at 20:33. GT7 begins nothing new: the last rows of batch 10's core end until about 21:00, then the handoff and stop.**
+- heartbeat 2026-12-25 20:36 UTC. 1225_182733_z-b10-gate_gt7: 38 green, 4 red, 11 to go
