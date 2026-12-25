@@ -1,5 +1,7 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2026-12-25 15:15 UTC: new SK session started.** Nothing was pushed by SK since 13:17 UTC. Work: teachers and schools in the quarters of a town (INBOX, newest), on `claude/cloud-sk-schools` over `cloud-z-batch10`. The table first.
+
 **2026-12-25 13:17 UTC. HANDOFF, the newest; read this one.**
 | Part | Branch, sha | State |
 |---|---|---|
