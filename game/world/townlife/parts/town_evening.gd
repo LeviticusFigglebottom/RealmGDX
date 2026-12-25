@@ -71,15 +71,22 @@ static func _evening(lv: Node) -> bool:
 	return h >= TavernEvening.num("from") and h < TavernEvening.num("until")
 
 
-## Who sits in the inn of `tw` now: [{key, name, ri, why, age, bold}], the cast's order; the innkeepers not among them.
+## Who sits in the inn of `tw` now: [{key, name, ri, why, age, bold, keeper}], the cast's order; an innkeeper only when nobody else is there.
 static func sitters(tw: SettlementCrowd.Town) -> Array:
 	var out: Array = []
+	var host := {}
 	for a: SettlementCrowd.Agent in (tw.agents if tw != null and tw.live else []):
-		if a.phase == SettlementCrowd.PH_INDOORS and a.place_kind == CityDay.INN and String(a.r.get("role", "")) != "innkeep":
-			var ri: int = a.ri
-			out.append({"key": a.key, "name": a.name, "ri": ri, "age": a.age, "why": TavernEvening.why_of(a.r, CityDay.hours_of_day(a.r, ri, tw.ctx, tw.day), tw.ctx, tw.day),
-				"bold": RealmRng.draw_f01(int(tw.ctx.get("seed", 1)), AiData.key_id(a.key), RealmRng.STREAM_PLR_GAMBLE, TavernEvening.SALT, 0)})
-	return out
+		if a.phase != SettlementCrowd.PH_INDOORS or a.place_kind != CityDay.INN:
+			continue
+		var keeper := String(a.r.get("role", "")) == "innkeep"
+		var row := {"key": a.key, "name": a.name, "ri": a.ri, "age": a.age, "keeper": keeper,
+			"why": "keeper" if keeper else TavernEvening.why_of(a.r, CityDay.hours_of_day(a.r, a.ri, tw.ctx, tw.day), tw.ctx, tw.day),
+			"bold": RealmRng.draw_f01(int(tw.ctx.get("seed", 1)), AiData.key_id(a.key), RealmRng.STREAM_PLR_GAMBLE, TavernEvening.SALT, 0)}
+		if not keeper:
+			out.append(row)
+		elif host.is_empty():
+			host = row
+	return out if not out.is_empty() or host.is_empty() else [host]
 
 
 static func _first(name: String) -> String:
@@ -352,7 +359,7 @@ func _page(tl: TownLife, lv: Node, biz: Dictionary, said: String) -> void:
 	var keeper := _first(String(biz["keeper"]))
 	var body := said
 	if said == "":
-		var lines := PackedStringArray([TavernEvening.word("body_none" if who.is_empty() else ("body_early" if h < 19.0 else ("body_late" if h >= 21.0 else "body")), {"keeper": keeper})])
+		var lines := PackedStringArray([TavernEvening.word("body_none" if who.is_empty() or bool(who[0]["keeper"]) else ("body_early" if h < 19.0 else ("body_late" if h >= 21.0 else "body")), {"keeper": keeper})])
 		for i in mini(who.size(), 4):
 			lines.append(TavernEvening.line("why", String(who[i]["why"]), u + AiData.key_id(String(who[i]["key"])), {"who": who[i]["name"]}))
 		if who.size() > 4:
@@ -620,7 +627,7 @@ func _tell_road(tl: TownLife, lv: Node, biz: Dictionary, tw: SettlementCrowd.Tow
 		var mk := MapKnowledge.of(lv.get(&"session"))
 		mk.mark(slot, {"id": PART + ":" + String(r["id"]), "kind": "rumour", "pos": Vector3(pos.x, 0.0, pos.y), "words": "%s: %s" % [place, String(args.get("breath", args.get("when", "")))],
 			"source": String(teller["name"]), "truth": "true", "state": "rumoured", "tick": ValleyRumours._tick(lv)})
-	if place != "" and pos.is_finite() and pos.distance_to(tw.rec["pos"]) < TavernEvening.num("guide_far_m") and String(teller["age"]) != "elder":
+	if place != "" and not bool(teller["keeper"]) and pos.is_finite() and pos.distance_to(tw.rec["pos"]) < TavernEvening.num("guide_far_m") and String(teller["age"]) != "elder":
 		rec["offer"] = {"key": teller["key"], "name": teller["name"], "place": place, "pos": [roundi(pos.x), roundi(pos.y)]}
 	return {"ok": true, "text": TavernEvening.line("road", String(r["kind"]), int(rec["night"]), args), "kind": r["kind"], "place": place, "pos": pos}
 

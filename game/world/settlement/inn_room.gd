@@ -18,7 +18,9 @@ const SEAT_LO := 0.28
 const SEAT_HI := 0.62
 const WIDE := 2                   # cells to each side of a man's middle (a man is 0.6 m wide)
 const REACH := 52                 # cells from the door: the room, not the whole house (6.5 m)
-const APART_M := 0.62             # between two who sit
+const APART_M := 0.7              # between two who sit
+const EDGE := 2                   # cells from where he sits to the edge of the seat, at the most
+const KNEES := 5.0                # cells of open floor before a seat without a table
 const STAND_APART_M := 0.8
 const DOOR_CLEAR_M := 1.5         # nobody sits or stands in the way in
 
@@ -223,27 +225,55 @@ static func _seats(top: PackedFloat32Array, under: PackedFloat32Array, seen: Dic
 			if not near:
 				continue
 			var face := Vector2.ZERO
-			var best := -INF
+			var best := 0.0
 			for o3: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				var score := 0.0
-				for k2 in range(2, 8):
-					var xx := x + o3.x * k2
-					var zz := z + o3.y * k2
-					if xx < 0 or zz < 0 or xx >= w or zz >= d:
-						score -= 2.0
-						continue
-					var hh := top[xx + zz * w] - fy
-					if hh > SEAT_HI and hh < 1.0 and under[xx + zz * w] - top[xx + zz * w] > 0.6:
-						score += 3.0 if k2 < 6 else 1.0            # a table to lean on
-					elif seen.has(xx + zz * w):
-						score += 1.0
-					elif hh > 1.0 or hh < -0.3 or under[xx + zz * w] - fy < HEAD_M:
-						score -= 1.5                               # a wall before his nose
+				var score := _before(top, under, seen, w, d, x, z, o3, fy)
 				if score > best:
 					best = score
 					face = Vector2(o3)
+			if best <= 0.0:                      # the back row of a bed, or a ledge with a wall before it
+				continue
 			out.append({"at": Vector3(p.x, top[i], p.y), "face": face, "h": h})
 	return out
+
+
+## How well one sits at (x, z) looking `o`: the edge of the seat is within EDGE cells, and beyond it comes a table, or floor that can be walked on,
+## the more of it the better. 0: his knees would be in a wall, or in another's back.
+static func _before(top: PackedFloat32Array, under: PackedFloat32Array, seen: Dictionary, w: int, d: int, x: int, z: int, o: Vector2i, fy: float) -> float:
+	var open := 0.0
+	for k in range(1, 14):
+		var xx := x + o.x * k
+		var zz := z + o.y * k
+		if xx < 0 or zz < 0 or xx >= w or zz >= d:
+			break
+		var i := xx + zz * w
+		var h := top[i] - fy
+		if open == 0.0 and h >= SEAT_LO and h <= SEAT_HI:
+			if k > EDGE:
+				return 0.0
+			continue
+		if open == 0.0 and h > SEAT_HI and h < 1.0 and under[i] - top[i] > 0.6:
+			return 20.0 if _beyond(top, seen, w, d, xx, zz, o, fy) else 0.0
+		if absf(h) > 0.13 or under[i] - top[i] < HEAD_M:
+			break
+		open += 1.0
+	return open if open >= KNEES else 0.0
+
+
+## Whether the table before him has another side: floor or a seat, not the wall it is fixed to.
+static func _beyond(top: PackedFloat32Array, seen: Dictionary, w: int, d: int, x: int, z: int, o: Vector2i, fy: float) -> bool:
+	for k in range(1, 14):
+		var xx := x + o.x * k
+		var zz := z + o.y * k
+		if xx < 0 or zz < 0 or xx >= w or zz >= d:
+			return false
+		var i := xx + zz * w
+		var h := top[i] - fy
+		if seen.has(i) or (h >= SEAT_LO and h <= SEAT_HI):
+			return true
+		if h > 1.0 or h < -0.3:
+			return false
+	return false
 
 
 ## The room of building `b` (a settlement record's) in the world: `at` world places, `yaw` instead of `face`.

@@ -217,7 +217,7 @@ func _words() -> void:
 	for w: String in TavernEvening.SEASONS:
 		if TavernEvening.line("why", "field_" + w, 0) == "" or TavernEvening.line("day", "field_" + w, 0) == "":
 			bad.append("no words for the fields in " + w)
-	for y: String in ["mourn", "stall", "work", "fair", "water", "old", "young", "idle"]:
+	for y: String in ["mourn", "stall", "work", "fair", "water", "old", "young", "idle", "keeper"]:
 		if TavernEvening.line("why", y, 0) == "":
 			bad.append("no words for " + y)
 	_ok(bad.is_empty(), "ER4 every line fills its names", ", ".join(bad))

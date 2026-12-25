@@ -105,6 +105,7 @@
   "water": ["{who} heard it all at the well this morning, and is waiting to be asked.", "{who} carried water before sunrise and has earned this seat."],
   "old": ["{who} has had that corner for thirty years.", "{who} comes for the fire, and for being asked about before."],
   "young": ["{who} is here to be seen, and looks at the door each time it opens.", "{who} is making one small beer last all evening."],
+  "keeper": ["{who} wipes the same pot twice and is glad of anybody to talk to.", "{who} sits down for the first time today, and sighs about it."],
   "idle": ["{who} only came for a moment, some time ago.", "{who} came to fetch somebody home and sat down."]
  },
  "day": {

@@ -184,7 +184,7 @@ func _table(recs: Array) -> void:
 			var ids := await to_table()
 			var who := TownEvening.sitters(town(rec))
 			print("TABLE | %s (%s) | %s | %02d:00 | %d there | %s" % [rec["name"], rec["tier"], bz["name"], int(h), who.size(), ", ".join(PackedStringArray(ids))])
-			if ids.size() < 3 or (h >= 20.0 and who.is_empty()):
+			if ids.size() < 3 or who.is_empty() or (h >= 20.0 and bool(who[0]["keeper"])):
 				poor.append("%s at %.1f: %d there, %s" % [rec["name"], h, who.size(), str(ids)])
 			if h == 20.0:
 				await leave()
@@ -283,6 +283,12 @@ func _night(rec: Dictionary) -> void:
 	var rb := (ValleyLife.of(v).provider("rumours") as ValleyRumours).book(v)
 	var lies := rb.open_rumours(v.local_slot).filter(func(r: Dictionary) -> bool: return String(r.get("teller_id", "")).begins_with("evening:") and String(r.get("intended", "true")) != "true").size()
 	_ok("EV4", not roads.is_empty() and after > before and lies == 0 and offered, "%d pieces of news from the road, %d more marks on his map, none false, and one would show him the way" % [roads.size(), after - before], " / ".join(PackedStringArray(roads)))
+	# ---- a word given: while the one who told it still sits there
+	var word_ := ""
+	if on_now().has("guide"):
+		await D.click("evening:guide")
+		await D.frames(4)
+		word_ = ev.last_said
 	# ---- the dice
 	var p0 := purse()
 	await D.click("evening:play")
@@ -309,7 +315,7 @@ func _night(rec: Dictionary) -> void:
 	var stood := p1 - purse()
 	var again := on_now().has("song") or on_now().has("drinks")
 	# ---- F5, F9
-	var offer0 := str((TownEvening._rec(v).get("offer", {}) as Dictionary).get("key", ""))
+	var guide0 := String((TownEvening._rec(v)["guide"] as Dictionary).get("key", ""))
 	print("NOTE before the save: %s" % str(TownEvening._rec(v)))
 	var heard0 := str(TownEvening._rec(v)["heard"])
 	var road0 := str(TownEvening._rec(v)["road"])
@@ -332,7 +338,7 @@ func _night(rec: Dictionary) -> void:
 	_take()
 	var rk := TownEvening._rec(v)
 	print("NOTE after the load: %s" % str(rk))
-	_ok("EV7", str((rk.get("offer", {}) as Dictionary).get("key", "")) == offer0 and str(rk["heard"]) == heard0 and str(rk["road"]) == road0 and bool(rk["song"]) and bool(rk["drinks"]), "saved and loaded, it is the same night", "%s, %s" % [str(rk["heard"]), str(rk["road"])])
+	_ok("EV7", String((rk["guide"] as Dictionary).get("key", "")) == guide0 and str(rk["heard"]) == heard0 and str(rk["road"]) == road0 and bool(rk["song"]) and bool(rk["drinks"]), "saved and loaded, it is the same night, and the word given stands", "%s, %s" % [str(rk["heard"]), str(rk["road"])])
 	# ---- the last table
 	await hour_to(21.6)
 	await at_door(rec, bz)
@@ -341,14 +347,7 @@ func _night(rec: Dictionary) -> void:
 	await D.frames(4)
 	var tale := ev.last_said
 	_ok("EV6", sung.length() > 80 and stood > 0 and not again and tale.length() > 30 and not on_now().has("tale"), "a song, a drink for all (%d) and the old story, each once" % stood, "%s / %s" % [sung.replace("\n", " | "), tale])
-	# ---- a word given, a bed, the morning
-	if not on_now().has("guide"):
-		print("NOTE at the last table: %s; offer %s, there %s" % [str(on_now()), str(rk.get("offer", {})), str(TownEvening.sitters(town(rec)).map(func(s: Dictionary) -> String: return String(s["name"])))])
-		_ok("EV8", false, "one of those who sit late would show him the way")
-		return
-	await D.click("evening:guide")
-	await D.frames(4)
-	var word_ := ev.last_said
+	# ---- a bed, the morning
 	await D.click("evening:bed")
 	await D.frames(10)
 	if Array(D.card_ids()).has("service:bed:sleep"):       # a hamlet's bench, its own card
