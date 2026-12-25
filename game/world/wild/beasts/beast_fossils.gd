@@ -39,8 +39,8 @@ func _fossil_bed() -> void:
 			high = rr(2.9, 5.3)
 			beds = _sea_beds(high)
 			cx = s * rr(-0.6, 1.4)
-			var w := rr(6.7, 9.4)
-			var x1 := rr(-1.0, 1.0) * clampf(9.4 - w, 0.0, 1.0)      # a shorter one lies more to one hand
+			var w := rr(6.4, 9.4)
+			var x1 := rr(-1.4, 1.4) * clampf(9.4 - w, 0.0, 1.0)      # a shorter one lies more to one hand
 			stack(Vector2(x1, -7.6), Vector2(w, 3.4), 0.0, beds, 41 + sd, 0.34, dip, _cutter(cx, half, face), 0.5)
 			var x2 := -s * rr(3.0, 5.0)
 			var w2 := rr(3.0, 4.0)
@@ -162,7 +162,9 @@ func _fossil_bed() -> void:
 func _lap(rocks: Array, k: float) -> void:
 	var ph := float(posmod(sd, 13))
 	# the land about it is another by the seed: the hill runs on at one hand and is broken off short at the other, long or steep behind
-	var tall := [rr(0.45, 1.05), rr(0.45, 1.05), rr(0.6, 1.05)]          # at its left end, its right end, behind
+	var tall := [rr(0.78, 1.05), rr(0.22, 0.60), rr(0.45, 1.05)]          # at its left end, its right end, behind: the land is high on one hand and low on the other
+	if posmod(sd / 3, 2) == 1:
+		tall = [tall[1], tall[0], tall[2]]
 	var runs := [rr(1.6, 4.6), rr(1.6, 4.6), rr(2.0, 4.4)]
 	var spur := [1.9, 1.9]                                   # how far the land comes round each end: an arm of it, away from the tent
 	spur[0 if posmod(sd, 2) == 1 else 1] = rr(0.8, 5.6)
@@ -180,7 +182,7 @@ func _lap(rocks: Array, k: float) -> void:
 			# as high as it can be and still run out before the place ends: a slope with turf on it, no heap of earth
 			var room := minf(12.0 - absf(c.x + (e.x - 0.6) * (-1.0 if side == 0 else 1.0)), 99.0) if round_it > 0.5 else c.y - e.y + 0.6 + 15.0
 			var up := minf(float(a[2]) * k * lerpf(float(tall[2]), float(tall[side]), round_it), maxf(room, 0.8) * 0.95)
-			run = minf(maxf(run, up * 1.25), maxf(room, 0.8))
+			run = minf(maxf(run, up * 1.2), maxf(room, 0.8))
 			var out := Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length()
 			var from := c.y + e.y - 0.6 + (float(spur[side]) if c.y + e.y > sunk - 0.8 else 0.0) * smoothstep(-1.2, 0.8, d.x)      # bare in front; round the ends it comes to the foot of the face, but not of a rock behind another
 			var back := smoothstep(from, from - 2.6, z + 0.4 * sin(x * 1.3 + ph))
