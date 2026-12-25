@@ -1,12 +1,14 @@
-# Result one-b7_core_gt4 (part, 05:27 UTC, 22 to come)
+# Result one-b7_core_gt4 (part, 05:47 UTC, 20 to come)
 - branch: claude/pc-country-b7; run on b9474058; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 8 pass, 2 not green; SCRIPT ERROR 0
+- 9 pass, 3 not green; SCRIPT ERROR 0
 
 Nobody asked: this fills the gaps between requests, beside GT7's `RES_one-b7_core`, from the bottom of the core list: suites whose own file changed since their last green row (seen.py). Requests go first.
 
 **test_n_band_e2e, 29 of 30: two dens of the country stand where no ground was kept for them (`country_elk_shallows`, `country_bear_scree`).** On d7bfed25 it was 33 places, because the row did not know the country's own yet; Y's 8d8dc38e then taught it to ask the woods' circles, and these two are what is left. From the code, not traced: the ground is kept (`ValleyPlaces.hold_country`) for the dens as they would lie if no beast had its lair yet (`_country_places`, bare terrain), but the dens themselves are planned afterwards on a terrain that knows the lairs (`_plan_country`: `wcn.plan(seed, t, …)`, `lair_clear_m`), and a den near a lair moves. No tree is within 8 m of any of them, so the row beside is green. For Y: plan both with the same terrain, or keep the ground again for a den that moved.
 
 **test_n_bread_eases_e2e, 8 of 10: the keeper refuses the man who burnt the granary, so he never speaks of the price. Proven** with a trial copy (not pushed) that prints the card and `ValleyRegard.keeper_manner` at every look: '' before the fire, "refuse" on every day looked at (to day 26): "Wendel puts both hands flat on the wares. Not while the watch is asking for you." With "refuse", `open_stall` leaves the whole `dearth` line out of the body, the falling price (BE03) as well as the ruler's cart (BE07). The Chronicle's side is right: dear at 4.02, fair again on day 50. Green on 4d04747b, which has no wanted man at the stalls yet. So the test's, for N: clear the warrant after the fire (or burn it by another hand), and look then.
+
+**test_db_boss_duels, 9 of 10: DD1, the known row** (barrow_king met by guard: the one who guards falls with the boss at 22%, 24 of 25 are beaten all three ways). The same as with GT7 and GT3 on DB's newer branch.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -20,6 +22,8 @@ Nobody asked: this fills the gaps between requests, beside GT7's `RES_one-b7_cor
 | test_n_land_unit | - | PASS | 39 | 2.9 | 0 | - | b9474058 |
 | test_n_week_e2e | - | PASS | 557 | 4.8 | 0 | 7071 | b9474058 |
 | test_m12_structure_registry_planner_coverage | - | PASS | 39 | 2.9 | 0 | - | b9474058 |
+| test_db_boss_duels | - | RED (exit 1) | 875 | 4.7 | 0 | - | b9474058 |
+| test_settlement_people | - | PASS | 82 | 3.0 | 0 | - | b9474058 |
 
 test_n_bread_eases_e2e, the failing lines:
 ```
@@ -32,4 +36,10 @@ test_n_band_e2e, the failing lines:
   [FAIL] PLACES :: every place, nest and ground stands where the world cleared for it (18) -- not cleared: ["country_elk_shallows", "country_bear_scree"]
 ```
 
-To come: test_n_weave_e2e, test_n_family_e2e, test_n_hunt_e2e, test_db_loot_reach, test_db_boss_duels, test_valley_site_dungeon_mount, test_settlement_people, test_region_plan, test_vault_way_up, test_hamlet_people_names, test_prop_collision, test_ws9_census_valley, test_z_stations_purse, test_z_audit2, test_map_truth, test_z_e_rule, test_map_stall, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_bots
+test_db_boss_duels, the failing lines:
+```
+  [FAIL] DD1 whoever reads it beats every boss (25), by parry, by dodge and by guard -- ["barrow_king/guard:fell boss 22%, and again"]
+SUMMARY: 9/10 PASS, 1 FAIL
+```
+
+To come: test_n_weave_e2e, test_n_family_e2e, test_n_hunt_e2e, test_db_loot_reach, test_valley_site_dungeon_mount, test_region_plan, test_vault_way_up, test_hamlet_people_names, test_prop_collision, test_ws9_census_valley, test_z_stations_purse, test_z_audit2, test_map_truth, test_z_e_rule, test_map_stall, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_bots

@@ -5,7 +5,7 @@
 **2026-12-24 17:10 UTC: new session started (after the usage limit).** Going on with `claude/cloud-pr-six` b4aa142c7: newest next6 in, the lane's gate, one sha READY; then the second blind playing, DG's word about old_empire.
 
 ## 25 December, 03:53 UTC: `claude/cloud-pr-square` READY
-**`62e6683b0`** (the same on batch 8 1c814e3ba, two small clashes solved; loads, square, all four walks, night green on it) and `000b0f678` = Z's batch 3 35f79ece3 + the square. No change in `chronicle/`: batch 3's libraries stand.
+**`114ea52321`** for batch 9 (the first hour quiet: 3 notices of 4, 5 names of 8); before it `62e6683b0` (the same on batch 8 1c814e3ba, two small clashes solved; loads, square, all four walks, night green on it) and `000b0f678` = Z's batch 3 35f79ece3 + the square. No change in `chronicle/`: batch 3's libraries stand.
 - **"One town three times" is answered.** Each world has its own things in the square, words from its own history, one custom (`docs/cloud/pr/SQUARE.md`). The world's facts choose them, never a preset's name; words, places and models are the theme's data, and mods may add to them. No house, stall or lamp moved.
 - **Two fresh readers, 12 of 12** (`BLIND_3.md`): "Hide the arrival card and I could still name every world from its square." Also: "six front doors, two and a half lives". My question on that stands in INBOX_LEAD.
 - **The six side by side:** `docs/cloud/pr/square/six_arrival_SOFTWARE_not_gpu.jpg`. Software-rendered, NOT GPU-verified.

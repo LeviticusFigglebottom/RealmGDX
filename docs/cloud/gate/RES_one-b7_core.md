@@ -1,35 +1,36 @@
 # RES one-b7_core
-- **in work, 284 to go**, GT7, 2026-12-25 05:30 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 268 to go**, GT7, 2026-12-25 05:50 UTC. claude/cloud-z-batch9 **dca0b2f01** since 05:45 UTC (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **25 green, 11 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 20 suites.
+- **31 green, 13 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 25 suites.
 
-- **For DG and Z: `test_dg_country_build_e2e` and `test_dg_hold_e2e` are red on batch 7, and DG has both green on its own trees.** country_build: the first house at (258, 30, -376) does not go up whole, and all after it follows (no houses, no place, no folk, two SCRIPT ERRORs of the test). hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). Both run again, hold alone.
+- **For DG and Z: `test_dg_country_build_e2e` was red once on batch 7 (the first house at (258, 30, -376) did not go up whole, all else followed) and green the second time: 1 of 2, not a steady fault. `test_dg_hold_e2e` is red on batch 7, green on DG's own trees;** hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). It runs again alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
 - **The camp (`test_camp_mod_e2e` K4, `test_camp_days_e2e` "planted", `test_camp_pay_e2e` P6)**: T has these mended in ade0b6197, which batch 7 does not hold; it comes with `claude/cloud-t-join`.
 - `test_db_barrow_e2e` BE1: he walks by keys to Hollowbone Barrow's mouth and is stuck 73 m short; the prompt does come up in the end.
 - `test_dg_bot_e2e`, `test_dg_earth_e2e` were killed for memory (4.8 GB each, three beside each other), no verdict; they run again.
+- `test_dg_perils_dead_e2e` WHO: the dead one at the door is "Lamwin Tedrics", the one missing from the roll "Aga Tedrics": two of one house, the wrong name on one side; SAVED follows from it. COST (also in perils_beasts) is milliseconds beside other games.
 
 ## Red
-- `test_camp_mod_e2e` rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
+- `test_camp_mod_e2e` [b9474058] rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
     - CHECK FAIL K4: flint for a hide, hides for a third blade, three blades for a string of shells [{ "ok": false, "at": "choice barter:7", "ids": ["barter:0 (shut)", "barter:1", "barter:2", "barter:3 (shut)", "barter:4 (shut)", "barter:7 (shut)"] }, "[@interact] Barter with Ama Two-Rivers", (-25.77886, 2.508866, 30.94127)]
     - CHECK FAIL K4: the pack's good is in the player's hands
     - TEST camp_mod_e2e FAIL (28 checks, 2 failed)
-- `test_camp_days_e2e` rc 1, 665 s, 0 SCRIPT ERROR, peak 3944 MB, 2 beside at start
+- `test_camp_days_e2e` [b9474058] rc 1, 665 s, 0 SCRIPT ERROR, peak 3944 MB, 2 beside at start
     - CHECK FAIL planted: the same said by another on that day is found
     - TEST camp_days_e2e FAIL (88 checks, 1 failed)
-- `test_camp_pay_e2e` rc 1, 384 s, 0 SCRIPT ERROR, peak 3903 MB, 2 beside at start
+- `test_camp_pay_e2e` [b9474058] rc 1, 384 s, 0 SCRIPT ERROR, peak 3903 MB, 2 beside at start
     - CHECK FAIL P6: and every one shuts
     - CHECK FAIL P6: a page opens with F1
     - CHECK FAIL P6: and every one shuts
     - CHECK FAIL P6: of 679 lines that may be called across the camp none names coin, drawn or not { "A copper says that crow goes first.": "copper" }
     - CHECK FAIL planted: one coin word put back among them is found
     - TEST camp_pay_e2e FAIL (57 checks, 5 failed)
-- `test_db_barrow_e2e` rc 1, 304 s, 0 SCRIPT ERROR, peak 4488 MB, 2 beside at start
+- `test_db_barrow_e2e` [b9474058] rc 1, 304 s, 0 SCRIPT ERROR, peak 4488 MB, 2 beside at start
     - [FAIL] BE1 at the barrow's mouth the HUD says what the key does -- [@interact] Go down into Hollowbone Barrow, by keys+step(stuck 73m short), keys
     - SUMMARY: 10/11 PASS, 1 FAIL
-- `test_dg_alive_fire_e2e` rc 1, 760 s, 0 SCRIPT ERROR, peak 5283 MB, 2 beside at start
+- `test_dg_alive_fire_e2e` [b9474058] rc 1, 760 s, 0 SCRIPT ERROR, peak 5283 MB, 2 beside at start
     - [FAIL] COST :: looking after the pieces costs the main thread under 2 ms a step, the step in which one goes under 4, and letting the cold house go, once, under 8 (holds false, with the fault false) -- 4183 us, 3416 us, 2750 us
-- `test_dg_bot_e2e` rc -9 (killed, memory?), 308 s, 0 SCRIPT ERROR, peak 4772 MB, 1 beside at start
+- `test_dg_bot_e2e` [b9474058] rc -9 (killed, memory?), 308 s, 0 SCRIPT ERROR, peak 4772 MB, 1 beside at start
     - no FAIL line; last lines:
     - region settlement hamlet_3 "Fenothas" at (-540, 240): timber, cross round timber_yard, 132 buildings, clanfolk, mixed_forest
     -   [PASS] ORE :: a pick of the foreman's, in hand by the key; fault caught -- You take the pick in hand.
@@ -37,7 +38,7 @@
     -   [PASS] ORE :: from ore to ore he digs a measure of iron out of the ground; fault caught -- 4 ore cells, 41 blows, 12 cells dug, parts { "stone": 6, "red_ore": 0, "stained": 1 }; Red ore, and heavy. A measure of iron.
     -   [PASS] SOLD :: the buyer at the market cross pays for the ore; fault caught -- 13 copper; 'The buyer weighs it and counts out 13 for 1 Iron (13 each).'
     -   [PASS] HUT :: he has a mallet and a saw of the smith; fault caught
-- `test_dg_country_build_e2e` rc 1, 354 s, 2 SCRIPT ERROR, peak 4823 MB, 2 beside at start
+- `test_dg_country_build_e2e` [b9474058] rc 1, 354 s, 2 SCRIPT ERROR, peak 4823 MB, 2 beside at start
     - [FAIL] HOUSE :: a house goes up whole on the country's ground (holds false, with the fault false) -- (258.0, 30.19271, -376.0), 6 pieces
     - [FAIL] PLACE :: two houses and a hearth are no place (holds false, with the fault true) -- 0 houses
     - [FAIL] PLACE :: three houses and a hearth stand on the page (holds false, with the fault false) -- 0
@@ -45,8 +46,8 @@
     - [FAIL] FOLK :: a household has come to live there (holds false, with the fault false) -- 0 people after 60 days
     - SCRIPT ERROR: Invalid access to property or key 'population' on a base object of type 'Dictionary'.
     - SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
-- `test_dg_country_build_e2e` rc 0, 263 s, 0 SCRIPT ERROR, peak 5336 MB, 1 beside at start **green this time**
-- `test_dg_earth_e2e` rc -9 (killed, memory?), 386 s, 0 SCRIPT ERROR, peak 4879 MB, 1 beside at start
+- `test_dg_country_build_e2e` [b9474058] rc 0, 263 s, 0 SCRIPT ERROR, peak 5336 MB, 1 beside at start **green this time**
+- `test_dg_earth_e2e` [b9474058] rc -9 (killed, memory?), 386 s, 0 SCRIPT ERROR, peak 4879 MB, 1 beside at start
     - no FAIL line; last lines:
     -   (info) shoulder: marked (250, 11, 141), struck (250, 11, 141), busy true, last { "ok": true, "broken": true, "mat": "turf", "dug": { "turf": 1 }, "goods": {  }, "deed": &"" }
     -   (info) shoulder: marked (249, 10, 143), struck (249, 10, 143), busy true, last { "ok": true, "broken": true, "mat": "turf", "dug": { "turf": 1 }, "goods": {  }, "deed": &"" }
@@ -54,19 +55,29 @@
     -   [PASS] GROUND :: over the shoulder too the blow lands where the mark was -- 4 of 4
     -   [PASS] TOOL :: the key changes spade for pick
     -   [PASS] GOODS :: there is bare stone to work by the quarry -- (17.03074, -148.1955)
-- `test_dg_hold_e2e` rc 6, 222 s, 0 SCRIPT ERROR, peak 4332 MB, 2 beside at start
+- `test_dg_hold_e2e` [b9474058] rc 6, 222 s, 0 SCRIPT ERROR, peak 4332 MB, 2 beside at start
     - [FAIL] HO4 :: opening eight plots and more holds the main thread shortly -- 21805 us; 12 plots, 4 were open before
     - [FAIL] HO4 :: two hundred strokes: each job taken and started in time -- 78 cells; median frame 0 us, 95 of 100 under 3816 us, longest 12807 us; a stroke itself 5636 us at most; a sum of about half a millisecond took up to 522 us; worker job 214 ms; { "copy": 165, "task": 6838, "plot": 44, "floor": 12768, "plants": 7 }
     - [FAIL] HO1 :: a shot in the pit stops in its wall -- at (-37.57238, 4.0, 56.73736), -0.25 m under the grass
     - [FAIL] HO1 :: one from above in its floor -- (-46.66174, 3.995188, 56.73736)
     - [FAIL] HO5 :: he stands in a passage under whole turf and is let be -- (0.03125, 3.250193, 0.03125) of (-40.76173, 2.8, 56.63736)
     - [FAIL] HO2 :: and she scrambles out of it -- 0.0 m on
-- `test_dg_perils_beasts_e2e` rc 1, 350 s, 0 SCRIPT ERROR, peak 5502 MB, 1 beside at start
+- `test_dg_perils_beasts_e2e` [b9474058] rc 1, 350 s, 0 SCRIPT ERROR, peak 5502 MB, 1 beside at start
     - [FAIL] COST :: a raid's own frames stay under 4 ms (holds false, with the fault false) -- us at most: planned 1917, a body 32742, else 7925
-- `test_dg_perils_dead_e2e` rc 1, 404 s, 0 SCRIPT ERROR, peak 5614 MB, 1 beside at start
+- `test_dg_perils_dead_e2e` [b9474058] rc 1, 404 s, 0 SCRIPT ERROR, peak 5614 MB, 1 beside at start
     - [FAIL] WHO :: the one who lies there is the one missing, and the others have the names they had (holds false, with the fault false) -- 'Lamwin Tedrics'; missing ["Aga Tedrics"]; 6 lived there, 5 do
     - [FAIL] SAVED :: raiders, the dead one at the door and those who stand are all there again (holds false, with the fault false) -- 3 raiders, 1 settlers out, 5 people; 'Lamwin Tedrics' 1.3 m from a door
     - [FAIL] COST :: a raid's own frames stay under 4 ms (holds false, with the fault false) -- us at most: planned 4529, a body 59738, else 4975
+- `test_enlist_frontier` [b9474058] rc -9 (killed, memory?), 329 s, 0 SCRIPT ERROR, peak 4668 MB, 2 beside at start
+    - no FAIL line; last lines:
+    - PASS [SERVE] SIGNED: on the roll as a footman, the bounty in the one purse  (purse 225 -> 255, the Colony of Bramoias, until day 4177)
+    - region settlement hamlet_1 "Zaniamere" at (-560, 400): grain, green round green, 8 buildings, hearthfolk, blossom_vale
+    - region settlement hamlet_2 "Bramegard" at (-200, -560): timber, street round timber_yard, 10 buildings, hearthfolk, pine_upland
+    - region settlement hamlet_3 "Osaias" at (-480, -100): stone, cross round shrine_close, 7 buildings, hearthfolk, mixed_forest
+    - PASS [SAVE] F5/F9 in service: the same term, realm, wages and roll  ({ "status": "serving", "realm_name": "the Colony of Bramoias", "late": false, "spoke": false, "call": { "army": 432345564227567639, "enemy": 0, "town": 216172782113783821,
+    -     { "status": "serving", "realm_name": "the Colony of Bramoias", "late": false, "spoke": false, "call": { "army": 432345564227567639, "due": 6005880, "enemy": 0, "town": 216172782113783821 }, "called": { "432345564227567639|21617278211378
+- `test_envoys` [b9474058] rc 1, 590 s, 0 SCRIPT ERROR, peak 4154 MB, 2 beside at start
+    - FAIL [EMBASSY] within two years and a half a neighbour's court turns to him by itself  (after 614 days, wars 1)
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
@@ -96,3 +107,9 @@
 | test_dg_ore_e2e | b94740585 | pass | 482 | 4.8 | yes |
 | test_dg_perils_fire_e2e | b94740585 | pass | 529 | 5.6 | yes |
 | test_dg_two_slots_e2e | b94740585 | pass | 259 | 5.3 | yes |
+| test_dg_ways_cell_e2e | b94740585 | pass | 288 | 4.4 | yes |
+| test_dg_ways_ground_e2e | b94740585 | pass | 378 | 4.8 | yes |
+| test_dg_ways_siege_e2e | b94740585 | pass | 269 | 5.0 | yes |
+| test_dg_ways_unit | b94740585 | pass | 189 | 3.0 | 0 |
+| test_earth_ground | b94740585 | pass | 40 | 3.0 | 0 |
+| test_dg_works_e2e | b94740585 | pass | 271 | 5.4 | yes |

@@ -1,5 +1,12 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-25 05:58 UTC. `claude/cloud-y-land` addcf6def (on batch 8): the lead's two lists are built, the last round runs; not READY yet.**
+- **Second list in it:** purple sods off the crofts' roof, tufts instead of lawn under the scenic places, open ground before each spot, signs for seven more kinds; where nobody lives the crows have it instead of the smoke.
+- **The wood's wolves** by day in a calm world: they stand up, look, one gives voice, they go off when he comes on or stands his ground, nearer to one who limps, runs or carries meat (`test_wolves_wary`, four of five green, the fifth row is being run with more time).
+- **Green on it or its last parents:** country_places 8/8, places_journey 13/13, first hour 5/5, living den 13/13, live combat 10/10, place_signs 5/5, 3,277 scripts load, the caravanserai's bank (17/17). Contract: only CREATURES' six PB13 are red.
+- **What moves a place** (fronts to the road, Z's WN1) lies on `claude/cloud-y-fronts` and waits for `country_rev`.
+- **Not seen by me:** how any of it looks in the country. Two rides for pictures failed here (memory, a software renderer too slow); the lead photographs on the PC.
+
 **2026-12-25 05:00 UTC. The lead's ride: his five points are built on `claude/cloud-y-land` 0dd997c3c (on batch 8), not READY; its tests run now.**
 - **In it:** turf in the ground's own colour; earth and turf in every slope; trodden ways from the road, crows and tall smokes (`place_signs.json`); a shore round the pools; tufts on open old ground. `test_place_signs` 5 of 5. How it looks in the country I have not seen yet: the first ride for pictures was killed for memory.
 - **Threads of each kind of world** (PR) are in it: played through by keys in five worlds, 14 of 14 each.

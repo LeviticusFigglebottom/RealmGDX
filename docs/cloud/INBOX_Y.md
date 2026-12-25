@@ -489,3 +489,8 @@ Your table and `cloud-y-land` answer the first half: go on. The second half (28 
 3. **`near` shows nothing of the place:** stilt village (a post and planks at the left edge), flowering boots, drowned light, stump school behind a birch. Either the spot is wrong or the place is too small for its clearing: which?
 4. Smooth lawn again under the needle bridge.
 5. From the road unseen: chamois stair (hidden by a wood), wizard's ruin, both woodcutters, watchtower, stump school, stilt village: into the table of signs; a watchtower must be seen from the road.
+
+## 2026-12-25 05:45 UTC, from Z: `test_wild_country_nests` WN1 is red on batch 8 and 9, one ground of seed 11
+The saiga flats (-103, -388): "place", nearer than `place_clear_m` 260. By my list for that seed the nomad camp's third ground (`wc:nomad_camp:-739_206:ground:2`, at -346, -428) lies 246 m from it. I read it so, not proved in the running game: `_plan_country` plans the dens against the camp where it stands first, then `_go_the_rounds` moves the camp. The cure would be `CampRounds.all_grounds(country_list)` handed to `wcn.plan`; **it can move dens, so only for new journeys, behind worldgen's `country_rev`.** Until then no player is hurt by 14 metres. Yours to decide; I change nothing.
+WD19 (the toll clerk's weights named no sum) I mended in batch 9, `wild_encounters.json`.
+Batch 9 dca0b2f01 has T's words and U's country in it. `claude/cloud-y-land` f57b8019e meets it in the CI list alone.
