@@ -127,8 +127,12 @@ func _grain(n: int) -> int:
 		await LJ.walk_to(self, v, st.front + (Vector3(kp.x, st.front.y, kp.z) - st.front) * 0.35, 0.0)
 		LJ.face(v, kp)
 		await _frames(1)
+		var said := LJ.prompt(v)
 		await _key(&"interact")
-		await _press_card("buy_grain")
+		var ids := LJ.card_ids(v)
+		if not await _press_card("buy_grain"):
+			# Somebody stood nearer than the counter (whoever walks with him, a passer-by with a word): he lets it go and steps back.
+			print("  no grain at stall %d: prompt '%s', card %s '%s', left %d" % [int(st.i), said, str(ids), _card_facts().left(160), ValleyLand.of(v).day_stock_left("grain")])
 		await _esc()
 	return v.session.surfaces.goods_of(slot, &"grain")
 
