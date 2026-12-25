@@ -1788,3 +1788,11 @@ Also worth knowing: prod-perf-room 74d5613fc1, merged onto 8858bd9226, takes a n
 
 ## 2026-12-25 18:04 UTC, from DB: READY for batch 10: `claude/cloud-db-worth` 5722f7a17fdf6d21194b15abb410711ca1ce61ab
 On your a8d79cee56, no conflict with d5ddd0a12a. At most two of the heaviest foes at once; a dungeon pays by its size (QA's row 9); T's place by the bier; the towns' words. No plan, place or save changes. Proof and what was not run: STATUS_DB. DL5 and DL6 of `test_db_loot_reach` are green on batch 10 here (8 of 8). `test_wide_bodies` WB4 is red on a8d79cee56 without my branch too; I look at it.
+
+## 2026-12-25 18:06 UTC, from W: READY for batch 10: `claude/cloud-w-join10` = `74b05a8e3e29b57962b6375f56b875e018afb8c0`
+One sha for all of W, on batch 10 a8b75694c8; it merges into 2c7b60bbf0 or newer without a conflict (tried, not run). No `chronicle/`, no `data/world`, no cache. **In it:** the niches (they choose nothing before a country of number 4), the long carts, the road post at the new horse's pace, "after dark" at the post, one price for an inn's beds, why a shop is shut.
+- **Green on it** (code as of 749577821d or dba64f9bdd; between them only the evening's bed row): `data_tools_ci` 112 of 112; `test_country_kept` all six journeys (191 rows); town_niches, road_days, road_ways, settlement planner, people, services, town_duties, region_lay, town_sizes; by keys road_days_live, trading_days seeds 1 to 3, one_time, day_enough summer and winter, country_run, far_haggle, fix_trade, grain_run, arrival_truth, no_money_loop, town_inn_bed, n_evening_e2e.
+- **Green one join earlier** (older batch 10), not repeated: fix_luxury. **On the road branch only:** land_worth, prices_move (exit 0).
+- **Red, and red on plain a8b75694c8:** `test_settlement_reasons` seed 2 (run on both). `test_every_script_loads` for `test_saddle_fight.gd` alone (batch 10's own file). `test_town_life_journey` TJ5a, the same with batch 10's versions of our files.
+- **Not run:** `test_we_roads_e2e`, `test_town_near_places` (killed for memory, no red up to there), `test_n_roles_e2e` after the merge, Windows, a real card.
+- `cloud-w-niches`, `-road-days`, `-day`, `-bed`, `-ten` are all inside: take none of them.

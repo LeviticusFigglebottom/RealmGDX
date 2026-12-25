@@ -1,15 +1,19 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## Session of 25 December, 13:08 UTC (newest)
-**14:50 UTC.** All parts are joined on `claude/cloud-w-ten` (batch 10 d700a97ae8); eleven suites and every data lint run on it now. **Not READY yet.**
-| Part | Branch | State |
+## HANDOFF 25 December, 18:06 UTC (newest; read this first)
+**READY to Z: `claude/cloud-w-join10` 74b05a8e3e29b57962b6375f56b875e018afb8c0**, all of W on batch 10 a8b75694c8. What is green, red and not run stands in INBOX_Z of this hour.
+| Order | Page | Result |
 | --- | --- | --- |
-| The niches (`w/NICHES.md`) | `claude/cloud-w-niches` fa71a4efb | twenty countries, none twice in one; 8 of 8; planner, people, duties, region_lay green |
-| The road brings goods (`w/ROAD_DAYS.md`) | `claude/cloud-w-road-days` | by keys 7 of 7: ten pieces of stone for 102, sold at the carts for 186. The ten trading days on seed 3 run |
-| Does a day hold enough (`w/DAY_ENOUGH.md`) | `claude/cloud-w-day` aa0bac878 | **LEAD: yes.** An errand of an hour fits before dark on every day of both seasons on five seeds. A winter day's work in the village does not on seed 3 (23 days of 90). The road post now says "after dark". The sun is up 5:30 to 19:00 all the year; only snow makes winter longer |
-| The inn's bed on the first page (QA, row 2) | `claude/cloud-w-bed` | in work |
-| QA's row 4 (stranger after he has saved a village) | | MQ has it in `cloud-mq-hamlets10`; I do nothing |
+| The niches (the owner's order on towns) | `w/NICHES.md` | sixteen, twenty countries, none twice in one; from country number 4 on (`TownNiches.FROM`) |
+| Seed 3's thin trade: the road brings goods | `w/ROAD_DAYS.md`, `w/TRADING_DAYS.md` | +59, +44, +45 a day on seeds 1 to 3 (were +41, +21, +2) |
+| Does a day hold enough | `w/DAY_ENOUGH.md` | yes, summer and winter, five seeds, with three hours of work besides |
+| QA AUDIT_10 | | row 2: one price at both of an inn's cards, the cheapest free bed from the table, why a shop is shut (the first page's row is X's); row 4 MQ has; row 9 DB has |
+| Found on the way | `w/reach/travel.md` | the road post goes by the new horse (6.4 m/s); OT5 tells when they part |
 
+- **Waiting for:** the lead (an earlier dusk in winter?), worldgen (number 4: then the niches choose), Z (the join), X (the bank's debts through `ValleyDebtCollector`: yes, X builds it).
+- **Next:** the niches in what one sees and is told (signpost, talk, map) once number 4 lies; `test_town_niches` TN4 once on Windows (its answer is pinned).
+- **Not proved:** nothing of today was seen on a card; the winter letter's woman who was not to be met before 12:45 (told MQ, cause unknown).
+- **Traps:** two games at a time on this machine, no third (four were killed today); a waiting loop with `pgrep -f` finds its own command line; `git add -u` closes a merge with its markers still in: look for `<<<<<<<` before every join's commit.
 
 ## HANDOFF 25 December, 10:40 UTC
 **The lead's three orders of 07:05 UTC are done.** Nothing of W runs any more.
