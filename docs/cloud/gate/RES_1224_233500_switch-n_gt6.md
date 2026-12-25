@@ -1,6 +1,6 @@
 # Result 1224_233500_switch-n_gt6 (part, 10 to come, by GT6)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **27 pass, 4 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 37
+- **27 pass, 5 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 37
 
 taken by GT6, 23:30 UTC, begun at once: the first twelve, test_n_land_e2e to test_n_tavern_e2e. The rest follows here by dozens; **whoever is free may take from the bottom, test_n_month_e2e upward: name them in your RES.**
 
@@ -44,6 +44,7 @@ From 00:08 UTC on what had not begun runs on claude/pc-country-on 4d04747b (the 
 | test_n_rv_plots_e2e | d7bfed25 | pass | 257 | 4.5 | 0 |
 | test_n_band_e2e | d7bfed25 | **FAIL** rc=1 | 319 | 4.0 | 0 |
 | test_n_audit2_e2e | 4d04747b | pass | 197 | 4.0 | 0 |
+| test_n_fights_e2e | 4d04747b | **CUT at 1801 s** | 1801 | 4.6 | 0 |
 | test_n_wading_e2e | 4d04747b | pass | 108 | 3.9 | 0 |
 | test_n_week_e2e | 4d04747b | pass | 558 | 4.5 | 0 |
 | test_n_band_e2e (country_off) | d7bfed25 | pass | 327 | 4.0 | 0 |
@@ -73,4 +74,21 @@ From 00:08 UTC on what had not begun runs on claude/pc-country-on 4d04747b (the 
 ```
   [FAIL] PLACES :: every place, nest and ground stands where the world cleared for it (51) -- not cleared: ["wc:farmstead:359_-33", "wc:nomad_camp:38_-405", "wc:hanging_tree:-864_343", "wc:tor:334_-513", "wc:barrow:628_174", "wc:hermit_cottage:-624_-571", "wc:fishing_weir:-73_-897", "wc:caravanserai:-515_-40", "wc:sacrificial_altar:947_-53", "wc:gallows_hill:-551_522", "wc:plague_pit:33_490", "wc:mushroom_hollow:826_543", "wc:gibbet_cage:-523_931", "wc:oracle_cave:390_865", "wc:sc:drowned_light:309_99", "wc:sc:moss_king:724_-380", "wc:sc:lace_lady:955_102", "wc:sc:post_office:853_290", "wc:sc:
   [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
+```
+
+**test_n_fights_e2e** @ 4d04747b (rc=-9, 1801 s)
+```
+... last lines:
+    TOAST [1228.3] The birds have gone to ground, and the cloud piles up. Thunder by noon.
+    TOAST [1231.8] The moth roost is close: gloom moths about. Go closer to watch from cover, fight or drive them off.
+    TOAST [1245.0] The wind has dropped and the far hills are going grey. Fog soon.
+    TOAST [1364.3] The wind has dropped and the far hills are going grey. Fog by noon.
+    TOAST [1400.2] You are warm again.
+    TOAST [1423.1] The birds fly high again. It will clear by noon.
+    TOAST [1439.8] The birds fly high again. It will clear by afternoon.
+    TOAST [1590.4] The birds fly high again. It will clear by evening.
+    TOAST [1622.7] A grey curtain of rain hangs over the karst spires ahead.
+    TOAST [1710.0] White fog lies over the temperate meadow ahead.
+    TOAST [1720.6] The wind has dropped and the far hills are going grey. Fog soon.
+    TOAST [1740.2] Swallows hunt low over the grass. Rain by evening.
 ```
