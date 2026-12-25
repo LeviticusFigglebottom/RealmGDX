@@ -771,7 +771,10 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	if not a.held:
 		_follow(a, dt, minute)
 		if a.phase != PH_INDOORS:
-			if a.tier == TIER_A and (Engine.get_process_frames() + a.eid) % 4 == 0:
+			if a.tier != TIER_A:
+				a.aside.want = Vector2.ZERO        # he looks round no more, so he goes back to his place: the last wish held him a pace beside it for good
+				a.aside.hurry = false
+			elif (Engine.get_process_frames() + a.eid) % 4 == 0:
 				_look_round(a)
 			a.pos2 = HandBars.or_else(a.base + a.aside.step(dt), a.base)
 			if a.walk == null and HandBars.barred(a.base):
