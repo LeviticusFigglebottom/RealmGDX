@@ -14,6 +14,7 @@ extends SceneTree
 ##   part=drills  the other drills, each begun as the card begins it and done by the keys: SL10 the bow: a shot let go too soon does not count,
 ##                three at full draw do   SL11 crouching along beside somebody; upright, or with nobody near, it does not count
 ##                SL12 a run   SL13 spells of the kind, out of town, by the cast key; and each time the step's number is his
+##                SL14 what the library's card sells as a lesson teaches
 ##   SL9  the walk came to its end (a SCRIPT ERROR ends a part before it)
 ## Planted: SK_SCHOOL_FAULT as in test_sk_schools.gd; NOSTEP=1 gives the step no number.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_schools_live.gd -- part=yard   (each part some minutes, 3 GB)
@@ -22,7 +23,7 @@ const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
 const FP := preload("res://tests/sk/test_sk_schools.gd")
 const J := preload("res://tests/sk/sk_magic_journey.gd")
-const LEAST := {"look": 2, "yard": 7, "hamlet": 5, "night": 5, "drills": 6}
+const LEAST := {"look": 2, "yard": 7, "hamlet": 5, "night": 5, "drills": 7}
 
 var D: RefCounted
 var v: LivingValley
@@ -406,6 +407,20 @@ func _drills(all: Array) -> void:
 		var r: Dictionary = await J.cast(self, v, 8000)
 		cast.append([r.get("ok", false), r.get("reason", "")])
 		await create_timer(1.2).timeout
+	# what a house sells as a lesson: the city's library, its old chronicles for three coppers
+	var lib := {}
+	for e: Dictionary in tl.towns(v):
+		for bz: Dictionary in e["businesses"]:
+			if String(bz["kind"]) == "library" and String(bz["sid"]) == String(t["sid"]):
+				lib = bz
+	await _set_down((lib["pos"] as Vector3) + Vector3(5, 0, 5))
+	await _to(10.0)
+	var x0 := b.xp(slot, "tactics")
+	await D.go_to(lib)
+	await D.press(&"interact")
+	var bought: bool = await D.click("act:study_history")
+	_gate("SL14", bought and b.xp(slot, "tactics") > x0, "a lesson bought at the library's card teaches", [lib.get("name"), bought, x0, b.xp(slot, "tactics")])
+	await _shut()
 	_gate("SL13", staff and flame and _has("elements", was), "three spells of the kind, and the next costs less", [staff, flame, cast, "left", _left(), was, fx.call("elements")])
 
 
