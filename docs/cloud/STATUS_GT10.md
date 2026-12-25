@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2026-12-25 21:37 UTC (running: 1225_205119_final-e-gt7_gt10 test_town_near_places, 1225_205119_final-h-gt10 test_town_every_house; 3 suites waiting)
+Heartbeat: 2026-12-25 21:51 UTC (running: 1225_205119_final-h-gt10 test_n_city_e2e, 1225_111441_z-b9-core_gt10 test_dg_earth_e2e; 0 suites waiting)
 
 ## HANDOFF 25 Dec, 20:50 UTC (read this one first; the gate of cloud-z-final comes before the end)
 GT10 is a headless Linux test runner. It changes nothing in the game. Every verdict is pushed in `gate/RES_*_gt10.md` (about 700 runs since 24 Dec 19:26 UTC). Nothing of it waits here.
