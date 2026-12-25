@@ -12,6 +12,8 @@ GT9 has test_quest_where to test_story_play_past; all the others run here.
 
 **test_place_book, 25 of 26: PB5, the pin came back, only the ground under it was not finished yet.** Before and after the quick load all is alike but the pin's height: 24.736 before, 24.251 after, at the same (463, 11). A pin is kept with no height (`mk.pin(slot, Vector3(x, 0, z))`); `Goal.pin` asks the ground for it each time, and 60 frames after a load the page there is, by all signs, not built, so the rougher number of the country's plan answers. In the two rows after it (the journey by card, the defeat) the height is 24.73569 again, the same as at first, and both are green. Nothing is lost for the player. The test's: compare the pin's x and z, or wait until the ground there is live. Green on 0acb6255.
 
+**test_player_words, 10 of 11: PW1, the storm eel's page has nothing under "Carries"** (`bestiary:storm_eel`), one thin page of 929. The creatures', not the map's, and known: a59ff9ec4 gives the words, and with it the suite is green on batch 9 as it stands now (8f74893d3, GT5). It goes when the branch takes the newer batch 9.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_z_first_hour | - | PASS | 340 | 4.4 | 0 | 1414 | d49463a6 |
