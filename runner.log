@@ -627,3 +627,11 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 13:56:19 1225_134221_motion-bench1_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 117, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:56'}
 13:59:04 1225_103351_dungeons_gt3 {'name': 'test_site_puzzles_by_hand.PH6_laid_out_by_hand_and_seed_6', 'verdict': 'PASS', 'rc': 0, 'sec': 1396, 'peak': 3.4, 'se': 0, 'leak': False, 'beside': 1, 'end': '13:59'}
 14:03:49 1225_134350_perf-quick6_gt3 {'name': 'test_owned_places', 'verdict': 'PASS', 'rc': 0, 'sec': 285, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 1, 'end': '14:03'}
+14:05:48 1225_140002_motion-bench2_gt3 {'name': 'test_take_seat', 'verdict': 'red', 'rc': 1, 'sec': 119, 'peak': 3.1, 'se': 61, 'leak': False, 'beside': 1, 'end': '14:05'}
+14:05:48 1225_140002_motion-bench2_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 118, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '14:05'}
+14:11:58 1225_140007_motion-bench3_gt3 {'name': 'test_n_water_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 369, 'peak': 4.9, 'se': 0, 'leak': True, 'beside': 1, 'end': '14:11'}
+14:12:04 1225_103351_dungeons_gt3 {'name': 'test_site_puzzles_by_hand.PH6_seeds_11_12', 'verdict': 'PASS', 'rc': 0, 'sec': 2045, 'peak': 3.6, 'se': 0, 'leak': False, 'beside': 2, 'end': '14:12'}
+14:12:38 1225_140007_motion-bench3_gt3 {'name': 'test_horse_ride', 'verdict': 'PASS', 'rc': 0, 'sec': 40, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 1, 'end': '14:12'}
+14:15:27 1225_141140_motion-bench6_gt3 {'name': 'test_take_seat', 'verdict': 'red', 'rc': 1, 'sec': 149, 'peak': 3.1, 'se': 61, 'leak': False, 'beside': 2, 'end': '14:15'}
+14:17:43 1225_141140_motion-bench6_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 135, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '14:17'}
+14:20:42 1225_133002_perf-room2_gt3 {'name': 'test_places_apart', 'verdict': 'PASS', 'rc': 0, 'sec': 179, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '14:20'}

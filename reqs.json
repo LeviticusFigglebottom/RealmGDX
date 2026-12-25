@@ -519,5 +519,13 @@
  "1225_140007_motion-bench3_gt3": {
   "branch": "claude/prod-motion-bench",
   "commit": "b3c16802b"
+ },
+ "1225_141140_motion-bench6_gt3": {
+  "branch": "claude/prod-motion-bench",
+  "commit": "e2b2e0072"
+ },
+ "1225_133002_perf-room2_gt3": {
+  "branch": "claude/prod-perf-room-cmp",
+  "commit": "474d4878c"
  }
 }
