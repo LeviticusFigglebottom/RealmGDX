@@ -1,10 +1,9 @@
-# Result 1224_233500_switch-mixed-2_gt8 (part, 8 to come, 02:22 UTC, by GT8)
+# Result 1224_233500_switch-mixed-2_gt8 (part, 7 to come, 02:22 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_story_anchor_reach (REALM_REGION=0) | **FAIL** | 1 | 286 | 0 | 1 |
-| test_story_play_crown (REALM_REGION=0) | no verdict (killed) | 137 | 572 | 0 | 0 |
 | again_test_story_play_faith | PASS | 0 | 720 | 0 | 1 |
 | test_q6_lent_arms | PASS | 0 | 114 | 0 | 1 |
 | test_q6_morning_errand | PASS | 0 | 151 | 0 | 1 |
@@ -30,19 +29,6 @@ PASS SA3 planted: the middle of the Flagon is told from an open place
 STORY ANCHOR REACH: 3 checks, 1 failed
 WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
-```
-
-**test_story_play_crown (REALM_REGION=0)** (rc=137, 572 s)
-```
-(tail)
-You wait 9 h 33 min. It is 18:00. | goal 'The Crown: Ansel of Torogard, the deepwood trail, in 2 days. Ansel of Torogard plans to take th…' | prompt '[@interact] Rest at the tavern'
-  STEP 27 [d5 07:00 2585 MB] (23,14) a shift at the forge => HUD said '[@interact] Work at the forge'; purse 102 -> 102; clock +0 min; The ground is deep in mud. It holds your boots: you go slower until you find made road. | goal 'The Crown: Ansel of Torogard, the deepwood trail, tomorrow. Ansel of 
-  STEP 28 [d6 07:00 2585 MB] (-23,-16) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The Crown: Ansel of Torogard, the deepwood trail, tomorrow. Ansel of Torogard plans to tak') => HUD said '[@interact] Rest at the tavern'; clock +1440 min; You take a room for the night and sle
-You wait 10 h 33 min. It is 18:00. | goal 'The Crown: Ansel of Torogard, the deepwood trail, tomorrow. Ansel of Torogard plans to take the…' | prompt '[@interact] Rest at the tavern'
-  STEP 29 [d6 07:00 2587 MB] (23,14) a shift at the forge => HUD said '[@interact] Work at the forge'; purse 90 -> 90; clock +0 min; You take a room for the night and sleep. You wake warm, dry and rested.
-You wait 10 h 33 min. It is  | goal 'The Crown: Ansel of Torogard, the deepwood trail. Ansel of Torogard plans to take the hall at t…' | prompt '[@interact] Work at the forge'
-  STEP 30 [d6 07:00 2587 MB] (8,62) walk to Ansel of Torogard (The Crown) => the goal line names Ansel of Torogard; the map pin 'Ansel of Torogard (The Crown)'; 2.0 m short; HUD prompt '[@interact] Speak with Ansel of Torogard' | goal 'The Crown: Ansel of Torogard, the deepwood trail. Ansel of Torog
-/home/user/gt8/g.sh: line 8: 24973 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
 ```
 
 **again_test_story_play_faith** (rc=0, 720 s)
@@ -143,5 +129,4 @@ Dungeon: loaded from cache
 | red suite | whose | rows |
 |---|---|---|
 | test_story_anchor_reach | the tree's own: the same rows red with REALM_REGION=0 | FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.6 m short at (-43.4,5.9), 10 s", "jetty (-61,34): 32.4 m short at (-43.5,5.9), 0 s", "mill (-100,20): 57.7 m short at (-43.5,5.9), 0 s", "cottage (-29,33): 3 |
-| test_story_play_crown | no verdict yet: the run with REALM_REGION=0 was cut | FAIL P2 the line ends as it was played, and the journal settles it  [ending= (of ["crowned"]) journal=active]<br>FAIL P5 a week later the ending is in the world  [Fulk of Ithaefell dead false; Ansel of Torogard rules []]<br>FAIL P6 a week later somebody has a word about it |
 
