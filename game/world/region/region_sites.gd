@@ -448,7 +448,7 @@ static func plan_mouths(design: RegionDesign) -> Array:
 	var by_id := {}
 	for ps: Dictionary in design.plan.get("sites", []):
 		by_id[String(ps.get("id", ""))] = ps
-	var heads := SiteMouths.heads(design.plan, design.dungeon_roster) if not specs.is_empty() else {}
+	var heads := SiteMouths.heads(design.plan, design.dungeon_roster) if not specs.is_empty() and not RegionSwitch.first(design.country_rev) else {}      # the first country keeps its arches
 	for spec: Dictionary in specs:
 		var ps: Dictionary = by_id.get(String(spec.id), {})
 		if ps.is_empty():
