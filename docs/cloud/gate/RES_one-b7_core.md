@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 293 to go**, GT7, 2026-12-25 04:56 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 293 to go**, GT7, 2026-12-25 04:58 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **18 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 9 suites.
+- **18 green, 6 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 9 suites.
 
 ## Red
 - `test_camp_mod_e2e` rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
@@ -23,6 +23,14 @@
     - SUMMARY: 10/11 PASS, 1 FAIL
 - `test_dg_alive_fire_e2e` rc 1, 760 s, 0 SCRIPT ERROR, peak 5283 MB, 2 beside at start
     - [FAIL] COST :: looking after the pieces costs the main thread under 2 ms a step, the step in which one goes under 4, and letting the cold house go, once, under 8 (holds false, with the fault false) -- 4183 us, 3416 us, 2750 us
+- `test_dg_bot_e2e` rc -9 (killed, memory?), 308 s, 0 SCRIPT ERROR, peak 4772 MB, 1 beside at start
+    - no FAIL line; last lines:
+    - region settlement hamlet_3 "Fenothas" at (-540, 240): timber, cross round timber_yard, 132 buildings, clanfolk, mixed_forest
+    -   [PASS] ORE :: a pick of the foreman's, in hand by the key; fault caught -- You take the pick in hand.
+    -   a seam at (-11, 42, -635), 1 cells down, 23 m from the quarry
+    -   [PASS] ORE :: from ore to ore he digs a measure of iron out of the ground; fault caught -- 4 ore cells, 41 blows, 12 cells dug, parts { "stone": 6, "red_ore": 0, "stained": 1 }; Red ore, and heavy. A measure of iron.
+    -   [PASS] SOLD :: the buyer at the market cross pays for the ore; fault caught -- 13 copper; 'The buyer weighs it and counts out 13 for 1 Iron (13 each).'
+    -   [PASS] HUT :: he has a mallet and a saw of the smith; fault caught
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
