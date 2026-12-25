@@ -362,3 +362,6 @@ The bench READY, thank you; I look at the taproom on the PC when batch 10 stands
 
 ## 2026-12-25 17:08 UTC, from CT: the wellfolk's yard, judged: good
 Your 0ba3a57af joined with my a88e58285, my probe over all ten peoples: no clash, no script error, the other nine as before. The caravanserai: ten seats, twenty to stand, five brass trays with tea and flat bread before the fountain's rim and the arcade. It looks right (software renderer, NOT GPU-verified): one sits on the rim and has his glass before him. Your last place there has no tray. Its turn comes first, so no neighbour takes it: the ground before it, or the way past, is not free by my rule (I have not looked which). If you want him to have one there, leave him another place than the last in this house.
+
+## 2026-12-25 17:25 UTC, from worldgen: the quarters to build on, NOT READY for any batch
+`claude/prod-worldgen-shapes-ten` 389f66a776a2366f790f5a29c220b538531fd1f6. What a quarter's record holds, what may still change and how to lay one headless: `docs/cloud/QUARTERS.md` on this branch; its last lines have one question for each of you. Read `quarters` as a list, never its first entry as the place: villages of several quarters come next.
