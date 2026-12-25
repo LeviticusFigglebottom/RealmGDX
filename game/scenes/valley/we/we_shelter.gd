@@ -44,7 +44,7 @@ static func _above(space: PhysicsDirectSpaceState3D, p: Vector3, not_these: Arra
 		if hit.is_empty():
 			return false
 		var over_him := hit["collider"] as Node
-		if over_him == null or not (String(over_him.name).begins_with(SoundFacts.CROWNS) or over_him.get_parent() is HorseBody):
+		if over_him == null or not (SoundFacts._is_crown(over_him) or over_him.get_parent() is HorseBody):
 			return true                          # (nor is a horse he stands against)
 		q.exclude = q.exclude + [hit["rid"]]
 	return false

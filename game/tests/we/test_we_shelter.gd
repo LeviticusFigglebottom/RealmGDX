@@ -63,6 +63,7 @@ func _boxes(root: Node3D) -> void:
 	_box(root, Vector3(0, 3, 0), Vector3(4, 0.2, 4))                      # a slab
 	_box(root, Vector3(20, 3, 0), Vector3(4, 0.2, 0.15))                  # a beam
 	_box(root, Vector3(40, 3, 0), Vector3(4, 2, 4), SoundFacts.CROWNS + "1")
+	_box(root, Vector3(100, 3, 0), Vector3(4, 2, 4), "@StaticBody3D@7").set_meta(SoundFacts.NO_ROOM, true)      # a tree of the country whose name another had
 	_box(root, Vector3(60, 1.5, -1.5), Vector3(8, 3, 0.2))                # a wall to the north
 	_box(root, Vector3(80, 14, 0), Vector3(4, 0.2, 4))                    # a roof of a cathedral, or a bridge far above
 	await physics_frame
@@ -71,6 +72,7 @@ func _boxes(root: Node3D) -> void:
 	_ok("SH1", WeShelter.over(sp, Vector3.ZERO), "a slab over him is a roof")
 	_ok("SH1", not WeShelter.over(sp, Vector3(20, 0, 0)), "a beam is none")
 	_ok("SH1", not WeShelter.over(sp, Vector3(40, 0, 0)), "a tree's crown is none")
+	_ok("SH1", not WeShelter.over(sp, Vector3(100, 0, 0)), "nor a crown that has lost its name")
 	_ok("SH1", not WeShelter.over(sp, Vector3(80, 0, 0)), "what is 14 m up is none")
 	var south := WeShelter.here(sp, Vector3(60, 0, 0), Vector3(0, 0, 12))            # it blows from the north, over the wall
 	var west := WeShelter.here(sp, Vector3(60, 0, 0), Vector3(12, 0, 0))
