@@ -32,5 +32,7 @@ COURT_DAY_SUMMARY: passed=36 failed=0
 test_place_folk: 145/145 passed
 ```
 
-**Taken by GT8, 13:46 UTC: test_every_script_loads, test_court_day, test_shipped_cache, test_body_rules, test_place_folk, test_skirts, test_said_gestures, test_greetings, test_seats, test_home_land, test_place_herd, test_rig, test_worn_tools, test_place_folk_walk.** What is not named here is not mine.
+**Had been taken by GT8, 13:46 UTC: test_every_script_loads, test_court_day, test_shipped_cache, test_body_rules, test_place_folk, test_skirts, test_said_gestures, test_greetings, test_seats, test_home_land, test_place_herd, test_rig, test_worn_tools, test_place_folk_walk.** What is not named here is not mine.
 
+
+**FREE, 19:02 UTC: test_home_land, test_place_folk_walk, test_place_herd, test_rig, test_said_gestures, test_seats, test_shipped_cache, test_skirts, test_worn_tools were not begun by GT8.**
