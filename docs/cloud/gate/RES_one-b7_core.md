@@ -1,13 +1,23 @@
 # RES one-b7_core
-- **in work, 306 to go**, GT7, 2026-12-25 04:31 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 304 to go**, GT7, 2026-12-25 04:33 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **8 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
+- **8 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
 
 ## Red
 - `test_camp_mod_e2e` rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
     - CHECK FAIL K4: flint for a hide, hides for a third blade, three blades for a string of shells [{ "ok": false, "at": "choice barter:7", "ids": ["barter:0 (shut)", "barter:1", "barter:2", "barter:3 (shut)", "barter:4 (shut)", "barter:7 (shut)"] }, "[@interact] Barter with Ama Two-Rivers", (-25.77886, 2.508866, 30.94127)]
     - CHECK FAIL K4: the pack's good is in the player's hands
     - TEST camp_mod_e2e FAIL (28 checks, 2 failed)
+- `test_camp_days_e2e` rc 1, 665 s, 0 SCRIPT ERROR, peak 3944 MB, 2 beside at start
+    - CHECK FAIL planted: the same said by another on that day is found
+    - TEST camp_days_e2e FAIL (88 checks, 1 failed)
+- `test_camp_pay_e2e` rc 1, 384 s, 0 SCRIPT ERROR, peak 3903 MB, 2 beside at start
+    - CHECK FAIL P6: and every one shuts
+    - CHECK FAIL P6: a page opens with F1
+    - CHECK FAIL P6: and every one shuts
+    - CHECK FAIL P6: of 679 lines that may be called across the camp none names coin, drawn or not { "A copper says that crow goes first.": "copper" }
+    - CHECK FAIL planted: one coin word put back among them is found
+    - TEST camp_pay_e2e FAIL (57 checks, 5 failed)
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
