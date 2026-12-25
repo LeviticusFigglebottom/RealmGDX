@@ -1,12 +1,13 @@
-# Result 1225_193216_motion-strap4_gt10 (part, 4 to come, by GT10)
+# Result 1225_193216_motion-strap4_gt10 (part, 3 to come, by GT10)
 - branch: claude/prod-motion-mount @ 70b9dff0; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **3 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT10, 19:37 UTC, whole.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_ride_pose (MOUNT_TRACE_1) | 70b9dff0 | **FAIL** rc=1 | 50 | 3.3 | 0 |
+| test_getting_on | 70b9dff0 | pass | 149 | 4.5 | 0 |
 | test_every_script_loads | 70b9dff0 | pass | 133 | 3.2 | 0 |
 | test_saddle_pass [--fixed-fps 60] | 70b9dff0 | pass | 221 | 3.3 | 0 |
 
