@@ -23,7 +23,7 @@ const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 
 ## What may stand on a road's verge (never on its bed): GroundCarpet sows the verge as its land has it, and in a land of long grass that is
-## the tall tuft and the shaft in it (25 Dec: the block this asks lies in such a land since the country has its twelve mouths).
+## the tall tuft and the shaft in it (25 Dec: 182 of them, all on the verge).
 const VERGE_KINDS: Array[String] = ["grass", "tall", "shaft"]
 
 var fails := 0
