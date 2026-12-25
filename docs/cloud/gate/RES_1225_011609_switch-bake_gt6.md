@@ -1,6 +1,6 @@
-# Result 1225_011609_switch-bake_gt6 (part, 2 to come, by GT6)
+# Result 1225_011609_switch-bake_gt6 (part, 1 to come, by GT6)
 - branch: claude/pc-country-on @ f3bd0f7e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 Taken by GT6 whole, 25 December 01:18 UTC, before everything else on this box: A and B on f3bd0f7e, then C and D on 85cb80fd, one after the other, each run in a fresh user folder. E follows only after these.
 
@@ -29,6 +29,7 @@ So the shipped ground gives the same plants as a fresh one, both digests. The FA
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | shipped_cache_check (rows_A_and_B) | f3bd0f7e | **FAIL** rc=1 | 299 | 4.0 | 0 |
+| bake_shipped_cache (why_the_terrain_differs) | f3bd0f7e | pass | 247 | 4.1 | 0 |
 
 **shipped_cache_check (rows_A_and_B)** @ f3bd0f7e (rc=1, 299 s)
 ```
@@ -55,4 +56,15 @@ ROW B2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 | FAIL A Belorgard's flor
 ROW B2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 |      Belorgard live digest 958a15b216946b3b/6196
 ROW B2 REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1 | exit 0
 ROW B | done 01:24:12
+```
+
+bake_shipped_cache (why_the_terrain_differs) @ f3bd0f7e, lines asked for:
+```
+ROW shipped | f3bd0f7e terrain_c2a361a87bab899d4d1e163f.bin 10115928 bytes 404c2537425268be
+ROW again | BAKE: 20 files ({ "craft": 17, "dungeon": 1, "field": 1, "terrain": 1 }), 16412565 bytes, 85.0 s -> ~/gt6/state/xdg_why.WYiQ2z/o
+ROW again | terrain_c2a361a87bab899d4d1e163f.bin 10129931 bytes 03ac8a3057a47750
+ROW again | field_d227072a6325861478c04acd.bin 3457068 bytes dee75c3dfa94fb7c
+ROW REALM_REGION=0 | BAKE: 20 files ({ "craft": 17, "dungeon": 1, "field": 1, "terrain": 1 }), 16398562 bytes, 81.5 s -> ~/gt6/state/xdg_why.WYiQ2z/o
+ROW REALM_REGION=0 | terrain_c2a361a87bab899d4d1e163f.bin 10115928 bytes 404c2537425268be
+ROW REALM_REGION=0 | field_d227072a6325861478c04acd.bin 3457068 bytes dee75c3dfa94fb7c
 ```
