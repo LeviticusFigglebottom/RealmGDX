@@ -1,6 +1,6 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
-## HANDOFF 25 Dec, 21:08 UTC: finished and paused on the owner's word (this one counts; what stands below it is older)
+## HANDOFF 25 Dec, 21:09 UTC: finished and paused on the owner's word (this one counts; what stands below it is older)
 
 **(a) Branches, newest first**
 | Branch | Full sha | On what | State |
@@ -29,7 +29,7 @@ All older `cloud-u-*` branches are inside these or in batch 9/10. Nothing lives 
 | theme, voice, public, op, signal_fit, l10n (strict, keys, literals), save_audit, fork_drift, raw_rng | green | 6e52220751 |
 | datalint | 0 errors | dcb40e1a36 |
 | `test_stop_and_ask_tithe` | 11/11 green | 6e52220751 |
-| `test_war_first_minutes` (new) | seed 19: FM1, FM2, FM3, FM5 green; FM4 (its control at peace) still running as I write | 02d743e6b3 |
+| `test_war_first_minutes` (new) | seed 19: FM1, FM2, FM3, FM5 green, **FM4 red**: my control world is no control. The open world of seed 11 is itself at war (Osuric against Caelilwick), so serjeant and refugee stand there too; its goal line is silent of it, as it should be. Mend the test: a world at peace, or ask FM4 for the goal line alone | 02d743e6b3 |
 
 - **Seen red once, and why:** `test_stop_and_ask_tithe` waited in vain for the collector while four heavy processes shared this machine (its wait is 240 s of the wall clock, and the start alone took 252 s). Run with less beside it, the same row passed.
 - **Test rows I changed, to be judged:** FA1 (a feast's fair on the feast's day, no longer always on a market day), FA9 (many fairs, no longer every one, share the council's evening), FD10 (the next market day, not seven nights on), C6/C6T (absence owes nothing; the price by the sum), TITHE ("worse of you" instead of "Unrest").
