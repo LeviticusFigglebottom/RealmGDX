@@ -45,3 +45,4 @@ SUMMARY: 34/35 PASS, 1 FAIL
 
 ## Notes
 - The answer for s5_ and s6_: NOTHING is shut for good to who plays with the keys. All 24 places (12 and 12) are played to their end, no 'ended stuck' line in either log; the only red row is the known PH1 s3_site_12 plate4, which does not count. s7_: 11 of 12 ended the same way so far, the last is being played.
+- s7_ is in: all 12 played to their end too, no 'ended stuck' line. So for s5_, s6_ and s7_ together: 36 of 36 places can be finished with the keys; the one red row in each is the known plate4.
