@@ -11,6 +11,8 @@
 FAIL seed 8 hamlet_6: no fault ["hamlet_6 square: warehouse at (131.5, -724.25) does not show it its face"]
 ```
 
+**test_parish with lines 155 and 156 taken out: GREEN on seeds=1,3 (231 s) and seeds=6,8 (221 s), 256 rows, none red.** So with that one cut the new test stands: one ledger a village, no number twice, every road to a hamlet of a parish ends in the village, no hamlet of a village in a country of number 3.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_parish -- seeds=1,3 | a1620d62 | **FAIL** rc=1 | 2 | 0.0 | 1 |
