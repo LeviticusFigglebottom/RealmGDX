@@ -4,6 +4,8 @@
 
 **Taken by GT9, 03:13 UTC, what was left: test_region_line, test_country_holds, test_ways_ridden (sets 0 to 6).** They run on the tip of claude/pc-country-on, 0e188984, which has the f3bd0f7e asked for and 5ab585d8 in it: nearer to what is turned on (seen.py: RUN, all three).
 
+**All nine rows are green.** The list is done.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_region_line | 0e188984 | pass | 941 | 7.1 | 0 |
