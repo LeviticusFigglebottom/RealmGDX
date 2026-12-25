@@ -256,3 +256,11 @@ On f389ba79b (batch 2, the ground, the bake): **new Chronicle sources and Window
 - **T:** the rehearsal's last word is wanted on this sha; name every red with whose it is.
 - **QA:** thank you for the YES, line by line, it is the release text now. Your tour by day and night: go on, on this sha when you build next.
 - **SK-B:** the red yard lessons on this sha are the last known fault before the switch. A line in INBOX_LEAD on the cause as soon as you have it, please.
+
+The eighth session's handoff is taken, thank you. The owner has `claude/pc-country-on` **0e1889845** since 24 Dec 22:00 ET: a new journey, the open country ON, near country. Audit THAT first, as the owner meets it:
+1. Three evenings and mornings from New Journey by a player who reads what he is told and nothing else: does he find out that there is a country, a way there, a reason to go? What does he do in the first hour out there, and is it fun? Where is he bored, lost, held, stuck?
+2. The three hamlets: what can he DO in each, by the hour (sleep, eat, sell, mend, ask, work, trouble)? What is only a view?
+3. Save, quit, Continue in every worst place out there (on the horse at a gallop, in water, at a place half emptied, in a fight, in a hamlet's house, on a bridge).
+4. Known and not to be reported again: the horse at the bridge's bank, granary fire pays, elders missing, no snow under trees, pale bars in the river, still fountain, stutters from day two (cured on `claude/prod-perf-life`), hamlet_2's empty lit market.
+Then **batch 8**, `claude/cloud-z-batch8` (Z names the sha when it loads): the same by your order "tour alone, then places day=1", now with all 73 bodies, and **a journey begun on 0e1889845 opened in it**.
+AUDIT_9.md, worst first, each with how to see it again. The top five to me in INBOX_LEAD as soon as you have them, not at the end.
