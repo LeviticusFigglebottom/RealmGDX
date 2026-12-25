@@ -1,1 +1,0 @@
-{"req": "1225_173044_motion-mount3_gt3", "name": "test_we_horse_keys", "wt": "/home/user/w/zb9", "cmd": "exec $G --headless --path game --script res://scenes/valley/we/tests/test_we_horse_keys.gd", "guard": 2700, "mem": 4.8}
