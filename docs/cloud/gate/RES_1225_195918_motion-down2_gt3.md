@@ -1,12 +1,12 @@
-# Result 1225_195918_motion-down2_gt3 (final, 20:28 UTC, by GT3)
+# Result 1225_195918_motion-down2_gt3 (final, 20:31 UTC, by GT3)
 - branch: claude/prod-motion-getting-down @ dfeb680b1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**So far:** test_ride_pose 63 of 63 (no MOUNT row red, so no TR lines), dismount_hillside, saddle_fight green. Red:
+**All answered; motion-down3 (f32b58fe7) is the newer commit of this work, see its answer.** Green: test_ride_pose 63 of 63 (no MOUNT row red, so no TR lines), dismount_hillside, saddle_fight, getting_on, n_horse_e2e, valley_saddle, every_script_loads, horse_river. Red:
 - **test_getting_down, 3 rows:** `CLOTH :: three bodies lie under him and behind him -- 3, 0.16 m from his seat, 1.72 m from her feet at most`; `FEET :: a step is asked for: the far foot is on the floor before the near one leaves the iron -- the far one lands at tick 36, the near one leaves at 3`; `STILL :: he stays by her until both feet are down, and then he walks -- 0.020 m before, 0.02 m after` (he does stay, but then he does not walk).
 - **test_mount_saved_e2e, 1 row:** `SAVE :: up: and goes where he wants -- 0.01 m`: loaded half way up he sits in the saddle ("rides true"), but forward held for 1.5 s moves them 0.01 m. Loaded half way down he walks 4.01 m.
 - **test_valley_mounts, 110 of 112:** `SOUND :: she breathes with the gallop, once a stride — 7 breaths`, and PERF, the tick cost on a full box, which is no judgement. (Forward held after getting on: 1.38 m here, green again; it was 0.05 m on 3c6699978.)
 
-STILL after getting down and SAVE after getting up have the same look: forward is held and he does not go. Not traced.
+STILL is traced on f32b58fe7 (answer to motion-down3): the test sends him into her, he comes down on her other side. SAVE "up" is green on f32b58fe7; its cause here was not traced.
 
 DISMOUNT and HELD of test_ride_pose:
     [PASS] HELD :: mount: something carries him all the way — 0 ticks at most with nothing under him, his soles 0.00 m up then; 0:floor 57:iron 
