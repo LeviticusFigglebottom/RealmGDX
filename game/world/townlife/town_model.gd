@@ -603,7 +603,7 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 			why = "watched"
 		elif bool(ctx.get("blessed", false)) and blesses(a):
 			why = "blessed"
-		elif bool(a.get("once_per_day", false)) and int(done.get(String(a.get("id", "")), -1)) == day:
+		elif bool(a.get("once_per_day", false)) and ([a.get("id", "")] + (a.get("or", []) as Array)).any(func(x: Variant) -> bool: return int(done.get(String(x), -1)) == day):
 			why = "done_today"
 		elif int(a.get("cost", 0)) > int(ctx.get("money", 1 << 30)):
 			why = "short"

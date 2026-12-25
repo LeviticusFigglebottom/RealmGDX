@@ -273,7 +273,8 @@ func _today(a: SettlementCrowd.Agent, b: Dictionary) -> Dictionary:
 		var vp := life.provider("places") as ValleyPlaces if life != null else null
 		b["voice"] = {"day": day, "said": SettlementVoice.next_day((b.get("voice", {}) as Dictionary).get("said", {})), "facts": SettlementVoice.town_facts(a.town.rec, a.town.cast, recs, shops,
 			vp.titled(vp.country_list) if vp != null else [], tl.crises_at(host, key) if tl != null else [],
-			SettlementVoice.past_of(ch as Object if ch is Object else null, int(a.town.rec.get("settlement_id", 0))))}
+			SettlementVoice.past_of(ch as Object if ch is Object else null, int(a.town.rec.get("settlement_id", 0))),
+			TownPride.voices(tl.town_of(host, key), TownIdentity.neighbours(tl.town_of(host, key), tl.towns(host), 2)) if tl != null else [])}
 	return b["voice"]
 
 

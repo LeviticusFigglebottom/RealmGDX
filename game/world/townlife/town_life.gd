@@ -25,6 +25,7 @@ var _towns_key := ""
 var _region_rows: Array = []       # the region's own rows of `_towns`, kept while the records they were planned from are the same
 var _region_recs: Array = []       # those records, as they were before TownIdentity wrote on them
 var _region_key := ""
+var _prides_kept: Dictionary = {}  # what the journey's towns were proud of before (TownPrides.kept)
 var region_plans := 0              # how often the region's towns were planned (the tests ask)
 var _crises: Dictionary = {}       # region sid -> its crises in the Chronicle's hour `_crises_key`
 var _crises_key := ""
@@ -57,6 +58,7 @@ func towns(lv: Node) -> Array:
 	_towns_key = key
 	var s: Object = lv.get(&"session")
 	var seed := _seed(s)
+	_prides_kept = TownPrides.kept(s)
 	var vt := valley_town(lv)
 	if not vt.is_empty():
 		_towns.append({"town": vt, "businesses": TownModel.plan_town(seed, vt)})
@@ -75,7 +77,7 @@ func _region_planned(seed: int, key: String, recs: Array) -> Array:
 	_region_rows = []
 	for t: Dictionary in recs:
 		_region_rows.append({"town": t, "businesses": TownModel.plan_town(seed, t)})
-	TownIdentity.decorate(_region_rows)   # each generated town's headline, its lacks and the one thing only it has
+	TownIdentity.decorate(_region_rows, seed, _prides_kept)   # each generated town's headline, its lacks and the one thing only it has
 	region_plans += 1
 	return _region_rows
 
@@ -458,7 +460,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
 	if not banned(st) and not refuses:
-		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money, "crises": crises, "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv), "watched": _watched(lv, slot), "own": _owns(lv, slot, b)}
+		var ctx := act_ctx(lv, b, st)
 		for e: Dictionary in TownModel.acts_for(b, ctx):
 			var a: Dictionary = e["act"]
 			var cost := int(a.get("cost", 0))
@@ -733,6 +735,13 @@ func settle(lv: Node, b: Dictionary) -> Dictionary:
 	return {"ok": true, "text": TownModel.fill(TownCatalog.word("settled"), {"debt": owed, "money": String(TownCatalog.top().get("money_word", ""))})}
 
 
+## What TownModel.acts_for asks of the slot and the hour at the business `b` (its state `st`).
+func act_ctx(lv: Node, b: Dictionary, st: Dictionary) -> Dictionary:
+	var slot := _slot(lv)
+	return {"open": is_open_now(lv, b), "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(lv.get(&"session"), slot),
+		"crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv), "watched": _watched(lv, slot), "own": _owns(lv, slot, b)}
+
+
 func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
@@ -740,8 +749,7 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	var e := TownModel.act_by_id(b, aid)
 	if e.is_empty() or banned(st):
 		return {"ok": false, "text": ""}
-	var open := is_open_now(lv, b)
-	var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(s, slot), "crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv), "watched": _watched(lv, slot), "own": _owns(lv, slot, b)}
+	var ctx := act_ctx(lv, b, st)
 	var listed := TownModel.acts_for(b, ctx)
 	var ok := false
 	for x: Dictionary in listed:

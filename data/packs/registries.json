@@ -4891,6 +4891,26 @@
    "collections": []
   },
   {
+   "id": "themes.towns.prides",
+   "match": "themes/*/towns/prides.json",
+   "collections": [
+    {
+     "path": "prides",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "sort",
+      "known",
+      "thing",
+      "acts",
+      "say",
+      "near"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.hamlets.matters",
    "match": "themes/*/hamlets/matters.json",
    "collections": []
