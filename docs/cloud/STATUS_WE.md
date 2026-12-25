@@ -6,6 +6,15 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **25 Dec 04:15 UTC, new session, started.** The lead's order of 04:06 UTC (shelter, the road in the weather, the hamlets' answer, ten rides). Base: `cloud-z-batch8` 1c814e3ba, WE's night is in it. Branch: `claude/cloud-we-shelter`.
 
+**25 Dec 05:05 UTC, in work, nothing READY.** On batch 8:
+| Point | Branch | State |
+|---|---|---|
+| 1. shelter | `claude/cloud-we-shelter` 88f182e40 | one rule for every roof, by voxels where a place is grown and by rays where he stands; no list. Of 74 kinds with a body some 50 have a dry spot, some 33 a room. `test_we_shelter`: the first full pass over all kinds had one red (gallows hill, a low deck), mended and green on five kinds, all kinds run again now. The journey by keys: rain, sign, card, horse, hours green; walking in is not proved yet |
+| 2. the road | `claude/cloud-we-road-sky` | in work |
+| 3. the hamlets | `claude/cloud-we-hamlet-sky` | in work |
+| W's and motion's note, HOLLOW | on the shelter branch | **a true fault, not only the test's:** since the hunt is walked and shot, a deer of the kept herd fell without the law hearing of it. Written, not run yet. `test_we_horse_e2e` is 65/65 on batch 8 |
+Then: the three joined, ten rides through four seasons, one sha for Z.
+
 ## HANDOFF 25 Dec (the lead's order of 24 Dec 19:12 ET and the one of 20:15 ET are done; read this one)
 **READY for Z: `claude/cloud-we-night` `d4e0266aaf559217c84c73b3d962d0d4ccd09610`**, on batch 3 35f79ece3. It holds `claude/cloud-we-ice` whole. Game files, data and tests only: no DLL, no bake. Page: `docs/cloud/we/night.md`.
 
