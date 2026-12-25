@@ -4,6 +4,7 @@ extends SceneTree
 ##   BB1 a bow's arrow and the crossbow's groove lie on the shot, whatever hangs on him
 ##   BB2 trunk and arms stand as they do with nothing hung on him: sling, staff, javelin, axe and knife too
 ##   BB4 the crossbow's winding is the crossbow's: what he takes in its place is ready
+##   BB5 the arm that goes round a hilt is let off, and seldom
 ##   BB3 planted: the first bow found anywhere on him is the one he aims with (VoxelRig.any_bow)
 ##   godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_bow_on_his_back.gd
 
@@ -21,6 +22,8 @@ var a: RigActor
 var yaw := 0.0
 var fails := 0
 var checks := 0
+var looked := 0
+var let_off := 0                  # looks in which the left arm was going round a hilt and was not compared
 
 
 func _initialize() -> void:
@@ -84,6 +87,24 @@ static func _apart(one: Dictionary, two: Dictionary) -> Array:
 	return most
 
 
+## How he stands over the next moments: a whole round of the sling, a few ticks of anything else.
+func _sway(kind: String) -> Array:
+	var out: Array = []
+	for i in (32 if kind == "sling" else 4):
+		out.append(_stand(kind))
+		await _go(1)
+	return out
+
+
+static func _nearest(stands: Array, one: Dictionary) -> Array:
+	var best := [INF, ""]
+	for s: Dictionary in stands:
+		var d := _apart(s, one)
+		if float(d[0]) < float(best[0]):
+			best = d
+	return best
+
+
 ## A readied spell leaves by itself after a second: each time a press of its own, looked at on the same tick of it.
 func _cast_with(hung: String) -> Dictionary:
 	_hang(hung)
@@ -101,7 +122,11 @@ func _staff() -> int:
 	var worst := [0.0, "", ""]
 	for hung: String in HUNG:
 		if hung != "staff":
-			var d := _apart(bare.stands, (await _cast_with(hung)).stands)
+			var with_it: Dictionary = (await _cast_with(hung)).stands
+			looked += 1
+			if not with_it.has(&"upper_arm_l"):
+				let_off += 1
+			var d := _apart(bare.stands, with_it)
 			if float(d[0]) > float(worst[0]):
 				worst = [d[0], d[1], hung]
 	_ok("BB2", float(worst[0]) <= STANDS, "the staff: he stands as with nothing hung on him, at most %.1f degrees elsewhere (%s, with the %s)" % worst)
@@ -149,26 +174,27 @@ func _run() -> void:
 				continue
 			_hang("")
 			await _go(SETTLE)
-			var bare := _stand(kind)
+			var bare := await _sway(kind)
 			_hang(hung)
 			await _go(SETTLE)
 			var with_it := _stand(kind)
 			var off := _off()
 			_hang("")
 			await _go(SETTLE)
-			var d := _apart(bare, with_it)                 # (his arm sways as he holds: as before it or as after it)
-			var after := _apart(with_it, _stand(kind))
-			d = d if float(d[0]) < float(after[0]) else after
+			looked += 1
+			if not with_it.has(&"upper_arm_l"):
+				let_off += 1
+			var d := _nearest(bare + await _sway(kind), with_it)      # (his arm sways as he holds: as before it or as after it)
 			if float(d[0]) > float(worst[0]):
 				worst = [d[0], d[1], hung]
 			if off > float(worst_off[0]):
 				worst_off = [off, hung]
 			if hung in ["longbow", "shortbow"]:
 				VoxelRig.any_bow = true
-				bare = _stand(kind)
+				bare = await _sway(kind)
 				_hang(hung)
 				await _go(SETTLE)
-				d = _apart(bare, _stand(kind))
+				d = _nearest(bare, _stand(kind))
 				var went := maxf(float(d[0]), _off())
 				VoxelRig.any_bow = false
 				await _go(SETTLE)
@@ -190,5 +216,6 @@ func _run() -> void:
 			a.command(&"attack_release")
 		await _go(60)
 	_ok("BB3", planted >= 10, "planted, the first bow found on him: astray in %d holds" % planted)
+	_ok("BB5", looked >= 50 and let_off * 4 <= looked, "the left arm was let off for a hilt at his hip in %d of %d looks, a quarter at most" % [let_off, looked])
 	print("BOW ON HIS BACK: %d of %d" % [checks - fails, checks])
 	quit(mini(fails, 100))
