@@ -1,12 +1,13 @@
-# Result 1225_164547_weapons-slopesG5c_gt10 (part, 1 to come, by GT10)
+# Result 1225_164547_weapons-slopesG5c_gt10 (complete, by GT10)
 - branch: claude/prod-living-waters @ a212f51a; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 16:48 UTC, whole.** No import is needed.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_river_fall | a212f51a | **FAIL** rc=1 | 145 | 4.0 | 0 |
+| test_we_water_unit | a212f51a | **FAIL** rc=1 | 151 | 3.8 | 0 |
 
 **test_river_fall** @ a212f51a (rc=1, 145 s)
 ```
@@ -34,4 +35,12 @@ PASS O (fault) told by the cells' own level 77893 would be off
 PASS B 3 edges of the sheet hang over ground a hand lower
 PASS F (fault) from the cells' own levels: 1592 low faces
 SUMMARY test_river_fall: 16 checks, 2 failed
+```
+
+**test_we_water_unit** @ a212f51a (rc=1, 151 s)
+```
+FAIL P river at 0.0: 20808 half metres of water in both; only the rule 0, only the picture 0, at another level 7; edges over lower ground 0
+FAIL P river at 0.5: 21644 half metres of water in both; only the rule 0, only the picture 0, at another level 7; edges over lower ground 0
+FAIL P river at 1.0: 22101 half metres of water in both; only the rule 0, only the picture 0, at another level 5; edges over lower ground 28
+FAIL H (fault) with a cell before her that she never asked about she slipped through at 0
 ```
