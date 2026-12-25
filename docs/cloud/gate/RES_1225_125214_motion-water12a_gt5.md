@@ -37,3 +37,6 @@
 ```
   [FAIL] DROWN :: and what came meanwhile is read after it -- after 5.2 s: What came meanwhile.
 ```
+
+## Notes
+- **test_n_water_e2e on 00f62329: the second cough is gone on this box, which had counted it on b380b019 (SWIM, gasps=1).** One new DROWN row is red: 'and what came meanwhile is read after it': after 5.2 s the other notice ('What came meanwhile.') is there and the row does not take it; the line stands whole above.
