@@ -1,4 +1,4 @@
-# Result 1225_074502_w-one-time_gt5 (final, 08:04 UTC, by GT5; 3 of 3)
+# Result 1225_074502_w-one-time_gt5 (partial, 08:04 UTC, by GT5; 3 of 4)
 - taken by GT5, 2026-12-25 07:48 UTC
 - branch: claude/cloud-w-one-time @ 9767a560; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,6 +7,8 @@
 | test_country_war | PASS | 492 | 4.2 | 0 | 1 |
 | test_walked_siege_journey | PASS | 676 | 4.6 | 0 | 1 |
 | test_free_cities | **red** (exit 1) | 812 | 4.7 | 0 | 1 |
+
+Still to come: test_free_cities_on_7952693a
 
 
 
