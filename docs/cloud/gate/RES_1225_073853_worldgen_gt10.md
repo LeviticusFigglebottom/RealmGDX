@@ -11,6 +11,8 @@
 - hillfort view (9.0 m short) and battlefield names, search, bury (8.4, 1.8 and 9.9 m short): GT3 has found both causes on batch 9 (RES_1225_060804_z-b9-stand_gt3.md): the way up the hillfort has no hook, and at the battlefield a rim half a metre high with something upright on either side of his line holds him at (768, 416).
 - the camp ground's track and rest: done, answered and kept, only nothing of the body changes to be seen.
 
+**test_wild_country_places is not run on 83d5fa03: superseded by 16d296f1 (request 1225_090401_worldgen, prod-worldgen-places), taken there.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_place_bodies_stand | 83d5fa03 | **FAIL** rc=1 | 1983 | 5.4 | 0 |
