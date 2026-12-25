@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_swim_pose, test_ledge, test_climb_out, test_leap_out, test_hero_way, test_line_climb, test_slip_out, 06:48 UTC. **What is not named here is free.**
 
+**test_line_climb, 16 of 17: LC5, known on this branch and unchanged.** "He hangs there with the stick let go": 2.23 m when it is let go, 2.43 m 0.6 s later; less than 0.20 is allowed. GT3 had the same row with the same two numbers (RES_1225_002850_motion-water_gt3.md). By the numbers he ends the reach he had begun; that is a guess, not looked up. test_climb_out, red there, is green here.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_swim_pose | 932b1774 | pass | 108 | 3.1 | 0 |
