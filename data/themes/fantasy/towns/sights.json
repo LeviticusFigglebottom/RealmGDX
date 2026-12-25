@@ -1,7 +1,7 @@
 {
  "format": "realm-town-sights/1",
  "schema_version": 1,
- "doc": "Cloud PR (QA AUDIT_8, one town three times): what stands in the square because of the world the town lies in, and the one custom a stranger may take part in (game/world/townlife/town_sights.gd, valley_town_sights.gd). kits: the first whose `need` the world's facts meet (TownWorld.facts; a list, a truth, {min}, {max}) is the town's, and stays. things: `model` from data/ai/voxel_props.json (tools/ai_props/aip_squares.py), `at` = x, z in metres and the way it faces in degrees, `half` its half width; prompt, title, body: read with E. people: who minds it, `hours` while they stand there. A sentence whose {fact} is not known in this world is left out: every fact is the Chronicle's. custom: rhythm daily (once a day), once (for good) or below (tied before he goes under the hills, undone when he is home); choices with `cost` in the purse, `standing` with the town's realm for the first `counts` times, `after` what happens, `journal`, `reply` answered after reply_days, `guess` one of the scales' answers for `prize`. Theme data: another theme ships its own copy.",
+ "doc": "Cloud PR (QA AUDIT_8, one town three times): what stands in the square because of the world the town lies in, and the one custom a stranger may take part in (game/world/townlife/town_sights.gd, valley_town_sights.gd). kits: the first whose `need` the world's facts meet (TownWorld.facts; a list, a truth, {min}, {max}) is the town's, and stays. things: `model` from data/ai/voxel_props.json (tools/ai_props/aip_squares.py), `at` = x, z in metres and the way it faces in degrees, `half` its half width; prompt, title, body: read with E. people: who minds it, `hours` while they stand there. A sentence whose {fact} is not known in this world is left out: every fact is the Chronicle's. custom: rhythm daily (once a day), once (for good) or below (tied before he goes under the hills, undone when he is home); choices with `cost` in the purse, `standing` with the town's realm for the first `counts` times, `after` what happens, `journal`, `reply` answered after reply_days, `guess` one of the scales' answers for `prize`. Theme data: another theme ships its own copy. first: what he reads there the first time while his first hour lasts, with few names in it (test_z_first_hour); the whole of it from the second look, or after that hour. story: {line, said: {ending: lines}, gone}: how the town's own story (StoryEngine) ended, seen here.",
  "words": {
   "leave": "Go",
   "too_poor": "You have not got that much.",
@@ -67,7 +67,7 @@
       0
      ],
      "prompt": "[@interact] Look at the fire",
-     "title": "The Watch Fire",
+     "title": "The watch fire",
      "body": [
       "It is lit before the sun is down and it does not go out.",
       "The wild has come down on {town} {raids} times, by the watch's book.",
@@ -88,7 +88,7 @@
       0
      ],
      "prompt": "[@interact] Read the boards",
-     "title": "The Boards",
+     "title": "The boards",
      "body": [
       "There is no body under any of these. A board goes up when they stop looking.",
       "{lost_1} is the last of them.",
@@ -97,7 +97,11 @@
       "There are {lost_n} names in the book, and room on the boards for more.",
       "Behind them stands one for {dead_realm}, all of it. Somebody thought that they should have one too."
      ],
-     "half": 1.4
+     "half": 1.4,
+     "first": [
+      "There is no body under any of these. A board goes up when they stop looking.",
+      "{lost_1} is the last of them."
+     ]
     }
    ],
    "people": [
@@ -115,7 +119,7 @@
       -115
      ],
      "prompt": "[@interact] Speak with the woman at the fire",
-     "title": "The Woman at the Fire",
+     "title": "The woman at the fire",
      "body": [
       "\"One log each. Whoever sleeps here tonight lays one, lord or beggar. That's the only tax we have that nobody grumbles at.\"",
       "\"{lost_1} laid one every night. The one night it was raining, that was the night.\""
@@ -128,7 +132,10 @@
       "name": [
        "\"They said the name again last night, after you had gone,\" she says. \"Twice. We had nearly stopped.\""
       ]
-     }
+     },
+     "first": [
+      "\"One log each. Whoever sleeps here tonight lays one, lord or beggar. That's the only tax we have that nobody grumbles at.\""
+     ]
     }
    ],
    "custom": {
@@ -177,17 +184,22 @@
       0
      ],
      "prompt": "[@interact] Read the signpost",
-     "title": "Nine Arms",
+     "title": "Nine arms",
      "body": [
       "{near_1}, {near_1_way}, {near_1_days}.",
       "{near_2}, {near_2_way}, {near_2_days}.",
       "{near_3}, {near_3_way}, {near_3_days}.",
       "{near_4}, {near_4_way}, {near_4_days}.",
       "{near_5}, {near_5_way}, {near_5_days}.",
-      "The other arms are for places among the {all_towns} towns of this land that nobody here has been to. On the lowest somebody has cut: DOWN."
+      "The other arms are for places among the {all_towns} towns of this land that nobody here has been to. On the lowest somebody has cut: down."
      ],
      "scale": 1.2,
-     "half": 0.6
+     "half": 0.6,
+     "first": [
+      "{near_1}, {near_1_way}, {near_1_days}.",
+      "{near_2}, {near_2_way}, {near_2_days}.",
+      "There are seven arms more, among the {all_towns} towns of this land, and no two of them agree. On the lowest somebody has cut: down."
+     ]
     },
     {
      "id": "knots",
@@ -198,7 +210,7 @@
       0
      ],
      "prompt": "[@interact] Look at the cords",
-     "title": "The Rail of Knots",
+     "title": "The rail of knots",
      "body": [
       "You tie a knot before you go under the hills. You undo it when you are home.",
       "The grey ones at the end have been here longest. Nobody cuts them off.",
@@ -206,7 +218,11 @@
       "The one with the ring in it was tied by {lost_1}."
      ],
      "custom": true,
-     "half": 1.3
+     "half": 1.3,
+     "first": [
+      "You tie a knot before you go under the hills. You undo it when you are home.",
+      "The grey ones at the end have been here longest. Nobody cuts them off."
+     ]
     },
     {
      "id": "ropes",
@@ -217,7 +233,7 @@
       0
      ],
      "prompt": "[@interact] Look at the ropes and the map",
-     "title": "Rope, Light and a Map",
+     "title": "Rope, light and a map",
      "body": [
       "Rope by the ell, picks by the day, lanterns against a pledge.",
       "The map beside them has five red marks, one line between them, and a great deal of white.",
@@ -241,7 +257,7 @@
       -60
      ],
      "prompt": "[@interact] Speak with the man at the rail",
-     "title": "The Man at the Rail",
+     "title": "The man at the rail",
      "body": [
       "\"Going under? Then tie one. It costs nothing and it's no charm. It's so we know who to look for.\"",
       "\"{lost_1} laughed at it. Tied one all the same. That's it there.\""
@@ -255,7 +271,10 @@
       "undo": [
        "\"Home,\" he says, and looks you over as if he were counting. \"One more that I don't have to go and tell somebody about.\""
       ]
-     }
+     },
+     "first": [
+      "\"Going under? Then tie one. It costs nothing and it's no charm. It's so we know who to look for.\""
+     ]
     }
    ],
    "custom": {
@@ -316,7 +335,7 @@
       0
      ],
      "prompt": "[@interact] Read the first post",
-     "title": "The First Post",
+     "title": "The first post",
      "body": [
       "A notch for every household that came and stayed, from the foot up.",
       "{realm} is {realm_years} years old, and so is the sailcloth.",
@@ -348,10 +367,15 @@
         "A stick with eight notches leans on it. It isn't from here."
        ],
        "alone": [
-        "Under the sailcloth two words have been cut, rather deep: SAY SOMETHING."
+        "Under the sailcloth two words have been cut, rather deep: say something."
        ]
       }
-     }
+     },
+     "first": [
+      "A notch for every household that came and stayed, from the foot up.",
+      "{people} people live by it now.",
+      "There is a hand's breadth left under the cap."
+     ]
     },
     {
      "id": "stump",
@@ -362,12 +386,15 @@
       0
      ],
      "prompt": "[@interact] Look at the stump",
-     "title": "The Last of the Wood",
+     "title": "The last of the wood",
      "body": [
       "There was a wood where you are standing. They left this one stump because it broke two saws.",
       "The nearest smoke that is not theirs is {near_1}, {near_1_days} {near_1_way}."
      ],
-     "half": 0.8
+     "half": 0.8,
+     "first": [
+      "There was a wood where you are standing. They left this one stump because it broke two saws."
+     ]
     },
     {
      "id": "timber",
@@ -378,7 +405,7 @@
       0
      ],
      "prompt": "[@interact] Look at the timber",
-     "title": "New Timber",
+     "title": "New timber",
      "body": [
       "Twelve beams, drying. Somebody has chalked on the ends whose house they will be.",
       "One end has no name on it yet."
@@ -412,7 +439,7 @@
       -110
      ],
      "prompt": "[@interact] Speak with the carpenter",
-     "title": "The Carpenter",
+     "title": "The carpenter",
      "body": [
       "\"There's no lord's list here. There's the post. You cut your notch and then you live here, and if you don't, you're a visitor.\"",
       "\"{ruler} has one like everybody. Third from the foot.\""
@@ -430,7 +457,10 @@
       "small": [
        "\"She came and put her hand over the two of them,\" the carpenter says. \"Then she went in and baked. There's been no smell like it since spring.\""
       ]
-     }
+     },
+     "first": [
+      "\"There's no lord's list here. There's the post. You cut your notch and then you live here, and if you don't, you're a visitor.\""
+     ]
     }
    ],
    "custom": {
@@ -478,9 +508,9 @@
       0
      ],
      "prompt": "[@interact] Look at the scales",
-     "title": "The Town's Scales",
+     "title": "The town's scales",
      "body": [
-      "Cut into the step: WHAT IS WEIGHED HERE IS WEIGHED FOR ALL.",
+      "Cut into the step: what is weighed here is weighed for all.",
       "No king's head on the weights. The mark is the town's own.",
       "Today {cheap} is cheap, and {dear} is dear."
      ],
@@ -498,13 +528,17 @@
       0
      ],
      "prompt": "[@interact] Look at the colours",
-     "title": "Three Colours, One Height",
+     "title": "Three colours, one height",
      "body": [
       "{realm}, and beside it {league_1}, and {league_2}.",
       "The poles are measured every spring. Two years ago one was found to be a thumb longer, and there were speeches.",
       "Under them {quarrel_a} and {quarrel_b} each say the rope was their idea."
      ],
-     "half": 1.2
+     "half": 1.2,
+     "first": [
+      "Three free towns, three colours, and nobody's hangs higher than the other's.",
+      "The poles are measured every spring. Two years ago one was found to be a thumb longer, and there were speeches."
+     ]
     },
     {
      "id": "wagon",
@@ -587,7 +621,7 @@
       -120
      ],
      "prompt": "[@interact] Speak with the weigher",
-     "title": "The Weigher",
+     "title": "The weigher",
      "body": [
       "\"A copper a guess. I hang the sack, you say what it weighs, the beam says who is right. The mayor lost four times running last week. It did him good.\""
      ],
@@ -616,7 +650,7 @@
       -60
      ],
      "prompt": "[@interact] Speak with the carter",
-     "title": "The Carter",
+     "title": "The carter",
      "body": [
       "\"From {wares_town}, {wares_days}. I've {wares} on the cart, and three people have told me what it's worth before I had the brake on.\"",
       "\"Nobody here asked whose subject I am. They asked what I'd brought.\""
@@ -688,7 +722,7 @@
       0
      ],
      "prompt": "[@interact] Look at the poles",
-     "title": "Three Poles, One Town",
+     "title": "Three poles, one town",
      "body": [
       "The colours on the middle pole are those of {realm}.",
       "{enemy} says they should be others.",
@@ -698,7 +732,12 @@
      ],
      "custom": true,
      "scale": 1.15,
-     "half": 1.4
+     "half": 1.4,
+     "first": [
+      "The colours on the middle pole are those of {realm}.",
+      "There are {realms} crowns between here and the end of the road, and none of them is large.",
+      "The third pole was sawn off. What hung on it is still lying there, and people step round it, just in case."
+     ]
     },
     {
      "id": "stakes",
@@ -715,7 +754,12 @@
       "{foreign_town} is {foreign_days} {foreign_way}, and belongs to {foreign_realm}.",
       "There are {garrison} spears in the town to stand behind them."
      ],
-     "half": 1.3
+     "half": 1.3,
+     "first": [
+      "The points look down the road.",
+      "The next lord's town is {foreign_days} {foreign_way}.",
+      "There are {garrison} spears in the town to stand behind them."
+     ]
     }
    ],
    "people": [
@@ -732,7 +776,7 @@
       -60
      ],
      "prompt": "[@interact] Speak with the woman at the poles",
-     "title": "The Keeper of the Colours",
+     "title": "The keeper of the colours",
      "body": [
       "\"They come down every evening and go up every morning, so that everybody sees whose they are today. It takes two. You've hands, haven't you?\""
      ],
@@ -815,7 +859,7 @@
       0
      ],
      "prompt": "[@interact] Read the plate",
-     "title": "The Column",
+     "title": "The column",
      "body": [
       "{ruler}, by whom {realm} is one, from sea to sea.",
       "{held} of the {all_towns} towns in this land have the same column.",
@@ -829,10 +873,10 @@
       "line": "petition",
       "said": {
        "counted": [
-        "Under the plate a stone has been let in, with a crown, a year, and moss. FORTY, it says."
+        "Under the plate a stone has been let in, with a crown, a year, and moss. Forty, it says."
        ],
        "corrected": [
-        "In the margin of the plate somebody has scratched one small word with a nail: OFF. Nobody has polished it out."
+        "In the margin of the plate somebody has scratched one small word with a nail: off. Nobody has polished it out."
        ],
        "carried": [
         "All round the foot of it the paving is chipped, where forty loads were put down by people who could not see it for tiredness."
@@ -847,7 +891,7 @@
         "There is a clean square on the plate where a sheet hung. Nobody stands on this side of the column."
        ],
        "fled": [
-        "A paper is pasted on the foot: TAKEN ON ACCOUNT, NINE SACKS, TWO MULES, ONE BELL."
+        "A paper is pasted on the foot: taken on account, nine sacks, two mules, one bell."
        ],
        "lost": [
         "There is a nail in the plate where a sheet hung. Somebody has hung a hat on it."
@@ -856,7 +900,12 @@
         "The sheet is still nailed over the plate. One word is missing from it. You can see it from here, once you know."
        ]
       }
-     }
+     },
+     "first": [
+      "By the one whose face this is the realm is one, from sea to sea.",
+      "{held} of the {all_towns} towns in this land have the same column.",
+      "The head is newer than the shoulders."
+     ]
     },
     {
      "id": "box",
@@ -867,13 +916,17 @@
       0
      ],
      "prompt": "[@interact] Look at the box",
-     "title": "The Box for Petitions",
+     "title": "The box for petitions",
      "body": [
       "Whoever has something to ask of {realm} may ask it here, in writing. A sheet costs two coppers.",
       "The slot is worn smooth. The lock is rusty."
      ],
      "custom": true,
-     "half": 0.4
+     "half": 0.4,
+     "first": [
+      "Whoever has something to ask of the throne may ask it here, in writing. A sheet costs two coppers.",
+      "The slot is worn smooth. The lock is rusty."
+     ]
     },
     {
      "id": "stone",
@@ -884,13 +937,17 @@
       0
      ],
      "prompt": "[@interact] Read the milestone",
-     "title": "The Milestone",
+     "title": "The milestone",
      "body": [
       "The stone counts the miles to the throne. It does not say how far it is to {near_1}.",
-      "Somebody has scratched under the number: AND BACK."
+      "Somebody has scratched under the number: and back."
      ],
      "scale": 1.2,
-     "half": 0.5
+     "half": 0.5,
+     "first": [
+      "The stone counts the miles to the throne.",
+      "Somebody has scratched under the number: and back."
+     ]
     }
    ],
    "people": [
@@ -908,7 +965,7 @@
       -50
      ],
      "prompt": "[@interact] Speak with the clerk",
-     "title": "The Clerk",
+     "title": "The clerk",
      "body": [
       "\"One matter to a sheet. Bread, roads or taxes. Other matters have their own box, in the capital.\"",
       "\"An answer always comes. I did not say what sort.\""
@@ -936,13 +993,13 @@
     ],
     "replies": {
      "bread": [
-      "\"In the matter of BREAD. The granary of {town} holds bread for {food_days} days. You are therefore not hungry. By order, for {ruler}.\""
+      "\"In the matter of bread. The granary of {town} holds bread for {food_days} days. You are therefore not hungry. By order, for {ruler}.\""
      ],
      "road": [
-      "\"In the matter of ROADS. {realm} has {held} towns, and the road to each of them is known to be good. Should you meet anyone on it who says otherwise, report them. By order, for {ruler}.\""
+      "\"In the matter of roads. {realm} has {held} towns, and the road to each of them is known to be good. Should you meet anyone on it who says otherwise, report them. By order, for {ruler}.\""
      ],
      "tax": [
-      "\"In the matter of TAXES. They stand at {tax} in the hundred. {realm} thanks you for asking, and has made a note of your name. By order, for {ruler}.\""
+      "\"In the matter of taxes. They stand at {tax} in the hundred. {realm} thanks you for asking, and has made a note of your name. By order, for {ruler}.\""
      ]
     },
     "choices": [

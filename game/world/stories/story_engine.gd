@@ -1343,6 +1343,8 @@ func meetings(s: int) -> Array:
 		var run: Dictionary = runs(s)[lid]
 		if not ready(run):
 			continue
+		if String(run["state"]) == "lead" and beside(lid):
+			continue                         # it hangs on the board: he meets them when he has taken it down
 		if String(run["state"]) == "lead" and quiet(s) and not bool((line(lid).get("lead", {}) as Dictionary).get("first_hour", false)):
 			continue
 		var st := stage_of(run)
@@ -1722,6 +1724,8 @@ func journal(s: int) -> Array:
 	for lid: String in ids:
 		var run: Dictionary = runs(s)[lid]
 		var def := line(lid)
+		if String(run["state"]) == "lead" and beside(lid):
+			continue                         # on the board, and nowhere else yet
 		if def.is_empty():
 			if String(run["state"]) == "active":
 				out.append({"line": lid, "title": lid, "state": "asleep", "stage": String(run["stage"]), "who": "", "where": "", "why": word("asleep"), "clock_days": -1})

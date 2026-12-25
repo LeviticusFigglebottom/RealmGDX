@@ -191,8 +191,16 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	_after = ""
 	if _row(lv, _at).is_empty():
 		return false
+	var rec := TownSights.record(_session(lv), _slot(lv))
+	if not (rec.get("read") is Dictionary):
+		rec["read"] = {}
+	rec["read"][_at] = int((rec["read"] as Dictionary).get(_at, 0)) + 1
 	_present(lv)
 	return true
+
+
+static func _first_hour(lv: Node) -> bool:
+	return lv is LivingValley and ValleyFirstHour.of(lv).played_min() < int(ValleyFirstHour.rules().get("first_hour_min", 60))
 
 
 static func _row(lv: Node, id: String) -> Dictionary:
@@ -214,7 +222,7 @@ func card_spec(lv: Node) -> Dictionary:
 	if _after != "":
 		return out.merged({"body": _after, "choices": [leave]})
 	var more := TownSights.again(rec, r, TownSights.today(s))          # who comes back is known here
-	var body := TownSights.say(r.get("body", []) if more.is_empty() else more, args)
+	var body := TownSights.say(TownSights.words_for(rec, r, _first_hour(lv)) if more.is_empty() else more, args)
 	var end := TownSights.ended(s, r)                                  # how the town's own story ended is to be seen here
 	var left := TownSights.say(((r.get("story", {}) as Dictionary).get("said", {}) as Dictionary).get(end, []), args) if end != "" else ""
 	if left != "":

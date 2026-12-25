@@ -87,8 +87,8 @@
       "act": 1,
       "at": "green",
       "who": "writer",
-      "title": "Seven Years",
-      "body": "There is a crowd at the foot of the column, and a sheet nailed over the plate. {writer} stands a little apart from it. \"That's mine,\" says {writer}. \"I wrote to them. Seven years ago. Let {home} off its forty loads of stone a year, I wrote, and I gave the reason.\" The crowd reads the sheet again, in case. \"'Forty loads of stone,' it says. 'Granted.' They have granted us the stone. We're to bring it in by the third day, or whoever signed is to come instead.\" A pause. \"I signed it very clearly.\"",
+      "title": "Seven years",
+      "body": "There is a crowd at the foot of the column, and a sheet nailed over the plate. {writer} stands a little apart from it. \"That's mine,\" says {writer}. \"I wrote to them. Seven years ago. Let {home} off its forty loads of stone a year, I wrote, and I gave the reason.\" The crowd reads the sheet again, in case. \"It says that forty loads of stone are granted. They have granted us the stone. We are to bring it in by the third day, or whoever signed is to come instead.\" A pause. \"I signed it very clearly.\"",
       "journal": "Seven years ago {writer} asked {realm} to let {home} off forty loads of stone. The answer grants the forty loads. By the third day they are wanted here, or the one who signed goes with the soldiers.",
       "choices": [
         {
@@ -247,6 +247,7 @@
       "act": 2,
       "at": "highroad",
       "who": "officer",
+      "wait_days": 1,
       "title": "The One Who Carries It Out",
       "body": "{officer} has six soldiers and an empty wagon, and has sat down on the bank to take both boots off. \"From the town? Good. Is it to be the stone, or the other thing?\" There is a sheaf of papers, tied with string. \"I've eleven of these this month. One is about a river. I'm to arrest it.\" A long look at the road. \"I don't write them. I bring back what it says, and somebody counts it, and it's right or it isn't.\"",
       "journal": "The soldiers who bring the order to {home} have stopped on the east highroad. {officer} leads them.",
@@ -524,8 +525,8 @@
       "mark": {
         "at": "green",
         "off": [
-          -4.6,
-          1.0
+          11.4,
+          7.2
         ],
         "prop": "stone_stack",
         "prompt": "Look at the stones",
@@ -589,8 +590,8 @@
       "mark": {
         "at": "green",
         "off": [
-          -4.6,
-          1.0
+          11.4,
+          7.2
         ],
         "prop": "ledger_desk",
         "prompt": "Look at the open book",
@@ -647,8 +648,8 @@
       "mark": {
         "at": "green",
         "off": [
-          -4.6,
-          1.0
+          11.4,
+          7.2
         ],
         "prop": "stone_stack",
         "prompt": "Look at the stones",
@@ -713,8 +714,8 @@
       "mark": {
         "at": "green",
         "off": [
-          -4.6,
-          1.0
+          11.4,
+          7.2
         ],
         "prop": "tax_notice",
         "prompt": "Read the order",
@@ -774,8 +775,8 @@
       "mark": {
         "at": "green",
         "off": [
-          -4.6,
-          1.0
+          11.4,
+          7.2
         ],
         "prop": "left_bag",
         "prompt": "Look at the bag",
@@ -840,8 +841,8 @@
       "mark": {
         "at": "green",
         "off": [
-          -4.6,
-          1.0
+          11.4,
+          7.2
         ],
         "prop": "left_bag",
         "prompt": "Look at the bag",
@@ -897,8 +898,8 @@
       "mark": {
         "at": "green",
         "off": [
-          -4.6,
-          1.0
+          11.4,
+          7.2
         ],
         "prop": "empty_frame",
         "prompt": "Look at the empty frame",
@@ -960,8 +961,8 @@
       "mark": {
         "at": "green",
         "off": [
-          -4.6,
-          1.0
+          11.4,
+          7.2
         ],
         "prop": "stool",
         "prompt": "Look at the stool",
@@ -1012,8 +1013,8 @@
       "mark": {
         "at": "green",
         "off": [
-          -4.6,
-          1.0
+          11.4,
+          7.2
         ],
         "prop": "left_bag",
         "prompt": "Look at the bag",
