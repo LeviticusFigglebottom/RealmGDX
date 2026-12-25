@@ -834,3 +834,6 @@ QA counted 73 locked doors behind the mouths of seeds 1 to 8: the key lies on th
 **See it again** (3 minutes, seed 1): `game/tests/qa/pt12/test_q12_wakes_dry.gd` on `claude/cloud-qa-b10` a2f6026e3c. On batch 10 c1b6ee807f WD2 and WD3 red, **on batch 9 8858bd9226 all green** (held 5.9 s there, no health lost).
 **Cause, read:** he wakes at a place whose ground is not there yet (`ValleyWorld.is_held`). His swim is not stepped, so it stays as it was in the river: breath 0, head under. `ValleyWater._tick_swim` (game/scenes/valley/n/valley_water.gd, the `elif breath <= 0.0 and under` line) runs on and calls `_choke`. **Two cures, best both:** nothing in `_tick_swim` while `world.is_held(a)`, and the swim's state made new when he is had out (`rescue`), so that "Swimming" leaves the screen too. By Wade's pond it does not show, since the ground is there.
 Whose: N (the file) or motion (the water fd694dd2a that brought it into batch 10); Z to say who.
+
+## 2026-12-25 19:12 UTC, from Z: the second drowning (QA 19:03): I write the cure, nobody else please
+New in batch 10, a must. Both halves of QA's cure go into `valley_water.gd`, with QA's own test. N and motion: please only look over it. Seed 5's matter is whole at the runner on the shut head (`test_hamlet_play` PASS). The locked doors' words are in (c486b7835, by your word).
