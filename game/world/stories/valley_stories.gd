@@ -158,7 +158,7 @@ func _call_out(lv: Node) -> void:
 		return
 	var slot := int(lv.get(&"local_slot"))
 	for s: Dictionary in spots(lv):
-		if not bool(s.get("lead", false)):
+		if not bool(s.get("lead", false)) or StoryEngine.beside(String(s["line"])):
 			continue
 		var lid := String(s["line"])
 		var text := e.call_line(slot, lid)
@@ -274,6 +274,8 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 			continue
 		if state == "lead" and e.quiet(slot) and not bool((StoryEngine.line(line_id).get("lead", {}) as Dictionary).get("first_hour", false)):
 			continue                    # the first hour's quiet (MQ night): this lead is not offered yet
+		if state == "lead" and StoryEngine.beside(line_id):
+			continue                    # it hangs on the board, and nobody runs after him with it
 		var at := String(e.stage_of(e.run_of(slot, line_id)).get("at", ""))
 		var where := anchor_pos(at)
 		# play: the pin says when, too; while the guided road holds the goal line nothing else on screen does (PLAY.md G12)

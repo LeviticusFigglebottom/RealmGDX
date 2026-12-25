@@ -6,6 +6,7 @@
   "lead": {
     "priority": 5,
     "first_hour": true,
+    "beside": true,
     "notice": {
       "title": "Twelve beams: which way are they to be cut?",
       "text": "Whoever has a cousin on the wall, or a cousin under the wagon, has said enough. {carpenter} is sitting on the timber, by the south road, and wants to hear somebody else.",

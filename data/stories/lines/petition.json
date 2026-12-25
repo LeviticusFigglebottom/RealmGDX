@@ -6,6 +6,7 @@
   "lead": {
     "priority": 5,
     "first_hour": true,
+    "beside": true,
     "notice": {
       "title": "An answer has come from the capital",
       "text": "It is nailed over the plate of the column, for all to read. Those who can read have gone quiet. Ask {writer}, on the green.",

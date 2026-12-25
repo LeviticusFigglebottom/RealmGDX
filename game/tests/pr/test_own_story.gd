@@ -1,0 +1,147 @@
+extends SceneTree
+## Cloud PR gate: The Old Empire and Frontier Colonies each have a story of their own in the first three days, as Free Cities has
+## its quarrel (data/stories/lines/petition.json, beams.json). New Journey by its buttons, the world's first seed, by held keys, E
+## and clicks from the notice board to the end.
+##   OS01 the story hangs first on the notice board; the button takes it up and the journal has it
+##   OS02 played by keys to a public end by the fourth day, one quick save and load on the way; the board proclaims it
+##   OS03 what it leaves stands in the town and is looked at by E; the square's own thing says how it ended
+##   OS04 the town speaks of it, and every other place of the country has one word about it, once, also after a save
+##   OS05 left alone it ends without him on the third day; refused it is not offered again
+##   OS06 PLANTED: the same world under another rule does not have it
+##   OS07 0 SCRIPT ERROR
+##   godot --headless --path game --script res://tests/pr/test_own_story.gd [-- --preset=frontier_colonies]   (exit = failures)
+
+const U := preload("res://people/tests/t_util.gd")
+const SP := preload("res://tests/stories/story_play_lib.gd")
+const OF := {
+	"old_empire": {"line": "petition", "title": "In Answer to Yours", "want": ["clerk", "stone", "rub", "ask", "count"],
+		"avoid": ["home", "later", "no", "say", "sheet", "hide", "carts", "leave", "purse", "carry", "go", "give", "silent"], "thing": "column"},
+	"frontier_colonies": {"line": "beams", "title": "Twelve Beams", "want": ["wall", "hear", "more", "crooked", "both", "supper", "lift_both", "bent", "stand"],
+		"avoid": ["later", "no", "side", "cut", "pay", "leave", "roof", "house", "stop", "bed", "wake", "lie", "show"], "thing": "post"}}
+
+var u: Object
+var p: Variant
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_go.call_deferred()
+
+
+func _go() -> void:
+	var preset := "old_empire"
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--preset="):
+			preset = a.trim_prefix("--preset=")
+	var row: Dictionary = OF[preset]
+	var line := String(row["line"])
+	u = U.new("own_story " + preset)
+	p = SP.new(self, "own_" + preset)
+	if not await p.boot(maxi(1, FirstSeeds.seed_for(preset)), "", KEY_1, true, preset):
+		u.check(false, "OS00 New Journey by its buttons", preset)
+		quit(u.finish())
+		return
+	await p.idle(2.0)
+	_alone(line)
+	await _board(line)
+	var r: Dictionary = await p.play_line(line, String(row["title"]), row["want"], row["avoid"], 40, 2)
+	var v: LivingValley = p.v
+	var e := StoryEngine.of(v.session)
+	var run := e.run_of(v.local_slot, line)
+	var end := String(run.get("ending", ""))
+	var hist: Array = (run.get("history", []) as Array).map(func(h: Array) -> String: return "%s:%s" % [h[1], h[2]])
+	print("  %s: %s ends in %s %s" % [line, hist, end, r])
+	var procs: Array = v.session.quest_board.proclamations
+	u.check(String(run.get("state", "")) == "done" and not end in ["", "alone", "refused", "left"] and int(r["days"]) <= 4 and bool(r["saved"])
+		and procs.any(func(x: Dictionary) -> bool: return String(x["title"]) in ["In answer to yours", "Said at the first post"]),
+		"OS02 played by keys to a public end", [hist, end, r["days"], r["saved"], p.lost])
+	await _left(line, end, String(row["thing"]))
+	_spoken(line, run)
+	u.check(p.trap.count == 0, "OS07 0 SCRIPT ERROR", p.trap.lines)
+	await p.finish()
+	quit(u.finish())
+
+
+func _board(line: String) -> void:
+	await p.close_all()
+	await p.go(ValleyDeeds.NOTICE_BOARD_POS, 1.8)
+	for _n in 6:
+		if p.prompt().to_lower().contains("notice"):
+			break
+		await p.idle(0.5)
+	await p.key(KEY_E)
+	await p.frames(8)
+	var ids: PackedStringArray = p.card_ids()
+	p.step("E at the notice board", "%s %s" % [p.card_line(), str(ids)])
+	var top := String(ids[0]) if not ids.is_empty() else ""
+	if top == "accept:story:" + line:
+		await p.press_card(top)
+	await p.idle(1.5)
+	await p.close_all()
+	u.check(top == "accept:story:" + line and p.journal_state(line) == "active", "OS01 the first notice is this world's own story", [ids, p.journal_state(line)])
+
+
+func _left(line: String, end: String, thing: String) -> void:
+	var v: LivingValley = p.v
+	var mk: Dictionary = ((StoryEngine.line(line)["endings"] as Dictionary).get(end, {}) as Dictionary).get("mark", {})
+	var at := ValleyStories.anchor_pos(String(mk.get("at", "green"))) + Vector3(float(mk["off"][0]), 0.0, float(mk["off"][1])) if not mk.is_empty() else Vector3.ZERO
+	var saw: String = await p._look_at(at, String(mk.get("prompt", "?")))
+	var words := ""
+	for t: Dictionary in ValleyTownSights.things(v):
+		if String(t["id"]) == thing:
+			words = await p._look_at(t["pos"], TownSights.say(String(t["row"]["prompt"]), TownSights.args_of(v.session, v.local_slot)).trim_prefix("[@interact] "))
+	var gone := not ValleyTownSights.things(v).any(func(t: Dictionary) -> bool: return String(t["id"]) == "timber")
+	var kit := TownSights.kit_row(String(TownSights.record(v.session, v.local_slot)["kit"]))
+	var said := ""
+	for t: Dictionary in kit["things"]:
+		if String(t["id"]) == thing:
+			said = TownSights.say(((t["story"] as Dictionary)["said"] as Dictionary).get(end, []), TownSights.args_of(v.session, v.local_slot))
+	u.check(saw != "" and said != "" and words.contains(said.left(30)) and gone, "OS03 it is to be seen in the town, and the square says how it ended", [saw.left(160), words.left(200), gone])
+
+
+func _spoken(line: String, run: Dictionary) -> void:
+	var v: LivingValley = p.v
+	var e := StoryEngine.of(v.session)
+	var today := e.day
+	e.day = int(run["ended"]) + 1
+	var town := e.town_line(v.local_slot, ValleyStories.snapshot(v.session))
+	var a := e.abroad_line(v.local_slot, "216172782113783901")
+	var b := e.abroad_line(v.local_slot, "216172782113783902")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(e.to_dict(v.local_slot)))
+	e.from_dict(v.local_slot, kept)
+	var again := e.abroad_line(v.local_slot, "216172782113783901")
+	var third := e.abroad_line(v.local_slot, "216172782113783903")
+	e.day = today
+	u.check(String(town.get("line", "")) == line and a != "" and b != "" and a != b and again == "" and third != "" and not (a + b + third).contains("{"),
+		"OS04 the town speaks of it, and each other place once", [town.get("text", ""), a, b, again])
+
+
+## OS05, OS06 on engines of their own: nothing of the played world is touched.
+func _alone(line: String) -> void:
+	var v: LivingValley = p.v
+	var snap := ValleyStories.snapshot(v.session)
+	var at := func(e: StoryEngine, d: int) -> void:
+		var s := snap.duplicate()
+		s["day"] = int(snap["day"]) + d
+		s["tick"] = int(snap["tick"]) + d * 1440
+		e.advance(s)
+	var a := StoryEngine.new()
+	a.join(0)
+	at.call(a, 0)
+	var first := String(a.run_of(0, line).get("state", ""))
+	for d in range(1, 5):
+		at.call(a, d)
+	var b := StoryEngine.new()
+	b.join(0)
+	at.call(b, 0)
+	b.choose(0, line, "no", {})
+	at.call(b, 4)
+	u.check(first == "lead" and String(a.run_of(0, line).get("ending", "")) == "alone" and String(b.run_of(0, line).get("state", "")) == "refused",
+		"OS05 left alone it ends without him, refused it is over", [first, a.run_of(0, line).get("ending", ""), b.run_of(0, line).get("state", "")])
+	var other := snap.duplicate(true)
+	for r: Dictionary in other["realms"]:
+		if int(r["id"]) == int(snap["realm"]):
+			r["government"] = "free_city"
+	var def := StoryEngine.line(line)
+	u.check(StoryEngine.requires_met(snap, def) and not StoryEngine.requires_met(other, def) and not StoryEngine.requires_met(snap, StoryEngine.line("halls")),
+		"OS06 PLANTED: under another rule it is not there", StoryEngine._rule_of(other, int(snap["realm"])))

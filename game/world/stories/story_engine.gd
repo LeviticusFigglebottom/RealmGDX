@@ -1236,7 +1236,16 @@ func _tick_clock(s: int, run: Dictionary, d: int) -> void:
 	_go(s, run, String(clock["next"]), d)
 
 
+## A line of the town that hangs on the board beside whatever lead a person has for him ("lead": "beside", cloud PR): it takes
+## nobody's turn, holds no lead back, puts no mark on the map and calls to nobody until he takes it up.
+static func beside(line_id: String) -> bool:
+	return bool((line(line_id).get("lead", {}) as Dictionary).get("beside", false))
+
+
 func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
+	for lid: String in line_ids():
+		if beside(lid) and run_of(s, lid).is_empty() and requires_met(snap, line(lid)):
+			_begin_run(snap, s, lid, d)
 	var sl := _slot(s)
 	var cur := String(sl.get("lead", ""))
 	if cur != "" and String(run_of(s, cur).get("state", "")) == "lead":
@@ -1248,7 +1257,7 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 	var best := ""
 	var best_p := 1 << 30
 	for lid: String in line_ids():
-		if not run_of(s, lid).is_empty() or lid in (_passed.get(s, []) as Array):
+		if not run_of(s, lid).is_empty() or beside(lid) or lid in (_passed.get(s, []) as Array):
 			continue
 		var def := line(lid)
 		if not requires_met(snap, def):
@@ -1265,6 +1274,11 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 		return
 	if best == "":
 		return
+	_begin_run(snap, s, best, d)
+	sl["lead"] = best
+
+
+func _begin_run(snap: Dictionary, s: int, best: String, d: int) -> void:
 	var def := line(best)
 	var cast := cast_line(snap, best)
 	var past: Dictionary = snap.get("past", {})
@@ -1273,7 +1287,6 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 		"set": posmod(RealmRng.hash_string("%d:%s:set" % [seed_v, best]), maxi(1, (def.get("sets", []) as Array).size())),
 		"clock_due": -1, "history": [], "ending": "", "notes": [], "world": _watch_state(snap, cast), "seen": d}
 	runs(s)[best] = run
-	sl["lead"] = best
 
 
 # ------------------------------------------------------------------ stages
@@ -1438,7 +1451,8 @@ func _close(s: int, run: Dictionary, how: String, d: int, by_player: bool) -> vo
 	var sl := _slot(s)
 	if String(sl.get("lead", "")) == String(run["line"]):
 		sl["lead"] = ""
-	sl["next_lead_day"] = d + LEAD_GAP_DAYS
+	if not beside(String(run["line"])):
+		sl["next_lead_day"] = d + LEAD_GAP_DAYS
 	if by_player:
 		_hist(run, d, String(run["stage"]), how)
 
@@ -1461,7 +1475,8 @@ func _finish(s: int, run: Dictionary, en: String, d: int) -> void:
 		endings.resize(MAX_ENDINGS)
 	marks["%s.ending" % String(run["line"])] = en
 	var sl := _slot(s)
-	sl["next_lead_day"] = d + LEAD_GAP_DAYS
+	if not beside(String(run["line"])):
+		sl["next_lead_day"] = d + LEAD_GAP_DAYS
 	if String(sl.get("lead", "")) == String(run["line"]):
 		sl["lead"] = ""
 
@@ -1559,7 +1574,8 @@ func choose(s: int, line_id: String, choice_id: String, ctx: Dictionary = {}) ->
 		var sl := _slot(s)
 		if String(sl.get("lead", "")) == line_id:
 			sl["lead"] = ""
-		sl["next_lead_day"] = d + LEAD_GAP_DAYS
+		if not beside(line_id):
+			sl["next_lead_day"] = d + LEAD_GAP_DAYS
 	if c.has("check"):
 		var chk: Dictionary = c["check"]
 		var p := odds(run, chk)
@@ -1668,7 +1684,8 @@ func take_up(s: int, line_id: String) -> bool:
 	var sl := _slot(s)
 	if String(sl.get("lead", "")) == line_id:
 		sl["lead"] = ""
-	sl["next_lead_day"] = day + LEAD_GAP_DAYS
+	if not beside(line_id):
+		sl["next_lead_day"] = day + LEAD_GAP_DAYS
 	_hist(run, day, String(run["stage"]), "board")
 	_enter(s, run, String(run["stage"]), day)
 	return true
