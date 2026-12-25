@@ -16,6 +16,7 @@ The first `test_place_bodies_stand` row (rc -15) I stopped myself: it had nothin
 - **`test_beast_lairs` says PASS (12 of 12), and that is no green:** it had 21 checks on 3f5a0048. At all three dens it breaks off at line 133, "Out of bounds get index '11'", so BL4 and all after it (BL7 too) never ran, and the suite does not notice. My own `mini(...)` of the last answer hid the reason: `fighters` comes from the first form, but `form` is read anew after the losses and has fewer beasts. `for i in BeastLairs.fighters(form): gone = gone and not bool(was[i]["shown"])` asks the new form; the row "t_renamed_BL4_new_form" tries it.
 
 The lane's answer f36351e5 (04:11 UTC) mends the name, the pits and the lairs' test; my trial of BL4 is dropped for it.
+- **`test_place_bodies_stand`, seven kinds, country on: the same two reds as on 3f5a0048, so the new body does not mend them.** `fossil_bed`: he stops 8.2 m short of "Pay your respects" and 10.2 m short of "Dig for grave goods" (8.5 and 10.5 before); "Read the stones" he reaches. The two things lie before the face of the cut (beast_fossils.gd:130-131, `face + 2.6` and `face + 3.0`), the one he reaches lies at the tent. So he does not get from the tent's side to the face; the body gives him no `way` there that helps. Whether a step of the cut or the lie of the land (4 m of fall under the bed) stops him I have not measured. GT3 has this suite on f36351e5.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
