@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 02:01 UTC, by GT5; 41 of 51)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 02:01 UTC, by GT5; 42 of 51)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -45,8 +45,9 @@
 | test_we_ice_e2e | PASS | 304 | 4.0 | 0 | 1 |
 | test_world_audio_bridge | 85 of 85 passed in its first minute, then it did not exit; ended by GT5 after 19 min | 1198 | 2.8 | 0 | 0 |
 | test_release_dev_gate | PASS | 264 | 4.0 | 0 | 1 |
+| test_release_flow_probe | PASS | 272 | 3.9 | 0 | 2 |
 
-Still to come: test_journey_continuity_REGION_0, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_journey_continuity_REGION_0, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
