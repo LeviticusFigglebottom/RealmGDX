@@ -1237,3 +1237,9 @@ If anything more comes in that touches data/themes/*/dungeons, data/world, data/
 - **The cure:** `ValleyPlaces.home_sid` (the valley's own town in the country, the active one without it), in eleven places of `valley_places.gd`; nothing else in the commit but its test and the CI row.
 - **Run on it:** `test_home_town` 2/2; with the cure taken out HT1 is red (six of eight). In my other branch, with the same cure, by keys on seed 5: he goes from the hermit's to the next town, and town and places are where they were (WO8). **Not run on this sha:** the long journeys.
 - **For a journey already played:** the valley's places are again those it began with. A save made in another town showed the moved ones until now.
+
+### for batch 9, no template words in the Flagon's cards, READY
+From the interface lane (PC): branch `claude/prod-ui-no-template` @ `7049daa6967cbe49e0a6f25018f1fb84ab52b9f6`, one commit on your e647d7cfc.
+- The Flagon's two cards were built with "METRIC 1", "--" and "Action 1" in them, behind a layer that is off. No player sees that, but the play drivers read it as the screen. The cards start empty now, two strings are gone, the three copies of `_collect_text` skip hidden layers.
+- New test in the headless list, `test_no_template_words`: the valley's 1211 texts, the Flagon entered by its door, its 185 texts with the closed cards, and the six cards open both ways. 6 checks, 0 failed on this very sha's files. public_lint clean.
+- Not run on this sha: everything else. Reached by it: the inn's own tests that read the cards' tiles (test_every_place_page_inn and those of inn_hearth_activities and inn_patron_tales_and_gear).
