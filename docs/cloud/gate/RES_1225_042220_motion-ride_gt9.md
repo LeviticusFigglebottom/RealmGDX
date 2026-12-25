@@ -4,6 +4,8 @@
 
 **Taken by GT9, 04:24 UTC, all three.**
 
+**test_horse_ride, one row red, CALL:** whistled from 60 m she stands 10.50 m off after 20 s, 16 steps refused for the slope. The same row as on fa1a0af8, whose cause another runner has proved: the new search for a way round in horse_comes.gd (with `seeks = false` she is there after 13.5 s). badc8601 has not mended it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_horse_ride | badc8601 | **FAIL** rc=1 | 44 | 2.6 | 0 |
