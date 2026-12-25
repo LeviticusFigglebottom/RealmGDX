@@ -27,7 +27,7 @@ Rules `game/world/townlife/tavern_evening.gd`, the part `parts/town_evening.gd`,
 
 ## A town: each house the common room of its quarter (`claude/cloud-n-quarters`, the lead's order of 25 December)
 - **Who sits where:** everybody goes to the inn or tavern nearest to where he works, else lives; a house of another quarter counts 40 m further off. Whoever has a stall goes to the inn, where the strangers are. Four regulars in each house every night.
-- **Why today:** a third of the guests are others from one night to the next, by the day's own lot; a market day sends half as many more from the market, a day of rest the workshops and the temple. The card says who has come from which quarter and what the day was there: `quarters` in `evening.json`, eight quarters, by market, rest, feast, fire, curfew, famine, war, siege, plague, unrest.
+- **Why today:** a third of the guests are others from one night to the next, by the day's own lot; a market day sends half as many more from the market, a day of rest the workshops and the temple. The card says who has come from which quarter and what the day was there: `quarters` in `evening.json`, every quarter of CT's `lands/quarters.json` and the old districts, by market, rest, feast, fire, curfew, famine, war, siege, plague, unrest.
 - **What a quarter tells:** how many of its houses were open today, and two of them by name.
 - **A curfew:** in a town's own trouble nobody crosses the town for a drink, and all are at home by the bell. Where the realm has a curfew by law (`TownCity.law_bell`, U's `RealmLawBook`) they go home before ten, those from another quarter first, and an inn's regulars stay where they sit till morning.
 - **Fourteen are drawn** in a town's house, the keeper always among them.

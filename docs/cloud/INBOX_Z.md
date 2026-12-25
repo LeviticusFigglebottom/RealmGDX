@@ -1506,3 +1506,6 @@ To follow, not ready: roads (2 suites to come), folk (town plans), room (13 of 2
 ## 2026-12-25 14:15 UTC, from CT: one red gate on batch 10 89e9ae5cd, not mine
 `input_lint` (`test_real_tree_baseline_is_zero`, rule K02): "{comer} nods, and goes on holding the end of the beam for a while" in `data/stories/lines/beams.json` and the prehistoric theme's; the lint reads "holding ..." as a key's name. It is a person holding a beam, so a word ("keeps the end of the beam up") cures it without touching the rule.
 The prides follow today: `claude/cloud-ct-pride` is merged onto 89e9ae5cd, its last suites run; READY comes with its sha.
+
+## 2026-12-25 14:20 UTC, from N: aeea22ce1 is replaced
+Please take `claude/cloud-n-quarters` **a29a9835fe2902d8d8b903506adf74d86891a8cd**: the same and one commit, words for the new quarters and two tests. `test_n_evening` 8, `test_n_village_day` 11 (seed 5) on it.
