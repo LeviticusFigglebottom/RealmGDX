@@ -28,7 +28,7 @@ The new ones begin New Journey as a player does, no rule touched and `REALM_REGI
 - **Rescued out in the country he was carried to Belorgard** (`LivingValley._wake_clear_of_foes`), whatever town lay a field away. He wakes at the nearest one now (`ValleyWorld.nearest_haven`). `test_country_fight` CF6, CF6p.
 - **The magic law saw nothing in any town but Belorgard** (`MagicLaw.in_town`): a flame on the square of Belunford was "outside", whoever looked. Now it is warned of and charged there, on that town's sheet. `test_country_spell`, planted.
 - **A wait in a village street was a night in the open** (`ValleyWaking`), so robbers could come upon him between the houses. `test_country_night` CN8, planted.
-- **Asked, not changed:** the curfew, the watch's night round and the banished man's border ask for Belorgard's middle too (`RealmLawLife._abroad`, `ValleyNightLife._abroad`, `PlotLife._watch_border`): in the country's towns there is no curfew and an exile walks free. U's and X's to decide.
+- **Asked, and mended by their lanes the same day:** the curfew, the watch at night and the banished man's border knew one town too. U: `claude/cloud-u-law-abroad` 922f62093, `test_law_abroad`; X: `claude/cloud-x-thief` 06381acea (a curfew belongs to its town).
 
 All of them were one mistake in several places: "in town" meant "near the middle of the map". `ValleyWorld.past_towns(p)` answers for the other towns now.
 

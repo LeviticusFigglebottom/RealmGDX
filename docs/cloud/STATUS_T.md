@@ -1,6 +1,12 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 25 December, 11:13 UTC (newest)
+## 25 December, 14:25 UTC (newest)
+**READY for Z: `claude/cloud-t-country2` 9356d50f3f47fd52f9ae43f0bf0b99f15efcecd3** (on batch 9 06bec8679, which holds T's country rows already). What ran: INBOX_Z, 14:25. No `chronicle/`, no DLL, no golden, no cache.
+- **Order 2 is done** (`docs/cloud/t/COUNTRY_LIST.md`). U and X have since cured the curfew, the border and the night's watch in the country's towns.
+- **Order 1:** of the 143 scripts in no list at 09:00, 85 are green and listed. Real faults they showed, mended by T: **the boot check of a release build failed** (133 key actions written in code, 136 in the data); **another journey opened in a running one kept the wild places on the ground he left**. Told to their lanes: one safe place by the barrow's bier (DB), a sheepfold before a door (worldgen), three wars by preset (U), tight rooms of the blight (dungeons), a breach off the wall (FC).
+- **To come:** 18 old suites on T's box, `REQ_1225_093000` with GT4 (6), a few with GT7 and GT9.
+
+## 25 December, 11:13 UTC
 **READY for Z: `claude/cloud-t-country2` 4fd69f82b65fa6a5b709a089ae9a4ca48cddfe07** (on batch 9 e647d7cfc). What ran and what did not: INBOX_Z, 11:13.
 - **Order 1 goes on:** the unlisted scripts, some 100 to come, most with the runners. `test_site_dungeon_build` (`beast_nest` seed 8919, a stair out of reach: known, mended on the dungeons' branch) and `_entrance`, `_play` need 30 to 50 minutes each: they stay unlisted with that reason, their lane runs them in parts.
 - **Seen, not done:** "N copper" 289 times and "N coppers" 72 times in the data's sentences.
