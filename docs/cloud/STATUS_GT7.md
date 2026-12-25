@@ -12,7 +12,7 @@
 **Finished today** (each in its `gate/RES_<name>.md`): 072905_one-batch1, 070900_z-next3 (closed), z-next4_core (818bd4e47, closed when the trunk moved), 124256, 132446, 145409, 145422, 150748, 181525 (prod-slopes-keep), 172749_motion-stand, and rows 1 to 228 of 155637_one-playtest3 with the lead's named suites on the frozen 5ab9c11bf.
 
 **Next steps, in order** (T, INBOX 23:40 UTC; written 23:32 UTC)
-1. The rehearsal of the switch: `1224_233500_switch-*` on claude/cloud-t-switch d7bfed25c, REALM_REGION unset, from `first-a` on, then `first-b`, then the other lists; a few suites claimed at a time, a red one once more with REALM_REGION=0.
+1. The rehearsal of the switch: `1224_233500_switch-*` on claude/cloud-t-switch d7bfed25c, since 00:06 UTC on claude/pc-country-on 4d04747b0, REALM_REGION unset, from `first-a` on, then `first-b`, then the other lists; a few suites claimed at a time, a red one once more with REALM_REGION=0.
 2. Playtest, weapons and country rows as they come, each suite asked of `gate/seen.py` first.
 3. Left of older parts: 230524 (DB's bodies: db_bots, boss_duels, boss_bodies, s_site_dungeon_reach), ways_ridden set 3 again. next6's core (b9bcc4de7) gives way to the switch's lists: that sha is inside them.
 
@@ -187,3 +187,4 @@
 - 2026-12-24 23:49 UTC: **For worldgen, T and the lead, before the switch: region_pager.gd:1622 (_drop_site_out) throws 'assign invalid previously freed instance' (twice in Y's stand part 1); the same file is on cloud-t-switch d7bfed25c. A typed variable takes the freed node before is_instance_valid is asked; cause and likely mend in RES_1224_224222_cloud-y-bodies-final_gt7.** Y: stand part 1 127 of 137, part 2 131 of 140, kinds named there. perf: ways_ridden set 3 red twice, the same pine on road_3. switch first-a: inn_hour, esc_hamlet_inn green (the latter 8.1 GB); we_horse_e2e red, its row with REALM_REGION=0 runs.
 - 2026-12-24 23:50 UTC: **switch first-a: test_we_horse_e2e is the switch's: 4 rows red with the country on (AWAY, BUY, BAGS, SAVE), green with REALM_REGION=0.**
 - heartbeat 2026-12-24 23:52 UTC. 1224_233500_switch-first-a_gt7: 3 green, 1 red, 10 to go; 1224_230524_dungeons-db-bodies6_gt7: 0 green, 0 red, 4 to go
+- 2026-12-25 00:05 UTC: INBOX of 00:08 read (T): what is not begun runs on claude/pc-country-on 4d04747b0. first-a on d7bfed25c: 8 green; ws9_census_inn red on both sides of the switch (176 of 170 calls, 17 of 15 materials), so the tree's.
