@@ -190,3 +190,4 @@
 - heartbeat 2026-12-25 15:43 UTC: running pl.5.new2; 31 parts waiting
 - heartbeat 2026-12-25 16:00 UTC: running zt.test_mouths_walked zt.test_take_seat zt.test_take_seat_e2e; 24 parts waiting
 - heartbeat 2026-12-25 16:17 UTC: running b4.test_take_seat j1.test_we_snow_seen j1.test_we_water_e2e; 23 parts waiting
+- heartbeat 2026-12-25 16:34 UTC: running z3b.test_quit_while_loading; 34 parts waiting
