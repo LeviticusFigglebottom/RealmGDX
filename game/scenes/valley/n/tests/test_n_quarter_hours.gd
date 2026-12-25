@@ -11,7 +11,7 @@ extends SceneTree
 ##   QH7  the shepherd is with his flock where it grazes, by the water when it drinks, and home after it
 ##   QH8  a hamlet's people in their village: at the inn's in the evening, at the stalls on market day, at the feast; and home again by one
 ##   QH9  a place without quarters that is nobody's hamlet has nothing of all this, and the day is the same when it is laid twice
-## Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_quarter_hours.gd [-- seeds=1,3,5] [table=1] [plant=alone|one_saw|left|apart|wet]
+## Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_quarter_hours.gd [-- lay=fold:5,landing:7 (kind of quarter and seed)] [table=1] [plant=alone|one_saw|left|apart|wet]
 ## Planted: "alone" makes QH1 red, "one_saw" QH2, "left" QH6, "apart" QH8, "wet" QH4.
 
 const D := preload("res://world/region/region_design.gd")
@@ -71,8 +71,13 @@ func _run() -> void:
 	Quarter.tool_on = true
 	SettlementPlanner.tool_tiers = [0, 0, 0, 0]
 	var kinds := {}
-	for sv: String in String(args.get("seeds", "1,3,5")).split(","):
+	# HARNESS: every place of the country is made to live by the one trade, so that each kind is met whatever the land would give it.
+	var niches: Dictionary = SettlementPlanner.quartered_rules()["quarters"]["niches"]
+	for lay: String in String(args.get("lay", "farmyard:3,fold:5,landing:7,landing:8,saw_yard:1,pit_head:1,forge_yard:4,mill_yard:3,posting_yard:3")).split(","):
+		var sv := lay.get_slice(":", 1)
 		var t0 := Time.get_ticks_msec()
+		for n: String in niches:
+			niches[n] = [lay.get_slice(":", 0)]
 		var dz := _design(int(sv))
 		_villages(dz)
 		var w := FakeWorld.new()
@@ -94,7 +99,7 @@ func _run() -> void:
 			sc._sleep(tw)
 		sc.free()
 		w.free()
-		print("  seed %s: %.1f s" % [sv, (Time.get_ticks_msec() - t0) / 1000.0])
+		print("  %s: %.1f s" % [lay, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("  kinds: %s" % str(kinds))
 	for k2: String in kinds:
 		var none: Array = (QuarterDay.rules()["parts"][k2] as Array).map(func(r: Dictionary) -> String: return String(r["id"])).filter(func(i: String) -> bool: return not (seen.get(k2, {}) as Dictionary).has(i)) if (QuarterDay.rules()["parts"] as Dictionary).has(k2) else []
@@ -202,6 +207,7 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 		(seen.get_or_add(kind, {}) as Dictionary)[r0] = true
 	print("PLACE %s: %d houses, %d people, inn %s, of %s, common %s, at work %s, stays %s" % [who, (tw.rec["buildings"] as Array).size(), folk.size(), "yes" if String(ctx["tap"]) != "" else "no",
 		tw.rec.get("of", "-"), str((q["common"] as Dictionary).get("type", "")), str(rows.keys().map(func(k: String) -> String: return "%s %d" % [k, (rows[k] as Dictionary).size()])), ctx["stays"]])
+	print("  people %s" % ", ".join(PackedStringArray(folk.map(func(r: Dictionary) -> String: return "%s%s%s" % [r["age_band"], " " + String((ctx["trades"] as Dictionary).get(String(r["work"]), "")) if String(r["work"]) != "" else "", " (house)" if (ctx["water"] as Dictionary).has(String(r["id"])) else ""]))))
 	# ---- QH1, 2: each at his place, in the season that has work for him
 	var table_of: Array = (QuarterDay.rules()["parts"] as Dictionary).get(kind, [])
 	for row: Dictionary in table_of:

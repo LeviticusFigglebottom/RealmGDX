@@ -351,7 +351,9 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 		return
 	if r.has("visitor") or String(r.get("role", "")) == "innkeep":
 		return
-	var free := func(h: int) -> bool: return String((out[posmod(h, 24)] as Array)[0]) in ["home", "centre", CityDay.INN, "rite", "mourn", "field", "meal", "yard"]
+	var free := func(h: int) -> bool:
+		var now: Array = out[posmod(h, 24)]
+		return String(now[0]) in ["home", "centre", CityDay.INN, "rite", "mourn", "field", "meal", "yard"] or (String(now[0]) == "part" and String((ctx["parts"] as Array)[int(now[1])]["row"]) == "dusk")
 	var du := _r("dusk")
 	var dh := int((du["hour"] as Array)[VillageDay._season(st)])
 	var spots: Array = ctx.get("dusk", [])

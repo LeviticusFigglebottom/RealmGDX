@@ -59,7 +59,7 @@
  "parish": {
   "doc": "what an outlying hamlet (rec.of) does in its village, whose people it belongs to. evening: p of the grown go to its inn, those of `always` with a trade on `trade_p` of the nights, from until until (hours there). market: on market day p of those without a trade, for stay_h hours. rest: before noon, where the hamlet has no holy house of its own. play: its children on the green, where it is no farther than most_m. feast: p of all. far_m: nobody goes farther than that. The hours are those there; each sets out as much sooner as the way asks",
   "far_m": 420,
-  "evening": {"p": 0.22, "always": ["windmill", "watermill", "smithy", "sawmill", "mine_head", "fishery"], "trade_p": 0.75, "from": 19, "until": 21, "late_until": 23, "late_p": 0.3, "spared": ["plague", "unrest", "siege", "war"]},
+  "evening": {"p": 0.35, "always": ["windmill", "watermill", "smithy", "sawmill", "mine_head", "fishery"], "trade_p": 0.75, "from": 19, "until": 21, "late_until": 23, "late_p": 0.3, "spared": ["plague", "unrest", "siege", "war"]},
   "market": {"p": 0.5, "from": [9, 10], "stay_h": 2},
   "rest": {"p": 0.7, "from": 10, "until": 12},
   "play": {"p": 0.7, "from": 14, "until": 16, "most_m": 170},
