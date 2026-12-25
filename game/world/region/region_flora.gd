@@ -231,7 +231,8 @@ static func _prepare(e: Dictionary) -> Dictionary:
 		out[key] = _tally(e.get(key, {}))
 	var fields: Array = []
 	for g: Dictionary in e.get("gather", []):
-		fields.append([_tally(g["of"]), float(g["scale"]), float(g["cut"]), float(g["p"]), bool(g.get("tree", false)), g.get("field", []), float(g.get("field_m", 24.0))])
+		fields.append([_tally(g["of"]), float(g["scale"]), float(g["cut"]), float(g["p"]), bool(g.get("tree", false)), g.get("field", []), float(g.get("group_m", g.get("field_m", 24.0))),
+				float(g.get("band", 0.0)), g.has("group_m")])     # `band`: along the line where the noise is `cut`, that far to both sides. `group_m`: round middles, so wide
 	out["gather"] = fields
 	var yd: Dictionary = e.get("yard", {})
 	out["yard"] = [_tally(yd["trees"]), _tally(yd["under"])] if not yd.is_empty() else []
@@ -437,6 +438,15 @@ func _in_field(fd: Array, k: int, x: float, z: float, gi: int, gj: int, s: int, 
 	return "-"
 
 
+## How likely a tree stands at p for the groups near it (data `group_m`): a few close together, then open ground. Every second cell is
+## asked, so no two grow into each other.
+func _in_group(fd: Array, k: int, p: Vector2, ns: int) -> float:
+	var best := 0.0
+	for grp: Array in fields_near(fd, k, p, ns):
+		best = maxf(best, 1.0 - p.distance_squared_to(grp[0] as Vector2) / (float(grp[1]) * float(grp[1])))
+	return best * 2.0 * float(fd[3])
+
+
 ## The fields that may reach p: [middle, radius, the way of its lane, two draws for a second large block].
 func fields_near(fd: Array, k: int, p: Vector2, ns: int) -> Array:
 	var out: Array = []
@@ -611,8 +621,14 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 		var fd: Array = gathers[k]
 		if not (fd[5] as Array).is_empty():
 			continue                                       # a field with a middle: _in_field
+		if bool(fd[8]):
+			if posmod(gi + gj, 2) == 0 and _h2(gi, gj, s + 541 + k) < _in_group(fd, k, Vector2(x, z), _over(s) + 251 + bi * 13 + k) * flora_k:
+				return [_draw(fd[0], _h2(gi, gj, s + 547 + k)), bool(fd[4])]
+			continue
 		var at := float(fd[1])
-		var thick_here := (ValleyLandscapeBuilder._vnoise(x * at + 11.0 + float(k) * 5.0, z * at - 3.0, _over(s) + 251 + bi * 13 + k) - float(fd[2])) / 0.08
+		var over := ValleyLandscapeBuilder._vnoise(x * at + 11.0 + float(k) * 5.0, z * at - 3.0, _over(s) + 251 + bi * 13 + k) - float(fd[2])
+		var band := float(fd[7])
+		var thick_here := over / 0.08 if band <= 0.0 else 2.0 - 2.0 * absf(over) / band
 		if thick_here > 0.0 and _h2(gi, gj, s + 541 + k) < float(fd[3]) * minf(thick_here, 1.0) * flora_k:
 			return [_draw(fd[0], _h2(gi, gj, s + 547 + k)), bool(fd[4])]
 	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))

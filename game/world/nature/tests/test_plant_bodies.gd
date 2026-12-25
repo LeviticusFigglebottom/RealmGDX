@@ -153,7 +153,7 @@ func _run() -> void:
 			none.append(v)
 		if float(got[1]) > NEAR_M:
 			wide.append("%s %.2f" % [v, got[1]])
-		if form in ["rounded", "tor", "rocks"] and int(got[3]) * 100 > int(got[2]) * 3:
+		if form in ["rounded", "tor", "rocks", "bedded"] and int(got[3]) * 100 > int(got[2]) * 3:
 			holes.append("%s %d of %d" % [v, got[3], got[2]])
 	_ok(n > 0 and none.is_empty(), "PB1 %d kinds of stone, wood and cactus have a body (%d pieces at most); none: %s" % [n, most, none])
 	_ok(wide.is_empty(), "PB1 no body reaches more than %.2f m past what is drawn solid: %s" % [NEAR_M, wide])

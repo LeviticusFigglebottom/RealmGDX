@@ -409,6 +409,7 @@ func _transitions(vw: ValleyWorld) -> void:
 	_ok(found >= 10 and lines == 0, "D every border interfingers: along the border's middle the draws switch biome at least 4 times in 160 m (fewest %d)" % switches_min)
 	_gathers(design, ch)
 	_fields(design, ch)
+	_groups(design, ch)
 	_over_edges(design, ch)
 	_yards(design, ch)
 	_pages(vw, design)
@@ -468,6 +469,86 @@ func _gathers(design: RegionDesign, ch: RefCounted) -> void:
 
 ## Between the houses stands what the land bears (data `yard`), whatever tree the culture that built them brings: no spruce in a savanna
 ## village. Low ground, below any snow. Planted: without the list the spruce stands.
+## Trees that gather round middles (data `group_m`) stand in small groups with open ground between: near each other for their number, few
+## alone, none in a long grove. Planted: the groups' trees strewn over the land instead.
+func _groups(design: RegionDesign, ch: RefCounted) -> void:
+	for b: int in ch.entries.size():
+		if ch.entries[b] == null:
+			continue
+		var e: Dictionary = ch.entries[b]
+		var gs: Array = e["gather"]
+		if not gs.any(func(g: Array) -> bool: return bool(g[8])):
+			continue
+		for planted: bool in [false, true]:
+			var p0: float = e["scatter_p"]
+			if planted:
+				e["gather"] = gs.filter(func(g: Array) -> bool: return not bool(g[8]))
+				e["scatter_p"] = p0 + 0.009
+			var got := tree_groups(design, ch, b)
+			e["gather"] = gs
+			e["scatter_p"] = p0
+			var good: bool = got["squares"] >= 1 and got["ha"] > 6.0 and got["ha"] < 22.0 and got["r"] < 0.72 and got["grouped"] > 0.6 and got["most"] <= 16
+			_ok(not good if planted else good, "%s %s: %.1f trees a hectare on %d squares, spacing %.2f of strewn ones', %d in a hundred in groups of three and more, %d in the largest" % [
+				"J planted, strewn trees are found in" if planted else "J", design.biome_ids[b], got["ha"], got["squares"], got["r"], int(100.0 * got["grouped"]), got["most"]])
+
+
+## The trees of land `b` on up to 14 squares of 120 m that lie wholly in it.
+static func tree_groups(design: RegionDesign, ch: RefCounted, b: int, map: Array = []) -> Dictionary:
+	var n := 0
+	var squares := 0
+	var rsum := 0.0
+	var grouped := 0
+	var most := 0
+	var z := -design.half + 60.0
+	while z < design.half - 180.0 and squares < 14:
+		var x := -design.half + 60.0
+		while x < design.half - 180.0 and squares < 14:
+			var o := Vector2(x, z)
+			x += 120.0
+			if maxf(absf(o.x + 60.0), absf(o.y + 60.0)) < 380.0 or not [Vector2(5, 5), Vector2(115, 5), Vector2(5, 115), Vector2(115, 115), Vector2(60, 60)].all(func(c: Vector2) -> bool: return _argmax(design.biome_weights(o.x + c.x, o.y + c.y)) == b):
+				continue
+			squares += 1
+			var pts := PackedVector2Array()
+			var rows: PackedStringArray = []
+			for j in 40:
+				var row := ""
+				for i in 40:
+					var p := o + Vector2(float(i) + 0.5, float(j) + 0.5) * VoxelOverworld.SCATTER_M
+					var c := RegionFloraT._cell_of(p)
+					var got: Array = ch.call(&"choose", p.x, p.y, c.x, c.y, 77, design.sample_biome(p.x, p.y), 30.0, 0.5, 0.5)
+					var tree := got.size() > 1 and bool(got[1])
+					row += "T" if tree else ("." if got.size() < 2 else "o")
+					if tree:
+						pts.append(p)
+				rows.append(row)
+			map.append(rows)
+			n += pts.size()
+			if pts.size() < 2:
+				continue
+			var near := 0.0
+			for q in pts.size():
+				var best := INF
+				for q2 in pts.size():
+					if q2 != q:
+						best = minf(best, pts[q].distance_to(pts[q2]))
+				near += best
+			rsum += near / (0.5 / sqrt(float(pts.size()) / 14400.0))
+			var left: Array = range(pts.size())
+			while not left.is_empty():
+				var g: Array = [left.pop_back()]
+				var at := 0
+				while at < g.size():
+					for q3: int in left.duplicate():
+						if pts[q3].distance_to(pts[g[at]]) < 10.0:
+							g.append(q3)
+							left.erase(q3)
+					at += 1
+				most = maxi(most, g.size())
+				grouped += g.size() if g.size() >= 3 else 0
+		z += 120.0
+	return {"ha": float(n) / maxf(float(squares) * 1.44, 0.01), "r": rsum / maxf(float(n), 1.0), "grouped": float(grouped) / maxf(float(n), 1.0), "most": most, "squares": squares}
+
+
 ## A field of fallen stone has a middle: large blocks there, medium ones round them, rubble farthest out, and nothing stands in the lane a
 ## horse takes through it. Planted: the sizes turned round, and the lane forgotten.
 func _fields(design: RegionDesign, ch: RefCounted) -> void:
