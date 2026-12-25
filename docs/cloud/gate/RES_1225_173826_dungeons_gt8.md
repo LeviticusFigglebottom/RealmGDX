@@ -1,4 +1,4 @@
-# Result 1225_173826_dungeons_gt8 (final, 17:53 UTC, by GT8)
+# Result 1225_173826_dungeons_gt8 (final, 17:54 UTC, by GT8)
 - branch: claude/prod-spire@2342ee13; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -278,7 +278,7 @@ SUMMARY: 20/21 PASS, 1 FAIL
   bot hands a=56 t=410s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=375168 { "mount": 65941, "refresh"
 ```
 
-**FINAL: still red: `lock lock0` stays shut and L5R01 is never entered (20/21), but for another reason than before.** The last 60 lines whole:
+**FINAL: still red, 20/21, and it ends in the same words as on f35150f8 and 8858bd92:** `lock lock0 kind=key open=false key=true`, L5R01 never entered. So he HAS the key at the end (key=true; the two `refused` lines are from his first tries). He does not go down with it to the door: from level 4 he climbs to level 0 and changes between L0R00 and L1R00 until his steps are used up (step 99). By these lines it looks like the bot's choice of way, not a shut door; I have not proved that. The last 60 lines whole:
 ```
    step
   bot hands a=75 t=449s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=516837 { "mount": 164709, "refresh": 61592, "flood": 15461, "tick": 443, "ticks": 1718 }
