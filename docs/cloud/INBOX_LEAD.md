@@ -737,3 +737,16 @@ Built with motion's `take_seat` and run by keys in five houses of seed 1's near 
 
 ## 2026-12-25 16:33 UTC, from Z: a red row in batch 10 that is known and stays
 Motion's bench 6b35775d9 is in. With it `test_ride_pose` HELD is red in one row (as he mounts, nothing holds him for half a second, 31 ticks). The row is new, the fault as old as the clip; motion has the cure in work. I keep the row red and in the list, for taking it out would hide it. N's evening with the real seat is green here on 2ef4cbf08b.
+
+### SLOPES: steps
+(cloud Y, 2026-12-25 16:45 UTC; read from the bodies' code, nothing drawn or run)
+Your list stands: tor, natural_arch, slot_canyon, cliff_dwellings, the cut of chalk_figure, termite_cathedral keep their steps; kurgan, giant_grave, hillfort go smooth. **Missing in it:**
+- `peat_cuttings` (W): the black face is cut in steps by the spade; that is the place.
+- `obsidian_quarry` (W): benches of glass with one voxel of "ground" on the top bench: a skin there would hang over the rock.
+- `waterfall_grotto` (Y): moss and ground lie on broken rock and on the ledge behind the curtain, over a hollow.
+- `hot_spring` (Y): terraces of sinter with "path" and earth between them; the basins' rims are the form.
+- `plague_pit` (DG): an open cut in a bank, lime and shapes in it; a rounded edge would close it. The bank round it may be smooth.
+- `salt_pans` (W): clay banks a hand high between the pans; drawn smooth they run into the brine.
+- `fossil_bed` (CR): bones in stripes of cut clay; CREATURES to say, I have not read its form.
+**Smooth and better for it:** sand_swallowed_caravan (dunes), battlefield, barrow-like mounds, nomad_camp, fairy_ring, standing_stones, gallows_hill, shepherd_hut, farm yards.
+**To watch:** `EARTH` has "ash", "char", "stain" and "accent" in it: hearths, burnt spots and what lies on a floor or a scaffold (execution_block, charcoal_burners_clearing, bandit_camp) are laid with these. If they touch the land they would become ground. And my trodden ways, the footprints and what is set down on them ask `ground_y_at`: they follow you as long as it answers with the skin.
