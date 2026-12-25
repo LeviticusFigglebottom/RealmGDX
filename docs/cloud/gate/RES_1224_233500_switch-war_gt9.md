@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-war_gt9 (part, 10 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (part, 9 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **12 pass, 12 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 24
+- **12 pass, 13 red, 9 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 25
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
@@ -40,6 +40,7 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 | test_siege_town | 4d04747b | pass | 636 | 4.3 | 0 |
 | test_three_crowns | 4d04747b | pass | 295 | 4.3 | 0 |
 | test_enlist_field | 4d04747b | **FAIL** rc=1 | 259 | 4.3 | 0 |
+| test_enlist_miss | 4d04747b | **FAIL** rc=1 | 231 | 3.9 | 0 |
 | test_war_march (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 291 | 4.2 | 0 |
 | test_envoys (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 453 | 4.5 | 0 |
 | test_war_preset_frontier (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 207 | 4.0 | 0 |
@@ -87,6 +88,11 @@ FAIL [HOST] AFTER: houses stand burnt when the town is next built  ([])
 ```
 FAIL [FIELD] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Kingdom of Rosenthas / Serjeant Madoc Redhand, for the Kingdom of Rosenthas / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. At war with the Holy See of Lorunias. Its host, 43 strong, lies before Torunholt, 0.7 km from here; the drum calls companies to the lines. / The wage 
 FAIL [AMEND] at the post: the fine or the days, in numbers; no terms offered to a deserter  (The Recruiting Serjeant / Serjeant Madoc Redhand, for the Kingdom of Rosenthas / Leave /  / Serjeant Madoc Redhand looks at you for a long moment. "The roll of the Kingdom of Rosenthas has you as a deserter. Pay, or come back into the ranks and serve what you owe. Or run, and see how far." / The fine / 70 coppers / Or serve / 7 days /  /  / Pay the deserter's fine (70 coppers) / Your name is struck clean; the watch is told / Go back into the ranks for 7 days / As a footman at 10 coppers a day, n)
+```
+
+**test_enlist_miss** @ 4d04747b (rc=1, 231 s)
+```
+FAIL [MISS] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Kingdom of Zanaeholt / Serjeant Tilda Crane, for the Kingdom of Zanaeholt / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. At war with the Kingdom of Haledor. Its host, 64 strong, lies before Zanuthas, 1.6 km from here; the drum calls companies to the lines. By the Burning Br
 ```
 
 **test_war_march (REALM_REGION=0)** @ d7bfed25 (rc=1, 291 s)
