@@ -10,7 +10,7 @@
 
 **test_world_key_receivers (on foot), KR1 to KR3: the tree's own, not the switch's.** The same three rows are red with REALM_REGION=0, only at other keys. In both runs a card opens again and again by itself for a stretch of the sweep (with the country from swap_weapon to toggle_view), so what is pressed in between does nothing or seems to open a card; before and after it every key is right. A copy that prints the card's title runs next.
 
-**The cause of test_world_key_receivers' three rows, by a copy that prints the card (row "copy_that_names_the_card"): the test is arrested.** Its sweep presses the cast key in the town, that is unlawful casting, and Sergeant Garren Pike comes with his card: "In the name of Cedric of Selibrook, you're under arrest." (pay, jail, resist). The test puts the card away with Escape, he comes again, about 70 times in the run, until the chase ends. Every key pressed while his card stands does nothing. No key is taken by another action.
+**The cause of test_world_key_receivers' three rows, by a copy that prints the card (row "copy_that_names_the_card"): the test is arrested.** Its sweep presses the cast key in the town, that is unlawful casting, and Sergeant Garren Pike comes with his card: "In the name of Cedric of Selibrook, you're under arrest." (pay, jail, resist). The test puts the card away with Escape, he comes again, 77 cards in the run, until the chase ends. Every key pressed while his card stands does nothing. No key is taken by another action.
 - For the test: leave out the cast in the town, or clear the crime after it (or answer him once).
 - Two things a player sees on that card: he says "You're wanted for illegalcasting" (one word, an id and no name of the crime), and at times "Stop right there, ...You!".
 
