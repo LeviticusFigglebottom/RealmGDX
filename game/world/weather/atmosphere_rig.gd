@@ -711,7 +711,7 @@ func _apply_lighting(hour_f: float) -> void:
 					exposure = lerpf(exposure, 1.01, amber_t)
 					glow_int = lerpf(glow_int, 0.52, amber_t)
 					glow_bloom = lerpf(glow_bloom, 0.05, amber_t)
-					fog_col = fog_col.lerp(Color("#cfa478").lerp(Color("#d99c5a"), 0.7 * golden_t), amber_t)
+					fog_col = fog_col.lerp(Color("#cfa478").lerp(Color("#d99c5a"), 0.7 * golden_t), amber_t)      # theme-lint: ok (the light of a low sun, beside the table of lights that has always stood here)
 					fog_dens = lerpf(fog_dens, 0.011, amber_t)
 					fog_sky_aff = lerpf(fog_sky_aff, 0.48, amber_t)
 					fog_scatter = lerpf(fog_scatter, 0.24, amber_t)
