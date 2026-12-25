@@ -1,6 +1,6 @@
 extends "res://tests/townlife/test_town_givers.gd"
 ## Cloud CT, row A48 "confession clears infamy": from New Journey, by the card's buttons, the interact key and the talk's rows.
-## HARNESS: the theft itself is written into the town's book (ValleyDeeds.record, the smith robbed and looking on), and the
+## HARNESS: the theft itself is written into the town's book (ValleyDeeds.record, the smith robbed and the clerk looking on), and the
 ## watch's fine is paid by ValleyLaw.settle; everything after it is the player's.
 ##   PN1  an honest man's temple card has no such row; with a charge open the row is shut and says why (planted: asked for
 ##        directly it lowers nothing)
@@ -83,10 +83,11 @@ func _penance() -> void:
 	var honest := _row("penance:confess")
 	await D.click("leave")
 	var a := _agent("orin_forge")
-	var oid := int(v.session.deeds.person_by_key("orin_forge"))
+	var oid := 0
 	var at: Vector3 = a.get(&"pos")
-	for _i in 4:
-		v.session.deeds.record(v.local_slot, &"Theft", {"victim_key": "orin_forge", "pos": at, "coin": 5, "magnitude": 2.0, "observers": [{"id": oid, "pos": at + Vector3(1, 0, 0), "facing": Vector3(-1, 0, 0)}]})
+	for _i in 4:      # seen by the clerk: a deed nobody saw is on nobody's book
+		v.session.deeds.record(v.local_slot, &"Theft", {"victim_key": "orin_forge", "pos": at, "coin": 5, "magnitude": 0.6, "mode": "omniscient", "place_key": "market",
+			"observers": [{"id": int(v.session.deeds.person_by_key("rowan_ash")), "key": "rowan_ash", "pos": at + Vector3(0, 1.5, 2), "facing": Vector3(0, 0, -1), "awake": true}]})
 	var b0 := _book()
 	var charges := law.open_charges(v.local_slot).size()
 	opened = await _at_temple() and opened
