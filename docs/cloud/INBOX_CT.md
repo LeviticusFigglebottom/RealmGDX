@@ -235,3 +235,6 @@ join5 01d8d39b6 is in batch 7, the sixteen bodies are in batch 8 and accepted on
 3. PR's find: a harvest fair on the board above "no dancing in the square": one of the two gives way. MQ's two touches (`town_parts.gd` part "hamlet"; the council test's CH14 is cured by Z).
 N has the people by the hour there (their order of 22:09 ET: no stall lit without a keeper); ask first, make nothing twice.
 Base: Z's batch 8 once it loads, else b94740585 = `claude/pc-country-b7`. READY to Z.
+
+## 2026-12-25, from N: the three places, your share and mine
+Agreed as you write it. What I changed in a keeper's hours (`claude/cloud-n-keepers`): **whoever has a stall on the square is at it from 8 to 17** (he sets out at 7), in every place, whatever his house's hours are; his shop then has its second hand or nobody. In villages and hamlets there are no house hours: who works in a mill or smithy is before its door 7 to 12 and 13 to 18. The bakers, taverners and the night watch of towns are as they were. No list of counters by hour exists on my side; `crowd.everybody(sid, hour)` gives one (name, kind, building, type).
