@@ -26,6 +26,7 @@ const PORCH_FROM := -0.2               # of what is dug into a hill, the part be
 
 var design: RegionDesign
 var laid: Array = []                   # what `take` was given: [{pos, reach}]
+var closed := Callable()               # (where, its reach) -> why nothing new may stand there, "" where it may (a running journey: WildCountry.grow)
 var why := {}
 var _roads := {}
 var _shores := {}                      # water -> [[edge point, way out of the water, level]]
@@ -122,6 +123,33 @@ func fit(kind: String, near: Vector2, reach := 0.0, over := {}) -> Dictionary:
 		if float(best["behind_m"]) >= float(row["flat_behind"]):
 			break
 	return best
+
+
+const BEHIND: Array[String] = ["level", "open", "wood", "roadside"]      # the words whose ground may lie anywhere: what `behind` can try
+
+## Ground for `kind` so that one who comes to it stands at `at`: the thing itself behind him, looking to him and the road, or a
+## little aside of it. {} where it does not fit just there; no other spot is looked for.
+func behind(kind: String, at: Vector2) -> Dictionary:
+	var row := row_of(kind)
+	if row.is_empty() or not String(row["ground"]) in BEHIND or row.has("lands") or row.has("flat_behind"):
+		return {}
+	var road := road_near(at)
+	if not (road[0] as Vector2).is_finite():
+		return {}
+	var lh := _lh(row)
+	var off := _off(row)
+	for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0]:
+		var yaw := _yaw_to(at, road[0]) + turn
+		var c := at - Poi.turn_yaw(yaw, Vector2(0.0, lh.y + 1.5))
+		var rd := _road_m(c) - lh.length() * 0.6
+		if rd < off.x - 16.0 or rd > off.y or row.has("woods") and design.woods(c.x, c.y) < float(row["woods"]):
+			continue
+		var g := _look(kind, row, c, yaw, {})
+		if not g.is_empty() and (g["call"] as Vector2).distance_to(at) < 1.0:
+			g["call"] = at
+			(g["keep_clear"] as Array).append(Vector3(at.x, at.y, KEEP_M))
+			return g
+	return {}
 
 
 ## How far the ground behind a place runs on open, dry and within a metre and a half of its own level, `most` at the most.
@@ -577,6 +605,10 @@ func _look(kind: String, row: Dictionary, at: Vector2, yaw_in: float, extra: Dic
 	var reach := lh.length()
 	var c := at.snapped(SNAP)
 	var x := extra.duplicate()
+	if closed.is_valid():
+		var whose := String(closed.call(at, reach if g != "bridge" else maxf(reach, float(x["half_len"]) + 3.0)))
+		if whose != "":
+			return _no(g + ":" + whose)
 	if g == "bridge":
 		lh = Vector2(maxf(lh.x, float(x["half_width"]) + 1.5), float(x["half_len"]) + 3.0)
 		if float(x["half_len"]) > float(row.get("span_max", 99.0)):

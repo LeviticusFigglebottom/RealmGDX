@@ -325,6 +325,8 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	design.set_meta(&"poi_knobs", p_settle.get("poi_knobs", {}))   # cloud L pois: world.poi_density, content.*
 	design.set_meta(&"poi_events", p_settle.get("poi_events", []))  # cloud L pois: Chronicle events with a place (POIS.md)
 	design.set_meta(&"poi_sites", p_settle.get("poi_sites", []))    # cloud L pois: Chronicle get_sites rows (POIS.md)
+	design.country_rev = int(p_settle.get("country_rev", RegionSwitch.NEW_JOURNEYS))
+	design.kept_places = p_settle.get("places")                    # what this journey has found of the country's places (RegionLay)
 	design.setup(bel, seed_val, p_plan, use_native)
 	look = RegionBiomeLook.new()        # cloud L looks: palette now, ground map on workers
 	look.start(design)

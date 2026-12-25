@@ -140,8 +140,22 @@ static func plan(design: RegionDesign) -> void:
 	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
 	PoiPlan.plan_into(design)
 	# The 88 kinds of place, each on ground of its own (PlaceGround): last of all, clear of everything that stands.
-	design.places = WildCountry.design_rows(design, design.place_why)
-	for row: Dictionary in design.places:
+	# A journey keeps the ones it has found; the first country had none that needed ground.
+	if design.kept_places is Array:
+		lay_places(design, WildCountry.with_ground(design.kept_places))
+	elif design.country_rev >= RegionSwitch.GROUNDED:
+		lay_places(design, WildCountry.design_rows(design, design.place_why))
+	design.index_site_pads()
+	design.grounds()                                   # made here once: the blocks' workers only read it
+	if not gates.is_empty():
+		_ease_ways(design, _gate_ways(design, gates))
+		design.index_site_pads()
+
+
+## Gives the rows of wild places their ground: their pads, and a site for a body made of craft. Before the first block is built.
+static func lay_places(design: RegionDesign, rows: Array) -> void:
+	design.places.append_array(rows)
+	for row: Dictionary in rows:
 		var gr: Dictionary = row.get("ground", {})
 		if gr.is_empty():
 			continue
@@ -151,11 +165,6 @@ static func plan(design: RegionDesign) -> void:
 				design.site_pads.append_array(sg["pads"])
 		if not (gr["parts"] as Array).is_empty():      # a body made of craft is a site like any other: its block builds it
 			design.sites.append(gr)
-	design.index_site_pads()
-	design.grounds()                                   # made here once: the blocks' workers only read it
-	if not gates.is_empty():
-		_ease_ways(design, _gate_ways(design, gates))
-		design.index_site_pads()
 
 
 const GATE_FLAT_M := 2.5               # to either side of a gate the way lies level with its floor

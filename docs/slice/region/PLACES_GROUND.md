@@ -48,3 +48,10 @@ grounds like any other, its own among them, `apart_m` (300) or more from each ot
 150 m). They are in that order: summer first, winter last. All are level already, for pads can only be laid while the country
 is designed. `ground` is where the country's plan put the camp and may be of any season. A list of one: the land has no second.
 A ground far from water is taken only where there is no nearer choice. Checks: test_place_ground (`camp_faults`).
+
+**A running journey keeps what it has.** The rows are written into the journey (RegionLay "places", "nests") the first time and read from
+there afterwards: a better finder, or a body whose row grows, changes new journeys only. `country_rev` 0 (the game of 24 December) had no
+grounds. Its first opening by a later game keeps every place and den where that game had them (`ValleyPlaces.grow_country`), gives the old
+places nobody has found their body where it fits just there (`PlaceGround.behind`), and lays new ones once where nobody has been by the
+map's own grey: 80 m and the place's own reach from any uncovered cell or mark, clear of places, dens, lairs, stones by the road and all
+that has a site. `test_country_kept` opens three such journeys and compares every house, road, bridge, stone, place, den and lair.

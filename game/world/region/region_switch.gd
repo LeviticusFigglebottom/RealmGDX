@@ -11,8 +11,9 @@ extends RefCounted
 ## journey and in the menu. Unset, as every player has it, the journey's own number holds.
 
 const NONE := -1                   # the old valley, with nothing beyond its rim
-const NEAR := 0                    # the near country, by region_rules.json
-const NEW_JOURNEYS := NEAR
+const NEAR := 0                    # the near country, by region_rules.json: its wild places were found beside its roads, on the land as it lay
+const GROUNDED := 1                # ... each wild place has ground of its own (WildCountry.design_rows, PlaceGround)
+const NEW_JOURNEYS := GROUNDED
 const KEY := "country_rev"
 const UNSAID := -2                 # a save that does not carry the number
 

@@ -183,6 +183,38 @@ static func design_rows(design: RegionDesign, stats_out := {}) -> Array:
 	return out
 
 
+## Of a journey's rows those on ground of their own: the design lays them.
+static func with_ground(rows: Array) -> Array:
+	return rows.filter(func(r: Dictionary) -> bool: return not (r.get("ground", {}) as Dictionary).is_empty())
+
+
+## New places for a journey that began before there were any on ground of their own. `there`: its rows, which stay as they are and
+## keep their room; `closed` (where, reach) says why nothing new may stand there. The rows to add. First of all the bodies of the old
+## ones: where `unknown` (a row) says that nobody knows a place yet, and its kind fits just there (PlaceGround.behind), its row in `there`
+## gets the ground it stands on. Where one comes to it stays the same.
+static func grow(design: RegionDesign, there: Array, closed: Callable, unknown: Callable, stats_out := {}) -> Array:
+	var w := WildCountry.new(WildPlaces.new(WildPlaces.whole(WildPlaces.load_json("surfacing/nature_acts.json"))))
+	var t := DesignTerrain.new(design)
+	t.pg.closed = closed
+	var clothed := 0
+	for row: Dictionary in there:
+		if row.has("ground") or String(row["how"]) == "scenic" or not bool(unknown.call(row)):
+			continue
+		var g := t.pg.behind(String(row["poi"]), Vector2((row["pos"] as Vector3).x, (row["pos"] as Vector3).z))
+		if not g.is_empty():
+			row["ground"] = g
+			t.took(g)
+			clothed += 1
+	var out := w.plan(design.seed_val, t, [], there).slice(there.size())
+	for row: Dictionary in out:
+		if PlaceGround.row_of(String(row["poi"])).has("lands"):
+			row["grounds"] = t.pg.seasons(row["ground"])
+	stats_out.merge(w.stats, true)
+	stats_out["why"] = t.pg.why
+	stats_out["clothed"] = clothed
+	return out
+
+
 ## Tests only: these kinds are the deck of every land.
 static var only: Array = []
 
@@ -446,8 +478,9 @@ static func _row(poi: String, at: Vector3, how: String, extra := {}) -> Dictiona
 	return r
 
 
-## `known`: the rows of Belorgard's own valley; a kind that stands there is not drawn again out here.
-func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
+## `known`: the rows of Belorgard's own valley; a kind that stands there is not drawn again out here. `there`: rows the country has
+## already; they come first in what is returned.
+func plan(world_seed: int, t: CountryTerrain, known: Array = [], there: Array = []) -> Array:
 	_known.clear()
 	for k_v: Variant in known:
 		_known[String((k_v as Dictionary).get("poi", ""))] = true
@@ -455,11 +488,11 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 	stats = {"roads_m": 0.0, "by_source": {}, "tried": 0}
 	_grounded = t.grounded()
 	_none_near.clear()
-	var out: Array = []
+	var out: Array = there.duplicate()
 	var max_n := int(_r("max_places", 40))
 	# the farmstead (and any later site of the kind): its own small act, first so nothing crowds it
 	for k: Dictionary in t.keep_outs():
-		if String(k["kind"]) == "farmstead" and wp.places.has(FARM_POI):
+		if String(k["kind"]) == "farmstead" and wp.places.has(FARM_POI) and there.is_empty():
 			var c: Vector2 = k["pos"]                 # called from the lane, where its track meets the road
 			var g: Vector2 = k.get("lane", c) if k.get("lane", c) is Vector2 else c
 			var p := g if g.distance_to(c) > 0.5 else c

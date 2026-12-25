@@ -347,6 +347,12 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
 		if session != null:
 			SitePlansAhead.start(rplan, preload("res://core/journey_knobs.gd").overrides_of(session))
+		if session != null:
+			settle_in["country_rev"] = session.country_rev
+			var kept := RegionLay.register(session)
+			var said := kept.said(RegionLay.key_of(world_seed_val, settlement_id), "places") if kept != null else ""
+			if said != "":
+				settle_in["places"] = RegionLay.rows_of(said)
 		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
 	# Every player's camera sees to the end of the far ring with the region on (the sky's green ground showed past
@@ -355,6 +361,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	if region != null:
 		_adopt_plan_roster()             # PLACES.md: the session's hamlets are the plan's settlements, by plan id
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
+	if region != null and session != null and hamlet_idx == 0:
+		ValleyPlaces.grow_country(landscape, region, hamlet_places, session, self, world_seed_val, settlement_id)
 	SettlementReasons.bind(session, self if region != null else null)   # cloud F: work points into this country (region on only)
 
 	_stage("prepare_field")
@@ -2279,6 +2287,8 @@ func settled_at_barrow(pos: Vector3) -> Vector3:
 ## and he would be in the earth or hang in the air. Then the nearest place to stand, two metres off at most. A swimmer swims on.
 ## Only for a save from an older ground (ValleySession.GROUND_REV).
 func settled(pos: Vector3) -> Vector3:
+	if region != null and pos.is_finite() and not in_dungeon(pos) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z)):
+		return _settled_in_country(pos)
 	if not from_older_ground() or landscape == null or in_dungeon(pos):
 		return pos
 	if in_barrow_before_stair(pos):
@@ -2299,6 +2309,66 @@ func settled(pos: Vector3) -> Vector3:
 				if is_walkable(p) and (p.y > water_level or not dry):
 					return p + Vector3.UP * 0.05
 	return Vector3(pos.x, g + 0.05, pos.z)
+
+
+const COUNTRY_LOOK_M := 24.0              # so far round a place in the country new ground is looked for, before a road is taken
+
+## `settled` for the open country, whose shape has a number of its own (RegionDesign.VERSION, ValleySession.saved_country_shape). Where the
+## ground is no longer what it was, he is stood on it as it is now: never in the earth, in the air, in deep water or in a hollow
+## his horse has no way out of. A swimmer swims on.
+func _settled_in_country(pos: Vector3) -> Vector3:
+	var d: RegionDesign = region.design
+	if session == null or not d.moved_since(pos.x, pos.z, session.saved_country_shape):
+		return pos
+	var g: float = region.ground_y(pos.x, pos.z)
+	var w: float = d.water_at(pos.x, pos.z)
+	if absf(pos.y - g) <= 0.35 and _way_off(pos) or g < w - 0.85 and pos.y > g - 0.25 and pos.y < w + 0.1:
+		return pos
+	for r: float in [0.0, 1.0, 2.0, 3.0, 4.5, 6.0, 9.0, 12.0, 17.0, COUNTRY_LOOK_M]:
+		for k in (1 if r == 0.0 else 16):
+			var p := pos + Vector3(cos(TAU * k / 16.0), 0.0, sin(TAU * k / 16.0)) * r
+			p.y = region.ground_y(p.x, p.z)
+			if bool(d.sample_biome(p.x, p.z).get("building_clear", true)) and _way_off(p):
+				return p + Vector3.UP * 0.05
+	var road := WildCountry.road_point(WildCountry.RegionTerrain.new(d, []).roads(), Vector2(pos.x, pos.z))
+	return Vector3(road.x, region.ground_y(road.x, road.y) + 0.05, road.y)
+
+
+## Whether one who stands at `p` in the country can go from there, on foot or on a horse: from square to square of a metre over ground
+## that neither climbs like a wall nor drops like one nor lies under deep water, till he is well away. By the heights alone, for no
+## page need stand yet.
+func _way_off(p: Vector3) -> bool:
+	const AWAY := 14
+	var o := Vector2(p.x, p.z)
+	var hs := {}
+	var h := func(c: Vector2i) -> float:              # -INF where he cannot stand
+		if not hs.has(c):
+			var q := o + Vector2(c) * 0.5
+			var y: float = region.ground_y(q.x, q.y)
+			hs[c] = y if y > region.design.water_at(q.x, q.y) - 0.85 else -INF
+		return hs[c]
+	if not is_finite(h.call(Vector2i.ZERO)):
+		return false
+	var seen := {Vector2i.ZERO: true}
+	var q: Array[Vector2i] = [Vector2i.ZERO]
+	var at := 0
+	while at < q.size():
+		var c := q[at]
+		at += 1
+		if maxi(absi(c.x), absi(c.y)) >= AWAY * 2:
+			return true
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var e := c + d * 2
+			if seen.has(e):
+				continue
+			var a: float = h.call(c)
+			var m: float = h.call(c + d)
+			var b: float = h.call(e)
+			if m - a > 0.5 or b - m > 0.5 or a - m > 1.1 or m - b > 1.1 or not is_finite(m) or not is_finite(b):
+				continue
+			seen[e] = true
+			q.append(e)
+	return false
 
 
 ## `pos` is a place in the barrow's mouth from before its stair was dug.
