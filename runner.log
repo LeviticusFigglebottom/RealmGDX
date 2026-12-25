@@ -618,3 +618,6 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 13:32:08 1225_122939_creatures-hill_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_layouts_1_from_2101', 'verdict': 'PASS', 'rc': 0, 'sec': 59, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:32'}
 13:33:04 1225_122939_creatures-hill_gt3 {'name': 'test_beast_places', 'verdict': 'PASS', 'rc': 0, 'sec': 73, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:33'}
 13:33:14 1225_122939_creatures-hill_gt3 {'name': 'test_place_bodies_walk_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 65, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:33'}
+13:35:48 1225_132523_motion-water13b_gt3 {'name': 'test_n_water_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 449, 'peak': 4.9, 'se': 0, 'leak': True, 'beside': 2, 'end': '13:35'}
+13:37:18 1225_122939_creatures-hill_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'PASS', 'rc': 0, 'sec': 243, 'peak': 4.3, 'se': 1, 'leak': True, 'beside': 1, 'end': '13:37'}
+13:38:00 1225_133004_perf-room3_gt3 {'name': 'test_wild_scenic', 'verdict': 'PASS', 'rc': 0, 'sec': 41, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 1, 'end': '13:37'}
