@@ -1,12 +1,13 @@
-# Result 1225_045315_motion-ride_gt5 (partial, 04:58 UTC, by GT5; 1 of 4)
+# Result 1225_045315_motion-ride_gt5 (partial, 05:00 UTC, by GT5; 2 of 4)
 - taken by GT5, 2026-12-25 04:55 UTC
 - branch: claude/prod-motion-ride @ 6c3ea6d1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_horse_ride | **red** (exit 1) | 88 | 2.9 | 0 | 1 |
+| test_ride_pose | PASS | 72 | 2.8 | 0 | 1 |
 
-Still to come: test_whistle_town, test_ride_pose, test_every_script_loads
+Still to come: test_whistle_town, test_every_script_loads
 
 ### test_horse_ride: failing lines
 ```
