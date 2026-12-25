@@ -7,6 +7,7 @@ extends "res://tests/wild/test_place_bodies_walk.gd"
 ##   ST3  every hook `way` and `inside` has a floor under it and room over it
 ##   ST4  planted: a place grown as if its ground were level is told on the same ground
 ##   ST5  its budgets hold on such ground too (triangles near and far, walls: six tenths more than on level ground; places of a dump which the country itself calls unfit are only told)
+##   ST6  what is done at each of its things is seen there too
 ## Run: godot --headless --fixed-fps 60 --path game --script res://world/pois/bodies/dg/tests/test_dg_bodies_steep.gd
 ##      [-- kinds=hillfort say=1 seeds=5,11] [file=<dump of real ground> least=<fall in metres> most=<places>]
 
@@ -237,6 +238,13 @@ func _place(kind: String, seed_v: int, g: PackedFloat32Array, at2: Vector2, tag:
 			far += T.tris(p["far"])
 		var walls := (made["faces"] as PackedVector3Array).size() / 3
 		_judge("ST5", tag, kind, near <= T.NEAR_TRIS * MORE and far <= T.FAR_TRIS * MORE and walls <= T.WALL_TRIS * MORE, "its budgets hold", "near %d far %d walls %d, %.0f ms" % [near, far, walls, made["ms"]])
+		var unseen: Array[String] = []
+		for h: Dictionary in _hooks(made, "act"):
+			var told := more.duplicate()
+			told["marks"] = {"did": {String(h["kind"]).get_slice(":", 1): 0}}
+			if PoiBody.make(PoiBody.spec_of(kind, seed_v, "temperate_meadow", "hearthfolk", told), false)["vdigest"] == made["vdigest"]:
+				unseen.append(String(h["kind"]))
+		_judge("ST6", tag, kind, unseen.is_empty(), "what is done there is seen", ", ".join(unseen))
 	(u["node"] as Node).queue_free()
 	await physics_frame
 	return ok

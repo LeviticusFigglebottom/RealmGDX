@@ -40,7 +40,7 @@ Suites: `test_place_bodies.gd -- lane=dg`, `test_place_bodies_walk.gd -- lane=dg
 
 
 ## On falling ground (25 December)
-`dg_draw_a.gd` `ease`: a way is filled up (never cut) to the lowest ground that climbs one voxel in two, its sides one in one; `foot_of`: where a way down from a floor meets the land, straight on or aslant.
+`dg_draw_a.gd` `grade`: a way is filled up (never cut) to the lowest ground that climbs one voxel in two, its sides one in one; `foot_of`: where a way down from a floor meets the land, straight on or aslant.
 - **cliff_dwellings**: the terrace is solid down to the land (it was a slab over a hollow and he walked in under it); its steps end on the land that is there, a `way` hook at the foot and at the lip; the houses one climbs to stand on the lower side.
 - **hillfort**: `way` hooks from before the gate to the great house's door, the gateway filled as broad as it is, the level inside in single voxels, houses level with the highest ground under them.
 - **bandit_camp** (B's): a shelf of earth under the whole yard, single voxels along the front, ledges elsewhere.

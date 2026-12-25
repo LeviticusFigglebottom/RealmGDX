@@ -107,9 +107,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# From the land before the gate to the middle and to the first door: the hill may fall as it likes.
 	var into := (post - homes[1]).normalized()
 	var sill := homes[1] + into * (radii[1] + 1.1)
-	D.ease(c, PackedVector2Array([Vector2(g2, 19.4), post]), 3.0, "path", "soil", 3.0)
-	D.ease(c, PackedVector2Array([post, sill, homes[1] + into * (radii[1] - 0.6)]), 1.8, "path", "soil")
-	D.ease(c, PackedVector2Array([post, way_a, way_b]), 1.5, "ground", "soil")
+	D.grade(c, PackedVector2Array([Vector2(g2, 19.4), post]), 3.0, "path", "soil", 3.0)
+	D.grade(c, PackedVector2Array([post, sill, homes[1] + into * (radii[1] - 0.6)]), 1.8, "path", "soil")
+	D.grade(c, PackedVector2Array([post, way_a, way_b]), 1.5, "ground", "soil")
 	_palisade(c, ring_at, 0.4 if plan == 2 else 0.0, (Vector2(g2, gz0) - mid).angle(), 1.9 / Vector2(g2, gz0).distance_to(mid), live, burnt, D.wear(spec))
 	# The outer crest keeps only stumps.
 	if plan != 1 and not live:

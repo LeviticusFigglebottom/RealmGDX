@@ -42,7 +42,7 @@ static func _all(c: PoiCanvas, spec: Dictionary) -> void:
 	D.on(c, maxi(y, D.high(c, sx, 3.4, 1.2)), func() -> void: _signs(c, sx, D.used(spec, "read")))
 	D.sink(c, -16.0, -8.0, 16.0, 7.0, y, "rubble", land)
 	# The lip of the terrace, and the steps to it from the land.
-	D.ease(c, PackedVector2Array([lip, foot]), 2.4)
+	D.grade(c, PackedVector2Array([foot, lip]), 2.4)
 	c.hooks[first]["pos"].y = D.top_m(c, foot.x, foot.y)
 	for q in [1, 3, 8, 10]:
 		if absf((float(q) - 5.5) * 2.4 - side * 5.2) < 1.9:

@@ -137,8 +137,9 @@ static func steps(c: PoiCanvas, from: Vector2, dir: Vector2, y: int, wide: float
 ## Makes a way walkable whatever the land does under it: over a band `wide` metres broad along `pts` the ground (land, and what was
 ## raised on it) is filled up, never cut, to the lowest ground that nowhere climbs steeper than one voxel in two. So a riser is
 ## one voxel, and both ends run out into the ground that is there. Where it already climbs gently nothing is laid. Its sides go down
-## one in one over `skirt` metres: who comes from beside it is not held by a wall, and falls into no trench.
-static func ease(c: PoiCanvas, pts: PackedVector2Array, wide: float, role := "path", under := "rubble", skirt := 1.5) -> void:
+## one in one over `skirt` metres: who comes from beside it is not held by a wall, and falls into no trench. Where the land at its
+## first point still lies under it, the way is steeper (three in four, a riser every voxel and a third) and gets there.
+static func grade(c: PoiCanvas, pts: PackedVector2Array, wide: float, role := "path", under := "rubble", skirt := 1.5, fall := 2) -> void:
 	var box := Rect2(pts[0], Vector2.ZERO)
 	for p in pts:
 		box = box.expand(p)
@@ -178,10 +179,14 @@ static func ease(c: PoiCanvas, pts: PackedVector2Array, wide: float, role := "pa
 					for r in 4:
 						var o: int = at + s * [1, w, w + 1, w - 1][r]
 						if side[at] >= side[o]:
-							n = maxi(n, hs[o] - (2 if r < 2 else 3) * (1 + side[at]))
+							n = maxi(n, hs[o] - ((fall if r < 2 else fall + 1) if side[at] == 0 else (4 if r < 2 else 6)))
 					if n > h:
 						hs[at] = n
 						on = true
+	var head := c.vi(pts[0].x) - i0 + (c.vk(pts[0].y) - k0) * w
+	if fall == 2 and head >= 0 and head < hs.size() and hs[head] > c.ground_m(pts[0].x, pts[0].y) * 4 + 4:
+		grade(c, pts, wide, role, under, skirt, 3)
+		return
 	for q3 in range(1, d - 1):
 		for p4 in range(1, w - 1):
 			var t := mini((hs[p4 + q3 * w] + 3) / 4, c.sy - 5)
