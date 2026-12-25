@@ -103,9 +103,10 @@ func _run() -> void:
 		and int((store.slot(slot)["boons"] as Dictionary).get("wayfarers_grace", -1)) >= day and int(store.place(shrine_id).get("tended_until", -1)) > day
 		and rumours.any(func(r: Dictionary) -> bool: return String(r.get("rumor_id", "")).begins_with("wild_place:")),
 		"the offering: paid, healed, blessed, tended, talked of", "%s purse %d->%d hp %.0f->%.0f" % [String(pl.last_outcome.get("text", "")), purse0, v.session.surfaces.coin_of(slot), hp0, v.player_actor.vitals.hp])
-	LJ.press_card(v, "offer")
+	var lit := LJ.press_card(v, "offer")            # its button is shut now, and says why (cloud CT, S12)
+	pl.choose(v, "offer")                           # planted: asked for directly it is refused all the same
 	await _frames(3)
-	_gate("WJ6", String(pl.last_outcome.get("refused", "")) == "today" and v.session.surfaces.coin_of(slot) == purse0 - 2, "once a day", String(pl.last_outcome.get("text", "")))
+	_gate("WJ6", not lit and String(pl.last_outcome.get("refused", "")) == "today" and v.session.surfaces.coin_of(slot) == purse0 - 2, "once a day", String(pl.last_outcome.get("text", "")))
 	LJ.press_card(v, "leave")
 	await _frames(3)
 

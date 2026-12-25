@@ -1,0 +1,70 @@
+{
+ "format": "realm-town-penance",
+ "schema_version": 1,
+ "doc": "Cloud CT, row A48 (\"confession clears infamy\"): the priest hears him, and one of three penances takes a little off what the town's book holds against him. The book is ValleyLaw's (cloud X): atone(slot, share) lowers it by 0.10 of 1.0 at most, once in seven days, and touches no bounty, charge or sentence. `at`: the kinds of house where one confesses. `share`: how much of that bound each penance is worth. Read by game/world/townlife/parts/town_penance.gd (TownPenance).",
+ "at": [
+  "temple"
+ ],
+ "lapse_days": 7,
+ "cuts": [
+  0.15,
+  0.4,
+  0.7
+ ],
+ "weight": [
+  "a few old stories",
+  "a bad name",
+  "a name to keep children in with",
+  "a name nobody says after dark"
+ ],
+ "alms": {
+  "share": 0.4,
+  "base": 15,
+  "per_full": 60
+ },
+ "work": {
+  "share": 0.7,
+  "minutes": 180,
+  "tire": 60.0
+ },
+ "word": {
+  "share": 1.0,
+  "share_cold": 0.6,
+  "cold_below": -500,
+  "regard": 60
+ },
+ "words": {
+  "row": "Confess to {keeper}",
+  "row_hint": "What the town holds against you, said aloud. Once in seven days.",
+  "clean": "The town holds nothing against you.",
+  "open": "\"First the watch, then me.\" A charge still stands against you.",
+  "serving": "Not while a sentence runs.",
+  "early": "\"One thing at a time.\" Come back in {days}.",
+  "owed": "You have still to speak to {who}.",
+  "title": "What you did",
+  "body": "{keeper} hears it out without a word, then a while longer. \"I cannot take it back for you, and I cannot make them forget. I can tell you what would be a start.\"",
+  "fact_weight": "The town says of you",
+  "alms": "Pay for the bread line ({price} {money})",
+  "alms_hint": "The quickest, and it counts for least.",
+  "work": "Scrub the steps, where everybody passes",
+  "work_hint": "Three hours on your knees. People will see it; that is the point.",
+  "word": "Go to {who} and say it to their face",
+  "word_hint": "It counts for most. Find {who}, talk, and say it. You have seven days.",
+  "alms_done": "The coppers go into the box one at a time, so that you hear each of them.",
+  "work_done": "By the end your hands are raw and the stone is clean. Somebody you do not know steps round the wet part and nods.",
+  "word_set": "\"Go on, then. Before you think of a reason not to.\"",
+  "word_toast": "Find {who} and say what you did.",
+  "lowered": "The town's book is a little lighter: now it says {weight}.",
+  "cleared": "There is nothing left in the town's book against you.",
+  "unheard": "It is said, and it was right to say it. But the watch has a new charge against you, and the town looks at that.",
+  "say": "\"I wronged you, and I came to say so.\"",
+  "warm": [
+   "\"I didn't think you'd come.\" A long look. \"All right. All right, then.\"",
+   "\"You know what, I'd stopped expecting anybody to say it.\" The hand comes out, slowly."
+  ],
+  "cold": [
+   "\"I heard you.\" Nothing more comes.",
+   "\"Saying it's cheap. But nobody else ever did, I'll give you that.\""
+  ]
+ }
+}
