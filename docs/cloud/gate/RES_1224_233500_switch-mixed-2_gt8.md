@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-2_gt8 (final, 03:42 UTC, by GT8)
+# Result 1224_233500_switch-mixed-2_gt8 (final, 03:43 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -231,6 +231,13 @@ VIEW KEPT: 5/5 passed
 ```
 
 **GT3 has this list and 36 suites still to go; GT8 takes the lower eighteen from the bottom up, 01:48 UTC, on claude/pc-country-on 4d04747b, REALM_REGION unset: test_z_one_on_the_way, test_q6_lent_arms, test_q6_morning_errand, test_z_one_teacher, test_z_view_kept, test_rumours_journey, test_wayside_journey, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_anchor_reach, test_story_play_past, test_story_play_war, test_story_bots, test_story_hours, test_story_engine, test_story_fight.** GT3 keeps the upper part.
+
+**GT8's reds here, one by one; none is the switch's.** (These notes were missing from this file until 03:46 UTC: a script of GT8's cut them off.)
+
+- **test_story_play_crown P2, P5, P6 and test_story_anchor_reach SA1 have one cause, found by GT3 (RES_1224_233500_switch-mixed-2_gt3):** the warden on the bridge asks his toll and the test never answers. test_story_anchor_reach stops at the bridge (-43.4, 5.9) with REALM_REGION=0 too.
+- **test_story_play_past PP4, red with REALM_REGION=0 too:** at the pin of Knuckles Darrow (What You Left Behind, the stone bridge) nobody is there, and the goal line does not say when he comes.
+- **test_story_play_wild is stuck, not slow** (cut at 1800 s; the first run was killed for memory). From the first evening on he walks to the den in the hills at dusk, stands 1.7 to 1.8 m from its pin, and no key is offered (prompt empty), so the story never goes on. **With REALM_REGION=0 on this same sha it is the same:** the first evenings he stands 2.0 to 2.1 m from the pin with an empty prompt; that run was stopped there, it only went round. The story was green on the playtest a95f9e4d (RES_1223_155637_one-playtest3_c), so it came between that and 4d04747b. Seen in another suite, not proved to be the same: the wolves get his scent and are gone before he stands at the den (RES_1224_210459, WC2 and WC3).
+- test_wayside_journey is GT3's.
 <!-- whose -->
 
 | red suite | whose | rows |
