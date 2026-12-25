@@ -270,6 +270,9 @@ var _key_t0 := {}
 ## growth must never hold up a block): one on 4 to 8 threads, up to four where there are cores to spare. A city's 40
 ## prefabs at 1 to 5 s each kept a first visitor waiting over a minute at one at a time.
 var growers := clampi(OS.get_processor_count() / 6, 1, 4)
+## ... and this many for what is beyond the hold (the look ahead, silhouettes) while he is on his way: each worker beyond the second makes every call
+## of the frame dearer, four of them by a sixth to a third (the engine's locks). What is near him has them all.
+var riding_growers := 2
 ## ... and this many while an arrival is held, for its houses and then the silhouettes round about (houses_stand): the card is up, nobody sees the frames, and every other thread
 ## stood idle while a hamlet's houses grew one by one (its ground was in after 1.7 s, the arrival let go after 13). One thread is left for the blocks.
 var held_growers := maxi(growers, clampi(OS.get_processor_count() - 1, 1, 3))
@@ -1532,7 +1535,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		var ks := want.keys().filter(func(k0: String) -> bool: return not _key_state.has(k0))
 		ks.sort_custom(func(a: String, b: String) -> bool: return want[a] < want[b] if want[a] != want[b] else a < b)
 		for key2: String in ks:
-			if _grow.size() >= most:
+			if _grow.size() >= (mini(most, riding_growers) if float(want[key2]) > load_m + HOLD_MORE_M and _rides() else most):
 				break
 			_key_state[key2] = 1
 			if float(want[key2]) >= FAR_NEED:
@@ -1597,6 +1600,11 @@ func _site_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> f
 	if not first.is_empty() and _distance(run.block.rect, first) <= HELD_REACH_M:
 		return -1.0
 	return _soon(run.rect) if not _toward.is_empty() else _distance(run.rect, focus)
+
+
+## Somebody is on his way (faster than a stroll).
+func _rides() -> bool:
+	return _pace.any(func(v: Vector2) -> bool: return v.length_squared() > 4.0)
 
 
 func _grow_task(part: Dictionary) -> void:

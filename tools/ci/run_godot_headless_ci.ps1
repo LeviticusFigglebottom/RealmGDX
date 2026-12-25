@@ -1839,6 +1839,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_gate_roads_clear"; Script = "res://world/region/tests/test_gate_roads_clear.gd" },
         @{ Name = "test_home_roads_ridden"; Script = "res://tests/world/test_home_roads_ridden.gd" },
         @{ Name = "test_houses_ahead"; Script = "res://world/region/tests/test_houses_ahead.gd" },
+        @{ Name = "test_riding_growers"; Script = "res://world/region/tests/test_riding_growers.gd" },
         @{ Name = "test_land_of"; Script = "res://world/region/tests/test_land_of.gd" },
         @{ Name = "test_region_callers"; Script = "res://world/region/tests/test_region_callers.gd" },
         @{ Name = "test_region_far"; Script = "res://world/region/tests/test_region_far.gd" },
