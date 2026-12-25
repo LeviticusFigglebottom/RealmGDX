@@ -4,6 +4,10 @@
 
 **Taken by GT10, 00:16 UTC, next on this box (the tree is built here).**
 
+**Red here already, 2 of 10, so an act's red on a tree above this one is not that tree's own.** (`REALM_REGION` unset; this sha still has the country off by default.)
+**Seven of the eight rows are one chain:** ACT2, "rested false": the night at the Flagon is never taken. The prompt is right ("Take a room at The Belorgard House") and the card opens, but it has no row for a night: buy, sell, hearth_tales, haunted_chamber, wash_pots, lift_purse, own:buy, own:lease, leave (`SkNight: no night taken`). Without the night no perk is chosen, and ACT3 to ACT8 have nothing to show.
+**ACT1 is a second thing, before the night:** the steal key behind a resident says "nothing" seven times of seven (tried 7, no "you lack the hand for it" or the like), and the shove, the touch and the wall are as they should be there. Why the inn offers no bed, and why nobody is behind the key, is not traced.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_sk_acts | ec5216f1 | **FAIL** rc=1 | 417 | 4.4 | 0 |
