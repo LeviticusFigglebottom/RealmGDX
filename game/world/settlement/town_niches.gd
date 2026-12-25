@@ -153,8 +153,6 @@ static func scores(p: Dictionary, seed_v: int) -> Array:
 		var sc := land * gain / ONE
 		var tier := int((nd.get("tier", {}) as Dictionary).get(String(p.get("tier", "hamlet")), 100))
 		sc = sc * tier / 100
-		if tier >= 120:
-			why.append([(tier - 100) * 8, "tier", ""])
 		var rs := int((nd.get("reason", {}) as Dictionary).get(reason_of(p), 100))
 		sc = sc * rs / 100
 		if rs > 100:
@@ -254,7 +252,7 @@ static func _record(p: Dictionary, row: Array, all: Array, n: int, again: bool) 
 		var va := int(nd["ext"][a]) * roundi(float(ext[a]) * 1000.0)
 		var vb := int(nd["ext"][b]) * roundi(float(ext[b]) * 1000.0)
 		return va > vb if va != vb else a < b)
-	wares = wares.map(func(e: String) -> String: return e.replace("_", " "))
+	wares = wares.map(ware)
 	for w: String in nd.get("wares", []):
 		if not wares.has(w):
 			wares.append(w)
@@ -370,7 +368,12 @@ static func say(key: String, with: Dictionary) -> String:
 static func reasons(rec: Dictionary) -> Array:
 	return (rec.get("why", rec.get("niche_why", [])) as Array).map(func(w: Array) -> String:
 		var d := String(w[1])
-		return String((doc().get("why", {}) as Dictionary).get(String(w[0]), "")).format({"good": good(d), "ware": d.replace("_", " "), "site": d.replace("_", " ")}))
+		return String((doc().get("why", {}) as Dictionary).get(String(w[0]), "")).format({"good": good(d), "ware": ware(d), "site": d.replace("_", " ")}))
+
+
+## What people call a special good of the land.
+static func ware(id: String) -> String:
+	return String((doc().get("ware_names", {}) as Dictionary).get(id, id.replace("_", " ")))
 
 
 static func good(id: String) -> String:

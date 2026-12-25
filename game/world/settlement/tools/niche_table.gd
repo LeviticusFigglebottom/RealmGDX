@@ -6,6 +6,8 @@ const D := preload("res://world/region/region_design.gd")
 
 
 static var took_us: Array = []
+static var _world: Object = null
+static var _world_key := ""
 
 
 func _initialize() -> void:
@@ -70,11 +72,15 @@ func _run() -> void:
 
 ## [[place, niche record, profile], ...] of a country as New Journey lays it.
 static func country(sd: int, preset: String, rev: int) -> Array:
-	var ch: Object = ClassDB.instantiate(&"Chronicle")
-	ch.call(&"set_threads", 2)
-	if not ch.call(&"create", DataRoot.preset_path(preset), sd, DataRoot.schema_path()):
-		push_error("niche_table: Chronicle.create failed: %s" % str(ch.call(&"get_error")))
-		return []
+	var key := "%s:%d" % [preset, sd]
+	if _world_key != key:                    # the world's years take longest: the same one is asked for two numbers of country
+		_world = ClassDB.instantiate(&"Chronicle")
+		_world_key = key
+		_world.call(&"set_threads", 2)
+		if not _world.call(&"create", DataRoot.preset_path(preset), sd, DataRoot.schema_path()):
+			push_error("niche_table: Chronicle.create failed: %s" % str(_world.call(&"get_error")))
+			return []
+	var ch := _world
 	var rows: Array = ch.call(&"get_settlements")
 	var focus := int((rows[0] as Dictionary)["id"]) if not rows.is_empty() else 0
 	var t1 := Time.get_ticks_msec()

@@ -86,10 +86,11 @@
    "lacks": {"grain": 3, "meat_fish": 3, "iron": 2, "cloth": 2, "timber": 2}, "seen": "a palisade and somebody on it", "text": "the wall is the reason for the village, not the other way round"}
  ],
  "reasons": ["", "fields", "pasture", "woods", "quarry", "mine", "harbour", "crossroads"],
+ "ware_names": {"funerary": "grave goods", "fish": "fish", "arcana": "strange stones", "salvage": "old iron from the field", "ivory": "ivory and bone"},
  "sizes": {"farmstead": "farm", "hamlet": "hamlet", "village": "village", "town": "town", "city": "city", "metropolis": "city", "capital": "city"},
  "why": {
   "land": "its land gives {good}", "ext": "its land has {ware}", "river": "it lies at the water", "hills": "the hill begins behind it", "flat": "its ground is flat and open", "woods": "the wood stands at its door",
-  "roads": "the roads meet there", "bridge": "the bridge is there", "first": "it is the biggest place far and wide", "by_site": "the {site} is near", "border": "another realm begins behind it", "reason": "it was founded for that", "kind": "the realm built it so", "tier": "of its size"
+  "roads": "the roads meet there", "bridge": "the bridge is there", "first": "it is the biggest place far and wide", "by_site": "the {site} is near", "border": "another realm begins behind it", "reason": "it was founded for that", "kind": "the realm built it so"
  },
  "said": {
   "is": "{name} is a {label}: {text}.",

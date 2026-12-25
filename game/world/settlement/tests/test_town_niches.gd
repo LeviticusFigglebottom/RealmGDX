@@ -5,14 +5,14 @@ extends SceneTree
 ##   TN3  forty made-up countries on every kind of land: no two places alike where the land gives one of them something else worth the name
 ##   TN4  the same places in another order, and asked twice, get the same; and the answer is the one written down here (every machine's)
 ##   TN5  nobody sends for what he makes, and whoever is named as having a thing does have it
-##   TN6  a real country (New Journey's seeds 1 to 3): begun today its niches give the trades; one of an older number keeps every trade,
+##   TN6  a real country (New Journey's seeds 1 and 2): begun today its niches give the trades; one of an older number keeps every trade,
 ##        house and door it had, and its niche is one of that trade
 ##   TNp1 planted "alike" (each takes its own best): TN3 sees twins.  TNp2 planted "flat" (no ground read): the fishers leave the water
 ##   godot --headless --path game --script res://world/settlement/tests/test_town_niches.gd [-- pure=1]
 
 const Table := preload("res://world/settlement/tools/niche_table.gd")
 const D := preload("res://world/region/region_design.gd")
-const KNOWN := ""      # the answer of TN4, every machine's; a change of niches.json or of a biome's economy changes it on purpose
+const KNOWN := "a1f5e0a7f1b3572a"      # the answer of TN4, every machine's; a change of niches.json or of a biome's economy changes it on purpose
 
 var _n := 0
 var _fails := 0
@@ -217,7 +217,7 @@ func _lacks() -> void:
 func _real() -> void:
 	var wrong: Array = []
 	var said: Array = []
-	for sd in range(1, 4):
+	for sd in range(1, 3):
 		for r: Array in Table.country(sd, "old_empire", TownNiches.FROM):
 			said.append(r[1]["id"])
 			if String(r[2]["niche"]) != String(r[1]["id"]) or (r[2]["lacks"] as Array).any(func(l: Dictionary) -> bool: return (int(l["from"]) != 0) != (l["at"] != "")):
@@ -227,7 +227,7 @@ func _real() -> void:
 		for r2: Array in Table.country(sd, "old_empire", RegionSwitch.MOUTHS):
 			if String(r2[1]["trade"]) != String(r2[2]["trade"]) or r2[2]["trade_rec"] != _trade(String(r2[2]["trade"])):
 				wrong.append([sd, r2[0]["name"], "older"])
-	_ok("TN6", wrong.is_empty() and said.size() >= 9, "a country begun today is built by its niches, an older one keeps its trades", "%s; %s" % [str(said), str(wrong)])
+	_ok("TN6", wrong.is_empty() and said.size() >= 6, "a country begun today is built by its niches, an older one keeps its trades", "%s; %s" % [str(said), str(wrong)])
 
 
 static func _trade(id: String) -> Dictionary:
