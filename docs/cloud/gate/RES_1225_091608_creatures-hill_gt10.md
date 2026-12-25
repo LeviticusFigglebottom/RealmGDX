@@ -4,6 +4,8 @@
 
 **Taken by GT10, 09:27 UTC: test_beast_places, test_beast_lairs, test_place_bodies_stand.** What is not named here is free.
 
+**Run on 9f332eb2, the branch's newest commit, not on fc6ef47b: test_beast_lairs and test_place_bodies_stand (three kinds).** test_beast_places was green on fc6ef47b.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_beast_places | fc6ef47b | pass | 64 | 2.9 | 0 |
