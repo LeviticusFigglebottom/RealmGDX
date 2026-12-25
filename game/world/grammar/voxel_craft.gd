@@ -2738,9 +2738,19 @@ func _jetty(sd: int) -> Dictionary:
 	p.fill(p.one(&"oak", 0), -58, wl + 1, 49, -56, wl + 1, 52)
 	p.fill(p.one(&"rope", 0), -64, wl + 4, 44, -64, wl + 4, 48)
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
-	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
 	solid_slices(p.vol, off, fcol)
+	# A float line from the head's inner post to the bank, past the one open side: who stands under the deck sees by its corks where the
+	# water goes on to the shore. It gives way to a man: it is drawn, and no part of the collision above.
+	p.fill(p.one(&"rope", 0), -23, 0, 39, -19, 1, 43)
+	var line := func(x: int) -> int: return 43 + int(roundf(float(x + 20) * 0.12 + sin(float(x) * 0.17) * 1.4))
+	p.fill(p.one(&"rope", 1), -20, wl, 43, -20, 0, 43)
+	for x in range(-20, 40):
+		p.fill(p.one(&"rope", (x >> 1) & 1), x, wl, mini(line.call(x), line.call(x + 1)), x, wl, maxi(line.call(x), line.call(x + 1)))
+	for x in range(-14, 36, 9):
+		var fz: int = line.call(x + 1)
+		p.fill(p.one(&"canvas", 1 if (x + 14) % 27 == 0 else 2), x, wl - 1, fz - 1, x + 3, wl + 1, fz + 1)
+	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	made.merge({"col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks})
 	return made
 

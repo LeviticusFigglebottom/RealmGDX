@@ -2119,9 +2119,20 @@ func _stop_prefab_reads() -> void:
 	_reads_queue = []
 
 
+## Tells ground and water what lies under the jetty's boards (shaders/include/deck_shade.gdshaderinc); without decks, nothing.
+static func deck_shade(decks: Array) -> void:
+	for k in 2:
+		var at := Vector4.ZERO
+		if k < decks.size():
+			var r: Rect2 = (decks[k] as Dictionary)["rect"]
+			at = Vector4(r.position.x, r.position.y, r.end.x, r.end.y)
+		RenderingServer.global_shader_parameter_set([&"deck_a", &"deck_b"][k], at)
+
+
 ## `between`: main-thread work done while the chunks merge on the workers (build() passes the far ring and water).
 func _build_dressing(between := Callable()) -> void:
 	var plan: RefCounted = landscape.site_plan
+	deck_shade(plan.get("decks") if plan != null else [])
 	if plan == null:
 		_stop_prefab_reads()
 		if between.is_valid():
