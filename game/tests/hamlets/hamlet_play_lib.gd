@@ -131,7 +131,19 @@ func _leg(to: Vector3, stop: float, t0: int, max_s: float, tries := 6) -> float:
 			left = await seek(to, stop, 30.0)
 			if left <= stop + 0.5:
 				break
+			await _back_out()
 	return left
+
+
+## Held by something (he has walked into a house, or into the corner of a yard): out again the way he came, some twenty metres.
+func _back_out() -> void:
+	var way: Array[Vector3] = _trail.slice(maxi(0, _trail.size() - 40))
+	var at := pos()
+	way.reverse()
+	for q: Vector3 in way:
+		if Vector2(q.x - at.x, q.z - at.z).length() > 22.0 or v._is_any_modal_open():
+			return
+		await walk_keys(q, 1.0, 3.0)
 
 
 ## The talk window of the country's people, {} when it is shut.
