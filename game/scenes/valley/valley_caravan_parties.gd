@@ -225,6 +225,9 @@ func meet(slot: int, traffic_id: int) -> Dictionary:
 	var fear := ValleyEconomyNews.new(session).carters_fear() if session != null else ""
 	if fear != "":
 		news.append(fear)
+	for g: Variant in _roster():                 # lane DG: they stand before a road dug through (RoadBreaks)
+		if g is Dictionary and int((g as Dictionary).get("id", 0)) == traffic_id and bool((g as Dictionary).get("held", false)):
+			news.append(ValleyEarth.word("cart_news"))
 	news.append(ScreenWords.w("valley.caravan_parties.guards_walk_with_them", {"troops": int(p["troops"])}))
 	_journal(slot, ScreenWords.w("valley.caravan_parties.met_a_caravan_on_the_road"), " ".join(news))
 	return _done({"ok": true, "action": "meet", "outcome": "met", "traffic_id": traffic_id,

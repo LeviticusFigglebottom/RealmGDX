@@ -239,6 +239,7 @@ bool party_snapshot(const World& w, EntityId party_id, PartySnapshot& out) {
     } else {
         out.origin = p.home;
     }
+    out.relief = (p.flags & PTF_RELIEF) != 0;
     out.speed = p.speed;
     out.troops = p.troops;
     out.strength = p.strength > 0 ? p.strength : fx_mul(fx_from_int(p.troops), p.morale);

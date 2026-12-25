@@ -622,7 +622,7 @@ func _week(eid: int) -> Dictionary:
 		elif String(n) == "neglect_warning":
 			extra += ScreenWords.w("valley.manor.neglect_the_hall_is_cold_or_the")
 	if _levy_active(eid):
-		extra += ScreenWords.w("valley.manor.the_levy_stands_guard_until_day", {"levy_until_day": int(m["levy_until_day"])})
+		extra += ScreenWords.w("valley.manor.the_levy_stands_guard_until_day", {"levy_until_day": PlayerWords.day_words(int(m["levy_until_day"]))})
 	var tax := int(rep.get("crown_tax_cp", 0)) + int(rep.get("church_tithe_cp", 0))
 	var sheet := word("sheet", {"who": who, "estate": String(est["name"]), "week": int(m["weeks"]), "rent": int(rep.get("collected_rent_cp", 0)),
 		"grain": int(est["grain_index_bp"]) / 100, "produce": produce_cp, "units": units, "good": good, "price": price,
@@ -709,7 +709,7 @@ func card(slot: int) -> Dictionary:
 			staff.append(ScreenWords.w("valley.manor.a_week", {"name": String(rr["name"]), "role": String(rr["role"]), "weekly_wage_cp": VoiceWords.money(int(rr["weekly_wage_cp"]))}))
 	facts.append({"k": ScreenWords.w("valley.manor.household"), "v": ", ".join(staff) if not staff.is_empty() else ScreenWords.w("valley.manor.no_one")})
 	if _levy_active(eid):
-		facts.append({"k": ScreenWords.w("valley.manor.levy"), "v": ScreenWords.w("valley.manor.garrison_until_day_defence", {"levy_until_day": int(m["levy_until_day"]), "levy_defence": int(m["levy_defence"])})})
+		facts.append({"k": ScreenWords.w("valley.manor.levy"), "v": ScreenWords.w("valley.manor.garrison_until_day_defence", {"levy_until_day": PlayerWords.day_words(int(m["levy_until_day"])), "levy_defence": int(m["levy_defence"])})})
 	for role: String in ["steward", "watchman", "cook", "groom"]:
 		if sim.has_active_retainer(eid, role) or (est["retainer_ids"] as Array).size() >= int(est["max_retainers"]):
 			continue

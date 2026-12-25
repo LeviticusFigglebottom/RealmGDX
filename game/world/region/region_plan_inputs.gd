@@ -192,6 +192,8 @@ static func reduce_settlements(settlements: Array) -> Array:
 		if not (s is Dictionary):
 			continue
 		var d: Dictionary = s
+		if bool(d.get("founded_by_player", false)):
+			continue                             # lane DG: a place he built himself is already in the country; the plan stays the journey's
 		out.append({
 			"id": int(d.get("id", 0)),
 			"name": String(d.get("name", "")),

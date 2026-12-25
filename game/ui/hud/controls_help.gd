@@ -259,7 +259,8 @@ static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 			rows.append([[&"lock_on"], ScreenWords.w("hud.help.lock_on")])
 			rows.append([[&"cast_bolt"], ScreenWords.w("hud.help.cast_a_touch_up_close")])
 			rows.append([[&"interact"], ScreenWords.w("hud.help.talk_open_use")])
-			rows.append([[&"rest_wait"], ScreenWords.w("hud.help.wait_pass_the_time")])  # lane N time: ValleyRest
+			rows.append([[&"steal"], ScreenWords.w("hud.help.pick_a_pocket_crouched")])  # cloud X stealth
+			rows.append([[&"rest_wait", &"build_mode"], ScreenWords.w("hud.help.pass_the_time_build")])  # lane N time: ValleyRest; lane DG: ValleyWorks (one row: the page is full)
 			rows.append([[&"open_journal", &"open_inventory", &"open_map"], ScreenWords.w("hud.help.journal_satchel_map")])
 			rows.append([[&"open_character"], ScreenWords.w("hud.help.character")])
 			rows.append([[&"quick_save"], ScreenWords.w("hud.help.quick_save")])

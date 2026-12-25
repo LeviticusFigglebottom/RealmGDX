@@ -667,7 +667,7 @@ int main(int argc, char** argv) {
         for (EntityId sid : sids) {
             SiteDescriptor d;
             if (!site_descriptor(w, sid, d)) { std::fprintf(stderr, "site: no settlement %s\n", site_ref.c_str()); return 1; }
-            SiteText tx{theme::place_name(d.name_seed), theme::biome_name(d.biome)};
+            SiteText tx{theme::town(w, d.settlement), theme::biome_name(d.biome)};
             std::string js = site_descriptor_json(w, d, tx);
             all_js += js; all_js += '\n';
             u32 n[BT_COUNT] = {}, ruined = 0, rdw = 0, aband = 0; size_t marks = 0;
@@ -956,7 +956,7 @@ int main(int argc, char** argv) {
             o += (i ? ",{" : "{");
             o += "\"id\":" + std::to_string(id_serial(s.id)) + ",\"x\":" + std::to_string(s.x) + ",\"z\":" + std::to_string(s.z)
                + ",\"tier\":" + std::to_string(s.tier) + ",\"pop\":" + std::to_string(s.population) + ",\"owner\":" + std::to_string(s.owner ? id_serial(s.owner) : 0)
-               + ",\"culture\":" + std::to_string(s.culture) + ",\"name\":\"" + theme::place_name(s.name_seed) + "\"";
+               + ",\"culture\":" + std::to_string(s.culture) + ",\"name\":\"" + theme::town(w, s.id) + "\"";
             {   // v2 site plan essentials (kind by role, tier name, walls) for the map sheet
                 SiteDescriptor sd;
                 std::string pj = site_descriptor(w, s.id, sd) ? site_plan_json(w, sd) : std::string("null");

@@ -218,6 +218,7 @@ func keeper(at: Vector2i, way: Vector2i) -> void:
 
 
 var _keeper_way := Vector2i.ZERO
+var _middle := {}                  # "floor:target" -> the middle of the wall piece it is the use point of
 var placed: Array = []             # the wall pieces of the ground floor in order: [kind, its use point, toward its wall]
 
 
@@ -526,6 +527,11 @@ func _looks() -> Array:
 			var row: Array = [kind, String(f), best.x, int(F.y), best.y]
 			if kind == "keeper":
 				row.append_array([_keeper_way.x, _keeper_way.y])
+			elif plan.interior.has("own"):
+				# The player uses these: which way the piece lies from its spot (two spots may be a step apart).
+				var h: Vector3 = host.anchors.hearth[0] if kind == "hearth" else Vector3.ZERO
+				var mid: Vector2i = _middle.get("%s:%d" % [f, t], Vector2i(int(h.x), int(h.z)))
+				row.append_array([mid.x - best.x, mid.y - best.y])
 			out.append(row)
 	return out
 
@@ -961,6 +967,9 @@ func _furnish() -> void:
 	if plan.interior.has("trade"):
 		preload("res://world/trade_rooms.gd").new(self).furnish_trade(plan.interior.trade, fl.has(&"u") and not stair.is_empty())
 		return
+	if plan.interior.has("own"):
+		_furnish_own(fl.has(&"u") and not stair.is_empty())
+		return
 	var rich := wealth == &"wealthy"
 	var poor := wealth == &"poor"
 	var two := fl.has(&"u") and not stair.is_empty()
@@ -1077,6 +1086,22 @@ func _furnish() -> void:
 	if (plan.interior.get("nature", []) as Array).has(&"children"):
 		if not (two and _free_small(&"u", &"up", 11, 8, 4, _toys, &"toys", true)):
 			_free_small(&"g", &"main", 11, 8, 4, _toys, &"toys", true)
+	_lights(two)
+
+
+## A house the player may own (HomeDwellers `own`): a bed for two, a chest at its foot, pegs by the door, a shelf over
+## head height, light. The floor is left to him.
+func _furnish_own(two: bool) -> void:
+	var rooms: Array = [[&"u", &"up"]] if two else []
+	rooms.append_array([[&"g", &"wing"], [&"g", &"main"]])
+	for kind: StringName in [&"bed_double", &"bed", &"bed_pallet"]:
+		if _sleep_piece(kind, rooms, false, 0):
+			break
+	for fr: Array in rooms:
+		if _wall(fr[0], fr[1], 14, 10, 11, _chest, &"chest", _far_from_door(fr[0])):
+			break
+	_wall(&"g", &"main", 14, 3, 25, _pegs, &"pegs", _near_door())
+	_high_shelf(&"g", &"main", _near_hearth(false))
 	_lights(two)
 
 
@@ -1299,6 +1324,7 @@ func _wall(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Call
 		for q: Vector2i in cells:
 			_mark(f, q, 1, false)
 		_target(f, cd[5], kind)
+		_middle["%s:%d" % [f, (fl[f].kinds as Array).size() - 1]] = bb.get_center()
 		if f == &"g":
 			placed.append([kind, cd[5][0], d])
 		_rescan(f, bb.grow(3))

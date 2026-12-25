@@ -12,6 +12,7 @@ extends Node3D
 ## Ticked from ValleyWarBand.frame (one line). Saved with the war band (valley_warband); the camp is scenery,
 ## rebuilt from the data. MULTIPLAYER_READY: per slot (the card's slot; the band's slots). Draws: none.
 
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const NODE_NAME := "ValleySellswords"
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
@@ -277,7 +278,7 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 	var ct := SellswordContract.contract(b, slot)
 	var facts: Array = [{"k": ScreenWords.w("valley.sellswords.band"), "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": ScreenWords.w("valley.companion_life.purse"), "v": VoiceWords.money(_coin(slot))}]
 	if not ct.is_empty():
-		facts.append({"k": ScreenWords.w("valley.sellswords.contract"), "v": ScreenWords.w("valley.sellswords.until_day", {"ct": int(ct.end_day)})})
+		facts.append({"k": ScreenWords.w("valley.sellswords.contract"), "v": ScreenWords.w("valley.sellswords.until_day", {"ct": PlayerWords.day_words(int(ct.end_day))})})
 	var debt := int(SellswordContract.merc_row(b, slot, String(co.get("id", ""))).debt_cp)
 	if debt > 0:
 		facts.append({"k": ScreenWords.w("valley.sellswords.owed_them"), "v": VoiceWords.money(debt)})
