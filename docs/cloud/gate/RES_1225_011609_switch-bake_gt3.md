@@ -1,4 +1,4 @@
-# Result 1225_011609_switch-bake_gt3 (part, 2 to come, 01:29 UTC, by GT3)
+# Result 1225_011609_switch-bake_gt3 (part, 2 to come, 01:31 UTC, by GT3)
 - branch: claude/pc-country-on @ f3bd0f7e9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **In one sentence: the shipped terrain mesh is that of the old valley; with the country on the game makes another one, under the same file name. Not rounding, not the machine.**
@@ -24,13 +24,14 @@ So the ground itself (the field), the craft files and the dungeon are the same w
 
 B, C and D follow.
 
-1 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
+1 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | A2_shipped_cache_check.4d04747b0 | **red** | 185 | 3.8 | 3 |
 | A3_shipped_cache_check.f3bd0f7e.REALM_REGION_0 | PASS | 186 | 3.8 | 3 |
 | A_shipped_cache_check.f3bd0f7e | **red** | 167 | 3.8 | 3 |
+| C_shipped_cache_check.85cb80fd4 | **red** | 223 | 3.7 | 3 |
 
 A2_shipped_cache_check.4d04747b0:
 ```
@@ -50,4 +51,20 @@ BAKE: 20 files ({ "craft": 17, "dungeon": 1, "field": 1, "terrain": 1 }), 164125
 shipped_cache_check: 20 files, 16398562 bytes shipped
 shipped_cache_check: STALE -- rebake with tools/ci/shipped_cache_check.sh --write
   terrain_c2a361a87bab899d4d1e163f.bin differs
+```
+
+C_shipped_cache_check.85cb80fd4:
+```
+  craft_bed34da7841af5813da2cafa.bin made but not shipped
+  craft_d09ce776c5a3f1ba8a06c086.bin made but not shipped
+  craft_e31caf471324665189bc4f9c.bin shipped but no longer made
+  craft_e994858ffcae9f043efa0581.bin shipped but no longer made
+  craft_ea5a63febf488bd1aedabd69.bin shipped but no longer made
+  craft_eb5ea6a32d7d5a95c2e4a152.bin made but not shipped
+  craft_f2be01ad31215bc3d7851931.bin shipped but no longer made
+  craft_f44231c4435c783ae749fc29.bin made but not shipped
+  craft_f6a694c6e14538e5530844ae.bin made but not shipped
+  craft_f6c7d84535b0dc30459c24fd.bin made but not shipped
+  craft_feeef5afe676db421f7cfdc7.bin made but not shipped
+  dungeon_152559f9542b98b6d2abfa35.bin shipped but no longer made
 ```
