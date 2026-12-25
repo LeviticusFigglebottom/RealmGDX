@@ -4,6 +4,12 @@
 
 **Taken by GT10, 10:44 UTC: test_leap_out, test_horse_river_country, data_tools.** What is not named here is free.
 
+**test_leap_out and test_horse_river_country are green. data_tools: 103 of 112 parts pass (21 minutes). The nine red, sorted:**
+- **Four are no verdict, this machine lacks the Python library `scipy`:** audio_audit tests, audio_synth kit tests, level_audit, music_synth tests.
+- **One is batch 9's:** mod_lint tests, `themes/fantasy/hamlets/matters.json` has no registry in the mod kit's spec (for Z and MQ; known).
+- **Two are one new thing of this branch:** l10n_lint tests and literal_lint. game/scenes/valley/n/valley_water_save.gd has 8 literals where the baseline allows 6; the two new are "body must be a Dictionary" (line 112) and "body.%s must be a whole number of thousandths" (line 115). They are words of a save check, like the six before them, so either the baseline goes to 8 or they are said another way.
+- **Two are one thing of the motion branches together:** test_list_guard and its tests. Twelve suites stand in no list, so CI runs none of them: test_dodge_feet, test_hero_way, test_ledge, test_line_climb, test_climb_out, test_swim_pose, test_dismount_hillside, test_horse_gaits, test_horse_river_country, test_ride_beats_running, test_saddle_pass, test_whistle_town. They need their rows in tools/ci/run_godot_headless_ci.ps1, or a reason each in tools/ci/test_list_guard/unlisted.json.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_leap_out | f2af7c01 | pass | 134 | 3.2 | 0 |
