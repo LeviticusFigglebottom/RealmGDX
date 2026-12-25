@@ -342,6 +342,16 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			# step (`t`: the walk's phase): it was carried level, like a lance.
 			var lean := 0.16 * sin(t)
 			_arms(p, {r = {fist = _bd(Vector3(-7.2, 1.6, 4.4 + 1.2 * sin(t))), fwd = Vector3(-0.13, 0.98, 0.02 - lean), up = Vector3(0.35, 0.1, -0.9), pole = Vector3(-0.7, -1.0, -0.4)}})
+		&"lean_staff":
+			# Resting on a tall staff planted before the right foot: both hands on it at the breast, the left over the right, the
+			# weight on one leg, the face beside it and not behind it.
+			_put(p, &"upper_leg_l", Vector3(-8.0, 0.0, 4.0))
+			_put(p, &"lower_leg_l", Vector3(16.0, 0.0, 0.0))
+			_plus(p, &"hips", Vector3(0.0, 0.0, -3.0))
+			_plus(p, &"torso", Vector3(5.0 + 0.8 * sin(t * 0.8), 0.0, 3.0))
+			_plus(p, &"head", Vector3(-4.0, 24.0 * sin(t * 0.28), 0.0))
+			_arms(p, {r = {fist = _bd(Vector3(-4.6, 0.9, 5.2)), fwd = Vector3(0.0, 0.98, -0.12), up = Vector3(0.35, 0.1, -0.9), pole = Vector3(-0.7, -1.0, -0.4)},
+					l = {fist = _bd(Vector3(-4.6, 2.5, 5.0)), fwd = Vector3(0.0, 0.98, -0.12), up = _wrist_dir(1, Vector3(-4.6, 2.5, 5.0)), pole = Vector3(0.6, -1.0, 0.1)}})
 		&"sack":
 			# A sack over the right shoulder (AiProps "sack"): the fist before the shoulder has it by the neck, the back gives
 			# to it a little, the left arm swings.
@@ -364,7 +374,7 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 static func is_known(kind: StringName) -> bool:
 	return kind in [&"hammer", &"split", &"anvil", &"quench", &"stoke", &"sweep", &"sit_drink", &"sit_talk", &"stand_drink", &"sit_give", &"carry",
 		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"guard_talk", &"patrol", &"lantern", &"talk",
-		&"tally", &"shoulder", &"sack", &"staff", &"soak", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &"mourn", &""]
+		&"tally", &"shoulder", &"sack", &"staff", &"soak", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &"lean_staff", &"mourn", &""]
 
 
 # ------------------------------------------------------------------ the sick (cloud WE, docs/cloud/we/sickness.md)

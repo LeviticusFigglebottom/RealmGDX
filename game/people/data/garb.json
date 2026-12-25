@@ -2397,9 +2397,10 @@
   },
   "shepherd": {
    "tint": {
-    "tunic": "undyed|cream",
-    "over": "undyed|bark"
+    "tunic": "bark|ochre|mossy",
+    "over": "undyed|ash"
    },
+   "hem": 3.0,
    "over": "cloak",
    "hat": "brim|hood"
   },
