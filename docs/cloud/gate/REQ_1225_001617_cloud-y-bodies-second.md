@@ -8,3 +8,4 @@
   - part 1: Y_COUNTRY_SEED=11 Y_BODIES=wolf_den,monster_lair,bone_pit,dragon_skeleton,termite_cathedral,mammoth_graveyard,fossil_bed
   - part 2: Y_COUNTRY_SEED=11 Y_BODIES=shipwreck,drowned_village,frozen_ship,stilt_village_ruin,smugglers_cove,wreckers_light,sand_swallowed_caravan,bandit_camp
   - part 3: Y_COUNTRY_SEED=1 Y_BODIES=oracle_cave,waterfall_grotto,cliff_dwellings,hillfort,tor,plague_pit,ruined_tower,shepherd_hut
+- **parts 1 to 3 run at Y's own machine (00:33 UTC); the rest is free**
