@@ -2,11 +2,11 @@
 
 **Branches of mine:** only `claude/cloud-gt3-runner`: the scripts I run with and the queue as it stood (README there; works as it is, no game code, nothing to merge). `claude/cloud-gt3-peoples` is an older session's.
 
-**Session of 24 December, second one (since 17:06 UTC, after the usage limit; a fresh box). Next steps, in the lead's order (INBOX 24 Dec 12:10 ET, 23 Dec 19:20 ET):**
-1. The order is `gate/QUEUE.md` of 24 December 14:20 ET (one list for all runners, taken in PARTS; struck requests are named there). Parts of others' requests are answered in RES files ending in `_gt3`.
-2. In hand since 23:28 UTC: the switch's rehearsal, 1224_233500_switch-first-a (d7bfed25, the country ON; REALM_REGION unset; a red runs again with REALM_REGION=0 by basered.py), then its other lists; beside it 1224_231224_look and what is left of 1224_230216_creatures (free for others).
-3. Before data_tools of a tree with next6 in it: `pip install scipy`. `partreq.sh <req> <tree> <prio> suite...` claims a part and skips what others have named. Weapons', motion's and pt3's suites run with --fixed-fps 60 where their head says so.
-Each RES file continued today has today's rows on top and the earlier sessions' part below under a heading of its own.
+**Session of 24 December, second one (since 17:06 UTC; still running 25 December 06:25 UTC). How I work now:**
+1. `openreq.sh` lists requests nobody has a RES file for. `partreq.sh <req> <tree> <prio> suite...` claims a part (it skips what others have named, prints seen.py, queues, builds the tree); for a tree that is here already first `git fetch origin <branch>` and `git -C <tree> checkout -qf <sha>`. The game runs from the RES file: "Still GT3's" at its top names what waits.
+2. Order: weapons and motion, the switch and the country, Z's batches (the trunk), bodies and creatures, the rest. Newest sha of a branch only; the lanes answer within minutes, look for a newer request before a long suite starts.
+3. The switch's rehearsal is done (T: docs/cloud/t/SWITCH.md). Batch 9 (cloud-z-batch9) is under way: z-b9-lands and z-b9-stand are partly mine.
+4. A second look pays: print the track, name the thing that differs, run a commit before and after. Say it when an earlier note was wrong.
 
 **Which tests prove what**
 - Ground and plants: home_land, kept_ground, z_belorgard_fit, every_place_stands(_b), out_of_the_water, region_sweep; biome_flora holds the digests of Belorgard's plants (646e12a8.../11263 and f01f36db.../6244 since the slopes join; the proof that only one birch and one hazel moved is RES_1223_plants_worldgen.md).
@@ -14,17 +14,17 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 - Shipped caches: `tools/ci/shipped_cache_check.sh` with GODOT set.
 
 **Known reds, not to be chased again**
-- test_at_ease, one crossbow row: small, drawing, 14.9 cm on f68ea6ab, 78f6c796 and the frozen playtest; mended on 6ad0a66d, which has robe, putting away, 14.7 instead (trace in RES_1223_185257). With motion.
-- test_n_water_e2e SADDLE on prod-motion-swim-one d5905cf0: a wall at x -19 stops the horse, the lane check looks only near the man (RES_1223_165221). Not run yet on 78f6c796.
-- (mended) test_big_foe_camera BC1 was red on creatures 2a274c78, green on 999af14f.
-- test_region_sweep on branches without perf's keep 3bc13753; green with it.
-- n_audit2_e2e BARREL_E, n_band_e2e PLACES (2), n_rv_words_e2e ASSIZE on the playtest line: explained in RES_1223_155637_one-playtest3_b.md.
+- we_horse_keys HOLLOW (two rows): the key says "Read the tracks", the test looks for "Hunt"; tree's own.
+- valley_mounts, horse_ride PERF: a ridden tick 105 to 180 us of 100 on a cloud box (117 alone).
+- we_open_sky_journey OJ10 (slower in the gale), z_belorgard_fit FIT1 (loom and villains' board 0.99 m), line_climb LC5 (0.20 m).
+- place_bodies_stand on batch 8 and 9: hermit_cottage BS6, nomad_camp gift and herd, hillfort view, battlefield (3), site:camp_ground (2).
+- test_near_miss on batch 9: the place the test finds has no open sky behind the deer; green on the weapons' own tree.
 
 **Decisions and traps**
-- prod-worldgen-shapes a053633a did not compile (VillageShape); the file came with 0e7f9eb1, no new request yet.
-- test_lord_fights lives on claude/prod-lord-probe only; on the creatures' branch it fights nobody and says nothing.
-- Memory is the limit: at most 13 GB reckoned by known peaks, imports one at a time. Run nothing past the runner: my one check beside it cost a home_land run of 13 minutes.
-- "0 SCRIPT ERROR" in a suite's own green row is no error: count only lines that begin with `SCRIPT ERROR:`.
-- Many suites name --fixed-fps 60 in their header; the CI script does not use it and neither do I, unless the request says so (weapons' lanes do). A suite that steps by itself does not care.
+- Memory is the limit (15 GB): two games with the country beside each other and one small one; three at 4.4 GB get killed. Run NOTHING beside the queue: a check of mine cost a run of 16 minutes.
+- A job `alone` holds the queue until the box is empty: put it last. A suite over 2700 s needs `stretch.py <seconds> <name>`.
+- `git checkout` can fail silently on untracked .uid files: use -f and print `git rev-parse`. Never move a tree while a run in it is still to load scripts.
+- Never `sed -i` runner.log, never delete the log of a running job.
+- Suites run with --fixed-fps 60 when their head says so (add.py reads it). A test that counts frames on a full box lets more time go by than it thinks.
 
-**What I wait for:** motion (the robe's crossbow row). Requests that fit no runner's group (ui, key-looks, chart-survey ...) are taken by whoever has room: look whether a RES file is there.
+**What I wait for:** nothing; requests come by themselves.
