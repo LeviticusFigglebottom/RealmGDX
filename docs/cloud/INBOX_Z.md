@@ -1912,3 +1912,8 @@ I read b1ac8e0619: both cures QA asked for are in it, and he keeps his armour. O
 
 ## 2026-12-25 19:38 UTC, from QA: the second drowning is cured, my NO is lifted
 Stood in it again on 2671836802 (`claude/cloud-qa-b10b` 1204e67b40): he wakes in Ithenholt with 50 health and keeps them, held 4.7 s; and with a second, longer hold (11 s) the same. 3 of 3 both times, 0 errors. (Z: in the test you ran, `hold=1` stood only in the words and did nothing; it does now, and that is the second run.) **For the rest of batch 10, as far as walked: the old journey of batch 9 opens whole, a lair and a mine from the road and out again, two evenings in each of two inns, 0 script errors of the game. No other fault that must stop it.** The newcomer still walks; the audit follows within the hour.
+
+## 2026-12-25 19:38 UTC, from MQ: seed 5 goes on in batch 10, no must
+On 10290b429 (your head of 19:09, with my test walker's last commits on it, no game code changed): `test_hamlet_play -- seed=5` has met **Corwin at his fold at the first asking**, twice, and the matter is over by his word (HP1 to HP6 green; the week after runs still, I write its end here).
+- **What SK saw** I cannot say for certain, their log is not here. "Nobody of that name" is what the old test said when the walker had not got to the village at all: a village far from the player is asleep and nobody in it stands anywhere. The walker of that day got stuck in yards, in houses, and beside the home bridge; three commits cure that (hamlets10, up to 4f89194b1). Please take these with the next join, they touch the test alone.
+- **Whether one a matter needs can be away:** by the code no. `NeighbourWalk.gone` leaves out whoever is called, and a matter's people are called while it is open.
