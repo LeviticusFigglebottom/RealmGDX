@@ -109,6 +109,10 @@ func _spot() -> Vector2:
 		for r in range(0, 48, 6):
 			for k in (1 if r == 0 else 8):
 				var c := (at0 + Vector2.from_angle(TAU * float(k) / 8.0) * float(r)).round()
+				if not _houses_round(c):
+					continue
+				await stand(_v3(c))                          # the trees near him have bodies only when he is there a while
+				await frames(60)
 				if _houses_round(c):
 					return c
 			await process_frame

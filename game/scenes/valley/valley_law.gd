@@ -569,6 +569,36 @@ func _usual_fine(ev: int) -> int:
 	return clampi(int(deeds().dialogue.call(&"arrest_fine", ev)), FINE_MIN_CP, FINE_MAX_CP)
 
 
+## Cloud X friends: `teller` (a Person), who was there, goes to the captain of the watch and says who did crime `ev`. What
+## nobody had a name for has one now; it goes on the sheet like any other and the captain has it from an eyewitness.
+## Returns the bounty added, -1 when it is answered, posted already or no crime.
+func inform(slot: int, ev: int, teller: int) -> int:
+	var s: Object = store()
+	if s == null or not s.events.has(ev) or is_answered(slot, ev) or not PeopleSim._is_crime_event(s.events[ev], s):
+		return -1
+	var pid := int(deeds().call(&"person_of", slot))
+	var e: Dictionary = s.events[ev]
+	var actors: Array = e.actors
+	if not actors.any(func(a: Array) -> bool: return int(a[0]) == pid and int(a[1]) == E.R_AGENT):
+		actors.push_front([pid, E.R_AGENT])
+		e.actors = actors.slice(0, 4)
+	e.flags = (int(e.flags) & ~E.E_SECRET) | E.E_WITNESSED | E.E_PLAYER_INVOLVED
+	s._touch("events", ev)
+	s.add_info(teller, ev, 0, 230, 0, 0, 230)
+	var captain := int(s.person_by_key(StringName(ValleyDeeds.WATCH_CAPTAIN_KEY)))
+	if captain != 0:
+		s.add_info(captain, ev, 1, 220, 0, teller, 220)      # he may have heard of it before, without a name
+	for rec: Dictionary in (deeds().get(&"log") as Array):
+		if int(rec.get("event", 0)) == ev:
+			rec["identified"] = true
+			rec["identified_by"] = [teller]
+	var added := post_bounty(slot, ev)
+	if not _hue.has(slot):
+		_hue[slot] = []
+	(_hue[slot] as Array).append({"guard": ValleyDeeds.WATCH_CAPTAIN_KEY, "ev": ev, "teller": teller})
+	return added
+
+
 ## The most the slot can be wanted for: BOUNTY_CAP_CP for its petty crimes, and its grave ones on top (fires, its own town
 ## stormed: SiegeTurncoat).
 func cap_of(slot: int) -> int:
@@ -721,7 +751,7 @@ func charge_words(slot: int, charges: Array = []) -> String:
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.bounty) > int(b.bounty) or (int(a.bounty) == int(b.bounty) and int(a.crime_id) < int(b.crime_id)))
 	var words: Array = []
 	for ch: Dictionary in rows:
-		var w := _crime_word(String(ch.kind), String(ch.get("subtype", "")))
+		var w := charge_word(ch)
 		if not (w in words):
 			words.append(w)
 	if words.is_empty():
@@ -731,7 +761,21 @@ func charge_words(slot: int, charges: Array = []) -> String:
 	return ", ".join(words.slice(0, words.size() - 1)) + " and " + String(words[-1])
 
 
-static func _crime_word(kind: String, subtype: String = "") -> String:
+## One charge of the sheet (an open_charges row) in words; the deed itself says more than its kind (whom you bribed).
+func charge_word(ch: Dictionary) -> String:
+	if String(ch.get("subtype", "")) == RESIST_SUBKIND:
+		return "resisting the watch"
+	var subtype := String(ch.get("subtype", ""))
+	var kind := String(ch.kind)
+	if not (subtype in [ESCAPE_SUBKIND, ValleyService.DEED_SUBKIND, "horse"]) and kind != "IllegalCasting":
+		var s: Object = store()
+		if s != null and s.events.has(int(ch.get("ev", 0))):
+			return Judge.charge_word(s, s.events[int(ch.ev)])
+	return _crime_word(kind, subtype)
+
+
+## A crime of the sheet by its kind alone.
+static func _crime_word(kind: String, subtype := "") -> String:
 	if subtype == RESIST_SUBKIND:
 		return "resisting the watch"
 	if subtype == BREAK_SUBKIND:
@@ -746,34 +790,7 @@ static func _crime_word(kind: String, subtype: String = "") -> String:
 		return SiegeTurncoat.text("charge")
 	if subtype == "horse":
 		return "horse theft"                     # cloud WE
-	match kind:
-		"IllegalCasting":
-			return "casting without a licence"
-		"Poach":
-			return "poaching"
-		"Theft", "Pickpocket":
-			return "theft"
-		"Arson":
-			return "arson"
-		"Assault", "Wound":
-			return "assault"
-		"Kill":
-			return "murder"
-		"Vandalism":
-			return "damage to property"
-		"Poach":
-			return "poaching"                         # cloud WE
-		"Fine":
-			return "an unpaid fine"
-		"Bribe":
-			return "offering a bribe"
-		"Threaten":
-			return "making threats"
-		"Poach":
-			return "poaching"
-		"LockPicked":
-			return "picking a lock"
-	return kind.to_lower()
+	return Judge.crime_word(kind)
 
 
 ## What the watch asks to settle the charges on the sheet: their bounties, never above the caps (cap_of).
@@ -1873,7 +1890,7 @@ func silence_stake(slot: int, npc: int) -> Dictionary:
 	for r: Dictionary in s.info_of(npc):
 		var ev := int(r.event)
 		var e: Dictionary = s.events.get(ev, {})
-		if not PeopleSim._is_crime_event(e, s) or PeopleSim._actor(e, E.R_AGENT) != pid or PeopleSim.is_bought(e, npc):
+		if not PeopleSim._is_crime_event(e, s) or PeopleSim._actor(e, E.R_AGENT) != pid or Judge.took_bribe(s, npc, e):
 			continue
 		var until := int(s.silenced.get("%d:%d" % [npc, ev], -1))
 		if until == 0 or settled(slot, ev) or not knows_of_witness(slot, npc, ev):

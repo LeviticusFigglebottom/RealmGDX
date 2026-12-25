@@ -249,7 +249,8 @@ func _ground_moved(r: Dictionary) -> bool:
 	for i in now.size():
 		if i >= then.size() or absf(now[i] - then[i]) > 0.001:
 			return true
-	return false
+	# Its colours too: from afar the woods' floor is not known yet, only that there is ground.
+	return visuals and _tints(r) != (r.get("tint", PackedColorArray()) as PackedColorArray)
 
 
 ## Is the ground itself there under all of a body and its bank, not only its plan?
@@ -271,10 +272,11 @@ func _start(id: String, spec: Dictionary) -> void:
 	r["floor"] = _floor(r)
 	var sig := _sig(spec)
 	spec["relief"] = PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
-	r["relief"] = spec["relief"]
-	r["settled"] = _all_live(r)
 	if visuals:
 		spec["tint"] = _tints(r)
+	r["relief"] = spec["relief"]
+	r["tint"] = spec.get("tint", PackedColorArray())
+	r["settled"] = _all_live(r)
 	var out: Array = [{}]
 	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
 
@@ -371,6 +373,12 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 					at.append(h["pos"])
 			if not at.is_empty():
 				node.add_child(air(what, at, seen))
+		for f: Dictionary in made["flames"]:                    # PoiCanvas.flame: a fire burns, it does not only light (DG)
+			var fl := VoxelFlame.new()
+			fl.size = float(f["size"])
+			fl.position = f["pos"]
+			fl.visibility_range_end = FLAME_M
+			node.add_child(fl)
 		for l: Dictionary in made["lights"]:
 			var om := OmniLight3D.new()
 			om.light_color = l["color"]
@@ -402,6 +410,7 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 
 
 ## What rises there, at the hooks of these names: how high (metres), its shade (less or more than the sky's own light).
+const FLAME_M := 90.0                    # beyond it the light of a fire says enough
 const AIR := {"smoke": [7.0, 0.66], "steam": [4.5, 0.93]}
 const PUFFS := 22
 

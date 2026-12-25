@@ -74,7 +74,8 @@ var world_seed: int = 1
 const HOME_LAND := 1
 var home_land_seed: int = HOME_LAND
 ## Which country lies round this journey's valley (RegionSwitch): decided when it is begun, then only read. A save without it stays
-## in the old valley.
+## in the old valley. 0 = the near country of a few hamlets, 1 = the wide one with a real town and a real, far city
+## (docs/slice/region/PLAN_FORMAT.md section 13).
 var country_rev: int = RegionSwitch.for_new()
 ## What that ground wears in this world's climate (HomeLand): "" the temperate meadow it was made in, else a land's id. Decided when a
 ## journey is begun; a save without the field keeps the meadow it was played on.
@@ -761,10 +762,12 @@ func _register_session_subsystems() -> void:
 	EnteringLog.register(self)  # cloud Y: the troubles opened when a slot came into a town (PLYR, entering)
 	VillagesLog.register(self)  # cloud Y: what each slot did in the towns away from home (PLYR, villages)
 	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
+	GrainCarts.of(self)  # cloud MQ: grain on the carts to other towns, shared (TRVL, grain_loads)
 	TownMatters.register(self)  # cloud MQ: what the town quarrels about, shared (LAIR, matters)
 	StoryEngine.register(self)  # cloud MQ: the great stories, shared marks and per-slot runs (LAIR, stories)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
+	PleaBook.register(self)  # cloud MQ: what people ask of him and how he ended it, per slot (PLYR, pleas)
 	OnwardLog.register(self)  # cloud Y: the threads of days two to four, per slot (PLYR, onward)
 	RoadLifeLog.register(self)  # cloud U: the road's people met, per slot (PLYR, road_life)
 	TownLifeLog.register(self)  # cloud CT: shelves, keepers' friendship and buffs at the towns' businesses, per slot (PLYR, town_life)
@@ -773,6 +776,7 @@ func _register_session_subsystems() -> void:
 	ServiceLog.register(self)  # cloud U enlist: the slot's service in a realm's host (PLYR, war_service)
 	PlotThread.register(self)  # cloud U plot: how far the slot is drawn into the realm's plot (PLYR, plot_thread)
 	RumourBook.register(self); MapKnowledge.register(self)  # cloud U parts 4/5: rumours heard, the map's knowledge (PLYR, rumours / map_knowledge)
+	ChroniclerShelf.of(self)  # cloud MQ G025: who keeps the town's book for each slot, the other side's books bought (PLYR, chroniclers)
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)
 	ValleyShareSave.register(self)  # lane N share: the slot's loads on the carts (TRVL, valley_share)
 	ValleyWakingSave.register(self)  # lane N waking: the slot's last broken night, and who stands over him (TRVL, valley_waking)
@@ -929,6 +933,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		req_setl = int((setls[0] as Dictionary)["id"]) if not setls.is_empty() else ((3 << 56) | 1)
 
 	active_settlement_id = req_setl
+	if opts.get("country_rows") is Array:                # the numbers the menu planned this journey's country from
+		RegionLay.register(self).give_rows(RegionLay.key_of(world_seed, req_setl), opts["country_rows"])
 	deeds = ValleyDeeds.new(self)
 	quest_board = ValleyQuestBoard.new(self)
 	if realm_watch != null:
@@ -2731,6 +2737,12 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 				res = quest_director.deed_escort_caravan(chronicle, player_slot, cid, quest_log)
 				if bool(res.get("ok", false)):
 					get_structure_state(sid)["caravan_escorted"] = true
+		"settle_debt":                                       # cloud MQ pleas: a debt, a feud, somebody missing (ValleyPleas)
+			res = quest_director.deed_settle_debt(chronicle, player_slot, sid, int(opts.get("sit_id", 0)), quest_log)
+		"mediate_feud":
+			res = quest_director.deed_mediate_feud(chronicle, player_slot, sid, int(opts.get("sit_id", 0)), quest_log)
+		"rescue_missing":
+			res = quest_director.deed_rescue_missing(chronicle, player_slot, sid, int(opts.get("sit_id", 0)), quest_log)
 		"none":
 			res = {"ok": true, "action": "NONE"}
 
@@ -2774,6 +2786,9 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"clear_lair": "The Den Is Empty",
 			"raid_caravan": "Valley Caravan Raided",
 			"escort_caravan": "Caravan Escorted Safely",
+			"settle_debt": "A Debt Settled",
+			"mediate_feud": "A Feud Ended",
+			"rescue_missing": "Brought Home",
 		}
 		var body_map := {
 			"burn_granary": "Fire consumed the tithe granary at %s; grain prices surged across the square." % sname,
@@ -2782,6 +2797,9 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"clear_lair": "The beasts that hunted round %s are dead. The herds can go out again." % sname,
 			"raid_caravan": "Plundered a valley trade caravan on the road; merchants brace for shortages.",
 			"escort_caravan": "Saw a trade caravan safely through to market in %s." % sname,
+			"settle_debt": "A debt between two people of %s is settled, and you had a hand in it." % sname,
+			"mediate_feud": "Two houses of %s made peace at your table." % sname,
+			"rescue_missing": "Somebody missing from %s is home again." % sname,
 		}
 		surfaces.submit(player_slot, &"add_journal", {
 			kind = &"deed",
@@ -3243,6 +3261,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyHamletSave.begin_load(self)  # lane DG
 	RegionLay.begin_load(self)      # a save from before the country has no record, and must not inherit the running journey's
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
+	PleaBook.begin_load(self)  # cloud MQ: a save from before the pleas keeps none of the journey being left
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 

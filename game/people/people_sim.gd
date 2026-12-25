@@ -202,16 +202,6 @@ static func _actor(ev: Dictionary, role: int) -> int:
 	return 0
 
 
-## `who` took coin to see nothing (a Bribe that was taken: its payload holds the coin): they neither act on it nor tell it.
-## (QA: the sergeant pocketed ten coppers and fined the player for the bribe next morning.) Whoever else saw it may.
-static func is_bought(ev: Dictionary, who: int) -> bool:
-	if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed") or E.DEED_KINDS[int(ev.deed_kind)] != &"Bribe":
-		return false
-	var pay: Variant = ev.get("payload", [])
-	return pay is Array and not (pay as Array).is_empty() and int((pay as Array)[0]) > 0 \
-		and (ev.get("actors", []) as Array).any(func(a: Array) -> bool: return int(a[0]) == who and int(a[1]) != E.R_AGENT and int(a[1]) != E.R_WITNESS)
-
-
 ## Tests only (test_life_silence, the planted faults): the mark is ignored by whoever tells; fear never ends.
 static var planted_mark_ignored := false
 static var planted_fear_forever := false
@@ -222,7 +212,7 @@ const FEAR_MAX_DAYS := 7
 ## `who` says nothing of crime `ev_id`: they took coin over it, or are still afraid to speak (PersonStore.silence).
 ## They neither tell it, nor act on it, nor stand up in court with it; what they know they still know.
 static func keeps_quiet(s: Object, who: int, ev_id: int) -> bool:
-	if is_bought(s.events.get(ev_id, {}), who):
+	if Judge.took_bribe(s, who, s.events.get(ev_id, {})):
 		return true
 	if planted_mark_ignored:
 		return false

@@ -742,9 +742,9 @@ func _fossil_bed() -> void:
 		if not dug:
 			skull(Vector3(0.45, 0.80, 0.1), 0.6, 0.55, "fossil", 0.0)
 		for k in 3:
-			box(Vector3(1.9 + 0.1 * float(k), 0.25 + (0.5 if k == 2 else 0.0), -0.4 + 0.75 * float(posmod(k, 2))), Vector3(0.62, 0.48, 0.62), "plank", rr(-0.2, 0.2))
-		_solid(Vector3(2.0, 0.4, 0.0), Vector3(0.8, 0.9, 1.4))
-		bough(Vector3(-1.5, 0.0, 0.7), Vector3(-1.25, 1.1, 0.75), 0.03, 0.03, "wood", 5))
+			box(Vector3(-s * (1.25 + 0.1 * float(k)), 0.25 + (0.5 if k == 2 else 0.0), -0.4 + 0.75 * float(posmod(k, 2))), Vector3(0.62, 0.48, 0.62), "plank", rr(-0.2, 0.2))
+		_solid(Vector3(-s * 1.25, 0.4, 0.0), Vector3(1.0, 0.9, 1.4))      # hard by the table, away from the dig: no gap to be caught in
+		bough(Vector3(s * 1.5, 0.0, 0.7), Vector3(s * 1.25, 1.1, 0.75), 0.03, 0.03, "wood", 5))
 	tufts(0.0, -1.0, 12.5, 9.5, 120, "drygrass", 0.4, "", 5.6)
 	# lizards sun themselves on it; a kite has its nest at the brow
 	for i in 3:

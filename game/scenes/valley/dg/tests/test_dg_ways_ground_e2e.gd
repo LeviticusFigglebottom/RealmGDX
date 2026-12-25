@@ -339,6 +339,8 @@ func _dig_by_hand(at: Vector3, deep := 0.49, rounds := 40) -> int:
 	var view: StringName = v.player_ctrl.view
 	v.player_ctrl.set_view(&"fp")
 	await frames(10)
+	var last_best := 1 << 20
+	var stuck := 0
 	for _round in rounds:
 		var aim := Vector3i.ZERO
 		var best := -1000
@@ -351,6 +353,10 @@ func _dig_by_hand(at: Vector3, deep := 0.49, rounds := 40) -> int:
 				aim = Vector3i(x, y, z)
 		if EarthWaysEarth.base_y(v, at.x, at.z) - float(best + 1) * 0.25 >= deep:
 			break
+		stuck = stuck + 1 if best >= last_best else 0
+		last_best = best
+		if stuck > 0 and stuck % 8 == 0:             # on a slope the hole's rim hides its floor from one side: he walks round it
+			await go(at + Vector3.FORWARD.rotated(Vector3.UP, float(stuck / 8) * PI * 0.5) * 1.0, 0.3)
 		for _k in 4:
 			var from: Vector3 = v.player_ctrl.aim_ray()["origin"]
 			var d := (EarthWaysEarth.centre_of(aim) + Vector3(0.0, 0.12, 0.0) - from).normalized()
