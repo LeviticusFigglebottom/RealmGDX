@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-2_gt3 (part, 21 to come, 01:48 UTC, by GT3)
+# Result 1224_233500_switch-mixed-2_gt3 (part, 21 to come, 02:03 UTC, by GT3)
 - branch: claude/pc-country-on @ 4d04747b0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Rows on 4d04747b0 begun after 00:43 UTC use T's mended test files of claude/cloud-t-switch 080afce9 (tests only, among them qa_play_lib.gd); the game itself is 4d04747b0.
@@ -11,7 +11,7 @@ Rows on 4d04747b0 begun after 00:43 UTC use T's mended test files of claude/clou
 
 **test_story_anchor_reach: SA1 red. He gets stuck at (-43.5, 2.7, 5.9), between the green and the bridge, and does not come away again.** The first nine places are reached (flagon to shrine); on the way to the bridge he stops there, and from then on every walk, also back to the green, ends on the spot at once, HUD empty. So eleven places count as not reached for one fault. Whose it is comes with .region_0, then what holds him.
 
-7 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_first_ten_minutes, test_old_deeds_live, test_road_life_journey, test_stories_journey, test_story_anchor_reach, test_story_play_below, test_z_belorgard_fit, test_z_e_rule
+7 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_first_ten_minutes, test_old_deeds_live, test_road_life_journey, test_stories_journey, test_story_anchor_reach, test_story_play_below, test_story_play_crown, test_z_belorgard_fit, test_z_e_rule
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -22,12 +22,21 @@ Rows on 4d04747b0 begun after 00:43 UTC use T's mended test files of claude/clou
 | test_story_anchor_reach | **red** | 343 | 3.8 | 2 |
 | test_story_claim | PASS | 52 | 2.5 | 2 |
 | test_story_play_below | PASS | 656 | 5.3 | 2 |
+| test_story_play_crown | **red** | 904 | 5.3 | 1 |
 | test_z_belorgard_fit | **red** | 1281 | 3.8 | 2 |
 | test_z_e_rule | PASS | 325 | 3.7 | 2 |
 
 test_story_anchor_reach:
 ```
 FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.5 m short at (-43.5,5.9), 10 s", "jetty (-61,34): 32.4 m short at (-43.5,5.9), 0 s", "mill (-100,20): 57.7 m short at (-43.5,5.9), 0 s", "cottage (-29,33): 30.7 m short at (-43.5,5.9), 0 s", "deepwood (7,64): 76.6 m short at (-43.5,5.9), 0 s", "terraces (128,48): 176.6 m short at (-43.5,5.9), 0 s", "stones (132,149): 226.4 m 
+```
+
+test_story_play_crown:
+```
+FAIL P2 the line ends as it was played, and the journal settles it  [ending= (of ["crowned"]) journal=active]
+FAIL P5 a week later the ending is in the world  [Fulk of Ithaefell dead false; Ansel of Torogard rules []]
+FAIL P6 a week later somebody has a word about it
+PASS P7 0 SCRIPT ERROR  [[]]
 ```
 
 test_z_belorgard_fit:
