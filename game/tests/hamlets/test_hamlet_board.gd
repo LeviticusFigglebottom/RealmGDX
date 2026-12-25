@@ -5,6 +5,7 @@ extends SceneTree
 ##   HO2  the free goal line at home names that village and the compass has its place; no goal breaks off in the middle of a sentence
 ##   HO3  the board's card has a notice from a village among its five; clicked, the journal, the goal and the compass lead there
 ##   HO4  on the road and in the village the free goal line knows where he is
+##   HO4b where the compass leads him there somebody answers, not a shop's door; whoever keeps a counter has heard of it
 ##   HO5  whoever the notice names is met there and speaks of it
 ##   HO6  a day later another notice; a small errand taken is done by a word to somebody of a village, paid once, and saved (F5, F9)
 ##   HO7  whoever a notice calls missing is cast for nothing and asks for nobody (planted: without the rule the first one is)
@@ -127,6 +128,21 @@ func _all() -> void:
 	var leads_in: bool = Vector2(road_at.x, road_at.z).distance_to(rec["pos"]) < float(rec["radius"])
 	_gate("HO4", leads_in and road_at.is_finite() and here_at.is_finite() and road_at != here_at and road != "" and road != free and here.contains(village) and here != road, "on the road: %s  In the village: %s" % [road, here])
 	await p.to_daytime(8.5, 16.0)
+	# the compass there: to somebody who speaks of it, and the key opens a talk with them, not the shop behind
+	var rows: Array = []
+	for _i in 6:
+		await p.travel(ValleyHamlets.free_point(p.v, ValleyHamlets.free_goal(p.v)), 1.4, 60.0)
+		p.look_at(ValleyHamlets.free_point(p.v, ValleyHamlets.free_goal(p.v)))
+		await p.frames(20)
+		await p.key(KEY_E)
+		await p.frames(10)
+		if SettlementTalk.of(p.v).is_open():
+			rows = p.rows().keys()
+			break
+		await p.close_all()
+	await _leave()
+	var counter: Array = TownHamlet.new().about_more(null, p.v, "s" + String(run["sid"]))
+	_gate("HO4b", rows.has(ValleyHamlets.ASK + String(run["hid"])) and counter == [HamletBook.hint(run)], "where the compass leads in the village the key opens a talk, and it can be asked there; the counters have heard of it too", str(rows))
 	await p.travel(ValleyHamlets.person_pos(p.v, run, who), 5.0, 120.0)
 	var met: bool = await p.talk_with(String(run["people"][who]["key"]))
 	var told: String = await p.say(ValleyHamlets.ASK + String(run["hid"])) if met else ""

@@ -397,8 +397,8 @@ static func _words_of_nearest(lv: Node, key: String) -> String:
 	return ""
 
 
-## Where the free goal line leads (ValleyStories._wayfind: the compass): into the village it names; once he is in it, the
-## workhouse the matter stands before. INF when it is none of these lines.
+## Where the free goal line leads (ValleyStories._wayfind: the compass): into the village it names; once he is in it, one
+## of the two who speak of the matter. INF when it is none of these lines.
 static func free_point(lv: Node, goal: String) -> Vector3:
 	var words := free_goal(lv)
 	for t: SettlementCrowd.Town in SettlementTalk.crowd_of(lv).towns if words != "" else []:
@@ -408,7 +408,13 @@ static func free_point(lv: Node, goal: String) -> Vector3:
 		if String(t.rec["hamlet_id"]) != of(lv)._in:
 			return _ground(lv, t.rec["pos"])          # its middle: the edge lies outside of what counts as being there
 		var run := book(lv).run_of(_slot(lv), of(lv)._in)
-		return _ground(lv, _workhouse(t.rec, run)["at"]) if HamletBook.open(run) else Vector3.INF
+		if not HamletBook.open(run):
+			return Vector3.INF
+		for x: Dictionary in run["talkers"]:                       # somebody who speaks of it, and not a door with a card of its own
+			var a := agent(lv, String(x["key"]))
+			if a != null and a.phase != SettlementCrowd.PH_INDOORS:
+				return a.pos
+		return person_pos(lv, run, String((run["people"] as Dictionary).keys()[0]))
 	return Vector3.INF
 
 
