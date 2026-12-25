@@ -1,7 +1,10 @@
 # RES 1225_102115_perf-horse1_gt7
-- **in work, 1 to go**, GT7, 2026-12-25 11:20 UTC. claude/prod-perf-mounts 7f92c69b5. **Taken by GT7, 10:23 UTC: test_every_script_loads, test_horse_asks, test_horse_ride, test_horse_river, test_horse_river_country, test_whistle_town, test_ride_beats_running, test_dg_earth_e2e, test_dg_country_e2e, test_valley_mounts.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-25 11:22 UTC. claude/prod-perf-mounts 7f92c69b5. **Taken by GT7, 10:23 UTC: test_every_script_loads, test_horse_asks, test_horse_ride, test_horse_river, test_horse_river_country, test_whistle_town, test_ride_beats_running, test_dg_earth_e2e, test_dg_country_e2e, test_valley_mounts.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **7 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
+
+- `test_horse_asks` HA1: the spots asked twice are down to 1 of 400 steps (planted 801), 14.1 questions a step against 16.1; the row wants none twice.
+- `test_dg_earth_e2e` HITCH: 8.6 ms of 8 allowed, with two games beside: a time, no verdict.
 
 ## Red
 - `test_horse_asks` rc 1, 46 s, 0 SCRIPT ERROR, peak 2920 MB, 1 beside at start
