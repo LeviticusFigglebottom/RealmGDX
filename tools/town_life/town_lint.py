@@ -58,6 +58,8 @@ and of `towns/fair.json` (the season's fair, TownFair), when the folder has one:
     F05 no entry, a prize that is not bounded (sum 1..60, fame 1..6), or a skill that is no weapon skill
     F06 words: a game, mark, move, habit or wind without its words; a prop that is no model
 
+and of `lands/quarters.json` (what a quarter of a place is made of), when the theme has one: Q01 to Q06, see validate_quarters; Q07: a small village serves every need, see validate_small_place
+and of `towns/fronts.json` (signs and counters before the doors, TownFronts), when the folder has one: T01 to T03, see validate_fronts
 and of `towns/prides.json` (what a country town is proud of, TownPride), when the folder has one: H01 to H07, see validate_prides
 and of `towns/board.json` (a country square's notice board, TownBoard), when the folder has one:
     B01 a thing to look for with no name, or found by neither a duty of duties.json nor known kinds
@@ -693,6 +695,94 @@ def validate_board(d: dict, top: dict, duties: set[str], asked: set[str]) -> lis
     return out
 
 
+def signed_houses(path: Path = ROOT / "game/world/structures/culture_halls.gd") -> set[str]:
+    """The forms of CultureHalls that draw a sign over the street (their `board`)."""
+    out: set[str] = set()
+    for part in re.split(r"^func _", path.read_text(encoding="utf-8"), flags=re.M)[1:]:
+        name, body = part.split("(", 1)
+        if re.search(r"^\t+(_sign\(|_hung_sign\(|board = )", body, re.M) and not name.endswith("sign"):
+            out.add(name)
+    return out
+
+
+def validate_fronts(d: dict, kinds: dict, models: set[str]) -> list[str]:
+    """T01 a kind that is none, T02 a thing that is no model, T03 a trade that may live in a home and has nothing before its door,
+    T04 a house said to hang its own sign that draws none, or one that draws one and is not said to."""
+    out = [f"T01 {k}" for k in list(d.get("kinds", {})) + d.get("poor_for", []) if k not in kinds]
+    out += [f"T02 {k}: {m}" for k, r in d.get("kinds", {}).items() for m in r.values() if m not in models]
+    if d.get("poor") not in models:
+        out.append(f"T02 poor: {d.get('poor')}")
+    drawn = signed_houses()
+    said = {m for v in d.get("own_sign", {}).values() for m in v}
+    out += [f"T04 {m}" for m in sorted(said ^ drawn)] + [f"T01 {k}" for k in d.get("own_sign", {}) if k not in kinds]
+    top = json.loads((THEME / "town_life.json").read_text(encoding="utf-8"))
+    at_home = [k for k, v in kinds.items() if v.get("frontage", True) and k not in top.get("own_house_kinds", [])]
+    speaks = {"temple", "courthouse", "gaol", "guard_tower", "noble_house"}
+    return out + [f"T03 {k}" for k in at_home if k not in speaks and not d.get("kinds", {}).get(k, {}).get("sign") and not d.get("kinds", {}).get(k, {}).get("front")]
+
+
+PLAIN = {"cottage", "farmstead", "barn", "croft", "townhouse", "common_oven", "wash_house"}       # the planner's own houses, no builder's
+QUARTER_SIZES = {"hamlet", "village", "town", "city", "seat"}
+
+
+def quarter_types(q: dict) -> set[str]:
+    return {t for r in q.get("must", []) for t in r} | set(q.get("may", [])) | set(q.get("may+", [])) | {t for v in q.get("wealth", {}).values() for t in v}
+
+
+def validate_quarters(d: dict, kinds: dict, types: set[str]) -> list[str]:
+    """Q01 a type nobody raises, Q02 a house of a quarter none of its businesses lives in, Q03 a business in no quarter, or in one without its own house,
+    Q04 no common thing, purpose, place or sight, Q05 sizes, niches and peoples that name no quarter, Q06 a must that is also a never, Q08 a people whose quarters' gate nobody draws,
+    Q09 a thing of the middle, on a jetty or across the way that nobody draws."""
+    out: list[str] = []
+    qs = d.get("quarters", {})
+    raised = types | PLAIN | {"boat_longhouse"}
+    kept = {k: set(v.get("types", [])) for k, v in kinds.items()}
+    for qid, q in qs.items():
+        ts = quarter_types(q)
+        out += [f"Q01 {qid}: {t}" for t in sorted(ts - raised)]
+        out += [f"Q02 {qid}: nobody keeps the {t}" for t in sorted(ts - PLAIN) if not any(t in kept.get(k, ()) for k in q.get("kinds", []))]
+        out += [f"Q03 {qid}: {k}" for k in q.get("kinds", []) if k not in kinds or (not kinds[k].get("frontage", True) and not kept[k] & ts)]
+        if not q.get("common") or not all(q.get(x) for x in ("label", "purpose", "where", "seen")) or not 0 <= q.get("homes", -1) <= 1 or not q.get("sizes") or set(q["sizes"]) - QUARTER_SIZES:
+            out.append(f"Q04 {qid}")
+        if "jetty" in q and (not all(q["jetty"].get(x) for x in ("head", "along", "land")) or not 0.8 <= q["jetty"].get("free_m", 0) <= 2.0):
+            out.append(f"Q04 {qid}: its jetty")
+        if ts & set(q.get("never", [])):
+            out.append(f"Q06 {qid}: {sorted(ts & set(q['never']))}")
+    out += [f"Q03 {k} is in no quarter" for k in sorted(set(kinds) - {k for q in qs.values() for k in q.get("kinds", [])})]
+    for size in QUARTER_SIZES - set(d.get("sizes", {})):
+        out.append(f"Q05 no size {size}")
+    for size, r in d.get("sizes", {}).items():
+        out += [f"Q01 {size}: {t}" for row in r.get("must", []) for t in row if t not in raised]
+        out += [f"Q05 {size}: outlying {k}" for k in r.get("outlying_from", []) if k != "niche" and k not in qs]
+        if ("outlying" in r) != ("outlying_houses" in r) or ("outlying" in r and not 0 <= r["outlying"][0] <= r["outlying"][1]):
+            out.append(f"Q05 {size}: its outlying hamlets")
+    named = [x for s in d.get("sizes", {}).values() for x in s.get("always", []) + s.get("some", [])] + [x for v in d.get("niches", {}).values() for x in v] + [x for p in d.get("peoples", {}).values() for x in p]
+    out += [f"Q05 {x}" for x in sorted(set(named) - set(qs))]
+    for pid, p in d.get("peoples", {}).items():
+        if "clan" not in p:
+            out.append(f"Q05 {pid} has no quarter of its own")
+        for qid, q in p.items():
+            out += [f"Q01 {pid} {qid}: {t}" for t in sorted(quarter_types(q) - raised)]
+            out += [f"Q02 {pid} {qid}: nobody keeps the {t}" for t in sorted(quarter_types(q) - PLAIN) if not any(t in v for v in kept.values())]
+    pens = "".join((ROOT / "game/world" / f).read_text(encoding="utf-8") for f in ("grammar/voxel_craft.gd", "settlement/dress/dress_props.gd", "structures/culture_forms.gd"))
+    things = set(re.findall(r'&?"([a-z_]+)"\s*:', pens))
+    for qid, q in [*qs.items(), *((f"{pid} {k}", v) for pid, p in d.get("peoples", {}).items() for k, v in p.items())]:
+        named2 = q.get("common", []) + [t for k in ("head", "along", "land") for t in q.get("jetty", {}).get(k, [])] + [q[k] for k in ("across", "gate") if isinstance(q.get(k), str)]
+        out += [f"Q09 {qid}: nobody draws a {t}" for t in named2 if t not in things | raised]
+    drawn = set(re.findall(r"^func _(\w+)\(", (ROOT / "game/world/structures/culture_halls.gd").read_text(encoding="utf-8"), re.M))
+    out += [f"Q08 {pid} has no gate that is drawn: {d.get('gates', {}).get(pid)}" for pid in d.get("peoples", {}) if d.get("gates", {}).get(pid) not in drawn]
+    return out
+
+
+SMALL_PLACE = {"general_shop", "inn", "town_hall"}      # all that a village laid in quarters is sure to have (quarters.json, the lead's word)
+
+
+def validate_small_place(duties: dict, matters: dict) -> list[str]:
+    """Q07 a service or a town's matter that no house of a small village would take: it needs a smith, a healer or a stable the place may lack."""
+    return [f"Q07 service {r['id']}: {r['kinds']}" for r in duties.get("duties", []) if not SMALL_PLACE & set(r.get("kinds", []))] \
+        + [f"Q07 matter {m['id']}: {m.get('step', {}).get('at')}" for m in matters.get("matters", []) if not SMALL_PLACE & set(m.get("step", {}).get("at", []))]
+
+
 def wild_kinds(root: Path = ROOT) -> set[str]:
     return set(json.loads((root / "data/surfacing/wild_places.json").read_text(encoding="utf-8"))["places"])
 
@@ -822,6 +912,14 @@ def main(argv=None) -> int:
         asked = set(re.findall(r'word\("([a-z_]+)"', code)) | set(re.findall(r'if [^"\n]* else "([a-z_]+)"', code)) | {"cheap", "dear", "carry", "bring"}
         found += validate_board(json.loads(dp.read_text(encoding="utf-8")), top,
                                 {r["id"] for r in json.loads((root / "duties.json").read_text(encoding="utf-8"))["duties"]}, asked)
+    qp = root / "fronts.json"
+    if qp.exists():
+        found += validate_fronts(json.loads(qp.read_text(encoding="utf-8")), kinds, prop_models())
+    zp = root.parent / "lands" / "quarters.json"
+    if zp.exists():
+        found += validate_quarters(json.loads(zp.read_text(encoding="utf-8")), kinds, structure_types() | {"exchange"})
+        if (root / "duties.json").exists() and (root / "matters.json").exists():
+            found += validate_small_place(*(json.loads((root / f).read_text(encoding="utf-8")) for f in ("duties.json", "matters.json")))
     rp = root / "prides.json"
     if rp.exists():
         found += validate_prides(json.loads(rp.read_text(encoding="utf-8")), top, kinds, wild_kinds(), hamlet_matters(root), prop_models(), sound_cues())

@@ -25,7 +25,7 @@ func _run() -> void:
 	var bel := ValleyLandscapeBuilder.new()
 	bel.prepare(s)
 	for pe: String in String(opt.people).split(","):
-		for tiers: Array in [[0, 1, 2], [3, 1, 2]]:      # a hamlet, a village, a town; a city
+		for tiers: Array in ([[0, 1, 2], [3, 1, 2]] if String(opt.get("city", "1")) == "1" else [[0, 1, 2]]):      # a hamlet, a village, a town; a city
 			var plan := D.make_plan(s, [], 0, {})
 			var facts := {}
 			var k := 0
@@ -49,9 +49,12 @@ func _run() -> void:
 					by[key] = int(by.get(key, 0)) + 1
 					at[String(b["id"])] = key
 				var houses := {}
+				var dark := at.duplicate()                 # works nobody keeps
 				for z: Dictionary in TownModel.plan_town(s, TownSizes.from_record(rec)):
 					houses[z["kind"]] = at.get(String(z["building_id"]), "?")
-				print("LAID ", JSON.stringify({"people": pe, "tier": tier, "trade": rec["trade"], "wealth": rec["wealth"], "n": (rec["buildings"] as Array).size(), "types": by, "houses": houses}))
+					dark.erase(String(z["building_id"]))
+				var unkept: Array = dark.values().filter(func(q: String) -> bool: return not q.begins_with("home/"))
+				print("LAID ", JSON.stringify({"people": pe, "tier": tier, "trade": rec["trade"], "wealth": rec["wealth"], "n": (rec["buildings"] as Array).size(), "types": by, "houses": houses, "unkept": unkept}))
 	quit(0)
 
 

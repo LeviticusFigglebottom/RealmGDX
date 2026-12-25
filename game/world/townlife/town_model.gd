@@ -53,7 +53,7 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 		var z: Dictionary = h[1]
 		var pick := {}
 		for pass_i in 3:
-			pick = _house_for(String(z["kind"]), bs, used_b, pass_i, String(z["kind"]) in must) if pick.is_empty() else pick
+			pick = _house_for(town, String(z["kind"]), bs, used_b, pass_i, String(z["kind"]) in must) if pick.is_empty() else pick
 		if pick.is_empty():
 			out[h[0]] = {}
 			continue
@@ -91,6 +91,8 @@ static func _plan(seed: int, town: Dictionary) -> Array:
 	var must := duties_of(seed, town, have)
 	for kid: String in must:
 		allowed.erase(kid)
+	if bool(town.get("own_houses", false)):           # who lives in a house of its own or nowhere takes it first: the bank, before the money changer
+		allowed.assign(allowed.filter(func(k: String) -> bool: return needs_house(town, k)) + allowed.filter(func(k: String) -> bool: return not needs_house(town, k)))
 	# Three passes, so a building goes to the kind it was built for: first each kind at a building of its first-named
 	# type (a gaming house's own hall, before a tavern that could also use it), then at any of its types, then at a
 	# free frontage (a shop front in its districts).
@@ -102,7 +104,7 @@ static func _plan(seed: int, town: Dictionary) -> Array:
 				break
 			if have.has(kid):
 				continue
-			var pick := _house_for(kid, bs, used_b, pass_i, kid in must)
+			var pick := _house_for(town, kid, bs, used_b, pass_i, kid in must)
 			if pick.is_empty():
 				continue
 			used_b[String(pick.get("id", ""))] = true
@@ -113,8 +115,15 @@ static func _plan(seed: int, town: Dictionary) -> Array:
 	return out
 
 
+## Whether the kind stands in a house of its own type or not at all (town_life.json own_house_kinds: no arena in a home), in a place whose public
+## houses follow its people (PlaceWorks).
+static func needs_house(town: Dictionary, id: String) -> bool:
+	var top := TownCatalog.top()
+	return bool(town.get("own_houses", false)) and (id in (top.get("own_house_kinds", []) as Array) or bool(town.get("quarters", false)) and id in (top.get("own_house_kinds_quarters", []) as Array))
+
+
 ## The free house of `bs` that kind `kid` takes in the pass `pass_i`: one of its first-named type, one of any of its types or roles, a shop front.
-static func _house_for(kid: String, bs: Array, used_b: Dictionary, pass_i: int, needed: bool) -> Dictionary:
+static func _house_for(town: Dictionary, kid: String, bs: Array, used_b: Dictionary, pass_i: int, needed: bool) -> Dictionary:
 	var k := TownCatalog.kind(kid)
 	var types: Array = k.get("types", []) as Array
 	var roles: Array = k.get("roles", []) as Array
@@ -126,7 +135,7 @@ static func _house_for(kid: String, bs: Array, used_b: Dictionary, pass_i: int, 
 			var br := String(b.get("role", ""))
 			if (pass_i == 0 and not types.is_empty() and bt == String(types[0])) or (pass_i == 1 and (bt in types or (br != "" and br in roles))):
 				return b
-	elif bool(k.get("frontage", true)):
+	elif bool(k.get("frontage", true)) and not needs_house(town, kid):
 		var top := TownCatalog.top()
 		var pick := _frontage(bs, used_b, top.get("frontage_types", []) as Array, k.get("districts", []) as Array)
 		if pick.is_empty():
@@ -173,6 +182,11 @@ static func _keep_the_rest(seed: int, town: Dictionary, bs: Array, used_b: Dicti
 					continue
 				if String(b.get("type", "")) in types:
 					pick = kid
+		if pick != "" and bool(town.get("own_houses", false)) and not have.has(pick):      # whose house it is first: a council hall is no academy
+			for kid2: String in TownCatalog.kind_ids():
+				var types2: Array = TownCatalog.kind(kid2).get("types", []) as Array
+				if not have.has(kid2) and String(b["type"]) in types2 and types2.find(String(b["type"])) < (TownCatalog.kind(pick)["types"] as Array).find(String(b["type"])):
+					pick = kid2
 		if pick == "":
 			continue
 		used_b[String(b.get("id", ""))] = true
@@ -184,7 +198,7 @@ static func _keep_the_rest(seed: int, town: Dictionary, bs: Array, used_b: Dicti
 ## The kinds this town may not be without (town_life.json duties, those of the largest tier not above its own), less what it `have`s.
 static func duties_of(seed: int, town: Dictionary, have := {}) -> Array[String]:
 	var out: Array[String] = []
-	var all: Dictionary = TownCatalog.top().get("duties", {}) as Dictionary
+	var all: Dictionary = TownCatalog.top().get("duties_quarters" if bool(town.get("quarters", false)) else "duties", {}) as Dictionary
 	var ti := TownCatalog.tier_index(String(town.get("tier", "village")))
 	var rows: Array = []
 	for t: String in all:
@@ -288,7 +302,7 @@ static func may_have(seed: int, town: Dictionary, id: String) -> bool:
 		return false
 	if built_for(town, id):
 		return true
-	if not bool(k.get("frontage", true)) and not _has_house(town, id):
+	if (needs_house(town, id) or not bool(k.get("frontage", true))) and not _has_house(town, id):
 		return false
 	var nd: Dictionary = k.get("needs", {}) as Dictionary
 	if int(town.get("wealth", 1)) < int(nd.get("wealth_min", 0)):
@@ -362,6 +376,8 @@ static func _make(seed: int, town: Dictionary, kid: String, index: int, building
 	if own and not staff.is_empty():       # whoever of the town keeps it, by the given name: "Saint van Rietveen's" is no saint
 		fam = keeper.get_slice(" ", 0)
 	var forms: Array = (k.get("words", {}) as Dictionary).get("names", ["{owner}"]) as Array
+	if bool(town.get("own_houses", false)):             # a people's own name for its own house: the chief's hall is no moot hall
+		forms = ((TownCatalog.top().get("names_by_people", {}) as Dictionary).get(kid, {}) as Dictionary).get(cul, forms)
 	var form := String(RealmRng.pick_from(forms, seed, ent, RealmRng.STREAM_TWN_LIFE, key, 3))
 	var nm := fill(form, {"owner": fam, "town": String(town.get("name", ""))})
 	if nth > 1:

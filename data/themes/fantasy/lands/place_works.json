@@ -1,0 +1,1486 @@
+{
+ "doc": "Cloud CT (docs/cloud/ct/BUILDINGS.md): which public houses a place has, by its size, its people, its trade and its wealth, for a country with grounded places (RegionSwitch.GROUNDED): laid over settlement_rules.json as village_shapes.json is; a journey with a lower number keeps the old lists (classic_works, duties). Read by PlaceWorks (game/world/settlement/place_works.gd). A size that has no row in must keeps its old list whole (a hamlet: quarters.json will make it). must: rows of which one stands there, the first where none does; trade: trade_n of them that are not there yet; wealth: by 0 to 3, wealth_n of them; peoples: `must` before the size's own, `some` one of them by the seed, `instead` this people's house for a type, `only_from` no such house below that size. Every type is one a builder raises. swap: forms these peoples give the new types. swap_from: the same from a size on. The forms are DG's (docs/cloud/dg/HOUSES.md).",
+ "settlement": {
+  "place_works": {
+   "must": {
+    "village": [
+     [
+      "moot_hall",
+      "council_hall",
+      "clan_hall",
+      "courthouse",
+      "caravanserai"
+     ],
+     [
+      "granary",
+      "warehouse",
+      "stabbur",
+      "corn_kiln"
+     ],
+     [
+      "trading_post",
+      "market_hall",
+      "covered_bazaar"
+     ]
+    ],
+    "town": [
+     [
+      "exchange"
+     ],
+     [
+      "inn"
+     ],
+     [
+      "watch_house"
+     ],
+     [
+      "shambles"
+     ],
+     [
+      "courthouse"
+     ],
+     [
+      "warehouse"
+     ],
+     [
+      "granary"
+     ],
+     [
+      "trading_post",
+      "market_hall",
+      "covered_bazaar"
+     ]
+    ],
+    "city": [
+     [
+      "exchange"
+     ],
+     [
+      "inn"
+     ],
+     [
+      "watch_house"
+     ],
+     [
+      "shambles"
+     ],
+     [
+      "courthouse"
+     ],
+     [
+      "bathhouse"
+     ],
+     [
+      "library"
+     ]
+    ],
+    "metropolis": [
+     [
+      "exchange"
+     ],
+     [
+      "inn"
+     ],
+     [
+      "watch_house"
+     ],
+     [
+      "shambles"
+     ],
+     [
+      "courthouse"
+     ],
+     [
+      "bathhouse"
+     ],
+     [
+      "library"
+     ],
+     [
+      "theatre"
+     ],
+     [
+      "academy"
+     ],
+     [
+      "palace",
+      "temple_citadel",
+      "citadel",
+      "concentric_castle"
+     ],
+     [
+      "caravanserai"
+     ],
+     [
+      "cathedral",
+      "temple_citadel"
+     ]
+    ],
+    "capital": [
+     [
+      "exchange"
+     ],
+     [
+      "inn"
+     ],
+     [
+      "watch_house"
+     ],
+     [
+      "shambles"
+     ],
+     [
+      "courthouse"
+     ],
+     [
+      "bathhouse"
+     ],
+     [
+      "library"
+     ],
+     [
+      "theatre"
+     ],
+     [
+      "academy"
+     ],
+     [
+      "palace",
+      "temple_citadel",
+      "citadel",
+      "concentric_castle"
+     ],
+     [
+      "caravanserai"
+     ],
+     [
+      "cathedral",
+      "temple_citadel"
+     ]
+    ]
+   },
+   "trade": {
+    "grain": {
+     "village": [
+      "windmill",
+      "granary",
+      "bakery",
+      "brewery",
+      "corn_kiln"
+     ],
+     "town": [
+      "bakery",
+      "brewery",
+      "windmill",
+      "corn_kiln"
+     ],
+     "city": [
+      "bakery",
+      "brewery",
+      "windmill",
+      "corn_kiln"
+     ],
+     "metropolis": [
+      "bakery",
+      "brewery",
+      "windmill",
+      "corn_kiln"
+     ],
+     "capital": [
+      "bakery",
+      "brewery",
+      "windmill",
+      "corn_kiln"
+     ]
+    },
+    "fish": {
+     "village": [
+      "fishery",
+      "shambles",
+      "cooperage"
+     ],
+     "town": [
+      "fishery",
+      "cooperage",
+      "warehouse"
+     ],
+     "city": [
+      "fishery",
+      "cooperage",
+      "warehouse"
+     ],
+     "metropolis": [
+      "fishery",
+      "cooperage",
+      "warehouse"
+     ],
+     "capital": [
+      "fishery",
+      "cooperage",
+      "warehouse"
+     ]
+    },
+    "timber": {
+     "village": [
+      "sawmill",
+      "charcoal_camp",
+      "cooperage",
+      "hunting_lodge"
+     ],
+     "town": [
+      "sawmill",
+      "cooperage",
+      "bowyer",
+      "charcoal_camp"
+     ],
+     "city": [
+      "sawmill",
+      "cooperage",
+      "bowyer",
+      "charcoal_camp"
+     ],
+     "metropolis": [
+      "sawmill",
+      "cooperage",
+      "bowyer",
+      "charcoal_camp"
+     ],
+     "capital": [
+      "sawmill",
+      "cooperage",
+      "bowyer",
+      "charcoal_camp"
+     ]
+    },
+    "stone": {
+     "village": [
+      "mine_head",
+      "quarry",
+      "kiln_works"
+     ],
+     "town": [
+      "quarry",
+      "kiln_works",
+      "pottery"
+     ],
+     "city": [
+      "quarry",
+      "kiln_works",
+      "pottery"
+     ],
+     "metropolis": [
+      "quarry",
+      "kiln_works",
+      "pottery"
+     ],
+     "capital": [
+      "quarry",
+      "kiln_works",
+      "pottery"
+     ]
+    },
+    "iron": {
+     "village": [
+      "mine_head",
+      "charcoal_camp",
+      "bellows_house"
+     ],
+     "town": [
+      "armourer",
+      "bellows_house",
+      "charcoal_camp"
+     ],
+     "city": [
+      "armourer",
+      "bellows_house",
+      "charcoal_camp"
+     ],
+     "metropolis": [
+      "armourer",
+      "bellows_house",
+      "charcoal_camp"
+     ],
+     "capital": [
+      "armourer",
+      "bellows_house",
+      "charcoal_camp"
+     ]
+    },
+    "cloth": {
+     "village": [
+      "weaver",
+      "dyeworks",
+      "tannery"
+     ],
+     "town": [
+      "weaver",
+      "dyeworks",
+      "tannery"
+     ],
+     "city": [
+      "weaver",
+      "dyeworks",
+      "tannery"
+     ],
+     "metropolis": [
+      "weaver",
+      "dyeworks",
+      "tannery"
+     ],
+     "capital": [
+      "weaver",
+      "dyeworks",
+      "tannery"
+     ]
+    },
+    "trade": {
+     "village": [
+      "trading_post",
+      "posting_house",
+      "toll_house",
+      "warehouse"
+     ],
+     "town": [
+      "covered_bazaar",
+      "caravanserai",
+      "posting_house",
+      "merchant_house"
+     ],
+     "city": [
+      "covered_bazaar",
+      "caravanserai",
+      "posting_house",
+      "merchant_house"
+     ],
+     "metropolis": [
+      "covered_bazaar",
+      "caravanserai",
+      "posting_house",
+      "merchant_house"
+     ],
+     "capital": [
+      "covered_bazaar",
+      "caravanserai",
+      "posting_house",
+      "merchant_house"
+     ]
+    }
+   },
+   "trade_n": {
+    "village": 1,
+    "town": 2,
+    "city": 2,
+    "metropolis": 3,
+    "capital": 3
+   },
+   "wealth": {
+    "village": [
+     [],
+     [
+      "bakery",
+      "posting_house"
+     ],
+     [
+      "manor_house",
+      "brewery",
+      "bakery",
+      "posting_house"
+     ],
+     [
+      "manor_house",
+      "bathhouse",
+      "brewery"
+     ]
+    ],
+    "town": [
+     [
+      "tenement"
+     ],
+     [
+      "almshouse"
+     ],
+     [
+      "noble_mansion",
+      "bathhouse",
+      "goldsmith"
+     ],
+     [
+      "noble_mansion",
+      "bathhouse",
+      "goldsmith",
+      "merchant_house"
+     ]
+    ],
+    "city": [
+     [
+      "tenement",
+      "tenement"
+     ],
+     [
+      "tenement",
+      "gaming_house"
+     ],
+     [
+      "noble_mansion",
+      "gaming_house",
+      "goldsmith"
+     ],
+     [
+      "noble_mansion",
+      "gaming_house",
+      "goldsmith",
+      "glassworks"
+     ]
+    ],
+    "metropolis": [
+     [
+      "tenement",
+      "tenement"
+     ],
+     [
+      "tenement",
+      "gaming_house"
+     ],
+     [
+      "noble_mansion",
+      "gaming_house",
+      "goldsmith"
+     ],
+     [
+      "noble_mansion",
+      "gaming_house",
+      "goldsmith",
+      "glassworks"
+     ]
+    ],
+    "capital": [
+     [
+      "tenement",
+      "tenement"
+     ],
+     [
+      "tenement",
+      "gaming_house"
+     ],
+     [
+      "noble_mansion",
+      "gaming_house",
+      "goldsmith"
+     ],
+     [
+      "noble_mansion",
+      "gaming_house",
+      "goldsmith",
+      "glassworks"
+     ]
+    ]
+   },
+   "wealth_n": {
+    "village": 1,
+    "town": 1,
+    "city": 2,
+    "metropolis": 3,
+    "capital": 3
+   },
+   "peoples": {
+    "hearthfolk": {
+     "must": {
+      "village": [
+       [
+        "moot_hall"
+       ]
+      ],
+      "town": [
+       [
+        "moot_hall"
+       ]
+      ],
+      "city": [
+       [
+        "council_hall"
+       ],
+       [
+        "theatre"
+       ]
+      ],
+      "metropolis": [
+       [
+        "council_hall"
+       ],
+       [
+        "theatre"
+       ]
+      ],
+      "capital": [
+       [
+        "palace"
+       ],
+       [
+        "cathedral"
+       ],
+       [
+        "council_hall"
+       ],
+       [
+        "theatre"
+       ]
+      ]
+     },
+     "some": {
+      "village": [
+       "watermill",
+       "brewery"
+      ],
+      "town": [
+       "brewery",
+       "almshouse",
+       "watermill"
+      ],
+      "city": [
+       "brewery",
+       "printing_house"
+      ],
+      "metropolis": [
+       "brewery",
+       "printing_house"
+      ],
+      "capital": [
+       "brewery",
+       "printing_house"
+      ]
+     },
+     "instead": {}
+    },
+    "clanfolk": {
+     "must": {
+      "village": [
+       [
+        "clan_hall"
+       ]
+      ],
+      "town": [
+       [
+        "clan_hall"
+       ],
+       [
+        "tower_house"
+       ]
+      ],
+      "city": [
+       [
+        "clan_hall"
+       ],
+       [
+        "tower_house"
+       ],
+       [
+        "arena"
+       ]
+      ],
+      "metropolis": [
+       [
+        "clan_hall"
+       ],
+       [
+        "tower_house"
+       ],
+       [
+        "arena"
+       ]
+      ],
+      "capital": [
+       [
+        "palace"
+       ],
+       [
+        "hillfort"
+       ],
+       [
+        "clan_hall"
+       ],
+       [
+        "tower_house"
+       ],
+       [
+        "arena"
+       ]
+      ]
+     },
+     "some": {
+      "village": [
+       "corn_kiln",
+       "holy_well",
+       "stone_circle"
+      ],
+      "town": [
+       "corn_kiln",
+       "holy_well",
+       "stone_circle"
+      ],
+      "city": [
+       "stone_circle",
+       "hillfort"
+      ],
+      "metropolis": [
+       "stone_circle",
+       "hillfort"
+      ],
+      "capital": [
+       "stone_circle",
+       "hillfort"
+      ]
+     },
+     "instead": {
+      "moot_hall": "clan_hall",
+      "guildhall": "weaver",
+      "granary": "corn_kiln"
+     },
+     "only_from": {
+      "exchange": "city"
+     }
+    },
+    "fjordfolk": {
+     "must": {
+      "village": [
+       [
+        "clan_hall"
+       ]
+      ],
+      "town": [
+       [
+        "clan_hall"
+       ],
+       [
+        "beacon"
+       ]
+      ],
+      "city": [
+       [
+        "clan_hall"
+       ],
+       [
+        "arena"
+       ]
+      ],
+      "metropolis": [
+       [
+        "clan_hall"
+       ],
+       [
+        "arena"
+       ]
+      ],
+      "capital": [
+       [
+        "palace"
+       ],
+       [
+        "shipyard"
+       ],
+       [
+        "clan_hall"
+       ],
+       [
+        "arena"
+       ]
+      ]
+     },
+     "some": {
+      "village": [
+       "stabbur",
+       "beacon",
+       "fishery"
+      ],
+      "town": [
+       "stabbur",
+       "fishery"
+      ],
+      "city": [
+       "shipyard",
+       "stabbur"
+      ],
+      "metropolis": [
+       "shipyard",
+       "stabbur"
+      ],
+      "capital": [
+       "shipyard",
+       "stabbur"
+      ]
+     },
+     "instead": {
+      "moot_hall": "clan_hall",
+      "tenement": "stabbur"
+     }
+    },
+    "imperial": {
+     "must": {
+      "village": [
+       [
+        "courthouse"
+       ]
+      ],
+      "town": [
+       [
+        "bathhouse"
+       ],
+       [
+        "courthouse"
+       ],
+       [
+        "columbarium"
+       ]
+      ],
+      "city": [
+       [
+        "arena"
+       ],
+       [
+        "theatre"
+       ],
+       [
+        "columbarium"
+       ],
+       [
+        "cistern"
+       ]
+      ],
+      "metropolis": [
+       [
+        "arena"
+       ],
+       [
+        "theatre"
+       ],
+       [
+        "columbarium"
+       ],
+       [
+        "cistern"
+       ]
+      ],
+      "capital": [
+       [
+        "palace"
+       ],
+       [
+        "cistern"
+       ],
+       [
+        "arena"
+       ],
+       [
+        "theatre"
+       ],
+       [
+        "columbarium"
+       ],
+       [
+        "cistern"
+       ]
+      ]
+     },
+     "some": {
+      "village": [
+       "bathhouse",
+       "columbarium",
+       "manor_house"
+      ],
+      "town": [
+       "barracks",
+       "cistern",
+       "library"
+      ],
+      "city": [
+       "library",
+       "academy",
+       "barracks"
+      ],
+      "metropolis": [
+       "library",
+       "academy",
+       "barracks"
+      ],
+      "capital": [
+       "library",
+       "academy",
+       "barracks"
+      ]
+     },
+     "instead": {
+      "moot_hall": "courthouse",
+      "watchtower": "watch_house"
+     }
+    },
+    "fenfolk": {
+     "must": {
+      "village": [
+       [
+        "moot_hall"
+       ],
+       [
+        "windmill"
+       ]
+      ],
+      "town": [
+       [
+        "moot_hall"
+       ],
+       [
+        "windmill"
+       ],
+       [
+        "fishery"
+       ]
+      ],
+      "city": [
+       [
+        "council_hall"
+       ],
+       [
+        "windmill"
+       ],
+       [
+        "theatre"
+       ]
+      ],
+      "metropolis": [
+       [
+        "council_hall"
+       ],
+       [
+        "windmill"
+       ],
+       [
+        "theatre"
+       ]
+      ],
+      "capital": [
+       [
+        "palace"
+       ],
+       [
+        "cathedral"
+       ],
+       [
+        "council_hall"
+       ],
+       [
+        "windmill"
+       ],
+       [
+        "theatre"
+       ]
+      ]
+     },
+     "some": {
+      "village": [
+       "fishery",
+       "salt_works"
+      ],
+      "town": [
+       "warehouse",
+       "salt_works"
+      ],
+      "city": [
+       "shipyard",
+       "printing_house"
+      ],
+      "metropolis": [
+       "shipyard",
+       "printing_house"
+      ],
+      "capital": [
+       "shipyard",
+       "printing_house"
+      ]
+     },
+     "instead": {
+      "tannery": "dyeworks",
+      "granary": "stabbur"
+     }
+    },
+    "wellfolk": {
+     "must": {
+      "village": [
+       [
+        "council_hall"
+       ],
+       [
+        "caravanserai"
+       ],
+       [
+        "cistern"
+       ]
+      ],
+      "town": [
+       [
+        "caravanserai"
+       ],
+       [
+        "covered_bazaar"
+       ],
+       [
+        "bathhouse"
+       ]
+      ],
+      "city": [
+       [
+        "caravanserai"
+       ],
+       [
+        "covered_bazaar"
+       ],
+       [
+        "academy"
+       ]
+      ],
+      "metropolis": [
+       [
+        "caravanserai"
+       ],
+       [
+        "covered_bazaar"
+       ],
+       [
+        "academy"
+       ]
+      ],
+      "capital": [
+       [
+        "palace"
+       ],
+       [
+        "mystery_sanctum"
+       ],
+       [
+        "caravanserai"
+       ],
+       [
+        "covered_bazaar"
+       ],
+       [
+        "academy"
+       ]
+      ]
+     },
+     "some": {
+      "village": [
+       "holy_well",
+       "dyeworks"
+      ],
+      "town": [
+       "library",
+       "sky_burial_tower"
+      ],
+      "city": [
+       "sky_burial_tower",
+       "mystery_sanctum"
+      ],
+      "metropolis": [
+       "sky_burial_tower",
+       "mystery_sanctum"
+      ],
+      "capital": [
+       "sky_burial_tower",
+       "mystery_sanctum"
+      ]
+     },
+     "instead": {
+      "moot_hall": "council_hall",
+      "market_hall": "covered_bazaar"
+     }
+    },
+    "steppe_riders": {
+     "must": {
+      "village": [
+       [
+        "council_hall"
+       ],
+       [
+        "herder_camp"
+       ]
+      ],
+      "town": [
+       [
+        "council_hall"
+       ],
+       [
+        "herder_camp"
+       ],
+       [
+        "posting_house"
+       ]
+      ],
+      "city": [
+       [
+        "council_hall"
+       ],
+       [
+        "posting_house"
+       ],
+       [
+        "arena"
+       ]
+      ],
+      "metropolis": [
+       [
+        "council_hall"
+       ],
+       [
+        "posting_house"
+       ],
+       [
+        "arena"
+       ]
+      ],
+      "capital": [
+       [
+        "palace"
+       ],
+       [
+        "khan_camp"
+       ],
+       [
+        "council_hall"
+       ],
+       [
+        "posting_house"
+       ],
+       [
+        "arena"
+       ]
+      ]
+     },
+     "some": {
+      "village": [
+       "weaver",
+       "bowyer",
+       "sky_altar"
+      ],
+      "town": [
+       "bowyer",
+       "sky_altar",
+       "weaver"
+      ],
+      "city": [
+       "sky_altar",
+       "bowyer"
+      ],
+      "metropolis": [
+       "sky_altar",
+       "bowyer"
+      ],
+      "capital": [
+       "sky_altar",
+       "bowyer"
+      ]
+     },
+     "instead": {
+      "moot_hall": "council_hall",
+      "gaol": "watch_house",
+      "granary": "weaver",
+      "guildhall": "trading_post",
+      "tenement": "herder_camp"
+     }
+    },
+    "canopy_kin": {
+     "must": {
+      "village": [
+       [
+        "moot_hall"
+       ],
+       [
+        "ancestor_hall"
+       ]
+      ],
+      "town": [
+       [
+        "council_hall"
+       ],
+       [
+        "ancestor_hall"
+       ]
+      ],
+      "city": [
+       [
+        "council_hall"
+       ],
+       [
+        "ancestor_hall"
+       ],
+       [
+        "theatre"
+       ]
+      ],
+      "metropolis": [
+       [
+        "council_hall"
+       ],
+       [
+        "ancestor_hall"
+       ],
+       [
+        "theatre"
+       ]
+      ],
+      "capital": [
+       [
+        "temple_citadel"
+       ],
+       [
+        "council_hall"
+       ],
+       [
+        "ancestor_hall"
+       ],
+       [
+        "theatre"
+       ]
+      ]
+     },
+     "some": {
+      "village": [
+       "dyeworks",
+       "weaver",
+       "hunting_lodge"
+      ],
+      "town": [
+       "dyeworks",
+       "pottery"
+      ],
+      "city": [
+       "temple_citadel"
+      ],
+      "metropolis": [
+       "temple_citadel"
+      ],
+      "capital": [
+       "temple_citadel"
+      ]
+     },
+     "instead": {
+      "stone_keep": "temple_citadel",
+      "tenement": "dyeworks"
+     }
+    },
+    "hedgefolk": {
+     "must": {
+      "village": [
+       [
+        "moot_hall"
+       ],
+       [
+        "stone_circle"
+       ]
+      ],
+      "town": [
+       [
+        "moot_hall"
+       ],
+       [
+        "stone_circle"
+       ],
+       [
+        "holy_well"
+       ]
+      ],
+      "city": [
+       [
+        "council_hall"
+       ],
+       [
+        "stone_circle"
+       ],
+       [
+        "theatre"
+       ]
+      ],
+      "metropolis": [
+       [
+        "council_hall"
+       ],
+       [
+        "stone_circle"
+       ],
+       [
+        "theatre"
+       ]
+      ],
+      "capital": [
+       [
+        "palace"
+       ],
+       [
+        "grove_sanctuary"
+       ],
+       [
+        "council_hall"
+       ],
+       [
+        "stone_circle"
+       ],
+       [
+        "theatre"
+       ]
+      ]
+     },
+     "some": {
+      "village": [
+       "holy_well",
+       "brewery"
+      ],
+      "town": [
+       "brewery",
+       "mystery_sanctum"
+      ],
+      "city": [
+       "mystery_sanctum",
+       "alchemist"
+      ],
+      "metropolis": [
+       "mystery_sanctum",
+       "alchemist"
+      ],
+      "capital": [
+       "mystery_sanctum",
+       "alchemist"
+      ]
+     },
+     "instead": {
+      "gaol": "lockup",
+      "stone_keep": "grove_sanctuary",
+      "tannery": "weaver",
+      "shambles": "bakery"
+     }
+    },
+    "forgefolk": {
+     "must": {
+      "village": [
+       [
+        "council_hall"
+       ],
+       [
+        "bellows_house"
+       ]
+      ],
+      "town": [
+       [
+        "council_hall"
+       ],
+       [
+        "bellows_house"
+       ],
+       [
+        "ancestor_hall"
+       ],
+       [
+        "armourer"
+       ]
+      ],
+      "city": [
+       [
+        "council_hall"
+       ],
+       [
+        "bellows_house"
+       ],
+       [
+        "ancestor_hall"
+       ],
+       [
+        "armourer"
+       ],
+       [
+        "academy"
+       ]
+      ],
+      "metropolis": [
+       [
+        "council_hall"
+       ],
+       [
+        "bellows_house"
+       ],
+       [
+        "ancestor_hall"
+       ],
+       [
+        "armourer"
+       ],
+       [
+        "academy"
+       ]
+      ],
+      "capital": [
+       [
+        "palace"
+       ],
+       [
+        "ancestor_hall"
+       ],
+       [
+        "council_hall"
+       ],
+       [
+        "bellows_house"
+       ],
+       [
+        "ancestor_hall"
+       ],
+       [
+        "armourer"
+       ],
+       [
+        "academy"
+       ]
+      ]
+     },
+     "some": {
+      "village": [
+       "mine_head",
+       "ancestor_hall",
+       "kiln_works"
+      ],
+      "town": [
+       "mine_head",
+       "goldsmith",
+       "kiln_works"
+      ],
+      "city": [
+       "glassworks",
+       "goldsmith"
+      ],
+      "metropolis": [
+       "glassworks",
+       "goldsmith"
+      ],
+      "capital": [
+       "glassworks",
+       "goldsmith"
+      ]
+     },
+     "instead": {
+      "moot_hall": "council_hall",
+      "windmill": "bellows_house",
+      "tenement": "kiln_works"
+     }
+    }
+   }
+  },
+  "town_cultures": {
+   "clanfolk": {
+    "swap": {
+     "exchange": "roundhouse",
+     "courthouse": "blackhouse",
+     "clan_hall": "chief_blackhouse",
+     "trading_post": "clan_store",
+     "posting_house": "clan_stable"
+    }
+   },
+   "steppe_riders": {
+    "swap": {
+     "clan_hall": "khan_tent",
+     "exchange": "yurt_great",
+     "shambles": "yurt",
+     "watch_house": "yurt",
+     "weaver": "wagon_tent",
+     "bowyer": "wagon_tent",
+     "posting_house": "horse_lines",
+     "apothecary": "yurt",
+     "dyeworks": "wagon_tent",
+     "goldsmith": "yurt",
+     "warehouse": "wagon_tent",
+     "trading_post": "trade_tent"
+    }
+   },
+   "imperial": {
+    "swap": {
+     "exchange": "argentaria",
+     "gaming_house": "insula",
+     "shambles": "insula",
+     "trading_post": "taberna",
+     "manor_house": "villa_farm"
+    },
+    "swap_from": {
+     "city": {
+      "courthouse": "basilica"
+     }
+    }
+   },
+   "fenfolk": {
+    "swap": {
+     "exchange": "stilt_long",
+     "shambles": "stilt_long",
+     "courthouse": "stilt_long",
+     "watch_house": "stilt_house",
+     "moot_hall": "polder_hall",
+     "trading_post": "stilt_store"
+    }
+   },
+   "wellfolk": {
+    "swap": {
+     "exchange": "money_court",
+     "shambles": "dome_house",
+     "watch_house": "wind_house",
+     "council_hall": "water_court",
+     "trading_post": "spice_store"
+    }
+   },
+   "canopy_kin": {
+    "swap": {
+     "exchange": "saddle_house",
+     "shambles": "saddle_house",
+     "watch_house": "tree_house",
+     "courthouse": "saddle_house",
+     "ancestor_hall": "spirit_house",
+     "moot_hall": "council_longhouse",
+     "trading_post": "canopy_store"
+    },
+    "swap_from": {
+     "city": {
+      "council_hall": "ziggurat_court"
+     }
+    }
+   },
+   "hedgefolk": {
+    "swap": {
+     "exchange": "hat_house",
+     "courthouse": "burrow_long",
+     "watch_house": "hat_house",
+     "apothecary": "hat_house",
+     "trading_post": "burrow_store"
+    }
+   },
+   "fjordfolk": {
+    "swap": {
+     "exchange": "boat_longhouse",
+     "shambles": "boat_longhouse",
+     "clan_hall": "chief_mead_hall",
+     "watch_house": "stabbur",
+     "trading_post": "fjord_store",
+     "manor_house": "fjord_farm"
+    }
+   },
+   "forgefolk": {
+    "swap": {
+     "exchange": "vent_house",
+     "shambles": "hold_house",
+     "courthouse": "hold_hall",
+     "watch_house": "hold_house",
+     "ancestor_hall": "hold_hall",
+     "trading_post": "hold_store"
+    }
+   },
+   "hearthfolk": {
+    "swap": {
+     "moot_hall": "village_hall",
+     "exchange": "bank_house",
+     "trading_post": "general_store",
+     "posting_house": "stable_yard",
+     "manor_house": "manor_farm"
+    }
+   }
+  }
+ }
+}

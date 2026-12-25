@@ -8,7 +8,7 @@
   "stone_keep",
   "citadel",
   "river_fort"
- ],
+ , "hillfort", "concentric_castle"],
  "frontage": true,
  "districts": [
   "garrison",

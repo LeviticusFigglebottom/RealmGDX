@@ -349,11 +349,15 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
 		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
-		if session != null:
-			settle_in["country_rev"] = session.country_rev
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
 		if session != null:
 			SitePlansAhead.start(rplan, preload("res://core/journey_knobs.gd").overrides_of(session))
+		if session != null:
+			settle_in["country_rev"] = session.country_rev
+			var kept := RegionLay.register(session)
+			var said := kept.said(RegionLay.key_of(world_seed_val, settlement_id), "places") if kept != null else ""
+			if said != "":
+				settle_in["places"] = RegionLay.rows_of(said)
 		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
 	# Every player's camera sees to the end of the far ring with the region on (the sky's green ground showed past
@@ -362,6 +366,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	if region != null:
 		_adopt_plan_roster()             # PLACES.md: the session's hamlets are the plan's settlements, by plan id
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
+	if region != null and session != null and hamlet_idx == 0:
+		ValleyPlaces.grow_country(landscape, region, hamlet_places, session, self, world_seed_val, settlement_id)
 	SettlementReasons.bind(session, self if region != null else null)   # cloud F: work points into this country (region on only)
 
 	_stage("prepare_field")

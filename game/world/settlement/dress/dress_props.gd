@@ -18,10 +18,11 @@ const HALF := {
 	"fish_barrels": Vector2(1.0, 0.8),
 	"plank_stack": Vector2(1.5, 0.8),
 	"flail_floor": Vector2(1.6, 1.4),
+	"mill_stones": Vector2(1.8, 1.4),
 	"stall_frame": Vector2(2.0, 1.6), "stall_wares": Vector2(2.0, 1.6), "stall_cover": Vector2(2.0, 1.6),
 }
 const KINDS: Array[String] = ["name_post", "drying_rack", "net_poles", "boat", "stumps", "log_pile", "stooks", "fish_barrels",
-	"plank_stack", "flail_floor"]
+	"plank_stack", "flail_floor", "mill_stones"]
 
 
 static func has(kind: String) -> bool:
@@ -40,6 +41,7 @@ static func build(craft: Craft, kind: String, sd: int) -> Dictionary:
 		"fish_barrels": return _fish_barrels(craft, sd)
 		"plank_stack": return _plank_stack(craft, sd)
 		"flail_floor": return _flail_floor(craft, sd)
+		"mill_stones": return _mill_stones(craft, sd)
 		"stall_frame": return _stall_frame(craft, sd)
 		"stall_wares": return _stall_wares(craft, sd)
 		"stall_cover": return _stall_cover(craft)
@@ -213,6 +215,51 @@ static func _flail_floor(craft: Craft, sd: int) -> Dictionary:
 	p.drum(&"hay", 12, 10, 0, 1, 3.5)
 	p.beam(&"plank", Vector3(-2, 0, 14), Vector3(8, 1, 18), 1)
 	p.fill(p.one(&"oak", 0), 9, 1, 18, 14, 1, 19)
+	return craft._finish(p)
+
+
+## The heart of a mill's quarter (cloud CT, quarters.json `mill_yard`): the weigh beam every sack goes over, a full one on its board and stones on
+## the other; two worn millstones laid on each other, where one sits and waits his turn, and the one before them leaned against its stake.
+static func _mill_stones(craft: Craft, sd: int) -> Dictionary:
+	var p := Craft.Pen.new(craft.pal, 72, 56, 56, sd)
+	var iron := p.one(craft.pal.made_of(&"metal"), 0)
+	for px: int in [-26, 4]:                                   # the frame
+		p.slab(&"cobble", px - 2, 0, -15, px + 3, 1, -8, 3)
+		p.box(&"oak", px, 0, -13, px + 1, 39, -11)
+		p.beam(&"oak", Vector3(px, 28, -12), Vector3(px + (6 if px < 0 else -6), 38, -12), 1)
+	p.box(&"oak", -28, 38, -13, 7, 40, -11)
+	p.fill(iron, -11, 33, -12, -11, 37, -12)                   # the hook, the beam and its tongue
+	p.beam(&"plank", Vector3(-22, 30, -12), Vector3(0, 32, -12), 1)
+	p.fill(iron, -11, 29, -13, -11, 33, -11)
+	for side: Array in [[-22, 8, 29], [0, 11, 31]]:            # the two boards on their ropes: the sack's hangs lower
+		var bx: int = side[0]
+		var by: int = side[1]
+		for dx: int in [-3, 3]:
+			p.fill(p.one(&"rope", dx), bx + dx, by, -12, bx + dx, int(side[2]) - 4, -12)
+		p.fill(iron, bx - 3, int(side[2]) - 4, -12, bx + 3, int(side[2]) - 4, -12)      # its yoke, and the ring at the beam's end
+		p.fill(iron, bx, int(side[2]) - 4, -12, bx, int(side[2]) + 1, -12)
+		p.slab(&"plank", bx - 4, by - 1, -16, bx + 4, by - 1, -8, 4)
+	var sack := p.one(&"canvas", 0)
+	p.fill(sack, -25, 8, -14, -19, 13, -10)
+	p.fill(sack, -24, 14, -13, -20, 15, -11)
+	p.fill(p.one(&"rope", 0), -23, 16, -12, -22, 17, -12)
+	p.fill(p.one(&"cobble", 1), -2, 11, -14, 1, 13, -11)
+	p.fill(p.one(&"cobble", 2), 0, 14, -13, 1, 15, -12)
+	for lay: Array in [[0, 4, 11.0, 0], [5, 8, 10.0, 1]]:       # the stones that serve as a seat, the upper with its eye and its furrows
+		p.disc(p.one(&"cobble", int(lay[3])), -10, 9, int(lay[0]), int(lay[1]), float(lay[2]))
+	for k in 8:
+		var a := TAU * float(k) / 8.0 + 0.2
+		for q in range(4, 10):
+			p.fill(p.one(&"cobble", 2), -10 + roundi(cos(a) * q), 8, 9 + roundi(sin(a) * q), -10 + roundi(cos(a) * q), 8, 9 + roundi(sin(a) * q))
+	p.clear(-12, 6, 7, -8, 8, 11)
+	for y in range(-10, 11):                                   # the old one, on its edge
+		for x in range(-10, 11):
+			var r2 := x * x + y * y
+			if r2 <= 106 and r2 > 6:
+				p.fill(p.one(&"cobble", 1 if r2 > 80 else (0 if (x + y) % 5 != 0 else 2)), 18 + x, 10 + y, -4, 18 + x, 10 + y, -1)
+	p.box(&"oak", 17, 0, -7, 18, 17, -5)
+	craft._sack(p, 12, 10, 1)
+	craft._sack(p, 20, 7, 2)
 	return craft._finish(p)
 
 

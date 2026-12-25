@@ -4933,6 +4933,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.fronts",
+   "match": "themes/*/towns/fronts.json",
+    "collections": []
+   },
+   {
    "id": "themes.towns.walkers",
    "match": "themes/*/towns/walkers.json",
    "collections": []

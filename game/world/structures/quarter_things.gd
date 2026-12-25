@@ -437,6 +437,7 @@ func _smokehouse() -> void:
 				var cap := 85 - absi(x)
 				if y <= cap and (y > cap - 3 or (absi(x) == 5 and y < 80 and posmod(y, 3) != 0)):
 					put(cx + x, y, z, &"soot" if y < 78 else &"char")
+	smoke = Vector3i(cx, 86, (z0 + z1) / 2)
 	for e: int in [(z0 + z1) / 2 - 10, (z0 + z1) / 2 + 10]:
 		box(cx - 6, 70, e, cx + 6, 80, e, &"soot")
 	doorway(cx, 1, z1 - 4, z1 + 1, 20, 32, &"oak")
@@ -463,7 +464,6 @@ func _smokehouse() -> void:
 		bx(28, (c / 5) * 4, 16 + (c % 5) * 8, 36, 3 + (c / 5) * 4, 22 + (c % 5) * 8, &"bark" if c % 3 != 0 else &"freshoak")
 	pole(24, zz + 2, 34, 1)
 	lamp(24, zz + 2, 26, -4)
-	smoke = Vector3i(cx, 86, (z0 + z1) / 2)
 	works_at("hang", 0, z0 + 36, 0, z0 + 20, 1)
 	works_at("rail", -33, zz + 10, -33, zz)
 

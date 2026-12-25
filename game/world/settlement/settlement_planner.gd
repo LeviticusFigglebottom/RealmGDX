@@ -18,6 +18,7 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
 const _HamletTheme := preload("res://world/hamlet/hamlet_theme.gd")
+const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
 const RULES_REL := "world/settlement_rules.json"
 const CULTURES_REL := "cultures/_index.json"
 
@@ -51,7 +52,27 @@ static func rules() -> Dictionary:
 ## was begun, else its towns would stand elsewhere at the next opening: no building raised for a duty the plan has none for, no
 ## footprint for a farmstead or a barn, and a barn is a barn, whatever its people build (docs/cloud/x/roles.md).
 static func rules_of(design: RegionDesign) -> Dictionary:
-	return first_rules() if RegionSwitch.first(design.country_rev) else rules()
+	return first_rules() if RegionSwitch.first(design.country_rev) else shaped_rules() if design.country_rev >= RegionSwitch.GROUNDED else rules()
+
+
+## ... and with the villages' own shapes (VillageShape), as a country begun today has them.
+static func shaped_rules() -> Dictionary:
+	var key := DataRoot.path(RULES_REL) + "#shaped"
+	_cache_mutex.lock()
+	var kept: Variant = _rules_cache.get(key)
+	_cache_mutex.unlock()
+	if kept is Dictionary:
+		return kept
+	var ov := VillageShape.over()
+	var r: Dictionary = RegionPlanInputs.laid_over(rules().duplicate(true), ov.get("settlement", {}))
+	r = RegionPlanInputs.laid_over(r, PlaceWorks.over().get("settlement", {}))      # cloud CT: which public houses, by people, trade and wealth
+	for t: Dictionary in r.get("trades", []):
+		if (ov.get("trade_needs", {}) as Dictionary).has(t["id"]):
+			t["needs"] = ov["trade_needs"][t["id"]]
+	_cache_mutex.lock()
+	_rules_cache[key] = r
+	_cache_mutex.unlock()
+	return r
 
 
 static func first_rules() -> Dictionary:
@@ -99,6 +120,27 @@ static func biome_settlement(biome_id: String) -> Dictionary:
 		out = (v as Dictionary)["settlement"]
 	_cache_mutex.lock()
 	_biome_cache[biome_id] = out
+	_cache_mutex.unlock()
+	return out
+
+
+## How warm a land is to build in: frozen, warm, hot, or "" (cool, as at home), by the middle of its own temperatures.
+static func land_warmth(biome_id: String) -> String:
+	var key := "warmth:" + biome_id
+	_cache_mutex.lock()
+	var hit: Variant = _biome_cache.get(key)
+	_cache_mutex.unlock()
+	if hit is String:
+		return hit
+	var out := ""
+	var v: Variant = DataRoot.load_json(DataRoot.biomes_dir().path_join(biome_id + ".json")) if biome_id != "" else null
+	if v is Dictionary:
+		var t: Array = ((v as Dictionary).get("placement", {}) as Dictionary).get("temperature_c", [])
+		if t.size() == 2:
+			var mid := (float(t[0]) + float(t[1])) * 0.5
+			out = "frozen" if mid <= 1.0 else ("hot" if mid >= 22.0 else ("warm" if mid >= 17.0 else ""))
+	_cache_mutex.lock()
+	_biome_cache[key] = out
 	_cache_mutex.unlock()
 	return out
 
@@ -603,6 +645,7 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 	var used_l := {}
 	var used_f := {String(hub_form.get("pattern", "")) + "|" + String(hub_form.get("centre", "")): true}
 	var used_i := {}
+	var used_shape := {}
 	var kin := {}                                      # culture -> [its towns so far, the walls of the land they took]
 	var pats: Dictionary = r["patterns"]
 	for pf: Dictionary in out:
@@ -647,6 +690,13 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 				best_p = pn
 		pf["centre"] = centre
 		pf["pattern"] = best_p
+		if VillageShape.on(r):
+			var hm3: Dictionary = pf["hamlet"]
+			if int(pf["index"]) < tool_tiers.size():
+				hm3 = hm3.merged({"tier": int(tool_tiers[int(pf["index"])])}, true)
+			if SettlementTown.tier_of(hm3, plan_of(pf)) == "village":       # no second village of a country has a shape while its ground allows another
+				pf["shape"] = VillageShape.pick(r, SettlementCity.culture_rules(r, String(pf["culture"])), VillageShape.lie(design, hm3["pos"]), "", s, int(pf["entity"]), used_shape)
+				used_shape[pf["shape"]] = true
 		var landmark := ""
 		for lm: Variant in (pf["trade_rec"] as Dictionary).get("landmarks", []):
 			if not used_l.has(String(lm)):
@@ -998,6 +1048,8 @@ static func _pad(cx: _Ctx, group: String, pads: PackedFloat64Array) -> void:
 ## Tools only (town_plans, settlement_draw_calls): the tier index of hamlet_1, hamlet_2 ... in turn, as a Chronicle
 ## record would give it; empty in the game.
 static var tool_tiers: Array = []
+## Tools only: the shape asked of hamlet_1, hamlet_2 ... in turn (rules "village_shapes"); empty in the game.
+static var tool_shapes: Array = []
 ## Tools only (town_lab, tier_frames): facts laid over hamlet_1, hamlet_2 ...: {culture, prosperity, plan}; empty in the game.
 static var tool_facts: Array = []
 
@@ -1011,6 +1063,9 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	if hk >= 0 and hk < tool_tiers.size():
 		hm = hm.duplicate()
 		hm["tier"] = int(tool_tiers[hk])
+	if hk >= 0 and hk < tool_shapes.size():
+		hm = hm.duplicate()
+		hm["shape"] = String(tool_shapes[hk])
 	var cx := _Ctx.new()
 	cx.design = design
 	cx.hm = hm
@@ -1132,7 +1187,7 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
 	if bool(o["town"]):
-		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground"]:
+		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground", "shape", "own_houses"]:
 			rec[k9] = o[k9]
 	var arr := arrival
 	if not plan.is_empty():
