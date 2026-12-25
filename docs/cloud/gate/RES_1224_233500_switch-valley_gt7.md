@@ -1,7 +1,7 @@
 # RES 1224_233500_switch-valley_gt7
-- **in work, 6 to go**, GT7, 2026-12-25 00:24 UTC. claude/pc-country-on 4d04747b0 since 00:06 UTC, claude/cloud-t-switch d7bfed25c before (T, INBOX; every row says its commit), REALM_REGION unset (the open country ON). **Taken by GT7, 00:20 UTC the last of them: test_w_craft_live, test_prop_collision, test_drop_words, test_review_loot_rebuild, test_review_spell_refusal_text, test_review_props_travel, test_review_spells_rebuild, test_we_sight_journey, test_m12_hub_world_ripples_e2e, test_valley_polish.** What is not named here is not mine.
+- **in work, 5 to go**, GT7, 2026-12-25 00:26 UTC. claude/pc-country-on 4d04747b0 since 00:06 UTC, claude/cloud-t-switch d7bfed25c before (T, INBOX; every row says its commit), REALM_REGION unset (the open country ON). **Taken by GT7, 00:20 UTC the last of them: test_w_craft_live, test_prop_collision, test_drop_words, test_review_loot_rebuild, test_review_spell_refusal_text, test_review_props_travel, test_review_spells_rebuild, test_we_sight_journey, test_m12_hub_world_ripples_e2e, test_valley_polish.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
+- **4 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
 
 ## Red
 - `test_prop_collision` [4d04747b] rc 4, 113 s, 0 SCRIPT ERROR, peak 3633 MB, 1 beside at start
@@ -17,3 +17,4 @@
 | test_w_craft_live | 4d04747b0 | pass | 240 | 4.1 | yes |
 | test_drop_words | 4d04747b0 | pass | 143 | 3.7 | yes |
 | test_review_loot_rebuild | 4d04747b0 | pass | 50 | 2.8 | yes |
+| test_review_spell_refusal_text | 4d04747b0 | pass | 50 | 2.8 | 0 |
