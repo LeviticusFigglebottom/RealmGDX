@@ -85,16 +85,13 @@ var _errands: Dictionary = {}        # WorldErrands' id -> its record on each ro
 var _hear_t := 0.0
 var _errand_seed := 0
 var _errand_days: Dictionary = {}    # what WorldErrands.under_way keeps of the days
-<<<<<<< HEAD
 var _lv: WeakRef = null              # the living valley the Chronicle was read for last
 var _trade_pairs: Array = []         # cloud U trade: TradeRuns.pairs of this country (who brings what to whom)
 var _trades: Dictionary = {}         # TradeRuns' id -> its record on each road of its way
 var _trade_kept: Dictionary = {}     # what TradeRuns.on_the_road keeps of the legs under way
 var _trade_said: Array = [-1, []]    # [the hour it was read in, trade_rows]
 var _places_by_name: Dictionary = {} # a town of this country by its name -> its settlement record
-=======
 var _way_told: Dictionary = {}       # sid -> how many he had asked the way before this one (SeatWays)
->>>>>>> claude/cloud-u-seat
 var _world_names: Dictionary = {}    # WildWorldRead's words: realm, enemy, place, home
 
 
