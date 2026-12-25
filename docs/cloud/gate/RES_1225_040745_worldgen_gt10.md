@@ -4,6 +4,10 @@
 
 **Taken by GT10, 04:10 UTC: test_every_script_loads, test_wild_country_nests, test_home_land.** What is not named here is free.
 
+**test_every_script_loads: 2933 of 2935; every script of the game loads, two test files do not:**
+- **tests/saves/test_country_kept.gd, line 63, this branch's own new test:** `any()` is asked of a PackedStringArray, which has none ("Cannot find member "any" in base "PackedStringArray""). Wrap it: `Array(<it>).any(...)`. Until then this suite proves nothing about the places a journey keeps.
+- tests/sk/test_sk_magic_saves.gd, line 86: `_set_down()` is missing; it came in with claude/pc-country-on and is mended there in 0e188984 (take that file).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 8f9e60ba | **FAIL** rc=1 | 140 | 2.6 | 3 |
