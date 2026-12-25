@@ -1,8 +1,10 @@
-# Result 1225_031520_perf-life3_gt4 (part, 03:43 UTC, 1 to come)
+# Result 1225_031520_perf-life3_gt4 (part, 03:44 UTC, 1 to come)
 - branch: claude/prod-perf-life; run on dd142609; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 4 pass, 2 not green; SCRIPT ERROR 0
 
 **test_wild_places_journey, 12 of 13: not this branch's.** WJ1 counts the country's places (43 in the list) as the valley's; known since the switch (GT10, 1224_233500_switch-wild), mended by T on claude/cloud-t-switch. Everything played in it is green. MJ0 of test_valley_memory_journey is the same count, should it be red here too.
+
+**test_valley_memory_journey: MJ0 alone, that same count** (the list holds the country's places too).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
