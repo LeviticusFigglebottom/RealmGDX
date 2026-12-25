@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 7 to come, 03:54 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 7 to come, 03:55 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -154,4 +154,6 @@ All five build parts are in: a fourth kind has it too, lair seed 16838 tier 3 le
 **test_site_puzzles is green, alone:** T1 counts the riddles by themselves now, 53420 ms of 90 s; the plans take 124966 ms beside that (16029 ms on claude/prod-words-whole 5f76546d, also alone). If that is not meant, the planning has become about eight times as slow on this tree.
 
 **test_lord_halls LH1:** of 52 halls one has something lower than its lord needs, blight 2. It fits the headroom found in the build.
+
+**test_db_site_after A1 is still the old gap:** kinds.geode.cleared -> resettled: who `prospectors` has no text (RES_1224_201330). **test_site_presets P2b tower_downward** is the known one, 40 of 48. **test_site_content is green for the first time** (SC1, SC2).
 
