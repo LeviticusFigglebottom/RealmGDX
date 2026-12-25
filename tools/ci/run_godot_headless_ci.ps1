@@ -796,15 +796,24 @@ $godotSuites = @(
     @{ Name = "test_war_preset_bound"; Script = "res://tests/war/test_war_preset_bound.gd" },
     @{ Name = "test_war_preset_old"; Script = "res://tests/war/test_war_preset_old.gd" },
     @{ Name = "test_siege_host"; Script = "res://tests/war/test_siege_host.gd" },
+    @{ Name = "test_siege_near"; Script = "res://tests/war/test_siege_near.gd" },
     @{ Name = "test_siege_town"; Script = "res://tests/war/test_siege_town.gd" },
     # Spec S27: who storms his own town with its besiegers is told so on the card, and a week, a save and a load later has lost standing, is
     # remembered and is wanted; the town fallen, only the law lets go. A planted fault for each part.
     # Cloud U: hours that pass at once take the sky's day with them (the road, the wild and the market's week read it).
     @{ Name = "test_days_pass"; Script = "res://tests/war/test_days_pass.gd" },
+    # Cloud U, the open country: the Chronicle's parties on its roads, the places war makes, and both met by keys (REALM_REGION=1 by the test).
+    @{ Name = "test_road_routes"; Script = "res://tests/roadlife/test_road_routes.gd" },
+    @{ Name = "test_country_rumours"; Script = "res://tests/rumours/test_country_rumours.gd" },
+    @{ Name = "test_country_parties"; Script = "res://tests/roadlife/test_country_parties.gd" },
+    @{ Name = "test_war_places"; Script = "res://tests/war/test_war_places.gd" },
+    @{ Name = "test_roadside_clear"; Script = "res://tests/wayside/test_roadside_clear.gd" },
+    @{ Name = "test_country_war"; Script = "res://tests/war/test_country_war.gd" },
     @{ Name = "test_siege_own_town"; Script = "res://tests/war/test_siege_own_town.gd" },
     @{ Name = "test_siege_own_town_faults"; Script = "res://tests/war/test_siege_own_town_faults.gd" },
     # Cloud U: Rule a Realm offers three crowns of the living world: the picker (5 seeds), the menu, a journey each.
     @{ Name = "test_three_crowns"; Script = "res://tests/war/test_three_crowns.gd" },
+    @{ Name = "test_crown_kept"; Script = "res://tests/war/test_crown_kept.gd" },
     # Cloud U enlist: the rules of serving in a realm's host and the slot's saved service (seconds); then war for one who
     # rules nothing from New Journey: the terms, the roll, the drum, the march, the line, pay, a rank; deserting, making good.
     @{ Name = "test_service_rules"; Script = "res://tests/war/test_service_rules.gd" },
