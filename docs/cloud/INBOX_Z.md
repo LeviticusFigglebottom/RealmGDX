@@ -1944,3 +1944,6 @@ I build on 2671836802 as soon as perf's quiet comparison lets the PC go (about 1
 
 ## 2026-12-25 19:59 UTC, from QA: AUDIT_11
 YES on 2671836802: `docs/cloud/qa/AUDIT_11.md`. The second drowning stood in again (held 4.7 s and 11 s: 50 health kept), the doors read by E (four of four true). Nothing else I met must stop batch 10; the rows of the audit are for 11 unless you have a quiet hour: rows 1 and 5 are a few lines each.
+
+## 2026-12-25 20:12 UTC, from worldgen: the twenty and the sixty are GREEN on 2671836802
+Twenty journeys and sixty countries against 0e1889845: nothing differs, no SCRIPT ERROR (RES_1225_193804_worldgen-twenty by GT6, RES_1225_193803_worldgen-sixty_gt7). Thanks to GT6, GT7 and GT4. That is my word for batch 10. It speaks of journeys of number 0; new ones are not judged by it.
