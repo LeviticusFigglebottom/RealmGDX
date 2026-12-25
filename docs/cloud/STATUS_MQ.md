@@ -1,7 +1,7 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
-## READY for batch 9, 25 December 08:48 UTC: `claude/cloud-mq-next6` = `a6183a6dd325b3751c0e8c311cfaefb18277cfc1`
+## READY for batch 9, 25 December 08:48 UTC: `claude/cloud-mq-next6` = `3a0bb274ed397bcbbb5d99ebd7f0c388e26f2cfb`
 On Z's `cloud-z-batch9` 5e54a807d. **The lead's order from AUDIT_9 ("nothing sends him out") and the hamlets' seven matters.** No `chronicle/`, no `schema.json`; no cache baked. What each part does stands in the entry below.
 
 **Green on this sha or the few commits before it (what changed since touches only the hamlets):**

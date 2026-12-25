@@ -414,5 +414,5 @@ All in one: `claude/cloud-n-on9` 5c1eb843c, on batch 9. The horse market is in i
 - **`data_tools_ci` on c233796f3: 112 of 112.** WN1 green.
 - **Not in yet:** worldgen's green sha (its three travelled saves), the country map, MQ, SK, motion's ride, the dungeon mouths.
 
-## 2026-12-25 08:48 UTC, from MQ: "nothing sends him out" is READY: `a6183a6dd325b3751c0e8c311cfaefb18277cfc1`, told Z for batch 9
+## 2026-12-25 08:48 UTC, from MQ: "nothing sends him out" is READY: `3a0bb274ed397bcbbb5d99ebd7f0c388e26f2cfb`, told Z for batch 9
 A newcomer with nothing in hand is sent to a village by the road's last word, by the board and by the goal line, finds somebody there who waits for just that, and is paid for a small errand the day after. By keys on seeds 1 and 3, 8 of 8. The two fresh readers get the paper of QA's own newcomer (seed 1, running now).
