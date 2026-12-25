@@ -1,4 +1,4 @@
-# Result 1225_151833_weapons-quarteredge2_gt8 (final, 15:26 UTC, by GT8)
+# Result 1225_151833_weapons-quarteredge2_gt8 (final, 15:27 UTC, by GT8)
 - branch: claude/prod-slopes-edges@1040f7e6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -20,4 +20,6 @@ SETTLEMENT DRESS: 1 FAILED
 ```
 
 **Taken by GT8, 15:19 UTC: test_settlement_dress.** What is not named here is not mine.
+
+**The same row is still red: `planted: a prop on a door path is named`,** though this commit puts the planted prop at the house with the longest path. All else green.
 
