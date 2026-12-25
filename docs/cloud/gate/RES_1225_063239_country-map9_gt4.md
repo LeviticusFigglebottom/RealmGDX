@@ -1,6 +1,6 @@
-# Result 1225_063239_country-map9_gt4 (part, 08:44 UTC, 2 to come)
+# Result 1225_063239_country-map9_gt4 (part, 08:48 UTC, 1 to come)
 - branch: claude/prod-ui-country-map; run on d49463a6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 11 pass, 4 not green; SCRIPT ERROR 0
+- 12 pass, 4 not green; SCRIPT ERROR 0
 
 GT9 has test_quest_where to test_story_play_past; all the others run here.
 
@@ -35,6 +35,7 @@ GT9 has test_quest_where to test_story_play_past; all the others run here.
 | t_map_quit loads | - | PASS | 233 | 4.6 | 0 | 1414 | d49463a6 |
 | t_map_quit mid | - | PASS | 181 | 4.2 | 0 | 1414 | d49463a6 |
 | t_map_quit open | - | PASS | 181 | 4.1 | 0 | 1414 | d49463a6 |
+| t_map_quit end_ear | - | PASS | 257 | 4.4 | 0 | 1414 | d49463a6 |
 
 test_map_old_save, the failing lines:
 ```
@@ -96,4 +97,10 @@ TRIAL booted, mode open
 TRIAL quits, the open map's sheet ready false samples 1492 task -1
 ```
 
-To come: t_map_quit end, t_map_quit end_ear
+t_map_quit end_ear, the lines asked for:
+```
+TRIAL booted, mode end_ear
+TRIAL quits
+```
+
+To come: t_map_quit end
