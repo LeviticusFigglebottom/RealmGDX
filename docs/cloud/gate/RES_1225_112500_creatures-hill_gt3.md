@@ -1,7 +1,7 @@
-# Result 1225_112500_creatures-hill_gt3 (final, 11:36 UTC, by GT3)
+# Result 1225_112500_creatures-hill_gt3 (final, 11:37 UTC, by GT3)
 - branch: claude/prod-creatures-hill @ 947e173b2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**PB13 is green in both runs (84 of 84 twice). One row is red: test_beast_places, 84 of 85,** `BP12 the fossil hill has its back in the rising ground, and earth lies against it behind ... -- [] ["1: 0.9"] []; 8 of 8`: the second of its three lists has one entry, seed 1 with 0.9. On 5d354ecde the suite was 85 of 85; only beast_fossils.gd is between.
+**PB13 is green in both runs (84 of 84 twice). One row is red: test_beast_places, 84 of 85,** `BP12 the fossil hill has its back in the rising ground, and earth lies against it behind ... -- [] ["1: 0.9"] []; 8 of 8`: its second list ("steps") has plan 1: the best floor over the ground at the back, 11.6 m behind, is a hair under the 0.9 m asked (it prints as 0.9). On 5d354ecde the suite was 85 of 85; only beast_fossils.gd is between.
 
 The seconds of these rows are too small: the runner's clock stood while a long suite was let finish. No verdict hangs on them.
 
