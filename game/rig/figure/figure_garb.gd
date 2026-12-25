@@ -305,7 +305,7 @@ static func _dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 		if ov != "" and not bool(out.mats.has(&"over")):
 			out.mats[&"over"] = out.mats.get(&"trim", out.mats.get(&"tunic", 0))
 	elif trade and own_over in ["apron", "leather_apron"] and not (tint.has("over") and str(row.get("over", "")) == own_over):
-		_colour(sp, &"over", "apron" if own_over == "leather_apron" else "linen")
+		_colour(sp, &"over", "apron" if own_over == "leather_apron" else str(row.get("apron", "linen")))
 	out.erase("no_buckle")
 	if row.has("soot"):                            # who works in smoke has it in his face, and his apron is no clean linen
 		out.soot = true

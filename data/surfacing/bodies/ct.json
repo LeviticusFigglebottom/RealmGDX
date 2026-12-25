@@ -20,7 +20,12 @@
    "spot": [1.0, 7],
    "seen": 260,
    "people": [{"hook": "person:day", "look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "holds": "staff", "does": "idle_look", "hours": [5.5, 20.5]}, {"hook": "person:night", "look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [20.5, 5.5]}],
-   "beasts": [{"hook": "beast:dog", "species": "dog", "clip": "stand"}, {"hook": "beast:sheep", "species": "sheep", "clip": "stand"}, {"hook": "beast:sheep2", "species": "sheep", "clip": "stand"}, {"hook": "beast:sheep3", "species": "sheep", "clip": "stand"}],
+   "beasts": [{"hook": "beast:dog", "species": "dog", "clip": "lie", "out": {"hours": [5.5, 20.5], "by": "person:day"}},
+    {"hook": "beast:sheep", "species": "sheep", "clip": "lie", "out": {"hours": [6.0, 20.0], "graze": [2.0, 13.0], "shut": "fold", "gate": "act:fold"}},
+    {"hook": "beast:sheep2", "species": "sheep", "clip": "lie", "out": {"hours": [6.0, 20.0], "graze": [2.0, 13.0], "shut": "fold", "gate": "act:fold"}},
+    {"hook": "beast:sheep3", "species": "sheep", "clip": "lie", "out": {"hours": [6.0, 20.0], "graze": [2.0, 13.0], "shut": "fold", "gate": "act:fold"}},
+    {"hook": "beast:sheep4", "species": "sheep", "clip": "lie", "out": {"hours": [6.0, 20.0], "graze": [2.0, 13.0], "shut": "fold", "gate": "act:fold"}},
+    {"hook": "beast:sheep5", "species": "sheep", "clip": "lie", "out": {"hours": [6.0, 20.0], "graze": [2.0, 13.0], "shut": "fold", "gate": "act:fold"}}],
    "by_card": ["talk", "news"]
   },
   "hermit_cottage": {

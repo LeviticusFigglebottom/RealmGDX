@@ -157,13 +157,20 @@ func beast(species: String, at: Vector3, yaw: float, clip := "stand", coat := 0,
 		return {}
 	if not _beasts.has(species):
 		var crowd := CreatureCrowd.make("Beasts_" + species, species, [], 8, true)
-		add_child(crowd)
+		_out_in_the_world(crowd)
 		_beasts[species] = {"crowd": crowd, "list": []}
 	var play := CreatureCrowd.Play.new()
 	play.phase = fposmod(at.x * 0.37 + at.z * 0.21, 1.0)
 	var b := {"pos": at, "yaw": yaw, "clip": clip, "coat": coat, "scale": scale_k, "play": play, "at": at, "speed": 0.0, "shown": true}
 	(_beasts[species]["list"] as Array).append(b)
 	return b
+
+
+## The beasts' places are the world's own, so their crowd may not be moved with whoever holds them: until 25 December every beast of a
+## place was drawn as far again from the place as that lies from the world's middle, and nobody saw one.
+func _out_in_the_world(crowd: Node3D) -> void:
+	crowd.top_level = true
+	add_child(crowd)
 
 
 ## One voxel prop (or several merged into one draw: [[model, offset, yaw], ...]) with its shadow; `solid`: a walker goes
