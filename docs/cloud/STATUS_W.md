@@ -1,5 +1,19 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+**2026-12-25 09:22 UTC, orders 2 and 3 are built; their lists run. Neither is READY before this page says so.**
+| Order | Branch | Sha | Base | State |
+| --- | --- | --- | --- | --- |
+| 1 luxury run | nothing to take | | batch 9 | green, see below |
+| 3 one measure of time | `claude/cloud-w-one-time` | 1ddd90ed0 | batch 9 7952693af | green so far: every script, travel, one time, country run, arrival truth, duties, WE's roads, feared roads, stray far, country war, walked siege, quest where, pleas, money loop, road ways, grain carts. Still running: `data_tools_ci`, place trade, share |
+| 2 the three places as markets | `claude/cloud-w-rounds` | 7aad9679d0 | CT's READY 44a468f58 | one clean commit, with order 3 in it; its list is asked of the runners |
+
+- **3: the road post measures the ground.** In the open country a trip is as long as its roads are (0.5 to 1.5 km here) and takes the hours that ground takes at a trot with rests, by the day's own clock: 2 to 7 hours, where it said 1. Riding a village's road by keys took 2.3 hours, the post says 3: riding oneself is worth it. FC's 3,840 m come to 12 by the post, ten in the saddle. **The clock is untouched;** WE is told and asked whether they want it slower on the road.
+- **2: ten trading days by keys, three countries, his purse each evening:** `docs/cloud/w/TRADING_DAYS.md` on the branch. Clear a day after bed, supper and feed: **+41, +21, +2** (before: +21, +3, -20). A trader who knows every price gets +40, +31, +2, so it is no way to get rich; a good errand brings 75. **Seed 3 is thin:** its iron town lies nine hours from the grain town. A place now sends for what its neighbours live by and takes it by the cartload, and says so when asked. A rich inn had no bed under 35 to 45; it keeps a loft at about ten.
+- **A63, goods in bulk: `docs/cloud/w/A63_BULK.md`, one page. LEAD, my advice is not to build it now:** it would cost a trader 5 copper a day, and a cart or porter would have nothing to do, because his greatest load is 14 pieces.
+- **Red on plain batch 9 7952693af with the same words, so not mine:** `test_carters` CA1 (run here on both), `test_free_cities` FC02 and FC08 (GT5 ran both; CT or MQ).
+- **My mistake, mended:** a commit on `cloud-w-markets` took 540 generated `.uid` files in; the next one takes them out. That branch is not for joining; `cloud-w-rounds` never had them.
+- **Not seen on a card:** all of this is headless.
+
 **2026-12-25 07:39 UTC, order 1, the luxury run: green on batch 9, nothing to take.** `test_w_fix_luxury_live` on `cloud-z-batch9` 5e54a807d: every row passes (seven trips, three days, nets -103, -293, -401; what the stone calls worth carrying brought +140).
 - **What stopped the merchant on batch 8:** that batch did not have my 12afa509c. The test plays Belorgard's trade with Halungard, a village of the old valley; with the open country on by itself for a new journey there is no such place, so the stone offered no road there, and he stayed at home with nothing bought. It keeps to the old valley now, and says so in its head. No fault of the game's own trade.
 - **The trade a new journey does have** is `test_w_country_run_live`: nine of nine on the same sha.
