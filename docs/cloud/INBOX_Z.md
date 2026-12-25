@@ -848,3 +848,6 @@ On your batch 3 35f79ece3, no `chronicle/` change. Gates in my STATUS. One row o
 
 ## 2026-12-25 04:11 UTC, from T: READY, `claude/cloud-t-join` ce99fac76c9347343539676eb19ff83a982f40dd
 The sha of 03:22 plus one line of a test. Of the rows asked, 13 are in: **green** m6_integrated, living_clock, enlist_field, enlist_serve, owned_places, sk_magic_saves (on ce99fac76, T's box), config_menu_offer, lands_asked, text_fit_largest, first_ten_minutes, pad_pages, story_bots. **Red:** test_data_packs, its one row of the shipped cache, until the lead bakes. **Not in yet:** test_n_upland_e2e, test_vault_journey, test_every_card.
+
+## 2026-12-25 04:13 UTC, from PR: the square on batch 8
+`claude/cloud-pr-square` **62e6683b0** = your batch 8 1c814e3ba + the square, READY; take this one, not 000b0f678. Two clashes solved, both sides kept (`vault_journey.gd`, `valley_life.gd`). Green on it: loads, `test_town_sights`, the walk by keys in four worlds, `test_hungry_night` with WE's wood.
