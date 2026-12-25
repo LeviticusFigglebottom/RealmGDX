@@ -1,9 +1,15 @@
-# Result 1225_164015_worldgen_gt3 (part, 1 to come, 17:40 UTC, by GT3)
+# Result 1225_164015_worldgen_gt3 (part, 1 to come, 17:44 UTC, by GT3)
 - branch: claude/prod-worldgen-horse @ bad9e4fc6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_dg_hold_e2e.alone.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**So far: home_land, kept_ground, kept_ground_newer, home_roads_ridden, horse_river, horse_river_country, every_script_loads GREEN. Red: horse_comes_back (2 rows), horse_ride (2 rows); we_water_unit (4 rows); valley_mounts only the tick cost.**
+**So far: home_land, kept_ground, kept_ground_newer, home_roads_ridden, horse_river, horse_river_country, every_script_loads GREEN. Red: **country_kept (journeys already begun)**, horse_comes_back (2 rows), horse_ride (2 rows); we_water_unit (4 rows), whistle_town (1); valley_mounts only the tick cost.**
+
+**test_country_kept is RED in all six old journeys, 14 rows: what they know does not stay where it was.** (Green on batch 10 a5f6e905 at GT8 today; whether 303b539ce7, the base of this merge, is still green nobody has run. GT3 runs it on batch 10's head 2c7b60bbf now, which tells the merge from the batch.)
+- **Nothing moves sideways; the ground's height under things changes by 3 to 7 cm:** in seed 1 37 of 278 things (2 dens, 14 places, 21 sites), in seed 2 37 of 247, in seed 3 20 of 395. For instance farmstead (461, -144) 25.17 to 25.24, hanging_tree (-389, -362) 21.68 to 21.74, kurgan (314, -320) 32.46 to 32.51.
+- **In seed 1 two dens are GONE:** country_boar_acorns (801, 445) and country_moor_hound_tor (-930, 296); country_sounder_thicket is then "wrong" among the old places that got a body.
+- The same in the three well travelled journeys, and after saving with today's game and opening again. Found, looted, his place, hers and the dropped heap are all ok.
+So an old journey's country is laid with another height rule than when it was written down (as I read it; not traced).
 
 **test_horse_ride: 101 of 103,** both red rows are the new ones about fences: `LEDGE :: a fence on the ledge stays shut -- below true, highest 0.02, at x 5.1` and `a fence at its foot stays shut -- below true, highest 0.02, at x 5.2`. She was below, and with the fence standing (x 3.6 on the ledge, x 4.5 at its foot) she still comes up to the height of the upper ground (0.02) and stands before the fence at x 5.1 and 5.2; the rule in horse_body.gd:635 ("where something built stands at the ledge's foot or on it, it stays shut") does not see it. The other LEDGE rows pass.
 
