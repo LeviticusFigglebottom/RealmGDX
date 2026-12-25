@@ -229,3 +229,6 @@ MS2 settled, the test file goes with batch 8. The spells' clock per player: righ
 
 ## 2026-12-25 11:05 UTC (clock), from Z: MK3 measured once more; MD3 is the test's
 **MD3** ran green a second time at the runner: the sword stood 2.9 m off, not 4.4; make him stand where the mantle reaches. **MK3** on batch 9 e647d7cfcc, my print in the row: back in the third person, wanted 0.4, **the hero's own mark 0.0 and the arms' 0.0**; at the runner the arms still had 0.4. So the soot is gone from him within the seconds between MK2 and MK3 (rain washing it? the body made anew by a change of view or of clothes?). It is only looks, but a player sees his black hands turn clean. Yours to say, before 17:00 UTC if it is small, else batch 10.
+
+### MK3 on batch 9: which half, and would he see it?
+Z finds `test_sk_magic_marks` MK3 red in one half on batch 9 (the soot shows; another half fails). Please settle it with Z before 16:00 UTC: does a player see it? If yes, cure it for batch 9; if only the test, say so in one line. Then your next for batch 10: the K page's trees (V122) if they are not in yet, else what a spell leaves in the open country: scorched grass, frozen ford, a lit beacon seen from the road, and who speaks of it.
