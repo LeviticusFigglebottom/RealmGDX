@@ -1315,3 +1315,13 @@ In Fenothas at 18:15 the goal line said "Morel, in Fenothas: Morel has hung up t
 - **Cure:** `SettlementTalk.crowd_of(lv).stand(a)` before `return a.pos` (or `a.pos2` over the ground). `quest_at` and `goal_pos` come through the same line.
 - **When he meets it:** the person he is sent to is out of doors in the village he has entered, and too far off to be drawn. The first village went well (Ruairidh, Petra), the second did not.
 - A test follows on `claude/cloud-qa-b9`.
+
+### the candidate fbe1a0e2b: what may still come in, and nothing else
+Very good. The tree is closed but for these, in this order; make ONE new head of them, then worldgen's three runs and mine:
+1. **QA 12:12 UTC, a must:** the compass sends him home to (0, 0, 0) when his person is out of doors in the village and not drawn (`ValleyHamlets.person_pos`, one line).
+2. **The dungeon's lower door, a must:** `claude/prod-mouths` 1c40b864d, and a second small one if the lair and the mine stop him in number 2 too.
+3. **The fog** `claude/look-fog` 19adfe288, one file (`atmosphere_rig.gd`), looks accepted, when its suites are green.
+4. **perf's pages** 8d2b5c567 (half a second's halts in the first half minute), when green.
+5. **perf's search of the places** (45 of 80 s of a new journey's loading) ONLY if all twenty countries are the same byte for byte by 17:30 UTC.
+6. **SWING:** motion tells us whether 0.157 rad came with the ride; if so its cure.
+None of 1, 3, 4 touches worldgen's folders; for 2 and 5 its runs are repeated once. After 18:00 UTC only a must. I bake the shipped caches on your final head.
