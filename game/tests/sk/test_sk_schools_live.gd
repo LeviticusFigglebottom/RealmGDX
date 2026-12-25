@@ -11,14 +11,18 @@ extends SceneTree
 ##   part=hamlet  SL6 the one person of a hamlet, by E in the street: herbs, a lesson; the hamlet's talk names them
 ##   part=night   SL7 the back room by day says nothing of it, by night with somebody by neither, alone it does; asks a theft nobody can name; then
 ##                teaches, wanted or not   SL8 the temple: three hours' work, then Sanctity is in his book
-##   SL9  no SCRIPT ERROR
+##   part=drills  the other drills, each begun as the card begins it and done by the keys: SL10 the bow: a shot let go too soon does not count,
+##                three at full draw do   SL11 crouching along beside somebody; upright, or with nobody near, it does not count
+##                SL12 a run   SL13 spells of the kind, out of town, by the cast key; and each time the step's number is his
+##   SL9  the walk came to its end (a SCRIPT ERROR ends a part before it)
 ## Planted: SK_SCHOOL_FAULT as in test_sk_schools.gd; NOSTEP=1 gives the step no number.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_schools_live.gd -- part=yard   (each part some minutes, 3 GB)
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
 const FP := preload("res://tests/sk/test_sk_schools.gd")
-const LEAST := {"look": 2, "yard": 7, "hamlet": 5, "night": 5}
+const J := preload("res://tests/sk/sk_magic_journey.gd")
+const LEAST := {"look": 2, "yard": 7, "hamlet": 5, "night": 5, "drills": 6}
 
 var D: RefCounted
 var v: LivingValley
@@ -303,6 +307,106 @@ func _hamlet(all: Array) -> void:
 	await D.click("lesson:" + s)
 	_gate("SL6c", mine and b.level(slot, s) > l0, "taken on, and taught", [mine, s, l0, b.level(slot, s), StationCraft.flora_count(v.session, slot, "herbs"), _spec().get("facts")])
 	sc.close_card()
+
+
+func _shot(hold: int) -> void:
+	v.player_actor.vitals.stamina = 100.0
+	Input.parse_input_event(LJ.action_event(&"attack", true))
+	for _i in hold:
+		await physics_frame
+	Input.parse_input_event(LJ.action_event(&"attack", false))
+	for _i in 90:
+		await physics_frame
+
+
+## Holds `keys` for `n` physics frames.
+func _hold(keys: Array[StringName], n: int) -> void:
+	for k: StringName in keys:
+		Input.action_press(k)
+	for _i in n:
+		v.player_actor.vitals.stamina = 100.0
+		await physics_frame
+	for k: StringName in keys:
+		Input.action_release(k)
+	await D.frames(4)
+
+
+## The step of `skill` is his, and its number moved from `was`.
+func _has(skill: String, was: float) -> bool:
+	return b.has_step(slot, skill) and absf(b.fx(slot, String(b.steps[skill]["key"])) - was) > 0.0001
+
+
+func _drills(all: Array) -> void:
+	var t := _of(all, "yard")
+	var mine := t.duplicate()
+	var door: Vector3 = tl.business(v, String(t["bid"]))["pos"]
+	await _set_down(door + Vector3(6, 0, 6))
+	await _to(11.0)
+	var fx := func(s: String) -> float: return b.fx(slot, String(b.steps[s]["key"]))
+	# the bow
+	v.action_equip_weapon_in_slot(v.weapon_loadout.get_active_slot(), "recurve_bow")
+	await D.frames(20)
+	var was: float = fx.call("ranged")
+	TownSchools.begin_drill(b, slot, mine, "step", "ranged", "shots")
+	await _shot(6)
+	var soon := _left()
+	for _i in 3:
+		await _shot(150)
+	_gate("SL10", soon == 3 and _has("ranged", was), "three shots at full draw, and the string comes back sooner", [ValleySchools.family_in_hand(v), "after a short draw", soon, "left", _left(), was, fx.call("ranged")])
+	# crouching
+	was = fx.call("roguery")
+	TownSchools.begin_drill(b, slot, mine, "step", "roguery", "creep")
+	var crowd := SettlementTalk.crowd_of(v)
+	var upright := -1
+	for _i in 30:
+		if _left() == 0:
+			break
+		var near := crowd.drawn_agents().filter(func(a: SettlementCrowd.Agent) -> bool: return a.phase != SettlementCrowd.PH_INDOORS)
+		near.sort_custom(func(x: SettlementCrowd.Agent, y: SettlementCrowd.Agent) -> bool: return x.pos.distance_to(v.player_actor.global_position) < y.pos.distance_to(v.player_actor.global_position))
+		if near.is_empty():
+			await _to(fposmod(TownLife.hour_of(v) + 0.5, 24.0))
+			continue
+		var at: Vector3 = near[0].pos
+		await D.run_to(at + Vector3(3, 0, 0), at, 0.0)
+		if upright < 0:
+			await _hold([&"move_forward"] as Array[StringName], 40)
+			upright = _left()
+		await _hold([&"crouch", &"move_forward"] as Array[StringName], 160)
+		await _hold([&"crouch", &"move_back"] as Array[StringName], 160)
+	_gate("SL11", upright == 20 and _has("roguery", was), "twenty metres crouched beside somebody", ["upright", upright, "left", _left(), was, fx.call("roguery")])
+	# a run
+	was = fx.call("athletics")
+	TownSchools.begin_drill(b, slot, mine, "step", "athletics", "run")
+	await _set_down(Vector3(0, 0, 40))
+	var ran := 0
+	var metres := 0.0
+	while _left() > 0 and ran < 40:
+		var from := v.player_actor.global_position
+		await J.look(self, v, from + Vector3(30.0 if ran % 2 == 0 else -30.0, 1.0, 0))
+		await _hold([&"sprint", &"move_forward"] as Array[StringName], 240)
+		metres += from.distance_to(v.player_actor.global_position)
+		ran += 1
+	_gate("SL12", _has("athletics", was), "a run, and his wind comes back sooner", ["turns", ran, "metres", metres, "left", _left(), was, fx.call("athletics")])
+	# spells, out of the town
+	var craft := ValleyMagicLife.craft(v)
+	J.grant(v, 12, 500, [], [])
+	craft.buy_staff(slot, v.valley_gear.gear)
+	await D.frames(20)
+	await _set_down(Vector3(0, 0, 150))
+	var staff: bool = await J.staff(self, v)
+	was = fx.call("elements")
+	var flame: bool = await J.ready(self, v, "Flame")
+	TownSchools.begin_drill(b, slot, mine, "step", "elements", "cast")
+	var cast: Array = []
+	for _i in 6:
+		if _left() == 0:
+			break
+		J.fill(v)
+		await J.look(self, v, v.player_actor.global_position + Vector3(8, 0, 8))
+		var r: Dictionary = await J.cast(self, v, 8000)
+		cast.append([r.get("ok", false), r.get("reason", "")])
+		await create_timer(1.2).timeout
+	_gate("SL13", staff and flame and _has("elements", was), "three spells of the kind, and the next costs less", [staff, flame, cast, "left", _left(), was, fx.call("elements")])
 
 
 ## Walks up to the teacher where the day has them out of doors and presses E.

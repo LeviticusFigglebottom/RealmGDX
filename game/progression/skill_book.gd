@@ -580,7 +580,7 @@ func key_identity(key: String) -> float:
 func fx(slot: int, key: String, scope: String = "self") -> float:
 	if not _slots.has(slot) or not effect_keys.has(key):
 		return key_identity(key)
-	var now := (_slots[slot]["chosen"] as Dictionary).hash() * 31 + (_slots[slot].get("steps", []) as Array).hash()
+	var now := fx_sign(slot)
 	var memo: Array = _fx_kept.get(slot, [])
 	if memo.is_empty() or int(memo[0]) != now:
 		memo = [now, {}]
@@ -590,6 +590,11 @@ func fx(slot: int, key: String, scope: String = "self") -> float:
 	if not kept.has(k):
 		kept[k] = fx_now(slot, key, scope)
 	return kept[k]
+
+
+## What the answers of `fx` hang on: his choices, and the steps he was shown.
+func fx_sign(slot: int) -> int:
+	return (_slots[slot]["chosen"] as Dictionary).hash() * 31 + (_slots[slot].get("steps", []) as Array).hash()
 
 
 var _fx_kept := {}                         # slot -> [hash of its choices and steps, {"key|scope": value}]
