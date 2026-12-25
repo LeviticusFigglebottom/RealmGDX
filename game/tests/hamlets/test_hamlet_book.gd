@@ -184,9 +184,9 @@ func _after_all(run: Dictionary, b: HamletBook, wrong: Array) -> void:
 	for role: String in run["people"]:
 		var key := String(run["people"][role]["key"])
 		var gone: bool = role in (HamletBook.end_of(run).get("gone", []) as Array)
-		if gone != (hours.has(key) and (hours[key] as Array).is_empty()):
+		if gone != (hours.has(key) and HamletBook.away(hours[key])):
 			wrong.append("%s: %s gone %s" % [at, role, gone])
-		if role == String(HamletBook.after(run, int(run["end_day"]) + 7)["role"]) and (not hours.has(key) or (hours[key] as Array).is_empty()):
+		if role == String(HamletBook.after(run, int(run["end_day"]) + 7)["role"]) and (not hours.has(key) or HamletBook.away(hours[key])):
 			wrong.append("%s: %s has a word and is not to be met" % [at, role])
 
 

@@ -8,7 +8,7 @@ extends RefCounted
 ##   close(run, end, day)    an end by his word, or "left" when he let it be (`due_left`)
 ##   after(run, day)         from a week after an end: who has a word for him
 ##   look / other_look, folk, road   what the village, its neighbour and the travellers are like after it
-##   bidden(slot, rec, day)  the hours in which the people of a matter are to be met, and who has gone away for good (CityDay)
+##   bidden(slot, rec, day)  the hours in which the people of a matter are to be met, and who has gone away for good (SettlementCrowd.call_out)
 ##
 ## No node, no clock, no draw but RealmRng. A GameSession subsystem ("hamlets", PLYR, per slot). MULTIPLAYER_READY by slot.
 
@@ -212,7 +212,7 @@ func begin(slot: int, ctx: Dictionary) -> Dictionary:
 		if r.is_empty():
 			return {}
 		used.append(String(r["id"]))
-		run["people"][role] = {"key": String(r["id"]), "name": String(r["name"]), "far": 1 if far else 0, "hours": hours_of(r, from["rec"])}
+		run["people"][role] = {"key": String(r["id"]), "name": String(r["name"]), "home": String(r["home"]), "far": 1 if far else 0, "hours": hours_of(r, from["rec"])}
 	var by := next_door(rec, String(((run["people"].values()[0] as Dictionary)["hours"] as Array)[0][3]))
 	var talk: Array = []
 	for _n in 2:                       # two neighbours who have it over with each other, in sight of the workhouse
@@ -417,7 +417,8 @@ static func price_bp(run: Dictionary, day: int) -> int:
 	return int(end_of(run).get("price_bp", 0)) if not open(run) and day - int(run["end_day"]) <= int(rule("after_days") + rule("after_for")) else 0
 
 
-## The hours of a day for those a matter concerns: {resident id: [[from, to, kind, place id], ...]}, [] for one who has gone away.
+## The hours of a day for those a matter concerns: {resident id: [[from, to, kind, place id], ...]}, at home day and night (`away`)
+## for one who has gone away.
 func bidden(slot: int, day: int) -> Dictionary:
 	var out := {}
 	for run: Dictionary in runs(slot).values():
@@ -429,10 +430,15 @@ func bidden(slot: int, day: int) -> Dictionary:
 		for role: String in (run["people"] as Dictionary):
 			var p: Dictionary = run["people"][role]
 			if role in gone:
-				out[String(p["key"])] = []
-			elif (open(run) or role == has_word) and (out.get(String(p["key"]), [1]) as Array) != []:
+				out[String(p["key"])] = [[0, 24, "home", String(p["home"])]]
+			elif (open(run) or role == has_word) and not (out.has(String(p["key"])) and away(out[String(p["key"])])):
 				out[String(p["key"])] = p["hours"]
 	return out
+
+
+## Hours that say: gone away.
+static func away(hours: Array) -> bool:
+	return hours.size() == 1 and int(hours[0][0]) == 0 and int(hours[0][1]) == 24
 
 
 # ------------------------------------------------------------------ the data's faults

@@ -379,6 +379,7 @@ $godotSuites = @(
     # Bow draw pose and NPC / inn-patron kits (WS10).
     @{ Name = "test_bow_draw_pose"; Script = "res://rig/tests/test_bow_draw_pose.gd" },
     @{ Name = "test_shot_as_drawn"; Script = "res://scenes/valley/tests/test_shot_as_drawn.gd" },
+    @{ Name = "test_bow_on_his_back"; Script = "res://scenes/valley/tests/test_bow_on_his_back.gd" },
     @{ Name = "test_cloak_falls"; Script = "res://rig/tests/test_cloak_falls.gd" },
     @{ Name = "test_throw_clear"; Script = "res://rig/tests/test_throw_clear.gd" },
     @{ Name = "test_npc_kits"; Script = "res://rig/tests/test_npc_kits.gd" },
@@ -1346,6 +1347,12 @@ $godotSuites = @(
     @{ Name = "test_n_away_markets"; Script = "res://scenes/valley/n/tests/test_n_away_markets.gd" }
     # lane N: a city's people by the hours of their houses, its market day, night and hard days, on the wide country's city (~1 min).
     @{ Name = "test_n_city_day"; Script = "res://scenes/valley/n/tests/test_n_city_day.gd" }
+    # lane N: no stall of the country is laid out and lit without its keeper behind it: five seeds, every place and hour (~2 min).
+    @{ Name = "test_n_stalls"; Script = "res://scenes/valley/n/tests/test_n_stalls.gd" }
+    # lane N: the near country's villages by the hour: fields, well, tavern, feast, sorrow, and where somebody is (~1 min).
+    @{ Name = "test_n_village_day"; Script = "res://scenes/valley/n/tests/test_n_village_day.gd" }
+    # lane N: a village by keys from New Journey: the stall kept and shut, the fields, the mark by the hour, F5 and F9 (~4 min).
+    @{ Name = "test_n_villages_e2e"; Script = "res://scenes/valley/n/tests/test_n_villages_e2e.gd" }
     # lane N: a day in the far city by keys: baker, market guest, guild, court, changer, theatre, crier, fire, dearth, save (long, 5 GB).
     @{ Name = "test_n_city_e2e"; Script = "res://scenes/valley/n/tests/test_n_city_e2e.gd" }
     # lane N: a share in a cart: the rules, the Chronicle's caravan read right, the save, 120 days bounded on three worlds (~1 min).
@@ -1413,6 +1420,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_save_long_war"; Script = "res://tests/saves/test_save_long_war.gd" },
         @{ Name = "test_pages_after_load"; Script = "res://tests/saves/test_pages_after_load.gd" },
         @{ Name = "test_home_land"; Script = "res://tests/saves/test_home_land.gd" },
+        @{ Name = "test_country_rim"; Script = "res://tests/saves/test_country_rim.gd" },
         @{ Name = "test_region_switch"; Script = "res://tests/saves/test_region_switch.gd" },
         @{ Name = "test_region_switch_released"; Script = "res://tests/saves/test_region_switch_released.gd" },
         @{ Name = "test_valley_save_behind_play"; Script = "res://scenes/valley/tests/test_valley_save_behind_play.gd" },

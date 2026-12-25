@@ -2286,8 +2286,10 @@ func back_is_taken() -> bool:
 ## Play review 7 (lane N fights): a card, the talk panel, a road encounter's or a wild site's card, or the start
 ## choice is open. While it is, nobody strikes the player: hostile brains hold (no new blow, no noticing him) and a
 ## blow already in the air passes through (ValleyCombatEncounters row "held"; a lair's beasts take him as untouchable).
+## So too under the loading card (a load, an arrival), until his ground is live: a caster began his spell at him meanwhile.
 func card_hold() -> bool:
-	return (hud_orchestrator != null and (hud_orchestrator.is_interaction_card_open() or hud_orchestrator.is_dialogue_open())) \
+	return (world != null and is_instance_valid(world) and player_actor != null and world.is_held(player_actor)) \
+		or (hud_orchestrator != null and (hud_orchestrator.is_interaction_card_open() or hud_orchestrator.is_dialogue_open())) \
 		or is_road_encounter_open() or is_wilderness_site_open() or ValleyOrientation.is_asking(self) or ValleyAnvil.is_on(self)
 
 
@@ -4034,11 +4036,11 @@ func _quick_key_over_a_page(event: InputEvent) -> bool:
 
 var _over_page: OverPageLine = null
 
-func say_over_page(text: String) -> void:
+func say_over_page(text: String, seconds: float = OverPageLine.SECONDS) -> void:
 	if _over_page == null or not is_instance_valid(_over_page):
 		_over_page = OverPageLine.new()
 		add_child(_over_page)
-	_over_page.say(text, hud_orchestrator.text_scale if hud_orchestrator != null else 1.0)
+	_over_page.say(text, hud_orchestrator.text_scale if hud_orchestrator != null else 1.0, seconds)
 
 
 static func _action_pressed(event: InputEvent, action_id: StringName, exact_match := false) -> bool:
@@ -5467,7 +5469,7 @@ func _tick_live_combat(dt: float) -> void:
 	var ranged := active_arch == "recurve_bow" or active_arch == "spell_staff"
 	var drawing := false
 	# A crossbow is wound between shots (weapons.json `reload`): the trigger does nothing until it is, and says so once.
-	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" else 0.0
+	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" and GearHolds.model(_equipped_world_weapon) == "crossbow" else 0.0
 	if player_actor.anim != null:
 		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if _reload_t > 0.0 and _reload_s > 0.0 else 0.0
 	if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():

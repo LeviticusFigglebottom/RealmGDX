@@ -2,12 +2,12 @@ class_name ValleyHamlets
 extends RefCounted
 ## Cloud MQ, the hamlets of the near country (docs/cloud/mq/HAMLETS.md): the ValleyLife provider "hamlets". Whoever rides into one of them
 ## finds something that is not as it should be: it stands before the workhouse, and two people speak of it. The rest is a row in the
-## talk of the residents it concerns (SettlementTalk.decorate / answer), one thing lying by a place in the country, and a third person in
+## talk of the residents it concerns (SettlementTalk: `decorate`, `answer`), one thing lying by a place in the country, and a third person in
 ## the neighbour hamlet. What he says there ends it, or he lets it be and it ends without him; the village, its neighbour, their
 ## prices and the travellers' talk are what that end made of them.
 ##
 ## State and rules are HamletBook's (saved, per slot). For lv.local_slot; MULTIPLAYER_READY by slot. The people are the crowd's own;
-## when they are to be met is CityDay's (`bidden`). Props are StandIns, drawn only with a display.
+## when they are to be met is told to it (SettlementCrowd.call_out). Props are StandIns, drawn only with a display.
 
 const NAME := "hamlets"
 const ID := "hamlets:"
@@ -110,6 +110,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if _in != was and _in != "":
 		enter(lv, _in)
 	sync(lv)
+	_call(lv)
 	_overheard(lv, body)
 	_sync_bodies(lv, at)
 
@@ -577,18 +578,19 @@ func _on_card_choice(id: String) -> void:
 
 # ------------------------------------------------------------------ what others ask of it
 
-## Lane N's day of a town (CityDay): the hours in which the people of a matter are to be met there, and who has gone for good.
-static func bidden(lv: Node, tw: SettlementCrowd.Town) -> Dictionary:
-	var b := book(lv)
-	var out := {}
-	if b == null or _session(lv).chronicle == null:
-		return out
-	var all := b.bidden(_slot(lv), today(lv))
-	var pre := String(tw.rec["id"]) + "_p"
-	for k: String in all:
-		if k.begins_with(pre):
-			out[k] = all[k]
-	return out
+## The people of the matters are called to their hours in each hamlet (lane N, SettlementCrowd.call_out), whoever has gone for good
+## to a house nobody sees them leave. Called again whenever it is another list: another day, an end, a load.
+func _call(lv: Node) -> void:
+	var sc := SettlementTalk.crowd_of(lv)
+	var all := book(lv).bidden(_slot(lv), today(lv))
+	for t: SettlementCrowd.Town in sc.towns:
+		var pre := String(t.rec["id"]) + "_p"
+		var here := {}
+		for k: String in all:
+			if k.begins_with(pre):
+				here[k] = all[k]
+		if t.called != here:
+			sc.call_out(int(t.rec.get("settlement_id", 0)), here)
 
 
 ## A traveller on the road tells what came of one of them: one he has not heard from `teller`, twice at most. "" when there is none.

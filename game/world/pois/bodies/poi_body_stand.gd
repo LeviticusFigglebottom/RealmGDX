@@ -249,7 +249,8 @@ func _ground_moved(r: Dictionary) -> bool:
 	for i in now.size():
 		if i >= then.size() or absf(now[i] - then[i]) > 0.001:
 			return true
-	return false
+	# Its colours too: from afar the woods' floor is not known yet, only that there is ground.
+	return visuals and _tints(r) != (r.get("tint", PackedColorArray()) as PackedColorArray)
 
 
 ## Is the ground itself there under all of a body and its bank, not only its plan?
@@ -271,10 +272,11 @@ func _start(id: String, spec: Dictionary) -> void:
 	r["floor"] = _floor(r)
 	var sig := _sig(spec)
 	spec["relief"] = PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
-	r["relief"] = spec["relief"]
-	r["settled"] = _all_live(r)
 	if visuals:
 		spec["tint"] = _tints(r)
+	r["relief"] = spec["relief"]
+	r["tint"] = spec.get("tint", PackedColorArray())
+	r["settled"] = _all_live(r)
 	var out: Array = [{}]
 	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
 
