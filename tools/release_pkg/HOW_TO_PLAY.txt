@@ -203,6 +203,19 @@ whole game can also be played with a gamepad (section 5).
     skill with each weapon grows as you use it. Character (K), Companions
     (P), Council (O) and Standing (U) show your journey as it stands.
 
+  DIGGING, BUILDING AND A PLACE OF YOUR OWN
+    - The foreman at the old quarry sells a spade and a pick. With one in
+      your hands, attack digs and block puts earth back. Iron and silver lie
+      in the rock for whoever follows the stained stone; the foreman can
+      tell you where to begin. Town ground and other folk's fields are not
+      yours to dig, and somebody may be watching.
+    - The smith sells a mallet and a saw. With them you can raise a house
+      piece by piece: walls, a door, a roof, a hearth, a bed. Each piece
+      shows itself where it would stand before you pay for it in goods.
+    - Three houses and a hearth make a place, and it is yours to name (E at
+      the hearth). Keep it fed, safe and near a road, and people will come
+      to live there. So may the tax, and robbers.
+
   OTHER PLACES: THE WAYPOST (F7)
     Press F7 to open the waypost and take the road to another place. Open it
     again anywhere to come back to the valley.
@@ -264,6 +277,11 @@ whole game can also be played with a gamepad (section 5).
     N                   Wait and let time pass
     H                   Whistle for your horse (in the valley); E at
                         her side to mount or get down
+    [                   Take out your spade or pick; again: the other, then
+                        away. With one in hand, attack digs and block puts
+                        earth back
+    ]                   Build, with a mallet and a saw in your pack; again:
+                        put them away
     F2 F3 F4 F6         Shout to your war band, once you lead one:
                         follow, hold, charge, fall back
 
@@ -333,6 +351,10 @@ whole game can also be played with a gamepad (section 5).
     LB + D-pad left     Yield (keep holding)
     LB + LT             Lock on to the next foe to the left
     LB + RT             Lock on to the next foe to the right
+    LB + Left stick press
+                        Take out your spade or pick
+    LB + Right stick press
+                        Build
     LB + Menu           Load your quick save
 
     HOLD RB

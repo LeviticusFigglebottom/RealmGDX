@@ -74,6 +74,17 @@ bindings a hand, one a weapon. A blade answers only the hand that holds its seal
 (half a Touch's bite) with each blow, Sanctity is only for the dead. A feared or banned school on a drawn blade is `MagicLaw`'s, once a day.
 A bow, a thrown weapon and a staff take none. What it is worth: `test_sk_magic_binding_balance`.
 
+**The places of magic outside** (`game/magic/place_magic.gd`, `data/magic/places.json`; the other kinds are the old rites', `MAGIC_PLACES.md`):
+
+| Place | What he does | What he wins | Price | What stays |
+| --- | --- | --- | --- | --- |
+| the hanging tree, by night | cuts the hanged man down and beats the two or three who hanged him | the next blow that would fell him leaves him a third of his health; once, then the debt is paid | the fight; beaten or gone from there, it is as it was | the tree stands empty |
+| the sacrificial altar | bleeds into the bowl | each foe who falls to him gives him 14 Will | a sixth of his health is gone and Sanctity is shut, until a two-hour vigil at any shrine | the altar was bled on (`bled`) |
+| the same | breaks it, an hour | the next day a knotted cloth with 30 copper lies there; if his own blood was in this bowl, he is free of it | nobody bleeds here again | broken, for good (`broken`) |
+| the witch's hut | gives her one school or shape he was taught | any other, at no practice and no coin | what he gave is forgotten, and the written spells that need it; an hour; seven days between two trades | her jar |
+
+A body may show what was done: `PoiBody.marked(spec, "cut" | "bled" | "broken")`.
+
 ## Contracts between the parts
 
 - `SpellCraft.of(session)`: PLYR subsystem `spell_craft`. `knows(slot, "schools"|"forms", id)`, `check(slot, kind, id)`,

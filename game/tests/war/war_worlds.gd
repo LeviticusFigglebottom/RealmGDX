@@ -69,6 +69,48 @@ static func town_where(preset: String, way: String, fits: Callable, first := 11)
 	return 0
 
 
+## SETUP (S27): every other living realm makes war on the realm of town `sid`, the hosts of its enemies count `men`, and `ch` runs until
+## one of them lies before the town (at most `days`). The days it took, -1 when none came.
+static func besiege(ch: Object, sid: int, men: int, days := 70) -> int:
+	var owner := int(row_of(ch, sid).get("owner", 0))
+	for r: Dictionary in ch.call(&"get_realms"):
+		if bool(r.get("alive", false)) and int(r.id) != owner and int(r.get("leader", 0)) != 0:
+			ch.call(&"debug_declare_war", int(r.id), owner)
+	for q in days * 4:
+		enemy_hosts(ch, owner, men)
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 360)
+		var row := row_of(ch, sid)
+		if int(row.get("owner", 0)) != owner:
+			return -1
+		if bool(row.get("besieged", false)):
+			return q / 4
+	return -1
+
+
+## SETUP: every host that is not realm `owner`'s counts `men`.
+static func enemy_hosts(ch: Object, owner: int, men: int) -> void:
+	for p: Dictionary in ch.call(&"get_parties"):
+		if String(p.get("kind", "")) == "army" and int(p.get("owner", 0)) != owner:
+			ch.call(&"debug_set_host_troops", int(p.id), men)
+
+
+static func row_of(ch: Object, sid: int) -> Dictionary:
+	for t: Dictionary in ch.call(&"get_settlements"):
+		if int(t.id) == sid:
+			return t
+	return {}
+
+
+## The first seed of `preset` whose largest town, where a newcomer begins, can be besieged so.
+static func home_besieged(preset: String, men: int, first := 7) -> int:
+	for sd: int in [first] + range(1, 21):
+		var ch := grow(preset, sd, "")
+		if besiege(ch, int(Knobs.first_town(ch).get("id", 0)), men) >= 0:
+			print("  the world: %s, seed %d (his town under siege)" % [preset, sd])
+			return sd
+	return 0
+
+
 # ------------------------------------------------------------------ what a journey may need
 
 ## What the crown of `r` could declare, the most men first.
@@ -105,6 +147,21 @@ static func will_lose(ch: Object, r: Dictionary) -> bool:
 ## He is at peace, and in a league of small realms against a great one they could be called out by.
 static func leagued(ch: Object, r: Dictionary) -> bool:
 	return in_peace(ch, r) and targets(ch, r).any(func(t: Dictionary) -> bool: return not (t.get("league", []) as Array).is_empty() and bool(t.ok) and _peaceful(ch, int(t.realm)))
+
+
+## Leagued, and when the great one attacks the first of his partners the call to arms reaches him. Spends `ch`.
+static func called_to_arms(ch: Object, r: Dictionary) -> bool:
+	if not leagued(ch, r):
+		return false
+	for t: Dictionary in ch.call(&"war_targets", int(r.ruler)):
+		if (t.get("league", []) as Array).is_empty():
+			continue
+		ch.call(&"player_join", 0, int(r.get("seat", 0)), int(r.ruler))
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
+		ch.call(&"debug_declare_war", int(t.realm), int(t.league[0].realm))
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 2)
+		return not (ch.call(&"war_calls", int(r.ruler)) as Array).is_empty()
+	return false
 
 
 ## The war a great crown begins and wins with something to see: neighbours who answer for the enemy, twice their men on his own side, and
@@ -248,3 +305,18 @@ static func field_of_others(first := 2) -> int:
 ## The realm of town `t` is at peace, and so is every realm: no drum can call a company from there.
 static func all_quiet(ch: Object, t: Dictionary) -> bool:
 	return int(t.get("owner", 0)) != 0 and (ch.call(&"get_realms") as Array).all(func(q: Dictionary) -> bool: return not bool(q.get("alive", false)) or int(q.get("wars", 0)) == 0)
+
+
+## Somebody means to have his crown, and somebody would tell him of it: the same plot stands for `days` days, and on each of them there is
+## one who would warn him (a plotter alone, whom nobody knows of, warns no ruler). Spends `ch`.
+static func warned(ch: Object, r: Dictionary, days := 9) -> bool:
+	var plot := 0
+	for d in days:
+		var st: Dictionary = ch.call(&"plot_state", int(r.ruler))
+		if not bool(st.get("is_ruler", false)) or int(st.get("plot", 0)) == 0 or plot != 0 and int(st.plot) != plot:
+			return false
+		plot = int(st.plot)
+		if PlotThread.warner(ch.call(&"plot_people", int(r.ruler)), ch.call(&"plot_targets", int(r.ruler), 4, 0)).is_empty():
+			return false
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1440)
+	return true

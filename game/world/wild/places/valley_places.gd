@@ -72,6 +72,7 @@ var last_outcome: Dictionary = {}
 var toast_log: Array[String] = []
 var plan_count := 0              # times the valley was planned (tests: once per world and day)
 var last_found: Dictionary = {}  # the last discovery: {id, journal, pin} (the surfaces' answers, "" = queued)
+var finds := {}                     # each of them by its id (two may come at one glance)
 
 var _lv: Node = null
 var _plan_key := ""
@@ -454,6 +455,9 @@ func body_state(id: String, lv: Node) -> Dictionary:
 	var marks := {"did": {}}
 	for m: String in ["tended", "laid", "looted", "cleared"]:
 		marks[m] = int(pst.get(m + "_until", -1)) > day
+	for m: String in PlaceMagic.LASTS:                   # done once and for good: the body may show it (PoiBody.marked)
+		if int(pst.get(m, -1)) >= 0:
+			marks[m] = true
 	var keys: Array = pst.keys()
 	keys.sort()                                          # a load brings them in another order
 	for k: String in keys:
@@ -731,6 +735,7 @@ func place_beside(lv: Node, pos: Vector3) -> String:
 
 const ACT := "#act:"
 const AT_THING_M := 1.0
+const OWN_WALLS_M := 30.0          # the far wall of the largest body lies this far from its spot
 const LandOf := preload("res://world/region/land_of.gd")
 
 
@@ -759,9 +764,18 @@ func _choice_row(lv: Node, id: String, choice: String) -> Dictionary:
 	return {}
 
 
+## What the thing at `key` (a place's id, ACT, a choice) does by magic just now (PlaceMagic.at_thing), or {}.
+func _magic_at(lv: Node, key: String) -> Dictionary:
+	var id := key.get_slice(ACT, 0)
+	return PlaceMagic.at_thing(lv, id, String(plan_row(id).get("poi", "")), key.get_slice(ACT, 1))
+
+
 func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	if id.contains(ACT):
+		var own := _magic_at(lv, id)
+		if not own.is_empty():
+			return "[@interact] " + String(own["text"])
 		return "[@interact] " + String(_choice_row(lv, id.get_slice(ACT, 0), id.get_slice(ACT, 1)).get("text", ""))
 	var vt := vantage_by_id(id)
 	if not vt.is_empty():
@@ -779,8 +793,9 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	if id.contains(ACT):                                 # done here and now; the card says how it went
+		var own := _magic_at(lv, id)
 		open_card(lv, "place", id.get_slice(ACT, 0), {})
-		choose(lv, id.get_slice(ACT, 1))
+		choose(lv, String(own["id"]) if not own.is_empty() else id.get_slice(ACT, 1))
 		return true
 	if not vantage_by_id(id).is_empty():
 		look_out(lv, id)
@@ -852,6 +867,11 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 # ------------------------------------------------------------------ found
 
+func _stands_at(me: Vector3, p: Dictionary) -> bool:
+	var at: Vector3 = p["pos"]
+	return absf(at.y - me.y) < 5.0 and Vector2(at.x - me.x, at.z - me.z).length() <= minf(reach_of(String(p["id"])), 10.0)
+
+
 func _discover(lv: Node) -> void:
 	var actor := lv.get(&"player_actor") as Node3D
 	var st := store(lv)
@@ -862,7 +882,9 @@ func _discover(lv: Node) -> void:
 	var we := WeWeatherLife.on(lv)
 	var air := we.eyes() if we != null else 1.0          # cloud WE: fog, rain and the dark shorten the player's sight too
 	for p: Dictionary in plan_list:
-		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], (sight_m_of(String(p["id"])) + keen) * air, maxf(maxf(ScenicStand.tall_m(String(p["poi"])), PoiBody.tall_m(String(p["poi"])) * 0.8 if PoiBody.has_body(String(p["poi"])) else 0.0), ValleyMemory.tall_m(p)))["seen"]):
+		if not found.has(String(p["id"])) and _stands_at(actor.global_position, p):      # where the key already offers it, it is found, whichever way he came
+			discover(lv, String(p["id"]))
+		elif not found.has(String(p["id"])) and bool(sees(lv, p["pos"], (sight_m_of(String(p["id"])) + keen) * air, maxf(maxf(ScenicStand.tall_m(String(p["poi"])), PoiBody.tall_m(String(p["poi"])) * 0.8 if PoiBody.has_body(String(p["poi"])) else 0.0), ValleyMemory.tall_m(p)))["seen"]):
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
 		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], maxf(sight_m_of(String(n["id"])) * air, reach_of(String(n["id"])) + 2.0))["seen"]):   # bit first)
@@ -943,7 +965,8 @@ func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
 			return false
 		var hp: Vector3 = hit["position"]
 		if Vector2(hp.x - to.x, hp.z - to.z).length() <= 2.5 or (is_instance_valid(scenic) and scenic.is_ancestor_of(hit["collider"] as Node)) \
-				or (is_instance_valid(memory.stand) and memory.stand.is_ancestor_of(hit["collider"] as Node)):
+				or (is_instance_valid(memory.stand) and memory.stand.is_ancestor_of(hit["collider"] as Node)) \
+				or (is_instance_valid(bodies) and Vector2(hp.x - to.x, hp.z - to.z).length() <= OWN_WALLS_M and bodies.is_ancestor_of(hit["collider"] as Node)):      # its own walls: who comes from behind sees the place, not what hides it
 			return false
 		if not _is_thin(hit, float(rules.get("thin_m", 0.0))):
 			return true
@@ -997,6 +1020,7 @@ func discover(lv: Node, id: String, quiet := false) -> bool:
 		_toast(lv, WildPlaces.fill(warn, _nwords(id)["vars"]) if warn != "" else WildPlaces.fill(String(w.get("discovered_toast", "{Title}")), vars))
 	var s := _session(lv)
 	last_found = {"id": id, "journal": "no surfaces", "pin": "no surfaces"}
+	finds[id] = last_found
 	if s != null and s.surfaces != null:
 		last_found["journal"] = s.surfaces.submit(slot, &"add_journal", {"kind": &"discovery",
 			"title": WildPlaces.cap(WildPlaces.fill(String(w.get("discovered_journal_title", "{title}")), vars)),
@@ -1229,6 +1253,7 @@ func open_card(lv: Node, type: String, id: String, notice: Dictionary) -> void:
 		_card.dismissed.connect(_on_card_dismissed)
 	_card.bind(lv.get(&"hud_orchestrator"), _slot(lv))
 	_open = {"type": type, "id": id}
+	PlaceMagic.fresh(lv)
 	live_to_today(lv)
 	memory.freshen(lv, self)
 	discover(lv, id)                                    # what you open a card on you have seen
@@ -1315,9 +1340,13 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		var barred := PoiSky.shut(poi, String(c["id"]), sky)
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint if barred == "" else barred, "enabled": barred == ""})
 	if String(e.get("template", "")) == "shrine":          # cloud SK magic: a vigil teaches one school
-		choices = choices.slice(0, choices.size() - 1) + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
+		var washed := PlaceMagic.wash_row(lv)
+		for wr: Dictionary in washed:
+			wr["id"] = ValleyMagicLife.VIGIL + String(wr["id"])
+		choices = choices.slice(0, choices.size() - 1) + washed + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
 	var trade := PlaceTrade.choices(lv, _slot(lv), p)      # cloud W: a load of what is made here, for the market
 	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
+	choices = PlaceMagic.rows(lv, id, poi, choices)        # cloud SK magic: what is done at this place and nowhere else
 	var card := {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	OldRites.on_card(lv, self, id, card)                  # cloud SK magic: the one thing done here and nowhere else
@@ -1398,6 +1427,8 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		res = ValleyMagicLife.keep_vigil(lv, choice_id)
 	elif choice_id.begins_with(OldRites.PRE):
 		res = OldRites.take(lv, self, id, choice_id)
+	elif choice_id.begins_with(PlaceMagic.ACT):
+		res = PlaceMagic.choose(lv, id, String(place_by_id(id).get("poi", "")), choice_id)
 	elif type == "place":
 		res = _place_choice(lv, id, choice_id)
 	elif type == "ground":

@@ -74,7 +74,16 @@ static func snapshot(session: Object) -> Dictionary:
 	for row: Variant in ch.call(&"players"):
 		if row is Dictionary and int((row as Dictionary).get("person", 0)) != 0:
 			players.append(int((row as Dictionary)["person"]))
-	return {"players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,
+	# cloud PR: how many guilds this world keeps, and the man who buys up the town's trade (the villains are cast first)
+	var guilds := int(TownWorld.levels(TownWorld.JK.overrides_of(session))["guilds"])  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
+	var master := 0
+	var roll := VillainRoll.of(session)
+	if roll != null and VillainRoll.trade_rule(realms.filter(func(r: Variant) -> bool: return int((r as Dictionary).get("id", 0)) == realm).reduce(func(_a: Variant, r: Variant) -> Variant: return r, {})):
+		if roll.day < 0:
+			roll.advance(ValleyVillains.snapshot(session))
+		if roll.live_of("monopolist") != "":
+			master = int((roll.villains[roll.live_of("monopolist")] as Dictionary)["person"])
+	return {"guilds": guilds, "trade_master": master, "players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
 		"notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
 
@@ -84,11 +93,11 @@ static func snapshot(session: Object) -> Dictionary:
 static func apply_market(session: Object) -> void:
 	var e := StoryEngine.of(session)
 	var surf: Variant = session.get(&"surfaces") if session != null else null
-	if e == null or e.price_bp == 0 or not (surf is Object) or surf == null:
+	if e == null or (e.price_bp == 0 and e.good_bp.is_empty()) or not (surf is Object) or surf == null:
 		return
 	var m: Dictionary = (surf as Object).get(&"market").price_mult_bp
 	for g: Variant in m.keys():
-		m[g] = clampi(int(m[g]) * (ValleySurfaces.BP + e.price_bp) / ValleySurfaces.BP, ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
+		m[g] = clampi(int(m[g]) * (ValleySurfaces.BP + e.price_bp + int(e.good_bp.get(String(g), 0))) / ValleySurfaces.BP, ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
 
 
 static func _engine(lv: Node) -> StoryEngine:
@@ -670,6 +679,15 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 	match String(ef.get("do", "")):
 		"purse":  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 			return _purse_move(lv, int(ef.get("by", 0)))
+		"standing":                          # the realm that holds the town hears of it (the road's own path to it)
+			return not WildEncounters.new()._standing(s, slot, String(ef.get("deed", "civic_service")), float(ef.get("by", 1.0))).is_empty()
+		"expose":                            # a villain's false names are read out: the watch and the halls are after him
+			var roll := VillainRoll.of(s)
+			for vid: String in roll.active_ids() if roll != null and person != 0 else []:
+				if int((roll.villains[vid] as Dictionary)["person"]) == person:
+					roll.add_evidence(slot, vid)
+					return bool(roll.act(slot, vid, "expose").get("ok", false)) and _deed(lv, int(DK["ACCUSE"]), person)
+			return false
 		"deed":
 			return _deed(lv, int(DK.get(String(ef.get("kind", "")), 0)), person if person != 0 else int(ef.get("target", 0)))
 		"kill":

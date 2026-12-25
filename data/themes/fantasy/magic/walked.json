@@ -240,7 +240,7 @@
   "broke": "You need {price} {coin}.",
   "known": "You know this already.",
   "book_full": "Your book holds {max} spells. Strike one out first.",
-  "cast_rot_today": "Nothing answers. Your hand has done rot's work today.",
+  "cast_rot_today": "Nothing answers. Your hand has done rot's work today.", "cast_bowl": "Nothing answers. The bowl still has your blood.", "bowl": "Not with your blood in that bowl. Keep a vigil at a shrine first.",
   "rot_today": "Your hands still smell of rot. Come back tomorrow.",
   "not_here": "You cannot learn that here.",
   "unknown_school": "You have not learned that school.",

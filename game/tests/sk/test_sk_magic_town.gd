@@ -259,6 +259,11 @@ func _run() -> void:
 	if hired < 1 or road == "":
 		await _end(j)
 		return
+	var hours: Array[float] = [11.0, 12.0, 13.0, 14.0, 15.0]      # whether somebody notices is drawn by the hour: an hour in which one can
+	while _seen_place() == Vector3.INF and not hours.is_empty():
+		v.ai_director.set_hour(hours.pop_front())
+		await _secs(4.0)
+	print("INFO from %.1f h somebody can see him there: %s" % [WildEncounters.hour_of(v), _seen_place()])
 	await _defence(wild, road, law)
 	await _mends()                                 # (before the charge: the watch would come to him in the middle of it)
 	await _alone(law)

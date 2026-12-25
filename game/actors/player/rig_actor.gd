@@ -16,6 +16,8 @@ extends CharacterBody3D
 signal hit_taken(info: Dictionary)
 signal hit_dealt(info: Dictionary)
 signal died
+## Asked before a player goes down: (info) -> bool; true: he does not (it has set his health itself). cloud SK, PlaceMagic.
+var spared := Callable()
 signal downed(info: Dictionary)          # 0 hp without dying; info.preview = DefeatRules.preview() for players
 signal noise(kind: StringName, at: Vector3)
 signal executed(cmd: GameCommand)
@@ -64,6 +66,8 @@ const FRONT_ARC_COS := 0.5    # blocks cover a 120 degree front arc (vitals.guar
 const STATE_VERSION := 1      # snapshot / delta encoder version
 const CHAIN_RESET := 1.2      # simple: idle this long and the family's cut chain starts over
 
+## Cloud X: what earlier falls of the same day add to a blow's overkill when an NPC goes down (ValleyWarBand sets it).
+var fall_wear := 0.0
 var actor_id := 0             # EntityId (Person id for players; promoted/local ids for NPCs)
 var slot := -1                # PlayerSlot that drives this actor (-1 = NPC); set by the host / tests
 var rig: VoxelRig
@@ -145,6 +149,9 @@ var step_smooth := 0.0        # visual offset (m) that eases the body over steps
 var knock := Vector3.ZERO
 var last_hit := {}            # the last hit this actor took
 var hits_log: Array = []      # every hit this actor dealt [{target, zone, dir, heavy, result, damage, ...}]
+var slip_look_m := 0.05       # _slip_out: so far the way must be free, more than the margin, or he would creep into every wall; 0: off (tests)
+var _nowhere := 0              # ticks in which he wanted to go and got nowhere
+const SLIP_AFTER := 10
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
 var wall_steps := 0           # cloud SK act: of those, how many only the climber could make
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
@@ -694,6 +701,8 @@ func _move(dt: float) -> void:
 	var drift := swim_info.get("drift", Vector3.ZERO) as Vector3 if not leaping() else Vector3.ZERO
 	velocity += drift
 	move_and_slide()
+	if was_floor and not is_swimming and not leaping():
+		_slip_out(before, want, dt)
 	if not is_swimming:
 		_fall_guard(before)
 	# Undo the knock we added so it doesn't accumulate into the smoothed velocity.
@@ -889,6 +898,26 @@ func _edge_over(dir: Vector3, water_y: float) -> float:
 ## Up a 1..MAX_STEP voxel ledge without jumping: if we were stopped by a wall while trying to move, try
 ## the same move from 1..MAX_STEP voxels higher; if that is clear, go there and settle onto the step.
 ## The jump in height is hidden by step_smooth (the rig and camera glide up over ~0.15 s).
+## Under something that leans over him (a cactus pad, a crystal, a boulder's flank) floor and overhang both reach into the margin that
+## move_and_slide() keeps: it cannot give both their due, and each of its moves ends where it began, whichever way he turns, for good.
+## If he got nowhere although the way is free to a finer margin, he goes that way (test_plant_bodies PB6, PB7).
+func _slip_out(before: Vector3, want: Vector3, dt: float) -> void:
+	var flat := Vector3(want.x, 0, want.z)
+	var step := flat * dt
+	if slip_look_m <= 0.0 or flat.length() < 0.05 or Vector2(global_position.x - before.x, global_position.z - before.z).length() > step.length() * 0.1:
+		_nowhere = maxi(_nowhere - 1, 0)
+		return
+	_nowhere = mini(_nowhere + 1, SLIP_AFTER)           # (a crowd at a wall asks six times a second each, not sixty)
+	if _nowhere < SLIP_AFTER:
+		return
+	var along := flat.slide(get_floor_normal()).normalized() if is_on_floor() else flat.normalized()
+	# From a little over the floor he may be pressed into, and up a slope as it runs: whatever is met then is in his way.
+	if test_move(global_transform.translated(Vector3.UP * slip_look_m * 0.5), along * maxf(step.length(), slip_look_m), null, 0.001):
+		_nowhere = 0
+		return
+	global_position += along * step.length()
+
+
 func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> void:
 	var flat := Vector3(want.x, 0, want.z)
 	if flat.length() < 0.05 or not is_on_wall():
@@ -2125,10 +2154,12 @@ func _zone_effects(info: Dictionary, dmg: float) -> void:
 ## 0 hp: a player is downed (unless combat.permadeath), an NPC dies only on a lethal killing blow
 ## (defeat.json), otherwise it is knocked out. Emits the Deeds the sim needs for the defeat situation.
 func _fall(info: Dictionary, push: Vector3, flags: int) -> StringName:
+	if spared.is_valid() and is_player() and bool(spared.call(info)):
+		return &"hit"
 	var overkill := maxf(0.0, -vitals.hp)
 	var attacker: RigActor = info.get("attacker")
 	var agent := attacker.actor_id if attacker else 0
-	var vk: StringName = (&"brawl" if info.family == &"" else attacker.victor_kind) if attacker else &"environment"
+	var vk: StringName = (&"brawl" if info.family == &"" else attacker.victor_kind) if attacker else StringName(info.get("victor_kind", &"environment"))
 	var wits := _witnesses([agent])
 	if is_player():
 		if bool(config.get("combat.permadeath", false)):
@@ -2141,7 +2172,7 @@ func _fall(info: Dictionary, push: Vector3, flags: int) -> StringName:
 		var pv := DefeatRules.preview(vk, attacker.traits if attacker else {}, config.get("combat.defeat_outcomes", []), hash([actor_id, d.bubble_seq]), config)
 		downed.emit({deed = d, preview = pv, victor_kind = vk, attacker_id = agent})
 		return &"downed"
-	var how := CombatRules.npc_falls(String(info.get("dtype", "cut")), info.zone, overkill, info.family, info.kind == &"shove")
+	var how := CombatRules.npc_falls(String(info.get("dtype", "cut")), info.zone, overkill + fall_wear, info.family, info.kind == &"shove")
 	if how == &"dead":
 		die(push)
 		var share := _damage_share(agent)

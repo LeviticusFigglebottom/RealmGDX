@@ -512,8 +512,8 @@
         "when": "hot >= 40",
         "op": "interject",
         "symbol": "common.curse",
-        "chance": 0.25,
-        "unless": "pious >= 50"
+        "chance": 0.12,
+        "unless": "pious >= 50 or speaker.age_band == child"
       },
       {
         "id": "pious_oath",
@@ -528,6 +528,7 @@
         "when": "profane >= 40",
         "op": "interject",
         "symbol": "common.oath_profane",
+        "unless": "speaker.age_band == child",
         "chance": 0.3,
         "scale_by": "profane"
       },
@@ -648,6 +649,18 @@
       {
         "when": "listener.infamy >= 0.6",
         "symbol": "address.infamous"
+      },
+      {
+        "when": "listener.known == rule",
+        "symbol": "address.known.rule"
+      },
+      {
+        "when": "listener.known == beggar",
+        "symbol": "address.known.beggar"
+      },
+      {
+        "when": "listener.known",
+        "symbol": "address.known"
       },
       {
         "when": "opinion >= 50",
