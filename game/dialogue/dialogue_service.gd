@@ -706,7 +706,7 @@ func _people_known(npc: int, _c: Dictionary) -> Array:
 	var town: Array = []
 	for id: int in store.persons.keys():
 		var p: Dictionary = store.persons[id]
-		if id == npc or out.has(id) or store.is_player(id) or (int(p.flags) & E.P_ALIVE) == 0:
+		if id == npc or out.has(id) or store.is_player(id) or store.is_visitor(id) or (int(p.flags) & E.P_ALIVE) == 0:
 			continue
 		var best := 0
 		for tv in (p.get("traits", []) as Array):
