@@ -15,6 +15,8 @@
 - Clock: these suites took 1317 and 1631 s with the country on. They are made for half an hour (their own head says so), 1500 s would have cut the first though it ended by itself.
 - _2 is the same, 16 of 20: free_cities as above (bribe, rob). In shattered_provinces serve and avoid find no card, but the last answer does, and there EJ4 and EJ5 are green: so those two rows really are only the consequence of EJ3.
 
+**test_wild_places_journey (4d04747b), 12 of 13: WJ1 counts, and the country's places are in the list now.** `plan_list` holds 43 places, 13 of the valley (`wp:`) and 30 of the country (`wc:`); the row wants at most the valley's own `max_places`. Everything played is green: prompts, cards, acts, saves. The row should count the valley's own places (`wp:` ids) only. A run with REALM_REGION=0 follows and says whether that is all.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_director | d7bfed25 | pass | 38 | 2.6 | 0 |
