@@ -49,7 +49,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if D.did(spec, "toll"):
 		D.box(c, "straw", side * 2.3 - 0.25, 0.375, span + 3.7, side * 2.3 + 0.125, 0.625, span + 4.0)
 		D.box(c, D.BRIGHT, side * 2.3 + 0.2, 0.375, span + 3.7, side * 2.3 + 0.325, 0.5, span + 3.825)
-	D.way(c, spec)
+	if is_nan(D.water(spec)):                                # over the country's bridge the way in is the road itself
+		D.way(c, spec)
 
 
 ## Two rough pillars that lean on each other's trunk; hung with charms, skulls and a bell without a tongue.

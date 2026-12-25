@@ -84,7 +84,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			D.box(c, "cloth", x + 0.125, 4.4, -span - 2.5, x + 1.0, 5.4, -span - 2.375)
 	D.act(c, "toll", side * (lane + 0.7), tz + 3.6, side * PI * 0.5)
 	D.person(c, "keeper", side * (lane + 3.0), tz + 3.7, -side * PI * 0.5, 0.125)
-	D.way(c, spec, 1.5)
+	if is_nan(D.water(spec)):                                # over the country's bridge the way in is the road itself
+		D.way(c, spec, 1.5)
 
 
 static func _tower(c: PoiCanvas, lane: float, z: float, side: float) -> void:
