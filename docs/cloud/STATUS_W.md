@@ -1,6 +1,9 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## HANDOFF 25 December, 10:40 UTC (newest; read this first)
+## Session of 25 December, 13:08 UTC (newest)
+Started anew. Base: `claude/cloud-z-batch10` 7789306f85 (`cloud-w-rounds` is in it). In this order: the owner's niches (`claude/cloud-w-niches`), the road that brings goods to a thin country, whether a day holds enough, QA's rows 2, 4 and 9 of AUDIT_10.
+
+## HANDOFF 25 December, 10:40 UTC
 **The lead's three orders of 07:05 UTC are done.** Nothing of W runs any more.
 | Order | Where it is | State |
 | --- | --- | --- |
