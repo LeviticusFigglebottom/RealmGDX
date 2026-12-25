@@ -530,3 +530,13 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 09:43:41 zz_gt3_probe {'name': 'q10', 'verdict': 'PASS', 'rc': 0, 'sec': 161, 'peak': 4.3, 'se': 0, 'leak': True, 'beside': 1, 'end': '09:43'}
 09:46:49 1225_081425_perf-quick1_gt3 {'name': 'test_valley_save_behind_play', 'verdict': 'red', 'rc': 1, 'sec': 188, 'peak': 7.5, 'se': 0, 'leak': True, 'beside': 1, 'end': '09:46'}
 09:48:02 1225_093002_unlisted-wide_gt3 {'name': 'test_wide_journey', 'verdict': 'PASS', 'rc': 0, 'sec': 635, 'peak': 5.0, 'se': 0, 'leak': True, 'beside': 1, 'end': '09:48'}
+09:49:08 1225_081425_perf-quick1_gt3 {'name': 'test_failed_quick_load_keeps_band', 'verdict': 'PASS', 'rc': 0, 'sec': 139, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '09:49'}
+09:49:47 1225_081425_perf-quick1_gt3 {'name': 'test_ws5b_people_save', 'verdict': 'PASS', 'rc': 0, 'sec': 38, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 1, 'end': '09:49'}
+09:50:47 1225_081425_perf-quick1_gt3 {'name': 'test_playable_world_wiring', 'verdict': 'red', 'rc': 1, 'sec': 165, 'peak': 5.3, 'se': 0, 'leak': True, 'beside': 1, 'end': '09:50'}
+09:53:45 1225_081425_perf-quick1_gt3 {'name': 'test_leaving_asks', 'verdict': 'PASS', 'rc': 0, 'sec': 238, 'peak': 5.5, 'se': 0, 'leak': True, 'beside': 1, 'end': '09:53'}
+09:56:39 1225_081425_perf-quick1_gt3 {'name': 'test_valley_save_behind_play.after_the_lands_tick', 'verdict': 'PASS', 'rc': 0, 'sec': 175, 'peak': 7.6, 'se': 0, 'leak': True, 'beside': 0, 'end': '09:56'}
+09:58:52 zz_gt3_probe {'name': 'wiring', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 53, 'peak': 4.6, 'se': 0, 'leak': False, 'beside': 0, 'end': '09:58'}
+10:00:27 1225_095615_perf-quit2_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 119, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 1, 'end': '10:00'}
+10:01:42 1225_095649_people-walk_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 126, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '10:01'}
+10:01:43 1225_095649_people-walk_gt3 {'name': 'test_body_rules', 'verdict': 'PASS', 'rc': 0, 'sec': 52, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '10:01'}
+10:03:19 1225_095649_people-walk_gt3 {'name': 'test_place_folk', 'verdict': 'PASS', 'rc': 0, 'sec': 97, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '10:03'}

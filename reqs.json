@@ -395,5 +395,13 @@
  "1225_093002_unlisted-wide_gt3": {
   "branch": "claude/cloud-z-batch9",
   "commit": "e6a20152c"
+ },
+ "1225_095615_perf-quit2_gt3": {
+  "branch": "claude/prod-perf-quit",
+  "commit": "d18853865"
+ },
+ "1225_095649_people-walk_gt3": {
+  "branch": "claude/prod-people-walk",
+  "commit": "b81eb5058"
  }
 }

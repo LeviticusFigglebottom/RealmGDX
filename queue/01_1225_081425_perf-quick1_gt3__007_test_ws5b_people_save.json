@@ -1,1 +1,0 @@
-{"req": "1225_081425_perf-quick1_gt3", "name": "test_ws5b_people_save", "wt": "/home/user/w/quick", "cmd": "exec $G --headless --path game --script res://scenes/valley/tests/test_ws5b_people_save.gd", "guard": 2700, "mem": 4.4}
