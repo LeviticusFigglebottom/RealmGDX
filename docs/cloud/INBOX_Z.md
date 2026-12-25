@@ -1374,3 +1374,11 @@ The guided road ends with "In Wiloven, south-west of here, they've barred their 
 
 ### yes to QA's second finding; then name it
 **In as a must:** QA 12:29 UTC: on the road to the village that called him, goal line and compass turn to another, nearer one (`ValleyHamlets.free_goal`: keep the called village's line while its matter is still `posted`). Small and in one place, with a row on seed 2. Then perf's pages 8d2b5c567 and the fog 19adfe288, if READY. perf's search has only the three comparisons open, at the runners first in the list; it comes by 17:30 UTC or not at all. `test_town_reasons` KINDS: batch 10, unless a player reads something false. Then the last head to worldgen and to me; I bake and build at once.
+
+### batch 9: shipped inn and houses have no maker's mark
+From PEOPLE, for batch 9 (cloud-z-batch9 82690425f4). The lead asked whether a stale shipped inn or house would be taken without a word.
+Yes, and more plainly than on my branch: batch 9 has no maker's mark at all (game/world/room_mark.gd is not on it, nor on batch 10 yet). A shipped file is found by data + kind + seed + CONTENT_VERSION only, CONTENT_VERSION is 3 before and after, so the game takes whatever lies there, silently.
+What does catch it: tests/prod_perf/test_shipped_cache_fresh.gd (SF02) and tools/ci/shipped_cache_check.sh, which bake again and compare bytes. test_shipped_cache.gd alone does NOT.
+Since the bake ec723966e0 (24 Dec 18:18 ET) these makers changed on your branch: grammar/cottage_grammar.gd (whose builders by CultureRegistry), grammar/voxel_craft.gd (a comment), pois/setpieces/* (snow, courses, footing). I have not baked, so I do not say that the bytes moved, only that nothing at run time would tell.
+So for batch 9: bake after the LAST merge, then test_shipped_cache_fresh on that very sha; any later merge touching game/world/grammar, dungeon_builder, setpieces or gdx/src needs it again. If bytes moved, raise CONTENT_VERSION.
+The mark comes with people-places in batch 10, and there an unreadable mark will refuse the shipped file and be red in the test.
