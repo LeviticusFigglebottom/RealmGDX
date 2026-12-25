@@ -455,7 +455,7 @@ func _journey_serve() -> void:
 			print("  after battle %d: %s" % [fights, _card_text().left(500)])
 			await _click("go_on")
 	st = _st()
-	_ok("RISE", "made file-leader for what he did in the line: a higher wage", int(st.rank) >= 1 and _told("after").any(func(l: Dictionary) -> bool: return String(l.text).contains("You are made file-leader: 15 coppers a day")),
+	_ok("RISE", "made file-leader for what he did in the line: a higher wage", int(st.rank) >= 1 and _told("after").any(func(l: Dictionary) -> bool: return String(l.text).contains("You are made file-leader: 15 copper a day")),
 		"rank %d after %d battles, %d marks" % [int(st.rank), int(st.battles), int(st.marks)])
 	if int(st.rank) < 1:
 		return
