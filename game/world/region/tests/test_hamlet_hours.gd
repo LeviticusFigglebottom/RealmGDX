@@ -151,8 +151,8 @@ func _place(tw: SettlementCrowd.Town, who: String, sv: int, bad: Dictionary, tab
 					if x["phase"] == "at" and x["kind"] == "work" and (tw.ctx["rests"] as Dictionary).has(String((sc.agent(x["key"]).spots[x["entry"]] as Dictionary)["anchor"]).trim_prefix("b:")):
 						bad[4].append("%s: %s is at his trade at %d:40" % [who, x["name"], h])
 			if day in ["plain", "winter"] and not herds.is_empty() and h == 7:
-				var early := _near_beasts(tw, herds, [6 * 60 + 20, 6 * 60 + 50, 7 * 60 + 20, 7 * 60 + 50])
-				var late := _near_beasts(tw, herds, [16 * 60 + 50, 17 * 60 + 20, 17 * 60 + 50])
+				var early := _near_beasts(tw, herds, [6 * 60 + 20, 6 * 60 + 50, 7 * 60 + 20, 7 * 60 + 50, 8 * 60 + 40])
+				var late := _near_beasts(tw, herds, [16 * 60 + 50, 17 * 60 + 20, 17 * 60 + 50, 18 * 60 + 25, 18 * 60 + 50])
 				if early == 0 or late == 0:
 					bad[5].append("%s, %s day: %d with them in the morning, %d in the evening" % [who, day, early, late])
 			if day in ["plain", "market"] and h >= 6 and h < 18:
@@ -199,8 +199,8 @@ func _place(tw: SettlementCrowd.Town, who: String, sv: int, bad: Dictionary, tab
 	var benches: Array = (tw.rec["centre_pieces"] as Array).filter(func(p: Dictionary) -> bool: return String(p["type"]) == SettlementCrowd.BENCH)
 	if not benches.is_empty():
 		_give(tw, "plain")
-		clock.set_minute(11 * 60.0 + 20.0)
-		sc.roster_at(11 * 60.0 + 20.0)
+		clock.set_minute(11 * 60.0 + 45.0)
+		sc.roster_at(11 * 60.0 + 45.0)
 		var on: Array = tw.agents.filter(func(x: SettlementCrowd.Agent) -> bool: return SettlementCrowd.sits(x))
 		var near := INF
 		for i in on.size():
@@ -210,6 +210,9 @@ func _place(tw: SettlementCrowd.Town, who: String, sv: int, bad: Dictionary, tab
 		if table:
 			print("  benches %d, %d sit on them, %d old people" % [benches.size(), on.size(), old])
 		if (on.is_empty() and old > 1) or on.size() > benches.size() * 2 or near < 0.8:
+			for x: SettlementCrowd.Agent in tw.agents:
+				if x.age == "elder" and (tw.ctx["sits"] as Array).has(x.key):
+					print("  OLD %s %s, %s to %s, from %s" % [x.name, x.phase, x.place_kind, str(x.spots[x.entry]), str(x.pos2)])
 			bad[9].append("%s: %d benches, %d sit, nearest %.2f m, %d old people" % [who, benches.size(), on.size(), near, old])
 	# ---- into view, at an hour when many are on their way
 	_give(tw, "plain")

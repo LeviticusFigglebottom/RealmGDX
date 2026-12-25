@@ -88,7 +88,7 @@ static func can_go(cast: Dictionary, ctx: Dictionary) -> Array:
 		var r: Dictionary = folk[ri]
 		var id := String(r["id"])
 		if String(r.get("work", "")) != "" or String(r.get("age_band", "")) == "child" or r.has("visitor") or r.has("watch") or int(r.get("person", 0)) != 0 \
-				or (ctx["sellers"] as Dictionary).has(id) or (ctx["water"] as Dictionary).has(id) or String(ctx["first"]) == id or String(ctx["lantern"]) == id:
+				or (ctx["sellers"] as Dictionary).has(id) or (ctx["water"] as Dictionary).has(id) or String(ctx["first"]) == id or String(ctx["lantern"]) == id or (ctx["sits"] as Array).has(id):
 			continue
 		var lot := float((ctx["land"] as Dictionary).get(id, 0.5))
 		out.append([-lot, id])
@@ -145,13 +145,16 @@ static func rows(n: Dictionary, recs: Array, casts: Array, i: int, ctx: Dictiona
 		out[k]["row"] = k
 		for r: Dictionary in casts[i]["residents"]:
 			if String(r["id"]) == String(out[k]["of"]):
+				for b: Dictionary in mine["buildings"]:
+					if String(b["id"]) == String(r["home"]):
+						out[k]["door_m"] = (b["door"] as Vector2).distance_to(mine["pos"])
 				out[k]["slow"] = float(ValleyResidents.WALK_SPEED.get(String(r.get("age_band", "adult")), PACE_MPS)) / PACE_MPS
 	return out
 
 
 ## Clock minutes from door to door at the most: the way, the streets at both ends, and the minutes he may set off after the hour.
 static func _minutes(row: Dictionary, mpm: float) -> float:
-	return (float(row["len"]) + float(cfg()["within_m"])) / maxf(mpm * float(row["slow"]), 0.01) + SettlementCrowd.STAGGER_MIN
+	return (float(row["len"]) + float(cfg()["within_m"]) + 1.5 * float(row.get("door_m", 0.0))) / maxf(mpm * float(row["slow"]), 0.01) + SettlementCrowd.STAGGER_MIN
 
 
 static func of_day(all: Array, folk: int, day: int, seed: int, ent: int, mpm: float) -> Dictionary:
@@ -220,8 +223,8 @@ static func at(row: Dictionary, minute: float, mpm: float) -> float:
 	var l := float(row["len"])
 	if String(row["leg"]) == "home" and m < float(row["back"]) * 60.0 or m >= float(row["bed_h"]) * 60.0 and String(row["leg"]) == "out":
 		return -1.0
-	var out := (m - float(row["leave"]) * 60.0 - SET_OFF_MIN) * mpm if String(row["leg"]) != "home" else INF
-	var home := (m - float(row["back"]) * 60.0 - SET_OFF_MIN) * mpm
+	var out := (m - float(row["leave"]) * 60.0 - SET_OFF_MIN) * mpm - float(row.get("door_m", 0.0)) if String(row["leg"]) != "home" else INF
+	var home := (m - float(row["back"]) * 60.0 - SET_OFF_MIN) * mpm - float(cfg()["within_m"]) * 0.3
 	if out <= 0.0 or home >= l + 60.0:
 		return -1.0
 	return minf(out, l) if home <= 0.0 else maxf(0.0, l - home)
