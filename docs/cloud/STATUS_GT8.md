@@ -174,3 +174,4 @@
 - heartbeat 2026-12-25 11:20 UTC: running v7.byhand_borrowed_supper v7.byhand_drowned_choir zm.test_yard_dark_age; 36 parts waiting
 - heartbeat 2026-12-25 11:36 UTC: running v7.byhand_s3_ v8.REPAIRED_COPY_test_mouth_pads; 36 parts waiting
 - heartbeat 2026-12-25 11:53 UTC: running v7.byhand_s10_ v9.test_db_mouths v9.test_mouth_pads; 33 parts waiting
+- heartbeat 2026-12-25 12:09 UTC: running v7.byhand_s10_ v7.byhand_s11_ v7.byhand_s12_; 33 parts waiting
