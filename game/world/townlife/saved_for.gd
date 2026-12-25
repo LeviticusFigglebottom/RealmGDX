@@ -49,10 +49,14 @@ static func of_country(places: Array, kept: Dictionary = {}) -> Dictionary:
 	var out := {}
 	for p: Dictionary in rows:
 		out[p["sid"]] = (kept.get(p["sid"], []) as Array).filter(func(id: Variant) -> bool: return not thing(String(id)).is_empty())
-	# One each first; then the big places a second, by what else they live by; then whoever has one more to give, until there are enough.
+	# One each first; then something to put on or carry where there is only a share to be had; then the big places a second, by what else they
+	# live by; then whoever has one more to give, until there are enough.
 	for p: Dictionary in rows:
 		if (out[p["sid"]] as Array).is_empty():
 			_add(p, rows, out)
+	for p: Dictionary in rows:
+		if (out[p["sid"]] as Array).size() < 2 and (out[p["sid"]] as Array).all(is_share) and _round(p, rows, out) < int(rule("country_most")):
+			_add(p, rows, out, true)
 	for p: Dictionary in rows:
 		if String(p.get("tier", "")) in BIG and (out[p["sid"]] as Array).size() < 2 and _round(p, rows, out) < int(rule("country_most")):
 			_add(p, rows, out)
@@ -71,7 +75,11 @@ static func _round(p: Dictionary, rows: Array, out: Dictionary) -> int:
 	return near(p, rows).reduce(func(n: int, o: Dictionary) -> int: return n + (out[o["sid"]] as Array).size(), 0)
 
 
-static func _add(p: Dictionary, rows: Array, out: Dictionary) -> void:
+static func is_share(id: Variant) -> bool:
+	return (thing(String(id)).get("gives", {}) as Dictionary).has("share")
+
+
+static func _add(p: Dictionary, rows: Array, out: Dictionary, no_share := false) -> void:
 	var here: Array = out[p["sid"]]
 	var round: Array = []
 	for o: Dictionary in (near(p, rows) if planted != "alike" else []):
@@ -81,7 +89,7 @@ static func _add(p: Dictionary, rows: Array, out: Dictionary) -> void:
 	var all := things()
 	for i in all.size():
 		var t: Dictionary = all[i]
-		if here.has(t["id"]) or round.has(t["id"]) or house_in(p.get("kinds", []), t) == "":
+		if here.has(t["id"]) or round.has(t["id"]) or house_in(p.get("kinds", []), t) == "" or no_share and is_share(t["id"]):
 			continue
 		var n := (p.get("niches", []) as Array).find_custom(func(x: Variant) -> bool: return (t["niches"] as Array).has(x))
 		if n < 0:
@@ -121,7 +129,7 @@ static func make(session: ValleySession, id: String, sid_n: int) -> ItemModel:
 	if g.is_empty() or session == null:
 		return null
 	var town := session.recorded_name(sid_n)
-	var ctx := GearMaker.context(session, sid_n & 0x7FFFFFFF, "noble", 40 + absi(hash(id)) % 50)
+	var ctx := GearMaker.context(session, sid_n & 0x7FFFFFFF, String((doc()["rule"] as Dictionary)["made_for"]), 40 + absi(hash(id)) % 50)
 	ctx["place"] = town
 	var it := GearMaker.make(session.m9_world.item_ledger.data, String(g["base"]), ctx, g.get("opts", {}))
 	if it == null:

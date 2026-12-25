@@ -15,6 +15,7 @@
     "clo.coat": {"name": "Wool coat", "wear": "torso:over", "weight_kg": 1.8, "price_cp": 45, "warmth": 3, "look": {"over": "coat", "over_group": "gear_moss"}},
     "clo.coat_charred": {"name": "Charred wool coat", "wear": "torso:over", "weight_kg": 1.7, "price_cp": 8, "warmth": 2, "look": {"over": "coat", "over_group": "gear_dark"}},
     "clo.coat_wolf": {"name": "Wolfskin coat", "wear": "torso:over", "weight_kg": 2.6, "price_cp": 190, "warmth": 6, "look": {"over": "coat", "over_group": "gear_dark"}},
+    "clo.coat_oiled": {"name": "Oiled coat", "wear": "torso:over", "weight_kg": 2.2, "price_cp": 140, "warmth": 4, "look": {"over": "coat", "over_group": "gear_ochre"}},
     "clo.apron": {"name": "Work apron", "wear": "torso:over", "weight_kg": 0.5, "price_cp": 8, "warmth": 0, "look": {"over": "apron", "over_group": "gear_undyed"}},
     "clo.apron_leather": {"name": "Smith's apron", "wear": "torso:over", "weight_kg": 1.4, "price_cp": 30, "warmth": 0, "look": {"over": "leather_apron", "over_group": "gear_leather"}},
     "clo.hose": {"name": "Wool hose", "wear": "legs:mid", "weight_kg": 0.4, "price_cp": 10, "warmth": 1, "look": {"trous": "gear_hose"}},

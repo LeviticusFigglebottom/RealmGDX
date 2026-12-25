@@ -62,6 +62,16 @@ func country(tl: TownLife, lv: Node) -> Dictionary:
 	return _has
 
 
+## The other places that have such a thing, as sids, the nearest to `sid` first. The home valley lies about the middle of the land.
+func _near(tl: TownLife, lv: Node, sid: String) -> Array:
+	var c := country(tl, lv)
+	var at: Variant = tl.town_of(lv, sid).get("centre")
+	var mid: Vector2 = at if at is Vector2 else Vector2.ZERO
+	var out := _rows.filter(func(r: Dictionary) -> bool: return String(r["sid"]) != sid and not (c.get(r["sid"], []) as Array).is_empty())
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector2).distance_squared_to(mid) < (b["pos"] as Vector2).distance_squared_to(mid))
+	return out.map(func(r: Dictionary) -> String: return String(r["sid"]))
+
+
 ## The house thing `id` hangs in at `sid`, {} when it stands no longer.
 static func house_of(tl: TownLife, lv: Node, sid: String, id: String) -> Dictionary:
 	var here := tl.businesses(lv).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == sid)
@@ -75,7 +85,9 @@ static func house_of(tl: TownLife, lv: Node, sid: String, id: String) -> Diction
 ## The ids that hang in the house `biz`.
 func at_house(tl: TownLife, lv: Node, biz: Dictionary) -> Array:
 	var sid := String(biz.get("sid", ""))
-	return (country(tl, lv).get(sid, []) as Array).filter(func(id: String) -> bool: return String(house_of(tl, lv, sid, id).get("bid", "")) == String(biz["bid"]))
+	var given: Array = (_rec(lv)["own"] as Dictionary).keys().filter(func(k: String) -> bool: return k.get_slice("|", 0) == sid).map(func(k: String) -> String: return k.get_slice("|", 1))
+	var hung: Array = country(tl, lv).get(sid, [])
+	return (hung + given.filter(func(id: String) -> bool: return not hung.has(id) and has(lv, sid, id))).filter(func(id: String) -> bool: return String(house_of(tl, lv, sid, id).get("bid", "")) == String(biz["bid"]))
 
 
 ## Everything the words of thing `id` at `sid` may ask for.
@@ -161,8 +173,8 @@ static func why_not(tl: TownLife, lv: Node, sid: String, id: String) -> String:
 	var n := bench_days(lv, sid, id)
 	if n > 0:
 		return SavedFor.word("bench_one" if n == 1 else "bench", {"n": n})
-	if String(t.get("needs", "")) == "horse" and not ValleyMounts.of(lv).owns_horse(slot):
-		return SavedFor.word("no_horse")
+	if String(t.get("needs", "")) == "mount" and not ValleyMounts.of(lv).owns_horse(slot):
+		return SavedFor.word("no_mount")
 	var have := TownLife.money_of(lv.get(&"session"), slot)
 	return "" if have >= int(t["price"]) else SavedFor.word("short", vars(tl, lv, sid, id).merged({"have": have, "left": int(t["price"]) - have}))
 
@@ -249,7 +261,7 @@ func buy(tl: TownLife, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 		out["item_id"] = int(r["item_id"])
 	elif g.has("tack"):
 		if not ValleySaddle.of(lv).take(slot, String(g["tack"])):
-			return {"ok": false, "text": SavedFor.word("no_horse")}
+			return {"ok": false, "text": SavedFor.word("no_mount")}
 	tl.pay(lv, -int(v["price"]))
 	var rec := _rec(lv)
 	(rec["own"] as Dictionary)[_key(sid, id)] = TownLife.today(lv)
@@ -272,6 +284,18 @@ static func give(lv: Node, id: String, sid_n: int) -> Dictionary:
 	var me := int(gear.ledger.slot_state(gear.slot).get("person_id", 0))
 	it.owner_of_record = me
 	return gear.take_new(it)
+
+
+## A share or a bed made over to him without money (lane MQ: a village's thanks). False when he has it, or it is no such thing.
+static func own_it(lv: Node, sid_n: int, id: String) -> bool:
+	var sid := "s%d" % sid_n
+	var g: Dictionary = SavedFor.thing(id).get("gives", {})
+	if not (g.has("bed") or g.has("share")) or has(lv, sid, id):
+		return false
+	var rec := _rec(lv)
+	(rec["own"] as Dictionary)[_key(sid, id)] = TownLife.today(lv)
+	(rec["paid"] as Dictionary)[_key(sid, id)] = TownLife.today(lv)
+	return true
 
 
 ## A bowl first, then his own bed: the one way to sleep, with no money asked.
@@ -297,8 +321,7 @@ func about_more(tl: Object, lv: Node, sid: String) -> Array:
 	var c := country(t, lv)
 	var out: Array = []
 	var from: Array = [sid] if c.has(sid) else []
-	for nb: Dictionary in TownIdentity.neighbours(t.town_of(lv, sid), t.towns(lv), 1):
-		from.append(nb["sid"])
+	from.append_array(_near(t, lv, sid).slice(0, 1))
 	for o: String in from:
 		for id: String in (c.get(o, []) as Array).slice(0, 1):
 			if not house_of(t, lv, o, id).is_empty():
@@ -340,11 +363,11 @@ func _owner_at(tl: TownLife, lv: Node, c: Dictionary, here: String, keys: Array,
 func _owned_at_home(tl: TownLife, lv: Node, key: String) -> Dictionary:
 	var c := country(tl, lv)
 	var i := (SavedFor.doc().get("home_owners", []) as Array).find(key)
-	var near := TownIdentity.neighbours(tl.town_of(lv, TownLife.VALLEY_SID), tl.towns(lv), i + 1) if i >= 0 else []
-	if i < 0 or near.size() <= i or (c.get(near[i]["sid"], []) as Array).is_empty():
+	var near := _near(tl, lv, TownLife.VALLEY_SID) if i >= 0 else []
+	if i < 0 or near.size() <= i:
 		return {}
-	var id := String(c[near[i]["sid"]][0])
-	return {} if house_of(tl, lv, String(near[i]["sid"]), id).is_empty() else {"sid": String(near[i]["sid"]), "id": id}
+	var id := String(c[near[i]][0])
+	return {} if house_of(tl, lv, near[i], id).is_empty() else {"sid": near[i], "id": id}
 
 
 ## The home valley's own talk (ValleyTalk): the owner's row, and his answer.

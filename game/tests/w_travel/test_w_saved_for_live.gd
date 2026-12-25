@@ -126,19 +126,27 @@ func _want() -> void:
 	var lines := " ".join((said.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l["text"])))
 	var hv := TownSavedFor.vars(tl, v, home["sid"], home["id"]) if not home.is_empty() else {}
 	var pins: Array = MapKnowledge.of(v.session).world_pins(slot, 0)
-	_gate("WW2", not home.is_empty() and lines.contains(String(hv["house"])) and lines.contains(str(hv["price"])) and str(pins).contains(String(hv["house"])), "%s says where one gets it, and it is on his map" % who, "%s | pins %s" % [lines, str(pins).left(200)])
+	_gate("WW2", not home.is_empty() and lines.contains(String(hv["house"])) and lines.contains(str(hv["price"])) and pins.any(func(x: Dictionary) -> bool: return String(x["label"]).contains(String(hv["house"]))), "%s says where one gets it, and it is on his map" % who, "%s | %s | pins %s" % [lines, str(hv), str(pins).right(400)])
 	talk.choose("farewell")
-	await D.press(&"ui_cancel")
 	await _frames(4)
-	# To the nearest place that has one.
+	talk.close()
+	await _frames(4)
+	await _esc_out(v)
+	# To a place that has one.
 	_set_purse(v, 100)
 	var idx := -1
 	var sid := ""
-	for i in range(1, v.session.valley_map.hamlets.size()):
+	var order := range(1, v.session.valley_map.hamlets.size())      # the place with most houses first: the rows below hang other things there
+	var houses := func(i: int) -> int: return tl.businesses(v).filter(func(q: Dictionary) -> bool: return String(q["sid"]) == _place_of(i)).size()
+	order.sort_custom(func(x: int, y: int) -> bool: return houses.call(x) > houses.call(y))
+	for i: int in order:
 		if idx < 0 and v.world.hamlet_in_country(i) and not (c.get(_place_of(i), []) as Array).is_empty():
 			var went := await _trip_via_waystone(v, i)
 			await _settle_road(v, ValleyRoadTravel.find(v), slot)
-			if bool(went.get("ok", false)):
+			if not bool(went.get("ok", false)):
+				print("    no trip to %d: %s, prompt '%s', modal %s, held %s" % [i, str(went).left(300), v.interact_prompt(), v._is_any_modal_open(), v.world.is_held(v.player_actor)])
+				await _esc_out(v)
+			else:
 				idx = i
 				sid = _place_of(i)
 	if idx < 0:
