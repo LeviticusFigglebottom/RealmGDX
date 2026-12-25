@@ -8,9 +8,15 @@ extends RefCounted
 ## `trade` given: the place stands already and lives by that (settlement_rules.json trades); only the niches of that trade are asked.
 ## A record: {id, trade, sure (0..100), also: [ids], goods: [ids for the stalls], wares: [words], lacks: [{good, from: key or "", m}],
 ##   why: [[what, detail], ...] the strongest first, "again": true where the country has another of its kind}.
+## A settlement's profile and its record carry it as worldgen reads it (told): niche (the id), niche_more [ids], makes, wares,
+## lacks [{good, from: settlement id, at: hamlet id, m}], sure (0..1), niche_why.
 ## Everything with a name is data: data/themes/<theme>/lands/niches.json.
 
+const RegionPlan := preload("res://world/region/region_plan.gd")
 const REL := "lands/niches.json"
+## The first number of a country (RegionSwitch) that is built by its niches: the one with quarters (docs/cloud/TOWNS_PLAN.md).
+const FROM := 4
+const KEYS: Array[String] = ["niche", "niche_more", "makes", "wares", "lacks", "sure", "niche_why"]
 const S_DRAW := "niches"
 const ONE := 64                          # a ground share of 1
 
@@ -225,7 +231,7 @@ static func _record(p: Dictionary, row: Array, all: Array, n: int, again: bool) 
 	for i in row.size():
 		if i != n:
 			next = maxi(next, int(row[i]["score"]))
-	var sure := clampi(50 + (mine - next) * 50 * 100 / (maxi(mine, 1) * int(rule("sure_span", 60))), 0, 100) if mine > 0 else 0
+	var sure := clampi(50 + (mine - next) * 50 * 100 / (maxi(mine, 1) * int(rule("sure_span", 60))), 0, 100) if mine >= next else mine * 50 / next      # under 50: its neighbours have what it would do best
 	# What else it is something of: the best of the rest that sell another thing.
 	var also: Array = []
 	var order: Array = range(row.size()).filter(func(i: int) -> bool: return i != n and int(row[i]["score"]) * 100 >= mine * int(rule("also_least", 45)))
@@ -301,6 +307,22 @@ static func places_of(design: RegionDesign, out: Array, bound: bool) -> Array:
 			var bp: Variant = b["pos"]
 			bridge = minf(bridge, (Vector2(bp.x, bp.z) if bp is Vector3 else bp as Vector2).distance_to(c))
 		ground["bridge"] = snappedf(clampf(1.5 * (1.0 - bridge / near_m), 0.0, 1.0), 1.0 / 64.0)
+		# A place stands on level ground with one road to its gate: what lies further round it says more. The hills round about, and
+		# whether the highroad passes, with how many lanes.
+		var here := design.sample_height(c.x, c.y)
+		var top := here
+		for k in 12:
+			for r: float in [80.0, 160.0, 240.0, 320.0]:
+				var q := c + SettlementPlanner.dodecagon()[k] * r
+				top = maxf(top, design.sample_height(q.x, q.y))
+		ground["hills"] = snappedf(clampf((top - here - float(rule("hills_from_m", 10))) / float(rule("hills_m", 30)), 0.0, 1.5), 1.0 / 64.0)
+		var lanes := 0
+		var high := false
+		for rd: Dictionary in design.plan.get("roads", []):
+			var m2 := RegionPlan.polyline_distance(rd["points"], c.x, c.y)
+			high = high or (String(rd["kind"]) == "highroad" and m2 < float(rule("highroad_near_m", 260)))
+			lanes += int(String(rd["kind"]) != "trail" and m2 < float(rule("lane_near_m", 130)))
+		ground["roads"] = snappedf(clampf((3.0 if high else 0.0) / 5.0 + float(maxi(0, lanes - 2)) / 5.0, 0.0, 1.0), 1.0 / 64.0)
 		var sites := {}
 		for st: Dictionary in design.plan.get("sites", []):
 			var id := String(st.get("poi", ""))
@@ -308,25 +330,35 @@ static func places_of(design: RegionDesign, out: Array, bound: bool) -> Array:
 			if id != "" and m < int(sites.get(id, 1 << 30)):
 				sites[id] = m
 		list.append({"key": String(hm.get("id", "")), "name": String(hm.get("name", "")), "biome": String(hm.get("biome", "")), "tier": SettlementTown.tier_of(hm, pl), "pos": c,
-			"ground": ground, "sites": sites, "reason": String(fx.get("founding_reason", "0")).to_int(), "kind": String(pl.get("kind_id", "")), "realm": int(pl.get("realm", 0)),
+			"ground": ground, "sites": sites, "reason": String(fx.get("founding_reason", "0")).to_int(), "kind": String(pl.get("kind_id", "")), "people": int(hm.get("population", 0)),
 			"trade": String(pf.get("trade", "")) if bound else ""})
-	# The border: the nearest other place answers to another realm.
+	# The first place of the country: the biggest, where the others go to market.
+	var first := -1
 	for i in list.size():
-		var best := INF
-		var other := 0
-		for j in list.size():
-			var d := (list[j]["pos"] as Vector2).distance_to(list[i]["pos"])
-			if j != i and d < best:
-				best = d
-				other = int(list[j]["realm"])
-		(list[i]["ground"] as Dictionary)["border"] = 1.0 if int(list[i]["realm"]) != 0 and other != 0 and other != int(list[i]["realm"]) else 0.0
+		if first < 0 or int(list[i]["people"]) > int(list[first]["people"]):
+			first = i
+	for i2 in list.size():
+		var fx2: Dictionary = out[i2].get("facts", {})
+		list[i2]["ground"].merge({"first": 1.0 if i2 == first and int(list[i2]["people"]) > 0 else 0.0, "border": 1.0 if bool(fx2.get("border", false)) else 0.0}, true)
 	return list
+
+
+## A record of `plan` as a profile and a settlement's record carry it; `out`: the profiles, for the numbers of those it sends to.
+static func told(n: Dictionary, out: Array) -> Dictionary:
+	if n.is_empty():
+		return {}
+	var ids := {}
+	for pf: Dictionary in out:
+		ids[String(pf["hamlet"].get("id", ""))] = int(pf["hamlet"].get("settlement_id", 0))
+	return {"niche": n["id"], "niche_more": n["also"], "makes": n["goods"], "wares": n["wares"], "sure": float(n["sure"]) / 100.0, "niche_why": n["why"],
+		"lacks": (n["lacks"] as Array).map(func(l: Dictionary) -> Dictionary: return {"good": l["good"], "from": int(ids.get(l["from"], 0)), "at": l["from"], "m": l["m"]})}
 
 
 # ------------------------------------------------------------------ in words
 
-static func label(id: String) -> String:
-	return String(niche(id).get("label", ""))
+## "mining village", "forge town": the niche's label with the size of the place.
+static func label(id: String, tier := "village") -> String:
+	return String(niche(id).get("label", "")).format({"size": String((doc().get("sizes", {}) as Dictionary).get(tier, tier))})
 
 
 ## A sentence of `said`, filled.
@@ -336,7 +368,7 @@ static func say(key: String, with: Dictionary) -> String:
 
 ## Why, in words: [text, ...].
 static func reasons(rec: Dictionary) -> Array:
-	return (rec.get("why", []) as Array).map(func(w: Array) -> String:
+	return (rec.get("why", rec.get("niche_why", [])) as Array).map(func(w: Array) -> String:
 		var d := String(w[1])
 		return String((doc().get("why", {}) as Dictionary).get(String(w[0]), "")).format({"good": good(d), "ware": d.replace("_", " "), "site": d.replace("_", " ")}))
 

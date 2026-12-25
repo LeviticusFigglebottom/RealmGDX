@@ -70,7 +70,7 @@ func _data() -> void:
 	var sizes: Array = SettlementTown.TIER_BY_INDEX.duplicate()
 	sizes.append_array(["farmstead", "metropolis", "capital"])
 	var ids := {}
-	var fits := ["river", "relief", "flat", "woods", "roads", "bridge", "border", "by_site"]
+	var fits := ["first", "river", "hills", "flat", "woods", "roads", "bridge", "border", "by_site"]
 	for n: Dictionary in TownNiches.doc()["niches"]:
 		if ids.has(n["id"]) or not n["trade"] in trades or String(n["label"]) == "" or String(n["text"]) == "" or (n["wares"] as Array).is_empty():
 			wrong.append(n["id"])
@@ -112,21 +112,21 @@ static func _biomes() -> Array:
 func _each() -> void:
 	var made := {
 		"farms": _place("a", "temperate_meadow", "village", {"flat": 1.0}, {"reason": 1}),
-		"mill": _place("a", "temperate_meadow", "village", {"river": 0.9, "relief": 0.8, "flat": 0.2}, {"reason": 1}),
+		"mill": _place("a", "temperate_meadow", "village", {"river": 0.9, "hills": 0.8, "flat": 0.2}, {"reason": 1}),
 		"orchard": _place("a", "blossom_vale", "village", {"flat": 0.8}),
 		"fishing": _place("a", "lakeland", "village", {"river": 1.0, "flat": 0.6}, {"reason": 6}),
 		"salt": _place("a", "salt_marsh", "village", {"flat": 1.0}, {"sites": {"salt_pans": 200}}),
 		"wood": _place("a", "mixed_forest", "village", {"woods": 1.0}, {"reason": 3}),
 		"trappers": _place("a", "tundra", "hamlet", {"woods": 0.2}, {"sites": {"mammoth_graveyard": 200}}),
-		"quarry": _place("a", "karst", "village", {"relief": 1.0}, {"reason": 4}),
-		"mine": _place("a", "alpine", "village", {"relief": 1.2}, {"reason": 5, "sites": {"abandoned_mine": 200}}),
+		"quarry": _place("a", "karst", "village", {"hills": 1.0}, {"reason": 4}),
+		"mine": _place("a", "alpine", "village", {"hills": 1.2}, {"reason": 5, "sites": {"abandoned_mine": 200}}),
 		"forges": _place("a", "pine_upland", "town", {"river": 0.9, "woods": 0.4, "roads": 0.5}),
 		"sheep": _place("a", "chalk_downs", "village", {"flat": 0.8}, {"reason": 2}),
 		"herds": _place("a", "savanna", "village", {"flat": 1.0}, {"reason": 2}),
 		"market": _place("a", "temperate_meadow", "town", {"roads": 1.0, "flat": 0.6}, {"reason": 7}),
 		"crossing": _place("a", "mixed_forest", "hamlet", {"bridge": 1.0, "roads": 0.8}),
 		"pilgrims": _place("a", "necropolis_plain", "village", {"flat": 0.4}, {"sites": {"wayshrine": 150}, "kind": "monastery_town"}),
-		"garrison": _place("a", "highland_moor", "village", {"border": 1.0, "relief": 0.8}, {"kind": "fortress_town"}),
+		"garrison": _place("a", "highland_moor", "village", {"border": 1.0, "hills": 0.8}, {"kind": "fortress_town"}),
 	}
 	var wrong: Array = []
 	for id: String in made:
@@ -143,8 +143,9 @@ static func _made(c: int) -> Array:
 	var out: Array = []
 	for i in 5 + c % 4:
 		var u := func(k: int) -> float: return roundf(RealmRng.draw_f01(c, i, RealmRng.STREAM_QST_TWIST, k) * 64.0) / 64.0
-		var g := {"river": u.call(1), "relief": u.call(2), "woods": u.call(3), "roads": u.call(4), "bridge": u.call(5) if u.call(6) > 0.7 else 0.0}
-		g["flat"] = 1.0 - float(g["relief"])
+		var g := {"river": u.call(1), "hills": u.call(2), "woods": u.call(3), "roads": u.call(4), "bridge": u.call(5) if u.call(6) > 0.7 else 0.0}
+		g["flat"] = 1.0 - float(g["hills"])
+		g["first"] = 1.0 if i == 0 else 0.0
 		out.append(_place(String.chr(97 + i), lands[(c * 7 + (i / 3) * 5) % lands.size()], SettlementTown.TIER_BY_INDEX[int(u.call(7) * 2.99)], g,
 			{"reason": 1 + int(u.call(8) * 6.99), "pos": Vector2(float(u.call(9)), float(u.call(10))) * 4000.0, "sites": {"wayshrine": int(float(u.call(11)) * 4000.0), "abandoned_mine": int(float(u.call(12)) * 4000.0)}}))
 	return out
@@ -217,8 +218,10 @@ func _real() -> void:
 	var wrong: Array = []
 	var said: Array = []
 	for sd in range(1, 4):
-		for r: Array in Table.country(sd, "old_empire", RegionSwitch.MOUTHS + 1):
+		for r: Array in Table.country(sd, "old_empire", TownNiches.FROM):
 			said.append(r[1]["id"])
+			if String(r[2]["niche"]) != String(r[1]["id"]) or (r[2]["lacks"] as Array).any(func(l: Dictionary) -> bool: return (int(l["from"]) != 0) != (l["at"] != "")):
+				wrong.append([sd, r[0]["name"], "told"])
 			if String(r[1]["trade"]) != String(r[2]["trade"]) or (r[2]["trade_rec"] as Dictionary)["goods"] != r[1]["goods"]:
 				wrong.append([sd, r[0]["name"], "today"])
 		for r2: Array in Table.country(sd, "old_empire", RegionSwitch.MOUTHS):
