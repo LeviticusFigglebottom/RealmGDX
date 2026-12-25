@@ -117,7 +117,8 @@ static func _frame(c: PoiCanvas, spec: Dictionary, laid: bool) -> void:
 		B.box(c, "bone", 6, 0, 2, 9, 0, 3)
 		B.box(c, "bone", 10, 0, 5, 10, 1, 6)
 	B.at(c, "ghost:night", c.cx, c.gy + (15 if form == "stage" else 0), c.cz - 1)
-	B.at(c, "bird:day", c.cx, c.gy + hv + 3, c.cz - 9)
+	var perch := Vector3i(0, hv + 1, int(-8.0 - arm)) if form == "tree" else Vector3i(0, hv + 3, -9)         # a post of the three, or the beam
+	B.at(c, "bird:day", c.cx + perch.x, c.gy + perch.y, c.cz + perch.z)
 
 
 static func parts(spec: Dictionary) -> Array:

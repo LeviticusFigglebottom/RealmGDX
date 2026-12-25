@@ -55,18 +55,23 @@ static func settle(c: PoiCanvas, land: PackedInt32Array, hooks: Array) -> void:
 		var p: Vector3 = h["pos"]
 		if not String(h["kind"]).get_slice(":", 0) in STANDS:
 			continue
-		var i := clampi(c.vi(p.x), 0, c.sx - 1)
-		var k := clampi(c.vk(p.z), 0, c.sz - 1)
+		var i := clampi(c.cx + floori(p.x * PoiCanvas.INV), 0, c.sx - 1)       # the column it is over: vi() of a voxel's middle is the next one
+		var k := clampi(c.cz + floori(p.z * PoiCanvas.INV), 0, c.sz - 1)
 		var y := c.gy + roundi(p.y * PoiCanvas.INV)
+		var said := y
+		if String(h["kind"]).get_slice(":", 0) in ["beast", "bird"]:           # not in the straw or the stone it is to stand on either
+			if absf(p.y) <= 0.01:
+				y = maxi(y, land_top(c, land, i, k))
+			for q in 2:
+				y += int(c.vol.get_voxel(i, y, k) != 0)
 		var low := mini(land[i + k * c.sx], y) if not land.is_empty() else mini(c.gy, y)
 		if absf(p.y) > 0.01:                               # a height of its script's own: a step at most, where a stone it counted on is gone
 			low = maxi(low, y - 2)
-		var was := y
 		while y > low and c.vol.get_voxel(i, y - 1, k) == 0:
 			y -= 1
 		if c.vol.get_voxel(i, y - 1, k) == 0 and y == land_top(c, land, i, k):
 			h["on_land"] = true                            # the country's own ground, finer than voxels: whoever sets something there asks it
-		if y < was:
+		if y != said:
 			h["pos"] = Vector3(p.x, float(y - c.gy) / PoiCanvas.INV, p.z)
 
 

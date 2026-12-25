@@ -50,7 +50,7 @@ func _herd(land: Land) -> Herd:
 	h.front = _at(Vector3(1.0, 0.0, 8.0))
 	for i in 5:
 		h.add({"clip": "lie", "out": {"hours": [6.0, 20.0], "graze": [2.0, 13.0], "shut": "fold", "gate": "act:fold"}}, _at(Vector3(3.0 + 0.6 * i, 0.0, -1.0)), YAW, _rec(_at(Vector3(3.0 + 0.6 * i, 0.0, -1.0))))
-	h.add({"clip": "lie", "out": {"hours": [5.5, 20.5], "by": "person:day"}}, _at(Vector3(-6.0, 0.0, 0.0)), YAW, _rec(_at(Vector3(-6.0, 0.0, 0.0))))
+	h.add({"clip": "lie", "out": {"hours": [5.5, 20.5], "by": "person:day"}}, _at(Vector3(-6.0, -1.0, 0.0)), YAW, _rec(_at(Vector3(-6.0, -1.0, 0.0))))
 	return h
 
 

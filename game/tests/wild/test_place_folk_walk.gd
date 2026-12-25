@@ -4,7 +4,7 @@ extends "res://tests/wild/test_place_bodies_stand.gd"
 ##   FW1  whoever the day has there is there, of the land's people, dressed for the land
 ##   FW2  he walks up to one: the key speaks of him, E opens the place's card
 ##   FW3  the hour of his next work comes while the player looks: he goes there on foot, gets there, and is never set down there
-##   FW4  at night nobody is out; next morning the same person is there again
+##   FW4  at night nobody is out but one whose day has the night; next morning the same person is there again
 ##   FW5  F5, F9: the same person
 ##   FW6  one who died there is gone, today, tomorrow and after a load; the others are as they were
 ##   FW7  no SCRIPT ERROR
@@ -155,10 +155,11 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	_gate("FW9 " + kind, half and pl.bodies.people_of(id).count(live) == 1 and str(_met(pl, id).get(live)) == str(who) and back.distance_to(stands) < 0.3, "saved half way between two works, he is at his work after the load",
 		"half way: %s; at %.2f due at %s %s, stands at %s" % [half, ValleyPlaces.sky_hour(v), due, stands, back])
 	await _clock_to(p, 2.0)
-	var night := pl.bodies.people_of(id).size()
+	var night := pl.bodies.people_of(id)
+	var his_night := String(Folk.at_hour(me, 2.0, {}, hooks)["spot"]) != ""      # one who sits up by his fire is seen there
 	await _clock_to(p, 9.1)
 	var again := _met(pl, id)
-	_gate("FW4 " + kind, night == 0 and str(again.get(live)) == str(who), "nobody out at night; next day the same person", "%d at two; %s" % [night, again.keys()])
+	_gate("FW4 " + kind, night.has(live) == his_night and (his_night or night.is_empty()) and str(again.get(live)) == str(who), "at night nobody is out but one whose day says so; next day the same person", "at two %s, by his day %s; %s" % [night, his_night, again.keys()])
 	await p.key("F5")
 	await p.frames(10)
 	await p.key("F9")
