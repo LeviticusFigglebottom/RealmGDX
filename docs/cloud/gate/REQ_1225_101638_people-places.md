@@ -1,0 +1,5 @@
+# Request 1225_101638_people-places
+- lane: people-places
+- branch: claude/prod-people-places
+- commit: 8079c009fba23a435aef29917e12cbabd9342a46
+- suites: test_every_script_loads test_place_looks test_said_gestures test_court_day test_court_day_keys test_assembly test_in_stocks test_trouble test_greetings test_hamlet_people_names test_seats test_skirts test_m2_fixes test_grammar_fixes test_place_folk test_elbows test_arm_clear test_home_land test_shipped_cache test_npc_kits
