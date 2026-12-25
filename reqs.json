@@ -351,5 +351,13 @@
  "1225_055737_weapons_gt3": {
   "branch": "claude/prod-weapons-cloak",
   "commit": "48b3101b6"
+ },
+ "1225_060607_worldgen_gt3": {
+  "branch": "claude/prod-worldgen-kept",
+  "commit": "5bf53f902"
+ },
+ "1225_060804_z-b9-stand_gt3": {
+  "branch": "claude/cloud-z-batch9",
+  "commit": "8f74893d3"
  }
 }
