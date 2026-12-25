@@ -11,20 +11,65 @@ static func doc() -> Dictionary:
 	return AiData.load_doc(FILE)
 
 
+## The tables a ridden horse asks fifty times a tick, kept beside the document: each time through AiData (its lock, three
+## dictionaries) they were a third of her tick.
+static var _of := -1                 # AiData.version they were taken at
+static var _ride := {}
+static var _gaits := {}
+static var _speed := PackedFloat64Array()          # by GAITS
+static var _turn := PackedFloat64Array()
+static var _from := PackedFloat64Array()
+static var _taking := Mutex.new()
+
+
+static func _take() -> void:
+	_taking.lock()
+	var v := AiData.version
+	if _of != v:
+		var d := doc()
+		var gaits: Dictionary = d.get("gaits", {})
+		var speeds := PackedFloat64Array()
+		var turns := PackedFloat64Array()
+		var from := PackedFloat64Array()
+		var t := 1.9
+		for g: StringName in GAITS:
+			var one: Dictionary = gaits.get(String(g), {})
+			t = float(one.get("turn", t))
+			speeds.append(float(one.get("speed", 0.0)))
+			turns.append(t)
+			from.append(float(one.get("from", 0.0)))
+		_ride = d.get("ride", {})
+		_gaits = gaits
+		_speed = speeds
+		_turn = turns
+		_from = from
+		_of = v
+	_taking.unlock()
+
+
 static func ride(key: String, fallback: Variant = 0.0) -> Variant:
-	return (doc().get("ride", {}) as Dictionary).get(key, fallback)
+	if _of != AiData.version:
+		_take()
+	return _ride.get(key, fallback)
 
 
 static func rf(key: String, fallback := 0.0) -> float:
-	return float(ride(key, fallback))
+	if _of != AiData.version:
+		_take()
+	return float(_ride.get(key, fallback))
 
 
 static func gait(g: StringName) -> Dictionary:
-	return (doc().get("gaits", {}) as Dictionary).get(String(g), {}) as Dictionary
+	if _of != AiData.version:
+		_take()
+	return _gaits.get(String(g), {}) as Dictionary
 
 
 static func gait_speed(g: StringName) -> float:
-	return float(gait(g).get("speed", 0.0))
+	if _of != AiData.version:
+		_take()
+	var i := GAITS.find(g)
+	return _speed[i] if i >= 0 else 0.0
 
 
 static func horse(id: String) -> Dictionary:
@@ -64,11 +109,14 @@ static func remarks(fast: bool) -> Array:
 ## The gait a speed (m/s, along the heading, at her own pace) is gone in: each from its `from`. `was`: the gait she is in; she
 ## leaves it a little later than she took it, so that a pace on the border does not have her change legs over and over.
 static func band_of(speed: float, was := &"") -> StringName:
+	if _of != AiData.version:
+		_take()
 	var v := absf(speed)
 	var out := &"halt"
+	var had := GAITS.find(was)
 	for i in range(1, GAITS.size()):
-		var from := float(gait(GAITS[i]).get("from", 0.0))
-		if v >= (from - 0.25 if GAITS.find(was) >= i else from):
+		var from := _from[i]
+		if v >= (from - 0.25 if had >= i else from):
 			out = GAITS[i]
 	return out
 
@@ -82,12 +130,14 @@ static func stride_of(g: StringName, speed: float) -> float:
 
 ## How fast the horse can turn at `speed` (rad/s): interpolated between the gaits' turn rates, so it falls with speed.
 static func turn_rate_at(speed: float) -> float:
+	if _of != AiData.version:
+		_take()
 	var v := absf(speed)
 	var prev_s := 0.0
-	var prev_t := float(gait(&"halt").get("turn", 1.9))
-	for g: StringName in GAITS:
-		var s := gait_speed(g)
-		var t := float(gait(g).get("turn", prev_t))
+	var prev_t := _turn[0]
+	for i in GAITS.size():
+		var s := _speed[i]
+		var t := _turn[i]
 		if v <= s:
 			if s <= prev_s + 0.0001:
 				return t
