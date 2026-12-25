@@ -44,7 +44,7 @@ static func wait_group(grp: int) -> void:
 				pump.call()
 			if not run_idle():
 				OS.delay_usec(1000)
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	TaskBook.wait_for_group_task_completion(grp)
 
 
 ## WorkerThreadPool.wait_for_task_completion, letting the card draw while the worker runs.
@@ -55,7 +55,7 @@ static func wait_task(task: int) -> void:
 				pump.call()
 			if not run_idle():
 				OS.delay_usec(1000)
-	WorkerThreadPool.wait_for_task_completion(task)
+	TaskBook.wait_for_task_completion(task)
 
 
 static func reset() -> void:

@@ -144,16 +144,16 @@ func _start(world: ValleyWorld, p_kind: String) -> void:
 		rect = Rect2(q[2] - q[1] * 0.5, q[3] - q[1] * 0.5, q[1], q[1])
 	_t0 = Time.get_ticks_usec()
 	_bands.resize(N)
-	_samples = WorkerThreadPool.add_group_task(_read_row, N, -1, false, "the map's ground, row by row")      # then _read, once all rows are there # l10n: ok (the task's name)
+	_samples = TaskBook.add_group_task(_read_row, N, -1, false, "the map's ground, row by row")      # then _read, once all rows are there # l10n: ok (the task's name)
 	world.get_tree().process_frame.connect(_poll)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		if _samples >= 0:
-			WorkerThreadPool.wait_for_group_task_completion(_samples)
+			TaskBook.wait_for_group_task_completion(_samples)
 		if _task >= 0:
-			WorkerThreadPool.wait_for_task_completion(_task)
+			TaskBook.wait_for_task_completion(_task)
 		if is_instance_valid(_vp):
 			_vp.queue_free()                          # its picture hangs in the world's node, which outlives a load
 
@@ -484,14 +484,14 @@ func _poll() -> void:
 	if _samples >= 0:
 		if not WorkerThreadPool.is_group_task_completed(_samples):
 			return
-		WorkerThreadPool.wait_for_group_task_completion(_samples)
+		TaskBook.wait_for_group_task_completion(_samples)
 		_samples = -1
-		_task = WorkerThreadPool.add_task(_read, false, "the map's ground")  # l10n: ok (the worker task's name in the debugger)
+		_task = TaskBook.add_task(_read, false, "the map's ground")  # l10n: ok (the worker task's name in the debugger)
 		return
 	if _gone:                                          # the world went while its ground was read
 		if _task < 0 or WorkerThreadPool.is_task_completed(_task):
 			if _task >= 0:
-				WorkerThreadPool.wait_for_task_completion(_task)
+				TaskBook.wait_for_task_completion(_task)
 				_task = -1
 			_forget()
 			let_go()
@@ -502,7 +502,7 @@ func _poll() -> void:
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 		_task = -1
 		if DisplayServer.get_name() == "headless":
 			_world.get_tree().process_frame.disconnect(_poll)

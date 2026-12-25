@@ -118,7 +118,7 @@ func tend(eyes: Array[Vector3], night: float) -> void:
 	for id: String in _busy.keys():
 		var b: Dictionary = _busy[id]
 		if WorkerThreadPool.is_task_completed(int(b["task"])):
-			WorkerThreadPool.wait_for_task_completion(int(b["task"]))
+			TaskBook.wait_for_task_completion(int(b["task"]))
 			_busy.erase(id)
 			_set_down(b["row"], (b["out"] as Array)[0])
 			break                                     # one a call
@@ -145,7 +145,7 @@ func _start(r: Dictionary) -> void:
 			g[j * Forms.GRID + i] = (float(world.call(&"ground_y_at", mid.x + q.x, mid.z + q.z)) - y0) if is_instance_valid(world) else 0.0
 	var out: Array = [{}]
 	r["mid"] = Vector3(mid.x, y0, mid.z)
-	var task := WorkerThreadPool.add_task(_shape.bind(form, int(r["key"]), g, out, visuals), false, "scenic form")
+	var task := TaskBook.add_task(_shape.bind(form, int(r["key"]), g, out, visuals), false, "scenic form")
 	_busy[String(r["id"])] = {"task": task, "row": r, "out": out}
 
 
@@ -302,5 +302,5 @@ func _process(dt: float) -> void:
 
 func _exit_tree() -> void:
 	for id: String in _busy:
-		WorkerThreadPool.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))
+		TaskBook.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))
 	_busy.clear()

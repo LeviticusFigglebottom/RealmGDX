@@ -68,7 +68,7 @@ func start(sites: Array) -> void:
 	for st: Dictionary in uniq.values():
 		_specs.append(st.duplicate(true))
 	built.resize(keys.size())
-	_grp = WorkerThreadPool.add_group_task(_grow, keys.size(), -1, true, "voxel craft")
+	_grp = TaskBook.add_group_task(_grow, keys.size(), -1, true, "voxel craft")
 
 
 func _grow(i: int) -> void:
@@ -157,7 +157,7 @@ static func serve_growth(task: int, group: bool) -> void:
 func wait_quiet() -> void:
 	if _grp >= 0:
 		serve_growth(_grp, true)
-		WorkerThreadPool.wait_for_group_task_completion(_grp)
+		TaskBook.wait_for_group_task_completion(_grp)
 		_grp = -1
 
 
@@ -166,13 +166,13 @@ func wait_quiet() -> void:
 ## running on this object: wait for them before its memory goes, and reclaim the pool's group.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _pf_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_pf_task)
+		TaskBook.wait_for_task_completion(_pf_task)
 		_pf_task = -1
 	if what == NOTIFICATION_PREDELETE and _grp >= 0:
 		push_warning("VoxelCraftJob freed before wait(): waiting for its worker tasks")
 		# Not LoadTrace.wait_group: this may run at shutdown, after LoadTrace's static vars are gone.
 		serve_growth(_grp, true)
-		WorkerThreadPool.wait_for_group_task_completion(_grp)
+		TaskBook.wait_for_group_task_completion(_grp)
 		_grp = -1
 
 
@@ -273,14 +273,14 @@ func write_pf_caches(items: Array) -> void:
 		jobs.append([_pf_path(String(keys[i])), String(keys[i]), pf, it[1]])
 	if jobs.is_empty():
 		return
-	_pf_task = WorkerThreadPool.add_task(func() -> void:
+	_pf_task = TaskBook.add_task(func() -> void:
 		for jb: Array in jobs:
 			_pf_write(String(jb[0]), String(jb[1]), jb[2] as Dictionary, jb[3] as Array), true, "craft prefab cache write")
 
 
 func wait_pf_writes() -> void:
 	if _pf_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_pf_task)
+		TaskBook.wait_for_task_completion(_pf_task)
 		_pf_task = -1
 
 

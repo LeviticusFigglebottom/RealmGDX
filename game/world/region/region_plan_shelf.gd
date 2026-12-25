@@ -25,7 +25,7 @@ static func plan(inputs: Dictionary) -> Dictionary:
 		return _plan(inputs)
 	# Behind a loading card (he began before the menu had it ready): on a worker, so that the card goes on moving while he waits.
 	var out := [{}]
-	LoadTrace.wait_task(WorkerThreadPool.add_task(func() -> void: out[0] = _plan(inputs), true, "region plan"))
+	LoadTrace.wait_task(TaskBook.add_task(func() -> void: out[0] = _plan(inputs), true, "region plan"))
 	return out[0]
 
 

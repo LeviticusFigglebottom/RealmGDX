@@ -807,11 +807,11 @@ static var _gen_pre := {}
 
 static func prefetch_generate(cfg: DungeonSceneConfig) -> void:
 	if not _gen_pre.is_empty():
-		WorkerThreadPool.wait_for_task_completion(int(_gen_pre["task"]))
+		TaskBook.wait_for_task_completion(int(_gen_pre["task"]))
 		_gen_pre = {}
 	var key := _generator_key_for(cfg) + "|" + cfg.config_fingerprint()   # file reads: here, not on the worker
 	var out: Array = [null]
-	var task := WorkerThreadPool.add_task(func() -> void:
+	var task := TaskBook.add_task(func() -> void:
 		out[0] = _generate_builder(cfg, true, key), false, ScreenWords.w("dungeon.dungeon.dungeon_prefetch_generate"))
 	_gen_pre = {"key": key, "task": task, "out": out}
 
@@ -1089,7 +1089,7 @@ func start_visual_tiles() -> void:
 	# P1 perf (round eight): same-looking solid faces merged (VoxelVolume.build_mesh_merged: the same picture, the
 	# Flagon's tiles were 13.5 M vertices and a 150-200 ms GPU upload behind play)
 	var merged := vol.has_method(&"build_mesh_merged") and OS.get_environment("REALM_NO_MERGED_MESH") == ""
-	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
+	var grp := TaskBook.add_group_task(func(i: int) -> void:
 		meshes[i] = vol.build_mesh_merged(tiles[i].position, tiles[i].end, sc, off) if merged \
 			else vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
 		tiles.size(), -1, true, ScreenWords.w("dungeon.dungeon.dungeon_visual_tiles"))
@@ -1098,7 +1098,7 @@ func start_visual_tiles() -> void:
 	var cols := _xz_tiles(vol.get_size(), cfg.chunk_size)
 	var faces: Array = []
 	faces.resize(cols.size())
-	var cgrp := WorkerThreadPool.add_group_task(func(i: int) -> void:
+	var cgrp := TaskBook.add_group_task(func(i: int) -> void:
 		faces[i] = vol.build_collision(cols[i].position, cols[i].end, sc, off),
 		cols.size(), -1, true, ScreenWords.w("dungeon.dungeon.dungeon_collision"))
 	_tiles_pre = {"grp": grp, "meshes": meshes, "cgrp": cgrp, "faces": faces, "cols": cols}

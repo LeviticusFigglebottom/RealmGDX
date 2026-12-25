@@ -254,7 +254,7 @@ func _wait_tasks() -> void:
 	for h_v: Variant in houses.values():
 		var t := int((h_v as Dictionary).get("task", -1))
 		if t >= 0:
-			WorkerThreadPool.wait_for_task_completion(t)
+			TaskBook.wait_for_task_completion(t)
 			(h_v as Dictionary)["task"] = -1
 
 
@@ -263,7 +263,7 @@ func _drop_house(slot: int) -> void:
 	var hv: Dictionary = houses.get(slot, {})
 	var t := int(hv.get("task", -1))
 	if t >= 0:
-		WorkerThreadPool.wait_for_task_completion(t)
+		TaskBook.wait_for_task_completion(t)
 	for n_v: Variant in (hv.get("nodes", {}) as Dictionary).values():
 		if n_v is Node and is_instance_valid(n_v):
 			remove_child(n_v as Node)
@@ -532,7 +532,7 @@ func _refresh_house(slot: int) -> void:
 			"seed": int(home(slot).get("plan_seed", 1))}
 		hv = {"plan": plan_id, "out": {}, "stage_shown": -1, "nodes": {}}
 		var out: Dictionary = hv["out"]
-		hv["task"] = WorkerThreadPool.add_task(func() -> void: _build_house(bp, out), false, "homestead house")
+		hv["task"] = TaskBook.add_task(func() -> void: _build_house(bp, out), false, "homestead house")
 		houses[slot] = hv
 	_show_stage(slot)
 
@@ -563,7 +563,7 @@ func _poll_houses() -> void:
 		var hv: Dictionary = houses[s_v]
 		var t := int(hv.get("task", -1))
 		if t >= 0 and WorkerThreadPool.is_task_completed(t):
-			WorkerThreadPool.wait_for_task_completion(t)
+			TaskBook.wait_for_task_completion(t)
 			hv["task"] = -1
 			_show_stage(int(s_v))
 
@@ -573,7 +573,7 @@ func finish_house(slot: int) -> void:
 	var hv: Dictionary = houses.get(slot, {})
 	var t := int(hv.get("task", -1))
 	if t >= 0:
-		WorkerThreadPool.wait_for_task_completion(t)
+		TaskBook.wait_for_task_completion(t)
 		hv["task"] = -1
 		_show_stage(slot)
 

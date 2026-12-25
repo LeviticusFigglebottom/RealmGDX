@@ -174,8 +174,8 @@ func build_near(points: Array, radius := 1) -> int:
 	var out := []
 	out.resize(keys.size())
 	var snap := snapshot
-	var g := WorkerThreadPool.add_group_task(func(i: int) -> void: out[i] = _faces_of(snap, keys[i]), keys.size(), -1, true, "near collision")
-	WorkerThreadPool.wait_for_group_task_completion(g)
+	var g := TaskBook.add_group_task(func(i: int) -> void: out[i] = _faces_of(snap, keys[i]), keys.size(), -1, true, "near collision")
+	TaskBook.wait_for_group_task_completion(g)
 	for i in keys.size():
 		_set_body(keys[i], out[i])
 	return keys.size()
@@ -199,7 +199,7 @@ func start_background(focus_points: Array) -> void:
 	_attached = 0
 	if _jobs.is_empty():
 		return
-	_group = WorkerThreadPool.add_group_task(_build_one, _jobs.size(), -1, false, "region collision")
+	_group = TaskBook.add_group_task(_build_one, _jobs.size(), -1, false, "region collision")
 
 
 ## Builds every chunk now, on this thread (tools; the `nocover` control skips this and everything else).
@@ -296,7 +296,7 @@ func pump(focus_points: Array) -> int:
 			lockstep_builds += 1
 		_set_body(k, faces)
 	if _attached == _jobs.size():
-		WorkerThreadPool.wait_for_group_task_completion(_group)
+		TaskBook.wait_for_group_task_completion(_group)
 		_group = -1
 	return n
 
@@ -308,7 +308,7 @@ func busy() -> bool:
 ## Waits for the workers (call from _exit_tree).
 func finish() -> void:
 	if _group >= 0:
-		WorkerThreadPool.wait_for_group_task_completion(_group)
+		TaskBook.wait_for_group_task_completion(_group)
 		_group = -1
 
 

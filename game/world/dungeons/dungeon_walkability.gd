@@ -262,15 +262,15 @@ class _WalkGrid:
 		# barrow took 2.2 s here on one thread). Same arrays, same stand order (z, then x) as the serial loops.
 		var rows: Array = []
 		rows.resize(sz)
-		var grp := WorkerThreadPool.add_group_task(_pre_row.bind(rows), sz, -1, false, "walk grid prefix")
-		WorkerThreadPool.wait_for_group_task_completion(grp)
+		var grp := TaskBook.add_group_task(_pre_row.bind(rows), sz, -1, false, "walk grid prefix")
+		TaskBook.wait_for_group_task_completion(grp)
 		pre = PackedInt32Array()
 		for z in sz:
 			pre.append_array(rows[z])
 		var srows: Array = []
 		srows.resize(sz)
-		grp = WorkerThreadPool.add_group_task(_stand_row.bind(srows), sz, -1, false, "walk grid stands")
-		WorkerThreadPool.wait_for_group_task_completion(grp)
+		grp = TaskBook.add_group_task(_stand_row.bind(srows), sz, -1, false, "walk grid stands")
+		TaskBook.wait_for_group_task_completion(grp)
 		for z in range(5, sz - 5):
 			var row_st: Dictionary = srows[z]
 			for col: Vector2i in row_st:

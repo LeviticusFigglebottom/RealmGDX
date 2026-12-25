@@ -768,7 +768,7 @@ func _note(kind: String, us: int) -> void:
 
 func _wait() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 		_task = -1
 
 
@@ -902,7 +902,7 @@ func _start_job() -> bool:
 	for p: Vector2i in opens:
 		hurry = hurry or not _idle.has(p)
 		_idle.erase(p)
-	_task = WorkerThreadPool.add_task(_work.bind(job), hurry, "earth")
+	_task = TaskBook.add_task(_work.bind(job), hurry, "earth")
 	_note("task", Time.get_ticks_usec() - t0)
 	stats["jobs"] = int(stats["jobs"]) + 1
 	return true

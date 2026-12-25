@@ -82,7 +82,7 @@ func changes() -> int:
 func tick(lv: Node, slot: int, ew: EarthWays) -> void:
 	_bind(lv)
 	if _mesh_task >= 0 and WorkerThreadPool.is_task_completed(_mesh_task):
-		WorkerThreadPool.wait_for_task_completion(_mesh_task)
+		TaskBook.wait_for_task_completion(_mesh_task)
 		_mesh_task = -1
 		_show_mesh(lv)
 	if _earth == null:
@@ -289,7 +289,7 @@ func _start_mesh() -> void:
 	for c: Vector2i in wet:
 		cols.append(Vector3(c.x, wet[c], c.y))
 	_mesh_out = [null]
-	_mesh_task = WorkerThreadPool.add_task(EarthWaysDitch._mesh_job.bind(cols, _mesh_out), false, "ditch water")  # l10n: ok (a worker's task by name)
+	_mesh_task = TaskBook.add_task(EarthWaysDitch._mesh_job.bind(cols, _mesh_out), false, "ditch water")  # l10n: ok (a worker's task by name)
 
 
 ## Worker: one quad a column, at the water's level.

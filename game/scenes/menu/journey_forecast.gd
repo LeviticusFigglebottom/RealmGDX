@@ -132,7 +132,7 @@ static func make(p_schema: M6SchemaConfig, p_prologue: Callable) -> JourneyForec
 
 
 static func _gone(job: Job) -> void:
-	WorkerThreadPool.wait_for_task_completion(job.task)     # it is at its last line: nothing is waited for
+	TaskBook.wait_for_task_completion(job.task)     # it is at its last line: nothing is waited for
 	_running -= 1
 	if not job.cancelled:
 		if _known.size() >= KEEP:
@@ -286,7 +286,7 @@ func _start(before: int) -> void:
 	_job = j
 	_running += 1
 	_say("running", {})
-	j.task = WorkerThreadPool.add_task(j.run, false, "JourneyForecast")
+	j.task = TaskBook.add_task(j.run, false, "JourneyForecast")
 
 
 func _say(p_state: String, r: Dictionary) -> void:

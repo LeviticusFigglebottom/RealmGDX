@@ -233,7 +233,7 @@ func _build_terrain() -> void:
 	var bmesh: Array = []
 	bmesh.resize(bkeys.size())
 	var tmat := home_ground_material()
-	var bgrp := WorkerThreadPool.add_group_task(func(b: int) -> void:
+	var bgrp := TaskBook.add_group_task(func(b: int) -> void:
 		var bt := Kit.Batch.new()
 		for t2: int in blocks[bkeys[b]]:
 			bt.add_arrays(out[t2], Transform3D.IDENTITY)
@@ -332,7 +332,7 @@ static func rim_tiles() -> PackedInt32Array:
 func _mesh_terrain(out: Array, relief: PackedFloat32Array, only := PackedInt32Array()) -> void:
 	var fld := field
 	var all := only.is_empty()
-	var grp := WorkerThreadPool.add_group_task(func(k0: int) -> void:
+	var grp := TaskBook.add_group_task(func(k0: int) -> void:
 		var t := k0 if all else only[k0]
 		var a: Array = M.build_tile(fld, t)
 		# P1 perf: each tile's height span on its worker (was a loop over every 7th vertex on the main thread)
@@ -423,7 +423,7 @@ func _start_terrain_read() -> void:
 	var open_rim := not field.border.is_empty()
 	var out: Array = [{}]
 	var n := F.TILES * F.TILES
-	var task := WorkerThreadPool.add_task(func() -> void:
+	var task := TaskBook.add_task(func() -> void:
 		for k in paths.size():
 			var got := _terrain_file_read(paths[k], n)
 			if not got.is_empty():
@@ -482,7 +482,7 @@ func _start_terrain_write(out: Array, relief: PackedFloat32Array) -> void:
 	var ship_id := String(field.get("ship_identity"))
 	var shut := field.border.is_empty()       # only the valley with nothing round it may be shipped
 	var n := out.size()
-	_terrain_write = WorkerThreadPool.add_task(func() -> void:
+	_terrain_write = TaskBook.add_task(func() -> void:
 		DirAccess.make_dir_recursive_absolute(F.CACHE_DIR)
 		var tmp := "%s.%d.tmp" % [path, OS.get_process_id()]
 		var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
@@ -525,7 +525,7 @@ func _finish_pf_writes() -> void:
 
 func _finish_terrain_write() -> void:
 	if _terrain_write >= 0:
-		WorkerThreadPool.wait_for_task_completion(_terrain_write)
+		TaskBook.wait_for_task_completion(_terrain_write)
 		_terrain_write = -1
 
 
@@ -597,7 +597,7 @@ func _start_far_rows() -> void:
 		haze = Color(String((lk as RegionBiomeLook).wear["haze_of"])).srgb_to_linear()
 	for hx in RING_COLS:
 		cols.append(Color(hx).srgb_to_linear())
-	var grp := WorkerThreadPool.add_group_task(func(j: int) -> void:
+	var grp := TaskBook.add_group_task(func(j: int) -> void:
 		var hc := PackedFloat32Array()        # the corners along this row's near edge
 		hc.resize(n + 1)
 		for i in n + 1:
@@ -665,7 +665,7 @@ func _start_far_quads() -> void:
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("far_ring.rows_wait", lt)
 	var out: Array = [null]
-	var task := WorkerThreadPool.add_task(func() -> void: out[0] = _far_quads(rows, tops, gone, n, cell, half0, told, wet), true, "voxel far ring quads")
+	var task := TaskBook.add_task(func() -> void: out[0] = _far_quads(rows, tops, gone, n, cell, half0, told, wet), true, "voxel far ring quads")
 	_far_q = {"task": task, "out": out}
 
 
@@ -1144,7 +1144,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 		for k in n:
 			scan_row.call(k)
 	else:
-		var scan_grp := WorkerThreadPool.add_group_task(scan_row, n, -1, true, "voxel flora scan")
+		var scan_grp := TaskBook.add_group_task(scan_row, n, -1, true, "voxel flora scan")
 		LoadTrace.wait_group(scan_grp)
 	var feet := {}                      # lattice cell -> where its tree stands
 	for k in n:
@@ -1445,7 +1445,7 @@ func _build_flora() -> void:
 	out.resize(cells)
 	LoadTrace.add("flora.meshes", lt)
 	lt = Time.get_ticks_usec()
-	var grp := WorkerThreadPool.add_group_task(_cover_task.bind(out), cells, -1, true, "voxel cover")
+	var grp := TaskBook.add_group_task(_cover_task.bind(out), cells, -1, true, "voxel cover")
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("flora.cover_wait", lt)
 	lt = Time.get_ticks_usec()
@@ -2268,7 +2268,7 @@ func _build_dressing(between := Callable()) -> void:
 	cell_mesh.resize(cell_keys.size())
 	var mat_v := material() if visuals else null
 	var mat_g := glow_material() if visuals else null
-	var grp2 := WorkerThreadPool.add_group_task(func(ci: int) -> void:
+	var grp2 := TaskBook.add_group_task(func(ci: int) -> void:
 		var bt := Kit.Batch.new()
 		var faces := PackedVector3Array()
 		for si: int in by_cell[cell_keys[ci]]:
@@ -2674,15 +2674,15 @@ var _water_flow: WaterFlow = null       # the river's and the millrace's current
 
 func _build_water() -> void:
 	var falls: Array = [null]
-	var ft := WorkerThreadPool.add_task(_falls_task.bind(falls), true, "falls sheet")
+	var ft := TaskBook.add_task(_falls_task.bind(falls), true, "falls sheet")
 	_water_flow = WaterFlow.belorgard(landscape)
 	var tiles := F.TILES * F.TILES
 	var out: Array = []
 	out.resize(tiles)
 	home_look()                            # made here, the workers only read it
-	var grp := WorkerThreadPool.add_group_task(_water_task.bind(out), tiles, -1, true, "voxel water")
+	var grp := TaskBook.add_group_task(_water_task.bind(out), tiles, -1, true, "voxel water")
 	LoadTrace.wait_group(grp)
-	WorkerThreadPool.wait_for_task_completion(ft)
+	TaskBook.wait_for_task_completion(ft)
 	_mount_falls(falls[0] as Array)
 	var batch := Kit.Batch.new()
 	for t in tiles:
@@ -2736,7 +2736,7 @@ func _build_ice() -> void:
 	if not is_instance_valid(_water_flow):
 		_water_flow = WaterFlow.belorgard(landscape)
 	_ice_rects.resize(F.TILES * F.TILES)
-	LoadTrace.wait_group(WorkerThreadPool.add_group_task(_ice_task, F.TILES * F.TILES, -1, true, "ice"))
+	LoadTrace.wait_group(TaskBook.add_group_task(_ice_task, F.TILES * F.TILES, -1, true, "ice"))
 	var body := StaticBody3D.new()
 	body.name = "Ice"
 	body.collision_layer = 1

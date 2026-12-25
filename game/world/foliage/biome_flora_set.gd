@@ -60,7 +60,7 @@ func let_go() -> void:
 	_helpers = -1
 	_mutex.unlock()
 	if grp >= 0:
-		WorkerThreadPool.wait_for_group_task_completion(grp)
+		TaskBook.wait_for_group_task_completion(grp)
 
 
 static func is_tree_spec(spec: Dictionary) -> bool:
@@ -94,7 +94,7 @@ func start(names: Array, mat: Material, helpers := 0, glow_mat: Material = null)
 	var n := mini(helpers, _todo.size())
 	_mutex.unlock()
 	if n > 0 and _helpers < 0:
-		_helpers = WorkerThreadPool.add_group_task(func(_i: int) -> void: _work(), n, -1, false, "biome flora variants")
+		_helpers = TaskBook.add_group_task(func(_i: int) -> void: _work(), n, -1, false, "biome flora variants")
 
 
 ## Builds until nothing is left to take, then waits for the variants other threads are growing.
@@ -109,7 +109,7 @@ func ensure() -> void:
 		OS.delay_msec(2)
 	_mutex.lock()
 	if _helpers >= 0 and WorkerThreadPool.is_group_task_completed(_helpers):
-		WorkerThreadPool.wait_for_group_task_completion(_helpers)
+		TaskBook.wait_for_group_task_completion(_helpers)
 		_helpers = -1
 	build_ms = Time.get_ticks_msec() - _t0
 	_mutex.unlock()

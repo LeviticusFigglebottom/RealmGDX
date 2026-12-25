@@ -304,6 +304,7 @@ var _open_from := {}                   # SiteRun -> whether the land leaves the 
 var _open_eye := Vector3.INF
 var shy := true                        # false: what an arrival did not wait for comes when it is ready, before his eyes or not (tests: the planted fault)
 var _late := {}                        # pages an arrival was let go without: their silhouettes were behind him or a hill
+static var planted_left := false
 var _late_steps: Array = []            # [step, what it brings (SiteRun or page)]: ready, and waiting until he looks elsewhere
 var hold_all := false                 # tests only, the planted fault: every site of the country is wanted, as it once was
 var _want := {}                       # prefab key -> its need (_wanted_keys), and when it was made
@@ -375,7 +376,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 				strips.append(Vector2i(sx, sz))
 	var out: Array = []
 	out.resize(strips.size())
-	var grp := WorkerThreadPool.add_group_task(func(k: int) -> void:
+	var grp := TaskBook.add_group_task(func(k: int) -> void:
 		var p: Vector2i = strips[k]
 		var f := RegionPageField.new()
 		f.setup_page(design, p, seed_val, use_native)
@@ -657,7 +658,7 @@ static func _nearest_in(rects: Array, x: float, z: float, inset: float) -> Vecto
 ## surfaces) is answered only by this thread, and a bare wait here stood still for ever when the world was closed over a growing town.
 static func _join(task: int) -> void:
 	_CraftJob.serve_growth(task, false)
-	WorkerThreadPool.wait_for_task_completion(task)
+	TaskBook.wait_for_task_completion(task)
 
 
 func _exit_tree() -> void:
@@ -715,12 +716,14 @@ func _exit_tree() -> void:
 				(job[1][nk] as Node).free()
 	_far_jobs.clear()
 	_site_far_jobs.clear()
-	for late: Array in _late_steps:
-		if late[1] is Vector2i:
+	var waiting: Array = [] if planted_left else (_misc_steps + _late_steps.map(func(late: Array) -> Callable: return late[0]))
+	for step: Callable in waiting:
+		for brought: Variant in step.get_bound_arguments():
 			for nk2: String in ["node", "smoke"]:
-				var nd2: Variant = ((late[0] as Callable).get_bound_arguments()[0] as Dictionary).get(nk2)
-				if nd2 != null:
+				var nd2: Variant = (brought as Dictionary).get(nk2) if brought is Dictionary else null
+				if is_instance_valid(nd2) and nd2 is Node and (nd2 as Node).get_parent() == null:
 					(nd2 as Node).free()
+	_misc_steps.clear()
 	_late_steps.clear()
 	for q in _quads:
 		if q.task >= 0:
@@ -966,7 +969,7 @@ func _soon(r: Rect2) -> float:
 func _want_pages(focus: Array[Vector3]) -> void:
 	for k in range(_drop_tasks.size() - 1, -1, -1):
 		if WorkerThreadPool.is_task_completed(_drop_tasks[k]):
-			WorkerThreadPool.wait_for_task_completion(_drop_tasks[k])
+			TaskBook.wait_for_task_completion(_drop_tasks[k])
 			_drop_tasks.remove_at(k)
 	if not _look:
 		return
@@ -983,7 +986,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 		if pg.task >= 0:
 			if _done(pg.task):
 				var tp := Time.get_ticks_usec()
-				WorkerThreadPool.wait_for_task_completion(pg.task)
+				TaskBook.wait_for_task_completion(pg.task)
 				pg.task = -1
 				_changed("page built")
 				# Ready is a promise that the field is there and whole: every block and quad of the page reads it on a worker. (A page
@@ -1012,7 +1015,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 			pg.field = null
 			pg.ready = false
 			_changed("page let go")
-			_drop_tasks.append(WorkerThreadPool.add_task(func() -> void: hold.clear(), false, "region page drop"))
+			_drop_tasks.append(TaskBook.add_task(func() -> void: hold.clear(), false, "region page drop"))
 			_log("page %s field dropped" % p)
 			_note_step("_page_drop", Time.get_ticks_usec() - td)
 	# One page field at a time, the nearest first. A page task hands its cells to the pool and waits for them; a waiting
@@ -1023,7 +1026,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 		next.t0 = Time.get_ticks_msec()
 		next.ready = false
 		next.before = _pages_done
-		next.task = _start(WorkerThreadPool.add_task(_page_task.bind(next), true, "region page"))
+		next.task = _start(TaskBook.add_task(_page_task.bind(next), true, "region page"))
 		_changed("page begun")
 
 
@@ -1120,7 +1123,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 	for b in _near_blocks:                  # a held arrival's place is a focus point too (ValleyWorld._region_focus_points)
 		if b.state == WORKING:
 			if _done(b.task):
-				WorkerThreadPool.wait_for_task_completion(b.task)
+				TaskBook.wait_for_task_completion(b.task)
 				b.task = -1
 				if not b.out.has("ms"):              # its job broke off: once more, then it is given up
 					b.failed += 1
@@ -1174,7 +1177,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 		best.gen += 1
 		best.t0 = Time.get_ticks_msec()
 		best.out = {}
-		best.task = _start(WorkerThreadPool.add_task(_block_task.bind(best), (held_ahead and best_d < 0.0) or (lead_s > 0.0 and best_d < GROUND_SOON_M), "region block"))
+		best.task = _start(TaskBook.add_task(_block_task.bind(best), (held_ahead and best_d < 0.0) or (lead_s > 0.0 and best_d < GROUND_SOON_M), "region block"))
 		_changed("block begun")
 
 
@@ -1460,7 +1463,7 @@ func _start_sites(focus: Array[Vector3], first: Array[Vector3]) -> void:
 	for run2 in site_runs:
 		if run2.state == WORKING:
 			if _done(run2.task):
-				WorkerThreadPool.wait_for_task_completion(run2.task)
+				TaskBook.wait_for_task_completion(run2.task)
 				run2.task = -1
 				if not run2.out.has("body"):
 					run2.failed += 1
@@ -1503,7 +1506,7 @@ func _start_sites(focus: Array[Vector3], first: Array[Vector3]) -> void:
 		var mat := overworld.material() if visuals else null
 		var glow := overworld.glow_material() if visuals else null
 		_changed("site begun")
-		best.task = _start(WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), best_d < 0.0, "region site"))   # ahead of the pool's scenery when someone waits
+		best.task = _start(TaskBook.add_task(_site_task.bind(best, mat, glow), best_d < 0.0, "region site"))   # ahead of the pool's scenery when someone waits
 
 
 func _want_sites(focus: Array[Vector3]) -> void:
@@ -1514,7 +1517,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		var gj: Array = _grow[k]
 		if not _look or not _done(gj[0]):
 			continue
-		WorkerThreadPool.wait_for_task_completion(gj[0])
+		TaskBook.wait_for_task_completion(gj[0])
 		_grow.remove_at(k)
 		var key: String = gj[1]
 		_key_state[key] = 2
@@ -1538,7 +1541,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 			if float(want[key2]) >= FAR_NEED:
 				_far_only[key2] = true
 			_key_t0[key2] = Time.get_ticks_msec()
-			_grow.append([_start(WorkerThreadPool.add_task(_grow_task.bind(_key_part[key2] as Dictionary), true, "region site prefab")), key2])
+			_grow.append([_start(TaskBook.add_task(_grow_task.bind(_key_part[key2] as Dictionary), true, "region site prefab")), key2])
 			if not fresh:
 				_changed("house begun")
 	_let_go_of_keys(want)
@@ -1548,11 +1551,11 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		_want_far_sites()
 		_store_next()
 	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
-		WorkerThreadPool.wait_for_task_completion(_pack_task)
+		TaskBook.wait_for_task_completion(_pack_task)
 		_pack_task = -1
 	if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
 		_packed_at = Time.get_ticks_msec()
-		_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
+		_pack_task = TaskBook.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
 
 
 ## Grown houses go to disk one at a time on a low-priority worker, and the cache is held to its size after the last.
@@ -1560,7 +1563,7 @@ func _store_next() -> void:
 	if _store_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_store_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_store_task)
+		TaskBook.wait_for_task_completion(_store_task)
 		_store_task = -1
 	if _to_store.is_empty():
 		for prop: Dictionary in sites_kit.props_to_store():
@@ -1571,7 +1574,7 @@ func _store_next() -> void:
 		return
 	var part: Dictionary = _key_part[_to_store.pop_front()]
 	var last := _to_store.is_empty()
-	_store_task = WorkerThreadPool.add_task(func() -> void:
+	_store_task = TaskBook.add_task(func() -> void:
 		sites_kit.store_finished(part)
 		if last:
 			RegionSites.CraftJob.prune(), false, "region store finished prefab")
@@ -1951,7 +1954,7 @@ func _want_far_sites() -> void:
 	# 1. What the disk has: one site after another on a low-priority worker, the nearest first.
 	if _far_look != null:
 		if WorkerThreadPool.is_task_completed(_far_look_task):
-			WorkerThreadPool.wait_for_task_completion(_far_look_task)
+			TaskBook.wait_for_task_completion(_far_look_task)
 			var got: Dictionary = _far_look.far
 			_far_look.far_state = FAR_FOUND
 			if not got.has("arrays"):
@@ -1969,7 +1972,7 @@ func _want_far_sites() -> void:
 			if run.far_state == FAR_NONE:
 				run.far_state = FAR_LOOKING
 				_far_look = run
-				_far_look_task = WorkerThreadPool.add_task(func() -> void: run.far = sites_kit.far_find(run.st); run.missing = run.far["missing"], false, "region far look")
+				_far_look_task = TaskBook.add_task(func() -> void: run.far = sites_kit.far_find(run.st); run.missing = run.far["missing"], false, "region far look")
 				break
 	# 2. The nearest site whose silhouette or kinds are not on disk: grown kind by kind, each let go again once it is
 	#    drawn into the silhouette and stored.
@@ -2009,7 +2012,7 @@ func _want_far_sites() -> void:
 		var smoke_mat := ShaderMaterial.new()
 		smoke_mat.shader = load("res://world/grammar/voxel_smoke.gdshader")
 		var slot := {}
-		_site_far_jobs.append([WorkerThreadPool.add_task(_far_sites_task.bind(p2, fars, slots, mat, smoke_mat, slot), false, "region far sites"), slot, p2])
+		_site_far_jobs.append([TaskBook.add_task(_far_sites_task.bind(p2, fars, slots, mat, smoke_mat, slot), false, "region far sites"), slot, p2])
 		for run5: SiteRun in by_page[p2]:
 			run5.far = {"arrays": []}      # the page has it now
 
@@ -2019,7 +2022,7 @@ func _far_step() -> void:
 	if _far_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_far_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_far_task)
+		TaskBook.wait_for_task_completion(_far_task)
 		_far_task = -1
 		if _far_key != "":
 			_far_todo.erase(_far_key)
@@ -2033,7 +2036,7 @@ func _far_step() -> void:
 		if int(_key_state.get(key, 0)) == 3:
 			_far_key = key
 			var f := _far_work
-			_far_task = WorkerThreadPool.add_task(func() -> void:
+			_far_task = TaskBook.add_task(func() -> void:
 				if is_instance_valid(f):
 					sites_kit.far_add(f, key), false, "region far kind")
 			return
@@ -2044,7 +2047,7 @@ func _far_step() -> void:
 		var f2 := _far_work
 		_far_out = {}
 		var out := _far_out
-		_far_task = WorkerThreadPool.add_task(func() -> void:
+		_far_task = TaskBook.add_task(func() -> void:
 			out["far"] = sites_kit.far_end(f2)
 			sites_kit.far_store(f2.st, out["far"]), false, "region far end")
 
@@ -2961,7 +2964,7 @@ func _start_far_ground() -> void:
 	for p: Vector2i in order:
 		_far_ground_todo.append([p, mat])
 	_far_dispatch()
-	_home_far_task = WorkerThreadPool.add_task(_home_far_ground.bind(mat), false, "Belorgard's far ground")
+	_home_far_task = TaskBook.add_task(_home_far_ground.bind(mat), false, "Belorgard's far ground")
 
 
 ## The river through Belorgard's own upper channel, which is a dry bed in its frozen cells: one water mesh from its
@@ -3035,7 +3038,7 @@ func _far_dispatch() -> void:
 	while not _far_ground_todo.is_empty() and _far_jobs.size() < maxi(1, OS.get_processor_count() / 8):
 		var next: Array = _far_ground_todo.pop_front()
 		var slot := {"level": int(_far_level.get(next[0], 0))}
-		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(next[0], slot, next[1]), false, "region far ground"), slot, next[0]])
+		_far_jobs.append([TaskBook.add_task(_far_ground_task.bind(next[0], slot, next[1]), false, "region far ground"), slot, next[0]])
 
 
 ## Belorgard's own far ground. Seen from another page its terrain tiles past 416 m are not drawn
@@ -3464,7 +3467,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 func _want_far(focus: Array[Vector3]) -> void:
 	_far_follow(focus)
 	if _home_far_task >= 0 and WorkerThreadPool.is_task_completed(_home_far_task):
-		WorkerThreadPool.wait_for_task_completion(_home_far_task)
+		TaskBook.wait_for_task_completion(_home_far_task)
 		_home_far_task = -1
 		_misc_steps.append(func() -> void:
 			home_far = _home_far_slot["node"]
@@ -3476,7 +3479,7 @@ func _want_far(focus: Array[Vector3]) -> void:
 	for k in _far_jobs.size():
 		var job: Array = _far_jobs[k]
 		if WorkerThreadPool.is_task_completed(job[0]):
-			WorkerThreadPool.wait_for_task_completion(job[0])
+			TaskBook.wait_for_task_completion(job[0])
 			_far_jobs.remove_at(k)
 			_misc_steps.append(_step_far_ground.bind(job[1] as Dictionary, job[2] as Vector2i))
 			_far_dispatch()
@@ -3485,7 +3488,7 @@ func _want_far(focus: Array[Vector3]) -> void:
 	for k2 in _site_far_jobs.size():
 		var sj: Array = _site_far_jobs[k2]
 		if WorkerThreadPool.is_task_completed(sj[0]):
-			WorkerThreadPool.wait_for_task_completion(sj[0])
+			TaskBook.wait_for_task_completion(sj[0])
 			_site_far_jobs.remove_at(k2)
 			_site_far_pending += 1
 			_misc_steps.append(_step_far_sites.bind(sj[1] as Dictionary, sj[2] as Vector2i))
@@ -3496,7 +3499,7 @@ func _want_far(focus: Array[Vector3]) -> void:
 		var q := _quad_busy
 		if not WorkerThreadPool.is_task_completed(q.task):
 			return
-		WorkerThreadPool.wait_for_task_completion(q.task)
+		TaskBook.wait_for_task_completion(q.task)
 		q.task = -1
 		_quad_busy = null
 		far_stats["quad_ms_max"] = maxf(float(far_stats.get("quad_ms_max", 0.0)), float(q.out["ms"]))
@@ -3526,7 +3529,7 @@ func _want_far(focus: Array[Vector3]) -> void:
 		best.state = WORKING
 		best.page.busy += 1
 		_quad_busy = best
-		best.task = WorkerThreadPool.add_task(_quad_task.bind(best, best.page.field), false, "region far trees")
+		best.task = TaskBook.add_task(_quad_task.bind(best, best.page.field), false, "region far trees")
 
 
 ## A quad's far trees go into the tree once their buffers are uploaded (the page stays busy until then): its root
@@ -3626,13 +3629,13 @@ func _free_unhung() -> void:
 	if _free_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_free_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_free_task)
+		TaskBook.wait_for_task_completion(_free_task)
 		_free_task = -1
 	var batch := _unhung
 	var vals := _unhung_vals
 	_unhung = []
 	_unhung_vals = []
-	_free_task = WorkerThreadPool.add_task(func() -> void:
+	_free_task = TaskBook.add_task(func() -> void:
 		vals.clear()
 		for nd: Node in batch:
 			if is_instance_valid(nd):
@@ -3879,7 +3882,7 @@ func _dispatch_uploads() -> void:
 		return
 	var batch := _up_batch
 	_up_batch = []
-	_up_task = WorkerThreadPool.add_task(func() -> void:
+	_up_task = TaskBook.add_task(func() -> void:
 		for up: Array in batch:
 			upload(up), true, "region uploads")
 
@@ -3901,7 +3904,7 @@ func _uploading() -> bool:
 		return false
 	if not WorkerThreadPool.is_task_completed(_up_task):
 		return true
-	WorkerThreadPool.wait_for_task_completion(_up_task)
+	TaskBook.wait_for_task_completion(_up_task)
 	_up_task = -1
 	return false
 

@@ -583,7 +583,7 @@ func warm(only := "") -> void:                    # `only`: the cues of one mani
 			if "." + f.get_extension() in ASSET_EXTS and not _warm_out.has(n2) and not _stream_cache.has("disk:%s" % n2):
 				want.append(n2)
 				_warm_out[n2] = {"kind": _infer_kind(n2)}
-	_warm_task = WorkerThreadPool.add_task(func() -> void:
+	_warm_task = TaskBook.add_task(func() -> void:
 		for n: String in want:
 			var row: Dictionary = _warm_out[n]
 			row["got"] = _try_load_disk_asset(n, String(row["kind"]), String(row["kind"]) == "loop"), false, "SoundBank.warm")
@@ -607,7 +607,7 @@ func is_warm() -> bool:
 func _take_warm(wait: bool) -> void:
 	if _warm_task < 0 or not (wait or WorkerThreadPool.is_task_completed(_warm_task)):
 		return
-	WorkerThreadPool.wait_for_task_completion(_warm_task)
+	TaskBook.wait_for_task_completion(_warm_task)
 	_warm_task = -1
 	for n: String in _warm_out:
 		var row: Dictionary = _warm_out[n]

@@ -176,14 +176,14 @@ func prewarm_stems() -> void:
 	_prewarm_out.resize(todo.size())
 	var out := _prewarm_out
 	var seed_v := _prewarm_seed
-	_prewarm_task = WorkerThreadPool.add_group_task(func(i: int) -> void:
+	_prewarm_task = TaskBook.add_group_task(func(i: int) -> void:
 		out[i] = synthesize_stem(todo[i], seed_v), todo.size(), -1, true, "music stems")
 
 
 func _harvest_prewarm() -> void:
 	if _prewarm_task < 0:
 		return
-	WorkerThreadPool.wait_for_group_task_completion(_prewarm_task)
+	TaskBook.wait_for_group_task_completion(_prewarm_task)
 	_prewarm_task = -1
 	for i in _prewarm_states.size():
 		var wav: Variant = _prewarm_out[i]
@@ -228,7 +228,7 @@ func setup(
 ## Clean zero-leak teardown (stops playback, releases stream references, frees child players if requested).
 func teardown(free_children: bool = true) -> void:
 	if _prewarm_task >= 0:
-		WorkerThreadPool.wait_for_group_task_completion(_prewarm_task)
+		TaskBook.wait_for_group_task_completion(_prewarm_task)
 		_prewarm_task = -1
 		_prewarm_states = []
 		_prewarm_out = []

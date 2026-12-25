@@ -112,7 +112,7 @@ func _wait_group(grp: int) -> void:
 	if high_priority:
 		LoadTrace.wait_group(grp)
 	else:
-		WorkerThreadPool.wait_for_group_task_completion(grp)
+		TaskBook.wait_for_group_task_completion(grp)
 
 
 func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = []) -> void:
@@ -148,7 +148,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 		tiles_m.resize(TILES * TILES)
 		tiles_r.resize(TILES * TILES)
 		t1 = Time.get_ticks_msec()
-		var grp := WorkerThreadPool.add_group_task(_tile_task, TILES * TILES, -1, true, "voxel terrain field")
+		var grp := TaskBook.add_group_task(_tile_task, TILES * TILES, -1, true, "voxel terrain field")
 		_wait_group(grp)
 		build_steps["tiles_ms"] = Time.get_ticks_msec() - t1
 		t1 = Time.get_ticks_msec()
@@ -687,7 +687,7 @@ func collision_heights() -> PackedFloat32Array:
 	out.resize(NODES * NODES)
 	var rows: Array = []
 	rows.resize(NODES)
-	var grp := WorkerThreadPool.add_group_task(func(nj: int) -> void:
+	var grp := TaskBook.add_group_task(func(nj: int) -> void:
 		var row := PackedFloat32Array()
 		row.resize(NODES)
 		var cj1 := mini(nj * 2, N - 1)
@@ -791,7 +791,7 @@ func _find_bumps(only: Array = []) -> Array:
 		ids = range(TILES * TILES)
 	var found: Array = []
 	found.resize(ids.size())
-	var grp := WorkerThreadPool.add_group_task(func(k: int) -> void:
+	var grp := TaskBook.add_group_task(func(k: int) -> void:
 		var t := int(ids[k])
 		var ti := posmod(t, TILES)
 		var tj := int(t / float(TILES))
@@ -933,7 +933,7 @@ func _prepare_road_beds() -> void:
 func _build_design_grids() -> void:
 	var rows: Array = []
 	rows.resize(dg)
-	var grp := WorkerThreadPool.add_group_task(_design_row_task.bind(rows), dg, -1, high_priority, "voxel terrain design")
+	var grp := TaskBook.add_group_task(_design_row_task.bind(rows), dg, -1, high_priority, "voxel terrain design")
 	_wait_group(grp)
 	d_h.resize(dg * dg)
 	d_road.resize(dg * dg)

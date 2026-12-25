@@ -449,7 +449,7 @@ func _start_build(pick: Dictionary) -> bool:
 	var site := ValleyMatterSite.new()
 	var holder := {}
 	var want_meshes := visuals and async_step
-	var task := WorkerThreadPool.add_task(func() -> void:
+	var task := TaskBook.add_task(func() -> void:
 		site.build(o)
 		if want_meshes:
 			holder["meshes"] = ValleyMatterView.build_all(site.region), false, ScreenWords.w("valley.spell_caster.valley_matter_site"))
@@ -487,7 +487,7 @@ func wake_near(world_p: Vector3) -> void:
 
 func _finish_pending(sid: String) -> ValleyMatterSite:
 	var p: Dictionary = _pending[sid]
-	WorkerThreadPool.wait_for_task_completion(int(p.task))
+	TaskBook.wait_for_task_completion(int(p.task))
 	_pending.erase(sid)
 	return _attach_site(p.site, (p.holder as Dictionary).get("meshes", {}))
 
@@ -973,10 +973,10 @@ func _regen_will(dt: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		if not _job.is_empty():
-			WorkerThreadPool.wait_for_task_completion(int(_job.task))
+			TaskBook.wait_for_task_completion(int(_job.task))
 			_job = {}
 		for sid: String in _pending:
-			WorkerThreadPool.wait_for_task_completion(int(_pending[sid].task))
+			TaskBook.wait_for_task_completion(int(_pending[sid].task))
 		_pending.clear()
 		for site in sites:
 			site.dispose()             # the closures that bind a site to itself (deed sink, body getters) let it go
@@ -1102,7 +1102,7 @@ func _kick() -> void:
 			_fluid_pending[s.site_id] = {}
 	var job := {sites = stepping, eyes = eyes, meshes = visuals, mesh_ms = float(ladder.rung().mesh_ms),
 		fluid = _fluid_pending, results = {}, ms = 0.0, sim = 0.0}
-	job["task"] = WorkerThreadPool.add_task(_worker_step.bind(job), false, ScreenWords.w("valley.spell_caster.valley_matter_step"))
+	job["task"] = TaskBook.add_task(_worker_step.bind(job), false, ScreenWords.w("valley.spell_caster.valley_matter_step"))
 	_job = job
 
 
@@ -1129,7 +1129,7 @@ func join_step() -> void:
 	if _job.is_empty():
 		return
 	var job := _job
-	WorkerThreadPool.wait_for_task_completion(int(job.task))
+	TaskBook.wait_for_task_completion(int(job.task))
 	_job = {}
 	var t0 := Time.get_ticks_usec()
 	_post_step(job.sites, job.results)

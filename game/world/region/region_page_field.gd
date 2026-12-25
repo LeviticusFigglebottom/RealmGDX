@@ -186,8 +186,8 @@ func build_page() -> void:
 		for t in TILES * TILES:
 			_tile_task(t)
 	else:
-		var grp := WorkerThreadPool.add_group_task(_tile_task, TILES * TILES, -1, false, "region page cells")
-		WorkerThreadPool.wait_for_group_task_completion(grp)
+		var grp := TaskBook.add_group_task(_tile_task, TILES * TILES, -1, false, "region page cells")
+		TaskBook.wait_for_group_task_completion(grp)
 	timings["cells_ms"] = (Time.get_ticks_usec() - t0) / 1000
 	t0 = Time.get_ticks_usec()
 	_fix_bumps()
@@ -278,10 +278,10 @@ func _build_design_grids() -> void:
 		if serial:
 			nat.call(&"design_rows", j0, j1)
 		else:
-			var grp := WorkerThreadPool.add_group_task(func(k: int) -> void:
+			var grp := TaskBook.add_group_task(func(k: int) -> void:
 				nat.call(&"design_rows", j0 + k * chunk, mini(j0 + (k + 1) * chunk, j1)),
 				int(ceil(float(j1 - j0) / float(chunk))), -1, high_priority, "region page design")
-			WorkerThreadPool.wait_for_group_task_completion(grp)
+			TaskBook.wait_for_group_task_completion(grp)
 		var g: Array = native.call(&"design_end")
 		d_h = g[0]; d_road = g[1]; d_bed = g[2]; d_river = g[3]; d_slope = g[4]; d_hw = g[5]; d_forest = g[6]
 		d_water = g[7]; d_dry = g[8]; d_rock = g[9]; d_moss = g[10]; d_kind = g[11]; d_dir = g[12]
@@ -306,10 +306,10 @@ func _build_design_grids() -> void:
 		for j in range(j0, j1):
 			rows[j] = _design_row(j, i0, i1)
 	else:
-		var grp2 := WorkerThreadPool.add_group_task(func(k: int) -> void:
+		var grp2 := TaskBook.add_group_task(func(k: int) -> void:
 			rows[j0 + k] = _design_row(j0 + k, i0, i1),
 			j1 - j0, -1, high_priority, "region page design")
-		WorkerThreadPool.wait_for_group_task_completion(grp2)
+		TaskBook.wait_for_group_task_completion(grp2)
 	var dsts := _float_grids()
 	for j in range(j0, j1):
 		var r: Array = rows[j]

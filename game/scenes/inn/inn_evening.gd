@@ -366,7 +366,7 @@ func _build_steps() -> Array:
 		_region_registry()
 		_make_materials()
 		if staged_build:         # pure data on a worker; the main thread goes on drawing the valley
-			_region_task = WorkerThreadPool.add_task(func() -> void:
+			_region_task = TaskBook.add_task(func() -> void:
 				builder.volume.bake_sky()
 				_carve_volume(), false, ScreenWords.w("inn.evening.inn_sky_and_carve"))
 		else:
@@ -380,7 +380,7 @@ func _build_steps() -> Array:
 			_region_task = -1
 		start_visual_tiles()     # P1 perf: the tiles and collision faces mesh on workers under the region
 		if staged_build:
-			_region_task = WorkerThreadPool.add_task(_finish_region, false, ScreenWords.w("inn.evening.inn_matter_region"))
+			_region_task = TaskBook.add_task(_finish_region, false, ScreenWords.w("inn.evening.inn_matter_region"))
 		else:
 			_finish_region()
 		return true])
@@ -438,7 +438,7 @@ func _build_steps() -> Array:
 			var pal: VoxelPalette = builder.pal
 			var out: Array = [null, -1]
 			var reg := region
-			_clone_job = {"out": out, "task": WorkerThreadPool.add_task(func() -> void:
+			_clone_job = {"out": out, "task": TaskBook.add_task(func() -> void:
 				var c := ViewT.CollisionStreamT.copy_of(vol, pal)
 				c.bake_sky()
 				out[1] = 1 if ViewT.clone_matches(reg, c) else 0   # round five: the mesh check off the main thread
@@ -447,7 +447,7 @@ func _build_steps() -> Array:
 		if not _clone_job.is_empty():
 			if staged_build and not WorkerThreadPool.is_task_completed(int(_clone_job["task"])):
 				return false
-			WorkerThreadPool.wait_for_task_completion(int(_clone_job["task"]))
+			TaskBook.wait_for_task_completion(int(_clone_job["task"]))
 			_pre_clone = (_clone_job["out"] as Array)[0]
 			_pre_clone_ok = int((_clone_job["out"] as Array)[1])
 			_clone_job = {}

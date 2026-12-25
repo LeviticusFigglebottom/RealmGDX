@@ -135,7 +135,7 @@ func _plan(world: String, settlements: Array, world_seed: int, home_id: int, ove
 	if _asked == world:
 		return false
 	_asked = world
-	_tasks.append(WorkerThreadPool.add_task(_work.bind(script, [world_seed, settlements.duplicate(true), home_id, overrides.duplicate(true), _home_land, RegionSwitch.for_new()], world, weakref(self)), false, "start places"))      # l10n: ok (the name of a worker's task)
+	_tasks.append(TaskBook.add_task(_work.bind(script, [world_seed, settlements.duplicate(true), home_id, overrides.duplicate(true), _home_land, RegionSwitch.for_new()], world, weakref(self)), false, "start places"))      # l10n: ok (the name of a worker's task)
 	return false
 
 
@@ -154,7 +154,7 @@ func _made(world: String, hams: Array) -> void:
 	_tasks = _tasks.filter(func(id: int) -> bool:
 		if not WorkerThreadPool.is_task_completed(id):
 			return true
-		WorkerThreadPool.wait_for_task_completion(id)
+		TaskBook.wait_for_task_completion(id)
 		return false)
 	if world != _asked:                    # the player has chosen another world since
 		return
@@ -167,7 +167,7 @@ func _made(world: String, hams: Array) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for id: int in _tasks:
-			WorkerThreadPool.wait_for_task_completion(id)
+			TaskBook.wait_for_task_completion(id)
 
 
 ## The numbers the country of this world and home was planned from here, [] when it was not: the journey is laid from the same (weeks go

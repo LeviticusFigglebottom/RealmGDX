@@ -290,7 +290,7 @@ func poll() -> bool:
 	match stage:
 		0:
 			if op == "replace":
-				_task = WorkerThreadPool.add_task(_build_site, false, "craft cell patch: site")
+				_task = TaskBook.add_task(_build_site, false, "craft cell patch: site")
 				stage = 1
 			else:
 				_start_collision()
@@ -346,7 +346,7 @@ static func cancel_all(p_ow: Object) -> int:
 
 func _wait_task() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 		_task = -1
 
 
@@ -405,7 +405,7 @@ func _start_collision() -> void:
 		_:
 			ov.erase(si)
 	# The override table is written only here, on the main thread; the task reads a copy.
-	_task = WorkerThreadPool.add_task(_collision.bind(ov.duplicate()), false, "craft cell patch: collision")
+	_task = TaskBook.add_task(_collision.bind(ov.duplicate()), false, "craft cell patch: collision")
 	stage = 2
 
 

@@ -147,7 +147,7 @@ func _far_step() -> void:
 	if _far_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_far_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_far_task)
+		TaskBook.wait_for_task_completion(_far_task)
 		_far_task = -1
 	if not _far_out.is_empty():
 		# A few thousand trees a frame, each set in a MultiMesh of its own size.
@@ -174,7 +174,7 @@ func _far_step() -> void:
 	_far_dirty = {}
 	_far_out = {}
 	var gone := _gone
-	_far_task = WorkerThreadPool.add_task(func() -> void:
+	_far_task = TaskBook.add_task(func() -> void:
 		var out := {}
 		for j: Array in jobs:
 			if not gone.is_empty():
@@ -320,10 +320,10 @@ func stands_at(p: Vector3) -> bool:
 
 func _exit_tree() -> void:
 	if _far_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_far_task)
+		TaskBook.wait_for_task_completion(_far_task)
 		_far_task = -1
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 		_task = -1
 		_dirty = true                            # parked with a refill under way: ask again on coming back
 
@@ -333,7 +333,7 @@ func _process(_dt: float) -> void:
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 		_task = -1
 		_show()
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
@@ -385,7 +385,7 @@ func _process(_dt: float) -> void:
 					dusk.append_array(row)
 		jobs.append([v, mid, near, bank.call(&"shade_of", v), bank.call(&"mid_of", v), dusk])
 	_out = {}
-	_task = WorkerThreadPool.add_task(_fill.bind(jobs, _at.duplicate(), NEAR_M * reach_k, _out), true, "flora field")
+	_task = TaskBook.add_task(_fill.bind(jobs, _at.duplicate(), NEAR_M * reach_k, _out), true, "flora field")
 
 
 func _fill(jobs: Array, at: Array[Vector3], near_m: float, out: Dictionary) -> void:

@@ -162,7 +162,7 @@ func _ready() -> void:
 	_shaft_mat = ShaderMaterial.new()
 	_shaft_mat.shader = load("res://shaders/nature_shaft.gdshader")
 	var ks := _kinds.keys()
-	_build_task = WorkerThreadPool.add_task(func() -> void:
+	_build_task = TaskBook.add_task(func() -> void:
 		var o := {}
 		for k: String in ks:
 			o[k] = Plants.build(k)
@@ -176,12 +176,12 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	for j: Array in _jobs:
-		WorkerThreadPool.wait_for_task_completion(j[0])
+		TaskBook.wait_for_task_completion(j[0])
 	_jobs.clear()
 	_busy.clear()
 	for t: int in [_pack_task, _build_task]:
 		if t >= 0:
-			WorkerThreadPool.wait_for_task_completion(t)
+			TaskBook.wait_for_task_completion(t)
 	_pack_task = -1
 	_build_task = -1
 	_todo.clear()
@@ -220,7 +220,7 @@ func _process(dt: float) -> void:
 	if _build_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_build_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_build_task)
+		TaskBook.wait_for_task_completion(_build_task)
 		_build_task = -1
 	if not _built.is_empty():
 		for k: String in _built:
@@ -280,7 +280,7 @@ func _process(dt: float) -> void:
 			sets.append((_cells[ring] as Dictionary).duplicate())
 			_packing[ring] = sets.back()
 		_pack = {}
-		_pack_task = WorkerThreadPool.add_task(_pack_job.bind(sets, _pack, focus.duplicate()), true, "ground plants pack")
+		_pack_task = TaskBook.add_task(_pack_job.bind(sets, _pack, focus.duplicate()), true, "ground plants pack")
 
 
 ## What the trees know of the calendar (nature_tree.gdshader `year`): how far autumn has come and how fresh the spring is.
@@ -360,7 +360,7 @@ func _want(focus: Array[Vector3]) -> void:
 			continue
 		var out: Array = []
 		_grass_to = overworld.get_meta(&"grass_to", {})          # here: a node's meta is not to be had on a worker (its grass came up nowhere)
-		_jobs.append([WorkerThreadPool.add_task(_cells_job.bind(list, out, _q), arriving, "ground plants"), list, out])
+		_jobs.append([TaskBook.add_task(_cells_job.bind(list, out, _q), arriving, "ground plants"), list, out])
 
 
 var _bare := {}                               # lane DG: Vector2i (0.25 m column) -> true where the ground was dug: nothing stands there
@@ -405,7 +405,7 @@ func _gather() -> void:
 		var j: Array = _jobs[k]
 		if not WorkerThreadPool.is_task_completed(j[0]):
 			continue
-		WorkerThreadPool.wait_for_task_completion(j[0])
+		TaskBook.wait_for_task_completion(j[0])
 		_jobs.remove_at(k)
 		var out: Array = j[2]
 		for i in (j[1] as Array).size():
@@ -416,7 +416,7 @@ func _gather() -> void:
 				_cells[e[0]][e[1]] = _without_bare(out[i])
 		_dirty = true
 	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
-		WorkerThreadPool.wait_for_task_completion(_pack_task)
+		TaskBook.wait_for_task_completion(_pack_task)
 		_pack_task = -1
 		_todo = _meshes.keys()
 		_sums = [0, 0, 0]

@@ -395,7 +395,7 @@ func _ask_sheet(options: Dictionary) -> void:
 func _draw_sheet(key: Array, copy: CartographySim, options: Dictionary) -> void:
 	_sheet_key = key
 	_sheet_out = []
-	_sheet_task = WorkerThreadPool.add_task(_sheet_work.bind(copy, viewer_slot, options, _sheet_out), true, "the atlas sheet")
+	_sheet_task = TaskBook.add_task(_sheet_work.bind(copy, viewer_slot, options, _sheet_out), true, "the atlas sheet")
 	set_process(true)
 
 
@@ -411,7 +411,7 @@ func _process(_dt: float) -> void:
 
 
 func _take_sheet() -> void:
-	WorkerThreadPool.wait_for_task_completion(_sheet_task)
+	TaskBook.wait_for_task_completion(_sheet_task)
 	_sheet_task = -1
 	var img := _sheet_out[0] as Image if not _sheet_out.is_empty() else null
 	if img != null and not img.is_empty():
@@ -432,7 +432,7 @@ func _show_sheet(img: Image) -> void:
 
 func _drop_sheet() -> void:
 	if _sheet_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_sheet_task)
+		TaskBook.wait_for_task_completion(_sheet_task)
 	_sheet_task = -1
 	_sheet_next = []
 	_sheet_key = []

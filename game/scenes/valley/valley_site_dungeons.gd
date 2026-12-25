@@ -306,7 +306,7 @@ func prefetch(slot: int, level := -1) -> bool:
 	var want_vis := bool(world.get(&"build_visuals_enabled"))
 	var delve := DelveLive.profile_for_world(world)   # cloud DB: the journey's delve setting, read on the main thread
 	var out: Array = [{}]
-	var task := WorkerThreadPool.add_task(func() -> void:
+	var task := TaskBook.add_task(func() -> void:
 		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain, delve),
 		true, "site dungeon level")
 	jobs[lv] = {level = lv, plan = plan, task = task, out = out, slain = slain, steps = null, ctx = {}, ready = false}
@@ -415,7 +415,7 @@ func _drop_job(slot: int, lv: int) -> void:
 		return
 	var job: Dictionary = jobs[lv]
 	if int(job.task) >= 0:
-		WorkerThreadPool.wait_for_task_completion(int(job.task))
+		TaskBook.wait_for_task_completion(int(job.task))
 	var n: Variant = (job.ctx as Dictionary).get("node", null)
 	if n is Node and is_instance_valid(n):
 		(n as Node).free()

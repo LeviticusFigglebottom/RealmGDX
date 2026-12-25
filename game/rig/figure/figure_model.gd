@@ -350,7 +350,7 @@ static func start(j: Job) -> bool:
 	settle_at_the_end(settle)
 	RigBake.material()             # made once, on the main thread
 	FigureOps.bone_index(&"hips")
-	j.task = WorkerThreadPool.add_task(j.run, false, "FigureModel")
+	j.task = TaskBook.add_task(j.run, false, "FigureModel")
 	_running.append(j)
 	return true
 
@@ -358,7 +358,7 @@ static func start(j: Job) -> bool:
 static func finished(j: Job) -> bool:
 	if j.task < 0 or not WorkerThreadPool.is_task_completed(j.task):
 		return false
-	WorkerThreadPool.wait_for_task_completion(j.task)
+	TaskBook.wait_for_task_completion(j.task)
 	j.task = -1
 	_running.erase(j)
 	return true
@@ -423,7 +423,7 @@ static func settle_at_the_end(wait: Callable) -> void:
 static func settle() -> void:
 	for j: Job in _running.duplicate():
 		if j.task >= 0:
-			WorkerThreadPool.wait_for_task_completion(j.task)
+			TaskBook.wait_for_task_completion(j.task)
 			j.task = -1
 	_running.clear()
 	_left.clear()

@@ -85,7 +85,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	for job: Dictionary in _ahead.values() + [_due]:
 		if not job.is_empty():
-			WorkerThreadPool.wait_for_task_completion(int(job.task))
+			TaskBook.wait_for_task_completion(int(job.task))
 	_ahead.clear()
 	_due = {}
 
@@ -206,12 +206,12 @@ func _make(kind: StringName, text: String, n: int) -> Dictionary:
 	var cadence := float(vn.cadence)
 	var bark_seed := RealmRng.hash_string("hero_voice:%d:%d:%d:%s" % [int(appearance.get("seed", 0)), slot, n, kind])
 	var out: Array = [null]
-	var task := WorkerThreadPool.add_task(func() -> void: out[0] = ProceduralFoley.synthesize_bark(notes, cadence, bark_seed), true, "HeroVoice")
+	var task := TaskBook.add_task(func() -> void: out[0] = ProceduralFoley.synthesize_bark(notes, cadence, bark_seed), true, "HeroVoice")
 	return {kind = kind, line = line, notes = notes, cadence = cadence, seed = bark_seed, task = task, out = out}
 
 
 func _sound(job: Dictionary) -> void:
-	WorkerThreadPool.wait_for_task_completion(int(job.task))        # (it is done: this gives the task back)
+	TaskBook.wait_for_task_completion(int(job.task))        # (it is done: this gives the task back)
 	if _player != null and _player.is_inside_tree():
 		_player.stream = (job.out as Array)[0]
 		_player.bus = bus_of(job.kind)
@@ -231,7 +231,7 @@ func speak(kind: StringName, text := "") -> Dictionary:
 	else:
 		job = _make(kind, text, n)
 	if not _due.is_empty():
-		WorkerThreadPool.wait_for_task_completion(int(_due.task))   # (cut short by this one before it sounded)
+		TaskBook.wait_for_task_completion(int(_due.task))   # (cut short by this one before it sounded)
 		_due = {}
 	if WorkerThreadPool.is_task_completed(int(job.task)):
 		_sound(job)

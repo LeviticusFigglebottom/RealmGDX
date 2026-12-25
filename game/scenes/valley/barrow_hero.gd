@@ -61,13 +61,13 @@ func _ask() -> void:
 	PersonFoe.warm_up()                 # what the description code fills lazily, on the main thread
 	var got := _got
 	var r: Dictionary = _row["figure"]
-	_task = WorkerThreadPool.add_task(func() -> void: got[0] = PersonFoe._describe(r, 0x0F0D, true), false, "BarrowHero")
+	_task = TaskBook.add_task(func() -> void: got[0] = PersonFoe._describe(r, 0x0F0D, true), false, "BarrowHero")
 	set_process(true)
 
 
 func _exit_tree() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 		_task = -1
 
 
@@ -75,7 +75,7 @@ func _process(dt: float) -> void:
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 		_task = -1
 		if _got[0] is Dictionary and bool((_got[0] as Dictionary)["ok"]):
 			_raise((_got[0] as Dictionary)["desc"] as Dictionary)

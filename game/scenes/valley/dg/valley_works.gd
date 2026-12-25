@@ -300,12 +300,12 @@ func _exit_tree() -> void:
 	put_away()
 	_clear_nodes()
 	if _leaf_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_leaf_task)
+		TaskBook.wait_for_task_completion(_leaf_task)
 		_leaf_task = -1
 	for g_v: Variant in _ghost_mesh.values():
 		var t := int((g_v as Dictionary)["task"])
 		if t >= 0:
-			WorkerThreadPool.wait_for_task_completion(t)
+			TaskBook.wait_for_task_completion(t)
 			(g_v as Dictionary)["task"] = -1
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
@@ -315,7 +315,7 @@ func _clear_nodes() -> void:
 	for v_v: Variant in _views.values():
 		var v: Dictionary = v_v
 		if int(v["task"]) >= 0:
-			WorkerThreadPool.wait_for_task_completion(int(v["task"]))
+			TaskBook.wait_for_task_completion(int(v["task"]))
 	for c in get_children():
 		if c != _card and c != _ghost_node:
 			remove_child(c)
@@ -604,7 +604,7 @@ func _look(slot: int, recs: Array[Dictionary]) -> void:
 
 static func _start_draw(list: Array[Dictionary], culture: String, biome: String) -> Dictionary:
 	var out: Dictionary = {}
-	var task := WorkerThreadPool.add_task(func() -> void: out["r"] = WorksCraft.draw(list, culture, biome), false, "works look")  # l10n: ok (a worker's task by name)
+	var task := TaskBook.add_task(func() -> void: out["r"] = WorksCraft.draw(list, culture, biome), false, "works look")  # l10n: ok (a worker's task by name)
 	return {"node": null, "task": task, "out": out}
 
 
@@ -614,7 +614,7 @@ func _poll() -> void:
 		var t := int(v["task"])
 		if t < 0 or not WorkerThreadPool.is_task_completed(t):
 			continue
-		WorkerThreadPool.wait_for_task_completion(t)
+		TaskBook.wait_for_task_completion(t)
 		v["task"] = -1
 	for slot_v: Variant in _wanted.keys():
 		var want: Array[String] = _wanted[slot_v]
@@ -636,7 +636,7 @@ func _poll() -> void:
 				_free_node((_views[k2] as Dictionary)["node"])
 				_views.erase(k2)
 	if _leaf_task >= 0 and WorkerThreadPool.is_task_completed(_leaf_task):
-		WorkerThreadPool.wait_for_task_completion(_leaf_task)
+		TaskBook.wait_for_task_completion(_leaf_task)
 		_leaf_task = -1
 		_leaves = _leaf_out
 		for b_v: Variant in _bodies.values():
@@ -646,7 +646,7 @@ func _poll() -> void:
 	for g_v: Variant in _ghost_mesh.values():
 		var g: Dictionary = g_v
 		if int(g["task"]) >= 0 and WorkerThreadPool.is_task_completed(int(g["task"])):
-			WorkerThreadPool.wait_for_task_completion(int(g["task"]))
+			TaskBook.wait_for_task_completion(int(g["task"]))
 			g["task"] = -1
 
 
@@ -680,7 +680,7 @@ func _dress_door(d: WorksDoor) -> void:
 func _start_leaves() -> void:
 	var out: Dictionary = {}
 	_leaf_out = out
-	_leaf_task = WorkerThreadPool.add_task(func() -> void:
+	_leaf_task = TaskBook.add_task(func() -> void:
 		out[false] = WorksCraft.leaf_mesh(false)
 		out[true] = WorksCraft.leaf_mesh(true), false, "works door leaves")  # l10n: ok (a worker's task by name)
 

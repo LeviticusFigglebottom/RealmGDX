@@ -104,7 +104,7 @@ func setup(p_fauna: RegionFauna, opts: Dictionary = {}) -> void:
 		if CreatureLibrary.has(cr2):
 			list.append([cr2, []])
 	# Built or loaded on a worker ahead of need, high priority: the pager's page work must not hold the herds back.
-	_warm = WorkerThreadPool.add_task(func() -> void:
+	_warm = TaskBook.add_task(func() -> void:
 		for e: Array in list:
 			var m := CreatureLibrary.get_model(String(e[0]), e[1])
 			if is_instance_valid(m):
@@ -132,10 +132,10 @@ func setup(p_fauna: RegionFauna, opts: Dictionary = {}) -> void:
 
 func teardown() -> void:
 	if _task != -1:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 		_task = -1
 	if _warm != -1:
-		WorkerThreadPool.wait_for_task_completion(_warm)
+		TaskBook.wait_for_task_completion(_warm)
 		_warm = -1
 	if _creature_dir != "":
 		CreatureSpec.remove_dir(_creature_dir)
@@ -197,7 +197,7 @@ func tick(dt: float, viewers: Array) -> void:
 	var t3 := Time.get_ticks_usec()
 	if visuals:
 		if not _models_ready and _warm != -1 and WorkerThreadPool.is_task_completed(_warm):
-			WorkerThreadPool.wait_for_task_completion(_warm)
+			TaskBook.wait_for_task_completion(_warm)
 			_warm = -1
 			_models_ready = true
 		_draw(picked, dt)
@@ -212,7 +212,7 @@ func tick(dt: float, viewers: Array) -> void:
 ## viewer's reach.
 func _stream(pts: Array[Vector3]) -> void:
 	if _task != -1 and WorkerThreadPool.is_task_completed(_task):
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 		_task = -1
 		for k: int in _batch_out:
 			_cells[k] = _batch_out[k]
@@ -273,7 +273,7 @@ func _stream(pts: Array[Vector3]) -> void:
 		if _batch.size() >= int(_pool.get("cells_per_tick", 6)):
 			break
 	if threaded:
-		_task = WorkerThreadPool.add_task(_plan_batch, true, "region fauna cells")      # high: never queued behind page builds
+		_task = TaskBook.add_task(_plan_batch, true, "region fauna cells")      # high: never queued behind page builds
 	else:
 		_plan_batch()
 		_near_at.clear()

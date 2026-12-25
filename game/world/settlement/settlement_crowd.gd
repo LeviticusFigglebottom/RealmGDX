@@ -459,7 +459,7 @@ func _lay_begin(tw: Town) -> void:
 		_lay_town(tw, tw.day, tw.laying)
 		_lay_done(tw)
 		return
-	tw.lay_task = WorkerThreadPool.add_task(_lay_town.bind(tw, tw.day, tw.laying), false, "a town's day")
+	tw.lay_task = TaskBook.add_task(_lay_town.bind(tw, tw.day, tw.laying), false, "a town's day")
 
 
 func _lay_done(tw: Town) -> void:
@@ -478,7 +478,7 @@ func _lay_look(tw: Town, wait := false) -> bool:
 		if tw.lay_task >= 0:
 			if not wait and not WorkerThreadPool.is_task_completed(tw.lay_task):
 				return false
-			WorkerThreadPool.wait_for_task_completion(tw.lay_task)
+			TaskBook.wait_for_task_completion(tw.lay_task)
 			tw.lay_task = -1
 			_lay_done(tw)
 		if tw.lay_rev == tw.day_asked:
@@ -1122,7 +1122,7 @@ func _wake_begin(tw: Town) -> void:
 		tw.wake_pieces[String(b["id"])] = b
 	tw.doors.clear()
 	var kit := _kit()
-	tw.wake_task = WorkerThreadPool.add_task(_wake_lay.bind(tw, kit), true, "settlement wake")
+	tw.wake_task = TaskBook.add_task(_wake_lay.bind(tw, kit), true, "settlement wake")
 
 
 ## Worker: nothing else reads the town's graph or doorways until the task is waited for.
@@ -1154,12 +1154,12 @@ func _hang_doors(tw: Town, dt: float) -> void:
 		if not _threads():
 			_ask_doors(tw, _kit(), tw.new_doors)
 		else:
-			tw.door_task = WorkerThreadPool.add_task(_ask_doors.bind(tw, _kit(), tw.new_doors), false, "a town's doorways")
+			tw.door_task = TaskBook.add_task(_ask_doors.bind(tw, _kit(), tw.new_doors), false, "a town's doorways")
 			return
 	elif not WorkerThreadPool.is_task_completed(tw.door_task) or tw.lay_task >= 0:
 		return
 	else:
-		WorkerThreadPool.wait_for_task_completion(tw.door_task)
+		TaskBook.wait_for_task_completion(tw.door_task)
 		tw.door_task = -1
 	var left: int = int(tw.new_doors.get("", tw.unhung))
 	tw.new_doors.erase("")
@@ -1183,7 +1183,7 @@ func _wake_some(tw: Town, budget_us: int) -> bool:
 	if tw.wake_task >= 0:
 		if budget_us >= 0 and not WorkerThreadPool.is_task_completed(tw.wake_task):
 			return false
-		WorkerThreadPool.wait_for_task_completion(tw.wake_task)
+		TaskBook.wait_for_task_completion(tw.wake_task)
 		tw.wake_task = -1
 	var t0 := Time.get_ticks_usec()
 	var rec := tw.rec
@@ -1245,13 +1245,13 @@ func _sleep(tw: Town) -> void:
 	if not tw.live and not tw.waking:
 		return
 	if tw.wake_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(tw.wake_task)
+		TaskBook.wait_for_task_completion(tw.wake_task)
 		tw.wake_task = -1
 	if tw.lay_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(tw.lay_task)
+		TaskBook.wait_for_task_completion(tw.lay_task)
 		tw.lay_task = -1
 	if tw.door_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(tw.door_task)
+		TaskBook.wait_for_task_completion(tw.door_task)
 		tw.door_task = -1
 	tw.unhung = 0
 	tw.laid = []

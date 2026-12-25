@@ -189,7 +189,7 @@ func stamp(site: Dictionary, adapter: HamletPlanAdapter = null, opts := {}) -> D
 			build_infos[i] = {}
 	if bool(opts.get("parallel_buildings", true)) and ad.is_thread_safe() and b_specs.size() > 1:
 		var workers := mini(int(opts.get("building_workers", 4)), b_specs.size())
-		WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(build_one, b_specs.size(), workers, true, "hamlet buildings"))
+		TaskBook.wait_for_group_task_completion(TaskBook.add_group_task(build_one, b_specs.size(), workers, true, "hamlet buildings"))
 	else:
 		for i in b_specs.size():
 			build_one.call(i)
@@ -999,7 +999,7 @@ func _build_terrain(geo_seed: int, biome_class: String, green_h: int, pad_specs:
 		h_rows[z] = hr
 		k_rows[z] = kr
 
-	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(height_row, nz))
+	TaskBook.wait_for_group_task_completion(TaskBook.add_group_task(height_row, nz))
 	for z in nz:
 		var hr: PackedInt32Array = h_rows[z]
 		var kr: PackedByteArray = k_rows[z]
@@ -1076,7 +1076,7 @@ func _build_terrain(geo_seed: int, biome_class: String, green_h: int, pad_specs:
 					v = pal.pick(&"strata" if band == 1 else (&"dstone" if band == 3 else &"stone"), x, y, z)
 				volume.set_voxel(x, y, z, v)
 
-	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(paint_row, nz))
+	TaskBook.wait_for_group_task_completion(TaskBook.add_group_task(paint_row, nz))
 
 
 func _surface_voxel(kind: int, x: int, y: int, z: int, biome_class: String, slope_local: int, green_h: int) -> int:
@@ -2227,7 +2227,7 @@ func _dress_nature(geo_seed: int, biome_class: String, b_specs: Array) -> void:
 					var fid: int = fl[posmod(int(VoxelVolume.value_noise(float(cx) / 40.0, float(cz) / 40.0, 31) * 3.99), fl.size())]
 					_cover_clump(cx, cz, &"tuft", fid, 2, 23, grass_ok)
 
-	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(cover_band, bands))
+	TaskBook.wait_for_group_task_completion(TaskBook.add_group_task(cover_band, bands))
 
 
 ## Pick a guaranteed clear, WalkRule-feasible spawn point on a main road near the green, or on a clear spot

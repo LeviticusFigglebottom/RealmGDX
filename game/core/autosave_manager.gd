@@ -702,7 +702,7 @@ func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
 		SaveGame.spec_of("PLYR")                # the tables are made here, not by two threads at once
 		_job = job
 		_at_work.append(self)
-		_task = WorkerThreadPool.add_task(_write_job.bind(job, get_autosave_slots()), false, "autosave")
+		_task = TaskBook.add_task(_write_job.bind(job, get_autosave_slots()), false, "autosave")
 		return {"ok": true, "code": "", "saved": false, "deferred": false, "started": true, "trigger": trigger, "error": ""}
 	_write_job(job, get_autosave_slots())
 	return _finish_job(job)
@@ -729,7 +729,7 @@ func poll() -> bool:
 func settle() -> void:
 	if _task < 0:
 		return
-	WorkerThreadPool.wait_for_task_completion(_task)
+	TaskBook.wait_for_task_completion(_task)
 	_task = -1
 	_at_work.erase(self)
 	var job := _job

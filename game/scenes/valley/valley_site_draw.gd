@@ -156,7 +156,7 @@ func _start_job(mi: MeshInstance3D) -> void:
 		_apply_job(job)
 		return
 	var surfs2: Array = _orig[iid].surfs
-	job["task"] = WorkerThreadPool.add_task(func() -> void: job.out = _cut_surfaces(surfs2, boxes), false, "valley site draw cut")
+	job["task"] = TaskBook.add_task(func() -> void: job.out = _cut_surfaces(surfs2, boxes), false, "valley site draw cut")
 	_jobs.append(job)
 
 

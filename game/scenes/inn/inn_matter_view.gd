@@ -199,7 +199,7 @@ func _start_batch() -> void:
 	var out := _job_out
 	var sc := region.voxel_m
 	var off := Vector3(region.origin) + region.voxel_offset
-	_job = WorkerThreadPool.add_group_task(func(i: int) -> void:
+	_job = TaskBook.add_group_task(func(i: int) -> void:
 		var r: Rect2i = rects[int(jt[i])]
 		out[i] = [vol.build_mesh(r.position, r.end, sc, off), vol.build_collision(r.position, r.end, sc, off)],
 		_job_tiles.size(), -1, true, "inn region tiles")
@@ -262,7 +262,7 @@ func _apply_tile(t: int, mesh: ArrayMesh, faces: PackedVector3Array) -> void:
 
 func _exit_tree() -> void:
 	if _job >= 0:
-		WorkerThreadPool.wait_for_group_task_completion(_job)
+		TaskBook.wait_for_group_task_completion(_job)
 		_job = -1
 
 

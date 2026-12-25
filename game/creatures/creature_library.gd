@@ -84,7 +84,7 @@ static func get_model(id: String, outfits: Array = []) -> CreatureModel:
 
 ## Loads or builds [[id, outfits], ...] on a worker thread.
 static func warm(list: Array) -> int:
-	return WorkerThreadPool.add_task(func() -> void:
+	return TaskBook.add_task(func() -> void:
 		for e: Array in list:
 			CreatureLibrary.get_model(String(e[0]), e[1] if e.size() > 1 else []), false, "creatures")
 

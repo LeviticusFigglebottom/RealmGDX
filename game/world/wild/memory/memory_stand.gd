@@ -34,7 +34,7 @@ func keep_only(ids: Array) -> void:
 func _start(r: Dictionary) -> void:
 	var id := String(r["id"])
 	if _busy.has(id):                                # an older shape is still in the making: it is not wanted any more
-		WorkerThreadPool.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))
+		TaskBook.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))
 		_busy.erase(id)
 	var yaw := float(r["yaw"])
 	var mid := (r["at"] as Vector3) - ((Dark.DARK[r["form"]] as Dictionary)["spot"] as Vector3).rotated(Vector3.UP, yaw)
@@ -48,7 +48,7 @@ func _start(r: Dictionary) -> void:
 	r["mid"] = Vector3(mid.x, y0, mid.z)
 	r["sure"] = true
 	var out: Array = [{}]
-	_busy[id] = {"task": WorkerThreadPool.add_task(_shape_dark.bind(String(r["form"]), int(r["key"]), g, r["spec"], out), false, "a place the past left"), "row": r, "out": out}
+	_busy[id] = {"task": TaskBook.add_task(_shape_dark.bind(String(r["form"]), int(r["key"]), g, r["spec"], out), false, "a place the past left"), "row": r, "out": out}
 
 
 static func _shape_dark(form: String, key: int, g: PackedFloat32Array, spec: Dictionary, out: Array) -> void:

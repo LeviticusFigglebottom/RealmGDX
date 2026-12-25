@@ -744,7 +744,7 @@ func _precompute_terrain_grid() -> void:
 	# splines and buckets built before this.
 	var rows: Array = []
 	rows.resize(GRID_VERTS)
-	var grp := WorkerThreadPool.add_group_task(_terrain_grid_row.bind(rows), GRID_VERTS, -1, true, "valley terrain grid")
+	var grp := TaskBook.add_group_task(_terrain_grid_row.bind(rows), GRID_VERTS, -1, true, "valley terrain grid")
 	LoadTrace.wait_group(grp)
 	for iz in GRID_VERTS:
 		var r: Array = rows[iz]

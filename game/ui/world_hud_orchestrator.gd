@@ -244,7 +244,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if not _loop_prewarm.is_empty():          # P1 perf: never leave the soundscape worker running past us
-		WorkerThreadPool.wait_for_task_completion(int(_loop_prewarm["task"]))
+		TaskBook.wait_for_task_completion(int(_loop_prewarm["task"]))
 		_loop_prewarm = {}
 	prepare_for_teardown()
 
@@ -946,7 +946,7 @@ func _acoustics_init_biome(ctx: Dictionary, dark_on: bool) -> String:
 ## GDScript) on a worker, then hands them to the synth's cache, so its first sync does not make them in a frame.
 func _start_loop_prewarm(ctx: Dictionary, dark_on: bool, place_name: String, place_kind: String) -> void:
 	if not _loop_prewarm.is_empty():
-		WorkerThreadPool.wait_for_task_completion(int(_loop_prewarm["task"]))
+		TaskBook.wait_for_task_completion(int(_loop_prewarm["task"]))
 	_loop_prewarm = {}
 	if acoustics_director == null or not is_instance_valid(acoustics_director) or not acoustics_director.prefer_procedural:
 		return
@@ -958,7 +958,7 @@ func _start_loop_prewarm(ctx: Dictionary, dark_on: bool, place_name: String, pla
 	layers.append_array(BiomeSoundscapeSynth.DIURNAL_OVERLAYS)
 	var seed_v := acoustics_director.soundscape_seed
 	var out := {}
-	var task := WorkerThreadPool.add_task(func() -> void:
+	var task := TaskBook.add_task(func() -> void:
 		for lid: StringName in layers:
 			out[lid] = BiomeSoundscapeSynth.synthesize_layer(lid, seed_v, BiomeSoundscapeSynth.DEFAULT_LOOP_SEC), false,
 		ScreenWords.w("hud.soundscape_loops"))
@@ -972,7 +972,7 @@ func _take_loop_prewarm() -> bool:
 	var task := int(_loop_prewarm["task"])
 	if not WorkerThreadPool.is_task_completed(task) and not _deferred_flush:
 		return false
-	WorkerThreadPool.wait_for_task_completion(task)
+	TaskBook.wait_for_task_completion(task)
 	var lp := _loop_prewarm
 	_loop_prewarm = {}
 	if acoustics_director != null and is_instance_valid(acoustics_director):

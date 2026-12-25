@@ -110,7 +110,7 @@ func close() -> void:
 	_queue.clear()
 	_mutex.unlock()
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 		_task = -1
 	_mutex.lock()
 	_ready.clear()
@@ -124,13 +124,13 @@ func _pump() -> void:
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 		_task = -1
 	_mutex.lock()
 	var has_work := not _queue.is_empty()
 	_mutex.unlock()
 	if has_work:
-		_task = WorkerThreadPool.add_task(_work, false, "CrowdRigFactory")
+		_task = TaskBook.add_task(_work, false, "CrowdRigFactory")
 
 
 ## Worker: describes queued people one by one until the queue is empty.

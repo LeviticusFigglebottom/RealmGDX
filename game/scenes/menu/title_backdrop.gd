@@ -348,11 +348,11 @@ func _build_meshes() -> void:
 	meshes.resize(chunks.size())
 	var vol := _vol
 	var off := -_anchor
-	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
+	var grp := TaskBook.add_group_task(func(i: int) -> void:
 		var cr := chunks[i]
 		meshes[i] = CraftT.mesh_of(vol, cr.position, cr.end, S, off),       # runs of equal faces as one: the same picture
 		chunks.size(), -1, true, "title backdrop meshes")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	TaskBook.wait_for_group_task_completion(grp)
 	var holder := Node3D.new()
 	holder.name = "TitleBackdropVoxels"
 	_world_root.add_child(holder)

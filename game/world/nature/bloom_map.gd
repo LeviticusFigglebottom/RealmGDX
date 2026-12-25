@@ -50,14 +50,14 @@ func start(design: RegionDesign, nature: NatureDesign, p_seed: int, basin: Strin
 	rect = design.extent() if design != null else Rect2(-HOME_M, -HOME_M, HOME_M * 2.0, HOME_M * 2.0)
 	size = int(ceil(rect.size.x / CELL_M))
 	_bytes.resize(size * size * 4 * SHEETS.size())
-	_task = WorkerThreadPool.add_task(_build, false, "far flowers")
+	_task = TaskBook.add_task(_build, false, "far flowers")
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		_stop = true
 		if _task >= 0:                    # written out: an object on its way out can no longer call itself
-			WorkerThreadPool.wait_for_task_completion(_task)
+			TaskBook.wait_for_task_completion(_task)
 			_task = -1
 
 
@@ -133,7 +133,7 @@ func tick(dt: float, mats: Array) -> void:
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 		_task = -1
 		var tex := ImageTexture.create_from_image(Image.create_from_data(size, size * SHEETS.size(), false, Image.FORMAT_RGBA8, _bytes))
 		for m: Variant in mats:

@@ -227,7 +227,7 @@ func _terrain() -> void:
 			hr[x] = maxi(4, roundi(_final_height(x, z, h)))
 		hrows[z] = hr
 		drows[z] = dr
-	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(row_heights, nz))
+	TaskBook.wait_for_group_task_completion(TaskBook.add_group_task(row_heights, nz))
 	for z in nz:
 		var hr: PackedInt32Array = hrows[z]
 		var dr: PackedFloat32Array = drows[z]
@@ -273,7 +273,7 @@ func _terrain() -> void:
 					p = pal.pick(&"strata" if band == 1 else (&"dstone" if band == 3 else &"stone"), x, y, z)
 				volume.set_voxel(x, y, z, p)
 		mrows[z] = mr
-	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(row_paint, nz))
+	TaskBook.wait_for_group_task_completion(TaskBook.add_group_task(row_paint, nz))
 	for z in nz:
 		var mr: PackedByteArray = mrows[z]
 		for x in nx:
@@ -393,7 +393,7 @@ func _dressing() -> void:
 				volume.set_voxel(x, h + 1, z, pal.pick(&"tuft", x, 1, z))
 				var fl: Array = pal.groups[&"flower"]
 				volume.set_voxel(x, h + 2, z, fl[int(vnoise(x / 40.0, z / 40.0, 31) * 3.99)])
-	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(row, nz))
+	TaskBook.wait_for_group_task_completion(TaskBook.add_group_task(row, nz))
 
 
 ## The villager is built by VillagerBuilder (Barony-style sculpted parts) from an NpcLook.

@@ -157,7 +157,7 @@ func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
 		var b: Dictionary = _busy[id]
 		if bool(b.get("done", false)) or WorkerThreadPool.is_task_completed(int(b["task"])):
 			if not bool(b.get("done", false)):
-				WorkerThreadPool.wait_for_task_completion(int(b["task"]))
+				TaskBook.wait_for_task_completion(int(b["task"]))
 				b["done"] = true
 			if rows.has(id) and _would_shut_in(id, (b["out"] as Array)[0], eyes):
 				continue                                 # when he has stepped out of it
@@ -293,7 +293,7 @@ func _start(id: String, spec: Dictionary) -> void:
 	r["tint"] = spec.get("tint", PackedColorArray())
 	r["settled"] = _all_live(r)
 	var out: Array = [{}]
-	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
+	_busy[id] = {"task": TaskBook.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
 
 
 ## The colours the country draws its ground in there (none where the world has no such look: Belorgard, a stage).
@@ -616,5 +616,5 @@ func _drop(id: String) -> void:
 func _exit_tree() -> void:
 	for id: String in _busy:
 		if not bool((_busy[id] as Dictionary).get("done", false)):
-			WorkerThreadPool.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))
+			TaskBook.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))
 	_busy.clear()

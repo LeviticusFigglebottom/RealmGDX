@@ -217,7 +217,7 @@ func _exit_tree() -> void:
 	if site_dungeons != null:
 		site_dungeons.clear()
 	if _dungeon_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_dungeon_task)
+		TaskBook.wait_for_task_completion(_dungeon_task)
 		_dungeon_task = -1
 	if terrain_streamer != null:
 		terrain_streamer.clear()
@@ -2294,7 +2294,7 @@ var _barrow_roster: Array = []          # who stands in the barrow in this world
 
 func _start_dungeon_prefetch() -> void:
 	if _dungeon_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_dungeon_task)
+		TaskBook.wait_for_task_completion(_dungeon_task)
 	var dz := session.valley_map.dungeon_zone()
 	var d_seed := int(dungeon_spec.get("seed", dz.get("dungeon_seed", 4001)))
 	var d_theme := StringName(dungeon_spec.get("grammar_theme", dz.get("dungeon_theme", &"reliquary")))
@@ -2307,7 +2307,7 @@ func _start_dungeon_prefetch() -> void:
 	var mesh_out: Array = [[], null]
 	_dungeon_pre_mesh = mesh_out
 	var want_vis := build_visuals_enabled
-	_dungeon_task = WorkerThreadPool.add_task(func() -> void:
+	_dungeon_task = TaskBook.add_task(func() -> void:
 		var plan := BarrowHalls.plan_for(d_seed, d_biome, d_theme, &"low", d_pack)
 		var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
 		out[0] = plan
@@ -2317,7 +2317,7 @@ func _start_dungeon_prefetch() -> void:
 		var dvol: VoxelVolume = built["volume"]
 		var dsz := dvol.get_size()
 		var d_off := Vector3(-float(dsz.x) * 0.5, 0.0, -float(dsz.z) * 0.5)
-		var geo := WorkerThreadPool.add_task(func() -> void:
+		var geo := TaskBook.add_task(func() -> void:
 			var faces: Array = []
 			for cz in range(0, dsz.z, CHUNK):
 				for cx in range(0, dsz.x, CHUNK):
@@ -2338,7 +2338,7 @@ func _start_dungeon_prefetch() -> void:
 		# dungeon.bestiary on the main thread at Continue); DungeonBestiary.setup takes them as pre_planned.
 		out[3] = DungeonBestiary.plan_data(built, (out[2] as Dictionary).get("reach", {}), d_seed, d_roster)
 		out[4] = DbBarrow.survey(built, (out[2] as Dictionary).get("reach", {}), ((out[3] as Dictionary)["layout"] as Dictionary).get("occupants", []))
-		WorkerThreadPool.wait_for_task_completion(geo),
+		TaskBook.wait_for_task_completion(geo),
 		true, "valley dungeon prefetch")
 
 

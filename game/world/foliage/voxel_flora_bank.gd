@@ -101,7 +101,7 @@ func start() -> void:
 	out.resize(names.size())
 	_names = names
 	_out = out
-	_grp = WorkerThreadPool.add_group_task(func(i: int) -> void:
+	_grp = TaskBook.add_group_task(func(i: int) -> void:
 		out[i] = _build_variant(String(names[i])),
 		names.size(), -1, true, "voxel flora bank")
 

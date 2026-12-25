@@ -25,7 +25,7 @@ static func start(region_plan: Dictionary, overrides: Dictionary) -> void:
 	_key = key_of(region_plan, knobs, overrides)
 	var box := {}
 	_got = box
-	_task = WorkerThreadPool.add_task(func() -> void:
+	_task = TaskBook.add_task(func() -> void:
 		box["out"] = SiteDungeonRoster.from_region_plan(part, knobs, {}, ov), false, "the dungeons of the country")
 
 
@@ -34,7 +34,7 @@ static func take(region_plan: Dictionary, knobs: Dictionary, overrides: Dictiona
 	var same := _task >= 0 and _key == key_of(region_plan, knobs, overrides)
 	var t0 := Time.get_ticks_usec()
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 		_task = -1
 	var out: Dictionary = _got.get("out", {}) if same else {}
 	_got = {}
@@ -44,6 +44,6 @@ static func take(region_plan: Dictionary, knobs: Dictionary, overrides: Dictiona
 
 static func drop() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		TaskBook.wait_for_task_completion(_task)
 	_task = -1
 	_got = {}
