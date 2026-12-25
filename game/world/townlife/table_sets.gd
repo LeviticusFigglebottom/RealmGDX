@@ -56,7 +56,7 @@ static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, 
 	var w := clampi(wealth, 0, 3)
 	var meal := meal_at(h)
 	var late := h >= rule("late_from") or h < 5.0
-	var out: Array = small.map(func(t: Dictionary) -> Dictionary: return {"model": t["model"], "pos": t["pos"], "yaw": t["yaw"], "key": ""})
+	var out: Array = small.map(func(t: Dictionary) -> Dictionary: return {"model": t["model"], "pos": t["pos"], "yaw": t["yaw"], "key": "", "solid": not bool(t["his"])})
 	var tables: Array = []                                # [{mid: Vector2, n, y, dir}]
 	for s: Dictionary in sitters:
 		var at := Vector2(s["pos"].x, s["pos"].z)
@@ -118,14 +118,15 @@ static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, 
 
 
 ## The small tables of a room: one before each bench place that has none, where the floor under it is free, its neighbour's is a step away and one
-## can still go past it. [{model, pos, yaw, top}].
+## can still go past it. [{model, pos, yaw, top, his: before the place that is left for him}].
 static func stands(seats: Array, top_at: Callable, people: String) -> Array:
 	var r: Dictionary = doc()["stands"]
 	var kind := String(fare(people).get("stand", ""))
 	var out: Array = []
 	if kind == "" or not r.has(kind):
 		return out
-	for s: Dictionary in seats:
+	for i in seats.size():
+		var s: Dictionary = seats[seats.size() - 1 - i]        # the last place first: it is the one left for him (TownEvening)
 		var at := Vector2(s["pos"].x, s["pos"].z)
 		var fwd := Vector2(sin(float(s["yaw"])), cos(float(s["yaw"])))
 		var side := Vector2(-fwd.y, fwd.x)
@@ -142,7 +143,7 @@ static func stands(seats: Array, top_at: Callable, people: String) -> Array:
 				ok = ok and bool(free.call(c + side * a * half + fwd * b * half))
 			ok = ok and bool(free.call(at + fwd * float(r["past_m"]) + side * a * half)) and bool(free.call(at + fwd * (float(r["past_m"]) - 0.25) + side * a * half))
 		if ok:
-			out.append({"model": "stand_" + kind, "pos": Vector3(c.x, fl, c.y), "yaw": snappedf(float(s["yaw"]), PI * 0.5), "top": fl + float(r[kind])})
+			out.append({"model": "stand_" + kind, "pos": Vector3(c.x, fl, c.y), "yaw": snappedf(float(s["yaw"]), PI * 0.5), "top": fl + float(r[kind]), "his": i == 0})
 	return out
 
 

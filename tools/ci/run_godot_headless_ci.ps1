@@ -926,6 +926,7 @@ $godotSuites = @(
     @{ Name = "test_town_plans"; Script = "res://world/townlife/tests/test_town_plans.gd" },
     # Cloud CT: what each town of the country is proud of, no two of a country the same (pure).
     @{ Name = "test_town_pride"; Script = "res://world/townlife/tests/test_town_pride.gd" },
+    @{ Name = "test_table_sets"; Script = "res://world/townlife/tests/test_table_sets.gd" },
     @{ Name = "test_town_bank"; Script = "res://world/townlife/tests/test_town_bank.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
     @{ Name = "test_town_own_card"; Script = "res://world/townlife/tests/test_town_own_card.gd" },
@@ -1808,6 +1809,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_town_every_house"; Script = "res://tests/townlife/test_town_every_house.gd" },
         @{ Name = "test_town_near_places"; Script = "res://tests/townlife/test_town_near_places.gd" },
         @{ Name = "test_town_pride_journey"; Script = "res://tests/townlife/test_town_pride_journey.gd" },
+        @{ Name = "test_town_tables_live"; Script = "res://tests/townlife/test_town_tables_live.gd" },
         # Cloud CT days: a stranger lives three days in a country town by player commands; day 3 has what day 1 had not (about 15 to 25 minutes: run it with --timeout 2400).
         @{ Name = "test_town_three_days"; Script = "res://tests/townlife/test_town_three_days.gd" },
         # Cloud CT: two crisis matters lived over three days (unrest the Chronicle has by itself, a fire lit in it), and one whose crisis ends half way.

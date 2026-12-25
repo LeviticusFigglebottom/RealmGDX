@@ -8,6 +8,7 @@ extends SceneTree
 ##   TS6  no two peoples' tables are laid alike, a poor inn's not as a rich one's, and the same evening is laid the same again
 ##   TS7  a house whose benches have no table gets its people's small ones: before each bench place or its neighbour's, a mug on it, never where the
 ##        way past would be shut (planted: a wall 1.2 m before the bench) nor before a bench that has its table; as high as its body is drawn
+##   TS8  the bench place that is left for the player (the last) has its table first, and that one has no body: he comes and goes freely
 ##   godot --headless --path game --script res://world/townlife/tests/test_table_sets.gd
 
 const Y := 0.875
@@ -118,5 +119,9 @@ func _run() -> void:
 			if cups.any(func(x: Dictionary) -> bool: return absf(x["pos"].y - tall) > 0.001):
 				said.append("%s: a mug at %s, the %s is %.3f high" % [p6, cups[0]["pos"].y, t["model"], tall])
 	_ok("TS7", said.is_empty() and TableSets.stands(bench, narrow, "hearthfolk").is_empty() and TableSets.stands(four(), top, "hearthfolk").is_empty(), "small tables where there are none", str(said))
+	var his := TableSets.stands(bench, hall, "clanfolk")
+	var nodes := TownTables.lay(root, TableSets.plan(bench, hall, 19.0, "clanfolk", 1, 7, bench))
+	var solid := nodes.find_children("*", "StaticBody3D", false, false).size()
+	_ok("TS8", bool(his[0]["his"]) and absf(his[0]["pos"].x - bench[3]["pos"].x) < 0.01 and his.size() == solid + 1 and not bool(his[1]["his"]), "the place left for him has its table before the others, and it alone is no wall", "%d tables, %d solid" % [his.size(), solid])
 	print("RESULT table_sets %s" % ("ALL_PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(int(fails > 0))

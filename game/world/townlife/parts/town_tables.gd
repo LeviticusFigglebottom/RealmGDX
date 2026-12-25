@@ -34,7 +34,7 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 	if key == _key and (key == 0 or is_instance_valid(_root)):
 		return
 	_key = key
-	_things = [] if key == 0 else TableSets.plan(here["sitters"], top_of(lv, float(here["sitters"][0]["pos"].y)), h, here["people"], here["wealth"], int(here["seed"]), here["seats"])
+	_things = [] if key == 0 else TableSets.plan(here["sitters"], top_of(lv, float(here["sitters"][0]["pos"].y), _solid()), h, here["people"], here["wealth"], int(here["seed"]), here["seats"])
 	if _things.is_empty():
 		_draw(lv, [])
 
@@ -76,12 +76,13 @@ static func who_sits(tl: Object, lv: Node) -> Dictionary:
 
 
 ## Feels for a table's top, or the floor, with a ray from a man's chin down over the floor `y`.
-static func top_of(lv: Node, y: float) -> Callable:
+## `but`: bodies it does not feel, the small tables laid before.
+static func top_of(lv: Node, y: float, but: Array[RID] = []) -> Callable:
 	var space := (lv as Node3D).get_world_3d().direct_space_state if lv is Node3D else null
 	return func(p: Vector2) -> float:
 		if space == null:
 			return NAN
-		var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 1.25, p.y), Vector3(p.x, y - 0.3, p.y), 1)
+		var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 1.25, p.y), Vector3(p.x, y - 0.3, p.y), 1, but)
 		var hit := space.intersect_ray(q)
 		return NAN if hit.is_empty() else float((hit["position"] as Vector3).y)
 
@@ -94,7 +95,17 @@ func _draw(lv: Node, things: Array) -> void:
 		_root = lay(lv, things)
 
 
-## The things of a plan as nodes under `host`: one MultiMesh for each kind.
+## The bodies of the small tables that stand now.
+func _solid() -> Array[RID]:
+	var out: Array[RID] = []
+	for n: Node in (_root.get_children() if _root != null and is_instance_valid(_root) else []):
+		if n is StaticBody3D:
+			out.append((n as StaticBody3D).get_rid())
+	return out
+
+
+## The things of a plan as nodes under `host`: one MultiMesh for each kind, and a body for each small table but his own (he has
+## to come to his place and off it again).
 static func lay(host: Node, things: Array) -> Node3D:
 	var root := Node3D.new()
 	root.name = NODE
@@ -102,6 +113,16 @@ static func lay(host: Node, things: Array) -> Node3D:
 	var by := {}
 	for t: Dictionary in things:
 		by[t["model"]] = (by.get(t["model"], []) as Array) + [t]
+		if bool(t.get("solid", false)):
+			var b := StaticBody3D.new()
+			var cs := CollisionShape3D.new()
+			var cy := CylinderShape3D.new()
+			cy.radius = 0.25
+			cy.height = AiVoxelModels.size_m(t["model"]).y
+			cs.shape = cy
+			b.add_child(cs)
+			root.add_child(b)
+			b.global_position = (t["pos"] as Vector3) + Vector3(0.0, cy.height * 0.5, 0.0)
 	for m: String in by:
 		var mm := AiVoxelModels.make_multimesh("Table_" + m, m, (by[m] as Array).size())
 		if mm == null:

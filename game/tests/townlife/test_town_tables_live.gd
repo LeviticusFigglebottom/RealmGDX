@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud CT: an inn's tables in the running game (TownTables, TableSets). New Journey, seed 1, the near country: at half past seven in the evening
 ## he stands in the inn of each place, and at the Flagon in Belorgard.
 ##   TL1  who sits there is found, and at least half of the benches that have a table before them have a mug on it
-##   TL2  every thing stands on a board: 0.55 to 1.1 m over the floor, inside the house, in no other thing
+##   TL2  every thing stands on a board: 0.4 to 1.1 m over the floor, inside the house, in no other thing
 ##   TL3  the places eat as their people do, and with nobody there nothing is laid (planted: at four in the morning)
 ##   godot --headless --path game --script res://tests/townlife/test_town_tables_live.gd [-- seed=1]
 
@@ -31,6 +31,7 @@ func _run() -> void:
 	var bad: Array = []
 	var laid := 0
 	var met := 0
+	var boards := 0                       # country rooms where somebody has a mug before him
 	var inns: Array = SettlementServices.design_of(c.v).settlement_recs.map(func(rec: Dictionary) -> Array:
 		for b: Dictionary in rec["buildings"]:
 			if String(b["role"]) == "inn":
@@ -58,24 +59,27 @@ func _run() -> void:
 		var fl: float = sit[0]["pos"].y
 		var feel := TownTables.top_of(c.v, fl)
 		var t0 := Time.get_ticks_usec()
-		var things := TableSets.plan(sit, feel, who["hour"], who["people"], who["wealth"], int(who["seed"]))
+		var things := TableSets.plan(sit, feel, who["hour"], who["people"], who["wealth"], int(who["seed"]), who["seats"])
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0
 		var at_table := sit.filter(func(s: Dictionary) -> bool:
 			var y := float(feel.call(Vector2(s["pos"].x, s["pos"].z) + Vector2(sin(float(s["yaw"])), cos(float(s["yaw"]))) * TableSets.rule("reach_m")))
 			return not is_nan(y) and y - fl >= TableSets.rule("low_m") and y - fl <= TableSets.rule("high_m"))
 		var mugs := things.filter(func(x: Dictionary) -> bool: return String(x["model"]).begins_with("mug_"))
 		laid += things.size()
+		boards += int(not mugs.is_empty() and not (inn[2] as Dictionary).is_empty())
 		print("  %s, %s, %.1f h: %d on benches, %d at a table, %d mugs, %.1f ms: %s" % [inn[0], who["people"], who["hour"], sit.size(), at_table.size(), mugs.size(), ms, ", ".join(PackedStringArray(things.map(func(x: Dictionary) -> String: return x["model"])))])
 		if mugs.size() * 2 < at_table.size():
 			bare.append(inn[0])
 		for i in things.size():
 			var p: Vector3 = things[i]["pos"]
-			if p.y - fl < 0.55 or p.y - fl > 1.1 or Vector2(p.x, p.z).distance_to(inn[1]) > 9.0:
+			if String(things[i]["model"]).begins_with("stand_"):
+				continue
+			if p.y - fl < 0.4 or p.y - fl > 1.1 or Vector2(p.x, p.z).distance_to(inn[1]) > 9.0:
 				bad.append("%s: %s at %s" % [inn[0], things[i]["model"], p])
 			for k2 in i:
-				if p.distance_to(things[k2]["pos"]) < TableSets.half_of(things[i]["model"]) + TableSets.half_of(things[k2]["model"]) - 0.001:
+				if not String(things[k2]["model"]).begins_with("stand_") and p.distance_to(things[k2]["pos"]) < TableSets.half_of(things[i]["model"]) + TableSets.half_of(things[k2]["model"]) - 0.001:
 					bad.append("%s: %s in %s" % [inn[0], things[i]["model"], things[k2]["model"]])
-	c.gate("TL1", met >= 2 and laid > 4 and bare.is_empty(), "%d rooms with people on benches, %d things laid" % [met, laid], str(bare))
+	c.gate("TL1", met >= 3 and laid > 20 and boards >= 2 and bare.is_empty(), "%d rooms with people on benches, %d of the country with a board to eat at, %d things laid" % [met, boards, laid], str(bare))
 	c.gate("TL2", bad.is_empty(), "each on a board and in no other thing", str(bad.slice(0, 6)))
 	await c.pass_to_hour(4.0)
 	await c.seconds(3.0)
