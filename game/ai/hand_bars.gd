@@ -490,12 +490,13 @@ static func warm() -> void:
 			_grid(cl, r, true)
 
 
-## Makes the grid that a way from `p` is found on, if it is not there. True when it had to: that is work enough for a frame.
-static func made_ready(p: Vector2, hands: bool) -> bool:
+## Makes the grids that a way from `p` to `q` is found on, if they are not there. True when it had to: that is work enough for a frame.
+static func made_ready(p: Vector2, q: Vector2, hands: bool) -> bool:
 	var n := int(stats["grids"])
 	for cl: Dictionary in _find_clusters():
 		var r: Rect2i = cl["r"]
-		if (cl["m"] as Rect2).has_point(p) and r.size.x <= SPAN_MAX and r.size.y <= SPAN_MAX:
+		var t := _clip(cl["m"], p, q)
+		if t.x <= t.y and r.size.x <= SPAN_MAX and r.size.y <= SPAN_MAX:
 			_grid(cl, r, hands)
 	return int(stats["grids"]) != n
 
