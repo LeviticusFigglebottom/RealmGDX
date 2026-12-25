@@ -25,6 +25,9 @@ one purse) and then `190c29a` (ws7b, WS3 talk, polish-r4 waystones, docs-sync) m
   to a short trot of 3.9 m/s (`BEND_PACE`). Strides lengthen with the pace, so the hooves neither slide nor patter.
 - **Stamina** (100): gallop drains 2/s, canter 0.3/s; trot recovers 2.5/s, walk 7/s, halt 12/s. A gallop from fresh lasts about
   36 s; at 30 she is *winded* and canters on, for minutes, until she is back to 50. At 0 she is *blown*: only a trot, to 20.
+  Winded she breathes hard and carries her head low, at the canter and the trot as well.
+- **Folk in her way:** with nobody's weapon out she comes down to 3.9 m/s by herself before a person on foot (a resident, a party
+  on the road) and goes on once they are past.
 - **Weighty turning:** the turn rate allowed falls with speed (1.9 rad/s walking, 1.45 trot, 1.05 canter,
   0.72 gallop), the turn rate itself eases in at 4 rad/s^2, and the travel direction lags the heading (slide 5/s),
   so she carries momentum through a bend. A released gallop runs on about 19 m before she stops.

@@ -1514,6 +1514,7 @@ func _physics_process(dt: float) -> void:
 			_restore_camera(slot)
 		else:
 			_react_residents(hb)
+			hb.folk_ahead = _folk_ahead(hb, a)
 			_ridden(slot, String(riding[slot]), hb, dt)
 	_accum += dt
 	if _accum >= TICK_S:
@@ -1582,6 +1583,35 @@ func _react_residents(hb: HorseBody) -> void:
 			var minute := res.clock.minute_of_day() if res.clock != null else 0
 			if RealmRng.draw_chance(res.world_seed, a.eid, RealmRng.STREAM_CNT_TEXT, minute, 0x4D0 + (int(a.t) & 0xFF), MountData.rf("remark_chance", 0.45)):
 				_remark(res, a, hb)
+
+
+const FOLK_SEEN_M := 18.0            # from the full gallop to a short trot takes her fourteen
+
+
+## How far before her the nearest person on foot is in her way (INF: nobody). With a weapon in his hand he drives her on.
+func _folk_ahead(hb: HorseBody, a: RigActor) -> float:
+	if hb.speed < 1.0 or a.weapon != null and a.rig != null and not a.rig.stowed:
+		return INF
+	var hp := Vector2(hb.global_position.x, hb.global_position.z)
+	var fwd := Vector2(hb.forward().x, hb.forward().z)
+	var best := INF
+	var res := _residents()
+	if res != null:
+		for g: ValleyResidents.Agent in res.agents:
+			if (g.phase == ValleyResidents.PH_AT or g.phase == ValleyResidents.PH_WALK) and g.seat_id == "":
+				best = minf(best, _in_way(Vector2(g.pos.x, g.pos.z) - hp, fwd, 1.4))
+	var life := ValleyLife.of(host) if host != null and host.has_meta(ValleyLife.META) else null
+	var rl: RoadLife = life.provider("roadlife") as RoadLife if life != null else null
+	if rl != null:
+		for p: Dictionary in rl.near():
+			if p.has("pos"):
+				best = minf(best, _in_way(Vector2((p["pos"] as Vector3).x, (p["pos"] as Vector3).z) - hp, fwd, 2.4))      # a party walks abreast
+	return best
+
+
+static func _in_way(to: Vector2, fwd: Vector2, half: float) -> float:
+	var along := to.dot(fwd)
+	return along if along > 0.0 and along < FOLK_SEEN_M and absf(to.cross(fwd)) < half else INF
 
 
 func _remark(res: ValleyResidents, a: ValleyResidents.Agent, hb: HorseBody) -> void:

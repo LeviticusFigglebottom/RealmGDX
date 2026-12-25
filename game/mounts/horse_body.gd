@@ -46,6 +46,9 @@ const BEND_FULL := 0.90              # ... and here she is down to BEND_PACE
 const BEND_PACE := 3.9               # m/s, a short trot: her circle is two and a half metres then, and she can turn in a yard
 const BEND_BRAKE := 6.0              # m/s per second while she does: a turn of 120 degrees where two roads meet, at the full gallop
 static var hill := true              # tests: false = her height eased onto the ground alone
+const FOLK_PACE := 3.9               # m/s, a short trot: past people on foot, whatever her rider asks ...
+const FOLK_BRAKE := 5.0              # ... and she takes that long a way to come down to it, m/s per second
+const FOLK_NEAR := 3.0               # m before them she is down to it
 static var gathers := true           # tests: false = as it was, she slows for a bend only past 74 degrees
 static var water_between := true     # tests: false = as it was, one cell before her never asked about
 static var scramble := true          # tests: false = as it was, no way out of a river over its bank
@@ -95,6 +98,7 @@ var uneasy := false                  # lane N: hungry: she paws more than she re
 var breed_speed := 1.0               # cloud WE: her breed (HorseStock.breed; 1.0 for the plain riding horse)
 var breed_drain := 1.0
 var breed_turn := 1.0
+var folk_ahead := INF                # m to the nearest person in her way (ValleyMounts sets it while she is ridden)
 var winded := false                  # the gallop is out of her until she has her wind back: sprint is a canter
 var pace := 1.0                      # what road, gear, breed and rider make of her gaits' speeds, eased (her gait is judged without it)
 var laden := 0.0                     # cloud WE: how full her saddlebags are, 0..1 (ValleyHorseDealings)
@@ -392,6 +396,11 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				bending = true
 			elif absf(err) > 1.3:
 				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
+			if ridden and comes == null and is_finite(folk_ahead):
+				var past := sqrt(FOLK_PACE * FOLK_PACE + 2.0 * FOLK_BRAKE * maxf(0.0, folk_ahead - FOLK_NEAR))
+				if past < want:
+					want = past
+					bending = true
 			want_rate = clampf(err * 2.5, -max_turn, max_turn)
 			if comes != null:
 				want = minf(comes.speed, MountData.gait_speed(&"trot")) if blown or absf(err) > 1.3 else comes.speed
@@ -690,7 +699,7 @@ func animate(dt: float) -> void:
 	rig.speed = speed
 	rig.turn_rate = yaw_rate
 	var spent := clampf(1.0 - stamina / maxf(1.0, MountData.rf("fresh_at", 50.0)), 0.0, 1.0)
-	rig.droop = spent if gait in [&"halt", &"walk"] else 0.0
+	rig.droop = spent * (1.0 if gait in [&"halt", &"walk"] else 0.4 if gait != &"gallop" else 0.0)      # out of wind she carries her head low
 	rig.ears_back = 1.0 if _shy_t > 0.0 else 0.55 if gait == &"gallop" else (0.8 if refusal != &"" else spent * 0.4)
 	rig.rein = Vector3(-0.12 if speed < -0.05 else 0.0, yaw_rate * 0.28, 0.0)
 	var moving := CLIP_OF.has(gait) and speed > 0.0

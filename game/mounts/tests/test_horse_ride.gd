@@ -4,6 +4,7 @@ extends SceneTree
 ##            reins her in; each settles at its data speed
 ##   STAMINA  the gallop and canter drain at their rates, the walk and the halt recover; winded she falls from the gallop to
 ##            the canter by herself; at 0 she is blown and keeps to a trot until stamina is back to blown_until
+##   FOLK     sprint held, she comes down from the gallop to a short trot by herself before somebody on foot in her way
 ##   TURN     the turn rate she reaches falls with speed (walk > trot > canter > gallop) and the turn is wider; she
 ##            carries momentum (a released gallop runs on; the travel direction lags the heading in a bend)
 ##   SLOPE    she climbs a 20 degree hill, refuses a 50 degree face and a 2 m drop, and never ends up above the foot
@@ -348,6 +349,23 @@ func _run() -> void:
 	var c1 := hb.stamina
 	_drive(hb, 0.5, X, true)
 	_ok("STAMINA", "the canter drains less than the gallop", c0 >= c1 and float(MountData.gait(&"canter")["drain"]) < float(MountData.gait(&"gallop")["drain"]), "%.1f -> %.1f" % [c0, c1])
+	# ---- FOLK: somebody on foot in her way, at the full gallop
+	hb.stamina = 100.0
+	hb.winded = false
+	_drive(hb, 8.0, X, true)
+	var full := hb.speed
+	var man := hb.global_position.x + 18.0
+	var at_him := 99.0
+	for _i in 600:
+		hb.folk_ahead = man - hb.global_position.x
+		if hb.folk_ahead <= HorseBody.FOLK_NEAR:
+			at_him = hb.speed
+			break
+		hb._step(X, true, false, DT, true)
+	hb.folk_ahead = INF
+	_drive(hb, 5.0, X, true)
+	_ok("FOLK", "she comes down to a short trot before somebody in her way, and goes on once he is past", full > 10.0 and at_him < HorseBody.FOLK_PACE + 0.6 and hb.speed > 10.0,
+		"%.1f, %.1f before him, %.1f after" % [full, at_him, hb.speed])
 	hb.queue_free()
 
 	# ---- TURN (how she turns; that she slows for a bend is test_horse_gaits' BEND)
