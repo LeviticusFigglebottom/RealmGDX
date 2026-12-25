@@ -1,5 +1,7 @@
 # QA audit 8 (2026-12-24, from 17:15 UTC): both arm cures together, and six worlds on next6
 
+**Correction, 25 December:** the farmstead has its house and byre; they stand some 30 m from the spot its words come from, and my pictures looked the other way. What sections 4, 6, 11 and 12 say of an empty farmstead is withdrawn (AUDIT_9, section 6).
+
 **Trees:** `claude/cloud-qa-arms2` = the playtest a95f9e4d8 + `prod-weapons-aim` a630e2f42 + `prod-motion-shoulders` 24e171292; `claude/cloud-qa-next6` = next6 0515da930 + QA's drivers. Seed 1. **Pictures:** `look8/`, software renderer, **NOT GPU-verified**: shapes and stance only.
 
 ## 1. The two arm cures together: YES, take them in
