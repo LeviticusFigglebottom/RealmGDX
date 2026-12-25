@@ -1,6 +1,6 @@
-# Result 1225_030042_motion-ride_gt4 (part, 03:14 UTC, 3 to come)
+# Result 1225_030042_motion-ride_gt4 (part, 03:16 UTC, 2 to come)
 - branch: claude/prod-motion-ride; run on 8822956c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 3 pass, 1 not green; SCRIPT ERROR 0
+- 4 pass, 1 not green; SCRIPT ERROR 0
 
 **test_n_water_e2e: green, 63 of 63:** the couched lance strikes (10.8 m/s, triple damage), and he is beaten by the water after 12.2 s.
 **test_valley_mounts, 110 of 112:**
@@ -13,6 +13,7 @@
 | test_valley_saddle | - | PASS | 242 | 4.2 | 0 | 4242 | 8822956c |
 | test_valley_mounts | - | RED (exit 2) | 186 | 4.0 | 0 | 2828 | 8822956c |
 | test_dismount_hillside | - | PASS | 41 | 2.5 | 0 | - | 8822956c |
+| test_ride_pose | - | PASS | 37 | 2.5 | 0 | - | 8822956c |
 
 test_valley_mounts, the failing lines:
 ```
@@ -21,4 +22,4 @@ test_valley_mounts, the failing lines:
 SUMMARY 110/112
 ```
 
-To come: test_n_horse_e2e, test_we_water_unit, test_ride_pose
+To come: test_n_horse_e2e, test_we_water_unit
