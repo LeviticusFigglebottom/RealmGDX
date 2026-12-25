@@ -8,6 +8,8 @@
 
 test_ws7_road_encounters is no name of this tree; test_road_encounters_integrated runs for it.
 
+**test_road_encounters_integrated, 26 of 27, G2.1: a count that has grown.** The row asks for 37 of 37 kinds of land; the tree has 40 now (olive terraces, laurel forest and cactus scrub came in), so 40/37 is red. Mend the number, or let the test count the lands itself; no fault in valley_road_encounters by this suite.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_life_companions | 1270ef55 | pass | 331 | 4.5 | 0 |
