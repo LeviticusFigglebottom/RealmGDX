@@ -31,9 +31,9 @@
   }
  },
  "held": {
-  "met_bow": "The {who} keep this room. They shoot at whoever stands in the open, and they will not come out. There is another way in, by the side they are not watching.",
-  "met": "The {who} keep this room and will not come out of it. There is another way in, by the side they are not watching.",
-  "breaks": "The {who} have had enough of your arrows. They come."
+  "met_bow": "The {who} will shoot at whoever stands in the open, and will not come out of this room. There is another way in, by the side nobody is watching.",
+  "met": "The {who} will not come out of this room. There is another way in, by the side nobody is watching.",
+  "breaks": "That was one arrow too many. The {who} will come for you now."
  },
  "rest": {
   "prompt": "[@interact] Rest by the fire until {until} ({hours} hours; it is {now}). Your wounds will close. The light will bring the next watch.",

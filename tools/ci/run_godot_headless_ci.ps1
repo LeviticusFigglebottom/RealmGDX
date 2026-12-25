@@ -1049,6 +1049,7 @@ $godotSuites = @(
     @{ Name = "test_culture_halls"; Script = "res://world/structures/tests/test_culture_halls.gd" },
     @{ Name = "test_region_site_out"; Script = "res://world/region/tests/test_region_site_out.gd" },
     @{ Name = "test_region_left_behind"; Script = "res://world/region/tests/test_region_left_behind.gd" },
+    @{ Name = "test_closed_in_the_valley"; Script = "res://world/region/tests/test_closed_in_the_valley.gd" },
     @{ Name = "test_dg_bodies_b"; Script = "res://world/pois/bodies/dg/tests/test_dg_bodies_b.gd" },
     # ... and those with a floor of their own, entered by keys where the land falls.
     @{ Name = "test_dg_bodies_steep"; Script = "res://world/pois/bodies/dg/tests/test_dg_bodies_steep.gd" },
@@ -1401,6 +1402,7 @@ $godotSuites = @(
     @{ Name = "test_db_loot_rules"; Script = "res://world/dungeons/db/tests/test_db_loot_rules.gd" },
     @{ Name = "test_db_loot_roller"; Script = "res://world/dungeons/db/tests/test_db_loot_roller.gd" },
     @{ Name = "test_db_loot_ten"; Script = "res://world/dungeons/db/tests/test_db_loot_ten.gd" },
+    @{ Name = "test_db_purse"; Script = "res://world/dungeons/db/tests/test_db_purse.gd" },
     @{ Name = "test_db_history"; Script = "res://world/dungeons/db/tests/test_db_history.gd" },
     @{ Name = "test_db_loot_reach"; Script = "res://world/dungeons/db/tests/test_db_loot_reach.gd" },
     @{ Name = "test_db_trophy"; Script = "res://world/dungeons/db/tests/test_db_trophy.gd" },

@@ -455,6 +455,18 @@
    "health": [80, 100, 130, 180, 260, 370],
    "damage": [11, 13, 16, 20, 24, 29]
   },
+  "crowd": {
+   "doc": "Of dwellers a full hall of whom takes from the hero at least `share` of all the tier allows (DelveNumbers.pack_cost: how hard and how often they strike, how much steel they shrug off), one less than a full hall stands in a pack, never fewer than two, on the ordinary setting for one player; a harder setting and a party grow it with the packs. Applied where the bodies are placed (DelveNumbers.crowd, SiteDungeonOccupants), never in the plan, so no known dungeon is drawn anew. Three such at once beat every hero the bots sent.",
+   "share": 0.9,
+   "heavy_doc": "Who that is at each tier, written out because a level is laid on a worker, where the sums may not be done: test_db_bosses_unit BU18 does them and tells a species that is missing or too many (its line prints the list).",
+   "heavy": {
+    "2": ["barrow_wight", "black_dog", "blight_hound", "crocodile", "djinn", "draugr", "echo_spirit", "ettercap", "fire_elemental", "giant_serpent", "griffin", "harpy", "hearth_drake", "hyena_spirit", "ice_wight", "kelpie", "kurgan_guardian", "lion", "marsh_kelpie", "mimic", "moor_hound", "naga", "nixie", "ooze", "prism_drake", "restless_ghost", "revenant_soldier", "river_drake", "roc", "rot_hulk", "salamander_drake", "scarecrow_thing", "shard_wraith", "siren", "storm_eel", "swamp_croc", "thunderbird", "wendigo", "were_jaguar", "werewolf", "wind_elemental"],
+    "3": ["barrow_wight", "black_dog", "blight_hound", "crocodile", "djinn", "draugr", "echo_spirit", "fire_elemental", "giant_serpent", "griffin", "harpy", "hearth_drake", "hyena_spirit", "ice_wight", "kurgan_guardian", "mimic", "moor_hound", "prism_drake", "restless_ghost", "revenant_soldier", "river_drake", "roc", "salamander_drake", "scarecrow_thing", "shard_wraith", "storm_eel", "swamp_croc", "thunderbird", "wendigo", "were_jaguar", "werewolf", "wind_elemental"],
+    "4": ["barrow_wight", "crocodile", "djinn", "draugr", "fire_elemental", "giant_serpent", "hearth_drake", "ice_wight", "kurgan_guardian", "prism_drake", "revenant_soldier", "river_drake", "salamander_drake", "scarecrow_thing", "storm_eel", "swamp_croc", "wendigo", "were_jaguar", "werewolf", "wind_elemental"],
+    "5": ["djinn", "fire_elemental", "hearth_drake", "prism_drake", "river_drake", "salamander_drake", "scarecrow_thing", "wendigo", "wind_elemental"],
+    "6": ["hearth_drake", "prism_drake", "river_drake", "salamander_drake", "scarecrow_thing", "wendigo"]
+   }
+  },
   "weapon_floor": 0.5,
   "weapon_floor_doc": "Below ground no dweller is past all steel: what a cut, a thrust or a crushing blow does to a body that would shrug it off (a haunting) is never less than this share, so a hero without a blessing can still win slowly (ValleySiteDungeons._as_occupants, DelveNumbers.weapon_floor).",
   "sense_floor_m": 14.0,

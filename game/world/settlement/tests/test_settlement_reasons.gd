@@ -315,7 +315,7 @@ func _talk_news(s: ValleySession, d: RegionDesign, sid: int, sd: int) -> void:
 	var key := ""
 	if sc != null:
 		for a: SettlementCrowd.Agent in sc.drawn_agents():
-			if sc.town_of(a.key) != null and int(sc.town_of(a.key).rec.get("settlement_id", 0)) == sid:
+			if a.age != "child" and sc.town_of(a.key) != null and int(sc.town_of(a.key).rec.get("settlement_id", 0)) == sid:      # (a child has other things to tell)
 				key = a.key
 				break
 	var news := SettlementReasons.news_for(s, 0, sid)
