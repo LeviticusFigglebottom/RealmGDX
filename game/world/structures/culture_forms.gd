@@ -117,9 +117,13 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	var dr: Array = f.door
 	if dr.is_empty():                                # a gate: one goes through in its middle
 		dr = [f.cx, 1, f.d - 1, 40, 50]
-	var foot := clampi(int(ctx.get("foot", 0)), 0, 40)
-	var meta := {"m": 2, "smoke": [f.smoke.x, f.smoke.y + Y0, f.smoke.z] if f.smoke.x >= 0 else [], "size": [lot.x, lot.y + Y0 + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + Y0 + 1, lot.z - 1], "y0": Y0, "pruned": cut,
-		"front_door": [int(dr[0]), int(dr[1]) + Y0, int(dr[2]), int(dr[3]), int(dr[4])]}
+	var foot := 0                                    # how far under its first footing it goes down
+	if THING_SIZES.has(t) and not f.works.is_empty():
+		foot = clampi(int(ctx.get("foot", 0)), 0, 40)
+		f.root(foot)
+	var gy := Y0 + foot
+	var meta := {"m": 2, "smoke": [f.smoke.x, f.smoke.y + gy, f.smoke.z] if f.smoke.x >= 0 else [], "size": [lot.x, lot.y + gy + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + gy + 1, lot.z - 1], "y0": gy, "pruned": cut,
+		"front_door": [int(dr[0]), int(dr[1]) + gy, int(dr[2]), int(dr[3]), int(dr[4])]}
 	if not f.works.is_empty():
 		meta["works"] = f.works
 	if not f.keeps.is_empty():
@@ -127,15 +131,7 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	if not f.uses.is_empty():
 		meta["uses"] = f.uses
 	if not f.board.is_empty():
-		meta["sign"] = [int(f.board[0]), int(f.board[1]) + Y0, int(f.board[2])]
-	if THING_SIZES.has(t) and not f.works.is_empty():
-		f.root(foot)
-		meta["size"][1] += foot
-		meta["hi"][1] += foot
-		meta["y0"] += foot
-		meta["front_door"][1] += foot
-		if not (meta["smoke"] as Array).is_empty():
-			meta["smoke"][1] += foot
+		meta["sign"] = [int(f.board[0]), int(f.board[1]) + gy, int(f.board[2])]
 	return {"vol": f.vol, "meta": meta}
 
 

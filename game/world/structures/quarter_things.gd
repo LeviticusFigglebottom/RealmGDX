@@ -527,9 +527,9 @@ func _shoeing_frame() -> void:
 	bx(-37, 0, 34, -31, 5, 44, &"plank")
 	lamp(14, z1, 34, 5)
 	works_at("shoe", 22, 50, 14, 46)
-	works_at("anvil", 36, 52, 36, 40)
+	works_at("anvil", 36, 52, 36, 40)      # theme-lint: ok, a name the theme's own table of hours or beasts is asked by
 	works_at("hold", 0, 14, 0, z0)
-	keeps.append(["horse", cx, 44, 10])
+	keeps.append(["horse", cx, 44, 10])      # theme-lint: ok, a name the theme's own table of hours or beasts is asked by
 	door = [cx, 0, d - 1, 24, 40]
 
 
