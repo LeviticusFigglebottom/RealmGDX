@@ -788,11 +788,34 @@ static func corner_ground(box: Container) -> void:
 			wash.draw(box.get_canvas_item(), r.grow_individual(12, 5, 14, 5)))
 
 
-## The same shade held as long as something holds it, 0 to 1: the water closing over him (ValleyWater).
+## A dark from the picture's edge that stays as long as something holds it, 0 to 1: the water closing over him
+## (ValleyWater). At 1 only what is right before him is left. Under every HUD piece, takes no input.
 const EDGE_S := 0.7                  # from nothing to all of it, and back
 var _edge := 0.0
 var _edge_want := 0.0
 var _edge_ph := 0.0
+var _edge_rect: TextureRect = null
+
+func _build_edge() -> void:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.22, 0.62, 1.0])
+	g.colors = PackedColorArray([Color(0.01, 0.02, 0.03, 0.0), Color(0.01, 0.02, 0.03, 0.0), Color(0.01, 0.02, 0.03, 0.72), Color(0.01, 0.02, 0.03, 1.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 1.0)
+	tex.width = 256
+	tex.height = 256
+	_edge_rect = TextureRect.new()
+	_edge_rect.name = "WaterEdge"
+	_edge_rect.texture = tex
+	_edge_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_edge_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_edge_rect.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: a dark at the screen's edge, drawn with no input
+	_edge_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_edge_rect)
+	_root.move_child(_edge_rect, _stamina_vignette.get_index())
 
 func hold_edge(k: float) -> void:
 	_edge_want = clampf(k, 0.0, 1.0)
@@ -814,8 +837,13 @@ func _tick_stamina_vignette(step: float) -> void:
 	_edge = move_toward(_edge, _edge_want, step / EDGE_S)
 	_edge_ph = fposmod(_edge_ph + step * lerpf(1.1, 1.9, _edge), 1.0)
 	var held := _edge * (1.0 if steady_cues else 0.86 + 0.14 * cos(TAU * _edge_ph))      # it beats, as his blood does
-	_stamina_vignette.modulate.a = maxf(clampf(a, 0.0, 1.0) * VIGNETTE_PEAK, held)
-	_stamina_vignette.visible = _stamina_vignette_t > 0.0 or _edge > 0.0
+	_stamina_vignette.modulate.a = clampf(a, 0.0, 1.0) * VIGNETTE_PEAK
+	_stamina_vignette.visible = _stamina_vignette_t > 0.0
+	if _edge > 0.0 and _edge_rect == null:
+		_build_edge()
+	if _edge_rect != null:
+		_edge_rect.visible = _edge > 0.0
+		_edge_rect.modulate.a = held
 
 
 ## The hero's stamina, 0..1, every frame (RigActor vitals; P3: swings, guards and dodges spend it). The groove

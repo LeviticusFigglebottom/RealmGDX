@@ -746,9 +746,10 @@ func _tick_swim(slot: int, dt: float) -> void:
 	var under := bool(sst.get("head_under", false))
 	if slot == _slot():
 		_edge(slot, swimming, under, breath, a, sess.swim.fight_of(slot))
-	if under and breath < rf("swim", "warn_breath", 35.0):
+	var going := sess.swim.fight_of(slot) > 0.0          # (he goes under for good: that one line is enough)
+	if under and not going and breath < rf("swim", "warn_breath", 35.0):
 		_warn(slot, "breath", prompt("breath"))
-	if under and float(sst.get("armour_mass_kg", 0.0)) > SwimController.HEAVY_ARMOUR_KG:
+	if under and not going and float(sst.get("armour_mass_kg", 0.0)) > SwimController.HEAVY_ARMOUR_KG:
 		_warn(slot, "armour", prompt("armour"))
 	if sess.swim.fight_of(slot) >= 1.0 and swimming and a.vitals != null and not a.is_down():
 		_choke(slot, a, dt, a.vitals.max_hp / maxf(rf("swim", "gone_s", 3.0), 0.1))
@@ -767,11 +768,14 @@ func _tick_swim(slot: int, dt: float) -> void:
 func _choke(slot: int, a: RigActor, dt: float, hp_s: float) -> void:
 	if not _gasp_lock.has(slot):
 		_gasp_lock[slot] = true
-		_warn(slot, "choke", prompt("choke"))
+		var s := _session()
+		if s == null or s.swim.fight_of(slot) <= 0.0:
+			_warn(slot, "choke", prompt("choke"))
 	a.vitals.hp -= hp_s * dt
 	if a.vitals.hp > 0.0:
 		return
 	drowned[slot] = a.global_position
+	_gasp_lock.erase(slot)                             # (whoever is pulled out has coughed it up hours ago)
 	a._fall({"attacker": null, "family": &"water", "kind": &"environment", "dtype": "crush", "zone": &"torso"}, Vector3.ZERO, 0)
 
 

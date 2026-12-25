@@ -55,7 +55,7 @@ func _run() -> void:
 	_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", "heater_shield")
 	var hud: Variant = _lv.get("hud")
 	if hud is CanvasItem or hud is CanvasLayer:
-		hud.visible = false
+		hud.visible = "hud" in OS.get_cmdline_user_args()          # `hud`: with what the player is told
 	_find_water()
 	if "bed_only=1" in OS.get_cmdline_user_args():       # the water as it was: whatever lies in it looks as deep as the bed
 		for n: Node in _lv.find_children("*", "MeshInstance3D", true, false):

@@ -60,7 +60,7 @@
     "breath": "Your lungs burn. Swim up!",
     "choke": "Water is in your lungs. Up, up!",
     "gasp": "Your head breaks the surface and you cough up half the pond.",
-    "rescue_wade": "Osric Wade saw you go under and had you out with a boathook. He sat by you until you could breathe, and would take nothing for it.",
+    "rescue_wade": "Osric Wade saw you go under and had you out with a boathook. He would take nothing for it.",
     "rescue_far": "Somebody on the bank saw you go under and had you out. You wake in the town, wrapped in a borrowed blanket.",
     "rescue_robbed": "Somebody had you out of the water, and your purse out of your belt. You wake on the bank, {paid} the poorer.",
     "rescue_alone": "Nobody saw you go under. The water laid you on the bank, and it is hours later.",
