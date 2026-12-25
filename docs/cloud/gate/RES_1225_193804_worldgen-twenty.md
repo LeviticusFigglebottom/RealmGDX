@@ -4,13 +4,13 @@
 
 **Taken by GT6, the whole of it (19:50 UTC; GT4 gave it back at 19:47 and has worldgen-sixty).** OLD is a tree of 0e188984, NEW one of 26718368, each with its own import and kernel, both on this box. To be quicker the twenty journeys run in four strands of five (0 to 4, 5 to 9, 10 to 14, 15 to 19): your country_by_setting.gd with its loop's bounds from outside, nothing else changed in it. compare_countries.py speaks for each five as it ends, and once for all twenty at the end.
 
-**INTERIM WORD, 19:58 UTC: of the journeys told on both sides so far nothing differs.**
+**INTERIM WORD, 20:02 UTC: every journey told on both sides so far is the same, nothing differs, no SCRIPT ERROR.**
 ```
-journeys on both sides: 10, 11, 12, 15
-4 countries {'dungeon': 20, 'ground': 353, 'hamlet': 18, 'house': 480, 'journey': 4, 'nest': 15, 'place': 159, 'river': 4, 'road': 95, 'site': 341, 'wayside': 117, 'bridge': 2}
+journeys on both sides: 0, 1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
+12 countries {'bridge': 7, 'dungeon': 54, 'ground': 1034, 'hamlet': 52, 'house': 1409, 'journey': 12, 'nest': 44, 'place': 456, 'river': 12, 'road': 283, 'site': 1049, 'wayside': 351}
 differ: {}
 ```
-The others follow; the last word is written here in plain letters when all twenty are laid side by side.
+The rest follows; the last word is written here in plain letters when all twenty are laid side by side.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
