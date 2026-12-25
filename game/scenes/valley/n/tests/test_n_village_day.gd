@@ -3,7 +3,7 @@ extends SceneTree
 ## country's places.
 ##   VD1 LAND     a summer's morning: people at work in the fields, each within a field and an arm's length from the next; hardly any in winter
 ##   VD2 WELL     every place with a well has somebody at it in the morning
-##   VD3 NIGHT    from ten to five nobody is out of doors
+##   VD3 NIGHT    from ten to five nobody is out of doors, but the last table on its way home from the inn at eleven (VILLAGE_EVENING.md)
 ##   VD4 KEPT     a feast has most of the place on the green at six; a sorrow has them stand together at half past eleven, and the fields empty
 ##   VD5 WHERE    `whereabouts` says of everybody what the crowd has them do, now and for an hour to come, and that they sleep at two
 ##   VD7 DOORS    between eight and five at least six doors of ten have somebody behind them at every hour but one at the well
@@ -99,6 +99,8 @@ func _run() -> void:
 					if x["phase"] != "indoors":
 						c[x["kind"]] = int(c.get(x["kind"], 0)) + 1
 				by.append("%d%s" % [h, str(c).replace(" ", "").replace("\"", "")])
+				if h == 23:      # whoever sat late goes home now: not on the road for any other reason
+					c.erase("home")
 				if (h >= 22 or h < 5) and not c.is_empty():
 					night.append("%s at %d: %s" % [who, h, str(c)])
 			print("NOTE   by the hour: %s" % " ".join(by))
@@ -208,6 +210,15 @@ func _run() -> void:
 				var met := of(at(10.0 * 60.0), "centre").any(func(x3: Dictionary) -> bool: return x3["key"] == String(one["id"]))
 				sc.call_out(sid, {String(one["id"]): [[0, 24, "home", one["home"]]]})
 				met = met and of(at(10.0 * 60.0), "centre").all(func(x4: Dictionary) -> bool: return x4["key"] != String(one["id"]))
+				# called to the green by a matter all day, and his word given to somebody for nine to ten: both are kept, each in its hours
+				var tap := VillageDay.tap_of(tw.cast)
+				if tap != "":
+					sc.call_out(sid, {String(one["id"]): [[8, 18, "centre", green]]})
+					sc.ask_out(sid, {String(one["id"]): [[9, 10, "queue", tap]]})
+					give(tw, {})
+					var hrs1 := CityDay.hours_of_day(one, (tw.cast["residents"] as Array).find(one), tw.ctx, tw.day)
+					met = met and hrs1[9] == ["queue", tap] and hrs1[8] == ["centre", green] and hrs1[12] == ["centre", green]
+					sc.ask_out(sid, {})
 				sc.call_out(sid, {})
 				give(tw, {})
 				if not met or str(CityDay.hours_of_day(one, (tw.cast["residents"] as Array).find(one), tw.ctx, tw.day)) != own:
