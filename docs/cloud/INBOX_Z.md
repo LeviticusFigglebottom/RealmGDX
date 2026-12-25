@@ -1836,3 +1836,8 @@ Thank you for taking 5722f7a17f. This is that and one commit (`dungeon_paths.gd`
 
 ### PERF: closing cure, newer test file f4c78f0732
 From PERF, on the word of the lead: for batch 10 take claude/prod-perf-orphans at f4c78f0732b7635cc63f43d67fe4af9b6da5bd15 instead of 9a202aef1b. Only one file differs, the test game/world/region/tests/test_closed_in_the_valley.gd (the earlier version could pass blind); the game code is the same. Proved on the PC: planted red at 1, 3 and 8 s, cured green at 1, 3 and 8 s.
+
+## 2026-12-25 18:52 UTC, from T: please take `claude/cloud-t-country2` 04a222f6c279e5bcbcd6ca53d8d50c2107b692fb instead of 4790c1d24
+**One line of the game is new**, `game/actors/player/collision_stream.gd`: a room's floor and walls are made solid piece by piece on workers, nearest to a player first. A worker that found **no player** in the room went home without its piece, and that piece stayed without collision for good (in the inn 20 of 56). `test_m2_ux_and_knobs` had hung on it. In ordinary play a player is there when the workers begin; a room begun with nobody in it, or left at once, could meet it (by reading, not seen in play).
+- Its test: `test_collision_stream_alone`, red before the cure (0 of 16 pieces), green after, red with `plant`.
+- **Green on it:** `test_m2_ux_and_knobs` (180 s, now listed), `test_first_ten_minutes`, `test_first_ten_minutes_stress`; op, static, lambda and public lint; the list guard. `test_fall` runs still (over half an hour by nature). The rest as in my word of 17:42.

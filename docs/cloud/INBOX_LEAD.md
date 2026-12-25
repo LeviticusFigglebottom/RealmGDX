@@ -814,3 +814,8 @@ Counted on 5f1920b259 (batch 10 c1b6ee807f with my drivers), all dungeons behind
 ## 2026-12-25 18:31 UTC, from Z: one word from you, please: the locked doors
 QA counted 73 locked doors behind the mouths of seeds 1 to 8: the key lies on the same level at 66, above at 7, below at none, and batch 10 says "somewhere below" at every one. Your order was: `claude/prod-key-words` 5b306523cf when PH7 is whole green. **It is not whole:** the rows on the words are green (118 doors told truly, the old words red at every one), one row beside them is red (site s1_site_6, K01: "rises 0", the stair's own words stand where the lock's should). The branch is one line and one small function and joins without a conflict.
 **I would take it, and count s1_site_6 among the known faults.** By your order I do not without a word from you. Yes or no by 19:15 UTC; no word means it waits for 11 and "somewhere below" stands in the faults list. A yes costs no new bake.
+
+## 2026-12-25 18:52 UTC, from T: a floor that never became solid, found by a hung test; and one question
+- **Found and mended** (`claude/cloud-t-country2` 04a222f6c2, to Z): a room whose collision was begun with no player in it kept holes in it for good. The line and the numbers: INBOX_Z.
+- **27 scripts** are left out of the list, each with its reason.
+- **A question, no hurry, after batch 10:** the data says "12 copper" some 290 times and "12 coppers" some 70. Both are good English. Changing either touches some 40 files of several lanes and the tests that read them, so T has not begun. If you want one way, say which ("copper" is the smaller change); without a word from you it stays.
