@@ -1,10 +1,8 @@
-# Result 1224_233500_switch-war_gt9 (part, 4 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (part, 9 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **12 pass, 18 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 30
+- **12 pass, 18 red, 9 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 30
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
-
-**test_war_march, 26 of 27, not the switch's:** the same row alone is red with REALM_REGION=0, so it is the tree's own: "the march card names both hosts and the war's daily cost" (test_war_campaign_journey.gd:507 wants the words "men" and "coin a day" on the card).
 
 **From 00:08 UTC on (INBOX_GT9) what had not begun runs on claude/pc-country-on 4d04747b;** the column "commit" says which. Comparisons with REALM_REGION=0 run on the sha of the red row.
 
@@ -14,14 +12,12 @@
 
 **test_war_preset_wide, 12 of 13:** "the league was called by the click". Known red on next5 on 23 December; the run with REALM_REGION=0 follows.
 
-**test_envoys, 15 of 16, not the switch's:** the same row is red with REALM_REGION=0: "the card says who asks what, both hosts, and until when". The card holds a ruler, 597 men, "5 days from now"; test_envoys.gd:132 wants the ruler's name, the men as the history counts them and "days from now", so one of the first two differs from the card.
-
 The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: not the switch's.
 
 **test_siege_host, 14 of 21: THE SWITCH'S, and it matters to a player who rules.** On the same sha 4d04747b it is red twice with the country on (rows "" and "again", the same first row both times) and green with REALM_REGION=0. A ruler who rides to the town his host besieges does not arrive there: asked for settlement 216172782113783818 (Halidor) the session says 216172782113783835. The other six red rows follow from it: no climb, the town is not taken, no ruins and no burnt houses after.
 **Likely cause, read from the code and not proved by a cure:** `ValleyEconomyBinding.follow_place` (scenes/valley/valley_economy_binding.gd, about line 431) does nothing without the region. `ValleyWarCampaign.ride` travels to a town that is no hamlet of this country, sets `active_settlement_id` to it and builds it with `_rebuild_world_for_hamlet(0)`, on Belorgard's page. `hamlet_containing` then finds him on that page and writes Belorgard's id back over the besieged town's. A town outside the roster that he rode to would have to be left alone there. Anything else that uses the `travel_settlement` command to a town abroad may show the same. test_siege_town is green with the country on.
 
-**The enlist suites, rows TERMS, AMEND and RISE: a word, not the switch.** The game says "coppers" now ("10 coppers a day", "Pay the deserter's fine (70 coppers)"); test_enlist_journey.gd still wants "copper" in lines 269, 270, 458, 464 and 516. Mend those five lines and the rows are green; the numbers on the cards are there. The whole enlist journey was green on bff5aa4f, before the word changed.
+**One word is behind test_war_march, test_envoys and every red row of the enlist suites (TERMS, DRUM, AMEND, ROLL, DISCHARGE, WALK): not the switch.** The cards say "coppers" now where the tests want "copper" or "coin" ("10 coppers a day", "asks 400 coppers", "Pay the deserter's fine (70 coppers)"). The numbers are all there. **Mended on `claude/cloud-gt9-coppers` f0e7823e** (4d04747b and nothing but the wording in test_enlist_journey.gd, test_war_campaign_journey.gd line 507 and test_envoys.gd line 133); the rows "mended" below run on it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
