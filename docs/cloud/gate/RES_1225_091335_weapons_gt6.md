@@ -1,6 +1,6 @@
-# Result 1225_091335_weapons_gt6 (part, 1 to come, by GT6)
+# Result 1225_091335_weapons_gt6 (complete, by GT6)
 - branch: claude/prod-weapons-watch @ 1a44d5f3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 4
+- **5 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
 
 taken by GT6: suites test_shot_as_drawn, test_camera_lock_mouse, test_open_shoulder, test_every_script_loads, 09:15 UTC. **What is not named here is free.**
 
@@ -19,6 +19,7 @@ On the parent 74a8c727 that row is green too (0.0 at the loose). A guess from th
 | test_shot_as_drawn (again) | 1a44d5f3 | pass | 295 | 4.7 | 0 |
 | test_shot_as_drawn (the_parent) | 74a8c727 | pass | 309 | 4.7 | 0 |
 | test_every_script_loads | e1582b82 | pass | 159 | 3.1 | 0 |
+| test_aim_clear [--fixed-fps 60] | e1582b82 | **FAIL** rc=1 | 424 | 4.6 | 0 |
 
 **test_shot_as_drawn** @ 1a44d5f3 (rc=1, 297 s)
 ```
@@ -29,4 +30,10 @@ On the parent 74a8c727 that row is green too (0.0 at the loose). A guess from th
 ```
 SCRIPT ERROR: Parse Error: Function "_find()" is a coroutine, so it must be called with "await".
 FAIL ES0 3321 scripts load  [res://scenes/valley/tests/test_aim_clear.gd]
+```
+
+**test_aim_clear [--fixed-fps 60]** @ e1582b82 (rc=1, 424 s)
+```
+  [FAIL] AC2 longbow, 5 m off, -20 degrees up, until the shot is down: nothing of him is before it, in 0 of 3 looks
+  [FAIL] AC2 longbow, 5 m off, 15 degrees up, until the shot is down: what he holds before it, in 1 of 50 looks
 ```
