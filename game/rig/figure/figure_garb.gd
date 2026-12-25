@@ -129,25 +129,34 @@ static func _main(row: Dictionary, over: String, garb: String, trade: bool, chil
 
 ## What is seen of a person's dress from across a square, `turn` steps on: {cloth, hat, turns: how many there are}. {} for one
 ## whose clothes are not the table's (armour, his own things, rags): a turn changes nothing on him.
-static func seen(look: NpcLook, turn: int) -> Dictionary:
+## `known`: an empty dictionary the caller keeps while it asks one look for many turns.
+static func seen(look: NpcLook, turn: int, known := {}) -> Dictionary:
+	if known.is_empty() and not _know(look, known):
+		return {}
+	var row: Dictionary = known.row
+	var main: String = known.main
+	var chosen := _chosen(row.get("tint", {}), known.sd, turn, main, known.spare)
+	return {"cloth": String(chosen.get(main, look.slots.get(StringName(main), chosen.get("trim" if main == "over" else "tunic", "")))),
+		"hat": _pick(row.get("hat", ""), known.sd, 43, turn / int(known.ways)) if int(known.hats) > 0 else "", "turns": int(known.ways) * maxi(1, int(known.hats))}
+
+
+static func _know(look: NpcLook, known: Dictionary) -> bool:
 	var folk := String(look.recipe.get(&"culture", ""))
 	var all: Dictionary = (doc().cultures as Dictionary).get(folk, {})
 	var role := String(look.recipe.get(&"role", ""))
 	if all.is_empty() or role == "beggar" or not GearLayers.npc_kit_for(look) in CIVIL or look.feature(&"sculpt", {}).get("own_clothes", false):
-		return {}
+		return false
 	var child: bool = String(look.recipe.get(&"age_band", "adult")) == "child"
 	var wealth := String(look.recipe.get(&"wealth", "common"))
 	if child and wealth in ["wealthy", "noble"]:
 		wealth = "common"
 	var row := _row(all, role, "" if child else String(CALLINGS.get(role, "")), wealth, String(look.recipe.get(&"sex", "m")), child, String(look.recipe.get(&"calling", "")))
-	var tint: Dictionary = row.get("tint", {})
 	var sd := absi(look.seed)
 	var main := _main(row, String(look.acc(&"over", &"")), String(look.acc(&"garb", &"tunic")), role in TRADES, child, sd)
-	var ways := _ways(tint, main, _spare(folk, wealth))
-	var chosen := _chosen(tint, sd, turn, main, _spare(folk, wealth))
-	var hats := String(row.get("hat", "")).split("|").size() if not child else 1
-	return {"cloth": String(chosen.get(main, look.slots.get(StringName(main), chosen.get("trim" if main == "over" else "tunic", "")))),
-		"hat": _pick(row.get("hat", ""), sd, 43, turn / ways) if not child else "", "turns": ways * hats}
+	var spare := _spare(folk, wealth)
+	known.merge({"row": row, "sd": sd, "main": main, "spare": spare, "ways": _ways(row.get("tint", {}), main, spare),
+		"hats": String(row.get("hat", "")).split("|").size() if not child else 0})
+	return true
 
 
 ## Rewrites `out` (FigureSpec.out) in place. `sp` gives colours by name. First as his people and his calling dress, then for the land

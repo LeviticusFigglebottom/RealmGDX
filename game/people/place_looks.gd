@@ -10,6 +10,8 @@ extends RefCounted
 
 const NEAR := 40.0              # m between two homes: nearer than this nobody should be alike ...
 const FAR_COST := 0.05          # ... and farther off it hardly matters, however many they are
+const TOGETHER := 12.0          # m between where two have their day (a shop's door, a stall, the well): side by side, and worse than alike next door
+const TOGETHER_COST := 2.0
 ## Colours nobody tells apart across a square: alike, if less so than the very same.
 const KIN := {"snow": "light", "cream": "light", "ivory": "light", "undyed": "light", "linen": "light", "sand": "light", "mossy": "green", "forest": "green",
 	"navy": "blue", "indigo": "blue", "teal": "teal", "turquoise": "teal", "heath": "heath", "heather": "heath", "ink": "dark", "dusk": "dark"}
@@ -17,39 +19,59 @@ const KIN_COST := 0.1
 const HAT_COST := 0.5
 
 
-## One turn a person. `people`: [[person, ctx], ...]; `homes`: where each lives (m). One with `alike` set is let look as he will.
-static func turns(people: Array, homes: PackedVector2Array) -> PackedInt32Array:
+## One turn a person. `people`: [[person, ctx], ...]; `homes`: where each lives (m); `days`: where each is by day, some
+## places or none. A person with `alike` set is let look as he will; one with `as_is` keeps his clothes and the others mind them.
+static func turns(people: Array, homes: PackedVector2Array, days: Array = []) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	out.resize(people.size())
-	var worn := {}              # sex, age and hair -> [[home, cloth, hat], ...] of those already dressed
-	for i in people.size():
+	var worn := {}              # sex, age and hair -> [[person's number, cloth, hat], ...] of those already dressed
+	var order := range(people.size())
+	order.sort_custom(func(x: int, y: int) -> bool:
+		var fx := bool(people[x][0].get("as_is", false))
+		return x < y if fx == bool(people[y][0].get("as_is", false)) else fx)
+	for i: int in order:
 		var p: Dictionary = people[i][0]
 		var look := NpcAssembler.look_for(p, people[i][1])
-		var first := FigureGarb.seen(look, 0)
-		if first.is_empty() or p.get("alike", false):
+		var known := {}
+		var got := FigureGarb.seen(look, 0, known)
+		if got.is_empty() or p.get("alike", false):
 			continue
 		var near: Array = worn.get_or_add(sort_of(look), [])
-		var best := INF
-		var got := first
-		for t in int(first["turns"]):
-			var s := first if t == 0 else FigureGarb.seen(look, t)
-			var c := 0.0
+		if not p.get("as_is", false):
+			# what each colour, each family of colours and each colour with its hat would cost him
+			var by := {}
 			for o: Array in near:
-				var like := 1.0 if o[1] == s["cloth"] else KIN_COST if KIN.has(o[1]) and KIN[o[1]] == KIN.get(s["cloth"], "") else 0.0
-				if like > 0.0:
-					c += like * (1.0 + (HAT_COST if o[2] == s["hat"] else 0.0)) * _near(homes[i].distance_to(o[0]))
-			if c < best - 0.0001:
-				best = c
-				got = s
-				out[i] = t
-			if c <= 0.0:
-				break
-		near.append([homes[i], got["cloth"], got["hat"]])
+				var c := _near(homes[i].distance_to(homes[o[0]]))
+				if not days.is_empty():
+					c += _together(days[i], days[o[0]])
+				by[o[1]] = float(by.get(o[1], 0.0)) + c
+				by[o[1] + "/" + o[2]] = float(by.get(o[1] + "/" + o[2], 0.0)) + c * HAT_COST
+				if KIN.has(o[1]):
+					by["~" + KIN[o[1]]] = float(by.get("~" + KIN[o[1]], 0.0)) + c * KIN_COST
+			var best := INF
+			for t in int(got["turns"]):
+				var s := FigureGarb.seen(look, t, known)
+				var c: float = by.get(s["cloth"], 0.0) + by.get(s["cloth"] + "/" + s["hat"], 0.0) + by.get("~" + String(KIN.get(s["cloth"], "")), 0.0)
+				if c < best - 0.0001:
+					best = c
+					got = s
+					out[i] = t
+				if c <= 0.0:
+					break
+		near.append([i, got["cloth"], got["hat"]])
 	return out
 
 
 static func _near(m: float) -> float:
 	return (1.0 if m <= NEAR else FAR_COST) / (1.0 + m / NEAR)
+
+
+static func _together(a: PackedVector2Array, b: PackedVector2Array) -> float:
+	for p in a:
+		for q in b:
+			if p.distance_squared_to(q) < TOGETHER * TOGETHER:
+				return TOGETHER_COST
+	return 0.0
 
 
 ## Those who could be taken for each other but for their clothes: of one sex, both grown or both children, and of one hair.

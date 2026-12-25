@@ -126,6 +126,17 @@ static func hour(lv: Node) -> float:
 	return float(posmod(_tick(lv), TICKS_PER_DAY)) / 60.0
 
 
+## The hour as the sky has it. The Chronicle goes on in whole hours (LivingClock); the sky runs on between them, and who walks from
+## work to work by its hour is not carried there at the stroke. Wherever the two are further apart than a step, the Chronicle's holds.
+static func sky_hour(lv: Node) -> float:
+	var h := hour(lv)
+	var rig: Variant = lv.get(&"atmosphere_rig")
+	if not (rig is AtmosphereRig) or not is_instance_valid(rig):
+		return h
+	var ahead := fposmod((rig as AtmosphereRig).get_hour() - h, 24.0)
+	return h + ahead if ahead <= 1.1 and h + ahead < 24.0 else h
+
+
 func _seed(lv: Node) -> int:
 	var s := _session(lv)
 	return int(s.world_seed) if s != null else 1
@@ -503,7 +514,7 @@ func _tend_bodies(lv: Node) -> void:
 	var eyes: Array[Vector3] = []
 	if a != null and is_instance_valid(a):
 		eyes.append(a.global_position)
-	bodies.tend(eyes, hour(lv), darkness(hour(lv)))
+	bodies.tend(eyes, sky_hour(lv), darkness(sky_hour(lv)))
 
 
 func _tend_scenic(lv: Node) -> void:

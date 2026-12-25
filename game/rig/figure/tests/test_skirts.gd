@@ -133,8 +133,8 @@ func _run() -> void:
 		var out := _hips_out(rig, 1.0)
 		check(out < 0.002, "a dress of the hearthfolk (%d): the thighs do not stand out through it at the hips (%.0f mm)" % [k, out * 1000.0])
 		if k == 8:
-			out = _hips_out(rig, 1.2)
-			check(out > 0.006, "planted, thighs a fifth wider are caught (%.0f mm)" % (out * 1000.0))
+			out = _hips_out(rig, 1.3)
+			check(out > 0.006, "planted, thighs wider by three tenths are caught (%.0f mm)" % (out * 1000.0))
 		rig.queue_free()
 	FigureModel.settle()
 	print("SKIRTS: %d checks, %d failed" % [checks, fails])

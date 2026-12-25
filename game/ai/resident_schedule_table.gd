@@ -132,6 +132,11 @@ func _sky_for(person: Dictionary, minute: int) -> Array:
 	return _sky if since >= posmod(AiData.key_id(String(person.get("key", ""))), SKY_SPREAD_MIN) else _sky_was
 
 
+## One of many made from a row's pool of names, not a person the data names.
+func is_drawn_up(person: Dictionary) -> bool:
+	return not ((_rows.get(String(person.get("row_key", "")), {}) as Dictionary).get("name_pool", []) as Array).is_empty()
+
+
 func row_keys() -> Array:
 	return _rows.keys()
 

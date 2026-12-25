@@ -697,7 +697,37 @@ func turns_of(tw: Town) -> PackedInt32Array:
 	for r: Dictionary in tw.cast["residents"]:
 		people.append([_person_of(tw.rec, r), _ctx_of(tw.rec, r)])
 		homes.append(at.get(String(r["home"]), Vector2.ZERO))
-	return PlaceLooks.turns(people, homes)
+	return PlaceLooks.turns(people, homes, days_of(tw, at))
+
+
+## Where each resident stands by day: the door he works at and the pieces of the centre he goes to. `at`: building id -> where.
+func days_of(tw: Town, at: Dictionary) -> Array:
+	var days: Array = []
+	var pieces: Array = tw.rec.get("centre_pieces", [])
+	var list: Array = tw.cast["residents"]
+	for ri in list.size():
+		var by_day := PackedVector2Array()
+		var sched: Array = list[ri]["schedule"]
+		for i in sched.size():
+			var spot: Vector2 = at.get(String(sched[i][2]), Vector2.INF) if String(sched[i][1]) == "work" else Vector2.INF
+			if String(sched[i][1]) == "centre":
+				var pick := _piece(tw, ri, i, String(sched[i][2]), pieces)
+				spot = pieces[pick]["pos"] if pick >= 0 else tw.rec["pos"]
+			if spot.is_finite() and not spot in by_day:
+				by_day.append(spot)
+		days.append(by_day)
+	return days
+
+
+## Which piece of the centre (of the kind `id`) resident `ri` goes to by row `i` of his day; -1: there is none.
+func _piece(tw: Town, ri: int, i: int, id: String, pieces: Array) -> int:
+	var cand: Array = []
+	for pi in pieces.size():
+		if String(pieces[pi]["type"]) == id:
+			cand.append(pi)
+	if cand.is_empty():
+		return -1
+	return cand[RealmRng.draw_int_range(seed_val, (RealmRng.hash_string(String(tw.rec["id"])) % 100000) * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 100 + i, 0, 0, cand.size() - 1)]
 
 
 ## The residents, from where the last call left off, for at most `budget_us` (-1: all of them, waiting for the worker).
@@ -816,12 +846,8 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 	var c: Vector2 = tw.rec["pos"]
 	var ent := RealmRng.hash_string(String(tw.rec["id"])) % 100000
 	if kind == "centre":
-		var cand: Array = []
-		for pi in pieces.size():
-			if String(pieces[pi]["type"]) == id:
-				cand.append(pi)
-		if not cand.is_empty():
-			var pick: int = cand[RealmRng.draw_int_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 100 + i, 0, 0, cand.size() - 1)]
+		var pick := _piece(tw, ri, i, id, pieces)
+		if pick >= 0:
 			var pp: Vector2 = pieces[pick]["pos"]
 			var dirs := SettlementPlanner.dodecagon()
 			# Round the piece: one of 24 directions (a dodecagon and its half steps), 1.5 to 5 m out, so a busy centre

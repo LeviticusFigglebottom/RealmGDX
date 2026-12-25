@@ -75,6 +75,10 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		"%.1f m off, '%s'" % [v.player_actor.global_position.distance_to(to), pr])
 	# A storm sends him in, on foot; it clears, and he is out again.
 	v.set_live_weather("storm")
+	await p.frames(3)
+	var sky_of: Callable = pl.bodies.sky_of
+	if not bool(pl.bodies.sky_at(id)["storm"]):          # over another land than home's it only rains: his own storm, then
+		pl.bodies.sky_of = func(at_id: String) -> Dictionary: return (sky_of.call(at_id) as Dictionary).merged({"storm": true, "state": "storm", "acts": true, "live": true}, true)
 	var left := false
 	for q in 400:
 		await p.frames(3)
@@ -82,12 +86,13 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 			left = true
 			break
 	var storm: Dictionary = pl.bodies.sky_at(id)
+	pl.bodies.sky_of = sky_of
 	v.set_live_weather("clear")
 	await p.frames(120)
 	_gate("FW8 " + kind, left == PoiSky.gone_in(kind, storm) and left and pl.bodies._up[id]["folk"].has(live) and not bool(pl.bodies._up[id]["folk"][live]["leaves"]),
 		"a storm sends him in, and he comes back out", "storm: %s, %s" % [storm.get("state"), "went" if left else "stayed"])
-	# To shortly before his next spot; then the hour goes on in small steps, as a clock does, till he has turned to it, and stands
-	# still while he walks. His place is read at every look.
+	# To shortly before his next spot; then the sky goes on in small steps, as it does in play while the Chronicle waits for its whole
+	# hour, till he has turned to it, and stands still while he walks. His place is read at every look.
 	var hooks: Array = (pl.bodies.made_of(id)["hooks"] as Array).map(func(h: Dictionary) -> String: return String(h["kind"]))
 	var me: Dictionary = {}
 	for q: Dictionary in Folk.of({"id": id, "kind": kind, "key": pl.bodies.key, "day": ValleyPlaces.today(v), "culture": pl.bodies.rows[id]["culture"], "biome": pl.bodies.rows[id]["biome"]}):
@@ -105,9 +110,8 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var was := pl.bodies._people.pos_of(live)
 	var began := was
 	for q in 900:
-		if q % 40 == 0 and ValleyPlaces.hour(v) < turns + 0.02:
-			var ch: Object = v.session.chronicle
-			ch.call(&"run_to_tick", int(ch.call(&"now_tick")) + 5 if ch.has_method(&"now_tick") else p.chron() + 5)
+		if q % 10 == 0:
+			(v.atmosphere_rig as AtmosphereRig).set_hour(minf(turns - 0.2 + float(q) / 10.0 * 0.03, turns + 0.02), false)
 		await p.frames(3)
 		if not pl.bodies._people.has_person(live):
 			break

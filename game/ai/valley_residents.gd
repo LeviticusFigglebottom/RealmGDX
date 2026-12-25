@@ -136,6 +136,7 @@ var sky_line_fn: Callable = Callable()
 
 var agents: Array[Agent] = []
 var by_key: Dictionary = {}
+var _turns: Dictionary = {}       # key -> how far on in the wardrobe he is, not to be another's twin (PlaceLooks)
 var counts := {"drawn": 0, "tier_a": 0, "tier_b": 0, "tier_c": 0, "shadow": 0, "lanterns": 0, "indoors": 0, "walking": 0, "seated": 0}
 
 var _style: RigStyle = null
@@ -223,6 +224,7 @@ func teardown() -> void:
 		a.lantern_light = null
 	agents.clear()
 	by_key.clear()
+	_turns.clear()
 	_slots.clear()
 	for c in get_children():
 		remove_child(c)
@@ -994,6 +996,28 @@ func _rig_id(a: Agent) -> String:
 
 
 func _look_person(a: Agent) -> Dictionary:
+	var p := _person_of(a)
+	p["bare_head"] = a.kept == &"stocks"
+	p["turn"] = _turns_of_all().get(a.key, 0)
+	return p
+
+
+## Who has no name of his own from the data (a name pool) is not dressed as another of the town with his hair is (PlaceLooks);
+## the named keep their clothes. The town is one place here: all of them meet in its square.
+func _turns_of_all() -> Dictionary:
+	if _turns.is_empty():
+		var people: Array = []
+		var homes := PackedVector2Array()
+		for a: Agent in agents:
+			people.append([_person_of(a).merged({"as_is": not table.is_drawn_up(a.person)}), _look_ctx(a)])
+			homes.append(Vector2.ZERO)
+		var got := PlaceLooks.turns(people, homes)
+		for i in agents.size():
+			_turns[(agents[i] as Agent).key] = got[i]
+	return _turns
+
+
+func _person_of(a: Agent) -> Dictionary:
 	var lk: Dictionary = a.person.get("look", {}) as Dictionary
 	return {
 		named = a.key,
@@ -1004,7 +1028,6 @@ func _look_person(a: Agent) -> Dictionary:
 		wealth = StringName(String(lk.get("wealth", "common"))),
 		sex = StringName(String(lk.get("sex", "m"))),
 		age_band = StringName(String(lk.get("age_band", "adult"))),
-		bare_head = a.kept == &"stocks",
 	}
 
 
