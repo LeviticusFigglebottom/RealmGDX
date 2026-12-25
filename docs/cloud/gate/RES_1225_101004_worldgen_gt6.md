@@ -1,6 +1,6 @@
-# Result 1225_101004_worldgen_gt6 (part, 1 to come, by GT6)
+# Result 1225_101004_worldgen_gt6 (complete, by GT6)
 - branch: claude/prod-worldgen-kept-nine @ 29f563fe; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
 
 taken by GT6: suites test_country_settings (and with -- plant=unmarked), test_wild_country_nests, test_wild_country_places, test_region_lay, 10:12 UTC. **What is not named here is free.**
 
@@ -13,8 +13,14 @@ Also taken, 11:07 UTC: test_dungeon_roster.
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_country_settings | 29f563fe | pass | 223 | 3.4 | 0 |
+| test_wild_country_nests | 29f563fe | **FAIL** rc=-15 | 1206 | 4.6 | 1 |
 | test_region_lay | 29f563fe | pass | 107 | 3.2 | 0 |
 | test_country_settings -- plant=unmarked (planted_must_be_red) | 29f563fe | **FAIL** rc=1 | 227 | 3.4 | 0 |
+
+**test_wild_country_nests** @ 29f563fe (rc=-15, 1206 s)
+```
+SCRIPT ERROR: Invalid access to property or key 'ms' on a base object of type 'Dictionary'.
+```
 
 **test_country_settings -- plant=unmarked (planted_must_be_red)** @ 29f563fe (rc=1, 227 s)
 ```
