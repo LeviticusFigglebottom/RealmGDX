@@ -3733,6 +3733,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.hungry_night",
+   "match": "surfacing/hungry_night.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.wild_nests",
    "match": "surfacing/wild_nests.json",
    "collections": []
@@ -3831,6 +3836,46 @@
      "required": [
       "id",
       "trait_weights"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai.earth",
+   "match": "ai/earth.json",
+   "collections": []
+  },
+  {
+   "id": "ai.earth_ways",
+   "match": "ai/earth_ways.json",
+   "collections": []
+  },
+  {
+   "id": "ai.player_hamlet",
+   "match": "ai/player_hamlet.json",
+   "collections": []
+  },
+  {
+   "id": "progression.works",
+   "match": "progression/works.json",
+   "collections": [
+    {
+     "path": "pieces",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "kind",
+      "cost"
+     ]
+    },
+    {
+     "path": "blocks",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "mat"
      ]
     }
    ]
@@ -4277,6 +4322,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.kin",
+   "match": "themes/*/towns/kin.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.matters",
    "match": "themes/*/towns/matters.json",
    "collections": [
@@ -4461,6 +4511,11 @@
    "collections": []
   },
   {
+   "id": "themes.realm.plot_words",
+   "match": "themes/*/realm/plot_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.realm.war_words",
    "match": "themes/*/realm/war_words.json",
    "collections": []
@@ -4560,6 +4615,11 @@
   {
    "id": "themes.towns.council_hall",
    "match": "themes/*/towns/council_hall.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.anyone",
+   "match": "themes/*/towns/anyone.json",
    "collections": []
   },
   {
@@ -4758,6 +4818,32 @@
    "collections": []
   },
   {
+   "id": "themes.realm.muster_words",
+   "match": "themes/*/realm/muster_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.quests.ways_down",
+   "match": "themes/*/quests/ways_down.json",
+   "collections": [
+    {
+     "path": "jobs",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "deep",
+      "door",
+      "goal",
+      "notice",
+      "start",
+      "back",
+      "ends"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.realm.sickness_words",
    "match": "themes/*/realm/sickness_words.json",
    "collections": []
@@ -4765,6 +4851,53 @@
   {
    "id": "world.sickness",
    "match": "world/sickness.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.people",
+   "match": "themes/*/dialogue/people.json",
+   "collections": []
+  },
+  {
+   "id": "progression.night_live",
+   "match": "progression/night_live.json",
+   "collections": []
+  },
+  {
+   "id": "world.stealth",
+   "match": "world/stealth.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.stealth_words",
+   "match": "themes/*/realm/stealth_words.json",
+   "collections": []
+  },
+  {
+   "id": "ai.town_lives",
+   "match": "ai/town_lives.json",
+   "collections": [
+    {
+     "path": "relations",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "sex",
+      "age",
+      "word"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.realm.captive_words",
+   "match": "themes/*/realm/captive_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.journeys_end",
+   "match": "themes/*/realm/journeys_end.json",
    "collections": []
   }
  ]

@@ -111,7 +111,10 @@ static func _hill(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "act:name", c.cx + 13, c.gy, c.cz + 21)
 	B.at(c, "enter", c.cx, c.gy, c.cz + 10)
 	B.at(c, "stand:talk", c.cx + cx, c.gy + 1, c.cz + cz + 13)
-	B.at(c, "act:gift", c.cx + cx - 8, c.gy + 1, c.cz + cz - 10)
+	B.at(c, "act:gift", c.cx - 13, c.gy, c.cz + 23)
+	if B.done(spec, "gift"):               # a bowl at the mouth: she comes for it by night
+		c.disc("door", c.cx - 13, c.cz + 17, 2.4, c.gy, c.gy, 1)
+		B.box(c, "straw", -14, 1, 17, -12, 1, 18)
 	B.at(c, "person:day", c.cx + cx - 7, c.gy + 1, c.cz + cz + 2)
 	B.at(c, "person:night", c.cx + cx - 7, c.gy + 1, c.cz + cz + 2)
 	# the way up to it: worn steps

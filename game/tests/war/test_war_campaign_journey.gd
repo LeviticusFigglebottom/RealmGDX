@@ -204,7 +204,18 @@ func _table() -> void:
 	var cands := p.find(["war_council_table"])
 	if cands.is_empty():
 		return
-	await p.go_to_point(cands[0])
+	# Somebody passing by may hold the key for a moment: a player waits for the table's own words, and so does this.
+	for i in 6:
+		if await p.go_to_point(cands[0]) and v.interact_prompt().contains("map table"):
+			break
+		print("  .. the map table has not the key (%s): words '%s', a page open %s, in a fight '%s', card %s" % [p.clock(), v.interact_prompt(), str(v._is_any_modal_open()),
+			str(ValleyKeyGate.fight_on(v)), str(_card_ids())])
+		var me := v.player_actor.global_position
+		var near := ValleyEconomyBinding.of(v).nearest_rehost(me, 50.0)
+		print("     he stands at %s, the table %s; the pick %s; alive %s, in the tree %s" % [str(me), str(near.get("pos", "?")) + " " + str(near.get("id", "")), str(v.interact_target()).left(200),
+			str(v.player_actor.get(&"health")), str(v.is_inside_tree())])
+		await _close_cards()
+		await p.idle(1.0)
 	await _press(&"interact")
 	await _frames(4)
 
@@ -557,7 +568,9 @@ func _one_clock(where: String) -> void:
 	var t := int(v.session.chronicle.call(&"get_tick"))
 	var owed := (v.living_clock as LivingClock).pending_minutes()
 	var sky := ValleyOrientation.visible_minute(v)
-	_ok("CLOCK", "sky and Chronicle are one clock " + where, absf(float(sky - t) - owed) <= 2.0, "sky %02d:%02d, Chronicle %02d:%02d, owed %.1f min" % [
+	# Three whole-minute roundings meet here (the sky's minute when an order settled the clock, the sky's minute and the
+	# Chronicle's tick now), each worth up to one: 3.0 is no drift. The fault this row was made for was 40 to 61 minutes.
+	_ok("CLOCK", "sky and Chronicle are one clock " + where, absf(float(sky - t) - owed) <= 3.0, "sky %02d:%02d, Chronicle %02d:%02d, owed %.1f min" % [
 		posmod(sky, 1440) / 60, posmod(sky, 60), posmod(t, 1440) / 60, posmod(t, 60), owed])
 
 

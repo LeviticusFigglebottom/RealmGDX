@@ -45,14 +45,12 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var y2 := 4 + q * 6
 		B.lump(c, "hide" if q % 2 else "bone", Vector3(cos(a2) * 21.0, y2, z - sin(a2) * 21.0), Vector3(5, 1.6, 5), 0.12)
 	B.way_in(c, [Vector3i(0, 0, 22), Vector3i(0, 1, z + 26), Vector3i(0, 1, z + 6)])
-	if B.done(spec, "caps"):
-		for q4 in 2:
-			c.disc("straw", c.cx - 40 + q4 * 9, c.cz + 52, 3.4, c.gy, c.gy + 3, 1)
-			B.lump(c, "bone" if q4 else cap, Vector3(-40 + q4 * 9, 5, 52), Vector3(3, 2, 3), 0.2)
-	B.at(c, "act:caps", c.cx - 22, c.gy, c.cz + 48)
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz + z + 23)
 	B.at(c, "stand:talk", c.cx, c.gy, c.cz + 22)
-	B.at(c, "act:gift", c.cx, c.gy + 1, c.cz + z + 8)
+	B.at(c, "act:gift", c.cx + 8, c.gy, c.cz + z + 37)
+	if B.done(spec, "gift"):               # on the doorstep
+		B.box(c, "straw", 7, 0, z + 28, 10, 1, z + 30)
+		B.box(c, "canvas", 8, 2, z + 29, 9, 2, z + 29)
 	B.at(c, "person:night", c.cx + 3, c.gy + 1, c.cz + z)
 	# baskets of caps, where there is room
 	var k := Y.spot_for(c, spec, 13, 6, 0)

@@ -2,7 +2,7 @@
   "format": "realm-villains/1",
   "theme": "fantasy",
   "area": "wild",
-  "doc": "Cloud Y part 2 (game/world/wild/villains/): the words for villains cast from the live Chronicle (VillainRoll) and met in the walked valley (ValleyVillains). {placeholders}: name, ruler, realm, band, lair, rival, cost, followers, goal, power, grudge. The numbers that drive the villains are named constants in villain_roll.gd; only words live here. The section word: whoever a villain sends when a crime of the player's has reached them (VillainEars): word.<role>.<stage>.body by crime and how it was heard of (theft_named, theft_hood, theft_unseen, arson, any), choices.<id> with text, hint, hint_no (when it cannot be chosen), done (said at once), talk and talk_keeper (what the town and the robbed keeper say of it from the next day), memory and memory_foe (what the villain, or the one it was done to, says of it at home). More placeholders there: keeper, taken, fine, cost, days, foe, foe_band; sums come with their money word.",
+  "doc": "Cloud Y part 2 (game/world/wild/villains/): the words for villains cast from the live Chronicle (VillainRoll) and met in the walked valley (ValleyVillains). {placeholders}: name, ruler, realm, band, lair, rival, cost, followers, goal, power, grudge. The numbers that drive the villains are named constants in villain_roll.gd; only words live here. The section word: whoever a villain sends when a crime of the player's has reached them (VillainEars): word.<role>.<stage>.body by crime and how it was heard of (theft_named, theft_hood, theft_unseen, arson, any), choices.<id> with text, hint, hint_no (when it cannot be chosen), done (said at once), talk and talk_keeper (what the town and the robbed keeper say of it from the next day), memory and memory_foe (what the villain, or the one it was done to, says of it at home). More placeholders there: keeper, taken, fine, cost, days, foe, foe_band; sums come with their money word. A kind may bring its own words for a shared line (words: path -> text; VillainRoll.word), and a guild master the goods he makes dear (goods).",
   "kinds": {
     "tyrant": {
       "title": "Tyrant",
@@ -15,6 +15,78 @@
       "goal": "take the seat of {realm}",
       "band": "the claimant's party",
       "haunt": "a camp of sworn friends on the west road"
+    },
+    "syndic": {
+      "title": "Syndic for sale",
+      "goal": "sell every seal, toll and judgement in {realm} to whoever pays",
+      "band": "the syndic's toll-men",
+      "haunt": "the council chamber of {realm}",
+      "words": {
+        "board.body": "{title}: {name}. The chair of {realm} was lent to {name}, not sold, and {name} has been selling it. {band} number about {followers}; they are {state}.",
+        "patrol.prompt": "[@interact] Stop for the syndic's toll-men",
+        "patrol.title": "A toll nobody voted for",
+        "patrol.subtitle": "{ruler}'s toll-men on the road",
+        "patrol.body": "Three of the syndic's men stand across the road with spears and a slate. They want {cost} coppers from everyone who passes. No council ever voted it, and the receipt they write is for less.",
+        "patrol.pay": "Pay the toll ({cost})",
+        "patrol.pay_hint": "The toll-men let you through for a week.",
+        "patrol.refuse": "Ask to see the council's vote",
+        "patrol.refuse_hint": "They have none. They write your name down for {ruler}.",
+        "patrol.paid": "You have paid this week. The toll-men step aside for you.",
+        "patrol.pay_result": "You pay {cost} coppers. The receipt says half as much, and the clerk does not blush.",
+        "patrol.refuse_result": "\"The vote,\" says the clerk, and looks on the back of the slate for it. Then he asks how your name is spelled.",
+        "resistance.prompt": "[@interact] Speak with the clerk who keeps two books",
+        "resistance.title": "The second book",
+        "resistance.subtitle": "Those who would see {ruler} voted out",
+        "resistance.body": "\"One book is for the council,\" says the clerk. \"The other one is true.\" A few of the guilds would call for the chair if they dared. They have {support} of the voices they need.",
+        "resistance.hear": "Read the second book",
+        "resistance.hear_hint": "Tolls, seals and who paid for them: evidence against {ruler}.",
+        "resistance.give": "Pay a waverer's dues ({cost})",
+        "resistance.give_hint": "A guild that owes nobody votes as it likes.",
+        "resistance.rise": "Call for the chair",
+        "resistance.rise_hint": "Odds about {odds}. Lose the vote and you are a wanted name.",
+        "resistance.rise_plot": "Work on the council against {ruler}",
+        "resistance.hear_result": "Page after page in a neat hand: what was sold, to whom, and for how much. You copy out enough.",
+        "resistance.give_result": "You give {cost} coppers. One more hall finds its courage.",
+        "resistance.rise_won": "The halls stand up one after another. {ruler}'s toll-men are off the gate by nightfall, and nobody pays the road twice.",
+        "resistance.rise_lost": "The count goes against you by three voices, and all three have new coats. {ruler} has asked for your name."
+      }
+    },
+    "monopolist": {
+      "title": "Guild master",
+      "goal": "own every contract in {home} and name the price",
+      "band": "the master's buyers",
+      "haunt": "a counting table on the green",
+      "goods": ["cloth", "tools_weapons", "luxury"],
+      "words": {
+        "board.body": "{title}: {name}. Somebody has pinned this up without signing it. It says that {name} buys guild after guild through other men's names, and that cloth and tools are dear because of it. {band} number about {followers}; they are {state}.",
+        "board.expose_hint": "Needs evidence: go and look at the table where the contracts are signed.",
+        "board.bounty": "Take the halls' money to watch {name}",
+        "board.bounty_hint": "The table goes on your map. The halls pay {cost} coppers when the thing is done.",
+        "hold.prompt": "[@interact] Sit down with {name}",
+        "hold.subtitle": "{title}, with three clerks and no sign on the door",
+        "hold.body": "{name} has a table, a pair of scales and a stack of contracts with other men's names on them. \"Sit. Everything on this table is lawful,\" {name} says. \"I had the law read to me twice.\"",
+        "hold.talk": "Talk business",
+        "hold.talk_hint": "Listen, and read the contracts upside down.",
+        "hold.pay": "Buy a share ({cost})",
+        "hold.pay_hint": "The master likes you a while. Your money buys the next guild.",
+        "hold.join": "Carry contracts for the master",
+        "hold.join_hint": "You work for the table. The watch will hear whose names you signed.",
+        "hold.leave_band": "Hand back the contracts",
+        "hold.leave_band_hint": "The master lets you go, and remembers it.",
+        "hold.seize": "Take {name} by the collar",
+        "hold.seize_hint": "The clerks are few and look at their shoes. Bring the master to the wanted post.",
+        "hold.seize_strong": "Take {name} by the collar (too many clerks)",
+        "hold.leave": "Get up",
+        "hold.talk_result": "{name} talks of order and thrift, and hates {rival}. You read three contracts upside down. Two of them are in dead men's names: evidence.",
+        "hold.pay_result": "{name} takes {cost} coppers and writes you a paper that says very little, beautifully.",
+        "hold.join_result": "You sign for {band}. The watch of {home} will not forget it.",
+        "hold.leave_result": "You put the contracts back on the table. {name} squares the edges and does not look up.",
+        "hold.seize_result": "You take {name} by the collar. Not one clerk gets up. Bring your captive to the wanted post.",
+        "notices.risen": "{name} is buying up the guilds of {home} through other men's names. Cloth and tools are dear for it.",
+        "notices.fallen": "{name}'s table on the green is gone. The guilds have their contracts back, and prices ease.",
+        "notices.exposed": "{name}'s false names are read out in every hall in {home}. The halls stop selling.",
+        "notices.grudge": "{name} has not forgotten you. Expect your name on somebody's paper."
+      }
     },
     "bandit_chief": {
       "title": "Bandit chief",
@@ -169,6 +241,23 @@
       ],
       "stands": "banner_red",
       "stands_back_m": 2.8
+    },
+    "monopolist": {
+      "chief": {
+        "role": "merchant",
+        "wealth": "rich"
+      },
+      "chief_holds": "ledger",
+      "follower": {
+        "role": "commoner",
+        "wealth": "common"
+      },
+      "follower_holds": [
+        "ledger",
+        ""
+      ],
+      "stands": "table",
+      "stands_back_m": -1.1
     },
     "cult": {
       "chief": {

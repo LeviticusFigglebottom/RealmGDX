@@ -176,6 +176,21 @@ float worn(vec2 xz, int own, float px) {
 	return sum;
 }
 
+// How near a way, a yard or a doorstep is, 0..1 (1 = under foot): two rings of looks at the covers, 0.9 and 2.1 m out.
+float by_a_way(vec2 xz, float px) {
+	if (px > 0.5) {
+		return 0.0;
+	}
+	float sum = 0.0;
+	for (int k = 0; k < 12; k++) {
+		float a = float(k) * 0.5236;
+		int m = cover_at(xz + vec2(cos(a), sin(a)) * ((k & 1) == 0 ? 2.1 : 0.9));
+		int c = m / 4;
+		sum += m >= 0 && ((c >= M_DIRT && c <= M_GRAVEL) || c == M_YARD || c == M_COBBLE_Z || c == M_KERB) ? 1.0 : 0.0;
+	}
+	return min(sum / 6.0, 1.0);
+}
+
 int frayed(vec2 xz, int mat, int state, float px) {
 	vec2 q = floor(xz * 8.0 + 0.002) / 8.0;
 	vec2 far_j = vec2(vnoise(q * 0.8 + 3.0), vnoise(q * 0.8 + vec2(41.0, -17.0))) - 0.5;
@@ -741,9 +756,13 @@ void fragment() {
 			}
 			alb = bare_skin(alb, world_pos, v, mat, px, fade, white, skin, clay, plate, lean);
 			damp *= 1.0 - white * (1.0 - frost);         // under snow an unfrozen hollow is covered: no black pool stands open in a white field
-			if (damp > 0.02) {          // a pool's edge is the hollow's own, never the square of a cover's cell
-				// Standing water between the hummocks: black, its rim soaked, the sky in it.
-				float low = vnoise(world_pos.xz * 0.21 + 80.0) * 0.55 + vnoise(world_pos.xz * 0.83 + 14.0) * 0.45 + 0.05 - 1.6 * max(steep - 0.10, 0.0);
+			if (damp > 0.02 && (mat < 4 || mat == M_SAND || mat == M_MOSS)) {          // a pool's edge is the hollow's own, never the square of a cover's cell; no way and no yard holds one
+				// Standing water in the low of the ground: black, its rim soaked, the sky in it. Few and broad, a room's to a barn's
+				// breadth, and the more of them the wetter the land (a twenty-fifth of a taiga's level ground, a quarter of a
+				// fen's): small ones at one share everywhere lay over every meadow like a net.
+				float low = vnoise(world_pos.xz * 0.075 + 80.0) * 0.70 + vnoise(world_pos.xz * 0.27 + 14.0) * 0.24 + vnoise(world_pos.xz * 0.83 + 3.0) * 0.06 - 1.6 * max(steep - 0.10, 0.0);
+				low -= mix(0.18, 0.0, smoothstep(0.30, 0.95, damp));
+				low -= low > 0.48 ? 0.5 * by_a_way(world_pos.xz, px) : 0.0;
 				low += (vnoise(world_pos.xz * 4.7 + 2.0) - 0.5) * 0.05 * (1.0 - smoothstep(0.1, 0.4, px));      // its rim runs in and out between the tufts
 				float soak = smoothstep(0.50, 0.60, low) * damp;
 				float pool = smoothstep(0.60, 0.605 + clamp(0.1 * px, 0.0, 0.05), low) * step(0.3, damp);

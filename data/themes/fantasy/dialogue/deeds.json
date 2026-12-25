@@ -191,6 +191,14 @@
       {"t": "you heard both sides fair and found {fact.target} a middle road#deeds.distortion#", "tags": ["honest"]},
       {"t": "you brought peace to {fact.place}, and the gods know it needed some#deeds.distortion#", "tags": ["pious"]}
     ],
+    "deeds.what.Betray.own_town": [
+      "you stormed our own walls beside the besiegers#deeds.distortion#",
+      {"t": "you came at our walls with the men who meant to take them#deeds.distortion#", "tags": ["honest"]},
+      {"t": "you took the besiegers' copper and went for the town that gave you bread#deeds.distortion#", "tags": ["dark"]},
+      {"t": "you stood in their line, and {fact.victim} knew your face across the works#deeds.distortion#", "tags": ["gossip"]},
+      {"t": "you were one of us, and you climbed our walls with a sword in your hand#deeds.distortion#", "tags": ["loyal"]},
+      {"t": "you'd eaten at our tables, and you came back with a host at your side#deeds.distortion#", "tags": ["folksy"]}
+    ],
     "deeds.what.Betray": [
       "you betrayed {fact.victim}#deeds.distortion#", {"t": "you sold {fact.victim} out for a handful of coin#deeds.distortion#", "tags": ["dark"]},
       {"t": "you swore an oath to {fact.victim} and broke it before the ink was dry#deeds.distortion#", "tags": ["honest"]},
