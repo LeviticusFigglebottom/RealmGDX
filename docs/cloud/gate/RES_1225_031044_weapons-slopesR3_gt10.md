@@ -4,6 +4,8 @@
 
 **Taken by GT10, 03:16 UTC: test_river_fall, test_we_water_unit, test_water.** (test_every_script_loads is another runner's.) What is not named here is free.
 
+**test_river_fall, 12 of 13: the same 13 low faces at the same places, to the digit, as on f19aa4c9** (RES_1225_030007_weapons-slopesR2_gt10.md has the list). So this commit's word on rapids has not reached Belorgard's upper channel, x -88 to -76, z -246 to -176, where the cells still have the old levels (18.95 above, -1.60 at the lip).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_river_fall | 24d707b1 | **FAIL** rc=1 | 135 | 3.5 | 0 |
