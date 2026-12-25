@@ -126,10 +126,11 @@ func tick_focus(dt: float) -> void:
 	_last_hero = hp
 	still_t = still_t + dt if sp < place_f("still_speed", 0.6) else 0.0
 	var modal := _modal()
-	if not modal:
+	if not modal or (not _was_modal and not has_band()):      # with nobody at his side only the card that just opened is asked what it is about
 		_pick_pos = Vector3.INF
 		_pick_id = ""
-		if host.has_method(&"key_use"):
+		if host.has_method(&"key_use") and (modal or has_band()):
+			asked += 1
 			var ku: Dictionary = host.call(&"key_use")
 			var t: Dictionary = ku.get("pick", {}) as Dictionary
 			if t.get("pos") is Vector3:
@@ -143,6 +144,20 @@ func tick_focus(dt: float) -> void:
 		focus_id = _pick_id
 	_was_modal = modal
 	focus_active = focus.is_finite() and (modal or still_t >= place_f("still_s", 0.4))
+
+
+## Somebody of the band is up and with him. Without a band nobody has to stand aside, and what the key would use, a search through all
+## that is near him, is not asked for ten times a second.
+func has_band() -> bool:
+	if asks_always:
+		return true
+	var wb := host.get_node_or_null(ValleyWarBand.NODE_NAME) as ValleyWarBand
+	var b := wb.band() if wb != null else null
+	return b != null and not b.living(_slot()).is_empty()
+
+
+var asked := 0                         # how often the key was asked for (tests)
+var asks_always := false               # tests only, the planted fault: as before, band or none
 
 
 static func _flat(v: Vector3) -> Vector2:
