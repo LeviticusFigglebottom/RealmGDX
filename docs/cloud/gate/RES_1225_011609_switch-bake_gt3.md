@@ -1,4 +1,4 @@
-# Result 1225_011609_switch-bake_gt3 (part, 3 to come, 01:27 UTC, by GT3)
+# Result 1225_011609_switch-bake_gt3 (part, 2 to come, 01:28 UTC, by GT3)
 - branch: claude/pc-country-on @ f3bd0f7e9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **In one sentence: the shipped terrain mesh is that of the old valley; with the country on the game makes another one, under the same file name. Not rounding, not the machine.**
@@ -22,12 +22,23 @@ So the ground itself (the field), the craft files and the dungeon are the same w
 
 A2 (4d04747b0), B, C and D follow.
 
-1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+1 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| A2_shipped_cache_check.4d04747b0 | **red** | 185 | 3.8 | 3 |
 | A3_shipped_cache_check.f3bd0f7e.REALM_REGION_0 | PASS | 186 | 3.8 | 3 |
 | A_shipped_cache_check.f3bd0f7e | **red** | 167 | 3.8 | 3 |
+
+A2_shipped_cache_check.4d04747b0:
+```
+== A2 4d04747b0 (before the merge of look-ground2 21dcf4ec6)
+4d04747b0e5cc5691159226b3af457f0b22a4458
+BAKE: 20 files ({ "craft": 17, "dungeon": 1, "field": 1, "terrain": 1 }), 16412565 bytes, 137.8 s -> /home/user/w/xdg.0ejxn85x/shipped_cache.9g4kGG/out
+shipped_cache_check: 20 files, 16398562 bytes shipped
+shipped_cache_check: STALE -- rebake with tools/ci/shipped_cache_check.sh --write
+  terrain_c2a361a87bab899d4d1e163f.bin differs
+```
 
 A_shipped_cache_check.f3bd0f7e:
 ```
