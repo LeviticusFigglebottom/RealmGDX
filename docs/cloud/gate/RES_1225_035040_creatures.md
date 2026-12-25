@@ -4,6 +4,10 @@
 
 Taken by GT6, 25 December 03:51 UTC.
 
+**None of these rows is a verdict on the beasts: 6bb04a5d does not compile.** `game/world/wild/beasts/beast_fossils.gd:222`: `var t := lerpf(0.62, 0.98, float(k) / 3.0)` stands inside the loop that already has `var t` at line 210 ("There is already a variable named "t" declared in this scope"). With it `BeastFossils`, and `BeastPlaces` which extends it, do not load. Another name at 222 is the cure. The green of `test_place_bodies_walk` counts for nothing here either: it ran without the beasts' bodies.
+
+I run the five once more with only that name changed in my own checkout (rows "t_renamed"), so that the lane sees what else there is; the pushed cure gets its own run.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_beast_places | 6bb04a5d | **FAIL** rc=1 | 2 | 0.0 | 17 |
