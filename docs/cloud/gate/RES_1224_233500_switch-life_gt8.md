@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-life_gt8 (part, 19 to come, 00:45 UTC, by GT8)
+# Result 1224_233500_switch-life_gt8 (part, 18 to come, 00:48 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,7 @@
 | test_fix_lessons | PASS | 0 | 312 | 0 | 1 |
 | test_groom_bound | PASS | 0 | 149 | 0 | 1 |
 | test_laws_journey | PASS | 0 | 398 | 0 | 1 |
+| test_life_bond | PASS | 0 | 425 | 0 | 2 |
 | test_life_companions | PASS | 0 | 281 | 0 | 2 |
 
 **test_fix_companions (REALM_REGION=0)** (rc=1, 234 s)
@@ -70,6 +71,11 @@ GROOM BOUND: 7/7 passed
 
 **test_laws_journey** (rc=0, 398 s)
 ```
+```
+
+**test_life_bond** (rc=0, 425 s)
+```
+LIFE BOND: 17/17 passed
 ```
 
 **test_life_companions** (rc=0, 281 s)
