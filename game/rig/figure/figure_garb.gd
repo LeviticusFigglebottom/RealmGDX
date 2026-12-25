@@ -632,15 +632,7 @@ func over() -> void:
 		o.loft(TORSO, bd, 0, 3, [[tt - 2.7, 0, 0.0, 3.1, 3.2], [tt - 1.4, 0, -0.1, b.half - 1.3, 2.7], [tt + 0.15, 0, -0.2, b.neck() + 0.32, b.neck() + 0.3]], {mode = FigureOps.SHELL, thick = 0.2, pat = FigureOps.ROWS, pf = 1.3, mat2 = t})
 		_paint([TORSO], _named("crimson"), Vector3(0, tt - 2.5, 0), Vector3(9, 0.16, 9), {only = bd})
 	if has("ermine_cape") or has("fur_shoulders"):
-		var fur := b.m(&"fur")
-		var op := {mode = FigureOps.SHELL, thick = 0.44, pat = FigureOps.FUR, pf = 1.2, ps = 0.7, pd = 0.16}
-		if has("ermine_cape"):
-			fur = _named("ermine")
-			op = {mode = FigureOps.SHELL, thick = 0.36, pat = FigureOps.DOTS, pf = 0.6, mat2 = _named("ink")}
-		var low := tt - (3.3 if has("ermine_cape") else 2.2)
-		o.loft(TORSO, fur, 0, 3, [[low, 0, -0.2, b.half - 0.3, 3.2], [tt - 1.2, 0, -0.2, b.half - 1.0, 2.6], [tt + 0.4, 0, -0.25, b.neck() + 0.5, b.neck() + 0.45]], op)
-		for up: StringName in [&"upper_arm_r", &"upper_arm_l"]:
-			_shell(up, fur, Vector3(0, tt - 0.6, 0), Vector3(12, 1.6, 6), 0.3, op.merged({thick = 0.3}, true))
+		_fur_cape(has("ermine_cape"))
 	if has("leaf_collar") or has("leaf_cape"):
 		var lf := _named("leaf")
 		var low := tt - (2.6 if has("leaf_collar") else 6.0)
@@ -718,6 +710,35 @@ func _toga(g: int, whole: bool) -> void:
 	if whole:
 		b._panel(trim(), -3.6, 9.0, low, low + 0.5, false, 0.32)
 		b._panel(trim(), -3.6, 9.0, low, low + 0.5, true, 0.32)
+
+
+## Fur over the shoulders, one closed shape over whatever is worn there, its edge one level line all round and over the arms. (Cut
+## to a measured shape it ended inside the cloak where a bust or a broad back stood further out: shreds of blue on white, 25 December.)
+## Ermine has a border and its tails in two even rows.
+func _fur_cape(ermine: bool) -> void:
+	var tt := b.tt
+	var fur := _named("ermine") if ermine else b.m(&"fur")
+	var low := tt - (3.1 if ermine else 2.2)
+	var op := {} if ermine else {pat = FigureOps.FUR, pf = 1.2, ps = 0.7, pd = 0.16}
+	var thick := 0.36 if ermine else 0.44
+	var arms: Array = [&"upper_arm_r", &"upper_arm_l"]
+	_shell(TORSO, fur, Vector3(0, (low + tt + 0.4) * 0.5, 0), Vector3(12, (tt + 0.4 - low) * 0.5, 9), thick, op)
+	for up: StringName in arms:
+		_shell(up, fur, Vector3(0, (low + tt + 1.0) * 0.5, 0), Vector3(12, (tt + 1.0 - low) * 0.5, 9), 0.3, op)
+	# open round the neck: a finger's breadth, no fur up the throat
+	o.loft(TORSO, -1, 0, 2, [[tt - 0.5, 0, -0.2, b.neck() + 0.12, b.neck() + 0.08], [tt + 1.2, 0, -0.2, b.neck() + 0.3, b.neck() + 0.26]], {mode = FigureOps.CUT, only = fur})
+	if not ermine:
+		return
+	var ink := _named("ink")
+	_paint([TORSO] + arms, trim(), Vector3(0, low + 0.16, 0), Vector3(12, 0.16, 9), {only = fur})
+	for row: Array in [[tt - 1.25, [-2.4, -0.8, 0.8, 2.4]], [tt - 2.2, [-3.2, -1.6, 0.0, 1.6, 3.2]]]:
+		for x: float in row[1]:
+			_paint([TORSO], ink, Vector3(x, row[0], 0), Vector3(0.14, 0.26, 9), {only = fur})
+	for up: StringName in arms:
+		var x := (s.joints[up] as Vector3).x
+		for q: Array in [[tt - 1.25, 0.0], [tt - 2.2, -0.7], [tt - 2.2, 0.7]]:
+			_paint([up], ink, Vector3(x + float(q[1]), q[0], 0), Vector3(0.14, 0.26, 9), {only = fur})
+			_paint([up], ink, Vector3(x, q[0], float(q[1])), Vector3(9, 0.26, 0.14), {only = fur})
 
 
 func _fur_edge() -> void:
