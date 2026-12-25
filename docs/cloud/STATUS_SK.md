@@ -1,5 +1,10 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2026-12-25 16:15 UTC, teachers and schools: `claude/cloud-sk-schools` 0905f1aaa92572345f154aa25ffa26a6a9183787, on batch 10 b53f752c53. NOT READY yet, its neighbours run.** Page: `sk/reach/schools.md` on the branch; table: `sk/TEACHERS_TOWNS.md`.
+- One teacher in a hamlet, two in a village, seven in a town and twelve in a city, one more by night; each keeps a house that stands there. Taken on by coin, work, herbs or a proof; after two lessons a step he does by his own keys and keeps.
+- Green here: `test_sk_schools` 9/9 (nine planted faults caught), `test_sk_schools_live` by keys from New Journey: yard 7/7, hamlet 5/5, night 5/5, drills 6/6; every script loads; book 11/11, teachers 9/9, tree page, knobs.
+- Running: data gates; first hour, voices, magic tutor. Asked of the runners: REQ_1225_160833_sk-schools. **NOT GPU-verified.** No `chronicle/`.
+
 **2026-12-25 15:15 UTC: new SK session started.** Nothing was pushed by SK since 13:17 UTC. Work: teachers and schools in the quarters of a town (INBOX, newest), on `claude/cloud-sk-schools` over `cloud-z-batch10`. The table first.
 
 **2026-12-25 13:17 UTC. HANDOFF, the newest; read this one.**
