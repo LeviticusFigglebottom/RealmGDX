@@ -434,7 +434,9 @@ func _lay_out() -> Array[Dictionary]:
 				continue
 			var lead := lead_of({"mark": w["mark"], "pile": m, "label": r})
 			var hits := 10 * (leads.filter(func(l: PackedVector2Array) -> bool: return struck(r, l)).size() + names.filter(func(q: Rect2) -> bool: return struck(q, lead)).size())
-			hits += out.filter(func(o2: Dictionary) -> bool: return o2 != w and struck((o2["mark"] as Rect2).grow(-2.0), lead)).size()
+			for o2: Dictionary in out:
+				if o2 != w and struck((o2["mark"] as Rect2).grow(-2.0), lead):
+					hits += 1 if o2["what"] == "hint" else 10
 			if hits > 0:
 				if must and hits < second_hits:
 					second = r
@@ -449,7 +451,8 @@ func _lay_out() -> Array[Dictionary]:
 			names.append(w["label"])
 			leads.append(lead_of(w))
 	_lay_lands(taken, page)
-	return out
+	# A place not yet seen has no name to lose: its sign gives way to a line that had no other way out.
+	return out.filter(func(w: Dictionary) -> bool: return w["what"] != "hint" or not leads.any(func(l: PackedVector2Array) -> bool: return struck((w["mark"] as Rect2).grow(-2.0), l)))
 
 
 ## The names of the land lie where nothing else does, and give way to everything.
