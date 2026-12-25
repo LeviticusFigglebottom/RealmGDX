@@ -228,9 +228,11 @@ func _run() -> void:
 	await _wait(b, 2.4)
 	_ok("TS6", sat_b and _clear(b) and b.global_position.z < t.z - 0.3, "before a table: sat %s, stands at %s" % [sat_b, b.global_position - t])
 	b.queue_free()
+	await physics_frame                   # (he is gone only then, and stood a hand from there)
+	await physics_frame
 	var probe := _man(safe)
 	await _wait(probe, 0.3)
-	_ok("TS8", safe.distance_to(t) > 0.4 and probe.global_position.distance_to(safe) < 0.08 and not probe.test_move(probe.global_transform.translated(Vector3.UP * 0.06), Vector3.ZERO), "a save on the bench writes %s" % (safe - t))
+	_ok("TS8", safe.distance_to(t) > 0.4 and probe.global_position.distance_to(safe) < 0.08 and not probe.test_move(probe.global_transform.translated(Vector3.UP * 0.06), Vector3.ZERO), "a save on the bench writes %s, there he stands at %s" % [safe - t, probe.global_position - t])
 	probe.queue_free()
 	var c := _room(true)
 	var d := await _seated(c, c + Vector3(0.3, 0, -1.6))

@@ -169,7 +169,7 @@ func rise(a: RigActor, struck := false, toward := Vector3.ZERO) -> void:
 
 ## The way over takes longer from further off.
 func _over_s(stood: Vector3) -> float:
-	return OVER_S + 1.6 * maxf(0.0, Vector2(stood.x - at.x, stood.z - at.z).length() - 0.75)
+	return OVER_S + minf(0.45, 1.6 * maxf(0.0, Vector2(stood.x - at.x, stood.z - at.z).length() - 0.75))
 
 
 func _walk(a: RigActor, dt: float) -> bool:
