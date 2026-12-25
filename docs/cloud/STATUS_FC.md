@@ -3,6 +3,7 @@
 | | |
 |---|---|
 | Branch | **`claude/cloud-fc-hamlets10` 39f06f87a6** = batch 10 93d82e1b38 + N's bench 0ba3a57af9 + mine. No C++, no baked data; `--import`. **READY for Z.** And `claude/cloud-fc-residents` 2b784c59c2, READY, on batch 9 |
+| **On top of it** | **`claude/cloud-fc-day` 99bfa457f8, READY for Z** (hamlets10 + batch 10 2c7b60bbf0 + small places) |
 | **The day of the hamlets** | built, `docs/cloud/fc/HAMLET_DAY.md`; headless only, nobody has seen it on a card |
 | **Quarters (TOWNS_PLAN)** | worldgen's record came at 17:25 UTC (`QUARTERS.md` on `prod-worldgen-shapes-ten`, not ready for a batch): first step built on `claude/cloud-fc-quarters` bf9b0c8776, work in progress, not for a batch: work at a quarter's landing, camp or shed |
 | Before | `claude/cloud-fc-hours` **5d02a06c5d** = batch 9 e6a20152c9 + N's `cloud-n-keepers` cc4cfb92e + mine. No C++, no baked data. **READY for Z.** It merges into batch 9 6b9bfaaad4 without a clash (tried, not run there); `--import` for new scripts |
@@ -53,6 +54,7 @@ Plan 6 to 12 s once, then 40 ms from disk or the save (about 200 KB with the jou
 **Seen, not mine:** a ride of 3840 m took ten hours of the day, and the road post offers farther places in "1.0 h". Riding oneself costs much more of the day than the post. (lead, W)
 
 ## Log
+- 25 December, 18:57 UTC: `claude/cloud-fc-day` 99bfa457f8 READY; what ran and what did not stands in INBOX_Z. Next: several quarters in a village, as soon as worldgen lays them.
 - 25 December, 18:31 UTC: `claude/cloud-fc-day` (on hamlets10 and batch 10's tip): small places get honest time for their ways, a hand for the field, old people on the bench; its journeys by keys run now. The quarters' first step stands on a branch of its own.
 - 25 December, 17:43 UTC: hamlets10 39f06f87a6 READY, 14 suites through on one code. Next: the people of a quarter.
 - 25 December, 15:54 UTC: `claude/cloud-fc-hamlets10` 02c5f17b1c READY for batch 10; what is green, red and still running stands in INBOX_Z. A restart of the machine cut the three long suites off; they run again.
