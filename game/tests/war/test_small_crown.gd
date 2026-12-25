@@ -30,14 +30,16 @@ func _seed_leagued() -> int:
 	return _seed_where("", "beset", WW.leagued, 11)
 
 
-## The first seed whose beset crown is at peace and would have two realms or more answer his call against a neighbour. 0: none in twenty.
-func _seed_to_call(preset: String, first := 1) -> int:
+## The first seed whose beset crown is at peace and would have `least` realms or more answer his call against a neighbour. 0: none in twenty.
+func _seed_to_call(preset: String, first := 1, least := 2) -> int:
 	return _seed_where(preset, "beset", func(ch: Object, r: Dictionary) -> bool:
 		if not (ch.call(&"get_realms") as Array).any(func(q: Dictionary) -> bool: return int(q.leader) == int(r.ruler) and int(q.wars) == 0):
 			return false
 		var rows: Array = ch.call(&"war_targets", int(r.ruler))
 		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.enemy_levy) > int(b.enemy_levy))
-		return not rows.is_empty() and String(rows[0].league_reason) == "ok" and (rows[0].league_would as Array).size() >= 2, first)
+		if not rows.is_empty() and not WW._peaceful(ch, int(rows[0].realm)):      # a host in the field already could strike before the march
+			return false
+		return not rows.is_empty() and String(rows[0].league_reason) == "ok" and (rows[0].league_would as Array).size() >= least, first)
 
 
 ## The first seed (`first`, then 1 to 20) whose crown `crown` fits `fits` (WarWorlds.crown_where). 0: none.

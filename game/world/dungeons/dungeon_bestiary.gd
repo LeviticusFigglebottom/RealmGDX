@@ -370,7 +370,19 @@ func _lost_him(rec: Dictionary, rows: Array) -> bool:
 
 
 const FROM_HERE_M := 0.8
+static var stands_back := true   # (a test plants false)
+const BACK_M := 3.4              # how far from him it waits when a shut door is between them: some two metres and a half from the door
 const STILL_S := 1.0             # awake, not in reach and on the same spot this long: something low is in the way
+
+## Is there a shut door on the line from `from` to `to` (cells)? Not rock, not a corner: those it goes round.
+func _shut_between(from: Vector3, to: Vector3) -> bool:
+	var n := maxi(1, int(ceil(from.distance_to(to) / 1.5)))
+	for i in n + 1:
+		var c := from.lerp(to, float(i) / float(n))
+		if paths.in_shut(roundi(c.x), roundi(maxf(from.y, to.y)) + 8, roundi(c.z)):
+			return true
+	return false
+
 
 func _go_round(rec: Dictionary, rows: Array) -> bool:
 	if paths == null or paths.graph.get_point_count() == 0 or bool(rec.get("lurk", false)) or (rec.ai as MonsterAI).state in [&"telegraph", &"flee"]:
@@ -422,6 +434,17 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 	var pts: PackedVector3Array = w.way
 	if pts.is_empty():
 		return false
+	# The way ends at a shut door and he is on its other side: it waits a few steps back, looking that way, and is ready when
+	# the door opens. (It walked to the way's end and stood with its nose to the wood, to be struck at through it.)
+	# (`whole` says a way ends within two metres of him; with a shut door between, that is its end, not him.)
+	if stands_back and walled and not bool(w.get("later", false)) and me.distance_to(hero) * S < BACK_M + 0.4 and pts[-1].distance_to(hero) * S > 0.8 and _shut_between(pts[-1], hero):
+		rec["round"] = false
+		_face(rec, hw)
+		if me.distance_to(hero) * S < BACK_M:
+			var off := Vector3(me.x - hero.x, 0.0, me.z - hero.z)
+			if off.length() > 0.1:
+				rec.cell = _move_clamped(rec, me, me + off.normalized() * (AI_WALK_MPS * 0.7 / AI_HZ / S))
+		return true
 	if not _along(rec, w, AI_WALK_MPS * maxf(float(rec.pace), 1.0) * (HURRY if float(w.len) > HURRY_M else 1.0)):
 		rec["round"] = false                 # as near as there is a way: he is over there
 		_face(rec, hw)
@@ -1119,6 +1142,50 @@ func is_player_in_combat(slot: int = 0) -> bool:
 	return false
 
 
+## Cloud X (V85): the hero who fell here has been carried off: whoever lives goes back to its post and knows nothing of
+## `slot` any more. One he had struck used to hunt him for good (`hurt_by_slot`), at any distance: he came down the stair
+## again into the same bodies that had felled him. The dead, the opened chests and every wound stay. Returns how many.
+func stand_down(slot: int) -> int:
+	var n := 0
+	for rec: Dictionary in occupants:
+		var ai: MonsterAI = rec.ai
+		ai.debuffs_by_slot.erase(slot)            # his venom is slept out
+		if not bool(rec.alive):
+			continue
+		if _on_another(rec, slot):
+			continue                              # it fights another player, who still stands
+		n += 1 if bool(rec.awake) or int(rec.hurt_by_slot) == slot else 0
+		rec.awake = false
+		rec.hurt_by_slot = -1
+		rec["called_slot"] = -1
+		rec["rouse_t"] = -1.0
+		rec.seen_t = -1.0
+		rec["lost_t"] = -1.0
+		rec["hunt"] = {}
+		rec["astray"] = false
+		rec.erase("last_hero")
+		rec.special = ""
+		rec.special_slot = -1
+		rec.hold_t = 0.0
+		rec.reel_t = 0.0
+		rec.reel_kind = ""
+		rec.attack_t = -1.0
+		rec.cell = Vector3(rec.home)
+		var off := Vector3((arenas[String(rec.arena)] as Dictionary).origin as Vector3i) if String(rec.arena) != "" and arenas.has(String(rec.arena)) else Vector3.ZERO
+		ai.cell_pos = Vector3(rec.home) - off
+		ai.actors_by_slot.clear()
+		ai.aggro_by_slot.clear()
+		ai.target_slot = -1
+		ai.state = &"idle"
+	_dropped.clear()
+	return n
+
+
+## `rec` has its eyes on a player other than `slot`.
+static func _on_another(rec: Dictionary, slot: int) -> bool:
+	return bool(rec.awake) and (rec.ai as MonsterAI).target_slot >= 0 and (rec.ai as MonsterAI).target_slot != slot
+
+
 func alive_count() -> int:
 	var n := 0
 	for rec: Dictionary in occupants:
@@ -1801,6 +1868,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		knock = 0.9, guard_break = guard_break, poise = 12.0 * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
 		riposte = false, clip_t = 0.0, counter = counter > 1.0, foe_id = String(rec.id),
 		attack_id = "%s_strike" % String(rec.species), attacker_name = String(rec.display_name),
+		victor_kind = DefeatRules.victor_of((rec.ai as MonsterAI).species_data),
 	}
 	var side := StringName(String(rec.get("side", "")))
 	if side != &"":
@@ -3310,7 +3378,7 @@ func _sync_crowds(dt: float) -> void:
 			phase = clampf((float(rec.rouse_t) - ROUSE_TURN_S) / (ROUSE_S - ROUSE_TURN_S), 0.0, 1.0)
 		elif metres > 0.0015:
 			clip = "run" if kit and float(rec.gait_mps) > RUN_MPS and crowd.has_clip("run") else "walk"
-		elif kit and not bool(rec.awake) and float(rec.get("rouse_t", -1.0)) < ROUSE_TURN_S:
+		elif (kit or bool(rec.get("own_day", false))) and not bool(rec.awake) and float(rec.get("rouse_t", -1.0)) < ROUSE_TURN_S:
 			clip = String(rec.get("doing", "rest" if posmod(int(rec.uid), 3) != 1 else "feed"))
 		# A blow from a side (OccupantBody.side_of): wound up with the body turned and tipped to that side, square to him as it
 		# lands, and carried on past him.

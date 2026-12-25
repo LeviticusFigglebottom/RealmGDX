@@ -83,7 +83,7 @@
   "history.start_mode": {"seen": "valley", "line": "Go straight to where you begin, or first watch the years pass on the map and choose your moment."},
   "sim.dynamism": {"seen": "realm", "line": "How restless the realm is: how often great things happen and how rashly the powerful decide."},
   "sim.injector_rate": {"seen": "realm", "line": "How often plague, drought or a found vein of ore strikes a town."},
-  "sim.injector_set": {"seen": "realm", "line": "Which great events may strike a town: plague, drought, a found vein of ore."},
+  "sim.injector_set": {"seen": "realm", "line": "Which great events may strike a town: plague, drought, a found vein of ore, beasts driven from their woods, a prophet."},
   "chronicle.importance_threshold": {"seen": "valley", "line": "How great a piece of news must be to stand in your journal. High, you read only of great things."},
   "magic.fire_spread_in_towns": {"seen": "realm", "line": "Whether a fire in a town of the realm can pass from house to house. Off, only one building is lost."},
   "magic.fire_spread_rate": {"seen": "realm", "line": "How fast fire goes through a burning town of the realm."},

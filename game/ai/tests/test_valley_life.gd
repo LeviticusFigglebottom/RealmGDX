@@ -13,6 +13,10 @@ var _failed := 0
 var _log: Logger = null
 
 
+## Out of the beasts' sight and still near enough that the open country, which keeps only the beasts round a player, keeps the valley's.
+const AFAR := Vector3(WildlifeHerds.STREAM_R_M * 0.75, 0.0, 0.0)
+
+
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
 	call_deferred(&"_run")
@@ -298,7 +302,7 @@ func _run() -> void:
 	# ---- round two: walk frames, crows, the wagon, unstretched tables, a taken seat, over-head lines ----
 	var frames_seen: Dictionary = {}
 	for _i in 600:
-		w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "walk"}])
+		w.tick(0.1, [{"pos": AFAR, "gait": "walk"}])
 		for a: WildlifeHerds.Animal in w.animals:
 			frames_seen[String(WildlifeHerds.MODEL[a.species]) + "_" + WildlifeHerds.frame_of(a)] = true
 	var rabbit := w.nearest("rabbit", Vector3(200, 0, 200))
@@ -324,11 +328,11 @@ func _run() -> void:
 	var cart_calm := false
 	if deer2 != null:
 		for _i in 80:
-			w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "walk"}])
+			w.tick(0.1, [{"pos": AFAR, "gait": "walk"}])
 		var calm_before := deer2.state != WildlifeHerds.FLEE
 		var scares := w.arrow_scares
 		w.notify_arrow_impact(Vector3(deer2.pos.x + 3.0, 0.0, deer2.pos.y))
-		w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "sneak"}])
+		w.tick(0.1, [{"pos": AFAR, "gait": "sneak"}])
 		arrow_ok = calm_before and deer2.state == WildlifeHerds.FLEE and w.arrow_scares > scares
 	var deer3: WildlifeHerds.Animal = null
 	for a: WildlifeHerds.Animal in w.animals:
@@ -339,11 +343,11 @@ func _run() -> void:
 		var cart_at := Vector3(deer3.pos.x + 7.0, 0.0, deer3.pos.y)
 		w.set_carts([cart_at])
 		for _i in 5:
-			w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "walk"}])
+			w.tick(0.1, [{"pos": AFAR, "gait": "walk"}])
 		cart_ok = deer3.state == WildlifeHerds.WARY and w.cart_wary >= 1
 		w.set_carts([])
 		for _i in 120:
-			w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "walk"}])
+			w.tick(0.1, [{"pos": AFAR, "gait": "walk"}])
 		cart_calm = deer3.state == WildlifeHerds.GRAZE
 	var col_body := d.residents.find_child("SeatsAndTablesColliders", false, false) as StaticBody3D
 	var col_n := col_body.get_child_count() if col_body != null else 0
