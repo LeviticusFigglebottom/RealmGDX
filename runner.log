@@ -308,3 +308,8 @@
 01:12:45 1224_233500_switch-mixed-2_gt3 {'name': 'test_z_belorgard_fit', 'verdict': 'red', 'rc': 1, 'sec': 1281, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:12'}
 01:13:09 1224_233500_switch-mixed-2_gt3 {'name': 'test_road_life_journey', 'verdict': 'PASS', 'rc': 0, 'sec': 322, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:13'}
 01:13:34 1224_233500_switch-mixed-2_gt3 {'name': 'test_z_belorgard_fit.region_0', 'verdict': 'red', 'rc': -15, 'sec': 25, 'peak': 2.6, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:13'}
+01:23:28 1225_011609_switch-bake_gt3 {'name': 'A_shipped_cache_check.f3bd0f7e', 'verdict': 'red', 'rc': 1, 'sec': 167, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 3, 'end': '01:23'}
+01:24:30 1224_233500_switch-mixed-2_gt3 {'name': 'test_story_play_below', 'verdict': 'PASS', 'rc': 0, 'sec': 656, 'peak': 5.3, 'se': 1, 'leak': True, 'beside': 2, 'end': '01:24'}
+01:27:12 1225_011609_switch-bake_gt3 {'name': 'A3_shipped_cache_check.f3bd0f7e.REALM_REGION_0', 'verdict': 'PASS', 'rc': 0, 'sec': 186, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 3, 'end': '01:27'}
+01:27:24 1224_235524_joinec5_gt3 {'name': 'data_tools', 'verdict': 'red', 'rc': 1, 'sec': 1894, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:27'}
+01:27:37 1225_011609_switch-bake_gt3 {'name': 'A2_shipped_cache_check.4d04747b0', 'verdict': 'red', 'rc': 1, 'sec': 185, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 3, 'end': '01:27'}
