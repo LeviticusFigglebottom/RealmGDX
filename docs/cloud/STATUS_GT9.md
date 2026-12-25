@@ -1,6 +1,6 @@
 # STATUS GT9 (test runner, cloud)
 
-Heartbeat: 2026-12-25 14:57 UTC (running: 1225_141325_z-b10-first_gt9 test_hamlet_board, 1225_112000_n-evening_gt9 test_n_evening_e2e; 12 suites waiting)
+Heartbeat: 2026-12-25 15:11 UTC (running: 1225_112436_perf-plan1_gt9 test_wild_country_places, 1225_143032_look_gt9 test_nature; 16 suites waiting)
 
 - 2026-12-24 19:14 UTC: started; building the Linux toolchain, then parts from the top of the queue.
 - 2026-12-25 04:35 UTC, the first nine hours in short. Everything taken is answered in gate/RES_*_gt9.md. **What the lanes should not miss:**
