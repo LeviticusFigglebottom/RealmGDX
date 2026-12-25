@@ -133,7 +133,7 @@ static func _v4(a: Variant, fallback: Vector4 = Vector4.ZERO) -> Vector4:
 
 ## Nine-slice StyleBox for an art name. opts: scale (float), modulate (Color), content (Vector4 du, overrides the
 ## art's own content margin), expand (Vector4 du), no_ground (bool), draw_center (bool).
-const WASH := "hud_iron/wash"
+const WASH := HUD + "/wash"
 const WASH_RIM := 16.0                 # du of its fade above and below, before it is dark enough to read on
 
 
