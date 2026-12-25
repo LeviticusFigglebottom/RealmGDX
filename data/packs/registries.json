@@ -4781,6 +4781,11 @@
    "collections": []
   },
   {
+   "id": "themes.settlements.voices",
+   "match": "themes/*/settlements/voices.json",
+   "collections": []
+  },
+  {
    "id": "themes.crafting.town_stations",
    "match": "themes/*/crafting/town_stations.json",
    "collections": []
