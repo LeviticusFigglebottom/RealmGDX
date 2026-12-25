@@ -66,10 +66,11 @@ Linux, headless, `godot --headless --path game --script res://tests/sk/<name>.gd
 | `... part=hamlet` | Frontier Colonies seed 1: the hamlet's one person met in the street by E, paid, a lesson |
 | `... part=night` | the back room by day, then by night; the temple: three hours' work, then Sanctity |
 | `... part=drills` | the bow (a shot let go too soon does not count), twenty metres crouched beside somebody (upright does not count), a run, three spells by the cast key out of town: each time the step's number is his afterwards |
+| `... part=saddle` | Bramble mounted by E and ridden with the keys held: after 150 m the quiet seat is his, and her body goes by 0.88 where it went by 1 |
 | `probe_sk_schools -- seeds=1,2` | prints who teaches where, without building the valley |
 
 Set, not played: the purse, the hours (the wait's own rule), running in a straight line, being set down at the town, practice before Sanctity; the theft nobody saw is told to the skill book as the theft itself tells it.
-**Not proved:** the drills by saddle, forge, forage, bargain, charm and new ground (they count the same doings the skills learn by, whose own tests play them); a city's mages (no journey met had an academy in its city); a full game on the prehistoric theme; the look of anything (no graphics card here).
+**Not proved:** the drills by forge, forage, bargain, charm and new ground (they count the same doings the skills learn by, whose own tests play them); a city's mages (no journey met had an academy in its city); a full game on the prehistoric theme; the look of anything (no graphics card here).
 
 ## Photo list (PC)
 1. Fenothas, seed 1, the watch tower's card by day with "Ask Wynn of Torormere to teach you", then the teacher's card before and after he is taken on, 100 % and the largest text: with three skills, a step and "leave" it has five rows.

@@ -15,6 +15,8 @@ extends SceneTree
 ##                three at full draw do   SL11 crouching along beside somebody; upright, or with nobody near, it does not count
 ##                SL12 a run   SL13 spells of the kind, out of town, by the cast key; and each time the step's number is his
 ##                SL14 what the library's card sells as a lesson teaches
+##   part=saddle  SL15 the saddle: Bramble given and led out by the stable, mounted by E; the metres ridden with the keys held show him the quiet
+##                seat, and she tires more slowly from then on, by the number her body goes by
 ##   SL9  the walk came to its end (a SCRIPT ERROR ends a part before it)
 ## Planted: SK_SCHOOL_FAULT as in test_sk_schools.gd; NOSTEP=1 gives the step no number.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_schools_live.gd -- part=yard   (each part some minutes, 3 GB)
@@ -23,7 +25,7 @@ const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
 const FP := preload("res://tests/sk/test_sk_schools.gd")
 const J := preload("res://tests/sk/sk_magic_journey.gd")
-const LEAST := {"look": 2, "yard": 7, "hamlet": 5, "night": 5, "drills": 7}
+const LEAST := {"look": 2, "yard": 7, "hamlet": 5, "night": 5, "drills": 7, "saddle": 3}
 
 var D: RefCounted
 var v: LivingValley
@@ -422,6 +424,39 @@ func _drills(all: Array) -> void:
 	_gate("SL14", bought and b.xp(slot, "tactics") > x0, "a lesson bought at the library's card teaches", [lib.get("name"), bought, x0, b.xp(slot, "tactics")])
 	await _shut()
 	_gate("SL13", staff and flame and _has("elements", was), "three spells of the kind, and the next costs less", [staff, flame, cast, "left", _left(), was, fx.call("elements")])
+
+
+func _saddle(all: Array) -> void:
+	var t := _of(all, "saddle")
+	var vm := ValleyMounts.of(v)
+	vm.grant_horse(slot, "bramble", "earned")
+	await _to(10.0)
+	await _set_down(vm.stable_anchor())
+	await D.press(&"interact")
+	if not LJ.press_card(v, "saddle"):
+		vm.choose(slot, "saddle")
+	await D.frames(4)
+	if vm._card != null and vm._card.is_open():
+		vm._card.dismiss()
+	var hb := vm.body(slot)
+	hb.place(vm.stable_anchor() + Vector3(-6.0, 0.0, 12.0), PI)
+	LJ.stand(v, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
+	await D.frames(4)
+	await D.press(&"interact")
+	var up := vm.is_mounted(slot)
+	await D.frames(70)
+	v.player_ctrl.set_view(&"tp")
+	TownSchools.begin_drill(b, slot, t, "step", "riding", "ride")
+	var was := 1.0
+	var legs := 0
+	while up and _left() > 0 and legs < 16:
+		v.player_ctrl.cam_yaw = hb.heading + (PI if legs % 2 == 0 else 0.0)
+		await _hold([&"move_forward", &"sprint"] as Array[StringName], 300)
+		was = hb.rider_drain if _left() > 0 else was
+		legs += 1
+	v.player_ctrl.cam_yaw = hb.heading + PI
+	await _hold([&"move_forward", &"sprint"] as Array[StringName], 60)
+	_gate("SL15", up and _has("riding", 1.0) and absf(was - 1.0) < 0.001 and absf(hb.rider_drain - 0.88) < 0.001, "ridden far enough, and she tires more slowly under him", ["mounted", up, "legs", legs, "left", _left(), "her drain", was, hb.rider_drain])
 
 
 ## Walks up to the teacher where the day has them out of doors and presses E.
