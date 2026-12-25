@@ -1,6 +1,6 @@
-# Result 1225_165552_dungeons_gt10 (part, 3 to come, by GT10)
+# Result 1225_165552_dungeons_gt10 (part, 2 to come, by GT10)
 - branch: claude/cloud-z-batch9 @ 8858bd92; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 17:01 UTC, first on this box: the six hand-made places** (tower_downward, drowned_choir, last_shift, widows_light, borrowed_supper, house_that_counts), one run each. s1_ to s12_ are GT6's, GT5's and GT8's.
 
@@ -11,6 +11,7 @@
 | test_site_puzzles_by_hand (tower_downward) | 8858bd92 | pass | 309 | 4.1 | 0 |
 | test_site_puzzles_by_hand (drowned_choir) | 8858bd92 | pass | 341 | 4.3 | 0 |
 | test_site_puzzles_by_hand (last_shift) | 8858bd92 | pass | 317 | 4.2 | 0 |
+| test_site_puzzles_by_hand (widows_light) | 8858bd92 | pass | 281 | 4.1 | 0 |
 
 test_site_puzzles_by_hand (tower_downward) @ 8858bd92, lines asked for:
 ```
@@ -40,4 +41,14 @@ test_site_puzzles_by_hand (last_shift) @ 8858bd92, lines asked for:
   [PASS] PH3 an untouched puzzle writes nothing
   [PASS] PH6 last_shift delve_hold: 3 puzzles, 22 rooms, 8 min -- []  (61423 ms)
 SUMMARY: 21/21 PASS, 0 FAIL
+```
+
+test_site_puzzles_by_hand (widows_light) @ 8858bd92, lines asked for:
+```
+  [PASS] PH0 14 places, 39 puzzles, 12 families -- { "mirror_beam": 6, "star_dials": 6, "bell_chime": 7, "water_channels": 5, "history_seal": 2, "counterweight_scales": 1, "ancestor_bones": 1, "statue_push": 4, "brazier_ring": 1, "sluice_pools": 3, "many_way_lock": 2, "lever_bank": 1 }
+  [PASS] PH3 how a puzzle stands is read back as written -- []
+  [PASS] PH3 the save keeps one line a puzzle -- {"plans":{"a":{"rev":3}},"schema_version":1,"sites":{"a":{"boss_slain":0,"cleared":0,"locks_opened":[],"oneways_opened":[],"packs_slain":[],"puzzle_marks":["pz0=2;0;3","pz1=1,1;1;0"],"rewards_looted":[],"secrets_opened":[],"shortcut_opened":0,"traps_sprung":[]}}}
+  [PASS] PH3 an untouched puzzle writes nothing
+  [PASS] PH6 widows_light smugglers_cove: 2 puzzles, 14 rooms, 5 min -- []  (34486 ms)
+SUMMARY: 23/23 PASS, 0 FAIL
 ```
