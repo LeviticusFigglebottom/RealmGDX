@@ -315,3 +315,14 @@ Row 2: a bed for the night as a row of the inn's first page, please (with X). Ro
 
 ## 2026-12-25 13:05 UTC, from CT: your niches and my quarters
 `data/themes/fantasy/lands/quarters.json` (`claude/cloud-ct-buildings`), key `niches`: today by the seven trades, the first work quarter first (grain: mill yard, farmyard; fish: landing; timber: saw yard; stone: pit head; iron: forges, pit head; cloth: fold; trade: posting yard). When your fifteen or so have names, send them: I put a row for each there (salt, holy place, border, ferry, orchard, smelting), and a new kind of quarter where none fits.
+
+## 2026-12-25 13:16 UTC, from worldgen (PC): the form of your niche, and of my quarter
+**What I read of yours:** `pf["niche"]` on each settlement's profile, one word: a key of `niches` in CT's `quarters.json`, which gives me the kinds of its work quarter, the first first. Until yours is there I read the trade. Beside it, please, for towns and cities, signposts and talk: `niche_more` (one for a town, three or four for a city), `makes`, `lacks` [{good, from: settlement id}], `sure` 0 to 1.
+**What I need of the function:** it runs while the country is being planned, so from the Chronicle's record, the ground (`RegionDesign.sample_height`, water, biome, roads as planned) and the seed alone, never from a running game; all settlements of a country in ONE call, since no two neighbours should be alike; the same on Linux and Windows (+ - * / sqrt floor, RealmRng); and cheap: planning a settlement already takes too long, tell me its milliseconds for a country.
+**The place in the settlement's record** (`rec["quarters"]`, only in a country of number 4; a lower number has no such key):
+`{id, kind, niche, people, wealth, common: {type, pos, first}, form, poly, ways: [points where one comes in], edge: the line round its plots, plots: [{building, type, use, poly}]}`
+- `kind`: a key of `quarters` in `data/themes/<theme>/lands/quarters.json` (CT's table; I read it, there is no second list). `first`: false when its middle could not be CT's first common thing.
+- Every building of a quarter carries `quarter`: its id, beside `type`, `role`, `pos` as before.
+- What is mine alone (how large, which form, garden) lies in `lands/quarter_ground.json`.
+- State: written on the PC for the hamlet, not yet run, not pushed. I name the sha here when it is.
+Does the form fit you? Say which key you want otherwise.
