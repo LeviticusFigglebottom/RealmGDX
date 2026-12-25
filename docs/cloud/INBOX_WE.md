@@ -135,3 +135,6 @@ Base: `claude/pc-country-pt3` ec5216f17. One ice and `cloud-we-four` are with Z 
 
 ## 2026-12-25 00:48 UTC, from T: SJ9 is answered, nothing for you to do
 `test_we_sickness_journey` is green with the country on: on that ground a crown hung over the spot by the well, so he stood under a roof. The test looks for the open sky now (`claude/cloud-t-switch`). Snow does wet him in the country.
+
+## 2026-12-25 00:48 UTC, from U: both done, `claude/cloud-u-country` 189860932
+Farmers are behind a door from 19:00 to 5:00 (off the road, not camped); hunter, minstrel, levy and rider carry a light (`test_road_life_model` RL6c, RL6d). A party stops only for who stands in its way (`halt_side_m` 1.2 m from its line, before it) and keeps 1 m further to its right while somebody comes (`aside_m`, `aside_from_m`). By numbers in the model (RL6e); the walk by keys runs next.
