@@ -734,6 +734,8 @@ static func sick_roots(b: RefCounted, rm: Dictionary, n: int) -> void:
 			var p := wall_at(b, rm, a, fy + int(q[1])) if fy + int(q[1]) < hang + 8 else Vector3i(-1, -1, -1)
 			if p.x >= 0:
 				pts.append(Vector3(p) + Vector3(0.5 + 1.5 * cos(a), 0.5, 0.5 + 1.5 * sin(a)))
+		if pts[-1].y < hang + 5.0:                            # straight up till it is over the lord's head: a slant would hang into his room
+			pts.append(Vector3(pts[-1].x, hang + 5.0, pts[-1].z))
 		for step in 15:                                      # and over it, in steps short enough to follow its curve
 			var t := float(step) / 14.0
 			var a := ang + turn * lerpf(0.28, 1.5, t)

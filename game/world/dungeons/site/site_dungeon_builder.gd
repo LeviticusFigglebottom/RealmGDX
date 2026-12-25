@@ -527,8 +527,9 @@ class _B extends RefCounted:
 		var sx := size.x
 		var lay := size.x * size.z
 		var ytop := size.y - 1
-		for z in range(maxi(lo.z - 2, 0), mini(hi.z + 2, size.z)):
-			for x in range(maxi(lo.x - 2, 0), mini(hi.x + 2, sx)):
+		var past := 24 if natural or bool(rm.blobby) else 2      # a cave's worn wall and the throat of its way in lie outside its box
+		for z in range(maxi(lo.z - past, 0), mini(hi.z + past, size.z)):
+			for x in range(maxi(lo.x - past, 0), mini(hi.x + past, sx)):
 				var base := x + sx * z
 				var below := sol[d[base + lay * (fy - 2)]] == 1
 				for y in range(fy - 1, fy + 20):
