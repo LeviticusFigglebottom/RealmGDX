@@ -98,7 +98,7 @@ static func caller_of(s: Object, lv: Node) -> Dictionary:
 		if n is Dictionary and int((n as Dictionary).get("id", 0)) == me:
 			spouse = int((n as Dictionary).get("spouse", 0))
 			high = String((n as Dictionary).get("role", "")) in (doc().get("high_roles", []) as Array)
-	var folk: Array = _JourneyStart.settlement_residents(s.get(&"chronicle"), int(s.get(&"active_settlement_id")), me).filter(
+	var folk: Array = LostPeople.without(s.get(&"chronicle"), _JourneyStart.settlement_residents(s.get(&"chronicle"), int(s.get(&"active_settlement_id")), me)).filter(
 		func(p: Dictionary) -> bool: return not String(p.get("role", "")) in ["ruler", "child"] and int(p.get("age", 0)) >= 16)
 	if not kinds.has(kind):                       # a lord's own (liege), or a tie this part has no words for
 		kind = "tally"
@@ -161,7 +161,7 @@ static func greeting(lv: Node, rec: Dictionary) -> String:
 ## The goal line of a word given and not yet kept ("" otherwise). It never stands before the guided road's own.
 static func goal(lv: Node) -> String:
 	var rec := record(lv)
-	if not here(lv, rec) or String(rec["state"]) != "taken":
+	if not here(lv, rec) or String(rec["state"]) != "taken" or lost(lv, rec):
 		return ""
 	if kind_doc(rec).has("pay"):
 		return word(lv, rec, "goal_pay")
@@ -208,7 +208,7 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 ## What the caller does now: "come" to the player, wait at the "spot", or "" (at home). It keeps clear of a card, of the
 ## question a journey begins with, of a messenger and of a fight: those first.
 static func wanted(lv: Node, rec: Dictionary) -> String:
-	if not here(lv, rec) or String(rec["state"]) == "over":
+	if not here(lv, rec) or String(rec["state"]) == "over" or lost(lv, rec):
 		return ""
 	var h := TownLife.hour_of(lv)
 	var today := TownLife.today(lv)
@@ -229,6 +229,11 @@ static func wanted(lv: Node, rec: Dictionary) -> String:
 	return "spot" if h >= float(doc().get("after_from_hour", 17)) and today > int(rec["day"]) else ("spot" if today == int(rec["day"]) and out != "" and out != "leaving" else "")
 
 
+## The caller is missing (the Chronicle's matter): asks for nobody, and no word given to them runs out meanwhile.
+static func lost(lv: Node, rec: Dictionary) -> bool:
+	return LostPeople.is_lost(lv.get(&"session").get(&"chronicle"), int(String(rec.get("pid", "0"))))
+
+
 static func _in_town(lv: Node) -> bool:
 	var p: Vector3 = (lv.get(&"player_actor") as Node3D).global_position
 	return Vector2(p.x, p.z).length() <= float(doc().get("town_reach_m", 110.0))
@@ -247,6 +252,11 @@ static func _on_foot(lv: Node, rec: Dictionary) -> bool:
 
 ## The days go by: a call never answered, a word not kept, and the end of it.
 func _settle(lv: Node, rec: Dictionary, today: int) -> void:
+	if lost(lv, rec):
+		if today != int(rec["day"]):
+			rec["start"] = int(rec["start"]) + today - int(rec["day"])
+			rec["day"] = today
+		return
 	var since := today - int(rec["day"])
 	match String(rec["state"]):
 		"due", "asked":

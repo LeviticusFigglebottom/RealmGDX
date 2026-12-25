@@ -211,10 +211,11 @@ func look(lv: Node) -> void:
 func _someone(lv: Node, s: int, th: PlotThread, now: int) -> void:
 	var plot := int(_st.plot)
 	var who := {}
+	var there := LostPeople.without(_ch(lv), _people, "person")
 	if bool(_st.get("is_ruler", false)):
-		who = PlotThread.warner(_people, _ch(lv).call(&"plot_targets", _desk(lv).person_of(s), 4, 0))
+		who = PlotThread.warner(there, LostPeople.without(_ch(lv), _ch(lv).call(&"plot_targets", _desk(lv).person_of(s), 4, 0), "person"))
 	else:
-		who = PlotThread.speaker(_people, int((lv.get(&"session") as Object).get(&"active_settlement_id")))
+		who = PlotThread.speaker(there, int((lv.get(&"session") as Object).get(&"active_settlement_id")))
 	if not who.is_empty():
 		th.send(s, "warn" if bool(_st.is_ruler) else "offer", plot, int(who.person), now)
 		var t := th.slot(s)
@@ -1009,6 +1010,8 @@ func _sync_bodies(lv: Node) -> void:
 		bodies.clear()
 		return
 	var stage := String(t.stage)
+	if stage in ["offer", "warn"] and LostPeople.is_lost(_ch(lv), int(t.by)):        # missing himself: another day
+		stage = ""
 	var walks := stage in ["offer", "warn"] or (stage == "news" and String((t.news as Dictionary).get("fate", "")) == "")
 	for p: WarMessenger.Person in bodies:
 		if p.state != "leaving" and p.kind != stage:
@@ -1035,12 +1038,12 @@ func _sync_bodies(lv: Node) -> void:
 				_desk(lv).pay(s, int(was.get("paid", 0)))
 				_news_card(was, "news", out)
 				_town_talk(lv, s, String(out.body), _tick)
-	elif stage == "task" and _body("task") == null and _tick >= int(t.due) and _tick < int(t.until) and PlotThread.in_hours(_tick, PlotThread.FROM_H, PlotThread.TO_H):
+	elif stage == "task" and _body("task") == null and not LostPeople.is_lost(_ch(lv), int(t.target)) and _tick >= int(t.due) and _tick < int(t.until) and PlotThread.in_hours(_tick, PlotThread.FROM_H, PlotThread.TO_H):
 		_stand(lv, "task", int(t.target), ValleyDeeds.NOTICE_BOARD_POS + BOARD_OFF, ValleyDeeds.NOTICE_BOARD_POS)
 	elif stage == "meet" and _body("meet") == null and _tick >= int(t.due) and PlotThread.in_hours(_tick, PlotThread.DARK_FROM_H, PlotThread.DARK_TO_H):
 		var road := m._road_in()
 		var i := 0
-		for p2: Dictionary in _people:
+		for p2: Dictionary in LostPeople.without(_ch(lv), _people, "person"):
 			if i < 3 and not bool(p2.player):
 				_stand(lv, "meet", int(p2.person), road + STONE_OFF + Vector3(1.4, 0.0, 0.0).rotated(Vector3.UP, TAU * i / 3.0), road + STONE_OFF)
 				i += 1
