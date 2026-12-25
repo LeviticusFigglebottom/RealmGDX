@@ -1,4 +1,4 @@
-# Result 1225_080434_worldgen_gt3 (part, 1 to come, 08:23 UTC, by GT3)
+# Result 1225_080434_worldgen_gt3 (part, 1 to come, 08:28 UTC, by GT3)
 - branch: claude/prod-worldgen-kept-nine @ 997180666; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_site_kept.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -7,7 +7,7 @@
 
 (The run was begun four minutes before this commit came, on 83d5fa033 with the very same line in my copy, letter for letter; so what ran IS this commit.)
 
-test_dungeon_roster, test_db_mouths and test_site_kept follow; site_kept needs 45 minutes here.
+test_dungeon_roster and test_db_mouths: GREEN on 997180666. test_site_kept runs; it needs 45 minutes here.
 
 3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_country_kept.well_travelled
 
