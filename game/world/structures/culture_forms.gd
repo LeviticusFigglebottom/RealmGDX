@@ -42,6 +42,14 @@ const LOT_SIZES := {
 }
 
 ## Pieces of a people's town wall (SettlementCity wall_part, rules town_cultures "wall_swap"): grown like the houses, not lived in.
+## What is not lived in and makes a quarter known from its way in: grown like the houses, no room behind a door.
+const THING_SIZES := {
+	&"jetty": Vector3i(108, 50, 176), &"spoil_heap": Vector3i(188, 94, 144), &"salt_pans": Vector3i(168, 76, 184), &"hide_frames": Vector3i(116, 46, 176),
+	&"gate_hearth": Vector3i(76, 92, 48), &"gate_clan": Vector3i(92, 76, 36), &"gate_fjord": Vector3i(116, 98, 36), &"gate_imperial": Vector3i(96, 92, 44),
+	&"gate_well": Vector3i(108, 114, 36), &"gate_fen": Vector3i(92, 76, 32), &"gate_steppe": Vector3i(100, 104, 28), &"gate_canopy": Vector3i(112, 104, 40),
+	&"gate_hedge": Vector3i(100, 82, 28), &"gate_forge": Vector3i(100, 82, 52),      # theme-lint: ok, ids of forms
+}
+
 const HALLS := "res://world/structures/culture_halls.gd"        # the houses a community is known by: more forms on the same strokes
 
 const WALL_SIZES := {
@@ -63,7 +71,7 @@ var door := []                        # [x, y, z, w, h] in the form's own frame 
 
 
 static func has_type(t: StringName) -> bool:
-	return LOT_SIZES.has(t) or WALL_SIZES.has(t)
+	return LOT_SIZES.has(t) or WALL_SIZES.has(t) or THING_SIZES.has(t)
 
 
 static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
@@ -72,7 +80,7 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		f = (load(HALLS) as GDScript).new() as CultureForms
 	f.sd = seed_v
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
-	var lot: Vector3i = LOT_SIZES[t] if LOT_SIZES.has(t) else WALL_SIZES[t]
+	var lot: Vector3i = LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE)))
 	f.w = lot.x
 	f.h = lot.y
 	f.d = lot.z
@@ -90,6 +98,8 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		f.vol.fill_box(Vector3i(x, int(r[1]), z), Vector3i(x, int(r[2]), z), 0)
 		cut += int(r[2]) - int(r[1]) + 1
 	var dr: Array = f.door
+	if dr.is_empty():                                # a gate: one goes through in its middle
+		dr = [f.cx, 1, f.d - 1, 40, 50]
 	var meta := {"m": 2, "size": [lot.x, lot.y + Y0 + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + Y0 + 1, lot.z - 1], "y0": Y0, "pruned": cut,
 		"front_door": [int(dr[0]), int(dr[1]) + Y0, int(dr[2]), int(dr[3]), int(dr[4])]}
 	if not f.uses.is_empty():
