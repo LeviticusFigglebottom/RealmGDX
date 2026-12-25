@@ -1,4 +1,4 @@
-# Result 1225_154720_weapons-ownground2_gt8 (part, 1 to come, 16:27 UTC, by GT8)
+# Result 1225_154720_weapons-ownground2_gt8 (part, 1 to come, 16:28 UTC, by GT8)
 - branch: claude/prod-slopes-ground@9ec8cbbf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -111,4 +111,49 @@ SUMMARY test_own_ground: 94 failed
 ```
 
 **Taken by GT8, 15:53 UTC: test_own_ground, test_place_bodies, test_every_script_loads.** What is not named here is not mine.
+
+**test_own_ground: in the first table three of the 77 kinds are better than on 30e06f9d (windmill and shepherd_hut now lie clean, waterhole lays 1 instead of 79 of earth, no bank); the other kinds unchanged.** The rows OG4 to OG7 are new. Every row that is new or differs:
+```
+PASS OG w windmill, level on rise, 370 m2: earth 1, of it heaped 1; water 0; bank on falling land 0
+FAIL OG w waterhole, level on shallow, 624 m2: earth 1, of it heaped 1; water 236; bank on falling land 0
+PASS OG ct shepherd_hut, level on level, 288 m2: earth 0, of it heaped 0; water 0; bank on falling land 0
+PASS OG4 shepherd_hut, land falling 0.000: 15 m2 of skin, 0 cells steeper than 45 degrees (worst 0.52), 0 of 102 rim corners stand proud of the turf
+FAIL OG5 shepherd_hut, land falling 0.000: at 16 of 19 points a ray finds another ground than who goes without physics (within 0.000 m elsewhere)
+PASS OG6 shepherd_hut: of 13 hooks none stands more than 0.00 m from where it stood
+PASS OG7 shepherd_hut, land falling 0.000: the new ground lies at most 0.03 m over the old heap
+FAIL OG4 shepherd_hut, land falling 0.125: 191 m2 of skin, 3 cells steeper than 45 degrees (worst 1.02), 148 of 438 rim corners stand proud of the turf
+FAIL OG5 shepherd_hut, land falling 0.125: at 319 of 325 points a ray finds another ground than who goes without physics (within 0.000 m elsewhere)
+PASS OG6 shepherd_hut: of 13 hooks none stands more than 0.00 m from where it stood
+FAIL OG7 shepherd_hut, land falling 0.125: the new ground lies at most 0.55 m over the old heap
+FAIL OG4 shepherd_hut, land falling 0.250: 425 m2 of skin, 20 cells steeper than 45 degrees (worst 1.08), 102 of 447 rim corners stand proud of the turf
+FAIL OG5 shepherd_hut, land falling 0.250: at 737 of 741 points a ray finds another ground than who goes without physics (within 0.000 m elsewhere)
+PASS OG6 shepherd_hut: of 13 hooks none stands more than 0.00 m from where it stood
+FAIL OG7 shepherd_hut, land falling 0.250: the new ground lies at most 1.14 m over the old heap
+PASS OG4 waterhole, land falling 0.000: 194 m2 of skin, 0 cells steeper than 45 degrees (worst 0.52), 0 of 667 rim corners stand proud of the turf
+FAIL OG5 waterhole, land falling 0.000: at 302 of 303 points a ray finds another ground than who goes without physics (within 0.000 m elsewhere)
+PASS OG6 waterhole: of 8 hooks none stands more than 0.16 m from where it stood
+PASS OG7 waterhole, land falling 0.000: the new ground lies at most 0.16 m over the old heap
+FAIL OG4 waterhole, land falling 0.125: 605 m2 of skin, 13 cells steeper than 45 degrees (worst 1.07), 30 of 573 rim corners stand proud of the turf
+FAIL OG5 waterhole, land falling 0.125: at 978 of 1004 points a ray finds another ground than who goes without physics (within 0.030 m elsewhere)
+PASS OG6 waterhole: of 8 hooks none stands more than 0.03 m from where it stood
+FAIL OG7 waterhole, land falling 0.125: the new ground lies at most 1.08 m over the old heap
+FAIL OG4 waterhole, land falling 0.250: 810 m2 of skin, 14 cells steeper than 45 degrees (worst 1.02), 128 of 359 rim corners stand proud of the turf
+FAIL OG5 waterhole, land falling 0.250: at 1364 of 1390 points a ray finds another ground than who goes without physics (within 0.030 m elsewhere)
+PASS OG6 waterhole: of 8 hooks none stands more than 0.03 m from where it stood
+FAIL OG7 waterhole, land falling 0.250: the new ground lies at most 1.53 m over the old heap
+PASS OG4 windmill, land falling 0.000: 67 m2 of skin, 0 cells steeper than 45 degrees (worst 1.00), 0 of 266 rim corners stand proud of the turf
+FAIL OG5 windmill, land falling 0.000: at 83 of 88 points a ray finds another ground than who goes without physics (within 0.000 m elsewhere)
+PASS OG6 windmill: of 7 hooks none stands more than 0.16 m from where it stood
+PASS OG7 windmill, land falling 0.000: the new ground lies at most 0.18 m over the old heap
+PASS OG4 windmill, land falling 0.125: 256 m2 of skin, 10 cells steeper than 45 degrees (worst 1.06), 0 of 422 rim corners stand proud of the turf
+FAIL OG5 windmill, land falling 0.125: at 412 of 419 points a ray finds another ground than who goes without physics (within 0.000 m elsewhere)
+PASS OG6 windmill: of 7 hooks none stands more than 0.02 m from where it stood
+FAIL OG7 windmill, land falling 0.125: the new ground lies at most 0.86 m over the old heap
+FAIL OG4 windmill, land falling 0.250: 491 m2 of skin, 11 cells steeper than 45 degrees (worst 1.05), 63 of 402 rim corners stand proud of the turf
+FAIL OG5 windmill, land falling 0.250: at 832 of 839 points a ray finds another ground than who goes without physics (within 0.000 m elsewhere)
+PASS OG6 windmill: of 7 hooks none stands more than 0.02 m from where it stood
+FAIL OG7 windmill, land falling 0.250: the new ground lies at most 2.04 m over the old heap
+FAIL OG in all 77 kinds: 65 lay earth in voxels, 11 water, 40 a bank
+SUMMARY test_own_ground: 94 failed
+```
 
