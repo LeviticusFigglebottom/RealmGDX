@@ -146,7 +146,7 @@ func _rounds(sd: int, d: RegionDesign, n: WeRoadAhead.Net) -> int:
 						wrong.append(why)
 				var t0 := Time.get_ticks_usec()
 				var road := WeRoadAhead.across(n, path, s, bad)
-				var o := WeRoadAhead.round_open(d, road, {land: true})
+				var o := WeRoadAhead.round_open(d, road, {land: true}, WeRoadAhead.numbers())
 				worst = maxf(worst, float(Time.get_ticks_usec() - t0) / 1000.0)
 				if o.is_empty():
 					continue
@@ -165,7 +165,7 @@ func _rounds(sd: int, d: RegionDesign, n: WeRoadAhead.Net) -> int:
 					wrong.append("%.0f m of the same snow" % bad_w)
 				if line[0].distance_to(n.star.get_point_position(path[int(s["i"]) - 1])) > 1.0 or line[-1].distance_to(n.star.get_point_position(path[int(s["j"]) + 1])) > 1.0:
 					wrong.append("it does not come back to the road")
-				if float(WeRoadAhead.look_over(d, road, {land: true})["bad_m"]) > float(s["long"]) * 0.3:
+				if float(WeRoadAhead.look_over(d, road, {land: true}, WeRoadAhead.numbers())["bad_m"]) > float(s["long"]) * 0.3:
 					fault += 1
 	_ok("T", told > 0 and wrong.is_empty(), "seed %d: what is told lies before him, and every way round is one" % sd, "%d stretches (%d looked over), %d by road, %d over the land, %.1f ms at the longest %s" % [told, tried.size(), roads, got, worst, str(wrong.slice(0, 3))])
 	if got > 0:

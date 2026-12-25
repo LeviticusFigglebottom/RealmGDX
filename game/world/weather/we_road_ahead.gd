@@ -342,16 +342,21 @@ static func across(n: Net, path: PackedInt32Array, s: Dictionary, bad: Callable)
 	return out
 
 
+## The numbers for whoever reckons on a worker: read on the main thread and handed over.
+static func numbers() -> Dictionary:
+	return (WeatherActs.rules()["road_ahead"] as Dictionary).duplicate(true)
+
+
 ## Round a bad stretch off the road, over open ground, from the first point of `line` (`across`) to its last: {m, path_m (the road's
 ## own way there), side (the point farthest from the road), from, to, path: PackedVector2Array}, or {}. By land that is not in `bad`
 ## (land -> true), dry, no steeper than a horse takes, inside the country; looked over again every few metres before it is told.
-## Any thread: it reads the design and the numbers it is given.
-static func round_open(d: RegionDesign, line: PackedVector2Array, bad: Dictionary) -> Dictionary:
+## Any thread: it reads the design and what it is given (`nums`: `numbers`).
+static func round_open(d: RegionDesign, line: PackedVector2Array, bad: Dictionary, nums: Dictionary) -> Dictionary:
 	if line.size() < 3:
 		return {}
 	var a := line[0]
 	var b := line[line.size() - 1]
-	var box := Rect2(a, Vector2.ZERO).expand(b).grow(num("open_aside_m", 420.0)).intersection(d.playable().grow(-30.0))
+	var box := Rect2(a, Vector2.ZERO).expand(b).grow(float(nums["open_aside_m"])).intersection(d.playable().grow(-30.0))
 	var cell := maxf(30.0, maxf(box.size.x, box.size.y) / 60.0)
 	if cell > 48.0 or not box.has_point(a) or not box.has_point(b):
 		return {}
@@ -369,7 +374,7 @@ static func round_open(d: RegionDesign, line: PackedVector2Array, bad: Dictionar
 			xs.append(box.position.x + cell * float(x))
 			zs.append(box.position.y + cell * float(y))
 	var hs := d.design_heights(xs, zs)
-	var steep := num("open_grade", 0.4) * cell
+	var steep := float(nums["open_grade"]) * cell
 	for y in g.region.size.y:
 		for x in w:
 			var k := y * w + x
@@ -379,7 +384,7 @@ static func round_open(d: RegionDesign, line: PackedVector2Array, bad: Dictionar
 			if y > 0:
 				up = maxf(up, absf(hs[k] - hs[k - w]))
 			if bad.has(d.biome_at(xs[k], zs[k])):
-				g.set_point_weight_scale(Vector2i(x, y), num("bad_weight", 8.0))
+				g.set_point_weight_scale(Vector2i(x, y), float(nums["bad_weight"]))
 			if up > steep or d._query_river_info(xs[k], zs[k]).x < cell * 0.75:
 				g.set_point_solid(Vector2i(x, y))
 	var from := Vector2i(((a - box.position) / cell).round()).clamp(Vector2i.ZERO, g.region.size - Vector2i.ONE)
@@ -391,9 +396,9 @@ static func round_open(d: RegionDesign, line: PackedVector2Array, bad: Dictionar
 		return {}
 	got[0] = a
 	got[got.size() - 1] = b
-	var road := look_over(d, line, bad)
-	var seen := look_over(d, got, bad)
-	if not bool(seen["fit"]) or float(seen["m"]) > maxf(float(road["m"]) * num("round_most", 3.0), 300.0) or float(seen["bad_m"]) > float(road["bad_m"]) * num("round_left", 0.25):
+	var road := look_over(d, line, bad, nums)
+	var seen := look_over(d, got, bad, nums)
+	if not bool(seen["fit"]) or float(seen["m"]) > maxf(float(road["m"]) * float(nums["round_most"]), 300.0) or float(seen["bad_m"]) > float(road["bad_m"]) * float(nums["round_left"]):
 		return {}
 	var side := got[0]
 	var most := -1.0
@@ -406,7 +411,7 @@ static func round_open(d: RegionDesign, line: PackedVector2Array, bad: Dictionar
 
 
 ## A line over the land every six metres: {m, bad_m (in lands that are bad now), fit (dry, and nowhere too steep)}.
-static func look_over(d: RegionDesign, line: PackedVector2Array, bad: Dictionary) -> Dictionary:
+static func look_over(d: RegionDesign, line: PackedVector2Array, bad: Dictionary, nums: Dictionary) -> Dictionary:
 	var out := {"m": 0.0, "bad_m": 0.0, "fit": true, "why": ""}
 	var was := NAN
 	for i in range(1, line.size()):
@@ -418,7 +423,7 @@ static func look_over(d: RegionDesign, line: PackedVector2Array, bad: Dictionary
 			if d.water_at(q.x, q.y) > h + 0.1:
 				out["fit"] = false
 				out["why"] = "water at %s" % str(q.round())
-			if is_finite(was) and absf(h - was) > l / float(parts) * num("open_steep", 0.8):
+			if is_finite(was) and absf(h - was) > l / float(parts) * float(nums["open_steep"]):
 				out["fit"] = false
 				out["why"] = "steep at %s" % str(q.round())
 			was = h

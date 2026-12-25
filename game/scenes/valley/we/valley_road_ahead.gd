@@ -147,7 +147,7 @@ func _open_way(n: WeRoadAhead.Net, path: PackedInt32Array, a: Dictionary, bad: C
 			for l: String in design.biome_ids:
 				if StringName(bad.call(l)) != WeRoadAhead.NONE:
 					lands[l] = true
-			_task = WorkerThreadPool.add_task(_find_open.bind(design, line, lands, _open), false, "way round a bad stretch")
+			_task = WorkerThreadPool.add_task(_find_open.bind(design, line, lands, WeRoadAhead.numbers(), _open), false, "way round a bad stretch")
 	if _task >= 0:
 		if not now and not WorkerThreadPool.is_task_completed(_task):
 			return {"wait": true}
@@ -155,8 +155,8 @@ func _open_way(n: WeRoadAhead.Net, path: PackedInt32Array, a: Dictionary, bad: C
 	return _open[0]
 
 
-static func _find_open(d: RegionDesign, line: PackedVector2Array, bad: Dictionary, out: Array) -> void:
-	out[0] = WeRoadAhead.round_open(d, line, bad)
+static func _find_open(d: RegionDesign, line: PackedVector2Array, bad: Dictionary, nums: Dictionary, out: Array) -> void:
+	out[0] = WeRoadAhead.round_open(d, line, bad, nums)
 
 
 func _join() -> void:
