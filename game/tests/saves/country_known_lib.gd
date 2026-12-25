@@ -3,6 +3,9 @@ extends RefCounted
 ## (test_country_kept.gd; tools/save_audit/released/gen_country_kept_fixture.gd). It names no class newer than 0e1889845.
 
 
+static var old_text := false          # tests only: as the three saves were first described (test_country_kept.gd, renew=)
+
+
 static func _v2(p: Vector2) -> Array:
 	return [snappedf(p.x, 0.01), snappedf(p.y, 0.01)]
 
@@ -11,11 +14,12 @@ static func _v3(p: Vector3) -> Array:
 	return [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01)]
 
 
+## In whole centimetres: "%.2f" rounds a half to even on one system and away from nought on another.
 static func _way(pts: PackedVector2Array) -> Array:
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_MD5)
 	for p in pts:
-		ctx.update(("%.2f %.2f;" % [p.x, p.y]).to_utf8_buffer())
+		ctx.update((("%.2f %.2f;" % [p.x, p.y]) if old_text else ("%d %d;" % [roundi(p.x * 100.0), roundi(p.y * 100.0)])).to_utf8_buffer())
 	return [pts.size(), ctx.finish().hex_encode().substr(0, 12)]
 
 
@@ -42,7 +46,8 @@ static func known(lv: LivingValley) -> Dictionary:
 		if (s["pos"] as Vector2).is_finite():
 			out["site:" + String(s["id"])] = _v2(s["pos"]) + [snappedf(float(s.get("yaw", 0.0)), 0.01), snappedf(float(s.get("y", 0.0)), 0.01), String(s.get("kind", ""))]
 	for it: Dictionary in lv.world.region.roadside.items:
-		out["wayside:%s:%.1f:%.1f" % [it["kind"], (it["pos"] as Vector2).x, (it["pos"] as Vector2).y]] = _v2(it["pos"]) + [snappedf(float(it.get("yaw", 0.0)), 0.01)]
+		var on: Vector2 = it["pos"]
+		out[("wayside:%s:%.1f:%.1f" % [it["kind"], on.x, on.y]) if old_text else ("wayside:%s:%d:%d" % [it["kind"], roundi(on.x * 100.0), roundi(on.y * 100.0)])] = _v2(it["pos"]) + [snappedf(float(it.get("yaw", 0.0)), 0.01)]
 	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
 	vp.ensure_plan(lv)
 	for p: Dictionary in vp.country_list:
@@ -83,11 +88,16 @@ static func his(lv: LivingValley) -> Dictionary:
 		"seen": MapKnowledge.of(lv).revealed_cells(lv.local_slot), "deed": lv.session.country_rev, "listed": vp.country_list.size()}
 
 
-## Everything of his that the ground carries: how far over or under it, and whether it is in a wall, by name.
-static func over(lv: LivingValley) -> Dictionary:
+static func at_his(lv: LivingValley) -> Dictionary:
 	var out := {"hero": lv.player_actor.global_position, "horse": ValleyMounts.of(lv).body(lv.local_slot).global_position}
 	for h: Dictionary in lv.valley_gear.gear.heaps():
 		out["heap " + String(h["id"])] = ValleyGear._heap_at(h)
+	return out
+
+
+## Everything of his that the ground carries: how far over or under it, and whether it is in a wall, by name.
+static func over(lv: LivingValley) -> Dictionary:
+	var out := at_his(lv)
 	for k: String in out:
 		var p: Vector3 = out[k]
 		out[k] = snappedf(p.y - lv.world.ground_y_at(p.x, p.z), 0.01)

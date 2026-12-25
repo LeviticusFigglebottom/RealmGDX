@@ -7,6 +7,7 @@ extends SceneTree
 ## plant=shifted: a place he knows is a metre off. The test fails.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
+const Basin := preload("res://scenes/valley/valley_landscape_builder.gd")
 const Known := preload("res://tests/saves/country_known_lib.gd")
 const FIX := "res://tests/saves/fixtures/released/devbuild-2026-12-24_country_seed%d"
 
@@ -53,6 +54,16 @@ static func _moved(now: Dictionary, was: Dictionary) -> Dictionary:
 	return {"by": by, "first": off, "new": now.keys().filter(func(id: String) -> bool: return not was.has(id)).size()}
 
 
+## By the map's own grey, cell by cell.
+static func _been(lv: LivingValley, at: Vector2, m: float) -> bool:
+	var mk := MapKnowledge.of(lv)
+	for z in range(int(at.y - m), int(at.y + m) + 1, 8):
+		for x in range(int(at.x - m), int(at.x + m) + 1, 8):
+			if Vector2(x, z).distance_to(at) <= m and mk.is_revealed(lv.local_slot, x, z):
+				return true
+	return false
+
+
 var _lies := ""
 
 
@@ -73,7 +84,9 @@ func _bodies(lv: LivingValley, name: String, taken: String) -> void:
 		stood += 1
 		var lie: Dictionary = vp.bodies.rows[id]["lie"]
 		lies[id] = [Known._v2(lie["mid"]), snappedf(lie["yaw"], 0.001), snappedf(lie["y"], 0.01)]
-		if not bool(lie["clear"]) or id == taken:
+		var at := Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
+		var pinned := MapKnowledge.of(lv).world_pins(lv.local_slot, 0).any(func(m: Dictionary) -> bool: return Vector2(float(m["x"]), float(m["z"])).distance_to(at) < 80.0)
+		if not bool(lie["clear"]) or id == taken or _been(lv, at, 80.0) or pinned:
 			wrong.append(id)
 		var box := PoiBody.corners(lie["mid"], PoiBody.half_of(String(r["poi"])), float(lie["yaw"]))
 		for it: Dictionary in lv.world.region.roadside.items:
@@ -83,6 +96,25 @@ func _bodies(lv: LivingValley, name: String, taken: String) -> void:
 	_ok(_lies == "" or _lies == said, "%s: they lie as they lay when it was first opened" % name)
 	_lies = said
 	_ok(stood > 0 and bare > 0 and wrong.is_empty() and not vp.bodies.rows.has(taken), "%s: %d old places and dens have got a body, %d stay as they were; wrong: %s" % [name, stood, bare, str(wrong)])
+
+
+## Three places that got their body: had he set a pin at the first, found the second or done something at the third, they would have none.
+func _marked(lv: LivingValley, name: String) -> void:
+	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	var rows: Array = vp.country_list.filter(func(r: Dictionary) -> bool: return vp.bodies.rows.has(String(r["id"]))).slice(0, 3).duplicate(true)
+	var t := WildCountry.RegionTerrain.new(lv.world.region.design, lv.world.hamlet_places)
+	ValleyPlaces.leave_bare(t, rows, lv.session)
+	var before := rows.filter(func(r: Dictionary) -> bool: return bool(r.get("bare", false))).size()
+	var mk := MapKnowledge.of(lv)
+	var store := WildPlacesStore.of(lv.session)
+	var pin := mk.pin(lv.local_slot, rows[0]["pos"], "here")
+	store.slot(lv.local_slot)["discovered"][String(rows[1]["id"])] = 1
+	store.places[String(rows[2]["id"])] = {"looted_until": 1.0}
+	ValleyPlaces.leave_bare(t, rows, lv.session)
+	mk.unpin(lv.local_slot, pin)
+	(store.slot(lv.local_slot)["discovered"] as Dictionary).erase(String(rows[1]["id"]))
+	store.places.erase(String(rows[2]["id"]))
+	_ok(rows.size() == 3 and before == 0 and rows.all(func(r: Dictionary) -> bool: return bool(r.get("bare", false))), "%s: pinned, found or used, each stays without a body %s" % [name, str(rows.map(func(r: Dictionary) -> String: return String(r["id"])))])
 
 
 ## The place he half emptied: no body, but the marker and the folk it had (built as for every place without a body), the words of its card
@@ -132,8 +164,24 @@ func _run() -> void:
 			var lv: LivingValley = await Lib.open(self, tmp, {"seed": seed_v, "save_path": p})
 			for _i in 120:
 				await physics_frame
+			var built := func() -> bool:           # the pages come round him one by one; until his is there the design's height answers, and she and the heap are far off
+				var q := lv.player_actor.global_position
+				return Basin.WORLD_BOUNDS.has_point(Vector2(q.x, q.z)) or lv.world.region.page_field(q.x, q.z) != null
+			for _i in 1800:
+				if built.call():
+					break
+				await physics_frame
 			var here := "%s, %s" % [name, turn]
 			_ok(lv.session.country_rev == 0, here + ": a journey of the first country")
+			_ok(built.call(), here + ": the ground under him is built")
+			for a: String in args:
+				if a.begins_with("renew=") and turn == "opened":      # the same things in today's words, into this folder: only where nothing has moved in the old words
+					Known.old_text = true
+					var same := (_moved(Known.known(lv), was)["by"] as Dictionary).is_empty()
+					Known.old_text = false
+					if same:
+						FileAccess.open(a.trim_prefix("renew=").path_join("known%d.json" % seed_v), FileAccess.WRITE).store_string(JSON.stringify(Known.known(lv), "", true, true))
+					print("renew: seed %d %s" % [seed_v, "written" if same else "REFUSED"])
 			var now := Known.known(lv)
 			if args.has("plant=shifted"):
 				var one: String = now.keys().filter(func(id: String) -> bool: return id.begins_with("place:"))[0]
@@ -158,6 +206,8 @@ func _run() -> void:
 						n += int(absf(then[i] - today[i]) > 0.05)
 						most = maxf(most, absf(then[i] - today[i]))
 					print("ground: %d of %d points moved, %.2f m at the most" % [n, then.size(), most])
+			if turn != "opened":
+				_marked(lv, here)
 			var lay: RegionLay = RegionLay.register(lv.session)
 			var key := RegionLay.key_of(seed_v, lv.world.settlement_id)
 			_ok(lay.said(key, "places") != "" and lay.said(key, "nests") != "" and lay.said(key, "plan") != "", "%s: its plan and its places are written down (%d and %d KB)" % [here, lay.said(key, "plan").length() / 1024, lay.said(key, "places").length() / 1024])
