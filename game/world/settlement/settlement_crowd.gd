@@ -56,6 +56,9 @@ const SKY_STAGGER_MIN := 7
 ## Who opens a house or a stall is there so many clock minutes after the hour he is due, which is one before it opens (CityDay's early_h).
 const THERE_BY_MIN := 50
 const STALL_ASIDE_M := 0.4
+## The bench of a square seats two (VoxelCraft._bench: two metres long, its front to local +z).
+const BENCH := "bench"
+const BENCH_X: Array[float] = [-0.48, 0.48]
 const SKY_WALK_MIN := 120.0
 ## Who keeps their post in any weather.
 const ON_DUTY: Array[String] = ["guard", "watch", "soldier"]
@@ -174,7 +177,8 @@ class Agent extends RefCounted:
 	var draws := 0
 
 
-## Planted fault for the tests: "twice" (whoever comes into view on his way is set down as far back as he has come).
+## Planted faults for the tests: "twice" (whoever comes into view on his way is set down as far back as he has come), "standing" (nobody
+## sits down on a bench).
 static var planted := ""
 
 var world: Object = null
@@ -282,6 +286,11 @@ static func stalls_of(cast: Dictionary) -> Dictionary:
 ## Whether `a` stands behind his own stall now, not on the way to it nor from it.
 static func at_stall(a: Agent) -> bool:
 	return a.stall >= 0 and a.phase == PH_AT and int((a.spots[a.entry] as Dictionary).get("stall", -1)) == a.stall
+
+
+## Whether `a` sits on a bench of the square now.
+static func sits(a: Agent) -> bool:
+	return a.phase == PH_AT and not a.held and bool((a.spots[a.entry] as Dictionary).get("sit", false))
 
 
 ## Whether the stall at centre piece `piece` of settlement `rec_id` is kept now, and by whom and when today it is:
@@ -922,14 +931,14 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	a.pose_accum = 0.0
 	a.anim.speed = a.speed_now
 	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw)
-	a.anim.sit = &"sit_ground" if a.place_kind == "meal" and a.phase == PH_AT and is_nan(a.talk_look) and not a.held else &""
+	a.anim.sit = &"sit_ground" if a.place_kind == "meal" and a.phase == PH_AT and is_nan(a.talk_look) and not a.held else &"sit" if sits(a) else &""
 	var pose := a.anim.evaluate(pdt)
-	pose = NpcAssembler.apply_posture(pose, a.look, false, 7.0, a.rig.bearing_of(a.look))
+	pose = NpcAssembler.apply_posture(pose, a.look, a.anim.sit == &"sit", 7.0, a.rig.bearing_of(a.look))
 	var loop := _busy_with(a)
 	ResidentPoses.apply(pose, loop, a.t, a.rig.leg_drop_m)
 	if a.ill:
 		ResidentPoses.ill(pose, a.t, a.rig.held(&"weapon_r") == null)
-	elif a.speed_now < 0.05 and loop == &"":
+	elif a.speed_now < 0.05 and loop == &"" and a.anim.sit == &"":
 		IdleManners.apply(pose, a.look, a.t, a.rig.held(&"weapon_r") == null, a.rig.held(&"weapon_l") == null, a.rig)
 	var want_head := 0.0
 	if not is_nan(a.talk_look):
@@ -1185,6 +1194,8 @@ func _look_round(a: Agent) -> void:
 	a.aside.think(a.base, a.walk.dir if walking else Vector2.ZERO, a.walk.v if walking else 0.0, movers)
 	if at_stall(a):                               # behind a counter nobody leaps out of a rider's way, and off his laden stall
 		a.aside.want = a.aside.want.limit_length(STALL_ASIDE_M)
+	elif sits(a):                                 # whoever sits, sits
+		a.aside.want = Vector2.ZERO
 
 
 ## Sets `a`'s body where their day has them. Only the drawn ones are set in every frame: the body of whoever sits indoors
@@ -1431,6 +1442,20 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			return sp + Vector2(w.x, w.z)
 		var in_by: Vector2 = at.call(SettlementStall.BEHIND)
 		return {"anchor": "stall:%d" % own, "apt": in_by, "pt": at.call(SettlementStall.KEEP_AT), "via": [in_by], "yaw": turn, "indoors": false, "kind": kind, "stall": own}
+	if kind == "centre" and id == BENCH:
+		for pi0 in pieces.size():                 # a bench with a free place: he sits, and looks where it looks
+			if String(pieces[pi0]["type"]) != BENCH or planted == "standing":
+				continue
+			var bt := float(int(pieces[pi0].get("rot", 0))) * PI * 0.5
+			for bx: float in BENCH_X:
+				var bp0: Vector2 = pieces[pi0]["pos"]
+				var sit3 := Basis(Vector3.UP, bt) * Vector3(bx, 0.0, 0.0)
+				var in3 := Basis(Vector3.UP, bt) * Vector3(bx, 0.0, 0.9)
+				var sp0 := bp0 + Vector2(sit3.x, sit3.z)
+				if _room(tw, "bench:%d" % pi0, sp0):
+					_stand(tw, "bench:%d" % pi0, sp0)
+					var before := bp0 + Vector2(in3.x, in3.z)
+					return {"anchor": "piece:%d" % pi0, "apt": bp0, "pt": sp0, "via": [before], "yaw": bt, "indoors": false, "kind": kind, "sit": true}
 	if kind == "centre":
 		var cand: Array = []
 		for pi in pieces.size():

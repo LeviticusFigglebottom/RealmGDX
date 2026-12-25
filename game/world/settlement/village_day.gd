@@ -158,9 +158,11 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	var fe := _r("feast")
 	var feast := bool(st.get("feast", false)) and planted != "deaf" and not CityDay._any(st, fe.get("spared", []) as Array)
 	var sorrow := bool(st.get("sorrow", false)) and planted != "deaf"
-	var green := _green(ctx, ri)
-	var fi := _r("field")
 	var still := planted == "still"
+	var green := _green(ctx, ri)
+	if band == "elder" and not still and SettlementCrowd.BENCH in (ctx["pieces"] as Array):
+		green = ["centre", SettlementCrowd.BENCH]
+	var fi := _r("field")
 	var rest := bool(st.get("rest", false)) and not still and not feast
 	var lot := float((ctx["land"] as Dictionary).get(id, 2.0))      # his place among those who work the land, 2 for who does not
 	if not job and not seller:
