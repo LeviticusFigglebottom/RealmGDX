@@ -1,8 +1,10 @@
-# Result 1225_091335_weapons_gt6 (part, 2 to come, by GT6)
+# Result 1225_091335_weapons_gt6 (part, 4 to come, by GT6)
 - branch: claude/prod-weapons-watch @ 1a44d5f3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **1 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_shot_as_drawn, test_camera_lock_mouse, test_open_shoulder, test_every_script_loads, 09:15 UTC. **What is not named here is free.**
+
+**test_camera_lock_mouse green. test_shot_as_drawn, one red row of 101:** AS2, walking to his right: true to 0.1 degrees in 57 ticks of the draw, 8.3 off at the loose. Once more, and on the parent 74a8c727 (rows "again", "the_parent"), before anybody looks for a cause.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
