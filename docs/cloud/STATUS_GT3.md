@@ -767,3 +767,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 18:33 UTC: GT3 takes of 1225_182500_weapons-slopesG5g (1d908828): test_region_callers. Results in RES_1225_182500_weapons-slopesG5g_gt3.md.
 - 2026-12-25 18:33 UTC: GT3 takes of 1225_182618_creatures-hill-a (fbdee0fb): test_beast_places test_place_bodies:kinds=fossil_bed lane=cr test_place_bodies:kinds=fossil_bed lane=cr layouts=1 from=901 test_place_bodies:kinds=fossil_bed lane=cr layouts=1 from=1301. Results in RES_1225_182618_creatures-hill-a_gt3.md.
 - 2026-12-25 18:33 UTC: GT3 takes of 1225_182624_creatures-hill-b (fbdee0fb): test_place_bodies:kinds=fossil_bed lane=cr layouts=1 from=1701 test_place_bodies:kinds=fossil_bed lane=cr layouts=1 from=2101 test_place_bodies_stand test_place_bodies_walk:lane=cr. Results in RES_1225_182624_creatures-hill-b_gt3.md.
+- 2026-12-25 18:46 UTC: heartbeat (running: 1225_173252_z-b10-fourth_gt3 test_region_close; 0 waiting)
