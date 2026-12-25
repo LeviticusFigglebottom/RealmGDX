@@ -84,9 +84,12 @@ static func who_sits(tl: Object, lv: Node) -> Dictionary:
 
 
 ## Feels for a table's top, or the floor, with a ray from a man's chin down over the floor `y`.
-## `but`: bodies it does not feel, the small tables laid before.
+## `but`: bodies it does not feel besides his own, the small tables laid before.
 static func top_of(lv: Node, y: float, but: Array[RID] = []) -> Callable:
 	var space := (lv as Node3D).get_world_3d().direct_space_state if lv is Node3D else null
+	var me: Variant = lv.get(&"player_actor")
+	if me is CollisionObject3D and is_instance_valid(me):          # his own knees are no table
+		but = but + ([(me as CollisionObject3D).get_rid()] as Array[RID])
 	return func(p: Vector2) -> float:
 		if space == null:
 			return NAN

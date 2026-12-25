@@ -41,7 +41,7 @@ func _run() -> void:
 				return y >= TableSets.rule("low_m") and y <= TableSets.rule("high_m")).size()
 			var things := TableSets.plan(seats, feel, 19.0, people, 1, 7, seats)
 			var many := func(what: String) -> int: return things.filter(func(x: Dictionary) -> bool: return String(x["model"]).begins_with(what)).size()
-			print("INN %s %s as %s: %d seats, %d at a table of the house, %d small tables, %d mugs, %d things" % [people, type, model, seats.size(), own, many.call("stand_"), many.call("mug_"), things.size()])
+			print("INN %s %s as %s: %d seats, %d at a table of the house, %d small tables, %d mugs, %d things; his own place: %s" % [people, type, model, seats.size(), own, many.call("stand_"), many.call("mug_"), things.size(), not seats.is_empty() and things.any(func(x: Dictionary) -> bool: return x["key"] == seats.back()["key"])])
 			host.queue_free()
 			await process_frame
 	quit()
