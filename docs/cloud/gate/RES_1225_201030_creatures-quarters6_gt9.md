@@ -4,6 +4,8 @@
 
 **Taken by GT9, 20:12 UTC: test_creatures, test_quarter_beasts, test_settlement_animals.** What is not named here is free.
 
+**test_creatures: only BAKED is red: goose, mammoth, mammoth_young, pony and pony+pit_harness are stale against their present data** (128 baked). To be cured by `tools/creatures/bake_creatures.gd` on the branch; every other row green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_creatures | fd275229 | **FAIL** rc=1 | 94 | 3.2 | 0 |
