@@ -1,0 +1,1 @@
+{"req": "1224_233500_switch-mixed-2_gt3", "name": "probe_stuck.run2", "wt": "/home/user/w/pcon", "cmd": "exec $G --headless --path game --script res://tests/stories/zz_gt3_anchor.gd -- shrine,bridge,jetty", "guard": 900, "mem": 4.0}

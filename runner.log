@@ -321,3 +321,5 @@
 01:39:18 1224_000708_worldgen_gt3 {'name': 'test_biome_flora.800d2654b_6f49b6927_980789b18_ec723966e', 'verdict': 'red', 'rc': -15, 'sec': 369, 'peak': 3.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:39'}
 01:42:11 1224_233500_switch-mixed-2_gt3 {'name': 'test_story_play_crown', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 283, 'peak': 5.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:42'}
 01:42:11 1224_233500_switch-mixed-2_gt3 {'name': 'test_story_play_war', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 172, 'peak': 4.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:42'}
+01:45:40 1224_233500_switch-mixed-2_gt3 {'name': 'test_stories_journey', 'verdict': 'PASS', 'rc': 0, 'sec': 208, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 1, 'end': '01:45'}
+01:47:56 1224_233500_switch-mixed-2_gt3 {'name': 'test_story_anchor_reach', 'verdict': 'red', 'rc': 1, 'sec': 343, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:47'}
