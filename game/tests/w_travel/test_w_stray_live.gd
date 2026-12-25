@@ -90,6 +90,7 @@ func _pass(mins: int) -> void:
 
 
 func _yard() -> bool:
+	await leave()
 	var h := hour()
 	if h < 7.0 or h > 16.0:
 		await _pass(posmod(8 * 60 - int(h * 60.0), 1440))
@@ -192,14 +193,17 @@ func _run() -> void:
 	await _click_row("saddle")
 	await _frames(20)
 	var hb := mo.body(sl)
-	await be_at(hb.global_position + hb.forward().cross(Vector3.UP) * 1.3, hb.global_position)
+	for side: float in [1.0, -1.0]:                      # at her shoulder, on the side where E is hers and not the yard's or her bags'
+		await be_at(hb.global_position + hb.forward().cross(Vector3.UP) * 1.3 * side + hb.forward() * 0.5, hb.global_position + hb.forward() * 0.5)
+		if v.interact_prompt().contains("Mount"):
+			break
 	await _press()
 	await _frames(60)
 	var from := hb.global_position
 	var up := mo.is_mounted(sl)
 	v.player_ctrl.cam_yaw = hb.heading            # (the view looks along -Z of its yaw) back from the rail she was tied to
 	await _ride(3.0)
-	_ok("HF4", "and he rides off on her", up and hb.global_position.distance_to(from) > 2.0, "%.1f m" % hb.global_position.distance_to(from))
+	_ok("HF4", "and he rides off on her", up and hb.global_position.distance_to(from) > 2.0, "up %s, %.1f m, prompt '%s', toast '%s', cards %s" % [up, hb.global_position.distance_to(from), v.interact_prompt(), mo.last_toast, LJ.card_ids(v)])
 	await _get_off()
 
 	# HF5
@@ -222,7 +226,7 @@ func _run() -> void:
 	await leave()
 	await _yard()
 	await _click_row("fetchpay")
-	_ok("HF5", "he pays what he owes at the card", purse() == 60 - fee and not mo.keep_of(sl).has("fee"), "purse %d" % purse())
+	_ok("HF5", "he pays what he owes at the card", fee > 0 and purse() == 60 - fee and not mo.keep_of(sl).has("fee"), "purse %d" % purse())
 
 	# HF6
 	await _click_row("fetch:bramble")
@@ -270,3 +274,4 @@ func leave() -> void:
 	if not LJ.card_ids(v).is_empty():
 		LJ.press_card(v, "leave")
 	await _frames(4)
+
