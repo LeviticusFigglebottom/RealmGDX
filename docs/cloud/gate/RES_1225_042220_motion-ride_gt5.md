@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_horse_ride, test_whistle_town
+
+## Notes
+- test_ride_pose: not run: green on badc8601, nothing that reaches it changed. 
