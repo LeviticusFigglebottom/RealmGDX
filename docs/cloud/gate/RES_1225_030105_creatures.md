@@ -8,6 +8,10 @@ Taken by GT6 whole, 25 December 03:08 UTC.
 - **BP2 `bone_pit`, new:** 2 corners of its walls stand outside the ground its row in `bodies/cr.json` keeps free; 0 at the six other bodies. The suite was wholly green on e49b5754. `bone_pit.gd` is unchanged since, but its row in `data/surfacing/bodies/cr.json` is not: `relief` 31 to 47 and `height` 7 to 13, with `half` still [8, 9]. By reading, the new relief lets the walls reach past the old plot; a little more `half`, or the wall drawn in, would do.
 - **BP10, the known one, and better:** 706 and 562 points in the right colour, 0 wrong on the left and 28 on the right (79 in the run before).
 
+**test_beast_lairs, 17 of 21 (four red; wholly green on 99aa609e and 865b5600):**
+- **BL4 at all three dens: the test's own slip, tried.** `gone` looks at `was[mini(i, ...)]` with the loop's counter, but `fighters` holds indices (test_beast_lairs.gd:133). Since the new plans (d32ce3043) birds stand among the first entries, and birds are left out of the flight on purpose (`BeastLife.run_off`: "a bird does not care"). With `was[mini(int(fighters[i]), ...)]` BL4 is green at the den, the lair and the pit (row "traced_right_index"): driven off, the beasts run and are gone.
+- **BL7 `monster_lair`: open.** A week later 6 live there, the row wants exactly 7; the wolves' den and the bone pit have 7. No young in the snow, 4 in summer, as wanted. By reading: the new plan of that lair holds one grown beast fewer than the week asks for, so either the plan wants a seventh place or the row its own number for each kind.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_beast_places | 3f5a0048 | **FAIL** rc=1 | 74 | 2.9 | 0 |
