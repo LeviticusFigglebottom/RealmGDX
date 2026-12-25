@@ -188,9 +188,12 @@ func _held(a: RigActor, hb: HorseBody) -> Array:
 			low = minf(low, (f.global_position + turn * Vector3(0.0, -ankle, z)).y)
 	if low < 0.04:
 		return ["floor", low]
-	for sd: String in ["l", "r"]:
-		if _on_tread(a, hb, sd).length() * S < 0.1:
-			return ["iron", low]
+	var rider: Variant = hb.rider
+	hb.rider = a                        # (the ball of the foot is asked of her rider, and getting off he is none any more)
+	var iron := minf(_on_tread(a, hb, "l").length(), _on_tread(a, hb, "r").length()) * S
+	hb.rider = rider
+	if iron < 0.1:
+		return ["iron", low]
 	var to := _hips(a) - hb.seat_world()
 	if Vector2(to.x, to.z).length() < 0.2 and to.y < 0.3:
 		return ["seat", low]
