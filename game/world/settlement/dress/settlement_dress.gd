@@ -1520,6 +1520,7 @@ static func _board_names(node: Node3D, xf: Transform3D, name: String, sd: int) -
 static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVector3Array, visuals: bool, mat: Material, glow_mat: Material,
 		craft: Craft, batch: Kit.Batch, chimneys: PackedVector3Array, ups: Variant = null) -> PackedVector3Array:
 	var d: Dictionary = st["dress"]
+	var hung := Kit.Batch.new()              # cloud WE: the washing, a mesh of its own: it is taken in from the rain (HamletSky)
 	for p: Dictionary in d["props"]:
 		var pf := _prefab(sites, craft, String(p["type"]), Craft.kit_seed(int(p["kit"]), int(p["seed"])) if p.has("kit") else int(p["seed"]), visuals)
 		if pf.is_empty():
@@ -1531,6 +1532,12 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 		if not visuals or not pf.has("arrays"):
 			continue
 		for sa: Array in pf["arrays"]:
+			if String(p["type"]) == HamletSky.LINE and not bool(sa[1]):
+				var line := HamletSky.split_washing(sa[0] as Array)
+				batch.add_arrays(line[0] as Array, xf)
+				if not (line[1] as Array).is_empty():
+					hung.add_arrays(line[1] as Array, xf)
+				continue
 			batch.add_arrays(sa[0] as Array, xf, bool(sa[1]))
 		if String(p.get("label", "")) != "":
 			_board_names(node, xf, String(p["label"]), int(p["seed"]))
@@ -1581,6 +1588,14 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 		mi.visibility_range_end = RANGE_M
 		mi.visibility_range_end_margin = 10.0
 		node.add_child(mi)
+	if not hung.is_empty():
+		var wmi := MeshInstance3D.new()
+		wmi.name = HamletSky.WASHING
+		RegionPager.pend_mesh(wmi, RegionPager.batch_surfaces(hung, mat, glow_mat), ups)
+		wmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wmi.visibility_range_end = RANGE_M
+		wmi.visibility_range_end_margin = 10.0
+		node.add_child(wmi)
 	var smoking := PackedVector3Array()
 	for q2 in chimneys.size():
 		if VoxelOverworld._h2(int(chimneys[q2].x * 4.0), int(chimneys[q2].z * 4.0), int(st["seed"]) + 5) < float(d.get("smoke_p", 0.75)):
