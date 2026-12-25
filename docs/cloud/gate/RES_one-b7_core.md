@@ -1,12 +1,44 @@
 # RES one-b7_core
-- **in work, 315 to go**, GT7, 2026-12-25 04:09 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 296 to go**, GT7, 2026-12-25 04:51 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **15 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
 
 ## Red
-none
+- `test_camp_mod_e2e` rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
+    - CHECK FAIL K4: flint for a hide, hides for a third blade, three blades for a string of shells [{ "ok": false, "at": "choice barter:7", "ids": ["barter:0 (shut)", "barter:1", "barter:2", "barter:3 (shut)", "barter:4 (shut)", "barter:7 (shut)"] }, "[@interact] Barter with Ama Two-Rivers", (-25.77886, 2.508866, 30.94127)]
+    - CHECK FAIL K4: the pack's good is in the player's hands
+    - TEST camp_mod_e2e FAIL (28 checks, 2 failed)
+- `test_camp_days_e2e` rc 1, 665 s, 0 SCRIPT ERROR, peak 3944 MB, 2 beside at start
+    - CHECK FAIL planted: the same said by another on that day is found
+    - TEST camp_days_e2e FAIL (88 checks, 1 failed)
+- `test_camp_pay_e2e` rc 1, 384 s, 0 SCRIPT ERROR, peak 3903 MB, 2 beside at start
+    - CHECK FAIL P6: and every one shuts
+    - CHECK FAIL P6: a page opens with F1
+    - CHECK FAIL P6: and every one shuts
+    - CHECK FAIL P6: of 679 lines that may be called across the camp none names coin, drawn or not { "A copper says that crow goes first.": "copper" }
+    - CHECK FAIL planted: one coin word put back among them is found
+    - TEST camp_pay_e2e FAIL (57 checks, 5 failed)
+- `test_db_barrow_e2e` rc 1, 304 s, 0 SCRIPT ERROR, peak 4488 MB, 2 beside at start
+    - [FAIL] BE1 at the barrow's mouth the HUD says what the key does -- [@interact] Go down into Hollowbone Barrow, by keys+step(stuck 73m short), keys
+    - SUMMARY: 10/11 PASS, 1 FAIL
+- `test_dg_alive_fire_e2e` rc 1, 760 s, 0 SCRIPT ERROR, peak 5283 MB, 2 beside at start
+    - [FAIL] COST :: looking after the pieces costs the main thread under 2 ms a step, the step in which one goes under 4, and letting the cold house go, once, under 8 (holds false, with the fault false) -- 4183 us, 3416 us, 2750 us
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| lint_player_singleton | b94740585 | pass | 2 | 0.0 | 0 |
+| test_barrow_by_world | b94740585 | pass | 72 | 3.4 | 0 |
+| test_any_sword | b94740585 | pass | 345 | 4.6 | yes |
+| test_card_first_focus | b94740585 | pass | 48 | 3.0 | 0 |
+| test_config_live_combat_valley | b94740585 | pass | 50 | 2.8 | 0 |
+| test_config_live_fire | b94740585 | pass | 50 | 3.0 | 0 |
+| test_days_pass | b94740585 | pass | 44 | 3.0 | 0 |
+| test_db_archer | b94740585 | pass | 103 | 3.4 | 0 |
+| test_db_by_the_door | b94740585 | pass | 183 | 4.0 | 0 |
+| test_db_history | b94740585 | pass | 62 | 2.9 | 0 |
+| test_db_pool_exit | b94740585 | pass | 48 | 3.0 | 0 |
+| test_db_barrow_traps_e2e | b94740585 | pass | 326 | 4.7 | yes |
+| test_delve_settings | b94740585 | pass | 40 | 2.9 | 0 |
+| test_dg_alive_raid_e2e | b94740585 | pass | 370 | 5.4 | yes |
+| test_db_posts | b94740585 | pass | 766 | 3.8 | 0 |

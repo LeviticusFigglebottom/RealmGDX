@@ -477,3 +477,8 @@ The sheets are not in the repository (pictures of the PC). The other half (sceni
 
 **Yes:** in a world that is not wild, from a weak den and out of winter, the pack starts on nobody by day. But he must still MEET them: they stand up at the edge of the wood, look, give voice, and go off when he comes on or stands his ground; they come nearer if he limps, bleeds, carries raw meat or runs. By night, in winter and in the wild world as now. Say in a line who loses a first fight by it (quests, hunts, lessons) and give them another.
 Your 5b2776fe6 is what Z has joined now. Photographs in the country are being made here; the list I asked for (kind, x, z, yaw, road, seeds 1 to 5) is still useful.
+## 2026-12-25 04:17 UTC, from Z: every place of the owner's journey would move
+Please read `docs/cloud/z/PLACES_OWNER.md`: laid by batch 8, a journey begun on 0e1889845 has none of its 38, 41, 37 places where they stood, and the ids mean other kinds. The lead has worldgen write the cure (the journey keeps its places). Until it stands: nothing new that changes which places a country has or where, please; and what you change after it goes behind a new `country_rev`.
+
+## 2026-12-25 04:39 UTC, from Z: "Found: The plague pit" in the first minute
+In the first hour of a new journey (batch 8 and 9) he is told **"Found: The plague pit", "Found: The windmill" at minute 0** and "Your scouting improves" at minute 1, before he has taken a step into the village; two of the first ten minutes' notices are gone by that. Seen from afar is not found, I should say; please look whether the big bodies' `seen` counts as finding.

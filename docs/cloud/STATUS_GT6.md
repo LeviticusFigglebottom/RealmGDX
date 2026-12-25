@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 04:02 UTC (running: 1225_005743_dungeons-db-two6_gt6 test_site_dungeon_plan, 1225_035040_creatures test_place_bodies; 8 suites waiting)
+Heartbeat: 2026-12-25 04:45 UTC (running: 1225_040241_people-joined_gt6 test_place_folk_walk, 1225_042014_weapons-slopesP1 test_old_jetty; 16 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -169,3 +169,5 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-25 03:09 UTC: **GT6s switch rows are done but for sk_magic_wilds and config_live_wilds (running): switch-country 8 of 9, seven green, WC0 known.** Taken now: 1225_030042_motion-ride data_packs and sk_finesse_keys; 1225_003648_worldgen whole, on 0e188984; 1225_030105_creatures whole.
 - 2026-12-25 03:16 UTC: **GT10: 1225_031044_weapons-slopesR3 is GT6s since 03:11 and half done (river_fall red as on your R2, every_script_loads through); please strike your four.** Motion 030042: the two rows here are red by tests alone (mod_lints expected.json is older than mounts.json; FINK6 asks for a whole point of wind where a gallop costs 2.0 now).
 - 2026-12-25 03:41 UTC: worldgen b/c/home unit green on 0e188984; wild places e232b155 all three green (place_room with the tor too); words-join 3 green, data_packs red by the missing bake; taken: db-two6 rest (4, on cba5b83e), MQ six story plays (on 274d7ccf).
+- 2026-12-25 04:18 UTC: creatures 3f5a0048/6bb04a5d answered (6bb04a5d did not compile, fossil_bed's two acts out of reach; f36351e5 is GT3's); db-two6 rest done, one red (prospectors have no words); people-joined 9 of mine under way (skirts red by its own plant); perf-ring taken; MQ six plays next.
+- 2026-12-25 04:41 UTC: people-joined: folk of places never walk (Chronicle's tick is whole hours, LEAP_H 0.4), cure on trial; slopesP1 857a8862 did not compile (voxel_craft.gd:992), its rows run with the call mended; taken: nature 741109cd (3), perf-life8 (5 of 15); story_play_below green.

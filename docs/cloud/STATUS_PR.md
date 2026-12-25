@@ -5,7 +5,7 @@
 **2026-12-24 17:10 UTC: new session started (after the usage limit).** Going on with `claude/cloud-pr-six` b4aa142c7: newest next6 in, the lane's gate, one sha READY; then the second blind playing, DG's word about old_empire.
 
 ## 25 December, 03:53 UTC: `claude/cloud-pr-square` READY
-**`000b0f678`** = Z's batch 3 35f79ece3 + the square. No change in `chronicle/`: batch 3's libraries stand.
+**`62e6683b0`** (the same on batch 8 1c814e3ba, two small clashes solved; loads, square, all four walks, night green on it) and `000b0f678` = Z's batch 3 35f79ece3 + the square. No change in `chronicle/`: batch 3's libraries stand.
 - **"One town three times" is answered.** Each world has its own things in the square, words from its own history, one custom (`docs/cloud/pr/SQUARE.md`). The world's facts choose them, never a preset's name; words, places and models are the theme's data, and mods may add to them. No house, stall or lamp moved.
 - **Two fresh readers, 12 of 12** (`BLIND_3.md`): "Hide the arrival card and I could still name every world from its square." Also: "six front doors, two and a half lives". My question on that stands in INBOX_LEAD.
 - **The six side by side:** `docs/cloud/pr/square/six_arrival_SOFTWARE_not_gpu.jpg`. Software-rendered, NOT GPU-verified.
@@ -13,7 +13,7 @@
 - **Red, not mine:** `data_tools_ci` 108 of 109. `op_lint`: `settlement_dress.gd:1457`, `_bytes`, 15 open operators, came with 85cb80fd4 in batch 3.
 - **Not run:** the core list, a window or GPU, the country switched on, a fair day with my things and CT's in the square together.
 - `claude/cloud-pr-night` 368df2b12 (HN04) is in batch 3.
-**The lane's list is done.** Waiting for the lead's word on the question; I open nothing before it.
+**Next, by the lead's yes:** a three-day story in The Old Empire, then Frontier Colonies, branch `claude/cloud-pr-lives`.
 
 ## 24 December, 22:30 UTC: `claude/cloud-pr-true` READY for batch 3
 **`da3fda57ce4d5f7d77900c63328df86e90602ddb`** = `pc-country-ground` da4f449c8 + `cloud-pr-six` + the lead's order of 14:25 ET + the carts to a hungry town (15:15 ET). **It holds `cloud-pr-six`: one sha for all of this lane. The DLLs are to be built from the batch it goes into, not before.**

@@ -4,6 +4,16 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-25 03:14 UTC: new session started** (the lead's newest order). f34e10a4e is already in Z's batch 7 2e92facd4, so I work on that sha: branch `claude/cloud-n-keepers`. First the stalls lit and laden without a keeper, then MQ's three hamlets by the hour.
 
+## Now, eighth session (25 December, kept true): `claude/cloud-n-keepers`, on batch 7 2e92facd4
+Batch 7 holds the city f34e10a4e already, so the join asked for is 2e92facd4 itself. **Not READY yet: the live neighbours still run.** No `chronicle/` change; new class names, so run `--import`.
+- **The empty square with lit stalls (the lead's ride):** four causes. (1) A stall was one piece of scenery: goods and lantern stood there at all hours. (2) Its keeper left at 17:00, in a hamlet he was there for one hour at noon. (3) He stood somewhere round *a* stall, not at his own. (4) At most 28 people are drawn, the nearest first, so a keeper could be left out. **Now** wares and lantern belong to the keeper: he stands behind his own counter 8 to 17, drawn before others; when he goes a cloth lies over the board, the lantern is out, and E says who keeps it and when. Open fires on a square have a few people by them until ten.
+- **`test_n_stalls`:** every hour, every place, near country seeds 1 to 3 and the wide one of seed 1, and minute by minute from four to eight: no stall laid out without its keeper drawn behind it. Planted (all laid out always): found in 46 of 72 hours.
+- **A fault met on the way:** a stall's prompt and card named another person than the one behind it (the points were planned without the Chronicle's people). Cured, beds too.
+- **The villages by the hour** (the lead's order of 20:10 ET): well, fields by the season, noon at home, the tavern, a feast, a burial. `test_n_village_day` green on seeds 1, 2, 4, 5; `test_n_villages_e2e` by keys, each row green, two planted faults found.
+- **Quest marks by the hour:** they follow the giver's true day; the goal line says when he sleeps.
+- **Red on the untouched base too, not N's:** `test_settlement_placement` (one thing by a wall), `test_hamlets_whole` (seed 6: a shepherd's fold before a door).
+- **The PC must look at:** a stall covered and a stall kept, by day and at dusk; people hoeing and mowing (their tools were never drawn here); the keeper's place behind the counter. I have one picture of the four stall forms, llvmpipe / NOT GPU-verified.
+
 **2026-12-24 22:30 UTC: new session started (the lead's 17:30 ET order).** The list of the last session is finished: `cloud-n-join7` is in Z's batch 2, `cloud-n-relief` in batch 3. Now: the city's life, FC's points (d) and (e), on `claude/cloud-fc-plan`; one page first, `docs/cloud/n/CITY_LIFE.md`.
 
 **2026-12-24 17:08 UTC: new session started after the usage limit.** The branches stand where the table below says: `cloud-n-next6` 4703c0f23, `cloud-n-with-w` 0bf4c8c57. Next: both onto the newest `cloud-z-next6`, the suites that were cut off run again, the month's reds with W.

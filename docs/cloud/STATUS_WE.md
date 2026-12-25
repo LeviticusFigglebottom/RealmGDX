@@ -4,6 +4,8 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **25 Dec 00:15 UTC, new session, started.** Order of 24 Dec 19:12 ET. Working on Z's `cloud-z-batch3` 35f79ece3 (it holds pt3 ec5216f17, WE's ice, PR's hungry night, U's next6). First IL3 (`claude/cloud-we-ice`), beside it the night of the open country (`claude/cloud-we-night`), then the meeting on the road.
 
+**25 Dec 04:15 UTC, new session, started.** The lead's order of 04:06 UTC (shelter, the road in the weather, the hamlets' answer, ten rides). Base: `cloud-z-batch8` 1c814e3ba, WE's night is in it. Branch: `claude/cloud-we-shelter`.
+
 ## HANDOFF 25 Dec (the lead's order of 24 Dec 19:12 ET and the one of 20:15 ET are done; read this one)
 **READY for Z: `claude/cloud-we-night` `d4e0266aaf559217c84c73b3d962d0d4ccd09610`**, on batch 3 35f79ece3. It holds `claude/cloud-we-ice` whole. Game files, data and tests only: no DLL, no bake. Page: `docs/cloud/we/night.md`.
 

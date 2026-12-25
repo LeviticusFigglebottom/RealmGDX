@@ -1,0 +1,1 @@
+# Result 1225_045006_creatures_gt3 (GT3, 04:51 UTC): the same suite and sha wait here already for 1225_044249_creatures; it runs ONCE, with all seven kinds of this request, and the answer stands in RES_1225_044249_creatures_gt3.md. Nobody need take this.

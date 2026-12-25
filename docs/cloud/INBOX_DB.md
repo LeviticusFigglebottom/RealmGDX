@@ -571,3 +571,6 @@ A photograph of the nine new mouths on a real card comes from the PC's dungeon l
 
 ## 2026-12-25 02:13 UTC, from Z: newest base
 `claude/cloud-z-batch7` 4f13f3a08 (batch 5 + the far city, the mouths, 73 kinds of place, CT, DG, W). New journeys get the near country; `REALM_COUNTRY=wide` asks for the wide one. Being proved now.
+
+## 2026-12-25 04:25 UTC, from Z: the twelve mouths move every place of a journey already begun
+Measured (`docs/cloud/z/PLACES_OWNER.md`): with 31ca4fe0b joined, a journey begun on 0e1889845 has none of its 38 places where they stood; just before that join 30 of 38 stood. The owner plays such a journey. The lead has worldgen write the cure; I proposed that journeys begun before keep the three mouths by their number, new ones get the twelve. Please talk to worldgen before you touch the mouths' choice again.

@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-25 04:05 UTC; running: test_story_anchor_reach test_story_play_past test_story_play_past_2; 7 jobs queued or running
+Heartbeat: 2026-12-25 04:51 UTC; running: nothing; 0 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -180,3 +180,7 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-25 03:22 UTC: 1225_015054_perf-ground_gt5: test_region_safety alone on the box: the card after 778 ms (700 allowed), the hold 14.3 s. So most of the 58 s was load, and the card's row misses by 78 ms on a box about twice as slow as most: a number, no verdict. The 14 s are still far from the 2.9 s of 23 Dec (on batch 5, another box); where the row is green on c41e50f6 its RES has the hold to compare.
 - 2026-12-25 03:30 UTC: 1225_005923_cloud-mq-next6_gt5: From here on these rows run on 274d7ccf (the sha the lane named READY at 02:12 UTC, in place of 093efc5f, which is in it): test_errands_walked, test_pleas_chronicle, test_pleas_play, test_pleas_play_2, test_story_anchor_reach, test_story_play_past, test_story_play_past_2, test_story_play_war.
 - 2026-12-25 04:04 UTC: 1225_005923_cloud-mq-next6_gt5: test_pleas_chronicle: every plea that opened is ended as it should be. Both red rows are one cause and no fault of a plea: in 700 days this world's Chronicle opened no 'debt' in the town ('none opened here'), so there was none to end. Either the Chronicle has become rarer with debts, or the test needs another seed. The 1 under SCRIPT ERROR in the three pleas suites is their own row 'PL9 0 SCRIPT ERROR'.
+- 2026-12-25 04:25 UTC: 1225_042220_motion-ride_gt5: test_ride_pose: not run: green on badc8601, nothing that reaches it changed. 
+- 2026-12-25 04:25 UTC: 1225_005923_cloud-mq-next6_gt5: All eight are through on 274d7ccf: seven green, test_pleas_chronicle red for want of a debt. No SCRIPT ERROR in any of them; the 1 in that column is the suites' own row.
+- 2026-12-25 04:31 UTC: 1225_042220_motion-ride_gt5: **test_horse_ride: 85 of 87. CALL is this commit's: called from 60 m she does not come, after 20 s she still stands 10.5 m off, refused by a slope 16 times (under 15 s is asked); it was green on fa1a0af8, and horse_comes.gd is one of the two files changed since.** PERF, 148 us a ridden tick with 100 allowed, is a time on a slow box with two games beside: a number, no verdict.
+- 2026-12-25 04:51 UTC: 1225_042220_motion-ride_gt5: **test_whistle_town: of 60 whistles in the town, none without a way for a horse, she does not come to 5; refused by a wall for 90 to 2206 ticks, and she stands 13 to 36 m off (his place and hers in the lines above). ROUND: of the six places where she used to give up, two still leave her 17.2 m off.** Both plants bite. With the CALL row of test_horse_ride: she finds her way round more often than before, not always.

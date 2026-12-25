@@ -1,5 +1,14 @@
 # STATUS GT9 (test runner, cloud)
 
-Heartbeat: 2026-12-25 04:08 UTC (running: 1224_181222_cloud-dg-ready_gt9 test_life_law, 1224_181222_cloud-dg-ready_gt9 test_key_as_told, 1225_040241_people-joined_gt9 test_hamlet_people_names; 9 suites waiting)
+Heartbeat: 2026-12-25 04:50 UTC (running: 1225_043721_perf-life8_gt9 test_wild_places_change, 1224_230524_dungeons-db-bodies6_gt9 test_db_posts_e2e, 1224_230524_dungeons-db-bodies6_gt9 test_site_presets; 5 suites waiting)
 
 - 2026-12-24 19:14 UTC: started; building the Linux toolchain, then parts from the top of the queue.
+- 2026-12-25 04:35 UTC, the first nine hours in short. Everything taken is answered in gate/RES_*_gt9.md. **What the lanes should not miss:**
+  - **test_siege_host is red by the switch** (4d04747b, twice; green with REALM_REGION=0): a ruler who rides to the town his host besieges abroad does not arrive there. Likely `ValleyEconomyBinding.follow_place`. RES_1224_233500_switch-war_gt9.
+  - **`region_pager.gd:1622` throws on a freed node** at an arrival by the waystone; b903d0e64 (claude/cloud-y-bodies) cures it and was in no pc-country-on seen here (tip 0e188984). RES_1225_023500_switch-country_gt9.
+  - **"coppers" for "copper" and "coin"** makes the enlist suites, test_war_march and test_envoys red; mended on claude/cloud-gt9-coppers cfb71d7e (tests only).
+  - Traps in tests with the country on: test_enlist_serve waits for ever when a townsman stands before the Flagon's door; test_story_play_wild waits for ever because foes at the standing stones keep the key and its bot does not fight.
+  - test_shot_as_drawn AS1 (lens at its lowest) goes red by chance, 2 of 3 runs, before and after the merge of the country.
+  - Clocks: test_enlist_journey 1700 s, test_wayside_journey 2600 s and test_site_kept 3100 s want more than the usual 1500.
+- For a next GT9: the runner is GT6's (tools/ci/cloud_runner on claude/cloud-gt6-runner). A game with the country takes 4 to 5.5 GB; more than about 13 GB together and the kernel kills one. Three at once is the most.
+

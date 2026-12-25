@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 3 to come, 04:06 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 1 to come, 04:47 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -15,8 +15,10 @@
 | test_db_kinds | PASS | 0 | 465 | 0 | 0 |
 | test_db_loot_rules | PASS | 0 | 34 | 0 | 0 |
 | test_db_site_after | **FAIL** | 1 | 53 | 0 | 0 |
+| test_dungeon_space | **FAIL** | 1 | 2641 | 0 | 0 |
 | test_lord_halls | **FAIL** | 1 | 679 | 0 | 0 |
 | test_room_blueprints | PASS | 0 | 370 | 0 | 0 |
+| test_site_closed | PASS | 0 | 1698 | 0 | 0 |
 | test_site_content | PASS | 0 | 521 | 0 | 0 |
 | test_site_dungeon_plan | PASS | 0 | 1422 | 0 | 0 |
 | test_site_presets | **FAIL** | 1 | 344 | 0 | 0 |
@@ -117,6 +119,13 @@ WARNING: ValleySession.load_valley: no ValleyDeeds
 DB_SITE_AFTER_SUMMARY: passed=35 failed=1 total=36
 ```
 
+**test_dungeon_space** (rc=1, 2641 s)
+```
+  [FAIL] [S:blight] 9 levels, 63 fought rooms, all with room -- least clear: main 52, side 40, fight r 52, boss r 98; largest side 1204, build mean 15098 ms { "FIGHT_ROOM_TIGHT": 7 } ["s300:FIGHT_ROOM_TIGHT:L0R05:62<64", "s300:FIGHT_ROOM_TIGHT:L0R09:52<64", "s307:FIGHT_ROOM_TIGHT:L0R05:58<64", "s307:FIGHT_ROOM_TIGHT:L1R03:62<64", "s307:FIGHT_ROOM_TIGHT:L2R02:62<64", "s314:FIGHT_ROOM_TIGHT:L1R07:58<64"]
+  [FAIL] [S:siege_tunnel] 9 levels, 59 fought rooms, all with room -- least clear: main 49, side 37, fight r 66, boss r 98; largest side 1204, build mean 7909 ms { "WAY_LOW": 9 } ["s300:WAY_LOW:L0E02:47<48@(463, 24, 366)", "s307:WAY_LOW:L2E00:47<48@(227, 24, 602)", "s307:WAY_LOW:L2E03:47<48@(517, 24, 144)", "s314:WAY_LOW:L0E02:47<48@(722, 24, 602)", "s314:WAY_LOW:L2E03:47<48@(446, 24, 366)", "s314:WAY_LOW:L3E00:47<48@(952, 24, 366)"]
+SUMMARY: 30/32 PASS, 2 FAIL
+```
+
 **test_lord_halls** (rc=1, 679 s)
 ```
   [FAIL] LH1 :: 52 halls, 1 with something lower than the lord needs: blight 2
@@ -135,6 +144,16 @@ SUMMARY: 4 passed, 1 failed
 **test_room_blueprints** (rc=0, 370 s)
 ```
 === ROOM BLUEPRINTS: 211 passed, 0 failed (322973 ms) ===
+```
+
+**test_site_closed** (rc=0, 1698 s)
+```
+PASS lines: 3
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] CL1 17 levels of the hand-made places; open: 
+  [PASS] CL2 116 levels of the kinds; open: 
+  [PASS] CL3 planted: of a voxel out of the floor, one out of the roof beside a shaft and one above it 2 are found (2 wanted)
+SUMMARY: 3/3 PASS, 0 FAIL
 ```
 
 **test_site_content** (rc=0, 521 s)
@@ -192,4 +211,6 @@ All five build parts are in: a fourth kind has it too, lair seed 16838 tier 3 le
 **test_db_site_after A1 is still the old gap:** kinds.geode.cleared -> resettled: who `prospectors` has no text (RES_1224_201330). **test_site_presets P2b tower_downward** is the known one, 40 of 48. **test_site_content is green for the first time** (SC1, SC2).
 
 **test_wide_bodies WB4: the ice cavern is mended, one boss is stuck in another place now:** smugglers_cove seed 1 level 1, room L1R00, 1.13 m wide, put at (253, 24, 402), ends at (273, 24, 392); 443 of 444 get free.
+
+**test_dungeon_space:** S:siege_tunnel is old (ways 47 high of 48, red on earlier trees too). **S:blight is new here:** seven fought rooms are too tight, 52 to 62 of 64 (seeds 300, 307, 314); the blight again, as in the build and in the lords' halls. test_site_closed, test_db_kinds, test_site_dungeon_plan are green.
 

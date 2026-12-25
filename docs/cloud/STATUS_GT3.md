@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 03:59 UTC, renewed by a script every quarter of an hour)
+(state of 04:45 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,10 +39,9 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1224_233500_switch-first-a_gt3 | claude/cloud-t-switch d7bfed25c | 16 green, 10 not | - | test_valley_mounts.run2.alone |
-| 1225_005743_dungeons-db-two6_gt3 | claude/cloud-db-small e2397ce04 | 3 green, 1 not | test_db_boss_duels | - |
-| 1225_023946_look_gt3 | claude/look-walls d69b0b8fd | 5 green, 3 not | - | test_region_far |
-| 1225_034815_motion-ride_gt3 | claude/prod-motion-ride 9eb311342 | 0 green, 2 not | test_whistle_town, test_saddle_pass | test_horse_river_country, test_valley_saddle, test_we_horse_keys |
+| 1225_043721_perf-life8_gt3 | claude/prod-perf-life8 c93964e13 | 0 green, 0 not | test_place_bodies_stand, test_dg_works_e2e | test_life_births_deaths |
+| 1225_044127_motion-ride_gt3 | claude/prod-motion-ride 35658503d | 0 green, 0 not | - | test_dismount_hillside, test_n_horse_e2e, test_ride_beats_running, test_saddle_fight, test_valley_mounts, test_valley_saddle, test_we_horse_keys, test_we_horse_unit |
+| 1225_044249_creatures_gt3 | claude/prod-creatures-bodies e594adaf0 | 0 green, 0 not | - | test_beast_lairs, test_beast_places, test_place_bodies_lane_cr, test_place_bodies_stand, test_place_bodies_walk_lane_cr |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -613,3 +612,14 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 03:49 UTC: GT3 takes of 1225_034815_motion-ride (9eb31134): test_whistle_town test_horse_ride test_ride_pose test_we_horse_keys test_horse_river_country test_saddle_pass test_valley_saddle. Results in RES_1225_034815_motion-ride_gt3.md.
 - 2026-12-25 04:05 UTC: heartbeat (running: 1225_034815_motion-ride_gt3 test_whistle_town, 1225_034815_motion-ride_gt3 test_we_horse_keys, 1225_034815_motion-ride_gt3 test_valley_saddle; 3 waiting)
 - 2026-12-25 04:08 UTC: GT3 takes of 1225_040651_motion-ride (fa1a0af8): test_horse_ride test_ride_pose test_whistle_town test_we_horse_keys. Results in RES_1225_040651_motion-ride_gt3.md.
+- 2026-12-25 04:13 UTC: GT3 takes of 1225_041217_creatures (f36351e5): test_beast_places test_place_bodies:lane=cr test_beast_lairs test_place_bodies_walk:lane=cr test_place_bodies_stand. Results in RES_1225_041217_creatures_gt3.md.
+- 2026-12-25 04:21 UTC: GT3 takes of 1225_042014_weapons-slopesP1 (857a8862): test_post_rail test_river_fall test_old_jetty test_settlement_dress test_yard_animals test_every_script_loads. Results in RES_1225_042014_weapons-slopesP1_gt3.md.
+- 2026-12-25 04:23 UTC: heartbeat (running: 1225_041217_creatures_gt3 test_place_bodies_stand, 1225_042014_weapons-slopesP1_gt3 test_post_rail, 1225_042014_weapons-slopesP1_gt3 test_river_fall; 5 waiting)
+- 2026-12-25 04:24 UTC: 857a8862b (weapons-slopesP1) does not compile: voxel_craft.gd:992, set_voxel wants x, y, z, value. GT3 runs the six suites with that line mended in its copy.
+- 2026-12-25 04:39 UTC: GT3 takes of 1225_043721_perf-life8 (c93964e1): test_place_bodies_stand test_dg_works_e2e test_life_births_deaths. Results in RES_1225_043721_perf-life8_gt3.md.
+- 2026-12-25 04:41 UTC: heartbeat (running: 1225_041217_creatures_gt3 probe_fossil_in_the_snows.run2, 1225_043721_perf-life8_gt3 test_place_bodies_stand; 2 waiting)
+- 2026-12-25 04:44 UTC: GT3 takes of 1225_044127_motion-ride (35658503): test_saddle_fight test_valley_saddle test_valley_mounts. Results in RES_1225_044127_motion-ride_gt3.md.
+- 2026-12-25 04:44 UTC: GT3 takes of 1225_044127_motion-ride (35658503): test_saddle_fight test_valley_saddle test_valley_mounts test_dismount_hillside test_ride_beats_running test_we_horse_unit test_we_horse_keys test_n_horse_e2e. Results in RES_1225_044127_motion-ride_gt3.md.
+- 2026-12-25 04:44 UTC: GT3 takes of 1225_044249_creatures (e594adaf): test_beast_places test_place_bodies:lane=cr test_beast_lairs test_place_bodies_walk:lane=cr test_place_bodies_stand. Results in RES_1225_044249_creatures_gt3.md.
+- 2026-12-25 04:47 UTC: GT3 takes of 1225_044526_weapons-slopesP2 (9992f37c): test_every_script_loads test_post_rail test_river_fall test_old_jetty test_settlement_dress test_yard_animals. Results in RES_1225_044526_weapons-slopesP2_gt3.md.
+- 2026-12-25 04:51 UTC: 1225_045006_creatures (seven kinds) runs once together with 1225_044249; answer in RES_1225_044249_creatures_gt3.md.

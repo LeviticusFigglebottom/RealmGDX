@@ -1,0 +1,50 @@
+extends SceneTree
+## Z: every place of a journey's near country, as this tree lays it. -- out=FILE [rows_in=FILE] seeds=1,2,3
+func _initialize() -> void:
+	_run.call_deferred()
+func _run() -> void:
+	OS.set_environment("REALM_REGION", "1")
+	var a := {}
+	for s: String in OS.get_cmdline_user_args():
+		a[s.get_slice("=", 0)] = s.get_slice("=", 1)
+	PoiBody.warm()
+	ScenicStand.Forms.warm()
+	var rin: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a["rows_in"])) if a.has("rows_in") else {}
+	var out := {}
+	for ss: String in String(a["seeds"]).split(","):
+		var sd := int(ss)
+		var row: Dictionary
+		if rin.has(ss):
+			row = str_to_var(String(rin[ss]["var"]))
+		else:
+			var v := ValleySession.new()
+			v.boot({"preset": "old_empire", "seed": sd, "jump_in_year": 0, "player_slots": [0], "country_rev": 0})
+			row = {"rows": v.chronicle.call(&"get_settlements"), "home": int(v.active_settlement_id), "land": v.home_land, "world_seed": v.world_seed, "home_land_seed": v.home_land_seed}
+		var bel := ValleyLandscapeBuilder.new()
+		bel.prepare(int(row["home_land_seed"]))
+		var plan := RegionDesign.make_plan(int(row["world_seed"]), row["rows"], int(row["home"]), {}, String(row["land"]))
+		var d := RegionDesign.new()
+		d.setup(bel, int(row["world_seed"]), plan, true)
+		var t := WildCountry.RegionTerrain.new(d, RegionPlaces.hamlet_places(d.plan["hamlets"] as Array, []))
+		var wp := WildPlaces.new(WildPlaces.whole(WildPlaces.load_json(ValleyPlaces.ACTS_REL)))
+		var list: Array = []
+		for r: Dictionary in ValleyPlaces._country_places(wp, t, int(row["world_seed"]), []):
+			var p: Vector3 = r["pos"]
+			list.append([String(r["id"]), String(r["poi"]), snappedf(p.x, 0.01), snappedf(p.z, 0.01), snappedf(float(r.get("yaw", 0.0)), 0.001)])
+		var ham: Array = []
+		for h: Dictionary in d.plan["hamlets"]:
+			var hp := RegionPlaces.hamlet_pos(h)
+			ham.append([String(h.get("id", "")), snappedf(hp.x, 0.01), snappedf(hp.y, 0.01)])
+		var sites: Array = []
+		for st: Dictionary in d.sites:
+			sites.append([String(st["id"]), snappedf((st["pos"] as Vector2).x, 0.01), snappedf((st["pos"] as Vector2).y, 0.01)])
+		var ground: Array = []
+		for gx in range(-900, 901, 60):
+			for gz in range(-900, 901, 60):
+				ground.append(snappedf(t.height(gx, gz), 0.01))
+		out[ss] = {"var": var_to_str(row), "places": list, "hamlets": ham, "sites": sites, "ground": ground}
+		print("seed ", ss, ": ", list.size(), " places, ", ham.size(), " hamlets, ", sites.size(), " sites")
+	var f := FileAccess.open(a["out"], FileAccess.WRITE)
+	f.store_string(JSON.stringify(out))
+	f.close()
+	quit()

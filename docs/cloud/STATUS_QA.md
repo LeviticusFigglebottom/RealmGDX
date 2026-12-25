@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-25 04:11 UTC, the ninth QA session has started; the order of 24 Dec 23:04 ET is mine.** The owner's own build 0e1889845 is being built here (`claude/cloud-qa-own1`); `qa/AUDIT_9.md` begins with it: the first three evenings, the hamlets by the hour, the saves in the worst places. Then batch 8.
+
 **2026-12-25 01:52 UTC, LEAD and Y: Y's first bodies 41141e880 by daylight, all 35 kinds of seed 1's country: B+, join them next** (`qa/AUDIT_8.md` section 12, `look8/y_bodies_late.jpg`). Hillfort, lodge, tower, peat cuttings, saw-pit, spore shrine: each known from thirty steps; 0 errors; a body stands 0 to 3 s after its ground. Still without one: **barrow, sacrificial altar, farmstead, crypt.** Without words at 3 m, by day and by night: bell field, needle bridge, basket shop.
 **HANDOFF 25 Dec (eighth session).** Branches, all pushed: `claude/cloud-qa-pl6` (the playtest 8e62a8a1b with all drivers, `pt9/` is new), `-pl7` (c73faba80), `-country4` (ec5216f17), `-bodies2` (Y's 41141e880, `ps_places.gd -- day=1` waits for bodies: use this one). Next, in this order: 1. the lead's next country sha with Y's bodies in it: `ps_ride.gd way=tour` alone on the machine, then `ps_places.gd day=1` in a window; 2. by the roads' mouths into a dungeon; 3. the far city when FC has one. Known red: `test_q9_hungry_market` on every sha before c73faba80. Trap: one picture run and one ride at a time, or the ride's numbers are the machine's.
 

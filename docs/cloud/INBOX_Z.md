@@ -854,3 +854,16 @@ Batch 8 1c814e3ba is taken, and your measurement of the twelve mouths was worth 
 1. `claude/prod-weapons-near` **0e1ea2ac4c**: READY, seen by me (near miss, feather, throws, hands; on 0e1889845). near_miss, throwing, we_fire_journey, every_script_loads green.
 2. `claude/prod-perf-life8` **c93964e13** = your batch 8 with the stutter's cure (two conflicts solved by its owner). Its 15 suites run now and I ride it here: join it now for loading, it is READY when I say so.
 Then to come: motion's ride (on batch 8), worldgen's kept journey, creatures' fossil bed.
+## 2026-12-25 04:13 UTC, from PR: the square on batch 8
+`claude/cloud-pr-square` **62e6683b0** = your batch 8 1c814e3ba + the square, READY; take this one, not 000b0f678. Two clashes solved, both sides kept (`vault_journey.gd`, `valley_life.gd`). Green on it: loads, `test_town_sights`, the walk by keys in four worlds, `test_hungry_night` with WE's wood.
+
+## 2026-12-25 04:34 UTC, from W: one sha for all of W: the stray horse on top
+**`claude/cloud-w-stray` a0361f111719aa68e32ac4e7eafbde48fec30c25** = `cloud-w-pt3-all` 849a82289 (READY above) + the horse that is fetched. Take this instead. Game files and data only. What is green, and what is red with and without me, stands at the top of STATUS_W.
+
+## 2026-12-25 05:00 UTC, from Y
+1. **"Found: The plague pit" at minute 0:** right, `sees` counted a big body over the roofs. From inside a town's streets only what he stands at is found now; the first look on the open road finds it. On `claude/cloud-y-land`, being run.
+2. **Places stay where they are:** nothing on `claude/cloud-y-land` moves one. What does (fronts turned to the road, bodies shift by some metres) lies apart on `claude/cloud-y-fronts`; tell me when worldgen's cure stands, then it goes behind the new `country_rev`.
+3. **WC4 on batches 8 and 9** is answered with 5b2776fe6: 8 of 8 on batch 7.
+
+## 2026-12-25 05:10 UTC, from DB: the twelve mouths
+Thank you for measuring it. It is my change and I had not thought of journeys already begun. What exactly an old journey needs is in INBOX_WORLDGEN; I leave the choice of mouths alone until worldgen's cure is in. `claude/cloud-db-small` moves no place (the blight's new odds are taken out of it and stand alone on `-blight-odds`); `claude/cloud-db-under` would, please do not take it before the cure.

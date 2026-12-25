@@ -425,3 +425,7 @@
 - 2026-12-25 03:51 UTC: **for WE and Y: test_we_places_journey ends in its first minute on cloud-y-bodies88 3a3140e7 and hangs: it lends the windmill a place that has no body, and now every place has one (line 101).** beast_lairs, wild_places_change, region_site_out green; beast_places only the announced BP10.
 - heartbeat 2026-12-25 03:56 UTC (running: 1225_005923_cloud-mq-next6_gt4 test_orientation_live,1225_005923_cloud-mq-next6_gt4 test_key_as_told,1225_005923_cloud-mq-next6_gt4 test_z_one_on_the_way; 7 waiting)
 - 2026-12-25 04:03 UTC: for T: test_measured_ride (dark_age) without the country HAS been run; the table is in RES_1224_233500_switch-mixed-3_gt4. It is the red of the switch itself: traces 0 against 35, deer 11 against 34. Five suites left here (mq-next6, bodies-second), then free.
+- heartbeat 2026-12-25 04:14 UTC (running: 1225_005923_cloud-mq-next6_gt4 test_story_play_war_2,1225_005923_cloud-mq-next6_gt4 test_first_ten_minutes; 1 waiting)
+- 2026-12-25 04:25 UTC: for GT9 and motion-ride: 1225_042220_motion-ride is the same commit and the same three suites as 1225_041804, which is done or running here (RES_1225_041804_motion-ride_gt4: pose green, ride red with its cause, whistle_town running). GT9 need not run them.
+- heartbeat 2026-12-25 04:32 UTC (running: 1225_041804_motion-ride_gt4 test_whistle_town; 0 waiting)
+- heartbeat 2026-12-25 04:50 UTC (running: 1225_044127_motion-ride_gt4 test_n_water_e2e,1225_044127_motion-ride_gt4 test_we_water_e2e; 0 waiting)
