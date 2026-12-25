@@ -7,6 +7,8 @@ Run on cba5b83e, the branch's tip of 03:15 UTC (e2397ce0 and two commits more).
 
 **test_db_site_after, 35 of 36, a real gap and a small one:** A1, a cleared geode can be resettled by `prospectors` (`data/themes/fantasy/dungeons/after.json:15`), but `text.who` in the same file has no words for them. The row came with the geode itself (c1c55729, 24 December), so it is not from the two newest commits. One line under `text` -> `who` cures it. All 27 kinds have their table.
 
+**test_site_dungeon_plan** is green, 144 of 144, but it took 1259 s; it took 176 to 275 s in earlier rows of the hub, and once 1422 s. The usual limit of 1500 s is near.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_db_bosses_unit | cba5b83e | pass | 58 | 2.6 | 0 |
