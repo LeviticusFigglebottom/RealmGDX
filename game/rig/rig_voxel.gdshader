@@ -123,7 +123,7 @@ void fragment() {
 	if (wet > 0.0 && glow < 0.5 && mirror <= 0.0) {
 		float skin = abs(kind - KIND_SKIN) < 0.5 ? 1.0 : 0.0;
 		float dull = dot(ALBEDO, vec3(0.3, 0.6, 0.1));
-		ALBEDO = max(mix(vec3(dull), ALBEDO, 1.0 + 0.35 * wet * (1.0 - skin)), vec3(0.0)) * mix(1.0, mix(0.4, 0.85, skin), wet);
+		ALBEDO = max(mix(vec3(dull), ALBEDO, 1.0 + 0.35 * wet * (1.0 - skin)), vec3(0.0)) * mix(1.0, mix(0.27, 0.82, skin), wet);
 		EMISSION *= 1.0 - 0.75 * wet;
 		rough = mix(rough, 0.3, wet);
 		spec = mix(spec, 0.12, wet);      // (more of the sky than this washes the dark cloth grey; the sun's own glint is below)
@@ -131,7 +131,7 @@ void fragment() {
 	METALLIC = mirror;
 	ROUGHNESS = mirror > 0.0 ? metal_polish : rough;
 	SPECULAR = spec;
-	v_spec = spec + (glow < 0.5 && mirror <= 0.0 ? wet * (kind < 0.5 ? 1.3 : (abs(kind - KIND_CLOTH) < 0.5 ? 0.25 : 0.5)) : 0.0);
+	v_spec = spec + (glow < 0.5 && mirror <= 0.0 ? wet * (kind < 0.5 ? 1.3 : (abs(kind - KIND_CLOTH) < 0.5 ? 0.05 : 0.4)) : 0.0);
 	v_rough = rough;
 	AO_LIGHT_AFFECT = 0.0;
 }

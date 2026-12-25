@@ -215,7 +215,9 @@ func _alone(lv: LivingValley, line: String) -> void:
 	while t < 40.0 and not lbl.text.contains("What came meanwhile."):
 		await _seconds(0.25)
 		t += 0.25
-	_ok("DROWN", "and what came meanwhile is read after it", t > 2.0 and t < 40.0 and (goal.visible or not hud.is_goal_visible() and String(hud.goal_text()) == ""), "after %.1f s: %s" % [t, lbl.text])
+	_ok("DROWN", "and what came meanwhile is read after it", t > 2.0 and t < 40.0, "after %.1f s: %s" % [t, lbl.text])
+	# (the goal has its line back, unless there is none or the guided road's card beside it says the same)
+	_ok("DROWN", "and the goal stands there again", goal.visible or String(hud.goal_text()) == "" or bool(hud.get("_goal_on_card")), "shown %s, on the card %s: %s" % [goal.visible, hud.get("_goal_on_card"), hud.goal_text()])
 
 
 func _save_and_continue() -> LivingValley:
