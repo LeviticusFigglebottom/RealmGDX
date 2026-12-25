@@ -1033,9 +1033,10 @@ static func _pool_shore(x: float, z: float) -> bool:
 	return absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 24.0 and z > ValleyLandscapeBuilder.FALLS_POOL_Z + 2.0 and z < -148.0
 
 
-## The low bank round the plunge pool is stone to the turf's edge: a step of grass in it stood there on raw orange earth.
-func _pool_bank(x: float, z: float, mb: int, river: float, s: int) -> int:
-	if land_rev < SPRAY_REV or river > 1.0 + 3.0 * ValleyLandscapeBuilder._vnoise(x * 0.6 + 7.0, z * 0.6 - 3.0, s + 641):
+## The low bank round the plunge pool is stone to the turf's edge: a step of grass in it stood there on raw orange earth. Where it is a step
+## over the water it is stone further in.
+func _pool_bank(x: float, z: float, h: float, mb: int, river: float, s: int) -> int:
+	if land_rev < SPRAY_REV or river > (5.5 if h < water_level + 0.95 else 1.0) + 3.0 * ValleyLandscapeBuilder._vnoise(x * 0.6 + 7.0, z * 0.6 - 3.0, s + 641):
 		return mb
 	var was := mb >> 2
 	return Mat.ROCK * 4 + 2 if was == Mat.MEADOW or was == Mat.LUSH or was == Mat.DRY or was == Mat.FOREST or was == Mat.SOIL or was == Mat.SILT or was == Mat.MUD else mb
@@ -1206,7 +1207,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 				if bank and ((mb >> 2) == Mat.SAND or (mb >> 2) == Mat.GRAVEL):
 					mb = Mat.MUD * 4 + (mb & 3)      # one ground from the path to the turf, not a patchwork
 				if slopes and _pool_shore(x, z) and h > water_level + 0.1 and h < water_level + 1.5:
-					mb = _shelf_material(x, z, h, _pool_bank(x, z, mb, river, s), s)
+					mb = _shelf_material(x, z, h, _pool_bank(x, z, h, mb, river, s), s)
 				if not _retold.is_empty() and _retold.has(mb >> 2):
 					mb = int(_retold[mb >> 2]) * 4 + (mb & 3)
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb

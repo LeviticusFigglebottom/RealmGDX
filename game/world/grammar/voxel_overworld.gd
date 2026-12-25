@@ -3168,6 +3168,9 @@ func _by_watering(p: Vector2, r: float) -> bool:
 
 ## How trodden the bank is at (x, z), 0..1: bare damp earth on the watering place and the path to it, no turf (WaterSurface.mesh `worn`).
 func _trodden(x: float, z: float) -> float:
+	var spit := SitePlan.FALLS_SPIT.distance_to(Vector2(x, z))
+	if spit < 8.0:                       # the turf thins out toward the bare stone before the falls: it ended there in a row of teeth
+		return 1.0 - smoothstep(5.2, 7.6, spit + (ValleyLandscapeBuilder._vnoise(x * 0.9, z * 0.9, 6197) - 0.5) * 1.6)
 	if x < -86.0 or x > -72.0 or z < 0.0 or z > 15.0:
 		return 0.0
 	var out := 0.0

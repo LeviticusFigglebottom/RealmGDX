@@ -44,6 +44,7 @@ static float crt_asinf(float x) { static crt_f1_t f = crt_f1("asinf"); return f 
 using namespace godot;
 
 void VoxelVolume::create(const Vector3i &p_size) {
+	cover.clear();
 	size = Vector3i(MAX(p_size.x, 0), MAX(p_size.y, 0), MAX(p_size.z, 0));
 	vox.assign((size_t)size.x * size.y * size.z, 0);
 }
@@ -291,6 +292,39 @@ void VoxelVolume::sky_cell(int cx, int cy, int cz) {
 	sky[(size_t)(cy * sky_size.z + cz) * sky_size.x + cx] = (uint8_t)(int)o;
 }
 
+// What no snow falls on: the tops of voxels with something solid over them, there and half a metre away on all four sides (a sill under the
+// eaves is open to the wind). The meshes made after this say COLOR.a 0.9 there for 1 (game/shaders/voxel.gdshader); light reads both alike.
+// `all`: it stands in a room, whatever its own shape.
+void VoxelVolume::mark_cover(bool all) {
+	const int REACH = 8;
+	if (all) {
+		cover.assign((size_t)size.x * size.z, size.y + 1);
+		return;
+	}
+	std::vector<int> top((size_t)size.x * size.z, -1);
+	for (int z = 0; z < size.z; z++)
+		for (int x = 0; x < size.x; x++)
+			for (int y = size.y - 1; y >= 0; y--) {
+				const uint8_t id = vox[idx(x, y, z)];
+				if (id && palette[id].sway <= 0.0f) {
+					top[(size_t)z * size.x + x] = y;
+					break;
+				}
+			}
+	cover.assign(top.size(), -1);
+	static const int D[4][2] = { { REACH, 0 }, { -REACH, 0 }, { 0, REACH }, { 0, -REACH } };
+	for (int z = 0; z < size.z; z++)
+		for (int x = 0; x < size.x; x++) {
+			int low = top[(size_t)z * size.x + x];
+			for (int k = 0; k < 4; k++) {
+				const int qx = x + D[k][0], qz = z + D[k][1];
+				const int t = qx >= 0 && qz >= 0 && qx < size.x && qz < size.z ? top[(size_t)qz * size.x + qx] : -1;
+				if (t < low) low = t;
+			}
+			cover[(size_t)z * size.x + x] = low;
+		}
+}
+
 void VoxelVolume::bake_sky(const Vector3i &from_v, const Vector3i &to_v) {
 	ERR_FAIL_COND(vox.empty());
 	Vector3i g((size.x + 7) / 8, (size.y + 7) / 8, (size.z + 7) / 8);
@@ -415,6 +449,7 @@ void VoxelVolume::mesh_region_y(int x0, int x1, int z0, int z1, int y0, int y1, 
 					if (!P.glow) {
 						float h = 8.0f * 0.5f + 0.5f;
 						skyv = sample_sky(Vector3((float)F.n[0] * h + (float)x + 0.5f, (float)F.n[1] * h + (float)y + 0.5f, (float)F.n[2] * h + (float)z + 0.5f));
+						if (F.n[1] > 0 && covered(x, y, z)) skyv *= 0.9f;
 					}
 					for (int k = 0; k < 4; k++) {
 						float m = P.glow ? 1.0f : AO_LEVEL[ao[k]];
@@ -607,6 +642,7 @@ void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, int y0, int
 					}
 					float h = 8.0f * 0.5f + 0.5f;
 					float skyv = sample_sky(Vector3((float)F.n[0] * h + (float)x + 0.5f, (float)F.n[1] * h + (float)y + 0.5f, (float)F.n[2] * h + (float)z + 0.5f));
+					if (F.n[1] > 0 && covered(x, y, z)) skyv *= 0.9f;
 					if (ao[0] == ao[1] && ao[1] == ao[2] && ao[2] == ao[3]) {
 						mask[f][(size_t)(z - z0) * W + (x - x0)] = MergeKey{ id, (uint8_t)ao[0], skyv, true };
 						used[f].push_back((z - z0) * W + (x - x0));
@@ -1010,6 +1046,7 @@ void VoxelVolume::_bind_methods() {
 	ClassDB::bind_static_method("VoxelVolume", D_METHOD("get_merged_all_borders"), &VoxelVolume::get_merged_all_borders);
 	ClassDB::bind_static_method("VoxelVolume", D_METHOD("refuse_threads_after", "n"), &VoxelVolume::refuse_threads_after);
 	ClassDB::bind_method(D_METHOD("bake_sky", "from", "to"), &VoxelVolume::bake_sky, DEFVAL(Vector3i()), DEFVAL(Vector3i()));
+	ClassDB::bind_method(D_METHOD("mark_cover", "all"), &VoxelVolume::mark_cover, DEFVAL(false));
 	ClassDB::bind_method(D_METHOD("build_collision", "from", "to", "scale", "offset"), &VoxelVolume::build_collision);
 	ClassDB::bind_method(D_METHOD("build_height_image", "from", "size", "water", "water_size"), &VoxelVolume::build_height_image);
 	ClassDB::bind_method(D_METHOD("build_chunks", "chunk", "scale", "offset", "collision"), &VoxelVolume::build_chunks, DEFVAL(true));

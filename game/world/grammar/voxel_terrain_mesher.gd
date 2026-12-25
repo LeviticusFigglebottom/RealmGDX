@@ -751,7 +751,7 @@ static func _emit_graded(buf: _Buf, i: int, j: int, ch: PackedFloat32Array, c: i
 		var q2 := Vector3(b.x, ny, b.z)
 		var q3 := Vector3(a.x, ny, a.z)
 		if minf(absf(da), absf(db)) > SEAM_M and (da > 0.0) == (db > 0.0):
-			_bank_seam(buf, a, b, ny, out if da > 0.0 else -out, _class[mb >> 2] == 0, col)
+			_bank_seam(buf, a, b, ny, out if da > 0.0 else -out, _class[mb >> 2] == 0, col, da > 0.0 and _bare_rock(mb >> 2))
 			continue
 		if da >= -0.001 and db >= -0.001:
 			_quad_facing(buf, q0, q1, q2, q3, out, seam, skd, smb)
@@ -766,12 +766,17 @@ static func _emit_graded(buf: _Buf, i: int, j: int, ch: PackedFloat32Array, c: i
 ## (from 1 m) rock in the same absolute 0.5 m courses as the risers. It was one sheet in the verge's own green.
 const SEAM_M := 0.3
 
-static func _bank_seam(buf: _Buf, a: Vector3, b: Vector3, ny: float, nrm: Vector3, turf: bool, top_col: Color) -> void:
+## Rock that grew there, not laid stone or gravel: under it lies more of it, no earth.
+static func _bare_rock(m: int) -> bool:
+	return m == F.Mat.ROCK or m == F.Mat.SCREE or m == F.Mat.WET
+
+
+static func _bank_seam(buf: _Buf, a: Vector3, b: Vector3, ny: float, nrm: Vector3, turf: bool, top_col: Color, stone := false) -> void:
 	var cs := F.CELL
 	var above := ny > a.y                       # the bank stands over the road
 	var hi := ny if above else minf(a.y, b.y)
 	var lo := maxf(a.y, b.y) if above else ny
-	var rock := absf(hi - lo) >= 4.0 * cs - 0.01
+	var rock := stone or absf(hi - lo) >= 4.0 * cs - 0.01
 	var y := hi
 	var first := true
 	var col := _earth[0]

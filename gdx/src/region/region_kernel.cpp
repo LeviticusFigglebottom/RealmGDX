@@ -498,15 +498,18 @@ bool road_grade(const Grid &g, int gi0, int gj0, const std::vector<int32_t> &hh,
 	return true;
 }
 
+// VoxelTerrainMesher._bare_rock.
+bool bare_rock(int m) { return m == ROCK || m == SCREE || m == WET; }
+
 // VoxelTerrainMesher._bank_seam: a seam taller than SEAM_M beside a graded road, in a lip of turf and courses of
 // earth or rock.
 constexpr double SEAM_M = 0.3;
-void bank_seam(Buf &buf, const Tables &tb, const Vector3 &a, const Vector3 &b, double ny, const Vector3 &nrm, bool turf, const Color &top_col) {
+void bank_seam(Buf &buf, const Tables &tb, const Vector3 &a, const Vector3 &b, double ny, const Vector3 &nrm, bool turf, const Color &top_col, bool stone) {
 	const double ay = (double)a.y, by = (double)b.y;
 	bool above = ny > ay;
 	double hi = above ? ny : (ay < by ? ay : by);
 	double lo = above ? (ay > by ? ay : by) : ny;
-	bool rock = std::fabs(hi - lo) >= 4.0 * CELL - 0.01;
+	bool rock = stone || std::fabs(hi - lo) >= 4.0 * CELL - 0.01;
 	double y = hi;
 	bool first = true;
 	Color col = tb.earth[0];
@@ -643,7 +646,7 @@ void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<flo
 		if (std::fabs(da) < 0.001 && std::fabs(db) < 0.001) continue;
 		Vector3 q2 = V(e.b.x, ny, e.b.z), q3 = V(e.a.x, ny, e.a.z);
 		if ((std::fabs(da) < std::fabs(db) ? std::fabs(da) : std::fabs(db)) > SEAM_M && (da > 0.0) == (db > 0.0)) {
-			bank_seam(buf, tb, e.a, e.b, ny, da > 0.0 ? e.out : -e.out, tb.cls[mb >> 2] == 0, col);
+			bank_seam(buf, tb, e.a, e.b, ny, da > 0.0 ? e.out : -e.out, tb.cls[mb >> 2] == 0, col, da > 0.0 && bare_rock(mb >> 2));
 			continue;
 		}
 		if (da >= -0.001 && db >= -0.001) quad_facing(buf, e.a, e.b, q2, q3, e.out, seam, skd, smb);
