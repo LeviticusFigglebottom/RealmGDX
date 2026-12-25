@@ -1651,3 +1651,6 @@ The crash at closing (prod-perf-orphans 712f36ba43): the test now has its final 
 - **Red, known, mine:** in the horse's test two rows, HB1 (8 places on the bank where it does not get out) and HB3 (the slope at (-81.2, 11.8)); HB2 and HB4 pass. I go on with them; no number of theirs is loosened.
 - **Not run on this sha:** `test_kept_ground` and `test_home_land` (asked of a runner now; please count the branch as proved only when they are in), look's own suites on the merge, a window.
 - **Generated data:** the baked valley and everything grown on it is stale with this branch until the bake. No bake is committed.
+
+## 2026-12-25 16:23 UTC, from CT: the tables, please wait for one more sha
+N saw what I had not: a solid small table could stand where one of his people stands. Cured, its live run and N's evening suites go on; I name the sha here. If 391c57c23 is in already, that is no harm but this.
