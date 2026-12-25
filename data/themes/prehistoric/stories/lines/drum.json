@@ -143,11 +143,6 @@
    "body": "{file}'s hand is up. So is {across}'s, on the crossing, some ten steps off. It's quiet; one can hear the weir. Neither of them wants to be the one whose arm gets tired. Then there is a stone. It isn't a large one. It comes from somewhere behind you, and goes over, and takes one of theirs on the ear. He puts his fingers to it, and looks at them, and it's Colm. \"Who threw that?\" says {across}. Eighteen people are looking at two arms, and both of them have begun to shake.",
    "journal": "Both hands are up at the stone crossing, and somebody has thrown a stone.",
    "choices": {
-    "strike": {
-     "text": "Go in now, before they do.",
-     "hint": "You'd have the crossing, and the weir behind it. {across} is in your way, and you know by now who that is.",
-     "result": "{file}'s arm comes down, because you have gone. Everybody goes, because somebody has."
-    },
     "down": {
      "text": "Lay your spear down on the stones.",
      "hint": "Somebody has to be first. They'd sooner follow one they know.",
@@ -173,6 +168,11 @@
      "text": "\"There's no trap in the weir. Send two and look.\"",
      "hint": "It's true. You took one end of it.",
      "result": "They send one from each side. One can hear them in there, splashing about between the stakes. They come out wet to the armpits, and both of them shrug at the same time."
+    },
+    "strike": {
+     "text": "Go in now, before they do.",
+     "hint": "You'd have the crossing, and the weir behind it. {across} is in your way, and you know by now who that is.",
+     "result": "{file}'s arm comes down, because you have gone. Everybody goes, because somebody has."
     },
     "run": {
      "text": "Go home, by the back of the row.",

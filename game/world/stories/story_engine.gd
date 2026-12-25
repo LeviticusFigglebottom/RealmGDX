@@ -796,7 +796,7 @@ static func _rule_of(snap: Dictionary, ours: int) -> String:
 	var held := 0
 	for r: Dictionary in all:
 		held += int(r["settlements"])
-	return String(TownWorld.facts(all.size(), StoryCast.realm_row(snap, ours), held, {}, all)["rule"])
+	return String(TownWorld.facts(all.size(), StoryCast.realm_row(snap, ours), held, snap.get("rules", {}), all)["rule"])
 
 
 # ------------------------------------------------------------------ the day
@@ -1671,7 +1671,10 @@ func fight_over(s: int, line_id: String, won: bool) -> Dictionary:
 		return {"ok": false, "why": "no_fight"}
 	run.erase("fight")
 	_hist(run, day, String(f["stage"]), "won" if won else "lost")
+	_note(s, run, day, word("fight.won" if won else "fight.lost"))
 	_go(s, run, String(f["win"] if won else f["lose"]), day)
+	if String(run["state"]) == "done":
+		run["untold"] = 1                        # no card was open as the last blow fell: how it ended is told to him once
 	var effs := drain_line(s, line_id) if String(run["state"]) == "done" else []
 	return {"ok": true, "won": won, "state": String(run["state"]), "ending": String(run.get("ending", "")), "effects": effs}
 

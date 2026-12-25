@@ -7,12 +7,15 @@ extends SceneTree
 ##   TS05 it comes back from a save as it was (through JSON)
 ##   TS06 stone stays when the realm falls: the kit does not change, the words do
 ##   TS07 every model is there; nothing stands on the watch's round or in a wall of the square
+##   TS09 each world has its own story and no other's (StoryEngine.requires_met on its first morning); planted: without the world's
+##        rules a wide land passes for one of feuding lords
 ##   TS08 PLANTED: a plain crown has no kit, an unknown fact is not said, a stake on the watch's round is found
 ##   godot --headless --path game --script res://tests/pr/test_town_sights.gd   (exit = failures; no valley, about a minute)
 
 const U := preload("res://people/tests/t_util.gd")
 const F := preload("res://tests/pr/pr_first_seeds.gd")
 const JK := preload("res://core/journey_knobs.gd")
+const OWN_STORY := {"old_empire": "petition", "shattered_provinces": "drum", "free_cities": "halls", "frontier_colonies": "beams", "dark_age": "count", "daggerfall_classic": ""}
 const CUSTOM_AT := {"hungry_dark": "fire", "many_holes": "knots", "first_comers": "post", "free_scales": "scales", "many_lords": "poles", "one_crown": "box"}
 
 
@@ -83,6 +86,11 @@ func _go() -> void:
 		var ms := Time.get_ticks_msec() - t0
 		var kit := String(rec["kit"])
 		kits[p] = kit
+		var snap := ValleyStories.snapshot(s)
+		var own := OWN_STORY.values().filter(func(l: String) -> bool: return l != "" and StoryEngine.requires_met(snap, StoryEngine.line(l)))
+		var fooled := snap.duplicate()
+		fooled.erase("rules")
+		u.check(own == ([OWN_STORY[p]] if OWN_STORY[p] != "" else []) and (p != "daggerfall_classic" or StoryEngine.requires_met(fooled, StoryEngine.line("drum"))), "TS09 %s has its own story alone" % p, own)
 		var row := TownSights.kit_row(kit)
 		var args := TownSights.args_of(s, 0)
 		print("KIT %s: %s (%d ms, %d events) %s" % [p, kit, ms, s.chronicle.call(&"event_count"), args])
