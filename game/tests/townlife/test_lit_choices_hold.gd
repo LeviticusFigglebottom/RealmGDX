@@ -301,6 +301,8 @@ func _run() -> void:
 		_gate("LC3", spoken_met.size() == SPOKEN.size(), "every spoken refusal that is meant was met", str(range(SPOKEN.size()).filter(func(i: int) -> bool: return not spoken_met.has(i)).map(func(i: int) -> String: return String(SPOKEN[i]["id"]))))
 	if only == "":
 		_gate("LC4", cards >= (20 if half else 40) and pressed.size() >= (60 if half else 120) and not _late(), "the town's cards were reached", "%d pages, %d choices, %d loads, %.0f s" % [cards, pressed.size(), loads, float(Time.get_ticks_msec() - t_begin) / 1000.0])
+	else:
+		_gate("LC4", not pressed.is_empty(), "what was asked for was pressed", "%d pages, %d choices" % [cards, pressed.size()])
 	print("LIT CHOICES HOLD: %d/%d passed" % [checks - fails, checks])
 	p.launcher.queue_free()
 	await p.frames(4)
