@@ -716,6 +716,15 @@ func _load_bound(st: Dictionary, dd: Dictionary) -> void:
 	st["bound"] = out
 
 
+## Told once in the training yard that this is forbidden here (MagicLaw; kept in the save once it was said).
+func warn_yard(slot: int) -> void:
+	_st(slot)["yard_warned"] = true
+
+
+func yard_warned(slot: int) -> bool:
+	return bool(_st(slot).get("yard_warned", false))
+
+
 ## The bridge's law_fn: what the law here says of a recipe in this slot's hand ({regime, crime}).
 func law_of(slot: int, recipe: Dictionary) -> Dictionary:
 	return MagicLaw.judge(self, slot, recipe)
@@ -777,6 +786,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 		out["now"] = now
 	if int(st.get("seals", 0)) > 0:
 		out.merge({"seals": int(st["seals"]), "bound": bound(slot).duplicate(true), "blade_day": blade_day(slot)})
+	if yard_warned(slot):
+		out["yard_warned"] = true
 	return out
 
 
@@ -803,6 +814,8 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		for sc: Variant in dd["pouch"]:
 			if (pouch_rules().get("from", {}) as Dictionary).has(String(sc)) and int(dd["pouch"][sc]) > 0:
 				(st["pouch"] as Dictionary)[String(sc)] = mini(int(dd["pouch"][sc]), int(pouch_rules().get("most", 0)))
+	if bool(dd.get("yard_warned", false)):
+		st["yard_warned"] = true
 	if dd.get("now") is Dictionary:
 		st["now"] = (dd["now"] as Dictionary).duplicate(true)
 	_load_bound(st, dd)

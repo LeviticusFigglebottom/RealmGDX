@@ -174,7 +174,7 @@
   "ask": "Ask the camp's rule on magic",
   "title": "The Camp's Rule on Magic",
   "subtitle": "Scratched into the stone",
-  "body": "It holds inside the camp, before anyone's eyes. The training ring is open ground for practice, though nothing banned may be cast even there. Nobody blames a spell thrown at a foe who is on you. The elders' seat gives leave, for a price.",
+  "body": "It holds inside the camp, before anyone's eyes. The training ring is open ground for practice, though nothing banned may be cast even there: you are told so once. Nobody blames a spell thrown at a foe who is on you. The elders' seat gives leave, for a price.",
   "held": {
    "free": "free to all",
    "licensed": "by the elders' leave, wherever it can hurt someone",
@@ -197,6 +197,9 @@
   "refuse_charge": "Not while a wrong stands against you.",
   "refuse_broke": "It costs {price} {coin}.",
   "warned": "{name}: \"You need the elders' leave to cast that in camp. Ask at their seat. Next time I call the watchers.\"",
+  "warned_yard": "{name}: \"Not here. That is forbidden in this camp, and the ring is in it. I never saw it. Do not let anyone else see it.\"",
+  "warned_yard_other": "{name}: \"That is forbidden here, ring or no ring. This once I looked the other way.\"",
+  "warned_yard_again": "{name}: \"I told you once. I will not call the watchers on you. The next one who sees it will.\"",
   "charged": "{name} saw you cast without leave and calls for the watchers.",
   "cried": "{name}: \"{cry}\"",
   "unknown_face": "{name} saw the spell, but not whose hand it left.",

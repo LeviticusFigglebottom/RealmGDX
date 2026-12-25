@@ -187,6 +187,8 @@ static func valley(lv: LivingValley) -> Dictionary:
 ## taken and dead.
 static func dungeons(lv: LivingValley) -> Dictionary:
 	var out := {}
+	if lv.world.site_dungeons == null:                # nobody has been near one yet
+		lv.world.site_dungeons = ValleySiteDungeons.new(lv.world)
 	var ro: Dictionary = lv.world.site_dungeons.roster()
 	var save := SiteDungeonSave.of(lv.session)
 	for id: String in ro["plans_by_site_id"]:

@@ -245,9 +245,11 @@ func _at_the_wall() -> float:
 		for _i in 25:
 			await physics_frame
 		await _press(&"jump")
-	for _i in 30:
+	var y := v.player_actor.global_position.y - 1.0      # the highest place he comes to stand on, not where one frame finds him
+	for _i in 60:
 		await physics_frame
-	var y := v.player_actor.global_position.y
+		if v.player_actor.is_on_floor():
+			y = maxf(y, v.player_actor.global_position.y)
 	_key(&"move_forward", false)
 	await _frames(10)
 	return y - top

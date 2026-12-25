@@ -322,10 +322,12 @@ static func leave_bare(t: WildPlaces.Terrain, rows: Array, s: ValleySession) -> 
 
 ## The same inside the valley, for every journey begun before places had bodies there: which ones stay as they were is decided at its first
 ## opening and written down by their ids; what the Chronicle makes later has its body.
+static var keeps_valley := true  # (a test plants false)
+
 func _keep_valley(lv: Node, w: ValleyWorld) -> void:
 	var s := _session(lv)
 	var lay := RegionLay.register(s) if s != null and s.country_rev <= RegionSwitch.NEAR else null
-	if lay == null:
+	if lay == null or not keeps_valley:
 		return
 	var key := RegionLay.key_of(_seed(lv), int(w.get(&"settlement_id")))
 	if lay.said(key, "valley") == "":
@@ -1214,11 +1216,15 @@ func discover(lv: Node, id: String, quiet := false) -> bool:
 	return true
 
 
+## What the places of `rows` (plan_list, country_list) are called and where they are: [{id, title, pos}].
+func titled(rows: Array) -> Array:
+	return rows.map(func(p: Dictionary) -> Dictionary:
+		return {"id": String(p["id"]), "title": String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("title", p["poi"])), "pos": p["pos"]})
+
+
 ## What a found place is called and where it is: [{id, title, pos}] for every place, nest and ground.
 func _all_spots() -> Array:
-	var out: Array = []
-	for p: Dictionary in plan_list:
-		out.append({"id": String(p["id"]), "title": String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("title", p["poi"])), "pos": p["pos"]})
+	var out := titled(plan_list)
 	for n: Dictionary in nest_list:
 		out.append({"id": String(n["id"]), "title": String(_nwords(String(n["id"]))["vars"]["name"]), "pos": n["pos"]})
 	return out

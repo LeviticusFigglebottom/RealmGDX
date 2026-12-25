@@ -122,7 +122,7 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 	if String(recipe.get("substance", "")) == "rot":
 		c.note_rot(slot)
 	BodyMarks.on_cast(lv, slot, recipe, bool(res.get("matter", false)) and not bool(recipe.get("plain", false)))
-	var judged := MagicLaw.on_cast(lv, slot, recipe, from, res)
+	var judged := MagicLaw.on_cast(lv, slot, recipe, from, res, to)
 	var ml := of(lv)
 	if ml != null:
 		ml.last_law = judged
