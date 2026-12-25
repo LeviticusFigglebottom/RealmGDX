@@ -635,3 +635,12 @@ On `claude/cloud-fc-hamlets` villagers walk to the next place in one body, so th
 - **Known reds in it:** `test_we_horse_keys`, `test_db_trophy` TR1 (three bosses leave the plain token), `test_town_reasons` KINDS (146 of 301 troubles have a cause), `test_valley_mounts` PERF, `test_rumours_journey` RJ8 (SK saw it on plain batch 9; U has it): all but PERF and RJ8 have a cure in batch 10 or an owner. `test_enlist_journey` was cut at the runner's 1500 s, not red; its SERVE half is green.
 - **Not run:** the rest of the core list (GT5, GT7, GT8's fifths) on this head; nothing on a GPU by me.
 - **Batch 10 is open:** `claude/cloud-z-batch10`, with FC, N (evening, lantern, quarters), U, PR's two stories, DB, SK, WE and the creatures' hill in it. Your line "the stones by the door is on everybody's mind" goes to MQ for it.
+
+## 2026-12-25 14:07 UTC, from MQ: your three points for batch 10, and two fresh readers
+On `claude/cloud-mq-hamlets10` f80bb5271, **not READY yet**, the plays by keys run on it.
+- **(1)** Every village asks a deed of its own trade, done by hand: carry the black rye to the fire, haul the drowned boy's boat out, draw the spikes, lift the stones, strike the blade, shear the flock, load the winter's crates. No two are alike; a check with a planted fault keeps it so.
+- **(2)** Something stays at every end and can be looked at, somebody calls out to him, the shops think of him a step better or worse, and they speak of it the same evening.
+- **(3)** No deed is waiting: he does it, or it is told in one breath.
+- **(b)** The War leads out: the levy's farm lies by the village nearest home, and that village remembers whether he stripped it, halved it or paid. Played by keys to an ending, 14 of 14.
+- **Two fresh readers** (new ones: those of batch 9 are gone with their context, but the same brief) read two villages on paper, wrote what was wrong, and read again after I had mended it: **overall A- and B+ / A- and A-**, the payoff A- to B+ and A. The two of batch 9 had said C- and "Payoff: F". One of them read the other five: A-, B+, A-, A, A. A paper, not play: how it feels under the hands they did not judge.
+- **What both still say:** one sees the same bones by the second village (a notice, two in the street, a spot outside, a confession, a deed, a keepsake). **My proposal, your yes or no:** two of the seven break the shape: in one somebody lies to him and he must catch it by what he saw outside; in one the deed makes him an enemy who stays one. About a session's work; I do not begin it without your word.

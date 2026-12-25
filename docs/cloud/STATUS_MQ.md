@@ -1,10 +1,12 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
-## Batch 10, 25 December 13:10 UTC: `claude/cloud-mq-hamlets10` 94a17c09c, NOT READY yet
-On Z's 06bec8679 (batch 9's head). The lead's three points and QA's AUDIT_10 rows 4, 7, 10 and the piece said twice are written: one deed of every village done with his own hands, something that stays, the village speaks of it the same evening and thinks other of him, the seed picks who calls first. What each is: `mq/HAMLETS.md`, "What stands". **Green:** the hamlets by the book, 9 of 9. **Running:** the way out by keys on seeds 2 and 1, whole matters on seeds 5, 7 and 2. Then the same two readers.
-**Row 6 (Ser Aldric after a bout) I leave to SK**, who owns the yard, has the row from QA, and cured the walking away already (cce5224e8).
-**Seed 3 on batch 9's 1174cfe84:** the one who had not been met in Draagard, up in the mountains, was met on the third morning (the walker of the test did not get up there the first two); the matter goes on.
+## Batch 10, 25 December 14:10 UTC: `claude/cloud-mq-hamlets10` f80bb5271, NOT READY yet
+On Z's 06bec8679; the named batch 9 (8858bd922) goes in before READY. **In it:** the lead's three points, QA's AUDIT_10 rows 4, 7, 10 and the piece said twice (`mq/HAMLETS.md`, "What stands"); **the War leads out** to the village nearest home (an anchor "village", an effect "village"); prehistoric words for the guild's pawned book.
+**Green:** a whole matter by keys to the week after, seed 5 (12 of 12); the way out by keys, seed 2 (9 of 9); the War, way "peace" (14 of 14), its village reached on foot in 126 s; story engine, lines, theme words, bots; `data_tools_ci` 111 of 112 and the red one (a doubled registry row) mended and run alone. All before the last words were changed.
+**Running:** the book anew, `board` seed 1, plays seeds 2, 3, 7, the War's other way, anchors' reach.
+**Not run:** the other great lines' plays on it, Windows, GPU.
+**Waits for the lead:** whether two of the seven villages may break the shape (INBOX_LEAD). **Row 6** (Ser Aldric) is SK's.
 
 ## READY for batch 9, the second one, 25 December 11:16 UTC: `claude/cloud-mq-next6` = `3f4e51b54ea30d6d286ee56e08ff903d4738f3ed` (44c5b716d and one row of the mod kit's list; `data_tools_ci` was 111 of 112 for want of it)
 On `cloud-z-batch9` c667554d1, which holds the first one. **Arriving delivers now** (the two fresh readers' one wish, the lead's word for batch 9): in each village the goal line names one person and what they are doing, the compass leads to them, and they speak first. "Draunbrook: Ruairidh keeps looking from the barred granary to you, and back." Only files of the hamlets, no `chronicle/`, no cache baked.
