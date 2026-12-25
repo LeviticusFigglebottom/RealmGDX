@@ -37,7 +37,7 @@ mended, and those four worlds are played again; until then judge Provinces, Fron
 | 6 | A stage direction loose in speech: "Counts your buttons under their breath You'll have heard this one" | Provinces d3 | X |
 | 7 | "frey of Belimar died": a name in lower case; "the standing stones makes" | Wide Country d1 | X, U |
 | 8 | "You'll have heard Torwald and Maelis. No? The watch's pay." is no sentence | five worlds | CT, X |
-| 9 | Coin gone on the road (8, 11, 14) without a word who took it. The papers are cut; to be looked at in the runs | Provinces, Wide Country | Y |
+| 9 | (struck out: the toll-takers' 12 in the hundred, now named by Y with the sum; the two eights were his own gift to the bitten man, cut from the papers) | | |
 | 10 | Dearth over at midnight: "at crisis", then "has run out", and the stall the same | Provinces d2, d3 | MQ, W |
 | 11 | The old teacher's errand, word for word, in all six | all | PR |
 | 12 | A collector called "he" whose name does not say so | Wide Country, Empire | X |
