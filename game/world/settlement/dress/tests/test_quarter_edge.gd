@@ -6,6 +6,10 @@ extends SceneTree
 ##   Q3  a rider passes under every gate at the middle of the way; nothing of it stands in the street
 ##   Q4  a kind that lives by being open, one nobody knows, and an unknown people have no line
 ##   Q5  planted, each named: a run taken out; a house gone from between two runs; a street across it that is no way in; no street at all
+##   Q8  a road that passes by and cuts a corner of the outline: the line keeps to its own side; a road in that runs along inside first is
+##       taken in and crossed square; no fault, no leak
+##   Q9  a quarter open on one side has no line there, it ends at the last house on each hand, and is closed everywhere else; planted: the
+##       same with a run out is open where it should not be
 ##   Q6  the same quarter twice gives the same edge
 ## godot --headless --path game --script res://world/settlement/dress/tests/test_quarter_edge.gd
 
@@ -150,6 +154,76 @@ func _run() -> void:
 	_ok("Q5", ", ".join(_plan(m5, _flat, _dry)["faults"]).contains("is no way in"), "planted, a street it does not know: %s" % str(_plan(m5, _flat, _dry)["faults"]))
 	m5["streets"] = []
 	_ok("Q5", ", ".join(_plan(m5, _flat, _dry)["faults"]).contains("no way in"), "planted, no street: %s" % str(_plan(m5, _flat, _dry)["faults"]))
+	var by: Array[String] = []
+	var cut := 0
+	for kp4: Array in kinds:
+		for sd in 3:
+			var m7 := make(kp4[0], kp4[1], 6, false, 50 + sd)
+			var c: Vector2 = m7["q"]["common"]["pos"]
+			var ring: PackedVector2Array = _plan(m7, _flat, _dry)["ring"]
+			var lead := ((m7["streets"][0]["points"] as PackedVector2Array)[0] - c).normalized()
+			# a road past a corner of the outline where no house stands
+			for p: Vector2 in ring:
+				var u := (p - c).normalized()
+				var reach := -INF
+				for b: Dictionary in m7["all"]:
+					var hf := SettlementPlanner.own_half(b)
+					for cr: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+						reach = maxf(reach, ((b["pos"] as Vector2) + SettlementPlanner.in_world(b, cr * hf) - c).dot(u))
+				if u.dot(lead) < 0.3 and (p - c).dot(u) > reach + 0.4:
+					(m7["streets"] as Array).append({"points": PackedVector2Array([c + u * (reach + 2.0) + u.orthogonal() * 90.0, c + u * (reach + 2.0) - u.orthogonal() * 90.0]), "half_width": 1.5})
+					cut += 1
+					break
+			var pl7 := _plan(m7, _flat, _dry)
+			for f: String in _faults(m7, pl7, _flat, _dry):
+				by.append("%s/%s %d passes by: %s" % [kp4[0], kp4[1], sd, f])
+			# the way in comes along the line before it turns to the middle
+			var m8 := make(kp4[0], kp4[1], 6, false, 50 + sd)
+			var foot := c + lead * 60.0
+			for k in ring.size():
+				var hit: Variant = Geometry2D.segment_intersects_segment(c, c + lead * 60.0, ring[k], ring[(k + 1) % ring.size()])
+				if hit is Vector2:
+					foot = hit
+			m8["streets"][0]["points"] = PackedVector2Array([c, foot - lead * 1.5, foot - lead * 1.5 + lead.rotated(0.25) * 90.0])
+			var pl8 := _plan(m8, _flat, _dry)
+			for f: String in _faults(m8, pl8, _flat, _dry):
+				by.append("%s/%s %d comes along: %s" % [kp4[0], kp4[1], sd, f])
+	for b: String in by.slice(0, 12):
+		print("     " + b)
+	_ok("Q8", by.is_empty() and cut > 5, "%d faults with a road that passes by (%d cut the outline) or comes along" % [by.size(), cut])
+	var wide_open: Array[String] = []
+	var gaps := 0
+	for kp5: Array in kinds:
+		for sd in 4:
+			var m9 := make(kp5[0], kp5[1], 5 + sd, false, 70 + sd)
+			var c9: Vector2 = m9["q"]["common"]["pos"]
+			var out9 := (c9 - (m9["streets"][0]["points"] as PackedVector2Array)[0]).normalized()
+			m9["q"]["open"] = out9
+			m9["all"] = (m9["all"] as Array).filter(func(b: Dictionary) -> bool: return ((b["pos"] as Vector2) - c9).normalized().dot(out9) < 0.75)
+			var pl9 := _plan(m9, _flat, _dry)
+			gaps += (pl9["open"] as Array).size()
+			for f: String in _faults(m9, pl9, _flat, _dry):
+				wide_open.append("%s/%s %d: %s" % [kp5[0], kp5[1], sd, f])
+			for run: PackedVector2Array in pl9["runs"]:
+				for e: Vector2 in run:
+					if (e - c9).normalized().dot(out9) > 0.95:
+						wide_open.append("%s/%s %d: a line on the open side at %s" % [kp5[0], kp5[1], sd, e.snappedf(0.1)])
+	for b: String in wide_open.slice(0, 12):
+		print("     " + b)
+	_ok("Q9", wide_open.is_empty() and gaps == kinds.size() * 4, "%d quarters open on one side, %d faults" % [gaps, wide_open.size()])
+	var m10 := make("farmyard", "hearthfolk", 6, false, 71)
+	var o10 := ((m10["q"]["common"]["pos"] as Vector2) - (m10["streets"][0]["points"] as PackedVector2Array)[0]).normalized()
+	m10["q"]["open"] = o10
+	m10["all"] = (m10["all"] as Array).filter(func(b: Dictionary) -> bool: return ((b["pos"] as Vector2) - (m10["q"]["common"]["pos"] as Vector2)).normalized().dot(o10) < 0.75)
+	var pl10 := _plan(m10, _flat, _dry)
+	var most := 0
+	for k in (pl10["runs"] as Array).size():
+		if SettlementPlanner.poly_len(pl10["runs"][k]) > SettlementPlanner.poly_len(pl10["runs"][most]):
+			most = k
+	(pl10["runs"] as Array).remove_at(most)
+	_ok("Q9", ", ".join(_faults(m10, pl10, _flat, _dry)).contains("open at"), "planted, a run out of an open quarter: %s" % str(_faults(m10, pl10, _flat, _dry)))
+	_ok("Q4", String(QuarterEdge.form_of("farmyard", "hearthfolk", "clearing")["line"]) == "wattle" and String(QuarterEdge.form_of("temple", "hearthfolk", "clearing")["line"]) == "court" \
+		and String(QuarterEdge.form_of("farmyard", "hearthfolk")["line"]) == "fence", "in a clearing a hurdle; a temple's wall stays")
 	# Built: every form draws, stands in the way with its body, and is as deep in the ground as the slope asks.
 	var craft := Craft.new()
 	for kp3: Array in kinds:
