@@ -41,6 +41,7 @@ func _fossil_bed() -> void:
 	var step := Vector3(0, 0, 0)                          # a second brow upon it: x, how wide, how much higher
 	var far := 0 if s > 0.0 else 1                         # the hand away from the tent
 	var rise := rr(0.015, 0.075) * (1.0 if r() < 0.5 else -1.0)      # it climbs to one end, a part of its height a metre
+	var lean := rr(0.16, 0.34) * (1.0 if VoxelVolume.hash3(3, 1, sd + 19) < 0.5 else -1.0)      # its back runs further out behind one end than the other
 	match _plan(4):
 		0:                                              # a long low back, stepped
 			high = rr(3.0, 4.2)
@@ -77,7 +78,7 @@ func _fossil_bed() -> void:
 			ends = Vector2(rr(1.4, 2.4), rr(1.4, 2.4))
 	wide = Vector2(minf(wide.x, 11.7 - brow.x), minf(wide.y, 11.7 + brow.x))
 	back = minf(back, brow.y + 14.6)
-	var m := _hill_of(brow, wide, back, fore, high, step, 0, rise)
+	var m := _hill_of(brow, wide, back, fore, high, step, 0, rise, lean)
 	beds = _sea_beds(minf(high * 1.45, maxf(high, 6.4)) + step.z + 1.2)
 	cut_hill(brow, m, cut_foot(m, brow, cx, half, face, ends, Vector2(rr(0.8, 3.0), rr(0.8, 3.0))),
 		func(x: float) -> float: return smoothstep(half + 1.0, half + 0.3, absf(x - cx)), beds, 41 + sd, dip)
@@ -165,14 +166,15 @@ func _fossil_bed() -> void:
 
 
 ## A hill about `ce`: (x, z) -> how high. `wide`: its reach to +x and to -x, `back` and `fore` (at its +x and -x hand) to either side of it,
-## all to where it runs out. `step`: a second brow (x, half its width, how much higher). `rise`: how much of its height it gains a metre toward +x.
-func _hill_of(ce: Vector2, wide: Vector2, back: float, fore: Vector2, high: float, step: Vector3, salt: int, rise := 0.0) -> Callable:
+## all to where it runs out. `step`: a second brow (x, half its width, how much higher). `rise`: how much of its height it gains a metre toward +x. `lean`: how much
+## further its back runs out at that hand than at the other.
+func _hill_of(ce: Vector2, wide: Vector2, back: float, fore: Vector2, high: float, step: Vector3, salt: int, rise := 0.0, lean := 0.0) -> Callable:
 	var ph := float(posmod(sd + salt, 13))
 	var from := clampf(0.92 - high * 0.08, 0.45, 0.66)      # how much of it is brow: a high one needs longer slopes
 	return func(x: float, z: float) -> float:
 		var dx := x - ce.x
 		var dz := z - ce.y
-		var rz := back if dz < 0.0 else lerpf(fore.y, fore.x, smoothstep(-5.0, 5.0, dx))
+		var rz := clampf(back * (1.0 + lean * dx / 9.0), 5.6, maxf(back, ce.y + 14.6)) if dz < 0.0 else lerpf(fore.y, fore.x, smoothstep(-5.0, 5.0, dx))
 		var d := pow(pow(absf(dx) / (wide.x if dx > 0.0 else wide.y), 3.2) + pow(absf(dz) / rz, 3.2), 1.0 / 3.2)
 		d += 0.035 * sin(x * 0.9 + ph) * sin(z * 0.7 - ph)                 # no drawn oval
 		if d >= 1.0:
