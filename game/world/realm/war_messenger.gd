@@ -348,7 +348,7 @@ func _way_in() -> Vector3:
 	for i in 16:
 		var ang := TAU * float(i) / 16.0
 		var p := me + Vector3(sin(ang), 0.0, cos(ang)) * SPAWN_M
-		if WalkRound.nav().box_index_at(Vector2(p.x, p.z)) >= 0 or not _stands(p):
+		if WalkRound.nav(Vector2(p.x, p.z)).box_index_at(Vector2(p.x, p.z)) >= 0 or not _stands(p):
 			continue
 		var s := Vector2(p.x - road.x, p.z - road.z).length() + (60.0 if (p - me).normalized().dot(fwd) > 0.2 else 0.0)
 		if s < best_s:
@@ -448,7 +448,7 @@ func _walk(p: Person, dt: float) -> void:
 			return
 		p.turn_to("coming")
 	if p.path_t <= 0.0 or p.path.is_empty():
-		p.path = WalkRound.nav().find_path(Vector2(p.pos.x, p.pos.z), Vector2(goal.x, goal.z))
+		p.path = WalkRound.nav(Vector2(p.pos.x, p.pos.z)).find_path(Vector2(p.pos.x, p.pos.z), Vector2(goal.x, goal.z))
 		p.path_t = REPATH_S
 	var here := Vector2(p.pos.x, p.pos.z)
 	while p.path.size() > 1 and here.distance_to(p.path[0]) < 0.6:

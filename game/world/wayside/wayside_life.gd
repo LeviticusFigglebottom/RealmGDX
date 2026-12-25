@@ -56,7 +56,6 @@ var _open: Dictionary = {}
 var _last_pos: Dictionary = {}    # slot -> Vector3
 var _next_check: Dictionary = {}  # slot -> walked_m of the next animal check
 var _crossings: Dictionary = {}   # slot -> Array of {herd, species, born, pos, draw, seen}
-var _lv_ref: WeakRef = null
 var _style: RigStyle = null
 
 
@@ -375,7 +374,6 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
-	_lv_ref = weakref(lv)
 	var pa: Variant = lv.get(&"player_actor")
 	if _session(lv) == null or not (pa is Node3D) or not is_instance_valid(pa):
 		return
@@ -822,9 +820,12 @@ func _fill_body(lv: Node, b: Dictionary, sc: Dictionary, rigs: CrowdRigFactory) 
 
 
 func _pose_bodies(dt: float) -> void:
+	var by_id := {}
+	for s: Dictionary in _res.get("scenes", []):      # as they were worked out at the last thought: the day's facts are not asked again for every body
+		by_id[String(s["id"])] = s
 	for id: String in _bodies.keys():
 		var b: Dictionary = _bodies[id]
-		var sc := {} if _lv_ref == null or _lv_ref.get_ref() == null else scene_by_id(_lv_ref.get_ref() as Node, id)
+		var sc: Dictionary = by_id.get(id, {})
 		if sc.is_empty():
 			continue
 		var cast: Array = sc["cast"]

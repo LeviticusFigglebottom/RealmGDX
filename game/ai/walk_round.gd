@@ -61,11 +61,12 @@ static func town(nav: TownNav) -> void:
 
 ## The route finder that knows houses and props alike. Its corners are asked a little at a time (AiDirector each frame,
 ## and here); until all are, the props alone: a wall one cannot yet find a way round must not stop anybody.
-static func nav() -> TownNav:
+## `at`: where the walker is. Out in the country it is the props alone too: the town's finder knows only those about the town.
+static func nav(at := Vector2.INF) -> TownNav:
 	var n: TownNav = _town.get_ref() as TownNav if _town != null else null
 	if n != null:
 		sync(n)
-		if n.is_warm() or not n.warm(WARM_US):
+		if (at == Vector2.INF or n.is_home(at)) and (n.is_warm() or not n.warm(WARM_US)):
 			return n
 	if _bare == null:
 		_bare = TownNav.new()
@@ -82,8 +83,7 @@ static func sync(n: TownNav) -> bool:
 	if _seen.size() > 8:
 		_seen.clear()
 	_seen[id] = v
-	n.set_props(_standing.values() if on else [])
-	return true
+	return n.set_props(_standing.values() if on else [])
 
 
 ## The ground before the way in of the tent (or mound) that `p` is inside of, or INF: where a hunter waits for him.
@@ -100,7 +100,7 @@ static func door_of(p: Vector2) -> Vector2:
 
 ## `p`, or the nearest place clear of whatever stands there: where somebody is told to stand.
 static func outside(p: Vector2) -> Vector2:
-	var n := nav()
+	var n := nav(p)
 	for _i in 3:
 		var i := n.box_index_at(p, BODY_M)
 		if not on or i < 0:
@@ -118,7 +118,7 @@ static func room(p: Vector2, taken: Array[Vector2], apart: float) -> Vector2:
 	var best := q
 	for k in 25:
 		var c := q if k == 0 else q + Vector2.from_angle(float(k) * 2.4) * (0.45 * sqrt(float(k)))
-		var free := nav().box_index_at(c, BODY_M) < 0 and not HandBars.barred(c)
+		var free := nav(c).box_index_at(c, BODY_M) < 0 and not HandBars.barred(c)
 		for t: Vector2 in taken:
 			free = free and t.distance_to(c) >= apart
 		if free:
@@ -157,7 +157,7 @@ func aim(from: Vector2, goal: Vector2, dt: float) -> Vector2:
 	bent = false
 	if not on or _nothing():
 		return goal
-	var n := nav()
+	var n := nav(from)
 	_wait -= dt
 	if _wait <= 0.0 or (_goal != Vector2.INF and _goal.distance_to(goal) > 1.5):
 		var to := door_of(goal)
@@ -248,7 +248,7 @@ func _clear_of(a: Vector2, b: Vector2, dt: float) -> Vector2:
 
 
 func _clear_of_boxes(a: Vector2, b: Vector2, dt: float) -> Vector2:
-	var n := nav()
+	var n := nav(a)
 	for _i in 3:
 		var i := n.box_index_at(b, BODY_M)
 		if i < 0:

@@ -1102,7 +1102,7 @@ func _walk(lv: Node, p: WarMessenger.Person, dt: float) -> void:
 			return
 		p.turn_to("coming")
 	if p.path_t <= 0.0 or p.path.is_empty():
-		p.path = WalkRound.nav().find_path(here, Vector2(goal.x, goal.z))
+		p.path = WalkRound.nav(here).find_path(here, Vector2(goal.x, goal.z))
 		p.path_t = REPATH_S
 	while p.path.size() > 1 and here.distance_to(p.path[0]) < 0.6:
 		p.path.remove_at(0)

@@ -547,8 +547,8 @@ static func _grid(cl: Dictionary, window: Rect2i, hands: bool) -> AStarGrid2D:
 			g.set_point_weight_scale(k3, COST_WIDE)
 	# The town's houses and what else stands about (TownNav's boxes) are walls too.
 	var town := {}
-	var nav := WalkRound.nav()
 	var m := Rect2(Vector2(window.position) * C, Vector2(window.size) * C)
+	var nav := WalkRound.nav(m.get_center())
 	for i in nav.boxes.size():
 		var bb := Rect2(nav._bb[i * 4], nav._bb[i * 4 + 1], nav._bb[i * 4 + 2] - nav._bb[i * 4], nav._bb[i * 4 + 3] - nav._bb[i * 4 + 1])
 		if not bb.intersects(m):
