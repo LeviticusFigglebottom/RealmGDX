@@ -402,6 +402,11 @@ func after_spot(lv: Node, run: Dictionary, a: Dictionary) -> Vector3:
 	return _by_anchor(lv, String(a["at"]), absi(hash(String(run["qid"]))) % 2)
 
 
+## One of a notice's people is missing himself by another notice: he stands about for nobody.
+static func lost_elsewhere(s: ValleySession, run: Dictionary, role: String) -> bool:
+	return not String(run["scene"]).begins_with("missing") and LostPeople.is_lost(s.chronicle, int(String((run["people"][role] as Dictionary).get("id", "0"))))
+
+
 ## Everybody who stands about now for the local slot: [{qid, role, pos, who, after}].
 func spots(lv: Node) -> Array:
 	var out: Array = []
@@ -414,10 +419,12 @@ func spots(lv: Node) -> Array:
 		if String(_fight.get("qid", "")) == String(run["qid"]):
 			continue
 		for role: String in PleaBook.present(run):
+			if lost_elsewhere(s, run, role):
+				continue
 			if bool((PleaBook.run_def(run)["people"][role] as Dictionary).get("always", false)) or by_day(lv):
 				out.append({"qid": run["qid"], "role": role, "pos": spot(lv, run, role), "who": run["people"][role]["name"], "after": false})
 		var a := PleaBook.after(run, day)
-		if not a.is_empty() and by_day(lv):
+		if not a.is_empty() and by_day(lv) and not lost_elsewhere(s, run, String(a["who"])):
 			out.append({"qid": run["qid"], "role": a["who"], "pos": after_spot(lv, run, a), "who": run["people"][String(a["who"])]["name"], "after": true})
 	return out
 
@@ -588,16 +595,11 @@ func _take(lv: Node, s: ValleySession, run: Dictionary, id: String) -> Dictionar
 	return {"ok": true, "way": id, "end": String(w.get("end", "")), "paid": cost, "got": pay}
 
 
-## The hours the work takes: the living clock's, with the sky after them.
+## The hours the work takes, by the one way time passes on purpose. (They held the sky at the hour they ended with, and it stood
+## still from there on.)
 static func _hours_pass(lv: Node, hours: int) -> void:
-	var c: Variant = lv.get(&"living_clock")
-	if not (c is LivingClock):
-		return
-	(c as LivingClock).advance_minutes(hours * 60)
-	var rig: Variant = lv.get(&"atmosphere_rig")
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		(rig as AtmosphereRig).set_hour(float(posmod(_tick(_session(lv)), TPD)) / 60.0, true)
-	(c as LivingClock).flush_jobs()
+	if lv.get(&"living_clock") is LivingClock:
+		ValleyOrientation.pass_minutes(lv, hours * 60)
 
 
 ## The matter ends his way: his journal, the Chronicle, the town's memory, the board, the purse.
