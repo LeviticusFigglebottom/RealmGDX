@@ -21,6 +21,7 @@ extends Node3D
 ##   view=fp|tp            Optional starting camera view (default fp).
 ##   nodata / legacy       Negative-control test flags (missing data / partial collision).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const ProcessPriorityT := preload("res://core/process_priority.gd")
 const PauseMenuT := preload("res://scenes/hamlet/hamlet_pause_menu.gd")
 const PrefsT := preload("res://scenes/inn/player_prefs.gd")
@@ -37,12 +38,12 @@ const _DevGate := preload("res://core/dev_gate.gd")
 const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 ## Lane scenes: what the interact key does at each station and fair event, in the player's words.
 const PROMPT_WORDS := {
-	"hamlet_notice_board": "Read the notice board",
-	"hamlet_blacksmith_anvil": "Work at the smithy anvil",
-	"hamlet_market_stall": "Trade at the market stall",
-	"hamlet_wayfarer_hearth": "Warm yourself at the wayfarer's hearth",
-	"village_crier": "Hear the town crier",
-	"archery_butts": "Shoot at the fair butts",
+	"hamlet_notice_board": "hamlet.demo.read_the_notice_board",
+	"hamlet_blacksmith_anvil": "hamlet.demo.work_at_the_smithy_anvil",
+	"hamlet_market_stall": "hamlet.demo.trade_at_the_market_stall",
+	"hamlet_wayfarer_hearth": "hamlet.demo.warm_yourself_at_the_wayfarers",
+	"village_crier": "hamlet.demo.hear_the_town_crier",
+	"archery_butts": "hamlet.demo.shoot_at_the_fair_butts",
 }
 const HAMLET_REQUIRED_DATA := [
 	"cultures/",
@@ -54,7 +55,7 @@ const HAMLET_REQUIRED_DATA := [
 ]
 
 const DAY_PRESETS := [0.05, 0.22, 0.35, 0.72]
-const DAY_LABELS := ["Morning Home", "Morning Commute", "Work Hours", "Market Green"]
+const DAY_LABELS := ["Morning Home", "Morning Commute", "Work Hours", "Market Green"]  # l10n: ok (ids of the hours of the day)
 
 @export var ignite_year := -1
 @export var start_day_t := 0.22
@@ -158,19 +159,19 @@ func current_day_label() -> String:
 
 func current_camera_label() -> String:
 	if player_ctrl != null and player_ctrl.view == &"tp":
-		return "3rd Person"
-	return "1st Person"
+		return ScreenWords.w("hamlet.demo.n_3rd_person")
+	return ScreenWords.w("hamlet.demo.n_1st_person")
 
 
 static func _day_phase_name(t: float) -> String:
 	var f := fposmod(t, 1.0)
 	if f < 0.14 or f >= 0.90:
-		return "Morning Home"
+		return "Morning Home"  # l10n: ok (ids of the hours of the day)
 	if f < 0.28:
-		return "Morning Commute"
+		return "Morning Commute"  # l10n: ok (ids of the hours of the day)
 	if f < 0.56:
-		return "Work Hours"
-	return "Market Green"
+		return "Work Hours"  # l10n: ok (ids of the hours of the day)
+	return "Market Green"  # l10n: ok (ids of the hours of the day)
 
 
 func _parse_cli_args(args: PackedStringArray) -> void:
@@ -213,7 +214,7 @@ func _check_startup_prereqs() -> String:
 	if not ClassDB.class_exists("VoxelVolume"):
 		return "REALM Hamlet: RealmVoxel GDExtension failed to load (missing bin/realm_voxel.windows.template_debug.x86_64.dll)."
 	if not ClassDB.class_exists("VoxelNav"):
-		return "REALM Hamlet: VoxelNav class missing from RealmVoxel GDExtension."
+		return ScreenWords.w("hamlet.demo.realm_hamlet_voxelnav_class")
 	return ""
 
 
@@ -226,7 +227,7 @@ func _fail_fast(msg: String, exit_code := 2) -> void:
 		get_tree().quit(exit_code)
 		return
 	MouseCaptureOwner.gameplay(self, false)
-	_show_error_modal("Missing Game Data", msg, exit_code)
+	_show_error_modal(ScreenWords.w("hamlet.demo.missing_game_data"), msg, exit_code)
 
 
 func _show_error_modal(title_txt: String, msg: String, exit_code := 2) -> void:
@@ -277,7 +278,7 @@ func _show_error_modal(title_txt: String, msg: String, exit_code := 2) -> void:
 	v.add_child(body)
 
 	var btn := Button.new()
-	btn.text = "Quit to Desktop"
+	btn.text = ScreenWords.w("hamlet.demo.quit_to_desktop")
 	btn.custom_minimum_size = Vector2(200, 40)
 	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn.add_theme_font_size_override("font_size", 16)
@@ -354,9 +355,7 @@ func _ready() -> void:
 
 	var ok := load_history(ignite_year)
 	if not ok:
-		_fail_fast("REALM Hamlet: failed to stamp settlement %d (seed %d, ignite %d)." % [
-			hamlet_settlement, hamlet_seed, ignite_year
-		], 1)
+		_fail_fast(ScreenWords.w("hamlet.demo.realm_hamlet_failed_to_stamp", {"hamlet_settlement": int(hamlet_settlement), "hamlet_seed": int(hamlet_seed), "ignite_year": int(ignite_year)}), 1)
 		return
 
 	if _initial_view == &"tp" and player_ctrl != null:
@@ -618,8 +617,12 @@ func load_history(p_ignite_year: int) -> bool:
 		years = hamlet_years,
 		ignite_year = ignite_year,
 		auto_hamlet = not _settlement_explicit,
-		sets = preload("res://core/journey_knobs.gd").chronicle_sets(hamlet_overrides),
+		sets = {},
 	}
+	var tell := CultureRegistry.told(hamlet_preset, preload("res://core/journey_knobs.gd").chronicle_sets(hamlet_overrides))
+	cfg["sets"] = tell["sets"]
+	if CultureRegistry.is_told(tell["plan"]):
+		cfg["schema"] = tell["schema"]
 	if ignite_year >= 0:
 		cfg["intensity"] = 200
 		cfg["delay_h"] = 6
@@ -629,7 +632,7 @@ func load_history(p_ignite_year: int) -> bool:
 	site_data = site
 	if site.has("settlement_serial"):
 		hamlet_settlement = int(site.get("settlement_serial", hamlet_settlement))
-	settlement_name = String(site.get("name", "Belorgard"))
+	settlement_name = String(site.get("name", ScreenWords.w("hamlet.activity_stations.belorgard")))
 	place_name = settlement_name if _settlement_explicit else RealmTravelSignpost.HAMLET_PLACE_NAME
 	active_biome_id = _resolve_hamlet_biome_id(site)
 	active_culture_id = _resolve_hamlet_culture_id(site)
@@ -873,16 +876,16 @@ func _bind_world_hud_to_hamlet(site: Dictionary) -> void:
 		"state_token": "open",
 		"clock": {"clock_kind": "standard", "days_remaining": 3, "urgency_tier": "calm", "stage": "simmer", "urgency": 0.25},
 		"surfaces": {
-			"title": "Walk the Lanes of %s" % place_name,
-			"objective": "Explore %s (%d residents) and compare its history." % [place_name, npc_actors.size()],
+			"title": ScreenWords.w("hamlet.demo.walk_the_lanes_of", {"place_name": place_name}),
+			"objective": ScreenWords.w("hamlet.demo.explore_residents_and_compare", {"place_name": place_name, "npc_actors": npc_actors.size()}),
 		},
 	}, cur_tick)
 
 	crafting_data = CraftingData.new()
 	item_ledger = ItemLedger.new(crafting_data, hamlet_seed, setl_id, cur_tick)
-	item_ledger.join_player(local_slot, player_actor.actor_id, "Wayfarer", place_name, active_culture_id, 60)
+	item_ledger.join_player(local_slot, player_actor.actor_id, ScreenWords.w("hamlet.activity_stations.wayfarer"), place_name, active_culture_id, 60)
 
-	var mode_tag := "Year-20 Fire" if ignite_year >= 0 else "Clear"
+	var mode_tag := ScreenWords.w("hamlet.demo.year_20_fire") if ignite_year >= 0 else ScreenWords.w("hamlet.demo.clear")
 	world_hud.bind_world({
 		"player_slot": local_slot,
 		"actor_id": player_actor.actor_id,
@@ -906,7 +909,7 @@ func _bind_world_hud_to_hamlet(site: Dictionary) -> void:
 			"y": 0.0,
 			"discovered": true,
 		}],
-		"opening_hook": "%s stirs under the upland sky (%d residents)." % [place_name, npc_actors.size()],
+		"opening_hook": ScreenWords.w("hamlet.demo.stirs_under_the_upland_sky", {"place_name": place_name, "npc_actors": npc_actors.size()}),
 		"tick": cur_tick,
 		"weather": mode_tag,
 		"save_dir": saves_root,
@@ -1002,8 +1005,8 @@ func _rebuild_history_async(next_ignite: int) -> void:
 	var prev_view := player_ctrl.view if player_ctrl != null else &"fp"
 	if player_ctrl != null:
 		player_ctrl.input_enabled = false
-	var target_s := "Year-20 Fire History (IGN)" if next_ignite >= 0 else "Control History — No Fire (CTL)"
-	_show_loading("Rebuilding %s..." % place_name, "Switching to %s — stamping cottages, villagers & routes" % target_s)
+	var target_s := ScreenWords.w("hamlet.demo.year_20_fire_history_ign") if next_ignite >= 0 else ScreenWords.w("hamlet.demo.control_history_no_fire_ctl")
+	_show_loading(ScreenWords.w("hamlet.demo.rebuilding", {"place_name": place_name}), ScreenWords.w("hamlet.demo.switching_to_stamping_cottages", {"target_s": target_s}))
 	if DisplayServer.get_name() != "headless":
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -1091,7 +1094,7 @@ func _process(dt: float) -> void:
 			var cur_tick := _shown_tick()
 			if cur_tick != _last_calendar_tick:
 				_last_calendar_tick = cur_tick
-				var mode_tag := "Year-20 Fire" if ignite_year >= 0 else "Clear"
+				var mode_tag := ScreenWords.w("hamlet.demo.year_20_fire") if ignite_year >= 0 else ScreenWords.w("hamlet.demo.clear")
 				world_hud.update_calendar_from_tick(cur_tick, place_name, {"weather": mode_tag})
 
 
@@ -1275,7 +1278,7 @@ func _setup_pause_menu() -> void:
 func _update_hud() -> void:
 	if _hud_title == null:
 		return
-	var mode_s := "IGN — Year-20 Fire" if ignite_year >= 0 else "CTL — No Fire"
+	var mode_s := ScreenWords.w("hamlet.demo.ign_year_20_fire") if ignite_year >= 0 else ScreenWords.w("hamlet.demo.ctl_no_fire")
 	var bldgs := (hamlet.get("placed", []) as Array).size()
 	_hud_title.text = "%s  ·  %s" % [place_name, mode_s]
 	var station_suffix := ""
@@ -1284,9 +1287,7 @@ func _update_hud() -> void:
 	var event_suffix := ""
 	if hamlet_events != null and is_instance_valid(hamlet_events):
 		event_suffix = "  |  %s" % hamlet_events.hud_status_summary(local_slot)
-	_hud_stats.text = "Pop: %d  |  Lots: %d  |  Time: %s  |  View: %s%s%s" % [
-		npc_actors.size(), bldgs, current_day_label(), current_camera_label(), station_suffix, event_suffix
-	]
+	_hud_stats.text = ScreenWords.w("hamlet.demo.pop_lots_time_view", {"npc_actors": npc_actors.size(), "bldgs": int(bldgs), "current_day_label": current_day_label(), "current_camera_label": current_camera_label(), "station_suffix": station_suffix, "event_suffix": event_suffix})
 	_hud_hints.visible = false          # Stage 3: no developer key line on screen (its toggle is gone)
 
 
@@ -1317,17 +1318,17 @@ func hamlet_prompt_pairs() -> Array:
 	if not is_instance_valid(player_actor):
 		return []
 	if player_actor.is_down():
-		return [[&"", "You are down."]]
+		return [[&"", ScreenWords.w("hamlet.demo.you_are_down")]]
 	var t := interact_target()
 	if t.is_empty():
 		return []
 	if String(t.get("kind", "")) == "talk":
 		var nm := _resident_name(t)
-		return [[&"interact", ("Talk to %s" % nm) if nm != "" else "Talk"]]
+		return [[&"interact", (ScreenWords.w("hamlet.demo.talk_to", {"nm": nm})) if nm != "" else ScreenWords.w("hamlet.demo.talk")]]
 	if String(t.get("kind", "")) == ValleyUplandPlace.SPEC_KIND:
 		return [[&"interact", String(t["words"])]]
 	var id := String(t.get("site_id", ""))
-	return [[&"interact", String(PROMPT_WORDS.get(id, String(t.get("short_label", "Use"))))]]
+	return [[&"interact", ScreenWords.w(PROMPT_WORDS.get(id, String(t.get("short_label", ScreenWords.w("hamlet.demo.use")))))]]
 
 
 ## Where the player looks, flat: the camera in third person (the hero may face elsewhere), the hero's facing in
@@ -1709,7 +1710,7 @@ func _run_test_sweep() -> void:
 		reasons.append("dist=%.1fm<20m" % dist_m)
 
 	var ok := reasons.is_empty()
-	var suffix := "" if ok else (" reasons=[%s]" % ", ".join(reasons))
+	var suffix := "" if ok else (" reasons=[%s]" % ", ".join(reasons))  # l10n: ok (a line of the log)
 	print("HAMLET_SWEEP %s settlement=%s(s%d) seed=%d ignite=%d buildings=%d residents=%d frames=%d dist=%.1fm cottage_slot=%d entered=%s green=%s ret_green=%s lane=%s falls=%d respawns=%d nan=%d uncovered=%d med=%.2fms p99=%.2fms worst=%.2fms%s" % [
 		"PASS" if ok else "FAIL", settlement_name, hamlet_settlement, hamlet_seed, ignite_year, buildings, residents,
 		total_frames, dist_m, cottage_slot, str(entered_cottage), str(reached_green), str(returned_green),

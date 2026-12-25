@@ -9,6 +9,7 @@ extends "res://tests/wild/test_place_bodies_stand.gd"
 ##   FW6  one who died there is gone, today, tomorrow and after a load; the others are as they were
 ##   FW7  no SCRIPT ERROR
 ##   FW8  a storm sends him in; when it clears he is out again
+##   FW9  saved half way to his next work and loaded: he stands once, at what is his by the hour
 ## Env: Y_COUNTRY_SEED (5), Y_BODIES=<kind,kind> (default windmill,spore_shrine,sulfur_vent)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_folk_walk.gd   (some minutes)
 

@@ -9,8 +9,11 @@
   "sell": "Sell %s for %d cp",
   "sell_hint": "You carry %d.",
   "leave_stall": "Leave the stall",
+  "steal": "Lift something while %s looks away",
+  "steal_hint": "Theft is a deed. Eyes in the square may be on you.",
   "stall_title": "%s's Stall",
   "stall_title_anon": "A Stall",
+  "stall_road": "The %s came by the road from %s.",
   "stall_body": "Wares laid out at %s's own prices.",
   "fact_purse": "Your purse",
   "fact_stall_purse": "Stall purse",
@@ -28,7 +31,10 @@
   "no_trade": "No trade.",
   "rested": "Slept the night at the inn of %s for %d cp.",
   "rest_save": "%s — Inn Rest",
-  "no_bed": "The inn of %s has no bed for you tonight (%d cp a night)."
+  "no_bed": "The inn of %s has no bed for you tonight (%d cp a night).",
+  "stall_nobody": "A cloth lies over the board. Nobody keeps this stall.",
+  "stall_not_today": "A cloth lies over the board. %s is not at the stall today.",
+  "stall_shut": "Nobody is behind the stall now. %s keeps it from %d to %d o'clock."
  },
  "card_material": "forge_iron"
 }

@@ -138,7 +138,14 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				D.stone(c, p4.x, p4.y, c.rrange(0.25, 0.5), c.rrange(0.2, 0.45), "rubble")
 	if D.used(spec, "robbed"):
 		for h: Vector2 in homes:
-			var q5 := mid + ((h - mid) * 0.6).rotated(0.5)
+			var q5 := Vector2.INF                                 # not where he comes in (Y): the first turn that leaves his way free
+			for turn: float in [0.5, -0.5, 1.1, -1.1, 1.7, -1.7, PI]:
+				var q6 := mid + ((h - mid) * 0.6).rotated(turn)
+				if Geometry2D.get_closest_point_to_segment(q6, homes[1], post).distance_to(q6) > 1.7:
+					q5 = q6
+					break
+			if not q5.is_finite():
+				continue
 			c.blob("soil", Vector3(c.vi(q5.x), c.ground_m(q5.x, q5.y), c.vk(q5.y)), Vector3(5.0, 3.0, 4.0), 0.3, true)
 	# The stone at the gap: whose hill it was, in strokes along its edge.
 	var sp := Vector2(-side * 2.3, 19.0)

@@ -11,29 +11,30 @@ extends Control
 ##   - Caravan & settlement state diffs, Chronicle Book diff, and state-hash divergence
 ## Also renders a crisp side-by-side Dev Worldline UI Control.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _DataRoot = preload("res://core/data_root.gd")
 const _QuestDirector = preload("res://quests/quest_director.gd")
 const _ChronicleBook = preload("res://ui/chronicle_book.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 
 const GOOD_LABELS := {
-	"grain": "Grain",
-	"meat_fish": "Meat & Fish",
-	"timber": "Timber",
-	"stone": "Stone",
-	"iron": "Iron",
-	"tools_weapons": "Tools & Arms",
-	"cloth": "Cloth",
-	"luxury": "Luxury",
+	"grain": "worldline.grain",
+	"meat_fish": "worldline.meat_fish",
+	"timber": "worldline.timber",
+	"stone": "worldline.stone",
+	"iron": "worldline.iron",
+	"tools_weapons": "worldline.tools_arms",
+	"cloth": "worldline.cloth",
+	"luxury": "worldline.luxury",
 }
 
 const DEED_LABELS := {
-	"burn_granary": "DEED_BURN_BUILDING (Granary Arson)",
-	"deliver_grain": "DEED_DELIVER_GOODS (4,000 Grain Relief)",
-	"raid_caravan": "DEED_RAID_CARAVAN (Road Ambush)",
-	"escort_caravan": "DEED_ESCORT_CARAVAN (Safe Escort)",
-	"kill_bandit_captain": "DEED_KILL_BANDIT_CAPTAIN (Clear Threat)",
-	"none": "NO-OP CONTROL (Negative Control)",
+	"burn_granary": "worldline.deed_burn_building_granary",
+	"deliver_grain": "worldline.deed_deliver_goods_4_000_grain",
+	"raid_caravan": "worldline.deed_raid_caravan_road_ambush",
+	"escort_caravan": "worldline.deed_escort_caravan_safe_escort",
+	"kill_bandit_captain": "worldline.deed_kill_bandit_captain_clear",
+	"none": "worldline.no_op_control_negative_control",
 }
 
 var report: Dictionary = {}
@@ -173,7 +174,7 @@ static func run_scenario(params: Dictionary) -> Dictionary:
 
 	# 3. Submit player deed ONLY to Player Worldline (unless deed == "none" negative control)
 	var dir_plr := _QuestDirector.new(null, seed_val)
-	var deed_result := {"ok": true, "action": "NONE"}
+	var deed_result := {"ok": true, "action": "NONE"}  # l10n: ok (the id of an action)
 	match deed_name:
 		"burn_granary":
 			var pct := int(params.get("amount", 90))
@@ -192,7 +193,7 @@ static func run_scenario(params: Dictionary) -> Dictionary:
 		"kill_bandit_captain":
 			deed_result = dir_plr.deed_kill_bandit_captain(ch_plr, player_slot, target_setl, target_sit_id)
 		"none":
-			deed_result = {"ok": true, "action": "NONE"}
+			deed_result = {"ok": true, "action": "NONE"}  # l10n: ok (the id of an action)
 		_:
 			return {"ok": false, "error": "Unknown Worldline deed scenario: " + deed_name}
 
@@ -207,7 +208,7 @@ static func run_scenario(params: Dictionary) -> Dictionary:
 	var v_ctl: Object = ch_ctl.view()
 	var v_plr: Object = ch_plr.view()
 	var setl_names := _settlement_name_map(ch_plr)
-	var focus_name := String(setl_names.get(target_setl, "Settlement"))
+	var focus_name := String(setl_names.get(target_setl, ScreenWords.w("worldline.settlement")))
 
 	var pb_ctl: Dictionary = v_ctl.prices(target_setl)
 	var pb_plr: Dictionary = v_plr.prices(target_setl)
@@ -258,7 +259,7 @@ static func run_scenario(params: Dictionary) -> Dictionary:
 			"settlement_name": focus_name,
 			"caravan_id": target_caravan_id,
 			"deed": deed_name,
-			"deed_label": String(DEED_LABELS.get(deed_name, deed_name)),
+			"deed_label": ScreenWords.w(DEED_LABELS.get(deed_name, deed_name)),
 			"forward_days": forward_days,
 			"player_slot": player_slot,
 		},
@@ -311,7 +312,7 @@ static func _settlement_name_map(ch: Object) -> Dictionary:
 	var out := {}
 	for s in ch.get_settlements():
 		if s is Dictionary:
-			out[int(s["id"])] = String(s.get("name", "Settlement"))
+			out[int(s["id"])] = String(s.get("name", ScreenWords.w("worldline.settlement")))
 	return out
 
 
@@ -330,7 +331,7 @@ static func _diff_price_board(pb_ctl: Dictionary, pb_plr: Dictionary) -> Array[D
 		out.append({
 			"good_index": i,
 			"theme_id": tid,
-			"label": String(GOOD_LABELS.get(tid, tid.capitalize())),
+			"label": ScreenWords.w(GOOD_LABELS.get(tid, tid.capitalize())),
 			"core_token": String(p.get("core_token", "")),
 			"base": float(p.get("base", 1.0)),
 			"control_price": cp,
@@ -411,7 +412,7 @@ static func _diff_situations(sits_ctl: Array, sits_plr: Array, setl_names: Dicti
 			"id": int(ref_s.get("id", 0)),
 			"kind": String(ref_s.get("kind_token", "")),
 			"place": int(ref_s.get("place", 0)),
-			"settlement_name": String(setl_names.get(int(ref_s.get("place", 0)), "Valley")),
+			"settlement_name": String(setl_names.get(int(ref_s.get("place", 0)), ScreenWords.w("worldline.valley"))),
 			"control_state": c_state,
 			"player_state": p_state,
 			"control_days": c_days,
@@ -485,9 +486,9 @@ static func _diff_caravans(cars_ctl: Array, cars_plr: Array, setl_names: Diction
 				"control_status": c_st,
 				"player_status": p_st,
 				"control_dest": c_dest,
-				"control_dest_name": String(setl_names.get(c_dest, "Home")),
+				"control_dest_name": String(setl_names.get(c_dest, ScreenWords.w("worldline.home"))),
 				"player_dest": p_dest,
-				"player_dest_name": String(setl_names.get(p_dest, "Home")),
+				"player_dest_name": String(setl_names.get(p_dest, ScreenWords.w("worldline.home"))),
 				"control_progress": c_prog,
 				"player_progress": p_prog,
 				"cargo_delta": p_cargo_sum - c_cargo_sum,
@@ -568,7 +569,7 @@ static func _annals_excerpt(book_data: Dictionary, limit: int) -> Array[String]:
 	var annals: Array = (book_data.get("chapters", {}) as Dictionary).get("annals", [])
 	for i in mini(limit, annals.size()):
 		var e: Dictionary = annals[i]
-		var tag := "[WORLDLINE] " if bool(e.get("worldline", false)) else ""
+		var tag := ScreenWords.w("worldline.worldline") if bool(e.get("worldline", false)) else ""
 		var date_s := _ChronicleFormat.format_date_short(String(e.get("date", "")), int(e.get("tick", -1)))
 		var ev_tag_lbl := String(e.get("tag_label", ""))
 		var body_s := String(e.get("body", ""))
@@ -645,38 +646,24 @@ func _render_ui() -> void:
 	var top_row := HBoxContainer.new()
 	top_row.add_theme_constant_override(&"separation", 12)
 	hdr_vb.add_child(top_row)
-	top_row.add_child(_lbl("DEV WORLDLINE DIVERGENCE VIEWER", 22, Color("#f2e6c8")))
-	top_row.add_child(_badge("DIVERGED" if diverged else "IDENTICAL", Color("#9a2c20") if diverged else Color("#2f5a3c"), Color("#fff7e8")))
+	top_row.add_child(_lbl(ScreenWords.w("worldline.dev_worldline_divergence_viewer"), 22, Color("#f2e6c8")))
+	top_row.add_child(_badge(ScreenWords.w("worldline.diverged") if diverged else ScreenWords.w("worldline.identical"), Color("#9a2c20") if diverged else Color("#2f5a3c"), Color("#fff7e8")))
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_row.add_child(spacer)
 	var base_date_lbl := _ChronicleFormat.format_date_short(String(sc.get("baseline_date", "")), int(sc.get("baseline_tick", -1)))
 	var end_date_lbl := _ChronicleFormat.format_date_short(String(plr.get("date", "")), int(plr.get("tick", -1)))
-	top_row.add_child(_lbl("%s  |  Seed %d  |  %s → %s (+%dd)" % [
-		String(sc.get("preset", "")),
-		int(sc.get("seed", 1)),
-		base_date_lbl,
-		end_date_lbl,
-		int(sc.get("forward_days", 0)),
-	], 14, Color("#9eb4d6")))
+	top_row.add_child(_lbl(ScreenWords.w("worldline.seed_d", {"preset": String(sc.get("preset", "")), "seed": int(sc.get("seed", 1)), "base_date_lbl": base_date_lbl, "end_date_lbl": end_date_lbl, "forward_days": int(sc.get("forward_days", 0))}), 14, Color("#9eb4d6")))
 
 	var sub_row := HBoxContainer.new()
 	sub_row.add_theme_constant_override(&"separation", 16)
 	hdr_vb.add_child(sub_row)
-	sub_row.add_child(_lbl("Focus: %s  |  Player Slot %d Deed: %s" % [
-		String(sc.get("settlement_name", "")),
-		int(sc.get("player_slot", 0)),
-		String(sc.get("deed_label", "")),
-	], 14, Color("#ffd17a")))
+	sub_row.add_child(_lbl(ScreenWords.w("worldline.focus_player_slot_deed", {"settlement_name": String(sc.get("settlement_name", "")), "player_slot": int(sc.get("player_slot", 0)), "deed_label": String(sc.get("deed_label", ""))}), 14, Color("#ffd17a")))
 	var sp2 := Control.new()
 	sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sub_row.add_child(sp2)
 	var hash_cmp := "≠" if diverged else "="
-	sub_row.add_child(_lbl("Control H=%s   %s   Player H=%s" % [
-		String(ctl.get("state_hash", "")),
-		hash_cmp,
-		String(plr.get("state_hash", "")),
-	], 13, Color("#7dd3fc") if diverged else Color("#6ee787")))
+	sub_row.add_child(_lbl(ScreenWords.w("worldline.control_h_player_h", {"state_hash": String(ctl.get("state_hash", "")), "hash_cmp": hash_cmp, "state_hash2": String(plr.get("state_hash", ""))}), 13, Color("#7dd3fc") if diverged else Color("#6ee787")))
 
 	# 2. Middle Row: Left = 8-Good Price Delta Table, Right = Situation & Settlement Impact
 	var mid_row := HBoxContainer.new()
@@ -694,14 +681,14 @@ func _render_ui() -> void:
 	var p_vb := VBoxContainer.new()
 	p_vb.add_theme_constant_override(&"separation", 8)
 	price_card.add_child(p_vb)
-	p_vb.add_child(_lbl("8-GOOD LOCAL PRICE DIVERGENCE — %s" % String(sc.get("settlement_name", "")).to_upper(), 16, Color("#ffd782")))
+	p_vb.add_child(_lbl(ScreenWords.w("worldline.n_8_good_local_price_divergence", {"settlement_name": String(sc.get("settlement_name", "")).to_upper()}), 16, Color("#ffd782")))
 
 	var grid := GridContainer.new()
 	grid.columns = 7
 	grid.add_theme_constant_override(&"h_separation", 12)
 	grid.add_theme_constant_override(&"v_separation", 6)
 	p_vb.add_child(grid)
-	for h: String in ["Good", "Base", "Control", "Player", "Delta", "% Shift", "Band Shift"]:
+	for h: String in [ScreenWords.w("worldline.good"), ScreenWords.w("worldline.base"), "Control", ScreenWords.w("worldline.player"), ScreenWords.w("worldline.delta"), ScreenWords.w("worldline.shift"), ScreenWords.w("worldline.band_shift")]:
 		grid.add_child(_lbl(h, 13, Color("#94a9c9")))
 
 	for pd in report.get("price_deltas", []):
@@ -739,18 +726,12 @@ func _render_ui() -> void:
 		bar_box.add_child(bvb)
 		var c_stk := _ChronicleFormat.format_int_commas(int(round(float(top_pd["control_stock"]))))
 		var p_stk := _ChronicleFormat.format_int_commas(int(round(float(top_pd["player_stock"]))))
-		bvb.add_child(_lbl("Peak Price Shock: %s  (Control %.2f → Player %.2f, Stock %s → %s)" % [
-			String(top_pd["label"]),
-			float(top_pd["control_price"]),
-			float(top_pd["player_price"]),
-			c_stk,
-			p_stk,
-		], 13, Color("#ffdf9e")))
+		bvb.add_child(_lbl(ScreenWords.w("worldline.peak_price_shock_control_player", {"label": String(top_pd["label"]), "control_price": "%.2f" % [float(top_pd["control_price"])], "player_price": "%.2f" % [float(top_pd["player_price"])], "c_stk": c_stk, "p_stk": p_stk}), 13, Color("#ffdf9e")))
 		var max_p := maxf(0.1, maxf(float(top_pd["control_price"]), float(top_pd["player_price"])))
 		var top_delta := float(top_pd["delta"])
 		var plr_col := Color("#ff7b72") if top_delta > 0.005 else (Color("#6ee787") if top_delta < -0.005 else Color("#58b8ff"))
 		bvb.add_child(_bar_row("Control", float(top_pd["control_price"]) / max_p, Color("#58b8ff"), "%.2f" % float(top_pd["control_price"])))
-		bvb.add_child(_bar_row("Player ", float(top_pd["player_price"]) / max_p, plr_col, "%.2f" % float(top_pd["player_price"])))
+		bvb.add_child(_bar_row(ScreenWords.w("worldline.player_2"), float(top_pd["player_price"]) / max_p, plr_col, "%.2f" % float(top_pd["player_price"])))
 
 	# Right card: Situations, Settlement & Caravan Divergence
 	var impact_card := _dev_card(Color("#151b27"), Color("#2a354b"))
@@ -760,19 +741,13 @@ func _render_ui() -> void:
 	var i_vb := VBoxContainer.new()
 	i_vb.add_theme_constant_override(&"separation", 8)
 	impact_card.add_child(i_vb)
-	i_vb.add_child(_lbl("SITUATION, SETTLEMENT & CARAVAN IMPACT", 16, Color("#ffd782")))
+	i_vb.add_child(_lbl(ScreenWords.w("worldline.situation_settlement_caravan"), 16, Color("#ffd782")))
 
-	i_vb.add_child(_lbl("Summary: %s (max why depth %d)  |  %s  |  %s  |  %s" % [
-		_ChronicleFormat.plural(int(metrics.get("worldline_event_count", 0)), "Worldline Event"),
-		int(metrics.get("max_why_depth", 0)),
-		_ChronicleFormat.plural(int(metrics.get("situation_diff_count", 0)), "Situation Diff"),
-		_ChronicleFormat.plural(int(metrics.get("settlement_diff_count", 0)), "Settlement Diff"),
-		_ChronicleFormat.plural(int(metrics.get("caravan_diff_count", 0)), "Caravan Diff"),
-	], 12, Color("#9eb4d6"), true))
+	i_vb.add_child(_lbl(ScreenWords.w("worldline.summary_max_why_depth", {"worldline_event_coun": _ChronicleFormat.plural(int(metrics.get("worldline_event_count", 0)), ScreenWords.w("worldline.worldline_event")), "max_why_depth": int(metrics.get("max_why_depth", 0)), "situation_diff_count": _ChronicleFormat.plural(int(metrics.get("situation_diff_count", 0)), ScreenWords.w("worldline.situation_diff")), "settlement_diff_coun": _ChronicleFormat.plural(int(metrics.get("settlement_diff_count", 0)), ScreenWords.w("worldline.settlement_diff")), "caravan_diff_count": _ChronicleFormat.plural(int(metrics.get("caravan_diff_count", 0)), ScreenWords.w("worldline.caravan_diff"))}), 12, Color("#9eb4d6"), true))
 
 	var sdiffs: Array = report.get("situation_diffs", [])
 	if sdiffs.is_empty():
-		i_vb.add_child(_lbl("No Situation divergences recorded.", 13, Color("#8b96a8")))
+		i_vb.add_child(_lbl(ScreenWords.w("worldline.no_situation_divergences"), 13, Color("#8b96a8")))
 	else:
 		for si in mini(4, sdiffs.size()):
 			var sd: Dictionary = sdiffs[si]
@@ -784,7 +759,7 @@ func _render_ui() -> void:
 			hdr_s.add_theme_constant_override(&"separation", 6)
 			rvb.add_child(hdr_s)
 			if bool(sd["player_linked"]):
-				hdr_s.add_child(_badge("WORLDLINE", Color("#9a2c20"), Color("#fff7e8")))
+				hdr_s.add_child(_badge(ScreenWords.w("worldline.worldline_2"), Color("#9a2c20"), Color("#fff7e8")))
 			hdr_s.add_child(_badge(String(sd["diff_kind"]).to_upper(), Color("#2e4466"), Color("#d6e6ff")))
 			hdr_s.add_child(_lbl("%s @ %s" % [String(sd["kind"]).replace("_", " ").capitalize(), String(sd["settlement_name"])], 13, Color("#f2ead8")))
 			var c_st := String(sd["control_state"]).to_upper()
@@ -793,9 +768,9 @@ func _render_ui() -> void:
 			var p_days_i := int(sd["player_days"])
 			var c_days_s := "%dd" % c_days_i if (c_st == "OPEN" and c_days_i >= 0) else "—"
 			var p_days_s := "%dd" % p_days_i if (p_st == "OPEN" and p_days_i >= 0) else "—"
-			var detail_txt := "State: %s → %s" % [c_st, p_st]
+			var detail_txt := ScreenWords.w("worldline.state", {"c_st": c_st, "p_st": p_st})
 			if c_days_s != "—" or p_days_s != "—":
-				detail_txt += "   |   Clock Remaining: %s → %s" % [c_days_s, p_days_s]
+				detail_txt += ScreenWords.w("worldline.clock_remaining", {"c_days_s": c_days_s, "p_days_s": p_days_s})
 			rvb.add_child(_lbl(detail_txt, 12, Color("#c6d2e6")))
 			i_vb.add_child(row_card)
 
@@ -803,22 +778,16 @@ func _render_ui() -> void:
 	for st_d in st_diffs.slice(0, 2):
 		var scard := _dev_card(Color("#192130"), Color("#8c3b24") if (bool(st_d.get("famine_player", false)) and not bool(st_d.get("famine_control", false))) else Color("#33415c"))
 		var s_parts: Array[String] = []
-		s_parts.append("FoodSec %.0f%% → %.0f%%" % [
-			float(st_d["food_security_control"]) * 100.0,
-			float(st_d["food_security_player"]) * 100.0,
-		])
-		s_parts.append("Unrest %.0f%% → %.0f%%" % [
-			float(st_d["unrest_control"]) * 100.0,
-			float(st_d["unrest_player"]) * 100.0,
-		])
+		s_parts.append(ScreenWords.w("worldline.foodsec", {"food_security_contro": "%.0f" % [float(st_d["food_security_control"]) * 100.0], "food_security_player": "%.0f" % [float(st_d["food_security_player"]) * 100.0]}))
+		s_parts.append(ScreenWords.w("worldline.unrest", {"unrest_control": "%.0f" % [float(st_d["unrest_control"]) * 100.0], "unrest_player": "%.0f" % [float(st_d["unrest_player"]) * 100.0]}))
 		var fam_c := bool(st_d.get("famine_control", false))
 		var fam_p := bool(st_d.get("famine_player", false))
 		if fam_c != fam_p:
-			s_parts.append("Famine: %s → %s" % ["YES" if fam_c else "NO", "YES" if fam_p else "NO"])
+			s_parts.append(ScreenWords.w("worldline.famine", {"fam_c": "YES" if fam_c else "NO", "fam_p": "YES" if fam_p else "NO"}))
 		var r_delta := int(st_d.get("ruined_delta", 0))
 		if r_delta != 0:
-			s_parts.append("Ruined %+d" % r_delta)
-		scard.add_child(_lbl("Settlement %s: %s" % [String(st_d["name"]), "  |  ".join(s_parts)], 12, Color("#d4deee"), true))
+			s_parts.append(ScreenWords.w("worldline.ruined", {"r_delta": "%+d" % [r_delta]}))
+		scard.add_child(_lbl(ScreenWords.w("worldline.settlement_2", {"name": String(st_d["name"]), "join": "  |  ".join(s_parts)}), 12, Color("#d4deee"), true))
 		i_vb.add_child(scard)
 
 	var car_limit := 2 if st_diffs.is_empty() else 1
@@ -842,7 +811,7 @@ func _render_ui() -> void:
 	var w_vb := VBoxContainer.new()
 	w_vb.add_theme_constant_override(&"separation", 6)
 	why_card.add_child(w_vb)
-	w_vb.add_child(_lbl("CAUSAL WORLDLINE CHAIN  (worldline(ev) == true  &  why())", 15, Color("#ffae66")))
+	w_vb.add_child(_lbl(ScreenWords.w("worldline.causal_worldline_chain"), 15, Color("#ffae66")))
 
 	var wl_evs: Array = report.get("worldline_events", [])
 	# Pick the deepest causal chain event first so the viewer displays the full multi-hop causal tree!
@@ -855,7 +824,7 @@ func _render_ui() -> void:
 		return int(a["id"]) > int(b["id"])
 	)
 	if sorted_wl.is_empty():
-		w_vb.add_child(_lbl("No player-linked Worldline events (Control == Control).", 13, Color("#8b96a8")))
+		w_vb.add_child(_lbl(ScreenWords.w("worldline.no_player_linked_worldline"), 13, Color("#8b96a8")))
 	else:
 		for wi in mini(2, sorted_wl.size()):
 			var we: Dictionary = sorted_wl[wi]
@@ -864,9 +833,9 @@ func _render_ui() -> void:
 			wcv.add_theme_constant_override(&"separation", 3)
 			wc.add_child(wcv)
 			var wchain: Array = we.get("why", [])
-			wcv.add_child(_lbl("Event #%d (depth %d, worldline=TRUE)" % [int(we["id"]) & 0xFFFFFFFF, wchain.size()], 12, Color("#ffb370")))
+			wcv.add_child(_lbl(ScreenWords.w("worldline.event_depth_worldline_true", {"id": int(int(we["id"]) & 0xFFFFFFFF), "wchain": wchain.size()}), 12, Color("#ffb370")))
 			for hi in mini(4, wchain.size()):
-				var prefix := "● " if hi == 0 else ("   ".repeat(hi) + "↳ caused by: ")
+				var prefix := "● " if hi == 0 else ("   ".repeat(hi) + ScreenWords.w("worldline.caused_by"))
 				var hcol := Color("#fff0d4") if hi == 0 else (Color("#ff9e78") if hi == wchain.size() - 1 else Color("#c9d4e6"))
 				wcv.add_child(_lbl(prefix + _ChronicleFormat.format_why_line(String(wchain[hi])), 12, hcol, true))
 			w_vb.add_child(wc)
@@ -879,7 +848,7 @@ func _render_ui() -> void:
 	bk_vb.add_theme_constant_override(&"separation", 6)
 	book_card.add_child(bk_vb)
 	var bdiff: Dictionary = report.get("chronicle_book_diff", {})
-	bk_vb.add_child(_lbl("CHRONICLE BOOK ANNALS DIFF  (%s)" % ("DISTINCT" if bool(bdiff.get("distinct", false)) else "IDENTICAL"), 15, Color("#8be9fd")))
+	bk_vb.add_child(_lbl(ScreenWords.w("worldline.chronicle_book_annals_diff", {"distinct": (ScreenWords.w("worldline.distinct") if bool(bdiff.get("distinct", false)) else ScreenWords.w("worldline.identical"))}), 15, Color("#8be9fd")))
 
 	var cols := HBoxContainer.new()
 	cols.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -893,7 +862,7 @@ func _render_ui() -> void:
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override(&"separation", 5)
 	c_box.add_child(cv)
-	cv.add_child(_lbl("CONTROL ANNALS (No Deed)", 12, Color("#7dd3fc")))
+	cv.add_child(_lbl(ScreenWords.w("worldline.control_annals_no_deed"), 12, Color("#7dd3fc")))
 	for ln in (bdiff.get("control_annals_excerpt", []) as Array).slice(0, 4):
 		cv.add_child(_bullet_row(String(ln), 11, Color("#b8c4d8")))
 
@@ -903,7 +872,7 @@ func _render_ui() -> void:
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override(&"separation", 5)
 	p_box.add_child(pv)
-	pv.add_child(_lbl("PLAYER WORLDLINE ANNALS", 12, Color("#ffb370")))
+	pv.add_child(_lbl(ScreenWords.w("worldline.player_worldline_annals"), 12, Color("#ffb370")))
 	for ln in (bdiff.get("player_annals_excerpt", []) as Array).slice(0, 4):
 		var s := String(ln)
 		pv.add_child(_bullet_row(s, 11, Color("#ffe39e") if s.find("[WORLDLINE]") != -1 else Color("#d2c8be")))
@@ -911,19 +880,13 @@ func _render_ui() -> void:
 
 static func _format_caravan_diff_line(cd: Dictionary) -> String:
 	var parts: Array[String] = []
-	parts.append("Caravan #%d: %s (%s) → %s (%s)" % [
-		int(cd["id"]) & 0xFFFFFFFF,
-		String(cd["control_status"]).to_upper(),
-		String(cd["control_dest_name"]),
-		String(cd["player_status"]).to_upper(),
-		String(cd["player_dest_name"]),
-	])
+	parts.append(ScreenWords.w("worldline.caravan", {"id": int(int(cd["id"]) & 0xFFFFFFFF), "control_status": String(cd["control_status"]).to_upper(), "control_dest_name": String(cd["control_dest_name"]), "player_status": String(cd["player_status"]).to_upper(), "player_dest_name": String(cd["player_dest_name"])}))
 	var cdelta := float(cd.get("cargo_delta", 0.0))
 	var cd_days := int(cd.get("cooldown_delta_days", 0))
 	if absf(cdelta) >= 0.05 or cd_days == 0:
-		parts.append("Cargo Delta %+.1f" % cdelta)
+		parts.append(ScreenWords.w("worldline.cargo_delta", {"cdelta": "%+.1f" % [cdelta]}))
 	if cd_days != 0:
-		var cd_lbl := "Rebuild Cooldown" if (String(cd["player_status"]) == "idle" and cd_days > 0) else "Schedule"
+		var cd_lbl := ScreenWords.w("worldline.rebuild_cooldown") if (String(cd["player_status"]) == "idle" and cd_days > 0) else ScreenWords.w("worldline.schedule")
 		parts.append("%s %+dd" % [cd_lbl, cd_days])
 	return "  |  ".join(parts)
 

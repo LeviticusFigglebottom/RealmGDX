@@ -85,7 +85,24 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.act(c, "toll", side * (lane + 0.7), tz + 3.6, side * PI * 0.5)
 	D.person(c, "keeper", side * (lane + 3.0), tz + 3.7, -side * PI * 0.5, 0.125)
 	if is_nan(D.water(spec)):                                # over the country's bridge the way in is the road itself
-		D.way(c, spec, 1.5)
+		if PoiBody.land_at(spec, 0.0, c.half.y - 0.3) > -0.2:
+			D.way(c, spec, 1.5)
+		for s3: float in [1.0, -1.0]:
+			_down_to_land(c, spec, span + 1.25, s3, minf(lane, 1.75))
+
+
+## Where the land falls away from the bridge's foot the road goes down with it: a causeway from the foot, a voxel in three, until it
+## meets the ground. Level slabs at the edge of the ground were an island nobody could step off.
+static func _down_to_land(c: PoiCanvas, spec: Dictionary, foot: float, way: float, wide: float) -> void:
+	for n in int((c.half.y - 0.3 - foot) * PoiCanvas.INV):
+		var z := way * (foot + float(n) * PoiCanvas.S)
+		var down := n / 3
+		if -PoiBody.land_at(spec, 0.0, z) * PoiCanvas.INV < float(down) + 1.0:
+			return
+		var top := c.gy - 1 - down
+		c.courses("stone", c.vi(-wide), maxi(top - 5, 1), c.vk(z), c.vi(wide) - 1, top - 1, c.vk(z))
+		for i in range(c.vi(-wide), c.vi(wide)):
+			c.fill_id(D.earth(c, "path", i, c.vk(z)), i, top, c.vk(z), i, top, c.vk(z))
 
 
 static func _tower(c: PoiCanvas, lane: float, z: float, side: float) -> void:

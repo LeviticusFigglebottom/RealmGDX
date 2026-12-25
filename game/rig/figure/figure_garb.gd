@@ -955,8 +955,8 @@ func _hat(gr: FigureGear, kind: String) -> void:
 			_feather(_named("leaf"), _named("ochre"), _at(-2.7, 6.4, 0.9), Vector3(-0.35, 1, -0.4), 2.4, 0.42)
 		"mushroom":
 			# a felt cap of that shape: pressed, sat on, darker at the edge, a few pale flecks of wool in it
-			o.loft(HEAD, g, 0, 2, [[h + 5.3, 0, -0.3, 4.3, 4.3], [h + 5.75, 0.05, -0.35, 4.75, 4.65], [h + 6.7, 0.15, -0.45, 4.3, 4.2], [h + 7.7, 0.3, -0.6, 3.0, 2.9], [h + 8.35, 0.4, -0.7, 1.3, 1.3]], {pat = FigureOps.FOLDS, pf = 4.0, ps = 0.55, pd = 0.2})
-			o.ell(HEAD, g, _at(1.3, 8.1, 0.9), Vector3(1.3, 0.8, 1.2), {mode = FigureOps.CUT, only = g})
+			o.loft(HEAD, g, 0, 2, [[h + 5.3, 0, -0.3, 4.3, 4.3], [h + 5.75, 0.05, -0.35, 4.75, 4.65], [h + 6.7, 0.15, -0.45, 4.3, 4.2], [h + 7.6, 0.25, -0.55, 3.35, 3.25], [h + 8.3, 0.35, -0.65, 2.1, 2.0], [h + 8.7, 0.4, -0.7, 0.6, 0.6]], {pat = FigureOps.FOLDS, pf = 4.0, ps = 0.55, pd = 0.2})
+			o.ell(HEAD, g, _at(2.1, 8.5, 1.2), Vector3(1.2, 0.8, 1.1), {mode = FigureOps.CUT, only = g})
 			o.box(HEAD, g, _at(0, 3.5, 0), Vector3(9, 2.0, 9), 0.0, {mode = FigureOps.CUT, only = g})
 			o.loft(HEAD, _named("bark"), 0, 2, [[h + 5.4, 0, -0.3, 3.2, 3.4], [h + 5.8, 0, -0.3, 3.9, 3.9]], {pat = FigureOps.STRIPES, pf = 1.4, ps = 0.4})
 			for p: Array in [[-2.7, 6.9, 2.4, 0.5], [1.0, 6.6, 3.9, 0.38], [3.3, 6.8, 0.6, 0.45], [-3.6, 6.4, -1.2, 0.36], [-0.6, 7.9, -2.6, 0.45]]:

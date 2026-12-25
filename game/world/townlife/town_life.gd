@@ -171,6 +171,8 @@ func region_towns(lv: Node) -> Array:
 			var cast_v: Variant = casts.get(String(r.get("id", "")), null)
 			var cast: Dictionary = cast_v if cast_v is Dictionary else SettlementPeople.cast(r, seed_val)
 			t["own_people"] = true
+			var vacant: Array = SettlementPeople.vacant_homes(r)      # cloud X roles: an empty house for sale is no shop front
+			t["buildings"] = (t["buildings"] as Array).filter(func(bl: Dictionary) -> bool: return not vacant.has(String(bl["id"])))
 			t["people"] = TownSizes.people_of(cast)
 			out.append(t)
 	return out
@@ -276,6 +278,12 @@ func rhythm_at(lv: Node, sid: String) -> Dictionary:
 	if h != null and h.has_method(&"rhythm_at"):
 		return h.call(&"rhythm_at", self, lv, sid) as Dictionary
 	return {}
+
+
+## How this business's keeper meets a man his town's watch holds a warrant for (ValleyLawTowns.shop_manner).
+func manner_of(lv: Node, b: Dictionary) -> String:
+	var ll := ValleyLawLife.of(lv) if lv is LivingValley else null
+	return String(ll.towns_of(lv).shop_manner(b)["manner"]) if ll != null else ""
 
 
 func banned(st: Dictionary) -> bool:
@@ -430,12 +438,13 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 	if extra != "":
 		body = extra + ("\n\n" + body if body != "" else "")
 	var money := money_of(s, slot)
-	if open and not banned(st):
+	var refuses := manner_of(lv, b) == "refuse"           # cloud X roles: he serves nobody the watch is asking for (his line: TownDuties)
+	if open and not banned(st) and not refuses:
 		if not TownModel.rows_of(b, crises).is_empty():
 			choices.append({"id": "buy", "text": TownCatalog.word("buy"), "enabled": true, "hint": TownCatalog.word("buy_hint")})
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
-	if not banned(st):
+	if not banned(st) and not refuses:
 		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money, "crises": crises, "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv), "watched": _watched(lv, slot), "own": _owns(lv, slot, b)}
 		for e: Dictionary in TownModel.acts_for(b, ctx):
 			var a: Dictionary = e["act"]
@@ -600,6 +609,8 @@ func row_price(lv: Node, b: Dictionary, r: Dictionary, crises: Array, friend: in
 	var sf: Object = s.get(&"surfaces") if s != null else null
 	if g is Array and (g as Array).size() == 2 and sf != null and sf.has_method(&"buy_price"):
 		price = maxi(price, int((g as Array)[1]) * int(sf.call(&"buy_price", StringName(String((g as Array)[0])), market_of(lv, b))))
+	if manner_of(lv, b) == "dear":           # what the risk of serving him costs (SP S26)
+		price = ceili(float(price) * float((ValleyRegard.data().get("keepers", {}) as Dictionary).get("dear_bp", 15000)) / 10000.0)
 	return price
 
 
@@ -744,6 +755,8 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	for a: Dictionary in applied:
 		if String(a["key"]) in ["rumour", "bless"] and String(a["value"]) != "":
 			text = (text + " " + String(a["value"])).strip_edges()
+	if role == "thief" and res.get("won", null) == true and int(town_of(lv, String(b["sid"])).get("settlement_id", 0)) != 0:
+		_unnoticed(lv, b, act)      # cloud X roles: the keeper was none the wiser; the street may have been
 	if role == "thief" and res.get("won", null) == false:
 		text = TownModel.fill(TownCatalog.word("caught"), vars_of(lv, b)) + " " + text
 	return {"ok": bool(res.get("ok", true)), "text": text, "won": res.get("won", null), "role": role, "applied": applied}
@@ -954,9 +967,19 @@ func _deed(lv: Node, slot: int, b: Dictionary, k: String, kind: String) -> bool:
 	var dl: Object = s.get(&"deeds")
 	if dl == null:
 		return false
+	if int(town_of(lv, String(b["sid"])).get("settlement_id", 0)) != 0:      # cloud X roles: seen and charged by that town's own people
+		return ValleyLawLife.of(lv).towns_of(lv).business_deed(b, kind, true)
 	var rec: Dictionary = dl.call(&"record", slot, StringName(kind), {"pos": b.get("pos", Vector3.ZERO), "observers": [], "magnitude": 1.0,
 		"subkind": "town_" + String(b["kind"]), "flags": 0}) as Dictionary
 	return bool(rec.get("ok", false))
+
+
+## A thief's act that came off, in a town of the country: the crime it would have been, for whoever outside saw it.
+func _unnoticed(lv: Node, b: Dictionary, act: Dictionary) -> void:
+	for e_v: Variant in ((act.get("chance", {}) as Dictionary).get("lose", []) as Array):
+		if e_v is Dictionary and (e_v as Dictionary).has("law"):
+			ValleyLawLife.of(lv).towns_of(lv).business_deed(b, String((e_v as Dictionary)["law"]), false)
+			return
 
 
 ## The rumours provider tells one through this business's keeper (a teller of the kind's `teller` kind, townsfolk by
