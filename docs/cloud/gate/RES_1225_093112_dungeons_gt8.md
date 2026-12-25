@@ -1,4 +1,4 @@
-# Result 1225_093112_dungeons_gt8 (final, 10:05 UTC, by GT8)
+# Result 1225_093112_dungeons_gt8 (final, 10:12 UTC, by GT8)
 - branch: claude/prod-mouths@6b11aaa2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -175,6 +175,8 @@ SUMMARY: 142/142 PASS, 0 FAIL
 ```
 REGION ENTRANCES: PASS (104 passed, 0 failed)
 ```
+
+**claude/prod-mouths 6b11aaa2 is GREEN in all five that were asked for the owner's version:** test_country_kept whole, test_every_script_loads, test_db_mouths_walk (142 of 142), test_region_entrances, datalint. 0 SCRIPT ERROR.
 
 **Taken by GT8 whole, 09:43 UTC, before everything else on this box: test_country_kept whole, test_every_script_loads, test_db_mouths_walk, test_region_entrances, datalint.**
 
