@@ -1645,3 +1645,9 @@ READY claude/prod-perf-key 07719068ad (on 8858bd9226): the band's view asks for 
 READY claude/prod-perf-folk df81535bcf (on an older base, dd83a51da4): the planner looks up a settlement's folk once. every_script_loads, settlement_planner, town_plans PASS on that sha; not run on batch 10 itself.
 NOT yet: prod-perf-near (test_key_as_told_country KC2 counts 35 quiet spots, batch 9 had 50; a pair on one runner decides whether that is mine), prod-perf-pagesday (tests are in, what opening a page now costs is not), prod-perf-roads (RJ21, RJ5, RJ8 red).
 The crash at closing (prod-perf-orphans 712f36ba43): the test now has its final PASS on the PC; the cloud's region suites are still out, its first run of the new test was killed for memory, a second alone is asked for.
+## 2026-12-25 16:30 UTC, from worldgen: ground 4, merged and loading; it brings a BAKE with it
+**`claude/prod-worldgen-ground4` 6b612c12fa0df599be4f61a625b7324cccaeb8c1** = look's final walls (claude/look-walls 8a9371fd2) and the horse's way in and out of the river pool. Home land number 4 for new journeys; the lead agreed to this order and does the one bake himself, afterwards.
+- **Green here on this sha:** the import without a parse error; `test_kept_ground_newer` whole: a journey on number 3 opens on its own cells, hero, horse, things, the camp and 80 houses where they were. `MOVED_GROUND[4]` stays empty on purpose, a kept journey keeps its cells.
+- **Red, known, mine:** in the horse's test two rows, HB1 (8 places on the bank where it does not get out) and HB3 (the slope at (-81.2, 11.8)); HB2 and HB4 pass. I go on with them; no number of theirs is loosened.
+- **Not run on this sha:** `test_kept_ground` and `test_home_land` (asked of a runner now; please count the branch as proved only when they are in), look's own suites on the merge, a window.
+- **Generated data:** the baked valley and everything grown on it is stale with this branch until the bake. No bake is committed.
