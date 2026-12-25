@@ -131,10 +131,25 @@ func _go() -> void:
 			break
 		await LJ.walk_to(self, v, den, 1.4)
 		await _frames(6)
+		# A living pack may be on him here: in a fight nothing but the fight is offered, by rule (ValleyKeyGate). It breaks off and goes home, as in
+		# Y's tests (test_wild_places_reach); beating it is not what this row asks.
+		if ValleyKeyGate.fight_on(v) != &"":
+			v.combat_encounters.set_wolves_lie_low(true)
+			var calm := 0
+			for t in 900:
+				calm = calm + 1 if ValleyKeyGate.fight_on(v) == &"" else 0
+				if calm >= 30:
+					break
+				if t % 60 == 0:
+					v.combat_encounters.stand_down()
+				await _frames(1)
+			await _frames(20)
 		await LJ.press(self, v, &"interact")
 		await _frames(3)
 		if LJ.press_card(v, "fight"):
 			fights += 1
+		else:                              # what stood in the way, for whoever reads the log
+			print("    no fight's card at %s, he at %s, reads '%s', cards %s, in a fight '%s', held %s, hour %.1f" % [den, v.player_actor.global_position, v.hud.prompt_text(), LJ.card_ids(v), ValleyKeyGate.fight_on(v), v.world.is_held(v.player_actor), float(ValleyOrientation.visible_minute(v) % 1440) / 60.0])
 		await _frames(4)
 		LJ.press_card(v, "leave")
 		await _frames(4)
