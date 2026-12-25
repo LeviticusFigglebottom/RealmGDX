@@ -187,16 +187,25 @@ static func long_road(ch: Object, r: Dictionary) -> bool:
 	return bool(f.ok) and bool(f.won) and int(f.hours) >= 2 and float(f.apart_km) > float(RealmKnobs.FALLBACK[RealmKnobs.BATTLE_MEET_KM]) + 0.2
 
 
-## The same war lost, and it does not end there: within `days` of the battle a host of theirs lies before his own town. A feared realm may
-## make its peace on any day (its own hand, not the player's), so a journey about the siege asks for a world where it does not. Spends `ch`.
-static func march_lose_and_siege(ch: Object, r: Dictionary, days := 12) -> bool:
-	if not march_and_lose(ch, r):
+## The same war lost, and it does not end there: within `days` of the battle a host of theirs lies before his own town, and lies there
+## still `stay` days on. The enemy makes its peace when it likes (under the walls it dictates one, the first night even), so a journey
+## about the siege asks for a world where it does not. A realm whose host is gone holds out six days at most (politics.war_siege_days).
+## Spends `ch`.
+static func march_lose_and_siege(ch: Object, r: Dictionary, days := 12, stay := 4) -> bool:
+	if not will_lose(ch, r):
 		return false
-	for _h in days * 4:
-		if bool(row_of(ch, int(r.get("seat", 0))).get("besieged", false)):
-			return true
-		if (ch.call(&"war_terms", int(r.ruler)) as Array).is_empty():
+	var f := fought(ch, r, true)
+	if not bool(f.ok) or bool(f.won) or int(f.hours) < 2:
+		return false
+	var since := -1
+	for q in (days + stay) * 4:
+		var on := bool(row_of(ch, int(r.get("seat", 0))).get("besieged", false))
+		if (ch.call(&"war_terms", int(r.ruler)) as Array).is_empty() or (since >= 0 and not on) or (since < 0 and not on and q >= days * 4):
 			return false
+		if on and since < 0:
+			since = q
+		if since >= 0 and q - since >= stay * 4:
+			return true
 		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 360)
 	return false
 
