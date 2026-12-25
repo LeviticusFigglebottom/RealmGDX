@@ -1041,6 +1041,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	ValleyLife.of(lv).quiet.heard()                      # to use it is a deed; to pass it by is none (road_quiet.json, passing)
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	if id.contains(ACT):                                 # done here and now; the card says how it went
 		var own := _magic_at(lv, id)
