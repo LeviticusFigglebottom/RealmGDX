@@ -339,5 +339,13 @@
  "1225_052629_motion-ride_gt3": {
   "branch": "claude/prod-motion-ride",
   "commit": "2860be850"
+ },
+ "1225_052821_z-b9-lands_gt3": {
+  "branch": "claude/cloud-z-batch9",
+  "commit": "dca0b2f01"
+ },
+ "1225_054408_perf-stops1_gt3": {
+  "branch": "claude/prod-perf-stops",
+  "commit": "57d3abb8f"
  }
 }
