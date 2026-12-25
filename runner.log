@@ -288,3 +288,10 @@
 00:20:42 1224_233500_switch-first-a_gt3 {'name': 'test_save_memory.region_0', 'verdict': 'PASS', 'rc': 0, 'sec': 258, 'peak': 4.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:20'}
 00:21:49 1224_233500_switch-first-a_gt3 {'name': 'test_save_memory.run2_after_settling', 'verdict': 'PASS', 'rc': 0, 'sec': 414, 'peak': 4.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:21'}
 00:27:06 1224_000708_worldgen_gt3 {'name': 'test_biome_flora.48dea1b85_then_6f49b6927', 'verdict': 'PASS', 'rc': 0, 'sec': 383, 'peak': 3.4, 'se': 0, 'leak': False, 'beside': 2, 'end': '00:27'}
+00:30:12 1224_233500_switch-first-a_gt3 {'name': 'test_we_horse_keys.region_0', 'verdict': 'red', 'rc': 2, 'sec': 502, 'peak': 4.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:30'}
+00:33:41 1225_002007_actson_gt3 {'name': 'test_sk_no_will', 'verdict': 'PASS', 'rc': 0, 'sec': 208, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:33'}
+00:35:49 1225_002007_actson_gt3 {'name': 'test_sk_acts', 'verdict': 'red', 'rc': 1, 'sec': 522, 'peak': 4.5, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:35'}
+00:39:27 1224_233500_switch-first-a_gt3 {'name': 'probe_rail.country.run2', 'verdict': 'PASS', 'rc': 0, 'sec': 121, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:39'}
+00:40:34 1225_002007_actson_gt3 {'name': 'test_yard_lessons_near', 'verdict': 'PASS', 'rc': 0, 'sec': 254, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:40'}
+00:41:45 1224_233500_switch-config_gt3 {'name': 'test_config_live_combat', 'verdict': 'PASS', 'rc': 0, 'sec': 7, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 3, 'end': '00:41'}
+00:42:19 1224_233500_switch-first-a_gt3 {'name': 'probe_rail.region_0.run2', 'verdict': 'PASS', 'rc': 0, 'sec': 13, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:42'}

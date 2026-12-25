@@ -1,0 +1,1 @@
+{"req": "1224_233500_switch-config_gt3", "name": "test_world_living_politics", "wt": "/home/user/w/pcon", "cmd": "exec $G --headless --path game --script res://tests/config_live/test_world_living_politics.gd", "guard": 2700, "mem": 3.3}

@@ -1,0 +1,1 @@
+{"req": "1224_233500_switch-mixed-2_gt3", "name": "test_voice_names", "wt": "/home/user/w/pcon", "cmd": "exec $G --headless --path game --script res://tests/voice/test_voice_names.gd", "guard": 2700, "mem": 3.3}
