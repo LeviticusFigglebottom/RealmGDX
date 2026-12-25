@@ -699,9 +699,9 @@ func _apply_lighting(hour_f: float) -> void:
 				vfog_aniso = 0.46
 				# Fog is grey-white by day in every season, with a breath of the season's own; gold only while the sun is low.
 				var amber_t := fog_gold_for_hour(hour_f)
-				fog_col = Color("#c6ccce").lerp(Color("#d6c8ae") if season == "Autumn" else (Color("#ccd2c6") if season == "Summer" else Color("#c4ced6")), 0.35)
+				fog_col = Color("#c6ccce").lerp(Color("#d6c8ae") if season == "Autumn" else (Color("#ccd2c6") if season == "Summer" else Color("#c4ced6")), 0.35)      # theme-lint: ok (the light of a foggy day, beside the table of lights)
 				sky_hor = fog_col
-				sky_top = Color("#b9c0c6")
+				sky_top = Color("#b9c0c6")      # theme-lint: ok (the light of a foggy day, beside the table of lights)
 				fog_dens = lerpf(fog_dens, 0.011, 1.0 if season == "Autumn" else amber_t)
 				vfog_dens = 0.006
 				fog_scatter = minf(fog_scatter, 0.24)
