@@ -135,7 +135,10 @@ func use(lv: Node, t: Dictionary) -> bool:
 	var p: Object = _providers.get(String(t.get("provider", "")), null)
 	if p == null or not p.has_method(&"use_interact_target"):
 		return false
-	return bool(p.call(&"use_interact_target", lv, t))
+	var taken := bool(p.call(&"use_interact_target", lv, t))
+	if taken:
+		quiet.used(String(t.get("provider", "")))
+	return taken
 
 
 ## A journey stands (boot, Continue, quick load): a provider with on_loaded(lv) lets go of what belonged to the last one.

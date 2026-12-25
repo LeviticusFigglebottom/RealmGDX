@@ -5,6 +5,8 @@
   "pacing": {
     "window_days": 3,
     "window_doc": "The world's own meeting is kept for him this many game days after the journey begins, then no longer.",
+    "late_m": 400.0,
+    "late_doc": "While that first meeting is owed and nobody has stood on his road yet: after this many metres outside the towns neither a town ahead nor words he passed longer than half a minute ago keep it away. A short road with a place halfway was all holds, and nobody ever came.",
     "place_none": "It is a hill you have heard of already."
   },
   "kinds": {

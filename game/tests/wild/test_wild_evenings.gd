@@ -365,4 +365,13 @@ func _left_and_told() -> void:
 	EV.set_echo(st, "They met him.")
 	var bare := {"evening": {}}
 	EV.set_echo(bare, "They met him.")
+	var far := float((EV.doc()["pacing"] as Dictionary)["late_m"])
+	var owes := {"evening": EV.begin(), "walked_m": far, "last_m": 0.0}
+	var on_time: Dictionary = owes.duplicate(true)
+	on_time["walked_m"] = far - 1.0
+	var came: Dictionary = owes.duplicate(true)
+	EV.placed(came, "evening_map")
+	EV.left(came, {"kind": "evening_map", "met": false})
+	_gate("EV11", EV.late(owes) and not EV.late(on_time) and not EV.late(came) and not EV.late({"evening": {}, "walked_m": far, "last_m": 0.0}),
+		"owed for %.0f m of road it waits for no town ahead; not before, not once it has stood there, never in a journey that owes none" % far)
 	_gate("EV10", EV.echo_of(st) == "They met him." and EV.echo_of(bare) == "", "what came of it waits to be told")

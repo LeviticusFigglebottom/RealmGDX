@@ -137,7 +137,7 @@ func _evening(kind: String, seed_val: int) -> void:
 	_gate("EJ6", p.trap.count == 0, "no SCRIPT ERROR", str(p.trap.lines.slice(0, 4)))
 
 
-## Out of town along its longest road and to and fro on it, by keys, until somebody waits ahead.
+## Out of town along its longest road and to and fro on it, by keys, until somebody waits ahead or the evening is over (EJ1 is red then).
 func _walk_out() -> void:
 	var wild := _wild()
 	var roads := wild.roads(p.v)
@@ -149,7 +149,11 @@ func _walk_out() -> void:
 	var hi := float(r["s1"]) - 6.0
 	var s := 30.0
 	var dir := 1.0
+	var t0 := WildEncounters.now_min(p.v)
 	for _i in 400:
+		if WildEncounters.now_min(p.v) - t0 > EVENING_MIN:
+			print("  nobody the whole evening: %s, %.0f s since a deed, %.0f s since words" % [str(wild.last_draw.get("reason", "")), ValleyLife.of(p.v).quiet.since_deed(), ValleyLife.of(p.v).quiet.since_words()])
+			return
 		var xz: Vector2 = wild._road_xz(r, s)
 		await _go_until(Vector3(xz.x, 0.0, xz.y))
 		if not _live().is_empty():

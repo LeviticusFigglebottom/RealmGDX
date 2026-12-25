@@ -8,7 +8,8 @@ extends RefCounted
 ##   loop    he walks on: quiet. He stops by somebody: that is a wish, and everyone he stands by may speak;
 ##   bounds  an offer that is up stays until he leaves it; nothing outside the everyday (`everyday` names providers; a candidate
 ##           may call itself so: `everyday`) is ever held back. Those named in `passing` (the road posts) are not held back
-##           either, but reading one is no deed: the wait for something worth acting on runs on.
+##           either, but reading one is no deed: the wait for something worth acting on runs on. A place he only walks past (`by_use`)
+##           is none either; to go up to it and use it is.
 ## The encounters ask it too (WildEncounters): nobody is set on the road while other words have only just gone.
 ## One a valley and local slot; nothing to save: after a load the first offer comes at once.
 
@@ -64,6 +65,12 @@ func heard(passing := false) -> void:
 		_deed = _now
 
 
+## The key was taken by one of ValleyLife's providers: a deed, but for a traveller's greeting and a road post.
+func used(provider: String) -> void:
+	if provider not in (rules.get("everyday", []) as Array) + (rules.get("passing", []) as Array):
+		_deed = _now
+
+
 ## Seconds of play since anything but everyday life had words (counted from the start of the journey, or a load).
 func since_deed() -> float:
 	return _now - _deed
@@ -108,7 +115,7 @@ func standing() -> bool:
 ## The candidates that may show their words now (ValleyLife's: provider, id, pos).
 func filter(cands: Array, pos: Vector3) -> Array:
 	var out := _filter(cands, pos)
-	var no_deed: Array = (rules.get("everyday", []) as Array) + (rules.get("passing", []) as Array)
+	var no_deed: Array = (rules.get("everyday", []) as Array) + (rules.get("passing", []) as Array) + (rules.get("by_use", []) as Array)
 	offered = out.filter(func(c: Dictionary) -> bool: return String(c.get("provider", "")) in no_deed)
 	return out
 

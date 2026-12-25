@@ -157,9 +157,10 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 
 
 ## Nothing but the road's everyday life has had words for pacing.overdue_s (towns asleep, roads empty): then a town near by is
-## no reason to wait any longer.
+## no reason to wait any longer. Nor when the world's own first meeting is owed and he has walked its stretch.
 static func overdue(lv: Node) -> bool:
-	return ValleyLife.of(lv).quiet.since_deed() >= float(_pacing().get("overdue_s", INF))
+	return ValleyLife.of(lv).quiet.since_deed() >= float(_pacing().get("overdue_s", INF)) \
+			or WildEvening.late(WildEncounterLog.of(lv.get(&"session")).slot(_slot(lv)))
 
 
 ## Somebody's words were up a moment ago, or a town or a place by the road is just ahead (the wide country only): nobody is set down now.

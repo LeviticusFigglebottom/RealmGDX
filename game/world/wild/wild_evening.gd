@@ -103,6 +103,14 @@ static func seen(st: Dictionary, now: float) -> void:
 		e["due"] = false
 
 
+## The meeting has never stood on the road yet, and he has walked pacing.late_m outside the towns: words he passed and a town
+## ahead keep it away no longer (a short road with a place halfway was all holds, and nobody ever came).
+static func late(st: Dictionary) -> bool:
+	var e: Dictionary = st.get("evening", {})
+	return bool(e.get("due", false)) and String(e.get("kind", "")) == "" \
+			and float(st.get("walked_m", 0.0)) - float(st.get("last_m", 0.0)) >= float((doc().get("pacing", {}) as Dictionary).get("late_m", INF))
+
+
 ## How many checks past the quiet stretch the owed meeting waits: the mean of the road's own roll at `p`.
 static func wait_checks(p: float) -> int:
 	return maxi(1, roundi(1.0 / maxf(p, 0.0001)))

@@ -10,6 +10,8 @@ extends SceneTree
 ##   RQ6  the caravan on its way and a farmstead count as everyday; their words come with the next filter once, not twice
 ##   RQ7  the wait for something worth acting on runs through the everyday's words and a road post's, and ends with anybody else's
 ##        (planted: with the post not named in `passing` it ends the wait)
+##   RQ8  walking past the words of a place does not end that wait, using the place does; greeting a traveller does not
+##        (planted: with the places not named in `by_use` their words alone end it)
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_road_quiet.gd
 
@@ -97,13 +99,13 @@ static func _at_town(way: float, change: Dictionary) -> int:
 
 
 ## Twenty seconds along road posts: [the wait since a deed, how many of a post's words show in passing].
-static func _post(change: Dictionary) -> Array:
+static func _post(change: Dictionary, who := "rumours") -> Array:
 	var q := RoadQuiet.new(_rules(change))
 	var n := 0
 	for i in 600:
 		var at := Vector3(WALK * DT * i, 0, 0)
 		q.tick(at, DT)
-		n = q.filter([_c("rumours", "post", at)], at).size()
+		n = q.filter([_c(who, "post", at)], at).size()
 		q.heard(not q.offered.is_empty())
 	return [roundi(q.since_deed()), n]
 
@@ -190,4 +192,13 @@ func _run() -> void:
 	var posts: Array = [_post({}), _post({"passing": []})]
 	_gate("RQ7", seen == [200, 0, 10, 0] and posts == [[20, 1], [0, 1]], "greeting travellers and reading a post are not something worth acting on; an encounter or a townsman is",
 		"%s; a post %s" % [str(seen), str(posts)])
+	var place: Array = [_post({}, "places"), _post({"by_use": []}, "places")]
+	var use := RoadQuiet.new()
+	var after: Array = []
+	for who: String in ["roadlife", "rumours", "places"]:
+		for i in 300:
+			use.tick(Vector3(WALK * DT * i, 0, 0), DT)
+		use.used(who)
+		after.append(roundi(use.since_deed()))
+	_gate("RQ8", place == [[20, 1], [0, 1]] and after == [10, 20, 0], "a place he walks past is no deed, one he goes up to is", "%s; used %s" % [str(place), str(after)])
 	_gate("RQ4", names.size() == 1 and one.standing(), "one voice at a time; set down by a trip he stands", str(names.keys()))
