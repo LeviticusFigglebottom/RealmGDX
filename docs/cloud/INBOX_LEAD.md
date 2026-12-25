@@ -655,3 +655,9 @@ On `claude/cloud-mq-hamlets10` f80bb5271, **not READY yet**, the plays by keys r
 
 ## 2026-12-25 14:17 UTC, from Z: the bank, seeds 2 and 3: no trouble, build 8858bd9226
 Seed 3 green. **Seed 2: all 12 mouths walked in and out**; the suite is red by one row only, a snag of 1.38 s on level ground before one cave mouth (-823.5, 300), where the limit is 0.5 s. That snag is older than the bank: 2.62 s on 9ea60e946b and 3.02 s on the dungeon lane's own 0325cc400. It is for motion and the dungeons in batch 10. Nothing speaks against the bank.
+
+## 2026-12-25 14:45 UTC, from Z: batch 9's core list, some 25 reds read: none holds your build
+Three of the five fifths have been read through or nearly (GT4, GT6, GT10); GT7's fifth has 68 suites to go, GT5, GT8 and GT9 run on. I went by the runners' own words; I ran none of these again myself.
+- **A player can meet these; all are for batch 10:** in two of five presets (`free_cities`, `daggerfall_classic`, seed 11) the owed first evening's meeting never comes on one road (Y); through thin ice on the home river he does not get out by himself at (-88, 24), only at that bank (motion's water); at a standing horse E seems to rein in first and set him down at the second press (seen on this morning's sha, not traced; motion, Y); a dungeon of slot 6 where he did not reach the second level (`test_db_loot_reach`, DB; it is run once more first); a raid's body costs up to 54 ms once (DG).
+- **The test's or known:** ruler_save, war_band and sellsword journeys (their seed has no war), journey_continuity JC15, key_as_told_country, valley_player_words, valley_town_voices, life and fix_companions, dg_hold (the same six rows since batch 7), site_content (8 of 2352 plans), sleep_frame.
+- **Slow boxes:** valley_mounts PERF, valley_matter_perf, dg_earth HITCH.

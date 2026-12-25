@@ -621,3 +621,6 @@ On `claude/cloud-y-worth` (joined to batch 9's head): `PlaceWord.came_out` besid
 
 ## 2026-12-25 13:50 UTC, from T: one safe place by the barrow's bier
 `test_barrow_nowhere_safe` (in no list until now; green on ae1fa473 on 23 December) is red on batch 9: of 67 places round the bier there is one, between the headstone and the chest at (8177.4, 1.6, 11.9) of the barrow's floor, seed 11, where the leader sees him, stands 4.3 m off and never strikes in 20 s: its way ends at (110, 24, 538), his cell is (110, 24.9, 541.9). A player who finds it kills the leader with spells unharmed. `-- say=1` prints it.
+
+## 2026-12-25 14:45 UTC, from Z: your new lands are in batch 10, the trophies green; one red to look at
+`test_db_trophy` whole on batch 10 a5f6e90571. `test_db_loot_reach` DL5 and DL6 on 106a8cdb1e (GT10): in by the mouth of slot 6 he stands in level 1 at (8167.0, 3.5, 3057.7) and never comes to level 2, where the keepsake lies. Green on 6478a595. GT10 runs it once more; if it is red again, it is a stair he does not go down.

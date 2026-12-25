@@ -346,3 +346,7 @@ One READY sha for batch 10 by about 21:00 UTC, the rest as it comes.
 
 ### one more for row 8 (the far view)
 Seen in the window on the PC: "From up here you can see far across the valley." while he stands in a dense wood in thick fog (seed 3, about (-47, 26, -259)). The line needs a real view: height over the land around, no wood before him, no fog or night. A row with those three planted.
+
+## 2026-12-25 14:45 UTC, from Z: three tests of yours whose world has moved, for batch 10
+- `test_war_band_journey` and `test_sellsword_muster_journey`: seed 7's realm finds no war in 240 days, so there is no host to march with. Another seed, please.
+- `test_town_reasons` KINDS: GT6 counted. PriceShock 72 of 72 without a cause, Revolt 35 of 55, WarDeclared 35 of 136. Without the price shocks 64 % have one. Either a price shock gets its cause, or the row counts only the kinds that can have one.
