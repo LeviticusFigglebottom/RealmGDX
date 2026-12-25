@@ -1,7 +1,5 @@
-# Result 1225_101701_weapons_gt3 (part, 1 to come, 10:29 UTC, by GT3)
+# Result 1225_101701_weapons_gt3 (final, 10:30 UTC, by GT3)
 - branch: claude/prod-weapons-probe @ e0d308f2b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_cloak_film.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_cloak_valley and test_cloak_valley30 measure; their `[FAIL] EXACT` lines are the measure itself.** Both ran to "CLOAK MEASURED". Through the cloak 0.0 cm in every stretch of both, 0 looks over; no "worst" place. The skin measured: skin: 30656 corners of the cloak, 37850 of hips and legs.
 
@@ -59,10 +57,11 @@ test_cloak_valley30:
     stands               2.1 m/s at most, eye 4.5: hem 23 mm in a frame at most, 0 of 60 over 45; through it 0.0 cm, in 0 of 20 looks
     right                2.8 m/s at most, eye 4.5: hem 120 mm in a frame at most, 33 of 240 over 45; through it 0.0 cm, in 0 of 80 looks
 
-0 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_cloak_valley, test_cloak_valley30
+1 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_cloak_film, test_cloak_valley, test_cloak_valley30
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_cloak_film | PASS | 136 | 3.7 | 2 |
 | test_cloak_valley | **red** | 353 | 3.8 | 1 |
 | test_cloak_valley30 | **red** | 369 | 3.7 | 2 |
 
