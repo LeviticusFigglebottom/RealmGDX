@@ -127,7 +127,15 @@ func _sizes() -> void:
 		c.sort()
 		twins += int(a == c and not a.is_empty())
 		yards += int(all[trio[2]["town"]["sid"]].any(func(t: Dictionary) -> bool: return t["school"] == "yard"))
-	_gate("SC2", looks.size() >= SEEDS / 3 and none.is_empty() and twins <= 2 and yards >= SEEDS - 4, "towns differ, neighbours too, every town has its yard, and every skill is taught somewhere", ["villages alike", twins, "yards", yards, "different among %d towns" % SEEDS, looks.size(), "untaught", none, taught])
+	var gone := 0                                  # who has taken him on teaches on, whatever another place opens
+	for sd3 in SEEDS:
+		var e3 := _place(sd3 + 1, "village", sd3)
+		var skills3 := {}
+		for t3: Dictionary in TownSchools.plan(sd3 + 1, e3["town"], e3["businesses"], []):
+			for s3: String in t3["skills"]:
+				skills3[s3] = true
+			gone += int(not TownSchools.plan(sd3 + 1, e3["town"], e3["businesses"], [], skills3, {t3["id"]: {}}).any(func(x: Dictionary) -> bool: return x["id"] == t3["id"]))
+	_gate("SC2", gone == 0 and looks.size() >= SEEDS / 3 and none.is_empty() and twins <= 2 and yards >= SEEDS - 4, "towns differ, neighbours too, every town has its yard, and every skill is taught somewhere", ["lost to his pupil", gone, "villages alike", twins, "yards", yards, "different among %d towns" % SEEDS, looks.size(), "untaught", none, taught])
 
 
 func _steps() -> void:
@@ -200,8 +208,12 @@ func _drill() -> void:
 	TownSchools.end_drill(b, 0)
 	b.give_step(0, "blade")
 	why.append(TownSchools.step_why(b, 0, t, "blade"))
+	var able := _book()
+	able.seed_slot(0, {"levels": {"blade": 95}})
+	TownSchools.take_on(able, 0, t, 5)
+	why.append(TownSchools.step_why(able, 0, t, "blade"))       # he knows as much as they do: shown at once
 	var lost := b.steps.keys().filter(func(s: String) -> bool: return TownSchools.drill(String((b.steps[s] as Dictionary)["drill"])).is_empty())
-	_gate("SC5", why == ["lessons", "none", "lessons", "", "had"] and left == [2, 1, 0] and TownSchools.count(b, 0) == -1 and lost.is_empty(), "a step after two lessons, once, by a drill that counts down", [why, left, lost])
+	_gate("SC5", why == ["lessons", "none", "lessons", "", "had", ""] and left == [2, 1, 0] and TownSchools.count(b, 0) == -1 and lost.is_empty(), "a step after two lessons, once, by a drill that counts down", [why, left, lost])
 
 
 func _saves() -> void:

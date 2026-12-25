@@ -50,14 +50,14 @@ static func list_words(ids: Array) -> String:
 
 ## The teachers of a whole country, by place: {sid: plan}. `places`: [{town, businesses, residents}]. The small places first, and each takes
 ## before all what no other place has yet: the next village teaches something else.
-static func plan_all(seed: int, places: Array) -> Dictionary:
+static func plan_all(seed: int, places: Array, mine: Dictionary = {}) -> Dictionary:
 	var order := places.map(func(e: Dictionary) -> Array: return [TownCatalog.tier_index(String(e["town"]["tier"])), int(e["town"].get("entity", 0)), e])
 	order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
 	var out := {}
 	var near := {}
 	for row: Array in order:
 		var e: Dictionary = row[2]
-		var p := plan(seed, e["town"], e["businesses"], e["residents"], near)
+		var p := plan(seed, e["town"], e["businesses"], e["residents"], near, mine)
 		out[String(e["town"]["sid"])] = p
 		for t: Dictionary in p:
 			for s: String in t["skills"]:
@@ -66,8 +66,9 @@ static func plan_all(seed: int, places: Array) -> Dictionary:
 
 
 ## Every teacher of `town` (TownLife.towns: the town, its businesses), its people in `residents` (a cast's); `near`: {skill: true} taught in
-## another place already. The same on every run of this world.
-static func plan(seed: int, town: Dictionary, businesses: Array, residents: Array, near: Dictionary = {}) -> Array[Dictionary]:
+## another place already; `mine`: {teacher id: ..} who have taken him on: as long as their house stands they teach, whatever burns or opens
+## elsewhere. The same on every run of this world.
+static func plan(seed: int, town: Dictionary, businesses: Array, residents: Array, near: Dictionary = {}, mine: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var tier := String(town.get("tier", ""))
 	var t: Dictionary = (rules().get("tiers", {}) as Dictionary).get(tier, {})
@@ -94,7 +95,9 @@ static func plan(seed: int, town: Dictionary, businesses: Array, residents: Arra
 		var lot := RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_LIFE, SALT + i, 0)
 		if (t.get("always", []) as Array).has(String(s["id"])):
 			lot -= 2.0
-		elif (s["skills"] as Array).all(func(k: String) -> bool: return near.has(k)):
+		if mine.has(String(b["bid"])):
+			lot -= 4.0
+		if (s["skills"] as Array).all(func(k: String) -> bool: return near.has(k)):
 			lot += 1.0
 		(dark if bool(s.get("dark", false)) else lots).append([lot, i, s, b])
 	lots.sort()
@@ -226,13 +229,15 @@ static func lessons_had(b: SkillBook, slot: int, id: String) -> int:
 	return n
 
 
-## "" when `t` would show him the step of `skill` now; "had" (he has it) | "lessons" (too few) | "none".
+## "" when `t` would show him the step of `skill` now (whom no lesson of theirs can teach anything is shown it at once); "had" (he has it) | "lessons" (too few) | "none".
 static func step_why(b: SkillBook, slot: int, t: Dictionary, skill: String) -> String:
 	if not b.steps.has(skill) or not skill in (t["skills"] as Array):
 		return "none"
 	if b.has_step(slot, skill):
 		return "had"
-	return "" if int((pupil(b, slot, t["id"]).get("n", {}) as Dictionary).get(skill, 0)) >= int(rules().get("lessons_for_step", 2)) else "lessons"
+	if int((pupil(b, slot, t["id"]).get("n", {}) as Dictionary).get(skill, 0)) >= int(rules().get("lessons_for_step", 2)):
+		return ""
+	return "" if float(b.lesson_would(slot, skill, int(t["level"]), 100.0)["gained"]) <= 0.0 else "lessons"
 
 
 ## The drill he is at: {at, what, skill, do, left}; {} without one. Another one begun is the one he is at.

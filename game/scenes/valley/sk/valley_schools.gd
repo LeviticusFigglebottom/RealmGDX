@@ -56,7 +56,9 @@ func teachers(lv: Node, sid: String) -> Array:
 	if tl == null or not sid.begins_with("s"):
 		return []
 	var rows := tl.towns(lv)
-	var key := "%d:%s" % [tl.region_plans, tl._towns_key]
+	var b := book_of(lv)
+	var mine: Dictionary = b.state(_slot(lv)).get("schools", {}) if b != null else {}
+	var key := "%d:%s:%d" % [tl.region_plans, tl._towns_key, mine.size()]
 	if key != _plans_of:
 		_plans.clear()
 		_plans_of = key
@@ -72,7 +74,7 @@ func teachers(lv: Node, sid: String) -> Array:
 			var k := String((e["town"] as Dictionary)["sid"])
 			if folk.has(k):
 				places.append({"town": e["town"], "businesses": e["businesses"], "residents": folk[k]})
-		_plans = TownSchools.plan_all(int(_session(lv).get(&"world_seed")), places)
+		_plans = TownSchools.plan_all(int(_session(lv).get(&"world_seed")), places, mine)
 	return _plans.get(sid, [])
 
 
