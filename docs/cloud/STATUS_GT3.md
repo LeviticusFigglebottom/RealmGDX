@@ -776,3 +776,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 19:21 UTC: GT3 takes of 1225_190614_dungeons (3cd68da8): test_lord_halls test_wide_bodies test_site_dungeon_build. Results in RES_1225_190614_dungeons_gt3.md.
 - 2026-12-25 19:23 UTC: heartbeat (running: 1225_185823_creatures-hill-c_gt3 test_place_bodies_stand, 1225_190551_creatures-quarters3_gt3 test_creature_voices; 7 waiting)
 - 2026-12-25 19:25 UTC: GT3 takes of 1225_192412_z-b10-last (26718368): test_country_kept test_n_water_e2e test_n_water_rules test_grounded_props test_valley_site_dungeon_mount test_sk_magic_law test_road_life_journey test_hamlet_play. Results in RES_1225_192412_z-b10-last_gt3.md.
+- 2026-12-25 19:42 UTC: heartbeat (running: 1225_192412_z-b10-last_gt3 test_hamlet_play, 1225_192412_z-b10-last_gt3 test_valley_site_dungeon_mount; 2 waiting)
