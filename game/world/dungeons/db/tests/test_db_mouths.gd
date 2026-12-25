@@ -12,6 +12,8 @@ extends SceneTree
 ##       stands in the way in; as a place's state changes its things change with it, and far from it they are taken down
 ##   MO7 every kind of the 88 that promises an inside has one: a place the country calls an `entrance` (surfacing/wild_places.json),
 ##       DB's fifteen and all that is tagged leads below (dungeon_entry) into a kind of its own row (poi_kind), by a piece that exists
+##   MO9 each of the fifteen is there to be found: in sixty countries every one of them stands somewhere (the blight's heart stood in none
+##       until 25 December: only a land no country has offered it)
 ##   F*  planted: a row out of date, a head that names another kind, land left uncut, a floor taken out: each is caught
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_mouths.gd
 
@@ -39,6 +41,7 @@ func _initialize() -> void:
 func _run() -> void:
 	_table()
 	_promises()
+	_found()
 	var designs := {}
 	for s: int in SEEDS:
 		var bel := ValleyLandscapeBuilder.new()
@@ -98,6 +101,13 @@ func _table() -> void:
 const FIFTEEN := {"abandoned_mine": "mine", "cave_mouth": "cave", "ice_cave": "ice_cavern", "lava_tube": "lava_depth", "sinkhole": "flooded_depth",
 	"buried_city": "sewer", "sunken_temple": "sunken_temple", "overgrown_ziggurat": "ziggurat", "geode_grotto": "geode", "crypt": "crypt",
 	"ossuary": "catacomb", "barrow": "barrow", "necromancer_tower": "spire", "sacrificial_altar": "cult_shrine", "blight_heart": "blight"}
+
+
+func _found() -> void:
+	var tool: GDScript = load("res://world/dungeons/db/tools/run_db_fifteen.gd")
+	var got: Dictionary = tool.places(FIFTEEN.keys() + ["no_such_place"], 1, 60)
+	var none: Array = got.keys().filter(func(p: String) -> bool: return (got[p] as Array).is_empty())
+	_ok(none == ["no_such_place"], "MO9 each of the fifteen stands in one of sixty countries (planted: a kind no land offers is missed)", str(none))
 
 
 static func _json(rel: String) -> Dictionary:
