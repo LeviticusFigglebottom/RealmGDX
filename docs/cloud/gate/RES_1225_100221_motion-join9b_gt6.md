@@ -1,6 +1,6 @@
-# Result 1225_100221_motion-join9b_gt6 (part, 1 to come, by GT6)
+# Result 1225_100221_motion-join9b_gt6 (complete, by GT6)
 - branch: claude/prod-motion-ride @ 43c53166; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **0 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6, 10:03 UTC: test_place_bodies_stand on every sixth kind (13 of 77), so that all sorts of ground are ridden to: hot_spring, standing_stones, spore_shrine, mirage_shrine, fishing_weir, waterhole, witch_hut, plague_village, pirate_gibbets, mausoleum_row, bandit_camp, dragon_skeleton, bone_pit. The other kinds are free: `REALM_REGION=1 Y_BODIES=fairy_ring,wayshrine,ice_shrine,wishing_well,waterfall_grotto,giant_tree,natural_arch,tor,slot_canyon,chalk_figure,glass_garden,resonance_spire,skyshard_isle,inverted_waterfall,mirage_pool,sulfur_vent,windmill,caravanserai,floodgate,salt_pans,charcoal_burners_clearing,woodcutters_camp,beehive_garden,peat_cuttings,obsidian_quarry,toll_bridge,troll_bridge,lighthouse,shepherd_hut,hermit_cottage,hunting_lodge,nomad_camp,mushroom_hollow,oracle_cave,leper_colony,haunted_manor,gallows_hill,gibbet_cage,hanging_tree,execution_block,kurgan,hillfort,ruined_tower,battlefield,plague_pit,giant_grave,bog_body_site,cliff_dwellings,shipwreck,drowned_village,frozen_ship,stilt_village_ruin,sand_swallowed_caravan,smugglers_cove,wreckers_light,termite_cathedral,wolf_den,mammoth_graveyard,fossil_bed,monster_lair,war_camp,siege_lines,border_post,site:camp_ground`
 
@@ -12,6 +12,7 @@ taken by GT6, 10:03 UTC: test_place_bodies_stand on every sixth kind (13 of 77),
 |---|---|---|---|---|---|
 | test_place_bodies_stand (every_sixth_kind) | 43c53166 | **FAIL** rc=1 | 1988 | 5.7 | 0 |
 | test_place_bodies_stand (three_red_kinds_on_base) | c667554d | **FAIL** rc=1 | 566 | 5.3 | 0 |
+| test_place_bodies_stand (same_three_kinds_on_branch) | 43c53166 | **FAIL** rc=1 | 564 | 5.4 | 0 |
 
 **test_place_bodies_stand (every_sixth_kind)** @ 43c53166 (rc=1, 1988 s)
 ```
@@ -75,5 +76,24 @@ PASS BS9 waterhole from the saddle he reads where he is  ['[@interact] Dismount 
 PASS BS11 plague_village at a trot the key reins in and asks; the next one sets him down  ['[@interact] Rein in at the plague village' -> '[@interact] Dismount at the plague village', 0.0 m/s]
 PASS BS9 plague_village from the saddle he reads where he is  ['[@interact] Dismount at the plague village']
 PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 29, "dropped": 19, "make_ms_max": 4779.113, "set_ms_max": 98.732, "faces": 46386 }]
+test_place_bodies_stand: 28/29 passed
+```
+
+**test_place_bodies_stand (same_three_kinds_on_branch)** @ 43c53166 (rc=1, 564 s)
+```
+FAIL BS3 fishing_weir help done at the thing, and seen  [2.3 m short, '' (his words: 'Lend a hand for a few hours (5 copper)') |  / after dark:  | changed false]
+PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 29, "dropped": 19, "make_ms_max": 6277.398, "set_ms_max": 84.799, "faces": 46386 }]
+```
+
+test_place_bodies_stand (same_three_kinds_on_branch) @ 43c53166, lines asked for:
+```
+FAIL BS3 fishing_weir help done at the thing, and seen  [2.3 m short, '' (his words: 'Lend a hand for a few hours (5 copper)') |  / after dark:  | changed false]
+PASS BS11 fishing_weir at a trot the key reins in and asks; the next one sets him down  ['[@interact] Rein in at the fishing weir' -> '[@interact] Dismount at the fishing weir', 0.0 m/s]
+PASS BS9 fishing_weir from the saddle he reads where he is  ['[@interact] Dismount at the fishing weir']
+PASS BS11 waterhole at a trot the key reins in and asks; the next one sets him down  ['[@interact] Rein in at the waterhole' -> '[@interact] Dismount at the waterhole', 0.0 m/s]
+PASS BS9 waterhole from the saddle he reads where he is  ['[@interact] Dismount at the waterhole']
+PASS BS11 plague_village at a trot the key reins in and asks; the next one sets him down  ['[@interact] Rein in at the plague village' -> '[@interact] Dismount at the plague village', 0.0 m/s]
+PASS BS9 plague_village from the saddle he reads where he is  ['[@interact] Dismount at the plague village']
+PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 29, "dropped": 19, "make_ms_max": 6277.398, "set_ms_max": 84.799, "faces": 46386 }]
 test_place_bodies_stand: 28/29 passed
 ```
