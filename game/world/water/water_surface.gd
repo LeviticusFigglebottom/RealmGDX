@@ -23,6 +23,7 @@ const STEEP_UP := 3.7                  # ... but a bank the caller calls steep i
 const NEAR := 8.0                      # cells from the waterline that are looked at for the skin
 const NONE := -1.0e6
 const STEP_M := 0.2                    # of an evenly falling surface: neighbours farther apart than this are a fall
+const CHUTE_M := 1.2                   # so much down over a metre and a half is a rapid still; more is a fall
 const RIFFLE := Vector2(0.012, 0.055)  # the fall (m a metre) from which such a surface breaks, and where it breaks most
 const BUILT: Array[int] = [VoxelTerrainField.Mat.FLAG, VoxelTerrainField.Mat.KERB, VoxelTerrainField.Mat.COBBLE, VoxelTerrainField.Mat.COBBLE_Z]
 
@@ -328,7 +329,7 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 				var kq := (cj + G) * side + ci + G - (0 if ax == 0 else 1)
 				var hi: float = whole_w[kq + o]
 				var lo: float = whole_w[kq - o * 2]
-				if hi > -999.0 and lo > -999.0 and absf(hi - lo) < STEP_M * 2.0:
+				if hi > -999.0 and lo > -999.0 and absf(hi - lo) < CHUTE_M:
 					gr[ax] = (hi - lo) / 1.5
 			out[4] = maxf(float(out[4]), 0.62 * smoothstep(RIFFLE.x, RIFFLE.y, gr.length()))
 		memo[key] = out
@@ -391,7 +392,7 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 			if drowned:                        # else the shore's skin lies over all of it
 				quad.call([Vector3(x0, ys[0], z0), Vector3(x1, ys[1], z0), Vector3(x1, ys[2], z0 + 0.5), Vector3(x0, ys[3], z0 + 0.5)], ups, cols, uvs, fls)
 			if near:
-				_faces(f, whole_w, k, side, li0 + i, lj0 + j, w, (cols[0] as Color).r, (cols[0] as Color).b, quad, none, eps)
+				_faces(f, whole_w, k, side, li0 + i, lj0 + j, w, (cols[0] as Color).r, (cols[0] as Color).b, quad, none, eps, y_at if even else Callable(), Vector2i(i, j))
 			i += run
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -405,7 +406,7 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 
 
 ## Faces down to lower water (a riffle's face), and to lower dry ground beside a step.
-static func _faces(f: VoxelTerrainField, tops: PackedFloat32Array, k: int, side: int, li: int, lj: int, w: float, depth: float, rise: float, quad: Callable, none: Array, eps := 0.01) -> void:
+static func _faces(f: VoxelTerrainField, tops: PackedFloat32Array, k: int, side: int, li: int, lj: int, w: float, depth: float, rise: float, quad: Callable, none: Array, eps := 0.01, y_at := Callable(), at := Vector2i.ZERO) -> void:
 	var x0 := float(li) * 0.5 + f.x0
 	var z0 := float(lj) * 0.5 + f.z0
 	var x1 := x0 + 0.5
@@ -413,6 +414,11 @@ static func _faces(f: VoxelTerrainField, tops: PackedFloat32Array, k: int, side:
 	var fc := Color(depth, 1.0, rise, 1.0)
 	for d: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
 		var nw: float = tops[k + d.y * side + d.x]
+		if y_at.is_valid() and nw > -999.0:      # a rapid: both slope to the same corners, nothing stands between them
+			var c0 := at + Vector2i(maxi(d.x, 0), maxi(d.y, 0))
+			var c1 := c0 + Vector2i(absi(d.y), absi(d.x))
+			if absf(float(y_at.call(c0.x, c0.y, w)) - float(y_at.call(c0.x, c0.y, nw))) < 0.01 and absf(float(y_at.call(c1.x, c1.y, w)) - float(y_at.call(c1.x, c1.y, nw))) < 0.01:
+				continue
 		if nw < -999.0:
 			var gh := -(1 << 30)
 			for q in 4:

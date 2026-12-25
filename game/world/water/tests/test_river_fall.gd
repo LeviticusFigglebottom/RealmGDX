@@ -85,7 +85,7 @@ func _bars(sheets: Array, tell := false) -> Array:
 			if c[q].a < 0.5:
 				continue
 			if n[q].y < 0.5:
-				if absf(v[q].y - v[q + 2].y) < 0.5:
+				if absf(v[q].y - v[q + 2].y) < 0.5 and absf(v[q].z - ValleyLandscapeBuilder.FALLS_LIP_Z) > 1.0:      # (the lip of Belorgard's own falls is one)
 					out[0] += 1
 					if said < 16 and tell:
 						said += 1
