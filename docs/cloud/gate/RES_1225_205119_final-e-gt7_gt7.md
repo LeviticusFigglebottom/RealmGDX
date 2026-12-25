@@ -1,5 +1,5 @@
 # RES 1225_205119_final-e-gt7_gt7
-- **in work, 1 to go**, GT7, 2026-12-25 21:47 UTC. claude/cloud-z-final **4efd5919d9** (the last merge), GT7's part of its gate, whole, taken 20:56 UTC, before everything else; the shortest first; a red row once on plain 2671836802 too.
+- **FINAL**, GT7, 2026-12-25 21:49 UTC. claude/cloud-z-final **4efd5919d9** (the last merge), GT7's part of its gate, whole, taken 20:56 UTC, before everything else; the shortest first; a red row once on plain 2671836802 too.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **11 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 9 suites.
 
@@ -12,7 +12,7 @@
     - FAIL [FORBID] the watch's sheet has it at the law's own fine  ([])
     - FAIL [FORBID] F5, F9: still on the sheet
     - FAIL [FORBID] a guard comes for it  (hour -1.0, guards about: ["40 m", "26 m", "63 m", "61 m"], of 13 people; card ; 93 s on the wall, 0 s left)
-    - plain 2671836802: still to run
+    - plain 2671836802: RED too (rc 1): FAIL [FORBID] the first one seen is only warned of // FAIL [FORBID] it is a deed the town saw  (0 deeds) // FAIL [FORBID] the watch's sheet has it at the law's own fine  ([]) // FAIL [FORBID] F5, F9: still on the sheet 485 s
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
