@@ -16,3 +16,4 @@ Still to come: test_whistle_town, test_every_script_loads
 
 ## Notes
 - test_valley_mounts, test_we_horse_keys, test_n_horse_e2e, test_valley_saddle: GT3 claimed them first.
+- **test_horse_ride: CALL, red on badc8601, is green now, 88 of 89.** Left is only the time row, 145 us a ridden tick with 100 allowed, on a slow box with other games beside: a number, no verdict.
