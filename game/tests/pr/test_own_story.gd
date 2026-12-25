@@ -9,6 +9,7 @@ extends SceneTree
 ##   OS05 left alone it ends without him on the third day; refused it is not offered again
 ##   OS06 PLANTED: the same world under another rule does not have it
 ##   OS07 0 SCRIPT ERROR
+##   OS09 who is waited for after dark by a story may say so to the watch, where there is a curfew
 ##   OS08 a last meeting he let go by: its end is told to him once on a card, also after a save
 ##   godot --headless --path game --script res://tests/pr/test_own_story.gd [-- --preset=frontier_colonies]   (exit = failures)
 
@@ -71,6 +72,13 @@ func _slept(run: Dictionary, last: String) -> void:
 	await p.close_all()
 	run["state"] = "active"
 	run["stage"] = last
+	run["stage_day"] = e.day
+	if String(e.stage_of(run).get("hours", "")) == "night":
+		var law := RealmLawLife.of(v)
+		var card: Dictionary = law.stop_card(v, v.local_slot, "Wat", false)
+		var may: bool = (card["choices"] as Array).any(func(c: Dictionary) -> bool: return String(c["id"]) == "called" and bool(c["enabled"]) and not String(c["text"]).contains("{"))
+		var let: Dictionary = law.answer(v, v.local_slot, "called")
+		u.check(may and bool(let["ok"]) and String(let["line"]) != "" and not String(let["line"]).contains("{"), "OS09 who is waited for after dark has a reason for the curfew", [card["choices"], let])
 	run["clock_due"] = e.day
 	e._tick_clock(v.local_slot, run, e.day)
 	var clock := e.fmt(v.local_slot, run, String(e.stage_of(run)["clock"]["text"]))

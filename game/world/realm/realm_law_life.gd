@@ -320,6 +320,9 @@ func stop_card(lv: Node, slot: int, guard: String, again: bool) -> Dictionary:
 	var choices: Array = [{"id": "light", "text": b.line("curfew_light"), "enabled": light, "hint": b.line("curfew_light_hint" if light else "curfew_no_light")}]
 	if String(ServiceLog.of(lv.get(&"session")).slot(slot).status) == ServiceTerms.SERVING:
 		choices.append({"id": "serve", "text": b.line("curfew_serve"), "enabled": true, "hint": b.line("curfew_serve_hint")})
+	var who := ValleyStories.night_call(lv)
+	if who != "":
+		choices.append({"id": "called", "text": b.line("curfew_called", "", {"who": who}), "enabled": true, "hint": b.line("curfew_called_hint")})
 	if not again:
 		choices.append({"id": "home", "text": b.line("curfew_home"), "enabled": true, "hint": b.line("curfew_home_hint")})
 	choices.append({"id": "pay", "text": b.line("curfew_pay", "curfew"), "enabled": b.have(slot) >= fine, "hint": b.line("curfew_pay_hint")})
@@ -344,7 +347,7 @@ static func has_light(lv: Node, slot: int) -> bool:
 	return false
 
 
-## The answer to the watch: light | serve | home | pay | walk. {ok, line, paid, posted}.
+## The answer to the watch: light | serve | called | home | pay | walk. {ok, line, paid, posted}.
 func answer(lv: Node, slot: int, id: String) -> Dictionary:
 	var b := book(lv)
 	var now := TownLife.now_min(lv)
@@ -359,6 +362,12 @@ func answer(lv: Node, slot: int, id: String) -> Dictionary:
 		"serve":
 			cf["clear"] = 1
 			return {"ok": true, "line": b.line("curfew_ok_serve", "curfew", v)}
+		"called":
+			if ValleyStories.night_call(lv) == "":
+				return {"ok": false, "line": ""}
+			cf["clear"] = 1
+			v["who"] = ValleyStories.night_call(lv)
+			return {"ok": true, "line": b.line("curfew_ok_called", "curfew", v)}
 		"home":
 			cf["home_by"] = int(now) + b.n_of("curfew", "grace_min")
 			return {"ok": true, "line": b.line("curfew_ok_home", "curfew", v)}

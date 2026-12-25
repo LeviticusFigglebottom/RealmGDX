@@ -953,6 +953,7 @@ func _run() -> void:
 	var due := StoryEngine.of(v.session)
 	if took_line != "" and String(due.stage_of(due.run_of(v.local_slot, took_line)).get("hours", "")) == "night":
 		await wait_until(21.3)
+	await p.frames(240)
 	await follow_errand()                  # who is told that somebody waits for him after dark goes there before he walks out
 	note("act", "", "I went out again after dark, at %s." % _clock())
 	await road_walk(0, road_s * 1.4, p.tick() - posmod(p.tick(), 1440) + 23 * 60)

@@ -468,6 +468,19 @@ func spots(lv: Node) -> Array:
 	return out
 
 
+## Who waits for him tonight at an hour when nobody else is about: their name, "" for nobody. (The curfew's "reason", RealmLawLife:
+## no story sends a man out after dark to be fined for going.)
+static func night_call(lv: Node) -> String:
+	var e := _engine(lv)
+	if e == null or AwayTown.is_away(lv):
+		return ""
+	var slot := int(lv.get(&"local_slot"))
+	for m: Dictionary in e.meetings(slot):
+		if not bool(m.get("lead", false)) and not bool(m.get("after", false)) and String(e.stage_of(e.run_of(slot, String(m["line"]))).get("hours", "")) == "night":
+			return String((m.get("who", {}) as Dictionary).get("name", ""))
+	return ""
+
+
 const SEASON_DAYS := 28
 const SONG_KINDS := {"WarDeclared": "war", "Battle": "battle", "FellInBattle": "battle", "Sacked": "battle", "SettlementCaptured": "battle", "Massacre": "battle", "Succession": "seat", "SuccessionCrisis": "seat", "RealmFell": "seat",
 	"Revolt": "seat", "Coronation": "seat", "Death": "death", "Killed": "death", "Execution": "death", "Famine": "hunger", "PlagueDeath": "hunger", "FireStarted": "fire", "BuildingBurned": "fire"}
