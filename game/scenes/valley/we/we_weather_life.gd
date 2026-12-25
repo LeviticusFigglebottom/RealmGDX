@@ -118,7 +118,8 @@ func read(first := false) -> void:
 	_lit = WeHandLight.burning(v) or ValleyStealth.stands_lit(v)      # cloud X: a fire or a lantern beside him shows him as well
 	_eyes = WeatherActs.sight(v, m, WeatherActs.PERSON, _lit)
 	_eyes_lit = WeatherActs.sight(v)
-	_scent = WeatherActs.beast_finds(v, m, _lit) * ValleyPlaces.felt(v as Node, int(v.get(&"local_slot")), "calm")      # cloud Y: a blessing of the wild
+	var slot: Variant = v.get(&"local_slot") if v != null else null      # (a probe's bare host has no slot, a director without a valley no host)
+	_scent = WeatherActs.beast_finds(v, m, _lit) * ValleyPlaces.felt(v, int(slot) if slot is int else 0, "calm")      # cloud Y: a blessing of the wild
 	_why = WeatherActs.sight_why(v, -1.0 if _lit else m)
 	_why_lit = WeatherActs.sight_why(v)
 	weather = WeatherActs.state(v)
