@@ -1,137 +1,156 @@
-# Which buildings stand where, and what each is for (cloud CT, 25 December; first table, for the owner's question)
+# What a quarter is made of (cloud CT, 25 December; second draft, by `TOWNS_PLAN.md`)
 
-**The answer in short.** No, not enough, and the reason is not a lack of buildings. **156 of 165 building types can be raised today** (the other nine are plain
-houses, a well and a shrine, which other hands raise). The planner does not ask for them. It gives every people the same list, and it gives most
-trades no house. So the cure is mostly a better list, and something in front of each door that says what is sold there; only ten bodies are really missing (section 6).
+**In short.** A place is made of quarters: 4 to 9 houses round one common thing. This page says for each kind of quarter which houses must and may stand in it, for which people
+and purse, and which of the 49 businesses belongs there with what before its door. **The tables are made of the data the game reads** (`data/themes/fantasy/lands/quarters.json`; `tools/town_life/quarters_page.py`,
+which also checks that they agree), so worldgen can take the file and leave the page.
+**Must-houses take the place of homes; they are not added to them.** `homes` is the share of a quarter's houses that are plain homes.
 
-## 1. What is laid today (measured, `probe_building_kinds.gd`: one place of each size for each of ten peoples, seed 1, forty places)
-| Size | Houses | Public houses | Between two peoples |
-| --- | --- | --- | --- |
-| hamlet | 13 | tavern, churchyard, granary | the same three |
-| village | 23 to 30 | tavern, grove, barn, charcoal camp, sawmill, smithy, watchtower | the same seven |
-| town | 60 to 73 | 17 kinds: tavern, chapel, temple, apothecary, two bakeries, barn, dyeworks, fishery, gaol, goldsmith, granary, guildhall, market hall, moot hall, smithy, warehouse, watchtower | the same 17, a riders' town and a hearthfolk town alike |
-| city | 111 to 139 | 28 kinds | the same 28 |
+**Why it was needed** (measured, forty places of ten peoples): there was ONE list of public houses for each size, whoever lived there; and the arena, the theatre, the bank and the academy stood in homes. 156 of 165
+kinds of building can be raised today; the planner never asked for them.
 
-**In all forty places there is one list for each size, whichever of the ten peoples lives there.** Said plainly: these are the sizes' own lists by one trade each; in a journey the Chronicle's plan of a
-place adds a few of its own, which is why the lead's fifteen differ a little more. (Their walls and roofs do differ: `swap` gives a clan its blackhouse for the tavern. The LIST does not.) **Businesses that live in a home which looks like every other home:**
-- **village:** general shop, apothecary, bakery, tavern beside the inn. **town:** bank, tavern, alchemist, cookshop, pawnbroker, gaming house, often the barracks.
-- **city:** the **arena, the theatre, the academy, the town hall** (in ten of ten; with the riders in a yurt), bank, alchemist, cookshop, gaming house, wharf.
+## 1. The quarters
+<!-- quarters:quarters -->
+| Quarter | What for | Round what | MUST | MAY | Homes | Where | Seen from the way in |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **the heart** (`heart`; village) | where everybody meets, eats and is judged | village well, bench, notice board | inn or caravanserai; moot hall or council hall or clan hall or courthouse or chapel | chapel, trading post, lockup, watchtower, apothecary, bakery. wealth 3: bathhouse | 45 % | where the ways meet | the inn's lantern, the hall's roof over the others |
+| **the farmyard** (`farmyard`; hamlet, village, town) | one farm, or the big one the others work for | shepherd fold, water trough, hay rick and wain | farmstead or cottage; barn or stabbur | granary, corn kiln, smithy. wealth 2: manor house; wealth 3: manor house, granary | 60 % | on the fields' side | ricks, a dovecote, dung and hens |
+| **the mill** (`mill_yard`; hamlet, village, town) | where the corn of the land becomes bread and beer | handcart, water trough | windmill or watermill; granary or corn kiln | bakery, brewery, barn, cooperage | 45 % | on the wind's hill or at the water | sails or a wheel, white doorsteps |
+| **the landing** (`landing`; hamlet, village, town, city) | boats, nets and what comes in them | barrels, washing line, handcart | fishery or wharf | wharf, shambles, cooperage, warehouse, salt works, shipyard, lighthouse, tavern. poor: tenement | 45 % | on the bank | masts, nets on poles, gulls, smoke of the smokehouse |
+| **the saw yard** (`saw_yard`; hamlet, village, town) | trees go in and beams come out | woodcutters camp, woodpile | sawmill | charcoal camp, cooperage, bowyer, hunting lodge, warehouse | 50 % | at the wood's edge, by the way out | stacks of boards, blue smoke behind |
+| **the pit head** (`pit_head`; hamlet, village, town) | stone and ore, and the men who bring them up | handcart, crates | mine head or quarry | kiln works, smithy, bellows house, tavern, lockup, warehouse. poor: tenement | 50 % | at the foot of the hill | the spoil heap, a hoist, red puddles |
+| **the forges** (`forge_yard`; hamlet, village, town, city) | where ore, wood and water meet | forge yard, smith stock, water trough | smithy or bellows house | bellows house, charcoal camp, armourer, warehouse, goldsmith | 45 % | at the edge, away from the homes' wind | glow at night, hammering by day |
+| **the fold and the looms** (`fold`; hamlet, village, town) | sheep on the one side, cloth on the other | shepherd fold, washing line | weaver or dyeworks | dyeworks, barn, warehouse, shambles. wealth 2: guildhall | 55 % | on the pasture's side | coloured cloth on lines, bleating |
+| **the posting yard** (`posting_yard`; hamlet, village, town) | carts change horses, and men change coin | hitching rail, water trough, notice board | posting house or trading post | trading post, toll house, warehouse, smithy, tavern | 45 % | on the through road, at the way in | carts, a rail of horses, a bar across the road |
+| **the market** (`market`; town, city, seat) | buy, sell, change and borrow | market cross, market stall | market hall or covered bazaar; exchange | trading post, bakery, apothecary, weaver, goldsmith, merchant house, guildhall, shambles. wealth 2: goldsmith, merchant house; wealth 3: goldsmith, merchant house, printing house | 35 % | where the main ways cross | stalls in rows, awnings, the hall's roof |
+| **the inns** (`inns`; town, city, seat) | where a town spends its evenings | market fountain, bench, lamp post | inn or caravanserai; tavern; posting house or barn | tavern, bathhouse, gaming house, shambles, theatre. wealth 2: bathhouse, gaming house; wealth 3: bathhouse, gaming house, theatre | 35 % | between the main gate and the market, stables behind | lanterns, benches outside, music |
+| **the old town** (`old_core`; town, city, seat) | round the first thing that stood here | village well, tree ring | moot hall or council hall or clan hall | chapel, library, stone keep, courthouse, alchemist, guildhall | 60 % | round the ford, the keep or the shrine | crooked lanes, small plots, old roofs |
+| **the noble houses** (`noble`; town, city, seat) | gardens, gates, and nobody in a hurry | garden, tree ring, flower tubs | noble mansion or manor house or tower house | noble mansion, chapel, library, academy, goldsmith | 20 % | between the old town and the castle, on the high ground | walls with trees behind them, a coat of arms |
+| **the temple close** (`temple`; town, city, seat) | quiet, bells, the sick and the dead | flower tubs, bench | temple or cathedral or monastery | churchyard, almshouse, pilgrim hospice, library, columbarium, monastery. wealth 3: cathedral | 25 % | on the high ground, with its own gate | the great roof, a wall, yews |
+| **the lanes of the crafts** (`craft`; town, city, seat) | each trade with its sign, a guild over them | roadside well, handcart | guildhall | weaver, cooperage, bowyer, armourer, pottery, goldsmith, printing house, glassworks, smithy | 50 % | behind the market | a row of signs, open shutters, chips on the ground |
+| **the works** (`industry`; town, city, seat) | what stinks, burns or thunders | woodpile, barrels, crates | tannery or dyeworks or kiln works or shambles | tannery, dyeworks, shambles, kiln works, glassworks, brewery, bellows house, tenement | 35 % | downstream and downwind, never above a well | smoke, vats, coloured water |
+| **the stores** (`stores`; town, city, seat) | what the town eats next winter | crates, handcart | warehouse; granary or stabbur | warehouse, trading post, toll house, watch house | 25 % | by the gate or the quay | hoists, broad doors, cats |
+| **a people's own quarter** (`clan`; village, town, city, seat) | one people, its hall, its court, its houses | roadside campfire, bench | clan hall or moot hall or council hall or ancestor hall | chapel, weaver, smithy, ancestor hall | 75 % | with its own way in, an arch or a gate post | its own roofs, its own sign over the way in |
+| **the homes** (`homes`; village, town, city, seat) | where people live, and lend each other salt | village well, washing line, bench | homes alone | bakery, chapel, apothecary, tavern | 85 % | behind all the others | a well, washing, children |
+| **the foreigners' quarter** (`foreign`; city, seat) | who came with the caravans and stayed | market fountain, market stall | caravanserai or trading post | temple, covered bazaar, warehouse, merchant house | 55 % | by the trade gate | another people's roofs, another food's smell |
+| **the low quarter** (`poor`; town, city, seat) | who has nothing, and who lives off them | roadside well, washing line | tenement or shanty | tenement, shanty, gaming house, almshouse, tavern, plague house | 60 % | on the low ground and outside the wall | leaning roofs, one lamp, mud |
+| **the garrison** (`garrison`; town, city, seat) | drill, watch and the town's locked doors | training yard, roadside well | barracks or watch house; gaol or lockup | watchtower, armourer, courthouse, gatehouse, barn | 20 % | by the main gate and the castle | a yard of posts and straw men, spears in a rack |
+| **the castle** (`castle`; city, seat) | who rules here | training yard, roadside well | stone keep or citadel or concentric castle or fortified manor or palace | barracks, chapel, armourer, granary, council hall, barn. wealth 3: palace | 0 % | on the height, its gate to the old town | towers over everything |
+| **the games** (`games`; city, seat) | bouts, plays and wagers | notice board, bench | arena or theatre | theatre, tavern, gaming house, barn | 30 % | by a gate, with room for a crowd | a ring of banks, bills on a board |
+<!-- /quarters -->
+Reading it: "or" means one of them stands there, the first unless the place has another already. The common thing is first in its list; the others stand round it and leave the way through free.
 
-## 2. By size: what stands there, and what for
-MUST: no place of the size is without it. TRADE, WEALTH, HISTORY: only where the reason is. Each people puts its own house for it (section 3). **New** against today in bold.
-
-| Size | MUST | By TRADE | By WEALTH | By HISTORY |
+## 2. A place of each size
+<!-- quarters:sizes -->
+| Size | Quarters | Always | By its niche | Also, by wealth and seed |
 | --- | --- | --- | --- | --- |
-| **farm** (1 household, 3 to 5 roofs) | the house; **a byre or barn; a store** (granary, corn kiln, stabbur); well | dovecote, bees, shepherd's hut | poor: one roof for man and beast. Rich: **a yard closed on three sides, a dovecote** | burnt barn, a grave under a tree |
-| **hamlet** (7 to 13) | homes, well, a table for strangers (tavern), wayside shrine, one workhouse of its trade | mill where wind or water is, charcoal camp, sawmill, mine, fishery, salt works, smithy (iron) | rich: **one big farm** the others work for | churchyard only where it is old |
-| **village** (22 to 30) | inn, smith, healer, temple, watch, stable, shop; **the hall where it meets; the common store** | two workhouses of the trade, **not one**: grain has mill and granary, fish has fishery and smokehouse, stone has quarry and kiln, cloth has weaver and dye tubs | poor (0): no more. Common (1): bakery. Well off (2): **manor or rich farm**, brewery. Rich (3): **bath or chapel of its own** | palisade and beacon after raids, toll house on a border, gallows where the law sat, pilgrims' house at a holy place |
-| **town** (62 to 78) | village's, and market hall, moot or council hall, court, gaol, granary, warehouse; **bank (exchange) in its own house; watch house; an inn AND a tavern; shambles** | guildhall, three to five workshops, those of its trade first | poor: **tenements, pawnbroker**. Rich: noble house, bath, goldsmith, **merchant's houses round the market** | wall and gate after war, plague house, almshouse, foreign quarter by the trade gate |
-| **city** (110 to 140, 5 quarters) | town's, and barracks, keep or citadel, second temple, bath, library, two guildhalls, **theatre OR arena OR academy, each in its own house, by its people**; tenements | eight workshops, covered bazaar, wharf and shipyard at water | nobles' street, gaming house, glassworks | cathedral where a faith is seated, necropolis, statue of a siege |
-| **seat of a realm** | city's, and **the people's own seat** (section 3), exchange as the mint, second barracks, embassy inn (caravanserai) | | | the last dynasty's house, now a gaol |
+| hamlet, 4 to 9 houses | 1 | - | 1 work quarter | - |
+| village, 10 to 20 houses | 2 to 3 | heart | 1 work quarter | farmyard, clan, homes |
+| town, 45 to 90 houses | 5 to 8 | market, inns, old core, homes | 1 work quarter | craft, temple, clan, stores, garrison, industry, noble, poor |
+| city | 10 to 18 | market, inns, old core, craft, temple, industry, stores, garrison, homes, homes, noble | 1 work quarter | clan, foreign, poor, games, castle |
+| seat | 12 to 20 | castle, noble, old core, market, inns, craft, temple, industry, stores, garrison, clan, foreign, homes, homes | 1 work quarter | poor, games |
+<!-- /quarters -->
+- **A village** of 10 to 20 houses: the heart (6 to 8), its niche (4 to 7), and perhaps a farmyard, its people's own quarter or homes. What it cannot have it buys from its neighbour, and says so: smith, healer, temple, watch and stable are DUTIES of a village
+  today (`town_life.json`). With 10 to 20 houses I would keep of them the bed, the shop and the hall; the healer and the temple live in a home or the hall; smith, stable and watch come with a niche or not at all, and the board names the nearest. **Lead and worldgen: yes or no?**
+- **The niches** (W names some fifteen): grain has the mill or the farmyard, fish the landing, timber the saw yard, stone the pit head, iron the forges or the pit head, cloth the fold, a crossing the posting yard. For salt take the landing with salt works first; for a holy place the
+  temple close at a village's size; for a border the garrison; for an orchard the farmyard with a brewery. W may ask for others: a row in the file is enough.
 
-**Not two alike:** of TRADE, WEALTH and HISTORY a village gets two or three, by its own facts, and two villages of one country never the same set (as the shapes and the prides do it).
-
-## 3. By people: what only they have
-"has": can be raised today. "body": wants a new one, or its own look.
-
-| People | Great house: village / town / seat | Works of their own | Never |
+## 3. What only a people has
+<!-- quarters:peoples -->
+| People | Its own quarter | Its must-houses | Elsewhere otherwise |
 | --- | --- | --- | --- |
-| **hearthfolk** | manor or tithe barn / moot hall on the green / palace: has | tithe barn, dovecote, lock-up and stocks, watermill, brewery early | |
-| **clanfolk** | **the chief's hall in every village** (`clan_hall`; body: its form is a timbered mead hall) / tower house / broch: has | corn kiln, cattle fold for the tryst, holy well, broch as watch, hillfort | bank before a city: the chief holds the silver |
-| **fjordfolk** | **mead hall** (`clan_hall`) / stave hall / stave hall: has | naust at water, stabbur, beacon, stave church, barrow | tenements |
-| **imperial** | villa estate / **basilica on a forum** (body) / palace: has | **bath in every town and rich village**, columbarium on the road out, cistern, aqueduct in a city, castrum, arena, tenements early | moot hall |
-| **fenfolk** | **polder hall** (body) / the same / eel house: has | windmill, smokehouse, dike chapel, boat landing in every place at water, flood store on piles | cellars, tannery in the place |
-| **wellfolk** | court house / **court with a water garden** (body) / dome temple: has | covered well in the middle, caravanserai as the inn even in a village, covered bazaar for the market hall, wind houses, sky burial tower | tavern apart from the caravanserai |
-| **steppe riders** | khan's tent, small / khan's tent / khan's camp: has | herders' camp, horse lines (posting house), felt makers, kurgan; workshops on wheels | gaol (a post), granary, warehouse of stone |
-| **canopy kin** | **longhouse of the council** (body) / the same / **ziggurat court** (body) | rice barns on posts, spirit house, dance ground, canoe landing | stone keep |
-| **hedgefolk** | moot burrow / the same, under the oldest tree / grove: has | hat houses as workshops, stone ring, wishing well, bee garden | gaol, barracks before a city |
-| **forgefolk** | **hold hall in every village** / hold hall / hold hall with the temple in it: has | bellows house, mine head, vents, hall of the ancestors, rock store, two smiths before anything else | barn, windmill |
+| **hearthfolk** | the green: round village well, tree ring, bench | moot hall | **heart**: also lockup, brewery |
+| **clanfolk** | the clan's close: round roadside campfire, shepherd fold | clan hall; may: corn kiln, holy well | **market**: market hall, no bank below a city: the chief holds the silver. **old core**: also tower house, stone circle. **heart**: clan hall; inn |
+| **fjordfolk** | the long hall's yard: round roadside campfire, bench | clan hall; may: stabbur | **landing**: also stabbur, beacon. **poor**: stabbur. **heart**: clan hall; inn |
+| **imperial** | the insulae: round market fountain | tenement | **the forum**: courthouse; council hall, also columbarium, library, bathhouse. **inns**: inn; tavern; bathhouse. **games**: arena. **heart**: inn; courthouse, also columbarium, bathhouse |
+| **fenfolk** | the mound: round roadside campfire, bench | moot hall; may: windmill, stabbur | **industry**: dyeworks or brewery, no tannery on the water they drink. **mill yard**: windmill; stabbur |
+| **wellfolk** | the well court: round roadside well, tree ring | council hall; may: cistern, holy well | **market**: covered bazaar; exchange. **inns**: caravanserai; bathhouse. **heart**: caravanserai; council hall, also cistern. **temple**: also mystery sanctum, sky burial tower |
+| **steppe riders** | the ring of tents: round roadside campfire, hitching rail | council hall; may: herder camp | **farmyard**: herder camp. **the horse lines**: watch house; posting house, no gaol: a post. **stores**: trading post. **poor**: herder camp. **the wrestling ring**: arena. **mill yard**: herder camp; bakery |
+| **canopy kin** | the dance ground: round roadside campfire, tree ring | council hall; ancestor hall | **the steps**: temple citadel. **poor**: dyeworks. **heart**: inn; moot hall, also ancestor hall |
+| **hedgefolk** | the ring: round tree ring, village well | moot hall; stone circle; may: holy well | **garrison**: watch house; lockup. **industry**: brewery or kiln works, no tannery, no shambles. **the oldest grove**: grove sanctuary |
+| **forgefolk** | the hold's court: round forge yard, smith stock | council hall; ancestor hall | **the row of vents**: guildhall; armourer, also bellows house. **farmyard**: granary; barn. **mill yard**: bellows house; granary. **heart**: council hall; inn, also bellows house |
+<!-- /quarters -->
 
-## 4. The 49 businesses: which house, and how he knows it from the street
-**Four ways a door speaks**, all as things in front of it, so that they serve a cottage, a yurt and a stilt house alike: **S** a hanging sign with the trade's own
-thing on it (no letters), **C** an open counter under an awning, **B** a work bench or rack outside, **Y** a yard with its goods. Today the shop house has one window like the next; no
-business in a home shows anything.
-
-| Business | House it should have | Front | Body |
-| --- | --- | --- | --- |
-| general shop | trading post, else a corner home | C: sacks, rope, pots; S pair of scales | has |
-| inn | inn, wayside inn, caravanserai | S bed and lantern; Y rail and trough | has |
-| tavern | tavern | S mug; B barrels and a bench | has |
-| smith | smithy | B anvil, horseshoes; glow | has |
-| cookshop | shambles in a town, else home | C: pots and smoke; S ladle | has |
-| bakery | bakery | C: loaves; S pretzel | has |
-| apothecary | apothecary | B: herb rack; S mortar | has |
-| alchemist | alchemist | S flask; coloured glass in the window | has |
-| armourer | armourer | B: a breastplate on a post | has |
-| bowyer | bowyer | B: staves; Y a butt | has |
-| tailor | weaver | C: bolts of cloth; S shears | has |
-| brewery | brewery | Y barrels; S hop wreath | has |
-| **bank** | **exchange, in every town of wealth 1 and up** | S three balls; barred window, a guard at the door | has, **never laid** |
-| money changer | a table in the market hall or bazaar, no house | C: the scales | has |
-| **pawnbroker** | home in the poor quarter | C: hung with other people's things | home |
-| market hall | market hall, covered bazaar | open hall | has |
-| stable | posting house, barn | Y rail, hay, a cart | has |
-| temple | each people's | itself | has |
-| hospital | almshouse, pilgrims' hospice | S white hand; bench outside | has |
-| bathhouse | bathhouse | steam; S drop | has |
-| **gaming house** | gaming house | S die; red lantern | has, **never laid** |
-| library | library, printing house | S book | has |
-| **academy** | academy, in a city that has one | itself | has, **never laid in a city** |
-| guildhall | guildhall | its guild's banner | has |
-| **theatre** | theatre | itself, bills on a board | has, **never laid in a city** |
-| **arena** | arena, else none: no arena in a home | itself | has, **never laid** |
-| courthouse | courthouse, basilica | S scales in stone; steps | has |
-| gaol | gaol, lock-up | bars, stocks | has |
-| barracks | barracks, watch house | B: a rack of spears | has |
-| guard tower | watchtower, broch, beacon | itself | has |
-| gatehouse | gatehouse, toll house | bar across the way | has |
-| town hall | moot hall, council hall, clan hall | banner, notice board | has |
-| warehouse | warehouse | Y crates, a hoist | has |
-| wharf | wharf, fishery | itself; nets | has |
-| shipyard | shipyard | itself | has |
-| noble's house | noble mansion, manor, tower house | coat of arms, gate | has |
-| slum lodging | tenement, shanty | washing, a broken lantern | has |
-| mill, sawmill, charcoal burner, quarry, salt works | their own | themselves | has |
-| tannery, potter, glassblower, cooper, goldsmith | their own | B or Y: hides, pots, glass in the window, hoops, a barred counter | has |
-| churchyard, lighthouse | their own | themselves | has |
-
-**Rule:** a public thing (arena, theatre, academy, town hall, bank, barracks) has its own house or is not in the place. A trade may live in a home, but never without its front.
+## 4. The businesses: house, quarter, sign and front
+A post with the trade's own thing stands by the door, its arm over the street, its face along it, no letters; a counter, bench or yard stands beside the door while the house is open. All of them are made (25 signs, 18 fronts) and stand at the doors now, whatever people's house is behind.
+<!-- quarters:businesses -->
+| Business | Its house | Quarters | Sign | Front |
+| --- | --- | --- | --- | --- |
+| general shop | shop house, trading post, market cross (its own, else a home with its front) | heart, posting yard, market, stores, homes, foreign | shop | goods |
+| inn | inn, wayside inn, posting house (its own, else a home with its front) | heart, inns, foreign | inn | hay |
+| tavern | tavern, inn, gaming house (its own, else a home with its front) | heart, landing, pit head, posting yard, inns, homes, poor, games | tavern | barrels |
+| smith | smithy, smithy house, bellows house (its own, else a home with its front) | farmyard, pit head, forge yard, posting yard, craft, industry, clan | smith | smith |
+| cookshop | shambles, shop house, tenement (its own, else a home with its front) | landing, fold, market, inns, industry | cookshop | food |
+| bakery | bakery (its own, else a home with its front) | heart, mill yard, market, homes | bakery | bread |
+| apothecary | apothecary, alchemist (its own, else a home with its front) | heart, market, temple, homes | apothecary | herbs |
+| alchemist | alchemist, apothecary, mystery sanctum (its own, else a home with its front) | old core | alchemist | glass |
+| armourer | armourer, smithy house, bellows house (its own, else a home with its front) | forge yard, craft, garrison, castle | armourer | arms |
+| bowyer | bowyer, hunting lodge (its own, else a home with its front) | saw yard, craft | bowyer | bows |
+| tailor | weaver, dyeworks, shop house (its own, else a home with its front) | fold, market, craft, industry, clan | tailor | cloth |
+| brewery | brewery, granary (its own, else a home with its front) | mill yard, industry | brewery | barrels |
+| bank | exchange (only its own) | market | bank | - |
+| money changer | exchange, covered bazaar (its own, else a home with its front) | market, foreign | bank | coin |
+| pawnbroker | shop house, tenement, townhouse row (its own, else a home with its front) | market, homes, poor | pawnbroker | pawn |
+| market hall | market hall, covered bazaar, exchange (its own, else a home with its front) | market, foreign | shop | crates |
+| stable | posting house, barn, caravanserai (its own, else a home with its front) | farmyard, mill yard, fold, posting yard, inns, stores, garrison, castle | stable | hay |
+| temple | chapel, temple, cathedral (its own, else a home with its front) | heart, old core, noble, temple, clan, homes, foreign, castle | itself | - |
+| hospital | pilgrim hospice, almshouse, plague house (only its own) | temple, poor | hospital | herbs |
+| bathhouse | bathhouse, cistern (only its own) | heart, inns | bathhouse | - |
+| gaming house | gaming house (only its own) | inns, poor, games | gaming house | - |
+| library | library, printing house, monastery (only its own) | market, old core, noble, temple, craft | library | - |
+| academy | academy, library, monastery (only its own) | old core, noble | itself | - |
+| guildhall | guildhall, moot hall, exchange (its own, else a home with its front) | fold, market, old core, craft, foreign | guildhall | - |
+| theatre | theatre, anatomy theatre (only its own) | inns, games | itself | - |
+| arena | arena (only its own) | garrison, games | itself | - |
+| courthouse | courthouse, moot hall, council hall (its own, else a home with its front) | heart, old core, garrison | itself | - |
+| gaol | gaol, lockup, watch house (its own, else a home with its front) | heart, pit head, garrison | itself | - |
+| barracks | barracks, watch house, fortified manor (only its own) | old core, garrison, castle | barracks | arms |
+| guard tower | watchtower, wall tower, beacon (its own, else a home with its front) | heart, stores, garrison | itself | - |
+| gatehouse | gatehouse, toll house, palisade (only its own) | posting yard, stores, garrison | itself | - |
+| town hall | moot hall, council hall, clan hall (only its own) | heart, old core, clan, castle | itself | - |
+| warehouse | warehouse, granary, caravanserai (its own, else a home with its front) | farmyard, mill yard, landing, saw yard, pit head, forge yard, fold, posting yard, stores, foreign, castle | itself | crates |
+| wharf | wharf, fishery, sea wall (its own, else a home with its front) | landing | itself | nets |
+| shipyard | shipyard (only its own) | landing | itself | - |
+| noble house | noble mansion, manor house, tower house (its own, else a home with its front) | farmyard, noble, castle | itself | - |
+| slum lodging | tenement, shanty (its own, else a home with its front) | pit head, industry, poor | inn | - |
+| mill | watermill, windmill, corn kiln (only its own) | farmyard, mill yard | itself | - |
+| sawmill | sawmill (only its own) | saw yard | itself | - |
+| charcoal burner | charcoal camp (only its own) | saw yard, forge yard | itself | - |
+| quarry | quarry, mine head (only its own) | pit head | itself | - |
+| saltworks | salt works (only its own) | landing | itself | - |
+| tannery | tannery (only its own) | industry | tannery | hides |
+| potter | pottery, kiln works (only its own) | pit head, craft, industry | potter | pots |
+| glassblower | glassworks (only its own) | craft, industry | itself | glass |
+| cooper | cooperage (only its own) | mill yard, landing, saw yard, craft | cooper | barrels |
+| goldsmith | goldsmith (only its own) | forge yard, market, noble, craft | goldsmith | - |
+| churchyard | churchyard, crypt, ossuary (only its own) | temple | itself | - |
+| lighthouse | lighthouse (only its own) | landing | itself | - |
+<!-- /quarters -->
+A public thing ("only its own") has a house of its own or is not in the place.
 
 ## 5. Rich or poor, from the road
 | Wealth | What he sees first | Doors | Ground |
 | --- | --- | --- | --- |
-| 0 | patched roofs, one house in eight empty, no lamp; the hall is the best house and needs a roof | fronts are a plank on two barrels | mud |
+| 0 | patched roofs, an empty house, no lamp; the hall is the best house and needs a roof | a plank on two barrels | mud |
 | 1 | sound roofs, a woodpile at every wall, one lamp at the hall | counters with an awning | gravel |
-| 2 | a manor or rich farm on its own ground, dovecote, orchard; new wood | signs painted | gravel, setts at the square |
-| 3 | a second great roof (bath, chapel, mill of stone), glass, flower tubs | signs gilt, lanterns | setts |
+| 2 | a manor or a rich farm on its own ground, an orchard; new wood | signs painted | gravel, setts at the common thing |
+| 3 | a second great roof (bath, chapel, stone mill), glass, flower tubs | signs gilt, lanterns | setts |
 
-## 6. The ten bodies that matter most (please give out)
-1. **Trade fronts:** 20 hanging signs and 18 counters, benches and yard sets, as voxel things for any house. **CT makes these itself, now.** They cure more doors than any house could.
-2. **The clan chief's hall:** a long blackhouse, two hearths, cattle gate, shields under the eaves; loft for the men.
-3. **The shop house of each people:** its own home with the street side open on a counter (blackhouse, boat house, insula, stilt house, court house, great yurt, tree house, burrow, hold house). One stroke set, nine forms.
-4. **The rich farm:** house, byre and barn round a yard with a gate and a dovecote.
-5. **The basilica on its forum** (imperial): two aisles, steps, a judge's niche; court and exchange in one.
-6. **The longhouse of the council** (canopy kin): on posts, open sides, forty can sit, horned gables.
-7. **The ziggurat court** (canopy kin's seat; the overgrown one in the wild shows what became of another).
-8. **The court with a water garden** (wellfolk): blind walls outside, arcade and basin within.
-9. **The polder hall** (fenfolk): on a mound, bell, the flood marks of three hundred years on its door post.
-10. **The common oven and the wash house:** small, open, in the middle of a village; where people stand and talk.
+## 6. The bodies that matter most (DG)
+Chief's hall, meeting hall, bank, general store, stable and manor farm are with DG by the plan. Then, in this order:
+1. **The shop house of each people:** its own home with the street side open on a counter (blackhouse, boat house, insula, stilt house, court house, great yurt, tree house, burrow, hold house). One stroke set, nine forms.
+2. **The common oven and the wash house:** small, open; for `heart` and `homes`, where people stand and talk.
+3. **The way into a quarter:** an arch, a gate post, a hedge with a gap, by people; without it a quarter has no edge.
+4. **The basilica on its forum** (imperial, `old_core`): two aisles, steps, a judge's niche.
+5. **The longhouse of the council** (canopy kin, `clan`): on posts, open sides, forty can sit, horned gables.
+6. **The court with a water garden** (wellfolk): blind walls outside, arcade and basin within.
+7. **The polder hall on its mound** (fenfolk): a bell, the flood marks of three hundred years on the door post.
+8. **The ziggurat court** (canopy kin's seat).
+9. **The smokehouse** (`landing`) and **the row of vats** (`industry`): today a shambles and a dyeworks stand for them.
+10. **The weigh house** (`market`): the scales everybody trusts, on four posts.
 
-## 7. How it gets into the game, and how far it is (`claude/cloud-ct-buildings`, not READY)
-- **The lists are data:** `data/themes/fantasy/lands/place_works.json`: `must` by size, `trade`, `wealth`, and for each of the ten peoples `must`, `some` (one of them by the seed), `instead` (their house for a type), `only_from` (no bank with the clans below a city), and the form they give the new types. `PlaceWorks` makes a place's list of them; one call in worldgen's `SettlementCity._works`.
-- **Only for journeys of country number 3** (`RegionSwitch.GROUNDED`), laid over the rules as worldgen's `village_shapes.json` is. A journey begun before keeps its towns to the last house.
-- **A public thing has its own house or is not there** (`town_life.json`, `own_house_kinds`: arena, theatre, academy, town hall, bank, barracks, gaming house, library, hospital, bath).
-- **Fronts:** `towns/fronts.json`, `TownFronts`: 25 signs with the trade's own thing and 18 counters, benches and yards (`tools/ai_props/aip_fronts.py`), beside the doors by the business that is really there; the goods are carried in when it shuts. In every country, old ones too: they move nothing.
-- **Worldgen** lays the houses, chooses their ground and does the squares.
-- **Tests:** `test_place_works` (no two peoples and no two villages with one list, each village its people's great house, no public thing in a home and none without its keeper, a bank in a town that is not poor, every duty met, a village still a village, the old journeys untouched; the old lists fail), `test_town_fronts`.
-
-**What came of it, seed 1** (public houses only):
-| | grain village | fishing village |
-| --- | --- | --- |
-| hearthfolk | meeting hall, granary, corn kiln, manor, brewery, chapel | meeting hall, granary, fishery, shambles, watermill, brewery |
-| clanfolk | the chief's hall, corn kiln, holy well, manor, chapel | the chief's hall, corn kiln, stone ring, fishery, shambles |
-| imperial | court, granary, columbarium, manor, brewery | court, granary, bath, fishery, shambles |
-| fenfolk | moot hall on posts, windmill, stabbur, salt pans, manor | moot hall on posts, windmill, stabbur, salt pans, fishery, shambles |
-| fjordfolk | mead hall, beacon, granary, manor | mead hall, stabbur, granary, fishery, shambles |
-
-**Not done:** farms (one household) and seats of a realm; what comes by HISTORY beyond the Chronicle's own plan; new bodies 2 to 10 of section 6; rich and poor from the road (section 5) but for the fronts. Nothing here has been seen on a card or in a software picture yet.
+## 7. How it gets into the game, and whose
+- **Worldgen** makes the quarters and lays them; it reads `lands/quarters.json`. **CT** keeps that file, the businesses and the fronts. **W** gives each place its niche. Only for journeys of country number 3 and later.
+- **Until quarters are laid,** `claude/cloud-ct-buildings` has the step before: a list for each place by people, trade and purse (`lands/place_works.json`, `PlaceWorks`), proved on ten peoples and on New Journey seed 1 by keys, the owner's old journeys whole. Its houses take the place of homes since worldgen's word of 12:45 (`PW8`). It chooses houses, not where they stand: once quarters are laid, the quarters' file
+  takes its place. What stays of the branch in any case: no public thing in a home, the bank before the money changer, a people's own names for its hall, temple and inn, signs and counters, fish cheap with fishers.
+- **Strip before a door:** counters stand 0.4 to 1.4 m out, to the door's one side, a sign 0.5 m out on the other. A bench against the wall is welcome on the sign's side.
+- Nothing here has been seen on a card or in a software picture yet.

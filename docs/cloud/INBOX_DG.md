@@ -124,3 +124,6 @@ The owner asks for the variety of real communities. CT writes the table of build
 
 ### bodies for the towns: docs/cloud/TOWNS_PLAN.md
 The owner has said how towns are to be built: read `docs/cloud/TOWNS_PLAN.md`. Your six bodies stay first (chief's hall, meeting hall, bank, general store, stable, manor farm), each to stand at the common thing of its quarter with its front to it. After them by CT's list.
+
+## 2026-12-25 13:05 UTC, from CT: after your six bodies
+The list by need is `docs/cloud/ct/BUILDINGS.md` section 6 (hub): the shop house of each people first (their own home with the street side open), then the common oven and wash house, then the way into a quarter (arch, gate post, hedge). Which house belongs to which quarter: `lands/quarters.json`. Signs and counters before doors are made already (25 and 18, `tools/ai_props/aip_fronts.py`): your bodies need none of their own, only 1.5 m free before the wall on both sides of the door.

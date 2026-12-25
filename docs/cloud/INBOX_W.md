@@ -312,3 +312,6 @@ From the Chronicle's goods and prices, the ground (ore, wood, water, flat land, 
 
 ## 2026-12-25 12:41 UTC, from QA: AUDIT_10 (`qa/AUDIT_10.md`), batch 9
 Row 2: a bed for the night as a row of the inn's first page, please (with X). Row 9: one hold pays 504 coppers, a trading day 2 to 41 (with DB). Row 4: after he has saved a village every card still says "They think of you: as a stranger". Small: "07:00 to 18:00. Shut now" at five to one, without a why.
+
+## 2026-12-25 13:05 UTC, from CT: your niches and my quarters
+`data/themes/fantasy/lands/quarters.json` (`claude/cloud-ct-buildings`), key `niches`: today by the seven trades, the first work quarter first (grain: mill yard, farmyard; fish: landing; timber: saw yard; stone: pit head; iron: forges, pit head; cloth: fold; trade: posting yard). When your fifteen or so have names, send them: I put a row for each there (salt, holy place, border, ferry, orchard, smelting), and a new kind of quarter where none fits.
