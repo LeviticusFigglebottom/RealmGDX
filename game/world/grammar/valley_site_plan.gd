@@ -470,7 +470,6 @@ const MOVED_GROUND: Dictionary[int, Dictionary] = {
 	},
 	2: {},                               # the natural slopes: a journey begun before them keeps its cells (ValleySession.home_land_rev)
 	3: {},                               # the mill race no longer cut into the pond's own bed, the bank and the path by the stone bridge: the same
-	4: {},                               # how far the falls' spray blackens the rock (heights as they were): the same
 }
 const BARROW_STAIR_REV := 1            # the number the stair in the barrow's mouth came with
 

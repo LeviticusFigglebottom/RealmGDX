@@ -214,14 +214,7 @@ static func merged_on() -> bool:
 	return _merged == 1
 
 
-## Marks in the meshes what lies under a roof, an awning or an upper floor (VoxelVolume.mark_cover): no snow falls there.
-static func mark_cover(vol: VoxelVolume) -> void:
-	if vol.has_method(&"mark_cover"):
-		vol.call(&"mark_cover")
-
-
 static func mesh_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float, offset: Vector3) -> ArrayMesh:
-	mark_cover(vol)
 	if merged_on():
 		return vol.call(&"build_mesh_merged", from, to, scale, offset)
 	return vol.build_mesh(from, to, scale, offset)
@@ -233,7 +226,6 @@ var surfaces_only := false
 
 func _drawn(vol: VoxelVolume, to: Vector2i, offset: Vector3) -> Dictionary:
 	if surfaces_only and vol.has_method(&"mesh_surfaces"):
-		mark_cover(vol)
 		return {"surfaces": vol.call(&"mesh_surfaces", Vector2i.ZERO, to, S, offset, merged_on())}
 	return {"mesh": mesh_of(vol, Vector2i.ZERO, to, S, offset)}
 

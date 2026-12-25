@@ -381,7 +381,7 @@ static func build(planned: Dictionary, height: Callable, craft: Craft, batch: Ki
 			PostRail.solid(laid, faces, origin)
 			continue
 		PostRail.solid(laid, faces, origin, float(HIGH[line]))
-		if batch == null:
+		if not is_instance_valid(batch):
 			continue
 		for pt: Transform3D in PostRail.panels(laid):
 			var pick := int(VoxelOverworld._h2(int(floor(pt.origin.x * 2.0)), int(floor(pt.origin.z * 2.0)), sd + 77) * 1000.0)
@@ -406,7 +406,7 @@ static func _gate(form: String, g: Dictionary, height: Callable, craft: Craft, b
 	var y := maxf(float(height.call(a.x, a.y)), float(height.call(b.x, b.y)))
 	var wide := roundi(a.distance_to(b) * 2.0) * 0.5
 	var xf := Transform3D(Basis(Vector3.UP, -atan2(b.y - a.y, b.x - a.x)), Vector3((a.x + b.x) * 0.5, y, (a.y + b.y) * 0.5) - origin)
-	if batch != null:
+	if is_instance_valid(batch):
 		batch.add_arrays(gate_piece(craft, form, wide), xf)
 	for bx: AABB in gate_boxes(form, wide):
 		var f := PackedVector3Array()
