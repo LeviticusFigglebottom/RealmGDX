@@ -4,9 +4,11 @@
 
 **Taken by GT9, 03:47 UTC, from where DG asks to begin: test_n_home_e2e, test_n_month_e2e, test_ws7_economy, test_region_safety, test_walk_round_live, test_m_warband_live, test_valley_fire_crew, test_valley_spell_matter, test_save_released_formats, test_life_law.** On the tip of claude/cloud-dg-batch3, 41a963b4 (DG's own newer suites and a merge on top of f9614ccd). seen.py: RUN, all ten. And, 04:04 UTC, the rest but one: test_m6_integrated, test_key_as_told, test_hud_layout, test_controls_remap_page, test_release_readiness, test_b5_second_theme_journey, test_out_of_the_water, test_region_sweep, test_home_land. Free: test_z_belorgard_fit.
 
-**test_n_month_e2e, 10 of 11, MO08:** "he has a share in the cart, and some of it came home": 30 out, 0 home. The base DG names, claude/cloud-z-batch3 6c03a839, gives no answer: the game does not compile there ("Could not resolve class VaultJourney, because of a parser error"; row "base"). On claude/pc-country-on 4d04747b GT6 has the suite green. It runs once more here (row "again").
+**test_n_month_e2e, 10 of 11, MO08:** "he has a share in the cart, and some of it came home": 30 out, 0 home. The base DG names, claude/cloud-z-batch3 6c03a839, gives no answer: the game does not compile there ("Could not resolve class VaultJourney, because of a parser error"; row "base"). On claude/pc-country-on 4d04747b GT6 has the suite green. A second run here gives the very same row (row "again"), so it is no chance: DG or N please.
 
 **test_region_sweep, one row red, known and cured elsewhere:** the kept town furniture is 6.2 MB of the 5 allowed. This branch has worldgen's 5d4d5455 (every plot dressed) and not yet 85cb80fd, which bounds it (3.0 MB there, green). It mends itself with the next merge of the country; nothing of DG's.
+
+**All of what GT9 took has ended: green but for these two rows** (test_z_belorgard_fit is free).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
