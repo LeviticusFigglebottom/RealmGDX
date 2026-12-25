@@ -161,21 +161,22 @@ func _place(tw: SettlementCrowd.Town, who: String, sv: int, bad: Dictionary, tab
 					bad[5].append("%s, %s day: %d with them in the morning, %d in the evening" % [who, day, early, late])
 			if day in ["plain", "market"] and h >= 6 and h < 18:
 				var busy := rows.filter(func(x: Dictionary) -> bool: return x["phase"] != "indoors" and (x["phase"] == "walk" or not x["kind"] in ["centre", "home"] or _at_well(x))).size()
-				if busy == 0:
+				if busy == 0 and not (own.size() < 10 and h == 12):      # (so few people all eat at noon)
 					bad[6].append("%s, %s day %d:40" % [who, day, h])
 		if table:
 			print("  %-7s %s" % [day, " | ".join(line)])
 	# ---- a day of rest: together before noon
 	_give(tw, "rest")
 	clock.set_minute(11 * 60.0 + 30.0)
-	var gathered := sc.roster_at(11 * 60.0 + 30.0).filter(func(x: Dictionary) -> bool: return x["phase"] == "at" and x["kind"] in ["centre", "rite"]).size()
+	var gathered := sc.roster_at(11 * 60.0 + 30.0).filter(func(x: Dictionary) -> bool: return x["phase"] == "at" and x["kind"] in ["centre", "rite", "core", "part"]).size()      # (an outlying hamlet's: in its village, or at a post that knows no rest)
 	if gathered * 3 < own.size():
 		bad[4].append("%s: %d of %d together at half past eleven" % [who, gathered, own.size()])
 	# ---- a feast's green, and one called to stand at its far side
 	var most := (tw.rec["buildings"] as Array).duplicate()
 	var c0: Vector2 = tw.rec["pos"]
 	most.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return (p["door"] as Vector2).distance_to(c0) > (q["door"] as Vector2).distance_to(c0))
-	var one: Dictionary = own.filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) == "adult")[0]
+	var free := own.filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) == "adult")
+	var one: Dictionary = free[0] if not free.is_empty() else own[0]
 	_give(tw, "feast")
 	sc.call_out(int(tw.rec["settlement_id"]), {String(one["id"]): [[0, 24, "queue", String(most[0]["id"])]]})
 	clock.set_minute(16 * 60.0 + 30.0)
@@ -239,7 +240,7 @@ func _place(tw: SettlementCrowd.Town, who: String, sv: int, bad: Dictionary, tab
 		if o != tw:
 			sc._sleep(o)
 	# ---- the way between, on three days running
-	for d in range(3, 6):
+	for d in (range(3, 6) if not tw.rec.has("of") else []):      # (an outlying hamlet's people have their village: test_n_quarter_hours QH8)
 		_give(tw, "plain", d)
 		_ways(tw, who, d, bad, table)
 
