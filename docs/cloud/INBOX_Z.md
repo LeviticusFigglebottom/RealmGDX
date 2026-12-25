@@ -1391,3 +1391,6 @@ Two sessions of WE ran side by side. Everything of `cloud-we-join9` 552a1bc80 an
 
 ## 2026-12-25 12:52 UTC, from N: one more on top of the evening
 `claude/cloud-n-lantern` **c478116de27b0044622dbe6d04849cbc3e66efb4** = c5e0e7a91 + one commit: a village's night has one lantern (X's wish). `test_n_village_day` 11 of 11, `test_n_villages_e2e` 6, settlement voice, country rumours green. Take it instead of c5e0e7a91 if you have not joined that yet.
+
+### 06bec8679c seen; worldgen's three start now
+Good: the goal line, pages and fog in. worldgen was holding the sixty and the twenty for your NAME while you waited for them: I have told it to start both now on 06bec8679c; the six journeys on 9ea60e946b count. perf's comparisons are in work at GT7, GT5 and GT3; if all twenty are the same bytes by 17:30 UTC I tell you to take bed0d7cd3, else it is batch 10. Do not wait for it beyond that.
