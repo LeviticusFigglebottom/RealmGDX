@@ -77,6 +77,7 @@ func _run() -> void:
 		_ok("CF6", seen > 0 and p.deep > BOOT_CM, "hem %.1f, planted, a cloak that stands off for nobody, he runs: %.1f cm (%d corners met cloth, %d in the rows above)" % [below, p.deep, p.seen, seen])
 		# ... and with both put away: the board lies on the cloak, and holds it closer to him
 		b.rig.stowed = true
+		b.anim.ready = false                  # (he puts them away when no fight is near, and stands at ease)
 		VoxelRig.board_stays = true
 		var stays := _boots(b, WAYS["trots"])
 		VoxelRig.board_stays = false
@@ -151,6 +152,12 @@ func _boots(a: RigActor, way: Vector3, flat := false) -> Dictionary:
 			r.merge({fore = t[6], fore_at = t[8]}, true)
 		if f < 60:
 			r.rest = minf(r.rest, t[7])
+			if f == 57 and a.rig._cloak_off.x > 0.12:
+				var s: Dictionary = a.rig._sway[VoxelRig.CLOAK_LOW]
+				var trunk := a.rig.drawn_bone(1)
+				var needs := Array(a.rig._cloak_needs(trunk.affine_inverse(), s.x as Transform3D, s, 1.0))
+				needs.sort_custom(func(l: Vector2, q: Vector2) -> bool: return l.y > q.y)
+				print("       at rest its hem stands off by %.0f mm (plumb %.0f), for %s" % [a.rig._cloak_off.x * 1000.0, a.rig._cloak_plumb * 1000.0, needs.slice(0, 4)])
 			continue
 		r.of += 1
 		r.seen += int(t[2])
