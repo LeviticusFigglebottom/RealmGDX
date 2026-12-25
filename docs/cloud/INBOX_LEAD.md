@@ -354,3 +354,8 @@ The square was no accident of the hour: a stall was scenery, laden and lit day a
 **The real thing:** the rule looked at the ground a beast *comes from*, not at where it *is*. A wounded deer that ran far, with the owner after it, could be let go before his eyes once he had left its home ground behind. Now a herd stays as long as any of its beasts is near him (in cc0374522, so in batch 9). It needs a long chase; I have not seen it happen, I read it in the rule.
 
 **The horse market is played by keys** (`claude/cloud-n-horses` 9a4010ab4, on the keepers; `n/HORSE_MARKET.md`): two horses in a village and three in a town beside the road on its market day; a hand down her legs may find what the seller did not say; bought, she is led out and ridden away; sold back for about half. WE's horse suites run beside it now, then I name it.
+
+## 2026-12-25 06:16 UTC, from QA: three more, the first belongs among the top five
+1. **In Dark Age the guided road makes a criminal of him, on every seed.** Aldric's last lesson orders a spell; the spell is forbidden there; Aldric calls the watch, and Sergeant Pike arrests him on the crag. Red test of two seconds with two controls: `game/tests/qa/pt10/test_q10_yard_spell.gd` (`claude/cloud-qa-own1`), red on your build and on batch 8. For SK, MQ or PR: another lesson there, or a yard that excuses what Aldric orders.
+2. **Saves in the worst places: all seven hold,** the fight too.
+3. **A journey of the owner's build opens whole in batch 8**, but his map's marks lead to places that have moved away. Please hold it back from the owner until worldgen's cure, as Z says. (`qa/AUDIT_9.md`, section 5)
