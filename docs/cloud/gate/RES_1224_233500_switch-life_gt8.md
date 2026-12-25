@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-life_gt8 (part, 14 to come, 00:57 UTC, by GT8)
+# Result 1224_233500_switch-life_gt8 (part, 12 to come, 01:04 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -13,10 +13,12 @@
 | test_laws_journey | PASS | 0 | 398 | 0 | 1 |
 | test_life_bond | PASS | 0 | 425 | 0 | 2 |
 | test_life_companions | PASS | 0 | 281 | 0 | 2 |
+| test_life_factions | PASS | 0 | 1227 | 0 | 2 |
 | test_life_family_home | PASS | 0 | 229 | 0 | 2 |
 | test_life_inheritance | PASS | 0 | 536 | 0 | 2 |
 | test_life_law | PASS | 0 | 486 | 0 | 2 |
 | test_life_property | PASS | 0 | 155 | 0 | 2 |
+| test_life_regard_station | PASS | 0 | 335 | 0 | 2 |
 
 **test_fix_companions (REALM_REGION=0)** (rc=1, 234 s)
 ```
@@ -87,6 +89,13 @@ LIFE BOND: 17/17 passed
 LIFE COMPANIONS: 11/11 passed
 ```
 
+**test_life_factions** (rc=0, 1227 s)
+```
+PASS F10 slept until the council sat on the living clock; cried in town and nailed to the notice board  [The crier of Belorgard: the council of the Empire of Osuric has passed 'Fund Town Watch' (5-0). The watch pays up to half again for a shift on the road, the funds running down over 28 days.]
+PASS F11 the town changes, bounded: stall prices and the watch's pay follow what the council passed  [tariff true grain 3->2 (8 goods cheaper, relief 1500 bp) | watch true shift 27 cp (base 18) | 199 before]
+LIFE FACTIONS: 17/17 passed
+```
+
 **test_life_family_home** (rc=0, 229 s)
 ```
 LIFE FAMILY HOME: 16/16 passed
@@ -105,6 +114,10 @@ LIFE LAW: 22/22 passed
 **test_life_property** (rc=0, 155 s)
 ```
 LIFE PROPERTY: 15/15 passed
+```
+
+**test_life_regard_station** (rc=0, 335 s)
+```
 ```
 
 **Taken by GT8 on claude/pc-country-on 4d04747b: test_crime_seen, test_fix_companions, test_fix_crime, test_fix_forge, test_fix_lessons, test_groom_bound, test_laws_journey, test_life_bond, test_life_companions, test_life_factions, test_life_family_home, test_life_inheritance.** What is not named here is not mine.
