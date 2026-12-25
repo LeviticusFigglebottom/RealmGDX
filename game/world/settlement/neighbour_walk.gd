@@ -111,7 +111,7 @@ static func rows(n: Dictionary, recs: Array, casts: Array, i: int, ctx: Dictiona
 	var mine: Dictionary = recs[i]
 	var ways: Array = []
 	if mine.has("of"):
-		return []                             # an outlying hamlet's people have their village (QuarterDay's parish)
+		return []                             # an outlying hamlet's people have their village (QuarterDay's core)
 	for j in recs.size():
 		if j != i and not (recs[j] as Dictionary).has("of") and (recs[j]["pos"] as Vector2).distance_to(mine["pos"]) < float(c["most_m"]):
 			var w := way(n, mine, recs[j])

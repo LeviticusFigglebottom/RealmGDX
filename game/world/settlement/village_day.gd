@@ -365,7 +365,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			out[h19] = home if String(trip["leg"]) != "out" else ["lodging", String(trip["key"])]
 	if hard:
 		for h9 in 24:
-			if String((out[h9] as Array)[0]) in ["field", "meal", "yard", "centre", CityDay.INN, "mourn", "rite", "post", "part", "parish"] and not (h9 == 10 and (ctx["water"] as Dictionary).has(id)):
+			if String((out[h9] as Array)[0]) in ["field", "meal", "yard", "centre", CityDay.INN, "mourn", "rite", "post", "part", "core"] and not (h9 == 10 and (ctx["water"] as Dictionary).has(id)):
 				out[h9] = home
 	return out
 

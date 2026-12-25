@@ -121,7 +121,7 @@ class Town extends RefCounted:
 	var walks := {}                # who walks to the next place today (NeighbourWalk.gone): the town is awake while a player is near one of them
 	var arms := {}                 # gate -> the road outside it: Array of Vector2, nearest first
 	var keeps := {}                # lane N: which of the cast's residents (ri) -> the centre piece that is his stall
-	var lanes: Town = null         # its street graph for those who come in from its hamlets (_in_parish): laid once, never changed after
+	var lanes: Town = null         # its street graph for those who come in from its hamlets (_in_core): laid once, never changed after
 	var village: Town = null       # and such a hamlet's own look at it, while its day is laid
 	var way_home := PackedVector2Array()      # and from such a hamlet's middle to its village's, by the road (setup)
 	var hamlets: Array = []        # lane N: the outlying places whose people belong to it (rec.of): they sit in its inn of an evening
@@ -417,7 +417,7 @@ func _whereabouts(tw: Town, ri: int, r: Dictionary, hour: float) -> Dictionary:
 	out["indoors"] = bool(s["indoors"]) and not bool(out["walking"])
 	if s.has("row"):
 		out["row"] = String(s["row"])
-	if String(s["kind"]) == "parish" and s.has("what"):       # in the village he belongs to
+	if String(s["kind"]) == "core" and s.has("what"):       # in the village he belongs to
 		out["what"] = String(s["what"])
 		out["in"] = String(s["in"])
 		var ct := core_of(tw)
@@ -1647,8 +1647,8 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		if pt0.has("ref"):
 			return _spot(tw, a, ri, String(pt0["ref"][0]), String(pt0["ref"][1]), bmap, pieces, i).merged(own0).merged({"kind": kind}, true)
 		return pt0.merged(own0, true).merged({"anchor": "part:" + id, "indoors": false, "kind": kind}, true)
-	if kind == "parish":                    # and what a hamlet has in its village
-		return _in_parish(tw, ri, id)
+	if kind == "core":                    # and what a hamlet has in its village
+		return _in_core(tw, ri, id)
 	if kind == "mourn" or kind == "rite":   # lane N: they stand in a half ring before the holy house, or round the middle of the green
 		var hb: Dictionary = bmap.get(id, {})
 		var m0: Vector2 = c if hb.is_empty() else hb["door"]
@@ -1793,15 +1793,15 @@ func _node_of(tw: Town) -> String:
 ## What VillageDay.context is told of a place beside its own record.
 func day_opts(tw: Town) -> Dictionary:
 	var c := core_of(tw)
-	return {"core": {"rec": c.rec, "cast": c.cast, "way": tw.way_home} if c != null else {}, "land": SettlementAnimals.land_of(_design) if _design != null and QuarterDay.has_day(tw.rec) else Callable(), "mpm": _walk_mpm()}
+	return {"core": {"rec": c.rec, "cast": c.cast, "way": tw.way_home} if c != null else {}, "land": SettlementAnimals.land_of(_design) if _design is RegionDesign and QuarterDay.has_day(tw.rec) else Callable(), "mpm": _walk_mpm()}
 
 
-## Where one of a hamlet is in the village it belongs to (QuarterDay's "parish"), and his way there: from the middle of the one to the middle of
+## Where one of a hamlet is in the village it belongs to (QuarterDay's "core"), and his way there: from the middle of the one to the middle of
 ## the other, and through its streets, as its own people would go. On a worker like the rest of a day; the village may be asleep.
-func _in_parish(tw: Town, ri: int, what: String) -> Dictionary:
+func _in_core(tw: Town, ri: int, what: String) -> Dictionary:
 	var c: Vector2 = tw.rec["pos"]
-	var pa: Dictionary = tw.ctx.get("parish", {})
-	var home := {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": true, "kind": "parish"}
+	var pa: Dictionary = tw.ctx.get("core", {})
+	var home := {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": true, "kind": "core"}
 	var ct := core_of(tw)
 	if pa.is_empty() or ct == null:
 		return home
@@ -1811,7 +1811,7 @@ func _in_parish(tw: Town, ri: int, what: String) -> Dictionary:
 	var bmap := there.pieces
 	var pieces: Array = there.rec.get("centre_pieces", [])
 	# Its own people stand there already: the hamlet's stand behind them, each beside the next of his own.
-	var mine: Array = tw.stood.get_or_add("parish:" + what, [])
+	var mine: Array = tw.stood.get_or_add("core:" + what, [])
 	var kind := "centre"
 	var id := String(pa["green"])
 	match what:
@@ -1832,7 +1832,7 @@ func _in_parish(tw: Town, ri: int, what: String) -> Dictionary:
 	mine.append(s["pt"])
 	var by: Array = Array(pa["way"] as PackedVector2Array)
 	var inner: Array = Array(way(there, by[by.size() - 1], s["apt"])) + (s.get("via", []) as Array)
-	return {"anchor": "parish:" + what, "apt": c, "pt": s["pt"], "yaw": s["yaw"], "via": by + inner, "inner": inner, "inner_of": "parish", "indoors": s["indoors"], "kind": "parish",
+	return {"anchor": "core:" + what, "apt": c, "pt": s["pt"], "yaw": s["yaw"], "via": by + inner, "inner": inner, "inner_of": "core", "indoors": s["indoors"], "kind": "core",
 		"what": what, "in": String(ct.rec["id"]), "house": id if bmap.has(id) else ""}
 
 

@@ -10,9 +10,9 @@ extends RefCounted
 ##        ctx.jobs    resident id -> [{spans: one a season [[from, until], ..], part, rest, feast}]
 ##        ctx.dusk    the places about the common thing at the day's end, in ctx.parts
 ##        ctx.stays   who keeps the hearth of a place that is never left alone ("" for none)
-##        ctx.parish  {core (record id), tap, holy, stall, green, way, len, early_h}, {} for a place that is nobody's hamlet
+##        ctx.core  {core (record id), tap, holy, stall, green, way, len, early_h}, {} for a place that is nobody's hamlet
 ##   work(...), after(...)   lay it over the 24 places of VillageDay.hours_of_day
-## New place kinds: "part" (id: which of ctx.parts), "parish" (id: tap, stall, rite, green, play: in the village).
+## New place kinds: "part" (id: which of ctx.parts), "core" (id: tap, stall, rite, green, play: in the village).
 ## Pure: record, cast and seed. `core`: {rec, cast, way (by the road, from middle to middle)} of the village a hamlet belongs to; `land`: SettlementAnimals.land_of.
 
 const DATA_REL := "world/quarter_day.json"
@@ -46,12 +46,12 @@ static func context(ctx: Dictionary, rec: Dictionary, cast: Dictionary, core := 
 	ctx["jobs"] = {}
 	ctx["dusk"] = []
 	ctx["stays"] = ""
-	ctx["parish"] = _parish(rec, core, mpm)
+	ctx["core"] = _core(rec, core, mpm)
 	ctx["trades"] = {}
 	for b: Dictionary in rec.get("buildings", []):
 		ctx["trades"][String(b["id"])] = String(b["type"])
 	var bed := _house(rec, {"id": ""}, [String(ctx["tap"])], "id")
-	if not (ctx["parish"] as Dictionary).is_empty() and String(ctx["parish"]["tap"]) != "" and bool(bed.get("let", false)):
+	if not (ctx["core"] as Dictionary).is_empty() and String(ctx["core"]["tap"]) != "" and bool(bed.get("let", false)):
 		ctx["tap"] = ""                               # a bed in somebody's home is no inn: they drink in the village's
 		ctx["regulars"] = []
 	if not has_day(rec):
@@ -315,7 +315,7 @@ static func _free(rec: Dictionary, p: Vector2) -> bool:
 
 
 ## What a hamlet finds in the village whose people it belongs to, and how far that is.
-static func _parish(rec: Dictionary, core: Dictionary, mpm: float) -> Dictionary:
+static func _core(rec: Dictionary, core: Dictionary, mpm: float) -> Dictionary:
 	if String(rec.get("of", "")) == "" or core.is_empty() or planted == "apart":
 		return {}
 	var village: Dictionary = core["rec"]
@@ -323,11 +323,11 @@ static func _parish(rec: Dictionary, core: Dictionary, mpm: float) -> Dictionary
 	if way.size() < 2:
 		way = PackedVector2Array([rec["pos"], village["pos"]])
 	var l := NeighbourWalk.length(way)
-	if l > float(_r("parish")["far_m"]):
+	if l > float(_r("core")["far_m"]):
 		return {}
 	var pieces: Array = (village.get("centre_pieces", []) as Array).map(func(p: Dictionary) -> String: return String(p["type"]))
 	var green: Array = pieces.filter(func(p: String) -> bool: return p != SettlementStall.TYPE)
-	var out := {"core": String(village["id"]), "way": way, "len": l, "early_h": (l + float(_r("parish")["within_m"])) / maxf(mpm, 0.01) / 60.0, "tap": VillageDay.tap_of(core["cast"]),
+	var out := {"core": String(village["id"]), "way": way, "len": l, "early_h": (l + float(_r("core")["within_m"])) / maxf(mpm, 0.01) / 60.0, "tap": VillageDay.tap_of(core["cast"]),
 		"stall": SettlementStall.TYPE in pieces, "green": String(green[0]) if not green.is_empty() else "", "holy": "", "folk": (core["cast"]["residents"] as Array).size()}
 	for k: String in VillageDay._r("sorrow").get("kinds", []):
 		for b: Dictionary in village.get("buildings", []):
@@ -389,10 +389,10 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 	if not spots.is_empty() and not feast and String((out[dh] as Array)[0]) in (["home", "centre", CityDay.INN] + (["work", "yard"] if dh >= 17 else [])) and (early_guest < 0 or early_guest > 1 or dh < 17):
 		if _lot(ctx, ri, 2, int(st.get("lot", 0))) < float(du["p"]) and ri < spots.size():
 			out[dh] = ["part", str(int(spots[ri]))]
-	var pa: Dictionary = ctx.get("parish", {})
+	var pa: Dictionary = ctx.get("core", {})
 	if pa.is_empty() or (ctx["sellers"] as Dictionary).has(id):
 		return
-	var ru := _r("parish")
+	var ru := _r("core")
 	var early := floori(float(pa["early_h"]))
 	var go := func(kind: String, from: int, until: int) -> void:
 		var off := floori(float(from) - float(pa["early_h"]))
@@ -402,7 +402,7 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 			if not bool(free.call(h)):
 				return                                    # there is something he may not leave
 		for h2 in range(off, until):
-			out[posmod(h2, 24)] = ["parish", kind]
+			out[posmod(h2, 24)] = ["core", kind]
 	var hand := String(r.get("work", "")) == ""
 	var tied := jobs.any(func(j: Dictionary) -> bool: return bool(j["rest"]))
 	var lot := int(st.get("lot", 0))
@@ -410,7 +410,7 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 		var fe: Dictionary = ru["feast"]
 		if String(pa["green"]) != "" and not tied and _lot(ctx, ri, 3) < float(fe["p"]):
 			for h3 in range(maxi(6, int(fe["from"]) - early - 1), int(fe["until"]) - (2 if band == "child" else 0)):
-				out[h3] = ["parish", "green"]
+				out[h3] = ["core", "green"]
 		return
 	if bool(st.get("rest", false)) and String(ctx["mourn"]) == "" and not tied and _lot(ctx, ri, 4) < float(ru["rest"]["p"]):
 		go.call("rite", int(ru["rest"]["from"]), int(ru["rest"]["until"]))
@@ -418,7 +418,7 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 		var mf := int(ru["market"]["from"][0]) + int(_lot(ctx, ri, 6, lot) * 2.0)
 		for h4 in range(maxi(6, mf - early - 1), mf + int(ru["market"]["stay_h"])):
 			if String((out[h4] as Array)[0]) in ["field", "part", "home", "yard", "work", "centre"]:
-				out[h4] = ["parish", "stall"]
+				out[h4] = ["core", "stall"]
 	if band == "child":
 		if String(pa["green"]) != "" and float(pa["len"]) <= float(ru["play"]["most_m"]) and _lot(ctx, ri, 7) < float(ru["play"]["p"]):
 			go.call("play", int(ru["play"]["from"]), int(ru["play"]["until"]))
