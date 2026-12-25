@@ -136,8 +136,9 @@ func _den_root(s: float) -> void:
 
 ## Three holes in a long bank of turf, used since before the farms: one for the old ones, the others so that nobody is ever caught in it.
 func _den_earths(s: float) -> void:
-	var hw := rr(6.2, 7.2)
-	var high := rr(1.5, 2.3)
+	var hw := rr(5.0, 7.2)
+	var high := rr(1.4, 2.5)
+	var back := rr(2.3, 4.6)
 	var cz := -4.8
 	var end_z := cz + 1.3
 	var front := end_z + 0.90
@@ -145,14 +146,14 @@ func _den_earths(s: float) -> void:
 	var o2 := -s * rr(3.0, 3.7)
 	var crest := rr(-0.35, 0.35) * hw
 	var h := func(x: float, z: float) -> float:
-		var d := Vector2(x / hw, (z - cz) / (3.6 if z < cz else 3.0)).length()
+		var d := Vector2(x / hw, (z - cz) / (back if z < cz else 3.0)).length()
 		if d >= 1.0:
 			return 0.0
-		var y := high * pow(1.0 - d * d, 0.6) * (1.0 + 0.30 * cos((x - crest) * 0.6)) * (1.0 + 0.10 * sin(x * 1.9 + z))
+		var y := high * pow(1.0 - d * d, 0.6) * (1.0 + 0.45 * cos((x - crest) * 0.6)) * (1.0 + 0.10 * sin(x * 1.9 + z))
 		if z > end_z:
 			y *= minf(smoothstep(0.62, 1.15, absf(x)), minf(smoothstep(0.50, 0.95, absf(x - o1)), smoothstep(0.50, 0.95, absf(x - o2))))
 		return y if y > 0.04 else 0.0
-	bank(-hw - 0.4, cz - 3.9, hw + 0.4, cz + 3.4, 0.45 if lod == NEAR else 0.95, h, _top(), "soil", 0.80)
+	bank(-hw - 0.4, cz - back - 0.4, hw + 0.4, cz + 3.4, 0.45 if lod == NEAR else 0.95, h, _top(), "soil", 0.80)
 	hole(0.0, front, 1.40, 1.02)
 	hole(o1, front - 0.12, 0.95, 0.74)
 	hole(o2, front - 0.20, 1.05, 0.80)
@@ -185,15 +186,18 @@ func _den_deadfall(s: float) -> void:
 		return y * (smoothstep(0.62, 1.1, absf(x)) if z > end_z else 1.0)
 	bank(-3.7, cz - 3.2, 3.7, cz + 3.2, 0.45 if lod == NEAR else 0.95, h, _top(), "soil", 0.80)
 	hole(0.0, front, 1.40, 0.98, "bark")
-	var up := rr(0.0, 0.7)
-	log_down(Vector3(-6.2 * s, 0.55, -5.6 + rr(-0.6, 0.6)), Vector3(5.6 * s, 1.75 + up, -3.9), 0.56, 0.24)
-	log_down(Vector3(6.0 * s, 0.5, -7.2 + rr(-0.6, 0.6)), Vector3(-4.2 * s, 2.3 + up, -4.2), 0.52, 0.22, 5)
-	log_down(Vector3(-4.4 * s, 0.45, -11.5), Vector3(1.6 * s, 3.1 + up, -4.6), 0.50, 0.20, 5)
-	log_down(Vector3(3.6 * s, 0.45, -12.2), Vector3(-1.2 * s, 2.7 + up, -4.8), 0.46, 0.20, 5)
+	var up := rr(0.0, 0.9)
+	var wd := rr(0.70, 1.06)                             # some storms lay them close, some wide
+	var sl := rr(-1.1, 0.9)
+	log_down(Vector3(-6.2 * s * wd, 0.55, -5.6 + sl), Vector3(5.6 * s * wd, 1.75 + up, -3.9), 0.56, 0.24)
+	log_down(Vector3(6.0 * s * wd, 0.5, -7.2 - sl), Vector3(-4.2 * s * wd, 2.3 + up, -4.2), 0.52, 0.22, 5)
+	log_down(Vector3(rr(-5.4, -2.0) * s, 0.45, rr(-13.0, -10.0)), Vector3(1.6 * s, 3.1 + up, -4.6), 0.50, 0.20, 5)
+	if r() < 0.65:
+		log_down(Vector3(rr(2.2, 5.2) * s, 0.45, rr(-13.0, -10.5)), Vector3(-1.2 * s, 2.7 + up, -4.8), 0.46, 0.20, 5)
 	if r() < 0.6:
 		log_down(Vector3(rr(-6.5, -5.0) * s, 0.4, -9.4), Vector3(4.6 * s, rr(1.0, 1.7), -8.4), 0.44, 0.22, 4)
 	# its root ends, and the ones that did not lie down but broke
-	for q: Vector3 in [Vector3(-6.2 * s, 0.7, -5.6), Vector3(6.0 * s, 0.6, -7.2)]:
+	for q: Vector3 in [Vector3(-6.2 * s * wd, 0.7, -5.6 + sl), Vector3(6.0 * s * wd, 0.6, -7.2 - sl)]:
 		var c := on(q.x, q.z, q.y)
 		mass(c, Vector3(0.34, 1.05, 1.0), "soil", 0.45, 0.92, 0.0, 0.8, STONE)
 		_solid(c, Vector3(0.6, 1.7, 1.6))
@@ -218,15 +222,13 @@ func _den_rocks(s: float) -> void:
 		stack(Vector2(rr(-1.5, 1.5), -10.6), Vector2(rr(2.4, 3.6), rr(1.8, 2.4)), rr(-0.3, 0.3), rock_beds(high * rr(0.7, 1.15)), 127 + sd, 0.14, 0.03 * s, Callable(), 0.4, "land")
 	# the lintel between them, with earth under it
 	mass(on(0, -3.9, 0.9), Vector3(1.6, 1.1, 1.0), "soil", 0.3, 0.9, 0.0, 0.7, STONE, -0.9)
-	_block(on(0.1 * s, front - 0.62, 1.62), Vector3(2.9, 0.72, 1.5), 0.05 * s, "stone", 0.0, 0.07 * s)
-	hole(0.0, front, 1.35, 1.0, "stone")
+	mass(on(0.1 * s, front - 0.55, 1.66), Vector3(1.75, 0.44, 0.92), "stone", 0.26, 1.02, 0.0, 0.9, STONE, -0.7, _top(), 0.75)
+	hole(0.0, front, 1.35, 1.0, "rockdark")
 	fallen(Vector2(-6.4, -2.2), Vector2(-2.6, -1.9), 5, 0.9, ["stone", "rockdark"])
 	fallen(Vector2(2.6, -2.0), Vector2(6.4, -2.2), 5, 0.9, ["stone", "rockdark"])
 	# the flat stone they watch from
 	var q := Vector2(s * 4.6, -1.3)
-	_block(on(q.x, q.y, 0.42), Vector3(1.9, 0.95, 1.5), 0.3 * s, "stone", 0.0)
-	_solid(on(q.x, q.y, 0.42), Vector3(1.8, 0.9, 1.4), 0.3 * s)
-	deck(on(q.x, q.y, 0.87), Vector2(1.8, 1.4), 0.3 * s)
+	stack(q, Vector2(1.2, 0.95), 0.3 * s, [[0.36, "rockdark", 0.10], [0.53, "stone", 0.0]], 151 + sd, 0.05, 0.0, Callable(), 0.22, "bare")
 	var seats := snag(on(-s * rr(2.6, 3.8), rr(-10.6, -9.4)), rr(8.0, 10.5), Vector3(s * rr(0.2, 1.0), 0, 0.6), 0.36, 8)
 	for i in 7:
 		_fern(on(rr(-6.0, 6.0), rr(-3.4, -2.2)), rr(0.5, 0.9))
@@ -323,6 +325,8 @@ func _lair_cave(s: float) -> void:
 	var front := -3.55
 	var high := rr(4.4, 7.2)
 	var cut := func(x: float, z: float, y: float) -> Vector2:      # over the hole the rock stands back flat
+		if absf(x) < 1.62 and y < 2.2:                         # and behind its mouth it is hollow
+			return Vector2(x, minf(z, front - 1.7))
 		return Vector2(x, minf(z, front - 0.28)) if absf(x) < 2.6 and y < 2.9 else Vector2(x, z)
 	stack(Vector2(s * rr(0.4, 1.4), -7.9), Vector2(rr(5.0, 6.4), 4.3), rr(-0.08, 0.08), rock_beds(high), 41 + sd, 0.10, 0.025 * s, cut, 0.45, "land")
 	stack(Vector2(-s * rr(5.2, 6.4), -7.4), Vector2(rr(2.4, 3.2), rr(2.6, 3.4)), rr(-0.2, 0.2), rock_beds(high * rr(0.35, 0.6)), 83 + sd, 0.14, 0.025 * s, Callable(), 0.45, "land")
@@ -330,9 +334,9 @@ func _lair_cave(s: float) -> void:
 		stack(Vector2(s * rr(7.2, 8.0), -4.0), Vector2(1.25, 1.2), r(), rock_beds(high * rr(0.5, 0.8)), 127 + sd, 0.06, 0.025 * s, Callable(), 0.25, "land")
 	mouth(on(0, front), 0.0, 3.0, 2.15, "rockdark", 0.26, 0.45)
 	for e: float in [-1.0, 1.0]:
-		_block(on(e * 1.95, front + 0.05, 1.0), Vector3(0.95, 2.2, 0.95), rr(-0.2, 0.2), "stone", 0.0)
+		mass(on(e * 1.98, front + 0.02, 0.95), Vector3(0.58, 1.35, 0.60), "stone", 0.30, rr(0.92, 1.04), 0.0, 0.9, STONE)
 		_solid(on(e * 1.95, front + 0.05, 1.0), Vector3(0.9, 2.1, 0.9))
-	_block(on(0.1 * s, front + 0.05, 2.55), Vector3(4.9, 0.75, 1.15), 0.0, "stone", 0.0, 0.05 * s)
+	mass(on(0.1 * s, front + 0.02, 2.60), Vector3(2.65, 0.52, 0.74), "stone", 0.26, 1.02, 0.0, 0.9, STONE, -0.7, _top(), 0.75)
 	_solid(on(0, front - 0.65, 1.1), Vector3(3.0, 2.2, 0.6))
 	fallen(Vector2(-7.0, -3.2), Vector2(-3.2, -3.0), 6, 1.1, ["stone", "rockdark"])
 	fallen(Vector2(3.2, -3.0), Vector2(7.0, -3.2), 6, 1.1, ["stone", "rockdark"])
@@ -546,7 +550,7 @@ func _lair_yard(s: float, front: float, seats: PackedVector3Array) -> void:
 		if bool(state.get("young", true)):
 			for i in 4:
 				beast(sp, Vector3((1.6 + 0.55 * float(i)) * s, 0, -0.5 + 0.35 * float(posmod(i, 3))), 0.6 * s + 0.4 * float(i), ["feed", "walk", "stand", "feed"][i], "young", rr(0.26, 0.32))
-	rests = PackedVector3Array([Vector3(-1.9 * s, 0, -1.4), Vector3(3.4 * s, 0, -1.8), Vector3(-1.2 * s, 0, 2.2), Vector3(3.0 * s, 0, 0.6), Vector3(0.9 * s, 0, 3.4)])
+	rests = PackedVector3Array([Vector3(-1.9 * s, 0, -1.4), Vector3(3.4 * s, 0, -1.8), Vector3(-1.2 * s, 0, 2.2), Vector3(3.0 * s, 0, 0.6), Vector3(0.9 * s, 0, 3.4), Vector3(-3.2 * s, 0, 1.2)])
 	hooks["use"] = Vector3(0, 0, 2.4)
 	hooks["mouth"] = on(0, front + 0.35)
 	if not bool(state.get("cleared", false)):
@@ -606,9 +610,10 @@ func _pit_gully(s: float) -> void:
 ## They bring it to the foot of a rock wall; what falls from the brow, falls to them. Whitewash of birds runs down it.
 func _pit_cliff(s: float) -> void:
 	var high := rr(3.8, 6.4)
-	var off := rr(-1.2, 1.2)
-	stack(Vector2(off, -9.7), Vector2(rr(5.2, 6.3), 2.1), rr(-0.10, 0.10), rock_beds(high), 41 + sd, 0.05, 0.03 * s, Callable(), 0.5, "land")
-	stack(Vector2(-s * rr(5.4, 6.0), rr(-6.8, -5.4)), Vector2(rr(1.4, 2.0), rr(2.0, 2.9)), rr(-0.2, 0.2), rock_beds(high * rr(0.4, 0.75)), 83 + sd, 0.10, 0.03 * s, Callable(), 0.4, "land")
+	var off := rr(-1.6, 1.6)
+	stack(Vector2(off, -9.7), Vector2(rr(4.0, 6.0), rr(1.7, 2.1)), rr(-0.10, 0.10), rock_beds(high), 41 + sd, 0.05, 0.03 * s, Callable(), 0.5, "land")
+	if r() < 0.7:
+		stack(Vector2(-s * rr(5.0, 5.6), rr(-6.8, -5.4)), Vector2(rr(1.4, 2.0), rr(2.0, 2.9)), rr(-0.2, 0.2), rock_beds(high * rr(0.4, 0.75)), 83 + sd, 0.10, 0.03 * s, Callable(), 0.4, "land")
 	for i in 9:                                            # what the birds have left on it
 		var x := off + rr(-4.2, 4.2)
 		var y := rr(high * 0.45, high * 0.85)
@@ -639,7 +644,8 @@ func _pit_tree(s: float) -> void:
 		var a := PI * 0.5 + 0.7 + (TAU - 1.4) * float(i) / float(ring - 1) + rr(-0.1, 0.1)
 		var q := on(cos(a) * rr(4.6, 5.6), -5.2 + sin(a) * rr(4.4, 5.2), 0.5)
 		var tall := rr(0.8, 2.3)
-		_block(q, Vector3(rr(0.7, 1.1), tall, rr(0.45, 0.7)), r() * TAU, "stone", 0.35, rr(-0.22, 0.22))
+		var bow := Vector3(rr(-0.2, 0.2), 0, rr(-0.2, 0.2)) * tall      # rough-hewn, sunk askew
+		limb(PackedVector3Array([q - Vector3(0, 0.75, 0), q + Vector3(0, tall * 0.1, 0) + bow * 0.3, q + Vector3(0, tall * 0.42, 0) + bow * 0.7, q + Vector3(0, tall * 0.62, 0) + bow]), PackedFloat32Array([rr(0.44, 0.52), rr(0.46, 0.56), rr(0.36, 0.44), rr(0.12, 0.24)]), "stone", 6, 0.22, 0.1)
 		_solid(q, Vector3(0.8, tall, 0.8))
 	for i in 4:
 		beast("crow", Vector3(seats[i].x, seats[i].y - gy(seats[i].x, seats[i].z), seats[i].z), r() * TAU, "perch", "bird", rr(0.95, 1.15))
@@ -655,13 +661,14 @@ func _pit_dugout(s: float) -> void:
 	var arm := [rr(-6.4, -0.2), rr(-3.2, 0.2)]             # how far each wall still comes out: shells took the rest
 	if s > 0.0:
 		arm.reverse()
-	var deep := rr(0.7, 1.0)
+	var deep := rr(0.6, 1.0)
+	var behind := rr(0.35, 1.0)                          # the wall at its back, as much as stands of it
 	var h := func(x: float, z: float) -> float:
 		var u := absf(x) - gap
 		if u < 0.0 and z > -9.0:
 			return 0.0
 		var side_y := smoothstep(0.0, 0.5, u) * (1.0 - smoothstep(1.7 * deep, 4.4 * deep, u)) if z > -9.2 else 0.0
-		var back := smoothstep(-8.6, -9.1, z) * (1.0 - smoothstep(-10.2, -11.8, z)) * (1.0 - smoothstep(4.6, 7.2, absf(x)))
+		var back := smoothstep(-8.6, -9.1, z) * (1.0 - smoothstep(-10.2, -11.8, z)) * (1.0 - smoothstep(4.6, 7.2, absf(x))) * behind
 		var to := float(arm[0 if x < 0.0 else 1])
 		var ends := 1.0 - smoothstep(to - 1.4, to, z)
 		var y := high * maxf(side_y * ends, back) * (0.88 + 0.16 * sin(x * 1.1 + z * 0.9 + ph))

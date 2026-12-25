@@ -42,43 +42,69 @@ func stack(ce: Vector2, half: Vector2, yaw: float, beds: Array, salt: int, lean 
 	for k in beds.size():
 		var bed: Array = beds[k]
 		var hi := (maxf(lo, 0.0) if k == 0 else lo) + float(bed[0])
+		# upright joints part it into blocks: each stands forward or back of the next, some have gone, and none is one plane
+		var ring := PackedVector2Array()                           # way and reach of each point, a joint is two at one spot
+		var set_out := PackedVector2Array()                        # x: how far back its block stands, y: that block's shade
+		var here := Vector2.ZERO
+		for i in sides + 1:
+			var i0 := posmod(i, sides)
+			var joint := i == 0 or i == sides or VoxelVolume.hash3(i, k, salt + 13) < 0.48
+			if joint and i > 0:
+				ring.append(ways[i0].rotated(-0.02 / outs[i0]) * outs[i0])
+				set_out.append(here)
+			if i == sides:
+				break
+			if joint:
+				var h := VoxelVolume.hash3(i, k, salt + 17)
+				here = Vector2((h - 0.5) * rag * 1.1 + (0.45 if h > 0.86 else 0.0), VoxelVolume.hash3(i, k, salt + 29))
+			ring.append(ways[i0].rotated(0.02 / outs[i0]) * outs[i0])
+			set_out.append(here)
+		var n := ring.size()
+		var thick := hi - maxf(lo, 0.0)
+		var rows: Array = [0.0, 1.0] if lod != NEAR else ([0.0, 0.72, 1.0] if thick < 0.5 else [0.0, 0.46, 0.88, 1.0])
+		var course: Array[PackedVector3Array] = []
 		var flat := PackedVector2Array()
-		for i in sides:
-			var back := lean * maxf(lo, 0.0) + (VoxelVolume.hash3(i, k, salt + 11) - 0.5) * rag - float(bed[2])
-			if VoxelVolume.hash3(i / 2, k, salt + 17) > 0.82:
-				back += 0.42                                       # a block has gone
-			var q := ce + (ways[i] * maxf(outs[i] - back, outs[i] * 0.16)).rotated(-yaw)
-			if cut.is_valid():
-				q = cut.call(q.x, q.y, (lo + hi) * 0.5)
-			flat.append(q)
-		var low := PackedVector3Array()
-		var high := PackedVector3Array()
-		for i in sides:
-			var q := flat[i]
-			var t := q.lerp(ce, 0.012)
-			var fall := dip * q.x + 0.07 * sin(q.x * 0.7 + q.y * 0.4)
-			low.append(on(q.x, q.y, lo + (fall if k > 0 else 0.0)))
-			high.append(on(t.x, t.y, hi + fall))
+		for w in rows.size():
+			var up := float(rows[w])
+			var line := PackedVector3Array()
+			for i in n:
+				var back := lean * maxf(lo, 0.0) + set_out[i].x - float(bed[2])
+				var h := VoxelVolume.hash3(i, k * 5 + w, salt + 11)
+				back += 0.05 + 0.13 * h if w == rows.size() - 1 else (h - 0.5) * minf(rag * 0.45, thick * 0.3)
+				var full := ring[i].length()
+				var q := ce + (ring[i] / full * maxf(full - back, full * 0.16)).rotated(-yaw)
+				if cut.is_valid():
+					q = cut.call(q.x, q.y, (lo + hi) * 0.5)
+				if w == rows.size() - 1:
+					flat.append(q)
+				var fall := dip * q.x + 0.07 * sin(q.x * 0.7 + q.y * 0.4)
+				line.append(on(q.x, q.y, lerpf(lo, hi, up) + (fall if k > 0 or w > 0 else 0.0)))
+			course.append(line)
+		var low := course[0]
+		var high := course[course.size() - 1]
 		var role := String(bed[1])
-		for i in sides:
-			var j := posmod(i + 1, sides)
-			var nm := (low[j] - low[i]).cross(high[i] - low[i])
-			if nm.length() < 1e-6:
-				continue
-			nm = nm.normalized()
-			var mid := (low[i] + high[j]) * 0.5
-			if nm.dot(Vector3(mid.x - ce.x, 0, mid.z - ce.y)) < 0.0:
-				nm = -nm
-			var cc := col(role, VoxelVolume.hash3(i, k, salt + 23), 0.93 + 0.14 * VoxelVolume.hash3(i * 3, k, salt + 29))
-			var wet := cc * 0.86
-			cc.a = 0.92
-			wet.a = 0.62
-			tri(low[i], low[j], high[j], nm, wet, wet, cc, Vector3.ZERO, STONE, Vector2(ce.x, ce.y))
-			tri(low[i], high[j], high[i], nm, wet, cc, cc, Vector3.ZERO, STONE, Vector2(ce.x, ce.y))
+		for w in course.size() - 1:
+			for i in n:
+				var j := posmod(i + 1, n)
+				var p1 := course[w][i]
+				var p2 := course[w][j]
+				var p3 := course[w + 1][j]
+				var p4 := course[w + 1][i]
+				# a block's shade; its foot dark with damp, its worn upper edge pale
+				var cc := col(role, VoxelVolume.hash3(i / 3, k, salt + 23), (0.88 + 0.2 * set_out[i].y) * (1.10 if w > 0 and w == course.size() - 2 else 1.0) * (0.97 + 0.06 * VoxelVolume.hash3(i, w, salt + 5)))
+				var wet := cc * (0.84 if w == 0 else 1.0)
+				cc.a = 0.92
+				wet.a = 0.62 if w == 0 else 0.9
+				for f: Array in [[p1, p2, p3, wet, wet, cc], [p1, p3, p4, wet, cc, cc]]:
+					var nm := ((f[2] as Vector3) - (f[0] as Vector3)).cross((f[1] as Vector3) - (f[0] as Vector3))      # the ring runs one way round: outward
+					if nm.length() > 1e-6:
+						tri(f[0], f[1], f[2], nm.normalized(), f[3], f[4], f[5], Vector3.ZERO, STONE, Vector2(ce.x, ce.y))
+		for i in n:
+			var j := posmod(i + 1, n)
 			_wall3(low[i], low[j], high[j])
 			_wall3(low[i], high[j], high[i])
 		var last := k == beds.size() - 1
-		var turfy := last or (moss != "" and VoxelVolume.hash3(k, salt, 31) > 0.45)
+		var turfy := (last and moss != "bare") or (moss != "" and moss != "bare" and VoxelVolume.hash3(k, salt, 31) > 0.45)
 		var ids := Geometry2D.triangulate_polygon(flat)
 		for t in range(0, ids.size(), 3):
 			var a := high[ids[t]]
@@ -89,7 +115,7 @@ func stack(ce: Vector2, half: Vector2, yaw: float, beds: Array, salt: int, lean 
 			for q: Vector3 in [a, b, d]:
 				var cc := col(role, h, 1.05)
 				if turfy:
-					cc = _land_c(q.x, q.z, h, 0.95 + 0.08 * h) if last or moss == "land" else cc.lerp(col(moss, h, 0.9), 0.65)
+					cc = _land_c(q.x, q.z, h, 0.95 + 0.08 * h) if moss == "" or moss == "land" else cc.lerp(col(moss, h, 0.9), 0.65)
 				cc.a = 1.0
 				cs.append(cc)
 			tri(a, b, d, Vector3.UP, cs[0], cs[1], cs[2], Vector3.ZERO, STONE, Vector2(ce.x, ce.y))
@@ -122,15 +148,6 @@ func rock_beds(high: float, role := "stone") -> Array:
 		y += t
 		k += 1
 	return out
-
-
-## The level top of a block or a stone, to stand on.
-func deck(ce: Vector3, size: Vector2, yaw: float) -> void:
-	var p: Array[Vector3] = []
-	for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-		p.append(ce + Vector3(q.x * size.x * 0.5, 0, q.y * size.y * 0.5).rotated(Vector3.UP, yaw))
-	_wall3(p[0], p[1], p[2])
-	_wall3(p[0], p[2], p[3])
 
 
 ## Blocks that came down from it, about its foot from `a` to `b`.

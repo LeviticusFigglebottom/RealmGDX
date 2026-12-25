@@ -236,6 +236,14 @@ func _land_c(x: float, z: float, h: float, k := 1.0) -> Color:
 	return col("land" if has("land") else "grass", h, k)
 
 
+## Turf on a lump of earth is the ground's where it lies.
+func mass(ce: Vector3, rad: Vector3, role: String, rough: float, tone := 1.0, sway := 0.0, open := 0.9, kind := LEAF, cut := -1.0, cap_role := "", cap_t := 2.0) -> void:
+	if state.has("tint") and (role == "land" or cap_role == "land"):
+		var here := _land_c(ce.x, ce.z, 0.5)
+		set_groups({"land": [here, here, here, here]})
+	super.mass(ce, rad, role, rough, tone, sway, open, kind, cut, cap_role, cap_t)
+
+
 ## Ground worn or laid bare: its rim wanders in and out in bays, the bare shade gives way to the land's own over the last third, and
 ## the edge itself goes under the grass. `bed`: what it lies in when that is no grass but bare ground already. (ScenicKit's own ends in a star.)
 func patch(x: float, z: float, rx: float, rz: float, role: String, lift := 0.03, rings := 4, sides := 30, rough := 0.16, tone := 1.0, bed := "") -> void:

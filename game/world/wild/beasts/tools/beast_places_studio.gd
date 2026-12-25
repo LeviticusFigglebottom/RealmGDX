@@ -72,6 +72,7 @@ func _one(id: String, key: int, g: Callable, st: Dictionary, a: Dictionary, view
 		om.light_energy = float(l["energy"]) if hour != "day" else 0.0
 		node.add_child(om)
 		om.position = l["at"]
+	CreatureSpec.add_dir(DataRoot.path("themes/fantasy/lands/fauna_creatures"))      # as RegionFaunaView does in the country
 	var si := StandIns.make(node, "Beasts")
 	for b: Dictionary in made["beasts"]:
 		var rec := si.beast(String(b["species"]), b["at"], float(b["yaw"]), String(b["clip"]), 0, float(b["scale"]))

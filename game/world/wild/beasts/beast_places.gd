@@ -404,17 +404,19 @@ func _mammoth_graveyard() -> void:
 			gate = Vector3(e * 3.2, 0, -5.4)
 			spots = [[e * 1.6, -11.6, 9.0, 1.05, 0.3], [-e * 4.6, -9.4, 9.0, 0.9, 0.45], [-e * 9.6, -7.0, 9.0, 0.8, 0.55], [-e * 10.6, -1.2, 9.0, 0.45, 0.3]]
 			leg = Vector2(e * 8.4, -8.8)
-		2:                                              # a bank of old peat the thaw is eating back, and tusks standing out of it
+		2:                                              # a bank of old peat the thaw is eating back: he comes out of it head first, with tusks and ribs of others
+			gate = Vector3(e * rr(1.5, 3.0), 0, -7.6)
 			spots = [[e * 8.6, -3.0, 0.3, 0.8, 0.5], [-e * 9.0, -5.6, 0.0, 0.95, 0.35]]
 			leg = Vector2(-e * 5.0, 2.6)
 		_:                                              # a mere, and all of them turned to the water
 			gate = Vector3(-e * 3.6, 0, -7.4)
-			spots = [[e * 9.2, -8.4, 0.0, 1.0, 0.45], [e * 2.4, -12.8, 0.0, 0.8, 0.3], [-e * 10.0, -10.8, 0.0, 0.75, 0.6], [e * 9.6, 1.4, 0.3, 0.45, 0.25]]
-			leg = Vector2(-e * 9.4, -2.0)
+			spots = [[e * 10.2, -9.0, 0.0, 1.0, 0.45], [e * 2.4, -13.4, 0.0, 0.8, 0.3], [e * 10.4, 1.6, 0.3, 0.45, 0.25], [-e * 9.0, -13.4, 0.0, 0.75, 0.6]]
+			leg = Vector2(-e * 10.4, 2.6)
+			_bone_hut(on(-e * 9.0, -6.0), e * 0.5)
 	patch(0.0, -3.0, 13.0, 10.5, "peat", 0.03, 6, 40, 0.22)
 	if plan == 3:
-		patch(e * 3.6, -6.4, 3.6, 3.0, "peat", 0.05, 4, 30, 0.15, 0.7, "peat")
-		pool(on(e * 3.6, -6.4, 0.07), 3.0, 2.4, 0.14, 30)
+		patch(e * 4.0, -6.4, 4.7, 3.9, "peat", 0.05, 4, 30, 0.15, 0.7, "peat")
+		pool(on(e * 4.0, -6.4, 0.07), 4.1, 3.3, 0.14, 34)
 	for i in 5 if plan != 3 else 3:                     # thaw water standing in the low places
 		var a := TAU * float(i) / 5.0 + rr(-0.3, 0.3)
 		var d := rr(4.6, 9.5)
@@ -426,10 +428,12 @@ func _mammoth_graveyard() -> void:
 		var z := float(q[1]) + rr(-0.8, 0.8)
 		var turn := atan2(-x, -z) + rr(-1.1, 1.1) if float(q[2]) < 5.0 else -e * 1.75 + rr(-0.25, 0.25)
 		if plan == 3:
-			turn = atan2(e * 3.6 - x, -6.4 - z) + rr(-0.2, 0.2)
-		_put(on(x, z), turn, _mammoth.bind(float(q[3]) * rr(0.9, 1.1), float(q[4]) * rr(0.7, 1.3), i != 1, false))
+			turn = atan2(e * 4.0 - x, -6.4 - z) + rr(-0.2, 0.2)
+		_put(on(x, z), turn, _mammoth.bind(float(q[3]) * rr(0.9, 1.1), float(q[4]) * rr(0.7, 1.3), i != 1 and plan != 1, false))
+		if plan == 1:                                   # someone drew their tusks and stood them over each: a row of gates
+			_put(on(x, z), turn, _tusk_gate.bind(float(q[3]) * rr(2.9, 3.6), 2.35 * float(q[3])))
 	if plan == 2:
-		var high := rr(1.8, 2.8)
+		var high := rr(2.7, 3.8)
 		var ph := float(posmod(sd, 9))
 		var h := func(x: float, z: float) -> float:
 			var front := -9.4 + 1.3 * sin(x * 0.45 + ph) + 0.5 * sin(x * 1.3 + ph)
@@ -438,7 +442,7 @@ func _mammoth_graveyard() -> void:
 		bank(-13.0, -15.8, 13.0, -7.0, 0.7 if lod == NEAR else 1.4, h, _top(), "peat", 0.86)
 		for i in 5:                                     # what stands out of it: tusks, a leg, the ribs of one still inside
 			var x := -8.0 + 4.0 * float(i) + rr(-0.9, 0.9)
-			if absf(x) < 2.4:
+			if absf(x - gate.x) < 2.9:
 				continue
 			var z := -9.2 + 1.3 * sin(x * 0.45 + ph) + 0.5 * sin(x * 1.3 + ph)
 			var o := on(x, z - 0.9, high * rr(0.45, 0.8))
@@ -540,6 +544,54 @@ func _mammoth(s: float, deep: float, tusks: bool, gate: bool) -> void:
 		limb(pts, tr, "ivory", 8, 0.05, 0.15)
 		if gate:
 			_solid(Vector3(pts[5].x, 0.7, pts[5].z), Vector3(0.5, 1.4, 0.9))
+
+
+## Two tusks set in the ground to lean together over him, strips of hide where they cross.
+func _tusk_gate(high: float, wide: float) -> void:
+	for e: float in [-1.0, 1.0]:
+		var foot := Vector3(e * wide, -0.3, 0.6)
+		var pts := PackedVector3Array()
+		var tr := PackedFloat32Array()
+		for i in 10:
+			var t := float(i) / 9.0
+			pts.append(foot + Vector3(e * 0.42 * sin(PI * t) - e * (wide - 0.06) * t * t, high * t + 0.3 * t, 0.5 * sin(PI * t) * e))
+			tr.append(lerpf(0.17, 0.05, t))
+		limb(pts, tr, "ivory", 7, 0.05, 0.15)
+		for k in 4:                                     # stones wedge it
+			var a := TAU * float(k) / 4.0 + 0.5
+			mass(foot + Vector3(cos(a) * 0.34, 0.36, sin(a) * 0.34), Vector3(0.22, 0.17, 0.2), "stone", 0.4, 0.95, 0.0, 0.9, STONE)
+		_solid(foot + Vector3(0, 1.0, 0), Vector3(0.5, 1.8, 0.5))
+	for k in 3:
+		var a := Vector3(0.05 * float(k), high - 0.02 - 0.05 * float(k), 0.02 * float(k))
+		curve(a, a + Vector3(rr(-0.25, 0.25), -rr(0.5, 0.95), rr(-0.1, 0.3)), Vector3.ZERO, 0.035, 0.012, "claybrown", 4, 4)
+
+
+## A house someone built of them: jaws and long bones for a wall, tusks for rafters, hides over all; the hides hang in tatters now.
+func _bone_hut(o: Vector3, yaw: float) -> void:
+	_put(o, yaw, func() -> void:
+		clay(Vector3.ZERO, PackedVector2Array([Vector2(2.15, -0.2), Vector2(2.1, 0.7), Vector2(1.75, 1.6), Vector2(1.05, 2.35), Vector2(0.28, 2.62), Vector2(0.05, 2.5)]), 7, 0.05, Vector2(0.1, 0.05), "claybrown", 20, 0.92)
+		for i in 11:                                   # rafters, tied where they meet; two reach past the rest
+			var a := PI * 0.5 + 0.42 + (TAU - 0.84) * float(i) / 10.0
+			var u := Vector3(cos(a), 0, sin(a))
+			var up := 2.75 + (0.55 if posmod(i, 5) == 1 else 0.0) + rr(-0.05, 0.1)
+			var pts := PackedVector3Array()
+			var tr := PackedFloat32Array()
+			for k in 8:
+				var t := float(k) / 7.0
+				pts.append(Vector3(u.x * 2.32 * cos(t * PI * 0.5) - u.x * 0.22 * t, up * sin(t * PI * 0.5) - 0.1, u.z * 2.32 * cos(t * PI * 0.5) - u.z * 0.22 * t))
+				tr.append(lerpf(0.12, 0.045, t))
+			limb(pts, tr, "ivory" if posmod(i, 3) == 0 else "peatbone", 6, 0.06, 0.15)
+		for i in 15:                                   # the wall about its foot
+			var a := PI * 0.5 + 0.40 + (TAU - 0.80) * float(i) / 14.0
+			var q := Vector3(cos(a) * 2.38, 0.2, sin(a) * 2.38)
+			mass(q, Vector3(rr(0.32, 0.44), rr(0.28, 0.42), rr(0.30, 0.40)), "peatbone", 0.28, rr(0.88, 1.05), 0.0, 0.9, STONE)
+			if posmod(i, 2) == 0:
+				bone(q + Vector3(0, 0.3, 0), q + Vector3(-sin(a) * 0.8, 0.52, cos(a) * 0.8), 0.09, "peatbone", 6)
+		mouth(Vector3(0, 0, 2.22), 0.0, 1.35, 1.5, "ivory", 0.10, 0.5)
+		for e: float in [-1.0, 1.0]:                   # a skull on each hand of the door
+			mass(Vector3(e * 1.15, 0.42, 2.35), Vector3(0.40, 0.50, 0.38), "peatbone", 0.16, 1.02, 0.0, 1.0, STONE)
+			mass(Vector3(e * 1.15, 0.40, 2.70), Vector3(0.11, 0.09, 0.05), "hollow", 0.1, 0.7, 0.0, 0.15, STONE)
+		_solid(Vector3(0, 1.2, 0), Vector3(3.6, 2.4, 3.6)))
 
 
 ## The ivory hunters' leavings: a sledge with two tusks roped to it, a saw across a third, the ash of their fire.

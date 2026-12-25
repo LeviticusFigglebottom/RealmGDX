@@ -130,7 +130,7 @@ func _den(w: FakeWorld, wm: WildMonsters, id: String, kind: String, hour: float)
 				steps = steps and (was[i]["at"] as Vector3).distance_to(now[i]["at"]) < BeastLife.RUN_MPS * 0.25 + 0.05
 		was = now
 	for i in fighters.size():
-		gone = gone and not bool(was[mini(i, was.size() - 1)]["shown"])
+		gone = gone and not bool(was[fighters[i]]["shown"])
 	vp.dens.tick(null, vp, at, hour, "summer")
 	_gate("BL4 " + kind, up and not vp.dens.is_live(id) and gone and steps, "roused all at once; driven off they run, and are gone")
 	# he is away a week and more: it is winter, two have grown up and the rest have come back
@@ -148,7 +148,7 @@ func _den(w: FakeWorld, wm: WildMonsters, id: String, kind: String, hour: float)
 			young[0] += 1 if bool(winter[i]["shown"]) else 0
 			young[1] += 1 if bool(BeastLife.now(kind, form, hour, BeastLairs.HOUR_S, "summer", 0.0)[i]["shown"]) else 0
 	var many := (wm.lairs[BeastLairs.lair_id(id)] as WildBestiary).alive_count() if vp.dens.is_live(id) else -1
-	_gate("BL7 " + kind, many == 7 and young[0] == 0 and (young[1] > 0 or kind == "bone_pit"), "a week later it is what it has become: more of them, no young in the snow (planted: summer has them)", "%d live, young %s" % [many, str(young)])
+	_gate("BL7 " + kind, many == vp.left and young[0] == 0 and (young[1] > 0 or kind == "bone_pit"), "a week later it is what it has become: more of them, no young in the snow (planted: summer has them)", "%d live, young %s" % [many, str(young)])
 	vp.dens.tick(null, vp, at + Vector3(200, 0, 0), hour, "summer")
 	vp.left = 0
 	await _up(vp, id, at, hour)

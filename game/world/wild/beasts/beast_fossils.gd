@@ -7,8 +7,11 @@ const BED_ROLES := ["bedrust", "bedcream", "bedslate", "bedochre", "beddust", "b
 
 ## The beds of this hill up to `high`. The one the beast lies in is pale and thick; soft ones between are worn back.
 func _sea_beds(high: float) -> Array:
-	var out: Array = [[rr(0.42, 0.62), "bedrust", 0.06], [rr(0.16, 0.26), "beddark", -0.10], [rr(1.35, 1.65), "bedcream", 0.10]]
-	var y := 2.2
+	var out: Array = [[rr(0.42, 0.62), "bedrust", 0.06], [rr(0.16, 0.26), "beddark", -0.10]]
+	# the pale one is many summers of silt: thin darker leaves run through it, and through behind the bones
+	for w: Array in [[0.40, "bedcream", 0.10], [0.07, "bedochre", 0.09], [0.46, "bedcream", 0.12], [0.10, "bedslate", 0.08], [0.30, "bedcream", 0.11], [0.06, "bedrust", 0.09], [0.26, "bedcream", 0.10]]:
+		out.append([float(w[0]) * rr(0.85, 1.12), w[1], w[2]])
+	var y := 2.35
 	var k := posmod(sd / 3, BED_ROLES.size())
 	while y < high:
 		var hard := posmod(k, 2) == 0
@@ -68,7 +71,7 @@ func _fossil_bed() -> void:
 			fallen(Vector2(-s * 1.8, -9.0), Vector2(-s * 1.8, -1.6), 9, 0.6, ["bedcream", "bedslate"])
 			hill = Vector2(cx, -8.8)
 	# what it was
-	var f := func(u: float, up: float) -> Vector3: return on(cx + s * u * half / 4.7, face + 0.02, up)
+	var f := func(u: float, up: float) -> Vector3: return on(cx + s * u * half / 4.7, face - 0.015, up)
 	match posmod(sd / 13, 4):
 		0: _beast_longneck(f)
 		1: _beast_fishlizard(f)
@@ -78,7 +81,8 @@ func _fossil_bed() -> void:
 	for i in 3 + posmod(sd / 17, 2):
 		var u: float = [-3.5, 1.5, 3.9, -1.2][i]
 		var q: Vector3 = f.call(u + rr(-0.3, 0.3), rr(0.75, 1.9))
-		_block(q + Vector3(0, 0, 0.02), Vector3(rr(0.7, 1.3), rr(0.4, 0.8), rr(0.26, 0.4)), rr(-0.08, 0.08), "bedcream", 0.0, rr(-0.35, 0.35))
+		for k in 3:                                     # ragged, thick in the middle, running out into the face
+			mass(q + Vector3(rr(-0.5, 0.5), rr(-0.22, 0.22), -0.03), Vector3(rr(0.35, 0.75), rr(0.22, 0.42), rr(0.10, 0.20)), "bedcream", 0.55, rr(0.90, 0.99), 0.0, 0.9, STONE)
 	# the foot of the cut, swept; what came out of it, in a heap to one side
 	patch(cx, face + 1.5, half * 1.05, 1.9, "beddust", 0.035, 4, 30, 0.14)
 	var spoil := on(cx + s * (half + 0.7), face + 1.5)
@@ -129,11 +133,14 @@ func _fossil_bed() -> void:
 	_done(on(cx + s * (half - 1.6), face + 1.5), on(cx + s * (half - 3.6), face + 2.2), on(tent.x + s * 0.45, tent.y + 0.3, 0.82), 0.0)
 
 
-## The scholar's cut: over its width the hill stands in one clean face as high as he could reach from a ladder.
+## The scholar's cut: over its width the hill stands in one clean face as high as he could reach from a ladder, and above that it is
+## taken back in two steps so that nothing comes down on him.
 func _cutter(cx: float, half: float, face: float) -> Callable:
 	return func(x: float, z: float, y: float) -> Vector2:
 		if absf(x - cx) < half + 0.3 and z > face - 2.4 and y < 2.75:
 			return Vector2(x, face)
+		if absf(x - cx) < half + 0.1:
+			return Vector2(x, minf(z, face - (0.75 if y < 3.8 else 1.45)))
 		return Vector2(x, z)
 
 
@@ -159,16 +166,27 @@ func _column(f: Callable, pts: Array, steps: int, thin: float, thick: float, bla
 	for i in steps * 2 + 1:
 		var t := float(i) / float(steps * 2)
 		var q := _bend(flat, t)
-		line.append(f.call(q.x, q.y))
-		rs.append(lerpf(thin, thick, sin(PI * clampf(0.06 + t * 0.94, 0.0, 1.0))) * (1.0 if posmod(i, 2) == 0 else 0.70))
-	limb(line, rs, "fossil", 8, 0.05)
+		var h := VoxelVolume.hash3(i / 2, 5, sd + 71)
+		var rad := lerpf(thin, thick, sin(PI * clampf(0.06 + t * 0.94, 0.0, 1.0))) * (0.86 + 0.26 * h if posmod(i, 2) == 0 else 0.62)
+		line.append(f.call(q.x, q.y) + Vector3(0, (h - 0.5) * 0.045, -rad * 0.28))      # the rock has more than half of it
+		rs.append(rad)
+	# a stretch of the tail is gone: only its print is left in the stone, and past that a few last drums
+	var a := steps * 2 * (9 + posmod(sd / 23, 5)) / 100
+	var b := a + maxi(6, steps * 2 * 12 / 100)
+	limb(line.slice(0, a + 1), rs.slice(0, a + 1), "fossil", 8, 0.05)
+	limb(line.slice(b, line.size()), rs.slice(b, rs.size()), "fossil", 8, 0.05)
+	for i in range(a + 2, b, 2):
+		_print_of(line[i], Vector2(rs[i] * 1.05, rs[i] * 0.85))
 	if blade > 0.0:
 		for i in range(1, steps):
+			var h := VoxelVolume.hash3(i, 9, sd + 73)
+			if (i * 2 > a and i * 2 < b) or h < 0.14:
+				continue
 			var q := line[i * 2]
 			var d := (line[i * 2 + 1] - line[i * 2 - 1]).normalized()
 			var up := Vector3(-d.y, d.x, 0) * (1.0 if d.x >= 0.0 else -1.0)
-			var l := blade * sin(PI * clampf(0.08 + 0.84 * float(i) / float(steps), 0.0, 1.0))
-			curve(q, q + up * (l + rs[i * 2]) - d * l * 0.35, Vector3.ZERO, 0.055, 0.03, "fossil", 5, 2)
+			var l := blade * (0.45 if h < 0.30 else 1.0) * sin(PI * clampf(0.08 + 0.84 * float(i) / float(steps), 0.0, 1.0))
+			curve(q, q + up * (l + rs[i * 2]) - d * l * 0.35 + Vector3(0, 0, 0.02), Vector3.ZERO, 0.055, 0.03, "fossil", 5, 2)
 	return line
 
 
@@ -179,13 +197,30 @@ func _bend(pts: PackedVector3Array, t: float) -> Vector3:
 	return pts[i].cubic_interpolate(pts[i + 1], pts[maxi(i - 1, 0)], pts[mini(i + 2, pts.size() - 1)], x - float(i))
 
 
+## Where a bone lay that is gone: a shallow shape of it in the face, dark at its edge.
+func _print_of(at_p: Vector3, size: Vector2) -> void:
+	var q := Vector3(at_p.x, at_p.y, 0)
+	q.z = at_p.z + size.x * 0.32
+	mass(q, Vector3(size.x, size.y, 0.035), "beddark", 0.12, 1.0, 0.0, 0.7, STONE)
+	mass(q + Vector3(0.012, -0.012, 0.018), Vector3(size.x * 0.78, size.y * 0.74, 0.03), "beddust", 0.12, 0.74, 0.0, 0.8, STONE)
+
+
 func _ribs_down(line: PackedVector3Array, from: float, to: float, count: int, length: float, back: float) -> void:
 	for i in count:
 		var t := float(i) / float(maxi(count - 1, 1))
 		var q := along(line, lerpf(from, to, t))
 		var l := length * lerpf(0.55, 1.0, sin(PI * lerpf(0.18, 0.86, t)))
 		var e := q + Vector3(back * l * 0.55, -minf(l, q.y - gy(q.x, q.z) - 0.08), 0.0)
-		curve(q + Vector3(0, -0.05, 0.02), e, Vector3(-back * l * 0.26, 0, 0.05), 0.062, 0.032, "fossil", 5, 5)
+		q.z = e.z + 0.0
+		var bow := Vector3(-back * l * 0.26, 0, 0.015)
+		var h := VoxelVolume.hash3(i, 13, sd + 77)
+		var whole := curve(q + Vector3(0, -0.05, 0.0), e, bow, 0.066, 0.036, "fossil", 5, 5) if h > 0.36 else PackedVector3Array()
+		if whole.is_empty():                           # broken off short, and the rest of it a print
+			var m := q.lerp(e, 0.42 + h * 0.4)
+			curve(q + Vector3(0, -0.05, 0.0), m + bow * 0.8, bow * 0.35, 0.066, 0.052, "fossil", 5, 3)
+			for k in 4:
+				var t := lerpf(0.62, 0.98, float(k) / 3.0)
+				_print_of(q.lerp(e, t) + bow * 4.0 * t * (1.0 - t) * 0.8 + Vector3(0, 0, 0.03), Vector2(0.05, l * 0.055))
 
 
 ## A chain of bones thrown out from a joint: arm, two bones, a hand of `fingers`.
@@ -209,6 +244,12 @@ func _skull_flat(at_p: Vector3, d: Vector3, long: float, deep: float, teeth: int
 	var up := Vector3(-d.y, d.x, 0)
 	if up.y < 0.0:
 		up = -up
+	# half freed: it stands out of the face on the block they left under it, chiselled round, the back of it still fast
+	var mid := at_p + d * long * 0.38
+	for k in 4:
+		mass(mid + d * long * (0.28 * float(k) - 0.42) - up * deep * 0.65 + Vector3(0, 0, 0.02), Vector3(long * 0.22, deep * 0.62, deep * 0.62 + 0.10), "bedcream", 0.42, 0.93, 0.0, 0.9, STONE)
+	mass(at_p - d * long * 0.20 + up * deep * 0.15, Vector3(deep * 0.75, deep * 0.95, deep * 0.72), "bedcream", 0.45, 0.96, 0.0, 0.9, STONE)
+	at_p.z += deep * 0.42
 	limb(PackedVector3Array([at_p - d * long * 0.18, at_p, at_p + d * long * 0.30, at_p + d * long * 0.72, at_p + d * long]),
 		PackedFloat32Array([deep * 0.55, deep, deep * 0.72, deep * 0.42, deep * 0.22]), "fossil", 8, 0.10)
 	var jaw := (d - up * gape).normalized()
@@ -253,7 +294,7 @@ func _beast_fishlizard(f: Callable) -> void:
 	var rs := PackedFloat32Array()
 	for i in 13:
 		var a := TAU * float(i) / 12.0
-		ring.append(hd + Vector3(cos(a) * 0.21, 0.08 + sin(a) * 0.21, 0.26))
+		ring.append(hd + Vector3(cos(a) * 0.21, 0.08 + sin(a) * 0.21, 0.39))
 		rs.append(0.05 if posmod(i, 2) == 0 else 0.038)
 	limb(ring, rs, "fossil", 5, 0.05)
 
@@ -270,8 +311,13 @@ func _beast_snail(f: Callable) -> void:
 			var t := float(i) / float(steps)
 			var a := t * TAU * 3.1 + rad * 7.0
 			var d := rad * lerpf(0.05, 0.86, pow(t, 1.25))
-			pts.append(o + Vector3(cos(a) * d, sin(a) * d, 0.0))
-			rs.append(rad * lerpf(0.03, 0.165, t) * (1.10 if posmod(i, 2) == 0 else 0.86))
+			var w := rad * lerpf(0.03, 0.165, t) * (1.10 if posmod(i, 2) == 0 else 0.86)
+			pts.append(o + Vector3(cos(a) * d, sin(a) * d, -w * 0.25))
+			rs.append(w)
+		if rad < 1.0 and posmod(int(rad * 100.0) + sd, 3) == 0:      # one is only a print
+			for i in range(6, steps + 1, 2):
+				_print_of(pts[i], Vector2(rs[i] * 0.8, rs[i] * 0.8))
+			continue
 		limb(pts, rs, "fossil" if posmod(int(rad * 100.0), 3) != 0 else "beddark", 7, 0.03)
 	for i in 4:                                            # straight ones, like horns, with chambers in them
 		var a: Vector3 = f.call(-3.2 + 1.7 * float(i) + rr(-0.3, 0.3), rr(0.4, 0.7))
