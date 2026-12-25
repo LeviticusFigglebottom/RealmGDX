@@ -1,4 +1,4 @@
-# Result 1224_234451_people-joined_gt8 (final, 04:06 UTC, by GT8)
+# Result 1224_234451_people-joined_gt8 (part, 3 to come, 12:51 UTC, by GT8)
 - branch: claude/prod-people-places@efbf42eb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
