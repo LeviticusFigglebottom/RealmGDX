@@ -7,6 +7,7 @@ extends SceneTree
 ##   G4  a new journey starts at 18:00 on its start day (decision Q4) and the sky clock starts there with it;
 ##   G5  the coupling is clean: no double move of the sky after a snapshot, deeds' own day jumps are left alone,
 ##       the signals other systems hook fire once per move, Chronicle news reaches the NoticeFeed;
+##   G7  an order's minutes are owed once, also when the weather changes before the next step;
 ##   G6  the player's Worldline page reads the live Chronicle;
 ##   PERF the main-thread cost of a Chronicle step, of the day rollover and of each refresh job (reported; the
 ##       33 ms frame gate is a route_perf frame owed to the PC lead).
@@ -120,6 +121,7 @@ func _run() -> void:
 	var res60 := _test_two_days(FPS60)
 	_test_determinism(res60)
 	_test_coupling()
+	_test_order_and_weather()
 	_test_worldline_page()
 
 	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - base_orphans
@@ -320,6 +322,37 @@ func _test_coupling() -> void:
 
 
 # ------------------------------------------------------------------ G6 worldline page
+## An order runs the Chronicle on by a few minutes and the weather changes before the next step: the sky does not jump, and
+## what it has still to live is owed once (test_war_march CLOCK, five minutes apart after the terms). `clock_first`: the
+## clock's own read or the weather's snapshot comes first; planted: the sky takes the minutes too.
+func _order_and_weather(clock_first: bool, planted: bool) -> float:
+	LivingClock.planted_sky_jumps = planted
+	var j := _journey()
+	var s: ValleySession = j["session"]
+	var clock: LivingClock = j["clock"]
+	var rig: AtmosphereRig = j["rig"]
+	_walk(j, 5.0, FPS60)
+	s.chronicle.call(&"run_to_tick", int(s.chronicle.call(&"get_tick")) + 5)
+	if clock_first:
+		clock.pump()
+	else:
+		clock.take_external()                     # LivingValley.apply_live_weather_to_scene does this before its snapshot
+	rig.apply_snapshot(s.sync_weather_to_world("", -1, true), {"apply_shader_globals": false})
+	clock.pump()
+	var apart := rig.get_hour() * 60.0 - float(posmod(int(s.chronicle.call(&"get_tick")), 1440)) - clock.pending_minutes()
+	_end(j)
+	LivingClock.planted_sky_jumps = false
+	return apart
+
+
+func _test_order_and_weather() -> void:
+	for first: bool in [true, false]:
+		var a := _order_and_weather(first, false)
+		_ok("G7", absf(a) < 0.01, "an order's five minutes are owed once, the %s read first (%.2f min apart)" % ["clock" if first else "weather", a])
+	var p := _order_and_weather(true, true)
+	_ok("G7", absf(p - 5.0) < 0.01, "planted: the sky takes them too, and the row sees it (%.2f min apart)" % p)
+
+
 func _test_worldline_page() -> void:
 	print("\n-- G6. The player's Worldline reads the live Chronicle --")
 	var s := _boot()

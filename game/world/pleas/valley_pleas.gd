@@ -588,16 +588,11 @@ func _take(lv: Node, s: ValleySession, run: Dictionary, id: String) -> Dictionar
 	return {"ok": true, "way": id, "end": String(w.get("end", "")), "paid": cost, "got": pay}
 
 
-## The hours the work takes: the living clock's, with the sky after them.
+## The hours the work takes, by the one way time passes on purpose. (They held the sky at the hour they ended with, and it stood
+## still from there on.)
 static func _hours_pass(lv: Node, hours: int) -> void:
-	var c: Variant = lv.get(&"living_clock")
-	if not (c is LivingClock):
-		return
-	(c as LivingClock).advance_minutes(hours * 60)
-	var rig: Variant = lv.get(&"atmosphere_rig")
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		(rig as AtmosphereRig).set_hour(float(posmod(_tick(_session(lv)), TPD)) / 60.0, true)
-	(c as LivingClock).flush_jobs()
+	if lv.get(&"living_clock") is LivingClock:
+		ValleyOrientation.pass_minutes(lv, hours * 60)
 
 
 ## The matter ends his way: his journal, the Chronicle, the town's memory, the board, the purse.

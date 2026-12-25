@@ -991,6 +991,8 @@ func _current_calendar_weather_extra() -> Dictionary:
 func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 	if session == null:
 		return {"ok": false, "error": "session unavailable"}
+	if living_clock is LivingClock and is_instance_valid(living_clock):
+		(living_clock as LivingClock).take_external()          # an order's minutes are owed, not jumped: before the rig reads the tick
 	weather_sim = session.weather_sim
 	var target_biome := "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome())
 	var rlook: RegionBiomeLook = world.region.look if (not _in_dungeon and world != null and world.region != null) else null
