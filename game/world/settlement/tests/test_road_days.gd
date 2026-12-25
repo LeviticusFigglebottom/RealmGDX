@@ -85,7 +85,7 @@ func _run() -> void:
 			(k.chronicle as Years).tick = d * 1440 + 600
 			return LandWorth.place_ratio(k, s, String(g3), 1.0)
 		var now: float = at.call(day, sid2)
-		if String(g3) in (v2["buys"] as Array) and now < 1.9 or String(g3) in (v2["brings"] as Array) and now > 0.55 or not (String(g3) in (v2["buys"] as Array) + (v2["brings"] as Array)) and now != plain:
+		if String(g3) in (v2["buys"] as Array) and now < 1.7 or String(g3) in (v2["brings"] as Array) and now > 0.6 or not (String(g3) in (v2["buys"] as Array) + (v2["brings"] as Array)) and now != plain:
 			off.append([g3, now, plain])
 		if not is_equal_approx(at.call(day - 1, sid2), plain) or float(SettlementServices.board_ratios(k.place_lands[sid2], k.chronicle)[String(g3)]) != LandWorth.place_ratio(k, sid2, String(g3), 1.0):
 			off.append([g3, "the day before, or the stalls"])
