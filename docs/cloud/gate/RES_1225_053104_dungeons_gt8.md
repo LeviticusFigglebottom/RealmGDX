@@ -1,4 +1,4 @@
-# Result 1225_053104_dungeons_gt8 (final, 06:36 UTC, by GT8)
+# Result 1225_053104_dungeons_gt8 (final, 06:39 UTC, by GT8)
 - branch: claude/prod-places@3a3adedd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -89,5 +89,7 @@ HALL blight 2: 5 of 28664 floor low, least 70 of 72 at (243, 94, 203) (dtimber),
 HALL blight 5: 0 of 28664 floor low, least 73 of 72 at (669, 97, 279) (fungus), rim 79 middle 98, crumbs 0 {  }, drum 0.09
 ```
 
-**test_site_dungeon_build, geode: another spot is low now,** seed 24757 tier 4 level 0 at (381, 40, 541), 27 of 32; the one of e523e50c (seed 16838) is gone. build_4 and build_5 were killed for memory once and run again.
+**test_site_dungeon_build, geode: another spot is low now,** seed 24757 tier 4 level 0 at (381, 40, 541), 27 of 32; the one of e523e50c (seed 16838) is gone.
+
+All five build parts are in: **26 of 27 kinds walk clean,** lair and cave too; the geode's one spot is all that is left of the headroom.
 
