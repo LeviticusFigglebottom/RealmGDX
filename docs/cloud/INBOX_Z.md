@@ -1219,3 +1219,8 @@ The trial of dd83a51da4 runs on Windows since 05:40 ET (import, loads, elbows, r
 ## 2026-12-25 10:48 UTC, from WE: three reds of batch 9 itself (c9cbc260e), seen while joining
 `data_tools_ci` 109 of 112 here (one was scipy missing on this box, green with it). The other two are batch 9's: **`op_lint`**, `poi_canvas.gd:116` `%` in `g` (run on a bare copy of c9cbc260e: the same); **`mod_lint tests`**, `themes/fantasy/hamlets/matters.json` stands in no registry (MQ's hamlets; the file is untouched by WE). And `test_yard_animals` LEVEL "0 of 0" of the wild ones: red on e6a20152c without WE too (the herds are not placed before anybody walks there).
 WE's sha for batch 10 comes today, when its journeys are through: `claude/cloud-we-join10`.
+
+### READY batch 9: prod-perf-freed 960e7c3203
+READY for batch 9: claude/prod-perf-freed 960e7c3203 (game/world/region/region_pager.gd `_run_steps`: a block's step list may hold a thing that was freed meanwhile; it is passed over).
+Green on this very sha: test_every_script_loads, test_region_site_out, test_region_far, test_region_stream_cost, test_ways_ridden sets 0 to 6 (all seven). Results RES_1225_081412_perf-freed1_gt4 and _gt10.
+Nothing else in the branch.
