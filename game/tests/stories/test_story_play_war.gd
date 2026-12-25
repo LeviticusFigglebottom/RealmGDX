@@ -11,8 +11,9 @@ func _init() -> void:
 	paths = {
 		"turncoat": {"want": ["sign", "drill", "strip", "hold", "obey", "sell", "carry", "gate"],
 			"avoid": ["run", "no", "later", "wreck", "yield", "storm", "story:leave", "close", "kit", "pay", "hire", "letter", "sally", "talk", "terms"], "endings": ["turncoat"]},
+		# the ruler hears the truth: a throw of the dice, and it moves with the world's history; both ends are this way's
 		"peace": {"want": ["sign", "letter", "half", "hold", "spare", "terms", "carry", "talk", "copy", "back", "truth"],
-			"avoid": ["run", "no", "later", "wreck", "yield", "storm", "story:leave", "close", "kit", "pay", "hire", "drill", "sell", "gate", "sally", "strip", "obey", "ransom"], "endings": ["peace_made"]},
+			"avoid": ["run", "no", "later", "wreck", "yield", "storm", "story:leave", "close", "kit", "pay", "hire", "drill", "sell", "gate", "sally", "strip", "obey", "ransom"], "endings": ["peace_made", "endless"]},
 	}
 
 

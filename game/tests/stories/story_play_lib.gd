@@ -685,7 +685,7 @@ func sleep_flagon(why := "") -> int:
 		why += " (wait key: %s)" % w
 	step("sleep at the Flagon (E on the forecourt) " + why, "HUD said '%s'; clock +%d min; %s" % [pr, took, v.hud.get(&"_status_toast_lbl").text.left(120) if v.hud.get(&"_status_toast_lbl") != null else ""])
 	await close_all()
-	await idle(1.5)                                    # he wakes and looks about him: the goal line is written anew twice a second
+	await idle(2.5)                                    # he wakes and looks about him: the stories look at the clock once a second, the goal line is written twice
 	return took
 
 
@@ -706,7 +706,7 @@ func wait_key() -> String:
 	order.push_front("wait_meeting")
 	var chose := await _press_rest(order)
 	await LJ.through_night(tree, v)          # lane N: a night waited out in the open may be broken
-	await idle(1.0)                          # he looks about him: the goal line is written anew twice a second
+	await idle(2.5)                          # as after a night (sleep_flagon)
 	return chose
 
 

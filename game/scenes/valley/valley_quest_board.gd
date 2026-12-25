@@ -164,6 +164,8 @@ func _proclaim(q: Dictionary, state: String, source: String) -> void:
 			text = "Let it be known in %s: \"%s\" is answered. %s" % [where, title, said if said != "" else cause]
 		_:
 			text = "Let it be known in %s: the time for \"%s\" has run out." % [where, title]
+			if String(q.get("situation_kind", "")) == "shortage" and session != null and session.deeds != null:      # its notice comes down at midnight, bread or no bread: the market is asked
+				text += " " + ("Bread is as short as it was." if session.deeds.bread_short(int(q.get("settlement_id", 0))) else "There is grain to be had at the stalls.")
 	var tick := int(q.get("closed_tick", -1))
 	if tick < 0:
 		tick = int(session.chronicle.call(&"get_tick")) if session != null else 0

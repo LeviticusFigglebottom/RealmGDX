@@ -9,6 +9,8 @@ extends SceneTree
 ##   PN4  the town's own work: a good from the stall, handed in: paid once, in the Chronicle's stock, "completed"
 ##   PN5  PLANTED: a board that lets everything through, and a town that asks for nothing: both are caught
 ##   PN6  a robbed caravan of the Chronicle's is posted on the days a cart for the town is on the road, and on no other
+##   PN7  a dearth whose notice has run its days: the board says whether there is bread, by the market; no notice against people is
+##        closed in words for beasts
 ##   godot --headless --path game --script res://tests/pleas/test_pleas_board.gd      (about two minutes)
 
 const SEEDS := [1, 2, 3, 7, 11, 13, 21, 34, 42, 55]
@@ -35,8 +37,25 @@ func _initialize() -> void:
 	_first_evenings()
 	_planted()
 	_late_wagons()
+	_dearth_over()
 	print("PLEAS BOARD: %d/%d passed in %d s" % [_checks - _failed, _checks, (Time.get_ticks_msec() - t0) / 1000])
 	quit(1 if _failed > 0 else 0)
+
+
+func _dearth_over() -> void:
+	var s := _world("old_empire", 11)
+	if s == null:
+		return
+	var home := s.active_settlement_id
+	var said: Array = []
+	for k in 2:
+		if k == 1:
+			s.perform_deed(0, "burn_granary", {"settlement_id": home, "advance_days": 2, "pct": 95})
+		s.quest_board._proclaim({"quest_id": "t_dearth_%d" % k, "situation_kind": "shortage", "settlement_id": home, "settlement_name": "Here", "surfaces": {"title": "Bread"}}, "failed", "chronicle")
+		said.append([s.deeds.bread_short(home), String(s.quest_board.proclamations[0]["text"])])
+	var words := JSON.stringify((DataRoot.load_json("themes/fantasy/quests/text_kinds.json") as Dictionary)).to_lower()
+	_ok("PN7", said[1][0] and said.all(func(x: Array) -> bool: return String(x[1]).contains("as short as it was" if x[0] else "grain to be had")) and not words.contains("the pack's moved on"),
+		"a dearth's notice comes down with a word on bread, by the market", said)
 
 
 func _world(preset: String, seed_v: int) -> ValleySession:
