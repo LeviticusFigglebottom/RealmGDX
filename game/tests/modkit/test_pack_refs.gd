@@ -71,10 +71,10 @@ func _go() -> void:
 	OS.set_environment("REALM_MODS_DIR", _mods)
 	OS.set_environment("REALM_NO_MODS", "")
 
-	# R1
+	# R1 (the board's errands: what one person gives in talk, giver_work.json, is no pack's)
 	_pack("unicorns", {"quests/errands.json": UNICORN, "monsters/loot.json": LOOT})
 	_on(["unicorns"])
-	var ids := ValleyErrands.new().rows().map(func(r: Dictionary) -> String: return String(r.id))
+	var ids := ValleyErrands.new().rows().filter(func(r: Dictionary) -> bool: return not r.has("giver")).map(func(r: Dictionary) -> String: return String(r.id))
 	var why := _reasons()
 	u.check(ids == ["wood"], "R1: of three errands the one that names only what is there is on offer", ids)
 	u.check(why.any(func(t: String) -> bool: return t.begins_with("horn: there is no good 'unicorn'") and t.contains("timber")) and why.any(func(t: String) -> bool: return t.contains("no spell 'horn_light'")),
@@ -83,7 +83,7 @@ func _go() -> void:
 	u.check(hoards.has("mane_hoard") and not hoards.has("horn_hoard") and hoards.size() > 5 and why.any(func(t: String) -> bool: return t.contains("no item 'unicorn'")), "R1: so is a hoard with a thing in it that nobody made")
 	Refs.planted_off = true
 	DataPacks.reset()
-	u.check(ValleyErrands.new().rows().size() == 3 and _reasons().is_empty(), "planted: with the rule off the unicorn is asked for")
+	u.check(ValleyErrands.new().rows().filter(func(r: Dictionary) -> bool: return not r.has("giver")).size() == 3 and _reasons().is_empty(), "planted: with the rule off the unicorn is asked for")
 	Refs.planted_off = false
 	_pack("horn_work", {"themes/prehistoric/quests/work.json": {"works": [{"id": "horn", "giver": "bone_lodge", "title": "A Horn", "need": {"good": "unicorn", "count": 1}, "objective": "o",
 		"ends": [{"id": "horn_in", "at": "bone_lodge", "text": "t", "take": {"unicorn": 1}, "line": "l"}]}]}}, {"themes": ["prehistoric"]})
@@ -124,7 +124,7 @@ func _go() -> void:
 	d.look()
 	var all := "\n".join(PackedStringArray(d.seen.keys())).replace("\u200b", "")
 	u.check(all.contains(_mods), "R4: it says where the folder lies: %s" % _mods, all if not all.contains(_mods) else "")
-	u.check(all.contains("wide country"), "R4: and which rows wait for the wide country")
+	u.check(all.contains("wide country") != RegionSwitch.on(), "R4: and which rows wait for the wide country (none, when the next journey has it)")
 	var b: Button = null
 	for x: Node in menu.mod_manager.find_children("*", "Button", true, false):
 		if (x as Button).is_visible_in_tree() and (x as Button).text == UiPanelModel.shared_strings().tr_key("ledger.verb.open_mods_folder"):
