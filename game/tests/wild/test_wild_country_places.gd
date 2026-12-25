@@ -108,9 +108,9 @@ static func leg_points(d: RegionDesign, e: Dictionary) -> PackedVector2Array:
 
 ## The walk out of Belorgard by its roads: to the road node nearest the farmstead's lane, up that road to the lane and
 ## back, then on to the nearest outlying hamlet by a road that is not the farmstead's (more of the country seen).
-## Of the hamlets the nearest is his whose road passes a place of the country (`by_road`, within DETOUR_M): WC4 asks what it is to
+## Of the hamlets the nearest is his whose road passes a place of the country (`beside`, within DETOUR_M): WC4 asks what it is to
 ## meet one, and on some seeds the shortest road has none beside it. With no such road the nearest hamlet, as ever.
-static func route_out(d: RegionDesign, lane: Vector2, by_road: PackedVector2Array = PackedVector2Array()) -> Dictionary:
+static func route_out(d: RegionDesign, lane: Vector2, beside: PackedVector2Array = PackedVector2Array()) -> Dictionary:
 	var g := road_graph(d)
 	var from_hub := shortest(g, "hub")
 	var pts := PackedVector2Array()
@@ -171,7 +171,7 @@ static func route_out(d: RegionDesign, lane: Vector2, by_road: PackedVector2Arra
 			continue
 		for e: Dictionary in legs_to(from_j, j, String(k)):
 			for q: Vector2 in leg_points(d, e):
-				for c: Vector2 in by_road:
+				for c: Vector2 in beside:
 					if q.distance_to(c) < DETOUR_M - 20.0:
 						near = String(k)
 	if near != "":
@@ -380,11 +380,11 @@ func _run() -> void:
 	for r: Dictionary in cl:
 		if String(r["poi"]) == "site:farmstead":
 			lane = Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
-	var by_road := PackedVector2Array()
+	var beside := PackedVector2Array()
 	for r: Dictionary in cl:
 		if String(r.get("how", "")) == "road":
-			by_road.append(Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z))
-	var route := route_out(d, lane, by_road)
+			beside.append(Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z))
+	var route := route_out(d, lane, beside)
 	var pts: PackedVector2Array = route["points"]
 	print("  route to %s: %.0f m by %s, %d waypoints" % [route["hamlet"], float(route["length_m"]), str(route["roads"]), pts.size()])
 	var by_road := cl.filter(func(r2: Dictionary) -> bool: return not String(r2["poi"]).begins_with("site:") and pts.size() > 0 and Array(pts).any(func(q2: Vector2) -> bool: return q2.distance_to(Vector2((r2["pos"] as Vector3).x, (r2["pos"] as Vector3).z)) < DETOUR_M - 10.0))

@@ -229,7 +229,7 @@ static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, worl
 		var dens := n.plan(world_seed, t, list)              # where the dens would lie if no beast had its lair yet: they keep their room
 		c.add_scenic(world_seed, t, list, dens, float(n.rules.get("place_clear_m", 260.0)))
 		CampRounds.plan(world_seed, t, c, list)
-		_country_kept = {"design": id, "seed": world_seed, "list": list, "dens": nest_bodies(null, dens), "nests": dens.map(func(n: Dictionary) -> Vector3: return n["pos"]), "ms": float(Time.get_ticks_usec() - t0) / 1000.0}
+		_country_kept = {"design": id, "seed": world_seed, "list": list, "dens": nest_bodies(null, dens), "nests": dens.map(func(n: Dictionary) -> Vector3: return n["pos"]), "ms": float(Time.get_ticks_usec() - t0) / 1000.0, "roads_m": float(c.stats.get("roads_m", 0.0))}
 	return (_country_kept["list"] as Array).duplicate(true)
 
 
@@ -300,6 +300,7 @@ func _plan_country(lv: Node) -> void:
 	_country_base = country_list
 	country_nests = wcn.plan(_seed(lv), t, country_list)
 	wc.stats["ms"] = float(_country_kept.get("ms", 0.0))
+	wc.stats["roads_m"] = float(_country_kept.get("roads_m", 0.0))
 	wn.set_country(country_nests)
 	_stand_scenic(lv, w, region)
 	country_ms = float(wc.stats.get("ms", 0.0)) + float(wcn.stats.get("ms", 0.0))
