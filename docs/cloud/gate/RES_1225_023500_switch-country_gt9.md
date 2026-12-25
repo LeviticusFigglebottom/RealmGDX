@@ -7,6 +7,8 @@
 
 **test_wild_road_party, 6 of 7, RP5, a fault of the game with its cure lying ready: `region_pager.gd:1622`, `_drop_site_out`, "Trying to assign invalid previously freed instance"**, on the arrival at Halafell by the waystone. `var n: Node = run.out.get(nk)` takes a node that a load has freed already; the function breaks off there and the rest is not freed. **b903d0e64 on claude/cloud-y-bodies cures it (one function, with a test, test_region_site_out); neither 5ab585d8 nor the tip 0e188984 of claude/pc-country-on has it.** For the lead: pick it before the switch. RP1 to RP4 are green.
 
+**test_wild_country_places, 7 of 8: WC0 alone, the known one** ("0 m of country road", two places by the road for three); GT6 has the same row on 0e188984 and its reading of why. Planned in 1.9 s here. The list of GT9 is done.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_quickload_lets_go | 5ab585d8 | pass | 390 | 4.5 | 0 |
