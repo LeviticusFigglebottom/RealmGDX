@@ -8,6 +8,8 @@ Nobody asked: this fills the gaps between requests, beside GT7's `RES_one-b7_cor
 
 **test_n_bread_eases_e2e, 8 of 10: the keeper refuses the man who burnt the granary, so he never speaks of the price. Proven** with a trial copy (not pushed) that prints the card and `ValleyRegard.keeper_manner` at every look: '' before the fire, "refuse" on every day looked at (to day 26): "Wendel puts both hands flat on the wares. Not while the watch is asking for you." With "refuse", `open_stall` leaves the whole `dearth` line out of the body, the falling price (BE03) as well as the ruler's cart (BE07). The Chronicle's side is right: dear at 4.02, fair again on day 50. Green on 4d04747b, which has no wanted man at the stalls yet. So the test's, for N: clear the warrant after the fire (or burn it by another hand), and look then.
 
+**test_db_boss_duels, 9 of 10: DD1, the known row** (barrow_king met by guard: the one who guards falls with the boss at 22%, 24 of 25 are beaten all three ways). The same as with GT7 and GT3 on DB's newer branch.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_n_upland_unit | - | PASS | 91 | 2.9 | 0 | - | b9474058 |
