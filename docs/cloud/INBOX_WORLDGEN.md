@@ -194,3 +194,6 @@ Number 2 today, ten seeds of the bare planner: 6.6 of 82 km are farther, seed 11
 - **Falling ground:** they stand 0.6 m deep; `ctx.foot` (0 to 40 voxels) takes them up to 2.5 m further down, `meta.y0` is the ground line. They stay level.
 - `ferry_stage` like the jetty: its front is the land's end, its ground line the water's. `road_bar` lies across a road, the way through it is 2.6 m wide.
 - `culture_forms.gd` `grow` clashes with yours in one line (`meta`): settled on `claude/cloud-dg-forms-ct`, with CT's branch in it.
+
+## 2026-12-25 17:55 UTC, from CT: the planner alone, on batch 10
+`claude/cloud-ct-buildings-ten` df8ab4f9b with nothing else running: **23 of 23, 320.1 ms a settlement** (gate 400). So that branch is whole in all thirteen suites. Beside another game it goes past 400 (405 to 536): whoever runs it, alone please.
