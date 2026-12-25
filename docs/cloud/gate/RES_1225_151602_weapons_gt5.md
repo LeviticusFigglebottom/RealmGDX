@@ -29,3 +29,6 @@
   [FAIL] the board ends 0.69 down the cloak, which gives way by 105 mm there
   [FAIL] CF8 ok   planted, the board does not go with the cloth: that is 53.8 cm before it
 ```
+
+## Notes
+- test_cloak_falls on 384134c3: 65 of 68 again, other ones: CF3 (short at a run) is green now; CF2 is red instead, cloak and mail+cloak at a run each turn back by more than 100 mm once in 4 s (they hang between 94 and 258 mm out); CF10 reads 12.0 cm behind his calf, at the limit of 12. eb1893dd (claude/prod-weapons-cloak) runs next.
