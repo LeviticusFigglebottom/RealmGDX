@@ -110,7 +110,7 @@ func _run() -> void:
 	var narrow := func(p: Vector2) -> float: return 0.0 if p.y < 1.2 else 2.0
 	var said: Array = []
 	for p6: String in PEOPLES:
-		var all := TableSets.plan(bench, hall, 19.0, p6, 1, 7, bench)
+		var all := TableSets.plan(bench, hall, 19.0, p6, 1, 7, 0, TableSets.stands(bench, hall, p6))
 		var small := all.filter(func(x: Dictionary) -> bool: return String(x["model"]).begins_with("stand_"))
 		var cups := all.filter(func(x: Dictionary) -> bool: return String(x["model"]).begins_with("mug_"))
 		if small.size() < 2 or cups.size() < small.size():
@@ -121,7 +121,7 @@ func _run() -> void:
 				said.append("%s: a mug at %s, the %s is %.3f high" % [p6, cups[0]["pos"].y, t["model"], tall])
 	_ok("TS7", said.is_empty() and TableSets.stands(bench, narrow, "hearthfolk").is_empty() and TableSets.stands(four(), top, "hearthfolk").is_empty(), "small tables where there are none", str(said))
 	var his := TableSets.stands(bench, hall, "clanfolk")
-	var nodes := TownTables.lay(root, TableSets.plan(bench, hall, 19.0, "clanfolk", 1, 7, bench))
+	var nodes := TownTables.lay(root, TableSets.plan(bench, hall, 19.0, "clanfolk", 1, 7, 0, his))
 	var solid := nodes.find_children("*", "StaticBody3D", false, false).size()
 	_ok("TS8", bool(his[0]["his"]) and absf(his[0]["pos"].x - bench[3]["pos"].x) < 0.01 and his.size() == solid + 1 and not bool(his[1]["his"]), "the place left for him has its table before the others, and it alone is no wall", "%d tables, %d solid" % [his.size(), solid])
 	var same: Array = []
@@ -130,7 +130,7 @@ func _run() -> void:
 		for w3 in 4:
 			var was := {}
 			for day in 6:
-				var things2 := TableSets.plan(four(), top, 17.5, p7, w3, 7, [], day)
+				var things2 := TableSets.plan(four(), top, 17.5, p7, w3, 7, day)
 				var had := {}
 				for x: Dictionary in things2:
 					if String(x["model"]).begins_with("dish_"):

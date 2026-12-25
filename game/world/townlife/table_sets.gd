@@ -44,10 +44,9 @@ static func half_of(model: String) -> float:
 ## `sitters` [{key, pos (Vector3, the floor under him), yaw}]; `top_at` (Vector2 x, z) -> the height of what is highest there under a man's
 ## chest, NAN for none. [{model, pos, yaw, key ("" for what is shared)}].
 ## `day`: nobody eats today what he ate yesterday, nor what his neighbour at the table has, as long as the kitchen knows two dishes.
-## `seats`: every bench place of the room [{pos, yaw}]; before those without a table the house's small one stands, whoever sits there (`laid`: stands() of the same room, kept).
-static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, wealth: int, seed: int, seats: Array = [], day := 0, laid: Variant = null) -> Array:
+## `small`: the small tables that stand in the room (stands(), InnRoom.measure).
+static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, wealth: int, seed: int, day := 0, small: Array = []) -> Array:
 	var f := fare(people)
-	var small: Array = laid if laid is Array else stands(seats, top_at_in, people)
 	var wide := float((doc()["stands"] as Dictionary)["half"])
 	var top_at := func(p: Vector2) -> float:
 		for t: Dictionary in small:
