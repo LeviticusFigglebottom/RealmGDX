@@ -157,7 +157,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_halts.erase(sid + ":now")
 	_t_acc += dt
 	if _t_acc < TICK_S:
-		_draw_ahead(lv)
+		_draw_ahead(lv, dt)
 	else:
 		_t_acc = 0.0
 		if _real_t - _facts_t >= FACTS_S:
@@ -168,6 +168,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var reach := float(_view_doc().get("drop_ring_m", 190.0)) + 10.0
 		_near = parties_near(lv, pos, reach)
 		_look_ahead(lv, pos, T, reach)
+		if dt >= TICK_S:                               # frames so long that each of them is a tick: between them there is none to draw in
+			_draw_ahead(lv, dt)
 		_dangers(lv, pos, T)
 	_ensure_view(lv)
 	if view != null:
@@ -232,9 +234,15 @@ func _ask_ahead(id: String, dir: int, key: int, facts: Dictionary) -> void:
 		_to_draw.append([id, dir, facts, k])
 
 
-func _draw_ahead(lv: Node) -> void:
+## AHEAD_US a frame; and when the facts are about to turn, never fewer than each frame left must take to be done by then: a machine
+## whose seconds hold few frames has the same share in each, not all of it in the one that turns.
+func _draw_ahead(lv: Node, dt: float) -> void:
+	var least := 0
+	if not _facts_ahead.is_empty():
+		least = ceili(_to_draw.size() * dt / maxf(FACTS_S - (_real_t - _facts_t), dt))
 	var until := Time.get_ticks_usec() + AHEAD_US
-	while not _to_draw.is_empty() and Time.get_ticks_usec() < until:
+	while not _to_draw.is_empty() and (least > 0 or Time.get_ticks_usec() < until):
+		least -= 1
 		var e: Array = _to_draw.pop_back()
 		if not _roads.has(e[0]):
 			continue
