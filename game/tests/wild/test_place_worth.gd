@@ -128,6 +128,7 @@ func _days(p: Variant, n: int) -> void:
 	var now := int(ValleyPlaces._tick(v))
 	var to_go := (floori(now / 1440.0) + n) * 1440 + 9 * 60 - now
 	v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"now_tick")) + to_go if v.session.chronicle.has_method(&"now_tick") else p.chron() + to_go)
+	ValleyOrientation._set_sky(v, int(ValleyPlaces._tick(v)))      # the sky with it: after a deed by night it stayed at night, and the town in its beds
 	await p.frames(60)
 
 
