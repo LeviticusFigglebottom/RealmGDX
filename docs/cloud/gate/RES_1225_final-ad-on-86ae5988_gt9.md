@@ -9,6 +9,11 @@ test_n_evening_e2e and test_town_life_journey: GT6 has them; test_wide_bodies: G
 21:38 UTC: test_town_life_journey plain is taken here after all, GT6 has freed it.
 21:48 UTC: test_valley_mounts twice, alone on the box, for its PERF row (GT8 had 135 us beside other suites, no judgement).
 
+**In short, 21:58 UTC, on 86ae59887:**
+- **test_hamlet_play green** (1928 s).
+- **test_town_life_journey: plain it is red as foretold** (TJ5a, then the SCRIPT ERROR at :103, cut by the runner); **with the one line of f1d0b415 it is green, 24 of 24, 0 SCRIPT ERROR** (177 s; local copy). So the game is in order and only the test's line is missing in this head.
+- **test_valley_mounts, twice alone on the box: 110 of 112 both times.** PERF: a ridden tick 127.9 and 137.9 us of 100. Plain 267183680, alone too, has 137.4: **not the join's**, and this box is slower than the one the limit was made on. **MAUD "beside her (not at the rail) the prompt is to talk with her": red 2 of 2 here, green on plain 267183680 (1 of 1).** GT8 had it green on d2183722, which is the same game but for one line in another test, and GT10 had it red on motion-strap4: so it comes and goes, and came with the mount. The key at her side does open her talk (the next MAUD rows are green in the same runs); only the words shown first are not hers. For motion. Batch 10's plain head was run once only.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_hamlet_play | 86ae5988 | pass | 1928 | 5.5 | 0 |
