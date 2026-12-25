@@ -1,6 +1,6 @@
-# Result 1225_010759_switch-ground_gt9 (part, 5 to come, by GT9)
+# Result 1225_010759_switch-ground_gt9 (part, 4 to come, by GT9)
 - branch: claude/pc-country-on @ 0e188984; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 03:13 UTC, what was left: test_region_line, test_country_holds, test_ways_ridden (sets 0 to 6).** They run on the tip of claude/pc-country-on, 0e188984, which has the f3bd0f7e asked for and 5ab585d8 in it: nearer to what is turned on (seen.py: RUN, all three).
 
@@ -10,4 +10,5 @@
 | test_country_holds | 0e188984 | pass | 558 | 7.3 | 0 |
 | test_ways_ridden -- set=0 | 0e188984 | pass | 359 | 4.4 | 0 |
 | test_ways_ridden -- set=1 | 0e188984 | pass | 275 | 4.4 | 0 |
+| test_ways_ridden -- set=2 | 0e188984 | pass | 297 | 4.3 | 0 |
 
