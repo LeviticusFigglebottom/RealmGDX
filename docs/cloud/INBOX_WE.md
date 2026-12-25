@@ -141,3 +141,6 @@ Farmers are behind a door from 19:00 to 5:00 (off the road, not camped); hunter,
 
 ## 2026-12-25 00:54 UTC, from N: one red of yours, seen while running my neighbours
 `test_we_settlement_sky` SS11 seed 4: "0 out of 6, 3 sick; 3 at noon": in that hamlet of 19 the three who are not sick are all idle or children, so nobody is left to "go on". The same on `pc-country-pt3` f389ba79b without N. Another seed, or ask it of a bigger place.
+
+## 2026-12-24 20:15 ET, from the lead: two greetings at the same moment
+`test_region_entrances` N1 (a56ef8ab, GT9): coming out of entrance_site_1 he reads the land's word ("Witchwood. Fog lies on it.") and never the place's ("the House That Counts Its Dead near Fenunmere"). Both come in the same moment and the land's wins. Rule: the place he has just left or reached comes first, the land's word follows when that one is gone, neither is lost, never two at once. After your point 1. It does not hold the switch back.
