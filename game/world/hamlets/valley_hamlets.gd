@@ -349,7 +349,7 @@ static func _calling(lv: Node) -> Array:
 	var out := _by_nearness(lv, HOME)
 	var near: Array = out.filter(func(t: SettlementCrowd.Town) -> bool: return (t.rec["pos"] as Vector2).distance_to(HOME) <= (out[0].rec["pos"] as Vector2).distance_to(HOME) * CALL_FAR)
 	if near.size() > 1:
-		var first: SettlementCrowd.Town = near[RealmRng.draw_int_range(_session(lv).world_seed, 11, RealmRng.STREAM_QST_TWIST, 70, 0, 0, near.size() - 1)]
+		var first: SettlementCrowd.Town = near[RealmRng.draw_int_range(_session(lv).world_seed, 11, RealmRng.STREAM_QST_TWIST, 73, 0, 0, near.size() - 1)]
 		out.erase(first)
 		out.push_front(first)
 	return out

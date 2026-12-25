@@ -82,17 +82,36 @@ func travel(to: Vector3, stop := 3.0, max_s := 420.0) -> float:
 				last = q
 		while pts.size() > 1 and pts[0].distance_to(me) + pts[0].distance_to(pts[1]) > me.distance_to(pts[1]) * 1.4:
 			pts.pop_front()
+	var came := me
 	for q: Vector2 in pts:
-		await _leg(Vector3(q.x, 0.0, q.y), 4.0, t0, max_s)
+		if await _leg(Vector3(q.x, 0.0, q.y), 4.0, t0, max_s, 3) > 12.0 and Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
+			# The way ends in somebody's yard (this map joins a lane's end to the next road through whatever lies between): another one.
+			var cut := _cut(came, q)
+			print("  no way through from %s to %s, at %s: %s" % [str(came.round()), str(q.round()), str(pos().round()), "round by another" if cut else "on across country"])
+			if cut:
+				await _leg(Vector3(came.x, 0.0, came.y), 4.0, t0, max_s, 3)
+				return await travel(to, stop, max_s - (Time.get_ticks_msec() - t0) / 1000.0)
+		came = q
 	var left := await _leg(to, stop, t0, max_s)
 	if left > stop + 20.0:
 		print("  the way to %s ended %.0f m short, at %s, after %d s, '%s'" % [str(to.round()), left, str(pos().round()), (Time.get_ticks_msec() - t0) / 1000, prompt()])
 	return left
 
 
-func _leg(to: Vector3, stop: float, t0: int, max_s: float) -> float:
+## Takes the piece of the map between `a` and `b` out of it. false when there is none.
+func _cut(a: Vector2, b: Vector2) -> bool:
+	var i := roads.get_closest_point(a)
+	var ids := roads.get_id_path(i, roads.get_closest_point(b))
+	for k in range(1, ids.size()):
+		if roads.get_point_position(ids[k - 1]).distance_to(roads.get_point_position(ids[k])) > 8.0 or ids.size() == 2:
+			roads.disconnect_points(ids[k - 1], ids[k])
+			return true
+	return false
+
+
+func _leg(to: Vector3, stop: float, t0: int, max_s: float, tries := 6) -> float:
 	var left := INF
-	for _i in 6:
+	for _i in tries:
 		if Time.get_ticks_msec() - t0 > int(max_s * 1000.0):
 			break
 		var was := pos()
