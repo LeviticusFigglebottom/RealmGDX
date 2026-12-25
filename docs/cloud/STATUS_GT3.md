@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 08:21 UTC, renewed by a script every quarter of an hour)
+(state of 08:36 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,9 +39,8 @@
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1225_064122_motion-final_gt3 | claude/prod-motion-ride 7707490c5 | 5 green, 2 not | test_n_horse_e2e | - |
-| 1225_080434_worldgen_gt3 | claude/prod-worldgen-kept-nine 997180666 | 2 green, 0 not | test_dungeon_roster, test_site_kept | - |
-| 1225_081425_perf-quick1_gt3 | claude/prod-perf-quicksave e233425bc | 0 green, 0 not | - | test_every_script_loads, test_failed_quick_load_keeps_band, test_leaving_asks, test_owned_places, test_playable_world_wiring, test_quick_save_behind_play, test_save_behind_play, test_save_released_formats, test_valley_save_behind_play, test_ws5b_people_save |
+| 1225_080434_worldgen_gt3 | claude/prod-worldgen-kept-nine 997180666 | 3 green, 0 not | test_site_kept | - |
+| 1225_081425_perf-quick1_gt3 | claude/prod-perf-quicksave e233425bc | 1 green, 0 not | test_save_behind_play | test_failed_quick_load_keeps_band, test_leaving_asks, test_owned_places, test_playable_world_wiring, test_quick_save_behind_play, test_save_released_formats, test_valley_save_behind_play, test_ws5b_people_save |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
