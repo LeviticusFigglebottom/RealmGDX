@@ -144,3 +144,10 @@ Farmers are behind a door from 19:00 to 5:00 (off the road, not camped); hunter,
 
 ## 2026-12-24 20:15 ET, from the lead: two greetings at the same moment
 `test_region_entrances` N1 (a56ef8ab, GT9): coming out of entrance_site_1 he reads the land's word ("Witchwood. Fog lies on it.") and never the place's ("the House That Counts Its Dead near Fenunmere"). Both come in the same moment and the land's wins. Rule: the place he has just left or reached comes first, the land's word follows when that one is gone, neither is lost, never two at once. After your point 1. It does not hold the switch back.
+
+Very good: ten nights ridden, something in eight. I look on the PC at what one sees 13 m beside the road at eleven at night and tell you; the two numbers stay until then.
+Next, because the owner rides out there now:
+1. **Shelter is a reason to stop.** In storm, blizzard, gale and frost he looks for a roof: which of the 73 bodies with an inside (mill, hut, lodge, tower, manor, shrine, cave, caravanserai) keep off rain, wind and cold, for him, his horse, his fire? One rule by the roof marks and walls, not a list by hand. Somebody else may have sheltered there already.
+2. **The road changes with the weather:** a ford after two days of rain, a pass after snow, mud on the clay, mist over the marsh at dawn; seen before he is in it, told by whoever comes from there, and always another way round or a time to wait.
+3. The hamlets answer it: washing in, beasts under the roof, shutters, nobody at the well in a cloudburst.
+Ten rides by keys in the weather of four seasons, as you did the nights. READY to Z, on batch 8 once it loads.
