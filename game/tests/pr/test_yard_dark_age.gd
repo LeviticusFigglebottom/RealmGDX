@@ -124,7 +124,7 @@ func _run() -> void:
 	for c: String in ["guard", "parry", "light", "heavy", "bow"]:
 		l.set_fact(0, c, 99)
 	var beat := l.beat(0)
-	_ok("YD1", l.current_step_id(0) == "yard" and l.next_lesson(0) == "throw" and not l.needs(0, "yard").has("spell") and String(beat["body"]).contains("a spell is a crime here"),
+	_ok("YD1", l.current_step_id(0) == "yard" and l.next_lesson(0) == "throw" and not l.needs(0, "yard").has("spell") and String(beat["body"]).contains("Spells are a crime here"),
 		"the last lesson is the javelin, and why", [l.current_step_id(0), l.next_lesson(0), beat["body"]])
 	var g := v.valley_gear.gear
 	var lent := g.ledger.list_items(0).filter(func(it: ItemModel) -> bool: return it.craft_spec.has(ValleyGear.LOAN_KEY)).map(func(it: ItemModel) -> String: return it.base_id)

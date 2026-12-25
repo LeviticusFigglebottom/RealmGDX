@@ -296,9 +296,9 @@
       "short": "Throw",
       "label": "Throw a javelin at a straw man",
       "teach": {
-        "default": "Take up a javelin ({swap_weapon}), step back, and throw it at a straw man ({attack}). No staff in my yard: a spell is a crime here.",
-        "staff": "Leave the staff be: that art is a crime here. Take up a javelin ({swap_weapon}), step back, and throw it at a straw man ({attack}).",
-        "hybrid": "No sparks here: that art is a crime in this town. Take up a javelin ({swap_weapon}), step back, and throw it at a straw man ({attack})."
+        "default": "Spells are a crime here: step back and throw a javelin ({swap_weapon}, {attack}) at a straw man.",
+        "staff": "Your art is a crime here: step back and throw a javelin ({swap_weapon}, {attack}) at a straw man.",
+        "hybrid": "Sparks are a crime here: step back and throw a javelin ({swap_weapon}, {attack}) at a straw man."
       },
       "done": {
         "default": "The straw man has a javelin in him. \"That needs no licence and no priest. Fetch it; you only have what you pick up.\"",
