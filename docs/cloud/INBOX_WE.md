@@ -151,3 +151,5 @@ Next, because the owner rides out there now:
 2. **The road changes with the weather:** a ford after two days of rain, a pass after snow, mud on the clay, mist over the marsh at dawn; seen before he is in it, told by whoever comes from there, and always another way round or a time to wait.
 3. The hamlets answer it: washing in, beasts under the roof, shutters, nobody at the well in a cloudburst.
 Ten rides by keys in the weather of four seasons, as you did the nights. READY to Z, on batch 8 once it loads.
+
+One fact for your list: the near open country has **no ford** today (the slopes lane probed it: the horse swims, the narrowest place is water). Before you make a ford change with the rain, ask Y and worldgen whether a road crosses water anywhere but on a bridge; if nowhere, leave the ford out and take the bridge, the bank and the clay road instead.
