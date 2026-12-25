@@ -372,3 +372,7 @@
 02:57:22 1225_023946_look_gt3 {'name': 'test_home_land', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 545, 'peak': 4.6, 'se': 0, 'leak': False, 'beside': 1, 'end': '02:57'}
 02:57:35 1225_025508_weapons_gt3 {'name': 'test_projectile_aim', 'verdict': 'PASS', 'rc': 0, 'sec': 38, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:57'}
 02:58:51 1225_025508_weapons_gt3 {'name': 'test_saddle_fight', 'verdict': 'PASS', 'rc': 0, 'sec': 70, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:58'}
+03:00:14 1225_025508_weapons_gt3 {'name': 'test_throwing', 'verdict': 'PASS', 'rc': 0, 'sec': 158, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 1, 'end': '03:00'}
+03:05:26 1225_025508_weapons_gt3 {'name': 'test_shot_as_drawn', 'verdict': 'PASS', 'rc': 0, 'sec': 311, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 2, 'end': '03:05'}
+03:09:57 1225_023442_perf-life2_gt3 {'name': 'test_town_home_country', 'verdict': 'PASS', 'rc': 0, 'sec': 270, 'peak': 4.4, 'se': 0, 'leak': True, 'beside': 2, 'end': '03:09'}
+03:13:53 1225_023442_perf-life2_gt3 {'name': 'test_fix_companions', 'verdict': 'red', 'rc': 1, 'sec': 235, 'peak': 3.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '03:13'}
