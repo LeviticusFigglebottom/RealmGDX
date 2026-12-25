@@ -297,6 +297,8 @@ gate "world_grammar check"                                        $PY -I -B tool
 gate "combat_profiles tests"                                      pytest_suite tools/combat_profiles/tests
 gate "combat_profiles check"                                      $PY -I -B tools/combat_profiles/profiles.py check
 gate "world_vitality rise measure tests (Rise and fall, per realm)" pytest_suite tools/world_vitality/tests
+gate "quest_sides self-test (planted sides of the sky)"             $PY -I -B tools/quest_sides/quest_sides.py --self-test
+gate "quest_sides check (no quest text names a side of the sky)"    $PY -I -B tools/quest_sides/quest_sides.py
 gate "gauge depth, planted faults that need no Godot"               $PY -I -B tools/gauges/depth.py --self-test --no-godot
 gate "spec_ledger planted faults"                                  $PY -I -B tools/spec_ledger/ledger.py --self-test
 gate "spec_ledger rows (states, sources, a play behind every met)"  $PY -I -B tools/spec_ledger/ledger.py --check
@@ -347,6 +349,7 @@ gate "level_audit (made sounds held to data/audio/mix.json)"          $PY -B too
 gate "music_synth tests (instruments, composition, files)"          pytest_suite tools/music_synth/tests
 gate "audio_bus_lint tests"                                         pytest_suite tools/audio_bus_lint/tests
 gate "audio_bus_lint check (buses only under the audio lock)"       $PY -I -B tools/audio_bus_lint/audio_bus_lint.py
+gate "road_gauge tests"                                           pytest_suite tools/roadside/tests
 gate "copy_write_lint tests"                                      pytest_suite tools/copy_write_lint/tests
 gate "copy_write_lint check (no write lost in a cast)"            $PY -I -B tools/copy_write_lint/copy_write_lint.py
 gate "datalint tests"                                             pytest_suite tools/datalint/tests

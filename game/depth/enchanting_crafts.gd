@@ -761,12 +761,8 @@ func place_commission(
 		return {"ok": false, "error": "insufficient_coin_for_commission", "coin": int(ld_st.get("coin", 0)), "fee": fee}
 
 	ld_st["coin"] = int(ld_st["coin"]) - fee
-	var cid := _next_commission_id
-	_next_commission_id += 1
 	var ready_tick := current_tick + int(gm["lead_ticks"])
-	var comm := {
-		"commission_id": cid,
-		"slot": slot,
+	var cid := open_commission(slot, {
 		"master_id": master_id,
 		"master_name": String(gm["name"]),
 		"guild": String(gm["guild"]),
@@ -778,10 +774,7 @@ func place_commission(
 		"fee_paid": fee,
 		"placed_tick": current_tick,
 		"ready_tick": ready_tick,
-		"status": "in_progress",  # in_progress | collected
-		"collected_item_id": 0,
-	}
-	(_slots[slot]["commissions"] as Dictionary)[cid] = comm
+	})
 	return {
 		"ok": true,
 		"commission_id": cid,
@@ -790,6 +783,42 @@ func place_commission(
 		"placed_tick": current_tick,
 		"ready_tick": ready_tick,
 	}
+
+
+## Books an order in the slot's commissions under a new id: {master_name, settlement, craft, spec, fee_paid, placed_tick,
+## ready_tick, ...}. A maker who keeps his own place (the town's forge: StationCraft) books his here too, with `due_cp`
+## still to pay; he charges, makes and hands over himself (close_commission). Returns the id.
+func open_commission(slot: int, row: Dictionary) -> int:
+	if not _slots.has(slot):
+		return 0
+	var cid := _next_commission_id
+	_next_commission_id += 1
+	var comm := row.duplicate(true)
+	comm.merge({"commission_id": cid, "slot": slot, "status": "in_progress", "collected_item_id": 0}, true)  # in_progress | collected
+	(_slots[slot]["commissions"] as Dictionary)[cid] = comm
+	return cid
+
+
+## The slot's commissions with the maker `master_id` not yet fetched, by id.
+func open_commissions(slot: int, master_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not _slots.has(slot):
+		return out
+	var ids := (_slots[slot]["commissions"] as Dictionary).keys()
+	ids.sort()
+	for cid: Variant in ids:
+		var c: Dictionary = _slots[slot]["commissions"][cid]
+		if String(c.get("master_id", "")) == master_id and String(c["status"]) != "collected":
+			out.append(c.duplicate(true))
+	return out
+
+
+func close_commission(slot: int, commission_id: int, item_id: int) -> void:
+	var comm: Dictionary = _slots[slot]["commissions"][commission_id]
+	comm["fee_paid"] = int(comm.get("fee_paid", 0)) + int(comm.get("due_cp", 0))
+	comm["due_cp"] = 0
+	comm["status"] = "collected"
+	comm["collected_item_id"] = item_id
 
 
 func collect_commission(slot: int, commission_id: int) -> Dictionary:
@@ -801,6 +830,8 @@ func collect_commission(slot: int, commission_id: int) -> Dictionary:
 	var comm: Dictionary = comms[commission_id]
 	if String(comm["status"]) == "collected":
 		return {"ok": false, "error": "commission_already_collected", "item_id": int(comm["collected_item_id"])}
+	if not GUILD_MASTERS.has(String(comm["master_id"])):
+		return {"ok": false, "error": "fetch_it_from_the_maker", "commission_id": commission_id}
 	if current_tick < int(comm["ready_tick"]):
 		return {
 			"ok": false,
@@ -991,7 +1022,9 @@ func from_dict(snap: Variant) -> Dictionary:
 			cd["placed_tick"] = int(p_pt["value"])
 			cd["ready_tick"] = int(p_rt["value"])
 			cd["collected_item_id"] = int(p_ci["value"])
-			cd["fee_paid"] = int(cd.get("fee_paid", 0))
+			for ik: String in ["fee_paid", "due_cp", "cost_cp", "fair_cp", "settlement_id", "slot"]:
+				if cd.has(ik):
+					cd[ik] = int(cd[ik])
 			new_comms[cid] = cd
 
 		var bl_in: Array = sd.get("backlash_log", [])

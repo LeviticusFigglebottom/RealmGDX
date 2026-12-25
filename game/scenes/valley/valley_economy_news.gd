@@ -248,6 +248,16 @@ func price_reasons(settlement_id: int) -> Dictionary:
 			if not cause_cache.has(shock):
 				cause_cache[shock] = event_body(shock)
 			cause = cause_line(band, String(cause_cache[shock]))
+		if session.trade_flow != null and absf(pct) >= STEADY_PCT:      # cloud W: his own trade is the nearer reason
+			var own := session.trade_flow.cause(settlement_id, tid, pct, float(g.get("demand", 0.0)))
+			cause = own if own != "" else cause
+		if cause == "":      # cloud W (spec G059): what the dear good is short of
+			var want := want_behind(raw.get("goods", []), tid)
+			var stalls := ValleyRoadTravel.cfg("stalls")
+			if want == tid:
+				cause = String(stalls.get("want_self", ""))
+			elif want != "":
+				cause = String(stalls.get("want", "")).format({"input": ValleySurfaces.display_name(StringName(want)).to_lower()})
 		out[tid] = {
 			"trend_pct": pct,
 			"trend_arrow": trend_arrow(pct),
@@ -262,6 +272,76 @@ func price_reasons(settlement_id: int) -> Dictionary:
 			"shock_event": shock,
 		}
 	return out
+
+
+## The short good behind a dear one on `goods` (the Chronicle's own board): the dearest of what its makers use up, when
+## that is dear and the town holds less of it than it wants; the good itself when nothing behind it is short; "" when it
+## is not dear. The chain is data (road_travel_live.json stalls.chain), as sys_economy.cpp has it.
+static func want_behind(goods: Array, tid: String) -> String:
+	var c := ValleyRoadTravel.cfg("stalls")
+	var at := float(c.get("dear_at", 1.5))
+	var by := {}
+	for g: Variant in goods:
+		if g is Dictionary:
+			by[String((g as Dictionary).get("theme_id", ""))] = g
+	if not by.has(tid) or float((by[tid] as Dictionary).get("index_ratio", 1.0)) < at:
+		return ""
+	var best := tid
+	var top := at
+	for input: Variant in ((c.get("chain", {}) as Dictionary).get(tid, []) as Array):
+		var r: Dictionary = by.get(String(input), {})
+		if float(r.get("index_ratio", 0.0)) >= top and float(r.get("stock", 0.0)) < float(r.get("demand", 0.0)):
+			best = String(input)
+			top = float(r.index_ratio)
+	return best
+
+
+## `tid` on `goods` (the Chronicle's own board) is still dear, but on its way down: under its smoothed price by `by_bp`.
+static func easing(goods: Array, tid: String, by_bp: int) -> bool:
+	var at := float(ValleyRoadTravel.cfg("stalls").get("dear_at", 1.5))
+	for g: Variant in goods:
+		if g is Dictionary and String((g as Dictionary).get("theme_id", "")) == tid:
+			var r: Dictionary = g
+			return float(r.get("index_ratio", 1.0)) >= at and float(r.get("trend", 0.0)) * 10000.0 <= -float(by_bp)
+	return false
+
+
+## Grain a ruler sent to the hungry town `sid` (Chronicle, SIM_CONTRACT 20.21), as the town knows it on `tick`: what the
+## people at its stalls would tell first. `carts`: view.get_active_caravans(); `events`: the last days' events_since rows.
+## {what, from (settlement id), days (until it comes)}; what: "coming", "lost" (robbed or taken, and none after it yet),
+## "came" (within RELIEF_NEWS_DAYS), "" (nobody sends any).
+const RELIEF_NEWS_DAYS := 4
+
+static func relief(carts: Array, events: Array, sid: int, tick: int) -> Dictionary:
+	var best := {"what": "", "from": 0, "days": 0}
+	for c: Variant in carts:
+		if c is Dictionary and bool((c as Dictionary).get("relief", false)) and int((c as Dictionary).get("goal", 0)) == sid:
+			var days := maxi(0, ceili(float(int((c as Dictionary).get("arrive", tick)) - tick) / float(TICKS_PER_DAY)))
+			if String(best["what"]) == "" or days < int(best["days"]):
+				best = {"what": "coming", "from": int((c as Dictionary).get("home", 0)), "days": days}
+	if String(best["what"]) != "":
+		return best
+	var sent := {}                       # cart id -> the town it left, of those sent here
+	for e_v: Variant in events:
+		var e: Dictionary = e_v
+		var kind := String(DirectiveDesk._event_kind_name(int(e.get("kind", 0))))
+		if kind != "Relief" and kind != "CaravanLost":
+			continue
+		var ids: Array = (e.get("actors", []) as Array).map(func(x: Dictionary) -> int: return int(x["id"]))
+		if ids.is_empty():
+			continue
+		var cart: int = ids[-1]
+		var fresh := tick - int(e.get("tick", 0)) <= RELIEF_NEWS_DAYS * TICKS_PER_DAY
+		if kind == "Relief" and int(e.get("place", 0)) == sid and ids.size() > 1:
+			if int(e.get("subkind", 0)) == 1:
+				sent[cart] = int(ids[1])
+			else:
+				sent.erase(cart)
+				best = {"what": "came", "from": int(ids[1]), "days": 0} if fresh else {"what": "", "from": 0, "days": 0}
+		elif kind == "CaravanLost" and sent.has(cart):
+			best = {"what": "lost", "from": int(sent[cart]), "days": 0} if fresh else {"what": "", "from": 0, "days": 0}
+			sent.erase(cart)
+	return best
 
 
 static func trend_arrow(pct: float) -> String:

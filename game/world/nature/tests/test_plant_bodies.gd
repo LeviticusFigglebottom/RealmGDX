@@ -8,6 +8,8 @@ extends SceneTree
 ##   PB5  a fallen trunk is no higher than it is drawn, and a man who jumps over it from the front lands behind it
 ##   PB6  nobody is caught: who has walked at a stone, a cactus or a log for three seconds, from eight sides, gets away from it again,
 ##        whichever way, at worst with a jump; planted: a ring of posts closed round him holds him
+##   PB7  nor under what leans over him: ninety-six walks at a prickly pear turned and set off its place each time; planted: without
+##        RigActor._slip_out some of them stand there for good
 ## godot --headless --fixed-fps 60 --path game --script res://world/nature/tests/test_plant_bodies.gd [-- only=<kind>]
 
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
@@ -233,15 +235,36 @@ func _away(only: String, kinds: Array[String], form_of: Callable, bank: Bank, la
 		elif got[i] > 3:
 			leapt.append(name_)
 	_ok(not of.is_empty() and held.is_empty(), "PB6 of %d walks at them none ends held fast: %s (only with a jump: %s)" % [ats.size(), held, leapt])
+	await _under(lands)
 	var caught := await _in_and_out(ats.slice(0, 1), true)
 	_ok(caught[0] < 0, "PB6 planted: one shut in is seen to be held (%d)" % caught[0])
 	for b in stood:
 		b.free()
 
 
+func _under(lands: FloraSet) -> void:
+	var stood: Array[Node3D] = []
+	var ats: Array[Vector3] = []
+	for i in 96:
+		var at := Vector3(float(posmod(i, 16)) * 14.0, 0, 300.0 + floorf(float(i) / 16.0) * 14.0)
+		ats.append(at)
+		var b := _body(lands.boxes["prickly_pear"], at + Vector3(sin(float(i) * 2.4) * 0.25, 0, cos(float(i) * 2.4) * 0.25))
+		b.rotation.y = TAU * float(i) * 0.0879
+		stood.append(b)
+		stood.append(_body([[Vector3(0, -0.5, 0), Vector3(14, 1, 14)]], at))
+	var n := [0, 0]
+	for off: int in 2:
+		for g: int in await _in_and_out(ats, false, off == 1):
+			n[off] += 1 if g < 0 else 0
+	_ok(n[0] == 0, "PB7 of 96 walks at a prickly pear, each turned another way, %d end held fast" % n[0])
+	_ok(n[1] > 0, "PB7 planted: without the finer margin %d do" % n[1])
+	for b2 in stood:
+		b2.free()
+
+
 ## Three seconds at each from its own side, then out: back, ahead, to either side, and the same with jumps. The first way that brought each
 ## man two metres from where he had got to, -1 for none. `shut`: posts close round him first.
-func _in_and_out(ats: Array[Vector3], shut: bool) -> PackedInt32Array:
+func _in_and_out(ats: Array[Vector3], shut: bool, no_slip := false) -> PackedInt32Array:
 	var mat := StandardMaterial3D.new()
 	var men: Array[PlayerController] = []
 	var yaws := PackedFloat32Array()
@@ -250,6 +273,8 @@ func _in_and_out(ats: Array[Vector3], shut: bool) -> PackedInt32Array:
 		yaws.append(TAU * (float(posmod(i, SIDES)) + 0.25) / float(SIDES))
 		backs.append(Vector3(sin(yaws[i]), 0, cos(yaws[i])))
 		men.append(RigWorld.spawn_player(_host, ats[i] + backs[i] * 2.6 + Vector3(0, 0.02, 0), 0.0, mat, mat))
+		if no_slip:
+			men[i].actor.slip_look_m = 0.0
 	for _i in 10:
 		await physics_frame
 	Input.action_press(&"move_forward")

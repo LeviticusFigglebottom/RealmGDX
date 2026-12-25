@@ -312,6 +312,7 @@ func _draw_clues() -> void:
 			for k in 9:
 				var a := 0.12 + float(k) * 0.16
 				T.box(n, Vector3(float(s) * (14.0 - cos(a) * r), 0.0, sin(a) * r), Vector3(1.9, 0.35, 0.8), "scrape", -float(s) * (PI * 0.5 - a))
+	DbBarrowThings.joined(n)
 	var m := Node3D.new()
 	m.name = "Scratches"
 	add_child(m)
@@ -320,6 +321,7 @@ func _draw_clues() -> void:
 	for line in 3:
 		for k in 11 - line * 3:
 			T.box(m, Vector3(float(k) * 1.7 - 9.0, -float(line) * 4.0, 0.0), Vector3(0.5, 2.2 + float((k * 7 + line) % 3) * 0.5, 0.5), "scratch", 0.0).rotation.z = (float((k * 5 + line * 3) % 7) - 3.0) * 0.16
+	DbBarrowThings.joined(m)
 
 
 ## He sits where he shut himself in: a helm, a few bones, and the mace across them.
@@ -334,4 +336,5 @@ func _draw_goods() -> void:
 			[Vector3(-2.5, 0.0, 3.0), Vector3(1.5, 1.5, 8.0), "bone"], [Vector3(2.5, 0.0, 3.0), Vector3(1.5, 1.5, 8.0), "bone"],
 			[Vector3(-1.0, 2.0, 2.0), Vector3(11.0, 1.0, 1.0), "bundle_cord"], [Vector3(5.5, 1.2, 2.0), Vector3(3.0, 3.0, 3.0), "metal"]]:
 		T.box(goods, part[0], part[1], part[2])
+	DbBarrowThings.joined(goods)
 	goods.visible = not emptied()

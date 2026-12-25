@@ -1,0 +1,61 @@
+{
+  "format": "realm-stealth",
+  "schema_version": 1,
+  "doc": "Cloud X stealth (docs/cloud/x/stealth.md). Read by game/scenes/valley/x/valley_stealth.gd and valley_thief_life.gd. body: the share of the usual sight range (18 m, CrimeWitness) from which he is seen crouched and still, or creeping. noise: the same for the 4 m from which he is heard. light_m: how near a fire, a hung lamp or a watchman's lantern he stands in its light (the dark hides him no more). foe_seen_m: a foe already after him this near keeps the eye open. purse: reach_m from which a pocket is tried, share: one part in so many of the person's coin, at most max coppers, items: how many belongings are to be had beside the purse; miss_h: hours until the owner notices. box: the locked chest behind a market stall: stall (anchor index), owners (the first one alive), lock (LockpickTrapStealthSim tier), coin_share and coin_max of the owner's coin, each: how many of each of the stall's goods, refill_days until it is filled and locked again, break_m: how far a blow is heard, noise_m: how far each result of a try with the pick is. picks: what the fence asks for two. pockets: role -> belongings {id, name, value in coppers, kg}.",
+  "body": {"still": 0.5, "creep": 0.6},
+  "noise": {"still": 0.2, "creep": 0.4, "run": 2.0},
+  "light_m": {"fire": 5.5, "lamp": 5.0, "lantern": 4.5},
+  "foe_seen_m": 40.0,
+  "purse": {"reach_m": 1.8, "share": 6, "max": 15, "items": 2, "miss_h": [1, 3]},
+  "box": {
+    "stall": 0,
+    "owners": ["maelis_coin", "dain_copper", "vela_loom"],
+    "lock": "padlock_iron",
+    "coin_share": 8, "coin_max": 20, "each": 1, "refill_days": 3,
+    "break_m": 20.0,
+    "noise_m": {"SET_PIN": 1.8, "UNLOCKED": 2.6, "FALSE_SET": 2.8, "PICK_BIND_STRESS": 3.8, "PICK_SNAP": 12.0}
+  },
+  "picks": {"price": 12, "count": 2, "enough": 4},
+  "pockets": {
+    "role.merchant": [
+      {"id": "lifted_ring", "name": "silver ring", "value": 20, "kg": 0.02},
+      {"id": "lifted_scales", "name": "pair of pocket scales", "value": 16, "kg": 0.4},
+      {"id": "lifted_seal", "name": "brass seal", "value": 14, "kg": 0.1}
+    ],
+    "role.artisan": [
+      {"id": "lifted_rule", "name": "folding rule", "value": 10, "kg": 0.2},
+      {"id": "lifted_knife", "name": "belt knife", "value": 14, "kg": 0.3},
+      {"id": "lifted_whetstone", "name": "whetstone", "value": 6, "kg": 0.4}
+    ],
+    "role.farmer": [
+      {"id": "lifted_knife", "name": "belt knife", "value": 14, "kg": 0.3},
+      {"id": "lifted_charm", "name": "harvest charm", "value": 8, "kg": 0.05},
+      {"id": "lifted_flint", "name": "flint and steel", "value": 6, "kg": 0.2}
+    ],
+    "role.laborer": [
+      {"id": "lifted_flint", "name": "flint and steel", "value": 6, "kg": 0.2},
+      {"id": "lifted_dice", "name": "pair of bone dice", "value": 5, "kg": 0.05},
+      {"id": "lifted_knife", "name": "belt knife", "value": 14, "kg": 0.3}
+    ],
+    "role.priest": [
+      {"id": "lifted_beads", "name": "string of prayer beads", "value": 12, "kg": 0.1},
+      {"id": "lifted_kerchief", "name": "linen kerchief", "value": 6, "kg": 0.05},
+      {"id": "lifted_vial", "name": "vial of oil", "value": 8, "kg": 0.2}
+    ],
+    "role.noble": [
+      {"id": "lifted_ring", "name": "silver ring", "value": 20, "kg": 0.02},
+      {"id": "lifted_brooch", "name": "cloak brooch", "value": 20, "kg": 0.1},
+      {"id": "lifted_kerchief", "name": "linen kerchief", "value": 6, "kg": 0.05}
+    ],
+    "role.guard": [
+      {"id": "lifted_whistle", "name": "watchman's whistle", "value": 8, "kg": 0.05},
+      {"id": "lifted_dice", "name": "pair of bone dice", "value": 5, "kg": 0.05},
+      {"id": "lifted_flint", "name": "flint and steel", "value": 6, "kg": 0.2}
+    ],
+    "role.official": [
+      {"id": "lifted_penknife", "name": "penknife", "value": 9, "kg": 0.1},
+      {"id": "lifted_seal", "name": "brass seal", "value": 14, "kg": 0.1},
+      {"id": "lifted_kerchief", "name": "linen kerchief", "value": 6, "kg": 0.05}
+    ]
+  }
+}

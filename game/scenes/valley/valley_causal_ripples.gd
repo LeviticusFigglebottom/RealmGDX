@@ -773,10 +773,11 @@ static func on_craft_camp_gather(
 						for it: ItemModel in iled.list_items(slot):
 							var cur_dur := int(it.condition.get("durability_hits", 0))
 							var max_dur := int(it.condition.get("max_durability_hits", 0))
-							if cur_dur > 0 and cur_dur < max_dur:
+							if cur_dur > 0 and cur_dur < max_dur and MendRules.stone_will_do(it):
 								target_iid = it.item_id
 								break
-					if target_iid > 0:
+					var hone := iled.get_item(slot, target_iid) if target_iid > 0 else null
+					if hone != null and MendRules.stone_will_do(hone):   # cloud W: a stone at the fire keeps an edge; a worn blade wants the forge
 						var rep_w := iled.submit_command(slot, "repair_item", {"item_id": target_iid})
 						details["weapon_repair"] = rep_w
 						repaired_weapon = bool(rep_w.get("ok", false))

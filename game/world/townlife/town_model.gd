@@ -346,6 +346,8 @@ static func rows_of(biz: Dictionary, crises: Array = []) -> Array:
 	var drops: Array = []
 	var w := _wealth_row(k, int(biz.get("wealth", 1)))
 	rows.append_array((w.get("add", []) as Array).duplicate(true))
+	if bool(biz.get("fair", false)) and k.has("rare"):      # what a trader from away brings to a fair and to no market
+		rows.append((k["rare"] as Dictionary).duplicate(true))
 	drops.append_array(w.get("drop", []) as Array)
 	var cu := _culture_row(k, biz)
 	rows.append_array((cu.get("add", []) as Array).duplicate(true))
@@ -465,7 +467,7 @@ static func _culture_row(k: Dictionary, biz: Dictionary) -> Dictionary:
 static func _ordered(crises: Array) -> Array:
 	var out: Array = []
 	for c_v: Variant in (TownCatalog.top().get("crisis_order", []) as Array):
-		if c_v in crises:
+		if crises.has(c_v):
 			out.append(String(c_v))
 	return out
 
@@ -545,6 +547,8 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 	for role: String in ["thief", "lord", "friend"]:
 		if k.get(role, null) is Dictionary:
 			lst.append({"act": k[role], "role": role})
+	if not bool(ctx.get("open", true)) and breaks_in(k) and not bool(ctx.get("own", false)):
+		lst.append({"act": break_in()["act"], "role": "thief"})
 	var day := int(ctx.get("day", 0))
 	var done: Dictionary = ctx.get("done", {}) as Dictionary
 	for e: Dictionary in lst:
@@ -557,8 +561,12 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 		if a.get("crises", null) is Array and not _any_in(a["crises"] as Array, ctx.get("crises", []) as Array):
 			continue
 		var why := ""
-		if bool(a.get("open_only", role != "thief")) and not bool(ctx.get("open", true)):
+		if bool(a.get("open_only", true)) and not bool(ctx.get("open", true)):
+			if role == "thief":
+				continue   # a hand in the till wants a till that is minded: behind a barred door there is only the break-in
 			why = "shut"
+		elif bool(ctx.get("watched", false)) and String(a.get("id", "")) == String((break_in().get("act", {}) as Dictionary).get("id", "-")):
+			why = "watched"
 		elif bool(ctx.get("blessed", false)) and blesses(a):
 			why = "blessed"
 		elif bool(a.get("once_per_day", false)) and int(done.get(String(a.get("id", "")), -1)) == day:
@@ -571,6 +579,18 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 			why = "night"
 		out.append({"act": a, "role": role, "enabled": why == "", "why": why})
 	return out
+
+
+## town_life.json `break_in`: what a barred door leaves a thief ({} without it).
+static func break_in() -> Dictionary:
+	return TownCatalog.top().get("break_in", {}) as Dictionary
+
+
+## Whether a kind's shut house can be broken into: it has a shelf, and no night's work of its own for a thief.
+static func breaks_in(k: Dictionary) -> bool:
+	var own: Variant = k.get("thief", null)
+	return not break_in().is_empty() and own is Dictionary and bool((own as Dictionary).get("open_only", true)) and not (k.get("stock", []) as Array).is_empty() \
+		and not (String(k.get("id", "")) in (break_in().get("not_at", []) as Array))
 
 
 # ---- how long an act takes (town_life.json act_minutes_doc)
@@ -587,7 +607,7 @@ static func in_its_hours(act: Dictionary, minute: int) -> bool:
 static func minutes_of(act: Dictionary, minute: int) -> int:
 	if sleeps(act) or (String(act.get("handler", "")) != "" and not act.has("minutes")):
 		return 0
-	if act.has("until_hour"):
+	if act.has("until_hour") and not act.has("minutes"):
 		return posmod(int(act["until_hour"]) * 60 - minute, 1440)
 	return maxi(0, int(act.get("minutes", TownCatalog.top().get("act_minutes", 0))))
 
@@ -597,14 +617,14 @@ static func priced(label: String, cost: int) -> String:
 	var said := label.get_slice("(", 1) if label.contains("(") else ""
 	if cost <= 0 or (said != "" and Array(said.replace(",", " ").replace(")", " ").split(" ")).has(str(cost))):
 		return label
-	return "%s (%d %s)" % [label, cost, String(TownCatalog.top().get("money_word", ""))]
+	return "%s (%s)" % [label, VoiceWords.money(cost)]
 
 
 ## That length in the town's words ("Takes an hour."); "" for what is soon done.
 static func takes_words(act: Dictionary) -> String:
 	if sleeps(act):
 		return ""
-	if act.has("until_hour"):
+	if act.has("until_hour") and not act.has("minutes"):
 		return fill(TownCatalog.word("takes_until"), {"until": "%02d:00" % int(act["until_hour"])})
 	var m := int(act.get("minutes", 0))
 	if m < 30:
@@ -632,6 +652,8 @@ static func act_by_id(biz: Dictionary, aid: String) -> Dictionary:
 		var a: Variant = k.get(role, null)
 		if a is Dictionary and String((a as Dictionary).get("id", "")) == aid:
 			return {"act": a, "role": role}
+	if breaks_in(k) and String((break_in()["act"] as Dictionary)["id"]) == aid:
+		return {"act": break_in()["act"], "role": "thief"}
 	return {}
 
 

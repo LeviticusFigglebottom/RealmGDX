@@ -37,11 +37,12 @@ var rules: Dictionary = {}
 
 
 static func load_json(rel: String) -> Dictionary:
-	if _cache.has(rel):
-		return _cache[rel]
+	var key := rel + ("|country" if DataRoot.country_on() else "")      # the list of lands is another one with the country on
+	if _cache.has(key):
+		return _cache[key]
 	var d: Variant = DataRoot.load_json(rel)
 	var out: Dictionary = d if d is Dictionary else {}
-	_cache[rel] = out
+	_cache[key] = out
 	return out
 
 
@@ -182,6 +183,8 @@ class Terrain extends RefCounted:
 		return 999.0
 	func building_clear(_x: float, _z: float) -> bool:
 		return true
+	func taken(_mid: Vector2, _half: Vector2, _yaw: float) -> bool:      # does a box of ground lie on what something else holds?
+		return false
 	func forest(_x: float, _z: float) -> float:
 		return 0.0
 	func rock(_x: float, _z: float) -> float:
@@ -358,7 +361,8 @@ func native_deck(cells: Array) -> Array:
 
 ## Puts the valley's places. `reserved`: [[Vector2, radius]] already taken (nests and grounds). `rows`: the
 ## Chronicle's get_sites rows; `valley_sid` and `home_xz` (the settlement's voxel x, z) pick and bear them.
-func plan(world_seed: int, t: Terrain, rows: Array = [], valley_sid: int = 0, home_xz := Vector2.ZERO, reserved: Array = []) -> Array:
+## `own`: what this world's past has left here (ValleyMemory.own_places), set down after the natives.
+func plan(world_seed: int, t: Terrain, rows: Array = [], valley_sid: int = 0, home_xz := Vector2.ZERO, reserved: Array = [], own: Array = []) -> Array:
 	var out: Array = []
 	var taken: Array = reserved.duplicate()
 	var max_n := int(valley.get("max_places", 14))
@@ -391,7 +395,7 @@ func plan(world_seed: int, t: Terrain, rows: Array = [], valley_sid: int = 0, ho
 	for o: Dictionary in out:
 		placed[String(o["poi"])] = true
 	var draw := 0
-	var native_cap := max_n - int(valley.get("max_chronicle_places", 4))
+	var native_cap := max_n - int(valley.get("max_chronicle_places", 4)) - int(valley.get("max_own_places", 2))
 	while out.size() < native_cap and not deck.is_empty() and draw < 64:
 		var ws: Array = []
 		for d: Dictionary in deck:
@@ -410,6 +414,12 @@ func plan(world_seed: int, t: Terrain, rows: Array = [], valley_sid: int = 0, ho
 		out.append({"id": "wp:" + poi, "poi": poi, "pos": at, "anchor": false, "source": "native", "site": {}})
 		taken.append([Vector2(at.x, at.z), spacing_m(poi) * 0.5])
 		placed[poi] = true
+	for o: Dictionary in own:
+		var at := _own_site(world_seed, o, t, cells, taken)
+		if at.is_finite():
+			at.y = t.height(at.x, at.z)
+			out.append({"id": String(o["id"]), "poi": String(o["poi"]), "pos": at, "anchor": false, "source": "memory", "site": {}, "radius": float(o["radius"])})
+			taken.append([Vector2(at.x, at.z), float(o["apart_m"])])
 	# 3. the Chronicle's sites near the valley, on their bearing from the town
 	var mine: Array = []
 	for r_v: Variant in rows:
@@ -455,6 +465,34 @@ func chronicle_poi(r: Dictionary) -> String:
 	if places.has(by_kind) and String((places[by_kind] as Dictionary).get("template", "")) != KIND_NEST:
 		return by_kind
 	return ""
+
+
+## Ground for one of the past's own places: the most level there is within reach of a road and of the town, apart from the others.
+func _own_site(world_seed: int, o: Dictionary, t: Terrain, cells: Array, taken: Array) -> Vector3:
+	var rad := float(o["radius"])
+	var road: Array = o["road_m"]
+	var town: Array = o["town_m"]
+	var best := Vector3.INF
+	var low := INF
+	for c: _Cell in cells:
+		var from := Vector2(c.x, c.z).length()
+		if c.road < maxf(float(road[0]), rad) or c.road > float(road[1]) or c.river < rad + 3.0 or from < float(town[0]) or from > float(town[1]) \
+				or not _far_enough(c.x, c.z, taken, float(o["apart_m"])):
+			continue
+		var rise := 0.0
+		var free := true
+		for k in 8:
+			var u := Vector2.from_angle(TAU * float(k) / 8.0) * (rad + 3.0)
+			rise = maxf(rise, absf(t.height(c.x + u.x, c.z + u.y) - c.h))
+			free = free and t.building_clear(c.x + u.x, c.z + u.y) and t.road_edge(c.x + u.x, c.z + u.y) > 0.5
+		if not free:
+			continue
+		var s := rise * 1.6 + c.road * 0.03 + from * 0.008 + c.forest * 1.2 \
+			+ 1.4 * RealmRng.draw_f01(world_seed, RealmRng.hash_string("%s:%d:%d" % [String(o["poi"]), roundi(c.x), roundi(c.z)]) & 0x7FFFFFFF, STREAM_PLACE, 4, 0)
+		if s < low:
+			low = s
+			best = Vector3(c.x, 0.0, c.z)
+	return best
 
 
 ## The best cell for `poi`: fits, spaced, then nearest `want` (or a seeded draw among the fitting cells).
@@ -622,8 +660,13 @@ func choices_of(poi: String, states: Array[String]) -> Array:
 	for m_v: Variant in e.get("more", []):                 # acts only this place has, before the last ("go on your way")
 		rows.insert(maxi(0, rows.size() - 1), m_v)
 	var also: Dictionary = e.get("also", {})               # what a template's act does besides, here: {choice id: effect keys}
+	var says: Dictionary = e.get("says", {})               # its own words for what a template's act brings: {choice id: words; choice id + "_day": refused by day}
 	for c_v: Variant in rows:
 		var c: Dictionary = (c_v as Dictionary).duplicate(true)
+		if says.has(String(c.get("id", ""))):
+			c["result"] = String(says[String(c["id"])])
+		if says.has(String(c.get("id", "")) + "_day"):
+			c["refused_hours"] = String(says[String(c["id"]) + "_day"])
 		var eff: Dictionary = c.get("effect", {})
 		eff.merge(also.get(String(c.get("id", "")), {}) as Dictionary, true)
 		for k: Variant in eff.keys():
@@ -650,6 +693,29 @@ static func _as_int(v: Variant) -> int:
 
 
 # ------------------------------------------------------------------ a choice and its outcome
+
+## Why a choice (a row of choices_of) would be refused now: [why, the words], ["", ""] when it holds. Asked by the card's button
+## and by the deed, so that no lit button refuses (cloud CT, S12). ctx as `resolve` has it.
+func refusal(poi: String, c: Dictionary, ctx: Dictionary, states: Array[String]) -> Array:
+	var eff: Dictionary = c.get("effect", {})
+	var w: Dictionary = data.get("words", {})
+	var vars := vars_of(poi, states)
+	if String(eff.get("hours", "")) != "" and not in_hours(String(eff["hours"]), float(ctx.get("hour", 12.0))):
+		return ["hours", fill(String(c.get("refused_hours", w.get("once_today", ""))), vars)]
+	var gone := fill(String(c.get("refused_state", "")), vars)
+	if String(eff.get("needs_state", "")) != "" and not (String(eff["needs_state"]) in states):
+		return ["state", gone]
+	if String(eff.get("needs_not_state", "")) != "" and String(eff["needs_not_state"]) in states:
+		return ["state", gone]
+	if eff.has("item") and eff.has("loot_days") and "looted" in states:
+		return ["state", gone]
+	var used: Dictionary = (ctx.get("slot_st", {}) as Dictionary).get("used", {})
+	if bool(eff.get("once_per_day", false)) and int(used.get("%s|%s" % [poi, String(c.get("id", ""))], -1)) == int(ctx.get("day", 0)):
+		return ["today", String(w.get("once_today", ""))]
+	if int(eff.get("cost_cp", 0)) > int(ctx.get("money", 0)):
+		return ["broke", String(w.get("broke", ""))]
+	return ["", ""]
+
 
 ## What happens when a player takes `choice_id` at a place. Pure: returns the outcome; the caller applies it.
 ## ctx: {day, hour, money (copper the slot holds), st (the place's shared state), slot_st (the slot's), facts (lore and state facts)}
@@ -678,34 +744,16 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 		out["leave"] = true
 		return out
 	var used_key := "%s|%s" % [poi, choice_id]
-	if String(eff.get("hours", "")) != "" and not in_hours(String(eff["hours"]), hour):
-		out["refused"] = "hours"
-		out["text"] = fill(String(c.get("refused_hours", w.get("once_today", ""))), vars)
-		return out
-	if String(eff.get("needs_state", "")) != "" and not (String(eff["needs_state"]) in states):
-		out["refused"] = "state"
-		out["text"] = fill(String(c.get("refused_state", "")), vars)
-		return out
-	if String(eff.get("needs_not_state", "")) != "" and (String(eff["needs_not_state"]) in states):
-		out["refused"] = "state"
-		out["text"] = fill(String(c.get("refused_state", "")), vars)
-		return out
-	if eff.has("item") and eff.has("loot_days") and "looted" in states:
-		out["refused"] = "state"
-		out["text"] = fill(String(c.get("refused_state", "")), vars)
-		return out
-	if bool(eff.get("once_per_day", false)) and int((slot_st.get("used", {}) as Dictionary).get(used_key, -1)) == day:
-		out["refused"] = "today"
-		out["text"] = String(w.get("once_today", ""))
-		return out
 	var cost := int(eff.get("cost_cp", 0))
-	if cost > int(ctx.get("money", 0)):
-		out["refused"] = "broke"
-		out["text"] = String(w.get("broke", ""))
+	var no := refusal(poi, c, ctx, states)
+	if String(no[0]) != "":
+		out["refused"] = no[0]
+		out["text"] = no[1]
 		return out
 	out["ok"] = true
 	out["cost_cp"] = cost
 	out["pay_cp"] = int(eff.get("pay_cp", 0))
+	out["minutes"] = int(eff.get("minutes", 0))          # what the act takes of the day (ValleyPlaces passes it)
 	out["heal"] = float(eff.get("heal", 0.0))
 	out["hurt"] = float(eff.get("hurt", 0.0))
 	out["item"] = String(eff.get("item", ""))
@@ -735,8 +783,10 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	if lore_kind != "":
 		vars["lore_text"] = lore_line(lore_kind, facts, vars)
 	vars["boon_text"] = boon_text(String(out["boon"])) if String(out["boon"]) != "" else ""
+	vars["boon_note"] = ""
 	var does := String((w.get("does", {}) as Dictionary).get(String((data.get("boons", {}).get(String(out["boon"]), {}) as Dictionary).get("does", "")), ""))
 	if String(vars["boon_text"]) != "" and does != "":
+		vars["boon_note"] = "(%s: %s.)" % [boon_name(String(out["boon"])), does]     # scenic places: the act has said the rest itself
 		vars["boon_text"] = "%s (%s: %s.)" % [String(vars["boon_text"]), boon_name(String(out["boon"])), does]
 	if bool(out["sky"]):
 		vars["sky_text"] = String(ctx.get("sky_text", ""))

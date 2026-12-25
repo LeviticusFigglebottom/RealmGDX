@@ -1,7 +1,7 @@
 {
   "format": "realm-wide-country",
   "schema_version": 1,
-  "doc": "The wide country (RegionLay.COUNTRY_REV 1): what it changes in data/world/region_rules.json, laid over it by RegionPlanInputs.build. A journey begun before keeps the rules without it. bands_m: how far from home the nearer and the farther of the Chronicle's nearest town and nearest city stand; band_by_km: where in its band, by world.size. docs/slice/region/PLAN_FORMAT.md section 13.",
+  "doc": "The wide country (RegionSwitch.WIDE 1): what it changes in data/world/region_rules.json, laid over it by RegionPlanInputs.build. A journey begun before keeps the rules without it. bands_m: how far from home the nearer and the farther of the Chronicle's nearest town and nearest city stand; band_by_km: where in its band, by world.size. docs/slice/region/PLAN_FORMAT.md section 13.",
   "rules": {
     "far": {
       "town_tier": 2,

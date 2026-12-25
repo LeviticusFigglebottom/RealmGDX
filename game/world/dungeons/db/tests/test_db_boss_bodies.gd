@@ -73,7 +73,7 @@ func _stand(as_saved := false) -> void:
 	for k: String in ["roster", "best_pre", "occupants", "pack_bodies"]:
 		if pr.get(k) is Array or pr.get(k) is Dictionary:
 			pr[k] = pr[k].duplicate(true)
-	world.site_dungeons._pending[SLOT] = {lv: {level = lv, task = -1, out = [pr], slain = [], steps = null, ctx = {}, ready = false}}
+	world.site_dungeons._pending[SLOT] = {lv: {level = lv, plan = plan, task = -1, out = [pr], slain = [], steps = null, ctx = {}, ready = false}}
 	world.mount(SLOT, lv)
 	bot.level = lv
 	bl = bot.boss_live()

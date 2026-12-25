@@ -158,7 +158,7 @@ static func _host(bs: Array, prefs: Array) -> Dictionary:
 ## The words of "Ask about the town": [known for, lacks, a line per neighbour, of you, only here]. `all` is the
 ## region's planned towns; `fame` the slot's name there; `trouble` true when a keeper of the town bans the player or
 ## the player was caught stealing there.
-static func about(town: Dictionary, all: Array, fame: int, trouble: bool) -> Array:
+static func about(town: Dictionary, all: Array, fame: int, trouble: bool, own := false) -> Array:
 	var d := doc()
 	var tn := String(town.get("name", ""))
 	var idn: Dictionary = town.get("identity", {}) as Dictionary
@@ -170,7 +170,7 @@ static func about(town: Dictionary, all: Array, fame: int, trouble: bool) -> Arr
 	lines.append(lacks(town, all))
 	for nb: Dictionary in neighbours(town, all, 2):
 		lines.append(opinion(town, nb))
-	lines.append(of_you(town, fame, trouble))
+	lines.append(of_you(town, fame, trouble, own))
 	if String(idn.get("specialty_label", "")) != "":
 		lines.append(fill(String((d.get("ask", {}) as Dictionary).get("only", "")), {"label": String(idn["specialty_label"])}))
 	return lines.filter(func(l: String) -> bool: return l != "")
@@ -248,7 +248,7 @@ static func opinion(town: Dictionary, nb: Dictionary) -> String:
 
 
 ## What the town thinks of the traveller: trouble first, then fame, then how its culture meets strangers.
-static func of_you(town: Dictionary, fame: int, trouble: bool) -> String:
+static func of_you(town: Dictionary, fame: int, trouble: bool, own := false) -> String:
 	var od: Dictionary = doc().get("of_you", {}) as Dictionary
 	var key := ""
 	if trouble:
@@ -257,6 +257,8 @@ static func of_you(town: Dictionary, fame: int, trouble: bool) -> String:
 		key = "famous"
 	elif fame >= int(od.get("known_at", 2)):
 		key = "known"
+	elif own:
+		key = "own"                        # their own town: they took over somebody who lives here (KnownHere)
 	else:
 		var sd: Dictionary = od.get("strangers", {}) as Dictionary
 		key = String(sd.get(String(town.get("culture", "")), sd.get(String(town.get("family", "")), "wary")))

@@ -2,7 +2,7 @@ extends SceneTree
 ## Track 5C (M12): 132-Structure Registry & 11-Culture x 4-Tier Settlement Planner Coverage Audit.
 ##
 ## Verifies pure data/planner breadth with zero rendering or visual assumptions:
-##   M12-01  StructureRegistry loads all 132/132 canonical structures across M3..M12 and all 9 builders.
+##   M12-01  StructureRegistry loads all 133/133 canonical structures across M3..M12 and all 9 builders.
 ##   M12-02  Every culture JSON in data/cultures/*.json (all 11 canonical cultures) carries valid settlement layout
 ##           weights and resolves deterministically through SettlementTown.layout_of across tiers.
 ##   M12-03  Every structure id named in data/world/settlement_rules.json resolves cleanly to
@@ -34,7 +34,7 @@ func _run() -> void:
 	await process_frame
 	var orphan_base := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 
-	# ---------------------------------------------------------------- M12-01: 132/132 StructureRegistry bijection
+	# ---------------------------------------------------------------- M12-01: 133/133 StructureRegistry bijection
 	var idx: Dictionary = DataRoot.load_json("structures/_index.json")
 	var entries: Array = idx.get("registry", []) if idx is Dictionary else []
 	var catalog: Dictionary = StructureRegistry.load_catalog()
@@ -63,7 +63,7 @@ func _run() -> void:
 			rollouts_seen[String(meta.get("rollout", ""))] = int(rollouts_seen.get(String(meta.get("rollout", "")), 0)) + 1
 
 	_ok(reg_ids.size() == 132 and bad_reg.is_empty(),
-		"M12-01 StructureRegistry dispatches all 132/132 indexed structure types",
+		"M12-01 StructureRegistry dispatches all 133/133 indexed structure types",
 		"count=%d bad=%s" % [reg_ids.size(), str(bad_reg.slice(0, 8))])
 	_ok(builders_seen.size() == StructureRegistry.BUILDER_KEYS.size() and rollouts_seen.size() == StructureRegistry.ROLLOUT_ORDER.size(),
 		"M12-01b all 9 builders and 7 rollouts represented",

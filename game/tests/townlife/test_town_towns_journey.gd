@@ -188,6 +188,7 @@ func _local(b: Dictionary, aid: String) -> Dictionary:
 ## prompts met.
 func _square_prompts(c: Vector3) -> Dictionary:
 	var most := 0
+	var busiest: Array = []
 	var words: Dictionary = {}
 	for ix in range(-6, 7):
 		for iz in range(-6, 7):
@@ -195,16 +196,20 @@ func _square_prompts(c: Vector3) -> Dictionary:
 			await physics_frame
 			var pos := v.player_actor.global_position
 			var n := 0
+			var here: Array = []
 			for cand: Dictionary in v.interact_candidates():
 				var cp: Vector3 = cand.get("pos", Vector3.INF)
 				if cp.is_finite() and bool(cand.get("fixed", false)) and Vector2(cp.x - pos.x, cp.z - pos.z).length() <= float(cand.get("reach", 3.2)) \
 						and String(cand.get("kind", "")) != "talk" and String(cand.get("kind", "")) != "settlement_talk":
 					n += 1
+					here.append("%s at %s" % [cand.get("id", ""), str(cp - c)])
+			if n > most:
+				busiest = here
 			most = maxi(most, n)
 			var pr := v.interact_prompt()
 			if pr != "":
 				words[pr] = true
-	return {"most": most, "prompts": words.keys()}
+	return {"most": most, "busiest": busiest, "prompts": words.keys()}
 
 
 ## Names Belorgard's businesses use and the hub's name pool: a keeper of a generated town must use none of them.
@@ -331,7 +336,7 @@ func _run() -> void:
 		_gate("TT%sA" % tag, arrived.size() <= 2, "arriving in %s (%s, %s) shows %d notices" % [t3["name"], r3.get("tier", ""), r3["culture"], arrived.size()], str(arrived))
 		var sq := await _square_prompts(_v3(c2))
 		_gate("TT%sB" % tag, int(sq["most"]) <= 2, "the square of %s: at most %d things answer the key at one spot; %d prompts across it" % [t3["name"], int(sq["most"]), (sq["prompts"] as Array).size()],
-			str((sq["prompts"] as Array).slice(0, 6)))
+			"%s; the busiest spot: %s" % [str((sq["prompts"] as Array).slice(0, 6)), str(sq["busiest"])])
 		# three pieces of business
 		var idn3: Dictionary = t3.get("identity", {}) as Dictionary
 		var host: Dictionary = tl.business(v, String(idn3.get("host", "")))

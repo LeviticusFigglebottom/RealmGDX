@@ -75,7 +75,7 @@ static func our_names(text: String) -> String:
 	for n: Array in _world_names:
 		if n[0] != "" and text.contains(n[0]):
 			text = text.replace(n[0], n[1])
-	return text
+	return VoiceWords.say(text)      # and every sum in the money's one name
 
 
 ## A Chronicle date ("Y5 M07 D17") as people say it: "17 Ciderfall, Year 5". Anything else is given back as it came.
@@ -99,6 +99,13 @@ static func dated(line: String) -> String:
 		at = m.get_end()
 	out += line.substr(at)
 	return out
+
+
+## A day the realm counts from its founding, as people name it: "17 Ciderfall"; `with_year` adds ", Year 82" (a day more than some
+## weeks off, or in a year past). The raw count reads "day 28807" in a world with a long history.
+static func day_words(day: int, with_year := false) -> String:
+	var w := date_words(ChronicleFormat.format_tick_short(maxi(0, day) * 1440))
+	return w if with_year else w.get_slice(",", 0)
 
 
 static var _date_re: RegEx = null

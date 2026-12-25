@@ -18,6 +18,7 @@ const SLOW_S := 1.0
 const QUIET_S := 9.0                 # so long after one sign the next waits: they are read, not rattled off
 const LATE_MIN := 20                 # a bolt whose minute the clock leapt over by more than this fell while he slept
 
+var _land_snow := WeLandSnow.new()
 var said: Array[String] = []         # what he was told (tests)
 var heat_load := 0.0
 var shade := false
@@ -103,6 +104,12 @@ static func traveller_says(host: Object, who: int) -> String:
 	var o := of(host)
 	if o != null and not o.ahead.is_empty():
 		out += " " + word("says_ahead").format([land_name(WeatherActs.sim_of(host), String(o.ahead["land"])), String(_row("sky").get(String(o.ahead["state"]), ""))])
+	var pl := ValleyLife.of(host as Node).provider("places") as ValleyPlaces if host is Node else null
+	var a := (host as Node).get(&"player_actor") as Node3D if host is Node else null
+	if pl != null and a != null and is_instance_valid(a):          # and whether the felt tents have moved since he saw them
+		var camp := pl.camp_heard(host as Node, a.global_position)
+		if camp != "":
+			out += " " + camp
 	return out
 
 
@@ -138,6 +145,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_rest(a)
 		return
 	var w := lv.get(&"world") as ValleyWorld
+	if w.region != null and w.region.look != null:             # what lies on the lands, to whoever draws them
+		_land_snow.tend(w.region.look, s.weather_sim, w.region.look.slot_ids.find(s.home_biome()), READ_S)
 	var open := w.hamlet_containing(a.global_position) < 0
 	if _slow >= SLOW_S:
 		_slow = 0.0
@@ -164,7 +173,7 @@ func _look_round(lv: Node, w: ValleyWorld, a: RigActor) -> void:
 	var p := a.global_position
 	trees = trees_near(w, p, 20.0)
 	stand = WeOpenSky.standing(Callable(w, &"terrain_y_at"), p)
-	shade = ValleyWeRoads.of(lv)._roofed(a) or WeOpenSky.ground_shades(Callable(w, &"terrain_y_at"), p, _hour(lv))
+	shade = ValleyWeRoads.of(lv)._roofed(a, true) or WeOpenSky.ground_shades(Callable(w, &"terrain_y_at"), p, _hour(lv))
 	for d in trees:
 		shade = shade or d <= 3.5
 

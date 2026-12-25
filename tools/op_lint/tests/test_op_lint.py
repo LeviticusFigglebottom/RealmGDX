@@ -96,6 +96,14 @@ def test_through_another_class_a_bound_method_and_an_override(tmp_path):
     assert list(hits) == ["c.gd::work"]
 
 
+def test_a_name_put_together_leads_to_all_it_may_mean(tmp_path):
+    """The scenic forms are called by call(StringName("_f_" + id)): not one of them was looked at."""
+    (tmp_path / "b.gd").write_text("extends RefCounted\nfunc _f_one(d: Dictionary) -> void:\n\td.n += 1\nfunc _g(d: Dictionary) -> void:\n\td.n += 1\n", encoding="utf-8")
+    (tmp_path / "a.gd").write_text("extends RefCounted\nfunc run(id: String) -> void:\n\tcall(StringName(\"_f_\" + id))\nfunc go() -> void:\n\tWorkerThreadPool.add_task(run.bind(\"one\"))\n", encoding="utf-8")
+    _, hits, *_ = op_lint.scan(str(tmp_path), os.path.join(op_lint.ROOT, "gdx", "extension_api.json"))
+    assert list(hits) == ["b.gd::_f_one"]
+
+
 def test_a_namesake_that_takes_other_values_is_not_meant(tmp_path):
     """MatterRegion's sim.discharge(cell, power, s) once led to ValleyService.discharge(slot), and through it to half the game."""
     (tmp_path / "b.gd").write_text("class_name Other\nextends RefCounted\nfunc work(d: Dictionary) -> void:\n\td.n += 1\n", encoding="utf-8")

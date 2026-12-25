@@ -1,5 +1,5 @@
 extends SceneTree
-## The wide country (RegionLay.COUNTRY_REV 1, PLAN_FORMAT.md section 13): in every world a real town and a real, far city of the
+## The wide country (RegionSwitch.WIDE 1, PLAN_FORMAT.md section 13): in every world a real town and a real, far city of the
 ## Chronicle, at their true bearing, in the order of their distance, reached by road from home; and the near country of a journey
 ## begun before, to the bit. Planted faults: a city cut off, a town out of its bearing, a country chosen by nearness alone.
 ##   godot --headless --path game --script res://world/region/tests/test_wide_country.gd -- seeds=1-3 presets=old_empire

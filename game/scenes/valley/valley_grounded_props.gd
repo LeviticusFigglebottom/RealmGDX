@@ -18,6 +18,7 @@ const S := 1.0 / 16.0
 const STEP_M := 0.25                 # VoxelTerrainField cell: laid ground and an old journey's come in 0.25 m steps
 const LEVEL_M := 0.1                 # natural ground bends: a rise no greater than this under a thing's foot is level. On stepped ground: none at all
 const SAMPLE_M := 0.5                # footprint sampling
+const FAR_GRAIN_M := 1.0             # between the spots tried beyond a thing's usual reach
 const TICK_S := 0.25
 ## Props with an open interior or spread pieces get one box per post or rail segment (boxes_of), not one box
 ## over their bounds: the drill ring (walked into through its opening; WS lesson in the yard) and the road watch's
@@ -54,6 +55,11 @@ const SPECS: Array[Dictionary] = [
 		"want": Vector2(-16.5, -22.0), "search": 7.0, "face": "point", "face_at": Vector2(-14.5, -14.5), "road_min": 1.0},
 	{"id": "wise_bench", "kind": "craft", "mech": "bench", "prop": "the wise-woman's bench",
 		"want": Vector2(-22.0, 15.0), "search": 9.0, "face": "point", "face_at": Vector2(-8.5, 6.5), "road_min": 1.5},
+	# W crafts two: the weaver's loom by her door, the potter's wheel and kiln by the south cottage.
+	{"id": "weavers_loom", "kind": "craft", "mech": "loom", "prop": "the weaver's loom",
+		"want": Vector2(4.0, -30.0), "search": 11.0, "further": 20.0, "face": "point", "face_at": Vector2(-6.0, -22.0), "road_min": 1.0},
+	{"id": "potters_yard", "kind": "craft", "mech": "wheel", "prop": "the potter's wheel",
+		"want": Vector2(-10.0, 26.0), "search": 12.0, "face": "point", "face_at": Vector2(-8.5, 6.5), "road_min": 1.0},
 ]
 
 var host: Node = null
@@ -132,6 +138,7 @@ func clear() -> void:
 	pennant = null
 	pennant_tid = 0
 	_keep.clear()
+	_near_cells.clear()
 	_keep_rects.clear()
 	_legs.clear()
 
@@ -307,6 +314,9 @@ func _gather_keepouts() -> void:
 	for k2: String in ls.landmarks:
 		var l3: Vector3 = ls.landmarks[k2]
 		_keep.append(Vector3(l3.x, l3.z, 2.5))
+	# The notice board and the wanted post beside it: who reads there does not stand at a craftsman's prop (test_z_belorgard_fit FIT1).
+	for post: Vector3 in [ValleyDeeds.NOTICE_BOARD_POS, ValleyVillains.WANTED_POS]:
+		_keep.append(Vector3(post.x, post.z, 2.5))
 	# The residents' places (seats, tables, work spots) and the watch's patrol legs (data/ai/belorgard_places.json).
 	var places := AiData.load_doc("belorgard_places")
 	var zones: Dictionary = places.get("zones", {})
@@ -365,13 +375,14 @@ func _blocked(p: Vector2, spec: Dictionary) -> String:
 		return "road"
 	if world.river_edge_at(p.x, p.y) < 2.0 or world.terrain_y_at(p.x, p.y) < world.water_level_at(p.x, p.y) + 0.4:
 		return "water"
-	for k: Vector3 in _keep:
+	var near := _kept_near(p)
+	for k: Vector3 in near[0]:
 		if (p.x - k.x) * (p.x - k.x) + (p.y - k.y) * (p.y - k.y) < k.z * k.z:
 			return "site"
-	for r: Rect2 in _keep_rects:
+	for r: Rect2 in near[1]:
 		if r.grow(0.5).has_point(p):
 			return "lot"
-	for leg: Array in _legs:
+	for leg: Array in near[2]:
 		if Geometry2D.get_closest_point_to_segment(p, leg[0], leg[1]).distance_to(p) < 1.4:
 			return "patrol"
 	if _tree_near(p.x, p.y):
@@ -379,6 +390,30 @@ func _blocked(p: Vector2, spec: Dictionary) -> String:
 	if world.overworld != null and world.overworld.plant_within(p.x, p.y, 1.0):
 		return "plant"                                   # a shrub, a stone or a fallen trunk
 	return ""
+
+
+const NEAR_CELL_M := 4.0
+var _near_cells: Dictionary = {}       # Vector2i -> [circles, lots, patrol legs] that reach into the cell: a finder asks some 100,000 points
+var _near_n := Vector3i.ZERO           # how many of each there were when the cells were made
+
+
+func _kept_near(p: Vector2) -> Array:
+	var n := Vector3i(_keep.size(), _keep_rects.size(), _legs.size())
+	if n != _near_n:
+		_near_cells.clear()
+		_near_n = n
+	var c := Vector2i((p / NEAR_CELL_M).floor())
+	var had: Variant = _near_cells.get(c)
+	if had != null:
+		return had
+	var box := Rect2(Vector2(c) * NEAR_CELL_M, Vector2.ONE * NEAR_CELL_M).grow(0.01)
+	var mid := box.get_center()
+	var out_r := box.size.length() * 0.5
+	var out := [_keep.filter(func(k: Vector3) -> bool: return Vector2(k.x, k.y).distance_to(mid) < k.z + out_r),
+		_keep_rects.filter(func(r: Rect2) -> bool: return r.grow(0.5).intersects(box, true)),
+		_legs.filter(func(leg: Array) -> bool: return Geometry2D.get_closest_point_to_segment(mid, leg[0], leg[1]).distance_to(mid) < 1.4 + out_r)]
+	_near_cells[c] = out
+	return out
 
 
 func _yaw_for(spec: Dictionary, at: Vector2) -> float:
@@ -418,8 +453,30 @@ static func _samples(fp: Rect2, at: Vector2, yaw: float) -> Array[Vector2]:
 	return out
 
 
+## Is a corner or the middle of a footprint blocked, or do they lie more than `rise` apart? Then it cannot stand there, and its
+## some hundred samples need not be looked at.
+func _corner_blocked(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, rise: float) -> bool:
+	var lo := INF
+	var hi := -INF
+	for l: Vector2 in [fp.get_center(), fp.position, fp.end, Vector2(fp.position.x, fp.end.y), Vector2(fp.end.x, fp.position.y)]:
+		var w := Basis(Vector3.UP, yaw) * Vector3(l.x, 0.0, l.y)
+		var p := at + Vector2(w.x, w.z)
+		var h := world.terrain_y_at(p.x, p.y)
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+		if hi - lo > rise or _blocked(p, spec) != "":
+			return true
+	return false
+
+
 ## Tries `at`: {} when the prop cannot stand there, else {y, flat, low_share}.
 func _fit(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) -> Dictionary:
+	if spec.has("road_max"):
+		var u := at + Vector2((Basis(Vector3.UP, yaw) * use_l).x, (Basis(Vector3.UP, yaw) * use_l).z)
+		if world.road_edge_at(u.x, u.y) > float(spec["road_max"]):
+			return {}
+	if _corner_blocked(spec, fp, at, yaw, STEP_M + 0.001):
+		return {}
 	var pts := _samples(fp, at, yaw)
 	var lo := INF
 	var hi := -INF
@@ -429,10 +486,6 @@ func _fit(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) 
 		var h := world.terrain_y_at(p.x, p.y)
 		lo = minf(lo, h)
 		hi = maxf(hi, h)
-	if spec.has("road_max"):
-		var u := at + Vector2((Basis(Vector3.UP, yaw) * use_l).x, (Basis(Vector3.UP, yaw) * use_l).z)
-		if world.road_edge_at(u.x, u.y) > float(spec["road_max"]):
-			return {}
 	if hi - lo > STEP_M + 0.001:
 		return {}
 	var low := 0
@@ -447,11 +500,19 @@ func _fit(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) 
 
 
 func _place(spec: Dictionary) -> Dictionary:
-	var rec := _place_within(spec, float(spec.get("search", 10.0)))
-	return _place_within(spec, float(spec["further"])) if rec.is_empty() and spec.has("further") else rec
+	var reach := float(spec.get("search", 10.0))
+	var rec := _place_within(spec, reach)
+	var on: Variant = spec.get("further", [])
+	for further: float in (on if on is Array else [on]):         # wider only where nothing nearer is clear: what stood keeps its place
+		if not rec.is_empty():
+			break
+		rec = _place_within(spec, further, reach)
+		reach = further
+	return rec
 
 
-func _place_within(spec: Dictionary, reach: float) -> Dictionary:
+## The rings within `reach`; those within `from` were looked at before.
+func _place_within(spec: Dictionary, reach: float, from := -1.0) -> Dictionary:
 	var prop := String(spec["id"])
 	var fp := footprint_of(prop)
 	if fp.size == Vector2.ZERO:
@@ -462,8 +523,9 @@ func _place_within(spec: Dictionary, reach: float) -> Dictionary:
 	# Rings of candidates outward from the wanted spot; the first fully level spot wins, else the nearest spot
 	# that is level under most of the prop (one 0.25 m step at most, under its edge; or a slope that rises twice LEVEL_M across it,
 	# which its foot goes into on the high side).
-	var n := int(ceil(reach / SAMPLE_M))
-	for ring in n + 1:
+	var grain := SAMPLE_M if from < 0.0 else FAR_GRAIN_M
+	var n := int(ceil(reach / grain))
+	for ring in range(int(ceil(from / grain)) if from >= 0.0 else 0, n + 1):
 		var cands: Array[Vector2] = []
 		if ring == 0:
 			cands.append(want)
@@ -471,7 +533,7 @@ func _place_within(spec: Dictionary, reach: float) -> Dictionary:
 			var steps := ring * 8
 			for k in steps:
 				var a := TAU * float(k) / float(steps)
-				cands.append(want + Vector2(cos(a), sin(a)) * float(ring) * SAMPLE_M)
+				cands.append(want + Vector2(cos(a), sin(a)) * float(ring) * grain)
 		for at: Vector2 in cands:
 			var yaw := _yaw_for(spec, at)
 			var fit := _fit(spec, fp, at, yaw, use_l)
@@ -481,7 +543,7 @@ func _place_within(spec: Dictionary, reach: float) -> Dictionary:
 				return _record(spec, fp, at, yaw, fit, use_l)
 			if best.is_empty() and bool(fit["most_level"]):
 				best = {"at": at, "yaw": yaw, "fit": fit}
-		if not best.is_empty() and ring * SAMPLE_M >= 2.0 + (best["at"] as Vector2).distance_to(want):
+		if not best.is_empty() and ring * grain >= 2.0 + (best["at"] as Vector2).distance_to(want):
 			break
 	if best.is_empty():
 		return {}

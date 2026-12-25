@@ -24,7 +24,14 @@
     "reach_km": 60.0,
     "trace_window": 8,
     "log_cap": 48,
-    "repeat_window_play_min": 60.0, "quiet_play_s": 210.0, "floor_play_s": 45.0, "hold_place_s": 75.0, "hold_town_s": 45.0, "hold_doc": "Meant quiet: after a place is found, and after he leaves an outlying town, nobody is set on the road for this many seconds of play (divided by the rate): one thing at a time to look at, then the road, then the next.", "quiet_play_doc": "Seconds of play (the slot's play clock) between two encounters, divided by the rate, never under floor_play_s: with the metres and game minutes it keeps the road to about one meeting in four to five minutes on the road at rate 1 (COUNTRY.md measured one a minute without it).",
+    "repeat_window_play_min": 60.0, "quiet_play_s": 210.0, "floor_play_s": 45.0, "hold_place_s": 75.0, "hold_town_s": 45.0,
+  "hold_leave_s": 120.0,
+  "hold_words_s": 110.0,
+  "hold_ahead_m": 380.0,
+  "overdue_s": 270.0,
+  "overdue_doc": "Seconds of play with nothing but the road's everyday life to speak to, after which leaving a town or nearing one no longer keeps a meeting away: no stretch of road should run to ten minutes without something worth acting on.",
+  "country_eager": 3.0,
+  "eager_doc": "In the wide country the holds leave a short stretch in the middle of a road; there one check brings somebody this many times as often (never over max_check_p). The stretches between meetings are unchanged.", "hold_doc": "Meant quiet: after a place is found, and after he leaves an outlying town, nobody is set on the road for this many seconds of play (divided by the rate); in the wide country also not for hold_leave_s after leaving any town, nor for hold_words_s after anybody's words were up, nor with a town, or a place whose words reach the road, less than hold_ahead_m ahead (these three are whole up to rate 1 and fade to nothing at rate 3, the densest journey): one thing at a time to look at, then the road, then the next.", "quiet_play_doc": "Seconds of play (the slot's play clock) between two encounters, divided by the rate, never under floor_play_s: with the metres and game minutes it keeps the road to about one meeting in four to five minutes on the road at rate 1 (COUNTRY.md measured one a minute without it).",
     "repeat_window_doc": "No kind is met again within this many minutes of play (the slot's play clock: real seconds in the valley, saved), on top of the short memory. Play time, not the valley clock: the clock runs 48 game minutes a real minute and jumps on a sleep or a trip, so an hour on it would be 75 seconds of walking. 0 keeps the short memory only. docs/cloud/y/ENCOUNTERS.md."
   },
   "country": {
@@ -73,10 +80,82 @@
     "news_wild": "They passed two farms with no smoke and no dogs. They did not stop to ask.",
     "news_famine": "They say {place} is starving.",
     "news_none": "They have no news worth the telling.",
+    "guild_a": "the merchants of this town",
+    "guild_b": "the merchants of the next",
     "night": "night",
     "day": "day"
   },
   "kinds": {
+    "toll_clerk": {
+      "who": "toll clerk",
+      "weight": {"base": 0.0, "add": {"trade_world": 0.9, "road_arterial": 0.4}, "mult": {"night": -0.6, "storm": -0.4}, "need": ["trade_world", "on_road"], "never": ["in_town"]},
+      "cast": {"role": "official", "count": [2, 3]},
+      "amounts": {"duty": {"pct": 0.04, "min": 3, "max": 18}},
+      "texts": {
+        "prompt": "[@interact] Speak with the toll clerk",
+        "title": "A toll clerk on {road}",
+        "body": "A clerk with a slate and a hand scale is stopping everybody on {road}, with a man of the watch beside him. He weighs your pack with his eyes. \"Goods into {home}. {duty} {money}. If it isn't goods, prove it.\"",
+        "travel": "Paid duty to a toll clerk on the road.",
+        "rumour_seen": "There's a clerk weighing packs on {road}."
+      },
+      "choices": [
+        {"id": "pay", "label": "Pay the duty ({duty} {money})", "hint": "Quick, and he writes you a receipt.", "needs": {"money": "duty"}, "money": "-duty", "minutes": 5, "trace": "paid_duty",
+          "outcome": "He bites one of your {duty} {money}, writes the receipt and wishes you good trade."},
+        {"id": "talk", "label": "Ask to see his weights", "hint": "A clerk's scale is not always the town's scale. A known name helps.", "odds": {"base": 0.45, "fame": 0.004, "infamy": -0.002},
+          "win": {"minutes": 10, "trace": "talked", "standing": "civic_service", "standing_mag": 0.5, "outcome": "You turn the largest weight over. Somebody has bored it hollow. He finds that he has no more questions for you today.",
+            "rumour": "Somebody looked under the toll clerk's weights on {road}, and they were hollow."},
+          "lose": {"money": "-duty", "minutes": 20, "trace": "paid_duty", "outcome": "He shows you all of them, one by one, slowly. Every one is good. You pay the duty and have lost the time."}},
+        {"id": "avoid", "label": "Go round by the fields", "hint": "Most of an hour, and mud.", "minutes": 45, "trace": "avoided", "outcome": "You go round by the fields. So has everybody else; there is a path."}
+      ]
+    },
+    "rival_carters": {
+      "who": "carters",
+      "weight": {"base": 0.0, "add": {"trade_world": 0.9, "caravans_transit": 0.3}, "mult": {"night": -0.6, "storm": -0.3}, "need": ["trade_world", "on_road"], "never": ["in_town"]},
+      "cast": {"role": "carter", "count": [2, 4]},
+      "amounts": {"fee": {"pct": 0.0, "min": 6, "max": 12}},
+      "texts": {
+        "prompt": "[@interact] Speak with the carters",
+        "title": "Two loads on {road}",
+        "body": "Two carts have met on {road} where there is room for one. The first is hired by {guild_a}, the second by {guild_b}. Each carter says that his hirers hold the right of the road, and neither will back a mule.",
+        "travel": "Two carters quarrelled over the right of the road.",
+        "rumour_seen": "The carters are at it again on {road}. Nobody will back his mule."
+      },
+      "choices": [
+        {"id": "side_a", "label": "Say that {guild_a} go first", "hint": "Their carter will pay for the word. The other will remember it.", "minutes": 10, "money": "+fee", "trace": "helped",
+          "outcome": "The second carter backs his mule a long way, with a word for every step of it. The first puts {fee} {money} in your hand.",
+          "rumour": "A traveller on {road} said that {guild_a} had the right of it."},
+        {"id": "side_b", "label": "Say that {guild_b} go first", "hint": "Their carter will pay for the word. The other will remember it.", "minutes": 10, "money": "+fee", "trace": "helped",
+          "outcome": "The first carter backs into the hedge and stays there, swearing. The second pays you {fee} {money} and does not look at him.",
+          "rumour": "A traveller on {road} said that {guild_b} had the right of it."},
+        {"id": "broker", "label": "Have the lighter cart lifted onto the bank", "hint": "Half an hour and your back. If it goes well, nobody has lost.", "odds": {"base": 0.6, "fame": 0.003, "count": 0.03},
+          "win": {"minutes": 30, "standing": "civic_service", "standing_mag": 0.7, "trace": "helped", "outcome": "It takes all of you. When it is done they have both had to push, and it is hard to go on hating a man after that. For a mile, anyway.",
+            "rumour": "Somebody got both carts past each other on {road} without a blow struck."},
+          "lose": {"minutes": 50, "trace": "helped", "outcome": "A wheel goes off the bank. It is dark language and an hour's work to get it back, and they agree on one thing: you."}},
+        {"id": "avoid", "label": "Walk round them", "hint": "", "trace": "avoided", "outcome": "You squeeze past the hub of a wheel. They do not break off."}
+      ]
+    },
+    "factor": {
+      "who": "factor",
+      "weight": {"base": 0.0, "add": {"trade_world": 0.8, "near_town": 0.3, "season_autumn": 0.2}, "mult": {"night": -0.7, "storm": -0.4}, "need": ["trade_world", "on_road"], "never": ["in_town"]},
+      "cast": {"role": "merchant", "count": [1, 2]},
+      "amounts": {"price": {"pct": 0.0, "min": 9, "max": 9}, "hush": {"pct": 0.0, "min": 6, "max": 14}},
+      "texts": {
+        "prompt": "[@interact] Speak with the factor",
+        "title": "A factor on {road}",
+        "body": "A factor in good boots is turning a cart round before it comes in sight of the toll. \"Cloth,\" says the factor, before you have asked. \"A bolt for {price} {money}, and you never saw me. In {home} they would want a tax on it, and an opinion.\"",
+        "travel": "Met a factor who did not care for tolls.",
+        "rumour_seen": "There's cloth coming in by {road} that never sees a toll."
+      },
+      "choices": [
+        {"id": "buy", "label": "Buy a bolt ({price} {money})", "hint": "Cloth sells at any stall in {home}. Nobody will ask to see a receipt.", "needs": {"money": "price"}, "money": "-price", "goods": {"cloth": 1}, "minutes": 5, "trace": "traded",
+          "outcome": "The bolt goes under your arm and the money into a boot."},
+        {"id": "talk", "label": "Ask what is dear in the next town", "hint": "", "minutes": 5, "news": true, "trace": "talked", "outcome": "\"Everything you haven't got,\" says the factor. {news}"},
+        {"id": "hush", "label": "Say that the toll clerk is a friend of yours", "hint": "It is worth something to a factor. It is not worth much to your name.", "money": "+hush", "standing": "bribe", "minutes": 5, "trace": "bribed",
+          "outcome": "The factor sighs and counts out {hush} {money}. \"Everybody has a friend,\" says the factor.",
+          "rumour": "Somebody took money on {road} to forget what they had seen."},
+        {"id": "avoid", "label": "Walk on", "hint": "", "trace": "avoided", "outcome": "Behind you the cart goes off across a field, as if it had always meant to."}
+      ]
+    },
     "highwaymen": {
       "who": "toll-takers",
       "weight": {
@@ -543,7 +622,7 @@
           "beasts_near": 0.5
         },
         "mult": {
-          "storm": -0.5
+          "storm": -0.5, "trade_world": -0.5
         },
         "need": [
           "beasts_near"
@@ -893,7 +972,7 @@
         "base": 0.0,
         "add": {
           "near_town": 0.3,
-          "caravans_transit": 0.7,
+          "caravans_transit": 0.7, "trade_world": 0.8,
           "road_arterial": 0.2
         },
         "mult": {"wild_world": -0.5, 
@@ -986,7 +1065,7 @@
         "base": 0.35,
         "add": {
           "near_town": 0.4,
-          "caravans_transit": 0.6,
+          "caravans_transit": 0.6, "trade_world": 0.3,
           "road_arterial": 0.3,
           "storm": 0.3
         },
@@ -1084,7 +1163,7 @@
           "road_trail": 0.4
         },
         "mult": {
-          "near_town": -0.5,
+          "near_town": -0.5, "trade_world": -0.6,
           "road_arterial": -0.3
         },
         "need": [
@@ -1548,6 +1627,9 @@
   },
   "looks": {
     "doc": "Who stands there (NpcAssembler.look_for fields, then what is held), the vehicle beside them (voxel_props.json assembly) and what lies killed (creature species).",
+    "toll_clerk": {"people": [[{"role": "merchant", "wealth": "common"}, "ledger"], [{"role": "guard", "gear_kit": "watch"}, "spear"], [{"role": "guard", "gear_kit": "watch"}, "spear"]]},
+    "rival_carters": {"people": [[{"role": "farmer", "wealth": "common", "sex": "m"}, "staff"], [{"role": "merchant", "wealth": "common"}, ""], [{"role": "farmer", "wealth": "poor"}, "staff"]], "beside": "cart"},
+    "factor": {"people": [[{"role": "merchant", "wealth": "wealthy"}, "ledger"], [{"role": "commoner", "wealth": "poor", "sex": "m"}, "sack"]], "beside": "cart"},
     "highwaymen": {"people": [[{"role": "guard", "gear_kit": "outlaw", "wealth": "poor"}, "spear"], [{"role": "guard", "gear_kit": "outlaw", "wealth": "poor"}, "staff"]]},
     "deserters": {"people": [[{"role": "guard", "gear_kit": "sergeant", "wealth": "poor"}, "spear"], [{"role": "commoner", "wealth": "poor", "sex": "m"}, "sack"]]},
     "refugees": {"people": [[{"role": "farmer", "wealth": "poor", "sex": "f"}, "sack"], [{"role": "farmer", "wealth": "poor", "sex": "m"}, "staff"], [{"role": "commoner", "wealth": "poor", "age_band": "child"}, ""], [{"role": "commoner", "wealth": "poor", "age_band": "elder"}, "staff"]]},

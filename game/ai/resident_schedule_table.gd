@@ -17,6 +17,9 @@ var people: Array[Dictionary] = []
 ## Lane M: residents away from the valley (store key -> reason, e.g. "levy"): they take the road out and stay away.
 ## Held by reference from RealmWatch.absent_keys (AiDirector.setup), which only ever changes it in place.
 var absent: Dictionary = {}
+## Residents asked to stand elsewhere for some hours (store key -> {zone, activity}): the hustings and its crowd on an election
+## day (TownElection sets it, and clears it when the town has other cares). Those away with the levy stay away.
+var posted: Dictionary = {}
 ## Cloud WE: who is sick today (key -> the day they are well again). Held by reference from ValleySickness, like `absent`:
 ## the town_acts rules of the reason "sick" send them home for the worse part of the day; nobody else ever sees them.
 var sick: Dictionary = {}
@@ -191,7 +194,14 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 	if not absent.is_empty() and absent.has(String(person.get("key", ""))):
 		return {"zone": "crossroads", "activity": "road_traffic", "source": "absent",
 			"brain_state": String(absent[String(person["key"])]), "brain_zone": ""}
+	var other := _lives_plan(person, minute, market_day)
+	if not other.is_empty():
+		return other
 	var res := at(String(person["row_key"]), minute, market_day, int(person.get("shift_min", 0)))
+	if posted.has(String(person.get("key", ""))):
+		res.merge(posted[String(person["key"])] as Dictionary, true)
+		res["source"] = "posted"
+		return res
 	if _town_rules.is_empty():
 		return res
 	var reasons := current_town_reasons()
@@ -207,25 +217,50 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 	return _town_act(person, res, reasons, posmod(minute - int(person.get("shift_min", 0)), 1440))
 
 
+## The town's births and deaths (TownLives.plan): a post whose keeper died stands empty, the bereaved stand at the
+## graveside, a new parent keeps to the house and somebody minds the post. {} on any other day.
+func _lives_plan(person: Dictionary, minute: int, market_day: bool) -> Dictionary:
+	var st := _town_store()
+	if st == null or (st.get(&"lives") as Dictionary).is_empty():
+		return {}
+	var out := TownLives.plan(st.get(&"lives"), String(person.get("key", "")), int(st.get(&"tick")) / 1440, minute)
+	if String(out.get("source", "")) == "lives:burial" and "siege" in current_town_reasons():
+		return {}                                 # nobody walks out to the shrine past a host
+	if not out.has("as"):
+		return out
+	var res := at(String(out["as"]), minute, market_day, int(person.get("shift_min", 0)))
+	var work: Array = (TownLives.cfg()["stand_in"] as Dictionary)["work"]
+	if not (String(res.get("activity", "")) in work):
+		return {}
+	res["source"] = "lives:minds"
+	return res
+
+
+## The people's store of the bound town (AiDirector), null when none is bound or it is not built yet.
+func _town_store() -> Object:
+	var src: Variant = town_source.get_ref() if town_source != null else null
+	if src is Object and is_instance_valid(src):
+		var dd: Variant = (src as Object).get(&"deeds")      # a ValleySession: its ValleyDeeds
+		if dd is Object and is_instance_valid(dd):
+			src = dd
+		var st: Variant = (src as Object).get(&"store")
+		if st is Object and is_instance_valid(st):
+			return st as Object
+	return null
+
+
 ## The town's reason tokens now: the bound source's store if there is one, else `town_reasons`.
 func current_town_reasons() -> Array:
 	if town_source != null:
-		var src: Variant = town_source.get_ref()
-		if src is Object and is_instance_valid(src):
-			var dd: Variant = (src as Object).get(&"deeds")      # a ValleySession: its ValleyDeeds
-			if dd is Object and is_instance_valid(dd):
-				src = dd
-			var st: Variant = (src as Object).get(&"store")
-			if st is Object and is_instance_valid(st):
-				return (st as Object).get(&"town_reasons") as Array
-		return []
+		var st := _town_store()
+		return st.get(&"town_reasons") as Array if st != null else []
 	return town_reasons
 
 
 ## The crisis layer (town_acts in belorgard_residents.json): for each reason the town feels, worst first, the first rule
 ## of that reason whose window holds `m` and whose `when` lists the person's planned activity takes a fixed share of the
 ## people (share_pm per mille, one counter draw per person and rule: the same people every day, no state) to the rule's
-## zone and activity; a rule's `not_roles` (the watch, children) are never taken. The ruin rules (`at_ruin`) carry
+## zone and activity; a rule's `not_roles` (the watch, children) and `not_keys` (one stall keeper) are never taken. The ruin rules (`at_ruin`) carry
 ## `lot`, the burned home they gather at. Away residents (the levy) never reach here.
 func _town_act(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> Dictionary:
 	var act := String(res.get("activity", ""))
@@ -238,6 +273,8 @@ func _town_act(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> D
 			if String(person.get("role", "")) in (rule.get("not_roles", []) as Array):
 				continue
 			if rule.has("who") and not String(person.get("key", "")) in (rule["who"] as Array):
+				continue
+			if String(person.get("key", "")) in (rule.get("not_keys", []) as Array):
 				continue
 			if not AiData.in_window(m, AiData.parse_hm(String(rule["from"])), AiData.parse_hm(String(rule["to"]))):
 				continue

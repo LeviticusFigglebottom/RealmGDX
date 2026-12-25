@@ -241,6 +241,10 @@ func open_cell(lv: Node) -> Dictionary:
 			{"id": "wait_out", "text": "Sit out the rest (%s)" % _hours(left), "enabled": left > 0, "hint": "Sleep on the straw until the guard unlocks the gate."},
 		]}
 	PrisonBars.on_cell_card(lv, slot, spec)           # cloud SK magic: a prisoner who knows rot
+	PlotLife.on_cell_card(lv, slot, spec)             # cloud U plot: a plotter's sentence and its ways out
+	var ew := EarthWays.of(lv)   # lane DG ways: the hole under the straw
+	if ew != null:
+		ew.cell.dress(lv, spec)
 	return _present(lv, "cell", spec)
 
 
@@ -266,7 +270,7 @@ func open_court(lv: Node) -> Dictionary:
 	else:
 		var wit := lw.court_witnesses(slot)
 		var saw := wit.filter(func(w: Dictionary) -> bool: return int(w.hops) == 0).size()
-		var kinds: Array = charges.map(func(c: Dictionary) -> String: return "%s (%d)" % [ValleyLaw._crime_word(String(c.kind), String(c.get("subtype", ""))), int(c.bounty)])
+		var kinds: Array = charges.map(func(c: Dictionary) -> String: return "%s (%d)" % [lw.charge_word(c), int(c.bounty)])
 		facts.append({"k": "Charges", "v": ", ".join(kinds)})
 		facts.append({"k": "Witnesses", "v": "%d saw it, %d heard it said" % [saw, wit.size() - saw]})
 		var quiet := lw.silent_witnesses(slot)
@@ -277,6 +281,7 @@ func open_court(lv: Node) -> Dictionary:
 			{"id": "plead_not_guilty", "text": "Plead not guilty", "enabled": true, "hint": "The witnesses are heard. If they hold, it goes harder."},
 		]
 		choices.append_array(ValleyHuntingLaw.of(lv).court_rows(lv, slot))   # cloud WE: the village was hungry
+	choices.append_array(ValleyNightLife.of(lv).court_choices(lv))      # somebody he saw in the night (cloud X night)
 	MagicLaw.on_court_card(lv, slot, facts, choices)   # cloud SK magic: the casting licence
 	return _present(lv, "court", {"title": "The Assize", "subtitle": "%s's court" % String(lv.get(&"session").call(&"settlement_name")), "body": body, "facts": facts,
 		"choices": choices, "realm_material": "manuscript"})
@@ -332,6 +337,9 @@ func open_fence(lv: Node) -> Dictionary:
 			"hint": "In it nobody farther than an arm's length knows your face. Two crimes wear it out."})
 	else:
 		choices.append_array(_disguise_rows(lw, slot))
+	var pk := ValleyThiefLife.pick_offer(lv, slot)      # cloud X stealth: picks for the locks of others
+	if not pk.is_empty():
+		choices.append(pk)
 	if job.is_empty():
 		choices.append({"id": "take_job", "text": "Ask for work", "enabled": true, "hint": "The Nightmarket Cutpurses pay for quiet errands."})
 	elif String(job.get("stage", "")) == "delivered":
@@ -367,6 +375,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 			if bool(lw.give_up(slot).get("ok", false)):
 				_place_in_cell(lv)
 		"cell":
+			if id.begins_with(PlotLife.CELL_PREFIX):
+				PlotLife.of(lv).cell_answer(lv, slot, id)
+				return
 			if id == PrisonBars.CHOICE:
 				var pb := PrisonBars.lay(lv, slot)
 				_say(lv, String(pb.line))
@@ -374,6 +385,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 					_leave_by_bars(lv)
 				elif lw.serving(slot) and lw.minutes_left(slot) > 0:
 					open_cell(lv)
+				return
+			var ew := EarthWays.of(lv)   # lane DG ways: the hole under the straw
+			if ew != null and ew.cell.choose(lv, id):
 				return
 			var lm := lw.minutes_left(slot)
 			pass_hours(lv, 60 if id == "wait_hour" else int(ceil(float(lm) / 60.0)) * 60, func() -> void:
@@ -388,6 +402,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 				var pl := String(lw.pay_posted(slot).get("line", ""))
 				_say(lv, pl)
 				open_verdict(lv, "The clerk's roll", pl, false)
+				return
+			if id == "report_night":
+				open_verdict(lv, "The clerk's roll", ValleyNightLife.of(lv).report_at_court(lv), false)
 				return
 			if id == "plead_hunger":
 				var hl := ValleyHuntingLaw.of(lv).plead_hunger(lv, slot)      # cloud WE
@@ -432,6 +449,8 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 					r2 = lw.put_on_disguise(slot)
 				"take_off":
 					r2 = lw.take_off_disguise(slot)
+				"buy_picks":
+					r2 = ValleyThiefLife.buy_picks(lv, slot)
 				"take_job":
 					r2 = lw.take_job(slot)
 				"collect_job":
@@ -536,7 +555,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var a: Variant = lv.get(&"player_actor")
 		var pl := places(lv)
 		if a is Node3D and not pl.is_empty() and _flat((a as Node3D).global_position, pl.cell) > CELL_R:
-			_place_in_cell(lv)     # the gate is locked (the way out before the time: rot on the bars, PrisonBars)
+			_place_in_cell(lv)     # the gate is locked (the ways out before the time: rot on the bars, PrisonBars; under them, EarthWaysCell)
 		if lw.minutes_left(slot) <= 0:
 			_check_release(lv)
 	_draw(lv, dt)

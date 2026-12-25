@@ -80,6 +80,9 @@ class Page:
 	var t0 := 0
 	var blocks: Array[Block] = []
 	var busy := 0                    # blocks that are not IDLE, and quads at work
+	var did := 0                     # parts of its field finished so far, over all tries (its own task writes it, ground_work reads)
+	var before := 0                  # how many pages had been finished when its own turn came
+	var failed := 0                  # builds that came to nothing, one after another
 	var quads: Array[Quad] = []      # 2 x 2: the page's far trees
 
 
@@ -103,6 +106,8 @@ class Block:
 	var sites: Array = []            # the design's sites whose `pos` lies in this block: it builds and frees them
 	var runs: Array[SiteRun] = []    # ... and their state in the pager
 	var gen := 0                     # raised each time the block is asked for: a site task of an older one is dropped
+	var did := 0                     # its finished jobs and steps, over all times it came and went (ground_work)
+	var failed := 0
 	var t0 := 0
 
 
@@ -125,6 +130,8 @@ class SiteRun:
 	var ways: Array = []                 # the ways that cross the site: [points, half width]
 	var boxed := {}                      # the buildings that bar the way now, by index
 	var shut_t := 0                      # since when a body stands where it would come
+	var did := 0                         # as a block's
+	var failed := 0
 	var far := {}                        # its silhouette (RegionSites.far_end), until its page has it
 	var far_state := 0                   # FAR_NONE, FAR_LOOKING, FAR_FOUND
 	var missing: Array[String] = []      # its prefabs that are not on disk
@@ -224,6 +231,14 @@ const NOSE_M := 1.8                   # ... and never round one who stands there
 const SHUT_MS := 3000                 # so long a site waits for a body where only its middle is known
 const GROUND_SOON_M := 160.0          # ground missing so near his way: it goes before the houses' craft
 var _short := false                   # it is missing now
+## A held arrival's block goes to the pool ahead of the low-priority jobs. Those have three threads of ten, one on four cores, and the
+## silhouettes, the stores and the far trees asked for before he came stood in front of the ground he waits for.
+var held_ahead := true                # (tests: false, as it was)
+const TRIES := 2                      # builds of one page, block or site that come to nothing before it is given up
+var _pages_done := 0
+var _key_did := {}                    # prefab key -> how often it was grown or made ready, over all times (ground_work)
+var count_work := true                # tests, the planted fault of ground_work: false, no work is ever seen
+var fail_rect := Rect2()              # tests: the jobs of the blocks in it break off
 var _all_held := false                # an arrival is held and nobody else plays meanwhile: nobody sees the frames
 var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block
 var _commit: Array[Block] = []
@@ -553,6 +568,61 @@ func collision_live(x: float, z: float) -> bool:
 			if mid == null or mid.state != LIVE:
 				return false
 	return true
+
+
+## The work on the very ground a held arrival waits for at `p`: {done: what of it has been finished so far (parts of its pages, its
+## blocks' jobs and steps, the houses and steps of a site it lies in), failed: some of it was given up, land: its pages are there}.
+## `done` never falls, and grows only by work that is finished, so whoever waits can tell slow from stuck. What was begun before it (a page is built at
+## a time) counts until its own turn comes, and it is always the next.
+func ground_work(p: Vector3) -> Dictionary:
+	var here: Array[Vector3] = [p]
+	var out := {"done": 0, "failed": false, "land": true}
+	var done := 0
+	for pid: Vector2i in pages:
+		if RegionGrid.rect_distance(RegionGrid.page_rect(pid), p.x, p.z) > HELD_REACH_M:
+			continue
+		var pg: Page = pages[pid]
+		done += pg.did + (pg.before if pg.ready or pg.task >= 0 else _pages_done)
+		out["land"] = bool(out["land"]) and pg.ready
+		out["failed"] = bool(out["failed"]) or pg.failed >= TRIES
+		for b in pg.blocks:
+			if _distance(b.rect, here) <= HELD_REACH_M:
+				done += b.did
+				out["failed"] = bool(out["failed"]) or b.failed >= TRIES
+	for run in site_runs:
+		if _distance(run.rect, here) <= HELD_REACH_M:
+			done += run.did
+			out["failed"] = bool(out["failed"]) or run.failed >= TRIES
+			for key: String in run.keys:
+				done += int(_key_did.get(key, 0))
+	out["done"] = done if count_work else 0
+	return out
+
+
+## The place nearest to `p` that can still be built: off the blocks round `p` itself, nothing given up there, in no site still to come,
+## dry and level where its page is there to tell, and where `can` (x, z) says yes. Vector2.INF when there is none within the last ring.
+func nearest_sound(p: Vector3, can: Callable) -> Vector2:
+	var here: Array[Vector3] = [p]
+	for r: float in [12.0, 24.0, 48.0, 80.0, 120.0, 160.0]:
+		for k in 16:
+			var q := Vector2(p.x, p.z) + Vector2.from_angle(TAU * k / 16.0) * r
+			if not is_open(q.x, q.y) or not bool(can.call(q.x, q.y)) or (page_field(q.x, q.y) != null and not is_walkable(q.x, q.y)):
+				continue
+			var at := Vector3(q.x, p.y, q.y)
+			if bool(ground_work(at)["failed"]):
+				continue
+			var there: Array[Vector3] = [at]
+			var sound := true
+			for pid: Vector2i in pages:
+				if RegionGrid.rect_distance(RegionGrid.page_rect(pid), q.x, q.y) > HELD_REACH_M:
+					continue
+				for b in (pages[pid] as Page).blocks:
+					sound = sound and not (_distance(b.rect, there) <= HELD_REACH_M and _distance(b.rect, here) <= HELD_REACH_M)
+			for run in site_runs:
+				sound = sound and (run.state == LIVE or _distance(run.rect, there) > HELD_REACH_M)
+			if sound:
+				return q
+	return Vector2.INF
 
 
 ## The nearest point to (x, z) inside an open page, `inset` metres in from its edge; Vector2.INF with no page open.
@@ -919,14 +989,17 @@ func _want_pages(focus: Array[Vector3]) -> void:
 				# once stood ready without one: null fields and empty arrays in the workers, then a crash.)
 				pg.ready = pg.field != null
 				if not pg.ready:
+					pg.failed += 1
 					continue
+				pg.failed = 0
+				_pages_done += 1
 				_log("page %s field ready in %d ms %s" % [p, Time.get_ticks_msec() - pg.t0, JSON.stringify(pg.field.timings)])
 				_note_step("_page_done", Time.get_ticks_usec() - tp)
 			else:
 				building += 1
 			continue
 		_near_to(d, FIELD_M if pg.field == null else FIELD_DROP_M)
-		if pg.field == null and d < FIELD_M:
+		if pg.field == null and d < FIELD_M and pg.failed < TRIES:
 			var soon := _soon(RegionGrid.page_rect(p))          # where he is going first: one after another they take their time
 			if soon < next_d:
 				next = pg
@@ -948,6 +1021,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 	if next != null and building == 0:
 		next.t0 = Time.get_ticks_msec()
 		next.ready = false
+		next.before = _pages_done
 		next.task = _start(WorkerThreadPool.add_task(_page_task.bind(next), true, "region page"))
 		_changed("page begun")
 
@@ -976,11 +1050,13 @@ func _page_task(pg: Page) -> void:
 				nf.setup_page(design, q, seed_val, use_native)
 				nf.serial = true                      # a strip's few rows: not worth a group
 				f.border[side] = nf.border_strip(-side)
+			pg.did += 1
 	close_corners(f.border)
 	f.serial = is_instance_valid(f.native)
 	f.build_page()
 	f.trim()
 	pg.field = f                      # only now: nobody sees it half built
+	pg.did += 1
 
 
 ## On the outermost pages a corner can have no page beyond it while a side has: the corner then repeats the side
@@ -1045,6 +1121,21 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 			if _done(b.task):
 				WorkerThreadPool.wait_for_task_completion(b.task)
 				b.task = -1
+				if not b.out.has("ms"):              # its job broke off: once more, then it is given up
+					b.failed += 1
+					b.state = IDLE
+					b.page.busy -= 1
+					b.steps.clear()
+					for body in b.bodies:
+						if is_instance_valid(body) and body.get_parent() == null:
+							body.free()
+					b.bodies = []
+					b.out = {}
+					_changed("block failed")
+					_log("block %s %s came to nothing, try %d" % [b.page.id, b.at, b.failed])
+					continue
+				b.failed = 0
+				b.did += 1
 				b.state = COMMITTING
 				_changed("block built")
 				_note("block_job_ms", b.out["ms"])
@@ -1060,8 +1151,8 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 			_near_to(d, unload_m)
 		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= HELD_REACH_M:
 			d = -1.0                         # someone is held over this block: before every other
-		owed = owed or (b.state == IDLE and d < load_m)
-		if b.state == IDLE and b.page.ready and d < load_m:
+		owed = owed or (b.state == IDLE and d < load_m and b.failed < TRIES)      # one that failed for good keeps nobody waiting
+		if b.state == IDLE and b.page.ready and d < load_m and b.failed < TRIES:
 			var soon := d if d < 0.0 else _soon(b.rect)
 			if soon < best_d:
 				best = b
@@ -1082,7 +1173,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 		best.gen += 1
 		best.t0 = Time.get_ticks_msec()
 		best.out = {}
-		best.task = _start(WorkerThreadPool.add_task(_block_task.bind(best), lead_s > 0.0 and best_d < GROUND_SOON_M, "region block"))
+		best.task = _start(WorkerThreadPool.add_task(_block_task.bind(best), (held_ahead and best_d < 0.0) or (lead_s > 0.0 and best_d < GROUND_SOON_M), "region block"))
 		_changed("block begun")
 
 
@@ -1133,6 +1224,9 @@ func _run_steps(t0: int) -> void:
 			var ms := Time.get_ticks_usec()
 			var mstep: Callable = _misc_steps.pop_front()
 			mstep.call()
+			var of: Variant = mstep.get_bound_arguments()[0] if mstep.get_bound_arguments_count() > 0 else null
+			if of is SiteRun:
+				(of as SiteRun).did += 1
 			_note_step(str(mstep.get_method()), Time.get_ticks_usec() - ms)
 			ran += 1
 			_turn += 1
@@ -1171,6 +1265,7 @@ func _run_steps(t0: int) -> void:
 		var s0 := Time.get_ticks_usec()
 		var step: Callable = b.steps.pop_front()
 		step.call()
+		b.did += 1
 		_note_step(str(step.get_method()), Time.get_ticks_usec() - s0)
 		ran += 1
 
@@ -1272,6 +1367,8 @@ func _keep_clear(sites_own: Array, r: Rect2) -> Array:
 
 
 func _block_task(b: Block) -> void:
+	if fail_rect.has_area() and fail_rect.intersects(b.rect):
+		return
 	var t0 := Time.get_ticks_usec()
 	var pg := b.page
 	var f := pg.field
@@ -1363,6 +1460,14 @@ func _start_sites(focus: Array[Vector3], first: Array[Vector3]) -> void:
 			if _done(run2.task):
 				WorkerThreadPool.wait_for_task_completion(run2.task)
 				run2.task = -1
+				if not run2.out.has("body"):
+					run2.failed += 1
+					run2.state = IDLE
+					_changed("site failed")
+					_log("site %s came to nothing, try %d" % [run2.st["id"], run2.failed])
+					continue
+				run2.failed = 0
+				run2.did += 1
 				run2.state = COMMITTING
 				(run2.out["body"] as StaticBody3D).collision_layer = 0      # not a wall before it is seen (_step_site_commit)
 				_changed("site built")
@@ -1379,7 +1484,7 @@ func _start_sites(focus: Array[Vector3], first: Array[Vector3]) -> void:
 			else:
 				working += 1
 			continue
-		if run2.state != IDLE or run2.block.state != LIVE or not run2.block.ground_live:
+		if run2.state != IDLE or run2.block.state != LIVE or not run2.block.ground_live or run2.failed >= TRIES:
 			continue
 		var ready := true
 		for key3: String in run2.keys:
@@ -1411,6 +1516,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		_grow.remove_at(k)
 		var key: String = gj[1]
 		_key_state[key] = 2
+		_key_did[key] = int(_key_did.get(key, 0)) + 1
 		_log("site prefab %s grown in %d ms" % [key, Time.get_ticks_msec() - int(_key_t0.get(key, Time.get_ticks_msec()))])
 		if visuals:
 			for si: int in sites_kit.surface_count(key):
@@ -1521,6 +1627,7 @@ func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
 
 func _step_key_ready(key: String) -> void:
 	_key_state[key] = 3
+	_key_did[key] = int(_key_did.get(key, 0)) + 1
 	_changed("house ready")
 	sites_kit.mark_key_ready(key, not visuals)
 	if visuals and not sites_kit.from_disk(key):
@@ -1629,13 +1736,13 @@ func _step_site_commit(run: SiteRun) -> void:
 
 
 func _drop_site_out(run: SiteRun) -> void:
-	for kid: Node in run.out.get("kids", []):
-		if is_instance_valid(kid) and kid.get_parent() == null:
-			kid.free()
+	for kid: Variant in run.out.get("kids", []):                 # untyped: what a load has freed already may not be assigned to a Node
+		if is_instance_valid(kid) and (kid as Node).get_parent() == null:
+			(kid as Node).free()
 	for nk: String in ["node", "body"]:
-		var n: Node = run.out.get(nk)
-		if n != null and is_instance_valid(n) and n.get_parent() == null:
-			n.free()
+		var n: Variant = run.out.get(nk)
+		if is_instance_valid(n) and (n as Node).get_parent() == null:
+			(n as Node).free()
 	run.out = {}
 
 
@@ -2978,20 +3085,16 @@ static func _far_quad(v: PackedVector3Array, nr: PackedVector3Array, x0: float, 
 ## A page's sides let down by `down`: between pages of unlike cells the coarser one's straight edge runs over and under the finer
 ## one's, and through such a gap one saw the sky's green floor. Each side's quads are its own cells' edges, drawn from both sides.
 static func _far_skirt(r: Rect2, down: float, v: PackedVector3Array, nr: PackedVector3Array, cl: PackedColorArray, uv: PackedVector2Array, uv2: PackedVector2Array, ix: PackedInt32Array) -> void:
-	var x0: float = r.position.x
-	var x1: float = r.end.x
-	var z0: float = r.position.y
-	var z1: float = r.end.y
 	var n := ix.size()
 	for t in range(0, n, 3):
 		for e in 3:
 			var a := ix[t + e]
 			var b := ix[t + (e + 1) % 3]
-			var ax: float = v[a].x
-			var az: float = v[a].z
-			var bx: float = v[b].x
-			var bz: float = v[b].z
-			var on := (ax == x0 and bx == x0) or (ax == x1 and bx == x1) or (az == z0 and bz == z0) or (az == z1 and bz == z1)
+			var on := false
+			var va: Vector3 = v[a]
+			var vb: Vector3 = v[b]
+			on = va.x == r.position.x and vb.x == r.position.x or va.x == r.end.x and vb.x == r.end.x \
+				or va.z == r.position.y and vb.z == r.position.y or va.z == r.end.y and vb.z == r.end.y
 			if not on:
 				continue
 			var o := v.size()

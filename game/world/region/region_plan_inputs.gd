@@ -202,6 +202,8 @@ static func reduce_settlements(settlements: Array) -> Array:
 		if not (s is Dictionary):
 			continue
 		var d: Dictionary = s
+		if bool(d.get("founded_by_player", false)):
+			continue                             # lane DG: a place he built himself is already in the country; the plan stays the journey's
 		out.append({
 			"id": int(d.get("id", 0)),
 			"name": String(d.get("name", "")),
@@ -229,7 +231,7 @@ static func demo_settlements() -> Array:
 
 ## Builds the planner's inputs. `settlements` is Chronicle.get_settlements() (or any array of such records);
 ## `overrides` holds schema keys ("world.size": "tiny"). Returns {"error": "..."} when a data file is missing.
-## `country_rev` (RegionLay.COUNTRY_REV): 0 the near country, by region_rules.json alone; 1 the wide one, wide_country.json laid over it.
+## `country_rev` (RegionSwitch.WIDE): 0 the near country, by region_rules.json alone; 1 the wide one, wide_country.json laid over it.
 ## The basin is the land it wears in this climate (HomeLand): `home_land` when a journey says which, else as a new journey draws it.
 static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}, home_land := "?", country_rev := 0) -> Dictionary:
 	var knobs := resolve_knobs(overrides)

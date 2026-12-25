@@ -573,7 +573,7 @@ func _render_history() -> void:
 					rendered.append(formatted)
 				else:
 					rendered.append(txt)
-	_text.text = "\n".join(rendered)
+	_text.text = VoiceWords.say("\n".join(rendered))
 
 
 func show_response(resp: Dictionary) -> void:
@@ -598,7 +598,9 @@ func show_response(resp: Dictionary) -> void:
 			if told != "":
 				_history.append({"kind": "emote", "text": told})
 		else:
-			_history.append({"kind": "line", "text": safe})
+			var line := BarkLabel.staged(BarkLabel.known_as(_name.text), safe) if safe.contains("*") else safe
+			if line != "":
+				_history.append({"kind": "line", "text": line})
 	_history = _history.slice(maxi(0, _history.size() - MAX_LINES))
 	if sits_low:
 		# The question just asked and its answer: what was said before it has been read.
@@ -617,7 +619,7 @@ func show_response(resp: Dictionary) -> void:
 		i += 1
 		var b := Button.new()
 		b.name = "Choice%d" % i
-		b.text = ("%d. %s" % [i, String(m.label)]) if i <= CHOICE_ACTIONS.size() else String(m.label)
+		b.text = ("%d. " % i if i <= CHOICE_ACTIONS.size() else "") + VoiceWords.say(String(m.label))
 		b.tooltip_text = String(m.label)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT

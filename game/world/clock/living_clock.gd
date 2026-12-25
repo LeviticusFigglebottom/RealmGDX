@@ -209,11 +209,11 @@ func begin_journey(start_hour: float = DEFAULT_JOURNEY_START_HOUR) -> Dictionary
 
 
 ## The Chronicle is saved on its last whole step; the sky has run on since. Both go into the save (hundredths of a minute),
-## so that a journey saved at 18:41 comes back at 18:41 (QA AUDIT_PLAYTEST_2). {} while an authored hour holds the sky.
+## so that a journey saved at 18:41 comes back at 18:41 (QA AUDIT_PLAYTEST_2), on the same day of the market's week. {} while an authored hour holds the sky.
 func minutes_to_save() -> Dictionary:
 	if rig == null or not is_instance_valid(rig) or rig.is_clock_held():
 		return {}
-	return {"sky_c": roundi(rig.get_hour() * 6000.0), "ahead_c": roundi((_pending_minutes + maxf(0.0, rig.get_run_minutes() - _last_run_minutes)) * 100.0)}
+	return {"day": rig.get_day(), "sky_c": roundi(rig.get_hour() * 6000.0), "ahead_c": roundi((_pending_minutes + maxf(0.0, rig.get_run_minutes() - _last_run_minutes)) * 100.0)}
 
 
 ## Puts back what `minutes_to_save` gave, after the Chronicle was loaded. A save without it stands at the Chronicle's minute.
@@ -225,6 +225,8 @@ func restore_minutes(d: Dictionary) -> void:
 	_last_run_minutes = rig.get_run_minutes()
 	_pending_minutes = clampf(float(d.get("ahead_c", 0)) / 100.0, -float(step_minutes), float(step_minutes))
 	rig.set_hour(clampf(float(d["sky_c"]) / 6000.0, 0.0, 23.9999), false)
+	if d.get("day") is float or d.get("day") is int:         # the sky's day too: the road, the wild and the market's week count by it
+		rig.set_day(maxi(0, int(d["day"])))
 	rig.acknowledge_tick(_known_tick)
 
 

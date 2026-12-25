@@ -96,6 +96,9 @@ func _ensure_built() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.name = "BodyScroll"
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# The bar's room is always kept: text that wrapped to one line more beside the bar called it in, without it fitted and
+	# sent it away, without end, and the message queue ran full (the writing table: E on it ended the game).
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slot.add_child(_scroll)
@@ -159,6 +162,7 @@ func _ensure_built() -> void:
 	_choice_scroll = ScrollContainer.new()
 	_choice_scroll.name = "ChoiceScroll"
 	_choice_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_choice_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	_choice_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_choice_scroll.follow_focus = true
 	slot.add_child(_choice_scroll)
@@ -395,7 +399,7 @@ func _rebuild_choices(choices: Array) -> void:
 	for c_v: Variant in choices:
 		if c_v is Dictionary:
 			rows.append(c_v as Dictionary)
-			sig += "|" + String((c_v as Dictionary).get("id", ""))
+			sig += "|" + String((c_v as Dictionary).get("id", "")) + ("" if show_hints or not _tells_why(c_v as Dictionary) else "!")
 	# The same choices again (a refresh after an action): update them in place so focus and hover stay put.
 	if sig == _choice_sig and rows.size() == _choice_buttons.size():
 		for i in rows.size():
@@ -423,7 +427,7 @@ func _rebuild_choices(choices: Array) -> void:
 		b.set_meta(&"choice_id", id)
 		b.pressed.connect(_on_choice_pressed.bind(id))
 		var hint: Label = null
-		if show_hints:
+		if show_hints or _tells_why(c):
 			var cell := VBoxContainer.new()
 			cell.name = "ChoiceRow_%d" % _choice_buttons.size()
 			cell.add_theme_constant_override(&"separation", 2)
@@ -445,6 +449,12 @@ func _rebuild_choices(choices: Array) -> void:
 		_fill_choice(b, hint, c)
 	_mark_lead()
 	choice_box.visible = not _choice_buttons.is_empty()
+
+
+## A shut choice says why under itself on every card, one that shows no hints for the others too (S12: the exchequer's
+## deeds were greyed without a word).
+static func _tells_why(c: Dictionary) -> bool:
+	return not bool(c.get("enabled", true)) and String(c.get("hint", "")).strip_edges() != ""
 
 
 ## The strong button face goes to the choice that takes the first focus (open, not marked `harm`), so the card never

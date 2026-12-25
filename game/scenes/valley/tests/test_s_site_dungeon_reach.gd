@@ -139,19 +139,18 @@ func _run() -> void:
 		else:
 			print("     not read: %s (nearest %s)" % [id, u.get("id", "")])
 	_ok(tried > 0 and read == tried and prompts_ok == tried, "SR3 %d of %d clues, notes and marks prompt and are read into the save (%d prompted)" % [read, tried, prompts_ok])
-	# SR4: a puzzle by force
+	# SR4: a riddle, worked at its own things (its tablet is only read)
 	var pz_id := ""
 	for id: String in ids:
-		if String(pts[id].kind) == "puzzle" and (SiteLive.puzzle_of(st0.plan, String(pts[id].ref)).get("alts", {}) as Dictionary).has("force"):
+		if String(pts[id].kind) == "puzzle" and String(SiteLive.puzzle_of(st0.plan, String(pts[id].ref)).get("model", "")) != "push":
 			pz_id = id
 			break
 	if pz_id != "":
 		var p: Dictionary = pts[pz_id]
-		vw.teleport_player(lv.player_actor, sd._stand_world(slot, p.pos as Vector3i))
-		await _frames(3)
+		var stage := sd.puzzle_stage(slot)
 		var presses := 0
-		while presses < 40 and not save.is_puzzle_solved(sid, String(p.ref)):
-			if not lv.site_dungeon_interact():
+		for step: Array in (SitePuzzleHands.way_from(SiteLive.puzzle_of(st0.plan, String(p.ref)), stage.state_of(String(p.ref))) if stage != null else []):
+			if save.is_puzzle_solved(sid, String(p.ref)) or not bool(sd.use_point(slot, "h|%s/%s" % [p.ref, step[0]], lv.local_slot).get("ok", false)):
 				break
 			presses += 1
 			await _frames(1)
@@ -161,7 +160,7 @@ func _run() -> void:
 		match String(op.get("kind", "")):
 			"key": given = save.has_key(lv.local_slot, sid, String(op.lock))
 			"lever": given = save.is_lock_open(sid, String(op.lock))
-		_ok(save.is_puzzle_solved(sid, String(p.ref)) and given, "SR4 puzzle %s (%s) gives to %d presses of the interact key; what it guarded (%s) is given" % [p.ref, pz.get("family", ""), presses, op.get("kind", "")])
+		_ok(save.is_puzzle_solved(sid, String(p.ref)) and given, "SR4 puzzle %s (%s) is solved by %d turns at its own things; what it guarded (%s) is given" % [p.ref, pz.get("family", ""), presses, op.get("kind", "")])
 	else:
 		# no force way here: the puzzle panel's calls (use_s_point with the verbs), the solver's own path
 		for id: String in ids:

@@ -202,12 +202,13 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	OS.set_environment("REALM_REGION", "1")
+	OS.set_environment("REALM_COUNTRY", "wide")
 	var hits0: int = Shelf.hits
 	var t0 := Time.get_ticks_msec()
 	var j := await LJ.begin(self, "wide_journey", String(args.get("preset", "old_empire")), int(args.get("seed", "1")))
 	v = j.get("v")
 	var up := bool(j.get("ok", false)) and v.world.region != null and v.world.region.design.plan.has("wide")
-	_ok(up and v.session.country_rev == RegionLay.COUNTRY_REV, "WJ0 New Journey lays the wide country", "%s, %d ms, read from the shelf %d times" % [String(j.get("error", "")), Time.get_ticks_msec() - t0, Shelf.hits - hits0])
+	_ok(up and v.session.country_rev == RegionSwitch.WIDE, "WJ0 New Journey lays the wide country", "%s, %d ms, read from the shelf %d times" % [String(j.get("error", "")), Time.get_ticks_msec() - t0, Shelf.hits - hits0])
 	if not up:
 		quit(1)
 		return
@@ -299,7 +300,7 @@ func _run() -> void:
 		await process_frame
 	await _frames(30)
 	var dz2: RegionDesign = v.world.region.design
-	_ok(_at().distance_to(spot) < 3.0 and RegionPlan.compute_digest(dz2.plan) == digest and _houses(goal) == houses and v.session.country_rev == RegionLay.COUNTRY_REV,
+	_ok(_at().distance_to(spot) < 3.0 and RegionPlan.compute_digest(dz2.plan) == digest and _houses(goal) == houses and v.session.country_rev == RegionSwitch.WIDE,
 		"WJ5 saved and loaded by keys: the same place, the same country, the same houses", "%.1f m from where he saved, %d ms" % [_at().distance_to(spot), Time.get_ticks_msec() - t1])
 	# ---- and home
 	m = ValleyMounts.of(v)
@@ -320,7 +321,7 @@ func _run() -> void:
 	var before := s3.country_rev
 	var loaded: Dictionary = s3.load_valley(path)
 	var near := RegionDesign.plan_for(s3, s3.active_settlement_id, s3.world_seed, {})
-	_ok(before == RegionLay.COUNTRY_REV and bool(saved.get("ok", false)) and bool(loaded.get("ok", false)) and s3.country_rev == 0 and not near.has("wide") and float(near["bounds"]["size_m"]) == 2000.0,
+	_ok(before == RegionSwitch.WIDE and bool(saved.get("ok", false)) and bool(loaded.get("ok", false)) and s3.country_rev == 0 and not near.has("wide") and float(near["bounds"]["size_m"]) == 2000.0,
 		"WJ7 a journey of the near country keeps it when it is opened", "rev %d, %.0f m, %s%s" % [s3.country_rev, float(near["bounds"]["size_m"]), str(saved.get("error", "")), str(loaded.get("error", ""))])
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)

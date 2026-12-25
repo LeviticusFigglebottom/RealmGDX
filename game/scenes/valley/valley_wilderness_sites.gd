@@ -1213,9 +1213,11 @@ func perform_site_action(site_id: String, action_id: String, slot_id: int = -1, 
 
 	var was_muted := AudioServer.is_bus_mute(0)
 	var slot_rec := register_slot(sid)
-	var result: Dictionary = {}
+	var result := _action_refusal(sid, slot_rec, clean_act)      # the one rule: the button asked it too (_refresh_modal)
 
-	match clean_site:
+	match clean_site if result.is_empty() else "refused":
+		"refused":
+			pass
 		"herbalist_glade":
 			result = _exec_herbalist_action(sid, slot_rec, clean_act, opts)
 		"standing_stone_shrine":
@@ -1438,6 +1440,28 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 
 const HAULERS_GONE := "The haulers have been and gone. They come by once a day."
 const NOTHING_TO_LOAD := "There is nothing chipped to load. Work the seam first."
+
+
+## Why `sid` may not do `act_id` at a wild place now ({ok false, error, text}); {} when it may. The one rule for the deed
+## and for the button that offers it (S12).
+func _action_refusal(sid: int, slot_rec: Dictionary, act_id: String) -> Dictionary:
+	var in_journey: bool = _session != null and _session.chronicle != null
+	var tick := int(_session.chronicle.call(&"get_tick")) if in_journey else 0
+	var today := tick / 1440
+	match act_id:
+		"read_celestial_alignment":
+			# The same sky all day: one reading a day (QA audit 2: four presses, four star shapes learnt for nothing).
+			if int(slot_rec.get("sky_read_day", 0)) == maxi(1440, tick) / AstronomyOmensSim.TICKS_PER_DAY:
+				return {"ok": false, "error": "once_a_day", "text": SKY_READ_TODAY}
+		"load_salvaged_ore":
+			if not in_journey:
+				return {}
+			if int(slot_rec.get("ore_load_day", -1)) == today:
+				return {"ok": false, "error": "once_a_day", "text": HAULERS_GONE}
+			var sl: Dictionary = mining_sim.slots.get(sid, {})
+			if int((sl.get("stamped_ore_stock", {}) as Dictionary).get("hematite_iron", 0)) <= 0 and int((sl.get("raw_ore_stock", {}) as Dictionary).get("hematite_iron", 0)) <= 0:
+				return {"ok": false, "error": "no_ore", "text": NOTHING_TO_LOAD}
+	return {}
 const SKY_READ_TODAY := "You have read tonight's sky. It will be the same until tomorrow."
 const MOON_WORDS := {
 	"new_moon": "There is no moon tonight.", "waxing_crescent": "The moon is a thin sickle, and growing.",
@@ -1456,11 +1480,20 @@ static func sky_words(phase: String, star_shape: String) -> String:
 	return "%s You make out %s among the stars, and will know it again." % [moon, shape]
 
 
+## Why the slot reads no more of the sky today ("" when he may): for the shrine's button.
+func sky_refusal(slot_id: int) -> String:
+	_ensure_simulators()
+	return String(_action_refusal(slot_id, register_slot(slot_id), "read_celestial_alignment").get("text", ""))
+
+
 ## The wayside shrine's reading of the sky for the slot (ValleyPlaces "wayshrine", choice "stars"): the moon and one
 ## star shape learnt, once a day. The words only: the card says them, so no notice is sent as well.
 func read_sky(slot_id: int = -1) -> String:
 	_ensure_simulators()
 	var sid := default_slot if slot_id < 0 else clampi(slot_id, 0, MAX_SLOT_ID)
+	var no := sky_refusal(sid)
+	if no != "":
+		return no
 	var r := _exec_shrine_action(sid, register_slot(sid), "read_celestial_alignment", {})
 	return String(r.get("notice_line", r.get("text", "")))
 
@@ -1476,11 +1509,7 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 
 	match act_id:
 		"read_celestial_alignment":
-			# The same sky all day: one reading a day (QA audit 2: four presses, four star shapes learnt for nothing).
-			var today := cur_tick / AstronomyOmensSim.TICKS_PER_DAY
-			if int(slot_rec.get("sky_read_day", 0)) == today:
-				return {"ok": false, "error": "once_a_day", "text": SKY_READ_TODAY}
-			slot_rec["sky_read_day"] = today
+			slot_rec["sky_read_day"] = cur_tick / AstronomyOmensSim.TICKS_PER_DAY
 			var eph := astronomy_sim.get_current_ephemeris()
 			var pred := astronomy_sim.predict_eclipse(sid, 180)
 			var a_st := astronomy_sim.get_slot_state(sid)
@@ -1822,14 +1851,10 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			# ValleyLand, is where digging is a trade). Without a session the old rule stands: a load is chipped if there is none.
 			var in_journey: bool = _session != null and _session.chronicle != null
 			var today := int(_session.chronicle.call(&"get_tick")) / 1440 if in_journey else 0
-			if in_journey and int(slot_rec.get("ore_load_day", -1)) == today:
-				return {"ok": false, "error": "once_a_day", "text": HAULERS_GONE}
 			var m_sl: Dictionary = mining_sim.slots[sid] as Dictionary
 			var stamped_map: Dictionary = m_sl["stamped_ore_stock"] as Dictionary
 			var raw_map: Dictionary = m_sl["raw_ore_stock"] as Dictionary
 			if int(stamped_map.get("hematite_iron", 0)) <= 0 and int(raw_map.get("hematite_iron", 0)) <= 0:
-				if in_journey:
-					return {"ok": false, "error": "no_ore", "text": NOTHING_TO_LOAD}
 				var chip_r := mining_sim.excavate_shift(sid, cid, 2, null, false)
 				if not bool(chip_r.get("ok", false)):
 					return chip_r
@@ -2208,7 +2233,8 @@ func _refresh_modal() -> void:
 	var choices: Array[Dictionary] = []
 	for ad_v: Variant in (spec.get("actions", []) as Array):
 		var ad: Dictionary = ad_v as Dictionary
-		choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": String(ad.get("hint", "")), "enabled": true})
+		var no := _action_refusal(_active_slot_id, slot_rec, String(ad.get("id", "")))
+		choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": String(no.get("text", ad.get("hint", ""))), "enabled": no.is_empty()})
 
 	var notice: Dictionary = {}
 	var last_badge := String((slot_rec["last_badge_by_site"] as Dictionary).get(_active_site_id, ""))

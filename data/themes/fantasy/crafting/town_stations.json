@@ -1,0 +1,81 @@
+{
+  "format": "realm-town-stations/1",
+  "doc": "W crafts two (docs/cloud/w/reach/craft.md section 7): the walked town's loom and potter's wheel, read by StationCraft (game/crafting/station_craft.gd, which keeps the rules) and ValleyCraftStations (the card). A station: `craft` the reserved craft that mints the thing (EnchantingReservedCrafts: fibre, clay, dye and glaze ids are its catalogues'), `keeper` the townsperson whose trade it is ('' for none), `buyer` the one who buys, `trade_good` the market good whose price it follows, `supply` the lot the buyer sells, `minutes` the hours a recipe takes (a process adds its own). A thing's worth is its stuff, at what it cost here x (pay.rough .. pay.best), and its hours at pay.hour_cp each, both by how near its quality comes from q_lo to q_hi; a buyer's glut lowers only what he pays for the hours. So careful hands earn their hours whatever the stuff costs, and rough hands lose some of it. `loop` is the by-hand way: a measure to hold between lo and hi while the work slips it.",
+  "pay": {"rough": 0.7, "best": 1.0, "hour_cp": 14, "q_lo": 0.58, "q_hi": 0.75},
+  "order": ["loom", "wheel"],
+  "stations": {
+    "loom": {
+      "title": "The Weaver's Loom", "craft": "weaving", "kinds": ["weaving", "dyeing"], "keeper": "vela_loom",
+      "buyer": "the weaver", "trade_good": "cloth", "purse_cp": 140,
+      "supply": {"label": "a hank of yarn and a bunch of dye plants", "goods": {"cloth": 1}, "flora": {"herbs": 1}, "per_day": 6},
+      "recipes": [
+        {"id": "cloak", "label": "a cloak", "name": "{process} {material} cloak", "minutes": 180, "goods": {"cloth": 1}, "spec": {"product": "travel_cloak", "pattern": "twill"}, "base": "clo.cloak", "kg": 1.5, "cut": "woven_cloak_{process}"},
+        {"id": "tunic", "label": "a tunic", "name": "{process} {material} tunic", "minutes": 120, "goods": {"cloth": 1}, "spec": {"product": "cloth_bolt", "pattern": "twill"}, "base": "clo.tunic", "kg": 0.6, "cut": "woven_tunic_{process}"},
+        {"id": "hanging", "label": "a wall hanging", "name": "{process} {material} wall hanging", "minutes": 180, "goods": {"cloth": 2}, "spec": {"product": "tapestry", "pattern": "twill"}}
+      ],
+      "materials": [
+        {"id": "flax", "label": "flax yarn", "name": "flax", "spec": {"fiber": "flax_linen"}},
+        {"id": "wool", "label": "heavy wool", "name": "wool", "spec": {"fiber": "sheep_wool"}, "goods": {"cloth": 1}}
+      ],
+      "processes": [
+        {"id": "plain", "label": "leave it undyed", "name": "undyed"},
+        {"id": "yellow", "label": "dye it yellow", "name": "yellow", "dye": "mustard", "flora": {"herbs": 1}, "minutes": 30},
+        {"id": "blue", "label": "dye it blue", "name": "blue", "dye": "woad", "flora": {"herbs": 2}, "minutes": 30},
+        {"id": "red", "label": "dye it red", "name": "red", "dye": "madder", "flora": {"herbs": 2}, "minutes": 30}
+      ],
+      "loop": {"start": 20, "lo": 50, "hi": 70, "up": 18, "down": 10, "slip": 8, "need": 5},
+      "words": {
+        "verb": "Weave", "subtitle": "Weaving and dyeing",
+        "body": "{keeper} keeps this loom out of doors, where the light is good, and pays for straight cloth. There is yarn in the basket and a tub for the dye.",
+        "nobody": "The weaver", "keeper_fact": "The weaver", "away": "Away with the levy. A neighbour minds the loom and buys from half a purse.",
+        "carry": {"cloth": "yarn and cloth", "herbs": "dye plants"},
+        "process_hint": "Dye plants are herbs: gather them, or buy them with the yarn",
+        "up": "Tighten the threads", "up_hint": "Every pass slackens them",
+        "down": "Ease the threads", "down_hint": "Too tight and they snap",
+        "act": "Throw the shuttle", "act_hint": "A straight pass needs the threads neither slack nor tight",
+        "finish": "Cut the cloth off the loom", "finish_hint": "What you wove is what you get",
+        "gauge": "The threads", "low": "slack", "in": "taut and even", "high": "too tight", "count": "{good} straight passes of {need}, {bad} crooked",
+        "started": "The threads are on the loom, and slack.", "acted_well": "The shuttle runs straight.", "acted_badly": "The shuttle catches; that pass is crooked.",
+        "empty": "You have not woven anything yet.",
+        "wear": "Put on the {item}", "wear_hint": "It is yours: wear it", "worn": "You put on the {item}.",
+        "deep_hint": "The threads and the shuttle, pass by pass"
+      }
+    },
+    "wheel": {
+      "title": "The Potter's Wheel", "craft": "pottery", "kinds": ["pottery"], "keeper": "",
+      "buyer": "the potter", "trade_good": "stone", "purse_cp": 140,
+      "supply": {"label": "three lumps of clay and a sack of charcoal", "goods": {"timber": 1}, "flora": {"clay": 3}, "per_day": 5},
+      "recipes": [
+        {"id": "pitcher", "label": "a pitcher", "name": "{material} pitcher, {process}", "minutes": 120, "goods": {"timber": 1}, "flora": {"clay": 2}, "spec": {"product": "pitcher"}},
+        {"id": "jar", "label": "a storage jar", "name": "{material} storage jar, {process}", "minutes": 150, "goods": {"timber": 1}, "flora": {"clay": 3}, "spec": {"product": "storage_jar"}},
+        {"id": "bowl", "label": "a table bowl", "name": "{material} bowl, {process}", "minutes": 90, "goods": {"timber": 1}, "flora": {"clay": 1}, "spec": {"product": "glazed_bowl"}}
+      ],
+      "materials": [
+        {"id": "red", "label": "red clay", "name": "red clay", "spec": {"clay": "red_clay"}},
+        {"id": "stony", "label": "clay with ground stone in it", "name": "stone clay", "spec": {"clay": "fireclay"}, "goods": {"stone": 1}}
+      ],
+      "processes": [
+        {"id": "plain", "label": "fire it bare", "name": "unglazed", "spec": {"glaze": "unglazed", "kiln": "updraft_kiln"}},
+        {"id": "slip", "label": "dip it in yellow slip", "name": "yellow", "spec": {"glaze": "ochre_slip", "kiln": "updraft_kiln"}, "flora": {"clay": 1}, "minutes": 30},
+        {"id": "white", "label": "glaze it white", "name": "white-glazed", "spec": {"glaze": "tin_white", "kiln": "updraft_kiln"}, "goods": {"timber": 1}, "minutes": 30}
+      ],
+      "loop": {"start": 0, "lo": 60, "hi": 80, "up": 25, "down": 10, "slip": 12, "need": 5},
+      "words": {
+        "verb": "Throw", "subtitle": "Pottery",
+        "body": "The wheel turns on a stone as heavy as a man, and the kiln beside it is never quite cold. The potter buys what does not crack.",
+        "nobody": "The potter", "keeper_fact": "The potter", "away": "",
+        "carry": {"clay": "clay", "timber": "timber", "stone": "stone"},
+        "process_hint": "What goes on it before it is fired",
+        "up": "Kick the wheel", "up_hint": "The clay drags it slower at every pull",
+        "down": "Let it slow", "down_hint": "Too fast and the wall flies out",
+        "act": "Draw up the wall", "act_hint": "An even wall needs the wheel steady, neither slow nor wild",
+        "finish": "Take it to the kiln", "finish_hint": "What you drew is what you get",
+        "gauge": "The wheel", "low": "slow", "in": "steady", "high": "too fast", "count": "{good} even pulls of {need}, {bad} uneven",
+        "started": "The clay is on the wheel, and the wheel stands still.", "acted_well": "The wall comes up even.", "acted_badly": "The wall wobbles; that pull is uneven.",
+        "empty": "The clay is still a lump.",
+        "wear": "", "wear_hint": "", "worn": "",
+        "deep_hint": "The wheel and the wall, pull by pull"
+      }
+    }
+  }
+}

@@ -45,6 +45,7 @@
     "lantern": {"name": "Horn lantern", "kind": "tool", "weight_kg": 0.9, "price_cp": 25, "use": "light", "keeps": true},
     "flint": {"name": "Flint and tinder", "kind": "tool", "weight_kg": 0.1, "price_cp": 3},
     "rope": {"name": "Coil of hemp rope", "kind": "tool", "weight_kg": 2.0, "price_cp": 8},
+    "pottery.pitcher": {"name": "Pitcher", "kind": "tool", "weight_kg": 1.1, "price_cp": 12, "use": "drink", "food": 4, "keeps": true},
     "waterskin": {"name": "Waterskin", "kind": "tool", "weight_kg": 0.4, "price_cp": 6, "use": "drink", "food": 4, "keeps": true},
     "whetstone": {"name": "Whetstone", "kind": "tool", "weight_kg": 0.3, "price_cp": 4, "use": "whet", "keeps": true},
     "work_tools": {"name": "Roll of work tools", "kind": "tool", "weight_kg": 2.2, "price_cp": 30},
@@ -71,7 +72,8 @@
     "spade": {"name": "Gravedigger's spade", "kind": "tool", "weight_kg": 2.0, "price_cp": 14},
     "fishing_rod": {"name": "Hazel rod and a tin of worms", "kind": "tool", "weight_kg": 0.9, "price_cp": 12},
     "quarry_pick": {"name": "Quarry pick", "kind": "tool", "weight_kg": 3.2, "price_cp": 30},
-    "hunting_bow": {"name": "Hunting bow and arrows", "kind": "tool", "weight_kg": 1.6, "price_cp": 45}
+    "hunting_bow": {"name": "Hunting bow and arrows", "kind": "tool", "weight_kg": 1.6, "price_cp": 45},
+    "joiners_tools": {"name": "Mallet and saw", "kind": "tool", "weight_kg": 2.4, "price_cp": 26}
   },
   "gear_look": {
     "arm.gambeson": {"tunic": "gear_undyed", "pieces": {"arms": "quilt"}},
@@ -105,7 +107,15 @@
   "cuts": {
     "arming_coat": {"name": "Padded gambeson", "look": {"tunic": "gear_madder", "metal": "gear_iron", "pieces": {"arms": "quilt", "badge": true}}},
     "mail_standard": {"name": "Mail collar and sleeves", "look": {"pieces": {"mail_sleeve": true, "mail_collar": true, "spaulder_r": 1, "spaulder_l": 1}}},
-    "spellblade_jack": {"name": "Boiled-leather jack", "look": {"tunic": "gear_leather", "metal": "gear_latten", "pieces": {"arms": "quilt", "sash": true}}}
+    "spellblade_jack": {"name": "Boiled-leather jack", "look": {"tunic": "gear_leather", "metal": "gear_latten", "pieces": {"arms": "quilt", "sash": true}}},
+    "woven_cloak_undyed": {"name": "Undyed cloak", "look": {"over": "cloak", "over_group": "gear_undyed"}},
+    "woven_tunic_undyed": {"name": "Undyed tunic", "look": {"tunic": "gear_undyed"}},
+    "woven_cloak_yellow": {"name": "Yellow cloak", "look": {"over": "cloak", "over_group": "gear_ochre"}},
+    "woven_tunic_yellow": {"name": "Yellow tunic", "look": {"tunic": "gear_ochre"}},
+    "woven_cloak_blue": {"name": "Blue cloak", "look": {"over": "cloak", "over_group": "gear_woad"}},
+    "woven_tunic_blue": {"name": "Blue tunic", "look": {"tunic": "gear_woad"}},
+    "woven_cloak_red": {"name": "Red cloak", "look": {"over": "cloak", "over_group": "gear_madder"}},
+    "woven_tunic_red": {"name": "Red tunic", "look": {"tunic": "gear_madder"}}
   },
   "body": {"tunic": "linen", "trous": "gear_undyed", "boot": "", "belt": "gear_leather", "metal": "gear_iron", "pieces": {"boots": 0}}
 }

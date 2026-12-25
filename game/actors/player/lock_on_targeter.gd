@@ -121,6 +121,13 @@ static func _has_los(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector
 	return space.intersect_ray(q).is_empty()
 
 
+## Whether a foe is in sight: its point (the chest) or its head. Round eleven: a low foe (a spider's point is half a metre up)
+## behind ankle-high clutter (bones, silk on the floor) is in sight if its top is.
+static func _in_sight(space: PhysicsDirectSpaceState3D, from: Vector3, row: Dictionary, exclude: Array[RID]) -> bool:
+	var pt: Vector3 = row["point"]
+	return _has_los(space, from, pt, exclude) or _has_los(space, from, pt + Vector3(0.0, maxf(0.3, float(row.get("height", 1.0)) * 0.4), 0.0), exclude)
+
+
 ## As _has_los, for a shot: it goes through a shrub.
 static func _shot_reaches(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID]) -> bool:
 	return space == null or RangedArrowProjectile.shot_ray(space, PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK, exclude)).is_empty()
@@ -152,8 +159,7 @@ func pick(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, cam_fwd: Vec
 		var ang := absf(side_angle_deg(hero, cam_fwd, pt))
 		if ang > half_angle_deg:
 			continue
-		if not _has_los(space, cam_pos, pt, exclude) \
-				and not _has_los(space, cam_pos, pt + Vector3(0.0, maxf(0.3, float(r.get("height", 1.0)) * 0.4), 0.0), exclude):
+		if not _in_sight(space, cam_pos, r, exclude):
 			continue
 		var score := ang + 2.0 * dist
 		if score < best_score - 0.0001 or (absf(score - best_score) <= 0.0001 and String(r["id"]) < String(best.get("id", "~"))):
@@ -211,7 +217,7 @@ func switch_target(tree: SceneTree, dir_sign: float, hero: Vector3, cam_pos: Vec
 		var ang := side_angle_deg(hero, to_cur, pt)
 		if ang * dir_sign <= 0.5 or absf(ang) > SWITCH_MAX_ANGLE_DEG:
 			continue                                  # the wrong side, or behind the hero
-		if not _has_los(space, cam_pos, pt, exclude):
+		if not _in_sight(space, cam_pos, r, exclude):
 			continue
 		if absf(ang) < best_ang - 0.0001 or (absf(absf(ang) - best_ang) <= 0.0001 and String(r["id"]) < String(best.get("id", "~"))):
 			best = r
@@ -272,7 +278,7 @@ func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 		_current = row
 		return
 	if row.is_empty() or not bool(row.get("valid", true)):
-		# Dead, downed or gone: take the nearest valid one within 8 m, else release.
+		# Dead, downed or gone: take the nearest valid one within 8 m that he sees, else release. (It took one behind a wall.)
 		var near: Dictionary = {}
 		var near_d := INF
 		for r: Dictionary in rows:
@@ -280,7 +286,8 @@ func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 				continue
 			var pt: Vector3 = r["point"]
 			var d := Vector2(pt.x - hero.x, pt.z - hero.z).length()
-			if d <= RETARGET_RANGE_M and (d < near_d - 0.0001 or (absf(d - near_d) <= 0.0001 and String(r["id"]) < String(near.get("id", "~")))):
+			if d <= RETARGET_RANGE_M and (d < near_d - 0.0001 or (absf(d - near_d) <= 0.0001 and String(r["id"]) < String(near.get("id", "~")))) \
+					and _in_sight(space, cam_pos, r, exclude):
 				near = r
 				near_d = d
 		if near.is_empty():
@@ -293,10 +300,7 @@ func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 	if Vector2(p.x - hero.x, p.z - hero.z).length() > BREAK_RANGE_M:
 		clear()
 		return
-	# Round eleven: a low foe (a spider's point is half a metre up) behind ankle-high clutter (bones, silk on the floor) is
-	# still in sight if its top is: the lock is lost only when neither is seen.
-	var top := p + Vector3(0.0, maxf(0.3, float(row.get("height", 1.0)) * 0.4), 0.0)
-	if _has_los(space, cam_pos, p, exclude) or _has_los(space, cam_pos, top, exclude):
+	if _in_sight(space, cam_pos, row, exclude):
 		_los_lost_t = 0.0
 	else:
 		_los_lost_t += dt

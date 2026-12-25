@@ -1099,8 +1099,21 @@ func _below() -> bool:
 	return lv() != null and bool(lv().get(&"_in_dungeon"))
 
 
+## The player is held under the loading card (a load, an arrival: the ground before him is still to come): no burn, mantle, hush, rune
+## or ice runs down while he can do nothing about it, and no Will comes back.
+func _under_card() -> bool:
+	var w: Variant = lv().get(&"world") if lv() != null else null
+	var a := _actor(_local())
+	return is_instance_valid(w) and w is Object and (w as Object).has_method(&"is_held") and a != null and bool((w as Object).call(&"is_held", a))
+
+
 func tick(dt: float) -> void:
 	_journey()
+	var waits := _under_card()
+	if _caster() != null:
+		_caster().will_waits = waits
+	if waits:                                  # what a load brought back is on them; its time begins when his does
+		return
 	var br := bridge()
 	if br != null and _was_below and not _below():
 		br.drop_under()
@@ -1408,10 +1421,11 @@ static func _covers(w: Dictionary, point: Vector3, from: Vector3) -> bool:
 
 # ------------------------------------------------------------------ seen and said
 
+## Drawn on a body, in the air: nothing of it lies on the ground (each tick of a burn left a scorch hanging at his chest for 14 seconds).
 func _show(school: String, form: String, from: Vector3, to: Vector3) -> void:
 	var host := lv()
 	if host != null and host.has_method(&"spell_form_vfx"):
-		(host.call(&"spell_form_vfx") as SpellFormVfx).play(school, form, from, to, {"quiet": true, "speed": 60.0, "scale": 0.7})
+		(host.call(&"spell_form_vfx") as SpellFormVfx).play(school, form, from, to, {"quiet": true, "speed": 60.0, "scale": 0.7, "marks": false})
 
 
 static func _word(id: String, section := "") -> String:

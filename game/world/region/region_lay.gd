@@ -10,10 +10,6 @@ extends RefCounted
 
 const SUB_NAME := "region_lay"
 const SCHEMA_VERSION := 1
-## The country a journey begun today gets (ValleySession.country_rev). Raised by one whenever new journeys get another kind of country;
-## what a lower number means is never changed again (RegionPlanInputs.build).
-const COUNTRY_REV := 1
-
 const Shelf := preload("res://world/region/region_plan_shelf.gd")
 
 var records: Dictionary = {}          # "seed:focus" -> {"rows": String, "facts": String, "plan": String (a wide country's)}
@@ -29,6 +25,13 @@ static func register(session: Object) -> RegionLay:
 	var a := RegionLay.new()
 	(gs as Object).call(&"register_subsystem", SUB_NAME, a)
 	return a
+
+
+## Before a save is read: one without a record (every journey of the old valley) must not keep the record of the journey left behind.
+static func begin_load(session: Object) -> void:
+	var lay := register(session)
+	if lay != null:
+		lay.records = {}
 
 
 static func key_of(seed_v: int, focus: int) -> String:

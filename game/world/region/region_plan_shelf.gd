@@ -6,6 +6,7 @@ extends RefCounted
 
 const RegionPlanner := preload("res://world/region/region_planner.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
+const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const DIR := "user://cache"
 const PREFIX := "plan_"
 const MAGIC := 0x524C5031                # "RLP1"
@@ -51,45 +52,24 @@ static func _plan(inputs: Dictionary) -> Dictionary:
 	return out
 
 
-## VoxelTerrainField.script_key_bytes for a worker: a script's source, or in an exported build its compiled file. (That one compares an
-## object, which two workers must not do first together; and its own source is part of the shipped fields' keys, so it stays as it is.)
-static func _script_bytes(path: String) -> PackedByteArray:
-	var sc := load(path) as GDScript
-	if is_instance_valid(sc) and sc.source_code.length() >= 64:
-		return sc.source_code.to_utf8_buffer()
-	for alt: String in [path.get_basename() + ".gdc", path + "c"]:
-		if FileAccess.file_exists(alt):
-			var raw := FileAccess.get_file_as_bytes(alt)
-			if raw.size() >= 64:
-				return raw
-	return PackedByteArray()
-
-
-## The planner's own sum, taken once; asked by the menu's worker and by the journey.
-static func _planner_key() -> String:
-	_door.lock()
-	if _made_by == "":
-		var src := HashingContext.new()
-		src.start(HashingContext.HASH_SHA256)
-		var whole := true
-		for p: String in SOURCES:
-			var bytes := _script_bytes(p)
-			whole = whole and not bytes.is_empty()
-			if whole:
-				src.update(bytes)
-		var sum := src.finish()
-		_made_by = sum.hex_encode() if whole else ""
-	var out := _made_by
-	_door.unlock()
-	return out
-
-
 static func path_of(inputs: Dictionary) -> String:
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	var made_by := _planner_key()
-	if made_by == "":
-		return ""                              # a planner that cannot be told from another: nothing is kept
+	_door.lock()
+	var made_by: String = _made_by
+	_door.unlock()
+	if made_by == "":                              # two at once make the same one
+		var src := HashingContext.new()
+		src.start(HashingContext.HASH_SHA256)
+		for s: String in SOURCES:
+			var bytes := F.script_key_bytes(s)
+			if bytes.is_empty():
+				return ""                          # a planner that cannot be told from another: nothing is kept
+			src.update(bytes)
+		made_by = src.finish().hex_encode()
+		_door.lock()
+		_made_by = made_by
+		_door.unlock()
 	ctx.update(("%s|%s" % [Engine.get_version_info().get("string", ""), made_by]).to_utf8_buffer())
 	ctx.update(var_to_bytes(inputs))
 	return DIR.path_join("%s%s.bin" % [PREFIX, ctx.finish().hex_encode().left(32)])
@@ -100,7 +80,7 @@ static func read(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var f := FileAccess.open(path, FileAccess.READ)
-	if not is_instance_valid(f):           # (== on an object is an operator two workers must not meet first together: op_lint)
+	if not is_instance_valid(f):
 		return {}
 	var all := f.get_buffer(f.get_length())
 	f.close()

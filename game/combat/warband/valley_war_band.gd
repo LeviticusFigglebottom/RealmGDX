@@ -111,6 +111,12 @@ func _session() -> Object:
 	return s as Object if s != null and is_instance_valid(s) else null
 
 
+func _tick_now() -> int:
+	var s := _session()
+	var ch: Variant = s.get(&"chronicle") if s != null else null
+	return maxi(0, int((ch as Object).call(&"get_tick"))) if ch != null and is_instance_valid(ch) else -1
+
+
 func band() -> WarBand:
 	var s := _session()
 	if s == null:
@@ -591,13 +597,17 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	var speed := float(m["move_speed"])
 	var moved := 0.0
 	m["hp"] = maxf(0.0, actor.hp)
-	# Down or dead (the enemy's blow came through RigActor.receive_hit on this body).
+	# Down or dead (the enemy's blow came through RigActor.receive_hit on this body). Every fall since the morning makes
+	# the next blade's blow likelier to be the last one (cloud X: a friend knocked down five times never died).
+	actor.fall_wear = float(WarBand.falls_today(m, _tick_now())) * WarBandData.fight_f("fall_wear_overkill", 15.0)
 	if actor.dead:
 		_member_fell(b, slot, bd, m, "dead")
 		return
 	if actor.is_down():
 		if not bool(m["down"]):
 			b.member_downed(slot, String(m["id"]))
+			if b.count_fall(slot, String(m["id"]), _tick_now()) == int(WarBandData.fight_f("last_fall_warned_at", 2.0)) and slot == local_slot():
+				_toast(WarBandData.caption("badly_hurt") % String(m["name"]))
 			fall_log.append({"slot": slot, "member": String(m["id"]), "how": "downed"})
 			_bark(slot, String(m["id"]), WarBandData.pick(WarBandData.barks("downed"), b.world_seed, slot * 1000 + int(m["num"]), fall_log.size(), 0))
 			bd["down_t"] = 0.0
@@ -1077,6 +1087,7 @@ func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: Str
 	if slot == local_slot():
 		_toast(WarBandData.caption("fallen") % String(m["name"]))
 	bd["corpse_t"] = CORPSE_S
+	var estate := Callable()
 	if String(m["source"]) == "companion":
 		# B2 companions: a companion who falls in the field is gone (CompanionParty's defeat: dead under the
 		# player.companion_death knob, else downed and recovering); the valley's companion life voices it.
@@ -1090,8 +1101,10 @@ func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: Str
 			if not bool(fell.get("ok", false)):
 				cpp.dismiss_companion(slot, String(m["companion_id"]), "fell_in_battle")
 			elif bool(fell.get("died", false)) and estate_fn.is_valid():
-				estate_fn.call(s, slot, String(m["companion_id"]), tk)      # cloud X: the house they leave behind
+				estate = estate_fn.bind(s, slot, String(m["companion_id"]), tk)      # cloud X: the house they leave behind
 	b.member_died(slot, mid)
+	if estate.is_valid():
+		estate.call()                     # after the death stands written, not before it
 
 
 ## The body goes on the next tick (dead ones after CORPSE_S). A departure the player did not order at the card is
@@ -1411,15 +1424,12 @@ func muster_choices(slot: int) -> Array:
 	var mu := WarBandData.muster()
 	var coin := _purse_coin(slot)
 	var full := b.living(slot).size() >= b.cap_for(slot)
-	var num := int(b.ensure_slot(slot)["next_num"])
-	var in_use: Array = []
-	for lm: Dictionary in b.living(slot):
-		in_use.append(String(lm["name"]))
+	var rail := b.offers(slot)
 	for k_v: Variant in WarBandData.retainer_kinds():
 		var k: Dictionary = k_v
 		var cost := b.hire_cost(slot, k)   # cloud SK: the slot's leadership perk
 		out.append({"id": "hire:" + String(k["id"]), "text": String(mu.get("hire_text", "Hire %s, %s (%d copper)")) % [
-			WarBandData.retainer_name(b.world_seed, slot, num, in_use), String(k.get("title", "")), cost],
+			String(rail[String(k["id"])]), String(k.get("title", "")), cost],
 			"hint": (WarBandData.caption("full") % b.cap_for(slot)) if full else ("Your purse holds %d copper." % coin),
 			"enabled": not full and coin >= cost})
 	var waiting := 0

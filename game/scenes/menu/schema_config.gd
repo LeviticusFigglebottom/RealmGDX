@@ -1848,7 +1848,7 @@ const RULE_DOCS: Dictionary = {
 	"economy.trade_terms": "A shop always pays less than it asks. Usual is three quarters of its price, generous a little more, hard only half.",
 	"quests.clock_speed": "How soon a trouble on the notice board comes to a head. 0.5 gives you twice the days, 2.0 half of them.",
 	"dungeon.delve_setting": "How the dwellers of the places below fight and what they leave you: how soon they notice you, whether they flank you and call for help, how many there are, how hard they hit, how plainly they show a heavy blow, and what you find on the way. Lantern lit suits a first delve, Old blood a veteran, No quarter a party that wants no mercy. Never only their health.",
-	"combat.permadeath": "On, your journey keeps a single save: no quicksaves, and no going back to an earlier day. Once you have an heir, a defeat is your death and the heir takes up your road; until then defeat still leaves you robbed, in debt, captured or rescued.",
+	"combat.permadeath": "On, your journey keeps a single save: no quicksaves, and no going back to an earlier day. A defeat is your death. An heir, once you have one, takes up your road; without one the journey ends there. Only a fist fight and a friendly bout leave you your life.",
 	"content.whimsy": "How often folk let a playful turn of phrase slip into their talk.",
 	"content.gore": "How much blood and how many of the dead are shown.",
 	"content.dark_places": "How many gallows, crypts, plague pits, barrows and old battlefields the land holds.",

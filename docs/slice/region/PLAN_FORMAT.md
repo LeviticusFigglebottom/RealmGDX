@@ -287,7 +287,7 @@ A plan with the key `wide` is of the wide country: home's own hamlets as ever, a
 Chronicle, villages, and ways between them. Everything above holds for it but what this section says. `version` and `planner_rev` are
 unchanged: a reader that ignores keys it does not know reads a wide plan rightly.
 
-- **Which journeys.** `ValleySession.country_rev` (save chunk `TRVL`), set when a journey is begun (`RegionLay.COUNTRY_REV`, 1) and kept
+- **Which journeys.** `ValleySession.country_rev` (save chunk `TRVL`), set when a journey is begun (`RegionSwitch.WIDE`, 1) and kept
   for its life. A save without it is 0: the near country, by `data/world/region_rules.json` alone, to the bit. For 1,
   `RegionPlanInputs.build(..., country_rev)` lays `rules` of `data/themes/fantasy/lands/wide_country.json` over those rules. That file is
   not under `data/world`, whose files are the key of the shipped caches.
