@@ -1212,6 +1212,7 @@ func setup_page(p_design: ValleyLandscapeBuilder, p_field: F, from: VoxelOverwor
 	world_seed = p_seed
 	_page = true
 	flora_k = from.flora_k
+	kept = from.kept                        # an older journey's things lie in the country too
 	if is_instance_valid(bank) and p_design is RegionDesign and OS.get_environment("REALM_BIOME_FLORA") != "0":    # 0: A/B reports
 		page_flora = bank.region_flora(p_design as RegionDesign)
 

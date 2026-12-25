@@ -381,6 +381,11 @@ static func goal(run: Dictionary) -> Dictionary:
 	return {}
 
 
+## The one of its village with whom it begins: the last row of the goal, which holds when he knows nothing yet.
+static func first_of(run: Dictionary) -> String:
+	return String((def(run)["goal"] as Array).back()["who"])
+
+
 static func objective(run: Dictionary) -> String:
 	var g := goal(run)
 	if g.is_empty():
@@ -583,6 +588,8 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 			errs.append("%s: nobody of the neighbour village is in it" % id)
 		if not ends.has(LEFT):
 			errs.append("%s: doing nothing is no end" % id)
+		if not String(m.get("arrive", "")).contains("{%s}" % String((m["goal"] as Array).back()["who"])):
+			errs.append("%s: nobody by name meets him as he arrives" % id)
 		var given := {"poor": 1, "rich": 1}
 		for role: String in people:
 			if not (m["says"] as Dictionary).has(role):
