@@ -46,23 +46,24 @@ static func prides(rows: Array) -> Array:
 
 
 ## Why a thing at `s` stands badly, "" when it stands well.
-static func badly(rec: Dictionary, s: Dictionary, half: float, solids: Array) -> String:
+static func badly(rec: Dictionary, s: Dictionary, half: float, solids: Array, deep: float) -> String:
 	if s.is_empty():
 		return "nowhere"
-	var p: Vector2 = s["pos"]
-	if p.distance_to(rec["pos"]) > 24.0:
-		return "%.0f m from the middle" % p.distance_to(rec["pos"])
-	for b: Dictionary in rec["buildings"]:
-		if (b["door"] as Vector2).distance_to(p) < half + 0.9:
-			return "before the door of %s" % b["id"]
-	if not ValleyLawTowns._clear_of(rec, p, half):
-		return "in a house or on a piece"
-	for v: Vector3 in solids:
-		if Vector2(v.x, v.y).distance_to(p) < half + v.z:
-			return "on the dress or in a pen"
-	for st: Dictionary in rec.get("streets", []):
-		if SettlementPlanner.poly_dist(p, st["points"]) < float(st["half_width"]):
-			return "on the street"
+	var at: Vector2 = s["pos"]
+	if at.distance_to(rec["pos"]) > 24.0:
+		return "%.0f m from the middle" % at.distance_to(rec["pos"])
+	for p: Vector2 in TownPride.along(at, rec["pos"], half, deep):
+		for b: Dictionary in rec["buildings"]:
+			if (b["door"] as Vector2).distance_to(p) < deep + 0.9:
+				return "before the door of %s" % b["id"]
+		if not ValleyLawTowns._clear_of(rec, p, deep):
+			return "in a house or on a piece"
+		for v: Vector3 in solids:
+			if Vector2(v.x, v.y).distance_to(p) < deep + v.z:
+				return "on the dress or in a pen"
+		for st: Dictionary in rec.get("streets", []):
+			if SettlementPlanner.poly_dist(p, st["points"]) < float(st["half_width"]):
+				return "on the street"
 	return ""
 
 
@@ -108,14 +109,15 @@ func _run() -> void:
 					or JSON.stringify(hosts[0]["local_acts"]).contains("{keeper}"):
 				unfit.append("%s of seed %d: %s" % [t["name"], s, r["id"]])
 			var half := float(r["thing"]["half"])
+			var deep := float(r["thing"].get("deep", half))
 			var solids := TownPride.solids_of(d, rec)
-			var sp := TownPride.spot(rec, half, solids)
-			var why := badly(rec, sp, half, solids)
+			var sp := TownPride.spot(rec, half, solids, deep)
+			var why := badly(rec, sp, half, solids, deep)
 			if why != "":
 				bad.append("%s of seed %d, %s: %s" % [t["name"], s, r["id"], why])
 			else:
 				far = maxf(far, (sp["pos"] as Vector2).distance_to(rec["pos"]))
-			middle += int(badly(rec, {"pos": rec["pos"]}, half, solids) != "")
+			middle += int(badly(rec, {"pos": rec["pos"]}, half, solids, deep) != "")
 			if show:
 				print("  %d | %s | %s | %s | %s | %s | %s | %.0f m" % [s, t["name"], rec.get("tier", ""), rec["culture"], t["trades"], r["id"], r["sort"], (sp.get("pos", Vector2.INF) as Vector2).distance_to(rec["pos"])])
 		countries += 1
@@ -124,6 +126,9 @@ func _run() -> void:
 	_ok("PR2", three * 10 >= countries * 9, "three places, three sorts, in %d of %d countries" % [three, countries])
 	_ok("PR3", met.size() >= 15 and sorts.size() == 6, "%d different prides met" % met.size(), str(sorts))
 	_ok("PR4", unfit.is_empty(), "each fits its town, and a house there looks after it", str(unfit))
+	var ends := TownPride.along(Vector2(0.0, 9.0), Vector2.ZERO, 2.75, 1.0)
+	_ok("PR5a", ends.size() == 3 and is_equal_approx(absf(ends[0].x), 1.75) and is_equal_approx(ends[0].x, -ends[2].x) and ends[0].y == 9.0 and TownPride.along(Vector2(0.0, 9.0), Vector2.ZERO, 1.5, 1.5) == [Vector2(0.0, 9.0)],
+		"a long thing takes its own length across, a round one its round", str(ends))
 	_ok("PR5", bad.is_empty() and middle > 0, "each has a free place on its square, the farthest %.1f m from the middle (planted: on the middle itself %d are found)" % [far, middle], str(bad.slice(0, 6)))
 	_kept(first)
 	_said(first)

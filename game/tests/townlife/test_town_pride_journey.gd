@@ -144,7 +144,7 @@ func _place(tag: String, rec: Dictionary, sid: String) -> String:
 	var way := edge.distance_to(s.get("pos", Vector2.INF))
 	var op: Array = await _open(t)
 	var t0 := Time.get_ticks_usec()              # done once for each place, on the frame he comes near
-	TownPride.spot(rec, float(r["thing"]["half"]), TownPride.solids_of(SettlementServices.design_of(c.v), rec))
+	TownPride.spot(rec, float(r["thing"]["half"]), TownPride.solids_of(SettlementServices.design_of(c.v), rec), float(r["thing"].get("deep", 0.0)))
 	print("  COST %.1f ms to find the spot among %d houses" % [(Time.get_ticks_usec() - t0) / 1000.0, (rec["buildings"] as Array).size()])
 	print("PRIDE %s | %s of the %s | %s | %s | %s | %.0f m from the middle" % [t["name"], rec.get("tier", ""), rec["culture"], t["trades"], r["id"], r["sort"], (s["pos"] as Vector2).distance_to(rec["pos"])])
 	print("  HOUR %.1f, day %d, %s" % [c.hour(), TownLife.today(c.v), tl.rhythm_at(c.v, sid).get("market_day", false)])
