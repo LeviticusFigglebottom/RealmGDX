@@ -1,0 +1,1 @@
+{"req": "1225_152433_z-b10-second_gt3", "name": "test_place_asks.the_hill_counted_in_the_reference", "wt": "/home/user/w/zb9", "cmd": "exec $G --headless --path game --script res://tests/wild/zz_gt3_asks.gd", "guard": 1500, "mem": 3.2}

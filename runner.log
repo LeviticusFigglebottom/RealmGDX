@@ -675,3 +675,16 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 15:20:14 1225_150706_weapons-quarteredge1_gt3 {'name': 'test_settlement_doors', 'verdict': 'red', 'rc': 1, 'sec': 248, 'peak': 5.8, 'se': 4733, 'leak': False, 'beside': 2, 'end': '15:20'}
 15:20:47 1225_151707_weapons_gt3 {'name': 'test_arms_worn', 'verdict': 'PASS', 'rc': 0, 'sec': 30, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 3, 'end': '15:20'}
 15:20:50 1225_151707_weapons_gt3 {'name': 'test_figure_bones', 'verdict': 'PASS', 'rc': 0, 'sec': 35, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 1, 'end': '15:20'}
+15:21:44 1225_151646_weapons_gt3 {'name': 'test_fig_hash', 'verdict': 'red', 'rc': 1, 'sec': 56, 'peak': 2.6, 'se': 0, 'leak': False, 'beside': 3, 'end': '15:21'}
+15:24:39 1225_151707_weapons_gt3 {'name': 'test_at_ease', 'verdict': 'PASS', 'rc': 0, 'sec': 174, 'peak': 2.6, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:24'}
+15:25:57 1225_151707_weapons_gt3 {'name': 'test_shoulder_closed', 'verdict': 'PASS', 'rc': 0, 'sec': 341, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:25'}
+15:26:17 1225_151707_weapons_gt3 {'name': 'test_cloak_falls', 'verdict': 'red', 'rc': 1, 'sec': 364, 'peak': 2.6, 'se': 0, 'leak': False, 'beside': 0, 'end': '15:26'}
+15:26:21 1225_151707_weapons_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 102, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:26'}
+15:28:50 1225_145413_creatures-hill_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'red', 'rc': 1, 'sec': 172, 'peak': 4.8, 'se': 1, 'leak': True, 'beside': 2, 'end': '15:28'}
+15:28:53 1225_152433_z-b10-second_gt3 {'name': 'test_ride_pose', 'verdict': 'PASS', 'rc': 0, 'sec': 37, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '15:28'}
+15:29:28 1225_152433_z-b10-second_gt3 {'name': 'test_place_word', 'verdict': 'PASS', 'rc': 0, 'sec': 37, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:29'}
+15:29:31 1225_152433_z-b10-second_gt3 {'name': 'test_horse_ride', 'verdict': 'PASS', 'rc': 0, 'sec': 41, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 1, 'end': '15:29'}
+15:32:36 1225_152433_z-b10-second_gt3 {'name': 'test_places_apart', 'verdict': 'PASS', 'rc': 0, 'sec': 184, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:32'}
+15:34:43 1225_152433_z-b10-second_gt3 {'name': 'test_place_worth', 'verdict': 'PASS', 'rc': 0, 'sec': 349, 'peak': 4.4, 'se': 1, 'leak': True, 'beside': 2, 'end': '15:34'}
+15:35:07 1225_152433_z-b10-second_gt3 {'name': 'test_place_asks', 'verdict': 'red', 'rc': 1, 'sec': 150, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:35'}
+15:35:10 1225_152433_z-b10-second_gt3 {'name': 'test_hand_bars', 'verdict': 'PASS', 'rc': 0, 'sec': 2, 'peak': 0, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:35'}
