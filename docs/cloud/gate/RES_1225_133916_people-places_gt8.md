@@ -1,3 +1,14 @@
-# Result 1225_133916_people-places_gt8 (taken by GT8, 13:46 UTC)
+# Result 1225_133916_people-places_gt8 (part, 13 to come, 14:14 UTC, by GT8)
+- branch: claude/prod-people-places@02fe94c2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_body_rules | PASS | 0 | 64 | 0 | 0 |
+
+**test_body_rules** (rc=0, 64 s)
+```
+BODY RULES: 3373 passed, 0 failed
+```
 
 **Taken by GT8, 13:46 UTC: test_every_script_loads, test_court_day, test_shipped_cache, test_body_rules, test_place_folk, test_skirts, test_said_gestures, test_greetings, test_seats, test_home_land, test_place_herd, test_rig, test_worn_tools, test_place_folk_walk.** What is not named here is not mine.
+
