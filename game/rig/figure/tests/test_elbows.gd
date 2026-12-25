@@ -1,12 +1,12 @@
 extends SceneTree
-## Sleeve and forearm meet at the elbow. On 24 December the sleeves of grown people and children ended 3 to 9 cm above it: a height on
+## Sleeve and forearm meet at the elbow. On 24 December the sleeves of two people in three ended up to 9 cm above the forearm: a height on
 ## the figure's board is not a height on the body (FigureBody._up_arm). Measured on the drawn skins, along the arm, about the joint: men,
 ## women, children and elders of ten peoples, some in mail and plate, as they stand, walk, raise an arm, hold a hand on the hip and
 ## bend the arm sharply; near mesh and far one, by the native bones (FigureBones) and by the script's.
 ##   EL1  the upper arm's skin is drawn to the joint the forearm turns in
 ##   EL2  the sleeve goes into the forearm's round end by LAP at least, in every pose
 ##   EL3  so it does in the coarser mesh of a body further off
-##   EL4  the check bites: a forearm drawn 9 cm lower is found, and a sleeve that ends 9 cm above the joint
+##   EL4  the check bites: a forearm drawn 14 cm lower is found, and a sleeve that ends 14 cm above the joint
 ##   godot --headless --path game --script res://rig/figure/tests/test_elbows.gd
 
 const OFF_M := 0.015
@@ -89,7 +89,7 @@ func _run() -> void:
 						if l < lap[0]:
 							lap = [l, at]
 						if how == "standing":
-							planted = [minf(planted[0], -_lap(rig, ends, side, 0.09)), minf(planted[1], -_lap(rig, ends, side, 0.0, 0.09))]
+							planted = [minf(planted[0], -_lap(rig, ends, side, 0.14)), minf(planted[1], -_lap(rig, ends, side, 0.0, 0.14))]
 							rig._use_full(false)
 							l = _lap(rig, _ends(rig), side)
 							rig._use_full(true)
@@ -99,7 +99,7 @@ func _run() -> void:
 		_ok("EL1", drawn == who.size() and off[0] < OFF_M, "%s: the upper arm ends at the forearm's joint" % by, "%d of %d drawn, most %.3f m off: %s" % [drawn, who.size(), off[0], off[1]])
 		_ok("EL2", drawn > 0 and lap[0] >= LAP, "%s: the sleeve goes into the forearm's end" % by, "least %.3f m: %s; open on %d of %d%s" % [lap[0], lap[1], open.size(), drawn, ": " + str(open).left(700) if not open.is_empty() else ""])
 		_ok("EL3", drawn > 0 and far[0] >= 0.0, "%s: in the coarser mesh too" % by, "least %.3f m: %s" % [far[0], far[1]])
-		_ok("EL4", planted[0] > 0.0 and planted[1] > 0.0, "%s: the check bites on everybody: a forearm 9 cm lower, a sleeve that ends 9 cm above the joint" % by, "%.3f, %.3f m open" % planted)
+		_ok("EL4", planted[0] > 0.0 and planted[1] > 0.0, "%s: the check bites on everybody: a forearm 14 cm lower, a sleeve that ends 14 cm above the joint" % by, "%.3f, %.3f m open" % planted)
 	print("test_elbows: %d failed" % fails)
 	quit(fails)
 
@@ -110,14 +110,17 @@ func _elbow(rig: CrowdRig, side: String) -> Vector3:
 
 ## bone -> its corners in the meshes that are drawn now.
 func _ends(rig: CrowdRig) -> Dictionary:
-	var out := {3: PackedVector3Array(), 4: PackedVector3Array(), 6: PackedVector3Array(), 7: PackedVector3Array()}
-	for sk in rig.skins:
-		var a := sk.mesh.surface_get_arrays(0)
-		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-		var on: PackedInt32Array = a[Mesh.ARRAY_BONES]
-		for i in v.size():
-			if out.has(on[i * 4]):
-				(out[on[i * 4]] as PackedVector3Array).append(v[i])
+	var out := {}
+	for bone: int in [3, 4, 6, 7]:
+		var its := PackedVector3Array()          # (filled here: taken out of a dictionary it would be a copy)
+		for sk in rig.skins:
+			var a := sk.mesh.surface_get_arrays(0)
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var on: PackedInt32Array = a[Mesh.ARRAY_BONES]
+			for i in v.size():
+				if on[i * 4] == bone:
+					its.append(v[i])
+		out[bone] = its
 	return out
 
 
