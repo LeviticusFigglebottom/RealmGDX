@@ -190,3 +190,4 @@
 - 2026-12-25 00:05 UTC: INBOX of 00:08 read (T): what is not begun runs on claude/pc-country-on 4d04747b0. first-a on d7bfed25c: 8 green; ws9_census_inn red on both sides of the switch (176 of 170 calls, 17 of 15 materials), so the tree's.
 - 2026-12-25 00:05 UTC: **For the lead and worldgen: region_pager.gd:1622 is unchanged on pc-country-on 4d04747b0.** Cause proved apart from the game: 'var n: Node = run.out.get(nk)' with a freed node throws and leaves the function before run.out = {}; 'var n = run.out.get(nk)' with is_instance_valid(n) asked first runs through.
 - heartbeat 2026-12-25 00:08 UTC. 1224_233500_switch-first-a_gt7: 12 green, 2 red, 5 to go; 1224_230524_dungeons-db-bodies6_gt7: 0 green, 0 red, 4 to go
+- heartbeat 2026-12-25 00:24 UTC. 1224_233500_switch-valley_gt7: 3 green, 1 red, 6 to go; 1224_233500_switch-first-a_gt7: 14 green, 3 red, 2 to go; 1224_230524_dungeons-db-bodies6_gt7: 0 green, 0 red, 4 to go
