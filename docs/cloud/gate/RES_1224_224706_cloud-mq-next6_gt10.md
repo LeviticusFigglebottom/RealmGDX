@@ -1,6 +1,6 @@
-# Result 1224_224706_cloud-mq-next6_gt10 (part, 4 to come, by GT10)
+# Result 1224_224706_cloud-mq-next6_gt10 (part, 3 to come, by GT10)
 - branch: claude/cloud-mq-next6 @ 6eaace0f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **4 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **Taken by GT10, 22:58 UTC: test_crime_seen, test_hud_layout, test_key_as_told, test_laws_journey, test_orientation_live, test_ws3_bribe_kept, test_rumours_journey** (seen.py: RUN, all seven). What is not named here is free.
 
@@ -11,4 +11,5 @@
 | test_crime_seen | 6eaace0f | pass | 364 | 4.1 | 0 |
 | test_hud_layout | 6eaace0f | pass | 54 | 2.7 | 0 |
 | test_key_as_told | 6eaace0f | pass | 255 | 4.0 | 0 |
+| test_rumours_journey | 6eaace0f | pass | 247 | 4.3 | 0 |
 
