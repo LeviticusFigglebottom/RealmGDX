@@ -118,4 +118,9 @@ func _who(pl: ValleyPlaces, id: String, kind: String) -> void:
 	if pl.dens.is_live(id):
 		for rec: Dictionary in (pl.dens._up[id]["lair"] as WildBestiary).occupants:
 			live += "%s%s " % [rec.doing, " roused" if bool(rec.awake) else ""]
+	var ce: Object = root.find_children("*", "ValleyCombatEncounters", true, false).front() if String(pl.wn.rec(id).get("fight", "card")) == "live_pack" else null
+	if ce != null:
+		var c: Vector3 = pl.bodies.rows[id]["pos"]
+		for w: Dictionary in ce.get(&"_wolves"):
+			live += "%s %s %.0f m off; " % [w["id"], w.get("state", ""), Vector2((w["pos"] as Vector3).x - c.x, (w["pos"] as Vector3).z - c.z).length()]
 	print("SHOTS   %s at %.1f, fought as '%s': %s | live: %s | marks %s" % [id, home.now_hour() if home != null else -1.0, pl.wn.rec(id).get("fight", "card"), ", ".join(said), live, (pl.bodies.made_of(id) as Dictionary).get("marks", {})])

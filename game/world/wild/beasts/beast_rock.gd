@@ -26,6 +26,7 @@ func _green() -> String:
 ## stands out]; a hard one overhangs the soft one under it, and here and there a block has broken out. Its faces are flat and its
 ## edges sharp. `lean`: how much it draws in, metre for metre of height. `dip`: how far the beds fall towards -x. `cut`: (x, z, height)
 ## -> where that corner stands instead (a face someone has cut). Two stacks with the same beds lie as one hill.
+var drawn := 0.0                       # how far a rock's ends draw in for each metre up: a hill, no pile of slabs
 var sunk := NAN                        # the z of a rock's foot: its beds run on from there into the slope behind it, level (NAN: they lie as the land lies)
 
 
@@ -80,6 +81,7 @@ func stack(ce: Vector2, half: Vector2, yaw: float, beds: Array, salt: int, lean 
 				var h := VoxelVolume.hash3(i, k * 5 + w, salt + 11)
 				back += 0.05 + 0.13 * h if w == rows.size() - 1 else (h - 0.5) * minf(rag * 0.45, thick * 0.3)
 				var full := ring[i].length()
+				back += drawn * maxf(lo, 0.0) * pow(absf(ring[i].x) / full, 2.0)
 				var q := ce + (ring[i] / full * maxf(full - back, full * 0.16)).rotated(-yaw)
 				if cut.is_valid():
 					q = cut.call(q.x, q.y, (lo + hi) * 0.5)
