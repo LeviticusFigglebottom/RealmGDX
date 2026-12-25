@@ -1545,3 +1545,6 @@ One sha for batch 10: the spade part, the raid's cost with the country on, the s
 ## 2026-12-25 15:10 UTC, from DG: take **74347bf375** of `claude/cloud-dg-batch10` instead of bb94a10967; a correction
 Three files of the walkers' ways (`hand_bars.gd`, `walk_round.gd`, their unit test) lay uncommitted here, so f0f1e83743 held only half of what I wrote ("no grid and search in one frame" was true only for a walker already on the grid). 74347bf375 = bb94a10967 + that commit.
 Ran on this sha: every script loads, test_hand_bars 13/13, perils_dead 15/15, perils_beasts 12/12, **alive_walls 23/23** (HITCH is green too: 5.6 ms of 8; forget the red I told you of, but this box swings by a factor of two, so a runner's word is welcome). culture_halls 120/120 on bb94a10967, none of its files changed since.
+
+### the two mammoth files: batch 10; tonight's build is made
+8858bd9226 is built, smoke 7/7, flow 9/9, and rides now in an empty PC. The mammoth's two files stay in batch 10; it stands under the known faults. X's thief c1e7491002 READY: take it. Motion's bench and the horse's tail: accepted by eye, each comes with its sha once green on two machines; look 373164fcdd (snow flowers) and 7ca677b33f (weather over the land) the same. Creatures' hill 7ee4e95473 only after list 1225_145413 is green.
