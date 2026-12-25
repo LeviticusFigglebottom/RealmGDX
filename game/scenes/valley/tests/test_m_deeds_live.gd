@@ -6,6 +6,7 @@ extends SceneTree
 ## the Worldline (F8, the release key).
 ##   godot --headless --path game --script res://scenes/valley/tests/test_m_deeds_live.gd
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const _Log := preload("res://ai/tests/ai_test_log.gd")
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
@@ -125,6 +126,7 @@ func _run() -> void:
 	await _settle(2)
 	lv.action_context_interact()
 	await _settle(2)
+	LJ.dry_sky(lv)                    # this is of what a fire does, not of rain: the home land has weather of its own, and wet thatch goes out
 	u.check(_press(lv, "burn"), "E at the granary: the card offers to set the thatch alight")
 	await _settle(2)
 	var hist: Array = s.deed_history.filter(func(d): return String(d.deed) == "burn_granary")
