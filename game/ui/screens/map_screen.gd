@@ -516,7 +516,12 @@ func request_travel_to_selected() -> Dictionary:
 	return {"ok": true, "player_slot": player_slot, "site_id": sid, "site": site, "command": emitted_cmd, "callback_result": cb_result}
 
 
+var held := false        # the host lays several things before it: it is made once, when all of them lie there (PlayerScreensHost._fill_held)
+
+
 func refresh() -> void:
+	if held:
+		return
 	_ensure_ui()
 	_sites.clear()
 	_markers_by_site.clear()

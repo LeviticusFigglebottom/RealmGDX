@@ -399,7 +399,12 @@ func sell_item(item_id: int) -> Dictionary:
 	return sell_entry("item:%d" % item_id, 1)
 
 
+var held := false        # the host lays several things before it: it is made once, when all of them lie there (PlayerScreensHost._fill_held)
+
+
 func refresh() -> void:
+	if held:
+		return
 	_ensure_ui()
 	_rebuild_goods_rows()
 	_rebuild_sell_entries()

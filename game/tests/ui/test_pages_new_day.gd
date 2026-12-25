@@ -106,8 +106,10 @@ func _go() -> void:
 
 	# PN2: the same day, once opened out of the wait and once filled on the spot.
 	var waited := {}
+	var made := chron.refreshed
 	for s: StringName in THREE:
 		waited[s] = await _open_words(host, s)
+	u.check(chron.refreshed == made + 1, "PN2: a page that waited is made once as it opens, no dearer than on any other day", chron.refreshed - made)
 	u.check((host.get(&"_held") as Dictionary).is_empty(), "PN2: opened, nothing waits any more")
 	PlayerScreensHost.planted_fill_at_once = true
 	t = Time.get_ticks_usec()
