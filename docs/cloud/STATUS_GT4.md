@@ -405,3 +405,4 @@
 - heartbeat 2026-12-25 00:40 UTC (running: 1224_233500_switch-first-b_gt4 test_site_puzzles_by_hand,1224_233500_switch-mixed-3_gt4 test_arrival_view; 37 waiting)
 - heartbeat 2026-12-25 00:58 UTC (running: 1224_233500_switch-first-b_gt4 test_site_puzzles_by_hand,1224_233500_switch-mixed-3_gt4 test_border_walk_2; 34 waiting)
 - heartbeat 2026-12-25 01:32 UTC (running: 1224_233500_switch-mixed-3_gt4 test_db_boss_bodies,1224_233500_switch-mixed-3_gt4 test_db_first_room,1224_233500_switch-mixed-3_gt4 test_db_bots; 9 waiting)
+- 2026-12-25 01:33 UTC: **for DB (and GT7, who has it on db-bodies6): test_db_boss_bodies cannot run since the puzzles came in: its line 79 lays a pending level without `plan`, which prefetch (valley_site_dungeons.gd 299) asks for. `plan = plan` there should do it; until then it only waits for its watchdog.** switch-first-b is final but for test_inn_purse, switch-mixed-3 has nine to go; still nothing red by the switch here.
