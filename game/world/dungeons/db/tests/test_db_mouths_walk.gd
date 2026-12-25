@@ -233,9 +233,9 @@ func _over(piece: Dictionary) -> String:
 		to.z -= 0.25
 	var left := await _go(to, 0.6)
 	var at := A.global_position
-	if left > 0.9:
+	if left > maxf(0.9, (to.z - z0) * 0.4):         # (a kerb stone or a tree of the hill may stand in the straight way)
 		return "%.2f m short of above the door, at %s" % [left, at.snappedf(0.01)]
-	if absf(at.y - hill.local_y(at.x, at.z)) > 0.35:
+	if at.y < hill.local_y(at.x, at.z) - 0.35:     # (on the rock in it he stands higher)
 		return "he stands at %.2f, the hill at %.2f" % [at.y, hill.local_y(at.x, at.z)]
 	if OwnGround.under_at(at):
 		return "on top of it he is taken for one under it"

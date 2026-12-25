@@ -709,6 +709,8 @@ class _B:
 		level.resize(nx * nzc)
 		hollow.resize(nx * nzc)
 		open.resize(nx * nzc)
+		var high := PackedInt32Array()           # by cell: the highest roof of a passage in it, over the ground
+		high.resize(nx * nzc)
 		for b in nzc:
 			for a in nx:
 				var sum := 0
@@ -724,12 +726,14 @@ class _B:
 							cut += int(kind[at] == 2)
 							if kind[at] == 1:
 								low = mini(low, deep[at] - G)
+								high[b * nx + a] = maxi(high[b * nx + a], roof[at] - G)
 						elif vol.get_column_top(at % W, at / W) < G - 3:      # the open stair before it
 							cut += 1
 				var k := b * nx + a
 				open[k] = 1 if cut * 2 >= CELL * CELL else 0
 				level[k] = float(sum) / n if n * 2 >= CELL * CELL else NAN
 				hollow[k] = float(low) if low < 9999 and open[k] == 0 else NAN
+		_free_way(nx, nzc, ox, level, hollow, open, high)
 		var near := PackedInt32Array()           # by column: up to where the shell of a cut beside it goes
 		near.resize(lay)
 		for z in Dz:
@@ -746,6 +750,9 @@ class _B:
 				var at := z * W + x
 				if earth[at] <= 0:
 					continue
+				var cell := (z / CELL) * nx + (x - ox) / CELL
+				if x >= ox and (x - ox) / CELL < nx and z / CELL < nzc and open[cell] == 1:
+					continue                      # no skin lies there: its lip over the way in, and what is before it, stay as they are
 				var top := G + earth[at] - 1
 				var stands := 0                   # what stands on it
 				if top + 1 < H and data[top * lay + at] == bare_hill[top * lay + at]:
@@ -766,6 +773,33 @@ class _B:
 						data[y * lay + at] = stands
 		vol.set_data(data)
 		return {nx = nx, nz = nzc, x0 = ox - cx, z0 = -(Dz / 2), level = level, hollow = hollow, open = open}
+
+	## The skin lies over a passage only where the hill covers its roof; from the first row where it does not, the whole width of the
+	## way lies open to the front, else the hill's bank would run down over the doorway.
+	func _free_way(nx: int, nzc: int, ox: int, level: PackedFloat32Array, hollow: PackedFloat32Array, open: PackedByteArray, high: PackedInt32Array) -> void:
+		var out := false
+		for b in nzc:
+			for a in nx:
+				var k := b * nx + a
+				var way := absi(ox + a * CELL + CELL / 2 - cx) <= hw + 4
+				if not is_nan(hollow[k]):
+					var over := INF
+					for q: Vector2i in [Vector2i.ZERO, Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+						var i := clampi(a + q.x, 0, nx - 1)
+						var j := clampi(b + q.y, 0, nzc - 1)
+						over = minf(over, level[j * nx + i] if not is_nan(level[j * nx + i]) else 0.0)
+					if over < high[k] + 3.0:
+						open[k] = 1
+				if open[k] == 1 and way:
+					out = true
+			if not out:
+				continue
+			for a in nx:
+				if absi(ox + a * CELL + CELL / 2 - cx) <= hw + 4:
+					open[b * nx + a] = 1
+		for k in open.size():
+			if open[k] == 1:
+				hollow[k] = NAN
 
 	# ---------------------------------------------------------------- the styles
 
