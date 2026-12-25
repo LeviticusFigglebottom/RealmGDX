@@ -1,17 +1,24 @@
-# Result 1225_170450_weapons-slopesG5f_gt8 (part, 2 to come, 18:21 UTC, by GT8)
+# Result 1225_170450_weapons-slopesG5f_gt8 (final, 18:24 UTC, by GT8)
 - branch: claude/prod-living-waters@2569310a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_horse_river | PASS | 0 | 138 | 0 | 1 |
+| test_old_jetty | PASS | 0 | 356 | 0 | 1 |
 | test_post_feet | PASS | 0 | 142 | 0 | 0 |
 | test_region_callers | **FAIL** | 1 | 113 | 0 | 0 |
+| test_region_pages | **FAIL** | 1 | 365 | 0 | 1 |
 | test_river_fall | PASS | 0 | 133 | 0 | 0 |
 | test_water_query_wired | PASS | 0 | 49 | 0 | 0 |
 | test_we_water_unit | PASS | 0 | 159 | 0 | 0 |
 
 **test_horse_river** (rc=0, 138 s)
 ```
+```
+
+**test_old_jetty** (rc=0, 356 s)
+```
+SUMMARY test_old_jetty: 0 failed
 ```
 
 **test_post_feet** (rc=0, 142 s)
@@ -31,6 +38,20 @@ FAIL at 3641 points of Belorgard's north-west quarter: 340 lie in the reach's wa
        field height span under 1 m x 1 m: mean 0.161, median 0.000, p95 0.500, p99 0.500, max 4.500 m
 ok   design and field agree on 'on the road' at all but 0 of 65 road points
 18 checks, 1 failed
+```
+
+**test_region_pages** (rc=1, 365 s)
+```
+FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (5566fa59fdf6bf6a; shipped -; read this run: on false, off false, user:voxel_field_38817b776e1200630dbb37d5.bin and user:voxel_field_38817b776e1200630dbb37d5.bin)
+(tail)
+     360647 page (0, -1) field dropped
+     360958 page (1, -1) field dropped
+     361710 page (1, 0) field dropped
+     361793 page (0, 1) field dropped
+     361952 page (1, 1) field dropped
+     worst main-thread step 16145 us (_step_flora_shapes)
+ok   orphan nodes after teardown: 0
+REGION PAGES: 1 FAILED
 ```
 
 **test_river_fall** (rc=0, 133 s)
