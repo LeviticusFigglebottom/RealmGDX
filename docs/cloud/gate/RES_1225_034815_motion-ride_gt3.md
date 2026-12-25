@@ -1,4 +1,4 @@
-# Result 1225_034815_motion-ride_gt3 (part, 5 to come, 03:59 UTC, by GT3)
+# Result 1225_034815_motion-ride_gt3 (part, 5 to come, 04:00 UTC, by GT3)
 - branch: claude/prod-motion-ride @ 9eb311342; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_horse_river_country, test_saddle_pass, test_valley_saddle, test_we_horse_keys, test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -7,6 +7,10 @@
 - **Past a post, the gap too narrow: she goes INTO the gap when her first look is to its side.** At x = 12 she is 0.68 m on the rail's side; wanted is more than 0.4 m on the free side. With the first look the other way she is right (-0.74 m). So the side she looks to first wins over whether she fits there: the rail (from z 0.9 on) leaves about 0.8 m and she takes it.
 - **Braking before a house from the gallop: the last step still takes 3.86 m/s at once,** 1.8 are allowed. She stands 1.5 m from the wall, well, and from 10.8 m/s; planted, the old way loses all 10.8 in one. The braking begins too late, or too weak, by the last third.
 - Seen beside: "past a post by herself" is green at the trot and the gallop, but the slowest on the way is 0.0 m/s in both (it may be her start from standing; the row does not ask).
+
+**test_ride_pose: 47 of 49, both DISMOUNT, the third unproved thing ("getting off by the saddle").** With the test's own DISMOUNT_TRACE:
+- **The far hand (l) holds the pommel well to frame 16 and is then torn off it:** wrist to pommel 0.01 to 0.07 m until f16, 0.13 at f17, 0.40 at f19, 1.07 at f22, 1.64 at f34. Its shoulder is 0.56 m from the pommel at f16 and 0.68 at f19: beyond the arm's length, so `hold` lets go (far > 10 to 13 voxels), long before the feet are down. The rest of the way it hangs. Either he comes down nearer to the pommel, or that hand goes over to the cantle as well, or the row asks it only while the arm reaches.
+- **The near hand (r) is late on the cantle and then stays too long:** 0.13 to 0.44 m off the pommel from f05 to f21 (the test lets it be anywhere between pommel and cantle, this may be fair), on the pommel or cantle from f23 to f31, but by then his shoulder is 0.31 m UNDER the wrist: that is the "0.14 m above" row, an arm stretched up at a saddle he has already come down from. It lets go at f33, in one frame (0.07, 0.32, 0.82).
 
 0 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
