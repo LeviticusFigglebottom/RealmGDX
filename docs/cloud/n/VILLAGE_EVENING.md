@@ -25,6 +25,15 @@ Rules `game/world/townlife/tavern_evening.gd`, the part `parts/town_evening.gd`,
 - **Plague or unrest:** no last table, the house shuts early. **Siege:** everybody is at home, only the keeper is there.
 - **Nobody there:** the keeper sits down with him, tells the day and the road, and throws dice.
 
+## A town: each house the common room of its quarter (`claude/cloud-n-quarters`, the lead's order of 25 December)
+- **Who sits where:** everybody goes to the inn or tavern nearest to where he works, else lives; a house of another quarter counts 40 m further off. Whoever has a stall goes to the inn, where the strangers are. Four regulars in each house every night.
+- **Why today:** a third of the guests are others from one night to the next, by the day's own lot; a market day sends half as many more from the market, a day of rest the workshops and the temple. The card says who has come from which quarter and what the day was there: `quarters` in `evening.json`, eight quarters, by market, rest, feast, fire, curfew, famine, war, siege, plague, unrest.
+- **What a quarter tells:** how many of its houses were open today, and two of them by name.
+- **A curfew:** in a town's own trouble nobody crosses the town for a drink, and all are at home by the bell. Where the realm has a curfew by law (`TownCity.law_bell`, U's `RealmLawBook`) they go home before ten, those from another quarter first, and an inn's regulars stay where they sit till morning.
+- **Fourteen are drawn** in a town's house, the keeper always among them.
+- **Where the plan's quarters come in:** one function, `CityDay.quarter_of(building)`: `quarter` if the plan has it, else `district`.
+- Evebrook (seed 1), 20:00, a day of rest: The Drover's Bed 33 (25 workshops, 5 market, 3 temple), Eydlaug's Alehouse 22 (all market).
+
 ## The table (by keys, near country, 25 December; `test_n_evening_e2e`)
 | Seed | Place | 18:30 | 20:00 | 22:00 |
 |---|---|---|---|---|
@@ -47,6 +56,6 @@ Rules `game/world/townlife/tavern_evening.gd`, the part `parts/town_evening.gd`,
 `game/world/settlement/tools/inn_look.gd` draws an inn's room with its people. Seen with it (llvmpipe / NOT GPU-verified): two inns, everybody on a bench or stool round the fire, knees free. The first version had people with their faces to the wall and two rows on one bed; a seat now wants room for the knees or a table before it.
 
 ## Not done
-- He himself does not sit down: the card stands for it.
+- He himself does not sit down yet: `TownEvening` keeps a seat free and calls `RigActor.take_seat` as soon as the motion lane has it (INBOX_LEAD, 12:52 UTC).
 - The song is words; the inn's music is the world's own (AU), and does not know which song was called for.
-- At most ten are drawn in the room, whoever else is there is only counted.
+- At most ten are drawn in a village's room, fourteen in a town's; whoever else is there is only counted.

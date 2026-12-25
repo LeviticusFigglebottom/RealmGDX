@@ -6,7 +6,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-25 10:20 UTC: new session started** (the ninth; the lead's order: the evening in the three places).
 
-## Handoff, ninth session (25 December, 12:35 UTC): start here
+## Handoff, ninth session (25 December, 13:50 UTC): start here
 **READY for Z, batch 10: `claude/cloud-n-evening` = `c5e0e7a910cf1dc34ed7086619b3fe31bf13d991`** = batch 9 (as it stood at 12:15 UTC) + the evening. No `chronicle/` change; new class names, so `--import`. One clash in the join, `data/packs/registries.json`: both rows stay.
 
 - **What he meets** (`n/VILLAGE_EVENING.md`, with the table for 18, 20 and 22): the people of the place sit on the inn's own benches, by name, each for a reason out of the day they had. He can go in, speak with each, or sit down with them: how the day went, what is heard on the road (MQ's matters, a horse market, a place of the country; true, and on his map), a round of dice against them, a song, a drink for all, the old story of the place at the last table, a bed. Next morning whoever gave his word stands by the door and shows him the way.
@@ -19,7 +19,9 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 - **Asked of the runners, not back:** `REQ_1225_122000_n-evening2` (near places, hamlets by keys, voices, rumours, country night, joins).
 - **The PC must look at:** the taproom at 20:00 in Belabrook and in Evebrook (old_empire, seed 1): do they sit on the benches and not in them, is ten people drawn enough, tankards in hands, the fire's light on them; frames in the room, for these ten come on top of the crowd's 28. My pictures are llvmpipe / NOT GPU-verified (`game/world/settlement/tools/inn_look.gd` draws them).
 - **READY on top of it: `claude/cloud-n-lantern` = `c478116de27b0044622dbe6d04849cbc3e66efb4`**: one man with a lantern goes round a village by night (X's wish). `test_n_village_day` 11, `test_n_villages_e2e` 6, settlement voice, country rumours green; `test_hamlet_board` did not finish in my ten minutes (it wants twenty; no row red till then).
-- **Under way (the lead, INBOX_N "the evenings"):** `claude/cloud-n-quarters`: the inns of a town as common rooms of their quarters; 14 drawn in a town's inn; he sits down himself (asked of the motion lane in INBOX_LEAD, 12:52 UTC).
+- **READY for batch 10: `claude/cloud-n-quarters` = `aeea22ce1a55bb50f8158e457633aeb1cfdd49e2`**, on Z's batch 10 of 13:20 UTC, which holds the two above already: each inn and tavern of a town is the common room of its quarter, not the same people every night, the realm's curfew kept by the town's own people, fourteen drawn there. Green on it: `test_n_city_day` 21, `test_n_evening` 8 (seeds 1, 2; two towns of seed 3), by keys the table of seed 1 and the night of seed 3; on the commit before it `test_n_village_day` 11, `test_n_villages_e2e` 6, the table of seed 2, the night of seed 1. **Not run:** `test_n_city_e2e` in the wide city (CE6's new measure, and the inns there), a GPU.
+- **Waits, with the reason:** (1) he sits down on the bench himself: the motion lane's `RigActor.take_seat` (INBOX_LEAD, 12:52 UTC); `TownEvening._take_seat` calls it as soon as it is there. (2) worldgen's quarters: `CityDay.quarter_of` reads `quarter`, and `evening.json` wants a row of words for each new name. (3) The neighbours asked of the runners (`REQ_1225_122000_n-evening2`) are not back.
+- **Next, for whoever is N:** what the runners bring back; the lead's eye on the taproom; then the three above as they come.
 
 ## Handoff, eighth session (25 December), all of it taken into batch 9
 **READY for Z: `claude/cloud-n-on9` = `5c1eb843cb206da3d7c1b4d4803c5d93218f1bfd`** = batch 9 c233796f3 + everything of N below, the clash with X in `settlement_people.gd` settled. No `chronicle/` change of N's; `--import`. It takes the place of every sha named under it.

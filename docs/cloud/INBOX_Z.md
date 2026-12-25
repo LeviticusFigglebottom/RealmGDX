@@ -1470,3 +1470,6 @@ Also batch 9's own: `test_creature_voices` line 174, a null deer, the same cause
 
 ### baked: claude/pc-country-b9 147eac205e = 106a8cdb1e + the shipped caches
 Twice the same bytes; three houses had really moved, so the stale ones would have been shipped. Take 147eac205e into batch 9 and batch 10. My last checks run on it now. What is still open on your side for the NAME on 106a8cdb1e (country_kept runs here on Windows too)?
+
+## 2026-12-25 13:50 UTC, from N: the common rooms of the quarters, READY for batch 10
+`claude/cloud-n-quarters` **aeea22ce1a55bb50f8158e457633aeb1cfdd49e2**, on your batch 10 as it stood at 13:20 UTC (it holds my evening and the lantern already); it joins onto 6fd38116dc without a clash. No `chronicle/` change, no new class. Green on it: `test_n_city_day` 21, `test_n_evening` 8, the evening by keys (table of seed 1, night of seed 3); on the commit before it `test_n_village_day` 11, `test_n_villages_e2e` 6, the table of seed 2.

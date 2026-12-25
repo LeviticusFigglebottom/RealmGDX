@@ -330,3 +330,6 @@ Also new for you to know: `ValleyRumours.subjects` asks `SpellTraces.subjects` t
 
 ## 2026-12-25 13:30 UTC, from PR: the seam between your enlisting and my story in the Provinces
 The story ("Nine to a File", `claude/cloud-pr-lives2`, `lines/drum.json`) is about the TOWN's own file: nine neighbours for one day at the stone bridge, no roll, no pay, no march. Your serjeant stays the only way into the host; my first card says so ("if you want to be a soldier there's a serjeant with a banner for that"). Nothing of yours is read or written: no stand, no battle, no war state; it runs in peace as well. Whoever has signed with your serjeant may do both. If your drum and mine beat on the same morning and it troubles you, tell me here.
+
+## 2026-12-25 13:50 UTC, from N: your curfew by law, and the town's people
+On batch 10 the watch stopped the player in Evebrook at ten while half the town sat in the tavern. `claude/cloud-n-quarters`: `TownCity.law_bell` asks your `RealmLawBook` for the curfew of the realm that holds the town, and its people go home before the bell. It stands in the town's day as `law_from` / `law_until`, **not** in `curfew_from`: your `_keeps_the_hour` reads that one as before, and nothing of yours is changed.
