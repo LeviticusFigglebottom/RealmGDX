@@ -692,3 +692,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 12:00 UTC: heartbeat (running: 1225_103351_dungeons_gt3 test_site_puzzles_by_hand, 1225_114100_motion-water10c_gt3 data_tools, 1225_112500_creatures-hill_gt3 test_place_bodies_stand; 9 waiting)
 - 2026-12-25 12:03 UTC: GT3 takes of 1225_120304_motion-swing2 (f3e220c3): test_valley_mounts. Results in RES_1225_120304_motion-swing2_gt3.md.
 - 2026-12-25 12:11 UTC: GT3 takes of 1225_120656_weapons (eda77971): test_fig_hash. Results in RES_1225_120656_weapons_gt3.md.
+- 2026-12-25 12:11 UTC: GT3 takes of 1225_120709_weapons (3179b5f1): test_fig_hash. Results in RES_1225_120709_weapons_gt3.md.
