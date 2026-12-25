@@ -315,6 +315,7 @@ static func _lamp_on_the_way(world: ValleyWorld, built: Dictionary, b: DungeonBe
 static func below_prompt(lv: LivingValley) -> String:
 	var self_w := of(lv)
 	var s := _session(lv)
+	TownSights.went_below(s, _slot(lv))          # his knot on the rail (nothing of ValleyLife ticks down here)
 	if self_w == null or WaysDown.state(s, _slot(lv)).is_empty() or lv.site_dungeon_slot_here() >= 0:
 		return ""
 	var here := String(WaysDown.job("lamp")["door"])

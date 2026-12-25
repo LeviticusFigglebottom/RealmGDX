@@ -987,24 +987,24 @@
   ],
   "feast.none.dark": [
    "{feast.name|cap} is {feast.said}. We keep it indoors: a sheaf over the hearth, and the bar on the door.",
-   "They lit a fire in the square for it when I was small. Nobody lights one now. A fire can be seen.",
+   "There was dancing in the square for it when I was small. Nobody dances now. You could not hear what was coming.",
    "My mother danced at {feast.name}. I've never seen it danced.",
    "A crust each, and a word for whoever isn't here. That's what is left of the feast."
   ],
   "fate.heir.died": [
-   "{fate.old_ruler} died {fate.ago}. {fate.ruler|cap} rules {fate.realm} now.",
+   "{fate.old_ruler|cap} died {fate.ago}. {fate.ruler|cap} rules {fate.realm} now.",
    "You'll have heard about {fate.old_ruler}. Dead, {fate.ago}. It's {fate.ruler} we bow to now.",
    "They rang the bells for {fate.old_ruler} {fate.ago}. {fate.ruler|cap} got the seat, and half the old friends.",
    "We put {fate.old_ruler} in the ground {fate.ago}. Now it's {fate.ruler}, and nobody knows what to expect."
   ],
   "fate.heir.battle": [
-   "{fate.old_ruler} fell in battle {fate.ago}. {fate.ruler|cap} rules {fate.realm} now.",
+   "{fate.old_ruler|cap} fell in battle {fate.ago}. {fate.ruler|cap} rules {fate.realm} now.",
    "They carried {fate.old_ruler} home on a shield {fate.ago}. {fate.ruler|cap} was on the throne before the funeral.",
-   "{fate.old_ruler} rode at the front, {fate.ago}, and that was the end of it. We follow {fate.ruler} now."
+   "{fate.old_ruler|cap} rode at the front, {fate.ago}, and that was the end of it. We follow {fate.ruler} now."
   ],
   "fate.heir.gallows": [
    "They hanged {fate.old_ruler} {fate.ago}. {fate.ruler|cap} rules {fate.realm} now, and sleeps badly, I'd think.",
-   "{fate.old_ruler} went to the gallows {fate.ago}. A ruler, on a rope. {fate.ruler|cap} has the seat."
+   "{fate.old_ruler|cap} went to the gallows {fate.ago}. A ruler, on a rope. {fate.ruler|cap} has the seat."
   ],
   "fate.heir.sits": [
    "{fate.ruler|cap} rules {fate.realm} now. It happened {fate.ago}, and we're still getting used to it.",
@@ -1013,11 +1013,11 @@
   "fate.coup": [
    "{fate.ruler|cap} threw {fate.old_ruler} out {fate.ago}, and took {fate.realm} by force. Mind what you say about it.",
    "It wasn't a crowning, whatever they call it. {fate.ruler|cap} came for {fate.old_ruler} {fate.ago}, with swords.",
-   "{fate.old_ruler} ruled us, and then one night {fate.ruler} did. That was {fate.ago}."
+   "{fate.old_ruler|cap} ruled us, and then one night {fate.ruler} did. That was {fate.ago}."
   ],
   "fate.claim": [
    "{fate.ruler|cap} claimed the throne of {fate.realm} {fate.ago}, and {fate.old_ruler} lost it.",
-   "{fate.old_ruler} is out and {fate.ruler} is in. It was {fate.ago}, and people still argue whose right it was."
+   "{fate.old_ruler|cap} is out and {fate.ruler} is in. It was {fate.ago}, and people still argue whose right it was."
   ],
   "fate.fallen": [
    "{fate.realm|cap} is no more. {fate.conqueror|cap} took the last of it {fate.ago}.",

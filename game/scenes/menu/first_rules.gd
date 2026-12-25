@@ -8,6 +8,7 @@ extends VBoxContainer
 
 signal changed(key: String)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const WholeWords := preload("res://ui/kit/whole_words.gd")
 const WordRow := preload("res://ui/kit/word_row.gd")
@@ -150,4 +151,4 @@ static func _same(a: Variant, b: Variant) -> bool:
 ## A value no choice names: what the picked world brings, or what the player set in Advanced.
 static func held_words(v: Variant, of_world: bool) -> String:
 	var t := M6SchemaConfig._trim_num(v) if v is float or v is int else M6SchemaConfig.option_label(str(v)).to_lower()
-	return ("This world's own: %s" if of_world else "As you set it: %s") % t
+	return ScreenWords.put(ScreenWords.w("new_game.this_worlds_own_s") if of_world else ScreenWords.w("new_game.as_you_set_it_s"), [t])

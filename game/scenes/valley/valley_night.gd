@@ -14,6 +14,7 @@ extends RefCounted
 ## Per player slot where a slot acts; no singletons. The one roll of a night is a counter draw (RealmRng), the answers of
 ## a watchman or a thief hash the night, so asking again is no new throw.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const DATA_PATH := "progression/night_live.json"
 const DAY := 1440
 const E := preload("res://people/people_enums.gd")
@@ -156,7 +157,7 @@ static func proclamation(session: Object) -> String:
 	var names: Dictionary = s.get(&"town_names") if s != null and s.get(&"town_names") is Dictionary else {}
 	var ruler := String(names.get("ruler", ""))
 	var nights := (int(c["until"]) - int(c["at"]) + DAY - 1) / DAY
-	return word("procl", {"ruler": ruler if ruler != "" else "the watch", "why": word("why_" + String(c["reason"])), "town": String(names.get("settlement", "the town")),
+	return word("procl", {"ruler": ruler if ruler != "" else ScreenWords.w("valley.night.the_watch"), "why": word("why_" + String(c["reason"])), "town": String(names.get("settlement", ScreenWords.w("valley.night.the_town"))),
 		"from": clock(from_hour()), "until": clock(until_hour()), "nights": maxi(1, nights), "last": date(int(c["until"]))})
 
 
@@ -273,7 +274,7 @@ static func do_theft(session: Object, af: Dictionary, witnesses: Array) -> void:
 	var s := store_of(session)
 	var coin := take_of(s, int(af["victim"]))
 	af["coin"] = coin
-	af["ev"] = _deed(session, "Theft", int(af["who"]), int(af["victim"]), witnesses, [coin, E.DF_UNSEEN_BY_VICTIM], "night")
+	af["ev"] = _deed(session, "Theft", int(af["who"]), int(af["victim"]), witnesses, [coin, E.DF_UNSEEN_BY_VICTIM], "night")  # l10n: ok (a deed's kind in the rules)
 	var u: Array = state(session)["unknown"]
 	u.append(int(af["ev"]))
 	while u.size() > UNKNOWN_KEEP:
@@ -365,7 +366,7 @@ static func report(session: Object, court: ValleyCourt, slot: int, af: Dictionar
 	if hear <= now:
 		hear += DAY
 	var bench := bool(court.may_judge(slot).get("ok", false))
-	var case := court.add_report(who, victim, words, String(ch.get("deed", "Theft")), int(ch.get("fine_cp", 25)), int(af["ev"]),
+	var case := court.add_report(who, victim, words, String(ch.get("deed", "Theft")), int(ch.get("fine_cp", 25)), int(af["ev"]),  # l10n: ok (a deed's kind in the rules)
 		{"proof": mini(proof, 95), "report_slot": slot, "coin": int(af["coin"])})
 	if case.is_empty():
 		return {"ok": false}

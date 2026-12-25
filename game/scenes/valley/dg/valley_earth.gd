@@ -1150,7 +1150,7 @@ func _terrain_nodes(tile: Vector2i, f: VoxelTerrainField, t: int) -> Dictionary:
 	var out := {"root": null, "tile": null, "block": null, "others": PackedInt32Array(), "name": "Tile_%d_%d" % [ti, tj]}
 	var home := VLB.WORLD_BOUNDS.has_point((Vector2(tile) + Vector2(0.5, 0.5)) * 64.0)
 	var root: Node3D = null
-	var bname := "Ground"
+	var bname := "Ground"  # l10n: ok (a node's name)
 	if home:
 		root = world.overworld._terrain_root
 		bname = "Block_%d_%d" % [ti / 2, tj / 2]

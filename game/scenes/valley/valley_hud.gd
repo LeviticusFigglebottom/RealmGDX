@@ -17,6 +17,7 @@ extends CanvasLayer
 ## set_lock_on_world(), set_lock_on_canvas(), clear_lock_on(), show_combat_target(), set_target_poise().
 ## One HUD per player: keyed by `active_slot` (no player singletons, no RNG).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _SkinLib = preload("res://ui/ui_skin.gd")
 const LandOf := preload("res://world/region/land_of.gd")
 const _NoticeToastBar = preload("res://ui/notice_toast_bar.gd")
@@ -133,6 +134,9 @@ var _target_locked: bool = false
 
 var refresh_count: int = 0
 var _last_district_name: String = ""
+var _places_near: Array[Dictionary] = []      # the few wild places on the compass, asked for every PLACES_EVERY_MS
+var _places_next := 0
+var _places_slot := -1
 
 var _prompt_panel: PanelContainer
 var _prompt_key: _KeyCap
@@ -339,7 +343,8 @@ func is_goal_visible() -> bool:
 var _goal_on_card := false            # the guided road's card is open and says the same step
 
 
-## The goal is told once: while the card with the followed step is open the line steps aside.
+## The goal is told once: while the card with the followed step is open the line steps aside. And it rests while he fights
+## a dungeon's master, and below ground when the goal is not down there.
 func set_goal_on_card(on: bool) -> void:
 	if on != _goal_on_card:
 		_goal_on_card = on
@@ -352,12 +357,28 @@ func set_goal(text: String) -> void:
 		return
 	_goal_text = t
 	_goal_lbl.text = t
-	var font := _goal_lbl.get_theme_font(&"font")
-	var fs := _goal_lbl.get_theme_font_size(&"font_size")
-	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else 360.0
-	_goal_lbl.custom_minimum_size = Vector2(clampf(ceilf(w) + 2.0, 60.0, 380.0), 0.0)
-	_goal_panel.reset_size()
+	_fit_goal()
 	_sync_ambient_visibility()
+
+
+## The goal's plate as large as its words: a wrapped label tells its height only once it has its width.
+func _fit_goal() -> void:
+	_goal_lbl.custom_minimum_size = Vector2(maxf(60.0, _snug(_goal_lbl, 380.0)), 0.0)
+	_goal_lbl.size = Vector2(_goal_lbl.custom_minimum_size.x, 0.0)
+	_goal_lbl.update_minimum_size()
+	_goal_panel.reset_size()
+
+
+## As wide as the longest of its lines when they wrap at `widest`: no bare strip is left where a word went to the next line.
+static func _snug(l: Label, widest: float) -> float:
+	var p := TextParagraph.new()
+	p.width = widest
+	p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	p.add_string(l.text, l.get_theme_font(&"font"), l.get_theme_font_size(&"font_size"))
+	var w := 0.0
+	for i in p.get_line_count():
+		w = maxf(w, p.get_line_width(i))
+	return minf(ceilf(w) + 2.0, widest)
 
 
 func is_location_banner_visible() -> bool:
@@ -533,7 +554,7 @@ func notify_district_change(district_name: String, chronicle: Object = null, in_
 	if clean_name == "" or clean_name == _last_district_name:
 		return false
 	_last_district_name = clean_name
-	var sub := (dungeon_line if dungeon_line != "" else "Beneath the Stones") if in_dungeon else _banner_time_of_day(chronicle)
+	var sub := (dungeon_line if dungeon_line != "" else ScreenWords.w("valley.hud.beneath_the_stones")) if in_dungeon else _banner_time_of_day(chronicle)
 	_last_banner_key = "%s|%s" % [clean_name, "dungeon" if in_dungeon else "surface"]
 	show_location_banner(clean_name, sub, LOCATION_BANNER_DURATION_S)
 	return true
@@ -873,6 +894,9 @@ func set_target_poise(ratio: float) -> void:
 const LANDMARK_SIGNS := {"tavern_door": "mug", "smithy_yard": "craft", "barrow_mouth": "arch"}
 const _QuestGoal := preload("res://quests/quest_goal.gd")
 const _GoalMark := preload("res://ui/kit/goal_mark.gd")
+const _PlaceBook := preload("res://ui/map/place_book.gd")
+const _PlaceSign := preload("res://ui/map/place_sign.gd")
+const PLACES_EVERY_MS := 1000
 const QUEST_MARKS_PREF := "gameplay.quest_marks"
 const GOAL_EVERY_S := 0.1
 const LEVEL_M := 2.5                   # this much higher or lower the goal is on another floor
@@ -1049,12 +1073,16 @@ func update_state(state: Dictionary) -> void:
 ## Action feedback line (save, rest, deed), bottom centre above the caption.
 ## Cloud Z: toasts shown, and toasts that replaced another before it had been up TOAST_READ_S (a line nobody could
 ## read: two systems speaking at once, as a night's rest and the morning's notices did; test_z_long_play LP5). A
-## toast that arrives while the last one is still unread is stacked above it (newest first, at most TOAST_STACK
-## lines) and the panel stays up for the longer of the two; nothing is erased unread.
+## toast that arrives while the last one is still unread is stacked above it (newest first, at most TOAST_STACK of them
+## and TOAST_LINES written lines: the oldest goes, whole; no notice is cut in its middle), and the panel stays up for
+## the longer of the two.
 const TOAST_READ_S := 1.0
 var _toast_keep_s := 0.0
 var keep_waits := false                # he is held where he was set down
 const TOAST_STACK := 3
+const TOAST_LINES := 5
+const TOAST_WIDE_DU := 520.0
+const TOAST_LETTERS_PER_S := 20.0      # a long notice stands as long as it takes to read
 ## Tests only (test_z_long_play LP7, the planted fault): true replaces an unread toast, as before cloud Z.
 static var planted_no_stack := false
 var toasts_shown := 0
@@ -1084,21 +1112,32 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 			toasts_stacked += 1
 			var lines := Array(_status_toast_lbl.text.split("\n"))
 			lines.push_front(text)
-			text = "\n".join(PackedStringArray(lines.slice(0, TOAST_STACK)))
+			lines = lines.slice(0, TOAST_STACK)
+			while lines.size() > 1 and _toast_rows("\n".join(PackedStringArray(lines))) > TOAST_LINES:
+				lines.pop_back()
+			text = "\n".join(PackedStringArray(lines))
 			duration = maxf(duration, _status_toast_timer)
 	elif unread and text != "" and _status_toast_lbl.text.split("\n").has(text):
 		return                                   # the same line again while it is still up
+	duration = maxf(duration, 1.0 + text.length() / TOAST_LETTERS_PER_S)
 	_toast_dur = duration
 	_status_toast_lbl.text = text
 	if shown_hook.is_valid() and msg.strip_edges() != "":
 		shown_hook.call(msg.strip_edges())
 	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
-	var font := _status_toast_lbl.get_theme_font(&"font")
-	var fs := _status_toast_lbl.get_theme_font_size(&"font_size")
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else 320.0
-	_status_toast_lbl.custom_minimum_size = Vector2(clampf(ceilf(w) + 2.0, 80.0, 520.0), 0.0)
+	_status_toast_lbl.custom_minimum_size = Vector2(maxf(80.0, _snug(_status_toast_lbl, TOAST_WIDE_DU)), 0.0)
 	_status_toast_timer = duration
 	_sync_ambient_visibility()
+
+
+## How many written lines `text` takes in the toast's widest panel.
+func _toast_rows(text: String) -> int:
+	var font := _status_toast_lbl.get_theme_font(&"font")
+	var fs := _status_toast_lbl.get_theme_font_size(&"font_size")
+	var n := 0
+	for one: String in text.split("\n"):
+		n += maxi(1, roundi(font.get_multiline_string_size(one, HORIZONTAL_ALIGNMENT_LEFT, TOAST_WIDE_DU, fs).y / font.get_height(fs)))
+	return n
 
 
 func tick_hud_effects(dt: float) -> void:
@@ -1290,6 +1329,17 @@ func _sync_heading() -> void:
 					if Vector2(delta.x, delta.z).length() > 4.0:
 						var bearing := compass_bearing(delta)
 						landmarks.append({"bearing": bearing, "kind": LANDMARK_SIGNS[ak]})
+	if not underground and known != null and world_v is ValleyWorld:
+		var from := Vector2(actor.global_position.x, actor.global_position.z)
+		if Time.get_ticks_msec() >= _places_next or _places_slot != active_slot:
+			_places_next = Time.get_ticks_msec() + PLACES_EVERY_MS
+			_places_slot = active_slot
+			_places_near = _PlaceBook.near(p, active_slot, from)
+		for r: Dictionary in _places_near:
+			var to: Vector2 = r["at"]
+			if [goal, goal_pin].any(func(g: Dictionary) -> bool: return not g.is_empty() and to.distance_to(Vector2(g["pos"].x, g["pos"].z)) < 14.0):
+				continue
+			landmarks.append({"bearing": compass_bearing(Vector3(to.x - from.x, 0.0, to.y - from.y)), "kind": "wild", "sign": _PlaceSign.sign_of(String(r["poi"]), String(r["family"])), "state": r["state"]})
 	if _compass_ribbon != null:
 		_compass_ribbon.set_goals(_goal_on_ribbon(goal, actor), _goal_on_ribbon(goal_pin, actor))
 		_compass_ribbon.no_distance = _target_panel != null and _target_panel.visible       # a foe's bar has that place
@@ -1387,7 +1437,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_st.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[@interact] Use %s" % String(near_st.get("short_label", "Station"))
+					best_txt = ScreenWords.raw("valley.living.use", {"short_label": String(near_st.get("short_label", ScreenWords.w("valley.hud.station")))})
 
 		var enc_v: Variant = parent_scene.get("road_encounters")
 		if enc_v != null and is_instance_valid(enc_v) and enc_v.has_method(&"find_nearest_encounter"):
@@ -1396,7 +1446,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_enc.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[@interact] Speak with %s" % String(near_enc.get("short_label", "Traveller"))
+					best_txt = ScreenWords.raw("valley.living.speak_with", {"short_label": String(near_enc.get("short_label", ScreenWords.w("valley.hud.traveller")))})
 
 		var wild_v: Variant = parent_scene.get("wilderness_sites")
 		if wild_v != null and is_instance_valid(wild_v) and wild_v.has_method(&"find_nearest_site"):
@@ -1405,7 +1455,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_w.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[@interact] Inspect %s" % String(near_w.get("short_label", "Landmark"))
+					best_txt = ScreenWords.raw("valley.living.inspect", {"short_label": String(near_w.get("short_label", ScreenWords.w("valley.hud.landmark")))})
 
 		var ws_v: Variant = parent_scene.get("pillar_hub")
 		if ws_v != null and is_instance_valid(ws_v) and ws_v.has_method(&"find_nearest_waystone"):
@@ -1414,7 +1464,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_ws.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[@interact] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
+					best_txt = ScreenWords.raw("valley.living.inspect", {"short_label": String(near_ws.get("short_label", ScreenWords.w("valley.hud.notice_post")))})
 
 	# The old Flagon/smithy/barrow uses: the scene's own table (LivingValley.legacy_use), the one the key acts by.
 	if parent_scene.has_method(&"legacy_use"):
@@ -1431,7 +1481,7 @@ static func _smithy_prompt(scene: Object, txt: String) -> String:
 	if bl == null:
 		return txt
 	var chk := bl.bound_check(int(scene.get(&"local_slot")), "shift")
-	return txt if bool(chk["ok"]) else "%s: worked today, again after dawn (%s)" % [txt, String(chk["at"])]
+	return txt if bool(chk["ok"]) else ScreenWords.w("valley.hud.worked_today_again_after_dawn", {"txt": txt, "at": String(chk["at"])})
 
 
 ## Where a legacy anchor's act really happens. "smithy_yard" was a point on the green 4 m south of its centre with
@@ -1472,7 +1522,7 @@ static func time_of_day_for_hour(hour_f: float) -> String:
 
 static func _poetic_time_of_day(chronicle: Object) -> String:
 	if chronicle == null or not chronicle.has_method(&"get_tick"):
-		return "Golden Afternoon"
+		return ScreenWords.w("valley.hud.golden_afternoon")
 	var tick := int(chronicle.call(&"get_tick"))
 	return time_of_day_for_hour(float((tick / 60) % 24))
 
@@ -1592,8 +1642,9 @@ func _build_hud() -> void:
 	_target_poise_bar = _PoiseLine.new(300.0)
 	_target_poise_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tv.add_child(_target_poise_bar)
-	_target_sub_lbl = _hud_label(14, _Art.FONT_BODY_ITALIC)
+	_target_sub_lbl = _hud_label(18, _Art.FONT_BODY, _Metrics.FLOOR_BODY)      # "Blocked": his only word on whether the arrow counted
 	_target_sub_lbl.name = "TargetNote"
+	_target_sub_lbl.set_meta(&"hud_font_full_scale", true)
 	_target_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_target_sub_lbl.visible = false
 	tv.add_child(_target_sub_lbl)
@@ -1700,7 +1751,6 @@ func _build_hud() -> void:
 	_status_toast_lbl.set_meta(&"hud_font_full_scale", true)
 	_status_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status_toast_lbl.custom_minimum_size = Vector2(320, 0)
-	_status_toast_lbl.max_lines_visible = 3
 	srow.add_child(_status_toast_lbl)
 
 	# 8b. The goal line, top left under the captions: the step the player is on (ValleyFirstHour)
@@ -1713,7 +1763,7 @@ func _build_hud() -> void:
 	_goal_lbl.name = "GoalWords"
 	_goal_lbl.set_meta(&"hud_font_full_scale", true)
 	_goal_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_goal_lbl.max_lines_visible = 2
+	_goal_lbl.max_lines_visible = 4            # the longest goal at the largest text (ValleyFirstHour cuts at 96 letters)
 	_goal_panel.add_child(_goal_lbl)
 
 	# 8c. The awareness eye (ValleyAwareness feeds it): who sees the player while he sneaks or does wrong
@@ -1783,10 +1833,11 @@ func _apply_skins() -> void:
 	# muted "Chilled" was unreadable over the yard at every resolution).
 	_condition_lbl.add_theme_color_override(&"font_color", ink)
 	_location_banner.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(34, 12, 34, 14)}))
-	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 10, 30, 12)}))
-	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
-	_status_toast_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
-	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(22, 7, 22, 7)}))
+	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(38, 10, 38, 12)}))
+	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(38, 9, 30, 9)}))
+	_status_toast_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(38, 9, 30, 9)}))
+	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/caption_pill", {modulate = wash_mod, content = Vector4(32, 10, 32, 10)}))      # its own quiet frame: over a house front the wash was part of the timbers
+	_fit_goal()
 	_compass_ribbon.apply(s, ink, gilt)
 	_goal_sign.gilt = gilt
 	_goal_sign.h = 19.0 * s
@@ -1864,7 +1915,7 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 
 	# Trigger transient 3.5 s Location / Time-of-Day banner on arrival or transition
 	var loc_name := (dungeon_name if dungeon_name != "" else String(BarrowEnd.text()["name"])) if in_dungeon else (_last_district_name if _last_district_name != "" else sname)
-	var loc_sub := "Beneath the Stones" if in_dungeon else _banner_time_of_day(session.chronicle)
+	var loc_sub := ScreenWords.w("valley.hud.beneath_the_stones") if in_dungeon else _banner_time_of_day(session.chronicle)
 	var banner_key := "%s|%s" % [loc_name, "dungeon" if in_dungeon else "surface"]
 	if banner_key != _last_banner_key:
 		_last_banner_key = banner_key
@@ -1882,13 +1933,13 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 	var in_water := bool(sst.get("in_water", false)) or bool(sst.get("swimming", false))
 	var cond_parts: PackedStringArray = []
 	if bool(sst.get("swimming", false)):
-		cond_parts.append("Swimming")
+		cond_parts.append(ScreenWords.w("valley.hud.swimming"))
 	elif bool(sst.get("in_water", false)):
-		cond_parts.append("Wading")
+		cond_parts.append(ScreenWords.w("valley.hud.wading"))
 	if float(nst.get("cold", 0.0)) >= 35.0:
-		cond_parts.append("Chilled")
+		cond_parts.append(ScreenWords.w("valley.hud.chilled"))
 	elif float(nst.get("wetness", 0.0)) >= 45.0:
-		cond_parts.append("Soaked")
+		cond_parts.append(ScreenWords.w("valley.hud.soaked"))
 	var heat_word := ValleyOpenSky.hud_word(nst)      # cloud WE
 	if heat_word != "":
 		cond_parts.append(heat_word)
@@ -1970,7 +2021,7 @@ func _ensure_windows() -> void:
 	lg.configure({realm_material = "manuscript", max_size = Vector2(1100, 760), scrim_alpha = 0.5})
 	lg.visible = false
 	win_layer.add_child(lg)
-	lg.set_title("Your Worldline", "What has followed from your deeds")
+	lg.set_title(ScreenWords.w("valley.hud.your_worldline"), ScreenWords.w("valley.hud.what_has_followed_from_your"))
 	lg.close_requested.connect(_close_windows_from_ui)
 	var lg_scroll := ScrollContainer.new()
 	lg_scroll.name = "WorldlineLedgerScroll"
@@ -1992,7 +2043,7 @@ func _ensure_windows() -> void:
 	wl.configure({realm_material = "forge_iron", max_size = Vector2(1180, 760), scrim_alpha = 0.5})
 	wl.visible = false
 	win_layer.add_child(wl)
-	wl.set_title("Worldline", "What follows from a deed")
+	wl.set_title(ScreenWords.w("valley.hud.worldline"), ScreenWords.w("valley.hud.what_follows_from_a_deed"))
 	wl.close_requested.connect(_close_windows_from_ui)
 	# The report is taller than any window: it scrolls inside the frame instead of running off the screen.
 	var wl_scroll := ScrollContainer.new()
@@ -2014,7 +2065,7 @@ func _ensure_windows() -> void:
 	mp.configure({realm_material = "manuscript", max_size = Vector2(1180, 740), scrim_alpha = 0.5})
 	mp.visible = false
 	win_layer.add_child(mp)
-	mp.set_title("The Living Valley", "Roads, rumours and prices as you know them")
+	mp.set_title(ScreenWords.w("valley.pause_menu.the_living_valley"), ScreenWords.w("valley.hud.roads_rumours_and_prices_as_you"))
 	mp.close_requested.connect(_close_windows_from_ui)
 	var mh := HBoxContainer.new()
 	mh.add_theme_constant_override(&"separation", 18)
@@ -2033,9 +2084,9 @@ func _ensure_windows() -> void:
 	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rv.add_theme_constant_override(&"separation", 8)
 	scroll.add_child(rv)
-	_map_quests_lbl = _map_section(rv, "Rumours and tasks")
-	_map_market_lbl = _map_section(rv, "Market prices here")
-	_map_journal_lbl = _map_section(rv, "Traveller's journal")
+	_map_quests_lbl = _map_section(rv, ScreenWords.w("valley.hud.rumours_and_tasks"))
+	_map_market_lbl = _map_section(rv, ScreenWords.w("valley.hud.market_prices_here"))
+	_map_journal_lbl = _map_section(rv, ScreenWords.w("valley.hud.travellers_journal"))
 	_map_modal = mp
 	_PadNav.attach(mp, {focus_root = scroll, scroll = scroll, on_close = _close_windows_from_ui})
 	_size_windows()
@@ -2170,27 +2221,22 @@ func _refresh_map_modal(session: ValleySession) -> void:
 		var st := String(q.get("state", "active")).to_upper()
 		var clk_d: Dictionary = q.get("clock", {}) if q.get("clock") is Dictionary else {}
 		var surfs: Dictionary = q.get("surfaces", {}) if q.get("surfaces") is Dictionary else {}
-		var clk := "%dd left" % int(clk_d.get("days_remaining", 0)) if st == "ACTIVE" else st.capitalize()
+		var clk := ScreenWords.w("valley.hud.d_left", {"days_remaining": int(clk_d.get("days_remaining", 0))}) if st == "ACTIVE" else st.capitalize()
 		qlines.append("• %s (%s) — %s" % [
 			String(surfs.get("title", q.get("quest_id", ""))),
 			String(q.get("settlement_name", "")),
 			clk,
 		])
 	if qlines.is_empty():
-		qlines.append("The valley is quiet for now. Listen at the tavern or walk the square for news.")
+		qlines.append(ScreenWords.w("valley.hud.the_valley_is_quiet_for_now"))
 	_map_quests_lbl.text = "\n".join(qlines)
 
 	if _map_market_lbl != null:
 		var pb := session.price_board(session.active_settlement_id)
 		var mlines: PackedStringArray = []
 		for r: Dictionary in pb.get("goods", []).slice(0, 5):
-			mlines.append("• %s — buy at %s, sell at %s (%s)" % [
-				String(r["label"]),
-				VoiceWords.money(int(r["shop_buy_cp"])),
-				VoiceWords.money(int(r["shop_sell_cp"])),
-				String(r["band"]),
-			])
-		_map_market_lbl.text = "\n".join(mlines) if not mlines.is_empty() else "Market prices unavailable."
+			mlines.append(ScreenWords.w("valley.hud.buy_at_sell_at", {"label": String(r["label"]), "shop_buy_cp": VoiceWords.money(int(r["shop_buy_cp"])), "shop_sell_cp": VoiceWords.money(int(r["shop_sell_cp"])), "band": String(r["band"])}))
+		_map_market_lbl.text = "\n".join(mlines) if not mlines.is_empty() else ScreenWords.w("valley.hud.market_prices_unavailable")
 
 	var pstate := session.surfaces.player_state(active_slot) if session.surfaces.has_player(active_slot) else {}
 	var jlines: PackedStringArray = []
@@ -2204,7 +2250,7 @@ func _refresh_map_modal(session: ValleySession) -> void:
 			var ne: Dictionary = nf_j[i]
 			jlines.append("• %s" % String(ne.get("text", "")))
 	if jlines.is_empty():
-		jlines.append("No journal entries yet. Rest at an inn, work a shift, trade, or wander the roads.")
+		jlines.append(ScreenWords.w("valley.hud.no_journal_entries_yet_rest_at"))
 	_map_journal_lbl.text = VoiceWords.say("\n".join(jlines))
 	if _map_canvas != null:
 		_map_canvas.queue_redraw()
@@ -2264,7 +2310,7 @@ static func map_hamlet_mark(h: Dictionary) -> Dictionary:
 	var fam := bool(h.get("famine", false))
 	var burn := bool(h.get("burned_granary", false))
 	if fam or burn:
-		return {"color": Color(0.92, 0.28, 0.22), "shape": "cross", "word": "famine" if fam else "granary burned"}
+		return {"color": Color(0.92, 0.28, 0.22), "shape": "cross", "word": "famine" if fam else ScreenWords.w("valley.hud.granary_burned")}
 	return {"color": Color(0.38, 0.78, 0.44), "shape": "ring", "word": ""}
 
 
@@ -2311,7 +2357,7 @@ class _ArtPiece extends Control:
 			return
 		var r := Rect2(Vector2.ZERO, size)
 		if flip_h:
-			r = Rect2(Vector2(size.x, 0.0), Vector2(-size.x, size.y))
+			r = Rect2(Vector2.ZERO, Vector2(-size.x, size.y))      # mirrored where it stands: the engine does not move it
 		draw_texture_rect(_Art.tex(art), r, false)
 
 
@@ -2478,6 +2524,10 @@ class _CompassRibbon extends Control:
 			if not goal.is_empty():             # the banner stands before it
 				var clear := absf(x - float(_spot(float(goal["bearing"]))["x"])) - (GOAL_H * 0.55 + 8.0) * _s
 				fade *= smoothstep(0.0, 8.0 * _s, clear)
+			if lm.has("sign"):
+				var wh := 17.0 * _s
+				_PlaceSign.draw(self, String(lm["sign"]), Vector2(x, blade_y - wh * 0.42), wh, "seen", dark, _ink, fade * (0.6 if String(lm["state"]) == "heard" else 1.0))
+				continue
 			_GoalMark.place(self, String(lm.get("kind", "")), Vector2(x, blade_y + 2.0 * _s), 11.0 * _s, _ink, 0.85 * fade)
 
 		var f := _font
@@ -2872,6 +2922,7 @@ class _SideMark extends Control:
 class _WindMark extends Control:
 	const IVORY := Color(0.93, 0.89, 0.78, 0.95)
 	const DARK := Color(0.04, 0.04, 0.05, 0.75)
+	const FEATHER := 1.7              # (at its first size it was lost among the flowers of a meadow)
 	var off := Vector2.ZERO
 	var _s := 1.0
 
@@ -2897,16 +2948,18 @@ class _WindMark extends Control:
 		var d := off.normalized() if off.length() > 1.0 else Vector2.RIGHT
 		var n := Vector2(-d.y, d.x)
 		if off.length() > 16.0 * _s:
-			draw_line(c + d * 9.0 * _s, at, Color(IVORY, 0.35), 1.2 * _s, true)
-		var pts := PackedVector2Array([at, at + (d * 5.0 + n * 4.0) * _s, at + (d * 14.0 + n * 3.2) * _s, at + d * 19.0 * _s,
-			at + (d * 12.0 - n * 2.6) * _s, at + (d * 5.0 - n * 3.0) * _s])
+			draw_line(c + d * 9.0 * _s, at, Color(DARK, 0.4), 3.0 * _s, true)
+			draw_line(c + d * 9.0 * _s, at, Color(IVORY, 0.55), 1.4 * _s, true)
+		var f := FEATHER * _s
+		var pts := PackedVector2Array([at, at + (d * 5.0 + n * 4.0) * f, at + (d * 14.0 + n * 3.2) * f, at + d * 19.0 * f,
+			at + (d * 12.0 - n * 2.6) * f, at + (d * 5.0 - n * 3.0) * f])
 		var back := PackedVector2Array()
-		var mid := at + d * 9.0 * _s
+		var mid := at + d * 9.0 * f
 		for p: Vector2 in pts:
-			back.append(p + (p - mid).normalized() * 1.5 * _s)
+			back.append(p + (p - mid).normalized() * 2.0 * _s)
 		draw_colored_polygon(back, DARK)
 		draw_colored_polygon(pts, IVORY)
-		draw_line(at, at + d * 17.0 * _s, DARK, 1.0 * _s, true)
+		draw_line(at, at + d * 17.0 * f, DARK, 1.3 * _s, true)
 
 
 class _Crosshair extends Control:

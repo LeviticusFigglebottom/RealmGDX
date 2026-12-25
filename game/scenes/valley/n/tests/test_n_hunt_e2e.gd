@@ -36,6 +36,11 @@ func _beast(species: String, not_ids: Array = []) -> WildlifeHerds.Animal:
 
 ## One arrow from seven metres off, from whichever side is open. True when it struck that beast.
 func _shoot(a: WildlifeHerds.Animal, state: int) -> bool:
+	# The hunter is there too: with the country on, a herd lives only near somebody (WildlifeHerds._stream_cells), and a beast shot by
+	# code half the land away was let go with its cell, hit or not (HU03, HU04 red on batch 7).
+	var hero := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)
+	if hero.distance_to(a.pos) > 45.0:
+		await be_at(Vector3(a.pos.x + 24.0, a.y, a.pos.y), Vector3(a.pos.x, a.y, a.pos.y))
 	for k in 8:
 		if not land.hunt.herds().animals.has(a):
 			return true

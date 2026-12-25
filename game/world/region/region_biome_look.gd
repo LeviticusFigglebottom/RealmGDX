@@ -97,7 +97,7 @@ static func load_looks() -> Dictionary:
 func start(p_design: RegionDesign, wait_now := false, remap := {}) -> void:
 	design = p_design
 	seed_val = design.seed_val
-	looks = load_looks()
+	looks = preload("res://world/region/land_rows.gd").whole(load_looks(), p_design.biome_ids, "the colours of its ground")
 	blend = looks.get("blend", {})
 	worn = design.home_land
 	wear = HomeLand.wear(worn)

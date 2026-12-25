@@ -62,6 +62,18 @@ static func goal(lv: Node, slot: int) -> Dictionary:
 	return _from_here(w as ValleyWorld, hero as Node3D, out)
 
 
+## What is to be known before he sets out to whoever the tracked quest leads to: that they sleep, and till when. "" while they are up.
+static func sleeps(lv: Node, slot: int) -> String:
+	var e := tracked(lv, slot)
+	var w: Variant = lv.get(&"world")
+	if e.is_empty() or not is_instance_valid(w):
+		return ""
+	var who: Dictionary = place(lv, slot, e).get("who", {})
+	if not bool(who.get("asleep", false)):
+		return ""
+	return UiPanelModel.shared_strings().tr_key("hud.goal.asleep", {"who": String(who["name"]).get_slice(" ", 0), "until": int(who["until"])})
+
+
 ## A place that asks for him while he follows nothing (ValleyStories: a lead's first meeting).
 static func lead(lv: Node, at: Vector3) -> Dictionary:
 	var w: Variant = lv.get(&"world")
@@ -102,7 +114,17 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 	if sid != 0 and s.get(&"valley_map") != null and sid != int((s.get(&"valley_map") as ValleyMap).hub_settlement_id()):
 		var q := _quest(s, qid)
 		var t := SettlementReasons.target(s, sid, int(q.get("giver_id", 0)))       # {} when the country is not walked
-		return _at(w, t["pos"]) if not t.is_empty() else {}
+		if t.is_empty():
+			return {}
+		var at := _at(w, t["pos"])
+		var cr := SettlementCrowd.of_world(w)
+		var who := cr.whereabouts(sid, int(q.get("giver_id", 0))) if cr != null and int(q.get("giver_id", 0)) != 0 else {}
+		if not who.is_empty():                       # lane N: himself where he goes, his door while he is within
+			at["who"] = who
+			var a := cr.agent(String(who["key"]))
+			if a != null and a.drawn:
+				at.merge({"pos": a.pos, "person": true, "tall": a.rig.height if a.rig != null else 1.7}, true)
+		return at
 	if ValleyErrands.is_errand_quest(qid):
 		var board: Variant = s.get(&"quest_board")
 		var errands: ValleyErrands = (board as Object).call(&"errand_book") if board is Object else null      # theme-lint: ok (a method's name)

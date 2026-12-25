@@ -108,10 +108,19 @@ static func per_km(d: Dictionary, klass: String, hour: float, f: Dictionary, kno
 	return minf(base_per_km(d, klass, hour) * multiplier(d, f) * k, cap_per_km(d, klass))
 
 
-static func in_camp_hours(d: Dictionary, hour: float) -> bool:
+## The hours [from, to] in which a kind camps: its own `camp_h` (a family stops at dusk) or everybody's.
+static func camp_h(d: Dictionary, spec: Dictionary = {}) -> Vector2:
+	var own: Array = spec.get("camp_h", []) as Array
+	if own.size() == 2:
+		return Vector2(float(own[0]), float(own[1]))
 	var t: Dictionary = d.get("time", {}) as Dictionary
-	var a := float(t.get("camp_from_h", 21.0))
-	var b := float(t.get("camp_to_h", 5.0))
+	return Vector2(float(t.get("camp_from_h", 21.0)), float(t.get("camp_to_h", 5.0)))
+
+
+static func in_camp_hours(d: Dictionary, hour: float, spec: Dictionary = {}) -> bool:
+	var c := camp_h(d, spec)
+	var a := c.x
+	var b := c.y
 	var h := fposmod(hour, 24.0)
 	return (h >= a or h < b) if a > b else (h >= a and h < b)
 
@@ -136,7 +145,6 @@ static func goes_to(spec: Dictionary, tags: Array) -> bool:
 ## the road's inner end, 1 inward). Zero for a kind that cannot be here now.
 static func weights(d: Dictionary, klass: String, hour: float, f: Dictionary, tags: Array, dir: int) -> Dictionary:
 	var out: Dictionary = {}
-	var camp := in_camp_hours(d, hour)
 	var ks := kinds(d)
 	var ids: Array = ks.keys()
 	ids.sort()
@@ -153,7 +161,7 @@ static func weights(d: Dictionary, klass: String, hour: float, f: Dictionary, ta
 		if bool(spec.get("round_trip", false)) and dir != (1 if bool(spec.get("inbound", false)) else 0):
 			out[id] = 0.0                      # a round trip sets out from its own end and comes back
 			continue
-		if camp:
+		if in_camp_hours(d, hour, spec):
 			w *= float(spec.get("night_weight", 0.0)) if not bool(spec.get("camps", true)) else 0.0
 		var dh: Array = spec.get("depart_h", []) as Array
 		if dh.size() == 2:

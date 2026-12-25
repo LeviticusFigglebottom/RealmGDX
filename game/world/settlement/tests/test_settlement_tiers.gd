@@ -118,7 +118,7 @@ func _sound(d: RegionDesign, label: String) -> int:
 			var dc := SettlementPlanner.poly_dist(bs[i]["pos"], st2["points"])
 			if not (dd < dc) or dd > float(st2["half_width"]) + 12.0:
 				bad += 1
-				say.call("%s's door does not face its street (door %.1f m, centre %.1f m)" % [bs[i]["id"], dd, dc])
+				say.call("%s's door does not face its street (door %.1f m, centre %.1f m; %s, %s, %s, half %s, yaw %s)" % [bs[i]["id"], dd, dc, rec["tier"], bs[i]["type"], bs[i].get("compound", bs[i]["role"]), bs[i]["half"], bs[i].get("yaw", "-")])
 		# walls stand on no house: a run lies at any angle, so points along it are asked
 		for w: Dictionary in rec.get("walls", []):
 			var wd: Vector2 = w["dir"]

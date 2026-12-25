@@ -24,6 +24,7 @@ extends RefCounted
 ## fight, road), chosen by what just happened (taken on, a deed and its nature, a fight), the camp, the weather, the
 ## hour and their mood, through the session's LineMemory, so the player does not hear one line twice in a day.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const DATA := "progression/companion_life.json"
 const NODE_NAME := "ValleyCompanionLife"
 const ASK_REACH_M := 2.4
@@ -46,7 +47,7 @@ const DMG_MIN_MULT := 0.75
 const DMG_MAX_MULT := 1.4
 const QUALITY_MULT := {"crude": 0.9, "common": 1.0, "fine": 1.08, "masterwork": 1.15}
 ## A crime of the slot's own on record (clean_hands terms).
-const CRIME_KINDS := ["Theft", "Arson", "Vandalism", "Assault", "Pickpocket", "Poison", "Betray", "Desecrate", "Poach", "LockPicked", "Wound"]
+const CRIME_KINDS := ["Theft", "Arson", "Vandalism", "Assault", "Pickpocket", "Poison", "Betray", "Desecrate", "Poach", "LockPicked", "Wound"]  # l10n: ok (kinds of deeds, as the Chronicle files them)
 const CRIME_CHRONICLE := ["burn_granary", "raid_caravan"]
 ## ValleyDeeds kinds -> CompanionParty deed kinds (aliases with their own trait formula, else "deed.<Kind>").
 const DEED_MAP := {
@@ -273,9 +274,9 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var nm := String((cp.catalog.get(cid, {}) as Dictionary).get("name", cid)) if cp != null else cid
 	if String(t.get("what", "")) == "ask":
 		if not heart.met(cp, _slot(lv), cid).is_empty():
-			return "[@interact] " + _line("prompts.card", "Speak with %s") % nm
-		return "[@interact] " + _line("prompts.ask", "Ask %s to join you") % nm
-	return "[@interact] " + _line("prompts.card", "Speak with %s") % nm
+			return "[@interact] " + ScreenWords.put(_line("prompts.card", ScreenWords.w("valley.companion_life.speak_with_s")), [nm])
+		return "[@interact] " + ScreenWords.put(_line("prompts.ask", ScreenWords.w("valley.companion_life.ask_s_to_join_you")), [nm])
+	return "[@interact] " + ScreenWords.put(_line("prompts.card", ScreenWords.w("valley.companion_life.speak_with_s")), [nm])
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
@@ -394,19 +395,37 @@ func _make_body(root: Node3D, cp: CompanionParty, slot: int, cid: String, at: Ve
 	return a
 
 
+var _pose_due := {}                    # companion id -> seconds since the last pose
+var _pose_seen := {}                   # companion id -> whether the eye could see him at the last look
+
+
 func _pose_candidates(lv: Node, dt: float) -> void:
+	var cam: Camera3D = lv.get_viewport().get_camera_3d() if lv.is_inside_tree() else null
 	var pa: Variant = lv.get(&"player_actor")
 	var pp: Vector3 = (pa as Node3D).global_position if pa != null and is_instance_valid(pa) else Vector3.ZERO
 	for cid: String in _cand:
 		var a := _cand[cid] as EncounterActor
 		if a == null or not is_instance_valid(a):
 			continue
-		if Vector2(a.global_position.x - pp.x, a.global_position.z - pp.z).length() > POSE_RADIUS_M:
+		var far := Vector2(a.global_position.x - pp.x, a.global_position.z - pp.z).length()
+		if far > POSE_RADIUS_M:
 			continue
+		# Posed as often as every body that stands in the square (ValleyResidents.pose_step), and seldom while the eye cannot see him.
+		var due := float(_pose_due.get(cid, 0.0)) + dt
+		_pose_due[cid] = due
+		# "Seen" reaches well past the picture's edge (78 degrees off its middle), and whoever comes into it is posed in that same frame:
+		# the eye that turns to him finds him as he should stand.
+		var to := a.global_position + Vector3.UP - cam.global_position if cam != null else Vector3.ZERO
+		var shown := cam == null or to.length() < 4.0 or to.normalized().dot(-cam.global_basis.z) > 0.2
+		var came := shown and not bool(_pose_seen.get(cid, false))
+		_pose_seen[cid] = shown
+		if not came and due < (ValleyResidents.pose_step(far, false) if shown else ValleyResidents.OVERLOOKED_S):
+			continue
+		_pose_due[cid] = 0.0
 		a.targets = []
 		a.move_speed_now = 0.0
 		a.at_peace(true)                                 # at ease: nobody waits for work with a bare blade
-		a.encounter_tick(dt)
+		a.encounter_tick(due)
 
 
 func candidate_body(cid: String) -> EncounterActor:
@@ -418,7 +437,7 @@ func candidate_body(cid: String) -> EncounterActor:
 
 func _terms_text(cid: String) -> String:
 	var tx := _line("candidates.%s.terms_text" % cid)
-	return tx if tx != "" else _line("card.terms_none", "none: ask")
+	return tx if tx != "" else _line("card.terms_none", ScreenWords.w("valley.companion_life.none_ask"))
 
 
 func _terms(cid: String) -> Dictionary:
@@ -435,9 +454,9 @@ func terms_status(lv: Node, cid: String) -> Dictionary:
 	if bool(t.get("clean_hands", false)) and has_crime(lv, slot):
 		return {"ok": false, "error": "clean_hands", "why": _line("refusals.clean_hands") % [nm, _line("refusals.clean_hands_line")]}
 	if int(t.get("lesson", 0)) > 0 and lessons_taken(lv, slot) < int(t["lesson"]):
-		return {"ok": false, "error": "lesson", "why": _line("candidates.%s.unmet" % cid)}
+		return {"ok": false, "error": "lesson", "why": _line("candidates.%s.unmet" % [cid])}
 	if (t.has("deed") or bool(t.get("talk", false))) and (cp == null or cp.terms_earned(slot, cid) == ""):
-		return {"ok": false, "error": "deed" if t.has("deed") else "talk", "why": _line("candidates.%s.unmet" % cid)}
+		return {"ok": false, "error": "deed" if t.has("deed") else "talk", "why": _line("candidates.%s.unmet" % [cid])}
 	var need := int(t.get("min_standing", 0))
 	if need > 0 and standing(lv, slot) < need:
 		return {"ok": false, "error": "min_standing", "why": _line("refusals.min_standing") % [nm, standing(lv, slot), need]}
@@ -535,7 +554,7 @@ func try_recruit(lv: Node, cid: String) -> Dictionary:
 			s.call(&"submit_sim_command", slot, &"dismiss_companion", {"companion_id": cid})
 			r = {"ok": false, "error": "price", "line": _line("refusals.price") % [nm, price, _purse(lv, slot)]}
 		else:
-			r = {"ok": true, "error": "", "line": _line("candidates.%s.accept" % cid, "%s joins you." % nm), "paid": price}
+			r = {"ok": true, "error": "", "line": _line("candidates.%s.accept" % [cid], ScreenWords.w("valley.companion_life.joins_you", {"nm": nm})), "paid": price}
 			_join_band(lv, cp, slot, cid, nm)
 			if not _joined.has(slot):
 				_joined[slot] = {}
@@ -575,7 +594,7 @@ func _refusal_for(err: String, nm: String, cp: CompanionParty, slot: int) -> Str
 			return _line("refusals.dead")
 		"ask_in_person":
 			return _line("refusals.ask_in_person") % nm
-	return "%s will not join you (%s)." % [nm, err.replace("_", " ")]
+	return ScreenWords.w("valley.companion_life.will_not_join_you", {"nm": nm, "err": err.replace("_", " ")})
 
 
 func _recruit_check(lv: Node, cp: CompanionParty, slot: int, cid: String, nm: String) -> Dictionary:
@@ -632,22 +651,22 @@ func open_recruit_card(lv: Node, cid: String, notice: Dictionary = {}) -> void:
 	var chk := _recruit_check(lv, cp, slot, cid, nm)
 	var join := {"id": "join", "text": join_txt, "hint": "" if bool(chk.get("ok", false)) else String(chk.get("line", "")),
 		"enabled": bool(chk.get("ok", false))}
-	var leave := {"id": "leave", "text": _line("card.leave", "Leave"), "hint": "", "enabled": true}
+	var leave := {"id": "leave", "text": _line("card.leave", ScreenWords.w("valley.land.leave")), "hint": "", "enabled": true}
 	var choices: Array = [join, leave] if bool(join["enabled"]) else [leave, join]
 	if not heart.met(cp, slot, cid).is_empty():          # they turned on him: that comes first (ValleyCompanionHeart)
 		var rows := heart.met_rows(lv, cid)
 		rows.append(leave)
 		_present(lv, {"what": "met", "cid": cid}, {"title": nm, "subtitle": sentence(String(tpl.get("quirk", ""))), "body": heart.met_greeting(lv, cid),
-			"facts": [{"k": "Purse", "v": VoiceWords.money(_purse(lv, slot))}], "notice": notice, "choices": rows, "show_hints": true, "realm_material": "manuscript"})
+			"facts": [{"k": ScreenWords.w("valley.companion_life.purse"), "v": VoiceWords.money(_purse(lv, slot))}], "notice": notice, "choices": rows, "show_hints": true, "realm_material": "manuscript"})
 		return
 	var tk: Dictionary = _cand_def(cid).get("talk", {})
 	if not tk.is_empty() and cp.terms_earned(slot, cid) == "":
-		choices.insert(0 if not bool(join["enabled"]) else 1, {"id": "hear", "text": String(tk.get("choice", "Talk")), "hint": "", "enabled": true})
+		choices.insert(0 if not bool(join["enabled"]) else 1, {"id": "hear", "text": String(tk.get("choice", ScreenWords.w("valley.companion_life.talk"))), "hint": "", "enabled": true})
 	_present(lv, {"what": "recruit", "cid": cid}, {
 		"title": nm, "subtitle": sentence(String(tpl.get("quirk", ""))),
-		"body": _line("candidates.%s.ask" % cid, ""),
-		"facts": [{"k": "Your party", "v": "%d of %d" % [cp.get_party(slot).size(), cp.companion_cap]},
-			{"k": "Terms", "v": _terms_text(cid)}, {"k": "Purse", "v": VoiceWords.money(_purse(lv, slot))}],
+		"body": _line("candidates.%s.ask" % [cid], ""),
+		"facts": [{"k": ScreenWords.w("valley.companion_life.your_party"), "v": "%d of %d" % [cp.get_party(slot).size(), cp.companion_cap]},
+			{"k": ScreenWords.w("valley.companion_life.terms"), "v": _terms_text(cid)}, {"k": ScreenWords.w("valley.companion_life.purse"), "v": VoiceWords.money(_purse(lv, slot))}],
 		"notice": notice,
 		"choices": choices,
 		"show_hints": true, "realm_material": "manuscript"})
@@ -662,7 +681,7 @@ func open_talk_card(lv: Node, cid: String) -> void:
 	for a_v: Variant in tk.get("answers", []):
 		var a: Dictionary = a_v
 		choices.append({"id": "answer:" + String(a.get("id", "")), "text": String(a.get("text", "")), "hint": "", "enabled": true})
-	choices.append({"id": "leave", "text": _line("card.leave", "Leave"), "hint": "", "enabled": true})
+	choices.append({"id": "leave", "text": _line("card.leave", ScreenWords.w("valley.land.leave")), "hint": "", "enabled": true})
 	_present(lv, {"what": "talk", "cid": cid}, {"title": _line("card.answer_title", "%s") % nm, "subtitle": "",
 		"body": String(tk.get("question", "")), "facts": [], "notice": {}, "choices": choices, "show_hints": true,
 		"realm_material": "manuscript"})
@@ -705,22 +724,22 @@ func open_companion_card(lv: Node, cid: String, notice: Dictionary = {}) -> void
 		bond = "bond_felt" if beside(ValleyWarBand.of(lv), slot, cid) else "bond_away"
 	var camp := camp_check(lv)
 	var facts: Array = [
-		{"k": "Approval", "v": "%d (%s)" % [int(m["approval"]), String(m["tier"])]},
-		{"k": "Weapon", "v": String(gear.get("name", "")) if not gear.is_empty() else "their own (%s)" % String(bm.get("archetype", m.get("weapon_family", ""))).replace("_", " ")},
-		{"k": "Order", "v": String(m.get("current_order", "follow")).replace("_", " ")},
-		{"k": _line("card.bond", "Bond"), "v": _line("card." + bond, "%s") % String(perk.get("name", ""))},
-		{"k": _line("card.bond_gives", "What it gives"), "v": String(perk.get("desc", ""))},
+		{"k": ScreenWords.w("valley.companion_life.approval"), "v": "%d (%s)" % [int(m["approval"]), String(m["tier"])]},
+		{"k": ScreenWords.w("valley.companion_life.weapon"), "v": String(gear.get("name", "")) if not gear.is_empty() else ScreenWords.w("valley.companion_life.their_own", {"weapon_family": String(bm.get("archetype", m.get("weapon_family", ""))).replace("_", " ")})},
+		{"k": ScreenWords.w("valley.companion_life.order"), "v": String(m.get("current_order", "follow")).replace("_", " ")},
+		{"k": _line("card.bond", ScreenWords.w("valley.companion_life.bond")), "v": _line("card." + bond, "%s") % String(perk.get("name", ""))},
+		{"k": _line("card.bond_gives", ScreenWords.w("valley.companion_life.what_it_gives")), "v": String(perk.get("desc", ""))},
 	]
 	var tick_ch: Variant = _session(lv).get(&"chronicle") if _session(lv) != null else null
 	var falls := WarBand.falls_today(bm, int((tick_ch as Object).call(&"get_tick"))) if tick_ch != null else 0
 	if falls > 0:
-		facts.append({"k": _line("card.wounds", "Hurt"), "v": _line("card.wounds_%d" % mini(falls, 2), "")})
+		facts.append({"k": _line("card.wounds", ""), "v": _line("card.wounds_%d" % mini(falls, 2), "")})
 	var hist: Array = m.get("reaction_history", [])
 	if not hist.is_empty():
 		var last: Dictionary = hist.back()
-		var dn := String(_line("deed_names." + cp_canon(lv, String(last["deed_kind"])), _line("deed_names.other", "what you did")))
+		var dn := String(_line("deed_names." + cp_canon(lv, String(last["deed_kind"])), _line("deed_names.other", ScreenWords.w("valley.companion_life.what_you_did"))))
 		var dv := int(last["delta"])
-		facts.append({"k": _line("card.last_judged", "Last judged"), "v": _line("card.judged_up" if dv > 0 else ("card.judged_down" if dv < 0 else "card.judged_even"), "%s").format({"what": dn, "n": absi(dv)})})
+		facts.append({"k": _line("card.last_judged", ""), "v": _line("card.judged_up" if dv > 0 else ("card.judged_down" if dv < 0 else "card.judged_even"), "%s").format({"what": dn, "n": absi(dv)})})
 	var trade_terms := friends.terms_words(lv, slot, cid)
 	if trade_terms != "":
 		facts.append({"k": ValleyFriends.word("words", "terms"), "v": trade_terms})
@@ -728,13 +747,13 @@ func open_companion_card(lv: Node, cid: String, notice: Dictionary = {}) -> void
 	# Their first words about you wait for something you did (a deed they judged): until then there is nothing to say.
 	var seen := not (m.get("reaction_history", []) as Array).is_empty()
 	var choices: Array = [
-		{"id": "talk", "text": _line("card.talk", "Talk"), "hint": "" if seen else _line("card.talk_not_yet") % String(m["name"]), "enabled": seen},
-		{"id": "gear", "text": _line("card.gear", "Give a weapon"), "hint": "", "enabled": true},
-		{"id": "follow", "text": _line("card.follow", "Follow me"), "hint": "", "enabled": true},
-		{"id": "hold", "text": _line("card.hold", "Hold here"), "hint": "", "enabled": true},
-		{"id": "camp", "text": _line("card.camp", "Make camp"), "hint": String(camp.get("why", "")), "enabled": bool(camp.get("ok", false))},
-		{"id": "dismiss", "text": _line("card.dismiss", "Part ways with %s") % String(m["name"]), "hint": "", "enabled": true},
-		{"id": "leave", "text": _line("card.leave", "Leave"), "hint": "", "enabled": true},
+		{"id": "talk", "text": _line("card.talk", ScreenWords.w("valley.companion_life.talk")), "hint": "" if seen else _line("card.talk_not_yet") % String(m["name"]), "enabled": seen},
+		{"id": "gear", "text": _line("card.gear", ScreenWords.w("valley.companion_life.give_a_weapon")), "hint": "", "enabled": true},
+		{"id": "follow", "text": _line("card.follow", ScreenWords.w("valley.companion_life.follow_me")), "hint": "", "enabled": true},
+		{"id": "hold", "text": _line("card.hold", ScreenWords.w("valley.companion_life.hold_here")), "hint": "", "enabled": true},
+		{"id": "camp", "text": _line("card.camp", ScreenWords.w("valley.companion_life.make_camp")), "hint": String(camp.get("why", "")), "enabled": bool(camp.get("ok", false))},
+		{"id": "dismiss", "text": ScreenWords.put(_line("card.dismiss", ScreenWords.w("valley.companion_life.part_ways_with_s")), [String(m["name"])]), "hint": "", "enabled": true},
+		{"id": "leave", "text": _line("card.leave", ScreenWords.w("valley.land.leave")), "hint": "", "enabled": true},
 	]
 	var own_rows := heart.card_choices(lv, slot, m)
 	var stay_row := friends.stay_choice(lv, slot, cid)
@@ -742,7 +761,7 @@ func open_companion_card(lv: Node, cid: String, notice: Dictionary = {}) -> void
 		own_rows.append(stay_row)
 	choices = own_rows + choices
 	_present(lv, {"what": "companion", "cid": cid}, {"title": String(m["name"]), "subtitle": sentence(String(m.get("quirk", ""))),
-		"body": String(m.get("last_bark", "")) if seen else _line("candidates.%s.accept" % cid, ""), "facts": facts, "notice": notice, "choices": choices, "show_hints": true,
+		"body": String(m.get("last_bark", "")) if seen else _line("candidates.%s.accept" % [cid], ""), "facts": facts, "notice": notice, "choices": choices, "show_hints": true,
 		"realm_material": "manuscript"})
 
 
@@ -782,14 +801,13 @@ func open_gear_card(lv: Node, cid: String, notice: Dictionary = {}) -> void:
 		var row: Dictionary = _melee[it.base_id]
 		var kit := gear_kit(String(m.get("weapon_family", "")), it)
 		choices.append({"id": "lend:%d" % it.item_id, "text": _line("card.lend") % [nm.split(" ")[0], _item_name(it)],
-			"hint": "%s, strikes for %.0f (their own: %.0f)." % [String(row.get("family", "")), float(kit["attack_damage"]),
-				float(WarBandData.companion_kit(String(m.get("weapon_family", ""))).get("attack_damage", 13.0))], "enabled": true})
+			"hint": ScreenWords.w("valley.companion_life.strikes_for_their_own", {"family": String(row.get("family", "")), "attack_damage": "%.0f" % [float(kit["attack_damage"])], "attack_damage2": "%.0f" % [float(WarBandData.companion_kit(String(m.get("weapon_family", ""))).get("attack_damage", 13.0))]}), "enabled": true})
 	var gear: Dictionary = m.get("gear", {})
 	if not gear.is_empty():
 		choices.append({"id": "take_back", "text": _line("card.take_back") % String(gear.get("name", "")), "hint": "", "enabled": true})
 	if choices.is_empty():
 		notice = {"title": "", "text": _line("card.no_weapons")} if notice.is_empty() else notice
-	choices.append({"id": "back", "text": _line("card.back", "Back"), "hint": "", "enabled": true})
+	choices.append({"id": "back", "text": _line("card.back", ScreenWords.w("valley.companion_life.back")), "hint": "", "enabled": true})
 	_present(lv, {"what": "gear", "cid": cid}, {"title": _line("card.gear_title") % nm, "subtitle": "",
 		"body": "", "facts": [], "notice": notice, "choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
@@ -954,7 +972,7 @@ func make_camp(lv: Node) -> Dictionary:
 	if not warmed.is_empty():
 		_say(lv, slot, "", "", "camp", _line("camp.nudge") % ", ".join(warmed), null)
 	last_camp = {"ok": true, "tick_before": t0, "minute_before": minute0, "banter": banter.get("banter", {}), "rest": rest, "fire": fp}
-	heart.did(lv, slot, "Camp", "")
+	heart.did(lv, slot, "Camp", "")  # l10n: ok (a deed's kind in the rules)
 	last_camp["slept"] = ValleyOrientation.sleep_until_morning(lv, _camp_morning.bind(lv, last_camp))
 	return last_camp
 
@@ -964,7 +982,7 @@ func _camp_morning(lv: Node, camp: Dictionary) -> void:
 	camp["tick_after"] = _tick(lv)
 	camp["minute_after"] = FlagonDoor.valley_minute_of_day(lv)
 	if lv.has_method(&"request_valley_autosave"):
-		lv.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, "Camp with the party", false)
+		lv.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, ScreenWords.w("valley.companion_life.camp_with_the_party"), false)
 
 
 func _light_fire(lv: Node, at: Vector3) -> void:
@@ -1093,7 +1111,7 @@ func _companion_choice(lv: Node, cid: String, id: String) -> void:
 			var line := _line("reaction_toast", "%s: \"%s\"") % [nm, said]
 			if said == "":                     # said everything they had today: no line twice in a day
 				var sp := memory(lv).pick(slot, "companion.spent", doc.get("talk_spent", []), {"speaker": cid.hash()})
-				line = String(sp.get("text", "%s says nothing.")) % nm
+				line = ScreenWords.put(String(sp.get("text", ScreenWords.w("valley.companion_life.s_says_nothing"))), [nm])
 				_say(lv, slot, cid, nm, "talk_spent", line, null)
 			else:
 				_say(lv, slot, cid, nm, "talk", line, null, said)
@@ -1145,7 +1163,7 @@ func _earn_by_deed(lv: Node, cp: CompanionParty, rec: Dictionary) -> void:
 			continue
 		if ValleyCompanionHeart.deed_fits(want, kind, sub) and cp.earn_terms(slot, cid, "deed:%s:%s" % [kind, sub]):
 			var nm := String((cp.catalog.get(cid, {}) as Dictionary).get("name", cid))
-			_say(lv, slot, cid, nm, "earned", _line("candidates.%s.earned" % cid), null)
+			_say(lv, slot, cid, nm, "earned", _line("candidates.%s.earned" % [cid]), null)
 
 
 func _bind_deeds(lv: Node) -> void:
@@ -1187,7 +1205,7 @@ func _on_deed(rec: Dictionary) -> void:
 	var key := "%d:%s" % [slot, kind]
 	if not again.is_empty() and int(_repeat_told.get(key, -1)) != tk / 1440:
 		_repeat_told[key] = tk / 1440                # said once a day for a kind of deed
-		_say(lv, slot, "", "", "repeat", _line("repeat_toast") % (String(again[0]) if again.size() == 1 else _line("repeat_all", "Your companions")), null)
+		_say(lv, slot, "", "", "repeat", _line("repeat_toast") % (String(again[0]) if again.size() == 1 else _line("repeat_all", ScreenWords.w("valley.companion_life.your_companions"))), null)
 
 
 var _repeat_told: Dictionary = {}       # "slot:kind" -> the day it was said that such a deed counts once a day
@@ -1283,7 +1301,7 @@ func _voice(lv: Node, slot: int, e: Dictionary) -> void:
 				var lp: Dictionary = _member(lv, cid).get("loyalty_perk", {})
 				_say(lv, slot, cid, nm, "loyal", _line("loyal_toast") % [nm, String(lp.get("name", "")), String(lp.get("desc", ""))], null)
 		"companion_fallen":
-			_say(lv, slot, cid, nm, "fallen", _line("fallen_toast", "%s is dead.") % nm, null)
+			_say(lv, slot, cid, nm, "fallen", ScreenWords.put(_line("fallen_toast", ScreenWords.w("valley.companion_life.s_is_dead")), [nm]), null)
 			var grief: Array = doc.get("grief", [])
 			var n := 0
 			for m: Dictionary in party(lv).get_party(slot):
@@ -1458,7 +1476,7 @@ func companion_line(lv: Node, cid: String, sit: String, quiet_when_spent := fals
 	var voice := voice_of(lv, cid)
 	var r := memory(lv).pick(slot, "companion.%s.%s" % [voice, sit], pool, ctx)
 	if r.is_empty() and quiet_when_spent and sit != "road":
-		r = memory(lv).pick(slot, "companion.%s.road" % voice, lines_for(cid, "road"), ctx)   # the moment is spent: the road
+		r = memory(lv).pick(slot, "companion.%s.road" % [voice], lines_for(cid, "road"), ctx)   # the moment is spent: the road
 	return String(r.get("text", ""))
 
 

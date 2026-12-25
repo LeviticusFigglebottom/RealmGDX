@@ -344,7 +344,7 @@ static func _store_death(store: Object, pid: int, key: String, n: int, day: int,
 
 static func _townsman(store: Object, id: int) -> bool:
 	var fl := int(store.persons[id].flags)
-	return (fl & E.P_ALIVE) != 0 and (fl & (E.P_PLAYER | E.P_OUTLAW | E.P_CAPTIVE)) == 0
+	return (fl & E.P_ALIVE) != 0 and (fl & (E.P_PLAYER | E.P_OUTLAW | E.P_CAPTIVE)) == 0 and not store.is_visitor(id)
 
 
 ## [kin keys, everybody by how near they stood to `pid`], living townsfolk.

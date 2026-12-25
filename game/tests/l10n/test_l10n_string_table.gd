@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ## 28 Verification Gates covering:
 ##   - DataRoot loading of `data/l10n/{schema,ui_en,ui_pseudo}.json` (>= 200 keys across all 6 groups)
-##   - 100% coverage of all 12 RPG screens (`screen.*`) and all 45 `client_prefs.json` settings (`prefs.*`)
+##   - 100% coverage of all 12 RPG screens (`screen.*`) and all 46 `client_prefs.json` settings (`prefs.*`)
 ##   - 100% key, plural-form, and `{placeholder}` parity between `ui_en.json` and `ui_pseudo.json`
 ##   - Exact deterministic match of `generate_pseudo_string()` against every entry in `ui_pseudo.json`
 ##   - Single-pass named placeholder interpolation & ICU-style pluralization (`1 day` vs `5 days`, `0/1/42 copper`)

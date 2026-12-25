@@ -14,7 +14,7 @@ const TABLE := {
 	"hums a little tune": SOUND, "hm-hm-hmmm": SOUND, "hums tunelessly": SOUND, "hums the same three notes as always": SOUND,
 	"sings": SOUND, "sings under their breath": SOUND, "warbles": SOUND, "whistles": SOUND, "whistles a jig": SOUND,
 	"whistles through a gap in their teeth": SOUND, "whistles a jolly tune": SOUND, "rhymes something under their breath": SOUND,
-	"hic": SOUND, "wheeze": SOUND, "urp": SOUND, "sigh": SOUND, "tink, tink, tink": SOUND, "smells faintly of ale, and also strongly of ale": SOUND,
+	"hic": SOUND, "cough": SOUND, "wheeze": SOUND, "urp": SOUND, "sigh": SOUND, "tink, tink, tink": SOUND, "smells faintly of ale, and also strongly of ale": SOUND,
 	"whittles": &"whittle", "shaves a curl of wood off a little carved fox": &"whittle", "carves a tiny face into a stick": &"whittle",
 	"whittles a spoon that will never be finished": &"whittle",
 	"takes a swig from a flask": &"drink", "shuffles a greasy deck of cards": &"cards", "lights another candle": &"candle",

@@ -188,7 +188,7 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 		format = FORMAT, version = VERSION, site_id = String(record.site_id), seed = seed, kind = kind,
 		style = String(K.style), poi = String(record.poi), origin_story = String(K.get("origin_story", record.origin_story)),
 		tier = tier, size = band, danger = danger, biome = String(record.biome), family = family, ambience = amb,
-		entrance_piece = entrance_of(TH, kind, String(record.poi)), era_layers = [], faction = "", knobs = knobs.duplicate(true),
+		entrance_piece = entrance_of(TH, kind, "" if bool(record.get("first", false)) else String(record.poi)), era_layers = [], faction = "", knobs = knobs.duplicate(true),
 		levels = [], links = [], mission = {}, occupants = {}, story = {}, stats = {}, digest = "",
 	}
 	_eras(p, record, K, knobs, R.fork(K_ERA))

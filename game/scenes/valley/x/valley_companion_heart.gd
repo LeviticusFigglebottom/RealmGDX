@@ -187,7 +187,7 @@ func _mind_wish(lv: Node, cp: CompanionParty, slot: int, day: int) -> void:
 		return
 	if life.lessons_taken(lv, slot) > int(w.get("lessons", 0)):
 		w["lessons"] = life.lessons_taken(lv, slot)
-		did(lv, slot, "Lesson", "")
+		did(lv, slot, "Lesson", "")  # l10n: ok (a deed's kind in the rules)
 		return
 	if day <= int(w["due"]):
 		return

@@ -1,5 +1,5 @@
 class_name BeastPlaces
-extends "res://world/wild/beasts/beast_kit.gd"
+extends "res://world/wild/beasts/beast_fossils.gd"
 ## The places that belong to beasts, living and dead (docs/cloud/PLACE_BODIES.md, creatures' seven), each grown from its seed, its
 ## land and what has become of it. Pure of nodes: any thread. `grow` answers all a stand needs.
 
@@ -19,11 +19,8 @@ const ASKS := {
 
 static var _groups: Dictionary = {}
 static var _lock := Mutex.new()
-static var _lamp := Color.WHITE              # a flame's light, from the palette file
 
 var _ribs := {}                        # the dragon's whole ribs on the left hand: pair -> [points, radii]
-var rests := PackedVector3Array()       # where more of them lie, when there are more
-var land := "temperate"                 # what grows and lies on it: temperate, dry, cold, ash
 
 
 ## Call once on the main thread before a worker asks (it reads files).
@@ -56,7 +53,7 @@ static func grow(id: String, key: int, p_ground := Callable(), p_state := {}, p_
 	m.call("_" + id)
 	m._count(int(p_state.get("n", -1)))
 	var out := m.result()
-	out.merge({"solids": m.solids, "faces": m.faces, "beasts": m.beasts, "paths": m.paths, "hooks": m.hooks, "lamps": m.lamps, "trees": m.trees, "water": m.still})
+	out.merge({"solids": m.solids, "faces": m.faces, "beasts": m.beasts, "paths": m.paths, "hooks": m.hooks, "lamps": m.lamps, "trees": m.trees, "water": m.still, "plan": m.plan})
 	return out
 
 
@@ -73,15 +70,6 @@ func _count(left: int) -> void:
 	for i in mini(left - grown.size(), rests.size()):
 		var like: Dictionary = grown[0]
 		beast(String(like["species"]), rests[i], r() * TAU, "crouch" if String(like["species"]) == "wolf" else "rest", "old", rr(0.88, 1.0))
-
-
-## What lies on top of raised ground: the land's own.
-func _top() -> String:
-	return "land" if has("land") else ("turf" if land == "temperate" else _green())
-
-
-func _green() -> String:
-	return {"dry": "drygrass", "cold": "heath", "ash": "ash"}.get(land, "grass")
 
 
 # ------------------------------------------------------------------ the dragon's bones
@@ -225,44 +213,6 @@ func _rib_face(i: int, h: float) -> Vector3:
 	return pts[8]
 
 
-## What visitors did here in the last days, each at its own thing: `dig` a hole with its heap and the spade left in it, `pray`
-## a ring of candles with flowers laid in it, `read` a sheet with the rubbing of the marks and the chalk that made it.
-func _done(dig: Vector3, pray: Vector3, sheet: Vector3, face: float, lean := 0.0) -> void:
-	if bool(state.get("looted", false)):
-		patch(dig.x, dig.z, 0.75, 0.6, "hollow", 0.045, 2, 14, 0.25, 1.0, "soil")
-		for i in 9:
-			var a := TAU * float(i) / 9.0 + r() * 0.4
-			mass(on(dig.x + cos(a) * rr(0.8, 1.0), dig.z + sin(a) * rr(0.65, 0.85), 0.06), Vector3(rr(0.18, 0.34), rr(0.10, 0.20), rr(0.16, 0.30)), "soil", 0.45, 1.0, 0.0, 0.9, STONE)
-		var o := on(dig.x + 0.85, dig.z - 0.55, 0.12)
-		limb(PackedVector3Array([o, o + Vector3(0.12, 1.15, -0.18)]), PackedFloat32Array([0.022, 0.02]), "wood", 5)
-		box(o + Vector3(-0.01, 0.08, 0.01), Vector3(0.17, 0.26, 0.02), "iron", 0.3, 0.0, 0.15, 1.0, STONE)      # theme-lint: ok (a group of the palette file)
-	if bool(state.get("tended", false)):
-		for i in 6:
-			var a := TAU * float(i) / 6.0
-			var q := on(pray.x + cos(a) * 0.42, pray.z + sin(a) * 0.34)
-			var h := rr(0.10, 0.24)
-			limb(PackedVector3Array([q, q + Vector3(0, h, 0)]), PackedFloat32Array([0.035, 0.03]), "candle", 6)
-			light(q + Vector3(0, h + 0.05, 0), 0.025)
-		for i in 7:
-			var a := r() * TAU
-			var q := on(pray.x + rr(-0.2, 0.2), pray.z + rr(-0.16, 0.16), 0.05)
-			for k in 4:
-				leaf(q, Vector3(cos(a + float(k) * 1.57), 0.35, sin(a + float(k) * 1.57)), 0.08, 0.07, Vector3.UP, col("ribbon", r(), 0.9), col("ribbon", r(), 1.2), 0.0)
-		lamps.append({"at": pray + Vector3(0, 0.5, 0), "color": _lamp, "range": 5.0, "energy": 1.0})
-	if bool(state.get("read", false)):
-		var out := Vector3(sin(face), 0.0, cos(face))
-		if face == 0.0:                                        # on a table: it lies
-			box(sheet, Vector3(0.46, 0.012, 0.34), "linen", 0.25, 0.0, 0.0, 1.15)
-			for k in 4:
-				box(sheet + Vector3(0.0, 0.012, -0.11 + 0.07 * float(k)), Vector3(0.32 - 0.05 * float(posmod(k, 2)), 0.006, 0.018), "char", 0.25)
-		else:                                                  # against the bone: it hangs
-			var hang := Basis(Vector3.UP, face) * Basis(Vector3.RIGHT, lean)
-			box(sheet + hang.z * 0.02, Vector3(0.66, 0.86, 0.012), "linen", face, 0.0, lean, 1.15)
-			for k in 5:
-				box(sheet + hang.z * 0.032 + hang.y * (0.28 - 0.14 * float(k)), Vector3(0.30 - 0.07 * float(posmod(k, 2)), 0.07, 0.008), "char", face, 0.0, lean)
-		mass(on(sheet.x + out.x * 0.5, sheet.z + 0.35, 0.03 if face != 0.0 else sheet.y - gy(sheet.x, sheet.z)), Vector3(0.05, 0.03, 0.03), "candle", 0.1, 1.2, 0.0, 1.0, STONE)
-
-
 ## A point of the curve that runs through all of `pts`, t 0..1.
 func _round(pts: PackedVector3Array, t: float) -> Vector3:
 	var u := clampf(t, 0.0, 1.0) * float(pts.size() - 1)
@@ -342,38 +292,60 @@ func _dragon_folk(spine: Callable, z0: float, z1: float, wide: float) -> void:
 ## A town of clay that grew into one: a spire as high as three men with its buttresses, lesser ones round it, a yard worn bare,
 ## and roads that the workers keep open to the dead wood they are taking home.
 func _termite_cathedral() -> void:
-	var hi := rr(7.2, 9.4)
-	var lean := Vector2(rr(-0.7, 0.7), rr(-0.7, 0.4))
 	var back := Vector3(0, 0, -5.2)                     # he stands before it, not in it
-	patch(back.x, back.z + 0.6, 8.2, 7.4, "termitedry", 0.03, 5, 34, 0.22, 0.92)
 	var rf := rr(1.9, 2.4)
-	clay(on(back.x, back.z, -0.15), PackedVector2Array([Vector2(rf * 1.75, 0.0), Vector2(rf * 1.30, 0.55), Vector2(rf * 1.05, 1.25), Vector2(rf * 0.92, 2.2), Vector2(rf * 0.80, 3.3), Vector2(rf * 0.66, 4.5),
-		Vector2(rf * 0.52, hi * 0.66), Vector2(rf * 0.38, hi * 0.78), Vector2(rf * 0.24, hi * 0.90), Vector2(rf * 0.10, hi * 0.97), Vector2(0.03, hi)]), 7 + posmod(sd, 3), 0.24, lean, "termite", 34)
-	_solid(on(back.x, back.z, 1.6), Vector3(rf * 2.1, 3.4, rf * 2.1), 0.3)
-	_solid(on(back.x, back.z, 1.6), Vector3(rf * 2.1, 3.4, rf * 2.1), 0.3 + PI * 0.25)
+	var towers: Array = []                              # [x, z, high, foot, flat]
+	match _plan(3):
+		0:                                              # one spire, the others lean on it
+			towers = [[0.0, back.z, rr(6.6, 11.0), rf, 1.0]]
+		1:                                              # it swarmed once: two towns, back to back, and a saddle of clay between
+			var e := 1.0 if posmod(sd, 2) == 0 else -1.0
+			rf = rr(1.45, 1.75)
+			back.x = -e * rr(1.7, 2.1)
+			towers = [[back.x, back.z, rr(6.0, 9.4), rf, 1.0], [back.x + e * rr(4.0, 4.7), back.z - rr(0.4, 1.8), rr(4.2, 7.4), rr(1.2, 1.5), 1.0]]
+		_:                                              # blades: thin walls set north and south, so that the noon sun meets an edge
+			rf = rr(1.7, 2.1)
+			towers = [[0.0, back.z, rr(5.4, 8.4), rf, 0.42]]
+			for i in 4 + posmod(sd / 3, 3):
+				var x := (2.7 + 1.9 * float(i / 2) + rr(-0.3, 0.3)) * (1.0 if posmod(i, 2) == 0 else -1.0)
+				towers.append([x, back.z + rr(-2.6, 0.9), rr(2.6, 6.2), rr(0.9, 1.35), 0.40])
+	var hi := float(towers[0][2])
+	var lean := Vector2(rr(-0.7, 0.7), rr(-0.7, 0.4)) * (0.4 if plan == 2 else 1.0)
+	patch(back.x * 0.4, back.z + 0.6, 8.2, 7.4, "termitedry", 0.03, 5, 34, 0.22, 0.92)
+	for n_t in towers.size():
+		var tw: Array = towers[n_t]
+		var f := float(tw[3])
+		var top := float(tw[2])
+		var thin := float(tw[4])
+		clay(on(float(tw[0]), float(tw[1]), -0.15), PackedVector2Array([Vector2(f * (1.75 if thin == 1.0 else 1.25), 0.0), Vector2(f * 1.30, top * 0.06), Vector2(f * 1.05, top * 0.15), Vector2(f * 0.92, top * 0.27), Vector2(f * 0.80, top * 0.40), Vector2(f * 0.66, top * 0.54),
+			Vector2(f * 0.52, top * 0.66), Vector2(f * 0.38, top * 0.78), Vector2(f * 0.24, top * 0.90), Vector2(f * 0.10, top * 0.97), Vector2(0.03, top)]), 7 + posmod(sd + n_t, 3), 0.24 if thin == 1.0 else 0.13, lean if n_t == 0 else lean * -0.6, "termite", 34 if n_t == 0 else 22, 1.0 - 0.03 * float(n_t), thin)
+		for turn: float in [0.3, 0.3 + PI * 0.25] if thin == 1.0 else [0.0]:
+			_solid(on(float(tw[0]), float(tw[1]), top * 0.20), Vector3(f * 2.1, top * 0.40, f * 2.1 * thin), turn)
+		_solid(on(float(tw[0]) + lean.x * 0.2, float(tw[1]), top * 0.60), Vector3(f * 1.1, top * 0.44, f * 1.1 * thin), 0.3 if thin == 1.0 else 0.0)
 	# lesser spires: leaning on it, then standing off
-	var n_s := 6 + posmod(sd / 3, 4)
+	var n_s := 6 + posmod(sd / 3, 4) if plan == 0 else 3 + posmod(sd / 3, 4)
 	for i in n_s:
 		var a := PI * 0.5 + 0.75 + (TAU - 1.5) * (float(i) + rr(0.2, 0.8)) / float(n_s)      # none in the way he comes (+z)
-		var near := i < n_s / 2 + 1
+		var near := i < n_s / 2 + 1 and plan != 2
 		var d := rf * rr(1.15, 1.45) if near else rr(4.6, 6.6)
-		var h := hi * rr(0.36, 0.62) if near else rr(1.3, 3.0)
+		var h := hi * rr(0.36, 0.62) if near else rr(1.0, 3.0)
 		var r0 := rr(0.75, 1.05) if near else rr(0.55, 0.85)
-		var o := on(back.x + cos(a) * d, back.z + sin(a) * d, -0.12)
+		var o := on((back.x if near else 0.0) + cos(a) * d, back.z + sin(a) * d, -0.12)
 		clay(o, PackedVector2Array([Vector2(r0 * 1.6, 0.0), Vector2(r0 * 1.12, h * 0.14), Vector2(r0 * 0.92, h * 0.34), Vector2(r0 * 0.74, h * 0.56), Vector2(r0 * 0.52, h * 0.76), Vector2(r0 * 0.26, h * 0.92), Vector2(0.03, h)]),
-			5, 0.20, Vector2(cos(a), sin(a)) * (-0.25 if near else 0.12) * h * 0.3, "termite", 18, rr(0.92, 1.06))
+			5, 0.20, Vector2(cos(a), sin(a)) * (-0.25 if near else 0.12) * h * 0.3, "termite", 18, rr(0.92, 1.06), 1.0 if plan != 2 else 0.45)
 		if not near:
-			_solid(o + Vector3(0, h * 0.4, 0), Vector3(r0 * 1.7, h * 0.8, r0 * 1.7), a)
+			_solid(o + Vector3(0, h * 0.4, 0), Vector3(r0 * 1.7, h * 0.8, r0 * 1.7 * (1.0 if plan != 2 else 0.45)), a if plan != 2 else 0.0)
 	# ways in: three at the foot, and the chimneys it breathes by
+	var thick := float(towers[0][4])
 	for i in 3:
 		var a := PI * 0.5 + (float(i) - 1.0) * 0.85 + rr(-0.1, 0.1)
 		var w := 1.25 if i == 1 else rr(0.6, 0.8)
-		var o := on(back.x + cos(a) * rf * 1.62, back.z + sin(a) * rf * 1.62, 0.0)
-		mouth(o, PI * 0.5 - a, w, w * 0.72, "termite", 0.20 if i == 1 else 0.13, 0.7)
-	for i in 9:
+		var o := on(back.x + cos(a) * rf * 1.62 * (1.0 if thick == 1.0 else 0.8), back.z + sin(a) * rf * 1.62 * thick, 0.0)
+		mouth(o, PI * 0.5 - a if thick == 1.0 else 0.0, w, w * 0.72, "termite", 0.20 if i == 1 else 0.13, 0.7 * thick)
+	for i in 9 if thick == 1.0 else 0:
 		var a := r() * TAU
 		var y := rr(2.6, hi * 0.62)
-		var k := rf * lerpf(0.92, 0.55, (y - 2.2) / (hi * 0.66 - 2.2)) * 1.06
+		var k := rf * lerpf(0.92, 0.55, clampf((y / hi - 0.27) / 0.39, 0.0, 1.0)) * 1.06
 		var t := y / hi
 		mouth(on(back.x, back.z) + Vector3(cos(a) * k + lean.x * t * t, y, sin(a) * k + lean.y * t * t), PI * 0.5 - a, rr(0.18, 0.34), rr(0.2, 0.4), "termitedark", 0.05, 0.15)
 	# the pale caps that come up where they garden, and what the wind left of last year's wings
@@ -388,7 +360,7 @@ func _termite_cathedral() -> void:
 	for k in 4:
 		curve(on(log_at.x - 1.2 + k * 0.7, log_at.z, 0.45), on(log_at.x - 1.2 + k * 0.7 + rr(-0.3, 0.5), log_at.z + rr(-0.8, 0.8), rr(0.7, 1.4)), Vector3.ZERO, 0.08, 0.02, "dead", 5, 2)
 	_solid(on(log_at.x, log_at.z, 0.35), Vector3(3.6, 0.7, 0.6), -atan2(lz, 1.85))
-	var door := on(back.x, back.z + rf * 1.7)
+	var door := on(back.x, back.z + rf * 1.7 * lerpf(0.75, 1.0, float(thick == 1.0)))
 	path(door, on(log_at.x * 0.86, log_at.z), 0.55, "termitedark", 0.8)
 	path(door, on(-log_at.x * 1.6, 1.8), 0.42, "termitedark", 1.4)
 	path(on(back.x - 1.8, back.z + rf * 1.4), on(-log_at.x * 0.7, -11.0), 0.38, "termitedark", 1.6)
@@ -410,117 +382,9 @@ func _termite_cathedral() -> void:
 			beast("giant_termite", Vector3(p0.x, 0.0, p0.z), atan2(f.x, f.z), "walk", "worker", rr(0.62, 0.85))
 		beast("giant_termite", Vector3(log_at.x * 0.80, 0, log_at.z - 0.75), 0.3, "feed", "worker", 0.8)
 		for e: float in [-1.0, 1.0]:
-			beast("giant_termite", door + Vector3(e * 1.15, 0, 0.5), e * 0.35, "stand", "watch", 1.25)
+			beast("giant_termite", Vector3(door.x + e * 1.15, 0, door.z + 0.5), e * 0.35, "stand", "watch", 1.25)
 	hooks["use"] = Vector3.ZERO
 	hooks["mouth"] = door
-
-
-# ------------------------------------------------------------------ the wolf den
-
-## An old oak the wind threw: its root plate stands on edge like a wall, and under it, where the roots tore the bank open, the wolves
-## have dug. The yard before it is trodden to dust by young ones, with what they gnaw; three trails go out from it.
-func _wolf_den() -> void:
-	var s := 1.0 if posmod(sd, 2) == 0 else -1.0
-	var hw := rr(4.2, 5.0)
-	var high := rr(1.75, 2.15)
-	var cz := -4.6
-	var gap := 0.62                                     # half the width of the way in
-	var end_z := cz + 1.1
-	var h := func(x: float, z: float) -> float:
-		var q := Vector2(x / hw, (z - cz) / (3.3 if z < cz else 2.9))
-		var d := q.length()
-		if d >= 1.0:
-			return 0.0
-		var y := high * pow(1.0 - d * d, 0.75) * (1.0 + 0.16 * sin(x * 1.7 + float(posmod(sd, 7))) * cos(z * 1.3))
-		if z > end_z:                                      # the trench the way in runs through
-			var k := smoothstep(gap, gap + 0.55, absf(x))
-			y *= k
-		return y
-	bank(-hw - 0.4, cz - 3.7, hw + 0.4, cz + 3.4, 0.42 if lod == NEAR else 0.9, h, _top(), "soil", 0.80)
-	# before the hill's own front, which would hide it; earth and turf lie over it
-	var front := end_z + 0.90
-	mouth(on(0, front, 0.0), 0.0, 1.40, 1.02, "soil", 0.16, 0.34)
-	mass(on(0, front - 0.42, 1.22), Vector3(1.15, 0.34, 0.52), "soil", 0.30, 0.95, 0.0, 0.85, STONE, -0.8, _top(), 0.70)
-	_solid(on(0, front - 0.50, 0.55), Vector3(1.5, 1.1, 0.5))
-	# the root plate, over and behind the mouth, and the trunk going away from it
-	var pc := on(0.0, end_z - 0.75, 1.75)
-	mass(pc + Vector3(0, 0.15, -0.1), Vector3(2.05, 1.75, 0.42), "soil", 0.42, 0.92, 0.0, 0.75, STONE)
-	_solid(pc + Vector3(0, 0.2, -0.1), Vector3(3.6, 2.6, 0.7))
-	for i in 21:
-		var a := TAU * float(i) / 21.0 + rr(-0.12, 0.12)
-		var l := rr(1.6, 2.5)
-		var down := sin(a) < -0.25
-		var e := pc + Vector3(cos(a) * l, sin(a) * l * 0.95, rr(0.15, 0.75))
-		if down:                                           # the lower ones come down round the mouth like a grate
-			e = on(cos(a) * (1.0 + r() * 1.3), end_z + rr(0.05, 0.75), rr(-0.1, 0.05))
-			if absf(e.x) < 0.75:
-				e.x = 0.85 * (1.0 if e.x >= 0.0 else -1.0)
-		var o := pc + Vector3(cos(a) * 0.45, sin(a) * 0.4, 0.15)
-		limb(PackedVector3Array([o, o.lerp(e, 0.4) + Vector3(0, rr(-0.1, 0.2), 0.32), o.lerp(e, 0.78) + Vector3(rr(-0.2, 0.2), rr(-0.15, 0.15), rr(0.05, 0.3)), e]),
-			PackedFloat32Array([rr(0.17, 0.26), 0.13, 0.075, 0.02]), "bark", 6, 0.25, 0.4)
-		if not down and posmod(i, 2) == 0:                    # rootlets hang from it
-			for k in 2:
-				var q := o.lerp(e, rr(0.5, 0.95))
-				curve(q, q + Vector3(rr(-0.15, 0.15), -rr(0.3, 0.8), rr(0.0, 0.2)), Vector3.ZERO, 0.02, 0.006, "bark", 3, 2)
-	var dir := Vector3(s * rr(0.45, 0.85), 0, -1.0).normalized()
-	var trunk_pts := PackedVector3Array()
-	var trunk_r := PackedFloat32Array()
-	var length := rr(8.5, 10.5)
-	for i in 8:
-		var t := float(i) / 7.0
-		var q := pc + dir * length * t
-		q.y = gy(q.x, q.z) + lerpf(1.95, 0.55, minf(t * 1.25, 1.0)) + 0.12 * sin(t * 5.0)
-		trunk_pts.append(q)
-		trunk_r.append(lerpf(0.72, 0.30, t))
-	limb(trunk_pts, trunk_r, "bark", 10, 0.14, 1.5)
-	for i in range(1, 7):
-		var q := trunk_pts[i]
-		_solid(Vector3(q.x, gy(q.x, q.z) + (q.y - gy(q.x, q.z) + trunk_r[i]) * 0.5, q.z), Vector3(1.2, q.y - gy(q.x, q.z) + trunk_r[i], 1.6), atan2(dir.x, dir.z))
-	for i in 7:                                         # its boughs, bare and broken
-		var q := along(trunk_pts, 0.5 + 0.075 * float(i))
-		var a := r() * TAU
-		var out := (dir.cross(Vector3.UP) * cos(a) + Vector3.UP * absf(sin(a)) * 0.9 + dir * 0.5).normalized()
-		var tip := q + out * rr(1.4, 2.8)
-		tip.y = maxf(tip.y, gy(tip.x, tip.z) + 0.1)
-		var pts := curve(q, tip, Vector3(0, 0.2, 0), 0.17, 0.05, "dead", 6, 4, 0.2)
-		for k in 2:
-			var w := along(pts, rr(0.4, 0.9))
-			curve(w, w + (out + Vector3(rr(-0.8, 0.8), rr(0.0, 0.7), rr(-0.8, 0.8))) * rr(0.4, 0.9), Vector3.ZERO, 0.05, 0.012, "dead", 4, 2)
-	for i in 9:
-		_fern(trunk_pts[1 + posmod(i, 5)] + Vector3(rr(-0.3, 0.3), 0.45, rr(-0.3, 0.3)) if i < 4 else on(rr(-4.6, 4.6), cz + rr(-3.4, 1.0), 0.0) + Vector3(0, maxf(float(h.call(0.0, 0.0)), 0.0), 0), rr(0.6, 1.0))
-	# the yard
-	patch(0.0, -0.3, 3.3, 2.7, "trodden", 0.03, 4, 28, 0.25)
-	path(on(0.4 * s, 1.4), on(5.5 * s, 9.5), 0.5, "trodden", 1.0, 0.11)
-	path(on(-1.8, 0.0), on(-9.5, 3.5), 0.42, "trodden", 1.2, 0.10)
-	path(on(1.8, -0.4), on(9.0, -3.5), 0.38, "trodden", 0.8, 0.10)
-	litter(0.2, -0.2, 2.8, 2.1, 17, 0.42, "freshbone")
-	litter(1.6 * s, -1.3, 0.7, 0.5, 6, 0.5, "oldbone")
-	skull(on(-1.35 * s, -1.55), 0.5 * s, 0.75, "freshbone", 0.55)
-	# last night's deer, what is left of it: ribs with something still on them
-	_put(on(2.1 * s, 0.7), 0.6 * s, func() -> void:
-		var sp := curve(Vector3(-0.55, 0.16, 0), Vector3(0.55, 0.13, 0), Vector3(0, 0.06, 0), 0.045, 0.035, "freshbone", 5, 5)
-		for i in 6:
-			var o := along(sp, 0.12 + 0.14 * float(i))
-			curve(o, o + Vector3(0.05, rr(0.28, 0.36), 0.20), Vector3(0, 0.02, 0.14), 0.020, 0.012, "freshbone", 4, 4)
-			curve(o, o + Vector3(0.03, -0.10, 0.36), Vector3(0, 0.05, 0.05), 0.020, 0.012, "gnawed", 4, 3)
-		mass(Vector3(-0.1, 0.10, 0.10), Vector3(0.42, 0.10, 0.20), "gnawed", 0.5, 0.9, 0.0, 0.8, STONE)
-		patch(0, 0.1, 0.8, 0.5, "gnawed", 0.035, 2, 12, 0.25, 0.8, "trodden"))
-	if land == "cold":
-		tufts(0, -2, 9, 8, 60, "heath", 0.3, "", 3.4)
-	else:
-		tufts(0, -1.5, 9.0, 8.5, 170, _green(), 0.38, "", 3.5)
-	# the family: the old she-wolf lies by the way in, one keeps watch on the bank, the young play at killing
-	if not bool(state.get("cleared", false)):
-		beast("wolf", Vector3(-1.9 * s, 0, -1.3), 0.7 * s, "crouch", "old", 1.0)
-		var wx := 2.4 * s
-		beast("wolf", Vector3(wx, float(h.call(wx, cz + 0.4)), cz + 0.4), 0.2 * s, "alert", "watch", 1.05)
-		if bool(state.get("young", true)):
-			beast("wolf", Vector3(0.7 * s, 0, 0.5), 2.3 * s, "crouch", "young", 0.42)
-			beast("wolf", Vector3(1.25 * s, 0, 0.05), -0.9 * s, "lunge", "young", 0.45)
-			beast("wolf", Vector3(-0.5 * s, 0, -2.3), 0.1, "stand", "young", 0.40)
-	rests = PackedVector3Array([Vector3(-3.1 * s, 0, 0.6), Vector3(3.0 * s, 0, -0.9), Vector3(-2.6 * s, 0, 2.0), Vector3(2.7 * s, 0, 1.7)])
-	hooks["use"] = Vector3(0, 0, 2.6)
-	hooks["mouth"] = on(0, front + 0.35)
 
 
 # ------------------------------------------------------------------ the mammoth graveyard
@@ -529,27 +393,79 @@ func _wolf_den() -> void:
 ## little each summer. Rib cages up to a man's chest in the peat, tusks like gates, one leg still standing. At the edge the ivory
 ## hunters have left a sledge and a sawn stump.
 func _mammoth_graveyard() -> void:
+	var e := 1.0 if posmod(sd / 2, 2) == 0 else -1.0
+	var gate := Vector3(0.0, 0, -6.2)                   # the old bull faces him: a gate of two tusks he can walk under
+	var spots: Array = []                               # [x, z, which way it lies, how big, how deep in the peat]
+	var leg := Vector2(-4.2, 1.6)
+	match _plan(4):
+		0:                                              # they lay down about him in a ring
+			spots = [[8.2, -7.0, 0.0, 0.95, 0.35], [-8.4, -4.8, 0.0, 0.85, 0.5], [-6.6, -12.4, 0.0, 0.9, 0.4], [6.4, 2.6, 0.4, 0.45, 0.3], [4.8, -13.0, 0.0, 0.75, 0.6]]
+		1:                                              # in file: one behind the other, as they walked, and the calf last
+			gate = Vector3(e * 3.2, 0, -5.4)
+			spots = [[e * 1.6, -11.6, 9.0, 1.05, 0.3], [-e * 4.6, -9.4, 9.0, 0.9, 0.45], [-e * 9.6, -7.0, 9.0, 0.8, 0.55], [-e * 10.6, -1.2, 9.0, 0.45, 0.3]]
+			leg = Vector2(e * 8.4, -8.8)
+		2:                                              # a bank of old peat the thaw is eating back: he comes out of it head first, with tusks and ribs of others
+			gate = Vector3(e * rr(1.5, 3.0), 0, -7.6)
+			spots = [[e * 8.6, -3.0, 0.3, 0.8, 0.5], [-e * 9.0, -5.6, 0.0, 0.95, 0.35]]
+			leg = Vector2(-e * 5.0, 2.6)
+		_:                                              # a mere, and all of them turned to the water
+			gate = Vector3(-e * 3.6, 0, -7.4)
+			spots = [[e * 10.2, -9.0, 0.0, 1.0, 0.45], [e * 2.4, -13.4, 0.0, 0.8, 0.3], [e * 10.4, 1.6, 0.3, 0.45, 0.25], [-e * 9.0, -13.4, 0.0, 0.75, 0.6]]
+			leg = Vector2(-e * 10.4, 2.6)
+			_bone_hut(on(-e * 9.0, -6.0), e * 0.5)
 	patch(0.0, -3.0, 13.0, 10.5, "peat", 0.03, 6, 40, 0.22)
-	for i in 5:                                         # thaw water standing in the low places
+	if plan == 3:
+		patch(e * 4.0, -6.4, 4.7, 3.9, "peat", 0.05, 4, 30, 0.15, 0.7, "peat")
+		pool(on(e * 4.0, -6.4, 0.07), 4.1, 3.3, 0.14, 34)
+	for i in 5 if plan != 3 else 3:                     # thaw water standing in the low places
 		var a := TAU * float(i) / 5.0 + rr(-0.3, 0.3)
 		var d := rr(4.6, 9.5)
 		pool(on(cos(a) * d, -3.0 + sin(a) * d * 0.8, 0.045), rr(0.7, 1.7), rr(0.5, 1.1), 0.22, 16)
-	# the old bull faces him: a gate of two tusks he can walk under
-	_put(on(0.0, -6.2), rr(-0.15, 0.15), _mammoth.bind(1.25, 0.10, true, true))
-	var spots := [Vector3(8.2, 0, -7.0), Vector3(-8.4, 0, -4.8), Vector3(-6.6, 0, -12.4), Vector3(6.4, 0, 2.6)]
-	for i in 3 + posmod(sd, 2):
-		var q: Vector3 = spots[i]
-		_put(on(q.x + rr(-0.8, 0.8), q.z + rr(-0.8, 0.8)), atan2(-q.x, -q.z) + rr(-1.1, 1.1), _mammoth.bind(rr(0.72, 1.0) if i != 3 else 0.45, rr(0.25, 0.75), i != 1, false))
+	_put(on(gate.x, gate.z), rr(-0.15, 0.15) + gate.x * -0.05, _mammoth.bind(rr(1.12, 1.35), 0.10, true, true))
+	for i in mini(3 + posmod(sd, 3), spots.size()):
+		var q: Array = spots[i]
+		var x := float(q[0]) + rr(-0.8, 0.8)
+		var z := float(q[1]) + rr(-0.8, 0.8)
+		var turn := atan2(-x, -z) + rr(-1.1, 1.1) if float(q[2]) < 5.0 else -e * 1.75 + rr(-0.25, 0.25)
+		if plan == 3:
+			turn = atan2(e * 4.0 - x, -6.4 - z) + rr(-0.2, 0.2)
+		_put(on(x, z), turn, _mammoth.bind(float(q[3]) * rr(0.9, 1.1), float(q[4]) * rr(0.7, 1.3), i != 1 and plan != 1, false))
+		if plan == 1:                                   # someone drew their tusks and stood them over each: a row of gates
+			_put(on(x, z), turn, _tusk_gate.bind(float(q[3]) * rr(4.0, 4.9), 2.6 * float(q[3])))
+	if plan == 2:
+		var high := rr(2.7, 3.8)
+		var ph := float(posmod(sd, 9))
+		var h := func(x: float, z: float) -> float:
+			var front := -9.4 + 1.3 * sin(x * 0.45 + ph) + 0.5 * sin(x * 1.3 + ph)
+			var y := high * smoothstep(0.0, 0.7, front - z) * (1.0 - smoothstep(-13.0, -15.6, z)) * (1.0 - smoothstep(8.5, 12.5, absf(x)))
+			return y if y > 0.06 else 0.0
+		bank(-13.0, -15.8, 13.0, -7.0, 0.7 if lod == NEAR else 1.4, h, _top(), "peat", 0.86)
+		for i in 5:                                     # what stands out of it: tusks, a leg, the ribs of one still inside
+			var x := -8.0 + 4.0 * float(i) + rr(-0.9, 0.9)
+			if absf(x - gate.x) < 2.9:
+				continue
+			var z := -9.2 + 1.3 * sin(x * 0.45 + ph) + 0.5 * sin(x * 1.3 + ph)
+			var o := on(x, z - 0.9, high * rr(0.45, 0.8))
+			if posmod(i, 2) == 0:
+				curve(o, o + Vector3(rr(-1.0, 1.0), rr(0.5, 1.4), rr(2.2, 3.0)), Vector3(0, -0.55, 0.2), 0.15, 0.03, "ivory", 8, 10)
+			else:
+				for k in 5:
+					curve(o + Vector3(0.34 * float(k), 0, 0), o + Vector3(0.34 * float(k) + 0.1, -rr(0.7, 1.1), 1.0), Vector3(0, 0.35, 0.3), 0.065, 0.035, "peatbone", 5, 5)
+		for i in 7:                                     # it comes down in sods
+			var x := rr(-9.5, 9.5)
+			if absf(x) > 3.6:
+				mass(on(x, -7.6 + rr(-0.5, 0.9), 0.1), Vector3(rr(0.4, 0.9), rr(0.25, 0.5), rr(0.35, 0.7)), "peat", 0.45, 0.95, 0.0, 0.85, STONE, -0.6, _top(), 0.7)
 	# one leg stood while the rest of him went down
-	var leg := on(-4.2, 1.6, -0.3)
-	bone(leg, leg + Vector3(0.16, 1.55, 0.05), 0.15, "peatbone", 7)
-	bone(leg + Vector3(0.16, 1.55, 0.05), leg + Vector3(-0.25, 2.75, 0.25), 0.17, "peatbone", 7)
-	_solid(leg + Vector3(0, 1.4, 0), Vector3(0.5, 2.8, 0.5))
+	var at_leg := on(leg.x, leg.y, -0.3)
+	var tall := rr(0.85, 1.25)
+	bone(at_leg, at_leg + Vector3(0.16, 1.55 * tall, 0.05), 0.15, "peatbone", 7)
+	bone(at_leg + Vector3(0.16, 1.55 * tall, 0.05), at_leg + Vector3(-0.25, 2.75 * tall, 0.25), 0.17, "peatbone", 7)
+	_solid(at_leg + Vector3(0, 1.4, 0), Vector3(0.5, 2.8, 0.5))
 	litter(0.0, -3.0, 11.5, 9.0, 34, 0.9, "peatbone")
 	# frost has pushed the peat up in ridges round it
 	for i in 9:
 		var a := TAU * (float(i) + rr(-0.2, 0.2)) / 9.0
-		if absf(cos(a)) < 0.42 and sin(a) > 0.0:
+		if (absf(cos(a)) < 0.42 and sin(a) > 0.0) or posmod(i * 5 + sd, 3) == 0 or (plan == 2 and sin(a) < 0.0):
 			continue
 		var q := Vector3(cos(a) * 12.2, 0, -3.0 + sin(a) * 10.2)
 		var along_a := a + PI * 0.5
@@ -561,17 +477,20 @@ func _mammoth_graveyard() -> void:
 	_ivory_camp(on(9.2 * (1.0 if posmod(sd, 2) == 0 else -1.0), 7.0))
 	tufts(0.0, -3.0, 14.5, 12.5, 170, "drygrass", 0.45, "white", 4.0)
 	# they still come: a cow, her daughter and the calf, who touch the bones and go on; the way they take is as old as the place
-	path(on(-2.0, -3.4), on(-15.0, 9.0), 1.5, "trodden", 1.6, 0.42)
-	path(on(3.0, -5.0), on(15.0, -14.0), 1.3, "trodden", 1.6, 0.42)
+	var side: float = [-1.0, -e, -e, e][plan]             # which hand they come from
+	var other: Array = [[3.0, -5.0, 15.0, -14.0], [0.0, -2.0, e * 15.0, 3.0], [0.0, -2.0, e * 15.0, 2.0], [-e * 0.5, -2.0, -e * 15.0, 1.0]][plan]
+	path(on(side * 2.0, -3.4), on(side * 15.0, 9.0), 1.5, "trodden", 1.6, 0.42)
+	path(on(float(other[0]), float(other[1])), on(float(other[2]), float(other[3])), 1.3, "trodden", 1.6, 0.42)
 	if not bool(state.get("cleared", false)) and bool(state.get("herd", true)):
-		beast("mammoth", Vector3(-4.6, 0, -6.6), 1.35, "stand", "old", 1.0)
-		beast("mammoth", Vector3(-8.2, 0, 1.4), 2.1, "graze", "old", 0.9)
-		beast("mammoth", Vector3(-6.2, 0, -1.2), 1.7, "stand", "young", 0.42)
+		var by: Array = [[side * 4.6, -6.6 if plan != 1 else -5.0], [side * 8.2, 1.4], [side * 6.2, -1.2]] if plan != 3 else [[e * 0.4, -3.4], [e * 7.2, -2.4], [e * 4.6, -2.2]]
+		beast("mammoth", Vector3(float(by[0][0]), 0, float(by[0][1])), -side * 1.35, "stand", "old", 1.0)
+		beast("mammoth", Vector3(float(by[1][0]), 0, float(by[1][1])), -side * 2.1, "graze", "old", 0.9)
+		beast("mammoth", Vector3(float(by[2][0]), 0, float(by[2][1])), -side * 1.7, "stand", "young", 0.42)
 	hooks["use"] = Vector3.ZERO
-	hooks["dig"] = on(2.0, -2.6)
-	hooks["pray"] = on(0.0, -2.2)
-	hooks["read"] = on(-3.2, 1.9)
-	_done(on(2.0, -3.6), on(0.0, -3.4), on(-3.98, 1.72, 1.0), PI * 0.5)
+	hooks["dig"] = on(gate.x + 2.0, gate.z + 3.6)
+	hooks["pray"] = on(gate.x, gate.z + 4.0)
+	hooks["read"] = on(leg.x + 1.0, leg.y + 0.3)
+	_done(on(gate.x + 2.0, gate.z + 2.6), on(gate.x, gate.z + 2.8), on(leg.x + 0.22, leg.y + 0.12, 1.0), PI * 0.5)
 
 
 ## One of them, `s` its size, `deep` how far the peat still has it (of its height). Its head at +z.
@@ -627,6 +546,54 @@ func _mammoth(s: float, deep: float, tusks: bool, gate: bool) -> void:
 			_solid(Vector3(pts[5].x, 0.7, pts[5].z), Vector3(0.5, 1.4, 0.9))
 
 
+## Two tusks set in the ground to lean together over him, strips of hide where they cross.
+func _tusk_gate(high: float, wide: float) -> void:
+	for e: float in [-1.0, 1.0]:
+		var foot := Vector3(e * wide, -0.3, 0.6)
+		var pts := PackedVector3Array()
+		var tr := PackedFloat32Array()
+		for i in 10:
+			var t := float(i) / 9.0
+			pts.append(foot + Vector3(e * 0.42 * sin(PI * t) - e * (wide - 0.06) * t * t, high * t + 0.3 * t, 0.5 * sin(PI * t) * e))
+			tr.append(lerpf(0.17, 0.05, t))
+		limb(pts, tr, "ivory", 7, 0.05, 0.15)
+		for k in 4:                                     # stones wedge it
+			var a := TAU * float(k) / 4.0 + 0.5
+			mass(foot + Vector3(cos(a) * 0.34, 0.36, sin(a) * 0.34), Vector3(0.22, 0.17, 0.2), "stone", 0.4, 0.95, 0.0, 0.9, STONE)
+		_solid(foot + Vector3(0, 1.0, 0), Vector3(0.5, 1.8, 0.5))
+	for k in 3:
+		var a := Vector3(0.05 * float(k), high - 0.02 - 0.05 * float(k), 0.02 * float(k))
+		curve(a, a + Vector3(rr(-0.25, 0.25), -rr(0.5, 0.95), rr(-0.1, 0.3)), Vector3.ZERO, 0.035, 0.012, "claybrown", 4, 4)
+
+
+## A house someone built of them: jaws and long bones for a wall, tusks for rafters, hides over all; the hides hang in tatters now.
+func _bone_hut(o: Vector3, yaw: float) -> void:
+	_put(o, yaw, func() -> void:
+		clay(Vector3.ZERO, PackedVector2Array([Vector2(2.15, -0.2), Vector2(2.1, 0.7), Vector2(1.75, 1.6), Vector2(1.05, 2.35), Vector2(0.28, 2.62), Vector2(0.05, 2.5)]), 7, 0.05, Vector2(0.1, 0.05), "claybrown", 20, 0.92)
+		for i in 11:                                   # rafters, tied where they meet; two reach past the rest
+			var a := PI * 0.5 + 0.42 + (TAU - 0.84) * float(i) / 10.0
+			var u := Vector3(cos(a), 0, sin(a))
+			var up := 2.75 + (0.55 if posmod(i, 5) == 1 else 0.0) + rr(-0.05, 0.1)
+			var pts := PackedVector3Array()
+			var tr := PackedFloat32Array()
+			for k in 8:
+				var t := float(k) / 7.0
+				pts.append(Vector3(u.x * 2.32 * cos(t * PI * 0.5) - u.x * 0.22 * t, up * sin(t * PI * 0.5) - 0.1, u.z * 2.32 * cos(t * PI * 0.5) - u.z * 0.22 * t))
+				tr.append(lerpf(0.12, 0.045, t))
+			limb(pts, tr, "ivory" if posmod(i, 3) == 0 else "peatbone", 6, 0.06, 0.15)
+		for i in 15:                                   # the wall about its foot
+			var a := PI * 0.5 + 0.40 + (TAU - 0.80) * float(i) / 14.0
+			var q := Vector3(cos(a) * 2.38, 0.2, sin(a) * 2.38)
+			mass(q, Vector3(rr(0.32, 0.44), rr(0.28, 0.42), rr(0.30, 0.40)), "peatbone", 0.28, rr(0.88, 1.05), 0.0, 0.9, STONE)
+			if posmod(i, 2) == 0:
+				bone(q + Vector3(0, 0.3, 0), q + Vector3(-sin(a) * 0.8, 0.52, cos(a) * 0.8), 0.09, "peatbone", 6)
+		mouth(Vector3(0, 0, 2.22), 0.0, 1.35, 1.5, "ivory", 0.10, 0.5)
+		for e: float in [-1.0, 1.0]:                   # a skull on each hand of the door
+			mass(Vector3(e * 1.15, 0.42, 2.35), Vector3(0.40, 0.50, 0.38), "peatbone", 0.16, 1.02, 0.0, 1.0, STONE)
+			mass(Vector3(e * 1.15, 0.40, 2.70), Vector3(0.11, 0.09, 0.05), "hollow", 0.1, 0.7, 0.0, 0.15, STONE)
+		_solid(Vector3(0, 1.2, 0), Vector3(3.6, 2.4, 3.6)))
+
+
 ## The ivory hunters' leavings: a sledge with two tusks roped to it, a saw across a third, the ash of their fire.
 func _ivory_camp(at_p: Vector3) -> void:
 	_put(at_p, atan2(-at_p.x, -at_p.z) + 0.5, func() -> void:
@@ -651,306 +618,3 @@ func _ivory_camp(at_p: Vector3) -> void:
 		for k in 7:
 			var a := TAU * float(k) / 7.0
 			mass(Vector3(0.4 + cos(a) * 0.55, 0.07, 2.6 + sin(a) * 0.5), Vector3(0.15, 0.12, 0.14), "stone", 0.4, 0.9, 0.0, 0.9, STONE))
-
-
-# ------------------------------------------------------------------ the fossil bed
-
-## A hill cut open by the rain: clay in stripes of rose, cream and green, and in its face, pressed flat, something with a neck as
-## long as a house that nobody has seen alive. A scholar has pegged it out in squares with string.
-func _fossil_bed() -> void:
-	var high := rr(3.5, 4.3)
-	var s := 1.0 if posmod(sd, 2) == 0 else -1.0
-	var face := -3.4
-	var h := func(x: float, z: float) -> float:
-		var ends := 1.0 - pow(absf(x) / 9.4, 3.2)
-		if ends <= 0.0:
-			return 0.0
-		var gully := 0.55 * pow(absf(sin(x * 0.62 + float(posmod(sd, 11)))), 5.0)
-		var front := (face - gully - z) / 2.7                   # 0 at its foot, 1 at its brow
-		var up := smoothstep(-0.02, 1.0, front)
-		var down := smoothstep(-10.6, -6.6, z)
-		var y := high * up * down * ends * (0.90 + 0.14 * sin(x * 0.5 + 1.0))
-		return y if y > 0.05 else 0.0
-	var beds := func(x: float, y: float, z: float) -> String:
-		var yy := y + 0.10 * x * 0.35 + 0.08 * sin(x * 0.7)       # the stripes dip, as all of them do
-		return ["bedrose", "beddust", "bedgreen", "beddust", "bedbrown", "beddust", "bedrose"][posmod(int(floorf(yy / 0.56)), 7)]
-	bank(-9.6, -10.8, 9.6, face + 0.6, 0.55 if lod == NEAR else 1.0, h, _top(), "bedrose", 0.93, true, beds, 0.19 if lod == NEAR else 0.45)
-	# the beast, lying in the slope: each piece set on the face where it is
-	var on_face := func(x: float, up: float) -> Vector3:
-		var z := face - 0.15
-		var want := up
-		for k in 24:
-			if float(h.call(x, z)) >= want:
-				break
-			z -= 0.12
-		return Vector3(x, gy(x, z) + float(h.call(x, z)) + 0.05, z + 0.03)
-	var sp := PackedVector3Array()
-	var sr := PackedFloat32Array()
-	for i in 25:
-		var t := float(i) / 24.0
-		var up := 1.0 + 0.55 * sin(t * PI * 1.15 + 0.2) + (1.35 * pow(maxf(t - 0.62, 0.0) / 0.38, 1.6))
-		sp.append(on_face.call(s * lerpf(-6.6, 5.4, t), minf(up, high * 0.86)))
-		sr.append(lerpf(0.05, 0.17, sin(PI * clampf(t * 1.25, 0.0, 1.0))) + 0.03)
-	for i in 24:
-		var q := (sp[i] + sp[i + 1]) * 0.5
-		mass(q, Vector3(0.21, sr[i] * 1.25, 0.12), "fossil", 0.25, 1.0, 0.0, 1.0, STONE)
-		curve(q, (on_face.call(q.x - s * 0.08, float(h.call(q.x, q.z)) + sr[i] + 0.26) as Vector3), Vector3.ZERO, 0.05, 0.03, "fossil", 4, 2)
-	for i in 9:
-		var q := along(sp, 0.30 + 0.036 * float(i))
-		var l := 1.05 * sin(PI * lerpf(0.25, 0.85, float(i) / 8.0))
-		var e: Vector3 = on_face.call(q.x - s * 0.35, maxf(float(h.call(q.x, q.z)) - l, 0.12))
-		curve(q, e, Vector3(s * 0.16, 0.0, 0.10), 0.065, 0.04, "fossil", 5, 4)
-	for k: float in [0.30, 0.58]:                         # its paddles
-		var q := along(sp, k)
-		for j in 5:
-			var e: Vector3 = on_face.call(q.x - s * (0.9 + 0.26 * float(j)) + s * 0.3, maxf(float(h.call(q.x, q.z)) - 0.95 + 0.12 * float(j), 0.10))
-			curve(q + Vector3(0, -0.15, 0.03), e, Vector3(0, -0.1, 0.12), 0.07, 0.025, "fossil", 5, 4)
-	var hd: Vector3 = on_face.call(s * 5.95, float(h.call(sp[24].x, sp[24].z)) + 0.05)
-	mass(hd, Vector3(0.52, 0.26, 0.17), "fossil", 0.18, 1.02, 0.0, 1.0, STONE)
-	mass(hd + Vector3(s * 0.45, -0.06, 0.02), Vector3(0.34, 0.13, 0.12), "fossil", 0.18, 1.0, 0.0, 1.0, STONE)
-	mass(hd + Vector3(s * 0.04, 0.07, 0.15), Vector3(0.09, 0.09, 0.05), "hollow", 0.1, 0.8, 0.0, 0.2, STONE)
-	# snail stones as big as wheels, washed out and rolled to the foot
-	for i in 5:
-		var x := rr(-7.5, 7.5)
-		if absf(x) < 1.6:
-			x += 2.6 * signf(x + 0.01)
-		if absf(x - s * 3.3) < 1.5:                         # where visitors dig
-			x = -x
-		_put(on(x, face + rr(0.4, 1.6), 0.18), r() * TAU, _snail_stone.bind(rr(0.26, 0.55), rr(0.5, 1.2)))
-	for i in 26:
-		mass(on(rr(-8.5, 8.5), face + rr(-0.1, 1.5), 0.05), Vector3(rr(0.08, 0.3), rr(0.06, 0.2), rr(0.08, 0.26)), ["clayrose", "cream", "claygreen"][posmod(i, 3)], 0.5, 1.0, 0.0, 0.9, STONE)
-	# the dig: pegs and string over the ribs' foot, a cloth on poles, crates in straw, a table with drawings
-	var dug := bool(state.get("looted", false))
-	for i in 6:
-		for j in 3:
-			var q := on(-s * 3.4 + 1.1 * float(i) * s, face + 0.45 + 0.9 * float(j))
-			limb(PackedVector3Array([q - Vector3(0, 0.1, 0), q + Vector3(0, 0.42, 0)]), PackedFloat32Array([0.025, 0.02]), "wood", 4)
-			if i > 0:
-				rope(q + Vector3(-1.1 * s, 0.36, 0), q + Vector3(0, 0.36, 0), 0.03, 0.007, "linen", 3)
-			if j > 0:
-				rope(q + Vector3(0, 0.36, -0.9), q + Vector3(0, 0.36, 0), 0.02, 0.007, "linen", 3)
-	_put(on(-s * 6.2, 0.6), 0.25 * s, func() -> void:
-		for q: Vector3 in [Vector3(-1.2, 0, -0.9), Vector3(1.2, 0, -0.9), Vector3(-1.2, 0, 0.9), Vector3(1.2, 0, 0.9)]:
-			limb(PackedVector3Array([q - Vector3(0, 0.2, 0), q + Vector3(0, 2.05 if q.z > 0 else 2.35, 0)]), PackedFloat32Array([0.045, 0.04]), "wood", 5)
-			_solid(q + Vector3(0, 1.0, 0), Vector3(0.16, 2.0, 0.16))
-		cloth(Vector3(1.45, 2.38, -1.1), Vector3(-1.45, 2.38, -1.1), Vector3(-1.5, 2.02, 1.2), Vector3(1.5, 2.02, 1.2), "linen", -0.12, 8, 0.12)
-		box(Vector3(0, 0.76, 0.1), Vector3(1.7, 0.06, 0.8), "plank")
-		for e: float in [-0.75, 0.75]:
-			box(Vector3(e, 0.37, 0.1), Vector3(0.08, 0.74, 0.6), "wood")
-		_solid(Vector3(0, 0.4, 0.1), Vector3(1.7, 0.8, 0.8))
-		box(Vector3(-0.35, 0.80, 0.1), Vector3(0.6, 0.012, 0.42), "linen", 0.1)
-		if not dug:
-			skull(Vector3(0.45, 0.80, 0.1), 0.6, 0.55, "fossil", 0.0)
-		for k in 3:
-			box(Vector3(-s * (1.25 + 0.1 * float(k)), 0.25 + (0.5 if k == 2 else 0.0), -0.4 + 0.75 * float(posmod(k, 2))), Vector3(0.62, 0.48, 0.62), "plank", rr(-0.2, 0.2))
-		_solid(Vector3(-s * 1.25, 0.4, 0.0), Vector3(1.0, 0.9, 1.4))      # hard by the table, away from the dig: no gap to be caught in
-		bough(Vector3(s * 1.5, 0.0, 0.7), Vector3(s * 1.25, 1.1, 0.75), 0.03, 0.03, "wood", 5))
-	tufts(0.0, -1.0, 12.5, 9.5, 120, "drygrass", 0.4, "", 5.6)
-	# lizards sun themselves on it; a kite has its nest at the brow
-	for i in 3:
-		var x := rr(-7.0, 7.0)
-		var q: Vector3 = on_face.call(x, rr(0.6, 1.8))
-		beast("wild_lizard", Vector3(q.x, q.y - gy(q.x, q.z), q.z), r() * TAU, "stand", "old", rr(0.8, 1.1))
-	var brow := Vector3(-s * 4.4, 0, -7.4)
-	brow.y = float(h.call(brow.x, brow.z))
-	for i in 16:
-		var a := TAU * float(i) / 16.0 + r()
-		curve(on(brow.x + cos(a) * 0.45, brow.z + sin(a) * 0.45, brow.y + 0.08 + 0.1 * r()), on(brow.x + cos(a + 1.5) * 0.5, brow.z + sin(a + 1.5) * 0.5, brow.y + 0.14 + 0.1 * r()), Vector3.ZERO, 0.022, 0.012, "dead", 3, 2)
-	beast("wild_kite", brow + Vector3(0, 0.2, 0), 0.4, "stand", "old", 1.0)
-	hooks["use"] = Vector3.ZERO
-	hooks["dig"] = on(s * 3.3, face + 2.0)
-	hooks["pray"] = on(s * 5.4, face + 2.3)
-	hooks["read"] = on(-s * 6.2, 1.9)
-	_done(on(s * 3.3, face + 1.0), on(s * 5.4, face + 1.5), on(-s * 5.75, 0.9, 0.82), 0.0)
-
-
-## A snail of the old sea: a coil of ribs, lying or half on its edge.
-func _snail_stone(rad: float, tip: float) -> void:
-	var pts := PackedVector3Array()
-	var rs := PackedFloat32Array()
-	for i in 26:
-		var t := float(i) / 25.0
-		var a := t * TAU * 2.6
-		var d := rad * lerpf(0.10, 1.0, pow(t, 1.1))
-		pts.append(Vector3(cos(a) * d, sin(a) * d * sin(tip) + rad * 0.55 * sin(tip), sin(a) * d * cos(tip)))
-		rs.append(rad * lerpf(0.05, 0.24, t) * (1.12 if posmod(i, 2) == 0 else 0.90))
-	limb(pts, rs, "fossil", 6, 0.05)
-
-
-# ------------------------------------------------------------------ the monster lair
-
-## A leaning slab over a hole, and the ground before it that nothing grows on any more: a wallow, trees rubbed to the wood as high as
-## a man can reach, a cart that did not get past. Whose it is, is told by who stands there (`state.species`).
-func _monster_lair() -> void:
-	var s := 1.0 if posmod(sd, 2) == 0 else -1.0
-	var hw := rr(5.0, 5.8)
-	var high := rr(2.6, 3.3)
-	var cz := -6.4
-	var end_z := -4.6
-	var h := func(x: float, z: float) -> float:
-		var d := Vector2(x / hw, (z - cz) / (3.3 if z < cz else 3.5)).length()
-		if d >= 1.0:
-			return 0.0
-		var y := high * pow(1.0 - d * d, 0.7) * (1.0 + 0.12 * sin(x * 1.3 + float(posmod(sd, 7))) * cos(z * 1.1))
-		if z > end_z:
-			y *= smoothstep(1.35, 2.15, absf(x))
-		return y
-	bank(-hw - 0.4, cz - 3.7, hw + 0.4, cz + 4.0, 0.5 if lod == NEAR else 1.0, h, _top(), "soil", 0.80)
-	var front := end_z + 1.05
-	mouth(on(0, front), 0.0, 2.9, 2.05, "stone", 0.22, 0.40)
-	mass(on(0, front - 0.75, 2.30), Vector3(2.3, 0.62, 0.95), "soil", 0.25, 0.95, 0.0, 0.85, STONE, -0.8, _top(), 0.70)
-	_solid(on(0, front - 0.65, 1.1), Vector3(3.0, 2.2, 0.6))
-	# the slab that makes the roof, on two that hold it
-	for e: float in [-1.0, 1.0]:
-		mass(on(e * rr(1.95, 2.2), end_z + 0.55, 1.15), Vector3(0.66, 1.75, 0.95), "stone", 0.34, 0.95, 0.0, 0.9, STONE, -0.9, "moss", 0.62)
-		_solid(on(e * 2.05, end_z + 0.35, 1.0), Vector3(1.0, 2.2, 1.4))
-	_put(on(0.1 * s, end_z + 0.35, 2.62), 0.06 * s, func() -> void:
-		mass(Vector3(0, 0.05, 0), Vector3(3.0, 0.66, 1.75), "stone", 0.30, 0.95, 0.0, 0.95, STONE, -0.5, "moss", 0.80)
-		mass(Vector3(-1.5 * s, -0.12, 0.5), Vector3(1.3, 0.46, 1.1), "stone", 0.34, 0.88, 0.0, 0.9, STONE, -0.6, "moss", 0.85))
-	for i in 9:
-		var a := rr(0.0, TAU)
-		var q := Vector3(cos(a) * rr(3.6, 5.6), 0, cz + 1.0 + sin(a) * 3.4)
-		mass(on(q.x, q.z, float(h.call(q.x, q.z)) + 0.15), Vector3(rr(0.35, 0.8), rr(0.3, 0.65), rr(0.35, 0.7)), "stone", 0.4, 0.95, 0.0, 0.9, STONE, -0.6, "moss", 0.6)
-	# the yard, the wallow
-	patch(0.0, 0.2, 5.6, 4.6, "trodden", 0.03, 5, 34, 0.25)
-	patch(-3.6 * s, 1.3, 1.9, 1.4, "mud", 0.045, 4, 24, 0.2, 1.0, "trodden")
-	pool(on(-3.6 * s, 1.35, 0.062), 1.05, 0.70, 0.2, 18)
-	for i in 10:
-		var a := TAU * float(i) / 10.0
-		mass(on(-3.6 * s + cos(a) * 1.85, 1.3 + sin(a) * 1.35, 0.03), Vector3(rr(0.25, 0.5), rr(0.08, 0.17), rr(0.2, 0.4)), "mud", 0.5, 1.0, 0.0, 0.85, STONE)
-	# rubbed trees: bark below and above, bare bright wood between, with the marks of tusks in it
-	for i in 3:
-		var a: float = [0.35, 2.55, -0.25][i]
-		var o := on(cos(a) * 5.7 * s, 0.4 + sin(a) * 3.8, -0.15)
-		var snapped := i == 1
-		var top := rr(3.0, 3.8) if snapped else rr(6.2, 7.8)
-		var lean := Vector3(rr(-0.4, 0.4), 0, rr(-0.4, 0.4))
-		var up := func(y: float) -> Vector3: return o + Vector3(0, y, 0) + lean * pow(y / top, 1.4) + Vector3(0.07 * sin(y * 2.1 + float(i)), 0, 0.07 * cos(y * 1.7))
-		limb(PackedVector3Array([o, up.call(0.25), up.call(0.6)]), PackedFloat32Array([0.44, 0.30, 0.26]), "bark", 9, 0.22, 0.8)
-		limb(PackedVector3Array([up.call(0.55), up.call(0.95), up.call(1.4), up.call(1.8), up.call(2.05)]), PackedFloat32Array([0.225, 0.19, 0.175, 0.195, 0.215]), "wood", 9, 0.10)
-		if snapped:                                            # leaned on once too often
-			limb(PackedVector3Array([up.call(2.0), up.call(2.6), up.call(top)]), PackedFloat32Array([0.25, 0.23, 0.19]), "bark", 9, 0.2, 0.4)
-			for k in 7:
-				var b := TAU * float(k) / 7.0
-				var q: Vector3 = up.call(top) + Vector3(cos(b), 0, sin(b)) * 0.12
-				curve(q - Vector3(0, 0.1, 0), q + Vector3(cos(b) * 0.05, rr(0.2, 0.6), sin(b) * 0.05), Vector3.ZERO, 0.06, 0.008, "wood", 4, 2)
-			var fell: Vector3 = up.call(top - 0.1)
-			var tip := on(o.x + 1.6 * signf(o.x), o.z - 2.4, 0.22)
-			limb(PackedVector3Array([fell, fell.lerp(tip, 0.5) + Vector3(0, 0.1, 0), tip]), PackedFloat32Array([0.18, 0.13, 0.05]), "bark", 7, 0.2)
-			for k in 5:
-				var q := fell.lerp(tip, 0.45 + 0.11 * float(k))
-				curve(q, q + Vector3(rr(-0.8, 0.8), rr(0.1, 0.8), rr(-0.6, 0.3)), Vector3.ZERO, 0.05, 0.01, "dead", 4, 2)
-		else:
-			limb(PackedVector3Array([up.call(2.0), up.call(3.2), up.call(4.6), up.call(top)]), PackedFloat32Array([0.25, 0.20, 0.13, 0.05]), "bark", 9, 0.16, 0.4)
-			for k in 5:
-				var y := lerpf(0.52, 0.86, float(k) / 4.0) * top
-				var b := TAU * float(k) * 0.38 + r()
-				var e: Vector3 = up.call(y) + Vector3(cos(b), 0.55, sin(b)) * rr(0.9, 1.5)
-				bough(up.call(y), e, 0.08, 0.025, "bark", 5, -0.1, 3)
-				crown(e, Vector3(1.0, 0.72, 1.0) * rr(0.9, 1.2), "leaf" if land != "cold" else "needlegreen" if has("needlegreen") else "leaf", 5.0, 0.30)
-			crown(up.call(top - 0.3), Vector3(1.35, 1.0, 1.35), "leaf", 5.0, 0.30)
-		for k in 9:                                            # what their tusks did to it
-			var b := r() * TAU
-			var y := rr(0.75, 1.85)
-			box((up.call(y) as Vector3) + Vector3(cos(b), 0, sin(b)) * 0.185, Vector3(0.03, rr(0.2, 0.45), 0.03), "gnawed", -b, rr(-0.3, 0.3))
-		_solid(o + Vector3(0, 1.4, 0), Vector3(0.5, 2.8, 0.5))
-	# the cart that did not get past
-	_put(on(4.3 * s, 2.6), 0.9 * s, func() -> void:
-		for k in 4:
-			box(Vector3(-0.42 + 0.28 * float(k), 0.42 + 0.05 * float(k), 0), Vector3(0.24, 0.05, 1.9 - 0.3 * float(posmod(k, 2))), "plank", rr(-0.06, 0.06), 0.30)
-		for q: Vector3 in [Vector3(0.62, 0.52, 0.5), Vector3(-0.75, 0.10, -0.7)]:
-			var flat := q.y < 0.3
-			for j in 12:
-				var a := TAU * float(j) / 12.0
-				var b := TAU * float(j + 1) / 12.0
-				if j == 4 and flat:
-					continue
-				var u0 := Vector3(0.0, sin(a), cos(a)) if not flat else Vector3(cos(a), 0.05, sin(a))
-				var u1 := Vector3(0.0, sin(b), cos(b)) if not flat else Vector3(cos(b), 0.05, sin(b))
-				bough(q + u0 * 0.5, q + u1 * 0.5, 0.045, 0.045, "wood", 4)
-				if posmod(j, 2) == 0:
-					bough(q, q + u0 * 0.5, 0.026, 0.024, "wood", 4)
-		cloth(Vector3(-0.3, 0.75, -0.8), Vector3(0.5, 0.85, -0.7), Vector3(0.9, 0.06, -1.3), Vector3(-0.3, 0.05, -1.5), "linen", 0.08, 5, 0.06)
-		_solid(Vector3(0, 0.4, 0), Vector3(1.3, 0.8, 1.9)))
-	litter(0.0, -0.6, 4.4, 3.2, 20, 0.55, "oldbone")
-	skull(on(1.5 * s, -2.5), -0.4 * s, 0.9, "oldbone", 0.0)
-	path(on(0.6, 2.8), on(4.0 * s, 12.0), 0.95, "trodden", 1.2, 0.20)
-	path(on(-3.0 * s, 2.6), on(-12.0 * s, 6.5), 0.7, "trodden", 1.2, 0.18)
-	tufts(0.0, -2.0, 11.0, 10.0, 170, _green(), 0.40, "", 5.6)
-	if not bool(state.get("cleared", false)):
-		var sp := String(state.get("species", "dire_boar"))
-		beast(sp, Vector3(0.5 * s, 0, -2.0), 0.25 * s, "notice", "old", 1.0)
-		if bool(state.get("young", true)):
-			for i in 4:
-				beast(sp, Vector3((1.6 + 0.55 * float(i)) * s, 0, -0.5 + 0.35 * float(posmod(i, 3))), 0.6 * s + 0.4 * float(i), ["feed", "walk", "stand", "feed"][i], "young", rr(0.26, 0.32))
-	rests = PackedVector3Array([Vector3(-1.9 * s, 0, -1.4), Vector3(3.4 * s, 0, -1.8), Vector3(-1.2 * s, 0, 2.2), Vector3(3.0 * s, 0, 0.6), Vector3(0.9 * s, 0, 3.4)])
-	hooks["use"] = Vector3(0, 0, 2.4)
-	hooks["mouth"] = on(0, front + 0.35)
-
-
-# ------------------------------------------------------------------ the bone pit
-
-## A gully with one way in, where whatever hunts here brings what it has killed and eats it out of the wind. The bottom of the heap
-## is brown and sunk, the middle grey, the top white, and the newest is not bare yet. A dead tree over it is never without birds.
-func _bone_pit() -> void:
-	var s := 1.0 if posmod(sd, 2) == 0 else -1.0
-	var high := rr(2.2, 2.8)
-	var h := func(x: float, z: float) -> float:            # a horseshoe of banks open to +z
-		var q := Vector2(x / 1.16, z + 4.6)
-		var a := atan2(q.x, q.y)
-		var d := q.length()
-		var open := smoothstep(0.42, 0.95, absf(a) + 0.10 * sin(x * 2.0))
-		var y := high * open * pow(maxf(0.0, 1.0 - pow((d - 5.0) / 2.15, 2.0)), 0.75) * (0.86 + 0.18 * sin(a * 3.0 + float(posmod(sd, 7))))
-		return y if y > 0.04 else 0.0
-	bank(-9.0, -12.4, 9.0, 3.4, 0.5 if lod == NEAR else 1.0, h, _top(), "soil", 0.84)
-	patch(0.0, -3.6, 3.7, 3.9, "trodden", 0.03, 5, 30, 0.2)
-	patch(0.0, -5.2, 2.5, 2.0, "soil", 0.045, 4, 24, 0.25, 0.7, "trodden")
-	# the heap: three ages of it
-	for ring: Array in [["bonedeep", 34, 2.7, 0.05, 0.9], ["oldbone", 40, 2.0, 0.30, 0.8], ["freshbone", 26, 1.2, 0.58, 0.7]]:
-		for i in int(ring[1]):
-			var a := r() * TAU
-			var d := sqrt(r()) * float(ring[2])
-			var y := float(ring[3]) + 0.42 * maxf(0.0, 1.0 - d / 2.4) * (0.4 + r())
-			var o := on(cos(a) * d * 1.15, -5.6 + sin(a) * d * 0.85, y)
-			var yaw := r() * TAU
-			var l := float(ring[4]) * rr(0.5, 1.15)
-			var e := o + Vector3(cos(yaw), rr(-0.35, 0.35), sin(yaw)) * l
-			e.y = maxf(e.y, gy(e.x, e.z) + 0.04)
-			if posmod(i, 3) == 0:
-				curve(o, e, Vector3(0, l * 0.28, 0), 0.036, 0.018, String(ring[0]), 4, 4)
-			else:
-				bone(o, e, rr(0.030, 0.052), String(ring[0]), 5)
-	mass(on(0, -5.6, 0.05), Vector3(2.5, 0.52, 1.9), "bonedeep", 0.4, 0.8, 0.0, 0.7, STONE, -0.2)
-	_solid(on(0, -5.6, 0.4), Vector3(3.2, 0.8, 2.4))
-	for i in 6:
-		var a := r() * TAU
-		skull(on(cos(a) * rr(0.6, 2.4), -5.6 + sin(a) * 1.7, rr(0.35, 0.6)), r() * TAU, rr(0.55, 1.0), "freshbone" if posmod(i, 2) == 0 else "oldbone", 0.45 if posmod(i, 3) != 1 else 0.0)
-	# the dead tree that hangs over, and who sits in it
-	var tx := -5.2 * s
-	var tz := -6.0
-	var ty := float(h.call(tx, tz))
-	var foot := on(tx, tz, ty - 0.3)
-	var tr := curve(foot, foot + Vector3(1.9 * s, 4.3, 0.9), Vector3(-0.5 * s, 0.2, 0), 0.34, 0.09, "dead", 8, 7, 0.2)
-	_solid(foot + Vector3(0.1 * s, 1.0, 0.1), Vector3(0.6, 2.0, 0.6))
-	for i in 6:
-		var q := along(tr, 0.42 + 0.10 * float(i))
-		var a := r() * TAU
-		var e := q + Vector3(cos(a) * 1.0 + 0.7 * s, rr(0.2, 1.0), sin(a)) * rr(0.8, 1.5)
-		var b := curve(q, e, Vector3(0, -0.1, 0), 0.11, 0.025, "dead", 5, 4, 0.2)
-		for k in 2:
-			var w := along(b, rr(0.4, 0.85))
-			curve(w, w + Vector3(rr(-0.6, 0.6), rr(0.1, 0.6), rr(-0.6, 0.6)), Vector3.ZERO, 0.035, 0.010, "dead", 4, 2)
-		if i < 4:
-			beast("crow", Vector3(e.x, e.y - gy(e.x, e.z), e.z), r() * TAU, "perch", "bird", rr(0.95, 1.15))
-	path(on(0.0, -1.0), on(2.5 * s, 10.5), 0.75, "trodden", 1.0, 0.13)
-	path(on(2.0, 1.0), on(-9.0 * s, 8.5), 0.5, "trodden", 1.4, 0.12)
-	litter(0.0, -0.8, 2.4, 2.6, 16, 0.5, "freshbone")
-	tufts(0.0, -4.0, 11.0, 10.0, 150, _green(), 0.36, "", 6.2)
-	if not bool(state.get("cleared", false)):
-		var sp := String(state.get("species", "carrion_hound"))
-		beast(sp, Vector3(1.9 * s, 0, -3.5), PI - 0.5 * s, "feed", "old", 1.0)
-		beast(sp, Vector3(-2.3 * s, 0, -2.9), 0.5 * s, "notice", "watch", 1.0)
-		beast(sp, Vector3(-0.8 * s, 0, -3.2), 2.8, "feed", "old", 0.9)
-	rests = PackedVector3Array([Vector3(-2.6 * s, 0, -0.9), Vector3(2.7 * s, 0, -1.2), Vector3(-1.5 * s, 0, 1.6), Vector3(3.0 * s, 0, 1.5)])
-	hooks["use"] = Vector3(0, 0, 0.6)
-	hooks["mouth"] = on(0, -2.6)

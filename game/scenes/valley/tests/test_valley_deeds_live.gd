@@ -71,11 +71,14 @@ func _run() -> void:
 	u.check(lv.deeds_presenter != null and lv.deeds_presenter.is_card_open() and orch.is_interaction_card_open(),
 		"the interact key at the granary opens its card on the shared interaction card")
 	var price_before := float(s.capture_four_surfaces(0).surface_1_prices.grain_price)
-	# A dry day, set by code: the home land has weather of its own in the open country, and wet thatch only smoulders, by rule.
-	s.set_weather_mode("clear")
-	s.weather_sim.ground_soak_bps = 0
-	s.weather_sim.ground_snow_bps = 0
-	u.check(WeatherActs.thatch_refuses(s) == &"", "the thatch is dry", WeatherActs.thatch_wet01(s))
+	# A wet thatch only smokes (cloud WE), and the day this world draws may be a wet one: this row asks after a fire that took.
+	var wet := WeatherActs.thatch_refuses(s)
+	print("      the thatch %s" % ("would burn" if wet == &"" else "refuses (%s): dried for this row" % wet))
+	if wet != &"":
+		var ws := WeatherActs.sim_of(s)
+		ws.set_weather_override("clear")
+		ws.ground_soak_bps = 0
+		ws.ground_snow_bps = 0
 	u.check(_press(lv, "burn"), "the card offers to set the thatch alight")
 	await _settle(2)
 	var st := s.get_structure_state(0)

@@ -18,6 +18,7 @@ extends Node
 ## Chronicle, purse, ledger, quests and position; the launcher carries seed, preset, background and OPENING preset.
 ## Per player slot; no singletons; no RNG.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "FlagonDoor"
 const HungLanternT := preload("res://rendering/hung_lantern.gd")
 ## The lamp over the door: this far out from the door's plane and above its sill (m).
@@ -254,7 +255,7 @@ static func prompt_for(valley: Node, player_pos: Vector3) -> String:
 		if valley.get("world") == null:
 			return ""
 		door = of(valley)
-	return "[@interact] Enter the Sunken Flagon" if door.on_step(player_pos) and ThemeTown.offers("door:flagon") else ""
+	return ScreenWords.raw("valley.flagon_door.enter") if door.on_step(player_pos) and ThemeTown.offers("door:flagon") else ""
 
 
 # ------------------------------------------------------------------ in through the door
@@ -290,7 +291,7 @@ func enter() -> Dictionary:
 	var launcher := launcher_of(host)
 	if launcher == null:
 		if host != null and host.get("hud") != null:
-			host.get("hud").call(&"show_toast", "The Flagon's door is barred for the night.")
+			host.get("hud").call(&"show_toast", ScreenWords.w("valley.flagon_door.barred"))
 			WorldSound.tell(host, "door:locked", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 		return {"ok": false, "reason": "no_launcher"}
 	_entering = true

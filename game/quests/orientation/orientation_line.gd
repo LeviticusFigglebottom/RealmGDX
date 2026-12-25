@@ -239,6 +239,40 @@ static func lesson_order(flavour: String) -> Array:
 	return (v as Array).duplicate() if v is Array else []
 
 
+## The lesson that stands in this world where the data's `lesson` has no place: where the town forbids the lesson's spell (Dark
+## Age: MagicLaw), its own teacher does not order it. {lesson, most} of the step's `instead`, {} where the lesson stands.
+## Asked of the law every time, so a people, a preset or a pack that forbids it needs no row here. A lesson he has already
+## learnt stays learnt.
+func instead(slot: int, sid: String, lesson: String) -> Dictionary:
+	var row: Variant = (step_def(sid).get("instead", {}) as Dictionary).get(lesson)
+	if not (row is Dictionary) or session == null or planted_blind_teacher:
+		return {}
+	if count(slot, sid, lesson) >= int(requirements(sid, flavour(slot)).get(lesson, 1)):
+		return {}
+	return row as Dictionary if MagicLaw.forbids(session, (row as Dictionary).get("where_forbidden", {})) else {}
+
+
+static var planted_blind_teacher := false      # tests: the teacher who does not know his realm's law
+
+
+## What `slot` needs for step `sid` in this world: `requirements` with the lessons that stand `instead`.
+func needs(slot: int, sid: String) -> Dictionary:
+	var out := {}
+	var req := requirements(sid, flavour(slot))
+	for k: String in req:
+		var other := instead(slot, sid, k)
+		if other.is_empty():
+			out[k] = req[k]
+		else:
+			out[String(other["lesson"])] = mini(int(req[k]), int(other["most"]))
+	return out
+
+
+## The order the yard teaches `slot` in, in this world.
+func lessons_for(slot: int) -> Array:
+	return lesson_order(flavour(slot)).map(func(k: String) -> String: return String(instead(slot, "yard", k).get("lesson", k)))
+
+
 static func lesson_text(lesson: String, field: String, flavour: String) -> String:
 	var l: Dictionary = (data().get("lessons", {}) as Dictionary).get(lesson, {})
 	var v: Variant = flavoured(l.get(field, ""), flavour)
@@ -585,7 +619,7 @@ func _step_wanting(slot: int, counter: String) -> String:
 	var st: Dictionary = _slots[slot]
 	var ids := step_ids()
 	for i in range(int(st["step"]), ids.size()):
-		var req := requirements(ids[i], flavour(slot))
+		var req := needs(slot, ids[i])
 		if req.has(counter) and count(slot, ids[i], counter) < int(req[counter]):
 			return ids[i]
 	return ""
@@ -625,7 +659,7 @@ func night_is_over(slot: int) -> Array[String]:
 ## once a later deed that makes it idle ("past_with" in the data: who cleared the crag needs no yard) is done in full.
 func _is_past(slot: int, sid: String) -> bool:
 	for later: Variant in step_def(sid).get("past_with", []):
-		var req := requirements(String(later), flavour(slot))
+		var req := needs(slot, String(later))
 		var all := not req.is_empty()
 		for c: String in req:
 			all = all and count(slot, String(later), c) >= int(req[c])
@@ -645,7 +679,7 @@ func record(slot: int, counter: String, amount: int = 1) -> Array[String]:
 	var sid := _step_wanting(slot, counter)
 	if sid == "":
 		return done
-	_set_count(slot, sid, counter, mini(count(slot, sid, counter) + amount, int(requirements(sid, flavour(slot))[counter])))
+	_set_count(slot, sid, counter, mini(count(slot, sid, counter) + amount, int(needs(slot, sid)[counter])))
 	return _advance_while_done(slot)
 
 
@@ -657,7 +691,7 @@ func set_fact(slot: int, counter: String, value: int) -> Array[String]:
 	var sid := _step_wanting(slot, counter)
 	if sid == "":
 		return done
-	var v := clampi(value, 0, int(requirements(sid, flavour(slot))[counter]))
+	var v := clampi(value, 0, int(needs(slot, sid)[counter]))
 	if count(slot, sid, counter) >= v:
 		return done
 	_set_count(slot, sid, counter, v)
@@ -676,9 +710,9 @@ func checklist(slot: int) -> Array:
 		return out
 	var sid := current_step_id(slot)
 	var fl := flavour(slot)
-	var req := requirements(sid, fl)
+	var req := needs(slot, sid)
 	var prog: Dictionary = _slots[slot]["progress"]
-	var keys: Array = lesson_order(fl) if bool(step_def(sid).get("lessons", false)) else req.keys()
+	var keys: Array = lessons_for(slot) if bool(step_def(sid).get("lessons", false)) else req.keys()
 	var labels: Dictionary = step_def(sid).get("checklist", {})
 	for k: Variant in keys:
 		var key := String(k)
@@ -690,7 +724,7 @@ func checklist(slot: int) -> Array:
 
 
 ## The lessons a pupil does on the straw men, not on Ser Aldric.
-const ON_STRAW := ["light", "heavy", "bow", "spell"]
+const ON_STRAW := ["light", "heavy", "bow", "spell", "throw"]
 
 
 ## The lesson the yard teaches now: the first of his order that is not learnt yet; "" outside the yard's step.
@@ -707,7 +741,7 @@ func _step_done(slot: int) -> bool:
 	var sid := current_step_id(slot)
 	if sid == "":
 		return false
-	var req := requirements(sid, flavour(slot))
+	var req := needs(slot, sid)
 	var prog: Dictionary = _slots[slot]["progress"]
 	for k: Variant in req.keys():
 		if int(prog.get(k, 0)) < int(req[k]):

@@ -450,7 +450,7 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 	var pcx := SettlementPlanner._Ctx.new()
 	pcx.design = design
 	pcx.hm = {"pos": cx.c, "ground_y": cx.gy, "radius_m": float(rec["radius"])}
-	pcx.r = SettlementPlanner.rules()
+	pcx.r = SettlementPlanner.rules_of(design)
 	pcx.s = cx.s
 	pcx.ent = cx.ent
 	pcx.level_r = cx.level_r

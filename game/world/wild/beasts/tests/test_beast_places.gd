@@ -1,6 +1,6 @@
 extends SceneTree
 ## The beasts' own places (docs/cloud/PLACE_BODIES.md, creatures' seven), pure of any world. Each check is shown a planted fault.
-##   BP1  same seed, same body; four seeds, four bodies; the far level is lighter
+##   BP1  same seed, same body; each plan by two seeds, no two the same; the far level is lighter
 ##   BP2  no wall of a body stands outside the ground its row in bodies/cr.json holds
 ##   BP3  a grown man gets from the way in to where he uses it, and on to each of its hooks, on his own feet
 ##   BP4  what lives there stands on the ground or on what was raised over it, on a slope as well
@@ -10,6 +10,7 @@ extends SceneTree
 ##   BP8  the body made as the game makes it says by its digest that an act changed it, and is the same when nothing did
 ##   BP6  through a day and night they come and go: nobody leaps, all but the stay-at-homes are gone at some hour and all are back at
 ##        another, each clip it asks for is one the beast has; no young where the season has none
+##   BP11 a den whose own words name what it lies under lies under that
 ##   BP7  whoever goes out of sight does so at the end of a way
 ## Run: godot --headless --path game --script res://world/wild/beasts/tests/test_beast_places.gd
 
@@ -25,6 +26,7 @@ func _initialize() -> void:
 	for id: String in BeastPlaces.IDS:
 		_place(id)
 	_shades()
+	_told()
 	print("BEAST PLACES: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAIL", _ok, _bad])
 	quit(0 if _bad == 0 else 1)
 
@@ -150,6 +152,38 @@ func _shades() -> void:
 	_gate("BP9", wrong.is_empty() and planted > 5, "the rims wear the land's own ground (planted: the voxels' palette is seen to be another in many lands)", "%s; %d of %d differ" % [str(wrong), planted, looks.size()])
 
 
+## A den whose own words name what it lies under gets just that, whatever its seed; and the words name plans there are.
+func _told() -> void:
+	var wrong: Array[String] = []
+	var plans: Dictionary = BeastLife.data()["plans"]
+	var kinds := {}
+	for n: Dictionary in _nests(DataRoot.load_json("surfacing/wild_nests.json")):
+		kinds[String(n["id"])] = String(n["poi"])
+	var left_alone := 0
+	for id: String in plans:
+		var kind := String(kinds.get(id, ""))
+		var want := (BeastPlaces.PLANS.get(kind, []) as Array).find(String(plans[id]))
+		for key: int in [5, 6, 7, 9]:
+			var got := int(BeastBody.grown(kind, PoiBody.spec_of(kind, key, "taiga", "belorgard", {"story": "country:%s:1" % id}))["plan"]) if want >= 0 else -2
+			if got != want:
+				wrong.append("%s %d: %d, not %d" % [id, key, got, want])
+			left_alone += 1 if want >= 0 and int(BeastBody.grown(kind, PoiBody.spec_of(kind, key, "taiga", "belorgard"))["plan"]) != want else 0
+	_gate("BP11", wrong.is_empty() and left_alone > 0, "a den whose words name what it lies under lies under that (planted: with no word of it the seed decides)", "%s; %d otherwise without" % [str(wrong), left_alone])
+
+
+static func _nests(v: Variant) -> Array:
+	var out: Array = []
+	if v is Dictionary:
+		if (v as Dictionary).has("poi") and (v as Dictionary).has("id"):
+			out.append(v)
+		for k: Variant in v:
+			out.append_array(_nests(v[k]))
+	elif v is Array:
+		for e: Variant in v:
+			out.append_array(_nests(e))
+	return out
+
+
 func _place(id: String) -> void:
 	var g := Callable(BeastPlacesHill, &"at")
 	var prints := {}
@@ -162,16 +196,22 @@ func _place(id: String) -> void:
 	var blocked_seen := true
 	var off: Array[String] = []
 	var off_planted := 0
-	for key in KEYS:
+	var cases: Array = []                                   # each of its plans, by two seeds
+	for p in (BeastPlaces.PLANS.get(id, [""]) as Array).size():
+		for key in KEYS.slice(0, 2) if BeastPlaces.PLANS.has(id) else KEYS:
+			cases.append([key + p * 40, {"plan": p}])
+	for a_case: Array in cases:
+		var key := int(a_case[0])
+		var st: Dictionary = a_case[1]
 		var t0 := Time.get_ticks_msec()
-		var made := BeastPlaces.grow(id, key, g)
+		var made := BeastPlaces.grow(id, key, g, st)
 		ms = maxi(ms, Time.get_ticks_msec() - t0)
-		var again := BeastPlaces.grow(id, key, g)
+		var again := BeastPlaces.grow(id, key, g, st)
 		if _print_of(made) != _print_of(again):
 			prints["unstable %d" % key] = 1
 		prints[_print_of(made)] = key
 		tri.append(_tris(made))
-		far.append(_tris(BeastPlaces.grow(id, key, g, {}, "temperate", 1)))
+		far.append(_tris(BeastPlaces.grow(id, key, g, st, "temperate", 1)))
 		out += _outside(id, made["solids"])
 		var moved: Array = (made["solids"] as Array).duplicate(true)
 		(moved[0] as Array)[0] = Vector3(26.0, 1.0, 3.0)
@@ -196,8 +236,8 @@ func _place(id: String) -> void:
 				off.append("%d %s %.2f" % [key, b["role"], p.y - _floor_at(made["faces"], p.x, p.z)])
 			if absf(p.y + 0.6 - _floor_at(made["faces"], p.x, p.z)) > 0.30:
 				off_planted += 1
-	_gate("BP1 " + id, prints.size() == KEYS.size() and float(far.max()) < float(tri.min()), "the seed makes it, no two alike", "%s triangles, %s farther off, %d ms at most" % [str(tri), str(far), ms])
-	_gate("BP2 " + id, out == 0 and out_moved == KEYS.size(), "its walls stand where the site keeps free (planted: one moved out is seen)", "%d corners out" % out)
+	_gate("BP1 " + id, prints.size() == cases.size() and range(tri.size()).all(func(i: int) -> bool: return int(far[i]) < int(tri[i])), "the seed makes it, no two alike", "%s triangles, %s farther off, %d ms at most" % [str(tri), str(far), ms])
+	_gate("BP2 " + id, out == 0 and out_moved == cases.size(), "its walls stand where the site keeps free (planted: one moved out is seen)", "%d corners out" % out)
 	_gate("BP3 " + id, lost.is_empty() and blocked_seen, "he gets to it and to all it offers (planted: a ring of walls is seen)", str(lost))
 	_gate("BP4 " + id, off.is_empty() and (off_planted > 0 or id == "dragon_skeleton" or id == "fossil_bed"), "its beasts stand on the ground (planted: raised, they are seen)", str(off))
 	var gone := BeastPlaces.grow(id, 7, g, {"cleared": true, "looted": true})
@@ -213,21 +253,23 @@ func _place(id: String) -> void:
 		if act != "" and String(digest.call({act: 0})) == first:
 			told.append(act)
 	_gate("BP8 " + id, told.is_empty() and String(digest.call({})) == first and String(digest.call({"no_such_act": 0})) == first, "the digest of the drawn body tells each act (planted: an act it does not know changes nothing)", "silent: " + str(told))
-	_day(id, full)
+	for p in (BeastPlaces.PLANS.get(id, [""]) as Array).size():
+		_day(id, BeastPlaces.grow(id, 7 + p, g, {"plan": p}))
 
 
 const HOUR_S := 75.0                    # a day of thirty minutes
 
 
 ## The longest step anyone in sight takes in a second of the player's own time, beside what his pace allows.
-static func _leap(id: String, made: Dictionary, skip := 1) -> float:
+static func _leap(id: String, made: Dictionary, skip := 1) -> float:      # as a share of his own pace
 	var worst := 0.0
 	var was: Array[Dictionary] = []
 	for s in range(0, int(24.0 * HOUR_S), skip):
 		var here := BeastLife.now(id, made, float(s) / HOUR_S, HOUR_S, "summer", float(s))
 		for i in was.size():
 			if bool(was[i]["shown"]) and bool(here[i]["shown"]):
-				worst = maxf(worst, (was[i]["at"] as Vector3).distance_to(here[i]["at"]))
+				var pace := float((BeastLife.data()["pace"] as Dictionary).get(String(made["beasts"][i]["species"]), 1.0))
+				worst = maxf(worst, (was[i]["at"] as Vector3).distance_to(here[i]["at"]) / pace)
 		was = here
 	return worst
 
@@ -280,13 +322,10 @@ func _day(id: String, made: Dictionary) -> void:
 				least = mini(least, n)
 				most = maxi(most, n)
 	var leap := _leap(id, made)
-	var pace := 0.0
-	for b: Dictionary in made["beasts"]:
-		pace = maxf(pace, float((BeastLife.data()["pace"] as Dictionary).get(String(b["species"]), 1.0)))
 	var lost := _vanished(made, id)
-	_gate("BP7 " + id, lost == 0 and _vanished(made, id, true) > 0, "nobody is there and then not, but at the end of a way (planted: one wiped out is seen)", "%d times" % lost)
-	_gate("BP6 " + id, leap <= pace * 1.05 + 0.01 and _leap(id, made, 6) > pace * 1.05 and most == (made["beasts"] as Array).size() and least < most and young == 0 and no_clip.is_empty(),
-		"they come and go by the hour, nobody leaps (planted: one look in six is seen as a leap)", "%d to %d there, longest step %.2f m a second of %.2f; clips they have not: %s" % [least, most, leap, pace, str(no_clip)])
+	_gate("BP7 %s %d" % [id, int(made["plan"])], lost == 0 and _vanished(made, id, true) > 0, "nobody is there and then not, but at the end of a way (planted: one wiped out is seen)", "%d times" % lost)
+	_gate("BP6 %s %d" % [id, int(made["plan"])], leap <= 1.05 and _leap(id, made, 6) > 1.05 and most == (made["beasts"] as Array).size() and least < most and young == 0 and no_clip.is_empty(),
+		"they come and go by the hour, nobody leaps (planted: one look in six is seen as a leap)", "%d to %d there, longest step %.2f of his pace; clips they have not: %s" % [least, most, leap, str(no_clip)])
 
 
 class BeastPlacesHill:

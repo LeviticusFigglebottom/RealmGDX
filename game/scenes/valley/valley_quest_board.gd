@@ -11,6 +11,7 @@ extends RefCounted
 ## `accept_from_hook(slot, giver_id)` is the one call a dialogue `request.hook` needs (WS3).
 ## Per player slot; no player singletons.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _DensityDirector = preload("res://quests/density_director.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
@@ -132,7 +133,7 @@ func _journal_closes(q: Dictionary, state: String) -> void:
 	var s: Dictionary = q.get("surfaces", {})
 	var line := String(s.get("giver_moot", "")) if state == "moot" else String(q.get("moot_cause", ""))
 	session.quest_log.record_transition_for_subscribers(String(q["quest_id"]), state, int(session.chronicle.call(&"get_tick")),
-		String(q.get("moot_cause", "")) if state == "moot" else "Nobody came in time.", line, [], false)
+		String(q.get("moot_cause", "")) if state == "moot" else ScreenWords.w("valley.quest_board.nobody_came_in_time"), line, [], false)
 
 
 ## `slot` ended quest `qid` by a way of his own (ValleyPleas): it is proclaimed in the words of what he did.
@@ -153,20 +154,20 @@ func _proclaim(q: Dictionary, state: String, source: String) -> void:
 		return
 	_seen_closed[qid] = true
 	var s: Dictionary = q.get("surfaces", {})
-	var title := String(s.get("title", "A matter of the valley"))
+	var title := String(s.get("title", ScreenWords.w("valley.quest_board.a_matter_of_the_valley")))
 	var where := String(q.get("settlement_name", session.settlement_name(int(q.get("settlement_id", 0))) if session != null else ""))
 	var cause := String(q.get("moot_cause", "")) if state == "moot" else String(q.get("close_cause", ""))
 	var said := String(s.get("giver_moot", "")) if state == "moot" else String(s.get("giver_thanks", ""))
 	var text := ""
 	match state:
 		"moot":
-			text = "Let it be known in %s: \"%s\" is answered, and by other hands than yours. %s" % [where, title, said if said != "" else cause]
+			text = ScreenWords.w("valley.quest_board.let_it_be_known_in_is_answered", {"where": where, "title": title, "said": said if said != "" else cause})
 		"resolved", "completed":
-			text = "Let it be known in %s: \"%s\" is answered. %s" % [where, title, said if said != "" else cause]
+			text = ScreenWords.w("valley.quest_board.let_it_be_known_in_is_answered_2", {"where": where, "title": title, "said": said if said != "" else cause})
 		_:
-			text = "Let it be known in %s: the time for \"%s\" has run out." % [where, title]
+			text = ScreenWords.w("valley.quest_board.let_it_be_known_in_the_time_for", {"where": where, "title": title})
 			if String(q.get("situation_kind", "")) == "shortage" and session != null and session.deeds != null:      # its notice comes down at midnight, bread or no bread: the market is asked
-				text += " " + ("Bread is as short as it was." if session.deeds.bread_short(int(q.get("settlement_id", 0))) else "There is grain to be had at the stalls.")
+				text += " " + ScreenWords.w("valley.quest_board.bread_is_as_short_as_it_was" if session.deeds.bread_short(int(q.get("settlement_id", 0))) else "valley.quest_board.there_is_grain_to_be_had_at_the")
 	var tick := int(q.get("closed_tick", -1))
 	if tick < 0:
 		tick = int(session.chronicle.call(&"get_tick")) if session != null else 0
@@ -180,31 +181,40 @@ func _proclaim(q: Dictionary, state: String, source: String) -> void:
 		for slot: int in session.quest_log.slot_ids():
 			var ent: Dictionary = session.quest_log.get_entry(slot, qid)
 			if not ent.is_empty():
-				_pin(slot, ("Settled: %s" % title) if state != "failed" else ("Too late: %s" % title), int(q.get("settlement_id", 0)))
+				_pin(slot, (ScreenWords.w("valley.quest_board.settled", {"title": title})) if state != "failed" else (ScreenWords.w("valley.quest_board.too_late", {"title": title})), int(q.get("settlement_id", 0)))
 	elif session != null and density != null:
 		for slot: int in density.slot_ids():
 			var acc: Dictionary = (density.get_slot_state(slot).get("accepted_quests", {}) as Dictionary)
 			if acc.has(qid):
-				_pin(slot, ("Settled: %s" % title), int(q.get("settlement_id", 0)))
+				_pin(slot, (ScreenWords.w("valley.quest_board.settled", {"title": title})), int(q.get("settlement_id", 0)))
 
 
-## The visible clock of a quest, in words: "4 days left; the trouble is coming to the boil".
+## The visible clock of a quest, as people say it: "4 days left, and it grows worse". Never the board's own names for a stage (PR's
+## third blind reading: "it simmers", "hidden" were read as clockwork).
 static func clock_text(q: Dictionary) -> String:
 	var c: Dictionary = q.get("clock", {})
 	var state := String(q.get("state", "active"))
 	if state != "active":
-		return {"moot": "settled by others", "resolved": "settled", "failed": "too late"}.get(state, state)
+		return {"moot": ScreenWords.w("valley.quest_board.settled_by_others"), "resolved": "settled", "failed": ScreenWords.w("valley.quest_board.too_late_2")}.get(state, state)
 	var days := int(c.get("days_remaining", 0))
 	var stage := String(c.get("stage", "simmer"))
-	var stage_words := {"simmer": "it simmers", "boil": "it is coming to the boil", "crisis": "it is at crisis",
-		"due": "it falls due", "strike": "it has struck"}
-	var left := "less than a day left" if days <= 0 else ("1 day left" if days == 1 else "%d days left" % days)
 	# A recurring threat (raids) that has struck starts a new term: say so, or the days seem to run backwards (QA WORLDS_1).
 	var struck := int(c.get("strikes", 0))
 	if struck > 0 and stage != "strike":
-		var times := "once" if struck == 1 else ("twice" if struck == 2 else "%d times" % struck)
-		return "it has struck %s already; %s before the next" % [times, left.replace(" left", "")]
-	return "%s; %s" % [left, String(stage_words.get(stage, stage))]
+		var times := ScreenWords.w("valley.quest_board.once") if struck == 1 else (ScreenWords.w("valley.quest_board.twice") if struck == 2 else ScreenWords.w("valley.quest_board.so_many_times", {"n": struck}))
+		var term := ScreenWords.w("valley.quest_board.less_than_a_day") if days <= 0 else (ScreenWords.w("valley.quest_board.one_day") if days == 1 else ScreenWords.w("valley.quest_board.so_many_days", {"n": days}))
+		return ScreenWords.w("valley.quest_board.it_has_struck_before", {"times": times, "term": term})
+	if stage == "strike":
+		return ScreenWords.w("valley.quest_board.it_has_struck")
+	if stage == "due":
+		return ScreenWords.w("valley.quest_board.it_falls_due")
+	var left := ScreenWords.w("valley.quest_board.less_than_a_day_left") if days <= 0 else (ScreenWords.w("valley.quest_board.n_1_day_left") if days == 1 else ScreenWords.w("valley.quest_board.days_left", {"days": days}))
+	match stage:
+		"boil":
+			return left + ScreenWords.w("valley.quest_board.it_is_coming_to_the_boil")
+		"crisis":
+			return left + ScreenWords.w("valley.quest_board.it_is_at_crisis")
+	return left
 
 
 ## The country is closed (ValleyRoadTravel.roads_shut; the valley says so): no way leads to another town.
@@ -278,12 +288,21 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 	if not AwayTown.is_away(session):                    # cloud PR: work below, and the levy's notice, as this world's rules bring them
 		out.append_array(WaysDown.notices(session, slot))
 		out.append_array(AnySword.notices(session, slot))
+	# The card shows five: an errand that can be handed in comes first, one still being done last.
+	var turn := func(n: Dictionary) -> int: return 1 if String(n.source) != "errand" or not bool(n.accepted) else (0 if bool(n.ready) else 2)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if turn.call(a) != turn.call(b):
+			return int(turn.call(a)) < int(turn.call(b))
 		if bool(a.local) != bool(b.local):
 			return bool(a.local)
 		if int(a.days_remaining) != int(b.days_remaining):
 			return int(a.days_remaining) < int(b.days_remaining)
 		return String(a.quest_id) < String(b.quest_id))
+	if sid == AwayTown.home_of(session):                 # cloud MQ: a word from the villages, right below the first (the card shows five)
+		var i := mini(1, out.size())
+		for row: Dictionary in ValleyHamlets.notices(session, slot).slice(0, 2):
+			out.insert(i, row)
+			i += 1
 	return out
 
 
@@ -300,7 +319,7 @@ func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Diction
 	var s: Dictionary = q.get("surfaces", {})
 	var c: Dictionary = q.get("clock", {})
 	var offer := String(s.get("notice", s.get("giver_offer", "")))
-	return {"quest_id": String(q.get("quest_id", "")), "source": source, "title": String(s.get("title", "Work posted")),
+	return {"quest_id": String(q.get("quest_id", "")), "source": source, "title": String(s.get("title", ScreenWords.w("valley.quest_board.work_posted"))),
 		"offer": offer, "objective": String(s.get("objective", "")),
 		"clock": clock_text(q), "days_remaining": int(c.get("days_remaining", 0)), "stage": String(c.get("stage", "simmer")),
 		"settlement_id": int(q.get("settlement_id", 0)), "settlement_name": String(q.get("settlement_name", "")),
@@ -339,9 +358,11 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 		return r3
 	if quest_id.begins_with(STORY_PREFIX):               # the one who posted it tells the rest: the journal and the map say where
 		return {"ok": StoryEngine.of(session).take_up(slot, quest_id.trim_prefix(STORY_PREFIX)), "quest_id": quest_id, "source": "story"}
+	if quest_id.begins_with(HamletBook.QUEST):           # cloud MQ: a village's own notice, met there
+		return ValleyHamlets.accept(session, slot, quest_id)
 	if quest_id.begins_with(WaysDown.PREFIX):            # cloud PR: the journal says whom to hear out
 		var heard := WaysDown.hear(session, slot, quest_id.trim_prefix(WaysDown.PREFIX)) and WaysDown.write_journal(session, slot)
-		return {"ok": heard, "quest_id": quest_id, "source": "below", "error": "" if heard else "no such notice"}
+		return {"ok": heard, "quest_id": quest_id, "source": "below", "error": "" if heard else "no such notice"}  # l10n: ok (a log line)
 	if quest_id.begins_with(AnySword.PREFIX):
 		return {"ok": AnySword.accept(session, slot, quest_id), "quest_id": quest_id, "source": "muster"}
 	if quest_id.begins_with("q_") and not session.quest_director.get_quest(quest_id).is_empty():
@@ -405,7 +426,7 @@ func accept_from_hook(slot: int, giver_id: int, giver_name: String = "", settlem
 		return {"ok": false, "error": "no session"}
 	var n := hook_quest(slot, giver_id, giver_name, settlement_id)
 	if n.is_empty():
-		return {"ok": false, "error": "%s has nothing to ask of you" % (giver_name if giver_name != "" else "nobody here")}
+		return {"ok": false, "error": "%s has nothing to ask of you" % (giver_name if giver_name != "" else ScreenWords.w("valley.quest_board.nobody_here"))}
 	var res := accept(slot, String(n.quest_id))
 	res["title"] = String(n.title)
 	res["clock"] = String(n.clock)

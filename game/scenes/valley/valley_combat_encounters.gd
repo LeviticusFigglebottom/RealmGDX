@@ -34,6 +34,7 @@ signal projectile_landed(at: Vector3)
 ## Not combat_hit: that one is the local player's own blow (his feel, his HUD bar, his Kill deed).
 signal ally_hit(hit_info: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
 
 const AI_TICK_RADIUS_M := 95.0
@@ -99,6 +100,9 @@ var _wolf_tokens: CombatBrain.TokenPool = null   # one lunge at a time for the p
 var _bandit_home := Vector3.ZERO
 var _wolf_home := Vector3.ZERO
 var wolves_lie_low := false
+## Cloud Y (the lead, 25 December): by day in a calm world the wood's pack starts on nobody, but he meets it (_wary_wolf).
+var wolves_wary := false
+var wolf_lure := 0.0             # 0..1: he limps, bleeds, runs or carries raw meat (ValleyPlaces): they come nearer
 var _wolf_front_angle := 0.0
 var _water: FoeWater = null        # cloud SK magic: rivers, ice and bridges as the foes see them
 ## Set by the AiDirector from the player's RigActor each tick: sneak, walk, run or sprint ("" = use the sprint flag).
@@ -347,7 +351,7 @@ func _build_training_yard(anchor: Dictionary) -> void:
 	var dummy_specs: Array[Dictionary] = [
 		{
 			"id": "dummy_timber",
-			"display_name": "Timber Target Post",
+			"display_name": ScreenWords.w("valley.combat_encounters.timber_target_post"),
 			"armor_type": "wood",
 			"armor_dr": 0.0,
 			"impact_material": "wood",
@@ -355,7 +359,7 @@ func _build_training_yard(anchor: Dictionary) -> void:
 		},
 		{
 			"id": "dummy_mail",
-			"display_name": "Mail-Clad Dummy",
+			"display_name": ScreenWords.w("valley.combat_encounters.mail_clad_dummy"),
 			"armor_type": "mail",
 			"armor_dr": 0.25,
 			"impact_material": "metal",
@@ -363,7 +367,7 @@ func _build_training_yard(anchor: Dictionary) -> void:
 		},
 		{
 			"id": "dummy_plate",
-			"display_name": "Plate-Armored Knight Dummy",
+			"display_name": ScreenWords.w("valley.combat_encounters.plate_armored_knight_dummy"),
 			"armor_type": "plate",
 			"armor_dr": 0.45,
 			"impact_material": "metal",
@@ -468,7 +472,7 @@ func _build_training_yard(anchor: Dictionary) -> void:
 	dpos.y = _ground_y(dpos.x, dpos.z, dpos.y)
 	var duelist := _spawn_humanoid_fighter(ty_root, {
 		"id": "duelist_ser_aldric",
-		"display_name": "Ser Aldric of Belorgard",
+		"display_name": ScreenWords.w("valley.combat_encounters.ser_aldric_of_belorgard"),
 		"kind": "duelist",
 		"faction": "hearthguard_spar",
 		"role": &"guard",
@@ -521,7 +525,7 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 	var bandit_specs: Array[Dictionary] = [
 		{
 			"id": "bandit_skirmisher",
-			"display_name": "Crag Skirmisher",
+			"display_name": ScreenWords.w("valley.combat_encounters.crag_skirmisher"),
 			"kind": "bandit",
 			"faction": "crag_bandits",
 			"role": &"bandit",
@@ -549,7 +553,7 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 		},
 		{
 			"id": "bandit_cleaver",
-			"display_name": "Ironhand Cleaver",
+			"display_name": ScreenWords.w("valley.combat_encounters.ironhand_cleaver"),
 			"kind": "bandit",
 			"faction": "crag_bandits",
 			"role": &"bandit",
@@ -577,7 +581,7 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 		},
 		{
 			"id": "bandit_marksman",
-			"display_name": "Watchtower Marksman",
+			"display_name": ScreenWords.w("valley.combat_encounters.watchtower_marksman"),
 			"kind": "bandit",
 			"faction": "crag_bandits",
 			"role": &"bandit",
@@ -909,7 +913,7 @@ func _build_wolf_pack(anchor: Dictionary) -> void:
 	var center: Vector3 = anchor["center"] as Vector3
 	_wolf_home = center
 	var pts: Array = anchor.get("patrol_points", []) as Array
-	var names: Array[String] = ["Timber Wolf Alpha", "Deepwood Stalker", "Timber Pack-Runner"]
+	var names: Array[String] = [ScreenWords.w("valley.combat_encounters.timber_wolf_alpha"), ScreenWords.w("valley.combat_encounters.deepwood_stalker"), ScreenWords.w("valley.combat_encounters.timber_pack_runner")]
 	var ids: Array[String] = ["wolf_alpha", "wolf_stalker", "wolf_runner"]
 
 	for i in 3:
@@ -1046,7 +1050,7 @@ func _build_woodland_stags(anchor: Dictionary) -> void:
 
 	var center: Vector3 = anchor["center"] as Vector3
 	var pts: Array = anchor.get("patrol_points", []) as Array
-	var names: Array[String] = ["Great Red Hart", "Woodland Stag", "Glade Buck"]
+	var names: Array[String] = [ScreenWords.w("valley.combat_encounters.great_red_hart"), ScreenWords.w("valley.combat_encounters.woodland_stag"), ScreenWords.w("valley.combat_encounters.glade_buck")]
 	var ids: Array[String] = ["stag_hart", "stag_buck", "stag_yearling"]
 
 	for i in 3:
@@ -1335,7 +1339,7 @@ func apply_ally_melee_hit(target_id: String, p: Dictionary) -> Dictionary:
 	# A battle soldier is struck by the other side only (the war band is the player's side, "a").
 	var foe_soldier := kind == "soldier" and String(tgt.get("side", "")) != String(p.get("side", "a"))
 	if not (kind in ["bandit", "wolf"]) and not foe_soldier:
-		return {"hit": false, "target_id": target_id, "reason": "not hostile"}
+		return {"hit": false, "target_id": target_id, "reason": ScreenWords.w("valley.combat_encounters.not_hostile")}
 	var from: Vector3 = p.get("from", tgt["pos"]) as Vector3
 	var tpos: Vector3 = tgt["pos"] as Vector3
 	var d := _flat_dist(from, tpos)
@@ -1384,8 +1388,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			var n := int(target.get("strays", 0)) + 1 if sim_time - float(target.get("stray_at", -1000.0)) < STRAYS_FORGOTTEN_S else 1
 			target["strays"] = n
 			target["stray_at"] = sim_time
-			duelist_said.emit("Ser Aldric turns the blow aside. " + ("\"Ask first, and I will cross blades with you.\"" if n == 1
-				else "\"Twice, now. Put it up, or I call the watch.\"" if n == 2 else "\"Watch! To the yard!\""), n % 3 == 0)
+			duelist_said.emit(ScreenWords.w("valley.combat_encounters.ser_aldric_turns_the_blow_aside") + (ScreenWords.w("valley.combat_encounters.ask_first_and_i_will_cross") if n == 1
+				else ScreenWords.w("valley.combat_encounters.twice_now_put_it_up_or_i_call") if n == 2 else ScreenWords.w("valley.combat_encounters.watch_to_the_yard")), n % 3 == 0)
 		return {"hit": false, "target_id": tid, "reason": "no_bout"}
 
 	# Check enemy shield block
@@ -1875,7 +1879,7 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 		src["met"] = int(src.get("met", 0)) + 1
 	if res == "guard_broken" and bool(src.get("spar_active", false)) and target != null and target.guard_broken_row() == 2 and not bool(src.get("said_press", false)):
 		src["said_press"] = true
-		duelist_said.emit("\"Twice I have beaten that guard down. The third time I come through it. Move your feet.\"", false)
+		duelist_said.emit(ScreenWords.w("valley.combat_encounters.twice_i_have_beaten_that_guard"), false)
 	src["attack_connected"] = true
 	if res == "parry":
 		_parry_seq += 1
@@ -1976,7 +1980,7 @@ func awareness_rows(pos: Vector3) -> Array:
 				or not (wolf or String(f["kind"]) == "bandit"):
 			continue
 		var knows := bool(f.get("aggro", false))
-		if not knows and (bool(f.get("held", false)) or (wolf and wolves_lie_low) or (not wolf and not f.has("side") and in_truce(pos))):
+		if not knows and (bool(f.get("held", false)) or (wolf and (wolves_lie_low or wolves_wary) and not f.has("pack")) or (not wolf and not f.has("side") and in_truce(pos))):
 			continue
 		out.append({"id": String(f["id"]), "name": String(f.get("display_name", "")), "dist": _flat_dist(f["pos"] as Vector3, pos),
 			"notice_m": WOLF_AGGRO_RADIUS_M if wolf else BANDIT_AGGRO_RADIUS_M, "knows": knows, "wolf": wolf})
@@ -2428,7 +2432,7 @@ func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
 	f["swings"] = int(f.get("swings", 0)) + 1
 	if bool(f.get("spar_active", false)) and String(f["attack_id"]) == "sweep" and not bool(f.get("said_sweep", false)):
 		f["said_sweep"] = true
-		duelist_said.emit("\"Now the wide one. No guard holds it and no blade turns it. Step out of it!\"", false)
+		duelist_said.emit(ScreenWords.w("valley.combat_encounters.now_the_wide_one_no_guard_holds"), false)
 	peak_simultaneous_swings = maxi(peak_simultaneous_swings, pool.swinging.size())
 	return true
 
@@ -2565,13 +2569,13 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			pos -= dir_p * 1.5 * dt
 			move_speed_actual = 1.5
 		if float(f["state_t"]) >= PARTED_S:
-			f["state"] = "idle"
+			f["state"] = _after_bout(f)
 			f["state_t"] = 0.0
 	elif state == "yielded":
 		_release_tokens(id)
 		f["blocking"] = false
 		if float(f["state_t"]) >= 3.5:
-			f["state"] = "idle"
+			f["state"] = _after_bout(f)
 			f["state_t"] = 0.0
 	elif state == "alert":
 		# Turn, call out, raise the weapon. No attack can start from here.
@@ -2847,6 +2851,11 @@ func _give_up(f: Dictionary) -> void:
 		BarkLabel.spawn(_encounters_root, (f["pos"] as Vector3) + Vector3(0.0, 1.9, 0.0), String(lines[int(f["eid"]) % lines.size()]), 3.0, 30, int(f["eid"]))
 
 
+## A bout done, he goes back to his post. (He stood where it had ended: before the smith's forge the key offered another bout.)
+func _after_bout(f: Dictionary) -> String:
+	return "return" if _flat_dist(f["pos"] as Vector3, f["home_pos"] as Vector3) > 1.0 else "idle"
+
+
 ## Is the bout over without his yielding? The man he fights is down, the time is up, or the hero has gone.
 func _spar_over(f: Dictionary, rows: Array, dt: float) -> void:
 	f["spar_t"] = float(f.get("spar_t", 0.0)) + dt
@@ -3007,7 +3016,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	var state := String(w["state"])
 	w["held"] = has_target and bool(row.get("held", false))
 
-	if (not wolves_lie_low or w.has("pack")) and not bool(w["held"]) and not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
+	if (not (wolves_lie_low or wolves_wary) or w.has("pack")) and not bool(w["held"]) and not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
 		if dist <= WOLF_AGGRO_RADIUS_M * float(row.get("scent", 1.0)):
 			_alert_wolf_pack(id)
 			state = String(w["state"])
@@ -3148,6 +3157,13 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 					pos += to_slot.normalized() * minf(sp * dt, to_slot.length())
 					move_spd = sp
 			pos = _brain_separate(w, pos, pack)
+	elif wolves_wary and not wolves_lie_low and not w.has("pack") and has_target and _wary_wolf(w, role, player_pos, dist, dt):
+		_wolf_tokens.release(id, sim_time)
+		var step: Vector3 = w["wary_step"]
+		frame = String(w["wary_frame"])
+		pos += step * dt
+		move_spd = step.length()
+		w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(step.x, step.z) if move_spd > 3.0 else yaw_to_p, 5.0 * dt)
 	else:
 		_wolf_tokens.release(id, sim_time)
 		var ppts: Array = w["patrol_points"] as Array
@@ -3223,6 +3239,72 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	if wn != null and is_instance_valid(wn):
 		wn.position = pos
 		wn.rotation = Vector3(0.0, float(w["yaw"]), 0.0)
+
+
+const WARY_SEE_M := 34.0         # they stand up at this distance
+const WARY_KEEP_M := 17.0        # ... and let him come no nearer than this; half of it when he limps, bleeds, runs or smells of meat
+const WARY_LOOK_S := 9.0         # so long they look at one who stands his ground
+const WARY_GONE_M := 42.0        # gone off, they lie down again this far from him
+
+
+## The pack by day in a calm world. It stands up at the wood's edge and looks, its alpha gives voice once; it goes off when he comes on,
+## or when he has stood his ground a while; it keeps nearer to one who limps. It never springs. True while it has eyes for him;
+## leaves its step (m/s) and look in the record.
+func _wary_wolf(w: Dictionary, role: String, from: Vector3, dist: float, dt: float) -> bool:
+	var mood := String(w.get("wary", ""))
+	var away: Vector3 = (w["pos"] as Vector3) - from
+	away.y = 0.0
+	away = away.normalized() if away.length_squared() > 0.0001 else Vector3(0.0, 0.0, 1.0)
+	w["wary_step"] = Vector3.ZERO
+	w["wary_frame"] = "stand"
+	if mood == "":
+		if dist > WARY_SEE_M:
+			return false
+		w["wary"] = "look"
+		w["wary_t"] = 0.0
+		wary_seen += 1 if role == "alpha" else 0
+		mood = "look"
+	w["wary_t"] = float(w["wary_t"]) + dt
+	var keep := WARY_KEEP_M * (1.0 - 0.5 * clampf(wolf_lure, 0.0, 1.0)) + (0.0 if role == "alpha" else 2.5)
+	if mood == "look":
+		if role == "alpha" and float(w["wary_t"]) < float(_brain.pack("deepwood").get("howl_s", 1.2)):
+			w["wary_frame"] = "howl"
+		elif dist < keep - 3.0 or (float(w["wary_t"]) > WARY_LOOK_S and wolf_lure < 0.5):
+			for o: Dictionary in _wolves:                   # one goes, all go
+				if not o.has("pack") and String(o.get("wary", "")) != "":
+					o["wary"] = "off"
+		elif dist > keep + 1.0 and wolf_lure >= 0.5:
+			w["wary_step"] = -away * 1.9
+		elif dist > WARY_SEE_M + 8.0:
+			w["wary"] = ""
+	if String(w["wary"]) == "off":
+		w["wary_frame"] = "stand"
+		if dist >= WARY_GONE_M:                              # they lie down there and let him be until he has been out of their sight a while
+			w["wary_t"] = 0.0
+			w["wary"] = "rest"
+		else:
+			w["wary_step"] = away * (4.2 if dist < WARY_KEEP_M else 2.2)
+	elif String(w["wary"]) == "rest":
+		if dist < WARY_KEEP_M:
+			w["wary"] = "off"
+		elif dist > WARY_GONE_M + 25.0 or float(w["wary_t"]) > 90.0:
+			w["wary"] = ""
+			return false
+	return true
+
+
+var wary_seen := 0               # how often a pack stood up so (tests, the overlay)
+
+
+func set_wolves_wary(on: bool, lure := 0.0) -> void:
+	wolf_lure = lure
+	if on == wolves_wary:
+		return
+	wolves_wary = on
+	for w: Dictionary in _wolves:
+		w.erase("wary")
+	if on and _wolf_tokens != null:
+		_wolf_pack_break_off()
 
 
 ## The id of the wolf already running in for its lunge ("" when the ring is whole).
@@ -3461,7 +3543,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 				best = {
 					"id": String(d["id"]),
 					"kind": "loot_drop",
-					"prompt": "[@interact] Search %s" % String(d.get("name", "the fallen")),
+					"prompt": ScreenWords.raw("valley.combat_encounters.search", {"name": String(d.get("name", ScreenWords.w("valley.combat_encounters.the_fallen")))}),
 					"distance_m": snappedf(dist, 0.01),
 					"pos": dp,
 					"archetype": String(d["archetype"]),
@@ -3477,7 +3559,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 			best = {
 				"id": "armory_weapon_rack",
 				"kind": "armory_rack",
-				"prompt": "[@interact] Look over the smith's rack",
+				"prompt": ScreenWords.raw("valley.combat_encounters.look_over_the_smiths_rack"),
 				"distance_m": snappedf(rack_d, 0.01),
 				"pos": _armory_rack_pos,
 			}
@@ -3495,7 +3577,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 				best = {
 					"id": "duelist_ser_aldric",
 					"kind": "sparring_duelist",
-					"prompt": "[@interact] Spar with Ser Aldric of Belorgard",
+					"prompt": ScreenWords.raw("valley.combat_encounters.spar_with_ser_aldric_of"),
 					"distance_m": snappedf(dd, 0.01),
 					"pos": dpos,
 				}
@@ -3519,9 +3601,9 @@ func start_sparring_duel() -> Dictionary:
 	if duelist.is_empty():
 		return {"ok": false, "error": "duelist_missing"}
 	if not bool(duelist.get("present", true)):
-		return {"ok": false, "error": "duelist_away", "notice": "Ser Aldric is not in the yard at this hour."}
+		return {"ok": false, "error": "duelist_away", "notice": ScreenWords.w("valley.combat_encounters.ser_aldric_is_not_in_the_yard")}
 	if String(duelist["state"]) == "parted":
-		return {"ok": false, "error": "duelist_resting", "notice": "Get your breath first."}
+		return {"ok": false, "error": "duelist_resting", "notice": ScreenWords.w("valley.combat_encounters.get_your_breath_first")}
 	duelist["hp"] = float(duelist["max_hp"])
 	duelist["poise"] = float(duelist["max_poise"])
 	duelist["spar_active"] = true
@@ -3543,7 +3625,7 @@ func start_sparring_duel() -> Dictionary:
 		"ok": true,
 		"kind": "sparring_duelist",
 		"duelist_id": "duelist_ser_aldric",
-		"notice": "Ser Aldric raises his heater shield: 'Show me your guard!'",
+		"notice": ScreenWords.w("valley.combat_encounters.ser_aldric_raises_his_heater"),
 	}
 
 
@@ -3603,7 +3685,7 @@ func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
 		"shield_kind": sh,
 		"foe_no": foe_no,
 		"disarmed": bool(bandit.get("disarmed", false)),       # cloud SK acts: his weapon is no longer on him
-		"name": String(bandit.get("display_name", "the fallen")),
+		"name": String(bandit.get("display_name", ScreenWords.w("valley.combat_encounters.the_fallen"))),
 		"pos": pos,
 		"picked_up": false,
 		"node": drop_node,
@@ -3754,14 +3836,7 @@ func get_state_digest() -> String:
 	for t_v: Variant in _all_targets():
 		var t: Dictionary = t_v as Dictionary
 		var p: Vector3 = t["pos"] as Vector3
-		parts.append("%s|a=%d|st=%s|hp=%.1f|ht=%d|p=%.2f,%.2f,%.2f" % [
-			String(t["id"]),
-			1 if bool(t["alive"]) else 0,
-			String(t.get("state", "idle")),
-			float(t["hp"]),
-			int(t.get("hits_taken", 0)),
-			p.x, p.y, p.z,
-		])
+		parts.append("%s|a=%s|st=%s|hp=%s|ht=%s|p=%s,%s,%s" % [String(t["id"]), int(1 if bool(t["alive"]) else 0), String(t.get("state", "idle")), "%.1f" % [float(t["hp"])], int(t.get("hits_taken", 0)), "%.2f" % [p.x], "%.2f" % [p.y], "%.2f" % [p.z]])
 	for d: Dictionary in _loot_drops:
 		parts.append("loot:%s:%s:%s:%d" % [
 			String(d["id"]), String(d["archetype"]), String(d["material_tier"]),

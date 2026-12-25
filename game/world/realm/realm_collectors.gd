@@ -1432,7 +1432,11 @@ static func _num(n: int) -> String:
 
 ## A share as people say it ("6 in a hundred"): no percent sign in a spoken or written sentence (VOICE.md section 2).
 static func _share(bp: int) -> String:
-	return "%s in a hundred" % _pct(bp).trim_suffix("%")
+	if bp < 100:
+		return "%s in a hundred" % _pct(bp).trim_suffix("%")
+	var near := roundi(float(bp) / 100.0)                  # nobody cries "2.26": the card has the figure
+	var off := bp - near * 100
+	return "%s%d in a hundred" % ["" if absi(off) < 5 else ("a little over " if off > 0 else "nearly "), near]
 
 
 static func _pct(bp: int) -> String:

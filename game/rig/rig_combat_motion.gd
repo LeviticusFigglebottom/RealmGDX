@@ -129,7 +129,7 @@ static func envelopes(c: Dictionary, ct: float, heavy := false) -> Vector3:
 ## The body's share of a swing at clip time ct (additive; degrees, hips_offset in voxels).
 ## charge: how far a held swing has wound (0..1); t: the animator's clock (for the tremble of a held coil);
 ## legs_w: how much the legs take (1 standing, 0 walking).
-static func attack_body(c: Dictionary, ct: float, dir: StringName, heavy: bool, charge: float, t: float, legs_w: float, scale := 1.0) -> Dictionary:
+static func attack_body(c: Dictionary, ct: float, dir: StringName, heavy: bool, charge: float, t: float, legs_w: float, scale := 1.0, arch := 1.0) -> Dictionary:
 	var e := envelopes(c, ct, heavy)
 	if e == Vector3.ZERO or not BODY.has(dir):
 		return {}
@@ -142,6 +142,8 @@ static func attack_body(c: Dictionary, ct: float, dir: StringName, heavy: bool, 
 	var v := {}
 	for key: String in ["yaw", "pitch", "roll", "x", "y", "z", "lunge"]:
 		v[key] = float(tab.coil[key]) * e.x * coil_k * k + (float(tab.drive[key]) * e.y + float(tab.follow[key]) * e.z) * kd
+	if arch != 1.0:                    # (how much of the coil's bending back: none of it in a throw)
+		v["pitch"] = float(v["pitch"]) + float(tab.coil["pitch"]) * e.x * coil_k * k * (arch - 1.0)
 	# A held coil trembles with the strain (a heavy drawn back and kept there).
 	var tremble := clampf(charge * 2.0 - 1.0, 0.0, 1.0) * e.x * (0.7 if heavy else 0.35)
 	var tr := Vector3(sin(t * 31.0) * 0.9, sin(t * 23.0 + 1.3) * 0.7, sin(t * 37.0 + 0.4) * 0.6) * tremble

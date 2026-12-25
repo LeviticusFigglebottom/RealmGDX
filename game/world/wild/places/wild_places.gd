@@ -79,7 +79,7 @@ const SCENIC := "sc:"             # a scenic place's kind: sc:<id>; each stands 
 
 ## The whole of the wild places' data: the registry's kinds, the scenic places, the nature lane's set pieces.
 static func whole(acts: Dictionary) -> Dictionary:
-	return with_acts(with_acts(load_json(DATA_REL), load_json(SCENIC_REL)), acts)
+	return with_acts(with_acts(with_acts(load_json(DATA_REL), load_json(SCENIC_REL)), load_json(WarPlaces.ACTS_REL)), acts)
 
 
 ## The registry's POI ids (data/biomes/_pois.json), in registry order.
@@ -175,6 +175,8 @@ func consequence_gaps(ids: Array[String]) -> Array[String]:
 
 ## What the planner needs to know of the ground. The valley's own is ValleyTerrain; tests may give their own.
 class Terrain extends RefCounted:
+	func ground_key() -> Array:                         # what the shape of the ground hangs on; [] = not to be kept
+		return []
 	func height(_x: float, _z: float) -> float:
 		return 0.0
 	func road_edge(_x: float, _z: float) -> float:      # metres from the nearest road's edge (negative on it)
@@ -202,6 +204,8 @@ class ValleyTerrain extends Terrain:
 	var ls: Object
 	func _init(p_landscape: Object) -> void:
 		ls = p_landscape
+	func ground_key() -> Array:
+		return [ls.get_instance_id(), combat_rings(), (ls.get(&"landmarks") as Dictionary).duplicate(), hash([ls.get(&"clearance_rects"), ls.get(&"clearance_circles")])]
 	func height(x: float, z: float) -> float:
 		return float(ls.call(&"ground_y_at", x, z))
 	func road_edge(x: float, z: float) -> float:
@@ -241,7 +245,21 @@ class _Cell:
 	var district := ""
 
 
+## Kept while the ground is the same: the valley is planned anew every day, and its 1500 squares were measured again each time.
+var _cells_kept: Array = []
+var _cells_key: Array = []
+
 func _cells(t: Terrain) -> Array:
+	var key := t.ground_key()
+	if key.is_empty():
+		return _cells_new(t)
+	if key != _cells_key:
+		_cells_kept = _cells_new(t)
+		_cells_key = key
+	return _cells_kept
+
+
+func _cells_new(t: Terrain) -> Array:
 	var out: Array = []
 	var b := float(valley.get("bounds_m", 228.0))
 	var g := float(valley.get("grid_m", 12.0))

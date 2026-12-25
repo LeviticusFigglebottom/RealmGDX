@@ -67,6 +67,11 @@ static func pick(ch: Object, player_slot := 0, tell := Callable()) -> Dictionary
 	if not mid.is_empty() and not hard.is_empty() and int(mid["stronger"]) > 0 and float(mid["outweighed"]) > float(hard["outweighed"]) and int(mid["stronger"]) >= int(hard["stronger"]):
 		got[MIDDLING] = hard
 		got[BESET] = mid
+	elif not mid.is_empty() and not hard.is_empty() and _heavier(mid, hard):
+		# One neighbour weighs heavier on it than several on the beset one: another stands between them, if the world has one.
+		var rest: Array = (free + [mid]).filter(func(r: Dictionary) -> bool: return int(r["stronger"]) <= 1 and not _heavier(r, hard) and not (r["neighbours"] as Array).is_empty())
+		if not rest.is_empty():
+			got[MIDDLING] = _middling(rest)
 	var out := {"ok": true, "rows": [], "missing": {}}
 	for id: String in IDS:
 		var r: Dictionary = got[id]
@@ -195,6 +200,10 @@ static func _beset(free: Array) -> Dictionary:
 				or (int(r["stronger"]) == int(best["stronger"]) and float(r["outweighed"]) > float(best["outweighed"]))):
 			best = r
 	return best
+
+
+static func _heavier(a: Dictionary, b: Dictionary) -> bool:
+	return float(a["outweighed"]) > float(b["outweighed"]) or int(a["men_full"]) < int(b["men_full"])
 
 
 static func _middling(free: Array) -> Dictionary:

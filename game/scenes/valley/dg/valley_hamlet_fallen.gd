@@ -358,12 +358,12 @@ static func to_save(rows: Variant) -> Array:
 
 static func bad(rows: Variant) -> String:
 	if not (rows is Array) or (rows as Array).size() > KEEP:
-		return "fallen must be a short list"
+		return "fallen must be a short list"  # l10n: ok (a save's fault, for the log)
 	for r_v: Variant in rows:
 		if not (r_v is Dictionary):
-			return "fallen must hold records"
+			return "fallen must hold records"  # l10n: ok (a save's fault, for the log)
 		for k in KEYS:
 			var v: Variant = (r_v as Dictionary).get(k, 0)
 			if not (v is int or (v is float and is_finite(float(v)) and float(v) == floorf(float(v)))):
-				return "fallen.%s must be a whole number" % k
+				return "fallen.%s must be a whole number" % k  # l10n: ok (a save's fault, for the log)
 	return ""

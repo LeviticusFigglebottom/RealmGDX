@@ -21,6 +21,7 @@ const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
 const PlanShelf := preload("res://world/region/region_plan_shelf.gd")
 
 const VERSION := 6                    # part of a page cache key, when pages are cached (4: mesa caps, shoulders)
+const FIRST_KEPT := 6                  # the shape the country had when the first journeys were saved in it (a save without a number)
 const HALF_B := 256.0
 const BK_M := 32.0                    # bucket size of road segments and river segments
 const EDGE_MARGIN_M := 200.0          # open pages reach at least this far past the plan's bounds
@@ -175,6 +176,8 @@ var dungeon_roster: Dictionary = {}
 ## Set before setup when a journey has them: settlement id -> Chronicle facts; resolved settlement.* knobs.
 var settlement_facts := {}
 var settlement_knobs := {}
+## Which country the journey has (RegionSwitch), given before setup.
+var country_rev := RegionSwitch.NEW_JOURNEYS
 ## What has befallen houses (settlement id, house id) -> "" or a state (TownMarks.variant_of; SettlementPlanner.apply_marks).
 ## Read once, on the thread that calls setup (the main one in the game).
 var variant_of := Callable()
@@ -185,9 +188,9 @@ var home_land := ""                    # the land Belorgard's basin wears in thi
 
 
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.
-static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, home_land := "?", country_rev := 0) -> Dictionary:
+static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, home_land := "?", country_rev := RegionSwitch.NEW_JOURNEYS) -> Dictionary:
 	var inputs := RegionPlanInputs.build(seed_v, settlements, focus_id, overrides, home_land, country_rev)
-	return PlanShelf.plan(inputs) if country_rev > 0 else RegionPlanner.plan(inputs)      # a wide one takes seconds: kept on disk
+	return PlanShelf.plan(inputs) if RegionSwitch.wide(country_rev) else RegionPlanner.plan(inputs)      # a wide one takes seconds: kept on disk
 
 
 ## `p_plan`: a region plan (PLAN_FORMAT.md); empty makes one from the seed and default inputs.
@@ -2352,6 +2355,12 @@ func _pool_centre(cx: float, cz: float) -> PackedFloat64Array:
 	return out
 
 
+## Has the ground at a point changed since the country had shape `v`? Every change of shape says here where; one that says nothing
+## may be anywhere. ValleyWorld.settled asks when a journey is opened that was saved on an older shape.
+func moved_since(_x: float, _z: float, v: int) -> bool:
+	return v < VERSION
+
+
 ## How far the ground has climbed toward the mountains. The climb starts along a line that wanders some 50 m either
 ## side of the plan's bounds (a square with rounded corners) and, where `_foot` says so, as a shoulder up to
 ## FOOT_MAX_M inside them; first a foothill, then the alpine part, whose height (`crest`) and whose distance behind
@@ -2629,10 +2638,13 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 				rows = lay.rows(RegionLay.key_of(seed_v, settlement_id), rows)
 			var worn: Variant = session.get("home_land")
 			var begun: Variant = session.get("country_rev")
-			var rev := int(begun) if begun is int else 0
+			var rev := int(begun) if begun is int else RegionSwitch.NEW_JOURNEYS
 			var make := func() -> Dictionary: return make_plan(seed_v, rows, settlement_id, over, String(worn) if worn is String else "?", rev)
-			var p: Dictionary = lay.plan(RegionLay.key_of(seed_v, settlement_id), make) if lay != null and rev > 0 else make.call()
+			var p: Dictionary = lay.plan(RegionLay.key_of(seed_v, settlement_id), make) if lay != null else make.call()
 			if not p.has("error"):
+				if RegionSwitch.first(rev):                    # what lies behind its mouths is drawn as it was then (SiteDungeonRoster.rows_of)
+					for site: Dictionary in p.get("sites", []):
+						site["first"] = true
 				return p
 			push_warning("region plan from the journey failed (%s); planning from the seed alone" % str(p["error"]))
 	return make_plan(seed_v)

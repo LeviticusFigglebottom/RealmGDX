@@ -35,6 +35,10 @@ static func grown(kind: String, spec: Dictionary, level := 0) -> Dictionary:
 	if not (spec.get("tint", PackedColorArray()) as PackedColorArray).is_empty():      # as it is drawn just there: woods, a wet hollow, snow
 		st["tint"] = func(x: float, z: float) -> Color: return PoiBody.tint_at(spec, x + o.x, z + o.y)
 		st["land"] = [Vector2(-0.6, -0.6), Vector2(0.6, -0.6), Vector2(-0.6, 0.6), Vector2(0.6, 0.6)].map(func(q: Vector2) -> Color: return PoiBody.tint_at(spec, q.x * PoiBody.half_of(kind).x, q.y * PoiBody.half_of(kind).y))
+	var plans: Dictionary = BeastLife.data().get("plans", {})
+	for told: String in plans:
+		if String(spec.get("story", "")).contains(told):
+			st["plan"] = (BeastPlaces.PLANS.get(kind, []) as Array).find(String(plans[told]))
 	return BeastPlaces.grow(kind, int(spec["seed"]), func(x: float, z: float) -> float: return PoiBody.land_at(spec, x + o.x, z + o.y) - y0, st, land_of(String(spec["biome"])), level)
 
 

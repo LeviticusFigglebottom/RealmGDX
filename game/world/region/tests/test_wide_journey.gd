@@ -84,6 +84,11 @@ func _by_keys(pts: PackedVector2Array) -> Dictionary:
 		while i < pts.size() - 1 and _at().distance_to(pts[i]) < 5.0:
 			i += 1
 			best = INF
+		for k in range(mini(i + 4, pts.size() - 1), i, -1):      # past it at a canter, with few frames: on to the next, not round and round this one
+			if _at().distance_to(pts[k]) <= _at().distance_to(pts[i]):
+				i = k
+				best = INF
+				break
 		if not Input.is_action_pressed(&"move_forward"):      # the card over a hold lets go of every key when it goes (LoadingVeil): he presses again
 			out["pressed_again"] = int(out.get("pressed_again", 0)) + 1
 			Input.action_press(&"move_forward")
@@ -100,6 +105,19 @@ func _by_keys(pts: PackedVector2Array) -> Dictionary:
 		if last.distance_to(pts[i]) < best - 0.2:
 			best = last.distance_to(pts[i])
 			best_t = now
+		var hb := ValleyMounts.of(v).body(0)
+		if now - best_t > 2500 and int(out.get("reined_back", 0)) < 2 and hb != null and is_instance_valid(hb) and hb.refusal == &"wall":
+			out["reined_back"] = int(out.get("reined_back", 0)) + 1       # turned into a stall on a full square: a step back, as anyone does, and no more than twice
+			Input.action_release(&"move_forward")
+			Input.action_release(&"sprint")
+			Input.action_press(&"move_back")
+			await _frames(75)
+			Input.action_release(&"move_back")
+			await _frames(5)
+			best = INF
+			best_t = Time.get_ticks_msec()
+			last_t = best_t
+			continue
 		if v._is_any_modal_open() or now - best_t > 8000:
 			(out["stopped"] as Array).append("%s, %d m along: %s" % [str(last.round()), int(out["rode_m"]), "a page is open" if v._is_any_modal_open() else _before(pts[i])])
 			if (out["stopped"] as Array).size() > 3:

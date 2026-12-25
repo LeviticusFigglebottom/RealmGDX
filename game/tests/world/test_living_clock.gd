@@ -7,6 +7,7 @@ extends SceneTree
 ##   G4  a new journey starts at 18:00 on its start day (decision Q4) and the sky clock starts there with it;
 ##   G5  the coupling is clean: no double move of the sky after a snapshot, deeds' own day jumps are left alone,
 ##       the signals other systems hook fire once per move, Chronicle news reaches the NoticeFeed;
+##   G7  an order's minutes are owed once, also when the weather changes before the next step;
 ##   G6  the player's Worldline page reads the live Chronicle;
 ##   PERF the main-thread cost of a Chronicle step, of the day rollover and of each refresh job (reported; the
 ##       33 ms frame gate is a route_perf frame owed to the PC lead).
@@ -120,6 +121,7 @@ func _run() -> void:
 	var res60 := _test_two_days(FPS60)
 	_test_determinism(res60)
 	_test_coupling()
+	_test_order_and_weather()
 	_test_worldline_page()
 
 	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - base_orphans
@@ -199,14 +201,19 @@ func _test_two_days(dt: float) -> Dictionary:
 		"the price board moved over the two days (%d of %d goods: %s)" % [changed.size(), g1.size(), ", ".join(changed.slice(0, 3))],
 		"n=%d" % changed.size())
 	var market_ok := true
-	var by_law := {"price_mult_bp": {}, "stock": {}}
+	# The board's prices, then what the realm's own law does to them (an open market, a guild charter: this world drew one).
+	var lawful := ValleySurfaces.new().market
 	for r: Dictionary in g1:
-		by_law.price_mult_bp[StringName(String(r["theme_id"]))] = clampi(int(round(float(r["index_ratio"]) * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
-	RealmLawBook.of(s).apply_market(by_law)          # a realm's trade law (cloud U: open market, guild charter) stands on the board's prices
+		var tid := StringName(String(r["theme_id"]))
+		if lawful.price_mult_bp.has(tid):
+			lawful.price_mult_bp[tid] = clampi(int(round(float(r["index_ratio"]) * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
+	var law := RealmLawBook.of(s)
+	if law != null:
+		law.apply_market(lawful)
 	for r: Dictionary in g1:
 		var gid := StringName(String(r["theme_id"]))
 		if s.surfaces.market.price_mult_bp.has(gid):
-			var want := int(by_law.price_mult_bp[gid])
+			var want := int(lawful.price_mult_bp[gid])
 			market_ok = market_ok and int(s.surfaces.market.price_mult_bp[gid]) == want
 	_ok("G2", market_ok and String(board1["date"]) == date1,
 		"the market's buy/sell multipliers follow the new board after the rollover refresh (%s)" % date1, "mkt")
@@ -315,6 +322,71 @@ func _test_coupling() -> void:
 
 
 # ------------------------------------------------------------------ G6 worldline page
+## An order runs the Chronicle on by a few minutes and the weather changes before the next step: the sky does not jump, and
+## what it has still to live is owed once (test_war_march CLOCK, five minutes apart after the terms). `clock_first`: the
+## clock's own read or the weather's snapshot comes first; planted: the sky takes the minutes too.
+func _order_and_weather(clock_first: bool, planted: bool) -> float:
+	LivingClock.planted_sky_jumps = planted
+	var j := _journey()
+	var s: ValleySession = j["session"]
+	var clock: LivingClock = j["clock"]
+	var rig: AtmosphereRig = j["rig"]
+	_walk(j, 5.0, FPS60)
+	var t0 := int(s.chronicle.call(&"get_tick"))
+	for i in range(1, 62):                        # as DirectiveDesk runs it on: to the first minute the Chronicle takes a step at
+		s.chronicle.call(&"run_to_tick", t0 + i)
+		if int(s.chronicle.call(&"get_tick")) > t0:
+			break
+	_order_moved = int(s.chronicle.call(&"get_tick")) - t0
+	if clock_first:
+		clock.pump()
+	else:
+		clock.take_external()                     # LivingValley.apply_live_weather_to_scene does this before its snapshot
+	rig.apply_snapshot(s.sync_weather_to_world("", -1, true), {"apply_shader_globals": false})
+	clock.pump()
+	var apart := rig.get_hour() * 60.0 - float(posmod(int(s.chronicle.call(&"get_tick")), 1440)) - clock.pending_minutes()
+	_end(j)
+	LivingClock.planted_sky_jumps = false
+	return apart
+
+
+## A deed is taken at the minute it comes in, off the hour; then the clock walks on for three hours.
+func _order_and_hours(planted: bool) -> float:
+	LivingClock.planted_whole_hours = planted
+	var j := _journey()
+	var s: ValleySession = j["session"]
+	var clock: LivingClock = j["clock"]
+	var rig: AtmosphereRig = j["rig"]
+	_walk(j, 5.0, FPS60)
+	var t0 := int(s.chronicle.call(&"get_tick"))
+	s.chronicle.call(&"run_to_tick", t0 + 6)             # no step lies there: it still tells t0
+	s.perform_deed(0, "burn_granary", {"advance_days": 0})
+	for i in range(7, 62):
+		s.chronicle.call(&"run_to_tick", t0 + i)
+		if int(s.chronicle.call(&"get_tick")) > t0:
+			break
+	_order_moved = int(s.chronicle.call(&"get_tick")) - t0
+	_walk(j, 75.0 * 3.0 + 40.0, FPS60)
+	var apart := fposmod(rig.get_hour() * 60.0 - float(posmod(int(s.chronicle.call(&"get_tick")), 1440)) - clock.pending_minutes() + 720.0, 1440.0) - 720.0
+	_end(j)
+	LivingClock.planted_whole_hours = false
+	return apart
+
+
+var _order_moved := 0
+
+func _test_order_and_weather() -> void:
+	for first: bool in [true, false]:
+		var a := _order_and_weather(first, false)
+		_ok("G7", _order_moved > 0 and absf(a) < 0.01, "an order's %d minutes are owed once, the %s read first (%.2f min apart)" % [_order_moved, "clock" if first else "weather", a])
+	var o := _order_and_hours(false)
+	_ok("G7", posmod(_order_moved, 60) != 0 and absf(o) < 1.01, "three hours after an order that left the Chronicle off the hour (%d min) the two are one clock (%.2f min apart)" % [_order_moved, o])
+	var o2 := _order_and_hours(true)
+	_ok("G7", absf(o2) > 1.5, "planted: a step booked as the whole hour asked for, and the row sees it (%.2f min apart)" % o2)
+	var p := _order_and_weather(true, true)
+	_ok("G7", _order_moved > 0 and absf(p - _order_moved) < 0.01, "planted: the sky takes them too, and the row sees it (%.2f min apart)" % p)
+
+
 func _test_worldline_page() -> void:
 	print("\n-- G6. The player's Worldline reads the live Chronicle --")
 	var s := _boot()

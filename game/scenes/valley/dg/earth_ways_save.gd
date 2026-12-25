@@ -20,7 +20,7 @@ class State extends RefCounted:
 	var load_seq := 0
 
 	func save_chunk_tag() -> String:
-		return "TRVL"
+		return "TRVL"  # l10n: ok (a save's fault, for the log)
 
 	func save_chunk_scope() -> String:
 		return "mixed"

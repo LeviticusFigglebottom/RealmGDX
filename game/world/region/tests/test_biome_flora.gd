@@ -23,7 +23,8 @@ const ALLOWED_SWAY := [0.0, 0.35, 0.4, 0.5, 0.95, 1.0]
 # Then the Chronicle's kernel told seed 1 another past: five of the wild places that keep clear of its battles stand elsewhere, 91
 # plants went and 109 came round them, no other changed (11199). Then the ground sloped by itself (11263).
 # Then no plant stood in or within a metre of anything solid, a pen, a prop's place or the sellswords' tents any more (BuiltGround): 137 fewer.
-const BEL_DIGEST := "ba7fc91e1d7def84/11126"
+# Then no tree's crown reached into a wild place's clearing (234a3370f): the same number, other trees at the clearings' edges.
+const BEL_DIGEST := "e49e11a9e773e9be/11126"
 ## The woods the game plants there now (RegionFlora.choose_home, fine flora): which tree stands where, no meshes. BEL_DIGEST above
 ## guards the voxel plants, which only REALM_FINE_FLORA=0 still draws (before-and-after pictures); it goes when that does.
 ## It was 4533 plants: the same clearings took 192, the trees' feet 4, and 1948 came with the slopes, where each kind now climbs
@@ -31,7 +32,8 @@ const BEL_DIGEST := "ba7fc91e1d7def84/11126"
 ## Then hawthorn and briar went off the slopes, for what grows where feet and arrows go may not be thorns: 225 fewer; and the oaks and
 ## beeches of a wood's edge are kinds of their own (`rim`): the same trees in the same places by other names.
 ## The other past made it 6078, the natural slopes 6244. Clear ground round everything built (BuiltGround) took 46.
-const LIVE_DIGEST := "707b5885e203055b/6198"
+## Crowns out of the clearings (234a3370f): 2 fewer.
+const LIVE_DIGEST := "958a15b216946b3b/6196"
 
 var fails := 0
 

@@ -604,7 +604,7 @@ func _look(slot: int, recs: Array[Dictionary]) -> void:
 
 static func _start_draw(list: Array[Dictionary], culture: String, biome: String) -> Dictionary:
 	var out: Dictionary = {}
-	var task := WorkerThreadPool.add_task(func() -> void: out["r"] = WorksCraft.draw(list, culture, biome), false, "works look")
+	var task := WorkerThreadPool.add_task(func() -> void: out["r"] = WorksCraft.draw(list, culture, biome), false, "works look")  # l10n: ok (a worker's task by name)
 	return {"node": null, "task": task, "out": out}
 
 
@@ -682,7 +682,7 @@ func _start_leaves() -> void:
 	_leaf_out = out
 	_leaf_task = WorkerThreadPool.add_task(func() -> void:
 		out[false] = WorksCraft.leaf_mesh(false)
-		out[true] = WorksCraft.leaf_mesh(true), false, "works door leaves")
+		out[true] = WorksCraft.leaf_mesh(true), false, "works door leaves")  # l10n: ok (a worker's task by name)
 
 
 ## True while a look is still being drawn (tools and tests wait on it).

@@ -258,6 +258,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 		return (ValleyLife.of(lv).provider("townlife") as TownLife).interact_prompt(lv, {"id": TownLife.ID_PREFIX + String(b.get("bid", ""))})
 	if id.begins_with(ID_LOOK):
 		var kind := plain_kind(String(_look_of(lv, id).get("kind", "")))
+		if _to_read(lv, id) != "":
+			return ValleyTeachers.shelf_prompt(_to_read(lv, id))
 		return word("prompt_look", {"piece": String((doc().get("pieces", {}) as Dictionary).get(kind, kind.replace("_", " ")))})
 	if id.begins_with(ID_TOWN):
 		return word("prompt_knock", _town_vars(lv, town_house(lv, id.trim_prefix(ID_TOWN))))
@@ -271,6 +273,8 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	_lv = lv
 	if id.begins_with(ID_KNOCK):
 		knock(lv, id.trim_prefix(ID_KNOCK))
+	elif id.begins_with(ID_LOOK) and _to_read(lv, id) != "":
+		ValleyTeachers.open_book(lv, _to_read(lv, id), true)
 	elif id.begins_with(ID_LOOK):
 		look(lv, id.trim_prefix(ID_LOOK).get_slice(":", 0), plain_kind(String(_look_of(lv, id).get("kind", ""))))
 	elif id.begins_with(ID_KEEPER):
@@ -293,6 +297,13 @@ func _look_of(lv: Node, id: String) -> Dictionary:
 	var looks: Array = (homes(lv).get(rest.get_slice(":", 0), {}) as Dictionary).get("looks", []) as Array
 	var i := int(rest.get_slice(":", 1))
 	return looks[i] if i >= 0 and i < looks.size() else {}
+
+
+## Cloud SK: what on this piece he can read where it stands, once he has looked at it and until he has read it; "".
+func _to_read(lv: Node, id: String) -> String:
+	var site := id.trim_prefix(ID_LOOK).get_slice(":", 0)
+	var kind := plain_kind(String(_look_of(lv, id).get("kind", "")))
+	return ValleyTeachers.shelf_book(lv, site + ":" + kind) if kind in (_seen(lv).get(site, []) as Array) else ""
 
 
 # ------------------------------------------------------------------ the door
@@ -348,7 +359,7 @@ func _keep(lv: Node, at: Vector3) -> void:
 			continue
 		var h: Dictionary = hs[site]
 		var spot := _keeper_spot(h)
-		var here := not spot.is_empty() and home_state(lv, site) == "trade" and (h["door"] as Vector3).distance_to(at) < KEEPER_DRAW_M
+		var here := not spot.is_empty() and (h["door"] as Vector3).distance_to(at) < KEEPER_DRAW_M and home_state(lv, site) == "trade"
 		if here == _at_work.has(site):
 			continue
 		if _keepers == null or not is_instance_valid(_keepers):
@@ -412,7 +423,8 @@ func _design(lv: Node) -> RegionDesign:
 	return w.region.design if w != null and w.region != null else null
 
 
-## The ordinary houses near `pos`: [{rec, b, door}], those no business keeps.
+## The ordinary houses near `pos`: [{rec, b, door}], those no business keeps and somebody lives in: the door of an empty one is
+## its sale card's, and its owner's after that (ValleyHomesCountry, ValleyHomesLife).
 func _town_near(lv: Node, pos: Vector3) -> Array:
 	var out: Array = []
 	var d := _design(lv)
@@ -422,9 +434,10 @@ func _town_near(lv: Node, pos: Vector3) -> Array:
 		var c: Vector2 = rec["pos"]
 		if absf(c.x - pos.x) > 260.0 or absf(c.y - pos.z) > 260.0:
 			continue
+		var empty := SettlementPeople.vacant_homes(rec)
 		for b: Dictionary in rec["buildings"]:
 			var bp: Vector2 = b["pos"]
-			if String(b.get("role", "")) == "home" and absf(bp.x - pos.x) < NEAR_M and absf(bp.y - pos.z) < NEAR_M and not _is_shop(lv, String(b["id"])):
+			if String(b.get("role", "")) == "home" and not empty.has(String(b["id"])) and absf(bp.x - pos.x) < NEAR_M and absf(bp.y - pos.z) < NEAR_M and not _is_shop(lv, String(b["id"])):
 				out.append(_house(lv, d, rec, b))
 	return out
 

@@ -34,6 +34,7 @@ const META := &"w_court"
 const META_ADAPTER := &"w_court_save"
 const SCHEMA_VERSION := 1
 const DAY := 1440
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const E := preload("res://people/people_enums.gd")
 const Judge := preload("res://people/deed_judge.gd")
@@ -253,7 +254,7 @@ func _role(store: Object, id: int) -> String:
 
 func _alive_resident(store: Object, id: int) -> bool:
 	var p: Dictionary = store.persons.get(id, {})
-	return not p.is_empty() and (int(p.flags) & E.P_ALIVE) != 0 and (int(p.flags) & E.P_PLAYER) == 0
+	return not p.is_empty() and (int(p.flags) & E.P_ALIVE) != 0 and (int(p.flags) & E.P_PLAYER) == 0 and not store.is_visitor(id)
 
 
 func _busy(t: Dictionary, id: int) -> bool:
@@ -301,7 +302,7 @@ func docket(sid: int = -1) -> Array:
 	# 1. the town's own crime deeds (newest first), and outlaws who yielded
 	var seen: Array = t["seen"]
 	var since := int(store.tick) - int(c.get("lookback_days", 14)) * DAY
-	var ids: Array = Array(store.events_since(0, {"kind": "Deed"}, 4096))
+	var ids: Array = Array(store.events_since(0, {"kind": "Deed"}, 4096))  # l10n: ok (kinds of deeds, as the Chronicle files them)
 	ids.reverse()
 	for ev_id: Variant in ids:
 		if want <= 0:
@@ -362,7 +363,7 @@ func docket(sid: int = -1) -> Array:
 			if cands.is_empty():
 				continue
 			var plaintiff := cands[_mix(ws, day, k + 97) % cands.size()]
-			_add_case(t, store, day, accused, plaintiff, String(ch.get("words", "")), String(ch.get("deed", "Theft")),
+			_add_case(t, store, day, accused, plaintiff, String(ch.get("words", "")), String(ch.get("deed", ScreenWords.w("valley.court.theft"))),
 				int(ch.get("fine_cp", 20)), "watch", 0, now)
 			pool.erase(accused)
 			want -= 1
@@ -371,7 +372,7 @@ func docket(sid: int = -1) -> Array:
 
 func _add_case(t: Dictionary, store: Object, day: int, accused: int, victim: int, words: String, deed: String,
 		fine_cp: int, source: String, ev_id: int, at_tick: int) -> void:
-	var vname: String = store.display_name(victim) if victim != 0 and store.persons.has(victim) else "the town"
+	var vname: String = store.display_name(victim) if victim != 0 and store.persons.has(victim) else ScreenWords.w("valley.court.the_town")
 	t["docket"].append({"id": int(t["next"]), "day": day, "accused": accused, "name": store.display_name(accused),
 		"plaintiff": victim, "plaintiff_name": vname, "charge": words.format({"victim": vname}), "deed": deed,
 		"fine_cp": fine_cp, "source": source, "event": ev_id, "at": at_tick})
@@ -502,7 +503,7 @@ func judge(slot: int, case_id: int, verdict: String) -> Dictionary:
 	# The deed of the judge, seen by whoever stands about the bench; the accused's people are told.
 	var lp := ValleyLordPlaces.find_lord(host)
 	var bench: Vector3 = lp.placed["court_bench"]["use"] if lp != null and lp.placed.has("court_bench") else Vector3.ZERO
-	var dk := String((c.get("verdict_deed", {}) as Dictionary).get(verdict, "Free"))
+	var dk := String((c.get("verdict_deed", {}) as Dictionary).get(verdict, ScreenWords.w("valley.court.free")))
 	var observers: Array = []
 	var dp: Variant = host.get(&"deeds_presenter")
 	if dp is ValleyDeedsPresenter and is_instance_valid(dp):
@@ -584,7 +585,7 @@ func free_stocks(slot: int) -> Dictionary:
 	var fined := false
 	if not bool(may_judge(slot).get("ok", false)) and s.surfaces != null and s.surfaces.has_player(slot):
 		var amt := int(cfg().get("fine_cap_cp", 60))
-		fined = s.surfaces.submit(slot, &"issue_fine", {"jurisdiction": "court", "amount": amt, "reason": "freed a prisoner from the stocks"}) == ""
+		fined = s.surfaces.submit(slot, &"issue_fine", {"jurisdiction": "court", "amount": amt, "reason": ScreenWords.w("valley.court.freed_a_prisoner_from_the")}) == ""
 		s.surfaces.flush()
 	ValleyLaw.of(s).end_sentence_of(int(st.get("accused", 0)))
 	refresh_visuals()
@@ -674,7 +675,7 @@ func _roll_facts(t: Dictionary) -> Array[Dictionary]:
 	var roll: Array = t["roll"]
 	for i in range(roll.size() - 1, maxi(-1, roll.size() - 5), -1):
 		var r: Dictionary = roll[i]
-		lines.append(word("roll_v", {"date": "day %d" % (int(r["tick"]) / DAY), "name": r["name"], "charge": r["charge"], "verdict": r["verdict"]}))
+		lines.append(word("roll_v", {"date": ScreenWords.w("valley.court.day", {"tick": int((int(r["tick"]) / DAY))}), "name": r["name"], "charge": r["charge"], "verdict": r["verdict"]}))
 	if lines.is_empty():
 		return []
 	return [{"k": word("roll_k"), "v": "\n".join(lines)}]
@@ -719,7 +720,7 @@ func _case_spec(cs: Dictionary) -> Dictionary:
 	var ev := ""
 	match String(cs["source"]):
 		"deed":
-			ev = word("evidence_deed", {"when": "day %d" % (int(cs["at"]) / DAY)})
+			ev = word("evidence_deed", {"when": ScreenWords.w("valley.court.day_2", {"at": int((int(cs["at"]) / DAY))})})
 		"yield":
 			ev = word("evidence_yield", {"victim": cs["plaintiff_name"]})
 		_:
@@ -838,7 +839,7 @@ class SaveAdapter extends RefCounted:
 	var _sref: WeakRef = null
 
 	func save_chunk_tag() -> String:
-		return "CRIM"
+		return "CRIM"  # l10n: ok (a tag of the save file)
 
 	func save_chunk_scope() -> String:
 		return "mixed"

@@ -29,7 +29,7 @@ func _begin_noble(seed_val: int, smallest := true) -> bool:
 	var menu := _launcher.menu_node
 	menu.select_preset("old_empire")
 	menu.set_world_seed(seed_val)
-	if not bool(menu.start_watch_world(5).get("ok", false)):
+	if not bool(menu._grow_world_if_needed().get("ok", false)):      # as the wizard does: any other world is grown anew at the launch, and he with it
 		return false
 	var ch: Object = menu.watch_mode.ch
 	var towns := {}
@@ -38,6 +38,7 @@ func _begin_noble(seed_val: int, smallest := true) -> bool:
 		owner[int(s.id)] = int(s.get("owner", 0))
 		towns[int(s.get("owner", 0))] = int(towns.get(int(s.get("owner", 0)), 0)) + 1
 	var best := ""
+	var best_town := 0
 	var best_n := 999 if smallest else 0
 	for row: Dictionary in menu.spawn_picker.inspect_settlements(ch):
 		var n := int(towns.get(int(owner.get(int(row["id"]), 0)), 999))
@@ -48,10 +49,12 @@ func _begin_noble(seed_val: int, smallest := true) -> bool:
 			if String(bg.get("archetype", "")) == "adopt_notable" and (title.ends_with("(Noble)") or title.ends_with("(Official)")):
 				best = String(bg["id"])
 				best_n = n
+				best_town = int(row["id"])
 				print("     %s, a realm of %d towns" % [title, n])
 				break
 	if best == "":
 		return false
+	menu.spawn_picker.generate_backgrounds(ch, best_town, 0)      # his own town is the one the page shows when he is chosen
 	menu.spawn_picker.select_background(0, best)
 	var cfg := menu.launch_new_world()
 	await _frames(6)
@@ -93,6 +96,9 @@ func _crown(seed_val: int) -> void:
 	var desk := v.session.plot_desk()
 	var st := _plot()
 	print("     %s" % str(st))
+	var me := desk.person_of(0)
+	var mine := (v.session.chronicle.call(&"get_notables", 0) as Array).filter(func(n: Dictionary) -> bool: return int(n.id) == me)
+	print("     he is %s: %s; the journey's config %s" % [str(me), str(mine).left(300), str(v.get("local_journey")).left(500)])
 	_ok("BOOT", "a noble of the realm, not its ruler", not bool(st.is_ruler) and float(st.standing) >= 2.0, "%.2f" % float(st.standing))
 	await _page("")
 	await _click("plot_start")

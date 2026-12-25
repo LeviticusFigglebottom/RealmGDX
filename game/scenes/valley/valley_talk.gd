@@ -11,6 +11,7 @@ extends ResidentTalk
 ##     joins Belorgard's people on first talk, with the name the bark caption shows and a quirk of their own.
 ## Mounted per local slot: `ValleyTalk.of(valley)`; the valley's interact key calls `try_interact` (one-line hook).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
 const NODE_NAME := "ValleyTalk"
 const E := preload("res://people/people_enums.gd")
@@ -20,7 +21,7 @@ const GIVER_KEYS := ["rowan_ash", "torwald_reed", "ser_aldric"]
 ## Quirks a generated resident may carry: visible ones with a tic line of their own, so the first meeting shows it.
 const GEN_QUIRKS := ["whistles", "hums_while_working", "curious", "whittles", "counts_everything", "fears_dark"]
 const GEN_ROLES := {"guard": "role.guard", "baker": "role.artisan", "commoner": "role.laborer", "merchant": "role.merchant"}
-const ACCEPT_LABEL := "I'll take it on."
+const ACCEPT_LABEL := "valley.talk.ill_take_it_on"
 
 var host: Node = null
 var _offer: Dictionary = {}          # Person id -> the notice row they asked about this conversation
@@ -64,7 +65,7 @@ func _service() -> Object:
 	d.ensure()
 	# Where the town is drawn, a word or a purse is seen by those who can see it, not by all the Flagon's folk.
 	if _residents() != null:
-		d.dialogue.witness_fn = _who_sees
+		d.dialogue.witness_fn = _who_sees if d._look(player_slot).is_empty() else d.talk_witnesses      # one rule: ValleyDeeds.TALK_SEEN_M
 	var we := WeWeatherLife.on(host)                 # one mapping of this sky (WE); without it, the weather sim's word
 	var sky := we.talk_weather() if we != null else String(WEATHER_WORDS.get(_weather_state(), _weather_state()))
 	d.dialogue.overrides["weather"] = sky          # what they say of the weather is about this sky
@@ -73,14 +74,17 @@ func _service() -> Object:
 	return d.dialogue
 
 
-## Who sees what is done to `target` in talk: the drawn residents, by the rule of every deed here (CrimeWitness).
+## Who sees what is done to `target` in talk where ValleyDeeds has no eyes of its own yet: the drawn residents within TALK_SEEN_M, by the
+## rule of every deed here (CrimeWitness). A quiet word is not seen from across the square.
 func _who_sees(agent: int, target: int) -> Array:
 	var me := _player_body()
 	if me == null:
 		return []
 	var los := Callable(host.call(&"_deeds_presenter") as Object, &"_los") if host.has_method(&"_deeds_presenter") else Callable()
-	return CrimeWitness.witnesses(_store(), agent, target, me.global_position + Vector3.UP,
-		ValleyPeople.observers_from_residents(_store(), _residents()), los)
+	var at := me.global_position
+	var near := ValleyPeople.observers_from_residents(_store(), _residents()).filter(func(o: Dictionary) -> bool:
+		return Vector2(o.pos.x - at.x, o.pos.z - at.z).length() <= ValleyDeeds.TALK_SEEN_M)
+	return CrimeWitness.witnesses(_store(), agent, target, at + Vector3.UP, near, los)
 
 
 ## The weather sim's states in the dialogue grammar's words (the rest are the same).
@@ -199,7 +203,7 @@ func maud_person() -> int:
 	var traits: Array = []
 	for i in 8:
 		traits.append(RealmRng.draw_int_range(seed, eid, RealmRng.STREAM_GEN_TRAITS, i, 0, -20, 60))
-	id = st.call(&"add_person", {"key": key, "name": "Maud Harrow", "first": "Maud", "role": "role.herder",
+	id = st.call(&"add_person", {"key": key, "name": ScreenWords.w("valley.talk.maud_harrow"), "first": ScreenWords.w("valley.mounts.maud"), "role": "role.herder",
 		"traits": traits, "quirks": ["whistles"], "age_band": "adult", "sex": "f", "wealth": 40, "job": "stablemaster",
 		"home": st.get(&"venue"), "location": st.get(&"venue")})
 	st.call(&"advance_ticks", 0)
@@ -239,7 +243,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 				lines.append({"who": npc, "text": warn, "kind": "maud"})
 			out["lines"] = lines
 		out["menu"] = _maud_menu(out.get("menu", []))
-		return out
+		return ValleyTeachers.talk_decorate(self, out, npc)  # cloud SK: she teaches the saddle
 	if opening and _resident_key(npc) == "marta_quillfeather":
 		out = ValleyOrientation.marta_opens(host, out, _store())
 	if opening:
@@ -267,7 +271,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			if String((menu[i] as Dictionary).get("id", "")) == "farewell" or String((menu[i] as Dictionary).get("id", "")).begins_with("attitude:"):
 				at = i
 				break
-		menu.insert(at, {"id": "hook:accept", "label": ACCEPT_LABEL})
+		menu.insert(at, {"id": "hook:accept", "label": ScreenWords.w(ACCEPT_LABEL)})
 		out["menu"] = menu
 	if _ask.has(npc):
 		out["menu"] = _ask_rows(out.get("menu", []), npc)
@@ -283,6 +287,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyErrandTalk.decorate(self, out, npc, opening)  # cloud MQ: a resident's errand, its two ways, what came of it
 	out = ValleyMatters.talk_decorate(self, out, npc, opening)  # cloud MQ: the town's quarrel, the paper for names, a week later
+	out = ValleyMagicLife.talk_decorate(self, out, npc)  # cloud SK: the one who teaches the schools of magic
+	out = ValleyTeachers.talk_decorate(self, out, npc)  # cloud SK: "Would you show me how ...?"
 	out = ValleyWaysDown.talk_decorate(self, out, npc, opening)  # cloud PR: old places under the hills, asked about and told of
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
 	out = ValleyFriends.talk_decorate(self, out, npc)  # cloud X friends: "Will you come along with me?"
@@ -416,7 +422,7 @@ func _regard_choice(choice: String) -> Dictionary:
 				note = String(res.get("text", ""))
 			"watch":
 				res = rv.make_promise(player_slot, npc, _giver_name(npc))
-				note = "Written in your journal: %s" % String(res.get("title", ""))
+				note = ScreenWords.w("valley.talk.written_in_your_journal", {"title": String(res.get("title", ""))})
 	var good := yes and bool(res.get("ok", false))
 	if good or not yes:
 		rv.opinion_moves(player_slot, npc, int(ValleyRegard.rule("yes_opinion_pm" if good else "no_opinion_pm", 0)))
@@ -537,7 +543,7 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 	var days := int(n.get("days_remaining", 0))
 	var cb: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 	cb["board"] = {"title": String(n.title), "where": (" in " + where) if where != "" and not bool(n.get("local", false)) else "",
-		"left": "" if String(n.get("clock", "")) == "" else ("less than a day left" if days <= 0 else ("a day left" if days == 1 else VoiceWords.count(days, "day") + " left"))}
+		"left": "" if String(n.get("clock", "")) == "" else (ScreenWords.w("valley.talk.less_than_a_day_left") if days <= 0 else (ScreenWords.w("valley.talk.a_day_left") if days == 1 else ScreenWords.w("valley.talk.days_left", {"days": VoiceWords.count(days, "day")})))}
 	var work := String(svc.get(&"grammar").call(&"realise", "request.board", cb, svc.call(&"_seed", npc, "board", 0), {"transforms": false, "memory": svc.call(&"memory", pid)}))
 	if String(n.get("way_words", "")) != "":
 		work += " " + String(n["way_words"])      # how it is done from here today (QuestWays)
@@ -643,6 +649,8 @@ func _scene_choice(choice: String) -> Dictionary:
 	if choice == "topic:rumours" or choice.begins_with("rumours:"): return ValleyRumours.talk_choice(self, choice)  # cloud U part 4: tellers and a trader's map
 	if choice == WeWeatherLife.ASK_ID: return _weather_choice()  # cloud WE
 	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)  # lane N family: courting rows
+	if choice.begins_with("tutor:"): return ValleyMagicLife.talk_choice(self, choice)  # cloud SK: a lesson in magic
+	if choice.begins_with(ValleyTeachers.ASK): return ValleyTeachers.talk_choice(self, choice)  # cloud SK: a lesson in a skill
 	if choice.begins_with(ValleyFriends.MENU): return ValleyFriends.talk_choice(self, choice)  # cloud X friends: asked along
 	if choice.begins_with(ValleyUpbringing.PREFIX): return ValleyUpbringing.talk_choice(self, choice)  # cloud WE
 	if choice.begins_with("needs:"): return ValleyNeeds.of(host).talk_choice(self, choice)  # lane N (QA audit 2): the healer's rows
@@ -683,12 +691,12 @@ func _scene_choice(choice: String) -> Dictionary:
 	if bool(res.get("ok", false)):
 		_offer.erase(npc)
 		var clock := String(res.get("clock", ""))
-		lines.append({"who": npc, "text": "Then it's yours. Mind the clock: %s." % clock.trim_suffix(".") if clock != "" else "Then it's yours.", "kind": "request"})
+		lines.append({"who": npc, "text": ScreenWords.w("valley.talk.then_its_yours_mind_the_clock", {"clock": (clock.left(1).to_upper() + clock.substr(1)).trim_suffix(".")}) if clock != "" else ScreenWords.w("valley.talk.then_its_yours"), "kind": "request"})
 		if hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
-			hud.call(&"show_toast", "Written in your journal: %s" % String(res.get("title", "")))
+			hud.call(&"show_toast", ScreenWords.w("valley.talk.written_in_your_journal", {"title": String(res.get("title", ""))}))
 	else:
 		_offer.erase(npc)
-		lines.append({"who": npc, "text": "Ah. Someone's already seen to it, it seems.", "kind": "request"})
+		lines.append({"who": npc, "text": ScreenWords.w("valley.talk.ah_someones_already_seen_to_it"), "kind": "request"})
 	# The rest of the conversation stays open: the speaker's topics, without the offer.
 	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})

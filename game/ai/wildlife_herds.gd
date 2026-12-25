@@ -369,6 +369,10 @@ func _stream_cells(threats: Array) -> void:
 		if not near:
 			gone[eid] = true
 	if not gone.is_empty():
+		for a0: Animal in animals:            # lane N: a beast that ran far from its own ground, a hurt one he is after, does not vanish before him
+			if gone.has(a0.cell) and pts.any(func(q0: Vector2) -> bool: return q0.distance_to(a0.pos) <= keep_r):
+				gone.erase(a0.cell)
+	if not gone.is_empty():
 		var kept: Array[Animal] = []
 		for a: Animal in animals:
 			if gone.has(a.cell):

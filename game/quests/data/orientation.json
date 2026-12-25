@@ -291,6 +291,19 @@
         "default": "Smoke curls off the straw. Aldric steps on it, carefully. \"Useful. Terrifying, but useful.\"",
         "staff": "The straw man wears a black scar for its trouble. \"I have seen witches less tidy. Do that on the crag.\""
       }
+    },
+    "throw": {
+      "short": "Throw",
+      "label": "Throw a javelin at a straw man",
+      "teach": {
+        "default": "Spells are a crime here: step back and throw a javelin ({swap_weapon}, {attack}) at a straw man.",
+        "staff": "Your art is a crime here: step back and throw a javelin ({swap_weapon}, {attack}) at a straw man.",
+        "hybrid": "Sparks are a crime here: step back and throw a javelin ({swap_weapon}, {attack}) at a straw man."
+      },
+      "done": {
+        "default": "The straw man has a javelin in him. \"That needs no licence and no priest. Fetch it; you only have what you pick up.\"",
+        "staff": "The straw man has a javelin in him. \"There. Nobody was ever hanged for that. Keep the other thing for outside the walls.\""
+      }
     }
   },
   "steps": [
@@ -507,6 +520,9 @@
       },
       "objective_straw": "Learn the yard's lessons on the straw men in Ser Aldric's yard.",
       "hint_straw": "This lesson is on the straw men in Ser Aldric's yard: hit one of them, not him.",
+      "instead": {
+        "spell": { "lesson": "throw", "most": 2, "where_forbidden": { "substance": "heat", "form": "bolt" } }
+      },
       "lesson_order": {
         "default": [
           "guard",

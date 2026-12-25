@@ -21,7 +21,7 @@ class Adapter extends RefCounted:
 	var load_seq := 0
 
 	func save_chunk_tag() -> String:
-		return "TRVL"
+		return "TRVL"  # l10n: ok (a save's fault, for the log)
 
 	func save_chunk_scope() -> String:
 		return "mixed"
@@ -99,30 +99,30 @@ static func validate(d: Dictionary) -> String:
 	if not ValleyLandSave._whole(d.get("schema_version", -1)) or int(d.get("schema_version", -1)) != SCHEMA_VERSION:
 		return "unsupported schema_version"
 	if not (d.get("loads") is Array) or (d["loads"] as Array).size() > CARTS.size():
-		return "loads must be an Array of at most %d" % CARTS.size()
+		return "loads must be an Array of at most %d" % CARTS.size()  # l10n: ok (a save's fault, for the log)
 	for v: Variant in d["loads"]:
 		if not (v is Dictionary):
-			return "a load must be a Dictionary"
+			return "a load must be a Dictionary"  # l10n: ok (a save's fault, for the log)
 		var l: Dictionary = v
 		if not (l.get("cart") in CARTS) or not (l.get("stage") in STAGES) or not (l.get("why") is String):
-			return "a load's cart, stage or why is not known"
+			return "a load's cart, stage or why is not known"  # l10n: ok (a save's fault, for the log)
 		for i: String in ["party", "to"]:
 			if not (l.get(i) is String) or not String(l[i]).is_valid_int():
-				return "%s must be an id" % i
+				return "%s must be an id" % i  # l10n: ok (a save's fault, for the log)
 		for k: String in INTS:
 			if not ValleyLandSave._whole(l.get(k)) or int(l[k]) < 0:
-				return "%s must be a whole number" % k
+				return "%s must be a whole number" % k  # l10n: ok (a save's fault, for the log)
 		for m: String in MAPS:
 			if not (l.get(m) is Dictionary):
-				return "%s must be a Dictionary" % m
+				return "%s must be a Dictionary" % m  # l10n: ok (a save's fault, for the log)
 			for g: Variant in l[m]:
 				if not ValleySurfaces.BASE_PRICES.has(StringName(String(g))) or not ValleyLandSave._whole(l[m][g]) or int(l[m][g]) < 0:
-					return "%s holds what is no market good, or no whole number" % m
+					return "%s holds what is no market good, or no whole number" % m  # l10n: ok (a save's fault, for the log)
 	if d.has("tell"):
 		var t: Variant = d["tell"]
 		if not (t is Dictionary) or not ((t as Dictionary).get("kind") is String) or not ((t as Dictionary).get("good") is String) \
 				or not ((t as Dictionary).get("to") is String) or not ValleyLandSave._whole((t as Dictionary).get("day")):
-			return "tell is not well formed"
+			return "tell is not well formed"  # l10n: ok (a save's fault, for the log)
 	return ""
 
 

@@ -160,6 +160,17 @@ var _fan_dir := Vector3.ZERO
 var _detour_t := 0.0
 var _past_side := 1.0
 var _passing := false
+## Straight on with nothing before her she looks ahead at every third tick. While she turns, at every one: only a turn brings a wall
+## before her that was not in her line already. And at every one once there is something.
+const LOOKS_EVERY := 3
+const LOOKED_COS := 0.9985
+const TURNS_COS := 0.9998            # a degree
+var spares_looks := true             # a test plant: false looks at every tick
+var _look_n := 0
+var _turns := false
+var _looked := Vector3.ZERO
+var _looked_on := Vector3.ZERO
+var _clear := INF
 var along_ground := true            # test_horse_ride plants false: she looks level
 var sees_walls := true              # test_horse_ride plants false: she looks no farther than her chest
 var _detour_clear := 0.0
@@ -400,7 +411,11 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				elif _detour_t > 0.0 or why_not == &"slope" or why_not == &"wall":
 					dir = _fan(dir, dt)
 			if ridden and comes == null:
-				dir = _past(pos, dir)
+				_look_n += 1
+				_turns = dir.dot(fwd) < TURNS_COS
+				if _passing or _turns or not spares_looks or _look_n % LOOKS_EVERY == 0 or dir.dot(_looked) < LOOKED_COS:
+					_looked = dir
+					dir = _past(pos, dir)
 			var err := wrapf(atan2(dir.x, dir.z) - heading, -PI, PI)
 			var g := &"trot"
 			if collect:
@@ -429,7 +444,10 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				want = folk_pace
 				bending = true
 			if ridden and comes == null and sees_walls and want > WALL_PACE and speed > WALL_PACE and absf(err) < BEND_FROM:
-				var clear := _clear_ahead(pos, fwd)
+				if not spares_looks or _turns or is_finite(_clear) or _look_n % LOOKS_EVERY == 1 or fwd.dot(_looked_on) < LOOKED_COS:
+					_looked_on = fwd
+					_clear = _clear_ahead(pos, fwd)
+				var clear := _clear
 				if clear < want:
 					want = clear
 					bending = true
@@ -723,7 +741,8 @@ func _past(p: Vector3, dir: Vector3) -> Vector3:
 ## The most she goes with a wall before her: she sees it and gathers herself, instead of stopping dead at it from the gallop.
 func _clear_ahead(p: Vector3, fwd: Vector3) -> float:
 	var stop := BODY_HALF + 0.6
-	var at := _wall_at(p, fwd, 0.0, stop + speed * speed / (2.0 * WALL_BRAKE))
+	var ahead := speed * float(LOOKS_EVERY - 1) / 60.0            # (as far as she comes before the next look)
+	var at := _wall_at(p, fwd, 0.0, stop + ahead + speed * speed / (2.0 * WALL_BRAKE))
 	return INF if not is_finite(at) else sqrt(WALL_PACE * WALL_PACE + 2.0 * WALL_BRAKE * maxf(0.0, at - stop))
 
 

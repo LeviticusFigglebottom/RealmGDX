@@ -497,6 +497,11 @@ func sell_price_at(player_slot: int, good: StringName, mult_bp: int) -> int:
 	return _bid(player_slot, good, mult_bp, mult_bp, 0)
 
 
+## What a stall whose board stands at `mult_bp` for `good` would ask of `player_slot` for the first (sell_price_at's other side).
+func buy_price_at(player_slot: int, good: StringName, mult_bp: int) -> int:
+	return _ask(player_slot, good, mult_bp, mult_bp, 0)
+
+
 ## cloud F: the market a trade goes to: Belorgard's own (`market`) for "", else an opened settlement market ({} if none).
 func market_of(market_id: StringName = &"") -> Dictionary:
 	if market_id == &"":
@@ -561,6 +566,8 @@ func load_places(d: Dictionary) -> void:
 			var m := open_market(StringName(str(mk)), String(md.get("name", "")), md.get("price_mult_bp", {}), md.get("stock", {}), int(md.get("merchant_coin", 0)))
 			if md.has("day"):
 				m["day"] = int(md["day"])
+			if String(md.get("settlement", "")).is_valid_int():
+				m["settlement"] = int(String(md["settlement"]))
 	if d.get("inns") is Dictionary:
 		for ik: Variant in d["inns"]:
 			if d["inns"][ik] is Dictionary:
@@ -1315,6 +1322,8 @@ func to_dict() -> Dictionary:
 			mk_out[String(mid)] = {"name": String(m.name), "merchant_coin": int(m.merchant_coin), "stock": st_o, "price_mult_bp": mu_o}
 			if m.has("day"):
 				(mk_out[String(mid)] as Dictionary)["day"] = int(m["day"])
+			if int(m.get("settlement", 0)) != 0:      # whose stock and whose glut: as words, for an id is longer than JSON's numbers
+				(mk_out[String(mid)] as Dictionary)["settlement"] = str(int(m["settlement"]))
 		out["markets"] = mk_out
 	if not inns.is_empty():
 		var inn_out := {}

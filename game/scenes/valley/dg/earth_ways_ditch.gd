@@ -289,7 +289,7 @@ func _start_mesh() -> void:
 	for c: Vector2i in wet:
 		cols.append(Vector3(c.x, wet[c], c.y))
 	_mesh_out = [null]
-	_mesh_task = WorkerThreadPool.add_task(EarthWaysDitch._mesh_job.bind(cols, _mesh_out), false, "ditch water")
+	_mesh_task = WorkerThreadPool.add_task(EarthWaysDitch._mesh_job.bind(cols, _mesh_out), false, "ditch water")  # l10n: ok (a worker's task by name)
 
 
 ## Worker: one quad a column, at the water's level.

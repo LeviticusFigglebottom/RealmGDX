@@ -595,7 +595,7 @@ func _keeper_for(lv: Node, thief: int, night: int) -> int:
 	var best := 0
 	var bs := -1.0
 	for id: int in s.persons:
-		if id == thief or not String((s.extra.get(id, {}) as Dictionary).get("job", "")) in ["merchant", "weaver", "broker", "caravaner"] or (int(s.persons[id].flags) & E.P_ALIVE) == 0 \
+		if id == thief or s.is_visitor(id) or not String((s.extra.get(id, {}) as Dictionary).get("job", "")) in ["merchant", "weaver", "broker", "caravaner"] or (int(s.persons[id].flags) & E.P_ALIVE) == 0 \
 				or int(s.persons[id].wealth) / E.FX_ONE < 12:
 			continue
 		var r := ValleyNight.throw(_session(lv), night, id, 0, "victim")

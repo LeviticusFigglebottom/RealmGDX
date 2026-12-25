@@ -255,11 +255,13 @@ func _open(player_id: int, npc: int) -> Dictionary:
 		world_first = false
 		_tell_fate(player_id, npc, c, fate, lines, "town")
 	if world_first:
-		_line(lines, npc, _say(c, "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false}), "town")
+		_line(lines, npc, _world_word(c, npc, player_id, home != ""), "town")
+		if String((lines.back() as Dictionary).get("kind", "") if not lines.is_empty() else "") == "town":
+			(lines[-1] as Dictionary)["to_known"] = _world_word(c, npc, player_id, true)
 	elif _town_troubled():
 		var tl: Dictionary = Town.line(store, grammar, npc, player_id, "greet", _seed(npc, "town_greet", player_id), mem, overrides_for(player_id))
 		if first_meeting and not hostile and String(tl.get("reason", "")) in ["plenty", "want"] and not (c.get("world", {}) as Dictionary).is_empty():
-			tl = {"text": _say(c, "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false}), "deed": "", "reason": ""}   # a good season is not the news beside a war
+			tl = {"text": _world_word(c, npc, player_id, home != ""), "deed": "", "reason": ""}   # a good season is not the news beside a war
 		if not tl.is_empty() and (not hostile or String(tl.deed) in ["set_fire", "stole_in_need", "left"]):
 			_line(lines, npc, String(tl.text), "town")
 			if String(tl.deed) != "":
@@ -291,6 +293,12 @@ func _open(player_id: int, npc: int) -> Dictionary:
 	_converse(player_id, npc, 12 if first_meeting else 6, 0)
 	mem.mark_talk(npc, store.day_of(store.tick))
 	return _resp(player_id, npc, lines, _menu(player_id, npc, c, sess))
+
+
+## What marks this world, told at a first talk: to a stranger ("You'll be new."), or to one the speaker has known for years.
+## A line to a stranger carries the other as `to_known`, for whoever puts an old tie before it (OpeningDirector).
+func _world_word(c: Dictionary, npc: int, player_id: int, known: bool) -> String:
+	return _say(c, "world.rule_any" if known else "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false})
 
 
 ## The deed hook: the best Info row about this player the speaker has not told them yet, gated by salience,
@@ -706,7 +714,7 @@ func _people_known(npc: int, _c: Dictionary) -> Array:
 	var town: Array = []
 	for id: int in store.persons.keys():
 		var p: Dictionary = store.persons[id]
-		if id == npc or out.has(id) or store.is_player(id) or (int(p.flags) & E.P_ALIVE) == 0:
+		if id == npc or out.has(id) or store.is_player(id) or store.is_visitor(id) or (int(p.flags) & E.P_ALIVE) == 0:
 			continue
 		var best := 0
 		for tv in (p.get("traits", []) as Array):
