@@ -1,6 +1,6 @@
-# Result 1225_004500_switch-go_gt9 (part, 3 to come, by GT9)
+# Result 1225_004500_switch-go_gt9 (part, 2 to come, by GT9)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **11 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 11
+- **11 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 11
 
 **Taken by GT9, 00:49 UTC, from section 2: test_w_place_trade_live, test_w_place_trade, test_w_trade_felt, test_w_grain_run_live, test_w_want_behind, test_w_haggle_live.** The war list goes on beside it (RES_1224_233500_switch-war_gt9.md: test_enlist_walk, test_war_is_named and the other enlist suites).
 
@@ -29,6 +29,7 @@ Runs begun after 01:28 UTC on 4d04747b use T's mended qa_play_lib.gd of claude/c
 | test_q6_lent_arms | 4d04747b | pass | 112 | 4.0 | 0 |
 | test_z_one_on_the_way | 4d04747b | pass | 130 | 4.1 | 0 |
 | test_rumours_journey | 4d04747b | pass | 193 | 4.2 | 0 |
+| test_wayside_journey | 4d04747b | **CUT at 3001 s** | 3001 | 4.7 | 0 |
 
 **test_w_grain_run_live** @ 4d04747b (rc=1, 289 s)
 ```
@@ -38,4 +39,21 @@ Runs begun after 01:28 UTC on 4d04747b use T's mended qa_play_lib.gd of claude/c
 **test_w_grain_run_live (REALM_REGION=0)** @ 4d04747b (rc=1, 291 s)
 ```
   [FAIL] [GR4] burning the granary is no trade: less than an honest day  -- bought 30 for 128; sold 30, the purse +824 since the fire, 300 owed yet: +396. not jailed
+```
+
+**test_wayside_journey** @ 4d04747b (rc=-9, 3001 s)
+```
+... last lines:
+ValleyWorld arrival: Actor1001 held at (800.00, 49.60, -131.93) until the ground there is live
+ValleyWorld arrival: Actor1001 held at (800.00, 49.60, -131.87) until the ground there is live
+ValleyWorld arrival: Actor1001 held at (800.00, 49.60, -131.80) until the ground there is live
+ValleyWorld arrival: Actor1001 held at (800.00, 49.60, -131.73) until the ground there is live
+ValleyWorld arrival: Actor1001 held at (800.00, 49.60, -131.67) until the ground there is live
+ValleyWorld arrival: Actor1001 held at (800.00, 49.60, -131.60) until the ground there is live
+ValleyWorld arrival: Actor1001 held at (800.00, 49.60, -131.53) until the ground there is live
+ValleyWorld arrival: Actor1001 held at (800.00, 49.35, -128.00) until the ground there is live
+ValleyWorld arrival: Actor1001 held at (420.00, 18.85, -80.00) until the ground there is live
+ValleyWorld arrival: Actor1001 held at (419.95, 18.85, -79.96) until the ground there is live
+ValleyWorld arrival: Actor1001 held at (419.90, 18.85, -79.92) until the ground there is live
+ValleyWorld arrival: Actor1001 held at (419.85, 18.85, -79.88) until the ground there is live
 ```
