@@ -83,6 +83,8 @@ const _NEUTRAL_WORDS := {
 	"trade_title": "Trade", "bought": "You buy %s for %d.", "sold": "You sell %s for %d.", "no_trade_why": "No trade: %s.",
 	"no_trade": "No trade.", "rested": "Slept the night at %s for %d.", "rest_save": "%s — Rest",
 	"no_bed": "%s has no bed for you tonight (%d a night).",
+	"stall_nobody": "A cloth lies over the board. Nobody keeps this stall.", "stall_not_today": "A cloth lies over the board. %s is not at the stall today.",
+	"stall_shut": "Nobody is behind the stall now. %s keeps it from %d to %d.",
 }
 
 
@@ -133,7 +135,36 @@ func point_near(pos: Vector3) -> Dictionary:
 		_points = points_of(d, kit_of(host))
 		_points_design = d
 		_points_ms = Time.get_ticks_msec()
-	return nearest(_points, pos, float(cfg().get("reach_m", 3.0)))
+	return _as_lived(nearest(_points, pos, float(cfg().get("reach_m", 3.0))))
+
+
+## Lane N: the point with the name of whoever truly keeps it. The points are planned without the Chronicle's people, and with them the
+## place has other keepers: the prompt named one and another stood behind the counter.
+func _as_lived(pt: Dictionary) -> Dictionary:
+	var crowd := SettlementTalk.crowd_of(host)
+	if pt.is_empty() or crowd == null:
+		return pt
+	var nm := crowd.keeper_name(String(pt["settlement"]), String(pt["id"]), String(pt["kind"]) == "bed")
+	if nm == "" or nm == String(pt["seller"]):
+		return pt
+	var out := pt.duplicate()
+	out["seller"] = nm
+	return out
+
+
+## Lane N: what is said at a stall of the square that nobody stands behind now ("" where it is kept, for a shop's door, and where
+## the place is not alive: the tools and the tests of the pure parts).
+func shut_line(pt: Dictionary) -> String:
+	var st: Dictionary = pt.get("stall", {})
+	var crowd := SettlementTalk.crowd_of(host)
+	if not st.has("piece_index") or crowd == null:
+		return ""
+	var now := crowd.stall_now(String(pt["settlement"]), int(st["piece_index"]))
+	if not bool(now["known"]) or bool(now["kept"]):
+		return ""
+	if String(now["name"]) == "":
+		return word("stall_nobody")
+	return word("stall_not_today") % String(now["name"]) if int(now["from"]) < 0 else word("stall_shut") % [String(now["name"]), int(now["from"]), int(now["until"])]
 
 
 ## Opens the card of a point from point_near. False for {}.
@@ -142,6 +173,8 @@ func use_point(pt: Dictionary) -> bool:
 		return false
 	if String(pt["kind"]) == "bed":
 		open_inn_card(pt)
+	elif shut_line(pt) != "":
+		_toast(shut_line(pt))
 	else:
 		open_stall_card(pt)
 	return true

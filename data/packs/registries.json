@@ -5021,6 +5021,11 @@
    "collections": []
   },
   {
+   "id": "world.village_day",
+   "match": "world/village_day.json",
+   "collections": []
+  },
+  {
    "id": "world.sickness",
    "match": "world/sickness.json",
    "collections": []

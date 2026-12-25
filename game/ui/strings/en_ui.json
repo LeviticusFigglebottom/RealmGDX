@@ -2118,6 +2118,7 @@
     "hub.codex_button_hint": "Open the World Codex",
     "hud.aware_seen": "◉ Seen",
     "hud.aware_suspicious": "Suspicious",
+    "hud.goal.asleep": "{who} is asleep. Up by {until} o'clock.",
     "hud.goal.free": "Find work in town: the notice board by the market cross, or ask at the Flagon.",
     "hud.health": "HEALTH",
     "hud.help_heading": "Controls",

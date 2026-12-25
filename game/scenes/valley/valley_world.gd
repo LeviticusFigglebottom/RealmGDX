@@ -1674,6 +1674,11 @@ func start_place() -> Vector3:
 func place_of(settlement_id: int, person_id := 0, hour := -1.0) -> Vector3:
 	if region == null or region.design == null:
 		return Vector3.INF
+	# Lane N: whoever walks there keeps the hours of his house and of the town's day; the plain plan is for a world without its people.
+	var people := SettlementCrowd.of_world(self) if person_id != 0 else null
+	var there := people.whereabouts(settlement_id, person_id, hour) if people != null else {}
+	if not there.is_empty():
+		return Vector3((there["pos"] as Vector2).x, float(there["y"]), (there["pos"] as Vector2).y)
 	var notables: Array = []
 	if session != null and session.get("chronicle") is Object and (session.get("chronicle") as Object).has_method(&"get_notables"):
 		notables = (session.get("chronicle") as Object).call(&"get_notables", 0)
