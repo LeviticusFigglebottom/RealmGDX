@@ -142,6 +142,20 @@ static func _road_name(id: String) -> String:
 	return String(rn.get(id, rn.get("", ""))) if id != "" else OnwardThreads.word("road")
 
 
+var _facts: Dictionary = {}
+var _facts_key := ""
+
+
+## What kind of world it is today (WildWorldRead's own facts, read once a day): which threads are told here, and which first.
+func world_facts(lv: Node) -> Dictionary:
+	var w := _wild(lv)
+	var key := "%d:%d:%d" % [_session(lv).get_instance_id(), _slot(lv), ValleyPlaces.today(lv)]
+	if w != null and key != _facts_key:
+		_facts_key = key
+		_facts = w.read_world(lv, {})["facts"]
+	return _facts
+
+
 ## What points on from here: the thread that waits, or the one that would come next.
 func tease(lv: Node) -> String:
 	var st := state(lv)
@@ -149,7 +163,7 @@ func tease(lv: Node) -> String:
 	if id != "" and String((st["runs"][id] as Dictionary)["state"]) != "offer":
 		return ""
 	if id == "":
-		id = OnwardThreads.next_id(st["runs"], _seed(lv))
+		id = OnwardThreads.next_id(st["runs"], _seed(lv), world_facts(lv))
 	if id == "":
 		return ""
 	return WildPlaces.fill(String(OnwardThreads.thread(id).get("tease", "")), vars_of(lv, id, st["runs"].get(id, {})))
@@ -169,7 +183,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if at_home(lv, st):
 		_lapse(lv, st)
 		_tellers(lv, st)
-		if OnwardThreads.may_begin(st, ValleyPlaces.today(lv), _seed(lv)) and _quiet_now(lv):
+		if OnwardThreads.may_begin(st, ValleyPlaces.today(lv), _seed(lv), world_facts(lv)) and _quiet_now(lv):
 			_begin(lv, st)
 		_watch(lv, st)
 	_sync_bodies(lv, st)
@@ -192,7 +206,7 @@ func _quiet_now(lv: Node) -> bool:
 
 
 func _begin(lv: Node, st: Dictionary) -> void:
-	var id := OnwardThreads.next_id(st["runs"], _seed(lv))
+	var id := OnwardThreads.next_id(st["runs"], _seed(lv), world_facts(lv))
 	var run := {"state": "offer", "day": ValleyPlaces.today(lv), "vars": {}, "seen": 0, "arrived": 0, "end": "", "end_day": -1}
 	if not _set_down(lv, id, run):
 		return
