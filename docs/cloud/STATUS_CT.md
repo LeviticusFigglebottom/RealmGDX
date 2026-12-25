@@ -7,7 +7,15 @@
 
 **17:45 UTC:** the owner's order of today (16 bodies for places) is read and taken: `claude/cloud-ct-bodies`, on Y's contract as soon as it is pushed; until then CT draws up its kinds. Civic's list runs beside it. `cloud-ct-civic` is `98760ac96` now: one line of words more (next6's own red in `test_panel_models`: a pact refused by a cold ruler had none). `cloud-ct-penance` loads every script with X's join4 in it.
 
-## 24 December, 21:48 UTC (newest)
+## 25 December, 00:55 UTC (newest)
+**READY for Z: `claude/cloud-ct-cards2` `9314aa436`** on batch 2 b9bcc4de7. A choice that would be refused is a shut button with its reason (road's card, exchequer, realm's hall, house, places in the wild); a barred shop's shutter is a night's work of its own. No `chronicle/`, no cache.
+- **Green on batch 2:** every script loads, town model, stations' purse, inheritance, `data_tools_ci` **109 of 109**, `test_lit_choices_hold` second half 5/5 (112 lit choices pressed, none refuses). **On the country's tree da4f449c8, same game files of CT's:** wild places journey, work time, P5 rank manor scene, life factions, and that suite's first half (210 pressed; what it called refusals were the drill-master's, which are meant, and one sentence it misread: the test is mended, that half not run again).
+- 6840d019a after it is one test file (every_house), in test.
+**Easier for Z: `claude/cloud-ct-join5` `4dbfcb522`** = batch 5 39db27bdb + cards2 + the temple's penance (A48, on X's atone), two files settled (`valley_places`: a button is shut by the weather or by what would be refused, and says which; SAVES). It loads its libraries now, NOT proved yet; penance's own test runs on join6 (4/7: the smith it meant to rob had marched with the levy; the test robs somebody who is there now).
+**Civic's six long suites:** GT4's box ended them (exit -15), so they run here on batch 2. City walk whole (31 min). Every house: 1 red, the test's (the bank keeps 09 to 16 and came too late in the round), mended, runs again. joins a and b, towns journey, three days follow.
+**The sixteen bodies** are in batch 4 with Y's 41141e880; eleven kinds walked by keys in the open country on their own ground or a borrowed one, green but for the horse's rows on a steep slope (the test's staging). Pictures are llvmpipe, NOT GPU-verified.
+
+## 24 December, 21:48 UTC
 **23:58 UTC.** The sixteen bodies are in Y's READY sha 41141e880 (the same files). On seed 5 gallows hill, shepherd's hut, tents and hermit are walked by keys with F5 and F9: all green, exit 0 (on ea239dd3d, with Y's two cures). Cards2 on batch 2 (d990621e6): every script loads; life_factions green on the country's tree. `test_lit_choices_hold`: 210 lit choices pressed in the first pass, none refused but the drill-master's lessons, which are meant; its three reds were the test's own (a row that could not match, "the game will not smell you" read as a no, the clock), mended, the second half runs. Civic at GT4: towns journey and city walk were ended from outside there (exit -15), no failing row, no verdict; four to come.
 **23:20 UTC.** On batch 2 (`cloud-z-next6` b9bcc4de7) now, all without `chronicle/`:
 - **`cloud-ct-cards2` 35d3df203**, one conflict (a test's words). Green since 22:40 UTC on the country's tree: wild places journey, work time, P5 rank manor scene; the rest runs, then READY.
