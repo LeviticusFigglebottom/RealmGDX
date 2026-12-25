@@ -9,7 +9,9 @@ extends RefCounted
 ##   crime    "" | "unlicensed" (a harmful spell where a licence is asked and none is held) | "forbidden" (anything under
 ##            a ban; a harmful one where magic is feared; a profane one anywhere but where magic is free);
 ##   counts   inside the town only, and only when somebody sees it (CrimeWitness, no farther than the spell's own witness
-##            radius, so a quiet spell is quiet). The training yard excuses the want of a licence, not a forbidden spell.
+##            radius, so a quiet spell is quiet). The training yard excuses the want of a licence, not a forbidden spell:
+##            that is warned of there once, and the yard's own teacher never hands his pupil over. The yard reaches to
+##            where its straw men are shot at from;
 ##            A foe on the caster makes any spell a defence;
 ##   answer   the first unlicensed one seen is warned (words, once; a licence bought wipes it); the next, and a forbidden
 ##            one at once, is an IllegalCasting deed through ValleyDeeds.record: the witnesses, their gossip, the one wanted
@@ -24,6 +26,7 @@ const SUB_FORBIDDEN := "casting.forbidden"
 const KNOB := "magic.legality"
 const _Knobs := preload("res://core/journey_knobs.gd")
 
+static var planted_eyes: Array = []           # tests: who is about, in place of the town's own people
 static var _culture_law: Dictionary = {}      # culture id -> its magic_law block
 
 
@@ -74,6 +77,11 @@ static func verdict(reg: String, recipe: Dictionary, has_licence: bool) -> Strin
 
 # ------------------------------------------------------------------ the walked valley
 
+## Would `recipe` be a crime here that no licence and no yard excuses? (OrientationLine: what a teacher here does not teach.)
+static func forbids(session: Object, recipe: Dictionary) -> bool:
+	return verdict(regime_in(session, String(recipe.get("substance", ""))), recipe, false) == "forbidden"
+
+
 static func regime(lv: Node, school: String) -> String:
 	return regime_in(lv.get(&"session") as Object, school) if lv != null else "free"
 
@@ -93,6 +101,11 @@ static func judge(c: SpellCraft, slot: int, recipe: Dictionary) -> Dictionary:
 
 static func in_town(lv: Node, pos: Vector3) -> bool:
 	return not bool(lv.get(&"_in_dungeon")) and Vector2(pos.x, pos.z).length() <= float(rules().get("town_radius_m", 62.0))
+
+
+## Practice: from within the yard, or from the line before it at what stands in it.
+static func practising(lv: Node, from: Vector3, to: Vector3) -> bool:
+	return in_yard(lv, from) or (to.is_finite() and in_yard(lv, to) and from.distance_to(to) <= float(rules().get("yard_line_m", 16.0)))
 
 
 static func in_yard(lv: Node, pos: Vector3) -> bool:
@@ -155,10 +168,10 @@ static func eyes(rows: Array, pos: Vector3, radius: float) -> Array:
 		return far)
 
 
-## Called once for every spell that leaves a player's hand (ValleyMagicLife.left_hand). `pos`: where it left it.
+## Called once for every spell that leaves a player's hand (ValleyMagicLife.left_hand). `pos`: where it left it; `to`: its mark.
 ## Returns {what, form, crime, regime, witnesses, rec}; what: "lawful" | "outside" | "practice" | "defence" | "unseen" |
 ## "warned" | "charged" | "on_site" (the bridge already made it a deed).
-static func on_cast(lv: Node, slot: int, recipe: Dictionary, pos: Vector3, res: Dictionary) -> Dictionary:
+static func on_cast(lv: Node, slot: int, recipe: Dictionary, pos: Vector3, res: Dictionary, to := Vector3.INF) -> Dictionary:
 	var out := {"what": "lawful", "form": String(recipe.get("form", "")), "crime": "", "regime": "free", "witnesses": [], "rec": {}}
 	var c := ValleyMagicLife.craft(lv)
 	if c == null:
@@ -172,16 +185,16 @@ static func on_cast(lv: Node, slot: int, recipe: Dictionary, pos: Vector3, res: 
 		out["what"] = "on_site"
 	elif not in_town(lv, pos):
 		out["what"] = "outside"
-	elif crime == "unlicensed" and in_yard(lv, pos):
+	elif crime == "unlicensed" and practising(lv, pos, to):
 		out["what"] = "practice"
 	elif defending(lv, slot, pos):
 		out["what"] = "defence"
 	else:
-		_seen(lv, c, slot, recipe, pos, out)
+		_seen(lv, c, slot, recipe, pos, out, practising(lv, pos, to))
 	return out
 
 
-static func _seen(lv: Node, c: SpellCraft, slot: int, recipe: Dictionary, pos: Vector3, out: Dictionary) -> void:
+static func _seen(lv: Node, c: SpellCraft, slot: int, recipe: Dictionary, pos: Vector3, out: Dictionary, practice := false) -> void:
 	out["what"] = "unseen"
 	var dl: ValleyDeeds = (c.session as Object).get(&"deeds") as ValleyDeeds
 	var pr: ValleyDeedsPresenter = lv.call(&"_deeds_presenter") as ValleyDeedsPresenter if lv.has_method(&"_deeds_presenter") else null
@@ -190,7 +203,7 @@ static func _seen(lv: Node, c: SpellCraft, slot: int, recipe: Dictionary, pos: V
 	dl.ensure()
 	dl.sync()                                    # the same minute `record` will ask its own witnesses at
 	var crime := String(out["crime"])
-	var obs := eyes(pr.observers(), pos, witness_radius(c, recipe))
+	var obs := eyes(pr.observers() if planted_eyes.is_empty() else planted_eyes, pos, witness_radius(c, recipe))
 	var los := Callable(pr, &"_los")
 	var wit := CrimeWitness.witnesses(dl.store, dl.join_slot(slot), 0, pos, obs, los)
 	if wit.is_empty():
@@ -198,6 +211,22 @@ static func _seen(lv: Node, c: SpellCraft, slot: int, recipe: Dictionary, pos: V
 	out["witnesses"] = wit
 	var near := _nearest(obs, wit, pos)
 	var who := String(dl.store.call(&"first_name", int(near[0]["id"])))
+	var teacher := _teacher(obs)
+	if practice and not c.yard_warned(slot):
+		c.warn_yard(slot)
+		out["what"] = "warned"
+		_say(lv, _word(c, "warned_yard", {"name": String(dl.store.call(&"first_name", teacher))}) if wit.has(teacher) else _word(c, "warned_yard_other", {"name": who}))
+		return
+	if practice:                                 # his own teacher hands nobody over; anybody else who saw it may
+		wit = wit.filter(func(id: Variant) -> bool: return int(id) != teacher)
+		if wit.is_empty():
+			out["what"] = "warned"
+			_say(lv, _word(c, "warned_yard_again", {"name": String(dl.store.call(&"first_name", teacher))}))
+			return
+		obs = obs.map(func(o: Dictionary) -> Dictionary:
+			return o if int(o["id"]) != teacher else o.merged({"awake": false}, true))
+		near = _nearest(obs, wit, pos)
+		who = String(dl.store.call(&"first_name", int(near[0]["id"])))
 	if crime == "unlicensed" and not c.warned(slot):
 		c.warn(slot)
 		out["what"] = "warned"
@@ -222,6 +251,14 @@ static func _seen(lv: Node, c: SpellCraft, slot: int, recipe: Dictionary, pos: V
 	_say(lv, _word(c, "cried", {"name": who, "cry": String(cries[k % cries.size()]).format(nm)}))
 	if near.size() > 1:
 		_bark(lv, near[1], String(cries[(k + 1) % cries.size()]).format(nm))
+
+
+## The yard's teacher among those near (rules "yard_teacher", a resident's key): his person's id, 0 when he is not there.
+static func _teacher(obs: Array) -> int:
+	for o: Dictionary in obs:
+		if String(o.get("key", "")) == String(rules().get("yard_teacher", "")):
+			return int(o["id"])
+	return 0
 
 
 ## The witnesses' observer rows, the nearest first.

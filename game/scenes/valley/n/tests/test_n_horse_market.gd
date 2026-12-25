@@ -82,6 +82,12 @@ func _run() -> void:
 			var row := TownHorses.rail_of(rec, 3)
 			if row.size() != 3:
 				none.append("seed %d %s" % [sv, rec["name"]])
+				continue
+			# a road post just where the first row would be: the row goes elsewhere, and so does the place she is led to
+			var post: Vector2 = (row[1]["pos"] as Vector2) + (row[1]["road"] as Vector2) * TownHorses.LED_M
+			var other := TownHorses.rail_of(rec, 3, [post])
+			if other.size() != 3 or other.any(func(r4: Dictionary) -> bool: return (r4["pos"] as Vector2).distance_to(post) < 5.0 or ((r4["pos"] as Vector2) + (r4["road"] as Vector2) * TownHorses.LED_M).distance_to(post) < 5.0):
+				none.append("seed %d %s beside a road post" % [sv, rec["name"]])
 			for r3: Dictionary in row:
 				far = maxf(far, (r3["pos"] as Vector2).distance_to(rec["arrival"]))
 	_ok(none.is_empty() and places >= 4 and far < 45.0, "HM5 %d places have room for them beside the road" % places, "%s; farthest from the way in %.0f m" % [", ".join(none), far])
