@@ -1,6 +1,6 @@
-# Result 1225_171459_worldgen_gt9 (part, 4 to come, by GT9)
+# Result 1225_171459_worldgen_gt9 (part, 3 to come, by GT9)
 - branch: claude/prod-worldgen-shapes-ten @ 455075e3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 3 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **3 pass, 4 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT9, 17:17 UTC: test_every_script_loads, test_quarters, test_settlement_doors, test_quarter_edge, test_post_rail, test_settlement_planner, test_region_plan, test_hamlets_whole.** What is not named here is free.
 
@@ -13,6 +13,7 @@
 |---|---|---|---|---|---|
 | test_every_script_loads | 455075e3 | pass | 118 | 3.2 | 0 |
 | test_quarters -- seeds=1,2,3,4,5,6,8 | 455075e3 | pass | 277 | 3.3 | 0 |
+| test_quarters -- seeds=9,10,11,12,13,14 | 455075e3 | **FAIL** rc=1 | 213 | 3.3 | 0 |
 | test_post_rail | 455075e3 | pass | 94 | 4.1 | 0 |
 | test_settlement_planner | 455075e3 | **FAIL** rc=1 | 321 | 3.2 | 0 |
 | test_region_plan | 455075e3 | **FAIL** rc=1 | 68 | 3.2 | 0 |
@@ -21,6 +22,21 @@
 test_quarters -- seeds=1,2,3,4,5,6,8 @ 455075e3, lines asked for:
 ```
 ok   seed 8 hamlet_2 is one quarter: ["landing, bank"]
+```
+
+**test_quarters -- seeds=9,10,11,12,13,14** @ 455075e3 (rc=1, 213 s)
+```
+FAIL seed 9 hamlet_1: no fault ["hamlet_1 square: log_pile at (455.25, -533.75) stands alone, 3.8 m from any way"]
+FAIL seed 12 hamlet_1: no fault ["hamlet_1 square: log_pile at (-479.75, 196.375) stands alone, 3.8 m from any way"]
+FAIL seed 13 hamlet_1: no fault ["hamlet_1 quarter: a farm without a field"]
+FAIL seed 14 hamlet_1: no fault ["hamlet_1 square: log_pile at (-181.875, -577.0) stands alone, 4.1 m from any way"]
+FAIL seed 14 hamlet_3: no fault ["hamlet_3 quarter q0 posting_yard: its middle is a notice_board, not its hitching_rail"]
+QUARTERS: 5 FAILED
+```
+
+test_quarters -- seeds=9,10,11,12,13,14 @ 455075e3, lines asked for:
+```
+ok   seed 14 hamlet_2 is one quarter: ["landing, bank"]
 ```
 
 **test_settlement_planner** @ 455075e3 (rc=1, 321 s)
