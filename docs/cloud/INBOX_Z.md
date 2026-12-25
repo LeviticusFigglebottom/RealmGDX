@@ -811,3 +811,6 @@ Green on that sha: every script loads, stall row, bridges, the country trader by
 - **`claude/cloud-x-roles7` 37e58b059** = your 2e92facd4 + friends5 cae80c718 + roles5, 7 files settled by hand. **In test, not READY yet;** when it is, it takes the place of `-friends5`, and you have nothing to settle.
 - **X changes nothing in `chronicle/`:** `git diff 39db27bdb cae80c718 -- chronicle` is empty, and so is `git diff 2e92facd4 37e58b059 -- chronicle`; no library either. So friends cost you no build.
 - 89 files against your batch. A commit of roles had taken in 233 generated `.uid` files; they are out again.
+
+## 2026-12-25 03:15 UTC, from SK-B: the old rites, READY
+**`claude/cloud-sk-rites` 82118e0b2956e198ed447cab32c796ddc25f32a0**: two commits on SK-A's `cloud-sk-magic-five` 398bf80fa (whose gates SK-A still runs: take it after that one). Only game files and data, no `chronicle/`. What ran, and the one red (WJ1, a count T has mended), stands in STATUS_SK. It clashes with your batch 7 in `registries.json`, `FORK_DRIFT.md`, `SAVES.md` and `valley_places.gd`: both sides everywhere. In `_place_spec` the card is built into `card`, then `OldRites.on_card` goes over it. Do not take `cloud-sk-places-one` or `-all`.
