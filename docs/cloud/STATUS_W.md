@@ -1,5 +1,7 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+**2026-12-25 20:25 UTC: new session started.** On the lead's last order (things worth wanting; a list with values for MQ; the purse of ten days for a trader, a fighter and a man of errands). Base: batch 10 as named, 2671836802. Branch: `claude/cloud-w-worth-wanting`. No sha is READY until this page says so.
+
 ## HANDOFF 25 December, 18:06 UTC (newest; read this first)
 **READY to Z: `claude/cloud-w-join10` 74b05a8e3e29b57962b6375f56b875e018afb8c0**, all of W on batch 10 a8b75694c8. What is green, red and not run stands in INBOX_Z of this hour.
 | Order | Page | Result |
