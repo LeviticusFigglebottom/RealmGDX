@@ -8,6 +8,8 @@
 
 test_flora_solids: no suite of this name in the tree of daf9a499 (searched the whole of game/); not run.
 
+**Both reds are one fault: game/world/nature/rock_body.gd:203 names a function `free` with a signature of its own, which Godot's Object already has ("free() -> void"), so the file and all that build on it do not compile.** Another name cures it. Replaced by 1225_200411_weapons-slopesK2 (GT4), which has its verdicts.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | daf9a499 | **FAIL** rc=1 | 131 | 3.0 | 72 |
