@@ -1,11 +1,15 @@
-# Result 1225_164015_worldgen_gt3 (part, 2 to come, 17:20 UTC, by GT3)
+# Result 1225_164015_worldgen_gt3 (part, 2 to come, 17:21 UTC, by GT3)
 - branch: claude/prod-worldgen-horse @ bad9e4fc6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_dg_hold_e2e, test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**So far: home_land, kept_ground, kept_ground_newer, home_roads_ridden, every_script_loads GREEN. Red: horse_comes_back (2 rows), horse_ride (2 rows); valley_mounts only the tick cost.**
+**So far: home_land, kept_ground, kept_ground_newer, home_roads_ridden, horse_river, horse_river_country, every_script_loads GREEN. Red: horse_comes_back (2 rows), horse_ride (2 rows); we_water_unit (4 rows); valley_mounts only the tick cost.**
 
 **test_horse_ride: 101 of 103,** both red rows are the new ones about fences: `LEDGE :: a fence on the ledge stays shut -- below true, highest 0.02, at x 5.1` and `a fence at its foot stays shut -- below true, highest 0.02, at x 5.2`. She was below, and with the fence standing (x 3.6 on the ledge, x 4.5 at its foot) she still comes up to the height of the upper ground (0.02) and stands before the fence at x 5.1 and 5.2; the rule in horse_body.gd:635 ("where something built stands at the ledge's foot or on it, it stays shut") does not see it. The other LEDGE rows pass.
+
+**test_we_water_unit, 4 rows red,** the three P rows as at another runner on the slopes' branch too:
+- `P river at 0.0: 20808 half metres of water in both; only the rule 0, only the picture 0, at another level 7`, at 0.5: 21644 and 7, at 1.0: 22101 and 5, edges over lower ground 28.
+- `H (fault) with a cell before her that she never asked about she slipped through at 0`: the planted fault finds nothing any more.
 
 **test_valley_mounts: 111 of 112,** `PERF :: ... ridden 112.7 us, idle 3.9 us, live average 204.7 us` with two other games beside it: no judgement.
 
