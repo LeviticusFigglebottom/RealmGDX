@@ -3833,6 +3833,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.beast_places_life",
+   "match": "surfacing/beast_places_life.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.wild_nests",
    "match": "surfacing/wild_nests.json",
    "collections": []
