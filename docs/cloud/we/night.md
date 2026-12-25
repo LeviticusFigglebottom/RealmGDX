@@ -21,7 +21,7 @@ Every market has torches and a lantern now. The meeting is in the slot's record 
 the wolves. A world without any wild beasts has silent woods.
 
 ### Ten nights ridden by keys
-The Old Empire, seed 1, on horseback at a trot and a canter, 27 to 30 km in all, nine in the evening till about five (`we_ten_nights.gd`):
+The Old Empire, seed 1, on horseback with W and Shift held, 29 km in all, nine in the evening till about five (`we_ten_nights.gd`):
 
 | night | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
