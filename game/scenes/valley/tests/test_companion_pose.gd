@@ -54,11 +54,11 @@ func _run() -> void:
 	lv.add_child(b)
 	b.set_process(false)
 	b.set_physics_process(false)
-	b.global_position = Vector3(0, 0, -20)
+	b.global_position = Vector3(0, 0, -24)
 	await process_frame
 	var life := ValleyCompanionLife.new()
 	life._cand["her"] = b
-	var step := ValleyResidents.pose_step(20.0, false)
+	var step := ValleyResidents.pose_step(24.0, false)
 	b.posed = 0
 	b.time = 0.0
 	for i in 600:
@@ -90,7 +90,7 @@ func _run() -> void:
 			else:
 				late += int(b.posed == n)
 	_ok("CP3", late == 0, "he turns round: posed in that frame, forty times", "%d late" % late)
-	_ok("CP3p", late_deaf > 0 or step <= DT, "planted: the turning unseen, he stands in an old pose", "%d late" % late_deaf)
+	_ok("CP3p", late_deaf > 0, "planted: the turning unseen, he stands in an old pose", "%d late" % late_deaf)
 	lv.free()
 	print("RESULT companion_pose %s" % ("ALL_PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(int(_fails > 0))
