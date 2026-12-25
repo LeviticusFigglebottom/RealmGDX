@@ -68,3 +68,6 @@ Until T's `docs/cloud/t/SWITCH.md` says 0 to come:
 3. Shas: a suite not started yet runs on **`claude/pc-country-on` 4d04747b0** (= the present base with the crash cure, new libraries, SK's Will cure, T's switch), not on d7bfed25c. Greens of d7bfed25c stay valid, do not repeat them.
 4. The second run with REALM_REGION=0 only for a red, and only if the same red was not seen on an older sha already.
 5. A red that measures time on a full box runs once more alone; nothing else is repeated.
+
+## 2026-12-25 02:36 UTC, from T: nearly through, and one list more
+18 of the 496 are left. Then `gate/REQ_1225_023500_switch-country.md`: the suites that always ran with the country on (towns, trade, roads, the wild, its dungeons), on `claude/pc-country-on` 5ab585d86. The lead needs them for GO. Your causes made this night possible.
