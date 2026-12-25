@@ -1,4 +1,4 @@
-# Result 1225_170450_weapons-slopesG5f_gt8 (part, 4 to come, 18:18 UTC, by GT8)
+# Result 1225_170450_weapons-slopesG5f_gt8 (part, 3 to come, 18:21 UTC, by GT8)
 - branch: claude/prod-living-waters@2569310a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_post_feet | PASS | 0 | 142 | 0 | 0 |
 | test_region_callers | **FAIL** | 1 | 113 | 0 | 0 |
 | test_river_fall | PASS | 0 | 133 | 0 | 0 |
+| test_water_query_wired | PASS | 0 | 49 | 0 | 0 |
 | test_we_water_unit | PASS | 0 | 159 | 0 | 0 |
 
 **test_post_feet** (rc=0, 142 s)
@@ -30,6 +31,10 @@ ok   design and field agree on 'on the road' at all but 0 of 65 road points
 **test_river_fall** (rc=0, 133 s)
 ```
 SUMMARY test_river_fall: 16 checks, 0 failed
+```
+
+**test_water_query_wired** (rc=0, 49 s)
+```
 ```
 
 **test_we_water_unit** (rc=0, 159 s)
