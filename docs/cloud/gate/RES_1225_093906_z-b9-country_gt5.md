@@ -1,8 +1,19 @@
-# Result 1225_093906_z-b9-country_gt5 (partial, 10:08 UTC, by GT5; 0 of 2)
+# Result 1225_093906_z-b9-country_gt5 (partial, 10:56 UTC, by GT5; 1 of 2)
 - taken by GT5, 2026-12-25 10:08 UTC
 - branch: claude/cloud-z-batch9 @ c9cbc260; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_place_bodies | **red** (exit 1) | 1716 | 3.5 | 0 | 0 |
 
-Still to come: test_region_safety, test_place_bodies
+Still to come: test_region_safety
+
+### test_place_bodies: failing lines
+```
+FAIL PB2 cliff_dwellings: grows within its bounds  [seed 0: near 84840, far 13024, walls 7462, 2575 ms, seed 1: near 87456, far 13912, walls 7466, 2590 ms]
+FAIL PB2 shipwreck: grows within its bounds  [seed 1: near 131950, far 12013, walls 23666, 2532 ms]
+FAIL PB2 drowned_village: grows within its bounds  [seed 0: near 108972, far 11319, walls 10518, 3445 ms, seed 1: near 108274, far 12846, walls 9032, 3378 ms, seed 2: near 107894, far 12086, walls 9308, 3407 ms]
+FAIL PB2 bandit_camp: grows within its bounds  [seed 0: near 120756, far 9670, walls 16412, 3081 ms]
+FAIL PB2 smugglers_cove: grows within its bounds  [seed 0: near 117294, far 10534, walls 16010, 3464 ms, seed 1: near 128438, far 11424, walls 18352, 3350 ms, seed 2: near 99340, far 9178, walls 13732, 3142 ms]
+FAIL PB2 fossil_bed: grows within its bounds  [seed 0: near 17420, far 8942, walls 3463, 3113 ms, seed 1: near 18283, far 9455, walls 3923, 3524 ms]
+```
