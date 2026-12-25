@@ -162,3 +162,32 @@ Neither stops the playtest. In the saddle, at a walk and a gallop, nothing of hi
 **Shooting from the saddle.** With a riding saddle he may not, and is told so ("You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable"). With a war saddle the longbow is dead on the aim, standing and riding, level and up, and the sword is raised as it should be.
 
 **The crossbow points 55 degrees past the aim while a longbow hangs on his back,** on foot and mounted alike, its front hand in the air (`look8/crossbow_with_a_bow_on_his_back.jpg`: the longbow above, the crossbow below; NOT GPU-verified). The control: the longbow off the quick bar, 0 degrees, same man, same spot (`pt9/pv_crossbow.gd -- bow=1`). The cause, by the code: `VoxelRig._held_with()` takes the first bow in any socket, the one on his back too, and `_gear_ik` hands that one to `RigAim.turn`. By the same lines a throw and a cast should suffer it as well; not measured. The bolt still flies to the mark, for its way is solved from the lens; what is wrong is what one sees. AUDIT_8's sections 1 and 9 had him with one weapon only, so they could not see it. (weapons)
+
+## 11. The joined open country, `claude/pc-country-pt3` (f389ba79b by day and night, ec5216f17 by day and by picture)
+Tree `claude/cloud-qa-country4` (ec5216f17 + drivers). Seed 1, country on. The same tour as section 4: 4.4 km, home to three hamlets and back. 0 script errors in every run.
+
+| Row | This afternoon | Now | Why |
+| --- | --- | --- | --- |
+| 2, the open country | C | **B-** | It carries him through without a stop or a wall, and alone on the machine without waiting. Still 2 km wide with nowhere far to go |
+| 3, scenic places | words A, body D | **words A, body C** | The scenic ones have bodies now, and some are very good. The country's ordinary places have not |
+
+| The ride | section 4 | f389ba79b day / night (three games at once) | **ec5216f17, alone** |
+| --- | --- | --- | --- |
+| held for missing ground | never | 50 s / 47 s | **never** |
+| frames over 100 ms | 480 | 596 / 429 | **18, the worst 0.6 s at (-348, -351)** |
+| unseen walls on the road | some | none / none | none |
+| health at the lowest | 100 | 100 / 100 | 100 |
+| people met | 13 | 20 / 12 | not counted here |
+
+**Better.** The lady in lace, the stump with its white threads, the bells on their line, the chamois' cliff, the house that has moved: each is what its card says, seen from thirty steps. Belabrook's road is clear, by rays at four heights, day and night.
+
+**What is left, the worst first** (pictures `look8/country3_places_a.jpg`, `country3_places_b.jpg`; software renderer, NOT GPU-verified: the glaring grass is the renderer's; many are by night, and of those too dark to see I say nothing):
+1. **Y's bodies for the ordinary places are not in this tree.** The barrow, the body in the bog and the giant's grave are one and the same mossy boulder; the charcoal burners, the woodcutters, the hunting lodge and the oracle's "cave" are the same hut; the farmstead is still a path with nobody and nothing; at the altar and the tor nothing can be made out. `cloud-y-bodies-country` is what this row waits for. (Y, lead)
+2. **Who arrives where the ground is not ready is set down elsewhere after 60 s, up to 500 m away.** Twice of 35 jumps here: bound for (-257, -737), set down at (-252, -252). This machine draws by software and is far slower than any player's, so it may never happen to one; but a save opened out there on a slow disk goes the same way, and he would not know where he is. Please look at the time a load takes in the country on the PC, and say it on the screen when it happens. (perf)
+3. **The horse is still no faster than the man:** 5.3 m/s over the round, he runs 5.0. (motion)
+4. **"A missing person troubles Selomar"** is the news at all of the places that have news, eight of them; this afternoon it was Galormar's shortage. One line for the whole country at any hour. (Y, U)
+5. **"hunting and fighting beasts go better"** is what eleven differently named blessings do. (Y, SK)
+6. **"Only wind, and the creak of rope"** is now what the sacrificial altar says as well; there is no rope. (Y)
+7. **At night a family still travels** after nine, and nothing in the dark comes for him: two wolves stood within reach of the road and let him pass. (WE, U)
+
+**Not judged:** three scenic places gave no words when he stood 3 m before them (the bell field, the needle bridge, the basket shop); at the last two something lived there (a tyrant's guard, bats), which may be why. Stops of the horse beside the road just outside the stable: my rider's steering or hers, not known. The far city, the dungeons' mouths and the road posts were not ridden to on this tree.
