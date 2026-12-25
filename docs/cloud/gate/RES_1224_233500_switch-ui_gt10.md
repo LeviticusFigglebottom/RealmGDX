@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-ui_gt10 (part, 18 to come, by GT10)
+# Result 1224_233500_switch-ui_gt10 (part, 17 to come, by GT10)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **15 pass, 2 red, 18 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 11
+- **16 pass, 2 red, 17 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 12
 
 **Taken by GT10, 00:15 UTC, on claude/pc-country-on 4d04747b: test_first_rules, test_ui_skin, test_ui_safe_zone, test_panel_models, test_production_slice_models, test_extended_panel_models, test_full_production_slice_skeleton_e2e, test_all_31_models_multi_theme_and_l10n, test_realm_ledger, test_ledger_pursuits_and_mods, test_pad_reach_all_screens, test_accessibility_live_reach.** What is not named here is free. REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
@@ -25,6 +25,7 @@
 | test_pad_creator | 4d04747b | pass | 38 | 2.6 | 0 |
 | test_journey_clash | 4d04747b | pass | 147 | 4.3 | 0 |
 | test_m6_integrated | 4d04747b | pass | 42 | 2.6 | 0 |
+| test_every_card (only_fairy) | 4d04747b | pass | 100 | 4.0 | 0 |
 
 **test_world_key_receivers** @ 4d04747b (rc=3, 315 s)
 ```
