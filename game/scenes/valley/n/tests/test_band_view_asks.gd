@@ -5,8 +5,11 @@ extends SceneTree
 ##   AS3 STANDS  standing with a follower it asks, and the one met is the key's pick, as before
 ##   AS4 CARD    a card opened on the move: the one met is what the key just used; a target far behind him is not
 ##   AS5 CAPTAIN the sellswords' captain near a player moves each frame; far off in longer steps, and lives the same seconds
+##   AS6 CARTS   the nearest cart, and which cart carries which caravan, are those of listing every party at every look
+##   AS7 ROWS    a planned place is found by its name as by walking the list, also after the list has changed
 ## Planted: "always" (it asks at every look, as it was before): AS1 and AS2 red. "still" (the captain far off is left out): AS5 red.
-##   godot --headless --path game --script res://scenes/valley/n/tests/test_band_view_asks.gd [-- planted=always|still]
+## "bound" (a cart without a caravan is passed over like the others): AS6 red.
+##   godot --headless --path game --script res://scenes/valley/n/tests/test_band_view_asks.gd [-- planted=always|still|bound]
 
 var passed := 0
 var failed := 0
@@ -77,6 +80,21 @@ class Swords extends ValleySellswords:
 
 	func _sync_prompt() -> void:
 		pass
+
+
+class Carts extends ValleyCaravanParties:
+	var bound := false
+
+	func _chronicle_caravans() -> Array:
+		return [{"id": 41, "destination": 3, "origin": 1}, {"id": 57, "destination": 5, "origin": 1}, {"id": 63, "destination": 3, "origin": 2}]
+
+	func _nobody_near(roster: Array, on_road: Dictionary, pos: Vector3, radius_m: float) -> bool:
+		if bound:
+			for g: Dictionary in roster:
+				if (g["pos"] as Vector3).distance_to(pos) <= radius_m:
+					return false
+			return true
+		return super(roster, on_road, pos, radius_m)
 
 
 class Host extends Node:
@@ -210,7 +228,63 @@ func _run() -> void:
 	if h5.ai_director is Object and not (h5.ai_director as Object is RefCounted):
 		(h5.ai_director as Object).free()
 	h5.queue_free()
+	_carts()
+	_rows()
 	await process_frame
 	print("BAND VIEW ASKS: %d passed, %d failed" % [passed, failed])
 	print("BAND VIEW ASKS: " + ("PASS" if failed == 0 and passed > 0 else "FAIL"))
 	quit(1 if failed > 0 else 0)
+
+
+func _carts() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var parted := 0
+	var met := 0
+	for w in 60:
+		var roster: Array = []
+		var a := Carts.new(null, func() -> Array: return roster)
+		var b := Carts.new(null, func() -> Array: return roster)
+		b.every_party = true
+		a.bound = planted == "bound"
+		for f in 40:
+			if f % 10 == 0:                               # carts come and go
+				roster.clear()
+				for i in rng.randi_range(0, 6):
+					roster.append({"id": rng.randi_range(1, 9) * 10 + i, "type": ValleyCaravanParties.CART_TYPES[0] if i % 3 != 2 else "pilgrims",
+						"pos": Vector3(rng.randf_range(-40, 40), 0, rng.randf_range(-40, 40)), "moving": rng.randf() < 0.7, "wreck": rng.randf() < 0.1, "names": []})
+			var at := Vector3(rng.randf_range(-40, 40), 0, rng.randf_range(-40, 40))
+			var na := a.nearest(at, 8.0)
+			var nb := b.nearest(at, 8.0)
+			met += int(not nb.is_empty())
+			if na != nb:
+				parted += 1
+		if a.parties() != b.parties():
+			parted += 1
+	_ok("AS6", "2400 looks: the same cart, and each cart keeps the caravan it would have", parted == 0 and met > 100, "%d part, a cart in reach %d times" % [parted, met])
+
+
+func _rows() -> void:
+	var pl := ValleyPlaces.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var parted := 0
+	for f in 4000:
+		if f % 20 == 0:
+			var id := "p%d" % rng.randi_range(0, 60)
+			var had := pl.plan_list.filter(func(r: Dictionary) -> bool: return r["id"] == id)
+			if had.is_empty():
+				pl.plan_list.insert(rng.randi_range(0, pl.plan_list.size()), {"id": id, "poi": "x"})
+			else:
+				pl.plan_list.erase(had[0])
+		var ask := "p%d" % rng.randi_range(0, 62)
+		var by_walk := {}
+		for r: Dictionary in pl.plan_list:
+			if r["id"] == ask:
+				by_walk = r
+				break
+		if not is_same(pl.plan_row(ask), by_walk) and not (by_walk.is_empty() and pl.plan_row(ask).is_empty()):
+			parted += 1
+	_ok("AS7", "4000 names asked of a list that changes: the same rows as by walking it", parted == 0 and pl.plan_list.size() > 5, "%d part" % parted)
+	if not (pl as Object) is RefCounted:
+		(pl as Object).free()

@@ -144,6 +144,7 @@ func _run() -> void:
 	view.teardown()
 	view.free()
 	fac.close()
+	_same_people(vw, clk, rs, rg.seed_val)
 	vw.queue_free()
 	print("ROADSIDE: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
@@ -339,3 +340,50 @@ func _gates(rs: RegionRoadside) -> void:
 	for ag: Dictionary in tv.roster:
 		kinds[String(ag["kind"])] = int(kinds.get(String(ag["kind"]), 0)) + 1
 	_ok(kinds.size() == (rs.rules["travellers"]["kinds"] as Array).size(), "every kind of traveller walks: %s" % str(kinds))
+
+
+## A group is asked for only when it can have come near (RoadsideTravellerView._go_on): the ones drawn, their order and their distance are those of
+## asking for every group in every frame. Riders who gallop, stand, are set down elsewhere, a second screen, and a clock that leaps.
+## Planted (-- planted=slow): the rule believes the groups stand still; the two part.
+func _same_people(vw: Node, clk: ValleyClock, rs: RegionRoadside, seed_val: int) -> void:
+	var planted := "planted=slow" in OS.get_cmdline_user_args()
+	var a := RoadsideTravellerView.new()
+	var b := RoadsideTravellerView.new()
+	for v: RoadsideTravellerView in [a, b]:
+		root.add_child(v)
+		v.setup(vw, clk, rs, {"visuals": false, "world_seed": seed_val})
+	b.every_look = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var at := Vector3.ZERO
+	var to := Vector3.ZERO
+	var other := Vector3(300.0, 0.0, -200.0)
+	var parted := 0
+	var met := 0
+	var n: int = rs.travellers.roster.size()
+	var first := ""
+	for f in 6000:
+		if f % 200 == 0:
+			var i := rng.randi_range(0, n - 1)
+			var ms: Array = rs.travellers.members(i, a.last_t)
+			var p: Vector2 = ms[0]["pos"] if not ms.is_empty() else rs.travellers.waits_at(i, a.last_t)
+			to = Vector3(p.x, 0.0, p.y)
+			if f % 1400 == 0:
+				at = to + Vector3(400.0, 0.0, 0.0)            # set down elsewhere
+		if f % 900 > 150:                                    # else he stands
+			at = at.move_toward(to, 12.0 / 30.0 * 4.0)
+		clk.advance(1.0 / 30.0 if f % 700 != 0 else 40.0)     # and now and then hours go by at once
+		var who: Array = [at, other] if (f / 2000) % 2 == 1 else [at]
+		if planted:
+			a._fastest = 0.0
+		a.tick(1.0 / 30.0, who)
+		b.tick(1.0 / 30.0, who)
+		met += 1 if not b.drawn.is_empty() else 0
+		if a.drawn != b.drawn:
+			parted += 1
+			if first == "":
+				first = "frame %d: %s, by every look %s" % [f, str(a.drawn), str(b.drawn)]
+	_ok(parted == 0 and met > 600, "the same groups at the same distance as by asking for all %d in every frame (6000 frames, somebody near in %d)%s" % [n, met, "" if first == "" else "; %d part, %s" % [parted, first]])
+	_ok(a.looks * 2 < b.looks, "and %d questions instead of %d" % [a.looks, b.looks])
+	a.free()
+	b.free()

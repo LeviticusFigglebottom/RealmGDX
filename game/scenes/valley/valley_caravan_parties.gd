@@ -37,6 +37,7 @@ var eta_source: RefCounted = null
 var _state: Dictionary = {}        # traffic_id -> {status, met_by: {slot: true}, raided_by, escorted_by}
 var _escorts: Dictionary = {}      # player_slot -> {traffic_id, progress_m, last_s, started_tick}
 var last_outcome: Dictionary = {}
+var every_party := false           # a check: all of them at every look
 
 
 func _init(p_session: ValleySession = null, p_roster: Callable = Callable()) -> void:
@@ -153,9 +154,12 @@ func nearest(pos: Vector3, radius_m: float = MEET_RADIUS_M) -> Dictionary:
 	var best: Dictionary = {}
 	var best_d := radius_m
 	var on_road: Dictionary = {}
-	for g: Variant in _roster():
+	var roster := _roster()
+	for g: Variant in roster:
 		if g is Dictionary and (bool((g as Dictionary).get("moving", true)) or bool((g as Dictionary).get("wreck", false))):
 			on_road[int((g as Dictionary).get("id", 0))] = true
+	if not every_party and _nobody_near(roster, on_road, pos, radius_m):
+		return {}
 	for p: Dictionary in parties():
 		if not on_road.has(int(p["traffic_id"])):
 			continue
@@ -166,6 +170,22 @@ func nearest(pos: Vector3, radius_m: float = MEET_RADIUS_M) -> Dictionary:
 			best = p
 			best["distance_m"] = d
 	return best
+
+
+## No cart on the road in reach, and each already carries its caravan: then nobody has to be asked what the realm's caravans are.
+## (A cart that has none yet takes the next free one in parties(), in the order of the first looks.)
+func _nobody_near(roster: Array, on_road: Dictionary, pos: Vector3, radius_m: float) -> bool:
+	for g_v: Variant in roster:
+		if not g_v is Dictionary or not String((g_v as Dictionary).get("type", "")) in CART_TYPES:
+			continue
+		var g := g_v as Dictionary
+		var tid := int(g["id"])
+		if int((_state.get(tid, {}) as Dictionary).get("caravan_id", -1)) < 0:
+			return false
+		var at: Vector3 = g.get("pos", Vector3.ZERO)
+		if on_road.has(tid) and Vector2(at.x - pos.x, at.z - pos.z).length() <= radius_m:
+			return false
+	return true
 
 
 func _local_guards(traffic_id: int) -> int:
