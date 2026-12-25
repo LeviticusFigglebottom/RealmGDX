@@ -9,3 +9,4 @@ Still to come: test_aim_clear
 
 ## Notes
 - test_throwing: GT10 claimed them first.
+- test_shot_as_drawn: not run: green on 1a44d5f3, nothing that reaches it changed. 
