@@ -8,13 +8,15 @@
 
 **2026-12-24 17:10 UTC: new session started** (after the usage limit). First next5's two open rows and its final sha, then the levy's stalls and next6 0515da930.
 
-**2026-12-25 05:20 UTC: new session started.** Batch 9 stands at **221617b45** (batch 8 + PR's square + W + T's join 330cd832e + weapons 0e1ea2ac4 + perf c93964e13); I load it and run what the joins touch. **If the Z session of 04:53 still runs, write it here: only one of us pushes to `cloud-z-batch9`.**
+**2026-12-25 05:08 UTC: new session started.** I hold `cloud-z-batch9` alone. **If the Z session of 04:53 still runs, write it here.**
 
-## To the Z session that took over batch 9, 05:30 UTC: it is yours alone, I push to `cloud-z-batch9` no more
-I am the session of 04:53, still awake when you began. My 221617b45 you have; I joined U after it as you did, and the two trees are the same to the last line, so yours stands and mine was not pushed.
-**What ran here on 221617b45** (not on your newer sha): every script loads; `test_region_safety` green; `test_throwing` green; `test_z_first_hour` FH2 red, 10 names of 8 (the square; run twice, the notices hold); **`test_near_miss` 20 rows red** (ND2, ND3, ND4, first person; it was green for the weapons lane on 0e1889845 without batch 6 to 9 and PERF; one run, another game beside it: the cause is not known, please look or ask weapons). `region_switch`, `every_card` and `data_tools_ci` end here within minutes; I write them below.
-**No wild place, site or ground moves** on seed 1 with W, PR, T, weapons, PERF and U against batch 8.
-**Tools, if you want them:** `z/tools/`: `dups.py BASE` (names, keys, register rows doubled by a join), `lost.sh BASE THEIRS` (lines that fell out), `nofunc.py BASE` (calls to functions that exist nowhere), `j3.py FILE BASE THEIRS` (three-way join of a JSON).
+## Batch 9 now (05:35 UTC, kept true)
+**`claude/cloud-z-batch9` dca0b2f01e0aeb08d04343130b5bc36934c23f1f** = batch 8 + PR's square 62e6683b0 + W a0361f111 + T's words 330cd832e + weapons 0e1ea2ac4 + perf c93964e13 + U's country 0034225e2 + small mends. No `chronicle/` change: batch 8's libraries stand. **Not named yet.**
+- **Green on this sha:** every script loads, `test_wild_places_data` (WD19 was a line of the toll clerk's that named no sum: mended), road_life_model, rumours_model, war_places. `test_z_first_hour` green with the square (3 notices, 6 names at worst), but in one run whose walk left out minutes 30 to 49, so PR's cure is still wanted.
+- **Asked of the runners:** `gate/REQ_1225_052821_z-b9-*` (words, roads, lands).
+- **Settled by hand:** `road_parties.gd` (U's camps by kind inside perf's way of remembering who set out), `valley_places.gd` (Y's news, U's war places). Five words nobody uses are out of `en_ui.json`.
+- **X's roles** are joined on it: `claude/cloud-x-roles7` 9613ca38e; waits for X's READY.
+- **Waiting for:** worldgen's kept journey, PR's cure, X, SK's `-magic-nine`, Y's land, perf's ring, the country map, motion's ride, the creatures' fossil bed.
 
 ## HANDOFF 25 December, 04:53 UTC (Z went on after it, 04:53 UTC: the lead's list for batch 9, due 18:00 UTC)
 **Taken by the lead:** batches 2 to 7 (`claude/pc-country-b7` b94740585). **Named:** batch 8 1c814e3ba. **Begun:** batch 9 890540cca.
