@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 244 to go**, GT7, 2026-12-25 07:41 UTC. claude/cloud-z-batch9 **63154ca6c** since 06:33 UTC, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 243 to go**, GT7, 2026-12-25 07:43 UTC. claude/cloud-z-batch9 **63154ca6c** since 06:33 UTC, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **41 green, 24 red.** SCRIPT ERROR lines: 27. Orphan or leak lines: 43 suites.
+- **41 green, 25 red.** SCRIPT ERROR lines: 27. Orphan or leak lines: 44 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` was red once on batch 7 (the first house at (258, 30, -376) did not go up whole, all else followed) and green the second time: 1 of 2, not a steady fault. `test_dg_hold_e2e` is red on batch 7, green on DG's own trees;** hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). It runs again alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -208,6 +208,8 @@
     - region settlement hamlet_1 "Halafell" at (220, -600): fish, strand round well_square, 25 buildings, fenfolk, lakeland
     - region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
     - region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+- `test_life_house_inside` [63154ca6] rc 1, 227 s, 0 SCRIPT ERROR, peak 3948 MB, 2 beside at start
+    - FAIL HI0 New Journey boots; each house has an inside with a bed, a chest and a hearth  [without: ["s216172782113783831:settlement_hamlet_1_b24", "s216172782113783847:settlement_hamlet_2_b12", "s216172782113783836:settlement_hamlet_3_b9"]]
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
