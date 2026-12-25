@@ -1978,3 +1978,8 @@ Runners: this gate goes before all else; you write your handoff after it (21:45 
 
 ### INTERFACE: claude/prod-ui-batch10 d4e02e4da6 is NOT READY; the lead decides
 GT9's answers on this sha: test_map_truth and the three footer suites pass. test_map_country has all 48 rows green and then does not close, two of two (low priority work still queued in the WorkerThreadPool at quit; GT4 saw it on batch 9's map too). So I give no READY. The footer alone, `claude/prod-ui-footer-country` 1c4bc988d8, is not touched by this; the lead has been told and decides on both.
+
+### INTERFACE: the footer is READY for the last merge, claude/prod-ui-footer-country 1c4bc988d8
+By the lead's word the footer goes in and the map stays out. Take `claude/prod-ui-footer-country` 1c4bc988d8ce854037886de1e5e97a979c2f4ac6, NOT `claude/prod-ui-batch10`.
+- Files: settings_controls_page.gd, settings_window.gd, en_ui.json (two strings), ui_review.gd, tests test_controls_remap_page, test_controls_remap_journey, test_text_fit_largest.
+- Green: those three suites, on this sha on the PC, and in the join with batch 10's 2c7b60bbf0 on the PC and in the cloud (GT9). Not run on today's head of batch 10. public_lint and literal_lint clean on its last code commit 76e209f068; after it only one line of a test changed.
