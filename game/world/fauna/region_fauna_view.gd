@@ -512,10 +512,14 @@ static func _first_clip(c: CreatureCrowd, names: Array) -> String:
 	return ""
 
 
+## The ground's beasts as they stand this frame, for whoever listens (CreatureVoices): [id, creature, place, runs].
+var heard: Array = []
+const HEARD_M := 90.0
 const LEAN_M := 45.0            # within this a beast stands along the slope it is on, hind feet and fore feet on the ground
 
 
 func _draw(picked: Array, dt: float) -> void:
+	heard.clear()
 	_built_this_tick = 0
 	for c: CreatureCrowd in _crowds.values():
 		c.begin()
@@ -636,6 +640,8 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 				leans[i] = l
 			y = l.x
 			stand = stand * Basis(Vector3.RIGHT, l.y)
+		if far <= HEARD_M:
+			heard.append([int(g["id"]) * 32 + i, String(kd.get("voice", cr.get_meta(&"creature"))), Vector3(p.x, y, p.y), moving])
 		cr.add(Transform3D(stand.scaled(Vector3(s, s, s)), Vector3(p.x, y, p.y)), play, coat, tint)
 
 
