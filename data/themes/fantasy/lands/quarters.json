@@ -1,7 +1,7 @@
 {
  "format": "realm-town-quarters",
  "schema_version": 1,
- "doc": "Cloud CT for worldgen (docs/cloud/TOWNS_PLAN.md, docs/cloud/ct/BUILDINGS.md, which is made of this file by tools/town_life/quarters_page.py): what a quarter is made of. A quarter is 4 to 9 houses round one common thing. quarters: `common` pieces of its middle, the first the thing itself; `must` rows of building types of which one stands there, the first unless another does; `may` types, by the seed; `wealth` more of them from that wealth on ('0': only the poor); `homes` the share of its houses that are plain homes (must-houses take their place, they are not added); `kinds` the businesses that belong there (towns/kinds), each with its front (towns/fronts.json); `where`, `seen`, `purpose` for people who read; `never` what does not belong; `jetty` (landing): what stands at its head, along one side of it and where it meets the land, the first first; free_m of its boards stay free to walk and to land a boat. `gate`: its way in goes through the people's gate (`gates`, DG's forms). `wants` ground and things nobody has made yet. niches: the work quarters of a niche (cloud W, lands/niches.json) and, where it has no row, of a trade, the first first. sizes: how many, which always, how many by the niche, and which others (first those of by_wealth). peoples: what a people has in place of it: must and common replace, `may+` is added.",
+ "doc": "Cloud CT for worldgen (docs/cloud/TOWNS_PLAN.md, docs/cloud/ct/BUILDINGS.md, which is made of this file by tools/town_life/quarters_page.py): what a quarter is made of. A quarter is 4 to 9 houses round one common thing. quarters: `common` pieces of its middle, the first the thing itself; `must` rows of building types of which one stands there, the first unless another does; `may` types, by the seed; `wealth` more of them from that wealth on ('0': only the poor); `homes` the share of its houses that are plain homes (must-houses take their place, they are not added); `kinds` the businesses that belong there (towns/kinds), each with its front (towns/fronts.json); `where`, `seen`, `purpose` for people who read; `never` what does not belong; `jetty` (landing): what stands at its head, along one side of it and where it meets the land, the first first; free_m of its boards stay free to walk and to land a boat. `across`: what bars the road at its way in. `gate`: its way in goes through the people's gate (`gates`, DG's forms). `wants` ground and things nobody has made yet. niches: the work quarters of a niche (cloud W, lands/niches.json) and, where it has no row, of a trade, the first first. sizes: how many, which always, how many by the niche, and which others (first those of by_wealth). peoples: what a people has in place of it: must and common replace, `may+` is added.",
  "quarters": {
   "heart": {
    "label": "the heart",
@@ -84,6 +84,8 @@
    ],
    "common": [
     "shepherd_fold",
+    "goose_house",
+    "midden",
     "water_trough",
     "hay_rick_and_wain"
    ],
@@ -112,7 +114,6 @@
     ]
    },
    "wants": [
-    "a dung heap",
     "a yard wall with a gate"
    ],
    "homes": 0.6,
@@ -142,6 +143,7 @@
    ],
    "common": [
     "mill_stones",
+    "sack_hoist",
     "flail_floor",
     "handcart",
     "water_trough"
@@ -164,7 +166,6 @@
    ],
    "wealth": {},
    "wants": [
-    "a sack hoist",
     "white dust on the ground"
    ],
    "homes": 0.45,
@@ -196,6 +197,7 @@
    ],
    "common": [
     "jetty",
+    "smokehouse",
     "net_poles",
     "boat",
     "drying_rack",
@@ -222,9 +224,7 @@
      "tenement"
     ]
    },
-   "wants": [
-    "a smokehouse"
-   ],
+   "wants": [],
    "homes": 0.45,
    "kinds": [
     "wharf",
@@ -269,6 +269,8 @@
    ],
    "common": [
     "log_pile",
+    "saw_pit",
+    "board_shed",
     "plank_stack",
     "woodpile"
    ],
@@ -285,9 +287,7 @@
     "warehouse"
    ],
    "wealth": {},
-   "wants": [
-    "a saw pit"
-   ],
+   "wants": [],
    "homes": 0.5,
    "kinds": [
     "sawmill",
@@ -368,6 +368,8 @@
    ],
    "common": [
     "forge_yard",
+    "slag_heap",
+    "shoeing_frame",
     "smith_stock",
     "water_trough"
    ],
@@ -385,9 +387,7 @@
     "goldsmith"
    ],
    "wealth": {},
-   "wants": [
-    "a slag heap"
-   ],
+   "wants": [],
    "homes": 0.45,
    "kinds": [
     "smith",
@@ -415,6 +415,8 @@
    ],
    "common": [
     "shepherd_fold",
+    "shearing_floor",
+    "dye_vats",
     "washing_line"
    ],
    "must": [
@@ -434,10 +436,7 @@
      "guildhall"
     ]
    },
-   "wants": [
-    "dye vats",
-    "a shearing floor"
-   ],
+   "wants": [],
    "homes": 0.55,
    "kinds": [
     "tailor",
@@ -465,6 +464,7 @@
    ],
    "common": [
     "hitching_rail",
+    "shoeing_frame",
     "water_trough",
     "notice_board"
    ],
@@ -482,9 +482,7 @@
     "tavern"
    ],
    "wealth": {},
-   "wants": [
-    "a bar across the road"
-   ],
+   "wants": [],
    "homes": 0.45,
    "kinds": [
     "stable",
@@ -497,7 +495,8 @@
    "where": "on the through road, at the way in",
    "seen": "carts, a rail of horses, a bar across the road",
    "ground": "GRAVEL",
-   "never": []
+   "never": [],
+   "across": "road_bar"
   },
   "orchard_yard": {
    "label": "the orchard",
@@ -513,6 +512,7 @@
    ],
    "common": [
     "tree_ring",
+    "fruit_press",
     "beehive_garden",
     "barrels"
    ],
@@ -540,9 +540,7 @@
     ]
    },
    "wants": [
-    "a fruit press",
-    "trees in rows",
-    "ladders and baskets"
+    "trees in rows"
    ],
    "homes": 0.55,
    "kinds": [
@@ -732,6 +730,7 @@
     9
    ],
    "common": [
+    "great_pens",
     "shepherd_fold",
     "water_trough",
     "hitching_rail"
@@ -757,7 +756,6 @@
     ]
    },
    "wants": [
-    "great pens of rails",
     "a loading ramp"
    ],
    "homes": 0.5,
@@ -890,6 +888,7 @@
    ],
    "common": [
     "market_cross",
+    "weigh_house",
     "market_stall",
     "market_stall",
     "market_stall",
@@ -925,9 +924,7 @@
      "printing_house"
     ]
    },
-   "wants": [
-    "a weigh house"
-   ],
+   "wants": [],
    "homes": 0.35,
    "kinds": [
     "market_hall",
@@ -1243,6 +1240,7 @@
    ],
    "common": [
     "woodpile",
+    "dye_vats",
     "barrels",
     "crates"
    ],
@@ -1266,7 +1264,6 @@
    ],
    "wealth": {},
    "wants": [
-    "a row of vats",
     "a drain that shows its colour"
    ],
    "homes": 0.35,
@@ -1299,6 +1296,7 @@
    ],
    "common": [
     "crates",
+    "sack_hoist",
     "handcart"
    ],
    "must": [
