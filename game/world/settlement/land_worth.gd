@@ -71,6 +71,8 @@ static func load_share(knows: Object, sid: int, good: String) -> float:
 	if not (by is Dictionary) or not (by as Dictionary).has(sid) or planted_wantless:
 		return 1.0
 	var lives: Array = ((by as Dictionary)[sid] as Dictionary).get("goods", [])
+	if RoadDays.by_the_cart(sid, good, day_of(knows)):
+		return float(RoadDays.doc().get("load_step", 0.5))
 	return float(cfg().get("load_step", 0.5)) if good != String(cfg().get("luxury", "")) and (good in lives or good in wants(sid)) else 1.0
 
 
@@ -96,6 +98,7 @@ static func bind(session: Object, design: RegionDesign) -> void:
 				by[int(r["settlement_id"])] = r
 	session.set(&"place_lands", by)
 	_bind_wants(by)
+	RoadDays.bind(by, int(session.get(&"world_seed")) if session.get(&"world_seed") != null else 1)
 	var vm: Variant = session.get(&"valley_map")
 	if vm is Object and vm != null:
 		(vm as Object).set(&"place_lands", by)
@@ -105,4 +108,11 @@ static func bind(session: Object, design: RegionDesign) -> void:
 ## world, a journey without the country). `knows`: the session or its map.
 static func place_ratio(knows: Object, sid: int, good: String, chronicle_ratio: float) -> float:
 	var by: Variant = knows.get(&"place_lands") if knows != null else null
-	return ratio((by as Dictionary).get(sid, {}) as Dictionary if by is Dictionary else {}, good, chronicle_ratio)
+	var r := ratio((by as Dictionary).get(sid, {}) as Dictionary if by is Dictionary else {}, good, chronicle_ratio)
+	return RoadDays.price(sid, good, day_of(knows), r) if by is Dictionary and (by as Dictionary).has(sid) else r
+
+
+## The Chronicle's day for whoever knows one (the session, its map), -1 for nobody.
+static func day_of(knows: Object) -> int:
+	var ch: Variant = knows.get(&"chronicle") if knows != null else null
+	return int((ch as Object).call(&"get_tick")) / 1440 if ch is Object and is_instance_valid(ch) and (ch as Object).has_method(&"get_tick") else -1

@@ -291,9 +291,13 @@ func _hunger() -> void:
 	var c := hl._ground_pos(v, G)
 	var f := hl.forester_at(v, G, ValleyPlaces.today(v), ValleyPlaces.hour(v))
 	LJ.stand(v, f.lerp(c, 0.4))
-	await _frames(6)
+	for _i in 60:                            # until he has been told whose deer they are: who was not is warned and not charged, and the law looks by its own clock
+		await _frames(6)
+		if hl._warned:
+			break
+	_ok("HUNGER", "he is told whose deer they are when he comes", hl._warned)
 	var r := await _kill()
-	_ok("HUNGER", "the forester sees it in a hungry month too", bool(r.get("seen", false)) and bool(r.get("hungry", false)) and _law().bounty(slot) > 0)
+	_ok("HUNGER", "the forester sees it in a hungry month too", bool(r.get("seen", false)) and bool(r.get("hungry", false)) and _law().bounty(slot) > 0, str(r))
 	_ok("HUNGER", "but no stall asks", not hl.asked(v, slot) and String((hl.stall_rows(v, slot, _keeper())[0] as Dictionary)["hint"]).contains("this month"))
 	var life := ValleyLawLife.of(v)
 	life.open_court(v)

@@ -9,6 +9,8 @@ extends SceneTree
 ##       same; a wrong try answers and costs, and it goes on
 ##   PH6 a player with keys only (DelveBot, nothing solved for him, the dwellers gone) gets from the door to the end of every
 ##       place: every lock open, every puzzle solved by its own things, every room of the main way seen
+##   PH7 a locked door without its key says which way the key lies, as the stairs go (planted: the words that always said
+##       "below"), and once it stands open no lock is offered any more
 ## REALM_PZ_QUICK=1: seed 1, the bell house and the place named by ONLY. REALM_PZ_ONLY=<part of a name> plays only those places in PH6; REALM_PZ_PURE=1 leaves PH6 out.
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_puzzles_by_hand.gd
 
@@ -48,6 +50,7 @@ func _run() -> void:
 	root.add_child(world)
 	world.setup(vs)
 	_words(world, plans)
+	_locks(world, plans)
 	_bells(world, vs, plans)
 	_other_ways(world, plans)
 	if OS.get_environment("REALM_PZ_PURE") != "1":
@@ -204,6 +207,78 @@ func _words(world: DelveBotWorld, plans: Dictionary) -> void:
 					if not (w.nodes as Dictionary).has(String(p.id)) and String(p.kind) != "tablet":
 						bad.append("%s %s/%s is not to be seen" % [name, w.id, p.id])
 	_ok(bad.is_empty() and (seen.size() == 13 or OS.get_environment("REALM_PZ_QUICK") == "1"), "PH4 %d things of %d families have words and a shape" % [n, seen.size()], str(bad.slice(0, 8)))
+
+
+## How deep each level lies as the player goes: by the stairs, shafts, ladders and holes that lead down from one to the other,
+## not by our numbers. (A lift or a rope is a way round and says nothing.)
+static func depth_by_the_stairs(plan: Dictionary) -> Dictionary:
+	var deep := {0: 0}
+	for _i in (plan.levels as Array).size() + 1:
+		for l: Dictionary in plan.get("links", []):
+			if String(l.kind) in ["lift", "rope", "surface"] or int(l.from_level) < 0 or int(l.to_level) < 0:
+				continue
+			if deep.has(int(l.from_level)) and not deep.has(int(l.to_level)):
+				deep[int(l.to_level)] = int(deep[int(l.from_level)]) + 1
+			elif deep.has(int(l.to_level)) and not deep.has(int(l.from_level)):
+				deep[int(l.from_level)] = int(deep[int(l.to_level)]) - 1
+	return deep
+
+
+## Every door locked with a key: is the word true that tells where the key lies? And at the first six of them what he is told,
+## what is offered once it stands open, and that the stairs lead where their words say.
+func _locks(world: DelveBotWorld, plans: Dictionary) -> void:
+	var wrong: Array = []
+	var ways := {}
+	var old := 0
+	var n := 0
+	var doors: Array = []
+	for name: String in plans:
+		var deep := depth_by_the_stairs(plans[name])
+		for lock: Dictionary in ((plans[name] as Dictionary).get("mission", {}) as Dictionary).get("locks", []):
+			if String(lock.kind) != "key":
+				continue
+			n += 1
+			doors.append([name, lock])
+			var said := ValleySiteDungeons.where_the_key(plans[name], String(lock.id))
+			if not deep.has(int(lock.level)) or not deep.has(int(lock.get("key_level", -1))):
+				wrong.append("%s %s: no stair leads to one of the two (%s)" % [name, lock.id, said])
+				continue
+			var d := int(deep[int(lock.key_level)]) - int(deep[int(lock.level)])
+			var way := "above" if d < 0 else ("below" if d > 0 else "on this level")
+			ways[way] = int(ways.get(way, 0)) + 1
+			old += int(way != "below")
+			if not said.ends_with(" " + way + "."):
+				wrong.append("%s %s: \"%s\", it lies %s" % [name, lock.id, said, way])
+	_ok(wrong.is_empty() and n > 0, "PH7 %d doors locked with a key say truly where it lies" % n, "%s %s" % [str(ways), str(wrong.slice(0, 6))])
+	_ok(old > 0, "PH7 planted: \"somewhere below\" at every door, as it was, is wrong", "%d of %d" % [old, n])
+	var bad: Array = []
+	var stairs := 0
+	var sd := world.site_dungeons
+	for dl: Array in doors.slice(0, 6):
+		var name := String(dl[0])
+		var lock: Dictionary = dl[1]
+		_mount(world, plans[name], "lk_" + name, int(lock.level))
+		var id := "lock:" + String(lock.id)
+		var built: Dictionary = sd.state(1).built
+		if not (built.mission_points as Dictionary).has(id):
+			bad.append([name, "no lock stands there"])
+			continue
+		var at := sd.cell_world(1, Vector3((built.mission_points[id] as Dictionary).pos as Vector3i) + Vector3(0.5, 0.0, 0.5))
+		var first := String(sd.nearest_use(1, at).get("id", ""))
+		var told := String(sd.use_point(1, id, 0).get("text", ""))
+		SiteDungeonSave.of(world.get(&"session")).open_lock(0, "ph_lk_" + name, String(lock.id))
+		var then := String(sd.nearest_use(1, at).get("id", ""))
+		if first != id or told != ValleySiteDungeons.where_the_key(plans[name], String(lock.id)) or then == id:
+			bad.append([name, first, told, then])
+		for l: Dictionary in (plans[name] as Dictionary).get("links", []):        # the stair as it is built: it rises to the level before
+			if String((plans[name] as Dictionary).get("preset", "")) != "":        # laid out by hand, it has landings of its own
+				break
+			if String(l.kind) in ["stair", "spiral"] and int(l.to_level) == int(lock.level) and (built.link_points as Dictionary).has(String(l.id)):
+				stairs += 1
+				var rise := (built.link_points[String(l.id)] as Vector3i).y - int((built.rooms[String(l.to_room)] as Dictionary).floor_y)
+				if rise < 8 or not sd.use_prompt(1, {kind = "link", id = String(l.id)}).contains("Climb"):
+					bad.append([name, l.id, "rises %d" % rise, sd.use_prompt(1, {kind = "link", id = String(l.id)})])
+	_ok(bad.is_empty() and not doors.is_empty() and (stairs > 0 or OS.get_environment("REALM_PZ_QUICK") == "1"), "PH7 %d locks: offered while shut, silent once open; %d stairs back lead up and say so" % [mini(doors.size(), 6), stairs], str(bad.slice(0, 3)))
 
 
 func _bells(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void:

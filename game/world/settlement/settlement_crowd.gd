@@ -183,7 +183,7 @@ class Agent extends RefCounted:
 
 
 ## Planted faults for the tests: "twice" (whoever comes into view on his way is set down as far back as he has come), "standing" (nobody
-## sits down on a bench).
+## sits down on a bench), "crowded" (no place among the drawn is kept for whom a matter has called).
 static var planted := ""
 
 var world: Object = null
@@ -291,6 +291,12 @@ static func stalls_of(cast: Dictionary) -> Dictionary:
 ## Whether `a` stands behind his own stall now, not on the way to it nor from it.
 static func at_stall(a: Agent) -> bool:
 	return a.stall >= 0 and a.phase == PH_AT and int((a.spots[a.entry] as Dictionary).get("stall", -1)) == a.stall
+
+
+## Whether a place among the drawn is kept for him: a keeper behind his stall, and whom a matter has called to be met (the goal line may
+## lead to him: he stood undrawn at fifty metres while the green was full).
+static func kept_place(a: Agent) -> bool:
+	return at_stall(a) or (a.phase != PH_INDOORS and planted != "crowded" and a.town.called.has(a.key))
 
 
 ## Whether `a` sits on a bench of the square now.
@@ -840,9 +846,9 @@ func _assign_tiers() -> void:
 		had[a] = a.tier
 		a.tier = TIER_C
 	_drawn.clear()
-	var keepers := mini(order.filter(func(k: Agent) -> bool: return at_stall(k) and k.dist <= TIER_B_M).size(), KEEPERS_CAP)      # places kept for them
+	var keepers := mini(order.filter(func(k: Agent) -> bool: return kept_place(k) and k.dist <= TIER_B_M).size(), KEEPERS_CAP)      # places kept for them
 	for a: Agent in order:
-		var keeper := at_stall(a) and a.dist <= TIER_B_M and keepers > 0
+		var keeper := kept_place(a) and a.dist <= TIER_B_M and keepers > 0
 		var a_lim := TIER_A_M + (TIER_HYST_M if int(had[a]) == TIER_A else 0.0)
 		if a.dist <= a_lim and n_a < TIER_A_CAP:
 			a.tier = TIER_A

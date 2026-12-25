@@ -107,6 +107,20 @@ func home_look() -> RegionBiomeLook:
 	return _home_look
 
 
+var _home_water: ShaderMaterial = null
+var _snow_look: RegionBiomeLook = null
+
+## The country's looks know the weather of every land: Belorgard's own ground and water take their snow from them too (the pager's start).
+func snow_by(look: RegionBiomeLook) -> void:
+	_snow_look = look
+	if home_look() != null:
+		look.home_twin = home_look()
+		return
+	look.dress_base(terrain_material())
+	if _home_water != null:
+		look.dress_base(_home_water)
+
+
 ## What Belorgard's own ground is drawn with: terrain_material(), in another climate with that land's colours.
 func home_ground_material() -> ShaderMaterial:
 	if home_look() == null:
@@ -122,7 +136,23 @@ func terrain_material() -> ShaderMaterial:
 		_terrain_mat = ShaderMaterial.new()
 		_terrain_mat.shader = load("res://world/grammar/voxel_terrain.gdshader")
 		_terrain_mat.set_shader_parameter(&"albedo_gain", ALBEDO_GAIN)
+		_lay_home_cover(_terrain_mat)
 	return _terrain_mat
+
+
+## The cover of every cell of the valley as one sheet of bytes (material * 4 + shade, 4 MB): the snow on a way is worn by what lies round a
+## place, not cell by cell. None without a screen.
+func _lay_home_cover(m: ShaderMaterial) -> void:
+	if not is_instance_valid(field) or field.tiles_m.size() != F.TILES * F.TILES or DisplayServer.get_name() == "headless":
+		return
+	var img := Image.create_empty(F.N, F.N, false, Image.FORMAT_R8)
+	for t in F.TILES * F.TILES:
+		if (field.tiles_m[t] as PackedByteArray).size() != F.TILE * F.TILE:
+			return
+		var one := Image.create_from_data(F.TILE, F.TILE, false, Image.FORMAT_R8, field.tiles_m[t] as PackedByteArray)
+		img.blit_rect(one, Rect2i(0, 0, F.TILE, F.TILE), Vector2i(t % F.TILES, t / F.TILES) * F.TILE)
+	m.set_shader_parameter(&"home_cover", ImageTexture.create_from_image(img))
+	m.set_shader_parameter(&"home_cover_on", true)
 
 
 func glow_material() -> ShaderMaterial:
@@ -2736,6 +2766,9 @@ func _build_water() -> void:
 	var wm := water_material(field.water_level)
 	if home_look() != null:
 		wm = home_look().water_material(wm)
+	_home_water = wm
+	if is_instance_valid(_snow_look):
+		snow_by(_snow_look)
 	var mi := MeshInstance3D.new()
 	mi.name = "VoxelWater"
 	mi.mesh = batch.commit(wm, wm)

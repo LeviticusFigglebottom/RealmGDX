@@ -5,6 +5,8 @@ extends RefCounted
 ##
 ##   measure(col, door, n)   {floor, seats, stands, cells}: the floor's height, every place to sit [{at, face, h}] with a table or the
 ##                           room before it, and free places to stand [{at, face}]; in the house's own space, metres
+##                           With `people`: `tables` too, the small ones that people sets before benches without any (cloud CT, TableSets.
+##                           stands), and no place to stand within TABLE_CLEAR_M of one
 ##   world_of(b, room)       the same in the world, for the building `b` of a settlement record
 ##
 ## The house is laid on a grid of CELL_M. Of each cell the top that a foot or a hand would meet is kept, up to TOP_M over the floor:
@@ -24,14 +26,15 @@ const APART_M := 0.7              # between two who sit
 const EDGE := 2                   # cells from where he sits to the edge of the seat, at the most
 const KNEES := 5.0                # cells of open floor before a seat without a table
 const STAND_APART_M := 0.8
+const TABLE_CLEAR_M := 0.55
 const DOOR_CLEAR_M := 1.5         # nobody sits or stands in the way in
 
-## Planted fault for the tests: "blind" (no bench is seen).
+## Planted faults for the tests: "blind" (no bench is seen), "roofed" (a yard has no floor, as it was).
 static var planted := ""
 
 
-static func measure(col: PackedVector3Array, door: Vector3, n: Vector3) -> Dictionary:
-	var out := {"floor": door.y, "seats": [], "stands": [], "cells": 0}
+static func measure(col: PackedVector3Array, door: Vector3, n: Vector3, people := "") -> Dictionary:
+	var out := {"floor": door.y, "seats": [], "stands": [], "tables": [], "cells": 0}
 	if col.is_empty():
 		return out
 	var lo := Vector2(INF, INF)
@@ -46,8 +49,17 @@ static func measure(col: PackedVector3Array, door: Vector3, n: Vector3) -> Dicti
 	var tops: Array = _tops(col, lo, w, d, door.y)
 	var top: PackedFloat32Array = tops[0]
 	var under: PackedFloat32Array = tops[1]
-	# The floor inside: the commonest top a little way in from the door.
 	var inward := -Vector2(n.x, n.z).normalized()
+	# An inn round a yard under the open sky (the wellfolk's): the yard has no floor of the house's, it is the ground the house stands on.
+	var bare := 0
+	for k0 in range(4, 20):
+		var i0 := _cell(Vector2(door.x, door.z) + inward * (k0 * CELL_M), lo, w, d)
+		bare += int(i0 >= 0 and top[i0] == -INF)
+	if bare >= 8 and planted != "roofed":
+		for i00 in w * d:
+			if top[i00] == -INF:
+				top[i00] = door.y
+	# The floor inside: the commonest top a little way in from the door.
 	var tally := {}
 	for k in range(4, 22):
 		for s in range(-3, 4):
@@ -86,7 +98,7 @@ static func measure(col: PackedVector3Array, door: Vector3, n: Vector3) -> Dicti
 		return out
 	var way := func(p: Vector2) -> bool:           # the way in from the door
 		var r := p - Vector2(door.x, door.z)
-		return r.dot(inward) < DOOR_CLEAR_M and absf(r.dot(Vector2(-inward.y, inward.x))) < 0.75
+		return r.dot(inward) < 0.6 or r.dot(inward) < DOOR_CLEAR_M and absf(r.dot(Vector2(-inward.y, inward.x))) < 0.75
 	var got: Array = []
 	if planted != "blind":
 		got = _seats(top, under, seen, w, d, lo, fy, way)
@@ -100,7 +112,7 @@ static func measure(col: PackedVector3Array, door: Vector3, n: Vector3) -> Dicti
 	var stands: Array = []
 	for i4: int in keys:
 		var p2 := _at(i4, lo, w)
-		if (p2 - Vector2(door.x, door.z)).dot(inward) < 0.6 or way.call(p2):
+		if way.call(p2):
 			continue
 		if got.any(func(s2: Dictionary) -> bool: return Vector2(s2["at"].x, s2["at"].z).distance_to(p2) < STAND_APART_M) \
 				or stands.any(func(s3: Dictionary) -> bool: return Vector2(s3["at"].x, s3["at"].z).distance_to(p2) < STAND_APART_M):
@@ -109,6 +121,14 @@ static func measure(col: PackedVector3Array, door: Vector3, n: Vector3) -> Dicti
 		stands.append({"at": Vector3(p2.x, fy, p2.y), "face": f})
 		if stands.size() >= 24:
 			break
+	if people != "":
+		var feel := func(p3: Vector2) -> float:
+			var i5 := _cell(p3, lo, w, d)
+			return top[i5] if i5 >= 0 and top[i5] > -INF else NAN
+		var bench := got.map(func(s4: Dictionary) -> Dictionary: return {"pos": Vector3(s4["at"].x, fy, s4["at"].z), "yaw": atan2((s4["face"] as Vector2).x, (s4["face"] as Vector2).y)})
+		var tables := TableSets.stands(bench, feel, people)
+		out["tables"] = tables
+		stands = stands.filter(func(s5: Dictionary) -> bool: return tables.all(func(t: Dictionary) -> bool: return Vector2(t["pos"].x, t["pos"].z).distance_to(Vector2(s5["at"].x, s5["at"].z)) >= TABLE_CLEAR_M))
 	out["stands"] = stands
 	return out
 
@@ -285,11 +305,16 @@ static func world_of(b: Dictionary, room: Dictionary) -> Dictionary:
 		var q: Vector2 = Vector2(b["pos"]) + SettlementPlanner.in_world(b, Vector2(at.x, at.z))
 		var f: Vector2 = SettlementPlanner.in_world(b, s["face"])
 		return {"at": Vector3(q.x, float(b["y"]) + at.y, q.y), "yaw": atan2(f.x, f.y), "h": float(s.get("h", 0.0))}
-	return {"floor": float(b["y"]) + float(room["floor"]), "seats": (room["seats"] as Array).map(put), "stands": (room["stands"] as Array).map(put), "cells": room["cells"]}
+	var table := func(t: Dictionary) -> Dictionary:
+		var p: Vector3 = t["pos"]
+		var q: Vector2 = Vector2(b["pos"]) + SettlementPlanner.in_world(b, Vector2(p.x, p.z))
+		var f: Vector2 = SettlementPlanner.in_world(b, Vector2(sin(float(t["yaw"])), cos(float(t["yaw"]))))
+		return t.merged({"pos": Vector3(q.x, float(b["y"]) + p.y, q.y), "yaw": atan2(f.x, f.y), "top": float(b["y"]) + float(t["top"])}, true)
+	return {"floor": float(b["y"]) + float(room["floor"]), "tables": (room.get("tables", []) as Array).map(table), "seats": (room["seats"] as Array).map(put), "stands": (room["stands"] as Array).map(put), "cells": room["cells"]}
 
 
 ## Worker: the room of the house `part` as the region's kit has it (what stands in the world has let its shapes go: the kit reads them again).
 static func grown(part: Dictionary, kit: Object) -> Dictionary:
 	var pf: Dictionary = kit.call(&"prefab", part)
 	var dw := SettlementDoors.doorway_of(pf)
-	return measure(PackedVector3Array(), Vector3.ZERO, Vector3.BACK) if dw.is_empty() else measure(pf.get("col", PackedVector3Array()), dw["at"], dw["n"])
+	return measure(PackedVector3Array(), Vector3.ZERO, Vector3.BACK) if dw.is_empty() else measure(pf.get("col", PackedVector3Array()), dw["at"], dw["n"], String((part.get("style", {}) as Dictionary).get("culture", "")))

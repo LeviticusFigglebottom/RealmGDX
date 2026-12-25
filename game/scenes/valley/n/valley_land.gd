@@ -1374,7 +1374,9 @@ func market_for(g: String, board_bp := -1, sid := 0) -> Dictionary:
 	var m := cfg("market")
 	var asks := board_bp if board_bp >= 0 else base_bp(StringName(g))
 	var share := LandWorth.load_share(_session(), sid, g)
-	return shown_dearth(want_steps(m, g) if in_want(g, board_bp) else (load_steps(m, g, share) if share < 1.0 else m), g, asks, _band())
+	# (What the long carts pay well for that day is no want of the town's: it goes by the cartload, unless hunger has made it dearer still.)
+	var hauled := share < 1.0 and asks <= roundi(float((RoadDays.doc()["buys"] as Dictionary)["at"]) * 1.2 * float(BP)) and RoadDays.by_the_cart(sid, g, LandWorth.day_of(_session()))
+	return shown_dearth(want_steps(m, g) if in_want(g, board_bp) and not hauled else (load_steps(m, g, share) if share < 1.0 else m), g, asks, _band())
 
 
 ## The market's steps for `g`, both ways, at `share` of themselves.

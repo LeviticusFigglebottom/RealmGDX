@@ -12,7 +12,6 @@ const ZONE := "inn_tables"             # Belorgard's benches at tables (belorgar
 var _t := 0.0
 var _key := 0
 var _root: Node3D = null
-var _small: Array = []                 # [the room's benches, its small tables]: found once for a room
 var _things: Array = []                # what is to be laid, while its bodies are made: one in a frame, the first time each is seen
 
 
@@ -39,16 +38,14 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 		_things = []
 	else:
 		var feel := top_of(lv, float(here["sitters"][0]["pos"].y), _solid())
-		if _small.is_empty() or _small[0] != here["seats"]:
-			_small = [here["seats"], TableSets.stands(here["seats"], feel, here["people"])]
-		_things = TableSets.plan(here["sitters"], feel, h, here["people"], here["wealth"], int(here["seed"]), here["seats"], int(here["day"]), _small[1])
+		_things = TableSets.plan(here["sitters"], feel, h, here["people"], here["wealth"], int(here["seed"]), int(here["day"]), here["tables"])
 	if _things.is_empty():
 		_draw(lv, [])
 
 
 ## {sitters, people, wealth, hour, seed}: everybody on a bench within draw_m of him, and himself.
 static func who_sits(tl: Object, lv: Node) -> Dictionary:
-	var out := {"sitters": [], "seats": [], "people": "", "wealth": 1, "seed": 1, "hour": 12.0, "day": 0}
+	var out := {"sitters": [], "tables": [], "people": "", "wealth": 1, "seed": 1, "hour": 12.0, "day": 0}
 	var body := lv.get(&"player_actor") as Node3D
 	if body == null or not is_instance_valid(body) or bool(lv.get(&"_in_dungeon")):
 		return out
@@ -69,9 +66,8 @@ static func who_sits(tl: Object, lv: Node) -> Dictionary:
 		for k: String in ev.seated:
 			var s: Dictionary = ev.seated[k]
 			if bool(s["sit"]) and (s["pos"] as Vector3).distance_to(me) < far:
-				out["sitters"].append({"key": k, "pos": s["pos"], "yaw": s["yaw"]})
-		for q: Dictionary in ev.room.get("seats", []):
-			out["seats"].append({"pos": Vector3((q["at"] as Vector3).x, float(ev.room["floor"]), (q["at"] as Vector3).z), "yaw": float(q["yaw"])})
+				out["sitters"].append({"key": k, "pos": Vector3((s["pos"] as Vector3).x, float(ev.room["floor"]), (s["pos"] as Vector3).z), "yaw": s["yaw"]})
+		out["tables"] = ev.room.get("tables", [])
 		var sc := SettlementTalk.crowd_of(lv)
 		for tw: SettlementCrowd.Town in (sc.towns if sc != null else []):
 			if tw.live and Vector2(me.x, me.z).distance_to(tw.rec["pos"]) < float(tw.rec.get("radius", 200.0)) + 40.0:
