@@ -20,7 +20,7 @@ const GONE := -1000.0
 
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
-const MAT := {"ground": -1, "moss": -1, "accent": -1, "snow": -1, "soil": F.Mat.SOIL, "stain": F.Mat.SOIL, "path": F.Mat.DIRT, "sand": F.Mat.SAND, "ash": F.Mat.DIRT, "char": F.Mat.SOIL}
+const MAT := {"ground": -1, "moss": -1, "accent": -1, "snow": -1, "soil": F.Mat.SOIL, "stain": F.Mat.SOIL, "path": F.Mat.DIRT, "sand": F.Mat.SAND, "ash": F.Mat.DIRT, "char": F.Mat.SOIL, "water": F.Mat.WET}
 const NONE := 255
 ## The kinds whose own ground is a skin so far; `all` for the rest as well.
 const KINDS: Array[String] = ["shepherd_hut", "waterhole", "windmill"]
@@ -55,6 +55,10 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 		for id_v: int in c.ids(EARTH[q]):
 			if id_v < 256:
 				what[id_v] = q + 1
+	var wet_id := EARTH.size() + 1       # a hoof's print that holds water, one voxel deep on the floor: damp earth
+	for id_w: int in c.ids("water"):
+		if id_w < 256 and what[id_w] == 0:
+			what[id_w] = wet_id
 	var leafy := {}
 	for id_l: int in c.ids("leaf"):
 		leafy[id_l] = true
@@ -75,9 +79,6 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 	var level := PackedFloat32Array()    # a cell of earth: its height
 	level.resize(cells)
 	var gone := PackedInt32Array()       # voxels that leave: from, to (of one column)
-	var wet := {}
-	for id_w: int in c.ids("water"):
-		wet[id_w] = true
 	for kc in g.nz:
 		for ic in g.nx:
 			var sum := 0.0
@@ -99,6 +100,8 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 					var y := t
 					while y > 0:
 						var w := what[data[y * lay + at]]
+						if w == wet_id and y != c.gy:      # (a trough's, a pool's: not the ground's)
+							break
 						if w > 0 and (y == t or what[data[(y + 1) * lay + at]] == 0):
 							var b := y
 							while b > 1 and what[data[(b - 1) * lay + at]] > 0:
@@ -129,7 +132,8 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 				continue
 			level[k0] = sum / float(earths)
 			g.old_top[k0] = tops / float(earths)
-			g.m[k0] = 254 if role <= 0 or int(MAT[EARTH[role - 1]]) < 0 else int(MAT[EARTH[role - 1]])
+			var name_ := "ground" if role <= 0 else ("water" if role == wet_id else EARTH[role - 1])
+			g.m[k0] = 254 if int(MAT[name_]) < 0 else int(MAT[name_])
 			gone.append_array(cut)
 	for q in range(0, gone.size(), 2):
 		var v := gone[q]

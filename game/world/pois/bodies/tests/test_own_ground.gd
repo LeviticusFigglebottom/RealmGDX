@@ -46,7 +46,8 @@ static func laid(kind: String, sd: int, slope: float) -> Array:
 
 
 ## The smooth skin of a kind, on level land, on land that falls 1 in 8 and 1 in 4:
-##   OG4  no cell of it is steeper than a man walks (45 degrees), and every rim corner lies in the turf
+##   OG4  what is seen of it (what lies over the turf) is no steeper than a man walks (45 degrees), and every rim corner lies in the turf.
+##        On land that falls 1 in 4 the steepness is only told: worldgen lays no place there (place_ground.json: relief 2.75 m at most)
 ##   OG5  a ray from above, what goes without physics (OwnGround.y_at) and the drawn triangles meet at one height
 ##   OG6  the hooks stand on it or on their floor: as high as they stood, but for the thickness of the earth they stood on
 ##   OG7  how far the new ground lies over the old heap (told)
@@ -75,7 +76,7 @@ func _skin(kind: String) -> int:
 				if g.m[b * g.nx + a] == OwnGround.NONE:
 					continue
 				var at := b * w + a
-				var fall := maxf(absf(g.h[at] - g.h[at + 1]), absf(g.h[at] - g.h[at + w])) / OwnGround.CELL
+				var fall := maxf(absf(_seen(g, at) - _seen(g, at + 1)), absf(_seen(g, at) - _seen(g, at + w))) / OwnGround.CELL
 				worst = maxf(worst, fall)
 				steep += int(fall > 1.0)
 		for j in range(1, g.nz):
@@ -89,7 +90,7 @@ func _skin(kind: String) -> int:
 					rims += 1
 					var land := PoiBody.land_at(spec, g.x0 + i * OwnGround.CELL, g.z0 + j * OwnGround.CELL)
 					proud += int(g.h[j * w + i] > land + 0.07)
-		var ok4 := steep <= 0.01 * g.area * 16.0 and proud == 0 and rims > 20
+		var ok4 := (steep <= 0.01 * g.area * 16.0 or slope > 0.2) and proud == 0 and rims > 20
 		print("%s OG4 %s, land falling %.3f: %.0f m2 of skin, %d cells steeper than 45 degrees (worst %.2f), %d of %d rim corners stand proud of the turf" % ["PASS" if ok4 else "FAIL", kind, slope, g.area, steep, worst, proud, rims])
 		var body := StaticBody3D.new()
 		var cs := CollisionShape3D.new()
@@ -175,6 +176,10 @@ func _lifted(m: Dictionary, g: OwnGround, spec: Dictionary) -> int:
 	var ok := spot.is_finite() and absf(got[0] - want[0]) < 0.01 and absf(got[1] - want[1]) < 0.01
 	print("%s OG8 %s: he stood %.2f m under the new ground and stands on it (%s, wanted %s)" % ["PASS" if ok else "FAIL", spec["kind"], want[0] - land, got, want])
 	return int(not ok)
+
+
+static func _seen(g: OwnGround, at: int) -> float:
+	return maxf(g.h[at], g.under[at])
 
 
 func _run() -> void:
