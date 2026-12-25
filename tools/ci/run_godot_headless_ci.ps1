@@ -1934,7 +1934,14 @@ if ($Profile -eq "full") {
         @{ Name = "test_wave7_hamlet_stations"; Script = "res://tests/wave7_hamlet/test_wave7_hamlet_stations.gd" },
         @{ Name = "test_wave8_dungeon_hazards"; Script = "res://tests/wave8_dungeon_hazards/test_wave8_dungeon_hazards.gd" },
         @{ Name = "test_wave8_inn_activities"; Script = "res://tests/wave8_inn_activities/test_wave8_inn_activities.gd" },
-        @{ Name = "test_wave9_hamlet_events"; Script = "res://tests/wave9_hamlet_events/test_wave9_hamlet_events.gd" }
+        @{ Name = "test_wave9_hamlet_events"; Script = "res://tests/wave9_hamlet_events/test_wave9_hamlet_events.gd" },
+        @{ Name = "test_playable_slice_release"; Script = "res://tests/slice_release/test_playable_slice_release.gd" },
+        @{ Name = "test_playable_wave4_wiring"; Script = "res://tests/wave4/test_playable_wave4_wiring.gd" },
+        @{ Name = "test_playable_world_wiring"; Script = "res://scenes/tests/test_playable_world_wiring.gd" },
+        @{ Name = "test_region_entrances"; Script = "res://world/region/tests/test_region_entrances.gd" },
+        @{ Name = "test_wave10_codex_and_guide"; Script = "res://tests/wave10_codex_guide/test_wave10_codex_and_guide.gd" },
+        @{ Name = "test_wave10_dungeon_alcove"; Script = "res://tests/wave10_dungeon_alcove/test_wave10_dungeon_alcove.gd" },
+        @{ Name = "test_region_safety"; Script = "res://world/region/tests/test_region_safety.gd" }
     )
 }
 
