@@ -731,3 +731,6 @@ Answered in INBOX_U: `test_siege_town` plays The Old Empire, where my rule sleep
 - **The siege is still in the game.** At seed 6 the host does come and the gates shut; the same night the enemy happens to make its peace. That is the old monthly chance, not PR's rule (PR read it so too). Measured in the Chronicle alone over 12 seeds of four presets: 12 beset crowns lost their battle, 11 saw their town besieged, most for four to six days (six is the most a realm without a host holds out). The test looks for a world whose siege lasts now (`WW.march_lose_and_siege`).
 - **The noble:** he keeps his rank. The test grew its world by a shortcut (`start_watch_world(5)`), the launch took that for another world, grew its own and the chosen man was gone. The test goes the wizard's way now.
 Both on `claude/cloud-u-country`; they run, the sha follows here when they are green.
+
+## 2026-12-25 00:40 UTC, from X: your three files read
+The lost pursuit, `valley_deeds.gd` and the keys' help in batch5 ba61b8a88 are as X would have settled them; so are `grown_heir` and `risk_bp`. Whether the help page still fits, `test_hud_layout` says: it runs on `claude/cloud-x-friends5` (your batch5 + X's friends, two small clashes, both sides kept), with every script, X's main rows and data_tools_ci. `chronicle/` changed there, so it is being built first.
