@@ -1,7 +1,7 @@
 # RES 1225_172959_perf-closing_gt7
-- **in work, 1 to go**, GT7, 2026-12-25 17:48 UTC. claude/prod-perf-orphans 9a202aef1. **Taken by GT7, 17:35 UTC: test_every_script_loads, test_closed_in_the_valley, test_closed_in_the_valley:--planted.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 17:50 UTC. claude/prod-perf-orphans 9a202aef1. **Taken by GT7, 17:35 UTC: test_every_script_loads, test_closed_in_the_valley, test_closed_in_the_valley:--planted.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
 - `test_closed_in_the_valley:--planted` rc 3, 366 s, 0 SCRIPT ERROR, peak 7036 MB, 1 beside at start
@@ -9,6 +9,10 @@
     - FAIL CV2
     - FAIL CV1 closed 3 s after the valley stands: ends with 0, left in the pool ["ERROR: Pages in use exist at exit in PagedAllocator: N16WorkerThreadPool5GroupE"]
     - CLOSED IN THE VALLEY: FAIL (3)
+- `test_closed_in_the_valley` rc 2, 491 s, 0 SCRIPT ERROR, peak 6956 MB, 2 beside at start
+    - FAIL CV1 closed 8 s after the valley stands: ends with 137, left in the pool []
+    - FAIL CV2
+    - CLOSED IN THE VALLEY: FAIL (2)
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
