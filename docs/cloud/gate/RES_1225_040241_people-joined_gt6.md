@@ -1,6 +1,6 @@
-# Result 1225_040241_people-joined_gt6 (part, 7 to come, by GT6)
+# Result 1225_040241_people-joined_gt6 (part, 6 to come, by GT6)
 - branch: claude/prod-people-places @ 6c50e647; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_every_script_loads, test_place_folk, test_place_folk_walk, test_land_dress, test_in_stocks, test_skirts, test_finished_houses, test_figures, test_cover, 04:04 UTC. **What is not named here is free.**
 
@@ -10,6 +10,7 @@ taken by GT6: suites test_every_script_loads, test_place_folk, test_place_folk_w
 |---|---|---|---|---|---|
 | test_in_stocks | 6c50e647 | pass | 48 | 2.6 | 0 |
 | test_skirts | 6c50e647 | **FAIL** rc=1 | 141 | 2.6 | 0 |
+| test_cover | 6c50e647 | pass | 137 | 2.6 | 0 |
 
 **test_skirts** @ 6c50e647 (rc=1, 141 s)
 ```
