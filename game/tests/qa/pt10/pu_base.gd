@@ -13,6 +13,10 @@ func folk_all() -> Array:
 	if rl != null:
 		for q: Dictionary in rl.near():
 			out.append({"id": "road:" + String(q["sid"]), "name": "road %s" % String(q["kind"]), "pos": q["pos"]})
+	var we := ValleyLife.of(p.v).provider("wild") as WildEncounters
+	var e: Dictionary = we.live_of(0) if we != null else {}
+	if not e.is_empty() and e.get("pos") is Vector3:                   # who waits for him by the way (cloud Y's walk-ins)
+		out.append({"id": "wild:" + str(e.get("id", "")), "name": "walk-in %s" % e.get("kind", "?"), "pos": e["pos"]})
 	return out
 
 

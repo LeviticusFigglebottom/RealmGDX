@@ -268,46 +268,40 @@ func choices() -> String:
 
 
 func fight() -> void:
-	var pls := ValleyLife.of(p.v).provider("places") as ValleyPlaces
-	pls.ensure_plan(p.v)
-	var h := Vector3.ZERO
-	var tried := 0
-	ValleyOrientation.pass_minutes(p.v, 12 * 60)              # HARNESS: ten at night, when what hunts is about
-	await p.idle(2.0)
+	var r := road_out()
+	await down(ground(r[int(r.size() * 0.4)]))
+	p.look_at(ground(r[int(r.size() * 0.4) + 4]))
+	var we := ValleyLife.of(p.v).provider("wild") as WildEncounters
+	var at2 := ground(r[int(r.size() * 0.4) + 4])
+	var e: Dictionary = we.stand_at(p.v, "highwaymen", {}, at2, 2)         # HARNESS: two highwaymen stand there; the rest is his
+	print("[save] highwaymen: %s" % str(e.keys().size()))
+	await p.idle(1.0)
+	await p.go(at2, 2.0)
+	print("[save] words '%s'" % p.hud_prompt())
+	await p.key("E")
+	await p.idle(0.8)
+	print("[save] card %s %s" % [p.card_text().left(300), str(p.card_ids())])
+	if p.card_ids().has("fight"):
+		await p.press_card("fight")
+	await p.idle(1.0)
 	await p.close_all()
-	var grounds: Array = pls.nest_list + pls.country_list.filter(func(r: Dictionary) -> bool: return String(r.poi).contains("bandit") or String(r.poi).contains("monster") or String(r.poi).contains("battlefield"))
-	for n: Dictionary in grounds:
-		var q: Vector3 = n.pos
-		if tried > 14 or Rect2(-280, -280, 560, 560).has_point(Vector2(q.x, q.z)):
-			continue
-		tried += 1
-		await down(Vector3(q.x + 7.0, w.ground_y_at(q.x + 7.0, q.z) + 0.1, q.z))
-		var t := Time.get_ticks_msec()
-		while p.nearest_foe(25.0).is_empty() and Time.get_ticks_msec() - t < 12000:
-			await p.idle(0.3)
-		var f := p.nearest_foe(25.0)
-		print("[save] beasts' ground %s: foes %d %s" % [str(n.get("id", n.get("kind", n.get("poi", "?")))) + " " + str(n.keys()), p.foes().size(), JSON.stringify(f).left(200)])
-		if not f.is_empty():
-			h = q
-			break
-	if h == Vector3.ZERO:
-		print("[save] nobody to fight at %d grounds" % tried)
-		return
-	await p.duel("mash", 9.0, "out in the country", 25.0)
-	print("[save] in the fight: hp %.0f, foes %s" % [p.v.player_actor.hp, foes_line()])
+	await p.duel("guard", 7.0, "out in the country", 25.0)
+	print("[save] in the fight: hp %.0f, foes %s, state %s" % [p.v.player_actor.hp, foes_line(), str(we.live_of(0).get("state"))])
 	var a := full()
 	var l := foes_line()
 	var said: String = await p.save_key()
-	await p.duel("mash", 8.0, "on after F5", 25.0)
+	await p.duel("guard", 8.0, "on after F5", 25.0)
+	print("[save] eight seconds on: hp %.0f foes %s" % [p.v.player_actor.hp, foes_line()])
 	var back: String = await load_key_()
-	await p.frames(5)
 	print("[save] foes when saved: %s\n[save] foes after F9 : %s" % [l, foes_line()])
 	report("in a fight, F5 and F9", a, full(), said + " / " + back)
 	await p.idle(3.0)
+	print("[save] three seconds later: hp %.0f foes %s" % [p.v.player_actor.hp, foes_line()])
 	await out_and_back("in a fight", full())
 	print("[save] foes after Continue: %s" % foes_line())
-	await p.idle(6.0)
-	print("[save] six seconds later: hp %.0f foes %s" % [p.v.player_actor.hp, foes_line()])
+	var res := await p.duel("guard", 60.0, "to its end", 25.0)
+	we = ValleyLife.of(p.v).provider("wild") as WildEncounters
+	print("[save] the fight to its end: %s hp %.0f foes %s, encounter %s, told %s" % [JSON.stringify(res).left(200), p.v.player_actor.hp, foes_line(), str(we.live_of(0).get("state")), str(p.toasts.slice(-4).map(func(x: Dictionary) -> String: return String(x.text)))])
 	await rides_on()
 
 
