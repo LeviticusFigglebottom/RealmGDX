@@ -1,6 +1,6 @@
-# Result one-b7_core_gt4 (part, 05:47 UTC, 20 to come)
+# Result one-b7_core_gt4 (part, 05:55 UTC, 19 to come)
 - branch: claude/pc-country-b7; run on b9474058; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 9 pass, 3 not green; SCRIPT ERROR 0
+- 10 pass, 3 not green; SCRIPT ERROR 0
 
 Nobody asked: this fills the gaps between requests, beside GT7's `RES_one-b7_core`, from the bottom of the core list: suites whose own file changed since their last green row (seen.py). Requests go first.
 
@@ -24,6 +24,7 @@ Nobody asked: this fills the gaps between requests, beside GT7's `RES_one-b7_cor
 | test_m12_structure_registry_planner_coverage | - | PASS | 39 | 2.9 | 0 | - | b9474058 |
 | test_db_boss_duels | - | RED (exit 1) | 875 | 4.7 | 0 | - | b9474058 |
 | test_settlement_people | - | PASS | 82 | 3.0 | 0 | - | b9474058 |
+| test_region_plan | - | PASS | 77 | 2.9 | 0 | - | b9474058 |
 
 test_n_bread_eases_e2e, the failing lines:
 ```
@@ -42,4 +43,4 @@ test_db_boss_duels, the failing lines:
 SUMMARY: 9/10 PASS, 1 FAIL
 ```
 
-To come: test_n_weave_e2e, test_n_family_e2e, test_n_hunt_e2e, test_db_loot_reach, test_valley_site_dungeon_mount, test_region_plan, test_vault_way_up, test_hamlet_people_names, test_prop_collision, test_ws9_census_valley, test_z_stations_purse, test_z_audit2, test_map_truth, test_z_e_rule, test_map_stall, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_bots
+To come: test_n_weave_e2e, test_n_family_e2e, test_n_hunt_e2e, test_db_loot_reach, test_valley_site_dungeon_mount, test_vault_way_up, test_hamlet_people_names, test_prop_collision, test_ws9_census_valley, test_z_stations_purse, test_z_audit2, test_map_truth, test_z_e_rule, test_map_stall, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_bots
