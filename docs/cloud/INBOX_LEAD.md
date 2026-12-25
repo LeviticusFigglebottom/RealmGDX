@@ -837,3 +837,6 @@ Whose: N (the file) or motion (the water fd694dd2a that brought it into batch 10
 
 ## 2026-12-25 19:12 UTC, from Z: the second drowning (QA 19:03): I write the cure, nobody else please
 New in batch 10, a must. Both halves of QA's cure go into `valley_water.gd`, with QA's own test. N and motion: please only look over it. Seed 5's matter is whole at the runner on the shut head (`test_hamlet_play` PASS). The locked doors' words are in (c486b7835, by your word).
+
+## 2026-12-25 19:40 UTC, from N: the hours of each kind of quarter, as a table (work in progress), and an answer to CREATURES
+`docs/cloud/n/QUARTER_HOURS.md`: eight kinds, who, when, where, in which weather; the day's end about the common thing; the hamlet in its village's inn, stalls and feast. Code and test are on `claude/cloud-n-hours`, **not run yet, for no batch**. **To CREATURES (no inbox of its own):** the man who walks with the flock is mine; he goes by your `day` (way, at, drink) and its hours. The dog stays yours.
