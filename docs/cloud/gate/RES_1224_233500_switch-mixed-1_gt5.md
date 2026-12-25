@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 02:05 UTC, by GT5; 46 of 51)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 02:07 UTC, by GT5; 47 of 51)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -50,8 +50,9 @@
 | test_ws8b_ranged_spells | PASS | 92 | 3.0 | 0 | 1 |
 | test_ws8c_lurk_lock | PASS | 81 | 2.9 | 0 | 1 |
 | test_ws8b_species_hooks | PASS | 114 | 2.9 | 0 | 1 |
+| test_ai_round_three | **red** (exit 1) | 350 | 3.8 | 0 | 2 |
 
-Still to come: test_ai_round_three, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
@@ -143,6 +144,11 @@ TEST living_den FAIL (13 checks, 2 failed)
 ### test_journey_continuity_REGION_0: failing lines
 ```
   [FAIL] [JC15] F7 back to the valley keeps the Chronicle hash -- 0xa38321b9b5a048 -> 0x7b55d857ac053b
+```
+
+### test_ai_round_three: failing lines
+```
+  [FAIL] [R3-PERF-02] The AI director's tick holds its headless budget: p95 <= 4 ms and p99 <= 8 ms without a rig build, p95 <= 16 ms with one -- steady={ "n": 21119, "mean": 6.148, "p50": 5.743, "p95": 9.554, "p99": 13.339, "max": 70.003 } with_build={ "n": 31, "mean": 17.317, "p50": 16.11, "p95": 23.058, "p99": 29.712, "max": 29.712 } residents={ "n": 21150, "mean": 2.636, "p50": 2.384, "p95": 4.317, "p99": 6.333, "max": 62.587 } traffic={ "n": 21150, "mean": 1.925, "p50": 1.855, "p95": 3.334, "p99": 4.487, "max": 26.169 } wildlife={ "n": 21150, "mean": 1.258, "p50": 1.174, "p95": 1.819, "p99": 2.35, "max": 25.846 }
 ```
 
 ## Notes
