@@ -464,7 +464,7 @@ func _fit_weapon() -> void:
 	var w := ""
 	var at := 0
 	for k: String in (cfg.get("fit", {}) as Dictionary).keys():
-		if k.is_valid_int() and int(k) <= int(plan.get("tier", 1)) and int(k) > at:
+		if k.is_valid_int() and int(k) <= int(plan.get("tier", 1)) + int(cfg.get("fit_up", 0)) and int(k) > at:
 			at = int(k)
 			w = String((cfg.fit[k] as Dictionary).get("weapon", ""))
 	if w != "":
@@ -478,7 +478,7 @@ func _fit_for_tier() -> void:
 	var fit: Dictionary = cfg.get("fit", {})
 	var row := {}
 	for k: String in fit.keys():
-		if k.is_valid_int() and int(k) <= int(plan.get("tier", 1)) and (row.is_empty() or int(k) > int(row.get("_t", 0))):
+		if k.is_valid_int() and int(k) <= int(plan.get("tier", 1)) + int(cfg.get("fit_up", 0)) and (row.is_empty() or int(k) > int(row.get("_t", 0))):
 			row = (fit[k] as Dictionary).duplicate()
 			row["_t"] = int(k)
 	if row.is_empty():

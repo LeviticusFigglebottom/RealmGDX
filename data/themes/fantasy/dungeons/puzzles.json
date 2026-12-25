@@ -491,6 +491,13 @@
       "counterweight_scales": 2,
       "star_dials": 1
     },
+    "ziggurat": {
+      "star_dials": 5,
+      "statue_push": 4,
+      "pressure_plates": 4,
+      "counterweight_scales": 2,
+      "mirror_beam": 1
+    },
     "blight": {
       "sluice_pools": 3,
       "water_channels": 3,

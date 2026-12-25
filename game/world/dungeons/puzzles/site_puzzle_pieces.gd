@@ -9,6 +9,7 @@ extends RefCounted
 ## (voxels to its working part), w, d}. Things stand along the room's walls, in order, close together; what is a field
 ## (plates, mirrors, gutters, the statue's floor) lies in the room's middle, and becomes a stone table where the room is
 ## small. A room with no space at all is given it: the place is cleared, never the door, the stair or a chest.
+## Nothing solid stands where it would shut the only way past it (Space.plugs): a ledge a body wide stays a way.
 ## Every puzzle has beside its own things a tablet (what it is, what is known of it) and the part that gives to blows.
 
 const DARK_METAL := &"iron"        # theme-lint: ok (VoxelPalette group id)
@@ -25,6 +26,10 @@ const FOOT := {                            # [along the wall, out from it, heigh
 const FIELDS := {"beam": [18, 16, 14], "push": [18, 16, 14], "pipes": [16, 14, 12], "plates": [16, 14, 12, 11]}
 const TABLE_PITCH := 6
 const TABLE_HIGH := 13
+const BODY := 5                            # voxels a man's middle keeps from what stands higher than a step (SiteDungeonWalk's disc)
+
+## Tests: as until 25 December: a thing may stand where it shuts the only way past it, and an island in a ring of water is no room.
+static var planted_plug := false
 
 
 static func lay(built: Dictionary, plan: Dictionary, level: int) -> Array:
@@ -479,6 +484,8 @@ class Space extends RefCounted:
 	var room_hi := Vector3i.ZERO
 	var free := PackedByteArray()            # 1: floor under it, air above, nobody's
 	var wall := PackedByteArray()            # 1: stone at the height of a man's hip and breast
+	var stand := PackedByteArray()           # 1: a man's middle can be here: floor within a step under him, nothing at his body
+	var solid: Array[Rect2i] = []            # things set down since the room was read
 	var keep: Array[Rect2i] = []             # doors, stairs, chests: never built on
 	var sum := PackedInt32Array()
 
@@ -535,7 +542,8 @@ class Space extends RefCounted:
 		for w: Dictionary in built.get("water_pools", []):
 			var a3 := (w.lo as Vector3i) - o
 			var e3 := (w.hi as Vector3i) - o
-			if absi(int(w.surface_y) - int(o.y) - fy) < 24:
+			var up := int(w.surface_y) - int(o.y) - fy          # below the floor: what is floor there is dry (an island in a ring of water)
+			if (up > 0 or SitePuzzlePieces.planted_plug) and absi(up) < 24:
 				keep.append(Rect2i(a3.x - 2, a3.z - 2, e3.x - a3.x + 4, e3.z - a3.z + 4))
 
 	func _read() -> void:
@@ -554,9 +562,91 @@ class Space extends RefCounted:
 				for y: int in [2, 5, 8, 14, 18, 24, 29, HIGH]:
 					open = open and vol.get_voxel(x, fy + y, z) == 0
 				free[k] = int(open)
+		_stands()
 		for q: Rect2i in keep:
 			_block(q)
 		_sums()
+
+	## Where a man gets about in this room, by its plan's squares (SiteDungeonWalk asks the same of every voxel).
+	func _stands() -> void:
+		var tall := PackedByteArray()
+		tall.resize(gw * gh)
+		stand.resize(gw * gh)
+		for j in gh:
+			for i in gw:
+				var x := lo.x + i * G
+				var z := lo.y + j * G
+				var t := false
+				for y: int in [5, 8, 12, 16, 20, 24]:
+					t = t or vol.get_voxel(x, fy + y, z) != 0
+				tall[j * gw + i] = int(t)
+		for j2 in gh:
+			for i2 in gw:
+				var k := j2 * gw + i2
+				stand[k] = 0
+				if tall[k] == 1:
+					continue
+				var on := false
+				for y2 in range(fy + 3, fy - 6, -1):
+					if vol.get_voxel(lo.x + i2 * G, y2, lo.y + j2 * G) != 0:
+						on = true
+						break
+				for o: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+					var a := i2 + o.x
+					var b := j2 + o.y
+					on = on and a >= 0 and b >= 0 and a < gw and b < gh and tall[b * gw + a] == 0
+				stand[k] = int(on)
+		for q: Rect2i in solid:
+			_no_stand(q)
+
+	## Would something solid on this box of voxels shut a way? Once round it, a body's half width off: where he can stand must be one
+	## stretch (he walks past it, or it stands in a corner), not two (it is a plug: he is on one side of it or on the other).
+	func plugs(q: Rect2i) -> bool:
+		if SitePuzzlePieces.planted_plug:
+			return false
+		var g := q.grow(BODY)
+		var i0 := floori((g.position.x - lo.x) / float(G)) - 1
+		var j0 := floori((g.position.y - lo.y) / float(G)) - 1
+		var i1 := ceili((g.end.x - lo.x) / float(G)) + 1
+		var j1 := ceili((g.end.y - lo.y) / float(G)) + 1
+		var ring := PackedByteArray()
+		for i in range(i0, i1):
+			ring.append(_at(i, j0))
+		for j in range(j0, j1):
+			ring.append(_at(i1, j))
+		for i2 in range(i1, i0, -1):
+			ring.append(_at(i2, j1))
+		for j2 in range(j1, j0, -1):
+			ring.append(_at(i0, j2))
+		var parts := 0
+		for k in ring.size():
+			parts += int(ring[k] == 1 and ring[k - 1] == 0)       # ([-1]: the last, the ring is closed)
+		return parts > 1
+
+	func _at(i: int, j: int) -> int:
+		return stand[j * gw + i] if i >= 0 and j >= 0 and i < gw and j < gh else 0
+
+	## Something solid stands on this box now: no man's middle within a body's half width of it.
+	func fill(q: Rect2i) -> void:
+		solid.append(q)
+		_no_stand(q)
+
+	func _no_stand(q: Rect2i) -> void:
+		var g := q.grow(BODY)
+		for j in range(maxi(0, floori((g.position.y - lo.y) / float(G))), mini(gh, ceili((g.end.y - lo.y) / float(G)))):
+			for i in range(maxi(0, floori((g.position.x - lo.x) / float(G))), mini(gw, ceili((g.end.x - lo.x) / float(G)))):
+				stand[j * gw + i] = 0
+
+	## Do these things, each in its spot, one after the other, leave every way open?
+	func all_pass(spots: Array, feet: Array) -> bool:
+		var was := stand.duplicate()
+		var ok := true
+		for i in spots.size():
+			var q := body_of(spots[i], feet[i])
+			ok = ok and not plugs(q)
+			_no_stand(q)
+		stand = was
+		return ok
 
 	func _block(q: Rect2i) -> void:
 		for j in range(maxi(0, floori((q.position.y - lo.y) / float(G))), mini(gh, ceili((q.end.y - lo.y) / float(G)))):
@@ -604,6 +694,7 @@ class Space extends RefCounted:
 		return r
 
 	func take_spot(spot: Dictionary, foot: Array) -> void:
+		fill(body_of(spot, foot))
 		var r := body_of(spot, foot, 8)
 		take(r.position, r.end)
 
@@ -611,18 +702,20 @@ class Space extends RefCounted:
 	func along(feet: Array, _why: String) -> Array:
 		for gap: int in [5, 2]:
 			var got := _walls(feet, gap)
-			if not got.is_empty():
+			if not got.is_empty() and all_pass(got, feet):
 				return got
 		var isle := _isle(feet)
-		if not isle.is_empty():
+		if not isle.is_empty() and all_pass(isle, feet):
 			return isle
 		var one: Array = []                      # wherever each finds a wall, or a free place, by itself
 		for f: Array in feet:
 			var s: Array = _walls([f], 0)
 			if s.is_empty():
 				s = _isle([f])
+				if not s.is_empty() and not all_pass(s, [f]):
+					s = []
 			if s.is_empty():
-				var c := middle(Vector2i(ceili(int(f[0]) * 0.5) + 1, ceili(int(f[1]) * 0.5) + 1), 5, true)
+				var c := middle(Vector2i(ceili(int(f[0]) * 0.5) + 1, ceili(int(f[1]) * 0.5) + 1), 5, true, true)
 				if c.x < 0:
 					c = make_room(Vector2i(ceili(int(f[0]) * 0.5) + 1, ceili(int(f[1]) * 0.5) + 1), 5)
 				s = [{x = c.x, z = c.y, out = _open_side(c)}]
@@ -666,7 +759,7 @@ class Space extends RefCounted:
 					if back < 2:
 						continue
 					var spot := {x = x, z = z, out = d}
-					if clear(body_of(spot, foot, FRONT)):
+					if clear(body_of(spot, foot, FRONT)) and not plugs(body_of(spot, foot)):
 						spot["turn"] = fposmod(atan2(z - mid.y, x - mid.x), TAU)
 						out.append(spot)
 		out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -748,7 +841,8 @@ class Space extends RefCounted:
 		return []
 
 	## The middle nearest the room's own of a free box of half size `half`, with `rim` free round it; (-1, -1) none.
-	func middle(half: Vector2i, rim: int, round_it: bool) -> Vector2i:
+	## `open_way`: something solid stands there, and it must shut no way.
+	func middle(half: Vector2i, rim: int, round_it: bool, open_way := false) -> Vector2i:
 		var c := Vector2i(floori((room_lo.x + room_hi.x) * 0.5), floori((room_lo.z + room_hi.z) * 0.5))
 		var best := Vector2i(-1, -1)
 		var least := INF
@@ -757,7 +851,7 @@ class Space extends RefCounted:
 			for i in gw:
 				var p := lo + Vector2i(i, j) * G
 				var d := (Vector2(p) - Vector2(c)).length()
-				if d < least and clear(Rect2i(p - h, h * 2)):
+				if d < least and clear(Rect2i(p - h, h * 2)) and not (open_way and plugs(Rect2i(p - half, half * 2))):
 					least = d
 					best = p
 		return best
@@ -780,6 +874,8 @@ class Space extends RefCounted:
 					cost += 6.0 * over.get_area()
 				if p.x - h.x < 4 or p.y - h.y < 4 or p.x + h.x > vol.get_size().x - 4 or p.y + h.y > vol.get_size().z - 4:
 					continue
+				if cost < least and plugs(q):
+					cost += 400.0
 				if cost < least:
 					least = cost
 					best = p

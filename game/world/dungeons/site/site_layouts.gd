@@ -34,6 +34,7 @@ static func build(ctx: Dictionary) -> Dictionary:
 		"den": _den(L)
 		"hollow_stone": _hollow_stone(L)
 		"rootwork": _rootwork(L)
+		"stepped_mount": _stepped_mount(L)
 		_: _organic(L)
 	return L.finish()
 
@@ -2954,8 +2955,7 @@ static func _rootwork(L: Lay) -> void:
 				if c.y == at.y + hs and L.in_grid(c + DOWN):
 					gates.append(i)
 			var g: int = L.R.pick(gates)
-			var gate: Vector2i = ring[g]
-			var mouth := gate + DOWN
+			var mouth: Vector2i = (ring[g] as Vector2i) + DOWN
 			L.entry = L.add1(mouth, "entrance", _fl(L, 1))
 			var arc := _arc(L, ring, g, clampi(n * 2 / 3, 3, ring.size() - 1), "room", _fl(L, 0))
 			L.link(L.entry, String(arc.ids[g]))
@@ -2975,6 +2975,129 @@ static func _rootwork(L: Lay) -> void:
 			L.exit_down = heart
 			L.room(heart).role = "stair_down"
 	_end_rooms(L, true)
+
+
+## A stepped mount from within: terraces, each a small step up or down (the kind's `floors`, lowest first) from the next,
+## and flights between them. Variants: processional (one great stair straight up the middle, a terrace opening off it to either side at
+## every landing, the shrine at its head), switchback (a terrace is walked to its end before the flight to the next one, the
+## flights at alternate ends), well (a terrace round a terrace, stepping down to the floor in the middle: the first flight by
+## the gate, the last on the far side).
+static func _stepped_mount(L: Lay) -> void:
+	var n := L.n()
+	L.jitter_along = 0.0                                     # the flights stand in line
+	var head := ""
+	match L.variant:
+		"switchback": head = _mount_switchback(L, n)
+		"well": head = _mount_well(L, n)
+		_: head = _mount_processional(L, n)
+	L.loops(clampf(float(L.ctx.loop_ratio) * float(L.K.get("loop_bias", 1.0)), 0.0, 0.5), [L.entry, head])
+	if bool(L.ctx.last):
+		L.boss = head
+		L.room(head).role = "boss"
+	else:
+		L.exit_down = head
+		L.room(head).role = "stair_down"
+	for id: String in L.by_id.keys():
+		if L.degree(id) == 1 and id != L.entry and id != head and L.R.chance(0.5):
+			L.room(id).role = "side"
+	L.reorient(L.R.i(0, 7))
+	L.blocked = {}                                           # what was kept clear beside the head is free rock again
+
+
+## The cells beside the head of the stair stay rock while the terraces are laid out: the shrine grows into them.
+static func _mount_clear(L: Lay, c: Vector2i) -> void:
+	for d: Vector2i in [EAST, WEST]:
+		if L.is_free(c + d):
+			L.blocked[c + d] = true
+
+
+static func _mount_processional(L: Lay, n: int) -> String:
+	var w := L.cap(3 if n < 10 else 5)
+	var h := clampi(int(ceil(float(n) / float(w))) + 1 + (1 if L.R.chance(0.4) else 0), 3, L.max_cells)
+	L.grid(w, h)
+	var cx := w / 2
+	if w > 3 and L.R.chance(0.4):                          # the stair is not always in the middle of it
+		cx += 1 if L.R.chance(0.5) else -1
+	var rising := L.R.chance(0.5)                            # up to the head, or down to it
+	var stair: Array[String] = []
+	for r in h:
+		var id := L.add1(Vector2i(cx, h - 1 - r), "entrance" if r == 0 else "hall", _fl(L, r if rising else h - 1 - r))
+		if r > 0:
+			L.link(stair[r - 1], id)
+		stair.append(id)
+	L.entry = stair[0]
+	var head: String = stair[h - 1]
+	(L.room(head).tags as Array).append("great")
+	_mount_clear(L, Vector2i(cx, 0))
+	# the terraces: rows of rooms on the landing's own floor, out from the stair, longer or shorter as it falls
+	var ends := {}                                           # [landing, side] -> the last room of that row so far
+	var guard := 0
+	while L.rooms.size() < n and guard < 200:
+		guard += 1
+		var r := L.R.i(1, h - 2)
+		if L.R.chance(0.15):
+			r = 0
+		var side := 1 if L.R.chance(0.5) else -1
+		var key := Vector2i(r, side)
+		var from: String = ends.get(key, stair[r])
+		var c := _pos(L, from) + Vector2i(side, 0)
+		if not L.is_free(c):
+			continue
+		var id := L.add1(c, "room", int(L.room(stair[r]).floor_y))
+		L.link(from, id)
+		ends[key] = id
+	return head
+
+
+static func _mount_switchback(L: Lay, n: int) -> String:
+	var w := L.cap(3 if n <= 8 else (4 if n <= 14 else 5))
+	var h := clampi(int(ceil(float(n - 1) / float(w))) + 1, 3 if n > 5 else 2, L.max_cells)
+	L.grid(w, h)
+	var left := L.R.chance(0.5)
+	var inset := 1 if w > 3 else 0
+	var x := L.R.i(0, inset) if left else w - 1 - L.R.i(0, inset)
+	var rising := L.R.chance(0.5)
+	var at := L.add1(Vector2i(x, h - 1), "entrance", _fl(L, 0 if rising else h - 1))
+	L.entry = at
+	for r in h - 1:                                          # along the terrace to its far end, then up
+		left = not left
+		var to := L.R.i(0, inset) if left else w - 1 - L.R.i(0, inset)
+		var d := signi(to - x)
+		while x != to:
+			x += d
+			var id := L.add1(Vector2i(x, h - 1 - r), "room", int(L.room(at).floor_y))
+			L.link(at, id)
+			at = id
+		var up := L.add1(Vector2i(x, h - 2 - r), "hall", _fl(L, r + 1 if rising else h - 2 - r))
+		L.link(at, up)
+		at = up
+	(L.room(at).tags as Array).append("great")
+	_mount_clear(L, Vector2i(x, 0))
+	L.fill(n, "room", [L.entry, at])
+	return at
+
+
+static func _mount_well(L: Lay, n: int) -> String:
+	var wide := L.max_cells >= 5 and n >= 11
+	var o := 1 if wide else 0
+	L.grid(5 if wide else 3, 5 if wide else 4)
+	var top := L.floors.size() - 1
+	var mid := _fl(L, top / 2)
+	var head := L.add1(Vector2i(o + 1, o + 1), "hall", _fl(L, 0))
+	(L.room(head).tags as Array).append("great")
+	var ring := _ring_cells(Rect2i(o, o, 3, 3))
+	var g := ring.find(Vector2i(o + L.R.i(0, 2), o + 2))
+	var foot: Vector2i = ring[g]
+	L.entry = L.add1(foot + DOWN, "entrance", _fl(L, top))
+	var arc := _arc(L, ring, g, clampi(n - 2 if not wide else n / 2, 3, 7), "room", mid)
+	L.link(L.entry, String(arc.ids[g]))
+	var door := _far_door(L, arc, head)
+	L.link(door if door != "" else String(arc.ids[g]), head)
+	if wide:                                                 # the uppermost terrace, to both sides of the gate
+		var rim := _ring_cells(Rect2i(0, 0, 5, 5))
+		_arc(L, rim, rim.find(foot + DOWN), n - L.rooms.size() + 1, "room", _fl(L, top), L.entry)
+	L.fill(n, "room", [head])
+	return head
 
 
 static func _touches(L: Lay, id: String) -> bool:

@@ -122,6 +122,94 @@
    "water": "#5a4a90",
    "line": "The light stands in the walls"
   },
+  "ziggurat": {
+   "ambient": [
+    "#5a5648",
+    0.6
+   ],
+   "fog": [
+    "#141610",
+    0.009
+   ],
+   "vfog": [
+    "#6a6444",
+    0.013
+   ],
+   "fill": [
+    "#e4d09a",
+    0.6,
+    9.0
+   ],
+   "lights": {
+    "torches": [
+     "#ffb45c",
+     1.8,
+     5.5
+    ],
+    "braziers": [
+     "#ffa63c",
+     2.6,
+     8.0
+    ],
+    "bowls": [
+     "#ffb040",
+     3.0,
+     9.0
+    ],
+    "sky": [
+     "#fff0c0",
+     4.2,
+     13.0
+    ]
+   },
+   "tints": {
+    "dcobble": [
+     "#a08a68",
+     "#947e5e",
+     "#887254",
+     "#ac9674",
+     "#b8a280"
+    ],
+    "sashlar": [
+     "#a08a68",
+     "#947e5e",
+     "#887254",
+     "#ac9674",
+     "#b8a280"
+    ],
+    "dplaster": [
+     "#a84c34",
+     "#9a4430",
+     "#8c3c2a",
+     "#b4583e",
+     "#c0644a"
+    ],
+    "cstone": [
+     "#b4a484",
+     "#c0b090",
+     "#ccbc9c",
+     "#d8c8a8",
+     "#a09070"
+    ],
+    "dmortar": [
+     "#6a5a42",
+     "#74644a"
+    ],
+    "dflag": [
+     "#7c6c50",
+     "#887858",
+     "#948462",
+     "#a0906c"
+    ]
+   },
+   "air": [
+    "dust",
+    "#f0dca0",
+    90
+   ],
+   "water": "#4a5a3a",
+   "line": "Somebody has kept the count"
+  },
   "blight": {
    "ambient": [
     "#4a4a34",

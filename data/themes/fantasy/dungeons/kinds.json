@@ -134,6 +134,58 @@
     "den": 0.3
    }
   },
+  "ziggurat": {
+   "boss_clear": 72,
+   "boss_ceil": 94,
+   "origin_story": "crypt",
+   "style": "stepped_mount",
+   "entrance": "ziggurat_door",
+   "pitch": 236,
+   "room_half": [76, 84],
+   "corridor_w": [52, 58],
+   "corridor_h": 52,
+   "loop_bias": 0.9,
+   "occupancy": 0.8,
+   "floors": [24, 32, 40, 48, 56],
+   "ceil": [56, 68],
+   "ambience": {"moisture": 0.12, "fluid": "", "light": 0.45, "growth": "root"},
+   "builder_cultures": {"canopy_kin": 5, "wellfolk": 1},
+   "factions": {"day_keepers": 6, "beasts": 1, "grave_robbers": 1},
+   "purposes": {
+    "entrance": ["upper_doorway"],
+    "hall": ["great_stair"],
+    "room": ["calendar_hall", "offering_terrace", "jaguar_hall", "day_keepers_cells", "rooted_hall", "ball_court"],
+    "side": ["incense_cell"],
+    "reward": ["jade_store"],
+    "key": ["regalia_room"],
+    "lever": ["shutter_winch"],
+    "boss": ["sun_shrine"],
+    "secret": ["first_shrine"],
+    "stair_up": ["terrace_flight"],
+    "stair_down": ["under_stair"],
+    "set_piece": ["star_shaft"]
+   },
+   "shapes": {
+    "room": {"rect": 1},
+    "hall": {"hall": 1},
+    "boss": {"rect": 1},
+    "side": {"rect": 1}
+   },
+   "features": {
+    "hall": ["pillar_rows"],
+    "room": ["statues"],
+    "boss": ["statues"],
+    "side": ["rubble"]
+   },
+   "mechanics": {"lift": 3, "seal": 2, "collapse_floor": 1},
+   "traps": {"falling_stone": 3, "snare": 2, "tripwire": 2, "pit": 1},
+   "rewards": {"relic": 4, "cache": 2, "hoard": 1, "lore": 1},
+   "reasons": {"missing_party": 4, "stolen_relic": 3, "lost_apprentice": 1},
+   "storeys_per_level": 1,
+   "links": "stair",
+   "variants": {"processional": 3, "switchback": 2, "well": 2},
+   "sizes": {"den": 0.15}
+  },
   "blight": {
    "boss_clear": 72,
    "boss_ceil": 104,
@@ -3501,6 +3553,20 @@
    ],
    "live": "skeleton"
   },
+  "day_keepers": {
+   "guard": [
+    "serpent_cult",
+    "were_jaguar"
+   ],
+   "lair": [
+    "vine_horror",
+    "giant_serpent"
+   ],
+   "boss": [
+    "were_jaguar"
+   ],
+   "live": "skeleton"
+  },
   "blighted": {
    "guard": [
     "blight_hound",
@@ -4255,10 +4321,7 @@
    "sunken_temple": 1
   },
   "overgrown_ziggurat": {
-   "sunken_temple": 2,
-   "catacomb": 1,
-   "cult_shrine": 1.5,
-   "crypt": 0.5
+   "ziggurat": 1
   },
   "drowned_village": {
    "flooded_depth": 1,

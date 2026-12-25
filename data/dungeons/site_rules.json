@@ -336,6 +336,14 @@
         "druse": 2
       }
     },
+  "stepped_mount": {
+      "doc": "A stepped mount seen from within: terraces, each a small step above or below the next. Variants: processional (one great stair up the middle, the terraces opening off it to both sides, the shrine at its head), switchback (each terrace walked to its end before the flight to the next), well (a terrace round a terrace, stepping down to the floor under the light shaft).",
+      "variants": {
+        "processional": 3,
+        "switchback": 2,
+        "well": 2
+      }
+    },
   "rootwork": {
       "doc": "Where a blight sits. Variants: heart (its chamber in the middle, a ring about it, roots running out to dead ends), taproot (one great root winding down, lesser ones off it), rot (small holes run together, more crawls than ways).",
       "variants": {

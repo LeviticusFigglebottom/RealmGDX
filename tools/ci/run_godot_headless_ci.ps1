@@ -401,6 +401,10 @@ $godotSuites = @(
     @{ Name = "test_db_mouths_walk"; Script = "res://world/dungeons/db/tests/test_db_mouths_walk.gd" },
     # Nobody stands with his nose to a shut door, as he is set down or when the hero tries the lock.
     @{ Name = "test_db_by_the_door"; Script = "res://world/dungeons/db/tests/test_db_by_the_door.gd" },
+    # Cloud DB: every thing of a riddle within his reach, and none of them shuts a way (every kind, every level; ~40 min whole, kinds= and seeds= narrow it).
+    @{ Name = "test_db_riddle_reach"; Script = "res://world/dungeons/db/tests/test_db_riddle_reach.gd" },
+    # Cloud DB: quick save and load with a riddle half done, on a sprung trap, in the lord's fight (LivingValley, ~9 min).
+    @{ Name = "test_db_save_worst"; Script = "res://scenes/valley/tests/test_db_save_worst.gd" },
     @{ Name = "test_db_own"; Script = "res://world/dungeons/db/tests/test_db_own.gd" },
     @{ Name = "test_db_judge"; Script = "res://world/dungeons/db/tests/test_db_judge.gd" },
     @{ Name = "test_db_judge_live"; Script = "res://world/dungeons/db/tests/test_db_judge_live.gd" },
