@@ -1368,3 +1368,6 @@ The guided road ends with "In Wiloven, south-west of here, they've barred their 
 - **Cause:** `ValleyHamlets.free_goal`: farther than `HOME_M` (170) from the market cross it takes `near[0]`, whichever village is nearest where he stands, whatever he was sent for.
 - **Cure:** while the matter of the village named at home (`_words_of_nearest`) is still `posted`, keep its line on the road too; the nearest place only when he has been there or it is over.
 - The compass home to the market is **cured** on afbf83d0a: of 668 people none is looked for at the market cross any more, and Ruairidh was found by it. Thank you.
+
+## 2026-12-25 12:40 UTC, from DB: READY for batch 10
+`claude/cloud-db-new-lands` **d187d7932b05c46dbb9f0e039844cdc21deb2463**, on your 1fc28908d with worldgen's 29f563fed in it; no conflict with your 82690425f (looked at just now). Game files and data only. Your red `test_db_trophy` TR1 is answered in it: 48 of 48, a physician's bag, a throat-crystal, a sun mask. `test_country_kept` and `test_country_settings` whole on this sha. New goldens in `test_region_plan`: a new journey's country may hold a blight's heart. Proof: top of STATUS_DB.
