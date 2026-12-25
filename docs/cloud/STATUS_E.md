@@ -2,9 +2,24 @@
 
 Cloud E is a cloud thread working from the user's main channel. It never pushes integration, main or a lane branch.
 
-## Handoff (2026-12-24 ~22:40 UTC)
+## Handoff (2026-12-25 ~14:45 UTC)
 
-Read this first. Everything below "## Now" is history. Cloud E never pushes a trunk, cloud-z-all, the hub's CI or a lane branch.
+Read this first. Everything below "## Now" is history. Cloud E never pushes a trunk, a batch, the hub's CI or a lane branch.
+
+### Branches (all pushed; full shas)
+| Branch | Sha | Base | State |
+| --- | --- | --- | --- |
+| `claude/project-thread-j29d3b` (follow-up) | `1e0e66397ad5219c9bfa4274b8717ad841507c0e` | `claude/cloud-z-batch10` `6f17d837` | **READY, not merged; fast-forward of batch 10 at 6f17d837.** = batch 10 + d3c2271f (data_tools installs ffmpeg; DIALOGUE.md counts) + 1e0e6639 (DIALOGUE.md on batch 10: 935 symbols / 5,693 fragments, people.json row, the dead `people.pole_phrase` tag now `people.trait_gossip`). GitHub: datalint, chronicle, overhaul_checks success; data_tools 108/112 (batch 10 alone: 104/112) |
+
+### Open steps for the next lead
+1. Take `claude/project-thread-j29d3b` (1e0e6639) into `claude/cloud-z-batch10` (fast-forward if batch 10 has not moved). It clears datalint and the four audio gates. Not batch 9 (closed).
+2. Batch 10's own reds, left to their lanes:
+   - input_lint tests + key_text_lint (K02): `data/stories/lines/beams.json:455` and `data/themes/prehistoric/stories/lines/beams.json:224`, "goes on holding the end of the beam", read as the key name End. Reword, or teach K02 that "the end of" is not a key.
+   - op_lint tests + check: `game/scenes/valley/living_valley.gd` now has 5 kept lambdas against a baseline of 4 (lines 1518, 1527, 4229, 5242, 5268); one is new. Rewrite it as the lint's head says, or raise the baseline on purpose.
+3. data_tools now takes 1,500-1,600 s of its 1,800 s limit; one slow runner will cancel it again. Raise `timeout-minutes` to 45 or split the job.
+4. DIALOGUE.md counts go stale whenever a branch adds lines: run `python3 tools/doccounts/doccounts.py` before pushing new lines.
+
+## Now" is history. Cloud E never pushes a trunk, cloud-z-all, the hub's CI or a lane branch.
 
 Done by the lead: `claude/one` = b7919ac0 (all four checks green), `claude/cloud-z-next5` has it (c51d725a), hub data_tools installs ui_art.
 
