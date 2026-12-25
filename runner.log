@@ -427,3 +427,10 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 04:27:36 1225_042014_weapons-slopesP1_gt3 {'name': 'test_river_fall', 'verdict': 'PASS', 'rc': 0, 'sec': 77, 'peak': 3.4, 'se': 0, 'leak': False, 'beside': 1, 'end': '04:27'}
 04:27:48 1225_042014_weapons-slopesP1_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 134, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 0, 'end': '04:27'}
 04:28:52 1225_042014_weapons-slopesP1_gt3 {'name': 'test_settlement_dress', 'verdict': 'PASS', 'rc': 0, 'sec': 75, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:28'}
+04:30:05 1225_042014_weapons-slopesP1_gt3 {'name': 'test_yard_animals', 'verdict': 'PASS', 'rc': 0, 'sec': 71, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 1, 'end': '04:30'}
+04:32:02 1225_041217_creatures_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'red', 'rc': 1, 'sec': 802, 'peak': 4.8, 'se': 1, 'leak': True, 'beside': 2, 'end': '04:32'}
+04:32:35 1225_041217_creatures_gt3 {'name': 'probe_fossil.run2', 'verdict': 'red', 'rc': 1, 'sec': 2, 'peak': 0, 'se': 1, 'leak': False, 'beside': 1, 'end': '04:32'}
+04:35:12 1225_042014_weapons-slopesP1_gt3 {'name': 'test_old_jetty', 'verdict': 'red', 'rc': 1, 'sec': 455, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 1, 'end': '04:35'}
+04:37:25 1225_041217_creatures_gt3 {'name': 'probe_fossil.run2', 'verdict': 'PASS', 'rc': 0, 'sec': 199, 'peak': 4.3, 'se': 1, 'leak': True, 'beside': 1, 'end': '04:37'}
+04:40:55 1224_233500_switch-first-a_gt3 {'name': 'test_valley_mounts.run2.alone', 'verdict': 'red', 'rc': 1, 'sec': 210, 'peak': 4.0, 'se': 0, 'leak': True, 'beside': 0, 'end': '04:40'}
+04:44:37 1225_041217_creatures_gt3 {'name': 'probe_fossil_in_the_snows.run2', 'verdict': 'red', 'rc': -15, 'sec': 223, 'peak': 4.3, 'se': 0, 'leak': False, 'beside': 0, 'end': '04:44'}

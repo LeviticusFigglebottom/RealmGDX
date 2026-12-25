@@ -1,0 +1,1 @@
+{"req": "1225_043721_perf-life8_gt3", "name": "test_life_births_deaths", "wt": "/home/user/w/pl8", "cmd": "exec $G --headless --path game --script res://tests/life/test_life_births_deaths.gd", "guard": 2700, "mem": 3.3}

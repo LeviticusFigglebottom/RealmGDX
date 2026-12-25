@@ -311,5 +311,17 @@
  "1225_042014_weapons-slopesP1_gt3": {
   "branch": "claude/prod-living-waters",
   "commit": "857a8862b"
+ },
+ "1225_043721_perf-life8_gt3": {
+  "branch": "claude/prod-perf-life8",
+  "commit": "c93964e13"
+ },
+ "1225_044127_motion-ride_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "35658503d"
+ },
+ "1225_044249_creatures_gt3": {
+  "branch": "claude/prod-creatures-bodies",
+  "commit": "e594adaf0"
  }
 }
