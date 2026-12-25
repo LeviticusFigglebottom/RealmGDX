@@ -4,6 +4,11 @@
 
 **test_horse_ride, 92 of 93: the same red as on 2860be850 (GT3), to the centimetre** (WALL, the hill of half-metre steps: 26.9 m against 38.6 m, 0.00 m aside). Between the two commits only tests and `rig_actor.gd` changed, no line of the horse's.
 
+**test_horse_river_country: the water rows (CR0 to CR3) are green; two of the new ones are red, and both say more of the test than of the horse.**
+- CR4's plant: looking level (`along_ground = false`) she is as fast and as straight as with the look on both climbs: road 8.5 m up in 36, 5.3 s each way; hillside 16.4 m up in 36, 7.0 s each way. She gallops well there, but these two stretches do not show what the look is good for (0 of 2 worse). The yard's hill in test_horse_ride does show it. Only the first climb that is open is asked; the plant could go through all six.
+- CR5's shallow: 0 lines found, so nothing was ridden. The search finds no shallow of the asked sort in this country; it is not that she failed to wade.
+- CR5's first half is green, on 3 lines ridden of 41 found.
+
 test_valley_mounts and test_ride_beats_running are not run here: c735d44ed replaces this commit (RES_1225_054417_motion-ride_gt4).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
