@@ -1,6 +1,6 @@
-# Result 1225_final_twenty_gt6 (part, 2 to come, by GT6)
+# Result 1225_final_twenty_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-z-final @ 9a202aef; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT6, 21:12 UTC, before part d, by the lead's word: journeys of number 2 begun and saved on OLD = 9a202aef1b (the build the owner played), read by OLD and by NEW = claude/cloud-z-final 86ae59887d17f9c17901e4ab49d78837c8509591.** Journeys 0 to 5 first (the script counts from 0), then 6 to 9. Of country_by_setting.gd only the loop's bounds come from outside. OLD's side is begun anew: the files of this afternoon were not pushed. **Journeys 10 to 19 run at GT4 (RES_1225_final_twenty_gt4).**
 
@@ -8,6 +8,7 @@
 |---|---|---|---|---|---|
 | final_0_1 | 9a202aef | pass | 229 | 3.4 | 0 |
 | final_2_3 | 9a202aef | pass | 239 | 3.4 | 0 |
+| final_4_5 | 9a202aef | pass | 241 | 3.4 | 0 |
 
 final_0_1 @ 9a202aef, lines asked for:
 ```
@@ -49,6 +50,28 @@ WAYS: done
 rc 0
 == compare
 2 countries {'bridge': 3, 'dungeon': 34, 'ground': 160, 'hamlet': 9, 'house': 379, 'journey': 2, 'nest': 6, 'place': 67, 'river': 2, 'road': 81, 'site': 264, 'wayside': 78}
+differ: {}
+compare rc 0
+```
+
+final_4_5 @ 9a202aef, lines asked for:
+```
+== OLD 9a202aef, journeys 4 to 5
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+SAVED 4 true true  { "preset": "shattered_provinces", "seed": 129333, "jump_in_year": 22, "player_slots": [0], "home_land": "taiga" }
+WAY 4 ["shattered_provinces", 129333, "taiga", 2] things 417 39431 ms
+SAVED 5 true true  { "preset": "daggerfall_classic", "seed": 135484, "jump_in_year": 42, "player_slots": [0], "home_land": "birch_hills" }
+WAY 5 ["daggerfall_classic", 135484, "birch_hills", 2] things 523 39025 ms
+WAYS: done
+rc 0
+== NEW 86ae5988
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+WAY 4 ["shattered_provinces", 129333, "taiga", 2] things 417 41512 ms
+WAY 5 ["daggerfall_classic", 135484, "birch_hills", 2] things 523 36445 ms
+WAYS: done
+rc 0
+== compare
+2 countries {'bridge': 2, 'dungeon': 36, 'ground': 185, 'hamlet': 9, 'house': 218, 'journey': 2, 'nest': 8, 'place': 79, 'river': 2, 'road': 97, 'site': 189, 'wayside': 113}
 differ: {}
 compare rc 0
 ```
