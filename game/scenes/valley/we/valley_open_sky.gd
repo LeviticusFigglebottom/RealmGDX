@@ -186,6 +186,26 @@ func _look_round(lv: Node, w: ValleyWorld, a: RigActor) -> void:
 		shade = shade or d <= 3.5
 
 
+## The foot of the tree nearest `at` within `reach` metres, Vector2.INF for none.
+static func tree_near(w: ValleyWorld, at: Vector2, reach: float) -> Vector2:
+	var best := Vector2.INF
+	var v := w.overworld as VoxelOverworld if w != null and is_instance_valid(w.overworld) else null
+	if v == null:
+		return best
+	var cell := VoxelOverworld.SHADOW_CELL_M
+	var least := reach
+	for nm: String in v._tree_hash:
+		var cells: Dictionary = v._tree_hash[nm]
+		for cz in range(floori((at.y - reach) / cell), floori((at.y + reach) / cell) + 1):
+			for cx in range(floori((at.x - reach) / cell), floori((at.x + reach) / cell) + 1):
+				for tx: Transform3D in cells.get(Vector2i(cx, cz), []):
+					var d := Vector2(tx.origin.x, tx.origin.z).distance_to(at)
+					if d < least:
+						least = d
+						best = Vector2(tx.origin.x, tx.origin.z)
+	return best
+
+
 ## How far (m) each tree within `reach` stands, nearest first.
 static func trees_near(w: ValleyWorld, p: Vector3, reach: float) -> PackedFloat32Array:
 	var out := PackedFloat32Array()

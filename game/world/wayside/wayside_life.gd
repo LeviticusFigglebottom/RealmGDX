@@ -430,7 +430,11 @@ func open_card(lv: Node, sc: Dictionary) -> Dictionary:
 		title = String(spec.get("title", kind))
 		var night := WaysideModel.is_night(d, float(f["hour"]))
 		var bk := "body_night" if night and spec.has("body_night") else "body_day"
-		if spec.has("body_" + String(f["season"])):
+		var falls := "snow" if String(f["sky_asks"]) == "wet" and WeatherActs.rain01(_session(lv)) <= 0.0 else String(f["sky_asks"])
+		var sky := "body_" + falls + ("_night" if night else "")      # cloud WE: nobody sits barefoot in the rain
+		if String(f["sky_asks"]) != "" and spec.has(sky):
+			bk = sky
+		elif spec.has("body_" + String(f["season"])):
 			bk = "body_" + String(f["season"])
 		body = WaysideModel.fill(d, String(spec.get(bk, spec.get("body_day", ""))), v)
 		choice_ids = spec.get("choices", ["leave"])
@@ -698,6 +702,7 @@ func _sync_bodies(lv: Node, pos: Vector3) -> void:
 	for id: String in want.keys():
 		if not _bodies.has(id):
 			_bodies[id] = _make_body(lv, want[id])
+		_wet_fire(lv, _bodies[id]["root"], String((want[id] as Dictionary)["kind"]))
 		_fill_body(lv, _bodies[id], want[id], rigs)
 
 
@@ -717,9 +722,26 @@ func _make_body(lv: Node, sc: Dictionary) -> Dictionary:
 		fire.light_color = Color(float(fl[0]), float(fl[1]), float(fl[2]))
 		fire.light_energy = 1.6
 		fire.omni_range = 7.0
+		fire.name = "Fire"
 		fire.position = Vector3(0, 0.5, 0)
 		root.add_child(fire)
 	return {"root": root, "rigs": [], "anims": [], "looks": [], "key": _res_key, "doc": d.get("version", 1)}
+
+
+## Cloud WE: rain or snow puts an open fire out: no light, no smoke (a clamp's turf keeps it dry). Dry again, it is lit again.
+func _wet_fire(lv: Node, root: Node3D, kind: String) -> void:
+	var fire := root.get_node_or_null(^"Fire") as OmniLight3D
+	if fire == null or kind == "charcoal":
+		return
+	fire.visible = not drowned(lv)
+	var smoke := root.get_node_or_null(^"Smoke") as CPUParticles3D
+	if smoke != null:
+		smoke.emitting = fire.visible
+
+
+## Whether so much falls now that a fire under the open sky is out.
+static func drowned(lv: Node) -> bool:
+	return WeatherActs.damp01(_session(lv)) >= WeHandLight.DROWN
 
 
 ## A column of smoke (a charcoal clamp's thick and slow, a camp fire's thin): one CPUParticles3D, a few quads.

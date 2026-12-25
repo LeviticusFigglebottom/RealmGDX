@@ -374,7 +374,7 @@ func _mats() -> Array:
 ## The node of a grown body: near and far mesh, walls, parts, lamps. The studio builds with it too.
 static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float, fine: Material = null) -> Dictionary:
 	var node := Node3D.new()
-	var out := {"node": node, "parts": [], "lights": [], "body": null}
+	var out := {"node": node, "parts": [], "lights": [], "flames": [], "body": null}
 	var body := StaticBody3D.new()
 	body.name = "Walls"
 	node.add_child(body)
@@ -395,6 +395,7 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 			fl.position = f["pos"]
 			fl.visibility_range_end = FLAME_M
 			node.add_child(fl)
+			(out["flames"] as Array).append(fl)
 		for l: Dictionary in made["lights"]:
 			var om := OmniLight3D.new()
 			om.light_color = l["color"]
@@ -508,11 +509,38 @@ func _tend_one(id: String, d: float) -> void:
 	var body: StaticBody3D = u["body"]
 	if (body.collision_layer != 0) != on:
 		body.collision_layer = 1 if on else 0
+	var dead := _wet_fires(id, u, d)
 	for l: Dictionary in u["lights"]:
 		var om: OmniLight3D = l["light"]
-		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0
+		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0 and not _out_of_fire(om, dead)
 		om.light_energy = float(l["energy"]) * _night
 	_tend_people(id, u, d)
+
+
+## Cloud WE: rain or snow puts out what burns under the open sky; a hearth, a covered brazier, a beacon in its lantern burn on. Dry again, they
+## are lit again. Returns the fires that are out. Whether something is over a fire is asked of the walls, once, when they stand.
+func _wet_fires(id: String, u: Dictionary, d: float) -> Array:
+	var out: Array = []
+	if (u["flames"] as Array).is_empty() or d >= SOLID_M:
+		return out
+	if not u.has("roofed"):
+		if not is_inside_tree() or (u["body"] as StaticBody3D).collision_layer == 0 or int(u.get("asked", 0)) < 3:
+			u["asked"] = int(u.get("asked", 0)) + 1      # the walls are in the physics a frame or two after they are set down
+			return out
+		u["roofed"] = (u["flames"] as Array).map(func(f: VoxelFlame) -> bool: return WeShelter.over(get_world_3d().direct_space_state, f.global_position + Vector3(0.0, 0.3, 0.0)))
+	var sky := sky_at(id)
+	var wet := bool(sky["acts"]) and float((WeatherActs.rules()["damp"] as Dictionary).get(String(sky["state"]), 0.0)) >= WeHandLight.DROWN
+	for i in (u["flames"] as Array).size():
+		var f: VoxelFlame = u["flames"][i]
+		f.visible = not wet or bool(u["roofed"][i])
+		if not f.visible:
+			out.append(f)
+	return out
+
+
+## Whether light `om` is one of these fires' own.
+static func _out_of_fire(om: OmniLight3D, dead: Array) -> bool:
+	return dead.any(func(f: VoxelFlame) -> bool: return f.position.distance_to(om.position) < 1.6)
 
 
 ## Somebody is at work there: an hour of its people's, and it is no ruin.

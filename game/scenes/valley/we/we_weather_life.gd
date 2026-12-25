@@ -143,6 +143,7 @@ func read(first := false) -> void:
 	var now := WeatherActs.shelter(v)
 	if director != null and director.settlements != null and is_instance_valid(director.settlements):
 		director.settlements.sky(crowd_asks(now), m, first or _leapt > 0.0)      # the people of the other settlements go by the same sky
+	_send_beasts(now, first or _leapt > 0.0)
 	if now == shelter and not first:
 		return
 	var was := shelter
@@ -168,6 +169,27 @@ func read(first := false) -> void:
 		_calls.append({"lines": (doc().get("hamlet_sky", {}) as Dictionary).get("washing", []), "who": "any", "left": CALL_FOR_S})
 		if now == &"hard":
 			_calls.append({"lines": doc().get("goods", []), "who": "keeper", "left": CALL_FOR_S})
+
+
+## The wild herds under the trees, the wayfarers of the country's roads at the verge: hard weather alone moves them.
+func _send_beasts(now: StringName, at_once: bool) -> void:
+	if director == null:
+		return
+	var hard := now == &"hard"
+	var wl := director.wildlife
+	if wl != null and is_instance_valid(wl) and wl.sheltering != hard:
+		if not wl.trees_fn.is_valid():
+			wl.trees_fn = _tree_near
+		wl.sheltered_at_once = at_once
+		wl.sheltering = hard
+	if director.roadside_travellers != null and is_instance_valid(director.roadside_travellers):
+		director.roadside_travellers.waits = hard
+
+
+## The foot of the tree nearest `at` within `reach` metres, Vector2.INF for none.
+func _tree_near(at: Vector2, reach: float) -> Vector2:
+	var w: Variant = director.world if director != null else null
+	return ValleyOpenSky.tree_near(w as ValleyWorld, at, reach) if w is ValleyWorld else Vector2.INF
 
 
 ## What the sky asks of the settlements' people: rain besides keeps everybody from the well.
