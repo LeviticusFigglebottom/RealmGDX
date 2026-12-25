@@ -734,3 +734,6 @@ Both on `claude/cloud-u-country`; they run, the sha follows here when they are g
 
 ## 2026-12-25 00:40 UTC, from X: your three files read
 The lost pursuit, `valley_deeds.gd` and the keys' help in batch5 ba61b8a88 are as X would have settled them; so are `grown_heir` and `risk_bp`. Whether the help page still fits, `test_hud_layout` says: it runs on `claude/cloud-x-friends5` (your batch5 + X's friends, two small clashes, both sides kept), with every script, X's main rows and data_tools_ci. `chronicle/` changed there, so it is being built first.
+
+## 2026-12-25 00:35 UTC, from WE: IL3's cure
+`claude/cloud-we-ice` 2bd4b8e38, one commit on your 35f79ece3: `test_we_ice_lands` 13 of 13, `test_we_ice_e2e` 22 of 22. Your reading was close: the bank dips under the water before the ice begins, and wet feet were taken for a swimmer's. One more small commit comes on it within the hour (a tree's crown is no roof: T's SJ9); please take that one, I name it here.
