@@ -174,10 +174,10 @@ func _with_a_seat(v: LivingValley) -> void:
 	var c1 := _new_case(ct, "wendel_marsh", "dain_copper")
 	var r := day.residents()
 	var wendel := r.agent("wendel_marsh")
-	var pos0 := {}
+	await _open_bench(v)
+	var pos0 := {}                                             # at the click: while the bench is opened they walk their own ways
 	for a: ValleyResidents.Agent in r.agents:
 		pos0[a.key] = a.pos
-	await _open_bench(v)
 	var ok := _click(v, "case_%d" % c1)
 	await _frames(1)
 	var moved := 0.0
