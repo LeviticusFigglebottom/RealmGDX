@@ -1,6 +1,6 @@
-# Result 1225_113039_sk-traces_gt4 (part, 17:07 UTC, 5 to come)
+# Result 1225_113039_sk-traces_gt4 (part, 17:12 UTC, 4 to come)
 - branch: claude/cloud-sk-magic-ten as joined into claude/cloud-z-batch10; run on 303b539c, 5c5f66ad; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 11 pass, 1 not green; SCRIPT ERROR 0
+- 12 pass, 1 not green; SCRIPT ERROR 0
 
 **Runs on batch 10, 5c5f66ad8, which holds this branch whole:** nobody had taken it for four hours, and the joined tree is what counts now. test_every_script_loads, test_bout_and_guard and test_yard_lessons_near run for 1225_152433_z-b10-second on the same tree.
 
@@ -22,6 +22,7 @@ What had not begun by 16:31 runs on 303b539ce, the tree of 1225_162730_z-b10-thi
 | test_map_stall | - | PASS | 223 | 4.4 | 0 | 1414 | 5c5f66ad |
 | test_hungry_night | - | PASS | 397 | 4.8 | 0 | 1414 | 5c5f66ad |
 | test_wild_places_data | - | PASS | 46 | 3.1 | 0 | - | 303b539c |
+| test_wild_places_journey | - | PASS | 299 | 4.7 | 0 | 1414 | 303b539c |
 
 test_rumours_journey, the failing lines:
 ```
@@ -29,4 +30,4 @@ FAIL RJ8 a trader sells the valley's map: paid once, every road and its band rev
 RUMOURS JOURNEY: 11/12 passed
 ```
 
-To come: test_wild_places_journey, test_dg_works_e2e, test_sk_magic_core, test_sk_magic_law, test_pad_first_hour
+To come: test_dg_works_e2e, test_sk_magic_core, test_sk_magic_law, test_pad_first_hour
