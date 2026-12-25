@@ -41,6 +41,10 @@ func _run() -> void:
 	road_pts = DrawsTool.road_points(land)
 	var only := OS.get_environment("Y_BODIES").split(",", false)
 	var kinds: Array = Array(only) if not only.is_empty() else ["hermit_cottage"]
+	var mouths := kinds.filter(func(k0: String) -> bool: return not PoiBody.has_body(k0))
+	kinds = kinds.filter(func(k0: String) -> bool: return PoiBody.has_body(k0))
+	if not mouths.is_empty():
+		print("  these are the mouths of dungeons, never a place with a card: ", mouths)
 	var free: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return not String(r["poi"]).contains(":") and String(r["poi"]) not in kinds)
 	var wear := {}
 	var todo: Array = []
@@ -132,7 +136,7 @@ func _card_at(p: Variant, id: String, wear: Dictionary) -> String:
 		await _come(p, at)
 		await p.key("E")
 		await p.frames(6)
-		var text: String = p.card_text()
+		var text := _card_words(v)
 		if "leave" in p.card_ids() and text.containsn(title):
 			return text
 		print("    not its card: '%s', prompt '%s'" % [text.left(160).replace("\n", " "), p.hud_prompt()])      # somebody met him there first
@@ -313,6 +317,15 @@ func _dens(p: Variant) -> void:
 		print("ROW|%s|%s|%s|%s|%s|%s" % [kind, ", ".join(draws), ", ".join(hands) + ("" if act2 == "drive" else "; cleared by the sword"), ", ".join(carries), String(w["again"]), said])
 
 
+## The whole of the open card's title and body (QP.card_text cuts it).
+static func _card_words(v: LivingValley) -> String:
+	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	if card == null or not bool(card.call(&"is_open")):
+		return ""
+	var spec: Dictionary = card.get(&"_spec")
+	return "%s | %s" % [spec.get("title", ""), spec.get("body", "")]
+
+
 func _den_card(p: Variant, id: String, at: Vector3) -> String:
 	var v: LivingValley = p.v
 	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
@@ -328,7 +341,7 @@ func _den_card(p: Variant, id: String, at: Vector3) -> String:
 		await p.key("E")
 		await p.frames(6)
 		if "scout" in p.card_ids():
-			return p.card_text()
+			return _card_words(v)
 		await p.close_all()
 	print("    no card at %s: '%s', %.1f m off" % [id, p.hud_prompt(), v.player_actor.global_position.distance_to(at)])
 	return ""
