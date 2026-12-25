@@ -1,0 +1,931 @@
+{
+ "format": "realm-settlement-voices",
+ "schema_version": 1,
+ "doc": "What one person of a country town says as a talk opens (game/world/settlement/settlement_voice.gd): by age, calling, house, hour, weather and the town's own matter. who: age bands; job: role or calling (a word or a list); working: has a place of work; when: morning (before 9), evening (from 18), wet; shop: the kinds of shop it may name (town_life kinds), any without; matter: only while the town has that crisis (town_life.json crisis_order). A row is used only where each of its {tokens} is known: {mate} somebody of the same house, {folkn} how many live there, {home}, {age}, {work}, {place}, {centre}, {doors}, {goods}, {shop} {keeper} {shopdir}, {near} {neardir}, {wild} {wilddir} {wildfar}. Rows that name a shop, a neighbour town or a wild place are the ones that send him somewhere: at least see_share of what is said in a day is such a row, and while the town has a matter at least matter_share is of it.",
+ "far": [
+  [
+   250,
+   "a few minutes"
+  ],
+  [
+   600,
+   "a short walk"
+  ],
+  [
+   1200,
+   "a good walk"
+  ],
+  [
+   99999,
+   "half a morning"
+  ]
+ ],
+ "numbers": [
+  "none",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten"
+ ],
+ "rows": [
+  {
+   "t": "{mate} says I may go as far as the last house. I went one further.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "I can count every door in {place}. There are {doors}. I counted twice.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "{mate} snores. You can hear it in the lane.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "I'm not lost. I live at {home}.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "We play siege at {centre}. I'm always the one outside.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "{mate} is teaching me to whistle. The dog doesn't like it.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "Do you sleep in your boots? {mate} says travellers do.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "I had a tooth yesterday. Look.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "When I'm big I'll have a horse and {mate} can walk.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "I'm meant to be fetching water. This is me fetching it.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "{mate} says not to stare. Is that a real sword?",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "There's a cat at {home} that isn't ours. It thinks it is.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "{keeper} at {shop} gives you a crust if you sweep. You have to really sweep.",
+   "who": [
+    "child"
+   ],
+   "shop": [
+    "inn",
+    "tavern",
+    "cookshop",
+    "bakery"
+   ]
+  },
+  {
+   "t": "It smells best outside {shop}. I go round that way on purpose.",
+   "who": [
+    "child"
+   ],
+   "shop": [
+    "bakery",
+    "cookshop"
+   ]
+  },
+  {
+   "t": "{mate} won't let me go to {wild}. It's to the {wilddir}. I know the way, though.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "There's {wild}, to the {wilddir}. I threw a stone at it and ran.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "I've been to {near}! I was asleep in the cart, but I've been.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "If you go in {shop}, ask {keeper} about the bell. Go on. Ask.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "{mate} went off with bread and a stick this morning. I wanted to go too.",
+   "who": [
+    "child"
+   ],
+   "when": "morning"
+  },
+  {
+   "t": "It's nearly dark. I'm not going in till {mate} shouts twice.",
+   "who": [
+    "child"
+   ],
+   "when": "evening"
+  },
+  {
+   "t": "I'm being a frog. Frogs like this.",
+   "who": [
+    "child"
+   ],
+   "when": "wet"
+  },
+  {
+   "t": "Everyone in {place} knew me before I could walk. You've no idea how tiring that is.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "{mate} has my whole life planned. It's a short plan.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "I'm saving. Don't ask what for, or {mate} will hear of it.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "Someone carved a heart on the post at {centre}. It wasn't me. The letters are wrong.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "You came by the road? On your own? And nobody stopped you?",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "{mate} says I'll have {home} one day. I say, which day?",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "There's dancing at {centre} when somebody brings a fiddle. Nobody has brought a fiddle.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "I can lift the stone at {centre}. Not today. I've a bad wrist.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "I'd go to {near} tomorrow if I had the boots. It's only {neardir}, on the road.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "We dared each other to sleep at {wild}. {wilddir_c}, a good walk. I lasted till the owl.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "They want a hand at {shop}. {keeper} wants two hands, and no talking.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "Go and see {wild} while it's light, to the {wilddir}. It's the one thing here worth the shoe leather.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "{near} has a better market, they say. {mate} says they say that about us in {near}.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "{mate} is mending the roof at {home}. I'm down here so as not to see it.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "We're {folkn} at {home}, and one pot.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "I was born at {home} and I'll be carried out of it. Feet first and grumbling.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "I've a word for you if you've time: count your change, and bless the hand that gave it.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "{mate} and I haven't quarrelled since breakfast. It's been a good day.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "If you see {mate}, I'm on my way. I've been on my way a while.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "I owe a neighbour a hen. I've been walking the long way round for a week.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Half of {place} is cousins. Mind what you say about the other half, too.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "It's quiet. I don't mean peaceful, I mean quiet.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "My knees say rain. My knees said that yesterday as well.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "You've the look of someone who's about to ask the way.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "They're counting heads for the tax again. I told them we've {folkn}, and one eats for three.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "If it's work you want, try {shop}. {keeper} never says no before noon.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "{keeper} at {shop} is honest. I'd not say that of every door here.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "You'll want {shop}, on the {shopdir} side. Say I sent you. It won't help, but say it.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "I sold a mule in {near} once. {neardir_c}, by the road. They still talk of the mule.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Have you seen {wild}? {wilddir_c} of here, {wildfar}. Take bread. Leave some there.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Somebody has been at {wild} by night. There was a light, to the {wilddir}. I didn't go and ask.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "The road to {near} is good as far as the bend. After the bend it's a road by courtesy.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "They pay better for {goods} in {near}, I'm told. If I'd a cart I'd not be standing here.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Go round by {wild} if you're heading {wilddir}. It's longer, but you'll have seen it.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "I'd eat before the road. {shop} will see to you.",
+   "who": [
+    "adult"
+   ],
+   "shop": [
+    "inn",
+    "tavern",
+    "cookshop",
+    "bakery"
+   ]
+  },
+  {
+   "t": "I remember when {home} was the last house. Now look. Doors everywhere.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "I've buried two dogs and a husband's worth of regrets. Sit, if you're stopping.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "{mate} thinks I can't hear. I hear fine. I just don't answer.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "I'm {age}. I've earned this wall, and I'll lean on it.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "In my day the young ones went off to war or to {near}. {near} was worse.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "Everything at {centre} is newer than I am. It doesn't wear as well.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "I had all my teeth when that roof was laid.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "You walk like someone I knew. He came to no harm, before you ask.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "{mate} does the carrying. I do the remembering.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "We used to go up to {wild} on the longest day, to the {wilddir}. Nobody does now. Somebody should.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "My sister lies at {near}. If you pass that way, tell her the fence is mended.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "{shop} had another sign before {keeper}. Before that it was a goose pond. I liked the pond.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "Don't go to {wild} after dark. I'm {age}. How do you think I got to be {age}?",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "I walked from {near} with everything I owned on my back. It wasn't far. It was enough.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "The barley's in, the rye's thinking about it, and I've a blister like a plum.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "farmer"
+  },
+  {
+   "t": "Rain when I'm sowing, sun when I'm reaping. It's not much to ask, and I've asked.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "farmer"
+  },
+  {
+   "t": "They're biting like tax men this week.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "fisher"
+  },
+  {
+   "t": "I'll tell you how big it was when you've sat down.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "fisher"
+  },
+  {
+   "t": "Ash for handles, oak for doors, and elm if you don't like the person.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "woodcutter"
+  },
+  {
+   "t": "Listen before you cut. If it creaks back, go and find another tree.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "woodcutter"
+  },
+  {
+   "t": "Down there it's always the same hour. It's up here I lose track.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "miner"
+  },
+  {
+   "t": "You knock twice on the prop. If something knocks back, you go to dinner.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "miner"
+  },
+  {
+   "t": "Nails. Everyone wants swords till the door falls off.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "smith"
+  },
+  {
+   "t": "The fire was sulking this morning. We've made it up.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "smith"
+  },
+  {
+   "t": "I buy from people who are leaving and sell to people who've come. You've come.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "trader"
+  },
+  {
+   "t": "Weights are honest here. I check them against {near}'s, and then I check {near}'s.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "trader"
+  },
+  {
+   "t": "The price is the price. The talk's free, and mostly worth it.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "merchant"
+  },
+  {
+   "t": "I had a buyer from {near} this week who felt the cloth for an hour and bought a button.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "merchant"
+  },
+  {
+   "t": "The beds are aired and the stew's older than it looks.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "innkeep"
+  },
+  {
+   "t": "I hear everything twice in my trade. The second time it's better.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "innkeep"
+  },
+  {
+   "t": "Come in by the small door. The big one's for the dead and for the mayor.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "priest"
+  },
+  {
+   "t": "People bring me their troubles and their cheese. I'm glad of both.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "priest"
+  },
+  {
+   "t": "Keep the blade where it is and we'll get along.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "guard"
+  },
+  {
+   "t": "Quiet night. I wrote it down. It looked thin on the page, so I drew a fox.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "guard"
+  },
+  {
+   "t": "I carry it from there to here. Tomorrow they'll want it there again.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "worker"
+  },
+  {
+   "t": "Hands like bark, back like a bent nail. Ask me something easy.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "job": "worker"
+  },
+  {
+   "t": "I'm at {work} from first light. If you want something made, come there, not here.",
+   "who": [
+    "adult",
+    "youth"
+   ],
+   "working": true
+  },
+  {
+   "t": "The wall between us and next door is thin. I know far more about them than I'd like.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "They work me at {work} till my shadow goes home without me.",
+   "who": [
+    "youth",
+    "adult"
+   ],
+   "working": true
+  },
+  {
+   "t": "Up already? You're either honest or you never went to bed.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "when": "morning"
+  },
+  {
+   "t": "I've the fire to see to at {home}. Walk with me or don't.",
+   "who": [
+    "adult"
+   ],
+   "when": "evening"
+  },
+  {
+   "t": "The lamps are late. I like it before the lamps, though I'd not say so to {mate}.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "when": "evening"
+  },
+  {
+   "t": "You're dripping on my shadow.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "when": "wet"
+  },
+  {
+   "t": "Stand under something, for pity's sake. {shop} has a deep doorway.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "when": "wet"
+  },
+  {
+   "t": "There's soup at {home}, and more people than soup.",
+   "who": [
+    "adult"
+   ],
+   "matter": "famine"
+  },
+  {
+   "t": "I give {mate} my crust. I say I've eaten.",
+   "who": [
+    "elder"
+   ],
+   "matter": "famine"
+  },
+  {
+   "t": "I dreamed about a pie. It had a door in it.",
+   "who": [
+    "child"
+   ],
+   "matter": "famine"
+  },
+  {
+   "t": "People look at my sacks before they look at me.",
+   "who": [
+    "youth",
+    "adult"
+   ],
+   "matter": "famine",
+   "job": [
+    "farmer",
+    "trader",
+    "merchant",
+    "innkeep"
+   ]
+  },
+  {
+   "t": "We've a cloth on the door at {home}. Don't come closer, and thank you for stopping.",
+   "who": [
+    "adult"
+   ],
+   "matter": "plague"
+  },
+  {
+   "t": "{mate} won't let me play with anybody. Not even the cat.",
+   "who": [
+    "child"
+   ],
+   "matter": "plague"
+  },
+  {
+   "t": "I've seen it before. Wash, keep your distance, and don't let them burn the bedding with someone in it.",
+   "who": [
+    "elder"
+   ],
+   "matter": "plague"
+  },
+  {
+   "t": "I've said the words over {folkn} this week. I say them slowly. They're owed that.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "matter": "plague",
+   "job": [
+    "priest"
+   ]
+  },
+  {
+   "t": "They took the good horse and left a paper. You can't plough with a paper.",
+   "who": [
+    "adult"
+   ],
+   "matter": "war",
+   "job": [
+    "farmer"
+   ]
+  },
+  {
+   "t": "{mate} keeps a bag by the door. We don't talk about the bag.",
+   "who": [
+    "youth",
+    "adult"
+   ],
+   "matter": "war"
+  },
+  {
+   "t": "I've got a stick. If they come I'll be behind {mate} with it.",
+   "who": [
+    "child"
+   ],
+   "matter": "war"
+  },
+  {
+   "t": "Every war I've known was going to be short.",
+   "who": [
+    "elder"
+   ],
+   "matter": "war"
+  },
+  {
+   "t": "Spearheads, spearheads. I'd give a week's pay to make a hinge.",
+   "who": [
+    "adult"
+   ],
+   "matter": "war",
+   "job": [
+    "smith"
+   ]
+  },
+  {
+   "t": "Nothing in, nothing out, and {mate} still wants to know what's for supper.",
+   "who": [
+    "adult"
+   ],
+   "matter": "siege"
+  },
+  {
+   "t": "I counted their fires from the roof. Then I stopped counting.",
+   "who": [
+    "youth"
+   ],
+   "matter": "siege"
+  },
+  {
+   "t": "We're eating the seed corn. You know what that means.",
+   "who": [
+    "elder"
+   ],
+   "matter": "siege"
+  },
+  {
+   "t": "The loud ones are the stones. You get used to it. I don't.",
+   "who": [
+    "child"
+   ],
+   "matter": "siege"
+  },
+  {
+   "t": "You can still smell it in the thatch. I wake up and count {folkn} heads.",
+   "who": [
+    "adult"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "I carried buckets! {mate} said I was in the way, but I carried buckets.",
+   "who": [
+    "child"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "It took what it liked and left the privy. That's fire for you.",
+   "who": [
+    "elder"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "People stop talking when I come round the corner. I've started coughing first.",
+   "who": [
+    "adult"
+   ],
+   "matter": "unrest",
+   "job": [
+    "guard",
+    "innkeep",
+    "merchant"
+   ]
+  },
+  {
+   "t": "There was shouting at {centre}. Some of it was mine.",
+   "who": [
+    "youth"
+   ],
+   "matter": "unrest"
+  },
+  {
+   "t": "{mate} says we're to stay in when the shouting starts. When does it start?",
+   "who": [
+    "child"
+   ],
+   "matter": "unrest"
+  },
+  {
+   "t": "I've no quarrel with anybody. That's getting to be a dangerous thing to say.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "matter": "unrest"
+  }
+ ],
+ "see_share": 0.4,
+ "matter_share": 0.3
+}
