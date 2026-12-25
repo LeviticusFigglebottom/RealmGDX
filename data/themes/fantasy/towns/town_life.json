@@ -129,7 +129,7 @@
   "bed_hint_better": "You get {item}. Under {buy} there is {better}, for {better_price} {money}.",
   "bed_none": "Every bed here is taken tonight.",
   "bed_poor": "A bed is {price} {money}, and you hold {have}. Sell what you can spare, and ask again.",
-  "bed_poor_work": "A bed is {price} {money}, and you hold {have}. This house pays for work: {work}.",
+  "bed_poor_work": "A bed is {price} {money}, and you hold {have}. This house pays for a hand: \"{work}\".",
   "bed_bench": "The bench by the fire is free.",
   "woke": "{slept} It is {clock}. {sky}",
   "bed_wanted": "No bed here while the watch is after you. Settle with them first, or sleep under the sky.",

@@ -288,6 +288,10 @@ func shut_why(lv: Node, b: Dictionary) -> String:
 	return "curfew" if bool(rh.get("curfew", false)) and TownModel.is_open(b, hour_of(lv), crises_at(lv, String(b["sid"]))) else ""
 
 
+static func why_words(why: String) -> String:
+	return "" if why == "" else TownCatalog.word("why_rest" if why == "rest" else "why_curfew")
+
+
 ## The town's rhythm today (market day, feast, curfew: TownRhythm when the part is in), {} without it.
 func rhythm_at(lv: Node, sid: String) -> Dictionary:
 	var h: Object = handlers.get("rhythm", null)
@@ -368,7 +372,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 		return ""
 	var v := vars_of(lv, b)
 	var why := shut_why(lv, b)
-	v["why"] = TownCatalog.word("why_" + why)
+	v["why"] = why_words(why)
 	return TownModel.fill(TownCatalog.word("prompt_open" if is_open_now(lv, b) else ("prompt_closed" if why == "" else "prompt_closed_why")), v)
 
 
@@ -458,7 +462,7 @@ func _present_main(lv: Node, extra: String, woke := false) -> Dictionary:
 		body = TownModel.fill(TownCatalog.word("banned_body"), v)
 	elif not open:
 		var why := shut_why(lv, b)
-		body = TownModel.fill(TownCatalog.word("closed_body" if why == "" else "closed_" + why), v)
+		body = TownModel.fill(TownCatalog.word("closed_body" if why == "" else ("closed_rest" if why == "rest" else "closed_curfew")), v)
 	elif woke:
 		body = TownModel.fill(_one_of("woke_keeper", today(lv) + int(b.get("index", 0))), {"keeper": String(b["keeper"]).get_slice(" ", 0)}) if String(b["keeper"]) != "" else ""
 	else:

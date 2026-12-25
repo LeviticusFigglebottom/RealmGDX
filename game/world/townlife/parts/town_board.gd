@@ -172,7 +172,7 @@ func _find(tl: TownLife, lv: Node, who: Dictionary, said: String) -> void:
 		else:
 			var why := tl.shut_why(lv, b)
 			choices.append(_choice(PART + ":go:" + String(r["id"]), word("find_row", {"label": r["label"], "house": b["name"]}),
-				word("find_open" if tl.is_open_now(lv, b) else ("find_shut" if why == "" else "find_shut_why"), {"keeper": b["keeper"], "hours": hours_words(_hours(tl, lv, b)), "why": TownCatalog.word("why_" + why)})))
+				word("find_open" if tl.is_open_now(lv, b) else ("find_shut" if why == "" else "find_shut_why"), {"keeper": b["keeper"], "hours": hours_words(_hours(tl, lv, b)), "why": TownLife.why_words(why)})))
 	choices.append(_back(who))
 	tl.show_page(lv, PART, {"title": word("find_title", {"town": town.get("name", "")}), "subtitle": String(who.get("keeper", "")), "body": said if said != "" else word("find_body"),
 		"facts": [], "choices": choices, "show_hints": true})

@@ -381,6 +381,7 @@ func _night(rec: Dictionary) -> void:
 	await D.frames(10)
 	if Array(D.card_ids()).has("service:bed:sleep"):       # a hamlet's bench, its own card
 		await D.click("service:bed:sleep")
+	await leave()                                          # the morning is told on the house's first page (TownLife.take_bed)
 	for _i in 1200:
 		await process_frame
 		if TownLife.hour_of(v) >= 6.5 and TownLife.hour_of(v) < 12.0 and not v._is_any_modal_open():
