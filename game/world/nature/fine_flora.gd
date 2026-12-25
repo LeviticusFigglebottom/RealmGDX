@@ -1344,13 +1344,36 @@ func _clump() -> void:
 			tri(foot - s, foot + s, mid - s, nm, c0, c0, c1, Vector3(0, 0, 0.55), LEAF, m2, true)
 			tri(foot + s, mid + s, mid - s, nm, c0, c1, c1, Vector3(0, 0.55, 0.55), LEAF, m2, true)
 			tri(mid - s, mid + s, tip, nm, c1, c1, col("blade", hh, 1.28), Vector3(0.55, 0.55, 1.2), LEAF, m2, true)
-			if has("head") and num("spike", 0.0) > 0.0 and i < int(num("heads", 0.0)) and lod == NEAR:      # a cattail's: round, a thin tip over it
-				var way := (tip - mid).normalized()
-				var from := tip - way * 0.16
-				limb(PackedVector3Array([from, from + way * 0.015, from + way * 0.17, from + way * 0.185]), PackedFloat32Array([0.006, 0.021, 0.021, 0.004]), "head", 6)
-				leaf(from + way * 0.18, way, 0.10, 0.012, nm, col("blade", hh, 1.1), col("blade", hh, 1.3), 1.2)
-			elif has("head") and i < int(num("heads", 0.0)) and lod == NEAR:
+			if has("head") and num("spike", 0.0) < 0.5 and i < int(num("heads", 0.0)) and lod == NEAR:
 				leaf(tip - Vector3(0, 0.10, 0), Vector3(u.x * 0.3, 1, u.z * 0.3), 0.24, 0.05, nm, col("head", hh, 0.9), col("head", hh, 1.2), 1.2)
+	if num("spike", 0.0) > 0.5 and has("head") and lod == NEAR:
+		for t in tufts:
+			var a := TAU * 0.382 * float(t)
+			var d := 0.62 * sqrt(float(t) / float(tufts))
+			_cattails(Vector3(cos(a) * d, 0, sin(a) * d), tall, 1 + (1 if r() < 0.4 else 0))
+
+
+## Cattails: a round stalk from the root, the brown head along its line, a thin tip over it. Most stand nearly upright, one in five leans.
+## Stalk, head and tip bend in the wind as one plant: how far, by the height over its root.
+func _cattails(o: Vector3, tall: float, count: int) -> void:
+	for i in count:
+		var b := r() * TAU
+		var u := Vector3(cos(b), 0, sin(b))
+		var h := tall * rr(0.86, 1.10)
+		var lean := h * (rr(0.16, 0.26) if r() < 0.2 else rr(0.01, 0.07))
+		var foot := o + u * rr(0.02, 0.09)
+		var neck := foot + u * lean + Vector3(0, h - 0.24, 0)
+		var half := foot.lerp(neck, 0.5) - u * lean * 0.16
+		var way := (neck - half).normalized()
+		var first := v.size()
+		var hh := r()
+		limb(PackedVector3Array([foot, half, neck + way * 0.01]), PackedFloat32Array([0.0065, 0.006, 0.0055]), "blade", 5)
+		limb(PackedVector3Array([neck, neck + way * 0.012, neck + way * 0.145, neck + way * 0.158]), PackedFloat32Array([0.006, 0.0195, 0.0195, 0.005]), "head", 7)
+		limb(PackedVector3Array([neck + way * 0.15, neck + way * 0.25]), PackedFloat32Array([0.0045, 0.0015]), "blade", 3)
+		for k in range(first, v.size()):
+			uv[k] = Vector2(maxf(v[k].y - org.y - o.y, 0.0) * 0.75, EVER)
+			uv2[k] = Vector2(o.x + org.x, o.z + org.z)
+			c[k].a = lerpf(0.7, 1.0, hh)
 
 
 ## Ferns: crowns of arched fronds, each a rib with its leaflets in pairs, shorter toward the tip.
