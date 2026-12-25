@@ -743,3 +743,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 16:18 UTC: GT3 takes of 1225_161101_motion-bench15a (6b35775d): test_take_seat test_take_seat_e2e. Results in RES_1225_161101_motion-bench15a_gt3.md.
 - 2026-12-25 16:19 UTC: heartbeat (running: 1225_160133_perf-orphans_gt3 test_region_left_behind__planted, 1225_155522_creatures-hill_gt3 test_place_bodies_stand; 8 waiting)
 - 2026-12-25 16:26 UTC: GT3 takes of 1225_162154_weapons-slopesJ2 (ec9f9cf1): test_post_feet. Results in RES_1225_162154_weapons-slopesJ2_gt3.md.
+- 2026-12-25 16:26 UTC: GT3 takes of 1225_161745_perf-orphans-alone (712f36ba): test_region_left_behind. Results in RES_1225_161745_perf-orphans-alone_gt3.md.
