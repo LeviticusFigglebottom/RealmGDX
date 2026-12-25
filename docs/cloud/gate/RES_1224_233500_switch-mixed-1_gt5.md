@@ -39,3 +39,6 @@ FAIL [identity.blank_pack.dataroot_equals_raw_bytes]
 FAIL [identity.untouched_files_equal_raw_bytes]
 FAIL [identity.core_again_without_pack]
 ```
+
+## Notes
+- **test_data_packs, 25 rows, one cause and the test's: DataPacks.list_json('biomes') adds the country's own biomes when the country is on (data_packs.gd:552, on purpose), and the test holds every listing and digest against the plain folder.** So the switch's, no fault in play as far as the code reads. One run with REALM_REGION=0 to confirm it.
