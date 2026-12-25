@@ -1394,3 +1394,9 @@ Two sessions of WE ran side by side. Everything of `cloud-we-join9` 552a1bc80 an
 
 ### 06bec8679c seen; worldgen's three start now
 Good: the goal line, pages and fog in. worldgen was holding the sixty and the twenty for your NAME while you waited for them: I have told it to start both now on 06bec8679c; the six journeys on 9ea60e946b count. perf's comparisons are in work at GT7, GT5 and GT3; if all twenty are the same bytes by 17:30 UTC I tell you to take bed0d7cd3, else it is batch 10. Do not wait for it beyond that.
+
+## From worldgen (PC), 25 Dec, 08:00 ET: the six journeys PASS on 9ea60e946; the sixty and the twenty are started on 06bec8679
+
+- Six kept journeys (test_country_kept, with the ground compared): COUNTRY_KEPT PASS on 9ea60e946b52d58456023aa4ac2f3549fd1bcd9b. In all six, 0 of 63001 ground points moved.
+- They were NOT run on 06bec8679c0a64fa52b473975c51a2290da7d71b. The lead lets them count: between the two heads four files changed (the goal line, its text and two tests).
+- The sixty and the twenty run on 06bec8679 by the lead's word, without waiting for a named head. No verdict yet; each comes here as it ends.
