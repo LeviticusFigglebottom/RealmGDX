@@ -639,5 +639,9 @@
  "1225_180156_creatures-quarters_gt3": {
   "branch": "claude/prod-creatures-quarters",
   "commit": "e6f3c75fa"
+ },
+ "1225_181207_motion-mount7_gt3": {
+  "branch": "claude/prod-motion-mount",
+  "commit": "84babe9a5"
  }
 }

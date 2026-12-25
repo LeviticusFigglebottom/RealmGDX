@@ -1,1 +1,0 @@
-{"req": "1225_180156_creatures-quarters_gt3", "name": "test_quarter_beasts", "wt": "/home/user/w/quick", "cmd": "exec $G --headless --path game --script res://world/settlement/tests/test_quarter_beasts.gd", "guard": 2700, "mem": 3.3}

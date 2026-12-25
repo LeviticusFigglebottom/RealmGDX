@@ -763,3 +763,8 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 17:59:26 1225_173044_motion-mount3_gt3 {'name': 'test_n_horse_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 273, 'peak': 4.7, 'se': 0, 'leak': True, 'beside': 1, 'end': '17:59'}
 18:04:07 1225_173252_z-b10-fourth_gt3 {'name': 'test_region_close', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 362, 'peak': 5.8, 'se': 0, 'leak': False, 'beside': 1, 'end': '18:04'}
 18:05:46 1225_180247_weapons_gt3 {'name': 'test_we_wind_shot', 'verdict': 'PASS', 'rc': 0, 'sec': 36, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '18:05'}
+18:15:32 1225_180156_creatures-quarters_gt3 {'name': 'test_quarter_beasts', 'verdict': 'red', 'rc': 1, 'sec': 135, 'peak': 3.2, 'se': 652, 'leak': False, 'beside': 1, 'end': '18:15'}
+18:19:50 1225_173252_z-b10-fourth_gt3 {'name': 'test_quit_while_loading', 'verdict': 'PASS', 'rc': 0, 'sec': 942, 'peak': 8.7, 'se': 0, 'leak': False, 'beside': 0, 'end': '18:19'}
+18:20:34 1225_181207_motion-mount7_gt3 {'name': 'test_ride_pose', 'verdict': 'PASS', 'rc': 0, 'sec': 41, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '18:20'}
+18:20:37 1225_181207_motion-mount7_gt3 {'name': 'test_cloak_falls', 'verdict': 'PASS', 'rc': 0, 'sec': 43, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '18:20'}
+18:22:26 1225_180156_creatures-quarters_gt3 {'name': 'test_settlement_animals', 'verdict': 'PASS', 'rc': 0, 'sec': 108, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '18:22'}
