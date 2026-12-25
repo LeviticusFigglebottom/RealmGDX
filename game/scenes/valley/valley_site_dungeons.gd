@@ -20,6 +20,7 @@ extends RefCounted
 ## [NEEDS PC GPU REVIEW] the mesh, materials and lights of a site level were written blind (headless, llvmpipe at
 ## most); collision, walk lint, play and banners are checked headless (test_valley_site_dungeon_mount).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const S := 1.0 / 16.0
 const CHUNK := 32               # one collision shape a chunk: its tree is built on the main thread, a chunk a step
 const MeshKit := preload("res://world/grammar/voxel_mesh_kit.gd")
@@ -398,6 +399,14 @@ func keep_only(slot: int) -> void:
 		for lv: Variant in (_pending[s] as Dictionary).keys():
 			if bool(_pending[s][lv].ready):
 				_drop_job(int(s), int(lv))
+
+
+## Puts away every level that stands and whose mouth is not in `near` ({slot: true}): nobody is below when this is asked. A
+## dungeon once entered stood until the session's end, a third of a gigabyte each; with twelve in a country that is felt.
+func let_go(near: Dictionary) -> void:
+	for s: Variant in slots.keys():
+		if int(s) > 0 and not near.has(int(s)):
+			left(int(s), true)
 
 
 func _drop_job(slot: int, lv: int) -> void:
@@ -952,10 +961,20 @@ func trap_underfoot(slot: int, w: Vector3) -> Dictionary:
 	return {}
 
 
+## The slot of the player who walks this world on this machine (lane DG ways).
+func player_slot_here() -> int:
+	var v: Variant = world.get_parent().get(&"local_slot") if world != null and world.get_parent() != null else null
+	return int(v) if v != null else 0
+
+
 ## The words for `use` (the interact prompt).
 func use_prompt(slot: int, u: Dictionary) -> String:
 	if u.is_empty():
 		return ""
+	if String(u.kind) == "m":   # lane DG ways: the dungeons lane's heap (SiteStage), with a pick or a spade in the pack
+		var tool_words := EarthWaysHeap.prompt(self, slot, player_slot_here())
+		if tool_words != "":
+			return tool_words
 	if String(u.kind) == "s":
 		var sp: Dictionary = SiteLive.points(slots[slot].plan, int(slots[slot].level)).get(String(u.id).substr(2), {})
 		if String(sp.get("kind", "")) == "own":
@@ -981,15 +1000,15 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		var own := SitePreset.link_prompt(slots[slot].plan, String(u.id), int(slots[slot].level))
 		if own != "":
 			return own
-		return "[@interact] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
+		return ScreenWords.raw("dungeon.site.climb_to_level" if int(t.get("level", 0)) < int(slots[slot].level) else "dungeon.site.go_down_to_level", {"level": int(t.get("level", 0)) + 1})
 	match String(u.id).split(":", true, 1)[0]:
-		"key": return "[@interact] Take it"
-		"lock": return "[@interact] Try the lock"
-		"secret": return "[@interact] Search the wall"
-		"oneway": return "[@interact] Work the door"
-		"reward": return "[@interact] Open it"
-		"trap": return "[@interact] Make it safe"
-	return "[@interact] Use"
+		"key": return ScreenWords.raw("dungeon.site.take_it")
+		"lock": return ScreenWords.raw("dungeon.site.try_the_lock")
+		"secret": return ScreenWords.raw("dungeon.site.search_the_wall")
+		"oneway": return ScreenWords.raw("dungeon.site.work_the_door")
+		"reward": return ScreenWords.raw("dungeon.site.open_it")
+		"trap": return ScreenWords.raw("dungeon.site.make_it_safe")
+	return ScreenWords.raw("dungeon.site.use")
 
 
 # ------------------------------------------------------------------ play
@@ -1051,6 +1070,11 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 		if bl is DbBossLive and is_instance_valid(bl):
 			return (bl as DbBossLive).use(point_id.substr(2), player_slot)
 		return {ok = false, why = "no_boss", opened = [], events = [], results = []}
+	if point_id.begins_with(EarthWaysHeap.POINT):   # lane DG ways: the dungeons lane's heap, with a tool in the pack
+		var stage: Variant = (slots[slot] as Dictionary).get("stage", null)
+		var by_tool := EarthWaysHeap.press(self, slot, player_slot, Callable(stage as Object, &"use").bind(point_id.substr(2), player_slot) if stage is Object else Callable())
+		if not by_tool.is_empty():
+			return by_tool
 	var pl := SitePostsLive.here(slots[slot])     # cloud DB: a price, a crawl, a fire, what a den asks
 	if point_id.begins_with("p|") or (pl != null and pl.asks(point_id)):
 		return pl.use(point_id.trim_prefix("p|"), player_slot) if pl != null else {ok = false, why = "no_post", opened = [], events = [], results = []}

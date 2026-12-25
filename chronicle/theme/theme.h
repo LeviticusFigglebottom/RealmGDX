@@ -9,6 +9,7 @@
 namespace theme {
 std::string place_name(chr::u32 seed);
 std::string person_name(const chr::World& w, chr::EntityId id);
+std::string given_name(chr::u32 name_seed);    // the words person_name gives a person of that seed
 std::string person_name_at(const chr::World& w, chr::EntityId id, chr::Tick t);   // whom the id meant then (a player's heir keeps the id)
 std::string realm_name(const chr::World& w, chr::EntityId id);
 std::string town(const chr::World& w, chr::EntityId id);

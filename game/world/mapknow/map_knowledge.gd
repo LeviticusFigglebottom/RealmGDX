@@ -6,6 +6,8 @@ extends RefCounted
 ##   fog      a bit grid of CELL_M cells over the map's frame (ORIGIN_M .. ORIGIN_M + GRID * CELL_M on x and z,
 ##            the same -1000..1000 m frame the map screen's chart uses): revealed by walking, seeing from high
 ##            places, a bought map, a signpost.
+##   fog_far  the same for the rim of a country larger than that frame (world.size large and huge: up to 3.2 km across):
+##            FAR_CELL_M cells round the same middle, kept and saved only once he has been out there.
 ##   roads    road id -> {klass: arterial | lane | trail, how: walked | told | sign | map, tick}; known roads only.
 ##   marks    id -> {id, kind (rumour | sign | book | place), pos [x, z], words (in the teller's words), source,
 ##            truth (what was meant: true | exaggerated | false | ""), state (rumoured | true | exaggerated | false |
@@ -23,6 +25,8 @@ const CELL_M := 16.0
 const ORIGIN_M := -1024.0
 const GRID := 128                      # cells a side: 128 x 16 m = 2048 m
 const FOG_BYTES := GRID * GRID / 8
+const FAR_CELL_M := 32.0               # the rim's cells: 128 x 32 m = 4096 m
+const FAR_ORIGIN_M := -2048.0
 const MARKS_MAX := 48
 const NOTES_MAX := 32
 const PINS_MAX := 32
@@ -91,10 +95,47 @@ static func in_grid(c: Vector2i) -> bool:
 
 func is_revealed(s: int, x: float, z: float) -> bool:
 	var c := cell_of(x, z)
-	if not in_grid(c) or not _slots.has(s):
+	if not _slots.has(s):
 		return false
+	if not in_grid(c):
+		var far: Variant = slot(s).get("fog_far")
+		var fc := far_cell_of(x, z)
+		var fi := fc.y * GRID + fc.x
+		return far is PackedByteArray and in_grid(fc) and ((far as PackedByteArray)[fi >> 3] >> (fi & 7)) & 1 == 1
 	var i := c.y * GRID + c.x
 	return ((slot(s)["fog"] as PackedByteArray)[i >> 3] >> (i & 7)) & 1 == 1
+
+
+static func far_cell_of(x: float, z: float) -> Vector2i:
+	return Vector2i(floori((x - FAR_ORIGIN_M) / FAR_CELL_M), floori((z - FAR_ORIGIN_M) / FAR_CELL_M))
+
+
+## The cells beyond the frame within radius_m of pos, and the one he stands in. Returns the cells newly revealed.
+func _reveal_far(st: Dictionary, pos: Vector3, radius_m: float) -> int:
+	var edge := -ORIGIN_M
+	if maxf(absf(pos.x), absf(pos.z)) + radius_m < edge:
+		return 0
+	var fog := PackedByteArray()
+	if st.has("fog_far"):
+		fog = st["fog_far"]
+	else:
+		fog.resize(FOG_BYTES)
+	var here := far_cell_of(pos.x, pos.z)
+	var c0 := far_cell_of(pos.x - radius_m, pos.z - radius_m)
+	var c1 := far_cell_of(pos.x + radius_m, pos.z + radius_m)
+	var n := 0
+	for cz in range(maxi(0, c0.y), mini(GRID - 1, c1.y) + 1):
+		for cx in range(maxi(0, c0.x), mini(GRID - 1, c1.x) + 1):
+			var mid := Vector2(FAR_ORIGIN_M + (cx + 0.5) * FAR_CELL_M, FAR_ORIGIN_M + (cz + 0.5) * FAR_CELL_M)
+			if maxf(absf(mid.x), absf(mid.y)) < edge or (Vector2i(cx, cz) != here and mid.distance_to(Vector2(pos.x, pos.z)) > radius_m):
+				continue
+			var i := cz * GRID + cx
+			if (fog[i >> 3] >> (i & 7)) & 1 == 0:
+				fog[i >> 3] |= 1 << (i & 7)
+				n += 1
+	if n > 0:
+		st["fog_far"] = fog
+	return n
 
 
 ## Reveals every cell whose centre lies within radius_m of pos. Returns the cells newly revealed.
@@ -119,6 +160,7 @@ func reveal(s: int, pos: Vector3, radius_m: float) -> int:
 				fog[i >> 3] = b | (1 << (i & 7))
 				n += 1
 	st["fog"] = fog
+	n += _reveal_far(st, pos, radius_m) if fault != "no_rim" else 0
 	st["revealed"] = int(st["revealed"]) + n
 	return n
 
@@ -403,9 +445,12 @@ func to_dict(s: int = -1) -> Dictionary:
 		d["level_milli"] = roundi(float(d["level"]) * 1000.0)
 		d.erase("level")
 		dangers[k] = d
-	return {"schema_version": SCHEMA_VERSION, "fog": Marshalls.raw_to_base64(st["fog"]), "revealed": int(st["revealed"]),
+	var out := {"schema_version": SCHEMA_VERSION, "fog": Marshalls.raw_to_base64(st["fog"]), "revealed": int(st["revealed"]),
 		"roads": (st["roads"] as Dictionary).duplicate(true), "marks": (st["marks"] as Dictionary).duplicate(true),
 		"notes": (st["notes"] as Array).duplicate(true), "pins": (st["pins"] as Array).duplicate(true), "dangers": dangers, "seq": int(st["seq"])}
+	if st.has("fog_far"):
+		out["fog_far"] = Marshalls.raw_to_base64(st["fog_far"])
+	return out
 
 
 ## Loads a slot; a malformed section is refused whole (the slot keeps what it had).
@@ -428,6 +473,11 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	var fog := Marshalls.base64_to_raw(String(dd["fog"]))
 	if fog.size() != FOG_BYTES:
 		return bad.call("fog is %d bytes, not %d" % [fog.size(), FOG_BYTES])
+	var far := PackedByteArray()
+	if dd.has("fog_far"):                 # only a journey that went beyond the frame has one
+		far = Marshalls.base64_to_raw(String(dd["fog_far"])) if dd["fog_far"] is String else far
+		if far.size() != FOG_BYTES:
+			return bad.call("the rim's fog is %d bytes, not %d" % [far.size(), FOG_BYTES])
 	for k: String in ["roads", "marks", "dangers"]:
 		if not (dd.get(k) is Dictionary):
 			return bad.call(k + " is not a Dictionary")
@@ -470,8 +520,10 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 			"tick": int(dz.get("tick", 0)), "words": String(dz.get("words", "")), "source": String(dz.get("source", ""))}
 	if marks.size() > MARKS_MAX or (own["notes"] as Array).size() > NOTES_MAX or (own["pins"] as Array).size() > PINS_MAX or dangers.size() > DANGERS_MAX or roads.size() > ROADS_MAX:
 		return bad.call("over its bounds")
-	_slots[si] = {"fog": fog, "revealed": _popcount(fog), "roads": roads, "marks": marks, "notes": own["notes"],
+	_slots[si] = {"fog": fog, "revealed": _popcount(fog) + _popcount(far), "roads": roads, "marks": marks, "notes": own["notes"],
 		"pins": own["pins"], "dangers": dangers, "seq": maxi(1, int(dd.get("seq", 1)))}
+	if not far.is_empty():
+		_slots[si]["fog_far"] = far
 	return {"ok": true, "error": ""}
 
 

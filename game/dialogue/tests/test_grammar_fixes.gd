@@ -8,6 +8,8 @@ extends SceneTree
 ##   6. quirk_interject sentence-cases the tic ("Go home. hm" -> "Go home. Hm")
 ##   7. sentence-ending ".", "?", "!" never lower the following clause ("Is that you? The crows...", "Gods? Pfah...")
 ##   8. deed_line() fallback uses neutral deeds.what._generic (>=8 forms, never Assault), and every judged DeedKind resolves to its own symbol
+##  10. a grievance brings its own article: no line sets another word of that kind before it, whatever the grievance
+##  11. a gift is told as what was given: no coin where an errand was run or grain was brought (coin itself is the control)
 ##   9. first-person retelling for non-harmful deeds when target_id == npc ("you healed me", never "you healed Mags"), with 3rd-party negative control.
 ## Run: godot --headless --path game --script res://dialogue/tests/test_grammar_fixes.gd
 
@@ -37,6 +39,8 @@ func _init() -> void:
 	_check_text_shaping(u)
 	_check_deed_fallback(u)
 	_check_first_person_helpful(u)
+	_check_grievances(u)
+	_check_gifts(u)
 	quit(u.finish())
 
 
@@ -70,6 +74,8 @@ func _check_text_shaping(u: Object) -> void:
 	u.check(Grammar._lower_first("Aaron said so.", names) == "Aaron said so.", "3. _lower_first keeps first word of full name")
 	u.check(Grammar._lower_first("The Crown taxes us.", names) == "The Crown taxes us.", "3. _lower_first keeps multi-word faction name")
 	u.check(Grammar._lower_first("The sky is grey.", names) == "the sky is grey.", "3. negative control: bare determiner 'The' is lowered")
+	u.check(Grammar._lower_first("Frey of Belimar died.", []) == "Frey of Belimar died." and Grammar._lower_first("Half of Belimar burnt.", []) == "half of Belimar burnt.",
+		"3. somebody of somewhere is a name though nobody gave it; planted: half a town is none (PR BLIND_2 no. 7)")
 	u.check(Grammar._lower_first("Edged blade.", ["Ed"]) == "edged blade.", "3. negative control: word-boundary check rejects 'Ed' in 'Edged'")
 	u.check(Grammar._lower_first("{listener.name} said so.", []) == "{listener.name} said so.", "3. _lower_first keeps '{...name}' placeholder")
 	u.check(_run_op(g, "prefix", "Ivy said so.", "Well", ctx_names) == "Well, Ivy said so.", "3. prefix transform preserves ctx name")
@@ -111,6 +117,27 @@ func _check_text_shaping(u: Object) -> void:
 	m1.note_fragment("greet.generic", 0)
 	u.check(float(m1.penalty("greet.generic", 0, {})) < 0.05 and is_equal_approx(float(m2.penalty("greet.generic", 0, {})), 1.0),
 		"adv. repeat suppression penalises player 1 while isolating player 2")
+
+
+func _check_gifts(u: Object) -> void:
+	var s = Seed.build()
+	var player: int = s.player_join(0, "Aaron Wayfarer", {"location": s.venue})
+	var mags: int = s.person_by_key(&"mags")
+	var svc = Svc.new(s)
+	var coin_said := {}
+	for sub: String in ["errand", "grain", ""]:
+		var said := []
+		for n in 40:
+			var ev_id: int = s.emit_event(&"Deed", [[player, E.R_AGENT], [mags, E.R_TARGET]], s.venue, E.FX_ONE, StringName(sub), [0, 0], [0, 0], E.E_DEED | E.E_WITNESSED, E.O_BUBBLE_DEED, E.deed_kind(&"Gift"))
+			s.add_info(mags, ev_id, 0, 255, 0, 0, 200)
+			var c: Dictionary = Ctx.build(s, mags, player, svc.memory(player))
+			c.listener.address = "friend"
+			var line: String = svc.deed_line(player, mags, s.info_row(mags, ev_id), c)
+			if line.to_lower().contains("coin") or line.to_lower().contains("gave a gift"):
+				said.append(line)
+		coin_said[sub] = said
+	u.check((coin_said["errand"] as Array).is_empty() and (coin_said["grain"] as Array).is_empty(), "11. an errand run or grain brought is not told as coin given", coin_said)
+	u.check(not (coin_said[""] as Array).is_empty(), "11. control: coin given is told as coin given")
 
 
 func _check_deed_fallback(u: Object) -> void:
@@ -233,3 +260,24 @@ func _check_first_person_helpful(u: Object) -> void:
 	var marta_line: String = svc.deed_line(player, marta, row_marta, c_marta)
 	u.check(mags_first in marta_line and not ("healed me" in marta_line.to_lower() or "mended me" in marta_line.to_lower() or "hands on me" in marta_line.to_lower()),
 		"9. negative control: witness Marta names '%s' in 3rd person: '%s'" % [mags_first, marta_line])
+
+
+func _check_grievances(u: Object) -> void:
+	var twice := RegEx.create_from_string("(?i)\\b(my|your|his|her|their|our|the|a|an)\\s+(\\{subject\\.grievance|the |my |a |an )")
+	var g: Object = Grammar.new("fantasy")
+	var seen := 0
+	var bad: Array = []
+	for sym: String in g.symbols:
+		for f: Variant in g.symbols[sym]:
+			var t := String((f as Dictionary).get("t", ""))
+			if not t.contains("subject.grievance"):
+				continue
+			seen += 1
+			if twice.search(t) != null:
+				bad.append(t)
+			for w: String in Ctx.GRIEVANCES:
+				var told := t.replace("{subject.grievance}", w)
+				if twice.search(told) != null:
+					bad.append(told)
+	u.check(seen > 0 and bad.is_empty() and twice.search("Back to the day they stole my {subject.grievance}.") != null and twice.search("they stole my the money") != null,
+		"10. every grievance reads well in every line that names one (planted: 'my the money' is caught)", [seen, bad])

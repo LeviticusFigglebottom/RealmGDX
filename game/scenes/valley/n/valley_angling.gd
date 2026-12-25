@@ -102,6 +102,11 @@ func begin(p_slot: int, p_place: String) -> Dictionary:
 	var s := land._session()
 	var skill := int(s.livelihoods.farming_fishing.ensure_slot(p_slot).get("fishing_skill", 1)) if s != null and s.livelihoods != null else 1
 	plan = make_plan(bites, window_for(skill), func(salt: int, lo: int, hi: int) -> int: return land._draw_int(p_slot, 60 + salt, lo, hi))
+	var sooner := ValleyPlaces.felt(land.host, p_slot, "patience")      # cloud Y: a blessing of the wild; it bites sooner, no oftener
+	if sooner < 1.0 and float(plan["bite"]) >= 0.0:
+		plan["bite"] = float(plan["bite"]) * sooner
+		plan["end"] = float(plan["bite"]) + float(plan["window"])
+		plan["trembles"] = (plan["trembles"] as Array).map(func(x: float) -> float: return x * sooner)
 	_show_float()
 	_sound(&"water_surface")
 	return {"ok": true, "angling": true, "line": ValleyLand.line("angle_out")}

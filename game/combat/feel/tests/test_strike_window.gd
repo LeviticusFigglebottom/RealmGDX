@@ -186,7 +186,7 @@ func _run() -> void:
 	will.cur = float(will.max)
 	_gate("SW-06", bool(st_near.hit) and float(st_near.will_spent) < 0.01 and String(st_near.swing) == "spell_staff" and near_word
 			and float(st_far.will_spent) > 0.5 and String(st_far.swing) == "" and not far_word
-			and absf(float(st_dry.will_spent)) < 0.01 and String(st_dry.swing) == "spell_staff" and dry_word and word == ValleySpellHud.BLOW_WORD,
+			and absf(float(st_dry.will_spent)) < 0.01 and String(st_dry.swing) == "spell_staff" and dry_word and word == UiPanelModel.shared_strings().tr_key(ValleySpellHud.BLOW_WORD),
 		"the staff strikes at arm's length or with the Will gone, casts with room, and the HUD says which",
 		{"near": st_near, "far": st_far, "dry": st_dry, "hud_word": word})
 	print("STRIKE WINDOW: %d passed, %d failed" % [_passed, _failed])

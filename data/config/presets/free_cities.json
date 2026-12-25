@@ -20,9 +20,9 @@
     "world.resource_richness": 1.3,
     "world.climate": "warm",
     "politics.government_mix": {
-      "free_city": 0.7,
+      "free_city": 0.75,
       "council": 0.25,
-      "monarchy": 0.05
+      "monarchy": 0.0
     },
     "politics.independents": ["city_states"],
     "economy.volatility": "high",

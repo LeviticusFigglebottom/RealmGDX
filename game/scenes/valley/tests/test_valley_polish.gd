@@ -407,6 +407,7 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	sc.world.teleport_player(sc.player_actor, sc.world.smithy_pos + Vector3(0.0, 0.2, 5.0))
 	var shifts_before := int(sc.session.surfaces.player_state(sc.local_slot).get("shifts_worked", 0))
 	sc._unhandled_input(_make_action_event(&"interact"))
+	load("res://tests/life/life_journey.gd").call(&"take_shift", sc)      # the smith asks first
 	var shifts_after := int(sc.session.surfaces.player_state(sc.local_slot).get("shifts_worked", 0))
 	sc.world.teleport_player(sc.player_actor, sc.world.world_pos(Vector3(sc.world.anchors.market_board)))
 	var grain_before := int(sc.session.surfaces.player_state(sc.local_slot).get("inventory", {}).get(&"grain", 0))

@@ -223,7 +223,7 @@ func _cache_path(pad_list: Array) -> String:
 ## source) the compiled `.gdc` file, which changes exactly when the script does. Empty when neither is readable.
 static func script_key_bytes(path: String) -> PackedByteArray:
 	var sc := load(path) as GDScript
-	if sc != null and sc.source_code.length() >= 64:
+	if is_instance_valid(sc) and sc.source_code.length() >= 64:
 		return sc.source_code.to_utf8_buffer()
 	for alt: String in [path.get_basename() + ".gdc", path + "c"]:
 		if FileAccess.file_exists(alt):

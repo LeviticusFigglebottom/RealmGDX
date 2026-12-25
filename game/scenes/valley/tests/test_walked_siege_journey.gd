@@ -19,6 +19,8 @@ const SEED := 3
 const DT := 0.05
 const MAX_SEEK_D := 120
 
+const WW := preload("res://tests/war/war_worlds.gd")
+
 var _passed := 0
 var _failed := 0
 var _tmp_root := ""
@@ -154,6 +156,17 @@ func _run() -> void:
 				arrived = true
 				break
 			var plan: Dictionary = lv.session.plan_settlement_travel(slot, t, "trot")
+			var wc := ValleyWarCampaign.of(lv)
+			if not wc.in_reach(t):
+				continue                              # beyond the last road post of the open country: nobody goes there
+			if lv.world.region != null:                # there he goes as the travel page sends him: the body is set down on that town's road
+				lv.call(&"_travel_to_hamlet", ValleyWarCampaign.hamlet_index(lv.session, t), false)
+				for _k in 900:
+					await _frames(1)
+					if not lv.world.is_held(lv.player_actor):
+						break
+				arrived = t in _besieged_towns(lv) and int(lv.session.active_settlement_id) == t
+				break
 			if bool(plan.get("ok", false)) and int(plan.get("travel_days", 99)) <= 2:
 				# The session's own travel command, not a player's way: with the country off no page offers a trip (QA audit
 				# 2 #2, test_z_audit2). What is proved here is the siege once he is in the town.
@@ -161,7 +174,16 @@ func _run() -> void:
 				await _frames(3)
 				arrived = t in _besieged_towns(lv) and int(lv.session.active_settlement_id) == t
 				break
-		if not arrived:
+		if not arrived and lv.world.region != null and days >= 10:
+			# SETUP: of the realm's many towns only a few are places of the open country, and no seed promises a siege of one: war is declared
+			# and the hosts made strong until one lies before a town of this country (WarWorlds.besiege, as test_country_war).
+			for sid: int in WW.towns_near(lv.session.chronicle, home, 8):
+				if sid != home and ValleyWarCampaign.of(lv).in_reach(sid) and WW.besiege(lv.session.chronicle, sid, 900, 30) >= 0:
+					print("  SETUP: %s is besieged by hand" % lv.session.settlement_name(sid))
+					break
+			lv.session.sync_all()
+			days = maxi(days + 1, MAX_SEEK_D - 3)
+		elif not arrived:
 			await _wait_hours(lv, 24)
 			days += 1
 	for _i in 10:
@@ -188,7 +210,7 @@ func _run() -> void:
 				engines += 1
 	_ok("LOOKS", "the besiegers' camp stands: tents, a palisade, two engines, the banner at the lines", camp != null and tents >= 5 and engines == 2
 		and camp.get_node_or_null(^"LinesBanner") != null and camp.get_node_or_null(^"Stake0") != null, "tents %d engines %d" % [tents, engines])
-	var to_town := Vector2(ValleySiege.TOWN_ANCHOR.x - vs.camp_pos().x, ValleySiege.TOWN_ANCHOR.z - vs.camp_pos().z).length()
+	var to_town := Vector2(vs.middle().x - vs.camp_pos().x, vs.middle().z - vs.camp_pos().z).length()
 	_ok("LOOKS", "the camp is outside the town (%.0f m from its middle) on the side the host came from" % to_town, to_town >= 50.0)
 
 	# ---- SHORTAGE: three days on.

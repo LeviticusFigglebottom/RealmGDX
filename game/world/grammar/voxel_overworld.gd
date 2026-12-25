@@ -2688,6 +2688,7 @@ func _build_water() -> void:
 		var a: Array = out[t]
 		if not a.is_empty():
 			batch.add_arrays(a, Transform3D.IDENTITY)
+			_note_shore(a, t)
 	if batch.is_empty():
 		return
 	var wm := water_material(field.water_level)
@@ -2716,6 +2717,14 @@ func _ice_at(x: float, z: float) -> float:
 func on_ice(at: Vector3) -> bool:
 	return int(stats.get("ice_boxes", 0)) > 0 and absf(at.y - field.water_level) < 0.25 and _ice_at(at.x, at.z) > 0.7 \
 			and field.height_at(at.x, at.z) < field.water_level
+
+
+## Is what is drawn at (x, z) the thin shelf, that bears nobody for long? (ValleyWeIce lets it crack under him before it goes.)
+func thin_ice(x: float, z: float) -> bool:
+	if int(stats.get("ice_boxes", 0)) <= 0 or field.height_at(x, z) >= field.water_level:
+		return false
+	var u := _ice_at(x, z)
+	return u > 0.3 and u <= 0.75
 
 
 ## What one stands on out there: a slab in the surface, whole cells of half a metre laid together into long boxes.
@@ -2996,6 +3005,36 @@ static func _mm_box(mm: MultiMesh) -> AABB:
 	return out.grow(0.1)
 
 
+## The soft shore (WaterSurface's skin, its corners half a metre apart) lies over the ground at the water: up to a metre over the mill's bank.
+## Kept from the building of the water until the bank is planted: what stands there stands on it. Corner -> height.
+const BANK_BOX := Rect2(-94.0, -5.0, 22.0, 24.0)
+var _shore_y := {}
+
+
+func _note_shore(a: Array, t: int) -> void:
+	if not BANK_BOX.intersects(Rect2(field.x0 + float(posmod(t, F.TILES)) * F.TILE_M, field.z0 + floorf(float(t) / float(F.TILES)) * F.TILE_M, F.TILE_M, F.TILE_M)):
+		return
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	for i in v.size():
+		if c[i].a < 0.5 and BANK_BOX.has_point(Vector2(v[i].x, v[i].z)):
+			_shore_y[Vector2i(roundi(v[i].x * 2.0), roundi(v[i].z * 2.0))] = v[i].y
+
+
+## The top of what is drawn at (x, z) of that bank: the ground, or the shore over it.
+func _bank_top(x: float, z: float) -> float:
+	var g := field.surface_at(x, z)
+	var c := Vector2i(floori(x * 2.0), floori(z * 2.0))
+	var h := PackedFloat32Array()
+	for o: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		if not _shore_y.has(c + o):
+			return g
+		h.append(float(_shore_y[c + o]))
+	var fx := x * 2.0 - float(c.x)
+	var fz := z * 2.0 - float(c.y)
+	return maxf(g, lerpf(lerpf(h[0], h[1], fx), lerpf(h[2], h[3], fx), fz))
+
+
 ## The bank beside the mill, planted once the flora's meshes are there.
 func _mill_plants() -> void:
 	# The bank beside it is dressed by hand: stones in the turf and the shallows, ferns on the slope, reeds at the water. A draw
@@ -3029,19 +3068,21 @@ func _mill_plants() -> void:
 		var list: Array = kinds[kd]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = bank.mesh_of(kd)
+		mm.mesh = bank.shadow_mesh_of(kd)                # the near form: he stands among them
 		if mm.mesh == null or list.is_empty():
 			continue
 		mm.instance_count = list.size()
 		for k in list.size():
 			var sp: Vector4 = list[k]
-			mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, sp.w).scaled(Vector3.ONE * sp.z), Vector3(sp.x, maxf(field.surface_at(sp.x, sp.y), field.water_level - 0.35) + 0.04, sp.y)))
+			var top := field.surface_at(sp.x, sp.y) + 0.02 if kd == "rocks" else _bank_top(sp.x, sp.y)      # a stone has no body: it lies in the shore, not in his way
+			mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, sp.w).scaled(Vector3.ONE * sp.z), Vector3(sp.x, maxf(top, field.water_level - 0.35) + 0.02, sp.y)))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "MillBank_" + kd
 		mmi.multimesh = mm
 		mmi.custom_aabb = _mm_box(mm)
 		mmi.visibility_range_end = 120.0
 		add_child(mmi)
+	_shore_y = {}
 
 
 ## Where the falls land: drops thrown up (particles), a slow soft mist that drifts off the pool, and the rocks at the

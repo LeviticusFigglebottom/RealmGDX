@@ -136,6 +136,7 @@ REGISTRY_LIST = [
     _c("NEWS", True, "world", "Chronicle: a player's deeds whose news is on the road (absent while empty)", 1, "decided", "cloud U; save.cpp NEWS v1"),
     _c("HEIR", True, "world", "Chronicle: players whose heir plays on (absent while empty)", 1, "decided", "20.17; save.cpp HEIR v1"),
     _c("RWTH", True, "world", "Chronicle: the players' own sky on the roads (absent until told)", 1, "decided", "20.18; save.cpp RWTH v1"),
+    _c("PLCE", True, "world", "Chronicle: places founded by players (absent while empty)", 1, "decided", "20.19; save.cpp PLCE v1"),
     _c("STND", True, "world", "Chronicle: Standing", 1, "staged", "6.11 (M7)"),
     _c("SCHD", True, "world", "Chronicle: scheduler state", 1, "decided", "15.2"),
     _c("JRNL", False, "world", "Chronicle: journal since last keyframe", 2, "decided", "15.3; save.cpp JRNL v2"),

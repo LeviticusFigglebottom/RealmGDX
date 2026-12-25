@@ -89,7 +89,7 @@ func redraw() -> void:
 	var o := (v.position - r.position) / r.size
 	var z := v.size / r.size
 	m.set_shader_parameter("view", Vector4(o.x, o.y, z.x, z.y))
-	var f := Rect2(MapKnowledge.ORIGIN_M, MapKnowledge.ORIGIN_M, MapKnowledge.GRID * MapKnowledge.CELL_M, MapKnowledge.GRID * MapKnowledge.CELL_M)
+	var f := Rect2(MapKnowledge.FAR_ORIGIN_M, MapKnowledge.FAR_ORIGIN_M, MapKnowledge.GRID * MapKnowledge.FAR_CELL_M, MapKnowledge.GRID * MapKnowledge.FAR_CELL_M)
 	m.set_shader_parameter("fog_rect", Vector4((r.position.x - f.position.x) / f.size.x, (r.position.y - f.position.y) / f.size.y, r.size.x / f.size.x, r.size.y / f.size.y))
 	_sheet.queue_redraw()
 	_pen.queue_redraw()

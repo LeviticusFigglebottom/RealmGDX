@@ -8,6 +8,7 @@ extends SceneTree
 ##   WT3  three throws at the peg: ten minutes each; the smith's regard rises once
 ##   WT4  after dusk the watch is taken: it is six o'clock, eight copper richer; it is not on offer again that morning
 ##   WT6  at once after an act has passed an hour, the town goes by the new one (a card offered a shut shop's work)
+##   WT7  a barred shop offers no hand in the till but its back shutter: half an hour, an item and coin or caught; one a night
 ##   WT5  the sky and the Chronicle agree afterwards
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_work_time.gd
 
@@ -99,8 +100,33 @@ func _days_work() -> void:
 	var forced: Dictionary = tl.do_act(v, tower, "night_watch")
 	_gate("WT2p", not bool(forced.get("ok", true)) and _now() - t0 <= 1 and _purse() == m0, "planted: asked for directly by day it is refused")
 	await D.click("leave")
-	# ---- the night watch after dusk
+	# ---- a barred door offers no hand in the till; the back shutter is a night's work of its own (QA AUDIT_6)
 	var dusk: bool = await D.to_dusk()
+	for _i in 8:
+		if TownLife.hour_of(v) >= 21.0:
+			break
+		ValleyOrientation.pass_minutes(v, 60)
+		await D.frames(20)
+	opened = await _open(shop)
+	var lifts := _row("lift")
+	row = _row("break_in")
+	_gate("WT7a", opened and not tl.is_open_now(v, shop) and lifts.is_empty() and bool(row.get("enabled", false)) and bool(row.get("harm", false)) and String(row.get("hint", "")).contains("30 minutes"),
+		"at %.1f h the shop is barred: nothing to pocket from the shelf, but a shutter to force" % TownLife.hour_of(v), "lift %s, break_in %s" % [str(lifts), str(row)])
+	var st0 := tl.state_of(v, shop).duplicate(true)
+	t0 = _now()
+	m0 = _purse()
+	went = await D.click("act:break_in")
+	var st1 := tl.state_of(v, shop)
+	var won := int(st1.get("till", 0)) < int(st0.get("till", 0)) and _purse() - m0 == int(st0["till"]) - int(st1["till"]) and str(st1["stock"]) != str(st0["stock"])
+	var caught := int(st1.get("friend", 0)) <= int(st0.get("friend", 0)) - 50 and _purse() == m0
+	_gate("WT7b", went and _now() - t0 >= 30 and _now() - t0 <= 32 and won != caught, "it takes half an hour, and either the shelf and till are lighter or he is caught at it",
+		"%d min, won %s, caught %s, purse %d -> %d, till %s -> %s" % [_now() - t0, won, caught, m0, _purse(), st0.get("till"), st1.get("till")])
+	await D.click("leave")
+	var other := _biz("bakery")
+	var kinds_shut := not tl.is_open_now(v, other)
+	var second: Dictionary = tl.do_act(v, other, "break_in")
+	_gate("WT7p", kinds_shut and not bool(second.get("ok", true)), "planted: a second shutter the same night is refused, asked for directly", str(second))
+	# ---- the night watch after dusk
 	opened = await _open(tower)
 	t0 = _now()
 	m0 = _purse()

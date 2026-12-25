@@ -73,11 +73,21 @@ func per_day(kind: String) -> int:
 
 # ------------------------------------------------------------------ picking
 
+## How far off a thing may lie that this teller still speaks of (m). With the country open those who travel know of places a mile
+## and more away; a child knows what lies round the houses.
+func reach_of(kind: String, country: bool) -> float:
+	var near := float(reg.get("teller_reach_m", 320.0))
+	if not country or fault == "short_reach":
+		return near
+	var far: Dictionary = reg.get("country_reach_m", {})
+	return maxf(near, float(far.get(kind, far.get("", near))))
+
+
 ## The subject this teller talks about, {} when none fits. known: subject id -> rid the slot already holds.
 func pick_subject(seed: int, teller: Dictionary, subjects: Array, known: Dictionary, day: int, n: int) -> Dictionary:
 	var row := teller_row(String(teller.get("kind", "")))
 	var topics: Dictionary = row.get("topics", {})
-	var reach := float(reg.get("teller_reach_m", 320.0))
+	var reach := reach_of(String(teller.get("kind", "")), bool(teller.get("country", false)))
 	var tp: Vector3 = teller.get("pos", Vector3.ZERO)
 	var cands: Array = []
 	var weights: Array = []
@@ -176,20 +186,37 @@ func truth_text(topic: String, level: int, name: String) -> String:
 
 
 ## The way there from the teller, in words: distance band, bearing, the road it lies along.
-func way_text(from: Vector3, to: Vector3, road_id: String) -> String:
+## `at` (the open country): {road_words, town}: the road's own words out there, and the town it lies by when that is not the
+## teller's own.
+func way_text(from: Vector3, to: Vector3, road_id: String, at := {}) -> String:
 	var w: Dictionary = data.get("way", {})
 	var d := Vector2(to.x - from.x, to.z - from.z)
 	var dist := d.length()
 	var band := "near" if dist < float(w.get("near_m", 90.0)) else ("mid" if dist < float(w.get("far_m", 170.0)) else "far")
+	for row: Array in w.get("miles", []):              # past a good walk: in miles
+		if dist >= float(row[0]):
+			band = String(row[1])
 	# Bearing: north is -z (the valley's quarry road runs north to negative z), east is +x.
 	var ang := fposmod(atan2(d.x, -d.y), TAU)
 	var dirs: Array = w.get("dir", ["north"])
 	var dir := String(dirs[int(round(ang / (TAU / dirs.size()))) % dirs.size()])
 	var vars := {"dist": String((w.get("dist", {}) as Dictionary).get(band, "")), "dir": dir}
+	vars["town"] = String(at.get("town", ""))
+	var by := fill(String(w.get("by", "")), vars) if vars["town"] != "" else ""
 	if road_id != "":
-		vars["road"] = String((w.get("roads", {}) as Dictionary).get(road_id, w.get("road_word", "the road")))
-		return fill(String(w.get("along", "{dist} {dir} along {road}")), vars)
-	return fill(String(w.get("off", "{dist} {dir}")), vars)
+		vars["road"] = String((w.get("roads", {}) as Dictionary).get(road_id, at.get("road_words", w.get("road_word", "the road"))))
+		return fill(String(w.get("along", "{dist} {dir} along {road}")), vars) + by
+	return fill(String(w.get("off", "{dist} {dir}")), vars) + by
+
+
+## The road's words and the town the subject lies by, "" when it is the teller's own town or none is near.
+static func where_of(teller: Dictionary, sb: Dictionary) -> Dictionary:
+	var out := {}
+	if String(sb.get("road_words", "")) != "":
+		out["road_words"] = String(sb["road_words"])
+	if String(sb.get("town", "")) != "" and String(sb["town"]) != String(teller.get("town", "")) and not String(out.get("road_words", "")).contains(String(sb["town"])):
+		out["town"] = String(sb["town"])
+	return out
 
 
 func voice_line(kind: String, claim: String, way: String, seed: int, teller_id: String, day: int) -> String:
@@ -217,6 +244,6 @@ func compose(seed: int, teller: Dictionary, subjects: Array, known: Dictionary, 
 	var c := claim_of(seed, teller, sb, hon, day)
 	var name := String(sb.get("name", ""))
 	var text := claim_text(String(c["topic"]), int(c["level"]), name)
-	var way := way_text(teller.get("pos", Vector3.ZERO), sb["pos"], String(sb.get("road", "")))
+	var way := way_text(teller.get("pos", Vector3.ZERO), sb["pos"], String(sb.get("road", "")), where_of(teller, sb))
 	return {"subject": sb, "honesty": hon, "claim_topic": String(c["topic"]), "claim_level": int(c["level"]), "intended": String(c["intended"]),
 		"text": text, "way": way, "line": voice_line(kind, text, way, seed, String(teller.get("id", "")), day), "mark": mark_words(kind, text)}

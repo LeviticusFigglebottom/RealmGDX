@@ -237,7 +237,7 @@ int main() {
             if (!make_world(ch, "free_cities", seed, kLiving)) return 1;
             ch.run_until(2 * TICKS_PER_YEAR, nullptr);
             World& w = ch.world_mut();
-            // A realm not yet feared (hired swords stop at kLeagueFear): the smallest.
+            // A realm not yet feared (hired swords stop at Params::fear_share): the smallest.
             EntityId f = 0, o = 0;
             for (EntityId x : realms(w)) if (!f || w.faction(x).settlements.size() < w.faction(f).settlements.size()) f = x;
             for (EntityId x : realms(w)) if (x != f && !o && !w.pacted(f, x)) o = x;
@@ -264,7 +264,9 @@ int main() {
         size_t formed = count_kind(w, EK_ALLIANCE_CALL, AC_LEAGUE_FORMED), called = 0;
         EventId example = 0;
         for (auto& e : w.events)
-            if (e.kind == EK_WAR_DECLARED && e.causes[0] && w.event(e.causes[0]).kind == EK_ALLIANCE_CALL) { ++called; if (!example) example = e.id; }
+            if (e.kind == EK_WAR_DECLARED && e.causes[0] && w.event(e.causes[0]).kind == EK_ALLIANCE_CALL &&
+                w.event(e.causes[0]).actors[1].id == e.actors[1].id) { ++called;   // a league's own war: the threat's on its members is a grievance (cloud U)
+                if (!example) example = e.id; }
         check(formed > 0 && called > 0 && example && w.event(w.event(example).causes[0]).actors[1].id == w.event(example).actors[1].id,
               "7 leagues in a living world", std::to_string(formed) + " leagues formed, " + std::to_string(called) +
                   " wars declared for a league; e.g." + (example ? chain(w, example) : std::string(" none")));

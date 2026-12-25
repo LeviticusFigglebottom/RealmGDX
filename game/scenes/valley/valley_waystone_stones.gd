@@ -15,6 +15,7 @@ extends ValleyGroundedProps
 ## reaches it through ValleyEconomyBinding.REHOSTS (kind "waystone"), like the props lane's props.
 ## Per player slot: the interact passes the valley's local slot to the hub; no singletons.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const STONES_NODE := "ValleyWaystoneStones"
 ## A waystone answers the interact key within this distance of the stone (the stone is about 1 m across): the
 ## WS7 re-host reach, since the key goes through ValleyEconomyBinding.REHOSTS.
@@ -29,15 +30,15 @@ const ANCHOR_KEEP_M := 10.0
 ## place its lore belongs to; face "road": its cut face turns to the road; it stands on the verge (road_min..road_max
 ## from the road's edge at its use point).
 const STONE_SPECS: Array[Dictionary] = [
-	{"id": "waystone_guild", "kind": "waystone", "mech": "grand_guild_post", "prop": "the guild waystone (the anvil)",
+	{"id": "waystone_guild", "kind": "waystone", "mech": "grand_guild_post", "prop": "valley.waystone_stones.the_guild_waystone_the_anvil",
 		"want": Vector2(14.0, 6.0), "search": 16.0, "face": "road", "road_min": 0.8, "road_max": 3.5},
-	{"id": "waystone_cathedral", "kind": "waystone", "mech": "civic_cathedral_board", "prop": "the abbey waystone (the arch)",
+	{"id": "waystone_cathedral", "kind": "waystone", "mech": "civic_cathedral_board", "prop": "valley.waystone_stones.the_abbey_waystone_the_arch",
 		"want": Vector2(-92.0, 18.0), "search": 32.0, "face": "road", "road_min": 0.8, "road_max": 3.5},
-	{"id": "waystone_wayfarer", "kind": "waystone", "mech": "admiralty_wayfarer_post", "prop": "the wayfarers' waystone (the star)",
+	{"id": "waystone_wayfarer", "kind": "waystone", "mech": "admiralty_wayfarer_post", "prop": "valley.waystone_stones.the_wayfarers_waystone_the_star",
 		"want": Vector2(-56.0, 4.0), "search": 16.0, "face": "road", "road_min": 0.8, "road_max": 3.5},
-	{"id": "waystone_assize", "kind": "waystone", "mech": "assize_exchequer_pillar", "prop": "the assize waystone (the scales)",
+	{"id": "waystone_assize", "kind": "waystone", "mech": "assize_exchequer_pillar", "prop": "valley.waystone_stones.the_assize_waystone_the_scales",
 		"want": Vector2(4.0, -20.0), "search": 16.0, "face": "road", "road_min": 0.8, "road_max": 3.5},
-	{"id": "waystone_physick", "kind": "waystone", "mech": "apothecary_physick_post", "prop": "the physick waystone (the cup)",
+	{"id": "waystone_physick", "kind": "waystone", "mech": "apothecary_physick_post", "prop": "valley.waystone_stones.the_physick_waystone_the_cup",
 		"want": Vector2(100.0, 12.0), "search": 18.0, "face": "road", "road_min": 0.8, "road_max": 3.5},
 ]
 
@@ -118,7 +119,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	visuals = p_visuals
 	_gather_keepouts()
 	_gather_stone_keepouts()
-	for spec: Dictionary in STONE_SPECS:
+	for spec: Dictionary in ScreenWords.said(STONE_SPECS):
 		var rec := _place(spec)
 		if rec.is_empty():
 			push_warning("ValleyWaystoneStones: no clear ground for %s near %s" % [spec["id"], spec["want"]])

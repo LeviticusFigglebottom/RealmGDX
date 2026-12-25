@@ -4,16 +4,12 @@ extends RefCounted
 ## New Game wizard, Watch Mode, and Spawn Picker.
 ## Delegates hashing to canonical `RealmRng` (zero forked RNG/hash helpers).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const TICKS_PER_DAY := 1440
 const TICKS_PER_MONTH := 43200
 const TICKS_PER_YEAR := 518400
 
-const MONTH_NAMES: Array[String] = [
-	"Firstthaw", "Seedmoon", "Blossom", "Highsun", "Haytide", "Reapmoon",
-	"Ciderfall", "Leafshed", "Frostcome", "Darkmoon", "Midwinter", "Snowend"
-]
-
-const CLI_TAGS: Array[String] = [
+const CLI_TAGS: Array[String] = [  # l10n: ok (the tags the Chronicle writes into its lines, never shown)
 	"FIRE OUT",
 	"SITUATION", "RECOGNISE", "FIREBREAK", "RECONCILE",
 	"MARRIAGE",
@@ -25,73 +21,73 @@ const CLI_TAGS: Array[String] = [
 ]
 
 const TAG_LABELS := {
-	"WAR": "War",
-	"PEACE": "Peace",
-	"MUTINY": "Mutiny",
-	"RECOGNISE": "Treaty",
-	"FALL": "Fall",
-	"ANNEX": "Annexed",
-	"CAPTURE": "Capture",
-	"BATTLE": "Battle",
-	"CROWN": "Crown",
-	"CRISIS": "Crisis",
-	"PLOT": "Plot",
-	"GALLOWS": "Gallows",
-	"EXILE": "Exile",
-	"PLAGUE": "Plague",
-	"DROUGHT": "Drought",
-	"FAMINE": "Famine",
-	"DEATH": "Death",
-	"FALLEN": "Fallen",
-	"COURT": "Court",
-	"NUDGE": "Nudge",
-	"MARRIAGE": "Marriage",
-	"PACT": "Pact",
-	"BIRTH": "Birth",
-	"FIRE": "Fire",
-	"BUCKETS": "Fire Watch",
-	"FIREBREAK": "Firebreak",
-	"FIRE OUT": "Fire Out",
-	"BURNED": "Burned",
-	"REBUILT": "Rebuilt",
-	"CHARTER": "Charter",
-	"FEALTY": "Fealty",
-	"SACK": "Sack",
-	"RAID": "Raid",
-	"RISE": "Rise",
-	"GROWTH": "Growth",
-	"ORE": "Ore",
-	"PRICES": "Prices",
-	"DEED": "Deed",
-	"SITUATION": "Situation",
-	"CLEARED": "Cleared",
-	"THREAT": "Threat",
-	"CARAVAN": "Caravan",
-	"RECONCILE": "Reconciled",
-	"FEUD": "Feud",
-	"DEBT": "Debt",
-	"MISSING": "Missing",
-	"PLAYER": "Traveller",
-	"EVENT": "Event",
+	"WAR": "new_game.war",
+	"PEACE": "new_game.peace",
+	"MUTINY": "new_game.mutiny",
+	"RECOGNISE": "new_game.treaty",
+	"FALL": "new_game.fall",
+	"ANNEX": "new_game.annexed",
+	"CAPTURE": "new_game.capture",
+	"BATTLE": "new_game.battle",
+	"CROWN": "new_game.crown",
+	"CRISIS": "new_game.crisis",
+	"PLOT": "new_game.plot",
+	"GALLOWS": "new_game.gallows",
+	"EXILE": "new_game.exile",
+	"PLAGUE": "new_game.plague",
+	"DROUGHT": "new_game.drought",
+	"FAMINE": "new_game.famine",
+	"DEATH": "new_game.death",
+	"FALLEN": "new_game.fallen",
+	"COURT": "new_game.court",
+	"NUDGE": "new_game.nudge",
+	"MARRIAGE": "new_game.marriage",
+	"PACT": "new_game.pact",
+	"BIRTH": "new_game.birth",
+	"FIRE": "new_game.fire",
+	"BUCKETS": "new_game.fire_watch",
+	"FIREBREAK": "new_game.firebreak",
+	"FIRE OUT": "new_game.fire_out",
+	"BURNED": "new_game.burned",
+	"REBUILT": "new_game.rebuilt",
+	"CHARTER": "new_game.charter",
+	"FEALTY": "new_game.fealty",
+	"SACK": "new_game.sack",
+	"RAID": "new_game.raid",
+	"RISE": "new_game.rise",
+	"GROWTH": "new_game.growth",
+	"ORE": "new_game.ore",
+	"PRICES": "new_game.prices",
+	"DEED": "new_game.deed",
+	"SITUATION": "new_game.situation",
+	"CLEARED": "new_game.cleared",
+	"THREAT": "new_game.threat",
+	"CARAVAN": "new_game.caravan",
+	"RECONCILE": "new_game.reconciled",
+	"FEUD": "new_game.feud",
+	"DEBT": "new_game.debt",
+	"MISSING": "new_game.missing",
+	"PLAYER": "new_game.traveller",
+	"EVENT": "new_game.event",
 }
 
 const GOOD_LABELS := {
-	"grain": "Grain",
-	"meat_fish": "Meat & Fish",
-	"timber": "Timber",
-	"stone": "Stone",
-	"iron": "Iron",
-	"tools_weapons": "Tools & Arms",
-	"cloth": "Cloth",
-	"luxury": "Luxuries",
+	"grain": "new_game.grain",
+	"meat_fish": "new_game.meat_fish",
+	"timber": "new_game.timber",
+	"stone": "new_game.stone",
+	"iron": "new_game.iron",
+	"tools_weapons": "new_game.tools_arms",
+	"cloth": "new_game.cloth",
+	"luxury": "new_game.luxuries",
 }
 
 const TIER_LABELS: Array[String] = [
-	"Hamlet", "Village", "Market Town", "Walled City", "Metropolis"
+	"new_game.hamlet", "new_game.village", "new_game.market_town", "new_game.walled_city", "new_game.metropolis"
 ]
 
 const FOUNDING_LABELS: Array[String] = [
-	"River Ford", "Crossroads", "Iron Mine", "Old Shrine", "Harbour", "High Keep", "Timber Camp"
+	"new_game.river_ford", "new_game.crossroads", "new_game.iron_mine", "new_game.old_shrine", "new_game.harbour", "new_game.high_keep", "new_game.timber_camp"
 ]
 
 
@@ -118,13 +114,13 @@ static func sha256_bytes(bytes: PackedByteArray) -> String:
 
 
 static func tier_label(tier: int) -> String:
-	return TIER_LABELS[clampi(tier, 0, TIER_LABELS.size() - 1)]
+	return ScreenWords.w(TIER_LABELS[clampi(tier, 0, TIER_LABELS.size() - 1)])
 
 
 static func founding_label(reason_idx: int) -> String:
 	if reason_idx >= 0 and reason_idx < FOUNDING_LABELS.size():
-		return FOUNDING_LABELS[reason_idx]
-	return "Old Crossing"
+		return ScreenWords.w(FOUNDING_LABELS[reason_idx])
+	return ScreenWords.w("new_game.old_crossing")
 
 
 static func format_date_short(raw_date: String, tick: int = -1) -> String:
@@ -147,13 +143,13 @@ static func format_date_short(raw_date: String, tick: int = -1) -> String:
 
 static func format_calendar_tick(tick: int) -> String:
 	if tick < 0:
-		return "Year 0"
+		return ScreenWords.w("new_game.year_0")
 	var yr := tick / TICKS_PER_YEAR
 	var rem := tick % TICKS_PER_YEAR
 	var mo := rem / TICKS_PER_MONTH
 	var day := (rem % TICKS_PER_MONTH) / TICKS_PER_DAY + 1
-	var mname := MONTH_NAMES[clampi(mo, 0, MONTH_NAMES.size() - 1)]
-	return "Day %d of %s, Year %d" % [day, mname, yr]
+	var mname := ChronicleFormat.month_names()[clampi(mo, 0, 11)]
+	return ScreenWords.w("new_game.day_of_year", {"day": int(day), "mname": mname, "yr": int(yr)})
 
 
 static func collapse_spaces(s: String) -> String:
@@ -212,10 +208,10 @@ static func parse_event_line(raw: String, fallback_tick: int = -1) -> Dictionary
 
 	body = collapse_spaces(body)
 	if tag == "SITUATION":
-		body = body.replace("missing_person", "missing person").replace("caravan_missing", "missing caravan")
-		body = body.replace("plot_forming", "forming plot").replace("ambition_blocked", "blocked ambition").replace("lost_item", "lost heirloom")
+		body = body.replace("missing_person", ScreenWords.w("new_game.missing_person")).replace("caravan_missing", ScreenWords.w("new_game.missing_caravan"))
+		body = body.replace("plot_forming", ScreenWords.w("new_game.forming_plot")).replace("ambition_blocked", ScreenWords.w("new_game.blocked_ambition")).replace("lost_item", ScreenWords.w("new_game.lost_heirloom"))
 	body = capitalize_first(body)
-	var tag_label := String(TAG_LABELS.get(tag, tag.capitalize())) if not tag.is_empty() else ("Chronicle" if not body.is_empty() else "")
+	var tag_label := ScreenWords.w(TAG_LABELS.get(tag, tag.capitalize())) if not tag.is_empty() else (ScreenWords.w("new_game.chronicle") if not body.is_empty() else "")
 	var display := body
 	if not tag_label.is_empty() and tag != "SITUATION":
 		display = ("[%s] %s" % [tag_label, body]) if not body.is_empty() else ("[%s]" % tag_label)

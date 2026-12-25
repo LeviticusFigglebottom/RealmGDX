@@ -4,12 +4,13 @@ extends RefCounted
 ## place (a word and an arrow, never colour alone), what shape it is in, and where it came from. Fills a VBoxContainer;
 ## holds nothing.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
-const STATE_WORDS := {"sound": "in good order", "worn": "worn", "damaged": "badly worn", "broken": "broken: a smith must remake it"}
-const EATEN_WORDS: Array[String] = ["Spotted", "Pitted", "Deeply pitted", "Eaten", "Eaten through"]      # by corrosion step
-const BY_HAND := {"sew": "Sewn by hand", "carve": "Carved by hand", "lace": "Laced by hand", "knap": "Knapped from the stone", "grind": "Ground on a wheel", "tan": "Tanned and shaped"}
-const BAND_WORDS := {"crude": "rough work", "common": "plain work", "fine": "fine work", "masterwork": "a master's work"}
+const STATE_WORDS := {"sound": "items.item_card.in_good_order", "worn": "worn", "damaged": "items.item_card.badly_worn", "broken": "items.item_card.broken_a_smith_must_remake_it"}
+const EATEN_WORDS: Array[String] = ["items.item_card.eaten.spotted", "items.item_card.eaten.pitted", "items.item_card.eaten.deeply_pitted", "items.item_card.eaten.eaten", "items.item_card.eaten.eaten_through"]      # by corrosion step
+const BY_HAND := {"sew": "items.item_card.sewn_by_hand", "carve": "items.item_card.carved_by_hand", "lace": "items.item_card.laced_by_hand", "knap": "items.item_card.knapped_from_the_stone", "grind": "items.item_card.ground_on_a_wheel", "tan": "items.item_card.tanned_and_shaped"}
+const BAND_WORDS := {"crude": "items.item_card.rough_work", "common": "items.item_card.plain_work", "fine": "items.item_card.fine_work", "masterwork": "items.item_card.a_masters_work"}
 
 
 ## opts: {rival: ItemModel (what is worn in its place), count, price: String, note: String, slot: int}
@@ -44,7 +45,7 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 		grid.add_child(_cell(String(r["text"]), false))
 		grid.add_child(_cell(_against(r, other.get(String(r["key"]), {})), false, true))
 	if not other.is_empty():
-		box.add_child(Page.line("Set against your %s." % rival.display_name, "SubtitleLabel"))
+		box.add_child(Page.line(ScreenWords.w("items.item_card.set_against_your", {"display_name": rival.display_name}), "SubtitleLabel"))
 	for w: String in TableRules.card_lines(opts.get("ledger", null), it):      # cloud W: how a dish keeps, what it does
 		box.add_child(Page.line(w))
 	for w: String in warnings(it):
@@ -60,7 +61,7 @@ static func work_words(s: String) -> String:
 	var line := s.strip_edges()
 	for m: String in BY_HAND:
 		if line.begins_with(m + " at "):
-			return BY_HAND[m]
+			return ScreenWords.said(BY_HAND[m])
 	return line.substr(0, 1).to_upper() + line.substr(1)
 
 
@@ -90,11 +91,11 @@ static func kind_line(it: ItemModel) -> String:
 	var k := GearCatalog.kind(it)
 	var out := String((GearCatalog.doc()["words"]["kinds"] as Dictionary).get(String(k), ""))
 	if k == &"weapon":
-		out = "Two-handed weapon" if GearCatalog.hands_of(it) >= 2 else "One-handed weapon"
+		out = ScreenWords.w("items.item_card.two_handed_weapon") if GearCatalog.hands_of(it) >= 2 else ScreenWords.w("items.item_card.one_handed_weapon")
 		if GearCatalog.is_focus(it):
-			out = "Staff for spells"
+			out = ScreenWords.w("items.item_card.staff_for_spells")
 	if k in [&"weapon", &"shield", &"armour"]:  # theme-lint: ok (item kind token)
-		out += ", " + String(BAND_WORDS[GearCatalog.band(it)])
+		out += ", " + ScreenWords.w(BAND_WORDS[GearCatalog.band(it)])
 	return out
 
 
@@ -102,18 +103,18 @@ static func warnings(it: ItemModel) -> Array[String]:
 	var out: Array[String] = []
 	var st := String(it.condition.get("state", "sound"))
 	if st != "sound":
-		out.append(String(STATE_WORDS.get(st, st)).capitalize() if st != "broken" else "Broken: a smith must remake it")
+		out.append(ScreenWords.w(STATE_WORDS.get(st, st)).capitalize() if st != "broken" else ScreenWords.w("items.item_card.broken_a_smith_must_remake_it_2"))
 	if it.condition.has(MendRules.PATCHED):
 		out.append(MendRules.word("patched"))
 	var eaten := int(it.condition.get("corrosion_steps", 0))       # cloud DB (P42): what an ooze has done to it
 	if eaten > 0:
-		out.append("%s with %s: a smith can clean it" % [EATEN_WORDS[clampi(eaten, 1, EATEN_WORDS.size()) - 1], String(it.condition.get("corrosion_material", "rust"))])
+		out.append(ScreenWords.w("items.item_card.a_smith_can_clean_it", {"eaten": ScreenWords.w(EATEN_WORDS[clampi(eaten, 1, EATEN_WORDS.size()) - 1]), "material": String(it.condition.get("corrosion_material", "rust"))}))
 	if it.craft_spec.has(ValleyGear.LOAN_KEY):
 		out.append(GearCatalog.word("borrowed") % String(it.craft_spec[ValleyGear.LOAN_KEY]))
 	if it.is_stolen():
-		out.append("Another's: honest traders refuse it")
+		out.append(ScreenWords.w("items.item_card.anothers_honest_traders_refuse"))
 	if it.promoted:
-		out.append("Named in the chronicle")
+		out.append(ScreenWords.w("items.item_card.named_in_the_chronicle"))
 	for q: String in it.quirks:
 		out.append(Page.plain_name(q))
 	return out
@@ -122,12 +123,12 @@ static func warnings(it: ItemModel) -> Array[String]:
 static func story(it: ItemModel, slot: int) -> Array[String]:
 	var out: Array[String] = []
 	if it.maker_name != "" and it.maker_name != "unknown":
-		out.append("Made by %s, year\u00a0%d" % [PlayerWords.humanize(it.maker_name, slot), it.crafted_year])
+		out.append(ScreenWords.w("items.item_card.made_by_year", {"humanize": PlayerWords.humanize(it.maker_name, slot), "crafted_year": int(it.crafted_year)}))
 	if it.process_summary.strip_edges() != "":
 		out.append(work_words(it.process_summary))
 	for i in range(maxi(0, it.history.size() - 2), it.history.size()):
 		var ev: Dictionary = it.history[i]
 		if String(ev.get("kind", "")) in ["forged", "quenched"]:
 			continue
-		out.append("Year %d: %s" % [int(ev.get("year", it.crafted_year)), InventoryScreen.provenance_words(PlayerWords.humanize(String(ev.get("details", "")), slot))])
+		out.append(ScreenWords.w("items.item_card.year", {"year": int(ev.get("year", it.crafted_year)), "details": InventoryScreen.provenance_words(PlayerWords.humanize(String(ev.get("details", "")), slot))}))
 	return out

@@ -16,6 +16,7 @@ const SNOW_FELT := 0.2
 const MUD_FELT := 0.15
 const ROOF_M := 9.0
 
+var planted_crowns := false         # tests: true = a crown is a roof, as it was
 var host: Node = null
 var told := {}                    # what the Chronicle was last told
 var said_day := {}                # slot -> the day and the reason last spoken of
@@ -67,7 +68,8 @@ func tick() -> void:
 	if a != null and is_instance_valid(a):
 		firm = under or _roofed(a)
 		var paved := firm or _paved(a.global_position)
-		a.ground_pace = 1.0 if firm else WeatherActs.pace_him(s, WeatherActs.FOOT, paved) * ValleyOpenSky.gale_of(host, a.velocity)
+		var held := 1.0 - WeatherActs.pace_him(s, WeatherActs.FOOT, paved)
+		a.ground_pace = 1.0 if firm else (1.0 - held * (1.0 - ValleyPlaces.felt(host, slot, "footing"))) * ValleyOpenSky.gale_of(host, a.velocity)
 		if a.carrier == null:
 			ValleyOpenSky.felt(host, 1.0 if firm else WeOpenSky.gale_pace(host, a.velocity))
 		_say(s, slot, a, firm or paved)
@@ -103,7 +105,7 @@ static func insulation_of(p_host: Node, slot: int) -> float:
 	var now := Time.get_ticks_msec()
 	if now - int(we._warm_at.get(slot, -10000)) >= 1000:
 		we._warm_at[slot] = now
-		we._warm[slot] = ValleyWeSeasons.insulation(p_host.get(&"session"), slot)
+		we._warm[slot] = minf(ValleyWeSeasons.insulation(p_host.get(&"session"), slot) + ValleyPlaces.felt(p_host, slot, "warmth"), 0.95)      # cloud Y: a warm stone's day
 	return float(we._warm[slot])
 
 
@@ -177,13 +179,21 @@ func _paved(p: Vector3) -> bool:
 	return ValleyGround.surface_at(w, p + Vector3(0.0, 0.05, 0.0)) in [int(VoxelPalette.Surface.STONE), int(VoxelPalette.Surface.WOOD)]
 
 
-## Something solid over his head: no mud and no snow under it.
-func _roofed(a: RigActor) -> bool:
+## Whether something keeps the weather off him. A tree's crown (SoundFacts.CROWNS) is no roof: snow and rain come through it, the
+## ground under it is mud, and lightning likes it; only its shade counts (`crowns`).
+func _roofed(a: RigActor, crowns := false) -> bool:
 	if not a.is_inside_tree():
 		return false
 	var from := a.global_position + Vector3(0.0, RigActor.HEIGHT + 0.1, 0.0)
 	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0.0, ROOF_M, 0.0), 1, [a.get_rid()])
-	return not a.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	for _i in 8:
+		var hit := a.get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty():
+			return false
+		if crowns or planted_crowns or not (hit["collider"] is Node) or not String((hit["collider"] as Node).name).begins_with(SoundFacts.CROWNS):
+			return true
+		q.exclude = q.exclude + [hit["rid"]]
+	return false
 
 
 ## One word when he first steps into it, and again only when it is something else or another day.

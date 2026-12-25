@@ -20,7 +20,8 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
    8-18, `noon` 11-14, `dusk` 17.5-21, `night` 21-5, `midnight` 23-2, game hours on the Chronicle's clock). Outside
    them the person is not at the anchor and there is no prompt; the card's When row and the journal say it ("the
    mill, after dark"). Every stage whose words are set at night, dawn, dusk or noon keeps the matching span; waits
-   and clocks count days as before (a clock of 4 days gives four nights).
+   and clocks count days as before (a clock of 4 days gives four nights). `market` is the town's market day (by day, the day
+   the valley's clock keeps: `ValleyClock.is_market_day`): the meeting waits for the next one, and missed it is the one after.
 5. **The first hour** (AUDIT1_ORDERS item 7). For `FIRST_HOUR_MIN` = 2880 game minutes from a slot's first day in
    the stories (one real hour at the default 30-minute day) no lead is offered except a line whose `lead` says
    `"first_hour": true` (only "Your own past"), so nothing of the other lines speaks (no notice, rumour,
@@ -30,13 +31,16 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
    before this rule has no quiet hour.
    Asked again while that lead stands untouched, she names another, each once before the first comes round (`ask_again`); nothing
    is refused by it, and the one left aside goes off the map.
-6. **Waits and clocks.** `wait_days` holds a meeting back (a march, a week in camp). A `clock` moves the story on
+6. **Waits and clocks.** `wait_days` holds a meeting back (a march, a week in camp). A waiting stage may have an `along`
+   (`{text, note}`): the card that names it then offers to go with them; the days pass behind the loading card, they feed him,
+   and he stands before the one he is to meet (`ValleyStories.go_along`). A `clock` moves the story on
    without the player after so many days, to a worse stage, never to a dead end: failure goes on.
 7. **The living world answers.** Every day each run checks its cast: a dead cast person is recast by the same rule
    (journal note "X is dead. Y stands where they stood.") unless the line's `adapt` says otherwise or the role is
    `no_recast`, in which case the line ends in its `orphan` ending. `town_fallen` (the valley's town ruined or taken),
    `war` / `peace` (with the cast `enemy_realm`), `ruler_changed` (the realm's leader changed) fire the line's
-   `adapt` rule if it has one (`goto` a stage, `end` in an ending, a `note`, `effects`).
+   `adapt` rule if it has one (`goto` a stage, `end` in an ending, a `note`, `effects`; `not_at`: stages from which the
+   `goto` or `end` is not taken, only told).
 8. **Endings change the world** for good: shared `marks` (`"<line>.ending"` is set automatically), the town's mood
    term (TownPressure "story", within +-30), the market's price term (+-25%), songs sung at the Flagon's porch,
    and the Chronicle (deeds, a death, trait nudges, R's plot desk).
@@ -132,6 +136,17 @@ exiled if alive; refused with the Chronicle's reason - `dead`, `rules`, `player`
 role fell back to a story figure; `ValleyStories.last_seat` keeps the answer). "The Crown"'s `crowned` ending kills
 the king, then crowns the claimant it names.
 
+A `check` says which way it fell there and then: `won` and `lost` (words), or the choice has a `result`; the validator
+refuses silent dice. A meeting that is due holds the goal line before the guided road's errand (`ValleyStories.due_goal`).
+
+## One strong thing at a time
+
+The lines, the town's matters and the roads' threads all come to him of themselves. `OneVoice` (`game/world/stories/one_voice.gd`)
+keeps them from coming at once to a man in a great line: a day of his line's is his line's (`StoryEngine.story_day`); on
+another day while a line is open one of the other two; without a line each bounds itself. A sitting he is involved in does
+not wait. One greeting holds one of the three. What is held back comes another day; nothing is lost but a quarrel whose
+day passes.
+
 ## Writing
 
 Short, spoken, each voice distinct. Humour where it fits, dark where it fits. Every big choice has an honest
@@ -160,19 +175,47 @@ A theme other than the default re-words the lines without touching their structu
   real word of its base, the themed lines pass `validate_line`, every word of every line is covered, no fantasy-only
   word (the theme's `forbidden_fantasy_terms` and a list in the test), the engine serves it and returns to the base.
 
-The prehistoric theme ("Age of Ochre & Mammoth") words all seven lines: a raid-war between clans and a hill-fort
+The prehistoric theme ("Age of Ochre & Mammoth") words all eight lines: a raid-war between clans and a hill-fort
 palisade; the chief's staff, a rival claimant and the chief's hard hunter; an old thing in the deepest cave; a
 barefoot dreamer and a hungry camp; the Flint Ring and the Knife at the trading ground; the wood against the axe and
 the first fields; the name you had before the clan took you in. Shells for coin, the long hearth for the Flagon,
 the fish weir for the mill, the drying racks for the granary.
 
+## How a line comes to him in ordinary play
+
+Every line but the first evening's has a `hook` (the validator refuses one without): `{call, town: [2 or 3], told?}`. From the day somebody
+asks for him, a townsman has a word about the trouble in his own talk (`town`, one a day, `StoryEngine.town_line`), and the one
+who asks calls out the first time he comes within 11 m (`call`; `told`: nobody says it, it is only told). Leads come at least
+`LEAD_GAP_DAYS` apart, so the hooks do.
+
+## A matter of the town itself (cloud PR, `lines/halls.json`)
+
+"Two Halls, One Town" is the first line of its kind: a quarrel of two guilds, over within three days, offered on the first evening
+and only where the world is such (`requires: ["guild_town"]`: the realm is a free city or a council, and `factions.guilds` is many).
+
+- `sets`: `[{"id", "good", "args"}]`, one of which this world has (by its seed; `run.set`): the two guilds, the matter, both cases, the
+  proof, who was behind it and the good whose price it moves. Every set names the same words. A theme words them by `id`.
+- `lead.notice` `{title, text, objective}`: the lead hangs on the notice board (`StoryEngine.board`), first, and is taken up there.
+- `lead.settles` `{days, end}`: a lead nobody took up, or only off the board, ends by itself. `town_talk: true`: the townsfolk speak of it, open and for
+  `TALK_DAYS` after (`town_facts`, `TownWorld` facts `quarrel*`, pools `world.quarrel.open` / `.settled`).
+- Effects: `price` with a `good` moves that good only (`good_bp`, saved; absent in older saves); `standing` `{deed, by}` is heard by the
+  realm (FactionLedger); `expose` `{on}` puts the watch after a villain (VillainRoll). Role rule `trade_master`: the guild master the
+  villains cast, so story and wanted post name one man; while a story meets him, nobody sits at his table.
+
 ## A week later, and a year later
 
-An ending has two echoes the player meets without looking for them (`StoryEngine._step_after`):
+An ending has four echoes the player meets without looking for them (`StoryEngine._step_after`):
 
 - **`after`** (every ending has one; the validator refuses a line without): `AFTER_DAYS` (7) after the ending, one of
   the cast who lives with it waits at an anchor with a few words, for `AFTER_LASTS_DAYS` (21). The map has a mark
   ("X has a word for you"), it is told once, and it is never on the goal line. A speaker who has died has none. Saved
   in the run as `after` (`waiting`, `met`, `passed`); a save from before this rule passes over what is long ended.
+- **`town`** (every ending; the validator refuses one without): what townspeople say of it in their own talk, from the day
+  after for `TOWN_DAYS` (12): one line a day, each once (`StoryEngine.town_line`, `town_told`; saved in the run as `town_n`,
+  `town_day`). Nobody speaks of himself, and nobody speaks of one who has died since as if he lived; a role whose death
+  made the ending is listed under `gone`. Say a price only where the ending has a `price` effect of that sign.
+- **`mark`** (every ending): a thing left to be seen, for good: `{at: anchor, off: [x, z] metres, prop: an AiVoxelModels model,
+  prompt, title, look}`. One a line, the last ending's, for everybody (from the shared record of endings). The interact key looks
+  at it after anybody who stands there. `tests/stories/test_story_marks.gd -- find` prints an `off` on open ground.
 - **`later`**: `LATER_DAYS` (360) after, the words go round as a rumour in the journal and a notice. (Until
   2026-12-22 they were written and checked, and shown nowhere.)

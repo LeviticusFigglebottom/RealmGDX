@@ -7,6 +7,7 @@ extends RefCounted
 ## It is there only when the wind would carry the shot further than SHOW_M; near things and still days have none.
 ## A throw that does not get as far as the mark shows it too, in still air as well: there it comes down (`falls_short`).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const EVERY_S := 0.1             # the shot is solved anew this often while drawn
 const SHOW_M := 0.08
 const SHORT_M := 1.5             # a throw that comes down this far before the mark falls short of it
@@ -90,7 +91,7 @@ func tick(host: LivingValley, dt: float, ready: Dictionary) -> void:
 	host.aim_hud.set_wind_mark(true, mark["land"])
 	if not _told and host.hud != null:
 		_told = true
-		host.hud.show_toast("The wind takes your shots. The feather by the crosshair shows where this one will come down.")
+		host.hud.show_toast(ScreenWords.w("valley.wind_aim.the_wind_takes_your_shots"))
 
 
 func _clear(host: LivingValley) -> void:
