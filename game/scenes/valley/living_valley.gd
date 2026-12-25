@@ -220,8 +220,18 @@ func can_return_to_menu() -> bool:
 var _unsaved_s := 0.0
 var _unsaved_when_taken := 0.0       # `_unsaved_s` when the autosave now being written was read off
 
+var _play_s := 0.0                   # all play since this valley was opened, by the same clock
+
 func unsaved_play_s() -> float:
+	if autosave_manager != null and autosave_manager.is_saving_quick():
+		AutosaveManager.settle_all()     # what is written counts as kept once it is on the disk, and it is asked now
 	return _unsaved_s
+
+
+## What he did elsewhere, in a house he has now left, counts as play nobody has written.
+func add_unsaved_play(seconds: float) -> void:
+	_unsaved_s += seconds
+	_play_s += seconds
 
 
 ## "Save and leave": the quick save, or in an Ironman journey, which has none, its one own save.
@@ -2204,6 +2214,7 @@ func _process(dt: float) -> void:
 	if not _ready_done or session == null or world == null:
 		return
 	_unsaved_s += dt
+	_play_s += dt
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()
@@ -3997,14 +4008,8 @@ func action_quick_save(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.show_toast(ScreenWords.w("valley.living.this_journey_keeps_itself_there"))
 		return err_res
-	settle_fall()
-	ValleyPassage.finish(self)             # a defeat's hours are whole before they are written
-	var save_summary := session.last_voxel_state_summary.duplicate(true)
-	if road_encounters != null and is_instance_valid(road_encounters):
-		save_summary["road_encounters_state"] = road_encounters.export_state_dict()
-	if wilderness_sites != null and is_instance_valid(wilderness_sites):
-		save_summary["wilderness_sites_state"] = wilderness_sites.export_state_dict()
-	var res := session.save_valley(quick_save_path(), save_summary, {save_kind = SaveGame.SAVE_KIND_QUICK})
+	AutosaveManager.settle_all()           # one still being written is finished first, and this one stands after it
+	var res := session.save_valley(quick_save_path(), _quick_summary(), {save_kind = SaveGame.SAVE_KIND_QUICK})
 	if bool(res.get("ok", false)):
 		_unsaved_s = 0.0
 		_unsaved_when_taken = 0.0
@@ -4015,7 +4020,71 @@ func action_quick_save(quiet := false) -> Dictionary:
 	return res
 
 
+static func saving_words() -> String:
+	return ScreenWords.w("valley.living.saving_the_journey")
+
+
+## The quick save the player asks for (key, or the pause menu's button): the journey is read off as it stands at the press, and
+## packed and written behind play, which used to stand still for it. "Saved" is said once the file is on the disk. `said` is told
+## the result then (what stands over a page or in the menu); without it a line on the HUD tells it. Pressed again meanwhile, the
+## later moment is written after it. Going back to the save, leaving and closing the game wait for it (AutosaveManager.settle_all).
+func action_quick_save_behind(said := Callable()) -> Dictionary:
+	if not autosave_behind_play or autosave_manager == null or session == null or session.game_session == null \
+			or AutosaveManager.is_ironman_session(session.game_session):
+		var whole := action_quick_save()
+		if said.is_valid():
+			said.call(whole)
+		return whole
+	var summary := _quick_summary(true)
+	var at := _play_s
+	var res := session.save_valley_behind(autosave_manager, quick_save_path(), summary, {save_kind = SaveGame.SAVE_KIND_QUICK}, _quick_saved.bind(at, said))
+	if not bool(res.get("ok", false)):
+		_quick_saved(res, at, said)
+		return res
+	if hud != null and not said.is_valid():
+		hud.drop_toast(ScreenWords.w("valley.living.journey_saved"))            # of the press before this one
+		hud.show_toast(saving_words())
+	if is_inside_tree() and not get_tree().process_frame.is_connected(_poll_quick_save):
+		get_tree().process_frame.connect(_poll_quick_save)       # (each frame, paused or not: the pause menu saves too)
+	return res
+
+
+func _poll_quick_save() -> void:
+	autosave_manager.poll()
+	if not autosave_manager.is_saving_quick() and is_inside_tree() and get_tree().process_frame.is_connected(_poll_quick_save):
+		get_tree().process_frame.disconnect(_poll_quick_save)
+
+
+func _quick_saved(res: Dictionary, at: float, said: Callable) -> void:
+	var ok := bool(res.get("ok", false))
+	if ok:
+		_unsaved_s = minf(_unsaved_s, maxf(0.0, _play_s - at))
+	else:
+		push_warning("REALM Living Valley: quick save failed: " + String(res.get("error", "")))
+	if said.is_valid():
+		said.call(res)
+	elif hud != null and is_instance_valid(hud) and not _torn_down:
+		hud.drop_toast(saving_words())
+		hud.show_toast(ScreenWords.w("valley.living.journey_saved") if ok else ScreenWords.w("valley.pause_menu.the_journey_could_not_be_saved"))
+
+
+## The valley put in order for a save by the player's own hand, and its own part of it. With `held`, what lies on the roads is only
+## copied here, and put into words by whoever writes it (RealmRng.hold_encoding).
+func _quick_summary(held := false) -> Dictionary:
+	settle_fall()
+	ValleyPassage.finish(self)             # a defeat's hours are whole before they are written
+	var save_summary := session.last_voxel_state_summary.duplicate(true)
+	RealmRng.hold_encoding = held
+	if road_encounters != null and is_instance_valid(road_encounters):
+		save_summary["road_encounters_state"] = road_encounters.export_state_dict()
+	if wilderness_sites != null and is_instance_valid(wilderness_sites):
+		save_summary["wilderness_sites_state"] = wilderness_sites.export_state_dict()
+	RealmRng.hold_encoding = false
+	return save_summary
+
+
 func action_quick_load(quiet := false) -> Dictionary:
+	AutosaveManager.settle_all()           # a save still being written is the one he goes back to
 	var res := session.load_valley(quick_save_path())
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
@@ -4088,9 +4157,11 @@ func _quick_key_over_a_page(event: InputEvent) -> bool:
 		return false
 	var caps := preload("res://ui/kit/ui_keycap.gd")
 	if saves:
-		var r := action_quick_save()
-		say_over_page(ScreenWords.w("valley.living.journey_saved") if bool(r.get("ok", false)) else (ScreenWords.w("valley.living.this_journey_keeps_itself_there") \
-			if String(r.get("code", "")) == "ironman" else ScreenWords.w("valley.pause_menu.the_journey_could_not_be_saved")))
+		var r := action_quick_save_behind(func(done: Dictionary) -> void:
+			say_over_page(ScreenWords.w("valley.living.journey_saved") if bool(done.get("ok", false)) else (ScreenWords.w("valley.living.this_journey_keeps_itself_there") \
+				if String(done.get("code", "")) == "ironman" else ScreenWords.w("valley.pause_menu.the_journey_could_not_be_saved"))))
+		if bool(r.get("started", false)):
+			say_over_page(saving_words())
 	else:
 		say_over_page(ScreenWords.w("valley.living.close_this_first_then_takes_you", {"caps": caps.action_text(&"quick_load", caps.pad_connected())}))
 	get_viewport().set_input_as_handled()
@@ -4199,9 +4270,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _dev_shortcuts and _action_pressed(event, &"debug_cycle_hamlet"):
 		action_cycle_hamlet()
 	elif _action_pressed(event, &"quick_save"):
-		action_quick_save()
+		action_quick_save_behind()
 	elif _action_pressed(event, &"quick_load"):
-		if FileAccess.file_exists(quick_save_path()):
+		if FileAccess.file_exists(quick_save_path()) or (autosave_manager != null and autosave_manager.is_saving_quick()):
 			_behind_card(ScreenWords.w("valley.pause_menu.the_living_valley"), "", ScreenWords.w("valley.living.the_journey_goes_on"), action_quick_load)
 		else:
 			action_quick_load()

@@ -1116,6 +1116,16 @@ func show_alone(msg: String, secs := ALONE_S) -> void:
 	_sync_ambient_visibility()
 
 
+## Takes back a line that is no longer so ("Saving ...", once it is saved), for what is said next to stand in its place.
+func drop_toast(msg: String) -> void:
+	if _status_toast_panel == null or _status_toast_timer <= 0.0:
+		return
+	var left := Array(_status_toast_lbl.text.split("\n")).filter(func(l: String) -> bool: return l != msg)
+	_status_toast_lbl.text = "\n".join(PackedStringArray(left))
+	if left.is_empty():
+		_status_toast_timer = 0.0
+
+
 ## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
 func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	if _status_toast_panel == null:
