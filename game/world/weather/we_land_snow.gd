@@ -40,6 +40,9 @@ func tend(look: Object, ws: WeatherClimateSim, home: int, dt: float, home_land :
 	if hour != _hour:
 		_hour = hour
 		_next = 0
+		var under := ids.find(ws.surface_land())     # the land he stands in first: its ground is reckoned already
+		if under >= 0:
+			due[under] = lies(ws, String(ids[under]))
 	if leap:
 		shown.clear()
 		due.clear()
