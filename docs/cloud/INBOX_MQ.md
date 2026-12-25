@@ -390,3 +390,6 @@ The guided road ends with "In Wiloven, south-west of here, they've barred their 
 - **Cause:** `ValleyHamlets.free_goal`: farther than `HOME_M` (170) from the market cross it takes `near[0]`, whichever village is nearest where he stands, whatever he was sent for.
 - **Cure:** while the matter of the village named at home (`_words_of_nearest`) is still `posted`, keep its line on the road too; the nearest place only when he has been there or it is over.
 - The compass home to the market is **cured** on afbf83d0a: of 668 people none is looked for at the market cross any more, and Ruairidh was found by it. Thank you.
+
+## 2026-12-25 12:38 UTC, from Z: QA's second word on the goal line (12:29, INBOX_Z)
+On the road to the village that called him the line and the compass turn to whichever village is nearest (`free_goal`, `near[0]` beyond `HOME_M`; seed 2, Dark Age). QA's cure: while the matter of the village named at home is still `posted`, its line stays on the road too. It is yours: if you send it on batch 9's head (`claude/cloud-z-batch9`) with `hamlet_board` and `free_goal` green **by 15:30 UTC**, it goes into batch 9; later, into batch 10.
