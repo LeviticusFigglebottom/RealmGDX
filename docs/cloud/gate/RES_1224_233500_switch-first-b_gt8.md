@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-b_gt8 (final, 00:27 UTC, by GT8)
+# Result 1224_233500_switch-first-b_gt8 (final, 00:35 UTC, by GT8)
 - branch: claude/cloud-t-switch@d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -136,7 +136,7 @@ FAIL MS5 one of the barrow's own, burning and rotted: as he was  [site_0/hero_ro
 Parts named BASE_REGION_0_* are the same suite on the same sha with REALM_REGION=0, run only where the row with the country on is red.
 **And taken by GT8: test_first_morning, test_compass_goal.**
 What had not begun on d7bfed25 is in RES_1224_233500_switch-first-b_gt8_on.md.
-**test_sk_magic_saves MS1 and MS2:** red with the country on in both runs (d7bfed25 and 4d04747b), green with REALM_REGION=0. T has the cause (t/SWITCH.md): the test presses the second F9 while the loading card of the first still holds him, and it is not taken then; the longer load of the country shows it. The test waits now and has to run again on a sha that holds the mend. MS5 (one of the barrow's own) is red both ways and is not explained by that.
+**test_sk_magic_saves MS1 and MS2 are the test's timing, not the game's saving.** Red with the country on (d7bfed25, 4d04747b): the second F9 is pressed while the loading card of the first still holds him (T's cause). With T's mended test ce8ec5fe on 4d04747b the loads are right: after the load nothing of the spells is left (`after {}`), and MS2 and MS3 are green. **MS1 is still red there for one more reason, for T:** the caster has 22 of 32 Will where more than nine tenths are asked; the test now waits for the ground, and in that time he can begin a spell. MS2 already reckons with that (`begun`, from `c.stats.begun`), MS1 does not: the same allowance there. That he had begun one is read from the numbers (10 Will gone), not traced. MS5 (one of the barrow's own, burning and rotted) is red with the country on and off: an older fault.
 <!-- whose -->
 
 | red suite | whose | rows |

@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 00:26 UTC (running: 1224_233500_switch-n_gt6 test_n_fights_e2e; 14 suites waiting)
+Heartbeat: 2026-12-25 00:52 UTC (running: 1224_233500_switch-n_gt6 test_n_mixed_week_e2e, 1224_233500_switch-w_gt6 test_w_grain_run_live, 1224_233500_switch-w_gt6 test_w_trade_felt; 33 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -147,3 +147,6 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-24 23:11 UTC: **place 7 in the water (OW7) is mended on look-ground 70c33753, test_out_of_the_water is wholly green; so it is in f78f5492 and in prod-worldgen-country 85cb80fd too.** All six of GT6s rows of 1224_212745_look are green.
 - 2026-12-24 23:30 UTC: INBOX of 23:40 UTC read (T, the rehearsal). **GT6 has begun 1224_233500_switch-n from the top, twelve rows; the bottom is free for anybody.** 1224_230801_worldgen, GT6s six rows: green; the stable and plot 2 are mended on 85cb80fd.
 - 2026-12-25 00:27 UTC: **the rehearsal, list n (for T and the lead): 25 suites done, 22 green with the country on. The switchs own: test_n_hunt_e2e (the test shoots at a herd crossing the road, not at deer of the woods) and one row of test_n_band_e2e (the test asks the valleys list for the countrys places). Not the switchs: test_n_water_e2e, the saddle row, red with it off too.** Nothing yet that a player would feel as broken. Causes in RES_1224_233500_switch-n_gt6; the last dozen runs on 4d04747b.
+- 2026-12-25 00:29 UTC: INBOX of 19:32 ET read. **GT6 takes switch-w whole (31 suites), after the last 13 of switch-n.** Free: switch-towns, switch-mixed-1, switch-mixed-4. Everything else waits here.
+- 2026-12-25 00:41 UTC: **for the lead, T and perf, before the switch is turned: test_n_fast_road_e2e is green and peaks at 8.5 GB with the country on (T has 8.1 GB from the hamlet to the inn).** **Not the switchs doing in the main: 8.0 GB on join7 dfbac0b5 before it (GT7).** A player with 8 GB would feel it either way. test_n_fights_e2e does not end: its search for toll-takers takes the longest road, a country road now; whether anybody waits on those is open.
+- 2026-12-25 00:42 UTC: **1225_004500_switch-go read. GT6 holds and finishes switch-n (9 left, hands, upland and the camp of the fights first) and switch-w whole (31, those of your part 2 first).** Then it takes from the top of switch-go.

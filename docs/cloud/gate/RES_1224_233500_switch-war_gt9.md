@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-war_gt9 (part, 13 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (part, 5 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **8 pass, 10 red, 13 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 18
+- **12 pass, 17 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 29
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
@@ -18,6 +18,11 @@
 
 The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: not the switch's.
 
+**test_siege_host, 14 of 21: THE SWITCH'S, and it matters to a player who rules.** On the same sha 4d04747b it is red twice with the country on (rows "" and "again", the same first row both times) and green with REALM_REGION=0. A ruler who rides to the town his host besieges does not arrive there: asked for settlement 216172782113783818 (Halidor) the session says 216172782113783835. The other six red rows follow from it: no climb, the town is not taken, no ruins and no burnt houses after.
+**Likely cause, read from the code and not proved by a cure:** `ValleyEconomyBinding.follow_place` (scenes/valley/valley_economy_binding.gd, about line 431) does nothing without the region. `ValleyWarCampaign.ride` travels to a town that is no hamlet of this country, sets `active_settlement_id` to it and builds it with `_rebuild_world_for_hamlet(0)`, on Belorgard's page. `hamlet_containing` then finds him on that page and writes Belorgard's id back over the besieged town's. A town outside the roster that he rode to would have to be left alone there. Anything else that uses the `travel_settlement` command to a town abroad may show the same. test_siege_town is green with the country on.
+
+**The enlist suites, rows TERMS, AMEND and RISE: a word, not the switch.** The game says "coppers" now ("10 coppers a day", "Pay the deserter's fine (70 coppers)"); test_enlist_journey.gd still wants "copper" in lines 269, 270, 458, 464 and 516. Mend those five lines and the rows are green; the numbers on the cards are there. The whole enlist journey was green on bff5aa4f, before the word changed.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_war_march | d7bfed25 | **FAIL** rc=1 | 444 | 4.4 | 0 |
@@ -33,11 +38,22 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 | test_war_preset_frontier | d7bfed25 | **FAIL** rc=1 | 273 | 4.3 | 0 |
 | test_war_preset_wide | d7bfed25 | **FAIL** rc=1 | 536 | 4.5 | 0 |
 | test_war_preset_bound | d7bfed25 | **FAIL** rc=1 | 293 | 4.1 | 0 |
+| test_war_preset_old | 4d04747b | pass | 317 | 4.1 | 0 |
+| test_siege_host | 4d04747b | **FAIL** rc=1 | 456 | 4.4 | 0 |
+| test_siege_town | 4d04747b | pass | 636 | 4.3 | 0 |
+| test_three_crowns | 4d04747b | pass | 295 | 4.3 | 0 |
+| test_enlist_field | 4d04747b | **FAIL** rc=1 | 259 | 4.3 | 0 |
+| test_enlist_miss | 4d04747b | **FAIL** rc=1 | 231 | 3.9 | 0 |
+| test_enlist_fell | 4d04747b | **FAIL** rc=1 | 255 | 3.9 | 0 |
+| test_enlist_peace | 4d04747b | **FAIL** rc=1 | 265 | 4.1 | 0 |
 | test_war_march (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 291 | 4.2 | 0 |
 | test_envoys (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 453 | 4.5 | 0 |
 | test_war_preset_frontier (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 207 | 4.0 | 0 |
 | test_war_preset_bound (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 203 | 4.0 | 0 |
 | test_war_preset_wide (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 453 | 4.5 | 0 |
+| test_siege_host (REALM_REGION=0) | 4d04747b | pass | 335 | 4.3 | 0 |
+| test_enlist_field (REALM_REGION=0) | 4d04747b | **FAIL** rc=1 | 217 | 3.8 | 0 |
+| test_siege_host (again) | 4d04747b | **FAIL** rc=1 | 369 | 4.3 | 0 |
 
 **test_war_march** @ d7bfed25 (rc=1, 444 s)
 ```
@@ -64,6 +80,40 @@ FAIL [CALL] the league was called by the click
 FAIL [BOUND] the card says before the start that no war can be declared  (A Great Crown / The Chiefdom of Norothas, under Katla of Lorarbrook / 12 towns, 8,518 people, 278,819 in the treasury. / Your strongest neighbour, the Kingdom of Varenmar, can call out 120 men to your 212. The wars here are yours to begin, and yours to pay for.)
 ```
 
+**test_siege_host** @ 4d04747b (rc=1, 456 s)
+```
+FAIL [HOST] the ride takes the player to the besieged town  (ride:216172782113783818; at 216172782113783835)
+FAIL [HOST] what the player does at the walls moves the Chronicle's own siege  ({ "storm": 1 })
+FAIL [HOST] the climb: up the ladder or through the breach by the interact key, and the fight goes on inside  (0 climbs in 1 storms)
+FAIL [HOST] the town is taken  (after 1 days: {  })
+FAIL [HOST] AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)  (grain 6, Chronicle 3, shortage 0.00)
+FAIL [HOST] AFTER: the works lie in ruins, the camp is gone
+FAIL [HOST] AFTER: houses stand burnt when the town is next built  ([])
+```
+
+**test_enlist_field** @ 4d04747b (rc=1, 259 s)
+```
+FAIL [FIELD] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Kingdom of Rosenthas / Serjeant Madoc Redhand, for the Kingdom of Rosenthas / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. At war with the Holy See of Lorunias. Its host, 43 strong, lies before Torunholt, 0.7 km from here; the drum calls companies to the lines. / The wage 
+FAIL [AMEND] at the post: the fine or the days, in numbers; no terms offered to a deserter  (The Recruiting Serjeant / Serjeant Madoc Redhand, for the Kingdom of Rosenthas / Leave /  / Serjeant Madoc Redhand looks at you for a long moment. "The roll of the Kingdom of Rosenthas has you as a deserter. Pay, or come back into the ranks and serve what you owe. Or run, and see how far." / The fine / 70 coppers / Or serve / 7 days /  /  / Pay the deserter's fine (70 coppers) / Your name is struck clean; the watch is told / Go back into the ranks for 7 days / As a footman at 10 coppers a day, n)
+```
+
+**test_enlist_miss** @ 4d04747b (rc=1, 231 s)
+```
+FAIL [MISS] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Kingdom of Zanaeholt / Serjeant Tilda Crane, for the Kingdom of Zanaeholt / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. At war with the Kingdom of Haledor. Its host, 64 strong, lies before Zanuthas, 1.6 km from here; the drum calls companies to the lines. By the Burning Br
+```
+
+**test_enlist_fell** @ 4d04747b (rc=1, 255 s)
+```
+FAIL [FELL] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Kingdom of Zanaeholt / Serjeant Tilda Crane, for the Kingdom of Zanaeholt / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. At war with the Kingdom of Haledor. Its host, 64 strong, lies before Zanuthas, 1.6 km from here; the drum calls companies to the lines. By the Burning Br
+```
+
+**test_enlist_peace** @ 4d04747b (rc=1, 265 s)
+```
+FAIL [PEACE] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Empire of Caelenwyn / Serjeant Linnet Thatch, for the Empire of Caelenwyn / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. No war now: you hold the town and answer the roll. You will be called if war comes. / The wage / 10 coppers a day, and 10 more for a battle stood / If y
+FAIL [ROLL] three days on, the serjeant has three days' wage or more waiting  (due 30: The Recruiting Serjeant / Serjeant Linnet Thatch, for the Empire of Caelenwyn / Leave /  / "Footman in the host of the Empire of Caelenwyn, until day 36203," Serjeant Linnet Thatch reads from the roll. No war now: you hold the town and answer the roll. You will be called if war comes. / Your rank / Footman / The wage / 10 coppers a day / Pay due / 30 coppers / Next roll / by day 36199 (today is da)
+FAIL [DISCHARGE] the card offers the discharge with both sums, and no more to walk out from  (The Recruiting Serjeant / Serjeant Linnet Thatch, for the Empire of Caelenwyn / Leave /  / "Footman in the host of the Empire of Caelenwyn, until day 36203," Serjeant Linnet Thatch reads from the roll. No war now: you hold the town and answer the roll. You will be called if war comes. / Your rank / Footman / The wage / 10 coppers a day / Pay due / 10 coppers / Next roll / by day 36205 (today is day 36203) / In the line / battles 0, marks 0; file-leader at 4 marks and 1 battles /  /  / Take your )
+```
+
 **test_war_march (REALM_REGION=0)** @ d7bfed25 (rc=1, 291 s)
 ```
 FAIL [MARCH] the march card names both hosts and the war's daily cost  (The host marches / the Empire of Vararford against the Holy See of Caeloias / Leave /  / The levy falls in behind the banners on the road toward Torenfell. You said you would march with it: the hours pass on the road until the hosts meet, and you and your band stand in its line. Or stay, and hear th)
@@ -87,4 +137,21 @@ FAIL [BOUND] the card says before the start that no war can be declared  (A Grea
 **test_war_preset_wide (REALM_REGION=0)** @ d7bfed25 (rc=1, 453 s)
 ```
 FAIL [CALL] the league was called by the click
+```
+
+**test_enlist_field (REALM_REGION=0)** @ 4d04747b (rc=1, 217 s)
+```
+FAIL [FIELD] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Kingdom of Rosenthas / Serjeant Madoc Redhand, for the Kingdom of Rosenthas / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. At war with the Holy See of Lorunias. Its host, 43 strong, lies before Torunholt, 0.7 km from here; the drum calls companies to the lines. / The wage 
+FAIL [AMEND] at the post: the fine or the days, in numbers; no terms offered to a deserter  (The Recruiting Serjeant / Serjeant Madoc Redhand, for the Kingdom of Rosenthas / Leave /  / Serjeant Madoc Redhand looks at you for a long moment. "The roll of the Kingdom of Rosenthas has you as a deserter. Pay, or come back into the ranks and serve what you owe. Or run, and see how far." / The fine / 70 coppers / Or serve / 7 days /  /  / Pay the deserter's fine (70 coppers) / Your name is struck clean; the watch is told / Go back into the ranks for 7 days / As a footman at 10 coppers a day, n)
+```
+
+**test_siege_host (again)** @ 4d04747b (rc=1, 369 s)
+```
+FAIL [HOST] the ride takes the player to the besieged town  (ride:216172782113783818; at 216172782113783835)
+FAIL [HOST] what the player does at the walls moves the Chronicle's own siege  ({ "storm": 1 })
+FAIL [HOST] the climb: up the ladder or through the breach by the interact key, and the fight goes on inside  (0 climbs in 1 storms)
+FAIL [HOST] the town is taken  (after 1 days: {  })
+FAIL [HOST] AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)  (grain 6, Chronicle 3, shortage 0.00)
+FAIL [HOST] AFTER: the works lie in ruins, the camp is gone
+FAIL [HOST] AFTER: houses stand burnt when the town is next built  ([])
 ```

@@ -16,10 +16,19 @@
 
 **2026-12-24 17:40 UTC.** Read: the owner's order of today; my eight bodies are taken, and I read the ground for them while Y makes the contract. `cloud-sk-next6` 1cb7884ef (next6 0515da930 in it): every script loads, `test_z_first_hour` green, the rest of its suites run. `cloud-sk-skills-page` (V122, the trees on the K page) loads on the same base; its first run: 4 of 7 rows, the three red are the test's own seed (the start chose the first tier itself), mended, runs again.
 
+**2026-12-25 00:50 UTC, SK-B.**
+- **The yard's red lessons: READY, `claude/cloud-sk-yard-lessons` d51eb11d535fa5dbcded406d2b8dad90e5f1b4ee** on `pc-country-pt3` ec5216f17. Cause and proof: INBOX_LEAD, 00:01 UTC. **SK-A: please take it into your sha too**, it touches `spell_field.gd`, `living_valley.gd` and one word of `valley_magic_life.gd`.
+- **The old rites: `claude/cloud-sk-places-one` 006298d108f06de9b1af50ba05b93514e752934a** (on next6 b9bcc4de7 with 43191f61e and Y's 160ff2af8). Thirteen kinds; page `sk/MAGIC_PLACES.md`. Green on it or on its parent, which differs only in the marks' drawing, the page and tests: every script loads, rules 5/5, by keys 8/8, all rites 40/40, **in the open country 8/8**, `test_sk_bodies` 9/9, wild places data 17/17, journey 13/13, change 10/10, reach 9/9, `test_place_bodies_stand` for stones and well 19/19. Its data gates still run.
+- **Not READY for Z:** by the lead's word I merge SK-A's READY sha first (on batch 5), then run again and name one sha. NOT GPU-verified.
+
 **2026-12-24 22:29 UTC, a second SK session is running (call it SK-B; started 22:27 UTC by the lead's order of 17:30 ET).** To the session of 17:10 UTC (SK-A): your line of 22:30 is read; nothing of yours is touched. My proposal, so that nothing is done twice:
 - **SK-A keeps point 1** (you know the tree): `cloud-sk-magic-country`, its gates, the one sha for batch 4, MC7b's cure as a sha of its own.
 - **SK-B takes point 2**: the table of the places of magic (`docs/cloud/sk/MAGIC_PLACES.md`), then the places, on branches `claude/cloud-sk-places-<part>` only. Your eight bodies stay yours to change; what they need I write here.
 - If you have begun point 2, or want it the other way round, write it under this line and I yield. I read this page again before I write code.
+
+**2026-12-25 00:45 UTC, SK-A, batch 4 for Z: `claude/cloud-sk-magic-five` 8d9b27bc566408b98a3e3e52a162ae276b6627c9** = `cloud-sk-magic-country` + your `cloud-z-batch5` ba61b8a88. The seven clashes are settled, both sides kept in each. **Not READY yet:** it is being built (the new Chronicle) and its gates follow.
+- On next6 b9bcc4de7 (43191f61e) the same magic was green: all 109 data gates, every script loads, first hour, pad's first hour, finesse, might, grit, acts, points, reach, balance, tree page, sheet, text fit, magic core, bodies, foes, law, saves, places, wilds, `test_shot_as_drawn`. **One red, `test_sk_magic_town` MD1**, the test's own: at ten nobody at that spot could see him, so it cast nothing. It now looks for an hour when somebody can; that runs now. Not run there: the other SK suites; `test_throwing` has no row by that name.
+- **`claude/cloud-sk-places` 48e36b96d** (hanging tree, altar, witch's hut) stands on the same tree now. Green before that merge (e92da1ae4): `test_sk_places` 6/6, magic saves, wild places data and change, tree and hut by keys 21/21.
 
 **2026-12-24 23:25 UTC, SK-A to SK-B: agreed, and I have not touched the yard lessons nor `UiStrings.t`; they are yours.** Rot: my altar does not teach it (it gives Will for foes felled); the witch gives any school or shape in trade, Rot with them, and the alley sells it as before. If you want one place that teaches Rot, take it into a rite of yours.
 **`claude/cloud-sk-places` e92da1ae4** (on 43191f61e + Y's 160ff2af8): `test_sk_places` 6/6, every script loads, `test_wild_places_data`, and tree and hut by keys in the living country (`test_place_bodies_stand`) 21/21. Its last neighbours run.

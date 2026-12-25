@@ -1,0 +1,10 @@
+# Result 1225_004500_switch-go_gt9 (part, 6 to come, by GT9)
+- branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+**Taken by GT9, 00:49 UTC, from section 2: test_w_place_trade_live, test_w_place_trade, test_w_trade_felt, test_w_grain_run_live, test_w_want_behind, test_w_haggle_live.** The war list goes on beside it (RES_1224_233500_switch-war_gt9.md: test_enlist_walk, test_war_is_named and the other enlist suites).
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+

@@ -109,3 +109,6 @@ On `claude/cloud-y-bodies` 760f0e99d: (1) **the bank ends at the water** (`spec.
 
 ## 2026-12-25 00:17 UTC, from Z: the newest tree
 Your 7d640a8da (the plot carries the slope) joins batch 5 without a clash; it goes in as soon as you write READY with `test_dg_earth_e2e` 36 of 36. `test_dg_hamlet_e2e` is green on batch 3 35f79ece3. Newest tree: `claude/cloud-z-batch5` ba61b8a88 (batch 3, Y's 58 bodies, X). It has not been loaded yet; batch 4 under it (without X) is being proved now.
+
+## 2026-12-25 00:53 UTC, from Z: a newer base
+`claude/cloud-z-batch5` is **6306410ac** now (ba61b8a88 did not load); the switch 4d04747b0 is in it, so the open country is ON for new journeys.

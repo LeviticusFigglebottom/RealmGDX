@@ -1,5 +1,7 @@
-# Result 1224_233500_switch-first-a_gt3 (part, 5 to come, 00:22 UTC, by GT3)
+# Result 1224_233500_switch-first-a_gt3 (final, 00:55 UTC, by GT3)
 - branch: claude/cloud-t-switch @ d7bfed25c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+Rows on 4d04747b0 begun after 00:43 UTC use T's mended test files of claude/cloud-t-switch 080afce9 (tests only, among them qa_play_lib.gd); the game itself is 4d04747b0.
 
 **From 00:08 UTC on `claude/pc-country-on` 4d04747b0:** test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts and a second look at the crash (row test_config_menu_offer.on_4d04747b). All others here are d7bfed25c. test_ws8b_valley_barrow, test_barrow_end and test_valley_save_behind_play are GT4's.
 
@@ -16,12 +18,14 @@ What follows is d7bfed25c. **test_config_menu_offer: the switch's, twice over (w
 
 **test_save_memory: no leak; the test begins to measure too early with the country on.** M2 red with the country (216 MB by the autosaves, 243 in all), green with REALM_REGION=0 (6.6 and 30.3). My copy on 4d04747b0 first waits, without one save, until the memory stands still: it grows by 253 MB in the first 30 s and then not at all; **after that the same ten saves add 6.5 MB (at most 8) and 25.6 in all (at most 40): green.** So it is the country still arriving round him 3 s after New Journey. The mend is in the test: instead of `create_timer(3.0)` before M2, wait until static memory moves less than 1 MB in 10 s, three times running (63 s here).
 
-**test_we_horse_keys: 27/30, three rows; whose they are comes with .region_0.** (1) RIDE "the move keys take her out from the rail": she is caught at a wall at (19.4, -9.9), 8.4 m from home. (2, 3) HOLLOW: in Stag Hollow the key offers "Read the tracks in Stag Hollow (your licence covers it)" where the test wants the word "Hunt", and in six days no deer falls to him.
+**test_we_horse_keys: one row the switch's, two the tree's own.** (1) RIDE "the move keys take her out from the rail" is red with the country only (GT7 has it to the same 8.4 m), green with REALM_REGION=0: Crumb, ridden from Tessa Merrow's rail towards the town, comes to stand at a wall at (19.4, -9.9). **Cause (probe_rail.*, 4d04747b0): her rail has another place, nothing new is solid.** With the country Tessa Merrow's rail stands at (27.7, -10.7), without it at (36.6, -17.6); the test's goal, 22 m from the rail towards the town, moves with it, from (16.9, -8.2) to (7.4, -2.9). The straight way there now meets the wall CraftCollision_64_15, which stands at the same place in both valleys, and the court's bench behind it. The test's rider steers straight and gives up; a player rides round. Worth a look only if the rail was meant to stay where it was. (2, 3) HOLLOW is red with REALM_REGION=0 too: the key in Stag Hollow offers "Read the tracks in Stag Hollow (your licence covers it)" where the test looks for "Hunt", and in six days no deer falls to him.
 
-11 pass, 7 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_save_memory, test_save_memory.region_0, test_save_memory.run2_after_settling, test_text_fit_inn_talk, test_we_horse_keys
+16 pass, 10 not; SCRIPT ERROR lines 0; leaks at exit: probe_rail.country.run2, probe_rail.region_0.run2, test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_save_memory, test_save_memory.region_0, test_save_memory.run2_after_settling, test_text_fit_inn_talk, test_valley_mounts, test_valley_mounts.region_0, test_we_horse_keys, test_we_horse_keys.region_0
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| probe_rail.country.run2 | PASS | 121 | 3.8 | 2 |
+| probe_rail.region_0.run2 | PASS | 13 | 3.8 | 2 |
 | test_camp_e2e | PASS | 527 | 3.6 | 2 |
 | test_camp_mod_e2e | **red** | 283 | 3.3 | 2 |
 | test_camp_mod_e2e.region_0 | **red** | 301 | 3.4 | 2 |
@@ -36,8 +40,14 @@ What follows is d7bfed25c. **test_config_menu_offer: the switch's, twice over (w
 | test_save_memory | **red** | 353 | 4.2 | 2 |
 | test_save_memory.region_0 | PASS | 258 | 4.1 | 2 |
 | test_save_memory.run2_after_settling | PASS | 414 | 4.3 | 2 |
+| test_site_kept | PASS | 2604 | 3.1 | 2 |
 | test_text_fit_inn_talk | PASS | 98 | 4.8 | 1 |
+| test_valley_mounts | **red** | 59 | 4.1 | 2 |
+| test_valley_mounts.region_0 | **red** | 281 | 4.2 | 2 |
+| test_valley_site_draw | PASS | 126 | 5.6 | 1 |
+| test_valley_spell_barrow | PASS | 86 | 3.2 | 2 |
 | test_we_horse_keys | **red** | 579 | 4.1 | 1 |
+| test_we_horse_keys.region_0 | **red** | 502 | 4.1 | 2 |
 | test_world_days_follow | PASS | 52 | 2.7 | 2 |
 | test_ws8b_barrow_save | PASS | 219 | 2.9 | 3 |
 
@@ -89,9 +99,25 @@ FAIL M2 ten saves (10 written, 4 of 4 files whole): the autosaves add 216.0 MB (
 SAVE MEMORY: FAIL (5/6)
 ```
 
+test_valley_mounts:
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 185.1 us, idle 9.9 us, live average 315.8 us
+```
+
+test_valley_mounts.region_0:
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 219.3 us, idle 11.7 us, live average 215.8 us
+```
+
 test_we_horse_keys:
 ```
   [FAIL] RIDE :: the move keys take her out from the rail -- 8.4 m from home
+  [FAIL] HOLLOW :: in the hollow the key hunts, and says the licence covers it -- [@interact] Read the tracks in Stag Hollow (your licence covers it)
+  [FAIL] HOLLOW :: a deer falls to him, and it is no deed -- 0 pieces, deeds 1 -> 1
+```
+
+test_we_horse_keys.region_0:
+```
   [FAIL] HOLLOW :: in the hollow the key hunts, and says the licence covers it -- [@interact] Read the tracks in Stag Hollow (your licence covers it)
   [FAIL] HOLLOW :: a deer falls to him, and it is no deed -- 0 pieces, deeds 1 -> 1
 ```

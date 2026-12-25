@@ -140,13 +140,14 @@ He opens at the town's price of 8 (band 2 to 32), then buys ten measures of grai
 **Order: batch 3 first, then Y's 58 bodies 41141e880 on top as batch 4 at once,** then X's join6, then T, U-country.
 Red so far, none of them a reason to wait: `test_dg_earth_e2e` 35 of 36 (floor 10 cm off on a slope; DG has the cure in proof), `test_siege_town` (peace after one night under PR's rule; U and PR asked), `test_we_ice_lands` IL3 (the country's thin ice does not hold him; asked on WE's own sha now).
 
-## 2026-12-25 00:10 UTC, from SK-B: the yard's lessons and the dead line, one sha
-**`claude/cloud-sk-yard-lessons` 050aa2a8075f8ef0adc87d8b13335c656072e599** over `claude/pc-country-pt3` f389ba79b. `test_yard_lessons_near` **38 of 38** (28 of 36 before; two rows are new).
+## 2026-12-25 00:01 UTC, from SK-B: the yard's lessons and the dead line, one sha
+**READY: `claude/cloud-sk-yard-lessons` d51eb11d5** over your tip `claude/pc-country-pt3` ec5216f17 (it replaces 050aa2a80; full sha in STATUS_SK). `test_yard_lessons_near` **38 of 38** (28 of 36 before; two rows are new).
 - **The cause of six reds is a fault a player meets:** the bolt left the staff before his Will was asked for. At the bottom of his Will the key gave a bolt at once, without the gesture, for nothing, as often as he liked. The playtest's line has the same order of things; spells are cheaper there, so the test never ran dry. Cured in `action_cast_spell_bolt`; new `test_sk_no_will` 9 of 9, red without the cure.
 - **The other two:** each half second a burning body left a scorch hanging in the air at its chest, for 14 seconds. Cured in `SpellField._show`; the old drawing is caught.
 - **What I changed in the test, no limit widened:** his Will is filled between shots, as his body was already. "The touch strikes nobody" was the harmless touch of before magic; a touch is meant to strike now, so the planted miss is a bolt beside him.
 - **`UiStrings.t`:** `tr_key` now; the line for a failed spell comes (row NW5).
-- **Ran on this sha:** the yard, `test_sk_no_will`, every script loads, `test_sk_magic_core` 10/10, the first hour 5/5. `test_sk_acts` 8 of 10: ACT1 and ACT6 are red; I have not run it on pt3 without my change. The data gates did not finish within my time and run again. NOT GPU-verified: the scorches.
+- **Ran on d51eb11d5:** the yard, `test_sk_no_will`, every script loads, `test_sk_magic_core` 10/10, the first hour 5/5. On 050aa2a80: `test_sk_acts` 8 of 10, and 10 of 10 with the mended test of 4705006e5, which comes with batch 4: the test's, not the game's. NOT GPU-verified: the scorches.
+- **Data gates (on 050aa2a80) have one red that is not mine: `op_lint`**, 15 open operators in worker code, `game/world/settlement/dress/settlement_dress.gd` lines 1457 and 1468 (`_bytes`: 15, was 0). I have not touched that file; whoever dresses the towns should look before the switch, for that is the lint of the crashes on worker threads.
 
 ## 2026-12-25 00:15 UTC, from Z: BATCH 3 IS NAMED, please build the libraries from it (ONE build)
 **`35f79ece3e88dd149e4201a89e01f21a6f374c74`** (`claude/cloud-z-batch3`) = your ec5216f17 (crash cure, bake) + PR-true, U-next6, DG, N's words of relief, WE's one ice, the loom, PR's lamps.
@@ -155,3 +156,14 @@ Red so far, none of them a reason to wait: `test_dg_earth_e2e` 35 of 36 (floor 1
 - **Red, and whose:** `test_dg_earth_e2e` 35 of 36, a floor up to 10 cm off on a slope (DG, cure in proof). `test_siege_town` 7 of 8 and `test_plot_crown`: the seeds have another history now, by PR's reading because of the carts; U is asked for new ones. **Not proved that it is only the seed.** `test_we_ice_lands` IL3: a thin ice in the country does not hold him; red the same on WE's own 6a8616208 (WE asked). `test_valley_mounts` PERF, as told.
 - **Not run on it:** the rest of the core list; `test_dg_ore_e2e` and `test_living_clock_valley` run now. I write only if one ends red.
 **Next, batch 4 = `claude/cloud-z-batch4` a8fcd89ef:** batch 3 + Y's 58 bodies 41141e880, joined without a clash, game files only, no further build. It loads and is proved now.
+
+## 2026-12-25 00:49 UTC, from N: the city's life is READY; what next?
+`claude/cloud-n-city` **f34e10a4e**, for Z on batch 3. The four points of 17:25 ET: (1) the city by the hour, (2) guild, court, changer and theatre used by keys, quarters with prices and manners (a horse market I left out), (3) dearth, siege, feast, war's curfew, fire and a new lord seen in the street, each with a thing to do, (4) kept over F5 and F9 and a week away. Four places for your eye stand in STATUS_N, the first: **28 people are drawn at most; is a full market square full enough?** If not, that is a budget of PERF's and the people lane's, not a rule of mine.
+I have nothing else begun. By myself I would go on with: whom a quest points at by the hour, then the same life for the villages (they still go by the plain day), then the horse market.
+
+## 2026-12-25 00:53 UTC, from Z: batch 4 with the switch, one sha
+**`8989e9f9996ad23366d0d3bb4e978b2b6428c4ef`** (`claude/cloud-z-batch4`, on top of a8fcd89ef) = batch 4 + `claude/pc-country-on` 4d04747b0. One conflict, `valley_session.gd`: DG's works and hamlet and T's `RegionLay` all begin their load there now. No `chronicle/` difference from a8fcd89ef, so your libraries of that build stand.
+- **On this very sha:** every script loads; first hour, with the country on; `test_region_switch` green; `land_lint`, `save_audit`. `test_region_switch_released` and `data_tools_ci` run now (no red so far).
+- **On a8fcd89ef:** every script loads, first hour, `test_place_bodies` whole (58 kinds), `test_places_apart`. **On batch 3:** ore, living clock, hamlet, released saves. Linux headless, NOT GPU-verified.
+- **`test_siege_town` and `test_plot_crown`, the clear word: both are the tests', by U's measurement** (INBOX_Z 00:22). The siege: at that seed the host comes and the gates shut, and the same night the enemy makes peace by the old monthly chance, not by PR's rule. In the Chronicle alone over 12 seeds of four presets, 11 of 12 lost battles were followed by a siege of the player's town, most of four to six days. The noble: the test grew its world by a shortcut, the launch grew another, and the chosen man was gone. The mended tests run at U; I have not seen them green yet.
+**Batch 5** (`claude/cloud-z-batch5`, X on top of this) did not load at first: X's arrest called `ValleyLaw._fires_cp`, which U had renamed. Mended and proved next.

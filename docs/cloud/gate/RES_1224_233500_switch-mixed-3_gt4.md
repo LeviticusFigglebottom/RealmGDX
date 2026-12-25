@@ -1,13 +1,13 @@
-# Result 1224_233500_switch-mixed-3_gt4 (part, 00:28 UTC, 3 to come)
+# Result 1224_233500_switch-mixed-3_gt4 (part, 00:53 UTC, 32 to come)
 - branch: claude/cloud-t-switch; run on 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 4 pass, 5 not green; SCRIPT ERROR 0
+- 10 pass, 6 not green; SCRIPT ERROR 0
 
-**Taken by GT4: test_ws3_talk, test_ws3_valley_talk_live, test_martas_room, test_health_and_minute, test_talk_face_valley, test_ws9_census_valley, test_ws9_census_hamlet, test_walk_round_live, test_vault_hero.** What is not named here is not mine. REALM_REGION unset; a red row runs once more with REALM_REGION=0 (the rows so named).
+**Taken by GT4: test_ws3_talk, test_ws3_valley_talk_live, test_martas_room, test_health_and_minute, test_talk_face_valley, test_ws9_census_valley, test_ws9_census_hamlet, test_walk_round_live, test_vault_hero, test_vault_fight, test_vault_journey, test_arrival_view, test_no_unseen_wall, test_border_walk_1, test_border_walk_2, test_border_walk_3, test_border_walk_4, test_hub_bridge_ridden, test_m_collectors_live, test_m_caravan_road, test_m_realm_watch, test_l10n_runtime_leak_audit, test_settlement_start, test_db_boss_bodies, test_db_first_room, test_db_secret_search, test_db_loot_ten, test_db_trophy, test_db_bots, test_l10n_locale_pack_override, test_m13_sdk_scaffold_roundtrip, test_institutional_realm_hub, test_realm_enterprise_hub, test_realm_civic_martial_hub, test_realm_artisans_hub, test_realm_agrarian_hub, test_realm_court_spectacle_hub, test_pages_after_load, test_overhaul_p1_ui_detox, test_live_play_fixes_a, test_live_play_fixes_b, test_measured_ride, test_valley_life, test_valley_soak, test_gauge_depth.** What is not named here is not mine. REALM_REGION unset; a red row runs once more with REALM_REGION=0 (the rows so named).
 
 **test_ws3_talk, 17 of 19: not the switch's; the same two rows with REALM_REGION=0.** T3: the clerk now has an errand of his own to give first (the carters' guild's timber); his request line tells that one, and "I'll take it on" takes `errand_guild_timber`, while the row still looks for the board's work ("The Empty Sacks of Selomar"). It was green on c6f5dee3 (23 Dec). By the log nothing is broken for a player; the row wants the newer order. (An earlier line here said that nothing came into the journal: that was wrong.)
 
 **test_ws9_census_valley: not the switch's, known before it:** the four counts are the same with REALM_REGION=0 (start view 66 of 35, worst heading 81 of 48, geometry 72 of 49, mesh surfaces 73 of 50).
-**test_ws9_census_hamlet:** one material too many (10 of 9), as on the playtest build of 23 December (core row 365); its row with REALM_REGION=0 follows.
+**test_ws9_census_hamlet:** one material too many (10 of 9), as on the playtest build of 23 December (core row 365); the same with REALM_REGION=0.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -20,6 +20,13 @@
 | test_ws9_census_valley | - | RED (exit 1) | 85 | 3.7 | 0 | 1414 | 4d04747b |
 | test_ws9_census_hamlet | - | RED (exit 1) | 152 | 5.6 | 0 | 1414 | 4d04747b |
 | test_ws9_census_valley.REALM_REGION=0 | - | RED (exit 1) | 67 | 3.6 | 0 | 1414 | 4d04747b |
+| test_ws9_census_hamlet.REALM_REGION=0 | - | RED (exit 1) | 155 | 5.7 | 0 | 1414 | 4d04747b |
+| test_walk_round_live | - | PASS | 142 | 3.7 | 0 | 1424 | 4d04747b |
+| test_vault_hero | - | PASS | 48 | 4.1 | 0 | - | 4d04747b |
+| test_vault_fight | - | PASS | 55 | 4.1 | 0 | - | 4d04747b |
+| test_vault_journey | - | PASS | 258 | 5.3 | 0 | 5412 | 4d04747b |
+| test_arrival_view | - | PASS | 293 | 5.2 | 0 | - | 4d04747b |
+| test_no_unseen_wall | - | PASS | 568 | 4.1 | 0 | - | 4d04747b |
 
 test_ws3_talk, the failing lines:
 ```
@@ -63,4 +70,10 @@ test_ws9_census_valley.REALM_REGION=0, the failing lines:
   [FAIL][mesh_surfaces] mesh_surfaces = 73 (budget 50)
 ```
 
-To come: test_walk_round_live, test_vault_hero, test_ws9_census_hamlet.REALM_REGION=0
+test_ws9_census_hamlet.REALM_REGION=0, the failing lines:
+```
+  [FAIL][materials] materials = 10 (budget 9)
+  [FAIL][materials] materials = 10 (budget 9)
+```
+
+To come: test_border_walk_1, test_border_walk_2, test_border_walk_3, test_border_walk_4, test_hub_bridge_ridden, test_m_collectors_live, test_m_caravan_road, test_m_realm_watch, test_l10n_runtime_leak_audit, test_settlement_start, test_db_boss_bodies, test_db_first_room, test_db_secret_search, test_db_loot_ten, test_db_trophy, test_db_bots, test_l10n_locale_pack_override, test_m13_sdk_scaffold_roundtrip, test_institutional_realm_hub, test_realm_enterprise_hub, test_realm_civic_martial_hub, test_realm_artisans_hub, test_realm_agrarian_hub, test_realm_court_spectacle_hub, test_pages_after_load, test_overhaul_p1_ui_detox, test_live_play_fixes_a, test_live_play_fixes_b, test_measured_ride, test_valley_life, test_valley_soak, test_gauge_depth
