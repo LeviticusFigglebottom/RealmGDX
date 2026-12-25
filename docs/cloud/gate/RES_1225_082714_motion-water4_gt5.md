@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_coverage, test_swim_pose, test_swim_and_needs, test_climb_out, test_leap_out, test_line_climb, test_shoulder_closed, test_figure_bones
+
+## Notes
+- test_test_coverage: there is no suite of that name; test_coverage (game/dialogue/tests) is taken for it. If another was meant, name it here.
