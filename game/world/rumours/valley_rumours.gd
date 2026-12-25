@@ -18,6 +18,7 @@ extends RefCounted
 ##   talk                  ValleyTalk's "Rumours?" topic asks tell() too (talk_choice); a trader sells the valley's map
 ##                         and a traveller's book (talk_decorate / talk_choice).
 
+const PlaceBook := preload("res://ui/map/place_book.gd")      # the map's rows; he has been where he stands (the interface lane)
 const PROVIDER := "rumours"
 const CAND := "rumours:sign:"
 const TICK_S := 0.5
@@ -149,7 +150,23 @@ static func signposts(lv: Node) -> Array:
 					dup = dup or (o["pos"] as Vector3).distance_to((st as Dictionary)["pos"]) < 3.0
 				if not dup:
 					out.append(st)
+	out.append_array(_country_posts(w as Object))
 	return out
+
+
+## The country's fingerposts (RegionRoadside), each with its item: its arms say what it names.
+static func _country_posts(w: Object) -> Array:
+	var rs: RegionRoadside = (w.get(&"region") as RegionPager).roadside if w != null and w.get(&"region") is RegionPager else null
+	if rs == null:
+		return []
+	if not rs.has_meta(&"fingerposts") or int(rs.get_meta(&"fingerposts")[0]) != rs.items.size():
+		var posts: Array = []
+		for it: Dictionary in rs.items:
+			if String(it["kind"]) == "signpost":
+				var p: Vector2 = it["pos"]
+				posts.append({"pos": Vector3(p.x, 0.0, p.y), "kind": "signpost", "anchor": "country", "post": it})
+		rs.set_meta(&"fingerposts", [rs.items.size(), posts])
+	return rs.get_meta(&"fingerposts")[1]
 
 
 static func road_dist(pts: PackedVector2Array, q: Vector2) -> float:
@@ -466,6 +483,7 @@ func step(lv: Node) -> void:
 	_look_out(lv, slot, pos)
 	_arrive(lv, b, mk, slot, pos)
 	_correct(lv, mk, slot, pos)
+	PlaceBook.arrive(lv, slot, pos, tick)
 	var d := today(lv)
 	for rid: String in b.fade(slot, d, int(_reg("fade_days", 7)), int(_reg("resolved_keep", 24))):
 		var r := b.rumour(slot, rid)
@@ -476,6 +494,8 @@ func step(lv: Node) -> void:
 
 func _ground_y(lv: Node, x: float, z: float) -> float:
 	var w: Variant = lv.get(&"world")
+	if w is Object and w != null and (w as Object).get(&"region") != null:
+		return float(((w as Object).get(&"region") as Object).call(&"ground_y", x, z))      # out there the landscape's height is not the ground
 	if w is Object and w != null and (w as Object).get(&"landscape") != null:
 		return float(((w as Object).get(&"landscape") as Object).call(&"ground_y_at", x, z))
 	return 0.0
@@ -487,11 +507,9 @@ func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
 	if is_nan(_town_y):
 		_town_y = _ground_y(lv, 0.0, 0.0)
 	var h := _ground_y(lv, pos.x, pos.z) - _town_y
-	var above := float(view.get("high_above_m", 10.0))
-	if h < above:
+	if h < float(view.get("high_above_m", 10.0)):
 		return
-	var r := minf(float(view.get("radius_max_m", 260.0)), float(view.get("radius_base_m", 90.0)) + (h - above) * float(view.get("radius_per_m", 6.0)))
-	r = lookout_m(lv, r)   # cloud SK: scouting.lookout_mult
+	var r := lookout_m(lv, view_m(h))   # cloud SK: scouting.lookout_mult
 	last_lookout_m = r
 	var cm := float(view.get("cell_m", 32.0))
 	var key := "%d:%d" % [floori(pos.x / cm), floori(pos.z / cm)]
@@ -520,6 +538,16 @@ static func new_height(told_at: Dictionary, slot: int, pos: Vector3, apart: floa
 		told_at[slot] = []
 	(told_at[slot] as Array).append(at)
 	return true
+
+
+## How far one sees who stops to look, `h` metres above the town's square (the map page's survey; a high place from high_above_m up).
+func view_m(h: float) -> float:
+	var view: Dictionary = _words("view")
+	var above := float(view.get("high_above_m", 10.0))
+	var base := float(view.get("radius_base_m", 90.0))
+	if h < above:
+		return lerpf(float(view.get("survey_m", 60.0)), base, clampf(h / above, 0.0, 1.0))
+	return minf(float(view.get("radius_max_m", 260.0)), base + (h - above) * float(view.get("radius_per_m", 6.0)))
 
 
 func _arrive(lv: Node, b: RumourBook, mk: MapKnowledge, slot: int, pos: Vector3) -> void:
@@ -598,6 +626,9 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 ## Reading a signpost: the roads meeting there and the places along them go on the slot's map.
 func read_signpost(lv: Node, at: Vector3) -> Dictionary:
 	var sg: Dictionary = _words("sign")
+	for st: Dictionary in _country_posts(lv.get(&"world")):
+		if Vector2(st["pos"].x - at.x, st["pos"].z - at.z).length() < 0.5:
+			return _read_fingerpost(lv, st["post"])
 	var rds := roads(lv)
 	var named: Array[String] = []
 	var ids: Array = rds.keys()
@@ -617,6 +648,46 @@ func read_signpost(lv: Node, at: Vector3) -> Dictionary:
 	res["roads"] = named
 	last_sign = res
 	return res
+
+
+## A fingerpost out in the country: what its arms say, the way each points; the roads that meet there go on his map, and
+## the places the arms name that are not towns (those the map has).
+func _read_fingerpost(lv: Node, post: Dictionary) -> Dictionary:
+	var sg: Dictionary = _words("sign")
+	var rs: RegionRoadside = (lv.get(&"world") as ValleyWorld).region.roadside
+	var mk := knowledge(lv)
+	var slot := _slot(lv)
+	var pl := _provider(lv, "places") as ValleyPlaces
+	var dirs: Array = _words("way")["dir"]
+	var said: Array[String] = []
+	var roads_done := {}
+	var marks := 0
+	var cells := 0
+	for a: Dictionary in post["arms"]:
+		var d: Vector2 = a["dir"]
+		var way := String(dirs[posmod(roundi(atan2(d.x, -d.y) / (TAU / 8.0)), 8)])
+		if roads_done.has(String(a["road"])):               # one arm, two places
+			said[-1] += String(sg["arm_more"]).format({"place": String(a["text"])})
+		else:
+			said.append(String(sg["arm"]).format({"dir": way, "place": String(a["text"])}))
+			roads_done[String(a["road"])] = true
+			cells += mk.reveal_line(slot, rs.road_poly[String(a["road"])], float(_words("talk").get("map_reveal_road_m", 40.0)) * 0.5)
+		var site := rs.design.sites.find_custom(func(s: Dictionary) -> bool: return String(s["id"]) == String(a["ref"]))
+		if site < 0:
+			continue
+		var p: Vector2 = rs.design.sites[site]["pos"]
+		var id := "sign:" + String(a["ref"])
+		for row: Dictionary in (pl.plan_list if pl != null else []):
+			if Vector2(row["pos"].x, row["pos"].z).distance_to(p) < 15.0:
+				id = "sign:" + String(row["id"])
+		if mk.mark_of(slot, id).is_empty():
+			mk.mark(slot, {"id": id, "kind": "sign", "pos": Vector3(p.x, 0.0, p.y), "words": String(a["place"]), "source": "sign", "state": "known", "tick": _tick(lv)})
+			marks += 1
+	var list := "; ".join(said)
+	_toast(lv, RumourMill.fill(String(sg["post_toast"]), {"arms": list}))
+	_journal(lv, String(sg.get("journal_title", "")), RumourMill.fill(String(sg["post_body"]), {"arms": list}))
+	last_sign = {"cells": cells, "marks": marks, "arms": said}
+	return last_sign
 
 
 ## Roads (and a band either side) onto the map, and the places along them as known marks.

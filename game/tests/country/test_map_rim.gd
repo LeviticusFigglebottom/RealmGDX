@@ -5,7 +5,8 @@ extends SceneTree
 ##   RI2  a walk to the rim is remembered there and on the page's picture, and nothing beside it
 ##   RI3  it survives the save; a journey that never went out saves as it always did; an old save loads
 ##   RI4  a save whose rim is cut short is refused whole
-##   planted: without the rim's layer the walk leaves nothing
+##   RI5  a save of batch 9, which kept the rim in a layer of its own, opens with the rim it knew, and saves it as one
+##   planted: a map that forgets the walk is found out
 ##   godot --headless --path game --script res://tests/country/test_map_rim.gd
 
 const U := preload("res://people/tests/t_util.gd")
@@ -18,7 +19,7 @@ func _initialize() -> void:
 
 static func _px(mk: MapKnowledge, at: Vector2) -> bool:
 	var im := (Chart.fog(mk, 0) as ImageTexture).get_image()
-	var c := Vector2i(((at - Vector2.ONE * MapKnowledge.FAR_ORIGIN_M) / MapKnowledge.CELL_M).floor())
+	var c := Vector2i(((at - Vector2.ONE * MapKnowledge.ORIGIN_M) / MapKnowledge.CELL_M).floor())
 	return im.get_pixel(c.x, c.y).r > 0.5
 
 
@@ -30,8 +31,8 @@ func _go() -> void:
 		half = maxf(half, float(plan["bounds"]["half_m"]))
 	var rules: Dictionary = DataRoot.load_json("world/region_rules.json")
 	half = maxf(half, float(rules["size"]["max_m"]) * 0.5)
-	u.check(half > -MapKnowledge.ORIGIN_M, "the largest country is wider than the first frame (else this test says nothing)", half)
-	u.check([Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)].all(func(c: Vector2) -> bool: return MapKnowledge.in_grid(MapKnowledge.far_cell_of(c.x * (half - 1.0), c.y * (half - 1.0)))),
+	u.check(half > -MapKnowledge.FIRST_ORIGIN_M, "the largest country is wider than the first frame (else this test says nothing)", half)
+	u.check([Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)].all(func(c: Vector2) -> bool: return MapKnowledge.in_grid(MapKnowledge.cell_of(c.x * (half - 1.0), c.y * (half - 1.0)))),
 		"RI1: its corners lie within what the map can remember", half)
 
 	var home := MapKnowledge.new()
@@ -55,8 +56,20 @@ func _go() -> void:
 	var bad := again.from_dict(0, kept)
 	u.check(not bool(bad["ok"]) and again.is_revealed(0, there.x, there.y), "RI4: a cut rim is refused whole, and what he had stays", bad)
 
+	var nine: Dictionary = plain.duplicate(true)
+	var rim := PackedByteArray()
+	rim.resize(MapKnowledge.FIRST_GRID * MapKnowledge.FIRST_GRID / 8)
+	var rc := Vector2i(((there - Vector2.ONE * MapKnowledge.FAR_ORIGIN_M) / MapKnowledge.FAR_CELL_M).floor())
+	var ri := rc.y * MapKnowledge.FIRST_GRID + rc.x
+	rim[ri >> 3] |= 1 << (ri & 7)
+	nine["fog_far"] = Marshalls.raw_to_base64(rim)
+	var ours := MapKnowledge.new()
+	var got := ours.from_dict(0, nine)
+	u.check(bool(got["ok"]) and ours.is_revealed(0, there.x, there.y) and ours.is_revealed(0, 40, -60) and ours.revealed_cells(0) == home.revealed_cells(0) + 4 and not ours.to_dict(0).has("fog_far"),
+		"RI5: batch 9's rim is laid into the one grid", [got, ours.revealed_cells(0), home.revealed_cells(0)])
+
 	var old := MapKnowledge.new()
-	old.fault = "no_rim"
+	old.fault = "fog_off"
 	old.reveal(0, Vector3(there.x, 0, there.y), 36.0)
-	u.check(not old.is_revealed(0, there.x, there.y), "planted: without the rim's layer the walk leaves nothing")
+	u.check(not old.is_revealed(0, there.x, there.y), "planted: a map that forgets the walk is found out")
 	quit(u.finish())

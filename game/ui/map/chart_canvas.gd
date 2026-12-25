@@ -6,12 +6,21 @@ extends Control
 
 signal site_clicked(site_id: int)
 signal land_clicked(at: Vector2)
+signal held_changed                    # his hand is on the chart, or off it
 
 const GoalMark := preload("res://ui/kit/goal_mark.gd")
+const PlaceSign := preload("res://ui/map/place_sign.gd")
+const WILD: Array[String] = ["heard", "seen", "been"]      # how well he knows a wild place (place_book.gd)
+const FAMILIES_FROM_M := 1100.0        # so much land down the canvas: families' signs, one for several that lie together
+const LANDS_M := [420.0, 4200.0]       # so much land down the canvas: the lands and highroads say their names
+const WILD_NAMES_M := 800.0            # and names only nearer than this
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const FOG := preload("res://ui/map/chart_fog.gdshader")
 const ACTION_SELECT_SITE := &"map_select_site"
 const NEAR_SPAN_M := 210.0
+const CLOSEST_M := 70.0                # no nearer than this down the canvas
+const FADE_MS := 260.0                 # a finer sheet comes up under his eye, it does not jump
+const PAN_SHARE := 0.9                 # of the canvas a second, a pan key held down
 const Ground := preload("res://ui/map/chart_ground.gd")
 
 # Asked when first drawn, not as this script loads: the theme's own tables may not be ready then (cloud Z).
@@ -30,7 +39,12 @@ var near := false:
 			_free_span = 0.0                     # the two buttons lead back from wherever he has moved the sheet
 		near = v
 		_rows_ok = false
-var ground: RefCounted = null
+var ground: RefCounted = null:           # one that is still being drawn calls when it is there
+	set(g):
+		ground = g
+		if g != null and not g.get(&"ready") and not g.is_connected(&"drawn", _ground_drawn):
+			g.connect(&"drawn", _ground_drawn, CONNECT_ONE_SHOT)
+var finer := Callable()                # (view: Rect2) -> the finer sheets that lie there (chart_ground.gd finer())
 ## {id, name, at, kind (town | dungeon | landmark), rank (0 first), known, crisis}
 var places: Array[Dictionary] = []
 var hero := {}                         # {at, yaw}, {} for none
@@ -40,6 +54,8 @@ var selected_id := 0
 var text_scale := 1.0
 var name_font: Font = null
 var small_font: Font = null
+var lands: Array[Dictionary] = []      # {at, name, road}: the names of the country he has seen something of
+var _land_rows: Array[Dictionary] = []
 var words := {}                        # {scale: "{n} paces"}
 var _sheet: Control
 var _fog: ColorRect
@@ -51,11 +67,17 @@ var _free_span := 0.0                  # his own nearness (metres down the canva
 var _free_at := Vector2.ZERO
 var _press := Vector2.INF              # where the button went down
 var _dragging := false
+var _over: Array[RefCounted] = []      # the finer sheets on the canvas, broad ones first
+var held := false                      # taken hold of with keys or controller: directions move the land, not the focus
+var _over_at := {}                     # sheet -> when it was first there
 
 
 func _init() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_ALL
+	focus_exited.connect(hold.bind(false))
+	focus_entered.connect(queue_redraw)
 	_sheet = Control.new()
 	_sheet.draw.connect(_draw_sheet)
 	_fog = ColorRect.new()
@@ -89,7 +111,9 @@ func redraw() -> void:
 	var o := (v.position - r.position) / r.size
 	var z := v.size / r.size
 	m.set_shader_parameter("view", Vector4(o.x, o.y, z.x, z.y))
-	var f := Rect2(MapKnowledge.FAR_ORIGIN_M, MapKnowledge.FAR_ORIGIN_M, MapKnowledge.GRID * MapKnowledge.FAR_CELL_M, MapKnowledge.GRID * MapKnowledge.FAR_CELL_M)
+	m.set_shader_parameter("sheet_m", r.size.x)
+	m.set_shader_parameter("view_m", v.size.x)
+	var f := Rect2(MapKnowledge.ORIGIN_M, MapKnowledge.ORIGIN_M, MapKnowledge.GRID * MapKnowledge.CELL_M, MapKnowledge.GRID * MapKnowledge.CELL_M)
 	m.set_shader_parameter("fog_rect", Vector4((r.position.x - f.position.x) / f.size.x, (r.position.y - f.position.y) / f.size.y, r.size.x / f.size.x, r.size.y / f.size.y))
 	_sheet.queue_redraw()
 	_pen.queue_redraw()
@@ -99,15 +123,125 @@ func sheet_rect() -> Rect2:
 	return ground.get(&"rect") if ground != null else Rect2(-1000, -1000, 2000, 2000)
 
 
+## Takes the chart in hand, or lets it go.
+func hold(on: bool) -> void:
+	_pen.queue_redraw()
+	if on == held:
+		return
+	held = on
+	if on:
+		if _free_span <= 0.0:
+			_free_span = _target().size.y
+			_free_at = _target().get_center()
+		set_process(true)
+	held_changed.emit()
+
+
+## The sign under the middle of the chart while it is held, {} for bare land.
+func under_middle() -> Dictionary:
+	var best := {}
+	var best_d := 22.0 * Metrics.font(100.0, text_scale, 100) / 100.0
+	for w: Dictionary in layout():
+		var d := (w["mark"] as Rect2).get_center().distance_to(size * 0.5)
+		if int(w["id"]) != 0 and d < best_d:
+			best_d = d
+			best = w
+	return best
+
+
 ## The sheet glides to its place; it never jumps under his eye.
 func _process(dt: float) -> void:
+	if held:
+		var dir := (Input.get_vector(&"menu_left", &"menu_right", &"menu_up", &"menu_down") + Input.get_vector(&"ui_left", &"ui_right", &"ui_up", &"ui_down")).limit_length(1.0)
+		if dir != Vector2.ZERO:
+			pan(dir, minf(dt, 0.1))
 	var to := _target()
+	if _shown == to and not _fading():            # held, and at rest
+		return
 	var k := 1.0 - exp(-14.0 * dt)
 	_shown = Rect2(_shown.position.lerp(to.position, k), _shown.size.lerp(to.size, k))
 	if (_shown.position - to.position).length() + (_shown.size - to.size).length() < to.size.y * 0.002:
 		_shown = to
-		set_process(false)
+		set_process(held)
+	if _shown == to and _fading():
+		set_process(true)
 	redraw()
+
+
+func _fading() -> bool:
+	return _over.any(func(g: RefCounted) -> bool: return _alpha(g) < 1.0)
+
+
+func _alpha(g: RefCounted) -> float:
+	return clampf((Time.get_ticks_msec() - int(_over_at.get(g, 0))) / FADE_MS, 0.0, 1.0)
+
+
+## Asks for the finer sheets under what he looks at. One that is still being drawn calls again when it is there.
+func ask_finer() -> void:
+	if not finer.is_valid() or not is_visible_in_tree():
+		return
+	var now: Array[RefCounted] = []
+	var at := {}
+	for g: RefCounted in finer.call(_target()):
+		if not g.get(&"ready"):
+			if not g.is_connected(&"drawn", ask_finer):
+				g.connect(&"drawn", ask_finer, CONNECT_ONE_SHOT)
+			continue
+		now.append(g)
+		at[g] = _over_at.get(g, Time.get_ticks_msec())
+	_over = now
+	_over_at = at
+	if _fading():
+		set_process(true)
+	_sheet.queue_redraw()
+
+
+func _ground_drawn() -> void:
+	redraw()
+	ask_finer()
+
+
+## The chart is opened before its broad sheet is drawn: what is there of home stands on the paper, and a line says the rest comes.
+func waits() -> bool:
+	return ground != null and not ground.get(&"ready")
+
+
+## Closer or farther by a step, about the middle of what he sees (keys and controller; the wheel goes by the pointer).
+func zoom_step(by: float) -> void:
+	zoom_at(size * 0.5, by)
+
+
+## Moves over the land by `dir` for `dt` seconds of a held key.
+func pan(dir: Vector2, dt: float) -> void:
+	move_by(-dir * size.y * PAN_SHARE * dt)
+
+
+## The two buttons lead back from wherever he has moved the sheet.
+func lead_back() -> void:
+	_free_span = 0.0
+	redraw()
+	ask_finer()
+
+
+## Brings `at` onto the canvas when it is not there.
+func bring(at: Vector2) -> void:
+	var v := _target()
+	if v.grow(-v.size.y * 0.12).has_point(at):
+		return
+	_free_span = v.size.y
+	_free_at = at
+	redraw()
+	ask_finer()
+
+
+## Back to where he stands, as near as he had it.
+func to_me() -> void:
+	if hero.is_empty():
+		return
+	_free_span = _target().size.y if near or _free_span > 0.0 else NEAR_SPAN_M
+	_free_at = hero["at"]
+	redraw()
+	ask_finer()
 
 
 ## The country the canvas shows, in world metres.
@@ -136,20 +270,18 @@ func _target() -> Rect2:
 
 
 func _focus() -> Vector2:
-	for p: Dictionary in places:
-		if int(p["id"]) == selected_id and selected_id != 0 and sheet_rect().has_point(p["at"]):
-			return p["at"]
 	return hero.get("at", sheet_rect().get_center())
 
 
 ## Closer (`by` under 1) or farther off, the place under `px` staying where it is.
 func zoom_at(px: Vector2, by: float) -> void:
 	var v := _target()
-	var span := clampf(v.size.y * by, 70.0, sheet_rect().size.y * 1.05)
+	var span := clampf(v.size.y * by, CLOSEST_M, sheet_rect().size.y * 1.05)
 	var at := v.position + px / size * v.size
 	_free_at = at + (v.get_center() - at) * (span / v.size.y)
 	_free_span = span
 	redraw()
+	ask_finer()
 
 
 func move_by(px: Vector2) -> void:
@@ -159,6 +291,7 @@ func move_by(px: Vector2) -> void:
 	_free_at = _free_at.clamp(sheet_rect().position, sheet_rect().end)
 	_shown = _target()                     # under his hand the sheet moves with it
 	redraw()
+	ask_finer()
 
 
 ## Near enough that the signs of single houses have room.
@@ -200,16 +333,34 @@ func _lay_out() -> Array[Dictionary]:
 	var want: Array[Dictionary] = []
 	if not hero.is_empty() and page.has_point(to_canvas(hero["at"])):
 		want.append({"what": "hero", "at": to_canvas(hero["at"]), "h": 15.0 * k, "text": "", "id": 0, "rank": -3})
+	elif not hero.is_empty():                         # he has looked away from himself: which way he is, at the edge
+		var to_him := to_canvas(hero["at"]) - size * 0.5
+		var room := (size * 0.5 - Vector2.ONE * 26.0 * k)
+		var edge_at := size * 0.5 + to_him * minf(room.x / maxf(absf(to_him.x), 0.001), room.y / maxf(absf(to_him.y), 0.001))
+		want.append({"what": "hero_off", "at": _clear_of(edge_at, 17.0 * k, taken), "h": 17.0 * k,
+			"text": String(words.get("you", "")), "id": 0, "rank": -3, "dir": to_him.normalized()})
 	if not goal.is_empty():
 		var g := to_canvas(goal["at"])
 		var inside := sheet.grow(-6.0)
-		want.append({"what": "goal", "at": g.clamp(inside.position + Vector2(14, 34) * k, inside.end - Vector2(14, 8) * k), "h": 27.0 * k,
+		var pin_at := g.clamp(inside.position + Vector2(14, 34) * k, inside.end - Vector2(14, 8) * k)
+		if not inside.has_point(g):                   # held at the edge: beside the scale and the arrow to him, not on them
+			var by: Array[Rect2] = taken.duplicate()
+			if not want.is_empty():
+				by.append(Rect2((want[0]["at"] as Vector2) - Vector2.ONE * 19.0 * k, Vector2.ONE * 38.0 * k))
+			pin_at = _clear_of(pin_at - Vector2(0, 13) * k, 18.0 * k, by) + Vector2(0, 13) * k
+		want.append({"what": "goal", "at": pin_at, "h": 27.0 * k,
 			"text": String(goal.get("title", "")), "id": 0, "rank": -2, "off": not inside.has_point(g), "dir": (g - inside.get_center()).normalized()})
 	for p: Dictionary in pins:
 		var pp := to_canvas(p["at"])
 		if sheet.has_point(pp):
 			want.append({"what": "pin", "at": pp, "h": 20.0 * k, "text": String(p.get("label", "")), "id": 0, "rank": -1 if String(p.get("kind", "")) == "waypoint" else 4})
+			if String(p.get("kind", "")) == "mark":
+				(want[-1] as Dictionary).merge({"what": "mark", "h": 16.0 * k, "sign": String(p.get("sign", ""))}, true)
+	var wide := view().size.y
 	for p: Dictionary in places:
+		if String(p["kind"]) == "wild":
+			_want_wild(want, p, k, wide, page)
+			continue
 		var at := to_canvas(p["at"])
 		var off := not sheet_rect().has_point(p["at"])
 		if off:
@@ -224,21 +375,34 @@ func _lay_out() -> Array[Dictionary]:
 		want.append({"what": "hint" if not known else ("off" if off else String(p["kind"])), "at": at, "h": ((15.0 if close else 10.0) if String(p["kind"]) == "town" else 13.0) * k,
 			"text": String(p["name"]) if known else "", "id": int(p["id"]) if known else 0, "rank": int(p.get("rank", 3)), "crisis": bool(p.get("crisis", false)),
 			"sign": String(p.get("sign", "")), "dir": ((p["at"] as Vector2) - sheet_rect().get_center()).normalized()})
+	for w: Dictionary in want:
+		if w["what"] == "goal" and (w["at"] as Vector2).distance_to(to_canvas(goal["at"])) > 1.0:
+			_step_aside(w, want, taken, sheet)
 	want.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
 	for w: Dictionary in want:
+		if WILD.has(w["what"]) and _joined(w, out):
+			continue
 		var h := float(w["h"])
 		var at: Vector2 = w["at"]
+		if w["what"] == "mark":                       # set where he stands: above his arrow, and above another mark there
+			for o: Dictionary in out:
+				if o["what"] in ["hero", "goal", "mark"] and (o["mark"] as Rect2).intersects(Rect2(at - Vector2.ONE * h * 0.55, Vector2.ONE * h * 1.1)):
+					at.y = (o["mark"] as Rect2).position.y - h * 0.6
+			w["at"] = at
 		var tall: bool = w["what"] in ["goal", "pin"]
 		w["mark"] = Rect2(at - Vector2(h * 0.55, h * (1.12 if tall else 0.55)), Vector2(h * 1.1, h * (1.25 if tall else 1.1)))
 		if int(w["id"]) == selected_id and selected_id != 0 or bool(w.get("crisis", false)):
 			w["mark"] = Rect2(at - Vector2.ONE * (h + 2.0), Vector2.ONE * (h + 2.0) * 2.0)       # its ring is part of it
-		if (w["what"] == "hint" or (w["what"] == "landmark" and int(w["rank"]) > 1)) and not (int(w["id"]) == selected_id and selected_id != 0) and taken.any(func(r: Rect2) -> bool: return r.intersects(w["mark"])):
+		if (w["what"] in ["hint", "heard", "seen", "been"] or (w["what"] == "landmark" and int(w["rank"]) > 1)) and not (int(w["id"]) == selected_id and selected_id != 0) and taken.any(func(r: Rect2) -> bool: return r.intersects(w["mark"])):
 			continue
 		taken.append(w["mark"])
 		out.append(w)
 	for w: Dictionary in out:
 		w["label"] = Rect2()
+		w["pile"] = _pile(w, out)
 	var named: Array[Dictionary] = out.duplicate()
+	var names: Array[Rect2] = []
+	var leads: Array[PackedVector2Array] = []
 	named.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _first(a) < _first(b))
 	for w: Dictionary in named:
 		if String(w["text"]) == "" or name_font == null:
@@ -246,23 +410,146 @@ func _lay_out() -> Array[Dictionary]:
 		var fpx := _px(19.0 if w["what"] == "town" else (16.0 if w["what"] in ["goal", "dungeon"] else 14.5), 13.0)
 		w["px"] = fpx
 		var ts := name_font.get_string_size(String(w["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fpx)
-		var m: Rect2 = w["mark"]
+		var m: Rect2 = w["pile"]
 		var c := m.get_center()
 		var spots: Array[Vector2] = [Vector2(c.x - ts.x * 0.5, m.end.y + 1.0), Vector2(m.end.x + 4.0, c.y - ts.y * 0.5), Vector2(m.position.x - 4.0 - ts.x, c.y - ts.y * 0.5),
 				Vector2(c.x - ts.x * 0.5, m.position.y - ts.y - 1.0), Vector2(m.end.x + 2.0, m.end.y - 2.0), Vector2(m.position.x - ts.x - 2.0, m.end.y - 2.0),
 				Vector2(m.end.x + 2.0, m.position.y - ts.y), Vector2(m.position.x - ts.x - 2.0, m.position.y - ts.y)]
-		for k2: float in [16.0, 34.0, 56.0]:              # no room beside it: a little farther off
-			for q: Vector2 in [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		var must: bool = w["what"] in ["town", "goal", "dungeon"] or (int(w["id"]) == selected_id and selected_id != 0)      # its name stands whatever the crowd
+		for k2: float in ([16.0, 34.0, 56.0, 80.0, 110.0] if must or int(w["rank"]) <= 1 else [16.0, 34.0]):              # no room beside it: a little farther off
+			for q: Vector2 in [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2(1, 0.5), Vector2(-1, 0.5), Vector2(1, -0.5), Vector2(-1, -0.5), Vector2(0.5, 1), Vector2(-0.5, 1), Vector2(0.5, -1), Vector2(-0.5, -1)]:
 				spots.append(c + q * (m.size * 0.5 + ts * 0.5 + Vector2.ONE * k2) - ts * 0.5)
+		if must:                                          # from the middle of a crowd it may be any way out
+			for k2: float in [16.0, 34.0, 56.0, 80.0, 110.0, 150.0, 200.0]:
+				for n in 32:
+					var way := Vector2.DOWN.rotated(n * TAU / 32.0)
+					spots.append(c + way / maxf(absf(way.x), absf(way.y)) * (m.size * 0.5 + ts * 0.5 + Vector2.ONE * k2) - ts * 0.5)
 		if w["what"] == "off":
 			spots.push_front(Vector2(c.x - ts.x * 0.5, m.position.y - ts.y - 1.0))       # above: the road comes to it from below
+		var second := Rect2()                             # free, but its line would run through a name or a sign: only for one that must stand, and where it runs through fewest
+		var second_hits := 1 << 20
 		for o: Vector2 in spots:
-			var r := Rect2(o, ts).grow_individual(2.0, 0.0, 2.0, 0.0)
+			var r := Rect2(o, ts).grow_individual(5.0, 0.0, 5.0, 0.0)
+			if not page.encloses(r) or taken.any(func(q: Rect2) -> bool: return q.intersects(r)):
+				continue
+			var lead := lead_of({"mark": w["mark"], "pile": m, "label": r})
+			var hits := 10 * (leads.filter(func(l: PackedVector2Array) -> bool: return struck(r, l)).size() + names.filter(func(q: Rect2) -> bool: return struck(q, lead)).size())
+			for o2: Dictionary in out:
+				if o2 != w and struck((o2["mark"] as Rect2).grow(-2.0), lead):
+					hits += 1 if o2["what"] == "hint" else 10
+			if hits > 0:
+				if must and hits < second_hits:
+					second = r
+					second_hits = hits
+				continue
+			w["label"] = r
+			break
+		if not (w["label"] as Rect2).has_area():
+			w["label"] = second
+		if (w["label"] as Rect2).has_area():
+			taken.append(w["label"])
+			names.append(w["label"])
+			leads.append(lead_of(w))
+	_lay_lands(taken, page)
+	# A place not yet seen has no name to lose: its sign gives way to a line that had no other way out.
+	return out.filter(func(w: Dictionary) -> bool: return w["what"] != "hint" or not leads.any(func(l: PackedVector2Array) -> bool: return struck((w["mark"] as Rect2).grow(-2.0), l)))
+
+
+## The names of the land lie where nothing else does, and give way to everything.
+func _lay_lands(taken: Array[Rect2], page: Rect2) -> void:
+	_land_rows.clear()
+	var wide := view().size.y
+	if name_font == null or wide < LANDS_M[0] or wide > LANDS_M[1]:
+		return
+	for l: Dictionary in lands:
+		var px := _px(15.0 if bool(l["road"]) else 18.0, 13.0)
+		var ts := name_font.get_string_size(String(l["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px)
+		var c := to_canvas(l["at"])
+		for dy: float in [0.0, -1.0, 1.0, -2.0, 2.0]:
+			var r := Rect2(c + Vector2(-ts.x * 0.5, ts.y * (dy - 0.5)), ts).grow(4.0)
 			if page.encloses(r) and not taken.any(func(q: Rect2) -> bool: return q.intersects(r)):
-				w["label"] = r
 				taken.append(r)
+				_land_rows.append({"name": l["name"], "label": r, "px": px, "road": l["road"]})
 				break
-	return out
+
+
+func land_rows() -> Array[Dictionary]:
+	layout()
+	return _land_rows
+
+
+## A wild place as he knows it (place_book.gd): near by its kind's own sign, far off by its family's.
+func _want_wild(want: Array[Dictionary], p: Dictionary, k: float, wide: float, page: Rect2) -> void:
+	var at := to_canvas(p["at"])
+	var chosen: bool = int(p["id"]) == selected_id and selected_id != 0
+	var round := float(p["area"]) / view().size.x * size.x
+	if not page.grow(round).has_point(at):
+		return
+	if String(p["state"]) == "hint":
+		if wide < FAMILIES_FROM_M:
+			want.append({"what": "hint", "at": at, "h": 13.0 * k, "text": "", "id": 0, "rank": 5})
+		return
+	if not page.has_point(at):
+		return
+	var far := wide > FAMILIES_FROM_M
+	want.append({"what": p["state"], "at": at, "h": (12.0 if far else (16.0 if wide > 330.0 else 19.0)) * k, "text": String(p["name"]) if wide < WILD_NAMES_M or chosen else "",
+		"id": int(p["id"]), "rank": 0 if chosen else int(p["rank"]), "poi": "" if far else String(p["poi"]), "family": String(p["family"]), "round": round, "peril": bool(p["peril"]), "n": 1})
+
+
+## Far off, a place whose sign would lie on another's is counted with it.
+func _joined(w: Dictionary, out: Array[Dictionary]) -> bool:
+	var h := float(w["h"])
+	var m := Rect2((w["at"] as Vector2) - Vector2.ONE * h * 0.55, Vector2.ONE * h * 1.1)
+	for o: Dictionary in out:
+		if WILD.has(o["what"]) and (o["mark"] as Rect2).intersects(m) and not (int(w["id"]) == selected_id and selected_id != 0):
+			o["n"] = int(o["n"]) + 1
+			o["peril"] = bool(o["peril"]) or bool(w["peril"])
+			if String(o["family"]) != String(w["family"]):
+				o["family"] = "wonder"                # places of several families: the star that stands for any
+				o["poi"] = ""
+			if String(o["poi"]) != String(w["poi"]):
+				o["poi"] = ""
+			o["what"] = o["what"] if WILD.find(o["what"]) > WILD.find(w["what"]) else w["what"]
+			o["text"] = ""
+			return true
+	return false
+
+
+## Whether the line runs through the name in `r`.
+static func struck(r: Rect2, line: PackedVector2Array) -> bool:
+	if line.is_empty():
+		return false
+	return not Geometry2D.intersect_polyline_with_polygon(line, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])).is_empty()
+
+
+## The sign with those that lie on it (far off, his arrow and the goal stand on the town's own sign): its name and the line to
+## it begin at the edge of them all.
+static func _pile(w: Dictionary, out: Array[Dictionary]) -> Rect2:
+	var all: Rect2 = w["mark"]
+	var left := out.filter(func(o: Dictionary) -> bool: return o != w and (all.intersects(o["mark"]) or not WILD.has(o["what"])))
+	var more := true
+	while more:                                           # his arrow lies on the town, the goal on his arrow
+		more = false
+		for o: Dictionary in left.duplicate():
+			if all.intersects(o["mark"]):
+				all = all.merge(o["mark"])
+				left.erase(o)
+				more = true
+	return all
+
+
+## From a sign to its name when that stands farther off than beside it: [from, to], else [].
+static func lead_of(w: Dictionary) -> PackedVector2Array:
+	var l: Rect2 = w["label"]
+	var m: Rect2 = w.get("pile", w["mark"])
+	if not l.has_area() or l.grow(11.0).intersects(m):
+		return PackedVector2Array()
+	var to := m.get_center().clamp(l.position + Vector2(4.0, 2.0), l.end - Vector2(4.0, 2.0))
+	var way := m.get_center().direction_to(to)
+	var out_at := m.size.y * 0.5
+	if w.has("pile") and w["pile"] != w["mark"]:          # to the pile's edge, whichever side it leaves by
+		out_at = minf(m.size.x * 0.5 / maxf(absf(way.x), 0.001), m.size.y * 0.5 / maxf(absf(way.y), 0.001))
+	return PackedVector2Array([m.get_center() + way * out_at, to])
 
 
 static func _first(w: Dictionary) -> int:
@@ -289,6 +576,9 @@ func shown_kinds() -> Array[String]:
 
 ## The wheel comes closer and goes off, a drag moves the sheet, a click chooses.
 func _gui_input(event: InputEvent) -> void:
+	if not (event is InputEventMouse) and has_focus() and _hand_input(event):
+		accept_event()
+		return
 	for a: Array in [[&"camera_zoom_in", 0.8], [&"camera_zoom_out", 1.25]]:
 		if event is InputEventMouse and InputMap.has_action(a[0]) and event.is_action_pressed(a[0]):
 			zoom_at((event as InputEventMouse).position, a[1])
@@ -311,8 +601,15 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 			return
 		for w: Dictionary in layout():
+			if w["what"] == "hero_off" and (w["mark"] as Rect2).grow(6.0).has_point(mp):
+				to_me()
+				accept_event()
+				return
 			if int(w["id"]) != 0 and ((w["mark"] as Rect2).grow(6.0).has_point(mp) or (w["label"] as Rect2).has_point(mp)):
-				site_clicked.emit(int(w["id"]))
+				if int(w.get("n", 1)) > 1:
+					zoom_at(mp, 0.4)                    # several under one sign: nearer, they part
+				else:
+					site_clicked.emit(int(w["id"]))
 				accept_event()
 				return
 		if sheet_rect().has_point(to_world(mp)):
@@ -320,15 +617,104 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
+## Keys and controller on the chart: accept takes hold of it, and again chooses what stands under the middle (bare land: his
+## pin); back lets go; the directions move the land as long as they are down (_process).
+func _hand_input(event: InputEvent) -> bool:
+	if event.is_action_pressed(&"ui_accept"):
+		if not held:
+			hold(true)
+			return true
+		var w := under_middle()
+		if int(w.get("n", 1)) > 1:
+			zoom_step(0.4)
+		elif not w.is_empty():
+			site_clicked.emit(int(w["id"]))
+		elif sheet_rect().has_point(to_world(size * 0.5)):
+			land_clicked.emit(to_world(size * 0.5))
+		return true
+	if not held:
+		return false
+	for a: StringName in [&"menu_back", &"ui_cancel"]:
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			hold(false)
+			return true
+	for a: StringName in [&"menu_left", &"menu_right", &"menu_up", &"menu_down", &"ui_left", &"ui_right", &"ui_up", &"ui_down"]:
+		if InputMap.has_action(a) and event.is_action(a):
+			return true
+	return false
+
+
 func _draw_sheet() -> void:
 	var tex: Texture2D = ground.get(&"texture") if ground != null else null
 	_sheet.draw_rect(Rect2(Vector2.ZERO, size), Ground.colour("paper"))
-	if tex == null:
+	if tex != null:
+		var r := sheet_rect()
+		var part := view().intersection(r)
+		var src := Rect2((part.position - r.position) / r.size * tex.get_size(), part.size / r.size * tex.get_size())
+		_sheet.draw_texture_rect_region(tex, Rect2(to_canvas(part.position), to_canvas(part.end) - to_canvas(part.position)), src)
+	for g: RefCounted in _over:
+		if g != ground:
+			_lay_over(g, _alpha(g))
+
+
+## A finer sheet over the broader one, its edge running out softly.
+func _lay_over(g: RefCounted, alpha: float) -> void:
+	var tex: Texture2D = g.get(&"texture")
+	if tex == null or alpha <= 0.0:
 		return
-	var r := sheet_rect()
-	var part := view().intersection(r)
-	var src := Rect2((part.position - r.position) / r.size * tex.get_size(), part.size / r.size * tex.get_size())
-	_sheet.draw_texture_rect_region(tex, Rect2(to_canvas(part.position), to_canvas(part.end) - to_canvas(part.position)), src)
+	var r: Rect2 = g.get(&"rect")
+	var soft := 0.06
+	var o: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+	var i: Array[Vector2] = [Vector2(soft, soft), Vector2(1.0 - soft, soft), Vector2(1.0 - soft, 1.0 - soft), Vector2(soft, 1.0 - soft)]
+	var on := Color(1, 1, 1, alpha)      # theme-lint: ok (no colour: how far it has faded in)
+	var off := Color(1, 1, 1, 0)
+	_piece(tex, r, i, [on, on, on, on])
+	for k in 4:
+		var n := (k + 1) % 4
+		_piece(tex, r, [o[k], o[n], i[n], i[k]], [off, off, on, on])
+
+
+func _piece(tex: Texture2D, r: Rect2, uv: Array[Vector2], col: Array[Color]) -> void:
+	var pts := PackedVector2Array()
+	for q: Vector2 in uv:
+		pts.append(to_canvas(r.position + q * r.size))
+	_sheet.draw_polygon(pts, PackedColorArray(col), PackedVector2Array(uv), tex)
+
+
+## An arrow at the edge stands off the rose, the scale and whatever else is `taken`: over it, where the edge runs on.
+## The goal's banner held in at the chart's edge would hang on a town's sign: it hangs beside it.
+func _step_aside(w: Dictionary, want: Array[Dictionary], taken: Array[Rect2], sheet: Rect2) -> void:
+	var h := float(w["h"])
+	var at: Vector2 = w["at"]
+	var hangs := func(x: float) -> Rect2: return Rect2(Vector2(x, at.y) - Vector2(h * 0.55, h * 1.12), Vector2(h * 1.1, h * 1.25))
+	var solid: Array[Rect2] = taken.duplicate()
+	for o: Dictionary in want:
+		if o["what"] in ["town", "off", "hero", "hero_off"]:
+			var r := float(o["h"]) * 1.1 + 2.0                 # with the ring of the chosen place about it
+			solid.append(Rect2((o["at"] as Vector2) - Vector2.ONE * r, Vector2.ONE * r * 2.0))
+	var best := INF
+	var spots: Array[float] = [at.x]
+	for r: Rect2 in solid:
+		spots.append_array([r.position.x - h * 0.55 - 1.0, r.end.x + h * 0.55 + 1.0])
+	for x: float in spots:
+		var on: Rect2 = hangs.call(x)
+		if absf(x - at.x) < best and on.position.x > sheet.position.x and on.end.x < sheet.end.x and not solid.any(func(r: Rect2) -> bool: return r.intersects(on)):
+			best = absf(x - at.x)
+			w["at"] = Vector2(x, at.y)
+
+
+## The signs as they are drawn: the goal's banner last, so that nothing lies on it.
+static func drawn_order(rows: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = rows.filter(func(w: Dictionary) -> bool: return w["what"] != "goal")
+	out.append_array(rows.filter(func(w: Dictionary) -> bool: return w["what"] == "goal"))
+	return out
+
+
+static func _clear_of(at: Vector2, h: float, taken: Array[Rect2]) -> Vector2:
+	for r: Rect2 in taken:
+		if r.intersects(Rect2(at - Vector2.ONE * h, Vector2.ONE * h * 2.0)):
+			at.y = r.position.y - h - 1.0
+	return at
 
 
 func _rose_rect() -> Rect2:
@@ -340,7 +726,7 @@ func _rose_rect() -> Rect2:
 func _scale_m() -> float:
 	var want := 110.0 * view().size.x / size.x
 	var best := 10.0
-	for n: float in [20.0, 50.0, 100.0, 200.0, 500.0, 1000.0]:
+	for n: float in [20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0]:
 		if n <= want * 1.3:
 			best = n
 	return best
@@ -352,6 +738,7 @@ func _scale_rect() -> Rect2:
 
 
 func _write(ci: CanvasItem, font: Font, at: Vector2, text: String, px: int, col: Color) -> void:
+	ci.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, maxi(10, roundi(px * 0.8)), Color(HALO, 0.5))      # paper about the letters: they lie on roofs and roads
 	ci.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, maxi(5, px / 3), HALO)
 	ci.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
 
@@ -371,6 +758,12 @@ func draw_sign(ci: CanvasItem, what: String, at: Vector2, h: float, w := {}) -> 
 			else:
 				ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -h * 0.42), at + Vector2(h * 0.42, 0), at + Vector2(0, h * 0.42), at + Vector2(-h * 0.42, 0)]), HALO)
 				ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -h * 0.28), at + Vector2(h * 0.28, 0), at + Vector2(0, h * 0.28), at + Vector2(-h * 0.28, 0)]), INK)
+		"heard", "seen", "been":
+			var tone: Color = RUBRIC if bool(w.get("peril", false)) else INK
+			PlaceSign.draw(ci, PlaceSign.sign_of(String(w.get("poi", "")), String(w.get("family", "wonder"))), at, h, what, tone, HALO)
+			if int(w.get("n", 1)) > 1 and small_font != null:
+				var fpx := _px(12.0, 11.0)
+				_write(ci, small_font, at + Vector2(h * 0.45, h * 0.75), str(int(w["n"])), fpx, tone)
 		"off":
 			GoalMark.arrow(ci, at, (w.get("dir", Vector2.RIGHT) as Vector2), h * 0.4, HALO)
 		"hint":
@@ -378,12 +771,22 @@ func draw_sign(ci: CanvasItem, what: String, at: Vector2, h: float, w := {}) -> 
 			if q != null:
 				var fpx := _px(15.0, 13.0)
 				_write(ci, q, at + Vector2(-q.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, fpx).x * 0.5, fpx * 0.35), "?", fpx, Color(INK, 0.75))
+		"mark":
+			var kind := String(w.get("sign", ""))
+			GoalMark.place(ci, kind if GoalMark.SIGNS.has(kind) else "errand", at + Vector2(0, h * 0.42), h, Ground.colour("sign"))
 		"pin":
 			GoalMark.pin(ci, at, h, Ground.colour("sign"))
 		"goal":
 			GoalMark.goal(ci, at, h, GILT)
 			if bool(w.get("off", false)):
 				GoalMark.arrow(ci, at + (w.get("dir", Vector2.RIGHT) as Vector2) * h * 0.2 + Vector2(0, h * 0.35), (w.get("dir", Vector2.RIGHT) as Vector2), h * 0.22, GILT)
+		"hero_off":
+			var way: Vector2 = w.get("dir", Vector2.RIGHT)
+			ci.draw_circle(at, h * 0.78, HALO)
+			ci.draw_arc(at, h * 0.78, 0.0, TAU, 28, INK, 1.8, true)
+			for k: Array in [[0.62, INK], [0.46, Ground.colour("hero")]]:
+				var r := h * float(k[0])
+				ci.draw_colored_polygon(PackedVector2Array([at + way * r, at - way * r * 0.7 + way.orthogonal() * r * 0.75, at - way * r * 0.7 - way.orthogonal() * r * 0.75]), k[1])
 		"hero":
 			var yaw := float(hero.get("yaw", 0.0))
 			var d := Vector2(-sin(yaw), -cos(yaw))
@@ -403,7 +806,13 @@ func _draw_pen() -> void:
 		_draw_ways_out(Rect2(a, b - a))
 	for q: Array in [[3.0, 2.4], [7.5, 1.0]]:
 		_pen.draw_rect(neat.grow(float(q[0])), Color(INK, 0.85), false, float(q[1]))
+	for l: Dictionary in land_rows():
+		var r: Rect2 = l["label"]
+		_write(_pen, name_font, Vector2(r.position.x + 4.0, r.position.y + 4.0 + name_font.get_ascent(int(l["px"]))), String(l["name"]), int(l["px"]), Color(INK, 0.62))
 	for w: Dictionary in layout():
+		if float(w.get("round", 0.0)) > float(w["h"]) * 0.7:
+			_draw_round(w["at"], float(w["round"]), RUBRIC if bool(w.get("peril", false)) else INK)
+	for w: Dictionary in drawn_order(layout()):
 		var at: Vector2 = w["at"]
 		var h := float(w["h"])
 		draw_sign(_pen, String(w["what"]), at, h, w)
@@ -414,8 +823,23 @@ func _draw_pen() -> void:
 		var l: Rect2 = w["label"]
 		if l.has_area():
 			var fpx := int(w["px"])
+			var lead := lead_of(w)
+			if not lead.is_empty():                   # the name found no room beside its sign: a fine line says whose it is
+				_pen.draw_line(lead[0], lead[1], Color(HALO, 0.9), 3.4, true)
+				_pen.draw_line(lead[0], lead[1], Color(INK, 0.85), 1.2, true)
 			_write(_pen, name_font, Vector2(l.position.x + 2.0, l.position.y + name_font.get_ascent(fpx)), String(w["text"]), fpx,
 				RUBRIC if w["what"] in ["town", "goal", "dungeon"] else INK)
+	if has_focus():                          # in his hand, or one press away from it
+		_pen.draw_rect(neat.grow(5.0), Color(RUBRIC, 0.9 if held else 0.55), false, 3.0)
+	if held:
+		var mid := size * 0.5
+		for k: Array in [[HALO, 5.0], [INK, 2.0]]:
+			for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+				_pen.draw_line(mid + d * 6.0, mid + d * 17.0, k[0], k[1], true)
+	if waits() and small_font != null:
+		var says := String(words.get("drawing", ""))
+		var px := _px(17.0)
+		_write(_pen, small_font, Vector2((size.x - small_font.get_string_size(says, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x) * 0.5, 22.0 + small_font.get_ascent(px)), says, px, INK)
 	_draw_rose()
 	var sr := _scale_rect()
 	var len_px := _scale_m() / view().size.x * size.x
@@ -427,6 +851,14 @@ func _draw_pen() -> void:
 	_pen.draw_rect(Rect2(x0, y - 3.0, len_px, 4.0), INK, false, 1.0)
 	if small_font != null:
 		_write(_pen, small_font, Vector2(x0, y - 9.0), String(words.get("scale", "{n}")).replace("{n}", str(int(_scale_m()))), _px(13.0), INK)
+
+
+## Somewhere in this round of land.
+func _draw_round(at: Vector2, r: float, tone: Color) -> void:
+	var parts := maxi(10, roundi(TAU * r / 13.0))
+	_pen.draw_circle(at, r, Color(tone, 0.07))
+	for i in parts:
+		_pen.draw_arc(at, r, TAU * i / parts, TAU * (i + 0.55) / parts, 4, Color(tone, 0.7), 1.8, true)
 
 
 ## Past the sheet's edge nothing is surveyed: the roads run out to the neighbours' names.
