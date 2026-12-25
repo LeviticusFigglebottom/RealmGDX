@@ -19,3 +19,4 @@
 
 ## Notes
 - test_at_ease: GT10 claimed them first.
+- **test_cloak_falls, 45 of 50: CF5 and CF6, red on f7fc82d8, are green now. Red are five rows of CF8, new: with a shield on his back (back, left, right, runs, walks) not one corner of a boot ever meets the cloth (0 of 90 looks), so the rows have nothing to judge and count as red; no boot is through the cloth.** The hem's quickest step, 40 mm in a frame, is the same in all five.
