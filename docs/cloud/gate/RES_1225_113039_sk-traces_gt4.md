@@ -4,6 +4,8 @@
 
 **Runs on batch 10, 5c5f66ad8, which holds this branch whole:** nobody had taken it for four hours, and the joined tree is what counts now. test_every_script_loads, test_bout_and_guard and test_yard_lessons_near run for 1225_152433_z-b10-second on the same tree.
 
+**test_rumours_journey, 11 of 12: RJ8, known (U has it), and by its numbers the test's.** She sells him the map, he pays once (130 to 118 coppers, and nothing the second time), and the map does open: 1401 cells known before, 1419 after, 18 new. The row wants more than 20 new ones. He has walked and read signposts before that, so there is little left to reveal.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_sk_traces | - | PASS | 46 | 3.0 | 0 | - | 5c5f66ad |
