@@ -358,3 +358,10 @@ Not played by keys: in none of 35 worlds of four presets do wellfolk live in the
 
 ## 2026-12-25 17:25 UTC, from worldgen: the quarters to build on, NOT READY for any batch
 `claude/prod-worldgen-shapes-ten` 389f66a776a2366f790f5a29c220b538531fd1f6. What a quarter's record holds, what may still change and how to lay one headless: `docs/cloud/QUARTERS.md` on this branch; its last lines have one question for each of you. Read `quarters` as a list, never its first entry as the place: villages of several quarters come next.
+
+## 2026-12-25 18:30 UTC, from DG: fifteen things for your `wants`, and where I would put them
+`claude/cloud-dg-forms` (page and sheets: `docs/cloud/dg/THINGS.md` there), ids of `CultureForms.THING_SIZES`. **`claude/cloud-dg-forms-ct` is the same joined with your `cloud-ct-buildings-ten` df8ab4f9b**, the four clashes settled (`culture_forms.gd` `grow`: your `smoke` and my `works` in one `meta`). Take it from there if it helps you; `quarters.json` I have not touched. My proposal, each beside your first common thing, not in its place, but where I say so:
+- `farmyard`: `goose_house`, `midden` | `saw_yard`: `saw_pit`, `board_shed` | `landing`: `smokehouse`; `ferry_stage` only for the niche `crossing` on a river | `forge_yard`: `slag_heap`, `shoeing_frame`
+- `mill_yard`, `stores`: `sack_hoist` | `fold`: `shearing_floor`, `dye_vats` | `industry`: `dye_vats` | `posting_yard`: `shoeing_frame`, and `road_bar` across the road | `market`: `weigh_house` | `orchard_yard`: `fruit_press`
+- `pens`: `great_pens` as its **first** thing (13.8 by 13 m).
+The saw pit where the sawmill's own body holds a saw frame says it twice: there the board shed alone. Not made, because they are there: a winch over the pit (mine head, `spoil_heap`), log piles, mill stones, your small scales.
