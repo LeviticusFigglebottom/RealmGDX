@@ -210,7 +210,7 @@ func _run() -> void:
 				engines += 1
 	_ok("LOOKS", "the besiegers' camp stands: tents, a palisade, two engines, the banner at the lines", camp != null and tents >= 5 and engines == 2
 		and camp.get_node_or_null(^"LinesBanner") != null and camp.get_node_or_null(^"Stake0") != null, "tents %d engines %d" % [tents, engines])
-	var to_town := Vector2(vs.anchor().x - vs.camp_pos().x, vs.anchor().z - vs.camp_pos().z).length()
+	var to_town := Vector2(vs.middle().x - vs.camp_pos().x, vs.middle().z - vs.camp_pos().z).length()
 	_ok("LOOKS", "the camp is outside the town (%.0f m from its middle) on the side the host came from" % to_town, to_town >= 50.0)
 
 	# ---- SHORTAGE: three days on.

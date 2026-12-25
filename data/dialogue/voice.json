@@ -512,8 +512,8 @@
         "when": "hot >= 40",
         "op": "interject",
         "symbol": "common.curse",
-        "chance": 0.25,
-        "unless": "pious >= 50"
+        "chance": 0.12,
+        "unless": "pious >= 50 or speaker.age_band == child"
       },
       {
         "id": "pious_oath",
@@ -528,6 +528,7 @@
         "when": "profane >= 40",
         "op": "interject",
         "symbol": "common.oath_profane",
+        "unless": "speaker.age_band == child",
         "chance": 0.3,
         "scale_by": "profane"
       },

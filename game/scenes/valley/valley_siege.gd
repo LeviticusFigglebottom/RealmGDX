@@ -470,75 +470,49 @@ func _ground(x: float, z: float) -> float:
 	return 0.0
 
 
-## Town `sid` in the open country: {pos: Vector2, radius_m}; {} for the valley's own town, whose middle is TOWN_ANCHOR.
-func _country_town(sid: int) -> Dictionary:
-	var w: Variant = host.get(&"world") if host != null else null
-	if not (w is ValleyWorld) or (w as ValleyWorld).region == null:
-		return {}
-	var idx := ValleyWarCampaign.hamlet_index(_session(), sid)
-	return {} if idx < 0 or idx == (w as ValleyWorld).built_hamlet_idx else RegionPlaces.by_idx((w as ValleyWorld).hamlet_places, idx)
-
-
-## The middle of the town the siege is of (or was, `sid`): with the open country on a siege is where its town is.
-func anchor(sid := 0) -> Vector3:
-	var t := _country_town(sid if sid != 0 else _siege_sid())
-	return TOWN_ANCHOR if t.is_empty() else Vector3((t["pos"] as Vector2).x, 0.0, (t["pos"] as Vector2).y)
-
-
-## How far from the middle the camp, the lines and the works are: walked_siege.json's for the valley's town; at a town of the country the
-## lines lie just past its last houses, the rest as far from them as at home.
-func _out_m(key: String, sid := 0) -> float:
-	var m := float(doc().get(key, {"camp_dist_m": 70.0, "lines_dist_m": 44.0, "wall_dist_m": 24.0}[key]))
-	var t := _country_town(sid if sid != 0 else _siege_sid())
-	return m if t.is_empty() else m - float(doc().get("lines_dist_m", 44.0)) + float(t.get("radius_m", 50.0)) + PAST_HOUSES_M
-
-
-func _siege_sid() -> int:
-	var st := state()
-	return int(st.siege.get("sid", 0)) if st != null else 0
-
-
 func dir() -> Vector3:
 	var st := state()
 	if st == null or st.siege.is_empty():
 		return Vector3.RIGHT
-	return _way(_siege_sid(), Vector3(float(int(st.siege.get("dir_mx", 1000))) / 1000.0, 0.0, float(int(st.siege.get("dir_mz", 0))) / 1000.0).normalized())
+	return _way(Vector3(float(int(st.siege.get("dir_mx", 1000))) / 1000.0, 0.0, float(int(st.siege.get("dir_mz", 0))) / 1000.0).normalized())
 
 
-const PAST_HOUSES_M := 8.0
 const CAMP_ROOM_M := 9.0
 var _land: WildCountry.RegionTerrain = null      # the open country as it was designed
-var _ways := {}                        # sid|direction -> the way out of that town with room for a camp
+var _ways := {}                        # town|direction -> the way out of that town with room for a camp
 
-## The way out of town `sid` the besiegers lie on: theirs, at a town of the country the nearest to it with open ground for the camp and the
-## lines, and not where their ditch (WarPlaces) lies.
-func _way(sid: int, d: Vector3) -> Vector3:
-	if _country_town(sid).is_empty():
+## The way out of the town the besiegers lie on: theirs; at a town of the open country the nearest to it with clear, fairly level ground for
+## the camp and the lines, and not where their own ditch (WarPlaces' siege_lines) already lies.
+func _way(d: Vector3) -> Vector3:
+	var rec := _country_rec()
+	if rec.is_empty():
 		return d
+	var sid := int(rec.get("settlement_id", 0))
 	var ditch := Vector2.INF
-	var pl := ValleyLife.of(host).provider("places") as ValleyPlaces
-	for r: Dictionary in (pl.plan_list if pl != null else []):
-		if String(r["id"]) == "war:siege_lines:%d" % sid:
-			ditch = Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
-	var key := "%d|%s|%s" % [sid, str(d), str(ditch)]
+	var vl := ValleyLife.of(host)
+	var pl := vl.provider("places") as ValleyPlaces if vl != null else null
+	for p: Dictionary in (pl.plan_list if pl != null else []):
+		if String(p["id"]) == "war:siege_lines:%d" % sid:
+			ditch = Vector2((p["pos"] as Vector3).x, (p["pos"] as Vector3).z)
+	var key := "%d|%s" % [sid, str(d)]              # chosen once: the camp that stands does not move when a ditch is dug later
 	if _ways.has(key):
 		return _ways[key]
-	var mid := anchor(sid)
+	var mid := middle()
 	var best := d
 	var most := -INF
 	for k in 24:
 		var q := d.rotated(Vector3.UP, TAU * float(k) / 24.0)
 		var score := -float(mini(k, 24 - k)) * 0.35          # their own side first
-		for m: Array in [[_out_m("camp_dist_m", sid), 3.0], [_out_m("lines_dist_m", sid), 1.0]]:
-			var c := mid + q * float(m[0])
+		for m: Array in [["camp_dist_m", 70.0, 3.0], ["lines_dist_m", 44.0, 1.0]]:
+			var c := mid + q * out_m(float(doc().get(m[0], m[1])), q)
 			var lo := INF
 			var hi := -INF
 			for off: Vector3 in [Vector3.ZERO, Vector3(CAMP_ROOM_M, 0, 0), Vector3(-CAMP_ROOM_M, 0, 0), Vector3(0, 0, CAMP_ROOM_M), Vector3(0, 0, -CAMP_ROOM_M)]:
 				var at := c + off
-				score -= 0.0 if _clear_at(at.x, at.z) else float(m[1])
+				score -= 0.0 if _clear_at(at.x, at.z) else float(m[2])
 				lo = minf(lo, _ground(at.x, at.z))
 				hi = maxf(hi, _ground(at.x, at.z))
-			score -= maxf(0.0, hi - lo - 3.0) * float(m[1])
+			score -= maxf(0.0, hi - lo - 3.0) * float(m[2])
 			if ditch != Vector2.INF and ditch.distance_to(Vector2(c.x, c.z)) < 45.0:
 				score -= 20.0
 		if score > most:
@@ -548,14 +522,49 @@ func _way(sid: int, d: Vector3) -> Vector3:
 	return best
 
 
+## The middle of the town the siege is about, and what the doc's distances (told for Belorgard, whose edge lies `wall_dist_m` out) come to
+## round it: a town of the open country is besieged where it stands, its camp as far outside its own wall as Belorgard's is outside its.
+func middle() -> Vector3:
+	var rec := _country_rec()
+	if rec.is_empty():
+		return TOWN_ANCHOR
+	var c: Vector2 = rec["pos"]
+	return Vector3(c.x, 0.0, c.y)
+
+
+func out_m(told: float, d: Vector3) -> float:
+	var rec := _country_rec()
+	if rec.is_empty():
+		return told
+	var c: Vector2 = rec["pos"]
+	var edge := 30.0
+	for g: Vector2 in rec.get("own_ground", PackedVector2Array()):
+		edge = maxf(edge, (g - c).dot(Vector2(d.x, d.z)))
+	return edge + 4.0 + told - float(doc().get("wall_dist_m", 24.0))
+
+
+## The record of the besieged town (else of the one he is in) where it lies out in the country; {} for Belorgard.
+func _country_rec() -> Dictionary:
+	var s := _session()
+	var w: Variant = host.get(&"world") if host != null else null
+	if s == null or not (w is ValleyWorld) or not is_instance_valid(w) or (w as ValleyWorld).region == null or (w as ValleyWorld).region.design == null:
+		return {}
+	var st := state()
+	var sid := int(st.siege.sid) if st != null and not st.siege.is_empty() else int(s.get(&"active_settlement_id"))
+	for rec: Dictionary in (w as ValleyWorld).region.design.settlement_recs:
+		if int(rec.get("settlement_id", 0)) == sid and sid != 0:
+			return rec
+	return {}
+
+
 func camp_pos() -> Vector3:
-	var p := anchor() + dir() * _out_m("camp_dist_m")
+	var p := middle() + dir() * out_m(float(doc().get("camp_dist_m", 70.0)), dir())
 	p.y = _ground(p.x, p.z)
 	return p
 
 
 func lines_pos() -> Vector3:
-	var p := anchor() + dir() * _out_m("lines_dist_m")
+	var p := middle() + dir() * out_m(float(doc().get("lines_dist_m", 44.0)), dir())
 	p.y = _ground(p.x, p.z)
 	return p
 
@@ -565,8 +574,8 @@ func wall_pos() -> Vector3:
 	return _wall_at(dir())
 
 
-func _wall_at(d: Vector3, sid := 0) -> Vector3:
-	var out := anchor(sid) + d * _out_m("wall_dist_m", sid)
+func _wall_at(d: Vector3) -> Vector3:
+	var out := middle() + d * out_m(float(doc().get("wall_dist_m", 24.0)), d)
 	var side := Vector3(d.z, 0.0, -d.x)
 	for off: float in [0.0, 5.0, -5.0, 10.0, -10.0]:
 		var p := out + side * off
@@ -615,8 +624,12 @@ func _man_the_camp() -> void:
 
 func _sync_props() -> void:
 	var on := is_besieged()
+	if props != null and on and int(props.get_meta(&"sid", 0)) != int(state().siege.sid):      # another besieged town: its own camp
+		props.queue_free()
+		props = null
 	if on and props == null:
-		props = ValleySiegeProps.build(self, anchor(), dir(), camp_pos(), lines_pos(), _ground)
+		props = ValleySiegeProps.build(self, middle(), dir(), camp_pos(), lines_pos(), _ground)
+		props.set_meta(&"sid", int(state().siege.sid))
 		ValleySiegeProps.works(props, wall_pos(), dir(), _ground, _clear_at)
 		CampGround.under(props, host.get(&"world"))
 		_man_the_camp()
@@ -637,8 +650,8 @@ func _sync_props() -> void:
 			_ruins = null
 		if key != "":
 			var d := Vector3(float(int(a.get("dir_mx", 1000))) / 1000.0, 0.0, float(int(a.get("dir_mz", 0))) / 1000.0).normalized()
-			d = _way(int(a["sid"]), d)
-			_ruins = ValleySiegeProps.ruins(self, _wall_at(d, int(a["sid"])), d, int(a.get("breaches", 0)), String(a.get("outcome", "")) == "taken", _ground, _clear_at)
+			d = _way(d)
+			_ruins = ValleySiegeProps.ruins(self, _wall_at(d), d, int(a.get("breaches", 0)), String(a.get("outcome", "")) == "taken", _ground, _clear_at)
 			CampGround.under(_ruins, host.get(&"world"))
 
 
@@ -834,7 +847,7 @@ func _assault(slot: int, defend: bool) -> Dictionary:
 	ss["sided"] = "town" if defend else "besiegers"
 	var tn := int(ad.get("town_n", 5))
 	var bn := EarthWaysSiege.besiegers(s, int(ad.get("besieger_n", 5)))   # lane DG ways: fewer with their stakes down
-	var center := anchor() + dir() * (_out_m("lines_dist_m") - 14.0)
+	var center := middle() + dir() * out_m(float(doc().get("lines_dist_m", 44.0)) - 14.0, dir())
 	center.y = _ground(center.x, center.z)
 	var face := dir() if defend else -dir()
 	var d := {"why": "siege_assault", "names": ["the militia of %s" % town, br] if defend else [br, "the militia of %s" % town],

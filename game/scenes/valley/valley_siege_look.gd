@@ -286,15 +286,14 @@ func _place_watch() -> void:
 		return
 	var vs := ValleySiege.of(host)
 	var d := vs.dir()
-	var further := vs._out_m("wall_dist_m") - float(ValleySiege.doc().get("wall_dist_m", 24.0))      # a town of the country: past its houses
 	var side := Vector3(d.z, 0.0, -d.x)
 	var nav: Variant = null
 	var ai: Variant = host.get(&"ai_director")
 	if ai != null and is_instance_valid(ai):
 		nav = (ai as Object).get(&"nav")
-	var gate := vs.anchor() + d * (float(WATCH_DIST[0]) + further)
+	var gate := vs.middle() + d * vs.out_m(float(WATCH_DIST[0]), d)
 	for dist: float in WATCH_DIST:
-		var p := vs.anchor() + d * (dist + further)
+		var p := vs.middle() + d * vs.out_m(dist, d)
 		if nav == null or int((nav as Object).call(&"box_index_at", Vector2(p.x, p.z), 2.2)) < 0:
 			gate = p
 			break

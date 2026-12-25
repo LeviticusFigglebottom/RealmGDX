@@ -3245,6 +3245,11 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.mouth_signs",
+   "match": "dungeons/db/mouth_signs.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.home_site",
    "match": "themes/*/dungeons/home_site.json",
    "collections": []
@@ -3457,6 +3462,17 @@
    "id": "themes.dungeons.moods",
    "match": "themes/*/dungeons/moods.json",
    "collections": []
+  },
+  {
+   "id": "themes.dungeons.mouth_pieces",
+   "match": "themes/*/dungeons/mouth_pieces.json",
+   "collections": [
+    {
+     "path": "pieces",
+     "kind": "map",
+     "required": ["half", "mouth", "door", "dug", "depth"]
+    }
+   ]
   },
   {
    "id": "themes.dungeons.entrances",
@@ -4653,6 +4669,16 @@
    "collections": []
   },
   {
+   "id": "themes.towns.city",
+   "match": "themes/*/towns/city.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.penance",
+   "match": "themes/*/towns/penance.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.fair",
    "match": "themes/*/towns/fair.json",
    "collections": []
@@ -4807,8 +4833,60 @@
    "collections": []
   },
   {
+   "id": "world.city_day",
+   "match": "world/city_day.json",
+   "collections": []
+  },
+  {
    "id": "world.sickness",
    "match": "world/sickness.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.people",
+   "match": "themes/*/dialogue/people.json",
+   "collections": []
+  },
+  {
+   "id": "progression.night_live",
+   "match": "progression/night_live.json",
+   "collections": []
+  },
+  {
+   "id": "world.stealth",
+   "match": "world/stealth.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.stealth_words",
+   "match": "themes/*/realm/stealth_words.json",
+   "collections": []
+  },
+  {
+   "id": "ai.town_lives",
+   "match": "ai/town_lives.json",
+   "collections": [
+    {
+     "path": "relations",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "sex",
+      "age",
+      "word"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.realm.captive_words",
+   "match": "themes/*/realm/captive_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.journeys_end",
+   "match": "themes/*/realm/journeys_end.json",
    "collections": []
   }
  ]
