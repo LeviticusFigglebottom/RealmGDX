@@ -10,6 +10,8 @@
 **test_yard_animals, one row:** LEVEL, "nearly every wild one ... 0 of 0 across a step": it found no wild beast to judge, so the row has nothing to say.
 test_settlement_animals, test_we_settlement_sky are green.
 
+**The two seem to be one thing: there are no wild beasts in this tree's valley where the tests look.** Line 173 asks `wild.nearest("deer", Vector3.ZERO)` and gets nothing; test_yard_animals counts 0 wild ones of 0. Look at what fills the wild herds on 60dc12de before mending either test.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_creature_voices | 60dc12de | **FAIL** rc=-15 | 1294 | 4.9 | 1 |
