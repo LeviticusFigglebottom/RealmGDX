@@ -59,3 +59,4 @@ Still to come: test_key_as_told_country_near_again
 
 ## Notes
 - Base 55 empty spots, near 44, both 0 bad, every other row passes on both, each alone on this machine. With GT4's 50 (base) and GT9's 35 (near) the two ranges do not touch, but one commit alone moves by 5 to 9 from run to run (it depends on who stands where), so two runs each do not settle it. Neither reaches the row's 'more than 60': that limit fails the base as well, so the red row itself is NOT your branch. I run both once more at the end of my queue to see whether the lower count of near stays.
+- Base once more: again exactly 55. On this machine the count repeats, so the 5 more than GT4's 50 is the machine or the older batch 9, not chance. Near's second run is on now.
