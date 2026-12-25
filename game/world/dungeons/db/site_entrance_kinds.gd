@@ -169,6 +169,7 @@ static func _root_den(b: Object) -> void:
 			var h := int((wh + 17) * side * face + (float(b.nz(x, z, 7.0, 1)) - 0.5) * 6.0 * side * face)
 			if h > 1 and V.get_column_top(x, z) < G + h:
 				b.hcol(x, z, h, b.m("bank"), b.gnd())
+	b.hill_done()
 	# the ground as it lies now: the roots follow it
 	var lie := PackedInt32Array()
 	lie.resize(W * Dz)

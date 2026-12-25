@@ -18,6 +18,7 @@ extends RefCounted
 const TABLE := "dungeons/mouth_pieces.json"
 const LATER := "|2"                   # a piece of look 2 (a recipe's "later"): in its key, and in the table where its measures differ
 const VERSION := 6                     # part of the prefab's key: raise it when a piece's look changes
+const VERSION_LATER := 7               # ... of look 2
 const S := 1.0 / 16.0
 const KS := 3                          # so many of a kind, band and tier, in size, plan and wear
 const BANDS := {"den": [1, 1], "hold": [1, 2], "delve": [3, 4], "deep_delve": [5, 6]}
@@ -92,7 +93,7 @@ static func piece(spec: Dictionary, head: Dictionary, look := 1) -> Dictionary:
 	var h: Array = row.half
 	var d: Array = row.door
 	var g: Array = row.dug
-	return {"kind": "mouth", "type": "%s/%s/%d/%s/%s/v%d%s" % [eid, band, tier, fam, cul, VERSION, LATER if look >= 2 else ""], "seed": seed_of(eid, band, tier, k),
+	return {"kind": "mouth", "type": "%s/%s/%d/%s/%s/v%d%s" % [eid, band, tier, fam, cul, VERSION_LATER if look >= 2 else VERSION, LATER if look >= 2 else ""], "seed": seed_of(eid, band, tier, k),
 		"half": Vector2(float(h[0]), float(h[1])) * S, "forecourt_m": 3.0, "mouth_m": float(row.mouth) * S,
 		"door": Vector3(float(d[0]), float(d[1]), float(d[2])) * S,
 		"dug": Rect2(float(g[0]) * S, float(g[1]) * S, float(int(g[2]) - int(g[0])) * S, float(int(g[3]) - int(g[1])) * S) if not g.is_empty() else Rect2(),
@@ -119,6 +120,14 @@ static func measure(b: Dictionary) -> Dictionary:
 	var G := int(b.ground_y)
 	var cx := W / 2
 	var cz := Dz / 2
+	var hill: Dictionary = b.get("hill", {})
+	if not hill.is_empty():                  # it is out of the voxels, but it takes its ground like all the rest
+		var lv: PackedFloat32Array = hill.level
+		for k in lv.size():
+			if not is_nan(lv[k]) and lv[k] >= 1.0:
+				var x := cx + int(hill.x0) + (k % int(hill.nx)) * 4 + 2
+				var z := cz + int(hill.z0) + (k / int(hill.nx)) * 4 + 2
+				m.kind[z * W + x] = maxi(int(m.kind[z * W + x]), 1)
 	var hx := 0
 	var hz := 0
 	for z in Dz:
@@ -208,6 +217,9 @@ static func strip(b: Dictionary, sills := true) -> Rect2i:
 		for x in W:
 			if int(m.kind[z * W + x]) == 1 and not leaves.is_empty() and _under_leaves(vol, x, z, G, int(m.top[z * W + x]), leaves):
 				m.kind[z * W + x] = 0               # only a tree's crown is over it: the land's own grass lies there, not a patch of the piece's
+			if under_hill(b, x, z) and int(m.kind[z * W + x]) == 0:
+				vol.fill_column(x, z, 0, G - 1, 0)
+				continue
 			if round_cut.has_point(Vector2i(x, z)):
 				# no rug with a cut edge: past what hides the land's cut the piece's own ground frays out into the land's
 				if int(m.kind[z * W + x]) != 0:
@@ -227,6 +239,16 @@ static func strip(b: Dictionary, sills := true) -> Rect2i:
 	if sills:
 		lay_sills(b, dug)
 	return dug
+
+
+## Does the hill that is no longer in the voxels lie there?
+static func under_hill(b: Dictionary, x: int, z: int) -> bool:
+	var hill: Dictionary = b.get("hill", {})
+	if hill.is_empty():
+		return false
+	var a := floori(float(x - int(b.size.x) / 2 - int(hill.x0)) / 4.0)
+	var c := floori(float(z - int(b.size.z) / 2 - int(hill.z0)) / 4.0)
+	return a >= 0 and c >= 0 and a < int(hill.nx) and c < int(hill.nz) and not is_nan((hill.level as PackedFloat32Array)[c * int(hill.nx) + a])
 
 
 ## The floor of the way at (x, z), for one who stands at `from`: the land's where nothing of the piece is; -1 where nothing carries him.
@@ -342,4 +364,6 @@ static func prefab(part: Dictionary, surfaces_only := false) -> Dictionary:
 		lights.append({"pos": ((at2 as Vector3) + off) * S, "color": Color.html(String(cl[0])), "energy": float(cl[1]), "range": float(cl[2])})
 	out.merge({"col": col, "size": Vector3(b.size) * S, "lights": lights, "flames": flames,
 		"grow_ms": (Time.get_ticks_usec() - t0) / 1000.0})
+	if not (b.get("hill", {}) as Dictionary).is_empty():
+		out["hill"] = MouthGround.pack(b.hill)                  # MouthGround lays it on the land where the piece stands
 	return out

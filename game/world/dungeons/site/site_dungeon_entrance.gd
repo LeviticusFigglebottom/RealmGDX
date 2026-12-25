@@ -310,6 +310,10 @@ class _B:
 	func hcol(x: int, z: int, h: int, body: StringName, top: StringName) -> void:
 		if h <= 0:
 			return
+		if look >= 2:
+			if earth.is_empty():
+				earth.resize(W * Dz)
+			earth[z * W + x] = h
 		var bid: Array = pal.groups[body]
 		var n := VoxelVolume.value_noise(x / 7.0, z / 7.0, (salt + 5) % 977)
 		vol.fill_column(x, z, G, G + h - 1, int(bid[int(n * 7.1) % bid.size()]))
@@ -438,13 +442,40 @@ class _B:
 				if edge <= 0 and vol.get_column_top(x, z) == G - 1:
 					vol.set_voxel(x, G - 1, z, pal.ppick(g, x, G - 1, z))
 
+	## A heap tipped out stone by stone, `r` wide and `h` high (voxels): it slides flat to its foot, lies higher on one side than on
+	## the other, the great stones have rolled down and strays lie about. No cone, whose skin is a stair.
+	func heap(c: Vector3, r: float, h: float, g: StringName, g2: StringName) -> void:
+		var tip := Vector2(R.f() - 0.5, R.f() - 0.5) * r * 0.5           # where the carts were tipped
+		var at := func(x: float, z: float) -> float:
+			var d := Vector2(x, z)
+			var t := clampf(1.0 - (d - tip * (1.0 - d.length() / r)).length() / (r * (0.8 + 0.4 * nz(c.x + x, c.z + z, 19.0, 8))), 0.0, 1.0)
+			return h * t * (0.45 + 0.55 * t) * (0.8 + 0.4 * nz(c.x + x, c.z + z, 9.0, 9))
+		var gid := ids(g)
+		for z in range(-int(r), int(r) + 1):
+			for x in range(-int(r), int(r) + 1):
+				var core := int(float(at.call(x, z))) - 3
+				if core > 0 and not in_keep(int(c.x) + x, int(c.z) + z):
+					vol.fill_column(int(c.x) + x, int(c.z) + z, G - 1, G + core - 1, gid[absi(x * 7 + z * 13) % gid.size()])
+		for k in int(r * r * 0.42):
+			var a := R.f() * TAU
+			var d := sqrt(R.f()) * r * 1.05
+			var x := cos(a) * d
+			var z := sin(a) * d
+			var y := float(at.call(x, z))
+			var big := 1.0 + 0.9 * d / r                                    # (the great ones roll farthest)
+			var q := Vector3((1.3 + R.f() * 1.9) * big, (0.9 + R.f() * 1.2) * big, (1.3 + R.f() * 1.9) * big)
+			if y < 0.5 and R.f() < 0.55:
+				continue
+			if not in_keep(int(c.x + x), int(c.z + z), int(q.x) + 1):
+				blob(Vector3(c.x + x, G + y - q.y * 0.35, c.z + z), q, g if R.f() < 0.72 else g2, 0.3)
+
 	## Moss, snow, sand or ash on upward faces of stone in the box (keeps geometry: replaces the top voxel).
 	func cover_tops(x0: int, z0: int, x1: int, z1: int, g: StringName, frac: float, ymin: int, skip: Array = []) -> void:
 		var gr: Array = (pal.groups[gnd()] as Array) + (pal.groups[&"water"] as Array) + (pal.groups[&"ember"] as Array) + (pal.groups[&"dark"] as Array) + (pal.groups[&"lamp"] as Array)
 		for z in range(maxi(z0, 0), mini(z1, Dz - 1) + 1):
 			for x in range(maxi(x0, 0), mini(x1, W - 1) + 1):
 				var y := vol.get_column_top(x, z)
-				if y < ymin or in_keep(x, z):
+				if y < ymin or in_keep(x, z) or on_hill(x, y, z):
 					continue
 				var id := vol.get_voxel(x, y, z)
 				if id in gr or id in skip:
@@ -465,6 +496,8 @@ class _B:
 				continue
 			var y := vol.get_column_top(x, z) + 1
 			if y <= 0 or y > ymax or y + 12 >= H:
+				continue
+			if on_hill(x, y - 1, z):
 				continue
 			match R.pick_w(fl):
 				"tuft":
@@ -600,6 +633,7 @@ class _B:
 		anchors.torches.append(Vector3(x, y + 4, z + 1))
 
 	func result() -> Dictionary:
+		var hill := take_hill()
 		var hc := HashingContext.new()
 		hc.start(HashingContext.HASH_SHA256)
 		hc.update(vol.get_data())
@@ -608,8 +642,130 @@ class _B:
 			facing = Vector3i(0, 0, 1), rot = 0, trigger_box = {lo = trig_lo, hi = trig_hi}, anchors = anchors,
 			voxel_hash = hc.finish().hex_encode().substr(0, 16), entrance_id = eid, style = String(rec.style),
 			mood = String(rec.get("mood", "plain")), tier = tier, wear = wear, family = family, culture = culture,
-			arch = arch_kind, way_w = 2 * hw, way_h = wh, size_band = String(plan.get("size", "")), marks = mark_count, scale = s,
+			hill = hill, arch = arch_kind, way_w = 2 * hw, way_h = wh, size_band = String(plan.get("size", "")), marks = mark_count, scale = s,
 		}
+
+	# ---------------------------------------------------------------- the hill, as the land's own ground (look 2)
+
+	const CELL := 4                              # OwnGround.CELL in voxels
+	const SHELL := 6                             # so much earth stays round what is cut into it: the walls one sees from within
+	var earth := PackedInt32Array()              # by column: how high the hill (hcol) stands over the ground
+	var bare_hill := PackedByteArray()           # the voxels as they were before anything was built into it
+
+	## The hill is heaped up; what follows is cut into it or stands on it.
+	func hill_done() -> void:
+		if not earth.is_empty():
+			bare_hill = vol.get_data()
+
+	## Is it the bare turf of the hill? (No moss or tufts of the piece's own there: the land's grass comes up on it.)
+	func on_hill(x: int, y: int, z: int) -> bool:
+		return not earth.is_empty() and earth[z * W + x] > 0 and y == G + earth[z * W + x] - 1
+
+	## Takes the hill out of the voxels and hands it on as heights, a cell each: {nx, nz, x0, z0 (columns from the piece's middle), level,
+	## hollow (voxels over the ground, NAN where there is none), open (1: cut from above)}. What is built into it stays, and round what is
+	## cut a shell of its earth. What stood on it goes a little into the ground.
+	func take_hill() -> Dictionary:
+		if bare_hill.is_empty():
+			return {}
+		var data := vol.get_data()
+		var lay := W * Dz
+		var ox := cx % CELL
+		var nx := (W - ox) / CELL
+		var nzc := Dz / CELL
+		var kind := PackedByteArray()            # by column: 1 a passage under the hill, 2 open to the sky
+		kind.resize(lay)
+		var deep := PackedInt32Array()           # the passage's floor and roof
+		deep.resize(lay)
+		var roof := PackedInt32Array()
+		roof.resize(lay)
+		for at in lay:
+			var h := earth[at]
+			if h <= 0:
+				continue
+			var top := G + h - 1
+			var y := top
+			while y >= G and data[y * lay + at] == 0:
+				y -= 1
+			if top - y >= mini(5, h):
+				kind[at] = 2
+				continue
+			var above := y
+			while y > 2:                         # the lowest air under it
+				while y > 2 and data[y * lay + at] != 0:
+					y -= 1
+				if y <= 2:
+					break
+				above = y
+				while y > 2 and data[y * lay + at] == 0:
+					y -= 1
+				if above - y > 12 and above >= G:
+					kind[at] = 1
+					deep[at] = y + 1
+					roof[at] = above
+					break
+		var level := PackedFloat32Array()
+		var hollow := PackedFloat32Array()
+		var open := PackedByteArray()
+		level.resize(nx * nzc)
+		hollow.resize(nx * nzc)
+		open.resize(nx * nzc)
+		for b in nzc:
+			for a in nx:
+				var sum := 0
+				var n := 0
+				var cut := 0
+				var low := 9999
+				for dz in CELL:
+					for dx in CELL:
+						var at := (b * CELL + dz) * W + ox + a * CELL + dx
+						if earth[at] > 0:
+							sum += earth[at]
+							n += 1
+							cut += int(kind[at] == 2)
+							if kind[at] == 1:
+								low = mini(low, deep[at] - G)
+						elif vol.get_column_top(at % W, at / W) < G - 3:      # the open stair before it
+							cut += 1
+				var k := b * nx + a
+				open[k] = 1 if cut * 2 >= CELL * CELL else 0
+				level[k] = float(sum) / n if n * 2 >= CELL * CELL else NAN
+				hollow[k] = float(low) if low < 9999 and open[k] == 0 else NAN
+		var near := PackedInt32Array()           # by column: up to where the shell of a cut beside it goes
+		near.resize(lay)
+		for z in Dz:
+			for x in W:
+				var at := z * W + x
+				if kind[at] == 0:
+					continue
+				var up := roof[at] + SHELL if kind[at] == 1 else H
+				for zz in range(maxi(z - SHELL, 0), mini(z + SHELL, Dz - 1) + 1):
+					for xx in range(maxi(x - SHELL, 0), mini(x + SHELL, W - 1) + 1):
+						near[zz * W + xx] = maxi(near[zz * W + xx], up)
+		for z in Dz:
+			for x in W:
+				var at := z * W + x
+				if earth[at] <= 0:
+					continue
+				var top := G + earth[at] - 1
+				var stands := 0                   # what stands on it
+				if top + 1 < H and data[top * lay + at] == bare_hill[top * lay + at]:
+					stands = data[(top + 1) * lay + at]
+				# under the skin, which is a little rounder than these steps
+				var keep_to := 0
+				if near[at] > 0:
+					var lowest := earth[at]
+					for q: Vector2i in [Vector2i(-CELL, 0), Vector2i(CELL, 0), Vector2i(0, -CELL), Vector2i(0, CELL)]:
+						var to := clampi(z + q.y, 0, Dz - 1) * W + clampi(x + q.x, 0, W - 1)
+						lowest = mini(lowest, earth[to] if earth[to] > 0 else lowest)
+					keep_to = mini(near[at], G + (earth[at] + lowest) / 2 - 2)
+				for y in range(maxi(G, keep_to), top + 1):
+					if data[y * lay + at] == bare_hill[y * lay + at]:
+						data[y * lay + at] = 0
+				if stands != 0:
+					for y in range(maxi(top - 4, G), top + 1):
+						data[y * lay + at] = stands
+		vol.set_data(data)
+		return {nx = nx, nz = nzc, x0 = ox - cx, z0 = -(Dz / 2), level = level, hollow = hollow, open = open}
 
 	# ---------------------------------------------------------------- the styles
 
@@ -637,6 +793,7 @@ class _B:
 				if r2 < 1.0:
 					var h := int(he * pow(1.0 - r2, 0.5) + (nz(x, z, 14.0) - 0.45) * 6.0)
 					hcol(x, z, h, soil, top)
+		hill_done()
 		# the way: an open stair trench in the forecourt, a portal, a roofed passage under the mound
 		var n := desc / RISE
 		var z_s := zf + 14
@@ -900,17 +1057,19 @@ class _B:
 					continue
 				var h := int(high * t * (0.86 + 0.28 * nz(x, z, 22.0, 6)))
 				hcol(x, z, fall(x, z, h, 34.0), soil, top)
+		hill_done()
 
 	## A timbered adit cut into a hillside, an open cutting, a spoil heap, a rail and a tipped cart.
 	func adit() -> void:
 		var hm := rr("h", [56, 72])
-		begin(rr("w", [130, 150]), 10 + hm + 70, rr("d", [172, 190]), 10)
+		var back := 72 if look >= 2 else 0               # its hill runs out into the ground behind, and is no oven in a meadow
+		begin(rr("w", [130, 150]) + back, 10 + hm + 70, rr("d", [172, 190]) + back, 10)
 		slab()
 		var hill := m("hill")
 		var rock := m("rock")
 		var top := gnd()
 		var z_face := Dz - 74
-		var slope := 1.2 + R.f() * 0.4
+		var slope := 1.2 + R.f() * 0.4 - (0.35 if look >= 2 else 0.0)
 		for z in range(0, Dz):
 			for x in W:
 				var zf := z_face + int(16.0 * (1.0 - pow((x - cx) / (W * 0.5), 2.0))) + int((nz(x, 0, 22.0, 3) - 0.5) * 18.0)
@@ -920,7 +1079,8 @@ class _B:
 				var sx := 1.0 - 0.75 * pow(absf(x - cx) / (W * 0.5), 2.2)
 				var hh := hm * sx * (0.8 + 0.4 * nz(x, z, 26.0)) * (t * t * (3.0 - 2.0 * t) * 0.6 + t * 0.4)
 				var h := int(hh + (nz(x, z, 9.0, 1) - 0.5) * 8.0 * t)
-				hcol(x, z, fall(x, z, h, 34.0), hill, top)
+				hcol(x, z, fall(x, z, h, 34.0 + back), hill, top)
+		hill_done()
 		for k in R.i(5, 8):
 			var x := R.i(8, W - 8)
 			if absi(x - cx) < hw + 14:
@@ -983,14 +1143,25 @@ class _B:
 			vol.set_voxel(cx + off - 6, G - 1, zz, pal.pick(metal, 0, 0, zz))
 			vol.set_voxel(cx + off + 5, G - 1, zz, pal.pick(metal, 0, 0, zz))
 		var sx := cx + side * (hw + 48)
-		vol.fill_cone(Vector3(sx, G - 2, zfc + 34), 26.0 * s, 34.0 * s, 4.0, ids(m("spoil")), 0.3, salt % 83)
-		vol.fill_cone(Vector3(sx + side * 10, G - 2, zfc + 20), 18.0 * s, 24.0, 3.0, ids(rock), 0.3, salt % 79)
+		if look >= 2:
+			# (whole on the piece's own ground: what runs over its edge is cut off straight)
+			var wide := minf(24.0 * s, (W * 0.5 - hw - 14.0) * 0.46)
+			var out := W * 0.5 - wide * 1.25 - 5.0
+			heap(Vector3(cx + side * out, G, Dz - wide * 1.25 - 14.0), wide, wide * 0.95, m("spoil"), rock)
+			heap(Vector3(cx + side * (out + wide * 0.35), G, Dz - wide * 2.5 - 18.0), wide * 0.7, wide * 0.5, rock, m("spoil"))
+		else:
+			vol.fill_cone(Vector3(sx, G - 2, zfc + 34), 26.0 * s, 34.0 * s, 4.0, ids(m("spoil")), 0.3, salt % 83)
+			vol.fill_cone(Vector3(sx + side * 10, G - 2, zfc + 20), 18.0 * s, 24.0, 3.0, ids(rock), 0.3, salt % 79)
 		# a tipped cart by the heap
 		var kx := cx + side * (hw + 16)
 		var kz := Dz - 30
 		box(Vector3i(kx - 6, G, kz - 9), Vector3i(kx + 6, G + 9, kz + 9), plank)
 		air(Vector3i(kx - 4, G + 2, kz - 7), Vector3i(kx + 4, G + 9, kz + 7))
 		box(Vector3i(kx - 6, G + 9, kz - 9), Vector3i(kx + 6, G + 9, kz + 9), metal)
+		if look >= 2:                                    # (an open tub with its last load, no crate under a lid)
+			air(Vector3i(kx - 4, G + 9, kz - 7), Vector3i(kx + 4, G + 9, kz + 7))
+			for k in 7:
+				blob(Vector3(kx + (R.f() - 0.5) * 4.0, G + 5, kz + (k - 3) * 1.6), Vector3(2.4, 2.0 + R.f() * 2.0, 2.0), m("spoil"), 0.3)
 		blob(Vector3(kx + side * 10, G, kz), Vector3(7, 3, 8), m("spoil"), 0.4)
 		# a lantern post on the other side
 		var lx := cx - side * (hw + 10)
@@ -1127,6 +1298,7 @@ class _B:
 			for x in range(x0 - 10, x1 + 11):
 				var h := int(30.0 * clampf((z_t - 8 - z) / 30.0, 0.0, 1.0) * clampf(1.0 - pow((x - cx) / (cw * 0.55), 4.0), 0.0, 1.0) + nz(x, z, 12.0) * 8.0)
 				hcol(x, z, fall(x, z, h, 20.0), StringName(String(fam.get("soil", "dirt"))), gnd())
+		hill_done()
 		# the court and the broad steps
 		air(Vector3i(x0, flo, z_t + 1), Vector3i(x1, H - 1, zr))
 		box(Vector3i(x0, flo - 1, z_t + 1), Vector3i(x1, flo - 1, z_cf), fl)
@@ -1568,6 +1740,7 @@ class _B:
 				var sx := 1.0 - 0.7 * pow(absf(x - cx) / (W * 0.5), 2.0)
 				var h := int(hb * sx * (0.8 + 0.4 * nz(x, z, 24.0, 5)) * t * t * (3.0 - 2.0 * t) + (nz(x, z, 8.0, 1) - 0.5) * 10.0 * clampf(t * 4.0, 0.0, 1.0))
 				hcol(x, z, fall(x, z, h, 30.0), bank, top)
+		hill_done()
 		var n := desc / RISE
 		var going := 8
 		var z_m := z_bank + 18

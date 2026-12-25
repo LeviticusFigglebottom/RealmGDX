@@ -416,6 +416,8 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	for hx in VoxelOverworld.RING_COLS:
 		_ring_cols.append(Color(hx).srgb_to_linear())
 	sites_kit.turf_of = _site_turf
+	sites_kit.land_of = design.sample_height
+	sites_kit.ground_mat = _page_mat if is_instance_valid(_page_mat) else overworld.terrain_material() if visuals else null
 	for p in open_pages:
 		var pg := Page.new()
 		pg.id = p

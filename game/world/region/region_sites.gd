@@ -1644,6 +1644,19 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 				faces.append_array(xf * cf)
 		if dressed and String(p["kind"]) == "structure":
 			faces.append_array(xf * door_ramp(pf))
+		if pf.has("hill") and land_of.is_valid():          # the hill it is cut into is the land's own ground
+			var own := MouthGround.shape(pf["hill"], xf, int(p["seed"]), land_of, VoxelTerrainField.Mat.MEADOW)
+			if own != null:
+				faces.append_array(xf * own.faces())
+				var mg := MouthGround.new()
+				mg.name = "Hill"
+				mg.id = "mouth:" + String(p["id"])
+				mg.own = own
+				mg.transform = xf
+				if visuals:
+					mg.mesh = own.mesh()
+					mg.material_override = ground_mat
+				node.add_child(mg)
 		if dressed and SettlementStall.is_stall(p):       # lane N: laid out and lit only while its keeper is behind it
 			SettlementStall.stand(node, xf, int(p["seed"]), func(what: String, sd: int) -> Dictionary: return SettlementDress._prefab(self, stall_craft, what, sd), visuals, dbatch, mat, glow_mat, ups)
 			continue
@@ -1852,6 +1865,8 @@ func far_arrays(sts: Array, bidx: PackedInt32Array) -> Array:
 ## The far country's own turf where a site stands: (site) -> Color (RegionPager sets it; pure, asked from workers). Without it
 ## the whole yard is bare earth.
 var turf_of := Callable()
+var land_of := Callable()                # (x, z) -> the land's height, for a mouth's hill (MouthGround); any thread
+var ground_mat: Material = null          # what the land is drawn with
 
 func _turf(st: Dictionary) -> Color:
 	return turf_of.call(st) if turf_of.is_valid() else Color(FAR_YARD).srgb_to_linear()
@@ -1890,6 +1905,8 @@ func far_add(f: FarSite, key: String) -> void:
 		f.kinds[key] = light_of(pf)
 		if String(p["kind"]) == "structure" and not p.has("wall") and (pf.get("top", Vector3.INF) as Vector3).is_finite():
 			f.tops[k] = xf * (pf["top"] as Vector3)
+		if pf.has("hill"):
+			_rasterise(MouthGround.tops(pf["hill"], _turf(f.st)), xf, f.cells, f.top, f.tc, f.sc)
 		for sf: Array in _surfaces(key):
 			if bool(sf[1]):
 				continue
