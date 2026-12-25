@@ -10,7 +10,7 @@ extends SceneTree
 ##   NPx3 at every one that is open he can do something, and what he tries first works
 ##   NPx4 the board on the square answers the key, its rows mark the house on his map, and it says what sells where
 ##   NPx5 the word is kept, and names another town than the one he stands in: what the board says a good costs and fetches is what the stalls ask and give for the first
-##   NP6  the place with the fewest houses, purse empty, after dusk: an hour's wood for a bed, and he wakes in the morning
+##   NP6  the smallest place without an inn, purse empty, after dusk: an hour's wood for a bed, and he wakes in the morning
 ##   NP7  the lands tell: what a place lives by is cheap there, and in one of the others it fetches more than it cost
 ##   NP8  Belorgard's shopkeeper says what sells where too
 ##   planted: NP1p a place without its smith and shop has no forge; NP7p by the history alone what a place lives by is not cheap in all
@@ -258,13 +258,15 @@ func _lands(recs: Array) -> void:
 
 
 func _small(recs: Array) -> void:
-	var least: Dictionary = recs[0]
+	var least := {}
+	var b := {}
 	for r: Dictionary in recs:
-		if (r["buildings"] as Array).size() < (least["buildings"] as Array).size():
+		var h := TownBoard.house_for(TownBoard._houses(tl, v, "s%d" % int(r["settlement_id"])), TownBoard._row("bed"))
+		if not (String(h["kind"]) in ["inn", "slum_lodging"]) and (least.is_empty() or (r["buildings"] as Array).size() < (least["buildings"] as Array).size()):
 			least = r
-	var b := TownBoard.house_for(TownBoard._houses(tl, v, "s%d" % int(least["settlement_id"])), TownBoard._row("bed"))
-	if String(b["kind"]) in ["inn", "slum_lodging"]:
-		print("  the least place, %s, has an inn: no favour is needed" % least["name"])
+			b = h
+	if least.is_empty():
+		print("  every place has an inn here: no favour is needed")
 		return
 	var c: Vector2 = least["pos"]
 	await D.run_to(LJ.ground(v, Vector3(c.x, 0.0, c.y)))

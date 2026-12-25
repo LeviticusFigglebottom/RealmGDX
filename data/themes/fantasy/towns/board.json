@@ -1,9 +1,9 @@
 {
  "format": "realm-town-board",
  "schema_version": 1,
- "doc": "Cloud CT: the notice board on the square of a country town (TownBoard, game/world/townlife/parts/town_board.gd) and what any keeper there says of trade and of where things are. `find`: what a traveller looks for, by the first of `kinds` the town has (or of TownDuties' row `duty`); a town without it names the nearest that has it. `trade`: a load is worth telling when `purse` copper laid out in it, at most `units`, brings `least` more than it cost. {n|copper} style names are VoiceWords'.",
+ "doc": "Cloud CT: the notice board on the square of a country town (TownBoard, game/world/townlife/parts/town_board.gd) and what any keeper there says of trade and of where things are. `find`: what a traveller looks for, by the first of `kinds` the town has (or of TownDuties' row `duty`); a town without it names the nearest that has it. `trade`: a load is worth telling when `outlay` copper in it, at most `units`, brings `least` more than it cost. {n|copper} style names are VoiceWords'.",
  "reach_m": 2.6,
- "trade": {"purse": 120, "units": 12, "least": 12},
+ "trade": {"outlay": 120, "units": 12, "least": 12},
  "find": [
   {"id": "bed", "duty": "bed", "label": "A bed for the night"},
   {"id": "meal", "duty": "meal", "label": "Something to eat"},

@@ -221,7 +221,7 @@ static func trade_of(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 			for way: String in ["carry", "bring"]:
 				var cost: int = here[g2][0] if way == "carry" else there[0]
 				var fetch: int = there[1] if way == "carry" else here[g2][1]
-				var gain := (fetch - cost) * mini(int(c.get("units", 12)), int(c.get("purse", 120)) / maxi(1, cost))
+				var gain := (fetch - cost) * mini(int(c.get("units", 12)), int(c.get("outlay", 120)) / maxi(1, cost))
 				if gain > int(most[way]):
 					most[way] = gain
 					out[way] = {"good": ValleySurfaces.display_name(g2).to_lower(), "id": String(g2), "other": String(t["name"]), "sid": String(t["sid"]), "cost": cost, "fetch": fetch}
