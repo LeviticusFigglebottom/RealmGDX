@@ -127,3 +127,4 @@
 - heartbeat 2026-12-24 23:49 UTC: running sb.BASE_REGION_0_test_camp_days_e2e sb.BASE_REGION_0_test_camp_pay_e2e sb.test_every_place_page_inn; 13 parts waiting
 - 2026-12-25 23:59 UTC: GT8 is on the rehearsal of the switch (first-b, 17 suites; 7 ended, **no red that the switch makes**: the reds of both camp journeys are the same with REALM_REGION=0) and on four suites of 1224_235524_joinec5. Closed since 21:21: the rides 212733, 222820, 224715, the map 215139, the chart survey 214914, the places 232142, living waters 231412 (GT8's parts). Not GT8's any more, free: test_ways_ridden of 1224_230524.
 - heartbeat 2026-12-25 00:06 UTC: running j5.test_region_safety j5.test_yard_lessons_near j5.test_z_first_hour; 11 parts waiting
+- heartbeat 2026-12-25 00:24 UTC: running sc.test_sk_magic_saves sd.test_crime_seen sd.test_fix_companions; 11 parts waiting
