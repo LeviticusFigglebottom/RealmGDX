@@ -1,8 +1,12 @@
-# Result 1225_023944_worldgen_gt4 (part, 03:07 UTC, 1 to come)
+# Result 1225_023944_worldgen_gt4 (part, 03:08 UTC, 1 to come)
 - branch: claude/prod-worldgen-places; run on 0b59c99d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 5 pass, 1 not green; SCRIPT ERROR 0
 
-**test_region_pages: only the row the lane expects, the shipped field cache (nobody has baked since the ground changed).**
+**test_region_pages: three rows red, not only the expected one** (an earlier line here said so, wrongly):
+1. the shipped field cache, as the lane expects: nobody has baked since the ground changed.
+2. **the rise at the bounds still has a sheer step in seed 8: 18.0 m over 2 m.** Seed 5, 14.3 m on e836d2c9 (GT9, 1224_232142), is mended here: 5.6. The other four stay under 6.
+3. the bounds of the seed tested: every place closes, but the steepest 2 m climb is 8.8 m at (822, 992) in fungal_forest, the same place and number as on e836d2c9.
+So 2 and 3 are older than this branch's work on the places; they came into the country with the climb at the bounds.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
