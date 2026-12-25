@@ -30,6 +30,10 @@ func _run() -> void:
 	pl.ensure_plan(v)
 	var free: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]) in LENDS)
 	free = free.filter(func(r: Dictionary) -> bool: return not String(r["poi"]) in kinds)
+	if free.is_empty():                                      # none of them in this country: any place with wide ground of its own lends it
+		free = pl.country_list.filter(func(r: Dictionary) -> bool: return pl.bodies.rows.has(String(r["id"])) and not String(r["poi"]) in kinds)
+		free.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return PoiBody.half_of(String(a["poi"])).length() > PoiBody.half_of(String(b["poi"])).length())
+	print("SHOTS %d places in the country, %d with a body, %d to lend" % [pl.country_list.size(), pl.bodies.rows.size(), free.size()])
 	var wear := {}
 	var todo: Array = []
 	for k: String in kinds:

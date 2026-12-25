@@ -46,7 +46,7 @@ prefabs); in the live world the size is read from the prompt and the way-in toas
 - **Rewards**: relic 4, lore 2, hoard 2. **Reasons**: family_curse 4, lost_heir 2, grave_robbers 2, wight_rising 1.
 - **Sizes**: dens at tier 1 (30% of its tier-1 sites), then hold / delve / deep delve by tier.
 - **Entrance**: `mausoleum_door` (style `mausoleum`): A small temple of stone stands over the stair, its bronze doors green with age and the family's arms over the lintel.
-- **Where it appears**: region POIs ruined_tower, haunted_manor, buried_city, overgrown_ziggurat; other POIs crypt, mausoleum_row; origin stories crypt.
+- **Where it appears**: region POIs ruined_tower, haunted_manor, buried_city; other POIs crypt, mausoleum_row; origin stories crypt.
 - **Blueprints**: 15 (`tools/dungeon_blueprints/authoring/crypt.py`), new props `crypt_effigy_tomb`, `crypt_loculi_wall`, `crypt_bronze_gate`, `crypt_mourning_statue`, `crypt_funeral_urn`.
 - **Puzzles** (lane S families, weights in `puzzles.json` `kind_weights`): ancestor_bones 5, history_seal 4, bell_chime 2, brazier_ring 2, many_way_lock 2, statue_push 2, pressure_plates 1.
 - **Look wanted (PC)**: Pale marble and green bronze; a processional hall lined with mourner statues; loculi walls of carved slabs (some broken from inside); gilt effigy on a high tomb in a domed boss room; candle light only, cool violet-grey air.
@@ -199,10 +199,23 @@ prefabs); in the live world the size is read from the prompt and the way-in toas
 - **Rewards**: relic 3, lore 3, hoard 1. **Reasons**: cult_rite 3, taken_pilgrims 3, plague_source 1.
 - **Sizes**: dens at tier 1 (30% of its tier-1 sites), then hold / delve / deep delve by tier.
 - **Entrance**: `shrine_porch` (style `shrine`): A wayside shrine, its saint's face chiselled off, and behind the altar a stair that was never in the plan.
-- **Where it appears**: region POIs ruined_tower, sunken_temple, overgrown_ziggurat; other POIs witch_hut, sacrificial_altar, spore_shrine; origin stories cult_den.
+- **Where it appears**: region POIs ruined_tower, sunken_temple; other POIs witch_hut, sacrificial_altar, spore_shrine; origin stories cult_den.
 - **Blueprints**: 15 (`tools/dungeon_blueprints/authoring/cult_shrine.py`), new props `shrine_veil`, `shrine_defaced_saint`, `shrine_blood_basin`, `shrine_penitent_cage`.
 - **Puzzles** (lane S families, weights in `puzzles.json` `kind_weights`): brazier_ring 4, bell_chime 3, history_seal 3, mirror_beam 2, star_dials 2, pressure_plates 1.
 - **Look wanted (PC)**: An honest saint's shrine defaced: chiselled faces, whitewashed frescoes over-painted; red braziers, hooded robes on pegs, a ritual circle round a blood basin in the sunken altar.
+
+### Ziggurat (`ziggurat`), added later than the twelve
+
+*A stepped mount under a forest, raised to keep the count of days. It is dry inside, and cold, and swept.*
+
+- **Why it is there**: the place "overgrown ziggurat" led mostly into the sunken temple's dungeon, so two places felt like one. Now it leads here and nowhere else (`poi_kind`), with its own mouth `ziggurat_door`.
+- **Shape**: style `stepped_mount`, five floors half a metre apart; variants processional 3 (one great stair, terraces to both sides), switchback 2 (each terrace walked to its end), well 2 (terrace round terrace, down to the floor under the light shaft); links `stair`.
+- **Dry in any land**: a kind's row may say `ambience`, laid over that of the land's family; this one has little moisture, no water and roots for growth.
+- **Programme**: entrance: upper_doorway; hall: great_stair; room: calendar_hall, offering_terrace, jaguar_hall, day_keepers_cells, rooted_hall, ball_court; side: incense_cell; reward: jade_store; key: regalia_room; lever: shutter_winch; boss: sun_shrine; secret: first_shrine; stair_up: terrace_flight; stair_down: under_stair; set_piece: star_shaft.
+- **Dwellers**: day_keepers 6, beasts 1, grave_robbers 1. **Lord**: `day_keeper`, a were-jaguar behind a sun mask.
+- **Hazards**: traps falling_stone 3, snare 2, tripwire 2, pit 1; mechanics lift 3, seal 2, collapse_floor 1.
+- **Puzzles**: star_dials 5, statue_push 4, pressure_plates 4, counterweight_scales 2, mirror_beam 1.
+- **Blueprints**: 16 (`tools/dungeon_blueprints/authoring/ziggurat.py`).
 
 ### Siege tunnel (`siege_tunnel`)
 

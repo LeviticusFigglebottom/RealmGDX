@@ -405,6 +405,8 @@ func _pick_hidden(pl: ValleyPlaces) -> Array:
 	for p: Dictionary in pl.plan_list:
 		if bool(p.get("anchor", false)) or pl.is_discovered(v, String(p["id"])):
 			continue
+		if pl.sight_m_of(String(p["id"])) > 16.5 or PoiBody.stands(p) or ScenicStand.tall_m(String(p["poi"])) > 0.0 or ValleyMemory.tall_m(p) > 0.0:
+			continue                  # a tall one shows over the wall put up below, and from farther off
 		var at: Vector3 = p["pos"]
 		at.y = float(v.world.ground_y_at(at.x, at.z))
 		var dir := Vector3(me.x - at.x, 0.0, me.z - at.z).normalized()
@@ -416,6 +418,8 @@ func _pick_hidden(pl: ValleyPlaces) -> Array:
 			var e2 := Vector3(s2.x, float(v.world.ground_y_at(s2.x, s2.z)) + ValleySight.EYE_H, s2.z)
 			if not ValleySight.sees(_space(), e1, at, _ground_fn()) or not ValleySight.sees(_space(), e2, at, _ground_fn()):
 				continue
+			if bool(WildEncounters.town_at(v, s)["in_town"]) or bool(WildEncounters.town_at(v, s2)["in_town"]):
+				continue              # from a town's streets nothing is found by looking (ValleyPlaces._discover)
 			var d := Vector2(me.x - s.x, me.z - s.z).length()
 			if d < bd:
 				bd = d

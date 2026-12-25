@@ -35,7 +35,7 @@ var _session_ref: WeakRef = null
 ## walked town's -> [tags].
 var pins: Dictionary = {}
 
-var cried: Dictionary = {}          # saved: {realm, ruler, tags, names {tag: name}} the book last cried in the town
+var cried: Dictionary = {}          # saved: {realm, town (the one he stood in), ruler, tags, names {tag: name}} the book last cried in the town
 var slots: Dictionary = {}          # saved per slot: {cast_until, hunt_until, alms_day, cast_hour, game, curfew: {...}}
 var change: Dictionary = {}         # saved: the last change cried, as people tell it: {tick, sid, realm, ruler, new, rows: [[tag, "in"/"out", name]]}
 var proclaimed: Array = []          # every change told, newest last (tests)
@@ -252,15 +252,17 @@ func check(now: int) -> Dictionary:
 	for l: Dictionary in here():
 		names[String(l.tag)] = String(l.name)
 	var before := cried
-	if before.is_empty():
-		cried = {"realm": rid, "ruler": int(row.ruler_id), "tags": tags, "names": names}
+	var town := int(session.get(&"active_settlement_id")) if session != null else 0
+	if before.is_empty() or (int(before.get("realm", 0)) != rid and int(before.get("town", -1)) != town):      # walked over a border, or a save that kept no town: nobody took anything
+		cried = {"realm": rid, "town": town, "ruler": int(row.ruler_id), "tags": tags, "names": names}
 		return {"changed": false, "first": true}
 	var ch := RealmLaws.change(before.get("tags", []), tags)
 	var same_realm := int(before.get("realm", 0)) == rid
 	if same_realm and (ch["in"] as Array).is_empty() and (ch["out"] as Array).is_empty():
 		before["ruler"] = int(row.ruler_id)
+		before["town"] = town
 		return {"changed": false}
-	cried = {"realm": rid, "ruler": int(row.ruler_id), "tags": tags, "names": names}
+	cried = {"realm": rid, "town": town, "ruler": int(row.ruler_id), "tags": tags, "names": names}
 	var parts: Array = []
 	if not same_realm:
 		parts.append(line("change_new_realm", String(tags[0]) if not tags.is_empty() else ""))
@@ -276,7 +278,7 @@ func check(now: int) -> Dictionary:
 		rows.append([t, "in", String(names.get(t, t))])
 	for t: String in ch["out"]:
 		rows.append([t, "out", String((before.get("names", {}) as Dictionary).get(t, t))])
-	change = {"tick": now, "sid": int(session.get(&"active_settlement_id")) if session != null else 0, "realm": String(row.name), "ruler": String(row.ruler),
+	change = {"tick": now, "sid": town, "realm": String(row.name), "ruler": String(row.ruler),
 		"new": "realm" if not same_realm else ("ruler" if int(before.get("ruler", 0)) != int(row.ruler_id) else ""), "rows": rows}
 	# What pops up on his screen is the first of it: the whole list hangs on the board and stands in the journal.
 	_cry(text, now, String(row.name), text if parts.size() < 2 else String(parts[0]) + " " + line("change_rest"))
@@ -518,7 +520,7 @@ func on_leave_slot(slot: int) -> void:
 
 
 func save_shared_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "cried": {} if cried.is_empty() else {"realm": str(int(cried.realm)), "ruler": str(int(cried.ruler)),
+	return {"schema_version": SCHEMA_VERSION, "cried": {} if cried.is_empty() else {"realm": str(int(cried.realm)), "town": str(int(cried.get("town", -1))), "ruler": str(int(cried.ruler)),
 		"tags": (cried.tags as Array).duplicate(), "names": (cried.names as Dictionary).duplicate()},
 		"change": {} if change.is_empty() else {"tick": str(int(change.tick)), "sid": str(int(change.sid)), "realm": change.realm, "ruler": change.ruler, "new": change.new, "rows": (change.rows as Array).duplicate(true)}}
 
@@ -539,7 +541,7 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		var names := {}
 		for t: String in tags:
 			names[t] = String(((c as Dictionary).get("names", {}) as Dictionary).get(t, ""))
-		cried = {"realm": String((c as Dictionary).get("realm", "0")).to_int(), "ruler": String((c as Dictionary).get("ruler", "0")).to_int(), "tags": tags, "names": names}
+		cried = {"realm": String((c as Dictionary).get("realm", "0")).to_int(), "town": String((c as Dictionary).get("town", "-1")).to_int(), "ruler": String((c as Dictionary).get("ruler", "0")).to_int(), "tags": tags, "names": names}
 	var g: Variant = (d as Dictionary).get("change", {})
 	if g is Dictionary and (g as Dictionary).get("rows") is Array:
 		var rows: Array = ((g as Dictionary)["rows"] as Array).filter(func(r: Variant) -> bool: return r is Array and (r as Array).size() == 3)

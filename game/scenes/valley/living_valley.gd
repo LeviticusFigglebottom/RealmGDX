@@ -124,7 +124,11 @@ var _hamlet_idx := 0
 var _in_dungeon := false
 ## Site dungeons (WIRING.md item 5): the room the banner last named in the site level the player is in, and a clock.
 var _site_room := ""
+const LOAD_GRACE_S := 1.5             # so long the foes stand still when a load has set him down among them (cloud DB)
+var _load_grace_t := 0.0              # what is left of it; his own blow ends it
+var _site_lines := {}                  # what the rooms of this visit have said: each says a thing once (cloud DB)
 var _site_room_t := 0.0
+var _site_told := ""                   # the place under ground the last room line was of
 var _dark_dread_override := false
 var _last_near_hearth := false
 var _look_key := ""                  # cloud L looks: the region biome blend last applied to the sky
@@ -1901,6 +1905,9 @@ func _settle_in_save() -> void:
 func settle_fall() -> bool:
 	if session != null and session.game_session != null and session.game_session.before_save == _settle_in_save:
 		session.game_session.before_save = Callable()
+	if _downed_t < 0.0 and player_actor != null and is_instance_valid(player_actor) and player_actor.is_down():
+		_downed_t = 0.0                    # he fell in this very tick, and nothing has counted it yet
+		_plan_defeat()
 	if _downed_t < 0.0 or _bout_lost or ValleyPassage.is_running(self):
 		return false
 	_wake_from_defeat()
@@ -2012,7 +2019,7 @@ func _wake_clear_of_foes() -> void:
 		woke = "barrow_stair"
 	else:
 		var p := player_actor.global_position
-		var town: Vector3 = world.player_spawn
+		var town := world.nearest_haven(p)
 		var foe_at: Array = []
 		for r: Variant in _lock_on_candidates(local_slot):
 			if r is Dictionary and (r as Dictionary).get("pos") is Vector3 and bool((r as Dictionary).get("valid", true)) \
@@ -2135,12 +2142,14 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+	if _load_grace_t > 0.0 and not world.is_held(player_actor):
+		_load_grace_t = 0.0 if player_actor.fsm != null and player_actor.fsm.is_attack() else _load_grace_t - dt
 	var we := WeWeatherLife.on(self) if df is WildBestiary else null      # under the ground there is no weather
 	var res := df.tick_combat(dt, [{
 		"scent": we.scent() if we != null else 1.0,
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
-	}], frozen or SiteDescent.is_waiting(self))     # cloud DB: behind the loading card of a stair nobody strikes him
+	}], frozen or SiteDescent.is_waiting(self) or _load_grace_t > 0.0)     # cloud DB: behind the loading card of a stair nobody strikes him, nor in the moment after a load
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
 	if _downed_t < 0.0 and player_actor.is_down():
@@ -2875,6 +2884,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 			if not restoring:
 				hud.show_toast(SettlementEntrances.enter_line(self, String(BarrowEnd.text()["going_in"])))  # B1: the site gone in by
 		_site_room = ""
+		_site_lines.clear()
 		_site_level_visited()
 		LoadTrace.add("enter.hud", lt)
 		lt = Time.get_ticks_usec()
@@ -3176,6 +3186,10 @@ func site_dungeon_room_tick(dt: float) -> String:
 	_site_room = rid
 	var b := world.site_dungeons.banner(slot, rid, local_slot)
 	if hud != null and not b.is_empty():
+		var told := "%s|%s" % [String(b.get("site_id", "")), String(b.get("title", ""))]
+		if _site_told != "" and _site_told != told:
+			hud.toasts_anew()                       # the words of the place he has left do not stand in this one
+		_site_told = told
 		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
 		if String(b.get("era_line", "")) != "":
 			line += ". " + String(b.era_line)
@@ -3185,7 +3199,10 @@ func site_dungeon_room_tick(dt: float) -> String:
 			line = _full_stop(line) + " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		if String(b.get("moment_line", "")) != "":
 			line = _full_stop(line) + " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
-		hud.show_toast(line)
+		var once := "%d|%s|%s" % [int(b.get("level", -1)), rid, line]
+		if not _site_lines.has(once):               # crossing a threshold again says nothing, unless there is something new
+			_site_lines[once] = true
+			hud.show_toast(line)
 	return rid
 
 
@@ -3532,7 +3549,7 @@ func interact_candidates() -> Array:
 	var mouth := SettlementEntrances.nearest(SettlementEntrances.entrances_of(self), pos)     # region on: a dungeon's mouth
 	if not mouth.is_empty():
 		world.prefetch_site_dungeon(int(mouth.get("slot", 0)))   # WIRING.md item 6: its level builds while they walk up
-		out.append({"id": "mouth:" + String(mouth["id"]), "kind": "dungeon_mouth", "rec": mouth, "pos": _flat_at(Vector3((mouth["mouth"] as Vector2).x, 0.0, (mouth["mouth"] as Vector2).y), pos),
+		out.append({"id": "mouth:" + String(mouth["id"]), "kind": "dungeon_mouth", "rec": mouth, "pos": _flat_at(SettlementEntrances.spot(mouth, pos), pos),
 			"reach": SettlementEntrances.REACH_M, "fixed": true, "name": SettlementEntrances.place_name(self, mouth)})
 	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
 	if arrivals != null:
@@ -4592,6 +4609,7 @@ func _toward_camera(from: Vector3) -> Vector3:
 ## at the release and he has not turned, such a shot goes from where the lens stood at the press. Every other shot (held,
 ## turned, or on somebody as it leaves) goes where the crosshair is.
 const QUICK_SHOT_S := 0.5
+const SHOT_WATCHED_S := 1.6        # what flies longer is far out: the lens goes home
 const QUICK_SHOT_TURN_DEG := 3.0
 var _press_id := -1
 var _press_t := 0.0
@@ -5634,6 +5652,8 @@ func _tick_live_combat(dt: float) -> void:
 	wind_aim.tick(self, dt, _shot_in_hand(drawing, active_arch))
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.ranged_aiming = drawing
+		player_ctrl.shot_flies = _active_projectiles.any(func(p: Variant) -> bool:      # untyped: one freed meanwhile is no RangedArrowProjectile any more
+			return is_instance_valid(p) and p.is_flying() and p.flight_time < SHOT_WATCHED_S)
 		player_ctrl.ranged_draw = (_bow_draw_t if active_arch == "recurve_bow" else _staff_charge_t if active_arch == "spell_staff" else clampf(fsm.hold / 0.5, 0.0, 1.0)) if drawing else 0.0
 
 	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):

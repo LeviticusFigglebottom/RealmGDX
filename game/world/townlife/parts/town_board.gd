@@ -200,7 +200,7 @@ static func prices(tl: TownLife, lv: Node, sid: String, good: StringName) -> Arr
 	return [sf.buy_price_for(slot, good), sf.sell_price_for(slot, good), int(sf.market.stock.get(good, 0))]
 
 
-## {cheap [labels], dear [labels], carry {}, bring {}}: `carry` and `bring` are {good, other, cost, fetch}, the load on which a small
+## {cheap [labels], dear [labels], wants [labels] (LandWorth.wants), carry {}, bring {}}: `carry` and `bring` are {good, other, cost, fetch}, the load on which a small
 ## purse earns most, at the prices the stalls ask and give the slot now; {} when none pays.
 static func trade_of(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 	var s := lv.get(&"session") as ValleySession
@@ -219,7 +219,9 @@ static func trade_of(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 			dear.append([-r, g])
 	cheap.sort()
 	dear.sort()
-	var out := {"cheap": cheap.slice(0, 3).map(_label), "dear": dear.slice(0, 3).map(_label), "carry": {}, "bring": {}}
+	var out := {"cheap": cheap.slice(0, 3).map(_label), "dear": dear.slice(0, 3).map(_label), "wants": [], "carry": {}, "bring": {}}
+	if sid != TownLife.VALLEY_SID:
+		out["wants"] = LandWorth.wants(int(sid.trim_prefix("s"))).map(func(g3: String) -> String: return ValleySurfaces.display_name(StringName(g3)).to_lower())
 	var most := {"carry": int(c.get("least", 12)) - 1, "bring": int(c.get("least", 12)) - 1}
 	for e: Dictionary in tl.towns(lv):
 		var t: Dictionary = e["town"]
@@ -244,7 +246,7 @@ static func _label(row: Array) -> String:
 
 static func trade_lines(t: Dictionary) -> Array:
 	var out: Array = []
-	for k: String in ["cheap", "dear"]:
+	for k: String in ["cheap", "dear", "wants"]:
 		if not (t.get(k, []) as Array).is_empty():
 			out.append(word(k, {"goods": ", ".join(PackedStringArray(t[k] as Array))}))
 	if out.is_empty():

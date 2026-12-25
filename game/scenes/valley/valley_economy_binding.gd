@@ -970,4 +970,6 @@ func apply_restored() -> Dictionary:
 		if ctrl != null and is_instance_valid(ctrl) and (ctrl as Object).get("cam_yaw") != null:
 			(ctrl as Object).set("cam_yaw", wrapf(yaw + PI, -PI, PI))
 		res["position"] = true
+		if host is LivingValley:
+			(host as LivingValley)._load_grace_t = LivingValley.LOAD_GRACE_S      # he sees where he stands before anybody strikes
 	return res
