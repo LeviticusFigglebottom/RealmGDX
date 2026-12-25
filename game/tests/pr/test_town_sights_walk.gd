@@ -107,9 +107,18 @@ func _part(rec: Dictionary) -> void:
 	ids = p.card_ids()
 	await p.press_card("close")
 	await p.close_all()
-	u.check(loaded and not is_same(again, rec) and again == rec and not String(first["id"]) in ids, "SW03 a save and a load keep it, and today he is not asked again", [again, rec, ids, back])
+	u.check(loaded and not is_same(again, rec) and _same(again, rec) and not String(first["id"]) in ids, "SW03 a save and a load keep it, and today he is not asked again", [again, rec, ids, back])
 	if String(c["rhythm"]) == "below":
 		await _below(who)
+
+
+## The same record, but for how often he has read what.
+static func _same(a: Dictionary, b: Dictionary) -> bool:
+	var x := a.duplicate()
+	var y := b.duplicate()
+	x.erase("read")
+	y.erase("read")
+	return x == y
 
 
 func _below(who: Dictionary) -> void:

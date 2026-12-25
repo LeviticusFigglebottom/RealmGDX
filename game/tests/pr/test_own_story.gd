@@ -29,7 +29,7 @@ func _initialize() -> void:
 
 
 func _go() -> void:
-	var preset := "old_empire"
+	var preset := _world()
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--preset="):
 			preset = a.trim_prefix("--preset=")
@@ -145,3 +145,8 @@ func _alone(line: String) -> void:
 	var def := StoryEngine.line(line)
 	u.check(StoryEngine.requires_met(snap, def) and not StoryEngine.requires_met(other, def) and not StoryEngine.requires_met(snap, StoryEngine.line("halls")),
 		"OS06 PLANTED: under another rule it is not there", StoryEngine._rule_of(other, int(snap["realm"])))
+
+
+## The world this run is of (test_own_story_frontier.gd says another).
+func _world() -> String:
+	return "old_empire"
