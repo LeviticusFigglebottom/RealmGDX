@@ -1430,6 +1430,12 @@ $godotSuites = @(
     # lane N water: rowboats, swimming, horse gear and fighting from the saddle (rules fast; the e2e from New Journey ~4 min).
     @{ Name = "test_n_water_rules"; Script = "res://scenes/valley/n/tests/test_n_water_rules.gd" },
     @{ Name = "test_n_water_e2e"; Script = "res://scenes/valley/n/tests/test_n_water_e2e.gd" },
+    @{ Name = "test_swim_pose"; Script = "res://surfaces/tests/test_swim_pose.gd" },
+    @{ Name = "test_climb_out"; Script = "res://surfaces/tests/test_climb_out.gd" },
+    @{ Name = "test_line_climb"; Script = "res://actors/player/tests/test_line_climb.gd" },
+    @{ Name = "test_ledge"; Script = "res://actors/player/tests/test_ledge.gd" },
+    @{ Name = "test_dodge_feet"; Script = "res://actors/player/tests/test_dodge_feet.gd" },
+    @{ Name = "test_hero_way"; Script = "res://actors/player/tests/test_hero_way.gd" },
     # lane N family: courtship, the wedding, children, the heir, pets, dice and the barrel (e2e from New Journey ~8 min).
     @{ Name = "test_n_family_unit"; Script = "res://scenes/valley/n/tests/test_n_family_unit.gd" },
     @{ Name = "test_n_family_e2e"; Script = "res://scenes/valley/n/tests/test_n_family_e2e.gd" },
@@ -1836,6 +1842,8 @@ if ($Profile -eq "full") {
         # WS8b: a live arrow in the crypt and Continue after a fight, on the live valley (two boots, about a minute).
         @{ Name = "test_way_back"; Script = "res://world/dungeons/tests/test_way_back.gd" },
         @{ Name = "test_barrow_end"; Script = "res://scenes/valley/tests/test_barrow_end.gd" },
+        @{ Name = "test_site_ladders"; Script = "res://scenes/valley/tests/test_site_ladders.gd" },
+        @{ Name = "test_ladder_in_play"; Script = "res://scenes/valley/tests/test_ladder_in_play.gd" },
         @{ Name = "test_barrow_mouth"; Script = "res://scenes/valley/tests/test_barrow_mouth.gd" },
         @{ Name = "test_ws8b_valley_barrow"; Script = "res://scenes/valley/tests/test_ws8b_valley_barrow.gd" },
         @{ Name = "test_barrow_keeps_him"; Script = "res://scenes/valley/tests/test_barrow_keeps_him.gd" },

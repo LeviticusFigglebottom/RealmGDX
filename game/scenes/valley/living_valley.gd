@@ -330,7 +330,7 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 ## The journey as realm travel carries it (WS1): seed, preset, overrides, start settlement, background, the OPENING
 ## preset for the inn, and the theme. The launcher merges this into every hop so no realm boots seed 1 by default.
 func journey_state() -> Dictionary:
-	ValleyPassage.finish(self)             # a defeat's hours are whole before anything is carried on
+	settle_fall()             # a defeat's hours are whole before anything is carried on
 	var out := {
 		"seed": valley_seed,
 		"preset": String(session_config.get("preset", "old_empire")),
@@ -386,7 +386,7 @@ func _register_hero_name() -> void:
 func export_travel_snapshot(path: String) -> Dictionary:
 	if session == null or session.chronicle == null:
 		return {"ok": false, "error": "session not booted"}
-	ValleyPassage.finish(self)
+	settle_fall()
 	var summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
 		summary["road_encounters_state"] = road_encounters.export_state_dict()
@@ -1985,7 +1985,11 @@ func _rise_from_defeat(plan: Dictionary) -> void:
 	DelveLive.after_fall(self, last_defeat)   # cloud DB: out by the mouth, remembered
 	DbBossLive.forget(session)                # and the boss he fell to rests
 	if hud != null:
-		hud.show_toast(String(last_defeat.get("text", ScreenWords.w("valley.living.you_get_back_on_your_feet"))))
+		var line := String(last_defeat.get("text", ScreenWords.w("valley.living.you_get_back_on_your_feet")))
+		if last_defeat.has("wake_toward"):
+			hud.show_alone(line)                  # somebody stands before him: that is all there is to read just now
+		else:
+			hud.show_toast(line)
 		if String(last_defeat.get("wound_text", "")) != "":
 			hud.show_toast(String(last_defeat["wound_text"]))
 	_rising = defeat_behind_fade
@@ -2060,6 +2064,15 @@ func _wake_clear_of_foes() -> void:
 			to.y = float(world.ground_y_at(to.x, to.z)) + 0.1
 			world.teleport_player(player_actor, to)
 			player_actor.velocity = Vector3.ZERO
+			if last_defeat.get("wake_toward") is Vector3:        # his eyes on the one who had him out
+				var way := (last_defeat["wake_toward"] as Vector3) - to
+				player_actor.face_yaw = atan2(way.x, way.z)
+				player_actor.rotation.y = player_actor.face_yaw
+				if player_ctrl != null:
+					player_ctrl.cam_yaw = atan2(-way.x, -way.z) + (0.0 if player_ctrl.view == &"fp" else 0.5)      # (past his own back)
+					player_ctrl.cam_pitch = -0.08
+	if bool(last_defeat.get("wake_wet", false)) and player_actor.rig != null:
+		player_actor.soaked_through()
 	_revive_grace_t = DEFEAT_WAKE_GRACE_S
 	last_defeat["woke"] = woke
 	last_defeat["woke_at"] = player_actor.global_position
@@ -2218,6 +2231,8 @@ func _process(dt: float) -> void:
 			hearth_strength = 1.5 if near_h else 0.0,
 			heat_load = ValleyOpenSky.load_of(self),      # cloud WE: the open country's sun
 		})))
+		if near_h and player_actor.rig != null and player_actor.rig.wetness > 0.0 and not player_actor.is_swimming:
+			player_actor.rig.soak(false, dt * 9.0)       # by a fire his clothes are dry in a tenth of the time
 		# lane N needs: player.needs = full drains on the game clock in ValleyNeeds (scenes/valley/n/valley_needs.gd)
 		if near_h != _last_near_hearth:
 			_last_near_hearth = near_h
@@ -2792,6 +2807,8 @@ func request_valley_autosave(trigger: String, label: String = "", flush_now: boo
 func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Dictionary:
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
+	if player_actor != null and is_instance_valid(player_actor) and player_actor.is_down():
+		settle_fall()
 	var fl_opts := opts.duplicate(true)
 	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
