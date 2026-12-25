@@ -63,4 +63,8 @@ pin worth six at one in three) and the ball in the wall (ten at one in eight), e
 
 *Draunbrook, seed 1, at noon, in the running game: from five metres, from the square, from the road in, from above. **Software renderer (llvmpipe), NOT GPU-verified**: shapes and places only. The flowers' red and blue and the black of the grass are the renderer's fault, not the game's colours.*
 
+![Ithenholt, seed 1: the cracked bell](pride_cracked_bell_software.jpg)
+
+*Ithenholt, seed 1, the same four places. **NOT GPU-verified.** From the road in the bell is hidden by a barred pen on the market here; it is seen from the square itself. The third place of the seed, the city Fenothas, needs more memory in software than the cloud's box has (killed at 13.8 GB).*
+
 On a card nobody has looked yet; `docs/cloud/ct/PHOTOS.md` says where to stand.
