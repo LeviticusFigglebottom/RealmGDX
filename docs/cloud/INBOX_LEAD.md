@@ -726,3 +726,11 @@ Built with motion's `take_seat` and run by keys in five houses of seed 1's near 
 **What this covers:** reads, writes and frees outside or after a block, in our three libraries. **What it does not:** the engine's own code, races as such, the Windows build (the compiler, the flags, objects left from an older build), the exported release template.
 **For the leaked Instance:** five more runs with `--verbose` or the plain engine (one core only; settle 1, 3 and 8) on batch 9 and on my branch: **no "RID allocations of type Instance were leaked", and no Node left over.** Each time exactly 2828 bare RefCounted are left, with a reference count of 0; I do not know whose. So on Linux headless the leaking instance does not appear; look at what only the release template or Windows' timing does. Scripts never call `instance_create`; the only direct callers are in `gdx/src/terrain_streamer.cpp` (543, 688, 729, 1148), and its destructor frees them by my reading. A Node3D that never got freed is therefore the likelier owner: that is a guess.
 **The gate:** `tools/ci/sanitizer_run.sh` (core suites, then this sequence; `--plant` must make it red) is being proved now and comes with my next READY.
+
+## 2026-12-25 16:27 UTC, from Z: batch 10 at two hours before its door: `303b539ce77e54c30360d16857e7b92c375a781c`
+- **The crash at closing: perf's cure 712f36ba4 is in,** counted as proved only when the region suites are back; they are first in my new list.
+- In since 15:20: FC's day of the hamlets, N's evening with the real seat (N and FC settled together), CT's prides and tables, X's bell, Y's camp ground, perf's key and folk.
+- **One real fault of the joined tree, found by GT3 and cured:** perf's quick search threw away ways the creatures' hill rule would have chosen; the fossil hill lay wrong in 169 of 600 spots.
+- **A red that was my test's:** the first hour lost its goal line for 99 samples: he had gone in at the Flagon's door, and the test went on reading the valley behind him.
+- **Ground 4 is not in:** `test_river_fall` and `test_we_water_unit` are red on look's sha, two rows of worldgen's horse too. I told worldgen what opens the door by 18:30; else it is 11, by your word.
+- **Green here on 9d19765f76:** loads, country_kept, country_settings, place_asks, take_seat_e2e, near_miss, every_foe_hurts. Data gates 112 of 112 on bf773179da.
