@@ -1,6 +1,6 @@
-# Result 1225_075236_dungeons (part, 4 to come, by GT6)
+# Result 1225_075236_dungeons (part, 3 to come, by GT6)
 - branch: claude/prod-mouths @ 4d7bd186; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 0
+- **3 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 1
 
 Taken by GT6 whole, 07:53 UTC: test_db_mouths_walk first, then test_db_mouths, test_site_dungeon_entrance, test_region_entrances, then test_country_kept.
 
@@ -29,6 +29,7 @@ SUMMARY: 140/140 PASS, 0 FAIL
 | test_db_mouths | 4d7bd186 | **FAIL** rc=-15 | 72 | 3.1 | 0 |
 | test_db_mouths_walk [--fixed-fps 60] | 4d7bd186 | **FAIL** rc=-15 | 185 | 3.2 | 56 |
 | test_db_mouths (ease_mended) | 4d7bd186 | pass | 249 | 3.3 | 0 |
+| test_region_entrances (ease_mended) | 4d7bd186 | pass | 550 | 6.1 | 0 |
 | test_db_mouths_walk (ease_mended) [--fixed-fps 60] | 4d7bd186 | pass | 327 | 3.5 | 0 |
 
 **test_db_mouths** @ 4d7bd186 (rc=-15, 72 s)
