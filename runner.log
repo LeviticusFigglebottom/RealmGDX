@@ -827,3 +827,11 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 19:45:53 1225_192412_z-b10-last_gt3 {'name': 'test_valley_site_dungeon_mount', 'verdict': 'PASS', 'rc': 0, 'sec': 484, 'peak': 6.1, 'se': 0, 'leak': True, 'beside': 1, 'end': '19:45'}
 19:47:48 1225_193230_creatures-hill-d_gt3 {'name': 'test_beast_places', 'verdict': 'red', 'rc': 1, 'sec': 69, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:47'}
 19:51:14 1225_192412_z-b10-last_gt3 {'name': 'test_sk_magic_law', 'verdict': 'PASS', 'rc': 0, 'sec': 319, 'peak': 4.8, 'se': 0, 'leak': True, 'beside': 1, 'end': '19:51'}
+19:56:59 1225_192412_z-b10-last_gt3 {'name': 'test_hamlet_play', 'verdict': 'PASS', 'rc': 0, 'sec': 1162, 'peak': 5.3, 'se': 1, 'leak': True, 'beside': 1, 'end': '19:56'}
+20:01:30 1225_193804_worldgen-twenty_gt3 {'name': 'old_begins_and_saves', 'verdict': 'red', 'rc': -15, 'sec': 616, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 1, 'end': '20:01'}
+20:01:30 1225_193804_worldgen-twenty_gt3 {'name': 'new_reads', 'verdict': 'red', 'rc': -15, 'sec': 615, 'peak': 3.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '20:01'}
+20:02:54 1225_193230_creatures-hill-d_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 69, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '20:02'}
+20:03:03 1225_193230_creatures-hill-d_gt3 {'name': 'test_place_bodies_walk_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 77, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '20:03'}
+20:05:40 1225_192412_z-b10-last_gt3 {'name': 'test_road_life_journey', 'verdict': 'red', 'rc': 1, 'sec': 521, 'peak': 5.0, 'se': 0, 'leak': True, 'beside': 2, 'end': '20:05'}
+20:06:50 1225_193230_creatures-hill-d_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'PASS', 'rc': 0, 'sec': 227, 'peak': 4.6, 'se': 1, 'leak': True, 'beside': 1, 'end': '20:06'}
+20:07:36 1225_195918_motion-down2_gt3 {'name': 'test_ride_pose', 'verdict': 'PASS', 'rc': 0, 'sec': 44, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '20:07'}

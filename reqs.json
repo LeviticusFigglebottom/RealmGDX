@@ -691,5 +691,13 @@
  "1225_193804_worldgen-twenty_gt3": {
   "branch": "claude/cloud-z-batch10",
   "commit": "267183680"
+ },
+ "1225_195918_motion-down2_gt3": {
+  "branch": "claude/prod-motion-getting-down",
+  "commit": "dfeb680b1"
+ },
+ "1225_195539_weapons_gt3": {
+  "branch": "claude/prod-weapons-trunk",
+  "commit": "e9e01c70f"
  }
 }

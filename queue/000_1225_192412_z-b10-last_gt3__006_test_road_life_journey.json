@@ -1,1 +1,0 @@
-{"req": "1225_192412_z-b10-last_gt3", "name": "test_road_life_journey", "wt": "/home/user/w/mwat", "cmd": "exec $G --headless --path game --script res://tests/roadlife/test_road_life_journey.gd", "guard": 2700, "mem": 4.1}
