@@ -615,7 +615,7 @@ func _lay_over(g: RefCounted, alpha: float) -> void:
 	var soft := 0.06
 	var o: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 	var i: Array[Vector2] = [Vector2(soft, soft), Vector2(1.0 - soft, soft), Vector2(1.0 - soft, 1.0 - soft), Vector2(soft, 1.0 - soft)]
-	var on := Color(1, 1, 1, alpha)
+	var on := Color(1, 1, 1, alpha)      # theme-lint: ok (no colour: how far it has faded in)
 	var off := Color(1, 1, 1, 0)
 	_piece(tex, r, i, [on, on, on, on])
 	for k in 4:
