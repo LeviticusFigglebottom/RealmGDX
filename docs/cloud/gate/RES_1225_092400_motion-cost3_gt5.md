@@ -61,3 +61,6 @@
 ```
   [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 289.5 us, idle 12.9 us, live average 247.8 us
 ```
+
+## Notes
+- **TICK COST, each alone on this box, in the order asked (ridden / idle / live average, in us):** e6a20152 231.4 / 10.8 / 289.2; 0e9ce8d3 239.1 / 8.9 / 227.4; 0e9ce8d3 350.2 / 12.1 / 225.8; e6a20152 289.5 / 12.9 / 247.8. **The live average is lower with the ride in both runs (227 and 226 against 289 and 248). The ridden figure cannot be told apart here: old 231 and 290, new 239 and 350, each side spreads by 60 to 110 between its own two runs.** The box is slow and uneven today, a quieter one would say it better. All PERF lines whole stand under each run; no other row is red in any of the four. test_horse_ride's own measure, a ridden tick outside the valley, is 39.5 us.
