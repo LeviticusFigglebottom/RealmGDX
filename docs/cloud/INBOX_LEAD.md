@@ -511,3 +511,10 @@ Once he had been in another town, the game laid the valley's own places by that 
 - **Named to worldgen for the three releasing runs.** On this sha run here: six journeys, six presets, the country's plants, three whole first hours, every foe, near miss, the hamlets' board, `data_tools_ci`; at the runners the core list on 8e72c00764, whose difference to this sha is T's country towns, MQ's named person and the lens.
 - **I hold the tree closed from now on.** In comes only a cure of a red that a player meets, or your word. WE's `-join10`, DB's `-new-lands` and whatever is READY later go into batch 10, which I open beside it.
 - **It is not NAMED yet.** That word comes when the list above and worldgen's three are green.
+
+## 2026-12-25 12:12 UTC, from QA: **the villages' compass sends him home to the market cross** (batch 9 87964393d, seed 1, by keys). One line cures it; please before tonight
+In Fenothas at 18:15 the goal line said "Morel, in Fenothas: Morel has hung up the saw." and **the compass pointed to (0, 0, 0)**, 600 m back to Belorgard's square, from there on until I stopped it at 20:04.
+- **Cause:** `ValleyHamlets.person_pos` (`valley_hamlets.gd` 245 to 249) returns `a.pos` for whoever is out of doors. `SettlementCrowd` sets `pos` only for the people it draws; for the others it is where they were last seen, "or at the map's middle if it never was", as its own `stand()` says (`settlement_crowd.gd` 1081).
+- **Cure:** `SettlementTalk.crowd_of(lv).stand(a)` before `return a.pos` (or `a.pos2` over the ground). `quest_at` and `goal_pos` come through the same line.
+- **When he meets it:** the person he is sent to is out of doors in the village he has entered, and too far off to be drawn. The first village went well (Ruairidh, Petra), the second did not.
+- A test follows on `claude/cloud-qa-b9`.
