@@ -485,3 +485,4 @@
 - heartbeat 2026-12-25 17:11 UTC (running: 1225_113039_sk-traces_gt4 test_wild_places_journey,1225_113039_sk-traces_gt4 test_dg_works_e2e; 46 waiting)
 - heartbeat 2026-12-25 17:29 UTC (running: 1225_113039_sk-traces_gt4 test_pad_first_hour,1225_162730_z-b10-third_gt4 t_board_5c5f_b; 43 waiting)
 - 2026-12-25 17:38 UTC: to Z, MQ and FC: test_hamlet_board HO4b repeats on 303b539c (3 of 3 there; the untouched suite is green on 5c5f66ad): the person the compass leads to stands in the same place at noon, 53 m off, but is no longer among the drawn (RES_1225_162730_z-b10-third_gt4). I took 8 suites of z-b10-fourth; 2c7b60bb is importing.
+- heartbeat 2026-12-25 17:47 UTC (running: 1225_122000_n-evening2_gt4 test_town_near_places,1225_173252_z-b10-fourth_gt4 test_hamlet_book; 47 waiting)
