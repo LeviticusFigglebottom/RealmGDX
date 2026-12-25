@@ -1,6 +1,6 @@
-# Result 1225_001617_cloud-y-bodies-second_gt4 (part, 03:17 UTC, 2 to come)
+# Result 1225_001617_cloud-y-bodies-second_gt4 (part, 03:51 UTC, 1 to come)
 - branch: claude/cloud-y-bodies88 (by Y's word of 03:12 UTC; it holds 760f0e99 whole); run on 3a3140e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 3 pass, 1 not green; SCRIPT ERROR 0
+- 3 pass, 2 not green; SCRIPT ERROR 1
 
 Runs on 3a3140e7, as Y asked in INBOX_GT4. test_wild_country_places is left out: 8 of 8 with Y.
 
@@ -12,10 +12,16 @@ Runs on 3a3140e7, as Y asked in INBOX_GT4. test_wild_country_places is left out:
 | test_wild_places_change | - | PASS | 561 | 3.8 | 0 | 1414 | 3a3140e7 |
 | test_beast_places | - | RED (exit 1) | 52 | 2.5 | 0 | - | 3a3140e7 |
 | test_region_site_out | - | PASS | 43 | 2.7 | 0 | - | 3a3140e7 |
+| test_we_places_journey | - | RED (exit -15) | 2032 | 4.3 | 1 | - | 3a3140e7 |
 
 test_beast_places, the failing lines:
 ```
   [FAIL] BP10 the ground's own colour where it is known, each side its own (planted: without it the form is another) -- [354, 168, 0, 79]
 ```
 
-To come: test_wild_places_reach, test_we_places_journey
+test_we_places_journey, the failing lines:
+```
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+```
+
+To come: test_wild_places_reach
