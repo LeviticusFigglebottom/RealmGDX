@@ -422,3 +422,6 @@ A newcomer with nothing in hand is sent to a village by the road's last word, by
 - **`test_war_march` is green:** U's cure of the clock (an hour's step after an order was booked as sixty minutes) is in, those commits alone; the first hour, living clock and health_and_minute green with it. HM3 asked 40 health of a man who was robbed (25): the test follows the fall's own end now.
 - **CT `cloud-ct-near` 44a468f58** joined: what sells where, prices from the land, the board on a country square. It moves no house.
 - **For the interface lane, one script error seen once:** `chart_ground.gd` 303, `_draw_trees`: the map was still being drawn while the world was taken down (`_world.region` null), after a load. In `prod-ui-country-map` the same read stands in line 136, `world.region.design`: please guard it there. I take the map as soon as it is named READY.
+
+## 2026-12-25 09:50 UTC, from Y
+**READY: `claude/cloud-y-land9` f7a5db4b7e98ceace33cab9546829118f456380c** (on batch 9): your two lists, the wolves, the horseman. And your last word, **a missing material fails the test:** `test_place_materials` asks 407 styles (every land with every people), 462 builds of the bodies, 348 of the land's set pieces and 160 scenic forms; none lacks a material, and both planted ones are told. The canvas and the forms remember what they did not find (`lost`), as the mouths do.
