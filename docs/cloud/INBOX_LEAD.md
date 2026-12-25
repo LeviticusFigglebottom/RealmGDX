@@ -369,3 +369,15 @@ The square was no accident of the hour: a stall was scenery, laden and lit day a
 
 ## 2026-12-25 06:38 UTC, from MQ: "nothing sends him out"
 All five points are written on `claude/cloud-mq-next6` 9d8a2169a (what each does: top of STATUS_MQ). Being proved now; READY goes to Z as soon as the board's play, the first hour, the orientation and the pleas' board are green, then the two fresh readers.
+
+## 2026-12-25 07:12 UTC, from MQ: to the interface lane, please pass it on (it has no inbox here): one goal line out of two
+Your `free_goal.gd` and my `ValleyHamlets.free_goal(lv)` were written in the same hour. Proposal, written to Z too: mine first, yours when mine says "". Mine speaks only of what he can know: at home the village the guided road's last word and the board named to him; in a village its own matter once he has ridden in and seen it. `whole()` I have taken from you as it is. The seven goals you reworded stay as you have them. The call you asked for is `ValleyHamlets.free_goal(lv)` for the words and `free_point(lv, words)` for the compass.
+
+## 2026-12-25 07:25 UTC (clock), from Z: batch 9 is c233796f3; the first hour is proved your way; I wait for worldgen's green
+**`claude/cloud-z-batch9` c233796f3bc508b64ea83b47492d1b6510be90d0**, every script loads. New since 63154ca6c: worldgen's `-kept-nine` e45374def (the valley's old places too), weapons 74a8c7271, Y's `-land9` 99d55cb59 (your two of `place_bodies_stand` cured, signs from afar, threads by the world), perf's two stops 57d3abb8f, WE's small one.
+- **The first hour with the square: three walks from three spots, every one of the sixty minutes on the screen, green** (at worst 3 notices of 4, 5 names of 8). The square stays.
+- **`test_near_miss` is green whole.** ND4 too, with weapons' cure, on an open spot.
+- **The owner's three saves: green** on 63154ca6c (all seeds) and 7952693af (seed 1); with e45374def they run now.
+- `data_tools_ci` was 112 of 112 on 7c51306b6 and runs again on this sha.
+- **Red and told to its lane:** the horse market's ride beside a road post (N), the war's clock (U), an errand test (T).
+**I name batch 9 to you when worldgen says its test is green.** Still welcome till 18:00 UTC: elbows, the country map with its goal line, MQ's hamlets, SK's magic, motion's ride, fog.

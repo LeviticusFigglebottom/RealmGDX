@@ -1,6 +1,6 @@
-# Result 1225_060304_people-walk_gt10 (part, 2 to come, by GT10)
+# Result 1225_060304_people-walk_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-people-walk @ 9e03991f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 06:04 UTC: test_every_script_loads, test_place_folk, test_place_folk_walk, test_land_dress.** What is not named here is free.
 
@@ -18,13 +18,23 @@ z 20.88   -8.  -8.  -7.  -7.  -6.  -6.  -6.
 - toll_bridge.gd draws that way-in (`D.way(c, spec, 1.5)`) only where it has no water of the country's; over the country's own bridge the road is the way, and this does not arise there.
 - Cures to choose from: the slabs follow the land as it falls, or the way is asked from the road beside them.
 
+**test_place_folk_walk, 25 of 26: only FW9 at the windmill, and it is the minute the test reads him in.** The miller's work changes at 11.50. The test puts the clock 0.15 h before that, saves and loads him half way, waits, and reads: here the clock then stood at 11.50 to the minute, so he is "due" at the watch while he still stands, once and whole, at his work before it. On 3e2e1604 the same line read 11.49 and passed. So the load is right; the row wants a wider margin than 0.15 h (a slow box uses it up while it loads), or to let him walk there. The same row is green at the other two places. It runs once more (row `again`).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 9e03991f | pass | 124 | 3.0 | 0 |
 | test_place_folk | 9e03991f | **FAIL** rc=1 | 102 | 3.1 | 0 |
+| test_place_folk_walk | 9e03991f | **FAIL** rc=1 | 869 | 5.0 | 0 |
+| test_land_dress | 9e03991f | pass | 44 | 3.1 | 0 |
 | trace_gt10_toll (copy_that_tells_where_the_way_ends) | 9e03991f | (green so; no row for seen.py) | 38 | 3.1 | 0 |
 
 **test_place_folk** @ 9e03991f (rc=1, 102 s)
 ```
 FAIL PF8 toll_bridge 2: he is spoken to over his counter  [2.3 m; goal not reachable]
+```
+
+**test_place_folk_walk** @ 9e03991f (rc=1, 869 s)
+```
+FAIL FW9 windmill saved half way between two works, he is at his work after the load  [half way: true; at 11.50 due at watch (353.7942, 27.03, 325.0521), stands at (354.3942, 26.78, 319.5521)]
+PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 44, "dropped": 34, "make_ms_max": 3618.285, "set_ms_max": 71.87, "faces": 30304 }]
 ```

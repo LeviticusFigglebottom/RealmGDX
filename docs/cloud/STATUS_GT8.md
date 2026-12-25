@@ -155,3 +155,4 @@
 - heartbeat 2026-12-25 06:47 UTC: running lk.test_kept_ground_newer nc.test_town_towns_journey; 5 parts waiting
 - 2026-12-25 07:00 UTC: closed since 03:07: 1225_015909 and 1225_053104 (claude/prod-places; on 3a3adedd 26 of 27 kinds walk clean, left are one geode spot and the blight's hall by 2), 1225_040745 (the kept country's saves, green but the old WC0), Z's batch 9 roads (7 of 7), 1225_063750 (3 of 3), people-joined (3 of 3). Now 1224_235500 (N's city): 6 of 9 ended, the reds are not N's; its suites need up to 6.5 GB each, two at a time.
 - heartbeat 2026-12-25 07:03 UTC: running nc.test_town_towns_journey nc.test_wide_journey; 3 parts waiting
+- heartbeat 2026-12-25 07:19 UTC: running nc.test_town_every_house_only_a nc.test_town_towns_journey; 2 parts waiting
