@@ -1,7 +1,5 @@
-# Result 1225_173044_motion-mount3_gt3 (part, 1 to come, 17:56 UTC, by GT3)
+# Result 1225_173044_motion-mount3_gt3 (final, 17:59 UTC, by GT3)
 - branch: claude/prod-motion-mount @ 39de4d1c0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_n_horse_e2e.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_getting_on loads now: 12 of 13.** Red: `FIGHT :: a blow while a foot is on the ground sets him free beside her -- free after 2 ticks, 0.02 m over the ground, then -0.05 m along, longest step 1.081 m (a dodge on foot 0.298), hp 88 of 100`. The dodge (0.281 m) and coming down again higher up (0.087 and 0.089 m) are mended.
 
@@ -22,13 +20,14 @@ All rows of test_getting_on:
     [PASS] AGAIN :: the key higher up brings him down again -- at 0.61, down after 10 ticks, longest step 0.089 m
     [PASS] PLANT :: without the walk he would glide -- longest step 0.154 m
 
-3 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: test_getting_on, test_key_as_told, test_valley_saddle, test_we_horse_keys
+4 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: test_getting_on, test_key_as_told, test_n_horse_e2e, test_valley_saddle, test_we_horse_keys
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | **red** | 129 | 3.0 | 1 |
 | test_getting_on | **red** | 189 | 4.3 | 1 |
 | test_key_as_told | PASS | 282 | 4.5 | 1 |
+| test_n_horse_e2e | PASS | 273 | 4.7 | 1 |
 | test_valley_saddle | PASS | 408 | 4.6 | 1 |
 | test_we_horse_keys | PASS | 324 | 4.6 | 1 |
 
