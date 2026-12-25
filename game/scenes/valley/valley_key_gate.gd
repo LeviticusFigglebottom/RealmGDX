@@ -22,7 +22,7 @@ static var planted_off := false
 ## One rule for every fight (lead: "Talk to Ser Aldric" stood on the screen all through the bout with him, a dart plate and a
 ## brazier all through the Warden's): while it runs the world offers nothing to use, in no words, and the key uses nothing;
 ## the moment it is over everything is offered again. What belongs to the fight stays: a boss's other answers, what lies at
-## his feet, and outside a bout every door, gate, gate's lever, stair and mouth (a door must never look locked because a wolf
+## his feet, what is an answer to these very foes (`in_fight`: the torch against what walks by night), and outside a bout every door, gate, gate's lever, stair and mouth (a door must never look locked because a wolf
 ## is near), his horse and his boat.
 const FIGHT_M := 6.0                      # a foe awake to him this near (a boss: BOSS_M) is a fight
 const BOSS_M := 16.0
@@ -51,6 +51,8 @@ static func _fight_now(host: Object) -> StringName:
 	var ce := host.get(&"combat_encounters") as ValleyCombatEncounters
 	if ce != null and is_instance_valid(ce) and ce.bout_on():
 		return &"bout"
+	if host is LivingValley and ValleyCaptive.holds(host as Node):
+		return &""                              # tied to their post he fights nobody, and the rope is all there is to try (cloud X)
 	var a := host.get(&"player_actor") as Node3D
 	var pc := host.get(&"player_ctrl") as PlayerController
 	if a == null or not a.is_inside_tree() or pc == null or not is_instance_valid(pc) or pc.lock == null:
@@ -81,7 +83,7 @@ static func _walled_off(a: Node3D, p: Vector3) -> bool:
 static func fight_keeps(host: Object, t: Dictionary) -> bool:
 	var f := fight_on(host)
 	var kind := String(t.get("kind", ""))
-	return f == &"" or kind == FIGHT_FEET or (f != &"bout" and kind in FIGHT_WAYS)
+	return f == &"" or kind == FIGHT_FEET or (f != &"bout" and bool(t.get("in_fight", false))) or (f != &"bout" and kind in FIGHT_WAYS)
 
 
 ## Below ground: may mission point `id` ({kind, ..}) be used in a fight? Doors and their locks, and what works a gate.

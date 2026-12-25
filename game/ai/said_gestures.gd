@@ -19,7 +19,7 @@ const TABLE := {
 	"whittles a spoon that will never be finished": &"whittle",
 	"takes a swig from a flask": &"drink", "shuffles a greasy deck of cards": &"cards", "lights another candle": &"candle",
 	"munches on ": &"munch",
-	"counts on their fingers": &"count", "fidgets": &"fiddle", "fiddles with something": &"fiddle", "twitches": &"fiddle",
+	"counts on their fingers": &"count", "fiddles with something": &"fiddle", "twitches": &"fiddle",
 	"rattles dice in a pocket": &"pocket", "pockets something shiny": &"pocket", "pats a bulging pouch of ": &"pocket",
 	"glances at the shadows": &"glance", "keeps an eye out for ": &"glance", "glances at the temple and away": &"glance",
 	"glances down the lane at someone": &"glance", "looks over a shoulder": &"glance",

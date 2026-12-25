@@ -295,7 +295,13 @@ func _story() -> void:
 	# ---- the winter's wet
 	(s.weather_sim as WeatherClimateSim).apply_knobs({"time.start_season": "winter"})
 	s.set_weather_mode("snow")
-	LJ.stand(v, needs.point("well") + Vector3(3, 0, 3))
+	# By the well under the open sky: on another world's ground a crown may hang over the first spot.
+	for k in 12:
+		LJ.stand(v, needs.point("well") + Vector3(3, 0, 3).rotated(Vector3.UP, TAU * k / 12.0) * (1.0 + 0.25 * k))
+		await _frames(4)
+		if not ValleyWeRoads.of(v)._roofed(v.player_actor):
+			break
+	print("    he stands at %s, a roof over him: %s, the air %s" % [v.player_actor.global_position, ValleyWeRoads.of(v)._roofed(v.player_actor), WeatherActs.state(s)])
 	await _pass(120)
 	s.set_weather_mode("snow")
 	var thin := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, false, 60)
@@ -316,6 +322,14 @@ func _story() -> void:
 	var soaked := float(needs.state_of(v.local_slot).get("wetness", 0.0)) if needs.has_method(&"state_of") else 0.0
 	s.needs.ensure_slot(v.local_slot)["wetness"] = 0.0
 	var porch := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, false, 60)
+	# a crown over his head is no roof (in the country a tree stands by the well); planted: as it was
+	roof.name = SoundFacts.CROWNS + "9_9_open"
+	await _frames(2)
+	var crown := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, false, 60)
+	ValleyWeRoads.of(v).planted_crowns = true
+	var was := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, false, 60)
+	ValleyWeRoads.of(v).planted_crowns = false
+	_ok("SJ9", float(crown["chill"]) >= FullNeedsDiseaseSim.CHILL_FROM and float(was["chill"]) < FullNeedsDiseaseSim.CHILL_FROM, "snow comes through a tree's crown", [crown["chill"], was["chill"]])
 	roof.free()
 	await _frames(4)
 	var open_sky := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, false, 60)

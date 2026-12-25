@@ -226,11 +226,15 @@ def map_move(a: dict, b: dict) -> float:
 # with four or more realms an even split gives each at most a quarter, so "under a quarter" is an ordinary realm and
 # "over 0.4" is a real climb to dominance; with three, an even split is a third and a realm under a quarter is already
 # a marked underdog that has to more than double against only two rivals (reported, not held to the target).
+# Where the world's own rule lets no realm hold 0.4 (politics.max_realm_share under 0.75: Params::bounded, 2026-12-24) a rise is
+# measured against that rule: to over RISE_CAP of what is allowed, from under the same five eighths of it (rise_marks).
 RISE_FROM = 0.25
 RISE_TO = 0.4
+RISE_CAP = 0.8
 RISE_HOLD = 2
 RISE_MIN_REALMS = 4
 RISE_TARGET = (0.25, 0.5)        # owner's brief: a rise in roughly a quarter to a half of runs
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RISE_RESULTS: dict = {}          # preset -> (runs with a rise, runs, enough realms); filled by rise_and_fall
 
 
@@ -247,9 +251,26 @@ def rise_verdict(presets: list) -> list:
     return out
 
 
-def realm_rises(decades: dict, hold: int = RISE_HOLD) -> tuple:
+def rise_marks(cap: float) -> tuple:
+    """(from, to): the shares of a rise in a world whose politics.max_realm_share is `cap`."""
+    if cap >= 0.75:
+        return RISE_FROM, RISE_TO
+    to = min(RISE_TO, RISE_CAP * cap)
+    return to * RISE_FROM / RISE_TO, to
+
+
+def realm_cap(root: str, preset: str) -> float:
+    """The preset's politics.max_realm_share (0.85, the schema's, where it names none)."""
+    try:
+        with open(os.path.join(root, "data/config/presets", preset + ".json"), encoding="utf-8") as fh:
+            return float(json.load(fh).get("overrides", {}).get("politics.max_realm_share", 0.85))
+    except OSError:
+        return 0.85
+
+
+def realm_rises(decades: dict, hold: int = RISE_HOLD, marks: tuple = (RISE_FROM, RISE_TO)) -> tuple:
     """(rose, rose_to_top, names that rose) for one run's {year: {realm: settlements}}; the later share must hold for
-    `hold` consecutive decades."""
+    `hold` consecutive decades. `marks`: (from, to), see rise_marks."""
     years = sorted(decades, key=int)
     shares = []
     for y in years:
@@ -258,10 +279,10 @@ def realm_rises(decades: dict, hold: int = RISE_HOLD) -> tuple:
     rose, top, names = False, False, []
     for i, sh in enumerate(shares):
         for n, v in sh.items():
-            if v >= RISE_FROM:
+            if v >= marks[0]:
                 continue
             later = shares[i + 1:]
-            if any(all(s.get(n, 0.0) > RISE_TO for s in later[k:k + hold]) and k + hold <= len(later) for k in range(len(later))):
+            if any(all(s.get(n, 0.0) > marks[1] for s in later[k:k + hold]) and k + hold <= len(later) for k in range(len(later))):
                 rose = True
                 if n not in names:
                     names.append(n)
@@ -280,7 +301,7 @@ def rise_and_fall(report: dict, presets: list, cps: list) -> list:
     famines, fires and the share rebuilt."""
     out = ["", "## Rise and fall", "",
            "Seeds in which a great realm broke (share of towns down 0.25+ between checkpoints) / one rose (from under 0.25 to over 0.4); realm count swing (median of max - min); population swing (median of max / min); then by year %d, the median run's wars, realms fallen, towns captured, breakaway realms, successions, plots revealed, famines, fires and the share of fire-burned streets rebuilt." % cps[-1], "",
-           "One rose (realm) follows each realm by name through every decade: it held settlements but under %.2f of them at some decade and over %.2f at %d decades running later; rose to the top: under %.2f, later the single largest realm (%d decades running). Presets with enough realms (median realms at year %d >= %d) aim for a rise in %d%% to %d%% of runs (`world_vitality.py` RISE_*)." % (RISE_FROM, RISE_TO, RISE_HOLD, RISE_FROM, RISE_HOLD, cps[0], RISE_MIN_REALMS, RISE_TARGET[0] * 100, RISE_TARGET[1] * 100), "",
+           "One rose (realm) follows each realm by name through every decade: it held settlements but under %.2f of them at some decade and over %.2f at %d decades running later; rose to the top: under %.2f, later the single largest realm (%d decades running). Presets with enough realms (median realms at year %d >= %d) aim for a rise in %d%% to %d%% of runs (`world_vitality.py` RISE_*). Where `politics.max_realm_share` lets no realm hold %.2f, both marks shrink with it: over %.1f of what it allows, from under five eighths of that." % (RISE_FROM, RISE_TO, RISE_HOLD, RISE_FROM, RISE_HOLD, cps[0], RISE_MIN_REALMS, RISE_TARGET[0] * 100, RISE_TARGET[1] * 100, RISE_TO, RISE_CAP), "",
            "| Preset | Great realm broke | One rose | One rose (realm) | Rose to the top | Enough realms | Realm count swing | Pop swing | Wars | Realms fallen | Towns captured | Breakaways | Successions | Plots revealed | Famines | Fires (rebuilt) |",
            "| --- | ---: | ---: | ---: | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for p in presets:
@@ -299,7 +320,7 @@ def rise_and_fall(report: dict, presets: list, cps: list) -> list:
             dec = rs[-1].get("decades") or {}
             if dec:
                 have_dec = True
-                a_, b_, _ = realm_rises(dec)
+                a_, b_, _ = realm_rises(dec, marks=rise_marks(realm_cap(ROOT_DIR, p)))
                 rrose += a_
                 rtop += b_
             swings.append(max(r["realms"] for r in rs) - min(r["realms"] for r in rs))

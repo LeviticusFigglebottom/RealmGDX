@@ -492,7 +492,7 @@ func levied_keepers() -> Array[String]:
 	var by_key := {}
 	for id: int in (st.get(&"extra") as Dictionary):
 		var ex: Dictionary = st.extra[id]
-		if String(ex.get("job", "")) in ["merchant", "weaver", "broker", "caravaner"] and String(absent_keys.get(String(ex.get("key", "")), "")) == "levy":
+		if String(ex.get("job", "")) in STALL_JOBS and String(absent_keys.get(String(ex.get("key", "")), "")) == "levy":
 			by_key[String(ex["key"])] = String(st.call(&"display_name", id))
 	var ks := by_key.keys()
 	ks.sort()

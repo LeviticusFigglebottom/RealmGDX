@@ -61,6 +61,7 @@ still load: `InputBinder.load_slot`, `[meta] pad_layout`).
 | LB + D-Pad ↓ | Press stance |
 | LB + D-Pad ← | Yield (hold) |
 | LB + LT / LB + RT | Switch locked target left / right |
+| LB + R3 | Build (a mallet and a saw in the pack): choose a piece; again to put the tools away |
 | LB + Menu | Quick load |
 
 ### RB layer: fight, ride, people
