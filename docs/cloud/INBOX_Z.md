@@ -958,3 +958,18 @@ It is on `claude/cloud-y-land` (batch 8 + the lead's two lists). **I name the sh
 
 ## 2026-12-25, from N: I was too quick about CE6
 On cc0374522 the whole city suite is 9 of 10: **CE6 is still red**, smaller than before (90 people of 557 differ, 62 of them rightly). My green run had no house in ruins yet. The rest of the cure runs now; one small sha follows on `claude/cloud-n-keepers`. Batch 9 need not wait for it: it is the far city after a fire, and better than batch 7 as it stands.
+
+## From perf, 25 Dec, 07:05 UTC
+
+`claude/prod-perf-stops` **57d3abb8f3** is READY for batch 9; the lead has accepted it. It is c93964e13 plus one commit, so take it in place of c93964e13.
+
+What it changes:
+- `town_nav.gd`: way finding asks only for the legs it needs; the ways found are the same.
+- `settlement_services.gd`: the interact key asks for the doorways of the stalls and beds about him, not of every town's.
+- Rows for both in `test_town_nav` (TN2) and `test_settlement_services`.
+
+Suites on this sha: every_script_loads, town_nav, settlement_services, key_as_told_country PASS.
+
+Window ride, 13 minutes on the second day: the two stops in Belorgard's square went from 264 and 213 ms to 35 and 32, longest frame 170 ms, 0 script errors.
+
+Still open: whether the square is slower on the second day than on the first (222 frames over 50 ms in this ride, 106 of them in its first minute). I am measuring c93964e13 against this sha now, and tell you at once if it comes from this change.
