@@ -156,38 +156,85 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 	if not gone.is_empty():
 		c.vol.set_data(data)
 	g.held = full
-	g._shape(full, level, land, spec, c, open)
+	var ln := PackedFloat32Array()       # the land at the nodes
+	ln.resize((g.nx + 1) * (g.nz + 1))
+	if not land.is_empty():
+		for j in g.nz + 1:
+			for i in g.nx + 1:
+				ln[j * (g.nx + 1) + i] = PoiBody.land_at(spec, g.x0 + float(i) * CELL, g.z0 + float(j) * CELL)
+	g._shape(full, level, ln, c.seed_v, open)
+	return g if g.area > 0.0 else null
+
+
+## The same skin for what is no PoiCanvas (a dungeon's mouth in its hill), or null where nothing lies over the land. Any thread. `o`:
+##   nx, nz, x0, z0   the lattice: cells of CELL, its corner in the thing's own metres (the floor is y 0). Leave the bank its room:
+##                    1.8 m of ground for each metre it has to fall; with less it stands steeper, at most 44 degrees
+##   level, m         a cell: the height of its earth, and its material (VoxelTerrainField.Mat, 254 the land's own, NONE no earth)
+##   shut             a cell: 1 where the skin may never lie, a building or a hole; no bank goes in there or through it to the other side.
+##                    Earth against it ends at its own height: the wall has to stand as high
+##   land             Callable(x, z) -> the land's height there, in the thing's own metres
+##   seed, land_mat
+## Then the caller sets mid, yaw and floor_y, and lays it (lay, lift).
+static func shaped(o: Dictionary) -> OwnGround:
+	var g := OwnGround.new()
+	g.nx = o["nx"]
+	g.nz = o["nz"]
+	g.x0 = o["x0"]
+	g.z0 = o["z0"]
+	g.m = (o["m"] as PackedByteArray).duplicate()
+	g.land_mat = int(o.get("land_mat", 0))
+	var level: PackedFloat32Array = o["level"]
+	var shut: PackedByteArray = o["shut"]
+	var cells := g.nx * g.nz
+	if g.m.size() != cells or level.size() != cells or shut.size() != cells:
+		push_error("OwnGround.shaped: %d cells, but m %d, level %d, shut %d" % [cells, g.m.size(), level.size(), shut.size()])
+		return null
+	g.old_top.resize(cells)
+	for k in cells:
+		if shut[k] == 1:
+			g.m[k] = NONE
+		g.old_top[k] = level[k] if g.m[k] != NONE else GONE
+	var land: Callable = o["land"]
+	var ln := PackedFloat32Array()
+	ln.resize((g.nx + 1) * (g.nz + 1))
+	for j in g.nz + 1:
+		for i in g.nx + 1:
+			ln[j * (g.nx + 1) + i] = land.call(g.x0 + float(i) * CELL, g.z0 + float(j) * CELL)
+	g.held = shut.duplicate()
+	g._shape(shut, level, ln, int(o.get("seed", 0)), true, shut)
 	return g if g.area > 0.0 else null
 
 
 ## Heights at the lattice's nodes: the earth's own, and round it and round a level floor a bank down to the land.
-func _shape(full: PackedByteArray, level: PackedFloat32Array, land: PackedInt32Array, spec: Dictionary, c: PoiCanvas, open: bool) -> void:
+func _shape(full: PackedByteArray, level: PackedFloat32Array, ln: PackedFloat32Array, sd: int, open: bool, shut := PackedByteArray()) -> void:
 	var w := nx + 1
 	var n := w * (nz + 1)
 	h.resize(n)
 	h.fill(GONE)
 	var fixed := PackedByteArray()
 	fixed.resize(n)
-	var ln := PackedFloat32Array()       # the land at the nodes
-	ln.resize(n)
+	var stop := PackedByteArray()        # a node with nothing but shut cells round it: no earth goes through
+	stop.resize(n)
 	for j in nz + 1:
 		for i in w:
 			var s := 0.0
 			var k := 0
 			var held := false
+			var free := shut.is_empty()
 			for dj in [-1, 0]:
 				for di in [-1, 0]:
 					var a := i + int(di)
 					var b := j + int(dj)
 					if a < 0 or b < 0 or a >= nx or b >= nz:
 						continue
+					free = free or shut[b * nx + a] == 0
 					if m[b * nx + a] != NONE:
 						s += level[b * nx + a]
 						k += 1
 					elif full[b * nx + a] == 1 and not open:
 						held = true
 			var at := j * w + i
-			ln[at] = PoiBody.land_at(spec, x0 + float(i) * CELL, z0 + float(j) * CELL) if not land.is_empty() else 0.0
+			stop[at] = 0 if free else 1
 			if k > 0:
 				h[at] = s / float(k)
 				fixed[at] = 1
@@ -214,7 +261,7 @@ func _shape(full: PackedByteArray, level: PackedFloat32Array, land: PackedInt32A
 	var kept := h
 	for more: float in [1.0, 1.35, 1.72]:
 		h = kept.duplicate()
-		_bank(fixed, SLOPE * more, c.seed_v)
+		_bank(fixed, SLOPE * more, sd, stop)
 		var out := 0
 		for i in w:
 			out += int(h[i] > ln[i]) + int(h[nz * w + i] > ln[nz * w + i])
@@ -235,7 +282,7 @@ func _shape(full: PackedByteArray, level: PackedFloat32Array, land: PackedInt32A
 			var at3 := b * w + a
 			var over := maxf(maxf(h[at3] - ln[at3], h[at3 + 1] - ln[at3 + 1]), maxf(h[at3 + w] - ln[at3 + w], h[at3 + w + 1] - ln[at3 + w + 1]))
 			if m[k3] == NONE:
-				if over <= 0.0 or (full[k3] == 1 and _within(full, a, b)):
+				if over <= 0.0 or (full[k3] == 1 and (not shut.is_empty() or _within(full, a, b))):
 					continue
 				m[k3] = 254
 			area += CELL * CELL
@@ -254,7 +301,7 @@ func _shape(full: PackedByteArray, level: PackedFloat32Array, land: PackedInt32A
 			h[at4] = ln[at4] - DIVE_M
 
 
-func _bank(fixed: PackedByteArray, steep: float, sd: int) -> void:
+func _bank(fixed: PackedByteArray, steep: float, sd: int, stop: PackedByteArray) -> void:
 	var w := nx + 1
 	var fall := PackedFloat32Array()
 	fall.resize(h.size())
@@ -265,6 +312,8 @@ func _bank(fixed: PackedByteArray, steep: float, sd: int) -> void:
 		for j in nz + 1:
 			for i in w:
 				var at := j * w + i
+				if stop[at] == 1:
+					continue
 				if i > 0:
 					h[at] = maxf(h[at], h[at - 1] - fall[at])
 				if j > 0:
@@ -276,6 +325,8 @@ func _bank(fixed: PackedByteArray, steep: float, sd: int) -> void:
 		for j in range(nz, -1, -1):
 			for i in range(nx, -1, -1):
 				var at := j * w + i
+				if stop[at] == 1:
+					continue
 				if i < nx:
 					h[at] = maxf(h[at], h[at + 1] - fall[at])
 				if j < nz:
@@ -290,8 +341,14 @@ func _bank(fixed: PackedByteArray, steep: float, sd: int) -> void:
 		for j in range(1, nz):
 			for i in range(1, nx):
 				var at := j * w + i
-				if fixed[at] == 0:
-					h[at] = (was2[at] * 2.0 + was2[at - 1] + was2[at + 1] + was2[at - w] + was2[at + w]) / 6.0
+				if fixed[at] == 0 and stop[at] == 0:
+					var s3 := was2[at] * 2.0
+					var k3 := 2.0
+					for q: int in [at - 1, at + 1, at - w, at + w]:
+						if stop[q] == 0:
+							s3 += was2[q]
+							k3 += 1.0
+					h[at] = s3 / k3
 
 
 func _within(full: PackedByteArray, a: int, b: int) -> bool:

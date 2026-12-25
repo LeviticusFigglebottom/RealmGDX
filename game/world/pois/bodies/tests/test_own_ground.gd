@@ -183,6 +183,78 @@ static func _seen(g: OwnGround, at: int) -> float:
 	return maxf(g.h[at], g.under[at])
 
 
+## OG10: a hill given as heights (OwnGround.shaped), 3 m high, on land that falls 1 in 8, a building let into its side and a hole
+## before it: its rim lies in the turf, no steeper than a man walks, nothing in the building or the hole, nothing beyond them that came
+## through, and at the wall it stands as high as it was given. Planted: the same without the building told.
+static func _hill() -> int:
+	var n := 72                                # 18 m, the hill's flat top 3 m by 3 m in the middle
+	var land := func(x: float, _z: float) -> float: return -x * 0.125
+	var o := {"nx": n, "nz": n, "x0": -9.0, "z0": -9.0, "land": land, "seed": 7}
+	var level := PackedFloat32Array()
+	var mt := PackedByteArray()
+	var shut := PackedByteArray()
+	level.resize(n * n)
+	mt.resize(n * n)
+	mt.fill(OwnGround.NONE)
+	shut.resize(n * n)
+	for b in n:
+		for a in n:
+			var x := -9.0 + (a + 0.5) * 0.25
+			var z := -9.0 + (b + 0.5) * 0.25
+			if absf(x) < 1.5 and absf(z) < 1.5:
+				level[b * n + a] = 3.0
+				mt[b * n + a] = 254
+			if absf(x) < 4.0 and z > 1.5 and z < 6.0:       # the building against its south side, and the stair's hole
+				shut[b * n + a] = 1
+	o.merge({"level": level, "m": mt, "shut": shut})
+	var bad: Array[String] = []
+	var g := OwnGround.shaped(o)
+	var said := _hill_faults(g, shut)
+	bad.append_array(said)
+	var wall := g.local_y(0.0, 1.45)
+	if absf(wall - 3.0) > 0.1:
+		bad.append("%.2f m high at the wall, not 3" % wall)
+	if g.local_y(0.0, 6.6) > OwnGround.GONE:
+		bad.append("earth beyond the building")
+	var none := shut.duplicate()
+	none.fill(0)
+	o["shut"] = none
+	var seen := _hill_faults(OwnGround.shaped(o), shut).size()
+	var ok := bad.is_empty() and seen > 0
+	print("%s OG10 a hill of 3 m with a building and a hole in it, %.0f m2: %s; planted, the building not told: %d faults" % ["PASS" if ok else "FAIL", g.area, bad, seen])
+	return int(not ok)
+
+
+static func _hill_faults(g: OwnGround, shut: PackedByteArray) -> Array[String]:
+	var out: Array[String] = []
+	var w := g.nx + 1
+	var steep := 0.0
+	var inside := 0
+	var air := 0
+	for b in g.nz:
+		for a in g.nx:
+			if g.m[b * g.nx + a] == OwnGround.NONE:
+				continue
+			inside += shut[b * g.nx + a]
+			var at := b * w + a
+			for e: Array in [[at, at + 1], [at, at + w], [at + 1, at + w + 1], [at + w, at + w + 1]]:
+				if g.h[e[0]] > g.under[e[0]] and g.h[e[1]] > g.under[e[1]]:
+					steep = maxf(steep, absf(g.h[e[0]] - g.h[e[1]]) / OwnGround.CELL)
+			for d: Array in [[-1, 0, at, at + w], [1, 0, at + 1, at + w + 1], [0, -1, at, at + 1], [0, 1, at + w, at + w + 1]]:
+				var a2: int = a + int(d[0])
+				var b2: int = b + int(d[1])
+				var off := a2 < 0 or b2 < 0 or a2 >= g.nx or b2 >= g.nz
+				if off or (g.m[b2 * g.nx + a2] == OwnGround.NONE and shut[b2 * g.nx + a2] == 0):
+					air += int(g.h[d[2]] > g.under[d[2]] or g.h[d[3]] > g.under[d[3]])
+	if inside > 0:
+		out.append("%d cells of it in the building or the hole" % inside)
+	if steep > 1.0:
+		out.append("%.2f steep" % steep)
+	if air > 0:
+		out.append("%d edges over the turf" % air)
+	return out
+
+
 static func _marks() -> int:
 	var spec := PoiBody.spec_of("shepherd_hut", 501, LANDS[0][0], LANDS[0][1], {"only_canvas": true})
 	var bad: Array[String] = []
@@ -243,6 +315,7 @@ func _run() -> void:
 		if only.is_empty() or kind in only:
 			skins.append(kind)
 	fails += _marks()
+	fails += _hill()
 	for kind: String in skins:
 		fails += await _skin(kind)
 	print("%s OG in all %d kinds: %d lay earth in voxels, %d water, %d a bank" % ["FAIL" if fails > 0 else "PASS", n[0], n[1], n[2], n[3]])
