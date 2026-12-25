@@ -88,6 +88,35 @@
       0
      ],
      "prompt": "[@interact] Read the boards",
+     "story": {
+      "line": "count",
+      "said": {
+       "whole": [
+        "A board was planed this week for somebody else. It has gone on the fire instead."
+       ],
+       "split": [
+        "Somebody has sawn a new board in two, and hung the halves up for a shelf. There's half a log on it."
+       ],
+       "names": [
+        "Beside the boards hangs a list, quite new, of everybody who is here."
+       ],
+       "goat": [
+        "Right at the edge a child has put up a very small board. It has a picture of a goat."
+       ],
+       "ruled": [
+        "One board has been planed and never cut. It stands with its face to the others."
+       ],
+       "lit": [
+        "There's a gap where a board stood ready. They burned that too, and nobody misses it."
+       ],
+       "board": [
+        "There's a new one, and it's very white. The count goes: sixty, and then they look at it."
+       ],
+       "alone": [
+        "There's a new one, and it's very white. Under the name somebody has cut three hands."
+       ]
+      }
+     },
      "title": "The boards",
      "body": [
       "There is no body under any of these. A board goes up when they stop looking.",
@@ -742,6 +771,44 @@
       0
      ],
      "prompt": "[@interact] Look at the poles",
+     "story": {
+      "line": "drum",
+      "said": {
+       "held": [
+        "Under today's colours hangs a strip of theirs, from the bridge. She folds it in when it's windy."
+       ],
+       "broken": [
+        "Somebody has hung a shoe on the middle pole. It's still waiting for its foot."
+       ],
+       "stone": [
+        "Two empty flour sacks hang from the rope, side by side. They seem to have won."
+       ],
+       "gap": [
+        "There are eight notches in the middle pole, and a place planed smooth."
+       ],
+       "burnt": [
+        "There's soot on the colours. It came over from the mill, and it has fallen on both sorts."
+       ],
+       "days": [
+        "On the middle pole there's a table of days: ours, theirs, ours, theirs, and on the seventh a drawing of two feet."
+       ],
+       "nine": [
+        "Round the middle pole goes a list of names, and round again. The first is one you know."
+       ],
+       "sleeve": [
+        "A bit of gold braid is tied round the middle pole, at the height of a cuff. Nobody has seen who did it."
+       ],
+       "named": [
+        "A nail in the middle pole, at the height of a head, has nothing hanging on it. A coat used to hang there."
+       ],
+       "victory": [
+        "There's a wreath on the middle pole for ninety of the enemy. They sent it themselves."
+       ],
+       "alone": [
+        "Eight people have cut a mark in the middle pole. They left room for one."
+       ]
+      }
+     },
      "title": "Three poles, one town",
      "body": [
       "The colours on the middle pole are those of {realm}.",

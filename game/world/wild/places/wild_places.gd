@@ -179,6 +179,12 @@ class Terrain extends RefCounted:
 		return []
 	func height(_x: float, _z: float) -> float:
 		return 0.0
+	func grounds(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:      # height at many points
+		var out := PackedFloat64Array()
+		out.resize(xs.size())
+		for i in xs.size():
+			out[i] = height(xs[i], zs[i])
+		return out
 	func road_edge(_x: float, _z: float) -> float:      # metres from the nearest road's edge (negative on it)
 		return 999.0
 	func river_edge(_x: float, _z: float) -> float:     # metres from the river's edge (negative in it)

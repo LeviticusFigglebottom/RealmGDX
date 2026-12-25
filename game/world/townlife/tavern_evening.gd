@@ -50,7 +50,7 @@ static func did(hours: Array, kind: String, from := 5, until := 18) -> bool:
 	return false
 
 
-## Why `r` sits here tonight: "mourn", "stall", "field_<season>", "work", "fair", "water", "old", "young" or "idle", by what the hours of his day were.
+## Why `r` sits here tonight: "mourn", "stall", "field_<season>", "work", "rest" (his house was shut), "fair", "water", "old", "young" or "idle", by what the hours of his day were.
 static func why_of(r: Dictionary, hours: Array, ctx: Dictionary, st: Dictionary) -> String:
 	var id := String(r["id"])
 	if bool(st.get("sorrow", false)) and did(hours, "mourn"):
@@ -59,13 +59,26 @@ static func why_of(r: Dictionary, hours: Array, ctx: Dictionary, st: Dictionary)
 		return "stall"
 	if did(hours, "field"):
 		return "field_" + String(SEASONS[clampi(int(st.get("season", 1)), 0, 3)])
-	if CityDay.work_of(r, ctx) != "":
+	if CityDay.work_of(r, ctx) != "" and (did(hours, "work") or did(hours, "inside")):
 		return "work"
+	if bool(st.get("rest", false)) and CityDay.work_of(r, ctx) != "":
+		return "rest"
 	if bool(st.get("feast", false)):
 		return "fair"
 	if (ctx.get("water", {}) as Dictionary).has(id):
 		return "water"
 	return {"elder": "old", "youth": "young"}.get(String(r.get("age_band", "")), "idle")
+
+
+## What brings the quarter `row` (of `quarters`) here today: its first saying whose `if` is among `so`, else one of those without.
+static func today_of(row: Dictionary, so: Array, u: int) -> String:
+	var plain: Array = []
+	for t: Dictionary in row.get("today", []):
+		if String(t.get("if", "")) == "":
+			plain.append(t)
+		elif String(t["if"]) in so:
+			return String(t["say"])
+	return String((plain[posmod(u, plain.size())] as Dictionary)["say"]) if not plain.is_empty() else ""
 
 
 # ------------------------------------------------------------------ One and Out

@@ -775,13 +775,22 @@ static func requires_met(snap: Dictionary, def: Dictionary) -> bool:
 			"young_town":                   # nobody over them, or a colony far from one
 				if not _rule_of(snap, ours) in ["none", "colony"]:
 					return false
+			"feuding_land":                 # many small lords, and none of them large (TownWorld's `feuding`)
+				if _rule_of(snap, ours) != "feuding":
+					return false
+			"hungry_land":                  # the roads are walked by night (TownWorld.is_hungry), whoever rules
+				if not bool(snap.get("hungry", false)):
+					return false
 			_:
 				return false
 	return true
 
 
 ## What kind of rule the walked town stands under (TownWorld.facts `rule`), from the snapshot's realms.
+## "hungry" goes before all of them, as in the square (towns/sights.json): a town has one story of its own, not two.
 static func _rule_of(snap: Dictionary, ours: int) -> String:
+	if bool(snap.get("hungry", false)):
+		return "hungry"
 	var all := (snap.get("realms", []) as Array).filter(func(r: Variant) -> bool:
 		return r is Dictionary and bool((r as Dictionary).get("alive", true)) and int((r as Dictionary).get("settlements", 0)) > 0)
 	var held := 0
