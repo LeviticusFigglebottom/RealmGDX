@@ -599,7 +599,7 @@
      ],
      "end": "fetched",
      "hours": 4,
-     "say": "{fisher} says nothing at all, and then puts the knife on the table, the one that isn't for fish. They go over to {other} in the afternoon, {fisher} and {elder} on one cart. They come back with three men more than they left with, carrying a boat between them. Nobody casts a net that evening."
+     "say": "{fisher} says nothing at all, and then takes the knife out of the belt, the one that isn't for fish, and drives it into the doorpost, and leaves it there. They go over to {other} in the afternoon, {fisher} and {elder} on one cart. They come back with three men more than they left with, carrying a boat between them. Nobody casts a net that evening."
     },
     {
      "id": "tell",
@@ -1958,21 +1958,15 @@
      "price_bp": 300,
      "look": [
       [
-       "sack",
-       -2.6,
-       0.8,
+       "patrol_barrier",
+       -3.0,
+       1.4,
        0
       ],
       [
-       "pail",
-       2.6,
-       0.8,
-       0
-      ],
-      [
-       "barrel",
-       3.3,
-       0.9,
+       "rubble",
+       3.0,
+       1.0,
        0
       ]
      ],
@@ -2233,13 +2227,13 @@
       "if": [
        "found"
       ],
-      "say": "{weaver} sees the thread with the ears on it and shuts the door behind you. \"If {lender} takes the flock, I've a loom and nothing to put on it. So I walked them over in the night. {shepherd} opened the gate and didn't ask me one single question.\" {weaver} has to stop for a moment. \"Do you know how seldom that happens?\"",
+      "say": "{weaver} sees the thread with the ears on it, and draws you round the corner by the sleeve. \"If {lender} takes the flock, I've a loom and nothing to put on it. So I walked them over in the night. {shepherd} opened the gate and didn't ask me one single question.\" {weaver} has to stop for a moment. \"Do you know how seldom that happens?\"",
       "marks": [
        "owned"
       ]
      },
      {
-      "say": "\"Sheep? I had some. They died.\" The loom behind {weaver} is empty, and very clean. \"Everything dies. Good day to you.\""
+      "say": "\"Sheep? I had some. They died.\" {weaver}'s fingers go on working at something that isn't there. \"Everything dies. Good day to you.\""
      }
     ]
    },
@@ -2293,7 +2287,7 @@
       "owned"
      ],
      "end": "shorn",
-     "hours": 5,
+     "hours": 12,
      "say": "Half the village turns up with shears, and nobody has asked them to. They do the whole flock, so that one naked sheep looks like another. By dawn {weaver}'s debt is lying in the shed in bales. The sheep are standing about, looking insulted."
     },
     {
@@ -2398,28 +2392,28 @@
      "price_bp": -400,
      "look": [
       [
-       "yarn_basket",
+       "sack",
        -2.6,
        0.8,
        0
       ],
       [
-       "yarn_basket",
-       -3.3,
-       1.1,
+       "sack",
+       -3.4,
+       0.9,
        60
       ],
       [
        "sack",
-       2.6,
-       0.8,
-       0
+       -3.0,
+       1.7,
+       20
       ],
       [
-       "sack",
-       3.4,
-       1.0,
-       40
+       "bench",
+       2.8,
+       0.8,
+       0
       ]
      ],
      "other_look": [
@@ -2480,7 +2474,7 @@
      "road": "Somebody sold a weaver's sheep for silver, over in {village}. They'll tell you what the fellow looked like, too. A good deal like you, as it happens.",
      "week": {
       "who": "lender",
-      "say": "\"Business is business,\" says {lender}, \"and people here used to know that.\" Nobody else is sitting anywhere near. \"Have something on me. Stay a while. You needn't talk, if you'd rather not.\"",
+      "say": "\"Business is business,\" says {lender}, \"and people here used to know that.\" Nobody else is standing anywhere near. \"Have something on me. Stay a while. You needn't talk, if you'd rather not.\"",
       "give": 10
      }
     },
@@ -2521,7 +2515,7 @@
      "road": "Four men with sticks against one shepherd, in {village}. And the gate was open the whole time, that's what gets me.",
      "week": {
       "who": "lender",
-      "say": "\"I never said that they should hit anybody.\" {lender} says it to the table. \"I said, be firm. I've gone through it again and again. That's what I said, be firm.\"",
+      "say": "\"I never said that they should hit anybody.\" {lender} says it to the ground. \"I said, be firm. I've gone through it again and again. That's what I said, be firm.\"",
       "give": 0
      }
     }
@@ -2619,7 +2613,7 @@
       "not": [
        "told"
       ],
-      "say": "\"Late? He's always late. He sings when he comes to the last bend, so that we've time to put the pot on.\" There are two bowls on the table. {waiting} moves one of them a little. \"I've put it on twice already. It's all right. It's soup, it only gets better.\"",
+      "say": "\"Late? He's always late. He sings when he comes to the last bend, so that we've time to put the pot on.\" {waiting} is carrying two bowls, and wipes one of them, which is dry. \"I've put it on twice already. It's all right. It's soup, it only gets better.\"",
       "marks": [
        "pot"
       ]
@@ -2628,7 +2622,7 @@
       "if": [
        "told"
       ],
-      "say": "\"Yes,\" says {waiting}. \"I know. You told me.\" There's one bowl on the table now."
+      "say": "\"Yes,\" says {waiting}. \"I know. You told me.\" There's only one bowl now."
      }
     ]
    },
@@ -2692,7 +2686,7 @@
      "marks": [
       "told"
      ],
-     "say": "{waiting} takes the pot off the fire, very carefully, and stands there with it. \"Did he sing?\" You don't know what to say to that. \"No. No, how could you know.\" Then, much later: \"There was a load. It was for all of us here, for the winter. Half of it would do, if somebody's got it. Half would do. I don't want any trouble.\""
+     "say": "{waiting} sets the one bowl into the other, very carefully, and stands there with them. \"Did he sing?\" You don't know what to say to that. \"No. No, how could you know.\" Then, much later: \"There was a load. It was for all of us here, for the winter. Half of it would do, if somebody's got it. Half would do. I don't want any trouble.\""
     },
     {
      "id": "send",
@@ -2728,7 +2722,7 @@
      ],
      "pay": "hush",
      "end": "kept",
-     "say": "{trader} holds the bill to the candle, and it's a surprisingly small flame. Then you get your money. Then {trader} asks whether you'd like a drink, and you both stand there and wait for somebody to say something to drink to."
+     "say": "{trader} holds the bill to the lamp, and it's a surprisingly small flame. Then you get your money. Then {trader} asks whether you'd like a drink, and you both stand there and wait for somebody to say something to drink to."
     }
    ],
    "goal": [
@@ -2841,10 +2835,10 @@
         "if": [
          "buried"
         ],
-        "say": "The wooden horse is standing on the table. Somebody has finished the ears. \"They're too long,\" says {waiting}. \"I'm no good at it. They've got to stay like that now.\" Some coins are lying ready beside it, counted. \"The village put it together. Do take it. We're bad at owing.\""
+        "say": "{waiting} has the wooden horse along. Somebody has finished the ears. \"They're too long,\" says {waiting}. \"I'm no good at it. They've got to stay like that now.\" The other hand holds some coins, counted. \"The village put it together. Do take it. We're bad at owing.\""
        },
        {
-        "say": "There's one bowl on the table, and somebody else's coat on the hook: people take turns here to come and eat with {waiting}. \"I've never had so much company,\" says {waiting}. \"He'd have hated it. Here, the village put this together. We're bad at owing.\""
+        "say": "People take turns here to come and eat with {waiting}. \"I've never had so much company,\" says {waiting}. \"He'd have hated it. Here, the village put this together. We're bad at owing.\""
        }
       ],
       "give": 35

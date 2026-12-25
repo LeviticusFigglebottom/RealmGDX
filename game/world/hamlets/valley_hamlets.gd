@@ -21,6 +21,7 @@ const DRAW_M := 220.0                 # nearer than this the things before a wor
 const REPLY_S := 12.0                 # an answer later than this answers nothing
 
 var last: Dictionary = {}             # the last thing done (tests)
+var quiet_why := ""                   # why nobody was overheard at the last look (tests)
 var log: Array[Dictionary] = []       # {day, hid, what, ...} (tests, the measure)
 
 var _poll_t := 0.0
@@ -309,7 +310,8 @@ func _overheard(lv: Node, body: Node3D) -> void:
 				_reply = {}
 				return
 		return
-	if near.size() < 2 or int(_bark_day.get(_in, -1)) == day or _trouble_first(lv, slot, run):
+	quiet_why = "nobody" if near.size() < 2 else ("said" if int(_bark_day.get(_in, -1)) == day else ("crisis" if _trouble_first(lv, slot, run) else ""))
+	if quiet_why != "":
 		return
 	var pairs: Array = []
 	if HamletBook.open(run):
@@ -328,6 +330,7 @@ func _overheard(lv: Node, body: Node3D) -> void:
 			_reply = {"text": HamletBook.fill(run, String(pair[1])), "not": a.key, "until": _now + REPLY_S}
 			log.append({"day": day, "hid": _in, "what": "overheard", "text": HamletBook.fill(run, String(pair[0])), "who": a.key})
 			return
+	quiet_why = "gate" if gate.has_room() else "strip"
 
 
 static func _say(gate: AmbientBarkGate, a: SettlementCrowd.Agent, line: String, body: Node3D, exchange: bool) -> bool:
@@ -338,7 +341,8 @@ static func _say(gate: AmbientBarkGate, a: SettlementCrowd.Agent, line: String, 
 
 static func _trouble_first(lv: Node, slot: int, run: Dictionary) -> bool:
 	var rec: Dictionary = EnteringLog.of(_session(lv)).towns(slot).get(String(run["sid"]), {})
-	return not rec.is_empty() and bool(rec["open"]) and not bool(rec["heard"])
+	var pt := PlaceTroubles._of(lv)
+	return pt != null and pt._tries > 0 and not rec.is_empty() and bool(rec["open"]) and not bool(rec["heard"])
 
 
 # ------------------------------------------------------------------ in the talk (SettlementTalk)

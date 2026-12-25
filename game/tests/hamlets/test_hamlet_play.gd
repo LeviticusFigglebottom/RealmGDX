@@ -72,6 +72,9 @@ func _run() -> void:
 	await p.to_daytime(8.0, 16.0)
 	var talk := await _overheard(rec, hid)
 	_gate("HP2", not stands.is_empty() and talk.size() == 2, "things stand before the workhouse, and two of the village are overheard", "%s; %s" % [str(stands.map(func(t: Dictionary) -> String: return t["model"])), str(talk)])
+	if "hear" in OS.get_cmdline_user_args():
+		await _end()
+		return
 	await _ask_anybody(run, rec)
 	var saved := false
 	var went := {}
@@ -123,7 +126,7 @@ func _overheard(rec: Dictionary, hid: String) -> Array:
 			await p.idle(1.0)
 			if (said.call() as Array).size() >= 2:
 				return said.call()
-	print("  nobody was overheard: near %s, barks of the gate %s" % [str(SettlementTalk.crowd_of(p.v).drawn_agents().filter(func(a: SettlementCrowd.Agent) -> bool: return a.pos.distance_to(p.pos()) < 14.0).map(func(a: SettlementCrowd.Agent) -> String: return a.key)), str(p.v.ai_director.gate.log.slice(-4))])
+	print("  nobody was overheard (%s; the strip %.1f s, taken till %.1f): near %s, barks of the gate %s" % [p.hamlets().quiet_why, p.v.ai_director.gate.now_s, p.v.ai_director.gate._current_until_s, str(SettlementTalk.crowd_of(p.v).drawn_agents().filter(func(a: SettlementCrowd.Agent) -> bool: return a.pos.distance_to(p.pos()) < 14.0).map(func(a: SettlementCrowd.Agent) -> String: return a.key)), str(p.v.ai_director.gate.log.slice(-4))])
 	return said.call()
 
 
@@ -185,7 +188,7 @@ func _outside(run: Dictionary) -> void:
 	await p.travel(at, 1.6, 60.0)
 	p.look_at(at)
 	await p.frames(30)
-	print("  by %s: '%s'" % [run["v"]["place"], p.prompt()])
+	print("  by %s: '%s' (he at %s, it at %s, the place at %s)" % [run["v"]["place"], p.prompt(), str(p.pos().round()), str(at.round()), str(run["place"]["cm"])])
 	await p.key(KEY_E)
 	await p.frames(10)
 	print("  %s" % str(p.card_spec().get("body", "")))
@@ -225,12 +228,19 @@ func _after(rec: Dictionary, hid: String) -> void:
 		await p.wait_key()
 	await p.to_daytime(8.5, 15.0)
 	var folk := ""
-	for a: SettlementCrowd.Agent in SettlementTalk.crowd_of(p.v).drawn_agents():
-		if String(a.town.rec["id"]) == String(rec["id"]) and HamletBook.role_of(run, a.key) == "" and a.age != "child":
-			if await p.talk_with(a.key):
-				await _leave()
-				folk = HamletBook.folk(run, String(rec["id"]))
-				break
+	for _i in 6:
+		if folk != "":
+			break
+		await p.travel(c_of(rec), 14.0, 200.0)
+		var there: Array = SettlementTalk.crowd_of(p.v).drawn_agents().filter(func(a: SettlementCrowd.Agent) -> bool: return String(a.town.rec["id"]) == String(rec["id"]) and HamletBook.role_of(run, a.key) == "" and a.age != "child")
+		there.sort_custom(func(a: SettlementCrowd.Agent, b: SettlementCrowd.Agent) -> bool: return a.pos.distance_to(p.pos()) < b.pos.distance_to(p.pos()))
+		print("  %s day %d, he is at %s, %d of the village about" % [p.clock_str(), p.day(), str(p.pos().round()), there.size()])
+		if there.is_empty():
+			await p.to_daytime(8.5, 15.0)
+			await p.idle(3.0)
+		elif await p.talk_with(there[0].key):
+			await _leave()
+			folk = HamletBook.folk(run, String(rec["id"]))
 	_gate("HP6b", bp != 0 and folk != "" and p.heard.any(func(h: String) -> bool: return h.contains(folk)), "the day after, the first he speaks with says what the village is now; its prices are other by %d in the thousand" % (bp / 10), folk)
 	await p.travel(place, 16.0, 500.0)
 	var want := int(run["end_day"]) + int(HamletBook.rule("after_days"))
