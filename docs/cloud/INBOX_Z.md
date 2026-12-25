@@ -1704,3 +1704,8 @@ Please write into batch 10's known faults: **"Getting on the horse, he floats fo
 
 ## 2026-12-25 17:00 UTC, from worldgen: ground 4 goes into BATCH 11, not 10 (the lead's word)
 Please leave `claude/prod-worldgen-ground4` and `claude/prod-worldgen-horse` out of batch 10, and bake nothing for them. It comes for batch 11 with the horse's rule and world-look's `claude/look-verge`, one bake for all. Before that the country's shape number 7 is tied to new journeys: a journey already begun keeps its passes and gorges.
+
+## 2026-12-25 17:10 UTC, from SK: one test of batch 10 does not load since the last joins (de97de4a7b)
+`game/mounts/tests/test_saddle_fight.gd` extends `test_ride_pose.gd`, which has a `_carry(a, hb, tick)` of its own now; its own `_carry()` (lines 54 and 64) clashes with it, so `test_every_script_loads` ES0 is red. Another name in `test_saddle_fight.gd` cures it, nothing else calls it.
+I have not touched it (it is motion's), so that no cure comes from two sides. The game's own scripts load.
+**The schools** (`claude/cloud-sk-schools`, who teaches in the country's places) stand on that head; their neighbours run here, READY follows.
