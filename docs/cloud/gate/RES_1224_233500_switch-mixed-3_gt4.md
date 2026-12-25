@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-mixed-3_gt4 (part, 00:23 UTC, 1 to come)
+# Result 1224_233500_switch-mixed-3_gt4 (part, 00:24 UTC, 3 to come)
 - branch: claude/cloud-t-switch; run on 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 4 pass, 2 not green; SCRIPT ERROR 0
+- 4 pass, 3 not green; SCRIPT ERROR 0
 
 **Taken by GT4: test_ws3_talk, test_ws3_valley_talk_live, test_martas_room, test_health_and_minute, test_talk_face_valley, test_ws9_census_valley, test_ws9_census_hamlet, test_walk_round_live, test_vault_hero.** What is not named here is not mine. REALM_REGION unset; a red row runs once more with REALM_REGION=0 (the rows so named).
 
@@ -14,6 +14,7 @@
 | test_martas_room | - | PASS | 106 | 5.2 | 0 | 1414 | 4d04747b |
 | test_health_and_minute | - | PASS | 267 | 4.1 | 0 | 2828 | 4d04747b |
 | test_talk_face_valley | - | PASS | 82 | 3.8 | 0 | 1414 | 4d04747b |
+| test_ws9_census_valley | - | RED (exit 1) | 85 | 3.7 | 0 | 1414 | 4d04747b |
 
 test_ws3_talk, the failing lines:
 ```
@@ -27,4 +28,16 @@ CHECK FAIL T3 the clerk's request hook names the work on the board and offers to
 CHECK FAIL T3 "I'll take it on" accepts it via accept_from_hook into the journal ["errand_guild_timber", ""]
 ```
 
-To come: test_ws9_census_valley
+test_ws9_census_valley, the failing lines:
+```
+  [FAIL][estimate_start_view] estimate_start_view = 66 (budget 35)
+  [FAIL][estimate_start_view] estimate_start_view = 66 (budget 35)
+  [FAIL][estimate_worst_heading] estimate_worst_heading = 81 (budget 48)
+  [FAIL][estimate_worst_heading] estimate_worst_heading = 81 (budget 48)
+  [FAIL][geometry] geometry = 72 (budget 49)
+  [FAIL][geometry] geometry = 72 (budget 49)
+  [FAIL][mesh_surfaces] mesh_surfaces = 73 (budget 50)
+  [FAIL][mesh_surfaces] mesh_surfaces = 73 (budget 50)
+```
+
+To come: test_ws9_census_hamlet, test_walk_round_live, test_vault_hero
