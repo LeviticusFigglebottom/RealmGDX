@@ -252,7 +252,7 @@ func cut_hill(ce: Vector2, m: Callable, foot: PackedVector2Array, clean: Callabl
 				var h := VoxelVolume.hash3(i, k * 3, salt + 41)
 				var mid := (a + b + d) / 3.0
 				var cc := _land_c(mid.x, mid.z, h, 0.96 + 0.07 * h) if green == "land" else col(green, h)
-				cc = cc.lerp(col("trodden", h), smoothstep(0.62, 0.42, nm.y))      # too steep for grass
+				cc = cc.lerp(col("trodden", h), smoothstep(0.56, 0.30, nm.y) * smoothstep(0.35, 0.75, VoxelVolume.hash3(i / 2, k / 2, salt + 43)))      # on a steep flank it holds in patches
 				cc.a = 1.0
 				tri(a, b, d, nm, cc, cc, cc, Vector3.ZERO, STONE, Vector2(mid.x, mid.z))
 				_wall3(a, b, d)

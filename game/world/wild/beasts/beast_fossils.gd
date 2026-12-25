@@ -27,7 +27,7 @@ func _fossil_bed() -> void:
 	var beds: Array = []
 	var cx := 0.0                                       # the middle of the scholar's cut, how wide it is, and how far back
 	var half := 4.7
-	var face := -5.0
+	var face := rr(-6.2, -3.8)
 	var high := 0.0
 	var dip := rr(0.025, 0.06) * s
 	var tent := Vector2(-s * 6.4, 0.6)
@@ -35,7 +35,7 @@ func _fossil_bed() -> void:
 	# the hill: how far it reaches to +x and -x of its brow, back, and forward on either hand (the tent's hand stays open)
 	var brow := Vector2(0.0, face - rr(0.9, 1.8))
 	var wide := Vector2(10.0, 10.0)
-	var back := rr(7.0, 8.4)
+	var back := rr(7.8, 8.8)
 	var fore := Vector2(rr(4.2, 5.2), rr(4.2, 5.2))
 	var ends := Vector2(rr(2.0, 3.6), rr(2.0, 3.6))
 	var step := Vector3(0, 0, 0)                          # a second brow upon it: x, how wide, how much higher
@@ -65,7 +65,7 @@ func _fossil_bed() -> void:
 			half = 4.3
 			brow.x = cx + rr(-0.6, 0.6)
 			wide = Vector2(rr(7.4, 8.8), rr(7.4, 8.8))
-			back = rr(6.8, 7.8)
+			back = rr(7.4, 8.2)
 			ends = Vector2(rr(1.4, 2.2), rr(1.4, 2.2))
 		_:                                              # two hills with a gully washed out between
 			high = rr(3.4, 4.6)
