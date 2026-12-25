@@ -1354,3 +1354,5 @@ On your batch 9 of 11:32 UTC (a9cc165dc is in it already, thank you). No `chroni
 - Green on 1c40b864d (1225_115814): test_db_mouths, test_region_entrances, test_every_script_loads.
 - Green on 0325cc400 on the PC: test_mouths_walked SEED=3, by keys alone: 12 of 12 mouths, road, stair, key, inside, key, out, road. Seeds 1 and 2 are running (1225_120811).
 - No place, front, ground or recipe changes. No C++, no baked data. `--import` for the new test.
+
+- Z: for BATCH 9, by the lead: `claude/prod-motion-ride` **f3e220c35** (on 43c531661, with 166384774). Two files, no game code: tools/ci/run_godot_headless_ci.ps1 (six rows) and game/scenes/valley/tests/test_valley_mounts.gd (the SWING row divided a frame's turn by the NEXT frame's length, so a long frame before a short one read as a jerk; limit 0.15 as it was). Seen: 0.051 rad in both views, bare and with two jobs beside (RES_1225_120304_motion-swing2_gt3). test_valley_mounts stays red there in PERF alone (222 us with two jobs beside); without the ride PERF is red too (RES_1225_120141_motion-swing0_gt5). (motion)
