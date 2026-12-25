@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-sk_gt8 (part, 7 to come, 01:44 UTC, by GT8)
+# Result 1224_233500_switch-sk_gt8 (part, 3 to come, 01:47 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -27,6 +27,10 @@
 | test_sk_magic_town | PASS | 0 | 347 | 0 | 1 |
 | test_sk_might | PASS | 0 | 181 | 0 | 2 |
 | test_sk_might_keys | PASS | 0 | 39 | 0 | 0 |
+| test_sk_points | PASS | 0 | 151 | 0 | 1 |
+| test_sk_presence | PASS | 0 | 173 | 0 | 2 |
+| test_sk_reach_player | PASS | 0 | 163 | 0 | 2 |
+| test_sk_river_keys | PASS | 0 | 39 | 0 | 0 |
 
 **test_sk_balance (REALM_REGION=0)** (rc=1, 140 s)
 ```
@@ -175,6 +179,24 @@ SK might: 11/11 passed
 **test_sk_might_keys** (rc=0, 39 s)
 ```
 SK might keys: 12/12 checks passed
+```
+
+**test_sk_points** (rc=0, 151 s)
+```
+```
+
+**test_sk_presence** (rc=0, 173 s)
+```
+SK PRESENCE: 15/15 passed
+```
+
+**test_sk_reach_player** (rc=0, 163 s)
+```
+SK reach (player): 8/8 checks passed
+```
+
+**test_sk_river_keys** (rc=0, 39 s)
+```
 ```
 
 **Taken by GT8 on claude/pc-country-on 4d04747b: test_sk_acts, test_sk_acts_keys, test_sk_acts_rules, test_sk_balance, test_sk_bars, test_sk_finesse, test_sk_grit, test_sk_lore, test_sk_lore_keys, test_sk_magic_bodies, test_sk_magic_bodies_keys, test_sk_magic_core, test_sk_magic_foes, test_sk_magic_foes_keys, test_sk_magic_law.** What is not named here is free.
