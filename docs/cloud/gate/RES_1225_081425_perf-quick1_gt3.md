@@ -1,7 +1,7 @@
-# Result 1225_081425_perf-quick1_gt3 (part, 2 to come, 09:51 UTC, by GT3)
+# Result 1225_081425_perf-quick1_gt3 (part, 1 to come, 09:54 UTC, by GT3)
 - branch: claude/prod-perf-quicksave @ e233425bc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_leaving_asks, test_valley_save_behind_play.after_the_lands_tick.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_valley_save_behind_play.after_the_lands_tick.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_quick_save_behind_play: the save is right in all that was asked; the TEST needs two mends.**
 
@@ -15,12 +15,13 @@ These three save suites start a second game from inside: about 8 GB each.
 
 **test_valley_save_behind_play: 3 of 4, and the red is an old one, not this branch's.** `FAIL V1 two days pass while it is written ...: the file holds the moment it was asked for ["ECON"]` is letter for letter the row GT4 had on 4d04747b0 (RES_1224_233500_switch-first-a_gt4: only the valley's market differs; its cause was left open there). The new test_quick_save_behind_play says in a comment what may be the cause: the land writes its day's stock on the board each half second AND with every save, so a reading made before its first tick lacks it. GT3 asks a copy that waits ValleyLand.TICK_S + 0.2 s before the first reading: row `after_the_lands_tick`.
 
-5 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_failed_quick_load_keeps_band, test_owned_places, test_playable_world_wiring, test_quick_save_behind_play.gate_opened_by_a_high_task, test_valley_save_behind_play
+6 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_failed_quick_load_keeps_band, test_leaving_asks, test_owned_places, test_playable_world_wiring, test_quick_save_behind_play.gate_opened_by_a_high_task, test_valley_save_behind_play
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | PASS | 187 | 2.9 | 2 |
 | test_failed_quick_load_keeps_band | PASS | 139 | 4.2 | 1 |
+| test_leaving_asks | PASS | 238 | 5.5 | 1 |
 | test_owned_places | **red** | 465 | 4.8 | 1 |
 | test_playable_world_wiring | **red** | 165 | 5.3 | 1 |
 | test_quick_save_behind_play | **red** | 1691 | 3.9 | 1 |
