@@ -1,4 +1,4 @@
-# Result 1225_103351_dungeons_gt8 (part, 18 to come, 11:20 UTC, by GT8)
+# Result 1225_103351_dungeons_gt8 (part, 17 to come, 11:23 UTC, by GT8)
 - branch: claude/prod-places@f35150f8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | build_3 | PASS | 0 | 646 | 0 | 0 |
 | build_4 | PASS | 0 | 621 | 0 | 0 |
 | build_5 | PASS | 0 | 528 | 0 | 0 |
+| byhand_borrowed_supper | PASS | 0 | 281 | 0 | 0 |
 | byhand_pure | **FAIL** | 1 | 571 | 0 | 0 |
 | test_db_site_after | PASS | 0 | 48 | 0 | 0 |
 | test_lord_halls | PASS | 0 | 713 | 0 | 0 |
@@ -37,6 +38,14 @@ SUMMARY: 20/20 PASS, 0 FAIL
 **build_5** (rc=0, 528 s)
 ```
 SUMMARY: 20/20 PASS, 0 FAIL
+```
+
+**byhand_borrowed_supper** (rc=0, 281 s)
+```
+PASS lines: 22
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 22/22 PASS, 0 FAIL
 ```
 
 **byhand_pure** (rc=1, 571 s)
