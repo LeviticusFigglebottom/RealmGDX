@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-mixed-3_gt4 (part, 01:35 UTC, 6 to come)
+# Result 1224_233500_switch-mixed-3_gt4 (part, 01:42 UTC, 5 to come)
 - branch: claude/cloud-t-switch; run on 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 35 pass, 7 not green; SCRIPT ERROR 3
+- 36 pass, 7 not green; SCRIPT ERROR 3
 
 **Taken by GT4: test_ws3_talk, test_ws3_valley_talk_live, test_martas_room, test_health_and_minute, test_talk_face_valley, test_ws9_census_valley, test_ws9_census_hamlet, test_walk_round_live, test_vault_hero, test_vault_fight, test_vault_journey, test_arrival_view, test_no_unseen_wall, test_border_walk_1, test_border_walk_2, test_border_walk_3, test_border_walk_4, test_hub_bridge_ridden, test_m_collectors_live, test_m_caravan_road, test_m_realm_watch, test_l10n_runtime_leak_audit, test_settlement_start, test_db_boss_bodies, test_db_first_room, test_db_secret_search, test_db_loot_ten, test_db_trophy, test_db_bots, test_l10n_locale_pack_override, test_m13_sdk_scaffold_roundtrip, test_institutional_realm_hub, test_realm_enterprise_hub, test_realm_civic_martial_hub, test_realm_artisans_hub, test_realm_agrarian_hub, test_realm_court_spectacle_hub, test_pages_after_load, test_overhaul_p1_ui_detox, test_live_play_fixes_a, test_live_play_fixes_b, test_measured_ride, test_valley_life, test_valley_soak, test_gauge_depth.** What is not named here is not mine. REALM_REGION unset; a red row runs once more with REALM_REGION=0 (the rows so named).
 
@@ -55,6 +55,7 @@
 | test_db_boss_bodies | - | RED (exit 2) | 957 | 2.5 | 3 | - | 4d04747b |
 | test_live_play_fixes_a | --fixed-fps 60 | PASS | 103 | 3.7 | 0 | 1414 | 4d04747b |
 | test_pages_after_load | - | PASS | 194 | 4.1 | 0 | 1415 | 4d04747b |
+| test_db_bots | - | PASS | 1109 | 3.7 | 0 | - | 4d04747b |
 
 test_ws3_talk, the failing lines:
 ```
@@ -112,4 +113,4 @@ SCRIPT ERROR: Invalid call. Nonexistent function 'boss_rec' in base 'Nil'.
 FAIL watchdog
 ```
 
-To come: test_db_bots, test_live_play_fixes_b, test_measured_ride, test_valley_life, test_valley_soak, test_gauge_depth
+To come: test_live_play_fixes_b, test_measured_ride, test_valley_life, test_valley_soak, test_gauge_depth
