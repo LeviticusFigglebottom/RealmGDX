@@ -4036,11 +4036,11 @@ func _quick_key_over_a_page(event: InputEvent) -> bool:
 
 var _over_page: OverPageLine = null
 
-func say_over_page(text: String) -> void:
+func say_over_page(text: String, seconds: float = OverPageLine.SECONDS) -> void:
 	if _over_page == null or not is_instance_valid(_over_page):
 		_over_page = OverPageLine.new()
 		add_child(_over_page)
-	_over_page.say(text, hud_orchestrator.text_scale if hud_orchestrator != null else 1.0)
+	_over_page.say(text, hud_orchestrator.text_scale if hud_orchestrator != null else 1.0, seconds)
 
 
 static func _action_pressed(event: InputEvent, action_id: StringName, exact_match := false) -> bool:
