@@ -91,6 +91,7 @@ func _run() -> void:
 			_ok("CF10", t.rest <= CALF_CM, "... and at rest its hem hangs %.1f cm behind his calf" % t.rest)
 		_ok("CF9", stiff.fore > FORE_CM, "planted, one stiff piece: %.1f cm" % stiff.fore)
 		_ok("CF10", _open_hem(b) > CALF_CM, "planted, the hem held out: %.1f cm" % _open_hem(b))
+		print("       the board ends %.2f down the cloak, which gives way by %.0f mm there" % [b.rig._strap_at.x, b.rig._strap_at.y * 1000.0])
 		_ok("CF8", stays.board > BOARD_CM, "planted, the board does not go with the cloth: that is %.1f cm before it" % stays.board)
 		b.queue_free()
 	print("CLOAK FALLS: %d of %d" % [_n - _bad, _n])
@@ -131,7 +132,7 @@ func _boots(a: RigActor, way: Vector3, flat := false) -> Dictionary:
 	var v := Vector3.ZERO
 	for f in 330:
 		if f == 40:
-			a.rig._cloak_off.x = -1.0             # it hangs as it does when he has long stood
+			a.rig._cloak_off.y = -1.0             # it hangs as it does when he has long stood
 		v = v.move_toward(way if f >= 60 and f < 270 else Vector3.ZERO, GAIN * DT)
 		a.anim.speed = v.length()
 		a.anim.local_vel = v
@@ -257,19 +258,31 @@ static func boots_through(rig: VoxelRig, skin: Array, flat := false) -> Array:
 	var cloth := TriangleMesh.new()
 	cloth.create_from_faces(faces)
 	var out := [0.0, Vector3.ZERO, 0, 0.0, 0, 0.0, -INF, INF, Vector3.ZERO]
-	var hips := (inv * rig.drawn_bone(0)).affine_inverse()
+	var hips := inv * rig.drawn_bone(0).origin          # (his hips are turned aside on guard: forward is where his trunk faces)
+	var up := (inv.basis * Vector3.UP).normalized()
+	var ahead := (Vector3.BACK - up * up.z).normalized()
 	var low := INF
 	for p in at:                          # how far forward of the middle of his hips the cloth is, from his belt down (cm)
 		low = minf(low, p.y)
-		if (hips * p).y < 0.0 and (hips * p).z * 100.0 > out[6]:
-			out[6] = (hips * p).z * 100.0
-			out[8] = (hips * p * 16.0).snapped(Vector3.ONE * 0.1)
+		if (p - hips).dot(up) < 0.0 and (p - hips).dot(ahead) * 100.0 > out[6]:
+			out[6] = (p - hips).dot(ahead) * 100.0
+			out[8] = ((p - hips) * 16.0).snapped(Vector3.ONE * 0.1)
 	for c: Array in skin[3]:              # how near his calves it hangs at its hem (cm)
 		var p := _skinned(c, xf)
 		if p.y > low + 0.02 and p.y < low + 0.14:
 			var back := cloth.intersect_ray(p, Vector3.FORWARD)
 			if not back.is_empty():
 				out[7] = minf(out[7], (p.z - (back["position"] as Vector3).z) * 100.0)
+	var on := rig.sockets.get(&"shield_back") as Node3D
+	var wood := PackedVector3Array()
+	var board: TriangleMesh = null
+	if on != null:
+		var from := (rig.bones[&"torso"] as Node3D).global_transform.affine_inverse()
+		for m: MeshInstance3D in on.find_children("*", "MeshInstance3D", true, false):
+			wood.append_array(from * m.global_transform * m.mesh.get_faces())
+	if not wood.is_empty():
+		board = TriangleMesh.new()
+		board.create_from_faces(wood)
 	for c: Array in skin[2] + skin[3]:
 		var p := _skinned(c, xf)
 		if p.x < box.position.x or p.x > box.end.x or p.y < box.position.y or p.y > box.end.y or p.z > 0.0:
@@ -284,17 +297,10 @@ static func boots_through(rig: VoxelRig, skin: Array, flat := false) -> Array:
 		if absf((before["normal"] as Vector3).z) < 0.5:
 			continue
 		var deep := ((before["position"] as Vector3).z - p.z) * 100.0
-		if deep > float(out[0]):
+		if deep > float(out[0]) and (board == null or LOOKS.any(func(look: Vector3) -> bool: return board.intersect_ray(p, -look).is_empty())):      # (what the board hides from every side nobody sees)
 			out[0] = deep
 			out[1] = (p * 16.0).snapped(Vector3.ONE * 0.1)
-	var on := rig.sockets.get(&"shield_back") as Node3D
-	if on != null:
-		var from := (rig.bones[&"torso"] as Node3D).global_transform.affine_inverse()
-		var wood := PackedVector3Array()
-		for m: MeshInstance3D in on.find_children("*", "MeshInstance3D", true, false):
-			wood.append_array(from * m.global_transform * m.mesh.get_faces())
-		var board := TriangleMesh.new()
-		board.create_from_faces(wood)
+	if board != null:
 		for i in wood.size() / 3:             # as one sees it from behind: is the cloth before the board's face?
 			var p := (wood[i * 3] + wood[i * 3 + 1] + wood[i * 3 + 2]) / 3.0
 			for look in LOOKS:

@@ -997,9 +997,10 @@ static var cloak_in_one := false           # ... it is one stiff piece: its hem 
 static var board_stays := false            # ... what is strapped over it does not go with it: the cloth comes through the board
 var _cloak_had := 0.0
 static var cloak_flaps := false            # a planted fault: it follows every step at once (test_cloak_falls)
-const CLOAK_BEND := 0.67                   # so far down its length it bends (FigureBody.CLOAK_BENDS)
+const CLOAK_BEND := 0.6                   # so far down its length it bends (FigureBody.CLOAK_BENDS)
 var _cloak_want := Vector3.ZERO            # how far it has to stand off now: its hem, its lower bone at the hinge, and at the bend ...
-var _cloak_off := Vector3(-1.0, 0.0, 0.0)  # ... and how far it does
+var _cloak_off := Vector3(0.0, -1.0, 0.0)  # ... and how far it does (y under 0: not yet worked out)
+var _cloak_plumb := 0.0                    # where its hem hangs by its own weight, by the same measure: under 0 behind who leans forward
 var _cloak_turn := 0
 var _cloak_at := Vector3.INF
 var _cloak_goes := 0.0                     # how fast he goes (m/s, eased)
@@ -1016,7 +1017,7 @@ func _cloak_hangs(dt: float) -> void:
 		return
 	_cloak_laid = w > 0.001 or room > 0.001 or astride
 	if not _cloak_laid:
-		_cloak_off.x = -1.0
+		_cloak_off.y = -1.0
 	var s: Dictionary = _sway[CLOAK_LOW]
 	var trunk := drawn_bone(int(s.on))
 	var now: Transform3D = _fb.call(&"last_set", CLOAK_LOW) if _fb != null else trunk * (s.x as Transform3D)
@@ -1040,14 +1041,14 @@ func _cloak_hangs(dt: float) -> void:
 		# It has to stand off by so much at each height, and goes with this bone the less the higher up: so the bone is carried out
 		# far enough for the uppermost, and turned in again until the hem hangs as far out as the furthest thing under it.
 		_cloak_turn += 1
-		if _eye_m < CLOAK_EACH_M or _blow > 0.001 or _aim.z > 0.001 or _cloak_turn % CLOAK_TURNS == 0 or _cloak_off.x < 0.0:
-			_cloak_want = _cloak_stands(_cloak_needs(trunk.affine_inverse(), hung, s, maxf(w, room)))
-			if not cloak_in_one and up.y > 0.3:                # he leans back: it hangs plumb, not along his back
+		if _eye_m < CLOAK_EACH_M or _blow > 0.001 or _aim.z > 0.001 or _cloak_turn % CLOAK_TURNS == 0 or _cloak_off.y < 0.0:
+			var plumb := 0.0
+			if not cloak_in_one and up.y > 0.3:                # it hangs plumb, not along his back
 				var free: Vector3 = s.free
 				var long := at.y - 2.0 * S - (s.tip as Vector3).y
-				var plumb := minf(long * (-up.dot(free) / up.y - (rest_d.dot(free)) / maxf(-rest_d.y, 0.01)), CLOAK_HEM * S)
-				_cloak_want.z = maxf(_cloak_want.z, plumb * CLOAK_BEND)
-				_cloak_want.x = maxf(_cloak_want.x, plumb if _strap_at.x <= 0.0 else minf(_cloak_want.z, _strap_at.y) + plumb * (1.0 - CLOAK_BEND))
+				var hd := hung.basis * rest_d
+				plumb = minf(long * (-up.dot(free) / up.y - hd.dot(free) / maxf(-hd.y, 0.01)), CLOAK_HEM * S)
+			_cloak_want = _cloak_stands(_cloak_needs(trunk.affine_inverse(), hung, s, maxf(w, room)), plumb)
 		# Who gets going has it open before his heel is at it, or the first long step kicks it out in one frame.
 		if dt > 0.0 and is_inside_tree():
 			var gone := global_position.distance_to(_cloak_at)
@@ -1055,13 +1056,13 @@ func _cloak_hangs(dt: float) -> void:
 			_cloak_at = global_position
 		var opens := 0.0 if astride or cloak_flaps else CLOAK_GOING.x * minf(_cloak_goes / CLOAK_GOING.y, 1.0)
 		# Pushed out at once, it falls back in its own time: with every step it swung out and in by a foot, like a door.
-		if _cloak_off.x >= 0.0 and not cloak_flaps:
+		if _cloak_off.y >= 0.0 and not cloak_flaps:
 			var to := _cloak_want
 			if dt > 0.0 and not cloak_jerks:           # a leg that kicks back is met halfway; a pose that leaps does not make the cloth leap
 				to += Vector3.ONE * maxf(0.0, _cloak_want.x - _cloak_had) / dt * CLOAK_AHEAD_S
 				to = to.min(_cloak_off + Vector3.ONE * CLOAK_RISE * dt)
 			var falls := _cloak_off.lerp(_cloak_want, 1.0 - exp(-dt / (MOUNT_FALLS_S if _mounts and not cloak_flies else CLOAK_FALLS_S)))
-			var goes := Vector3(opens * (CLOAK_HELD_OPENS if _strap_at.x > 0.0 else 1.0), opens, opens)
+			var goes := Vector3(minf(_cloak_plumb, 0.0) + opens * (CLOAK_HELD_OPENS if _strap_at.x > 0.0 else 1.0), opens, opens)
 			_cloak_off = to.max(goes if cloak_jerks else goes.min(_cloak_off + Vector3.ONE * CLOAK_RISE * dt)).max(falls)
 		else:
 			_cloak_off = _cloak_want
@@ -1149,7 +1150,7 @@ func _lay_on_cloak(cloth: Transform3D, hem: Transform3D, s: Dictionary) -> void:
 
 
 ## (x = how far its hem hangs out, y = how far its lower bone is carried out at its hinge, z = at the bend; m)
-func _cloak_stands(needs: PackedVector2Array) -> Vector3:
+func _cloak_stands(needs: PackedVector2Array, plumb: float) -> Vector3:
 	if cloak_in_one and _strap_at.x > 0.0:
 		var far := 0.0
 		for n in needs:
@@ -1162,6 +1163,7 @@ func _cloak_stands(needs: PackedVector2Array) -> Vector3:
 		if n.x <= CLOAK_BEND + 0.06:
 			mid = maxf(mid, n.y)
 	mid = minf(mid, CLOAK_HEM * S)
+	mid = maxf(mid, plumb * CLOAK_BEND)
 	var out := mid
 	for n in needs:
 		if n.x <= CLOAK_BEND + 0.06:
@@ -1177,9 +1179,10 @@ func _cloak_stands(needs: PackedVector2Array) -> Vector3:
 		mid = minf(mid, CLOAK_HEM * S)
 		out = maxf(out, mid)
 	var from := minf(mid, _strap_at.y) if _strap_at.x > 0.0 else mid
-	var hem := from
+	_cloak_plumb = from + plumb * (1.0 - CLOAK_BEND)
+	var hem := _cloak_plumb
 	for n in needs:
-		if n.x > CLOAK_BEND + 0.02 and n.y > from:
+		if n.x > CLOAK_BEND + 0.02:
 			var has := FigureBody.CLOAK_HEM_HAS * smoothstep(FigureBody.CLOAK_BENDS.x, FigureBody.CLOAK_BENDS.y, n.x)
 			hem = maxf(hem, from + (n.y - from) * (1.0 - CLOAK_BEND) / maxf(n.x - CLOAK_BEND, 0.08) * (1.0 + has) / maxf(has, 1.0))      # (so much of it goes with the hem there)
 	return Vector3(minf(hem, CLOAK_HEM * S), out, mid)
@@ -1275,7 +1278,7 @@ func _cloak_needs(inv: Transform3D, hung: Transform3D, s: Dictionary, w: float) 
 		var side := p.x / (7.0 * S)
 		var cloth := -(lerpf(CLOAK_CLEAR.x, CLOAK_CLEAR.y, down) - CLOAK_ROUND * minf(1.0, side * side)) * S
 		var off := lerpf(cloth, ox + bx * p.x + by * p.y + bz * cloth, goes) - p.z
-		if off > 0.0:
+		if off > 0.0 or down > CLOAK_BEND:       # (below the bend also what it has room before: it may hang nearer)
 			out.append(Vector2(down, off * (w if i < his else 1.0)))
 	return out
 
