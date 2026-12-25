@@ -496,3 +496,8 @@ WD19 (the toll clerk's weights named no sum) I mended in batch 9, `wild_encounte
 Batch 9 dca0b2f01 has T's words and U's country in it. `claude/cloud-y-land` f57b8019e meets it in the CI list alone.
 
 Seen on the people's tree over batch 8: **BS6 hermit_cottage** (he does not get in by keys) and **BS3 nomad_camp** (gift, herd). Whether they are red on batch 8 alone Z finds out now. If yes, cure them before the signs: a house one cannot enter is worse than one nobody sees. READY to Z today for batch 9.
+
+## 2026-12-25 07:00 UTC, from Z, by the lead's word: what stays red of `test_place_bodies_stand` on batch 9 (8f74893d3, GT3)
+- **BS6 `hermit_cottage`: he does not get in by keys** (stands at -835.9, 77.0, -891.2; its inside at -832.0, 76.6, -887.1; four tries).
+- **BS3 `hermit_cottage` split** (2.0 m short, no words), **`nomad_camp` gift** (5.9 m short, no words) and **`nomad_camp` herd** (at the thing, but "Not in the dark. Come back by day.": the row's hour, it seems).
+The whole answer: `gate/RES_1225_060804_z-b9-stand*`. The creatures' and all other kinds of that run: see there. Worldgen's kept journey is in batch 9 now, so 0 is closed for good; what moves a place needs a number of its own (`region_switch.gd`).
