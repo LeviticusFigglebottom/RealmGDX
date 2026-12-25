@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-ui_gt10 (part, 4 to come, by GT10)
+# Result 1224_233500_switch-ui_gt10 (part, 3 to come, by GT10)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **28 pass, 4 red, 4 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 24
+- **29 pass, 4 red, 3 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 25
 
 **Taken by GT10, 00:15 UTC, on claude/pc-country-on 4d04747b: test_first_rules, test_ui_skin, test_ui_safe_zone, test_panel_models, test_production_slice_models, test_extended_panel_models, test_full_production_slice_skeleton_e2e, test_all_31_models_multi_theme_and_l10n, test_realm_ledger, test_ledger_pursuits_and_mods, test_pad_reach_all_screens, test_accessibility_live_reach.** What is not named here is free. REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
@@ -38,6 +38,7 @@
 | test_text_fit_world_cards | 4d04747b | pass | 335 | 3.9 | 0 |
 | test_every_card | 4d04747b | **FAIL** rc=1 | 405 | 4.0 | 0 |
 | test_every_place_page | 4d04747b | pass | 360 | 3.9 | 0 |
+| test_every_place_page_hamlet | 4d04747b | pass | 267 | 7.2 | 0 |
 | test_every_place_page_vault | 4d04747b | pass | 217 | 5.0 | 0 |
 | test_pad_creator | 4d04747b | pass | 38 | 2.6 | 0 |
 | test_journey_rules_page | 4d04747b | pass | 227 | 4.1 | 0 |
