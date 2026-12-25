@@ -79,7 +79,9 @@ static func ratio(rec: Dictionary, good: String, chronicle_ratio: float) -> floa
 	var c := cfg()
 	if planted_blind or c.is_empty() or rec.is_empty():
 		return clampf(chronicle_ratio, LEAST, MOST)
-	return clampf(pow(clampf(chronicle_ratio, LEAST, MOST), float(c.get("history", 0.35))) * of_land(rec, good), LEAST, MOST)
+	var w := clampf(pow(clampf(chronicle_ratio, LEAST, MOST), float(c.get("history", 0.35))) * of_land(rec, good), LEAST, MOST)
+	# Whatever the year was like: what a place lives by is cheap at its own door (a year's dearth had made fish the usual price with fishers).
+	return minf(w, float(c.get("own_most", 0.85))) if good in (rec.get("goods", []) as Array) else w
 
 
 ## The Chronicle's word for a ratio (classify_price_band, chronicle/src/m4_views.cpp).
