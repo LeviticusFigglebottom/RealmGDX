@@ -317,9 +317,10 @@ const HOME := Vector2.ZERO
 ## Still on the guided road, or in the first hour of a journey that has not been asked yet whether it wants one.
 static func guided(lv: Node) -> bool:
 	var o := lv.get_node_or_null("ValleyOrientation") as ValleyOrientation
-	if o == null or o.line() == null or o.line().is_finished(_slot(lv)):
+	var l := o.line() if o != null else null                    # (in a journey's first moment neither is there)
+	if l != null and l.is_finished(_slot(lv)):
 		return false
-	return o.line().is_active(_slot(lv)) or o.line().offer_pending(_slot(lv)) or ValleyFirstHour.of(lv).played_min() < 60
+	return (l != null and (l.is_active(_slot(lv)) or l.offer_pending(_slot(lv)))) or ValleyFirstHour.of(lv).played_min() < 60
 
 
 static func _by_nearness(lv: Node, at: Vector2) -> Array:
