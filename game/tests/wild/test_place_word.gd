@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud Y (docs/cloud/y/WORTH.md): what comes of what he did at a wild place: PlaceWord and data/surfacing/place_word.json. No world.
 ##   PW1  every act a card of the 88 kinds offers that does something has words: a town's, and the place's own after a week; no word is
 ##        left unfilled, no line told twice, none begins with a slot in lower case
-##   PW2  each of the 88 kinds has words of its own for one act at the least, a den for its clearing and for the driving off
+##   PW2  each of the 88 kinds has words of its own for one act at the least, a den for its clearing and for the driving off, a dungeon for having been down
 ##   PW3  the nearest town speaks of it the day after, once, another town only days later and not from far away; one line a day; the newest
 ##        deed first; nobody speaks of what was only looked at
 ##   PW4  the place says what became of it from the sixth day on, and of the newest deed
@@ -10,6 +10,9 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://tests/wild/test_place_word.gd
 
 const QUIET: Array[String] = ["leave", "news", "talk", "gossip", "look", "ask", "read", "pray", "buy", "names"]      # words and wares: nothing happened that a town would tell
+
+const MOUTHS: Array[String] = ["abandoned_mine", "cave_mouth", "ice_cave", "buried_city", "lava_tube", "geode_grotto", "sinkhole", "sunken_temple", "overgrown_ziggurat",
+	"crypt", "barrow", "ossuary", "necromancer_tower", "sacrificial_altar", "blight_heart"]      # the kinds that are the mouths of dungeons
 
 var checks := 0
 var fails := 0
@@ -63,6 +66,9 @@ func _run() -> void:
 	for den: String in ["wolf_den", "monster_lair", "bone_pit", "termite_cathedral"]:
 		if PlaceWord.row(wp, den, "clear").is_empty() or PlaceWord.row(wp, den, "drive").is_empty():
 			bare.append(den)
+	for m: String in MOUTHS:
+		if PlaceWord.row(wp, m, "down").is_empty():
+			bare.append(m)
 	_gate("PW2", bare.is_empty() and strays.is_empty(), "each kind has words of its own", "without: %s, for no kind: %s" % [bare, strays])
 
 	var rows: Array = [{"id": "a", "poi": "hermit_cottage", "pos": Vector3(300, 0, 0)}, {"id": "b", "poi": "windmill", "pos": Vector3(900, 0, 0)}]

@@ -17,6 +17,9 @@
     "shepherd_hut": {"sign": "smoke", "m": 340.0},
     "woodcutters_camp": {"sign": "smoke", "m": 320.0},
     "stilt_village_ruin": {"sign": "birds", "m": 320.0},
+    "sinkhole": {"sign": "birds", "m": 340.0},
+    "lava_tube": {"sign": "birds", "m": 300.0},
+    "geode_grotto": {"sign": "birds", "m": 300.0},
     "sc:chamois_stair": {"sign": "birds", "m": 420.0},
     "sc:stump_school": {"sign": "birds", "m": 260.0}
   },

@@ -6,6 +6,7 @@ extends RefCounted
 ## save and a load keep both.
 ##   note     ValleyPlaces, when an act was granted, a den driven off or cleared
 ##   say      ValleyTalk and SettlementTalk, when a talk opens: one line, of the newest deed this town may know and has not spoken of
+##   came_out LivingValley, when he comes up out of a dungeon; mouth_again: the words on going in once more
 ##   again    ValleyPlaces' card: what became of it, from again_days on
 
 const REL := "surfacing/place_word.json"
@@ -85,17 +86,45 @@ static func _hears(p: Dictionary, towns: Array, sid: int, since: int) -> bool:
 	return is_finite(mine) and (mine <= least + 0.5 or (since >= int(rule("far_days", 4)) and mine <= rule("far_m", 1500.0)))
 
 
+## The mouth of the dungeon behind `mouth_slot` in this country (its kind is one of the 88 too): {id, poi, mouth, ...}, {} for none.
+static func _mouth(lv: Node, mouth_slot: int) -> Dictionary:
+	for e: Dictionary in SettlementEntrances.entrances_of(lv):
+		if int(e["slot"]) == mouth_slot:
+			return e
+	return {}
+
+
+## He has come out of a dungeon again (LivingValley.action_toggle_dungeon, not on a load): somebody has seen it.
+static func came_out(lv: Node, mouth_slot: int) -> void:
+	var pl := _places(lv)
+	var e := _mouth(lv, mouth_slot)
+	if pl != null and not e.is_empty():
+		note(pl.store(lv).slot(int(lv.get(&"local_slot")))["used"], pl.wp, String(e["id"]), String(e["poi"]), "down", ValleyPlaces.today(lv))
+
+
+## What the mouth shows of his last time down there, for the words on going in; "" too soon or never been.
+static func mouth_again(lv: Node, mouth_slot: int) -> String:
+	var pl := _places(lv)
+	var e := _mouth(lv, mouth_slot)
+	return again(pl.store(lv).slot(int(lv.get(&"local_slot")))["used"], pl.wp, String(e["id"]), String(e["poi"]), ValleyPlaces.today(lv)) if pl != null and not e.is_empty() else ""
+
+
+static func _places(lv: Node) -> ValleyPlaces:
+	var vl := ValleyLife.of(lv)
+	var pl := vl.provider("places") as ValleyPlaces if vl != null else null
+	return pl if pl != null and pl.store(lv) != null else null
+
+
 static func say(host: Variant, out: Dictionary, sid: int, opening: bool) -> Dictionary:
 	if not opening or bool(out.get("closed", false)) or int(out.get("npc", 0)) == 0 or not (host is Node) or not is_instance_valid(host) or OneVoice.spoken(out):
 		return out
 	var lv := host as Node
-	var vl := ValleyLife.of(lv)
-	var pl := vl.provider("places") as ValleyPlaces if vl != null else null
-	if pl == null or pl.store(lv) == null:
+	var pl := _places(lv)
+	if pl == null:
 		return out
 	var used: Dictionary = pl.store(lv).slot(int(lv.get(&"local_slot")))["used"]
 	var day := ValleyPlaces.today(lv)
-	var h := heard(used, pl.wp, pl.told_rows(), pl._news_towns(lv), sid, day)
+	var h := heard(used, pl.wp, pl.told_rows(lv), pl._news_towns(lv), sid, day)
 	if h.is_empty():
 		return out
 	used[String(h["key"])] = day

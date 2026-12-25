@@ -34,8 +34,9 @@ func _run() -> void:
 	ScenicStand.Forms.warm()
 	var wp := WildPlaces.new(WildPlaces.whole(WildPlaces.load_json(ValleyPlaces.ACTS_REL)))
 	var odd: Array = []
+	var mouth_kinds: Array = wp.places.keys().filter(func(k9: String) -> bool: return PlaceWord.doc()["places"].get(k9, {}).has("down"))
 	for k: String in PlaceSigns.part("kinds"):
-		if not (PoiBody.has_body(k) or ScenicStand.seen_m(k) > 0.0) or not String(PlaceSigns.part("kinds")[k]["sign"]) in ["birds", "smoke"]:
+		if not (PoiBody.has_body(k) or ScenicStand.seen_m(k) > 0.0 or k in mouth_kinds) or not String(PlaceSigns.part("kinds")[k]["sign"]) in ["birds", "smoke"]:
 			odd.append(k)
 	var ways := 0
 	var far := 0

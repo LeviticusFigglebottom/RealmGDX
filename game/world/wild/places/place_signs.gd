@@ -145,7 +145,8 @@ static func _has_way(r: Dictionary) -> bool:
 	return not String(r["poi"]).begins_with("site:") and not String(r["poi"]).ends_with("_bridge") and not String(r["id"]).contains(":ground:")
 
 
-func setup(p_world: Object, t: WildCountry.CountryTerrain, list: Array, sites: Array, p_visuals: bool) -> void:
+## `mouths`: the country's dungeon mouths (RegionDesign.entrances): the low ones have their crows too, by `kinds`.
+func setup(p_world: Object, t: WildCountry.CountryTerrain, list: Array, sites: Array, mouths: Array, p_visuals: bool) -> void:
 	world = p_world
 	visuals = p_visuals
 	rows.clear()
@@ -160,6 +161,10 @@ func setup(p_world: Object, t: WildCountry.CountryTerrain, list: Array, sites: A
 			way = way.slice(PIECE)
 			k += 1
 		rows[id] = {"pos": r["pos"], "way": way, "sign": part("kinds").get(String(r["poi"]), {}), "seed": salt_of(id)}
+	for e: Dictionary in mouths:
+		if part("kinds").has(String(e["poi"])):
+			var m: Vector2 = e["mouth"]
+			rows[String(e["id"])] = {"pos": Vector3(m.x, float(e["y"]), m.y), "way": PackedVector2Array(), "sign": part("kinds")[String(e["poi"])], "seed": salt_of(String(e["id"])), "site": "ruined"}
 	for s: Dictionary in sites:
 		for k: String in part("sites"):
 			if String(s["id"]).begins_with("poi_" + k):

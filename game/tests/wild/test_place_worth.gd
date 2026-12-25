@@ -15,6 +15,8 @@ extends "res://tests/wild/test_place_bodies_stand.gd"
 ## Each kind ends in a line "ROW|kind|draws|hands|carries|week|heard": the table is made of these.
 ## Env: Y_DENS=1 asks the dens instead (wolf_den, monster_lair, bone_pit, termite_cathedral): the watching from cover, the driving off by its
 ## card; the town and the week after. That a den is cleared by the sword is test_wild_country_nests' and the living den's.
+## Env: Y_MOUTHS=1 goes down the first dungeon of this country and comes up again: the town the day after, the words at the mouth a week
+## later, before and after a load (what the fifteen mouths give is lane DB's table, docs/cloud/db/WORTH_MOUTHS.md). In by E, out by code.
 ## Env: Y_COUNTRY_SEED (5), Y_BODIES=<kind,kind> (default: the hermit; the table was made with all of them, five at a time)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_worth.gd   (some minutes)
 
@@ -61,6 +63,9 @@ func _run() -> void:
 	_gate("WO0", todo.size() == kinds.size(), "every kind asked for has a place in this country", "%d of %d" % [todo.size(), kinds.size()])
 	if OS.get_environment("Y_DENS") != "":
 		await _dens(p)
+		todo.clear()
+	if OS.get_environment("Y_MOUTHS") != "":
+		await _mouth_told(p)
 		todo.clear()
 	for t: Array in todo:
 		await _worth(p, String(t[0]), String(t[1]), wear)
@@ -324,6 +329,68 @@ static func _card_words(v: LivingValley) -> String:
 		return ""
 	var spec: Dictionary = card.get(&"_spec")
 	return "%s | %s" % [spec.get("title", ""), spec.get("body", "")]
+
+
+func _mouth_told(p: Variant) -> void:
+	var v: LivingValley = p.v
+	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
+	var e := {}
+	for r: Dictionary in SettlementEntrances.entrances_of(v):
+		if e.is_empty() and not PlaceWord.row(pl.wp, String(r["poi"]), "down").is_empty():
+			e = r
+	_gate("WO0 mouth", not e.is_empty(), "this country has a dungeon's mouth", str(e.get("poi", "")))
+	if e.is_empty():
+		return
+	var kind := String(e["poi"])
+	var w := PlaceWord.row(pl.wp, kind, "down")
+	var mouth_slot := int(e["slot"])
+	_gate("WO6 " + kind, PlaceWord.mouth_again(v, mouth_slot) == "", "planted: before he was down there nothing is said of him")
+	var into := await _go_down(p, e)
+	var first := SettlementEntrances.enter_line(v, "")
+	if into:
+		v.action_toggle_dungeon()
+	await p.frames(60)
+	_gate("WO2 " + kind, into and not v._in_dungeon and first != "" and not first.contains(String(w["again"])), "he goes down by E and comes up again", first)
+	await _days(p, 1)
+	var town := _next_town(pl, v, Vector3((e["mouth"] as Vector2).x, 0, (e["mouth"] as Vector2).y))
+	var said := await _town_talk(p, pl, town, [String(w["heard"])] as Array[String])
+	_gate("WO5 " + kind, said != "", "the next town speaks of it", "%s, %d m off: %s" % [town.get("name", "?"), roundi(float(town["m"])), said])
+	await _days(p, 6)
+	await p.key("F5")
+	await p.frames(10)
+	(pl.store(v).slot(int(v.local_slot))["used"] as Dictionary).clear()
+	await p.key("F9")
+	await p.frames(120)
+	into = await _go_down(p, e)
+	var again := SettlementEntrances.enter_line(v, "")
+	_gate("WO4 " + kind, into and again.contains(String(w["again"])), "after a week and a load he is told what shows of his last time", again)
+
+
+## Set down before the mouth and in by E.
+func _go_down(p: Variant, e: Dictionary) -> bool:
+	var v: LivingValley = p.v
+	var m: Vector2 = e["mouth"]
+	var at := Vector3(m.x, float(e["y"]), m.y)
+	for _i in 5:
+		LJ.stand(v, at)
+		await p.frames(20)
+		await ground_ready(p, at, at)
+		await p.frames(20)
+		await p.key("E")
+		await p.frames(90)
+		if v._in_dungeon:
+			return true
+		print("    not down: '%s', card '%s', %s" % [p.hud_prompt(), _card_words(v).left(120), v.player_actor.global_position])
+		var ids: PackedStringArray = p.card_ids()
+		for id: String in ids:
+			if id.contains("enter") or id.contains("down") or id.contains("in"):
+				await p.press_card(id)
+				await p.frames(90)
+				break
+		if v._in_dungeon:
+			return true
+		await p.close_all()
+	return false
 
 
 func _den_card(p: Variant, id: String, at: Vector3) -> String:

@@ -541,7 +541,7 @@ func _set_signs(lv: Node, w: Object, region: Object, t: WildCountry.CountryTerra
 	signs.name = "PlaceSigns"
 	lv.add_child(signs)
 	signs.state_of = body_state.bind(lv)
-	signs.setup(w, t, country_list, (region.get(&"design") as Object).get(&"sites"), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
+	signs.setup(w, t, country_list, (region.get(&"design") as Object).get(&"sites"), (region.get(&"design") as Object).get(&"entrances"), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
 
 
 ## The scenic places' own forms (scenic_stand.gd), and the woods told to keep off their ground.
@@ -577,13 +577,15 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 
 
 ## The dens and nests whose record names a kind of place (`poi`) that has a body, as rows of the plan.
-## Every place and den with a kind of its own, for what is told of them (PlaceWord): {id, poi, pos}.
-func told_rows() -> Array:
+## Every place, den and dungeon's mouth with a kind of its own, for what is told of them (PlaceWord): {id, poi, pos}.
+func told_rows(lv: Node = null) -> Array:
 	var out := plan_list.duplicate()
 	for n: Dictionary in nest_list:
 		var poi := String(wn.rec(String(n["id"])).get("poi", ""))
 		if poi != "":
 			out.append({"id": String(n["id"]), "poi": poi, "pos": n["pos"]})
+	for e: Dictionary in SettlementEntrances.entrances_of(lv):
+		out.append({"id": String(e["id"]), "poi": String(e["poi"]), "pos": Vector3((e["mouth"] as Vector2).x, float(e["y"]), (e["mouth"] as Vector2).y)})
 	return out
 
 
