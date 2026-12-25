@@ -615,3 +615,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 04:21 UTC: GT3 takes of 1225_042014_weapons-slopesP1 (857a8862): test_post_rail test_river_fall test_old_jetty test_settlement_dress test_yard_animals test_every_script_loads. Results in RES_1225_042014_weapons-slopesP1_gt3.md.
 - 2026-12-25 04:23 UTC: heartbeat (running: 1225_041217_creatures_gt3 test_place_bodies_stand, 1225_042014_weapons-slopesP1_gt3 test_post_rail, 1225_042014_weapons-slopesP1_gt3 test_river_fall; 5 waiting)
 - 2026-12-25 04:24 UTC: 857a8862b (weapons-slopesP1) does not compile: voxel_craft.gd:992, set_voxel wants x, y, z, value. GT3 runs the six suites with that line mended in its copy.
+- 2026-12-25 04:39 UTC: GT3 takes of 1225_043721_perf-life8 (c93964e1): test_place_bodies_stand test_dg_works_e2e test_life_births_deaths. Results in RES_1225_043721_perf-life8_gt3.md.
