@@ -2,6 +2,13 @@
 
 **2026-12-25 11:10 UTC: new CT session started** (the lead's newest order: what a town is proud of, for batch 10). Branch `claude/cloud-ct-pride`, on `cloud-z-batch9` 87964393d.
 
+**19:12 UTC. Handoff, the last of this session.** The list is done or waits for others:
+- **In batch 10:** the prides, a fire that moves one trade, the inn's tables.
+- **For worldgen, one head: `claude/cloud-ct-buildings-ten`** (its newest commit): the peoples' lists of houses for number 3; for number 4 the quarters with DG's things and gates, a village as core and outlying hamlets, the burners. Whole on 8390ddb8d: loads, halls, place works, small village, fronts; since then only the table, its page and its checks changed, and DG's nine smaller bodies came in (their suites not run by me). **The planner's cost row scatters on this box** (batch 10 itself 275 and 470 ms, mine 358 and 418, gate 400): to be measured on the PC.
+- **Waits:** `test_small_village` on villages that worldgen lays in quarters (hamlets only so far); prides that grow out of a niche (no niche in a batch's record yet); a clamp for the burners' middle (asked of DG).
+- **Not seen on a card by anybody:** the prides on their squares, the small tables in the inns. Software pictures in `docs/cloud/ct/`, NOT GPU-verified.
+- **Next session:** read INBOX_CT from "17:25 UTC, from worldgen" on; first merge the then newest batch into `cloud-ct-buildings-ten`.
+
 **18:48 UTC. Handoff, newest.**
 - **In batch 10:** the prides (`cloud-ct-pride`) and the inn's tables (`cloud-ct-table` a88e58285). On the pride branch only a tool is newer (02eef541e, its camera waits for the cards).
 - **For worldgen, one head: `claude/cloud-ct-buildings-ten` b75aa4ab0** (number 3's lists, number 4's quarters with DG's twenty-four things and gates). On 8390ddb8d before it: loads, halls, place works, small village, fronts whole. **Open: the planner's cost row**, 500 ms there (gate 400) with little else running, 320 alone on df8ab4f9b; it is measured alone again now, the result goes to INBOX_WORLDGEN.
