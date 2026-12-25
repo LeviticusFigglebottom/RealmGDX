@@ -90,7 +90,8 @@ static func here(space: PhysicsDirectSpaceState3D, p: Vector3, wind: Vector3, no
 # ------------------------------------------------------------------ as a body is grown (any thread)
 
 const STEP := 4                      # half a metre: he is walked through a body on this grid ...
-const RISE := 2                      # ... and gets up or down so many voxels at one
+const RISE := 1                      # ... gets up so many voxels at one (two hold him in the living physics)
+const FALL := 2                      # ... and down so many
 const TALL := 14                     # voxels he needs over his feet
 const SIDE := 2                      # ... and to either side
 const MOST := 40                     # so many spots of a body are kept, the best of them
@@ -186,9 +187,9 @@ static func _walk(c: PoiCanvas, land: PackedInt32Array, q: Vector3i, d: Vector2i
 		var k := q.y * STEP + d.y * t
 		var l := land[i + k * c.sx] if not land.is_empty() else c.gy
 		var f := y + RISE
-		while f > 0 and f > y - RISE - 1 and f > l and c.vol.get_voxel(i, f - 1, k) == 0:
+		while f > 0 and f > y - FALL - 1 and f > l and c.vol.get_voxel(i, f - 1, k) == 0:
 			f -= 1
-		if f < y - RISE or c.vol.get_voxel(i, f, k) != 0 and f >= y + RISE:
+		if f < y - FALL or c.vol.get_voxel(i, f, k) != 0 and f >= y + RISE:
 			return -1
 		y = f
 		if not _free(c, i, k, y):

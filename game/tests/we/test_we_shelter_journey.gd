@@ -1,20 +1,20 @@
 extends "res://tests/wild/test_place_bodies_stand.gd"
-## Cloud WE: a roof as a reason to stop (ValleyShelter, docs/cloud/we/shelter.md), from New Journey with the country on. One of the country's places
-## wears the windmill where the country has none, and that is written; he is set down 30 m off and walks in with his own keys.
-##   SJ0  the mill stands, and the body says where in it one is dry
-##   SJ1  a storm, in the open: he gets wet, the wind chills him, and the mill he looks at is told as a roof
+## Cloud WE: a roof as a reason to stop (ValleyShelter, docs/cloud/we/shelter.md), from New Journey with the country on. At a place of the country's
+## own that has a room (the first of KINDS it has); he is set down some 34 m off and walks in with his own keys.
+##   SJ0  the place stands, and the body says where in it one is dry
+##   SJ1  a storm, in the open: he gets wet, the wind chills him, and the roof he looks at is told as a roof
 ##   SJ2  the wait key there: "Shelter: none", his horse stands out in it; no fire takes, and the card says why
 ##   SJ3  he walks in by keys: dry, the card says a roof and walls
 ##   SJ4  somebody else has come in out of it: the key speaks to them, both questions are answered
-##   SJ5  F5, F9 in the mill: the same person at the same spot, he is still dry
+##   SJ5  F5, F9 in there: the same person at the same spot, he is still dry
 ##   SJ6  wet through, a small fire under the roof by the card: dry and warm, half an hour gone
 ##   SJ7  two hours waited out in the open: wet and cold, the horse stiff; two hours under the roof: dry, she is not
-##   SJ8  (planted) with no roof keeping anything off, as it was, he gets wet in the mill
+##   SJ8  (planted) with no roof keeping anything off, as it was, he gets wet in there
 ##   SJ9  weather.consequences 0: no sign, no word on the card, nobody shelters
 ##   SJ10 no SCRIPT ERROR, never through the floor
 ## Run: godot --headless --path game --script res://tests/we/test_we_shelter_journey.gd    (some minutes)
 
-const KIND := "windmill"
+const KINDS: Array[String] = ["shepherd_hut", "hermit_cottage", "windmill", "hunting_lodge", "witch_hut", "lighthouse", "beehive_garden", "nomad_camp", "caravanserai", "ruined_tower", "cliff_dwellings", "waterfall_grotto"]      # the first of them this country has
 var _id := ""
 
 
@@ -100,13 +100,16 @@ func _run() -> void:
 	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
 	pl.ensure_plan(v)
 	var wear := {}
-	var own: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == KIND)
+	var own: Array = []
+	for k in KINDS:
+		own = pl.country_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == k)
+		if not own.is_empty():
+			print("  this country's own %s" % k)
+			break
 	if own.is_empty():
-		own = pl.country_list.filter(func(r: Dictionary) -> bool: return not String(r["poi"]).contains(":") and not PoiBody.has_body(String(r["poi"])))
-		if own.is_empty():
-			own = pl.country_list.filter(func(r: Dictionary) -> bool: return not String(r["poi"]).contains(":"))
-		print("  no %s in this country; the place of the %s wears it" % [KIND, own[0]["poi"]])
-		wear[String(own[0]["id"])] = KIND
+		_say_gate("SJ0", false, "the country has one place with a room", pl.country_list.map(func(r: Dictionary) -> String: return String(r["poi"])))
+		_end(p)
+		return
 	_id = String(own[0]["id"])
 	_dress(pl, v, wear)
 	var falls := v.world.respawns
@@ -117,9 +120,10 @@ func _run() -> void:
 	sh.planted = "always"                                # HARNESS: somebody comes in out of it in every turn of the weather
 	v.set_live_weather("storm")
 	await _stand_near(p, at, yaw, 34.0)
+	print("  he is set down at %s, the place at %s" % [v.player_actor.global_position.snappedf(0.1), at.snappedf(0.1)])
 	var up := await _up(p, pl, _id)
 	var dry := ValleyShelter.dry_spots(pl.bodies, _id)
-	_say_gate("SJ0", up and not dry.is_empty(), "the mill stands, and says where one is dry", "%d spots, the best %s" % [dry.size(), dry[0] if not dry.is_empty() else {}])
+	_say_gate("SJ0", up and not dry.is_empty(), "the place stands, and says where one is dry", "%d spots, the best %s" % [dry.size(), dry[0] if not dry.is_empty() else {}])
 	if dry.is_empty():
 		_end(p)
 		return
@@ -136,7 +140,7 @@ func _run() -> void:
 	var e := ValleyShelter.env(v, v.local_slot, {"rain": 1.0, "ambient_temp_c": 5.0})
 	print("  out there: wet %.0f, cold %.0f, gale %.2f, env %s; told %s" % [_wet(v), _cold(v), float(WeatherActs.loads(v)[&"gale"]), e, sh.said])
 	_say_gate("SJ1", _wet(v) > 40.0 and float(e["rain"]) == 1.0 and (float(e.get("wind_chill", 0.0)) > 0.0 or float(WeatherActs.loads(v)[&"gale"]) <= 0.0), "a storm in the open wets him, and the wind goes through him", _wet(v))
-	_say_gate("SJ1", sh.said.any(func(t: String) -> bool: return t.begins_with("There is a roof")), "the mill he looks at is told as a roof", sh.said)
+	_say_gate("SJ1", sh.said.any(func(t: String) -> bool: return t.begins_with("There is a roof")), "the roof he looks at is told as a roof", sh.said)
 	var card := await _wait_card(p)
 	_say_gate("SJ2", String(card[0]).contains(ValleyShelter.word("roof_open")) and String(card[0]).contains(ValleyShelter.word("horse_out")), "the card says how he and his horse would sit", String(card[0]).left(500))
 	var fire: Array = (card[1] as Array).filter(func(c: Dictionary) -> bool: return String(c["id"]) == "shelter_fire")
@@ -174,7 +178,7 @@ func _run() -> void:
 	var again: Dictionary = sh.company.get(_id, {})
 	sh._age = INF
 	_say_gate("SJ5", bool(sh.read(v)["roof"]) and not was.is_empty() and str(again.get("who")) == str(was["who"]) and (again["at"] as Vector3).distance_to(was["at"]) < 0.1,
-		"F9 in the mill: under the roof, and the same person beside him", "%s | %s, %s" % [sh.now, (was.get("who", {}) as Dictionary).get("name"), (again.get("who", {}) as Dictionary).get("name")])
+		"F9 in there: under the roof, and the same person beside him", "%s | %s, %s" % [sh.now, (was.get("who", {}) as Dictionary).get("name"), (again.get("who", {}) as Dictionary).get("name")])
 	# a fire
 	v.session.needs.soak(v.local_slot, 90.0)
 	v.session.needs.chill(v.local_slot, 60.0)
@@ -192,7 +196,7 @@ func _run() -> void:
 	sh._put_out()
 	sh.planted = "open"
 	await p.frames(300)
-	_say_gate("SJ8", _wet(v) > 20.0, "(planted) as it was, he gets wet in the mill: SJ3 would fail", _wet(v))
+	_say_gate("SJ8", _wet(v) > 20.0, "(planted) as it was, he gets wet in there: SJ3 would fail", _wet(v))
 	sh.planted = ""
 	v.session.weather_sim.knob_consequences = 0.0
 	v.session.needs.warm_and_dry(v.local_slot)

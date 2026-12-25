@@ -328,22 +328,16 @@ func _hollow() -> void:
 	await _card("leave")
 	await LJ.walk_to(self, v, hl._ground_pos(v, "stag_hollow"), 0.0)
 	await _frames(6)
-	_ok("HOLLOW", "in the hollow the key hunts, and says the licence covers it", _words().contains("Hunt") and _words().contains("licence"), _words())
+	_ok("HOLLOW", "in the hollow the key reads the tracks, and says the licence covers it", _words().contains("tracks") and _words().contains("licence"), _words())
 	var n0 := (v.session.deeds.log as Array).size()
-	var got := false
-	for day in 6:
-		await _key(&"interact")
-		await _card("track")
-		for _try in 2:
-			if hl._game_count(v, slot) == 0 and LJ.card_ids(v).has("stalk"):
-				await _card("stalk")
-		got = hl._game_count(v, slot) > 0
-		if LJ.card_ids(v).has("leave"):
-			await _card("leave")
-		if got:
-			break
-		var today := ValleyPlaces.today(v)
-		await _wait_until(func() -> bool: return ValleyPlaces.today(v) > today and _hour() >= 6)
+	var h := WildHunt.of(v)
+	var hunt := ValleyLand.of(v).hunt
+	await _wait_until(func() -> bool: return not h.members(hunt.herds(), "stag_hollow").is_empty())
+	var ms := h.members(hunt.herds(), "stag_hollow")
+	if not ms.is_empty():
+		hunt._fall(ms[0])                              # HARNESS: the shot itself is test_wild_hunt_journey's
+		h.tick(v, 10.0)
+	var got := bool(hl.last_kill.get("licensed", false))
 	_ok("HOLLOW", "a deer falls to him, and it is no deed", got and (v.session.deeds.log as Array).size() == n0 and _law().open_charges(slot).is_empty(), "%d pieces, deeds %d -> %d" % [hl._game_count(v, slot), n0, (v.session.deeds.log as Array).size()])
 
 
