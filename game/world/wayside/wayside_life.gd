@@ -328,10 +328,12 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var dd := WaysideModel.dens(d)
 	var out: Array = []
 	var p2 := Vector2(pos.x, pos.z)
+	var watch_m := float(dd.get("watch_reach_m", 14.0))
+	var scene_m := scene_reach_m()
 	for sc: Dictionary in scenes_now(lv):
 		var sp: Vector2 = sc["pos"]
 		var crowd := bool(sc["unique"])
-		var reach := float(dd.get("watch_reach_m", 14.0)) if crowd else scene_reach_m()
+		var reach := watch_m if crowd else scene_m
 		if sp.distance_to(p2) > reach + 1.0:
 			continue
 		var cp := _ground_v3(lv, sp)

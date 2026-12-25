@@ -733,10 +733,17 @@ func place_by_id(id: String) -> Dictionary:
 
 ## A planned place (the valley's or the country's), never a set piece.
 func plan_row(id: String) -> Dictionary:
-	for p: Dictionary in plan_list:
-		if String(p["id"]) == id:
-			return p
+	var k: int = _row_at.get(id, -1)
+	if k >= 0 and k < plan_list.size() and String((plan_list[k] as Dictionary)["id"]) == id:
+		return plan_list[k]
+	for i in plan_list.size():                       # not known, or the list has changed since
+		if String((plan_list[i] as Dictionary)["id"]) == id:
+			_row_at[id] = i
+			return plan_list[i]
 	return {}
+
+
+var _row_at := {}                # id -> where it was in plan_list when last asked for
 
 
 func nest_by_id(id: String) -> Dictionary:
@@ -845,22 +852,26 @@ func _mirror_lair(lv: Node, id: String, ns: Dictionary) -> void:
 ## How near a place's prompt is offered: a place is an area (a ring of stones, a camp, a battlefield), not a post
 ## (QA audit 1 #10: the explorer stood 6-12 m from the stones, the den, the hollow and the camp and had nothing to press).
 func reach_of(id: String) -> float:
-	var rm: Dictionary = wp.valley.get("reach_m", {})
 	var p := place_by_id(id)
-	if not p.is_empty() and (String(p["poi"]).begins_with(NAT_POI) or String(p["poi"]).begins_with("site:")):
+	if not p.is_empty():
+		return _reach_of_row(p)
+	var r := wn.rec(id)
+	if not r.is_empty():
+		return float(r.get("reach_m", (wp.valley.get("reach_m", {}) as Dictionary).get("default", REACH_DEFAULT_M)))
+	var v := vantage_by_id(id)
+	return float(v.get("reach_m", REACH_DEFAULT_M)) if not v.is_empty() else 0.0
+
+
+func _reach_of_row(p: Dictionary) -> float:
+	var rm: Dictionary = wp.valley.get("reach_m", {})
+	if (String(p["poi"]).begins_with(NAT_POI) or String(p["poi"]).begins_with("site:")):
 		var ar: Dictionary = acts.get("reach_m", {})
 		var poi_a := String(p["poi"])
 		return maxf(float(ar.get(poi_a.trim_prefix(NAT_POI), ar.get(poi_a, ar.get("default", REACH_DEFAULT_M)))), float(p.get("radius", 0.0)) + 1.5)
-	if not p.is_empty():
-		var poi := String(p["poi"])
-		var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))
-		var bonus := float((wp.data.get("country", {}) as Dictionary).get("reach_bonus_m", 0.0)) if String(p.get("source", "")) in [WildCountry.SOURCE, WarPlaces.SOURCE] else 0.0
-		return bonus + float((rm.get("places", {}) as Dictionary).get(poi, (rm.get("templates", {}) as Dictionary).get(tpl, rm.get("default", REACH_DEFAULT_M))))
-	var r := wn.rec(id)
-	if not r.is_empty():
-		return float(r.get("reach_m", rm.get("default", REACH_DEFAULT_M)))
-	var v := vantage_by_id(id)
-	return float(v.get("reach_m", REACH_DEFAULT_M)) if not v.is_empty() else 0.0
+	var poi := String(p["poi"])
+	var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))
+	var bonus := float((wp.data.get("country", {}) as Dictionary).get("reach_bonus_m", 0.0)) if String(p.get("source", "")) in [WildCountry.SOURCE, WarPlaces.SOURCE] else 0.0
+	return bonus + float((rm.get("places", {}) as Dictionary).get(poi, (rm.get("templates", {}) as Dictionary).get(tpl, rm.get("default", REACH_DEFAULT_M))))
 
 
 func vantage_by_id(id: String) -> Dictionary:
@@ -896,7 +907,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if at_thing.has(String(p["id"])):
 			continue
 		var at: Vector3 = p["pos"]
-		var reach := reach_of(String(p["id"]))
+		var reach := _reach_of_row(p)
 		if run_m > 0.0:                             # running past is not asking: the words come when he slows or stops
 			reach = minf(reach, run_m)
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:

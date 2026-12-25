@@ -223,6 +223,12 @@ func state(i: int, t: float) -> Dictionary:
 	return {"visible": true, "s": l - u * v, "dir": -1.0}
 
 
+## The end of its route at which a group out of sight waits at `t`.
+func waits_at(i: int, t: float) -> Vector2:
+	var poly: PackedVector2Array = routes[int(roster[i]["route"])]["poly"]
+	return poly[0] if float(state(i, t)["s"]) <= 0.0 else poly[poly.size() - 1]
+
+
 ## Every member of group `i` at `t`: [{pos: Vector2, fwd: Vector2 (unit, the way it walks), what ("person" |
 ## "animal"), n}]; [] while the group is out of sight. People walk in file, beasts ahead (a drove) or behind (a pack
 ## mule), all on the carriageway.

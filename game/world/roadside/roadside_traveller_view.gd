@@ -7,7 +7,7 @@ extends Node3D
 ## Where everybody is comes from the roster as a pure function of the clock (RoadsideTravellers.members), so every
 ## player and every machine sees the same people; this node keeps only what drawing needs (the rigs it holds and the
 ## animation phase of each), and nothing that changes where anyone is. Viewers are every player slot's position.
-## Per frame: one evaluation per group of the roster (a few dozen), the nearest groups within `draw_m` drawn.
+## Per frame: one evaluation per group that can be near (`_go_on`), the nearest groups within `draw_m` drawn.
 
 var world: Object = null
 var clock: ValleyClock = null
@@ -27,6 +27,13 @@ var last_t := 0.0
 var pace := 1.0                      # cloud WE: what mud or snow leaves of their pace; the way not made good is `lag`
 var lag := 0.0                       # seconds of the roster's clock lost so (they walk to and fro: only where they are changes)
 var _clock_was := -1.0
+var every_look := false              # a check: every group in every frame, as the rule says it
+var looks := 0                       # groups asked for (tests)
+var _gone := 0.0                     # metres the viewers and the fastest group have gone together
+var _look_at := PackedFloat64Array() # by group: ask again when `_gone` is this
+var _eyes := PackedVector2Array()    # where the viewers were
+var _looked_t := 0.0
+var _fastest := 0.1
 
 
 func setup(p_world: Object, p_clock: ValleyClock, roadside: Object, opts: Dictionary = {}) -> void:
@@ -42,6 +49,37 @@ func setup(p_world: Object, p_clock: ValleyClock, roadside: Object, opts: Dictio
 	_pool = (tv.rules as Dictionary).get("pool", {}) if tv != null else {}
 	if visuals:
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
+
+
+## How far everybody together can have come since the last look: the viewers' way and the fastest group's. A group walks its route to and fro and
+## waits at its ends, so one that is 900 m off is not near before that much has been gone; until then it is not asked for.
+func _go_on(viewers: Array) -> void:
+	var n: int = tv.roster.size()
+	if _look_at.size() != n or _eyes.size() != viewers.size():
+		_look_at.resize(n)
+		_look_at.fill(-INF)
+		_fastest = 0.1
+		for ag: Dictionary in tv.roster:
+			_fastest = maxf(_fastest, float(ag["speed"]))
+	else:
+		var step := 0.0
+		for k in viewers.size():
+			var e := viewers[k] as Vector3
+			step = maxf(step, Vector2(e.x, e.z).distance_to(_eyes[k]))
+		_gone += step + absf(last_t - _looked_t) * _fastest
+	_looked_t = last_t
+	_eyes.resize(viewers.size())
+	for k in viewers.size():
+		_eyes[k] = Vector2((viewers[k] as Vector3).x, (viewers[k] as Vector3).z)
+
+
+## Metres to be gone before group `i`, its first member at `at`, can be within `drop_m`. The lane it keeps may change sides where the way bends or
+## turns back: that is no more than the road's width.
+func _gap(i: int, at: Vector2, viewers: Array, drop_m: float) -> float:
+	var d := INF
+	for v: Variant in viewers:
+		d = minf(d, Vector2((v as Vector3).x, (v as Vector3).z).distance_to(at))
+	return d - drop_m - 2.0 * float(tv.routes[int(tv.roster[i]["route"])]["hw"]) - 1.0
 
 
 ## Seconds of the valley clock (day and minute), as the roster counts them.
@@ -64,9 +102,15 @@ func tick(dt: float, viewers: Array) -> void:
 	var drop_m := float(_pool.get("drop_m", 165.0))
 	drawn = []
 	var near: Array = []
+	_go_on(viewers)
 	for i in tv.roster.size():
+		if _gone < _look_at[i] and not every_look:
+			continue
+		looks += 1
+		_look_at[i] = -INF
 		var ms: Array = tv.members(i, last_t)
 		if ms.is_empty():
+			_look_at[i] = _gone + _gap(i, tv.waits_at(i, last_t), viewers, drop_m)
 			continue
 		var p: Vector2 = ms[0]["pos"]
 		var d := INF
@@ -75,6 +119,8 @@ func tick(dt: float, viewers: Array) -> void:
 			d = minf(d, Vector2(vp.x, vp.z).distance_to(p))
 		if d <= drop_m:
 			near.append([i, d, ms])
+		else:
+			_look_at[i] = _gone + _gap(i, p, viewers, drop_m)
 	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[1]) < float(b[1]) or (float(a[1]) == float(b[1]) and int(a[0]) < int(b[0])))
 	var people_left := int(_pool.get("people_max", 10))
 	var animals_left := int(_pool.get("animals_max", 24))
