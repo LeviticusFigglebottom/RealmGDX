@@ -9,6 +9,7 @@
 | test_every_script_loads | PASS | 0 | 145 | 0 | 0 |
 | test_figure_sculpt | PASS | 0 | 47 | 0 | 0 |
 | test_figures | PASS | 0 | 42 | 0 | 0 |
+| test_shipped_cache | **FAIL** | 1 | 56 | 0 | 0 |
 
 **test_arms_worn** (rc=0, 38 s)
 ```
@@ -98,6 +99,16 @@ WARNING: 2828 ObjectDB instances were leaked at exit (run with `--verbose` for d
 
 **test_figures** (rc=0, 42 s)
 ```
+```
+
+**test_shipped_cache** (rc=1, 56 s)
+```
+  [FAIL] [SC04] the default inn finds its file; anything else takes the cold path; the switch turns it off -- inn= other= field= off=
+  [FAIL] [SC05] a mod that changes terrain or prefab data misses the shipped files; the shipped data finds them again -- changed 2 files, inn before= mod= back=, data key 6984f645 -> 959f8d70
+  [FAIL] [SC09] the inn that ships is of this generator -- mark none, the scripts say eb5c6ab0729a324d, file ''; STALE, rebake with tools/ci/shipped_cache_check.sh --write
+  [FAIL] [SC10] the houses that ship are of these builders -- mark none, the scripts say ac539940330483c6, 0 houses, 17 of other builders; STALE, rebake with tools/ci/shipped_cache_check.sh --write
+  [FAIL] [SC07] the shipped inn is what its building scripts make today -- dungeon_9d0042ad0557f74d002b0e17.bin, built in 9.3 s; STALE: the game shows the old level. Rebake with tools/ci/shipped_cache_check.sh --write
+PROD_PERF_SHIPPED_CACHE_SUMMARY: passed=10 failed=5 total=15
 ```
 
 **Taken by GT8, 12:51 UTC: test_every_script_loads, test_shipped_cache, test_court_day, test_body_rules, test_place_folk, test_place_folk_walk, test_w_bodies, test_figure_sculpt, test_arms_worn, test_figures, test_worn_tools.** What is not named here is not mine.
