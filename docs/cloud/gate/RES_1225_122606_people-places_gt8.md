@@ -1,4 +1,4 @@
-# Result 1225_122606_people-places_gt8 (part, 5 to come, 13:00 UTC, by GT8)
+# Result 1225_122606_people-places_gt8 (part, 4 to come, 13:00 UTC, by GT8)
 - branch: claude/prod-people-places@e436766f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,7 @@
 | test_every_script_loads | PASS | 0 | 145 | 0 | 0 |
 | test_figure_sculpt | PASS | 0 | 47 | 0 | 0 |
 | test_figures | PASS | 0 | 42 | 0 | 0 |
+| test_place_folk | PASS | 0 | 116 | 0 | 0 |
 | test_shipped_cache | **FAIL** | 1 | 56 | 0 | 0 |
 
 **test_arms_worn** (rc=0, 38 s)
@@ -99,6 +100,11 @@ WARNING: 2828 ObjectDB instances were leaked at exit (run with `--verbose` for d
 
 **test_figures** (rc=0, 42 s)
 ```
+```
+
+**test_place_folk** (rc=0, 116 s)
+```
+test_place_folk: 145/145 passed
 ```
 
 **test_shipped_cache** (rc=1, 56 s)
