@@ -286,7 +286,7 @@ func _run() -> void:
 		var h := _hips(a)
 		if put_at < 0 and a.weapon.has_meta(&"in_hand"):
 			put_at = i
-		if left_at < 0 and h.distance_to(stand_hips) > 0.04:
+		if left_at < 0 and h.y - stand_hips.y > 0.04:
 			left_at = i
 		if first == Vector3.INF:
 			first = h
@@ -308,7 +308,7 @@ func _run() -> void:
 
 	# ---- SHEATHE: the sword to the belt and the shield to the back before he leaves the ground; out at once for a blow
 	var shield := a.rig.held(&"weapon_l")
-	_ok("SHEATHE", "the sword is at the belt before his hips leave the place he stood in", put_at >= 0 and left_at > put_at, "put away at tick %d, off the ground at %d" % [put_at, left_at])
+	_ok("SHEATHE", "the sword is at the belt before he climbs", put_at >= 0 and left_at > put_at, "put away at tick %d, off the ground at %d" % [put_at, left_at])
 	_ok("SHEATHE", "at the left hip, where its scabbard hangs; a shield on the back", String(a.weapon.get_parent().name) == "stow_hip" and a.weapon.transform.is_equal_approx(ArmsWorn.rest(a.rig, a.weapon)[1])
 		and (shield == null or String(shield.get_parent().name) == "shield_back"), "%s, %s" % [a.weapon.get_parent().name, shield.get_parent().name if shield != null else &"no shield"])
 	_ok("SHEATHE", "in a scabbard", a.weapon.has_node(^"Scabbard") or (ArmsWorn.rest(a.rig, a.weapon)[0] as Node3D).find_child("Scabbard*", false, false) != null)

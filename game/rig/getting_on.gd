@@ -17,6 +17,7 @@ var near := 1.0                   # the side he comes from: 1 her left, -1 her r
 var turn := 0.0                   # rad: how he looked then
 var floor_from := 0.0             # an ankle on the floor there, and beside her
 var floor_by := 0.0
+var back := false                 # he thinks better of it: down the way he came, faster
 var iron := Vector3.INF           # his ankle over the iron as it hangs
 
 
@@ -34,7 +35,7 @@ func lay(p: Dictionary, u: float, body: RigAnimator) -> void:
 		iron = Vector3(seat.x + near * 0.34, seat.y - 0.83, seat.z + 0.05)
 	var hips := from.lerp(by, smoothstep(0.0, 0.3, u))
 	var over := smoothstep(0.46, 0.88, u)
-	hips = Vector3(lerpf(hips.x, seat.x, over), lerpf(hips.y, seat.y, smoothstep(0.4, 0.8, u)) + 0.13 * sin(PI * clampf((u - 0.55) / 0.42, 0.0, 1.0)), lerpf(hips.z, seat.z, over))
+	hips = Vector3(lerpf(hips.x, seat.x, over), lerpf(hips.y, seat.y, smoothstep(0.4, 0.84, u)) + 0.08 * sin(PI * clampf((u - 0.6) / 0.38, 0.0, 1.0)), lerpf(hips.z, seat.z, over))
 	p[&"hips_offset"] = hips
 	p[&"hips_abs"] = Vector3.ONE
 	p.erase(&"plant")

@@ -149,6 +149,8 @@ var _seat := Vector3(0.5, 28.0, -0.5) * S
 var _hip_h := SEAT_FALLBACK
 var _friend: Node3D = null
 var _met := {"l": 0.0, "r": 0.0, "rein": 0.0}      # 0 an iron hangs .. 1 it is at his foot; the reins and his hands
+var let_off := Callable()           # ends his way into the saddle while a foot is on the ground (ValleyMounts.break_off)
+var _weighs := false                 # she has felt his weight
 var _had_rider: RigActor = null
 var _pitch := 0.0
 var _detour_side := 1.0
@@ -266,7 +268,8 @@ func tick(dt: float) -> void:
 				if rein_in and (absf(speed) < 0.05 or (rider.move_dir.length_squared() > 0.01 and _rein_dir.length_squared() < 0.01)):
 					rein_in = false
 				_rein_dir = rider.move_dir
-				_step(Vector3.ZERO if rein_in else rider.move_dir, rider.sprint, rider.want_crouch, dt, true, rider.ahead)
+				var stands := rider.anim != null and rider.anim.getting_on != null      # she stands while he gets on
+				_step(Vector3.ZERO if rein_in or stands else rider.move_dir, rider.sprint and not stands, rider.want_crouch, dt, true, rider.ahead)
 		&"called":
 			var on := _call_intent(dt)
 			_step(on, false, false, dt, false)
@@ -810,12 +813,16 @@ func animate(dt: float) -> void:
 		_had_rider = rider
 		if rider != null:
 			befriend(rider)
-			rig.jolt(Vector3(-11.0, 5.0, -30.0))     # he swings up from her left: she gives, and steadies
+			_weighs = false
 		else:
 			rig.let_go()
 			_met = {"l": 0.0, "r": 0.0, "rein": 0.0}
 			rig.jolt(Vector3(5.0, 3.0, -16.0))
 		_idle_left = 2.5
+	if rider != null and not _weighs and (rider.anim == null or rider.anim.mount_u() >= GettingOn.OFF_FLOOR):
+		_weighs = true
+		var from_right := rider.anim != null and rider.anim.getting_on != null and rider.anim.getting_on.near < 0.0
+		rig.jolt(Vector3(-11.0, -5.0 if from_right else 5.0, 30.0 if from_right else -30.0))     # he swings up: she gives to his side, and steadies
 	rig.speed = speed
 	rig.turn_rate = yaw_rate
 	var spent := clampf(1.0 - stamina / maxf(1.0, MountData.rf("fresh_at", 50.0)), 0.0, 1.0)

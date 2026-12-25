@@ -1991,6 +1991,19 @@ func mount_active() -> bool:
 	return _mclip != &""
 
 
+## How far he is on his way into the saddle, 0 .. 1 (1: in it, or not on the way).
+func mount_u() -> float:
+	return clampf(_mclip_t / GettingOn.LONG_S, 0.0, 1.0) if getting_on != null else 1.0
+
+
+## He is on the ground beside her and the way into the saddle is over.
+func mount_off() -> void:
+	_mclip = &""
+	getting_on = null
+	sit_w = 0.0
+	ride_w = 0.0
+
+
 ## A one-off gesture over whatever the body is doing (`whistle`: two fingers to the mouth, calling the horse).
 func play_gesture(kind: StringName) -> void:
 	if style.clip(kind).is_empty():
@@ -2222,7 +2235,7 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 	if c.is_empty():
 		_mclip = &""
 		return
-	_mclip_t += dt
+	_mclip_t += dt if getting_on == null or not getting_on.back else -1.7 * dt
 	if _mclip == &"mount" and getting_on != null:
 		getting_on.lay(p, clampf(_mclip_t / GettingOn.LONG_S, 0.0, 1.0), self)
 		if _mclip_t >= GettingOn.LONG_S:

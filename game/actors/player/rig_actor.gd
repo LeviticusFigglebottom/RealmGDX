@@ -238,6 +238,7 @@ var _jumped_this_air := false
 var work_pose := &""          # a ResidentPoses loop laid over the stance while he works at a place (the anvil); "" none
 var work_t := 0.0             # that loop's own time (s)
 var work_at := Vector3.INF    # what his hands work on, in the world (the iron on the anvil)
+var led: LedWalk = null        # he goes somewhere by himself (lead_to)
 var bench: BenchSeat = null    # on a bench, or on his way onto it or off it (take_seat)
 var held_still := false       # kept on its spot without move_and_slide (a seated regular): never "in the air"
 var _peak_fall_speed := 0.0
@@ -380,6 +381,10 @@ func execute(cmd: GameCommand) -> void:
 		leave_seat()                           # first onto his feet
 		executed.emit(cmd)
 		return
+	if anim.getting_on != null and carrier is HorseBody and cmd.op in [&"attack_press", &"dodge", &"shove"]:
+		(carrier as HorseBody).let_off.call()       # getting on, he is called to a fight: beside her first, then the act
+	if led != null and cmd.op in [&"jump", &"attack_press", &"dodge", &"shove", &"sit", &"block"]:
+		led = null                            # he thinks better of it
 	match cmd.op:
 		&"move":
 			var d: Vector3 = a.get("dir", Vector3.ZERO)
@@ -591,6 +596,11 @@ func tick(dt: float) -> void:
 
 # ---------- movement ----------
 
+## He walks the `way` by himself; `then` is told whether he came to its end. The player's own step, an act or a blow ends it untold.
+func lead_to(way: Array[Vector3], then: Callable) -> void:
+	led = LedWalk.new(self, way, then) if not way.is_empty() else null
+
+
 ## He sits down on a bench: `at` is the floor under the seat (the people's own origin there), `yaw` the way he looks. False
 ## where he cannot now: down, riding, in the water, climbing, in the middle of a blow.
 func take_seat(at: Vector3, yaw: float) -> bool:
@@ -630,6 +640,11 @@ func _move(dt: float) -> void:
 	if climbing():
 		_climb_step(dt)
 		return
+	if led != null:
+		if led.step(self, dt):
+			want_jump = false
+			return
+		led = null
 	if bench != null:
 		if bench.step(self, dt):
 			want_jump = false
