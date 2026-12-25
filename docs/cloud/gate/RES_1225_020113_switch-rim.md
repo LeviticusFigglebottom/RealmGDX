@@ -14,6 +14,8 @@ exit 0
 ```
 test_shipped_cache and test_country_rim are green.
 
+**test_every_script_loads: one script does not load, a test:** `tests/sk/test_sk_magic_saves.gd`, "Function _set_down() not found", lost in the merge. The 2932 others load, all of the game among them. Mended already in 0e188984, which changes that file alone.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_country_rim | c41e50f6 | pass | 201 | 4.4 | 0 |
