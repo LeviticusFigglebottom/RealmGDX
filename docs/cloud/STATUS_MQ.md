@@ -1,5 +1,48 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
+## HANDOFF, 25 December 20:56 UTC, for a new session on another account (the owner's word: finish and pause)
+Read this, then `docs/cloud/mq/HAMLETS.md` ("What stands") and `docs/cloud/mq/ENDINGS.md` (on `claude/cloud-mq-hamlets11`). Everything older below is history. Nothing of ours lives only in a container.
+
+### (a) Branches
+| Branch | Sha | Base | State |
+| --- | --- | --- | --- |
+| `claude/cloud-mq-hamlets10` | 9cbbd0013f8b4dc5d6dd73669747a8355f3b4d69 | named batch 9, 8858bd922 | **READY, and in batch 10 since 65100eab2.** The four commits after that are tests alone |
+| `claude/cloud-mq-hamlets11` | 035112ef962a09aada7c9b0b92d623b1b17f7bc4 | batch 10's 2671836802, hamlets10 in it | **WIP, for batch 11:** somebody met on the road; grave words marked; ENDINGS 35 of 39 |
+| `claude/cloud-mq-ambitions` | ccb1be9e8 | old | waits for `claude/people-ambitions` in the trunk; not touched for two days |
+| `claude/cloud-mq-shelf` | ac18286f7 | old | WIP V88, ten errands with a choice, never run; the hamlets' small errands do much of it now: read before reviving |
+| `cloud-mq-carter`, `-reach`, `-save-memory` | | old | not in batch 10 by name (`git merge-base`), I did not look into them; the carters themselves are in |
+
+### (b) Proved, red, never run
+**On batch 10 itself (10290b429, my branch in it):** a village's whole matter by keys, seed 5, 12 of 12, with the villager who speaks of it the same evening.
+**On hamlets10:** the way out by keys, seed 1 (11 of 11) and 2 (9 of 9); a whole matter, seeds 5 and 2 (12 of 12 each), seed 3 to its end and the day after; the War both ways (14 of 14 each); hamlets by the book, every script, first hour, free goal line, anchors' reach, story engine, lines, theme words, bots; data gates (111 of 112 whole, the red one mended and run alone).
+**On hamlets11 (WIP):** every script loads, the hamlets by the book with the road's matter in it (9 of 9). `test_hamlet_road` by keys, seed 5: see the next line.
+**`test_hamlet_road` seed 5, by keys, 7 of 8** (20:57 UTC, on this sha but for ENDINGS.md): somebody sits by the road, he walks along with them, they wait for him and speak five times, F5 and F9 half way, the door, the end, what stays. **Red: HR6b**, three lines of the day still hang on the grave words: that is N's half, on `claude/cloud-n-evening2`, not joined here.
+**Red, and why:** seed 7 (a town of 66 houses): the test's walker does not find its way through the lanes in 90 minutes; no fault of the game found. Seed 3's thing that stays (HP6d) was not looked at for the same reason.
+**Never run or seen:** Windows, a graphics card, any picture. The great lines' plays on batch 10, but for the War's endings and those ENDINGS.md names. The road's matter on any seed but 5.
+
+### (c) Next, in order
+1. **hamlets11 to READY:** merge the newest trunk; join N's `claude/cloud-n-evening2` (his silence after `resp["grave"]`; whoever is second adds `if opening and ValleyHamlets.grave_for(host, talking_key)` beside his line); run `test_hamlet_road` on seeds 5, 2, 1 and `test_hamlet_book`, `test_hamlet_board`, `test_hamlet_play -- seed=5`.
+2. **One matter of three pays with a thing he can name** (the lead, AUDIT_11): cloak, blade, a bed for life. **W's call is there** (INBOX_MQ, 20:50 UTC): `TownSavedFor.give(lv, id, settlement_id, by)` -> {ok, name}, on `claude/cloud-w-worth-wanting`. Cloth: `mantle` (45) or the fold's `cloak` (240, then no coin); iron: `knife` (60); trade or stone: `bed` (360, once a journey, refused where he has one; no pony). Then `"gift": "<id>"` on those ends, given with the week's word in `ValleyHamlets._speaks_of_it`. The granary stays as it is.
+3. **ENDINGS.md: four left** (crown.torn, guilds.justice, war.sacked, war.fallen), eight minutes each, seed 12 or 13: the first three lost their throw on seed 11.
+4. **A question to the lead, not answered:** may two of the seven villages break the shape (one who lies and is caught by what lay outside; one where the deed makes an enemy who stays one)? Two fresh readers named it as the one thing left. Do not begin without a yes.
+5. **The names of quarters:** I answered INTERFACE and CT (INBOX_LEAD, INBOX_CT, 19:43 UTC); we go over the words when the table is there.
+6. CT's country in quarters: a village may have no smithy. The hung saw is ready for it (it names whoever sold the spikes); look at `HamletBook.workhouses` when that country is merged.
+
+**Decisions of the lead that hold:** no two villages ask for the same kind of thing, and it is what they live by; the payoff is something that stays; waiting is never the deed; grave words stand alone; the seed picks which village calls first; open nothing new without asking.
+
+### (d) Traps of this lane
+- **Two Godots at once on 15 GB, never a third** (I killed two of my own runs that way tonight). An import counts as one. After a merge with a new `class_name`: import first.
+- **A background queue dies after two hours** with whatever it runs. Queues of at most seven suites.
+- **The hamlets' JSON is written by a script:** `docs/cloud/mq/tools/gen_ham.py <tree>` on the hub; it gives exactly the file of hamlets11. Whoever edits the JSON by hand must go on by hand.
+- **Read every new text to somebody who does not know it** (`tools/paper.py`, `paper_road.py`): two such readers found in a minute that sheep with cut ears cannot be hidden by shearing.
+- **"Nobody of that name"** in a play means the village is asleep because the player is far off, not that somebody is dead.
+- A run's id must have no colon in it: the talk's rows are split at it.
+- When a walker is stuck, look before you blame the game: it was a house he had walked into, a yard, the foot of the bridge.
+
+### (e) Who waits for us
+N: `grave_for` (it is on hamlets11). W: nothing; their call waits for us. CT and INTERFACE: the words of the quarters' names, once drafted. Z: nothing tonight. QA: AUDIT_11 row 1 (with N), and the end of its section 6 (a thing in the hand, and the long ways: the road's matter).
+
+
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
 ## READY for batch 10, 25 December 17:24 UTC: `claude/cloud-mq-hamlets10` = `65100eab29ae46d5b13aca2b9ad30a28740264af`
 On the named batch 9 (8858bd922). It joined `cloud-z-batch10` 2d344b61a without a conflict (tried at 16:24, not run). No `chronicle/`, no `schema.json`, no cache baked. 18 files.
