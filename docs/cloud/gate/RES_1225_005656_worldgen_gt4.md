@@ -6,6 +6,8 @@
 
 **test_settlement_placement: 2 faults, both in seed 1, hamlet_1 as a fenfolk city:** `net_poles` at (-95.9, -713.4) and `drying_rack` at (-88.8, -718.8) stand loose, 41 and 50 m from the house they belong to (settlement_hamlet_1_b132). Every other town, city and village is without a fault; the suite was green on 3144d7e6. By the place (a strand set of a fenfolk city, whose wall also meets water twice) the house was moved or its strand laid elsewhere; not traced.
 
+**test_region_plan, 73 of 76: only the three pinned digests RGN-D3,** and with the very values an earlier run of the shapes gave (seed1 66a42f5a, seed7 4f49933d, seed424242 615be87f): the join with the country has moved nothing in them. They are the villages founded where their shape comes from (aa280402); bless them if that is meant.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_settlement_looks | - | PASS | 88 | 2.8 | 0 | - | 3363d36f |
