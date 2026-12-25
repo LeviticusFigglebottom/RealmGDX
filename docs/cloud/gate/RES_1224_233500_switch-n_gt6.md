@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-n_gt6 (part, 16 to come, by GT6)
+# Result 1224_233500_switch-n_gt6 (part, 15 to come, by GT6)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **21 pass, 4 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 33
+- **22 pass, 4 red, 15 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 34
 
 taken by GT6, 23:30 UTC, begun at once: the first twelve, test_n_land_e2e to test_n_tavern_e2e. The rest follows here by dozens; **whoever is free may take from the bottom, test_n_month_e2e upward: name them in your RES.**
 
@@ -42,6 +42,7 @@ From 00:08 UTC on what had not begun runs on claude/pc-country-on 4d04747b (the 
 | test_n_band_e2e | d7bfed25 | **FAIL** rc=1 | 319 | 4.0 | 0 |
 | test_n_audit2_e2e | 4d04747b | pass | 197 | 4.0 | 0 |
 | test_n_wading_e2e | 4d04747b | pass | 108 | 3.9 | 0 |
+| test_n_week_e2e | 4d04747b | pass | 558 | 4.5 | 0 |
 
 **test_n_hunt_e2e [--fixed-fps 60]** @ d7bfed25 (rc=3, 197 s)
 ```
