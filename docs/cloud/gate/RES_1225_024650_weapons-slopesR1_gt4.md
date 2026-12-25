@@ -4,6 +4,8 @@
 
 **test_river_fall, 12 of 13: the river goes down evenly but for a rest.** F: 13 low faces are left on 4 pages (1 fall on them) across 381836 corners, the deepest 0.163 m down over one quad; made from the cells' own levels it would be 1425. The other rows are green: both sheets meet at every border to 0.0000 m, the swimmer's height is the drawn one at 98542 places (worst 7 mm), no edge hangs over lower ground beyond what is allowed. The test does not print where the 13 stand; a line with their places would show whether they are at the fall or at a page's edge.
 
+**test_we_water_unit: three rows P are new with this branch; the older red H (a way in for her at 1.0) is green here.** P at 0.0, 0.5 and 1.0: the rule and the picture agree at some 21000 half metres each but for the same 2, which they put at another level; at 1.0 the sheet has 31 edges over lower ground besides (none at 0.0 and 0.5). So the even fall leaves two spots where the rule still tells the old step, and at high water the sheet hangs over in places.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_river_fall | - | RED (exit 1) | 74 | 3.4 | 0 | - | f3a3ff8a |
