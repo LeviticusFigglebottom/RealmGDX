@@ -1,10 +1,10 @@
-# Result 1225_063239_country-map9_gt4 (part, 07:20 UTC, 6 to come)
+# Result 1225_063239_country-map9_gt4 (part, 07:23 UTC, 6 to come)
 - branch: claude/prod-ui-country-map; run on d49463a6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 3 pass, 3 not green; SCRIPT ERROR 0
+- 2 pass, 3 not green; SCRIPT ERROR 0
 
 GT9 has test_quest_where to test_story_play_past; all the others run here.
 
-**test_map_old_save, 18 of 19: the test's own reading, not the map. Proven.** MO4 reads the save with `bytes.get_string_from_ascii()`, and that ends at the first zero byte: the header `RLMSAVE\0` has one at place 7, so of 3,444,851 bytes seven letters are left and `"map_knowledge":` is never found. Cut out first (`bytes.slice(1718381, 1721516)`) the same text parses, 757 cells seen, no `fog_window`: the old save does hold a map of the first grid. Cure: put another byte for each zero before the reading, or find the place in the bytes. MO1 to MO3 are green for all three saves. A copy with that cure runs now, for the rows of MO4 behind it.
+**test_map_old_save, 18 of 19: the test's own reading, not the map. Proven.** MO4 reads the save with `bytes.get_string_from_ascii()`, and that ends at the first zero byte: the header `RLMSAVE\0` has one at place 7, so of 3,444,851 bytes seven letters are left and `"map_knowledge":` is never found. Cut out first (`bytes.slice(1718381, 1721516)`) the same text parses, 757 cells seen, no `fog_window`: the old save does hold a map of the first grid. Cure: put another byte for each zero before the reading, or find the place in the bytes. MO1 to MO3 are green for all three saves. **Run with that cure in a trial copy (not pushed): MO4 is green whole,** all 757 cells where they were, 42 lost when the map is laid one cell aside (the plant), roads, marks, notes and pins there, and the page draws all of it. So the old save's map is safe.
 
 **test_map_truth, 40 of 42. The Flagon's row (MT3, red on b29f773c and 1a506f24, where the suite ended there) is green now; the two reds stand behind it and nobody has seen them on the country's map before.** By reading, not traced:
 - **MT11, the share he has seen:** 1 of the hundred, right for one look about him in the open country. `map_screen.gd:1355` says the words `seen_little` (no number) when it is 1 or less; the test asks for "1%" in the label. The test's: for 1 expect `seen_little`.
@@ -19,7 +19,6 @@ GT9 has test_quest_where to test_story_play_past; all the others run here.
 | l10n_runtime_leak_audit | - | PASS | 63 | 2.9 | 0 | - | d49463a6 |
 | test_map_truth | - | RED (exit 1) | 389 | 4.4 | 0 | 2828 | d49463a6 |
 | test_place_book | - | RED (exit 1) | 378 | 4.4 | 0 | 1414 | d49463a6 |
-| t_map_old | - | PASS | 134 | 4.2 | 0 | 1414 | d49463a6 |
 
 test_map_old_save, the failing lines:
 ```
@@ -35,16 +34,6 @@ CHECK FAIL MT11: the share he has seen is said 1
 test_place_book, the failing lines:
 ```
 CHECK FAIL PB5: the quick save brings all of it back [["heard", "seen", "been", "hint", (462.7907, 10.72097), (463.0, 24.73569, 11.0), 1, true], ["heard", "seen", "been", "hint", (462.7907, 10.72097), (463.0, 24.2507, 11.0), 1, true]]
-```
-
-t_map_old, the lines asked for:
-```
-CHECK ok   MO4: the old save holds a map of the first grid {"dangers":{},"fog":"AAAAAAAAAAD4/z8AAAAAAAAAAAAAAAAA+P8/AAAAAAAAAAAAAAAAAPz/fwA
-CHECK ok   MO4: all 757 cells he had seen are seen, where they were { 0: 0, 1: 42 }
-CHECK ok   MO4 planted: a map laid one cell aside is caught { 0: 0, 1: 42 }
-CHECK ok   MO4: his roads, marks, notes and pins are there []
-CHECK ok   MO4: and the page draws all of it, in the open country 0
-TEST map_old_save PASS (11 checks, 0 failed)
 ```
 
 To come: test_free_goal, test_map_country, test_map_rim, test_compass_goal, test_player_screens, test_player_words
