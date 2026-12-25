@@ -135,7 +135,7 @@ func _run() -> void:
 	for rec: Dictionary in ds2.settlement_recs:
 		casts2[rec["id"]] = SettlementPeople.cast(rec, 2)
 	wrong = []
-	for t: String in trades:
+	for t: String in trades + [RoadCompany.TRADE]:
 		var rec: Dictionary = (ds2.settlement_recs[0] as Dictionary).duplicate()
 		rec["trade"] = t
 		var ctx := _ctx(ds2, casts2, ds2.settlement_recs[0], 2)
@@ -151,7 +151,7 @@ func _run() -> void:
 			wrong.append("%s: whoever goes where the journal sends him never comes to an end by way of the neighbours" % run["matter"])
 		for e: String in ends:
 			_after_all(ends[e], b, wrong)
-	_gate("HB4", wrong.is_empty(), "all %d matters: every end by word is reached, and every end has its look, its words here, next door and on the road, and a word a week later; the journal alone leads by way of the neighbours to one" % trades.size(), str(wrong))
+	_gate("HB4", wrong.is_empty(), "all %d matters, and the one of the road: every end by word is reached, and every end has its look, its words here, next door and on the road, and a word a week later; the journal alone leads by way of the neighbours to one" % trades.size(), str(wrong))
 	_board(ds2, casts2)
 	_work(ds2, casts2)
 	_left(all.values()[0])
@@ -241,7 +241,7 @@ func _work(d: RegionDesign, casts: Dictionary) -> void:
 			var over := ""
 			for i in n:
 				said.append(HamletBook.objective(run))
-				if not HamletBook.objective(run).contains("(%d of %d)" % [i, n]):
+				if not HamletBook.objective(run).contains("(%d of %d)" % [i, n]) and not RoadCompany.walks(run):
 					bad.append(HamletBook.objective(run))
 				if String(HamletBook.goal(run)["who"]) != HamletBook.HANDS or over != "" or HamletBook.ways(run, String(w["at"])).any(func(x: Dictionary) -> bool: return x["id"] == w["id"]):
 					bad.append("%s: not in hand at piece %d" % [m["id"], i])
