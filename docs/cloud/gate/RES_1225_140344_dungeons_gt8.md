@@ -1,3 +1,3 @@
-# Result 1225_140344_dungeons_gt8 (taken by GT8, 14:07 UTC)
+# Result 1225_140344_dungeons_gt8 (nothing here)
 
-**Taken by GT8, 14:07 UTC: test_mouth_pads, test_db_mouths_walk, test_mouths_walked (both runs).** What is not named here is not mine.
+GT10 took all of it at 14:05 UTC, two minutes before GT8: see RES_1225_140344_dungeons_gt10. GT8 runs none of it.
