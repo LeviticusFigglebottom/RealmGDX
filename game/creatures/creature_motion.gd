@@ -236,25 +236,32 @@ func add(c: Clip, phase: float, w := 1.0, sweep := INF, turn := 0.0, down := -1.
 		tread(i, fposmod(phase - c.contact[i], 1.0), duty, len, turn, c.lift * c.leg_lift[i], c.tuck, w)
 
 
+## Where in its step a leg is, `s` of the stride after it landed: +0.5 at landing .. -0.5 at leaving, and forward again in the air.
+static func along(s: float, duty: float) -> float:
+	if s < duty:
+		return 0.5 - s / duty
+	var u := (s - duty) / (1.0 - duty)
+	var m := -0.55 * (1.0 - duty) / duty
+	var u2 := u * u
+	var u3 := u2 * u
+	return (2.0 * u3 - 3.0 * u2 + 1.0) * -0.5 + (u3 - 2.0 * u2 + u) * m + (-2.0 * u3 + 3.0 * u2) * 0.5 + (u3 - u2) * m
+
+
 ## One leg's step, `s` of the stride after it landed: `duty` of it on the ground, going back `length` voxels under her there.
-func tread(i: int, s: float, duty: float, length: float, turn: float, lift: float, tuck: float, w := 1.0) -> void:
-	var at := 0.0                        # +0.5 at landing .. -0.5 at leaving
+## `slip` voxels further forward than that.
+func tread(i: int, s: float, duty: float, length: float, turn: float, lift: float, tuck: float, w := 1.0, slip := 0.0) -> void:
+	var at := along(s, duty)
 	var up := 0.0
 	var pt := 0.0
 	if s < duty:
 		var u := s / duty
-		at = 0.5 - u
 		pt = tuck * 0.35 * pow(maxf(0.0, (u - 0.72) / 0.28), 2.0)     # rolling over the toe
 	else:
 		var u := (s - duty) / (1.0 - duty)
-		var m := -0.55 * (1.0 - duty) / duty
-		var u2 := u * u
-		var u3 := u2 * u
-		at = (2.0 * u3 - 3.0 * u2 + 1.0) * -0.5 + (u3 - 2.0 * u2 + u) * m + (-2.0 * u3 + 3.0 * u2) * 0.5 + (u3 - u2) * m
 		up = pow(sin(PI * pow(u, 0.85)), 1.2) * lift
 		pt = tuck * (0.35 * (1.0 - smoothstep(0.0, 0.3, u)) + sin(PI * minf(1.0, u * 1.1 + 0.04)) * (1.0 - 0.45 * u))
 	var rest := legs[i].rest
-	var p := Vector3(0.0, up, at * length)
+	var p := Vector3(0.0, up, at * length + slip)
 	if turn != 0.0:
 		p += (rest + p).rotated(Vector3.UP, turn * at) - (rest + p)
 	foot[i] += p * w

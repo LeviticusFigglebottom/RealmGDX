@@ -31,6 +31,10 @@ var _blend_s := 0.25
 var _beat: PackedVector4Array = []
 var _beat_was: PackedVector4Array = []
 var _beat_left: PackedFloat32Array = []
+# Her stride grows and shrinks as she goes: a hoof that is down does not feel it, the difference (m) goes out of the leg in the air.
+var _slip: PackedFloat32Array = []
+var _was_down: PackedFloat32Array = []
+var _was_stride := 0.0
 var _skeleton := RID()
 var _life: Dictionary = {}
 var _rng_seed := 1
@@ -183,7 +187,7 @@ func advance(dt: float, own_phase := false) -> void:
 		w = 1.0
 	_add(_cur, _cur_phase, w, not treads)
 	if treads:
-		_tread(1.0 if both else w)
+		_tread(1.0 if both else w, dt)
 	_live(dt)
 	motion.solve()
 	_upload()
@@ -204,6 +208,10 @@ func _change_beat(dt: float, both: bool) -> void:
 		_beat_was.resize(n)
 		_beat_left.resize(n)
 		_beat_left.fill(0.0)
+		_slip.resize(n)
+		_slip.fill(0.0)
+		_was_down.resize(n)
+		_was_stride = 0.0
 	var duty := _duty(_cur)
 	for i in n:
 		var to := Vector4(_cur.contact[i], duty, _cur.lift * _cur.leg_lift[i], _cur.tuck)
@@ -238,13 +246,21 @@ func stance(i: int) -> float:
 	return s / _beat[i].y if s < _beat[i].y else -1.0
 
 
-func _tread(w: float) -> void:
+func _tread(w: float, dt: float) -> void:
 	var stride := _cur.stride * stretch
 	var going := absf(speed) + absf(turn_rate) * 0.6
 	var share := speed / going if going > 0.01 else 0.0
 	for i in _beat.size():
 		var b := _beat[i]
-		motion.tread(i, fposmod(_cur_phase - b.x, 1.0), b.y, stride / (S * motion.size) * b.y * share, turn_rate * stride * b.y / maxf(going, 0.3), b.z, b.w, w)
+		var s := fposmod(_cur_phase - b.x, 1.0)
+		if _was_stride > 0.0:
+			var was := _was_down[i]
+			_slip[i] += (CreatureMotion.along(s, was) * was * _was_stride - CreatureMotion.along(s, b.y) * b.y * stride) * share
+			if s >= b.y:
+				_slip[i] *= exp(-14.0 * dt)
+		_was_down[i] = b.y
+		motion.tread(i, s, b.y, stride / (S * motion.size) * b.y * share, turn_rate * stride * b.y / maxf(going, 0.3), b.z, b.w, w, _slip[i] / (S * motion.size))
+	_was_stride = stride
 
 
 ## A longer stride is for the most part a longer flight: a leg only reaches so far, so the hoof is down for less of it.
