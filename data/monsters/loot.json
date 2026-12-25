@@ -1616,6 +1616,834 @@
    "doc": "A lakeland delicacy at feasts.",
    "stack": 20,
    "harvest": true
+  },
+  "mill_bill": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 6.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "The double-edged iron a millstone is dressed with. Worn thin by three men.",
+   "stack": 20,
+   "unique": true
+  },
+  "ring_bead": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Blue glass with a white eye in it, from under a standing stone. No glazier hereabouts could make it.",
+   "stack": 20,
+   "unique": true
+  },
+  "ring_shoe": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 4.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A shoe as long as a thumb, stitched, worn down at the heel.",
+   "stack": 20,
+   "unique": true
+  },
+  "lost_token": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 3.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A shell of tin with a pin at the back, bent by somebody's boot.",
+   "stack": 20,
+   "unique": true
+  },
+  "carved_spoon": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 4.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Pear wood, with a goat on the handle. The goat looks doubtful.",
+   "stack": 20,
+   "unique": true
+  },
+  "root_offering": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 4.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A wooden bird, one wing shorter. Somebody left it in the roots of a great tree and meant it.",
+   "stack": 20,
+   "unique": true
+  },
+  "well_ring": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 7.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A thin ring, silver, too small for most. It lay on the lip of a well as if somebody had thought better of it.",
+   "stack": 20,
+   "unique": true
+  },
+  "dipper_nest_coin": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A copper coin gone green, with a king on it that nobody can name.",
+   "stack": 20,
+   "unique": true
+  },
+  "queen_cage": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A little box of lime wood and hair, to carry one bee in.",
+   "stack": 20,
+   "unique": true
+  },
+  "toll_tally": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 4.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A split hazel with forty notches. Somebody still owes somebody for it.",
+   "stack": 20,
+   "unique": true
+  },
+  "bridge_knuckle": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A bone whistle with tooth marks round it. It still gives one note.",
+   "stack": 20,
+   "unique": true
+  },
+  "antler_dice": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Two dice cut from antler. One of them has two fives.",
+   "stack": 20,
+   "unique": true
+  },
+  "sling_pebbles": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 3.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "River pebbles, all of one weight, carried up a hill by people who expected company.",
+   "stack": 20,
+   "unique": true
+  },
+  "outlaw_ledger": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 6.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A cord with a knot for every purse. It is long. There are names on some of the knots.",
+   "stack": 20,
+   "unique": true
+  },
+  "sawyers_wedge": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 4.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A wedge of box, yellow as butter, for a cut that wants to close.",
+   "stack": 20,
+   "unique": true
+  },
+  "burners_whistle": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 4.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Baked in a charcoal clamp. Two notes: 'come' and 'come quickly'.",
+   "stack": 20,
+   "unique": true
+  },
+  "crook_head": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "The head of a shepherd's crook, ram's horn, with a thistle cut into it.",
+   "stack": 20,
+   "unique": true
+  },
+  "oracle_pebble": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A black pebble with a white line round it. The line does not quite meet.",
+   "stack": 20,
+   "unique": true
+  },
+  "weir_float": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 3.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A cork float, red and white, that came down the river from somebody else's net.",
+   "stack": 20,
+   "unique": true
+  },
+  "bog_butter": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 8.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A wooden keg of butter, buried by somebody's great-great-grandmother. It is still butter. Mostly.",
+   "stack": 20,
+   "unique": true
+  },
+  "tor_flask": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A leather flask with half a dram in it, left on a summit for the next one up.",
+   "stack": 20,
+   "unique": true
+  },
+  "hangmans_knot": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Cut from the beam in one piece. It is said to be good for the toothache, and to spoil a card game.",
+   "stack": 20,
+   "unique": true
+  },
+  "cage_padlock": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Heavy, rusted, and locked for good. The key is with a judge who is dead as well.",
+   "stack": 20,
+   "unique": true
+  },
+  "tree_letter": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 4.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Folded small, wax seal unbroken, the ink run. It begins: 'By the time you'.",
+   "stack": 20,
+   "unique": true
+  },
+  "plague_bell": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A hand bell with a cracked lip. One rang it, and called for the dead to be brought out.",
+   "stack": 20,
+   "unique": true
+  },
+  "drum_plate": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 6.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "The brass plate of a drum, with a regiment's beast on it and a hole through the beast.",
+   "stack": 20,
+   "unique": true
+  },
+  "tomb_key": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 6.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "As long as a hand. It fits one gate in the row, and you have forgotten which.",
+   "stack": 20,
+   "unique": true
+  },
+  "bog_cap": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 6.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Stitched so finely that the seam cannot be felt. It lay in the peat for longer than there have been kings.",
+   "stack": 20,
+   "unique": true
+  },
+  "eel_lamp": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A clay lamp, black inside. It smells of eel, and somebody has scratched a boat on it.",
+   "stack": 20,
+   "unique": true
+  },
+  "camel_bell": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 6.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Brass, with a deep voice. It belonged to a camel called Patience.",
+   "stack": 20,
+   "unique": true
+  },
+  "hound_collar": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Broad leather with a brass plate: BRAVE, and below, in another hand: AND GREEDY.",
+   "stack": 20,
+   "unique": true
+  },
+  "felt_horse": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Grey felt with a mane of real hair. It smells of smoke and milk.",
+   "stack": 20,
+   "unique": true
+  },
+  "witch_bottle": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 7.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Green glass, pins, a lock of somebody's hair. It rattles when you mean ill, she says.",
+   "stack": 20,
+   "unique": true
+  },
+  "vent_bloom": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 6.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Sulphur, grown like frost. It crumbles if you breathe on it with a warm mouth.",
+   "stack": 20,
+   "unique": true
+  },
+  "humming_splinter": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 9.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A splinter of crystal. It hums before rain, a little ahead of the ducks.",
+   "stack": 20,
+   "unique": true
+  },
+  "rowers_token": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 7.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "One for each man on the bench. This one has the mark of the third oar on the left.",
+   "stack": 20,
+   "unique": true
+  },
+  "spring_comb": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 4.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Somebody forgot it at the hot spring, and is still combing with her fingers.",
+   "stack": 20,
+   "unique": true
+  },
+  "lamp_prism": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 8.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A wedge of lighthouse glass. Held to the sun, it throws a small bright day on the wall.",
+   "stack": 20,
+   "unique": true
+  },
+  "smugglers_lamp": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 6.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A lantern with a spout on it, so that the light is seen by one boat and nobody else.",
+   "stack": 20,
+   "unique": true
+  },
+  "ships_bell_tongue": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 7.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Bronze, as long as a hand, worn on both sides by a hundred thousand watches.",
+   "stack": 20,
+   "unique": true
+  },
+  "salt_rose": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "It grew by itself in a still corner of a pan: a flower of salt. Keep it dry.",
+   "stack": 20,
+   "unique": true
+  },
+  "chalk_eye": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 4.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Chalk from the eye of the great horse. Who carries it finds the way home, or at least looks for it.",
+   "stack": 20,
+   "unique": true
+  },
+  "tusk_rings": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 8.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "One can count the winters in it, like a tree's. The last nine are thin.",
+   "stack": 20,
+   "unique": true
+  },
+  "melted_candle": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "White wax, cold as a key. It was burning when it was dropped, and has not finished being cold.",
+   "stack": 20,
+   "unique": true
+  },
+  "corn_doll": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "With a belt and no face. In that house nobody drew faces on dolls.",
+   "stack": 20,
+   "unique": true
+  },
+  "lovers_knot": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Two wires, one copper, one iron, wound together and left in a crack in the rock.",
+   "stack": 20,
+   "unique": true
+  },
+  "flood_cork": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 3.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Burnt with a wine grower's brand. It was carried fifty miles by a flood.",
+   "stack": 20,
+   "unique": true
+  },
+  "stone_fern": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 6.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Every leaflet is there. Where it grew there is now a cliff.",
+   "stack": 20,
+   "unique": true
+  },
+  "dragon_soot": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 9.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Scraped from inside the ribs. It is still faintly warm, and does not like paper.",
+   "stack": 20,
+   "unique": true
+  },
+  "horse_bit": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 8.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "The bit of a horse that was buried with its rider. The chew marks are on the left.",
+   "stack": 20,
+   "unique": true
+  },
+  "track_cast": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 6.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Shed at a waterhole. The beast it belonged to has nine more, and new ones coming.",
+   "stack": 20,
+   "unique": true
+  },
+  "dry_oar": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Found in the middle of the desert, by a lake that is not there. The blade is wet in the mornings.",
+   "stack": 20,
+   "unique": true
+  },
+  "shrine_tile": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 7.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Blue, glazed. At noon there is nothing in your pocket but the weight.",
+   "stack": 20,
+   "unique": true
+  },
+  "glass_arrow": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "The first you made that did not break. It has your thumb in it, a little.",
+   "stack": 20,
+   "unique": true
+  },
+  "glass_tear": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 8.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A drop of black glass with a tail. You may hammer on the drop. Do not touch the tail.",
+   "stack": 20,
+   "unique": true
+  },
+  "thimble_cup": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 4.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Turned from a nutshell, with a handle. For guests of the usual size.",
+   "stack": 20,
+   "unique": true
+  },
+  "dream_cap": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 7.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Smell at it before sleep and you will see a place you have not been. It may be a kitchen.",
+   "stack": 20,
+   "unique": true
+  },
+  "sky_pebble": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 10.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "It lies on the hand only out of politeness.",
+   "stack": 20,
+   "unique": true
+  },
+  "rising_drop": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 8.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A drop of the water that falls upward. It sits under the cork and wants to go home.",
+   "stack": 20,
+   "unique": true
+  },
+  "weathercock": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 7.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Copper, green, with a perch's nest in the tail. It points to where the wind was.",
+   "stack": 20,
+   "unique": true
+  },
+  "gate_crank_pin": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 5.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Forged iron with a ring. Without it the gate cannot be opened, which has been useful to somebody.",
+   "stack": 20,
+   "unique": true
+  },
+  "dance_card": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 6.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Eleven names in pencil, and the twelfth left empty. The pencil hangs from it on a silk thread.",
+   "stack": 20,
+   "unique": true
+  },
+  "colony_bell": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 4.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "To be shaken on the road, so that others can cross over. It has been painted with flowers.",
+   "stack": 20,
+   "unique": true
+  },
+  "headsmans_glove": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 6.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Black kid, very fine. The right one was thrown away afterwards, always.",
+   "stack": 20,
+   "unique": true
+  },
+  "sounding_lead": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 6.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A sounding lead with tallow in its foot, and sand in the tallow. It touched bottom here, once.",
+   "stack": 20,
+   "unique": true
+  },
+  "pirate_earring": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 9.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "It was to pay for his burial, wherever he might be washed up. That is what they are for.",
+   "stack": 20,
+   "unique": true
+  },
+  "childs_slate": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 4.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "A row of the letter a, getting better. The last one is perfect.",
+   "stack": 20,
+   "unique": true
+  },
+  "giant_button": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 9.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "Whalebone, four holes. The thread was rope.",
+   "stack": 20,
+   "unique": true
+  },
+  "caravan_seal": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 7.0,
+   "uses": [
+    "trophy"
+   ],
+   "doc": "The mark of a house that no longer exists, on a bale that never arrived.",
+   "stack": 20,
+   "unique": true
   }
  },
  "hoards": {

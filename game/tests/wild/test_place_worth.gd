@@ -12,6 +12,7 @@ extends "res://tests/wild/test_place_bodies_stand.gd"
 ##   WO7  no SCRIPT ERROR
 ##   WO8  in another town the valley's town and its places stay where they are (the session's active town is by then another: the fault of
 ##        25 December, when the town he visited was taken for the one at the middle of the land)
+##   WO9  the one thing that lies there and nowhere else comes into his pack once; after the load the place still knows that it is gone
 ## Each kind ends in a line "ROW|kind|draws|hands|carries|week|heard": the table is made of these.
 ## Env: Y_DENS=<kind,kind> asks the dens instead (wolf_den, monster_lair, bone_pit, termite_cathedral): the watching from cover, the driving off by its
 ## card; the town and the week after. That a den is cleared by the sword is test_wild_country_nests' and the living den's.
@@ -127,6 +128,7 @@ func _days(p: Variant, n: int) -> void:
 	var now := int(ValleyPlaces._tick(v))
 	var to_go := (floori(now / 1440.0) + n) * 1440 + 9 * 60 - now
 	v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"now_tick")) + to_go if v.session.chronicle.has_method(&"now_tick") else p.chron() + to_go)
+	ValleyOrientation._set_sky(v, int(ValleyPlaces._tick(v)))      # the sky with it: after a deed by night it stayed at night, and the town in its beds
 	await p.frames(60)
 
 
@@ -235,6 +237,8 @@ func _worth(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	print("  kept: ", used.keys().filter(func(k: Variant) -> bool: return String(k).begins_with("did|")))
 	_gate("WO2 " + kind, not hands.is_empty(), "there is something for his hands", "%s; asked: %s" % [", ".join(hands), ", ".join(asks)])
 	_gate("WO3 " + kind, not carries.is_empty(), "he does not go away with nothing", ", ".join(carries))
+	var lone := _lone(pl, kind)                                # [the act, the thing]
+	var got_it := lone.size() == 2 and carries.has(pl.wp.item_name(lone[1])) and int((_has(p, pl)["items"] as Dictionary).get(pl.wp.item_name(lone[1]), 0)) == 1
 	var look1 := String(pl.bodies.made_of(id).get("vdigest", ""))
 
 	await _days(p, 1)
@@ -264,9 +268,21 @@ func _worth(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	await p.frames(60)
 	var after := await _card_at(p, id, wear)
 	await p.close_all()
+	pl = ValleyLife.of(v).provider("places") as ValleyPlaces
+	var gone := lone.size() == 2 and pl.store(v).place(id).has(WildPlaces.FIRST + lone[0])
+	_gate("WO9 " + kind, got_it and gone, "one thing lies there that is its own, found once, and gone after a load as well", "%s: in the pack %s, gone after the load %s" % [str(lone), got_it, gone])
 	_gate("WO4 " + kind, again != "" and after.contains(again), "after a week it shows what became of it, and after a load the same", ("" if after.contains(again) else "AFTER THE LOAD ITS CARD: " + after.left(300).replace("\n", " ") + " || ") + "%s | to look at: %s after the act, %s a week later" % [again if again != "" else "its card: " + text.left(300).replace("\n", " ") + " | after the load: " + after.left(300).replace("\n", " "), "changed" if look1 != look0 else "the same", "changed" if look2 != look0 else "as at first"])
 	print("ROW|%s|%s|%s|%s|%s|%s" % [kind, ", ".join(draws), ", ".join(hands) + ("; asks: " + ", ".join(asks) if not asks.is_empty() else ""), ", ".join(carries) + ("; he is told: " + knows.left(110) if knows != "" else ""),
 		again + (" (and looks other than at first)" if look2 != look0 else ""), said])
+
+
+## The act of a kind that finds its own thing, and the thing: [act, item], [] for none.
+static func _lone(pl: ValleyPlaces, kind: String) -> PackedStringArray:
+	for c: Dictionary in pl.wp.choices_of(kind, ["day"] as Array[String]):
+		var first: Dictionary = (c.get("effect", {}) as Dictionary).get("first", {})
+		if not first.is_empty():
+			return [String(c["id"]), String(first["item"])]
+	return []
 
 
 ## The dens, one of each kind this world has: their card has rows of its own.
@@ -509,6 +525,14 @@ func _town_talk(p: Variant, pl: ValleyPlaces, town: Dictionary, words: Array[Str
 	var home := int(town["sid"]) == ValleyPlaces.home_sid(v.session)
 	var c: Vector2 = town["pos"]
 	LJ.stand(v, Vector3(c.x, v.world.ground_y_at(c.x, c.y), c.y))
+	for _w in 60:                                                # the land under him may still be being laid: till then E is nobody's
+		await p.frames(20)
+		if not v.world.is_held(v.player_actor):
+			break
+	for _w in 120:                                               # nor has the town its people at once; none after this long is a red of its own
+		if home or not SettlementTalk.crowd_of(v).drawn_agents().is_empty():
+			break
+		await p.frames(30)
 	var asked := {}
 	var heard: Array[String] = []
 	for _try in 40:

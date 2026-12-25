@@ -3,10 +3,12 @@
  "doc": "Lane DG's kinds of place (docs/cloud/y/BODIES.md has every key; docs/cloud/dg/BODIES_A.md and BODIES_B.md say what each is). `fray` false: the kind thins its own earth out, and its ramps begin with steps of one voxel the common pass would eat. A hook `dig` marks bare ground for the player's own spade.",
  "kinds": {
   "kurgan": {
+   "by_card": ["stone"],
    "half": [18.0, 18.0], "height": 10.0, "lay": "open", "ground": "rise", "spot": [0.0, 10.4], "seen": 420.0, "passes": [], "fray": false,
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "hillfort": {
+   "by_card": ["ditch"],
    "half": [20.0, 20.0], "height": 11.0, "lay": "open", "ground": "rise", "spot": [0.0, 7.4], "seen": 600.0, "relief": 41, "passes": [], "fray": false,
    "people": [
     {"hook": "person:keeper", "look": {"role": "guard", "wealth": "poor"}, "does": "idle_look", "hours": [0.0, 24.0], "states": ["intact", "occupied", "ruined"]},
@@ -15,6 +17,7 @@
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "ruined_tower": {
+   "by_card": ["stair"],
    "half": [12.0, 12.0], "height": 19.5, "lay": "open", "ground": "rise", "spot": [0.0, 5.2], "seen": 800.0, "passes": [], "fray": false,
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
@@ -28,23 +31,28 @@
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "mausoleum_row": {
+   "by_card": ["gates"],
    "half": [14.0, 19.5], "height": 11.0, "lay": "open", "ground": "level", "spot": [0.0, 10.5], "seen": 420.0, "passes": [], "fray": false,
    "people": [{"hook": "person:sexton", "look": {"role": "servant", "sex": "m", "age_band": "old"}, "does": "idle_look", "hours": [6.0, 11.0], "states": ["intact", "occupied", "abandoned"]}],
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}, {"hook": "beast:cat", "species": "cat", "clip": "stand"}]
   },
   "giant_grave": {
+   "by_card": ["pace"],
    "half": [16.0, 11.0], "height": 9.0, "lay": "open", "ground": "open", "spot": [0.0, 5.6], "seen": 420.0, "passes": [], "fray": false,
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "bog_body_site": {
+   "by_card": ["cover"],
    "half": [10.0, 9.0], "height": 6.5, "lay": "open", "ground": "mire", "spot": [0.0, 2.6], "seen": 260.0, "passes": [], "fray": false,
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "cliff_dwellings": {
+   "by_card": ["ladder"],
    "half": [16.0, 11.0], "height": 15.5, "lay": "open", "ground": "cliff", "spot": [0.0, -3.5], "mouth": [0.0, -9.3], "seen": 700.0, "relief": 41, "passes": [], "fray": false,
    "people": [{"hook": "person:lookout", "look": {"role": "bandit"}, "does": "idle_look", "hours": [17.0, 23.0], "states": ["intact", "occupied", "ruined"]}]
   },
   "shipwreck": {
+   "by_card": ["bell"],
    "half": [15.0, 12.5], "height": 12.0, "lay": "open", "ground": "shore", "deep": 2.0, "passes": [],
    "spot": [0.0, 9.0], "seen": 420.0,
    "people": [
@@ -52,6 +60,7 @@
    ]
   },
   "drowned_village": {
+   "by_card": ["bell_rope"],
    "half": [15.0, 15.5], "height": 14.75, "lay": "open", "ground": "shallow", "deep": 2.5, "passes": [],
    "spot": [0.0, 12.5], "seen": 600.0,
    "people": [
@@ -59,6 +68,7 @@
    ]
   },
   "bandit_camp": {
+   "by_card": ["string"],
    "half": [14.0, 14.5], "height": 13.0, "lay": "level", "ground": "level", "relief": 33, "passes": [], "fray": false,
    "spot": [0.0, 7.0], "seen": 380.0, "found": 60.0,
    "people": [
@@ -71,10 +81,12 @@
    ]
   },
   "frozen_ship": {
+   "by_card": ["oar"],
    "half": [14.0, 11.5], "height": 11.0, "lay": "level", "ground": "shore", "passes": [],
    "spot": [0.0, 8.0], "seen": 420.0
   },
   "stilt_village_ruin": {
+   "by_card": ["planks"],
    "half": [14.5, 14.5], "height": 11.75, "lay": "open", "ground": "shallow", "deep": 1.5, "passes": [],
    "spot": [0.0, 11.5], "seen": 420.0,
    "people": [
@@ -82,10 +94,12 @@
    ]
   },
   "sand_swallowed_caravan": {
+   "by_card": ["dig"],
    "half": [14.0, 12.0], "height": 8.5, "lay": "level", "ground": "open", "passes": [],
    "spot": [0.0, 8.5], "seen": 300.0
   },
   "smugglers_cove": {
+   "by_card": ["knots"],
    "half": [12.0, 13.0], "height": 14.0, "lay": "open", "ground": "shore", "deep": 2.0, "passes": [],
    "spot": [0.0, 10.0], "seen": 320.0, "found": 50.0,
    "people": [
@@ -94,6 +108,7 @@
    ]
   },
   "wreckers_light": {
+   "by_card": ["douse"],
    "half": [11.0, 11.0], "height": 14.5, "lay": "open", "ground": "headland", "deep": 2.0, "passes": [],
    "spot": [0.0, 7.5], "seen": 500.0,
    "people": [
