@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-wild_gt10 (part, 11 to come, by GT10)
+# Result 1224_233500_switch-wild_gt10 (part, 10 to come, by GT10)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 6 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 11
+- **7 pass, 6 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 11
 
 **Taken by GT10, 23:27 UTC: test_wild_director, test_wild_encounters_journey, test_wild_evenings_journey, test_wild_evenings_journey_2, test_wild_evenings_journey_3, test_toll_takers_strike, test_wild_hunt_journey, test_wild_places_journey, test_wild_places_reach, test_wild_places_change, test_valley_memory_data, test_valley_memory_journey.** What is not named here is free (ten suites). REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
@@ -25,7 +25,7 @@ test_toll_takers_strike and test_wild_places_change (4d04747b): the runner was r
 
 00:45 UTC: the second runs with REALM_REGION=0 of test_wild_places_journey and test_wild_hunt_journey are left out: T has mended both tests on claude/cloud-t-switch (1225_004500_switch-go). The order of what is left here follows that page.
 
-**test_valley_memory_journey: MJ0 is red for the same count as WJ1 of test_wild_places_journey** (line 134: `pl.plan_list.size() <= max_places`; the list holds the country's `wc:` places too). The stone and the dark place both stand where they should, each of an event of this world's own. T's mend of WJ1 wants doing here too: count the `wp:` places only.
+**test_valley_memory_journey, 10 of 11: MJ0 is red (43 places, 16 allowed; not run with REALM_REGION=0, the number says it) for the same count as WJ1 of test_wild_places_journey** (line 134: `pl.plan_list.size() <= max_places`; the list holds the country's `wc:` places too). The stone and the dark place both stand where they should, each of an event of this world's own. T's mend of WJ1 wants doing here too: count the `wp:` places only.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
