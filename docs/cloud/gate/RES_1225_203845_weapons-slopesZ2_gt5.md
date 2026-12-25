@@ -50,3 +50,6 @@ FAIL OG ct mushroom_hollow, level on wood, 361 m2: earth 57, of it heaped 57; wa
 FAIL OG ct oracle_cave, level on cliff, 440 m2: earth 38, of it heaped 35; water 0; bank on falling land 203
 FAIL OG ct leper_colony, level on level, 840 m2: earth 24, of it heaped 23; water 0; bank on falling land 635
 ```
+
+## Notes
+- test_every_script_loads green. test_own_ground: 73 rows red, 72 of them kinds that lay earth, water or a bank in voxels where the row allows none, and the sum of it: in all 77 kinds 64 lay earth, 10 water, 35 a bank. OG6 and OG7 for the windmill pass. I found no earlier table on the hub to compare the count with.
