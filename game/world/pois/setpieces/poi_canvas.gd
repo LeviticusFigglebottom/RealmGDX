@@ -113,7 +113,7 @@ func g(role: String) -> StringName:
 	if not roles.has(role):
 		lost[role] = "no such role"
 	elif not pal.groups.has(roles[role]):
-		lost[role] = "no shades of %s" % roles[role]
+		lost[role] = "no shades of " + String(roles[role])      # (typed: worker code, op_lint)
 	return roles.get(role, &"stone")
 
 
