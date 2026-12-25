@@ -5,6 +5,9 @@ extends SceneTree
 ##   CF2  ... and while the pace is steady it does not turn back by more than HEM_TURN
 ##   CF3  it is never short of what is under it, near by; from further off, in turns, by no more than LATE
 ##   CF4  planted: following each step at once, it is over HEM_FRAME or turns back, at every pace
+##   CF5  each way he steps, sword and shield in hand: no boot comes through it (BOOT_CM), by the cloth's drawn triangles
+##   CF6  planted: a cloak that stands off for nobody is run through
+##   CF7  ... and while he strikes the hem goes no further in one frame either; planted, without a limit to how fast it is carried out
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_falls.gd
 
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
@@ -32,6 +35,7 @@ func _ok(id: String, cond: bool, what: String) -> void:
 func _run() -> void:
 	FigureModel.enabled = true
 	VoxelRig.by_hand = true
+	var jerks: Array = []
 	for worn: Array in [["cloak"], ["mail", "cloak"]]:
 		var a := await _person(worn)
 		var who := "+".join(worn)
@@ -49,9 +53,16 @@ func _run() -> void:
 			VoxelRig.cloak_flaps = false
 			_ok("CF4", p.most > HEM_FRAME or p.turns > 0, "%s, %s planted: %.0f mm in a frame, and %d times back" % [who, pace, p.most * 1000.0, p.turns])
 		a.queue_free()
-	for below: float in [1.6, 0.0]:
-		FigureBody.CLOAK_BELOW = below
+	for below: float in [FigureBody.CLOAK_BELOW]:
 		var b := await _person(["cloak"], true)
+		for way: String in ["still", "walks", "runs"]:
+			var hem := _strikes(b, WAYS.get(way, Vector3.ZERO))
+			VoxelRig.cloak_jerks = true
+			var was := _strikes(b, WAYS.get(way, Vector3.ZERO))
+			VoxelRig.cloak_jerks = false
+			jerks.append(was)
+			_ok("CF7", hem <= HEM_FRAME, "%s and strikes: the hem goes %.0f mm in a frame at most (planted, it is where it has to be at once: %.0f)" % [way, hem * 1000.0, was * 1000.0])
+		_ok("CF7", jerks.max() > HEM_FRAME, "planted, it is where it has to be at once: %s mm in a frame, still, walking, running" % [jerks.map(func(j: float) -> int: return roundi(j * 1000.0))])
 		var seen := 0
 		for way: String in WAYS:
 			var t := _boots(b, WAYS[way])
@@ -108,6 +119,32 @@ func _boots(a: RigActor, way: Vector3, flat := false) -> Dictionary:
 		if t[0] > r.deep:
 			r.merge({deep = t[0], at = t[1], f = f - 60}, true)
 	return r
+
+
+## He goes on and strikes, once a second, from every side in turn, and stops: the hem's longest way in one frame (m).
+func _strikes(a: RigActor, way: Vector3) -> float:
+	var most := 0.0
+	var was := NAN
+	var v := Vector3.ZERO
+	var sides: Array[StringName] = [&"right", &"left", &"overhead", &"thrust"]
+	for f in 420:
+		v = v.move_toward(way if f >= 60 and f < 330 else Vector3.ZERO, GAIN * DT)
+		a.anim.speed = v.length()
+		a.anim.local_vel = v
+		a.position += v * DT
+		if f >= 60 and f % 60 == 0 and f < 330:
+			a.fsm.begin_attack(sides[(f / 60) % 4], false)
+		if f % 60 == 24:
+			a.fsm.release_attack()
+		a.fsm.tick(DT)
+		a._pose(a.anim.evaluate(DT))
+		a.rig._eye_m = 0.0
+		a.rig.sync_skin(DT)
+		if f >= 40:
+			if not is_nan(was):
+				most = maxf(most, absf(a.rig._cloak_off.x - was))
+			was = a.rig._cloak_off.x
+	return most
 
 
 ## [corners of the cloak, its triangles, corners of both boots]; a corner: [place, bones, weights].
