@@ -49,7 +49,7 @@ static func village() -> Dictionary:
 			var o := (mid - at).normalized()
 			o = Vector2(signf(o.x), 0)
 			(out["buildings"] as Array).append({"id": "%s_b%d" % [id, j], "type": k[2] if j == 0 else "cottage", "role": "work" if j == 0 else "home", "quarter": id,
-				"pos": at, "half": Vector2(3.5, 3.0), "door": at + o * 3.6})
+				"pos": at, "rot": 0, "half": Vector2(3.5, 3.0), "door": at + o * 3.6})
 	return out
 
 
@@ -184,7 +184,7 @@ func _day(rec: Dictionary, plan: Array, ctx: Dictionary) -> void:
 	var walled := village()
 	for i in 24:                                       # planted: a ring of houses shuts the place in
 		var p := Vector2.from_angle(TAU * float(i) / 24.0) * 58.0
-		(walled["buildings"] as Array).append({"id": "w%d" % i, "type": "cottage", "role": "home", "quarter": "tv_q0", "pos": p, "half": Vector2(9, 9), "door": p})
+		(walled["buildings"] as Array).append({"id": "w%d" % i, "type": "cottage", "role": "home", "quarter": "tv_q0", "pos": p, "rot": 0, "half": Vector2(9, 9), "door": p})
 	var shut := SettlementAnimals.plan(walled, 7, func(_p: Vector2) -> bool: return true).filter(func(f: Dictionary) -> bool: return String(f["species"]) == "sheep")
 	_gate("QB4", said.is_empty() and shut.all(func(f: Dictionary) -> bool: return not f.has("day")), "out on the grass by day, in the fold by night, on foot between (planted: shut in by houses they stay in)", str(said))
 
