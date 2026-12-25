@@ -1,4 +1,4 @@
-# Result 1225_195109_dungeons_gt8 (final, 22:01 UTC, by GT8)
+# Result 1225_195109_dungeons_gt8 (final, 22:02 UTC, by GT8)
 - branch: claude/prod-places@8bb2d443; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -26,7 +26,7 @@ SUMMARY: 24/24 PASS, 0 FAIL
 
 **FREE: test_lord_halls and test_wide_bodies, not begun by GT8** (the owner's pause).
 
-**Parts 1, 2 and 3 of the build are green (24/24 each), 18 of the 27 kinds. FREE: parts 4 and 5, test_lord_halls, test_wide_bodies** (the last merge went first, then the owner's pause).
+**Parts 1, 2 and 3 of the build are green (24/24 each), 18 kinds. FREE: parts 4 and 5, test_lord_halls, test_wide_bodies** (the last merge went first, then the owner's pause).
 
 Build of a level, mean and longest, ms, on this same box (the load beside was not the same):
 
