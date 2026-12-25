@@ -863,13 +863,16 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var mat := mb >> 2
 			var skin := OwnGround.GONE
 			for og: OwnGround in own:
+				if og.world_held(x, z):
+					mb = -1
+					break
 				var oy := og.world_y(x, z)
-				if oy > OwnGround.GONE and og.world_held(x, z):
-					oy = OwnGround.GONE
 				if oy > skin:
 					skin = oy
 					mat = og.world_mat(x, z)
 					mb = mat * 4 + 1
+			if mb < 0:                                          # the body itself stands there
+				continue
 			var road := fld.road_edge_at(x, z)
 			# (Turf laid over a road's bed, as beside the stone bridge, bears grass like any other.)
 			if road < 0.25 and (mat != F.Mat.VERGE or ring == "mid") and not (road < -0.3 and (mat == F.Mat.LUSH or mat == F.Mat.MEADOW or mat == F.Mat.DRY)):

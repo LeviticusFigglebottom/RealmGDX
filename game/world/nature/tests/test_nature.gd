@@ -46,6 +46,50 @@ static func _low(a: Array) -> float:
 	return y
 
 
+## N8: on a place's own smooth ground (OwnGround) the grass stands as thick as beside it and on its height, hardly any where it is trodden,
+## none where the body stands; when it is gone all is as before.
+func _own_ground(cp: GroundCarpet, f: VoxelTerrainField, c0: Vector2i) -> void:
+	var before: Array = []
+	var here := PackedInt32Array([0, 0, 0, 0])      # tufts: before, on turf, on soil, where the body stands
+	var off := 0
+	var g := OwnGround.new()
+	g.nx = int(GroundCarpet.CELL * 4.0) * 4
+	g.nz = g.nx
+	g.x0 = -float(g.nx) * 0.125
+	g.z0 = g.x0
+	g.mid = (Vector2(c0) + Vector2.ONE * 2.0) * GroundCarpet.CELL
+	g.h.resize((g.nx + 1) * (g.nz + 1))
+	g.under = g.h.duplicate()
+	for j in g.nz + 1:
+		for i in g.nx + 1:
+			g.h[j * (g.nx + 1) + i] = f.surface_at(g.mid.x + g.x0 + i * 0.25, g.mid.y + g.z0 + j * 0.25) + 0.7
+	g.m.resize(g.nx * g.nz)
+	g.held.resize(g.nx * g.nz)
+	g.land_mat = f.mat_at(g.mid.x, g.mid.y)
+	for turn_ in 4:
+		if turn_ > 0:
+			g.m.fill(254 if turn_ != 2 else VoxelTerrainField.Mat.SOIL)
+			g.held.fill(1 if turn_ == 3 else 0)
+			OwnGround.lay("test", g)
+		for cz in 4:
+			for cx in 4:
+				var got := cp.cell_plants("near", c0 + Vector2i(cx, cz), f, false, 1.0)
+				if turn_ == 0:
+					before.append(got)
+				for kind: String in got:
+					var b: PackedFloat32Array = got[kind]
+					here[turn_] += b.size() / GroundCarpet.STRIDE
+					for o in range(0, b.size() if turn_ == 1 else 0, GroundCarpet.STRIDE):
+						off += int(absf(b[o + 7] + 0.012 - maxf(OwnGround.y_at(b[o + 3], b[o + 11]), f.surface_range(b[o + 3], b[o + 11], 0.14, 0.14).x)) > 0.1)
+	OwnGround.lift("test")
+	var same := true
+	for q in 16:
+		same = same and cp.cell_plants("near", c0 + Vector2i(q % 4, q / 4), f, false, 1.0) == before[q]
+	_ok(here[0] > 500 and here[1] > here[0] * 0.7 and off == 0 and here[2] < here[1] * 0.3 and here[3] < here[0] * 0.02 + float(here[1]) * 0.02 + 5 and same,
+		"N8 on a place's own ground: %d plants before, %d on its turf (%d not on its height), %d on trodden soil, %d where the body stands; gone again, all as before: %s" % [here[0], here[1], off, here[2], here[3], same])
+	OwnGround.take_moved()
+
+
 func _run() -> void:
 	_shapes()
 	_riders_way()
@@ -361,6 +405,7 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 		counts.append(m)
 	_ok(int(counts[0]) * 2 < int(counts[1]) and int(counts[1]) * 1.4 < int(counts[2]), "N5 density 0.35, 1, 1.75: %s plants on the same 32 m" % [counts])
 	_ok(cp.cell_plants("near", c0, f, false, 1.0) == cp.cell_plants("near", c0, f, false, 1.0), "N5 a cell twice is the same")
+	_own_ground(cp, f, c0)
 	# N5b: home's own cells grow on a worker, as the game grows them: a node may not be asked there (24 Dec: a meta read on the worker
 	# failed for every cell and no grass came up at home; nothing without a display ever grows them).
 	var home_list: Array = []
