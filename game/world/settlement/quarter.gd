@@ -766,20 +766,22 @@ static func at_the_edge(b: SettlementCity.Build, place: Dictionary, type: String
 				if [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)].all(func(s: Vector2) -> bool: return Geometry2D.is_point_in_polygon(a2 + ex * h.x * s.x + e * h.y * s.y, poly)):
 					return [a2, -e]
 		return []
-	var most := 0.0
-	for p: Vector2 in poly:
-		most = maxf(most, (p - mid).dot(o))
-	for off: float in ([h.y + 5.0, h.y + 6.5, h.y + 8.0] if over else [0.0, 1.5, 3.0, h.y + 1.0]):
-		for i in 15:
-			var along := float((i + 1) / 2) * 2.0 * (1.0 if (i & 1) == 0 else -1.0)
-			var at := (mid + o * (most + off) + x * along).snapped(Vector2(0.125, 0.125))
-			if VillageShape.water_m(b.g.cx.design, at) < h.length() + 1.0 or b.g.street_hit_turned(at, -o, h, 0.8) \
-					or not RegionSites.pad_allowed(b.g.cx.design, PackedFloat64Array([at.x, at.y, h.length(), 0.0, -1.0, 0.0, 0.0, 1.0])):
-				continue
-			if b.g.cx.design.plan.get("roads", []).any(func(rd: Dictionary) -> bool: return SettlementPlanner.poly_dist(at, rd["points"]) < float(rd["half_width"]) + h.y + 0.8):
-				continue
-			b.g.take_all(SettlementCity.foot_rects(at, h, -o, 1.5))
-			return [at, -o]
+	for o1: Vector2 in [o, x, -x]:                 # on the open side; where the land gives no room there, at an end of the ground
+		var x1 := Vector2(-o1.y, o1.x)
+		var most := 0.0
+		for p: Vector2 in poly:
+			most = maxf(most, (p - mid).dot(o1))
+		for off: float in ([h.y + 5.0, h.y + 6.5, h.y + 8.0, h.y + 11.0] if over and o1 == o else [0.0, 1.5, 3.0, h.y + 1.0, h.y + 4.0]):
+			for i in 15:
+				var along := float((i + 1) / 2) * 2.0 * (1.0 if (i & 1) == 0 else -1.0)
+				var at := (mid + o1 * (most + off) + x1 * along).snapped(Vector2(0.125, 0.125))
+				if VillageShape.water_m(b.g.cx.design, at) < h.length() + 1.0 or b.g.street_hit_turned(at, -o1, h, 0.8) \
+						or not RegionSites.pad_allowed(b.g.cx.design, PackedFloat64Array([at.x, at.y, h.length(), 0.0, -1.0, 0.0, 0.0, 1.0])):
+					continue
+				if b.g.cx.design.plan.get("roads", []).any(func(rd: Dictionary) -> bool: return SettlementPlanner.poly_dist(at, rd["points"]) < float(rd["half_width"]) + h.y + 0.8):
+					continue
+				b.g.take_all(SettlementCity.foot_rects(at, h, -o1, 1.5))
+				return [at, -o1]
 	return []
 
 
