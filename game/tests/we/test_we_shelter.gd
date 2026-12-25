@@ -116,7 +116,8 @@ func _fires(root: Node3D) -> void:
 		var sky := PoiSky.MILD.duplicate()
 		sky.merge({"live": true, "acts": true, "state": "storm"}, true)
 		st._skies["x"] = sky
-		st._tend_flames("x", u)
+		for _k in 4:                                  # the game looks again and again; a roof is asked once its walls stand
+			st._tend_flames("x", u)
 		var wet := [under.visible, open.visible]
 		sky["state"] = "clear"
 		st._tend_flames("x", u)
