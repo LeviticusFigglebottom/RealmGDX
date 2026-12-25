@@ -355,7 +355,7 @@ static func _turns(rules: Array, rec: Dictionary) -> Array:
 		if when.has("quarter") == quarters.is_empty() or not matches(when, rec):
 			continue
 		if quarters.is_empty():
-			out.append([0, ri, [{}]])
+			out.append([0, ri, [{}], out.size()])
 			continue
 		var places: Array = []
 		for kind: Variant in when["quarter"]:          # in the rule's own order: a cart's mule is the market's before the inn's

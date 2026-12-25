@@ -35,7 +35,8 @@ class World extends RefCounted:
 static func village() -> Dictionary:
 	var out := {"id": "tv", "pos": Vector2(0, 0), "radius": 62.0, "trade": "cloth", "centre": "green", "wealth": 1, "fields": [], "lamps": [], "centre_pieces": [],
 		"streets": [{"points": PackedVector2Array([Vector2(-62, 0), Vector2(0, 0), Vector2(62, 0)]), "half_width": 2.0},
-			{"points": PackedVector2Array([Vector2(0, -62), Vector2(0, 0), Vector2(0, 62)]), "half_width": 2.0}],
+			{"points": PackedVector2Array([Vector2(0, -62), Vector2(0, 0), Vector2(0, 62)]), "half_width": 2.0},
+			{"points": PackedVector2Array([Vector2(0, 30), Vector2(24, 31), Vector2(36, 35)]), "half_width": 1.2}],      # the fold's own lane
 		"buildings": [], "quarters": []}
 	var kinds := [["fold", "shepherd_fold", "weaver", Vector2(32, 26)], ["landing", "barrels", "fishery", Vector2(-32, 28)], ["posting_yard", "hitching_rail", "posting_house", Vector2(-32, -26)],
 		["farmyard", "water_trough", "farmstead", Vector2(32, -28)], ["market_green", "market_cross", "trading_post", Vector2(4, 48)]]      # theme-lint: ok (ids of quarters.json)
@@ -76,6 +77,8 @@ const KNOWN_BY := {"fold": "sheep", "landing": "wild_gull", "posting_yard": "hor
 
 
 func _run() -> void:
+	var lands: String = preload("res://world/fauna/region_fauna.gd").load_rules().get("creature_dir", "")
+	CreatureSpec.add_dir(DataRoot.path(lands))      # the gull and the camel are of the lands
 	var rec := village()
 	var grass := func(_p: Vector2) -> bool: return true
 	var plan := SettlementAnimals.plan(rec, 7, grass)
