@@ -249,10 +249,10 @@ static func _gate(c: PoiCanvas, x: float, z: float, live: bool, burnt: bool, wor
 			var hw := 2.25 - float(t2) * 0.25
 			D.box(c, "roof", x - hw, FLOOR + 5.6 + up + float(t2) * 0.125, z - 2.1, x + hw, FLOOR + 5.85 + up + float(t2) * 0.125, z + 1.0)
 		D.put(c, "banner", x + 2.4, z - 0.6, 0, {"h": 5.5 + up})
-		# Up to the watch by a ladder at the back.
+		# Up to the watch by a ladder at the back, behind the post: in the gateway it would hold whoever walks out.
 		for r in 11 + int(up * 4.0):
-			D.box(c, "timber", x + 0.9, FLOOR + 0.25 + float(r) * 0.25, z - 2.0, x + 1.5, FLOOR + 0.375 + float(r) * 0.25, z - 1.875)
-		for e2: float in [0.875, 1.5]:
+			D.box(c, "timber", x + 1.375, FLOOR + 0.25 + float(r) * 0.25, z - 2.0, x + 1.875, FLOOR + 0.375 + float(r) * 0.25, z - 1.875)
+		for e2: float in [1.25, 1.875]:
 			D.box(c, "timber", x + e2, FLOOR, z - 2.0, x + e2 + 0.125, FLOOR + 3.6 + up, z - 1.875)
 	else:
 		# One leaf of the gate still leans on its post; the other lies grown over beside the way.

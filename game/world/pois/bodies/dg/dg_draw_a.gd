@@ -183,11 +183,11 @@ static func grade(c: PoiCanvas, pts: PackedVector2Array, wide: float, role := "p
 					if n > h:
 						hs[at] = n
 						on = true
-	var hangs := false                          # over the breadth of its foot: the land may fall aside as well
+	var hangs := false                          # over the breadth of its foot, at the outer end: the land may fall aside as well
 	for q4 in range(1, d - 1) if fall == 2 else []:
 		for p5 in range(1, w - 1):
 			var foot := Vector2(float(i0 + p5 - c.cx) + 0.5, float(k0 + q4 - c.cz) + 0.5) * PoiCanvas.S
-			hangs = hangs or side[p5 + q4 * w] == 0 and foot.distance_to(pts[0]) < wide * 0.35 and hs[p5 + q4 * w] > c.ground_at(i0 + p5, k0 + q4) * 4 + 4
+			hangs = hangs or side[p5 + q4 * w] == 0 and foot.distance_to(pts[0]) < wide * 0.35 and (foot - pts[0]).dot(pts[1] - pts[0]) <= 0.0 and hs[p5 + q4 * w] > c.ground_at(i0 + p5, k0 + q4) * 4 + 4
 	if hangs:
 		grade(c, pts, wide, role, under, skirt, 3)
 		return
