@@ -1,0 +1,1 @@
+{"req": "1225_045315_motion-ride_gt3", "name": "test_n_horse_e2e", "wt": "/home/user/w/mwat", "cmd": "exec $G --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_horse_e2e.gd", "guard": 2700, "mem": 3.3}

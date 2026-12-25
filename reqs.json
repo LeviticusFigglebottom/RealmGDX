@@ -323,5 +323,13 @@
  "1225_044249_creatures_gt3": {
   "branch": "claude/prod-creatures-bodies",
   "commit": "e594adaf0"
+ },
+ "1225_044526_weapons-slopesP2_gt3": {
+  "branch": "claude/prod-living-waters",
+  "commit": "9992f37c6"
+ },
+ "1225_045315_motion-ride_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "6c3ea6d11"
  }
 }

@@ -1,0 +1,1 @@
+{"req": "1225_044526_weapons-slopesP2_gt3", "name": "test_every_script_loads", "wt": "/home/user/w/lw", "cmd": "exec $G --headless --path game --script res://tests/test_every_script_loads.gd", "guard": 2700, "mem": 3.1}

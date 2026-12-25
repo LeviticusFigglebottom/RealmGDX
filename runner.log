@@ -434,3 +434,11 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 04:37:25 1225_041217_creatures_gt3 {'name': 'probe_fossil.run2', 'verdict': 'PASS', 'rc': 0, 'sec': 199, 'peak': 4.3, 'se': 1, 'leak': True, 'beside': 1, 'end': '04:37'}
 04:40:55 1224_233500_switch-first-a_gt3 {'name': 'test_valley_mounts.run2.alone', 'verdict': 'red', 'rc': 1, 'sec': 210, 'peak': 4.0, 'se': 0, 'leak': True, 'beside': 0, 'end': '04:40'}
 04:44:37 1225_041217_creatures_gt3 {'name': 'probe_fossil_in_the_snows.run2', 'verdict': 'red', 'rc': -15, 'sec': 223, 'peak': 4.3, 'se': 0, 'leak': False, 'beside': 0, 'end': '04:44'}
+04:46:25 1225_044249_creatures_gt3 {'name': 'test_beast_places', 'verdict': 'PASS', 'rc': 0, 'sec': 73, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:46'}
+04:48:35 1225_044249_creatures_gt3 {'name': 'test_place_bodies_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 129, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:48'}
+04:49:49 1225_044249_creatures_gt3 {'name': 'test_place_bodies_walk_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 73, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:49'}
+04:50:46 1225_044127_motion-ride_gt3 {'name': 'test_dismount_hillside', 'verdict': 'PASS', 'rc': 0, 'sec': 56, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:50'}
+04:52:15 1225_043721_perf-life8_gt3 {'name': 'test_dg_works_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 458, 'peak': 5.4, 'se': 0, 'leak': True, 'beside': 1, 'end': '04:52'}
+04:53:09 1225_044249_creatures_gt3 {'name': 'test_beast_lairs', 'verdict': 'PASS', 'rc': 0, 'sec': 53, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 1, 'end': '04:53'}
+04:57:22 1225_044249_creatures_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'red', 'rc': -15, 'sec': 252, 'peak': 4.2, 'se': 0, 'leak': False, 'beside': 1, 'end': '04:57'}
+04:58:49 1225_044127_motion-ride_gt3 {'name': 'test_saddle_fight', 'verdict': 'PASS', 'rc': 0, 'sec': 87, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 1, 'end': '04:58'}
