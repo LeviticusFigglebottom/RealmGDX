@@ -282,6 +282,7 @@ func _run() -> void:
 	for i in 110:
 		a.tick(DT)
 		hb.tick(DT)
+		hb.animate(DT)                    # (her irons come to his feet there)
 		var h := _hips(a)
 		if put_at < 0 and a.weapon.has_meta(&"in_hand"):
 			put_at = i

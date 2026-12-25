@@ -148,7 +148,7 @@ var _phase := 0.0
 var _seat := Vector3(0.5, 28.0, -0.5) * S
 var _hip_h := SEAT_FALLBACK
 var _friend: Node3D = null
-var _met := 0.0                     # 0 the irons hang .. 1 they are at his feet
+var _met := {"l": 0.0, "r": 0.0, "rein": 0.0}      # 0 an iron hangs .. 1 it is at his foot; the reins and his hands
 var _had_rider: RigActor = null
 var _pitch := 0.0
 var _detour_side := 1.0
@@ -813,7 +813,7 @@ func animate(dt: float) -> void:
 			rig.jolt(Vector3(-11.0, 5.0, -30.0))     # he swings up from her left: she gives, and steadies
 		else:
 			rig.let_go()
-			_met = 0.0
+			_met = {"l": 0.0, "r": 0.0, "rein": 0.0}
 			rig.jolt(Vector3(5.0, 3.0, -16.0))
 		_idle_left = 2.5
 	rig.speed = speed
@@ -935,23 +935,30 @@ func befriend(a: Node3D) -> void:
 func _meet_rider(dt: float) -> void:
 	if rider.rig == null:
 		return
-	_met = minf(1.0, _met + dt / 0.35)           # as he swings up they come to him, not in one frame
+	# They come to him, not in one frame, and none before he is there: an iron when his foot is by it, the reins when he sits.
 	var inv := rig.global_transform.affine_inverse()
+	var gets_on := rider.anim != null and rider.anim.mount_active()
+	if not gets_on:
+		_met["rein"] = minf(1.0, float(_met["rein"]) + dt / 0.35)
 	for sd: String in ["l", "r"]:
 		var f: Variant = rider.rig.bones.get(StringName("foot_" + sd))
 		if f is Node3D:
-			rig.pull("stirrup_" + sd, inv * ((f as Node3D).global_transform * _ball_of(sd)), STIRRUP_REACH)
+			var ball := inv * ((f as Node3D).global_transform * _ball_of(sd))
+			if not gets_on or float(_met[sd]) > 0.0 or ball.distance_to(rig.point("stirrup_" + sd)) < 0.16:
+				_met[sd] = minf(1.0, float(_met[sd]) + dt / 0.2)
+			var comes := smoothstep(0.0, 1.0, float(_met[sd]))
+			rig.pull("stirrup_" + sd, ball, STIRRUP_REACH, comes)
 			# The leather runs from the saddle's bar over the outside of his knee and down his calf to the iron's eye, so it is seen.
 			var shin: Variant = rider.rig.bones.get(StringName("lower_leg_" + sd))
 			if shin is Node3D:
 				var calf := inv * (shin as Node3D).global_position.lerp((f as Node3D).global_position, 0.1)
 				calf.x += CALF * S * (1.0 if sd == "l" else -1.0)
-				rig.pull("leather_" + sd, calf, STIRRUP_REACH)
+				rig.pull("leather_" + sd, calf, STIRRUP_REACH, comes)
 		var h: Variant = rider.rig.bones.get(StringName("hand_" + sd))
 		if h is Node3D:
 			var grip := rider.rig.sockets.get(StringName("weapon_" + sd)) as Node3D
-			rig.pull("rein_" + sd, inv * (grip.global_position if grip != null else (h as Node3D).global_transform * (FIST * S)), REIN_REACH)
-	rig.meet(smoothstep(0.0, 1.0, _met))
+			rig.pull("rein_" + sd, inv * (grip.global_position if grip != null else (h as Node3D).global_transform * (FIST * S)), REIN_REACH, smoothstep(0.0, 1.0, float(_met["rein"])))
+	rig.meet()
 
 
 ## The ball of the rider's foot on its sole, from his foot bone (metres). The sole is as far under the ankle as his own

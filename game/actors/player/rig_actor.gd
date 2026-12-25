@@ -2024,10 +2024,35 @@ func begin_mount_clip(kind: StringName, hips_world: Vector3, looked := NAN) -> v
 	var hips := rig.bones[&"hips"] as Node3D
 	var from: Vector3 = (hips.get_parent() as Node3D).global_transform.affine_inverse() * hips_world - (rig.rest[&"hips"] as Vector3)
 	anim.begin_mount(kind, from, kind == &"mount" and _sheathes() and not rig.stowed, wrapf(looked - global_rotation.y, -PI, PI) if is_finite(looked) else 0.0)
+	if anim.getting_on != null:
+		_beside_her(anim.getting_on, hips.get_parent() as Node3D)
 	# The body is at its new place already: its pose with it, or one frame shows the old pose there (lane prod-motion).
 	_animate(0.0)
 	rig._tick_posed = -1
 	TickSmooth.reset(self)
+
+
+## What his feet have to know to get on her: the floor where he stood and by her side, and where her iron hangs.
+func _beside_her(on: GettingOn, body: Node3D) -> void:
+	var hb := carrier as HorseBody
+	var hips: Vector3 = rig.rest[&"hips"]
+	var est := on.from.y + (anim.leg_at["_l"] as Vector3).y - (anim.leg_long.x + anim.leg_long.y) * 0.985
+	on.floor_from = est
+	on.floor_by = est
+	if hb == null:
+		return
+	var inv := body.global_transform.affine_inverse()
+	var floors: Array[float] = []
+	for q: Vector3 in [on.from, Vector3(on.near * GettingOn.BESIDE, 0.0, -GettingOn.BEHIND)]:
+		var at := body.global_transform * (q + hips)
+		at.y = hb.foot_y(at.x, at.z)
+		floors.append((inv * at).y + anim.ankle_rest - hips.y)
+	if absf(floors[0] - est) < 0.25:             # (a jetty, a stair: what he stood on is not her ground)
+		on.floor_from = floors[0]
+	on.floor_by = floors[1] if absf(floors[1] - est) < 0.6 else on.floor_from
+	if hb.rig != null:
+		var tread := inv * (hb.rig.global_transform * hb.rig.point("stirrup_l" if on.near > 0.0 else "stirrup_r"))
+		on.iron = tread - hips + Vector3(0.0, anim.ankle_rest, -HorseBody.BALL * S)
 
 
 ## A one-off gesture on the body (`whistle`), relayed as the anim_event of the same name.

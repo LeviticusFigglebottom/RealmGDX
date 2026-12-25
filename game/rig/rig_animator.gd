@@ -100,6 +100,9 @@ var last_hit_strength := 0.6  # the last hit_react strength
 var arm_m := REACH_ARM_M     # shoulder to wrist (m)
 var leg_k := 1.0              # this body's legs against the board's, and its hips at rest (m): RigActor sets them
 var hips_rest := 0.5625
+var leg_at := {"_r": Vector3(-0.1, 0.0, 0.0), "_l": Vector3(0.1, 0.0, 0.0)}      # each leg's joint from the hips' (m), at rest
+var leg_long := Vector2(0.27, 0.26)      # thigh and shin (m)
+var ankle_rest := 0.06                   # the ankle over the sole
 var torso_at := Vector3.ZERO  # the trunk's joint in the hips' frame (m)
 var saddle: SaddleFight = null   # what the rider fights with there (RigActor.saddle), or null
 var sit_to := -1.0            # how far he sits, told by whoever moves him onto a bench (BenchSeat); below 0 it eases by itself
@@ -202,6 +205,7 @@ var ride_w := 0.0             # 0 off .. 1 astride (smoothed)
 var _ride_g := {&"walk": 0.0, &"trot": 0.0, &"canter": 0.0, &"gallop": 0.0}   # gait weights (smoothed)
 var _mclip := &""             # &"mount" | &"dismount" | &"thrown" | &"": getting on or off, or struck out of the saddle
 var _mclip_t := 0.0
+var getting_on: GettingOn = null         # while _mclip is &"mount"
 var _mclip_turn := 0.0            # ... and how far round he was from the way he faces now (radians)
 var _mclip_from := Vector3.ZERO   # where the hips stood (mount) or sat (dismount), rig-local metres from rest
 var _mclip_mirror := false    # the clip is authored from her left side; from her right it is mirrored
@@ -360,6 +364,11 @@ func fit(rig: VoxelRig) -> RigAnimator:
 	arm_m = (rig.rest[&"lower_arm_r"] as Vector3).length() + (rig.rest[&"hand_r"] as Vector3).length()
 	hips_rest = (rig.rest[&"hips"] as Vector3).y
 	torso_at = rig.rest[&"torso"]
+	var hips_in := rig._rest_in_body(&"hips").origin
+	for sd: String in ["_r", "_l"]:
+		leg_at[sd] = rig._rest_in_body(StringName("upper_leg" + sd)).origin - hips_in
+	leg_long = Vector2((rig.rest[&"lower_leg_r"] as Vector3).length(), (rig.rest[&"foot_r"] as Vector3).length())
+	ankle_rest = rig._rest_in_body(&"foot_r").origin.y
 	return self
 
 
@@ -1918,6 +1927,7 @@ func begin_mount(kind: StringName, from: Vector3, armed := false, turn := 0.0) -
 	# Authored from her left: mounting, the saddle is to the rider's right (he stood at +x); dismounting he
 	# lands at her left, so the saddle he left is at -x from where he stands.
 	_mclip_mirror = (from.x < 0.0) if kind == &"mount" else (from.x > 0.0)
+	getting_on = GettingOn.new(from, turn) if kind == &"mount" else null
 	if kind == &"mount":
 		sit_w = 1.0
 		ride_w = 1.0
@@ -2213,6 +2223,13 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 		_mclip = &""
 		return
 	_mclip_t += dt
+	if _mclip == &"mount" and getting_on != null:
+		getting_on.lay(p, clampf(_mclip_t / GettingOn.LONG_S, 0.0, 1.0), self)
+		if _mclip_t >= GettingOn.LONG_S:
+			event.emit(&"mount_seated", {})
+			_mclip = &""
+			getting_on = null
+		return
 	var length := float(c.get("length", 0.7))
 	var u := clampf(_mclip_t / length, 0.0, 1.0)
 	var keys: Array = c.keys
@@ -2276,23 +2293,29 @@ const CANTLE := Vector3(0.0, 0.06, -0.20)      # ... and over the seat's hind ed
 
 func _off_the_pommel(p: Dictionary, hang: Dictionary, u: float) -> void:
 	var near := -1 if _mclip_from.x < 0.0 else 1
-	var hips := Basis.from_euler((p.get(&"hips", Vector3.ZERO) as Vector3) * (PI / 180.0))
-	var trunk := Basis.from_euler((p.get(&"torso", Vector3.ZERO) as Vector3) * (PI / 180.0))
 	for side: int in [-1, 1]:
 		var sfx := "_r" if side < 0 else "_l"
 		# (In the seat both come from the reins to the pommel; the near one goes back to the cantle as his seat leaves it.)
-		var on_it := POMMEL.lerp(CANTLE, smoothstep(0.15, 0.45, u)) if side == near else POMMEL
 		# As he sinks they slide down the saddle's flap: on the ground the pommel is over his head's height and out of his reach.
-		on_it += Vector3(FLAP.x * -float(near), FLAP.y, 0.0) * smoothstep(0.42, 0.75, u)
-		var wrist := trunk.inverse() * (hips.inverse() * (_mclip_from + on_it - (p[&"hips_offset"] as Vector3)) - torso_at) / (S * arm_m / REACH_ARM_M)
-		var far := wrist.distance_to(Vector3(RigPoseKit.SHOULDER.x * side, RigPoseKit.SHOULDER.y, RigPoseKit.SHOULDER.z))
-		var hold := 1.0 - maxf(smoothstep(10.0, 13.0, far), smoothstep(0.82, 1.0, u))
-		var arm := RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(wrist), out = Vector3(0.3 * side, 1.0, 0.2), pole = Vector3(0.8 * side, -0.5, -0.4)})
+		var arm := on_saddle(p, _mclip_from, side, near, smoothstep(0.15, 0.45, u) if side == near else 0.0, smoothstep(0.42, 0.75, u))
+		var hold := 1.0 - maxf(smoothstep(10.0, 13.0, float(arm["far"])), smoothstep(0.82, 1.0, u))
 		var takes := smoothstep(0.0, 0.12, u)       # from the reins
 		for b: String in ["upper_arm", "lower_arm", "hand", "shoulder"]:
 			var k := StringName(b + sfx)
 			var on: Vector3 = _lerp_near(p.get(k, Vector3.ZERO), arm[k], takes)
 			p[k] = _lerp_near(hang[k], on, hold)
+
+
+## An arm to the saddle whose seat (his hips in it) is at `seat`: the wrist on the pommel, `back` of the way to the cantle, `down`
+## of the way down the flap on his side (`near`: the side of him that is next to her). "far": voxels from the shoulder.
+func on_saddle(p: Dictionary, seat: Vector3, side: int, near: int, back: float, down: float) -> Dictionary:
+	var hips := Basis.from_euler((p.get(&"hips", Vector3.ZERO) as Vector3) * (PI / 180.0))
+	var trunk := Basis.from_euler((p.get(&"torso", Vector3.ZERO) as Vector3) * (PI / 180.0))
+	var on_it := POMMEL.lerp(CANTLE, back) + Vector3(FLAP.x * -float(near), FLAP.y, 0.0) * down
+	var wrist := trunk.inverse() * (hips.inverse() * (seat + on_it - (p[&"hips_offset"] as Vector3)) - torso_at) / (S * arm_m / REACH_ARM_M)
+	var arm := RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(wrist), out = Vector3(0.3 * side, 1.0, 0.2), pole = Vector3(0.8 * side, -0.5, -0.4)})
+	arm["far"] = wrist.distance_to(Vector3(RigPoseKit.SHOULDER.x * side, RigPoseKit.SHOULDER.y, RigPoseKit.SHOULDER.z))
+	return arm
 
 
 ## Where the whistling hand's wrist goes (voxels, the torso's frame): the fist 7 cm from the lips. (8.6, 4.4 fell short,
