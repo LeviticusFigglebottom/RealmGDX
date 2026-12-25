@@ -1,5 +1,5 @@
 # RES 1225_003648_worldgen_gt7
-- **FINAL**, GT7, 2026-12-25 20:10 UTC. claude/prod-worldgen-country cb488b418. **Taken by GT7, 03:09 UTC: test_n_home_unit, test_every_place_stands_b, test_every_place_stands_c.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 20:12 UTC. claude/prod-worldgen-country cb488b418. **Taken by GT7, 03:09 UTC: test_n_home_unit, test_every_place_stands_b, test_every_place_stands_c.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
