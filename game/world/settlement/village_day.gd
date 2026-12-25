@@ -106,8 +106,11 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 			var ib := of.find(b["species"])
 			return ia < ib or (ia == ib and (a["at"] as Vector2) < (b["at"] as Vector2)))
 	var door := {}
+	ctx["rests"] = {}                  # houses whose work stands still on a day of rest (their cards say shut)
 	for b3: Dictionary in rec.get("buildings", []):
 		door[String(b3["id"])] = b3["door"]
+		if String(b3.get("role", "")) == "work" and not (_r("rest")["works_on"] as Array).has(String(b3["type"])):
+			ctx["rests"][String(b3["id"])] = true
 	ctx["tends"] = {}
 	for k3 in (ctx["herds"] as Array).size():
 		var best := ""
@@ -248,7 +251,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	if rest:
 		var re := _r("rest")
 		for h15 in range(6, 18):
-			if String((out[h15] as Array)[0]) in ["field", "meal"] or (String((out[h15] as Array)[0]) == "work" and not job):
+			if String((out[h15] as Array)[0]) in ["field", "meal"] or (String((out[h15] as Array)[0]) == "work" and (not job or (ctx["rests"] as Dictionary).has(String((out[h15] as Array)[1])))):
 				out[h15] = home
 		if _f(ctx, ri, 19) < float(re["p"]) and not seller and (not keeper or String(ctx["tap"]) == ""):
 			for h16 in range(int(re["from"]), int(re["until"])):

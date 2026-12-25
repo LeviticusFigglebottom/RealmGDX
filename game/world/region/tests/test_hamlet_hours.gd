@@ -5,7 +5,7 @@ extends SceneTree
 ##   HH1  everybody has a place at every hour: a door, a bench, a field, never the bare middle of the map for want of one
 ##   HH2  every dwelling has its people but the one that is for sale, every house of work its hand
 ##   HH3  no field lies without a soul on a working day between nine and five, noon too; and in rain that is only rain somebody is in it
-##   HH4  a day of rest shows: hardly anybody in the fields, and the place together before noon
+##   HH4  a day of rest shows: nobody in the fields or at a trade that rests, and the place together before noon
 ##   HH5  whoever keeps beasts is with them in the morning and in the evening
 ##   HH6  by day, in every hour from six to six, somebody of the place is about out of doors at some work of his, also where there is no field
 ##   HH7  on a working day somebody walks to the next place and back, for a reason he can say, and is missed at home and met there
@@ -141,6 +141,10 @@ func _place(tw: SettlementCrowd.Town, who: String, sv: int, bad: Dictionary, tab
 				bad[3].append("%s, %s day %d:40" % [who, day, h])
 			if day == "rest" and h >= 7 and h < 17 and land > 0:
 				bad[4].append("%s: %d in the fields at %d:40" % [who, land, h])
+			if day == "rest" and h >= 7 and h < 17:
+				for x: Dictionary in rows:
+					if x["phase"] == "at" and x["kind"] == "work" and (tw.ctx["rests"] as Dictionary).has(String((sc.agent(x["key"]).spots[x["entry"]] as Dictionary)["anchor"]).trim_prefix("b:")):
+						bad[4].append("%s: %s is at his trade at %d:40" % [who, x["name"], h])
 			if day in ["plain", "winter"] and not herds.is_empty() and h == 7:
 				var early := _near_beasts(tw, herds, [6 * 60 + 20, 6 * 60 + 50, 7 * 60 + 20, 7 * 60 + 50])
 				var late := _near_beasts(tw, herds, [16 * 60 + 50, 17 * 60 + 20, 17 * 60 + 50])
