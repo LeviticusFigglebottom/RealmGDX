@@ -1,6 +1,6 @@
-# Result 1225_032000_words-join_gt10 (part, 1 to come, by GT10)
+# Result 1225_032000_words-join_gt10 (complete, by GT10)
 - branch: claude/cloud-t-join @ 01b56312; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
+- **4 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 7
 
 **Taken by GT10, 03:19 UTC: test_sk_magic_saves, test_m6_integrated, test_living_clock, test_enlist_field, test_enlist_serve, test_every_card.** What is not named here is free.
 
@@ -13,10 +13,16 @@
 | test_living_clock | 01b56312 | pass | 50 | 3.1 | 0 |
 | test_enlist_field | 01b56312 | pass | 395 | 4.3 | 0 |
 | test_enlist_serve | 01b56312 | pass | 476 | 4.5 | 0 |
+| test_every_card | 01b56312 | **FAIL** rc=1 | 494 | 4.1 | 0 |
 
 **test_sk_magic_saves** @ 01b56312 (rc=1, 600 s)
 ```
 FAIL MS1 a load leaves nothing of the other journey's spells  [had { "rotted": 180.0, "wet": 18.0, "off_balance": 5.0 }, planted { "rotted": 180.0, "wet": 18.0, "off_balance": 5.0 }, after { "rotted": 180.0, "wet": 18.0, "off_balance": 5.0 }, Will 74, his 32]
 FAIL MS2 rot, water and earth on a toll-taker, the caster's Will: as they were  [{ "rotted": 179.719754333333, "wet": 17.7197543333333, "off_balance": 4.71975433333334 } -> {  }, armour less 0.00 -> 0.00, his Will 6.1 -> 7.1 of 32]
 sk_magic_saves: 7 checks, 2 failed
+```
+
+**test_every_card** @ 01b56312 (rc=1, 494 s)
+```
+  FAIL: 1.75 914x514 wild place fairy_ring: the focus stands where it is seen (Choice_ritual)
 ```
