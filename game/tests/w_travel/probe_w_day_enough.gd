@@ -8,7 +8,7 @@ const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const LETTER_H := 1.0          # a letter brought: from the road in to the one it is for, a talk, and back (measured live)
 const WORK_H := 3.0            # a village's own matter: the middle of what its ways take (data/themes/fantasy/hamlets/matters.json: 2 to 12)
 var wizard := false            # way=wizard: the country the wizard's own pages grow (another five), not Quick Begin's
-const RIDDEN := 0.77           # who rides himself is there in this share of the post's hours (test_w_one_time_live: 2.3 for 3)
+const RIDDEN := 0.6            # who rides himself is there in this share of the post's hours (test_w_one_time_live: 1.2 for 2)
 
 
 func _initialize() -> void:

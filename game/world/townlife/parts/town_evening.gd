@@ -392,11 +392,21 @@ static func _choice(id: String, text: String, hint := "", on := true) -> Diction
 	return {"id": PART + ":" + id, "text": text, "enabled": on, "hint": hint}
 
 
+## The cheapest bed that is still free (cloud W: it was the first of the house's list, a private room, so that one with ten coppers was sent away
+## from a house that had a loft for ten); whoever wants a better one asks at the counter.
 static func _bed_row(tl: TownLife, lv: Node, biz: Dictionary) -> Dictionary:
-	for r: Dictionary in TownModel.rows_of(biz, tl.crises_at(lv, String(biz["sid"]))):
-		if TownModel.sleeps(r.get("use", {})):
-			return r
-	return {}
+	var crises: Array = tl.crises_at(lv, String(biz["sid"]))
+	var st := tl.state_of(lv, biz)
+	var best := {}
+	var least := 0
+	for r: Dictionary in TownModel.rows_of(biz, crises):
+		if not TownModel.sleeps(r.get("use", {})) or int((st["stock"] as Dictionary).get(String(r["id"]), 0)) <= 0:
+			continue
+		var price := tl.row_price(lv, biz, r, crises, int(st.get("friend", 0)), [])
+		if best.is_empty() or price < least:
+			best = r
+			least = price
+	return best
 
 
 func _stake(biz: Dictionary) -> int:
