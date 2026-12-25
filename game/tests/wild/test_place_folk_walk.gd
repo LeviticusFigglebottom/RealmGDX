@@ -72,7 +72,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	await p.frames(6)
 	var card: String = p.card_text()
 	await p.close_all()
-	_gate("FW2 " + kind, pr.ends_with("Speak with " + title) and card.contains(String(pl.wp.places[kind]["line"]).left(30)), "he is come up to and spoken to",
+	_gate("FW2 " + kind, pr.ends_with("Speak with " + title) and card.contains(String(pl.wp.places[kind]["line"]).left(30)) and not card.contains("nobody"), "he is come up to and spoken to, and the card does not say that nobody is here",
 		"%.1f m off, '%s'" % [v.player_actor.global_position.distance_to(to), pr])
 	# A storm sends him in, on foot; it clears, and he is out again.
 	v.set_live_weather("storm")

@@ -435,6 +435,13 @@ func _up_arm(over: float) -> float:
 	return over * (float(k[3][0]) - float(k[2][0])) / maxf(float(k[3][1]) - float(k[2][1]), 0.1)
 
 
+## A height said for an arm as it is drawn (`y`, under the shoulder joint at tt - 1.65), as a height on the board: a pauldron that is to
+## end half a voxel under the joint covered the arm to the elbow and stood open there like a stovepipe.
+func _down_arm(y: float) -> float:
+	var joint := tt - 1.65
+	return y if y >= joint else maxf(joint - _up_arm(joint - y), elbow)
+
+
 func _arms() -> void:
 	var over: String = s.over
 	var r := limb + (0.2 if over in ["coat", "wrap_coat"] else 0.0)        # a coat's sleeve is as thick as the coat
@@ -507,7 +514,7 @@ func _arms() -> void:
 		if s.wounds.get("burn", false) and side > 0 and fore == m(&"skin"):
 			o.cone(lo, m(&"skin"), el, 1.2, wr, 1.1, {mode = FigureOps.PAINT, pat = FigureOps.FUR, pf = 1.2, ps = 1.0, shade = 0.7})
 		if float(s.patches) > 3 and float(side) > 0:
-			o.box(up, m(&"rag"), el + Vector3(side * 0.8, 0.4, 0), Vector3(0.9, 0.6, 0.7), 0.0, {mode = FigureOps.SHELL, thick = 0.26})
+			o.box(up, m(&"rag"), el + Vector3(side * 0.8, _up_arm(0.9), 0), Vector3(0.9, _up_arm(0.6), 0.7), 0.0, {mode = FigureOps.SHELL, thick = 0.26})
 
 
 ## Hands are not sculpted: HandMesh draws them, and FigureModel puts them into the same mesh. Only a stump is.
@@ -794,7 +801,7 @@ func _armour() -> void:
 			for i in 2:
 				o.loft(lo, br, 0, 2, [[wrist + 0.45 + i * 0.75, x, az, 0.88 * r + i * 0.07, 0.92 * r + i * 0.07], [wrist + 0.7 + i * 0.75, x, az, 0.88 * r + i * 0.07, 0.92 * r + i * 0.07]], {shade = 0.8})
 		if piece("mail_sleeve", false):
-			o.cone(StringName("upper_arm" + b), m(&"mail"), Vector3(x - side * 0.8, tt - 2.0, az * 0.4), 1.06 * r, Vector3(x - side * 0.25, elbow + 0.75, az), 0.98 * r, {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
+			o.cone(StringName("upper_arm" + b), m(&"mail"), Vector3(x - side * 0.8, _down_arm(tt - 2.0), az * 0.4), 1.06 * r, Vector3(x - side * 0.25, elbow + _up_arm(0.75), az), 0.98 * r, {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 		var grade: int = piece("spaulder_r" if side < 0 else "spaulder_l", 0)
 		if grade > 0:
 			_spaulder(side, grade, int(piece("spaulder_mat", m(&"iron"))))
@@ -814,11 +821,11 @@ func _spaulder(side: int, grade: int, mat: int) -> void:
 		for i in 2:
 			var y := tt - 2.5 - i * 0.5
 			var rr := (1.3 - i * 0.08) * f
-			o.loft(up, mat, 0, 8, [[y - 0.35, x + side * 0.12, z, rr, rr * 1.05], [y + 0.45, x + side * 0.06, z, rr + 0.04, rr * 1.05 + 0.04]], {shade = 0.2 + 0.2 * i})
-			o.box(up, mat, Vector3(x, y - 0.25, z), Vector3(3.0, 0.125, 3.0), 0.0, {mode = FigureOps.PAINT, only = mat, shade = -0.7})
+			o.loft(up, mat, 0, 8, [[_down_arm(y - 0.35), x + side * 0.12, z, rr, rr * 1.05], [_down_arm(y + 0.45), x + side * 0.06, z, rr + 0.04, rr * 1.05 + 0.04]], {shade = 0.2 + 0.2 * i})
+			o.box(up, mat, Vector3(x, _down_arm(y - 0.25), z), Vector3(3.0, _up_arm(0.125), 3.0), 0.0, {mode = FigureOps.PAINT, only = mat, shade = -0.7})
 	# the cap sits on top of the shoulder: flat faces from a turned rim up to the crown
-	o.loft(up, mat, 0, 8, [[tt - 2.15, x + side * 0.05, z, 1.42 * f, 1.5 * f], [tt - 1.15, x, z, 1.34 * f, 1.42 * f], [tt - 0.4, x - side * 0.1, z, 0.95 * f, 1.05 * f], [tt - 0.1, x - side * 0.15, z, 0.45 * f, 0.55 * f]], {})
-	o.box(up, mat, Vector3(x, tt - 2.03, z), Vector3(3.0, 0.125, 3.0), 0.0, {mode = FigureOps.PAINT, only = mat, shade = -0.8})
+	o.loft(up, mat, 0, 8, [[_down_arm(tt - 2.15), x + side * 0.05, z, 1.42 * f, 1.5 * f], [tt - 1.15, x, z, 1.34 * f, 1.42 * f], [tt - 0.4, x - side * 0.1, z, 0.95 * f, 1.05 * f], [tt - 0.1, x - side * 0.15, z, 0.45 * f, 0.55 * f]], {})
+	o.box(up, mat, Vector3(x, _down_arm(tt - 2.03), z), Vector3(3.0, _up_arm(0.125), 3.0), 0.0, {mode = FigureOps.PAINT, only = mat, shade = -0.8})
 
 
 func _greaves() -> void:
@@ -869,7 +876,7 @@ func _plate() -> void:
 		var ax := side * half
 		var ua := StringName("upper_arm" + b)
 		var la := StringName("lower_arm" + b)
-		o.cone(ua, iron, Vector3(ax - side * 0.7, tt - 1.8, az * 0.5), 1.1 * r, Vector3(ax, elbow, az), 0.95 * r)
+		o.cone(ua, iron, Vector3(ax - side * 0.7, _down_arm(tt - 1.8), az * 0.5), 1.1 * r, Vector3(ax, elbow, az), 0.95 * r)
 		# the couter is a ball round the joint, so the arm bends in it: a tube, as it was, stood out behind a bent elbow with
 		# its end open to the eye (the lead, 23 December). On its outer side the fan that guards the crook.
 		var el := Vector3(ax, elbow, az)

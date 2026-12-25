@@ -33,7 +33,7 @@ static func make_prop(kind: StringName) -> Node3D:
 
 
 ## (people lane) Who has one of these in his hands does not wear another: the worn part it hides (FigureOps.EXTRA).
-const TAKES_OFF := {&"hoe": &"worn_tool", &"scythe": &"worn_tool", &"hammer": &"worn_hammer"}
+const TAKES_OFF := {&"hoe": &"worn_tool", &"scythe": &"worn_tool", &"hammer": &"worn_hammer", &"hatchet": &"worn_tool"}
 
 
 static func _make(kind: StringName) -> Node3D:
@@ -102,6 +102,7 @@ const FIT := {
 	&"hoe": {down = true, grip_l = -ResidentPoses.HOE_HANDS / 16.0, roll = 90.0},
 	&"scythe": {down = true, grip_l = 0.44, up = 0.375, roll = 90.0},
 	&"hammer": {},
+	&"hatchet": {},
 	&"poker": {thin = 0.6},
 	&"staff": {thin = 0.6},
 }
