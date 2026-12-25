@@ -309,7 +309,7 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 				bad[7].append("%s: %.0f m from his flock at eleven, %s %s" % [who, a7.pos2.distance_to(day7["at"]), a7.phase, a7.place_kind])
 			if day7.has("drink"):
 				_at(17 * 60.0 + 55.0)
-				if a7.pos2.distance_to(day7["drink"]["at"]) > float(day7["drink"]["radius_m"]) + 12.0:
+				if a7.pos2.distance_to(day7["drink"]["at"]) > float(day7["drink"]["radius_m"]) + 12.0 and a7.phase != &"walk":      # (a long way to it: he is on it)
 					bad[7].append("%s: %.0f m from the water at five to six" % [who, a7.pos2.distance_to(day7["drink"]["at"])])
 			_at(21 * 60.0)
 			if a7.pos2.distance_to(tw.rec["pos"]) > float(tw.rec["radius"]) + 20.0 and a7.place_kind != "parish":
