@@ -202,11 +202,11 @@ vec2 hung(vec2 xz, vec3 nrm, float px) {
 		return vec2(0.0);
 	}
 	vec2 down = nrm.xz / h;
-	float u = floor(dot(xz, vec2(-down.y, down.x)) * 16.0) / 16.0;
+	float u = floor(dot(xz, vec2(-down.y, down.x)) * 10.0) / 10.0;
 	float v = dot(xz, down);
 	float tuft = vnoise(vec2(u * 2.1, v * 0.7 + 7.0));
-	float blade = h2(vec2(u * 16.0 + 5.0, floor(v * 1.3 + h1(u * 16.0) * 5.0)));
-	return down * -(tuft * 0.55 + blade * 0.42) * on;
+	float blade = h2(vec2(floor(u * 10.0 + 0.5) + 5.0, floor(v * 1.3 + h1(floor(u * 10.0 + 0.5)) * 5.0)));
+	return down * -(tuft * 0.42 + blade * 0.20) * on;
 }
 
 // Over 0 where a hill shows its stone: on ground steeper than about 45 degrees, with turf left on its ledges, and here and there an
@@ -232,7 +232,7 @@ vec4 crag_stone(vec3 p, vec3 nrm, float px) {
 	float b = y * 0.72 + (vnoise(vec2(y * 0.62, 3.0)) - 0.5) * 1.7;
 	float id = floor(b);
 	float at = b - id;
-	float tone = mix(1.0, 0.78 + 0.40 * h1(id + 11.0), broad);
+	float tone = mix(1.0, 0.62 + 0.46 * h1(id + 11.0), broad);
 	tone *= mix(1.0, 0.88 + 0.24 * vnoise(vec2(y * 4.1, q.x * 0.12 + q.z * 0.1)), 1.0 - smoothstep(0.12, 0.5, px));
 	float lip = smoothstep(0.42, 0.62, vnoise(vec2(q.x + q.z, q.x - q.z) * vec2(0.27, 0.21) + id * vec2(5.3, 3.1)));
 	float seam = (1.0 - smoothstep(0.0, 0.13 + px * 0.5, at)) * lip * broad;
@@ -257,9 +257,9 @@ vec4 crag_stone(vec3 p, vec3 nrm, float px) {
 			joint = max(joint, (1.0 - smoothstep(0.02, 0.06 + px * 0.5, off)) * step(0.62, h2(vec2(cid, id + 50.0))) * smoothstep(reach - 0.1, reach, at) * 0.7 * faces);
 		}
 	}
-	tone *= 0.84 + 0.32 * vnoise3(q * vec3(0.75, 1.3, 0.75) + 5.0);
+	tone *= 0.76 + 0.40 * vnoise3(q * vec3(0.75, 1.3, 0.75) + 5.0);
 	tone *= 0.92 + 0.16 * mix(0.5, vnoise3(q * vec3(5.1, 7.3, 5.1)), near);           // pitted by weather
-	tone *= 1.0 - 0.50 * max(seam * 0.8, joint * near);
+	tone *= 1.0 - 0.62 * max(seam * 0.8, joint * near);
 	tone *= 1.0 + 0.13 * smoothstep(0.90, 0.98, at) * lip * near;                     // the lip above takes the light
 	float lich = smoothstep(0.56, 0.68, vnoise3(q * vec3(0.8, 1.1, 0.8) + 37.0) * 0.7 + vnoise3(q * vec3(3.7, 3.9, 3.7) - 9.0) * 0.3);
 	vec3 tint = mix(vec3(1.0), vec3(1.06, 1.0, 0.91), h1(id + 29.0) * broad);        // a rusty bed, a grey one
