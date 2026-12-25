@@ -1,7 +1,5 @@
-# Result 1225_034815_motion-ride_gt3 (part, 2 to come, 04:06 UTC, by GT3)
+# Result 1225_034815_motion-ride_gt3 (final, 04:08 UTC, by GT3)
 - branch: claude/prod-motion-ride @ 9eb311342; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_horse_river_country, test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_horse_ride: 85 of 87. The two reds are the two new things the commit calls unproved.**
 - **Past a post, the gap too narrow: she goes INTO the gap when her first look is to its side.** At x = 12 she is 0.68 m on the rail's side; wanted is more than 0.4 m on the free side. With the first look the other way she is right (-0.74 m). So the side she looks to first wins over whether she fits there: the rail (from z 0.9 on) leaves about 0.8 m and she takes it.
@@ -16,11 +14,19 @@
 
 test_saddle_pass and test_valley_saddle: green.
 
-2 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_valley_saddle, test_we_horse_keys
+test_whistle_town: stopped by me after 756 s, no verdict; the horse's code is replaced by fa1a0af87, where it runs (RES_1225_040651_motion-ride_gt3). So far she had not come to him in 40 s at these places:
+```
+    NOT COME: he at (23.2, 3.2, -3.3), she from (3.0, 2.5, 38.9) (47 m) looking -1.8: 17.7 m off after 40.0 s; she stands at (14.6, 3.2, 12.2) looking (0.49, -0.87), refused { &"wall": 2112 }
+    NOT COME: he at (26.0, 3.0, 11.0), she from (5.3, 3.2, 3.6) (22 m) looking -2.2: 4.5 m off after 40.0 s; she stands at (25.0, 3.0, 6.6) looking (0.80, 0.60), refused { &"wall": 1054 }
+    NOT COME: he at (7.3, 2.2, 69.1), she from (39.9, 2.5, 26.6) (54 m) looking 1.8: 26.7 m off after 40.0 s; she stands at (24.5, 2.3, 48.7) looking (-0.64, 0.77), refused { &"wall": 1686 }
+```
+
+3 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_horse_river_country, test_valley_saddle, test_we_horse_keys
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_horse_ride | **red** | 43 | 2.5 | 2 |
+| test_horse_river_country | PASS | 117 | 3.9 | 1 |
 | test_ride_pose | **red** | 40 | 2.5 | 2 |
 | test_saddle_pass | PASS | 177 | 2.5 | 2 |
 | test_valley_saddle | PASS | 253 | 4.1 | 2 |
