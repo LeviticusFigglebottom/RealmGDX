@@ -16,7 +16,7 @@ func _run() -> void:
 
 func _warned() -> void:
 	p = QP.new(self, "u_plot_warned")
-	var b: Dictionary = await p.boot("ruler", int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else WW.crown_where("", "great", WW.warned, 88), "great", "old_empire")
+	var b: Dictionary = await p.boot("ruler", int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else WW.crown_where("", "great", WW.warned, 23), "great", "old_empire")
 	_launcher = p.launcher
 	v = p.v
 	if not _ok2("BOOT", "Rule a Realm boots", bool(b.get("ok", false)) and v != null):
