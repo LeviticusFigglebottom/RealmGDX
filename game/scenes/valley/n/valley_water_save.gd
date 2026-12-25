@@ -109,10 +109,10 @@ static func validate(d: Dictionary) -> String:
 		return "gear.fitted must be a Dictionary"
 	var b: Variant = d.get("body", {})
 	if not (b is Dictionary):
-		return "body must be a Dictionary"
+		return "body must be a Dictionary"      # l10n: ok (what is wrong with a save, for the log)
 	for k: String in (b as Dictionary):
 		if not (k in ["hp_pm", "wind_pm"]) or not _whole((b as Dictionary)[k]) or int((b as Dictionary)[k]) < 0 or int((b as Dictionary)[k]) > 1000:
-			return "body.%s must be a whole number of thousandths" % k
+			return "body.%s must be a whole number of thousandths" % k      # l10n: ok (the same)
 	return ""
 
 

@@ -152,6 +152,15 @@ func _coin(lv: LivingValley) -> int:
 	return lv.session.surfaces.coin_of(lv.local_slot)
 
 
+## A clear step from the post, his eyes on Wade, and wet.
+func _at_wades_feet(lv: LivingValley, vw: ValleyWater) -> bool:
+	var a := lv.player_actor
+	var to := vw.wade_pos() - a.global_position
+	var off := Vector2(a.global_position.x - vw.post_pos.x, a.global_position.z - vw.post_pos.z).length()
+	print("    at Wade's feet: %.2f m from the post, %.2f m from him, turned %.0f degrees off him, wet %.2f" % [off, Vector2(to.x, to.z).length(), rad_to_deg(absf(angle_difference(a.face_yaw, atan2(to.x, to.z)))), a.rig.wetness])
+	return off > 1.7 and absf(angle_difference(a.face_yaw, atan2(to.x, to.z))) < 0.3 and a.rig.wetness > 0.9
+
+
 ## DROWN: he dives and does not come up: the water beats him; the boatwright pulls him out, hours pass, his purse pays,
 ## and he wakes on the bank by the post, alive. Planted (N_WATER_PLANT=gills): choking costs nothing: the first gate goes red.
 func _drown(lv: LivingValley, vw: ValleyWater, slot: int) -> void:
@@ -189,7 +198,7 @@ func _drown(lv: LivingValley, vw: ValleyWater, slot: int) -> void:
 	var took := ValleyOrientation.visible_minute(lv) - min0
 	_ok("DROWN", "he wakes as after any other fall: its hours, its health, its wound, its price", not a.is_down() and lv.last_defeat.get("outcome") == plan["outcome"] and paid == int(plan["coin_taken"]) and lv.last_defeat.get("wound") == plan["wound"]
 		and absf(a.vitals.hp - a.vitals.max_hp * float(plan["hp"])) < 6.0 and took >= int(plan["hours"]) * 60 and took < int(plan["hours"]) * 60 + 80, "%s | %d of %d, %d min, hp %.0f, %s" % [str(plan), paid, coin0, took, a.vitals.hp, str(a.global_position)])
-	_ok("DROWN", "told in the water's words, and he is on dry land, by Wade's post if it was Wade", (told.contains(VoiceWords.money(paid)) if robbed else (told.contains("Osric Wade") and a.global_position.distance_to(vw.post_pos) < 4.0) or plan["outcome"] != &"rescued")
+	_ok("DROWN", "told in the water's words, and he is on dry land, by Wade's post if it was Wade", (told.contains(VoiceWords.money(paid)) if robbed else (told.contains("Osric Wade") and a.global_position.distance_to(vw.post_pos) < 4.0 and _at_wades_feet(lv, vw)) or plan["outcome"] != &"rescued")
 		and told != String(plan["text"]) and not bool(lv.session.swim.state_of(slot).get("in_water", false)), told)
 
 

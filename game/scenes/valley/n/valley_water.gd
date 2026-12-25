@@ -235,6 +235,42 @@ func _dry_walkable(p: Vector2) -> bool:
 	return not is_finite(wy) or wy - gy < 0.45
 
 
+func _inland() -> float:
+	return StandIns.yaw_to(post_pos, Vector3(0.0, 0.0, 0.0))
+
+
+## Where Osric Wade stands: beside his post, his back to the water.
+func wade_pos() -> Vector3:
+	var inland := _inland()
+	return post_pos + Vector3(cos(inland), 0.0, -sin(inland)) * 1.25
+
+
+## Where he lays down whom he has had out of the water: before his own feet, clear of the post and of whatever stands about,
+## with a step of ground round it.
+func beside_wade() -> Vector3:
+	var by := wade_pos()
+	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state if world.is_inside_tree() else null
+	for r: float in [2.0, 2.6, 3.2]:
+		for off: float in [0.35, 0.0, 0.7, -0.35, 1.1, -0.7]:           # (first the side away from the post)
+			var yaw := _inland() + off
+			var p := by + Vector3(sin(yaw), 0.0, cos(yaw)) * r
+			p.y = float(world.ground_y_at(p.x, p.z))
+			if Vector2(p.x - post_pos.x, p.z - post_pos.z).length() < 1.8 or absf(p.y - post_pos.y) > 0.8 or not _dry_walkable(Vector2(p.x, p.z)):
+				continue
+			if space != null:
+				var qp := PhysicsShapeQueryParameters3D.new()
+				var room := CylinderShape3D.new()
+				room.radius = 0.8
+				room.height = 1.2
+				qp.shape = room
+				qp.collision_mask = 1
+				qp.transform = Transform3D(Basis.IDENTITY, p + Vector3(0.0, 1.15, 0.0))
+				if not space.intersect_shape(qp, 1).is_empty():
+					continue
+			return p
+	return post_pos
+
+
 func _build_post_visual() -> void:
 	if not StandIns.shown():
 		return
@@ -243,10 +279,9 @@ func _build_post_visual() -> void:
 	si.host = host
 	_post_node = si
 	add_child(si)
-	var inland := StandIns.yaw_to(post_pos, Vector3(0.0, 0.0, 0.0))
+	var inland := _inland()
 	si.prop("boat_hire", StandIns.low_ground(world, post_pos), inland, true)
-	var by := post_pos + Vector3(cos(inland), 0.0, -sin(inland)) * 1.25
-	si.person("osric_wade", {"role": &"fisher", "sex": &"m", "age_band": &"adult"}, StandIns.low_ground(world, by), inland, &"idle_look", &"pail")
+	si.person("osric_wade", {"role": &"fisher", "sex": &"m", "age_band": &"adult"}, StandIns.low_ground(world, wade_pos()), inland, &"idle_look", &"pail")
 
 
 func _carrier(bid: int) -> BoatCarrier:
@@ -800,13 +835,15 @@ static func rescue(p_host: Node, plan: Dictionary) -> Dictionary:
 		out["text"] = VoiceWords.fill(prompt("rescue_robbed"), {"paid": VoiceWords.money(taken)}) if taken > 0 else prompt("rescue_alone")
 	elif w.post_pos.is_finite() and at.distance_to(w.post_pos) <= w.rf("swim", "rescue_reach_m", 160.0):
 		out["text"] = prompt("rescue_wade")
-		out["wake_at"] = w.post_pos
+		out["wake_at"] = w.beside_wade()
+		out["wake_toward"] = w.wade_pos()
 	else:
 		out["text"] = prompt("rescue_far")
 	if String(out.get("wound_text", "")) != "":
 		out["wound_text"] = prompt("rescue_wound")
 	if not out.has("wake_at") and how != &"rescued":
 		out["wake_at"] = w._bank_near(at)
+	out["wake_wet"] = out.has("wake_at")
 	return out
 
 

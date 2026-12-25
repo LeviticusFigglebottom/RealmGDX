@@ -1753,7 +1753,8 @@ func _stroke(dt: float) -> float:
 			stroked.emit(stroke_at, stroke_k)
 			if _wake != null and is_instance_valid(_wake):
 				_wake.hand_in(stroke_at, stroke_k)
-	_beats(under)
+	_beats()
+	_surfaces(dt)
 	if _wake != null and is_instance_valid(_wake) and not under and going > 0.5:
 		_kicks(was, crawls)
 	stroke_ph = fposmod(stroke_ph, 1.0)
@@ -1762,16 +1763,18 @@ func _stroke(dt: float) -> float:
 
 
 ## One who goes under strikes the water with one hand after the other (SwimPose.beating): white water and noise at each blow.
-func _beats(under: bool) -> void:
+func _beats() -> void:
 	var was := _beat_was
 	_beat_was = anim.swim_beat
-	if under or anim.swim_drown < 0.5 or anim.swim_gone > 0.3:
+	if anim.swim_drown < 0.5 or anim.swim_gone > 0.3:
 		return
 	for i in 2:
 		var at := SwimPose.BEAT_HITS + 0.5 * float(i)
 		if floorf(_beat_was - at) <= floorf(was - at):
 			continue
 		var p := (rig.bones[&"hand_l" if i == 0 else &"hand_r"] as Node3D).global_position
+		if p.y < float(_swim_info.get("water_y", global_position.y)) - 0.3:      # (too deep to reach the air)
+			continue
 		stroke_n += 1
 		stroke_k = lerpf(1.0, 0.45, anim.swim_fade)
 		stroke_at = Vector3(p.x, float(_swim_info.get("water_y", global_position.y)), p.z)
@@ -1779,6 +1782,22 @@ func _beats(under: bool) -> void:
 		if _wake != null and is_instance_valid(_wake):
 			_wake.hand_in(stroke_at, stroke_k)
 			_wake.kick(stroke_at, stroke_k)
+
+
+## As he comes up the water breaks white round his shoulders, the faster he comes the more.
+var _surf_t := 0.0
+var _surf_n := 0
+
+func _surfaces(dt: float) -> void:
+	_surf_t = maxf(0.0, _surf_t - dt)
+	var level := float(_swim_info.get("water_y", global_position.y))
+	var deep := level - (rig.bones[&"head"] as Node3D).global_position.y
+	if _wake == null or not is_instance_valid(_wake) or _surf_t > 0.0 or velocity.y < 0.25 or deep < -0.25 or deep > 0.15:
+		return
+	_surf_t = 0.07
+	_surf_n += 1
+	var way := Vector2.from_angle(float(_surf_n) * 2.4) * (0.22 + 0.06 * float(_surf_n % 3))
+	_wake.kick(Vector3(global_position.x + way.x, level, global_position.z + way.y), clampf(velocity.y * 0.7, 0.3, 1.0))
 
 
 ## White water where the feet are: at each beat of the crawl, once behind the kick of the breast stroke and less of it.
@@ -1820,7 +1839,7 @@ func _swim_look(dt: float) -> void:
 	anim.swim_drown = maxf(smoothstep(0.12, 0.0, air), smoothstep(0.0, 0.08, fight))
 	anim.swim_fade = fight
 	anim.swim_gone = move_toward(anim.swim_gone, 1.0 if fight >= 1.0 else 0.0, dt / 1.6)
-	anim.swim_beat += dt * lerpf(1.9, 0.75, fight) * (1.0 - anim.swim_gone)
+	anim.swim_beat += dt * lerpf(1.7, 0.55, fight) * (1.0 - anim.swim_gone)
 	var hv := Vector3(velocity.x, 0.0, velocity.z)
 	if _wake == null and is_inside_tree() and DisplayServer.get_name() != "headless":
 		_wake = SwimWake.of(get_parent())

@@ -2056,6 +2056,14 @@ func _wake_clear_of_foes() -> void:
 			to.y = float(world.ground_y_at(to.x, to.z)) + 0.1
 			world.teleport_player(player_actor, to)
 			player_actor.velocity = Vector3.ZERO
+			if last_defeat.get("wake_toward") is Vector3:        # his eyes on the one who had him out
+				var way := (last_defeat["wake_toward"] as Vector3) - to
+				player_actor.face_yaw = atan2(way.x, way.z)
+				player_actor.rotation.y = player_actor.face_yaw
+				if player_ctrl != null:
+					player_ctrl.cam_yaw = atan2(-way.x, -way.z)
+	if bool(last_defeat.get("wake_wet", false)) and player_actor.rig != null:
+		player_actor.rig.wetness = 1.0
 	_revive_grace_t = DEFEAT_WAKE_GRACE_S
 	last_defeat["woke"] = woke
 	last_defeat["woke_at"] = player_actor.global_position
