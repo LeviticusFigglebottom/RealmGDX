@@ -1,10 +1,11 @@
-# Result 1225_205117_final-a-gt3_gt8 (part, 3 to come, 21:36 UTC, by GT8)
+# Result 1225_205117_final-a-gt3_gt8 (part, 2 to come, 21:39 UTC, by GT8)
 - branch: claude/cloud-z-final@86ae5988; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_closed_in_the_valley | **FAIL** | 1 | 745 | 0 | 0 |
 | test_country_settings | PASS | 0 | 241 | 0 | 0 |
+| test_quit_while_loading | **FAIL** | 1 | 1011 | 0 | 0 |
 
 **test_closed_in_the_valley** (rc=1, 745 s)
 ```
@@ -23,6 +24,21 @@ CLOSED IN THE VALLEY: FAIL (1)
 
 **test_country_settings** (rc=0, 241 s)
 ```
+```
+
+**test_quit_while_loading** (rc=1, 1011 s)
+```
+FAIL QL1 closed while the country comes in, 7 of 10 end with 0
+QUIT WHILE LOADING: FAIL
+(tail)
+     after 26.0 s on land 1: rc 137, 
+FAIL QL1 closed while the country comes in, 7 of 10 end with 0
+ok   QL2 7 of them had work under way
+     the valley with 3 prefabs grown: rc 0, CLOSED with 3 grown, 1 growing
+     the valley with 6 prefabs grown: rc 0, CLOSED with 6 grown, 1 growing
+ok   QL3 the valley of land 2 closed while its houses grow, 2 of 2 end with 0
+ok   QL4 the slow worker: rc 0, CLOSED with nobody at work; planted, nobody waits: rc 0, CLOSED with a worker left at work
+QUIT WHILE LOADING: FAIL
 ```
 
 **Taken by GT8, 21:07 UTC, on 86ae5988 as INBOX_GT8 says: test_country_settings, test_quit_while_loading, test_closed_in_the_valley.** What is not named here is not mine.
