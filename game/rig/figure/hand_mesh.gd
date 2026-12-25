@@ -37,6 +37,8 @@ const SHAPES := {
 	&"draw": {},
 	&"cast": {},
 }
+## How many steps of its ramp a bare hand is browner than the face, for it is out in the weather (0: white gloves; 0.4: brown ones).
+static var weathered := 0.25
 ## For first person only, beside SHAPES: the glove's cuff and a hand half closed.
 const VIEW_SHAPES: Array[StringName] = [&"cuff", &"easy"]
 ## The two that everybody has at any distance; the rest are in the near mesh only and stand in as one of these.
@@ -155,7 +157,7 @@ func arrays(wear: Dictionary) -> Array:
 	# A bare hand is the face's own skin (one ramp), a step browner: hands are out in the weather, and a hand's back lies
 	# open to the sky where a face stands upright, so in the same paint hands read as white gloves (trades sheet, 12-19).
 	# (0.4 left a hand three quarters as bright as the face, two thirds on dark skin: brown hands on a pale face, 12-25)
-	var tan := 0.15 if str(wear.kind) == "skin" else 0.0
+	var tan := weathered if str(wear.kind) == "skin" else 0.0
 	for i in tones.size():
 		var t := tones[i] + tan
 		if not seen.has(t):

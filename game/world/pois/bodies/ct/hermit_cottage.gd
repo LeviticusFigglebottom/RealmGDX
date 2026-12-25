@@ -76,7 +76,7 @@ static func _block(c: PoiCanvas, bx: int, z: int, spec: Dictionary) -> void:
 			for q3 in 6 - y2 % 2:
 				B.box(c, "bark" if (q3 + y2) % 3 else "plank", bx - 6 + q3 * 2 + y2 % 2, y2, z - 10, bx - 6 + q3 * 2 + y2 % 2, y2, z - 5)
 	B.at(c, "act:split", c.cx + bx, c.gy, c.cz + z + 12)
-	B.at(c, "person:day", c.cx + bx - 9, c.gy, c.cz + z - 1)
+	c.hook("person:day", c.at_m(c.cx + bx - 7, c.gy, c.cz + z - 1), PI * 0.5)      # before the block, turned to it
 
 
 static func _garden(c: PoiCanvas, x: int, z: int) -> void:

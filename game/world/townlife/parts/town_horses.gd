@@ -16,6 +16,8 @@ const DATA_SUB := "towns/horses.json"      # theme-lint: ok (a file of the theme
 const SALT := 0x7E00
 const NODE := "TownHorseMarket"
 const LOOK_S := 1.0
+const LED_M := 4.0                 # a bought horse is led so far out of the row
+const CLEAR_M := 5.5               # from the road post: its key and hers are never both in reach
 
 ## Planted fault for the tests: "resale" (she is taken back at the price he paid, or better).
 static var planted := ""
@@ -198,6 +200,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 				_lead_out(lv, vm, slot, hid)
 				ok = true
 				said = word("bought", v)
+				TownMemory.note(lv.get(&"session"), slot, int(t.town_of(lv, String(biz["sid"])).get("settlement_id", 0)), TownMemory.ALL, "mount", String(v.get("name", "")))
 		"sell":
 			if hid in _his_to_sell(lv, vm, slot):
 				t.pay(lv, gives(hid))
@@ -225,7 +228,7 @@ func _lead_out(lv: Node, vm: ValleyMounts, slot: int, hid: String) -> void:
 	for r: Dictionary in at_rail:
 		if String(r["hid"]) == hid:
 			# led out of the row toward the road, so that the key beside her is hers and not the dealer's
-			var q: Vector2 = Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z) + (r["road"] as Vector2) * 4.0
+			var q: Vector2 = Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z) + (r["road"] as Vector2) * LED_M
 			hb.place(Vector3(q.x, float((lv.get(&"world") as Object).call(&"ground_y_at", q.x, q.y)), q.y), float(r["yaw"]) + PI * 0.5)
 	var b := HorseBook.of(lv.get(&"session"))
 	if b != null:
@@ -236,7 +239,9 @@ func _lead_out(lv: Node, vm: ValleyMounts, slot: int, hid: String) -> void:
 
 ## `n` places in a row beside the road, near where it comes into the place `rec`, on open ground: [{pos: Vector2, yaw, road (the way to it)}], [] where there
 ## is none. The first row that fits, going out from the way in; the same every time.
-static func rail_of(rec: Dictionary, n: int) -> Array:
+## `keep`: things beside the road that have a key of their own (the road post): neither the row nor the place where a bought one is led
+## out comes within CLEAR_M of them.
+static func rail_of(rec: Dictionary, n: int, keep: Array = []) -> Array:
 	var at: Vector2 = rec.get("arrival", rec["pos"])
 	var to := ((rec["pos"] as Vector2) - at).normalized()
 	if to == Vector2.ZERO:
@@ -249,11 +254,24 @@ static func rail_of(rec: Dictionary, n: int) -> Array:
 				var row: Array = []
 				for k in n:
 					var p := mid + to * (float(k) - (n - 1) * 0.5) * 2.3
-					if _open_ground(rec, p):
+					var led := p - to.orthogonal() * side * LED_M
+					if _open_ground(rec, p) and keep.all(func(q: Vector2) -> bool: return p.distance_to(q) > CLEAR_M and led.distance_to(q) > CLEAR_M):
 						row.append({"pos": p, "yaw": atan2(-to.orthogonal().x * side, -to.orthogonal().y * side) + PI, "road": -to.orthogonal() * side})
 				if row.size() == n:
 					return row
 	return []
+
+
+## The road posts of the country (ValleyRoadTravel), as places.
+static func posts(lv: Node) -> Array:
+	var out: Array = []
+	var s: Variant = lv.get(&"session")
+	if lv is LivingValley and s != null and (s as Object).get(&"valley_map") != null:
+		for i in ((s as ValleySession).valley_map.hamlets as Array).size():
+			var p: Dictionary = ValleyRoadTravel.of(lv).town_post(i)
+			if p.get("pos") is Vector3:
+				out.append(Vector2((p["pos"] as Vector3).x, (p["pos"] as Vector3).z))
+	return out
 
 
 ## Whether a horse has room at `p`: no house, field, wall or piece of the square there, and off the street.
@@ -306,7 +324,7 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 		return
 	var vm := _mounts(lv)
 	var rows := _today(t, lv, sid)
-	var places := rail_of(_record(lv, sid), rows.size())
+	var places := rail_of(_record(lv, sid), rows.size(), posts(lv))
 	if vm == null or places.is_empty():
 		return
 	var mine: Dictionary = vm.owned.get(TownLife._slot(lv), {})

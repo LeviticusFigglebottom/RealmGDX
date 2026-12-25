@@ -19,11 +19,20 @@ by name and is not used here: this list names what ran, on `claude/cloud-mq-next
 | war.turncoat | sign, drill, strip, hold, obey, sell | `test_story_play_war` |
 | war.endless | sign, letter, half, hold, spare, terms, copy, truth (the dice lost; won, it is peace_made) | `test_story_play_war_2` |
 | wild.plough | talk, eat, coin, pay, plough, cut | `test_story_play_wild_2`, with the country ON |
+| below.bargained | listen, dig, who, deal, down, breath, toll, bargain | `test_story_ends_by_keys` |
+| faith.broken | go, carry, find, boy, keep, accuse, stand, chains | `test_story_ends_by_keys` |
+| faith.church | go, carry, find, boy, keep, accuse, stand, church | `test_story_ends_by_keys` |
+| crown.old_king | hand, steward, sign, keep | `test_story_ends_by_keys` |
+| guilds.guild_rules | watch, bribe, master, deal | `test_story_ends_by_keys` |
+| past.reckoned | listen, time, scrub, truth, thank, forgive, pay_full | `test_story_ends_by_keys` |
+| past.gone | listen, time, truth, gift, forgive, talk, again, lost, gone (he meant to have himself buried; the dice said no) | `test_story_ends_by_keys` |
+| war.peace_made | sign, letter, run, back, talk, oath, truth | `test_story_ends_by_keys` |
+| wild.kept | talk, eat, fair, make, pay, plough, road | `test_story_ends_by_keys` |
 | wild.covenant | talk, show, follow, spare, pay, terms, covenant, rules | `test_story_play_wild`, with the country ON |
 
 **The world's own (no choice leads there):** crown.passed (the ruler changes), faith.martyred (the zealot dies), past.unsaid (the friend
 dies), war.paper_peace (peace comes), wild.reclaimed (the town falls). The bots reach them by the engine (`BOTS.md`).
 
-**The other 25** have a way by choices (`test_story_ends_by_keys`, SE1) and no named run yet. One of them:
+**The other 16** have a way by choices (`test_story_ends_by_keys`, SE1) and no named run yet. One of them:
 `godot --headless --path game --script res://tests/stories/test_story_ends_by_keys.gd -- line=crown end=council seed=11`
 (about eight minutes). Add a row here with every green run.

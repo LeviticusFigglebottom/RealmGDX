@@ -1624,6 +1624,7 @@ func _adopt_plan_roster() -> void:
 			d["culture"] = String(rec["culture"])
 		src.append(d)
 	session.valley_map.adopt_plan(src, session.chronicle, session.structure_states)
+	session.valley_map.ways_m = RoadWays.between(region.design.plan, float(ValleyRoadTravel.cfg("way").get("off_road", 1.4)))      # cloud W: a trip is as long as the ground is
 
 
 ## Which of the session's hamlets a world position is in or nearest to. In the country that is read off the position
@@ -1653,6 +1654,34 @@ func hamlet_arrival(idx: int) -> Vector3:
 		if not rec.is_empty():
 			q = rec["arrival"]
 	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
+
+
+static var planted_one_town := false      # a planted fault for tests/country: Belorgard is the only town there is, as it was
+
+
+## Metres past the last houses of the nearest other town of the country, 0 among them; INF where the journey has none. Belorgard's own
+## streets are each rule's own radius round its middle: who asks "is he in a town" asks both.
+func past_towns(p: Vector3) -> float:
+	var out := INF
+	if planted_one_town:
+		return out
+	for h: Dictionary in hamlet_places:
+		if (h["pos"] as Vector2).length() > 1.0:
+			out = minf(out, maxf(0.0, (h["pos"] as Vector2).distance_to(Vector2(p.x, p.z)) - float(h["radius_m"])))
+	return out
+
+
+## Where somebody who finds a beaten man at `p` brings him: the green of Belorgard, or the way in of the town of the country he lies
+## nearer to. (Struck down a field before the third town of the land he used to wake on Belorgard's green, half the country away.)
+func nearest_haven(p: Vector3) -> Vector3:
+	var best := player_spawn
+	if planted_one_town:
+		return best
+	for h: Dictionary in hamlet_places:
+		var at := hamlet_arrival(int(h["idx"])) if int(h["idx"]) != built_hamlet_idx else player_spawn
+		if at.is_finite() and Vector2(at.x - p.x, at.z - p.z).length() < Vector2(best.x - p.x, best.z - p.z).length():
+			best = at
+	return best
 
 
 ## cloud F (SETTLEMENTS.md step 6): where a new journey starts when New Journey's `start.place` asks for one of the

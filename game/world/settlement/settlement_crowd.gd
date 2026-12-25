@@ -51,6 +51,9 @@ const STAGGER_MIN := 25
 ## A turn of the weather sends a resident in or out within this many minutes (each at their own), and the walk it starts
 ## is over after this many; from then on the schedule's hours hold again.
 const SKY_STAGGER_MIN := 7
+## Who opens a house or a stall is there so many clock minutes after the hour he is due, which is one before it opens (CityDay's early_h).
+const THERE_BY_MIN := 50
+const STALL_ASIDE_M := 0.4
 const SKY_WALK_MIN := 120.0
 ## Who keeps their post in any weather.
 const ON_DUTY: Array[String] = ["guard", "watch", "soldier"]
@@ -156,6 +159,7 @@ class Agent extends RefCounted:
 	var aside := StepAside.new()
 	var base := Vector2.ZERO            # their place without the room they give others
 	var tool_held: StringName = &""     # a hoe or a scythe, in the fields (_take_tool)
+	var opens := ""                     # the anchor of the house that is his to open (CityDay), or "stall": he sets out in time for it
 	var stall := -1                     # the centre piece that is their stall (Town.keeps)
 	var vel := Vector2.ZERO             # how they moved in the last frame, m/s
 	var rig: CrowdRig = null
@@ -545,6 +549,7 @@ func _lay_day(a: Agent, minute: float, lived: bool) -> void:
 	a.within = d["within"]
 	if not tw.ctx.is_empty():
 		a.idle = CityDay.work_of(a.r, tw.ctx) == "" or a.age == "child"
+		a.opens = "" if not (tw.ctx.get("opens", {}) as Dictionary).has(a.key) else "stall" if a.stall >= 0 else "b:" + CityDay.work_of(a.r, tw.ctx)
 	a.routes = {}
 	a.hours = _hours_under(a, sky_asks)
 	a.hours_was = _hours_under(a, sky_asked)
@@ -773,7 +778,10 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	if not a.held:
 		_follow(a, dt, minute)
 		if a.phase != PH_INDOORS:
-			if a.tier == TIER_A and (Engine.get_process_frames() + a.eid) % 4 == 0:
+			if a.tier != TIER_A:
+				a.aside.want = Vector2.ZERO        # he looks round no more, so he goes back to his place: the last wish held him a pace beside it for good
+				a.aside.hurry = false
+			elif (Engine.get_process_frames() + a.eid) % 4 == 0:
 				_look_round(a)
 			a.pos2 = HandBars.or_else(a.base + a.aside.step(dt), a.base)
 			if a.walk == null and HandBars.barred(a.base):
@@ -954,6 +962,8 @@ func sky(asks: StringName, minute: float, first := false) -> void:
 ## under their own roof (or the inn's) instead.
 func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 	var out := a.by_hour.duplicate()
+	if a.town.called.has(a.key):               # somebody waits for them (call_out): to the door, ill or not, in any weather
+		return out
 	if a.under_roof >= 0 and not a.on_duty and (a.ill or (a.town.plague and a.idle)):
 		for h in 24:            # the sick show themselves for an hour or two at noon, the children are kept in
 			if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and not (a.ill and asks == &"" and h >= ILL_OUT_H[0] and h < ILL_OUT_H[1]):
@@ -1004,16 +1014,40 @@ func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 		var was := a.hours_was[int(sky_since / 60.0)]
 		if since < SKY_WALK_MIN and was != cur:
 			return _walk_plan(a, was, cur, since - float(a.eid % (SKY_STAGGER_MIN + 1)), budgeted)
+	if a.opens != "" and _to_open(a, cur, a.hours[(h + 1) % 24]):      # his way is longer than the time from the hour on: he is off before it
+		var off := 60.0 * (h + 1) + sets_out(a, (h + 1) % 24, cur, a.hours[(h + 1) % 24], budgeted)
+		if m >= off:
+			return _walk_plan(a, cur, a.hours[(h + 1) % 24], m - off, budgeted)
 	if a.hour_at != h:                  # asked by everyone in every frame, and another only once an hour (sky: anew)
 		a.hour_at = h
 		a.hour_from = _since(a.hours, h)
 	var h0 := a.hour_from
 	if h0 < 0:
 		return {"entry": cur}
-	var dep := float(h0 * 60 + a.stag[h0])
+	var before := a.hours[posmod(h0 - 1, 24)]
+	var dep := float(h0 * 60) + (sets_out(a, h0, before, a.hours[h0], budgeted) if a.opens != "" and _to_open(a, before, a.hours[h0]) else float(a.stag[h0]))
 	if h0 > h:
 		dep -= 1440.0
 	return _walk_plan(a, a.hours[posmod(h0 - 1, 24)], cur, m - dep, budgeted)
+
+
+## Whether going from entry `from` to `to` takes `a` to the house or the stall he opens.
+static func _to_open(a: Agent, from: int, to: int) -> bool:
+	if from == to or String((a.spots[from] as Dictionary)["anchor"]) == String((a.spots[to] as Dictionary)["anchor"]):
+		return false
+	var s: Dictionary = a.spots[to]
+	return int(s.get("stall", -1)) == a.stall if a.opens == "stall" else String(s["anchor"]) == a.opens
+
+
+## Clock minutes from hour `h` at which `a`, who opens there, sets out from entry `from` to `to`: his own minute, or as much sooner as the way
+## through the streets asks for, before the hour (below 0) if need be. His own minute while the way is not looked up yet.
+func sets_out(a: Agent, h: int, from: int, to: int, budgeted: bool) -> float:
+	var rt := _route(a, from, to, budgeted)
+	if rt.is_empty():
+		return float(a.stag[h])
+	var cum: PackedFloat32Array = rt["cum"]
+	var ts := clock.time_scale if clock != null else 20.0
+	return minf(float(a.stag[h]), THERE_BY_MIN - cum[cum.size() - 1] / _pace(a) * ts / 60.0)
 
 
 ## The way from schedule entry `prev` to `cur`, `gone_min` clock minutes after setting out (below 0: not yet).
@@ -1050,6 +1084,8 @@ func _look_round(a: Agent) -> void:
 			movers.append({"p": o.pos2, "v": o.vel, "player": false})
 	var walking := a.walk != null
 	a.aside.think(a.base, a.walk.dir if walking else Vector2.ZERO, a.walk.v if walking else 0.0, movers)
+	if at_stall(a):                               # behind a counter nobody leaps out of a rider's way, and off his laden stall
+		a.aside.want = a.aside.want.limit_length(STALL_ASIDE_M)
 
 
 ## Sets `a`'s body where their day has them. Only the drawn ones are set in every frame: the body of whoever sits indoors
@@ -1390,6 +1426,10 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		var mp := m0 + md * (3.0 + 1.1 * ring)
 		_stand(tw, "mourn", mp)
 		return {"anchor": "b:" + id if not hb.is_empty() else "centre", "apt": m0, "pt": mp, "yaw": atan2(-md.x, -md.y), "indoors": false, "kind": kind}
+	if kind == "lost":                      # nowhere to be met: out of the picture where he is, never on the square
+		var lb: Dictionary = bmap.get(id, {})
+		var lp: Vector2 = c if lb.is_empty() else lb["door"]
+		return {"anchor": "centre" if lb.is_empty() else "b:" + id, "apt": lp, "pt": lp, "yaw": 0.0, "indoors": true, "kind": kind}
 	if kind == "post" or kind == "away":
 		return _post(tw, a, ri, kind, id, bmap, pieces, i)
 	var b: Dictionary = bmap.get(id, {})

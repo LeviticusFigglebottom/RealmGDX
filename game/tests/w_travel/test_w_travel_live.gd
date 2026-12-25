@@ -467,6 +467,7 @@ func _the_roads() -> void:
 	if fu is Vector3:
 		await _stand(v, (fu as Vector3) + Vector3(0.0, 0.0, 0.6), tp6.placed["ferry_landing"]["pos"])
 		await _press_action(&"interact")
+		await _answer_the_official(v, {"use": (fu as Vector3) + Vector3(0.0, 0.0, 0.6), "pos": tp6.placed["ferry_landing"]["pos"]})
 		var pf := s.purse.coin(slot)
 		var road_plan := s.plan_settlement_travel(slot, lake_sid)
 		var tk0 := int(s.chronicle.call(&"get_tick"))
@@ -496,6 +497,7 @@ func _the_roads() -> void:
 			var ba: Vector3 = boat["pos"]
 			await _stand(v, ba + Vector3(0.0, 0.0, 1.0), ba)
 			await _press_action(&"interact")
+			await _answer_the_official(v, {"use": ba + Vector3(0.0, 0.0, 1.0), "pos": ba})
 			var bids := _card_ids(v)
 			_click(v, "service:ferry")
 			await _frames(3)
@@ -528,6 +530,7 @@ func _the_roads() -> void:
 		if fu2 is Vector3:
 			await _stand(v, (fu2 as Vector3) + Vector3(0.0, 0.0, 0.6), tp6.placed["ferry_landing"]["pos"])
 			await _press_action(&"interact")
+			await _answer_the_official(v, {"use": (fu2 as Vector3) + Vector3(0.0, 0.0, 0.6), "pos": tp6.placed["ferry_landing"]["pos"]})
 			var b := _card_button(v, "ferry_cross")
 			var hr := posmod(int(s.chronicle.call(&"get_tick")), 1440) / 60
 			# Home by his own feet, not by a trip: the crossing leads to the far shore all the same.

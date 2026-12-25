@@ -140,6 +140,12 @@
    "#54514b",
    "#3a3834"
   ],
+  "worn_linen": [
+   "#bdac88",
+   "#a08f6c",
+   "#837453",
+   "#645740"
+  ],
   "ivory": [
    "#f1e6cd",
    "#d8caa8",
@@ -2377,7 +2383,7 @@
    "hat": "brim",
    "hem": 3.0
   },
-  "hermit": {"plain": true, "garb": "robe",
+  "hermit": {"plain": true, "garb": "robe", "apron": "worn_linen",
    "tint": {
     "tunic": "bark|ash|mossy",
     "over": "ash|bark"

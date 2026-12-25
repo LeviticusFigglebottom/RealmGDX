@@ -129,18 +129,36 @@ func _go() -> void:
 	# PE5
 	var den := pl.pos_of(v, "alder_boar_wallow")
 	var fights := 0
-	for _i in 8:
+	# The boars are alive there now (BeastLairs): they come at him as he walks up, or his card's "fight" rouses them. The blows are code here,
+	# struck by the lair's own hand (as test_beast_lairs does); what is asked is that each one's fall counts and the last one ends the errand.
+	for _i in 16:
 		if book.goal_met(slot, "boars_in_the_alders"):
 			break
+		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
 		await LJ.walk_to(self, v, den, 1.4)
 		await _frames(6)
-		await LJ.press(self, v, &"interact")
-		await _frames(3)
-		if LJ.press_card(v, "fight"):
-			fights += 1
-		await _frames(4)
-		LJ.press_card(v, "leave")
-		await _frames(4)
+		var up: Dictionary = pl.dens._up.get("alder_boar_wallow", {})
+		var lair: WildBestiary = up["lair"] as WildBestiary if is_instance_valid(up.get("lair")) else null
+		var alive: Array = lair.occupants.filter(func(r: Dictionary) -> bool: return bool(r.alive)) if lair != null else []
+		if alive.is_empty():
+			await LJ.press(self, v, &"interact")
+			await _frames(3)
+			if LJ.press_card(v, "fight"):
+				fights += 1
+			await _frames(4)
+			LJ.press_card(v, "leave")
+			await _frames(30)
+			if not book.goal_met(slot, "boars_in_the_alders"):
+				ValleyOrientation.pass_minutes(v, 180)          # the rest are out rooting: they come home
+				await _frames(60)
+			continue
+		fights += 1
+		for one: Dictionary in alive:
+			for _b in 60:
+				if bool(one.alive):
+					lair._damage_occupant(one, 60.0, "slash", slot, Vector3.FORWARD, 0, "errand")
+		await _frames(90)
+	print("    the wallow after %d fights: %s left" % [fights, str(pl.nest_state(v, "alder_boar_wallow").get("n", "?"))])
 	u.check(fights > 0 and book.goal_met(slot, "boars_in_the_alders"), "PE5 the wallow is empty after %d fights" % fights, [LJ.card_ids(v), pl.last_outcome.get("text", "")])
 
 	# PE6

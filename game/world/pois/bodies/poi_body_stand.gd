@@ -8,6 +8,7 @@ extends Node3D
 
 const PlaceFolk := preload("res://people/place_folk.gd")
 const PlaceWays := preload("res://world/pois/bodies/place_ways.gd")
+const PlaceHerd := preload("res://world/pois/bodies/place_herd.gd")
 
 const NEAR_M := 110.0
 const FADE_M := 12.0
@@ -349,6 +350,7 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 	var t0 := Time.get_ticks_usec()
 	var turned := {}
 	var had := {}
+	var had_herd: PlaceHerd = _up[id].get("herd") if _up.has(id) else null
 	if _up.has(id):
 		had = {"people": _up[id]["people"], "folk": _up[id]["folk"], "met": _up[id].get("met", false)}
 		if PlaceFolk.has_kind(String(rows[id]["kind"])):
@@ -369,6 +371,19 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 		p["ang"] = float((turned.get(p["id"], {}) as Dictionary).get("ang", 0.0))
 		p["toll"] = float((turned.get(p["id"], {}) as Dictionary).get("toll", 0.0))
 	var bs: Array = PoiBody.row(String(r["kind"])).get("beasts", [])
+	var herd: PlaceHerd = null
+	if PlaceHerd.wanted(bs):
+		if String(made.get("state", "intact")) in ["ruined", "abandoned"]:
+			bs = []                                              # nobody is left who kept them
+		else:
+			herd = PlaceHerd.new()
+			herd.mid = mid
+			herd.yaw = float(lie["yaw"])
+			herd.half = PoiBody.half_of(String(r["kind"]))
+			herd.floor_y = node.global_position.y
+			herd.terrain = terrain
+			herd.way_of = func(from: Vector3, to: Vector3) -> PackedVector3Array: return _way(u, from, to)
+			u["herd"] = herd
 	if visuals and not bs.is_empty():
 		var si := StandIns.make(self, "Beasts")
 		si.host = get_parent()
@@ -376,7 +391,11 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 		for b: Dictionary in bs:
 			for h: Dictionary in made["hooks"]:
 				if String(h["kind"]) == String(b["hook"]):
-					si.beast(String(b["species"]), node.global_transform * (h["pos"] as Vector3), float(lie["yaw"]) + float(h.get("yaw", 0.0)), String(b.get("clip", "stand")), absi(hash(h["pos"])))
+					var bp := node.global_transform * (h["pos"] as Vector3)
+					var by := float(lie["yaw"]) + float(h.get("yaw", 0.0))
+					var rec := si.beast(String(b["species"]), bp, by, String(b.get("clip", "stand")), absi(hash(h["pos"])))
+					if herd != null:
+						herd.add(b, bp, by, rec if not rec.is_empty() else {"pos": bp, "at": bp, "yaw": by, "clip": String(b.get("clip", "stand"))})
 	u["made"] = made
 	u["sig"] = sig
 	u["people"] = []
@@ -384,6 +403,14 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 	if PlaceFolk.has_kind(String(r["kind"])):
 		u.merge(had, true)
 	_up[id] = u
+	if herd != null:
+		for b: Dictionary in bs:
+			var g := String((b.get("out", {}) as Dictionary).get("gate", ""))
+			if g != "" and not hooks_of(id, g).is_empty():
+				herd.gate = hooks_of(id, g)[0]["pos"]
+		if made.get("ways") != null:
+			herd.front = hooks_of(id, FRONT)[0]["pos"]
+		herd.take_over(had_herd)
 	stats["built"] = int(stats["built"]) + 1
 	stats["faces"] = maxi(int(stats["faces"]), (made["faces"] as PackedVector3Array).size() / 3)
 	stats["make_ms_max"] = maxf(float(stats["make_ms_max"]), float(made["ms"]))
@@ -539,6 +566,10 @@ func _tend_one(id: String, d: float) -> void:
 		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0
 		om.light_energy = float(l["energy"]) * _night
 	_tend_people(id, u, d)
+	if u.has("herd") and d < SOLID_M:
+		var herd: PlaceHerd = u["herd"]
+		herd.tend(_hour, _leapt or d > PEOPLE_M, func(kind: String) -> Array: return hooks_of(id, kind),
+			((u["made"] as Dictionary).get("marks", {}) as Dictionary).get("did", {}))
 
 
 ## Somebody is at work there: an hour of its people's, and it is no ruin.
@@ -703,6 +734,8 @@ func _process(dt: float) -> void:
 		var parts: Array = _up[id]["parts"]
 		if not parts.is_empty():
 			move_parts(parts, dt, _t, _wind, _hour, working(id), PoiSky.still(String(rows[id]["kind"]), sky_at(id)))
+		if _up[id].has("herd"):
+			(_up[id]["herd"] as PlaceHerd).step(dt)
 
 
 ## An act was just done at `id`: what is to answer it does (a bell tolls and dies away; a gate goes to its new place when the body is

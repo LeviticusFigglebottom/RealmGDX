@@ -3,7 +3,7 @@ extends SceneTree
 ## staff), spells cast by the keys, and then what the body that is drawn really says: the uniform on its skins and on the
 ## first-person arms, the faces of its hands, the scars in its sculpting plan. The sculptor is turned on (headless runs
 ## leave it off); no pixel is looked at.
-## Seeded, said here: the deed counters are put one short of a step (a mark takes days of play), always through
+## Seeded, said here: a casting licence; the deed counters are put one short of a step (a mark takes days of play), always through
 ## BodyMarks.count on days before this one, and one more is then done by the player; the hero is healed, and struck or downed by hand
 ## in MK7 and MK8; he is set in the mill pond in MK10; the leather gloves are put into his pack in MK5.
 ##   MK0   New Journey: a clean body, both hands bare, the drawn mesh says where its hands' skin lies
@@ -183,6 +183,9 @@ func _run() -> void:
 		return
 	v.enable_autosave = false
 	slot = v.local_slot
+	# A licence: without one the third fire on the square brings the watch, and the arrest card, which rightly holds the view key and the
+	# cast key, stood open in MK3 or not, as the watchman happened to walk.
+	ValleyMagicLife.craft(v)._st(slot)["licence_until"] = 1 << 40
 	await settle()
 	var wore := []
 	for s: String in ["hands:mid", "hands:over"]:
@@ -236,7 +239,7 @@ func _soot() -> void:
 	await settle(20)
 	var a := arms()
 	await view(&"tp")
-	_gate("MK3", v.player_ctrl.view == &"tp" and is_equal_approx((a["marks"] as Vector4).x, want) and int(a["bare"]) >= 2 and is_equal_approx(hero().x, want), "the arms of his own view show the same", str(a))
+	_gate("MK3", v.player_ctrl.view == &"tp" and is_equal_approx((a["marks"] as Vector4).x, want) and int(a["bare"]) >= 2 and is_equal_approx(hero().x, want), "the arms of his own view show the same", "%s, then view %s, himself %s; law %s, a card open %s" % [a, v.player_ctrl.view, hero(), ValleyMagicLife.of(v).last_law.get("what"), v._is_any_modal_open()])
 
 
 func _saved() -> void:
@@ -249,10 +252,16 @@ func _saved() -> void:
 	await J.frames(self, 30)
 	v.session.m9_world.caster_law_morph._slots[slot]["marks"] = {}
 	v.session.m9_world.caster_law_morph._slots[slot]["deeds"]["cold_spells_cast"] = 0
-	await settle(40)
+	var till := Time.get_ticks_msec() + 5000      # (the body is looked at by the clock, not by the frame)
+	while hero() == had and Time.get_ticks_msec() < till:
+		await process_frame
 	var planted := hero()
 	await J.press(self, &"quick_load")
 	await settle(60)
+	till = Time.get_ticks_msec() + 5000
+	while hero() != had and Time.get_ticks_msec() < till:
+		await process_frame
+	await J.frames(self, 3)
 	var a := arms()
 	_gate("MK4", had.x > 0.0 and had.y > had.x and had.z > 0.0 and hero() == had and a["marks"] == had and v.player_actor.get_instance_id() != body and planted != had,
 		"a load brings a new body with the same marks", "%s -> %s, arms %s, planted %s" % [had, hero(), a["marks"], planted])
@@ -443,10 +452,17 @@ func _meet_one(word: PackedStringArray) -> String:
 		await LJ.press(self, v, &"interact")
 		await J.frames(self, 3)
 		if not talk.is_open():
+			print("INFO nobody answered at %s: '%s', cards %s, held %s" % [a.key, v.interact_prompt(), LJ.card_ids(v), v.hud_orchestrator.get_active_suppression_reasons()])
+			for _i in 4:                                 # (a stall's or a bout's card: shut, or it holds the key at everybody after)
+				if LJ.card_ids(v).is_empty():
+					break
+				await J.press(self, &"ui_cancel")
+				await J.frames(self, 3)
 			continue
 		var said := str(talk.last_response.get("lines", []))
 		talk.close()
 		await J.frames(self, 3)
+		print("INFO %s was to say '%s' and said %s" % [a.key, t, said.left(300)])
 		if Array(word).any(func(w: String) -> bool: return said.contains(w)):
 			return "%s: %s" % [dl.store.first_name(id), t]
 	return ""
@@ -474,12 +490,12 @@ func _people() -> void:
 	var words := PackedStringArray(GREY)
 	var none := _greets(words)
 	var plain := _charm()
+	var folk := _count()
 	seeded("rot", 1)
 	await settle(40)
 	var rot := _greets(words)
 	var hard := _charm()
 	var shown := bool(_seen()["morph.rot"])
-	var face_to_face := await _meet_one(words)
 	law()._slots[slot]["deeds"]["rot_corruptions"] = 0
 	law().marks_of(slot).erase("rot")
 	seeded("glow", 1)
@@ -487,8 +503,29 @@ func _people() -> void:
 	var lit := hero()
 	var kind := _charm()
 	var bless := _greets(PackedStringArray(LIGHT))
+	# Last, for the days it may take move people's hearts as well. The fires he laid in town made him a wanted man, and that is
+	# spoken of before any hand: he has answered for them here.
+	SpellCraft.of(v.session).grant_licence(slot, 90)
+	var lw := ValleyLaw.of(v.session)
+	lw.answer_charges(slot, lw.open_charges(slot))
+	law().marks_of(slot).erase("glow")
+	seeded("rot", 1)
+	await settle(40)
+	var face_to_face := ""
+	for _i in 14:                                    # who is about changes with the hour, and what each would say with the day
+		face_to_face = await _meet_one(words)
+		if face_to_face != "":
+			break
+		ValleyLawLife.pass_minutes(v, 720)
+		seeded("rot", 1)                             # (the days would wear it off his hand)
+		await settle(40)
+	law()._slots[slot]["deeds"]["rot_corruptions"] = 0
+	law().marks_of(slot).erase("rot")
+	law().marks_of(slot).erase("glow")
+	seeded("glow", 1)
+	await settle(60)
 	var people := none.x
-	_gate("MK11", face_to_face != "" and shown and none.y == 0 and rot.y * 12 > rot.x and rot.y * 2 < rot.x and bless.y > 0 and is_equal_approx(float(plain["all"]) - float(hard["all"]), 20.0 * _count())
+	_gate("MK11", face_to_face != "" and shown and none.y == 0 and rot.y * 12 > rot.x and rot.y * 2 < rot.x and bless.y > 0 and is_equal_approx(float(plain["all"]) - float(hard["all"]), 20.0 * folk)
 		and lit.w > 0.0 and lit.z == 0.0 and float(kind["pious"]) > float(plain["pious"]), "a rotted hand is spoken of and trusted less, a light on him moves the devout",
 		"by the interact key: %s. %d greetings: %d speak of a clean hand, %d of a grey one, %d of the light; charm in all %.0f, rotted %.0f, lit %.0f" % [face_to_face, people, none.y, rot.y, bless.y, plain["all"], hard["all"], kind["all"]])
 

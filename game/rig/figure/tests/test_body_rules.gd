@@ -13,7 +13,7 @@ const S := 1.0 / 16.0
 var passed := 0
 var failed := 0
 var worst_pair := 0.0
-var hands := Vector2(9, 0)          # how bright a bare hand is against its face, least and most
+var hands := {0.25: [], 0.0: [], 0.4: []}     # steps browner than the face -> how bright against it, person by person
 
 
 func check(ok: bool, what: String) -> void:
@@ -77,9 +77,13 @@ func _run() -> void:
 	var brown: Array = [Color("#7e5234"), Color("#5f3b25")]
 	check(not same_ramp([Color("#f0cfae"), Color("#dcb08c")], brown), "a planted pale hand is caught")
 	check(not alike(Color("#d8d0bc").srgb_to_linear(), Color("#8d9096").srgb_to_linear()), "a planted grey sleeve is caught")
-	check(not hand_like_face(0.65), "planted hands a third darker than the face are caught")
+	# hands against faces, over everybody: a powdered face or a painted one is no measure of his own hands, the middle of them all is
+	var mid := middle(hands[0.25])
+	print("bare hands: the middle one %.2f times as bright as the face (as white gloves %.2f, as brown ones %.2f; %d people)" % [mid, middle(hands[0.0]), middle(hands[0.4]), hands[0.25].size()])
+	check(is_equal_approx(HandMesh.weathered, 0.25) and hand_like_face(mid), "the hands are %.2f times as bright as the faces" % mid)
+	check(not hand_like_face(middle(hands[0.0])), "planted hands in the face's own paint are caught (white gloves)")
+	check(not hand_like_face(middle(hands[0.4])), "planted hands of before 25 December are caught (brown gloves)")
 	_trades()
-	print("bare hands %.2f to %.2f times as bright as the face" % [hands.x, hands.y])
 	print("worst left/right difference: %.3f mm" % (worst_pair * 1000.0))
 	print("BODY RULES: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -107,9 +111,12 @@ func _colours(who: String, f: FigureSculpt) -> void:
 		check(same_ramp(wear.ramp, skin), "%s: bare hands in another skin than the face" % who)
 		var fm := FigureModel.new()
 		fm.sculpt = f
-		var k := mean_colour(fm.hand_mesh(&"open", false)).g / maxf(mean_colour(fm.bone_mesh(&"head"), VoxelPalette.Surface.SKIN).g, 1e-4)
-		hands = Vector2(minf(hands.x, k), maxf(hands.y, k))
-		check(hand_like_face(k), "%s: the hands %.2f times as bright as the face" % [who, k])
+		var face := maxf(mean_colour(fm.bone_mesh(&"head"), VoxelPalette.Surface.SKIN).g, 1e-4)
+		var is_so := HandMesh.weathered
+		for t: float in hands:
+			HandMesh.weathered = t
+			(hands[t] as Array).append(mean_colour(fm.hand_mesh(&"open", false)).g / face)
+		HandMesh.weathered = is_so
 	else:
 		check(f.spec.mats.has(&"glove"), "%s: gloved hands without a glove" % who)
 	var m := FigureModel.new()
@@ -122,7 +129,13 @@ func _colours(who: String, f: FigureSculpt) -> void:
 
 ## Browner than the face, for hands are out in the weather, but the same person's.
 static func hand_like_face(k: float) -> bool:
-	return k > 0.78 and k < 1.05
+	return k > 0.76 and k < 0.84                                 # half way to white gloves (0.89) and to brown ones (0.73)
+
+
+static func middle(a: Array) -> float:
+	var b := a.duplicate()
+	b.sort()
+	return b[b.size() / 2] if not b.is_empty() else 0.0
 
 
 static func same_ramp(a: Array, b: Array) -> bool:
