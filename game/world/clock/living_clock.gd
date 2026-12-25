@@ -262,14 +262,17 @@ func pump() -> StringName:
 		did = _jobs.pop_front()
 		_run_job(did)
 	elif enabled and _pending_minutes >= float(step_minutes):
-		_pending_minutes -= float(step_minutes)
-		_advance(step_minutes)
+		# What it truly moved: the Chronicle tells the last minute it took a step at, and its steps lie on the hours. After an
+		# order had left it at 09:06, the hour's step went to 10:00 and was booked as sixty minutes: six were lost for good.
+		var r := _advance(step_minutes)
+		_pending_minutes -= float(step_minutes if planted_whole_hours else maxi(1, int(r["to_tick"]) - int(r["from_tick"])))
 		did = &"step"
 	var us := Time.get_ticks_usec() - us0
 	_max_pump_usec = maxi(_max_pump_usec, us)
 	return did
 
 
+static var planted_whole_hours := false   # a planted fault for test_living_clock: every step is booked as the whole hour asked for
 static var planted_sky_jumps := false     # a planted fault for test_living_clock: the sky also takes the minutes that are owed
 
 ## Someone else moved the Chronicle (an order, a deed's days, the console): counted once, here. Read before every weather
