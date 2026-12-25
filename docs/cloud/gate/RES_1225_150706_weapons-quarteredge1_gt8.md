@@ -1,10 +1,11 @@
-# Result 1225_150706_weapons-quarteredge1_gt8 (part, 1 to come, 15:23 UTC, by GT8)
+# Result 1225_150706_weapons-quarteredge1_gt8 (final, 15:25 UTC, by GT8)
 - branch: claude/prod-slopes-edges@da9ace18; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_every_script_loads | PASS | 0 | 105 | 0 | 0 |
 | test_post_rail | PASS | 0 | 68 | 0 | 0 |
+| test_quarter_edge | no verdict (killed) | 143 | 379 | 3 | 0 |
 | test_quarter_edge_places | PASS | 0 | 279 | 0 | 0 |
 | test_settlement_doors | **FAIL** | 1 | 194 | 0 | 0 |
 | test_settlement_dress | **FAIL** | 1 | 128 | 0 | 0 |
@@ -16,6 +17,13 @@
 **test_post_rail** (rc=0, 68 s)
 ```
 SUMMARY test_post_rail: 14 checks, 0 failed
+```
+
+**test_quarter_edge** (rc=143, 379 s)
+```
+SCRIPT ERROR: Trying to assign an array of type "Array" to a variable of type "Array[int]".
+SCRIPT ERROR: Invalid access to property or key 'along' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'open' on a base object of type 'Dictionary'.
 ```
 
 **test_quarter_edge_places** (rc=0, 279 s)
@@ -55,4 +63,6 @@ SETTLEMENT DRESS: 1 FAILED
 **Taken by GT8, 15:10 UTC: test_every_script_loads, test_quarter_edge_places, test_quarter_edge, test_settlement_dress, test_post_rail, test_settlement_doors, test_square_ground.** What is not named here is not mine.
 
 **test_square_ground does not exist on da9ace18 either.** SPRAY_REV is gone from the tree.
+
+**test_quarter_edge was stopped by me: d780be36 (1225_152208) replaces this commit** and GT8 runs it there. test_quarter_edge_places is green here. test_settlement_dress is red only at its own plant (a prop on a door path), which 1040f7e6 mends (1225_151833, GT8).
 
