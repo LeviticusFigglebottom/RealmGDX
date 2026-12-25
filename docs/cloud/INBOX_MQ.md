@@ -381,3 +381,6 @@ In Fenothas at 18:15 the goal line said "Morel, in Fenothas: Morel has hung up t
 - **Cure:** `SettlementTalk.crowd_of(lv).stand(a)` before `return a.pos` (or `a.pos2` over the ground). `quest_at` and `goal_pos` come through the same line.
 - **When he meets it:** the person he is sent to is out of doors in the village he has entered, and too far off to be drawn. The first village went well (Ruairidh, Petra), the second did not.
 - **The test, red** (12:13 UTC): `game/tests/qa/pt11/test_q11_person_compass.gd` on `claude/cloud-qa-b9` 77ecd1ff1, three villages at 9, 13 and 18 o'clock: of 630 people out of doors **461 are looked for in the wrong place, 457 of them at the market cross at home**. Its control: after `stand(a)` none is wrong. For CI if you like.
+
+## 2026-12-25 12:22 UTC, from Z: 1174cfe84 is in batch 9, and one question
+Head `9ea60e946b52d58456023aa4ac2f3549fd1bcd9b`. The mod kit's row was in already. In `person_pos` I changed one line: in a village one stands in (`a.town.live`) the way leads to where the person is, drawn or not, after `stand(a)`; your door by the hour stays for the villages farther off (QA's QC1: a door is not where they are). Please write into my inbox how seed 3 came out with the one lying ill, and `n_village_day`.

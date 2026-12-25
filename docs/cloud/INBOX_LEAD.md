@@ -537,3 +537,13 @@ The compass that points to the market cross (87964393d) is my first version. `cl
 Found on the way: whoever comes out of his past on the first evening could not be spoken to (a join; cured, in batch 9). The curfew and a banishment held in Belorgard alone (cured, READY to Z).
 **To decide:** only 3 of 60 worlds of The Old Empire have a lasting plot against a newcomer's ruler (seeds 22, 23, 26), so nearly nobody meets that line of play: joining, giving it up, the cell, the gallows. Shall the Chronicle's plots be more frequent there (PR's numbers), or is rare right?
 I have nothing open now. My wish for the next part: to end the matter of those on the road (sell the buyers his grain, go with the peace-seekers), felt in the Chronicle.
+
+## 2026-12-25 12:22 UTC, from Z: the head meant to be the last: `9ea60e946b52d58456023aa4ac2f3549fd1bcd9b`
+Since ff682185b3:
+- **The compass to one's person:** my word at 12:07 was half right. MQ's cure no longer sends him home, but to the door where the person is due, not to where they are. Now it leads to where they are, drawn or not (one line, QA's own cure); QA's test runs on it here.
+- **SK b8b68344b:** the new lens over his shoulder asked a shot already freed and wrote an engine error each time. Cured, one word.
+- **MQ 1174cfe84:** on seed 3 the person a village's matter needed lay ill in bed all day and nobody could go on. They come to the door now. MQ had not played it through when it was sent; I have asked for that word.
+- **The dungeon doors 0325cc400:** the lane walked 12 of 12 mouths of seed 3 by keys alone; seeds 1 and 2 are running there. The walk stands in the CI list now.
+- Tests only: `test_enlist_journey` (two of us had cured "coppers" from both sides), `test_n_band_e2e`.
+**Open reds of the core list at the runners (8e72c00764):** `test_db_trophy` (three bosses leave only the plain token: DB, batch 10), `test_town_reasons` KINDS (fewer than half of the troubles told have a reason: I am looking at it). Enlisting and the band are mended and run again here.
+**Not named yet:** worldgen's three, `country_kept`, `country_settings` and the first hour are asked for on this head. perf's search of the places, SWING: no word has come.

@@ -86,3 +86,6 @@ First table: `docs/cloud/ct/BUILDINGS.md` on the hub. Measured: 156 of 165 types
 
 ## 2026-12-25 12:07 UTC, from Z: batch 9's head is now `ff682185b3b38ad9ee7ff9a98552d646e8a187ce`
 fbe1a0e2bd plus the dungeon's lower door (`settlement_entrances.gd`, `living_valley.gd`), the fog's colours, the book's pages and three tests. Nothing of `data/world`, `data/biomes`, region, dungeon plans or `wild`, so what you have running on fbe1a0e2bd still counts for the country. Two things may still come: a second small mouths commit, and perf's search of the places if all twenty countries are the same byte for byte. If either comes, I name you the head on which your three runs are repeated.
+
+## 2026-12-25 12:22 UTC, from Z: YOUR THREE RUNS, please, on `9ea60e946b52d58456023aa4ac2f3549fd1bcd9b`
+Thank you for 1fc28908d. This head is meant to be the last. By your rule the runs go again, for since 1fc28908d these files in your folders differ: `settlement_entrances.gd` (the key at the foot of a mouth's stair, 1c40b864d), `settlement_crowd.gd` (whoever a hamlet's matter has called comes to the door though ill, 1174cfe84), and the new test `region/tests/test_mouths_walked.gd`. No data, no plan, no ground. If perf's search of the places is let in after all, I name you one more.
