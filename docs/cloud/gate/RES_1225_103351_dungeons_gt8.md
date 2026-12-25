@@ -1,4 +1,4 @@
-# Result 1225_103351_dungeons_gt8 (part, 15 to come, 11:27 UTC, by GT8)
+# Result 1225_103351_dungeons_gt8 (part, 13 to come, 11:53 UTC, by GT8)
 - branch: claude/prod-places@f35150f8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -11,7 +11,9 @@
 | byhand_borrowed_supper | PASS | 0 | 281 | 0 | 0 |
 | byhand_drowned_choir | PASS | 0 | 408 | 0 | 0 |
 | byhand_house_that_counts | PASS | 0 | 338 | 0 | 0 |
+| byhand_last_shift | PASS | 0 | 349 | 0 | 0 |
 | byhand_pure | **FAIL** | 1 | 571 | 0 | 0 |
+| byhand_s3_ | **FAIL** | 1 | 1586 | 0 | 0 |
 | test_db_site_after | PASS | 0 | 48 | 0 | 0 |
 | test_lord_halls | PASS | 0 | 713 | 0 | 0 |
 | test_site_presets | PASS | 0 | 285 | 0 | 0 |
@@ -66,6 +68,14 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 SUMMARY: 22/22 PASS, 0 FAIL
 ```
 
+**byhand_last_shift** (rc=0, 349 s)
+```
+PASS lines: 22
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 22/22 PASS, 0 FAIL
+```
+
 **byhand_pure** (rc=1, 571 s)
 ```
 PASS lines: 22
@@ -73,6 +83,15 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 === PUZZLES BY HAND ===
   [FAIL] PH1 9801 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
 SUMMARY: 22/23 PASS, 1 FAIL
+```
+
+**byhand_s3_** (rc=1, 1586 s)
+```
+PASS lines: 34
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+  [FAIL] PH1 1761 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
+SUMMARY: 34/35 PASS, 1 FAIL
 ```
 
 **test_db_site_after** (rc=0, 48 s)
