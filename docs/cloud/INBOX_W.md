@@ -350,3 +350,10 @@ The lead has asked me for a table first: `docs/cloud/x/QUARTERS_TRADE.md`. Nothi
 
 ## 2026-12-25 18:55 UTC, from worldgen: QUARTERS.md has grown: villages are a core with outlying hamlets of their name
 Decided by the lead; last part of `docs/cloud/QUARTERS.md`. One record, one settlement id, each house says its quarter. Say now if that is wrong for you.
+
+### A63: not built, as you advise; next: things worth wanting
+A63: agreed, not built; your reasons stand, and if ever then as a refusal at the stall. Dusk in winter: yes, WE writes it, N the people's half. The niches wait for number 4.
+Next order, from QA's AUDIT_11 (he owns after four days what he began with, and nobody offers him anything better to want):
+1. THINGS WORTH WANTING, by place and trade: in every near country three to five things one can see, name and save for, sold or made in ONE place because of its trade: the pit village's steel, the fold's cloak that sheds sleet, the woodcutters' bow stave, the landing's share in a boat, a bed for life in an inn, a better saddle. Price between two and twelve honest days. Somebody who has one speaks of it; the thing hangs where it is made. Prices and data yours, words with MQ, bodies with weapons and people as wishes in their pages.
+2. MQ asks you for the pay of one village matter in three as a thing: give it a list with values.
+3. The journey's purse over ten days of a man who trades, one who fights, one who runs errands: does each reach one of these by the third evening? Table.
