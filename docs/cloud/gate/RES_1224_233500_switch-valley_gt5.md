@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 00:48 UTC, by GT5; 35 of 39)
+# Result 1224_233500_switch-valley_gt5 (partial, 00:53 UTC, by GT5; 36 of 39)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -39,8 +39,9 @@
 | test_awareness_eye | PASS | 257 | 3.8 | 0 | 1 |
 | test_waystone_stones | PASS | 203 | 3.8 | 0 | 2 |
 | test_we_poaching_e2e | **red** (exit 8) | 263 | 3.8 | 4 | 2 |
+| test_overhaul_p6b_live_combat | PASS | 292 | 5.8 | 0 | 2 |
 
-Still to come: test_we_poaching_e2e_REGION_0, test_ws5b_granary_mesh_alone, test_overhaul_p6b_live_combat, test_living_valley_integrated
+Still to come: test_we_poaching_e2e_REGION_0, test_ws5b_granary_mesh_alone, test_living_valley_integrated
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
