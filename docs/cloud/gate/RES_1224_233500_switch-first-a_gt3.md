@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-a_gt3 (part, 7 to come, 00:07 UTC, by GT3)
+# Result 1224_233500_switch-first-a_gt3 (part, 8 to come, 00:08 UTC, by GT3)
 - branch: claude/cloud-t-switch @ d7bfed25c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **From 00:08 UTC on `claude/pc-country-on` 4d04747b0:** test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts and a second look at the crash (row test_config_menu_offer.on_4d04747b). All others here are d7bfed25c. test_ws8b_valley_barrow, test_barrow_end and test_valley_save_behind_play are GT4's.
@@ -11,6 +11,8 @@ REALM_REGION unset: the country as a new journey gets it. A row ending in `.regi
 2. **Six rows O1 want the country's rules hidden,** and with the country on they are offered: world.size, world.size_km, world.climate_spread, world.dungeon_density, biomes.target_count and the like. That is what the switch is for; the test has to ask for them by whether the country is open. For T: is each of them meant to be on the page tonight?
 
 **test_camp_mod_e2e: the tree's own, not the switch's:** the same two rows K4 are red with REALM_REGION=0. The barter for the string of shells is shut ("barter:7 (shut)") when he comes to it: after flint for a hide only barter 1 and 2 stand open, so the chain of three trades does not get to its end, and the pack's good never reaches his hands.
+
+**test_save_memory: one row, M2; whose it is comes with test_save_memory.region_0.** With the country on the ten saves "add" 216 MB by the autosaves (at most 8) and 243 in all. The growth levels off (85, 138, 187, 199, 206, 212, 216), which looks more like the country still arriving round him during the measurement than like saves that hold something; M3, M5 and M6 (nothing decoded is held, nothing of the old world left after F9) are green. test_save_memory.run2_after_settling is my own copy on 4d04747b0 that first waits, without a save, until the memory stands still: it decides between the two.
 
 8 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_save_memory, test_text_fit_inn_talk
 
