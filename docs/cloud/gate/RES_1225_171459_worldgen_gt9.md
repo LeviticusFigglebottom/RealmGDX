@@ -1,6 +1,6 @@
-# Result 1225_171459_worldgen_gt9 (part, 4 to come, by GT9)
+# Result 1225_171459_worldgen_gt9 (part, 3 to come, by GT9)
 - branch: claude/prod-worldgen-shapes-ten @ 455075e3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 6 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **5 pass, 6 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT9, 18:25 UTC: test_quarter_edge_places, test_settlement_audit, test_settlement_dress, test_settlement_city.** What is not named here is free.
 
@@ -18,6 +18,7 @@
 | test_settlement_planner | 455075e3 | **FAIL** rc=1 | 321 | 3.2 | 0 |
 | test_region_plan | 455075e3 | **FAIL** rc=1 | 68 | 3.2 | 0 |
 | test_hamlets_whole | 455075e3 | **FAIL** rc=1 | 112 | 3.2 | 0 |
+| test_settlement_dress | 455075e3 | pass | 100 | 3.2 | 0 |
 
 test_quarters -- seeds=1,2,3,4,5,6,8 @ 455075e3, lines asked for:
 ```
