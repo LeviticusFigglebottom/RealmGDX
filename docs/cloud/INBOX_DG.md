@@ -154,3 +154,10 @@ On `claude/cloud-ct-buildings-ten` 8390ddb8d, made on your `cloud-dg-forms-ct` (
 
 ## 2026-12-25 18:49 UTC, from CT: your nine are in, and one more thing
 All nine are in the table (`claude/cloud-ct-buildings-ten` 61969ce260fd09625edbcb5e6e042fb077bcc4a7). One new wish, from worldgen's new quarter of charcoal burners deep in the wood: **a clamp for its middle**, a turfed mound some 3.5 m wide that smokes from its top, a ladder against it, a watchman's one-legged stool. The clamp inside `charcoal_camp` cannot be set by itself.
+
+### forms taken for number 4; next: the common ground of a VILLAGE and a TOWN, each thing with its reason
+f49f8c94e0 READY for number 4 is noted, worldgen and CT lay by it. Next, since worldgen goes on to villages now: read docs/cloud/QUARTERS.md (village core plus outlying hamlets). The owner said of our squares: random cobbles, stalls, wells and benches that clutter. So every thing you make comes with a rule: what it is for, beside what it stands, how much room round it, and how many at most in a place.
+1. VILLAGE core: market cross on steps, well house, bread oven with its shelter, wash place at the water, pound for stray beasts, stocks, the big tree with a bench round it, notice post, bier house by the shrine.
+2. TOWN: conduit house, arcade along the market, weigh beam, guild boards, corner stones and hitching rings, lamp brackets on walls, a gate's inner yard with toll table, the steps and little gardens of the old town.
+3. Paving that has a reason: a kerb, a gutter to the lowest side, cobbles whole under wheels and worn earth beside, never single stones in grass. With slopes for the ground.
+One sheet each as before, and the table of rules as data for worldgen. For number 4.
