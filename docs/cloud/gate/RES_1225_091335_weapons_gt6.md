@@ -1,10 +1,13 @@
-# Result 1225_091335_weapons_gt6 (complete, by GT6)
+# Result 1225_091335_weapons_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-weapons-watch @ 1a44d5f3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 4
+- **4 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 4
 
 taken by GT6: suites test_shot_as_drawn, test_camera_lock_mouse, test_open_shoulder, test_every_script_loads, 09:15 UTC. **What is not named here is free.**
 
 **test_camera_lock_mouse green. test_shot_as_drawn, one red row of 101:** AS2, walking to his right: true to 0.1 degrees in 57 ticks of the draw, 8.3 off at the loose. Once more, and on the parent 74a8c727 (rows "again", "the_parent"), before anybody looks for a cause.
+
+**test_every_script_loads: one script of 3321 does not load on 1a44d5f3, the new test itself:** `test_aim_clear.gd:39` calls `_find()` without `await`. e1582b82, pushed since, puts it in; both suites run on that sha here. No script of the game is touched.
+**test_shot_as_drawn is green on the second run (101 of 101), same sha:** the 8.3 degrees at the loose, walking to his right, come and go. test_open_shoulder is green.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
