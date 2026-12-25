@@ -688,3 +688,10 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 15:34:43 1225_152433_z-b10-second_gt3 {'name': 'test_place_worth', 'verdict': 'PASS', 'rc': 0, 'sec': 349, 'peak': 4.4, 'se': 1, 'leak': True, 'beside': 2, 'end': '15:34'}
 15:35:07 1225_152433_z-b10-second_gt3 {'name': 'test_place_asks', 'verdict': 'red', 'rc': 1, 'sec': 150, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:35'}
 15:35:10 1225_152433_z-b10-second_gt3 {'name': 'test_hand_bars', 'verdict': 'PASS', 'rc': 0, 'sec': 2, 'peak': 0, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:35'}
+15:37:19 1225_152433_z-b10-second_gt3 {'name': 'test_wild_country_places', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 469, 'peak': 4.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:37'}
+15:39:56 1225_152433_z-b10-second_gt3 {'name': 'test_another_ground', 'verdict': 'PASS', 'rc': 0, 'sec': 311, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '15:39'}
+15:40:14 1225_152433_z-b10-second_gt3 {'name': 'test_place_asks.the_hill_counted_in_the_reference', 'verdict': 'red', 'rc': 1, 'sec': 174, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:40'}
+15:42:30 1225_152433_z-b10-second_gt3 {'name': 'test_culture_halls', 'verdict': 'PASS', 'rc': 0, 'sec': 136, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:42'}
+15:42:33 1225_152433_z-b10-second_gt3 {'name': 'test_dg_perils_dead_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 441, 'peak': 5.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '15:42'}
+15:43:42 1225_152433_z-b10-second_gt3 {'name': 'test_dg_alive_walls_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 226, 'peak': 5.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '15:43'}
+15:45:59 1225_152433_z-b10-second_gt3 {'name': 'test_valley_life', 'verdict': 'PASS', 'rc': 0, 'sec': 206, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '15:45'}

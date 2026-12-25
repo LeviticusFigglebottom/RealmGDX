@@ -1,0 +1,1 @@
+{"req": "1225_153927_weapons-slopesG4b_gt3", "name": "test_river_fall", "wt": "/home/user/w/quick", "cmd": "exec $G --headless --path game --script res://world/water/tests/test_river_fall.gd", "guard": 2700, "mem": 3.8}

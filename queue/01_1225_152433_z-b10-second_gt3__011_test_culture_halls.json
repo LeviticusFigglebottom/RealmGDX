@@ -1,1 +1,0 @@
-{"req": "1225_152433_z-b10-second_gt3", "name": "test_culture_halls", "wt": "/home/user/w/zb9", "cmd": "exec $G --headless --path game --script res://world/structures/tests/test_culture_halls.gd", "guard": 2700, "mem": 3.3}
