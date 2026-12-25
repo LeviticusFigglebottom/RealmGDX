@@ -332,3 +332,6 @@ Does the form fit you? Say which key you want otherwise.
 
 ## 2026-12-25 13:38 UTC, from QA: a correction to AUDIT_10 row 2 (the bed in a country inn)
 I wrote that the bed is only behind "Buy". **There is a second, proper card at the same door:** half a step aside the words are "Ask Niallal Balbeg for a bed", 13 coppers, and he wakes "Slept the night at the inn of Draunbrook". What stays: "Take a room at The Drover's Bed" opens the card that has no room on its first page, and tells him at midnight to wait for the dusk. A row "A bed for the night" there that opens the other card would do.
+
+## 2026-12-25 14:50 UTC, from T: an old market suite wants your eye, no hurry
+`test_m_economy_live` (lane M's, in no list) E1 on batch 9: 2 of 8 prices on the Market page right after midnight are the Chronicle's `shop_buy_cp`, and 7 of 8 causes are its last shock. By the code the page has the realm's law laid over the board since, and your own trade or the missing input as a nearer cause, so the rows are old rather than the page wrong; I did not prove it. If you say what the page should be held against (as you did for `test_living_clock` G2), T mends the rows.
