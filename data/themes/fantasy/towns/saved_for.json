@@ -6,13 +6,13 @@
  "home_owners": ["tessa_road", "wendel_marsh", "garren_pike"],
  "things": [
   {"id": "steel", "niches": ["forges", "mine", "garrison"], "houses": ["smith", "armourer", "general_shop"], "price": 520, "again": true,
-   "name": "{town} blade", "a": "a {town} blade", "gives": {"item": {"base": "wpn.blade.arming", "band": "masterwork", "opts": {"tier": "steel"}}},
+   "noun": "blade", "name": "{town} blade", "a": "a {town} blade", "gives": {"item": {"base": "wpn.blade.arming", "band": "masterwork", "opts": {"tier": "steel"}}},
    "hangs": "On two pegs over {keeper}'s fire hangs a sword with nothing on it at all, no gilt and no name.",
    "body": "{keeper} takes it down and lays it across your hands. It weighs less than it ought to. \"Our ore, our coal, our water. I make two in a year. You will not see its like on a stall.\"",
    "does": "Bites deeper than any blade on a smith's rack.",
    "owner": "It was my father's, and it has never once been bent. {town} work. There is a thing worth going without supper for."},
   {"id": "cloak", "niches": ["sheep", "herds"], "houses": ["tailor", "general_shop", "inn", "tavern"], "price": 240, "again": true,
-   "name": "fold's cloak", "a": "a fold's cloak", "gives": {"item": {"base": "clo.cloak_fold"}}, "felt": ["dry"],
+   "noun": "cloak", "name": "fold's cloak", "a": "a fold's cloak", "gives": {"item": {"base": "clo.cloak_fold"}}, "felt": ["dry"],
    "hangs": "By the door hangs a heavy grey cloak. Somebody has emptied a jug over it to show the custom, and the floor is wet and the cloak is not.",
    "body": "{keeper} holds a corner of it under your nose. It smells of sheep and rain. \"They leave the grease in the wool here. Sleet runs off it as it does off the ewe.\"",
    "does": "Warmer than any cloak on a stall, and more than half the rain runs off it.",
@@ -97,8 +97,8 @@
    "owner": "Half of the best team in {town} is mine. The left half. He pulls harder, whatever they tell you."}
  ],
  "gifts": [
-  {"id": "knife", "niches": ["forges", "mine", "garrison"], "worth": 60, "base": "wpn.short.dagger", "opts": {"tier": "steel"}, "band": "fine", "name": "{town} knife", "a": "a {town} knife"},
-  {"id": "hatchet", "niches": ["wood", "farms"], "worth": 50, "base": "wpn.heavy.hatchet", "opts": {"tier": "steel"}, "band": "fine", "name": "{town} hatchet", "a": "a {town} hatchet"},
+  {"id": "knife", "niches": ["forges", "mine", "garrison"], "worth": 60, "base": "wpn.short.dagger", "opts": {"tier": "steel"}, "band": "fine", "noun": "knife", "name": "{town} knife", "a": "a {town} knife"},
+  {"id": "hatchet", "niches": ["wood", "farms"], "worth": 50, "base": "wpn.heavy.hatchet", "opts": {"tier": "steel"}, "band": "fine", "noun": "hatchet", "name": "{town} hatchet", "a": "a {town} hatchet"},
   {"id": "mantle", "niches": ["sheep", "herds", "salt"], "worth": 45, "base": "clo.hooded_mantle", "name": "greased mantle", "a": "a greased mantle", "felt": ["dry"]},
   {"id": "gloves", "niches": ["trappers", "quarry"], "worth": 40, "base": "arm.gloves", "band": "fine", "name": "pair of good gloves", "a": "a pair of good gloves"},
   {"id": "lantern", "niches": ["pilgrims", "crossing", "mine", "fishing"], "worth": 25, "base": "lantern", "name": "horn lantern", "a": "a horn lantern"},
@@ -111,6 +111,7 @@
  "words": {
   "row": "Ask about {a} ({price} {money})",
   "row_hint": "Made here and nowhere else round about.",
+  "by": "{by}'s {noun}",
   "fact_price": "Price", "fact_have": "You have", "fact_days": "That is", "fact_laid": "Laid by for you", "fact_does": "What it does",
   "days": "about {n} good days' work",
   "buy": "Buy it: {price} {money}",

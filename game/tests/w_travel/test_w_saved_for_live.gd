@@ -10,6 +10,7 @@ extends "res://tests/w_travel/test_w_trading_days_live.gd"
 ##   WW7  a share lays by its copper a day, ten days at the most, and pays once; a bed for life costs nothing; the saddle spares the horse
 ##   WW8  quick save and load keep all of it, and what hangs where
 ##   WW9  in a neighbour's place somebody owns one, speaks of it once, and can be asked
+##   WW10 lane MQ's call: a knife called after its smith lies in his pack, a bed is his once, and an unknown gift is refused
 ##   WWp  planted: an item without its mark does nothing
 ##   godot --headless --path game --script res://tests/w_travel/test_w_saved_for_live.gd -- [seed=1]
 
@@ -188,6 +189,14 @@ func _want() -> void:
 	await _things(sid)
 	await _kept(sid, slot)
 	await _owner(idx)
+	var n := int(v.session.valley_map.hamlets[idx]["settlement_id"])
+	(TownSavedFor._rec(v)["own"] as Dictionary).erase(TownSavedFor._key(sid, "bed"))
+	var kn := TownSavedFor.give(v, "knife", n, "Maronia")
+	var bed1 := TownSavedFor.give(v, "bed", n)
+	var bed2 := TownSavedFor.give(v, "bed", n)
+	var it := v.session.m9_world.item_ledger.get_item(slot, int(kn.get("item_id", 0)))
+	_gate("WW10", bool(kn["ok"]) and String(kn["name"]) == "Maronia's knife" and it != null and bool(bed1["ok"]) and TownSavedFor.has(v, sid, "bed") and not bool(bed2["ok"]) and not bool(TownSavedFor.give(v, "nothing_such", n)["ok"]),
+		"a village can pay with a thing", "%s, %s, %s" % [str(kn), str(bed1), str(bed2)])
 
 
 ## Each of the others, bought where he stands.

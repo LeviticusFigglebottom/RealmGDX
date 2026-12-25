@@ -273,17 +273,22 @@ func buy(tl: TownLife, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	return out
 
 
-## Puts a thing or a gift of the file into his pack, made in settlement `sid_n`: PlayerGear.take_new's answer. Lane MQ: a village's matter
-## pays with `TownSavedFor.give(lv, gift["id"], settlement id)`, the gifts of a niche are SavedFor.gifts_of(rec["niche"]).
-static func give(lv: Node, id: String, sid_n: int) -> Dictionary:
+## Gives him the thing or gift `id` of the file for nothing: an item into his pack, made in settlement `sid_n`; a bed or a share there is his
+## from today. `by`: who made it, and it is called after them ("Maronia's knife"). {ok, name, item_id?}: the name is what one says of it.
+## Lane MQ: a village's matter pays with this; the gifts of a niche are SavedFor.gifts_of(rec["niche"]).
+static func give(lv: Node, id: String, sid_n: int, by := "") -> Dictionary:
 	var s := lv.get(&"session") as ValleySession
+	var g: Dictionary = SavedFor.thing(id).get("gives", {})
+	if g.has("bed") or g.has("share"):
+		return {"ok": own_it(lv, sid_n, id), "name": TownModel.fill(String(SavedFor.thing(id)["a"]), {"town": s.recorded_name(sid_n)})}
 	var it := SavedFor.make(s, id, sid_n)
 	if it == null:
-		return {"ok": false, "error": ""}
+		return {"ok": false, "error": "", "name": ""}
+	if by != "":
+		it.display_name = SavedFor.word("by", {"by": by, "noun": String(SavedFor.thing(id).get("noun", SavedFor.thing(id)["name"]))})
 	var gear := PlayerGear.of(s, TownLife._slot(lv))
-	var me := int(gear.ledger.slot_state(gear.slot).get("person_id", 0))
-	it.owner_of_record = me
-	return gear.take_new(it)
+	it.owner_of_record = int(gear.ledger.slot_state(gear.slot).get("person_id", 0))
+	return gear.take_new(it).merged({"name": it.display_name})
 
 
 ## A share or a bed made over to him without money (lane MQ: a village's thanks). False when he has it, or it is no such thing.
