@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 15:51 UTC, renewed by a script every quarter of an hour)
+(state of 16:06 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -40,9 +40,8 @@
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
 | 1225_125231_motion-water12c_gt3 | claude/prod-motion-water 00f623297 | 0 green, 2 not | - | test_defeat_frame.alone |
-| 1225_152433_z-b10-second_gt3 | claude/cloud-z-batch10 5c5f66ad8 | 11 green, 2 not | test_hamlet_play, test_wild_country_places | test_elbows, test_hamlet_board |
-| 1225_153322_weapons-slopesJ1_gt3 | claude/prod-living-waters 522eac8cd | 0 green, 0 not | - | test_craft_cache_roundtrip, test_every_script_loads, test_old_jetty, test_post_feet |
-| 1225_153927_weapons-slopesG4b_gt3 | claude/prod-living-waters 2b7f5ffae | 0 green, 0 not | - | test_river_fall |
+| 1225_152433_z-b10-second_gt3 | claude/cloud-z-batch10 5c5f66ad8 | 14 green, 2 not | test_hamlet_board | - |
+| 1225_153322_weapons-slopesJ1_gt3 | claude/prod-living-waters 522eac8cd | 2 green, 1 not | test_post_feet.the_jetty_by_its_name, test_every_script_loads | - |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
