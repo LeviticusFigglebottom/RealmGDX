@@ -123,6 +123,7 @@ class Town extends RefCounted:
 	var keeps := {}                # lane N: which of the cast's residents (ri) -> the centre piece that is his stall
 	var lanes: Town = null         # its street graph for those who come in from its hamlets (_in_parish): laid once, never changed after
 	var village: Town = null       # and such a hamlet's own look at it, while its day is laid
+	var way_home := PackedVector2Array()      # and from such a hamlet's middle to its village's, by the road (setup)
 	var hamlets: Array = []        # lane N: the outlying places whose people belong to it (rec.of): they sit in its inn of an evening
 	var boards := {}               # that piece -> its SettlementStall in the world, once the site has come
 
@@ -270,10 +271,15 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 			warmed[cul] = true
 			NpcAssembler.look_for({person_seed = 1, lineage_seed = 1, culture = StringName(cul), role = &"commoner",
 				wealth = &"common", sex = &"m", age_band = &"adult"}, {culture = StringName(cul), wealth = &"common", variety = 1.0, gore = "off"})
+	var net := {}
 	for tw0: Town in towns:
 		var ct := core_of(tw0)
 		if ct != null:
 			ct.hamlets.append(tw0)
+			if _design is RegionDesign:
+				if net.is_empty():
+					net = NeighbourWalk.net(_design as RegionDesign)
+				tw0.way_home = NeighbourWalk.between(net, _node_of(tw0), _node_of(ct))
 	_invite()
 	if visuals and _rigs == null:
 		_rigs = CrowdRigFactory.new(false, &"hearthfolk")
@@ -1776,10 +1782,18 @@ func core_of(tw: Town) -> Town:
 	return null
 
 
+## Its knot in the country's roads.
+func _node_of(tw: Town) -> String:
+	for h: Dictionary in (_design as RegionDesign).plan.get("hamlets", []):
+		if String(h["id"]) == String(tw.rec.get("hamlet_id", "")):
+			return String(h.get("node", h["id"]))
+	return ""
+
+
 ## What VillageDay.context is told of a place beside its own record.
 func day_opts(tw: Town) -> Dictionary:
 	var c := core_of(tw)
-	return {"core": {"rec": c.rec, "cast": c.cast} if c != null else {}, "land": SettlementAnimals.land_of(_design) if _design != null and QuarterDay.has_day(tw.rec) else Callable(), "mpm": _walk_mpm()}
+	return {"core": {"rec": c.rec, "cast": c.cast, "way": tw.way_home} if c != null else {}, "land": SettlementAnimals.land_of(_design) if _design != null and QuarterDay.has_day(tw.rec) else Callable(), "mpm": _walk_mpm()}
 
 
 ## Where one of a hamlet is in the village it belongs to (QuarterDay's "parish"), and his way there: from the middle of the one to the middle of

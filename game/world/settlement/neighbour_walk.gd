@@ -50,6 +50,11 @@ static func way(n: Dictionary, a: Dictionary, b: Dictionary) -> PackedVector2Arr
 	return _over(n, na, nb)
 
 
+## The way by road from the knot `na` to `nb` of the plan.
+static func between(n: Dictionary, na: String, nb: String) -> PackedVector2Array:
+	return _over(n, na, nb)
+
+
 static func _over(n: Dictionary, na: String, nb: String) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	if na == "" or nb == "":
@@ -105,8 +110,10 @@ static func rows(n: Dictionary, recs: Array, casts: Array, i: int, ctx: Dictiona
 	var c := cfg()
 	var mine: Dictionary = recs[i]
 	var ways: Array = []
+	if mine.has("of"):
+		return []                             # an outlying hamlet's people have their village (QuarterDay's parish)
 	for j in recs.size():
-		if j != i and (recs[j]["pos"] as Vector2).distance_to(mine["pos"]) < float(c["most_m"]):
+		if j != i and not (recs[j] as Dictionary).has("of") and (recs[j]["pos"] as Vector2).distance_to(mine["pos"]) < float(c["most_m"]):
 			var w := way(n, mine, recs[j])
 			var l := length(w)
 			if w.size() > 1 and l <= float(c["most_m"]):

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Lane N: who is where by the hour in each kind of quarter, and what an outlying hamlet does in its village (QuarterDay, data/world/quarter_day.json,
-## docs/cloud/n/QUARTER_HOURS.md). The hamlets are laid as worldgen lays them (Quarter.tool_on); the village a hamlet belongs to is made up here,
-## of one with an inn moved near to it, until worldgen lays villages with outlying hamlets.
+## docs/cloud/n/QUARTER_HOURS.md). The hamlets are laid as worldgen lays them (Quarter.tool_on); lay=parish:1 is a whole journey with real villages, else one is made up,
+## of a hamlet with an inn moved near to it.
 ##   QH1  who has a part in the quarter's work stands at its place in the middle of its hours, at arm's length from the next man, in no house
 ##   QH2  what wants two has two or none
 ##   QH3  the jetty and the bar are never left by day: not in a storm, on a day of rest or at a feast
@@ -15,6 +15,7 @@ extends SceneTree
 ## Planted: "alone" makes QH1 red, "one_saw" QH2, "left" QH6, "apart" QH8, "wet" QH4.
 
 const D := preload("res://world/region/region_design.gd")
+const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
 const PLAIN := {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": [], "rest": false, "market": false, "walkers": {}, "lot": 5}
 const STAYS_PUT := ["dir", "half", "half_l", "open", "rot", "sx", "rows"]
 
@@ -73,12 +74,16 @@ func _run() -> void:
 	var kinds := {}
 	# HARNESS: every place of the country is made to live by the one trade, so that each kind is met whatever the land would give it.
 	var niches: Dictionary = SettlementPlanner.quartered_rules()["quarters"]["niches"]
-	for lay: String in String(args.get("lay", "farmyard:3,fold:5,landing:7,landing:8,saw_yard:1,pit_head:1,forge_yard:4,mill_yard:3,posting_yard:3,burners:1,orchard_yard:4,salt_pans:7,pilgrims_close:5,post:6,pens:8,hide_yard:1")).split(","):
+	var own_niches := niches.duplicate(true)
+	for lay: String in String(args.get("lay", "farmyard:3,fold:5,landing:7,landing:8,saw_yard:1,pit_head:1,forge_yard:4,mill_yard:3,posting_yard:3,burners:1,orchard_yard:4,salt_pans:7,pilgrims_close:5,post:6,pens:8,hide_yard:1,parish:1")).split(","):
 		var sv := lay.get_slice(":", 1)
 		var t0 := Time.get_ticks_msec()
 		for n: String in niches:
-			niches[n] = [lay.get_slice(":", 0)]
-		var dz := _design(int(sv))
+			niches[n] = [lay.get_slice(":", 0)] if lay.get_slice(":", 0) != "parish" else own_niches[n]
+		if lay.begins_with("parish:"):              # a journey's own country, whole, with worldgen's villages and their outlying hamlets
+			SettlementPlanner.tool_tiers = []
+			OS.set_environment("REALM_REGION", "1")
+		var dz := _design(int(sv)) if not lay.begins_with("parish:") else JourneyCountry.lay(int(sv), "old_empire")
 		var t1 := Time.get_ticks_msec()
 		_villages(dz)
 		var w := FakeWorld.new()
@@ -141,6 +146,8 @@ func _design(sv: int) -> RegionDesign:
 ## The last hamlet with an inn becomes the village of the next one: moved to 180 m from it, with a stall.
 func _villages(dz: RegionDesign) -> void:
 	var recs: Array = dz.settlement_recs
+	if recs.any(func(r: Dictionary) -> bool: return r.has("of")):
+		return                                       # it has real ones
 	for i in range(recs.size() - 1, -1, -1):
 		if String(recs[i].get("inn", "")) == "" or recs.size() < 2:
 			continue
@@ -350,6 +357,10 @@ func _digest(tw: SettlementCrowd.Town) -> int:
 func _parish(tw: SettlementCrowd.Town, who: String) -> void:
 	var core := sc.core_of(tw)
 	var pa: Dictionary = tw.ctx["parish"]
+	var road := NeighbourWalk.length(tw.way_home)
+	if core != null and pa.is_empty() and road > float(QuarterDay._r("parish")["far_m"]) and QuarterDay.planted != "apart":
+		print("  NOTE %s: %.0f m by road to its village: nobody goes there and back of an evening" % [who, road])
+		return
 	if core == null or pa.is_empty():
 		bad[8].append("%s: its village is not known to it" % who)
 		return
@@ -380,12 +391,12 @@ func _parish(tw: SettlementCrowd.Town, who: String) -> void:
 		if m0 % 200 == 0:
 			_give(tw, {"market": true, "lot": m0 / 200})
 		var m := 9 * 60 + 30 + m0 % 200
-		most = maxi(most, _at(m).filter(func(y: Dictionary) -> bool: return y["kind"] == "parish" and y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c) < 40.0).size())
+		most = maxi(most, _at(m).filter(func(y: Dictionary) -> bool: return y["kind"] == "parish" and y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c) < float(core.rec["radius"]) + 20.0).size())
 	var could := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) != "child" and not (tw.ctx["jobs"] as Dictionary).has(String(r["id"])) and String(tw.ctx["stays"]) != String(r["id"])).size()
-	if most == 0 and could > 3:
+	if most == 0 and could > 3 and bool(pa["stall"]):
 		bad[8].append("%s: nobody at the village's stalls on market day" % who)
 	_give(tw, {"feast": true})
-	var feast := _at(17 * 60.0).filter(func(y: Dictionary) -> bool: return y["kind"] == "parish" and y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c) < 40.0).size()
+	var feast := _at(17 * 60.0).filter(func(y: Dictionary) -> bool: return y["kind"] == "parish" and y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c) < float(core.rec["radius"]) + 20.0).size()
 	if feast * 2 < grown - 2:
 		bad[8].append("%s: %d of %d at the feast" % [who, feast, grown])
 	print("  parish %s: %.0f m, inn on %d of 7 nights (%d in all), %d at the stalls, %d at the feast" % [who, pa["len"], nights, sums, most, feast])

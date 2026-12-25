@@ -45,9 +45,9 @@
    {"id": "cloth", "who": "hand", "n": 1, "hours": [[10, 11], [15, 17]], "at": ["door:dyeworks", "common"], "sky": "in", "does": "tend"}
   ],
   "burners": [
-   {"id": "clamp", "who": "hand", "n": 1, "hours": [[6, 14]], "at": ["common"], "sky": "any", "rest": true, "feast": true, "does": "stoke"},
-   {"id": "clamp_night", "who": "hand", "n": 1, "hours": [[22, 24], [0, 6]], "at": ["common"], "sky": "any", "rest": true, "feast": true, "does": "lean_rest"},
-   {"id": "clamp_late", "who": "hand", "n": 1, "hours": [[14, 22]], "at": ["common"], "sky": "any", "rest": true, "feast": true, "does": "stoke"},
+   {"id": "clamp", "who": "hand", "n": 1, "hours": [[5, 14]], "at": ["common"], "sky": "any", "rest": true, "feast": true, "does": "stoke"},
+   {"id": "clamp_night", "who": "hand", "n": 1, "hours": [[21, 24], [0, 6]], "at": ["common"], "sky": "any", "rest": true, "feast": true, "does": "lean_rest"},
+   {"id": "clamp_late", "who": "hand", "n": 1, "hours": [[13, 22]], "at": ["common"], "sky": "any", "rest": true, "feast": true, "does": "stoke"},
    {"id": "fell", "who": "hand", "n": 2, "pair": true, "hours": [[7, 12], [13, 16]], "at": ["edge", "common"], "sky": "wet", "does": "stoke"}
   ],
   "orchard_yard": [
@@ -67,9 +67,9 @@
    {"id": "bread", "who": "hand", "n": 1, "hours": [[11, 14]], "at": ["door:pilgrim_hospice", "door:almshouse", "common"], "sky": "wet", "rest": true, "does": "sit_give"}
   ],
   "post": [
-   {"id": "sentry", "who": "hand", "n": 1, "hours": [[6, 14]], "at": ["bar", "common"], "sky": "any", "rest": true, "feast": true, "does": "guard", "tool": "spear"},
-   {"id": "sentry_night", "who": "hand", "n": 1, "hours": [[22, 24], [0, 6]], "at": ["bar", "common"], "sky": "any", "rest": true, "feast": true, "does": "guard", "tool": "spear"},
-   {"id": "sentry_late", "who": "hand", "n": 1, "hours": [[14, 22]], "at": ["bar", "common"], "sky": "any", "rest": true, "feast": true, "does": "guard", "tool": "spear"},
+   {"id": "sentry", "who": "hand", "n": 1, "hours": [[5, 14]], "at": ["bar", "common"], "sky": "any", "rest": true, "feast": true, "does": "guard", "tool": "spear"},
+   {"id": "sentry_night", "who": "hand", "n": 1, "hours": [[21, 24], [0, 6]], "at": ["bar", "common"], "sky": "any", "rest": true, "feast": true, "does": "guard", "tool": "spear"},
+   {"id": "sentry_late", "who": "hand", "n": 1, "hours": [[13, 22]], "at": ["bar", "common"], "sky": "any", "rest": true, "feast": true, "does": "guard", "tool": "spear"},
    {"id": "drill", "who": "hand", "n": 2, "pair": true, "hours": [[8, 11], [14, 16]], "at": ["common"], "sky": "wet", "does": "drill", "tool": "spear"},
    {"id": "armoury", "who": "trade", "by": ["watch_house", "barracks"], "n": 2, "hours": [[8, 12], [13, 17]], "at": ["door:watch_house", "door:barracks"], "sky": "in", "does": "tend"}
   ],
@@ -94,8 +94,8 @@
    {"id": "wash", "who": "hand", "n": 1, "hours": [[9, 11]], "at": ["door:wash_house", "common"], "sky": "in", "does": "tend"}
   ],
   "posting_yard": [
-   {"id": "bar", "who": "hand", "n": 1, "hours": [[6, 14]], "at": ["bar"], "sky": "any", "rest": true, "feast": true, "does": "lean_rest"},
-   {"id": "bar_late", "who": "hand", "n": 1, "hours": [[14, 22]], "at": ["bar"], "sky": "any", "rest": true, "feast": true, "does": "lean_rest"},
+   {"id": "bar", "who": "hand", "n": 1, "hours": [[5, 14]], "at": ["bar"], "sky": "any", "rest": true, "feast": true, "does": "lean_rest"},
+   {"id": "bar_late", "who": "hand", "n": 1, "hours": [[13, 22]], "at": ["bar"], "sky": "any", "rest": true, "feast": true, "does": "lean_rest"},
    {"id": "ostler", "who": "hand", "n": 1, "hours": [[6, 9], [16, 19]], "at": ["beasts:horse", "beasts:wild_camel", "beasts:mule"], "sky": "wet", "rest": true, "does": "sit_give"},
    {"id": "load", "who": "hand", "n": 2, "hours": [[8, 11], [14, 16]], "at": ["door:warehouse", "door:trading_post", "common"], "sky": "wet", "does": "sack", "tool": "sack"}
   ]
@@ -106,8 +106,9 @@
  "bar": {"doc": "beside the way in: metres off its middle, and how far within", "off_m": 2.6, "in_m": 1.5},
  "stay": {"doc": "kinds of quarter in which somebody is always at home, day and night, wherever the others go", "kinds": ["fold", "farmyard"]},
  "parish": {
-  "doc": "what an outlying hamlet (rec.of) does in its village, whose people it belongs to. evening: p of the grown go to its inn, those of `always` with a trade on `trade_p` of the nights, from until until (hours there). market: on market day p of those without a trade, for stay_h hours. rest: before noon, where the hamlet has no holy house of its own. play: its children on the green, where it is no farther than most_m. feast: p of all. far_m: nobody goes farther than that. The hours are those there; each sets out as much sooner as the way asks",
+  "doc": "what an outlying hamlet (rec.of) does in its village, whose people it belongs to. evening: p of the grown go to its inn, those of `always` with a trade on `trade_p` of the nights, from until until (hours there). market: on market day p of those without a trade, for stay_h hours. rest: before noon, where the hamlet has no holy house of its own. play: its children on the green, where it is no farther than most_m. feast: p of all. far_m: nobody goes farther than that. within_m: what the lanes within both places add to the way. The hours are those there; each sets out as much sooner as the way asks",
   "far_m": 420,
+  "within_m": 60,
   "evening": {"p": 0.35, "always": ["windmill", "watermill", "smithy", "sawmill", "mine_head", "fishery"], "trade_p": 0.75, "from": 19, "until": 21, "late_until": 23, "late_p": 0.3, "spared": ["plague", "unrest", "siege", "war"]},
   "market": {"p": 0.5, "from": [9, 10], "stay_h": 2},
   "rest": {"p": 0.7, "from": 10, "until": 12},

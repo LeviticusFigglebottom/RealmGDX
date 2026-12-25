@@ -13,7 +13,7 @@ extends RefCounted
 ##        ctx.parish  {core (record id), tap, holy, stall, green, way, len, early_h}, {} for a place that is nobody's hamlet
 ##   work(...), after(...)   lay it over the 24 places of VillageDay.hours_of_day
 ## New place kinds: "part" (id: which of ctx.parts), "parish" (id: tap, stall, rite, green, play: in the village).
-## Pure: record, cast and seed. `core`: {rec, cast} of the village a hamlet belongs to; `land`: SettlementAnimals.land_of.
+## Pure: record, cast and seed. `core`: {rec, cast, way (by the road, from middle to middle)} of the village a hamlet belongs to; `land`: SettlementAnimals.land_of.
 
 const DATA_REL := "world/quarter_day.json"
 const SALT := 0x4EC0
@@ -302,7 +302,7 @@ static func _parish(rec: Dictionary, core: Dictionary, mpm: float) -> Dictionary
 	if String(rec.get("of", "")) == "" or core.is_empty() or planted == "apart":
 		return {}
 	var village: Dictionary = core["rec"]
-	var way := PackedVector2Array(rec.get("path_home", []))
+	var way: PackedVector2Array = core.get("way", PackedVector2Array())
 	if way.size() < 2:
 		way = PackedVector2Array([rec["pos"], village["pos"]])
 	var l := NeighbourWalk.length(way)
@@ -310,7 +310,7 @@ static func _parish(rec: Dictionary, core: Dictionary, mpm: float) -> Dictionary
 		return {}
 	var pieces: Array = (village.get("centre_pieces", []) as Array).map(func(p: Dictionary) -> String: return String(p["type"]))
 	var green: Array = pieces.filter(func(p: String) -> bool: return p != SettlementStall.TYPE)
-	var out := {"core": String(village["id"]), "way": way, "len": l, "early_h": l / maxf(mpm, 0.01) / 60.0, "tap": VillageDay.tap_of(core["cast"]),
+	var out := {"core": String(village["id"]), "way": way, "len": l, "early_h": (l + float(_r("parish")["within_m"])) / maxf(mpm, 0.01) / 60.0, "tap": VillageDay.tap_of(core["cast"]),
 		"stall": SettlementStall.TYPE in pieces, "green": String(green[0]) if not green.is_empty() else "", "holy": "", "folk": (core["cast"]["residents"] as Array).size()}
 	for k: String in VillageDay._r("sorrow").get("kinds", []):
 		for b: Dictionary in village.get("buildings", []):
@@ -353,7 +353,7 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 	var band := String(r.get("age_band", "adult"))
 	var jobs: Array = (ctx.get("jobs", {}) as Dictionary).get(id, [])
 	var feast := bool(st.get("feast", false))
-	if bool(st.get("rest", false)) or bool(st.get("sorrow", false)) or feast:
+	if not jobs.is_empty():                      # (nor to fetch water)
 		_lay(out, jobs.filter(func(j: Dictionary) -> bool: return not feast or bool(j["feast"])), ctx, st, true)
 	if String(ctx.get("stays", "")) == id and planted != "left":
 		for h0 in 24:
@@ -379,8 +379,10 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 	var early := floori(float(pa["early_h"]))
 	var go := func(kind: String, from: int, until: int) -> void:
 		var off := floori(float(from) - float(pa["early_h"]))
+		if not bool(free.call(off)):
+			off += 1                                          # he finishes what he is at, and is there later
 		for h in range(off, until):
-			if h > off and not bool(free.call(h)) or h == off and not bool(free.call(h)) and String((out[h] as Array)[0]) != "part":
+			if not bool(free.call(h)):
 				return                                    # there is something he may not leave
 		for h2 in range(off, until):
 			out[posmod(h2, 24)] = ["parish", kind]
@@ -405,7 +407,7 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 			go.call("play", int(ru["play"]["from"]), int(ru["play"]["until"]))
 		return
 	var ev: Dictionary = ru["evening"]
-	if String(pa["tap"]) == "" or String(ctx["tap"]) != "" or CityDay._any(st, ev["spared"] as Array):
+	if tied or String(pa["tap"]) == "" or String(ctx["tap"]) != "" or CityDay._any(st, ev["spared"] as Array):
 		return                                            # it sits in its own inn, or nowhere tonight
 	var always: bool = String(r.get("work", "")) != "" and (ctx.get("trades", {}) as Dictionary).get(String(r["work"]), "") in (ev["always"] as Array)
 	var u := _lot(ctx, ri, 8, lot)
