@@ -123,6 +123,8 @@ func bank(x0: float, z0: float, x1: float, z1: float, cell: float, h: Callable, 
 				var hh := VoxelVolume.hash3(i * 2 + int(t[0]), j * 3 + int(t[2]), sd + 13)
 				var level := nm.y > steep + (hh - 0.5) * 0.12
 				var cc := col(top if level else side, hh, 0.96 + 0.08 * hh).lerp(col(top if level else side, 0.5), 0.6)      # one earth, not a harlequin's coat
+				if level and top == "land":                        # its turf is the ground's where it lies
+					cc = _land_c((p0.x + p1.x + p2.x) / 3.0, (p0.z + p1.z + p2.z) / 3.0, hh, 0.97 + 0.06 * hh)
 				var ca := cc
 				var cb := cc
 				var cd := cc

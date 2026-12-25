@@ -2,7 +2,7 @@
  "format": "realm-place-bodies/1",
  "doc": "Lane CR (creatures): the places of beasts, living and dead (docs/cloud/y/BODIES.md has every key).",
  "kinds": {
-  "dragon_skeleton": {"half": [16, 20], "height": 8.0, "lay": "open", "ground": "open", "spot": [0, 4], "seen": 320.0, "passes": [], "relief": 51, "tint": 9},
+  "dragon_skeleton": {"half": [16.5, 18.5], "height": 8.0, "lay": "open", "ground": "open", "spot": [0, 4], "seen": 320.0, "passes": [], "relief": 51, "tint": 9},
   "termite_cathedral": {"half": [10, 11.5], "height": 11.0, "lay": "open", "ground": "open", "spot": [0, 5.2], "seen": 260.0, "passes": [], "relief": 43, "tint": 9},
   "wolf_den": {"half": [8, 10], "height": 5.0, "lay": "open", "ground": "wood", "spot": [0, 6.6], "seen": 110.0, "passes": [], "relief": 45, "tint": 9},
   "mammoth_graveyard": {"half": [16.5, 15], "height": 5.5, "lay": "open", "ground": "open", "spot": [0, 4], "seen": 180.0, "passes": [], "relief": 53, "tint": 9},
