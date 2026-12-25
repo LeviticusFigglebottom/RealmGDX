@@ -1,6 +1,6 @@
-# Result 1225_153136_motion-hooves1_gt10 (part, 2 to come, by GT10)
+# Result 1225_153136_motion-hooves1_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-motion-hooves @ 39736a6b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT10, 15:33 UTC, whole, four suites.** An import comes first.
 
@@ -8,6 +8,7 @@
 |---|---|---|---|---|---|
 | test_horse_gaits | 39736a6b | **FAIL** rc=1 | 46 | 3.0 | 0 |
 | test_horse_ride | 39736a6b | pass | 42 | 3.0 | 0 |
+| test_creatures | 39736a6b | **FAIL** rc=1 | 84 | 3.2 | 0 |
 
 **test_horse_gaits** @ 39736a6b (rc=1, 46 s)
 ```
@@ -64,4 +65,10 @@ test_horse_gaits @ 39736a6b, lines asked for:
   [PASS] CHANGE: canter to trot at 7.3 m/s, -15 degrees -- a planted hoof creeps 5.9 cm, is 0.0 cm off the ground, none more than 0.0 cm in it; 0 of 8 not in the new gait after a second
   [PASS] CHANGE: canter to gallop at 9.6 m/s, -15 degrees -- a planted hoof creeps 1.0 cm, is 0.0 cm off the ground, none more than 0.0 cm in it; 0 of 8 not in the new gait after a second
   [PASS] CHANGE: gallop to canter at 9.6 m/s, -15 degrees -- a planted hoof creeps 1.1 cm, is 0.0 cm off the ground, none more than 0.0 cm in it; 0 of 8 not in the new gait after a second
+```
+
+**test_creatures** @ 39736a6b (rc=1, 84 s)
+```
+  [FAIL] BAKED :: every creature is baked from its present data - 128 baked, stale ["mammoth", "mammoth_young"] (run tools/creatures/bake_creatures.gd)
+SUMMARY 910/911
 ```
