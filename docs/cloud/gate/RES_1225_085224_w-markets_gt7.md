@@ -1,7 +1,7 @@
 # RES 1225_085224_w-markets_gt7
-- **in work, 1 to go**, GT7, 2026-12-25 11:07 UTC. claude/cloud-w-markets 06ec5fee5. **Taken by GT7, 10:23 UTC: test_w_country_run_live, test_w_far_haggle_live, test_w_grain_run_live, test_w_place_trade_live, test_n_away_markets.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 11:09 UTC. claude/cloud-w-markets 06ec5fee5. **Taken by GT7, 10:23 UTC: test_w_country_run_live, test_w_far_haggle_live, test_w_grain_run_live, test_w_place_trade_live, test_n_away_markets.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 1 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 3 suites.
+- **4 green, 1 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 4 suites.
 
 ## Red
 - `test_w_far_haggle_live` rc 1, 195 s, 1 SCRIPT ERROR, peak 4358 MB, 1 beside at start
@@ -16,3 +16,4 @@
 | test_w_country_run_live | 06ec5fee5 | pass | 246 | 4.8 | yes |
 | test_n_away_markets | 06ec5fee5 | pass | 56 | 3.0 | 0 |
 | test_w_place_trade_live | 06ec5fee5 | pass | 266 | 4.4 | yes |
+| test_w_grain_run_live | 06ec5fee5 | pass | 469 | 4.8 | yes |
