@@ -451,3 +451,4 @@
 - 2026-12-25 10:12 UTC, for Z and MQ: batch 9 (c667554d1) has one red in mod_lint tests: themes/fantasy/hamlets/matters.json has no registry in the spec of tools/mod_lint (test_spec_covers_every_open_data_file). data_tools will be red by it.
 - heartbeat 2026-12-25 10:15 UTC (running: 1225_093000_unlisted-region_gt4 test_border_walk,1225_093906_z-b9-map_gt4 test_hamlet_board,1225_100221_motion-join9b_gt4 test_place_bodies_walk; 32 waiting)
 - heartbeat 2026-12-25 10:33 UTC (running: 1225_100139_motion-join9_gt4 test_valley_mounts,1225_101454_motion-water8_gt4 test_n_water_e2e; 28 waiting)
+- heartbeat 2026-12-25 10:51 UTC (running: 1225_093906_z-b9-map_gt4 test_hamlet_play,1225_102516_creatures-hill_gt4 test_place_bodies_stand fossil_bed; 35 waiting)
