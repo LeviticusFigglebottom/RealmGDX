@@ -5,6 +5,7 @@ extends SceneTree
 ##   SC1  between its rim and the neck nothing of the clothes under it shows
 ##   SC2  under its rim nothing of it shows (what hangs on below, a cloak, is left out)
 ##   SC3  at least six kinds of it were looked at, on narrow and broad men and on women
+##   SC5  below a cape of fur no tongue of the cloak under it hangs on the chest
 ##   SC4  planted: cut to a measured shape, as before 25 December, it is found, on women too
 ## Run: godot --headless --path game --script res://rig/figure/tests/test_shoulder_cloth.gd
 
@@ -88,9 +89,27 @@ func _look(who: String, d: Dictionary, kinds: Dictionary) -> Array:
 		var got := seen(f, cape)
 		var kind := _name_of(f, cape)
 		(kinds.get_or_add(kind, []) as Array).append("woman" if str(f.spec.sex) == "f" else ("broad man" if float(f.spec.stout) > 0.2 else "narrow man"))
+		if not cape.hangs:
+			for under: Dictionary in (f.spec.capes as Array).filter(func(q: Dictionary) -> bool: return q.hangs):
+				var n := tongues(f, cape, under)
+				if n > LET:
+					wrong.append([who, "tongues under " + kind, [got[0], 0, 0, n]])
 		if int(got[0]) < 100 or int(got[1]) > LET or int(got[2]) > LET:
 			wrong.append([who, kind, got])
 	return wrong
+
+
+## From straight before him: how often the cloak `under` is seen on the chest below the cape, within its middle.
+static func tongues(f: FigureSculpt, cape: Dictionary, under: Dictionary) -> int:
+	var bone := FigureOps.bone_index(&"torso")
+	var rows := 40
+	var mid := float(cape.low) - 0.25 - rows * 0.5 * STEP
+	var eye := Transform3D(Basis.IDENTITY, Vector3(0, mid, 14.0) - (f.joints[bone] as Vector3))
+	var pic: PackedInt32Array = f.sculptor.call(&"look", bone, eye, STEP, COLS, rows, 28.0)
+	var n := 0
+	for i in pic.size():
+		n += int((pic[i] & 255) == int(under.mat) + 1 and absf((i % COLS) + 0.5 - COLS * 0.5) * STEP < 3.0 and 14.0 - (pic[i] >> 8) * PACE > 0.5)
+	return n
 
 
 static func _name_of(f: FigureSculpt, cape: Dictionary) -> String:
@@ -107,9 +126,13 @@ func _run() -> void:
 		return
 	var holes: Array = []
 	var rims: Array = []
+	var hung: Array = []
 	var kinds := {}
 	for e: Array in _all():
 		for w: Array in _look(e[0], e[1], kinds):
+			if (w[2] as Array).size() > 3:
+				hung.append(w)
+				continue
 			if int(w[2][1]) > LET or int(w[2][0]) < 100:
 				holes.append(w)
 			if int(w[2][2]) > LET:
@@ -121,16 +144,17 @@ func _run() -> void:
 			by[r] = int(by.get(r, 0)) + 1
 			on[r] = true
 		print("    %s: %s" % [k, by])
-	for w: Array in (holes + rims).slice(0, 24):
+	for w: Array in (holes + rims + hung).slice(0, 24):
 		print("    ", w)
 	_ok("SC1", holes.is_empty(), "no clothes show through it: %d wrong" % holes.size())
 	_ok("SC2", rims.is_empty(), "its rim is one line: %d wrong" % rims.size())
 	_ok("SC3", kinds.size() >= 6 and on.size() == 3, "%d kinds, on %s" % [kinds.size(), on.keys()])
+	_ok("SC5", hung.is_empty(), "no tongue of a cloak below the fur over it: %d wrong" % hung.size())
 	FigureBody.planted_short = true
 	var found: Array = []
 	for e: Array in _all().filter(func(q: Array) -> bool: return String(q[0]).ends_with("911")):
 		found.append_array(_look(e[0], e[1], {}))
 	FigureBody.planted_short = false
-	_ok("SC4", found.size() >= 3 and found.any(func(w: Array) -> bool: return String(w[0]).contains(" f ")), "planted: cut short it is found on %d, such as %s" % [found.size(), found.slice(0, 3)])
+	_ok("SC4", found.size() >= 3 and found.any(func(w: Array) -> bool: return String(w[0]).contains(" f ")) and found.any(func(w: Array) -> bool: return (w[2] as Array).size() > 3), "planted: cut short it is found on %d, such as %s" % [found.size(), found.slice(0, 3)])
 	print("SHOULDER CLOTH: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)

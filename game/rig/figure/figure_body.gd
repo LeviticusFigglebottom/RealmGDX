@@ -618,7 +618,9 @@ func _overs() -> void:
 			# from the clasp its edges fall apart over the chest to the sides, one cloth with the back: cut off level, it was a
 			# collar and a board (the owner, 23 December)
 			# (and they reach the side at the armpit, where the arm's cloth hides their end: lower, that end hung out in teeth)
-			for side: int in [-1, 1]:
+			# (under a cape of fur they stay away: two dark tongues of the cloak hung out below the lady's ermine)
+			var furred: bool = ["ermine_cape", "fur_shoulders"].any(func(x: String) -> bool: return (s.get("extras", {}) as Dictionary).has(x))
+			for side: int in ([-1, 1] if not furred or planted_short else []):
 				o.box(TORSO, g, Vector3(side * 7.07, tt - 1.7, 5.15), Vector3(5.0, 5.0, 6.0), 0.0, {mode = FigureOps.SHELL, thick = 0.34, rot = Vector3(0, 0, PI / 4.0), pat = FigureOps.PLEATS, pf = 10.0, ps = 0.25})
 			o.box(TORSO, g, Vector3(0, tt - 7.4, 5.2), Vector3(12, 3.0, 6.0), 0.0, {mode = FigureOps.CUT, only = g})
 			_over_nape(g, {only = m(&"tunic")} if has(&"tunic") and not bool(piece("mail_collar", false)) else {})
