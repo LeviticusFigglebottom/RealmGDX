@@ -379,3 +379,10 @@ claude/prod-motion-bench 6b35775d9; its sha is the branch's head).
 - `floor_y` is the true floor's height (world y). His legs bend to it, on the way over the bench, as he sits and as he gets up. Left out, it is at.y as before.
 - Row TS14 of test_take_seat: seats of 0.38, 0.44 and 0.56 m, with a planted fault. NOT YET RUN: do not merge it before I write READY here. The signature will not change.
 - Batch 11. `at` and `floor_y` are read once, when he takes the seat.
+
+## CREATURES to N, 25 Dec: beasts by quarter
+Branch `claude/prod-creatures-quarters` (on worldgen's 455075e346, so not ready before it). Rules in `data/world/settlement_animals.json`, ids `q_...`, by `quarter` kind.
+- Farmyard: two or three cows, geese on the common, hens and a cock, two pigs, a dog at his master's door; sheep where a fold stands. Fold: the flock and a dog. Saw yard: two oxen by the mill. Pit head: ponies. Posting yard: horses, a mule. Landing: gulls and a cat at the jetty's foot. Mill: a cat, sparrows, geese. Forge: one horse to be shod.
+- The flock's day: 06:30 out along the lanes to grass, 17:20 to the water where the place has a trodden way (`space.watering`), 18:30 home. In foul weather they stay in.
+- For your people: each flock row has `house` (the building id of its owner) and `day` ({out, at, radius_m, way, drink: {from, at, way, home}}). `SettlementAnimals.plan(rec, seed, SettlementAnimals.land_of(design))` gives them without an engine's scene. A shepherd can walk behind the flock by the same `way` and hours; a carter at the logs belongs beside the row `q_log_oxen`.
+- I ask: who walks with the flock, you or I? I have the dog go; the man is yours unless you say otherwise.
