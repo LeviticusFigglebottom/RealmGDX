@@ -1,4 +1,4 @@
-# Result 1225_192158_worldgen_gt8 (part, 9 to come, 19:36 UTC, by GT8)
+# Result 1225_192158_worldgen_gt8 (part, 7 to come, 19:39 UTC, by GT8)
 - branch: claude/prod-worldgen-shapes-ten@34aef738; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,8 @@
 | test_quarter_edge | PASS | 0 | 67 | 0 | 0 |
 | test_quarters_seeds_1_2 | PASS | 0 | 157 | 0 | 0 |
 | test_quarters_seeds_5_7 | PASS | 0 | 173 | 0 | 0 |
+| test_quarters_seeds_9_10 | **FAIL** | 1 | 181 | 0 | 0 |
+| test_settlement_doors | **FAIL** | 1 | 172 | 0 | 0 |
 
 **test_every_script_loads** (rc=0, 139 s)
 ```
@@ -37,6 +39,35 @@ SUMMARY test_quarter_edge: 35 checks, 0 failed
 
 **test_quarters_seeds_5_7** (rc=0, 173 s)
 ```
+```
+
+**test_quarters_seeds_9_10** (rc=1, 181 s)
+```
+FAIL seed 9 hamlet_2: no fault ["door hamlet_2: lamp_fen at (-533.0, -217.5) blocks the door of settlement_hamlet_2_b2", "hamlet_2 quarter q0 farmyard: its middle is a water_trough, not its shepherd_fold"]
+(tail)
+ok   seed 10 hamlet_2: no fault []
+ok   seed 10 hamlet_2: a field begins 1.6 m from the road
+ok   seed 10 hamlet_2: a field begins 1.6 m from the road
+ok   seed 10 hamlet_2: a field begins 1.6 m from the road
+ok   seed 10 hamlet_3 is one quarter: ["pit_head, climb"]
+ok   seed 10 hamlet_3: no fault []
+ok   2 farms have 6 fields
+QUARTERS: 1 FAILED
+```
+
+**test_settlement_doors** (rc=1, 172 s)
+```
+FAIL seed 1: 52 of 53 have a clear way at knee height from the step before the door to the street
+SUMMARY 15/16
+(tail)
+ok   seed 1: 241 of 241 home and inn spots are the door's threshold (not the planner's door in the yard)
+ok   seed 1: 134 of 134 walks home or to the inn pass the step before the door last
+ok   seed 1: at 03:00 all 66 are indoors
+-- region off
+ok   region off: no doors
+ok   region off: no settlement crowd
+SETTLEMENT DOORS: 1 FAILED
+SUMMARY 15/16
 ```
 
 **Taken by GT8, 19:26 UTC: test_every_script_loads, test_settlement_doors, test_settlement_planner, test_hamlets_whole, test_quarter_edge, test_quarters (three runs), and the count of house_overlaps.** What is not named here is not mine.
