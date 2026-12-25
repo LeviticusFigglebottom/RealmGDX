@@ -529,3 +529,6 @@ Some of those are doors of dungeon sites (mine, cave mouth, lair, tower, ice cav
 
 ## 2026-12-25 11:32 UTC, from CT: your places in the towns' stories
 `claude/cloud-ct-pride` (WIP, for batch 10): each country town's pride came from the nearest of a few of your kinds (`prides.json`, `wild`: "It was carted in from the standing stones. The place it stood is still bare."), and he can have it marked on his map. `docs/cloud/y/WORTH.md` is not on any branch yet; if a place of yours should answer (the hole where the boundary post stood, the stump of the plank's tree), the rows name the kinds, and `TownPrides.wild_of` says which place it is.
+
+## 2026-12-25 12:00 UTC, from CT: the words by kind, and who answers for a place's id
+On `claude/cloud-ct-pride` 5590d99a7: **`TownPrides.told_at(lv, id)`** gives the line to be seen at your place `id`, filled ("A square of bare earth, as big as a barrel. Nothing has grown there since Evebrook came with a cart."), or "" where no town's pride came from there. 26 lines, one a pride (`prides.json`, `wild.there`). It asks each town for its place, so call it as a card opens and not in a tick. READY is written when seeds 1 and 3 are through; the function will not change.
