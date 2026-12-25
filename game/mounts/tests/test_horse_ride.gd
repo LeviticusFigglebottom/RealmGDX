@@ -477,13 +477,14 @@ func _gate_ledge() -> void:
 			fence = _wall(Vector3(row[2], (0.0 if float(row[2]) < 4.0 else -0.9) + 0.6, 0.0), Vector3(0.12, 1.2, 60.0))
 			await physics_frame
 			await physics_frame
-		var high := -9.0
+		var gone := 7.0                        # as far as she came that way (she may look for a way at the other side, and go up there)
 		for _i in 900:
 			hb._step(X * float(row[4]), false, false, DT, true, true)
-			high = maxf(high, hb.global_position.y)
-			if absf(hb.global_position.x - 7.0) > 6.0:
+			gone = maxf(gone, hb.global_position.x) if float(row[4]) > 0.0 else minf(gone, hb.global_position.x)
+			if absf(gone - 7.0) > 6.0:
 				break
-		_ok("LEDGE", row[0], below and (high > -0.1) == bool(row[5]), "below %s, highest %.2f, at x %.1f" % [below, high, hb.global_position.x])
+		var stopped: bool = gone < 10.0 if float(row[4]) > 0.0 else gone > (float(row[2]) if float(row[2]) > 0.0 else 4.0)
+		_ok("LEDGE", row[0], below and (absf(gone - 7.0) > 6.0 if bool(row[5]) else stopped), "below %s, came as far as x %.2f, stands at %.1f, %.1f" % [below, gone, hb.global_position.x, hb.global_position.z])
 		HorseBody.up_again = true
 		hb.free()
 		if fence != null:

@@ -6,6 +6,7 @@ extends SceneTree
 ##   HB2  planted: on ground 3 the ride of HB3 up from the watering place is refused (she got out only by a turning way no rider finds)
 ##   HB3  on today's ground she is ridden from the road down to the water and up again along it
 ##   HB5  planted: at places where only the ledge she went down lets her out again, without that rule (HorseBody.up_again off) she is held
+##   HB6  planted: without the rule that she can go back the way she came (HorseBody.way_back off) somewhere she is held
 ##   HB4  planted: set down inside a bridge's stone is no way in (the parapet's squares are no road)
 ##   godot --headless --path game --script res://tests/world/test_horse_comes_back.gd
 
@@ -52,7 +53,7 @@ func _along(h: Ways, way: Array) -> bool:
 func _held(h: Ways) -> Array[Array]:
 	var out: Array[Array] = []
 	for one in h.pieces():
-		if not h.rides_out(one):
+		if not h.rides_out(one) and not h.rides_back(one):
 			out.append(one)
 	return out
 
@@ -83,7 +84,12 @@ func _run() -> void:
 	var held := _held(h)
 	_ok("HB1", held.is_empty() and h.fwd.size() > 200000, "%d squares she can come to, %d the search left without a way home, %d places hold her (%.0f s)" % [h.fwd.size(), h.traps.size(), held.size(),
 		(Time.get_ticks_msec() - t0) / 1000.0])
+	HorseBody.way_back = false
+	var tight := h.pieces().filter(func(one: Array) -> bool: return not h.rides_out(one) and not h.rides_back(one))
+	HorseBody.way_back = true
+	_ok("HB6", tight.size() > held.size(), "planted: without going back the way she came %d places hold her: %s" % [tight.size(), tight.map(func(one: Array) -> Vector2i: return one[0])])
 	for one in held.slice(0, 40):
-		print("       held: %d squares at %s, %.2f m over the water: %s" % [one.size(), one[0], (new[0] as ValleyWorld).ground_y_at(one[0].x, one[0].y) - (new[0] as ValleyWorld).water_level, one.slice(0, 6)])
+		h.rides_back(one)
+		print("       held: %d squares at %s, %.2f m over the water: %s; %s" % [one.size(), one[0], (new[0] as ValleyWorld).ground_y_at(one[0].x, one[0].y) - (new[0] as ValleyWorld).water_level, one.slice(0, 6), h.stuck])
 	print("HORSE_COMES_BACK: %s" % ("PASS" if fails == 0 else "FAIL %d" % fails))
 	quit(mini(fails, 1))

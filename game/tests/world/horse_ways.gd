@@ -18,6 +18,8 @@ var why := {}                        # [square, direction] -> why she would not
 var asked := 0
 var way_out: Array = []              # where she was turned on the way `rides_out` found, last the square she came home to
 var home := {}                       # squares she comes back to a road from
+var came := {}                       # square -> the square she first came to it from
+var stuck := ""                      # what `rides_back` met
 
 
 func _init(world: Object, probe: HorseBody) -> void:
@@ -63,6 +65,7 @@ func look(area: Rect2i, open := false) -> void:
 	traps.clear()
 	why.clear()
 	home.clear()
+	came.clear()
 	for z in range(area.position.y, area.end.y):
 		for x in range(area.position.x, area.end.x):
 			if vw.road_edge_at(x, z) < ON_ROAD and _stands(Vector2i(x, z)):
@@ -100,6 +103,8 @@ func look(area: Rect2i, open := false) -> void:
 			if f != DRY and f.distance_to(e) > HorseBody.SCRAMBLE_M:
 				f = DRY
 			var new := not fwd.has(e)
+			if new:
+				came[e] = c
 			if new or _nearer(w, fwd[e], e):
 				fwd[e] = w
 				if not new:
@@ -210,4 +215,47 @@ func rides_out(one: Array, most := 60) -> bool:
 				wets.append(hb._wet_at)
 				fells.append(hb._down_at)
 				by.append(at - 1)
+	return false
+
+
+## Into `one` (a piece of `pieces`) by the way the search came, from the last square with a way home on it, and back out by that way: her
+## real body, the stick held first toward the next square and then back along where she came. True when she stands on a square with a way home again.
+func rides_back(one: Array) -> bool:
+	var way: Array[Vector2] = [Vector2(one[0])]
+	var c: Vector2i = one[0]
+	while came.has(c) and way.size() < 40:
+		c = came[c]
+		way.push_front(Vector2(c))
+		if home.has(c):
+			break
+	if not home.has(c):
+		stuck = "no way in from a square with a way home"
+		return false
+	hb.place(Vector3(c.x, 0.0, c.y), atan2(way[1].x - way[0].x, way[1].y - way[0].y))
+	hb.mode = &"ridden"
+	hb._wet_at = Vector2.INF
+	hb._down_at = Vector2.INF
+	for k in range(1, way.size()):
+		var there := false
+		for t in 150:
+			var go := way[k] - Vector2(hb.global_position.x, hb.global_position.z)
+			if go.length() < 0.35:
+				there = true
+				break
+			hb._step(Vector3(go.x, 0.0, go.y), false, true, 1.0 / 30.0, true, true)
+		if not there:
+			stuck = "her body does not come in past %s: %s" % [hb.global_position.snappedf(0.1), hb.refusal]
+			if k == way.size() - 1 or hb._trail.size() < 2:
+				break
+	for t in 900:
+		var here := Vector2(hb.global_position.x, hb.global_position.z)
+		if here.distance_to(way[0]) < 0.5:
+			return true
+		var to := way[0]
+		for i in range(hb._trail.size() - 1, -1, -1):
+			if hb._trail[i].distance_to(here) >= 0.3:
+				to = hb._trail[i]
+				break
+		hb._step(Vector3(to.x - here.x, 0.0, to.y - here.y), false, true, 1.0 / 30.0, true, false)
+	stuck += " she stands at %s, back refused: %s" % [hb.global_position.snappedf(0.1), hb.refusal]
 	return false

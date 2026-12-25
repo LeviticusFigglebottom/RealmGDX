@@ -64,6 +64,10 @@ static var gathers := true           # tests: false = as it was, she slows for a
 static var water_between := true     # tests: false = as it was, one cell before her never asked about
 static var scramble := true          # tests: false = as it was, no way out of a river over its bank
 static var up_again := true          # tests: false = as it was, down a dry ledge and never up it again
+static var way_back := true          # tests: false = as it was, into a corner too tight to turn in and never out of it
+const TRAIL_STEP := 0.4              # metres between the points of the way she came,
+const TRAIL_N := 30                  # ... of which she keeps the last twelve metres, without its loops
+var _trail := PackedVector2Array()   # (the newest last)
 const BALL := 1.15                  # how far before his ankle the ball of the rider's foot is (voxels, his size 1)
 const FIST := Vector3(0.0, -RigPhysique.FIST, 0.0)    # the middle of his fist from the hand bone, where his hand has no socket
 const STIRRUP_REACH := 13.0          # voxels the irons and reins may be drawn from where they hang
@@ -220,6 +224,7 @@ func place(p: Vector3, yaw: float) -> void:
 	_set_solid(false)                    # mount-b: re-checked where she now stands before she blocks anyone
 	_solid_wait = SOLID_RECHECK_S
 	travel = forward()
+	_trail.clear()
 	var y := foot_y(p.x, p.z) if terrain != null else p.y
 	global_position = Vector3(p.x, y, p.z) if is_inside_tree() else Vector3.ZERO
 	if not is_inside_tree():
@@ -483,11 +488,17 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		want = clampf(want, -MountData.rf("rein_back", 0.8), MountData.rf("swim_speed", 1.4))
 	elif water_depth > MountData.rf("wade_m", 0.35):
 		want = clampf(want, -MountData.rf("wade_speed", 1.6), MountData.rf("wade_speed", 1.6))
-	# What lies ahead in the direction of travel: refuse it, or climb it slower.
+	# What lies ahead in the direction of travel: refuse it, or climb it slower. The way she came by she can always take back, step by step.
+	var back_to := Vector2.INF
 	var s := 1.0 if (want > 0.01 or (absf(want) <= 0.01 and speed >= 0.0)) else -1.0
 	if absf(want) > 0.01 or absf(speed) > 0.05:
 		var why := _blocked_along(fwd * s, 1.0)
-		if why != &"":
+		back_to = _came_by(dir if dir != Vector3.ZERO else fwd * s) if ridden and comes == null and why in [&"slope", &"wall", &"drop"] else Vector2.INF
+		if back_to.is_finite():
+			_ledge = false
+			want = clampf(want, -MountData.rf("rein_back", 0.8), MountData.rf("rein_back", 0.8))
+			speed = clampf(speed, -MountData.rf("rein_back", 0.8), MountData.rf("rein_back", 0.8))
+		elif why != &"":
 			refusal = why
 			refusals[why] = int(refusals.get(why, 0)) + 1
 			refused.emit(why)
@@ -517,6 +528,9 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	travel.y = 0.0
 	travel = travel.normalized() if travel.length_squared() > 1e-6 else fwd
 	var np := pos + travel * speed * dt
+	if back_to.is_finite():
+		var on := Vector2(pos.x, pos.z).move_toward(back_to, absf(speed) * dt)
+		np = Vector3(on.x, pos.y, on.y)
 	np = _carried(np, dt)
 	if not terrain.inside(np.x, np.z):
 		np = pos
@@ -529,6 +543,8 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	y = ny if absf(ny - y) > 1.5 else lerpf(y, ny, 1.0 - exp(-16.0 * dt))
 	global_position = Vector3(np.x, y, np.z)
 	_settled = absf(speed) < 0.001 and absf(y - ny) < 0.002 and absf(yaw_rate) < 0.001
+	if not _settled:
+		_walked(Vector2(np.x, np.z))
 	if not bending:
 		_about = false
 	_asked = sprint
@@ -538,6 +554,46 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	_stamina(dt)
 	idle_t = idle_t + dt if (absf(speed) < 0.05 and mode == &"idle") else 0.0
 	_apply_visual(dt)
+
+
+## She has come to `p`: one more point of the way she came. Where it crosses itself the loop between is forgotten, so that going
+## back shortens it and wandering about in a corner does not push the way in out of it.
+func _walked(p: Vector2) -> void:
+	var n := _trail.size()
+	if n > 0:
+		var d := _trail[n - 1].distance_to(p)
+		if d < TRAIL_STEP:
+			return
+		if d > 3.0:                          # set down elsewhere
+			_trail.clear()
+	for k in _trail.size() - 1:
+		if _trail[k].distance_squared_to(p) < 0.1:
+			_trail.resize(k + 1)
+			return
+	_trail.append(p)
+	if _trail.size() > TRAIL_N:
+		_trail.remove_at(0)
+
+
+## The next point back on the way she came, if that is where `d` asks her to go and nothing has been shut behind her since; INF: it is not.
+func _came_by(d: Vector3) -> Vector2:
+	if not way_back or _trail.is_empty():
+		return Vector2.INF
+	var here := Vector2(global_position.x, global_position.z)
+	var k := _trail.size() - 1
+	while k > 0 and _trail[k].distance_squared_to(here) < 0.09:
+		k -= 1
+	var to := _trail[k] - here
+	if to.length_squared() < 0.0025 or to.length_squared() > 1.44 or to.normalized().dot(Vector2(d.x, d.z).normalized()) < 0.5:
+		return Vector2.INF
+	if is_inside_tree():                     # she passed there; what stands in the middle of it now came after her: a gate, a cart
+		var q := PhysicsPointQueryParameters3D.new()
+		q.position = Vector3(_trail[k].x, foot_y(_trail[k].x, _trail[k].y) + 1.0, _trail[k].y)
+		q.collision_mask = 1
+		q.exclude = exclude
+		if not get_world_3d().direct_space_state.intersect_point(q, 1).is_empty():
+			return Vector2.INF
+	return _trail[k]
 
 
 ## Out of her depth: she swims.
