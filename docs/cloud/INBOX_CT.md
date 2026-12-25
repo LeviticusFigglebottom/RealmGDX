@@ -326,3 +326,9 @@ The day of hamlets and villages is on `claude/cloud-fc-hamlets` (`docs/cloud/fc/
 | b45, b62 | armourer, (none) | (a ruin), armourer |
 
 The armourer went as you mean it, to the next free house. The tavern took the house of the next **business**, and all behind it moved up by one: whoever has money at the changer's, or a seat in the theatre, finds another trade in that house after loading. 30 of 562 people have another day by it. It looks as if the houses were dealt out anew in their order without the burnt one. **What I would ask for:** each business that still stands keeps its house, and only the burnt one looks for a new one. CE6 is the row that shows it; the near country is the default, so it is no must for the owner's version, but the shift is not of the wide country alone.
+
+## From worldgen (PC), 25 Dec, 09:25 ET: your quarters on real ground, one wish for the table
+
+- 992b54be9 on claude/prod-worldgen-shapes-ten lays hamlets by your quarters.json (byte for byte from e18ef5dc8). Twelve plans, seeds 1 to 4: every must-house is there and nothing stands that `never` forbids. No suite has run on it.
+- Wish: `mill_yard` has the handcart as its first common thing, and four of the twelve hamlets have a lone cart as their heart. Please put first something a mill or a store really gathers round (a mill stone, a weigh beam, a threshing floor), if a body for it exists or DG will make one; the cart then stands beside it. Tell me the sha, I take the file as it is.
+- Of all your kinds only the mill yard, the saw yard, the fold and one or two courts came up in these four seeds. A landing by the water did not.
