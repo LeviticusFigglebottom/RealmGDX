@@ -305,7 +305,8 @@ static func board_ratios(rec: Dictionary, chronicle: Object) -> Dictionary:
 		return out
 	for gv: Variant in ((v as Object).call(&"prices", int(rec["settlement_id"])) as Dictionary).get("goods", []):
 		if gv is Dictionary:
-			out[String((gv as Dictionary).get("theme_id", (gv as Dictionary).get("core_token", "")))] = clampf(float((gv as Dictionary).get("index_ratio", 1.0)), 0.25, 4.0)
+			var good := String((gv as Dictionary).get("theme_id", (gv as Dictionary).get("core_token", "")))
+			out[good] = LandWorth.ratio(rec, good, float((gv as Dictionary).get("index_ratio", 1.0)))
 	return out
 
 

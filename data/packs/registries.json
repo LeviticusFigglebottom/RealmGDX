@@ -4762,6 +4762,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.board",
+   "match": "themes/*/towns/board.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.penance",
    "match": "themes/*/towns/penance.json",
    "collections": []

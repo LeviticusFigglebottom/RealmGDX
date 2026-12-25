@@ -136,6 +136,7 @@ const ROAD_EDGES := [
 ]
 
 var seed: int = 1
+var place_lands: Dictionary = {}      # cloud CT: the open country's places by settlement id, for their prices (LandWorth.bind)
 var hamlets: Array[Dictionary] = []
 var zones: Array[Dictionary] = []
 var roads: Array[Dictionary] = []
@@ -491,9 +492,14 @@ func sync_from_chronicle(chronicle: Object, structure_states: Dictionary = {}) -
 				var tid := String(gd.get("theme_id", gd.get("core_token", "good")))
 				var pr := float(gd.get("price", 1.0))
 				var bnd := String(gd.get("band", "fair"))
+				var rt := float(gd.get("index_ratio", 1.0))
+				if place_lands.has(sid):   # cloud CT: a country place by its land
+					rt = LandWorth.place_ratio(self, sid, tid, rt)
+					pr = float(gd.get("base", 1.0)) * rt
+					bnd = LandWorth.band(rt)
 				prices_map[tid] = {
 					"price": pr,
-					"index_ratio": float(gd.get("index_ratio", 1.0)),
+					"index_ratio": rt,
 					"band": bnd,
 					"stock": float(gd.get("stock", 0.0)),
 					"demand": float(gd.get("demand", 0.0)),
