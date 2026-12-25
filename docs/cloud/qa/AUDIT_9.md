@@ -80,9 +80,15 @@ Row 2 stays **B-**, row 3's bodies **B+ to A-**. Pictures `look9/b8_places.jpg` 
 | stops with nothing before him | 2 | 3: by the stable (7, 20) again, in Fenothas (-531, 233), at the junction (-383, 61) again |
 | the horse over the round | 5.3 m/s | 5.2 m/s; a running man makes 5.0 |
 
-The slow frames are four times as many as on the country's tree. One ride each, so it wants a second look on the PC before it wants a cure. (perf)
+**The long frames are places, not chance.** The night ride met them at the same metres: (134, -10) 2.3 s, (-300, 59) 2.0 s, (-380, 386) 0.8 s, by day 2.3, 1.4 and 0.6. All three lie on the way in or out of a settlement's or Belorgard's ground. (perf) The stops too: (8, 20), (-531, 233) and (-383, 61), by day and by night. (motion, worldgen)
+
+**By night,** 21:00 to the morning, one ride: health 100, five wolves and never a bite, but the night speaks now: "Between the trunks, eyes. They go when you go and stand when you stand." "The wolves stop short of the lamps." That is a great step from AUDIT_8's silent night. "From up here you can see far across the valley", nine times in one night, spoils it, in the dark and the fog. (U)
 
 **The places, all 32 kinds of this country walked up to and used:** 0 errors.
 - **Cured since AUDIT_8:** a rider is told what he passes ("Rein in at the hanging tree"); the bell field, the needle bridge and the basket shop have their words; **the blessings differ:** ten effects where there was one ("rest out here mends you half as much again", "keepers ask you a little less today", "your breath comes back faster, and your horse's"); the giant's grave, the body in the bog and the oracle's cave have bodies of their own, and good ones.
-- **The farmstead is still an empty wood** (713, 167): words, a card, and no house. The third audit that says so. (Y, DB)
-- Being looked at once more from four sides: the boots that stayed (a black pool and no boot), the axe in the oak (an oak, no axe seen), the hanging tree (no words, and he could not walk up to it).
+- **The farmstead: I was wrong, three audits long.** It has its house and byre, timber-framed, with smoke and a fence. They stand some 30 m from the spot where its words come (its gateway on the lane), and my pictures looked from that spot the other way. Withdrawn, here and in AUDIT_8, sections 4, 11 and 12. What may be left: whoever reads "Call at the farmstead" does so 30 m from its door.
+- **Doubts looked into and withdrawn:** from four sides the forty boots stand in the mud with their marigolds, the axe is in its oak, the hanging tree has its words and can be walked up to. Who comes to the axe from the wrong side sees an oak: the words could wait for the right one.
+- **Not seen:** the bridge of roots between the two stone needles. It hangs above my pictures' upper edge; I say nothing of it.
+
+## 7. Not proved
+A real card and Windows: every frame time and load time here is a machine without a GPU, and 0e1889845's own evenings had two or three games beside them. Load times on the owner's PC. Three of the six worlds (Shattered Provinces, Frontier Colonies, The Wide Country) on this build. Belabrook's trouble at Thora's Sundries. The dungeons' mouths. PR's cure of the yard (326a45fde) waits for batch 9.
