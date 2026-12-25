@@ -103,7 +103,7 @@ static func insulation_of(p_host: Node, slot: int) -> float:
 	var now := Time.get_ticks_msec()
 	if now - int(we._warm_at.get(slot, -10000)) >= 1000:
 		we._warm_at[slot] = now
-		we._warm[slot] = ValleyWeSeasons.insulation(p_host.get(&"session"), slot)
+		we._warm[slot] = minf(ValleyWeSeasons.insulation(p_host.get(&"session"), slot) + ValleyPlaces.felt(p_host, slot, "warmth"), 0.95)      # cloud Y: a warm stone's day
 	return float(we._warm[slot])
 
 

@@ -19,7 +19,7 @@ const RegionPlan := preload("res://world/region/region_plan.gd")
 const RegionPlanner := preload("res://world/region/region_planner.gd")
 const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
 
-const VERSION := 6                    # part of a page cache key, when pages are cached (4: mesa caps, shoulders)
+const VERSION := 7                    # part of a page cache key, when pages are cached (4: mesa caps, shoulders; 7: broken sides of gaps)
 const HALF_B := 256.0
 const BK_M := 32.0                    # bucket size of road segments and river segments
 const EDGE_MARGIN_M := 200.0          # open pages reach at least this far past the plan's bounds
@@ -42,6 +42,10 @@ const SCARP_W_M := 46.0               # ... and is this wide: it ends before the
 const BANK_FLOOR_M := 1.25            # ground within FLOOR_NEAR_M of the river lies at least this far over its surface
 const FLOOR_NEAR_M := 150.0
 const FLOOR_FAR_M := 240.0
+const CRAG_ALONG0 := 90.0              # the sides of a pass, a gorge or a side valley are broken from here along it, and never inside the unseen wall,
+const CRAG_ALONG1 := 220.0             # ... and in full from here:
+const CRAG_M := 55.0                   # they go in and out by buttresses and gullies up to about this deep, never into the floor,
+const BENCH_M := 27.0                  # ... and stand in uneven benches about this high (`_rise`; RegionDesignKernel::rise alike)
 const RIM_FROM_M := 300.0             # the far ring's closing rim begins this far past the open pages' edge,
 const RIM_FULL_M := 640.0             # ... stands in full from here to the ring's end (768 m),
 const RIM_Y := 230.0                  # ... and is this high at least (`sample_vista_height`),
@@ -2426,6 +2430,7 @@ func _rise(x: float, z: float) -> float:
 		return 0.0
 	var gap := 0.0
 	var open := 0.0
+	var crag := 0.0
 	var gi := 0
 	for g in range(0, _gaps.size(), 7):
 		var tb := gi * GAP_NT
@@ -2445,10 +2450,16 @@ func _rise(x: float, z: float) -> float:
 		var outer := _gtab[b0 + 2] + (_gtab[b1 + 2] - _gtab[b0 + 2]) * f
 		var strength := _gtab[b0 + 3] + (_gtab[b1 + 3] - _gtab[b0 + 3]) * f
 		var lat := absf(rx * _gaps[g + 3] - rz * _gaps[g + 2] - off)
+		var amp := minf((outer - inner) * 0.5, CRAG_M)
+		var rough := _ss(CRAG_ALONG0, CRAG_ALONG1, along) * _ss(WALL_M, WALL_M + 80.0, out)
+		if rough > 0.0 and lat > inner and lat < outer + amp * 1.3:
+			# One smooth sheet with a ruled upper edge, a kilometre long, is no mountain's side.
+			lat += (_fb(x * 0.0115 + 3.3, z * 0.0115 - 7.1, 3, 397) - 0.5) * 2.6 * amp * rough * _ss(inner, inner + (outer - inner) * 0.3, lat)
 		var wide := (1.0 - _ss(inner, outer, lat)) * _ss(-140.0, -60.0, along)
 		var v := wide * strength
 		if v > gap:
 			gap = v
+			crag = rough
 		if _gaps[g + 6] > 0.0 and wide > open:
 			open = wide
 	var n1 := _fb(x * 0.0045, z * 0.0045, 3, 73)
@@ -2469,7 +2480,13 @@ func _rise(x: float, z: float) -> float:
 	# or the river leaves (test_region_pages walks to it).
 	var sc0 := SCARP_M + wander * 0.1
 	var scarp := _ss(sc0, sc0 + SCARP_W_M, out) * (22.0 + n1 * 6.0) * (1.0 - open)
-	return (first + alpine) * (1.0 - gap) + scarp
+	var up := (first + alpine) * (1.0 - gap)
+	var side := crag * _ss(0.02, 0.18, gap) * (1.0 - _ss(0.82, 0.98, gap))
+	if side > 0.0:
+		var bn := (up + (_vnoise(x * 0.0061 + 2.9, z * 0.0061 - 3.7, seed_val + 409) - 0.5) * 34.0) / BENCH_M
+		var bf := bn - floorf(bn)
+		up = maxf(up + (_ss(0.30, 0.95, bf) - bf) * BENCH_M * 0.75 * side, 0.0)
+	return up + scarp
 
 
 ## How far a pass or a gorge opens the last scarp at a point: 1 in its middle, 0 away from every one (the `open` of

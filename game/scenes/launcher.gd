@@ -483,7 +483,7 @@ func run_boot_check() -> Dictionary:
 		for rec: Dictionary in input_binder.actions_ordered:
 			if InputMap.has_action(StringName(String(rec["id"]))):
 				mapped_n += 1
-	var input_ok := actions_n == 131 and mapped_n == 131
+	var input_ok := actions_n == 133 and mapped_n == 133
 
 	var prefs_n := prefs_store.pref_count() if prefs_store != null else 0
 	var prefs_want := prefs_in_data()
@@ -1902,6 +1902,8 @@ func _configure_world_before_tree(world_inst: Node, scene_id: String, cfg: Dicti
 				preset_s = JourneyStartT.opening_preset_for_background(cfg["background"] as Dictionary)
 			if preset_s != "" and _has_property(world_inst, "local_preset"):
 				world_inst.set("local_preset", preset_s)
+			if cfg.get("background") is Dictionary and _has_property(world_inst, "local_journey"):
+				world_inst.set("local_journey", {"background": cfg["background"], "adopt_person": int(cfg.get("adopt_person", 0))})
 			if cfg.has("auto_local_player") and _has_property(world_inst, "auto_local_player"):
 				world_inst.set("auto_local_player", bool(cfg["auto_local_player"]))
 		SCENE_HAMLET:

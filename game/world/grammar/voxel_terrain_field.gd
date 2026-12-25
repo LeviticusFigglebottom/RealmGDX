@@ -47,7 +47,8 @@ var seed_val := 1
 var land_rev := NEWEST_REV
 const SLOPES_REV := 2
 const RACE_REV := 3                      # the mill race ends where the pond is deeper, the bank by the stone bridge falls evenly; the open country's dunes
-const NEWEST_REV := 3                    # what a journey begun today stands on (ValleySession.GROUND_REV)
+const SPRAY_REV := 4                     # the wet rock by the falls has a ragged edge, the low bank of the pool is stone
+const NEWEST_REV := 4                    # what a journey begun today stands on (ValleySession.GROUND_REV)
 var water_level := -1.6
 
 ## Region paging (B1): the field's page. World x of cell 0 (and z); Belorgard's page is centred on the origin.
@@ -195,8 +196,10 @@ func _ship_identity(pad_list: Array) -> String:
 	return "%d|%s|%s%s" % [seed_val, String(landscape.biome_id), var_to_str(pad_list), _rev_key()]
 
 
+## Every ground number has files of its own: a journey on ground 3 and a new one on ground 4 are open in one build, and with one key for both
+## the second read the first one's cells.
 func _rev_key() -> String:
-	return "" if land_rev >= SLOPES_REV else "|stepped"
+	return "|ground %d" % land_rev if land_rev >= SLOPES_REV else "|stepped"
 
 
 func _cache_path(pad_list: Array) -> String:
@@ -1030,6 +1033,15 @@ static func _pool_shore(x: float, z: float) -> bool:
 	return absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 24.0 and z > ValleyLandscapeBuilder.FALLS_POOL_Z + 2.0 and z < -148.0
 
 
+## The low bank round the plunge pool is stone to the turf's edge: a step of grass in it stood there on raw orange earth. Where it is a step
+## over the water it is stone further in.
+func _pool_bank(x: float, z: float, h: float, mb: int, river: float, s: int) -> int:
+	if land_rev < SPRAY_REV or river > (5.5 if h < water_level + 0.95 else 1.0) + 3.0 * ValleyLandscapeBuilder._vnoise(x * 0.6 + 7.0, z * 0.6 - 3.0, s + 641):
+		return mb
+	var was := mb >> 2
+	return Mat.ROCK * 4 + 2 if was == Mat.MEADOW or was == Mat.LUSH or was == Mat.DRY or was == Mat.FOREST or was == Mat.SOIL or was == Mat.SILT or was == Mat.MUD else mb
+
+
 ## The shelf before the falls: the cliff's own rock, black and shining where the spray falls, paler away from it, moss in the damp between.
 ## Every edge wanders: the pads that shape it are discs, and their stones lay in squares.
 static func _shelf_material(x: float, z: float, h: float, mb: int, s: int) -> int:
@@ -1195,7 +1207,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 				if bank and ((mb >> 2) == Mat.SAND or (mb >> 2) == Mat.GRAVEL):
 					mb = Mat.MUD * 4 + (mb & 3)      # one ground from the path to the turf, not a patchwork
 				if slopes and _pool_shore(x, z) and h > water_level + 0.1 and h < water_level + 1.5:
-					mb = _shelf_material(x, z, h, mb, s)
+					mb = _shelf_material(x, z, h, _pool_bank(x, z, h, mb, river, s), s)
 				if not _retold.is_empty() and _retold.has(mb >> 2):
 					mb = int(_retold[mb >> 2]) * 4 + (mb & 3)
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
@@ -1371,6 +1383,14 @@ func _material_stepped(ci: int, cj: int, x: float, z: float, h: float, road: flo
 	return mat * 4 + shade
 
 
+## How far from the river the spray of the falls blackens the rock. It was 11 m everywhere, and the edge of the dark stood on the hill as a clean
+## arch: from across the river, a tunnel's mouth.
+func _spray_reach(x: float, z: float, s: int) -> float:
+	if land_rev < SPRAY_REV:
+		return 11.0
+	return 1.5 + 11.0 * ValleyLandscapeBuilder._vnoise(x * 0.17 + 4.0, z * 0.17 - 1.0, s + 83) + 5.0 * ValleyLandscapeBuilder._vnoise(x * 0.61 - 2.0, z * 0.61 + 5.0, s + 89)
+
+
 func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, river: float, slope: float, unit: int, s: int, kind: int, hw: float, along_z: int) -> int:
 	# Shade: soft 5-9 m fields drifting over ~30 m, with cell-stepped edges (never a per-patch checkerboard).
 	var pi := ci >> 3
@@ -1382,7 +1402,7 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 	var mat := Mat.MEADOW
 	var vr := sqrt(x * x + z * z)
 	var wet := river > 0.5 and h < water_level + 0.1
-	if _in_falls(x, z) and h > water_level - 0.3 and river < 11.0 and z < ValleyLandscapeBuilder.FALLS_POOL_Z + 4.0:
+	if _in_falls(x, z) and h > water_level - 0.3 and river < _spray_reach(x, z, s) and z < ValleyLandscapeBuilder.FALLS_POOL_Z + 4.0:
 		# Spray-soaked rock round the falls: dark, with moss in broad patches away from the water.
 		mat = Mat.WET
 		shade = 3 if river < 0.5 else (2 if blob > 0.55 else (1 if drift > 0.5 else 0))

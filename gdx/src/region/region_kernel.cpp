@@ -428,11 +428,11 @@ inline Vector3 V(double x, double y, double z) { return Vector3((float)x, (float
 inline int floordiv2(int a) { return (int)std::floor((double)a / 2.0); }
 inline int posmod(int a, int b) { int m = a % b; return m < 0 ? m + b : m; }
 
-void quad_facing(Buf &buf, const Vector3 &p0, const Vector3 &p1, const Vector3 &p2, const Vector3 &p3, const Vector3 &nrm, const Color &col, double kind = KIND_SOIL) {
+void quad_facing(Buf &buf, const Vector3 &p0, const Vector3 &p1, const Vector3 &p2, const Vector3 &p3, const Vector3 &nrm, const Color &col, double kind = KIND_SOIL, int mat_byte = 0) {
 	Vector3 cr = (p1 - p0).cross(p2 - p0);
 	if ((double)cr.length_squared() < 1e-10) cr = (p2 - p0).cross(p3 - p0);
-	if (cr.dot(nrm) > 0.0f) buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, kind, false);
-	else buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, kind, false);
+	if (cr.dot(nrm) > 0.0f) buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, kind, false, mat_byte);
+	else buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, kind, false, mat_byte);
 }
 
 struct Tables {
@@ -498,15 +498,18 @@ bool road_grade(const Grid &g, int gi0, int gj0, const std::vector<int32_t> &hh,
 	return true;
 }
 
+// VoxelTerrainMesher._bare_rock.
+bool bare_rock(int m) { return m == ROCK || m == SCREE || m == WET; }
+
 // VoxelTerrainMesher._bank_seam: a seam taller than SEAM_M beside a graded road, in a lip of turf and courses of
 // earth or rock.
 constexpr double SEAM_M = 0.3;
-void bank_seam(Buf &buf, const Tables &tb, const Vector3 &a, const Vector3 &b, double ny, const Vector3 &nrm, bool turf, const Color &top_col) {
+void bank_seam(Buf &buf, const Tables &tb, const Vector3 &a, const Vector3 &b, double ny, const Vector3 &nrm, bool turf, const Color &top_col, bool stone) {
 	const double ay = (double)a.y, by = (double)b.y;
 	bool above = ny > ay;
 	double hi = above ? ny : (ay < by ? ay : by);
 	double lo = above ? (ay > by ? ay : by) : ny;
-	bool rock = std::fabs(hi - lo) >= 4.0 * CELL - 0.01;
+	bool rock = stone || std::fabs(hi - lo) >= 4.0 * CELL - 0.01;
 	double y = hi;
 	bool first = true;
 	Color col = tb.earth[0];
@@ -580,6 +583,8 @@ bool bend_cells(const Grid &g, int gi0, int gj0, const std::vector<int32_t> &hh,
 }
 
 // The bend's tops: rectangles of one material inside a lattice cell, light from the bend itself.
+constexpr double LAP_M = 0.002;      // VoxelTerrainMesher.LAP_M: a bend's sheet lies this far over its neighbours, or cracks show
+
 void emit_bends(Buf &buf, const Tables &tb, const Grid &g, int gi0, int gj0, const uint8_t *own_m, const std::vector<uint8_t> &sm, const std::vector<float> &ch, const std::vector<uint8_t> &rc,
 		std::vector<uint8_t> &done, double xo, double zo) {
 	const TileNormals tn(g, gi0, gj0);
@@ -605,7 +610,7 @@ void emit_bends(Buf &buf, const Tables &tb, const Grid &g, int gi0, int gj0, con
 			const double y00 = ch[q0] * CELL, y10 = ch[q0 + wd] * CELL, y01 = ch[q2] * CELL, y11 = ch[q2 + wd] * CELL;
 			const double x0 = xo + (double)i * CELL, x1 = x0 + (double)wd * CELL, z0 = zo + (double)j * CELL, z1 = z0 + (double)dp * CELL;
 			const Color col = tb.top[mb];
-			buf.quad(V(x0, y00, z0), V(x1, y10, z0), V(x1, y11, z1), V(x0, y01, z1), Vector3(0, 1, 0), col, col, col, col, tb.kind[mb >> 2], std::fabs(y00 - y11) > std::fabs(y10 - y01), mb);
+			buf.quad(V(x0 - LAP_M, y00, z0 - LAP_M), V(x1 + LAP_M, y10, z0 - LAP_M), V(x1 + LAP_M, y11, z1 + LAP_M), V(x0 - LAP_M, y01, z1 + LAP_M), Vector3(0, 1, 0), col, col, col, col, tb.kind[mb >> 2], std::fabs(y00 - y11) > std::fabs(y10 - y01), mb);
 			const size_t e = buf.n.size();
 			if ((mb >> 2) == ROCK) {      // rock breaks in planes: half the light is the lattice cell's own
 				const Vector3 fl = bend_normal(tn, gi0 + (i / BL) * BL + BL / 2, gj0 + (j / BL) * BL + BL / 2);
@@ -620,7 +625,7 @@ void emit_bends(Buf &buf, const Tables &tb, const Grid &g, int gi0, int gj0, con
 		}
 }
 
-void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<float> &ch, int mb, const std::vector<int32_t> &hh, const std::vector<uint8_t> &sm, double xo, double zo) {
+void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<float> &ch, int mb, const std::vector<int32_t> &hh, const std::vector<uint8_t> &sm, double xo, double zo, bool land) {
 	int pi = i + 1, pj = j + 1;
 	double y00 = ch[pj * CW + pi] * CELL, y10 = ch[pj * CW + pi + 1] * CELL, y01 = ch[(pj + 1) * CW + pi] * CELL, y11 = ch[(pj + 1) * CW + pi + 1] * CELL;
 	double x0 = xo + (double)i * CELL, x1 = x0 + CELL, z0 = zo + (double)j * CELL, z1 = z0 + CELL;
@@ -628,7 +633,9 @@ void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<flo
 	Vector3 nrm = V(-((y10 + y11) - (y00 + y01)) * 0.5 / CELL, 1.0, -((y01 + y11) - (y00 + y10)) * 0.5 / CELL).normalized();
 	if (sm[(size_t)pj * W + pi] == 1)         // the bend's own tops: emit_bends
 		buf.quad(V(x0, y00, z0), V(x1, y10, z0), V(x1, y11, z1), V(x0, y01, z1), nrm, col, col, col, col, tb.kind[mb >> 2], std::fabs(y00 - y11) > std::fabs(y10 - y01), mb);
-	const Color seam = scale(col, 0.82);
+	const Color seam = scale(col, land ? 0.9 : 0.82);      // a page's low edge is the same ground bending, in its own stuff
+	const double skd = land ? (double)tb.kind[mb >> 2] + 0.25 : KIND_SOIL;
+	const int smb = land ? mb : 0;
 	int p = pj * W + pi;
 	struct E { int nb; Vector3 a, b, out; };
 	const E edges[4] = { { -1, V(x0, y00, z0), V(x0, y01, z1), Vector3(-1, 0, 0) }, { 1, V(x1, y10, z0), V(x1, y11, z1), Vector3(1, 0, 0) },
@@ -639,14 +646,14 @@ void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<flo
 		if (std::fabs(da) < 0.001 && std::fabs(db) < 0.001) continue;
 		Vector3 q2 = V(e.b.x, ny, e.b.z), q3 = V(e.a.x, ny, e.a.z);
 		if ((std::fabs(da) < std::fabs(db) ? std::fabs(da) : std::fabs(db)) > SEAM_M && (da > 0.0) == (db > 0.0)) {
-			bank_seam(buf, tb, e.a, e.b, ny, da > 0.0 ? e.out : -e.out, tb.cls[mb >> 2] == 0, col);
+			bank_seam(buf, tb, e.a, e.b, ny, da > 0.0 ? e.out : -e.out, tb.cls[mb >> 2] == 0, col, da > 0.0 && bare_rock(mb >> 2));
 			continue;
 		}
-		if (da >= -0.001 && db >= -0.001) quad_facing(buf, e.a, e.b, q2, q3, e.out, seam);
-		else if (da <= 0.001 && db <= 0.001) quad_facing(buf, e.a, e.b, q2, q3, -e.out, seam);
+		if (da >= -0.001 && db >= -0.001) quad_facing(buf, e.a, e.b, q2, q3, e.out, seam, skd, smb);
+		else if (da <= 0.001 && db <= 0.001) quad_facing(buf, e.a, e.b, q2, q3, -e.out, seam, skd, smb);
 		else {
-			quad_facing(buf, e.a, e.b, q2, q3, e.out, seam);
-			quad_facing(buf, e.a, e.b, q2, q3, -e.out, seam);
+			quad_facing(buf, e.a, e.b, q2, q3, e.out, seam, skd, smb);
+			quad_facing(buf, e.a, e.b, q2, q3, -e.out, seam, skd, smb);
 		}
 	}
 }
@@ -732,7 +739,7 @@ void build_tile(Buf &buf, const Grid &g, const uint8_t *own_m, const Tables &tb,
 			for (int i = 0; i < T; i++)
 				if (sm[(size_t)(j + 1) * W + i + 1]) {
 					done[(size_t)j * T + i] = 1;
-					emit_graded(buf, tb, i, j, ch, own_m[j * T + i], hh, sm, xo, zo);
+					emit_graded(buf, tb, i, j, ch, own_m[j * T + i], hh, sm, xo, zo, tb.lip.size() == 5);
 				}
 	const Vector3 up(0, 1, 0);
 	for (int j = 0; j < T; j++)

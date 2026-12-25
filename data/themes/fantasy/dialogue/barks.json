@@ -227,7 +227,18 @@
    }
   ],
   "bark.fire.thank_player": [
-   "Bless you, stranger!",
+   {
+    "t": "Bless you, stranger!",
+    "when": [
+     "!listener.known"
+    ]
+   },
+   {
+    "t": "Bless you, {listener.first}!",
+    "when": [
+     "listener.known"
+    ]
+   },
    {
     "t": "That's it! More of that!",
     "tags": [
