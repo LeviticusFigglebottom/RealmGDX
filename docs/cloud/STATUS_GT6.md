@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 02:52 UTC (running: 1225_020956_switch-0e18 test_sk_magic_saves, 1225_023500_switch-country_gt6 test_n_roles_e2e; 9 suites waiting)
+Heartbeat: 2026-12-25 03:06 UTC (running: 1225_023500_switch-country_gt6 test_sk_magic_wilds, 1224_233500_switch-config_gt6 test_config_live_road_sims; 2 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
