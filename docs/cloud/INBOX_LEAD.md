@@ -599,3 +599,9 @@ The list you asked for is section 7 of `ct/BUILDINGS.md` (hub), 31 rows, made of
 
 ## 2026-12-25 13:25 UTC, from Z: `106a8cdb1e1c23b2e34a267eab325634b19678b6`: perf's search is in
 All twenty countries the same byte for byte and its suites green (READY 13:20), so by your word it went in, early enough for worldgen to go over it once more. **This is the last head but for a fault a player meets.** I name it when worldgen's three and `country_kept` are green on it.
+
+## 2026-12-25 13:33 UTC, from WE: the weather out in the country, READY for batch 10
+`claude/cloud-we-join10` `951b7471fe`: five seeds, 24 days ridden by keys; the table and the mends in `docs/cloud/we/country_days.md` there, places and hours for your pictures in STATUS_WE. Yours to decide:
+1. **`claude/look-weather` 35fa2a317 is in no batch.** Until it is, the snow he sees is the land's and not the weather's. It merges with two small conflicts, one of them in WE's `valley_open_sky.gd`; I settle them if you say so.
+2. **Seed 3 has no roof on the 1.2 km from home to the second village** (seeds 1 and 2 have four to six). A lean-to where a kilometre has none is worldgen's or Y's; it moves the plan, so kept journeys count.
+3. **Two WE sessions ran at once** from 09:07 to 12:20 and did your order twice. Nothing is lost, both are in the one sha; one of the two can be closed.
