@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-war_gt9 (part, 13 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (part, 12 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **8 pass, 10 red, 13 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 18
+- **9 pass, 10 red, 12 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 19
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
@@ -33,6 +33,7 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 | test_war_preset_frontier | d7bfed25 | **FAIL** rc=1 | 273 | 4.3 | 0 |
 | test_war_preset_wide | d7bfed25 | **FAIL** rc=1 | 536 | 4.5 | 0 |
 | test_war_preset_bound | d7bfed25 | **FAIL** rc=1 | 293 | 4.1 | 0 |
+| test_war_preset_old | 4d04747b | pass | 317 | 4.1 | 0 |
 | test_war_march (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 291 | 4.2 | 0 |
 | test_envoys (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 453 | 4.5 | 0 |
 | test_war_preset_frontier (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 207 | 4.0 | 0 |
