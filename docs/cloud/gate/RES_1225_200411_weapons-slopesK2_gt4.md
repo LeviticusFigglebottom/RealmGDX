@@ -4,6 +4,8 @@
 
 **test_rock_body, one row of eight red:** RB3 "17 stones lie on the level before the foot, the furthest 3.0 m out, 1 of them afloat or buried". The suite does not say which stone nor by how much. All other rows with their planted halves pass.
 
+**test_region_pages, one row red, the same as on the slopes and look branches before it** (RES_1225_170450_weapons-slopesG5f_gt8, RES_1225_155624_weapons-slopesG5a_gt10): Belorgard's shipped field cache. "shipped -", so no shipped file of the name this ground asks for (`voxel_field_0011eb522ce71acaaa021675.bin`) was found and the run read the one it had made itself; on and off ask for the same name. The cache wants baking for this ground.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_rock_body | - | RED (exit 1) | 47 | 2.9 | 0 | - | 12113817 |
