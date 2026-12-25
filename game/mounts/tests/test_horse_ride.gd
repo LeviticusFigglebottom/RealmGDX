@@ -286,6 +286,31 @@ func _drive(hb: HorseBody, secs: float, dir: Vector3, sprint := false, collect :
 		hb._step(dir, sprint, collect, DT, true)
 
 
+## A yard open toward her, him behind its far wall: she runs in and has to come out again to get to him.
+func _gate_dead_end() -> void:
+	var walls: Array[StaticBody3D] = [_wall(Vector3(20.0, 1.0, 0.0), Vector3(0.4, 2.0, 20.0)), _wall(Vector3(12.0, 1.0, 10.0), Vector3(16.0, 2.0, 0.4)),
+		_wall(Vector3(12.0, 1.0, -10.0), Vector3(16.0, 2.0, 0.4))]
+	var got := {}
+	for look: bool in [true, false]:
+		HorseComes.seeks = look
+		var hb := _horse("flat")
+		await physics_frame
+		await physics_frame
+		var him := Vector3(32.0, 0.0, 0.0)
+		hb.call_to(him)
+		var t := 0.0
+		while hb.mode == &"called" and t < 95.0:
+			hb.tick(DT)
+			t += DT
+		got[look] = [t, Vector2(hb.global_position.x - him.x, hb.global_position.z).length(), hb.global_position]
+		hb.free()
+	HorseComes.seeks = true
+	for w: StaticBody3D in walls:
+		w.free()
+	_ok("CALL", "called over a yard with one open side, she comes out of it and round", float(got[true][1]) < 4.0 and float(got[true][0]) < 45.0, "%.1f s, %.1f m from him" % got[true].slice(0, 2))
+	_ok("CALL", "planted: without her search she ends in the yard", float(got[false][1]) > 8.0, "%.1f s, %.1f m from him, at %s" % got[false])
+
+
 func _gate_wall() -> void:
 	var X := Vector3(1, 0, 0)
 	for speeds: Array in [[false, "at the trot"], [true, "at the gallop"]]:
@@ -381,6 +406,7 @@ func _run() -> void:
 		quit(_failed)
 		return
 	await _gate_wall()
+	await _gate_dead_end()
 	if OS.has_environment("WALL_ONLY"):
 		quit(_failed)
 		return
