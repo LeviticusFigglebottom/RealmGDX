@@ -12,6 +12,8 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **25 Dec 15:35 UTC.** Joined, runs going, not READY yet. Two faults of look's branch mended in it (a colour in the code, an open operator on a worker). The table on sleet, thaw and mud: `we/underfoot.md`; its point 1 (mud on 35 to 58 of 100 hours) is the lead's to decide.
 
+**25 Dec 20:15 UTC, new session, started; this one carries on.** The lead's decisions of 20:08 UTC. (1) mud later, sleet and thaw by name: `claude/cloud-we-mud`, on batch 10 as named (2671836802) with `cloud-we-underfoot` 759e5e061 in it. (2) the day's length by the season: `claude/cloud-we-daylight`, the list of readers first, `we/daylight.md`. If another WE session is awake: please write it here and start nothing.
+
 ## HANDOFF 25 Dec, 17:15 UTC (batch 10 with look's snow; read this one)
 **READY for Z, batch 10: `claude/cloud-we-join11` `a3c6a1506f2b19caefdaf225ba7fb6a97427360a`**, on `cloud-z-batch10` a8d79cee56. In it: `look-weather` 373164fcdd and `look-land-cap` 7ca677b33f, conflicts settled. No `chronicle/`, no DLL, no bake; `--import`.
 
