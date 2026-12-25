@@ -1,6 +1,6 @@
-# Result 1225_030042_motion-ride_gt4 (part, 03:17 UTC, 1 to come)
+# Result 1225_030042_motion-ride_gt4 (final)
 - branch: claude/prod-motion-ride; run on 8822956c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 5 pass, 1 not green; SCRIPT ERROR 0
+- 6 pass, 1 not green; SCRIPT ERROR 0
 
 **test_n_water_e2e: green, 63 of 63:** the couched lance strikes (10.8 m/s, triple damage), and he is beaten by the water after 12.2 s.
 **test_valley_mounts, 110 of 112:**
@@ -15,6 +15,7 @@
 | test_dismount_hillside | - | PASS | 41 | 2.5 | 0 | - | 8822956c |
 | test_ride_pose | - | PASS | 37 | 2.5 | 0 | - | 8822956c |
 | test_we_water_unit | - | PASS | 98 | 3.5 | 0 | - | 8822956c |
+| test_n_horse_e2e | --fixed-fps 60 | PASS | 184 | 4.2 | 0 | 1414 | 8822956c |
 
 test_valley_mounts, the failing lines:
 ```
@@ -22,5 +23,3 @@ test_valley_mounts, the failing lines:
   [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 105.1 us, idle 8.8 us, live average 167.1 us
 SUMMARY 110/112
 ```
-
-To come: test_n_horse_e2e
