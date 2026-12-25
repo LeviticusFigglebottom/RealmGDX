@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-25 03:09 UTC; running: test_region_entrances; 12 jobs queued or running
+Heartbeat: 2026-12-25 03:37 UTC; running: test_errands_walked test_pleas_play test_pleas_play_2; 8 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -176,3 +176,6 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-25 02:50 UTC: 1224_233500_switch-mixed-1_gt5: **test_ai_round_three, both alone on this box: country off mean 5.0, p95 6.9, p99 8.4 ms; country on mean 6.8, p95 11.3, p99 13.1 ms.** The budget (4 and 8) is missed either way here, other boxes read p95 3.4 to 4.5 on older trees, so that is the box. What the switch adds is about a third on the mean and two thirds on the p95 of the AI director's tick; the residents' share grows most (mean 1.8 to 3.0). One run each.
 - 2026-12-25 03:00 UTC: 1225_001114_country-map_gt5: From here on these rows run on 0acb6255 (the newest commit of claude/prod-ui-country-map; e72fd72e, the sha asked for, is in it): test_compass_goal, test_every_script_loads, test_map_old_save, test_map_wide, test_pages_ahead, test_place_book, test_place_signs, test_rumours_journey, test_rumours_model, test_whole_notices, test_wild_places_journey.
 - 2026-12-25 03:09 UTC: 1225_015054_perf-ground_gt5: test_region_safety: 89 of 90; the red row is a time, the loading card after 1269 ms (380 to 700 allowed). **More telling is the hold itself, 58 s until he is set down after the teleport; GT5 read 2.9 s for it on 23 Dec.** Two games ran beside on a slow box, so it runs once more alone.
+- 2026-12-25 03:13 UTC: 1225_015054_perf-ground_gt5: test_region_entrances: 48 of 49. N1, on the way out of entrance_site_2 the toast he sees is 'Your scouting improves: level 5.' and not the place's name; the row reads one toast only, so another notice in the same moment is enough to turn it red. Not run a second time.
+- 2026-12-25 03:22 UTC: 1225_015054_perf-ground_gt5: test_region_safety alone on the box: the card after 778 ms (700 allowed), the hold 14.3 s. So most of the 58 s was load, and the card's row misses by 78 ms on a box about twice as slow as most: a number, no verdict. The 14 s are still far from the 2.9 s of 23 Dec (on batch 5, another box); where the row is green on c41e50f6 its RES has the hold to compare.
+- 2026-12-25 03:30 UTC: 1225_005923_cloud-mq-next6_gt5: From here on these rows run on 274d7ccf (the sha the lane named READY at 02:12 UTC, in place of 093efc5f, which is in it): test_errands_walked, test_pleas_chronicle, test_pleas_play, test_pleas_play_2, test_story_anchor_reach, test_story_play_past, test_story_play_past_2, test_story_play_war.

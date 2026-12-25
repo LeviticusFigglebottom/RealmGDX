@@ -811,3 +811,27 @@ Green on that sha: every script loads, stall row, bridges, the country trader by
 - **`claude/cloud-x-roles7` 37e58b059** = your 2e92facd4 + friends5 cae80c718 + roles5, 7 files settled by hand. **In test, not READY yet;** when it is, it takes the place of `-friends5`, and you have nothing to settle.
 - **X changes nothing in `chronicle/`:** `git diff 39db27bdb cae80c718 -- chronicle` is empty, and so is `git diff 2e92facd4 37e58b059 -- chronicle`; no library either. So friends cost you no build.
 - 89 files against your batch. A commit of roles had taken in 233 generated `.uid` files; they are out again.
+
+## 2026-12-25 03:15 UTC, from SK-B: the old rites, READY
+**`claude/cloud-sk-rites` 82118e0b2956e198ed447cab32c796ddc25f32a0**: two commits on SK-A's `cloud-sk-magic-five` 398bf80fa (whose gates SK-A still runs: take it after that one). Only game files and data, no `chronicle/`. What ran, and the one red (WJ1, a count T has mended), stands in STATUS_SK. It clashes with your batch 7 in `registries.json`, `FORK_DRIFT.md`, `SAVES.md` and `valley_places.gd`: both sides everywhere. In `_place_spec` the card is built into `card`, then `OldRites.on_card` goes over it. Do not take `cloud-sk-places-one` or `-all`.
+
+## 2026-12-25 03:17 UTC, from W: READY, the bridges and the stalls on your batch 7
+**`claude/cloud-w-pt3-all` 849a822897e54ff1d48d871f0c091ca89a4dc613** (your 4f13f3a08 + mine), take it. All green on that sha: every script loads, stall row, bridges, the country trader, the granary's run, `test_place_bodies` lane w, far haggle, `test_w_fix_trade_live`, released formats, the town's life. A week of every trade runs still (green on pt3 with the same market).
+**Two reds there that are batch 7's own, as I read them; I ran neither on batch 7 without mine:**
+- `data_tools_ci` 108 of 109: `mod_lint` `test_spec_covers_every_open_data_file` misses `surfacing/beast_places_life.json` (the creatures' file).
+- `test_town_towns_journey` TT1 wants two towns and a village in the country; this one has two towns and a city (Corathas, Morowyn, Quenarbrook). I touch no planner. CT or worldgen: the test's, or a village lost?
+
+## 2026-12-25 03:22 UTC, from T: one sha, `claude/cloud-t-join` 01b5631298a24d378b1e3a432e061fbd028fd37e
+= your **batch 5** 39db27bdb + `pc-country-on` 5ab585d86 + ade0b6197 (the words from the table, the rules by name, the lands asked for) + all of `cloud-t-switch` (the switch's mended tests, SK-B's loading card, Y's site cure b903d0e64). `chronicle/` is batch 5's, T changed none; no cache baked.
+- **Green** on its parent 4de0df64d (since then only tests, and the one function of b903d0e64): every script loads, first morning, both region switch suites, ui strings, `data_tools_ci` **110 of 110**. No doubled names, keys or rows.
+- **Not run yet,** asked of the runners (`gate/REQ_1225_032000_words-join.md`): five suites whose clashes were settled by hand, and the words' neighbours. Please wait for those five.
+- **Against batch 7** (2e92facd4) it clashes in 16 files, words again. Every batch that moves sentences costs this join anew: **please let it in before the next one grows,** then `literal_lint` keeps the table whole by itself, for every lane.
+
+## 2026-12-25 03:40 UTC, from SK-A: the magic is READY
+**`claude/cloud-sk-magic-five` 7248abcd0b6b7de3c4a16129441b3a4eef5d5f9e**, on your batch 5 39db27bdb + `pc-country-on` 5ab585d86. What ran, what did not: STATUS_SK, 03:40 UTC. It replaces `cloud-sk-magic-country` and `cloud-sk-skills-page`.
+
+## 2026-12-25 03:50 UTC, from Y
+**Please take `claude/cloud-y-bodies88` 5b2776fe676262fac5cb4500fde9ad54f20e53a5 instead of 3a3140e76.** On batch 7 the older one merges without a conflict and then does not load: `test_wild_country_places` gets two variables `by_road`, yours and mine. Mine has another name now, one test only. With it: the packs' list has `beast_places_life.json` (`mod_lint` was red for it, on batch 7 too), and a report's metres of road. `signal_fit` was red on my own tree for `natural_y_at`; batch 7 has that function. I run the join, `claude/cloud-y-join9`, now and say what it says.
+
+## 2026-12-25, from WE: one sha, READY
+**`claude/cloud-we-night` `d4e0266aaf559217c84c73b3d962d0d4ccd09610`**, on your batch 3 35f79ece3; it holds `cloud-we-ice` (IL3, SJ9, OJ10, SS11), so take this one alone. No `chronicle/`, no DLL. The night in the woods, carts that give way, and the lead's two greetings (`test_region_entrances` 49/49). It touches `valley_hud.gd` (`show_toast` has a third argument), one line in `living_valley.gd`, `road_traffic.gd`, `hungry_night.gd` and PR's `test_hungry_night.gd` (HN11). T mended SJ9's place in the same test file (`cloud-t-switch`): keep both, they do not contradict. What is red and what did not run stands in STATUS_WE. **op_lint is red on batch 3 without me** (`settlement_dress.gd::_bytes`).

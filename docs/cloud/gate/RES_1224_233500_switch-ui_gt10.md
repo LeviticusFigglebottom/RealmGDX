@@ -55,8 +55,8 @@
 | test_press_every_button | 4d04747b | pass | 408 | 4.6 | 0 |
 | test_m6_integrated | 4d04747b | pass | 42 | 2.6 | 0 |
 | test_world_key_receivers (REALM_REGION=0) | 4d04747b | **FAIL** rc=3 | 299 | 4.0 | 0 |
-| test_every_card (only_fairy) | 4d04747b | pass | 100 | 4.0 | 0 |
-| test_every_card (only_fairy_REALM_REGION=0) | 4d04747b | pass | 74 | 3.9 | 0 |
+| test_every_card (only_fairy) | 4d04747b | (green so; no row for seen.py) | 100 | 4.0 | 0 |
+| test_every_card (only_fairy_REALM_REGION=0) | 4d04747b | (green so; no row for seen.py) | 74 | 3.9 | 0 |
 | trace_gt10_keys (copy_that_names_the_card) | 4d04747b | **FAIL** rc=3 | 370 | 4.3 | 0 |
 
 **test_world_key_receivers** @ 4d04747b (rc=3, 315 s)

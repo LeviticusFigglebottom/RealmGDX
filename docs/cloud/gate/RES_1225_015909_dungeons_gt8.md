@@ -1,9 +1,19 @@
-# Result 1225_015909_dungeons_gt8 (part, 20 to come, 03:07 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 16 to come, 03:35 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_site_puzzles [alone] | PASS | 0 | 228 | 0 | 0 |
 | build_1 | **FAIL** | 1 | 407 | 0 | 0 |
+| build_2 | **FAIL** | 1 | 396 | 0 | 0 |
+| build_3 | PASS | 0 | 423 | 0 | 0 |
+| build_4 | PASS | 0 | 742 | 0 | 0 |
+
+**test_site_puzzles [alone]** (rc=0, 228 s)
+```
+  [PASS] [T1] the riddles' own runtime under 90 s -- 53420 ms, beside 124966 ms for the plans
+=== 27 passed, 0 failed ===
+```
 
 **build_1** (rc=1, 407 s)
 ```
@@ -20,8 +30,25 @@ time 380.2 s
 SUMMARY: 23/24 PASS, 1 FAIL
 ```
 
+**build_2** (rc=1, 396 s)
+```
+  [FAIL] [W:blight] 4 seeds, 10 levels walk clean (styles { "rootwork": 10 }) -- seed 24757 tier 4 L0: ["HEADROOM_LOW:28<32@(828, 44, 22)"]
+  [FAIL] [W:dragon_roost] 4 seeds, 10 levels walk clean (styles { "den": 8, "organic": 2 }) -- seed 24757 tier 4 L2: ["HEADROOM_LOW:29<32@(403, 34, 52)"]
+SUMMARY: 22/24 PASS, 2 FAIL
+```
+
+**build_3** (rc=0, 423 s)
+```
+SUMMARY: 20/20 PASS, 0 FAIL
+```
+
+**build_4** (rc=0, 742 s)
+```
+SUMMARY: 20/20 PASS, 0 FAIL
+```
+
 **Taken by GT8, 02:42 UTC: test_lord_halls, test_wide_bodies, test_site_dungeon_build, test_site_presets, test_site_dungeon_plan, test_site_content, test_site_puzzles, test_room_blueprints, test_site_kept, test_site_closed, test_barrow_ways_round, test_db_kinds, test_db_judge, test_db_bosses_unit, test_db_loot_rules, test_db_site_after, test_dungeon_space.** What is not named here is not mine.
 test_site_dungeon_build runs in five parts by --kinds, all 27 kinds. test_site_puzzles runs with every other game on the box suspended.
 
-**test_site_dungeon_build, geode seed 16838 tier 3, level 0: headroom 30 where 32 are asked, at (34, 40, 369).** The whole suite was green on claude/prod-geode-blight a30b3cc9 (GT7), so it came with the join or the cave walls after it.
+**test_site_dungeon_build, one pattern so far: HEADROOM_LOW, one spot each, 28 to 30 where 32 are asked.** geode seed 16838 tier 3 level 0 at (34, 40, 369); blight seed 24757 tier 4 level 0 at (828, 44, 22); dragon_roost seed 24757 tier 4 level 2 at (403, 34, 52). The dragon roost was clean on claude/prod-cave-walls 0f9df624 (RES_1224_191029, the same seeds) and geode and blight on claude/prod-geode-blight a30b3cc9 (GT7). What lies between is the join and e523e50c, which breaks "the rock under the dome" at every height: a guess, not traced, that the broken rock hangs into the way.
 

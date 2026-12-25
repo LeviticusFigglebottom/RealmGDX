@@ -1,5 +1,11 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-25 03:35 UTC. The third sha is now `5b2776fe676262fac5cb4500fde9ad54f20e53a5`** (`claude/cloud-y-bodies88`), not 3a3140e76: on batch 7 the older one merged without a conflict and then did not load (one test, a name twice). Added since: that name, the packs' list for `beast_places_life.json`, a report's metres of road.
+- **Data tools on 3a3140e76:** 107 of 109; `mod_lint` was that list and is mended (not run again yet); `signal_fit` misses `natural_y_at`, which batch 7 has.
+- **Running: the join with batch 7** (`claude/cloud-y-join9`): 3,265 scripts load; country places, elders, band, all bodies, G32 to come. The container was restarted at 03:31, so they began again.
+- **Built, tested by data only (8 of 8), being played now: `claude/cloud-y-threads`** (PR's third reading): four threads more, each told only in its own kind of world (the dead walk, a wild land, outlaws, trade), and the first one he meets is his world's.
+- **Asked of the lead:** may the wood's three wolves start on nobody by day in calm worlds?
+
 **2026-12-25 03:05 UTC. READY, the third sha: `claude/cloud-y-bodies88` `3a3140e7659529144ba7802048810c681b01307d`.** All 88 kinds are more than a mark now: 73 have a body of their own, the other 15 are DB's mouths. No C++, no libraries. No conflict with Z's batch 7 2e92facd4 or `claude/pc-country-on` 0e1889845.
 - **New since the second sha 760f0e99d:** DB's mouths (31ca4fe0b), W's bridges up to 16 m, news by place and distance, fourteen different blessings, no rope at the altar, elders in the open country's towns, dens in the open and not in thickets, U's road retry (seed 5: 9 places by its roads), the toll-takers' notice names the sum.
 - **On this very sha:** 3,050 scripts load, places_data 19/19, band PLACES 10/10; theme, copy and land lint clean, op lint clean on the parent.

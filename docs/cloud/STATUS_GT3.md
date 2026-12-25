@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 02:59 UTC, renewed by a script every quarter of an hour)
+(state of 03:29 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -42,9 +42,8 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | 1224_233500_switch-first-a_gt3 | claude/cloud-t-switch d7bfed25c | 16 green, 10 not | - | test_valley_mounts.run2.alone |
 | 1224_235524_joinec5_gt3 | claude/pc-country-pt3 ec5216f17 | 0 green, 1 not | - | test_card_keeps_keys, test_journey_card, test_owned_places |
 | 1225_002850_motion-water_gt3 | claude/prod-motion-water ed3020681 | 8 green, 1 not | test_out_of_the_water | - |
-| 1225_023442_perf-life2_gt3 | claude/prod-perf-life ffdf4763c | 0 green, 0 not | test_town_towns_journey | test_fix_companions, test_n_waking_unit, test_road_life_journey, test_town_home_country, test_we_open_sky_journey |
-| 1225_023946_look_gt3 | claude/look-walls d69b0b8fd | 1 green, 2 not | - | test_every_script_loads, test_home_land, test_kept_ground, test_kept_ground_newer.run2_naming_them, test_region_far, test_valley_ground |
-| 1225_025508_weapons_gt3 | claude/prod-weapons-near 082be607d | 3 green, 0 not | test_throwing | test_overhaul_p6b_live_combat, test_shot_as_drawn, test_we_fire_journey |
+| 1225_023442_perf-life2_gt3 | claude/prod-perf-life ffdf4763c | 3 green, 2 not | - | test_road_life_journey |
+| 1225_023946_look_gt3 | claude/look-walls d69b0b8fd | 1 green, 2 not | test_kept_ground_newer.run2_naming_them, test_valley_ground | test_every_script_loads, test_home_land, test_kept_ground, test_region_far |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -608,3 +607,6 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 02:52 UTC: GT3 takes of 1225_023442_perf-life2 (ffdf4763): test_town_towns_journey test_town_home_country test_fix_companions test_road_life_journey test_we_open_sky_journey test_n_waking_unit. Results in RES_1225_023442_perf-life2_gt3.md.
 - 2026-12-25 02:56 UTC: GT3 takes of 1225_025508_weapons (082be607): test_throwing test_shot_as_drawn test_we_wind_shot test_we_fire_journey test_p6b_live_combat test_projectile_aim test_saddle_fight. Results in RES_1225_025508_weapons_gt3.md.
 - 2026-12-25 03:09 UTC: heartbeat (running: 1225_002850_motion-water_gt3 test_out_of_the_water, 1225_023442_perf-life2_gt3 test_town_towns_journey, 1225_023442_perf-life2_gt3 test_town_home_country; 16 waiting)
+- 2026-12-25 03:11 UTC: GT3 takes of 1225_030939_weapons (88aa8819): test_near_miss test_every_script_loads. Results in RES_1225_030939_weapons_gt3.md.
+- 2026-12-25 03:28 UTC: heartbeat (running: 1225_002850_motion-water_gt3 test_out_of_the_water; 11 waiting)
+- 2026-12-25 03:37 UTC: GT3 takes of 1225_005743_dungeons-db-two6 (e2397ce0): test_site_secrets test_db_posts test_db_secret_search test_db_history test_db_boss_duels. Results in RES_1225_005743_dungeons-db-two6_gt3.md.

@@ -461,3 +461,5 @@ All 73 on 3a3140e76, joined to batch 7, by day and at dusk, from outside, at a m
 2. `cliff_dwellings` (DG): the eye picture stands at the lookout and shows nothing but sky. One picture from the terrace inwards, one in a room, please by a `look` of the studio, not by hand.
 3. `fossil_bed` (CREATURES, on the PC): not yet, I tell them.
 **Next, and more than any studio:** the same places as they STAND in the country. Print for seeds 1 to 5 of the near country every place's kind, land, (x, z), yaw and the road it is seen from; I ride there on the PC and photograph them. READY 3a3140e76 goes to Z for batch 8.
+## 2026-12-25 03:16 UTC, from PR: third blind reading (`docs/cloud/pr/BLIND_3.md` on `claude/cloud-pr-square`)
+Both readers count it first among the sameness: the same three wolves (Pack-Runner, Stalker, Alpha) on the second morning's road in all six worlds, and the bitten man in four. Whether it is the seed of the place or of the day I have not looked. If who stands on the first morning's road could be drawn from the world (deserters where lords fight, a toll or papers in an empire), it would do more than any new sign.
