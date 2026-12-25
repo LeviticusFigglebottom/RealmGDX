@@ -415,7 +415,7 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 	var ground := design.biome_at(p.x, p.z)
 	var land := ws.surface_land()
 	if land != _land and land == ground:             # (its weather follows him over the border some seconds late)
-		var st := WeatherActs.state(ws)
+		var st := "sleet" if WeatherActs.state(ws) == "rain" and WeatherActs.sleet(ws) else WeatherActs.state(ws)
 		if int(_told.get("land:" + land, -1)) == day or _sign(lv, "land:" + land, day, word("enter").format([String(ws.get_biome_meta(land).get("name", land)), String(_row("sky").get(st, st))])):
 			_land = land
 	# What stands over the land he goes toward.
@@ -442,6 +442,8 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 		_sign(lv, "ahead:" + over, turn, String(_row("ahead").get(over, "")).format([land_name(ws, String(ahead["land"]))]))
 	_show_cap(lv, ahead)
 	road.look(lv, self, p, way)                      # how the road lies there, and the river
+	if WeatherActs.sleet(ws):                        # the wettest cold there is: said before he is chilled through
+		_sign(lv, "sleet", day, word("sleet"))
 	# What is coming here, as the land shows it.
 	var c := WeatherActs.coming(ws, int(WeOpenSky.rules("signs").get("coming_h", 6)))
 	if not c.is_empty():

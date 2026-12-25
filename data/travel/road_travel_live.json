@@ -165,6 +165,8 @@
     "ground_mud_mount": "The way is deep in mud. She labours in it and will not give you her best.",
     "ground_snow_foot": "Snow lies deep here. Every step costs you, and you go slower.",
     "ground_snow_mount": "Snow lies deep on the way. She picks her feet up and goes slower.",
+    "ground_thaw_foot": "The snow is going to water. It is heavy to walk in, and there will be mud under it.",
+    "ground_thaw_mount": "The snow is going to water under her. She slips a little and minds her feet.",
     "way_slow_mud": " The roads are deep in mud: {hours} hours, where {dry} would do in dry weather.",
     "way_slow_snow": " Snow lies on the roads: {hours} hours, where {dry} would do on bare ground.",
     "way_slow_any": " It would be {dry} hours in better weather.",

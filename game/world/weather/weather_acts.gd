@@ -230,6 +230,20 @@ static func snow01(from: Variant) -> float:
 	return clampf(float(ws.ground_snow_bps) / 10000.0, 0.0, 1.0) if ws != null else 0.0
 
 
+## Rain that falls half ice: the sky's own rain or storm in air hardly over freezing (docs/cloud/we/underfoot.md).
+static func sleet(from: Variant) -> bool:
+	var ws := sim_of(from)
+	return ws != null and ws.systems_weather_enabled and not ws.surface_precipitation_blocked and ws.weather_state in ["rain", "storm"] \
+		and float(ws.ambient_temp_dc) < float(rules().get("sleet_c", 3.0)) * 10.0
+
+
+## Lying snow that goes to water now: the air is over freezing and no new snow falls.
+static func thaws(from: Variant) -> bool:
+	var ws := sim_of(from)
+	return ws != null and ws.systems_weather_enabled and not ws.surface_precipitation_blocked and ws.ambient_temp_dc > 0 \
+		and not ws.weather_state in ["snow", "blizzard"] and snow01(ws) >= float(rules().get("thaw_from", 0.05))
+
+
 ## How much more the mud of a land holds a foot, a hoof and a wheel than other mud: 1.0, more where the land's own data name a soil
 ## that clings when it is wet (a quirk of data/biomes, `clay` in the numbers).
 static func clings(bid: String) -> float:
