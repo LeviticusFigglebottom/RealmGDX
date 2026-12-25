@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:25 UTC, by GT5; 20 of 48)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:28 UTC, by GT5; 21 of 48)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -24,8 +24,9 @@
 | test_town_world | PASS | 105 | 2.6 | 0 | 0 |
 | test_three_difficulties | PASS | 96 | 2.5 | 0 | 0 |
 | test_living_clock_REGION_0 | **red** (exit 1) | 85 | 2.8 | 0 | 1 |
+| test_merchant_shop | PASS | 389 | 4.0 | 0 | 1 |
 
-Still to come: test_merchant_shop, test_town_feast, test_household_service, test_watch_and_century, test_living_den, test_fallen_ruler_told, test_world_sound, test_deed_sounds, test_heard_gauge, test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_town_feast, test_household_service, test_watch_and_century, test_living_den, test_fallen_ruler_told, test_world_sound, test_deed_sounds, test_heard_gauge, test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
