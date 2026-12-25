@@ -61,6 +61,8 @@ var attitude_seq := 0
 ## (player_id, cause) -> int: the fine the arrest card asks, when a host keeps a charge sheet (the valley's law asks
 ## for every charge it holds, not only the warrant's own crime). Unset: arrest_fine(cause).
 var arrest_fine_fn: Callable = Callable()
+## (player_id, cause) -> String: the charges that fine is for, from the same sheet. Unset: the warrant's own crime.
+var arrest_charge_fn: Callable = Callable()
 ## (player_id, npc) -> what this one could tell of the player's crimes, for a host that keeps a charge sheet (the
 ## valley's law): {bribe: {events, price, label, grave, victim}, threaten: {events, label, ...}}, a verb left out when
 ## it has nothing to be about. With it Bribe and Threaten are about that knowledge (_silence). Unset or {}: as ever.
@@ -159,13 +161,15 @@ func _ctx(player_id: int, npc: int, sess: Dictionary) -> Dictionary:
 	var arrest: Dictionary = sess.get("arrest", {})
 	if not arrest.is_empty():
 		c.listener.bounty = "%d %s" % [int(arrest.fine), coin_word]
+		c.listener.charge = String(arrest.charge)
 	return c
 
 
 func _address(c: Dictionary, npc: int) -> String:
 	for rule: Dictionary in grammar.voice.get("address_rules", {}).get("rules", []):
 		if grammar.eval_pred(String(rule.when), c):
-			return grammar.realise(String(rule.symbol), c, _seed(npc, "address"), {"transforms": false})
+			var a: String = grammar.realise(String(rule.symbol), c, _seed(npc, "address"), {"transforms": false})
+			return a if a == String(c.listener.get("rank_title", "")) else Grammar._lower_first(a, Grammar._known_names(c))   # "A word, neighbour, if you've a moment."
 	return "friend"
 
 
@@ -251,11 +255,13 @@ func _open(player_id: int, npc: int) -> Dictionary:
 		world_first = false
 		_tell_fate(player_id, npc, c, fate, lines, "town")
 	if world_first:
-		_line(lines, npc, _say(c, "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false}), "town")
+		_line(lines, npc, _world_word(c, npc, player_id, home != ""), "town")
+		if String((lines.back() as Dictionary).get("kind", "") if not lines.is_empty() else "") == "town":
+			(lines[-1] as Dictionary)["to_known"] = _world_word(c, npc, player_id, true)
 	elif _town_troubled():
 		var tl: Dictionary = Town.line(store, grammar, npc, player_id, "greet", _seed(npc, "town_greet", player_id), mem, overrides_for(player_id))
 		if first_meeting and not hostile and String(tl.get("reason", "")) in ["plenty", "want"] and not (c.get("world", {}) as Dictionary).is_empty():
-			tl = {"text": _say(c, "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false}), "deed": "", "reason": ""}   # a good season is not the news beside a war
+			tl = {"text": _world_word(c, npc, player_id, home != ""), "deed": "", "reason": ""}   # a good season is not the news beside a war
 		if not tl.is_empty() and (not hostile or String(tl.deed) in ["set_fire", "stole_in_need", "left"]):
 			_line(lines, npc, String(tl.text), "town")
 			if String(tl.deed) != "":
@@ -287,6 +293,12 @@ func _open(player_id: int, npc: int) -> Dictionary:
 	_converse(player_id, npc, 12 if first_meeting else 6, 0)
 	mem.mark_talk(npc, store.day_of(store.tick))
 	return _resp(player_id, npc, lines, _menu(player_id, npc, c, sess))
+
+
+## What marks this world, told at a first talk: to a stranger ("You'll be new."), or to one the speaker has known for years.
+## A line to a stranger carries the other as `to_known`, for whoever puts an old tie before it (OpeningDirector).
+func _world_word(c: Dictionary, npc: int, player_id: int, known: bool) -> String:
+	return _say(c, "world.rule_any" if known else "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false})
 
 
 ## The deed hook: the best Info row about this player the speaker has not told them yet, gated by salience,
@@ -332,7 +344,7 @@ func _about_player_rows(player_id: int, npc: int) -> Array:
 		var ev: Dictionary = store.events.get(int(r.event), {})
 		if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed"):
 			continue
-		if _actor(ev, E.R_AGENT) == player_id:
+		if _actor(ev, E.R_AGENT) == player_id and not Judge.took_bribe(store, npc, ev):
 			out.append(r)
 	return out
 
@@ -492,8 +504,10 @@ func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
 		m.append({"id": "topic:smalltalk", "label": _label(c, "menu.smalltalk", "Small talk")})
 		if not (c.get("world", {}) as Dictionary).is_empty():
 			m.append({"id": "topic:ruler", "label": _label(c, "menu.ruler", "What do you make of the rulers here?")})
+			if (c["world"] as Dictionary).has("far_city") and String(c.place.building_role) in ["tavern", "inn"]:
+				m.append({"id": "topic:road", "label": _label(c, "menu.road", "What lies down the road?")})
 		var role := String(c.speaker.role)
-		if role in ["role.merchant", "role.artisan", "role.farmer", "role.fisher", "role.laborer", "role.herder", "role.miner"] or String(c.place.building_role) in ["market", "tavern"]:
+		if String(c.speaker.age_band) != "child" and role in ["role.merchant", "role.artisan", "role.farmer", "role.fisher", "role.laborer", "role.herder", "role.miner"] or String(c.place.building_role) in ["market", "tavern"]:
 			m.append({"id": "topic:prices", "label": _label(c, "menu.prices", "Prices")})
 		if not _wanted_situation(npc).is_empty():
 			m.append({"id": "topic:work", "label": _label(c, "menu.work", "Work")})
@@ -540,8 +554,13 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 				"people":
 					# Play review item 17: the intro ("I don't gossip. But since you asked...") is followed by the
 					# gossip itself, about a real person the speaker knows of, and the menu names the others.
-					var pl: Array = [{"who": npc, "text": _say(c, "rumour.intro", _seed(npc, "people_intro"), player_id, {"transforms": false}), "kind": "topic"}]
+					var pl: Array = [{"who": npc, "text": _say(c, "people.intro" if grammar.has_symbol("people.intro") else "rumour.intro", _seed(npc, "people_intro"), player_id, {"transforms": false}), "kind": "topic"}]
 					var who := _people_known(npc, c)
+					# Somebody no one has told the player about today, among those the speaker knows best.
+					for i in mini(3, who.size()):
+						if not mem_heard_of(player_id, int(who[i])):
+							who.push_front(who.pop_at(i))
+							break
 					if not who.is_empty():
 						_topic_person(player_id, npc, int(who[0]), c, pl, true)
 					return _resp(player_id, npc, pl, _people_menu(npc, c, who.slice(1)))
@@ -569,6 +588,8 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 					_topic_town(player_id, npc, lines)
 				"ruler":
 					_topic_ruler(player_id, npc, c, lines)
+				"road":
+					_topic_road(player_id, npc, c, lines)
 		"people":
 			_topic_person(player_id, npc, int(arg), c, lines)
 		"attitude":
@@ -693,7 +714,7 @@ func _people_known(npc: int, _c: Dictionary) -> Array:
 	var town: Array = []
 	for id: int in store.persons.keys():
 		var p: Dictionary = store.persons[id]
-		if id == npc or out.has(id) or store.is_player(id) or (int(p.flags) & E.P_ALIVE) == 0:
+		if id == npc or out.has(id) or store.is_player(id) or store.is_visitor(id) or (int(p.flags) & E.P_ALIVE) == 0:
 			continue
 		var best := 0
 		for tv in (p.get("traits", []) as Array):
@@ -718,11 +739,27 @@ func _people_menu(npc: int, c: Dictionary, who: Array = []) -> Array:
 	return m
 
 
+## Whether anybody spoke to this player of `subj` today.
+func mem_heard_of(player_id: int, subj: int) -> bool:
+	return bool(memory(player_id).heard_today("subject", subj))
+
+
+## The pool that tells `subj`'s nature with its reason (ledger V126): a child's view, the resident's own lines, else anybody's
+## by trait, habit and deed.
+func trait_symbol(c: Dictionary, subj: int) -> String:
+	if String(c.speaker.age_band) == "child" and grammar.has_symbol("people.by_child"):
+		return "people.by_child"
+	var own := "people.known.%s" % String((store.extra.get(subj, {}) as Dictionary).get("key", ""))
+	return own if grammar.has_symbol(own) and grammar.any_holds(own, c) else "people.trait_gossip"
+
+
 ## One line about `subj` in the speaker's voice: by their bond, or their opinion; someone the speaker holds no edge to
 ## is spoken of by what the town says of their nature (the trait gossip), or else as a stranger. `gossip`: the opening
 ## line of "Tell me about someone", so the town's talk of a nature is preferred to "Can't say I know them well".
 func _topic_person(player_id: int, npc: int, subj: int, c: Dictionary, lines: Array, gossip: bool = false) -> void:
 	c.subject = Ctx.subject(store, npc, subj)
+	memory(player_id).note_fragment("subject", subj)
+	var nature := trait_symbol(c, subj)
 	var sym := ""
 	var bond := String(c.subject.bond)
 	var by_bond: Dictionary = {"spouse": "people.spouse", "kin": "people.kin", "lover": "people.lover", "rival": "people.rival",
@@ -732,10 +769,10 @@ func _topic_person(player_id: int, npc: int, subj: int, c: Dictionary, lines: Ar
 		sym = by_bond[bond]
 	elif int(c.subject.opinion) >= 30:
 		sym = "people.likes"
-	elif int(c.subject.opinion) <= -30:
-		sym = "people.dislikes"
-	elif (not known or gossip) and String(c.subject.pole) != "":
-		sym = "people.trait_gossip"
+	elif int(c.subject.opinion) <= -30 and not (String(c.subject.role) == "role.criminal" and String(c.subject.pole) != ""):
+		sym = "people.dislikes"              # (of an outlaw they say what he is known for)
+	elif (not known or gossip or String(c.subject.role) == "role.criminal") and String(c.subject.pole) != "":
+		sym = nature
 	else:
 		sym = "people.neutral"
 	# A secret lover is not discussed as a lover with strangers.
@@ -745,9 +782,12 @@ func _topic_person(player_id: int, npc: int, subj: int, c: Dictionary, lines: Ar
 		denied = true
 	# and the face knows it
 	var feel := "lying" if denied else String({"people.rival": "stern", "people.dislikes": "disgust", "people.likes": "pleased", "people.lover": "joy", "people.spouse": "pleased", "people.debt": "weary"}.get(sym, ""))
-	_line(lines, npc, _say(c, sym, _seed(npc, "people", subj), player_id, {"quirk_tics": false} if sym == "people.trait_gossip" else {}), "topic", feel)
-	if sym != "people.trait_gossip" and int(store.rel(npc, subj).get("familiarity", 0)) >= 120 and String(c.subject.pole) != "":
-		_line(lines, npc, _say(c, "people.trait_gossip", _seed(npc, "pole", subj), player_id, {"quirk_tics": false}), "topic")
+	_line(lines, npc, _say(c, sym, _seed(npc, "people", subj), player_id, {"quirk_tics": false} if sym == nature else {}), "topic", feel)
+	if sym != nature and int(store.rel(npc, subj).get("familiarity", 0)) >= 120 and String(c.subject.pole) != "":
+		_line(lines, npc, _say(c, nature, _seed(npc, "pole", subj), player_id, {"quirk_tics": false, "or_silent": true}), "topic")
+	var tie := PeopleTies.line(store, npc, subj, _seed(npc, "tie", subj)) if not denied else ""      # cloud MQ (G049): and whom they get on with, or do not
+	if tie != "":
+		_line(lines, npc, tie, "topic")
 
 
 func _topic_self(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
@@ -758,9 +798,13 @@ func _topic_self(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
 		if bool(store.quirk_reg[qi].get("visible", false)):
 			visible = true
 	if visible:
-		_line(lines, npc, _say(c, "quirk.self", _seed(npc, "self_quirk"), player_id, {"quirk_tics": false}), "topic")
+		_line(lines, npc, _say(c, "quirk.self", _seed(npc, "self_quirk"), player_id, {"quirk_tics": false, "or_silent": true}), "topic")
 	var amb: bool = grammar.pole_value(c, "ambitious") >= 30
-	_line(lines, npc, _say(c, "self.ambition" if amb else "self.content", _seed(npc, "self_amb"), player_id, {"quirk_tics": false}), "topic")
+	if String((c.speaker as Dictionary).get("ambition_line", "")) != "":
+		_line(lines, npc, String(c.speaker["ambition_line"]), "topic")
+		return
+	var wish := "self.child_wish" if String(c.speaker.age_band) == "child" and grammar.has_symbol("self.child_wish") else ("self.ambition" if amb else "self.content")
+	_line(lines, npc, _say(c, wish, _seed(npc, "self_amb"), player_id, {"quirk_tics": false}), "topic")
 
 
 func _topic_deeds(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
@@ -833,6 +877,22 @@ func _topic_ruler(player_id: int, npc: int, c: Dictionary, lines: Array) -> void
 	_line(lines, npc, _say(c, "world.fear" if (_seed(npc, "ruler_third") & 1) == 0 else "world.ways", _seed(npc, "ruler_world"), player_id, {"quirk_tics": false}), "topic")
 
 
+## "What lies down the road?", asked in an inn of the wide country: the city by name and quarter; where these parts have none, that,
+## and which place is the nearest thing to one, in the voice of who rules here (world.far.none.<rule>); then the other great place.
+func _topic_road(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
+	var w: Dictionary = c.get("world", {})
+	var sym := "world.far.here" if bool(w.get("far_here", false)) else "world.far.city"
+	if not bool(w.get("far_real", false)):
+		sym = "world.far.none.%s" % String(w.get("rule", "crown"))
+		if bool(w.get("far_here", false)):
+			sym = "world.far.none_here"
+		elif not grammar.has_symbol(sym):
+			sym = "world.far.none.crown"
+	_line(lines, npc, _say(c, sym, _seed(npc, "road"), player_id, {"quirk_tics": false}), "topic")
+	if String(w.get("far_town", "")) != "":
+		_line(lines, npc, _say(c, "world.far.town", _seed(npc, "road_town"), player_id, {"quirk_tics": false}), "topic")
+
+
 func _topic_prices(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
 	# A shopkeeper first says what the town's trouble does to prices (TownTalk town.price.<reason>).
 	if _town_troubled():
@@ -881,10 +941,12 @@ func _topic_prices_live(player_id: int, npc: int, c: Dictionary, lines: Array, l
 		sym = "prices.glut"
 	var line := _say(c, sym, _seed(npc, "prices", delta), player_id)
 	if sym != "prices.stable":
-		line += " (%d %s now, against %d in a fair season.)" % [int(c.price.now), coin_word, int(c.price.base)]
+		c.price.now_said = VoiceWords.money(1) if int(c.price.now) == 1 else "%d %s" % [int(c.price.now), coin_word]
+		c.price.base_said = str(int(c.price.base))
+		line += " " + _say(c, "prices.figures", _seed(npc, "prices_figures"), player_id, {"transforms": false})
 	_line(lines, npc, line, "topic")
 	if bool(live.get("dear_place_pays_more", false)) and String(c.price.dear_place) != "" and String(c.price.cheap_good) != "":
-		_line(lines, npc, _say(c, "prices.advice", _seed(npc, "prices_advice"), player_id), "topic")
+		_line(lines, npc, _say(c, "prices.advice", _seed(npc, "prices_advice"), player_id, {"or_silent": true}), "topic")
 
 
 func _wanted_situation(npc: int) -> Dictionary:
@@ -948,14 +1010,28 @@ func attitude_score(verb: String, player_id: int, npc: int, c: Dictionary, extra
 	if spec.is_empty():
 		return 0.0
 	var pl: Dictionary = store.persons[player_id]
-	var vars := {"speech": 30.0, "presence": float(pl.attributes[3]), "might": float(pl.attributes[0]),
+	var vars := {"speech": speech_of(player_id), "presence": float(pl.attributes[3]), "might": float(pl.attributes[0]),
 		"wits": float(pl.attributes[2]), "opinion": float(c.rel.opinion), "fame": float(c.listener.fame),
 		"infamy": float(c.listener.infamy), "armed": bool(c.listener.armed), "party_size": 0.0,
-		"familiarity": float(c.rel.familiarity), "r": float(extra.get("r", 1.0))}
+		"familiarity": float(c.rel.familiarity), "r": float(extra.get("r", 1.0)),
+		"bribe_against_liege": String(c.speaker.role) in ["role.guard", "role.soldier"]}   # he is sworn to the lord whose law it is
 	var score := float(spec.score.get("offset", 0))
 	for term: Dictionary in spec.score.get("terms", []):
 		score += _term(String(term.from), vars, c) * float(term.w)
 	return score
+
+
+## The attitude verbs' "speech" (0..100): what anybody has (30), and the player's charm on top (SkillBook, learnt by talking).
+## With no book it is 30, as before.
+const SPEECH_BASE := 30.0
+const SPEECH_FULL_AT := 200.0
+
+
+func speech_of(player_id: int) -> float:
+	var sl := int(store.slot_of(player_id)) if skill_book != null and store.has_method(&"slot_of") else -1
+	if sl < 0 or not skill_book.has_slot(sl):
+		return SPEECH_BASE
+	return clampf(SPEECH_BASE + (100.0 - SPEECH_BASE) * float(skill_book.level(sl, "charm")) / SPEECH_FULL_AT, SPEECH_BASE, 100.0)
 
 
 func _term(expr: String, vars: Dictionary, c: Dictionary) -> float:
@@ -1043,11 +1119,17 @@ func _stake(player_id: int, npc: int, verb: String, sess: Dictionary) -> Diction
 	return (stake_fn.call(player_id, npc) as Dictionary).get(verb, {})
 
 
+## Whoever is this honest is insulted by coin and takes none, whatever the luck and whatever it is for.
+const INSULTED := 60
+
+
 ## The chance that they agree to keep quiet. Coin: the asking price is already fair, so more of it than four days'
 ## living adds nothing; an honest one is hard to buy, harder over a grave crime or one done to them. Fear: Threaten's own.
 func silence_p(verb: String, player_id: int, npc: int, c: Dictionary, st: Dictionary) -> float:
 	if verb != "bribe":
 		return attitude_p(verb, player_id, npc, c)
+	if grammar.pole_value(c, "honest") >= INSULTED:           # not for silence either: he refused a purse, and a second one about the first
+		return 0.0
 	var income := maxf(float(store.persons[npc].wealth) / 65536.0 / 30.0, 0.5)
 	var add := -0.6 * float(maxi(grammar.pole_value(c, "honest"), 0)) - (20.0 if bool(st.get("grave", false)) else 0.0) - (10.0 if bool(st.get("victim", false)) else 0.0)
 	return attitude_p(verb, player_id, npc, c, {"r": minf(float(st.price) / income, 4.0), "add": add})
@@ -1119,6 +1201,8 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 	var income := maxf(float(store.persons[npc].wealth) / 65536.0 / 30.0, 0.5)
 	var p := attitude_p(verb, player_id, npc, c, {"r": coin / income})
 	var ok := roll < p
+	if verb == "bribe" and grammar.pole_value(c, "honest") >= INSULTED:
+		ok = false   # one whom the offer insults (below) does not take it, whatever the luck
 	attitude_seq += 1   # cloud SK: learning by doing reads the newest try
 	last_attitude = {"seq": attitude_seq, "verb": verb, "ok": ok, "npc": npc, "player": player_id, "p": p}
 	var pol := func(name: String) -> int: return grammar.pole_value(c, name)
@@ -1143,9 +1227,9 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 				store.submit_deed({"kind": "Bribe", "agent": player_id, "targets": [npc], "place": store.venue, "magnitude": 0.3,
 					"payload": [coin, 0], "witnesses": _witnesses(player_id, npc), "attribution": 0, "slot": store.slot_of(player_id)})
 			else:
-				var sym2 := "attitude.bribe.insulted" if pol.call("honest") >= 60 else "attitude.bribe.refused"
+				var sym2 := "attitude.bribe.insulted" if pol.call("honest") >= INSULTED else "attitude.bribe.refused"
 				_line(lines, npc, _say(c, sym2, _seed(npc, "bribe_fail", int(sess.turn)), player_id), "attitude", "angry" if sym2 == "attitude.bribe.insulted" else "stern")
-				if pol.call("honest") >= 60:
+				if pol.call("honest") >= INSULTED:
 					# The attempt becomes a witnessed Bribe Deed (no coin moves).
 					store.submit_deed({"kind": "Bribe", "subkind": "refused", "agent": player_id, "targets": [npc], "place": store.venue,
 						"magnitude": 0.3, "payload": [0, 0], "witnesses": _witnesses(player_id, npc) + [npc], "trace": 2,
@@ -1176,12 +1260,18 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 
 func _arrest_open(player_id: int, npc: int, sess: Dictionary, goal: Dictionary) -> Dictionary:
 	var fine := int(arrest_fine_fn.call(player_id, int(goal.cause))) if arrest_fine_fn.is_valid() else arrest_fine(int(goal.cause))
-	sess.arrest = {"cause": int(goal.cause), "fine": fine}
+	var charge := String(arrest_charge_fn.call(player_id, int(goal.cause))) if arrest_charge_fn.is_valid() else ""
+	if charge == "":
+		charge = Judge.charge_word(store, store.events.get(int(goal.cause), {}))
+	sess.arrest = {"cause": int(goal.cause), "fine": fine, "charge": charge}
 	var c := _ctx(player_id, npc, sess)
 	var row: Dictionary = store.info_row(npc, int(goal.cause))
 	c.fact = Ctx.fact(store, npc, row if not row.is_empty() else {"event": int(goal.cause), "hops": 1, "confidence": 200}, player_id, grammar)
 	var lines: Array = []
 	_line(lines, npc, _say(c, "threat.arrest", _seed(npc, "arrest", int(goal.cause)), player_id, {"quirk_tics": false}), "threat", "stern")
+	# Whatever way he puts it, he says what the fine is for.
+	if charge != "" and not String((lines.back() as Dictionary).text if not lines.is_empty() else "").contains(charge):
+		_line(lines, npc, _say(c, "threat.charge", _seed(npc, "charge", int(goal.cause)), player_id, {"transforms": false}), "threat", "stern")
 	var menu: Array = []
 	menu.append({"id": "arrest:pay", "label": "Pay the fine (%d %s)" % [fine, coin_word]})
 	menu.append({"id": "arrest:jail", "label": "Go quietly"})

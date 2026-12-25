@@ -47,6 +47,10 @@ var lost: Array = []              # {step, stage, saw, missing}: moments a playe
 var _tmp := ""
 
 
+var sit_out := false                # he means to let a clock run out: a night instead of the meeting that is due
+var chooser: Callable               # (ids on the card) -> the one to press: a player who has made up his mind where it shall end
+
+
 func _init(p_tree: SceneTree, p_tag: String) -> void:
 	tree = p_tree
 	tag = p_tag
@@ -410,7 +414,7 @@ func _by_the_streets(to: Vector3, stop: float) -> float:
 		for c: Vector2 in way:
 			var at := Vector3(c.x, 0.0, c.y)
 			var last := _flat(at, to) < 1.2
-			var near := stop if last else 0.6
+			var near := stop if last else (0.25 if _fine else 0.6)
 			if await _walk_until_stuck(to if last else at, near) > near + 0.1:
 				var q := pos()
 				var ahead := Vector2(at.x - q.x, at.z - q.z).normalized()
@@ -421,7 +425,8 @@ func _by_the_streets(to: Vector3, stop: float) -> float:
 			if v._is_any_modal_open() or _flat(pos(), from) > LOOK_M:
 				break
 	if _flat(pos(), to) > stop + 0.6:
-		print("  WALK stuck at (%.1f,%.1f,%.1f) on the way to (%.0f,%.0f); HUD '%s'; %d snags" % [pos().x, pos().y, pos().z, to.x, to.z, prompt(), _snags.size()])
+		print("  WALK stuck at (%.1f,%.1f,%.1f) on the way to (%.0f,%.0f); HUD '%s'; %d snags; %s" % [pos().x, pos().y, pos().z, to.x, to.z, prompt(), _snags.size(),
+			"held by '%s' %s" % [card_line().left(80), card_ids()] if v._is_any_modal_open() else "nothing open"])
 		_snags.clear()                                    # it led nowhere: what he took for walls is forgotten
 	return _flat(pos(), to)
 
@@ -452,12 +457,56 @@ func _way_round(to: Vector3) -> Array[Vector2]:
 			if _snags.has(c) or not space.intersect_shape(body, 1).is_empty():
 				grid.set_point_solid(c, true)
 	var ids := grid.get_id_path(a, b, true)
+	_fine = false
+	if ids.is_empty() or ids[-1] != b:
+		var fine := _way_out(to)
+		_fine = not fine.is_empty()
+		if _fine:
+			return fine
+	return _corners(ids, 1.0)
+
+
+static func _corners(ids: Array[Vector2i], cell: float) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for k in range(1, ids.size()):
 		if k + 1 < ids.size() and ids[k + 1] - ids[k] == ids[k] - ids[k - 1]:
 			continue                                      # straight on: only the corners
-		out.append(Vector2(ids[k]))
+		out.append(Vector2(ids[k]) * cell)
 	return out
+
+
+## Indoors and in a yard a door is a metre wide and stands between two whole metres: nearer than FINE_M he looks half a metre at a
+## time, with his own shoulders for a measure, for the way that brings him nearest to `to`. [] when he is as near as he gets.
+const FINE_M := 24.0
+var _fine := false                                     # the way he is on was found so: he keeps to its corners
+
+
+func _way_out(to: Vector3) -> Array[Vector2]:
+	var me := pos()
+	var a := Vector2i(roundi(me.x * 2.0), roundi(me.z * 2.0))
+	var r := int(FINE_M * 2.0)
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(a - Vector2i(r, r), Vector2i(r * 2 + 1, r * 2 + 1))
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	var space := v.get_world_3d().direct_space_state
+	var body := PhysicsShapeQueryParameters3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.36
+	shape.height = 0.9
+	body.shape = shape
+	body.exclude = [v.player_actor.get_rid()]
+	for x in range(a.x - r, a.x + r + 1):
+		for z in range(a.y - r, a.y + r + 1):
+			if Vector2i(x, z) == a:
+				continue
+			body.transform = Transform3D(Basis.IDENTITY, Vector3(x * 0.5, float(v.world.landscape.ground_y_at(x * 0.5, z * 0.5)) + 1.25, z * 0.5))
+			if not space.intersect_shape(body, 1).is_empty():
+				grid.set_point_solid(Vector2i(x, z), true)
+	var off := Vector2(to.x - me.x, to.z - me.z)
+	var goal := Vector2(me.x, me.z) + off.limit_length(FINE_M - 1.0)
+	var ids := grid.get_id_path(a, Vector2i(roundi(goal.x * 2.0), roundi(goal.y * 2.0)), true)
+	return _corners(ids, 0.5) if ids.size() > 3 else ([] as Array[Vector2])
 
 
 ## walk_keys, but a wall is noticed after three quarters of a second.
@@ -475,6 +524,11 @@ func _walk_until_stuck(to: Vector3, stop: float) -> float:
 		if _flat(pos(), to) < _flat(mark, to) - 0.25:
 			mark = pos()
 			still = 0
+		if still == 15:                                    # a rail or a low wall: he jumps it, as anybody would
+			Input.action_press(&"jump")
+		elif still == 20 or still == 0:
+			Input.action_release(&"jump")
+	Input.action_release(&"jump")
 	Input.action_release(&"move_forward")
 	Input.action_release(&"sprint")
 	await frames(2)
@@ -527,9 +581,19 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
+## Walks to a target by keys, and on again when somebody stopped him on the way with a question.
+func go(to: Vector3, stop := 2.2) -> float:
+	var left := INF
+	for _i in 4:
+		left = await _go(to, stop)
+		if left <= stop + 0.6 or not await LJ.answer_official(tree, v):
+			break
+	return left
+
+
 ## Walks to a target by keys and turns to face it: straight on first; where a house or a wall stops him, back to the
 ## green and out by the road that faces the target, as a player finds his way round town. Bounded.
-func go(to: Vector3, stop := 2.2) -> float:
+func _go(to: Vector3, stop := 2.2) -> float:
 	var from := pos()
 	var left := await _by_the_streets(to, stop)        # round what he sees standing in the way
 	if left > stop + 0.6 and not v._is_any_modal_open():
@@ -624,6 +688,7 @@ func sleep_flagon(why := "") -> int:
 		why += " (wait key: %s)" % w
 	step("sleep at the Flagon (E on the forecourt) " + why, "HUD said '%s'; clock +%d min; %s" % [pr, took, v.hud.get(&"_status_toast_lbl").text.left(120) if v.hud.get(&"_status_toast_lbl") != null else ""])
 	await close_all()
+	await idle(2.5)                                    # he wakes and looks about him: the stories look at the clock once a second, the goal line is written twice
 	return took
 
 
@@ -641,8 +706,10 @@ func wait_key() -> String:
 			if StoryEngine.hour_in(want_span, float(posmod(now + int(o["minutes"]), 1440)) / 60.0 + 0.1):
 				order = [String(o["id"]), "wait_hour"]
 				break
+	order.push_front("wait_meeting")
 	var chose := await _press_rest(order)
 	await LJ.through_night(tree, v)          # lane N: a night waited out in the open may be broken
+	await idle(2.5)                          # as after a night (sleep_flagon)
 	return chose
 
 
@@ -650,7 +717,7 @@ func wait_key() -> String:
 ## until dusk. Clicks the room when it is offered and enabled; by day waits until dusk, then asks again for the room.
 func _answer_inn() -> void:
 	for _round in 2:
-		var chose := await _press_rest(["sleep", "wait_dusk"])
+		var chose := await _press_rest(["wait_meeting", "sleep", "wait_dusk"])
 		if chose != "wait_dusk":
 			return
 		await frames(6)
@@ -689,6 +756,8 @@ func quick_save_load() -> bool:
 
 func step(action: String, result := "") -> void:
 	steps += 1
+	if v != null and is_instance_valid(v) and v.session != null:
+		note_came()
 	var p := pos() if v != null and v.player_actor != null else Vector3.ZERO
 	print("  STEP %d [%s %d MB] (%d,%d) %s => %s | goal '%s' | prompt '%s'" % [steps, clock_str() if v != null and v.session != null else "-", OS.get_static_memory_usage() / 1048576, roundi(p.x), roundi(p.z),
 		action, result, goal() if v != null else "", prompt() if v != null else ""])
@@ -711,14 +780,20 @@ func lost_here(stage: String, missing: String) -> void:
 		"compass_goal": compass_has_goal(), "missing": missing}
 	lost.append(row)
 	print("  LOST at step %d (%s): %s | on screen: %s" % [steps, stage, missing, str(row).left(400)])
+	# why, for whoever reads the log: what the stories offer here now, what the key would take, whether he is free to press it
+	var vs: Object = ValleyLife.of(v).provider("stories")
+	if vs != null:
+		print("    offered %s | the key takes %s | page open %s, held %s, seated '%s', he at %s, hour %.1f" % [str(vs.call(&"interact_candidates", v, pos(), Vector3.FORWARD)).left(300), str(v.interact_target()).left(200),
+			v._is_any_modal_open(), v.world.is_held(v.player_actor), v.player_actor.sitting, pos(), e.hour() if e != null else -1.0])
 
 
 # ------------------------------------------------------------------ playing a line
 
-var _seen_prompts := {}
+var alongs := 0                                       # how often he went along with a line's people instead of waiting in town
+var came_days := {}                                    # day -> which systems came to him of themselves (noted at every step)
 
 
-## The open card's subtitle names the line ("The War - act 2"); a lead's card too.
+## The open card's subtitle names the line; a lead's card too.
 func card_line_title() -> String:
 	return String(card_spec().get("subtitle", ""))
 
@@ -748,6 +823,8 @@ func answer_card(title: String, want: Array, avoid: Array, depth := 4) -> Array:
 			for id: String in ids:
 				if id in ["refuse", "no"]:
 					pick = id
+		elif chooser.is_valid():
+			pick = String(chooser.call(ids))
 		else:
 			for w: String in want:
 				if w in ids:
@@ -762,6 +839,10 @@ func answer_card(title: String, want: Array, avoid: Array, depth := 4) -> Array:
 			pick = "close"
 		var before := card_line()
 		var ok := await press_card(pick)
+		if pick == "story:along":
+			alongs += 1
+		while ValleyPassage.is_running(v):               # the days pass behind the card
+			await frames(1)
 		await frames(6)
 		step("click '%s' of %s on '%s'" % [pick, str(ids), sub], "ok=%s; the card said: %s; now: %s" % [str(ok), before.left(200), card_line().left(300)])
 		pressed.append(pick)
@@ -786,6 +867,11 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 			break
 		if save_after_stage >= 0 and meetings >= save_after_stage and not saved:
 			saved = await quick_save_load()
+		if sit_out:
+			sit_out = false
+			sleeps += 1
+			await sleep_flagon("(he lets the days run out)")
+			continue
 		var t := read_target_for(title)
 		if t.is_empty():
 			lost_here("iter %d" % it, "no pin or goal line says where %s goes on" % title)
@@ -860,32 +946,139 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 	return {"ending": journal_state(line_id), "iterations": steps, "walks": walks, "sleeps": sleeps, "asks": asks, "meetings": meetings, "days": day() - d0, "saved": saved}
 
 
-## A week after an ending: passes the nights until the map says "X has a word for you (title)", walks there, hears it and
-## goes. Returns the words on the card ("" when nobody came in twelve nights).
+# ------------------------------------------------------------------ living on after it
+
+## Lives `days` days on in the same journey after an ending, by keys: greets whoever is about on the green, morning and
+## afternoon; the second day goes and looks at what the ending left (nobody sends him: he passes its place); the third
+## listens to the singer; goes to the one who "has a word for you" when the map says so; sleeps at the Flagon. Every word he
+## is told is printed (LIVED) and returned: {said: [{day, who, kind, text}], mark, after, song}.
+func live_on(title: String, mark: Dictionary, days := 8) -> Dictionary:
+	want_span = ""
+	var out := {"said": [], "mark": "", "after": "", "song": ""}
+	var d0 := day()
+	while day() - d0 <= days:
+		var today := day()
+		await _hour_to(9.0)
+		if day() - d0 >= 1 and out["mark"] == "" and not mark.is_empty():
+			out["mark"] = await _look_at(mark["pos"], String(mark["prompt"]))
+			_lived("sees", String(mark["prompt"]), String(out["mark"]))
+		if day() - d0 >= 2 and out["song"] == "":
+			out["song"] = await _look_at(ValleyStories.anchor_pos("singer"), "singer")
+			_lived("the singer", "", String(out["song"]))
+		if out["after"] == "":
+			out["after"] = await _hear_after_now(title)
+		for _k in 2:
+			for l: Dictionary in await greet():
+				l["day"] = day() - d0
+				(out["said"] as Array).append(l)
+			await _hour_to(15.0)
+		if day() - d0 >= 7 and out["after"] != "":
+			break                                      # a week has gone by, and he has heard them all
+		if day() == today:
+			await sleep_flagon("(lives on, day %d after the ending)" % (day() - d0))
+		if day() == today:                             # the wait key landed before midnight
+			await close_all()
+			await wait_key()
+	return out
+
+
+func _lived(who: String, what: String, text: String) -> void:
+	print("  LIVED %s %s %s: %s" % [clock_str(), who, what, text.replace("\n", " ")])
+
+
+## Which of the three systems that come of themselves (OneVoice) came to him today, for the grading.
+func note_came() -> void:
+	came_days[day()] = ["stories", "matters", "onward"].filter(func(w: String) -> bool: return OneVoice.came(v, w))
+
+
+## The wait key until the clock says `to` or later today.
+func _hour_to(to: float) -> void:
+	for _i in 12:
+		var h := float(posmod(chron(), 1440)) / 60.0
+		if h >= to - 0.2:
+			return
+		await close_all()
+		await key(KEY_N)
+		await frames(8)
+		if await _press_rest(["wait_hour"]) == "":
+			return
+
+
+## Walks to a thing, looks for the prompt that names it, E, reads the card, "Go". "" when there was none.
+func _look_at(at: Vector3, words: String) -> String:
+	await close_all()
+	await go(at, 1.6)
+	var pr := await find_prompt(at, words)
+	step("walk to look: %s" % words, "HUD prompt '%s'" % pr)
+	if not pr.contains(words):
+		return ""
+	await key(KEY_E)
+	await frames(8)
+	var said := card_line() if card_open() else ""
+	await press_card("close")
+	await close_all()
+	return said
+
+
+## Greets one of the townspeople he sees out of doors (not the last six again). What was said beyond the greeting:
+## [{who, kind, text}] of the lines the three systems added.
+var _greeted: Array = []
+
+
+func greet() -> Array:
+	var best := 60.0
+	var who := ""
+	for a: ValleyResidents.Agent in v.ai_director.residents.agents:
+		if not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or a.age == "child" or a.key in _greeted.slice(-6) \
+				or a.pos.distance_to(FlagonDoor.of(v).entry()["door"]) < 9.0:
+			continue
+		var d := _flat(a.pos, pos())
+		if d < best:
+			best = d
+			who = a.key
+	if who == "":
+		return []
+	_greeted.append(who)
+	var out: Array = []
+	for _try in 2:                                        # he may have walked on meanwhile
+		await go(v.ai_director.residents.agent(who).pos, 1.6)
+		look_at(v.ai_director.residents.agent(who).pos)
+		await frames(4)
+		if prompt().contains("Talk") or prompt().contains("Hear"):
+			break
+	if prompt().contains("Talk") or prompt().contains("Hear"):
+		await key(KEY_E)
+		await frames(6)
+		var talk := ValleyTalk.of(v)
+		for l: Dictionary in talk.last_response.get("lines", []) if talk.is_open() else []:
+			if String(l.get("kind", "")) in ["stories", "onward", "matters"]:
+				out.append({"who": who, "kind": String(l["kind"]), "text": String(l["text"])})
+				_lived(who, "(%s)" % l["kind"], String(l["text"]))
+	await close_all()
+	return out
+
+
+## Passes the nights until the map says so, and hears it. "" when nobody came in sixteen nights.
 func hear_after(title: String) -> String:
 	want_span = ""
 	for _n in 16:
-		for p: Dictionary in pins():
-			var lbl := String(p["label"])
-			if not lbl.ends_with("has a word for you (" + title + ")"):
-				continue
-			var at := Vector3(float(p["x"]), 0.0, float(p["z"]))
-			var who := lbl.get_slice(" has a word", 0)
-			await close_all()
-			await go(at, 2.2)
-			var pr := await find_prompt(at, who)
-			step("walk to %s" % lbl, "HUD prompt '%s'" % pr)
-			if not pr.contains(who):
-				return ""
-			await key(KEY_E)
-			await frames(8)
-			var said := card_line() if card_open() else ""
-			step("E on '%s'" % pr, said)
-			await press_card("close")
-			await close_all()
+		var said := await _hear_after_now(title)
+		if said != "":
 			return said
 		await sleep_flagon("(a week after the ending)")
 	lost_here("after", "nobody had a word about it")
+	return ""
+
+
+## If the map says "X has a word for you (title)": goes there, hears it. The words on the card, or "".
+func _hear_after_now(title: String) -> String:
+	for p: Dictionary in pins():
+		var lbl := String(p["label"])
+		if not lbl.ends_with("has a word for you (" + title + ")"):
+			continue
+		var said := await _look_at(Vector3(float(p["x"]), 0.0, float(p["z"])), lbl.get_slice(" has a word", 0))
+		_lived(lbl.get_slice(" has a word", 0), "(a week on)", said)
+		return said
 	return ""
 
 
@@ -929,7 +1122,11 @@ func read_target_for(title: String) -> Dictionary:
 	if not mine.is_empty():
 		var row: Dictionary = mine[0]
 		row["why"] = "only the map pin '%s' (the goal line says '%s')" % [String(row["label"]), g.left(80)]
-		lost_here("pin only", "the goal line does not name the next meeting of %s; only the map pin does" % title)
+		var who_when := String(row["label"]).trim_suffix("(" + title + ")")
+		if who_when.contains(", "):                       # not yet: the pin says when, and the road may keep the goal line
+			lost_here("pin only", "the goal line does not name the next meeting of %s; only the map pin does" % title)
+		else:
+			lost_here("due, pin only", "%s is due and the goal line says something else" % title)
 		return row
 	# a lead of our line first, else any lead (its card will be turned down)
 	for r: Dictionary in leads:
@@ -1031,7 +1228,7 @@ func ask_innkeeper(title := "") -> String:
 	step("in at the Flagon's door; E on Marta; click 'Anyone need a hand?'", "talk open %s, row %s; she says: %s" % [str(panel != null), str(clicked), said])
 	var out_at: Vector3 = inn.call(&"vpos", preload("res://scenes/inn/inn_evening.gd").SPAWN_V)
 	var at_door := func() -> bool: return String((inn.call(&"interaction") as Dictionary).get("kind", "")) == "flagon_exit"
-	for attempt in 5:                                  # somebody in the way, or at his elbow: he tries again, as anyone would
+	for attempt in 8:                                  # somebody in the way, or at his elbow: he tries again, as anyone would
 		await _hold_w(func() -> bool: return Vector2(pc.actor.global_position.x - out_at.x, pc.actor.global_position.z - out_at.z).length() < 0.8, func() -> void: _face_in(pc, out_at), 25.0)
 		for turn in 8:
 			if bool(at_door.call()):
@@ -1041,8 +1238,13 @@ func ask_innkeeper(title := "") -> String:
 		if bool(at_door.call()):
 			await key(KEY_E)
 			break
-		print("  INN no way out yet (try %d): %.1f m from the door, HUD kind '%s'" % [attempt + 1, _flat(pc.actor.global_position, out_at), String((inn.call(&"interaction") as Dictionary).get("kind", ""))])
+		print("  INN no way out yet (try %d): %.1f m from the door at %s, HUD kind '%s', panel open %s, seated %s, physics %s" % [attempt + 1, _flat(pc.actor.global_position, out_at), pc.actor.global_position, String((inn.call(&"interaction") as Dictionary).get("kind", "")),
+			panel != null and bool(panel.get(&"visible")), str(inn.get(&"seated")), pc.is_physics_processing()])
 		await idle(1.0)
+		var me: Vector3 = pc.actor.global_position         # a guest or a bench in the straight line: round it, one side and then the other
+		var ahead := Vector3(out_at.x - me.x, 0.0, out_at.z - me.z).normalized()
+		var by := me + ahead.rotated(Vector3.UP, (1.0 if attempt % 2 == 0 else -1.0) * 1.2) * (1.2 + 0.6 * attempt)
+		await _hold_w(func() -> bool: return Vector2(pc.actor.global_position.x - by.x, pc.actor.global_position.z - by.z).length() < 0.3, func() -> void: _face_in(pc, by), 2.5)
 	t0 = Time.get_ticks_msec()
 	while String(launcher.get(&"active_scene_id")) != "valley" and Time.get_ticks_msec() - t0 < 60000:
 		await frames(1)

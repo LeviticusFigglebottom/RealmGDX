@@ -3,6 +3,7 @@ extends CanvasLayer
 ## screen lists that layer's buttons and what each does ("LB + A  Flame"), in the player's words from
 ## data/input/actions.json. Read from PadLayers (what the binder applied, so a remap shows); no player singletons.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _KeyCapT := preload("res://ui/kit/ui_keycap.gd")
 const _Art := preload("res://ui/kit/ui_art.gd")
 const SKIN := "hud_iron"   # theme-lint: ok (the HUD art set's id, the same skin the controls help draws in)
@@ -45,7 +46,7 @@ func show_layer(mod: int) -> void:
 	for c in _rows.get_children():
 		c.queue_free()
 	var mod_cap := String(_KeyCapT.PAD_BUTTONS.get(mod, "?"))
-	_title.text = "%s held" % mod_cap
+	_title.text = ScreenWords.w("hud.held", {"mod_cap": mod_cap})
 	for row: Dictionary in PadLayers.layer_of(mod):
 		var l := Label.new()
 		l.text = "%s   %s" % [_KeyCapT.pad_token_text(String(row["base"])), String(row["label"])]

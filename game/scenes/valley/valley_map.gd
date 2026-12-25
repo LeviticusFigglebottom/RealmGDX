@@ -36,7 +36,7 @@ const HOME_NAME := "Belorgard"
 ## With the wide country off the one other village a traveller can stand in is Halungard (F7, "Halungard Uplands", two hours by
 ## the valley road): the roster's upland town goes by that name then, so that nobody hears two names for one place.
 const UPLAND_KEY := "north_upland"
-const UPLAND_NAME := "Halungard"         # RealmTravelSignpost.HAMLET_PLACE_NAME
+const UPLAND_NAME := "Halungard"         # RealmTravelSignpost.HAMLET_PLACE_NAME  # l10n: ok (a town's own name, the same in every tongue)
 const TWIN_NAME := "Far Belorgard"       # another town the Chronicle itself calls Belorgard (ChronicleFormat.tell_twin)
 
 const UPLAND_SLOT := 2                   # HAMLET_SLOTS' north_upland
@@ -136,6 +136,8 @@ const ROAD_EDGES := [
 ]
 
 var seed: int = 1
+var place_lands: Dictionary = {}      # cloud CT: the open country's places by settlement id, for their prices (LandWorth.bind)
+var ways_m: Dictionary = {}           # cloud W: metres by the country's roads, {settlement id: {settlement id: metres}} (RoadWays.between); {} without the country
 var hamlets: Array[Dictionary] = []
 var zones: Array[Dictionary] = []
 var roads: Array[Dictionary] = []
@@ -261,6 +263,7 @@ func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> vo
 		})
 
 	if not DataRoot.country_on():
+		ways_m = {}
 		plan_hamlets = []                          # a journey of the old valley opened over one of the country: none of its places
 	if not plan_hamlets.is_empty() and int(plan_hamlets[0].get("settlement_id", 0)) == int(hamlets[0]["settlement_id"]):
 		_apply_plan(chronicle, all_setls)          # a roster built again (a load) is the country's again
@@ -283,7 +286,8 @@ func adopt_plan(plan_in: Array, chronicle: Object, structure_states: Dictionary 
 			continue
 		var d := {"id": String((h as Dictionary).get("id", "")), "settlement_id": int((h as Dictionary).get("settlement_id", 0)),
 			"name": String((h as Dictionary).get("name", "")), "pos": RegionPlaces.hamlet_pos(h as Dictionary),
-			"biome": String((h as Dictionary).get("biome", "")), "culture": String((h as Dictionary).get("culture", ""))}
+			"biome": String((h as Dictionary).get("biome", "")), "culture": String((h as Dictionary).get("culture", "")),
+			"part": String((h as Dictionary).get("part", "")), "tier": int((h as Dictionary).get("tier", 0))}
 		if bool((h as Dictionary).get("hub", false)) and hub.is_empty():
 			hub = d
 		else:
@@ -328,6 +332,8 @@ func _apply_plan(_chronicle: Object, all_setls: Array) -> void:
 			"index": k,
 			"key": key,
 			"plan_id": String(ph["id"]),
+			"part": String(ph.get("part", "")),          # "town", "city" or "village" in the wide country
+			"plan_tier": int(ph.get("tier", 0)),
 			"kind": "hamlet",
 			"settlement_id": sid,
 			"name": sname,
@@ -488,9 +494,14 @@ func sync_from_chronicle(chronicle: Object, structure_states: Dictionary = {}) -
 				var tid := String(gd.get("theme_id", gd.get("core_token", "good")))
 				var pr := float(gd.get("price", 1.0))
 				var bnd := String(gd.get("band", "fair"))
+				var rt := float(gd.get("index_ratio", 1.0))
+				if place_lands.has(sid):   # cloud CT: a country place by its land
+					rt = LandWorth.place_ratio(self, sid, tid, rt)
+					pr = float(gd.get("base", 1.0)) * rt
+					bnd = LandWorth.band(rt)
 				prices_map[tid] = {
 					"price": pr,
-					"index_ratio": float(gd.get("index_ratio", 1.0)),
+					"index_ratio": rt,
 					"band": bnd,
 					"stock": float(gd.get("stock", 0.0)),
 					"demand": float(gd.get("demand", 0.0)),

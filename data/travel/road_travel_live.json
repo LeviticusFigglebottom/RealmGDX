@@ -7,6 +7,7 @@
     "encounter_out_m": 10.0,
     "party_reach_m": 5.0
   },
+  "way": {"doc": "Cloud W (FC, 25 December): one measure of time for the road post and for one who rides himself. In the open country a trip is as long as its roads are on the ground (game/world/region/road_ways.gd) and takes the hours that ground takes at these paces, by the day's own length. walk_mps: his own walk (RigActor.WALK). ride_mps: a trot on a road (3.9 x 1.15, data/ai/mounts.json) with rests. Whoever rides himself may canter and is there about a fifth sooner. off_road: how many times the straight line, where no road joins two towns.", "walk_mps": 2.8, "ride_mps": 4.2, "off_road": 1.4},
   "ferry": {
     "dest_hamlet": "west_lakeland",
     "home_hamlet": "hub_meadow",
@@ -122,6 +123,19 @@
     "plain": {"haggle.open": "\"What will it be?\"", "haggle.insult": "\"Is that a joke?\"", "haggle.lowball": "\"Too low. Try again.\"", "haggle.counter": "\"Meet me halfway.\"", "haggle.accept": "\"Done.\"", "haggle.walkout": "\"We are done here.\""}
   },
   "words": {
+    "great_k": "The greatest place of these parts",
+    "great_city": "{city}, a city, to the {way}",
+    "great_here": "{city}, the city you stand in",
+    "great_none_here": "No city; this is the nearest thing to one",
+    "great_none_crown": "No city this side of the mountains. {city}, to the {way}, is the nearest thing to one",
+    "great_none_vast": "The realm's cities lie over the mountains. Here it is {city}, to the {way}",
+    "great_none_feuding": "No city stands. {city}, to the {way}, still does",
+    "great_none_none": "No city. {city}, to the {way}. The gate shuts at dusk",
+    "great_none_colony": "No city yet. {city}, to the {way}, is the most roofs in one place",
+    "great_none_free_city": "No city. The greatest market is {city}, to the {way}",
+    "great_none_council": "No city, by vote. {city}, to the {way}, is the largest town",
+    "great_none_theocracy": "No city. The most bells are in {city}, to the {way}",
+    "great_none_chiefdom": "No city. The peoples meet at {city}, to the {way}",
     "trip_offer": "Take the road to {to} ({km} km, {hours} h)",
     "trip_offer_hint": "The clock runs {hours} hours on; road risk {risk}%. News waits at the other end.",
     "trip_arrive": " You would be there about {clock}.",

@@ -3,6 +3,19 @@
  "kind": "grammar",
  "doc": "What people say of the kind of world they live in (cloud PR; game/people/town_world.gd `world` facts). Conditions, never a preset's name, so a world of the player's own rules speaks too. A line says only what the walked world keeps.",
  "symbols": {
+  "world.far.city": ["{world.far_city}. Go {world.far_way} and keep to the highroad. You'll smell it before you see it.", "All roads end in {world.far_city}, sooner or later. It lies {world.far_way}. Sleep on the way; it's no ride for one afternoon.", "You want a city? {world.far_city}, {world.far_way} of here. Mind your purse at the gate.", "Half of what I pour comes up the road from {world.far_city}. It lies {world.far_way}, a good few hours in the saddle."],
+  "world.far.here": ["You're standing in it. There's nothing greater than {world.far_city} in these parts.", "Every road leads here, friend. That's why the beds cost what they do."],
+  "world.far.none_here": ["There's no city in these parts. We're the nearest thing to one, so mind your manners.", "People come from three days off and ask where the city is. I tell them: here, and wipe your boots."],
+  "world.far.none.crown": ["There is no city this side of the mountains. {world.far_city} is the nearest thing to one, {world.far_way} of here.", "The crown never gave these parts a city. We have {world.far_city}, {world.far_way}, and it gives itself airs enough."],
+  "world.far.none.vast": ["All that realm, and not one city out here. {world.far_city}, {world.far_way}, is where the tax goes to be counted.", "The empire's cities are over the mountains. Ours is {world.far_city}, {world.far_way}, if you squint."],
+  "world.far.none.feuding": ["A city? They'd have burned it by now. {world.far_city} still stands, {world.far_way}. That makes it the greatest place we've got.", "Every lord here says he'll build a city. {world.far_city} is as near as any came. It lies {world.far_way}, if the road's open."],
+  "world.far.none.none": ["No city. No crown, no city. There's {world.far_city}, {world.far_way}, and they bar the gate at dusk.", "Cities are for people who have a tomorrow. Try {world.far_city}, {world.far_way}. It's the most roofs you'll see in one place."],
+  "world.far.none.colony": ["Give us a hundred years and we'll have a city. For now it's {world.far_city}, {world.far_way}, and half of that is timber stacks.", "The cities are what we left. {world.far_city} is the greatest place out here, {world.far_way}. You can still count the chimneys."],
+  "world.far.none.free_city": ["We're free, and we're small. The greatest market in these parts is {world.far_city}, {world.far_way}.", "No city would have us, so we do without one. {world.far_city}, {world.far_way}, drives the hardest bargain hereabouts."],
+  "world.far.none.council": ["The council has voted for a city four times. {world.far_city}, {world.far_way}, is what we have.", "No city. There's {world.far_city}, {world.far_way}. They'll tell you it is one. Don't argue, it takes all day."],
+  "world.far.none.theocracy": ["The holy cities are far from here. The most bells you'll hear in these parts are in {world.far_city}, {world.far_way}.", "Heaven has cities. We have {world.far_city}, {world.far_way}."],
+  "world.far.none.chiefdom": ["Our people don't pile up in cities. When we must meet, it's at {world.far_city}, {world.far_way}.", "Walls make you slow. If you want a crowd, there's {world.far_city}, {world.far_way}."],
+  "world.far.town": ["And there's {world.far_town}, {world.far_town_way}. A decent bed and an honest smith.", "{world.far_town} lies {world.far_town_way}. Do your buying there; it's cheaper.", "If your horse is tired, stop at {world.far_town}, {world.far_town_way}."],
   "world.rule.none": [
    "Nobody rules here. We settle things among ourselves, loudly.",
    "Ruler? The nearest crown couldn't find us with a map.",
@@ -43,7 +56,21 @@
    "{place.faction} holds more towns than I could name. {place.ruler} will never see this one.",
    "One realm, nearly everywhere you can walk. People ask how long it'll hold.",
    "{place.ruler} rules from so far off that the orders arrive stale.",
-   "My grandfather said {place.faction} would last for ever. He said it less often towards the end."
+   "My grandfather said {place.faction} would last for ever. He said it less often towards the end.",
+   "The taxes find us from the far end of {place.faction}. Nothing else does.",
+   "A clerk came from the capital once. He asked us what we were called and wrote it down wrong.",
+   "I've sold wool to a man who'd walked forty days, and he'd never left {place.faction}.",
+   "They change the coins when {place.ruler}'s likeness gets old. That's how we get our news.",
+   "Big as it is, {place.faction} has never sent us a mason. The bridge we mended ourselves.",
+   "You can't fall out with {place.faction}. There's nowhere to go and sulk.",
+   "The soldiers pass through twice a year, and each time they ask the way.",
+   "There's a map of {place.faction} at the bench of justice. We're under the fold.",
+   "My cousin went to see the capital. He writes that he's nearly there. That was in spring.",
+   "When {place.ruler} sneezes it takes a month before we wish them good health.",
+   "They count us every ten years. I've been counted twice, and once as a barn.",
+   "There are people in {place.faction} who've never seen snow, and they pay the same tax for it.",
+   "Every law comes to us in a good hand, on good paper, and too late.",
+   "We had {place.ruler}'s father's name on the gate until last year. Nobody had told us."
   ],
   "world.rule.feuding": [
    "{place.ruler} is our lord this year. There are {world.realms_said} realms, and every one wants its neighbour's mill.",
@@ -200,6 +227,90 @@
     "when": [
      "world.wild <= 1"
     ]
+   },
+   {
+    "t": "Hedgehogs in the kindling. That's been this year's monster.",
+    "when": [
+     "world.wild <= 1"
+    ]
+   },
+   {
+    "t": "My aunt saw a bear. It was a stump, but it was a very good stump.",
+    "when": [
+     "world.wild <= 1"
+    ]
+   },
+   {
+    "t": "I lose more hens to my own dog than to anything in the woods.",
+    "when": [
+     "world.wild <= 1"
+    ]
+   },
+   {
+    "t": "The worst thing on our road is the hole by the second milestone.",
+    "when": [
+     "world.wild <= 1"
+    ]
+   },
+   {
+    "t": "Something howled at midwinter. By morning everyone had seen it, and no two alike.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "Shut your gate at dusk and you'll hear nothing worse than the neighbours.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "There's a wolf the shepherds blame. He'd need to be nine wolves.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "Carry a stick, and look as if you'd use it. That does for most things here.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "Keep to the road and the road keeps to you. That's what we tell children.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "If a thing out there has a bell on, it's a goat. If it hasn't, it's likely still a goat.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "I'd fear the ditch before the wolf. The ditch has had four of us.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "The dark's only the day with its hood up. I say that, and I walk faster.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "Foxes, and one very bad-tempered swan.",
+    "when": [
+     "world.wild <= 1"
+    ]
+   },
+   {
+    "t": "We bar the door against the wind, mostly.",
+    "when": [
+     "world.wild <= 1"
+    ]
    }
   ],
   "world.deep": [
@@ -352,6 +463,30 @@
    },
    {
     "t": "Everyone knows everyone here. By tomorrow they'll know you as well."
+   },
+   {
+    "t": "We're quiet people. You'll hear us say so all day long."
+   },
+   {
+    "t": "You can tell the hour here by who is quarrelling with whom."
+   },
+   {
+    "t": "There's a right way to stack wood here, and you'll be told it."
+   },
+   {
+    "t": "Leave a gate open and they'll talk of it till harvest. Shut one that was open and it's worse."
+   },
+   {
+    "t": "We share the oven and the well and, most winters, the cough."
+   },
+   {
+    "t": "Nobody here is rich, but one or two of us are tidy."
+   },
+   {
+    "t": "If you help with a roof, somebody helps with yours. It's written nowhere."
+   },
+   {
+    "t": "Half of us are cousins. The other half married one."
    }
   ],
   "+town.quiet": [
@@ -648,6 +783,30 @@
     "t": "You picked a time to come. #world.fear#"
    },
    {
+    "t": "You came by the road, then. #world.fear#"
+   },
+   {
+    "t": "I'll save you asking. #world.rule_any#"
+   },
+   {
+    "t": "People always want to know how it is here. #world.fear#"
+   },
+   {
+    "t": "Before you hear it wrong. #world.rule_any#"
+   },
+   {
+    "t": "New boots, or new here? #world.rule_any#"
+   },
+   {
+    "t": "You'll be wanting to know what's what. #world.rule_any#"
+   },
+   {
+    "t": "Set your pack down a moment. #world.fear#"
+   },
+   {
+    "t": "There, a new face. #world.fear#"
+   },
+   {
     "t": "Come to get away from the war? #world.far_war#",
     "when": [
      "world.far_a"
@@ -828,24 +987,24 @@
   ],
   "feast.none.dark": [
    "{feast.name|cap} is {feast.said}. We keep it indoors: a sheaf over the hearth, and the bar on the door.",
-   "They lit a fire in the square for it when I was small. Nobody lights one now. A fire can be seen.",
+   "There was dancing in the square for it when I was small. Nobody dances now. You could not hear what was coming.",
    "My mother danced at {feast.name}. I've never seen it danced.",
    "A crust each, and a word for whoever isn't here. That's what is left of the feast."
   ],
   "fate.heir.died": [
-   "{fate.old_ruler} died {fate.ago}. {fate.ruler|cap} rules {fate.realm} now.",
+   "{fate.old_ruler|cap} died {fate.ago}. {fate.ruler|cap} rules {fate.realm} now.",
    "You'll have heard about {fate.old_ruler}. Dead, {fate.ago}. It's {fate.ruler} we bow to now.",
    "They rang the bells for {fate.old_ruler} {fate.ago}. {fate.ruler|cap} got the seat, and half the old friends.",
    "We put {fate.old_ruler} in the ground {fate.ago}. Now it's {fate.ruler}, and nobody knows what to expect."
   ],
   "fate.heir.battle": [
-   "{fate.old_ruler} fell in battle {fate.ago}. {fate.ruler|cap} rules {fate.realm} now.",
+   "{fate.old_ruler|cap} fell in battle {fate.ago}. {fate.ruler|cap} rules {fate.realm} now.",
    "They carried {fate.old_ruler} home on a shield {fate.ago}. {fate.ruler|cap} was on the throne before the funeral.",
-   "{fate.old_ruler} rode at the front, {fate.ago}, and that was the end of it. We follow {fate.ruler} now."
+   "{fate.old_ruler|cap} rode at the front, {fate.ago}, and that was the end of it. We follow {fate.ruler} now."
   ],
   "fate.heir.gallows": [
    "They hanged {fate.old_ruler} {fate.ago}. {fate.ruler|cap} rules {fate.realm} now, and sleeps badly, I'd think.",
-   "{fate.old_ruler} went to the gallows {fate.ago}. A ruler, on a rope. {fate.ruler|cap} has the seat."
+   "{fate.old_ruler|cap} went to the gallows {fate.ago}. A ruler, on a rope. {fate.ruler|cap} has the seat."
   ],
   "fate.heir.sits": [
    "{fate.ruler|cap} rules {fate.realm} now. It happened {fate.ago}, and we're still getting used to it.",
@@ -854,11 +1013,11 @@
   "fate.coup": [
    "{fate.ruler|cap} threw {fate.old_ruler} out {fate.ago}, and took {fate.realm} by force. Mind what you say about it.",
    "It wasn't a crowning, whatever they call it. {fate.ruler|cap} came for {fate.old_ruler} {fate.ago}, with swords.",
-   "{fate.old_ruler} ruled us, and then one night {fate.ruler} did. That was {fate.ago}."
+   "{fate.old_ruler|cap} ruled us, and then one night {fate.ruler} did. That was {fate.ago}."
   ],
   "fate.claim": [
    "{fate.ruler|cap} claimed the throne of {fate.realm} {fate.ago}, and {fate.old_ruler} lost it.",
-   "{fate.old_ruler} is out and {fate.ruler} is in. It was {fate.ago}, and people still argue whose right it was."
+   "{fate.old_ruler|cap} is out and {fate.ruler} is in. It was {fate.ago}, and people still argue whose right it was."
   ],
   "fate.fallen": [
    "{fate.realm|cap} is no more. {fate.conqueror|cap} took the last of it {fate.ago}.",

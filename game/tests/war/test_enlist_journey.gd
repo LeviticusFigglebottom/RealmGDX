@@ -132,7 +132,7 @@ func _card_text() -> String:
 		return ""
 	var out: Array = []
 	_texts(c, out)
-	return " / ".join(out)
+	return " / ".join(out).replace("coppers", "copper")      # the cards count "1 copper, 15 coppers"; the rows below ask for the numbers
 
 
 func _texts(n: Node, out: Array) -> void:
@@ -254,6 +254,7 @@ func _wait(pred: Callable, cap_h: int, by_the_hour := false) -> int:
 			if why != _last_why:
 				_last_why = why
 				print("  .. no time passed at the inn (%s): %s" % [p.clock(), why])
+				print("     he stands at %s, held %s, below %s, the door at %s, he reads '%s', open: %s" % [v.player_actor.global_position, v.world.is_held(v.player_actor), v._in_dungeon, FlagonDoor.of(v).entry()["door"], v.hud.prompt_text(), v._is_any_modal_open()])
 			await _flagon("wait_hour")
 		if p.tick() == before:
 			await p.idle(1.0)
@@ -480,7 +481,7 @@ func _journey_serve() -> void:
 			print("  after battle %d: %s" % [fights, _card_text().left(500)])
 			await _click("go_on")
 	st = _st()
-	_ok("RISE", "made file-leader for what he did in the line: a higher wage", int(st.rank) >= 1 and _told("after").any(func(l: Dictionary) -> bool: return String(l.text).contains("You are made file-leader: 15 copper a day")),
+	_ok("RISE", "made file-leader for what he did in the line: a higher wage", int(st.rank) >= 1 and _told("after").any(func(l: Dictionary) -> bool: return String(l.text).contains("You are made file-leader: 15 coppers a day")),
 		"rank %d after %d battles, %d marks" % [int(st.rank), int(st.battles), int(st.marks)])
 	if int(st.rank) < 1:
 		return

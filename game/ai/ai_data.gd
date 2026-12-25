@@ -6,6 +6,7 @@ extends RefCounted
 ## One parse per file per run; every reader gets the same Dictionary and must treat it as read-only.
 
 static var _cache: Dictionary = {}
+static var version := 0              # goes up when the documents are read anew: who keeps a table of one asks here
 ## Workers read this too: a cache several threads write without a lock is freed twice or read half made.
 static var _lock := Mutex.new()
 
@@ -44,6 +45,7 @@ static func _load_locked(id: String) -> Dictionary:
 static func clear_cache() -> void:
 	_lock.lock()
 	_cache.clear()
+	version += 1
 	_lock.unlock()
 
 

@@ -167,7 +167,9 @@ func _lands(a: RigActor, dt: float) -> bool:
 	var here := Vector2(p.x, p.z)
 	var open := holes.any(func(h: Array) -> bool: return (h[0] as Vector2).distance_to(here) < HOLE_M)
 	var top := _top_at(p) if next != "" else 0.0
-	var holds := next == "thin" and not open and not a.in_water and p.y > top - 0.15 and p.y < top + 1.0     # a swimmer breaks through it
+	# A swimmer's feet hang deep under it: he breaks through. (`in_water` is no answer here: where the bank dips a hand under the water before
+	# the ice begins, his feet are wet for a frame as it takes him up, and asking it let him fall through what had just carried him.)
+	var holds := next == "thin" and not open and p.y > top - 0.15 and p.y < top + 1.0
 	_lay(holds, Vector3(p.x, top - RAFT.y * 0.5, p.z))
 	if k == "" or absf(p.y - top) > 0.3 or k == "thin" and not holds:
 		if k != "":

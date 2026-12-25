@@ -76,8 +76,9 @@ func _run() -> void:
 	for n: Dictionary in pl.nest_list:
 		names.append("%s@(%d,%d)" % [String(n.id), int((n.pos as Vector3).x), int((n.pos as Vector3).z)])
 	print("  places: ", ", ".join(names))
-	_gate("WJ1", pl.plan_list.size() >= 6 and pl.plan_list.size() <= int(pl.wp.valley["max_places"]) and shrine_id != "" and pl.nest_list.size() == pl.wn.ids.size(),
-		"the valley's wild places, the shrine among them, and its nests and grounds", "%d places, %d nests/grounds" % [pl.plan_list.size(), pl.nest_list.size()])
+	var own := pl.plan_list.size() - pl.country_list.size()      # with the open country on, its places are in the list too, under their own rule
+	_gate("WJ1", own >= 6 and own <= int(pl.wp.valley["max_places"]) and shrine_id != "" and pl.nest_list.size() == pl.wn.ids.size(),
+		"the valley's wild places, the shrine among them, and its nests and grounds", "%d places, %d of them the country's, %d nests/grounds" % [pl.plan_list.size(), pl.country_list.size(), pl.nest_list.size()])
 
 	# WJ2-WJ6: the wayside shrine.
 	var shrine := pl.pos_of(v, shrine_id)
@@ -103,9 +104,10 @@ func _run() -> void:
 		and int((store.slot(slot)["boons"] as Dictionary).get("wayfarers_grace", -1)) >= day and int(store.place(shrine_id).get("tended_until", -1)) > day
 		and rumours.any(func(r: Dictionary) -> bool: return String(r.get("rumor_id", "")).begins_with("wild_place:")),
 		"the offering: paid, healed, blessed, tended, talked of", "%s purse %d->%d hp %.0f->%.0f" % [String(pl.last_outcome.get("text", "")), purse0, v.session.surfaces.coin_of(slot), hp0, v.player_actor.vitals.hp])
-	LJ.press_card(v, "offer")
+	var lit := LJ.press_card(v, "offer")            # its button is shut now, and says why (cloud CT, S12)
+	pl.choose(v, "offer")                           # planted: asked for directly it is refused all the same
 	await _frames(3)
-	_gate("WJ6", String(pl.last_outcome.get("refused", "")) == "today" and v.session.surfaces.coin_of(slot) == purse0 - 2, "once a day", String(pl.last_outcome.get("text", "")))
+	_gate("WJ6", not lit and String(pl.last_outcome.get("refused", "")) == "today" and v.session.surfaces.coin_of(slot) == purse0 - 2, "once a day", String(pl.last_outcome.get("text", "")))
 	LJ.press_card(v, "leave")
 	await _frames(3)
 

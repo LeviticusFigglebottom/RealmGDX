@@ -58,7 +58,14 @@
     "deeds.what.Trespass": ["you {fact.kind|verb_past} {fact.target}#deeds.distortion#", {"t": "you were creeping round {fact.target} at night like a cat after cream#deeds.distortion#", "tags": ["whimsy"]}],
     "deeds.what.Rescue": ["you {fact.kind|verb_past} {fact.target}#deeds.distortion#", {"t": "you dragged {fact.target} out of {fact.place} by the collar#deeds.distortion#", "tags": ["folksy"]}, {"t": "you went back in for {fact.target} when nobody else would#deeds.distortion#", "tags": ["warm"]}],
     "deeds.what.Heal": ["you {fact.kind|verb_past} {fact.target}#deeds.distortion#", {"t": "you laid hands on {fact.target} and the fever broke#deeds.distortion#", "tags": ["pious"]}],
-    "deeds.what.Gift": ["you {fact.kind|verb_past} {fact.target}#deeds.distortion#", {"t": "you gave {fact.target} coin and asked nothing back#deeds.distortion#", "tags": ["warm"]}],
+    "deeds.what.Gift": [
+      {"t": "you {fact.kind|verb_past} {fact.target}#deeds.distortion#", "when": ["fact.subkind != errand", "fact.subkind != grain"]},
+      {"t": "you gave {fact.target} coin and asked nothing back#deeds.distortion#", "when": ["fact.subkind != errand", "fact.subkind != grain"], "tags": ["warm"]},
+      {"t": "you did {fact.target} a good turn#deeds.distortion#", "when": ["fact.subkind == errand"]},
+      {"t": "you went out of your way for {fact.target}#deeds.distortion#", "when": ["fact.subkind == errand"], "tags": ["warm"]},
+      {"t": "you brought grain when it was wanted#deeds.distortion#", "when": ["fact.subkind == grain"]},
+      {"t": "you put grain in the granary with your own hands#deeds.distortion#", "when": ["fact.subkind == grain"], "tags": ["folksy"]}
+    ],
     "deeds.what.Trade": ["you {fact.kind|verb_past} {fact.target}#deeds.distortion#"],
     "deeds.what.Bribe": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you've been greasing palms - {fact.victim}'s, for one#deeds.distortion#", "tags": ["sly"]}],
     "deeds.what.Threaten": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you had {fact.victim} shaking in their boots#deeds.distortion#", "tags": ["folksy"]}],

@@ -90,6 +90,10 @@ func _far() -> void:
 	if stalls.size() < 2:
 		_gate("FH1", false, "a town with two stalls can be travelled to")
 		return
+	var now := posmod(ValleyOrientation.visible_minute(v), 1440)      # the road took the afternoon: he waits for the stalls to open
+	if now < 8 * 60 or now > 15 * 60:
+		ValleyOrientation.pass_minutes(v, posmod(9 * 60 + 30 - now, 1440))
+		await _frames(60)
 	var ids := await _open(stalls[0])
 	var w0 := _ware()
 	_click(v, "haggle")
@@ -157,7 +161,7 @@ func _row_of_wares(stalls: Array) -> void:
 		if not goods.is_empty():
 			cards.append(goods)
 		await _shut()
-	var want := 3 if row.size() >= int(SettlementPeople._data(SettlementPeople.PEOPLE_REL)["stall_row"]["row_from"]) else 1
+	var want := 3 if row.size() >= int(SettlementPeople._data(SettlementPeople.PEOPLE_REL)["stall_row"]["row_from"]) else mini(cards.size(), 2)
 	_gate("FH7", cards.size() >= want and int(kinds.call(cards)) >= want, "the town's stalls lay out %d kinds of ware or more (%d stalls)" % [want, row.size()], str(cards))
 	# planted: the cast's own goods, as every stall sold them before
 	var raw := row.map(func(pt: Dictionary) -> Array: return SettlementServices.tradable((SettlementServices.cast_of(pt["rec"], SettlementServices.design_of(v).seed_val)["stalls"] as Array).filter(

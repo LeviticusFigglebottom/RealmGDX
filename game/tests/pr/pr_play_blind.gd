@@ -238,6 +238,41 @@ func look_round() -> void:
 		await p.idle(0.8)
 
 
+## What stands in the square and by the road: he reads each once, and takes the first answer offered; on later days he comes
+## back to whoever asked something of him.
+func read_square(again := false) -> void:
+	p.doing = "looking at what stands in the square"
+	for t: Dictionary in ValleyTownSights.things(v):
+		if again and not bool(t["row"].get("custom", false)):
+			continue
+		var at := Vector3((t["pos"] as Vector3).x, v.player_actor.global_position.y, (t["pos"] as Vector3).z)
+		await come(at, 1.6, day == 1)
+		var pr := ""
+		for k in 7:
+			p.look_at(at)
+			await p.frames(4)
+			pr = p.hud_prompt()
+			if String(v.interact_target().get("thing", "")) == String(t["id"]):
+				break
+			var a := TAU * k / 6.0
+			await p.walk_keys(at + Vector3(sin(a), 0, cos(a)) * 1.7, 0.5, 2.0)
+		if String(v.interact_target().get("thing", "")) != String(t["id"]):
+			continue
+		await p.key("E")
+		await p.frames(8)
+		show("In the square (%s)" % pr, card_words())
+		for id: String in p.card_ids():
+			var b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", id) as Button
+			if id != "close" and b != null and not b.disabled:
+				var said := b.text
+				if await p.press_card(id):
+					note("act", "", "I chose: " + said)
+					await p.frames(8)
+					show("Then", card_words())
+				break
+		await close()
+
+
 func read_board(take: bool) -> void:
 	p.doing = "reading the notice board"
 	if not await use("deeds_board", ValleyDeeds.NOTICE_BOARD_POS):
@@ -245,6 +280,7 @@ func read_board(take: bool) -> void:
 		return
 	show("The notice board", card_words())
 	if take and took == "":
+		var before := _marks()
 		for id: String in p.card_ids():
 			if id.begins_with("accept:") and await p.press_card(id):
 				await p.frames(8)
@@ -254,6 +290,10 @@ func read_board(take: bool) -> void:
 				if id.begins_with("accept:story:"):
 					took_line = id.trim_prefix("accept:story:")
 				note("act", "", "I took on: " + took)
+				await p.idle(2.5)                      # the map is written once a second
+				for k: String in _marks():
+					if not before.has(k):
+						_followed[k] = false
 				break
 	await close()
 
@@ -473,6 +513,9 @@ func try_errand() -> void:
 			pin = q
 	var at: Vector2i = pin.get("pos", Vector2i.ZERO)
 	p.log_row("the errand's mark", str(pin))
+	if pin.is_empty() and not _followed.is_empty():
+		await follow_marks()
+		return
 	if pin.is_empty():
 		note("act", "", "My errand has no mark on the map.")
 		return
@@ -495,6 +538,81 @@ func try_errand() -> void:
 		await p.go(to, 3.0)
 	note("act", "", "I went to the mark of my errand (%d m from where I stood). %s" % [roundi(from), "I could do there: " + p.hud_prompt() if p.hud_prompt() != "" else "There was nothing there for me to do."])
 	await p.idle(4.0)
+
+
+## The marks on his map now, {what it says: where}: the pins of what he knows (MapKnowledge), which the page draws.
+func _marks() -> Dictionary:
+	var out := {}
+	for m: Dictionary in MapKnowledge.of(v.session).world_pins(v.local_slot, int(v.session.chronicle.call(&"get_tick"))):
+		out[String(m["label"])] = Vector3(float(m["x"]), 0.0, float(m["z"]))
+	return out
+
+
+var _followed := {}            # mark -> whether he has been there
+
+
+## What he took on put a mark on his map: he goes there, speaks with whoever stands there and takes the first answer that is
+## no "later"; what that brings on the map he follows too. A way down he stands before and does not enter (one world a run).
+func follow_marks() -> void:
+	p.doing = "following the errand's mark"
+	for _k in 4:
+		var next := ""
+		var marks := _marks()
+		for k: String in _followed:
+			if not _followed[k] and marks.has(k):
+				next = k
+				break
+		if next == "":
+			break
+		_followed[next] = true
+		var at: Vector3 = marks[next]
+		var far := _far(at)
+		if far > 900.0:
+			note("act", "", "The mark (%s) lies %d m off. I did not go." % [next, roundi(far)])
+			continue
+		if far > 130.0:
+			await p.teleport(at + (v.player_actor.global_position - at).normalized() * 60.0)
+		await come(at, 1.8)
+		var pr := ""
+		for k in 9:
+			p.look_at(at)
+			await p.frames(4)
+			pr = p.hud_prompt()
+			if pr != "" and not pr.contains("Flagon"):
+				break
+			var a := TAU * k / 8.0
+			await p.walk_keys(at + Vector3(sin(a), 0, cos(a)) * 1.8, 0.5, 2.0)
+		if pr == "" or pr.contains("Flagon"):
+			note("act", "", "I went to the mark on my map (%s), and there was nothing there for me to do." % next)
+			continue
+		if ["enter", "go down", "go in", "climb"].any(func(x: String) -> bool: return pr.containsn(x)):
+			note("act", "", "I followed the mark on my map (%s) and stood before it: %s" % [next, pr])
+			continue
+		await p.key("E")
+		await p.frames(10)
+		var known: Array = []
+		for _d in 5:
+			var w := card_words()
+			if w.is_empty():
+				break
+			show("At the mark on my map (%s)" % pr, w.filter(func(t: String) -> bool: return t.length() < 12 or not known.has(t)))
+			known = w
+			var pick := ""
+			var said := ""
+			for id: String in p.card_ids():
+				var b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", id) as Button
+				if pick == "" and b != null and not b.disabled and not id in ["no", "refuse"] and not ["leave", "close", "later", "give_up"].any(func(x: String) -> bool: return id.contains(x)):
+					pick = id
+					said = b.text
+			if pick == "" or not await p.press_card(pick):
+				break
+			note("act", "", "I said: " + said)
+			await p.frames(10)
+		await close()
+		var now := _marks()
+		for k: String in now:
+			if not marks.has(k) and not _followed.has(k):
+				_followed[k] = false
 
 
 ## The notice said whom to ask and where, and the screen says who asks for him next: he goes there, hears it out and gives the
@@ -695,6 +813,11 @@ func bed() -> void:
 			break
 	day += 1
 	talked.clear()
+	await p.frames(180)
+	var up := card_words()
+	if not up.is_empty():                   # something was waiting to be told to him as he woke
+		show("As I got up", up)
+		await close()
 	state()
 
 
@@ -803,6 +926,7 @@ func _run() -> void:
 	await look_round()
 	p.doing = "walking to the town"
 	await p.go(Vector3(0, 0, -8), 3.0)
+	await read_square()
 	await talk_round(2, 90.0)
 	await read_board(true)
 	await read_stall(true)
@@ -818,6 +942,7 @@ func _run() -> void:
 	await bed()
 	# ---- the second
 	await read_board(true)
+	await read_square(true)
 	await talk_round(5, 130.0)
 	await wait_until(8.0)
 	await read_stall(true)
@@ -825,6 +950,11 @@ func _run() -> void:
 	await try_errand()
 	await road_walk(0, road_s)
 	await wait_until(20.0)
+	var due := StoryEngine.of(v.session)
+	if took_line != "" and String(due.stage_of(due.run_of(v.local_slot, took_line)).get("hours", "")) == "night":
+		await wait_until(21.3)
+	await p.frames(240)
+	await follow_errand()                  # who is told that somebody waits for him after dark goes there before he walks out
 	note("act", "", "I went out again after dark, at %s." % _clock())
 	await road_walk(0, road_s * 1.4, p.tick() - posmod(p.tick(), 1440) + 23 * 60)
 	probe("day2")
@@ -833,6 +963,7 @@ func _run() -> void:
 	await bed()
 	# ---- the third
 	await read_board(true)
+	await read_square(true)
 	await talk_round(4, 120.0)
 	await wait_until(8.0)
 	await read_stall(true)

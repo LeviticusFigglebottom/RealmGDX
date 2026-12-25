@@ -260,6 +260,28 @@ func _floor(lv: LivingValley, x: float, z: float) -> float:
 	return (r["position"] as Vector3).y if not r.is_empty() else NAN
 
 
+## The unaltered columns within a metre of the pit at cell `pit` that lie on nature's slope: how many, and how far (m) their floor is off it.
+func _rim_off(lv: LivingValley, e: ValleyEarth, pit: Vector2i) -> Vector2:
+	var seen := {}
+	var worst := 0.0
+	for c: Vector2i in e.ledger.tops:
+		if absi(c.x - pit.x) > 12 or absi(c.y - pit.y) > 12:      # his own pit: the country has holes of its own (the old cellar)
+			continue
+		for dz in range(-4, 5):
+			for dx in range(-4, 5):
+				var q := c + Vector2i(dx, dz)
+				if seen.has(q) or e.ledger.tops.has(q):
+					continue
+				var x := (float(q.x) + 0.5) * 0.25
+				var z := (float(q.y) + 0.5) * 0.25
+				var f := lv.world.terrain_field_at(x, z)
+				if f == null or not f.cell_bends(floori((x - f.x0) / 0.25), floori((z - f.z0) / 0.25)):
+					continue
+				seen[q] = true
+				worst = maxf(worst, absf(_floor(lv, x, z) - f.surface_at(x, z)))
+	return Vector2(float(seen.size()), worst)
+
+
 ## Open ground nobody minds, level for a few metres.
 func _free_ground(lv: LivingValley, e: ValleyEarth, deed := false) -> Vector2:
 	for r in range(70, 220, 6):
@@ -399,6 +421,19 @@ func _play(lv: LivingValley) -> void:
 		if absf((rr["position"] as Vector3).y - lv.world.ground_y_at(cx, cz)) > 0.01:
 			print("  (info) column %s: ground %.2f, ray %.2f on %s, plot %s" % [col, lv.world.ground_y_at(cx, cz), (rr["position"] as Vector3).y, rr["collider"], EarthLedger.plot_of(col.x, col.y)])
 	_ok("GROUND", "the hole's floor under a ray is the ground everybody walks by", off == 0 and not e.ledger.tops.is_empty(), "%d of %d columns differ" % [off, e.ledger.tops.size()])
+	var rim := _rim_off(lv, e, o)
+	EarthSnap.planted_steps = true                      # planted: the slope beside the hole taken for steps
+	for corner: Vector2i in [Vector2i.ZERO, Vector2i(3, 0), Vector2i(0, 3), Vector2i(3, 3)]:
+		e._touch(Vector3i(o.x + corner.x, e.ledger.top(o.x + corner.x, o.y + corner.y), o.y + corner.y))
+	await _wait_until(func() -> bool: return not e.busy(), 10.0)
+	await _frames(3)
+	var rim2 := _rim_off(lv, e, o)
+	EarthSnap.planted_steps = false
+	for corner2: Vector2i in [Vector2i.ZERO, Vector2i(3, 0), Vector2i(0, 3), Vector2i(3, 3)]:
+		e._touch(Vector3i(o.x + corner2.x, e.ledger.top(o.x + corner2.x, o.y + corner2.y), o.y + corner2.y))
+	await _wait_until(func() -> bool: return not e.busy(), 10.0)
+	await _frames(3)
+	_ok("GROUND", "beside the hole a natural slope is walked where it was", rim.x > 0.0 and rim.y < 0.03 and rim2.y > 0.03, "%d columns on the slope, %.3f m off at most; taken for steps %.3f m" % [int(rim.x), rim.y, rim2.y])
 	_ok("GOODS", "earth is carried as clods", h.spoil > 0, "%d clods" % h.spoil)
 
 	# Into the hole on his own feet.
@@ -487,8 +522,16 @@ func _play(lv: LivingValley) -> void:
 	# BLOCK
 	await _wait_until(func() -> bool: return not lv.player_actor.fsm.is_busy(), 5.0)
 	var spoil0 := h.spoil
+	for k4 in 6:                            # on the hole's floor before him; the wall at his elbow would set it where he stands
+		await _look(lv, Vector3(qs.x + (float(k4 % 3) - 1.0) * 0.25, e.ground_y(qs.x, qs.y), qs.y - 0.25 * float(k4 / 3)))
+		if not h.target.is_empty() and (h.target["normal"] as Vector3).y > 0.5:
+			break
+	h.last_line = ""
 	await _tap(&"block")
-	_ok("BLOCK", "block puts a clod down before him", h.spoil == spoil0 - 1, "%d -> %d %s" % [spoil0, h.spoil, str(h.target)])
+	_ok("BLOCK", "block puts a clod down before him", h.spoil == spoil0 - 1, "%d -> %d %s '%s'" % [spoil0, h.spoil, str(h.target), h.last_line])
+	var fc: Vector3 = lv.player_actor.global_position
+	var his := e.set_block(lv.local_slot, Vector3i(floori(fc.x * 4.0), e.ledger.top(floori(fc.x * 4.0), floori(fc.z * 4.0)), floori(fc.z * 4.0)), EarthStrata.SET_EARTH)
+	_ok("BLOCK", "none where he stands himself, and he is told why", not bool(his["ok"]) and String(his["reason"]) == ValleyEarth.word("in_the_way"), str(his))
 	await _tap(&"dig_tool")
 	_ok("TOOL", "and once more puts it away", h.held == &"")
 	# The line that says what the tool would bite goes with the tool; left standing it would hold the interact key back.
@@ -506,6 +549,7 @@ func _play(lv: LivingValley) -> void:
 		land.card().dismiss()
 		await _frames(4)
 	print("  (info) %s" % str(e.stats))
+	print("  (info) the engine's pool took a job in %d us at most (its own lock; told, not judged)" % int(e.stats["pool_us_max"]))
 	_ok("HITCH", "finished ground is put in place within 8 ms", int(e.stats["swap_us_max"]) < 8000 and int(e.stats["start_us_max"]) < 8000, "%d us, a job begun in %d us" % [int(e.stats["swap_us_max"]), int(e.stats["start_us_max"])])
 
 	# SAVE

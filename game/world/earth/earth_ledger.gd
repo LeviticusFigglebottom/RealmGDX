@@ -304,17 +304,30 @@ func plot_copy(p: Vector2i, whole := true) -> EarthSnap:
 		else:
 			s.h.resize(W * W)
 			s.m.resize(W * W)
+			s.r.resize(W * W)
+			s.b.resize((W + 1) * (W + 1))
+			s.b.fill(NAN)
+			s.n.resize(17 * 17)
 			for j in W:
 				for i in W:
 					s.h[j * W + i] = base_top(ox + i, oz + j)
 					var g := _field(ox + i, oz + j)
 					if g != null:
-						s.m[j * W + i] = g.cell_m(ox + i - roundi(g.x0 / CELL), oz + j - roundi(g.z0 / CELL))
+						var gi := ox + i - roundi(g.x0 / CELL)
+						var gj := oz + j - roundi(g.z0 / CELL)
+						s.m[j * W + i] = g.cell_m(gi, gj)
+						if not g.bends.is_empty() and g.cell_bends(gi, gj):
+							s.slope(g, i, j, gi - i, gj - j)
+						if i > 0 and j > 0 and (i & 1) == 1 and (j & 1) == 1:
+							s.n[(j >> 1) * 17 + (i >> 1)] = g.node_height(gi / 2, gj / 2)
 			s.bare()
 	else:
 		s.h = l.h
 		s.m = l.m
 		s.o = l.o
+		s.n = l.n
+		s.b = l.b
+		s.r = l.r
 	return s
 
 
@@ -365,3 +378,6 @@ func keep_base(s: EarthSnap) -> void:
 		l.h = s.h
 		l.m = s.m
 		l.o = s.o
+		l.n = s.n
+		l.b = s.b
+		l.r = s.r

@@ -134,5 +134,31 @@ func _run() -> void:
 		if h > LIMIT or not ov._body_lbl.text.begins_with(LineT.step_text(sid, "card", "dear")) or LineT.step_text(sid, "card", "dear") == LineT.step_text(sid, "card", "default"):
 			dear_bad.append([sid, h, ov._body_lbl.text])
 	_ok("CH6", dear.size() > 0 and dear_bad.is_empty(), "a dearth's words stand whole on the card", dear_bad if not dear_bad.is_empty() else dear)
+	# Where the realm forbids the spell the yard's last lesson is another one (OrientationLine.instead): its card fits too.
+	var other: Array = []
+	var other_bad: Array = []
+	var banned := _BannedTown.new()
+	for f: String in LineT.FLAVOURS:
+		var ol := LineT.new()
+		ol.offer(0, f)
+		ol.begin(0)
+		ol.session = banned
+		(ol.get(&"_slots") as Dictionary)[0]["step"] = LineT.step_index("yard")
+		for les: String in ol.lessons_for(0):
+			var beat := ol.beat(0, resolve)
+			ov.set_quest_beat(0, beat)
+			var h: float = await _tall()
+			if les == "throw":
+				other.append([f, h])
+				if h > LIMIT or String(beat["lesson"]) != "throw" or not ov._body_lbl.text.contains("crime") or not ov._body_lbl.text.contains("straw man") or ov._body_lbl.text.contains("{"):
+					other_bad.append([f, h, ov._body_lbl.text])
+			ol.set_fact(0, les, 99)
+	_ok("CH7", other.size() == LineT.FLAVOURS.size() and other_bad.is_empty(), "the lesson instead of a forbidden spell stands whole on the card, and why", other_bad if not other_bad.is_empty() else other)
 	print("ONBOARDING CARD HEIGHT: %s (%d checks, %d failed)" % ["PASS" if _failed == 0 else "FAIL", _checks, _failed])
 	quit(1 if _failed > 0 else 0)
+
+
+class _BannedTown extends RefCounted:
+	var config_overrides := {"magic.legality": "feared"}
+	func settlement_culture() -> String:
+		return "hearthfolk"

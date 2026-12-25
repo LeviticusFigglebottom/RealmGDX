@@ -13,7 +13,7 @@
   "peat_cuttings": {"half": [13, 11], "height": 5.0, "lay": "level", "ground": "mire", "spot": [0, 7.5], "seen": 220.0, "by_card": ["news"], "people": [{"hook": "person:cutter", "look": {"role": "labourer", "sex": "m"}, "holds": "staff", "does": "idle_look", "hours": [6.0, 18.5]}]},
   "obsidian_quarry": {"half": [13.5, 12], "height": 9.0, "lay": "level", "ground": "bank", "spot": [0, 7.5], "seen": 380.0, "by_card": ["news"], "people": [{"hook": "person:knapper", "look": {"role": "smith"}, "holds": "", "does": "idle_look", "hours": [6.0, 19.0]}]},
   "waterhole": {"half": [13, 12], "height": 9.5, "lay": "level", "ground": "shallow", "spot": [0, 4.5], "seen": 260.0, "by_card": ["news"], "beasts": [{"hook": "beast:drink1", "species": "deer", "clip": "stand"}, {"hook": "beast:drink3", "species": "deer", "clip": "stand"}]},
-  "toll_bridge": {"half": [8.5, 17], "height": 10.0, "lay": "level", "ground": "bridge", "spot": [0, 15.0], "seen": 380.0, "by_card": ["talk"], "people": [{"hook": "person:keeper", "look": {"role": "guard", "sex": "m"}, "holds": "", "does": "idle_look", "hours": [0.0, 24.0]}]},
-  "troll_bridge": {"half": [11, 16], "height": 8.0, "lay": "level", "ground": "bridge", "spot": [0, 14.0], "seen": 320.0, "by_card": ["talk"], "beasts": [{"hook": "beast:troll", "species": "hill_troll", "clip": "stand"}]}
+  "toll_bridge": {"half": [8.5, 24], "height": 10.0, "lay": "level", "ground": "bridge", "spot": [0, 21.5], "seen": 380.0, "by_card": ["talk"], "people": [{"hook": "person:keeper", "look": {"role": "guard", "sex": "m"}, "holds": "", "does": "idle_look", "hours": [0.0, 24.0]}]},
+  "troll_bridge": {"half": [11, 24], "height": 8.0, "lay": "level", "ground": "bridge", "spot": [0, 21.0], "seen": 320.0, "by_card": ["talk"], "beasts": [{"hook": "beast:troll", "species": "hill_troll", "clip": "stand"}]}
  }
 }

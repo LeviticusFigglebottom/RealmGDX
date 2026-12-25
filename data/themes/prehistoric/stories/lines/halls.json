@@ -312,6 +312,16 @@
         "5": {
           "text": "{guild_a} won before the elders. A stranger stood up at the hearing, and nobody talks of anything else."
         }
+      },
+      "town": {
+        "0": "Have you seen what they ask for {good_word} now? Don't say it so loud. There's one of {guild_b} behind you.",
+        "1": "{guild_a} won, so {guild_a} bring the meat. Nobody told {guild_a}."
+      },
+      "mark": {
+        "prompt": "Look at the empty log",
+        "title": "The Long Way Home",
+        "look": "{guild_b} used to sit here when the sun was high. Somebody has cut a line across the log, for the two bands. One half is worn smooth. The other is beginning to grow moss.",
+        "prop": "bench"
       }
     },
     "guild_b": {
@@ -329,6 +339,16 @@
         "5": {
           "text": "{guild_b} won before the elders. They sat down on the ground afterwards, all of them, as if their strings had been cut."
         }
+      },
+      "town": {
+        "0": "They ask a lot for {good_word}, and I'm glad of it. Ask me again when I need {good_word}.",
+        "1": "{guild_b} went back to work the same morning. You could hear them. They were singing, badly."
+      },
+      "mark": {
+        "prompt": "Look at the bundle by the spring",
+        "title": "What It Costs",
+        "look": "A bundle from {guild_a}, brought to {guild_b} as the elders said. Every shell it cost them is scratched on the strap, down to the last. After it somebody has scratched a smiling face, and then scratched it out.",
+        "prop": "crate"
       }
     },
     "peace": {
@@ -349,6 +369,16 @@
         "8": {
           "text": "Oh, two fires burned in a one-fire camp, and neither would sit till the other sat down."
         }
+      },
+      "town": {
+        "0": "Two bands at one fire! I was there. I'd have been there longer, but they ran out of marrow.",
+        "1": "They still argue about {matter}. They do it sitting down now. It's much quieter."
+      },
+      "mark": {
+        "prompt": "Look at the middle of the log",
+        "title": "One Fire",
+        "look": "One of the logs from the long fire. The two bands each cut their mark at their own end. Between them somebody has cut a third, small and very careful. It is somebody sitting. You think it might be you.",
+        "prop": "bench"
       }
     },
     "named": {
@@ -369,6 +399,16 @@
         "9": {
           "text": "Who sold the stick to the one that was struck, and who sold the salve to the other?"
         }
+      },
+      "town": {
+        "0": "{hand} still greets me at the spring. I don't greet back. I nod. It's killing us both.",
+        "1": "They want to cut your mark at both fires. They can't agree which goes first."
+      },
+      "mark": {
+        "prompt": "Look at the third seat",
+        "title": "The Third Seat",
+        "look": "The seat {hand} had when the elders sat. Nobody would take it back to the fire, so it stands here. Children dare each other to sit on it. Someone has left a flower, and someone else has left a fish.",
+        "prop": "waycairn"
       }
     },
     "bought": {
@@ -386,6 +426,16 @@
         "4": {
           "text": "Both fires paid, and {hand} is taking them in. The stranger who was to speak had a cough."
         }
+      },
+      "town": {
+        "0": "Is the chest better? You were very ill, I heard. On the one day. What luck.",
+        "1": "{hand} has both shelters now. Kept the marks over them, though. That's nice. Is that nice?"
+      },
+      "mark": {
+        "prompt": "Look at the skin of broth",
+        "title": "A Bad Chest",
+        "look": "Broth with your mark on it, for the cough. It has been here since the elders sat. It is quite cold. There is a horn spoon beside it, stood up where you can't help looking at it.",
+        "prop": "waster"
       }
     },
     "unheard": {
@@ -403,6 +453,16 @@
         "5": {
           "text": "A stranger stood up before the elders and told it straight. The elders said thank you, and took a share from both fires."
         }
+      },
+      "town": {
+        "0": "I thought you spoke very well. So did everybody. That's what they said, on the way home.",
+        "1": "It was true, wasn't it? What you told them? I only ask because nobody else will."
+      },
+      "mark": {
+        "prompt": "Look at the overturned seat",
+        "title": "Heard, and Thanked",
+        "look": "Somebody before the elders knocked this over, getting up to agree with you. Then they looked round, and sat down again on the ground. It was left out here afterwards. Nobody has asked for it back.",
+        "prop": "waycairn"
       }
     },
     "alone": {
@@ -420,6 +480,16 @@
         "3": {
           "text": "The elders blamed both fires over {matter}. Somebody will do well out of that, and it won't be either of them."
         }
+      },
+      "town": {
+        "0": "Both of them were at fault! I could have told them that. I did tell them that. At the one fire, and then at the other.",
+        "1": "They ask more for {good_word} again. It's nobody's doing. It never is."
+      },
+      "mark": {
+        "prompt": "Look at the marked hide",
+        "title": "Settled",
+        "look": "The elders' word, painted on a hide: two hands, both turned down. Under it each band has drawn an arrow, pointing at the other. Under those, small, somebody has drawn a stranger, sitting, and nobody talking to them.",
+        "prop": "waycairn"
       }
     }
   },

@@ -6,7 +6,7 @@
   "breeds": {
     "doc": "What a breed does to a horse: speed and turn multiply every gait's, drain multiplies the stamina a gait costs (a lower number lasts longer), seat is how steady she stands under a blow (added to the rider's seat against a fall), load_kg what her saddlebags may weigh. The plain riding horse is the measure (all 1.0, 30 kg); each other breed gives something up for what it has.",
     "vale":   {"culture": "hearthfolk",    "speed": 1.0,  "drain": 1.0,  "turn": 1.0,  "seat": 0.0,  "load_kg": 30.0},
-    "runner": {"culture": "steppe_riders", "speed": 1.12, "drain": 0.95, "turn": 1.08, "seat": -8.0, "load_kg": 16.0},
+    "runner": {"culture": "steppe_riders", "speed": 1.12, "drain": 0.8, "turn": 1.08, "seat": -8.0, "load_kg": 16.0},
     "cob":    {"culture": "fjordfolk",     "speed": 0.9,  "drain": 0.8,  "turn": 0.92, "seat": 8.0,  "load_kg": 48.0},
     "courser":{"culture": "imperial",      "speed": 1.1,  "drain": 1.25, "turn": 1.0,  "seat": 3.0,  "load_kg": 24.0},
     "garron": {"culture": "clanfolk",      "speed": 0.94, "drain": 0.85, "turn": 1.1,  "seat": 4.0,  "load_kg": 38.0}
@@ -19,7 +19,11 @@
     {"id": "own_knight", "breed": "vale", "coat": "chestnut", "price_cp": 220, "owner": "ser_aldric",
      "rail": {"want": [31.0, 27.0], "search": 14.0, "road_min": 1.2}},
     {"id": "own_caravaner", "breed": "garron", "coat": "black", "price_cp": 200, "owner": "tessa_road",
-     "rail": {"want": [33.0, -13.0], "search": 14.0, "road_min": 1.2}}
+     "rail": {"want": [33.0, -13.0], "search": 14.0, "road_min": 1.2}},
+    {"id": "market_courser", "breed": "courser", "coat": "chestnut", "price_cp": 300, "market": true},
+    {"id": "market_runner", "breed": "runner", "coat": "black", "price_cp": 260, "market": true},
+    {"id": "market_vale", "breed": "vale", "coat": "grey", "price_cp": 210, "market": true},
+    {"id": "market_garron", "breed": "garron", "coat": "dun", "price_cp": 185, "market": true}
   ],
   "taking": {
     "doc": "Another's horse. magnitude: the deed's weight (the watch's fine follows it). notice_min: how long before the owner misses her. know_m: how near the owner knows her in clear daylight (the weather and the dark shorten it, WeatherActs.sight). alone_m: a taken horse left this far from her rider, with her owner by, is led home. ask_every_min: how often the owner asks aloud. reward_share: what the owner offers for her back, of her price (once per horse). buy_share: what the owner asks to let the one found under him keep her. fence_notoriety: how well known a horse is to a buyer of stolen goods. back_days: how long until a sold horse is bought back and stands at her rail again. lead_m: she must be this near to be handed over.",

@@ -13,12 +13,15 @@ extends SceneTree
 ##   AS8  a spell and a throw have no arrow: when they leave, the hand that sends them is before him within SENT_OFF
 ##        of the shot's own plane, his eyes on the mark; standing, up, down, walking, crouched
 ##   AS9  the same from the saddle. A javelin besides lies along the way it goes, held back (within SHAFT_OFF), on foot and astride
+##   AS10 held back for a level throw he does not bend away from the mark (within LEAN); planted: he does
 ##   AS7  at every full draw above: shoulder, elbow, hand and arrow in one line as an archer has them. The forearm against the
 ##        arrow from above and from the side, and the elbow behind the shoulder
 ##   ASQ  planted: the elbow thrown forward (the pose of the first repair) fails AS7
 ##   ASR  planted: the crossbow turned by its grip instead of its groove is far off
 ##   ASP  planted: the pose of the published build (RigAim off) is far off with the lens up
-##   godot --headless --path game --script res://scenes/valley/tests/test_shot_as_drawn.gd
+##   godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_shot_as_drawn.gd
+## (a tick a frame, as the others here: on a machine under load several ticks fell into one frame, the lens went in leaps, and now one
+## row was red and now another)
 
 const OFF := 3.0              # degrees
 const TURN_S := 0.45
@@ -39,6 +42,7 @@ var want := ""                 # only=foot|crossbow|cast|saddle|saddle_sent|foe:
 
 
 const SHAFT_OFF := 6.0
+const LEAN := 16.0
 const SENT := [["a spell", "spell_staff", "masterwork_gilt"], ["a javelin", "wpn.thrown.javelin", "steel"], ["a knife", "wpn.thrown.knife", "steel"]]
 
 
@@ -101,6 +105,17 @@ static func _arm_say(r: Dictionary) -> String:
 	return "no full draw" if not r.has("above") else "the forearm is %.0f degrees off the arrow from above, %.0f to %.0f from the side, the elbow %.0f cm behind its shoulder" % [r.above, r.low, r.high, float(r.fore) * -100.0]
 
 
+## What the shot is reckoned from now, seen from his feet: where it leaves him, what lies under the crosshair, the lens.
+func _mark() -> String:
+	var o := a.global_position
+	var s: Dictionary = lv.call(&"_solve_shot", 50.0, RangedArrowProjectile.GRAVITY)
+	var ray: Dictionary = lv.call(&"_player_aim_ray")
+	var ap := AimSolver.aim_point(a.get_world_3d().direct_space_state, ray["origin"], ray["forward"], lv.call(&"_player_shot_exclude"), o + Vector3(0.0, 1.2, 0.0))
+	var on: Variant = ap["collider"]
+	return "hand %.2v mark %.2v (%.2f m off, on %s) lens %.2v body %s" % [(s["muzzle"] as Vector3) - o, (s["aim_point"] as Vector3) - o, Vector2(s["aim_point"].x - o.x, s["aim_point"].z - o.z).length(),
+		(on as Node).get_path() if on is Node else "nothing", (ray["origin"] as Vector3) - o, s["on_body"]]
+
+
 ## One shot: {most: the worst tick of the draw, loose: at the loose, cant, eyes, ticks}. `mid` is called half a second in.
 func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 	var r := {most = 0.0, loose = -1.0, cant = 0.0, eyes = 0.0, ticks = 0, back = -1}
@@ -109,6 +124,7 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 	var last := Vector3.ZERO
 	var swung := false
 	var way_was := Vector3.ZERO
+	var mark_now := ""
 	var leapt := 0
 	var bolt := GearHolds.model(_weapon()) == "crossbow"      # its bolt lies on it while it is carried too: measured once it can be shouldered
 	for i in hold_ticks + 60:
@@ -132,6 +148,8 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 		var d := _drawn(_weapon())
 		var way := (lv.call(&"_hero_shot_way") as Vector3).normalized()
 		var before := way_was if way_was != Vector3.ZERO else way
+		var mark_was := mark_now
+		mark_now = _mark()
 		way_was = way
 		if d == Vector3.ZERO or a.fsm.state != ActionFSM.State.WINDUP or a.anim.bow_draw_weight <= 0.0 or (bolt and i < RAISED):
 			continue
@@ -145,9 +163,12 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 			continue
 		if way.angle_to(before) > deg_to_rad(OFF):
 			leapt = CATCH_UP
+			r.why_leapt = String(r.get("why_leapt", "")) + " | tick %d by %.1f: %s -> %s" % [i, rad_to_deg(way.angle_to(before)), mark_was, mark_now]
 		leapt -= 1
 		if leapt < 0:
-			r.most = maxf(float(r.most), off)
+			if off > float(r.most):
+				r.most = off
+				r.at = "tick %d, draw %.2f, %s" % [i, a.anim.bow_draw_weight, mark_now]
 		else:
 			r.leaps = int(r.get("leaps", 0)) + 1
 		r.ticks = int(r.ticks) + 1
@@ -166,6 +187,8 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 func _row(id: String, what: String, r: Dictionary) -> void:
 	_ok(id, int(r.ticks) > 10 and float(r.most) <= OFF and float(r.loose) >= 0.0 and float(r.loose) <= OFF,
 		"%s: the arrow is at most %.1f degrees off its way in %d ticks of the draw (%d after a leap of the mark let off), %.1f at the loose" % [what, r.most, r.ticks, int(r.get("leaps", 0)), r.loose])
+	if float(r.most) > OFF:
+		print("  [FAIL] %s why: worst at %s; leaps%s" % [id, r.get("at"), r.get("why_leapt", " none")])
 	if float(r.loose) < 0.0:
 		print("       nothing flew: %s" % r.get("why"))
 
@@ -223,6 +246,7 @@ func _on_foot() -> void:
 			_ok("AS5", float(r.cant) <= 25.0 and float(r.eyes) <= 14.0, "standing, %s: the limbs lean %.0f degrees, his eyes are %.0f off the mark" % [p[0], r.cant, r.eyes])
 	pitch = 0.0
 	for w: Array in [["ahead", &"move_forward"], ["to his left", &"move_left"], ["to his right", &"move_right"], ["back", &"move_back"]]:
+		await _lane(Vector3({&"move_left": -1.0, &"move_right": 1.0}.get(w[1], 0.0), 0.0, {&"move_forward": -1.0, &"move_back": 1.0}.get(w[1], 0.0)))
 		Input.action_press(w[1])
 		await _go(20)
 		var r := await _shoot(66)
@@ -363,6 +387,15 @@ func _foe() -> void:
 	_ok("AS6", ticks > 10 and most <= OFF and loose >= 0.0 and loose <= OFF, "the camp's marksman: at most %.1f degrees off in %d ticks, %.1f at the loose" % [most, ticks, loose])
 
 
+## How far his trunk is tipped back from upright, away from where he throws.
+func _leans_back() -> float:
+	var t := (a.rig.bones[&"torso"] as Node3D).global_position
+	var neck := (a.rig.bones[&"head"] as Node3D).global_position
+	var way: Vector3 = lv.call(&"_hero_shot_way")
+	var up := neck - t
+	return rad_to_deg(atan2(-up.dot(Vector3(way.x, 0.0, way.z).normalized()), up.y))
+
+
 ## A cast or a throw: the staff's head, or the hand that throws, stands out from the shoulders along the shot when it leaves.
 func _sent(id: String, what: String, arm: Array) -> void:
 	lv.action_equip_weapon_in_slot(1, arm[1], arm[2])       # (what was thrown lies out there)
@@ -373,6 +406,16 @@ func _sent(id: String, what: String, arm: Array) -> void:
 	if String(arm[1]).ends_with("javelin"):
 		var lies := rad_to_deg(_weapon().global_basis.y.angle_to(lv.call(&"_hero_shot_way")))
 		_ok(id, lies <= SHAFT_OFF, "%s, held back: the shaft lies %.1f degrees off its way" % [what, lies])
+	if pitch == 0.0 and String(arm[1]).contains("thrown") and a.saddle == null:
+		var back := _leans_back()
+		_ok("AS10", back <= LEAN, "%s, held back: his trunk leans %.0f degrees back from the mark" % [what, back])
+		if what.ends_with("level"):
+			RigAim.leans = true
+			await _go(20)
+			var was := _leans_back()
+			RigAim.leans = false
+			await _go(20)
+			_ok("AS10", was > back + 4.0, "planted, bent for as a bow's shot: %.0f degrees back" % was)
 	a.command(&"attack_release", {})
 	var staff := String(arm[1]) == "spell_staff"
 	var off := -1.0
@@ -430,6 +473,31 @@ func _casts() -> void:
 
 
 ## Open, level ground outside the town, where nobody walks through the crosshair (they do in the market, and the mark leaps).
+## A lane to shoot along while he walks `way` (as the lens sees it): he turns to where what lies under the crosshair stays the longest
+## way off, or changes its distance least, over the five metres he goes. Past the edge of a near trunk the mark leaps from it into the
+## field, the shot's way with it by up to 8 degrees, and once in some runs that fell into the very tick of the loose.
+func _lane(way: Vector3) -> void:
+	var space := a.get_world_3d().direct_space_state
+	var best := INF
+	var to := yaw
+	for k in 48:
+		var b := Basis(Vector3.UP, yaw + TAU * k / 48.0)
+		var worst := 0.0
+		var was := INF
+		for i in 26:
+			var eye := a.global_position + Vector3.UP * 1.62 + b * (way * 0.2 * i + Vector3(0.8, 0.0, 0.0))
+			var ap := AimSolver.aim_point(space, eye, b * Vector3.FORWARD, lv.call(&"_player_shot_exclude"), a.global_position + Vector3.UP * 1.2)
+			var off := rad_to_deg(atan(0.8 / maxf(float(ap["distance"]), 0.5)))
+			worst = maxf(worst, off * 0.2 + (absf(off - was) if was != INF else 0.0))
+			was = off
+		if worst < best:
+			best = worst
+			to = yaw + TAU * k / 48.0
+	yaw = to
+	print("  a lane: the mark leaps by %.1f degrees at most along it" % best)
+	await _go(50)
+
+
 func _open() -> void:
 	var from := a.global_position
 	var spots: Array = []

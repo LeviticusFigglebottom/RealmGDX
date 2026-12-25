@@ -24,6 +24,9 @@
 #   -q|--quiet           do not stream test output; print the tail of the log only on failure
 #   --allow-script-errors  do not fail a Godot suite that exits 0 but printed "SCRIPT ERROR" (default: it fails)
 #
+# Fixed frames: a suite whose own usage line (a "##" line in its first 80 that names the file) says "--fixed-fps N" is
+# run so, here and in the .ps1. 18 listed suites asked for it and were run without: on a busy machine their time stretched.
+#
 # User data (user://): Godot's ~/.local/share/godot/app_userdata/<project> is shared by every checkout on
 # the machine, so concurrent runs collided (saves, prefs, caches). When XDG_DATA_HOME is unset, each run
 # gets its own fresh XDG_DATA_HOME (a mktemp dir, removed at the end). An XDG_DATA_HOME you set is used
@@ -65,6 +68,11 @@ while [ $# -gt 0 ]; do
 done
 case "$PROFILE" in core|full) ;; *) echo "--profile must be core or full" >&2; exit 2 ;; esac
 [ -f "$PS1" ] || { echo "missing $PS1" >&2; exit 2; }
+
+# The --fixed-fps a suite's own usage line asks for ("" when none).
+suite_fps() {
+  head -n 80 "$1" 2>/dev/null | grep '^##' | grep -F -- "$(basename "$1")" | grep -oE -- '--fixed-fps +[0-9]+' | head -n 1 | grep -oE '[0-9]+$' || true
+}
 
 # Parse the .ps1 tables into lines "KIND<TAB>NAME<TAB>PAYLOAD" (PAYLOAD = res:// script, or the
 # python args joined by \x1f). Blocks: `$godotSuites = @(` (core), `$godotSuites += @(` inside
@@ -177,7 +185,8 @@ for i in "${!NAMES[@]}"; do
     cmd=(timeout --kill-after=10 "$TIMEOUT" "$PY" "${args[@]}")
   else
     echo "== [GODOT] $name ($payload)"
-    cmd=(timeout --kill-after=10 "$TIMEOUT" "$GODOT" --headless --path "$REPO/game" --script "$payload")
+    fps="$(suite_fps "$REPO/game/${payload#res://}")"
+    cmd=(timeout --kill-after=10 "$TIMEOUT" "$GODOT" --headless ${fps:+--fixed-fps "$fps"} --path "$REPO/game" --script "$payload")
   fi
   if [ $QUIET = 1 ]; then
     "${cmd[@]}" > "$log" 2>&1 < /dev/null; rc=$?

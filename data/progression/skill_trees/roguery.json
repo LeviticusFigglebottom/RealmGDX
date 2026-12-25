@@ -156,9 +156,9 @@
         "self"
       ],
       "act": "steal",
-      "consumer": "game/scenes/valley/sk/sk_acts.gd",
+      "consumer": "game/scenes/valley/x/valley_thief_life.gd",
       "token": "roguery.act_purse",
-      "doc": "crouched behind one of the town's people, the steal key lifts a purse; whoever sees it can name him (ValleyDeeds.pick_purse)"
+      "doc": "a purse lifted from behind is never felt; whoever sees it can still name him (ValleyThiefLife.odds)"
     }
   },
   "perks": [

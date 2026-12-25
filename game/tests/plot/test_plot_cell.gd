@@ -15,7 +15,7 @@ func _run() -> void:
 	print("== a sentence served ==")
 	await _cell(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 1)
 	print("plot_cell: %d/%d checks pass" % [_checks - _fails, _checks])
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 func _cell(seed_val: int) -> void:
@@ -27,6 +27,7 @@ func _cell(seed_val: int) -> void:
 	_ok("BOOT", "for a noble the price is prison", String(_plot().fate) == "prison", str(_plot().fate))
 	await _page("")
 	await _click("plot_start")
+	var purse := p.purse()
 	for _i in 8:
 		if int(_plot().get("claimant", 0)) != 0 or not bool(_plot().get("in_plot", false)):
 			break
@@ -40,9 +41,10 @@ func _cell(seed_val: int) -> void:
 			await _close_cards()
 			await _flagon("sleep")
 			continue
+		purse = p.purse()                               # before he asks: who is betrayed at his first word has paid by the next line
 		await _click(pick)
-	var purse := p.purse()
 	if bool(_plot().get("in_plot", false)):
+		purse = p.purse()
 		await _close_cards()
 		await _press(&"quick_save")
 		await _frames(4)
@@ -112,7 +114,7 @@ func _ways_out(_was: int) -> void:
 	await _frames(30)
 	await _cell_card()
 	var st := _plot()
-	_ok("WAYS", "the guard's card has the ransom with its price, a friend or none, and the bars with the odds and the cost", _card_ids().has("plot_ransom") and _card_ids().has("plot_escape") and _card_text().contains(VoiceWords.money(int(st.ransom_cp)))
+	_ok("WAYS", "the guard's card has the ransom with its price, a friend or none, and the bars with the odds and the cost", _card_ids().has("plot_ransom") and _card_ids().has("plot_escape") and _card_text().contains(VoiceWords.money(int(st.ransom_cp)).replace("coppers", "coin"))
 		and _card_text().contains("%s of a hundred. Out, you are banished" % PlotLife.pct(float(st.escape))) and _card_text().contains("speak"), _card_text())
 	_ok("WAYS", "with %d in the purse the ransom is shut" % p.purse(), await _click("plot_ransom") == "")
 	await _close_cards()

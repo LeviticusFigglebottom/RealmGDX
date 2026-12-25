@@ -423,6 +423,16 @@ func _collar_cut(cm: int) -> void:
 
 # ---------- arms and hands ----------
 
+## So far (body voxels) above the elbow, as a height on the board. The upper arm is 0.35 high on most bodies' board (1.35 on some)
+## and is drawn some 3.4 long on every grown one: a sleeve that ended "0.2 over the elbow" on the board ended in the middle of the
+## arm, with up to 9 cm of air above the forearm (test_elbows).
+func _up_arm(over: float) -> float:
+	var k: Array = o.physique.get("arms", [])
+	if k.is_empty():
+		return over
+	return over * (float(k[3][0]) - float(k[2][0])) / maxf(float(k[3][1]) - float(k[2][1]), 0.1)
+
+
 func _arms() -> void:
 	var over: String = s.over
 	var r := limb + (0.2 if over in ["coat", "wrap_coat"] else 0.0)        # a coat's sleeve is as thick as the coat
@@ -447,7 +457,7 @@ func _arms() -> void:
 			op = {pat = FigureOps.MAIL, pf = 4.0, ps = 0.55}
 			sleeve = m(&"mail")
 		# shoulder to elbow in one taper; joined plainly, for two skins that nearly agree must not be blended
-		o.cone(up, sleeve, sh + Vector3(0, 0.15, 0), 1.0 * r, el + Vector3(0, 0.2, 0), 0.77 * r, op)
+		o.cone(up, sleeve, sh + Vector3(0, 0.15, 0), 1.0 * r, el + Vector3(0, _up_arm(0.1), 0), 0.77 * r, op)
 		if bare:
 			o.ell(up, sleeve, (sh + el) * 0.5 + Vector3(0, 0.1, 0.35), Vector3(0.75, 0.95, 0.68) * r, {k = 0.4})
 		var fore := sleeve
@@ -488,9 +498,10 @@ func _arms() -> void:
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.45, x, az, 0.76 * r, 0.8 * r], [wrist + 0.9, x, az, 0.76 * r, 0.8 * r]], {shade = -0.4})
 		if not bare and kind == "" and fore != m(&"skin"):
 			# the cloth bunches in the crook of the arm (a rolled sleeve has it in the roll: a bent bare forearm would
-			# come through the bunch)
-			_fold(up, sleeve, Vector3(x - side * 0.85 * r, elbow + 0.05, az + 0.4), Vector3(x + side * 0.2, elbow + 0.55, az + 0.6 * r), 0.2)
-			_fold(up, sleeve, Vector3(x - side * 1.0 * r, elbow + 0.5, az + 0.25), Vector3(x, elbow + 0.95, az + 0.6 * r), 0.17)
+			# come through the bunch): shares of the upper arm, or they lay on the shoulder
+			var bunch := (tt - 1.65 - elbow) / 1.35
+			_fold(up, sleeve, Vector3(x - side * 0.85 * r, elbow + 0.05 * bunch, az + 0.4), Vector3(x + side * 0.2, elbow + 0.55 * bunch, az + 0.6 * r), 0.2)
+			_fold(up, sleeve, Vector3(x - side * 1.0 * r, elbow + 0.5 * bunch, az + 0.25), Vector3(x, elbow + 0.95 * bunch, az + 0.6 * r), 0.17)
 		if s.wounds.get("burn", false) and side > 0 and fore == m(&"skin"):
 			o.cone(lo, m(&"skin"), el, 1.2, wr, 1.1, {mode = FigureOps.PAINT, pat = FigureOps.FUR, pf = 1.2, ps = 1.0, shade = 0.7})
 		if float(s.patches) > 3 and float(side) > 0:
@@ -534,6 +545,7 @@ func _cloak() -> void:
 	o.box(TORSO, -1, Vector3(0, low + 0.2, 0), Vector3(12, 0.3, 12), 0.0, {mode = FigureOps.PAINT, shade = 0.55})
 	o.hang(&"cloak_low", TORSO, Vector3(0, tt - 2.5, -1.6), Vector3(0, low, -3.2), Vector3(0, 0, -1), 34.0)
 	o.sway(TORSO, &"cloak_low", g, 1, tt - 4.5, lerpf(tt - 4.5, low, CLOAK_GOES), 1.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
+	o.sway(TORSO, &"cloak_hem", g, 1, lerpf(tt - 4.5, low, CLOAK_GOES), low + 1.0, 6.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
 
 
 ## A cloak lies over the shoulders and the arms come out from under it: its cloth goes on down each arm to its middle, over

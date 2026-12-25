@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## Where (wild_places.json `country`):
 ##   roads     along every region road (not the basin's), places at uneven gaps (road_gaps_m) of its length (the first at
-##             road_first_m plus a seeded shift), beside the road (a roadside kind) or a little off it;
+##             road_first_m plus a seeded shift; where one finds no room the next try is road_retry_m on, WC0), beside the road (a roadside kind) or a little off it;
 ##   hamlets   one place on a ring round each outlying hamlet (hamlet_ring_m past its pad);
 ##   scenic    the two scenic places of each biome (WildPlaces.SCENIC, data/surfacing/scenic.json), once each, on the pages of
 ##             that biome, last of all, round what the roads, the hamlets and the dens have (add_scenic);
@@ -50,6 +50,10 @@ class CountryTerrain extends WildPlaces.Terrain:
 		return Rect2(-256, -256, 512, 512)
 	func pages() -> Array:                       # [Rect2] the country's open pages
 		return []
+	func wide() -> Dictionary:                   # what a wide country (region plan's `wide`) changes in these rules
+		return {}
+	func wide_dens() -> Dictionary:              # ... and in WildCountryNests'
+		return {}
 	func lair_dist(_p: Vector2) -> float:        # metres to the nearest live lair of the open country (WildMonsters)
 		return INF
 
@@ -79,7 +83,9 @@ class RegionTerrain extends CountryTerrain:
 	func river_edge(x: float, z: float) -> float:
 		return (d.call(&"_query_river_info", x, z) as Vector2).x
 	func building_clear(x: float, z: float) -> bool:
-		return bool((d.call(&"sample_biome", x, z) as Dictionary).get("building_clear", true))
+		return (d as RegionDesign).pad_weight(x, z) < 0.5
+	func grounds(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:
+		return (d as RegionDesign).sample_heights(xs, zs)
 	func taken(mid: Vector2, half: Vector2, yaw: float) -> bool:
 		var box := PoiBody.corners(mid, half, yaw)
 		var far := half.length() + 90.0
@@ -97,6 +103,10 @@ class RegionTerrain extends CountryTerrain:
 		return false
 	func biome(x: float, z: float) -> String:
 		return String(d.call(&"biome_at", x, z))
+	func wide() -> Dictionary:
+		return ((d.get(&"plan") as Dictionary).get("wide", {}) as Dictionary).get("places", {})
+	func wide_dens() -> Dictionary:
+		return ((d.get(&"plan") as Dictionary).get("wide", {}) as Dictionary).get("dens", {})
 	func roads() -> Array:
 		var out: Array = []
 		var plan: Dictionary = d.get(&"plan")
@@ -104,14 +114,29 @@ class RegionTerrain extends CountryTerrain:
 		for rd: Dictionary in plan.get("roads", []):
 			if bool(rd.get("basin", false)) or not spl.has(String(rd["id"])):
 				continue
-			out.append({"id": String(rd["id"]), "points": spl[String(rd["id"])] as PackedVector2Array})
+			out.append({"id": String(rd["id"]), "points": spl[String(rd["id"])] as PackedVector2Array, "kind": String(rd.get("kind", ""))})
 		return out
+	## Asked for every spot tried, hundreds of times a plan: made once, the design does not change while it is planned on.
+	var _towns: Array = []
+	var _keep: Array = []
 	func towns() -> Array:
+		if _towns.is_empty():
+			_towns = _all_towns()
+		return _towns
+	func keep_outs() -> Array:
+		if _keep.is_empty():
+			_keep = _all_keep_outs()
+		return _keep
+	func _all_towns() -> Array:
 		var out: Array = []
 		for h: Dictionary in hamlet_places:
-			out.append({"pos": h["pos"] as Vector2, "radius": float(h.get("radius_m", 50.0)), "hub": int(h.get("idx", -1)) == 0})
+			var part := ""
+			for ph: Dictionary in ((d.get(&"plan") as Dictionary).get("hamlets", []) if d.get(&"plan") is Dictionary else []):
+				if (ph["pos"] as Vector2).distance_squared_to(h["pos"] as Vector2) < 1.0:
+					part = String(ph.get("part", ""))
+			out.append({"pos": h["pos"] as Vector2, "radius": float(h.get("radius_m", 50.0)), "hub": int(h.get("idx", -1)) == 0, "part": part})
 		return out
-	func keep_outs() -> Array:
+	func _all_keep_outs() -> Array:
 		var out: Array = []
 		for s: Dictionary in d.get(&"sites"):
 			var k := String(s.get("kind", ""))
@@ -167,6 +192,20 @@ func _r(k: String, def: Variant) -> Variant:
 	return rules.get(k, def)
 
 
+## Does this kind of place lead below (tag dungeon_entry)? Then its places are the region's dungeon sites, each with its body, its mouth
+## and what lies behind it (RegionSites.plan_mouths); a second one here would be a card with nothing behind it.
+static var _mouths: Dictionary = {}
+
+static func has_mouth(poi: String) -> bool:
+	if _mouths.is_empty():
+		var out := {"": true}
+		for p: Variant in WildPlaces.load_json("biomes/_pois.json").get("pois", []):
+			if p is Dictionary and ((p as Dictionary).get("tags", []) as Array).has("dungeon_entry"):
+				out[String((p as Dictionary).get("id", ""))] = true
+		_mouths = out
+	return _mouths.has(poi)
+
+
 ## The biome's deck: [{poi, w}] of kinds this file knows, not skipped, sorted by id.
 func deck_of(biome: String) -> Array:
 	var skip: Array = _r("skip_templates", ["nest"])
@@ -175,7 +214,9 @@ func deck_of(biome: String) -> Array:
 		var row: Dictionary = row_v
 		var poi := String(row.get("poi", ""))
 		var e: Dictionary = wp.places.get(poi, {})
-		if e.is_empty() or String(e.get("template", "")) in skip or _known.has(poi):
+		if first and row.has("since"):               # a kind this land has offered only since: not in the first country
+			continue
+		if e.is_empty() or String(e.get("template", "")) in skip or _known.has(poi) or (has_mouth(poi) and not first):
 			continue
 		by[poi] = float(by.get(poi, 0.0)) + float(row.get("weight", 1.0))
 	var out: Array = []
@@ -222,9 +263,13 @@ func ground_ok(t: CountryTerrain, x: float, z: float) -> String:
 	return ""
 
 
+var _like_k := 1.0
+var first := false            # for a journey of the first country (RegionSwitch.first): the places as they were found then
+
+
 func _spaced(p: Vector2, poi: String, out: Array) -> bool:
 	var sp := float(_r("spacing_m", 150.0))
-	var rep := float(_r("repeat_m", 650.0))
+	var rep := float(_r("repeat_m", 650.0)) * _like_k
 	for o: Dictionary in out:
 		var q := Vector2((o["pos"] as Vector3).x, (o["pos"] as Vector3).z)
 		var d := p.distance_to(q)
@@ -233,18 +278,47 @@ func _spaced(p: Vector2, poi: String, out: Array) -> bool:
 	return true
 
 
+## A country of many short roads can end each of them before its first gap does (seeds 12, 15, 27 of forty had two places by the road):
+## then its roads are gone along once more, step by step, until road_least places stand by them.
+func _least_by_road(world_seed: int, t: CountryTerrain, out: Array, key0: int) -> void:
+	var n := out.filter(func(o: Dictionary) -> bool: return String(o["how"]) == "road").size()
+	var step := float(_r("road_retry_m", 60.0))
+	var key := key0 + 0x10000                       # draws of its own: the hamlets' and pages' stay as they are
+	for rd: Dictionary in t.roads():
+		var pts: PackedVector2Array = rd["points"]
+		var along := 0.0
+		var next := step
+		for i in range(1, pts.size()):
+			var a := pts[i - 1]
+			var seg := a.distance_to(pts[i])
+			while seg > 0.01 and along + seg >= next:
+				if n >= int(_r("road_least", 3)) or out.size() >= int(_r("max_places", 40)):
+					return
+				var at := a.lerp(pts[i], (next - along) / seg)
+				next += step
+				key += 1
+				if ground_ok(t, at.x, at.y) in ["edge", "basin", "town", "keep_out"]:
+					continue
+				var poi := _pick(world_seed, t, at, out, key)
+				var q := _beside(t, poi, at, (pts[i] - a).normalized(), key, world_seed) if poi != "" else Vector3.INF
+				if q.is_finite() and _spaced(Vector2(q.x, q.z), poi, out):
+					out.append(_row(poi, q, "road", {"road": String(rd["id"])}))
+					n += 1
+			along += seg
+
+
 ## No place of any kind within `m` metres of `p`?
 static func _apart(p: Vector2, m: float, out: Array) -> bool:
 	return not out.any(func(o: Dictionary) -> bool: return Vector2((o["pos"] as Vector3).x - p.x, (o["pos"] as Vector3).z - p.y).length() < m)
 
 
 ## The kind for a spot: drawn by weight from the biome's deck, the first that is not too near its own kind.
-func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int) -> String:
-	var b := t.biome(at.x, at.y)
+func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int, tries := 6, land := "") -> String:
+	var b := t.biome(at.x, at.y) if land == "" else land
 	var deck := deck_of(b if b != "" else String(_r("default_biome", "temperate_meadow")))
 	if deck.is_empty():
 		deck = deck_of(String(_r("default_biome", "temperate_meadow")))
-	for n in 6:
+	for n in tries:
 		if deck.is_empty():
 			return ""
 		var ws: Array = []
@@ -375,6 +449,7 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 		_known[String((k_v as Dictionary).get("poi", ""))] = true
 	var t0 := Time.get_ticks_usec()
 	stats = {"roads_m": 0.0, "by_source": {}, "tried": 0}
+	rules = rules.merged(t.wide(), true)      # a wide country has more, and like ones farther apart
 	var out: Array = []
 	var max_n := int(_r("max_places", 40))
 	# the farmstead (and any later site of the kind): its own small act, first so nothing crowds it
@@ -384,9 +459,11 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 			var g: Vector2 = k.get("lane", c) if k.get("lane", c) is Vector2 else c
 			var p := g if g.distance_to(c) > 0.5 else c
 			out.append(_row(FARM_POI, Vector3(p.x, t.height(p.x, p.y), p.y), "site", {"site_id": String(k["id"])}))
-	# along the roads
 	var step := mean_gap_m()
 	var key := 0
+	if rules.has("approach"):
+		key = _approaches(world_seed, t, out, key)
+	# along the roads
 	for rd: Dictionary in t.roads():
 		var pts: PackedVector2Array = rd["points"]
 		var along := 0.0
@@ -399,16 +476,22 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 			while seg > 0.01 and along + seg >= next and out.size() < max_n:
 				var at := a.lerp(b, (next - along) / seg)
 				key += 1
-				next += _gap(world_seed, key)
-				if ground_ok(t, at.x, at.y) in ["edge", "basin", "town", "keep_out"]:
-					continue
-				var poi := _pick(world_seed, t, at, out, key)
-				if poi == "":
-					continue
-				var q := _beside(t, poi, at, (b - a).normalized(), key, world_seed)
+				var poi := ""
+				var q := Vector3.INF
+				if not ground_ok(t, at.x, at.y) in ["edge", "basin", "town", "keep_out"]:
+					poi = _pick(world_seed, t, at, out, key)
+					if poi != "":
+						q = _beside(t, poi, at, (b - a).normalized(), key, world_seed)
 				if q.is_finite() and _spaced(Vector2(q.x, q.z), poi, out):
 					out.append(_row(poi, q, "road", {"road": String(rd["id"])}))
+					next += _gap(world_seed, key)
+				elif first:
+					next += _gap(world_seed, key)
+				else:                                # no room here (a town, a mouth, a slope, water): a little further on, not a whole gap lost
+					next += float(_r("road_retry_m", 60.0))
 			along += seg
+	if not first:
+		_least_by_road(world_seed, t, out, key)
 	# round the outlying hamlets
 	var ring: Array = _r("hamlet_ring_m", [70.0, 120.0])
 	for tw: Dictionary in t.towns():
@@ -442,11 +525,108 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 		var poi := _pick(world_seed, t, Vector2(q.x, q.z), out, key)
 		if poi != "" and _spaced(Vector2(q.x, q.z), poi, out):
 			out.append(_row(poi, q, "page"))
+	if rules.has("empty_m"):
+		_fill_empty(world_seed, t, out, key, max_n)
 	for o: Dictionary in out:
 		var hw := String(o["how"])
 		(stats["by_source"] as Dictionary)[hw] = int((stats["by_source"] as Dictionary).get(hw, 0)) + 1
 	stats["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 	return out
+
+
+## The wide country: what a rider passes on the last stretch before a town's gate (rules approach: [[metres from its ground, [kinds]], ...]):
+## a shrine, a mill, the gallows. Set down first, along every highroad that comes in; a kind that stands before one gate already gives
+## way to the next of its row.
+func _approaches(world_seed: int, t: CountryTerrain, out: Array, key: int) -> int:
+	for tw: Dictionary in t.towns():
+		if not String(tw.get("part", "")) in ["town", "city"]:
+			continue
+		for rd: Dictionary in t.roads():
+			if String(rd.get("kind", "")) != "highroad":
+				continue
+			var pts: PackedVector2Array = rd["points"]
+			for row: Array in rules["approach"]:
+				var want := float(tw["radius"]) + float(row[0])
+				for i in range(1, pts.size()):
+					var a := pts[i - 1].distance_to(tw["pos"])
+					var b := pts[i].distance_to(tw["pos"])
+					if (a - want) * (b - want) > 0.0 or a == b:
+						continue
+					key += 1
+					for poi: Variant in row[1]:
+						if not wp.places.has(String(poi)):
+							continue
+						_like_k = 0.7                    # one may stand at the town and one at the city
+						var q := _beside(t, String(poi), pts[i], (pts[i] - pts[i - 1]).normalized(), key, world_seed)
+						var ok := q.is_finite() and _spaced(Vector2(q.x, q.z), String(poi), out)
+						_like_k = 1.0
+						if ok:
+							out.append(_row(String(poi), q, "approach", {"road": String(rd["id"])}))
+							break
+					break
+	return key
+
+
+## The wide country: nowhere is farther than empty_m from something to find. The emptiest spot gets a place as near to it as the ground
+## allows, and again, until none is left; a spot whose surroundings take none (a lake's middle, a cliff) is passed over.
+const EMPTY_STEP_M := 90.0
+func _fill_empty(world_seed: int, t: CountryTerrain, out: Array, key: int, max_n: int) -> void:
+	var limit := float(_r("empty_m", 640.0))
+	var r := t.playable().grow(-float(_r("edge_m", 40.0)))
+	var nx := int(r.size.x / EMPTY_STEP_M) + 1
+	var nz := int(r.size.y / EMPTY_STEP_M) + 1
+	var gap := PackedFloat32Array()
+	gap.resize(nx * nz)
+	gap.fill(1.0e9)
+	var at := func(i: int) -> Vector2: return r.position + Vector2(i % nx, i / nx) * EMPTY_STEP_M
+	var near := func(p: Vector2, own_r: float) -> void:
+		for i in nx * nz:
+			gap[i] = minf(gap[i], r.position.distance_to(p - Vector2(i % nx, i / nx) * EMPTY_STEP_M) - own_r)
+	near.call(t.basin().get_center(), t.basin().size.x * 0.5)
+	for tw: Dictionary in t.towns():
+		near.call(tw["pos"], float(tw["radius"]))
+	for ko: Dictionary in t.keep_outs():
+		near.call(ko["pos"], 0.0)
+	for o: Dictionary in out:
+		near.call(Vector2((o["pos"] as Vector3).x, (o["pos"] as Vector3).z), 0.0)
+	var filled := 0
+	while out.size() < max_n:
+		var worst := -1
+		for i in nx * nz:
+			if gap[i] > limit and (worst < 0 or gap[i] > gap[worst]):
+				worst = i
+		if worst < 0:
+			break
+		var p: Vector2 = at.call(worst)
+		var set_down := false
+		var no_kind := false
+		for turn: Array in [[90.0, 1.0], [180.0, 1.0], [300.0, 1.0], [180.0, 0.7], [300.0, 0.7]]:      # [reach, how near its like it may stand, of repeat_m]
+			key += 1
+			var q := _near(t, p, 0.0, turn[0], key, world_seed)
+			if not q.is_finite():
+				continue
+			_like_k = turn[1]                 # a wide land has few kinds of its own: rather a like one a good way off than nothing
+			var poi := _pick(world_seed, t, Vector2(q.x, q.z), out, key, 40)
+			if poi == "":                     # none of its own left that far from its like: one of a land that lies next to it
+				for way in 8:
+					var nb := t.biome(q.x + cos(TAU * way / 8.0) * 1000.0, q.z + sin(TAU * way / 8.0) * 1000.0)
+					if poi == "" and nb != "" and nb != t.biome(q.x, q.z):
+						poi = _pick(world_seed, t, Vector2(q.x, q.z), out, key, 40, nb)
+			var ok := poi != "" and _spaced(Vector2(q.x, q.z), poi, out)
+			_like_k = 1.0
+			no_kind = no_kind or not ok
+			if ok:
+				out.append(_row(poi, q, "empty"))
+				near.call(Vector2(q.x, q.z), 0.0)
+				gap[worst] = minf(gap[worst], limit)          # as near as this ground allows
+				filled += 1
+				set_down = true
+				break
+		if not set_down:
+			gap[worst] = 0.0
+			var why := "empty_no_kind" if no_kind else "empty_no_ground"
+			stats[why] = int(stats.get(why, 0)) + 1
+	stats["filled"] = filled
 
 
 ## Each biome's own scenic places (WildPlaces.SCENIC), once in the country, on the open pages that lie in it. Called last, with the dens and grounds (`nests`: rows with a pos) in place, so that
@@ -464,14 +644,14 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 	var names: Array = lands.keys()
 	names.sort()
 	var key := 500000
-	var roads_v := t.roads()
+	var roads_v := WildCountryNests.Roads.new(t.roads())
 	var stands := t.stands()
 	for bm_v: Variant in names:
 		var bm := String(bm_v)
 		var at: Array = lands[bm_v]
 		var fars: Array[float] = []
 		for q: Vector2 in at:
-			fars.append(WildCountryNests.road_dist(roads_v, q))
+			fars.append(roads_v.dist(q))
 		for poi: String in scenic_of(bm):
 			# A detour, not a secret: the spots about detour_m off a road first (one with a form: as far off as it is made out from the
 			# road, through the gap the woods leave), each shifted a little by the seed.
@@ -503,7 +683,7 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 					continue
 				if stands.any(func(o: Vector3) -> bool: return Vector2(o.x - q.x, o.y - q.z).length() < o.z + ScenicStand.radius_of(poi) + STANDS_CLEAR_M):
 					continue
-				var way := way_from(t, roads_v, Vector2(q.x, q.z), seen, ScenicStand.tall_m(poi), stands)
+				var way := way_from(t, t.roads(), Vector2(q.x, q.z), seen, ScenicStand.tall_m(poi), stands)
 				var to_road := (way["road"] as Vector2) - Vector2(q.x, q.z)
 				var row := _row(poi, q, "scenic", {"yaw": atan2(to_road.x, to_road.y), "road": way["road"]})
 				if seen > 0.0:

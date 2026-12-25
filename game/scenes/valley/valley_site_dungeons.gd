@@ -20,6 +20,7 @@ extends RefCounted
 ## [NEEDS PC GPU REVIEW] the mesh, materials and lights of a site level were written blind (headless, llvmpipe at
 ## most); collision, walk lint, play and banners are checked headless (test_valley_site_dungeon_mount).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const S := 1.0 / 16.0
 const CHUNK := 32               # one collision shape a chunk: its tree is built on the main thread, a chunk a step
 const MeshKit := preload("res://world/grammar/voxel_mesh_kit.gd")
@@ -400,6 +401,14 @@ func keep_only(slot: int) -> void:
 				_drop_job(int(s), int(lv))
 
 
+## Puts away every level that stands and whose mouth is not in `near` ({slot: true}): nobody is below when this is asked. A
+## dungeon once entered stood until the session's end, a third of a gigabyte each; with twelve in a country that is felt.
+func let_go(near: Dictionary) -> void:
+	for s: Variant in slots.keys():
+		if int(s) > 0 and not near.has(int(s)):
+			left(int(s), true)
+
+
 func _drop_job(slot: int, lv: int) -> void:
 	var jobs: Dictionary = _pending.get(slot, {})
 	if not jobs.has(lv):
@@ -587,6 +596,7 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 		slots[slot]["works"] = works
 	if view is InteriorView:
 		(view as InteriorView).blocks[slot] = _whole_things(built, off, root.transform * Transform3D(Basis.IDENTITY, rel), works)
+	slots[slot]["lines"] = _put_ladders(n, built, off)
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
 	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
 	if boss != null:
@@ -616,6 +626,67 @@ static func _whole_things(built: Dictionary, off: Vector3, to_world: Transform3D
 			var host: Node3D = works.get_node_or_null("%s_%s" % [String(w.id), String(p.id)]) if works != null else null
 			out.append({box = to_world * AABB((mid + off - half) * S, Vector3(half.x * 2.0, float(p.high) + 14.0, half.z * 2.0) * S), host = host, gone = 0.0})
 	return out
+
+
+## The level's ladders, for bodies to climb: [[ClimbLine, link id, the end that leads on (m up it)]].
+static func _put_ladders(n: Node3D, built: Dictionary, off: Vector3) -> Array:
+	var out: Array = []
+	for l: Dictionary in built.get("ladders", []):
+		var c := ClimbLine.put(n, ((l.foot as Vector3) + off) * S, ((l.top as Vector3) + off) * S, -(l.face as Vector3), &"ladder", float(l.w) * S, float(l.rung))
+		c.top_out = bool(l.down)                    # a shaft down is entered over its edge; one that leads up ends in the dark
+		if float((l.foot as Vector3).y) < 0.0:
+			_put_well(n, built, off, l)
+		out.append([c, String(l.link), 0.0 if bool(l.down) else c.high - LineClimb.TOP_GAP])
+	return out
+
+
+## The part of a shaft that lies under the level's own volume: its four walls, its foot and its rungs, a small body of its own.
+static func _put_well(n: Node3D, built: Dictionary, off: Vector3, l: Dictionary) -> void:
+	var pal := built.pal as VoxelPalette
+	var sh: Rect2i = l.shaft
+	var deep := -int((l.foot as Vector3).y)
+	var vol := VoxelVolume.new()
+	vol.create(Vector3i(sh.size.x + 4, deep + 2, sh.size.y + 4))
+	pal.apply_to(vol)
+	var stone: Array = pal.groups[&"drock"]
+	var foot: Array = pal.groups[&"dmortar"]
+	var iron := int((pal.groups[&"iron"] as Array)[0])
+	var at := l.foot as Vector3
+	var face := l.face as Vector3
+	for x in sh.size.x + 4:
+		for z in sh.size.y + 4:
+			var inside := x >= 2 and z >= 2 and x < sh.size.x + 2 and z < sh.size.y + 2
+			for y in (2 if inside else deep + 2):
+				var ids: Array = foot if inside else stone
+				vol.set_voxel(x, y, z, int(ids[int(VoxelVolume.hash3(floori((x + sh.position.x) / 5.0), floori(y / 4.0), floori((z + sh.position.y) / 5.0)) * 0.999 * ids.size())]))
+	for y2 in range(4, deep, 4):
+		for q in range(-2, 3):
+			var r := Vector3(at.x, 0.0, at.z) + face * 0.5 + face.cross(Vector3.UP) * q
+			vol.set_voxel(floori(r.x) - sh.position.x + 2, y2 + 2, floori(r.z) - sh.position.y + 2, iron)
+	var sz := vol.get_size()
+	var where := (Vector3(sh.position.x - 2, -deep - 2, sh.position.y - 2) + off) * S
+	var body := StaticBody3D.new()
+	body.name = "Well"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.position = where
+	_as_shape(body, 0, vol.build_collision(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, Vector3.ZERO))
+	var mi := MeshInstance3D.new()
+	mi.mesh = vol.build_mesh_merged(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, Vector3.ZERO)
+	body.add_child(mi)
+	n.add_child(body)
+
+
+## The link whose far end somebody at `w` has reached by climbing, or "".
+func climbed_to(slot: int, w: Vector3) -> String:
+	for l: Array in (slots.get(slot, {}) as Dictionary).get("lines", []):
+		var c := l[0] as ClimbLine
+		if not is_instance_valid(c) or link_target(slot, String(l[1])).is_empty():
+			continue
+		var p := c.of(w)
+		if absf(p.x - float(l[2])) <= 0.35 and absf(p.y) <= 0.6 and p.z > -0.1 and p.z < 1.0:
+			return String(l[1])
+	return ""
 
 
 static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
@@ -895,6 +966,9 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 			if (bps[id] as Vector3).distance_to(w) <= POINT_REACH_M and d < bd:
 				bd = d
 				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
+	var at_end := climbed_to(slot, w)               # at the far end of a ladder: nothing else is nearer
+	if at_end != "":
+		return {kind = "link", id = at_end, pos = w}
 	# cloud DB: what the level asks him to decide (SitePostsLive.use_points), id "p|<point id>"
 	var pl := SitePostsLive.here(slots[slot])
 	if pl != null:
@@ -991,15 +1065,15 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		var own := SitePreset.link_prompt(slots[slot].plan, String(u.id), int(slots[slot].level))
 		if own != "":
 			return own
-		return "[@interact] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
+		return ScreenWords.raw("dungeon.site.climb_to_level" if int(t.get("level", 0)) < int(slots[slot].level) else "dungeon.site.go_down_to_level", {"level": int(t.get("level", 0)) + 1})
 	match String(u.id).split(":", true, 1)[0]:
-		"key": return "[@interact] Take it"
-		"lock": return "[@interact] Try the lock"
-		"secret": return "[@interact] Search the wall"
-		"oneway": return "[@interact] Work the door"
-		"reward": return "[@interact] Open it"
-		"trap": return "[@interact] Make it safe"
-	return "[@interact] Use"
+		"key": return ScreenWords.raw("dungeon.site.take_it")
+		"lock": return ScreenWords.raw("dungeon.site.try_the_lock")
+		"secret": return ScreenWords.raw("dungeon.site.search_the_wall")
+		"oneway": return ScreenWords.raw("dungeon.site.work_the_door")
+		"reward": return ScreenWords.raw("dungeon.site.open_it")
+		"trap": return ScreenWords.raw("dungeon.site.make_it_safe")
+	return ScreenWords.raw("dungeon.site.use")
 
 
 # ------------------------------------------------------------------ play

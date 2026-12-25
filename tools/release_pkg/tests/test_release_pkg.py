@@ -423,7 +423,7 @@ GUIDE_KEY_ROWS = [
     (QUICK, "{0} to {6}", "Use what you put there"),
     (["use_quick_item"], "{0}", "Eat, drink or bind a wound"),
     (["cast_bolt"], "{0}", "Cast (staff in hand; a touch up close)"),
-    (["spell_slot_1", "spell_slot_2", "spell_slot_3"], "{0} {1} {2}", "Flame, Tide, Storm (in the Sunken Flagon)"),
+    (["spell_slot_1", "spell_slot_2", "spell_slot_3"], "{0} {1} {2}", "Flame, Tide, Storm, once you have a staff"),
     (["spell_radial"], "{0}", "Next spell"),
     (["interact"], "{0}", "Use, talk, open, take"),
     (["steal"], "{0}", "Take what is not yours (in the Sunken Flagon)"),
@@ -439,6 +439,8 @@ GUIDE_KEY_ROWS = [
     (["open_ledger"], "{0}", "Realm Ledger"),
     (["menu_tab_prev", "menu_tab_next"], "{0.2} {1.2} or {0} {1}", "Previous or next page while a book is open"),
     (["menu_scroll_up", "menu_scroll_down"], "{0}, {1}", "Scroll a long page"),
+    (["map_closer", "map_farther"], "{0} {1}", "On the map: closer, farther"),
+    (["map_to_me"], "{0}", "On the map: back to where you stand"),
     (["menu_back"], "{0}", "Close the open book or window"),
     (["open_travel"], "{0}", "The waypost: travel to another place"),
     (["toggle_help"], "{0}", "The first keys; again: every key; again: away"),
@@ -498,6 +500,8 @@ GUIDE_GROUP_PADS = {
         "menu_scroll_up": "JOY_AXIS_RIGHT_Y_NEG", "menu_scroll_down": "JOY_AXIS_RIGHT_Y_POS",
         "dialogue_prev": "JOY_BUTTON_DPAD_UP", "dialogue_next": "JOY_BUTTON_DPAD_DOWN",
         "dialogue_confirm": "JOY_BUTTON_A", "dialogue_close": "JOY_BUTTON_B"},
+    "RT and LT bring it closer and farther, Left stick press goes back to you": {
+        "map_closer": "JOY_AXIS_TRIGGER_RIGHT", "map_farther": "JOY_AXIS_TRIGGER_LEFT", "map_to_me": "JOY_BUTTON_LEFT_STICK"},
 }
 # Player actions the guide leaves out, each with its reason. Anything else missing from the tables is a fault.
 GUIDE_LEFT_OUT = {
@@ -713,8 +717,10 @@ def test_how_to_play_settings_match_the_game() -> None:
     fixed = {a["id"] for a in actions if a.get("remappable") is False and a["group"] != "debug"}
     assert fixed == {"pause", "menu_confirm", "menu_back", "dialogue_close", "map_select_site", *TALK_PICKS}
     page = (REPO_ROOT / "game" / "ui" / "settings_controls_page.gd").read_text(encoding="utf-8")
+    table = json.loads((REPO_ROOT / "game" / "ui" / "strings" / "en_ui.json").read_text(encoding="utf-8"))["strings"]
+    shown = {table.get(k) for k in re.findall(r'"(settings\.[a-z0-9_.]+)"', page)}   # the page's words stand in the table
     for button in ("Add", "Clear", "Default", "Reset All"):
-        assert f'"{button}"' in words and f'"{button}"' in page, button
+        assert f'"{button}"' in words and button in shown, button
     for answer in ("Swap", "Replace", "Cancel"):
         assert answer in words and f'"{answer}"' in page, answer
 
@@ -747,7 +753,7 @@ def test_exported_exe_smoke_script_exists_and_clean() -> None:
         "MANIFEST.sha256",
         "--check-boot",
         "REALM_LAUNCHER_BOOT_CHECK",
-        "input=133/133",
+        "input=([1-9]\\d*)/\\1",
         "prefs=46",
         "--quit-after",
         "valley",

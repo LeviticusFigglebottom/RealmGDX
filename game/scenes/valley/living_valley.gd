@@ -22,6 +22,7 @@ extends Node3D
 
 signal return_to_menu_requested
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
 const _DataRoot = preload("res://core/data_root.gd")
 const LandOf := preload("res://world/region/land_of.gd")
@@ -123,7 +124,11 @@ var _hamlet_idx := 0
 var _in_dungeon := false
 ## Site dungeons (WIRING.md item 5): the room the banner last named in the site level the player is in, and a clock.
 var _site_room := ""
+const LOAD_GRACE_S := 1.5             # so long the foes stand still when a load has set him down among them (cloud DB)
+var _load_grace_t := 0.0              # what is left of it; his own blow ends it
+var _site_lines := {}                  # what the rooms of this visit have said: each says a thing once (cloud DB)
 var _site_room_t := 0.0
+var _site_told := ""                   # the place under ground the last room line was of
 var _dark_dread_override := false
 var _last_near_hearth := false
 var _look_key := ""                  # cloud L looks: the region biome blend last applied to the sky
@@ -215,14 +220,25 @@ func can_return_to_menu() -> bool:
 var _unsaved_s := 0.0
 var _unsaved_when_taken := 0.0       # `_unsaved_s` when the autosave now being written was read off
 
+var _play_s := 0.0                   # all play since this valley was opened, by the same clock
+
 func unsaved_play_s() -> float:
+	if autosave_manager != null and autosave_manager.is_saving_quick():
+		AutosaveManager.settle_all()     # what is written counts as kept once it is on the disk, and it is asked now
 	return _unsaved_s
+
+
+## What he did elsewhere, in a house he has now left, counts as play nobody has written.
+func add_unsaved_play(seconds: float) -> void:
+	_unsaved_s += seconds
+	_play_s += seconds
 
 
 ## "Save and leave": the quick save, or in an Ironman journey, which has none, its one own save.
 func save_before_leaving() -> Dictionary:
+	settle_fall()
 	if session != null and session.game_session != null and AutosaveManager.is_ironman_session(session.game_session):
-		return request_valley_autosave(AutosaveManager.TRIGGER_EXIT, "%s (Exit)" % session.settlement_name(), true, {"force": true, "background": false})
+		return request_valley_autosave(AutosaveManager.TRIGGER_EXIT, ScreenWords.w("valley.living.exit", {"session": session.settlement_name()}), true, {"force": true, "background": false})
 	return action_quick_save(true)
 
 
@@ -235,6 +251,8 @@ func is_in_fight() -> bool:
 
 
 func request_return_to_menu() -> void:
+	if _downed_t >= 0.0 and ValleyJourneysEnd.takes(self, defeat_plan):
+		settle_fall()                      # Ironman: nobody walks out of his own death
 	if return_to_menu_callback.is_valid():
 		return_to_menu_callback.call()
 	else:
@@ -282,6 +300,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 		opts["home_land_rev"] = int(session_config.get("home_land_rev", ValleySession.GROUND_REV))
 	if session_config.has(RegionSwitch.KEY):
 		opts[RegionSwitch.KEY] = int(session_config[RegionSwitch.KEY])
+	if session_config.get("country_rows") is Array and mode == "new_game":
+		opts["country_rows"] = session_config["country_rows"]
 	if session_config.has("home_land"):
 		opts["home_land"] = String(session_config["home_land"])
 	if travel_back:
@@ -320,7 +340,7 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 ## The journey as realm travel carries it (WS1): seed, preset, overrides, start settlement, background, the OPENING
 ## preset for the inn, and the theme. The launcher merges this into every hop so no realm boots seed 1 by default.
 func journey_state() -> Dictionary:
-	ValleyPassage.finish(self)             # a defeat's hours are whole before anything is carried on
+	settle_fall()             # a defeat's hours are whole before anything is carried on
 	var out := {
 		"seed": valley_seed,
 		"preset": String(session_config.get("preset", "old_empire")),
@@ -376,19 +396,19 @@ func _register_hero_name() -> void:
 func export_travel_snapshot(path: String) -> Dictionary:
 	if session == null or session.chronicle == null:
 		return {"ok": false, "error": "session not booted"}
-	ValleyPassage.finish(self)
+	settle_fall()
 	var summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
 		summary["road_encounters_state"] = road_encounters.export_state_dict()
 	if wilderness_sites != null and is_instance_valid(wilderness_sites):
 		summary["wilderness_sites_state"] = wilderness_sites.export_state_dict()
-	return session.save_valley(path, summary, {save_kind = SaveGame.SAVE_KIND_AUTO, keep_backup = false, label = "Realm travel"})
+	return session.save_valley(path, summary, {save_kind = SaveGame.SAVE_KIND_AUTO, keep_backup = false, label = ScreenWords.w("valley.living.realm_travel")})
 
 
 func current_camera_label() -> String:
 	if player_ctrl != null and player_ctrl.view == &"tp":
-		return "3rd Person"
-	return "1st Person"
+		return ScreenWords.w("valley.living.n_3rd_person")
+	return ScreenWords.w("valley.living.n_1st_person")
 
 
 func _parse_cli_args(args: PackedStringArray) -> void:
@@ -418,9 +438,9 @@ func _check_startup_prereqs() -> String:
 	var data_err := _DataRoot.missing_error()
 	if data_err != "":
 		return data_err
-	for cname: String in ["Chronicle", "ChronicleView", "VoxelWorld", "MatterSim", "TerrainStreamer", "VoxelNav", "VoxelVolume", "VoxelLiquid"]:
+	for cname: String in ["Chronicle", "ChronicleView", "VoxelWorld", "MatterSim", "TerrainStreamer", "VoxelNav", "VoxelVolume", "VoxelLiquid"]:  # l10n: ok (names of classes)
 		if not ClassDB.class_exists(cname):
-			return "REALM Living Valley: native GDExtension class '%s' failed to load (check bin/*.dll)." % cname
+			return ScreenWords.w("valley.living.realm_living_valley_native", {"cname": cname})
 	return ""
 
 
@@ -588,7 +608,7 @@ func _ready() -> void:
 		player_slots = [local_slot],
 	}))
 	if not bool(boot_res.get("ok", false)):
-		_fail_fast("REALM Living Valley: session boot failed: " + String(boot_res.get("error", "")), 1)
+		_fail_fast(ScreenWords.w("valley.living.realm_living_valley_session") + String(boot_res.get("error", "")), 1)
 		return
 
 	LoadTrace.add("session.boot", lt_boot)
@@ -603,9 +623,9 @@ func _ready() -> void:
 			session.slot_locations[local_slot] = session.active_settlement_id
 			active_theme_id = session.theme_id
 		else:
-			load_failed = String(init_ld.get("error", "the save could not be restored"))
+			load_failed = String(init_ld.get("error", ScreenWords.w("valley.living.the_save_could_not_be_restored")))
 	elif _initial_load_path != "" and String(session_config.get("mode", "")) == "load_game":
-		load_failed = "the save is not there any more"
+		load_failed = ScreenWords.w("valley.living.the_save_is_not_there_any_more")
 	if load_failed != "":
 		printerr("REALM Living Valley: the saved journey could not be opened: ", load_failed)
 		return
@@ -985,6 +1005,8 @@ func _current_calendar_weather_extra() -> Dictionary:
 func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 	if session == null:
 		return {"ok": false, "error": "session unavailable"}
+	if living_clock is LivingClock and is_instance_valid(living_clock):
+		(living_clock as LivingClock).take_external()          # an order's minutes are owed, not jumped: before the rig reads the tick
 	weather_sim = session.weather_sim
 	var target_biome := "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome())
 	var rlook: RegionBiomeLook = world.region.look if (not _in_dungeon and world != null and world.region != null) else null
@@ -1015,7 +1037,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		"volume_height": float(opts.get("volume_height", 13.0)),
 		"apply_shader_globals": DisplayServer.get_name() != "headless",
 		"precip_density_scale": float(opts.get("precip_density_scale", 1.0)),
-		"shelter_aabb": ValleyHouseInside.roof_box(self),     # lane N V118: it does not rain in his house
+		"shelter_aabb": ValleyShelter.rain_box(self),     # lane N V118: it does not rain in his house; cloud WE: nor under any roof
 	}
 	for k in opts.keys():
 		if not rig_opts.has(k):
@@ -1202,6 +1224,7 @@ func _mount_hud_and_pause() -> void:
 
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
 	LoadTrace.add("hud.spell_refresh", lt)
+	hud_orchestrator.screens_host.build_first()          # journal, pack and map stand ready before the card lifts
 
 
 func _bind_activity_stations() -> void:
@@ -1297,11 +1320,11 @@ func _build_orchestrator_sites() -> Array:
 				neighbors.append(other_id)
 		out.append({
 			"id": sid,
-			"name": String(h.get("name", "Hamlet")),
+			"name": String(h.get("name", ScreenWords.w("valley.living.hamlet"))),
 			"kind": "settlement",
 			"biome": LandOf.name_of(LandOf.of_settlement(session, sid)),
 			"culture": String(h.get("culture", "hearthfolk")),
-			"pos": norm_p,
+			"pos": norm_p, "pos_m": pos_m,
 			"roads": neighbors,
 			"population": int(h.get("population", 180)),
 			"is_current": (not _in_dungeon) and (sid == session.active_settlement_id),
@@ -1320,17 +1343,17 @@ func _build_orchestrator_sites() -> Array:
 		var is_dung := String(z.get("kind", "")) == "dungeon"
 		out.append({
 			"id": 9900 + out.size(),
-			"name": String(z.get("name", "Zone")),
+			"name": String(z.get("name", ScreenWords.w("valley.living.zone"))),
 			"kind": "dungeon" if is_dung else "landmark",
 			"biome": String(z.get("biome", "lakeland")).replace("_", " ").capitalize(),
 			"culture": "dark" if is_dung else "hearthfolk",
-			"pos": znorm,
+			"pos": znorm, "pos_m": zpos,
 			"roads": [session.active_settlement_id],
 			"population": 0,
 			"is_current": is_dung and _in_dungeon,
 			"reachable": is_dung,             # the sanctuary is a name on the chart: no ground of this world is it yet
 			"no_road": ValleyRoadTravel.word("map_near"),
-			"status": "Flooded Reliquary" if is_dung else "Wild",
+			"status": ScreenWords.w("valley.living.flooded_reliquary") if is_dung else ScreenWords.w("valley.living.wild"),
 		})
 	return out
 
@@ -1345,7 +1368,7 @@ func _build_orchestrator_market_state() -> Dictionary:
 		var gsn := StringName(String(r.get("theme_id", "grain")))
 		goods.append({
 			"id": String(r.get("theme_id", "grain")),
-			"label": String(r.get("label", "Grain")),
+			"label": String(r.get("label", ScreenWords.w("valley.living.grain"))),
 			"base_cp": int(ValleySurfaces.BASE_PRICES.get(gsn, 12)),
 			"price_cp": int(r.get("shop_buy_cp", 12)),
 			"index_ratio": float(r.get("index_ratio", 1.0)),
@@ -1355,10 +1378,10 @@ func _build_orchestrator_market_state() -> Dictionary:
 	return {
 		"settlement_id": sid,
 		"merchant_id": 3001 + _hamlet_idx,
-		"market_name": "%s Market Slate" % session.settlement_name(sid),
-		"merchant_name": "%s Factor" % session.settlement_name(sid),
+		"market_name": ScreenWords.w("valley.living.market_slate", {"session": session.settlement_name(sid)}),
+		"merchant_name": ScreenWords.w("valley.living.factor", {"session": session.settlement_name(sid)}),
 		"culture": session.settlement_culture(sid),
-		"licence": "Valley Charter · %s" % session.settlement_name(sid),
+		"licence": ScreenWords.w("valley.living.valley_charter", {"session": session.settlement_name(sid)}),
 		"is_market_day": true,
 		"is_fence": false,
 		"closed": false,
@@ -1477,10 +1500,11 @@ func _bind_hud_orchestrator() -> void:
 		"sites": _build_orchestrator_sites(),
 		"market_state": _build_orchestrator_market_state(),
 		"travel_callback": Callable(self, &"_on_map_travel"),
-		"opening_hook": "Every deed in %s ripples across prices, rumours, the Chronicle, and the square." % sname,
+		"opening_hook": ScreenWords.w("valley.living.every_deed_in_ripples_across", {"sname": sname}),
 		"storage_dir": prefs_dir,
 		"save_dir": _effective_saves_root(),
 		"manage_mouse_mode": false,
+		"gear_host": valley_gear,     # the pack's page: eating, reading and laying down act on this body (it had no host here)
 	}
 	ctx.merge(ValleyEconomyBinding.of(self).hub_ctx(), true)  # WS7: ledger, crafting, progression, one purse
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
@@ -1613,11 +1637,29 @@ func _fill_map_page() -> void:
 	if world == null or hud_orchestrator == null or hud_orchestrator.screens_host == null:
 		return
 	var host := hud_orchestrator.screens_host
+	hud_orchestrator.chart_says = _chart_says
 	var wpins := _map_world_pins()      # PLACES.md: the journey's pins and the waypoint (cloud U part 5: and the map's knowledge, region on or off)
 	host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins), "pins")
-	ChartSource.Ground.of(world, "valley")
-	ChartSource.Ground.of(world, "country")      # null with the region off; its drawing begins now, long before he opens the page
+	var home := ChartSource.Ground.of(world, "valley")      # home first: the page opens on it
+	var country := func() -> void: ChartSource.Ground.of(world, "country")      # null with the region off; begun long before he opens the page
+	if home == null or home.get(&"ready"):
+		country.call()
+	elif not home.has_meta(&"then_country"):
+		home.set_meta(&"then_country", true)
+		home.connect(&"drawn", country, CONNECT_ONE_SHOT)
 	host.with_screen(&"map", func(s: Control) -> void: _bind_chart(s as MapScreen), "chart")
+
+
+## What the atlas of the builders' console may say of the ground: the chart's words, the towns on its roads, a sea if there is one.
+func _chart_says() -> Dictionary:
+	if world == null or session == null:
+		return {}
+	var sites := _build_orchestrator_sites()
+	var towns: Array[String] = []
+	for s: Dictionary in sites:
+		if String(s["kind"]) == "settlement":
+			towns.append(String(s["name"]))
+	return {"where": MapScreen.where_of(ChartSource.read(self, local_slot, sites)), "towns": towns, "sea": ChartSource.has_sea(world)}
 
 
 ## The map page draws the ground he walks, himself on it, the goal and his pin (ui/map/chart_source.gd).
@@ -1628,7 +1670,9 @@ func _bind_chart(page: MapScreen) -> void:
 		page.set_zoom_mode(MapScreen.ZOOM_LOCAL)          # it opens on the ground about him; the whole valley is one press away
 		page.land_pinned.connect(func(slot: int, at: Vector2, label: String) -> void: ChartSource.set_pin(self, slot, at, label))
 		page.land_unpinned.connect(func(slot: int) -> void: ChartSource.clear_pin(self, slot))
-		page.atlas_asked.connect(action_open_atlas, CONNECT_DEFERRED)
+		page.land_surveyed.connect(func(slot: int) -> void: ChartSource.survey(self, slot))
+		page.land_marked.connect(func(slot: int, kind: String) -> void: ChartSource.set_mark(self, slot, kind))
+		page.land_unmarked.connect(func(slot: int, id: int) -> void: ChartSource.clear_mark(self, slot, id))
 
 
 ## Region on (PLACES.md): the local slot's map pins (world x, z in metres, as SettlementReasons lays them) and where
@@ -1642,13 +1686,13 @@ func _map_world_pins() -> Array:
 	if session.surfaces != null and session.surfaces.has_player(local_slot):
 		for pin: Dictionary in (session.surfaces.player_state(local_slot).get("map_pins", []) as Array):
 			var pv: Vector2i = pin.get("pos", Vector2i.ZERO)
-			out.append({"label": String(pin.get("label", "")), "pos": to_chart.call(float(pv.x), float(pv.y)), "kind": "pin"})
+			out.append({"label": String(pin.get("label", "")), "pos": to_chart.call(float(pv.x), float(pv.y)), "at": Vector2(pv), "kind": "pin"})
 	for mp: Dictionary in MapKnowledge.of(session).world_pins(local_slot, int(session.chronicle.call(&"get_tick")) if session.chronicle != null else 0):  # cloud U part 5
-		out.append({"label": String(mp["label"]), "pos": to_chart.call(float(mp["x"]), float(mp["z"])), "kind": String(mp["kind"])})
+		out.append({"label": String(mp["label"]), "pos": to_chart.call(float(mp["x"]), float(mp["z"])), "at": Vector2(float(mp["x"]), float(mp["z"])), "kind": String(mp["kind"])})
 	var wp := SettlementReasons.waypoint(session, local_slot)
 	if not wp.is_empty():
 		var p: Vector3 = wp["pos"]
-		out.append({"label": String(wp.get("title", wp.get("label", ""))), "pos": to_chart.call(p.x, p.z), "kind": "waypoint"})
+		out.append({"label": String(wp.get("title", wp.get("label", ""))), "pos": to_chart.call(p.x, p.z), "at": Vector2(p.x, p.z), "kind": "waypoint"})
 	return out
 
 
@@ -1669,7 +1713,7 @@ func _on_map_travel_requested(target_site_id: int) -> void:
 		if world != null and world.region != null:
 			_travel_to_hamlet(idx)             # the country is one world: the travel card is the pager's
 		else:
-			_behind_card(String(h["name"]), _road_words(idx), "On the road", _travel_to_hamlet.bind(idx))
+			_behind_card(String(h["name"]), _road_words(idx), ScreenWords.w("valley.living.on_the_road"), _travel_to_hamlet.bind(idx))
 	elif idx >= 0 and _in_dungeon:                # the village above the barrow he is in: up the stair again
 		if hud_orchestrator != null:
 			hud_orchestrator.close_screens()
@@ -1717,8 +1761,8 @@ func _road_words(idx: int) -> String:
 	var hs: Array[Dictionary] = session.valley_map.hamlets
 	var here: Dictionary = hs[clampi(_hamlet_idx, 0, hs.size() - 1)]
 	var far := (here["pos_m"] as Vector2).distance_to(hs[idx]["pos_m"] as Vector2)
-	var how := "A long day's walk" if far > 1200.0 else ("Half a day on foot" if far > 500.0 else "A short road")
-	return "%s, and %s at the end of it." % [how, String(hs[idx]["name"])]
+	var how := ScreenWords.w("valley.living.a_long_days_walk") if far > 1200.0 else (ScreenWords.w("valley.living.half_a_day_on_foot") if far > 500.0 else ScreenWords.w("valley.living.a_short_road"))
+	return ScreenWords.w("valley.living.and_at_the_end_of_it", {"how": how, "name": String(hs[idx]["name"])})
 
 
 func _run_boot_check() -> void:
@@ -1792,6 +1836,7 @@ func _spawn_local_player() -> void:
 	_staff_blow_id = -1
 	_cast_press_id = -1
 	player_actor.slot = local_slot
+	player_actor.spared = PlaceMagic.spare.bind(weakref(self))
 	_downed_t = -1.0                # a new body stands: a fall before the load is not this one's
 	world.add_player_body(player_actor)
 	player_actor.downed.connect(func(info: Dictionary) -> void: _down_info = info)   # cloud T config: who downed him
@@ -1851,7 +1896,33 @@ func _plan_defeat() -> void:
 	var traits: Dictionary = (attacker as RigActor).traits if attacker is RigActor else {}
 	var vk := StringName(_down_info.get("victor_kind", &"bandit"))
 	defeat_plan = _ValleyDefeat.resolve(vk, traits, ov, maxi(coin, 0), hash([valley_seed, local_slot, _defeat_seq]))
+	defeat_plan = ValleyCaptive.plan(self, defeat_plan)
 	_down_info = {}
+	if session != null and session.game_session != null:
+		session.game_session.before_save = _settle_in_save
+
+
+var _in_save := false                    # a save is being taken: what the fall brings asks for none of its own
+
+func _settle_in_save() -> void:
+	_in_save = true
+	settle_fall()
+	_in_save = false
+
+
+## Cloud X: whoever saves or leaves while the hero lies there takes the fall with him. The save used to hold a man beaten
+## and unpaid: loaded, he stood up where he had fallen. True when there was a fall to settle.
+func settle_fall() -> bool:
+	if session != null and session.game_session != null and session.game_session.before_save == _settle_in_save:
+		session.game_session.before_save = Callable()
+	if _downed_t < 0.0 and player_actor != null and is_instance_valid(player_actor) and player_actor.is_down():
+		_downed_t = 0.0                    # he fell in this very tick, and nothing has counted it yet
+		_plan_defeat()
+	if _downed_t < 0.0 or _bout_lost or ValleyPassage.is_running(self):
+		return false
+	_wake_from_defeat()
+	ValleyPassage.finish(self)
+	return true
 
 
 ## Cloud T config: the down is over; carry out the plan (purse, clock, wound) and say what happened. The plan's hours
@@ -1861,6 +1932,8 @@ func _wake_from_defeat() -> void:
 		return                                 # one defeat, one consequence
 	if defeat_plan.is_empty():
 		_plan_defeat()
+	if ValleyJourneysEnd.wake(self, defeat_plan):
+		return                                 # Ironman: a fall is a death; an heir takes up the road, or the journey is over
 	var fall := DelveLive.fall_story(self, defeat_plan)   # cloud DB: a fall in a site dungeon becomes the place's story
 	if not fall.is_empty():
 		defeat_plan = fall
@@ -1870,13 +1943,51 @@ func _wake_from_defeat() -> void:
 	_ValleyDefeat.pay(plan, session, local_slot)
 	var minutes := int(plan.get("hours", 0)) * 60
 	if minutes > 0 and defeat_behind_fade:
-		ValleyPassage.go(self, minutes, _ValleyDefeat.HOURS_TITLE, _ValleyDefeat.HOURS_LINE, _rise_from_defeat.bind(plan))
+		ValleyPassage.go(self, minutes, ScreenWords.w(_ValleyDefeat.HOURS_TITLE), ScreenWords.w(_ValleyDefeat.HOURS_LINE), _rise_from_defeat.bind(plan))
 		return
 	ValleyOrientation.pass_minutes(self, minutes)
 	_rise_from_defeat(plan)
 
 
+## An Ironman journey's hero was struck down in a place that is no part of the valley (the Sunken Vault): he is brought here
+## to what that means (ValleyJourneysEnd).
+func fell_elsewhere(victor: StringName, where: String) -> void:
+	if player_actor == null or _downed_t >= 0.0:
+		return
+	player_actor._down()
+	_down_info = {"victor_kind": victor}
+	_downed_t = 0.0
+	_plan_defeat()
+	defeat_plan["place"] = where
+
+
+## The dead leave the road (ValleyJourneysEnd): out from below, whoever fought him back at his post, then `heir` puts the
+## next of the family on their feet at home.
+func rise_from_death(heir: Callable) -> void:
+	_downed_t = -1.0
+	defeat_plan = {}
+	_foes_stand_down()
+	if _in_dungeon:
+		action_toggle_dungeon(true)
+	heir.call()
+	_revive_grace_t = DEFEAT_WAKE_GRACE_S
+	_hud_last_sig = ""
+
+
+## Whoever felled him lets him be: below ground each goes back to its post (the dead stay dead, what he opened stays open),
+## in the open the camp, the pack and a lair's beasts walk home.
+func _foes_stand_down() -> void:
+	var df := _dungeon_foes()
+	if df == null:
+		df = _wild_foes()
+	if df != null:
+		df.stand_down(local_slot)
+	if combat_encounters != null and is_instance_valid(combat_encounters):
+		combat_encounters.stand_down()
+
+
 func _rise_from_defeat(plan: Dictionary) -> void:
+	_foes_stand_down()                     # while he is still among them: they are asked for by where he stands
 	_downed_t = -1.0
 	_hud_last_sig = ""
 	last_defeat = _ValleyDefeat.rise(plan, player_actor, session, local_slot)
@@ -1884,11 +1995,21 @@ func _rise_from_defeat(plan: Dictionary) -> void:
 	DelveLive.after_fall(self, last_defeat)   # cloud DB: out by the mouth, remembered
 	DbBossLive.forget(session)                # and the boss he fell to rests
 	if hud != null:
-		hud.show_toast(String(last_defeat.get("text", "You get back on your feet.")))
+		var line := String(last_defeat.get("text", ScreenWords.w("valley.living.you_get_back_on_your_feet")))
+		if last_defeat.has("wake_toward"):
+			hud.show_alone(line)                  # somebody stands before him: that is all there is to read just now
+		else:
+			hud.show_toast(line)
 		if String(last_defeat.get("wound_text", "")) != "":
 			hud.show_toast(String(last_defeat["wound_text"]))
 	_rising = defeat_behind_fade
-	_wake_clear_of_foes()
+	if bool(last_defeat.get("held", false)):
+		ValleyCaptive.of(self).begin(self)     # tied up in the camp of those who felled him (valley_captive.gd)
+		_revive_grace_t = DEFEAT_WAKE_GRACE_S
+		last_defeat["woke"] = "held"
+		last_defeat["woke_at"] = player_actor.global_position
+	else:
+		_wake_clear_of_foes()
 	_rising = false
 
 
@@ -1912,7 +2033,7 @@ func _wake_clear_of_foes() -> void:
 		woke = "barrow_stair"
 	else:
 		var p := player_actor.global_position
-		var town: Vector3 = world.player_spawn
+		var town := world.nearest_haven(p)
 		var foe_at: Array = []
 		for r: Variant in _lock_on_candidates(local_slot):
 			if r is Dictionary and (r as Dictionary).get("pos") is Vector3 and bool((r as Dictionary).get("valid", true)) \
@@ -1953,8 +2074,15 @@ func _wake_clear_of_foes() -> void:
 			to.y = float(world.ground_y_at(to.x, to.z)) + 0.1
 			world.teleport_player(player_actor, to)
 			player_actor.velocity = Vector3.ZERO
-	if combat_encounters != null and is_instance_valid(combat_encounters):
-		combat_encounters.stand_down()
+			if last_defeat.get("wake_toward") is Vector3:        # his eyes on the one who had him out
+				var way := (last_defeat["wake_toward"] as Vector3) - to
+				player_actor.face_yaw = atan2(way.x, way.z)
+				player_actor.rotation.y = player_actor.face_yaw
+				if player_ctrl != null:
+					player_ctrl.cam_yaw = atan2(-way.x, -way.z) + (0.0 if player_ctrl.view == &"fp" else 0.5)      # (past his own back)
+					player_ctrl.cam_pitch = -0.08
+	if bool(last_defeat.get("wake_wet", false)) and player_actor.rig != null:
+		player_actor.soaked_through()
 	_revive_grace_t = DEFEAT_WAKE_GRACE_S
 	last_defeat["woke"] = woke
 	last_defeat["woke_at"] = player_actor.global_position
@@ -2037,12 +2165,14 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+	if _load_grace_t > 0.0 and not world.is_held(player_actor):
+		_load_grace_t = 0.0 if player_actor.fsm != null and player_actor.fsm.is_attack() else _load_grace_t - dt
 	var we := WeWeatherLife.on(self) if df is WildBestiary else null      # under the ground there is no weather
 	var res := df.tick_combat(dt, [{
 		"scent": we.scent() if we != null else 1.0,
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
-	}], frozen or SiteDescent.is_waiting(self))     # cloud DB: behind the loading card of a stair nobody strikes him
+	}], frozen or SiteDescent.is_waiting(self) or _load_grace_t > 0.0)     # cloud DB: behind the loading card of a stair nobody strikes him, nor in the moment after a load
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
 	if _downed_t < 0.0 and player_actor.is_down():
@@ -2084,6 +2214,7 @@ func _process(dt: float) -> void:
 	if not _ready_done or session == null or world == null:
 		return
 	_unsaved_s += dt
+	_play_s += dt
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()
@@ -2092,7 +2223,7 @@ func _process(dt: float) -> void:
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
-		var near_h := (not _in_dungeon) and (player_actor.global_position.distance_to(hearth_w) < 4.5 or ValleyWorks.of(self).near_hearth(player_actor.global_position))  # lane DG: or a fire he built
+		var near_h := (not _in_dungeon) and (player_actor.global_position.distance_to(hearth_w) < 4.5 or ValleyWorks.of(self).near_hearth(player_actor.global_position) or SpellTraces.of(self).warms(player_actor.global_position))  # lane DG: or a fire he built; cloud SK: a watch-fire
 		var amb_temp := 8.0 if _in_dungeon else WeatherActs.air_c(session)
 		var rain_lvl := 0.0
 		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
@@ -2101,7 +2232,7 @@ func _process(dt: float) -> void:
 			rain_lvl = 0.0
 			near_h = near_h or ValleyHouseInside.by_fire(self)
 			amb_temp = maxf(amb_temp, 13.0)      # walls keep the frost out; the fire does the rest
-		session.needs.tick_slot(local_slot, dt, ValleyNeeds.body_env(self, local_slot, {      # lane N cold: at the body's pace
+		session.needs.tick_slot(local_slot, dt, ValleyShelter.env(self, local_slot, ValleyNeeds.body_env(self, local_slot, {      # lane N cold: at the body's pace; cloud WE: what keeps the weather off him
 			in_water = bool(sst.get("in_water", false)),
 			submersion = float(sst.get("submersion", 0.0)),
 			rain = rain_lvl,
@@ -2110,7 +2241,9 @@ func _process(dt: float) -> void:
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 			heat_load = ValleyOpenSky.load_of(self),      # cloud WE: the open country's sun
-		}))
+		})))
+		if near_h and player_actor.rig != null and player_actor.rig.wetness > 0.0 and not player_actor.is_swimming:
+			player_actor.rig.soak(false, dt * 9.0)       # by a fire his clothes are dry in a tenth of the time
 		# lane N needs: player.needs = full drains on the game clock in ValleyNeeds (scenes/valley/n/valley_needs.gd)
 		if near_h != _last_near_hearth:
 			_last_near_hearth = near_h
@@ -2160,7 +2293,7 @@ func _process(dt: float) -> void:
 		if autosave_manager.has_pending() and autosave_manager.can_trigger_now() and not _save_may_wait():
 			_unsaved_when_taken = _unsaved_s
 			autosave_manager.flush_pending(session.game_session, {
-				"label": "%s (Autosave)" % session.settlement_name(),
+				"label": ScreenWords.w("valley.living.autosave", {"session": session.settlement_name()}),
 				"background": autosave_behind_play,
 			})
 
@@ -2214,8 +2347,10 @@ func back_is_taken() -> bool:
 ## Play review 7 (lane N fights): a card, the talk panel, a road encounter's or a wild site's card, or the start
 ## choice is open. While it is, nobody strikes the player: hostile brains hold (no new blow, no noticing him) and a
 ## blow already in the air passes through (ValleyCombatEncounters row "held"; a lair's beasts take him as untouchable).
+## So too under the loading card (a load, an arrival), until his ground is live: a caster began his spell at him meanwhile.
 func card_hold() -> bool:
-	return (hud_orchestrator != null and (hud_orchestrator.is_interaction_card_open() or hud_orchestrator.is_dialogue_open())) \
+	return (world != null and is_instance_valid(world) and player_actor != null and world.is_held(player_actor)) \
+		or (hud_orchestrator != null and (hud_orchestrator.is_interaction_card_open() or hud_orchestrator.is_dialogue_open())) \
 		or is_road_encounter_open() or is_wilderness_site_open() or ValleyOrientation.is_asking(self) or ValleyAnvil.is_on(self)
 
 
@@ -2341,7 +2476,7 @@ func _on_activity_station_closed(slot_id: int, _station_id: String) -> void:
 func _on_activity_station_action(_slot_id: int, _station_id: String, _action_id: String, receipt: Dictionary) -> void:
 	last_station_receipt = receipt.duplicate(true)
 	if hud != null and bool(receipt.get("ok", false)):
-		hud.show_toast(String(receipt.get("notice_line", "You finish your work there.")))
+		hud.show_toast(String(receipt.get("notice_line", ScreenWords.w("valley.living.you_finish_your_work_there"))))
 
 
 func _on_road_encounter_opened(slot_id: int, _encounter_id: String) -> void:
@@ -2371,7 +2506,7 @@ func _on_road_encounter_closed(slot_id: int, _encounter_id: String) -> void:
 func _on_road_encounter_action(_slot_id: int, _encounter_id: String, _action_id: String, receipt: Dictionary) -> void:
 	last_encounter_receipt = receipt.duplicate(true)
 	if hud != null and bool(receipt.get("ok", false)):
-		hud.show_toast(String(receipt.get("notice_line", "You part ways on the road.")))
+		hud.show_toast(String(receipt.get("notice_line", ScreenWords.w("valley.living.you_part_ways_on_the_road"))))
 
 
 func _on_wilderness_site_opened(slot_id: int, _site_id: String) -> void:
@@ -2401,7 +2536,7 @@ func _on_wilderness_site_closed(slot_id: int, _site_id: String) -> void:
 func _on_wilderness_site_action(_slot_id: int, _site_id: String, _action_id: String, receipt: Dictionary) -> void:
 	last_wilderness_receipt = receipt.duplicate(true)
 	if hud != null and bool(receipt.get("ok", false)):
-		hud.show_toast(String(receipt.get("notice_line", "You leave the place behind.")))
+		hud.show_toast(String(receipt.get("notice_line", ScreenWords.w("valley.living.you_leave_the_place_behind"))))
 
 
 func _on_orchestrator_modal_state_changed(sl: int, _state: Dictionary) -> void:
@@ -2683,11 +2818,13 @@ func request_valley_autosave(trigger: String, label: String = "", flush_now: boo
 func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Dictionary:
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
+	if player_actor != null and is_instance_valid(player_actor) and player_actor.is_down():
+		settle_fall()
 	var fl_opts := opts.duplicate(true)
 	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
 		fl_opts["label"] = label
-	if bool(fl_opts["background"]) and autosave_manager.can_trigger_now():   # a sleep's save is read behind its card
+	if bool(fl_opts["background"]) and (bool(fl_opts.get("force", false)) or autosave_manager.can_trigger_now()):   # a sleep's save is read behind its card
 		var held := session.game_session
 		if ValleyPassage.hold_save(self, func() -> void: _flush_autosave(held, fl_opts)):
 			return {"ok": true, "code": "", "saved": false, "deferred": false, "started": true, "error": ""}
@@ -2729,11 +2866,11 @@ func action_perform_deed(deed_kind: String) -> void:
 			hud_orchestrator.onboarding_overlay.record_action(local_slot, "submit_deed")
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
-			hud.show_toast("Deed Applied: %s — Prices, Chronicle, Map & Voxels updated!" % deed_kind.replace("_", " ").capitalize())
+			hud.show_toast(ScreenWords.w("valley.living.deed_applied_prices_chronicle", {"deed_kind": deed_kind.replace("_", " ").capitalize()}))
 		if deed_kind != "none":
-			request_valley_autosave(AutosaveManager.TRIGGER_DEED_MAJOR, "Deed: %s @ %s" % [deed_kind, session.settlement_name()], false)
+			request_valley_autosave(AutosaveManager.TRIGGER_DEED_MAJOR, ScreenWords.w("valley.living.deed", {"deed_kind": deed_kind, "session": session.settlement_name()}), false)
 	elif hud != null:
-		hud.show_toast("Deed skipped: " + String(res.get("error", "")))
+		hud.show_toast(ScreenWords.w("valley.living.deed_skipped") + String(res.get("error", "")))
 
 
 ## `restoring`: a load puts the player back where the save was made, on the other side of the barrow's door; the
@@ -2775,11 +2912,12 @@ func action_toggle_dungeon(restoring := false) -> void:
 			if not restoring:
 				hud.show_toast(SettlementEntrances.enter_line(self, String(BarrowEnd.text()["going_in"])))  # B1: the site gone in by
 		_site_room = ""
+		_site_lines.clear()
 		_site_level_visited()
 		LoadTrace.add("enter.hud", lt)
 		lt = Time.get_ticks_usec()
 		if not restoring:
-			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered %s" % dungeon_place_name(), true)
+			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, ScreenWords.w("valley.living.entered", {"dungeon_place_name": dungeon_place_name()}), true)
 		LoadTrace.add("enter.save", lt)
 	else:
 		if by_mouth.is_empty():
@@ -2802,7 +2940,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast(SettlementEntrances.out_line(self, String(BarrowEnd.text()["coming_out"])))  # B1: the mouth come out by
+				hud.show_toast(SettlementEntrances.out_line(self, String(BarrowEnd.text()["coming_out"])), 3.5, true)  # B1: the mouth come out by
 
 
 ## The pages' dress for where he is now, then the music's mood: some 50 and 100 ms, so in play each has a frame of its own
@@ -2858,18 +2996,18 @@ func apply_site_mood(relight := true) -> void:
 ## What a sprung trap does to the one who trod on it: [hp, the school whose look it has, the form, the line]. No trap
 ## kills: like the barrow's fires it leaves at least a breath.
 const SITE_TRAPS := {
-	"dart_wall": [14.0, "earth", "burst", "Darts spit from the wall and find you."],
-	"pit": [10.0, "earth", "burst", "The floor gives. You catch the edge and haul yourself out."],
-	"falling_stone": [18.0, "earth", "fall", "A stone comes down out of the dark onto your shoulder."],
-	"rockfall": [18.0, "earth", "fall", "The roof lets go above you."],
-	"gas": [9.0, "rot", "cloud", "The plate hisses. The air turns green and bitter."],
-	"fire_vent": [16.0, "heat", "vent", "Fire stands up out of the floor."],
-	"flood": [6.0, "water", "vent", "Black water bursts up through the plate."],
-	"spirit_ward": [12.0, "cold", "burst", "Something cold passes through you."],
-	"rune_ward": [15.0, "charge", "burst", "The rune under your foot goes off."],
-	"snare": [5.0, "earth", "burst", "A noose snaps shut on your ankle."],
-	"tripwire": [8.0, "earth", "fall", "A wire parts at your shin, and what it held comes down."],
-	"alarm_bell": [0.0, "", "", "A bell clatters in the dark. Something has heard."],
+	"dart_wall": [14.0, "earth", "burst", "valley.living.darts_spit_from_the_wall_and"],
+	"pit": [10.0, "earth", "burst", "valley.living.the_floor_gives_you_catch_the"],
+	"falling_stone": [18.0, "earth", "fall", "valley.living.a_stone_comes_down_out_of_the"],
+	"rockfall": [18.0, "earth", "fall", "valley.living.the_roof_lets_go_above_you"],
+	"gas": [9.0, "rot", "cloud", "valley.living.the_plate_hisses_the_air_turns"],
+	"fire_vent": [16.0, "heat", "vent", "valley.living.fire_stands_up_out_of_the_floor"],
+	"flood": [6.0, "water", "vent", "valley.living.black_water_bursts_up_through"],
+	"spirit_ward": [12.0, "cold", "burst", "valley.living.something_cold_passes_through"],
+	"rune_ward": [15.0, "charge", "burst", "valley.living.the_rune_under_your_foot_goes"],
+	"snare": [5.0, "earth", "burst", "valley.living.a_noose_snaps_shut_on_your"],
+	"tripwire": [8.0, "earth", "fall", "valley.living.a_wire_parts_at_your_shin_and"],
+	"alarm_bell": [0.0, "", "", "valley.living.a_bell_clatters_in_the_dark"],
 }
 
 
@@ -2890,6 +3028,7 @@ func _site_burn_tick(slot: int) -> void:
 ## A dungeon's first level is built on a worker long before he is at its mouth: from MOUTH_AHEAD_M off (a horse at a run
 ## needs some 15 s for it). Twice a second. Inside, ValleySiteDungeons.prefetch_links does the same for the stairs.
 const MOUTH_AHEAD_M := 180.0
+const MOUTH_LET_GO_M := 240.0         # cloud DB: so far from its mouth a dungeon he has been in is put away (what he did is in the save)
 var _ahead_t := 0.0
 
 
@@ -2901,10 +3040,14 @@ func _dungeon_ahead_tick(dt: float) -> void:
 	var pos := player_actor.global_position
 	if ValleyWorld.in_dungeon(pos):
 		return                                    # below, the stairs see to it (prefetch_links in the trap tick)
+	SiteMouthSigns.tick(self, pos)                # cloud DB: what has become of a place is seen at its mouth
 	var best := -1
 	var bd := MOUTH_AHEAD_M
+	var near := {}
 	for e: Dictionary in SettlementEntrances.entrances_of(self):
 		var d := Vector2(pos.x, pos.z).distance_to(e["mouth"] as Vector2)
+		if d < MOUTH_LET_GO_M:
+			near[int(e.get("slot", 0))] = true
 		if d < bd and int(e.get("slot", 0)) > 0:
 			bd = d
 			best = int(e["slot"])
@@ -2912,6 +3055,7 @@ func _dungeon_ahead_tick(dt: float) -> void:
 		world.prefetch_site_dungeon(best)
 	if world.site_dungeons != null:
 		world.site_dungeons.keep_only(best)
+		world.site_dungeons.let_go(near)
 
 
 ## Springs the trap whose plate the player treads on: marked sprung for everyone over the bus, then its hurt, its look
@@ -2927,7 +3071,7 @@ func site_dungeon_trap_tick() -> String:
 	var res := world.site_dungeons.use_point(slot, String(t.id), local_slot)
 	if not bool(res.ok):
 		return ""
-	var row: Array = SITE_TRAPS.get(String(t.trap), SITE_TRAPS["dart_wall"])
+	var row: Array = ScreenWords.said(SITE_TRAPS.get(String(t.trap), ScreenWords.said(SITE_TRAPS["dart_wall"])))
 	if player_actor.vitals != null and float(row[0]) > 0.0:
 		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]))
 		if player_actor.anim != null:
@@ -2946,7 +3090,7 @@ func site_dungeon_trap_tick() -> String:
 	return String(t.trap)
 
 
-const WAY_OUT_WORDS := "[@interact] Climb back up"
+const WAY_OUT_WORDS := "valley.living.climb_back_up"
 
 
 ## The interact prompt under ground ("" when nothing is in reach: the key then does nothing). The way out is where he came in.
@@ -2961,7 +3105,7 @@ func site_dungeon_prompt() -> String:
 		var lords: String = world.barrow.words_at(player_actor.global_position) if world.barrow != null else ""
 		return lords if lords != "" or world.barrow_end == null else world.barrow_end.prompt(player_actor.global_position)
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
-		return WAY_OUT_WORDS
+		return ScreenWords.raw(WAY_OUT_WORDS)
 	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position, local_slot, ValleyKeyGate.fight_on(self) != &""))
 
 
@@ -3021,9 +3165,9 @@ static func _site_use_line(res: Dictionary) -> String:
 		return String(res.text)   # cloud S: a clue, lore note, mark or puzzle speaks for itself
 	for ev: Variant in res.get("events", []):
 		if ev is Dictionary and String((ev as Dictionary).get("kind", "")) == "strain":
-			return "It shifts a little under the blow (%d of %d)." % [int(ev.hits), int(ev.of)]
+			return ScreenWords.w("valley.living.it_shifts_a_little_under_the", {"ev": int(ev.hits), "ev2": int(ev.of)})
 	if not (res.get("opened", []) as Array).is_empty():
-		return "Something gives way."
+		return ScreenWords.w("valley.living.something_gives_way")
 	match String(res.get("why", "")):
 		"no_key": return "It is locked. The key must be somewhere below."
 		"barred_from_this_side": return "It is barred from the other side."
@@ -3032,8 +3176,8 @@ static func _site_use_line(res: Dictionary) -> String:
 		"already_held": return "You already carry that key."
 		"": return "Done." if bool(res.get("ok", false)) else "Nothing happens."
 	if String(res.get("why", "")).begins_with("use_the_"):
-		return "That needs the %s." % String(res.why).trim_prefix("use_the_").replace("_", " ")
-	return "Nothing happens."
+		return ScreenWords.w("valley.living.that_needs_the", {"res": String(res.why).trim_prefix("use_the_").replace("_", " ")})
+	return ScreenWords.w("valley.living.nothing_happens")
 
 
 ## Records the level the player now stands at (SiteDungeonSave.visit_level, over the bus) and names its first room.
@@ -3070,6 +3214,10 @@ func site_dungeon_room_tick(dt: float) -> String:
 	_site_room = rid
 	var b := world.site_dungeons.banner(slot, rid, local_slot)
 	if hud != null and not b.is_empty():
+		var told := "%s|%s" % [String(b.get("site_id", "")), String(b.get("title", ""))]
+		if _site_told != "" and _site_told != told:
+			hud.toasts_anew()                       # the words of the place he has left do not stand in this one
+		_site_told = told
 		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
 		if String(b.get("era_line", "")) != "":
 			line += ". " + String(b.era_line)
@@ -3079,7 +3227,10 @@ func site_dungeon_room_tick(dt: float) -> String:
 			line = _full_stop(line) + " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		if String(b.get("moment_line", "")) != "":
 			line = _full_stop(line) + " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
-		hud.show_toast(line)
+		var once := "%d|%s|%s" % [int(b.get("level", -1)), rid, line]
+		if not _site_lines.has(once):               # crossing a threshold again says nothing, unless there is something new
+			_site_lines[once] = true
+			hud.show_toast(line)
 	return rid
 
 
@@ -3089,7 +3240,7 @@ func _travel_to_hamlet(next_idx: int, save := true) -> void:
 	# ground there) is not gone to at all, rather than built as a world of its own.
 	if world != null and world.region != null and not world.hamlet_in_country(clampi(next_idx, 0, session.valley_map.hamlets.size() - 1)):
 		if hud != null:
-			hud.show_toast("No road leads there.")
+			hud.show_toast(ScreenWords.w("valley.living.no_road_leads_there"))
 		return
 	_hamlet_idx = clampi(next_idx, 0, session.valley_map.hamlets.size() - 1)
 	var h: Dictionary = session.valley_map.hamlets[_hamlet_idx]
@@ -3110,13 +3261,13 @@ func _travel_to_hamlet(next_idx: int, save := true) -> void:
 	if not arrival_items.is_empty():
 		_show_active_arrival_digest(arrival_items, String(h["name"]), String(h.get("culture", "hearthfolk")))
 	if hud != null:
-		hud.show_toast("You reach %s." % String(h["name"]))
+		hud.show_toast(ScreenWords.w("valley.living.you_reach", {"name": String(h["name"])}))
 	if save:
 		save_the_arrival()
 
 
 func save_the_arrival() -> void:
-	request_valley_autosave(AutosaveManager.TRIGGER_TRAVEL, "Travelled to %s" % String(session.valley_map.hamlets[_hamlet_idx]["name"]), true)
+	request_valley_autosave(AutosaveManager.TRIGGER_TRAVEL, ScreenWords.w("valley.living.travelled_to", {"name": String(session.valley_map.hamlets[_hamlet_idx]["name"])}), true)
 
 
 func action_cycle_hamlet() -> void:
@@ -3193,7 +3344,7 @@ func action_rest_tavern() -> Dictionary:
 	var law := ValleyLaw.of(session)
 	if law != null and law.refuses_rest(local_slot):  # AUDIT_1 item 9: no quiet night while the watch holds a warrant
 		if hud != null:
-			hud.show_toast("The innkeeper looks past you to the door. \"The watch is asking after you. No room here until that's settled.\"")
+			hud.show_toast(ScreenWords.w("valley.living.the_innkeeper_looks_past_you_to"))
 		return {"ok": false, "error": "wanted"}
 	var fighting := ValleyRest.fight_refusal(self, local_slot)  # lane N: no room is let in a fight or while a battle is open
 	if fighting != "":
@@ -3207,7 +3358,7 @@ func action_rest_tavern() -> Dictionary:
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
 		if hud != null:
-			hud.show_toast("The innkeeper shakes their head: a room is %s and your purse cannot pay it." % VoiceWords.money(session.surfaces.room_rate(&"sunken_flagon", local_slot)))
+			hud.show_toast(ScreenWords.w("valley.living.the_innkeeper_shakes_their_head", {"money": VoiceWords.money(session.surfaces.room_rate(&"sunken_flagon", local_slot))}))
 		return {"ok": false, "error": "no_room"}
 	var out := {}
 	var moved := ValleyOrientation.after_rest(self, rests_before, _wake_at_tavern.bind(rests_before, out), true)  # prod-quest: a night's rest runs the living clock to first light
@@ -3219,8 +3370,8 @@ func _wake_at_tavern(rests_before: int, out: Dictionary) -> void:
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 		var bed := RealmLawLife.bed_line(self)   # cloud U laws: guest right, by name
-		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested." + (" " + bed if bed != "" else ""))
-	out.merge(request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true))
+		hud.show_toast(ScreenWords.w("valley.living.you_take_a_room_for_the_night") + (" " + bed if bed != "" else ""))
+	out.merge(request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, ScreenWords.w("valley.living.tavern_rest", {"session": session.settlement_name()}), true))
 
 
 ## The waystone speaks on the interaction card. `open_codex_overlay` true opens the codex at its chapter instead
@@ -3236,7 +3387,7 @@ func action_interact_waystone(ws_id: String, open_codex_overlay: bool = false) -
 	var res := pillar_hub.interact_waystone(ws_id, local_slot, hud_orchestrator, session, audio_bridge, open_codex_overlay)
 	last_waystone_receipt = res.duplicate(true)
 	if bool(res.get("ok", false)) and hud != null:
-		hud.show_toast(String(res.get("status_line", "Inspected Waystone")))
+		hud.show_toast(String(res.get("status_line", ScreenWords.w("valley.living.inspected_waystone"))))
 	sync_modal_input_state(true)
 	return res
 
@@ -3426,7 +3577,7 @@ func interact_candidates() -> Array:
 	var mouth := SettlementEntrances.nearest(SettlementEntrances.entrances_of(self), pos)     # region on: a dungeon's mouth
 	if not mouth.is_empty():
 		world.prefetch_site_dungeon(int(mouth.get("slot", 0)))   # WIRING.md item 6: its level builds while they walk up
-		out.append({"id": "mouth:" + String(mouth["id"]), "kind": "dungeon_mouth", "rec": mouth, "pos": _flat_at(Vector3((mouth["mouth"] as Vector2).x, 0.0, (mouth["mouth"] as Vector2).y), pos),
+		out.append({"id": "mouth:" + String(mouth["id"]), "kind": "dungeon_mouth", "rec": mouth, "pos": _flat_at(SettlementEntrances.spot(mouth, pos), pos),
 			"reach": SettlementEntrances.REACH_M, "fixed": true, "name": SettlementEntrances.place_name(self, mouth)})
 	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
 	if arrivals != null:
@@ -3516,8 +3667,8 @@ var last_interact_target := {}
 func interact_prompt() -> String:
 	if _in_dungeon:
 		var lying := valley_gear.candidate(player_actor.global_position) if valley_gear != null and player_actor != null else {}
-		return "[@interact] Take up %s" % String(lying["name"]) if not lying.is_empty() else site_dungeon_prompt()
-	return String(key_use().get("words", ""))
+		return ScreenWords.raw("valley.living.take_up", {"name": String(lying["name"])}) if not lying.is_empty() else site_dungeon_prompt()
+	return ValleyThiefLife.with_steal(self, String(key_use().get("words", "")))      # cloud X stealth: "[T] Lift something" beside it
 
 
 ## The interact key's one rule above ground (QA audit 1 item 3): what E does and the words the HUD shows for it, read
@@ -3545,48 +3696,48 @@ func pick_words(t: Dictionary) -> String:
 		"combat":
 			return String(t.get("prompt", ""))
 		"caravan":
-			return "[@interact] Meet the caravan"
+			return ScreenWords.raw("valley.living.meet_the_caravan")
 		"rehost":
-			return "[@interact] %s" % String((t.rec as Dictionary).get("prompt", (t.rec as Dictionary).get("label", "Look")))
+			return "[@interact] %s" % String((t.rec as Dictionary).get("prompt", (t.rec as Dictionary).get("label", ScreenWords.w("valley.land.look"))))
 		"station":
-			return "[@interact] Use %s" % String(activity_stations.find_nearest_station(player_actor.global_position).get("short_label", "Station"))
+			return ScreenWords.raw("valley.living.use", {"short_label": String(activity_stations.find_nearest_station(player_actor.global_position).get("short_label", ScreenWords.w("valley.living.station")))})
 		"waystone":
-			return "[@interact] Inspect %s" % String(pillar_hub.find_nearest_waystone(player_actor.global_position).get("short_label", "Notice-Post"))
+			return ScreenWords.raw("valley.living.inspect", {"short_label": String(pillar_hub.find_nearest_waystone(player_actor.global_position).get("short_label", ScreenWords.w("valley.living.notice_post")))})
 		"road_encounter":
-			return "[@interact] Speak with %s" % String(road_encounters.find_nearest_encounter(player_actor.global_position, ValleyRoadEncounters.INTERACT_RADIUS_M).get("short_label", "Traveller"))
+			return ScreenWords.raw("valley.living.speak_with", {"short_label": String(road_encounters.find_nearest_encounter(player_actor.global_position, ValleyRoadEncounters.INTERACT_RADIUS_M).get("short_label", ScreenWords.w("valley.living.traveller")))})
 		"wilderness_site":
-			return "[@interact] Inspect %s" % String(wilderness_sites.find_nearest_site(player_actor.global_position, ValleyWildernessSites.INTERACT_RADIUS_M).get("short_label", "Landmark"))
+			return ScreenWords.raw("valley.living.inspect", {"short_label": String(wilderness_sites.find_nearest_site(player_actor.global_position, ValleyWildernessSites.INTERACT_RADIUS_M).get("short_label", ScreenWords.w("valley.living.landmark")))})
 		"flagon_door":
-			return "[@interact] %s" % ThemeData.word("prompt.flagon_door", "Enter the Sunken Flagon")
+			return "[@interact] %s" % ThemeData.word("prompt.flagon_door", ScreenWords.w("valley.living.enter_the_sunken_flagon"))
 		"settlement_service":
 			var sp: Dictionary = t.get("pt", {})
 			if String(sp.get("kind", "")) == "bed":
-				return "[@interact] Take a bed at the inn" if String(sp.get("seller", "")) == "" else "[@interact] Ask %s for a bed" % String(sp["seller"])
-			return "[@interact] Trade" if String(sp.get("seller", "")) == "" else "[@interact] Trade with %s" % String(sp["seller"])
+				return ScreenWords.raw("valley.living.take_a_bed_at_the_inn") if String(sp.get("seller", "")) == "" else ScreenWords.raw("valley.living.ask_for_a_bed", {"seller": String(sp["seller"])})
+			return ScreenWords.raw("valley.living.trade") if String(sp.get("seller", "")) == "" else ScreenWords.raw("valley.living.trade_with", {"seller": String(sp["seller"])})
 		"talk", "settlement_talk":
-			return "[@interact] Talk to %s" % String(t.get("name", "them"))
+			return ScreenWords.raw("valley.living.talk_to", {"name": String(t.get("name", "them"))})
 		"gear_heap":
-			return "[@interact] Take up %s" % String(t.get("name", "your things"))
+			return ScreenWords.raw("valley.living.take_up", {"name": String(t.get("name", ScreenWords.w("valley.living.your_things")))})
 		"home_chest":
-			return "[@interact] Open your chest"
+			return ScreenWords.raw("valley.living.open_your_chest")
 		"deeds_board":
-			return "[@interact] %s" % ThemeData.word("prompt.board", "Read the notice board")
+			return "[@interact] %s" % ThemeData.word("prompt.board", ScreenWords.w("valley.living.read_the_notice_board"))
 		"deeds_granary":
 			var mark := OldDeeds.granary(session.chronicle, session.active_settlement_id, local_slot)   # cloud PR: named for an old deed
-			return "[@interact] %s" % String(mark.get("title", ThemeData.word("prompt.granary", "The tithe granary")))
+			return "[@interact] %s" % String(mark.get("title", ThemeData.word("prompt.granary", ScreenWords.w("valley.living.the_tithe_granary"))))
 		"deeds_stall":
-			return "[@interact] %s" % ThemeData.word("prompt.stall", "Trade at the stall")
+			return "[@interact] %s" % ThemeData.word("prompt.stall", ScreenWords.w("valley.living.trade_at_the_stall"))
 		"dungeon_mouth":
 			var dm_rec: Dictionary = t.get("rec", {}) as Dictionary
 			var dm: Dictionary = world.site_dungeons.site_for_slot(int(dm_rec.get("slot", 0))) if world.site_dungeons != null else {}
 			var dm_site := String(dm.get("site_id", ""))
 			# cloud DB: one place, one name (the plan's title, as the banner has it; the POI's name only when there is no
 			# plan); life after (what became of the place); the reading (signs; kind and size band from SiteSize; danger)
-			var dm_go := "[@interact] Go down into %s" % SiteDungeonStory.title_name(dm.plan, dm.get("near", {})) if not dm.is_empty() \
-				else "[@interact] Go down into the %s" % String(t.get("name", "dark"))
+			var dm_go := ScreenWords.raw("valley.living.go_down_into", {"near": SiteDungeonStory.title_name(dm.plan, dm.get("near", {}))}) if not dm.is_empty() \
+				else ScreenWords.raw("valley.living.go_down_into_the", {"name": String(t.get("name", "dark"))})
 			return SiteAfterLive.mouth_prompt(session, dm_site, dm_go) + DelveLive.mouth_line(self, dm_rec)
 		"deeds_stall_shut":
-			return "[@interact] %s" % ThemeData.word("prompt.stall_shut", "Look over the stall")
+			return "[@interact] %s" % ThemeData.word("prompt.stall_shut", ScreenWords.w("valley.living.look_over_the_stall"))
 		"realm_arrival":
 			return RealmArrivalsView.prompt_for(t)
 		ValleyLife.KIND:
@@ -3598,14 +3749,14 @@ func pick_words(t: Dictionary) -> String:
 		"earth_out":                                # lane DG
 			return ValleyEarth.of(self).prompt_for(t)
 		"needs":  # lane N needs
-			return ValleyNeeds.of(self).prompt_of(String(t.get("ref", ""))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
+			return ValleyNeeds.of(self).healer_said(ValleyNeeds.of(self).prompt_of(String(t.get("ref", "")))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
 		ValleyHamlet.KIND:  # lane DG
 			return ValleyHamlet.of(self).prompt()
 		"theme_site":
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""
 		"poi_hook":
-			return String({"loot": "[@interact] Open the chest", "person": "[@interact] Talk"}.get(String(t.get("hook", "")), "[@interact] Look closer"))
+			return String({"loot": ScreenWords.raw("valley.living.open_the_chest"), "person": ScreenWords.raw("valley.living.talk")}.get(String(t.get("hook", "")), ScreenWords.raw("valley.living.look_closer")))
 	return ""
 
 
@@ -3707,7 +3858,6 @@ func action_context_interact() -> void:
 	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
-	var seen := hud.prompt_text() if hud != null and hud.is_prompt_visible() else ""      # what stood on the screen when he pressed
 	if hud != null:
 		hud.ask_prompt_now()               # the words asked anew in the moment of the key
 	if _in_dungeon:
@@ -3733,9 +3883,20 @@ func action_context_interact() -> void:
 		&"rest":
 			ValleyRest.of(self).ask_inn()  # lane N time (QA audit 1 item 8): the room is asked for on a card, by night only
 		&"forge":
-			if hud != null and seen != String(u["words"]):
-				return                 # it takes six hours at once: never before its words were seen (at the edge of reach they come up only now)
-			action_forge_shift()   # lane X: once a day, takes its hours, says why when refused
+			action_forge_ask()     # lane X: once a day; the hours and the pay are asked on a card (SP S16)
+
+
+## E at the forge: six hours are never taken unasked. A card says the hours, the pay and when he is done; the yes is
+## action_forge_shift. Worked already today: the old toast says when again.
+func action_forge_ask() -> void:
+	var dl := session.deeds if session != null else null
+	if dl != null and ValleyRegard.keeper_manner(session, local_slot, dl.store, dl.person_by_key("orin_forge")) != "":      # SP S26
+		if hud != null:
+			hud.show_toast(ValleyRegard.keeper_line("smith", ""))
+		return
+	var life := ValleyLife.of(self).provider("skills") as ValleySkillsLife
+	if life == null or not life.ask_shift(self):
+		action_forge_shift()
 
 
 ## A shift at the smithy's forge, as the HUD's "Work at the Smithy" offers it. The session's router holds the one
@@ -3748,13 +3909,13 @@ func action_forge_shift() -> Dictionary:
 	var res: Dictionary = r.get("result", {}) if r.get("result") is Dictionary else {}
 	if not bool(r.get("ok", false)):
 		if hud != null:
-			hud.show_toast(String(res.get("text", "The smith has no work for you just now.")))
+			hud.show_toast(String(res.get("text", ScreenWords.w("valley.living.the_smith_has_no_work_for_you"))))
 		return r
 	if hud_orchestrator != null:
 		hud_orchestrator.play_ui_foley(&"coin_clink")
 	if hud != null:
 		var hrs := int((ValleySurfaces.WORKPLACES[&"smithy"] as Dictionary)["hours"])
-		hud.show_toast("You put in a %d-hour shift at the forge. The smith pays you, and the work goes to market." % hrs)
+		hud.show_toast(ScreenWords.w("valley.living.you_put_in_a_hour_shift_at_the", {"hrs": hrs}))
 	return r
 
 
@@ -3765,9 +3926,9 @@ func action_forge_shift() -> Dictionary:
 ## On a tie the earlier row wins (the forge before the barrow's stair 8 m off: "Work at the Smithy" never takes
 ## anybody underground, PC play review).
 const LEGACY_USES := [
-	{"act": &"forge", "anchor": "smithy_yard", "words": "[@interact] Work at the smithy"},
+	{"act": &"forge", "anchor": "smithy_yard", "words": "valley.living.work_at_the_smithy"},
 	{"act": &"barrow", "anchor": "barrow_mouth", "words": ""},      # its theme's words (hollowbone.json)
-	{"act": &"rest", "anchor": "tavern_door", "words": "[@interact] Rest at the tavern"},
+	{"act": &"rest", "anchor": "tavern_door", "words": "valley.living.rest_at_the_tavern"},
 ]
 ## Tests only (test_z_belorgard_fit FIT8, test_z_e_rule: the planted fault): the old uses act at their old reach
 ## (barrow 6 m, Flagon 8 m, forge 7 m) with words only at the prompt's, as before this rule.
@@ -3783,7 +3944,7 @@ func legacy_use(pos: Vector3) -> Dictionary:
 	var ad: Dictionary = world.anchors
 	var best := {}
 	var best_d := ValleyHUD.PROXIMITY_PROMPT_RADIUS_M
-	for row: Dictionary in LEGACY_USES:
+	for row: Dictionary in ScreenWords.said(LEGACY_USES):
 		var k := String(row["anchor"])
 		if not ad.has(k) or not ThemeTown.offers("act:" + String(row["act"])):
 			continue
@@ -3845,26 +4006,85 @@ func action_quick_save(quiet := false) -> Dictionary:
 	if session != null and session.game_session != null and AutosaveManager.is_ironman_session(session.game_session):
 		var err_res := {"ok": false, "code": "ironman", "error": "quicksave is disabled in ironman mode"}
 		if hud != null:
-			hud.show_toast("This journey keeps itself: there is no quick save in Ironman.")
+			hud.show_toast(ScreenWords.w("valley.living.this_journey_keeps_itself_there"))
 		return err_res
-	ValleyPassage.finish(self)             # a defeat's hours are whole before they are written
-	var save_summary := session.last_voxel_state_summary.duplicate(true)
-	if road_encounters != null and is_instance_valid(road_encounters):
-		save_summary["road_encounters_state"] = road_encounters.export_state_dict()
-	if wilderness_sites != null and is_instance_valid(wilderness_sites):
-		save_summary["wilderness_sites_state"] = wilderness_sites.export_state_dict()
-	var res := session.save_valley(quick_save_path(), save_summary, {save_kind = SaveGame.SAVE_KIND_QUICK})
+	AutosaveManager.settle_all()           # one still being written is finished first, and this one stands after it
+	var res := session.save_valley(quick_save_path(), _quick_summary(), {save_kind = SaveGame.SAVE_KIND_QUICK})
 	if bool(res.get("ok", false)):
 		_unsaved_s = 0.0
 		_unsaved_when_taken = 0.0
 	if not bool(res.get("ok", false)) and not quiet:
 		push_warning("REALM Living Valley: quick save failed: " + String(res.get("error", "")))
 	if hud != null:
-		hud.show_toast("Journey saved." if bool(res.get("ok", false)) else "The journey could not be saved.")
+		hud.show_toast(ScreenWords.w("valley.living.journey_saved") if bool(res.get("ok", false)) else ScreenWords.w("valley.pause_menu.the_journey_could_not_be_saved"))
 	return res
 
 
+static func saving_words() -> String:
+	return ScreenWords.w("valley.living.saving_the_journey")
+
+
+## The quick save the player asks for (key, or the pause menu's button): the journey is read off as it stands at the press, and
+## packed and written behind play, which used to stand still for it. "Saved" is said once the file is on the disk. `said` is told
+## the result then (what stands over a page or in the menu); without it a line on the HUD tells it. Pressed again meanwhile, the
+## later moment is written after it. Going back to the save, leaving and closing the game wait for it (AutosaveManager.settle_all).
+func action_quick_save_behind(said := Callable()) -> Dictionary:
+	if not autosave_behind_play or autosave_manager == null or session == null or session.game_session == null \
+			or AutosaveManager.is_ironman_session(session.game_session):
+		var whole := action_quick_save()
+		if said.is_valid():
+			said.call(whole)
+		return whole
+	var summary := _quick_summary(true)
+	var at := _play_s
+	var res := session.save_valley_behind(autosave_manager, quick_save_path(), summary, {save_kind = SaveGame.SAVE_KIND_QUICK}, _quick_saved.bind(at, said))
+	if not bool(res.get("ok", false)):
+		_quick_saved(res, at, said)
+		return res
+	if hud != null and not said.is_valid():
+		hud.drop_toast(ScreenWords.w("valley.living.journey_saved"))            # of the press before this one
+		hud.show_toast(saving_words())
+	if is_inside_tree() and not get_tree().process_frame.is_connected(_poll_quick_save):
+		get_tree().process_frame.connect(_poll_quick_save)       # (each frame, paused or not: the pause menu saves too)
+	return res
+
+
+func _poll_quick_save() -> void:
+	autosave_manager.poll()
+	if not autosave_manager.is_saving_quick() and is_inside_tree() and get_tree().process_frame.is_connected(_poll_quick_save):
+		get_tree().process_frame.disconnect(_poll_quick_save)
+
+
+func _quick_saved(res: Dictionary, at: float, said: Callable) -> void:
+	var ok := bool(res.get("ok", false))
+	if ok:
+		_unsaved_s = minf(_unsaved_s, maxf(0.0, _play_s - at))
+	else:
+		push_warning("REALM Living Valley: quick save failed: " + String(res.get("error", "")))
+	if said.is_valid():
+		said.call(res)
+	elif hud != null and is_instance_valid(hud) and not _torn_down:
+		hud.drop_toast(saving_words())
+		hud.show_toast(ScreenWords.w("valley.living.journey_saved") if ok else ScreenWords.w("valley.pause_menu.the_journey_could_not_be_saved"))
+
+
+## The valley put in order for a save by the player's own hand, and its own part of it. With `held`, what lies on the roads is only
+## copied here, and put into words by whoever writes it (RealmRng.hold_encoding).
+func _quick_summary(held := false) -> Dictionary:
+	settle_fall()
+	ValleyPassage.finish(self)             # a defeat's hours are whole before they are written
+	var save_summary := session.last_voxel_state_summary.duplicate(true)
+	RealmRng.hold_encoding = held
+	if road_encounters != null and is_instance_valid(road_encounters):
+		save_summary["road_encounters_state"] = road_encounters.export_state_dict()
+	if wilderness_sites != null and is_instance_valid(wilderness_sites):
+		save_summary["wilderness_sites_state"] = wilderness_sites.export_state_dict()
+	RealmRng.hold_encoding = false
+	return save_summary
+
+
 func action_quick_load(quiet := false) -> Dictionary:
+	AutosaveManager.settle_all()           # a save still being written is the one he goes back to
 	var res := session.load_valley(quick_save_path())
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
@@ -3896,18 +4116,21 @@ func action_quick_load(quiet := false) -> Dictionary:
 		_bind_hud_orchestrator()
 		apply_live_weather_to_scene()
 		if hud != null:
-			hud.show_toast("Journey restored.")
+			hud.show_toast(ScreenWords.w("valley.living.journey_restored"))
 	else:
 		if not quiet:
 			push_warning("REALM Living Valley: quick load failed: " + String(res.get("error", "")))
 		if hud != null:
-			hud.show_toast("There is no quick save to go back to." if not FileAccess.file_exists(quick_save_path()) else "The saved journey could not be opened.")
+			hud.show_toast(ScreenWords.w("valley.living.there_is_no_quick_save_to_go") if not FileAccess.file_exists(quick_save_path()) else ScreenWords.w("valley.living.the_saved_journey_could_not_be"))
 	return res
 
 
 ## V173: a journey begun in a mod's world goes on without the mod, and says so when it is opened.
 func _say_pack_preset_off() -> void:
 	var said := PackPresets.off_words(session.preset_name, session.pack_preset) if session != null else ""
+	var more := CultureRegistry.off_words() if session != null else ""
+	if more != "":
+		said = said + "\n" + more if said != "" else more
 	if said != "" and hud != null:
 		hud.show_toast(said, 8.0)
 
@@ -3934,22 +4157,24 @@ func _quick_key_over_a_page(event: InputEvent) -> bool:
 		return false
 	var caps := preload("res://ui/kit/ui_keycap.gd")
 	if saves:
-		var r := action_quick_save()
-		say_over_page("Journey saved." if bool(r.get("ok", false)) else ("This journey keeps itself: there is no quick save in Ironman." \
-			if String(r.get("code", "")) == "ironman" else "The journey could not be saved."))
+		var r := action_quick_save_behind(func(done: Dictionary) -> void:
+			say_over_page(ScreenWords.w("valley.living.journey_saved") if bool(done.get("ok", false)) else (ScreenWords.w("valley.living.this_journey_keeps_itself_there") \
+				if String(done.get("code", "")) == "ironman" else ScreenWords.w("valley.pause_menu.the_journey_could_not_be_saved"))))
+		if bool(r.get("started", false)):
+			say_over_page(saving_words())
 	else:
-		say_over_page("Close this first. Then %s takes you back to your last quick save." % caps.action_text(&"quick_load", caps.pad_connected()))
+		say_over_page(ScreenWords.w("valley.living.close_this_first_then_takes_you", {"caps": caps.action_text(&"quick_load", caps.pad_connected())}))
 	get_viewport().set_input_as_handled()
 	return true
 
 
 var _over_page: OverPageLine = null
 
-func say_over_page(text: String) -> void:
+func say_over_page(text: String, seconds: float = OverPageLine.SECONDS) -> void:
 	if _over_page == null or not is_instance_valid(_over_page):
 		_over_page = OverPageLine.new()
 		add_child(_over_page)
-	_over_page.say(text, hud_orchestrator.text_scale if hud_orchestrator != null else 1.0)
+	_over_page.say(text, hud_orchestrator.text_scale if hud_orchestrator != null else 1.0, seconds)
 
 
 static func _action_pressed(event: InputEvent, action_id: StringName, exact_match := false) -> bool:
@@ -4021,6 +4246,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.toggle_help()
 	elif _action_pressed(event, &"interact"):
 		action_context_interact()
+	elif _action_pressed(event, &"steal"):
+		ValleyThiefLife.of(self).steal_key(self)      # cloud X stealth
 	elif _action_pressed(event, &"swap_weapon"):
 		action_cycle_weapon_slot(1)
 	elif _action_pressed(event, &"use_quick_item"):
@@ -4043,10 +4270,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _dev_shortcuts and _action_pressed(event, &"debug_cycle_hamlet"):
 		action_cycle_hamlet()
 	elif _action_pressed(event, &"quick_save"):
-		action_quick_save()
+		action_quick_save_behind()
 	elif _action_pressed(event, &"quick_load"):
-		if FileAccess.file_exists(quick_save_path()):
-			_behind_card("The Living Valley", "", "The journey goes on", action_quick_load)
+		if FileAccess.file_exists(quick_save_path()) or (autosave_manager != null and autosave_manager.is_saving_quick()):
+			_behind_card(ScreenWords.w("valley.pause_menu.the_living_valley"), "", ScreenWords.w("valley.living.the_journey_goes_on"), action_quick_load)
 		else:
 			action_quick_load()
 	else:
@@ -4087,6 +4314,7 @@ func _mount_combat_stack() -> void:
 		combat_encounters.loot_dropped.connect(_on_loot_dropped)
 	if not combat_encounters.spar_completed.is_connected(_on_spar_completed):
 		combat_encounters.spar_completed.connect(_on_spar_completed)
+		combat_encounters.pupil_fn = _at_the_straw
 		combat_encounters.duelist_said.connect(func(t: String, call_watch: bool) -> void:
 			if hud != null:
 				hud.show_toast(t)
@@ -4255,6 +4483,9 @@ func _ensure_gear() -> void:
 		valley_gear = ValleyGear.new()
 		add_child(valley_gear)
 		valley_gear.bind(self, local_slot)
+		if hud_orchestrator != null and is_instance_valid(hud_orchestrator) and hud_orchestrator.screens_host != null:      # made after the hub was bound
+			var host_gear := valley_gear
+			hud_orchestrator.screens_host.with_screen(&"inventory", func(s: Control) -> void: (s as InventoryScreen).gear_host = host_gear, "gear_host")
 
 
 func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
@@ -4420,6 +4651,11 @@ var _staff_blow := false
 const STAFF_BLOW_HALF_ARC_COS := 0.7071
 
 
+## Whether the lesson on the straw men is open (CombatEncounters.pupil_fn).
+func _at_the_straw() -> bool:
+	return ValleyOrientation.of(self).step_now() == "straw"
+
+
 func staff_blow_wanted(heavy: bool) -> bool:
 	if player_actor == null or _active_archetype() != "spell_staff":
 		return false
@@ -4467,6 +4703,7 @@ func _toward_camera(from: Vector3) -> Vector3:
 ## at the release and he has not turned, such a shot goes from where the lens stood at the press. Every other shot (held,
 ## turned, or on somebody as it leaves) goes where the crosshair is.
 const QUICK_SHOT_S := 0.5
+const SHOT_WATCHED_S := 1.6        # what flies longer is far out: the lens goes home
 const QUICK_SHOT_TURN_DEG := 3.0
 var _press_id := -1
 var _press_t := 0.0
@@ -4485,7 +4722,27 @@ func _note_press(fsm: ActionFSM, dt: float) -> void:
 		_press_lens = (ray["origin"] as Vector3) - player_actor.global_position
 		_press_fwd = (ray["forward"] as Vector3).normalized()
 		_press_hand = _hand_turn()
+	elif fsm.charging and _throwing_now() and (_press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp"):
+		var now := _player_aim_ray()
+		_press_lens = (now["origin"] as Vector3) - player_actor.global_position
+		_press_fwd = (now["forward"] as Vector3).normalized()
+		_press_hand = _hand_turn()
 	_press_t += dt
+
+
+func _throwing_now() -> bool:
+	return player_actor.throwing == player_actor.fsm.swing_id and player_actor.fsm.is_attack()
+
+
+## A throw leaves a good while after the button: the arm has to come round, the lens over his shoulder goes home meanwhile and
+## his own eyes nod with the blow, and it went up to 4 degrees beside what he had let go at. It goes by his look as he let go
+## (_note_press keeps it while he holds back), and by what his hand turns after that.
+static var throws_by_last_look := true      # (off = a planted fault: test_throwing FAR)
+
+
+func _held_throw() -> bool:
+	return throws_by_last_look and _throwing_now() and not player_actor.fsm.charging and player_actor.fsm.swing_id == _press_id \
+		and (_press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp")
 
 
 func _quick_shot() -> bool:
@@ -4504,7 +4761,7 @@ func _hand_turn() -> Vector2:
 func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55, hasty := true) -> Dictionary:
 	var aim := _player_aim_ray()
 	var shot := _solve_shot_from(aim, speed, gravity, muzzle_forward)
-	if hasty and not bool(shot["on_body"]) and _quick_shot():
+	if hasty and (_held_throw() or (not bool(shot["on_body"]) and _quick_shot())):
 		var turn := _hand_turn() - _press_hand           # (the little he did turn counts)
 		var fwd := _press_fwd.rotated(Vector3.UP, turn.x)
 		aim["origin"] = player_actor.global_position + _press_lens
@@ -4540,6 +4797,13 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 			if not row.is_empty():
 				aim_pt = row["point"]
 				soft = true
+	# With nobody under it, a beast or foe near the crosshair says how far the shot is meant (ShotDepth). The land, the sky and the
+	# trees behind it do not: a trunk 100 m off beside a deer sent the arrow metres over its back as the sky did.
+	if gravity > 0.0 and not soft and bare.is_empty() and not _is_body(ap["collider"]):
+		var far := (aim_pt - origin).dot(fwd)
+		var meant := shot_depth.along(origin, fwd, chest, speed, far, _shot_marks(), func(mid: Vector3) -> bool: return LockOnTargeter._shot_reaches(space, origin, mid, exclude))
+		if meant < far:
+			aim_pt = origin + fwd * meant
 	# Muzzle: the weapon hand, a little forward of the chest along the hero's facing; the chest itself if a
 	# wall stands between.
 	var faces := player_actor.face_yaw if player_actor.saddle == null else player_actor.saddle.look_yaw      # (a rider looks one way and is carried another)
@@ -4560,8 +4824,44 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	# before him through the crosshair's line, never sideways or back.
 	var ahead := (aim_pt - muzzle).dot(fwd) if not close else INF
 	var vel := AimSolver.launch_velocity(muzzle, aim_pt + fwd * maxf(0.0, (BODY_AHEAD_M if on_body else WALL_AHEAD_M) - ahead), speed, gravity)
-	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
+	return {"muzzle": muzzle, "velocity": vel, "look": fwd, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
 		"on_body": on_body, "on_ground": not soft and bare.is_empty() and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
+
+
+var shot_depth := ShotDepth.new()
+
+
+## The beasts and foes by which a shot's distance is reckoned: [{id, mid, half}].
+func _shot_marks() -> Array:
+	var out: Array = []
+	if not is_inside_tree():
+		return out
+	for n: Node in get_tree().get_nodes_in_group(DungeonBestiary.PROJECTILE_GROUP):
+		if n.has_method(&"shot_marks"):                  # signal_fit: ok the hunt's beasts answer here as they do projectile_sweep
+			out.append_array(n.call(&"shot_marks", player_actor.global_position, ShotDepth.REACH_M) as Array)      # signal_fit: ok as above
+	var foes: Array = []
+	if _in_dungeon:
+		var df := _dungeon_foes()
+		foes = df.get_lock_on_candidates(local_slot) if df != null else []
+	else:
+		if combat_encounters != null and is_instance_valid(combat_encounters):
+			foes = combat_encounters.get_lock_on_candidates(local_slot, false)
+		var wf := _wild_foes()
+		if wf != null:
+			foes = foes + wf.get_lock_on_candidates(local_slot)
+	for r: Dictionary in foes:
+		if _is_shot_mark(r):
+			var high := float(r.get("height", 1.6))
+			out.append({"id": r["id"], "mid": (r["feet"] as Vector3) + Vector3(0.0, high * 0.5, 0.0), "half": high * 0.5})
+	return out
+
+
+static func _is_shot_mark(row: Dictionary) -> bool:
+	if not bool(row.get("valid", false)) or bool(row.get("friendly", false)):
+		return false
+	var kind := String(row.get("kind", ""))
+	# (a bestiary's rows say nothing of friends: whoever is in one is a foe)
+	return not row.has("friendly") or kind in ["wolf", "stag", "bandit"] or bool(row.get("hostile", false))
 
 
 ## The barrow's and the wild's foes have no collider (a missile is told of them by projectile_sweep, WS8b), so the
@@ -4725,7 +5025,7 @@ func _shot_in_hand(drawing: bool, arch: String) -> Dictionary:
 	if arch == "recurve_bow":
 		return _bow_shot(clampf(maxf(0.45, _bow_draw_t), 0.25, 1.0))
 	if player_actor.fsm != null and player_actor.throwing == player_actor.fsm.swing_id:
-		return {"speed": float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0)), "variant": Throwing.model(_equipped_world_weapon)}
+		return {"speed": float(Throwing.force(_throws_hard()).get("speed_mps", 20.0)), "variant": Throwing.model(_equipped_world_weapon), "thrown": true}
 	return {}
 
 
@@ -4740,14 +5040,16 @@ const LET_DOWN := 4.0             # draws a second
 func _hero_shot_way() -> Vector3:
 	var speed := 34.0
 	var grav := 1.2
-	if player_actor.throwing == player_actor.fsm.swing_id and player_actor.fsm.is_attack():
-		speed = float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0))
+	var throws := _throwing_now()
+	if throws:
+		speed = float(Throwing.force(_throws_hard()).get("speed_mps", 20.0))
 		grav = RangedArrowProjectile.GRAVITY
 	elif _active_archetype() == "recurve_bow":
 		speed = _bow_speed(maxf(0.45, _bow_draw_t))
 		grav = RangedArrowProjectile.GRAVITY
 	# (while the button is down he follows the lens; let go at once, the shot goes where he looked at the press)
-	return _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)["velocity"]
+	var shot := _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)
+	return Throwing.lofted(shot["velocity"], shot["look"], Throwing.model(_equipped_world_weapon)) if throws else shot["velocity"]
 
 
 ## Looses an arrow that lands under the crosshair in still air (ballistic solve from the bow hand); the wind carries it
@@ -4776,7 +5078,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 
 	if player_actor.saddle != null and not player_actor.saddle.bears():
 		if hud != null:
-			hud.show_toast("You cannot bring it round to that side.")
+			hud.show_toast(ScreenWords.w("valley.living.you_cannot_bring_it_round_to"))
 		_set_bow_rig_draw(0.0)
 		_bow_draw_t = 0.0
 		player_actor.anim.bow_draw_weight = 0.0
@@ -4926,11 +5228,12 @@ func _sync_form_vfx(dt: float) -> void:
 ## arm's length for a touch, on the ground before him for a rune or ward, about him for an aura, else as far as it carries.
 func action_cast_composed(index: int = -1) -> Dictionary:
 	if player_actor == null or weapon_loadout == null or _active_archetype() != "spell_staff":
-		return {"ok": false, "why": "no staff in hand"}
+		return {"ok": false, "why": ScreenWords.w("valley.living.no_staff_in_hand")}
 	var sp := _valley_spells()
 	var recipe := sp.select_composed_spell(local_slot, index) if index >= 0 else (sp.m9_bridge.selected_composed_of(local_slot) if sp.m9_bridge != null else {})
 	if recipe.is_empty():
-		return {"ok": false, "why": "no composed spell"}
+		return {"ok": false, "why": ScreenWords.w("valley.living.no_composed_spell")}
+	recipe = ValleyMagicLife.feed(self, local_slot, recipe)      # cloud SK: what the reagent pouch adds
 	var shot := _solve_shot(34.0, 0.0, 0.4)
 	var from: Vector3 = shot["muzzle"]
 	var to: Vector3 = shot["aim_point"]
@@ -5016,7 +5319,7 @@ func _valley_spells() -> ValleySpellCaster:
 	ValleyWorks.of(self).fire.bind(_spells)      # lane DG: what a player raised burns as a cottage does
 	_spells.spell_selected.connect(func(_ps: int, _i: int, spell_name: String) -> void:
 		if hud != null:
-			hud.show_toast("%s is ready." % spell_name))
+			hud.show_toast(ScreenWords.w("valley.living.is_ready", {"spell_name": spell_name})))
 	_spells.cast_refused.connect(func(_ps: int, _sp: String, why: String) -> void:
 		if hud != null:
 			hud.show_toast(ValleySpellCaster.refusal_line(why)))
@@ -5039,7 +5342,7 @@ func _bind_spells_ws6b(sp: ValleySpellCaster) -> void:
 		draw.bind(world.overworld, sp)
 	sp.ladder_changed.connect(func(rung_id: String, _info: Dictionary) -> void:
 		if hud != null and rung_id == "overload":
-			hud.show_toast("The air is thick with fire: new flames gutter out."))
+			hud.show_toast(ScreenWords.w("valley.living.the_air_is_thick_with_fire_new")))
 	ValleyWeatherFire.of(self).bind_caster(sp)          # cloud WE: sparks on the wind, told and drawn
 	_mount_spell_hud(sp)
 
@@ -5090,8 +5393,8 @@ func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
 		if player_actor != null and player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
 		if hud != null:
-			hud.show_toast("A spell needs a staff in your hand.")
-		return {"ok": false, "why": "no staff in hand"}
+			hud.show_toast(ScreenWords.w("valley.living.a_spell_needs_a_staff_in_your"))
+		return {"ok": false, "why": ScreenWords.w("valley.living.no_staff_in_hand")}
 	var readied := _valley_spells().spell_of(local_slot)
 	if readied.has("composed"):                # cloud SK magic: a spell out of his own book, in its own shape
 		return action_cast_composed(int(readied.composed))
@@ -5138,7 +5441,7 @@ func action_cast_spell_touch() -> Dictionary:
 	if String(weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff" and not bare:
 		if player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
-		return {"ok": false, "why": "no staff in hand"}
+		return {"ok": false, "why": ScreenWords.w("valley.living.no_staff_in_hand")}
 	var shot := _solve_shot(34.0, 0.0, 0.4)
 	var from: Vector3 = shot["muzzle"]
 	var to: Vector3 = shot["aim_point"]
@@ -5259,6 +5562,21 @@ func _throw_wanted() -> bool:
 	return dungeon_fight().pick_target(local_slot, Throwing.NEAR_M, 0.5).is_empty()
 
 
+## Will what he holds back go hard? The fight calls it heavy only as the button is let go (ActionFSM.release_attack): asked
+## before that, his body and the feather reckoned with a flick, and the hard throw then went half as far again.
+func _throws_hard() -> bool:
+	var f := player_actor.fsm
+	return f.heavy or (f.charging and f.hold >= ActionFSM.HOLD_T)
+
+
+## How a throw leaves for `shot`'s mark (_solve_shot): never steeper than its loft. The feather asks here too.
+func _throw_velocity(shot: Dictionary, name: String) -> Vector3:
+	var vel := Throwing.lofted(shot["velocity"], shot["look"], name)
+	if player_actor.is_riding():
+		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
+	return vel
+
+
 ## It leaves his hand toward the crosshair. The thing itself lies where it comes to rest until somebody takes it up
 ## (ValleyGear), and the next like it in his pack comes to hand.
 func action_throw(hard: bool) -> Dictionary:
@@ -5269,9 +5587,7 @@ func action_throw(hard: bool) -> Dictionary:
 	var mv := weapon_loadout.get_active_moveset()
 	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
 	var shot := _solve_shot(float(f.get("speed_mps", 20.0)), RangedArrowProjectile.GRAVITY)
-	var vel: Vector3 = shot["velocity"]
-	if player_actor.is_riding():
-		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
+	var vel := _throw_velocity(shot, name)
 	var proj := RangedArrowProjectile.create_launched(shot["muzzle"], vel, name, tier,
 		snappedf(float(mv.get("base_damage", 18.0)) * float(f.get("dmg", 1.0)), 0.1), float(mv.get("armor_pierce", 0.1)), player_actor.actor_id)
 	proj.wind = ValleyWindAim.push(self, name)
@@ -5376,13 +5692,13 @@ func _tick_live_combat(dt: float) -> void:
 	var ranged := active_arch == "recurve_bow" or active_arch == "spell_staff"
 	var drawing := false
 	# A crossbow is wound between shots (weapons.json `reload`): the trigger does nothing until it is, and says so once.
-	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" else 0.0
+	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" and GearHolds.model(_equipped_world_weapon) == "crossbow" else 0.0
 	if player_actor.anim != null:
 		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if _reload_t > 0.0 and _reload_s > 0.0 else 0.0
 	if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
 		fsm.set_block(false)
 		if hud != null:
-			hud.show_toast("You are still winding the crossbow.")
+			hud.show_toast(ScreenWords.w("valley.living.you_are_still_winding_the"))
 	if fsm != null and not frozen:
 		_note_press(fsm, dt)             # (a thrown thing is aimed the same way)
 		if active_arch == "recurve_bow" and fsm.state == ActionFSM.State.WINDUP:
@@ -5423,9 +5739,15 @@ func _tick_live_combat(dt: float) -> void:
 			weapon_trail_vfx.end_swing()
 	elif fsm != null and frozen and fsm.state == ActionFSM.State.WINDUP and ranged:
 		drawing = true
+	if active_arch == "recurve_bow" or Throwing.model(_equipped_world_weapon) != "":
+		shot_depth.watch(dt, _shot_marks)
+	else:
+		shot_depth.forget()
 	wind_aim.tick(self, dt, _shot_in_hand(drawing, active_arch))
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.ranged_aiming = drawing
+		player_ctrl.shot_flies = _active_projectiles.any(func(p: Variant) -> bool:      # untyped: one freed meanwhile is no RangedArrowProjectile any more
+			return is_instance_valid(p) and p.is_flying() and p.flight_time < SHOT_WATCHED_S)
 		player_ctrl.ranged_draw = (_bow_draw_t if active_arch == "recurve_bow" else _staff_charge_t if active_arch == "spell_staff" else clampf(fsm.hold / 0.5, 0.0, 1.0)) if drawing else 0.0
 
 	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
@@ -5446,6 +5768,8 @@ func _tick_live_combat(dt: float) -> void:
 	# (ValleyDefeat: robbed, captured, in debt, rescued, left; hours pass; maybe a wound), clear of the foes, with grace.
 	if _downed_t >= 0.0:
 		_downed_t += dt
+		if not _bout_lost:
+			ValleyJourneysEnd.seal(self, defeat_plan, _downed_t)
 		if _downed_t >= 2.5:
 			if _bout_lost:
 				_downed_t = -1.0
@@ -5454,7 +5778,7 @@ func _tick_live_combat(dt: float) -> void:
 				_revive_grace_t = 1.0
 				player_actor.get_up(1.0)
 				if hud != null:
-					hud.show_toast("You get up, bruised and whole, and catch your breath.")
+					hud.show_toast(ScreenWords.w("valley.living.you_get_up_bruised_and_whole"))
 				_bout_lost = false
 				_hud_last_sig = ""
 			else:
@@ -5473,10 +5797,10 @@ func _tick_live_combat(dt: float) -> void:
 			last_enemy_attack_event = {}
 			var we := WeWeatherLife.on(self)
 			combat_encounters.set_player_targets([{
-				"eyes": we.eyes() if we != null else 1.0, "scent": we.scent() if we != null else 1.0,
+				"eyes": (we.eyes() if we != null else 1.0) * ValleyStealth.share(self), "scent": we.scent() if we != null else 1.0,
 				"slot": local_slot, "actor": player_actor, "sprinting": player_actor.sprint,
 				"gait": WildlifeHerds.gait_of(player_actor),
-				"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0,
+				"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or ValleyCaptive.holds(self),
 				"held": card_hold(),
 			}])
 			var c_res := combat_encounters.tick_encounters(
@@ -5587,16 +5911,16 @@ func _tick_combat_feedback(dt: float) -> void:
 			_target_bar_t = 0.25
 			var cur := player_ctrl.lock.current()
 			if not cur.is_empty():
-				var sub := "Winding up" if String(cur.get("state", "")) == "windup" else "Locked"
+				var sub := ScreenWords.w("valley.living.winding_up") if String(cur.get("state", "")) == "windup" else ScreenWords.w("valley.living.locked")
 				var hp_r := float(cur.get("hp", 0.0)) / maxf(float(cur.get("max_hp", 1.0)), 1.0)
 				# P3: the poise bar (how near the target is to breaking) next to its health.
 				var mp := float(cur.get("max_poise", 0.0))
 				var po_r := clampf(float(cur.get("poise", 0.0)) / mp, 0.0, 1.0) if mp > 0.0 else -1.0
 				if String(cur.get("state", "")) == "staggered":
-					sub = "Reeling: strike now"
+					sub = ScreenWords.w("valley.living.reeling_strike_now")
 					po_r = 0.0 if mp > 0.0 else -1.0
-				if aim_hud == null or not aim_hud.set_lock_target(true, String(cur.get("name", "Target")), hp_r, po_r, sub):
-					hud.show_combat_target(String(cur.get("name", "Target")), hp_r, sub, 0.6)
+				if aim_hud == null or not aim_hud.set_lock_target(true, String(cur.get("name", ScreenWords.w("valley.living.target"))), hp_r, po_r, sub):
+					hud.show_combat_target(String(cur.get("name", ScreenWords.w("valley.living.target"))), hp_r, sub, 0.6)
 	elif _lock_plate_on and aim_hud != null and is_instance_valid(aim_hud):
 		aim_hud.set_lock_target(false)
 	_lock_plate_on = locked
@@ -5637,6 +5961,7 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
 	BodyMarks.on_blow(self, hit_info)
+	PlaceMagic.on_hit(self, hit_info)
 	# cloud SK magic: the second and later bodies of one spell do not wear the staff again, and what burns on in a
 	# body is no blow of the hero's: no wear, no freeze, no kick (a death by it is still his).
 	var sk_src := String(hit_info.get("source", "melee"))
@@ -5677,11 +6002,11 @@ func _on_combat_hit(hit_info: Dictionary) -> void:
 		var armor_t := String(hit_info.get("armor_type", ""))
 		var tag := "-%.0f%s" % [dmg, (" · " + armor_t.capitalize()) if armor_t != "" and armor_t != "none" else ""]
 		if bool(hit_info.get("blocked", false)):
-			tag = "Blocked · -%.0f" % dmg
+			tag = ScreenWords.w("valley.living.blocked", {"dmg": "%.0f" % [dmg]})
 		elif bool(hit_info.get("guard_broken", false)):
-			tag = "Guard broken · -%.0f" % dmg
+			tag = ScreenWords.w("valley.living.guard_broken", {"dmg": "%.0f" % [dmg]})
 		elif bool(hit_info.get("is_headshot", false)):
-			tag = "A telling blow · -%.0f" % dmg
+			tag = ScreenWords.w("valley.living.a_telling_blow", {"dmg": "%.0f" % [dmg]})
 		hud.show_combat_target(tname, hp_val / mhp_val, tag, 3.2)
 	_hud_last_sig = ""
 
@@ -5710,7 +6035,7 @@ func _on_parry_triggered(parry_info: Dictionary) -> void:
 		if was_m or DisplayServer.get_name() == "headless":
 			AudioServer.set_bus_mute(0, true)
 	if hud != null:
-		hud.show_combat_target(String(parry_info.get("attacker_name", "Opponent")), 1.0, "PARRIED!", 2.4)
+		hud.show_combat_target(String(parry_info.get("attacker_name", ScreenWords.w("valley.living.opponent"))), 1.0, ScreenWords.w("valley.living.parried"), 2.4)
 	_hud_last_sig = ""
 
 
@@ -5721,9 +6046,9 @@ func _on_loot_dropped(drop_info: Dictionary) -> void:
 		var arch := String(drop_info.get("archetype", "weapon")).replace("_", " ").to_lower()
 		var tier := String(drop_info.get("material_tier", "steel")).replace("_", " ").to_lower()
 		if String(drop_info.get("source_id", "")) != "":
-			hud.show_toast("%s %s %s lies on the ground." % ["An" if tier.left(1) in ["a", "e", "i", "o", "u"] else "A", tier, arch], 2.0)
+			hud.show_toast(ScreenWords.w("valley.living.lies_on_the_ground", {"tier": ScreenWords.w("valley.living.an") if tier.left(1) in ["a", "e", "i", "o", "u"] else "A", "tier2": tier, "arch": arch}), 2.0)
 			return
-		hud.show_toast("You let the %s %s fall. Press %s to take it up." % [tier, arch, preload("res://ui/kit/ui_keycap.gd").action_text(&"interact", preload("res://ui/kit/ui_keycap.gd").pad_connected())])
+		hud.show_toast(ScreenWords.w("valley.living.you_let_the_fall_press_to_take", {"tier": tier, "arch": arch, "preload": preload("res://ui/kit/ui_keycap.gd").action_text(&"interact", preload("res://ui/kit/ui_keycap.gd").pad_connected())}))
 
 
 func _on_spar_completed(spar_info: Dictionary) -> void:
@@ -5731,16 +6056,16 @@ func _on_spar_completed(spar_info: Dictionary) -> void:
 	if how != "player_victory":
 		_bout_lost = how == "hero_down"
 		if hud != null:
-			hud.show_toast({"hero_down": "Ser Aldric steps back and lowers his blade. \"Enough. Up with you, and get your breath.\"",
-				"time": "Ser Aldric lowers his blade. \"Enough for one bout. Neither of us has the better of it.\"",
-				"left": "Ser Aldric lets you go. \"Another time, then.\""}.get(how, ""))
+			hud.show_toast({"hero_down": ScreenWords.w("valley.living.ser_aldric_steps_back_and"),
+				"time": ScreenWords.w("valley.living.ser_aldric_lowers_his_blade"),
+				"left": ScreenWords.w("valley.living.ser_aldric_lets_you_go_another")}.get(how, ""))
 		_hud_last_sig = ""
 		return
 	if player_actor != null and player_actor.vitals != null:
 		player_actor.vitals.hp = player_actor.vitals.max_hp
 		player_actor.vitals.stamina = player_actor.vitals.max_stamina
 	if hud != null:
-		hud.show_toast("Ser Aldric yields with a salute. You catch your breath.")
+		hud.show_toast(ScreenWords.w("valley.living.ser_aldric_yields_with_a_salute"))
 	_hud_last_sig = ""
 
 

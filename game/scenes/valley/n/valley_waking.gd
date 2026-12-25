@@ -257,6 +257,9 @@ func _in_the_open(slot: int) -> bool:
 		return false
 	if host.has_method(&"is_automated_mode") and bool(host.call(&"is_automated_mode")):
 		return false
+	var w := host.get("world") as ValleyWorld
+	if w != null and w.past_towns(a.global_position) <= 0.0:
+		return false                          # between the houses of another town of the country
 	return Vector2(a.global_position.x, a.global_position.z).length() >= num("streets_m") and ValleyRest.fight_refusal(host, slot) == ""
 
 

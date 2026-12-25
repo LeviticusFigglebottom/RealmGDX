@@ -29,10 +29,12 @@ var pending := {}                    # the bolt that is coming: {at, warned, lef
 var strikes: Array[Dictionary] = []  # {at, hit, where} of this sitting (tests)
 var ahead := {}                      # {land, m, at, state} of the land he goes toward, when its weather can be seen
 var cap: WeLandCap = null
+var road := ValleyRoadAhead.new()     # how the road before him lies, and the river
 
 var _acc := 0.0
 var _slow := SLOW_S
 var _quiet := 0.0
+var planted_over := false          # tests: true = the sky speaks over everybody, as it did
 var _done := -1                      # the last bolt that fell
 var _told := {}                      # sign -> when it was told (a day, or a turn of the weather)
 var _land := ""
@@ -104,6 +106,9 @@ static func traveller_says(host: Object, who: int) -> String:
 	var o := of(host)
 	if o != null and not o.ahead.is_empty():
 		out += " " + word("says_ahead").format([land_name(WeatherActs.sim_of(host), String(o.ahead["land"])), String(_row("sky").get(String(o.ahead["state"]), ""))])
+	var way := ValleyRoadAhead.says(host, who)                    # and how the road is that he has come along
+	if way != "":
+		out += " " + way
 	var pl := ValleyLife.of(host as Node).provider("places") as ValleyPlaces if host is Node else null
 	var a := (host as Node).get(&"player_actor") as Node3D if host is Node else null
 	if pl != null and a != null and is_instance_valid(a):          # and whether the felt tents have moved since he saw them
@@ -121,6 +126,7 @@ func on_loaded(_lv: Node) -> void:
 	_land = ""
 	_told.clear()
 	_over.clear()
+	road.on_loaded()
 	_quiet = 0.0
 	_acc = READ_S
 	_slow = SLOW_S
@@ -147,6 +153,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var w := lv.get(&"world") as ValleyWorld
 	if w.region != null and w.region.look != null:             # what lies on the lands, to whoever draws them
 		_land_snow.tend(w.region.look, s.weather_sim, w.region.look.slot_ids.find(s.home_biome()), READ_S)
+	if w.is_held(a):                                           # set down, and the ground still coming: where he is is said first
+		_quiet = maxf(_quiet, 1.0)
 	var open := w.hamlet_containing(a.global_position) < 0
 	if _slow >= SLOW_S:
 		_slow = 0.0
@@ -173,9 +181,29 @@ func _look_round(lv: Node, w: ValleyWorld, a: RigActor) -> void:
 	var p := a.global_position
 	trees = trees_near(w, p, 20.0)
 	stand = WeOpenSky.standing(Callable(w, &"terrain_y_at"), p)
-	shade = ValleyWeRoads.of(lv)._roofed(a) or WeOpenSky.ground_shades(Callable(w, &"terrain_y_at"), p, _hour(lv))
+	shade = ValleyWeRoads.of(lv)._roofed(a, true) or WeOpenSky.ground_shades(Callable(w, &"terrain_y_at"), p, _hour(lv))
 	for d in trees:
 		shade = shade or d <= 3.5
+
+
+## The foot of the tree nearest `at` within `reach` metres, Vector2.INF for none.
+static func tree_near(w: ValleyWorld, at: Vector2, reach: float) -> Vector2:
+	var best := Vector2.INF
+	var v := w.overworld as VoxelOverworld if w != null and is_instance_valid(w.overworld) else null
+	if v == null:
+		return best
+	var cell := VoxelOverworld.SHADOW_CELL_M
+	var least := reach
+	for nm: String in v._tree_hash:
+		var cells: Dictionary = v._tree_hash[nm]
+		for cz in range(floori((at.y - reach) / cell), floori((at.y + reach) / cell) + 1):
+			for cx in range(floori((at.x - reach) / cell), floori((at.x + reach) / cell) + 1):
+				for tx: Transform3D in cells.get(Vector2i(cx, cz), []):
+					var d := Vector2(tx.origin.x, tx.origin.z).distance_to(at)
+					if d < least:
+						least = d
+						best = Vector2(tx.origin.x, tx.origin.z)
+	return best
 
 
 ## How far (m) each tree within `reach` stands, nearest first.
@@ -208,9 +236,18 @@ func _hud_say(lv: Node, text: String) -> void:
 		(h as Object).call(&"show_toast", text)
 
 
-## A sign, once for each `when` (a day, a turn of the weather); none on the heels of another. True when it was told.
+## Whether something else is up to be read: the place he has just left or reached, a found thing, whatever was said to him. The sky
+## can wait for it: its word comes when that one is gone, and is not lost.
+func _others_speak(lv: Node) -> bool:
+	if planted_over:
+		return false
+	var h: Variant = lv.get(&"hud")
+	return h is ValleyHUD and is_instance_valid(h) and ((h as ValleyHUD)._status_toast_timer > 0.0 or (h as ValleyHUD)._location_timer > 0.0)
+
+
+## A sign, once for each `when` (a day, a turn of the weather); none on the heels of another, nor over anybody else's word. True when it was told.
 func _sign(lv: Node, key: String, when: int, text: String) -> bool:
-	if text == "" or _quiet > 0.0 or int(_told.get(key, -1)) == when:
+	if text == "" or _quiet > 0.0 or int(_told.get(key, -1)) == when or _others_speak(lv):
 		return false
 	_told[key] = when
 	_quiet = QUIET_S
@@ -391,7 +428,7 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 	if not next.is_empty():
 		var key := "%s %s" % [next["land"], WeatherActs.state(ws)]
 		@warning_ignore("integer_division")
-		var ws_turn := ws.current_tick / 360
+		var ws_turn := ws.current_tick / 60          # by the hour: a mist comes and lifts within a turn
 		if _over_turn != ws_turn:
 			_over_turn = ws_turn
 			_over.clear()
@@ -401,13 +438,14 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 	ahead = {}
 	if over != "":
 		ahead = next
-		ahead["state"] = over
-		_sign(lv, "ahead:%s:%s" % [ahead["land"], over], turn, String(_row("ahead").get(over, "")).format([land_name(ws, String(ahead["land"]))]))
+		ahead["state"] = over                        # (once a turn for each kind of weather: where four lands meet, one fog was told four times)
+		_sign(lv, "ahead:" + over, turn, String(_row("ahead").get(over, "")).format([land_name(ws, String(ahead["land"]))]))
 	_show_cap(lv, ahead)
+	road.look(lv, self, p, way)                      # how the road lies there, and the river
 	# What is coming here, as the land shows it.
 	var c := WeatherActs.coming(ws, int(WeOpenSky.rules("signs").get("coming_h", 6)))
 	if not c.is_empty():
-		_sign(lv, "coming:" + String(c["state"]), (now + roundi(float(c["in_hours"]) * 60.0)) / 60,
+		_sign(lv, "coming:" + String(c["state"]), roundi((float(now) + float(c["in_hours"]) * 60.0) / 360.0),      # the turn of the weather that brings it: by the hour one front was told twice
 			String(_row("coming").get(String(c["state"]), "")).format([WeWeatherLife.when_word(float(posmod(now, 1440)), float(c["in_hours"]))]))
 	elif hour >= 17.0 and WeOpenSky.mist_ahead(ws):
 		_sign(lv, "mist", day, word("mist_evening"))

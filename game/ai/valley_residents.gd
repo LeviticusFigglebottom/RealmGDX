@@ -102,6 +102,8 @@ class Agent extends RefCounted:
 	var bark_t := 0.0
 	var draws := 0
 	var hidden_as_duelist := false
+	## Called away from their day (a court, the watch, an errand by night), held in external_hold: no plan, no passing word.
+	var summoned := false
 
 
 var clock: ValleyClock = null
@@ -210,6 +212,24 @@ func setup(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_n
 			_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
 
 
+## Somebody else holds a post now, or its keeper has grown old (TownLives.dress has changed the table's row): the name
+## they are called by, their age and a body of their own.
+func recast(a: Agent) -> void:
+	a.speaker = String(a.person["speaker"])
+	a.age = String((a.person.get("look", {}) as Dictionary).get("age_band", "adult"))
+	if a.rig != null:
+		_rig_root.remove_child(a.rig)
+		a.rig.queue_free()
+	a.rig = null
+	a.anim = null
+	a.look = null
+	a.lantern_light = null
+	a.held_r = &""
+	a.held_l = &""
+	a.mood_now = -1000
+	a.drawn = false
+
+
 func teardown() -> void:
 	if _torn_down:
 		return
@@ -304,6 +324,8 @@ func _goods_list() -> Array:
 func settle() -> void:
 	_slots.clear()
 	for a: Agent in agents:
+		if a.summoned:
+			continue
 		places.release_seat(a.key)
 		a.seat_id = ""
 		a.zone = ""
@@ -311,8 +333,11 @@ func settle() -> void:
 	var minute := clock.minute_of_day()
 	var market := clock.is_market_day()
 	for a: Agent in agents:
+		if a.summoned:
+			continue
 		var plan := table.at_person(a.person, minute, market)
 		_begin(a, plan, true)
+	_plan_at = -1
 	_last_minute = minute
 	_assign_tiers(_player_points())
 
@@ -423,6 +448,14 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 		var ri := _slot_claim(a, "ruin", "ruin", 12)
 		target = rdoor + (ruin["out"] as Vector2) * (2.2 + 1.2 * float(ri >> 2)) + (ruin["side"] as Vector2) * (-2.7 + 1.8 * float(ri & 3))
 		a.target_yaw = atan2(rdoor.x - target.x, rdoor.y - target.y)
+		a.face_yaw_set = true
+	elif String(a.act.get("anchor", "")) == "graveside":
+		# TownLives: the bereaved in a half ring round the foot of the grave (plan "grave"), facing the stone.
+		var stone := places.anchor(zone, "grave", int(plan.get("grave", 0)))
+		var gi := _slot_claim(a, zone, "graveside", 8)
+		var turn := deg_to_rad(-78.0 + 22.0 * float(gi))
+		target = stone + Vector2(sin(turn) * 1.9, 0.7 + cos(turn) * 2.0)
+		a.target_yaw = atan2(stone.x - target.x, stone.y - target.y)
 		a.face_yaw_set = true
 	elif String(a.act.get("anchor", "")) == "home_door":
 		var side := home["side"] as Vector2
@@ -568,6 +601,32 @@ func _player_points() -> Array:
 	return out
 
 
+## When a trade shuts or a watch changes many set out in one minute, each with a way to be found: together they were a frame of a
+## quarter second. They go in the order they always did, one a frame, or as many as it takes that all are off within SET_OUT_S.
+const SET_OUT_S := 0.8
+var _plan_at := -1                       # who is looked at next in the round under way, -1 when none is
+
+
+func _plan_round(minute: int, dt: float) -> void:
+	var most := maxi(1, ceili(agents.size() * dt / SET_OUT_S))
+	var market := clock.is_market_day()
+	var gone := 0
+	while _plan_at < agents.size():
+		var a: Agent = agents[_plan_at]
+		if a.summoned:
+			_plan_at += 1
+			continue
+		var plan := table.at_person(a.person, minute, market)
+		if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
+			if gone >= most:
+				return
+			gone += 1
+			_fs["begin"] = int(_fs.get("begin", 0)) + 1
+			_begin(a, plan, false)
+		_plan_at += 1
+	_plan_at = -1
+
+
 ## `players`: Array of Vector3 (every player slot's position). Empty: read them from the world.
 func tick(dt: float, players: Array = []) -> void:
 	if _torn_down or clock == null:
@@ -585,13 +644,11 @@ func tick(dt: float, players: Array = []) -> void:
 	if minute != _last_minute or _plan_t >= 1.0:
 		_plan_t = 0.0
 		_last_minute = minute
-		var market := clock.is_market_day()
 		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else (FOUL_HURRY if table.sky_hard() else 1.0)
-		for a: Agent in agents:
-			var plan := table.at_person(a.person, minute, market)
-			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
-				_fs["begin"] = int(_fs.get("begin", 0)) + 1
-				_begin(a, plan, false)
+		if _plan_at < 0:
+			_plan_at = 0                         # a round still under way goes on, by the minute that is now
+	if _plan_at >= 0:
+		_plan_round(minute, dt)
 	_tier_t += dt
 	if _tier_t >= 0.5:
 		_tier_t = 0.0
@@ -748,7 +805,10 @@ func _tick_agent(a: Agent, dt: float) -> void:
 		a.put = a.pos
 	var was := Vector2(a.pos.x, a.pos.z)
 	_live(a, dt)
-	if a.tier == TIER_A and (Engine.get_process_frames() + a.eid) % 4 == 0:
+	if a.tier != TIER_A:
+		a.aside.want = Vector2.ZERO          # they look round no more, so they go back to their place: the last wish held them a pace beside it for good
+		a.aside.hurry = false
+	elif (Engine.get_process_frames() + a.eid) % 4 == 0:
 		_look_round(a)
 	if a.seat_id != "" and a.phase == PH_AT:
 		a.aside.want = Vector2.ZERO          # whoever sits, sits
@@ -981,14 +1041,16 @@ func _assign_tiers(pts: Array) -> void:
 # ------------------------------------------------------------------ bodies
 
 func _rig_id(a: Agent) -> String:
-	return "resident:" + a.key
+	var gen := int(a.person.get("gen", 0))
+	return "resident:" + a.key + ("#%d" % gen if gen != 0 else "")
 
 
 func _look_person(a: Agent) -> Dictionary:
 	var lk: Dictionary = a.person.get("look", {}) as Dictionary
+	var gen := int(a.person.get("gen", 0))
 	return {
-		named = a.key,
-		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF),
+		named = a.key if gen < 2 else "",            # an heir has a face of their own (TownLives.dress)
+		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF) + (gen >> 1) * 104729,
 		lineage_seed = (AiData.key_id(String(a.person.get("home", ""))) & 0xFFFF) + 1,
 		culture = culture,
 		role = StringName(String(lk.get("role", "commoner"))),
@@ -1197,7 +1259,7 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 	var idle_r: Dictionary = rules.get("idle_role", {}) as Dictionary
 	var minute := clock.minute_of_day()
 	for a: Agent in agents:
-		if a.phase != PH_AT and a.phase != PH_WALK:
+		if a.summoned or a.phase != PH_AT and a.phase != PH_WALK:
 			a.near_last = false
 			continue
 		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()

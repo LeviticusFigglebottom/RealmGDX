@@ -9,6 +9,7 @@ extends RefCounted
 ## A candidate: {id, name, role, role_word, age, leanings, office, sex, station, common: {household, member} for one who
 ## has no row yet, master (a servant's)}. No player state, no draws.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _ThemeData := preload("res://themes/theme_data.gd")
 const SUB := "towns/anyone.json"
 
@@ -146,7 +147,7 @@ static func home_words(ch: Object, who: Dictionary) -> String:
 	if left > 0:
 		return word("with_more", {"who": ", ".join(named), "more": String(((doc()["words"] as Dictionary)["more"] as Array)[1]).format({"n": left})})
 	var last: String = named.pop_back()
-	return word("with", {"who": last if named.is_empty() else "%s and %s" % [", ".join(named), last]})
+	return word("with", {"who": last if named.is_empty() else ScreenWords.w("new_game.names_and", {"names": ", ".join(named), "last": last})})
 
 
 ## Raises `person_id` to a Person of the Chronicle if they are one of the town's common people still, with `role`; they
@@ -162,4 +163,4 @@ static func raise(ch: Object, sid: int, person_id: int, role: String) -> String:
 					break
 				ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
 				return ""
-	return "person %d no longer lives in settlement %d" % [person_id, sid]
+	return "person %d no longer lives in settlement %d" % [person_id, sid]  # l10n: ok (a log line)

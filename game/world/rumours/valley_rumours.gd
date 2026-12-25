@@ -18,6 +18,7 @@ extends RefCounted
 ##   talk                  ValleyTalk's "Rumours?" topic asks tell() too (talk_choice); a trader sells the valley's map
 ##                         and a traveller's book (talk_decorate / talk_choice).
 
+const PlaceBook := preload("res://ui/map/place_book.gd")      # the map's rows; he has been where he stands (the interface lane)
 const PROVIDER := "rumours"
 const CAND := "rumours:sign:"
 const TICK_S := 0.5
@@ -149,7 +150,23 @@ static func signposts(lv: Node) -> Array:
 					dup = dup or (o["pos"] as Vector3).distance_to((st as Dictionary)["pos"]) < 3.0
 				if not dup:
 					out.append(st)
+	out.append_array(_country_posts(w as Object))
 	return out
+
+
+## The country's fingerposts (RegionRoadside), each with its item: its arms say what it names.
+static func _country_posts(w: Object) -> Array:
+	var rs: RegionRoadside = (w.get(&"region") as RegionPager).roadside if w != null and w.get(&"region") is RegionPager else null
+	if rs == null:
+		return []
+	if not rs.has_meta(&"fingerposts") or int(rs.get_meta(&"fingerposts")[0]) != rs.items.size():
+		var posts: Array = []
+		for it: Dictionary in rs.items:
+			if String(it["kind"]) == "signpost":
+				var p: Vector2 = it["pos"]
+				posts.append({"pos": Vector3(p.x, 0.0, p.y), "kind": "signpost", "anchor": "country", "post": it})
+		rs.set_meta(&"fingerposts", [rs.items.size(), posts])
+	return rs.get_meta(&"fingerposts")[1]
 
 
 static func road_dist(pts: PackedVector2Array, q: Vector2) -> float:
@@ -228,8 +245,67 @@ func subjects(lv: Node) -> Array:
 				name = RumourMill.fill(hn, {"road": String((_words("way").get("roads", {}) as Dictionary).get(road, _words("way").get("road_word", "the road")))})
 			out.append({"id": "heard:" + String(e["id"]), "topic": String((topics.get("heard", {}) as Dictionary).get(String(e.get("kind", "")), "seen")),
 				"level": clampi(int(e.get("level", 2)), 1, 3), "name": name, "pos": at, "road": road, "source": "heard"})
+	for tr: Dictionary in SpellTraces.of(lv).subjects():      # cloud SK magic: what a spell left lying
+		tr["road"] = nearest_road(rds, tr["pos"], near)
+		out.append(tr)
+	_place_in_country(lv, out, near)
 	subject_count = out.size()
 	return out
+
+
+var _where := {}                     # subject id and place -> {road, words, town}
+var _where_for := ""
+
+
+## With the country open: the country's own road each subject lies on, in its words, and the town it lies by.
+func _place_in_country(lv: Node, subs: Array, near: float) -> void:
+	var cr := country_roads(lv)
+	if cr.is_empty():
+		return
+	var made := ",".join(cr.keys())
+	if _where_for != made:
+		_where_for = made
+		_where.clear()
+	for sb: Dictionary in subs:
+		var key := "%s|%s" % [sb["id"], str(sb["pos"])]
+		if not _where.has(key):                        # a place does not move: looked up once
+			var id := nearest_road(cr, sb["pos"], near) if String(sb["road"]) == "" else ""
+			_where[key] = {"road": id, "words": String((cr[id] as Dictionary)["words"]) if id != "" else "", "town": town_by(lv, sb["pos"])}
+		var at: Dictionary = _where[key]
+		if String(at["road"]) != "":
+			sb["road"] = at["road"]
+			sb["road_words"] = at["words"]
+		sb["town"] = at["town"]
+
+
+## The open country's own roads (RoadLife's records), {} without it.
+static func country_roads(lv: Node) -> Dictionary:
+	var rl := _provider(lv, "roadlife") as RoadLife
+	var out := {}
+	if rl == null:
+		return out
+	var all := rl.roads(lv)
+	for id: String in all:
+		if bool((all[id] as Dictionary).get("region", false)):
+			out[id] = all[id]
+	return out
+
+
+## The town within NEAR_TOWN_M of `p`, by name; "" when none is (or the country is not open).
+const NEAR_TOWN_M := 450.0
+static func town_by(lv: Node, p: Vector3) -> String:
+	var w: Variant = lv.get(&"world") if lv != null else null
+	var reg: Variant = (w as Object).get(&"region") if w is Object and w != null else null
+	if not (reg is Object) or not is_instance_valid(reg) or not ((reg as Object).get(&"design") is RegionDesign):
+		return ""
+	var best := ""
+	var bd := NEAR_TOWN_M
+	for h: Dictionary in ((reg as Object).get(&"design") as RegionDesign).plan.get("hamlets", []):
+		var d := (h["pos"] as Vector2).distance_to(Vector2(p.x, p.z))
+		if d < bd and String(h.get("name", "")) != "":
+			bd = d
+			best = String(h["name"])
+	return best
 
 
 func _villain_kind(lv: Node, vid: String) -> String:
@@ -265,6 +341,9 @@ func _place_level(lv: Node, pl: Object, p: Dictionary, e: Dictionary, topic: Str
 			return 2 if String(e.get("ritual", "")) != "" else 1
 		"work", "dweller":
 			return 2
+		"host":                                        # as many as really lie there
+			var men := int((p.get("site", {}) as Dictionary).get("men", 0))
+			return 3 if men >= 800 else (2 if men >= 200 else 1)
 	return 1
 
 
@@ -307,12 +386,14 @@ func tell(lv: Node, teller: Dictionary) -> Dictionary:
 	if not (t.get("pos") is Vector3):
 		var pa: Variant = lv.get(&"player_actor")
 		t["pos"] = (pa as Node3D).global_position if pa is Node3D else Vector3.ZERO
+	t["country"] = not country_roads(lv).is_empty()
+	t["town"] = town_by(lv, t["pos"])
 	if n >= mill.per_day(kind) or not mill.may_tell(seed, tid, d, n, b.open_count(slot)):
-		last_told = _retell(lv, b, slot, kind)
+		last_told = _retell(lv, b, slot, tid)
 		return last_told
 	var comp := mill.compose(seed, t, subjects(lv), b.known_subjects(slot), d, n)
 	if comp.is_empty():
-		last_told = _retell(lv, b, slot, kind)
+		last_told = _retell(lv, b, slot, tid)
 		return last_told
 	var sb: Dictionary = comp["subject"]
 	var at: Vector3 = sb["pos"]
@@ -327,7 +408,7 @@ func tell(lv: Node, teller: Dictionary) -> Dictionary:
 	var road := String(sb.get("road", ""))
 	if road != "":
 		var rds := roads(lv)
-		mk.know_road(slot, road, String((rds.get(road, {}) as Dictionary).get("klass", "lane")), "told", tick)
+		mk.know_road(slot, road, String((rds.get(road, country_roads(lv).get(road, {})) as Dictionary).get("klass", "lane")), "told", tick)
 	var dw := mill.danger_weight(String(comp["claim_topic"]))
 	if dw > 0.0:
 		mk.danger(slot, at, dw * float(comp["claim_level"]) / 3.0, tick, RumourMill.fill(String(_words("danger").get("words", "{claim}")), {"claim": String(comp["text"])}), tid)
@@ -340,13 +421,23 @@ func tell(lv: Node, teller: Dictionary) -> Dictionary:
 	return last_told
 
 
-func _retell(lv: Node, b: RumourBook, slot: int, kind: String) -> Dictionary:
+## A rumour the player holds already: from the one who told it ("As I told you"), else from somebody else in words of their own.
+## LineMemory keeps one wording from two mouths in a day.
+func _retell(lv: Node, b: RumourBook, slot: int, tid: String) -> Dictionary:
 	var open := b.open_rumours(slot)
 	var told: Dictionary = _words("told")
 	if open.is_empty():
 		return {}
-	var r: Dictionary = open[(today(lv) + kind.length()) % open.size()]
-	var line := RumourMill.fill(String(told.get("retell", "{claim}")), {"claim": String(r["text"]), "Way": RumourMill.cap(String(r.get("way", ""))), "way": String(r.get("way", ""))})
+	var r: Dictionary = open[posmod(today(lv) + tid.hash(), open.size())]
+	for o: Dictionary in open:
+		if String(o.get("teller_id", "")) == tid:
+			r = o
+			break
+	var pool := "retell" if String(r.get("teller_id", "")) == tid else "retell_other"
+	var words: Array = told.get(pool, ["{claim}."])
+	var lm := LineMemory.of(_session(lv))
+	var said := String(lm.pick(slot, "rumour." + pool, words, {"speaker": tid.hash()}).get("text", "")) if lm != null else String(words[0])
+	var line := RumourMill.fill(said, {"claim": String(r["text"]), "Way": RumourMill.cap(String(r.get("way", ""))), "way": String(r.get("way", ""))})
 	return {"rumour_id": String(r["rid"]), "text": String(r["text"]), "line": line, "mark": String(r["mark"]), "retold": true}
 
 
@@ -395,6 +486,7 @@ func step(lv: Node) -> void:
 	_look_out(lv, slot, pos)
 	_arrive(lv, b, mk, slot, pos)
 	_correct(lv, mk, slot, pos)
+	PlaceBook.arrive(lv, slot, pos, tick)
 	var d := today(lv)
 	for rid: String in b.fade(slot, d, int(_reg("fade_days", 7)), int(_reg("resolved_keep", 24))):
 		var r := b.rumour(slot, rid)
@@ -405,6 +497,8 @@ func step(lv: Node) -> void:
 
 func _ground_y(lv: Node, x: float, z: float) -> float:
 	var w: Variant = lv.get(&"world")
+	if w is Object and w != null and (w as Object).get(&"region") != null:
+		return float(((w as Object).get(&"region") as Object).call(&"ground_y", x, z))      # out there the landscape's height is not the ground
 	if w is Object and w != null and (w as Object).get(&"landscape") != null:
 		return float(((w as Object).get(&"landscape") as Object).call(&"ground_y_at", x, z))
 	return 0.0
@@ -416,11 +510,9 @@ func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
 	if is_nan(_town_y):
 		_town_y = _ground_y(lv, 0.0, 0.0)
 	var h := _ground_y(lv, pos.x, pos.z) - _town_y
-	var above := float(view.get("high_above_m", 10.0))
-	if h < above:
+	if h < float(view.get("high_above_m", 10.0)):
 		return
-	var r := minf(float(view.get("radius_max_m", 260.0)), float(view.get("radius_base_m", 90.0)) + (h - above) * float(view.get("radius_per_m", 6.0)))
-	r = lookout_m(lv, r)   # cloud SK: scouting.lookout_mult
+	var r := lookout_m(lv, view_m(h))   # cloud SK: scouting.lookout_mult
 	last_lookout_m = r
 	var cm := float(view.get("cell_m", 32.0))
 	var key := "%d:%d" % [floori(pos.x / cm), floori(pos.z / cm)]
@@ -430,7 +522,35 @@ func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
 		return
 	(_views[slot] as Dictionary)[key] = true
 	if knowledge(lv).reveal(slot, pos, r) > 0:
-		ValleyFirstHour.tell(lv, String(view.get("toast", "")), "view")   # the map has it either way: paced
+		if new_height(_heights, slot, pos, float(view.get("height_m", 320.0))):
+			ValleyFirstHour.tell(lv, String(view.get("toast", "")), "view")   # the map has it either way: paced
+
+
+var _heights: Dictionary = {}        # slot -> [where he was told of the view]
+
+
+## Is this another height than those he was told of? One hill is told once, however long he walks along its back (QA AUDIT_8: eight times in
+## one ride). Remembers it when it is.
+static func new_height(told_at: Dictionary, slot: int, pos: Vector3, apart: float) -> bool:
+	var at := Vector2(pos.x, pos.z)
+	for q: Vector2 in told_at.get(slot, []):
+		if q.distance_to(at) < apart:
+			(told_at[slot] as Array).append(at)      # the hill goes on: as long as he follows it, it is the same one
+			return false
+	if not told_at.has(slot):
+		told_at[slot] = []
+	(told_at[slot] as Array).append(at)
+	return true
+
+
+## How far one sees who stops to look, `h` metres above the town's square (the map page's survey; a high place from high_above_m up).
+func view_m(h: float) -> float:
+	var view: Dictionary = _words("view")
+	var above := float(view.get("high_above_m", 10.0))
+	var base := float(view.get("radius_base_m", 90.0))
+	if h < above:
+		return lerpf(float(view.get("survey_m", 60.0)), base, clampf(h / above, 0.0, 1.0))
+	return minf(float(view.get("radius_max_m", 260.0)), base + (h - above) * float(view.get("radius_per_m", 6.0)))
 
 
 func _arrive(lv: Node, b: RumourBook, mk: MapKnowledge, slot: int, pos: Vector3) -> void:
@@ -509,6 +629,9 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 ## Reading a signpost: the roads meeting there and the places along them go on the slot's map.
 func read_signpost(lv: Node, at: Vector3) -> Dictionary:
 	var sg: Dictionary = _words("sign")
+	for st: Dictionary in _country_posts(lv.get(&"world")):
+		if Vector2(st["pos"].x - at.x, st["pos"].z - at.z).length() < 0.5:
+			return _read_fingerpost(lv, st["post"])
 	var rds := roads(lv)
 	var named: Array[String] = []
 	var ids: Array = rds.keys()
@@ -528,6 +651,46 @@ func read_signpost(lv: Node, at: Vector3) -> Dictionary:
 	res["roads"] = named
 	last_sign = res
 	return res
+
+
+## A fingerpost out in the country: what its arms say, the way each points; the roads that meet there go on his map, and
+## the places the arms name that are not towns (those the map has).
+func _read_fingerpost(lv: Node, post: Dictionary) -> Dictionary:
+	var sg: Dictionary = _words("sign")
+	var rs: RegionRoadside = (lv.get(&"world") as ValleyWorld).region.roadside
+	var mk := knowledge(lv)
+	var slot := _slot(lv)
+	var pl := _provider(lv, "places") as ValleyPlaces
+	var dirs: Array = _words("way")["dir"]
+	var said: Array[String] = []
+	var roads_done := {}
+	var marks := 0
+	var cells := 0
+	for a: Dictionary in post["arms"]:
+		var d: Vector2 = a["dir"]
+		var way := String(dirs[posmod(roundi(atan2(d.x, -d.y) / (TAU / 8.0)), 8)])
+		if roads_done.has(String(a["road"])):               # one arm, two places
+			said[-1] += String(sg["arm_more"]).format({"place": String(a["text"])})
+		else:
+			said.append(String(sg["arm"]).format({"dir": way, "place": String(a["text"])}))
+			roads_done[String(a["road"])] = true
+			cells += mk.reveal_line(slot, rs.road_poly[String(a["road"])], float(_words("talk").get("map_reveal_road_m", 40.0)) * 0.5)
+		var site := rs.design.sites.find_custom(func(s: Dictionary) -> bool: return String(s["id"]) == String(a["ref"]))
+		if site < 0:
+			continue
+		var p: Vector2 = rs.design.sites[site]["pos"]
+		var id := "sign:" + String(a["ref"])
+		for row: Dictionary in (pl.plan_list if pl != null else []):
+			if Vector2(row["pos"].x, row["pos"].z).distance_to(p) < 15.0:
+				id = "sign:" + String(row["id"])
+		if mk.mark_of(slot, id).is_empty():
+			mk.mark(slot, {"id": id, "kind": "sign", "pos": Vector3(p.x, 0.0, p.y), "words": String(a["place"]), "source": "sign", "state": "known", "tick": _tick(lv)})
+			marks += 1
+	var list := "; ".join(said)
+	_toast(lv, RumourMill.fill(String(sg["post_toast"]), {"arms": list}))
+	_journal(lv, String(sg.get("journal_title", "")), RumourMill.fill(String(sg["post_body"]), {"arms": list}))
+	last_sign = {"cells": cells, "marks": marks, "arms": said}
+	return last_sign
 
 
 ## Roads (and a band either side) onto the map, and the places along them as known marks.
@@ -613,7 +776,7 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 		if not bl.is_empty() and String(bl.text) != "":
 			lines.append({"who": npc, "text": String(bl.text), "kind": "rumour", "boss_site": String(bl.site_id)})
 		return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": lines, "menu": menu, "closed": bool(resp.get("closed", false)), "outcome": "rumour"}
-	if choice == "rumours:map" or choice == "rumours:tales":
+	if choice == "rumours:map" or choice == "rumours:tales" or choice == "rumours:" + OTHER_BOOK:
 		var ware := choice.trim_prefix("rumours:")
 		lines.append({"who": npc, "text": buy(host, ware), "kind": "trade"})
 		var c: Dictionary = DialogueContext.build(talk.call(&"_store"), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
@@ -644,8 +807,46 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 			break
 	menu.insert(at, {"id": "rumours:tales", "label": RumourMill.fill(String(tk.get("tales_label", "")), {"price": int(tk.get("tales_price", 6))})})
 	menu.insert(at, {"id": "rumours:map", "label": RumourMill.fill(String(tk.get("map_label", "")), {"price": int(tk.get("map_price", 12))})})
+	var other := _other_book(self_r, talk.get(&"host") as Node)   # cloud MQ G025: these years told by the other side
+	if not other.is_empty():
+		menu.insert(at + 2, {"id": other["id"], "label": other["text"]})
 	out["menu"] = menu
 	return out
+
+
+const OTHER_BOOK := "other_side"
+
+
+## Cloud MQ G025: the row that sells the other side's book of these years (ChroniclerShelf.offer). {} when there is none.
+static func _other_book(self_r: ValleyRumours, lv: Node) -> Dictionary:
+	var o := ChroniclerShelf.offer(_session(lv), _slot(lv))
+	if o.is_empty():
+		return {}
+	var surf: Object = _session(lv).get(&"surfaces") as Object
+	var broke := surf == null or int(surf.call(&"coin_of", _slot(lv))) < int(o["price"])  # theme-lint: ok (ValleySurfaces API name)
+	var sale := ChroniclerVoice.section("sale")
+	return {"id": "rumours:" + OTHER_BOOK, "text": String(sale.get("label", "")).format({"title": o["title"], "name": o["name"], "price": VoiceWords.money(int(o["price"]))}),
+		"enabled": not broke, "hint": String(self_r._words("talk").get("broke", "")) if broke else String(sale.get("hint", ""))}
+
+
+func _buy_other_book(lv: Node) -> String:
+	var s := _session(lv)
+	var slot := _slot(lv)
+	var sale := ChroniclerVoice.section("sale")
+	var surf: Object = s.get(&"surfaces") as Object if s != null else null
+	if surf == null or int(surf.call(&"coin_of", slot)) < ChroniclerShelf.price():  # theme-lint: ok (ValleySurfaces API name)
+		return String(_words("talk").get("broke", ""))
+	var bk := ChroniclerShelf.take(s, slot)
+	if bk.is_empty():
+		return String(sale.get("owned", ""))
+	surf.call(&"credit_coin", slot, -ChroniclerShelf.price())  # theme-lint: ok (ValleySurfaces API name)
+	var wallet: Object = s.get(&"purse") as Object  # theme-lint: ok (ValleySession field name)
+	if wallet != null:
+		wallet.call(&"reconcile", slot)
+	var args := {"title": String(bk["title"]), "name": String((bk["writer"] as Dictionary)["name"]), "home": String((bk["writer"] as Dictionary)["home"])}
+	_journal(lv, String(sale.get("journal_title", "")).format(args), String(sale.get("journal_body", "")).format(args))
+	_toast(lv, String(sale.get("toast", "")).format(args))
+	return String(RealmRng.pick_from(sale.get("bought", [""]), _seed(lv), int((bk["writer"] as Dictionary)["id"]), RealmRng.STREAM_CNT_TEXT, today(lv), 5))
 
 
 ## The market stall's card (ValleyDeedsPresenter.open_stall): the row that sells the valley's map, at the innkeeper's
@@ -655,27 +856,31 @@ static func stall_choices(lv: Node) -> Array:
 	if self_r == null or self_r.book(lv) == null or not bool(self_r.mill.teller_row("pedlar").get("sells", false)):
 		return []
 	var slot := _slot(lv)
+	var more := _other_book(self_r, lv)
+	var rows: Array = [more] if not more.is_empty() else []
 	if (self_r.book(lv).slot(slot)["bought"] as Dictionary).has("map"):
-		return []
+		return rows
 	var tk: Dictionary = self_r._words("talk")
 	var price := int(tk.get("map_price", 12))
 	var s := _session(lv)
 	var surf: Object = s.get(&"surfaces") as Object if s != null else null
 	var held := int(surf.call(&"coin_of", slot)) if surf != null else 0  # theme-lint: ok (ValleySurfaces API name)
 	return [{"id": "rumours:map", "text": RumourMill.fill(String(tk.get("map_label", "")), {"price": price}), "enabled": held >= price,
-		"hint": String(tk.get("map_hint" if held >= price else "broke", ""))}]
+		"hint": String(tk.get("map_hint" if held >= price else "broke", ""))}] + rows
 
 
 ## The stall card's choice pressed: the same sale as in talk (buy). Returns what the trader says.
 static func stall_buy(lv: Node, choice: String) -> String:
 	var self_r := _provider(lv, PROVIDER) as ValleyRumours
-	return self_r.buy(lv, choice.trim_prefix("rumours:"), true) if self_r != null and choice == "rumours:map" else ""
+	return self_r.buy(lv, choice.trim_prefix("rumours:"), true) if self_r != null and choice in ["rumours:map", "rumours:" + OTHER_BOOK] else ""
 
 
 ## Buys a ware from a trader for this slot: "map" (the roads out of town and what lies along them) or "tales" (the
 ## farthest places, marked). `copied`: a stall's quick copy, with one place set down wrong (_misplace). Returns the
 ## trader's answer.
 func buy(lv: Node, ware: String, copied := false) -> String:
+	if ware == OTHER_BOOK:
+		return _buy_other_book(lv)
 	var tk: Dictionary = _words("talk")
 	var b := book(lv)
 	var slot := _slot(lv)

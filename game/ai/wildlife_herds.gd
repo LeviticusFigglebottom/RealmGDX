@@ -59,6 +59,7 @@ class Animal extends RefCounted:
 	var owed := 0.0           # seconds it has not lived through yet (UNSEEN_S)
 	var turn := 0.0           # when in those UNSEEN_S its turn comes
 	var away := INF           # metres to the nearest threat, as tick last found it (INF = never asked yet)
+	var open := Vector2.INF   # cloud WE: where it grazes, while it stands out of hard weather under a tree (home is there then)
 	var stand_yaw := INF      # the heading in which all four feet are on one level where it stops (INF = as it comes)
 
 
@@ -72,6 +73,11 @@ var keep_out: Array = []       # [{c: Vector2, r: float, what}]
 ## The outlying settlements, from their plans: no wild animal within `r` (the houses, streets and centre pieces and a
 ## margin); the shy ones (SHY) come into the ring out to `e` only at dawn and dusk (wildlife.json placement.settlements).
 var towns: Array = []          # [{c: Vector2, r: float, e: float, id}]
+var sheltering := false         # cloud WE: weather nobody stays out in who need not (WeWeatherLife): they stand under the nearest trees
+var sheltered_at_once := false  # ... and stood there already when the clock leapt or a load brought it: nobody saw them go
+var trees_fn := Callable()      # (Vector2 at, float reach) -> the nearest tree's foot, Vector2.INF for none
+var _asked_in := false
+var _to_move: Array[Animal] = []
 var hour := 12.0               # the AI clock's hour; AiDirector sets it every tick
 var town_leavers := 0          # animals sent out of a settlement's edge as the light came (telemetry, tests)
 const SHY := ["deer", "boar", "fox", "rabbit"]
@@ -222,14 +228,7 @@ func _place_all(landmarks: Dictionary) -> void:
 	if streamed:
 		# The country: the open pages, and no grazing on the outlying hamlets' pads (Belorgard's town is kept out above).
 		_area = world.get(&"world_bounds") as Rect2
-		var hp: Variant = world.get(&"hamlet_places")
-		for h_v: Variant in (hp as Array if hp is Array else []):
-			var h := h_v as Dictionary
-			var c: Vector2 = h["pos"]
-			if not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(c):
-				var ring := town_ring(_settlement_rec(c), c, float(h["radius_m"]), pl.get("settlements", {}) as Dictionary)
-				ring["id"] = int(h.get("idx", -1))
-				towns.append(ring)
+		towns.append_array(country_rings(world, pl))
 		var tw: Variant = (pl.get("settlements", {}) as Dictionary).get("twilight_h")
 		if tw is Array and not (tw as Array).is_empty():
 			_twilight = tw
@@ -241,7 +240,21 @@ func _place_all(landmarks: Dictionary) -> void:
 
 
 ## The settlement record the region planned at `c` ({} when it has none).
-func _settlement_rec(c: Vector2) -> Dictionary:
+## The outlying settlements' rings (`town_ring`): what lives in the wild keeps out of them.
+static func country_rings(p_world: Object, placement: Dictionary) -> Array:
+	var out: Array = []
+	var hp: Variant = p_world.get(&"hamlet_places")
+	for h_v: Variant in (hp as Array if hp is Array else []):
+		var h := h_v as Dictionary
+		var c: Vector2 = h["pos"]
+		if not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(c):
+			var ring := town_ring(_settlement_rec(p_world, c), c, float(h["radius_m"]), placement.get("settlements", {}) as Dictionary)
+			ring["id"] = int(h.get("idx", -1))
+			out.append(ring)
+	return out
+
+
+static func _settlement_rec(world: Object, c: Vector2) -> Dictionary:
 	var rg: Variant = world.get(&"region") if world != null else null
 	var ds: Variant = (rg as Object).get(&"design") if rg is Object else null
 	if not (ds is Object) or not (&"settlement_recs" in (ds as Object)):
@@ -345,6 +358,8 @@ func _place_cell(cx: int, cz: int) -> void:
 		a.beat = cur.next_range(1.0, 8.0)
 		a.head_down = cur.next_f01() < 0.7
 		animals.append(a)
+		if _asked_in:
+			_in_or_out(a, true)
 		counts[species] = int(counts[species]) + 1
 
 
@@ -368,6 +383,10 @@ func _stream_cells(threats: Array) -> void:
 				break
 		if not near:
 			gone[eid] = true
+	if not gone.is_empty():
+		for a0: Animal in animals:            # lane N: a beast that ran far from its own ground, a hurt one he is after, does not vanish before him
+			if gone.has(a0.cell) and pts.any(func(q0: Vector2) -> bool: return q0.distance_to(a0.pos) <= keep_r):
+				gone.erase(a0.cell)
 	if not gone.is_empty():
 		var kept: Array[Animal] = []
 		for a: Animal in animals:
@@ -536,6 +555,7 @@ func tick(p_dt: float, threats: Array) -> void:
 		if _stream_wait <= 0.0:
 			_stream_wait = 0.2
 			_stream_cells(threats)
+	_answer_sky()
 	var day := not towns.is_empty() and not twilight()
 	# Out of sight nobody sees it move, and nobody is near enough for it to bolt: it lives on every UNSEEN_S, each in its own turn. A fight or a
 	# shot is heard by all in the frame it falls.
@@ -692,6 +712,9 @@ func _graze(a: Animal, dt: float, re: Dictionary) -> void:
 		a.yaw = lerp_angle(a.yaw, a.stand_yaw, clampf(dt * 2.5, 0.0, 1.0))
 		if absf(wrapf(a.yaw - a.stand_yaw, -PI, PI)) < 0.02:
 			a.stand_yaw = INF
+	if a.open != Vector2.INF:            # it waits, its head up, until it has gone by
+		a.head_down = false
+		return
 	a.beat -= dt
 	if a.beat > 0.0:
 		return
@@ -721,6 +744,66 @@ func _graze(a: Animal, dt: float, re: Dictionary) -> void:
 			else:
 				a.walk_to = p
 				a.head_down = false
+
+
+## Cloud WE: hard weather sends every beast that grazes under the nearest tree (LEE_M), a few a tick, and its end sends it back to where it
+## grazed. One far off, or placed while it blows, stands there already. A bolting one is left alone: it has gone where it has gone.
+const LEE_M := 45.0
+const LEE_A_TICK := 2                 # looking for a tree in a wood costs a beast some tenths of a millisecond
+
+func _answer_sky() -> void:
+	if sheltering != _asked_in:
+		_asked_in = sheltering
+		_to_move = animals.duplicate()
+	if _to_move.is_empty():
+		sheltered_at_once = false
+		return
+	for _i in mini(_to_move.size(), _to_move.size() if sheltered_at_once else LEE_A_TICK):
+		var a: Animal = _to_move.pop_back()
+		_in_or_out(a, sheltered_at_once or a.away != INF and a.away > float(DRAW_RADIUS_M[a.species]))
+
+
+func _in_or_out(a: Animal, at_once: bool) -> void:
+	if a.state == FLEE or a.lift > 0.0 or a.cell == -1:
+		return
+	var to := a.open
+	if _asked_in:
+		if a.open != Vector2.INF or not trees_fn.is_valid():
+			return
+		var t: Vector2 = trees_fn.call(a.home, LEE_M)
+		if t == Vector2.INF:
+			return
+		# round the foot of it, each at its own side, off the trunk
+		var ang := RealmRng.draw_float_range(world_seed, a.id, RealmRng.STREAM_MON_BESTIARY, 5, 6, 0.0, TAU)
+		to = Vector2.INF
+		for k in 5:
+			var q := t + Vector2(sin(ang + 1.3 * k), cos(ang + 1.3 * k)) * (1.4 + 0.35 * float(a.id & 3))
+			if _place_ok(q, a.species, true):
+				to = q
+				break
+		if to == Vector2.INF:
+			return
+		a.open = a.home
+	elif a.open == Vector2.INF:
+		return
+	else:
+		a.open = Vector2.INF
+	a.home = to
+	a.stand_yaw = INF
+	a.head_down = false
+	if not at_once and not AMBLE.has(a.species):      # a songbird does not walk there: it flies
+		a.state = FLEE
+		a.flee_to = to
+		a.flee_speed = 7.0
+		a.t = 0.0
+		a.delay = 0.0
+		a.walk_to = Vector2.INF
+	elif at_once:
+		a.pos = to
+		a.y = _ground(to.x, to.y)
+		a.walk_to = Vector2.INF
+	else:
+		a.walk_to = to
 
 
 ## Day has come and a shy animal is in a settlement's edge ring: it walks out, away from the middle, to a level place
@@ -771,7 +854,7 @@ func _amble(a: Animal, dt: float) -> void:
 	var dist := to.length()
 	if dist < 0.08:
 		a.walk_to = Vector2.INF
-		a.head_down = true
+		a.head_down = a.open == Vector2.INF
 		return
 	var dir := to / dist
 	var step := minf(dist, float(amb[0]) * dt)
@@ -815,6 +898,7 @@ func _bolt(a: Animal, from: Vector2, delay: float, re: Dictionary) -> void:
 		a.flee_to = lv[0]
 		a.stand_yaw = float(lv[1])
 	a.state = FLEE
+	a.open = Vector2.INF                 # frightened out of its shelter it does not go back for this one
 	a.walk_to = Vector2.INF
 	a.t = 0.0
 	a.delay = delay

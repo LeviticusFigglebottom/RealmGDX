@@ -168,9 +168,11 @@
   }
  },
  "country": {
-  "doc": "REALM_REGION=1 (docs/cloud/y/PLACES.md 'Country'): the wild places of the wide country beyond Belorgard's page, planned by game/world/wild/places/wild_country.gd on the region's design (never a loaded page) and the seed. Places along each region road at uneven gaps drawn from road_gaps_m ([metres, weight]: now two close together, now a long empty stretch that is meant; the mean is the road's pace), the first at road_first_m plus up to half a mean gap, beside it within roadside_m of its edge for a roadside kind, else off_road_m; one on a ring hamlet_ring_m past each outlying hamlet's pad; one in each open page with nothing within page_empty_m of its middle (40 m to page_reach_m from it); the region's farmstead is a place of its own, called from the lane where its track meets the road (`site:farmstead` in nature_acts.json). Never on Belorgard's page (plus basin_margin_m), within a hamlet's radius plus town_clear_m, near a dungeon mouth or the farmstead (keep_out_m), on water (river_clear_m), a site's pad, slopes over max_slope, or within edge_m of the playable edge. Kinds drawn by the biome there (data/biomes/<biome>.json pois, weighted), none of skip_templates (nests are WildNests', bridges want a river crossing, entrances would ape the real dungeon mouths); the same kind never twice within repeat_m, nor one that stands in Belorgard's own valley; every place spacing_m from the next. At most max_places. A country place is seen from further off than a valley one (sight_m) and its prompt reaches reach_bonus_m further (a rider on the road).",
+  "doc": "REALM_REGION=1 (docs/cloud/y/PLACES.md 'Country'): the wild places of the wide country beyond Belorgard's page, planned by game/world/wild/places/wild_country.gd on the region's design (never a loaded page) and the seed. Places along each region road at uneven gaps drawn from road_gaps_m ([metres, weight]: now two close together, now a long empty stretch that is meant; the mean is the road's pace), the first at road_first_m plus up to half a mean gap (where a spot has no room, a town's or a mouth's ground, a slope, water, the next try is road_retry_m on, so that no whole gap is lost; a country whose short roads have fewer than road_least of them so is gone along once more), beside it within roadside_m of its edge for a roadside kind, else off_road_m; one on a ring hamlet_ring_m past each outlying hamlet's pad; one in each open page with nothing within page_empty_m of its middle (40 m to page_reach_m from it); the region's farmstead is a place of its own, called from the lane where its track meets the road (`site:farmstead` in nature_acts.json). Never on Belorgard's page (plus basin_margin_m), within a hamlet's radius plus town_clear_m, near a dungeon mouth or the farmstead (keep_out_m), on water (river_clear_m), a site's pad, slopes over max_slope, or within edge_m of the playable edge. Kinds drawn by the biome there (data/biomes/<biome>.json pois, weighted), none of skip_templates (nests are WildNests', bridges want a river crossing, entrances would ape the real dungeon mouths); the same kind never twice within repeat_m, nor one that stands in Belorgard's own valley; every place spacing_m from the next. At most max_places. A country place is seen from further off than a valley one (sight_m) and its prompt reaches reach_bonus_m further (a rider on the road).",
   "max_places": 40,
   "road_gaps_m": [[300.0, 1.0], [600.0, 2.0], [900.0, 2.0], [1300.0, 1.0]],
+  "road_retry_m": 60.0,
+  "road_least": 3,
   "road_first_m": 120.0,
   "roadside_m": [3.0, 8.0],
   "off_road_m": [8.0, 18.0],
@@ -239,12 +241,17 @@
   },
   "reveal_line": "You learn of {title}, about {dist} m {dir} of here. It is on your map now.",
   "reveal_hint": "And maybe a place you have not found.",
+  "news_when": ["today", "yesterday", "some days ago", "some weeks ago", "last year", "years ago"],
+  "news_here": "{event} It was {when}, and here. We saw it.",
+  "news_in": "in {town}, ",
+  "news_near": "{event} It was {when}, {in}{dir} of here. A man who was there told us.",
+  "news_far": "From far off, and so perhaps half true: {event}",
   "dirs": ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"],
   "vantage_line": "From up here you make out {list}. All of it is on your map now.",
   "vantage_none": "From up here you see the roads, the smoke of the town, the dark of the woods, and nothing you have not found already.",
   "vantage_once": "You have looked out from here today.",
   "boon_reveal": "From what you learnt you mark {list} on your map.",
-  "does": {"reveal": "you know where to look: places near are on your map", "ward": "trouble on the road is less likely to find you", "luck": "hunting and fighting beasts go better", "wind": "your breath comes back faster today, and your horse's", "warmth": "the cold and the wet bite less today", "price": "keepers ask you a little less today", "omen": "trouble on the road is more likely to find you", "": ""},
+  "does": {"reveal": "you know where to look: places near are on your map", "ward": "trouble on the road is less likely to find you", "luck": "small risks go your way, and the hunt with them", "calm": "beasts notice you later today", "roots": "rest out here mends you half as much again", "footing": "mud and snow hold you half as much", "awe": "you go up against a den with a steadier hand, and are hurt less", "call": "your horse hears your whistle from twice as far", "patience": "fish bite sooner today", "nose": "you find dens and hunting grounds from farther off", "wind": "your breath comes back faster today, and your horse's", "warmth": "the cold and the wet bite less today", "price": "keepers ask you a little less today", "omen": "trouble on the road is more likely to find you", "": ""},
   "nobody": "nobody",
   "leave_title": "On your way"
  },
@@ -290,7 +297,7 @@
   },
   "stone_calm": {
    "name": "Stone calm",
-   "does": "luck",
+   "does": "calm",
    "text": "A stillness settles in you, cold and steady as the stones."
   },
   "fey_luck": {
@@ -300,7 +307,7 @@
   },
   "deep_roots": {
    "name": "Deep roots",
-   "does": "luck",
+   "does": "roots",
    "text": "You stand steadier, as if the ground holds on to you."
   },
   "small_wish": {
@@ -350,17 +357,17 @@
   },
   "careful_step": {
    "name": "Careful step",
-   "does": "luck",
+   "does": "footing",
    "text": "You learn where the sand is firm."
   },
   "dragon_awe": {
    "name": "Dragon awe",
-   "does": "luck",
+   "does": "awe",
    "text": "Standing in the ribs you feel very small, and very alive."
   },
   "glass_chime": {
    "name": "Glass chime",
-   "does": "luck",
+   "does": "call",
    "text": "The fronds ring a long, high chord."
   },
   "storm_sense": {
@@ -375,12 +382,12 @@
   },
   "patience": {
    "name": "Patience",
-   "does": "luck",
+   "does": "patience",
    "text": "It does not come. You learn something anyway."
   },
   "sharp_nose": {
    "name": "Sharp nose",
-   "does": "luck",
+   "does": "nose",
    "text": "Your eyes water and your nose will never forget it."
   },
   "hermit_advice": {
@@ -1020,7 +1027,7 @@
       "reveal": true
      },
      "result": "{lore_text}",
-     "refused_hours": "Only wind, and the creak of rope. Come back at night."
+     "refused_hours": "Only wind. Come back at night."
     },
     {
      "id": "lay",
@@ -1071,7 +1078,7 @@
   "fairy_ring": {"template": "wonder", "title": "the fairy ring", "prompt": "Step to the edge of the fairy ring", "line": "A perfect ring of pale caps in the grass. Nothing grows inside it, and the birds do not land there.", "ritual": "Leave a crust of bread inside the ring and walk away without looking back", "boon": "fey_luck", "hours": "night", "occupants": {"night": "small lights that move when you do not look", "default": "nobody"}, "valley": {"fit": "woodland", "weight": 1.2}},
   "wayshrine": {"template": "shrine", "blessing": "road", "title": "the wayside shrine", "prompt": "Kneel at the wayside shrine", "line": "A little roofed shrine with a lamp that someone keeps lit. Travellers leave a copper and a prayer for the road.", "ritual": "Leave an offering and trim the lamp", "boon": "wayfarers_grace", "more": [{"id": "stars", "text": "Read the sky above the shrine", "hint": "Free, once a night. What the moon is doing, and one star shape you did not know.", "effect": {"sky": true, "hours": "night", "once_per_day": true}, "refused_hours": "The sky is too bright to read. Come back after dark.", "result": "{sky_text}"}], "occupants": {"tended": "a pilgrim kneeling, lips moving", "neglected": "nobody; the lamp has gone out", "default": "nobody"}, "valley": {"fit": "roadside", "weight": 3.0}, "setpiece": "roadside_shrine"},
   "hermit_cottage": {"template": "dweller", "title": "the hermit's cottage", "prompt": "Knock at the hermit's door", "line": "A one-room cottage far from the road, with a goat and a garden. Its owner left people long ago and remembers why.", "boon": "hermit_advice", "occupants": {"day": "the hermit, splitting kindling", "night": "the hermit, by a small fire", "default": "the hermit"}, "valley": {"fit": "woodland", "weight": 1.0}, "setpiece": "hermit_hut", "more": [{"id": "split", "text": "Split his kindling", "hint": "An hour with a good axe. He gives what he has.", "effect": {"heal": 12, "minutes": 60, "hours": "day", "once_per_day": true}, "result": "He watches the first ten strokes and then goes in. When the stack is done there is soup, and nobody says a word, and it is the best soup in weeks.", "refused_hours": "Not in the dark. Come back by day."}]},
-  "giant_tree": {"template": "wonder", "title": "the elder tree", "prompt": "Rest under the giant tree", "line": "An oak three times the height of its neighbours. Its roots hold old offerings: a horseshoe, a child's carved bird.", "ritual": "Press your palm to the bark and listen", "boon": "deep_roots", "occupants": {"default": "an owl in the crown, watching"}, "valley": {"fit": "woodland", "weight": 1.0}},
+  "giant_tree": {"template": "wonder", "title": "the elder tree", "prompt": "Rest under the giant tree", "line": "A tree three times the height of its neighbours. Its roots hold old offerings: a horseshoe, a child's carved bird.", "ritual": "Press your palm to the bark and listen", "boon": "deep_roots", "occupants": {"default": "an owl in the crown, watching"}, "valley": {"fit": "woodland", "weight": 1.0}},
   "wishing_well": {"template": "wonder", "title": "the wishing well", "prompt": "Look down the wishing well", "line": "A mossy well with no village near it. Coins glint far down in the dark water.", "ritual": "Drop a copper and make a wish", "boon": "small_wish", "occupants": {"default": "nobody; a frog on the rim"}, "ritual_cost": 1, "valley": {"fit": "meadow", "weight": 1.0}},
   "waterfall_grotto": {"template": "wonder", "title": "the waterfall grotto", "prompt": "Stand in the spray of the falls", "line": "The river drops over the rocks into a cold pool. Behind the curtain of water there is a mossy ledge out of the wind.", "ritual": "Let the spray wash the road off your face", "boon": "clear_head", "also": {"ritual": {"drink": 1.0}}, "more": [{"id": "ledge", "text": "Reach behind the curtain of water", "hint": "The river leaves things on the ledge. Once taken, it needs days to bring more.", "effect": {"item": "river_pearl", "count": 1, "loot_days": 9}, "result": "Your arm goes numb to the shoulder. Among the mussel shells on the ledge your fingers close on {item_name}.", "refused_state": "Bare wet stone. The river has brought nothing new yet."}], "item": "river_pearl", "occupants": {"default": "nobody; a dipper bird bobbing on a stone"}, "valley": {"fit": "riverside", "weight": 1.0}},
   "beehive_garden": {"template": "work", "title": "the bee garden", "prompt": "Walk among the beehives", "line": "Straw skeps on stands among the flowers. Knock one and the bees remember you.", "item": "honey", "pay": 4, "occupants": {"day": "a bee-keeper with a smoking pot", "default": "only the bees"}, "valley": {"fit": "meadow", "weight": 1.0}, "says": {"help": "You learn to move slowly. You are stung twice and paid {pay} copper, and told that both were your own fault."}},
@@ -1113,7 +1120,7 @@
   "mirage_pool": {"template": "wonder", "title": "the mirage", "prompt": "Walk toward the mirage pool", "line": "A shimmering lake that is never closer however far you walk.", "ritual": "Stop, sit, and wait for it to come to you", "boon": "patience"},
   "mirage_shrine": {"template": "wonder", "title": "the mirage shrine", "prompt": "Ring the bell of the mirage shrine", "line": "A tiled shrine with a brass bell that is solid only near dawn and dusk; at noon your hand passes through it.", "ritual": "Ring the bell while it is there to ring", "boon": "mirage_sight", "hours": "dusk"},
   "caravanserai": {"template": "dweller", "title": "the caravanserai", "prompt": "Rest in the caravanserai", "line": "A walled courtyard inn on the trade road. Camels, carters and every rumour between two seas.", "boon": "road_news", "lore": "rumour", "setpiece": "waystation"},
-  "sulfur_vent": {"template": "wonder", "title": "the sulfur vent", "prompt": "Breathe near the sulfur vent", "line": "A yellow-crusted crack hissing in the ground. The smell is foul; healers pay for the crust.", "ritual": "Scrape a little crust into a cloth", "boon": "sharp_nose", "item": "stone_dust"},
+  "sulfur_vent": {"template": "wonder", "title": "the sulphur vent", "prompt": "Breathe near the sulphur vent", "line": "A yellow-crusted crack hissing in the ground. The smell is foul; healers pay for the crust.", "ritual": "Scrape a little crust into a cloth", "boon": "sharp_nose", "item": "stone_dust"},
   "lava_tube": {"template": "entrance", "title": "the lava tube", "prompt": "Look into the lava tube", "line": "A long round cave. Far inside, a red glow."},
   "obsidian_quarry": {"template": "work", "title": "the obsidian quarry", "prompt": "Visit the obsidian quarry", "line": "Knappers chip black glass into blades sharper than steel and twice as brittle.", "item": "obsidian_shard", "pay": 6, "setpiece": "mine_entrance", "says": {"help": "You carry blocks to the knappers and learn where not to put your knees. {pay} copper, and a rag for your hand."}},
   "glass_garden": {"template": "wonder", "title": "the glass garden", "prompt": "Walk through the glass garden", "line": "Lava blown into tall fronds of black glass. They chime when the wind is right.", "ritual": "Stand still until the glass sings", "boon": "glass_chime"},
@@ -1122,7 +1129,7 @@
   "geode_grotto": {"template": "entrance", "title": "the geode grotto", "prompt": "Squeeze into the geode grotto", "line": "A cracked stone egg big enough to walk into. The crystals inside throw your lamp back at you a hundred times.", "item": "crystal_core"},
   "resonance_spire": {"template": "wonder", "title": "the resonance spire", "prompt": "Listen to the singing spire", "line": "A crystal pillar that hums. Before a storm the hum climbs higher.", "ritual": "Hum the spire's note back to it", "boon": "storm_sense"},
   "skyshard_isle": {"template": "wonder", "title": "the skyshard isle", "prompt": "Look up at the floating isle", "line": "An island of rock hanging in the air, a tree on top, chains trailing from its belly.", "ritual": "Climb the lowest chain as far as you dare", "boon": "light_feet"},
-  "inverted_waterfall": {"template": "wonder", "title": "the upward falls", "prompt": "Stand under the falling-up water", "line": "Water rises from a pool in a twisting rope to the isle above. Drops fall on you upward.", "ritual": "Let the rising drops touch your face", "boon": "clear_head"},
+  "inverted_waterfall": {"template": "wonder", "title": "the upward falls", "prompt": "Stand under the rising water", "line": "Water rises from a pool in a twisting rope to the isle above. Drops fall on you upward.", "ritual": "Let the rising drops touch your face", "boon": "clear_head"},
   "sinkhole": {"template": "entrance", "title": "the sinkhole", "prompt": "Look over the sinkhole", "line": "A round pit opened in a night. Far below, a river talks to itself."},
   "sunken_temple": {"template": "entrance", "title": "the sunken temple", "prompt": "Wade to the sunken temple", "line": "A stepped temple half under water. The upper altar is dry.", "item": "drowned_pearl"},
   "overgrown_ziggurat": {"template": "entrance", "title": "the overgrown ziggurat", "prompt": "Climb the vine-choked steps", "line": "A stepped pyramid under roots. Its upper doorway breathes cold air.", "item": "tomb_amulet"},
@@ -1137,7 +1144,7 @@
   "plague_pit": {"template": "battle", "title": "the plague pit", "prompt": "Stand at the plague pit's warning post", "line": "A lime-washed mass grave with a warning post. The names were never written down; the town remembers the year.", "item": "victim_belongings", "lore": "history", "occupants": {"laid": "a fresh posy on the post", "default": "nobody; nobody comes here"}, "valley": {"fit": "meadow", "weight": 0.6}, "setpiece": "mass_grave", "says": {"search": "In the lime at the edge, where they threw down the clothes, you find {item_name}. You wash your hands twice."}},
   "crypt": {"template": "grave", "title": "the crypt", "prompt": "Open the crypt door", "line": "A family crypt in the hillside, the name on the lintel scratched out.", "item": "grave_goods", "lore": "history", "valley": {"fit": "high", "weight": 0.6}, "says": {"rob": "The third niche is not sealed. Inside is {item_name}. {boon_text}", "respects": "You run a finger along the scratches over the door and nearly have the name. {boon_note}"}},
   "barrow": {"template": "grave", "title": "the barrow", "prompt": "Kneel at the barrow's stone door", "line": "A long barrow with a stone portal. The grass on it is greener than the field.", "item": "grave_goods", "lore": "history", "valley": {"fit": "high", "weight": 0.8}, "setpiece": "mass_grave", "says": {"rob": "You crawl in under the lintel and come out with {item_name}. The grass has closed behind you. {boon_text}", "respects": "You sit with your back to the portal stone until your shadow has moved. {boon_note}"}},
-  "battlefield": {"template": "battle", "title": "the old battlefield", "prompt": "Walk the old battlefield", "line": "Grave mounds, rusted iron and churned ground where the Chronicle remembers a battle.", "item": "old_weapon", "lore": "battle", "occupants": {"fresh": "looters bent over the dead, and crows", "looted": "crows, and nothing left worth taking", "laid": "quiet mounds and a marker someone raised", "default": "crows"}, "valley": {"fit": "meadow", "weight": 0.5}, "setpiece": "battlefield", "says": {"search": "Under a broken shield you find {item_name}."}},
+  "battlefield": {"template": "battle", "title": "the old battlefield", "prompt": "Walk the old battlefield", "line": "Grave mounds, rusted iron and churned ground. People round here still say which side their fathers stood on.", "item": "old_weapon", "lore": "battle", "occupants": {"fresh": "looters bent over the dead, and crows", "looted": "crows, and nothing left worth taking", "laid": "quiet mounds and a marker someone raised", "default": "crows"}, "valley": {"fit": "meadow", "weight": 0.5}, "setpiece": "battlefield", "says": {"search": "Under a broken shield you find {item_name}."}},
   "execution_block": {"template": "haunt", "title": "the execution square", "prompt": "Look at the execution block", "line": "A scaffold and a block, scrubbed but never clean.", "lore": "death", "says": {"listen_day": "The wood ticks in the sun. Come back at night.", "take": "Between the boards you find {item_name}. {boon_text}", "lay": "You put the candle on the block. Wax runs into the old cuts and fills them. {boon_note}"}},
   "ossuary": {"template": "grave", "title": "the ossuary", "prompt": "Enter the bone chapel", "line": "A chapel decorated with bones. The monks keep the count and will tell you whose they are.", "item": "grave_dust", "says": {"rob": "While the monk counts the other wall you scrape {item_name} into your sleeve. He begins again from one. {boon_text}", "respects": "The monk tells you one name out of the thousands. You say it back to him. {boon_note}"}},
   "mausoleum_row": {"template": "grave", "title": "the mausoleum row", "prompt": "Walk the row of tombs", "line": "A street of family tombs with iron gates. Some gates stand open.", "item": "grave_goods", "says": {"rob": "Behind a gate that stands open you find {item_name}. When you leave, it is shut. {boon_text}", "respects": "You close the gates that stand open, one after the other. {boon_note}"}},

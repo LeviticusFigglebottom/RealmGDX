@@ -8,12 +8,14 @@ extends RefCounted
 ## A finding is one of:
 ##   missing   the text holds the dev-mode sentinel "[missing:"
 ##   raw_key   the whole text (or one line of it) is a dotted key whose first part is a namespace of en_ui.json
-##             ("panel.", "directive.", "ledger." ...): the release build's fallback for a missing key
+##             ("panel.", "directive.", "ledger." ...): the release build's fallback for a missing key; or a word
+##             of the text is a key the table has (a list of keys drawn without being asked of the table)
 ## Pure reads: nothing is changed. No theme words, no player singletons.
 
 const MISSING_MARK := "[missing:"
 const _RAW_KEY_RE := "^[a-z][a-z0-9_]*(\\.[a-z0-9_:\\-]+)+$"
 
+var known: Dictionary = {}          # every key of the table -> true
 var namespaces: Dictionary = {}     # first key segment -> true (from the string table)
 var _re: RegEx = null
 
@@ -30,6 +32,7 @@ func _init(strings_or_keys: Variant = null) -> void:
 		var k := String(k_v)
 		if k.find(".") > 0:
 			namespaces[k.get_slice(".", 0)] = true
+			known[k] = true
 
 
 ## Findings for one piece of player-visible text.
@@ -43,6 +46,10 @@ func scan_text(text: String, where: String) -> Array[Dictionary]:
 	for line: String in text.split("\n"):
 		var s := line.strip_edges()
 		if s == "" or _re.search(s) == null:
+			for word: String in s.split(" ", false):
+				if known.has(word.trim_suffix(",").trim_suffix(":").trim_suffix(".")):
+					out.append({"kind": "raw_key", "where": where, "text": s.substr(0, 120)})
+					break
 			continue
 		if namespaces.has(s.get_slice(".", 0)):
 			out.append({"kind": "raw_key", "where": where, "text": s.substr(0, 120)})
@@ -86,6 +93,71 @@ func scan_tree(root: Node, tag: String = "") -> Array[Dictionary]:
 		texts.append(c.tooltip_text)
 		for t: String in texts:
 			out.append_array(scan_text(t, where))
+	return out
+
+
+## The texts under `root` that stand in no string table: with UiStrings.pseudo_localize_enabled every word out of the
+## table is accented ("[!!Ŕëṫûŕñ~~!!]"), so a line with plain words and no accent was written in code, or is a name or a
+## line out of a data file. [{where, text}], each text once, in reading order. `mute` (RegEx or null): what may stay.
+func plain_texts(root: Node, tag: String = "", mute: RegEx = null) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var seen := {}
+	for row: Array in shown_texts(root):
+		for line: String in String(row[1]).split("\n"):
+			var s := line.strip_edges()
+			if seen.has(s) or not has_plain_words(s) or (mute != null and mute.search(s) != null):
+				continue
+			seen[s] = true
+			out.append({"where": "%s %s" % [tag, row[0]], "text": s.substr(0, 120)})
+	return out
+
+
+## True when `s` has a word of three plain letters or more and not one accented letter of the pseudo table.
+static func has_plain_words(s: String) -> bool:
+	var run := 0
+	var word := false
+	for i in s.length():
+		var c := s.unicode_at(i)
+		if (c >= 65 and c <= 90) or (c >= 97 and c <= 122):
+			run += 1
+			word = word or run >= 3
+		else:
+			run = 0
+			if c > 127 and (PSEUDO.has(c)):
+				return false
+	return word
+
+
+static var PSEUDO: Dictionary = _pseudo_set()
+
+
+static func _pseudo_set() -> Dictionary:
+	var out := {}
+	for v: String in UiStrings.PSEUDO_MAP.values():
+		out[v.unicode_at(0)] = true
+		out[v.to_upper().unicode_at(0)] = true
+		out[v.to_lower().unicode_at(0)] = true
+	return out
+
+
+## [[path, text]...] of every visible control under `root` that shows words (tooltips left out).
+func shown_texts(root: Node) -> Array:
+	var out := []
+	if root == null or not is_instance_valid(root) or (root is CanvasItem and not (root as CanvasItem).visible):
+		return out
+	var t := ""
+	if root is Label:
+		t = (root as Label).text
+	elif root is Button:
+		t = (root as Button).text
+	elif root is RichTextLabel:
+		t = (root as RichTextLabel).get_parsed_text()
+	elif root is LineEdit:
+		t = (root as LineEdit).placeholder_text if (root as LineEdit).text == "" else ""
+	if t != "":
+		out.append([String(root.get_path()).get_slice("/root/", 1).right(60), t])
+	for ch in root.get_children():
+		out.append_array(shown_texts(ch))
 	return out
 
 

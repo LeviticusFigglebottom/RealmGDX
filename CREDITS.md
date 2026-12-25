@@ -58,6 +58,8 @@ All bundled UI typography follows `docs/UI_STYLE.md` §4 and ships under the **S
 
 ---
 
-## 5. Audio & Future Assets
+## 5. Audio and future assets
 
-- No third-party audio, music, or voice assets are currently bundled. Add every future SFX, music stem, or external asset to this ledger before merging (`docs/GAPS.md` G-42).
+- **71 sounds and pieces of music come from the original REALM build** (section 1): the files in `game/audio/` that are byte for byte those of `reference/game/audio/` (4 pieces of music, 9 beds of ambience, 58 effects). They are used on the same terms as the rest of that build. What tool or person made them, and under which licence, is not recorded here yet; the written permission named in section 1 should cover them by name.
+- **The other 182 are our own by the record of the commits that brought them,** made by programs in this repository (`tools/audio_synth/`: struck and bowed bodies, animals' throats, horses, weather and places).
+- Add every future sound, piece of music or other asset from outside to this ledger before merging it (`docs/GAPS.md` G-42).

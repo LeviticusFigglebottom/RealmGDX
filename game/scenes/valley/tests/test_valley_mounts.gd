@@ -40,6 +40,7 @@ var _passed := 0
 var _failed := 0
 var _tmp: Array[String] = []
 var _events: Array = []
+var _track: PackedStringArray = []            # where she went in the RIDE rows; told when they fail
 
 
 func _initialize() -> void:
@@ -54,6 +55,20 @@ func _ok(gate: String, label: String, cond: bool, detail: String = "") -> void:
 	else:
 		_failed += 1
 		printerr("  [FAIL] %s :: %s%s" % [gate, label, (" — " + detail) if detail != "" else ""])
+
+
+## n ticks in the saddle, and where she goes meanwhile, twice a second. (Ticks, not frames: a slow machine puts several into a frame,
+## and she was ridden on past the end of the way that had been looked at.)
+func _ridden(hb: HorseBody, way: float, n: int) -> void:
+	var t0 := Engine.get_physics_frames()
+	var told := -30
+	while Engine.get_physics_frames() - t0 < n:
+		var i := Engine.get_physics_frames() - t0
+		if i - told >= 30:
+			told = i
+			var p := hb.global_position
+			_track.append("%d (%.1f, %.1f) %.1f %s %+.0f%s %s" % [i, p.x, p.z, hb.speed, hb.gait, rad_to_deg(angle_difference(way, hb.heading)), " passing" if hb._passing else "", hb.refusal])
+		await _frames(1)
 
 
 func _frames(n: int) -> void:
@@ -277,14 +292,39 @@ func _gate_buy(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 
 # ------------------------------------------------------------------ MOUNT / RIDE
 
+## The heading, south first, along which she could go furthest from `at` (up to 140 m, dry), asked of her own feet step by step.
+func _open_heading(hb: HorseBody, at: Vector3) -> float:
+	var best := PI
+	var far := -1.0
+	for k in 24:
+		var yaw := PI + float((k + 1) / 2) * (1.0 if k % 2 == 0 else -1.0) * TAU / 24.0
+		var d := Vector3(sin(yaw), 0.0, cos(yaw))
+		var run := 0.0
+		while run < 140.0:
+			var p := at + d * run
+			p.y = hb.terrain.ground_y(p.x, p.z)
+			if is_finite(hb.terrain.water_y(p)) or hb._blocked_along(d, 1.0, p) != &"":
+				break
+			run += 0.75
+		if run > far + 5.0:
+			far = run
+			best = yaw
+	_track.append("from (%.1f, %.1f) %.0f degrees, %.0f m clear" % [at.x, at.z, rad_to_deg(best), far])
+	return best
+
+
 func _gate_mount_ride(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	var hb := vm.body(slot)
 	var ch := vm.card_choices(slot)
 	_ok("MOUNT", "owned and stabled, the card offers to saddle her", String(ch[0]["id"]) == "saddle")
 	var sr := vm.choose(slot, "saddle")
 	_ok("MOUNT", "saddled, she stands at the rail at large", bool(sr["ok"]) and hb.mode == &"idle" and hb.global_position.distance_to(vm.stable_anchor()) < 4.0)
-	# Out onto the open road south of the stable, so the ride has room.
-	hb.place(vm.stable_anchor() + Vector3(-6.0, 0.0, 12.0), PI)
+	# Out onto the open road by the stable, headed where the ride has room: in the open country each world has a ground of its own.
+	var start := vm.stable_anchor() + Vector3(-6.0, 0.0, 12.0)
+	hb.place(start, PI)
+	await physics_frame
+	var way := _open_heading(hb, start)
+	hb.place(start, way)
 	_stand(sc, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
 	await _frames(2)
 	_ok("MOUNT", "beside her the prompt says Mount", vm.prompt_for(slot).contains(MountData.prompt("mount")), vm.prompt_for(slot))
@@ -299,20 +339,24 @@ func _gate_mount_ride(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 		and hips.global_position.y - seat.y > -0.05 and hips.global_position.y - seat.y < 0.22, "hips %s seat %s" % [hips.global_position, seat])
 	_ok("MOUNT", "the rider is out of the collision layers while carried", a.collision_layer == 0)
 	sc.player_ctrl.set_view(&"tp")
-	sc.player_ctrl.cam_yaw = hb.heading + PI
+	sc.player_ctrl.cam_yaw = way + PI
 	await _frames(30)
 	_ok("RIDE", "the camera pulls back in the saddle", sc.player_ctrl.tp_distance > cam_d0 + 0.5, "%.2f -> %.2f m" % [cam_d0, sc.player_ctrl.tp_distance])
 	Input.action_press(&"move_forward")
-	await _frames(240)
+	await _ridden(hb, way, 240)
 	var trot := hb.speed
 	_ok("RIDE", "the real forward key trots her", hb.gait == &"trot" and trot > 3.5, "%.2f m/s %s on_road=%s" % [trot, hb.gait, hb.on_road])
 	var d_trot := sc.player_ctrl.tp_distance
 	var st0 := hb.stamina
 	Input.action_press(&"sprint")
-	sc.player_ctrl.cam_yaw = hb.heading + PI
-	await _frames(240)
+	await _ridden(hb, way, 240)               # (his view stays as it is: taken from her heading as she goes round a tree, it led into the water)
 	_ok("RIDE", "sprint held gallops", hb.gait == &"gallop" or hb.speed > 8.0, "%.2f m/s %s refusal %s" % [hb.speed, hb.gait, hb.refusals])
-	_ok("RIDE", "the gallop drains her stamina", hb.stamina < st0 - 5.0, "%.1f -> %.1f" % [st0, hb.stamina])
+	print("    " + "; ".join(_track))
+	if hb.gait != &"gallop":
+		for k in range(0, _track.size(), 4):
+			printerr("  [FAIL] TRACK " + "; ".join(_track.slice(k, k + 4)))
+	# (Four seconds of sprint: the first is canter, which costs nothing.)
+	_ok("RIDE", "the gallop drains her stamina", hb.stamina < st0 - 2.0 * float(MountData.gait(&"gallop")["drain"]), "%.1f -> %.1f" % [st0, hb.stamina])
 	_ok("RIDE", "the boom and FOV grow with the gait", sc.player_ctrl.tp_distance > d_trot + 0.3 and sc.player_ctrl.tp_fov_offset > 3.0,
 		"boom %.2f -> %.2f, fov +%.1f" % [d_trot, sc.player_ctrl.tp_distance, sc.player_ctrl.tp_fov_offset])
 	_ok("RIDE", "the rider is carried at her speed (what the wildlife reads)", a.velocity.length() > 5.0 and WildlifeHerds.gait_of(a) == "sprint", "%s" % WildlifeHerds.gait_of(a))
@@ -472,9 +516,13 @@ func _watch_view(sc: LivingValley, secs: float) -> Array[float]:
 	var most_body := 0.0
 	var was := pc.cam_yaw
 	var was_body := hips.global_rotation.y
+	var next := maxf(root.get_process_delta_time(), 0.0001)
 	while secs > 0.0:
 		await process_frame
-		var dt := maxf(root.get_process_delta_time(), 0.0001)
+		# (The signal comes before the frame's own work: what has turned since the last one turned in THAT frame's time. Divided by
+		# the new frame's, a long frame before a short one read as a jerk: 0.157 rad on a busy machine for a turn of 0.05.)
+		var dt := next
+		next = maxf(root.get_process_delta_time(), 0.0001)
 		secs -= dt
 		most = maxf(most, absf(angle_difference(was, pc.cam_yaw)) / (dt * 60.0))
 		most_body = maxf(most_body, absf(angle_difference(was_body, hips.global_rotation.y)) / maxf(dt * 60.0, 1.0))
