@@ -5,3 +5,6 @@
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_cloak_falls | PASS | 497 | 2.6 | 0 | 0 |
+
+## Notes
+- **test_cloak_falls on eb1893dd: 68 of 68.**
