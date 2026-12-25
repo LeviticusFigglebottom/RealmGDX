@@ -1,6 +1,6 @@
-# Result 1225_061500_words-join9_gt9 (part, 3 to come, by GT9)
+# Result 1225_061500_words-join9_gt9 (part, 2 to come, by GT9)
 - branch: claude/cloud-t-join @ 1270ef55; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **3 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 1 name(s) not on the branch, not run.
 
@@ -14,6 +14,7 @@ test_ws7_road_encounters is no name of this tree; test_road_encounters_integrate
 |---|---|---|---|---|---|
 | test_life_companions | 1270ef55 | pass | 331 | 4.5 | 0 |
 | test_w_manor_dues_live | 1270ef55 | pass | 618 | 4.6 | 0 |
+| test_w_lord_live | 1270ef55 | pass | 309 | 4.7 | 0 |
 | test_ws7_road_encounters | 1270ef55 | **NOT RUN** | 0 |  | 0 |
 | test_road_encounters_integrated | 1270ef55 | **FAIL** rc=1 | 56 | 3.1 | 0 |
 
