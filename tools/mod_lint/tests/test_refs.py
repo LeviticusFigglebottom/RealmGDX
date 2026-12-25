@@ -122,3 +122,29 @@ def test_the_game_itself_names_only_what_is_there():
                     seen += 1
                     assert refs.problem(row, col, rel, doc, spec, load, {}) == "", (rel, row.get("id"))
     assert seen > 40
+
+
+def goal(tmp_path, pid, g):
+    row = errand()
+    row["errands"][0]["goal"] = g
+    return lint(pack(tmp_path, {"quests/errands.json": row}, pid))
+
+
+def test_the_four_kinds_of_errand_and_no_other(tmp_path):
+    for pid, g in (("word", {"kind": "word", "to": "orin_forge", "say": "Aye."}), ("look", {"kind": "look", "place": "standing_stones"}),
+                   ("clear", {"kind": "clear", "den": "alder_boar_wallow"}), ("bring", {"kind": "bring", "good": "timber", "count": 1})):
+        code, text = goal(tmp_path, pid + "s", g)
+        assert code == 0, text
+    code, text = goal(tmp_path, "sings", {"kind": "sing"})
+    assert code == 1 and "there is no kind of errand 'sing' (goal.kind); there are: bring, word, look, clear" in text, text
+    code, text = goal(tmp_path, "mute", {"kind": "word", "to": "orin_forge"})
+    assert code == 1 and "needs \"say\" (goal)" in text, text
+    code, text = goal(tmp_path, "nobody", {"kind": "word", "to": "the_moon", "say": "Aye."})
+    assert code == 1 and "there is no townsman 'the_moon' (goal.to)" in text, text
+
+
+def test_a_people_or_a_land_without_its_file_is_refused(tmp_path):
+    code, text = lint(pack(tmp_path, {"cultures/_index.json": {"cultures": [{"id": "hollowfolk", "kind": "people"}]}}))
+    assert code == 1 and "the people 'hollowfolk' has no file cultures/hollowfolk.json" in text, text
+    code, text = lint(pack(tmp_path, {"biomes/_index.json": {"biomes": [{"id": "hollow"}]}}, "lands"))
+    assert code == 1 and "the land 'hollow' has no file biomes/hollow.json" in text, text

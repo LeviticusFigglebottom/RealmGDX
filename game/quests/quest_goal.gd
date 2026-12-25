@@ -1,6 +1,7 @@
 extends RefCounted
 ## Where the tracked quest leads now: the one answer the compass, the sign in the world and the map all draw.
-##   tracked(lv, slot)  the quest the goal line speaks of: the one pinned in the journal, else the guided road's step,
+##   tracked(lv, slot)  the quest the goal line speaks of: a great line's meeting that is due, else the one pinned in the
+##                      journal (a story's only while the guided road is over), else the guided road's step,
 ##                      else the first open quest. {} when there is none.
 ##   goal(lv, slot)     {key, title, pos (world), person, way} or {} when that quest has no one place now (ask around,
 ##                      wait for an answer, a matter in a town nobody can walk to): no mark is better than a false one.
@@ -11,6 +12,7 @@ extends RefCounted
 ## Per player slot; no singletons.
 
 const LineT := preload("res://quests/orientation/orientation_line.gd")
+const Where := preload("res://quests/quest_where.gd")
 const STORY_PREFIX := "story:"
 const CAPTAIN := "bandit_cleaver"
 const STRAW_MAN := "dummy_mail"          # the middle one of the three: one mark, whichever he strikes
@@ -30,10 +32,12 @@ static func tracked(lv: Node, slot: int) -> Dictionary:
 	var ql := _log(lv)
 	if ql == null or not ql.has_slot(slot):
 		return {}
-	var e := ql.get_entry(slot, ql.get_pinned_quest_id(slot))
-	if String(e.get("status", "")) == "active":
-		return e
+	var due := ValleyStories.due_quest(lv, slot)           # a great line's meeting he has agreed to: somebody stands there and waits
+	var e := ql.get_entry(slot, due if due != "" else ql.get_pinned_quest_id(slot))
 	var l := _line(lv)
+	var waits := due == "" and String(e.get("quest_id", "")).begins_with(STORY_PREFIX) and l != null and l.is_active(slot)   # days off: the road goes on meanwhile
+	if String(e.get("status", "")) == "active" and not waits:
+		return e
 	if l != null and l.is_active(slot):
 		e = ql.get_entry(slot, LineT.QUEST_PREFIX + l.current_step_id(slot))
 		if not e.is_empty():
@@ -91,6 +95,9 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 			if String(m["line"]) == qid.trim_prefix(STORY_PREFIX) and String(m["at"]) != "":
 				return _at(w, ValleyStories.anchor_pos(String(m["at"])))
 		return {}
+	var mine := Where.of(lv, slot, e)              # pleas, residents' errands, one person's work, grain by cart, the watch's shift
+	if mine.has("at"):
+		return mine["at"]
 	var sid := int(e.get("settlement_id", 0))
 	if sid != 0 and s.get(&"valley_map") != null and sid != int((s.get(&"valley_map") as ValleyMap).hub_settlement_id()):
 		var q := _quest(s, qid)

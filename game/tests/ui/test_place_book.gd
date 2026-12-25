@@ -180,7 +180,7 @@ func _go() -> void:
 	Source.set_mark(v, 0, "cache")
 	var known := func() -> Array:
 		var rows: Array = [id[0], id[1], id[2], id[3]].map(func(i: String) -> String: return String(_row(i).get("state", "gone")))
-		return rows + [_row(id[0]).get("at"), Goal.pin(v, 0).get("pos"), (MapKnowledge.of(v.session).slot(0)["notes"] as Array).size(), MapKnowledge.of(v.session).is_revealed(0, at[3].x, at[3].y)]
+		return rows + [_row(id[0]).get("at"), Vector2(Goal.pin(v, 0).get("pos", Vector3.INF).x, Goal.pin(v, 0).get("pos", Vector3.INF).z), (MapKnowledge.of(v.session).slot(0)["notes"] as Array).size(), MapKnowledge.of(v.session).is_revealed(0, at[3].x, at[3].y)]
 	var before: Array = known.call()
 	u.check(before.slice(0, 4) == ["heard", "seen", "been", "hint"], "PB5: the four are four", before)
 	host.close()

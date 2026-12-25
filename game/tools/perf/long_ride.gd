@@ -16,6 +16,7 @@ extends "res://world/settlement/tools/settlement_photos.gd"
 ##   REALM_REGION=1 godot --path game --script res://tools/perf/long_ride.gd -- normalprio out=<dir> --saves-root=<dir> --prefs-dir=<dir> [minutes=60] [long=50] [near=140] [tour=1] [parts=1] [shots=1] [pid=<file>] [plant=1]
 
 const AHEAD_M := 14.0
+const REIN_M := 7.0
 const STUCK_S := 6.0
 
 const PART_US := 1000                    # a turn shorter than this is not written down
@@ -140,7 +141,7 @@ func _xz(p: Vector3) -> Vector2:
 
 
 func _run() -> void:
-	var opt := {"minutes": 60.0, "long": 50.0, "near": 140.0, "plant": 0.0, "tour": 0.0, "parts": 0.0, "shots": 0.0}
+	var opt := {"minutes": 60.0, "long": 50.0, "near": 140.0, "plant": 0.0, "tour": 0.0, "parts": 0.0, "shots": 0.0, "skip": 0.0}
 	for a: String in OS.get_cmdline_user_args():
 		if opt.has(a.get_slice("=", 0)):
 			opt[a.get_slice("=", 0)] = a.get_slice("=", 1).to_float()
@@ -157,6 +158,7 @@ func _run() -> void:
 	await _seconds(1.0)
 	_menu().call("launch_new_world")
 	await _until(func() -> bool: return _valley() != null, 90.0)
+	await _until(func() -> bool: return not bool(_launcher.call(&"is_veiled")), 300.0)      # the loading card is down, as for a player
 	await _seconds(8.0)
 	var lv := _valley() as LivingValley
 	var orient := ValleyOrientation.of(lv)
@@ -166,6 +168,15 @@ func _run() -> void:
 		else:
 			orient.choose("skip")
 		orient.choose("hide")
+	if opt["skip"] > 0.0:                    # so many hours pass before he sets out: what begins on the second day only is in the ride
+		var ck := lv.living_clock as LivingClock
+		ck.advance_minutes(roundi(opt["skip"] * 60.0))
+		await _until(func() -> bool: return ck.pending_jobs().is_empty() and not ck.passing(), 60.0)
+		ck.rig.set_hour(posmod(ck._tick(), 1440) / 60.0, false)       # the sky to the Chronicle's minute, and both run on from here
+		ck._last_run_minutes = ck.rig.get_run_minutes()
+		ck.settle(0)
+		await _seconds(4.0)
+		print("LATER %.0f hours on, it is day %d, %.2f h" % [opt["skip"], ck._tick() / 1440, ck.rig.get_hour()])
 	var rg: RegionPager = lv.world.region
 	var vm := ValleyMounts.of(lv)
 	var slot := lv.local_slot
@@ -188,7 +199,10 @@ func _run() -> void:
 		print("TOUR %s, %.0f m" % [tl["to"], SettlementPlanner.poly_len(tl["way"])])
 	var from: Vector2 = way[0]
 	lv.world.teleport_player(lv.player_actor, Vector3(from.x, float(lv.world.ground_y_at(from.x, from.y)) + 0.1, from.y))
-	await _until(func() -> bool: return lv.world.held_points().is_empty() and rg.collision_live(from.x, from.y), 180.0)
+	# (ground_live_at: Belorgard's own ground is no page of the pager's, whose collision_live says no there for ever)
+	var t_ground := Time.get_ticks_msec()
+	await _until(func() -> bool: return lv.world.held_points().is_empty() and lv.world.ground_live_at(from.x, from.y), 180.0)
+	print("GROUND under the start after %.1f s" % ((Time.get_ticks_msec() - t_ground) / 1000.0))
 	await _seconds(2.0)
 	_saddle(lv, vm, hb, slot, from, way[1])
 	await _seconds(2.0)
@@ -313,7 +327,7 @@ func _run() -> void:
 			else:
 				Input.action_press(&"sprint")
 		var pts: PackedVector2Array = way
-		while i < pts.size() - 1 and here.distance_to(pts[i]) < AHEAD_M:
+		while i < pts.size() - 1 and _passed(pts, i, here):
 			i += 1
 		if i >= pts.size() - 1 and here.distance_to(pts[-1]) < AHEAD_M:
 			i = 1
@@ -332,7 +346,7 @@ func _run() -> void:
 			_parts = []
 			leg_from = Time.get_ticks_usec()
 			continue
-		var aim := pts[i] - here
+		var aim := _ahead(pts, i, here) - here
 		if stuck_ms > 1500:                           # a cart comes the other way: round it, first by the right, then by the left
 			aim = aim.normalized().rotated(1.1 if stuck_ms < 3700 else -1.1)
 		lv.player_ctrl.cam_yaw = atan2(aim.x, aim.y) + PI
@@ -482,6 +496,26 @@ func _saddle(lv: LivingValley, vm: ValleyMounts, hb: HorseBody, slot: int, p: Ve
 
 
 ## The road ridden least that begins or ends nearest, from the end that lies nearer: its points in that order.
+## He keeps to the road round its bends: he looks REIN_M ahead ALONG the line from where he is beside it. Aiming at the next point itself cut
+## the corner by Belorgard's mill and took him down the bank (24 Dec).
+func _ahead(pts: PackedVector2Array, i: int, here: Vector2) -> Vector2:
+	var at := Geometry2D.get_closest_point_to_segment(here, pts[i - 1], pts[i])
+	var left := REIN_M
+	for k in range(i, pts.size()):
+		var step := at.distance_to(pts[k])
+		if step >= left:
+			return at.move_toward(pts[k], left)
+		left -= step
+		at = pts[k]
+	return at
+
+
+func _passed(pts: PackedVector2Array, i: int, here: Vector2) -> bool:
+	var on := Geometry2D.get_closest_point_to_segment(here, pts[i - 1], pts[i])
+	var next := Geometry2D.get_closest_point_to_segment(here, pts[i], pts[i + 1])
+	return on.distance_to(pts[i]) < 0.5 or here.distance_to(next) < here.distance_to(on)
+
+
 func _next(roads: Array, from: Vector2) -> PackedVector2Array:
 	var best := {}
 	var best_d := INF

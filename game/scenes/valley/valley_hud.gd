@@ -17,6 +17,7 @@ extends CanvasLayer
 ## set_lock_on_world(), set_lock_on_canvas(), clear_lock_on(), show_combat_target(), set_target_poise().
 ## One HUD per player: keyed by `active_slot` (no player singletons, no RNG).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _SkinLib = preload("res://ui/ui_skin.gd")
 const LandOf := preload("res://world/region/land_of.gd")
 const _NoticeToastBar = preload("res://ui/notice_toast_bar.gd")
@@ -146,6 +147,7 @@ var _manual_prompt_active: bool = false
 var _status_toast_panel: PanelContainer
 var _status_toast_lbl: Label
 var _status_toast_timer: float = 0.0
+var _eye_up := 0.0                         # how far the awareness eye is lifted now (_eye_over_feedback)
 
 ## Cloud Z first hour: the goal line, top left (HudLayout STORY_CARD): the step the player is on, in one line
 ## (ValleyFirstHour writes it). Hidden with the rest of the HUD while a window or a talk is up.
@@ -536,7 +538,7 @@ func notify_district_change(district_name: String, chronicle: Object = null, in_
 	if clean_name == "" or clean_name == _last_district_name:
 		return false
 	_last_district_name = clean_name
-	var sub := (dungeon_line if dungeon_line != "" else "Beneath the Stones") if in_dungeon else _banner_time_of_day(chronicle)
+	var sub := (dungeon_line if dungeon_line != "" else ScreenWords.w("valley.hud.beneath_the_stones")) if in_dungeon else _banner_time_of_day(chronicle)
 	_last_banner_key = "%s|%s" % [clean_name, "dungeon" if in_dungeon else "surface"]
 	show_location_banner(clean_name, sub, LOCATION_BANNER_DURATION_S)
 	return true
@@ -1018,6 +1020,8 @@ func update_state(state: Dictionary) -> void:
 ## and TOAST_LINES written lines: the oldest goes, whole; no notice is cut in its middle), and the panel stays up for
 ## the longer of the two.
 const TOAST_READ_S := 1.0
+var _toast_keep_s := 0.0
+var keep_waits := false                # he is held where he was set down
 const TOAST_STACK := 3
 const TOAST_LINES := 5
 const TOAST_WIDE_DU := 520.0
@@ -1031,12 +1035,17 @@ var toasts_cut_lines: Array[String] = []
 var _toast_dur := 0.0
 
 
-func show_toast(msg: String, duration := 3.5) -> void:
+## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
+func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	if _status_toast_panel == null:
 		return
 	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))   # "[@interact]" in a toast reads as the key or pad button now
 	toasts_shown += 1
-	var unread := _status_toast_timer > 0.0 and _toast_dur - _status_toast_timer < TOAST_READ_S
+	var unread := _status_toast_timer > 0.0 and (_toast_dur - _status_toast_timer < TOAST_READ_S or _toast_keep_s > 0.0)
+	if keep:
+		_toast_keep_s = duration
+	elif not unread:
+		_toast_keep_s = 0.0
 	if unread and text != "" and not _status_toast_lbl.text.split("\n").has(text):
 		if planted_no_stack:
 			toasts_cut += 1
@@ -1080,7 +1089,10 @@ func _toast_rows(text: String) -> int:
 func tick_hud_effects(dt: float) -> void:
 	var step := maxf(0.0, dt)
 	_tick_stamina_vignette(step)
-	if _status_toast_timer > 0.0:
+	var waits := keep_waits and _toast_keep_s > 0.0          # he is set down and the ground still comes: the place's name is read after that
+	if not waits:
+		_toast_keep_s = maxf(0.0, _toast_keep_s - step)
+	if _status_toast_timer > 0.0 and not waits:
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
 		if _status_toast_timer <= 0.0 and _status_toast_panel != null:
 			_status_toast_panel.visible = false
@@ -1137,8 +1149,23 @@ func tick_hud_effects(dt: float) -> void:
 		_target_poise_bar.tick(step)
 
 
+## A feedback line taller than its row (large text, two lines at once) grows upwards: the eye stands on top of it then.
+func _eye_over_feedback() -> void:
+	if awareness_eye == null or _status_toast_panel == null or not awareness_eye.visible:
+		return
+	var free := (_status_toast_panel.get_parent() as Control).position.y - (awareness_eye.get_parent() as Control).position.y - awareness_eye.size.y * 0.5 \
+		- (awareness_eye.get_parent() as Control).size.y * 0.5
+	var over := _status_toast_panel.size.y - (_status_toast_panel.get_parent() as Control).size.y if _status_toast_panel.visible else 0.0
+	var up := -maxf(0.0, over - free)
+	awareness_eye.offset_top += up - _eye_up
+	awareness_eye.offset_bottom += up - _eye_up
+	_eye_up = up
+
+
 func _process(dt: float) -> void:
+	keep_waits = _toast_keep_s > 0.0 and _is_held()
 	tick_hud_effects(dt)
+	_eye_over_feedback()
 	_update_goal_sign()
 	# A remap or a pad press while a prompt is up: its key cap and words follow at once (InputPrompt.epoch).
 	if _prompt_text != "" and InputPrompt.epoch() != _prompt_epoch:
@@ -1187,6 +1214,14 @@ func _prompt_state() -> int:
 ## Clockwise bearing in radians (0 north, PI/2 east) of something `delta` metres away.
 static func compass_bearing(delta: Vector3) -> float:
 	return atan2(delta.x, -delta.z)
+
+
+## Whether he has been set down and the ground there still comes.
+func _is_held() -> bool:
+	var p := get_parent()
+	var w: Variant = p.get("world") if p != null else null
+	var a: Variant = p.get("player_actor") if p != null else null
+	return w is ValleyWorld and is_instance_valid(w) and a is Node3D and is_instance_valid(a) and (w as ValleyWorld).is_held(a as Node3D)
 
 
 func _sync_compass_and_prompt_from_parent() -> void:
@@ -1348,7 +1383,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_st.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[@interact] Use %s" % String(near_st.get("short_label", "Station"))
+					best_txt = ScreenWords.raw("valley.living.use", {"short_label": String(near_st.get("short_label", ScreenWords.w("valley.hud.station")))})
 
 		var enc_v: Variant = parent_scene.get("road_encounters")
 		if enc_v != null and is_instance_valid(enc_v) and enc_v.has_method(&"find_nearest_encounter"):
@@ -1357,7 +1392,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_enc.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[@interact] Speak with %s" % String(near_enc.get("short_label", "Traveller"))
+					best_txt = ScreenWords.raw("valley.living.speak_with", {"short_label": String(near_enc.get("short_label", ScreenWords.w("valley.hud.traveller")))})
 
 		var wild_v: Variant = parent_scene.get("wilderness_sites")
 		if wild_v != null and is_instance_valid(wild_v) and wild_v.has_method(&"find_nearest_site"):
@@ -1366,7 +1401,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_w.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[@interact] Inspect %s" % String(near_w.get("short_label", "Landmark"))
+					best_txt = ScreenWords.raw("valley.living.inspect", {"short_label": String(near_w.get("short_label", ScreenWords.w("valley.hud.landmark")))})
 
 		var ws_v: Variant = parent_scene.get("pillar_hub")
 		if ws_v != null and is_instance_valid(ws_v) and ws_v.has_method(&"find_nearest_waystone"):
@@ -1375,7 +1410,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_ws.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[@interact] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
+					best_txt = ScreenWords.raw("valley.living.inspect", {"short_label": String(near_ws.get("short_label", ScreenWords.w("valley.hud.notice_post")))})
 
 	# The old Flagon/smithy/barrow uses: the scene's own table (LivingValley.legacy_use), the one the key acts by.
 	if parent_scene.has_method(&"legacy_use"):
@@ -1392,7 +1427,7 @@ static func _smithy_prompt(scene: Object, txt: String) -> String:
 	if bl == null:
 		return txt
 	var chk := bl.bound_check(int(scene.get(&"local_slot")), "shift")
-	return txt if bool(chk["ok"]) else "%s: worked today, again after dawn (%s)" % [txt, String(chk["at"])]
+	return txt if bool(chk["ok"]) else ScreenWords.w("valley.hud.worked_today_again_after_dawn", {"txt": txt, "at": String(chk["at"])})
 
 
 ## Where a legacy anchor's act really happens. "smithy_yard" was a point on the green 4 m south of its centre with
@@ -1433,7 +1468,7 @@ static func time_of_day_for_hour(hour_f: float) -> String:
 
 static func _poetic_time_of_day(chronicle: Object) -> String:
 	if chronicle == null or not chronicle.has_method(&"get_tick"):
-		return "Golden Afternoon"
+		return ScreenWords.w("valley.hud.golden_afternoon")
 	var tick := int(chronicle.call(&"get_tick"))
 	return time_of_day_for_hour(float((tick / 60) % 24))
 
@@ -1825,7 +1860,7 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 
 	# Trigger transient 3.5 s Location / Time-of-Day banner on arrival or transition
 	var loc_name := (dungeon_name if dungeon_name != "" else String(BarrowEnd.text()["name"])) if in_dungeon else (_last_district_name if _last_district_name != "" else sname)
-	var loc_sub := "Beneath the Stones" if in_dungeon else _banner_time_of_day(session.chronicle)
+	var loc_sub := ScreenWords.w("valley.hud.beneath_the_stones") if in_dungeon else _banner_time_of_day(session.chronicle)
 	var banner_key := "%s|%s" % [loc_name, "dungeon" if in_dungeon else "surface"]
 	if banner_key != _last_banner_key:
 		_last_banner_key = banner_key
@@ -1843,13 +1878,13 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 	var in_water := bool(sst.get("in_water", false)) or bool(sst.get("swimming", false))
 	var cond_parts: PackedStringArray = []
 	if bool(sst.get("swimming", false)):
-		cond_parts.append("Swimming")
+		cond_parts.append(ScreenWords.w("valley.hud.swimming"))
 	elif bool(sst.get("in_water", false)):
-		cond_parts.append("Wading")
+		cond_parts.append(ScreenWords.w("valley.hud.wading"))
 	if float(nst.get("cold", 0.0)) >= 35.0:
-		cond_parts.append("Chilled")
+		cond_parts.append(ScreenWords.w("valley.hud.chilled"))
 	elif float(nst.get("wetness", 0.0)) >= 45.0:
-		cond_parts.append("Soaked")
+		cond_parts.append(ScreenWords.w("valley.hud.soaked"))
 	var heat_word := ValleyOpenSky.hud_word(nst)      # cloud WE
 	if heat_word != "":
 		cond_parts.append(heat_word)
@@ -1931,7 +1966,7 @@ func _ensure_windows() -> void:
 	lg.configure({realm_material = "manuscript", max_size = Vector2(1100, 760), scrim_alpha = 0.5})
 	lg.visible = false
 	win_layer.add_child(lg)
-	lg.set_title("Your Worldline", "What has followed from your deeds")
+	lg.set_title(ScreenWords.w("valley.hud.your_worldline"), ScreenWords.w("valley.hud.what_has_followed_from_your"))
 	lg.close_requested.connect(_close_windows_from_ui)
 	var lg_scroll := ScrollContainer.new()
 	lg_scroll.name = "WorldlineLedgerScroll"
@@ -1953,7 +1988,7 @@ func _ensure_windows() -> void:
 	wl.configure({realm_material = "forge_iron", max_size = Vector2(1180, 760), scrim_alpha = 0.5})
 	wl.visible = false
 	win_layer.add_child(wl)
-	wl.set_title("Worldline", "What follows from a deed")
+	wl.set_title(ScreenWords.w("valley.hud.worldline"), ScreenWords.w("valley.hud.what_follows_from_a_deed"))
 	wl.close_requested.connect(_close_windows_from_ui)
 	# The report is taller than any window: it scrolls inside the frame instead of running off the screen.
 	var wl_scroll := ScrollContainer.new()
@@ -1975,7 +2010,7 @@ func _ensure_windows() -> void:
 	mp.configure({realm_material = "manuscript", max_size = Vector2(1180, 740), scrim_alpha = 0.5})
 	mp.visible = false
 	win_layer.add_child(mp)
-	mp.set_title("The Living Valley", "Roads, rumours and prices as you know them")
+	mp.set_title(ScreenWords.w("valley.pause_menu.the_living_valley"), ScreenWords.w("valley.hud.roads_rumours_and_prices_as_you"))
 	mp.close_requested.connect(_close_windows_from_ui)
 	var mh := HBoxContainer.new()
 	mh.add_theme_constant_override(&"separation", 18)
@@ -1994,9 +2029,9 @@ func _ensure_windows() -> void:
 	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rv.add_theme_constant_override(&"separation", 8)
 	scroll.add_child(rv)
-	_map_quests_lbl = _map_section(rv, "Rumours and tasks")
-	_map_market_lbl = _map_section(rv, "Market prices here")
-	_map_journal_lbl = _map_section(rv, "Traveller's journal")
+	_map_quests_lbl = _map_section(rv, ScreenWords.w("valley.hud.rumours_and_tasks"))
+	_map_market_lbl = _map_section(rv, ScreenWords.w("valley.hud.market_prices_here"))
+	_map_journal_lbl = _map_section(rv, ScreenWords.w("valley.hud.travellers_journal"))
 	_map_modal = mp
 	_PadNav.attach(mp, {focus_root = scroll, scroll = scroll, on_close = _close_windows_from_ui})
 	_size_windows()
@@ -2041,6 +2076,7 @@ func toggle_chronicle_book(session: ValleySession) -> bool:
 	var next_vis := not _book_modal.visible
 	close_all_overlays()
 	if next_vis and session != null:
+		_book_ctrl.hands_source = ChroniclerShelf.hands_for.bind(session)   # cloud MQ G025: who writes it
 		_book_ctrl.open_for_settlement(session.chronicle, session.active_settlement_id, active_slot, session.quest_log, JourneyRules.of_session(session))
 		_book_modal.visible = true
 		_sync_ambient_visibility()
@@ -2130,27 +2166,22 @@ func _refresh_map_modal(session: ValleySession) -> void:
 		var st := String(q.get("state", "active")).to_upper()
 		var clk_d: Dictionary = q.get("clock", {}) if q.get("clock") is Dictionary else {}
 		var surfs: Dictionary = q.get("surfaces", {}) if q.get("surfaces") is Dictionary else {}
-		var clk := "%dd left" % int(clk_d.get("days_remaining", 0)) if st == "ACTIVE" else st.capitalize()
+		var clk := ScreenWords.w("valley.hud.d_left", {"days_remaining": int(clk_d.get("days_remaining", 0))}) if st == "ACTIVE" else st.capitalize()
 		qlines.append("• %s (%s) — %s" % [
 			String(surfs.get("title", q.get("quest_id", ""))),
 			String(q.get("settlement_name", "")),
 			clk,
 		])
 	if qlines.is_empty():
-		qlines.append("The valley is quiet for now. Listen at the tavern or walk the square for news.")
+		qlines.append(ScreenWords.w("valley.hud.the_valley_is_quiet_for_now"))
 	_map_quests_lbl.text = "\n".join(qlines)
 
 	if _map_market_lbl != null:
 		var pb := session.price_board(session.active_settlement_id)
 		var mlines: PackedStringArray = []
 		for r: Dictionary in pb.get("goods", []).slice(0, 5):
-			mlines.append("• %s — buy at %s, sell at %s (%s)" % [
-				String(r["label"]),
-				VoiceWords.money(int(r["shop_buy_cp"])),
-				VoiceWords.money(int(r["shop_sell_cp"])),
-				String(r["band"]),
-			])
-		_map_market_lbl.text = "\n".join(mlines) if not mlines.is_empty() else "Market prices unavailable."
+			mlines.append(ScreenWords.w("valley.hud.buy_at_sell_at", {"label": String(r["label"]), "shop_buy_cp": VoiceWords.money(int(r["shop_buy_cp"])), "shop_sell_cp": VoiceWords.money(int(r["shop_sell_cp"])), "band": String(r["band"])}))
+		_map_market_lbl.text = "\n".join(mlines) if not mlines.is_empty() else ScreenWords.w("valley.hud.market_prices_unavailable")
 
 	var pstate := session.surfaces.player_state(active_slot) if session.surfaces.has_player(active_slot) else {}
 	var jlines: PackedStringArray = []
@@ -2164,7 +2195,7 @@ func _refresh_map_modal(session: ValleySession) -> void:
 			var ne: Dictionary = nf_j[i]
 			jlines.append("• %s" % String(ne.get("text", "")))
 	if jlines.is_empty():
-		jlines.append("No journal entries yet. Rest at an inn, work a shift, trade, or wander the roads.")
+		jlines.append(ScreenWords.w("valley.hud.no_journal_entries_yet_rest_at"))
 	_map_journal_lbl.text = VoiceWords.say("\n".join(jlines))
 	if _map_canvas != null:
 		_map_canvas.queue_redraw()
@@ -2224,7 +2255,7 @@ static func map_hamlet_mark(h: Dictionary) -> Dictionary:
 	var fam := bool(h.get("famine", false))
 	var burn := bool(h.get("burned_granary", false))
 	if fam or burn:
-		return {"color": Color(0.92, 0.28, 0.22), "shape": "cross", "word": "famine" if fam else "granary burned"}
+		return {"color": Color(0.92, 0.28, 0.22), "shape": "cross", "word": "famine" if fam else ScreenWords.w("valley.hud.granary_burned")}
 	return {"color": Color(0.38, 0.78, 0.44), "shape": "ring", "word": ""}
 
 
@@ -2836,6 +2867,7 @@ class _SideMark extends Control:
 class _WindMark extends Control:
 	const IVORY := Color(0.93, 0.89, 0.78, 0.95)
 	const DARK := Color(0.04, 0.04, 0.05, 0.75)
+	const FEATHER := 1.7              # (at its first size it was lost among the flowers of a meadow)
 	var off := Vector2.ZERO
 	var _s := 1.0
 
@@ -2861,16 +2893,18 @@ class _WindMark extends Control:
 		var d := off.normalized() if off.length() > 1.0 else Vector2.RIGHT
 		var n := Vector2(-d.y, d.x)
 		if off.length() > 16.0 * _s:
-			draw_line(c + d * 9.0 * _s, at, Color(IVORY, 0.35), 1.2 * _s, true)
-		var pts := PackedVector2Array([at, at + (d * 5.0 + n * 4.0) * _s, at + (d * 14.0 + n * 3.2) * _s, at + d * 19.0 * _s,
-			at + (d * 12.0 - n * 2.6) * _s, at + (d * 5.0 - n * 3.0) * _s])
+			draw_line(c + d * 9.0 * _s, at, Color(DARK, 0.4), 3.0 * _s, true)
+			draw_line(c + d * 9.0 * _s, at, Color(IVORY, 0.55), 1.4 * _s, true)
+		var f := FEATHER * _s
+		var pts := PackedVector2Array([at, at + (d * 5.0 + n * 4.0) * f, at + (d * 14.0 + n * 3.2) * f, at + d * 19.0 * f,
+			at + (d * 12.0 - n * 2.6) * f, at + (d * 5.0 - n * 3.0) * f])
 		var back := PackedVector2Array()
-		var mid := at + d * 9.0 * _s
+		var mid := at + d * 9.0 * f
 		for p: Vector2 in pts:
-			back.append(p + (p - mid).normalized() * 1.5 * _s)
+			back.append(p + (p - mid).normalized() * 2.0 * _s)
 		draw_colored_polygon(back, DARK)
 		draw_colored_polygon(pts, IVORY)
-		draw_line(at, at + d * 17.0 * _s, DARK, 1.0 * _s, true)
+		draw_line(at, at + d * 17.0 * f, DARK, 1.3 * _s, true)
 
 
 class _Crosshair extends Control:

@@ -223,10 +223,12 @@ func sym_hut(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
 				var wi := int(lerpf(float(i0), float(i1), t2))
 				if absi(wi - mi) > 5:
 					c.clear(wi - 1, wy, k1 - th + 1 if q % 2 == 0 else k0, wi + 1, wy + 3, k1 if q % 2 == 0 else k0 + th - 1)
+					c.pane(wi - 1, wy, k1 - th + 1 if q % 2 == 0 else k0 + th - 1, wi + 1, wy + 3, k1 - th + 1 if q % 2 == 0 else k0 + th - 1)
 			else:
 				var wk := int(lerpf(float(k0), float(k1), t2))
 				if absi(wk - mk) > 5:
 					c.clear(i1 - th + 1 if q % 2 == 0 else i0, wy, wk - 1, i1 if q % 2 == 0 else i0 + th - 1, wy + 3, wk + 1)
+					c.pane(i1 - th + 1 if q % 2 == 0 else i0 + th - 1, wy, wk - 1, i1 - th + 1 if q % 2 == 0 else i0 + th - 1, wy + 3, wk + 1)
 	var top2 := roof(c, i0, k0, i1, k1, y0 + hv, roof_style, "roof", fr)
 	if bool(p.get("chimney", false)) and roof_style != "none":
 		var ch_i := i0 + 2 if (rot & 2) == 0 else i1 - 4

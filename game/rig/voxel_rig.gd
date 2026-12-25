@@ -442,7 +442,11 @@ func say(lines: Array) -> void:
 	var at := Time.get_ticks_msec()
 	for l: Array in lines:
 		_saying.append([at, StringName(l[1])])
-		at += int(speech_secs(String(l[0])) * 1000.0)
+		var words := String(l[0])
+		if words.contains("*"):
+			words = BarkLabel.spoken(words)       # his mouth moves for what he says, not for what he does
+		if words != "":
+			at += int(speech_secs(words) * 1000.0)
 	_talk_ms = mini(at, Time.get_ticks_msec() + 12000)
 	_saying.append([at + 2600, &"rest"])
 
@@ -2137,7 +2141,7 @@ func _gear_ik(g: Vector3) -> void:
 				var hand_h := (global_transform.affine_inverse() * sock.origin).y
 				slide = clampf(float(carried.get_meta(&"butt_m")) - hand_h / up, -0.4, 0.4) * minf(g.z / PLANT_FULL, 1.0)
 		carried.position = Vector3(0.0, slide + haft_out, 0.0)
-	var bow := _held_with(&"set_draw_amount")
+	var bow := bow_in_hand()
 	if bow != null and not is_equal_approx(float(bow.get(&"draw_amount")), g.y):
 		bow.call(&"set_draw_amount", g.y)
 	if _aim.z > 0.001:
@@ -2223,6 +2227,20 @@ func _take(side: StringName, at: Vector3, axis: Vector3, pole: Vector3, w: float
 	return hand.global_position.distance_to(at - turned * hook * size)
 
 
+## The bow in his hands, never the one on his back: a crossbow held to the shoulder was laid along the longbow slung behind
+## him, 55 degrees past the mark, and what is cast and thrown went the same way.
+static var any_bow := false               # (a planted fault: test_bow_on_his_back)
+func bow_in_hand() -> Node3D:
+	if any_bow:
+		return _held_with(&"set_draw_amount")
+	for slot: StringName in [&"weapon_r", &"weapon_l"]:
+		var it := held(slot)
+		if it != null and not it.has_meta(&"in_hand") and it.has_method(&"set_draw_amount"):
+			return it
+	return null
+
+
+## Anything on him that has the method, in his hands or hung on him.
 func _held_with(method: StringName) -> Node3D:
 	for sname: StringName in sockets:
 		for c in (sockets[sname] as Node3D).get_children():
@@ -2326,7 +2344,9 @@ func _hang_quiver() -> void:
 	var hips := bones.get(&"hips") as Node3D
 	if hips == null:
 		return
-	var bow := _held_with(&"set_draw_amount")
+	var bow := bow_in_hand()
+	if bow == null:
+		bow = _held_with(&"set_draw_amount")          # (one on his back has its shafts at his hip too)
 	var have := hips.get_node_or_null("Quiver") as Node3D
 	var tier := String(bow.get_meta(&"material_tier", "steel")) if bow != null else ""
 	if have != null and String(have.get_meta(&"material_tier", "")) == tier:

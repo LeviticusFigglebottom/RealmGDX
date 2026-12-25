@@ -7,7 +7,8 @@ extends RefCounted
 ##            any country: revealed by walking, seeing from high places, a bought map, a signpost. What lies beyond it
 ##            is refused aloud (_beyond). A save holds the window of it he has seen, with the window's own place and
 ##            size (fog_window), so the grid may grow without a new form; a save without one is the first 128 x 128
-##            cells from -1024 m.
+##            cells from -1024 m. A save of batch 9 may hold a coarser `fog_far` for a rim beyond that: it is laid in
+##            here on loading and never written again.
 ##   roads    road id -> {klass: arterial | lane | trail, how: walked | told | sign | map, tick}; known roads only.
 ##   marks    id -> {id, kind (rumour | sign | book | place), pos [x, z], words (in the teller's words), source,
 ##            truth (what was meant: true | exaggerated | false | ""), state (rumoured | true | exaggerated | false |
@@ -27,6 +28,8 @@ const ORIGIN_M := -4096.0
 const GRID := 512                      # cells a side: 512 x 16 m = 8192 m
 const FIRST_ORIGIN_M := -1024.0        # the grid of the saves without a window
 const FIRST_GRID := 128
+const FAR_CELL_M := 32.0               # and of their `fog_far`: 128 x 32 m from -2048 m
+const FAR_ORIGIN_M := -2048.0
 const FOG_BYTES := GRID * GRID / 8
 const MARKS_MAX := 512                 # every place, nest and mouth of a country of 6 km (some 400 by today's density)
 const NOTES_MAX := 128
@@ -518,6 +521,16 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	var fog := _lay(seen, Rect2i(at, span))
 	if _popcount(fog) != _popcount(seen):
 		push_warning("map_knowledge: the save has seen more than the map's grid holds; what lies beyond it is left out")
+	if dd.has("fog_far"):
+		var far := Marshalls.base64_to_raw(String(dd["fog_far"])) if dd["fog_far"] is String else PackedByteArray()
+		if far.size() != FIRST_GRID * FIRST_GRID / 8:
+			return bad.call("the rim's fog is %d bytes, not %d" % [far.size(), FIRST_GRID * FIRST_GRID / 8])
+		for i in FIRST_GRID * FIRST_GRID:
+			if (far[i >> 3] >> (i & 7)) & 1 == 1:
+				var c := cell_of(FAR_ORIGIN_M + (i % FIRST_GRID) * FAR_CELL_M, FAR_ORIGIN_M + (i / FIRST_GRID) * FAR_CELL_M)
+				for q: Vector2i in [c, c + Vector2i(1, 0), c + Vector2i(0, 1), c + Vector2i.ONE]:
+					var b := q.y * GRID + q.x
+					fog[b >> 3] |= 1 << (b & 7)
 	for k: String in ["roads", "marks", "dangers"]:
 		if not (dd.get(k) is Dictionary):
 			return bad.call(k + " is not a Dictionary")

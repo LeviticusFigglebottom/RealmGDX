@@ -73,7 +73,9 @@ static func _eid(text: String) -> int:
 ## `water_fn`: Callable(x, z) -> metres to the nearest water (invalid Callable: no water anywhere).
 ## `junctions`: Array of Vector2. `town`: Vector2 (the market cross). `others`: the country's other settlements the roads
 ## run through, Vector3(x, z, radius): a town's square and doors are its own, no scene stands there. Adds open_len to each road.
-static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn: Callable, junctions: Array, town: Vector2, others: Array = []) -> Array:
+## `grounds`: the wild places' own ground, Vector3(x, z, radius) with a scene's own reach in it (WaysideLife.ground_of): no scene
+## stands there, so that the place keeps its key (the gallows and the camp on one spot, lead 24 Dec).
+static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn: Callable, junctions: Array, town: Vector2, others: Array = [], grounds: Array = []) -> Array:
 	var dd := dens(d)
 	var vg: Dictionary = d.get("vignettes", {})
 	var zones: Dictionary = d.get("zones", {})
@@ -84,6 +86,7 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 	var out: Array = []
 	var ids: Array = roads.keys()
 	ids.sort()
+	var first_at: Array[Vector2] = []          # where each would stand if no place were there
 	# The vignettes first (on the road nearest them).
 	for a_v: Variant in anchors:
 		var a: Dictionary = a_v
@@ -94,6 +97,9 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 		var vt := String(a.get("catalogue_type", a.get("type", "")))
 		var near := nearest_road(roads, p)
 		if String(near["road"]) == "" or float(near["dist"]) > 20.0:
+			continue
+		first_at.append(p)
+		if in_other_town(p, grounds):
 			continue
 		var kinds: Array = (vg.get(vt, []) as Array).duplicate()
 		out.append(_site("v:" + String(a.get("id", vt)), String(near["road"]), float(near["s"]), p, vt, kinds, water_fn, junctions, town, ford, jm, near_town))
@@ -124,16 +130,20 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 			var p := road_xz(r, s)
 			if p.distance_to(town) >= town_clear and not in_other_town(p, others):
 				var taken := false
-				for st: Dictionary in out:
-					if (st["pos"] as Vector2).distance_to(p) < clear:
+				for sq: Vector2 in first_at:
+					if sq.distance_to(p) < clear:
 						taken = true
 						break
 				if not taken:
 					var dir := road_dir(r, s)
 					var side := 1.0 if (k % 2) == 0 else -1.0
 					var sp := p + Vector2(-dir.y, dir.x) * side * side_m
-					out.append(_site("o:%s:%d" % [rid, int(s)], rid, s, sp, "", zk.duplicate(), water_fn, junctions, town, ford, jm, near_town))
-					k += 1
+					first_at.append(sp)
+					if in_other_town(sp, grounds):       # the road's other side, where that is clear of the place's ground; else nothing here
+						sp = p - Vector2(-dir.y, dir.x) * side * side_m
+					if not in_other_town(sp, grounds):
+						out.append(_site("o:%s:%d" % [rid, int(s)], rid, s, sp, "", zk.duplicate(), water_fn, junctions, town, ford, jm, near_town))
+					k += 1                               # the sites after it keep their sides whatever stands here
 			s += step
 	return out
 
@@ -620,6 +630,8 @@ static func fill(d: Dictionary, t: String, v: Dictionary) -> String:
 	var cw: Array = (d.get("words", {}) as Dictionary).get("count_words", [])
 	var n := int(v.get("count", 0))
 	var word := String(cw[n]) if n >= 0 and n < cw.size() else str(n)
+	if n <= 0:                                             # they are named before the last of them has sat down: "No one travellers sit" (QA)
+		word = "some"
 	out = out.replace("{count_word_cap}", word.substr(0, 1).to_upper() + word.substr(1)).replace("{count_word}", word)
 	for k: Variant in v.keys():
 		out = out.replace("{" + String(k) + "}", str(v[k]))

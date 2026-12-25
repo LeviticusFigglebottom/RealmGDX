@@ -144,7 +144,7 @@ func _start(world: ValleyWorld, p_kind: String) -> void:
 		rect = Rect2(q[2] - q[1] * 0.5, q[3] - q[1] * 0.5, q[1], q[1])
 	_t0 = Time.get_ticks_usec()
 	_bands.resize(N)
-	_samples = WorkerThreadPool.add_group_task(_read_row, N, -1, false, "the map's ground, row by row")      # then _read, once all rows are there
+	_samples = WorkerThreadPool.add_group_task(_read_row, N, -1, false, "the map's ground, row by row")      # then _read, once all rows are there # l10n: ok (the task's name)
 	world.get_tree().process_frame.connect(_poll)
 
 
@@ -486,7 +486,7 @@ func _poll() -> void:
 			return
 		WorkerThreadPool.wait_for_group_task_completion(_samples)
 		_samples = -1
-		_task = WorkerThreadPool.add_task(_read, false, "the map's ground")
+		_task = WorkerThreadPool.add_task(_read, false, "the map's ground")  # l10n: ok (the worker task's name in the debugger)
 		return
 	if _gone:                                          # the world went while its ground was read
 		if _task < 0 or WorkerThreadPool.is_task_completed(_task):

@@ -29,6 +29,18 @@ static func line(key: String) -> String:
 	return String((r as Dictionary).get("line", "")) if r is Dictionary else ""
 
 
+## What the page calls rule `key` ("" for one named elsewhere, or not at all).
+static func rule_name(key: String) -> String:
+	var r: Variant = (doc().get("rules", {}) as Dictionary).get(key, {})
+	return String((r as Dictionary).get("name", "")) if r is Dictionary else ""
+
+
+## The heading a group of rules stands under: {name, line}, {} for one without.
+static func subject(group: String) -> Dictionary:
+	var v: Variant = (doc().get("subjects", {}) as Dictionary).get(group, {})
+	return v if v is Dictionary else {}
+
+
 ## Where the rule is met, in words for the page ("" for one met walking: its line says how).
 static func where(key: String) -> String:
 	var r: Variant = (doc().get("rules", {}) as Dictionary).get(key, {})

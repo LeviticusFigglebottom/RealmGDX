@@ -36,7 +36,7 @@ const HOME_NAME := "Belorgard"
 ## With the wide country off the one other village a traveller can stand in is Halungard (F7, "Halungard Uplands", two hours by
 ## the valley road): the roster's upland town goes by that name then, so that nobody hears two names for one place.
 const UPLAND_KEY := "north_upland"
-const UPLAND_NAME := "Halungard"         # RealmTravelSignpost.HAMLET_PLACE_NAME
+const UPLAND_NAME := "Halungard"         # RealmTravelSignpost.HAMLET_PLACE_NAME  # l10n: ok (a town's own name, the same in every tongue)
 const TWIN_NAME := "Far Belorgard"       # another town the Chronicle itself calls Belorgard (ChronicleFormat.tell_twin)
 
 const UPLAND_SLOT := 2                   # HAMLET_SLOTS' north_upland
@@ -260,6 +260,8 @@ func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> vo
 			"length_m": pa.distance_to(pb),
 		})
 
+	if not DataRoot.country_on():
+		plan_hamlets = []                          # a journey of the old valley opened over one of the country: none of its places
 	if not plan_hamlets.is_empty() and int(plan_hamlets[0].get("settlement_id", 0)) == int(hamlets[0]["settlement_id"]):
 		_apply_plan(chronicle, all_setls)          # a roster built again (a load) is the country's again
 
@@ -281,7 +283,8 @@ func adopt_plan(plan_in: Array, chronicle: Object, structure_states: Dictionary 
 			continue
 		var d := {"id": String((h as Dictionary).get("id", "")), "settlement_id": int((h as Dictionary).get("settlement_id", 0)),
 			"name": String((h as Dictionary).get("name", "")), "pos": RegionPlaces.hamlet_pos(h as Dictionary),
-			"biome": String((h as Dictionary).get("biome", "")), "culture": String((h as Dictionary).get("culture", ""))}
+			"biome": String((h as Dictionary).get("biome", "")), "culture": String((h as Dictionary).get("culture", "")),
+			"part": String((h as Dictionary).get("part", "")), "tier": int((h as Dictionary).get("tier", 0))}
 		if bool((h as Dictionary).get("hub", false)) and hub.is_empty():
 			hub = d
 		else:
@@ -326,6 +329,8 @@ func _apply_plan(_chronicle: Object, all_setls: Array) -> void:
 			"index": k,
 			"key": key,
 			"plan_id": String(ph["id"]),
+			"part": String(ph.get("part", "")),          # "town", "city" or "village" in the wide country
+			"plan_tier": int(ph.get("tier", 0)),
 			"kind": "hamlet",
 			"settlement_id": sid,
 			"name": sname,

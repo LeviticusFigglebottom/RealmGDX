@@ -195,22 +195,10 @@ func _build_terrain() -> void:
 	_terrain_root.name = "VoxelTerrain"
 	add_child(_terrain_root)
 	var n := F.TILES * F.TILES
-	var out: Array = []
-	var relief := PackedFloat32Array()
+	var tiles := terrain_tiles()
+	var out: Array = tiles["out"]
+	var relief: PackedFloat32Array = tiles["relief"]
 	var lt := Time.get_ticks_usec()
-	var hit := _take_terrain_read()     # P1 perf: the meshes from the shipped or user cache, read on a worker
-	LoadTrace.add("overworld.terrain_cache_read", lt)
-	if not hit.is_empty():
-		out = hit["out"]
-		relief = hit["relief"]
-		stats["terrain_cache"] = String(hit["from"])
-	else:
-		out.resize(n)
-		relief.resize(n)
-		_mesh_terrain(out, relief)
-		stats["terrain_cache"] = "built"
-		_start_terrain_write(out, relief)
-	lt = Time.get_ticks_usec()
 	var verts := 0
 	# Tiles with real relief (crag, quarry, falls) stay their own mesh and cast a shadow. The rest are terraces too
 	# low to need one: they are merged four to a 128 m block, so the open valley is a handful of draw calls.
@@ -266,6 +254,29 @@ func _build_terrain() -> void:
 	stats["terrain_tiles"] = n
 
 
+## The mesh of every tile of this field and its height span, {out, relief}: from the shipped or the user cache if they are read
+## (_start_terrain_read), what is missing meshed here.
+func terrain_tiles() -> Dictionary:
+	var lt := Time.get_ticks_usec()
+	var hit := _take_terrain_read()     # P1 perf: the meshes from the shipped or user cache, read on a worker
+	LoadTrace.add("overworld.terrain_cache_read", lt)
+	var out: Array = []
+	var relief := PackedFloat32Array()
+	if not hit.is_empty():
+		out = hit["out"]
+		relief = hit["relief"]
+		stats["terrain_cache"] = String(hit["from"])
+		if hit.has("rim_owed"):
+			_mesh_terrain(out, relief, rim_tiles())
+		return {"out": out, "relief": relief}
+	out.resize(F.TILES * F.TILES)
+	relief.resize(F.TILES * F.TILES)
+	_mesh_terrain(out, relief)
+	stats["terrain_cache"] = "built"
+	_start_terrain_write(out, relief)
+	return {"out": out, "relief": relief}
+
+
 ## A block of flat ground with few triangles goes into its smallest neighbour's mesh: the same ground, no shadow either way, one
 ## draw call less. Near the relief tiles a block often holds a single tile.
 const SMALL_BLOCK_TRIS := 24000
@@ -306,10 +317,23 @@ static func _join_small(blocks: Dictionary, out: Array) -> void:
 		cells.erase(least)
 
 
-## Meshes every tile on the workers (out[t]: mesh arrays, relief[t]: its height span).
-func _mesh_terrain(out: Array, relief: PackedFloat32Array) -> void:
+## The tiles along the valley's rim. Where a country lies round it they bend to meet its ground, which is another in every journey;
+## no tile inside them reads a cell beyond the rim (a bend's node is the mean of cells within VoxelTerrainField.BW, two lattice cells off).
+static func rim_tiles() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for t in F.TILES * F.TILES:
+		var ti := posmod(t, F.TILES)
+		if ti == 0 or ti == F.TILES - 1 or t < F.TILES or t >= F.TILES * (F.TILES - 1):
+			out.append(t)
+	return out
+
+
+## Meshes the tiles on the workers, all or `only` these (out[t]: mesh arrays, relief[t]: its height span).
+func _mesh_terrain(out: Array, relief: PackedFloat32Array, only := PackedInt32Array()) -> void:
 	var fld := field
-	var grp := WorkerThreadPool.add_group_task(func(t: int) -> void:
+	var all := only.is_empty()
+	var grp := WorkerThreadPool.add_group_task(func(k0: int) -> void:
+		var t := k0 if all else only[k0]
 		var a: Array = M.build_tile(fld, t)
 		# P1 perf: each tile's height span on its worker (was a loop over every 7th vertex on the main thread)
 		var vv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
@@ -320,7 +344,7 @@ func _mesh_terrain(out: Array, relief: PackedFloat32Array) -> void:
 			hi = maxf(hi, vv[k].y)
 		relief[t] = hi - lo if not vv.is_empty() else 0.0
 		out[t] = a,
-		out.size(), -1, true, "voxel terrain mesh")
+		out.size() if all else only.size(), -1, true, "voxel terrain mesh")
 	var lt := Time.get_ticks_usec()
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("overworld.terrain_mesh_wait", lt)
@@ -332,6 +356,9 @@ func _mesh_terrain(out: Array, relief: PackedFloat32Array) -> void:
 # shipped content version, identity and data hash), the mesher's source and TERRAIN_CACHE_VERSION. A field read from
 # the shipped files uses the terrain shipped with it (kind "terrain", the field's identity); any other field only the
 # user cache. A field built without a cache (REALM_NO_FIELD_CACHE) is meshed every time.
+# The rim is the journey's own (rim_tiles): the shipped file is the valley with nothing round it, so in a country only its inner
+# tiles are taken and the rim is meshed anew. The user cache names the ground beyond the rim in its key, and is not read at all
+# where the shipped file serves.
 
 var _watering: Array = []            # ValleySitePlan.watering of this ground
 const TERRAIN_CACHE_VERSION := 1
@@ -355,9 +382,30 @@ func terrain_cache_path() -> String:
 		return ""
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(("terrain v%d|%s|%s\n" % [TERRAIN_CACHE_VERSION, Engine.get_version_info().get("string", ""), src]).to_utf8_buffer())
+	# "rim": files from before the rim was in the name have either form and are never read again.
+	ctx.update(("terrain v%d|%s|%s|rim %s\n" % [TERRAIN_CACHE_VERSION, Engine.get_version_info().get("string", ""), src, _rim_key()]).to_utf8_buffer())
 	ctx.update(mb)
 	return "%s/%s%s.bin" % [F.CACHE_DIR, TERRAIN_CACHE_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
+
+
+## The ground beyond the rim (VoxelTerrainField.border), as the cells say it; "" with nothing there.
+func _rim_key() -> String:
+	var strips: Dictionary = field.border
+	if strips.is_empty():
+		return ""
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	for sz in range(-1, 2):
+		for sx in range(-1, 2):
+			if not strips.has(Vector2i(sx, sz)):
+				continue
+			var strip: Array = strips[Vector2i(sx, sz)]
+			var hs: PackedInt32Array = strip[0]
+			var rs: PackedByteArray = strip[1]
+			ctx.update(PackedByteArray([sx + 1, sz + 1]))
+			ctx.update(hs.to_byte_array())
+			ctx.update(rs)
+	return ctx.finish().hex_encode().substr(0, 24)
 
 
 func _start_terrain_read() -> void:
@@ -372,6 +420,7 @@ func _start_terrain_read() -> void:
 		if sp != "":
 			paths.push_front(sp)
 			from.push_front("shipped")
+	var open_rim := not field.border.is_empty()
 	var out: Array = [{}]
 	var n := F.TILES * F.TILES
 	var task := WorkerThreadPool.add_task(func() -> void:
@@ -379,6 +428,8 @@ func _start_terrain_read() -> void:
 			var got := _terrain_file_read(paths[k], n)
 			if not got.is_empty():
 				got["from"] = from[k]
+				if open_rim and from[k] == "shipped":
+					got["rim_owed"] = true
 				out[0] = got
 				return, true, "voxel terrain cache read")
 	_terrain_read = {"task": task, "out": out}
@@ -429,6 +480,7 @@ func _start_terrain_write(out: Array, relief: PackedFloat32Array) -> void:
 	if path == "":
 		return
 	var ship_id := String(field.get("ship_identity"))
+	var shut := field.border.is_empty()       # only the valley with nothing round it may be shipped
 	var n := out.size()
 	_terrain_write = WorkerThreadPool.add_task(func() -> void:
 		DirAccess.make_dir_recursive_absolute(F.CACHE_DIR)
@@ -454,7 +506,8 @@ func _start_terrain_write(out: Array, relief: PackedFloat32Array) -> void:
 		if dir.rename(tmp.get_file(), path.get_file()) != OK:
 			dir.remove(tmp.get_file())
 			return
-		_Shipped.bake_copy("terrain", ship_id, path)
+		if shut:
+			_Shipped.bake_copy("terrain", ship_id, path)
 		var olds: Array = []
 		for fname in dir.get_files():
 			if fname.begins_with(TERRAIN_CACHE_PREFIX) and fname.ends_with(".bin"):
@@ -2635,6 +2688,7 @@ func _build_water() -> void:
 		var a: Array = out[t]
 		if not a.is_empty():
 			batch.add_arrays(a, Transform3D.IDENTITY)
+			_note_shore(a, t)
 	if batch.is_empty():
 		return
 	var wm := water_material(field.water_level)
@@ -2663,6 +2717,14 @@ func _ice_at(x: float, z: float) -> float:
 func on_ice(at: Vector3) -> bool:
 	return int(stats.get("ice_boxes", 0)) > 0 and absf(at.y - field.water_level) < 0.25 and _ice_at(at.x, at.z) > 0.7 \
 			and field.height_at(at.x, at.z) < field.water_level
+
+
+## Is what is drawn at (x, z) the thin shelf, that bears nobody for long? (ValleyWeIce lets it crack under him before it goes.)
+func thin_ice(x: float, z: float) -> bool:
+	if int(stats.get("ice_boxes", 0)) <= 0 or field.height_at(x, z) >= field.water_level:
+		return false
+	var u := _ice_at(x, z)
+	return u > 0.3 and u <= 0.75
 
 
 ## What one stands on out there: a slab in the surface, whole cells of half a metre laid together into long boxes.
@@ -2943,6 +3005,36 @@ static func _mm_box(mm: MultiMesh) -> AABB:
 	return out.grow(0.1)
 
 
+## The soft shore (WaterSurface's skin, its corners half a metre apart) lies over the ground at the water: up to a metre over the mill's bank.
+## Kept from the building of the water until the bank is planted: what stands there stands on it. Corner -> height.
+const BANK_BOX := Rect2(-94.0, -5.0, 22.0, 24.0)
+var _shore_y := {}
+
+
+func _note_shore(a: Array, t: int) -> void:
+	if not BANK_BOX.intersects(Rect2(field.x0 + float(posmod(t, F.TILES)) * F.TILE_M, field.z0 + floorf(float(t) / float(F.TILES)) * F.TILE_M, F.TILE_M, F.TILE_M)):
+		return
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	for i in v.size():
+		if c[i].a < 0.5 and BANK_BOX.has_point(Vector2(v[i].x, v[i].z)):
+			_shore_y[Vector2i(roundi(v[i].x * 2.0), roundi(v[i].z * 2.0))] = v[i].y
+
+
+## The top of what is drawn at (x, z) of that bank: the ground, or the shore over it.
+func _bank_top(x: float, z: float) -> float:
+	var g := field.surface_at(x, z)
+	var c := Vector2i(floori(x * 2.0), floori(z * 2.0))
+	var h := PackedFloat32Array()
+	for o: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		if not _shore_y.has(c + o):
+			return g
+		h.append(float(_shore_y[c + o]))
+	var fx := x * 2.0 - float(c.x)
+	var fz := z * 2.0 - float(c.y)
+	return maxf(g, lerpf(lerpf(h[0], h[1], fx), lerpf(h[2], h[3], fx), fz))
+
+
 ## The bank beside the mill, planted once the flora's meshes are there.
 func _mill_plants() -> void:
 	# The bank beside it is dressed by hand: stones in the turf and the shallows, ferns on the slope, reeds at the water. A draw
@@ -2976,19 +3068,21 @@ func _mill_plants() -> void:
 		var list: Array = kinds[kd]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = bank.mesh_of(kd)
+		mm.mesh = bank.shadow_mesh_of(kd)                # the near form: he stands among them
 		if mm.mesh == null or list.is_empty():
 			continue
 		mm.instance_count = list.size()
 		for k in list.size():
 			var sp: Vector4 = list[k]
-			mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, sp.w).scaled(Vector3.ONE * sp.z), Vector3(sp.x, maxf(field.surface_at(sp.x, sp.y), field.water_level - 0.35) + 0.04, sp.y)))
+			var top := field.surface_at(sp.x, sp.y) + 0.02 if kd == "rocks" else _bank_top(sp.x, sp.y)      # a stone has no body: it lies in the shore, not in his way
+			mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, sp.w).scaled(Vector3.ONE * sp.z), Vector3(sp.x, maxf(top, field.water_level - 0.35) + 0.02, sp.y)))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "MillBank_" + kd
 		mmi.multimesh = mm
 		mmi.custom_aabb = _mm_box(mm)
 		mmi.visibility_range_end = 120.0
 		add_child(mmi)
+	_shore_y = {}
 
 
 ## Where the falls land: drops thrown up (particles), a slow soft mist that drifts off the pool, and the rocks at the

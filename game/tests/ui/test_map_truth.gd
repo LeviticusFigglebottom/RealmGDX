@@ -346,7 +346,7 @@ func _go() -> void:
 		"MT11: a look about him draws what he sees from here (%d m)" % roundi(far), [before, atlas.revealed_cells(0)])
 	u.check((button.call("SurveyButton") as Button).disabled, "MT11: and then there is nothing new to see")
 	var pct := Source.seen_pct(atlas, 0, (mp.get(&"_chart") as Dictionary)["ground"].get(&"rect"))
-	u.check((mp.find_child("SeenWords", true, false) as Label).text.contains("%d%%" % pct) and pct > 0, "MT11: the share he has seen is said", pct)
+	u.check((mp.find_child("SeenWords", true, false) as Label).text.contains("%d%%" % pct if pct > 1 else Source.words("seen_little" if (mp.get(&"_chart") as Dictionary).has("finer") else "seen_little_valley")) and pct > 0, "MT11: the share he has seen is said", pct)
 	for kind: String in ["danger", "shelter", "danger"]:
 		(button.call("Mark_" + kind) as Button).pressed.emit()
 		await _frames(3)

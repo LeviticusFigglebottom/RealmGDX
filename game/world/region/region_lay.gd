@@ -10,8 +10,9 @@ extends RefCounted
 
 const SUB_NAME := "region_lay"
 const SCHEMA_VERSION := 1
+const Shelf := preload("res://world/region/region_plan_shelf.gd")
 
-var records: Dictionary = {}          # "seed:focus" -> {"rows": String, "facts": String}
+var records: Dictionary = {}          # "seed:focus" -> {"rows": String, "facts": String, "plan": String (a wide country's)}
 
 
 static func register(session: Object) -> RegionLay:
@@ -24,6 +25,13 @@ static func register(session: Object) -> RegionLay:
 	var a := RegionLay.new()
 	(gs as Object).call(&"register_subsystem", SUB_NAME, a)
 	return a
+
+
+## Before a save is read: one without a record (every journey of the old valley) must not keep the record of the journey left behind.
+static func begin_load(session: Object) -> void:
+	var lay := register(session)
+	if lay != null:
+		lay.records = {}
 
 
 static func key_of(seed_v: int, focus: int) -> String:
@@ -43,6 +51,12 @@ func rows(key: String, now: Array) -> Array:
 	return got
 
 
+## Writes down `now` as the rows of a journey just begun; one that has rows keeps them.
+func give_rows(key: String, now: Array) -> void:
+	if not now.is_empty():
+		rows(key, now)
+
+
 ## The facts its towns are laid from (SettlementPlanner.facts_from): the record's, or `make`'s written down.
 func facts(key: String, make: Callable) -> Dictionary:
 	var out := {}
@@ -50,6 +64,21 @@ func facts(key: String, make: Callable) -> Dictionary:
 	for id: Variant in got:
 		out[String(id).to_int()] = got[id]
 	return out
+
+
+## The plan itself, for a country that is kept whole (country_rev 1 and up): the record's, or `make`'s written down. So a planner
+## that has changed since never moves a journey already begun. About 200 KB. A record that cannot be read is made anew.
+func plan(key: String, make: Callable) -> Dictionary:
+	var rec: Dictionary = records.get_or_add(key, {})
+	if String(rec.get("plan", "")) != "":
+		var got := Shelf.unpack(Marshalls.base64_to_raw(String(rec["plan"])))
+		if not got.is_empty():
+			return got
+		push_warning("RegionLay: the country kept with this journey cannot be read; it is planned again")
+	var made: Dictionary = make.call()
+	if not made.has("error"):
+		rec["plan"] = Marshalls.raw_to_base64(Shelf.pack(made))
+	return made
 
 
 func _kept(key: String, part: String, make: Callable) -> Variant:
@@ -74,7 +103,7 @@ func save_shared_dict() -> Dictionary:
 	var keys: Array = records.keys()
 	keys.sort()
 	for k: Variant in keys:
-		out[String(k)] = {"rows": String(records[k].get("rows", "")), "facts": String(records[k].get("facts", ""))}
+		out[String(k)] = _row(records[k])
 	return {"schema_version": SCHEMA_VERSION, "records": out}
 
 
@@ -90,8 +119,15 @@ func load_shared_dict(d: Variant) -> Dictionary:
 	for k: Variant in dd["records"]:
 		var r: Variant = dd["records"][k]
 		if r is Dictionary:
-			records[String(k)] = {"rows": String((r as Dictionary).get("rows", "")), "facts": String((r as Dictionary).get("facts", ""))}
+			records[String(k)] = _row(r)
 	return {"ok": true, "error": ""}
+
+
+static func _row(r: Dictionary) -> Dictionary:
+	var out := {"rows": String(r.get("rows", "")), "facts": String(r.get("facts", ""))}
+	if String(r.get("plan", "")) != "":
+		out["plan"] = String(r["plan"])
+	return out
 
 
 func to_dict(_player_slot: int) -> Dictionary:

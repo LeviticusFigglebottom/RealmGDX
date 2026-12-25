@@ -351,6 +351,8 @@ func day_forge(_d: int) -> void:
 	var c0 := purse()
 	await _press()
 	await _frames(4)
+	load("res://tests/life/life_journey.gd").call(&"take_shift", v)      # the smith asks first
+	await _frames(4)
 	if purse() <= c0:
 		refuse("forge: no shift (HUD '%s')" % v.interact_prompt())
 

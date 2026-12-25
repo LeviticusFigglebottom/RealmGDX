@@ -1,0 +1,25 @@
+{
+ "format": "realm-beast-places-life", "schema_version": 1,
+ "doc": "Who is at a beasts' own place at what hour, by place and role (world/wild/beasts/beast_life.gd). A row: [from hour, what it does, by which way]. leave: goes off along the way at its own pace and is gone; back: comes home by it, there at the hour the row names; round: to and fro along the way all the time; what else is written there is a clip it does on its own spot, a list of clips one after another. `young` lists the seasons in which there are any. `forest_floor`: the lands whose woods have a floor of leaves and needles; a place in the wood wears that at its rims, not the meadow's green.",
+ "forest_floor": ["mixed_forest", "birch_hills", "taiga", "pine_upland", "jungle", "fungal_forest", "witchwood", "deepwood", "laurel_forest"],
+ "pace": {"wolf": 1.3, "giant_termite": 0.7, "carrion_hound": 1.2, "dire_boar": 1.1, "mammoth": 1.1, "crow": 0.0},
+ "places": {
+  "wolf_den": {"young": ["spring", "summer", "autumn"], "roles": {
+   "old": [[0, "gone", 0], [5.2, "back", 0], [5.2, "stand"], [6.0, "crouch"], [18.6, "alert"], [19.4, "leave", 0]],
+   "watch": [[0, "alert"], [7.0, "crouch"], [12.0, "alert"], [16.0, "crouch"], [18.0, "howl"], [18.3, "alert"]],
+   "young": [[0, "crouch"], [5.2, ["stand", "lunge"]], [8.5, "crouch"], [10.5, ["lunge", "crouch", "prowl", "stand"]], [12.5, "crouch"], [15.5, ["lunge", "stand", "crouch", "lunge"]], [20.0, "crouch"]]}},
+  "termite_cathedral": {"roles": {
+   "worker": [[0, "round"], [11.5, "gone"], [15.0, "round"]],
+   "watch": [[0, "stand"]]}},
+  "mammoth_graveyard": {"young": ["spring", "summer", "autumn", "winter"], "roles": {
+   "old": [[0, "gone", 0], [7.5, "back", 0], [7.5, "stand"], [9.0, "graze"], [10.5, "stand"], [11.0, "leave", 1], [17.0, "back", 1], [17.0, "graze"], [19.0, "sleep"], [23.0, "leave", 0]],
+   "young": [[0, "gone", 0], [7.6, "back", 0], [7.6, ["stand", "alert"]], [10.9, "leave", 1], [17.1, "back", 1], [17.1, ["graze", "stand"]], [19.0, "sleep"], [22.9, "leave", 0]]}},
+  "monster_lair": {"young": ["spring", "summer"], "roles": {
+   "old": [[0, "gone", 1], [6.0, "back", 1], [6.0, "feed"], [8.0, "rest"], [15.0, "notice"], [15.4, "feed"], [21.0, "leave", 1]],
+   "young": [[0, "rest"], [6.0, ["feed", "stand", "walk"]], [8.5, "rest"], [15.0, ["feed", "stand"]], [20.5, "rest"]]}},
+  "bone_pit": {"roles": {
+   "old": [[0, "gone", 0], [4.6, "back", 0], [4.6, "feed"], [9.0, "rest"], [17.0, "feed"], [20.5, "leave", 0]],
+   "bird": [[0, ["perch", "perch", "peck"]]],
+   "watch": [[0, ["stand", "notice", "rest"]], [9.0, "rest"], [13.0, "notice"], [13.4, "rest"], [17.0, ["stand", "notice"]]]}}
+ }
+}

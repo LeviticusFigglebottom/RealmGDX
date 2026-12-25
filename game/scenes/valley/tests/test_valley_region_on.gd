@@ -1,6 +1,6 @@
 extends SceneTree
 ## ValleyWorld.region_on(): the one static answer to "does a new valley get the country round Belorgard", the switch
-## build_valley reads when it is not told (REALM_REGION), and the answer JourneyPlaces.region_on() forwards to.
+## build_valley reads when it is not told (RegionSwitch: REALM_REGION if set, else the journey's own number, a new one's at the title), and the answer JourneyPlaces.region_on() forwards to.
 ## No world is built. Exit 0 on pass.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_valley_region_on.gd
 
@@ -31,7 +31,7 @@ func _run() -> void:
 	_ok(has, "ValleyWorld.region_on is a static method")
 	for v: String in ["1", "0", ""]:
 		OS.set_environment("REALM_REGION", v)
-		var want := v == "1"
+		var want := v == "1" or (v == "" and RegionSwitch.NEW_JOURNEYS >= RegionSwitch.NEAR)
 		_ok(bool(vw.call(&"region_on")) == want, "REALM_REGION=%s: ValleyWorld.region_on() is %s" % [v, want])
 		_ok(bool(jp.call(&"region_on")) == want, "REALM_REGION=%s: JourneyPlaces.region_on() agrees" % v)
 	OS.set_environment("REALM_REGION", was)

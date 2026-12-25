@@ -20,6 +20,7 @@ extends Node
 ## Per player slot (the scene's local slot); no singletons; no RNG.
 
 const NODE_NAME := "ValleyOrientation"
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const LineT := preload("res://quests/orientation/orientation_line.gd")
 const UiMetricsT := preload("res://ui/kit/ui_metrics.gd")
 const UiKeycapT := preload("res://ui/kit/ui_keycap.gd")
@@ -102,7 +103,7 @@ static func after_rest(valley: Node, rest_count_before: int, then := Callable(),
 	var sl := int(valley.get(&"local_slot"))
 	var ps: Dictionary = (s.get(&"surfaces") as Object).call(&"player_state", sl)
 	if int(ps.get("rest_count", 0)) <= rest_count_before:
-		return {"ok": false, "reason": "no rest"}
+		return {"ok": false, "reason": ScreenWords.w("valley.needs.no_rest")}
 	if at_flagon:
 		var o := of(valley)
 		o._event("at_flagon")
@@ -142,7 +143,7 @@ static func marta_opens(valley: Node, resp: Dictionary, store: Object) -> Dictio
 	if knows == LineT.MARTA_NEW or not (String((lines[0] as Dictionary).get("kind", "")) in ["greet", "personal_tie"]):
 		return resp
 	var tie: Dictionary = resp.get("personal_tie", {})
-	var words := LineT.marta_words(knows, String(tie.get("kind", "")), String(tie.get("item", "")))
+	var words := LineT.marta_words(knows, "known" if KnownHere.taken_over(o._session().get(&"journey")) else String(tie.get("kind", "")), String(tie.get("item", "")))
 	if words == "":
 		return resp
 	var out := resp.duplicate(true)
@@ -158,15 +159,15 @@ var _marta_heard: Dictionary = {}        # the people (a store's instance id) in
 ## day start; the Chronicle steps in whole hours and may already stand in the next day while the sky reads 23:54, so a
 ## sleep just before midnight woke a day late (+1866 min).
 static func sleep_until_morning(valley: Node, then := Callable()) -> Dictionary:
-	return pass_then(valley, sleep_minutes(posmod(visible_minute(valley), 1440)), SLEEP_TITLE, SLEEP_LINE, then)
+	return pass_then(valley, sleep_minutes(posmod(visible_minute(valley), 1440)), SLEEP_TITLE, ScreenWords.w(SLEEP_LINE), then)
 
 
 ## The card over a night's sleep, and over hours waited.
-const SLEEP_TITLE := "Night"
-const SLEEP_LINE := "You sleep, and the valley goes on without you."
-const WAIT_TITLE := "Waiting"
-const WORK_TITLE := "Work"
-const WAIT_LINE := "The hours go by."
+const SLEEP_TITLE := "valley.orientation.night"
+const SLEEP_LINE := "valley.orientation.you_sleep_and_the_valley_goes"
+const WAIT_TITLE := "valley.land.waiting"
+const WORK_TITLE := "valley.orientation.work"
+const WAIT_LINE := "valley.orientation.the_hours_go_by"
 
 
 ## Fewer minutes than this need no card, unless they cross midnight (a new day's board and prices).
@@ -184,7 +185,7 @@ static func pass_then(valley: Node, minutes: int, title: String, line: String, t
 	if behind_card(valley) and (minutes >= CARD_FROM_MIN or posmod(visible_minute(valley), 1440) + minutes >= 1440):
 		var t0 := int(((valley.get(&"session") as Object).get(&"chronicle") as Object).call(&"get_tick"))
 		var target := visible_minute(valley) + minutes
-		ValleyPassage.go(valley, minutes, title, line, then)
+		ValleyPassage.go(valley, minutes, ScreenWords.w(title), ScreenWords.w(line), then)
 		return {"ok": true, "passing": true, "from_tick": t0, "to_tick": target, "target_tick": target, "advanced_min": minutes}
 	var res := pass_minutes(valley, minutes)
 	if then.is_valid():
@@ -308,9 +309,26 @@ static var planted_day_stands := false     # a planted fault for test_n_waking_e
 ## each in yesterday's place, and no market day ever came to one who slept (ValleyClock follows this day). -1 without a sky.
 static func _sky_day_at(valley: Node, now: int, target: int) -> int:
 	var rig: Variant = valley.get(&"atmosphere_rig")
-	if not (rig is AtmosphereRig and is_instance_valid(rig)) or planted_day_stands:
+	if not (rig is AtmosphereRig and is_instance_valid(rig)) or planted_day_stands or planted_no_days:
 		return -1
-	return (rig as AtmosphereRig).get_day() + floori(float(target) / 1440.0) - floori(float(now) / 1440.0)
+	return day_base(valley, now) + floori(float(target) / 1440.0)
+
+
+## The sky's own count of days beside the game's (it counts from the journey's first): what it says now less the day of the
+## absolute minute `now`. Read before time passes and kept to the end, for `set_day_for` (cloud U: the Flagon's door, whose
+## hours pass in more than one piece).
+static func day_base(valley: Node, now: int) -> int:
+	var rig: Variant = valley.get(&"atmosphere_rig") if valley != null else null
+	return (rig as AtmosphereRig).get_day() - floori(float(now) / 1440.0) if rig is AtmosphereRig and is_instance_valid(rig) else 0
+
+
+## The sky stands at minute `target` with a count begun at `base`: its day goes with it.
+static func set_day_for(r: AtmosphereRig, target: int, base: int) -> void:
+	if not planted_no_days:
+		r.set_day(base + floori(float(target) / 1440.0))
+
+
+static var planted_no_days := false            # cloud U's planted fault (test_days_pass), the same as planted_day_stands
 
 
 ## The sky shows the minute `target` of its day `day`; what the Chronicle's whole steps did not take is owed on the clock. Returns the
@@ -488,7 +506,7 @@ func way_words() -> Dictionary:
 
 ## "You answer to Njal. Njal the ruler expects..." names one lord twice: "You answer to Njal, who expects...".
 static func _one_lord(t: String) -> String:
-	return RegEx.create_from_string("You answer to ([^.]+)\\. \\1(?: the [a-z]+)? ").sub(t, "You answer to $1, who ")
+	return RegEx.create_from_string("You answer to ([^.]+)\\. \\1(?: the [a-z]+)? ").sub(t, ScreenWords.w("valley.orientation.you_answer_to_1_who"))
 
 
 ## One thing he saw on the way in, by the world he picked (cloud PR; "" where nothing marks it).
@@ -545,7 +563,7 @@ func stable_terms(p_slot: int = -1) -> Dictionary:
 	var l := line()
 	var sl := slot if p_slot < 0 else p_slot
 	var earned := l != null and ("road" in (l.state(sl).get("done", []) as Array) or "road" in (l.state(sl).get("set_aside", []) as Array))
-	return {"earned": earned, "reason": "The crag-rats had two of my colts off the south paddock. You put them in the dirt." if earned else ""}
+	return {"earned": earned, "reason": ScreenWords.w("valley.orientation.the_crag_rats_had_two_of_my") if earned else ""}
 
 
 func _boot() -> void:
@@ -564,6 +582,9 @@ func _boot() -> void:
 	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
 	if not l.has_slot(slot) and _should_offer(cfg):
 		l.offer(slot, resolve_flavour(), resolve_drive(), _rest_count(), _bought_count())
+	if l.is_resident(slot):
+		var mine := road_offer()                # the same words on the corner card and in the journal (cloud PR)
+		l.resident_offer[slot] = {"title": String(mine.get("title", "")), "body": String(mine.get("body", ""))}
 	# A horse the line has given is Bramble's (prod-mount saves ownership; this only repairs a save that lacks it).
 	var st := l.state(slot)
 	if "stable" in (st.get("done", []) as Array) or ("stable" in (st.get("set_aside", []) as Array) and horse_is_theirs()):
@@ -670,7 +691,7 @@ func _grant_horse_for_line(p_slot: int) -> bool:
 func _offer_stable(on: bool, p_slot: int = -1) -> void:
 	var m := mounts()
 	if m != null and m.has_method(&"set_quest_offer"):
-		m.call(&"set_quest_offer", slot if p_slot < 0 else p_slot, on, "Ask Maud how a stranger might earn her")
+		m.call(&"set_quest_offer", slot if p_slot < 0 else p_slot, on, ScreenWords.w("valley.orientation.ask_maud_how_a_stranger_might"))
 
 
 func _on_mount_acquired(p_slot: int, _horse_id: String, _how: String) -> void:
@@ -956,8 +977,8 @@ func _resolve_tokens(t: String) -> String:
 	var map := {"{move}": InputPrompt.move_keys(slot), "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
 		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
 		"{open_market}": "open_market", "{open_ledger}": "open_ledger", "{rest_wait}": "rest_wait"}
-	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",
-		"heavy_attack": "hold left mouse", "cast_bolt": "G", "swap_weapon": "Q", "open_market": "the Market page", "open_ledger": "\\", "rest_wait": "N"}
+	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": ScreenWords.w("valley.orientation.right_mouse"), "attack": ScreenWords.w("valley.orientation.left_mouse"),
+		"heavy_attack": ScreenWords.w("valley.orientation.hold_left_mouse"), "cast_bolt": "G", "swap_weapon": "Q", "open_market": ScreenWords.w("valley.orientation.the_market_page"), "open_ledger": "\\", "rest_wait": "N"}
 	var out := t.replace("{horse}", String((LineT.data().get("horse", {}) as Dictionary).get("theirs" if horse_is_theirs() else "not_theirs", "")))
 	for tok: String in map.keys():
 		if not out.contains(tok):
@@ -1097,7 +1118,7 @@ func journal_actions(p_slot: int, entry: Dictionary) -> Array:
 	var l := line()
 	if l == null or p_slot != slot or String(entry.get("quest_kind", "")) != LineT.QUEST_KIND or not l.is_active(slot):
 		return []
-	return [{"id": "orientation:skip", "label": String(LineT.data().get("journal_skip_action", "Set the guided road aside"))}]
+	return [{"id": "orientation:skip", "label": String(LineT.data().get("journal_skip_action", ScreenWords.w("valley.orientation.set_the_guided_road_aside")))}]
 
 
 func _on_journal_action(p_slot: int, _quest_id: String, action_id: String) -> void:
@@ -1215,7 +1236,7 @@ func _yard_arms(lend: bool) -> void:
 	var vg: Variant = host.get(&"valley_gear")
 	if vg is ValleyGear and is_instance_valid(vg):
 		if lend:
-			(vg as ValleyGear).lend_practice_arms("Ser Aldric")
+			(vg as ValleyGear).lend_practice_arms(ScreenWords.w("valley.orientation.ser_aldric"))
 		else:
 			(vg as ValleyGear).return_loans()
 

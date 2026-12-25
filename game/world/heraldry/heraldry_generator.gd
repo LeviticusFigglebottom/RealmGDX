@@ -664,8 +664,8 @@ static func culture_id_from_index(culture_index: int, data_dir := "") -> String:
 	var order: Array = cat.get("culture_order", [])
 	if order.is_empty():
 		return "hearthfolk"
-	var idx := posmod(culture_index, order.size())
-	return String(order[idx])
+	var id := CultureRegistry.id_of(culture_index)      # the Chronicle's own number
+	return id if order.has(id) else String(order[posmod(culture_index, order.size())])
 
 
 # ===================================================================== Rule-of-Tincture & Validation

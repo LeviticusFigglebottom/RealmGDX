@@ -38,7 +38,7 @@ static func stand_trees(n: Node3D, made: Dictionary, mat: Material) -> void:
 
 
 ## The meshes of a made form under `n` (the studio uses the same).
-static func dress(n: Node3D, made: Dictionary, mat: Material, glow: Material, pool: Material) -> void:
+static func dress(n: Node3D, made: Dictionary, mat: Material, glow: Material, pool_mat: Material) -> void:
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, made["arrays"])
 	am.surface_set_material(0, mat)
@@ -60,8 +60,12 @@ static func dress(n: Node3D, made: Dictionary, mat: Material, glow: Material, po
 		ni.visible = false
 		n.add_child(ni)
 	var wv: PackedVector3Array = made["water"]
-	if wv.is_empty():
-		return
+	if not wv.is_empty():
+		pool(n, wv, pool_mat)
+
+
+## Still water (triangles `wv`) under `n`.
+static func pool(n: Node3D, wv: PackedVector3Array, pool_mat: Material) -> void:
 	var uv := PackedVector2Array()
 	var nm := PackedVector3Array()
 	for t in range(0, wv.size(), 3):
@@ -78,7 +82,7 @@ static func dress(n: Node3D, made: Dictionary, mat: Material, glow: Material, po
 	a[Mesh.ARRAY_TEX_UV] = uv
 	var wm := ArrayMesh.new()
 	wm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	wm.surface_set_material(0, pool)
+	wm.surface_set_material(0, pool_mat)
 	var wi := MeshInstance3D.new()
 	wi.mesh = wm
 	wi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

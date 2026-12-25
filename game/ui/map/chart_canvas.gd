@@ -399,6 +399,7 @@ func _lay_out() -> Array[Dictionary]:
 		out.append(w)
 	for w: Dictionary in out:
 		w["label"] = Rect2()
+		w["pile"] = _pile(w, out)
 	var named: Array[Dictionary] = out.duplicate()
 	var names: Array[Rect2] = []
 	var leads: Array[PackedVector2Array] = []
@@ -409,7 +410,7 @@ func _lay_out() -> Array[Dictionary]:
 		var fpx := _px(19.0 if w["what"] == "town" else (16.0 if w["what"] in ["goal", "dungeon"] else 14.5), 13.0)
 		w["px"] = fpx
 		var ts := name_font.get_string_size(String(w["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fpx)
-		var m: Rect2 = w["mark"]
+		var m: Rect2 = w["pile"]
 		var c := m.get_center()
 		var spots: Array[Vector2] = [Vector2(c.x - ts.x * 0.5, m.end.y + 1.0), Vector2(m.end.x + 4.0, c.y - ts.y * 0.5), Vector2(m.position.x - 4.0 - ts.x, c.y - ts.y * 0.5),
 				Vector2(c.x - ts.x * 0.5, m.position.y - ts.y - 1.0), Vector2(m.end.x + 2.0, m.end.y - 2.0), Vector2(m.position.x - ts.x - 2.0, m.end.y - 2.0),
@@ -418,16 +419,28 @@ func _lay_out() -> Array[Dictionary]:
 		for k2: float in ([16.0, 34.0, 56.0, 80.0, 110.0] if must or int(w["rank"]) <= 1 else [16.0, 34.0]):              # no room beside it: a little farther off
 			for q: Vector2 in [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2(1, 0.5), Vector2(-1, 0.5), Vector2(1, -0.5), Vector2(-1, -0.5), Vector2(0.5, 1), Vector2(-0.5, 1), Vector2(0.5, -1), Vector2(-0.5, -1)]:
 				spots.append(c + q * (m.size * 0.5 + ts * 0.5 + Vector2.ONE * k2) - ts * 0.5)
+		if must:                                          # from the middle of a crowd it may be any way out
+			for k2: float in [16.0, 34.0, 56.0, 80.0, 110.0, 150.0, 200.0]:
+				for n in 32:
+					var way := Vector2.DOWN.rotated(n * TAU / 32.0)
+					spots.append(c + way / maxf(absf(way.x), absf(way.y)) * (m.size * 0.5 + ts * 0.5 + Vector2.ONE * k2) - ts * 0.5)
 		if w["what"] == "off":
 			spots.push_front(Vector2(c.x - ts.x * 0.5, m.position.y - ts.y - 1.0))       # above: the road comes to it from below
-		var second := Rect2()                             # free, but a line would run through a name or a sign: only for one that must stand
+		var second := Rect2()                             # free, but its line would run through a name or a sign: only for one that must stand, and where it runs through fewest
+		var second_hits := 1 << 20
 		for o: Vector2 in spots:
 			var r := Rect2(o, ts).grow_individual(5.0, 0.0, 5.0, 0.0)
 			if not page.encloses(r) or taken.any(func(q: Rect2) -> bool: return q.intersects(r)):
 				continue
-			var lead := lead_of({"mark": m, "label": r})
-			if leads.any(func(l: PackedVector2Array) -> bool: return struck(r, l)) or names.any(func(q: Rect2) -> bool: return struck(q, lead)) or out.any(func(o2: Dictionary) -> bool: return o2 != w and struck((o2["mark"] as Rect2).grow(-2.0), lead)):
-				second = second if second.has_area() or not must else r
+			var lead := lead_of({"mark": w["mark"], "pile": m, "label": r})
+			var hits := 10 * (leads.filter(func(l: PackedVector2Array) -> bool: return struck(r, l)).size() + names.filter(func(q: Rect2) -> bool: return struck(q, lead)).size())
+			for o2: Dictionary in out:
+				if o2 != w and struck((o2["mark"] as Rect2).grow(-2.0), lead):
+					hits += 1 if o2["what"] == "hint" else 10
+			if hits > 0:
+				if must and hits < second_hits:
+					second = r
+					second_hits = hits
 				continue
 			w["label"] = r
 			break
@@ -438,7 +451,8 @@ func _lay_out() -> Array[Dictionary]:
 			names.append(w["label"])
 			leads.append(lead_of(w))
 	_lay_lands(taken, page)
-	return out
+	# A place not yet seen has no name to lose: its sign gives way to a line that had no other way out.
+	return out.filter(func(w: Dictionary) -> bool: return w["what"] != "hint" or not leads.any(func(l: PackedVector2Array) -> bool: return struck((w["mark"] as Rect2).grow(-2.0), l)))
 
 
 ## The names of the land lie where nothing else does, and give way to everything.
@@ -508,14 +522,34 @@ static func struck(r: Rect2, line: PackedVector2Array) -> bool:
 	return not Geometry2D.intersect_polyline_with_polygon(line, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])).is_empty()
 
 
+## The sign with those that lie on it (far off, his arrow and the goal stand on the town's own sign): its name and the line to
+## it begin at the edge of them all.
+static func _pile(w: Dictionary, out: Array[Dictionary]) -> Rect2:
+	var all: Rect2 = w["mark"]
+	var left := out.filter(func(o: Dictionary) -> bool: return o != w and (all.intersects(o["mark"]) or not WILD.has(o["what"])))
+	var more := true
+	while more:                                           # his arrow lies on the town, the goal on his arrow
+		more = false
+		for o: Dictionary in left.duplicate():
+			if all.intersects(o["mark"]):
+				all = all.merge(o["mark"])
+				left.erase(o)
+				more = true
+	return all
+
+
 ## From a sign to its name when that stands farther off than beside it: [from, to], else [].
 static func lead_of(w: Dictionary) -> PackedVector2Array:
 	var l: Rect2 = w["label"]
-	var m: Rect2 = w["mark"]
+	var m: Rect2 = w.get("pile", w["mark"])
 	if not l.has_area() or l.grow(11.0).intersects(m):
 		return PackedVector2Array()
 	var to := m.get_center().clamp(l.position + Vector2(4.0, 2.0), l.end - Vector2(4.0, 2.0))
-	return PackedVector2Array([m.get_center() + m.get_center().direction_to(to) * m.size.y * 0.5, to])
+	var way := m.get_center().direction_to(to)
+	var out_at := m.size.y * 0.5
+	if w.has("pile") and w["pile"] != w["mark"]:          # to the pile's edge, whichever side it leaves by
+		out_at = minf(m.size.x * 0.5 / maxf(absf(way.x), 0.001), m.size.y * 0.5 / maxf(absf(way.y), 0.001))
+	return PackedVector2Array([m.get_center() + way * out_at, to])
 
 
 static func _first(w: Dictionary) -> int:

@@ -54,7 +54,7 @@ const SAID: Array = [
 	["*lights another candle*", 1.2, {role = &"scholar", sex = &"f"}],
 	["*munches on cheese*", 1.7, {role = &"farmer", sex = &"f"}],
 	["*counts on their fingers*", 1.2, {role = &"merchant", sex = &"f"}],
-	["*fidgets*", 1.2, {}],
+	["*fiddles with something*", 1.2, {}],
 	["*rattles dice in a pocket*", 1.2, {role = &"commoner"}],
 	["*looks over a shoulder*", 0.95, {sex = &"f"}],
 	["*shudders* Wolves.", 1.2, {}],

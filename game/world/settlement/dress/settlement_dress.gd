@@ -414,6 +414,7 @@ static func plan_all(design: RegionDesign) -> void:
 	if doc.is_empty():
 		return
 	for rec: Dictionary in design.settlement_recs:
+		LoadTrace.tick()
 		plan_one(design, rec, doc)
 	design.index_site_pads()
 	for st: Dictionary in design.sites:
@@ -1451,27 +1452,38 @@ static func _prefab(sites: Object, craft: Craft, type: String, sd: int, drawn :=
 	return pf
 
 
-## The bytes of the arrays in `v`.
+## The bytes of the arrays in `v`. Workers run this side by side: only typed values are compared and counted, and no `match`
+## with names, whose first run by two threads at once can end the game (tools/op_lint).
 static func _bytes(v: Variant) -> int:
-	var n := 0
-	match typeof(v):
-		TYPE_ARRAY:
-			for x: Variant in v:
-				n += _bytes(x)
-			n += (v as Array).size() * 24
-		TYPE_DICTIONARY:
-			for k: Variant in v:
-				n += 48 + _bytes(v[k])
-		TYPE_PACKED_BYTE_ARRAY:
-			n = v.size()
-		TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_FLOAT32_ARRAY:
-			n = v.size() * 4
-		TYPE_PACKED_VECTOR2_ARRAY, TYPE_PACKED_FLOAT64_ARRAY, TYPE_PACKED_INT64_ARRAY:
-			n = v.size() * 8
-		TYPE_PACKED_VECTOR3_ARRAY:
-			n = v.size() * 12
-		TYPE_PACKED_VECTOR4_ARRAY, TYPE_PACKED_COLOR_ARRAY:
-			n = v.size() * 16
+	var t: int = typeof(v)
+	var n: int = 0
+	if t == TYPE_ARRAY:
+		var a: Array = v
+		for x: Variant in a:
+			n += _bytes(x)
+		n += a.size() * 24
+	elif t == TYPE_DICTIONARY:
+		var d: Dictionary = v
+		for k: Variant in d:
+			n += 48 + _bytes(d[k])
+	elif t == TYPE_PACKED_BYTE_ARRAY:
+		n = (v as PackedByteArray).size()
+	elif t == TYPE_PACKED_INT32_ARRAY:
+		n = (v as PackedInt32Array).size() * 4
+	elif t == TYPE_PACKED_FLOAT32_ARRAY:
+		n = (v as PackedFloat32Array).size() * 4
+	elif t == TYPE_PACKED_VECTOR2_ARRAY:
+		n = (v as PackedVector2Array).size() * 8
+	elif t == TYPE_PACKED_FLOAT64_ARRAY:
+		n = (v as PackedFloat64Array).size() * 8
+	elif t == TYPE_PACKED_INT64_ARRAY:
+		n = (v as PackedInt64Array).size() * 8
+	elif t == TYPE_PACKED_VECTOR3_ARRAY:
+		n = (v as PackedVector3Array).size() * 12
+	elif t == TYPE_PACKED_VECTOR4_ARRAY:
+		n = (v as PackedVector4Array).size() * 16
+	elif t == TYPE_PACKED_COLOR_ARRAY:
+		n = (v as PackedColorArray).size() * 16
 	return n
 
 

@@ -84,6 +84,8 @@ static func spoken(txt: String) -> String:
 		t = t.replace("  ", " ")
 	if t.ends_with(","):
 		t = t.trim_suffix(",") + "."            # an oath that ran into a stage direction ends there
+	if txt.strip_edges().begins_with("*") and t != "":
+		t = t.left(1).to_upper() + t.substr(1)  # "*hic* pardon": what is said begins there
 	if t.length() > 1 and t.begins_with("\"") and t.ends_with("\"") and t.count("\"") == 2:
 		t = t.substr(1, t.length() - 2)
 	return t
@@ -115,9 +117,27 @@ static func told(speaker: String, txt: String) -> String:
 	if act == "":
 		return "%s: %s" % [speaker, said] if said != "" else ""
 	act = act.substr(0, 1).to_lower() + act.substr(1)
+	if not act.get_slice(" ", 0).ends_with("s"):    # "hic", "tink, tink, tink": a noise, nothing one can say he does
+		act = ""
 	if said != "":
-		return "%s %s: %s" % [speaker, act, said]
+		return "%s %s: %s" % [speaker, act, said] if act != "" else "%s: %s" % [speaker, said]
 	return "%s %s." % [speaker, act] if act.contains(" ") else ""
+
+
+## A line of talk with what its speaker does told apart from what they say: "Dull as ditchwater. *Hums a tune*" gives
+## "Dull as ditchwater. *Marta hums a tune.*". What stays between asterisks is told, never said (the panel draws it as
+## such); a habit of one word is left to the figure to act.
+static func staged(speaker: String, txt: String) -> String:
+	var parts: Array = [spoken(txt)]
+	var opens := txt.strip_edges().begins_with("*")
+	var re := RegEx.new()
+	re.compile("[*][^*]+[*]")
+	for m: RegExMatch in re.search_all(txt):
+		var act := told(speaker, m.get_string())
+		if act != "":
+			parts.insert(0 if opens else parts.size(), "*%s*" % act)
+		opens = false
+	return " ".join(parts).strip_edges()
 
 
 static func _plain(txt: String) -> String:

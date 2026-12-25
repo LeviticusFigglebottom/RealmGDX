@@ -11,6 +11,7 @@ extends RefCounted
 ## fresh journey whose person serves (`journey.service`, ValleySession.boot_new_game); an older save has neither and
 ## plays on without it. Days are TownLife.today. No draws: the task is the day's turn. MULTIPLAYER_READY.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _ThemeData = preload("res://themes/theme_data.gd")
 const SUB := "towns/duty.json"
 const PART := "duty"
@@ -239,7 +240,7 @@ func _near(lv: Node, st: Dictionary, reach: float) -> bool:
 
 func _step_done(lv: Node, rec: Dictionary, st: Dictionary) -> void:
 	(rec["task"] as Dictionary)["step"] = int((rec["task"] as Dictionary)["step"]) + 1
-	TownDuty._toast(lv, say(lv, rec, String(st["said"])) + ("" if not step_of(rec).is_empty() else " " + say(lv, rec, "Now tell {boss}.")))
+	TownDuty._toast(lv, say(lv, rec, String(st["said"])) + ("" if not step_of(rec).is_empty() else " " + say(lv, rec, ScreenWords.w("town.duty.now_tell", {"boss": "{boss}"}))))
 
 
 static func _toast(lv: Node, text: String) -> void:

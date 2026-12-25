@@ -1,0 +1,68 @@
+class_name RegionSwitch
+extends RefCounted
+## THE switch of the open country (world/region): whether a journey has the country round Belorgard, and which one.
+##
+## `NEW_JOURNEYS` is what a journey begun today gets. It is decided once, when the journey begins, kept with the save
+## (`TRVL.country_rev`, docs/SAVES.md) and only read afterwards: a save without the number was played in the old valley, on its
+## houses' ground, and stays there for good. The one other case is a journey begun by the developer's switch before the number was
+## kept: it has the country's record (RegionLay) and so keeps its country.
+##
+## The environment's REALM_REGION wins over all of it, for tools and tests: "1" the country (its own number's, at least the near one), "0" the old valley, in every
+## journey and in the menu. Unset, as every player has it, the journey's own number holds.
+## REALM_COUNTRY=wide asks for the wide country in every journey BEGUN under it (tools, tests, a ride on the PC); a journey already
+## begun keeps its own number, whatever the variable says.
+
+const NONE := -1                   # the old valley, with nothing beyond its rim
+const NEAR := 0                    # the near country, by region_rules.json
+const WIDE := 1                    # the wide one, with a real town and a real, far city: wide_country.json laid over it
+## Raised by one whenever new journeys get another kind of country; what a lower number means is never changed again
+## (RegionPlanInputs.build).
+## The lead, 24 December 2026: the near one, until the wide one has been ridden on a real card.
+const NEW_JOURNEYS := NEAR
+const KEY := "country_rev"
+const UNSAID := -2                 # a save that does not carry the number
+
+## The journey being played, NEW_JOURNEYS while none is (the title, New Journey). Read by lists that know no session (DataRoot).
+static var _now := NEW_JOURNEYS
+
+
+## What a journey begun this moment gets.
+static func for_new() -> int:
+	return _told(WIDE if OS.get_environment("REALM_COUNTRY") == "wide" else NEW_JOURNEYS)
+
+
+## What `rev`, a journey's own number, comes to today.
+static func of(rev: int) -> bool:
+	return _told(rev) >= NEAR
+
+
+## Whether the journey being played (at the title: the one about to be begun) has the country.
+static func on() -> bool:
+	return of(_now)
+
+
+## This journey is the one being played now. Lists read under the other answer are read anew.
+static func play(rev: int) -> void:
+	var was := on()
+	_now = rev
+	if on() != was:
+		(load("res://core/data_root.gd") as GDScript).call(&"forget_shared")
+
+
+## No journey any more: the title asks for the next one.
+static func leave() -> void:
+	play(NEW_JOURNEYS)
+
+
+## The number of a save that was read: its own, else the country's if that journey ever laid one, else the old valley.
+static func of_save(said: int, laid: bool) -> int:
+	return said if said != UNSAID else (NEAR if laid else NONE)
+
+
+static func _told(rev: int) -> int:
+	match OS.get_environment("REALM_REGION"):
+		"1":
+			return maxi(rev, NEAR)
+		"0":
+			return NONE
+	return rev

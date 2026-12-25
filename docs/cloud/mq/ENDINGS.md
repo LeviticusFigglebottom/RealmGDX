@@ -1,0 +1,29 @@
+# The endings of the great lines a player has reached by keys
+
+One New Journey each, seed 11, by held keys, E and the cards' buttons (`story_play_lib.gd`), to the ending and a week beyond.
+39 of the 44 endings can be chosen; 5 only the world brings. An older count ("25 of 39", 23 December) was never written down
+by name and is not used here: this list names what ran, on `claude/cloud-mq-next6` on 24 and 25 December.
+
+| Ending | The way he took | Proved by |
+| --- | --- | --- |
+| below.sealed | listen, dig, who, deal, down, read, follow, toll, seal | `test_story_play_below`, `test_story_ends_by_keys` |
+| below.opened | listen, drink, who, deal, down, breath, toll, seam | `test_story_play_below_2` |
+| crown.crowned | carry, pardon, join, agree, open | `test_story_play_crown` |
+| crown.iron | hand, map, spy, allow, serve | `test_story_play_crown_2` |
+| faith.fraud | go, watch, soup, watch, write, count, cart, truth | `test_story_play_faith` |
+| faith.opened | go, carry, side, boy, keep, count, stand, doors | `test_story_play_faith_2` |
+| guilds.commune | ask, look, press, job, pay_pip, crack, green, commune | `test_story_play_guilds` |
+| guilds.knife_rules | pay, knife, job, crack, boss, deal | `test_story_play_guilds_2` |
+| past.answered | listen, time, leave, truth, pilgrim, forgive, talk, stand | `test_story_play_past` |
+| past.betrayed | listen, time, scrub, lie, thank, hand_over, through | `test_story_play_past_2` |
+| war.turncoat | sign, drill, strip, hold, obey, sell | `test_story_play_war` |
+| war.endless | sign, letter, half, hold, spare, terms, copy, truth (the dice lost; won, it is peace_made) | `test_story_play_war_2` |
+| wild.plough | talk, eat, coin, pay, plough, cut | `test_story_play_wild_2`, with the country ON |
+| wild.covenant | talk, show, follow, spare, pay, terms, covenant, rules | `test_story_play_wild`, with the country ON |
+
+**The world's own (no choice leads there):** crown.passed (the ruler changes), faith.martyred (the zealot dies), past.unsaid (the friend
+dies), war.paper_peace (peace comes), wild.reclaimed (the town falls). The bots reach them by the engine (`BOTS.md`).
+
+**The other 25** have a way by choices (`test_story_ends_by_keys`, SE1) and no named run yet. One of them:
+`godot --headless --path game --script res://tests/stories/test_story_ends_by_keys.gd -- line=crown end=council seed=11`
+(about eight minutes). Add a row here with every green run.

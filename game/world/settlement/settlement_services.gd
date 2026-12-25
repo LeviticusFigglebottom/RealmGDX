@@ -77,7 +77,7 @@ const WORDS_REL := "settlements/services.json"
 const _NEUTRAL_WORDS := {
 	"money": "%d", "buy": "Buy %s for %d", "buy_hint": "%d left. You hold %d.", "sell": "Sell %s for %d",
 	"sell_hint": "You carry %d.", "leave_stall": "Leave", "wares": "See what hangs on the boards", "wares_hint": "Arms, clothes and things for the road, bought and sold.", "chest": "Open your chest", "chest_hint": "The house keeps it for you. What lies in it weighs nothing on the road.", "stall_title": "%s's Wares", "stall_title_anon": "Wares",
-	"stall_body": "Wares at %s's own prices.", "fact_purse": "You hold", "fact_stall_purse": "Seller holds",
+	"stall_body": "Wares at %s's own prices.", "stall_road": "The %s came by the road from %s.", "fact_purse": "You hold", "fact_stall_purse": "Seller holds",
 	"bed_title": "A Bed", "bed_body": "%s keeps a bed for travellers.", "bed_body_anon": "A bed for travellers.",
 	"fact_night": "A night", "sleep": "Sleep here", "sleep_hint": "Sleep until morning.", "not_tonight": "Not tonight",
 	"trade_title": "Trade", "bought": "You buy %s for %d.", "sold": "You sell %s for %d.", "no_trade_why": "No trade: %s.",
@@ -162,12 +162,21 @@ static func points_of(design: RegionDesign, kit: Object = null) -> Array:
 		for r: Dictionary in c["residents"]:
 			names[String(r["id"])] = String(r["name"])
 		var gy := float(rec["ground_y"])
-		var wares := wares_of(rec, c)
+		var rk := "%d|%s" % [design.get_instance_id(), String(rec["id"])]
+		if not _road_cache.has(rk):                      # asked again every few seconds, for every place of the country
+			if _road_cache.size() > 1000:
+				_road_cache.clear()
+			_road_cache[rk] = road_brings(rec, design.settlement_recs)
+		var road: Dictionary = _road_cache[rk]
+		var wares := wares_of(rec, c, road.keys())
 		for si in (c["stalls"] as Array).size():
 			var st: Dictionary = ((c["stalls"] as Array)[si] as Dictionary).duplicate()
 			if (wares[si] as Array).is_empty():
 				continue
 			st["goods"] = wares[si]
+			for g: Variant in wares[si]:
+				if road.has(g) and not st.has("road"):
+					st["road"] = [String(g), String(road[g])]
 			var at := Vector3.INF
 			if st.has("piece_index"):
 				var pc: Dictionary = rec["centre_pieces"][int(st["piece_index"])]
@@ -192,6 +201,7 @@ static func points_of(design: RegionDesign, kit: Object = null) -> Array:
 
 
 static var _cast_cache := {}
+static var _road_cache := {}
 
 
 static func cast_of(rec: Dictionary, seed: int) -> Dictionary:
@@ -220,14 +230,33 @@ static func nearest(points: Array, pos: Vector3, reach_m: float) -> Dictionary:
 	return best
 
 
+## What the road brings the settlement: the market's goods that its nearest neighbours bring forth and it does not make, the nearest first:
+## good -> how the place it comes from is called here (settlement_people.json "stall_row" road_towns: how many towns count).
+static func road_brings(rec: Dictionary, all: Array) -> Dictionary:
+	var cf: Dictionary = SettlementPeople._data(SettlementPeople.PEOPLE_REL).get("stall_row", {})
+	var own: Array = (rec.get("goods", []) as Array).duplicate()
+	for b: Dictionary in rec.get("buildings", []):                 # what its own workshops make needs no road
+		own.append_array((cf.get("by_work", {}) as Dictionary).get(String(b.get("type", "")), []))
+	var out := {}
+	for o: Dictionary in SettlementPeople.nearest(rec, all, int(cf.get("road_towns", 4))):
+		for g: Variant in o.get("goods", []):
+			if ValleySurfaces.BASE_PRICES.has(StringName(str(g))) and not (g in own) and not out.has(g):
+				out[g] = SettlementPeople.neighbour_label(rec, o)
+	return out
+
+
 ## What each stall of the cast `c` lays out, in the order of c["stalls"], [] where nobody trades (settlement_people.json
 ## "stall_row"). The cast
 ## gives every stall the place's own goods, and a timber town's twenty stalls sold timber twenty times (QA AUDIT_6).
-static func wares_of(rec: Dictionary, c: Dictionary) -> Array:
+## `road`: what road_brings names; those come first in the rounds, then the usual ones the road has not brought.
+static func wares_of(rec: Dictionary, c: Dictionary, road: Array = []) -> Array:
 	var cf: Dictionary = SettlementPeople._data(SettlementPeople.PEOPLE_REL).get("stall_row", {})
 	var by_work: Dictionary = cf.get("by_work", {})
 	var by_people: Dictionary = cf.get("by_people", {})
-	var rounds: Array = cf.get("rounds", [])
+	var rounds: Array = road.map(func(g: Variant) -> Array: return [g])
+	for q: Array in cf.get("rounds", []):
+		if not (q.size() == 1 and road.has(q[0])):
+			rounds.append(q)
 	var types := {}
 	for b: Dictionary in rec["buildings"]:
 		types[String(b["id"])] = String(b["type"])
@@ -248,9 +277,9 @@ static func wares_of(rec: Dictionary, c: Dictionary) -> Array:
 			out.append([])
 			continue
 		var own: Variant = by_work.get(String(types.get(String(s["building"]), "")) if s.has("building") else String(work.get(String(s["seller"]), "")))
-		if own is Array and (s.has("building") or (a_row and at > 0 and not laid.has_all(own as Array))):
+		if own is Array and (s.has("building") or (at > 0 and not laid.has_all(own as Array))):
 			goods = own
-		elif a_row:
+		elif a_row or s.has("piece_index"):       # a small place's second stall has wares of its own too; its doors sell as they did
 			if at == 0:
 				goods = rec.get("goods", goods)
 			else:
@@ -283,6 +312,20 @@ static func tradable(goods: Array, rec: Dictionary) -> Array:
 			if ValleySurfaces.BASE_PRICES.has(StringName(str(g2))) and not (String(g2) in out):
 				out.append(String(g2))
 	return out
+
+
+## What the stalls of the country's settlement `sid` sell: {market: its id, goods: {good: true}}; {} for a place that has none (Belorgard's
+## market is the valley's own). Its market is opened, or priced anew.
+static func shelves_of(p_host: Object, sid: int, chronicle: Object = null, sky: Object = null) -> Dictionary:
+	var sf: ValleySurfaces = (p_host.get(&"session") as Object).get(&"surfaces")
+	var goods := {}
+	var rec := {}
+	for pt: Dictionary in points_of(design_of(p_host), kit_of(p_host)):
+		if String(pt["kind"]) == "stall" and int((pt["rec"] as Dictionary).get("settlement_id", 0)) == sid:
+			rec = pt["rec"]
+			for g: String in tradable((pt["stall"] as Dictionary).get("goods", []), rec):
+				goods[g] = true
+	return {} if rec.is_empty() else {"market": open_market(sf, rec, chronicle, sky), "goods": goods}
 
 
 # ------------------------------------------------------------------ trade and rest (pure)
@@ -435,9 +478,13 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	var seller := String(pt.get("seller", ""))
 	_card_ctx = {"kind": "stall", "pt": pt}
+	var body := word("stall_body") % place_name(rec)
+	var road: Array = (pt["stall"] as Dictionary).get("road", [])
+	if road.size() == 2 and String(road[0]) in goods:
+		body += " " + word("stall_road") % [ValleySurfaces.display_name(StringName(String(road[0]))).to_lower(), String(road[1])]
 	_ensure_card()
 	var res := _card.present(_with_material({"title": (word("stall_title") % seller.get_slice(" ", 0)) if seller != "" else word("stall_title_anon"),
-		"subtitle": place_name(rec), "body": word("stall_body") % place_name(rec),
+		"subtitle": place_name(rec), "body": body,
 		"facts": [{"k": word("fact_purse"), "v": word("money") % sf.coin_of(slot)}, {"k": word("fact_stall_purse"), "v": word("money") % int(m.merchant_coin)}],
 		"notice": notice, "choices": choices, "show_hints": true}))
 	_sync_modal()

@@ -220,6 +220,21 @@ float snow_lie(vec2 p) {
 	return vnoise(p * 0.55 + 13.0) * 0.58 + vnoise(p * 1.7 - 21.0) * 0.28 + vnoise(p * 5.3 + 7.0) * 0.14;
 }
 
+// How a crag's blocks turn the light at p: masses as broad as a house, and on them blocks where a pixel is small enough. In whole
+// blocks of two or three pixels and more, so that an edge is an edge; smooth, it lay on the mountain like a smear.
+vec3 crag_turn(vec3 p, float px) {
+	float b = exp2(ceil(log2(max(px * 2.5, 0.5))));
+	p = (floor(p / b + 0.002) + 0.5) * b;
+	vec3 q = p * vec3(0.043, 0.071, 0.043);
+	vec3 turn = vec3(vnoise3(q), vnoise3(q + 31.7), vnoise3(q - 17.3)) - 0.5;
+	float close = 1.0 - smoothstep(1.5, 5.0, px);
+	if (close > 0.0) {
+		q = p * vec3(0.15, 0.31, 0.15);
+		turn += (vec3(vnoise3(q - 7.1), vnoise3(q + 11.9), vnoise3(q + 53.3)) - 0.5) * 0.7 * close;
+	}
+	return turn;
+}
+
 // Fallen needles at p, each a finger long and lying as it fell: over 0 a pale one, under 0 a dark one.
 float needles(vec2 p) {
 	float tone = 0.0;
@@ -283,6 +298,7 @@ int far_cover(vec3 p, float slope, vec4 f, float hol, float wet, float px) {
 	if (slope > 1.0 + e * 0.8 || bare > 0.62) {
 		float warp = (vnoise(p.xz * 0.07 + vec2(4.0, -6.0)) - 0.5) * 5.0;
 		float ledge = mix(0.5, vnoise(vec2(p.y * 0.85 + warp, 7.5)), mid) * 0.6 + vnoise(p.xz * 0.31) * 0.4;
+		ledge += (vnoise3(p * vec3(0.047, 0.083, 0.047) + 9.0) - 0.5) * 0.55;      // turf holds on some ledges and not on others: on every one it drew a contour map
 		float hold = 0.50 + 0.28 * smoothstep(0.9, 1.9, slope) + f.z * 0.12;
 		m = ledge < hold ? M_ROCK : (ledge < hold + 0.05 ? M_SCREE : 0);
 	} else if (bare > 0.52) {
@@ -837,6 +853,16 @@ void fragment() {
 			rough = mix(rough, 0.48, water);
 			spec = mix(spec, 0.32, water);
 		}
+	}
+	if (far_ground && steep > 0.6) {
+		// A far cliff is a smooth sheet a few corners wide: lit so, it hung there like a curtain. Crags as broad as a house, and on them
+		// blocks where a pixel is small enough, turn its light; and every bed that juts shades the one under it.
+		float crag = smoothstep(0.6, 1.3, steep);
+		vec3 turn = crag_turn(world_pos, px);
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(turn * vec3(1.0, 0.7, 1.0), 0.0)).xyz * 1.2 * crag);
+		float bed = world_pos.y * 0.17 + (vnoise(world_pos.xz * 0.031 + 5.0) - 0.5) * 3.0 + turn.x * 0.5;
+		float foot = smoothstep(0.62, 0.95, 1.0 - fract(bed)) * (1.0 - smoothstep(2.0, 6.0, px));
+		alb *= 1.0 - 0.30 * crag * foot * smoothstep(0.35, 0.75, vnoise(vec2(floor(bed) * 7.3, (world_pos.x + world_pos.z) * 0.04)));
 	}
 	// Between two pieces of near ground a pixel falls through now and then. Under a wood's dark floor what lies below is dark, not
 	// a white row of dots; under snow or chalk it has the ground's own tone, where a dark one drew dotted lines.
