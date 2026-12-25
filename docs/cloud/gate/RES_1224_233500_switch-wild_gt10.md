@@ -54,7 +54,7 @@ test_toll_takers_strike and test_wild_places_change (4d04747b): the runner was r
 | test_wild_places_change | 4d04747b | pass | 505 | 4.2 | 0 |
 | test_valley_memory_data | 4d04747b | pass | 42 | 2.6 | 0 |
 | test_valley_memory_journey [--fixed-fps 60] | 4d04747b | **FAIL** rc=1 | 379 | 4.2 | 0 |
-| test_wild_evenings_journey -- preset=old_empire seed=11 (REALM_REGION=0) | d7bfed25 | pass | 636 | 4.5 | 0 |
+| test_wild_evenings_journey -- preset=old_empire seed=11 (REALM_REGION=0) | d7bfed25 | (green so; no row for seen.py) | 636 | 4.5 | 0 |
 | test_wild_scenic_reach | 4d04747b | pass | 223 | 4.3 | 0 |
 | test_wild_scenic_stand | 4d04747b | **FAIL** rc=1 | 1979 | 4.6 | 0 |
 | test_onward_journey | 4d04747b | pass | 552 | 4.2 | 0 |
@@ -65,7 +65,7 @@ test_toll_takers_strike and test_wild_places_change (4d04747b): the runner was r
 | test_onward_villages | 4d04747b | **FAIL** rc=-15 | 1050 | 4.3 | 1 |
 | test_place_troubles_journey | 4d04747b | pass | 450 | 4.8 | 0 |
 | test_place_troubles_journey_2 | 4d04747b | pass | 396 | 4.7 | 0 |
-| test_onward_villages (REALM_REGION=0) | 4d04747b | pass | 555 | 4.5 | 0 |
+| test_onward_villages (REALM_REGION=0) | 4d04747b | (green so; no row for seen.py) | 555 | 4.5 | 0 |
 
 **test_wild_evenings_journey** @ d7bfed25 (rc=1, 1631 s)
 ```
