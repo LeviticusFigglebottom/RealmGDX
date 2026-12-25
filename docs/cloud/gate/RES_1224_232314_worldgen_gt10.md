@@ -4,6 +4,8 @@
 
 **Taken by GT10, 23:25 UTC: test_culture_forms, test_settlement_looks, test_settlement_placement, test_wild_country_data, test_every_script_loads, test_wild_country_nests** (seen.py: RUN; nests LOOK, and this branch changes what stands at the places). What is not named here is free.
 
+00:30 UTC: what has not begun waits behind the rehearsal of the switch, by the lead's word of 19:32 ET. Free for whoever has room.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_country_data | e836d2c9 | pass | 185 | 2.7 | 0 |
