@@ -22,6 +22,7 @@ extends SceneTree
 ##   GATE_PART=1 godot --headless --path game --script res://tests/townlife/test_town_services_gate.gd
 
 const LC := preload("res://tests/life/life_country.gd")
+const Lab := preload("res://world/settlement/tools/town_lab.gd")
 const PARTS := {
 	"1": "5:hearthfolk/village,fjordfolk/town,imperial/village;6:clanfolk/town,fenfolk/village,wellfolk/town;7:steppe_riders/village,canopy_kin/town,hedgefolk/village;8:forgefolk/town,hearthfolk/town,fjordfolk/village",
 	"2": "9:hearthfolk/town,fjordfolk/village,imperial/town;10:clanfolk/village,fenfolk/town,wellfolk/village;11:steppe_riders/town,canopy_kin/village,hedgefolk/town;12:forgefolk/village,imperial/village,clanfolk/town",
@@ -58,7 +59,7 @@ func _run() -> void:
 		var seed_val := list[bi].get_slice(":", 0).to_int()
 		var places := list[bi].get_slice(":", 1).split(",", false)
 		SettlementPlanner.tool_tiers = Array(places).map(func(p: String) -> int: return int(TIER[p.get_slice("/", 1)]))
-		SettlementPlanner.tool_facts = Array(places).map(func(p: String) -> Dictionary: return {"culture": p.get_slice("/", 0)})
+		SettlementPlanner.tool_facts = Array(places).map(func(p: String) -> Dictionary: return Lab.facts_of("%s:%s" % [p.get_slice("/", 1), p.get_slice("/", 0)]))      # the whole plan: the Chronicle's own names its tier
 		c = LC.new()
 		if not await c.boot_seed(self, "gate_%d" % seed_val, seed_val, {}):
 			_line(false, "seed %d boots" % seed_val)

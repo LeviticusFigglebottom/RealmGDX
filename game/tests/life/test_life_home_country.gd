@@ -33,6 +33,9 @@ func hl() -> ValleyHomesLife:
 
 
 func _run() -> void:
+	# STAGED: a village, a town, a village (as the services' gate lays them), whatever the seed's history made of them.
+	SettlementPlanner.tool_tiers = [1, 2, 1]
+	SettlementPlanner.tool_facts = ["village:hearthfolk", "town:imperial", "village:fjordfolk"].map(func(p: String) -> Dictionary: return preload("res://world/settlement/tools/town_lab.gd").facts_of(p))
 	c = LC.new()
 	if not c.gate("HC0a", await c.boot(self, "home_country"), "New Journey with the country"):
 		quit(await c.end("LIFE HOME COUNTRY"))

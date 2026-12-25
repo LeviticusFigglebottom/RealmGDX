@@ -108,13 +108,16 @@ func _arrested(limit_s := 160.0) -> bool:
 
 
 func _run() -> void:
+	# STAGED: a village, a town, a village (as the services' gate lays them), whatever the seed's history made of them.
+	SettlementPlanner.tool_tiers = [1, 2, 1]
+	SettlementPlanner.tool_facts = ["village:hearthfolk", "town:imperial", "village:fjordfolk"].map(func(p: String) -> Dictionary: return preload("res://world/settlement/tools/town_lab.gd").facts_of(p))
 	c = LC.new()
 	if not c.gate("LC0", await c.boot(self, "law_country"), "New Journey with the country"):
 		quit(await c.end("LIFE LAW COUNTRY"))
 		return
 	var village: Dictionary = c.nearest(["village"])
 	var town: Dictionary = c.nearest(["town", "city"])
-	if not c.gate("LC0b", not village.is_empty() and not town.is_empty(), "a village and a town", "%s, %s" % [village.get("name", "-"), town.get("name", "-")]):
+	if not c.gate("LC0b", not village.is_empty() and not town.is_empty(), "a village and a town", "%s, %s of %s" % [village.get("name", "-"), town.get("name", "-"), str(SettlementServices.design_of(c.v).settlement_recs.map(func(r: Dictionary) -> String: return "%s %s %s sid %d" % [r.get("id"), r.get("name"), r.get("tier"), int(r.get("settlement_id", 0))]))]):
 		quit(await c.end("LIFE LAW COUNTRY"))
 		return
 	_roles()
