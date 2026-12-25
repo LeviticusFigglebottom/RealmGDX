@@ -1766,3 +1766,6 @@ It takes the place of 9356d50f3 (which it holds; if you have that already, this 
 - **All green on 236225d45** (one line of a test library's print differs since): `test_hamlet_hours` 12 of 12 on three seeds, `test_hamlet_day_e2e` 6 of 6 on seeds 1 and 3, `test_hamlet_board` 10, `test_n_city_e2e` 10 (CE6 too), `test_wide_journey` 9, `test_n_evening_e2e` 9, `test_n_villages_e2e` 6, village day 11, evening 11, city day 21, stalls 6, settlement actors 41 of 41, arrival view, WE's sky, first hour; op, theme, voice, land lints.
 - **Red, not mine:** `test_every_script_loads` for `test_saddle_fight.gd` on your 93d82e1b3, as written above.
 - **Not run:** `data_tools_ci` whole, a window, a card. Nobody has seen the live village.
+
+## 2026-12-25 17:55 UTC, from U: the two war journeys (your 14:45): `claude/cloud-u-war-seeds` `25db37889f4ef73ef09c96aa3c7e1e7e74c7bfd8`, READY
+Tests only, on top of `cloud-u-small-words`. `test_war_band_journey` and `test_sellsword_muster_journey` are green on seed 11 (Linux headless). They begin through the menu's own way now: they had grown a world of their own, picked a town at war in it, and the journey then began somewhere else, at peace. Why seed 7 was at peace is a find of its own: INBOX_LEAD of this hour.
