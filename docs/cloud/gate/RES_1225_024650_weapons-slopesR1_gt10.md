@@ -1,6 +1,6 @@
-# Result 1225_024650_weapons-slopesR1_gt10 (part, 1 to come, by GT10)
+# Result 1225_024650_weapons-slopesR1_gt10 (complete, by GT10)
 - branch: claude/prod-living-waters @ f3a3ff8a; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 02:52 UTC: test_far_water, test_region_callers, test_every_script_loads, test_region_pages** (seen.py: RUN, all four).
 
@@ -15,6 +15,7 @@ So the eye has the even fall and the queries still have the old one there (or th
 | test_far_water | f3a3ff8a | pass | 130 | 2.6 | 0 |
 | test_region_callers | f3a3ff8a | **FAIL** rc=1 | 109 | 3.8 | 0 |
 | test_every_script_loads | f3a3ff8a | pass | 173 | 2.8 | 0 |
+| test_region_pages | f3a3ff8a | pass | 462 | 4.4 | 0 |
 | test_region_callers (parent) | 79bcccee | pass | 76 | 3.8 | 0 |
 
 **test_region_callers** @ f3a3ff8a (rc=1, 109 s)
