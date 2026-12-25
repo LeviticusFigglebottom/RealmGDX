@@ -1,7 +1,7 @@
 class_name TownFair
 extends RefCounted
-## Cloud CT, row A110: the fair. Once in each season the walked town's market day nearest that season's feast is a fair, spoken
-## of for days before: more of the visiting traders come (TownVisitors), each with one rare thing sold on no other day (their
+## Cloud CT, row A110: the fair. Once in each season, on the first day of that season's feast (without one, on the market day
+## nearest the season's middle), the walked town has a fair, spoken of for days before: more of the visiting traders come (TownVisitors), each with one rare thing sold on no other day (their
 ## file's `rare` row, TownModel.rows_of), and two games stand on the square by the interact key.
 ##   the butts   three arrows, each at a mark of the player's choosing (more points, longer odds), with the wind as it is or once
 ##               waited for; what must be beaten is what the town's own people have shot, by the same rules
@@ -27,6 +27,8 @@ const TRIES := 240          # bouts fought out to say an honest chance
 
 ## The planted fault (tests): true lets a second try be paid for at the same fair.
 static var planted_twice := false
+## The planted fault (tests): the fair on the market day nearest the feast, under the feast's name (AUDIT_11 row 6: over before it began).
+static var planted_market := false
 
 static var _year_asked: Array = [0, 0, 0, null]
 static var _year_said := ""
@@ -71,8 +73,9 @@ static func _draw(seed: int, ent: int, key: int, day: int) -> float:
 
 # ------------------------------------------------------------------ the day (pure)
 
-## The fairs of the calendar year that holds `day`, in order: [{day, season (0..3), name}]. Each season's is the market day nearest
-## its feast (the culture's first holiday there with one of `calendar.activities`), or nearest the season's middle where it has none.
+## The fairs of the calendar year that holds `day`, in order: [{day, season (0..3), name}]. Each season's is the first day of its
+## feast (the culture's first holiday there with one of `calendar.activities`), under the feast's name. Where the season has none, or
+## the town chooses its council on that day or the next, it is the market day nearest it, under the season's own name.
 static func fairs_of_year(seed: int, town: Dictionary, cid: String, day: int) -> Array:
 	var dpy := int((TownRhythm.doc().get("calendar", {}) as Dictionary).get("days_per_year", 360))
 	# Asked in every frame by the traders and the games. A year's fairs hang on the year, the people's feasts, the town's market day
@@ -102,6 +105,7 @@ static func _work_out_year(seed: int, town: Dictionary, cid: String, day: int) -
 	for si in 4:
 		var target := si * dps + roundi(dps * float(my.get("middle", 0.5)))
 		var title := String((doc().get("seasons", []) as Array)[si])
+		var feast := ""
 		var found := false
 		for act: Variant in (my.get("activities", []) as Array):
 			for h_v: Variant in (TownRhythm._culture(cid).get("holidays", []) as Array):
@@ -116,8 +120,13 @@ static func _work_out_year(seed: int, town: Dictionary, cid: String, day: int) -
 				target = at
 				var nm := String((names.get(String(h.get("id", "")), {}) as Dictionary).get("name", ""))
 				if nm != "":
-					title = word("named", {"feast": _big(nm.trim_prefix("the ").trim_prefix("The "))})
+					feast = word("named", {"feast": _big(nm.trim_prefix("the ").trim_prefix("The "))})
 		var d := year * dpy + target
+		if feast != "" and (planted_market or TownElection.next_day(d) > d + 1):
+			title = feast
+			if not planted_market:
+				out.append({"day": d, "season": si, "name": title})
+				continue
 		var off := posmod(TownRhythm.market_offset(seed, town) - d, every)      # the next market day on or after the feast
 		out.append({"day": d + off if off * 2 <= every else d + off - every, "season": si, "name": title})
 	return out

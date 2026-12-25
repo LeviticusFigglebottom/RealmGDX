@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ## Who comes is drawn by the week (`who`), so the same three stand there after a load and nothing is saved but what a slot
 ## did at a stall (TownLifeLog's business record). Nobody comes to a town under siege or with the plague (`stay_away`).
-## On any other day there is no stall, no prompt and no body: TownLife.businesses() asks `today` for them.
+## A fair (TownFair) brings them on its own day, market day or not. On any other day there is no stall, no prompt and no body: TownLife.businesses() asks `today` for them.
 ## RNG: RealmRng STREAM_TWN_LIFE, keys 0x7300.. (this part's namespace).
 
 const PART := "visitors"
@@ -73,7 +73,7 @@ func on_day(tl: Object, lv: Node, day: int) -> Array:
 		return _cache
 	_cache_key = key
 	_cache = []
-	if not away and is_market(seed, town, day):
+	if not away and (is_market(seed, town, day) or not fair.is_empty()):
 		for kid: String in who(seed, _week(day), int(TownFair.doc().get("traders", 4)) if not fair.is_empty() else -1):
 			if _cache.size() < at.size() and not TownCatalog.kind(kid).is_empty():
 				var b := TownModel._make(seed, town, kid, 700 + _cache.size(), "visit:" + kid, at[_cache.size()])

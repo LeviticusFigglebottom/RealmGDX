@@ -60,9 +60,10 @@ crosses the square to you if you owe. The card names the law and waits: you do n
 | --- | --- | --- |
 | Pay | today's toll and all that is owed from before | the due; it enters the realm's treasury |
 | No coin | written against you, asked for the next time | he takes what you have, the rest is arrears |
-| Refuse | the sum stays owed, a deed against your standing with the realm (a graver one the second time), talk | arrears with a surcharge, the deed, unrest in the town, the ruler's regard |
+| Refuse | the sum stays owed, a deed against your standing with the realm (a graver one the second time), talk | arrears with a surcharge, the deed, unrest in the town, the ruler's regard, each by the size of the sum: the whole from 50 copper on, a tenth for five, more for who has refused before (`refuse_whole_cp`) |
 | Walk on without a word | the same refusal, and he calls it after you | the same |
-| Turn back the way you came | nothing; asked again when you come again | (walking off is a refusal) |
+| Turn back the way you came | nothing; asked again when you come again | (walking off is a refusal, and closing the card says so) |
+| Never met him | nothing | nothing is owed for that visit; the next collector asks anew, once |
 
 A refused toll does not move the Chronicle's unrest: five points of unrest a day for two copper would be out of all measure.
 

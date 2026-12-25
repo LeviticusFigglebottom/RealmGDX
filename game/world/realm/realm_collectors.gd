@@ -10,8 +10,10 @@ extends RefCounted
 ##                `politics.tithe_war_bp` per war, on purse + `tithe.holdings_share_bp` of the deed value of the slot's
 ##                holdings in that realm, plus arrears. Pay (a small civic deed), plead (relief by rank in the realm,
 ##                `tithe.plead_relief_bp_by_rank`, once a visit) or refuse (a deed against the realm's ledger
-##                standing, a rumour told in the square, the debt carried with a surcharge). A slot that never comes
-##                to the board has the due written as arrears when he leaves. Every number is on the card.
+##                standing, a rumour told in the square, the debt carried with a surcharge), by the size of the sum
+##                (`refusal_share`). Who has been before him and gave no answer has the due written as arrears when he
+##                leaves; who never met him (away, asleep) owes nothing for that visit: the next one asks anew, once.
+##                Every number is on the card.
 ##   b. TOLL      the bridge on the west road has a named bridge-warden. Crossing it once a day costs the toll:
 ##                `politics.toll_base_cp` raised by the realm's treasury pressure (treasury per head under
 ##                `toll.treasury_per_head_full`) and by each war, capped at `politics.toll_max_cp`. Sworn and above
@@ -67,6 +69,10 @@ const TAX_OP := &"realm_tax"
 const TAX_PAID := 0
 const TAX_PLEADED := 1
 const TAX_REFUSED := 2
+
+## Planted faults (tests): who was away is written down as before; every refusal costs the whole.
+static var planted_absent_owes := false
+static var planted_whole := false
 
 ## The ValleySession, held weakly (its GameSession owns this object).
 var session: Object:
@@ -382,6 +388,9 @@ func _close_visit(now: int) -> void:
 			continue
 		var left := int(due.get("amount", 0))
 		due["outcome"] = "absent"
+		if not bool(due.get("met", false)) and not planted_absent_owes:
+			st["arrears"] = int(due.get("arrears", 0))          # what he owed before stands as it stood; nobody asked him today
+			continue
 		if left <= 0:
 			continue
 		st["arrears"] = left
@@ -418,6 +427,22 @@ func assess(slot: int) -> Dictionary:
 	return due
 
 
+## How much of a refusal's price (the town's unrest, the ruler's and officers' opinion) `amount` copper costs, in 1/10000:
+## the whole from `refuse_whole_cp` on; a refuser of old pays for each time before as well.
+func refusal_share(slot: int, amount: int) -> int:
+	if planted_whole:
+		return BP
+	var whole := maxi(1, int((_texts().get("tithe", {}) as Dictionary).get("refuse_whole_cp", 50)))
+	return clampi(amount * BP / whole * (1 + int(_st(slot).get("refusals", 0))), 100, BP)
+
+
+## What a refusal would cost `slot` now, in words for the card.
+func refusal_hint(slot: int) -> String:
+	var amount := int(assess(slot).get("amount", 0))
+	var full := int(_tax_state(slot, int(visit.get("realm", 0)), int(visit.get("settlement", 0))).get("refuse_opinion", 0))
+	return _fill(_line("collector_refusal_hint"), _visit_vars({"amount": amount, "opinion": maxi(1, full * refusal_share(slot, amount) / BP)}))
+
+
 ## Whether the collector is in the valley now (between his arrival and leaving).
 func collector_here() -> bool:
 	return bool(visit.get("open", false))
@@ -428,6 +453,7 @@ func tithe_card(slot: int) -> Dictionary:
 	if not collector_here():
 		return {"title": "The notice board", "body": _line("tithe_gone"), "facts": [], "choices": [{"id": "leave", "text": "Leave", "enabled": true}]}
 	var due := assess(slot)
+	due["met"] = true
 	var vars := _visit_vars(_due_vars(slot, due))
 	var war := int(visit.wars) > 0
 	var facts: Array[Dictionary] = [
@@ -460,8 +486,8 @@ func tithe_card(slot: int) -> Dictionary:
 			{"id": "plead", "text": "Plead for relief", "hint": "%s of %s: %s off" % [RankPrivileges.rank_label(int(rk.get("rank_index", 0))),
 				String(visit.realm_name), _pct(relief_bp)] if relief_bp > 0 else "Relief is for the realm's own (Initiate and above)",
 				"enabled": not done and not bool(due.pleaded) and int(due.amount) > 0},
-			{"id": "refuse", "text": "Refuse", "hint": "The debt stays on the roll with a surcharge; the realm and the square remember", "enabled": not done and int(due.amount) > 0},
-			{"id": "leave", "text": _line("collector_silent"), "hint": _line("collector_silent_hint"), "enabled": true} if not done and int(due.amount) > 0 \
+			{"id": "refuse", "text": "Refuse", "hint": refusal_hint(slot), "enabled": not done and int(due.amount) > 0},
+			{"id": "leave", "text": _line("collector_silent"), "hint": _fill(_line("collector_silent_hint"), vars), "enabled": true} if not done and int(due.amount) > 0 \
 				else {"id": "leave", "text": "Step away", "hint": "He stays until evening", "enabled": true},
 		],
 		"show_hints": true,
@@ -539,18 +565,19 @@ func tithe_act(slot: int, choice: String) -> Dictionary:
 			return {"ok": true, "outcome": "relief", "text": ok, "relief": relief, "amount": int(due.amount), "rank": ri}
 		"refuse":
 			var n := int(st.get("refusals", 0))
+			var share := refusal_share(slot, amount)
 			st["refusals"] = n + 1
 			st["arrears"] = amount
 			due["outcome"] = "refused"
 			var text2 := _fill(_line("tithe_refused"), _visit_vars({"amount": amount}))
-			var chron2 := submit_tax(slot, TAX_REFUSED, 0)
+			var chron2 := submit_tax(slot, TAX_REFUSED, share)
 			var eff2 := effect_text(chron2)
 			if eff2 != "":
 				text2 += " " + eff2
 			due["text"] = text2
 			due["chronicle"] = chron2
 			var kind := String(tc.get("refuse_deed_again", "Threaten")) if n > 0 else String(tc.get("refuse_deed", "Trespass"))
-			var deed2 := _deed(slot, kind, clampf(1.0 + 0.5 * float(n), 0.1, 5.0))
+			var deed2 := _deed(slot, kind, clampf((1.0 + 0.5 * float(n)) * float(share) / float(BP), 0.1, 5.0))
 			var rum := _fill(_rumour_line("tithe_refused"), _visit_vars({"player": _player_name(slot)}))
 			for s2: int in _slots_here():
 				_rumour(s2, "tithe_refused_%d_%d" % [int(visit.day), slot], rum, now)
@@ -562,7 +589,7 @@ func tithe_act(slot: int, choice: String) -> Dictionary:
 			if bool(chron2.get("ok", false)):
 				_notify(slot, "event.TaxCollector", text2, now, 0.6)
 			_poll(now)
-			return {"ok": true, "outcome": "refused", "text": text2, "amount": amount, "deed": deed2, "deed_kind": kind, "chronicle": chron2}
+			return {"ok": true, "outcome": "refused", "text": text2, "amount": amount, "share_bp": share, "deed": deed2, "deed_kind": kind, "chronicle": chron2}
 	return {"ok": false, "reason_text": ""}
 
 
@@ -609,7 +636,7 @@ func _tax_state(slot: int, rid: int, sid: int) -> Dictionary:
 
 ## Sends the slot's answer to the collector to the Chronicle (OP_P_TAX): through the session's CommandBus when the
 ## slot is on it (else straight to the Chronicle, a bare host), then runs the Chronicle on until P0 has taken it (the
-## slot's client_seq moves; at most an hour, as RealmBattle). Returns {ok, reason, outcome, paid_cp, realm,
+## slot's client_seq moves; at most an hour, as RealmBattle). `paid_cp` of a refusal is its share (`refusal_share`). Returns {ok, reason, outcome, paid_cp, realm,
 ## settlement, treasury_before/after/delta (coin), unrest_before/after (0..1), regard_before/after (the ruler's
 ## opinion of the slot's person), officers_before/after (the officers' mean), cp_per_coin, town}.
 func submit_tax(slot: int, outcome: int, paid_cp: int) -> Dictionary:
@@ -671,7 +698,8 @@ func effect_text(r: Dictionary) -> String:
 	if not bool(r.get("ok", false)):
 		return ""
 	if int(r.get("outcome", TAX_PAID)) == TAX_REFUSED:
-		return _fill(_line("tithe_effect_refused"), _visit_vars({
+		var seen := roundi(float(r.unrest_before) * 100.0) != roundi(float(r.unrest_after) * 100.0)
+		return _fill(_line("tithe_effect_refused" if seen else "tithe_effect_refused_small"), _visit_vars({
 			"town": session.call(&"settlement_name", int(r.settlement)) if session.has_method(&"settlement_name") else String(r.get("town", "")),
 			"unrest_before": "%d%%" % int(round(float(r.unrest_before) * 100.0)),
 			"unrest_after": "%d%%" % int(round(float(r.unrest_after) * 100.0)),

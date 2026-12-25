@@ -270,14 +270,15 @@ func _tithe(book: RealmLawBook) -> void:
 	c0 = p.purse()
 	await _click("refuse")
 	var said := String((_rc().log.back() as Dictionary).text)
-	_ok("TITHE", "\"Refuse\": arrears, unrest, the realm's regard", p.purse() == c0 and int(_rc().slot_state(0).arrears) > 0 and _standing() < s0 and said.contains("Unrest"), said)
+	_ok("TITHE", "\"Refuse\": arrears, unrest, the realm's regard", p.purse() == c0 and int(_rc().slot_state(0).arrears) > 0 and _standing() < s0 and said.contains("worse of you"), said)
 	await p.close_all()
 	if not _ok("TITHE", "and the week after, with the surcharge", await _met()):
 		return
 	var owed := int(_rc().assess(0).amount)
 	await p.press(&"ui_cancel")
 	await _frames(4)
-	_ok("TITHE", "Esc: the question stands", not _view().ask.is_empty() and String(_rc().assess(0).outcome) == "")
+	var warned := " ".join(PackedStringArray(p.new_toasts()))
+	_ok("TITHE", "Esc: the question stands, and he is told what walking off means", not _view().ask.is_empty() and String(_rc().assess(0).outcome) == "" and warned.contains("it is a refusal"), warned)
 	await _walk(_me() + Vector2(0.0, 9.0), false)
 	await _frames(4)
 	var told: Array = p.new_toasts()

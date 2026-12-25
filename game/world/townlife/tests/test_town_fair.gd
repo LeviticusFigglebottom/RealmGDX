@@ -1,7 +1,7 @@
 extends SceneTree
 ## Cloud CT, row A110: the fair's rules, pure (TownFair, TownVisitors, TownModel, TownArena; no world).
-##   FA1  four fairs a year in every culture, one a season, each on a market day within half a week of the culture's own feast there
-##        (or the season's middle); the first on or after a day is found from any day; planted: a day beside one is none
+##   FA1  four fairs a year in every culture, one a season: under a feast's name on that feast's own first day (TownFeast's calendar),
+##        under the season's name on a market day; planted: the fair of old, over before its feast began (AUDIT_11 row 6); the first on or after a day is found from any day; planted: a day beside one is none
 ##   FA2  every trader brings one rare thing to a fair, one of it, and to no market; planted: the same stall without the fair
 ##   FA3  the butts: what the button says is what is thrown (4000 arrows a mark), never told better than it is; a better archer, a
 ##        stiller wind and a nearer mark are each surer
@@ -48,6 +48,15 @@ func _ok(id: String, ok: bool, what: String, detail := "") -> void:
 	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
 
 
+## Whether a fair stands where its name says: the feast's on the first day the feast is kept, the season's on a market day.
+func _in_its_place(cid: String, f: Dictionary, off: int) -> bool:
+	var d := int(f["day"])
+	if String(f["name"]) == String((TownFair.doc()["seasons"] as Array)[int(f["season"])]):
+		return posmod(d, 7) == off
+	var h := TownFeast._on(cid, d)
+	return not h.is_empty() and int(h["first"]) == d and String(f["name"]).to_lower().contains(String(h["name"]).to_lower().trim_prefix("the "))
+
+
 ## Three arrows shot with some sense: the surest way still open to pass `best`. Returns the points.
 func _shoot(day: int, level: float, best: int, slot := 0) -> int:
 	var marks: Array = TownFair.doc()["butts"]["marks"]
@@ -79,7 +88,7 @@ func _run() -> void:
 		var fs := TownFair.fairs_of_year(11, TOWN, cid, 5 * 360 + 100)
 		for i in fs.size():
 			var d := int(fs[i]["day"])
-			if posmod(d, 7) != off or int(fs[i]["season"]) != i or absi(d - (5 * 360 + 45 + 90 * i)) > 49 or String(fs[i]["name"]).length() < 8 or String(fs[i]["name"]).contains("{"):
+			if not _in_its_place(cid, fs[i], off) or int(fs[i]["season"]) != i or absi(d - (5 * 360 + 45 + 90 * i)) > 49 or String(fs[i]["name"]).length() < 8 or String(fs[i]["name"]).contains("{"):
 				bad.append([cid, fs[i]])
 		if fs.size() != 4:
 			bad.append(cid)
@@ -106,7 +115,15 @@ func _run() -> void:
 		if f.is_empty() or int(f["day"]) < d or int(f["day"]) - d > 200:
 			bad.append(d)
 		seen[int(f.get("day", 0))] = true
-	_ok("FA1", bad.is_empty() and seen.size() in [8, 9], "a fair a season on a market day, by the culture's own feasts", "%s; %s" % [said[0], bad.slice(0, 3)])
+	var early := 0
+	TownFair.planted_market = true
+	for cid: String in ["hearthfolk", "fenfolk", "fjordfolk", "imperial"]:
+		for s2 in range(1, 8):
+			for f: Dictionary in TownFair._work_out_year(s2, TOWN, cid, 1):
+				early += int(not _in_its_place(cid, f, TownRhythm.market_offset(s2, TOWN)))
+	TownFair.planted_market = false
+	_ok("FA1m", early > 0, "planted: a feast's fair on the nearest market day is seen to miss its feast", "%d of 112" % early)
+	_ok("FA1", bad.is_empty() and seen.size() in [8, 9], "a fair a season, on its feast's own day or a market day", "%s; %s" % [said[0], bad.slice(0, 3)])
 	var fd := int(TownFair.next_fair(11, TOWN, "hearthfolk", 5000)["day"])
 	_ok("FA1p", not TownFair.fair_on(11, TOWN, "hearthfolk", fd).is_empty() and TownFair.fair_on(11, TOWN, "hearthfolk", fd + 1).is_empty() and TownFair.fair_on(11, TOWN, "hearthfolk", fd + 7).is_empty(), "planted: neither the day after nor the next market is one")
 

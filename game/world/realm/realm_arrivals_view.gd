@@ -660,7 +660,9 @@ func _check_ask(rc: RealmCollectors, pp: Vector3) -> void:
 		_toll_inside = false
 		return
 	if _card != null and is_instance_valid(_card) and _card.is_open():
+		_walking_off = true
 		_card.dismiss()
+		_walking_off = false
 	var res := rc.refuse_toll(local_slot(), true) if toll else rc.tithe_walked(local_slot())
 	_toast(String(res.get("text", "")))
 
@@ -793,6 +795,9 @@ func _on_card_choice(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var rc := collectors()
+	if rc != null and not _walking_off and String(ask.get("role", "")) == "collector" and rc.tithe_asks(local_slot()):
+		_toast(rc._fill(rc._line("collector_waits"), rc._visit_vars()))
 	if host != null and is_instance_valid(host) and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
