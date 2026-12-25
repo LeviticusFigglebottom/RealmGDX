@@ -170,7 +170,7 @@ func _town(u: Object) -> void:
 func _night(u: Object) -> void:
 	var a := v.player_actor
 	# HN11 first, while nobody has told him anything: the same road without its rules.
-	await _till(20 * 60 + 35)
+	await _till(ceili(DayLight.clock_hour(20.5) * 60.0) + 5)      # five minutes into the dark, whatever the season
 	await _frames(20)
 	var ov: Dictionary = v.session.game_session.config_overrides
 	v.session.game_session.config_overrides = {}
@@ -183,7 +183,7 @@ func _night(u: Object) -> void:
 	_hn().wood_on = true
 	said.clear()
 	v.set_live_weather("clear")                        # a dry night: HN13 is the wet one
-	await _till(20 * 60 + 35)
+	await _till(ceili(DayLight.clock_hour(20.5) * 60.0) + 5)      # five minutes into the dark, whatever the season
 	await _frames(20)
 	# HN04
 	await _pace(func() -> bool: return int(_rec()["told"]) >= 0, 600)
