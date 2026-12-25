@@ -4,6 +4,11 @@
 
 **Taken by GT10, 04:58 UTC: test_home_roads_ridden, test_hub_bridge_ridden, test_wild_country_places.** What is not named here is free.
 
+**All 3 are done: test_home_roads_ridden and test_hub_bridge_ridden green; test_wild_country_places red in two rows, both known from the runs before on the country tree and not from the step's work:**
+- **WC0:** 2 places along the roads where 3 are wanted (37 places in all). The same numbers as on cd8bfaac, 6957a2fb and be2cac2a.
+- **WC4:** at gallows_hill the key goes to the wayside camp on the same spot, so no card opens (1 of 2; the farmstead is fine). The same line as before.
+- The suite is green on 0b59c99d and e232b155 (worldgen), and d910abd4 does not have that work. Of its commits, 8401d04e "A wild place nothing in reach will hold is looked for down the road" is by its words the one for these places. Both rows should go when the two meet. No base run was made: the hub has these rows already.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_home_roads_ridden | d910abd4 | pass | 96 | 3.4 | 0 |
