@@ -137,6 +137,11 @@ static func _keep_the_rest(seed: int, town: Dictionary, bs: Array, used_b: Dicti
 					continue
 				if String(b.get("type", "")) in types:
 					pick = kid
+		if pick != "" and bool(town.get("own_houses", false)) and not have.has(pick):      # whose house it is first: a council hall is no academy
+			for kid2: String in TownCatalog.kind_ids():
+				var types2: Array = TownCatalog.kind(kid2).get("types", []) as Array
+				if not have.has(kid2) and String(b["type"]) in types2 and types2.find(String(b["type"])) < (TownCatalog.kind(pick)["types"] as Array).find(String(b["type"])):
+					pick = kid2
 		if pick == "":
 			continue
 		used_b[String(b.get("id", ""))] = true

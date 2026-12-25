@@ -904,6 +904,9 @@
      "must": {
       "village": [
        [
+        "council_hall"
+       ],
+       [
         "caravanserai"
        ],
        [
