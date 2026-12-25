@@ -277,7 +277,10 @@ func _height(f: VoxelTerrainField, a: Array, cells: Array) -> void:
 		if is_finite(told):
 			cells[0] += 1
 			cells[4] = maxf(cells[4], absf(told - y))
-			cells[1] += 1 if absf(told - y) > (0.1 if home or steep.get(key, false) else 0.011) else 0
+			if absf(told - y) > (0.1 if home or steep.get(key, false) else 0.011):
+				cells[1] += 1
+				if int(cells[1]) <= 8:
+					print("       told %.3f, drawn %.3f at (%.2f, %.2f)%s" % [told, y, x, z, " on a rapid" if steep.get(key, false) else ""])
 			cells[3] += 1 if absf((d.bel_reach_level(x, z) if home else (f as RegionPageField).water_at(x, z)) - y) > 0.011 else 0
 		for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var at := key + o
