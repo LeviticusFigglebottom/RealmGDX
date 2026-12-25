@@ -1,0 +1,301 @@
+extends "res://tests/wild/test_place_bodies_stand.gd"
+## Cloud Y (docs/cloud/y/WORTH.md): is each kind of place worth the way there, for somebody who comes by without a quest. In the living
+## country from New Journey; a kind this country has not laid is worn by one of its other places, and that is written. He is set down 30 m
+## off, and in the next town beside its people; the days are passed by code; the walking, E, the card's buttons, F5 and F9 are his own.
+##   WO1  what draws him in from the road: a trodden way, a smoke, crows, or its own height over the land, by the land's own heights
+##        (woods and houses are not counted: said in the table)
+##   WO2  what he can do there with his hands: every row of its card pressed, by day and after dark
+##   WO3  what he carries away: goods, coin, health, a blessing, places on his map
+##   WO4  what is different after a week: its card says what became of it, and says the same after F5 and F9
+##   WO5  the next town speaks of it the day after
+##   WO6  planted: before he did anything there its card says nothing of him, and with nothing done the town has nothing to say
+##   WO7  no SCRIPT ERROR
+##   WO8  in another town the valley's town and its places stay where they are (the session's active town is by then another: the fault of
+##        25 December, when the town he visited was taken for the one at the middle of the land)
+## Each kind ends in a line "ROW|kind|draws|hands|carries|week|heard": the table is made of these.
+## Env: Y_COUNTRY_SEED (5), Y_BODIES=<kind,kind> (default: the first ten kinds)
+## Run: godot --headless --path game --script res://tests/wild/test_place_worth.gd   (some minutes)
+
+const FIRST: Array[String] = ["hermit_cottage", "oracle_cave", "waterfall_grotto", "hillfort", "tor", "standing_stones", "gallows_hill", "fairy_ring", "witch_hut", "peat_cuttings"]
+const WORDS: Array[String] = ["leave", "news", "talk", "gossip", "look", "read", "names", "ask"]      # asked and told, nothing done by hand
+const DrawsTool := preload("res://world/wild/places/tools/place_draws.gd")
+
+var land: WildCountry.RegionTerrain = null
+var road_pts: PackedVector2Array = []
+
+
+func _run() -> void:
+	var p := QP.new(self, "y_worth")
+	var wall := Time.get_ticks_msec()
+	var seed_s := OS.get_environment("Y_COUNTRY_SEED")
+	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else 5, {"monsters.pressure": "none"})
+	var v: LivingValley = p.v if booted else null
+	if v == null or v.world == null or v.world.region == null:
+		_gate("WO0", false, "New Journey boots with the country on")
+		_told(p)
+		return
+	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
+	pl.ensure_plan(v)
+	land = WildCountry.RegionTerrain.new(v.world.region.get(&"design"), v.world.get(&"hamlet_places") if v.world.get(&"hamlet_places") is Array else [])
+	road_pts = DrawsTool.road_points(land)
+	var only := OS.get_environment("Y_BODIES").split(",", false)
+	var kinds: Array = Array(only) if not only.is_empty() else FIRST
+	var free: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return not String(r["poi"]).contains(":") and String(r["poi"]) not in kinds)
+	var wear := {}
+	var todo: Array = []
+	for k: String in kinds:
+		var own: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == k)
+		if own.is_empty() and not free.is_empty():
+			var r: Dictionary = free.pop_front()
+			print("  %s: none in this country; the place of the %s wears it" % [k, r["poi"]])
+			wear[String(r["id"])] = k
+			own = [r]
+		if not own.is_empty():
+			todo.append([k, String(own[0]["id"])])
+	_dress(pl, v, wear)
+	_gate("WO0", todo.size() == kinds.size(), "every kind asked for has a place in this country", "%d of %d" % [todo.size(), kinds.size()])
+	for t: Array in todo:
+		await _worth(p, String(t[0]), String(t[1]), wear)
+	_gate("WO7", p.trap.count == 0, "no SCRIPT ERROR", "%d %s" % [p.trap.count, str(p.trap.lines.slice(0, 4))])
+	print("  wall %.0f s" % ((Time.get_ticks_msec() - wall) / 1000.0))
+	_told(p)
+
+
+func _told(p: Variant) -> void:
+	print("test_place_worth: %d/%d passed" % [checks - fails, checks])
+	if p != null and p.v != null:
+		await p.finish()
+	quit(1 if fails > 0 else 0)
+
+
+func _has(p: Variant, pl: ValleyPlaces) -> Dictionary:
+	var v: LivingValley = p.v
+	var slot: Dictionary = pl.store(v).slot(int(v.local_slot))
+	return {"items": p.items(), "purse": p.purse(), "hp": v.player_actor.vitals.hp / v.player_actor.vitals.max_hp, "boons": (slot["boons"] as Dictionary).duplicate(), "map": (slot["discovered"] as Dictionary).size()}
+
+
+func _gained(a: Dictionary, b: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for k: String in b["items"]:
+		var n := int(b["items"][k]) - int((a["items"] as Dictionary).get(k, 0))
+		if n > 0:
+			out.append("%s%s" % [k.trim_prefix("goods:"), " x%d" % n if n > 1 else ""])
+	if int(b["purse"]) > int(a["purse"]):
+		out.append("%d copper" % (int(b["purse"]) - int(a["purse"])))
+	if float(b["hp"]) > float(a["hp"]) + 0.02:
+		out.append("health")
+	for k: String in b["boons"]:
+		if (a["boons"] as Dictionary).get(k) != b["boons"][k]:
+			out.append("blessing " + k)
+	if int(b["map"]) > int(a["map"]):
+		out.append("%d places on his map" % (int(b["map"]) - int(a["map"])))
+	return out
+
+
+## Days passed by code, to nine in the morning.
+func _days(p: Variant, n: int) -> void:
+	var v: LivingValley = p.v
+	var now := int(ValleyPlaces._tick(v))
+	var to_go := (floori(now / 1440.0) + n) * 1440 + 9 * 60 - now
+	v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"now_tick")) + to_go if v.session.chronicle.has_method(&"now_tick") else p.chron() + to_go)
+	await p.frames(60)
+
+
+## The place's card, opened by E at its spot: its words, "" when it did not open.
+func _card_at(p: Variant, id: String, wear: Dictionary) -> String:
+	var v: LivingValley = p.v
+	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
+	pl.ensure_plan(v)
+	if wear.has(id) and String(pl.plan_row(id).get("poi", "")) != String(wear[id]):
+		_dress(pl, v, wear)
+	var at: Vector3 = pl.plan_row(id)["pos"]
+	var q := v.player_actor.global_position
+	if Vector2(q.x - at.x, q.z - at.z).length() > 45.0:
+		var yaw := float(pl.bodies.rows[id]["lie"]["yaw"])
+		for more in 6:
+			if await _stand_near(p, at, yaw, 30.0):
+				break
+	await _up(p, pl, id)
+	for _i in 3:
+		await _come(p, at)
+		await p.key("E")
+		await p.frames(6)
+		if p.card_ids().size() > 0 and "leave" in p.card_ids():
+			return p.card_text()
+		await p.close_all()
+	return ""
+
+
+func _worth(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
+	var v: LivingValley = p.v
+	var slot := int(v.local_slot)
+	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
+	if ValleyPlaces.hour(v) < 8.0 or ValleyPlaces.hour(v) > 14.0:
+		await _days(p, 1)
+	var draws: Array[String] = DrawsTool.draws(land, road_pts, id, kind, pl.plan_row(id)["pos"])
+	_gate("WO1 " + kind, not draws.is_empty(), "something draws him in from the road", ", ".join(draws))
+
+	var became: Array[String] = []
+	var spoken: Array[String] = []
+	for act: String in _acts_of(pl, kind):
+		var w := PlaceWord.row(pl.wp, kind, act)
+		if not w.is_empty():
+			became.append(PlaceWord.fill(w["again"], pl.wp, kind, id))
+			spoken.append(PlaceWord.fill(w["heard"], pl.wp, kind, id))
+	var first := await _card_at(p, id, wear)
+	pl = ValleyLife.of(v).provider("places") as ValleyPlaces
+	var town := _next_town(pl, v, pl.plan_row(id)["pos"])
+	var used: Dictionary = pl.store(v).slot(slot)["used"]
+	for k: Variant in used.keys():                              # what he did at the kind before this one is told: not this one's
+		if String(k).begins_with("did|") or String(k).begins_with("told"):
+			used.erase(k)
+	var clean := first != "" and not became.any(func(t: String) -> bool: return first.contains(t))
+	clean = clean and PlaceWord.heard(used, pl.wp, pl.plan_list, pl._news_towns(v), int(town["sid"]), ValleyPlaces.today(v) + 1).is_empty()
+	_gate("WO6 " + kind, clean, "planted: before he did anything there nothing is said of him", first.left(80).replace("\n", " "))
+	var look0 := String(pl.bodies.made_of(id).get("vdigest", ""))
+	var hands: Array[String] = []
+	var asks: Array[String] = []
+	var carries: Array[String] = []
+	var late: Array[String] = []
+	for round in 2:
+		if round == 1:
+			if late.is_empty():
+				break
+			await _clock(p, 22)
+		var rows: Array = Array(p.card_ids()) if round == 0 else late.duplicate()
+		for act: String in rows:
+			if act == "leave" or act.begins_with("vigil") or v.session == null:
+				continue
+			if round == 1 or not act in p.card_ids():
+				if await _card_at(p, id, wear) == "" or not act in p.card_ids():
+					continue
+			var need: int = 60 - p.purse()
+			if need > 0:
+				pl._pay(v, need)                                # what an act costs is given him beforehand, by code
+			var body := v.player_actor.vitals
+			body.hp = body.max_hp * 0.6
+			pl.last_outcome = {}
+			var s0 := _has(p, pl)
+			await p.press_card(act)
+			await p.frames(8)
+			var out := pl.last_outcome
+			var ok := bool(out.get("ok", not out.is_empty()))
+			var got := _gained(s0, _has(p, pl))
+			body.hp = body.max_hp
+			await p.close_all()
+			if not ok:
+				if round == 0:
+					late.append(act)
+				else:
+					print("    %s: %s" % [act, String(out.get("text", "nothing came of it")).left(120)])
+				continue
+			(asks if act in WORDS else hands).append(act)
+			for g in got:
+				if not g in carries:
+					carries.append(g)
+			print("    %s: %s | %s" % [act, ", ".join(got), String(out.get("text", "")).left(110).replace("\n", " ")])
+	await p.close_all()
+	print("  kept: ", used.keys().filter(func(k: Variant) -> bool: return String(k).begins_with("did|")))
+	_gate("WO2 " + kind, not hands.is_empty(), "there is something for his hands", "%s; asked: %s" % [", ".join(hands), ", ".join(asks)])
+	_gate("WO3 " + kind, not carries.is_empty(), "he does not go away with nothing", ", ".join(carries))
+	var look1 := String(pl.bodies.made_of(id).get("vdigest", ""))
+
+	await _days(p, 1)
+	var towns0 := str(pl._news_towns(v))
+	var lay0 := str(pl.layout(v.world.landscape, v.session))
+	var said := await _town_talk(p, pl, town, spoken)
+	if int(town["sid"]) != ValleyPlaces.home_sid(v.session):
+		var there := int(v.session.active_settlement_id)
+		_gate("WO8 " + kind, there == int(town["sid"]) and str(pl._news_towns(v)) == towns0 and str(pl.layout(v.world.landscape, v.session)) == lay0,
+			"in the next town, the valley's own town and places are still where they were", "he is in %d, the valley's own is %d" % [there, ValleyPlaces.home_sid(v.session)])
+	_gate("WO5 " + kind, said != "", "the next town speaks of it", "%s, %d m off: %s" % [town.get("name", "?"), roundi(float(town["m"])), said])
+
+	await _days(p, 6)
+	print("  done on day %s, now %d" % [str(used.values().slice(0, 3)), ValleyPlaces.today(v)])
+	var again := ""
+	var text := await _card_at(p, id, wear)
+	await p.close_all()
+	for t in became:
+		if text.contains(t):
+			again = t
+	pl = ValleyLife.of(v).provider("places") as ValleyPlaces
+	var look2 := String(pl.bodies.made_of(id).get("vdigest", ""))
+	await p.key("F5")
+	await p.frames(10)
+	(pl.store(v).slot(slot)["used"] as Dictionary).clear()
+	await p.key("F9")
+	await p.frames(60)
+	var after := await _card_at(p, id, wear)
+	await p.close_all()
+	_gate("WO4 " + kind, again != "" and after.contains(again), "after a week it shows what became of it, and after a load the same", "%s | to look at: %s after the act, %s a week later" % [again, "changed" if look1 != look0 else "the same", "changed" if look2 != look0 else "as at first"])
+	print("ROW|%s|%s|%s|%s|%s|%s" % [kind, ", ".join(draws), ", ".join(hands) + ("; asks: " + ", ".join(asks) if not asks.is_empty() else ""), ", ".join(carries),
+		again + (" (and looks other than at first)" if look2 != look0 else ""), said])
+
+
+func _acts_of(pl: ValleyPlaces, kind: String) -> Array:
+	var out := {}
+	for st: Array in [["day"], ["night"], ["day", "occupied"], ["night", "occupied"], ["day", "fresh"]]:
+		for c: Dictionary in pl.wp.choices_of(kind, Array(st, TYPE_STRING, &"", null)):
+			out[String(c["id"])] = true
+	return out.keys()
+
+
+func _next_town(pl: ValleyPlaces, v: LivingValley, at: Vector3) -> Dictionary:
+	var best := {"m": INF}
+	for t: Dictionary in pl._news_towns(v):
+		var m := (t["pos"] as Vector2).distance_to(Vector2(at.x, at.z))
+		if m < float(best["m"]):
+			best = t.merged({"m": m})
+	return best
+
+
+## Set down in the town beside its people, one after another until one of them speaks of it (six at the most): what they said of it.
+func _town_talk(p: Variant, pl: ValleyPlaces, town: Dictionary, words: Array[String]) -> String:
+	var v: LivingValley = p.v
+	var home := int(town["sid"]) == ValleyPlaces.home_sid(v.session)
+	var c: Vector2 = town["pos"]
+	LJ.stand(v, Vector3(c.x, v.world.ground_y_at(c.x, c.y), c.y))
+	var asked := {}
+	var heard: Array[String] = []
+	for _try in 40:
+		await p.frames(30)
+		if asked.size() >= 6:
+			break
+		var who := ""
+		var at := Vector3.ZERO
+		if home:
+			for a: ValleyResidents.Agent in v.ai_director.residents.agents:
+				if a.phase == ValleyResidents.PH_AT and a.activity != "stall_front" and a.age != "child" and not asked.has(a.key):
+					who = a.key
+					at = a.pos
+					break
+		else:
+			var best := INF
+			for a: SettlementCrowd.Agent in SettlementTalk.crowd_of(v).drawn_agents():
+				var m := a.pos.distance_to(v.player_actor.global_position)
+				if m < best and not asked.has(a.key):
+					best = m
+					who = a.key
+					at = a.pos
+		if who == "":
+			continue
+		asked[who] = true
+		LJ.stand(v, at + Vector3(1.1, 0.0, 0.0), at)
+		await p.frames(3)
+		p.look_at(at)
+		await p.frames(3)
+		await p.key("E")
+		await p.frames(6)
+		var resp: Dictionary = {}
+		if home and ValleyTalk.of(v).is_open():
+			resp = ValleyTalk.of(v).last_response
+		elif not home and SettlementTalk.of(v).is_open():
+			resp = SettlementTalk.of(v).last_response
+		for l: Dictionary in resp.get("lines", []):
+			heard.append(String(l["text"]))
+			if String(l["text"]) in words:
+				await p.close_all()
+				return "%s (person %d he spoke to)" % [String(l["text"]), asked.size()]
+		await p.close_all()
+	print("    in %s %d people, home %s: %s" % [town.get("name", "?"), asked.size(), home, " / ".join(heard).left(400)])
+	return ""

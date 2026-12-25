@@ -2,14 +2,13 @@ extends SceneTree
 ## Cloud Y (docs/cloud/y/WORTH.md): what comes of what he did at a wild place: PlaceWord and data/surfacing/place_word.json. No world.
 ##   PW1  every act a card of the 88 kinds offers that does something has words: a town's, and the place's own after a week; no word is
 ##        left unfilled, no line told twice, none begins with a slot in lower case
-##   PW2  the kinds done so far have words of their own for their first act (DONE grows by portions, never shrinks)
+##   PW2  each of the 88 kinds has words of its own for one act at the least, a den for its clearing and for the driving off
 ##   PW3  the nearest town speaks of it the day after, once, another town only days later and not from far away; one line a day; the newest
 ##        deed first; nobody speaks of what was only looked at
 ##   PW4  the place says what became of it from the sixth day on, and of the newest deed
 ##   PW5  days survive a save (whole numbers); planted: a deed noted for another place is not told of this one
 ## Run: godot --headless --path game --script res://tests/wild/test_place_word.gd
 
-const DONE: Array[String] = ["hermit_cottage", "oracle_cave", "waterfall_grotto", "hillfort", "tor", "standing_stones", "gallows_hill", "fairy_ring", "witch_hut", "peat_cuttings"]
 const QUIET: Array[String] = ["leave", "news", "talk", "gossip", "look", "ask", "read", "pray", "buy", "names"]      # words and wares: nothing happened that a town would tell
 
 var checks := 0
@@ -57,8 +56,12 @@ func _run() -> void:
 					bad.append("%s %s: nobody speaks of it" % [poi, id])
 	_gate("PW1", kinds >= 88 and bad.is_empty(), "whatever he does at a place has its words, whole and once", "%d kinds, %s" % [kinds, bad.slice(0, 8)])
 
-	var bare := DONE.filter(func(k2: String) -> bool: return not (d["places"] as Dictionary).has(k2))
-	_gate("PW2", bare.is_empty(), "the kinds done so far have words of their own", "%d of 88, without: %s" % [DONE.size(), bare])
+	var bare := wp.places.keys().filter(func(k2: String) -> bool: return not k2.contains(":") and not wp.places[k2].get("template", "") in ["war_camp", "siege_lines", "border_post"] and not (d["places"] as Dictionary).has(k2))
+	var strays := (d["places"] as Dictionary).keys().filter(func(k3: String) -> bool: return not wp.places.has(k3))
+	for den: String in ["wolf_den", "monster_lair", "bone_pit", "termite_cathedral"]:
+		if PlaceWord.row(wp, den, "clear").is_empty() or PlaceWord.row(wp, den, "drive").is_empty():
+			bare.append(den)
+	_gate("PW2", bare.is_empty() and strays.is_empty(), "each kind has words of its own", "without: %s, for no kind: %s" % [bare, strays])
 
 	var rows: Array = [{"id": "a", "poi": "hermit_cottage", "pos": Vector3(300, 0, 0)}, {"id": "b", "poi": "windmill", "pos": Vector3(900, 0, 0)}]
 	var towns: Array = [{"sid": 1, "pos": Vector2(0, 0)}, {"sid": 2, "pos": Vector2(1000, 0)}, {"sid": 3, "pos": Vector2(9000, 0)}]
@@ -96,4 +99,5 @@ func _run() -> void:
 	var back := WildPlacesStore.new()
 	back.from_dict(0, JSON.parse_string(JSON.stringify(st5.to_dict(0))))
 	var kept: Dictionary = back.slot(0)["used"]
-	_gate("PW5", kept == u4 and PlaceWord.again(kept, wp, "a", "hermit_cottage", 20) == later and PlaceWord.again(u4, wp, "b", "hermit_cottage", 20) == "", "a load keeps the days; planted: another place knows nothing", str(kept))
+	var one := PlaceWord.again({"did|a|split": 10, "did|a|gift": 10}, wp, "a", "hermit_cottage", 20)      # two deeds of one day, the keys in the other order
+	_gate("PW5", kept == u4 and one != "" and one == PlaceWord.again({"did|a|gift": 10, "did|a|split": 10}, wp, "a", "hermit_cottage", 20) and PlaceWord.again(kept, wp, "a", "hermit_cottage", 20) == later and PlaceWord.again(u4, wp, "b", "hermit_cottage", 20) == "", "a load keeps the days; planted: another place knows nothing", str(kept))

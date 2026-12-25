@@ -4,7 +4,7 @@ extends RefCounted
 ## when he comes again after a week). Words and days: data/surfacing/place_word.json. Nothing is kept but days, in what the places keep
 ## already: slot `used` "did|<place>|<act>" (the day he last did it) and "told|<place>|<act>|<town>" (the day that town spoke of it), so a
 ## save and a load keep both.
-##   note     ValleyPlaces, when an act was granted
+##   note     ValleyPlaces, when an act was granted, a den driven off or cleared
 ##   say      ValleyTalk and SettlementTalk, when a talk opens: one line, of the newest deed this town may know and has not spoken of
 ##   again    ValleyPlaces' card: what became of it, from again_days on
 
@@ -95,7 +95,7 @@ static func say(host: Variant, out: Dictionary, sid: int, opening: bool) -> Dict
 		return out
 	var used: Dictionary = pl.store(lv).slot(int(lv.get(&"local_slot")))["used"]
 	var day := ValleyPlaces.today(lv)
-	var h := heard(used, pl.wp, pl.plan_list, pl._news_towns(lv), sid, day)
+	var h := heard(used, pl.wp, pl.told_rows(), pl._news_towns(lv), sid, day)
 	if h.is_empty():
 		return out
 	used[String(h["key"])] = day
@@ -110,9 +110,9 @@ static func say(host: Variant, out: Dictionary, sid: int, opening: bool) -> Dict
 static func again(used: Dictionary, wp: WildPlaces, id: String, poi: String, day: int) -> String:
 	var newest := -1
 	var act := ""
-	for k: Variant in used.keys():
+	for k: Variant in used.keys():                          # two deeds of one day: by their names, since a load gives the keys in another order
 		var parts := String(k).split("|")
-		if parts.size() == 3 and parts[0] == "did" and parts[1] == id and int(used[k]) > newest and not row(wp, poi, parts[2]).is_empty():
+		if parts.size() == 3 and parts[0] == "did" and parts[1] == id and (int(used[k]) > newest or (int(used[k]) == newest and parts[2] < act)) and not row(wp, poi, parts[2]).is_empty():
 			newest = int(used[k])
 			act = parts[2]
 	return fill(row(wp, poi, act)["again"], wp, poi, id) if act != "" and day - newest >= int(rule("again_days", 6)) else ""

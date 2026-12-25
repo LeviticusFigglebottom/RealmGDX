@@ -568,6 +568,16 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 
 
 ## The dens and nests whose record names a kind of place (`poi`) that has a body, as rows of the plan.
+## Every place and den with a kind of its own, for what is told of them (PlaceWord): {id, poi, pos}.
+func told_rows() -> Array:
+	var out := plan_list.duplicate()
+	for n: Dictionary in nest_list:
+		var poi := String(wn.rec(String(n["id"])).get("poi", ""))
+		if poi != "":
+			out.append({"id": String(n["id"]), "poi": poi, "pos": n["pos"]})
+	return out
+
+
 static func nest_bodies(p_wn: WildNests, list: Array) -> Array:
 	var out: Array = []
 	for n: Dictionary in list:
@@ -2034,7 +2044,8 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 			choices.append({"id": String(c[0]), "text": String(w.get(String(c[1]), "")), "hint": String(w.get(String(c[2]), "")) if String(c[2]) != "" else "", "enabled": true})
 	var title_key := "ground_title" if String(wn.rec(id)["kind"]) == "ground" else "nest_title"
 	var body_key := "ground_body" if String(wn.rec(id)["kind"]) == "ground" else "nest_body"
-	var spec := {"title": WildPlaces.fill(String(w.get(title_key, "{Name}")), vars), "subtitle": "", "body": WildPlaces.fill(String(w.get(body_key, "{sign}")), vars),
+	var spec := {"title": WildPlaces.fill(String(w.get(title_key, "{Name}")), vars), "subtitle": "",
+		"body": (WildPlaces.fill(String(w.get(body_key, "{sign}")), vars) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, String(wn.rec(id).get("poi", "")), day)).strip_edges(),
 		"facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	if ValleyHuntingLaw.of(lv) != null:
 		ValleyHuntingLaw.of(lv).on_spec(lv, id, spec)        # cloud WE: the law of the ground, the licence, the forester
@@ -2226,6 +2237,7 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 				out["text"] = WildPlaces.fill(String(w.get("drive_ok", "")), {"days": DRIVE_PAUSE_DAYS})
 				_leave_goods(lv, r.get("left", {}), out)
 				_calm_pack(lv)
+				PlaceWord.note(store(lv).slot(_slot(lv))["used"], wp, id, String(r.get("poi", "")), "drive", day)
 		_:
 			out["leave"] = true
 	return out
@@ -2306,6 +2318,8 @@ func clear_nest(lv: Node, id: String, by_player := true) -> void:
 	wn.clear(id, ns, day)
 	var st := store(lv)
 	st.add_log(day, "cleared", id, String((wn.rec(id).get("words", {}) as Dictionary).get("name", id)))
+	if by_player:
+		PlaceWord.note(st.slot(_slot(lv))["used"], wp, id, String(wn.rec(id).get("poi", "")), "clear", day)
 	var s := _session(lv)
 	var ref := int(wn.rec(id).get("lair_ref", 0))
 	if s != null and ref != 0:
