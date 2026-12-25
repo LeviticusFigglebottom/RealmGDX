@@ -5,7 +5,7 @@ extends SceneTree
 ##   ND2 it runs across, ND3 it runs away: the crosshair laid where it will be hits it
 ##   ND4 as the crosshair goes from beside it out into the open the shot follows without a leap, and ends as it always was
 ##   ND5 the crosshair on a far deer past a near one: at the far one; of two, the one nearest the crosshair counts
-##   ND6 behind a wall it does not count, and nobody who is no beast or foe does
+##   ND6 behind a wall it does not count, before one it does, and nobody who is no beast or foe does
 ##   ND8 whoever answers for a beast an arrow meets (projectile_sweep) names it among the marks (shot_marks) too
 ##   ND7 planted: the old rule passes far over, and misses what runs; a zone with a hard edge leaps
 ##   godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_near_miss.gd
@@ -77,7 +77,7 @@ func _shoot(at: Vector3, run: Vector3, over: float, frames := 80) -> Dictionary:
 	for i in frames + 200:
 		var now := _ground(at + run * ((i - frames) / 60.0))
 		_put(deer, now)
-		if i <= frames + 12 and lv.last_projectile_fired.is_empty():
+		if i <= frames + (12 if Throwing.model(lv._equipped_world_weapon) == "" else 0) and lv.last_projectile_fired.is_empty():
 			var held := lv._shot_in_hand(true, "recurve_bow" if Throwing.model(lv._equipped_world_weapon) == "" else "")
 			speed = float(held.get("speed", speed))
 			var chest := a.global_position + Vector3.UP * 1.3
@@ -323,11 +323,24 @@ func _run() -> void:
 		var seen_far: Array = []
 		for on: bool in [true, false]:
 			wall.collision_layer = 1 if on else 0
-			for i in 6:
+			for i in 40:                          # (for a moment it still counts, as one that runs by behind a trunk does)
 				_put(deer, at)
 				_look(at + Vector3.UP * (tall + 0.6))
 				await physics_frame
 			seen_far.append(lens.distance_to(lv._solve_shot(50.0, RangedArrowProjectile.GRAVITY, 0.55, false)["aim_point"]))
+		# ... and one far behind it, as a trunk or a cliff would stand there, is not what he means
+		wall.collision_layer = 1
+		box.size = Vector3(14.0, 14.0, 1.0)
+		wall.global_position = _ground(stand + ahead * 70.0)
+		for i in 6:
+			_put(deer, at)
+			_look(at + Vector3.UP * (tall + 0.6))
+			await physics_frame
+		var behind := lens.distance_to(lv._solve_shot(50.0, RangedArrowProjectile.GRAVITY, 0.55, false)["aim_point"])
+		ShotDepth.by_the_beast = false
+		var was_behind := lens.distance_to(lv._solve_shot(50.0, RangedArrowProjectile.GRAVITY, 0.55, false)["aim_point"])
+		ShotDepth.by_the_beast = true
+		_ok("ND6", behind < 35.0 and was_behind > 45.0, "%s: before a wall far behind it, it still does (meant for %.0f m; the old rule %.0f)" % [view, behind, was_behind])
 		wall.queue_free()
 		_ok("ND6", float(seen_far[0]) > 60.0 and float(seen_far[1]) < 35.0, "%s: behind a wall it does not count (meant for %.0f m; without the wall %.0f)" % [view, seen_far[0], seen_far[1]])
 

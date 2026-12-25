@@ -4549,9 +4549,9 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 			if not row.is_empty():
 				aim_pt = row["point"]
 				soft = true
-	# With nobody under it, a beast or foe near the crosshair says how far the shot is meant (ShotDepth). A wall or a trunk under
-	# the crosshair is itself the mark; the open ground and the sky behind a beast are not.
-	if gravity > 0.0 and not soft and bare.is_empty() and not _is_body(ap["collider"]) and (not bool(ap["hit"]) or (ap["normal"] as Vector3).y >= LAND_UP):
+	# With nobody under it, a beast or foe near the crosshair says how far the shot is meant (ShotDepth). The land, the sky and the
+	# trees behind it do not: a trunk 100 m off beside a deer sent the arrow metres over its back as the sky did.
+	if gravity > 0.0 and not soft and bare.is_empty() and not _is_body(ap["collider"]):
 		var far := (aim_pt - origin).dot(fwd)
 		var meant := shot_depth.along(origin, fwd, chest, speed, far, _shot_marks(), func(mid: Vector3) -> bool: return LockOnTargeter._shot_reaches(space, origin, mid, exclude))
 		if meant < far:
@@ -4580,7 +4580,6 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 		"on_body": on_body, "on_ground": not soft and bare.is_empty() and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
 
 
-const LAND_UP := 0.35             # steeper than this is a wall, not land
 var shot_depth := ShotDepth.new()
 
 

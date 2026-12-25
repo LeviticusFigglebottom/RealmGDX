@@ -24,6 +24,9 @@ var _wait := 0.0
 var _seen := {}                   # id -> [[time, middle], ...] oldest first
 
 
+var _sight := {}                  # id -> when it was last in sight
+
+
 ## While something that flies in an arc is in his hand. `marks`: () -> [{id, mid: Vector3, half: float}].
 func watch(dt: float, marks: Callable) -> void:
 	_clock += dt
@@ -39,10 +42,14 @@ func watch(dt: float, marks: Callable) -> void:
 			was.pop_front()
 		now[m["id"]] = was
 	_seen = now
+	for id: Variant in _sight.keys():
+		if not now.has(id):
+			_sight.erase(id)
 
 
 func forget() -> void:
 	_seen = {}
+	_sight = {}
 	_wait = 0.0
 
 
@@ -89,7 +96,11 @@ func along(lens: Vector3, fwd: Vector3, from: Vector3, speed: float, far: float,
 		var then := meets(m, from, speed)
 		var off := maxf(0.0, beside_deg(lens, fwd, mid, then) - rad_to_deg(atan(float(m["half"]) / maxf(0.5, mid.distance_to(lens)))))
 		var w := 1.0 - smoothstep(FULL_DEG, GONE_DEG, off) if fades else float(off < FULL_DEG)
-		if w <= 0.0 or not bool(sees.call(mid)):
+		if w <= 0.0:
+			continue
+		if bool(sees.call(mid)):
+			_sight[m["id"]] = _clock
+		elif _clock - float(_sight.get(m["id"], -INF)) > KEPT_S or not _seen.has(m["id"]):      # (one that runs by behind a trunk is still the one he means)
 			continue
 		var k := w / pow(off + 0.25, 4.0)
 		sum += k * minf(far, (then - lens).dot(fwd))
