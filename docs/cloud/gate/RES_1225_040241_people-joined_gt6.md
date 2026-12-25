@@ -1,6 +1,6 @@
-# Result 1225_040241_people-joined_gt6 (part, 1 to come, by GT6)
+# Result 1225_040241_people-joined_gt6 (complete, by GT6)
 - branch: claude/prod-people-places @ 6c50e647; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **7 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_every_script_loads, test_place_folk, test_place_folk_walk, test_land_dress, test_in_stocks, test_skirts, test_finished_houses, test_figures, test_cover, 04:04 UTC. **What is not named here is free.**
 
@@ -10,12 +10,22 @@ taken by GT6: suites test_every_script_loads, test_place_folk, test_place_folk_w
 |---|---|---|---|---|---|
 | test_every_script_loads | 6c50e647 | pass | 155 | 2.6 | 0 |
 | test_place_folk | 6c50e647 | pass | 116 | 2.9 | 0 |
+| test_place_folk_walk | 6c50e647 | **FAIL** rc=1 | 658 | 4.9 | 0 |
 | test_land_dress | 6c50e647 | pass | 46 | 2.6 | 0 |
 | test_in_stocks | 6c50e647 | pass | 48 | 2.6 | 0 |
 | test_skirts | 6c50e647 | **FAIL** rc=1 | 141 | 2.6 | 0 |
 | test_finished_houses | 6c50e647 | pass | 80 | 3.3 | 0 |
 | test_figures | 6c50e647 | pass | 42 | 2.6 | 0 |
 | test_cover | 6c50e647 | pass | 137 | 2.6 | 0 |
+
+**test_place_folk_walk** @ 6c50e647 (rc=1, 658 s)
+```
+FAIL FW3 spore_shrine he goes to his next work on foot and gets there  [at 17.00 from person:keeper (355.5369, 18.36467, 3.911927) to work (356.533, 18.23967, 9.452474): 5.6 m walked, longest step 5.63 m, ends 0.00 m off]
+FAIL FW8 sulfur_vent a storm sends him in, and he comes back out  [storm: rain, stayed]
+FAIL FW3 sulfur_vent he goes to his next work on foot and gets there  [at 12.00 from work (-414.3114, 9.312743, 308.1579) to person:scraper (-416.0114, 9.187743, 307.3579): 1.9 m walked, longest step 1.88 m, ends 0.00 m off]
+FAIL FW3 windmill he goes to his next work on foot and gets there  [at 11.50 from person:miller (100.8786, 5.550738, 516.7486) to watch (95.56767, 5.550738, 518.299): 5.5 m walked, longest step 5.53 m, ends 0.00 m off]
+PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 21, "dropped": 15, "make_ms_max": 3283.033, "set_ms_max": 54.912, "faces": 46350 }]
+```
 
 **test_skirts** @ 6c50e647 (rc=1, 141 s)
 ```
