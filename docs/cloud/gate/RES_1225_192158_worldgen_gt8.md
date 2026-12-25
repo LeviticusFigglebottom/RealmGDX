@@ -80,3 +80,16 @@ FAIL the audit finds no fault in any of them ["5 frozen hamlet_1: hamlet_1 squar
 SUMMARY 1 FAILED
 ```
 
+**test_settlement_doors (seeds=1) 15 of 16; the three lines:**
+```
+       settlement_hamlet_2_b1: the way to the street is blocked at (-542.1428, 25.35, -298.2188) (0.4 m out of 3.3; door (-542.1875, 25.1875, -296.6562), outside (-542.1875, 24.75, -297.8687), sill 0.44 m over the ground)
+           straight out 2.5 m, then to the street: blocked too
+           what stands there: nothing of the dressing within 1.5 m; the collider: prop bench at (-543.125, -298.5)
+ok   seed 1: 53 homes and inns, 53 with the grown prefab's doorway (walk-in); the planner door was up to 3.6 m off it
+FAIL seed 1: 52 of 53 have a clear way at knee height from the step before the door to the street
+```
+**test_quarters: seeds 1,2 and 5,7 green; seeds 9,10 one red:**
+```
+FAIL seed 9 hamlet_2: no fault ["door hamlet_2: lamp_fen at (-533.0, -217.5) blocks the door of settlement_hamlet_2_b2", "hamlet_2 quarter q0 farmyard: its middle is a water_trough, not its shepherd_fold"]
+```
+
