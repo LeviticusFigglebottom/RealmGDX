@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 02:09 UTC, by GT5; 50 of 52)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 02:12 UTC, by GT5; 51 of 52)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -54,8 +54,9 @@
 | test_directive_desk_live | PASS | 167 | 3.6 | 0 | 1 |
 | test_creator_journey | PASS | 51 | 2.5 | 0 | 0 |
 | test_db_own | PASS | 252 | 4.0 | 0 | 0 |
+| test_failed_quick_load_keeps_band | PASS | 258 | 3.9 | 0 | 1 |
 
-Still to come: test_ai_round_three_alone, test_failed_quick_load_keeps_band
+Still to come: test_ai_round_three_alone
 
 ### test_data_packs: failing lines
 ```
