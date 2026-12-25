@@ -1,13 +1,46 @@
-# Result 1224_233500_switch-first-b_gt8_on (part, 6 to come, 00:11 UTC, by GT8)
+# Result 1224_233500_switch-first-b_gt8_on (part, 4 to come, 00:17 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_valley_extended_wiring_save | PASS | 0 | 46 | 0 | 1 |
+| test_valley_saddle | **FAIL** | 1 | 336 | 0 | 2 |
+| test_world_key_receivers_saddle | PASS | 0 | 294 | 0 | 1 |
+| test_world_opening | PASS | 0 | 122 | 0 | 0 |
+| test_ws5b_people_save | PASS | 0 | 57 | 0 | 0 |
 
 **test_valley_extended_wiring_save** (rc=0, 46 s)
 ```
 VALLEY_EXTENDED_WIRING_SAVE_SUMMARY: passed=20 failed=0 total=20
+```
+
+**test_valley_saddle** (rc=1, 336 s)
+```
+  [FAIL] SADDLE :: and the steel is in him -- 0.43 m from his body
+VALLEY_SADDLE_SUMMARY: passed=54 failed=1
+(tail)
+region settlement hamlet_3 "Beloias" at (-480, -220): grain, cross round green, 13 buildings, fjordfolk, mixed_forest
+  [PASS] SAVE :: Continue on the title loads the journey -- quick.rlmsav
+  [PASS] GEARSAVE :: saved in the riding saddle he comes back in it, the war saddle still his -- { "owned": ["mail_barding", "war_saddle"], "fitted": { "barding": "no_barding", "saddle": "riding_saddle" } }
+  [PASS] FIND :: up in the riding saddle the attack key is refused and he is told of the war saddle -- You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.
+  [PASS] ORPHANS :: teardown leaves no orphan nodes -- orphans=0
+VALLEY_SADDLE_SUMMARY: passed=54 failed=1
+WARNING: 4242 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_world_key_receivers_saddle** (rc=0, 294 s)
+```
+WORLD_KEY_RECEIVERS_SUMMARY: passed=6 failed=0
+```
+
+**test_world_opening** (rc=0, 122 s)
+```
+```
+
+**test_ws5b_people_save** (rc=0, 57 s)
+```
+SUMMARY 17/17
 ```
 
 **GT8's suites of first-b that had not begun on d7bfed25, now on claude/pc-country-on 4d04747b (INBOX, T): test_valley_extended_wiring_save test_valley_saddle test_world_key_receivers_saddle test_world_opening test_ws5b_people_save test_ws8_dungeon_occupants test_ws8c_barrow_fire_save.** The rows on d7bfed25 stand in RES_1224_233500_switch-first-b_gt8.md.
