@@ -190,7 +190,12 @@ var home_land := ""                    # the land Belorgard's basin wears in thi
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.
 static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, home_land := "?", country_rev := RegionSwitch.NEW_JOURNEYS) -> Dictionary:
 	var inputs := RegionPlanInputs.build(seed_v, settlements, focus_id, overrides, home_land, country_rev)
-	return PlanShelf.plan(inputs) if RegionSwitch.wide(country_rev) else RegionPlanner.plan(inputs)      # a wide one takes seconds: kept on disk
+	var out: Dictionary = PlanShelf.plan(inputs) if RegionSwitch.wide(country_rev) else RegionPlanner.plan(inputs)      # a wide one takes seconds: kept on disk
+	if not RegionSwitch.first(country_rev):
+		for site: Dictionary in out.get("sites", []):         # said once, when the country is laid out, and kept with it: a place laid before never changes its ground
+			if PoiBody.holds_mouth(String(site.get("poi", ""))):
+				site["in_body"] = true
+	return out
 
 
 ## `p_plan`: a region plan (PLAN_FORMAT.md); empty makes one from the seed and default inputs.

@@ -84,6 +84,16 @@ static func spot_of(kind: String) -> Vector2:
 	return _v2(row(kind).get("spot", [0.0, half_of(kind).y - 1.0]))
 
 
+## Does this body hold the mouth of the dungeon below it (row `mouth`: where one stands before it, metres from its middle, x 0; its
+## hook `mouth` is there in every seed)? Then the region sets this body at the dungeon's place, and no entrance piece (RegionSites).
+static func holds_mouth(kind: String) -> bool:
+	return row(kind).has("mouth")
+
+
+static func mouth_of(kind: String) -> Vector2:
+	return _v2(row(kind).get("mouth", [0.0, half_of(kind).y]))
+
+
 ## How far off it is made out, and how high it stands.
 static func seen_m(kind: String) -> float:
 	return float(row(kind).get("seen", 90.0))
