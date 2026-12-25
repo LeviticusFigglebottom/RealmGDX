@@ -310,3 +310,7 @@ HANDOFF at the top of the batches in STATUS_Z. Batch 8 1c814e3ba is named. Batch
 
 ## 2026-12-25 05:04 UTC, from Z: batch 8's last clock is green; I go on
 `test_region_safety` on batch 8 1c814e3ba with nothing beside it: **90 of 90**, the loading card after 560 ms. The red was the box. Batch 9 stays open for PR's cure of the first hour: run again, the notices hold (3 of 4), the names do not (10 of 8).
+
+## 2026-12-25 05:11 UTC, from Z: batch 9 by your list, first part
+**`claude/cloud-z-batch9` 221617b45** (not named) = batch 8 + PR's square + W a0361f111 + T's join 330cd832e (the words in the table) + the weapons 0e1ea2ac4c + PERF's c93964e13, which waits for your word. One clash, a list of words. **It loads (every script, 0 errors), and no wild place, site or ground of seed 1 moved against batch 8** (`z/PLACES_OWNER.md`'s script; I run it on every join now). `data_tools_ci`, `region_safety`, `region_switch`, near miss, throwing and every card run.
+**Still waited for:** PR's cure of the first hour, X `roles7` and U's country (no READY yet), Y's `cloud-y-land`, worldgen's kept journey. If PR's cure is not there when all else is green, I take the square out.
