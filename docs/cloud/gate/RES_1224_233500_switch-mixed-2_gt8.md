@@ -237,4 +237,5 @@ VIEW KEPT: 5/5 passed
 |---|---|---|
 | test_story_anchor_reach | the tree's own: the same rows red with REALM_REGION=0 | FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.6 m short at (-43.4,5.9), 10 s", "jetty (-61,34): 32.4 m short at (-43.5,5.9), 0 s", "mill (-100,20): 57.7 m short at (-43.5,5.9), 0 s", "cottage (-29,33): 3 |
 | test_story_play_past | the tree's own: the same rows red with REALM_REGION=0 | FAIL PP4 every meeting found from the screen (a pin and a person's word)  [[{ "due": true, "step": 24, "stage": "iter 5", "goal": "What You Left Behind: Knuckles Darrow, the stone bridge. Knuckles Darrow waits on the stone bri…",  |
+<!-- /whose -->
 
