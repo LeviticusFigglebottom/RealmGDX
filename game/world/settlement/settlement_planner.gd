@@ -52,6 +52,8 @@ static func rules() -> Dictionary:
 ## was begun, else its towns would stand elsewhere at the next opening: no building raised for a duty the plan has none for, no
 ## footprint for a farmstead or a barn, and a barn is a barn, whatever its people build (docs/cloud/x/roles.md).
 static func rules_of(design: RegionDesign) -> Dictionary:
+	if design.country_rev >= RegionSwitch.QUARTERED or Quarter.tool_on and design.country_rev >= RegionSwitch.GROUNDED:
+		return quartered_rules()
 	return first_rules() if RegionSwitch.first(design.country_rev) else shaped_rules() if design.country_rev >= RegionSwitch.GROUNDED else rules()
 
 
@@ -68,6 +70,21 @@ static func shaped_rules() -> Dictionary:
 	for t: Dictionary in r.get("trades", []):
 		if (ov.get("trade_needs", {}) as Dictionary).has(t["id"]):
 			t["needs"] = ov["trade_needs"][t["id"]]
+	_cache_mutex.lock()
+	_rules_cache[key] = r
+	_cache_mutex.unlock()
+	return r
+
+
+## ... and made of quarters (Quarter).
+static func quartered_rules() -> Dictionary:
+	var key := DataRoot.path(RULES_REL) + "#quarters"
+	_cache_mutex.lock()
+	var kept: Variant = _rules_cache.get(key)
+	_cache_mutex.unlock()
+	if kept is Dictionary:
+		return kept
+	var r: Dictionary = RegionPlanInputs.laid_over(shaped_rules().duplicate(true), Quarter.over())
 	_cache_mutex.lock()
 	_rules_cache[key] = r
 	_cache_mutex.unlock()
@@ -1163,7 +1180,7 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
 	if bool(o["town"]):
-		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground", "shape"]:
+		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground", "shape"] + (["space"] if not (o.get("space", {}) as Dictionary).is_empty() else []) + (["quarters"] if not (o.get("quarters", []) as Array).is_empty() else []):
 			rec[k9] = o[k9]
 	var arr := arrival
 	if not plan.is_empty():

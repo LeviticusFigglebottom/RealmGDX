@@ -75,7 +75,9 @@ static func faults(design: RegionDesign, rec: Dictionary) -> Array:
 		if of == "":
 			out.append("prop %s belongs to nothing" % said)
 			continue
-		if of == "square":
+		if of == "square" and rec.has("space"):
+			pass                                  # MarketPlace.faults measures these
+		elif of == "square":
 			if not sq.grow(3.5).has_point(pos):
 				out.append("prop %s is the square's but stands off it" % said)
 			if FACES_IN.has(type) and pos.distance_to(c) > 2.0:
@@ -128,9 +130,13 @@ static func faults(design: RegionDesign, rec: Dictionary) -> Array:
 				out.append("door %s blocks the door of %s" % [said, b3["id"]])
 	# ---- the square's middle
 	var mid: Array = (rec["centre_pieces"] as Array).filter(func(q: Dictionary) -> bool: return not FACES_IN.has(String(q["type"])) and sq.grow(-0.5).has_point(q["pos"]))
-	if mid.is_empty():
+	if rec.has("quarters"):
+		out.append_array(Quarter.faults(rec).map(func(f1: String) -> String: return "%s %s" % [id, f1]))
+	if rec.has("space"):
+		out.append_array(MarketPlace.faults(rec, design).map(func(f0: String) -> String: return "%s %s" % [id, f0]))
+	elif mid.is_empty():
 		out.append("square %s: nothing in its middle" % id)
-	for q2: Dictionary in rec["centre_pieces"]:                  # and every way through it is free: a horse was stopped by a well
+	for q2: Dictionary in ([] if rec.has("space") else rec["centre_pieces"]):                  # and every way through it is free: a horse was stopped by a well
 		var hq := SettlementCity._square_half(String(q2["type"]), int(q2["rot"]))
 		for st4: Dictionary in streets:
 			if int(st4.get("level", 1)) == 0 and _rect_poly(Rect2((q2["pos"] as Vector2) - hq, hq * 2.0), st4["points"]) < float(st4["half_width"]):

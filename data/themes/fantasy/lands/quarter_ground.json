@@ -1,0 +1,21 @@
+{
+	"format": "realm-quarter-ground",
+	"schema_version": 1,
+	"doc": "How a quarter lies on its ground (Quarter); WHAT it is made of stands in quarters.json beside this. tiers: the sizes of place laid out as quarters so far; asked: the homes the records' rules would give, least and most, read as the span of `houses` there; wide, long: metres of the common ground for the fewest and the most houses; garden_m behind each house; front_m: metres of the common ground's rim for each house. forms: by kind of quarter, what its ground may be (MarketPlace.space): a yard stands beside the road with one way in, a widening, a wedge and a corner lie on it. free_m: a cart's way round the common thing.",
+	"tiers": {
+		"hamlet": {"asked": [6, 15], "wide": [14, 19], "long": [18, 27], "garden_m": 9.0, "front_m": 12.5, "free_m": 3.0, "landmark_from": 7}
+	},
+	"forms": {
+		"default": ["widening", "wedge", "corner", "yard"],
+		"farmyard": ["yard", "yard", "widening"],
+		"mill_yard": ["yard", "widening"],
+		"landing": ["widening", "corner"],
+		"saw_yard": ["yard", "corner", "widening"],
+		"pit_head": ["corner", "widening"],
+		"forge_yard": ["corner", "yard"],
+		"fold": ["wedge", "yard", "widening"],
+		"posting_yard": ["widening", "wedge", "corner"],
+		"clan": ["yard", "wedge"],
+		"homes": ["yard", "wedge"]
+	}
+}

@@ -7,6 +7,35 @@
     "hill": {"weight": 1.6, "hill_m": [5.0, 14.0], "level_m": 30.0, "rough": 0.13, "feather_cells": 1.0}}}},
   "trade_needs": {"fish": {"river": 0.8}},
   "settlement": {
+  "squares": {
+   "doc": "The square of a place (MarketPlace). tiers: wide and long in metres, wide_most for a village's own green, stalls before the people's own liking for markets, seats, lamps where a way comes in. ground: by wealth 0 to 3, \"\" is grass in one piece (a green), a town and a city take the paving of their own streets. forms: what a town may choose from, by a draw, where its ways allow it. stalls_least: a market is never less. board_at: whose door has the notice board, first wins. trades: heart (the one thing in the middle), things that stand by the workplaces of `at`.",
+   "tiers": {
+    "farmstead": {"wide": 10, "long": 14, "stalls": 0, "seats": 1, "lamps": 1},
+    "hamlet": {"wide": 16, "long": 22, "stalls": 1, "seats": 1, "lamps": 2, "tree": true},
+    "village": {"wide": 20, "long": 28, "wide_least": 19, "wide_most": 22, "stalls": 3, "seats": 2, "lamps": 3, "tree": true},
+    "town": {"wide": 27, "long": 38, "stalls": 8, "stalls_least": 6, "forms": ["wedge", "corner", "widening", "long", "court"], "seats": 4, "lamps": 6},
+    "city": {"wide": 33, "long": 48, "stalls": 10, "stalls_least": 6, "forms": ["wedge", "corner", "widening", "long", "court"], "seats": 6, "lamps": 8},
+    "metropolis": {"wide": 36, "long": 54, "stalls": 12, "stalls_least": 8, "forms": ["wedge", "corner", "widening", "long", "court"], "seats": 8, "lamps": 8},
+    "capital": {"wide": 36, "long": 54, "stalls": 12, "stalls_least": 8, "forms": ["wedge", "corner", "widening", "long", "court"], "seats": 8, "lamps": 8}
+   },
+   "ground": {
+    "farmstead": ["", "", "", ""],
+    "hamlet": ["", "", "", "GRAVEL"],
+    "village": ["DIRT", "DIRT", "GRAVEL", "COBBLE"],
+    "town": ["GRAVEL", "COBBLE", "COBBLE", "COBBLE"],
+    "city": ["COBBLE", "COBBLE", "COBBLE", "FLAG"]
+   },
+   "board_at": ["moot_hall", "council_hall", "market_hall", "guildhall", "inn", "temple", "chapel"],
+   "trades": {
+    "grain": {"at": ["granary", "barn"], "things": ["handcart"]},
+    "fish": {"at": ["fishery"], "things": ["net_poles", "drying_rack"]},
+    "timber": {"at": ["sawmill", "charcoal_camp"], "things": ["log_pile"]},
+    "stone": {"at": ["mine_head"], "things": ["handcart"]},
+    "iron": {"at": ["smithy", "smithy_house", "bellows_house"], "things": ["smith_stock"]},
+    "cloth": {"at": ["granary", "barn"], "things": ["handcart"]},
+    "trade": {"at": ["trading_post", "warehouse"], "things": ["crates"]}
+   }
+  },
     "village_shapes": {
       "doc": "The shapes a village may have (VillageShape). when: what its ground must offer: water (metres to a bank), slope (rise over run), knoll (metres the highest ground near it stands over it); weight: how often, a people's own taste over it (town_cultures shapes); style: over the organic street net (\"styles\"), streets: its own kinds of street; square: half sizes, the long side along the road (faces: water); pieces: what stands on it; front: which street's fronts are taken first, and by what share of the homes; keep: where a keep stands: on the knoll, or at the head of the street. No style: the place grows in its people's own net.",
       "keeps": {"default": "motte_and_bailey", "imperial": "fortified_manor", "forgefolk": "stone_keep", "wellfolk": "stone_keep", "clanfolk": "stone_keep", "steppe_riders": "watchtower", "canopy_kin": "watchtower", "fenfolk": "watchtower"},
