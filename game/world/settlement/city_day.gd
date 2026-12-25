@@ -132,7 +132,11 @@ static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: 
 			if w2 != "" and seller == ((ctx["sellers"] as Dictionary).has(String(r2["id"])) and planted != "alone"):
 				hand[String(r2["id"])] = int(of_house.get(w2, 0))
 				of_house[w2] = int(of_house.get(w2, 0)) + 1
-	ctx["early"] = _early(rec, residents, ctx)
+	ctx["opens"] = {}                  # who opens a house or a stall: he is there when his hour comes, however long his way (SettlementCrowd.sets_out)
+	for r3: Dictionary in residents:
+		var id3 := String(r3["id"])
+		if planted != "alone" and ((ctx["sellers"] as Dictionary).has(id3) or int(hand.get(id3, 9)) < (2 if _always(hours_of(ctx, {}, work_of(r3, ctx))) else 1)):
+			ctx["opens"][id3] = true
 	for ri in residents.size():
 		var r: Dictionary = residents[ri]
 		var w := work_of(r, ctx)
@@ -160,31 +164,6 @@ static func _minder(hands: Array, taken: Dictionary, bid: String) -> String:
 			hid = String(hd[1])
 	taken[hid] = true
 	return hid
-
-
-## Resident id -> how many hours before his house opens he sets out, for whoever lives so far off that the common early_h is too little.
-static func _early(rec: Dictionary, residents: Array, ctx: Dictionary) -> Dictionary:
-	var w := _r("work")
-	var out := {}
-	if planted == "alone":
-		return out
-	var at := {}
-	for b: Dictionary in rec.get("buildings", []):
-		at[String(b["id"])] = b["pos"]
-	for r: Dictionary in residents:
-		var to: Variant = at.get(work_of(r, ctx))
-		var from: Variant = at.get(String(r.get("home", "")))
-		if to is Vector2 and from is Vector2:
-			var minutes := float(w.get("sets_out_min", 25)) + (to as Vector2).distance_to(from) * float(w.get("winding", 1.5)) / float(w.get("m_per_min", 3.6))
-			var h := mini(ceili(minutes / 60.0), int(w.get("early_most_h", 3)))
-			if h > int(w.get("early_h", 1)):
-				out[String(r["id"])] = h
-	return out
-
-
-## The hours before his house opens at which its hand `r` sets out.
-static func early_of(r: Dictionary, ctx: Dictionary) -> int:
-	return int((ctx.get("early", {}) as Dictionary).get(String(r["id"]), int(_r("work").get("early_h", 1))))
 
 
 static func _always(hrs: Dictionary) -> bool:
@@ -472,7 +451,7 @@ static func _at_trade(r: Dictionary, wid: String, ri: int, ctx: Dictionary, st: 
 		var al := _r("always")
 		o = int(al.get("night_from", 20)) if hand == 1 else int(al.get("night_until", 6))
 		c = int(al.get("night_until", 6)) if hand == 1 else int(al.get("night_from", 20))
-	var first := posmod(o - (early_of(r, ctx) if hand == 0 or (always and hand == 1) else 0), DAY_H)
+	var first := posmod(o - (int(w.get("early_h", 1)) if hand == 0 or (always and hand == 1) else 0), DAY_H)
 	var stays := (hand == 0 or (always and hand == 1)) and planted != "alone"      # somebody is there while the door is open: not he goes to the square at noon
 	# The gates want every man of the watch while a host lies before them.
 	var to_gate := kind in (wt.get("house_kinds", []) as Array) and _any(st, _r("siege").get("crises", []) as Array)

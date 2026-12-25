@@ -211,6 +211,6 @@ func _look(day: String, h: int, m: int) -> void:
 		elif m > 0 and tw.agents.any(func(a: SettlementCrowd.Agent) -> bool: return a.phase != &"walk" and String((a.spots[a.entry] as Dictionary)["kind"]) in ["work", "inside"] and String((a.spots[a.entry] as Dictionary)["anchor"]) == "b:" + bid):
 			late.append("%s %s" % [b["kind"], bid])
 	print("| %s | %02d:%02d | %d %s | %d | %d | %d / %d / %d | %d / %d / %d |" % [day, h, m, square, str(kinds), street, within, laid, kept.size(), boards.size(), open, empty.size(), late.size()])
-	print("NOTE %s: sky %s, asks '%s'; day %s" % [when, str(v.session.weather_sim.state if &"state" in v.session.weather_sim else "?"), SettlementTalk.crowd_of(v).sky_asks, str(tw.day.get("market"))])
+	print("NOTE %s: the sky asks '%s', market %s" % [when, SettlementTalk.crowd_of(v).sky_asks, str(tw.day.get("market"))])
 	print("NOTE %s: open %s; on the square by role %s; shut with somebody in it: %s" % [when, str(open_kinds), str(who), str(late.slice(0, 8))])
 	_ok(empty.is_empty(), "CH3 %s: whoever goes in at an open door finds somebody" % when, "%d open %s" % [open, str(empty.slice(0, 8))])
