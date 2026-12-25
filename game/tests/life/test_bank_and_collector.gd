@@ -79,6 +79,10 @@ func _known(part: String) -> bool:
 	return _heard(part) or (c.v.session.surfaces.player_state(_slot()).get("journal", []) as Array).any(func(j: Dictionary) -> bool: return String(j.get("body", "")).contains(part))
 
 
+func _written(part: String) -> Array:
+	return (c.v.session.surfaces.player_state(_slot()).get("journal", []) as Array).map(func(j: Dictionary) -> String: return String(j.get("body", ""))).filter(func(x: String) -> bool: return x.contains(part))
+
+
 func _fines() -> Array:
 	return (c.v.session.surfaces.player_state(_slot()).get("fines", []) as Array).filter(func(f: Dictionary) -> bool: return not bool(f.get("paid", false)))
 
@@ -226,11 +230,11 @@ func _run() -> void:
 	told.clear()
 	Defeat.pay({"coin_taken": 40, "outcome": &"robbed"}, c.v.session, _slot())
 	await _days(1)
-	var word := told.filter(func(x: String) -> bool: return x.contains("40 coppers gone on the road"))
+	var word := _written("40 coppers gone on the road")
 	var r2 := TownBank.rec_of(c.v)
 	TownBank.deposit(r2, TownBank.cfg_of({"kind": "bank"}), String(bank["sid"]), 10, 10, _day())
 	told.clear()
 	Defeat.pay({"coin_taken": 40, "outcome": &"robbed"}, c.v.session, _slot())
 	await _days(1)
-	c.gate("BC7", word.size() == 1 and not String(word[0]).contains("{") and not _heard("gone on the road"), "the morning after he hears where coin is safe; one who keeps an account does not", str(word))
+	c.gate("BC7", word.size() == 1 and not String(word[0]).contains("{") and _written("gone on the road").size() == 1, "the morning after he hears where coin is safe; one who keeps an account does not", str(word))
 	quit(await c.end("BANK AND COLLECTOR"))

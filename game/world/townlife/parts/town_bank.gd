@@ -502,6 +502,10 @@ static func day_name(d: int) -> String:
 	return said.left(1).to_lower() + said.substr(1)
 
 
+static func cfg_word(key: String) -> String:
+	return _w({}, key)
+
+
 func _day_w(cfg: Dictionary, d: int) -> String:
 	return _w(cfg, "day_fmt", {"d": day_name(d)})
 
@@ -691,6 +695,7 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	var morning := _after_robbery(tl, lv, rec)
 	if morning != "":
 		tl.call(&"_toast", lv, morning)
+		write_down(s, _slot(lv), String(cfg_word("robbed_title")), morning)
 	if int(rec["tick_day"]) == today or TownLife.hour_of(lv) < MORNING:      # no boy brings a note at midnight
 		return
 	rec["tick_day"] = today

@@ -446,6 +446,7 @@
    "news_late": "Your debt here is late. It has grown to {n} {money} and the banker's smile has gone.",
    "told": "A boy finds you with a note from {keeper} of {house} in {town}: \"{n} {money}, at my counter, {due}. I should be sorry to have to send somebody.\"",
    "told_late": "A boy finds you with a note from {keeper} of {house} in {town}: \"It was due {due}. {n} {money}, at my counter. In a day or two I send somebody.\"",
+   "robbed_title": "Robbed on the road",
    "after_robbery": "{n} {money} gone on the road. {house} in {town} keeps coin where no road can reach it.",
    "after_robbery_clerk": "{n} {money} gone on the road. The clerk at the market of {town} keeps coin in a strongbox, and sits on it.",
    "venture_full": "You have as many ventures on the road as the house will take.",
