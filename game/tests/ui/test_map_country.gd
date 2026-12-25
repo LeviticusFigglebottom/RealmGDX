@@ -121,12 +121,12 @@ func _go() -> void:
 
 	# CM11
 	var chart: Dictionary = page.get(&"_chart")
-	var kept: Dictionary = (chart["hero"] as Dictionary).duplicate()
+	var hero_was: Dictionary = (chart["hero"] as Dictionary).duplicate()
 	var town := {"id": (places.filter(func(p: Dictionary) -> bool: return String(p["kind"]) == "town" and (p["at"] as Vector2).distance_to(me) < 60.0)[0] as Dictionary)["id"], "is_current": true}
 	var there := bool(page.call(&"_stands_in", town))
 	chart["hero"]["at"] = me + Vector2(0, half * 0.6)
 	u.check(there and not bool(page.call(&"_stands_in", town)), "CM11: 'you are here' only where he is", [there, town])
-	chart["hero"] = kept
+	chart["hero"] = hero_was
 
 	# CM2
 	var crowd: Array[Dictionary] = []
