@@ -2,7 +2,8 @@
 - branch: claude/prod-worldgen-shapes-ten; run on a1620d62; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 0 pass, 6 not green; SCRIPT ERROR 3
 
-Taken whole by GT4, 20:09 UTC. The pictures go to the branch claude/cloud-gt4-parish-plans and not to the hub: I may push only results and my status there.
+**GT6 was first with test_parish (both), test_every_script_loads and test_quarters seeds=8,6** (RES_1225_200704_worldgen-parish_gt6: the line of test_parish that does not load, its cure, and the rows of a mended copy). They ran here too before I saw it, and say the same. Mine is the rest: test_quarters seeds=9,2, settlement_doors, hamlets_whole, settlement_planner, square_plans, house_overlaps, parish_cost.
+The pictures go to the branch claude/cloud-gt4-parish-plans and not to the hub: I may push only results and my status there.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
