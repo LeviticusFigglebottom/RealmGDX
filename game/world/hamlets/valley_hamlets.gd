@@ -661,11 +661,37 @@ func trace_spot(lv: Node, run: Dictionary) -> Vector3:
 	return out
 
 
+const TALK_M := 2.8
+const PERSON_FIRST_DEG := 40.0
+
+
+## The residents his business is with now: of the open matters he has asked about, one with a word for him, and of his errands.
+static func wanted(lv: Node) -> Array:
+	var b := book(lv)
+	var out: Array = []
+	for run: Dictionary in b.runs(_slot(lv)).values():
+		if String(run["state"]) == "asked":
+			for p: Dictionary in (run["people"] as Dictionary).values():
+				out.append(String(p["key"]))
+		var w := HamletBook.after(run, today(lv))
+		if not w.is_empty():
+			out.append(String(run["people"][String(w["role"])]["key"]))
+	for e: Dictionary in b.errands(_slot(lv)):
+		if String(e["state"]) == "taken":
+			out.append(String(e["key"]))
+	return out
+
+
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	var b := book(lv)
 	if b == null or bool(lv.get(&"_in_dungeon")):
 		return out
+	# Whoever a matter needs stands at a door of the village, and that door has a card of its own: they come first.
+	for key: String in wanted(lv):
+		var a := agent(lv, key)
+		if a != null and a.drawn and a.phase != SettlementCrowd.PH_INDOORS and _flat(a.pos).distance_to(_flat(pos)) <= TALK_M:
+			out.append({"id": ID + "person:" + key, "key": key, "who": a.name, "pos": a.pos, "reach": TALK_M, "fixed": true, "bias_deg": PERSON_FIRST_DEG})
 	for run: Dictionary in b.runs(_slot(lv)).values():
 		if not HamletBook.trace_open(run):
 			continue
@@ -679,12 +705,16 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	if t.has("key"):
+		return HamletBook.word("person_prompt", {"who": t["who"]})
 	var run := book(lv).run_of(_slot(lv), String(t.get("hid", "")))
 	return HamletBook.word("trace_prompt", {"thing": HamletBook.def(run)["trace"]["name"]}) if not run.is_empty() else ""
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	_lv_ref = weakref(lv)
+	if t.has("key"):
+		return not SettlementTalk.of(lv).talk_to_key(String(t["key"])).is_empty()
 	var run := book(lv).run_of(_slot(lv), String(t.get("hid", "")))
 	if run.is_empty() or not HamletBook.trace_open(run):
 		return false
