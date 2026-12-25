@@ -29,6 +29,7 @@ const NOT_FOLLOWED := {
 	"res://world/region/region_pager.gd": ["batch_surfaces"],
 	"res://scenes/valley/valley_landscape_builder.gd": ["BRIDGE_END_Y", "BRIDGE_CROWN_Y"],
 	"res://core/data_packs.gd": [],                               # reads the data, which is in the key itself
+	"res://core/journey_knobs.gd": ["preset_rules", "_knob_defs"],   # what a journey's rules say of the peoples; the rest is the journey's
 	"res://core/data_root.gd": [],                                # where that data lies
 	"res://themes/theme_data.gd": [],
 	"res://world/theme_sites/theme_sites_ledger.gd": ["load_active_pack"],      # reads a theme's pack; the rest is the journey's
@@ -41,6 +42,11 @@ const NOT_FOLLOWED := {
 	"res://world/grammar/voxel_overworld.gd": [],
 	"res://world/settlement/settlement_city.gd": [],
 	"res://world/settlement/settlement_doors.gd": [],
+}
+## The same for the inn's rooms. (Without it the chain went by the theme's words into the map, the hud and half the game: 1272 scripts,
+## three of them only patterns nobody can read, so the mark was empty and a stale room was taken, 25 December.)
+const ROOM_NOT_FOLLOWED := {
+	"res://themes/theme_data.gd": [],                             # reads the theme's data, which is in the room's key
 }
 const LIBRARY := "../gdx/src"           # from the game's folder
 
@@ -97,7 +103,7 @@ static func library_files(dir := "") -> PackedStringArray:
 ## `read`: path -> text. The builder's script and every script it names, and those they name; comment lines and the kind of
 ## line ending do not count. With them the library's sources, comments and all.
 static func mark_of(read: Callable) -> String:
-	return _mark(texts_of(read, [FIRST], {}), read)
+	return _mark(texts_of(read, [FIRST], ROOM_NOT_FOLLOWED), read)
 
 
 static func houses_of(read: Callable) -> String:
