@@ -67,6 +67,8 @@ var _home_vox := Vector2.ZERO
 var _home_sid := 0
 var _names_by_sid: Dictionary = {}
 var _net: Dictionary = {}            # the country's roads as a net (RoadRoutes.graph); {} without the open country
+var _country_t := -INF               # the valley minute the country's parties were read for last
+const WATCHED_MIN := 30.0            # longer between two readings than this, and the hours went by unseen
 var _under_way: Dictionary = {}      # chronicle id -> its record on each road of its way
 var _errands: Dictionary = {}        # WorldErrands' id -> its record on each road of its way
 var _hear_t := 0.0
@@ -351,9 +353,11 @@ func _read_chronicle(lv: Node, T: float) -> void:
 func _country_parties(ch: Object, vw: Object, bound: Dictionary, names: Dictionary, T: float) -> void:
 	var d := RoadLifeMix.doc()
 	var seen := {}
-	for p: Dictionary in _near:
-		if bool(p.get("chronicle", false)):
-			seen[int(p.get("chronicle_id", 0))] = true
+	if absf(T - _country_t) < WATCHED_MIN:         # hours that passed at once (a night, a wait) he watched nobody through
+		for p: Dictionary in _near:
+			if bool(p.get("chronicle", false)):
+				seen[int(p.get("chronicle_id", 0))] = true
+	_country_t = T
 	var vox := {}
 	for st_v: Variant in ch.call(&"get_settlements"):
 		if st_v is Dictionary:

@@ -5,6 +5,7 @@ extends "res://tests/roadlife/test_region_ride.gd"
 ##        bought for a price that no town of the two pays back
 ##   TM3  asked for news he says what the boards say: where a load is dear it is so on that town's price board; planted: another's board
 ##   TM4  what is told of the trade leads somewhere: followed to that town, the mark is settled there
+##   TM6  at home a townsman he passes tells him once a day who is on the way to this town with what, or from it
 ##   TM5  F5 and F9: the same carters on the same roads
 ## Run: godot --headless --path game --script res://tests/roadlife/test_trade_met.gd   -- seed=1
 
@@ -42,6 +43,7 @@ func _run() -> void:
 	if not met:
 		_gate("TM2", false, "he meets one of them on the road", "never")
 	_boards()
+	await _heard_at_home()
 	await _followed()
 	var before := _who()
 	await LJ.press(self, v, &"quick_save")
@@ -196,3 +198,34 @@ func _followed() -> void:
 func _gate2(id: String, ok: bool, what: String, detail: String) -> bool:
 	_gate(id, ok, what, detail)
 	return ok
+
+
+func _heard_at_home() -> void:
+	var log := RoadLifeLog.of(v.session)
+	var res := (v.ai_director as AiDirector).residents
+	var home := int(v.world.settlement_id)
+	var said := ""
+	var twice := false
+	for d in 8:
+		await _to_hour(11.0)
+		for id: int in rl.errands():                      # STAGED: he has heard of the strangers on the road already
+			log.remember(v.local_slot, (rl.errands()[id][0] as Dictionary).merged({"sid": String(rl.errands()[id][0]["sid"]) + ":heard"}, true), "", rl.now_min(v), 64)
+		var ours: Array = rl.trades().values().filter(func(r: Array) -> bool: return not bool(r[0].trade.back) and home in [int(r[0].trade.maker), int(r[0].trade.buyer)] \
+			and log.memory_of(v.local_slot, String(r[0].sid)).is_empty())
+		if ours.is_empty():
+			continue
+		var key := "trade:heard:%d" % floori(rl.now_min(v) / 1440.0)
+		for a: ValleyResidents.Agent in res.agents:
+			if a.speaker != "" and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]:
+				rl._hear(v, a.pos, rl.now_min(v))
+			if not log.memory_of(v.local_slot, key).is_empty():
+				break
+		var m := log.memory_of(v.local_slot, key)
+		if m.is_empty():
+			continue
+		said = rl.trade_word(ours[0][0], "hear")
+		var n := (log.slot(v.local_slot)["met"] as Dictionary).size()
+		rl._hear(v, res.agents[0].pos, rl.now_min(v))
+		twice = (log.slot(v.local_slot)["met"] as Dictionary).size() != n or int(m["times"]) != 1
+		break
+	_gate("TM6", said != "" and not said.contains("{") and not twice, "a townsman tells him once who brings what", said)
