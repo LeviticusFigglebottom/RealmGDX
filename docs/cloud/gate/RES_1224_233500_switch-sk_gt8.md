@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-sk_gt8 (part, 20 to come, 01:28 UTC, by GT8)
+# Result 1224_233500_switch-sk_gt8 (part, 17 to come, 01:31 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -13,6 +13,9 @@
 | test_sk_grit | PASS | 0 | 160 | 0 | 2 |
 | test_sk_lore | PASS | 0 | 229 | 0 | 2 |
 | test_sk_lore_keys | PASS | 0 | 31 | 0 | 0 |
+| test_sk_magic_bodies | PASS | 0 | 236 | 0 | 1 |
+| test_sk_magic_bodies_keys | PASS | 0 | 60 | 0 | 0 |
+| test_sk_magic_foes_keys | PASS | 0 | 54 | 0 | 0 |
 
 **test_sk_balance (REALM_REGION=0)** (rc=1, 140 s)
 ```
@@ -83,6 +86,18 @@ SK LORE: 13/13 passed
 **test_sk_lore_keys** (rc=0, 31 s)
 ```
 SK lore keys: 16/16 checks passed
+```
+
+**test_sk_magic_bodies** (rc=0, 236 s)
+```
+```
+
+**test_sk_magic_bodies_keys** (rc=0, 60 s)
+```
+```
+
+**test_sk_magic_foes_keys** (rc=0, 54 s)
+```
 ```
 
 **Taken by GT8 on claude/pc-country-on 4d04747b: test_sk_acts, test_sk_acts_keys, test_sk_acts_rules, test_sk_balance, test_sk_bars, test_sk_finesse, test_sk_grit, test_sk_lore, test_sk_lore_keys, test_sk_magic_bodies, test_sk_magic_bodies_keys, test_sk_magic_core, test_sk_magic_foes, test_sk_magic_foes_keys, test_sk_magic_law.** What is not named here is free.
