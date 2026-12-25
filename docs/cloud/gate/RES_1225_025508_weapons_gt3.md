@@ -1,1 +1,12 @@
-# Result 1225_025508_weapons_gt3 (taken by GT3, 02:56 UTC: test_throwing test_shot_as_drawn test_we_wind_shot test_we_fire_journey test_p6b_live_combat test_projectile_aim test_saddle_fight)
+# Result 1225_025508_weapons_gt3 (part, 6 to come, 02:57 UTC, by GT3)
+- branch: claude/prod-weapons-near @ 082be607d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: test_overhaul_p6b_live_combat, test_projectile_aim, test_saddle_fight, test_shot_as_drawn, test_throwing, test_we_fire_journey.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+test_p6b_live_combat is test_overhaul_p6b_live_combat in the tree; that one runs. Suites whose head asks for it run with --fixed-fps 60 (throwing, saddle_fight).
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_we_wind_shot | PASS | 40 | 2.5 | 2 |
