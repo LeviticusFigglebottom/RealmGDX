@@ -162,7 +162,12 @@ static func points_of(design: RegionDesign, kit: Object = null) -> Array:
 		for r: Dictionary in c["residents"]:
 			names[String(r["id"])] = String(r["name"])
 		var gy := float(rec["ground_y"])
-		var road := road_brings(rec, design.settlement_recs)
+		var rk := "%d|%s" % [design.get_instance_id(), String(rec["id"])]
+		if not _road_cache.has(rk):                      # asked again every few seconds, for every place of the country
+			if _road_cache.size() > 1000:
+				_road_cache.clear()
+			_road_cache[rk] = road_brings(rec, design.settlement_recs)
+		var road: Dictionary = _road_cache[rk]
 		var wares := wares_of(rec, c, road.keys())
 		for si in (c["stalls"] as Array).size():
 			var st: Dictionary = ((c["stalls"] as Array)[si] as Dictionary).duplicate()
@@ -196,6 +201,7 @@ static func points_of(design: RegionDesign, kit: Object = null) -> Array:
 
 
 static var _cast_cache := {}
+static var _road_cache := {}
 
 
 static func cast_of(rec: Dictionary, seed: int) -> Dictionary:
@@ -306,6 +312,20 @@ static func tradable(goods: Array, rec: Dictionary) -> Array:
 			if ValleySurfaces.BASE_PRICES.has(StringName(str(g2))) and not (String(g2) in out):
 				out.append(String(g2))
 	return out
+
+
+## What the stalls of the country's settlement `sid` sell: {market: its id, goods: {good: true}}; {} for a place that has none (Belorgard's
+## market is the valley's own). Its market is opened, or priced anew.
+static func shelves_of(p_host: Object, sid: int, chronicle: Object = null, sky: Object = null) -> Dictionary:
+	var sf: ValleySurfaces = (p_host.get(&"session") as Object).get(&"surfaces")
+	var goods := {}
+	var rec := {}
+	for pt: Dictionary in points_of(design_of(p_host), kit_of(p_host)):
+		if String(pt["kind"]) == "stall" and int((pt["rec"] as Dictionary).get("settlement_id", 0)) == sid:
+			rec = pt["rec"]
+			for g: String in tradable((pt["stall"] as Dictionary).get("goods", []), rec):
+				goods[g] = true
+	return {} if rec.is_empty() else {"market": open_market(sf, rec, chronicle, sky), "goods": goods}
 
 
 # ------------------------------------------------------------------ trade and rest (pure)
