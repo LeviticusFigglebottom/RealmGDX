@@ -1,5 +1,5 @@
 # RES 1225_102115_perf-horse1_gt7
-- **FINAL**, GT7, 2026-12-25 21:25 UTC. claude/prod-perf-mounts 7f92c69b5. **Taken by GT7, 10:23 UTC: test_every_script_loads, test_horse_asks, test_horse_ride, test_horse_river, test_horse_river_country, test_whistle_town, test_ride_beats_running, test_dg_earth_e2e, test_dg_country_e2e, test_valley_mounts.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 21:27 UTC. claude/prod-perf-mounts 7f92c69b5. **Taken by GT7, 10:23 UTC: test_every_script_loads, test_horse_asks, test_horse_ride, test_horse_river, test_horse_river_country, test_whistle_town, test_ride_beats_running, test_dg_earth_e2e, test_dg_country_e2e, test_valley_mounts.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **7 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
 
