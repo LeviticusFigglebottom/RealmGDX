@@ -1,7 +1,9 @@
-# Result 1225_044249_creatures_gt3 (part, 2 to come, 04:50 UTC, by GT3)
+# Result 1225_044249_creatures_gt3 (part, 2 to come, 04:51 UTC, by GT3)
 - branch: claude/prod-creatures-bodies @ e594adaf0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_beast_lairs, test_place_bodies_stand.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+test_place_bodies_stand runs with the seven kinds of 1225_045006 (the three of this request among them). test_beast_places, test_place_bodies (84 of 84, the bone pit too) and test_place_bodies_walk: green.
 
 3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
