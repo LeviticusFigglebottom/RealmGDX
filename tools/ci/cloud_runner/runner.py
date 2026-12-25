@@ -3,12 +3,12 @@
 import json,os,re,subprocess,threading,time,tempfile,shutil,signal
 H='/home/user/gt6'; HUB='/home/user/hub'; REPO='/home/user/RealmGDX'
 CACHE='/home/user/.cache/realmgdx-cloud'; G=CACHE+'/godot/godot'
-MAXJ=4; MEM=12.4; DEF=3.4
+MAXJ=4; MEM=12.6; DEF=4.6
 lk=threading.Lock(); running={}; tries={}; skipped={}; foreign=set()   # foreign: begun by an earlier runner that only drains
 def need(j):
     try: k=json.load(open(H+'/state/mem.json')).get(j['suite'])
     except Exception: k=None
-    return min(max(j.get('mem',0), max(k+0.4,1.0) if k is not None else DEF),12)
+    return min(max(j.get('mem',0), max(k+0.3,1.0) if k is not None else DEF),12)
 def oomkilled():
     return set(re.findall(r'Killed process (\d+)',subprocess.run(['dmesg'],capture_output=True,text=True).stdout))
 def learn(suite,gb):
@@ -63,7 +63,7 @@ def run(j):
     out=H+'/logs/%s.log'%re.sub(r'[^\w.=-]+','_',j['id'])[:180]
     if not ok: res.update(rc=-1,secs=0,err=d,log='')
     else:
-        xdg=tempfile.mkdtemp(prefix='xdg_',dir=H+'/state'); env=dict(os.environ,XDG_DATA_HOME=xdg,REALMGDX_CLOUD_CACHE=CACHE)
+        xdg=tempfile.mkdtemp(prefix='xdg_',dir=H+'/state'); env=dict(os.environ,XDG_DATA_HOME=xdg,REALMGDX_CLOUD_CACHE=CACHE,**j.get('env',{}))
         if j['suite']=='data_tools': cmd=['bash','tools/ci/data_tools_ci.sh']
         elif j.get('cmd'): cmd=['bash','-c',j['cmd']]
         else:
@@ -72,7 +72,7 @@ def run(j):
             cmd=[G,'--headless']+(['--fixed-fps',ff] if ff else [])+['--path','game','--script','res://'+p]+(['--']+j['args'].split() if j.get('args') else []) if p else None
         if cmd is None: res.update(rc=-2,secs=0,err='no such suite on this commit',log='')
         else:
-            o0=oomkilled(); pids=set(); t=time.time(); to=j.get('timeout',1500); peak=0
+            o0=oomkilled(); pids=set(); t=time.time(); to=j.get('timeout',2400 if j['suite'] in('test_out_of_the_water','test_country_kept') else 1500); peak=0
             with open(out,'w') as f:
                 pr=subprocess.Popen(cmd,cwd=d,stdout=f,stderr=subprocess.STDOUT,env=env,start_new_session=True)
                 cut=False
@@ -92,6 +92,9 @@ def run(j):
         running.pop(j['id'],None)
         with open(H+'/results.jsonl','a') as f: f.write(json.dumps(res)+'\n')
     log('done',j['id'],'rc',res['rc'],res['secs'],'s peak',res.get('peak'))
+    if '_switch-' in j['req'] and 'switch-country' not in j['req'] and res['rc'] not in (0,-1,-2) and not j.get('tag'):      # red with the country on: once with it off
+        k=dict(j,tag='country_off',env={'REALM_REGION':'0'},prio=j.get('prio',5)+3); k['id']='|'.join([k['req'],k['commit'][:8],k['suite'],k.get('args',''),k['tag']])
+        with lk: open(H+'/jobs.jsonl','a').write(json.dumps(k)+'\n')
     try: render(j['req'])
     except Exception as e: log('render',repr(e))
 def lines(p):
@@ -157,16 +160,22 @@ def main():
         if not os.path.exists(H+'/state/pause_%d'%os.getpid()):
             dn={r['id'] for r in rd(H+'/results.jsonl')}
             with lk:
-                for i in [i for i in foreign if i in dn]: running.pop(i,None); foreign.discard(i)
+                oom=open(H+'/logs/runner.log').read() if foreign else ''
+                for i in [i for i in foreign if i in dn or oom.rfind('OOM during '+i+' ')>oom.rfind('start '+i+'\n')]: running.pop(i,None); foreign.discard(i)
             todo=[j for j in rd(H+'/jobs.jsonl') if j['id'] not in dn and j['id'] not in running]
             todo.sort(key=lambda j:j.get('prio',5))
+            blocked=False; secs=dict(json.load(open(H+'/state/secs.json'))) if os.path.exists(H+'/state/secs.json') else {}
+            for r in rd(H+'/results.jsonl'):
+                if r.get('rc') in (0,1) and r.get('secs'): secs[r['id'].split('|')[2]]=r['secs']
             for j in todo:
+                if blocked and secs.get(j['suite'],250)>330: continue
                 with lk:
                     used=sum(need(x) for x in running.values())+3.0*len([f for f in os.listdir(H+'/state') if f.startswith('prepping_') and f[9:] not in {x['commit'][:8] for x in running.values()}]); n=len(running)
                     prepping={x['commit'] for x in running.values() if not os.path.exists(H+'/state/ready_'+x['commit'][:8])}
                     if n>=MAXJ: break
-                    if n>0 and (used+need(j)>MEM or availgb()<need(j)+0.7):
-                        if time.time()-skipped.setdefault(j['id'],time.time())>1200: break   # a big one is not starved by small ones
+                    if n>0 and (used+need(j)>MEM or availgb()<need(j)+0.9):
+                        if need(j)>=12 and j.get('prio',5)<=-15: break          # this one wants the box alone: nothing new beside it
+                        if 'z-b9-core' not in j['req'] and time.time()-skipped.setdefault(j['id'],time.time())>(60 if j.get('prio',5)<=-5 else 1200): blocked=True   # a big one is not starved by long ones; short ones may pass
                         continue
                     if j['commit'] in prepping or os.path.exists(H+'/state/prepping_'+j['commit'][:8]): continue
                     running[j['id']]=j

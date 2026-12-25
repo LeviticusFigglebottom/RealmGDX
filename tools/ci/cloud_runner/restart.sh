@@ -1,6 +1,6 @@
 #!/bin/bash
 # new runner code takes over; the earlier runner only drains what it began
-cd /home/user/gt6
+cd /home/user/gt6; . ./env.sh
 for p in $(pgrep -f "runner.py$"); do touch state/pause_$p; done
 sleep 9
 python3 - <<'P'
