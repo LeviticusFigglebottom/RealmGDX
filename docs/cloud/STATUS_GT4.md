@@ -452,3 +452,4 @@
 - heartbeat 2026-12-25 10:15 UTC (running: 1225_093000_unlisted-region_gt4 test_border_walk,1225_093906_z-b9-map_gt4 test_hamlet_board,1225_100221_motion-join9b_gt4 test_place_bodies_walk; 32 waiting)
 - heartbeat 2026-12-25 10:33 UTC (running: 1225_100139_motion-join9_gt4 test_valley_mounts,1225_101454_motion-water8_gt4 test_n_water_e2e; 28 waiting)
 - heartbeat 2026-12-25 10:51 UTC (running: 1225_093906_z-b9-map_gt4 test_hamlet_play,1225_102516_creatures-hill_gt4 test_place_bodies_stand fossil_bed; 35 waiting)
+- heartbeat 2026-12-25 11:09 UTC (running: 1225_095753_weapons_gt4 test_shot_as_drawn,1225_095753_weapons_gt4 test_aim_clear; 27 waiting)
