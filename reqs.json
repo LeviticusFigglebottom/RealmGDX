@@ -551,5 +551,17 @@
  "1225_145413_creatures-hill_gt3": {
   "branch": "claude/prod-creatures-yards",
   "commit": "d6361649f"
+ },
+ "1225_150706_weapons-quarteredge1_gt3": {
+  "branch": "claude/prod-slopes-edges",
+  "commit": "da9ace185"
+ },
+ "1225_151707_weapons_gt3": {
+  "branch": "claude/prod-weapons-cloak",
+  "commit": "309da7301"
+ },
+ "1225_151646_weapons_gt3": {
+  "branch": "claude/prod-weapons-probe",
+  "commit": "5e51fa31c"
  }
 }

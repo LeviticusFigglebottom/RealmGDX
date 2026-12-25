@@ -654,3 +654,24 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 14:59:58 1225_145151_creatures-hill_gt3 {'name': 'test_place_bodies_walk_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 77, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '14:59'}
 15:02:45 1225_133000_perf-room1_gt3 {'name': 'plan_cmp_0_6', 'verdict': 'PASS', 'rc': 0, 'sec': 833, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:02'}
 15:02:52 1225_145151_creatures-hill_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'PASS', 'rc': 0, 'sec': 238, 'peak': 4.1, 'se': 1, 'leak': True, 'beside': 2, 'end': '15:02'}
+15:09:18 1225_140716_perf-marks3_gt3 {'name': 'day_turn', 'verdict': 'killed (memory?)', 'rc': 137, 'sec': 385, 'peak': 0.0, 'se': 0, 'leak': False, 'beside': 0, 'end': '15:09'}
+15:09:27 1225_145413_creatures-hill_gt3 {'name': 'test_beast_places', 'verdict': 'red', 'rc': -15, 'sec': 9, 'peak': 0.8, 'se': 137, 'leak': False, 'beside': 0, 'end': '15:09'}
+15:09:27 1225_145413_creatures-hill_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr', 'verdict': 'red', 'rc': -15, 'sec': 8, 'peak': 0.8, 'se': 143, 'leak': False, 'beside': 1, 'end': '15:09'}
+15:09:27 1225_145413_creatures-hill_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_901', 'verdict': 'red', 'rc': -15, 'sec': 7, 'peak': 0.6, 'se': 134, 'leak': False, 'beside': 2, 'end': '15:09'}
+15:09:41 1225_125231_motion-water12c_gt3 {'name': 'test_defeat_frame.alone', 'verdict': 'red', 'rc': -15, 'sec': 13, 'peak': 1.7, 'se': 0, 'leak': False, 'beside': 0, 'end': '15:09'}
+15:09:59 1225_125231_motion-water12c_gt3 {'name': 'test_defeat_frame.alone', 'verdict': 'red', 'rc': -15, 'sec': 14, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 0, 'end': '15:09'}
+15:11:07 1225_145413_creatures-hill_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_901', 'verdict': 'red', 'rc': 1, 'sec': 47, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:11'}
+15:11:14 1225_145413_creatures-hill_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr', 'verdict': 'red', 'rc': 1, 'sec': 55, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '15:11'}
+15:11:29 1225_145413_creatures-hill_gt3 {'name': 'test_beast_places', 'verdict': 'red', 'rc': 1, 'sec': 70, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 0, 'end': '15:11'}
+15:13:25 1225_150706_weapons-quarteredge1_gt3 {'name': 'test_settlement_dress', 'verdict': 'red', 'rc': 1, 'sec': 115, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:13'}
+15:14:52 1225_150706_weapons-quarteredge1_gt3 {'name': 'test_post_rail', 'verdict': 'PASS', 'rc': 0, 'sec': 87, 'peak': 3.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:14'}
+15:16:05 1225_150706_weapons-quarteredge1_gt3 {'name': 'test_quarter_edge_places', 'verdict': 'PASS', 'rc': 0, 'sec': 289, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '15:16'}
+15:16:48 1225_150706_weapons-quarteredge1_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 115, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:16'}
+15:17:36 1225_145413_creatures-hill_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_1301', 'verdict': 'red', 'rc': 1, 'sec': 46, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:17'}
+15:18:06 1225_150706_weapons-quarteredge1_gt3 {'name': 'test_quarter_edge', 'verdict': 'red', 'rc': -15, 'sec': 409, 'peak': 3.0, 'se': 3, 'leak': False, 'beside': 2, 'end': '15:18'}
+15:18:21 1225_145413_creatures-hill_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_1701', 'verdict': 'red', 'rc': 1, 'sec': 44, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:18'}
+15:18:51 1225_145413_creatures-hill_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_2101', 'verdict': 'red', 'rc': 1, 'sec': 44, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:18'}
+15:19:23 1225_145413_creatures-hill_gt3 {'name': 'test_place_bodies_walk_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 61, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '15:19'}
+15:20:14 1225_150706_weapons-quarteredge1_gt3 {'name': 'test_settlement_doors', 'verdict': 'red', 'rc': 1, 'sec': 248, 'peak': 5.8, 'se': 4733, 'leak': False, 'beside': 2, 'end': '15:20'}
+15:20:47 1225_151707_weapons_gt3 {'name': 'test_arms_worn', 'verdict': 'PASS', 'rc': 0, 'sec': 30, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 3, 'end': '15:20'}
+15:20:50 1225_151707_weapons_gt3 {'name': 'test_figure_bones', 'verdict': 'PASS', 'rc': 0, 'sec': 35, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 1, 'end': '15:20'}
