@@ -295,7 +295,13 @@ func _story() -> void:
 	# ---- the winter's wet
 	(s.weather_sim as WeatherClimateSim).apply_knobs({"time.start_season": "winter"})
 	s.set_weather_mode("snow")
-	LJ.stand(v, needs.point("well") + Vector3(3, 0, 3))
+	# By the well under the open sky: on another world's ground a crown may hang over the first spot.
+	for k in 12:
+		LJ.stand(v, needs.point("well") + Vector3(3, 0, 3).rotated(Vector3.UP, TAU * k / 12.0) * (1.0 + 0.25 * k))
+		await _frames(4)
+		if not ValleyWeRoads.of(v)._roofed(v.player_actor):
+			break
+	print("    he stands at %s, a roof over him: %s, the air %s" % [v.player_actor.global_position, ValleyWeRoads.of(v)._roofed(v.player_actor), WeatherActs.state(s)])
 	await _pass(120)
 	s.set_weather_mode("snow")
 	var thin := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, false, 60)
