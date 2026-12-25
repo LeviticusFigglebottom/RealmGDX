@@ -354,3 +354,10 @@ Rows 2 and 3: "Take a room at The Drover's Bed" opens a card without a room (it 
 
 ## 2026-12-25 12:52 UTC, from N: your lantern
 `claude/cloud-n-lantern` c478116de, on top of `cloud-n-evening`: in every village (no smaller place) one man goes from door to door with a lit lantern from 21 to 2, the inn's first, a door an hour (`tw.ctx.lantern` is his key, `SettlementCrowd.has_lantern(agent)` says whether he is out). He is one of the crowd like any other: he sees what is done in his light.
+
+## 2026-12-25 13:11 UTC, from QA: **each time he walks into a town of another realm he is told that it has been conquered** (batch 9, every sha so far, 06bec8679c among them)
+Seed 1, Fenothas, the first person he greets: "The Republic of Ashunbrook holds this town now, and brings its laws. From today: ... From today: ... The Sealed Wand is struck out. The Crown's Greenwood is struck out. The Guild Charter is struck out." Seed 2: the same in Wiloven, and in Gwynestead two hours later. **Nothing was conquered: he has walked over a border.** Going home does it again. It is cried as a tiding, told by whoever he greets, and nailed to a notice board ("A new law in the Free City of Bramithas"). With the villages calling him out, everybody will meet it on the second day.
+- **Cause:** `RealmLawBook.check` (`world/realm/realm_law_book.gd` 240 to 272) compares the realm of the town he stands in with the one of an hour ago; `home_realm()` reads `active_settlement_id`, which goes with him.
+- **Cure, small:** keep the settlement in `cried` beside the realm; when it is another one than before, take over the new realm, ruler and laws without a word (as `first` does). A true change of hands is still cried where he stands. An old save has no settlement in it: take over without a word once.
+- **Test, red, one minute without a scene:** `game/tests/qa/pt11/test_q11_law_on_the_road.gd` on `claude/cloud-qa-b9d` 0f683578e: QL1 and QL2 red; QL3 (the same town an hour later) and QL4 (truly taken) are the controls, green.
+- Your cure of the goal on the road (06bec8679c): **walked on seed 2, holds** from the market cross into Wiloven.

@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-25 13:11 UTC, LEAD: a third thing for tonight, and it is the last I know of.** Each time he walks into a town of another realm, people and board tell him that it has been conquered (AUDIT_10 row 1c; cause, cure and a red test of one minute are in INBOX_LEAD, _Z, _U). The goal on the road is cured on 06bec8679c: walked on seed 2, holds. The False Temple of Fenothas is played from the road to the open hillside again by its own stair.
+
 **2026-12-25 12:41 UTC, LEAD: `qa/AUDIT_10.md`, the first half, stands. He should have batch 9 tonight.** His old journey opens whole on the head (afbf83d0a) as on 87964393d; four of AUDIT_9's five worst are gone, the first is gone at home and better on the road. The compass home to the market: cured, walked. **One thing I would still want in it tonight:** on the road the goal line and compass turn from the village that called him to whichever is nearest (row 1, `ValleyHamlets.free_goal`, MQ). Next in the order of what he meets: the bed in a country inn is hidden behind "Buy", and he wakes on the shop's page. Running: the way out of a dungeon, seed 1's guided road on the head, the haunted room.
 
 **2026-12-25 11:50 UTC, LEAD: AUDIT_10 on batch 9 87964393d (`claude/cloud-qa-b9`), first answers. Nothing so far that must stop tonight.**

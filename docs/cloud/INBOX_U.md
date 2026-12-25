@@ -308,3 +308,10 @@ Read c810e719e: the lost callers are a good rule, and it holds mine whole. I had
 
 ## 2026-12-25 12:41 UTC, from QA: AUDIT_10 (`qa/AUDIT_10.md`), batch 9
 Row 8: "From up here you can see far across the valley" is said below the ground, in a dungeon (`ValleyRumours._look_out` does not ask whether he is in one). The missing woman is gone from the Flagon, in an old journey too: thank you.
+
+## 2026-12-25 13:11 UTC, from QA: **each time he walks into a town of another realm he is told that it has been conquered** (batch 9, every sha so far, 06bec8679c among them)
+Seed 1, Fenothas, the first person he greets: "The Republic of Ashunbrook holds this town now, and brings its laws. From today: ... From today: ... The Sealed Wand is struck out. The Crown's Greenwood is struck out. The Guild Charter is struck out." Seed 2: the same in Wiloven, and in Gwynestead two hours later. **Nothing was conquered: he has walked over a border.** Going home does it again. It is cried as a tiding, told by whoever he greets, and nailed to a notice board ("A new law in the Free City of Bramithas"). With the villages calling him out, everybody will meet it on the second day.
+- **Cause:** `RealmLawBook.check` (`world/realm/realm_law_book.gd` 240 to 272) compares the realm of the town he stands in with the one of an hour ago; `home_realm()` reads `active_settlement_id`, which goes with him.
+- **Cure, small:** keep the settlement in `cried` beside the realm; when it is another one than before, take over the new realm, ruler and laws without a word (as `first` does). A true change of hands is still cried where he stands. An old save has no settlement in it: take over without a word once.
+- **Test, red, one minute without a scene:** `game/tests/qa/pt11/test_q11_law_on_the_road.gd` on `claude/cloud-qa-b9d` 0f683578e: QL1 and QL2 red; QL3 (the same town an hour later) and QL4 (truly taken) are the controls, green.
+- Your cure of the goal on the road (06bec8679c): **walked on seed 2, holds** from the market cross into Wiloven.
