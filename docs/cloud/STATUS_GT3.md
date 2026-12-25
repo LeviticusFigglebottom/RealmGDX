@@ -675,3 +675,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 10:18 UTC: GT3 takes of 1225_101701_weapons (e0d308f2): test_cloak_valley test_cloak_valley30 test_cloak_film. Results in RES_1225_101701_weapons_gt3.md.
 - 2026-12-25 10:27 UTC: heartbeat (running: 1225_101701_weapons_gt3 test_cloak_valley30, 1225_101701_weapons_gt3 test_cloak_film, zz_gt3_probe wiring; 4 waiting)
 - 2026-12-25 10:29 UTC: GT3 takes of 1225_102607_creatures-hill (0ce26e18): test_place_bodies:lane=cr test_place_bodies:lane=cr from=901 test_beast_places test_place_bodies_walk:lane=cr test_place_bodies_stand. Results in RES_1225_102607_creatures-hill_gt3.md.
+- 2026-12-25 10:36 UTC: GT3 takes of 1225_103351_dungeons (f35150f8): test_site_dungeon_build test_lord_halls test_site_puzzles_by_hand test_wide_bodies test_site_presets test_db_site_after. Results in RES_1225_103351_dungeons_gt3.md.
