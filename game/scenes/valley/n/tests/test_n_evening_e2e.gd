@@ -12,7 +12,7 @@ extends SceneTree
 ##   EV8 MORNING  he takes the word of one to show him the way, goes up to bed, and the one stands by the door at half past seven; E: the place is
 ##                pinned on his map, and his day is his own again
 ## Planted: N_EVENING_PLANT=green (they stand on the green, as it was): EV1 red. =blind (no bench is seen): EV2 red.
-##   REALM_REGION=1 godot --headless --path game --script res://scenes/valley/n/tests/test_n_evening_e2e.gd [-- seed=1 only=table,night preset=old_empire]
+##   REALM_REGION=1 godot --headless --path game --script res://scenes/valley/n/tests/test_n_evening_e2e.gd [-- seed=1 only=table,night place=Evebrook preset=old_empire]
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
@@ -22,6 +22,8 @@ var v: LivingValley = null
 var tl: TownLife = null
 var ev: TownEvening = null
 var launcher: Object = null
+var place := ""                    # only the place of this name
+var days := 0
 var passed := 0
 var failed := 0
 
@@ -156,6 +158,8 @@ func _run() -> void:
 	v.session.surfaces.credit_coin(v.local_slot, 900)
 	v.session.purse.reconcile(v.local_slot)
 	_take()
+	days = int(args.get("days", "0"))
+	place = String(args.get("place", ""))
 	var only := String(args.get("only", "table,night"))
 	var with_inn: Array = []
 	for r: Dictionary in v.world.region.design.settlement_recs:
@@ -178,17 +182,33 @@ func _table(recs: Array) -> void:
 	var poor := PackedStringArray()
 	var squeezed := PackedStringArray()
 	var told_wrong := PackedStringArray()
+	for _d in days:                                       # so many days go by first
+		ValleyOrientation.pass_minutes(v, 1440)
+		await D.frames(6)
 	for rec: Dictionary in recs:
+		if place != "" and String(rec["name"]) != place:
+			continue
 		if not await go(rec):
 			poor.append("%s: no card at its inn" % rec["name"])
 			continue
 		var bz := biz_of(rec)
+		print("NOTE day in %s: %s" % [rec["name"], str(town(rec).day).left(400)])
 		for h: float in [18.5, 20.0, 22.0]:
 			await hour_to(h)
 			await at_door(rec, bz)
 			var ids := await to_table()
 			var who := TownEvening.sitters(town(rec))
 			print("TABLE | %s (%s) | %s | %02d:00 | %d there | %s" % [rec["name"], rec["tier"], bz["name"], int(h), who.size(), ", ".join(PackedStringArray(ids))])
+			if who.size() < 2 and h >= 20.0:
+				var t9 := town(rec)
+				var where := {}
+				for a9: SettlementCrowd.Agent in t9.agents:
+					var k9 := "%s %s" % [a9.phase, a9.place_kind]
+					where[k9] = int(where.get(k9, 0)) + 1
+				print("NOTE few in %s: tap %s, regulars %s, laid %d of %d, rev %d, sky %s, %s" % [rec["name"], t9.ctx.get("tap", "-"), str(t9.ctx.get("regulars", [])), t9.laid.size(), t9.agents.size(), t9.day_rev, SettlementTalk.crowd_of(v).sky_asks, str(where)])
+				for a8: SettlementCrowd.Agent in t9.agents:
+					if a8.key in (t9.ctx.get("regulars", []) as Array):
+						print("NOTE   %s: %s; as laid %s, as lived %s, rev %d" % [a8.name, str(CityDay.hours_of_day(a8.r, a8.ri, t9.ctx, t9.day).slice(16, 24)), str(Array(a8.by_hour).slice(16, 24).map(func(e: int) -> String: return String(a8.spots[e]["kind"]))), str(Array(a8.hours).slice(16, 24).map(func(e: int) -> String: return String(a8.spots[e]["kind"]))), a8.day_rev])
 			if ids.size() < 3 or who.is_empty() or (h >= 20.0 and bool(who[0]["keeper"])):
 				poor.append("%s at %.1f: %d there, %s" % [rec["name"], h, who.size(), str(ids)])
 			if h == 20.0:

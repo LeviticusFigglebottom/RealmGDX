@@ -172,6 +172,9 @@ func _run() -> void:
 			var people := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return not r.has("visitor")).size()
 			give(tw, {"feast": true})
 			var joy := of(at(18.7 * 60.0), "centre").size()
+			var in_inn := at(20.8 * 60.0).filter(func(x6: Dictionary) -> bool: return x6["kind"] == CityDay.INN and String(sc.agent(x6["key"]).r["role"]) != "innkeep").size()
+			if VillageDay.tap_of(tw.cast) != "" and in_inn < 2:
+				kept.append("%s: %d in the inn on the feast's evening" % [who, in_inn])
 			give(tw, {"sorrow": true})
 			var sad := at(11.4 * 60.0)      # they have been called at ten, and the farthest has a quarter of an hour to walk
 			var stood := of(sad, "mourn").size()

@@ -187,7 +187,9 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 					out[h7] = [CityDay.INN, String(ctx["tap"])]
 	# ---- a feast
 	if feast and not green.is_empty() and _f(ctx, ri, 11) < float(fe["p"]):
-		for h8 in range(int(fe["from"]), int(fe["until"]) - (2 if band == "child" else 0)):
+		# (the regulars go in from the green at eight: the inn is not left to its keeper on the best night of the year)
+		var in_by := int(ta["feast_in"]) if not keeper and id in (ctx["regulars"] as Array) else int(fe["until"]) - (2 if band == "child" else 0)
+		for h8 in range(int(fe["from"]), in_by):
 			if not keeper:
 				out[h8] = green
 	if hard:

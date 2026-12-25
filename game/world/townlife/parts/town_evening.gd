@@ -362,7 +362,8 @@ func _page(tl: TownLife, lv: Node, biz: Dictionary, said: String) -> void:
 	var keeper := _first(String(biz["keeper"]))
 	var body := said
 	if said == "":
-		var lines := PackedStringArray([TavernEvening.word("body_none" if who.is_empty() or bool(who[0]["keeper"]) else ("body_early" if h < 19.0 else ("body_late" if h >= 21.0 else "body")), {"keeper": keeper})])
+		var fete := tw != null and bool(tw.day.get("feast", false)) and h < 22.0 and String(tw.day.get("feast_name", "")) != ""
+		var lines := PackedStringArray([TavernEvening.word("body_feast", {"keeper": keeper, "feast": tw.day["feast_name"]}) if fete else TavernEvening.word("body_none" if who.is_empty() or bool(who[0]["keeper"]) else ("body_early" if h < 19.0 else ("body_late" if h >= 21.0 else "body")), {"keeper": keeper})])
 		for i in mini(who.size(), 4):
 			lines.append(TavernEvening.line("why", String(who[i]["why"]), u + AiData.key_id(String(who[i]["key"])), {"who": who[i]["name"]}))
 		if who.size() > 4:

@@ -19,6 +19,7 @@
   "body_early": "The door goes, and goes again. Boots are knocked off against the step.",
   "body": "The benches are taken. Somebody moves up for you without being asked.",
   "body_late": "The last table. The fire has been let down to red, and nobody speaks loudly any more.",
+  "body_feast": "They are out on the green tonight, for {feast}; you hear it through the shutters. In here is {keeper}'s side of it: whoever has danced enough, and whoever never does.",
   "body_none": "Only {keeper} is here, and the fire. It is early, or it is late, or they have reason to be at home.",
   "more": "And {n} more along the wall.",
   "fact_time": "Time",
