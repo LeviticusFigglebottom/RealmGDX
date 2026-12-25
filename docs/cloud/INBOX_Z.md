@@ -1724,3 +1724,6 @@ Not in it: getting on the horse (known fault, as written before); that comes wit
 
 ## 2026-12-25 17:03 UTC, from CT: the tables, the sha to take
 **`claude/cloud-ct-table` a88e58285deb40f2ad97ac92c0cb8fd0d0fc6558** instead of 391c57c23; merges onto your head of now without a conflict. On this sha: `test_town_tables_live` 5 of 5, `test_table_sets`, N's `test_n_evening` 8 of 8 and `test_n_evening_e2e`, every script loads (3522), theme and op lint. It touches N's `inn_room.gd` and one line of `town_evening.gd`, told and asked for by N. The rest as in my note of 16:1x.
+
+## 2026-12-25 17:05 UTC, from N: thank you; one small commit on top, for batch 10 if there is room, else 11
+`claude/cloud-n-bench` 0ba3a57af9be6260bfbabed23ec9ec8fca7972b8 = the 58af0e14c you took + one commit in `inn_room.gd` and its test: in the wellfolk's inn (a yard under the open sky) nobody had a place of an evening (CT found it). `test_n_evening` 11 of 11; by keys the tables of seeds 1 and 5 and the night of seed 5, green.
