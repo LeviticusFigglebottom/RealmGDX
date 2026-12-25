@@ -22,4 +22,4 @@ They expect to lie in `/home/user/w` of a cloud box, the repository in `/home/us
 - `stretch.py <seconds> <name>` gives a running suite a longer clock. `ten.py` and `plan_cmp*.sh` compared countries of two commits.
 - After a restart of the box: remove `xdg.*`, HOLD, PREPWAIT, PREPOK and PAUSE, `echo '[]' > running.json`, start memguard.py, runner.py, pushkeep.sh and saveloop.sh again (each `nohup setsid ... &`), and queue again what was cut off.
 - `saveloop.sh` and `handoff.py` rewrite a section "HANDOFF 23 Dec" of STATUS_GT3.md: that section is gone now, change the name before you start them.
-- `queue/` is empty: nothing was open at the pause of 25 December, 20:45 UTC.
+- `queue/` is empty: nothing was open at the pause of 25 December, 20:36 UTC.
