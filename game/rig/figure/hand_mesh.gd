@@ -39,9 +39,9 @@ const SHAPES := {
 }
 ## How bright a bare hand is against the same person's face: who sits indoors or is waited on (FigureSpec: soft_hands), and who
 ## works out in the weather. FACE_TONE: where on its ramp a bare face lies, taken all over (test_body_rules measures it).
-const KEEP_IN := 0.95
-const KEEP_OUT := 0.88
-const FACE_TONE := 0.9
+const KEEP_IN := 0.99
+const KEEP_OUT := 0.95
+const FACE_TONE := 1.1
 ## For first person only, beside SHAPES: the glove's cuff and a hand half closed.
 const VIEW_SHAPES: Array[StringName] = [&"cuff", &"easy"]
 ## The two that everybody has at any distance; the rest are in the near mesh only and stand in as one of these.
