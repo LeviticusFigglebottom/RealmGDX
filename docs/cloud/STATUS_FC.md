@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Branch | **`claude/cloud-fc-hamlets10` 02c5f17b1c** = batch 10 e116c71274 + N's quarters a29a9835fe + mine. No C++, no baked data; `--import`. **Taken back at 16:57 UTC: HO4b red by my work, cured, the suites run on a new sha.** And `claude/cloud-fc-residents` 2b784c59c2, READY, on batch 9 |
+| Branch | **`claude/cloud-fc-hamlets10` 39f06f87a6** = batch 10 93d82e1b38 + N's bench 0ba3a57af9 + mine. No C++, no baked data; `--import`. **READY for Z.** And `claude/cloud-fc-residents` 2b784c59c2, READY, on batch 9 |
 | **The day of the hamlets** | built, `docs/cloud/fc/HAMLET_DAY.md`; headless only, nobody has seen it on a card |
-| **Quarters (TOWNS_PLAN)** | not begun: the people can go by quarter once the settlement's record names them (asked of WORLDGEN, INBOX_WORLDGEN) |
+| **Quarters (TOWNS_PLAN)** | worldgen's record came at 17:25 UTC (`QUARTERS.md` on `prod-worldgen-shapes-ten`, not ready for a batch): next, on a branch of its own |
 | Before | `claude/cloud-fc-hours` **5d02a06c5d** = batch 9 e6a20152c9 + N's `cloud-n-keepers` cc4cfb92e + mine. No C++, no baked data. **READY for Z.** It merges into batch 9 6b9bfaaad4 without a clash (tried, not run there); `--import` for new scripts |
 | **True now** | Asked for with `REALM_COUNTRY=wide`, a new journey has a real town and a real, far city on a ring of roads. By keys, mounted: 3.8 km there, in at the gate, the city awake, saved and loaded in it, 3.8 km home. New journeys get the near country until the lead has ridden the wide one on a real card |
 | Order (1), set pieces | **both rows cured,** `test_poi_setpieces` 136 of 136 |
@@ -53,6 +53,7 @@ Plan 6 to 12 s once, then 40 ms from disk or the save (about 200 KB with the jou
 **Seen, not mine:** a ride of 3840 m took ten hours of the day, and the road post offers farther places in "1.0 h". Riding oneself costs much more of the day than the post. (lead, W)
 
 ## Log
+- 25 December, 17:43 UTC: hamlets10 39f06f87a6 READY, 14 suites through on one code. Next: the people of a quarter.
 - 25 December, 15:54 UTC: `claude/cloud-fc-hamlets10` 02c5f17b1c READY for batch 10; what is green, red and still running stands in INBOX_Z. A restart of the machine cut the three long suites off; they run again.
 - 25 December, 14:01 UTC: **the day of the hamlets is built,** `claude/cloud-fc-hamlets` 4dc713ccb169009cd675d8761a087c8134277c39 (batch 9 ff682185b3 + N's evening 69139fc98 + mine): `docs/cloud/fc/HAMLET_DAY.md`, with the table. **Not READY yet:** the neighbours' suites run on this sha now. Read TOWNS_PLAN; the people of a quarter wait for its row in the record (asked of worldgen).
 - 25 December, 12:28 UTC: **`claude/cloud-fc-residents` 2b784c59c25ff397c85cef45564703e51c1e947d READY for Z (batch 10)**, on batch 9 ff682185b3: the two lines in `valley_residents.gd` and the row LIFE-19 in `test_valley_life` (19 of 19; without the two lines it is red, four of four stand 0.95 m beside their place). op_lint ok. No other suite run on it. In work: the hamlets' day, `claude/cloud-fc-hamlets` (not pushed yet), on batch 9 ff682185b3 with N's evening 69139fc98.
