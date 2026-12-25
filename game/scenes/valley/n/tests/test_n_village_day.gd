@@ -6,6 +6,7 @@ extends SceneTree
 ##   VD3 NIGHT    from ten to five nobody is out of doors
 ##   VD4 KEPT     a feast has most of the place on the green at six; a sorrow has them stand together at half past eleven, and the fields empty
 ##   VD5 WHERE    `whereabouts` says of everybody what the crowd has them do, now and for an hour to come, and that they sleep at two
+##   VD7 DOORS    between eight and five at least six doors of ten have somebody behind them at every hour but one at the well
 ##   VD6 SAME     the same day twice is the same
 ## Planted: VillageDay.planted "idle", "deaf": VD1, VD4 are found red by them.
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_village_day.gd [-- seeds=1,2]
@@ -61,6 +62,7 @@ func _run() -> void:
 	var night := PackedStringArray()
 	var kept := PackedStringArray()
 	var lost := PackedStringArray()
+	var shut := PackedStringArray()
 	var same := true
 	var with_land := 0
 	var idle_seen := 0
@@ -124,6 +126,24 @@ func _run() -> void:
 				drew += at(m * 60.0).filter(func(x: Dictionary) -> bool: return x["kind"] == "centre" and int((sc.agent(x["key"]).spots[x["entry"]] as Dictionary).get("stall", -1)) < 0).size()
 			if ctx["well"] != "" and drew < 1:
 				dry.append(who)
+			# ---- the doors
+			var in_house := {}
+			var folk: Array = tw.cast["residents"]
+			for r4: Dictionary in folk:
+				if not r4.has("visitor"):
+					in_house[String(r4["home"])] = PackedInt32Array()
+			for ri in folk.size():
+				var hrs := CityDay.hours_of_day(folk[ri], ri, tw.ctx, tw.day)
+				for h5 in range(8, 18):
+					if hrs[h5][0] == "home" and in_house.has(hrs[h5][1]) and not h5 in in_house[hrs[h5][1]]:
+						in_house[hrs[h5][1]] = (in_house[hrs[h5][1]] as PackedInt32Array) + PackedInt32Array([h5])
+			var by_door := PackedStringArray()
+			for h6 in range(8, 18):
+				var open := in_house.values().filter(func(p: PackedInt32Array) -> bool: return h6 in p).size()
+				by_door.append("%d:%d" % [h6, open])
+				if open * 10 < in_house.size() * 6 and h6 != 8:
+					shut.append("%s at %d: %d of %d" % [who, h6, open, in_house.size()])
+			print("NOTE   doors with somebody behind them, of %d: %s" % [in_house.size(), " ".join(by_door)])
 			# ---- a feast and a sorrow
 			var people := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return not r.has("visitor")).size()
 			give(tw, {"feast": true})
@@ -180,6 +200,7 @@ func _run() -> void:
 	_ok(night.is_empty(), "VD3 nobody is abroad by night", ", ".join(night.slice(0, 6)))
 	_ok(kept.is_empty() and deaf_seen == n, "VD4 a feast and a sorrow are kept by the whole place; planted: found in %d" % deaf_seen, ", ".join(kept))
 	_ok(lost.is_empty(), "VD5 where somebody is, now and later, is what the crowd does with him", "%d: %s" % [lost.size(), ", ".join(lost.slice(0, 6))])
+	_ok(shut.is_empty(), "VD7 by day most doors have somebody behind them", ", ".join(shut.slice(0, 6)))
 	_ok(same, "VD6 the same day twice")
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
