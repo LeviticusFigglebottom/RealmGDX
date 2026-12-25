@@ -3549,7 +3549,7 @@ func interact_candidates() -> Array:
 	var mouth := SettlementEntrances.nearest(SettlementEntrances.entrances_of(self), pos)     # region on: a dungeon's mouth
 	if not mouth.is_empty():
 		world.prefetch_site_dungeon(int(mouth.get("slot", 0)))   # WIRING.md item 6: its level builds while they walk up
-		out.append({"id": "mouth:" + String(mouth["id"]), "kind": "dungeon_mouth", "rec": mouth, "pos": _flat_at(Vector3((mouth["mouth"] as Vector2).x, 0.0, (mouth["mouth"] as Vector2).y), pos),
+		out.append({"id": "mouth:" + String(mouth["id"]), "kind": "dungeon_mouth", "rec": mouth, "pos": _flat_at(SettlementEntrances.spot(mouth, pos), pos),
 			"reach": SettlementEntrances.REACH_M, "fixed": true, "name": SettlementEntrances.place_name(self, mouth)})
 	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
 	if arrivals != null:
@@ -5652,7 +5652,7 @@ func _tick_live_combat(dt: float) -> void:
 	wind_aim.tick(self, dt, _shot_in_hand(drawing, active_arch))
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.ranged_aiming = drawing
-		player_ctrl.shot_flies = _active_projectiles.any(func(p: RangedArrowProjectile) -> bool:
+		player_ctrl.shot_flies = _active_projectiles.any(func(p: Variant) -> bool:      # untyped: one freed meanwhile is no RangedArrowProjectile any more
 			return is_instance_valid(p) and p.is_flying() and p.flight_time < SHOT_WATCHED_S)
 		player_ctrl.ranged_draw = (_bow_draw_t if active_arch == "recurve_bow" else _staff_charge_t if active_arch == "spell_staff" else clampf(fsm.hold / 0.5, 0.0, 1.0)) if drawing else 0.0
 
