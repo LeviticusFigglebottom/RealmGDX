@@ -193,6 +193,7 @@ $godotSuites = @(
     @{ Name = "test_watch_and_century"; Script = "res://tests/pr/test_watch_and_century.gd" },
     @{ Name = "test_first_evening"; Script = "res://tests/pr/test_first_evening.gd" },
     @{ Name = "test_hungry_night"; Script = "res://tests/pr/test_hungry_night.gd" },
+    @{ Name = "test_we_wood_night"; Script = "res://tests/we/test_we_wood_night.gd" },
     @{ Name = "test_free_cities"; Script = "res://tests/pr/test_free_cities.gd" },
     @{ Name = "test_wide_country_down"; Script = "res://tests/pr/test_wide_country_down.gd" },
     @{ Name = "test_any_sword"; Script = "res://tests/pr/test_any_sword.gd" },
@@ -564,6 +565,11 @@ $godotSuites = @(
     @{ Name = "test_life_family_home"; Script = "res://tests/life/test_life_family_home.gd" },
     # Cloud X LIFE_GAPS plan 3: a loyal companion killed at the crag leaves you their house (will, tenth, bed, F5/F9, upkeep); at 25 it is sold; faults.
     @{ Name = "test_life_inheritance"; Script = "res://tests/life/test_life_inheritance.gd" },
+    # Cloud X friends (docs/cloud/x/companions.md): the rules in seconds; a neighbour asked along, wishes, the band crouching;
+    # a companion wronged too often, warned of twice, who goes to the watch or off with a share of the purse; planted faults.
+    @{ Name = "test_friends_rules"; Script = "res://tests/life/test_friends_rules.gd" },
+    @{ Name = "test_life_friends"; Script = "res://tests/life/test_life_friends.gd" },
+    @{ Name = "test_life_betrayal"; Script = "res://tests/life/test_life_betrayal.gd" },
     # Every fall of a day makes the next blade likelier to be the last; warned, on the card, mended by a night; planted fault.
     @{ Name = "test_life_companion_falls"; Script = "res://tests/life/test_life_companion_falls.gd" },
     @{ Name = "test_pack_swim_words"; Script = "res://tests/life/test_pack_swim_words.gd" },
@@ -898,12 +904,14 @@ $godotSuites = @(
     # Cloud SK's eight strange places: the isle climbed, the garden walked through, the shrine's two hours, the lake that keeps off, water that climbs (~1 min).
     @{ Name = "test_sk_bodies"; Script = "res://tests/sk/test_sk_bodies.gd" },
     @{ Name = "test_w_bodies"; Script = "res://world/pois/bodies/w/tests/test_w_bodies.gd" },
+    @{ Name = "test_w_bridges"; Script = "res://world/pois/bodies/w/tests/test_w_bridges.gd" },
     @{ Name = "test_place_bodies_walk"; Script = "res://tests/wild/test_place_bodies_walk.gd" },
     @{ Name = "test_place_bodies_stand"; Script = "res://tests/wild/test_place_bodies_stand.gd" },
     # Lane creatures: the seven places of beasts (forms, walls, who is there by the hour), and the dens' grown beasts as live foes.
     @{ Name = "test_beast_places"; Script = "res://world/wild/beasts/tests/test_beast_places.gd" },
     @{ Name = "test_beast_lairs"; Script = "res://world/wild/beasts/tests/test_beast_lairs.gd" },
     @{ Name = "test_places_apart"; Script = "res://tests/wild/test_places_apart.gd" },
+    @{ Name = "test_country_elders"; Script = "res://tests/wild/test_country_elders.gd" },
     @{ Name = "test_region_site_out"; Script = "res://world/region/tests/test_region_site_out.gd" },
     @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
     # lane DG bodies A: graves, ruins and fields of the dead: three of a kind in two lands, a walk to every hook, what was done to them (~1 min).
@@ -1282,6 +1290,8 @@ $godotSuites = @(
     # lane DG alive: what a player built or dug is in the way of all who walk (HandBars; seconds), and the walked valley proves it from New Journey (~5 min).
     @{ Name = "test_hand_bars"; Script = "res://ai/tests/test_hand_bars.gd" },
     @{ Name = "test_road_breaks"; Script = "res://ai/tests/test_road_breaks.gd" },
+    @{ Name = "test_road_meet"; Script = "res://ai/tests/test_road_meet.gd" },
+    @{ Name = "test_we_road_meet_e2e"; Script = "res://tests/we/test_we_road_meet_e2e.gd" },
     @{ Name = "test_dg_alive_walls_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_walls_e2e.gd" },
     # lane DG alive: a house the player raised burns on the matter simulation (~10 min); the raid the Chronicle tells of, met and answered (needs a chronicle built with PLA_ANSWER).
     @{ Name = "test_dg_alive_fire_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_fire_e2e.gd" },
