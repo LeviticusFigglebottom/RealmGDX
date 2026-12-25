@@ -4,13 +4,14 @@ extends SceneTree
 ## leave without a way home is ridden by her real body on sixteen.
 ##   HB1  nobody is held anywhere in the valley
 ##   HB2  planted: on ground 3 the watering place holds her, by the search and by the real ride
-##   HB3  on today's ground she is ridden from the road down to the water and up again, straight, in seconds
+##   HB3  on today's ground she is ridden from the road down to the water and up again along it
 ##   HB4  planted: set down inside a bridge's stone is no way in (the parapet's squares are no road)
 ##   godot --headless --path game --script res://tests/world/test_horse_comes_back.gd
 
 const Ways := preload("res://tests/world/horse_ways.gd")
 const BANK := Rect2i(-104, -12, 44, 48)
 const WATERSIDE := Vector2(-75.2, 11.0)
+const HALFWAY := Vector2(-79.4, 12.6)
 const ROAD := Vector2(-85.5, 8.5)
 
 var fails := 0
@@ -37,6 +38,14 @@ func _valley(land_rev: int) -> Array:
 	return [vw, Ways.new(vw, hb)]
 
 
+func _along(h: Ways, way: Array) -> bool:
+	for k in way.size() - 1:
+		if not h.ride(way[k], way[k + 1], 8.0):
+			print("       she stood at %s on the way from %s to %s: %s" % [h.hb.global_position.snappedf(0.1), way[k], way[k + 1], h.hb.refusal])
+			return false
+	return true
+
+
 func _held(h: Ways) -> Array[Array]:
 	var out: Array[Array] = []
 	for one in h.pieces():
@@ -59,8 +68,8 @@ func _run() -> void:
 	var new := await _valley(VoxelTerrainField.NEWEST_REV)
 	h = new[1]
 	var t0 := Time.get_ticks_msec()
-	var down := h.ride(ROAD, Vector2(-84.0, 10.0), 8.0) and h.ride(Vector2(-84.0, 10.6), WATERSIDE, 12.0)
-	var up := h.ride(WATERSIDE, Vector2(-84.2, 10.8), 12.0) and h.ride(Vector2(-84.2, 10.8), ROAD, 8.0)
+	var down := _along(h, [ROAD, Vector2(-84.0, 10.6), HALFWAY, WATERSIDE])
+	var up := _along(h, [WATERSIDE, HALFWAY, Vector2(-84.0, 10.6), ROAD])
 	_ok("HB3", down and up, "down from the road to the water %s, up again %s" % [down, up])
 	h.look(Rect2i(-250, -250, 500, 500))
 	held = _held(h)

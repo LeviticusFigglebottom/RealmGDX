@@ -15,6 +15,7 @@ var fwd := {}                        # square -> where she was last wet when she
 var traps: Array[Vector2i] = []
 var why := {}                        # [square, direction] -> why she would not
 var asked := 0
+var way_out: Array = []              # where she was turned on the way `rides_out` found, last the square she came home to
 var home := {}                       # squares she comes back to a road from
 
 
@@ -151,9 +152,12 @@ func rides_out(one: Array, most := 60) -> bool:
 	var seen := {}
 	var q: Array[Vector3] = []
 	var wets: Array[Vector2] = []
+	var by: Array[int] = []              # from which of them she came there
+	way_out.clear()
 	for c: Vector2i in one.slice(0, 6):
 		q.append(Vector3(c.x, 0.0, c.y))
 		wets.append(Vector2.INF)
+		by.append(-1)
 	var at := 0
 	while at < q.size() and at < most:
 		var from := q[at]
@@ -168,10 +172,16 @@ func rides_out(one: Array, most := 60) -> bool:
 				hb._step(way, false, false, 1.0 / 30.0, true, true)
 				var p := Vector2(hb.global_position.x, hb.global_position.z)
 				if home.has(Vector2i(p.round())) and p.distance_to(p.round()) < 0.3:
+					way_out.append(Vector2i(p.round()))
+					var b := at - 1
+					while b >= 0:
+						way_out.push_front(q[b].snappedf(0.1))
+						b = by[b]
 					return true
 			var end := Vector2i((Vector2(hb.global_position.x, hb.global_position.z) * 2.0).round())
 			if not seen.has(end):
 				seen[end] = true
 				q.append(hb.global_position)
 				wets.append(hb._wet_at)
+				by.append(at - 1)
 	return false
