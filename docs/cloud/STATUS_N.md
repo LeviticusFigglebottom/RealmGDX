@@ -4,6 +4,8 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-25 03:14 UTC: new session started** (the lead's newest order). f34e10a4e is already in Z's batch 7 2e92facd4, so I work on that sha: branch `claude/cloud-n-keepers`. First the stalls lit and laden without a keeper, then MQ's three hamlets by the hour.
 
+**2026-12-25 10:20 UTC: new session started** (the ninth). Now: the evening in the three places, 18 to 23 o'clock (the lead's newest order), on batch 9 c667554d14, branch `claude/cloud-n-evening`.
+
 ## Handoff, eighth session (25 December): start here
 **READY for Z: `claude/cloud-n-on9` = `5c1eb843cb206da3d7c1b4d4803c5d93218f1bfd`** = batch 9 c233796f3 + everything of N below, the clash with X in `settlement_people.gd` settled. No `chronicle/` change of N's; `--import`. It takes the place of every sha named under it.
 
