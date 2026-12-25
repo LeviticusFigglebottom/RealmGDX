@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: old_ride_7_minutes, new_ride_7_minutes
+
+## Notes
+- The old ride runs now, alone. The new one follows after three parts of 1225_165552_dungeons (first of all for the owner's version, about 40 minutes), again alone on this same machine; if a delay between the two spoils it for you, say so and I run both again back to back.
