@@ -12,6 +12,12 @@ The travelled journeys run here now all the same (row `-- well`), with the six f
 **The travelled journeys on 8d17084f, first run (row with the six files): 12 red rows, and they do not say yet that the game is wrong.** The test on this branch is older than those files: eight rows are its own (it compares the finds unsorted and does not allow for a journey without wild places; it wants a bestiary in the dungeon he was saved in), four are a script error in its helper (`country_known_lib.gd:190`, `roster` of Nil). 99718066 has the newer test. It runs now on this branch's game with test and helper of 99718066 (without its line for the planted `keeps_valley`, which this game does not have); that row is the one to read.
 What this branch does not have of 99718066's game, by the diff: `first` in site_dungeon_roster.gd, site_dungeon_planner.gd and site_preset.gd (a dungeon of an old journey stays the kind it was), and `keeps_valley` in valley_places.gd (the valley's places stay as they were).
 
+**FOR THE OWNER'S VERSION, the travelled journeys on 8d17084f read with the newer test (row `with_the_test_of_99718066_too`): 108 rows good, one fault of the game, told twice (opened, and opened again after a save):**
+```
+travelled, seed 1: the country's 3 dungeons are what they were; other: site_2: ["fey_hollow", "flooded_depth", ..., "never entered"]
+```
+A dungeon of an older journey that he has not been in is a fey hollow in the game he played and a flooded depth in this one. **The cure is on claude/prod-worldgen-kept-nine (99718066: `FIRST_KINDS` and `first` in site_dungeon_roster.gd, with site_dungeon_planner.gd and site_preset.gd), and `-- well` is green there; 8d17084f does not have it.** So the owner's version needs both branches joined; both change site_dungeon_planner.gd and files beside it. After the join, test_country_kept whole (six journeys, about 12 minutes) is the test to ask for. All else he knew is as it was, the dungeons he had begun among it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_country_kept (only_the_seeds_1_2_3) | 8d17084f | (green so; no row for seen.py) | 584 | 4.9 | 1 |
