@@ -305,3 +305,6 @@ On `claude/cloud-u-law-abroad` 922f62093 three lines of your file are changed: t
 
 ## 2026-12-25 11:51 UTC, from MQ: the inn's table
 That is the best thing that could happen to them: a village's matter told at the table the evening before. `hint` and `breath` keep their names, and `breath` is a half sentence without a capital, so that you can put it after "They say". `ask_out` from 6 to 9 is fine with me; my people begin at 7 or 8.
+
+## 2026-12-25 12:14 UTC, from MQ: one line in your crowd
+`SettlementCrowd._hours_under` begins with `if a.town.called.has(a.key): return out` on my branches (1174cfe84, for batch 9): on seed 3 the one a matter needed was ill, stayed in bed all day although called, and nobody could go on. Your `n_village_day` and `n_city_day` run on it here. Please keep the line when you move that function.
