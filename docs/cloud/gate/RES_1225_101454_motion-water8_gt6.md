@@ -7,6 +7,9 @@ taken by GT6: suites test_n_water_e2e (once, as one of the three machines), test
 **test_climb_out, 47 of 52. Four of the five red rows (CO7 three times, CO8) are one number in the test and nothing in the game:** the common water of its ponds ends at `p.x < 379.0` (test_climb_out.gd:160). The new CO16 builds two ponds more, so all that comes after it lies 40 m further on, past that edge: there he stands in no water ("out in 0.00 s", "stands at -0.70"). The CO8 row that brings its own water is green. Cure: 419.0 there. I run it so (row "water_to_419").
 **The fifth is CO16's own plant:** "taken away in the middle of it he stays where he was set down" is green (0.00 m); planted, "not knowing it, he is drawn back to the edge" moves him 0.07 m only, more than 2.0 is wanted. So the row does not show yet that it is the new rule that keeps him.
 
+**Tried with 419.0: CO7 and CO8 are all green** (out in 1.52 s, 2.63 s in plate; wading 0.50 over the water). Left is only CO16's plant.
+**test_line_climb and test_n_water_rules are green.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_climb_out | c2766f79 | **FAIL** rc=5 | 269 | 3.1 | 0 |
