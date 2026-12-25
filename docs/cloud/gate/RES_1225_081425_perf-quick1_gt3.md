@@ -1,9 +1,14 @@
-# Result 1225_081425_perf-quick1_gt3 (part, 5 to come, 09:41 UTC, by GT3)
+# Result 1225_081425_perf-quick1_gt3 (part, 5 to come, 09:44 UTC, by GT3)
 - branch: claude/prod-perf-quicksave @ e233425bc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_failed_quick_load_keeps_band, test_leaving_asks, test_playable_world_wiring, test_valley_save_behind_play, test_ws5b_people_save.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**test_quick_save_behind_play: no verdict, it HANGS after Q3 on a machine with four cores.** Q1, Q2, Q3 PASS, then 25 minutes without a line and without work, all threads waiting; GT3 stopped it (that is the "red" below; the earlier "killed for memory" had stood at the same place). Cause as read from the code: `_open_soon()` (Q4 and Q7) opens the gate from `WorkerThreadPool.add_task(...)`, a LOW task, and the writer it is to let go is a low task too (autosave_manager.gd:750). With 4 worker threads Godot gives low tasks ONE thread (30 of 100, at least one), the held writer has it, the opener never begins and the main thread waits for ever. The test's fault, not the save's. Mend: a high task, `add_task(func..., true)`. GT3 runs a copy with that one word now, to prove it: row `gate_opened_by_a_high_task`.
+**test_quick_save_behind_play: the save is right in all that was asked; the TEST needs two mends.**
+
+1. **It hangs for ever at Q4 on a machine with four cores** (that is the "red" of 1691 s: 25 minutes without work, then stopped by GT3). `_open_soon()` opens the gate from `WorkerThreadPool.add_task(...)`, a LOW task, and the writer it is to let go is a low task too (autosave_manager.gd:750). With 4 workers Godot gives low tasks ONE thread; the held writer has it, the opener never begins. Mend: `add_task(func..., true)`. PROVED: with that one word in a copy (row `gate_opened_by_a_high_task`) Q4, Q5, Q6, Q7, Q8 and Q9 all PASS.
+2. **Q10 is a matter of luck**: red in that run, and in a second run of the same code all five things it asks were true. After the way back it waits 6 physics frames (0.1 s), but the session's book is handed to the people's talk by SkHooksPresence._wire, which is polled every 0.25 s (valley_skill_book_life.gd:20). Mend: wait 0.5 s before Q10. (Which of the five was false in the red run I did not see; the second run printed them, all true, and no "skill_book" anywhere in the 129678 bytes.)
+
+These three save suites start a second game from inside: about 8 GB each.
 
 **test_owned_places: red by ONE row of 24 or so, the new one, and only on land 55120011** (land 7 has it green): "his people's talk is whole, asks the journey's own skill book, and is written without the copy of it the old save had". Everything about where his things stand is ok, on both lands and all three ways. The row holds seven conditions in one and does not say which failed; it is not a file read too early, action_quick_save writes before it returns. The lane's ac9583f1d makes the row say it: answered in RES_1225_090533_perf-quick2_gt3: one memory more after the journey ran, nothing lost; the row is too strict.
 
