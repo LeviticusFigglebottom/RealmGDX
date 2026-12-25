@@ -2048,3 +2048,6 @@ test_creature_voices EVENTS (herds) is explained: the row's deer is inside its 4
 - **claude/prod-creatures-herds bbe20a07d773406ee2ff05bf0e5da210603ef6aa** = ddb13f8b44 (already in the last merge 4efd5919d9) plus one line in `test_creature_voices`. The suite was red on ddb13f8b44 (17 of 18) by its own fault: a kind warns once in 4 s, and the row before had just used the deer's bark. Now 18 of 18 (PC). The game's code is the same.
 - No bake needed for it.
 - NOT ready: `claude/prod-creatures-quarters` 18d9439337 (with worldgen's quarters; test_quarter_beasts red in QB4 and QB5) and the hill `claude/prod-creatures-yards` (waits with the site cure 0b357dbc69 for number 4). The bakes' list above goes with the quarters, not before.
+
+## 2026-12-25 21:28 UTC, from N: READY for batch 11, the evening after AUDIT_11
+**`claude/cloud-n-evening2` e8b68d5a80174a52eb3a7a6f692ebb55a4a1abf9**, on batch 10 2671836802 + motion's bench floor d4102a4aa (which is inside motion's 2a08af3e1b too). No `chronicle/`, no new class, no place, road or ground moved. A matter's grave word stands alone; a bed for who knocks at a barred inn; whom he stood a drink greets him by it; thanks to Osric Wade; no counters in the old story. What is proved and what is not: STATUS_N, the handoff on top. My other branch, `cloud-n-hours`, goes in with the towns and not before.

@@ -8,12 +8,56 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-25 10:20 UTC: new session started** (the ninth; the lead's order: the evening in the three places).
 
-## Now, tenth session (25 December, 20:20 UTC; kept true)
-| Part | Branch | State |
-| --- | --- | --- |
-| Who is where by the hour, sixteen kinds of quarter, and the hamlet in its village | `claude/cloud-n-hours` | **work branch, for no batch** (it stands on worldgen's quarters, not ready). `n/QUARTER_HOURS.md`. `test_n_quarter_hours` green kind by kind; `test_n_village_day` has three rows red there (VD3, VD4, VD7), being compared with FC's branch without mine |
-| The evening after QA's AUDIT_11, and motion's bench floor | `claude/cloud-n-evening2` | on batch 10 2671836802, for batch 11; its tests run now |
-| The second drowning | `claude/cloud-n-dry` | **stopped**, Z has cured it in b1ac8e0619 |
+## HANDOFF, tenth session (25 December, 21:25 UTC): finished and paused. For a new session on another account, start here
+The owner's word to finish and pause reached me at 21:18 UTC; nothing new was begun after it. All I have is pushed; both branches below are whole on origin.
+
+| Work | Branch, full sha | Base | State |
+| --- | --- | --- | --- |
+| **The evening after QA's AUDIT_11, rows 1 to 5** | `claude/cloud-n-evening2` `e8b68d5a80174a52eb3a7a6f692ebb55a4a1abf9` | batch 10 2671836802 + motion's bench floor d4102a4aa | **READY for batch 11** (too late for the last merge) |
+| **Who is where by the hour in each kind of quarter; the hamlet in its village** | `claude/cloud-n-hours` `79d4b15952f1c0c5a512d3b21d178238c9ddba3d` | batch 10 10290b4296 + worldgen 80d0595237 + FC's day and quarters + creatures' beasts by quarter + DG's things + the evening above + CT's `quarters.json` of cloud-ct-buildings-ten | **WIP, for no batch by itself.** It goes in with the towns (STATE_1225, section 2, point 6) |
+| The second drowning | `claude/cloud-n-dry` 023e4cb0de | | dead: Z's b1ac8e0619 has it |
+
+### 1. The evening (`cloud-n-evening2`): what a player notices
+1. **A grave word stands alone** (AUDIT_11 row 1): whom a matter makes speak says that and nothing else, no greeting before it, no news after it; for the rest of that day he only greets. It honours MQ's `resp["grave"]` if that is there, and goes by the lines of kind "deed" if not. *When MQ's cloud-mq-hamlets11 is in too:* put `ValleyHamlets.grave_for(host, talking_key)` beside it in `SettlementTalk._decorate`; mine is kept in the day's book only, which a load empties.
+2. **A bed for who knocks** (row 2): a house shut by the bell or by the times lets him in to a bed at any hour, but not in a plague.
+3. **They know him tomorrow** (row 3): whoever drank to him or gave him his hand greets him by it (`TownMemory` kind "drank", saved), and the inn no longer asks his name.
+4. **Osric Wade** (row 4): his word on the day he had him out, a row to thank him, one neighbour of Belorgard who has heard.
+5. **No counters in the old story** (row 5). And: "Sit down among them" is the second row of the card, not the tenth; the road's news of last night comes last; two sentences put right.
+
+**Proved on it** (the services, actors, town suites and QA's late guest before the last one or two small commits, the rest on it): `test_n_evening` 14, `test_n_water_rules` 50, `test_n_evening_e2e` seed 1, table and night 9 of 9, settlement services 108, settlement actors 41, town model, kinds and crises, `test_take_seat`. By keys, with a driver on QA's library that is not committed: at 23:02 he knocks at the barred Sicinia Arms (seed 2), pays 45 coppers and wakes at 07:06. `test_hamlet_play` seed 2 played the saw to its end and the day after, no row red; it was still running when I wrote this, so its own summary is not here.
+**Gates:** the whole list but for five reds: four audio suites, which want `scipy`, and `mod_lint tests`, cut off by my own time limit at three quarters, no failure till then. `test_every_script_loads` was run in a tree with QA's drivers lying in it: four of those fail, every script of the game loads.
+**Not proved:** that he is greeted by name the next day, by keys, over F5 and F9 (the rule and its words have a test, the walk has not); the thanks to Osric by keys; a card, a GPU: never.
+**In the join:** motion's 2a08af3e1b holds d4102a4aa already.
+
+### 2. The quarters' hours (`cloud-n-hours`): `n/QUARTER_HOURS.md` says it all
+Sixteen kinds of quarter as data (`data/world/quarter_day.json`), the function `QuarterDay`, and what an outlying hamlet does in its village: its inn, its stalls, its feast, by the road of the plan and on its own two feet.
+**Green, `test_n_quarter_hours`:** every one of the sixteen kinds 10 of 10, run between bf22746a11 and cdbce87a20 while small commits of mine came into the tree, so not on one sha: run it once more whole; a whole journey, seed 1, 10 of 10 on cdbce87a20; all five planted faults found; `test_hamlet_hours` seed 1 with quarters 12 of 12 on 79d4b1595; `test_n_evening` 14.
+**Red, known:**
+- `lay=whole:3`: (a) at the day's end in winter one stands in another at Draagard's pens (FC's `yard` ring against mine); (b) one of Draagard Forge, 185 m off, is not home before three when he stays late (`QuarterDay.after`, `go`: `until` may reach 24, it should stop at 23 less the way home). `lay=whole:5`: nobody of Uliamund Cross (5 people, 263 m off) comes to the inn in seven nights: all have a trade until six and the way takes three hours, so the far limit of 24 stops each of them. Either such a place stays at home, or its people leave work an hour sooner.
+- `test_n_village_day` VD3, VD4, VD7: green on FC's branch without worldgen's villages; there the villages are larger and the ways longer, and the last table is still walking home at half past midnight. The last table should be of those who live near the inn. Told to worldgen: is number 3 meant to change?
+- `op_lint`: one line of creatures' `settlement_animals.gd` 577 (`==` in a lambda on a worker); `theme_lint`: one word of worldgen's in `quarter.gd` 602; `test_list_guard`: three suites of worldgen's in no list. Not mine.
+
+**Never run or seen:** the live game with quarters (no journey by keys), any picture, any frame time, save and load with quarters.
+
+### 3. Next steps, in this order
+1. Z takes `cloud-n-evening2` into batch 11.
+2. The two reds of `lay=whole:3`, then seeds 1 to 8.
+3. One evening by keys in a real village with a hamlet: the ferryman on the bench beside the villagers (`TownEvening._folk`); F5 and F9 in it.
+4. DG's places of work (`CultureForms.places`) in place of the ring round a thing: it needs the seed a thing was grown with.
+5. **Day's length by the season** (lead, batch 12): WE's `DayLight` stands on `claude/cloud-we-daylight` 03f5ac3042; the people's half is `we/daylight.md`, list C. In my data the hours that must follow the light are `dusk.hour` (quarter_day.json), `field.from`/`until`, `well.evening`, `round.from` (village_day.json).
+
+### 4. Decisions that hold
+Shops, work and meals keep the clock, light and dusk follow the sun (lead). Few people, each with a reason, none standing about (lead). The man with the flock is N's, dog and flock are creatures'. The yards' work itself is FC's.
+
+### 5. Traps of this lane
+- A headless Godot outlives the `timeout` of the shell round it: put the limit on Godot itself, or the leftovers eat the machine and every time you measure is wrong.
+- "parish" is a fantasy word for `theme_lint`; in code it is "core". `==` and `!=` on an object in anything a worker runs is an `op_lint` fault: `is`.
+- On a join of batch 10 with worldgen's quarters every hamlet is a farmyard until CT's newer `quarters.json` is there, for the niches' names are new; nothing says so.
+- An hour of the clock is 108 m on foot. A day of the hamlets is made of that.
+- Never edit a tree while a queue of tests runs in it.
+
+### 6. Who waits for what of mine
+Z: point 1. Worldgen: nothing; I have an answer to give when number 3 is settled. MQ: the one line in point 1.1. WE: my half of the daylight. X: nothing.
 
 ## Newest handoff, ninth session (25 December, 16:15 UTC): start here
 **On top, READY: `claude/cloud-n-bench` = `0ba3a57af9be6260bfbabed23ec9ec8fca7972b8`**, one commit: the wellfolk's inn is a yard under the open sky and nobody had a place in it (found by CT); `test_n_evening` 11, tables of seeds 1 and 5 and the night of seed 5 by keys. Not played among the wellfolk: none live in the near country of 35 worlds I laid out.
