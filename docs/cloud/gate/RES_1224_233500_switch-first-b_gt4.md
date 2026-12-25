@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-b_gt4 (part, 00:07 UTC, 4 to come)
+# Result 1224_233500_switch-first-b_gt4 (part, 00:13 UTC, 4 to come)
 - branch: claude/pc-country-on 4d04747b0 (rows begun before 00:06 UTC on claude/cloud-t-switch d7bfed25; the commit stands in each row); run on d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 16 pass, 4 not green; SCRIPT ERROR 318
 
@@ -7,6 +7,8 @@
 **test_save_long_war: not the switch's; the same with REALM_REGION=0.**
 - LW1 wants a save over 20 MB ("a large one") after thirty days of war; it is 3.7 MB on both. Saves have become smaller, so the row asks nothing any more until its size is set anew (or the days are not what they were).
 - **LW4 is green but does not see everything:** its own `_diff` (line 32) compares a Dictionary with a number and breaks off, 159 times on both. So there are places in the save that hold a dictionary on one side and a number on the other after loading and saving again, and the row cannot say so. `typeof(a) != typeof(b)` asked first would show them.
+
+**test_save_behind_play, 30 of 31: not the switch's; S9 has no verdict here.** Its nine child games are given 30 s to write a sixth save, and none had written one ("up to save 0"), so nothing was killed in the middle of a save. The reason: a child must first load the test's own script, and that takes 37.6 s on this tree and 55 s on e9cb4dfe, which has no switch (measured on a busy box, a script that only loads it). The suite ran in 41 to 51 s on older commits and took 883 s here. The test names `GameSession`, whose scripts reach the whole game since next6 joined. S1 to S8 and S10 (killed at every single step, damaged files) are green. For the test: count the 30 s from the child's first save. The row with REALM_REGION=0 was stopped, it could not say anything else.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
