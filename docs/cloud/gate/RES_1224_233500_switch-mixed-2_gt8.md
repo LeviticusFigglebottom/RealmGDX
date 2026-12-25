@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-2_gt8 (part, 5 to come, 02:38 UTC, by GT8)
+# Result 1224_233500_switch-mixed-2_gt8 (part, 5 to come, 02:41 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -19,6 +19,7 @@
 | test_story_play_faith | no verdict (killed) | 137 | 181 | 0 | 0 |
 | test_story_play_guilds | no verdict (killed) | 137 | 181 | 0 | 0 |
 | test_story_play_past | **FAIL** | 1 | 368 | 0 | 1 |
+| test_story_play_war | no verdict (killed) | 137 | 265 | 0 | 0 |
 
 **test_story_anchor_reach (REALM_REGION=0)** (rc=1, 286 s)
 ```
@@ -161,6 +162,19 @@ PASS PP6 0 SCRIPT ERROR  [[]]
 STORY PLAY PAST: 7 checks, 1 failed
 WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_story_play_war** (rc=137, 265 s)
+```
+(tail)
+  STEP 11 [d2 08:00 3324 MB] (23,14) wait for the hours (the goal line says when: 'The War: Big Harl, the training yard, by day. Camp at the training yard. Big Harl shares y') => wait key: wait_hour; clock +60 min | goal 'The War: Big Harl, the training yard, by day. Camp at the training yard. Big H
+  STEP 12 [d2 08:00 3324 MB] (39,22) walk to Big Harl, by day (The War) => the goal line names Big Harl; the map pin 'Big Harl, by day (The War)'; 2.0 m short; HUD prompt '[@interact] Speak with Big Harl' | goal 'The War: Big Harl, the training yard, by day. Camp at the training yard. Big Harl share
+  STEP 13 [d2 08:00 3325 MB] (39,22) E on '[@interact] Speak with Big Harl' => Camp Bread | Big Harl has been fighting the camp bread with a knife and losing. "Fourteen days of this. They say the Kingdom of Lorunholt's lot eat worse. Can't see how." Raw palms from the drill pole, a folded letter in 
+  STEP 14 [d2 08:00 3324 MB] (39,22) click 'drill' of ["drill", "letter", "kit", "story:leave", "close"] on 'The War - act 1' => ok=true; the card said: Camp Bread | Big Harl has been fighting the camp bread with a knife and losing. "Fourteen days of this. They say the Kingdom of Lorunholt's lot eat
+  STEP 15 [d2 08:00 3324 MB] (39,22) click 'close' of ["close"] on '' => ok=true; the card said: The War | Gisla of Rosenias knocks you down nine times and on the tenth says nothing at all. Praise, from that one.  Big Harl: "Look for Gisla of Rosenias. The east highroad, in 3 days." It is in your; n
+  STEP 16 [d3 07:00 3325 MB] (-23,-16) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The War: Gisla of Rosenias, the east highroad, in 3 days. The levy marches east along the ') => HUD said '[@interact] Rest at the tavern'; clock +1380 min; You take a room for the night and sle
+Lyra Fenwick is chosen, 4 to 3. The watch gets i | goal 'The War: Gisla of Rosenias, the east highroad, in 3 days. The levy marches east along the highr…' | prompt '[@interact] Rest at the tavern'
+./g.sh: line 8:  9625 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
 ```
 
 **GT3 has this list and 36 suites still to go; GT8 takes the lower eighteen from the bottom up, 01:48 UTC, on claude/pc-country-on 4d04747b, REALM_REGION unset: test_z_one_on_the_way, test_q6_lent_arms, test_q6_morning_errand, test_z_one_teacher, test_z_view_kept, test_rumours_journey, test_wayside_journey, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_anchor_reach, test_story_play_past, test_story_play_war, test_story_bots, test_story_hours, test_story_engine, test_story_fight.** GT3 keeps the upper part.
