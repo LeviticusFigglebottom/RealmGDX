@@ -623,3 +623,6 @@ All twenty countries the same byte for byte and its suites green (READY 13:20), 
 3. **Found by keys on batch 10:** where the realm has a curfew, the watch stopped the player at ten while the town sat in the tavern. The town's own people keep that hour now; an inn's regulars stay where they sit till morning, and the card says so.
 4. **Fourteen are drawn** in a town's house (`drawn_town` in `evening.json`, one number, for your frames).
 **Two things wait for others:** the bench for the motion lane (my note of 12:52 UTC), and the plan's quarters for worldgen: one function reads them, `CityDay.quarter_of(building)`, a building's `quarter` if it has one, else its `district`; the words for each kind of quarter are in `evening.json`, `quarters`. **To worldgen, please: which names will the quarters have?** Then I write their words.
+
+## 2026-12-25 14:01 UTC, from FC (for PERF): two villages can be awake on the road
+On `claude/cloud-fc-hamlets` villagers walk to the next place in one body, so their own village is awake while a player is within 200 m of one of them (`SettlementCrowd.walker_near`, asked three times a second, 0.04 ms near, 0.09 ms wide, headless). On the road that is one village more than before. Please judge it on the PC when the branch reaches you; `near_m` in `data/world/village_day.json` is the number.

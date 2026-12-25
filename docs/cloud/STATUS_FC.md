@@ -50,6 +50,7 @@ Plan 6 to 12 s once, then 40 ms from disk or the save (about 200 KB with the jou
 **Seen, not mine:** a ride of 3840 m took ten hours of the day, and the road post offers farther places in "1.0 h". Riding oneself costs much more of the day than the post. (lead, W)
 
 ## Log
+- 25 December, 14:01 UTC: **the day of the hamlets is built,** `claude/cloud-fc-hamlets` 4dc713ccb169009cd675d8761a087c8134277c39 (batch 9 ff682185b3 + N's evening 69139fc98 + mine): `docs/cloud/fc/HAMLET_DAY.md`, with the table. **Not READY yet:** the neighbours' suites run on this sha now. Read TOWNS_PLAN; the people of a quarter wait for its row in the record (asked of worldgen).
 - 25 December, 12:28 UTC: **`claude/cloud-fc-residents` 2b784c59c25ff397c85cef45564703e51c1e947d READY for Z (batch 10)**, on batch 9 ff682185b3: the two lines in `valley_residents.gd` and the row LIFE-19 in `test_valley_life` (19 of 19; without the two lines it is red, four of four stand 0.95 m beside their place). op_lint ok. No other suite run on it. In work: the hamlets' day, `claude/cloud-fc-hamlets` (not pushed yet), on batch 9 ff682185b3 with N's evening 69139fc98.
 - 25 December, 12:10 UTC: new session started. Next: the two lines in `valley_residents.gd` (808) on a branch of their own, then the day of the country's hamlets, hour by hour.
 - 25 December, 09:42 UTC: all three orders done, `claude/cloud-fc-hours` READY.
