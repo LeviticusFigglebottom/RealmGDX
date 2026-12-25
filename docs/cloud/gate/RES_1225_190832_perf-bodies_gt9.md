@@ -1,6 +1,6 @@
-# Result 1225_190832_perf-bodies_gt9 (part, 2 to come, by GT9)
+# Result 1225_190832_perf-bodies_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-perf-bodies @ 97e3b906; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 1
+- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 1
 
 **Taken by GT9, 19:15 UTC: test_every_script_loads, test_sellsword_muster_journey, test_service_rules, test_stand_tick.** What is not named here is free.
 test_stand_tick with --planted too.
@@ -12,6 +12,7 @@ test_stand_tick with --planted too.
 | test_every_script_loads | 97e3b906 | pass | 116 | 3.1 | 0 |
 | test_sellsword_muster_journey | 97e3b906 | **FAIL** rc=7 | 935 | 4.9 | 1 |
 | test_service_rules | 97e3b906 | pass | 42 | 3.1 | 0 |
+| test_stand_tick | 97e3b906 | pass | 42 | 3.2 | 0 |
 
 **test_sellsword_muster_journey** @ 97e3b906 (rc=7, 935 s)
 ```
