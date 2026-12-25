@@ -156,6 +156,12 @@ func _region_on() -> void:
 			if e_pick.is_empty():
 				e_pick = e
 				slot = s
+	# the place the rows below are tried in: one with a plain key lock on its first level (SM4), not whichever is slot 1
+	for e: Dictionary in ents:
+		if _key_lock(vw.site_dungeons.state(int(e["slot"]))) != "":
+			e_pick = e
+			slot = int(e["slot"])
+			break
 	_ok(ents.size() > 0 and with_plan == ents.size(), "SM1 every mouth's slot stands as its site's own level (%d of %d)" % [with_plan, ents.size()])
 	if slot < 0:
 		await _drop(lv)
@@ -246,12 +252,7 @@ func _region_on() -> void:
 	# SM4: a key lock over the bus
 	var built: Dictionary = st0.built
 	var plan: Dictionary = st0.plan
-	var lock_id := ""
-	for l: Dictionary in (plan.get("mission", {}) as Dictionary).get("locks", []):
-		var lid := String(l.get("id", ""))
-		if String(l.get("kind", "key")) == "key" and (built.mission_points as Dictionary).has("lock:" + lid) and (built.mission_points as Dictionary).has("key:" + lid):
-			lock_id = lid
-			break
+	var lock_id := _key_lock(st0)
 	if lock_id == "":
 		print("     no key lock with both ends on level %d of %s" % [int(st0.level), String(st0.site_id)])
 		_ok(true, "SM4 (no key lock on this level to try)")
@@ -311,6 +312,8 @@ func _region_on() -> void:
 	var link_id := ""
 	for e: Dictionary in ents:
 		var s6 := int(e["slot"])
+		if s6 != slot:
+			vw.ensure_dungeon(s6)              # (those far from him have been put away: let_go)
 		var st6 := sd.state(s6)
 		if st6.is_empty() or ((st6.plan as Dictionary).get("levels", []) as Array).size() < 2:
 			continue
@@ -414,7 +417,7 @@ func _region_on() -> void:
 		var at_c := sd.cell_world(wet_slot, Vector3(int(pool.cx) - bo.x, 0, int(pool.cz) - bo.z) + Vector3(0.5, 0.0, 0.5))
 		var want_y := ValleyWorld.dungeon_origin(wet_slot).y + (float(int(pool.surface_y) - bo.y) + 0.8 + (sd.state(wet_slot).local_off as Vector3).y) * ValleySiteDungeons.S
 		var got_y := vw.query_water_y(at_c)
-		var dry_y := vw.query_water_y(sd.cell_world(wet_slot, Vector3(int(pool.cx) - bo.x + 12, 0, int(pool.cz) - bo.z) + Vector3(0.5, 0.0, 0.5)))
+		var dry_y := vw.query_water_y(sd.cell_world(wet_slot, Vector3((int((pool.hi as Vector3i).x) if pool.get("hi") is Vector3i else int(pool.cx)) - bo.x + 6, 0, int(pool.cz) - bo.z) + Vector3(0.5, 0.0, 0.5)))
 		_ok(sd.state(wet_slot).get("water_field", null) != null and is_finite(got_y) and absf(got_y - want_y) < 0.01 and not is_finite(dry_y),
 			"SM11 slot %d's pool in %s holds water at its centre (y %.3f, want %.3f); a stride past its rim reads dry" % [wet_slot, String(pool.get("room", "")), got_y, want_y])
 
@@ -430,15 +433,15 @@ func _region_on() -> void:
 			if not t.is_empty():
 				next = int(t.level)
 				by = id
-		for _i in 1800:
-			if sd.is_ready(lslot, next):
-				break
+		var t_wait := Time.get_ticks_msec()          # by the clock: 1,800 frames are 30 s in play and two on a bare server
+		while not sd.is_ready(lslot, next) and Time.get_ticks_msec() - t_wait < 60000:
 			await process_frame
+		var waited := Time.get_ticks_msec() - t_wait
 		var ready := next >= 0 and sd.is_ready(lslot, next) and int(sd.state(lslot).level) == here
 		var t0 := Time.get_ticks_msec()
 		var r := sd.take_link(lslot, by)
 		var took := Time.get_ticks_msec() - t0
-		_ok(ready and bool(r.ok) and int(r.level) == next, "SM14 the level behind the stair was built ahead of him; going down took %d ms on the main thread" % took)
+		_ok(ready and bool(r.ok) and int(r.level) == next, "SM14 the level behind the stair was built ahead of him; going down took %d ms on the main thread (waited %d ms for it; level %d by %s, ready %s, %s)" % [took, waited, next, by, ready, r])
 		sd.take_link(lslot, by)
 		# SM15: whoever was carried out from a lower level finds the first one behind the mouth again
 		vw.site_dungeon_slot(lslot, 1)
@@ -505,7 +508,7 @@ func _region_on() -> void:
 	await _frames(5)
 	await _held_out(lv)
 	await _frames(5)
-	_ok(prompt_at_entry == LivingValley.WAY_OUT_WORDS and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
+	_ok(prompt_at_entry == UiPanelModel.shared_strings().tr_marked(LivingValley.WAY_OUT_WORDS) and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
 		"SM2 at the entry the key is the way out (prompt '%s', out at %s)" % [prompt_at_entry, lv.player_actor.global_position])
 	var had := _loose(vw)
 	sd.clear()
@@ -525,7 +528,11 @@ func _region_on() -> void:
 	var alike := StaticBody3D.new()
 	alike.name = "Flora_9_0"
 	left = _new_loose(vw, had)
-	_ok(left.size() == 2, "SM8 two planted orphans are both counted (%s)" % ", ".join(left))
+	t_loose = Time.get_ticks_msec()
+	while left.size() > 2 and Time.get_ticks_msec() - t_loose < 8000:      # what the workers are making just now, as above
+		await process_frame
+		left = _new_loose(vw, had)
+	_ok(left.size() == 2 and left.has("DungeonSlot_1 (Node3D)") and left.has("Flora_9_0 (StaticBody3D)"), "SM8 two planted orphans are both counted (%s)" % ", ".join(left))
 	stray.free()
 	alike.free()
 	await _drop(lv)
@@ -597,3 +604,15 @@ func _through_door(lv: Node) -> void:
 	var t0 := Time.get_ticks_msec()
 	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t0 < 60000:
 		await process_frame
+
+
+## A lock of the level `st` with its key on it too, and no riddle over the key; "" when it has none.
+static func _key_lock(st: Dictionary) -> String:
+	if st.is_empty():
+		return ""
+	var pts: Dictionary = (st.built as Dictionary).get("mission_points", {})
+	for l: Dictionary in ((st.plan as Dictionary).get("mission", {}) as Dictionary).get("locks", []):
+		var lid := String(l.get("id", ""))
+		if String(l.get("kind", "key")) == "key" and pts.has("lock:" + lid) and pts.has("key:" + lid) and SiteLive.guard_of(st.plan, "key", lid) == "":
+			return lid
+	return ""

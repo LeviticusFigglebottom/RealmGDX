@@ -11,6 +11,7 @@ extends RefCounted
 ## fresh journey whose person serves (`journey.service`, ValleySession.boot_new_game); an older save has neither and
 ## plays on without it. Days are TownLife.today. No draws: the task is the day's turn. MULTIPLAYER_READY.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _ThemeData = preload("res://themes/theme_data.gd")
 const SUB := "towns/duty.json"
 const PART := "duty"
@@ -239,7 +240,7 @@ func _near(lv: Node, st: Dictionary, reach: float) -> bool:
 
 func _step_done(lv: Node, rec: Dictionary, st: Dictionary) -> void:
 	(rec["task"] as Dictionary)["step"] = int((rec["task"] as Dictionary)["step"]) + 1
-	TownDuty._toast(lv, say(lv, rec, String(st["said"])) + ("" if not step_of(rec).is_empty() else " " + say(lv, rec, "Now tell {boss}.")))
+	TownDuty._toast(lv, say(lv, rec, String(st["said"])) + ("" if not step_of(rec).is_empty() else " " + say(lv, rec, ScreenWords.w("town.duty.now_tell", {"boss": "{boss}"}))))
 
 
 static func _toast(lv: Node, text: String) -> void:
@@ -250,26 +251,24 @@ static func _toast(lv: Node, text: String) -> void:
 
 # ------------------------------------------------------------------ the interact key (TownLife asks its parts)
 
-func candidates(_tl: Object, lv: Node, _pos: Vector3) -> Array:
+func part_candidates(_tl: Object, lv: Node, _pos: Vector3) -> Array:
 	var rec := record(lv)
 	var st := step_of(rec) if not rec.is_empty() else {}
 	if st.is_empty() or String(st["how"]) != "key" or not _afoot(lv, rec):
 		return []
 	var p := _spot(lv, st)
-	return [{"id": PREFIX + "step", "pos": p, "reach": float(doc().get("key_reach_m", 3.0)), "fixed": true, "bias_deg": 30.0}] if p.is_finite() else []
+	return [{"id": "step", "pos": p, "reach": float(doc().get("key_reach_m", 3.0)), "bias_deg": 30.0}] if p.is_finite() else []
 
 
-func prompt(_tl: Object, lv: Node) -> String:
+func part_prompt(_tl: Object, lv: Node, _id: String) -> String:
 	return "[@interact] " + String(step_of(record(lv)).get("prompt", ""))
 
 
-func use(_tl: Object, lv: Node) -> bool:
+func part_open(_tl: Object, lv: Node, _id: String) -> void:
 	var rec := record(lv)
 	var st := step_of(rec)
-	if st.is_empty():
-		return false
-	_step_done(lv, rec, st)
-	return true
+	if not st.is_empty():
+		_step_done(lv, rec, st)
 
 
 # ------------------------------------------------------------------ the talk of the one who gives the work

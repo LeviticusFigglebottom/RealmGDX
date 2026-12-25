@@ -27,6 +27,11 @@ extends RefCounted
 ##   fall the kind's place stays empty for VACUUM_DAYS, then a new person rises from the vacuum (bounded:
 ##   MAX_ACTIVE villains near the valley at once, MAX_HISTORY kept).
 ##
+## Who rules decides who the villain is (cloud PR): where a council or a free city rules (TRADE_RULES, read off the
+## realm's own row) there is no throne to abuse or to take. The seat's villain is a syndic who sells his office and the
+## plotter is a guild master who buys up the trade; they stand in the same role slots as the tyrant and the usurper.
+## The guild master has a door in the town (kinds.<kind>.met "counter") and holds his goods dear while he lasts (dear_bp).
+##
 ## Per player slot (MULTIPLAYER_READY): grudges, evidence, band membership, a captive and the levy week live in
 ## slots[slot]; the villains themselves are shared world state. Saved as LAIR (mixed): section 255 the villains,
 ## each slot's section its own grudges.
@@ -58,6 +63,12 @@ const ROLE_NOBLE := "noble"  # theme-lint: ok (Chronicle role token from get_not
 const ROLE_CLERIC := "priest"  # theme-lint: ok (Chronicle role token from get_notables)
 const FIELD_REALM_OF := "liege"  # theme-lint: ok (get_notables dictionary key)
 const NOT_OUTLAWS: Array[String] = ["ruler", "heir", "child", ROLE_CLERIC]
+## Realms without a throne (get_realms government tokens), and what a townsman must be to buy up the trade there.
+const TRADE_RULES: Array[String] = ["free_city", "council"]
+const ROLE_TRADER := "merchant"
+const TRADERS: Array[String] = [ROLE_TRADER, "artisan", ROLE_NOBLE]
+## How dear the guild master makes his goods at the height of his power (basis points on the stall's price).
+const DEAR_BP := 3000
 ## Role slots, cast in this order; each holds one villain at a time.
 const ROLE_SLOTS: Array[String] = ["tyrant", "usurper", "outlaw", "cult"]
 const MAX_ACTIVE := 3          # near the valley at once (fun: a few faces the player can learn, never a crowd)
@@ -65,7 +76,8 @@ const MAX_HISTORY := 8         # fallen villains kept for the board's memory and
 const MAX_SPENT := 32          # people who were villains once and do not rise again
 
 ## The life (named mean and loop, see the header).
-const CAP := {"tyrant": 80.0, "usurper": 60.0, "bandit_chief": 30.0, "outlaw_lord": 45.0, "cult_leader": 40.0}
+const CAP := {"tyrant": 80.0, "usurper": 60.0, "bandit_chief": 30.0, "outlaw_lord": 45.0, "cult_leader": 40.0,
+	"syndic": 60.0, "monopolist": 50.0}
 const START_SHARE := 0.2       # a new villain starts with a fifth of what they could have
 const GROWTH_PER_DAY := 0.05   # logistic rate: an ignored band doubles in about two weeks while small
 const HEAT_GAIN := 0.02        # the response a villain at full power draws per day
@@ -79,6 +91,12 @@ const RAID_FAIL_CUT := 0.3     # ... and costs this share of the band
 const CAPTIVE_BLEED := 0.03    # a band without its chief loses this share a day
 const CAPTIVE_DAYS := 20       # a captive not handed over or ransomed escapes after this
 const VACUUM_DAYS := 45        # a fallen villain's place stays empty this long before a new one rises
+## Rivals (rival_of): two villains with a quarrel bleed each other, and one's fall is the other's gain.
+const CLASH_P := 0.1           # per day, times the weaker one's power: about once a month when both are at their mean
+const CLASH_LOSS := 0.15       # share of the band the beaten side loses
+const CLASH_COST := 0.05       # ... and the winner's
+const TAKE_IN := 3.0           # stragglers of a fallen band who go over to its rival
+const INCITE_LOSS := 0.2       # a camp told where its rival's men will be costs that rival this share
 const MAX_CATCHUP_DAYS := 400  # one advance never steps more days than this (a long sleep is bounded work)
 
 ## Player acts (the causes).
@@ -157,7 +175,14 @@ static func words() -> Dictionary:
 	return _words
 
 
+## `path`'s words for a villain of `args.kind`: the kind's own (kinds.<kind>.words.<path>) where it has some.
 static func word(path: String, args: Dictionary = {}) -> String:
+	var own := String(args.get("kind", ""))
+	if own != "":
+		var k: Dictionary = (words().get("kinds", {}) as Dictionary).get(own, {})
+		var said: Variant = (k.get("words", {}) as Dictionary).get(path, null)
+		if said is String:
+			return String(said).format(args)
 	var cur: Variant = words()
 	for part in path.split("."):
 		if not (cur is Dictionary):
@@ -215,6 +240,31 @@ static func tyrant_reason(snap: Dictionary, ruler: Dictionary) -> String:
 	return ""
 
 
+## No throne in this realm: a council or a free city rules it.
+static func trade_rule(rrow: Dictionary) -> bool:
+	return String(rrow.get("government", "")) in TRADE_RULES
+
+
+## The town's own man who would own all its trade: greedy, ambitious and not honest; a trader first, one who lives in the
+## valley's town before one of its realm. {} when the realm has nobody of that sort.
+static func _trade_master(snap: Dictionary, realm: int, ruler_id: int, taken: Dictionary) -> Dictionary:
+	var best := {}
+	var best_s := -100000
+	for n_v: Variant in snap.get("notables", []):
+		var n: Dictionary = n_v
+		var pid := int(n.get("id", 0))
+		if int(n.get(FIELD_REALM_OF, 0)) != realm or not (String(n.get("role", "")) in TRADERS) or taken.has(pid) or pid == ruler_id \
+				or pid in (snap.get("players", []) as Array):
+			continue
+		var t := _traits(n)
+		var sc := int(t[T_GREEDY]) + int(t[T_AMBITIOUS]) - int(t[T_HONEST]) + (60 if String(n["role"]) == ROLE_TRADER else 0) \
+			+ (60 if int(n.get("residence", 0)) == int(snap.get("home", 0)) else 0)
+		if sc > best_s or (sc == best_s and pid < int(best.get("id", 0))):
+			best_s = sc
+			best = n
+	return best
+
+
 ## The lairs nearest the valley's town first (ties by id), filtered by occupant.
 static func lairs_near(snap: Dictionary, occupants: Array[String]) -> Array:
 	var home := _home_xz(snap)
@@ -259,10 +309,14 @@ func candidate(snap: Dictionary, role_slot: String) -> Dictionary:
 			var why := tyrant_reason(snap, ruler)
 			if why == "" or taken.has(ruler_id):
 				return {}
-			return {"person": ruler_id, "name": String(ruler.get("name", "")), "kind": "tyrant", "why": why,
+			return {"person": ruler_id, "name": String(ruler.get("name", "")), "kind": "syndic" if trade_rule(rrow) else "tyrant", "why": why,
 				"rival": int(rrow.get("crisis_claimant", 0)) if int(rrow.get("crisis_claimant", 0)) != 0 else int(rrow.get("heir", 0)),
 				"lair": {"site": int(rrow.get("capital", 0)), "x": 0, "z": 0, "occupant": "seat"}}
 		"usurper":
+			if trade_rule(rrow):
+				var m := _trade_master(snap, realm, ruler_id, taken)
+				return {} if m.is_empty() else {"person": int(m["id"]), "name": String(m.get("name", "")), "kind": "monopolist", "why": String(m.get("role", "")),
+					"rival": ruler_id, "lair": {"site": int(m.get("residence", 0)), "x": 0, "z": 0, "occupant": "hall"}}
 			var cl := int(rrow.get("crisis_claimant", 0))
 			if cl != 0 and not taken.has(cl) and not _notable(snap, cl).is_empty():
 				return {"person": cl, "name": String(_notable(snap, cl).get("name", "")), "kind": "usurper", "why": "claimant",
@@ -350,6 +404,10 @@ static func role_slot_of(kind: String) -> String:
 			return "outlaw"
 		"cult_leader":
 			return "cult"
+		"syndic":
+			return "tyrant"
+		"monopolist":
+			return "usurper"
 	return kind
 
 
@@ -427,6 +485,9 @@ func _fall(id: String, d: int, state: String, fate: String, by_slot := -1) -> vo
 		spent.append(pid)
 		if spent.size() > MAX_SPENT:
 			spent = spent.slice(spent.size() - MAX_SPENT)
+	var foe := rival_of(id)
+	if foe != "":
+		villains[foe]["followers"] = minf(float(villains[foe]["cap"]), float(villains[foe]["followers"]) + TAKE_IN)
 	_note(d, id, state, {"fate": fate})
 
 
@@ -436,6 +497,46 @@ func _alive_ids(snap: Dictionary) -> Dictionary:
 		if n is Dictionary:
 			out[int((n as Dictionary).get("id", 0))] = true
 	return out
+
+
+## The live villain `id` has a quarrel with, or "": the one whose person is their rival (an outlaw or a usurper against a
+## tyrant), whoever holds them for a rival, else outlaw and cult, who want the same lost people and the same holes.
+func rival_of(id: String) -> String:
+	var r: Dictionary = villains.get(id, {})
+	if r.is_empty():
+		return ""
+	for o: String in order:
+		if o != id and is_active(o) and int((villains[o] as Dictionary)["person"]) == int(r.get("rival", 0)):
+			return o
+	for o: String in order:
+		if o != id and is_active(o) and int((villains[o] as Dictionary).get("rival", 0)) == int(r["person"]):
+			return o
+	var mine := role_slot_of(String(r["kind"]))
+	return live_of("cult") if mine == "outlaw" and is_active(live_of("cult")) else (live_of("outlaw") if mine == "cult" and is_active(live_of("outlaw")) else "")
+
+
+## The day's quarrels: each pair of rivals may come to blows (a keyed draw, likelier the stronger the weaker one is).
+## The side with more men in the field is likelier to win; both pay for it.
+func _clashes(seed_v: int, d: int) -> void:
+	var done := {}
+	for id: String in order.duplicate():
+		if not is_active(id):
+			continue
+		var foe := rival_of(id)
+		if foe == "" or done.has(foe + id):
+			continue
+		done[id + foe] = true
+		var pid := int(villains[id]["person"])
+		if not RealmRng.draw_chance(seed_v, pid, RealmRng.STREAM_POL_BATTLE, d, 0, CLASH_P * minf(power(id), power(foe))):
+			continue
+		var a := float(villains[id]["followers"])
+		var b := float(villains[foe]["followers"])
+		var won := RealmRng.draw_chance(seed_v, pid, RealmRng.STREAM_POL_BATTLE, d, 1, a / maxf(0.001, a + b))
+		var beaten := foe if won else id
+		var winner := id if won else foe
+		villains[beaten]["followers"] = snapped(float(villains[beaten]["followers"]) * (1.0 - CLASH_LOSS), 0.001)
+		villains[winner]["followers"] = snapped(float(villains[winner]["followers"]) * (1.0 - CLASH_COST), 0.001)
+		_note(d, beaten, "clash", {"foe": String(villains[winner]["name"])})
 
 
 ## One day of every villain's life (the loop), then the casting of the empty places. Pure in snap and state.
@@ -453,9 +554,17 @@ func step_day(snap: Dictionary, d: int) -> void:
 			_fall(id, d, "slain" if int(r.get("by_slot", -1)) >= 0 else "fallen", "dead", int(r.get("by_slot", -1)))
 			continue
 		var kind := String(r["kind"])
-		if kind == "tyrant" and not rrow.is_empty() and int(rrow.get("leader", 0)) != pid:
+		var seated := role_slot_of(kind) == "tyrant"
+		if seated and not rrow.is_empty() and int(rrow.get("leader", 0)) != pid:
 			_fall(id, d, "fallen", "lost_seat")
 			continue
+		if kind == "usurper" and int(rrow.get("leader", 0)) == pid and not _slot_filled("tyrant"):
+			r["kind"] = "tyrant"                       # the claimant has the seat, and holds it the way it was taken
+			kind = "tyrant"
+			r["cap"] = float(CAP["tyrant"])
+			r["rival"] = 0
+			r["rival_name"] = ""
+			_note(d, id, "crowned")
 		var cap := float(r["cap"])
 		var f := float(r["followers"])
 		var h := float(r["heat"])
@@ -474,14 +583,14 @@ func step_day(snap: Dictionary, d: int) -> void:
 			continue
 		var p := clampf(f / cap, 0.0, 1.0)
 		var growth := GROWTH_PER_DAY * f * (1.0 - f / cap)
-		var gain := HEAT_GAIN * p + (SUPPORT_HEAT * HEAT_GAIN * float(r.get("support", 0.0)) if kind == "tyrant" else 0.0)
+		var gain := HEAT_GAIN * p + (SUPPORT_HEAT * HEAT_GAIN * float(r.get("support", 0.0)) if seated else 0.0)
 		h = maxf(0.0, h + gain - HEAT_DECAY * h)
 		var loss := HEAT_BITE * h * f
 		f = clampf(f + growth - loss, 0.0, cap)
 		if RealmRng.draw_chance(seed_v, pid, RealmRng.STREAM_MON_RAID, d, 0, clampf(RAID_FAIL_P * h, 0.0, 0.5)):
 			f -= f * RAID_FAIL_CUT
 			_note(d, id, "raid_failed")
-		if kind == "tyrant":
+		if seated:
 			r["support"] = snapped(maxf(0.0, float(r.get("support", 0.0)) - SUPPORT_FADE), 0.0001)
 		var prev := float(r["followers"])
 		r["followers"] = snapped(f, 0.001)
@@ -497,6 +606,7 @@ func step_day(snap: Dictionary, d: int) -> void:
 			r["state"] = "waning"
 		elif f >= prev:
 			r["state"] = "rising" if int(r.get("peak_day", -1)) < 0 else st
+	_clashes(seed_v, d)
 	for s: Variant in slots.keys():
 		var g: Dictionary = (slots[s] as Dictionary).get("grudge", {})
 		for k: Variant in g.keys():
@@ -587,7 +697,7 @@ func live_of(kind: String) -> String:
 # ------------------------------------------------------------------ player acts (causes; each returns {ok, why})
 
 ## act: talk | pay | join | leave | seize | expose | handover | ransom | fight_won | levy | refuse | hear | give |
-## rise (args.won from the caller's keyed draw, see rise_odds) | bounty
+## incite (their rival) | rise (args.won from the caller's keyed draw, see rise_odds) | bounty
 func act(s: int, id: String, what: String, args: Dictionary = {}) -> Dictionary:
 	if not villains.has(id):
 		return {"ok": false, "why": "no_villain"}
@@ -669,6 +779,23 @@ func act(s: int, id: String, what: String, args: Dictionary = {}) -> Dictionary:
 			if st == "captured":
 				_slot(s)["captive"] = ""
 			_fall(id, d, "slain", "slain", s)
+		"incite":
+			# Told where their rival's men will be: what you know of the one is spent on the other.
+			var foe := rival_of(id)
+			if not live or foe == "":
+				return {"ok": false, "why": "no_rival" if live else "gone"}
+			if evidence(s, foe) <= 0:
+				return {"ok": false, "why": "no_evidence"}
+			(_slot(s)["evidence"] as Dictionary)[foe] = evidence(s, foe) - 1
+			var fr: Dictionary = villains[foe]
+			fr["followers"] = maxf(0.0, float(fr["followers"]) * (1.0 - INCITE_LOSS))
+			r["followers"] = maxf(0.0, float(r["followers"]) * (1.0 - CLASH_COST))
+			(_slot(s)["joined"] as Dictionary).erase(foe)
+			_grudge_add(s, foe, 1.0)
+			_grudge_add(s, id, -1.0)
+			_note(d, foe, "clash", {"foe": String(r["name"]), "slot": s})
+			if power(foe) < FALL_SHARE:
+				_fall(foe, d, "fallen", "band_broke", s)
 		"levy":
 			_slot(s)["levy_day"] = d
 			r["followers"] = minf(float(r["cap"]), float(r["followers"]) + 0.5)
@@ -714,9 +841,21 @@ func rise_draw(seed_v: int, id: String, s: int, d: int) -> bool:
 func fear_of(home_sid: int) -> float:
 	for id: String in order:
 		var r: Dictionary = villains[id]
-		if String(r["kind"]) == "tyrant" and is_active(id) and (home_sid == 0 or int(r.get("home", 0)) == home_sid):
+		if role_slot_of(String(r["kind"])) == "tyrant" and is_active(id) and (home_sid == 0 or int(r.get("home", 0)) == home_sid):
 			return clampf(power(id) * (1.0 - 0.5 * float(r.get("support", 0.0))) + 0.25, 0.0, 1.0)
 	return 0.0
+
+
+## What a guild master who has bought up the trade adds to his goods at the town's stalls: {good: basis points}.
+func dear_bp(home_sid: int) -> Dictionary:
+	var out := {}
+	for id: String in order:
+		var r: Dictionary = villains[id]
+		if String(r["kind"]) != "monopolist" or not is_active(id) or (home_sid != 0 and int(r.get("home", 0)) != home_sid):
+			continue
+		for g: Variant in ((words().get("kinds", {}) as Dictionary).get("monopolist", {}) as Dictionary).get("goods", []):
+			out[String(g)] = int(round(float(DEAR_BP) * power(id)))
+	return out
 
 
 ## The TownPressure term for that fear (a mood offset, <= 0).
@@ -742,6 +881,8 @@ func hooks(s: int) -> Array:
 				enc = "cultists"
 			"tyrant":
 				enc = "patrol"
+			"syndic":
+				enc = "toll_clerk"
 		if enc == "" or (joined(s, id) and enc == "highwaymen"):
 			continue
 		var g := grudge(s, id)
@@ -847,9 +988,10 @@ func to_dict(slot_i: int = -1) -> Dictionary:
 	if slot_i < 0 or not slots.has(slot_i):
 		return {}
 	var s: Dictionary = slots[slot_i]
+	var ear: Dictionary = VillainEars.to_save(s["ear"]) if VillainEars.has_ear(self, slot_i) else {}   # only once there is a crime to hear of
 	return {"schema_version": SCHEMA_VERSION, "grudge": (s["grudge"] as Dictionary).duplicate(), "evidence": (s["evidence"] as Dictionary).duplicate(),
 		"joined": (s["joined"] as Dictionary).duplicate(), "bounty": (s["bounty"] as Dictionary).duplicate(),
-		"levy_day": int(s["levy_day"]), "captive": String(s["captive"])}
+		"levy_day": int(s["levy_day"]), "captive": String(s["captive"])}.merged({"ear": ear} if not ear.is_empty() else {})
 
 
 func from_dict(slot_v: Variant, d: Variant = null) -> Dictionary:
@@ -870,6 +1012,9 @@ func from_dict(slot_v: Variant, d: Variant = null) -> Dictionary:
 	for part: String in ["evidence", "joined", "bounty"]:
 		for k: Variant in (dd.get(part, {}) as Dictionary).keys():
 			(rec[part] as Dictionary)[String(k)] = int((dd[part] as Dictionary)[k])
+	var ear := VillainEars.from_save(dd.get("ear", {}))
+	if not ear.is_empty():
+		rec["ear"] = ear
 	slots[s] = rec
 	return {"ok": true, "error": ""}
 

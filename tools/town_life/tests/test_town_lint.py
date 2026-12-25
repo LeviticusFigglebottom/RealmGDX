@@ -132,3 +132,19 @@ def test_c13_deed_names():
     kinds = copy.deepcopy(KINDS)
     kinds[BASE]["lord"]["effects"].append({"standing": "tax_collected"})
     assert "C13" in codes(tl.check_deeds(kinds, deeds))
+
+
+def test_c16_break_in():
+    deeds = tl.deed_names()
+    assert tl.check_break_in(TOP, deeds) == []
+
+    def bad(fn):
+        top = copy.deepcopy(TOP)
+        fn(top["break_in"])
+        return codes(tl.check_break_in(top, deeds))
+
+    assert "C16" in bad(lambda b: b.update(watched="nobody"))
+    assert "C16" in bad(lambda b: b["not_at"].append("no_such_house"))
+    assert "C16" in bad(lambda b: b["act"].pop("from_hour"))
+    assert "C16" in bad(lambda b: b["act"]["chance"].update(lose=[{"friend": -5}]))
+    assert "C13" in bad(lambda b: b["act"]["chance"]["lose"].append({"law": "Naughtiness"}))

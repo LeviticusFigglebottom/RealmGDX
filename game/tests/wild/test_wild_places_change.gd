@@ -9,7 +9,7 @@ extends SceneTree
 ##        seconds, no wolf starts on him; a drive that fails costs health
 ##   WC4  the boar wallow: watching gives a tusk; the drive pays (or, failing, costs health)
 ##   WC5  the grotto: the ledge behind the falls gives a pearl once, then is bare
-##   WC6  the barrow's stone door: what it tells is a sentence, not a state line
+##   WC6  the barrow's stone door, or where this world has none the picture stone: what it tells is a sentence, not a state line
 ##   WC7  no card told a state tag, a doubled article or an unfilled word; planted: the old words are caught
 ##   WC8  no SCRIPT ERROR
 ##
@@ -60,6 +60,21 @@ func _open(p: Variant, pl: ValleyPlaces, id: String) -> bool:
 		await p.go(at, near)
 		p.look_at(at)
 		await p.frames(10)
+		var fought := false
+		for i in 40:                                          # between one wolf and the next there is a frame without a fight
+			fought = fought or ValleyKeyGate.fight_on(p.v) != &""
+			await p.frames(1)
+		if fought:                                            # in a fight no place is offered (Z's rule): the pack breaks off first
+			p.v.combat_encounters.set_wolves_lie_low(true)
+			var calm := 0
+			for i in 900:
+				calm = calm + 1 if ValleyKeyGate.fight_on(p.v) == &"" else 0
+				if calm >= 30:
+					break
+				if i % 60 == 0:
+					p.v.combat_encounters.stand_down()
+				await p.frames(1)
+			await p.frames(10)
 		if String(p.v.interact_target().get("id", "")) == "places:" + id:
 			await p.key("E")
 			await p.frames(6)
@@ -99,6 +114,14 @@ func _run() -> void:
 	var v: LivingValley = p.v
 	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
 	pl.ensure_plan(v)
+	# The day's plan is kept while nothing it hangs on changes: it is the one made from nothing.
+	var fresh := ValleyPlaces.new().layout(v.world.landscape, v.session)
+	var same: bool = pl.layout(v.world.landscape, v.session) == fresh and (fresh["places"] as Array).size() > 5
+	(pl._lay_kept["places"] as Array)[0]["poi"] = "planted"
+	var seen: bool = pl.layout(v.world.landscape, v.session) != fresh
+	pl._lay_key = []
+	_gate("WC0b", same and seen and pl.layout(v.world.landscape, v.session) == fresh, "the kept plan of the valley's places is the one made from nothing; planted, a stale one is seen",
+		"%d places, %d nests" % [(fresh["places"] as Array).size(), (fresh["nests"] as Array).size()])
 
 	var mill := _place_of(pl, "windmill")
 	if await _open(p, pl, mill):
@@ -131,7 +154,13 @@ func _run() -> void:
 		for c: Dictionary in pl.wp.choices_of(String(r["poi"]), ["day"] as Array[String]):
 			if String((c.get("effect", {}) as Dictionary).get("lore", "")) == "history" and grave == "":
 				grave = String(r["id"])
-	if await _open(p, pl, grave):
+	if grave == "":                                   # this world's Chronicle dug no grave by the valley (its sites differ since next3): the picture stone tells it then
+		var stone := _place_of(pl, ValleyMemory.STONE)
+		var read := ""
+		if stone != "" and await _open(p, pl, stone):
+			read = String((await _press(p, pl, "read")).get("text", ""))
+		_gate("WC6", read.contains("The Chronicle tells it so: ") and slip(read) == "", "what a place remembers is told as a sentence", "%s: %s" % [stone, read])
+	elif await _open(p, pl, grave):
 		var tx := ""
 		for cid: String in p.card_ids():
 			for c: Dictionary in pl.wp.choices_of(String(pl.place_by_id(grave)["poi"]), ["day"] as Array[String]):

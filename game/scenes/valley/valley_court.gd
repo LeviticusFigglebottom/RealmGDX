@@ -34,6 +34,7 @@ const META := &"w_court"
 const META_ADAPTER := &"w_court_save"
 const SCHEMA_VERSION := 1
 const DAY := 1440
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const E := preload("res://people/people_enums.gd")
 const Judge := preload("res://people/deed_judge.gd")
@@ -124,7 +125,34 @@ func town(sid: int) -> Dictionary:
 	if not towns.has(k):
 		towns[k] = {"docket": [], "roll": [], "heard_ticks": [], "last_day": -1, "seen": [], "stocks": {},
 			"gaol": [], "repute": {"mercy": 0, "severity": 0, "venal": 0}, "next": 1}
+	_from_law(towns[k], sid)
 	return towns[k]
+
+
+## Who sits in the stocks and in gaol is the law's record (ValleyLaw.sentenced, docs/cloud/x/night.md); `stocks` and `gaol`
+## here are its reading, for the bench. A row without the law's mark (an old save, a hand that wrote it here) is taken
+## into the record first.
+func _from_law(t: Dictionary, sid: int) -> void:
+	var law := ValleyLaw.of(_session())
+	if law == null:
+		return
+	var now := _tick()
+	var strays: Array = (t["gaol"] as Array).duplicate()
+	strays.append(t["stocks"])
+	for i in strays.size():
+		var g: Dictionary = strays[i]
+		if g.is_empty() or bool(g.get("law", false)) or int(g["until"]) <= now:
+			continue
+		var what := ValleyLaw.STOCKS if i == strays.size() - 1 else ValleyLaw.GAOL
+		law.sentence_person(int(g["accused"]), what, int(g["until"]) - now, {"charge": String(g.get("charge", ""))})
+	t["stocks"] = {}
+	t["gaol"] = []
+	for r: Dictionary in law.sentenced(sid):
+		var row := {"accused": int(r.person), "name": String(r.name), "charge": String(r.charge), "until": int(r.until), "law": true}
+		if String(r.what) != ValleyLaw.STOCKS:
+			t["gaol"].append(row)
+		elif (t["stocks"] as Dictionary).is_empty():
+			t["stocks"] = row
 
 
 ## How harsh the journey's law is (the host's politics.law_harshness, New Journey), clamped by the data.
@@ -230,6 +258,8 @@ func _alive_resident(store: Object, id: int) -> bool:
 
 
 func _busy(t: Dictionary, id: int) -> bool:
+	if ValleyFriends.on_road(_store(), id):      # out with a player: charged when they are home again
+		return true
 	for c: Dictionary in t["docket"]:
 		if int(c["accused"]) == id:
 			return true
@@ -272,7 +302,7 @@ func docket(sid: int = -1) -> Array:
 	# 1. the town's own crime deeds (newest first), and outlaws who yielded
 	var seen: Array = t["seen"]
 	var since := int(store.tick) - int(c.get("lookback_days", 14)) * DAY
-	var ids: Array = Array(store.events_since(0, {"kind": "Deed"}, 4096))
+	var ids: Array = Array(store.events_since(0, {"kind": "Deed"}, 4096))  # l10n: ok (kinds of deeds, as the Chronicle files them)
 	ids.reverse()
 	for ev_id: Variant in ids:
 		if want <= 0:
@@ -293,6 +323,8 @@ func docket(sid: int = -1) -> Array:
 			if int(a[1]) == E.R_VICTIM or int(a[1]) == E.R_TARGET:
 				victim = int(a[0])
 				break
+		if ValleyNight.unknown_deed(_session(), int(ev_id)):      # done in the dark, and nobody has told of it
+			continue
 		seen.append(int(ev_id))
 		_add_case(t, store, day, agent, victim, String(dc.get("words", String(kind))), String(kind), int(dc.get("fine_cp", 20)),
 			"yield" if kind == &"Yield" else "deed", int(ev_id), int(ev.tick))
@@ -331,7 +363,7 @@ func docket(sid: int = -1) -> Array:
 			if cands.is_empty():
 				continue
 			var plaintiff := cands[_mix(ws, day, k + 97) % cands.size()]
-			_add_case(t, store, day, accused, plaintiff, String(ch.get("words", "")), String(ch.get("deed", "Theft")),
+			_add_case(t, store, day, accused, plaintiff, String(ch.get("words", "")), String(ch.get("deed", ScreenWords.w("valley.court.theft"))),
 				int(ch.get("fine_cp", 20)), "watch", 0, now)
 			pool.erase(accused)
 			want -= 1
@@ -340,11 +372,27 @@ func docket(sid: int = -1) -> Array:
 
 func _add_case(t: Dictionary, store: Object, day: int, accused: int, victim: int, words: String, deed: String,
 		fine_cp: int, source: String, ev_id: int, at_tick: int) -> void:
-	var vname: String = store.display_name(victim) if victim != 0 and store.persons.has(victim) else "the town"
+	var vname: String = store.display_name(victim) if victim != 0 and store.persons.has(victim) else ScreenWords.w("valley.court.the_town")
 	t["docket"].append({"id": int(t["next"]), "day": day, "accused": accused, "name": store.display_name(accused),
 		"plaintiff": victim, "plaintiff_name": vname, "charge": words.format({"victim": vname}), "deed": deed,
 		"fine_cp": fine_cp, "source": source, "event": ev_id, "at": at_tick})
 	t["next"] = int(t["next"]) + 1
+
+
+## A townsman reported to the bench (ValleyNight): his case is on the docket at once, before the day's draw. `more` rides in
+## the case ({proof 0..100, report_slot, coin taken}). Returns the case.
+func add_report(accused: int, victim: int, charge: String, deed: String, fine_cp: int, ev_id: int, more: Dictionary) -> Dictionary:
+	var store := _store()
+	if store == null or not _alive_resident(store, accused):
+		return {}
+	docket()
+	var t := town(_sid())
+	_add_case(t, store, _tick() / DAY, accused, victim, charge, deed, fine_cp, "report", ev_id, _tick())
+	if ev_id != 0 and not ev_id in (t["seen"] as Array):
+		(t["seen"] as Array).append(ev_id)
+	var cs: Dictionary = (t["docket"] as Array).back()
+	cs.merge(more, true)
+	return cs
 
 
 func case_by_id(id: int) -> Dictionary:
@@ -455,7 +503,7 @@ func judge(slot: int, case_id: int, verdict: String) -> Dictionary:
 	# The deed of the judge, seen by whoever stands about the bench; the accused's people are told.
 	var lp := ValleyLordPlaces.find_lord(host)
 	var bench: Vector3 = lp.placed["court_bench"]["use"] if lp != null and lp.placed.has("court_bench") else Vector3.ZERO
-	var dk := String((c.get("verdict_deed", {}) as Dictionary).get(verdict, "Free"))
+	var dk := String((c.get("verdict_deed", {}) as Dictionary).get(verdict, ScreenWords.w("valley.court.free")))
 	var observers: Array = []
 	var dp: Variant = host.get(&"deeds_presenter")
 	if dp is ValleyDeedsPresenter and is_instance_valid(dp):
@@ -474,9 +522,11 @@ func judge(slot: int, case_id: int, verdict: String) -> Dictionary:
 	var now := _tick()
 	match verdict:
 		"stocks":
-			t["stocks"] = {"accused": accused, "name": String(cs["name"]), "charge": String(cs["charge"]), "until": now + int(tm["hours"]) * 60}
+			ValleyLaw.of(s).sentence_person(accused, ValleyLaw.STOCKS, int(tm["hours"]) * 60, {"charge": String(cs["charge"]), "judge": judge_pid, "judge_slot": slot})
 		"gaol":
-			t["gaol"].append({"accused": accused, "name": String(cs["name"]), "until": now + int(tm["days"]) * DAY})
+			ValleyLaw.of(s).sentence_person(accused, ValleyLaw.GAOL, int(tm["days"]) * DAY, {"charge": String(cs["charge"]), "judge": judge_pid, "judge_slot": slot})
+		_:
+			ValleyLaw.of(s).end_sentence_of(accused)       # held for the bench: the bench has spoken
 	var rk := String((c.get("repute", {}) as Dictionary).get(verdict, ""))
 	if rk != "":
 		t["repute"][rk] = int(t["repute"].get(rk, 0)) + 1
@@ -509,6 +559,7 @@ func judge(slot: int, case_id: int, verdict: String) -> Dictionary:
 	if rt != null and int(c.get("sit_minutes", 60)) > 0:
 		rt._advance_clock(int(c.get("sit_minutes", 60)))
 	refresh_visuals()
+	ValleyNight.on_verdict(s, cs, verdict, slot)
 	last_verdict = {"ok": true, "case": cs.duplicate(), "verdict": verdict, "verdict_words": vword, "coin": coin, "event": ev_id,
 		"deed": dk, "kin": kin.duplicate(), "kin_delta": kin_delta, "kin_names": ", ".join(kin_names), "terms": tm,
 		"accused_delta": int(store.opinion(accused, judge_pid)) - int(before.get(accused, 0)),
@@ -534,9 +585,9 @@ func free_stocks(slot: int) -> Dictionary:
 	var fined := false
 	if not bool(may_judge(slot).get("ok", false)) and s.surfaces != null and s.surfaces.has_player(slot):
 		var amt := int(cfg().get("fine_cap_cp", 60))
-		fined = s.surfaces.submit(slot, &"issue_fine", {"jurisdiction": "court", "amount": amt, "reason": "freed a prisoner from the stocks"}) == ""
+		fined = s.surfaces.submit(slot, &"issue_fine", {"jurisdiction": "court", "amount": amt, "reason": ScreenWords.w("valley.court.freed_a_prisoner_from_the")}) == ""
 		s.surfaces.flush()
-	t["stocks"] = {}
+	ValleyLaw.of(s).end_sentence_of(int(st.get("accused", 0)))
 	refresh_visuals()
 	return {"ok": true, "fined": fined, "name": String(st.get("name", ""))}
 
@@ -553,9 +604,6 @@ func place_wants() -> Dictionary:
 func refresh_visuals() -> void:
 	var t := town(_sid())
 	var st: Dictionary = t["stocks"]
-	if not st.is_empty() and int(st.get("until", 0)) <= _tick():
-		t["stocks"] = {}
-		st = {}
 	var lp := ValleyLordPlaces.find_lord(host)
 	var spot: Variant = lp.placed["stocks"]["pos"] if lp != null and lp.placed.has("stocks") else null
 	if st.is_empty() or not (spot is Vector3):
@@ -627,7 +675,7 @@ func _roll_facts(t: Dictionary) -> Array[Dictionary]:
 	var roll: Array = t["roll"]
 	for i in range(roll.size() - 1, maxi(-1, roll.size() - 5), -1):
 		var r: Dictionary = roll[i]
-		lines.append(word("roll_v", {"date": "day %d" % (int(r["tick"]) / DAY), "name": r["name"], "charge": r["charge"], "verdict": r["verdict"]}))
+		lines.append(word("roll_v", {"date": ScreenWords.w("valley.court.day", {"tick": int((int(r["tick"]) / DAY))}), "name": r["name"], "charge": r["charge"], "verdict": r["verdict"]}))
 	if lines.is_empty():
 		return []
 	return [{"k": word("roll_k"), "v": "\n".join(lines)}]
@@ -672,7 +720,7 @@ func _case_spec(cs: Dictionary) -> Dictionary:
 	var ev := ""
 	match String(cs["source"]):
 		"deed":
-			ev = word("evidence_deed", {"when": "day %d" % (int(cs["at"]) / DAY)})
+			ev = word("evidence_deed", {"when": ScreenWords.w("valley.court.day_2", {"at": int((int(cs["at"]) / DAY))})})
 		"yield":
 			ev = word("evidence_yield", {"victim": cs["plaintiff_name"]})
 		_:
@@ -791,14 +839,15 @@ class SaveAdapter extends RefCounted:
 	var _sref: WeakRef = null
 
 	func save_chunk_tag() -> String:
-		return "CRIM"
+		return "CRIM"  # l10n: ok (a tag of the save file)
 
 	func save_chunk_scope() -> String:
 		return "mixed"
 
 	func save_shared_dict() -> Dictionary:
 		var st := ValleyCourt.state_of(session)
-		return {"schema_version": SCHEMA_VERSION, "towns": (st.get("towns", {}) as Dictionary).duplicate(true)}
+		return {"schema_version": SCHEMA_VERSION, "towns": (st.get("towns", {}) as Dictionary).duplicate(true),
+			"sentences": (st.get("sentences", []) as Array).duplicate(true), "night": (st.get("night", {}) as Dictionary).duplicate(true)}
 
 	func load_shared_dict(d: Variant) -> Dictionary:
 		if not (d is Dictionary):
@@ -808,6 +857,10 @@ class SaveAdapter extends RefCounted:
 			return {"ok": false, "error": "valley_court towns is not a Dictionary"}
 		var st := ValleyCourt.state_of(session)
 		st["towns"] = ValleyCourt._ints((towns as Dictionary).duplicate(true))
+		var sen: Variant = (d as Dictionary).get("sentences", [])          # cloud X night: optional, absent in older saves
+		var ngt: Variant = (d as Dictionary).get("night", {})
+		st["sentences"] = ValleyCourt._ints((sen as Array).duplicate(true)) if sen is Array else []
+		st["night"] = ValleyCourt._ints((ngt as Dictionary).duplicate(true)) if ngt is Dictionary else {}
 		return {"ok": true, "error": ""}
 
 	func to_dict(slot: int) -> Dictionary:
@@ -825,6 +878,8 @@ class SaveAdapter extends RefCounted:
 		var st := ValleyCourt.state_of(session)
 		st["towns"] = {}
 		st["heard"] = {}
+		st["sentences"] = []
+		st["night"] = {}
 
 
 ## JSON gives numbers back as floats: the court's ids, ticks and counts are whole numbers again.

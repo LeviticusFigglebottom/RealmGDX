@@ -201,11 +201,13 @@ func card_spec() -> Dictionary:
 		for o: Dictionary in wait_options(now):
 			if String(o["id"]) == "wait_hour" or String(o["id"]) == "wait_dusk":
 				choices.append(_wait_choice(o, true))
+		choices.append_array(_meeting_choice(now))
 	else:
 		title = word("wait_title")
 		body = word("wait_body")
 		for o: Dictionary in wait_options(now):
 			choices.append(_wait_choice(o, false))
+		choices.append_array(_meeting_choice(now))
 	choices.append({"id": "leave", "text": word("leave"), "enabled": true})
 	return {"title": title, "subtitle": "", "body": body, "facts": facts, "choices": choices}
 
@@ -213,6 +215,15 @@ func card_spec() -> Dictionary:
 func _wait_choice(o: Dictionary, inn: bool) -> Dictionary:
 	var key := String(o["id"]) + ("_inn" if inn else "")
 	return {"id": String(o["id"]), "text": word(key, {"until": String(o["until"])}), "enabled": true, "minutes": int(o["minutes"])}
+
+
+## Cloud MQ (QA ROWS_5: fourteen waits of an hour for a meeting after dark): one wait until the next meeting of a great line he
+## has agreed to is held, when that is within MAX_WAIT_MIN. [] when none is.
+func _meeting_choice(now: int) -> Array:
+	var m := ValleyStories.next_meeting_in(host)
+	if m.is_empty() or int(m["minutes"]) > MAX_WAIT_MIN:
+		return []
+	return [{"id": "wait_meeting", "text": word("wait_meeting", {"who": String(m["who"]), "until": clock_text(now + int(m["minutes"]))}), "enabled": true, "minutes": int(m["minutes"])}]
 
 
 func _present() -> void:
@@ -256,9 +267,21 @@ func wait(minutes: int) -> Dictionary:
 		_toast(why)
 		return {"ok": false, "error": why}
 	var m := clampi(minutes, 0, MAX_WAIT_MIN)
-	var res := ValleyOrientation.pass_then(host, m, ValleyOrientation.WAIT_TITLE, ValleyOrientation.WAIT_LINE, _waited.bind(m))
+	if _mode != "inn":
+		var broken := ValleyWaking.of(host).break_wait(_slot(), m)     # lane N waking: a night waited out in the open
+		if broken.has("ok"):
+			broken["id"] = "wait"
+			return broken
+		m -= int(broken.get("passed", 0))
+	var res := ValleyOrientation.pass_then(host, m, ValleyOrientation.WAIT_TITLE, ValleyOrientation.WAIT_LINE, _waited.bind(minutes))
 	res["id"] = "wait"
 	return res
+
+
+## Waits `minutes` under somebody's roof in any town (ValleyTownHouse): the Flagon's common room, wherever it stands.
+func wait_indoors(minutes: int) -> Dictionary:
+	_mode = "inn"
+	return wait(minutes)
 
 
 func _waited(m: int) -> void:

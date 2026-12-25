@@ -1,0 +1,36 @@
+{
+ "format": "realm-place-bodies/1",
+ "doc": "Lane U's kinds: the places war makes (docs/cloud/y/BODIES.md has every key; docs/cloud/u/WAR_PLACES.md, where they stand and why).",
+ "kinds": {
+  "war_camp": {
+   "half": [13.0, 12.0], "height": 7.0, "lay": "open", "ground": "roadside", "spot": [0.0, 10.6], "seen": 500.0,
+   "by_card": ["ask", "news"],
+   "people": [
+    {"hook": "person:picket", "look": {"role": "guard"}, "holds": "spear", "does": "idle_look", "hours": [0.0, 24.0]},
+    {"hook": "person:cook", "look": {"role": "commoner"}, "holds": "", "does": "idle_look", "hours": [6.0, 21.0]},
+    {"hook": "person:man", "look": {"role": "guard", "sex": "m"}, "holds": "", "does": "idle_look", "hours": [7.0, 20.0]}
+   ],
+   "beasts": [
+    {"hook": "beast:horse_a", "species": "horse", "clip": "graze"},
+    {"hook": "beast:horse_b", "species": "horse", "clip": "stand"}
+   ]
+  },
+  "siege_lines": {
+   "half": [14.0, 8.5], "height": 6.0, "lay": "open", "ground": "roadside", "spot": [0.0, 5.0], "seen": 500.0,
+   "by_card": ["ask", "news"],
+   "people": [
+    {"hook": "person:watcher", "look": {"role": "guard"}, "holds": "spear", "does": "idle_look", "hours": [0.0, 24.0]},
+    {"hook": "person:digger", "look": {"role": "commoner", "sex": "m"}, "holds": "hoe", "does": "idle_look", "hours": [6.0, 19.0]},
+    {"hook": "person:man", "look": {"role": "guard"}, "holds": "", "does": "idle_look", "hours": [18.0, 8.0]}
+   ]
+  },
+  "border_post": {
+   "half": [7.5, 6.0], "height": 6.5, "lay": "level", "ground": "roadside", "spot": [0.0, 4.4], "seen": 350.0,
+   "by_card": ["ask", "news"],
+   "people": [
+    {"hook": "person:guard", "look": {"role": "guard"}, "holds": "spear", "does": "idle_look", "hours": [0.0, 24.0]},
+    {"hook": "person:second", "look": {"role": "guard"}, "holds": "", "does": "idle_look", "hours": [6.0, 22.0]}
+   ]
+  }
+ }
+}

@@ -9,7 +9,7 @@ extends SceneTree
 ##   PR3  Orchard End asks a standing the newcomer has not got: refused with that reason
 ##   PR4  a shift at the forge earns its wage once a day; the rest of the price is credited for the other days
 ##   PR5  buying it: the deed is the player's, the purse paid the price, the door now says "Your home"
-##   PR6  the door opens to its owner (the home card) and refuses any other slot
+##   PR6  the door takes its owner in (A39; the room itself is test_life_house_inside) and refuses any other slot
 ##   PR7  sleeping at home is free, passes the clock to first light, and makes it the hearth home
 ##   PR8  the chest takes money from the purse
 ##   PR9  furnishing: the price is paid and the set stands by the door as placed props
@@ -48,6 +48,7 @@ func _life(v: LivingValley) -> ValleyHomesLife:
 
 
 func _go_door(v: LivingValley, hs: Dictionary) -> void:
+	await LJ.out_of_house(self, v, hs)
 	var at := ValleyHomesLife.door_point(hs)
 	await LJ.walk_to(self, v, at, 0.9)
 	LJ.face(v, hs["door"] as Vector3)
@@ -74,6 +75,15 @@ func _wait_for_night(v: LivingValley) -> void:
 		if not (ids.has("wait_dusk") or ids.has("wait_hour")):
 			break
 		await _card(v, "wait_dusk" if ids.has("wait_dusk") else "wait_hour")
+
+
+## The reason or words under the open card's button.
+func _hint(v: LivingValley, id: String) -> String:
+	var spec: Dictionary = v.hud_orchestrator.interaction_card.get(&"_spec")
+	for c: Dictionary in spec.get("choices", []):
+		if String(c["id"]) == id:
+			return String(c.get("hint", ""))
+	return ""
 
 
 func _card(v: LivingValley, id: String) -> bool:
@@ -116,17 +126,24 @@ func _run() -> void:
 	var purse0 := homes.purse_of(slot)
 	await _use(v)
 	var ids := LJ.card_ids(v)
+	# S12: a sale the town would refuse is a shut button with its reason; the deed book refuses it past the button too.
+	var why := _hint(v, "home_buy")
 	var pressed := await _card(v, "home_buy")
-	_gate("PR2", ids.has("home_buy") and pressed and homes.owner_of(bid) < 0 and homes.purse_of(slot) == purse0
-		and life.last_text.contains("cannot pay"), "planted fault: too poor, the sale is refused with its reason",
-		"purse=%d text=%s" % [purse0, life.last_text])
+	var forced := homes.buy(slot, bid)
+	await _card(v, "home_leave")        # a shut button leaves the card open; he puts it down himself
+	_gate("PR2", ids.has("home_buy") and not pressed and not bool(forced["ok"]) and homes.owner_of(bid) < 0 and homes.purse_of(slot) == purse0
+		and why.contains("cannot pay") and why == String(forced["text"]), "planted fault: too poor, the button is shut with the sale's own refusal",
+		"purse=%d hint=%s" % [purse0, why])
 
 	# PR3: the second house asks a standing.
 	await _go_door(v, orchard)
 	await _use(v)
-	await _card(v, "home_buy")
-	_gate("PR3", homes.owner_of(int(orchard["bid"])) < 0 and String(life.last_result.get("error", "")) == "standing_too_low"
-		and life.last_text.contains("standing"), "Orchard End refuses a newcomer for standing", life.last_text)
+	why = _hint(v, "home_buy")
+	pressed = await _card(v, "home_buy")
+	forced = homes.buy(slot, int(orchard["bid"]))
+	await _card(v, "home_leave")
+	_gate("PR3", not pressed and homes.owner_of(int(orchard["bid"])) < 0 and String(forced.get("error", "")) == "standing_too_low"
+		and why.contains("standing") and why == String(forced["text"]), "Orchard End's button is shut to a newcomer, for standing", why)
 
 	# PR4: earn it at the forge. A shift is once a day now (AUDIT_1 item 4, test_fix_forge): the first shift is worked
 	# here by the interact key, a second press the same day pays nothing; the rest of the price stands for the days
@@ -136,6 +153,8 @@ func _run() -> void:
 	await LJ.walk_to(self, v, forge, 4.5)    # the forge's work, clear of the farrier's anvil (2.6 m) in front of it
 	var p_shift0 := homes.purse_of(slot)
 	await _use(v)
+	await _frames(4)
+	LJ.take_shift(v)                          # the smith asks first
 	await _frames(4)
 	var p_shift1 := homes.purse_of(slot)
 	await _use(v)
@@ -159,23 +178,22 @@ func _run() -> void:
 		"bought: the deed is the player's, the price paid, the door says home", "purse %d -> %d, %s" % [before, homes.purse_of(slot), LJ.prompt(v)])
 
 	# PR6: the door opens to its owner and no one else.
-	await _use(v)
-	ids = LJ.card_ids(v)
-	_gate("PR6", ids.has("home_rest") and ids.has("home_chest") and ids.has("home_furnish") and homes.door_open_for(slot, bid)
-		and not homes.door_open_for(slot + 1, bid), "the door opens to its owner and refuses another slot", ",".join(ids))
+	var went := await LJ.at_home(self, v, east, "in")
+	_gate("PR6", went and LJ.card_ids(v).is_empty() and homes.door_open_for(slot, bid)
+		and not homes.door_open_for(slot + 1, bid), "the door takes its owner in and refuses another slot", str(v.player_actor.global_position))
 
 	# PR7: sleep at home.
 	var t0 := int(v.session.chronicle.get_tick())
 	var p7 := homes.purse_of(slot)
-	await _card(v, "home_rest")
+	await LJ.at_home(self, v, east, "bed")
+	await _frames(2)
 	var t1 := int(v.session.chronicle.get_tick())
 	_gate("PR7", t1 > t0 and t1 - t0 <= 1440 and posmod(t1, 1440) == ValleyOrientation.WAKE_HOUR * 60 and homes.purse_of(slot) == p7
 		and bool(homes.deed(bid).get("hearth_home", false)), "sleeping at home is free, passes time to first light, binds the hearth",
 		"tick %d -> %d (+%d min)" % [t0, t1, t1 - t0])
 
 	# PR8: the chest takes money.
-	await _use(v)
-	await _card(v, "home_chest")
+	await LJ.at_home(self, v, east, "chest")
 	var p8 := homes.purse_of(slot)
 	await _card(v, "chest_put_money")
 	_gate("PR8", int(homes.stash_of(slot, bid).get(ValleyHomes.MONEY_KEY, 0)) == 10 and homes.purse_of(slot) == p8 - 10,
@@ -183,6 +201,7 @@ func _run() -> void:
 
 	# PR9: furnish.
 	await _card(v, "chest_back")
+	await LJ.at_home(self, v, east, "deed")
 	var p9 := homes.purse_of(slot)
 	await _card(v, "home_furnish")
 	await _frames(20)
@@ -210,15 +229,12 @@ func _run() -> void:
 		"stash=%s sets=%d props=%d" % [str(st), homes.sets_of(slot, bid), life.decor_count(v, "cottage_e")])
 
 	# PR12: the money comes back out.
-	await _go_door(v, east)
-	await _use(v)
-	await _card(v, "home_chest")
+	await LJ.at_home(self, v, east, "chest")
 	var p12 := homes.purse_of(slot)
 	await _card(v, "chest_take_money")
 	_gate("PR12", homes.purse_of(slot) == p12 + 10 and homes.stash_of(slot, bid).is_empty(), "the money comes back out of the chest",
 		"purse %d -> %d" % [p12, homes.purse_of(slot)])
 	await _card(v, "chest_back")
-	await _card(v, "home_leave")
 
 	# PR13: a week of nights at home. Cloud Z: a night at home now sleeps as the Flagon's room does (to first light:
 	# ValleyOrientation.after_rest), so a week is counted in days. Lane N: beds are taken by night only, so each day is
@@ -229,8 +245,8 @@ func _run() -> void:
 	var day0 := homes.today()
 	while int(homes.to_dict(slot).get("weeks_done", 0)) == weeks0 and nights < 24:
 		await _wait_for_night(v)     # lane N time (QA audit 1 item 8): beds are for the night; the wait key passes the day
-		await _use(v)
-		await _card(v, "home_rest")
+		await LJ.at_home(self, v, east, "bed")
+		await _frames(2)
 		nights += 1
 	await _frames(3)
 	var upkeep := homes.upkeep_of(bid)

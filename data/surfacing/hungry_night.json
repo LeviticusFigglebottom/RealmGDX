@@ -1,0 +1,143 @@
+{
+  "format": "realm-hungry-night",
+  "schema_version": 1,
+  "doc": "What comes to the roads after dark in a world whose rules say so (game/world/wild/night/hungry_night.gd). Keyed to the rules, never to a preset: a kind walks where its `need` holds (TownWorld.levels: wild = monsters.pressure 0..4, undead = monsters.undead 0..3), so the same rules set by hand bring the same nights, and a world without them has none. The dark is one idea everywhere: from_h to to_h. The order is always the same: he is told once in his journey before anything comes; a sign of what is ahead (heard and said) while it is still far; then it comes; and the way out is a light, the town's lamps, any door, or his legs.",
+  "dark": {"from_h": 20.5, "to_h": 5.0},
+  "pacing": {
+    "doc": "told_min: game minutes between the first telling and the first danger. first_m: metres walked in the dark before the first of a night (least, most: drawn); again_m: between one and the next. night_max: how many a night. monsters.night_bonus divides the metres. place_m: how far ahead they stand when they are set down; sight_m: nearer than this they are never set down where he is looking. reach_m of a light: they stand off this far. bored_min: game minutes they circle a light before they go. lose_m: he is this far from all of them and out of their hunting ground: he has got away.",
+    "tell_from_h": 19.5, "told_min": 18, "first_m": [50, 130], "again_m": [220, 340], "night_max": 3, "place_m": [62, 72, 56], "sight_m": 54.0,
+    "wake_m": 24.0, "leash_m": 46.0, "stand_off_m": 7.5, "bored_min": 40, "lose_m": 62.0, "gone_m": 42.0, "tick_s": 0.25
+  },
+  "wood": {
+    "doc": "Cloud WE (AUDIT_8, the country by night): in every other world the dark is not hungry, but a wood is not empty either. A kind with `in`: wood walks there, by the land (`lands`; [] = any land no other kind names) and as soon as wild (monsters.pressure) reaches its `need`. At most night_max a night, and none at all in quiet_bp of the nights. Only metres walked in the dark under trees (woods_from, 0..1) count: one on the road as one, one off it as off_road. Whoever keeps to the road is watched from beside it (watch_off_m from the road, stand_m from him) and in strike_bp of the times gone for; whoever leaves the road by more than road_m is hunted. All the rest is the hungry night's own: told first, heard before it is seen, a light or a fire holds it off, a good horse leaves it behind, lamps and doors end it.",
+    "night_max": 1, "quiet_bp": 2000, "first_m": [160, 650], "again_m": [900, 1500], "off_road": 3.0, "woods_from": 0.35, "road_m": 9.0, "watch_off_m": [15, 19, 12], "stand_m": 13.0, "strike_bp": 3000, "winter_bp": 5500
+  },
+  "lights": {
+    "doc": "Things a hand lights (game/items/data/items.json `use`: light; WeHandLight holds them): how many game minutes one lasts where the nights are hungry before it is used up, 0 is as long as he likes. out: when it is used up.",
+    "torch": {"burns_min": 75, "out": "The torch gutters and goes out. You drop the stump."},
+    "lantern": {"burns_min": 0}
+  },
+  "kinds": {
+    "dead": {
+      "need": {"undead": 3}, "species": "ghoul", "count": [2, 3], "held_by": ["torch", "lantern"], "weight": 1.0,
+      "words": {
+        "who": "dead",
+        "sign": "Something drags its feet on the road ahead. More than one of them, and none of them speaks.",
+        "held": "They stop where the light stops. You can hear them, and they do not go away.",
+        "bored": "The shuffling draws off across the field. They have given you up.",
+        "home": "They come as far as the lamps and no farther.",
+        "fled": "The dragging feet fall behind you, and then you cannot hear them.",
+        "dawn": "The sky greys. What was on the road lies down in the ditch and is only bones.",
+        "fought": "The last of them lies down, and this time it stays down.",
+        "beaten": "The dead of the road pulled you down in the dark.",
+        "rumour_fought": "Somebody put the dead down on {road} last night. Put them down to stay.",
+        "rumour_seen": "The dead were up on {road} again. A stranger met them and came home."
+      }
+    },
+    "hounds": {
+      "need": {"wild": 4}, "species": "carrion_hound", "count": [2, 3], "held_by": ["torch", "lantern"], "weight": 1.0,
+      "words": {
+        "who": "hounds",
+        "sign": "Eyes on the road ahead, low down. They have your scent, and they are not in any hurry.",
+        "held": "The hounds will not come into the light. They walk round it, and round it.",
+        "bored": "One hound turns away, then the rest. The dark is quiet again.",
+        "home": "The hounds stop short of the lamps and lie down to wait.",
+        "fled": "The hounds let you go. You hear them quarrel over something else.",
+        "dawn": "The sky greys, and the hounds slink off to the wood.",
+        "fought": "The last hound drops. Nothing else on the road breathes but you.",
+        "beaten": "The hounds of the road pulled you down in the dark.",
+        "rumour_fought": "There are dead hounds on {road}. Somebody had a bad night and a good arm.",
+        "rumour_seen": "The hounds were out on {road} last night. They nearly had a stranger."
+      }
+    },
+    "wood_wolves": {
+      "in": "wood", "need": {"wild": 1}, "lands": [], "species": "wolf", "count": [2, 3], "held_by": ["torch", "lantern", "fire"], "weight": 1.0,
+      "words": {
+        "who": "wolves",
+        "sign": "A long howl, somewhere under the trees ahead. A second answers it, nearer the road.",
+        "watch": "Between the trunks, eyes. They go when you go and stand when you stand.",
+        "held": "The wolves will not come to the light. They sit down at the edge of it.",
+        "bored": "One wolf gets up and shakes itself. Then all of them are gone.",
+        "passed": "Behind you something pads across the road, back into the trees. You were let go by.",
+        "home": "The wolves stop short of the lamps.",
+        "fled": "You have left them behind. One howls, a long way back.",
+        "dawn": "It grows light under the trees, and the wolves are not there any more.",
+        "fought": "The last wolf lies still. The wood is very quiet.",
+        "beaten": "The wolves of the wood pulled you down in the dark.",
+        "rumour_fought": "There are dead wolves by {road}. Somebody rode at night and came through it.",
+        "rumour_seen": "The wolves were at the edge of {road} last night. A stranger heard them and came home."
+      }
+    },
+    "wood_boar": {
+      "in": "wood", "need": {"wild": 1}, "lands": ["temperate_meadow", "mixed_forest", "deepwood", "chalk_downs", "birch_hills", "blossom_vale"], "species": "dire_boar", "count": [1, 1], "held_by": ["torch", "lantern", "fire"], "weight": 0.8,
+      "words": {
+        "who": "boar",
+        "sign": "Something heavy grunts among the trees ahead, and roots go over with a crack. It has not noticed you, or does not care.",
+        "watch": "A black back as high as a table, and small eyes. It stops chewing.",
+        "held": "The boar blinks at the light and comes no closer.",
+        "bored": "The boar turns its back on you and goes on rooting, farther off.",
+        "passed": "Behind you the rooting begins again. It has let you go by.",
+        "home": "The boar wants nothing with the lamps. It trots off.",
+        "fled": "The crashing behind you stops. You were faster.",
+        "dawn": "It grows light, and the boar goes to lie down in the thick of the wood.",
+        "fought": "The boar goes down on its knees, and then on its side.",
+        "beaten": "The boar threw you in the dark, and you did not get up.",
+        "rumour_fought": "A boar as big as a cart lies dead by {road}. Somebody met it at night, of all times.",
+        "rumour_seen": "There is a great boar about by {road} after dark. Keep to the road, and it keeps to the wood."
+      }
+    },
+    "wood_bear": {
+      "in": "wood", "need": {"wild": 1}, "lands": ["taiga", "pine_upland", "alpine"], "species": "cave_bear", "count": [1, 1], "held_by": ["torch", "lantern", "fire"], "weight": 0.6,
+      "words": {
+        "who": "bear",
+        "sign": "Bark is being torn off a tree ahead, in long strips, by something that breathes like a bellows.",
+        "watch": "It stands up on its hind legs beside the road to see what you are.",
+        "held": "The bear growls at the light and stays where it is.",
+        "bored": "The bear drops to all fours and walks off. It never hurried.",
+        "passed": "Behind you claws go up a trunk. It has forgotten you.",
+        "home": "The bear smells the hearths, thinks about it, and goes.",
+        "fled": "The heavy feet fall behind and stop.",
+        "dawn": "It grows light, and where the bear stood there is a torn pine and nothing else.",
+        "fought": "The bear sinks down as if it were tired.",
+        "beaten": "The bear struck you down in the dark.",
+        "rumour_fought": "Somebody killed a bear by {road}, by night. I would like to see that somebody.",
+        "rumour_seen": "There is a bear by {road} at night. It lets a man pass who keeps to the road."
+      }
+    },
+    "wood_dog": {
+      "in": "wood", "need": {"wild": 1}, "lands": ["witchwood", "blighted_land", "necropolis_plain"], "species": "black_dog", "count": [1, 1], "held_by": ["torch", "lantern", "fire"], "weight": 1.0,
+      "words": {
+        "who": "black dog",
+        "sign": "A dog barks once under the trees ahead. No farm is near, and nobody calls it back.",
+        "watch": "A black dog walks beside the road, as large as a calf, and makes no sound at all.",
+        "held": "The dog stops at the rim of the light. Its eyes keep a light of their own.",
+        "bored": "You look again, and there is no dog.",
+        "passed": "Behind you the dog barks once more. It is not following.",
+        "home": "The dog sits down where the lamplight ends.",
+        "fled": "Nothing runs beside you any longer.",
+        "dawn": "It grows light, and the dog is a black stump, and always was.",
+        "fought": "The dog falls, and the grass under it is burnt.",
+        "beaten": "The black dog stood over you in the dark.",
+        "rumour_fought": "Somebody put the black dog of {road} down. My mother said nobody could.",
+        "rumour_seen": "The black dog was seen on {road}. Whoever sees it should not speak to it."
+      }
+    }
+  },
+  "food": {
+    "doc": "Where such nights are and food costs dear_at_bp of its fair price or more, a stall sells a stranger a_day measures of each of `goods` a day (valley_deeds_presenter.gd).",
+    "goods": ["grain", "meat_fish"], "dear_at_bp": 15000, "a_day": 2
+  },
+  "words": {
+    "stall_bare": "A bare board on two trestles. Nobody has traded here since the carts stopped coming.",
+    "spoken_for": "Not for sale. \"What is left is spoken for. I have to look these people in the face all winter.\"",
+    "told": "A watchman calls after the last cart: \"Lamps are lit. Whoever stays out now is out with them. Carry a torch if you must go. They will not come into firelight.\"",
+    "told_outside": "Behind you the town's lamps are lit, one after another. Nobody else is on the road. A bar drops across a farm door, and a voice behind it says: \"Get a torch lit, whoever you are.\"",
+    "told_wet": "A watchman calls after the last cart: \"Lamps are lit. Whoever stays out now is out with them. No torch holds in this rain. A lantern will, and so will four walls.\"",
+    "told_outside_wet": "Behind you the town's lamps are lit, one after another, and the rain blurs them. A bar drops across a farm door, and a voice behind it says: \"A torch won't hold in this. Get a lantern, or get in.\"",
+    "out": "The last lamp is behind you.",
+    "told_wood": "Behind you a door is barred, and a voice says: \"Mind the wood at night. What lives in it keeps to the trees as long as you keep to the road. And it does not like a light.\"",
+    "told_wood_wet": "Behind you a door is barred, and a voice says: \"Mind the wood at night. Keep to the road and it keeps to the trees. No torch burns in this, but a lantern does.\"",
+    "prompt": "[@interact] Light the {light}",
+    "journal": "The road by night"
+  }
+}

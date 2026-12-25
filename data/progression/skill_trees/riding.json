@@ -18,6 +18,13 @@
       "max_per_use": 8,
       "hook": "game/scenes/valley/sk/hooks/sk_hooks_finesse.gd",
       "doc": "a blow from the saddle that lands on a foe (ValleySaddle.struck; 30 a day)"
+    },
+    "riding:ring": {
+      "skill": "riding",
+      "xp": 10,
+      "max_per_use": 10,
+      "hook": "game/scenes/valley/valley_activity_stations.gd",
+      "doc": "a turn at the stables' ring, lance down: half an hour, taught once a day (ValleySkillLessons bound \"ring\")"
     }
   },
   "effect_keys": {

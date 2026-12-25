@@ -40,6 +40,9 @@ var _tree_hash := {}                # species -> {Vector2i (32 m cell): [Transfo
 var _tree_shadow := {}              # species -> MultiMeshInstance3D (shadows only): the trees near the cameras
 var _shadow_focus: Array[Vector3] = []
 var _shadow_used := {}             # species -> slots written at the last refresh
+## Lane N: [Vector3(x, z, radius)] round each wild place: nothing of a plant, its crown among it, reaches in
+## (ValleySight.clear_for_places). `keep_clear` measures from the foot, and a wide crown on a foot 13.5 m off hung over it.
+var place_clear: Array = []
 var keep_clear: Array = []          # [Vector3(x, z, radius)] circles flora and cover stay out of (vignettes, buildings)
 var kept: Array[Vector3] = []       # KeptPlaces: where his things lie in an older journey; no plant, but the grass grows
 var built_ground: RefCounted = null         # nature/built_ground.gd: no plant in a fence, a pen, a prop's place or a field, nor within a metre of it
@@ -192,22 +195,10 @@ func _build_terrain() -> void:
 	_terrain_root.name = "VoxelTerrain"
 	add_child(_terrain_root)
 	var n := F.TILES * F.TILES
-	var out: Array = []
-	var relief := PackedFloat32Array()
+	var tiles := terrain_tiles()
+	var out: Array = tiles["out"]
+	var relief: PackedFloat32Array = tiles["relief"]
 	var lt := Time.get_ticks_usec()
-	var hit := _take_terrain_read()     # P1 perf: the meshes from the shipped or user cache, read on a worker
-	LoadTrace.add("overworld.terrain_cache_read", lt)
-	if not hit.is_empty():
-		out = hit["out"]
-		relief = hit["relief"]
-		stats["terrain_cache"] = String(hit["from"])
-	else:
-		out.resize(n)
-		relief.resize(n)
-		_mesh_terrain(out, relief)
-		stats["terrain_cache"] = "built"
-		_start_terrain_write(out, relief)
-	lt = Time.get_ticks_usec()
 	var verts := 0
 	# Tiles with real relief (crag, quarry, falls) stay their own mesh and cast a shadow. The rest are terraces too
 	# low to need one: they are merged four to a 128 m block, so the open valley is a handful of draw calls.
@@ -263,6 +254,29 @@ func _build_terrain() -> void:
 	stats["terrain_tiles"] = n
 
 
+## The mesh of every tile of this field and its height span, {out, relief}: from the shipped or the user cache if they are read
+## (_start_terrain_read), what is missing meshed here.
+func terrain_tiles() -> Dictionary:
+	var lt := Time.get_ticks_usec()
+	var hit := _take_terrain_read()     # P1 perf: the meshes from the shipped or user cache, read on a worker
+	LoadTrace.add("overworld.terrain_cache_read", lt)
+	var out: Array = []
+	var relief := PackedFloat32Array()
+	if not hit.is_empty():
+		out = hit["out"]
+		relief = hit["relief"]
+		stats["terrain_cache"] = String(hit["from"])
+		if hit.has("rim_owed"):
+			_mesh_terrain(out, relief, rim_tiles())
+		return {"out": out, "relief": relief}
+	out.resize(F.TILES * F.TILES)
+	relief.resize(F.TILES * F.TILES)
+	_mesh_terrain(out, relief)
+	stats["terrain_cache"] = "built"
+	_start_terrain_write(out, relief)
+	return {"out": out, "relief": relief}
+
+
 ## A block of flat ground with few triangles goes into its smallest neighbour's mesh: the same ground, no shadow either way, one
 ## draw call less. Near the relief tiles a block often holds a single tile.
 const SMALL_BLOCK_TRIS := 24000
@@ -303,10 +317,23 @@ static func _join_small(blocks: Dictionary, out: Array) -> void:
 		cells.erase(least)
 
 
-## Meshes every tile on the workers (out[t]: mesh arrays, relief[t]: its height span).
-func _mesh_terrain(out: Array, relief: PackedFloat32Array) -> void:
+## The tiles along the valley's rim. Where a country lies round it they bend to meet its ground, which is another in every journey;
+## no tile inside them reads a cell beyond the rim (a bend's node is the mean of cells within VoxelTerrainField.BW, two lattice cells off).
+static func rim_tiles() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for t in F.TILES * F.TILES:
+		var ti := posmod(t, F.TILES)
+		if ti == 0 or ti == F.TILES - 1 or t < F.TILES or t >= F.TILES * (F.TILES - 1):
+			out.append(t)
+	return out
+
+
+## Meshes the tiles on the workers, all or `only` these (out[t]: mesh arrays, relief[t]: its height span).
+func _mesh_terrain(out: Array, relief: PackedFloat32Array, only := PackedInt32Array()) -> void:
 	var fld := field
-	var grp := WorkerThreadPool.add_group_task(func(t: int) -> void:
+	var all := only.is_empty()
+	var grp := WorkerThreadPool.add_group_task(func(k0: int) -> void:
+		var t := k0 if all else only[k0]
 		var a: Array = M.build_tile(fld, t)
 		# P1 perf: each tile's height span on its worker (was a loop over every 7th vertex on the main thread)
 		var vv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
@@ -317,7 +344,7 @@ func _mesh_terrain(out: Array, relief: PackedFloat32Array) -> void:
 			hi = maxf(hi, vv[k].y)
 		relief[t] = hi - lo if not vv.is_empty() else 0.0
 		out[t] = a,
-		out.size(), -1, true, "voxel terrain mesh")
+		out.size() if all else only.size(), -1, true, "voxel terrain mesh")
 	var lt := Time.get_ticks_usec()
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("overworld.terrain_mesh_wait", lt)
@@ -329,6 +356,9 @@ func _mesh_terrain(out: Array, relief: PackedFloat32Array) -> void:
 # shipped content version, identity and data hash), the mesher's source and TERRAIN_CACHE_VERSION. A field read from
 # the shipped files uses the terrain shipped with it (kind "terrain", the field's identity); any other field only the
 # user cache. A field built without a cache (REALM_NO_FIELD_CACHE) is meshed every time.
+# The rim is the journey's own (rim_tiles): the shipped file is the valley with nothing round it, so in a country only its inner
+# tiles are taken and the rim is meshed anew. The user cache names the ground beyond the rim in its key, and is not read at all
+# where the shipped file serves.
 
 var _watering: Array = []            # ValleySitePlan.watering of this ground
 const TERRAIN_CACHE_VERSION := 1
@@ -352,9 +382,30 @@ func terrain_cache_path() -> String:
 		return ""
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(("terrain v%d|%s|%s\n" % [TERRAIN_CACHE_VERSION, Engine.get_version_info().get("string", ""), src]).to_utf8_buffer())
+	# "rim": files from before the rim was in the name have either form and are never read again.
+	ctx.update(("terrain v%d|%s|%s|rim %s\n" % [TERRAIN_CACHE_VERSION, Engine.get_version_info().get("string", ""), src, _rim_key()]).to_utf8_buffer())
 	ctx.update(mb)
 	return "%s/%s%s.bin" % [F.CACHE_DIR, TERRAIN_CACHE_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
+
+
+## The ground beyond the rim (VoxelTerrainField.border), as the cells say it; "" with nothing there.
+func _rim_key() -> String:
+	var strips: Dictionary = field.border
+	if strips.is_empty():
+		return ""
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	for sz in range(-1, 2):
+		for sx in range(-1, 2):
+			if not strips.has(Vector2i(sx, sz)):
+				continue
+			var strip: Array = strips[Vector2i(sx, sz)]
+			var hs: PackedInt32Array = strip[0]
+			var rs: PackedByteArray = strip[1]
+			ctx.update(PackedByteArray([sx + 1, sz + 1]))
+			ctx.update(hs.to_byte_array())
+			ctx.update(rs)
+	return ctx.finish().hex_encode().substr(0, 24)
 
 
 func _start_terrain_read() -> void:
@@ -369,6 +420,7 @@ func _start_terrain_read() -> void:
 		if sp != "":
 			paths.push_front(sp)
 			from.push_front("shipped")
+	var open_rim := not field.border.is_empty()
 	var out: Array = [{}]
 	var n := F.TILES * F.TILES
 	var task := WorkerThreadPool.add_task(func() -> void:
@@ -376,6 +428,8 @@ func _start_terrain_read() -> void:
 			var got := _terrain_file_read(paths[k], n)
 			if not got.is_empty():
 				got["from"] = from[k]
+				if open_rim and from[k] == "shipped":
+					got["rim_owed"] = true
 				out[0] = got
 				return, true, "voxel terrain cache read")
 	_terrain_read = {"task": task, "out": out}
@@ -426,6 +480,7 @@ func _start_terrain_write(out: Array, relief: PackedFloat32Array) -> void:
 	if path == "":
 		return
 	var ship_id := String(field.get("ship_identity"))
+	var shut := field.border.is_empty()       # only the valley with nothing round it may be shipped
 	var n := out.size()
 	_terrain_write = WorkerThreadPool.add_task(func() -> void:
 		DirAccess.make_dir_recursive_absolute(F.CACHE_DIR)
@@ -451,7 +506,8 @@ func _start_terrain_write(out: Array, relief: PackedFloat32Array) -> void:
 		if dir.rename(tmp.get_file(), path.get_file()) != OK:
 			dir.remove(tmp.get_file())
 			return
-		_Shipped.bake_copy("terrain", ship_id, path)
+		if shut:
+			_Shipped.bake_copy("terrain", ship_id, path)
 		var olds: Array = []
 		for fname in dir.get_files():
 			if fname.begins_with(TERRAIN_CACHE_PREFIX) and fname.ends_with(".bin"):
@@ -925,6 +981,44 @@ func _clear_of_keepouts(x: float, z: float, pad: float) -> bool:
 	return true
 
 
+const PLACE_HIGH_M := 12.0           # a crown higher than this over a wild place's ground hangs in nobody's way
+const PLACE_LOOK_M := 30.0
+
+
+## True when no box of plant `vname`, as it finally stands (`xf`, turned and sized), reaches into a wild place's clearing.
+func _clear_of_places(vname: String, xf: Transform3D) -> bool:
+	for k: Vector3 in place_clear:
+		if Vector2(xf.origin.x - k.x, xf.origin.z - k.y).length_squared() > PLACE_LOOK_M * PLACE_LOOK_M:
+			continue
+		var sc := xf.basis.x.length()
+		var here := xf.affine_inverse() * Vector3(k.x, xf.origin.y, k.y)
+		var top := (field.height_at(k.x, k.y) + PLACE_HIGH_M - xf.origin.y) / sc
+		for bx_v: Variant in bank.boxes_for(vname):
+			var bx := bx_v as Array
+			var c: Vector3 = bx[0]
+			var h: Vector3 = (bx[1] as Vector3) * 0.5
+			if c.y - h.y > top:
+				continue
+			if Vector2(maxf(0.0, absf(here.x - c.x) - h.x), maxf(0.0, absf(here.z - c.z) - h.z)).length() * sc < k.z:
+				return false
+	return true
+
+
+## The plants whose crowns or boughs would reach into a wild place are not sown (after every one has its pose and its
+## boxes). Returns how many were left out.
+func _clear_places(buckets: Dictionary) -> int:
+	var out := 0
+	if place_clear.is_empty():
+		return out
+	for bk: String in buckets:
+		var list: Array = buckets[bk]
+		for i in range(list.size() - 1, -1, -1):
+			if not _clear_of_places(bk.get_slice("|", 2), list[i]):
+				list.remove_at(i)
+				out += 1
+	return out
+
+
 func _xf(x: float, z: float, rot: int, sink := 0.0) -> Transform3D:
 	var sx := snappedf(x, 1.0 / 16.0)
 	var sz := snappedf(z, 1.0 / 16.0)
@@ -1243,6 +1337,7 @@ func _build_flora() -> void:
 		if not (ring_design is RegionDesign):
 			bank.region.call(&"let_go")          # no pager will: its helpers have built all there is and are given back here
 		LoadTrace.add("flora.home_kinds", lt)
+	stats["flora_left_out"] = _clear_places(buckets)
 	lt = Time.get_ticks_usec()
 	_build_flora_collision(buckets)
 	LoadTrace.add("flora.collision", lt)
@@ -2622,6 +2717,14 @@ func _ice_at(x: float, z: float) -> float:
 func on_ice(at: Vector3) -> bool:
 	return int(stats.get("ice_boxes", 0)) > 0 and absf(at.y - field.water_level) < 0.25 and _ice_at(at.x, at.z) > 0.7 \
 			and field.height_at(at.x, at.z) < field.water_level
+
+
+## Is what is drawn at (x, z) the thin shelf, that bears nobody for long? (ValleyWeIce lets it crack under him before it goes.)
+func thin_ice(x: float, z: float) -> bool:
+	if int(stats.get("ice_boxes", 0)) <= 0 or field.height_at(x, z) >= field.water_level:
+		return false
+	var u := _ice_at(x, z)
+	return u > 0.3 and u <= 0.75
 
 
 ## What one stands on out there: a slab in the surface, whole cells of half a metre laid together into long boxes.

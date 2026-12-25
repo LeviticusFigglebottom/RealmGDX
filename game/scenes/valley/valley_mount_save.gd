@@ -3,7 +3,7 @@ extends RefCounted
 ## The horses saved with the journey (lane prod-mount): a GameSession subsystem adapter, `valley_mounts`, in the TRVL
 ## chunk (docs/SAVES.md: TRVL carries a slot's mounts), mixed scope like TRVL's other adapters. Per player slot: the horses owned, each one's
 ## state (stabled / at_large / ridden), where she stands (coarse: whole centimetres, facing in milliradians) and her
-## stamina (tenths). JSON keeps whole numbers exact, so Continue gives back the same bytes.
+## stamina (tenths), and since lane N what her keep stands at (`keep`, optional). JSON keeps whole numbers exact, so Continue gives back the same bytes.
 ## The live capture is ValleyMounts.capture_slot (set while the valley runs); a load stages what it read until the
 ## valley's world is ready (ValleyMounts.apply_restored, from ValleyEconomyBinding.after_world_ready).
 
@@ -18,7 +18,7 @@ class Adapter extends RefCounted:
 	var load_seq := 0                    # bumped by every load (begin_load), so a load without our section resets
 
 	func save_chunk_tag() -> String:
-		return "TRVL"
+		return "TRVL"  # l10n: ok (a save's fault, for the log)
 
 	func save_chunk_scope() -> String:
 		return "mixed"          # TRVL's registry scope; the shared section only carries the schema version
@@ -90,6 +90,11 @@ static func horse_stamina(h: Dictionary) -> float:
 	return float(h.get("stamina_x10", 1000)) / 10.0
 
 
+## Is `a` a place [x, y, z in mm, yaw in mrad]?
+static func whole_place(a: Variant) -> bool:
+	return a is Array and (a as Array).size() == 4 and (a as Array).all(func(v: Variant) -> bool: return _whole(v) and absf(float(v)) < 1.0e9)
+
+
 static func _whole(v: Variant) -> bool:
 	return (v is int) or (v is float and is_finite(float(v)) and float(v) == floorf(float(v)))
 
@@ -99,17 +104,20 @@ static func validate(d: Dictionary) -> String:
 		return "unsupported schema_version"
 	var hs: Variant = d.get("horses", [])
 	if not (hs is Array):
-		return "horses must be an Array"
+		return "horses must be an Array"  # l10n: ok (a save's fault, for the log)
 	if d.has("goods") and not (d["goods"] is Dictionary):
-		return "goods must be a Dictionary"          # cloud WE (HorseBook): read leniently, row by row
+		return "goods must be a Dictionary"          # cloud WE (HorseBook): read leniently, row by row  # l10n: ok (a save's fault, for the log)
+	var st: Variant = d.get("stables", {})           # settlement id -> [x, y, z in mm, yaw in mrad]: where his stable stands (not in older saves)
+	if not (st is Dictionary) or not (st as Dictionary).values().all(func(a: Variant) -> bool: return whole_place(a)):
+		return "stables must name places of four whole numbers"  # l10n: ok (a save's fault, for the log)
 	for h_v: Variant in (hs as Array):
 		if not (h_v is Dictionary):
-			return "a horse is not a Dictionary"
+			return "a horse is not a Dictionary"  # l10n: ok (a save's fault, for the log)
 		var h: Dictionary = h_v
 		if not (h.get("id") is String) or String(h["id"]) == "":
-			return "a horse has no id"
+			return "a horse has no id"  # l10n: ok (a save's fault, for the log)
 		if not (String(h.get("state", "")) in STATES):
-			return "horse %s: unknown state" % String(h["id"])
+			return "horse %s: unknown state" % String(h["id"])  # l10n: ok (a save's fault, for the log)
 		var p: Variant = h.get("pos_cm")
 		if not (p is Array) or (p as Array).size() != 3:
 			return "horse %s: pos_cm must be three whole numbers" % String(h["id"])
@@ -118,6 +126,10 @@ static func validate(d: Dictionary) -> String:
 				return "horse %s: pos_cm must be three whole numbers" % String(h["id"])
 		if not _whole(h.get("yaw_mrad", 0)) or not _whole(h.get("stamina_x10", 0)):
 			return "horse %s: yaw_mrad and stamina_x10 must be whole numbers" % String(h["id"])
+		if h.has("keep"):                      # lane N: her keep (ValleyHorseKeep); a save from before has none
+			var ke := ValleyHorseKeep.validate(h["keep"])
+			if ke != "":
+				return "horse %s: %s" % [String(h["id"]), ke]
 	return ""
 
 

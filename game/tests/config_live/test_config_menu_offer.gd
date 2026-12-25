@@ -37,12 +37,13 @@ func _go() -> void:
 	var ui := cfg.build_ui(host, {"default_tier": "all"})
 	var reg: Dictionary = ui["widget_registry"]
 	var offered := cfg.offered_keys()
+	var country := JourneyPlaces.region_on()      # the country's own rules are offered when the next journey has it (RegionSwitch)
 	var shown_pending: Array = []
 	var missing: Array = []
 	for kd: Dictionary in cfg.knobs_ordered:
 		var key := String(kd["key"])
 		# Out of play (data/ui/out_of_play.json): read only by systems no player meets, so never offered.
-		var want := String(kd.get("tier", "")) != "hidden" and String(kd.get("reach", "")) in ["live", "chronicle"] and not OutOfPlay.knob_hidden(key) and not OutOfPlay.country_knob(key) \
+		var want := String(kd.get("tier", "")) != "hidden" and (String(kd.get("reach", "")) in ["live", "chronicle"] or (country and String(kd.get("reach_region", "")) == "live")) and not OutOfPlay.knob_hidden(key) and (country or not OutOfPlay.country_knob(key)) \
 				and (kd.get("offered_when", {}) as Dictionary).is_empty()   # the founding of colonies: only in a world without realms (test_settings_dead_no_more)
 		if reg.has(key) and not want:
 			shown_pending.append(key)
@@ -52,8 +53,9 @@ func _go() -> void:
 	u.check(missing.is_empty() and reg.size() == offered.size(), "O1: every offered rule has its row", [reg.size(), offered.size(), missing])
 	var oop_shown: Array = (OutOfPlay.data()["knobs"] as Dictionary).keys().filter(func(k: Variant) -> bool: return reg.has(String(k)))
 	u.check(oop_shown.is_empty() and not (OutOfPlay.data()["knobs"] as Dictionary).is_empty(), "O1: no out-of-play rule is offered", oop_shown)
-	for k: String in ["world.size", "world.size_km", "biomes.target_count", "world.dungeon_density", "world.climate_spread", "world.seed"]:
-		u.check(not reg.has(k) and not cfg.is_offered(k), "O1: %s is not offered" % k)
+	for k: String in ["world.size", "world.size_km", "biomes.target_count", "world.dungeon_density", "world.climate_spread"]:
+		u.check(cfg.is_offered(k) == country and reg.has(k) == country, "O1: %s is offered with the country and not without it" % k)
+	u.check(not reg.has("world.seed") and not cfg.is_offered("world.seed"), "O1: world.seed is not offered")
 	for k: String in ["world.climate", "combat.difficulty", "history.epoch_years", "history.start_mode", "quests.density", "settlement.density"]:
 		u.check(reg.has(k), "O1: %s is offered" % k)
 	var ep_spin: SpinBox = ((reg["history.epoch_years"] as Dictionary)["controls"] as Dictionary).get("spin") as SpinBox

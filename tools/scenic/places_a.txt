@@ -77,15 +77,15 @@ speak | Stand on the patch and tell them something | Something true. They have c
 knock | Push over the smallest | It looks loose, and there may be something under the hat. | i:beast_bone,20;b:ill_omen,1 | It goes down with a sigh. In the neck there is a bone, as if it had swallowed it. The other ten are still looking.
 
 badlands
-giants_cradle
-the ribs in the hillside
-Climb in between the ribs
-A row of ribs taller than a house arches out of the striped bank. Inside, out of the wind, a small one lies curled up, also stone.
-Scholars came with crates and ropes, and saw how the two were lying, and went home to argue about something else.
-a hawk's nest in the third rib
-Eight brown fossil ribs 5 m high curving out of a cream and red clay bank, a second skeleton no longer than a cart curled inside them, soft dust floor, a hawk's nest of white sticks
-shelter | Lie down between the ribs for a while | It is the only shade for miles. | h:0.5 | The wind goes over the top. You sleep as you have not slept since you were small.
-dig | Dig out a tooth to sell | There are plenty. One will be missed by nobody who can say so. | i:giant_tooth,25;b:ill_omen,2 | It takes an hour, and comes out as long as your hand. The wind finds its way in, just where you were working.
+agate_log
+the log that would not burn
+Knock on the fallen log
+A great tree lies in drums on the clay, sawn as neatly as if for the winter. The cut ends are red and yellow and blue, and shine.
+A settler's boy was sent for firewood and came back at dark with a bent axe and a splinter of it. His father threw it on the fire. It lay there all winter among the coals, looking at them, and in the spring they sold the farm and bought a horse with it, and a town.
+a lizard, on the stump, the colour of the stump
+A stone tree trunk 14 m long and 1.3 m thick lying on grey clay, broken into eleven drums, bark of brown stone, polished cut faces ringed in scarlet, honey yellow, violet and white crystal that catch the sun, a scatter of bright chips
+count | Count the rings on the largest drum | All of them. | b:patience,2 | Four hundred and six. In the two hundredth year it was dry. It does not seem to have worried since.
+chip | Pick out a loose heart of crystal | The tree is past minding. The clay is not. | i:crystal_core,25;r:0.35,0.09,The drum had been waiting two hundred million years to roll over. | It is a violet thing, the size of an egg. It is quite cold, and stays so in your hand.
 
 birch_hills
 answering_hollow
@@ -165,15 +165,15 @@ drink | Drink as the sheep do | On your hands and knees. | h:0.2;D:1 | It tastes
 mend | Tread fresh clay into the cracked rim | Half an hour, barefoot. | t:9 | It squeezes up cold between your toes. The sheep watch as if it were about time.
 
 chalk_downs
-white_hand
-the white hand
-Lay your palm in the great palm
-A hand is cut into the turf, forty paces from wrist to fingertip, with the chalk showing white. It is held up as if to say stop. Or good morning.
-Every village keeps one finger clean. The thumb belonged to a village that is not there any more. Somebody keeps it clean.
-a lark, going up out of the ring finger
-A 40 m open hand cut through green turf to bright chalk on a steep slope, crisp edges but for one blurred finger, wooden pegs, seen whole only from across the valley
-scour | Scour a yard of the thumb | There is a scraper under the gorse. | t:10;b:downs_claim,1 | White dust to your elbows. From across the valley you could cover what you did with one grain of rice. It is clean, though.
-stone | Prise a flint out of the wrist | Good flint, the size of a loaf. | i:stone_dust,9;b:ill_omen,1 | It leaves a hole, right where one would feel for a pulse.
+down_moon
+the moon on the down
+Put your shoulder to the white ball
+A white ball stands on the top of the ridge, twice as high as a man, so round that you took it for the moon coming up.
+On the longest day the upper village rolls it down to the lower, and on the shortest the lower village pushes it back. They give it a coat of lime each time. The oldest song about it calls it the apple.
+two rams, one on either side, each waiting for the other to begin
+A perfect ball of limewashed chalk 3.4 m across on the crown of a bare green ridge, faint rings where old coats have flaked, a groove of worn turf leading away on either side, a lime bucket and a long brush, wedges under it
+lime | Give it a coat of lime | It is thirstier than it looks. | t:10;b:downs_claim,1 | One side of the moon is new. It is a good deal bigger than you thought, and by one coat bigger than it was.
+push | Take out the wedge and push | Everyone wants to know. | b:light_feet,1;r:0.3,0.1,It moves. It moves back. | It goes an inch, sighs, and settles. In two villages, doors open.
 
 coastal_cliffs
 organ_cave
@@ -264,15 +264,15 @@ knock | Knock, wait, and go through | It is good manners. | b:guest_right,3 | On
 sill | Dig under the sill | People hide things there, in houses. | i:kurgan_gold,30;b:ill_omen,1 | A brass ring in a rag, tied for a child's finger. The door, which was shut, is ajar.
 
 fen
-lantern_row
-the lanterns nobody lights
-Follow the row of posts
-Eleven posts go out across the black water with a lantern on each. They are lit. The oil dried up in them in your grandmother's time.
-A ferryman lit them each night for the one who was late. Then he was late himself. The fen has had to do it, and does it as well as it can, in green.
-a bittern, somewhere, like a man blowing over a jug
-Eleven leaning tarred posts in a curve over still black water, an iron lantern on each with a small green flame that has no wick, mist at knee height, rotten planks between them
-trim | Clean the glass of the first lantern | With your sleeve. It has been a while. | t:6;b:fair_meeting,1 | Under the grime the green goes gold. One after another, all down the row, they stand up straighter.
-follow | Go out along them to the last | The planks are not what they were. | i:tomb_amulet,25;r:0.45,0.1,The seventh plank is not there. The water is a good deal deeper than it looks and tastes of a thousand years. | At the end is a boat with nobody in it, and on the seat something left as a fare.
+flowering_boots
+the boots that stayed
+Look at the row of boots
+Boots stand in the black mud, forty or so, singly and in pairs, all of them going the same way. Marsh marigolds are growing out of them.
+The fen takes hold by the boots. Those who let go of them came home in their socks, and were laughed at, and had grandchildren. It is said that you can tell the others. There the flowers come up in the middle of nowhere, with no boot at all.
+a frog, in a left one, size nine
+Some forty old leather boots of all sizes sunk to the ankle in glossy black mud in a straggling line 20 m long, tops full of yellow marsh marigolds and moss, laces trailing, one very small red pair side by side, brown water between
+unlace | Loosen your own laces | It is what the place is for. | b:safe_passage,2 | You walk on a little ridiculously, and a good deal safer.
+pull | Pull out a good pair | They look nearly new. | i:peat,6;r:0.4,0.07,It holds on. When it lets go, it does so all at once, and you sit down hard. | The boot comes up with a sigh. No boot in it: a boot's shape, all peat.
 
 fen
 butter_hole
@@ -286,15 +286,15 @@ put | Sink a copper on a string, for whoever comes | It is a kind of bank. | c:1
 pull | Pull up somebody else's twine | It is heavy, and it is not yours. | i:wax_comb,10;b:ill_omen,1 | A keg, wax-sealed, with a hand print in the lid. The frog has gone to tell someone.
 
 fungal_forest
-breathing_ring
-the ring that breathes
-Breathe when the ring breathes
-Seven caps as wide as cartwheels rise and sink together, slowly, with a sigh of blue dust. After a minute you are doing it too.
-The mushroom folk bring their quarrels here. They stand in the ring until all are breathing alike. After that, they say, it is hard to remember which of them was angry.
-seven big mushrooms, or one
-A ring of seven teal caps 2 m wide on pale stems, lamellae glowing faintly, all swelling and settling in one slow rhythm, blue motes puffing out on the outbreath, soft dark loam
-breathe | Stay for a hundred breaths | Count, if you can. | h:0.5;b:patience,1 | You get to thirty. Much later somebody is still counting, and it is not you.
-dust | Gather the blue dust in a cloth | Hold your breath. | i:moth_dust,8;r:0.4,0.08,You did not hold your breath. For a while everyone you have ever met is very small and wants to shake your hand. | The cloth glows in your bag like a stolen evening.
+lace_lady
+the lady in lace
+Lift the hem of the lace
+One mushroom stands apart from the others, twice your height, and from under its cap a white net falls all the way to the ground, as fine as anything in a church.
+A lacemaker lived in here for a summer to learn the pattern. She learned it. Queens have worn it. None of them has been told why there is always a window open wherever it hangs.
+flies, in evening dress
+A pale stalk 3.5 m tall under a small green-brown pitted cap, a white lace skirt of open hexagons hanging from it to the ground in a bell 3 m wide, faint light inside, dark loam and small orange cups at the hem, slow flies
+inside | Go in under the lace and look out | Breathe through your mouth. | b:clear_head,2;h:0.2 | The whole wood is drawn on white squares, each a little different. You stay for as long as you can hold your breath.
+learn | Copy one square on the back of your hand | With a burnt stick. | b:humble_heart,2 | It took you six tries, and it is wrong in the corner. She got the rest of it by August.
 
 fungal_forest
 post_office
@@ -308,15 +308,15 @@ ask | Ask it who is on the road | Lay your palm flat. It tickles. | R:2 | Little
 tell | Tell it that you mean no harm | It will be all over the forest by nightfall. | b:safe_passage,2 | A pulse goes out from your hand in every direction. Far off, something that had been following you sits down.
 
 glacier
-blue_nave
-the blue hall in the ice
-Go in under the blue
-The ice has opened in one long arch, and the light inside is the colour that other blues are copied from. It creaks like a ship.
-Pilgrims cut a bench in the wall, so long ago that the glacier has carried it half a mile. The place where they sat to look at the mountain now looks at the sea.
-nobody; a drip, counting
-A smooth meltwater arch 5 m high and 20 m deep in glowing blue ice, scalloped walls with bubbles in lines, a carved bench tilted by the ice's movement, one clear drip
-sit | Sit on the pilgrims' bench | Keep your cloak under you. | b:frost_ward,3 | You sit where they sat, half a mile further on. It is a long time since anyone has gone so far by doing so little.
-hum | Hum, and wait | The ice hums back. It is also what holds up the roof. | b:far_dream,1;r:0.25,0.12,The roof answers with a piece of itself. | It takes your one note away down the hall and brings back a chord.
+returned_things
+the counter of lost things
+See what the ice has given back
+Flat rocks stand on stems of blue ice, like tables, and on each somebody has laid things out in a row: a ladder, a kettle, one snowshoe, a hat.
+The ice takes what is dropped up there and brings it down to here in forty years or so. People come in August to see whether anything is theirs. A man found the ring that he had been thrown out for losing. He took it home. She said that she had meant it as a figure of speech.
+an ermine, minding the counter
+Seven flat grey boulders each balanced on a waisted stem of clear blue ice 0.8 to 1.6 m tall, set about in dirty snow, on them a broken ladder, a kettle, a snowshoe, a red hat, a fiddle without strings, a boot, a row of buttons; meltwater trickling between
+claim | Say that the hat is yours | Nobody here will argue. | b:frost_ward,3 | It fits. You find yourself thinking of a mountain that you have never seen.
+lay | Lay out what has melted free since | It is only fair to the owners. | t:8;b:humble_heart,1 | Half a spoon, a horseshoe, a small tin soldier. You put him in the front row, where he can see who is coming.
 
 glacier
 the_waltz
@@ -330,15 +330,15 @@ tune | Whistle them something in three-time | Nobody else has. | b:fair_meeting,
 brooch | Chop down for her brooch | It is gold, and she is not using it. | i:kurgan_gold,40;b:ill_omen,3;H:0.06 | You stop when you see that his hand has always been between the brooch and you.
 
 highland_moor
-cairn_of_names
-the cairn that grows
-Add a stone to the cairn
-Everyone who passes adds a stone, and so the cairn is as high as a house, though there is no house for miles, and hardly anyone passes.
-In the great mist a pedlar walked round it all night, one hand on the stones, telling them what he had to sell. He went home and gave up selling. He said that he had never had such good customers.
-the wind, going through its pockets
-A rough cone of grey stones 5 m high on a bare heather ridge, one white stone near the top, a dark handhold worn round it at waist height, mist lying below
-add | Find a good one and carry it up | From the bottom of the hill, or it does not count. | t:5;b:careful_step,2 | You set it where it wants to go. The whole heap gives a click, like a tongue.
-take | Take the white stone from near the top | Everyone's eye goes to it. | i:tribal_token,30;b:ill_omen,2 | There is a name on the underside. The mist, which was down in the valley, is not.
+eleven_shirts
+the eleven shirts
+Feel whether the shirts are dry
+A tall post with four crossbars stands alone on the ridge, like a ship's mast. Eleven white shirts are flying from it. There is no house.
+Whoever comes over the moor wet through may take a dry one, and hang up his own. That was sixty years ago, and there are still eleven. One has been to sea. One was married in, twice, by different men. They are not the same shirts, of course. But they are.
+the wind, in all of them at once
+A weathered post 5 m tall with four crossbars like a ship's yards on a bare heather ridge, eleven white shirts streaming level from it, each beating at its own time, wooden pegs, a smooth stone to stand on, low cloud behind
+change | Change your shirt for a dry one | Yours will do for the next man. | h:0.3;b:warm_bones,2 | It is too long in the arms, and smells of heather. Behind you your own fills up and waves.
+sew | Sew on a button | There is a needle stuck in the post. | t:7 | Not a good button, but the right side out. Somebody will be glad of it in February.
 
 highland_moor
 two_crofts

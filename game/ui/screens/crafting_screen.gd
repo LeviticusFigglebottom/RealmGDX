@@ -24,27 +24,13 @@ signal item_crafted(player_slot: int, item: ItemModel)
 signal blueprint_selected(player_slot: int, base_id: String)
 signal craft_failed(player_slot: int, reason: String)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
 
 const CATEGORY_ORDER: Array[StringName] = [&"all", &"weapons", &"armour"]
-
-const STRINGS := {
-	"ui.craft.title": "Forge and Anvil",
-	"ui.craft.cat_all": "All",
-	"ui.craft.cat_weapons": "Weapons",
-	"ui.craft.cat_armour": "Armour",
-	"ui.craft.sec_blueprints": "Forms",
-	"ui.craft.sec_bench": "At the bench",
-	"ui.craft.sec_preview": "Maker's tag preview",
-	"ui.craft.btn_forge": "Forge it",
-	"ui.craft.btn_save_pattern": "Keep pattern",
-	"ui.craft.empty_blueprints": "No craftable forms available for this category.",
-	"ui.craft.empty_ledger": "Bind an active satchel ledger to forge items.",
-	"ui.craft.err_unknown_recipe": "Unknown craftable blueprint or recipe.",
-}
 
 var player_slot: int = 0
 var actor_id: int = 0
@@ -136,7 +122,7 @@ var _preview_box: VBoxContainer
 
 
 static func tr_key(key: String) -> String:
-	return String(STRINGS.get(key, key))
+	return ScreenWords.w(key)
 
 
 func _ready() -> void:
@@ -314,7 +300,7 @@ func apply_skin(
 
 func select_category(cat_id: StringName) -> bool:
 	if not (cat_id in CATEGORY_ORDER):
-		set_error("Unknown crafting category '%s'." % String(cat_id))
+		set_error(ScreenWords.w("screen.crafting.unknown_crafting_category", {"cat_id": String(cat_id)}))
 		return false
 	_active_category = cat_id
 	clear_error()
@@ -329,7 +315,7 @@ func select_blueprint(base_id: String) -> bool:
 		_data = CraftingData.new()
 		_rebuild_catalogs()
 	if not _data.weapons.has(base_id) and not _data.armour_pieces.has(base_id):
-		set_error("Unknown blueprint '%s' — no matching form in crafting data." % base_id)
+		set_error(ScreenWords.w("screen.crafting.unknown_blueprint_no_matching", {"base_id": base_id}))
 		return false
 	_selected_base_id = base_id
 	clear_error()
@@ -341,11 +327,11 @@ func select_blueprint(base_id: String) -> bool:
 
 func select_material(mat_id: String) -> bool:
 	if _data == null or not _data.materials.has(mat_id):
-		set_error("Unknown crafting material '%s'." % mat_id)
+		set_error(ScreenWords.w("screen.crafting.unknown_crafting_material", {"mat_id": mat_id}))
 		return false
 	var mkind := String((_data.materials[mat_id] as Dictionary).get("kind", ""))
 	if mkind in ["fuel", "liquid", "additive"]:
-		set_error("Material '%s' (%s) cannot serve as a primary forging base." % [mat_id, mkind])
+		set_error(ScreenWords.w("screen.crafting.material_cannot_serve_as_a", {"mat_id": mat_id, "mkind": mkind}))
 		return false
 	_selected_material_id = mat_id
 	clear_error()
@@ -358,10 +344,10 @@ func select_additive(add_id: String) -> bool:
 	var clean := add_id.strip_edges()
 	if clean != "":
 		if _data == null or not _data.materials.has(clean):
-			set_error("Unknown additive '%s'." % clean)
+			set_error(ScreenWords.w("screen.crafting.unknown_additive", {"clean": clean}))
 			return false
 		if String((_data.materials[clean] as Dictionary).get("kind", "")) != "additive":
-			set_error("'%s' is not an additive flux or dust." % clean)
+			set_error(ScreenWords.w("screen.crafting.is_not_an_additive_flux_or_dust", {"clean": clean}))
 			return false
 	_selected_additive_id = clean
 	clear_error()
@@ -373,7 +359,7 @@ func select_additive(add_id: String) -> bool:
 func select_finish_culture(culture_id: String) -> bool:
 	var norm := culture_id.strip_edges().to_lower()
 	if _data == null or not _data.cuisines.has(norm):
-		set_error("Unknown craft finish culture '%s'." % culture_id)
+		set_error(ScreenWords.w("screen.crafting.unknown_craft_finish_culture", {"culture_id": culture_id}))
 		return false
 	_selected_finish_culture = norm
 	clear_error()
@@ -394,22 +380,22 @@ func select_process(
 		return false
 	if station_id != "":
 		if not _data.stations.has(station_id):
-			set_error("Unknown crafting station '%s'." % station_id)
+			set_error(ScreenWords.w("screen.crafting.unknown_crafting_station", {"station_id": station_id}))
 			return false
 		_selected_station_id = station_id
 	if hs_id != "":
 		if not _data.heat_sources.has(hs_id):
-			set_error("Unknown heat source '%s'." % hs_id)
+			set_error(ScreenWords.w("screen.crafting.unknown_heat_source", {"hs_id": hs_id}))
 			return false
 		_selected_heat_id = hs_id
 	if quench_id != "":
 		if not _data.quench_media.has(quench_id):
-			set_error("Unknown quench medium '%s'." % quench_id)
+			set_error(ScreenWords.w("screen.crafting.unknown_quench_medium", {"quench_id": quench_id}))
 			return false
 		_selected_quench_id = quench_id
 	if temper_id != "":
 		if not _data.tempers.has(temper_id):
-			set_error("Unknown temper '%s'." % temper_id)
+			set_error(ScreenWords.w("screen.crafting.unknown_temper", {"temper_id": temper_id}))
 			return false
 		_selected_temper_id = temper_id
 	if folds >= 0:
@@ -485,7 +471,7 @@ func execute_craft(override_spec: Dictionary = {}) -> Dictionary:
 	if _data == null:
 		_data = CraftingData.new()
 	if _ledger == null or not _ledger.is_slot_active(player_slot):
-		var err := tr_key("ui.craft.empty_ledger")
+		var err := tr_key("empty.crafting_ledger")
 		set_error(err)
 		craft_failed.emit(player_slot, err)
 		return {"ok": false, "error": err}
@@ -493,14 +479,14 @@ func execute_craft(override_spec: Dictionary = {}) -> Dictionary:
 	var spec: Dictionary = override_spec.duplicate(true) if not override_spec.is_empty() else _build_active_spec()
 	var base_id: String = String(spec.get("base", ""))
 	if base_id == "" or (not _data.weapons.has(base_id) and not _data.armour_pieces.has(base_id)):
-		var uerr := "%s ('%s')" % [tr_key("ui.craft.err_unknown_recipe"), base_id]
+		var uerr := "%s ('%s')" % [tr_key("screen.crafting.unknown_craftable_blueprint_or"), base_id]
 		set_error(uerr)
 		craft_failed.emit(player_slot, uerr)
 		return {"ok": false, "error": uerr}
 
 	var val: Dictionary = _data.validate_forge_spec(spec)
 	if not bool(val.get("ok", false)):
-		var verr := "; ".join(val.get("errors", ["Invalid crafting specification."]))
+		var verr := "; ".join(val.get("errors", [ScreenWords.w("screen.crafting.invalid_crafting_specification")]))
 		set_error(verr)
 		craft_failed.emit(player_slot, verr)
 		return {"ok": false, "error": verr}
@@ -512,9 +498,7 @@ func execute_craft(override_spec: Dictionary = {}) -> Dictionary:
 
 	var req: Dictionary = get_material_requirement(base_id, primary_mat)
 	if require_materials and not bool(req["sufficient"]):
-		var merr := "Insufficient %s: need %d, have %d in Slot %d satchel." % [
-			String(req["label"]), int(req["required"]), int(req["available"]), player_slot
-		]
+		var merr := ScreenWords.w("screen.crafting.insufficient_need_have_in_slot", {"label": String(req["label"]), "required": int(req["required"]), "available": int(req["available"]), "player_slot": player_slot})
 		set_error(merr)
 		craft_failed.emit(player_slot, merr)
 		return {"ok": false, "error": merr, "requirement": req}
@@ -544,7 +528,7 @@ func execute_craft(override_spec: Dictionary = {}) -> Dictionary:
 			_consume_slot_good(String(req["good"]), int(req["required"]))
 		var exec_res: Dictionary = _ledger.execute_command(cmd)
 		if not bool(exec_res.get("ok", false)):
-			var lerr := String(exec_res.get("error", "Forging failed in ItemLedger."))
+			var lerr := String(exec_res.get("error", ScreenWords.w("screen.crafting.forging_failed_in_itemledger")))
 			set_error(lerr)
 			craft_failed.emit(player_slot, lerr)
 			return {"ok": false, "error": lerr, "command": cmd}
@@ -559,14 +543,9 @@ func execute_craft(override_spec: Dictionary = {}) -> Dictionary:
 	clear_error()
 	if crafted_item != null:
 		var st_d: Dictionary = crafted_item.craft_profile.get("stats", {})
-		_status_message = "Forged %s (%s, Q %d · %.2f kg)" % [
-			crafted_item.display_name,
-			String(st_d.get("band", "common")).capitalize(),
-			int(st_d.get("quality", 128)),
-			crafted_item.effective_weight_kg(),
-		]
+		_status_message = ScreenWords.w("screen.crafting.forged_q_kg", {"display_name": crafted_item.display_name, "band": String(st_d.get("band", "common")).capitalize(), "quality": int(st_d.get("quality", 128)), "crafted_item": "%.2f" % [crafted_item.effective_weight_kg()]})
 	else:
-		_status_message = "Submitted craft command for %s." % _data.weapon_noun(base_id).capitalize()
+		_status_message = ScreenWords.w("screen.crafting.submitted_craft_command_for", {"data": _data.weapon_noun(base_id).capitalize()})
 
 	craft_command_emitted.emit(player_slot, cmd)
 	if crafted_item != null:
@@ -584,11 +563,11 @@ func execute_craft(override_spec: Dictionary = {}) -> Dictionary:
 
 func save_active_pattern() -> Dictionary:
 	if _ledger == null or not _ledger.is_slot_active(player_slot):
-		var err := tr_key("ui.craft.empty_ledger")
+		var err := tr_key("empty.crafting_ledger")
 		set_error(err)
 		return {"ok": false, "error": err}
 	if not bool(_preview_profile.get("ok", false)):
-		var err2 := "Cannot save an invalid blueprint pattern."
+		var err2 := ScreenWords.w("screen.crafting.cannot_save_an_invalid")
 		set_error(err2)
 		return {"ok": false, "error": err2}
 	var ckey_hex := String(_preview_profile.get("craft_key_hex", ""))
@@ -598,10 +577,10 @@ func save_active_pattern() -> Dictionary:
 		"craft_key_hex": ckey_hex,
 	})
 	if not bool(res.get("ok", false)):
-		set_error(String(res.get("error", "Could not save pattern.")))
+		set_error(String(res.get("error", ScreenWords.w("screen.crafting.could_not_save_pattern"))))
 		return res
 	clear_error()
-	_status_message = "Saved pattern '%s' to Slot %d craft journal." % [label, player_slot]
+	_status_message = ScreenWords.w("screen.crafting.saved_pattern_to_slot_craft", {"label": label, "player_slot": player_slot})
 	_sync_banners()
 	return res
 
@@ -785,7 +764,7 @@ func _build_active_spec() -> Dictionary:
 	else:
 		inputs.append({"material": _selected_material_id, "share": 1.0})
 
-	var settlement_name := "Deepanvil"
+	var settlement_name := ScreenWords.w("screen.crafting.deepanvil")
 	var world_seed_v := 1
 	var crafter_id_v := actor_id
 	var serial_v := 1
@@ -897,16 +876,13 @@ func page_theme() -> Theme:
 
 
 func page_title() -> String:
-	return tr_key("ui.craft.title")
+	return tr_key("screen.crafting.title")
 
 
 func page_subtitle() -> String:
 	if _ledger == null or not _ledger.is_slot_active(player_slot):
 		return ""
-	return "Craft %.0f · iron %d · timber %d · %d cp".replace(" cp", Page.money()) % [
-		_slot_craft_skill(), _get_slot_good_count("iron"), _get_slot_good_count("timber"),
-		int(_ledger.slot_state(player_slot).get("coin", 0)),
-	]
+	return ScreenWords.w("screen.crafting.craft_iron_timber", {"slot_craft_skill": "%.0f" % [_slot_craft_skill()], "get_slot_good_count": int(_get_slot_good_count("iron")), "get_slot_good_count2": int(_get_slot_good_count("timber")), "coin": int(_ledger.slot_state(player_slot).get("coin", 0)), "money": Page.money()})
 
 
 func _ensure_ui() -> void:
@@ -945,7 +921,7 @@ func _ensure_ui() -> void:
 	root_v.add_child(_skill_lbl)
 	_title_lbl = Label.new()
 	_title_lbl.name = "CraftingTitle"
-	_title_lbl.text = tr_key("ui.craft.title")
+	_title_lbl.text = tr_key("screen.crafting.title")
 	_title_lbl.visible = false
 	root_v.add_child(_title_lbl)
 	_stock_lbl = Label.new()
@@ -999,7 +975,7 @@ func _ensure_ui() -> void:
 	for cid: StringName in CATEGORY_ORDER:
 		var cb := Button.new()
 		cb.name = "Cat_%s" % String(cid)
-		cb.text = tr_key("ui.craft.cat_" + String(cid))
+		cb.text = tr_key("screen.crafting.cat_" + String(cid))
 		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cb.pressed.connect(select_category.bind(cid))
 		cat_row.add_child(cb)
@@ -1051,22 +1027,22 @@ func _ensure_ui() -> void:
 
 	var bench_hdr := Label.new()
 	bench_hdr.theme_type_variation = "SectionLabel"
-	bench_hdr.text = tr_key("ui.craft.sec_bench")
+	bench_hdr.text = tr_key("screen.crafting.at_the_bench")
 	bench_v.add_child(bench_hdr)
 
-	_mat_opt = _add_opt_field(bench_v, "MATERIAL", "MaterialSelect")
+	_mat_opt = _add_opt_field(bench_v, ScreenWords.w("screen.crafting.material"), "MaterialSelect")
 	_mat_opt.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_controls and idx >= 0 and idx < _material_ids.size():
 			select_material(_material_ids[idx])
 	)
 
-	_cult_opt = _add_opt_field(bench_v, "FINISH STYLE", "CultureFinishSelect")
+	_cult_opt = _add_opt_field(bench_v, ScreenWords.w("screen.crafting.finish_style"), "CultureFinishSelect")
 	_cult_opt.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_controls and idx >= 0 and idx < _culture_ids.size():
 			select_finish_culture(_culture_ids[idx])
 	)
 
-	_add_opt = _add_opt_field(bench_v, "FLUX / DUST", "AdditiveSelect")
+	_add_opt = _add_opt_field(bench_v, ScreenWords.w("screen.crafting.flux_dust"), "AdditiveSelect")
 	_add_opt.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_controls:
 			if idx <= 0:
@@ -1075,19 +1051,19 @@ func _ensure_ui() -> void:
 				select_additive(_additive_ids[idx - 1])
 	)
 
-	_heat_opt = _add_opt_field(bench_v, "HEAT SOURCE", "HeatSelect")
+	_heat_opt = _add_opt_field(bench_v, ScreenWords.w("screen.crafting.heat_source"), "HeatSelect")
 	_heat_opt.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_controls and idx >= 0 and idx < _heat_ids.size():
 			select_process(_heat_ids[idx])
 	)
 
-	_quench_opt = _add_opt_field(bench_v, "QUENCH", "QuenchSelect")
+	_quench_opt = _add_opt_field(bench_v, ScreenWords.w("screen.crafting.quench"), "QuenchSelect")
 	_quench_opt.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_controls and idx >= 0 and idx < _quench_ids.size():
 			select_process("", _quench_ids[idx])
 	)
 
-	_temper_opt = _add_opt_field(bench_v, "TEMPER", "TemperSelect")
+	_temper_opt = _add_opt_field(bench_v, ScreenWords.w("screen.crafting.temper"), "TemperSelect")
 	_temper_opt.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_controls and idx >= 0 and idx < _temper_ids.size():
 			select_process("", "", _temper_ids[idx])
@@ -1132,7 +1108,7 @@ func _ensure_ui() -> void:
 	# Dedicated custom name row (never squeezed or clipped)
 	_name_edit = LineEdit.new()
 	_name_edit.name = "CustomNameInput"
-	_name_edit.placeholder_text = NAME_HINTS[0]
+	_name_edit.placeholder_text = ScreenWords.w(NAME_HINTS[0])
 	_name_edit.resized.connect(_fit_name_hint)
 	_name_edit.theme_changed.connect(_fit_name_hint)
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1172,7 +1148,7 @@ func _ensure_ui() -> void:
 
 
 ## The field's hint, and a short one for a narrow field at a large text size (a placeholder cannot wrap).
-const NAME_HINTS: Array[String] = ["Give it a name, if you wish", "Name it"]
+const NAME_HINTS: Array[String] = ["screen.crafting.give_it_a_name_if_you_wish", "screen.crafting.name_it"]
 
 
 ## The width the bench needs for the longest choice shown in its option lists (they cannot wrap).
@@ -1192,8 +1168,8 @@ func _bench_words_px(bench: Control) -> float:
 func _fit_name_hint() -> void:
 	var sb := _name_edit.get_theme_stylebox(&"normal")
 	var room := _name_edit.size.x - (sb.get_minimum_size().x if sb != null else 0.0)
-	var w := _name_edit.get_theme_font(&"font").get_string_size(NAME_HINTS[0], HORIZONTAL_ALIGNMENT_LEFT, -1, _name_edit.get_theme_font_size(&"font_size")).x
-	_name_edit.placeholder_text = NAME_HINTS[0] if w <= room else NAME_HINTS[1]
+	var w := _name_edit.get_theme_font(&"font").get_string_size(ScreenWords.w(NAME_HINTS[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, _name_edit.get_theme_font_size(&"font_size")).x
+	_name_edit.placeholder_text = ScreenWords.w(NAME_HINTS[0]) if w <= room else ScreenWords.w(NAME_HINTS[1])
 
 
 func _add_opt_field(grid: Container, label_txt: String, opt_name: String) -> OptionButton:
@@ -1244,14 +1220,14 @@ func _render_all() -> void:
 	_sync_banners()
 
 	var skin_label: String = String(active_spec.get("display_name", active_skin_id)).to_upper()
-	var st_noun: String = _data.process_noun("stations", _selected_station_id).to_upper() if _data != null else "FORGE"
+	var st_noun: String = _data.process_noun("stations", _selected_station_id).to_upper() if _data != null else ScreenWords.w("screen.crafting.forge")
 	_eyebrow_lbl.text = skin_label
-	_skill_lbl.text = "Craft %.0f · %s" % [_slot_craft_skill(), st_noun.to_lower()]
+	_skill_lbl.text = ScreenWords.w("screen.crafting.craft", {"slot_craft_skill": "%.0f" % [_slot_craft_skill()], "st_noun": st_noun.to_lower()})
 
 	var iron_n := _get_slot_good_count("iron")
 	var wood_n := _get_slot_good_count("timber")
 	var coin_n := int(_ledger.slot_state(player_slot).get("coin", 0)) if (_ledger != null and _ledger.is_slot_active(player_slot)) else 0
-	_stock_lbl.text = "iron %d · timber %d · %d cp".replace(" cp", Page.money()) % [iron_n, wood_n, coin_n]
+	_stock_lbl.text = ScreenWords.w("screen.crafting.iron_timber", {"iron_n": int(iron_n), "wood_n": int(wood_n), "coin_n": coin_n, "money": Page.money()})
 
 	var cat_sz: int = Page.button_px(text_scale)
 	for cid: StringName in CATEGORY_ORDER:
@@ -1270,7 +1246,7 @@ func _render_blueprint_list() -> void:
 		var el := Label.new()
 		el.name = "EmptyBlueprintsLabel"
 		el.theme_type_variation = "SubtitleLabel"
-		el.text = tr_key("ui.craft.empty_blueprints")
+		el.text = tr_key("empty.crafting_blueprints")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		el.custom_minimum_size = Vector2(80, 0)
 		_bp_list.add_child(Page.empty_state(el))
@@ -1281,7 +1257,7 @@ func _render_blueprint_list() -> void:
 		var is_sel := (bid == _selected_base_id)
 		var req := get_material_requirement(bid, _selected_material_id)
 		var kind_tag := "armour" if String(bp["kind"]) == "armour" else Page.plain_name(String(bp["family"])).to_lower()
-		var mark := "" if bool(req["sufficient"]) else "  (you lack it)"
+		var mark := "" if bool(req["sufficient"]) else ScreenWords.w("screen.crafting.you_lack_it")
 		var btn := Button.new()
 		btn.name = "BpRow_%s" % bid.replace(".", "_")
 		Page.list_row(btn, page_theme(), text_scale, is_sel)
@@ -1323,7 +1299,7 @@ func _sync_bench_controls() -> void:
 			_cult_opt.select(cult_idx)
 
 		_add_opt.clear()
-		_add_opt.add_item("None")
+		_add_opt.add_item(ScreenWords.w("screen.crafting.none"))
 		var add_idx := 0
 		for i in _additive_ids.size():
 			var aid := _additive_ids[i]
@@ -1362,8 +1338,8 @@ func _sync_bench_controls() -> void:
 		if _temper_opt.item_count > 0:
 			_temper_opt.select(t_idx)
 
-	_folds_lbl.text = "FOLDS: %d" % _selected_folds
-	_bellows_btn.text = "Bellows working" if _use_bellows else "Bellows idle"
+	_folds_lbl.text = ScreenWords.w("screen.crafting.folds", {"selected_folds": _selected_folds})
+	_bellows_btn.text = ScreenWords.w("screen.crafting.bellows_working") if _use_bellows else ScreenWords.w("screen.crafting.bellows_idle")
 	Page.toolbar_button(_bellows_btn, page_theme(), text_scale, _use_bellows)
 	_folds_dec_btn.custom_minimum_size = Vector2(44, 0)
 	_folds_inc_btn.custom_minimum_size = Vector2(44, 0)
@@ -1394,7 +1370,7 @@ func _render_preview_card() -> void:
 
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "MAKER'S TAG · %s WORK" % maker_disp
+	hdr.text = ScreenWords.w("screen.crafting.makers_tag_work", {"maker_disp": maker_disp})
 	hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hdr.custom_minimum_size = Vector2(80, 0)
 	_preview_box.add_child(hdr)
@@ -1407,8 +1383,8 @@ func _render_preview_card() -> void:
 	title_l.custom_minimum_size = Vector2(80, 0)
 	_preview_box.add_child(title_l)
 
-	var maker_nm := "Master Smith"
-	var setl_nm := "Deepanvil"
+	var maker_nm := ScreenWords.w("screen.crafting.master_smith")
+	var setl_nm := ScreenWords.w("screen.crafting.deepanvil")
 	var yr_n := 104
 	if _ledger != null:
 		yr_n = _ledger.current_year
@@ -1423,7 +1399,7 @@ func _render_preview_card() -> void:
 
 	var prov := Label.new()
 	prov.theme_type_variation = "SubtitleLabel"
-	prov.text = "By %s · %s · Year %d" % [maker_nm, setl_nm, yr_n]
+	prov.text = ScreenWords.w("screen.crafting.by_year", {"maker_nm": maker_nm, "setl_nm": setl_nm, "yr_n": int(yr_n)})
 	prov.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	prov.custom_minimum_size = Vector2(80, 0)
 	_preview_box.add_child(prov)
@@ -1431,7 +1407,7 @@ func _render_preview_card() -> void:
 	_preview_box.add_child(HSeparator.new())
 
 	if not bool(_preview_profile.get("ok", false)):
-		var errs: Array = _preview_profile.get("errors", ["Invalid recipe configuration."])
+		var errs: Array = _preview_profile.get("errors", [ScreenWords.w("screen.crafting.invalid_recipe_configuration")])
 		var err_l := Label.new()
 		err_l.text = "; ".join(errs)
 		err_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1453,7 +1429,7 @@ func _render_preview_card() -> void:
 	# Quality bar
 	var q_lbl := Label.new()
 	q_lbl.theme_type_variation = "SectionLabel"
-	q_lbl.text = "LIKELY QUALITY · %s" % band.to_upper()
+	q_lbl.text = ScreenWords.w("screen.crafting.likely_quality", {"band": band.to_upper()})
 	_preview_box.add_child(q_lbl)
 
 	var q_bar := ProgressBar.new()
@@ -1465,32 +1441,19 @@ func _render_preview_card() -> void:
 	_preview_box.add_child(q_bar)
 
 	var lines: Array[String] = [
-		"%s · worth %.1f times a plain piece" % [mat_noun, val_mult],
-		"Weight %.2f kg · lasts about %d blows" % [mass_kg, dur_hits],
+		ScreenWords.w("screen.crafting.worth_times_a_plain_piece", {"mat_noun": mat_noun, "val_mult": "%.1f" % [val_mult]}),
+		ScreenWords.w("screen.crafting.weight_kg_lasts_about_blows", {"mass_kg": "%.2f" % [mass_kg], "dur_hits": dur_hits}),
 	]
 	if is_arm:
-		lines.append("Turns cuts %.0f%% · thrusts %.0f%% · blows %.0f%% · poise %.1f" % [
-			float(stats.get("cut_reduce", 0.0)) * 100.0,
-			float(stats.get("pierce_reduce", 0.0)) * 100.0,
-			float(stats.get("crush_reduce", 0.0)) * 100.0,
-			float(stats.get("poise", 0.0)),
-		])
+		lines.append(ScreenWords.w("screen.crafting.turns_cuts_thrusts_blows_poise", {"cut_reduce": "%.0f" % [float(stats.get("cut_reduce", 0.0)) * 100.0], "pierce_reduce": "%.0f" % [float(stats.get("pierce_reduce", 0.0)) * 100.0], "crush_reduce": "%.0f" % [float(stats.get("crush_reduce", 0.0)) * 100.0], "poise": "%.1f" % [float(stats.get("poise", 0.0))]}))
 	else:
-		lines.append("Damage %.1f · blocks %.0f%%" % [
-			float(stats.get("light_damage", 14.0)),
-			float(stats.get("block_eff", 0.5)) * 100.0,
-		])
+		lines.append(ScreenWords.w("screen.crafting.damage_blocks", {"light_damage": "%.1f" % [float(stats.get("light_damage", 14.0))], "block_eff": "%.0f" % [float(stats.get("block_eff", 0.5)) * 100.0]}))
 
-	lines.append("Hardness %.2f · toughness %.2f · edge %.2f · purity %.2f" % [
-		float(prop_tbl.get("hardness", 0.0)),
-		float(prop_tbl.get("toughness", 0.0)),
-		float(prop_tbl.get("edge", 0.0)),
-		float(prop_tbl.get("purity", 0.0)),
-	])
+	lines.append(ScreenWords.w("screen.crafting.hardness_toughness_edge_purity", {"hardness": "%.2f" % [float(prop_tbl.get("hardness", 0.0))], "toughness": "%.2f" % [float(prop_tbl.get("toughness", 0.0))], "edge": "%.2f" % [float(prop_tbl.get("edge", 0.0))], "purity": "%.2f" % [float(prop_tbl.get("purity", 0.0))]}))
 
 	if heat_d.get("peak_c", null) != null and heat_d.get("work_c", null) is Array:
 		var wc: Array = heat_d["work_c"]
-		lines.append("Forge heat %d°C (it works best at %d to %d°C)" % [int(heat_d["peak_c"]), int(wc[0]), int(wc[1])])
+		lines.append(ScreenWords.w("screen.crafting.forge_heat_c_it_works_best_at", {"peak_c": int(heat_d["peak_c"]), "wc": int(wc[0]), "wc2": int(wc[1])}))
 	var proc_s := String(_preview_profile.get("process_summary", ""))
 	if proc_s != "":
 		lines.append(proc_s)
@@ -1513,14 +1476,14 @@ func _render_preview_card() -> void:
 	if not q_tags.is_empty():
 		var ql := Label.new()
 		ql.theme_type_variation = "SectionLabel"
-		ql.text = "QUIRKS · " + " · ".join(q_tags)
+		ql.text = ScreenWords.w("screen.crafting.quirks") + " · ".join(q_tags)
 		ql.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ql.custom_minimum_size = Vector2(80, 0)
 		_preview_box.add_child(ql)
 	elif not nmisses.is_empty() and nmisses[0] is Dictionary:
 		var nml := Label.new()
 		nml.theme_type_variation = "SubtitleLabel"
-		nml.text = "Nearly: " + String((nmisses[0] as Dictionary).get("hint", ""))
+		nml.text = ScreenWords.w("screen.crafting.nearly") + String((nmisses[0] as Dictionary).get("hint", ""))
 		nml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		nml.custom_minimum_size = Vector2(80, 0)
 		_preview_box.add_child(nml)
@@ -1532,15 +1495,11 @@ func _render_preview_card() -> void:
 	req_l.name = "MaterialCostLabel"
 	req_l.theme_type_variation = "SectionLabel"
 	if not require_materials:
-		req_l.text = "THE BENCH IS STOCKED FOR YOU"
+		req_l.text = ScreenWords.w("screen.crafting.the_bench_is_stocked_for_you")
 	elif stock_ok:
-		req_l.text = "COSTS %d %s (YOU HAVE %d)" % [
-			int(req["required"]), String(req["label"]).to_upper(), int(req["available"])
-		]
+		req_l.text = ScreenWords.w("screen.crafting.costs_you_have", {"required": int(req["required"]), "label": String(req["label"]).to_upper(), "available": int(req["available"])})
 	else:
-		req_l.text = "NOT ENOUGH %s · NEED %d (YOU HAVE %d)" % [
-			String(req["label"]).to_upper(), int(req["required"]), int(req["available"])
-		]
+		req_l.text = ScreenWords.w("screen.crafting.not_enough_need_you_have", {"label": String(req["label"]).to_upper(), "required": int(req["required"]), "available": int(req["available"])})
 	req_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	req_l.custom_minimum_size = Vector2(80, 0)
 	_preview_box.add_child(req_l)
@@ -1554,7 +1513,7 @@ func _render_preview_card() -> void:
 	var forge_btn := Button.new()
 	forge_btn.name = "ForgeExecuteButton"
 	forge_btn.theme_type_variation = "PrimaryButton"
-	forge_btn.text = tr_key("ui.craft.btn_forge")
+	forge_btn.text = tr_key("screen.crafting.forge_it")
 	forge_btn.disabled = (_ledger == null) or (not _ledger.is_slot_active(player_slot)) or (not stock_ok)
 	forge_btn.pressed.connect(func() -> void: execute_craft())
 	forge_btn.clip_text = true
@@ -1563,7 +1522,7 @@ func _render_preview_card() -> void:
 
 	var pat_btn := Button.new()
 	pat_btn.name = "SavePatternButton"
-	pat_btn.text = tr_key("ui.craft.btn_save_pattern")
+	pat_btn.text = tr_key("screen.crafting.keep_pattern")
 	pat_btn.disabled = (_ledger == null) or (not _ledger.is_slot_active(player_slot))
 	pat_btn.pressed.connect(func() -> void: save_active_pattern())
 	pat_btn.clip_text = true

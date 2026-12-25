@@ -7,13 +7,15 @@ extends Node
 const _HintScript := "res://ui/hud/pad_layer_hint.gd"
 ## How long a modifier is held before its layer card shows (a quick chord needs no card).
 const HINT_DELAY_MSEC := 250
-## Frames a tapped action stays down (the player controller polls it in physics frames).
+## How long a tapped action stays down: frames drawn, and ticks of the physics, whichever is the longer (the player
+## controller polls it in the physics: at 240 frames a second three frames alone could pass between two ticks).
 const TAP_HOLD_FRAMES := 3
+const TAP_HOLD_TICKS := 2
 
 var _mod: int = -1
 var _mod_t: int = 0
 var _used: bool = false
-var _pending: Array = []    # [[action, frames_left], ...] tapped actions to let go
+var _pending: Array = []    # [[action, frames_left, let go from this physics tick], ...] tapped actions to let go
 var _hint: CanvasLayer = null
 ## Tapped actions fired so far (tests and the controls check read it).
 var taps_fired: Array[String] = []
@@ -63,7 +65,7 @@ func _fire(action: StringName) -> void:
 	e.pressed = true
 	e.strength = 1.0
 	Input.parse_input_event(e)
-	_pending.append([action, TAP_HOLD_FRAMES])
+	_pending.append([action, TAP_HOLD_FRAMES, Engine.get_physics_frames() + TAP_HOLD_TICKS])
 	taps_fired.append(String(action))
 
 
@@ -74,7 +76,7 @@ func _process(_delta: float) -> void:
 	for i in range(_pending.size() - 1, -1, -1):
 		var pe: Array = _pending[i]
 		pe[1] = int(pe[1]) - 1
-		if int(pe[1]) <= 0:
+		if int(pe[1]) <= 0 and Engine.get_physics_frames() >= int(pe[2]):
 			var e := InputEventAction.new()
 			e.action = pe[0]
 			e.pressed = false

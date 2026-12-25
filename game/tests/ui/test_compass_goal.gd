@@ -343,6 +343,7 @@ func _go() -> void:
 		and Goal.pin(v, 1).is_empty() and _off_deg(_look(), resident.pos) <= NEAR_DEG, "CG10: each slot its own quest, mark and pin")
 
 	# CG11
+	ql.pin_quest(0, "t_nowhere")      # a quest without a place: a banner within 14 m of the forge would stand for its sign
 	var fog: Dictionary = mk.slot(0)
 	var blank := PackedByteArray()
 	blank.resize(MapKnowledge.FOG_BYTES)

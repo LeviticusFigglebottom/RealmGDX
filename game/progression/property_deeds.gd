@@ -516,7 +516,9 @@ func configure_upkeep(mult: float) -> Dictionary:
 	return {"ok": true, "property_upkeep_mult": property_upkeep_mult}
 
 
-func purchase_property(player_slot: int, building_id: int, settlement_standing: int = 0, tick: int = 0) -> Dictionary:
+## Why `player_slot` may not buy `building_id` now, as purchase_property would answer it ({ok false, error, ...}); {} when
+## it may. The one rule for the sale and for the button that offers it.
+func purchase_refusal(player_slot: int, building_id: int, settlement_standing: int = 0) -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered or invalid player_slot"}
 	if not _is_valid_int(building_id) or not properties.has(building_id):
@@ -539,13 +541,21 @@ func purchase_property(player_slot: int, building_id: int, settlement_standing: 
 			"current_standing": settlement_standing,
 		}
 
-	var sdata: Dictionary = _slots[player_slot]
 	var price := int(prop["deed_value"])
-	var purse := int(sdata["coin_cp"])
+	var purse := int((_slots[player_slot] as Dictionary)["coin_cp"])
 	if purse < price:
 		return {"ok": false, "error": "insufficient_coin", "required_cp": price, "available_cp": purse}
+	return {}
 
-	sdata["coin_cp"] = purse - price
+
+func purchase_property(player_slot: int, building_id: int, settlement_standing: int = 0, tick: int = 0) -> Dictionary:
+	var no := purchase_refusal(player_slot, building_id, settlement_standing)
+	if not no.is_empty():
+		return no
+	var prop: Dictionary = properties[building_id]
+	var sdata: Dictionary = _slots[player_slot]
+	var price := int(prop["deed_value"])
+	sdata["coin_cp"] = int(sdata["coin_cp"]) - price
 	prop["owner_slot"] = player_slot
 	prop["acquisition"] = "purchased"
 	prop["available_for_sale"] = false
@@ -642,7 +652,8 @@ func record_notable_death(npc_owner_id: int, death_tick: int) -> Dictionary:
 	return {"ok": true, "npc_owner_id": npc_owner_id, "death_tick": death_tick, "probated_buildings": probated}
 
 
-func claim_inheritance(player_slot: int, building_id: int, inheritance_tax_rate: float = 0.10, bind_hearth: bool = true, tick: int = 0) -> Dictionary:
+## Why `player_slot` may not take a house left by will now, as claim_inheritance answers it; {} when it may.
+func inheritance_refusal(player_slot: int, building_id: int, inheritance_tax_rate: float = 0.10) -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered or invalid player_slot"}
 	if not _is_valid_int(building_id) or not properties.has(building_id):
@@ -664,13 +675,21 @@ func claim_inheritance(player_slot: int, building_id: int, inheritance_tax_rate:
 			"claiming_slot": player_slot,
 		}
 
-	var sdata: Dictionary = _slots[player_slot]
 	var tax_cp := int(round(float(prop["deed_value"]) * inheritance_tax_rate))
-	var purse := int(sdata["coin_cp"])
+	var purse := int((_slots[player_slot] as Dictionary)["coin_cp"])
 	if purse < tax_cp:
 		return {"ok": false, "error": "insufficient_coin_for_inheritance_tax", "tax_cp": tax_cp, "available_cp": purse}
+	return {}
 
-	sdata["coin_cp"] = purse - tax_cp
+
+func claim_inheritance(player_slot: int, building_id: int, inheritance_tax_rate: float = 0.10, bind_hearth: bool = true, tick: int = 0) -> Dictionary:
+	var no := inheritance_refusal(player_slot, building_id, inheritance_tax_rate)
+	if not no.is_empty():
+		return no
+	var prop: Dictionary = properties[building_id]
+	var sdata: Dictionary = _slots[player_slot]
+	var tax_cp := int(round(float(prop["deed_value"]) * inheritance_tax_rate))
+	sdata["coin_cp"] = int(sdata["coin_cp"]) - tax_cp
 	prop["owner_slot"] = player_slot
 	prop["acquisition"] = "inherited"
 	prop["probate_open"] = false

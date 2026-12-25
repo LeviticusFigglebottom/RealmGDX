@@ -60,7 +60,10 @@ static func _strings(x: Variant, out: Array[String]) -> void:
 
 static func faults_of(d: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	var towns: Dictionary = d.get("towns", {})
+	var towns: Dictionary = (d.get("towns", {}) as Dictionary).merged(d.get("country_towns", {}))      # those of the open country as well
+	for tr: Dictionary in SettlementPlanner.rules().get("trades", []):
+		if not towns.has(String((d.get("country", {}) as Dictionary).get(String(tr["id"]), ""))):
+			out.append("no elder for a town of " + String(tr["id"]))
 	for slot_def: Dictionary in ValleyMap.HAMLET_SLOTS.slice(1):
 		if not towns.has(String(slot_def["key"])):
 			out.append("no words for " + String(slot_def["key"]))
@@ -197,6 +200,11 @@ func _villages() -> ValleyVillages:
 func _walk_to_prompt(at: Vector3, want: String) -> bool:
 	for _i in 6:
 		await p.go(at, 1.8)
+		if "pay" in p.card_ids() and "refuse" in p.card_ids():      # the realm's man at the bridge stopped him first (laws): paid, he lets him by
+			await p.press_card("pay")
+			await p.frames(6)
+			await p.close_all()
+			await p.go(at, 1.8)
 		p.look_at(at)
 		await p.frames(8)
 		if p.hud_prompt().contains(want):
@@ -328,6 +336,9 @@ func _meet(tag: String, prefer: Array) -> Dictionary:
 
 
 func _run() -> void:
+	# The trip that builds the valley anew as another town is the old valley's: with the country on a road leads to a real town of the same world
+	# (test_town_towns_journey, test_wild_country_*), and nobody is moved. So these rows are of a journey without the country.
+	OS.set_environment("REALM_REGION", "0")
 	_data_checks()
 	p = QP.new(self, "y_villages")
 	var booted: bool = await p.boot(true)
