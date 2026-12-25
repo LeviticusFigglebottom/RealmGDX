@@ -1,12 +1,13 @@
-# Result 1225_155624_weapons-slopesG5a_gt10 (part, 3 to come, by GT10)
+# Result 1225_155624_weapons-slopesG5a_gt10 (part, 2 to come, by GT10)
 - branch: claude/prod-living-waters @ 4b859b79; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 16:03 UTC, whole.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_river_fall | 4b859b79 | **FAIL** rc=1 | 126 | 4.0 | 0 |
+| test_every_script_loads | 4b859b79 | pass | 116 | 3.0 | 0 |
 
 **test_river_fall** @ 4b859b79 (rc=1, 126 s)
 ```
