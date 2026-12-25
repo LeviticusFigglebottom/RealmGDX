@@ -9,6 +9,7 @@ extends SceneTree
 ##     biome A's variants falls off over 20 m or more, interfingered (the draws switch back and forth), never at a line;
 ##     the same page twice gives the same flora;
 ##   E draw calls: the kinds of far tree in the whole country (one MultiMesh each); what one block holds is printed.
+##   I a field of stone over a page's edge is the same field for both pages (each page draws its plants with a seed of its own).
 ## godot --headless --path game --script res://world/region/tests/test_biome_flora.gd [-- digest_only=1]
 
 const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
@@ -408,6 +409,7 @@ func _transitions(vw: ValleyWorld) -> void:
 	_ok(found >= 10 and lines == 0, "D every border interfingers: along the border's middle the draws switch biome at least 4 times in 160 m (fewest %d)" % switches_min)
 	_gathers(design, ch)
 	_fields(design, ch)
+	_over_edges(design, ch)
 	_yards(design, ch)
 	_pages(vw, design)
 
@@ -521,6 +523,46 @@ func _fields(design: RegionDesign, ch: RefCounted) -> void:
 					"sizes": _ok(not falls, "H planted, sizes turned round: " + what)
 					"lane": _ok(in_lane > 0, "H planted, no lane kept: " + what)
 	_ok(seen >= 1, "H %d lands have fields of stone" % seen)
+
+
+## A page draws its plants with a seed of its own, but a field of stone and a grove lie over the pages' edges: two neighbours must see
+## the same one, or it ends there in a straight line. Asked by the large block in a field's middle, and by the lanes' ground.
+func _over_edges(design: RegionDesign, ch: RefCounted) -> void:
+	var s1 := design.seed_val + 1 * 7919 - 1 * 104729
+	var s2 := design.seed_val + 2 * 7919 - 1 * 104729
+	var asked := 0
+	for b: int in ch.entries.size():
+		if ch.entries[b] == null:
+			continue
+		var e: Dictionary = ch.entries[b]
+		var gs: Array = e["gather"]
+		for k: int in gs.size():
+			if ((gs[k] as Array)[5] as Array).is_empty() or k > 0:
+				continue
+			asked += 1
+			var large := String(((gs[k] as Array)[5] as Array)[0])
+			var mids := {}
+			for gz: int in range(-int(design.half) + 60, int(design.half) - 60, 30):
+				for gx: int in range(-int(design.half) + 60, int(design.half) - 60, 30):
+					for fld: Array in ch.call(&"fields_near", gs[k], k, Vector2(gx, gz), design.seed_val + 251 + b * 13 + k):
+						var m: Vector2 = fld[0]
+						if maxf(absf(m.x), absf(m.y)) > 360.0 and (ch.call(&"fields_near", gs[k], k, m, design.seed_val + 251 + b * 13 + k) as Array).size() == 1:
+							mids[m] = true
+			for wide: bool in [true, false]:
+				ch._wide = wide
+				var got := [0, 0]
+				for m2: Vector2 in mids:
+					var c: Vector2i = ch.call(&"_cell_of", m2)
+					var row: Dictionary = design.sample_biome(m2.x, m2.y)
+					row["reed_weight"] = 0.0
+					for q in 2:
+						var pick: Array = ch.call(&"_choose_of", e, b, String(design.biome_ids[b]), m2.x, m2.y, c.x, c.y, [s1, s2][q], row, 99.0, 0.5, 0.5)
+						got[q] += int(not pick.is_empty() and String(pick[0]) == large)
+				ch._wide = true
+				var whole: bool = mids.size() >= 5 and got[0] == mids.size() and got[1] == mids.size()
+				var what := "%s, %d fields: the large block of the middle is there for one page %d times, for its neighbour %d times" % [design.biome_ids[b], mids.size(), got[0], got[1]]
+				_ok(whole == wide, ("I " if wide else "I planted, each page with its own seed: ") + what)
+	_ok(asked >= 1, "I %d lands with fields asked over the pages' edges" % asked)
 
 
 func _yards(design: RegionDesign, ch: RefCounted) -> void:

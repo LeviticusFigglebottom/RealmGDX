@@ -478,6 +478,15 @@ func _fall_at(p: Vector2) -> Vector2:
 	return g.normalized() if g.length() > 0.8 else Vector2.ZERO
 
 
+## The seed of whatever is wider than a plant (groves, clumps, fields of stone). `s` is the page's own, another on each page: a grove
+## drawn with it ended in a straight line at the page's edge, and a field of stone lost its other half there.
+func _over(s: int) -> int:
+	return design.seed_val if _wide and is_instance_valid(design) else s
+
+
+var _wide := true                      # false only where a test plants the fault
+
+
 static func _cell_of(p: Vector2) -> Vector2i:
 	return Vector2i(((p + Vector2(256.0, 256.0)) / VoxelOverworld.SCATTER_M).floor())
 
@@ -490,7 +499,7 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 		var gs0: Array = e["gather"]
 		for k0 in gs0.size():
 			if not ((gs0[k0] as Array)[5] as Array).is_empty():
-				var fell := _in_field(gs0[k0], k0, x, z, gi, gj, s, s + 251 + bi * 13 + k0)
+				var fell := _in_field(gs0[k0], k0, x, z, gi, gj, s, _over(s) + 251 + bi * 13 + k0)
 				if fell != "-":
 					return [fell, false] if fell != "" else [""]
 	var rw := float(b["rock_weight"])
@@ -505,7 +514,7 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 					p_tree *= float(b["copse"])
 		"groves":
 			var gs := float(e.get("grove_scale", 0.035))
-			var grove := ValleyLandscapeBuilder._vnoise(x * gs + 3.0, z * gs - 7.0, s + 227 + bi * 13)
+			var grove := ValleyLandscapeBuilder._vnoise(x * gs + 3.0, z * gs - 7.0, _over(s) + 227 + bi * 13)
 			p_tree = float(e.get("grove_p", 0.5)) * (0.6 + fw) if grove > float(e.get("grove_cut", 0.6)) else 0.0
 		"scattered":
 			p_tree = float(e.get("scatter_p", 0.005)) * (0.5 + fw * 2.0)
@@ -603,7 +612,7 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 		if not (fd[5] as Array).is_empty():
 			continue                                       # a field with a middle: _in_field
 		var at := float(fd[1])
-		var thick_here := (ValleyLandscapeBuilder._vnoise(x * at + 11.0 + float(k) * 5.0, z * at - 3.0, s + 251 + bi * 13 + k) - float(fd[2])) / 0.08
+		var thick_here := (ValleyLandscapeBuilder._vnoise(x * at + 11.0 + float(k) * 5.0, z * at - 3.0, _over(s) + 251 + bi * 13 + k) - float(fd[2])) / 0.08
 		if thick_here > 0.0 and _h2(gi, gj, s + 541 + k) < float(fd[3]) * minf(thick_here, 1.0) * flora_k:
 			return [_draw(fd[0], _h2(gi, gj, s + 547 + k)), bool(fd[4])]
 	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))
