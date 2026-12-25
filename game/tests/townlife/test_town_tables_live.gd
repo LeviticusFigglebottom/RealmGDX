@@ -32,7 +32,7 @@ func _sits(ev: TownEvening, name: String) -> String:
 		return name + ": he cannot sit"
 	for k in 12:
 		await c.seconds(0.25)
-		if bool(pc.call(&"on_seat")):
+		if (TownTables.who_sits(c.tl(), c.v)["sitters"] as Array).any(func(x: Dictionary) -> bool: return x["key"] == "me"):
 			break
 	var who := TownTables.who_sits(c.tl(), c.v)
 	var things := TableSets.plan(who["sitters"], TownTables.top_of(c.v, fl), who["hour"], who["people"], who["wealth"], int(who["seed"]), who["seats"], int(who["day"]))

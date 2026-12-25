@@ -78,8 +78,9 @@ static func who_sits(tl: Object, lv: Node) -> Dictionary:
 				out["people"] = String(tw.rec.get("culture", ""))
 				out["wealth"] = int(tw.rec.get("wealth", 1))
 				out["seed"] = int(tw.ctx.get("seed", 1))
-	if body.has_method(&"on_seat") and bool(body.call(&"on_seat")):
-		out["sitters"].append({"key": "me", "pos": me, "yaw": body.rotation.y})
+	var bench: Variant = body.get(&"bench")
+	if bench is BenchSeat and (bench as BenchSeat).phase == BenchSeat.SITS:      # not while he lets himself down, half turned
+		out["sitters"].append({"key": "me", "pos": (bench as BenchSeat).at, "yaw": body.rotation.y})
 	return out
 
 
