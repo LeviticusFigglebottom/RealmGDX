@@ -170,7 +170,7 @@ func _run() -> void:
 	var prompt := v.interact_prompt()
 	await D.press(&"interact")
 	await D.frames(60)
-	_ok("HE3", cost > 0 and paid == cost and (vm.owned[v.local_slot] as Dictionary).has(hid) and off < 5.0 and prompt != TownHorses.word("look") and vm.is_mounted(v.local_slot), "%s is his for %d, is led out to the road and ridden" % [HorseStock.vars_of(hid)["name"], paid],
+	_ok("HE3", cost > 0 and paid == cost and (vm.owned[v.local_slot] as Dictionary).has(hid) and off < 5.0 and prompt != TownHorses.word("look") and not prompt.contains("post") and vm.is_mounted(v.local_slot), "%s is his for %d, is led out to the road and ridden" % [HorseStock.vars_of(hid)["name"], paid],
 		"asked %d; %.1f m from her place; prompt \"%s\"" % [cost, off, prompt])
 	if vm.is_mounted(v.local_slot):
 		vm.dismount(v.local_slot, true)

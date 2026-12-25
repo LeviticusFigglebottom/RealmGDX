@@ -619,7 +619,7 @@ static func choose(recs: Array, world_seed: int) -> Dictionary:
 ## How well preset `D` fits a site's record: 0 (never) .. 1 (always when it is the one drawn).
 static func fit(D: Dictionary, rec: Dictionary) -> float:
 	var P: Dictionary = D.get("place", {})
-	if P.is_empty() or String(rec.get("kind", "")) != "" or not (P.get("pois", []) as Array).has(String(rec.get("poi", ""))):
+	if P.is_empty() or (String(rec.get("kind", "")) != "" and not bool(rec.get("first", false))) or not (P.get("pois", []) as Array).has(String(rec.get("poi", ""))):
 		return 0.0
 	var t: Array = P.get("site_tiers", [1, 6])
 	if int(rec.get("tier", 1)) < int(t[0]) or int(rec.get("tier", 1)) > int(t[1]):

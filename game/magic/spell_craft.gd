@@ -324,6 +324,15 @@ func warned(slot: int) -> bool:
 	return bool(_st(slot)["warned"])
 
 
+## Told once in the training yard that this is forbidden here (MagicLaw; kept in the save once it was said).
+func warn_yard(slot: int) -> void:
+	_st(slot)["yard_warned"] = true
+
+
+func yard_warned(slot: int) -> bool:
+	return bool(_st(slot).get("yard_warned", false))
+
+
 ## The bridge's law_fn: what the law here says of a recipe in this slot's hand ({regime, crime}).
 func law_of(slot: int, recipe: Dictionary) -> Dictionary:
 	return MagicLaw.judge(self, slot, recipe)
@@ -374,6 +383,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 		"rot_day": int(st["rot_day"]), "licence_until": int(st["licence_until"]), "casts": int(st["casts"]), "warned": bool(st["warned"])}
 	if not now.is_empty():
 		out["now"] = now
+	if yard_warned(slot):
+		out["yard_warned"] = true
 	return out
 
 
@@ -391,6 +402,8 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		return {"ok": false, "error": "PLYR[%d].spell_craft: bad schema" % s}
 	var st := {"schools": [], "forms": [], "rot_day": int(dd.get("rot_day", -1)), "licence_until": int(dd.get("licence_until", -1)),
 		"casts": maxi(0, int(dd.get("casts", 0))), "warned": bool(dd.get("warned", false))}
+	if bool(dd.get("yard_warned", false)):
+		st["yard_warned"] = true
 	if dd.get("now") is Dictionary:
 		st["now"] = (dd["now"] as Dictionary).duplicate(true)
 	for kind: String in KINDS:
