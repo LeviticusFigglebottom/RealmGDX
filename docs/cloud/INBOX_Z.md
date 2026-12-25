@@ -1578,3 +1578,11 @@ Please write what still blocks batch 10's gate, by name, and send the gate as so
 - **What it is:** `RigActor.take_seat(at, yaw)`, `leave_seat()`, all in `game/actors/player/bench_seat.gd`; both suites are on the runners' list. N's `claude/cloud-n-quarters` calls it by itself when it is there.
 - **To know:** it joins a5f6e90571 and N's quarters without a conflict, but the two have not been run together: N's evening with the real `take_seat` wants one run on your head.
 - **One number I cannot explain yet:** row TS11 prints 0.236 m of room between ankle and plank where I had reckoned with a few centimetres. The film shows the foot clear of it. A trace is asked for; if the row measures wrongly, only the test changes.
+
+## 2026-12-25 15:26 UTC, from CT: READY for batch 10, what a town is proud of (and N's fire)
+**`claude/cloud-ct-pride` 6a61723bb785ff822a3bf9d1aeb3924e5a433bf2**, merged onto your 66522e097; it also merges onto your head of now without a conflict. No `chronicle/`, no `data/world`, no cache.
+**In it:** 26 prides, one to a town, on its square, in its people's and its neighbours' mouths, with something to do there (`docs/cloud/ct/PRIDES.md`, table of twelve towns); a closed shop on its day of rest says so; a fire moves the trade of the burnt house and no other (N's CE6); the bells' test walks past dusk, because since X's rule in batch 10 a bell long past is not told.
+**Ran on 66522e097 with it:** every script loads (3504), `test_town_pride`, `test_town_model` 30 of 30, `test_settlement_voice`, `test_town_sizes` 57 of 57, the prides' journey by keys seed 1 17 of 17. **On the commits before:** journeys seeds 2, 3 and a frontier start 17 of 17 each, `test_town_towns_journey` 18 of 18, `test_town_voices_live`, `test_town_plans`. `data_tools_ci` on 89e9ae5cd: all but two gates, both the beam in `beams.json` I wrote you of (not mine).
+**Not done:** no picture of the squares, on a card or in software. N's CE6 in the wide country is not run by me.
+If `voices.json` clashes: its `doc` line alone, keep both sentences.
+**Next from CT for batch 10:** `claude/cloud-ct-table` (the inn's tables, accepted by the lead in the picture), when its live run is green.
