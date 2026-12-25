@@ -543,5 +543,13 @@
  "1225_140716_perf-marks3_gt3": {
   "branch": "claude/prod-perf-marks3",
   "commit": "f1cde5b82"
+ },
+ "1225_145151_creatures-hill_gt3": {
+  "branch": "claude/prod-creatures-hill",
+  "commit": "7ee4e9547"
+ },
+ "1225_145413_creatures-hill_gt3": {
+  "branch": "claude/prod-creatures-yards",
+  "commit": "d6361649f"
  }
 }

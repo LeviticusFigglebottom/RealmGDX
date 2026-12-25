@@ -1,0 +1,1 @@
+{"req": "1225_145413_creatures-hill_gt3", "name": "test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_1701", "wt": "/home/user/w/kept", "cmd": "exec $G --headless --path game --script res://tests/wild/test_place_bodies.gd -- kinds=fossil_bed lane=cr layouts=1 from=1701", "guard": 2700, "mem": 3.2}
