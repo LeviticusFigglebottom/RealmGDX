@@ -1,6 +1,6 @@
-# Result 1225_101454_motion-water8_gt6 (part, 1 to come, by GT6)
+# Result 1225_101454_motion-water8_gt6 (complete, by GT6)
 - branch: claude/prod-motion-water @ c2766f79; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_n_water_e2e (once, as one of the three machines), test_climb_out, test_line_climb, test_n_water_rules, 10:15 UTC. **What is not named here is free.**
 
@@ -15,6 +15,7 @@ taken by GT6: suites test_n_water_e2e (once, as one of the three machines), test
 | test_climb_out | c2766f79 | **FAIL** rc=5 | 269 | 3.1 | 0 |
 | test_line_climb | c2766f79 | pass | 84 | 3.1 | 0 |
 | test_n_water_rules | c2766f79 | pass | 141 | 4.3 | 0 |
+| test_n_water_e2e | c2766f79 | **FAIL** rc=1 | 562 | 5.0 | 0 |
 | gt6_climb_out (water_to_419) | c2766f79 | **FAIL** rc=1 | 265 | 3.1 | 0 |
 
 **test_climb_out** @ c2766f79 (rc=5, 269 s)
@@ -57,6 +58,34 @@ test_n_water_rules @ c2766f79, lines asked for:
   [PASS] CHOKE :: left: told once, the next fall is its own
   [PASS] EDGE :: nothing in the shallows, more with less air, and closing as he goes under
   [PASS] EDGE :: a line the first time in his journey, and not again -- Your arms are heavy. Make for the bank.
+```
+
+**test_n_water_e2e** @ c2766f79 (rc=1, 562 s)
+```
+  [FAIL] SWIM :: held under, the swimmer is warned, chokes while his head is down, and coughs when it is up -- gasps=0 toasts=["There\'s your skiff, tied at the jetty head. Bring her back to the jetty and you\'ll have your deposit again.", "Your lungs burn. Swim up!", "You are going under! Get to the bank!"]
+  [FAIL] SWIM :: up in time he has lost health and is on his way -- hp 100.0 -> 0.0
+```
+
+test_n_water_e2e @ c2766f79, lines asked for:
+```
+  [PASS] SWIM :: walking into the pond, the player swims -- (-78.20621, -2.6725, 34.36032)
+  [PASS] SWIM :: swimming costs stamina -- 99.3 -> 85.0
+  [FAIL] SWIM :: held under, the swimmer is warned, chokes while his head is down, and coughs when it is up -- gasps=0 toasts=["There\'s your skiff, tied at the jetty head. Bring her back to the jetty and you\'ll have your deposit again.", "Your lungs burn. Swim up!", "You are going under! Get to the bank!"]
+  [FAIL] SWIM :: up in time he has lost health and is on his way -- hp 100.0 -> 0.0
+  [PASS] SWIM :: swimming back, the player walks out of the water -- (-54.19465, 0.430124, 29.04581)
+  [PASS] DROWN :: held under past his breath the water beats him: down, not dead -- after 10.2 s, hp 0.0
+  [PASS] DROWN :: he wakes as after any other fall: its hours, its health, its wound, its price -- { "outcome": &"rescued", "victor": &"environment", "hours": 4, "hp": 0.5, "coin_taken": 0, "wound": &"", "wound_chance": 0.25, "text": "Someone found you, carried you to safety and tended your hurts. Hours have passed.", "wound_text": "" } | 0 of 524, 250 min, hp 50, (-55.0, -0.072048, 28.4)
+  [PASS] DROWN :: told in the water's words, and he is on dry land, by Wade's post if it was Wade -- Osric Wade saw you go under and had you out with a boathook. He would take nothing for it.
+  [PASS] SAVE :: the pause menu's Save Journey writes the journey
+  [PASS] SAVE :: Continue on the title loads the journey -- quick.rlmsav
+  [PASS] SAVE :: the valley comes back
+  [PASS] SAVE :: a load does not heal him -- 0.42, saved at 0.42
+  [PASS] SAVE :: a save made as he goes down has the fall in it
+  [PASS] SAVE :: the boat lies where she was left -- (-68.00669, -1.74, 41.90602) vs (-68.00669, -1.740029, 41.90602)
+  [PASS] SAVE :: the hire and its deposit are kept -- { 0: { "boat_id": 1, "deposit_cp": 20 } }
+  [PASS] SAVE :: the pause menu's Save Journey writes the journey
+  [PASS] SAVE :: Continue on the title loads the journey -- quick.rlmsav
+  [PASS] GEARSAVE :: Continue keeps the war saddle fitted and the barding bought -- { "owned": ["mail_barding", "war_saddle"], "fitted": { "barding": "no_barding", "saddle": "war_saddle" } }
 ```
 
 **gt6_climb_out (water_to_419)** @ c2766f79 (rc=1, 265 s)
