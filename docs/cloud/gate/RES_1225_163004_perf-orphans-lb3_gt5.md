@@ -13,3 +13,6 @@ Still to come: test_region_left_behind
 FAIL LB3 closed over them: nothing is left behind  [4: ["MeshInstance3D ", "Node3D ", "MeshInstance3D ", "Node3D "]]
 REGION LEFT BEHIND: FAIL (1)
 ```
+
+## Notes
+- The planted run is red as it MUST be (line 9 of the test: 'LB3 must fail, on every machine'): exactly LB3's 'closed over them: nothing is left behind' failed, with the 4 nodes left; its other rows are ok. So the planted fault is caught here. The run without the fault has its own row.
