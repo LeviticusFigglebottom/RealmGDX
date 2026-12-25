@@ -248,3 +248,33 @@ SUMMARY: 178/203 PASS, 25 FAIL
 
 **(1) bake_mouths.gd ran once (636 s): `BAKED 1428 pieces in 588 s`. The file is on branch `claude/cloud-gt8-mouth-pieces`, commit 34177d4cf6 (81b27633 and this one file: data/themes/fantasy/dungeons/mouth_pieces.json, 94299 bytes, 156 lines more).** It is not under docs/cloud/gate/files, because GT8 may push only its RES and STATUS files to the hub. Take it with `git checkout 34177d4cf6 -- data/themes/fantasy/dungeons/mouth_pieces.json`.
 
+**(2) with the baked file in place: test_db_mouths 16/16. test_db_mouths_walk (look=2) 178 of 203: every MW row is green (66 ways down to the door and out again; 13 of those rows were red on 1d8729a2). The 25 red ones are 24 of MW7 (over the hill) and the plant MW3 'a hill that knows of no passage under it'.** Whole:
+```
+  [FAIL] MW3 planted: a hill that knows of no passage under it is told
+  [FAIL] MW7 blight_crater deep_delve 6: over its hill, and under it at the door -- 4.56 m short of above the door, at (-0.12, 0.01, -8.05)
+  [FAIL] MW7 crypt_stair deep_delve 6: over its hill, and under it at the door -- 1.42 m short of above the door, at (0.0, 0.24, -4.54)
+  [FAIL] MW7 drowned_shaft hold 1: over its hill, and under it at the door -- 0.91 m short of above the door, at (0.0, 0.02, -4.92)
+  [FAIL] MW7 drowned_shaft delve 3: over its hill, and under it at the door -- 0.92 m short of above the door, at (0.0, 0.02, -5.35)
+  [FAIL] MW7 gaol_hatch delve 3: over its hill, and under it at the door -- 0.92 m short of above the door, at (0.0, 0.02, -5.67)
+  [FAIL] MW7 gaol_hatch den 1: over its hill, and under it at the door -- 0.91 m short of above the door, at (0.0, 0.02, -4.91)
+  [FAIL] MW7 hive_mound deep_delve 6: over its hill, and under it at the door -- 2.93 m short of above the door, at (-0.33, 0.63, -5.54)
+  [FAIL] MW7 ice_mouth delve 3: over its hill, and under it at the door -- 1.79 m short of above the door, at (0.0, 0.07, -4.79)
+  [FAIL] MW7 ice_mouth den 1: over its hill, and under it at the door -- 1.53 m short of above the door, at (-0.1, 0.03, -4.4)
+  [FAIL] MW7 lair_mouth den 1: over its hill, and under it at the door -- 1.03 m short of above the door, at (0.0, 0.0, -5.85)
+  [FAIL] MW7 manor_steps delve 3: over its hill, and under it at the door -- 2.29 m short of above the door, at (0.0, 0.0, -4.91)
+  [FAIL] MW7 manor_steps den 1: over its hill, and under it at the door -- 1.35 m short of above the door, at (0.0, 0.07, -4.48)
+  [FAIL] MW7 mausoleum_door deep_delve 6: over its hill, and under it at the door -- 1.86 m short of above the door, at (-0.01, 0.24, -4.92)
+  [FAIL] MW7 roost_ledge delve 3: over its hill, and under it at the door -- 1.16 m short of above the door, at (0.08, 0.05, -6.17)
+  [FAIL] MW7 roost_ledge den 1: over its hill, and under it at the door -- 1.12 m short of above the door, at (0.21, 0.07, -6.04)
+  [FAIL] MW7 ruined_stair deep_delve 6: over its hill, and under it at the door -- 2.85 m short of above the door, at (0.0, 0.01, -5.22)
+  [FAIL] MW7 ruined_stair hold 1: over its hill, and under it at the door -- 1.47 m short of above the door, at (0.0, 0.07, -4.54)
+  [FAIL] MW7 sea_cave_mouth delve 3: over its hill, and under it at the door -- 1.78 m short of above the door, at (0.0, 0.01, -5.04)
+  [FAIL] MW7 sea_cave_mouth den 1: over its hill, and under it at the door -- 1.85 m short of above the door, at (0.0, 0.0, -4.79)
+  [FAIL] MW7 sewer_grate den 1: over its hill, and under it at the door -- at the door, (0.0, -2.94, -1.81), he is taken for one buried in the hill
+  [FAIL] MW7 sewer_grate deep_delve 6: over its hill, and under it at the door -- at the door, (0.0, -2.94, -0.75), he is taken for one buried in the hill
+  [FAIL] MW7 smoking_vent delve 3: over its hill, and under it at the door -- 2.10 m short of above the door, at (0.0, 0.0, -5.23)
+  [FAIL] MW7 temple_steps den 1: over its hill, and under it at the door -- 3.42 m short of above the door, at (-0.04, 1.36, -6.61)
+  [FAIL] MW7 tower_door hold 1: over its hill, and under it at the door -- 1.01 m short of above the door, at (0.13, 0.1, -4.7)
+SUMMARY: 178/203 PASS, 25 FAIL
+```
+
