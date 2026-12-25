@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-2_gt3 (part, 21 to come, 02:05 UTC, by GT3)
+# Result 1224_233500_switch-mixed-2_gt3 (part, 20 to come, 02:09 UTC, by GT3)
 - branch: claude/pc-country-on @ 4d04747b0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Rows on 4d04747b0 begun after 00:43 UTC use T's mended test files of claude/cloud-t-switch 080afce9 (tests only, among them qa_play_lib.gd); the game itself is 4d04747b0.
@@ -11,10 +11,13 @@ Rows on 4d04747b0 begun after 00:43 UTC use T's mended test files of claude/clou
 
 **test_story_anchor_reach: SA1 red, the test's own, no fault of the game and not the switch's** (GT8 has it with REALM_REGION=0 too). At (-43.5, 5.9), on the way to the bridge, the card of the bridge toll opens: "Hold there." Bridge-warden Edwin stands in your way ... Toll 4 coppers (probe_stuck.run2 prints what is open). The walker of qa_play_lib does not go on while a card is open and nobody answers it, so all eleven places after it count as not reached. The mend: `go` answers the toll (pay, or turn round) before it walks on, as it does the road's question.
 
-8 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: probe_stuck.run2, test_first_ten_minutes, test_old_deeds_live, test_road_life_journey, test_stories_journey, test_story_anchor_reach, test_story_play_below, test_story_play_crown, test_z_belorgard_fit, test_z_e_rule
+**test_story_play_crown: P2, P5, P6 red, one cause, the test's own: the same bridge toll.** The line needs the mill (-100, 20) after dark. On four evenings he sets out at 21:00 and stops at (-46, 8) with the warden's card open and unanswered (probe_mill_21h.run2: the same walk at 21:00 from a new journey, the same card), so he never meets Ansel, the line stays open, and a week later nothing has come of it. A player pays 4 coppers and walks on. Every story whose way leads over the bridge (mill, jetty, west) will stop there until `go` in story_play_lib.gd answers the toll. The same suite with REALM_REGION=0 runs.
+
+9 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: probe_mill_21h.run2, probe_stuck.run2, test_first_ten_minutes, test_old_deeds_live, test_road_life_journey, test_stories_journey, test_story_anchor_reach, test_story_play_below, test_story_play_crown, test_z_belorgard_fit, test_z_e_rule
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| probe_mill_21h.run2 | PASS | 200 | - | 2 |
 | probe_stuck.run2 | PASS | 223 | - | 2 |
 | test_first_ten_minutes | PASS | 534 | 5.2 | 1 |
 | test_old_deeds_live | PASS | 126 | 3.8 | 2 |
