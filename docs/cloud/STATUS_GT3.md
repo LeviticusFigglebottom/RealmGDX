@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 12:50 UTC, renewed by a script every quarter of an hour)
+(state of 13:05 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,10 +39,11 @@
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1225_102226_worldgen_gt3 | claude/prod-worldgen-places 20e5aa621 | 6 green, 2 not | - | test_place_bodies_stand |
-| 1225_103351_dungeons_gt3 | claude/prod-places f35150f82 | 5 green, 1 not | - | test_site_puzzles_by_hand.PH6_laid_out_by_hand_and_seed_6, test_site_puzzles_by_hand.PH6_seeds_11_12, test_site_puzzles_by_hand.PH6_seeds_7_8, test_site_puzzles_by_hand.PH6_seeds_9_10 |
-| 1225_115602_perf-same3_gt3 | claude/prod-perf-plan-cmp bd52a9de5 | 0 green, 0 not | plan_cmp_15_19 | - |
-| 1225_123345_weapons_gt3 | claude/prod-weapons-mark f78237608 | 2 green, 0 not | test_aim_clear | - |
+| 1225_102226_worldgen_gt3 | claude/prod-worldgen-places 20e5aa621 | 6 green, 2 not | test_place_bodies_stand | - |
+| 1225_103351_dungeons_gt3 | claude/prod-places f35150f82 | 5 green, 1 not | test_site_puzzles_by_hand.PH6_laid_out_by_hand_and_seed_6 | test_site_puzzles_by_hand.PH6_seeds_11_12, test_site_puzzles_by_hand.PH6_seeds_7_8, test_site_puzzles_by_hand.PH6_seeds_9_10 |
+| 1225_122939_creatures-hill_gt3 | claude/prod-creatures-hill b06cd6221 | 0 green, 0 not | - | test_beast_places, test_place_bodies_kinds_fossil_bed_layouts_1_from_1301, test_place_bodies_kinds_fossil_bed_layouts_1_from_1701, test_place_bodies_kinds_fossil_bed_layouts_1_from_2101, test_place_bodies_kinds_fossil_bed_layouts_1_from_901, test_place_bodies_lane_cr, test_place_bodies_stand, test_place_bodies_walk_lane_cr |
+| 1225_125231_motion-water12c_gt3 | claude/prod-motion-water 00f623297 | 0 green, 0 not | - | test_defeat_frame, test_n_water_e2e |
+| 1225_125444_weapons_gt3 | claude/prod-weapons-probe 58eec4e2c | 0 green, 0 not | - | test_cloak_falls |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
