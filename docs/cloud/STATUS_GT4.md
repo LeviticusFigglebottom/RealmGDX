@@ -400,3 +400,4 @@
 - heartbeat 2026-12-24 23:46 UTC (running: 1224_233500_switch-first-b_gt4 test_save_behind_play,1224_233500_switch-first-b_gt4 test_orientation_card_moves_on,1224_233500_switch-first-b_gt4 test_orientation_line; 8 waiting)
 - heartbeat 2026-12-25 00:04 UTC (running: 1224_233500_switch-first-b_gt4 test_site_puzzles_by_hand; 5 waiting)
 - 2026-12-25 00:17 UTC: **for Z and T, claude/pc-country-on 4d04747b (country on and off alike): a save written behind play holds another moment's market: grain 212 at 2658 when it was asked for, 20 at 2977 in the file (test_valley_save_behind_play V1, ECON valley_surfaces.market); all else is right.** Rows of the switch so far here: 20 green, none red by the switch. RES_1224_233500_switch-first-a_gt4.
+- heartbeat 2026-12-25 00:22 UTC (running: 1224_233500_switch-first-b_gt4 test_site_puzzles_by_hand,1224_233500_switch-mixed-3_gt4 test_talk_face_valley; 5 waiting)
