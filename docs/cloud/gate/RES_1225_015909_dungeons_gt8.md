@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 2 to come, 04:34 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 1 to come, 04:41 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -15,6 +15,7 @@
 | test_db_kinds | PASS | 0 | 465 | 0 | 0 |
 | test_db_loot_rules | PASS | 0 | 34 | 0 | 0 |
 | test_db_site_after | **FAIL** | 1 | 53 | 0 | 0 |
+| test_dungeon_space | **FAIL** | 1 | 2641 | 0 | 0 |
 | test_lord_halls | **FAIL** | 1 | 679 | 0 | 0 |
 | test_room_blueprints | PASS | 0 | 370 | 0 | 0 |
 | test_site_closed | PASS | 0 | 1698 | 0 | 0 |
@@ -116,6 +117,13 @@ WARNING: ValleySession.load_valley: no ValleyDeeds
          [2] _run (res://world/dungeons/db/tests/test_db_site_after.gd:249)
   [PASS] A10 the rows round-trip through the save file --  
 DB_SITE_AFTER_SUMMARY: passed=35 failed=1 total=36
+```
+
+**test_dungeon_space** (rc=1, 2641 s)
+```
+  [FAIL] [S:blight] 9 levels, 63 fought rooms, all with room -- least clear: main 52, side 40, fight r 52, boss r 98; largest side 1204, build mean 15098 ms { "FIGHT_ROOM_TIGHT": 7 } ["s300:FIGHT_ROOM_TIGHT:L0R05:62<64", "s300:FIGHT_ROOM_TIGHT:L0R09:52<64", "s307:FIGHT_ROOM_TIGHT:L0R05:58<64", "s307:FIGHT_ROOM_TIGHT:L1R03:62<64", "s307:FIGHT_ROOM_TIGHT:L2R02:62<64", "s314:FIGHT_ROOM_TIGHT:L1R07:58<64"]
+  [FAIL] [S:siege_tunnel] 9 levels, 59 fought rooms, all with room -- least clear: main 49, side 37, fight r 66, boss r 98; largest side 1204, build mean 7909 ms { "WAY_LOW": 9 } ["s300:WAY_LOW:L0E02:47<48@(463, 24, 366)", "s307:WAY_LOW:L2E00:47<48@(227, 24, 602)", "s307:WAY_LOW:L2E03:47<48@(517, 24, 144)", "s314:WAY_LOW:L0E02:47<48@(722, 24, 602)", "s314:WAY_LOW:L2E03:47<48@(446, 24, 366)", "s314:WAY_LOW:L3E00:47<48@(952, 24, 366)"]
+SUMMARY: 30/32 PASS, 2 FAIL
 ```
 
 **test_lord_halls** (rc=1, 679 s)
