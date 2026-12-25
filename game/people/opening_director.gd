@@ -383,6 +383,9 @@ func enrich_dialogue_response(slot: int, person_id: int, resp: Dictionary) -> Di
 				lines[0] = {"who": npc_id, "text": tie_line, "kind": "personal_tie"}
 			else:
 				lines.insert(insert_idx, {"who": npc_id, "text": tie_line, "kind": "personal_tie"})
+			for l: Dictionary in lines:            # whoever taught him his trade does not call him new here in the same breath
+				if String(l.get("to_known", "")) != "":
+					l["text"] = l["to_known"]
 			out["lines"] = lines
 			out["personal_tie"] = {
 				"kind": String(tie.get("kind", "")),

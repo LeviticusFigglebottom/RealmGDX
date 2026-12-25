@@ -9,6 +9,7 @@ extends Node
 ## Fists kill nobody (victor kind `brawl`), and neither does a friendly bout: those stay the defeats they were.
 ## Words: themes/<theme>/realm/journeys_end.json. Per player slot; draws no number.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const WORDS := "realm/journeys_end.json"
 const NODE_NAME := "ValleyJourneysEnd"
 const SEAL_AFTER_S := 1.0           # a bout says by then that it was one
@@ -119,7 +120,7 @@ func _hand_on(plan: Dictionary) -> void:
 	log.append(row)
 	j["defeats"] = log
 	if not bool(_host.get(&"_in_save")):
-		_host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_EXIT, "The heir takes up the road", true, {"force": true})
+		_host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_EXIT, ScreenWords.w("valley.journeys_end.the_heir_takes_up_the_road"), true, {"force": true})
 	_host.set(&"_rising", false)
 	_show.call_deferred(true, String(fam.state(slot).get("full_name", "")))
 

@@ -56,6 +56,10 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 	for s: Dictionary in cast.get("stalls", []):
 		if s.has("piece_index"):
 			ctx["sellers"][String(s.get("seller", ""))] = true
+	ctx["shops"] = {}                  # houses somebody works in: he stands before their doors (SettlementCrowd._spot)
+	for r0: Dictionary in cast.get("residents", []):
+		if String(r0.get("work", "")) != "":
+			ctx["shops"][String(r0["work"])] = "work"
 	# One of each household fetches the water, by lot among those who can carry it.
 	var lot := {}
 	var residents: Array = cast.get("residents", [])
@@ -66,19 +70,20 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 			var h := String(r["household"])
 			if not lot.has(h) or u < float(lot[h][0]):
 				lot[h] = [u, String(r["id"])]
+	ctx["water"] = {}
+	for h2: String in lot:
+		ctx["water"][String(lot[h2][1])] = true
 	# Who works the land, in an order drawn once: the season's share of it goes out, in a place of ten people too.
+	# Whoever fetches the water keeps the house: a door in a village has somebody behind it by day.
 	var rank: Array = []
 	for ri2 in residents.size():
 		var r2: Dictionary = residents[ri2]
-		if String(r2.get("work", "")) == "" and not (ctx["sellers"] as Dictionary).has(String(r2["id"])) and String(r2.get("age_band", "")) in (_r("field")["ages"] as Array):
+		if String(r2.get("work", "")) == "" and not (ctx["water"] as Dictionary).has(String(r2["id"])) and not (ctx["sellers"] as Dictionary).has(String(r2["id"])) and String(r2.get("age_band", "")) in (_r("field")["ages"] as Array):
 			rank.append([_f(ctx, ri2, 2), String(r2["id"])])
 	rank.sort()
 	ctx["land"] = {}
 	for k2 in rank.size():
 		ctx["land"][String((rank[k2] as Array)[1])] = (k2 + 0.5) / rank.size()
-	ctx["water"] = {}
-	for h2: String in lot:
-		ctx["water"][String(lot[h2][1])] = true
 	return ctx
 
 
@@ -99,18 +104,21 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	var feast := bool(st.get("feast", false)) and planted != "deaf" and not CityDay._any(st, fe.get("spared", []) as Array)
 	var sorrow := bool(st.get("sorrow", false)) and planted != "deaf"
 	var green := _green(ctx, ri)
+	var fi := _r("field")
 	if not job and not seller:
 		for h0 in range(6, 18):
 			out[h0] = home                          # the plain day's strolls give way to what there is to do
 	# ---- at home to eat
 	var no := _r("noon")
+	if job and not keeper and not seller:          # (whoever keeps a chapel or a churchyard has no hours of it in the plain day)
+		for h11 in range(int((fi["from"] as Array)[1]) + 1, int((fi["until"] as Array)[1])):
+			out[h11] = ["work", String(r["work"])]
 	if job and not keeper and not seller:
 		for h1 in range(int(no["from"]), int(no["until"])):
 			out[h1] = home
 	# ---- the land
-	var fi := _r("field")
 	var ages: Array = fi["reap_ages"] if si == 2 else fi["ages"]
-	if not job and not seller and int(ctx["fields"]) > 0 and band in ages and planted != "idle" and float((ctx["land"] as Dictionary).get(id, _f(ctx, ri, 2))) < float((fi["p"] as Array)[si]):
+	if not job and not seller and int(ctx["fields"]) > 0 and band in ages and planted != "idle" and float((ctx["land"] as Dictionary).get(id, 2.0 if band != "elder" else _f(ctx, ri, 2))) < float((fi["p"] as Array)[si]):
 		var plot: Array = ["field", str(_i(ctx, ri, 3, 0, int(ctx["fields"]) - 1))]
 		for h2 in range(int((fi["from"] as Array)[si]), int((fi["until"] as Array)[si])):
 			if h2 < int(fi["noon"][0]) or h2 >= int(fi["noon"][1]):

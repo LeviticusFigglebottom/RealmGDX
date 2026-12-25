@@ -136,10 +136,13 @@ static func appoint(rec: Dictionary, cast: Dictionary, seed: int) -> void:
 	var n := int((_r("watch").get("by_tier", {}) as Dictionary).get(String(rec.get("tier", "")), 0))
 	var ent := RealmRng.hash_string(String(rec["id"])) % 100000
 	var can: Array = []
+	var at_stall := {}
+	for s0: Dictionary in cast.get("stalls", []):
+		at_stall[String(s0.get("seller", ""))] = true
 	var residents: Array = cast.get("residents", [])
 	for ri in residents.size():
 		var r: Dictionary = residents[ri]
-		if String(r.get("work", "")) == "" and String(r.get("age_band", "")) == "adult" and int(r.get("person", 0)) == 0 and String(r.get("role", "")) != "innkeep":
+		if String(r.get("work", "")) == "" and not at_stall.has(String(r["id"])) and String(r.get("age_band", "")) == "adult" and int(r.get("person", 0)) == 0 and String(r.get("role", "")) != "innkeep":
 			can.append([RealmRng.draw_f01(seed, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + 2, 0), ri])
 	can.sort()
 	var manned := {}

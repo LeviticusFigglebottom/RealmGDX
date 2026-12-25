@@ -77,22 +77,35 @@ static func places(lv: Node, slot: int, sites: Array) -> Array[Dictionary]:
 	return out
 
 
+## Where he has been, one pixel for 16 m, over the frame of the largest country (MapKnowledge.FAR_*; chart_canvas.gd lays it).
 static func fog(mk: MapKnowledge, slot: int) -> Texture2D:
 	var n := MapKnowledge.GRID
-	var bits: PackedByteArray = mk.slot(slot)["fog"]
+	var st := mk.slot(slot)
+	var bits: PackedByteArray = st["fog"]
+	var far: PackedByteArray = st.get("fog_far", PackedByteArray())
 	var key := StringName("chart_fog_%d" % slot)               # drawn again only when he has seen more
-	if mk.has_meta(key) and mk.get_meta(key)[0] == bits:
-		return mk.get_meta(key)[1]
+	if mk.has_meta(key) and mk.get_meta(key)[0] == bits and mk.get_meta(key)[1] == far:
+		return mk.get_meta(key)[2]
 	var px := PackedByteArray()
-	px.resize(n * n)
+	px.resize(4 * n * n)
 	for i in bits.size():
 		var b := bits[i]
 		if b != 0:
 			for k in 8:
 				if (b >> k) & 1 == 1:
-					px[i * 8 + k] = 255
-	var tex := ImageTexture.create_from_image(Image.create_from_data(n, n, false, Image.FORMAT_L8, px))
-	mk.set_meta(key, [bits.duplicate(), tex])
+					var c := i * 8 + k
+					px[(c / n + n / 2) * 2 * n + c % n + n / 2] = 255
+	for i in far.size():
+		var b := far[i]
+		if b != 0:
+			for k in 8:
+				if (b >> k) & 1 == 1:
+					var c := i * 8 + k
+					var at := (c / n) * 4 * n + (c % n) * 2      # one of the rim's cells is two by two of these
+					for p: int in [at, at + 1, at + 2 * n, at + 2 * n + 1]:
+						px[p] = 255
+	var tex := ImageTexture.create_from_image(Image.create_from_data(2 * n, 2 * n, false, Image.FORMAT_L8, px))
+	mk.set_meta(key, [bits.duplicate(), far.duplicate(), tex])
 	return tex
 
 

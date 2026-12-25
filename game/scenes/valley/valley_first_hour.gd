@@ -587,21 +587,18 @@ func goal() -> String:
 	return whole(g, int((_r("goal", {}) as Dictionary).get("max_chars", 96)))
 
 
-## As much of `t` as goes into `cap` letters without breaking off: whole sentences, else up to the last comma or word (QA AUDIT_9
-## no. 4: six of six steps of the first story stopped in the middle of one).
-static func whole(t: String, cap: int) -> String:
-	if t.length() <= cap:
-		return t
-	for ends: Array in [[". ", "? ", "! ", ".\" "], ["; ", ": ", ", "]]:
-		var at := -1
-		for e: String in ends:
-			var k := t.rfind(e, cap - e.length() + 1)
-			if k >= 0:
-				at = maxi(at, k + (e.length() - 1 if ends.size() == 4 else 0))
-		if at >= cap / 3:
-			return t.left(at).strip_edges() + ("" if ends.size() == 4 else ".")
-	var w := t.rfind(" ", cap - 1)
-	return t.left(w if w > 0 else cap - 1).strip_edges() + "…"
+## As many whole sentences of `g` as `cap` letters hold, and never less than the first one: a goal is not cut in the middle of a
+## sentence (QA audit 9); the plate grows with it.
+static func whole(g: String, cap: int) -> String:
+	if g.length() <= cap:
+		return g
+	var out := ""
+	for i in g.length():
+		if i == g.length() - 1 or (g[i + 1] == " " and (g[i] in ".!?" or (g[i] in "\"”" and i > 0 and g[i - 1] in ".!?"))):
+			if out != "" and i + 1 > cap:
+				break
+			out = g.left(i + 1)
+	return out
 
 
 ## "A Land at War" (experiences.json `begins`: at_war): until he has put his hand to a roll the goal is the man who calls for hands

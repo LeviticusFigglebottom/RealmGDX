@@ -8,7 +8,7 @@ extends SceneTree
 ##   ST4 BUILT    a site as the pager builds it has its stalls as nodes of their own, covered until told, no lamp of theirs in its mesh
 ##   ST5 NIGHTFALL  walked, not set: from four in the afternoon to eight in the evening minute by minute, the same rule
 ## Planted: "lit" (every stall laid out at every hour, as it was before): ST1 red.
-##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_stalls.gd [-- seeds=1,2,3,4,5 wide=1]
+##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_stalls.gd [-- seeds=1,2,3,4,5 wide=1 preset=old_empire]
 
 const Cost := preload("res://world/region/tools/wide_cost.gd")
 const REACH_M := 1.6
@@ -91,7 +91,7 @@ func _run() -> void:
 	var wide := Array(String(args.get("wide", "1")).split(",", false)).map(func(x: String) -> int: return int(x))
 	for lay: Array in seeds.map(func(x: int) -> Array: return [x, 0]) + wide.map(func(x: int) -> Array: return [x, 1]):
 		var sv: int = lay[0]
-		var got: Dictionary = Cost.lay("old_empire", sv, lay[1])
+		var got: Dictionary = Cost.lay(String(args.get("preset", "old_empire")), sv, lay[1])
 		var dz: RegionDesign = got["design"]
 		var w := FakeWorld.new()
 		var rg := FakeRegion.new()

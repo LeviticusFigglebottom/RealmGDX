@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## Where (wild_places.json `country`):
 ##   roads     along every region road (not the basin's), places at uneven gaps (road_gaps_m) of its length (the first at
-##             road_first_m plus a seeded shift), beside the road (a roadside kind) or a little off it;
+##             road_first_m plus a seeded shift; where one finds no room the next try is road_retry_m on, WC0), beside the road (a roadside kind) or a little off it;
 ##   hamlets   one place on a ring round each outlying hamlet (hamlet_ring_m past its pad);
 ##   scenic    the two scenic places of each biome (WildPlaces.SCENIC, data/surfacing/scenic.json), once each, on the pages of
 ##             that biome, last of all, round what the roads, the hamlets and the dens have (add_scenic);
@@ -212,7 +212,7 @@ func deck_of(biome: String) -> Array:
 		var row: Dictionary = row_v
 		var poi := String(row.get("poi", ""))
 		var e: Dictionary = wp.places.get(poi, {})
-		if e.is_empty() or String(e.get("template", "")) in skip or _known.has(poi) or has_mouth(poi):
+		if e.is_empty() or String(e.get("template", "")) in skip or _known.has(poi) or (has_mouth(poi) and not first):
 			continue
 		by[poi] = float(by.get(poi, 0.0)) + float(row.get("weight", 1.0))
 	var out: Array = []
@@ -260,6 +260,7 @@ func ground_ok(t: CountryTerrain, x: float, z: float) -> String:
 
 
 var _like_k := 1.0
+var first := false            # for a journey of the first country (RegionSwitch.first): the places as they were found then
 
 
 func _spaced(p: Vector2, poi: String, out: Array) -> bool:
@@ -271,6 +272,35 @@ func _spaced(p: Vector2, poi: String, out: Array) -> bool:
 		if d < sp or (String(o["poi"]) == poi and (d < rep or poi.begins_with(WildPlaces.SCENIC))):
 			return false
 	return true
+
+
+## A country of many short roads can end each of them before its first gap does (seeds 12, 15, 27 of forty had two places by the road):
+## then its roads are gone along once more, step by step, until road_least places stand by them.
+func _least_by_road(world_seed: int, t: CountryTerrain, out: Array, key0: int) -> void:
+	var n := out.filter(func(o: Dictionary) -> bool: return String(o["how"]) == "road").size()
+	var step := float(_r("road_retry_m", 60.0))
+	var key := key0 + 0x10000                       # draws of its own: the hamlets' and pages' stay as they are
+	for rd: Dictionary in t.roads():
+		var pts: PackedVector2Array = rd["points"]
+		var along := 0.0
+		var next := step
+		for i in range(1, pts.size()):
+			var a := pts[i - 1]
+			var seg := a.distance_to(pts[i])
+			while seg > 0.01 and along + seg >= next:
+				if n >= int(_r("road_least", 3)) or out.size() >= int(_r("max_places", 40)):
+					return
+				var at := a.lerp(pts[i], (next - along) / seg)
+				next += step
+				key += 1
+				if ground_ok(t, at.x, at.y) in ["edge", "basin", "town", "keep_out"]:
+					continue
+				var poi := _pick(world_seed, t, at, out, key)
+				var q := _beside(t, poi, at, (pts[i] - a).normalized(), key, world_seed) if poi != "" else Vector3.INF
+				if q.is_finite() and _spaced(Vector2(q.x, q.z), poi, out):
+					out.append(_row(poi, q, "road", {"road": String(rd["id"])}))
+					n += 1
+			along += seg
 
 
 ## No place of any kind within `m` metres of `p`?
@@ -442,16 +472,22 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 			while seg > 0.01 and along + seg >= next and out.size() < max_n:
 				var at := a.lerp(b, (next - along) / seg)
 				key += 1
-				next += _gap(world_seed, key)
-				if ground_ok(t, at.x, at.y) in ["edge", "basin", "town", "keep_out"]:
-					continue
-				var poi := _pick(world_seed, t, at, out, key)
-				if poi == "":
-					continue
-				var q := _beside(t, poi, at, (b - a).normalized(), key, world_seed)
+				var poi := ""
+				var q := Vector3.INF
+				if not ground_ok(t, at.x, at.y) in ["edge", "basin", "town", "keep_out"]:
+					poi = _pick(world_seed, t, at, out, key)
+					if poi != "":
+						q = _beside(t, poi, at, (b - a).normalized(), key, world_seed)
 				if q.is_finite() and _spaced(Vector2(q.x, q.z), poi, out):
 					out.append(_row(poi, q, "road", {"road": String(rd["id"])}))
+					next += _gap(world_seed, key)
+				elif first:
+					next += _gap(world_seed, key)
+				else:                                # no room here (a town, a mouth, a slope, water): a little further on, not a whole gap lost
+					next += float(_r("road_retry_m", 60.0))
 			along += seg
+	if not first:
+		_least_by_road(world_seed, t, out, key)
 	# round the outlying hamlets
 	var ring: Array = _r("hamlet_ring_m", [70.0, 120.0])
 	for tw: Dictionary in t.towns():

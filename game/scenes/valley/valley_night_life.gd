@@ -584,7 +584,7 @@ func _at_home(lv: Node) -> Array:
 		if a.phase != ValleyResidents.PH_INDOORS or a.summoned or a.age == "child" or res.external_hold.has(a.eid) or res.table.absent.has(a.key):
 			continue
 		var id := int(s.person_by_key(StringName(a.key)))
-		if id == 0 or not law.sentence_of(id).is_empty() or ((int(s.bonds(id, pid)) | int(s.bonds(pid, id))) & (E.B_KIN | E.B_SPOUSE | E.B_LOVER | E.B_COMPANION)) != 0:
+		if id == 0 or ValleyFriends.on_road(s, id) or not law.sentence_of(id).is_empty() or ((int(s.bonds(id, pid)) | int(s.bonds(pid, id))) & (E.B_KIN | E.B_SPOUSE | E.B_LOVER | E.B_COMPANION)) != 0:
 			continue
 		out.append(id)
 	return out
@@ -595,7 +595,7 @@ func _keeper_for(lv: Node, thief: int, night: int) -> int:
 	var best := 0
 	var bs := -1.0
 	for id: int in s.persons:
-		if id == thief or not String((s.extra.get(id, {}) as Dictionary).get("job", "")) in ["merchant", "weaver", "broker", "caravaner"] or (int(s.persons[id].flags) & E.P_ALIVE) == 0 \
+		if id == thief or s.is_visitor(id) or not String((s.extra.get(id, {}) as Dictionary).get("job", "")) in ["merchant", "weaver", "broker", "caravaner"] or (int(s.persons[id].flags) & E.P_ALIVE) == 0 \
 				or int(s.persons[id].wealth) / E.FX_ONE < 12:
 			continue
 		var r := ValleyNight.throw(_session(lv), night, id, 0, "victim")

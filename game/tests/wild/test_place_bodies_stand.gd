@@ -80,6 +80,33 @@ func _blessings(p: Variant, pl: ValleyPlaces) -> void:
 	_gate("BS10", float(after[0]) > float(before[0]) and float(after[1]) < float(before[1]) and float(after[2]) > float(before[2]) and int(after[3]) < int(before[3]),
 		"wind, his horse's, warmth and a price are felt", "%s -> %s" % [before, after])
 	boons.clear()
+	# ... and the eight that were all one luck till 25 December: each read where the game reads it.
+	var other := {"stone_calm": "calm", "deep_roots": "roots", "careful_step": "footing", "dragon_awe": "awe", "glass_chime": "call", "patience": "patience", "sharp_nose": "nose"}
+	var dull: Array[String] = []
+	for b: String in other:
+		boons.clear()
+		var plain := ValleyPlaces.felt(v, slot, other[b])
+		boons[b] = ValleyPlaces.today(v)
+		if is_equal_approx(ValleyPlaces.felt(v, slot, other[b]), plain):
+			dull.append(b)
+	boons.clear()
+	var hp := v.player_actor.vitals
+	var mended: Array[float] = []
+	for b: String in ["", "deep_roots"]:
+		if b != "":
+			boons[b] = ValleyPlaces.today(v)
+		hp.hp = hp.max_hp * 0.4
+		pl._heal(v, 0.2)
+		mended.append(hp.hp / hp.max_hp)
+	hp.hp = hp.max_hp
+	var we := WeWeatherLife.on(v)
+	we.read()
+	boons.clear()
+	var smell := we.scent()
+	boons["stone_calm"] = ValleyPlaces.today(v)
+	we.read()
+	_gate("BS12", dull.is_empty() and mended[1] > mended[0] + 0.05 and we.scent() < smell * 0.8, "each named blessing does its own thing", "dull %s, a rest mends %s, beasts find him %.2f -> %.2f" % [dull, mended, smell, we.scent()])
+	boons.clear()
 
 
 func _up(p: Variant, pl: ValleyPlaces, id: String) -> bool:

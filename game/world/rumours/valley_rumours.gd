@@ -228,8 +228,64 @@ func subjects(lv: Node) -> Array:
 				name = RumourMill.fill(hn, {"road": String((_words("way").get("roads", {}) as Dictionary).get(road, _words("way").get("road_word", "the road")))})
 			out.append({"id": "heard:" + String(e["id"]), "topic": String((topics.get("heard", {}) as Dictionary).get(String(e.get("kind", "")), "seen")),
 				"level": clampi(int(e.get("level", 2)), 1, 3), "name": name, "pos": at, "road": road, "source": "heard"})
+	_place_in_country(lv, out, near)
 	subject_count = out.size()
 	return out
+
+
+var _where := {}                     # subject id and place -> {road, words, town}
+var _where_for := ""
+
+
+## With the country open: the country's own road each subject lies on, in its words, and the town it lies by.
+func _place_in_country(lv: Node, subs: Array, near: float) -> void:
+	var cr := country_roads(lv)
+	if cr.is_empty():
+		return
+	var made := ",".join(cr.keys())
+	if _where_for != made:
+		_where_for = made
+		_where.clear()
+	for sb: Dictionary in subs:
+		var key := "%s|%s" % [sb["id"], str(sb["pos"])]
+		if not _where.has(key):                        # a place does not move: looked up once
+			var id := nearest_road(cr, sb["pos"], near) if String(sb["road"]) == "" else ""
+			_where[key] = {"road": id, "words": String((cr[id] as Dictionary)["words"]) if id != "" else "", "town": town_by(lv, sb["pos"])}
+		var at: Dictionary = _where[key]
+		if String(at["road"]) != "":
+			sb["road"] = at["road"]
+			sb["road_words"] = at["words"]
+		sb["town"] = at["town"]
+
+
+## The open country's own roads (RoadLife's records), {} without it.
+static func country_roads(lv: Node) -> Dictionary:
+	var rl := _provider(lv, "roadlife") as RoadLife
+	var out := {}
+	if rl == null:
+		return out
+	var all := rl.roads(lv)
+	for id: String in all:
+		if bool((all[id] as Dictionary).get("region", false)):
+			out[id] = all[id]
+	return out
+
+
+## The town within NEAR_TOWN_M of `p`, by name; "" when none is (or the country is not open).
+const NEAR_TOWN_M := 450.0
+static func town_by(lv: Node, p: Vector3) -> String:
+	var w: Variant = lv.get(&"world") if lv != null else null
+	var reg: Variant = (w as Object).get(&"region") if w is Object and w != null else null
+	if not (reg is Object) or not is_instance_valid(reg) or not ((reg as Object).get(&"design") is RegionDesign):
+		return ""
+	var best := ""
+	var bd := NEAR_TOWN_M
+	for h: Dictionary in ((reg as Object).get(&"design") as RegionDesign).plan.get("hamlets", []):
+		var d := (h["pos"] as Vector2).distance_to(Vector2(p.x, p.z))
+		if d < bd and String(h.get("name", "")) != "":
+			bd = d
+			best = String(h["name"])
+	return best
 
 
 func _villain_kind(lv: Node, vid: String) -> String:
@@ -265,6 +321,9 @@ func _place_level(lv: Node, pl: Object, p: Dictionary, e: Dictionary, topic: Str
 			return 2 if String(e.get("ritual", "")) != "" else 1
 		"work", "dweller":
 			return 2
+		"host":                                        # as many as really lie there
+			var men := int((p.get("site", {}) as Dictionary).get("men", 0))
+			return 3 if men >= 800 else (2 if men >= 200 else 1)
 	return 1
 
 
@@ -307,6 +366,8 @@ func tell(lv: Node, teller: Dictionary) -> Dictionary:
 	if not (t.get("pos") is Vector3):
 		var pa: Variant = lv.get(&"player_actor")
 		t["pos"] = (pa as Node3D).global_position if pa is Node3D else Vector3.ZERO
+	t["country"] = not country_roads(lv).is_empty()
+	t["town"] = town_by(lv, t["pos"])
 	if n >= mill.per_day(kind) or not mill.may_tell(seed, tid, d, n, b.open_count(slot)):
 		last_told = _retell(lv, b, slot, tid)
 		return last_told
@@ -327,7 +388,7 @@ func tell(lv: Node, teller: Dictionary) -> Dictionary:
 	var road := String(sb.get("road", ""))
 	if road != "":
 		var rds := roads(lv)
-		mk.know_road(slot, road, String((rds.get(road, {}) as Dictionary).get("klass", "lane")), "told", tick)
+		mk.know_road(slot, road, String((rds.get(road, country_roads(lv).get(road, {})) as Dictionary).get("klass", "lane")), "told", tick)
 	var dw := mill.danger_weight(String(comp["claim_topic"]))
 	if dw > 0.0:
 		mk.danger(slot, at, dw * float(comp["claim_level"]) / 3.0, tick, RumourMill.fill(String(_words("danger").get("words", "{claim}")), {"claim": String(comp["text"])}), tid)
@@ -440,7 +501,25 @@ func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
 		return
 	(_views[slot] as Dictionary)[key] = true
 	if knowledge(lv).reveal(slot, pos, r) > 0:
-		ValleyFirstHour.tell(lv, String(view.get("toast", "")), "view")   # the map has it either way: paced
+		if new_height(_heights, slot, pos, float(view.get("height_m", 320.0))):
+			ValleyFirstHour.tell(lv, String(view.get("toast", "")), "view")   # the map has it either way: paced
+
+
+var _heights: Dictionary = {}        # slot -> [where he was told of the view]
+
+
+## Is this another height than those he was told of? One hill is told once, however long he walks along its back (QA AUDIT_8: eight times in
+## one ride). Remembers it when it is.
+static func new_height(told_at: Dictionary, slot: int, pos: Vector3, apart: float) -> bool:
+	var at := Vector2(pos.x, pos.z)
+	for q: Vector2 in told_at.get(slot, []):
+		if q.distance_to(at) < apart:
+			(told_at[slot] as Array).append(at)      # the hill goes on: as long as he follows it, it is the same one
+			return false
+	if not told_at.has(slot):
+		told_at[slot] = []
+	(told_at[slot] as Array).append(at)
+	return true
 
 
 func _arrive(lv: Node, b: RumourBook, mk: MapKnowledge, slot: int, pos: Vector3) -> void:

@@ -83,8 +83,7 @@ func _all() -> void:
 	var free := ValleyHamlets.free_goal(p.v)
 	await p.idle(1.5)
 	var broken: Array = []
-	for t: String in ["What You Left Behind: Sallow Jack, the green. Sallow Jack wants sixty in coin, or a name, for a letter that says who you were.",
-			"The Bakers and the Millers: Corran Pike, by the fountain of the lower market place, tomorrow at noon or a little after it", free]:
+	for t: String in ["What You Left Behind: Sallow Jack, the green. Sallow Jack wants sixty in coin, or a name, for a letter that says who you were.", free]:
 		var w := ValleyFirstHour.whole(t, 96)
 		if w.length() > 96 or not (w.ends_with(".") or w.ends_with("!") or w.ends_with("?") or w.ends_with("\"")) or not t.begins_with(w.trim_suffix(".")):
 			broken.append(w)
