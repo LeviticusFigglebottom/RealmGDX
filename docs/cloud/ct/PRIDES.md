@@ -52,7 +52,7 @@ pin worth six at one in three) and the ball in the wall (ten at one in eight), e
 | What | Result |
 | --- | --- |
 | By keys, seeds 1, 2, 3 and a frontier start of seed 1 (`test_town_pride_journey`) | 17 of 17 each: he rides in, reads the board, walks to the thing, does the deed, pays, hears it from its people and from the neighbours, saves, loads, comes back the next day |
-| 36 near countries (`test_town_pride`, planted faults in it) | every town its own, a free place on every square, 19 m from the middle at the most |
+| 12 near countries, 36 places (`test_town_pride`, planted faults in it) | every town its own, a free place on every square, 19 m from the middle at the most |
 | `town_lint` H01 to H07 | clean, 14 planted faults |
 
 **No picture yet, on a card or in software.** How the twenty-six things look in the game's light nobody has seen; `docs/cloud/ct/PHOTOS.md` says where to stand.
