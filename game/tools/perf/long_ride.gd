@@ -40,6 +40,12 @@ class Mark extends Node:
 
 func _turn(whose: String) -> void:
 	var now := Time.get_ticks_usec()
+	var w: Variant = _who.get(whose)
+	if w == null:
+		_who[whose] = [now - _mark_at, 1]
+	else:
+		w[0] += now - _mark_at
+		w[1] += 1
 	if now - _mark_at >= PART_US:
 		_parts.append([now - _mark_at, whose])
 	_mark_at = now
@@ -85,6 +91,51 @@ func _mark_all() -> void:
 
 
 ## [whose, ms] of a frame's turns, each name once, the longest first.
+var _who := {}                              # whose -> [us of all its turns, how many turns]
+var _who_us := 0.0
+var _who_n := 0
+var _mon := {}                              # what the engine says of itself, summed over the looks
+var _mon_n := 0
+const MONITORS := {"the frame's scripts and nodes, ms": Performance.TIME_PROCESS, "physics, ms a step": Performance.TIME_PHYSICS_PROCESS,
+	"ways, ms": Performance.TIME_NAVIGATION_PROCESS, "nodes": Performance.OBJECT_NODE_COUNT, "objects": Performance.OBJECT_COUNT,
+	"bodies awake": Performance.PHYSICS_3D_ACTIVE_OBJECTS, "body pairs": Performance.PHYSICS_3D_COLLISION_PAIRS,
+	"drawn things": Performance.RENDER_TOTAL_OBJECTS_IN_FRAME, "draw calls": Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME,
+	"triangles": Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME, "ways' agents": Performance.NAVIGATION_AGENT_COUNT,
+	"drawing's own ms on the processor": -1, "drawing's preparation, ms": -2}
+
+
+## Every frame of the ride, not only the long ones: whose turns they were made of. This table goes with every batch.
+func _count_frame(us: int) -> void:
+	_who_us += us
+	_who_n += 1
+	if _who_n % 30 == 0:
+		_mon_n += 1
+		for k: String in MONITORS:
+			var id: int = MONITORS[k]
+			var v := 0.0
+			if id >= 0:
+				v = Performance.get_monitor(id as Performance.Monitor) * (1000.0 if k.contains("ms") else 1.0)
+			elif id == -1:
+				v = RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid())
+			else:
+				v = RenderingServer.get_frame_setup_time_cpu()
+			_mon[k] = float(_mon.get(k, 0.0)) + v
+
+
+func _tell_who() -> void:
+	var ks := _who.keys()
+	ks.sort_custom(func(a: String, b: String) -> bool: return _who[a][0] > _who[b][0])
+	var named := 0.0
+	for k: String in ks:
+		named += _who[k][0]
+	var n := maxf(_who_n, 1.0)
+	print("WHO %d frames, %.2f ms each: %.2f ms of them told below" % [_who_n, _who_us / n / 1000.0, named / n / 1000.0])
+	for k: String in ks.slice(0, 70):
+		print("WHO %7.3f ms a frame, %6.2f turns a frame  %s" % [_who[k][0] / n / 1000.0, _who[k][1] / n, k])
+	for k: String in _mon:
+		print("MON %12.2f  %s" % [_mon[k] / maxf(_mon_n, 1.0), k])
+
+
 func _whose(parts: Array) -> Array:
 	var by := {}
 	for t: Array in parts:
@@ -255,6 +306,7 @@ func _run() -> void:
 		var parts := _parts
 		_parts = []
 		_mark_new()
+		_count_frame(now - prev)
 		var ms := (now - prev) / 1000
 		ms_all.append((now - prev) / 1000.0)
 		gpu_all.append(RenderingServer.viewport_get_measured_render_time_gpu(vr))
@@ -381,6 +433,7 @@ func _run() -> void:
 	card_most = maxi(card_most, _leg({"to": "(the time is out)"} if not tour.is_empty() else {"to": "the whole ride"}, ms_all, gpu_all, (Time.get_ticks_usec() - leg_from) / 1.0e6))
 	ms_ride.append_array(ms_all)
 	_leg({"to": "ALL"}, ms_ride, PackedFloat32Array([0.0]), (Time.get_ticks_usec() - t0) / 1.0e6)
+	_tell_who()
 	var names := worst.keys()
 	names.sort_custom(func(a: String, b: String) -> bool: return worst[a][2] > worst[b][2])
 	for nm: String in names.slice(0, 20):
