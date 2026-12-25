@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 00:41 UTC, by GT5; 30 of 38)
+# Result 1224_233500_switch-valley_gt5 (partial, 00:43 UTC, by GT5; 31 of 38)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -34,8 +34,9 @@
 | test_ws5b_market_price | PASS | 80 | 2.7 | 0 | 0 |
 | test_ws5c_one_purse | PASS | 270 | 3.8 | 0 | 2 |
 | test_sellsword_muster_journey | **red** (exit 7) | 1881 | 4.1 | 1 | 1 |
+| test_war_band_journey_REGION_0 | **red** (exit 4) | 1125 | 3.7 | 0 | 1 |
 
-Still to come: test_ws5b_granary_mesh_alone, test_overhaul_p6b_live_combat, test_living_valley_integrated, test_war_band_journey_REGION_0, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
+Still to come: test_ws5b_granary_mesh_alone, test_overhaul_p6b_live_combat, test_living_valley_integrated, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
@@ -104,6 +105,18 @@ SCRIPT ERROR: Invalid access to property or key 'choice_selected' on a base obje
   [FAIL] MUSTER :: a quick save and load keep the march (saved with the band) and the levy's line — saved 0, marching {  }
   [FAIL] MUSTER :: when the host meets the enemy the battle opens (dev entry, 720 hours) and the levy's line is taken down
   [FAIL] MUSTER :: when the host meets the enemy the battle opens (dev entry, 720 hours) and the levy's line is taken down
+```
+
+### test_war_band_journey_REGION_0: failing lines
+```
+  [FAIL] JOURNEY :: the valley's realm is at war (the Kingdom of Yrorwick) — enemies [], host 0
+  [FAIL] JOURNEY :: the valley's realm is at war (the Kingdom of Yrorwick) — enemies [], host 0
+  [FAIL] BATTLE :: the muster card offers to march with the realm's host
+  [FAIL] BATTLE :: the muster card offers to march with the realm's host
+  [FAIL] BATTLE :: the slot marches with the host — {  }
+  [FAIL] BATTLE :: the slot marches with the host — {  }
+  [FAIL] BATTLE :: a battle of the realm's real hosts is on the field around the player (dev entry fallback)
+  [FAIL] BATTLE :: a battle of the realm's real hosts is on the field around the player (dev entry fallback)
 ```
 
 ## Notes
