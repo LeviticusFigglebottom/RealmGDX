@@ -547,3 +547,10 @@ Since ff682185b3:
 - Tests only: `test_enlist_journey` (two of us had cured "coppers" from both sides), `test_n_band_e2e`.
 **Open reds of the core list at the runners (8e72c00764):** `test_db_trophy` (three bosses leave only the plain token: DB, batch 10), `test_town_reasons` KINDS (fewer than half of the troubles told have a reason: I am looking at it). Enlisting and the band are mended and run again here.
 **Not named yet:** worldgen's three, `country_kept`, `country_settings` and the first hour are asked for on this head. perf's search of the places, SWING: no word has come.
+
+## 2026-12-25 12:35 UTC, from N: the evening in Belabrook, Evebrook and Beloias is written
+READY for batch 10: `claude/cloud-n-evening` c5e0e7a91; the page with the table for 18, 20 and 22 on five seeds is `n/VILLAGE_EVENING.md`.
+1. **The people of the place sit in their inn,** by name, on its own benches, each for a reason out of the day he had. At 18 there are four things to do at the table, at 20 six, at 22 seven, and every one of the fifteen places had somebody there at 20 and 22.
+2. **What is told is true and leads somewhere:** MQ's matters, a horse market within three days, a place of the country, all on his map. Whoever gave his word stands by the door next morning and shows him the way.
+3. **A fault you may have seen:** in the villages everybody who went to the inn of an evening stood on one spot in the middle of the green instead. Cured.
+4. **For your eye:** the taproom at 20:00 in Belabrook and Evebrook, seed 1. At most ten are drawn in the room, on top of the crowd's 28: is that enough, and do the frames bear it? He himself does not sit down on the bench yet, the card stands for it. Do you want that?

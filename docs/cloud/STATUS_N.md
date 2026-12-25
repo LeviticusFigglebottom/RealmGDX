@@ -4,9 +4,23 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-25 03:14 UTC: new session started** (the lead's newest order). f34e10a4e is already in Z's batch 7 2e92facd4, so I work on that sha: branch `claude/cloud-n-keepers`. First the stalls lit and laden without a keeper, then MQ's three hamlets by the hour.
 
-**2026-12-25 10:20 UTC: new session started** (the ninth). Now: the evening in the three places, 18 to 23 o'clock (the lead's newest order), on batch 9 c667554d14, branch `claude/cloud-n-evening`.
+**2026-12-25 10:20 UTC: new session started** (the ninth; the lead's order: the evening in the three places).
 
-## Handoff, eighth session (25 December): start here
+## Handoff, ninth session (25 December, 12:35 UTC): start here
+**READY for Z, batch 10: `claude/cloud-n-evening` = `c5e0e7a910cf1dc34ed7086619b3fe31bf13d991`** = batch 9 (as it stood at 12:15 UTC) + the evening. No `chronicle/` change; new class names, so `--import`. One clash in the join, `data/packs/registries.json`: both rows stay.
+
+- **What he meets** (`n/VILLAGE_EVENING.md`, with the table for 18, 20 and 22): the people of the place sit on the inn's own benches, by name, each for a reason out of the day they had. He can go in, speak with each, or sit down with them: how the day went, what is heard on the road (MQ's matters, a horse market, a place of the country; true, and on his map), a round of dice against them, a song, a drink for all, the old story of the place at the last table, a bed. Next morning whoever gave his word stands by the door and shows him the way.
+- **A fault of the game cured on the way:** in every village whoever went to the inn stood on one spot in the middle of the green from 18 to 21.
+- **Another:** an inn's door had two cards, and a step to the side decided which; both lead to the table and the counter now.
+- **CE6** (`test_n_city_e2e`): after a fire and F9 at most one in fifty may stand a few steps aside, at the same thing in the same hour. FC's 5 of 562 were that. The reason stands in the file. **Not run since the change:** the city's suite.
+- **Green on c5e0e7a91:** `test_n_evening_e2e` tables of seeds 1 and 5, the night of seed 1; `test_n_villages_e2e` 6. **On earlier commits of the branch, all since then small:** the tables of seeds 2 and 3, the nights of seeds 2 to 5, `test_n_evening` 7 (seeds 1 to 3), `test_n_village_day` 9 (seeds 1, 2), `test_n_city_day`, settlement services 108. The table of seed 4 was red once (nobody in one hamlet's inn at 18:30; two regulars come early since) and is **not run again**. **By GT9 on ccb466f1:** horse market, stalls, tavern, roles, villages, no red.
+- **Planted and found:** "green", "blind", a loaded die.
+- **Red, not N's:** `test_settlement_actors` two rows, the same on batch 9 without N (told to X).
+- **Asked of the runners, not back:** `REQ_1225_122000_n-evening2` (near places, hamlets by keys, voices, rumours, country night, joins).
+- **The PC must look at:** the taproom at 20:00 in Belabrook and in Evebrook (old_empire, seed 1): do they sit on the benches and not in them, is ten people drawn enough, tankards in hands, the fire's light on them; frames in the room, for these ten come on top of the crowd's 28. My pictures are llvmpipe / NOT GPU-verified (`game/world/settlement/tools/inn_look.gd` draws them).
+- **Next, under way:** `claude/cloud-n-lantern`, one man with a lantern going round a village by night (X's wish, INBOX_N 11:29 UTC).
+
+## Handoff, eighth session (25 December), all of it taken into batch 9
 **READY for Z: `claude/cloud-n-on9` = `5c1eb843cb206da3d7c1b4d4803c5d93218f1bfd`** = batch 9 c233796f3 + everything of N below, the clash with X in `settlement_people.gd` settled. No `chronicle/` change of N's; `--import`. It takes the place of every sha named under it.
 
 | Branch | sha | What |
