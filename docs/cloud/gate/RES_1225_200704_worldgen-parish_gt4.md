@@ -1,6 +1,6 @@
-# Result 1225_200704_worldgen-parish_gt4 (part, 20:16 UTC, 10 to come)
+# Result 1225_200704_worldgen-parish_gt4 (part, 20:17 UTC, 9 to come)
 - branch: claude/prod-worldgen-shapes-ten; run on a1620d62; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 0 pass, 6 not green; SCRIPT ERROR 3
+- 1 pass, 6 not green; SCRIPT ERROR 3
 
 **GT6 was first with test_parish (both), test_every_script_loads and test_quarters seeds=8,6** (RES_1225_200704_worldgen-parish_gt6: the line of test_parish that does not load, its cure, and the rows of a mended copy). They ran here too before I saw it, and say the same. Mine is the rest: test_quarters seeds=9,2, settlement_doors, hamlets_whole, settlement_planner, square_plans, house_overlaps, parish_cost.
 The pictures go to the branch claude/cloud-gt4-parish-plans and not to the hub: I may push only results and my status there.
@@ -13,6 +13,7 @@ The pictures go to the branch claude/cloud-gt4-parish-plans and not to the hub: 
 | test_quarters seeds=8,6 | seeds=8,6 | RED (exit 1) | 178 | 3.1 | 0 | - | a1620d62 |
 | test_quarters seeds=9,2 | seeds=9,2 | RED (exit 1) | 169 | 3.1 | 0 | - | a1620d62 |
 | test_settlement_doors seeds=1 | --fixed-fps 60 seeds=1 | RED (exit 1) | 182 | 4.7 | 0 | - | a1620d62 |
+| test_hamlets_whole | - | PASS | 123 | 3.0 | 0 | - | a1620d62 |
 
 test_parish seeds=1,3, the failing lines:
 ```
@@ -49,4 +50,4 @@ FAIL seed 1: 52 of 53 have a clear way at knee height from the step before the d
 SUMMARY 15/16
 ```
 
-To come: test_hamlets_whole, test_settlement_planner, square_plans, house_overlaps old_empire, house_overlaps dark_age, house_overlaps free_cities, house_overlaps frontier_colonies, house_overlaps shattered_provinces, house_overlaps daggerfall_classic, parish_cost
+To come: test_settlement_planner, square_plans, house_overlaps old_empire, house_overlaps dark_age, house_overlaps free_cities, house_overlaps frontier_colonies, house_overlaps shattered_provinces, house_overlaps daggerfall_classic, parish_cost
