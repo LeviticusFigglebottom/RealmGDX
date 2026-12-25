@@ -4,6 +4,8 @@
 
 **Taken by GT9, 15:51 UTC: test_aim_clear, test_every_script_loads, test_shot_as_drawn, test_throwing.** What is not named here is free.
 
+**All four are green; test_shot_as_drawn whole,** the 16 rows that were red on e736eda8 (1225_114016) with it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_aim_clear [--fixed-fps 60] | 5daf6d5c | pass | 265 | 4.7 | 0 |
