@@ -100,6 +100,9 @@ var _wolf_tokens: CombatBrain.TokenPool = null   # one lunge at a time for the p
 var _bandit_home := Vector3.ZERO
 var _wolf_home := Vector3.ZERO
 var wolves_lie_low := false
+## Cloud Y (the lead, 25 December): by day in a calm world the wood's pack starts on nobody, but he meets it (_wary_wolf).
+var wolves_wary := false
+var wolf_lure := 0.0             # 0..1: he limps, bleeds, runs or carries raw meat (ValleyPlaces): they come nearer
 var _wolf_front_angle := 0.0
 var _water: FoeWater = null        # cloud SK magic: rivers, ice and bridges as the foes see them
 ## Set by the AiDirector from the player's RigActor each tick: sneak, walk, run or sprint ("" = use the sprint flag).
@@ -1975,7 +1978,7 @@ func awareness_rows(pos: Vector3) -> Array:
 				or not (wolf or String(f["kind"]) == "bandit"):
 			continue
 		var knows := bool(f.get("aggro", false))
-		if not knows and (bool(f.get("held", false)) or (wolf and wolves_lie_low) or (not wolf and not f.has("side") and in_truce(pos))):
+		if not knows and (bool(f.get("held", false)) or (wolf and (wolves_lie_low or wolves_wary) and not f.has("pack")) or (not wolf and not f.has("side") and in_truce(pos))):
 			continue
 		out.append({"id": String(f["id"]), "name": String(f.get("display_name", "")), "dist": _flat_dist(f["pos"] as Vector3, pos),
 			"notice_m": WOLF_AGGRO_RADIUS_M if wolf else BANDIT_AGGRO_RADIUS_M, "knows": knows, "wolf": wolf})
@@ -3010,7 +3013,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	var state := String(w["state"])
 	w["held"] = has_target and bool(row.get("held", false))
 
-	if (not wolves_lie_low or w.has("pack")) and not bool(w["held"]) and not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
+	if (not (wolves_lie_low or wolves_wary) or w.has("pack")) and not bool(w["held"]) and not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
 		if dist <= WOLF_AGGRO_RADIUS_M * float(row.get("scent", 1.0)):
 			_alert_wolf_pack(id)
 			state = String(w["state"])
@@ -3151,6 +3154,13 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 					pos += to_slot.normalized() * minf(sp * dt, to_slot.length())
 					move_spd = sp
 			pos = _brain_separate(w, pos, pack)
+	elif wolves_wary and not wolves_lie_low and not w.has("pack") and has_target and _wary_wolf(w, role, player_pos, dist, dt):
+		_wolf_tokens.release(id, sim_time)
+		var step: Vector3 = w["wary_step"]
+		frame = String(w["wary_frame"])
+		pos += step * dt
+		move_spd = step.length()
+		w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(step.x, step.z) if move_spd > 3.0 else yaw_to_p, 5.0 * dt)
 	else:
 		_wolf_tokens.release(id, sim_time)
 		var ppts: Array = w["patrol_points"] as Array
@@ -3226,6 +3236,72 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	if wn != null and is_instance_valid(wn):
 		wn.position = pos
 		wn.rotation = Vector3(0.0, float(w["yaw"]), 0.0)
+
+
+const WARY_SEE_M := 34.0         # they stand up at this distance
+const WARY_KEEP_M := 17.0        # ... and let him come no nearer than this; half of it when he limps, bleeds, runs or smells of meat
+const WARY_LOOK_S := 9.0         # so long they look at one who stands his ground
+const WARY_GONE_M := 42.0        # gone off, they lie down again this far from him
+
+
+## The pack by day in a calm world. It stands up at the wood's edge and looks, its alpha gives voice once; it goes off when he comes on,
+## or when he has stood his ground a while; it keeps nearer to one who limps. It never springs. True while it has eyes for him;
+## leaves its step (m/s) and look in the record.
+func _wary_wolf(w: Dictionary, role: String, from: Vector3, dist: float, dt: float) -> bool:
+	var mood := String(w.get("wary", ""))
+	var away: Vector3 = (w["pos"] as Vector3) - from
+	away.y = 0.0
+	away = away.normalized() if away.length_squared() > 0.0001 else Vector3(0.0, 0.0, 1.0)
+	w["wary_step"] = Vector3.ZERO
+	w["wary_frame"] = "stand"
+	if mood == "":
+		if dist > WARY_SEE_M:
+			return false
+		w["wary"] = "look"
+		w["wary_t"] = 0.0
+		wary_seen += 1 if role == "alpha" else 0
+		mood = "look"
+	w["wary_t"] = float(w["wary_t"]) + dt
+	var keep := WARY_KEEP_M * (1.0 - 0.5 * clampf(wolf_lure, 0.0, 1.0)) + (0.0 if role == "alpha" else 2.5)
+	if mood == "look":
+		if role == "alpha" and float(w["wary_t"]) < float(_brain.pack("deepwood").get("howl_s", 1.2)):
+			w["wary_frame"] = "howl"
+		elif dist < keep - 3.0 or (float(w["wary_t"]) > WARY_LOOK_S and wolf_lure < 0.5):
+			for o: Dictionary in _wolves:                   # one goes, all go
+				if not o.has("pack") and String(o.get("wary", "")) != "":
+					o["wary"] = "off"
+		elif dist > keep + 1.0 and wolf_lure >= 0.5:
+			w["wary_step"] = -away * 1.9
+		elif dist > WARY_SEE_M + 8.0:
+			w["wary"] = ""
+	if String(w["wary"]) == "off":
+		w["wary_frame"] = "stand"
+		if dist >= WARY_GONE_M:                              # they lie down there and let him be until he has been out of their sight a while
+			w["wary_t"] = 0.0
+			w["wary"] = "rest"
+		else:
+			w["wary_step"] = away * (4.2 if dist < WARY_KEEP_M else 2.2)
+	elif String(w["wary"]) == "rest":
+		if dist < WARY_KEEP_M:
+			w["wary"] = "off"
+		elif dist > WARY_GONE_M + 25.0 or float(w["wary_t"]) > 90.0:
+			w["wary"] = ""
+			return false
+	return true
+
+
+var wary_seen := 0               # how often a pack stood up so (tests, the overlay)
+
+
+func set_wolves_wary(on: bool, lure := 0.0) -> void:
+	wolf_lure = lure
+	if on == wolves_wary:
+		return
+	wolves_wary = on
+	for w: Dictionary in _wolves:
+		w.erase("wary")
+	if on and _wolf_tokens != null:
+		_wolf_pack_break_off()
 
 
 ## The id of the wolf already running in for its lunge ("" when the ring is whole).
