@@ -443,7 +443,7 @@ func reach_water_y(x: float, z: float) -> float:
 		return -INF
 	var f: VoxelTerrainField = bel.voxel_field
 	var w := Water.reach_top(design, f, int(floor((x - f.x0) * 2.0)), int(floor((z - f.z0) * 2.0)))
-	return Water.level(design, x, z, w) if w > -999.0 else -INF
+	return Water.drawn(design, x, z, w) if w > -999.0 else -INF
 
 
 ## The river's surface over a point, as it is drawn there, or -INF where there is no water. The level is the place's own,

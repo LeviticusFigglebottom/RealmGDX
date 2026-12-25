@@ -89,10 +89,13 @@ func _bars(sheets: Array, tell := false) -> Array:
 			if n[q].y < 0.5:
 				if absf(v[q].y - v[q + 2].y) < 0.5 and absf(v[q].z - ValleyLandscapeBuilder.FALLS_LIP_Z) > 2.0:      # (the lip of Belorgard's own falls is one)
 					out[0] += 1
-					if said < 16 and tell:
-						said += 1
+					if low.size() < 30 and tell:
 						var p := (v[q] + v[q + 2]) * 0.5
-						low.append("(%.2f, %.2f) %.2f m" % [p.x, p.z, absf(v[q].y - v[q + 2].y)])
+						var over := p + n[q] * 0.25
+						var under := p - n[q] * 0.25
+						var bf := bel.voxel_field
+						low.append("(%.2f, %.2f) to %s %.2f..%.2f; ground %.2f, beyond %.2f; edge %.2f, beyond %.2f" % [p.x, p.z, "ENWS"[int(n[q].x < -0.5) * 2 + int(absf(n[q].z) > 0.5) * (1 if n[q].z < 0.0 else 3)],
+							minf(v[q].y, v[q + 2].y), maxf(v[q].y, v[q + 2].y), bf.surface_at(under.x, under.z), bf.surface_at(over.x, over.z), bf.river_edge_at(under.x, under.z), bf.river_edge_at(over.x, over.z)])
 						var o := PackedFloat64Array()
 						o.resize(RegionDesign.O_N)
 						d._river(p.x, p.z, o)
