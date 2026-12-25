@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-2_gt8 (part, 11 to come, 02:06 UTC, by GT8)
+# Result 1224_233500_switch-mixed-2_gt8 (part, 10 to come, 02:09 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_q6_morning_errand | PASS | 0 | 151 | 0 | 1 |
 | test_rumours_journey | PASS | 0 | 182 | 0 | 1 |
 | test_story_anchor_reach | **FAIL** | 1 | 315 | 0 | 1 |
+| test_story_bots | PASS | 0 | 762 | 0 | 0 |
 | test_story_engine | PASS | 0 | 36 | 0 | 1 |
 | test_story_fight | PASS | 0 | 87 | 0 | 1 |
 | test_story_hours | PASS | 0 | 33 | 0 | 0 |
@@ -52,6 +53,14 @@ PASS SA3 planted: the middle of the Flagon is told from an open place
 STORY ANCHOR REACH: 3 checks, 1 failed
 WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_story_bots** (rc=0, 762 s)
+```
+  crown: 45 plays, 3.2 choices and 127 days a play, endings { "torn": 5, "iron": 16, "refused": 1, "crowned": 7, "passed": 9, "old_king": 5, "council": 2 }, killed claimant(Brana of Torunholt) -> done/torn
+  crown: 40 plays, 3.6 choices and 12 days a play, endings { "torn": 5, "iron": 14, "refused": 1, "crowned": 6, "passed": 8, "old_king": 4, "council": 2 }, killed claimant(Petra of Feniastead) -> done/torn
+  crown: 40 plays, 3.6 choices and 79 days a play, endings { "passed": 10, "iron": 14, "refused": 1, "crowned": 6, "old_king": 4, "torn": 3, "council": 2 }, killed claimant(Bertha of Moreholt) -> done/passed
+SUMMARY 14/14
 ```
 
 **test_story_engine** (rc=0, 36 s)
