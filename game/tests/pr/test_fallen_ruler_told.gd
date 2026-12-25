@@ -109,9 +109,10 @@ func _go() -> void:
 		ch.call(&"advance_days", MONTH)
 		f = _throne()
 		if not f.is_empty() and int(f.days) <= MONTH:
+			var ev := int(f.event)
 			ch.call(&"advance_days", MONTH)
 			f = _throne()
-			if not f.is_empty():
+			if not f.is_empty() and int(f.event) == ev:      # another fell within the month: a month after that one, then
 				break
 	v.session.sync_all()
 	await d.frames(6)
