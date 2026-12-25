@@ -1,7 +1,7 @@
 # RES 1225_102115_perf-horse1_gt7
-- **in work, 1 to go**, GT7, 2026-12-25 19:08 UTC. claude/prod-perf-mounts 7f92c69b5. **Taken by GT7, 10:23 UTC: test_every_script_loads, test_horse_asks, test_horse_ride, test_horse_river, test_horse_river_country, test_whistle_town, test_ride_beats_running, test_dg_earth_e2e, test_dg_country_e2e, test_valley_mounts.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 19:10 UTC. claude/prod-perf-mounts 7f92c69b5. **Taken by GT7, 10:23 UTC: test_every_script_loads, test_horse_asks, test_horse_ride, test_horse_river, test_horse_river_country, test_whistle_town, test_ride_beats_running, test_dg_earth_e2e, test_dg_country_e2e, test_valley_mounts.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **7 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
+- **7 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
 
 - `test_horse_asks` HA1: the spots asked twice are down to 1 of 400 steps (planted 801), 14.1 questions a step against 16.1; the row wants none twice.
 - `test_dg_earth_e2e` HITCH: 8.6 ms of 8 allowed, with two games beside: a time, no verdict.
@@ -12,6 +12,8 @@
     - HORSE ASKS: FAIL (1)
 - `test_dg_earth_e2e` rc 1, 488 s, 0 SCRIPT ERROR, peak 4884 MB, 1 beside at start
     - [FAIL] HITCH :: finished ground is put in place within 8 ms -- 8602 us, a job begun in 12479 us
+- `test_valley_mounts` rc 1, 284 s, 0 SCRIPT ERROR, peak 4707 MB, alone
+    - [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 125.6 us, idle 4.1 us, live average 195.9 us
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
