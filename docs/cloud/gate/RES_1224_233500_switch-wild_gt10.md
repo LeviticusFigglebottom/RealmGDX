@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-wild_gt10 (part, 17 to come, by GT10)
+# Result 1224_233500_switch-wild_gt10 (part, 16 to come, by GT10)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 5 red, 17 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 7
+- **4 pass, 5 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 8
 
 **Taken by GT10, 23:27 UTC: test_wild_director, test_wild_encounters_journey, test_wild_evenings_journey, test_wild_evenings_journey_2, test_wild_evenings_journey_3, test_toll_takers_strike, test_wild_hunt_journey, test_wild_places_journey, test_wild_places_reach, test_wild_places_change, test_valley_memory_data, test_valley_memory_journey.** What is not named here is free (ten suites). REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
@@ -21,6 +21,8 @@
 
 **00:30 UTC, the rest of the list too, so all of it is GT10's:** test_wild_scenic_reach, test_wild_scenic_stand, test_onward_journey, test_villain_roll, test_villains_journey, test_villain_ears, test_villains_hear_journey, test_onward_villages, test_place_troubles_journey, test_place_troubles_journey_2.
 
+test_toll_takers_strike and test_wild_places_change (4d04747b): the runner was restarted beside them, so their verdicts are from the suites' own summaries, the exit codes were not read.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_director | d7bfed25 | pass | 38 | 2.6 | 0 |
@@ -30,6 +32,7 @@
 | test_wild_evenings_journey_3 | d7bfed25 | **FAIL** rc=1 | 1317 | 4.4 | 0 |
 | test_wild_hunt_journey [--fixed-fps 60] | 4d04747b | **FAIL** rc=1 | 590 | 4.3 | 0 |
 | test_wild_places_journey | 4d04747b | **FAIL** rc=1 | 365 | 4.3 | 0 |
+| test_wild_places_change | 4d04747b | pass | 505 | 4.2 | 0 |
 | test_wild_evenings_journey -- preset=old_empire seed=11 (REALM_REGION=0) | d7bfed25 | pass | 636 | 4.5 | 0 |
 
 **test_wild_evenings_journey** @ d7bfed25 (rc=1, 1631 s)
