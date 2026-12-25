@@ -74,6 +74,8 @@ func _check_text_shaping(u: Object) -> void:
 	u.check(Grammar._lower_first("Aaron said so.", names) == "Aaron said so.", "3. _lower_first keeps first word of full name")
 	u.check(Grammar._lower_first("The Crown taxes us.", names) == "The Crown taxes us.", "3. _lower_first keeps multi-word faction name")
 	u.check(Grammar._lower_first("The sky is grey.", names) == "the sky is grey.", "3. negative control: bare determiner 'The' is lowered")
+	u.check(Grammar._lower_first("Frey of Belimar died.", []) == "Frey of Belimar died." and Grammar._lower_first("Half of Belimar burnt.", []) == "half of Belimar burnt.",
+		"3. somebody of somewhere is a name though nobody gave it; planted: half a town is none (PR BLIND_2 no. 7)")
 	u.check(Grammar._lower_first("Edged blade.", ["Ed"]) == "edged blade.", "3. negative control: word-boundary check rejects 'Ed' in 'Edged'")
 	u.check(Grammar._lower_first("{listener.name} said so.", []) == "{listener.name} said so.", "3. _lower_first keeps '{...name}' placeholder")
 	u.check(_run_op(g, "prefix", "Ivy said so.", "Well", ctx_names) == "Well, Ivy said so.", "3. prefix transform preserves ctx name")
