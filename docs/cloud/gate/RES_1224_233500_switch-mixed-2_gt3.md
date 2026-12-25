@@ -1,1 +1,12 @@
-# Result 1224_233500_switch-mixed-2_gt3 (taken by GT3, 00:29 UTC: test_first_ten_minutes test_old_deeds_live test_ruler_war test_plot_live test_walked_valley_soak test_takeover_anyone test_your_place test_play_log test_door_parking test_shipped_cache test_first_ten_minutes_stress test_core_init_counts test_voice_lines test_m_valley_homes_rules test_voice_names test_voice_slips test_road_life_journey test_quest_old_history test_ledger_as_player test_story_fight_fall test_valley_matters test_valley_matters_2 test_story_fight test_story_engine test_story_hours test_stories_journey test_story_bots test_story_claim test_story_play_war test_story_play_past test_story_anchor_reach test_story_play_crown test_story_play_below test_story_play_faith test_story_play_guilds test_story_play_wild test_wayside_journey test_rumours_journey test_z_belorgard_fit test_z_e_rule test_z_view_kept test_z_one_teacher test_q6_morning_errand test_q6_lent_arms test_z_one_on_the_way)
+# Result 1224_233500_switch-mixed-2_gt3 (part, 43 to come, 00:55 UTC, by GT3)
+- branch: claude/pc-country-on @ 4d04747b0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+Rows on 4d04747b0 begun after 00:43 UTC use T's mended test files of claude/cloud-t-switch 080afce9 (tests only, among them qa_play_lib.gd); the game itself is 4d04747b0.
+
+- the whole list is GT3's; test_shipped_cache not run (T: the switch does not reach it)
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_story_claim | PASS | 52 | 2.5 | 2 |
