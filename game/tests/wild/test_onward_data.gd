@@ -6,7 +6,8 @@ extends SceneTree
 ##   OD2  planted faults, each caught by name: a dead-end choice, an end nobody reaches, an unfilled word, money taken
 ##        unasked, a card with one way only, an unknown effect, a need nothing sets
 ##   OD3  one new thread a day, never two at once, none on the first day; planted: the rule without the day lets two begin
-##   OD4  every world tells all of them, each once, and worlds differ in which comes first
+##   OD4  a world tells its own first (when, fits), then every common one, each once, none of another kind of world; worlds
+##        differ in which comes first; planted: a fact no world has
 ##   OD5  left alone, a start and an open thread both end; not a day too soon
 ##   OD6  a choice he has not earned is not shown, one he cannot pay is shut
 ##   OD7  the state comes back from a save as it was, whole numbers whole; a broken section is refused; a thread no longer
@@ -76,17 +77,33 @@ func _run() -> void:
 	_gate("OD3", not first and second and not two and not same_day and next_day and planted_two, "one a day, one at a time, none on the first day",
 		str([first, second, two, same_day, next_day, planted_two]))
 
+	# every kind of world: its own threads first, then the common ones, none of another world's, worlds of one kind in their own order
+	var common := ids.filter(func(i: Variant) -> bool: return not (d["threads"][i] as Dictionary).has("when"))
+	var worlds := {"plain": {}, "war": {"war": 1.0}, "dead": {"dead_walk": 1.0}, "wild": {"wild_world": 0.67}, "outlaws": {"outlaw_world": 1.0}, "trade": {"trade_world": 0.5},
+		"dead at war": {"war": 1.0, "dead_walk": 1.0}}
+	var said4: Array[String] = []
 	var firsts := {}
-	var whole := true
-	for sd in range(1, 40):
-		var o := OnwardThreads.order(sd)
-		firsts[o[0]] = true
-		var srt := o.duplicate()
-		srt.sort()
-		var all := ids.duplicate()
-		all.sort()
-		whole = whole and str(srt) == str(all) and str(o) == str(OnwardThreads.order(sd))
-	_gate("OD4", whole and firsts.size() == ids.size(), "every world tells all of them, in its own order", str(firsts.keys()))
+	for wn: String in worlds:
+		var facts: Dictionary = worlds[wn]
+		var holds := func(i: String) -> bool: return ((d["threads"][i].get("when", []) as Array) + (d["threads"][i].get("fits", []) as Array)).any(func(f: Variant) -> bool: return facts.has(f))
+		var starts := {}
+		for sd in range(1, 40):
+			var o := OnwardThreads.order(sd, facts)
+			starts[o[0]] = true
+			var want: Array = ids.filter(func(i: String) -> bool: return i in common or holds.call(i))
+			var srt: Array = o.duplicate()
+			srt.sort()
+			want.sort()
+			if str(srt) != str(want) or str(o) != str(OnwardThreads.order(sd, facts)):
+				said4.append("%s %d tells %s" % [wn, sd, o])
+			if not facts.is_empty() and not holds.call(o[0]):
+				said4.append("%s %d begins with a common one" % [wn, sd])
+		firsts[wn] = starts.keys()
+	var plain_all: bool = (firsts["plain"] as Array).size() == common.size() and common.size() >= 3
+	var own_kinds: Array = ["dead", "wild", "outlaws", "trade"].map(func(k: String) -> String: return str(firsts[k]))
+	var differ: bool = own_kinds.all(func(x: String) -> bool: return own_kinds.count(x) == 1) and (firsts["dead at war"] as Array).size() == 2
+	var alien := _planted(func(x: Dictionary) -> void: x["threads"][a]["when"] = ["rainbow"], "no world has the fact")
+	_gate("OD4", said4.is_empty() and plain_all and differ and alien, "a world tells its own threads first, then all the common ones, and none of another kind of world", "%s | %s" % [firsts, said4.slice(0, 3)])
 
 	var ok5 := true
 	for id_v: Variant in ids:

@@ -12,6 +12,7 @@ const LIVE_STATES: Array[String] = ["offer", "open"]
 const RESERVED: Array[String] = ["home", "place", "Place", "dir", "dist", "road", "next", "title", "who", "sign", "lead"]
 const EFF_KEYS: Array[String] = ["money", "hp", "minutes", "standing", "standing_mag", "law", "law_report", "law_mag", "goods", "boon", "reveal", "foe", "calm"]
 const MIN_CHOICES := 2
+const WORLD_FACTS: Array[String] = ["war", "dead_walk", "wild_world", "outlaw_world", "trade_world"]      # WildWorldRead's, what kind of world it is
 
 static var _doc: Dictionary = {}
 
@@ -40,13 +41,28 @@ static func thread(id: String) -> Dictionary:
 	return (doc().get("threads", {}) as Dictionary).get(id, {})
 
 
-## The threads in the order this world tells them: the file's order, begun at another one by the world's seed.
-static func order(seed_v: int) -> Array[String]:
-	var ids: Array = (doc().get("threads", {}) as Dictionary).keys()
+## Does the world's own fact hold for this thread? `facts`: WildWorldRead's numbers, 0..1.
+static func _holds(names: Variant, facts: Dictionary) -> bool:
+	return names is Array and (names as Array).any(func(f: Variant) -> bool: return float(facts.get(String(f), 0.0)) >= 0.5)
+
+
+## The threads in the order this world tells them. First its own: those whose `when` or `fits` the facts bear out; then the common
+## ones, which have no `when`. Each part is the file's order, begun at another one by the world's seed. A thread whose `when` does
+## not hold is not told here (PR's blind readers met the same bitten man in four worlds of six).
+static func order(seed_v: int, facts: Dictionary = {}) -> Array[String]:
+	var own: Array[String] = []
+	var common: Array[String] = []
+	for id_v: Variant in (doc().get("threads", {}) as Dictionary).keys():
+		var t := thread(String(id_v))
+		if _holds(t.get("when"), facts) or _holds(t.get("fits"), facts):
+			own.append(String(id_v))
+		elif not t.has("when"):
+			common.append(String(id_v))
+	var from := RealmRng.hash_string("onward:%d" % seed_v) & 0x7FFFFFFF
 	var out: Array[String] = []
-	var n := ids.size()
-	for i in n:
-		out.append(String(ids[posmod(i + (RealmRng.hash_string("onward:%d" % seed_v) & 0x7FFFFFFF), n)]))
+	for part: Array[String] in [own, common]:
+		for i in part.size():
+			out.append(part[posmod(i + from, part.size())])
 	return out
 
 
@@ -68,17 +84,17 @@ static func live_id(runs: Dictionary) -> String:
 
 
 ## The thread that would be told next: the first of the order not told yet ("" when all are).
-static func next_id(runs: Dictionary, seed_v: int) -> String:
-	for id: String in order(seed_v):
+static func next_id(runs: Dictionary, seed_v: int, facts: Dictionary = {}) -> String:
+	for id: String in order(seed_v, facts):
 		if not runs.has(id):
 			return id
 	return ""
 
 
 ## May a new thread begin today? The first day is his own; one a day; never two at once.
-static func may_begin(st: Dictionary, day: int, seed_v: int) -> bool:
+static func may_begin(st: Dictionary, day: int, seed_v: int, facts: Dictionary = {}) -> bool:
 	return int(st.get("first_day", -1)) >= 0 and day - int(st["first_day"]) >= int(pacing("first_day", 1.0)) and day > int(st.get("begin_day", -1)) \
-		and live_id(st["runs"]) == "" and next_id(st["runs"], seed_v) != ""
+		and live_id(st["runs"]) == "" and next_id(st["runs"], seed_v, facts) != ""
 
 
 ## Which ending a live run falls to today by being left alone ("" while it still holds).
@@ -213,6 +229,10 @@ static func faults(d: Dictionary) -> Array[String]:
 				out.append("%s: left alone (%s), nothing happens" % [id, k])
 		if (t.get("place", []) as Array).is_empty():
 			out.append("%s: leads to no place" % id)
+		for k: String in ["when", "fits"]:
+			for f: Variant in (t.get(k, []) as Array):
+				if not (String(f) in WORLD_FACTS):
+					out.append("%s: no world has the fact %s" % [id, f])
 		_word_faults(out, id, t, names, said)
 	return out
 
@@ -228,7 +248,7 @@ static func _eff_faults(out: Array[String], at: String, eff: Dictionary) -> void
 static func _word_faults(out: Array[String], id: String, v: Variant, names: Dictionary, said: Dictionary, key := "") -> void:
 	if v is Dictionary:
 		for k: Variant in (v as Dictionary).keys():
-			if not (String(k) in ["names", "stand", "lapse", "place", "eff", "needs", "set"]):
+			if not (String(k) in ["names", "stand", "lapse", "place", "eff", "needs", "set", "when", "fits"]):
 				_word_faults(out, id, v[k], names, said, String(k))
 	elif v is Array:
 		for x: Variant in v:
