@@ -14,6 +14,7 @@ extends SceneTree
 ##   MOUNT     getting on starts where the hips stood beside her, never jumps, and ends on the seat
 ##   DISMOUNT  getting off starts in the saddle, never jumps, and ends standing; his knees are the seat's in the first frame, his
 ##             hands are on the pommel and the cantle until his feet are down, and none reaches out into the air
+##   HELD      getting on and off something carries him at every tick: the floor, a stirrup, the seat, or his hands on the saddle
 ##   WHISTLE   the call: the left hand comes to the mouth, the `whistle` beat is emitted
 ## Exit code = failures. Run: godot --headless --path game --script res://mounts/tests/test_ride_pose.gd
 
@@ -175,8 +176,59 @@ func _ride(a: RigActor, hb: HorseBody, secs: float, dir: Vector3, sprint := fals
 			await process_frame
 
 
+## What carries him now: "floor", "iron", "seat", "hands" (both on the saddle), or "" and how far (m) his lower sole is over the floor.
+func _held(a: RigActor, hb: HorseBody) -> Array:
+	var rest := a.rig.rest
+	var ankle := ((rest[&"hips"] as Vector3).y + (rest[&"upper_leg_l"] as Vector3).y + (rest[&"lower_leg_l"] as Vector3).y + (rest[&"foot_l"] as Vector3).y) * a.rig.scale.y
+	var low := INF
+	for side: StringName in [&"foot_r", &"foot_l"]:
+		var f := a.rig.bones[side] as Node3D
+		var turn := f.global_basis.orthonormalized()
+		for z: float in [-0.04, 0.13]:
+			low = minf(low, (f.global_position + turn * Vector3(0.0, -ankle, z)).y)
+	if low < 0.04:
+		return ["floor", low]
+	for sd: String in ["l", "r"]:
+		if _on_tread(a, hb, sd).length() * S < 0.1:
+			return ["iron", low]
+	var to := _hips(a) - hb.seat_world()
+	if Vector2(to.x, to.z).length() < 0.2 and to.y < 0.3:
+		return ["seat", low]
+	var n := 0
+	for sd: String in ["r", "l"]:
+		var q := hb.global_basis.inverse() * ((a.rig.bones[StringName("hand_" + sd)] as Node3D).global_position - hb.seat_world())
+		if absf(q.x) < 0.4 and q.y > -0.35 and q.y < 0.4 and absf(q.z) < 0.6:
+			n += 1
+	return ["hands" if n == 2 else "", low]
+
+
 func _hips(a: RigActor) -> Vector3:
 	return (a.rig.bones[&"hips"] as Node3D).global_position
+
+
+var _hung := 0
+var _hung_most := 0
+var _hung_low := 0.0
+var _by := ""
+
+
+func _carry(a: RigActor, hb: HorseBody, tick: int) -> void:
+	var by := _held(a, hb)
+	if not _by.ends_with(String(by[0]) + " ") or by[0] == "" and not _by.ends_with("- "):
+		_by += "%d:%s " % [tick, by[0] if by[0] != "" else "-"]
+	_hung = _hung + 1 if by[0] == "" else 0
+	_hung_most = maxi(_hung_most, _hung)
+	if by[0] == "":
+		_hung_low = maxf(_hung_low, float(by[1]))
+
+
+## A step or a drop may leave him in the air for a moment, no longer than a hop.
+func _told(gate: String) -> void:
+	_ok("HELD", "%s: something carries him all the way" % gate.to_lower(), _hung_most <= 6, "%d ticks at most with nothing under him, his soles %.2f m up then; %s" % [_hung_most, _hung_low, _by])
+	_hung = 0
+	_hung_most = 0
+	_hung_low = 0.0
+	_by = ""
 
 
 func _run() -> void:
@@ -241,6 +293,8 @@ func _run() -> void:
 		last_step = h.distance_to(prev)
 		peak_y = maxf(peak_y, h.y)
 		prev = h
+		_carry(a, hb, i)
+	_told("MOUNT")
 	var seat := hb.seat_world()
 	_ok("MOUNT", "the climb starts where the hips stood beside her", first.distance_to(stand_hips) < 0.06, "%.3f m" % first.distance_to(stand_hips))
 	_ok("MOUNT", "the hips never jump: at most 5.4 m/s, and no tick's step differs from the last by 2 cm", jump < 0.09 and jerk < 0.02, "largest step %.3f m, largest change %.3f m" % [jump, jerk])
@@ -407,6 +461,12 @@ func _run() -> void:
 		jump = maxf(jump, h.distance_to(prev))
 		last_step = h.distance_to(prev)
 		prev = h
+		_carry(a, hb, i)
+	_told("DISMOUNT")
+	a.rig.position.y += 0.3
+	var hung := _held(a, hb)
+	a.rig.position.y -= 0.3
+	_ok("HELD", "planted: beside her with his feet in the air nothing carries him", hung[0] == "", str(hung))
 	await _ride(a, hb, 0.5, Vector3.ZERO)
 	_ok("DISMOUNT", "in the first frame he still sits: his knee is where it was", absf(knee_now - knee_was) < 0.05 and knee_was > 0.1, "%.2f m before the hip, %.2f before" % [knee_now, knee_was])
 	_ok("DISMOUNT", "his hands are on the saddle until his feet are down", held_n >= 30 and held_off < 0.12, "%d ticks, %.3f m off at the worst" % [held_n, held_off])
