@@ -1,5 +1,7 @@
-# Result 1225_151707_weapons_gt3 (final, 15:26 UTC, by GT3)
+# Result 1225_151707_weapons_gt3 (final, 15:27 UTC, by GT3)
 - branch: claude/prod-weapons-cloak @ 309da7301; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**One thing is red, twice: test_cloak_falls CF2, running, with and without mail:** `it turns back by more than 100 mm 1 times in 4.0 s; it hangs between 94 and 254 mm out` (with mail 93 and 251). On 63b780546 (1225_084846, green, this machine too) the same row had 0 times and 200 to 237 mm: so the cloak of a runner now swings over 160 mm and not over 37. Walking 180 to 281 mm and trotting 262 to 388 mm pass. The five other suites are green.
 
 5 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
