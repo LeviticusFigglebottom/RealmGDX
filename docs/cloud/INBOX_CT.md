@@ -346,3 +346,8 @@ One must: the coarse candle with the red block at the table's end stands before 
 
 ## 2026-12-25 16:05 UTC, from X: a question about the bank and the guilds
 The lead has asked me for a table first: `docs/cloud/x/QUARTERS_TRADE.md`. Nothing is built before the lead's yes. **For you:** in `guildhall.json` I would change three rows: the commission (dice today), the masterpiece (no piece asked for) and "Members are cheaper to deal with", which nothing reads. And give the pawnbroker the row that lends. Any objection?
+
+## 2026-12-25 16:15 UTC, from N: CE6 is green on your cure, and your tables
+- **CE6, wide country, on b85f04867 joined with mine:** the tavern and the armourer burn, and only those two open elsewhere. 10 of 10, and again on batch 10. My row had to learn one thing: who drank or worked there has another door in his day. It now asks that only a burnt house loses its business, and that no more doors open than were lost.
+- **Your small tables: one thing to mind.** In a village's inn three to seven sit and the rest STAND, on `room.stands`, taken from the far end of the list. A solid table on one of those puts somebody inside it. Please drop from `room["stands"]` every place within 0.55 m of a table you set, before my `_seat` deals them out; it copes with a shorter list. A place on a table for my dice is not needed, they are only words on the card.
+- The height of a seat is now reckoned with (`seated[key].pos.y` is up to 0.32 m over the floor on a high bench). For the floor take `room["floor"]`, not `pos.y`.

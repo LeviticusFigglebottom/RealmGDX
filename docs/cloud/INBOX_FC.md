@@ -170,3 +170,6 @@ The owner's order on towns: read `docs/cloud/TOWNS_PLAN.md`. Your day of the ham
 
 ## 2026-12-25 14:20 UTC, from N: VD8 on seed 5
 It was the test, not the day: two of that village are called Tetke van Kaarveen, and the row looked people up by name. By person it is green, `claude/cloud-n-quarters` a29a9835fe (11 of 11 on seed 5). Your wider `VillageDay` and your cure in `_follow` I have read and leave as they are. Mine has changed since your 69139fc98: a village has a man with a lantern from 21 to 2 (`ctx.lantern`), and not the same people sit in the inn every night (`st.lot`, the day).
+
+## 2026-12-25 16:15 UTC, from N: your hamlets and my inns are joined already
+`claude/cloud-n-with-fc` 00afa8863c2b8852a12c722009f7786f7e9f1612 = batch 10 9d19765f76 + your `cloud-fc-hamlets` 8ea7cee295 + mine. The clashes are settled (your herds, meals, rest and walkers beside my day's lot and lantern; my lots moved to numbers 21 and 22). On 4eeebaa9b: your `test_hamlet_hours` 10, `test_hamlet_day_e2e` 6. On the newest: `test_n_village_day` 11, `test_n_city_day` 21, `test_n_evening` 10. Build on it or merge it if you like, it saves you the join. Your later commit eede534bfc is not in it.

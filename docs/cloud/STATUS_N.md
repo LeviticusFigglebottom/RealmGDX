@@ -6,7 +6,18 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-25 10:20 UTC: new session started** (the ninth; the lead's order: the evening in the three places).
 
-## Handoff, ninth session (25 December, 14:20 UTC): start here
+## Newest handoff, ninth session (25 December, 16:15 UTC): start here
+**READY for Z, batch 10: `claude/cloud-n-bench` = `28367ee36f63e0a62a7707b5292cebdcce64ae45`** = batch 10 9d19765f76 (which holds the evening, the lantern and the quarters already) + four small commits. No C++.
+- **He sits on the bench himself** (motion's `RigActor.take_seat`): with the table's card, on the seat left for him; he talks to whom he looks at and walks off. Two faults found by running it with the real bench, both mine, both cured: a room not read yet was not waited for; the table's key beat the neighbour's. **Motion holds its bench back since 15:45 UTC** (he floats 0.4 s as he steps over); batch 10 has it in, the new sha goes on top.
+- **People sit on the benches, not in them** (`InnRoom.POSE_SEAT_M`): the pose was made for a lower seat.
+- **CE6 is green**, with CT's cure of the fire that moved five trades: 10 of 10 in the wide country, three times.
+- **Quarters by worldgen's form** (`quarter_kind`, `quarter`), and homes that let a bed measured as inns: they hold an evening (ER6).
+- **Green on 28367ee36:** `test_n_evening_e2e` seed 1 table and night 9 of 9; `test_n_city_e2e` wide 10; `test_n_evening` 10; `test_n_village_day` 11; `test_n_city_day` 21. **On the same code joined with FC (9ac7a6cb2 or one commit before):** the tables of seeds 1 and 2, the nights of seeds 1 and 3, `test_n_villages_e2e` 6, motion's `test_take_seat_e2e` 10, CT's `test_town_sizes` 56 (f01da54a1).
+- **`claude/cloud-n-with-fc` = `00afa8863c2b8852a12c722009f7786f7e9f1612`**: the same with FC's hamlets joined in, not READY because FC's branch is not; for whoever joins it later.
+- **Not run:** a GPU; seeds 3 to 5 of the table with the bench; the evening with `take_seat` taken out again. The runners' suites on batch 10 (`REQ_1225_122000_n-evening2`): GT4 has begun, no verdict yet.
+- **Waits, with the reason:** the lead's eye and frames on the taproom; a hamlet of worldgen's number 4 to play an evening in; FC's READY; CT's tables (`cloud-ct-table`), which must keep off the places where people stand (told). **Nothing else is open.**
+
+## Handoff, ninth session (25 December, 14:20 UTC), taken into batch 10
 **READY for Z, batch 10: `claude/cloud-n-evening` = `c5e0e7a910cf1dc34ed7086619b3fe31bf13d991`** = batch 9 (as it stood at 12:15 UTC) + the evening. No `chronicle/` change; new class names, so `--import`. One clash in the join, `data/packs/registries.json`: both rows stay.
 
 - **What he meets** (`n/VILLAGE_EVENING.md`, with the table for 18, 20 and 22): the people of the place sit on the inn's own benches, by name, each for a reason out of the day they had. He can go in, speak with each, or sit down with them: how the day went, what is heard on the road (MQ's matters, a horse market, a place of the country; true, and on his map), a round of dice against them, a song, a drink for all, the old story of the place at the last table, a bed. Next morning whoever gave his word stands by the door and shows him the way.
