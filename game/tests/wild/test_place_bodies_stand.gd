@@ -296,7 +296,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 			break
 		await p.frames(1)
 	_gate("BS5 " + kind, pl.bodies.is_up(id) and String(pl.bodies.made_of(id)["vdigest"]) == keep and _same(st0, str(pl.store(v).place(id))), "after a load it stands as it was left", "%s %s | %s %s | floor %.3f; its spec %s | %s" % [st0, keep, str(pl.store(v).place(id)), String(pl.bodies.made_of(id).get("vdigest", "")), float(pl.bodies.rows[id].get("floor", 0.0)), spec0, _spec_told(pl, id)])
-	if people.is_empty():
+	if people.is_empty() or PoiBodyStand.PlaceFolk.has_kind(kind):       # those are asked for in test_place_folk_walk
 		return
 	await _clock(p, 23)
 	var by_night: Array = pl.bodies.people_of(id)

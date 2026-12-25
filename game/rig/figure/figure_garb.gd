@@ -20,6 +20,9 @@ const CALLINGS := {"ruler": "ruler", "priest": "priest", "guard": "guard", "merc
 const TRADES: Array[String] = ["smith", "artisan", "baker", "innkeeper", "healer", "miner", "farmer", "fisher", "woodcutter", "hunter", "herder", "bard"]
 ## Gear kits that are a trade's working dress; every other kit is armour, or somebody's own things, and is left alone.
 const CIVIL: Array[StringName] = [&"", &"working", &"aproned", &"smith", &"robed", &"child"]
+## The parts whose colour a neighbour's must differ from, and what is worn over the rest so that its colour is the one seen.
+const CLOTHES: Array[String] = ["tunic", "over", "skirt"]
+const COVERS: Array[String] = ["coat", "caftan", "cloak", "fur_cloak", "wrap_coat", "plaid", "apron_dress", "mantle"]
 const PATTERN := {"ZIGZAG": FigureOps.ZIGZAG, "STRIPES": FigureOps.STRIPES, "CHECK": FigureOps.CHECK, "DIAMOND": FigureOps.DIAMOND, "SCALES": FigureOps.SCALES, "DOTS": FigureOps.DOTS, "PLAID": FigureOps.PLAID, "ROWS": FigureOps.ROWS}
 
 static var _doc := {}
@@ -38,9 +41,9 @@ static func doc() -> Dictionary:
 
 # ---------- deciding ----------
 
-static func _pick(v: Variant, sd: int, salt: int) -> String:
+static func _pick(v: Variant, sd: int, salt: int, turn := 0) -> String:
 	var a := String(v).split("|")
-	return a[int(FigureFaces.roll(sd, 300 + salt) * a.size()) % a.size()]
+	return a[(int(FigureFaces.roll(sd, 300 + salt) * a.size()) + turn) % a.size()]
 
 
 static func _lay(on: Dictionary, row: Dictionary) -> void:
@@ -55,8 +58,149 @@ static func _lay(on: Dictionary, row: Dictionary) -> void:
 			on[k] = row[k]
 
 
-## Rewrites `out` (FigureSpec.out) in place. `sp` gives colours by name.
+## What the peoples' table says somebody of this rank and calling wears.
+static func _row(all: Dictionary, role: String, calling: String, wealth: String, sex: String, child: bool, known_by: String) -> Dictionary:
+	var row := {}
+	_lay(row, {"tint": all.get("tint", {})})
+	_lay(row, all.get("any", {}))
+	if calling != "" and all.has(calling):
+		_lay(row, all[calling])
+	else:
+		var by: Dictionary = all.get(wealth, {})
+		_lay(row, by.get("any", {}))
+		_lay(row, by.get(sex, {}))
+		var work := String((all.get("trades", {}) as Dictionary).get(role, ""))
+		if work != "" and wealth == "common" and not child:
+			_lay(row, {"tint": {"tunic": work}})
+	_lay(row, (doc().get("callings", {}) as Dictionary).get(known_by, {}))      # known by his dress whatever his people
+	return row
+
+
+## The colour of each part: drawn by who he is, and `turn` steps further on for the clothes (PlaceLooks: not his neighbour's).
+## `main`: the part everybody sees (_main); its colours go on into the people's `spare` ones, which only a turn reaches.
+static func _chosen(tint: Dictionary, sd: int, turn: int, main: String, spare: String) -> Dictionary:
+	var salt := 0
+	var chosen := {}
+	for r: String in tint:
+		salt += 1
+		chosen[r] = _pick(tint[r], sd, salt, turn if r in CLOTHES and r != main else 0)
+	if turn > 0:
+		var all := _hues(tint, main, spare)
+		# without a colour of the table's he keeps his own at first, and the first step is the first spare one
+		var at := all.find(String(chosen[main])) if chosen.has(main) else -1
+		chosen[main] = all[posmod(at + turn, all.size())] if chosen.has(main) else all[(turn - 1) % all.size()]
+	# Never one cloth from head to hem: what has a choice takes another colour than the gown.
+	var gown := String(chosen.get("tunic", ""))
+	for r: String in ["hat", "trim", "sash"]:
+		var may: PackedStringArray = String(tint.get(r, "")).split("|")
+		var its := String(chosen.get(r, ""))
+		if may.size() > 1 and its == gown:
+			chosen[r] = may[(may.find(its) + 1) % may.size()]
+	return chosen
+
+
+## Every colour the part comes in, each once: those one draws from, then the spare ones.
+static func _hues(tint: Dictionary, main: String, spare: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for c: String in (String(tint[main]).split("|") if tint.has(main) else PackedStringArray()) + spare.split("|"):
+		if not c in out and (c != "" or out.is_empty()) and not c.begins_with("="):
+			out.append(c)
+	return out
+
+
+static func _ways(tint: Dictionary, main: String, spare: String) -> int:
+	return maxi(1, _hues(tint, main, spare).size() + int(not tint.has(main)))
+
+
+static func _spare(folk: String, wealth: String) -> String:
+	return String(((doc().get("spare", {}) as Dictionary).get(folk, {}) as Dictionary).get(wealth, ""))
+
+
+## Which part the eye takes for the colour of his clothes: what covers the rest. `over`, `garb`: what the look itself says.
+static func _main(row: Dictionary, over: String, garb: String, trade: bool, child: bool, sd: int) -> String:
+	if not child:
+		garb = String(row.get("garb", garb))
+		if row.has("over") and not (trade and over in ["apron", "leather_apron", "cloak"]):
+			over = _pick(row.over, sd, 41)
+	var main := "over" if over in COVERS else "skirt" if garb in ["kilt", "wrap_skirt"] else "tunic"
+	var says := String((row.get("tint", {}) as Dictionary).get(main, ""))
+	return says.substr(1) if says.begins_with("=") else main
+
+
+## What is seen of a person's dress from across a square, `turn` steps on: {cloth, hat, turns: how many there are}. {} for one
+## whose clothes are not the table's (armour, his own things, rags): a turn changes nothing on him.
+## `known`: an empty dictionary the caller keeps while it asks one look for many turns.
+static func seen(look: NpcLook, turn: int, known := {}) -> Dictionary:
+	if known.is_empty() and not _know(look, known):
+		return {}
+	var row: Dictionary = known.row
+	var main: String = known.main
+	var chosen := _chosen(row.get("tint", {}), known.sd, turn, main, known.spare)
+	return {"cloth": String(chosen.get(main, look.slots.get(StringName(main), chosen.get("trim" if main == "over" else "tunic", "")))),
+		"hat": _pick(row.get("hat", ""), known.sd, 43, turn / int(known.ways)) if int(known.hats) > 0 else "", "turns": int(known.ways) * maxi(1, int(known.hats))}
+
+
+static func _know(look: NpcLook, known: Dictionary) -> bool:
+	var folk := String(look.recipe.get(&"culture", ""))
+	var all: Dictionary = (doc().cultures as Dictionary).get(folk, {})
+	var role := String(look.recipe.get(&"role", ""))
+	if all.is_empty() or role == "beggar" or not GearLayers.npc_kit_for(look) in CIVIL or look.feature(&"sculpt", {}).get("own_clothes", false):
+		return false
+	var child: bool = String(look.recipe.get(&"age_band", "adult")) == "child"
+	var wealth := String(look.recipe.get(&"wealth", "common"))
+	if child and wealth in ["wealthy", "noble"]:
+		wealth = "common"
+	var row := _row(all, role, "" if child else String(CALLINGS.get(role, "")), wealth, String(look.recipe.get(&"sex", "m")), child, String(look.recipe.get(&"calling", "")))
+	var sd := absi(look.seed)
+	var main := _main(row, String(look.acc(&"over", &"")), String(look.acc(&"garb", &"tunic")), role in TRADES, child, sd)
+	var spare := _spare(folk, wealth)
+	known.merge({"row": row, "sd": sd, "main": main, "spare": spare, "ways": _ways(row.get("tint", {}), main, spare),
+		"hats": String(row.get("hat", "")).split("|").size() if not child else 0})
+	return true
+
+
+## Rewrites `out` (FigureSpec.out) in place. `sp` gives colours by name. First as his people and his calling dress, then for the land
+## and the weather he is in (recipe `climate`, LandDress): one rule for everybody who is given a body.
 static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
+	_dress(sp, look, kit)
+	var land: Dictionary = (doc().get("climates", {}) as Dictionary).get(String(look.recipe.get(&"climate", "")), {})
+	if String(look.recipe.get(&"calling", "")) in (land.get("not", []) as Array):
+		return
+	if not land.is_empty() and look.archetype != &"hero" and kit in CIVIL and not look.feature(&"sculpt", {}).get("own_clothes", false):
+		_for_land(sp, land, absi(look.seed))
+
+
+## A row of `climates`: slot -> {keep: what is good enough there, take: what is put on instead, tint: its colour}.
+static func _for_land(sp: FigureSpec, land: Dictionary, sd: int) -> void:
+	var out := sp.out
+	var salt := 60
+	for slot: String in ["garb", "over", "hat", "legs", "feet", "collar"]:
+		salt += 1
+		var r: Dictionary = land.get(slot, {})
+		if r.is_empty() or String(out.get(slot, "")) in (r["keep"] as Array):
+			continue
+		var it := _pick(r["take"], sd, salt)
+		out[slot] = it
+		if slot == "hat":
+			out.feather = false
+			out.veil = false
+			out.plume = false
+		var m: StringName = {"garb": &"tunic", "over": &"over", "hat": &"hat"}.get(slot, &"")
+		if r.has("tint") and it != "" and m != &"" and (slot != "garb" or not bool(out.mats.has(m))):
+			_colour(sp, m, _pick(r["tint"], sd, salt + 20))
+	if land.has("wide"):
+		out.wide_sleeve = land.wide
+	if land.has("rolled"):
+		out.rolled = land.rolled
+	if land.has("boots"):
+		out.pieces["boots"] = maxi(int(out.pieces.get("boots", 0)), int(land.boots))
+		if not bool(out.mats.has(&"boot")):
+			_colour(sp, &"boot", "boot")
+		out.bare_legs = false
+		out.clogs = false
+
+
+static func _dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	var out := sp.out
 	out.extras = {}
 	out.bands = []
@@ -75,15 +219,6 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	var child: bool = str(out.age) == "child"
 	if child and wealth in ["wealthy", "noble"]:
 		wealth = "common"
-	var row := {}
-	_lay(row, {"tint": all.get("tint", {})})
-	_lay(row, all.get("any", {}))
-	var by: Dictionary = all.get(wealth, {})
-	_lay(row, by.get("any", {}))
-	_lay(row, by.get(out.sex, {}))
-	var work := String((all.get("trades", {}) as Dictionary).get(role, ""))
-	if work != "" and wealth == "common" and not child:
-		_lay(row, {"tint": {"tunic": work}})
 	var calling := String(CALLINGS.get(role, "")) if not child else ""
 	if arms:
 		calling = "guard"
@@ -93,19 +228,16 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 		out.over = ""
 		if folk == "imperial":
 			out.back = ""
-	if calling != "" and all.has(calling):
-		row = {}
-		_lay(row, {"tint": all.get("tint", {})})
-		_lay(row, all.get("any", {}))
-		_lay(row, all[calling])
+	var row := _row(all, role, calling, wealth, str(out.sex), child, String(look.recipe.get(&"calling", "")))
 	var trade := role in TRADES
 	var beggar := role == "beggar"
 	# colours
 	var tint: Dictionary = row.get("tint", {})
-	var salt := 0
-	for r: String in tint:
-		salt += 1
-		var c := _pick(tint[r], sd, salt)
+	var turn := int(look.recipe.get(&"turn", 0))
+	var main := _main(row, str(out.over), str(out.garb), trade, child, sd)
+	var chosen := _chosen(tint, sd, turn, main, _spare(folk, wealth))
+	for r: String in chosen:
+		var c := String(chosen[r])
 		if beggar and r != "trim":
 			continue
 		if c.begins_with("="):
@@ -197,7 +329,7 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 			_colour(sp, StringName(name), name)
 	# on the head
 	if row.has("hat") and not (trade and (out.lamp or str(out.hat) == "straw" or FigureFaces.roll(sd, 351) < 0.35)):
-		var hat := _pick(row.hat, sd, 43)
+		var hat := _pick(row.hat, sd, 43, turn / _ways(tint, main, _spare(folk, wealth)))
 		if str(out.hat) != str(hat):
 			out.feather = false
 			out.veil = false
@@ -816,16 +948,19 @@ func _hat(gr: FigureGear, kind: String) -> void:
 				for i in 4:
 					o.ell(HEAD, [au, _named("crimson"), _named("turquoise")][i % 3], _at(sd * 2.95, 5.0 - i * 0.75, 0.9), Vector3(0.24, 0.32, 0.24))
 		"crooked_hat":
-			o.loft(HEAD, g, 0, 2, [[h + 5.4, 0, -0.3, 5.0, 4.8], [h + 5.75, 0, -0.3, 4.7, 4.5], [h + 6.3, 0, -0.35, 3.2, 3.4]], {pat = FigureOps.FOLDS, pf = 5.0, ps = 0.4, pd = 0.14})
-			o.tube(HEAD, g, [[0, h + 6.4, -0.35, 2.75], [0.15, h + 8.2, -0.7, 1.9], [0.8, h + 10.0, -1.3, 1.15], [1.9, h + 11.3, -2.0, 0.62], [3.0, h + 11.3, -2.6, 0.3], [3.5, h + 10.5, -2.8, 0.14]], {k = 0.3, pat = FigureOps.FOLDS, pf = 3.0, ps = 0.35})
+			o.loft(HEAD, g, 0, 2, [[h + 5.4, 0, -0.3, 5.0, 4.8], [h + 5.75, 0, -0.3, 4.7, 4.5], [h + 6.3, 0, -0.35, 3.2, 3.4]], {pat = FigureOps.FOLDS, pf = 4.0, ps = 0.6, pd = 0.24})
+			o.tube(HEAD, g, [[0, h + 6.4, -0.35, 2.75], [-0.25, h + 7.9, -0.7, 2.05], [0.35, h + 9.1, -1.3, 1.45], [1.6, h + 9.9, -2.0, 0.95], [2.9, h + 9.5, -2.7, 0.6], [3.7, h + 8.4, -3.0, 0.3]], {k = 0.3, pat = FigureOps.FOLDS, pf = 2.6, ps = 0.6, pd = 0.16})
 			gr._ring(t, 6.05, 6.75, 3.1, {mode = FigureOps.SHELL, thick = 0.2})
 			o.box(HEAD, _named("ochre"), _at(-1.2, 8.0, 1.2), Vector3(0.6, 0.6, 1.2), 0.0, {mode = FigureOps.PAINT, only = g, rot = Vector3(0, 0, 0.3)})
 			_feather(_named("leaf"), _named("ochre"), _at(-2.7, 6.4, 0.9), Vector3(-0.35, 1, -0.4), 2.4, 0.42)
 		"mushroom":
-			var cp := _named("crimson")
-			o.ell(HEAD, cp, _at(0, 6.4, -0.3), Vector3(4.7, 2.7, 4.7), {pat = FigureOps.DOTS, pf = 0.42, mat2 = _named("snow")})
-			o.box(HEAD, _named("cream"), _at(0, 3.6, 0), Vector3(9, 2.5, 9), 0.0, {mode = FigureOps.CUT, only = cp})
-			o.loft(HEAD, _named("cream"), 0, 2, [[h + 5.7, 0, -0.3, 3.2, 3.4], [h + 6.3, 0, -0.3, 4.3, 4.3]], {pat = FigureOps.STRIPES, pf = 1.4, ps = 0.5})
+			# a felt cap of that shape: pressed, sat on, darker at the edge, a few pale flecks of wool in it
+			o.loft(HEAD, g, 0, 2, [[h + 5.3, 0, -0.3, 4.3, 4.3], [h + 5.75, 0.05, -0.35, 4.75, 4.65], [h + 6.7, 0.15, -0.45, 4.3, 4.2], [h + 7.7, 0.3, -0.6, 3.0, 2.9], [h + 8.35, 0.4, -0.7, 1.3, 1.3]], {pat = FigureOps.FOLDS, pf = 4.0, ps = 0.55, pd = 0.2})
+			o.ell(HEAD, g, _at(1.3, 8.1, 0.9), Vector3(1.3, 0.8, 1.2), {mode = FigureOps.CUT, only = g})
+			o.box(HEAD, g, _at(0, 3.5, 0), Vector3(9, 2.0, 9), 0.0, {mode = FigureOps.CUT, only = g})
+			o.loft(HEAD, _named("bark"), 0, 2, [[h + 5.4, 0, -0.3, 3.2, 3.4], [h + 5.8, 0, -0.3, 3.9, 3.9]], {pat = FigureOps.STRIPES, pf = 1.4, ps = 0.4})
+			for p: Array in [[-2.7, 6.9, 2.4, 0.5], [1.0, 6.6, 3.9, 0.38], [3.3, 6.8, 0.6, 0.45], [-3.6, 6.4, -1.2, 0.36], [-0.6, 7.9, -2.6, 0.45]]:
+				o.ell(HEAD, _named("sand"), _at(p[0], p[1], p[2]), Vector3.ONE * float(p[3]) * 1.5, {mode = FigureOps.PAINT, only = g, shade = -0.25})
 		"leaf_hat":
 			var lf := _named("leaf")
 			o.loft(HEAD, lf, 0, 2, [[h + 5.2, 0, -0.3, 5.5, 5.5], [h + 5.5, 0, -0.3, 5.2, 5.2], [h + 6.8, 0, -0.35, 3.0, 3.0], [h + 8.9, 0, -0.4, 0.5, 0.5]], {pat = FigureOps.STRIPES, pf = 0.7, ps = 0.5, mat2 = _named("forest")})

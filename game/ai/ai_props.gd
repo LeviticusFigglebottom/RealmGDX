@@ -107,37 +107,37 @@ const FIT := {
 }
 
 
-## The sack goes over the shoulder (back_sack.gd puts it on the back each frame).
-static func _sack() -> Node3D:
-	var mi := AiVoxelModels.make("sack")
+## A staff somebody leans on, standing: it slides through his fist until its foot is on the ground (`ground_y`), whatever his
+## height and however he holds it. `walks`: the swung staff is gripped where it was made to be. After the pose is set.
+static func foot_down(staff: Node3D, ground_y: float, walks: bool) -> void:
+	var mi := staff.get_node_or_null(^"Mesh") as MeshInstance3D if staff != null else null
 	if mi == null:
-		return null
+		return
+	if not staff.has_meta(&"foot_y"):
+		staff.set_meta(&"foot_y", (mi.transform * mi.mesh.get_aabb()).position.y)
+		staff.set_meta(&"grip_y", mi.position.y)
+	var up := staff.global_basis.y
+	var slide := 0.0
+	if not walks and up.y > 0.7:
+		slide = clampf((staff.global_position.y + up.y * float(staff.get_meta(&"foot_y")) - ground_y) / up.y, -0.3, 0.6)
+	mi.position.y = float(staff.get_meta(&"grip_y")) - slide
+
+
+## A tankard that stands on a table instead of hanging in a fist (TableThings): the middle of its foot at `at`, its handle
+## turned by `yaw`: from handle to body is +z then. (In the model the mouth is at +z, the foot three voxels under the fist
+## and the middle of the body five beyond it.)
+static func tankard_at(at: Vector3, yaw: float) -> Transform3D:
+	var k := float(FIT[&"tankard"].size)
+	var foot := Vector3(0.0, -5.0 * S, AiVoxelModels.mesh("tankard").get_aabb().position.z)
+	var turn := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -PI / 2.0) * Basis.from_scale(Vector3.ONE * k)
+	return Transform3D(turn, at - turn * foot)
+
+
+## The sack goes over the shoulder (back_sack.gd makes it and puts it on the back each frame).
+static func _sack() -> Node3D:
 	var out := Node3D.new()
-	out.name = "Prop_sack"
 	out.set_script(preload("res://ai/back_sack.gd"))
-	var belly := Node3D.new()
-	belly.name = "Belly"
-	mi.name = "Mesh"
-	var box := mi.mesh.get_aabb() if mi.mesh != null else AABB()
-	mi.position = -box.get_center()
-	belly.add_child(mi)
-	out.add_child(belly)
-	var neck := MeshInstance3D.new()
-	neck.name = "Neck"
-	var bm := BoxMesh.new()
-	bm.size = Vector3(1.0, 1.0 / AiVoxelModels.S, 0.9) * AiVoxelModels.S
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#84745a")
-	mat.roughness = 1.0
-	bm.material = mat
-	neck.mesh = bm
-	neck.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	out.add_child(neck)
-	out.set(&"sack", belly)
-	out.set(&"neck", neck)
-	var neck2 := neck.duplicate() as MeshInstance3D
-	out.add_child(neck2)
-	out.set(&"neck2", neck2)
+	out.name = "Prop_sack"
 	return out
 
 

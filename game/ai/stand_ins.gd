@@ -10,11 +10,15 @@ extends Node3D
 ##   si.person("chief", {role = &"guard", gear_kit = &"outlaw"}, at, yaw, &"idle_look", &"spear")
 ##   si.beast("wolf", at, yaw, "stand")
 ##   si.prop("camp_tent", at, yaw)
+##   si.send("chief", way, yaw, &"sack", &"sack")              # he walks there and takes that up
 
 const DRAW_M := 80.0            # further than this nobody is posed or shown
 const POSE_FAR_M := 30.0        # beyond this a body is posed every third frame
 const LOOK_M := 7.0             # within this a person turns the head to whoever comes
 const TURN_DEG := 60.0
+const WALK_MPS := 1.15
+const ON_THE_GROUND: Array[StringName] = [&"sit_ground"]
+const LOADED: Array[StringName] = [&"sack", &"carry", &"lantern", &"staff"]    # poses that go on while he walks
 
 var host: Node = null
 var _people: Dictionary = {}    # id -> {person, pos, yaw, kind, prop, rig, look, anim, t}
@@ -64,6 +68,74 @@ func drop_person(id: String) -> void:
 
 func has_person(id: String) -> bool:
 	return _people.has(id)
+
+
+## Sends somebody along a way over the ground (world points with their heights, the first where he stands). He walks as the town's
+## people do (PathWalk); at its end he takes up `kind` with `held` in his hand, facing `yaw`. With or without a display.
+## `brings` is what he has in his hand on the way.
+func send(id: String, way: PackedVector3Array, yaw: float, kind: StringName, held: StringName, brings := &"", pace := WALK_MPS) -> void:
+	if not _people.has(id) or way.size() < 2:
+		return
+	var flat := PackedVector2Array()
+	var cum := PackedFloat32Array()
+	for i in way.size():
+		flat.append(Vector2(way[i].x, way[i].z))
+		cum.append(0.0 if i == 0 else cum[i - 1] + flat[i].distance_to(flat[i - 1]))
+	var walk := PathWalk.new()
+	walk.start(flat.slice(1), flat[0])
+	_hand(_people[id], brings)
+	_people[id]["route"] = {"walk": walk, "way": way, "cum": cum, "yaw": yaw, "kind": kind, "held": held, "pace": pace}
+
+
+func on_way(id: String) -> bool:
+	return (_people.get(id, {}) as Dictionary).has("route")
+
+
+## Where somebody is now (INF: nobody of that name).
+func pos_of(id: String) -> Vector3:
+	return _people[id]["pos"] if _people.has(id) else Vector3.INF
+
+
+func _walk_on(w: Dictionary, dt: float) -> void:
+	var r: Dictionary = w["route"]
+	var walk: PathWalk = r["walk"]
+	var going := walk.step(dt, float(r["pace"]))
+	var cum: PackedFloat32Array = r["cum"]
+	var way: PackedVector3Array = r["way"]
+	var i := clampi(cum.bsearch(walk.s), 1, cum.size() - 1)
+	var y := lerpf(way[i - 1].y, way[i].y, clampf(inverse_lerp(cum[i - 1], cum[i], walk.s), 0.0, 1.0) if cum[i] > cum[i - 1] else 1.0)
+	w["pos"] = Vector3(walk.pos.x, PathWalk.climb((w["pos"] as Vector3).y, y, walk.speed, dt), walk.pos.y)
+	w["speed"] = walk.speed
+	if going:
+		if walk.dir != Vector2.ZERO:
+			w["yaw"] = PathWalk.turn(float(w["yaw"]), atan2(walk.dir.x, walk.dir.y), dt)
+		return
+	w["pos"] = way[way.size() - 1]
+	w["speed"] = 0.0
+	w["yaw"] = PathWalk.turn(float(w["yaw"]), float(r["yaw"]), dt, 3.0)
+	if absf(angle_difference(float(w["yaw"]), float(r["yaw"]))) > 0.03:
+		return
+	w["kind"] = r["kind"]
+	_hand(w, r["held"])
+	w.erase("route")
+
+
+## The same place, other work.
+func set_task(id: String, kind: StringName, held: StringName) -> void:
+	if _people.has(id) and not on_way(id):
+		_people[id]["kind"] = kind
+		_hand(_people[id], held)
+
+
+func _hand(w: Dictionary, held: StringName) -> void:
+	if w["held"] != held:
+		w["held"] = held
+		if w["rig"] != null:
+			_give(w["rig"], held)
+
+
+func _give(rig: CrowdRig, held: StringName) -> void:
+	rig.hold(&"weapon_r", AiProps.make_prop(held) if held != &"" else null)
 
 
 ## The drawn body of a person (null until the factory has built it).
@@ -168,6 +240,9 @@ func _culture() -> StringName:
 
 
 func _process(dt: float) -> void:
+	for id: String in _people:
+		if (_people[id] as Dictionary).has("route"):
+			_walk_on(_people[id], dt)
 	if not shown():
 		return
 	_tick += 1
@@ -208,17 +283,33 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 	w["owed"] = float(w.get("owed", 0.0)) + dt
 	if not rig.visible or (d > POSE_FAR_M and _tick % 3 != 0):
 		return
+	if w.has("speed"):
+		var an := w["anim"] as RigAnimator
+		rig.global_position = w["pos"]
+		rig.rotation.y = float(w["yaw"])
+		an.speed = float(w["speed"])
+		an.local_vel = Vector3(0, 0, an.speed)
+	var walks := w.has("route")
+	var kind: StringName = w["kind"]
+	if walks:
+		kind = &"carry" if w["held"] == &"basket" else (w["held"] if w["held"] in LOADED else &"")
+	var sits := kind in ON_THE_GROUND
+	(w["anim"] as RigAnimator).sit = kind if sits else &""
 	var pose: Dictionary = (w["anim"] as RigAnimator).evaluate(float(w["owed"]))
 	w["owed"] = 0.0
 	if w["look"] != null:
-		pose = NpcAssembler.apply_posture(pose, w["look"], false, 7.0)
-	ResidentPoses.apply(pose, w["kind"], float(w["t"]), rig.leg_drop_m)
-	if d < LOOK_M:                                   # whoever comes up is looked at, as far as a neck turns
+		pose = NpcAssembler.apply_posture(pose, w["look"], sits, 7.0)
+	if sits and (w["person"] as Dictionary).get("calling", "") == "bather":
+		kind = &"soak"
+	ResidentPoses.apply(pose, kind, 0.0 if kind == &"staff" and not walks else float(w["t"]), rig.leg_drop_m)      # (who stands does not swing it)
+	if d < LOOK_M and not walks:                                 # whoever comes up is looked at, as far as a neck turns
 		var to := wrapf(atan2(pp.x - (w["pos"] as Vector3).x, pp.z - (w["pos"] as Vector3).z) - float(w["yaw"]), -PI, PI)
 		if absf(rad_to_deg(to)) < TURN_DEG * 1.6:
 			w["head"] = lerpf(float(w.get("head", 0.0)), clampf(rad_to_deg(to), -TURN_DEG, TURN_DEG), minf(1.0, dt * 4.0))
 			pose[&"head"] = Vector3((pose.get(&"head", Vector3.ZERO) as Vector3).x, deg_to_rad(float(w["head"])), 0.0)
 	rig.set_pose(pose)
+	if w["held"] == &"staff":
+		AiProps.foot_down(rig.held(&"weapon_r"), rig.global_position.y, walks)
 
 
 func _build(id: String, w: Dictionary) -> void:
@@ -237,9 +328,7 @@ func _build(id: String, w: Dictionary) -> void:
 	rig.global_position = w["pos"]
 	rig.rotation.y = float(w["yaw"])
 	if w["held"] != &"":
-		var p := AiProps.make_prop(w["held"])
-		if p != null:
-			rig.hold(&"weapon_r", p)
+		_give(rig, w["held"])
 	if _style == null:
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	var anim := RigAnimator.new(_style).fit(rig)
