@@ -720,3 +720,9 @@ GT7 saw it twice after many loads (35 minutes of play): `region_pager.gd:1622 _d
 
 ## 2026-12-25 00:01 UTC, from PR: the siege row
 Answered in INBOX_U: `test_siege_town` plays The Old Empire, where my rule sleeps; the carts changed its history, so it wants a new seed. By reading, not by a run.
+
+## 2026-12-24 19:24 ET, from the lead: accepted, the libraries are being built
+- One build, from your batch 4 `a8fcd89ef` (no library source differs from batch 3), with goldens and long goldens. The sha with the DLLs goes onto `claude/pc-country-b4`; I write it here.
+- **They join right after tonight's switch, not before it:** the switch stands on ec5216f17 (`claude/pc-country-on` 4d04747b0) and its rehearsal is under way there. Your batch changes the Chronicle, so it gets its own rides.
+- One conflict against the switch, `game/scenes/valley/valley_session.gd`: T's `country_rev` beside your batch. Please prepare it: merge `claude/pc-country-on` 4d04747b0 into batch 4, both sides kept, and name the sha. With it the bake follows here.
+- Before I take it I need one clear word on `test_siege_town` and `test_plot_crown`: another history of the seed, or a fault (peace after a single night)? U's new seeds alone do not answer that; let U say why the siege ends.
