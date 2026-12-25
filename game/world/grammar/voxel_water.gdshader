@@ -28,6 +28,9 @@ uniform vec3 shore_stone : source_color = vec3(0.46, 0.44, 0.41);
 uniform vec3 shore_mud : source_color = vec3(0.27, 0.23, 0.16);
 uniform vec3 shore_turf : source_color = vec3(0.35, 0.45, 0.18);
 uniform float gain = 0.6;
+uniform vec3 shore_wood : source_color = vec3(0.27, 0.31, 0.13);      // the floor of the home land's woods, down to the water there
+uniform bool home_woods = false;     // Belorgard: where its woods lie (VoxelTerrainField._forest_floor, its numbers)
+uniform vec3 stony = vec3(0.0, 0.0, -1.0);      // x, z, radius: a plunge pool, its bank stones and mud a man's height up
 uniform float shore_gain = 0.5;      // voxel_terrain.gdshader's albedo_gain
 uniform float sky_gain = 0.42;       // how much of the sky the surface gives back
 uniform float clarity = 0.7;         // 0 a bog .. 1 a mountain tarn
@@ -175,13 +178,20 @@ void fragment() {
 		vec3 stone = shore_stone;
 		vec3 mud = shore_mud;
 		vec3 turf = shore_turf;
+		float wood = 0.0;
+		if (home_woods) {
+			float moss = max(smoothstep(58.0, 108.0, wpos.x) * smoothstep(74.0, 122.0, wpos.z), max(smoothstep(85.0, 140.0, -wpos.z) * 0.85, smoothstep(115.0, 165.0, -wpos.x) * 0.8));
+			wood = smoothstep(-0.08, 0.08, moss - 0.30 - 0.45 * vnoise(wpos.xz * 0.07 + vec2(-3.0, 8.0)) + (n2 - 0.5) * 0.1);
+			turf = mix(turf, shore_wood, wood);
+		}
+		float rocky = 1.0 - smoothstep(stony.z * 0.7, max(stony.z, 0.01), distance(wpos.xz, stony.xy) + (n1 - 0.5) * 6.0);
 		float white = 0.0;                   // the snow on that turf
 		if (region_look) {
 			vec3 up1 = vec3(0.0, 1.0, 0.0);
 			sand = look_recolour(lk_pal(look_def_row, 41).rgb, 41, wpos, up1, 6.0);
 			stone = look_recolour(lk_pal(look_def_row, 37).rgb, 37, wpos, up1, 2.0);
 			mud = look_recolour(lk_pal(look_def_row, 45).rgb, 45, wpos, up1, 6.0);
-			turf = look_ground(lk_pal(look_def_row, 1).rgb, 1, wpos, wnrm.y > 0.3 ? wnrm : up1, 10.0, 0.05, lk_trodden(0), white);     // as steep as it is: like the ground beside it
+			turf = look_ground(lk_pal(look_def_row, wood > 0.5 ? 13 : 1).rgb, wood > 0.5 ? 13 : 1, wpos, wnrm.y > 0.3 ? wnrm : up1, 10.0, 0.05, lk_trodden(0), white);     // as steep as it is: like the ground beside it
 			// Snow that faces a high sun is held back as voxel_terrain.gdshader holds it.
 			float over_sun = max(dot(wnrm, sun_dir), 0.0) / max(sun_dir.y, 0.2) - 1.0;
 			turf *= 1.0 - white * smoothstep(0.3, 0.6, sun_dir.y) * (1.0 - 1.0 / (1.0 + 0.9 * max(over_sun, 0.0)));
@@ -194,6 +204,7 @@ void fragment() {
 		vec3 sand_c = mix(sand, mud, clamp(smoothstep(-0.05, -0.7, over + (n1 - 0.5) * 0.3) * 0.8 + smoothstep(0.45, 0.75, n1) * 0.35, 0.0, 1.0)) * (0.90 + 0.20 * n2);
 		vec3 bed = mix(bank_c, sand_c, beach);
 		float drift = smoothstep(0.30, 0.62, tnoise(wpos.xz * 0.33 + 40.0)) * smoothstep(0.5, 0.15, over) * smoothstep(-1.1, -0.2, over);
+		drift = max(drift, rocky * smoothstep(1.5, 0.7, over + (n1 - 0.5) * 0.5) * smoothstep(-0.8, -0.1, over) * (0.45 + 0.55 * n2));
 		vec2 bump = vec2(0.0);
 		float peb = 0.0;
 		if (dist < 45.0) {
@@ -223,12 +234,12 @@ void fragment() {
 			bump *= 1.0 - smoothstep(20.0, 45.0, dist);
 		}
 		// The bank's own turf hangs down over the top of it.
-		float grown = smoothstep(0.0, 0.16, over - mix(0.07, 0.36, beach) + (n1 - 0.5) * mix(0.16, 0.40, beach) + (n2 - 0.5) * 0.14);
+		float grown = smoothstep(0.0, 0.16, over - mix(0.07, 0.36, beach) - rocky * 0.75 + (n1 - 0.5) * mix(0.16, 0.40, beach) + (n2 - 0.5) * 0.14);
 		// Where feet go down to the water (COLOR.g) it is trodden off: earth, damp below and dry above, with a ragged edge.
 		float trod = smoothstep(0.30, 0.62, COLOR.g + (n1 - 0.5) * 0.35 + (n2 - 0.5) * 0.30);
 		vec3 earth = mix(mud * 0.90, mud * 1.10 + vec3(0.055, 0.022, 0.0), smoothstep(0.2, 1.3, over + (n1 - 0.5) * 0.6)) * (0.80 + 0.34 * n2);
 		bed = mix(bed, earth, trod * (1.0 - peb) * smoothstep(-0.1, 0.15, over));
-		bed = mix(bed, turf * (0.80 + 0.34 * n2), grown * (1.0 - peb) * (1.0 - trod));
+		bed = mix(bed, turf * (0.80 + 0.34 * n2) * (0.88 + 0.24 * h21(floor(wpos.xz * 8.0))), grown * (1.0 - peb) * (1.0 - trod));
 		col = bed;
 		float wash = lapping + 0.05;
 		float wet = 1.0 - smoothstep(wash, wash + 0.20 + 0.10 * n2, over);
