@@ -683,5 +683,13 @@
  "1225_192412_z-b10-last_gt3": {
   "branch": "claude/cloud-z-batch10",
   "commit": "267183680"
+ },
+ "1225_193230_creatures-hill-d_gt3": {
+  "branch": "claude/prod-creatures-yards",
+  "commit": "f27eb3ad2"
+ },
+ "1225_193804_worldgen-twenty_gt3": {
+  "branch": "claude/cloud-z-batch10",
+  "commit": "267183680"
  }
 }

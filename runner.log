@@ -824,3 +824,6 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 19:35:14 1225_192412_z-b10-last_gt3 {'name': 'test_n_water_rules', 'verdict': 'PASS', 'rc': 0, 'sec': 117, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '19:35'}
 19:37:36 1225_192412_z-b10-last_gt3 {'name': 'test_grounded_props', 'verdict': 'PASS', 'rc': 0, 'sec': 140, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '19:37'}
 19:37:50 1225_192412_z-b10-last_gt3 {'name': 'test_country_kept', 'verdict': 'PASS', 'rc': 0, 'sec': 655, 'peak': 4.7, 'se': 0, 'leak': True, 'beside': 0, 'end': '19:37'}
+19:45:53 1225_192412_z-b10-last_gt3 {'name': 'test_valley_site_dungeon_mount', 'verdict': 'PASS', 'rc': 0, 'sec': 484, 'peak': 6.1, 'se': 0, 'leak': True, 'beside': 1, 'end': '19:45'}
+19:47:48 1225_193230_creatures-hill-d_gt3 {'name': 'test_beast_places', 'verdict': 'red', 'rc': 1, 'sec': 69, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:47'}
+19:51:14 1225_192412_z-b10-last_gt3 {'name': 'test_sk_magic_law', 'verdict': 'PASS', 'rc': 0, 'sec': 319, 'peak': 4.8, 'se': 0, 'leak': True, 'beside': 1, 'end': '19:51'}
