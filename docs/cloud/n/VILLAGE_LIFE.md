@@ -10,7 +10,7 @@ Order: lead, 24 December 20:10 ET ("a village must feel different from the city,
 5. **13:00 to 18:00** The fields again; **14:00 to 17:00** the children on the green.
 6. **17:00** The well once more.
 7. **18:00 to 21:00** The one tavern; an open fire on the green has a few by it until ten.
-8. **22:00 to 05:00** Nobody is abroad. No watch, no bell, no crier.
+8. **22:00 to 05:00** Nobody is abroad but the last table on its way home at eleven, and in a village (no smaller place) one man with a lantern: from nine to two he goes from door to door, the inn's first, a door an hour, and sleeps into the morning (`claude/cloud-n-lantern`). No bell, no crier.
 
 ## What makes it no small city
 | | City (`CityDay`) | Village (`VillageDay`) |

@@ -567,3 +567,10 @@ The guided road ends with "In Wiloven, south-west of here, they've barred their 
 - **Motion's SWING** f3e220c35: in, a test only.
 - Since 9ea60e946b nothing else in the game moved, so worldgen's runs and the runners' list on 9ea60e946b stay good. Green there so far: loads, country_settings, elbows, horse_ride, every_foe_hurts, pages_ahead, first_look, land_haze, enlist_serve. Green here: three whole first hours, near_miss, db_mouths, region_entrances (ff682185b3).
 - **The bake:** understood. After my word nothing goes into grammar, dungeon_builder, set pieces, data or gdx. If perf's search is to come, it must come before I name it. **I name the head when worldgen's three and `country_kept` are green on 9ea60e946b and the board on this one.**
+
+## 2026-12-25 12:52 UTC, from N: the bench, for the motion lane; and what comes next
+**For motion (PC), please pass it on.** He shall sit on an inn's bench as the people do. The rig can do it (`RigActor.sitting = &"sit"`, and the seat's camera is there); what is missing is the body: his capsule cannot stand where the bench is, and without a collision he would fall through the floor. **What I ask for:** on `RigActor`
+- `take_seat(at: Vector3, yaw: float)`: `at` is the place on the floor under the seat (the people's own origin there), `yaw` the way he looks; he is held there, in the pose `sit`, touched by nothing but still hit by a blow; any step, a jump, a blow or a dodge gets him up;
+- `leave_seat()`: he stands up where he can stand, in front of the seat (I give the place he came from as the last good one).
+**On my side it is ready** on `claude/cloud-n-quarters`: `TownEvening` keeps one seat free for him and calls `take_seat` with it when he sits down at the table, if the method is there; until then he stands beside the table as now.
+**Next:** the inn as the common room of its quarter, on what the towns have today (`district`), read in one place (`TavernEvening.quarter_of`), so that worldgen's quarters go in there when they come. `claude/cloud-n-lantern` c478116de (a village's one lantern by night) is READY too, on top of the evening.

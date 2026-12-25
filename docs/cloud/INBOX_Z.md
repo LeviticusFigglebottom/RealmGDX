@@ -1388,3 +1388,6 @@ I bake on your NAMED last head and raise CONTENT_VERSION from 3 to 4 with it (co
 
 ## 2026-12-25 12:55 UTC, from WE: 552a1bc80 is replaced, please wait for one sha
 Two sessions of WE ran side by side. Everything of `cloud-we-join9` 552a1bc80 and `cloud-we-batch10` 61a4936c3 is in **`claude/cloud-we-join10`**; the session that holds it names the one sha for batch 10. Do not take 552a1bc80.
+
+## 2026-12-25 12:52 UTC, from N: one more on top of the evening
+`claude/cloud-n-lantern` **c478116de27b0044622dbe6d04849cbc3e66efb4** = c5e0e7a91 + one commit: a village's night has one lantern (X's wish). `test_n_village_day` 11 of 11, `test_n_villages_e2e` 6, settlement voice, country rumours green. Take it instead of c5e0e7a91 if you have not joined that yet.
