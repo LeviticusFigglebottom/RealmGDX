@@ -1,0 +1,33 @@
+{
+ "format": "realm-town-table",
+ "schema_version": 1,
+ "doc": "Cloud CT: what stands on an inn's table before whoever sits there (TableSets, TownTables). Models are of tools/ai_props/aip_table.py, a centimetre a voxel. `mugs` from the poor place to the rich; `day` the same way: a place serves the first `wealth` + 1 of them. `shared`: what the table has in the middle while they eat, from the first. A people without a row eats as `default`.",
+ "rules": {
+  "scale": 0.16,
+  "reach_m": 0.52,
+  "low_m": 0.55,
+  "high_m": 1.1,
+  "draw_m": 16.0,
+  "shared_m": 1.7,
+  "eats": 0.75,
+  "games_from": 18,
+  "late_from": 22,
+  "dark_from": 17,
+  "dark_to": 8,
+  "meals": [[5, 10, "morning"], [11, 15, "day"], [17, 21, "day"]]
+ },
+ "half_m": {"mug": 0.06, "dish": 0.12, "loaf": 0.12, "cheese": 0.11, "jug": 0.09, "candle": 0.07, "dice": 0.12, "card": 0.09},
+ "peoples": {
+  "default": {"mugs": ["wood", "clay", "clay", "pewter"], "morning": ["porridge"], "day": ["stew", "trencher", "trencher", "pie"], "jug": "jug_clay", "shared": ["loaf_round", "cheese_cut"], "games": ["dice_cup", "card_game"]},
+  "hearthfolk": {"mugs": ["wood", "clay", "clay", "pewter"], "morning": ["porridge"], "day": ["stew", "trencher", "pie", "trencher"], "jug": "jug_clay", "shared": ["loaf_cut", "cheese_cut"], "games": ["dice_cup", "card_game"]},
+  "clanfolk": {"mugs": ["wood", "wood", "horn", "pewter"], "morning": ["porridge"], "day": ["stew", "trencher", "stew", "trencher"], "jug": "jug_clay", "shared": ["loaf_round", "cheese_cut"], "games": ["dice_cup"]},
+  "fjordfolk": {"mugs": ["wood", "horn", "horn", "horn"], "morning": ["porridge"], "day": ["fish", "stew", "fish", "trencher"], "jug": "jug_clay", "shared": ["loaf_round", "cheese_cut"], "games": ["dice_cup"]},
+  "fenfolk": {"mugs": ["clay", "clay", "clay", "pewter"], "morning": ["porridge"], "day": ["fish", "stew", "fish", "pie"], "jug": "jug_clay", "shared": ["loaf_round", "cheese_cut"], "games": ["card_game", "dice_cup"]},
+  "imperial": {"mugs": ["clay", "cup", "cup", "cup"], "morning": ["flat"], "day": ["flat", "fish", "trencher", "fish"], "jug": "jug_wine", "shared": ["loaf_round", "cheese_cut"], "games": ["dice_cup"]},
+  "wellfolk": {"mugs": ["clay", "glass", "glass", "glass"], "morning": ["flat"], "day": ["flat", "flat", "stew", "rice"], "jug": "jug_clay", "shared": ["loaf_flat"], "games": ["dice_cup"]},
+  "steppe_riders": {"mugs": ["bowl", "bowl", "bowl", "cup"], "morning": ["flat"], "day": ["stew", "trencher", "stew", "trencher"], "jug": "jug_clay", "shared": ["loaf_flat", "cheese_cut"], "games": ["dice_cup"]},
+  "canopy_kin": {"mugs": ["cane", "cane", "cane", "bowl"], "morning": ["rice"], "day": ["rice", "rice", "fish", "rice"], "jug": "jug_clay", "shared": ["loaf_flat"], "games": ["dice_cup"]},
+  "hedgefolk": {"mugs": ["clay", "clay", "clay", "clay"], "morning": ["porridge"], "day": ["pie", "stew", "pie", "pie"], "jug": "jug_clay", "shared": ["cheese_cut", "loaf_cut"], "games": ["card_game"]},
+  "forgefolk": {"mugs": ["clay", "pewter", "pewter", "pewter"], "morning": ["porridge"], "day": ["stew", "trencher", "trencher", "pie"], "jug": "jug_pewter", "shared": ["loaf_round", "cheese_cut"], "games": ["dice_cup"]}
+ }
+}
