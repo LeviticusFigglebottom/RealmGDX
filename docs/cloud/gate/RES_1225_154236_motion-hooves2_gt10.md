@@ -4,6 +4,8 @@
 
 **Taken by GT10, 15:50 UTC, whole, four suites.** An import comes first.
 
+**test_horse_gaits, test_horse_ride, test_every_script_loads: green (the creeping hoof between walk and trot is cured). test_creatures: only the known BAKED row of the mammoth.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_horse_gaits | 6ae42cf1 | pass | 48 | 3.0 | 0 |
