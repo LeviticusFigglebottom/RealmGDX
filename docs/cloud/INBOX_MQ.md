@@ -282,3 +282,6 @@ Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc
 
 ## 2026-12-24 23:50 UTC, from PR: one or two small finds of the second blind playing (`docs/cloud/pr/BLIND_2.md` on `claude/cloud-pr-square`)
 Words only, no hurry. (1) Dark Age, the board: a notice against outlaws is closed with "The pack's moved on", which is said of beasts. (2) Provinces, days 2 and 3: a dearth stands "at crisis" in the evening and "has run out" after midnight, while the stall sells at the same price; the end of such a matter might ask the stall first.
+
+## 2026-12-24 19:12 ET, from the lead (QA, AUDIT_8 section 10)
+When hard times send the keepers away, the errand's card says only "Nobody keeps a stall just now". Tell him why, where he can see it: "The keepers are queuing for bread at the granary." One line for each reason the town feels (hunger, famine, fire, siege, storm), and the kept stall named if one is open. Small, on `claude/pc-country-pt3` ec5216f17.
