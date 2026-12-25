@@ -10,3 +10,6 @@
 ```
 FAIL at 3641 points of Belorgard's north-west quarter: 284 lie in the reach's water and answer its surface (0 wrong; 124 of them too deep to walk now), the other 3357 answer as with the region off (56 changed)
 ```
+
+## Notes
+- One row red, and better than before: of the places in the reach's water none is told wrong any more (285 of 340 before, 0 of 284 now). What is left: 56 places fewer count as the reach's water (340 before, 284 now) and exactly 56 places outside it now answer otherwise than with the region off. So these are most likely the same 56, at the reach's edge (by the numbers; the log names no places). Everything else passes.
