@@ -348,6 +348,22 @@ func tell_below(text: String) -> void:
 		row = row.get_parent()
 	if row != null and text != "":
 		move_child(_below, row.get_index() + (1 if _below.get_index() > row.get_index() else 0))
+		_show_below.call_deferred()
+
+
+## Chosen by the keys or a controller, the words come into view with the button in focus, as many of them as the page has room for.
+func _show_below() -> void:
+	await get_tree().process_frame                # (laid out by then)
+	if not is_inside_tree() or not is_instance_valid(_told) or not _told.has_focus() or not _below.visible:
+		return
+	var up := get_parent()
+	while up != null and not up is ScrollContainer:
+		up = up.get_parent()
+	if up != null:
+		var sees := (up as ScrollContainer).get_global_rect()
+		var by := maxf(0.0, _below.get_global_rect().end.y - sees.end.y)
+		by = minf(by, _told.get_global_rect().position.y - sees.position.y)      # the button in focus never leaves it
+		(up as ScrollContainer).scroll_vertical += int(floorf(by))
 
 
 ## `c` in focus or under the mouse: the footer line is what `words` returns.

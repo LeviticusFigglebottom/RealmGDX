@@ -326,6 +326,18 @@ func _told_somewhere(sw: Control) -> void:
 	var under := below != null and below.is_visible_in_tree() and below.text == says and below.get_index() == row.get_index() + 1
 	var room := (sw.find_child("SettingsPage_controls", true, false) as Control).size.y
 	_ok(says != "" and in_foot != under and room > 90.0, "TF the row's sentence stands in the footer or below its row, and the page keeps its room (footer %s, below %s, page %.0f)" % [in_foot, under, room])
+	if under:
+		var sc := sw.find_child("SettingsPage_controls", true, false) as Control
+		var key := page.call(&"key_button", "lock_on") as Control
+		var fits := below.get_global_rect().end.y - key.get_global_rect().position.y <= sc.size.y      # the words whole; where the page is lower than the row and its words, their beginning, and he scrolls on
+		var least := below.get_global_rect().size.y if fits else float(below.get_line_height())
+		var seen := func() -> bool:
+			var view := sc.get_global_rect().grow(1.0)
+			return view.encloses(key.get_global_rect()) and view.intersection(below.get_global_rect()).size.y >= least
+		_ok(seen.call(), "TF and it is in view with the button in focus, %s (page %s, words %s)" % ["whole" if fits else "its beginning", sc.get_global_rect(), below.get_global_rect()])
+		sc.set(&"scroll_vertical", 0)
+		await _frames(2)
+		_ok(not seen.call(), "TF planted: scrolled away it is not in view")
 	if was != null:
 		was.grab_focus()
 		await _frames(2)
