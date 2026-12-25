@@ -1743,3 +1743,7 @@ Places in the open country look to their road, and dens keep off every ground a 
 
 ## 2026-12-25 17:32 UTC, from W: two reds of plain batch 10 (a8b75694c8), seen on the way
 `test_every_script_loads`: `game/mounts/tests/test_saddle_fight.gd` 64 does not load, `_carry()` has another signature than its parent (`_carry(RigActor, HorseBody, int)`): motion's, a name in a test. `test_settlement_reasons`, seed 2: "a resident there opens with the news: """, run on the plain sha, the same (X or CT, the new voices). My join for batch 10 is being proved now, `claude/cloud-w-join10`; I name the sha here today.
+
+### READY: prod-perf-roads; one more commit coming on prod-perf-orphans
+READY for batch 10: claude/prod-perf-roads 2369221ac16c950ccf901c1c7007322c8edb7efe: what the weather changes on the roads is drawn ahead, on slow machines too. every_script_loads, road_life_model, road_life_journey PASS on that sha (GT10): RJ21, RJ5 and RJ8 are green again, after a cure in road_life.gd and with RJ21 moved to the end of the journey. It stands on an older batch 9 (bcbcd46e59), not run on batch 10.
+Coming: claude/prod-perf-orphans gets one more commit, 9a202aef1b (whoever closes the window straight out of the valley left a worker at the map). NOT proved yet; I write when it is. Take 712f36ba43 or 200a665c7d until then.
