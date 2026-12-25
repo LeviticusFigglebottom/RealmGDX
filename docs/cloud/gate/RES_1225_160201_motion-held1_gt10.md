@@ -4,6 +4,8 @@
 
 **Taken by GT10, 16:03 UTC, whole.**
 
+**test_ride_pose: one row red, HELD, the mount:** 31 ticks at most with nothing under him, his soles 1.19 m up then; 0:floor 32:- 63:hands 69:seat. The other HELD rows stand below.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_ride_pose | 6702f375 | **FAIL** rc=1 | 40 | 3.1 | 0 |
