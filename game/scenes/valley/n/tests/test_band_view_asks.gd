@@ -103,6 +103,7 @@ class Host extends Node:
 	var local_slot := 0
 	var asked := 0
 	var modal := false
+	var _in_dungeon := false
 	var pick := {"id": "talk:hilda", "pos": Vector3(1.0, 0.0, 1.0)}
 	var last_interact_target := {}
 
