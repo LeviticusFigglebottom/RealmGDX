@@ -35,6 +35,7 @@ var _page := "main"
 var _slept := false                # the last thing bought was a night, and it was slept
 var _wake_line := false            # that night is to end with a morning's words (an act has its own)
 var _lv: Node = null
+static var planted := ""           # tests: "no_why", a house shut on the day of rest says only when it opens; "two_prices", the door's other card lets beds of its own
 
 
 func _init() -> void:
@@ -280,6 +281,18 @@ func is_open_now(lv: Node, biz: Dictionary) -> bool:
 	return TownModel.is_open(biz, hour_of(lv), crises_at(lv, String(biz["sid"])), rhythm_at(lv, String(biz["sid"])))
 
 
+## Why a house is shut at an hour it else keeps: "rest" (the town's day of rest), "curfew"; "" when it is open or its own hours say it
+## already. In words: town_life.json `why_*`, `closed_*`.
+func shut_why(lv: Node, b: Dictionary) -> String:
+	if is_open_now(lv, b) or planted == "no_why":
+		return ""
+	var rh := rhythm_at(lv, String(b["sid"]))
+	var h: Dictionary = (rh.get("hours", {}) as Dictionary).get(String(b["kind"]), {})
+	if bool(h.get("shut", false)) and bool(rh.get("rest_day", false)) and String(b["kind"]) in ((TownRhythm.doc().get("rest", {}) as Dictionary).get("shut", []) as Array):
+		return "rest"
+	return "curfew" if bool(rh.get("curfew", false)) and TownModel.is_open(b, hour_of(lv), crises_at(lv, String(b["sid"]))) else ""
+
+
 ## The town's rhythm today (market day, feast, curfew: TownRhythm when the part is in), {} without it.
 func rhythm_at(lv: Node, sid: String) -> Dictionary:
 	var h: Object = handlers.get("rhythm", null)
@@ -359,7 +372,9 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	if b.is_empty():
 		return ""
 	var v := vars_of(lv, b)
-	return TownModel.fill(TownCatalog.word("prompt_open" if is_open_now(lv, b) else "prompt_closed"), v)
+	var why := shut_why(lv, b)
+	v["why"] = "" if why == "" else TownCatalog.word("why_rest" if why == "rest" else "why_curfew")
+	return TownModel.fill(TownCatalog.word("prompt_open" if is_open_now(lv, b) else ("prompt_closed" if why == "" else "prompt_closed_why")), v)
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
@@ -446,7 +461,8 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 	if banned(st):
 		body = TownModel.fill(TownCatalog.word("banned_body"), v)
 	elif not open:
-		body = TownModel.fill(TownCatalog.word("closed_body"), v)
+		var why := shut_why(lv, b)
+		body = TownModel.fill(TownCatalog.word("closed_body" if why == "" else ("closed_rest" if why == "rest" else "closed_curfew")), v)
 	else:
 		body = TownModel.greeting(b, crises, today(lv))
 	for hb: String in handlers.keys():
@@ -568,7 +584,7 @@ func _present_buy(lv: Node, extra: String, beds_only := false) -> Dictionary:
 		var v := {"item": String(r["words"]), "price": price, "money": String(TownCatalog.top().get("money_word", "")), "left": left}
 		var shut := bed if TownModel.sleeps(r.get("use", {})) else ""
 		choices.append({"id": "buy:" + String(r["id"]), "text": TownModel.fill(TownCatalog.word("buy_row"), v), "enabled": left > 0 and money >= price and shut == "",
-			"hint": shut if shut != "" else TownModel.fill(TownCatalog.word("buy_row_hint"), v)})
+			"hint": shut if shut != "" else TownModel.fill(TownCatalog.word("short" if left > 0 and money < price else "buy_row_hint"), v)})
 	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
 	_page = "buy"
 	var v2 := vars_of(lv, b)
