@@ -170,6 +170,8 @@ func _run() -> void:
 	v.tick(0.1, by_cock, "walk", false, ys, wild, null, null)
 	_ok("EVENTS", "the cockerel is heard as his crow begins", _count(v, "cockerel", "crow") == 1)
 	v.said.clear()
+	for _i in 200:                                    # in the country the herds are there where somebody walks
+		wild.tick(0.1, [{"pos": Vector3.ZERO, "gait": "walk"}])
 	var hind := wild.nearest("deer", Vector3.ZERO)
 	var by_herd := Vector3(hind.pos.x + 12.0, hind.y, hind.pos.y)
 	v.tick(0.1, by_herd, "run", false, ys, wild, null, null)

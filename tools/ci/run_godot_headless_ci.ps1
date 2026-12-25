@@ -1938,6 +1938,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_region_lands"; Script = "res://world/region/tests/test_region_lands.gd" },
         @{ Name = "test_roadside"; Script = "res://world/region/tests/test_roadside.gd" },
         @{ Name = "test_settlement_animals"; Script = "res://world/settlement/tests/test_settlement_animals.gd" },
+        @{ Name = "test_quarter_beasts"; Script = "res://world/settlement/tests/test_quarter_beasts.gd" },
         @{ Name = "test_settlement_build"; Script = "res://world/settlement/tests/test_settlement_build.gd" },
         @{ Name = "test_settlement_dress"; Script = "res://world/settlement/dress/tests/test_settlement_dress.gd" },
         @{ Name = "test_settlement_looks"; Script = "res://world/settlement/tests/test_settlement_looks.gd" },

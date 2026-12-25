@@ -1456,14 +1456,15 @@ func _fold(sd: int) -> Dictionary:
 		var a: Vector2i = pts[i]
 		var b: Vector2i = pts[(i + 1) % pts.size()]
 		if i == 3:
-			# Gap with a hurdle gate.
+			# Gap with a hurdle gate, swung out: the flock goes in and out by it, morning and evening.
 			var m := Vector2i((a.x * 2 + b.x) / 3, (a.y * 2 + b.y) / 3)
 			_wall_run(p, a.x, a.y, m.x, m.y, 16)
 			var m2 := Vector2i((a.x + b.x * 2) / 3, (a.y + b.y * 2) / 3)
 			_wall_run(p, m2.x, m2.y, b.x, b.y, 16)
-			p.beam(&"wood", Vector3(m.x, 4, m.y), Vector3(m2.x, 4, m2.y), 2)
-			p.beam(&"wood", Vector3(m.x, 11, m.y), Vector3(m2.x, 11, m2.y), 2)
-			p.beam(&"wood", Vector3(m.x, 4, m.y), Vector3(m2.x, 12, m2.y))
+			var leaf := Vector2i(m.x + 20, m.y + 14)
+			p.beam(&"wood", Vector3(m.x, 4, m.y + 3), Vector3(leaf.x, 4, leaf.y), 2)
+			p.beam(&"wood", Vector3(m.x, 11, m.y + 3), Vector3(leaf.x, 11, leaf.y), 2)
+			p.beam(&"wood", Vector3(m.x, 4, m.y + 3), Vector3(leaf.x, 12, leaf.y))
 		else:
 			_wall_run(p, a.x, a.y, b.x, b.y, 16)
 	_hut(p, -40, -40, 16, 14, 26)

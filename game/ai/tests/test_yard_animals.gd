@@ -153,6 +153,8 @@ func _run() -> void:
 			if not CreatureGround.level(g, b.pos, b.yaw, CreatureGround.feet(b.species) * 0.9):
 				on_step.append(b.species)
 	_ok("LEVEL", "a tame animal that has stopped has all four feet on one level", stood > 12 and on_step.is_empty(), "%d standing, across a step: %s" % [stood, on_step])
+	for _i in 200:                                    # in the country the herds are there where somebody walks
+		d.wildlife.tick(0.1, _at(Vector2.ZERO, "walk"))
 	var wild := 0
 	var off := 0
 	for a in d.wildlife.animals:

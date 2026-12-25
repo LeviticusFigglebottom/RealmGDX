@@ -226,6 +226,20 @@
       "idle": {"cue": "mule_bray", "n": 2, "loud": "call", "every_s": [70, 200], "gap_s": 60, "when": "any", "caption": "A mule brays", "db": -8.2},
       "foot": {"cue": "hoof_dirt", "n": 3, "loud": "step", "walk_m": 0.5, "run_m": 0.9, "reach": 16, "db": -20.2}
     },
+    "pony": {
+      "reach": 30,
+      "mouth_m": 1.0,
+      "idle": {"cue": "horse_nicker", "n": 2, "loud": "small", "db": -11.8, "every_s": [60, 170], "gap_s": 40, "pitch": 1.16, "caption": "A pony nickers"},
+      "foot": {"cue": "hoof_dirt", "n": 3, "loud": "step", "walk_m": 0.4, "run_m": 0.8, "reach": 12, "db": -20.2}
+    },
+    "goose": {
+      "reach": 45,
+      "mouth_m": 0.8,
+      "clips": {"flap": "wings"},
+      "idle": {"cue": "goose_honk", "n": 2, "loud": "call", "every_s": [45, 130], "gap_s": 18, "caption": "Geese honk", "db": -9.6},
+      "alarm": {"cue": "goose_hiss", "loud": "small", "gap_s": 6, "reach": 16, "caption": "A goose hisses", "db": -15.8},
+      "wings": {"cue": "wing_flap", "loud": "soft", "reach": 14, "db": -14.1}
+    },
     "deer": {
       "reach": 50,
       "mouth_m": 1.2,

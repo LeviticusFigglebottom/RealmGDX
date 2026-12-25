@@ -398,6 +398,42 @@
       "generator": "tools/audio_synth/generate_sfx_pack.py"
     },
     {
+      "name": "goose_honk_1",
+      "kind": "sfx",
+      "seconds": 1.4,
+      "prompt": "Farm geese honk, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:goose:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "goose_honk_2",
+      "kind": "sfx",
+      "seconds": 1.4,
+      "prompt": "Farm geese honk, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:goose:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "goose_hiss_1",
+      "kind": "sfx",
+      "seconds": 1.0,
+      "prompt": "A goose hisses at somebody who comes near, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:goose:alarm"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
       "name": "cock_crow_1",
       "kind": "sfx",
       "seconds": 2.0,

@@ -9,9 +9,13 @@ extends Node3D
 ## `flocks` (placed at `at`, a Vector2, instead of a landmark; `"ring": true` keeps a flock inside its radius, fleeing
 ## and greeting included), `habits` (more habits by name), `keep_out` (Callable(Vector2) -> bool: walls of a place with
 ## no TownNav), `trunks` (the trees round it, found once by the caller), `pens` (fenced pens, StockPens rows) and
-## `settlement` (its id). Without `flocks` it is the yard of the data's own settlement: Belorgard's flocks and pens.
+## `settlement` (its id). A flock with a `day` is out from morning to dusk on other ground ("out": [from, to], "at", "radius_m")
+## and goes there and back along its `way`, the lanes a settlement gives it, by the water at evening where it has a `drink`
+## ({from, at, radius_m, way: from the grass, home: to its night's ground}); one whose `day` has no "at" is simply away at the
+## other hours (birds). Birds (habit "flies") do not run from a stranger: they go up, wheel, and come down again.
+## Without `flocks` it is the yard of the data's own settlement: Belorgard's flocks and pens.
 
-enum Mode { DO, GO, FLEE, GREET }
+enum Mode { DO, GO, FLEE, GREET, WAY, FLY }
 
 const TURN := 5.0
 const STOP_SHORT_M := 1.25         # a greeting dog sits this far from the player
@@ -43,6 +47,15 @@ class Beast extends RefCounted:
 	var ring := false              # kept inside `radius` round `home` without a fence (settlement yards and folds)
 	var play := CreatureCrowd.Play.new()
 	var body: AnimatableBody3D = null
+	var day: Dictionary = {}       # the flock's `day`, if it has one: {out: [minute, minute], at, radius_m, way}
+	var out := true                # it is on the ground it has by day
+	var stage := 1                 # 0 where it sleeps, 1 on the day's ground, 2 at the water before it goes home
+	var den := Vector2.ZERO        # where it is by night, and how far it goes there
+	var den_r := 5.0
+	var way := PackedVector2Array()  # the lanes still before it, on its way out or home
+	var up := 0.0                  # metres over the ground (birds)
+	var bank := 0.0
+	var wait := 0.0                # seconds before it follows the others through the gate
 
 
 var world: Object = null
@@ -80,6 +93,7 @@ var _byre_task := -1
 var _byre_free := Callable()       # opts "byre_free": where a settlement lets one stand
 var _houses: Array = []            # opts "houses": Array[Rect2], the walls where there is no TownNav
 var _lived := 0.0
+var _was_min := 0.0
 var _byre_tries := 0
 var _byre_wait := 0.0
 var _woke_wet := false             # it rained already when this yard woke: whose roof goes up later is under it at once
@@ -267,6 +281,10 @@ func settle_under(some: Array = beasts) -> void:
 	if not sheltering:
 		return
 	for b: Beast in some:
+		if b.mode == Mode.FLY:
+			continue
+		if not b.day.is_empty() and b.out:                # they are home before the storm
+			_go_by_day(b, 0)
 		var to := Vector2.INF
 		if _stalls.has(b.id):
 			to = (_stalls[b.id] as Array)[0]
@@ -327,26 +345,27 @@ func _place(f: Dictionary, centre: Vector2) -> void:
 		b.home = centre
 		b.radius = float(f.get("radius_m", 5.0))
 		b.ring = bool(f.get("ring", false))
+		b.den = centre
+		b.den_r = b.radius
+		if f.get("day", null) is Dictionary:
+			b.day = (f["day"] as Dictionary).duplicate()
+			var hrs: Array = b.day["out"]
+			b.day["_out"] = [AiData.parse_hm(String(hrs[0])), AiData.parse_hm(String(hrs[1]))]
+			if b.day.has("drink"):
+				b.day["_drink"] = AiData.parse_hm(String((b.day["drink"] as Dictionary)["from"]))
+			_go_by_day(b, _stage_now(b))
 		if pens != null and f.get("pen", null) is String and pens.pens.has(String(f["pen"])):
 			b.pen = String(f["pen"])
 			b.radius = (pens.pens[b.pen]["half"] as Vector2).length()
 		if not coats.is_empty():
 			(habit["_coats"] as Dictionary)[b.id] = String(coats[i % coats.size()])
-		var ok := false
-		for _try in 90:
-			var ang := _draw_f(b, 0.0, TAU)
-			b.pos = centre + Vector2(cos(ang), sin(ang)) * b.radius * sqrt(_draw_f(b, 0.0, 1.0))
-			if _at_home(b, b.pos) and _open(b.pos) and _grass(b, b.pos) and _apart(b, b.pos):
-				ok = true
-				break
+		var ok := _put(b)
+		if not ok and b.out and b.day.has("at"):      # no room for it out there today: it stays in
+			b.day = {}
+			_go_by_day(b, 0)
+			ok = _put(b)
 		if not ok:
 			continue
-		b.yaw = _draw_f(b, -PI, PI)
-		var lv := _level(b, b.pos, b.yaw)
-		if not lv.is_empty():
-			b.pos = lv[0]
-			b.yaw = float(lv[1])
-		b.y = _ground(b.pos)
 		b.play.phase = _draw_f(b, 0.0, 1.0)
 		_choose(b)
 		b.left *= _draw_f(b, 0.1, 1.0)
@@ -367,6 +386,96 @@ func _place(f: Dictionary, centre: Vector2) -> void:
 			add_child(b.body)
 			b.body.transform = Transform3D(Basis(Vector3.UP, b.yaw), Vector3(b.pos.x, b.y, b.pos.y))
 		beasts.append(b)
+
+
+## Sets it down somewhere on the ground it has now; false where there is no room.
+func _put(b: Beast) -> bool:
+	for _try in 90:
+		var ang := _draw_f(b, 0.0, TAU)
+		b.pos = b.home + Vector2(cos(ang), sin(ang)) * b.radius * sqrt(_draw_f(b, 0.0, 1.0))
+		if not (_at_home(b, b.pos) and _open(b.pos) and _grass(b, b.pos) and _apart(b, b.pos)):
+			continue
+		b.yaw = _draw_f(b, -PI, PI)
+		var lv := _level(b, b.pos, b.yaw)
+		if not lv.is_empty():
+			b.pos = lv[0]
+			b.yaw = float(lv[1])
+		b.y = _ground(b.pos)
+		return true
+	return false
+
+
+## Whether it is the hour at which it is on its day's ground. Foul weather keeps them in.
+func _wants_out(b: Beast) -> bool:
+	if clock == null:
+		return true
+	var w: Array = b.day["_out"]
+	return not sheltering and AiData.in_window(int(clock.minute_f()), int(w[0]), int(w[1]))
+
+
+## Where the hour has it: 0 at home, 1 out, 2 at the water.
+func _stage_now(b: Beast) -> int:
+	if not _wants_out(b):
+		return 0
+	return 2 if b.day.has("_drink") and clock != null and int(clock.minute_f()) >= int(b.day["_drink"]) else 1
+
+
+## Its ground from now on: the day's, the water's edge, or the one it sleeps on.
+func _go_by_day(b: Beast, stage: int) -> void:
+	b.stage = stage
+	b.out = stage > 0
+	var there: Dictionary = b.day if stage == 1 else (b.day["drink"] if stage == 2 else {})
+	b.home = there.get("at", b.den)
+	b.radius = float(there.get("radius_m", b.den_r)) if there.has("at") else b.den_r
+
+
+## The lanes from one of its grounds to another.
+static func _lanes_between(day: Dictionary, from: int, to: int) -> PackedVector2Array:
+	var way := PackedVector2Array()
+	if from + to == 1:
+		way = (day.get("way", way) as PackedVector2Array).duplicate()
+		if from == 1:
+			way.reverse()
+	elif day.has("drink"):
+		var by_grass := from + to == 3
+		way = ((day["drink"] as Dictionary)["way" if by_grass else "home"] as PackedVector2Array).duplicate()
+		if from == 2 and by_grass or from == 0:
+			way.reverse()
+	return way
+
+
+## The hour turned for it: it sets off along the lanes, one behind the other. Where nobody looks on it is there at once.
+func _turn_day(b: Beast, seen: bool) -> void:
+	var was := b.stage
+	_go_by_day(b, _stage_now(b))
+	b.way = PackedVector2Array()
+	if not b.day.has("at"):
+		b.mode = Mode.DO
+		if b.out and _put(b) and seen:                # they come in over the roofs
+			b.pos = b.home + Vector2.from_angle(float(b.id % 7)) * 28.0
+			b.up = float(b.habit.get("fly_up_m", 5.0)) * 1.6
+			b.yaw = (b.home - b.pos).angle_to(Vector2.DOWN)
+			b.mode = Mode.FLY
+			b.left = _draw_f(b, 0.0, 4.0)
+		elif not b.out and seen:
+			b.mode = Mode.FLY
+			b.left = 6.0
+		return
+	if not seen:
+		if not _put(b):
+			b.pos = b.home
+			b.y = _ground(b.pos)
+		_choose(b)
+		return
+	var lanes := _lanes_between(b.day, was, b.stage)
+	var aside := lerpf(-0.55, 0.55, fposmod(float(b.id) * 0.618, 1.0))      # not all in one track
+	for i in lanes.size():
+		var d := (lanes[mini(i + 1, lanes.size() - 1)] - lanes[maxi(i - 1, 0)]).normalized()
+		var q := lanes[i] + Vector2(-d.y, d.x) * aside
+		b.way.append(q if _open(q) else lanes[i])
+	b.mode = Mode.WAY
+	b.wait = lerpf(0.0, 9.0, fposmod(float(b.id) * 0.381, 1.0))            # it waits its turn at the gate
+	b.rest = 0.0
 
 
 func teardown() -> void:
@@ -643,6 +752,9 @@ func tick(dt: float, threats: Array) -> void:
 	var greeting := 0
 	var asleep := 0
 	var night := _is_night()
+	var now := clock.minute_f() if clock != null else 0.0
+	var leapt := absf(wrapf(now - _was_min, -720.0, 720.0)) > 20.0      # he slept, or waited: they are where they would be by now
+	_was_min = now
 	var near_of: Dictionary = {}
 	_horses.clear()
 	if is_inside_tree():
@@ -662,8 +774,18 @@ func tick(dt: float, threats: Array) -> void:
 				d = b.pos.distance_to(q)
 				who = q
 				gait = String(th.get("gait", "run"))
-		if d > float(b.habit.get("draw_m", _draw_m)) and not threats.is_empty():
+		var seen := d <= float(b.habit.get("draw_m", _draw_m)) or threats.is_empty()
+		if not b.day.is_empty() and _stage_now(b) != b.stage and b.mode != Mode.FLY and (not seen or leapt or b.day.has("at") or b.habit.has("flies")):      # led away where nobody looks
+			_turn_day(b, seen and not leapt)
+		if leapt and b.mode == Mode.WAY:
+			_arrive(b)
+		if not seen:
+			if b.mode == Mode.WAY:                    # nobody sees it go: it is there
+				_arrive(b)
 			continue
+		if not b.day.is_empty() and not b.out and not b.day.has("at"):
+			if b.mode != Mode.FLY:
+				continue                              # birds are at roost
 		near_of[b.species] = minf(float(near_of.get(b.species, INF)), d)
 		var was := b.pos
 		_live(b, dt, d, who, gait)
@@ -692,8 +814,17 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 			b.left = 0.0
 	b.left -= dt
 	b.rest = maxf(0.0, b.rest - dt)
+	if b.mode == Mode.WAY:
+		_on_way(b, dt, d, who)
+		return
+	if b.mode == Mode.FLY:
+		_wing(b, dt, d)
+		return
 	var shy := float(b.habit.get("shy_m", 0.0)) * (0.5 if gait == "sneak" else 1.0)
 	if d < shy and b.mode != Mode.FLEE:
+		if bool(b.habit.get("flies", false)):
+			_put_up(b)
+			return
 		_run_from(b, who)
 	var stop := STOP_SHORT_M
 	for h in _horses:
@@ -746,6 +877,110 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 				b.clip = String(gc[0]) if fmod(b.left, 9.0) > 5.0 or gc.size() == 1 else String(gc[1])
 
 
+## Along the lanes, at a drover's pace. It waits for whoever stands in its way, and for the one before it.
+func _on_way(b: Beast, dt: float, d: float, who: Vector2) -> void:
+	if b.wait > 0.0:
+		b.wait -= dt
+		b.clip = String(b.habit.get("stand", "stand"))
+		return
+	if b.way.is_empty():
+		_arrive(b, true)
+		return
+	b.goal = b.way[0]
+	var to := (b.goal - b.pos).normalized()
+	b.clip = String(b.habit.get("stand", "stand"))
+	b.rest += dt * 2.0                                # how long it has not got on
+	if b.rest > 25.0:                                 # something was put in the lane: it goes round where it can
+		b.rest = 0.0
+		b.way.remove_at(0)
+		return
+	if d < PLAYER_GAP_M + 0.3 and (who - b.pos).dot(to) > 0.0:
+		return
+	for o in beasts:
+		if o != b and o.mode == Mode.WAY and o.wait <= 0.0 and o.species == b.species and o.pos.distance_squared_to(b.pos) < 1.2 and (o.pos - b.pos).dot(to) > 0.3 and o.way.size() <= b.way.size():
+			return
+	var was := b.pos
+	if _step(b, dt, float(b.habit.get("way_mps", 1.1)), "walk", 0.0):
+		b.way.remove_at(0)
+	if b.pos != was:
+		b.rest = 0.0
+
+
+## It has got where its day or its night is. Seen to come, it walks to a place of its own there.
+func _arrive(b: Beast, seen := false) -> void:
+	b.way = PackedVector2Array()
+	b.rest = 0.0
+	b.mode = Mode.DO
+	if not seen:
+		_put(b)
+	elif not _in_pen(b, b.pos):
+		b.pos = b.pos.move_toward(b.home, maxf(0.0, b.pos.distance_to(b.home) - b.radius + 0.1))
+	for _try in 12:
+		var ang := _draw_f(b, 0.0, TAU)
+		var p := b.home + Vector2(cos(ang), sin(ang)) * b.radius * 0.9 * sqrt(_draw_f(b, 0.0, 1.0))
+		if seen and _open(p) and _apart(b, p) and _can_go(b, p):
+			b.goal = p
+			b.mode = Mode.GO
+			return
+	_choose(b)
+
+
+## A bird goes up, and those about it with it.
+func _put_up(b: Beast) -> void:
+	for o in beasts:
+		if o.species == b.species and o.mode != Mode.FLY and o.out and o.pos.distance_to(b.pos) < 5.0:
+			o.mode = Mode.FLY
+			o.left = _draw_f(o, 7.0, 15.0)
+			o.stand_yaw = INF
+
+
+## Round and round over its own ground, and down to a free place on it.
+func _wing(b: Beast, dt: float, d: float) -> void:
+	var speed := float(b.habit.get("fly_mps", 5.0))
+	var alt := float(b.habit.get("fly_up_m", 5.0)) * lerpf(0.8, 1.3, fposmod(float(b.id) * 0.618, 1.0))
+	var away := not b.out or not b.day.is_empty() and not _wants_out(b)
+	if away and b.out:
+		_go_by_day(b, 0)
+		b.left = 5.0
+	if b.left > 0.0 or away or d < float(b.habit.get("shy_m", 3.0)) * 1.6:
+		var r := maxf(b.radius, 4.0) * lerpf(0.9, 1.5, fposmod(float(b.id) * 0.381, 1.0))
+		var off := b.pos - b.home
+		var round_ := off.angle() + 0.5
+		b.goal = b.home + Vector2.from_angle(round_) * r if not away else b.pos + Vector2(sin(b.yaw), cos(b.yaw)) * 8.0
+		b.up = move_toward(b.up, alt * (2.5 if away else 1.0), dt * 3.2)
+		if away and b.left <= 0.0:
+			b.mode = Mode.DO                          # gone to its roost
+			b.up = 0.0
+			return
+	else:
+		if b.stand_yaw == INF:                        # a place to come down on
+			for _try in 8:
+				var ang := _draw_f(b, 0.0, TAU)
+				var p := b.home + Vector2(cos(ang), sin(ang)) * b.radius * sqrt(_draw_f(b, 0.0, 1.0))
+				if _open(p) and _apart(b, p):
+					b.goal = p
+					b.stand_yaw = ang
+					break
+			if b.stand_yaw == INF:
+				b.left = 3.0
+				return
+		var far := b.pos.distance_to(b.goal)
+		b.up = minf(b.up, move_toward(b.up, far * 0.55, dt * 3.5))
+		speed = minf(speed, 1.2 + far * 1.4)
+		if far < 0.25 and b.up < 0.12:
+			b.up = 0.0
+			b.stand_yaw = INF
+			_choose(b)
+			return
+	var to := b.goal - b.pos
+	var was := b.yaw
+	_turn(b, to, dt * 0.6)
+	b.bank = lerpf(b.bank, clampf(-wrapf(b.yaw - was, -PI, PI) / maxf(dt, 0.001) * 0.25, -0.6, 0.6), minf(1.0, dt * 4.0))
+	b.pos += (Vector2(sin(b.yaw), cos(b.yaw)) if to.length() > 1.0 else to.normalized()) * minf(to.length(), speed * dt)
+	b.y = _ground(b.pos)
+	b.clip = String(b.habit.get("fly_clip", "fly"))
+
+
 func _turn(b: Beast, to: Vector2, dt: float) -> float:
 	var want := atan2(to.x, to.y)
 	var off := wrapf(want - b.yaw, -PI, PI)
@@ -773,7 +1008,8 @@ func _show(b: Beast, dt: float, metres: float) -> void:
 	if moved or b.play.last == 0 or absf(b.pitch) > 0.01:
 		var f := Vector2(sin(b.yaw), cos(b.yaw)) * 0.4
 		b.pitch = lerpf(b.pitch, clampf(-atan2(_ground(b.pos + f) - _ground(b.pos - f), 0.8), -0.4, 0.4), minf(1.0, dt * 6.0))
-	var xf := Transform3D(Basis(Vector3.UP, b.yaw) * Basis(Vector3.RIGHT, b.pitch), Vector3(b.pos.x, b.y, b.pos.y))
+	var flat := Basis(Vector3.RIGHT, b.pitch) if b.up <= 0.0 else Basis(Vector3.BACK, b.bank)
+	var xf := Transform3D(Basis(Vector3.UP, b.yaw) * flat, Vector3(b.pos.x, b.y + b.up, b.pos.y))
 	if b.body != null and moved:
 		b.body.transform = xf
 	var c: CreatureCrowd = _crowds.get(b.species)

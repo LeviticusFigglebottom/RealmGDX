@@ -150,6 +150,143 @@ func stack(ce: Vector2, half: Vector2, yaw: float, beds: Array, salt: int, lean 
 	return tops
 
 
+## A hill with a cut in it: turf over all of it, and in the bite of the cut the beds it is made of, which run on into the ground at both
+## its ends. `m`: (x, z) -> how high it stands over its foot, falling to nothing all round `ce`. `foot`: the foot of the cut, from its end
+## at +x to its end at -x, both where the hill runs out. `clean`: (x) -> how far the face there is dressed flat (0..1): the beds stand in
+## and out of it by a hand, no more. `beds` as for `stack`.
+const SOD_M := 0.32
+
+func cut_hill(ce: Vector2, m: Callable, foot: PackedVector2Array, clean: Callable, beds: Array, salt: int, dip := 0.0) -> void:
+	var gap := 0.5 if lod == NEAR else 1.1
+	var line := PackedVector2Array([foot[0]])
+	for i in foot.size() - 1:
+		var parts := maxi(1, roundi(foot[i].distance_to(foot[i + 1]) / gap))
+		for k in parts:
+			line.append(foot[i].lerp(foot[i + 1], float(k + 1) / float(parts)))
+	var n := line.size()
+	var outw := PackedVector2Array()                              # which way the face looks at each point
+	for i in n:
+		var d := (line[mini(i + 1, n - 1)] - line[maxi(i - 1, 0)]).normalized()
+		outw.append(Vector2(d.y, -d.x))
+	# the profile of the face at each point, from under the ground to the edge of the turf: the same count of points everywhere
+	var face: Array[PackedVector3Array] = []
+	var tint: Array[PackedColorArray] = []
+	for i in n:
+		var q := line[i]
+		var base := _foot(q.x, q.y)
+		var top := maxf(float(m.call(q.x, q.y)), 0.0)
+		var rock := top - SOD_M * smoothstep(0.0, 0.9, top)
+		var flat := clampf(float(clean.call(q.x)), 0.0, 1.0)
+		var prof := PackedVector3Array()
+		var cols := PackedColorArray()
+		var y := -0.5
+		var off := 0.0
+		for k in beds.size():
+			var bed: Array = beds[k]
+			var hi := (maxf(y, 0.0) if k == 0 else y) + float(bed[0])
+			var lo_y := y + dip * q.x * (0.0 if k == 0 else 1.0)
+			var hi_y := hi + dip * q.x + 0.05 * sin(q.x * 0.8)
+			if lo_y < rock:                                          # what lies over the hill's own height is not there
+				var block := VoxelVolume.hash3(int(floorf((float(i) + float(k) * 1.7) / 2.6)), k, salt)
+				var rough := clampf(float(bed[2]), -0.10, 0.08) + (block - 0.5) * 0.26 - 0.10 * maxf(y, 0.0)
+				off = lerpf(rough, 0.0 if y < 2.7 else -0.22 - 0.06 * (y - 2.7) + clampf(float(bed[2]), -0.05, 0.05), flat)
+			var role := String(bed[1])
+			for e in 2:
+				var yy := minf(lo_y if e == 0 else hi_y, rock)
+				prof.append(Vector3(q.x + outw[i].x * off, base + yy, q.y + outw[i].y * off))
+				var cc := col(role, VoxelVolume.hash3(i / 2, k, salt + 23), (0.90 if e == 0 else 1.06) + 0.05 * (VoxelVolume.hash3(i, k, salt + 5) - 0.5))
+				cc.a = 0.72 if e == 0 else 0.95
+				cols.append(cc)
+			y = hi
+		var lip := off + 0.10 * smoothstep(0.3, 1.2, top)
+		for e in 2:                                              # the earth under the turf, and the turf's edge
+			prof.append(Vector3(q.x + outw[i].x * lip, base + (rock if e == 0 else top) - (0.10 if top <= 0.02 else 0.0), q.y + outw[i].y * lip))
+			var cc := col("soil", VoxelVolume.hash3(i, 3, salt), 0.95 if e == 0 else 1.1)
+			cc.a = 0.7
+			cols.append(cc)
+		face.append(prof)
+		tint.append(cols)
+	var rows := face[0].size()
+	for i in n - 1:
+		for k in rows - 1:
+			var a := face[i][k]
+			var b := face[i + 1][k]
+			var c2 := face[i + 1][k + 1]
+			var d := face[i][k + 1]
+			for t: Array in [[a, b, c2, tint[i][k], tint[i + 1][k], tint[i + 1][k + 1]], [a, c2, d, tint[i][k], tint[i + 1][k + 1], tint[i][k + 1]]]:
+				var nm := ((t[2] as Vector3) - (t[0] as Vector3)).cross((t[1] as Vector3) - (t[0] as Vector3))
+				if nm.length() < 1e-5:
+					continue
+				tri(t[0], t[1], t[2], nm.normalized(), t[3], t[4], t[5], Vector3.ZERO, STONE, Vector2(ce.x, ce.y))
+		var up := face[i][rows - 1]
+		var up2 := face[i + 1][rows - 1]
+		if up.y - face[i][0].y > 0.6 or up2.y - face[i + 1][0].y > 0.6:
+			_wall3(face[i][0], face[i + 1][0], up2)
+			_wall3(face[i][0], up2, up)
+	# the turf, from the edge of the cut back over the brow and down to where the hill runs out
+	var a0 := (line[0] - ce).angle()
+	var a1 := (line[n - 1] - ce).angle() - TAU
+	var deep := 11 if lod == NEAR else 5
+	var sheet: Array[PackedVector3Array] = []
+	for i in n:
+		var way := Vector2.from_angle(lerpf(a0, a1, float(i) / float(n - 1)))
+		var end := ce + way * reach(m, ce, way)
+		var from := face[i][rows - 1]
+		var row := PackedVector3Array([from])
+		for k in range(1, deep + 1):
+			var q := Vector2(from.x, from.z).lerp(end, pow(float(k) / float(deep), 1.25))
+			var up := maxf(float(m.call(q.x, q.y)), 0.0)
+			row.append(Vector3(q.x, _foot(q.x, q.y) + (up if k < deep else -0.12), q.y))
+		sheet.append(row)
+	var green := _top()
+	for i in n - 1:
+		for k in deep:
+			for t: Array in [[sheet[i][k], sheet[i + 1][k], sheet[i + 1][k + 1]], [sheet[i][k], sheet[i + 1][k + 1], sheet[i][k + 1]]]:
+				var a: Vector3 = t[0]
+				var b: Vector3 = t[1]
+				var d: Vector3 = t[2]
+				var nm := (b - a).cross(d - a)
+				if nm.length() < 1e-5:
+					continue
+				nm = nm.normalized() * signf(nm.y if absf(nm.y) > 1e-6 else 1.0)
+				var h := VoxelVolume.hash3(i, k * 3, salt + 41)
+				var mid := (a + b + d) / 3.0
+				var cc := _land_c(mid.x, mid.z, h, 0.96 + 0.07 * h) if green == "land" else col(green, h)
+				cc = cc.lerp(col("trodden", h), smoothstep(0.56, 0.30, nm.y) * smoothstep(0.35, 0.75, VoxelVolume.hash3(i / 2, k / 2, salt + 43)))      # on a steep flank it holds in patches
+				cc.a = 1.0
+				tri(a, b, d, nm, cc, cc, cc, Vector3.ZERO, STONE, Vector2(mid.x, mid.z))
+				_wall3(a, b, d)
+	var brow := maxf(float(m.call(ce.x, ce.y)), 0.0)
+	_solid(Vector3(ce.x, _foot(ce.x, ce.y) + brow * 0.45, ce.y), Vector3(2.4, brow * 0.88, 1.6))
+
+
+## How far a hill `m` reaches from `ce` along `way`.
+func reach(m: Callable, ce: Vector2, way: Vector2) -> float:
+	var out := 16.0
+	while out > 0.4 and float(m.call(ce.x + way.x * out, ce.y + way.y * out)) <= 0.0:
+		out -= 0.25
+	return out + 0.12
+
+
+## The foot of a cut `half` wide about `cx` at `face` in the hill `m`, running out at `ends` metres past it on the +x and the -x hand,
+## `fore` metres before the face there.
+func cut_foot(m: Callable, ce: Vector2, cx: float, half: float, face: float, ends: Vector2, fore: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for e in 2:
+		var u := 1.0 if e == 0 else -1.0
+		var aim := (Vector2(cx + u * (half + ends[e]), face + fore[e]) - ce).normalized()
+		var tip := ce + aim * reach(m, ce, aim)
+		var edge := Vector2(cx + u * (half + 0.5), face)
+		var turn := Vector2(edge.x + u * 1.0, face)
+		var arm := PackedVector2Array()
+		for i in 7:
+			var t := float(i) / 6.0
+			arm.append(tip.lerp(turn, t).lerp(turn.lerp(edge, t), t))
+		if e == 1:
+			arm.reverse()
+		out.append_array(arm)
+	return out
+
 ## A triangle one can stand on or run into, its face up or outward as drawn.
 func _wall3(a: Vector3, b: Vector3, d: Vector3) -> void:
 	for w: Vector3 in [a, d, b] if (b - a).cross(d - a).y > 0.0 else [a, b, d]:

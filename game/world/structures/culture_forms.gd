@@ -104,7 +104,7 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	var dr: Array = f.door
 	if dr.is_empty():                                # a gate: one goes through in its middle
 		dr = [f.cx, 1, f.d - 1, 40, 50]
-	var meta := {"m": 2, "size": [lot.x, lot.y + Y0 + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + Y0 + 1, lot.z - 1], "y0": Y0, "pruned": cut,
+	var meta := {"m": 2, "smoke": [f.smoke.x, f.smoke.y + Y0, f.smoke.z] if f.smoke.x >= 0 else [], "size": [lot.x, lot.y + Y0 + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + Y0 + 1, lot.z - 1], "y0": Y0, "pruned": cut,
 		"front_door": [int(dr[0]), int(dr[1]) + Y0, int(dr[2]), int(dr[3]), int(dr[4])]}
 	if not f.uses.is_empty():
 		meta["uses"] = f.uses

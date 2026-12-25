@@ -262,6 +262,11 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	await p.frames(20)
 	await p.key("E")
 	await p.frames(60)
+	for i in 180:                                         # on a slope he steps round her first: nothing is asked of him till he sits
+		if v.player_actor.anim == null or not v.player_actor.anim.mount_active():
+			break
+		await p.frames(1)
+	await p.frames(2)
 	var in_saddle := vm.is_mounted(v.local_slot)
 	var reads: String = p.hud_prompt()
 	hb.speed = 4.0                                        # she trots by: the key slows her and asks, it does not throw him down
