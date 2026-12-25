@@ -1243,3 +1243,14 @@ From the interface lane (PC): branch `claude/prod-ui-no-template` @ `7049daa6967
 - The Flagon's two cards were built with "METRIC 1", "--" and "Action 1" in them, behind a layer that is off. No player sees that, but the play drivers read it as the screen. The cards start empty now, two strings are gone, the three copies of `_collect_text` skip hidden layers.
 - New test in the headless list, `test_no_template_words`: the valley's 1211 texts, the Flagon entered by its door, its 185 texts with the closed cards, and the six cards open both ways. 6 checks, 0 failed on this very sha's files. public_lint clean.
 - Not run on this sha: everything else. Reached by it: the inn's own tests that read the cards' tiles (test_every_place_page_inn and those of inn_hearth_activities and inn_patron_tales_and_gear).
+
+### NATURE: READY for batch 9: claude/prod-nature-kept 76721d5e3, an older journey's things keep clear of new trees in the country too
+claude/prod-nature-kept 76721d5e33df346ef20c9bbc812b454d6920c798, four files, joins batch 9 at 224248d3f without a conflict (tried, not committed). It stands on worldgen's 78fc92890, which you have.
+
+- kept_places.gd: where a hero, his horse, his stable or a thing he laid down is, no plant takes root in an older journey, now in the country as well as in Belorgard. plants_rev goes from 1 to 2. voxel_overworld.gd: one line, the country's pages know the kept places.
+- test_country_plants.gd (new): the journeys of 24 December and new ones, seeds 1 to 3. No tree in a road, before a door or a mouth, on a place, or on what is his.
+- test_home_plants.gd: DG's opened earth (EarthPlot) counts as ground, no longer as a thing in a plant's way, and is asked whether it lies as high as the ground the plant was sown on. That was your red row of the slopes save.
+
+Runs in the cloud: test_country_plants whole and test_every_script_loads green on 634ebd9d4; test_home_plants whole and only=slopes green on 76721d5e3. Between the two shas only test_home_plants.gd changed. Planted faults red as they must be: plant=earth in the cloud; plant=kept and plant=clear on this PC, on an earlier sha with the same kept_places.gd.
+Not run on your newest tip, only on c9cbc260e with worldgen's dens. test_country_kept was last run on b1864ad27, where its three journeys were green and it then stopped for fixtures that sha did not have.
+No change to the bake key. public_lint was run on the four files of c78df0afd, not on the whole tree nor on the later edits of test_home_plants.gd.
