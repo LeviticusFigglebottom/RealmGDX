@@ -927,13 +927,26 @@ func call_horse(slot: int, horse_id: String = "") -> Dictionary:
 	if is_gone(slot, horse_id):
 		return _dealings().whistle(host, slot, horse_id, reach)
 	if d > reach:
-		_toast(_horse_line(slot, "call_far", horse_id))
+		_toast((_horse_line(slot, "call_far", horse_id) + " " + ValleyHorseFetch.whistle_word(self, slot, horse_id, false)).strip_edges())
 		return {"ok": false, "error": "too_far", "distance_m": d}
 	hb.call_to(a.global_position, a)
+	var over := _call_over.bind(slot, horse_id)
+	if not hb.arrived.is_connected(over):
+		hb.arrived.connect(over, CONNECT_ONE_SHOT)
 	a.play_gesture(&"whistle")                     # combat-anim: two fingers to the lips
 	_toast(_horse_line(slot, "call", horse_id))
 	horse_called.emit(slot, horse_id)
 	return {"ok": true, "error": "", "distance_m": d}
+
+
+## She has stopped coming: beside him, or somewhere she cannot get on from (cloud W: then he hears who fetches her).
+func _call_over(slot: int, horse_id: String) -> void:
+	var a := _actor(slot)
+	var hb := body(slot, horse_id)
+	if a != null and hb != null and Vector2(a.global_position.x - hb.global_position.x, a.global_position.z - hb.global_position.z).length() > MountData.rf("call_arrive_m", 3.0) + 3.0:
+		var line := ValleyHorseFetch.whistle_word(self, slot, horse_id, true)
+		if line != "" and slot == _slot():
+			_toast(line)
 
 
 func stable_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
@@ -1281,6 +1294,7 @@ func card_choices(slot: int) -> Array:
 			var near := hb.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M
 			out.append({"id": "stable" + tail, "text": "Stable %s" % nm, "hint": ("Maud rubs her down and feeds her" if awake else "You bed her down yourself; Maud sleeps on") if near else "Bring her to the yard first", "enabled": near})
 		out.append_array(_keep_rows(slot, id, awake))
+	out.append_array(ValleyHorseFetch.rows(self, slot, stable_anchor(), awake, shut))      # cloud W: one that is out of his reach is brought
 	if _dealings() != null:
 		out.append_array(_dealings().stable_rows(host, slot, awake, shut))   # cloud WE: the others for sale, saddlebags, one bought back
 	if awake:
@@ -1327,7 +1341,7 @@ func _present_card(notice: Dictionary) -> void:
 
 func choose(slot: int, choice_id: String) -> Dictionary:
 	var out: Dictionary = {}
-	if choice_id.get_slice(":", 0) in ["buy", "earn", "shoe", "settle"] and not master_awake():
+	if choice_id.get_slice(":", 0) in ["buy", "earn", "shoe", "settle", "fetch", "fetchpay"] and not master_awake():
 		return {"ok": false, "error": "closed", "line": MountData.line("asleep")}
 	if choice_id.begins_with("horse_") and _dealings() != null:
 		return _dealings().stable_choice(host, slot, choice_id)      # cloud WE
@@ -1347,6 +1361,10 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			out["line"] = MountData.line("saddle") if bool(out.get("ok", false)) else ""
 			if bool(out["ok"]) and int(keep_of(slot, hid)["owed"]) > 0 and keeps() and master_awake():
 				out["line"] = String(out["line"]) + " " + String(settle_slate(slot, hid).get("line", ""))
+		"fetch":
+			out = ValleyHorseFetch.send(self, slot, hid, stable_anchor(), String(MountData.stable().get("name", "")), true, master_awake())
+		"fetchpay":
+			out = ValleyHorseFetch.pay(self, slot)
 		"shoe":
 			out = shoe_horse(slot, hid)
 		"settle":
@@ -1717,6 +1735,7 @@ func _tick_keep() -> void:
 			var hb := body(slot, hid)
 			if hb == null:
 				continue
+			ValleyHorseFetch.tick(self, slot, hid, hb)
 			var his := not is_gone(slot, hid) and String((owned[sk] as Dictionary)[hk]) != TAKEN      # stolen from him, or another's: nobody bills him, and she is found as she was
 			if today > int(rec["day"]):
 				if keeps() and his:
@@ -1880,7 +1899,7 @@ func capture_slot(slot: int) -> Dictionary:
 		var gy := terrain.ground_y(float(xc) / 100.0, float(zc) / 100.0)
 		var rec := ValleyMountSave.make_horse(String(hid), st, Vector3(float(xc) / 100.0, gy, float(zc) / 100.0), hb.heading, hb.stamina)
 		rec["how"] = String(mine[hid])
-		rec["keep"] = keep_of(slot, String(hid)).duplicate()
+		rec["keep"] = keep_of(slot, String(hid)).duplicate(true)
 		horses.append(rec)
 	var out := ValleyMountSave.make_slot(horses)
 	var goods := _book().to_dict(slot) if _book() != null else {}
