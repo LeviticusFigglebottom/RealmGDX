@@ -3,7 +3,7 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **8 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
 
-- **`test_town_every_house`:** cut by this runner's 1800 s in its second town; town a is whole: 44 houses, every row green but EHa4: **The House of Winilda (Draamere) stood shut all day and nothing says why** (the bank's hours are named, hers are not). Towns b and c run by themselves now (`only=b`, `only=c`).
+- **`test_town_every_house`:** cut by this runner's 1800 s in its second town; town a is whole: 44 houses, every row green but EHa4: **The House of Winilda (Draamere) stood shut all day and nothing says why** (the bank's hours are named, hers are not). Towns b and c, run by themselves (`only=b`, `only=c`), are green, EHa4 of those two too. So one house in one town is all that is red.
 
 ## Red
 - `test_town_every_house` rc 124 (guard: cut for time), 1802 s, 0 SCRIPT ERROR, peak 5023 MB, 2 beside at start
