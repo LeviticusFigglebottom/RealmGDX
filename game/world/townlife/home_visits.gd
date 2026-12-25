@@ -510,7 +510,7 @@ func knock_town(lv: Node, bid: String) -> Dictionary:
 	if h.is_empty():
 		return {}
 	var v := _town_vars(lv, h)
-	var op: Dictionary = SettlementDoors.open_for(h["door"], _cast(lv, h), int(TownLife.hour_of(lv)))
+	var op: Dictionary = SettlementDoors.open_for(h["door"], TownCity.household_today(lv, h.get("rec", {}), bid, _cast(lv, h)), int(TownLife.hour_of(lv)))
 	var open := bool(op["open"])
 	var body := word("town_nobody_home", v)
 	if open:

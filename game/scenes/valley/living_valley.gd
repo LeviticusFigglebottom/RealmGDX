@@ -285,6 +285,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 		opts["home_land_rev"] = int(session_config.get("home_land_rev", ValleySession.GROUND_REV))
 	if session_config.has(RegionSwitch.KEY):
 		opts[RegionSwitch.KEY] = int(session_config[RegionSwitch.KEY])
+	if session_config.get("country_rows") is Array and mode == "new_game":
+		opts["country_rows"] = session_config["country_rows"]
 	if session_config.has("home_land"):
 		opts["home_land"] = String(session_config["home_land"])
 	if travel_back:

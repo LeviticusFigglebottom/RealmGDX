@@ -4648,6 +4648,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.city",
+   "match": "themes/*/towns/city.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.fair",
    "match": "themes/*/towns/fair.json",
    "collections": []
@@ -4799,6 +4804,11 @@
   {
    "id": "themes.realm.sickness_words",
    "match": "themes/*/realm/sickness_words.json",
+   "collections": []
+  },
+  {
+   "id": "world.city_day",
+   "match": "world/city_day.json",
    "collections": []
   },
   {

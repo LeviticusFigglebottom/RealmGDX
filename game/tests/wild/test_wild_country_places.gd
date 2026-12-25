@@ -23,7 +23,7 @@ extends SceneTree
 ## Run: REALM_REGION is set by the test.  godot --headless --path game --script res://tests/wild/test_wild_country_places.gd
 ## (about 8-12 min on a shared box: run it in the background).
 
-const SEED := 5             # its road out passes three country places; seed 11's passes one since the gaps were widened on purpose (COUNTRY.md)
+const SEED := 3             # its road out passes three country places in the wide country (RegionSwitch.WIDE 1; Y_COUNTRY_COUNT=1 counts them); 5 was its like in the near one
 const QP := preload("res://tests/qa/qa_play_lib.gd")
 const STEP_M := 22.0             # route waypoints along the roads
 const DETOUR_M := 90.0           # a country place this near the road is walked to
@@ -369,6 +369,11 @@ func _run() -> void:
 	var route := route_out(d, lane)
 	var pts: PackedVector2Array = route["points"]
 	print("  route to %s: %.0f m by %s, %d waypoints" % [route["hamlet"], float(route["length_m"]), str(route["roads"]), pts.size()])
+	var by_road := cl.filter(func(r2: Dictionary) -> bool: return not String(r2["poi"]).begins_with("site:") and pts.size() > 0 and Array(pts).any(func(q2: Vector2) -> bool: return q2.distance_to(Vector2((r2["pos"] as Vector3).x, (r2["pos"] as Vector3).z)) < DETOUR_M - 10.0))
+	print("  country places on it: %d %s" % [by_road.size(), str(by_road.map(func(r3: Dictionary) -> String: return String(r3["poi"])))])
+	if OS.get_environment("Y_COUNTRY_COUNT") == "1":      # to choose a seed: the count alone, no walk
+		quit(0)
+		return
 	var st := pl.store(v)
 	var found: Dictionary = st.slot(v.local_slot)["discovered"]
 	var visited := {}
