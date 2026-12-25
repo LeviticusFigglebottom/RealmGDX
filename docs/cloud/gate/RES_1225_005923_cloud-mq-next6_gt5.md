@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_errands_walked, test_pleas_play, test_pleas_play_2, test_pleas_chronicle, test_story_anchor_reach, test_story_play_past, test_story_play_past_2, test_story_play_war
+
+## Notes
+- From here on these rows run on 274d7ccf (the sha the lane named READY at 02:12 UTC, in place of 093efc5f, which is in it): test_errands_walked, test_pleas_chronicle, test_pleas_play, test_pleas_play_2, test_story_anchor_reach, test_story_play_past, test_story_play_past_2, test_story_play_war.
