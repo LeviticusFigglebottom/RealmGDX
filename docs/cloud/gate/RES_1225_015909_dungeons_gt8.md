@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 6 to come, 03:56 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 5 to come, 04:02 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -12,6 +12,7 @@
 | test_barrow_ways_round | PASS | 0 | 289 | 0 | 0 |
 | test_db_bosses_unit | PASS | 0 | 54 | 0 | 0 |
 | test_db_judge | PASS | 0 | 164 | 0 | 0 |
+| test_db_kinds | PASS | 0 | 465 | 0 | 0 |
 | test_db_loot_rules | PASS | 0 | 34 | 0 | 0 |
 | test_db_site_after | **FAIL** | 1 | 53 | 0 | 0 |
 | test_lord_halls | **FAIL** | 1 | 679 | 0 | 0 |
@@ -87,6 +88,11 @@ SUMMARY: 36/36 PASS, 0 FAIL
 **test_db_judge** (rc=0, 164 s)
 ```
 test_db_judge: 12 passed, 0 failed
+```
+
+**test_db_kinds** (rc=0, 465 s)
+```
+SUMMARY: 54/54 PASS, 0 FAIL
 ```
 
 **test_db_loot_rules** (rc=0, 34 s)
