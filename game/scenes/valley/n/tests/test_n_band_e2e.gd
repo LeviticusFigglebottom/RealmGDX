@@ -350,7 +350,9 @@ func _gate_places() -> void:
 	var kept := func(at: Vector3) -> bool: return held.any(func(c: Vector3) -> bool: return Vector2(c.x - at.x, c.y - at.z).length() <= c.z)
 	_ok("PLACES", "planted: a spot nobody kept is not taken for a clear one", not kept.call(Vector3(1.0e6, 0.0, 1.0e6)), "")
 	for p: Dictionary in all:
-		if String(p["id"]).begins_with("country_"):
+		if String(p.get("poi", "")).begins_with("site:"):       # the farmstead stands on its own built ground
+			continue
+		if String(p["id"]).begins_with("country_") or String(p["id"]).begins_with("wc:"):
 			if not kept.call(p["pos"]):
 				off.append(String(p["id"]))
 			continue

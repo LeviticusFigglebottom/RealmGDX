@@ -223,12 +223,12 @@ func _run() -> void:
 				if not String(e.get("outcome", "")).contains(named) and (part != "" or not String(c["label"]).contains(named)):
 					out.append("%s %s: %s" % [c["id"], part, e.get("outcome", "")])
 		return out
-	var mute: Array = []
+	var unsaid: Array = []
 	for k: String in enc["kinds"]:
 		for c: Dictionary in enc["kinds"][k].get("choices", []):
-			mute.append_array(silent.call(c))
+			unsaid.append_array(silent.call(c))
 	var fault: Array = silent.call({"id": "talk", "label": "Talk your way past", "lose": {"money": "-toll", "outcome": "They take the toll anyway."}})
-	_gate("WD19", mute.is_empty() and int(takes[0]) >= 9 and fault.size() == 1, "whoever takes his money on the road names the sum (planted: a line that does not)", "%d takings, silent %s" % [takes[0], mute])
+	_gate("WD19", unsaid.is_empty() and int(takes[0]) >= 9 and fault.size() == 1, "whoever takes his money on the road names the sum (planted: a line that does not)", "%d takings, silent %s" % [takes[0], unsaid])
 	# WD15: what an act brings is told in the place's own words, never another's (QA audit 8: rope in the manor, sand on the moor).
 	var shared := _shared_words(wp)
 	var plant := WildPlaces.new(wp.data.duplicate(true))
