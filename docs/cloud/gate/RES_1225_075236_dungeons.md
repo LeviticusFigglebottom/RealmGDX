@@ -27,6 +27,8 @@ SUMMARY: 140/140 PASS, 0 FAIL
 - **test_region_entrances is green** (with the line mended, 550 s).
 - test_site_dungeon_entrance (rc -15): stopped by me at 820 s, green as far as it had come. In one piece it takes some 49 minutes, more than my limit; it runs again on 3fbae597 in four parts by `--id`, all 34 mouths together.
 
+**On 3fbae597 every script loads: the cure compiles.** Its code is else the one tried above, so the walk (140 of 140), test_db_mouths and test_region_entrances stand for it too.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_db_mouths | 4d7bd186 | **FAIL** rc=-15 | 72 | 3.1 | 0 |
