@@ -628,7 +628,9 @@ func _save(c: Vector2) -> void:
 		ok("SAVE", "Save, title, Continue", false, false)
 		return
 	await wait_for(func() -> bool: return not lv.world.is_held(lv.player_actor), 150.0)
+	var all_live := await wait_for(func() -> bool: return houses.all(func(o: Vector2) -> bool: return lv.world.ground_live_at(c.x + o.x + 2.0, c.y + o.y + 2.0)), 30.0)      # as in AWAY
 	await frames(60)
+	print("  (info) the ground under all three houses is back: %s; %s" % [all_live, str(wrong_at) if _wrong(c) > 0 else "nothing wrong"])
 	var at := lv.player_actor.global_position
 	ok("SAVE", "Continue sets him down in the house he saved in", not lv.world.is_held(lv.player_actor) and _on_floor(at, m, 1.0), _on_floor(at + Vector3(0, 0.5, 0), m, 1.0), str(at))
 	ok("SAVE", "the same pieces stand", _records() == was and w.buildings(slot).size() == 3 and _wrong(c) == 0, (await _without_bodies(_wrong.bind(c))) == 0, "%d wrong" % _wrong(c))
