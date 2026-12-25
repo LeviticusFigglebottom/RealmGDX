@@ -352,7 +352,52 @@ func _go() -> void:
 	page.call(&"_read_chart")
 	print("CM7: the page opens in %.1f ms, is read again in %.1f ms, with new ground seen in %.1f ms; the whole country was read in %.0f ms on a worker, a fine sheet in %s ms"
 		% [open_ms, read_ms, (Time.get_ticks_usec() - t) / 1000.0, whole.get(&"build_ms"), (w.landscape.get_meta(Ground.LANDS, []) as Array).map(func(g: RefCounted) -> int: return roundi(g.get(&"build_ms")))])
+
+	# CM14
+	host.close()
+	await _frames(3)
+	var ear := Ear.new()
+	OS.add_logger(ear)
+	await _send(&"quick_save")
+	await _frames(10)
+	var left: Array[RefCounted] = []
+	for i in 3:                                       # home, the country and a fine sheet, each cut off in the middle by the load
+		var old_world := v.world
+		await _send(&"quick_load")
+		await _until(func() -> bool: return is_instance_valid(v.world) and v.world != old_world and v.world.landscape != null and v.world.region != null, 120000)
+		var g: RefCounted = Ground.of(v.world, ["valley", "country", "country"][i])
+		if i == 2:
+			g = Ground.new()
+			g.call(&"_start", v.world, "land:768:1000:1000")
+		host.open_screen(&"map")
+		await _frames(2)
+		host.close()
+		left.append(g)
+	var last := v.world
+	var half_drawn := left.map(func(g: RefCounted) -> bool: return not g.get(&"ready"))
+	await _send(&"quick_load")
+	await _until(func() -> bool: return is_instance_valid(v.world) and v.world != last, 120000)
+	var stopped := await _until(func() -> bool: return left.all(func(g: RefCounted) -> bool: return g.get(&"_ls") == null), 20000)
+	u.check(half_drawn == [true, true, true] and stopped and not left.any(func(g: RefCounted) -> bool: return g.get(&"ready")), "CM14: loaded while the map is drawn, the sheets of the valley he left stop, and none of them counts as drawn",
+		[half_drawn, left.map(func(g: RefCounted) -> Array: return [g.get(&"kind"), g.get(&"ready"), g.get(&"_gone")])])
+	var anew := Ground.of(v.world, "valley")
+	host.open_screen(&"map")
+	u.check(not left.has(anew) and await _until(func() -> bool: return bool(anew.get(&"ready")) and (page.get(&"_chart") as Dictionary)["ground"] != null, 120000) and (anew.get(&"houses") as Array).size() > 0, "CM14: the journey he went back to draws its own")
+	await _frames(5)
+	u.check(ear.heard.is_empty(), "CM14: and nothing cried out on the way", ear.heard.slice(0, 4))
+	ear.call(&"_log_error", "f", "chart_ground.gd", 1, "planted", "", false, Logger.ERROR_TYPE_SCRIPT, [])
+	u.check(ear.heard.size() > 0, "CM14 planted: a script's error is heard")
+	OS.remove_logger(ear)
 	quit(u.finish())
+
+
+## Hears the script errors, from the workers too.
+class Ear extends Logger:
+	var heard: Array[String] = []
+
+	func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _traces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_SCRIPT:
+			heard.append("%s:%d %s %s" % [file, line, code, rationale])
 
 
 static func towns_at(canvas: Control) -> Array:
@@ -370,6 +415,7 @@ func _has_roof(roofs: Array, at: Vector2) -> bool:
 
 func _boot() -> LivingValley:
 	var tmp := OS.get_user_data_dir().path_join("map_country")
+	DirAccess.remove_absolute(tmp.path_join("quick.rlmsav"))
 	for d: String in ["saves", "prefs"]:
 		DirAccess.make_dir_recursive_absolute(tmp.path_join(d))
 	var launcher := (load("res://scenes/launcher.tscn") as PackedScene).instantiate() as RealmLauncher
@@ -390,6 +436,7 @@ func _boot() -> LivingValley:
 	var lv := launcher.active_world as LivingValley
 	if lv == null:
 		return null
+	lv.quick_save_base = tmp.path_join("quick.rlmsav")
 	await _until(func() -> bool: return not ValleyArrival.is_arriving(lv), 60000)
 	ValleyOrientation.of(lv).choose("begin")
 	await _frames(5)
