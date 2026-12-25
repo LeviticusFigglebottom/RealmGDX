@@ -3553,7 +3553,7 @@
      "found",
      "met_carrier"
     ],
-    "say": "{carrier} of {other} is sitting at the side of the road beside a cradle, the way one waits for a cart with somebody. \"It's oak. It isn't heavy. I've only stopped.\" A piece of paper comes out of a pocket and goes back in. \"From {young}, in {village}. Two years without a word, and then four. 'Send the cradle. {young}.'\" {carrier} looks up the road, and down it. \"Send, it says. It doesn't say bring.\""
+    "say": "{carrier} of {other} is sitting at the side of the road beside a cradle, as if the two of them were waiting for a cart. \"It's oak. It isn't heavy. I've only stopped.\" A piece of paper comes out of a pocket and goes back in. \"From {young}, my eldest, in {village}. Two years without a word, and then four. 'Send the cradle. {young}.'\" {carrier} looks up the road, and down it. \"Send, it says. It doesn't say bring.\""
    },
    "says": {
     "carrier": [
@@ -3605,7 +3605,7 @@
       "begin": "\"Are you?\" {carrier} gets up so quickly that the cradle rocks. \"Well, then. If you're going anyway.\"",
       "steps": [
        "{carrier}: \"I made it myself. Both my hands were better then. One of the rockers is a thumb too short.\"",
-       "{carrier}: \"{young} rocked crooked for a year and never minded. Perhaps that's where it comes from.\"",
+       "{carrier}: \"{young} rocked crooked for a year and never minded. Perhaps that's where the temper comes from.\"",
        "{carrier}: \"We fell out over a cow. It was a good cow. She's dead now, the cow.\"",
        "{carrier}: \"What does one say, after two years? I've been practising. I always get as far as 'Well.'\"",
        "{carrier}: \"There are the roofs. Would you mind if we went a little slower?\""
@@ -3640,7 +3640,7 @@
       "alone"
      ],
      "end": "home",
-     "say": "{carrier} nods for a long time. \"No. That's so. It doesn't say so.\" The cradle goes up on the shoulder again, and the two of them go back up the road, and from behind it looks as if somebody were being carried."
+     "say": "{carrier} nods for a long time. \"No. That's so. It doesn't say so.\" The cradle goes up on the shoulder again, and goes back up the road with {carrier}, and from behind it looks as if somebody were being carried."
     },
     {
      "id": "truth",
@@ -3655,12 +3655,22 @@
     {
      "id": "gate",
      "at": "young",
-     "label": "Somebody put it down by the fence, and went.",
+     "label": "There's a cradle at the fence. I was asked not to say who brought it.",
      "if": [
       "came"
      ],
      "end": "gate",
-     "say": "\"I see,\" says {young}, and fetches it in alone. When you come back to the fence there's nobody there. On one spot the grass has been trodden quite flat."
+     "say": "\"I see,\" says {young}, and stands there rather longer than it takes to say that. When you come to the fence, the two of you, there's only the cradle. On one spot the grass has been trodden quite flat. {young} carries it in alone."
+    },
+    {
+     "id": "afraid",
+     "at": "young",
+     "label": "Half way. {carrier} was afraid to come.",
+     "if": [
+      "alone"
+     ],
+     "end": "carried",
+     "say": "{young} nods, as if it were a matter of the weather. \"So was I,\" says {young}. \"To write. It was four words, and it took me since the spring.\" The cradle gets a push with one foot. \"I'll have to write again, then. Longer.\" {young} looks for a pencil, and doesn't look as if this were going to be easy."
     },
     {
      "id": "stone",
@@ -3723,7 +3733,7 @@
      "eve": "There's still a light at {young}'s. They're having words about how one holds a child. I've never heard {young} so happy.",
      "folk": "{carrier} is still here, and has put {young}'s fence right. It only leaned in one place. Nobody had asked.",
      "other": "{carrier}'s chimney has been cold since the day of the cradle. We took it for a bad sign. Then word came that we could have the hens.",
-     "road": "You see all kinds of things carried on this road. I met a cradle, going to {village}. I took my hat off to it. I couldn't tell you why.",
+     "road": "You see all kinds of things carried on this road. I saw you, on the way to {village}, with a cradle for company. I took my hat off. To the cradle.",
      "week": {
       "who": "young",
       "say": "\"Well,\" says {young}. \"That's what was said, by the fence. 'Well.' And I said it too.\" Something is put into your hand. \"It's from both of us. We've quarrelled about how much.\"",
@@ -3758,7 +3768,7 @@
       "Who brought it?",
       "Gone before I looked."
      ],
-     "eve": "Somebody stood by the fence there for an hour. I took it for a thief. A thief with a hat in his hand.",
+     "eve": "Somebody stood at the end of the lane there till dark, well back, and looked at one window. I took it for a thief. A thief with its hat off.",
      "folk": "{young} goes down to the fence of an evening now. Only to lean on it, says {young}.",
      "other": "{carrier} came home without the cradle. We asked how it had gone. 'It's delivered,' says {carrier}, and not a word since.",
      "road": "Somebody old passed me on the {other} road, going home at a great rate, with nothing on their back, and bent as if there were.",
@@ -3769,7 +3779,7 @@
      },
      "keep": {
       "name": "the stool by the fence",
-      "say": "It stands on the one spot where the grass hasn't come up again, and it has been wiped this morning. There's a mark on the rail above it, where two hands were."
+      "say": "It stands on the one spot where the grass hasn't come up again, and it has been wiped this morning."
      },
      "regard": 4
     },
@@ -3797,9 +3807,9 @@
       "It's being improved."
      ],
      "eve": "{young} has been round to everybody for a word that means 'come' and doesn't sound like it. We've sent over eleven.",
-     "folk": "There's a letter lying at {young}'s, all finished. It only wants sending. It has wanted sending since the day you were here.",
+     "folk": "{young} has been writing a letter ever since you were here. It has been finished four times.",
      "other": "{carrier} asks the carter for letters now. Every time. And then talks quickly about something else.",
-     "road": "I've been asked to carry a letter from {village}, and asked to bring it back, and asked to carry it. I'm paid each time. I don't complain.",
+     "road": "I was to carry a letter from {village}. I was given it, and asked for it back, and given it. In the end I set off without it, and they paid me all the same.",
      "week": {
       "who": "young",
       "say": "\"In the end I went over there myself,\" says {young}. \"With the child on my back, and no letter. I stood at the door and said, 'Well.' And do you know what came from inside? 'Well.'\"",
@@ -3807,7 +3817,7 @@
      },
      "keep": {
       "name": "a sheet under a stone",
-      "say": "It's a letter, with most of it crossed out. What has been left standing is: 'the cradle came. it rocks as it always did. there is a second drawer.'"
+      "say": "It's a letter, with most of it crossed out. What has been left standing is: 'the cradle came. it rocks as it always did. there is room for one more, not in a drawer.'"
      },
      "regard": 12
     },
@@ -3836,9 +3846,9 @@
       "Don't ask in there."
      ],
      "eve": "{young} was out on the road until dark. To see about the weather.",
-     "folk": "{young}'s little one sleeps in a drawer. One gets used to it, says {young}. The drawer has been got used to, I'd say. The rest hasn't.",
-     "other": "There's a cradle in {carrier}'s woodshed. Every morning it stands somewhere else.",
-     "road": "I met somebody carrying a cradle away from {village}. You'd think it would be lighter, going home empty. It didn't look it.",
+     "folk": "{young}'s little one sleeps in a drawer. One gets used to it, says {young}. {young} says it at the window, mostly.",
+     "other": "There's a cradle in {carrier}'s woodshed. One hears it rocking, of an evening.",
+     "road": "I met somebody carrying a cradle away from {village}. It was empty. I've seldom seen anything look so heavy.",
      "week": {
       "who": "carrier",
       "say": "\"You said {young} hadn't asked for me.\" {carrier} isn't angry. \"I've read it again. It's only four words. One could read it either way. I'd wanted somebody to say it for me, that was all. And you did.\"",
@@ -3873,12 +3883,12 @@
       "Whose cradle is that?",
       "It's by the road. Nobody's."
      ],
-     "folk": "There's a cradle by the road, have you seen? A hen sits in it. {young} went out there once, and came back, and didn't tell us anything.",
+     "folk": "There was a cradle by the road, all the time it rained. {young} has it now. It won't hold a child any more. They keep kindling in it.",
      "other": "{carrier} came home one night without it. 'I must have put it down somewhere,' says {carrier}.",
-     "road": "There's a hen by the road to {village} that lives better than I do. Oak.",
+     "road": "A cradle stood by the road to {village}, and a hen had moved in. Then somebody came for it at a run. The hen was very put out.",
      "week": {
       "who": "young",
-      "say": "\"It rocks crooked,\" says {young}. \"I tried it, out there. I only gave it a push with my foot. The hen was very put out.\"",
+      "say": "\"It rocks crooked,\" says {young}, and gives it a push with one foot, kindling and all. \"It always did.\" It goes on for some time. Neither of you says anything until it has stopped.",
       "give": 0
      }
     }
