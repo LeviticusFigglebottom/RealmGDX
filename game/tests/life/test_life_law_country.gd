@@ -5,8 +5,8 @@ extends SceneTree
 ##   LC0  the journey begins, with a village and a town in the country
 ##   LC1  every town has its watch, lock-up, court and alley by role; the pens stand clear of houses; the home valley's come
 ##        out of the same lookup, where they stood
-##   LC1b the watch sets out from where its people are, not from where they were last seen
 ##   in the village:
+##   LC1b the watch sets out from where its people are, not from where they were last seen
 ##   LC2  PLANTED FAULT: with its people blind, a theft from a stall is charged to nobody there and then
 ##   LC3  a theft from a stall or a shop, seen by its own people, is charged, and the sheet says where
 ##   LC4  the village's own watch comes, and the arrest card is that village's
@@ -181,7 +181,6 @@ func _roles() -> void:
 		var at := TownDuties.at(c.tl(), v, c.law().home_sid(), String(d[0]))
 		same = same and bool(at["home"]) and at["pos"] is Vector3 and (at["pos"] as Vector3).is_equal_approx(home[d[1]])
 	c.gate("LC1", n >= 3 and bad.is_empty() and same, "%d towns have the law's places by role, and home's come from the same lookup" % n, str(bad.slice(0, 6)) + str(home))
-	_bodies()
 
 
 func _village(rec: Dictionary) -> void:
@@ -197,6 +196,7 @@ func _village(rec: Dictionary) -> void:
 	var last: Dictionary = (v.session.deeds.log as Array).back() if did else {}
 	c.gate("LC2", did and (last.get("witnesses", []) as Array).is_empty() and (none.is_empty() or bool(last.get("cries", false))), "planted: nobody looks, nobody charges him",
 		"%s: %s" % [last_theft, str(none)])
+	_bodies()                           # here, where the village is awake round him
 	var here := await _charged(rec)
 	var ev := int((here[0] as Dictionary).ev) if not here.is_empty() else 0
 	var st: Object = v.session.deeds.store
