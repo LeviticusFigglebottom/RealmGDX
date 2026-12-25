@@ -1,4 +1,4 @@
-# Result 1225_210112_final-j-horse2_gt8 (part, 2 to come, 21:22 UTC, by GT8)
+# Result 1225_210112_final-j-horse2_gt8 (part, 2 to come, 21:23 UTC, by GT8)
 - branch: claude/cloud-z-final@d2183722; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -27,4 +27,6 @@ VALLEY_SADDLE_SUMMARY: passed=55 failed=0
 ```
 
 **Taken by GT8, 21:03 UTC: test_valley_mounts, test_saddle_fight, test_dismount_hillside, test_valley_saddle, test_n_horse_e2e, test_shot_as_drawn.** What is not named here is not mine.
+
+**So far: test_dismount_hillside, test_saddle_fight, test_n_horse_e2e and test_valley_saddle (55/55) green.** test_valley_mounts lost its first run to the memory and goes again; it was 111 of 112 (PERF only) on 2a08af3e, the same horse.
 
