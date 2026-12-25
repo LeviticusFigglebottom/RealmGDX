@@ -18,6 +18,7 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
 const _HamletTheme := preload("res://world/hamlet/hamlet_theme.gd")
+const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
 const RULES_REL := "world/settlement_rules.json"
 const CULTURES_REL := "cultures/_index.json"
 
@@ -51,7 +52,43 @@ static func rules() -> Dictionary:
 ## was begun, else its towns would stand elsewhere at the next opening: no building raised for a duty the plan has none for, no
 ## footprint for a farmstead or a barn, and a barn is a barn, whatever its people build (docs/cloud/x/roles.md).
 static func rules_of(design: RegionDesign) -> Dictionary:
-	return first_rules() if RegionSwitch.first(design.country_rev) else rules()
+	if design.country_rev >= RegionSwitch.QUARTERED or Quarter.tool_on and design.country_rev >= RegionSwitch.GROUNDED:
+		return quartered_rules()
+	return first_rules() if RegionSwitch.first(design.country_rev) else shaped_rules() if design.country_rev >= RegionSwitch.GROUNDED else rules()
+
+
+## ... and with the villages' own shapes (VillageShape), as a country begun today has them.
+static func shaped_rules() -> Dictionary:
+	var key := DataRoot.path(RULES_REL) + "#shaped"
+	_cache_mutex.lock()
+	var kept: Variant = _rules_cache.get(key)
+	_cache_mutex.unlock()
+	if kept is Dictionary:
+		return kept
+	var ov := VillageShape.over()
+	var r: Dictionary = RegionPlanInputs.laid_over(rules().duplicate(true), ov.get("settlement", {}))
+	for t: Dictionary in r.get("trades", []):
+		if (ov.get("trade_needs", {}) as Dictionary).has(t["id"]):
+			t["needs"] = ov["trade_needs"][t["id"]]
+	_cache_mutex.lock()
+	_rules_cache[key] = r
+	_cache_mutex.unlock()
+	return r
+
+
+## ... and made of quarters (Quarter).
+static func quartered_rules() -> Dictionary:
+	var key := DataRoot.path(RULES_REL) + "#quarters"
+	_cache_mutex.lock()
+	var kept: Variant = _rules_cache.get(key)
+	_cache_mutex.unlock()
+	if kept is Dictionary:
+		return kept
+	var r: Dictionary = RegionPlanInputs.laid_over(shaped_rules().duplicate(true), Quarter.over())
+	_cache_mutex.lock()
+	_rules_cache[key] = r
+	_cache_mutex.unlock()
+	return r
 
 
 static func first_rules() -> Dictionary:
@@ -99,6 +136,27 @@ static func biome_settlement(biome_id: String) -> Dictionary:
 		out = (v as Dictionary)["settlement"]
 	_cache_mutex.lock()
 	_biome_cache[biome_id] = out
+	_cache_mutex.unlock()
+	return out
+
+
+## How warm a land is to build in: frozen, warm, hot, or "" (cool, as at home), by the middle of its own temperatures.
+static func land_warmth(biome_id: String) -> String:
+	var key := "warmth:" + biome_id
+	_cache_mutex.lock()
+	var hit: Variant = _biome_cache.get(key)
+	_cache_mutex.unlock()
+	if hit is String:
+		return hit
+	var out := ""
+	var v: Variant = DataRoot.load_json(DataRoot.biomes_dir().path_join(biome_id + ".json")) if biome_id != "" else null
+	if v is Dictionary:
+		var t: Array = ((v as Dictionary).get("placement", {}) as Dictionary).get("temperature_c", [])
+		if t.size() == 2:
+			var mid := (float(t[0]) + float(t[1])) * 0.5
+			out = "frozen" if mid <= 1.0 else ("hot" if mid >= 22.0 else ("warm" if mid >= 17.0 else ""))
+	_cache_mutex.lock()
+	_biome_cache[key] = out
 	_cache_mutex.unlock()
 	return out
 
@@ -590,7 +648,7 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 				if float(fit.get(k2, 0.0)) < float(needs[k2]):
 					gain = 0.0
 			var jitter := 1.0 + (RealmRng.draw_f01(s, ent, S_PROFILE, scores.size()) - 0.5) * 2.0 * float(r["fit"].get("draw", 0.12)) * chaos
-			scores.append(sc * gain * jitter)
+			scores.append(sc * gain * jitter * (Quarter.digs(r, bs, String(t["id"])) if r.has("quarters") else 1.0))
 		out.append({"index": i, "hamlet": hm, "entity": ent, "fit": fit, "wealth": w, "scores": scores,
 			"culture": culture_of(hm, fx, s, ent), "layout_bias": String(bs.get("layout_bias", "")), "facts": fx})
 	# Trades: the best (hamlet, trade) pair first, each trade once while trades last.
@@ -605,8 +663,11 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			for t in sc.size():
 				if taken_t.has(t) and taken_t.size() < trades.size():
 					continue
-				if float(sc[t]) > best:
-					best = float(sc[t])
+				var worth := float(sc[t])
+				if r.has("quarters"):
+					worth *= Quarter.beside(r, out, i, String(trades[t]["id"]))
+				if worth > best:
+					best = worth
 					bi = i
 					bt = t
 		out[bi]["trade"] = String(trades[bt]["id"])
@@ -620,6 +681,7 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 	var used_l := {}
 	var used_f := {String(hub_form.get("pattern", "")) + "|" + String(hub_form.get("centre", "")): true}
 	var used_i := {}
+	var used_shape := {}
 	var kin := {}                                      # culture -> [its towns so far, the walls of the land they took]
 	var pats: Dictionary = r["patterns"]
 	for pf: Dictionary in out:
@@ -664,6 +726,13 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 				best_p = pn
 		pf["centre"] = centre
 		pf["pattern"] = best_p
+		if VillageShape.on(r):
+			var hm3: Dictionary = pf["hamlet"]
+			if int(pf["index"]) < tool_tiers.size():
+				hm3 = hm3.merged({"tier": int(tool_tiers[int(pf["index"])])}, true)
+			if SettlementTown.tier_of(hm3, plan_of(pf)) == "village":       # no second village of a country has a shape while its ground allows another
+				pf["shape"] = VillageShape.pick(r, SettlementCity.culture_rules(r, String(pf["culture"])), VillageShape.lie(design, hm3["pos"]), "", s, int(pf["entity"]), used_shape)
+				used_shape[pf["shape"]] = true
 		var landmark := ""
 		for lm: Variant in (pf["trade_rec"] as Dictionary).get("landmarks", []):
 			if not used_l.has(String(lm)):
@@ -848,6 +917,12 @@ static func _cut(poly: PackedVector2Array, length: float) -> PackedVector2Array:
 
 class _Ctx:
 	extends RefCounted
+	static var on_lap := Callable()        # told the name of each step as it ends: only tools/plan_times.gd sets it (a planner reads no clock)
+
+	static func lap(what: String) -> void:
+		if on_lap.is_valid():
+			on_lap.call(what)
+
 	var design: RegionDesign
 	var hm: Dictionary
 	var r: Dictionary
@@ -1031,6 +1106,8 @@ static func _pad(cx: _Ctx, group: String, pads: PackedFloat64Array) -> void:
 ## Tools only (town_plans, settlement_draw_calls): the tier index of hamlet_1, hamlet_2 ... in turn, as a Chronicle
 ## record would give it; empty in the game.
 static var tool_tiers: Array = []
+## Tools only: the shape asked of hamlet_1, hamlet_2 ... in turn (rules "village_shapes"); empty in the game.
+static var tool_shapes: Array = []
 ## Tools only (town_lab, tier_frames): facts laid over hamlet_1, hamlet_2 ...: {culture, prosperity, plan}; empty in the game.
 static var tool_facts: Array = []
 
@@ -1044,6 +1121,9 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	if hk >= 0 and hk < tool_tiers.size():
 		hm = hm.duplicate()
 		hm["tier"] = int(tool_tiers[hk])
+	if hk >= 0 and hk < tool_shapes.size():
+		hm = hm.duplicate()
+		hm["shape"] = String(tool_shapes[hk])
 	var cx := _Ctx.new()
 	cx.design = design
 	cx.hm = hm
@@ -1168,7 +1248,7 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		if pf.has(k8):
 			rec[k8] = pf[k8]
 	if bool(o["town"]):
-		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground"]:
+		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground", "shape"] + (["space"] if not (o.get("space", {}) as Dictionary).is_empty() else []) + (["quarters"] if not (o.get("quarters", []) as Array).is_empty() else []):
 			rec[k9] = o[k9]
 	var arr := arrival
 	if not plan.is_empty():
@@ -1256,7 +1336,7 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		# every frontage taken) is planned again reaching farther (x1.25, x1.5, then x2, its tier's reach_m stretched alike).
 		# Deterministic: the same draws, a longer reach. The fuller plan is kept.
 		for rk: float in [1.15, 1.35, 1.7]:
-			if not bool(out.get("town", false)) or int(out["built"]) * 4 >= int(out["target"]) * 3:
+			if not bool(out.get("town", false)) or int(out["built"]) * 4 >= int(out["target"]) * 3 or (out["record"] as Dictionary).has("quarters"):      # (a quarter is as large as its common ground)
 				break
 			var k2 := knobs.duplicate()
 			k2["_town_reach_k"] = rk
@@ -1264,6 +1344,9 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			if int(out2["built"]) > int(out["built"]):
 				out = out2
 		recs.append(out["record"])
+		var jt: Dictionary = ((out["record"] as Dictionary).get("space", {}) as Dictionary).get("jetty", {})
+		if not jt.is_empty():
+			design.jetties.append(jt)
 		for st: Dictionary in out["sites"]:
 			design.sites.append(st)
 			design.site_pads.append_array(st["pads"])

@@ -33,6 +33,7 @@ func _initialize() -> void:
 
 
 func _plan(seed_v: int, tiers: Array) -> Dictionary:
+	preload("res://world/region/region_planner.gd").tool_villages = range(tiers.size()).filter(func(i: int) -> bool: return int(tiers[i]) == 1)
 	var plan := D.make_plan(seed_v, [], 0, {})
 	var k := 0
 	for h: Dictionary in plan.get("hamlets", []):
@@ -379,7 +380,7 @@ func _run() -> void:
 	for w3: Dictionary in rp.get("walls", []):
 		types[String(w3["type"])] = true
 	_ok(String(rp.get("tier", "")) == "town" and String(rp.get("net", "")) == "radial", "a plan's tier and layout are obeyed (%s, %s)" % [rp.get("tier", "-"), rp.get("net", "-")])
-	var own: Dictionary = SettlementCity.culture_rules(SettlementPlanner.rules(), "imperial").get("wall_swap", {})      # a people's own wall
+	var own: Dictionary = SettlementCity.culture_rules(SettlementPlanner.shaped_rules(), "imperial").get("wall_swap", {})      # a people's own wall
 	_ok(types.has(String(own.get("curtain_wall", "curtain_wall"))) and types.has(String(own.get("gatehouse", "gatehouse"))) and not (own.is_empty() and types.is_empty()), "a plan's curtain wall is raised with its gatehouses (%s)" % str(types.keys()))
 	_ok(ds_ids == ["market", "craft", "temple"], "a plan's districts are the ones anchored (%s)" % str(ds_ids))
 	_ok(_sound(dp, "plan") == 0, "the plan's town is sound")

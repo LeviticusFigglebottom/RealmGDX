@@ -156,6 +156,7 @@ var _fn := 0
 var _forg := 0.0
 var hamlets: Array = []               # the plan's outlying hamlets (Dictionary each), for later lanes
 var bridges: Array = []               # the plan's region bridges: {pos, dir, half_len, half_width, deck_y, water_y}
+var jetties: Array = []               # the landings' jetties, the same record with one end over the water (Quarter.jetty)
 var road_ids: Array[String] = []      # region roads, in plan order (ids in road_splines)
 var road_kinds := {}                  # id -> 1 highroad, 2 lane or trail
 var setup_ms := 0
@@ -165,6 +166,28 @@ var setup_split := {}                 # ms of setup's parts: foot, river (its li
 ## world data: every page field takes its pads from here, so both sides of a border level the same cells.
 var sites: Array = []
 var site_pads := PackedFloat64Array()
+## The country's places of the 88 kinds (WildCountry.design_rows): rows {id, poi, pos, ground (PlaceGround.fit) ...}, their pads in
+## `site_pads`. `place_why`: what was refused and why.
+var places: Array = []
+var place_why := {}
+var kept_places: Variant = null                    # the rows a journey has written down (RegionLay "places"), null while it has none
+
+## Everything in the country that has ground of its own: the sites and the places. (What only keeps off, or counts, reads this.)
+func grounds() -> Array:
+	if _grounds_n != sites.size() + places.size():
+		_grounds_n = sites.size() + places.size()
+		_grounds = sites.duplicate()
+		for row: Dictionary in places:
+			var g: Dictionary = row.get("ground", {})
+			_grounds.append(g if not g.is_empty() and (g["parts"] as Array).is_empty() else NO_GROUND)      # (one of craft is a site already)
+			for other: Dictionary in row.get("grounds", []):       # where a camp stands in the other seasons
+				if String(other["id"]) != String(g.get("id", "")):
+					_grounds.append(other)
+	return _grounds
+
+const NO_GROUND := {"id": "", "kind": "", "pos": Vector2.INF, "keep_rects": [], "keep_clear": [], "parts": []}
+var _grounds: Array = []
+var _grounds_n := -1
 ## The outlying settlements (SettlementPlanner records, SETTLEMENTS.md), planned with the sites.
 var settlement_recs: Array = []
 ## The dungeon sites' entrances (RegionSites.plan_mouths, docs/slice/b1/ENTRANCES.md): one per dungeon site,
@@ -1712,8 +1735,10 @@ func cave_mouths() -> Array:
 			continue
 		keep.append({"pos": Vector2(px[k], pz[k]) + d * 7.0, "y": hf[ci * 2], "facing": d, "relief": rel})
 	keep.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if a["relief"] != b["relief"]:
-			return float(a["relief"]) > float(b["relief"])
+		var ra: float = a["relief"]
+		var rb: float = b["relief"]
+		if ra != rb:
+			return ra > rb
 		var pa: Vector2 = a["pos"]
 		var pb: Vector2 = b["pos"]
 		return pa.x < pb.x if pa.x != pb.x else pa.y < pb.y)
@@ -3012,9 +3037,14 @@ func highroad_from(gate_id: String) -> PackedVector2Array:
 	return out
 
 
-## Deck height (m) of a region bridge over a point, or -INF.
+## Every deck one can stand on over water.
+func decks() -> Array:
+	return bridges if jetties.is_empty() else bridges + jetties
+
+
+## Deck height (m) of a region bridge or a jetty over a point, or -INF.
 func deck_y_at(x: float, z: float) -> float:
-	for bg: Dictionary in bridges:
+	for bg: Dictionary in decks():
 		var rel := Vector2(x, z) - (bg["pos"] as Vector2)
 		var bd: Vector2 = bg["dir"]
 		if absf(rel.dot(bd)) <= float(bg["half_len"]) and absf(rel.cross(bd)) <= float(bg["half_width"]):

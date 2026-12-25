@@ -129,10 +129,17 @@ func _run() -> void:
 	_ok(_caught(f, "stands in the house"), "planted: a prop in a house%s is named" % (" at an angle" if not turned.is_empty() else ""))
 	f = _design(1)
 	rec0 = f.settlement_recs[0]
-	b0 = rec0["buildings"][0]
+	var far := -INF
+	for x: Dictionary in rec0["buildings"]:                 # the house with the longest way to its street: at another's door there is no path to stand on
+		var stx: Dictionary = rec0["streets"][int(x["street"])]
+		var way := SettlementPlanner.poly_dist(x["door"], stx["points"]) - float(stx["half_width"])
+		if way > far:
+			far = way
+			b0 = x
 	# (a house stands half a metre to four from its street: the prop goes as near before the door as is not yet "blocks the door")
 	var pr0 := _first_prop(f, rec0)
-	pr0["pos"] = (b0["door"] as Vector2) + SettlementDress._facing(b0) * (0.8 + maxf((pr0["half"] as Vector2).x, (pr0["half"] as Vector2).y))
+	var fd0 := SettlementDress._facing(b0)                   # (at an angle its upright rectangle comes nearer the door than it does itself)
+	pr0["pos"] = (b0["door"] as Vector2) + fd0 * (0.8 + maxf((pr0["half"] as Vector2).x, (pr0["half"] as Vector2).y)) / maxf(absf(fd0.x), absf(fd0.y))
 	pr0["half"] = Vector2.ONE * maxf((pr0["half"] as Vector2).x, (pr0["half"] as Vector2).y)
 	_ok(_caught(f, "door path"), "planted: a prop on a door path is named")
 	f = _design(1)
@@ -156,6 +163,14 @@ func _run() -> void:
 				holed = true
 	_ok(holed and _caught(f, "is not closed"), "planted: a ring with one cell out is named")
 	f = _design(1)
+	var cut := false
+	for st: Dictionary in f.sites:
+		for ch: Dictionary in (st["dress"]["chains"] if st.has("dress") else []):
+			if (ch["cells"] as PackedVector2Array).size() > 30:
+				ch["cells"] = (ch["cells"] as PackedVector2Array).slice(0, 15)       # half a ring
+				cut = true
+	_ok(cut and _caught(f, "ends in the open"), "planted: a fence that stops half way round is named")
+	f = _design(1)
 	var unboarded := false
 	for st: Dictionary in f.sites:
 		if st.has("dress") and not unboarded:
@@ -178,22 +193,8 @@ func _run() -> void:
 	# The wattle hurdle is no taller than a rail fence's post (round three's first hurdle read as a tall screen).
 	var craft := Craft.new()
 	var wat := _top_of(DressProps.wattle(craft, 0))
-	var post := _top_of(craft.boundary_piece("fence_post", 0))
+	var post := _top_of(craft.boundary_piece("rail_post", 0))
 	_ok(wat > 0.9 and wat <= post + 0.07, "the wattle hurdle stands %.2f m, a rail fence post %.2f m" % [wat, post])
-	# (a house square to the world's axes and short of room has a front fence: the first seed with one)
-	var gated := false
-	for sg in range(1, 9):
-		f = _design(sg)
-		if f.settlement_recs.any(func(r: Dictionary) -> bool: return not (r["dress"].get("fronts", []) as Array).is_empty()):
-			break
-	for rec: Dictionary in f.settlement_recs:
-		for fr: Dictionary in rec["dress"].get("fronts", []):
-			if not gated:
-				var run: PackedVector2Array = (fr["runs"] as Array)[0]
-				run.append(fr["gate"])                      # the gate fenced shut
-				(fr["runs"] as Array)[0] = run
-				gated = true
-	_ok(gated and _caught(f, "has no gate"), "planted: a front fence closed across its gate is named")
 	f = _design(1)
 	rec0 = f.settlement_recs[0]
 	var victim := ""

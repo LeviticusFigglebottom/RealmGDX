@@ -578,7 +578,7 @@ func _bridge_verge(landscape: ValleyLandscapeBuilder) -> void:
 
 
 ## Field boundaries along the roads outside the town: drystone walls in farmland, hedges on the lanes, post-and-rail
-## by the woods. Runs break for gates every 30 to 45 m and wherever a site or another road is in the way.
+## by the trails where the ground falls away beside them. Runs break for gates every 30 to 45 m and wherever a site or another road is in the way.
 func _boundaries() -> void:
 	for rid in grammar.road_ids():
 		var cls := grammar.road_class(rid)
@@ -599,10 +599,8 @@ func _boundaries() -> void:
 				var tg: Vector2 = smp["tangent"]
 				var q := p + Vector2(-tg.y, tg.x) * float(side) * off
 				var ok := p.length() > 78.0 and absf(q.x) < 250.0 and absf(q.y) < 250.0 and _clear_of_sites(q, 1.5)
-				# Trails only get fences in stretches (every other 60 m), so the woods stay open.
-				if cls == "trail" and (int(s / 60.0) + (0 if side > 0 else 1)) % 2 == 0:
-					ok = false
-				if ok and since > gate_at:
+				# (a trail's rail stands only before a drop, VoxelOverworld.fences_of: it has no gates to break for)
+				if ok and since > gate_at and cls != "trail":
 					ok = false
 					if since > gate_at + 3.0:
 						since = 0.0
@@ -616,14 +614,3 @@ func _boundaries() -> void:
 				s += 1.0
 			if cur.size() >= 6:
 				runs.append({"type": type, "pts": cur, "road": rid})
-	# Yard fences between the cottages on the town's outer ring (pieces on a road are left out, so gates open
-	# where the roads pass).
-	for fr: Array in [[Vector2(-36.5, -7.0), Vector2(-36.5, 8.0)], [Vector2(-5.0, -36.5), Vector2(5.5, -36.5)], [Vector2(37.75, -6.5), Vector2(37.75, 9.5)],
-			[Vector2(-27.5, 20.0), Vector2(-22.0, 26.5)], [Vector2(15.5, -34.5), Vector2(27.5, -27.0)]]:
-		var fa: Vector2 = fr[0]
-		var fb: Vector2 = fr[1]
-		var fp := PackedVector2Array()
-		var fn := int(ceil(fa.distance_to(fb)))
-		for k in fn + 1:
-			fp.append(fa.lerp(fb, float(k) / float(fn)))
-		runs.append({"type": "fence", "pts": fp, "road": "town"})
