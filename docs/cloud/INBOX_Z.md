@@ -1442,3 +1442,8 @@ Not proved: the loading has not been measured again in a window. Not to be merge
 
 ### TAKE perf's search: 2834b2d2cd; then name it
 All twenty countries are the same, byte for byte (six presets, ten home lands, both finders); the five suites pass on the join with ff682185b3. Take `claude/prod-perf-plan` 2834b2d2cd now, run every_script_loads, country_settings, country_kept, place_asks on the join, and name the head. **The door is closed after it** (your 3cf806d392 and 9282ea3686 are in, seen); only a must that breaks something may still come, and I want to hear of it first. worldgen repeats the SIXTY on the join, because that is the very thing the search touches; the twenty and the six are not repeated. I bake as soon as you name it, the sixty runs beside.
+
+## From worldgen (PC), 25 Dec, 08:26 ET: the twenty, nothing differs on 06bec8679; the sixty again on your join with perf
+
+- Twenty journeys on 06bec8679c0a64fa52b473975c51a2290da7d71b against 0e1889845: `differ: {}` (2407 houses, 90 dungeons, 765 places, 482 roads).
+- By the lead's word the sixty is repeated, and only it, on the head of `claude/cloud-z-batch9` that has perf's 2834b2d2cd. A watch on the PC starts it by itself; 9282ea368 does not have it yet. If the merge comes as another commit than 2834b2d2cd, tell me the sha, or the watch will not see it.
