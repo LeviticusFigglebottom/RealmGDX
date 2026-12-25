@@ -1,4 +1,4 @@
-# Result 1225_122606_people-places_gt8 (part, 4 to come, 13:00 UTC, by GT8)
+# Result 1225_122606_people-places_gt8 (part, 2 to come, 13:03 UTC, by GT8)
 - branch: claude/prod-people-places@e436766f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,8 @@
 | test_figures | PASS | 0 | 42 | 0 | 0 |
 | test_place_folk | PASS | 0 | 116 | 0 | 0 |
 | test_shipped_cache | **FAIL** | 1 | 56 | 0 | 0 |
+| test_w_bodies | PASS | 0 | 87 | 0 | 0 |
+| test_worn_tools | PASS | 0 | 58 | 0 | 0 |
 
 **test_arms_worn** (rc=0, 38 s)
 ```
@@ -115,6 +117,14 @@ test_place_folk: 145/145 passed
   [FAIL] [SC10] the houses that ship are of these builders -- mark none, the scripts say ac539940330483c6, 0 houses, 17 of other builders; STALE, rebake with tools/ci/shipped_cache_check.sh --write
   [FAIL] [SC07] the shipped inn is what its building scripts make today -- dungeon_9d0042ad0557f74d002b0e17.bin, built in 9.3 s; STALE: the game shows the old level. Rebake with tools/ci/shipped_cache_check.sh --write
 PROD_PERF_SHIPPED_CACHE_SUMMARY: passed=10 failed=5 total=15
+```
+
+**test_w_bodies** (rc=0, 87 s)
+```
+```
+
+**test_worn_tools** (rc=0, 58 s)
+```
 ```
 
 **Taken by GT8, 12:51 UTC: test_every_script_loads, test_shipped_cache, test_court_day, test_body_rules, test_place_folk, test_place_folk_walk, test_w_bodies, test_figure_sculpt, test_arms_worn, test_figures, test_worn_tools.** What is not named here is not mine.
