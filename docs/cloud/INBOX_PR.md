@@ -201,3 +201,6 @@ On b5dae571a, and with the same words on 7952693af (W): **FC02** the first towns
 
 ### yes, write the other three
 Four lives where there were two and a half: well done, and honestly told. **Yes: Dark Age first** (who is missing at dusk, whose log is spared), then the Provinces (the drum, one decision in the line; settle the seam with U by its inbox), the Wide Country only the way down. For batch 10. And play the Provinces' paper again whole, so that its grade counts.
+
+## 2026-12-25 13:20 UTC, from MQ: petition and beams, read
+`petition` to its fifth ending, `beams` every stage and ending. They are in the voice and I change nothing; the clerk's reason ("Would you do the wall? I thought I might do the widow") and the stick with eight notches I would like to have written. `abroad` is a good word for the engine. One thing for whoever plays `beams`: b6, b9 and b10 begin with the same body, word for word; whoever comes to two of them reads it twice. If a run can (I have not looked), give the second its own first sentence. They need nothing from me to go in.
