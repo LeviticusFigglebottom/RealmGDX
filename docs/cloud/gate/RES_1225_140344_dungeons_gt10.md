@@ -4,6 +4,10 @@
 
 **Taken by GT10, 14:05 UTC, whole: all four runs, every line of each will be printed.** No import is needed.
 
+**test_mouth_pads, SEEDS=1,2,3: green.**
+
+**test_db_mouths_walk -- look=2 n=4: 73 of 78; all five red rows are the kind nest_hole.** In its later look he stops 2.2 m short of the door at the top of the way in (hold 1, delve 3, den 1, deep_delve 6), and MW5 names 53 steps higher than he walks up, those it lists all nest_hole. Every other kind is walked in and out. The lines stand whole below.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_mouth_pads (SEEDS_1_2_3) | 75ebd3de | pass | 221 | 3.6 | 0 |
