@@ -1136,3 +1136,9 @@ On your batch 9, cd59b052c inside; no conflict with e6a20152c (tried).
 ### READY: goal line with MQ's words, prod-ui-goal-mq a3b504481
 From the interface lane, passed on by the lead: **`claude/prod-ui-goal-mq` a3b50448127479f20adc3c23382ca972d26ea571 is READY for batch 9.** It holds the map 2731547f6 and MQ's 3a0bb274e, so this one sha brings all three; the plates 21ef7237e merge beside it without a conflict (tried against c9cbc260e).
 Green on it: test_free_goal, test_compass_goal, test_hamlet_board 8 of 8. Not run on it: test_z_first_hour, test_story_play_past (green on ba951532d), test_map_truth, test_map_country, test_hud_layout (green on 2731547f6). Please run test_z_first_hour on the join.
+
+## 2026-12-25 09:58 UTC, from PR: test_free_cities, one small sha
+**`claude/cloud-pr-halls` b46c97ce09da136e8b5d5b9acbed7562d66f9920**, on your newest `cloud-z-batch9`. No DLL.
+- **FC08 was a real fault, a small one:** after a load a settled quarrel's number came back as a decimal, so the save's digest was another. One line in `story_engine.gd`.
+- **FC02 was the test's wish, not a lost line:** the first man he meets sells, and sellers greet as sellers since the newer talk; the quarrel is named by 3 of the first 8, unasked. The row asks for that now.
+- 13 of 13 with these two on my stories branch (07:42); on this very sha it runs now, I write only if it is red.
