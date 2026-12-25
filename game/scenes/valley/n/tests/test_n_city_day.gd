@@ -120,23 +120,31 @@ func disagree(st: Dictionary) -> Array:
 	var out: Array = []
 	var ctx := CityDay.context(tw.rec, tw.cast, shops, sc.seed_val)
 	var staff := {}
+	var ways := {}                                             # how long before the hour each of them sets out
+	var lived := {}
+	for r0: Dictionary in tw.cast["residents"]:
+		lived[String(r0.get("home", ""))] = true
 	unkept.clear()
 	var res: Array = tw.cast["residents"]
 	for ri in res.size():
 		var w := CityDay.work_of(res[ri], ctx)
 		if w != "" and shops.has(w) and String(res[ri]["role"]) != "innkeep":
 			(staff.get_or_add(w, []) as Array).append(CityDay.hours_of_day(res[ri], ri, ctx, st))
+			(ways.get_or_add(w, []) as Array).append(CityDay.early_of(res[ri], ctx))
 	for bid0: String in shops:
 		if not staff.has(bid0) and String(shops[bid0]) not in ["inn", "tavern"]:
 			var bt := (tw.rec["buildings"] as Array).filter(func(b: Dictionary) -> bool: return String(b["id"]) == bid0)
 			unkept.append("%s in a %s (%s)" % [shops[bid0], bt[0]["type"] if not bt.is_empty() else "?", bt[0]["role"] if not bt.is_empty() else bid0])
 	for bid: String in staff:
 		for h in 24:
-			var there := (staff[bid] as Array).any(func(p: Array) -> bool: return String(p[h][0]) in ["work", "inside", "post"] or (String(p[h][0]) == "centre" and h >= 7 and h < 18))
+			# Who is at his stall or on the square is not in the house (until 25 December that counted as being there).
+			var there := (staff[bid] as Array).any(func(p: Array) -> bool: return String(p[h][0]) in ["work", "inside", "post"])
 			var open := CityDay.is_open(ctx, st, bid, h)
-			var opening := CityDay.is_open(ctx, st, bid, (h + 1) % 24)      # the keeper comes an hour before
+			var opening := range(1, 1 + int((ways[bid] as Array).max())).any(func(e: int) -> bool: return CityDay.is_open(ctx, st, bid, (h + e) % 24))      # on his way there
 			var always := CityDay.hours_of(ctx, st, bid)
 			if int(always.get("open", 0)) == int(always.get("close", 24)) or int(always.get("close", 24)) - int(always.get("open", 0)) >= 24:
+				if not there and not lived.has(bid):
+					out.append("%s at %d: never shut, nobody there" % [shops[bid], h])
 				continue
 			if open and not there:
 				out.append("%s at %d: open, nobody there" % [shops[bid], h])
@@ -223,7 +231,10 @@ func _run() -> void:
 	var all := bad + (disagree(st_on(md)) if md >= 0 else []) + (disagree(st_on(rd)) if rd >= 0 else [])
 	CityDay.planted = "seven_to_six"
 	var old := disagree(st_on(pd))
+	CityDay.planted = "alone"
+	var alone := disagree(st_on(pd))
 	CityDay.planted = ""
+	_ok(alone.size() >= 5, "CD1 planted: one keeper to a house, off to his stall, the square or bed: found", "%d hours %s" % [alone.size(), str(alone.slice(0, 4))])
 	_ok(all.is_empty() and unkept.is_empty() and old.size() > 20, "CD1 whoever keeps a house is there while its card says open, and not when it is shut", "without anybody: %s; %d hours wrong %s; by the plain day %d: %s" % [str(unkept), all.size(), str(all.slice(0, 4)), old.size(), str(old.slice(0, 3))])
 
 	# ---- CD2
