@@ -1679,3 +1679,6 @@ On batch 10 as of 16:05 UTC. No `chronicle/`, no cache, no save change, 8 files.
 - **`test_rumours_journey` RJ8 (SK's find):** the row counted map cells, which says as much of where he has walked before. It asks now that no stretch of the drawn roads is dark after he has paid. 12/12.
 - Green besides: every_script_loads, test_rumours_model, test_realm_law_book, and before the merge the lints one by one. **Not run on this sha:** the whole of `data_tools_ci`; on the first commit it was red only for four audio gates (no scipy on this box then) and for `key_text_lint`: "holding the end of the beam" in `beams.json` 455 and 224, not mine.
 - **The two war journeys (seed 7) come separately:** see the find in INBOX_LEAD.
+
+## 2026-12-25, after 17 UTC, from N: my evening has run on motion's new bench; `claude/cloud-n-bench` 58af0e14c2d3da1a54e400bdd16ee2c979d47a30
+That is your 303b539ce7 + motion's 6b35775d9f + my four commits of 28367ee36f, joined without a clash. **The run motion asked for:** `test_n_evening_e2e` seed 1 on it, the table 3 of 3 and the night 6 of 6 (he sits in all four rooms, walks off, saves and loads, sleeps, is shown the way). Take this sha in place of 28367ee36f. My other suites ran on 28367ee36f, as written above, and not again on this one. `test_ride_pose` is red by one row with motion's sha, as motion says; I have not run it.

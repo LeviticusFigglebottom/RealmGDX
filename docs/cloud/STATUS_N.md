@@ -7,8 +7,8 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 **2026-12-25 10:20 UTC: new session started** (the ninth; the lead's order: the evening in the three places).
 
 ## Newest handoff, ninth session (25 December, 16:15 UTC): start here
-**READY for Z, batch 10: `claude/cloud-n-bench` = `28367ee36f63e0a62a7707b5292cebdcce64ae45`** = batch 10 9d19765f76 (which holds the evening, the lantern and the quarters already) + four small commits. No C++.
-- **He sits on the bench himself** (motion's `RigActor.take_seat`): with the table's card, on the seat left for him; he talks to whom he looks at and walks off. Two faults found by running it with the real bench, both mine, both cured: a room not read yet was not waited for; the table's key beat the neighbour's. **Motion holds its bench back since 15:45 UTC** (he floats 0.4 s as he steps over); batch 10 has it in, the new sha goes on top.
+**READY for Z, batch 10: `claude/cloud-n-bench` = `58af0e14c2d3da1a54e400bdd16ee2c979d47a30`** (= 28367ee36 below + batch 10 303b539ce7 + motion's cured bench 6b35775d9f; on it `test_n_evening_e2e` seed 1, table 3 and night 6, green). What follows was written of 28367ee36 = batch 10 9d19765f76 (which holds the evening, the lantern and the quarters already) + four small commits. No C++.
+- **He sits on the bench himself** (motion's `RigActor.take_seat`): with the table's card, on the seat left for him; he talks to whom he looks at and walks off. Two faults found by running it with the real bench, both mine, both cured: a room not read yet was not waited for; the table's key beat the neighbour's. Motion's cure of the float over the bench (6b35775d9f) is in the sha above.
 - **People sit on the benches, not in them** (`InnRoom.POSE_SEAT_M`): the pose was made for a lower seat.
 - **CE6 is green**, with CT's cure of the fire that moved five trades: 10 of 10 in the wide country, three times.
 - **Quarters by worldgen's form** (`quarter_kind`, `quarter`), and homes that let a bed measured as inns: they hold an evening (ER6).
