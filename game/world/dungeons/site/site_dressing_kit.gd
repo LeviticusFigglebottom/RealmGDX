@@ -729,7 +729,7 @@ static func sick_roots(b: RefCounted, rm: Dictionary, n: int) -> void:
 				pts.append(Vector3(p) + Vector3(0.5 + 1.5 * cos(a), 0.5, 0.5 + 1.5 * sin(a)))
 		if not held:
 			continue
-		for q: Array in [[0.22, 54], [0.24, 63], [0.26, 72]]:                    # a high room: on up the wall to its roof
+		for q: Array in [[0.22, 54], [0.24, 63], [0.26, 76]]:                    # a high room: on up the wall to its roof
 			var a := ang + turn * float(q[0])
 			var p := wall_at(b, rm, a, fy + int(q[1])) if fy + int(q[1]) < hang + 8 else Vector3i(-1, -1, -1)
 			if p.x >= 0:
@@ -742,7 +742,7 @@ static func sick_roots(b: RefCounted, rm: Dictionary, n: int) -> void:
 			var z := int(rm.c.y) + int(sin(a) * float(rm.hz) * out)
 			var top := ceiling(b, x, z, fy)
 			if top > hang + 4:
-				pts.append(Vector3(x + 0.5, top + 0.5, z + 0.5))
+				pts.append(Vector3(x + 0.5, maxf(top + 0.5, hang + 5.0), z + 0.5))      # its underside never lower than the lord needs
 		var r := 2.8 + 1.2 * float(b.R.f())
 		for k in pts.size() - 1:
 			var r2 := r * 0.91

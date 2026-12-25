@@ -11,7 +11,7 @@ extends SceneTree
 const TIERS := [2, 5]
 const CRUMB := 400
 const RUN := 32
-const DRUM := 0.35
+const DRUM := 0.26
 
 var _pass := 0
 var _fail := 0

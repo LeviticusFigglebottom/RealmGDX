@@ -2954,7 +2954,8 @@ static func _rootwork(L: Lay) -> void:
 				if c.y == at.y + hs and L.in_grid(c + DOWN):
 					gates.append(i)
 			var g: int = L.R.pick(gates)
-			var mouth: Vector2i = ring[g] + DOWN
+			var gate: Vector2i = ring[g]
+			var mouth := gate + DOWN
 			L.entry = L.add1(mouth, "entrance", _fl(L, 1))
 			var arc := _arc(L, ring, g, clampi(n * 2 / 3, 3, ring.size() - 1), "room", _fl(L, 0))
 			L.link(L.entry, String(arc.ids[g]))
