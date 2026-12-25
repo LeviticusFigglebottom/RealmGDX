@@ -188,7 +188,8 @@ func _proclaim(q: Dictionary, state: String, source: String) -> void:
 				_pin(slot, ("Settled: %s" % title), int(q.get("settlement_id", 0)))
 
 
-## The visible clock of a quest, in words: "4 days left; the trouble is coming to the boil".
+## The visible clock of a quest, as people say it: "4 days left, and it grows worse". Never the board's own names for a stage (PR's
+## third blind reading: "it simmers", "hidden" were read as clockwork).
 static func clock_text(q: Dictionary) -> String:
 	var c: Dictionary = q.get("clock", {})
 	var state := String(q.get("state", "active"))
@@ -196,15 +197,17 @@ static func clock_text(q: Dictionary) -> String:
 		return {"moot": "settled by others", "resolved": "settled", "failed": "too late"}.get(state, state)
 	var days := int(c.get("days_remaining", 0))
 	var stage := String(c.get("stage", "simmer"))
-	var stage_words := {"simmer": "it simmers", "boil": "it is coming to the boil", "crisis": "it is at crisis",
-		"due": "it falls due", "strike": "it has struck"}
-	var left := "less than a day left" if days <= 0 else ("1 day left" if days == 1 else "%d days left" % days)
 	# A recurring threat (raids) that has struck starts a new term: say so, or the days seem to run backwards (QA WORLDS_1).
 	var struck := int(c.get("strikes", 0))
 	if struck > 0 and stage != "strike":
 		var times := "once" if struck == 1 else ("twice" if struck == 2 else "%d times" % struck)
-		return "it has struck %s already; %s before the next" % [times, left.replace(" left", "")]
-	return "%s; %s" % [left, String(stage_words.get(stage, stage))]
+		return "it has happened %s already, and may again %s" % [times, "today" if days <= 0 else ("tomorrow" if days == 1 else "in %d days" % days)]
+	if stage == "strike":
+		return "it has just happened"
+	if stage == "due":
+		return "it falls due today"
+	var left := "less than a day left" if days <= 0 else ("1 day left" if days == 1 else "%d days left" % days)
+	return left + String({"boil": ", and it grows worse", "crisis": ", and no more time to lose"}.get(stage, ""))
 
 
 ## The country is closed (ValleyRoadTravel.roads_shut; the valley says so): no way leads to another town.

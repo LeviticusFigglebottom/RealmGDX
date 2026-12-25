@@ -681,7 +681,7 @@ func _scene_choice(choice: String) -> Dictionary:
 	if bool(res.get("ok", false)):
 		_offer.erase(npc)
 		var clock := String(res.get("clock", ""))
-		lines.append({"who": npc, "text": "Then it's yours. Mind the clock: %s." % clock.trim_suffix(".") if clock != "" else "Then it's yours.", "kind": "request"})
+		lines.append({"who": npc, "text": "Then it's yours. %s." % (clock.left(1).to_upper() + clock.substr(1)).trim_suffix(".") if clock != "" else "Then it's yours.", "kind": "request"})
 		if hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
 			hud.call(&"show_toast", "Written in your journal: %s" % String(res.get("title", "")))
 	else:
