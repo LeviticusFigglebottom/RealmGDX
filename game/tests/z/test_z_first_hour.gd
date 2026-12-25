@@ -398,6 +398,21 @@ func use_prompt() -> void:
 	await close_all()
 
 
+## He went in at the Flagon's door: a look round, and out again (the door opened for him, the room has no part in this test).
+func _out_of_the_inn() -> void:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 60000 and (launcher.active_world == null or launcher.active_world is LivingValley or launcher.active_world.get(&"pc") == null):
+		await process_frame
+	for _i in 300:
+		await process_frame
+	launcher.leave_interior_veiled({})
+	t0 = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 120000 and not (launcher.active_world is LivingValley and (launcher.active_world as LivingValley)._ready_done):
+		await process_frame
+	v = launcher.active_world as LivingValley
+	await frames(60)
+
+
 func roam(until_min: int, max_real_s: float) -> void:
 	var start := Time.get_ticks_msec()
 	var i := _from
@@ -406,6 +421,9 @@ func roam(until_min: int, max_real_s: float) -> void:
 			await walk_keys(v.player_actor.global_position + Vector3(0, 0, 6), 1.0, 4.0)
 			await key(KEY_E)               # up the stair again (E takes the way out from anywhere below)
 			await frames(30)
+			continue
+		if launcher.active_scene_id == "inn":
+			await _out_of_the_inn()
 			continue
 		var to: Vector3 = TOWN[i % TOWN.size()]
 		await walk_keys(to, 2.0, 60.0)

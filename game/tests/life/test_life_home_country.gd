@@ -48,6 +48,7 @@ func _run() -> void:
 	await _town(town)
 	await _hall()
 	await _alley(town)
+	_burnt()
 	var data := SettlementPeople._data(SettlementPeople.PEOPLE_REL)
 	var keep: Variant = data["vacant"]
 	data["vacant"] = {}
@@ -56,6 +57,30 @@ func _run() -> void:
 	var three: Array = homes().site_ids().filter(func(s: String) -> bool: return not s.contains(":"))
 	c.gate("HC7", three.size() == 3 and int(homes().deed(int(homes().house("cottage_e")["bid"])).get("deed_value", 0)) == 200, "Belorgard's rows are as they were", str(three))
 	quit(await c.end("LIFE HOME COUNTRY"))
+
+
+## PLANTED: every empty house of the country has burnt. The one he bought is still his; nobody sells him another.
+func _burnt() -> void:
+	var h := homes()
+	var slot := int(c.v.local_slot)
+	var was := {}
+	var offered: Array = []
+	var kept := 0
+	for site: String in h.site_ids():
+		var b: Dictionary = h.house(site).get("building", {})
+		if b.is_empty():
+			continue
+		was[site] = b["role"]
+		b["role"] = "ruin"
+		var bid := int(h.house(site)["bid"])
+		var listed := TownDuties.homes_of(c.v, int(h.house(site)["sid"])).any(func(r: Dictionary) -> bool: return int(r["bid"]) == bid)
+		if h.owner_of(bid) == slot:
+			kept += int(listed)
+		elif listed or h.buy_refusal(slot, bid) != ValleyHomes.word("why_not_for_sale") or bool(h.buy(slot, bid)["ok"]):
+			offered.append(site)
+	for site2: String in was:
+		(h.house(site2)["building"] as Dictionary)["role"] = was[site2]
+	c.gate("HC10", was.size() > 2 and offered.is_empty() and kept == 2, "a house that burnt is not for sale, his own stay his", "%d burnt, offered %s, his %d" % [was.size(), str(offered), kept])
 
 
 func _empty_houses() -> void:
