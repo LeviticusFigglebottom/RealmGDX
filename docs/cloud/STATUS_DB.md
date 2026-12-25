@@ -4,9 +4,45 @@
 
 **2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
 
-**2026-12-25 20:15 UTC: new session started.** `claude/cloud-db-worth` 003cf15de matches origin. In this order: the tusk (AUDIT_11 row 8), then the lords read and beaten, what each leaves, the first dungeon near him. If the DB session of 18:36 still runs, write it here and I yield.
+**2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
-## NOW (2026-12-25 18:36 UTC, this wins over the notes below)
+## HANDOFF 25 December, 21:05 UTC (newest; read this first; it wins over everything below)
+Written on the lead's "finish and pause". A stranger on another account can go on from here. Everything of DB is pushed; nothing lives in a container only.
+
+### (a) Branches
+| Branch | Sha | Base | State |
+|---|---|---|---|
+| `claude/cloud-db-worth` | `003cf15de091b5aa893c9baf5a23283a1b0ca6b5` | batch 10 a8d79cee56 | **READY**, on Z's list for `cloud-z-final` |
+| `claude/cloud-db-tusk` | `85b2f01a984e499b0c92f2905cbc47ac58cbc93d` | `-worth` joined with batch 10's named head 2671836802 | **READY**, small: QA AUDIT_11 row 8. Named to Z at 20:50 (5ff1b90a53) and again with a test's cure; if it came too late, it is for batch 11 |
+| `claude/cloud-db-lords` | `a3b5527b2a51520a8fcad1cd5a085de04c64887d` | the same join; holds all of `-tusk` | **WIP, not for any batch**: the lead's order of 15:11 ET, begun |
+
+### (b) What is proved, and what is not
+- **`-worth`:** as in the note of 18:36 below.
+- **`-tusk`:** a notice that had to wait is not said once it has stopped being true (the tusk he has cut off; the tell of a blow that has landed). On 85b2f01a98: test_db_bosses_e2e 12/12, op_lint, theme_lint, key_text. On 5ff1b90a53 (after it only that test changed): test_toast_whole 7/7 with a planted fault, test_db_trophy 49/49, test_whole_notices 10/10. Not run: every script loads, the whole data gates.
+- **A red that was the test:** test_db_bosses_e2e BE1 is red on plain 2671836802. The test left its talk with a townsman open and jumped to the mouth; the key belongs to a talk while it stands. Cured in `-tusk`; whoever takes `-worth` without it sees BE1 red.
+- **`-lords`:** test_db_trophy 54/54 (956a6f5bd6; no game file changed since), test_db_loot_rules 19/19, loot_lint, op_lint, theme_lint, key_text. test_db_bosses_e2e is running as this is written. **Not run:** the duels (test_db_boss_duels), test_db_boss_bodies, mount, site_after, story, every script, the whole data gates. **Not seen by anybody, not even on llvmpipe:** the lords' things on their bodies.
+
+### (c) The lead's order of 15:11 ET: where it stands, and the next steps in order
+The page is `docs/cloud/db/LORDS.md` on `-lords`.
+0. **The tusk: done.**
+1. **LORDS: the measuring stands, nothing is changed yet.** `run_db_lords.gd` has every lord fight one who reads him and one who only swings, tiers 1 to 3, and writes how long each sign stood and each opening lasted. Two of 28 lords are through (blight's source, lich: the reader 15 of 15, the swinger 0 of 5, shortest sign 0.80 s). The bandit captain at tier 2: the reader 2 of 2, **but the swinger 1 of 2, and a sign of 0.50 s**.
+   Next: the table "before" for the other lords (3 to 5 minutes a lord, two games at a time); then those a swinger beats or a reader loses to, **by timing and opening before heart and blow**; then the table "after", with sign, answer and opening in one line for each lord. Then part the two causes of the 19 falls in 28 delves of tier 3: the lord, or what is left of the hero when he gets there.
+2. **WHAT HE LEAVES: built, not seen, not agreed.** Each lord's one thing does something in the pack, hangs on him in the fight and lies by him after; the rumour tells how he wears it, the nearest village speaks of it once. Next: agree the list with W; look at it (xvfb first, then a card); ask the creatures' lane for `trophy.piece` where a hand or a brow should carry it.
+3. **THE FIRST DUNGEON NEAR HIM: seeds 1 to 4 listed, 5 to 8 and all playing not run** (`run_db_first.gd`, `--play=1`). No two of the four begin with the same kind. **Seed 4 begins with a deep delve of tier 5**, 715 m by road: worldgen should give the home a mouth of tier 1 or 2 as its nearest. It moves places, so only with a new country number. Written to INBOX_WORLDGEN.
+
+Decisions of the lead that hold: mouths, `entrances.json`, `poi_entrance` and `site_entrance_*.gd` are the PC's lane's; timings and openings before hearts and blows; a journey already begun keeps its places; what moves places goes in with a new country number only.
+
+### (d) Traps
+- **Older duel numbers are too kind:** a rematch had the same site id, and the save remembers how far a fight had come. Cured on `-lords` (`_nth` in test_db_boss_duels). DD1 and DD2 of every earlier run rest on it wherever a fight was fought again.
+- One game holds 3.4 GB, the living valley 5: two games at a time on 15 GB. Two were killed today for memory; `RC 137` is no result.
+- `--check-only --script` on a script of the scene does not end; run a test instead. A new `class_name` needs `--import`. The toolchain takes 13 minutes from nothing.
+- A hold on E in a test: close the talk first.
+- The older traps under "HANDOFF 23 Dec" hold (plans are kept in the save; whatever is new is written before the digest).
+
+### (e) Who waits for DB
+Z: nothing more. W: the list of the lords' things (above, 2). worldgen: the note on seed 4 (above, 3). Y: nothing; their call at the mouths is theirs. DB waits for: the PC's `prod-mouths-ten`.
+
+## EARLIER (2026-12-25 18:36 UTC)
 **One small sha more, READY: `claude/cloud-db-worth` 003cf15de091b5aa893c9baf5a23283a1b0ca6b5** (Z has 5722f7a17f in batch 10 already; this is that and one commit). A big body shoved into a nook feels its way out, where two of 449 stepped to and fro for good. test_wide_bodies whole for the first time on batch 10 (6 of 6), barrow_ways_round 3/3, foes_come 17/17, occupants 11/11, mount 25/25, bosses_e2e 12/12, op_lint and theme_lint green. If batch 10 has shut: for 11. **In work:** nothing. **I wait for:** the PC's `prod-mouths-ten` and Y's call at the mouths; neither holds anybody up.
 
 **Below: what 5722f7a17f holds and how it was proved** (WB4, named red there, is the row mended above).
