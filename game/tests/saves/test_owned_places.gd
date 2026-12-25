@@ -45,6 +45,25 @@ static func _talk_of(path: String) -> Dictionary:
 	return {}
 
 
+## Where two values first differ, and what stands there: "" when they are the same.
+static func _first_apart(a: Variant, b: Variant, at := "") -> String:
+	if a is Dictionary and b is Dictionary:
+		for k: Variant in (a as Dictionary).keys() + (b as Dictionary).keys():
+			if not (a as Dictionary).has(k) or not (b as Dictionary).has(k):
+				return "%s/%s only %s" % [at, str(k), "before" if (a as Dictionary).has(k) else "after"]
+			var d := _first_apart(a[k], b[k], "%s/%s" % [at, str(k)])
+			if d != "":
+				return d
+		return ""
+	if a is Array and b is Array:
+		for i in mini((a as Array).size(), (b as Array).size()):
+			var d := _first_apart(a[i], b[i], "%s[%d]" % [at, i])
+			if d != "":
+				return d
+		return "" if (a as Array).size() == (b as Array).size() else "%s holds %d before, %d after" % [at, (a as Array).size(), (b as Array).size()]
+	return "" if RealmRng.canonical_json(a, false) == RealmRng.canonical_json(b, false) else "%s %s, was %s" % [at, str(b).left(80), str(a).left(80)]
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "0")
 	var tmp := OS.get_user_data_dir().path_join("owned_places")
@@ -72,6 +91,10 @@ func _run() -> void:
 		var old_talk := _talk_of(p)
 		var new_talk := _talk_of(again)
 		var kept := func(k: String) -> bool: return RealmRng.canonical_json(old_talk.get(k, {}), false) == RealmRng.canonical_json(new_talk.get(k, {}), false)
+		for k: String in old_talk:
+			if k != "skill_book" and not kept.call(k):
+				print("     land %d, the talk's %s: %s" % [land, k, _first_apart(old_talk[k], new_talk.get(k, null))])
+		print("     land %d: the talk held %s, holds %s" % [land, str(old_talk.keys()), str(new_talk.keys())])
 		_ok(old_talk.has("skill_book") and new_talk.size() == old_talk.size() - 1 and not new_talk.has("skill_book") and ["attitudes", "topics", "memories", "deed_surfacing"].all(kept) \
 			and lv.session.deeds.dialogue.skill_book == lv.session.surfaces.skill_book and lv.session.surfaces.skill_book != null,
 			"%s: his people's talk is whole, asks the journey's own skill book, and is written without the copy of it the old save had" % name)
