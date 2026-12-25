@@ -50,6 +50,7 @@ Plan 6 to 12 s once, then 40 ms from disk or the save (about 200 KB with the jou
 **Seen, not mine:** a ride of 3840 m took ten hours of the day, and the road post offers farther places in "1.0 h". Riding oneself costs much more of the day than the post. (lead, W)
 
 ## Log
+- 25 December, 12:10 UTC: new session started. Next: the two lines in `valley_residents.gd` (808) on a branch of their own, then the day of the country's hamlets, hour by hour.
 - 25 December, 09:42 UTC: all three orders done, `claude/cloud-fc-hours` READY.
 - 25 December, 07:08 UTC: new session started; base `claude/cloud-z-batch9`; next: set-piece rows, near and wide saves, the city by the hour.
 - 19:37 UTC started. 20:09 plan holds town and city, design pushed. 20:41 the city reached by keys. 21:50 first sight, bending roads, words. 22:20 saved and loaded in the city. 22:40 PERF's fence merged, in at the gate without a stop. 23:40 the journey's test green, the first half of the sweep too. 00:50 the whole sweep and 40 seeds of places green on one sha. 25 December, 03:10 the way there and home by keys; joined with batches 7 and 8; 05:50 all of it green there.
