@@ -132,6 +132,11 @@ func _run() -> void:
 		poses.merge(played(style))
 		at_work = style
 		check(loops().size() >= 25, "only %d work loops found in %s" % [loops().size(), LOOPS])
+		var drawn := shots(style)
+		var rest: Vector3 = (poses[&"walk 1.4 0"] as Dictionary).get(&"upper_arm_r", Vector3.ZERO)
+		for k: StringName in [&"throw knife +0.0 58", &"throw axe +0.0 58", &"throw javelin +0.0 58", &"bow +0.0 1.0"]:
+			var arm: Vector3 = (drawn.get(k, {}) as Dictionary).get(&"upper_arm_r", rest)
+			check(Quaternion.from_euler(arm).angle_to(Quaternion.from_euler(rest)) > 0.7, "%s: the arm is not drawn back (%s, walking %s)" % [k, arm, rest])
 	if not args.has("plants"):
 		for n in range(from, to):
 			if only != "" and not String(all[n][0]).replace("_", " ").contains(only):
