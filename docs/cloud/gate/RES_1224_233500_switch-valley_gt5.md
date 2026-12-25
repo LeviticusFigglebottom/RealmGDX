@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 00:53 UTC, by GT5; 36 of 39)
+# Result 1224_233500_switch-valley_gt5 (partial, 00:56 UTC, by GT5; 37 of 39)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -40,8 +40,9 @@
 | test_waystone_stones | PASS | 203 | 3.8 | 0 | 2 |
 | test_we_poaching_e2e | **red** (exit 8) | 263 | 3.8 | 4 | 2 |
 | test_overhaul_p6b_live_combat | PASS | 292 | 5.8 | 0 | 2 |
+| test_we_poaching_e2e_REGION_0 | **red** (exit 8) | 157 | 3.7 | 4 | 2 |
 
-Still to come: test_we_poaching_e2e_REGION_0, test_ws5b_granary_mesh_alone, test_living_valley_integrated
+Still to come: test_ws5b_granary_mesh_alone, test_living_valley_integrated
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
@@ -134,6 +135,22 @@ SCRIPT ERROR: Invalid access to property or key 'choice_selected' on a base obje
 ```
 
 ### test_we_poaching_e2e: failing lines
+```
+  [FAIL] KNOW :: the words on the key say whose deer -- [@interact] Read the tracks in Stag Hollow (Ser Aldric of Belorgard's deer)
+  [FAIL] KNOW :: before the shot the card says it is poaching -- They lead to the beasts. The rest is up to you and your bow.
+  [FAIL] SEEN :: a kill before his eyes is a Poach deed with a witness -- {  }
+  [FAIL] SEEN :: it stands on the town's own sheet, by its name -- 0 
+  [FAIL] HUSH :: planted: not for coin he has not
+  [FAIL] HUSH :: for coin he took him for somebody else -- 200
+  [FAIL] FOUND :: with nobody by, no charge -- The post says these deer are Ser Aldric of Belorgard's. Without a licence, one of them is a crime on your head.
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+SCRIPT ERROR: Invalid access to property or key 'seq' on a base object of type 'Nil'.
+  [FAIL] HUNGER :: the forester sees it in a hungry month too
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+SCRIPT ERROR: Invalid access to property or key 'seq' on a base object of type 'Nil'.
+```
+
+### test_we_poaching_e2e_REGION_0: failing lines
 ```
   [FAIL] KNOW :: the words on the key say whose deer -- [@interact] Read the tracks in Stag Hollow (Ser Aldric of Belorgard's deer)
   [FAIL] KNOW :: before the shot the card says it is poaching -- They lead to the beasts. The rest is up to you and your bow.
