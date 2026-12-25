@@ -203,6 +203,7 @@ func _run() -> void:
 	v.said.clear()
 	var far_off := Vector3(9000.0, 0.0, 9000.0)
 	var hind_ := func(run: bool, at: float) -> Array: return [[901, "deer", far_off + Vector3(at, 0.0, 0.0), run], [902, "", far_off, run]]
+	v.tick(5.0, far_off, "walk", false, [] as Array[YardAnimals], null, null, null)      # the herd above has just barked: a kind does so once in 4 s
 	v.tick(0.1, far_off, "walk", false, [] as Array[YardAnimals], null, null, null, hind_.call(false, 10.0))
 	var before := _count(v, "deer", "alarm")
 	for i in 6:
