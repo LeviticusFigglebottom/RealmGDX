@@ -40,6 +40,8 @@ He goes on foot by the roads, one body from his own door to where he stands ther
 ## A fault found on the way, in every town of the country
 **Whoever came into view while he walked was set down in the wrong place,** as far back on his way as he had already come: 113 times in three places at three hours, up to 22 m; my walkers by 300 m. The way to where he was counted twice (`SettlementCrowd._follow`). Cured; row HH8, planted "twice".
 
+**Two more.** A day laid out twice before somebody was looked at could ask for a place he no longer had (a script error; HH10). And with a full green all 28 bodies the crowd draws are taken: whom a matter has called now keeps a place among them, as the stall-keepers do, or the man the goal line leads to stands undrawn at 50 m (HH11).
+
 ## What people do at a square: for WORLDGEN's `market_place.gd` and for the quarters
 What stands there is used by these, at these hours. A piece nobody here uses has no reason to stand there.
 
@@ -57,7 +59,7 @@ What stands there is used by these, at these hours. A piece nobody here uses has
 **For the quarters (TOWNS_PLAN):** the day already hangs on households, trades and the common thing, so it can go by quarter as soon as the record says which. I need of each quarter `{id, purpose, common: piece or building id, buildings: [ids]}`. Then each fetches water at his own quarter's well, sees to its beasts, works in its yard and sits of an evening at its common thing, and only the market draws from all.
 
 ## Tests
-- `test_hamlet_hours` (eleven rows; a seed takes about a minute): places, houses, fields, rest, beasts, work in every hour, the ways between on three days, coming into view. Planted: "still" makes four of them red, "twice" and "standing" one each.
+- `test_hamlet_hours` (twelve rows; a seed takes about a minute): places, houses, fields, rest, beasts, work in every hour, the ways between on three days, coming into view. Planted: "still" makes four of them red, "twice", "standing" and "crowded" one each; HH10 was red before its cure.
 - `test_hamlet_day_e2e`: from New Journey; the walker met on the road and spoken to with E, F5 and F9 on the road, found where he went, the beasts and the meal, no way through Belorgard's stalls.
 
 ## Seen
