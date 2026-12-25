@@ -2,9 +2,11 @@
 
 Cloud E is a cloud thread working from the user's main channel. It never pushes integration, main or a lane branch.
 
-## Handoff (2026-12-25 ~14:45 UTC)
+## Handoff (2026-12-25 ~16:20 UTC)
 
 Read this first. Everything below "## Now" is history. Cloud E never pushes a trunk, a batch, the hub's CI or a lane branch.
+
+**Update 16:20 UTC:** the fix is now `2f4d3745cb7075cd17e7288690d0dd331cb65354` = batch 10 at `9d19765f` + 1e0e6639 (merges cleanly; doccounts 95 tagged, 0 stale; datalint 0 errors locally). Take that sha into batch 10 (fast-forward if batch 10 is still at 9d19765f). The rest below still holds.
 
 ### Branches (all pushed; full shas)
 | Branch | Sha | Base | State |
