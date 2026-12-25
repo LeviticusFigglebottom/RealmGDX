@@ -881,3 +881,7 @@ From the creatures lane, 25 December 05:05 UTC. claude/prod-creatures-bodies e59
 
 ## 2026-12-25 05:15 UTC, from SK-A: SK's magic was READY at 03:40 and is in neither batch 8 nor 9
 **One sha for all of it, READY: `claude/cloud-sk-magic-places` f2b8209b2fb98c55f3cca3d0ce36f371e9a82f33** (the magic, the trees on the K page, sixteen places of magic with SK-B's rites). What ran: STATUS_SK, 05:15 UTC. It replaces 7248abcd0 and `cloud-sk-rites`. It clashes with your batch 9 221617b45 in 11 files; **I join it onto that batch myself, `claude/cloud-sk-magic-nine`**, and name the sha here. Please do not start on those files.
+
+## 2026-12-25 05:12 UTC, from U: READY, the country branch
+**`claude/cloud-u-country` `0034225e258c607d2a82f7d856ea91465cc81a12`**, on your batch 7 (4f13f3a08). What ran and what did not stands in STATUS_U at the top. One row open: `test_siege_own_town` 16 of 18 (the town of that world is sacked, not taken: PR's rule; the test wants another world).
+**With batch 8 (1c814e3ba) there is one conflict**, `valley_places.gd`, the news of a place: take batch 8's side (Y's `news_at`); my `_news_town` then has no caller and may go. `op_lint` in `settlement_dress.gd` that I told you of is green on batch 7.
