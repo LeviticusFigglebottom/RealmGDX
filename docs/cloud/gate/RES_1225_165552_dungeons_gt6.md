@@ -48,6 +48,12 @@ plan links ["K00:-1->0 surface", "K01:0->1 spiral", "K02:1->2 spiral", "K03:2->3
 ```
 **He HAS the lord's key (`key=true`) when he gives up; he just never goes back down with it.** He was on level 5 before he had the key; on level 4 he works the riddle, takes the key, and then walks up through 3, 2, 1 to 0 and stops. My reading: the bot, not the place. **`delve_bot.gd:1576` asks the save for `"keys"`, and the field is called `keys_taken`** (`site_dungeon_save.gd`, `take_key` and `has_key`), so it gets an empty list always and a key he takes never counts as progress. `_work_left` (1558) then holds level 5 for finished, because "nothing was opened" since he left it, and he does not go back to the lord's door with the key in his hand. (My first text here explained it by keys gained and spent; that was wrong, this is what the code says.) A run in which that line counts the riddles solved too (`_progress()`), so that level 5 is worth another visit, is on its way: it shows whether the door opens to the key.
 
+**Seed 4: 12 places are played to their end.** Its FAIL lines, whole:
+```
+  [FAIL] PH1 9825 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
+```
+**So GT6's four seeds are answered:** 2, 3 and 4 whole, 1 whole but for the bot's own way in the spire, which is told above.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_site_puzzles_by_hand (s1_) | 8858bd92 | **FAIL** rc=1 | 1628 | 4.6 | 0 |
