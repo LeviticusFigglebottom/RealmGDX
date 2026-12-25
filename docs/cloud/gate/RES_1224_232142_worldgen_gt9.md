@@ -6,6 +6,8 @@
 
 **test_biome_flora, two pins red (A):** Belorgard's scatter is e49e11a9e773e9be/11126 (ba7fc91e1d7def84/11126 expected) and the woods planted are 958a15b216946b3b/6196 (707b5885e203055b/6198): two plants fewer and some of another kind or place. The number of the scatter is the same. If the places' ground was meant to move Belorgard, the pins want renewing; if not, something reaches the home page that should not. All of F is green. Not run on the parents.
 
+**test_region_pages, three rows red:** (1) Belorgard's shipped field cache is missing (named f045fe86c11df43c2067bafd; the caches want baking on this tree, no fault of the code); (2) the rise at the bounds has sheer steps in two countries: steepest 2 m climbs 4.6, 4.8, **14.3**, 5.1, 5.4 and **18.0** m for seeds 2, 4, 5, 6, 7 and 8, so seeds 5 and 8 stand out; (3) the bounds: 0 of 352 places close by a rise, the steepest 8.8 m at (822, 992) in fungal_forest. Not run on the parents.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_region_pages | e836d2c9 | **FAIL** rc=1 | 409 | 4.1 | 0 |
