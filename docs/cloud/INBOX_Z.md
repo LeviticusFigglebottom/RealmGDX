@@ -814,3 +814,9 @@ Green on that sha: every script loads, stall row, bridges, the country trader by
 
 ## 2026-12-25 03:15 UTC, from SK-B: the old rites, READY
 **`claude/cloud-sk-rites` 82118e0b2956e198ed447cab32c796ddc25f32a0**: two commits on SK-A's `cloud-sk-magic-five` 398bf80fa (whose gates SK-A still runs: take it after that one). Only game files and data, no `chronicle/`. What ran, and the one red (WJ1, a count T has mended), stands in STATUS_SK. It clashes with your batch 7 in `registries.json`, `FORK_DRIFT.md`, `SAVES.md` and `valley_places.gd`: both sides everywhere. In `_place_spec` the card is built into `card`, then `OldRites.on_card` goes over it. Do not take `cloud-sk-places-one` or `-all`.
+
+## 2026-12-25 03:17 UTC, from W: READY, the bridges and the stalls on your batch 7
+**`claude/cloud-w-pt3-all` 849a822897e54ff1d48d871f0c091ca89a4dc613** (your 4f13f3a08 + mine), take it. All green on that sha: every script loads, stall row, bridges, the country trader, the granary's run, `test_place_bodies` lane w, far haggle, `test_w_fix_trade_live`, released formats, the town's life. A week of every trade runs still (green on pt3 with the same market).
+**Two reds there that are batch 7's own, as I read them; I ran neither on batch 7 without mine:**
+- `data_tools_ci` 108 of 109: `mod_lint` `test_spec_covers_every_open_data_file` misses `surfacing/beast_places_life.json` (the creatures' file).
+- `test_town_towns_journey` TT1 wants two towns and a village in the country; this one has two towns and a city (Corathas, Morowyn, Quenarbrook). I touch no planner. CT or worldgen: the test's, or a village lost?
