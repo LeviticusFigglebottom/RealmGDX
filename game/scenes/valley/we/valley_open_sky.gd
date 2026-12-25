@@ -167,7 +167,7 @@ func _look_round(lv: Node, w: ValleyWorld, a: RigActor) -> void:
 	var p := a.global_position
 	trees = trees_near(w, p, 20.0)
 	stand = WeOpenSky.standing(Callable(w, &"terrain_y_at"), p)
-	shade = ValleyWeRoads.of(lv)._roofed(a) or WeOpenSky.ground_shades(Callable(w, &"terrain_y_at"), p, _hour(lv))
+	shade = ValleyWeRoads.of(lv)._roofed(a, true) or WeOpenSky.ground_shades(Callable(w, &"terrain_y_at"), p, _hour(lv))
 	for d in trees:
 		shade = shade or d <= 3.5
 
