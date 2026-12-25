@@ -9,6 +9,7 @@ extends RefCounted
 ##   cache   a buried chest, and what the player buries himself (EarthWaysCache)
 ##   cellar  a room under his own house, or one everybody forgot (EarthWaysCellar)
 ##   ditch   what fire and water make of dug ground (EarthWaysDitch)
+##   places  what lies in the ground of an old place, for his own spade (earth_ways_places.gd)
 ##   (EarthWaysHeap, in the site dungeons: a pick or spade at the dungeons lane's fallen passage)
 ## The ground is asked through EarthWaysEarth only. Numbers and words: data/ai/earth_ways.json. State: EarthWaysSave.
 ## Per player slot; draws are RealmRng's; time passes by the living clock.
@@ -18,6 +19,7 @@ const PROVIDER := "earth_ways"
 const STREAM := RealmRng.STREAM_PLR_GATHER
 const DRAW_ENTITY := 41000        # this lane's own entity range on the gather stream
 const TICK_S := 0.5
+const Places := preload("res://scenes/valley/dg/earth_ways_places.gd")
 
 var cell := EarthWaysCell.new()
 var siege := EarthWaysSiege.new()
@@ -25,6 +27,7 @@ var grave := EarthWaysGrave.new()
 var cache := EarthWaysCache.new()
 var ditch := EarthWaysDitch.new()
 var cellar := EarthWaysCellar.new()
+var places := Places.new()
 var fallen: ValleyHamletFallen = null      # the dead of the player's own place, kept with it
 var last_line := ""               # tests: the last thing a way said
 var lines: Array[String] = []     # tests: the last few, newest last
@@ -226,7 +229,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		return []                                 # in the lock-up its own card has the rows
 	var out: Array = []
 	fallen = ValleyHamlet.of(lv).fallen if lv is LivingValley else null
-	for nm: String in ["siege", "grave", "cellar", "cache"] + (["fallen"] if fallen != null else []):
+	for nm: String in ["siege", "grave", "places", "cellar", "cache"] + (["fallen"] if fallen != null else []):
 		for c: Dictionary in _part(nm).call(&"candidates", lv, pos):
 			c["part"] = nm
 			c["id"] = "earth_ways:%s:%s" % [nm, String(c.get("ref", ""))]
@@ -245,6 +248,8 @@ func _part(nm: String) -> Object:
 			return cache
 		"cellar":
 			return cellar
+		"places":
+			return places
 		"fallen":
 			return fallen
 	return null
@@ -369,3 +374,4 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	cache.tick(lv, slot, self)
 	cellar.tick(lv, slot, self)
 	ditch.tick(lv, slot, self)
+	places.tick(lv, slot, self)

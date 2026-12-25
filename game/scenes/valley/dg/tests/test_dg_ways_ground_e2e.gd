@@ -317,7 +317,7 @@ func _soft_ground() -> Vector3:
 
 
 ## A hole half a metre square and as deep, blow by blow: the tool taken out, the eye on each cell, the attack key.
-func _dig_by_hand(at: Vector3) -> int:
+func _dig_by_hand(at: Vector3, deep := 0.49, rounds := 40) -> int:
 	var e := EarthWaysEarth.node(v)
 	if e == null or not e.has_method(&"hand") or not InputMap.has_action(&"dig_tool"):
 		return 0
@@ -339,7 +339,7 @@ func _dig_by_hand(at: Vector3) -> int:
 	var view: StringName = v.player_ctrl.view
 	v.player_ctrl.set_view(&"fp")
 	await frames(10)
-	for _round in 40:
+	for _round in rounds:
 		var aim := Vector3i.ZERO
 		var best := -1000
 		for k in 4:
@@ -349,7 +349,7 @@ func _dig_by_hand(at: Vector3) -> int:
 			if y > best:
 				best = y
 				aim = Vector3i(x, y, z)
-		if EarthWaysEarth.base_y(v, at.x, at.z) - float(best + 1) * 0.25 >= 0.49:
+		if EarthWaysEarth.base_y(v, at.x, at.z) - float(best + 1) * 0.25 >= deep:
 			break
 		for _k in 4:
 			var from: Vector3 = v.player_ctrl.aim_ray()["origin"]
