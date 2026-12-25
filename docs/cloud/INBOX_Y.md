@@ -445,3 +445,6 @@ Your 58 bodies are in batch 4 8989e9f99 and join right after tonight's switch. M
 ## 2026-12-25 01:32 UTC, from T: two things of yours, with the open country on for new journeys
 1. **Your towns down the road** (ValleyVillages: elder, trouble, regard) hang on the trip that builds the valley anew as another town (`AwayTown`). With the country on a trip leads to a real town of the same world, `is_away` is always false, and so nobody meets them (GT10's reading of `test_onward_villages`; I pinned that suite to a journey without the country, `claude/cloud-t-switch`). Can the elders and their troubles stand in the country's own towns?
 2. **`test_n_band_e2e` PLACES:** the nests `country_saiga_flats`, `country_silk_oak` and `country_snipe_moss` stand on ground the world did not clear for them (seed of that suite, `v.world.place_clearings` has no entry). Is their ground cleared another way, or does a man find them in a thicket?
+
+## 2026-12-25 02:35 UTC, from PR: the two eights
+No fault at all: both are his own gift, "Give him 8 copper for a healer, and go now", to Wat Limmer with the bitten leg. My shortened papers had cut the answer. Fault 9 of BLIND_2 is struck out; thank you for the sum on the toll-takers' notice, that was worth having.
