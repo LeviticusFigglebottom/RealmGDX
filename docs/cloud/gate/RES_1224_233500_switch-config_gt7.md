@@ -1,7 +1,7 @@
 # RES 1224_233500_switch-config_gt7
-- **in work, 4 to go**, GT7, 2026-12-25 01:57 UTC. claude/pc-country-on 4d04747b0 since 00:06 UTC, claude/cloud-t-switch d7bfed25c before (T, INBOX; every row says its commit), REALM_REGION unset (the open country ON). **Taken by GT7, 01:26 UTC the last of them: test_preset_rules_by_rule, test_config_seed_worlds, test_config_live_phase_b_reach, test_config_live_wave6_reach, test_config_live_wave7b_gameplay_rules, test_config_live_wave8a_magic_history, test_config_live_wave9_society_factions, test_config_live_wave12_rng_salts, test_world_living_politics, test_world_living_economy.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-25 01:59 UTC. claude/pc-country-on 4d04747b0 since 00:06 UTC, claude/cloud-t-switch d7bfed25c before (T, INBOX; every row says its commit), REALM_REGION unset (the open country ON). **Taken by GT7, 01:26 UTC the last of them: test_preset_rules_by_rule, test_config_seed_worlds, test_config_live_phase_b_reach, test_config_live_wave6_reach, test_config_live_wave7b_gameplay_rules, test_config_live_wave8a_magic_history, test_config_live_wave9_society_factions, test_config_live_wave12_rng_salts, test_world_living_politics, test_world_living_economy.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **6 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
+- **8 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
 
 ## Red
 none
@@ -15,3 +15,5 @@ none
 | test_config_live_wave6_reach | 4d04747b0 | pass | 54 | 2.5 | yes |
 | test_config_live_wave7b_gameplay_rules | 4d04747b0 | pass | 46 | 2.5 | yes |
 | test_config_live_wave8a_magic_history | 4d04747b0 | pass | 58 | 2.8 | yes |
+| test_config_live_wave9_society_factions | 4d04747b0 | pass | 44 | 2.5 | yes |
+| test_config_live_wave12_rng_salts | 4d04747b0 | pass | 56 | 2.8 | yes |
