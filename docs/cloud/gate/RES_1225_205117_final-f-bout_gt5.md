@@ -66,3 +66,6 @@ SUMMARY: 41/41 PASS, 0 FAIL
   [PASS] [BT2] and is on his guard for it
 SUMMARY: 41/41 PASS, 0 FAIL
 ```
+
+## Notes
+- The lead's one line: test_bout_and_guard, five runs one after the other with nothing beside: on 86ae59887d PASS, PASS, PASS (41 of 41 each), on 8e5eb3476a PASS, PASS (41 of 41 each). The row in all five: '[PASS] [BT2] and is on his guard for it'. The one red (GT8, 4efd5919) came with other games running beside it; not seen again here, so it does not follow from the join.
