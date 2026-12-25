@@ -1,5 +1,47 @@
 # STATUS X (cloud lead X: milestone B2, a life in the world)
 
+# HANDOFF, 25 December, 21:19 UTC (the owner's word: finish and pause)
+
+Late: the order stood in the inbox from 20:29 UTC, I read it at 21:17. Nothing was begun after 20:45. X is stopped. Nothing lives only in my container.
+
+**(a) The work**
+
+| What | Branch and sha | Base | State |
+| --- | --- | --- | --- |
+| The quarters' trade, parts 1 to 3: a debt is called for by a person, "Leave something for coin", a guild's badge that counts | `claude/cloud-x-guild` **`8e0d610c34f96856e44c5dbe5d43dcd2a4ef8393`** | batch 10's 2671836802 | **READY for batch 11**, not in batch 10. `claude/cloud-x-bank` is parts 1 and 2 of it and needs no taking |
+| A thief's day in the country; QA AUDIT_10 rows 2, 3, 5, 7 | `claude/cloud-x-thief` `3f1c0e8320d182944b906cc26aa19f3bf5a4e148` | batch 9 | **in batch 10** |
+| The talk of the country's towns, what they remember | `claude/cloud-x-talk9` `00047bb807abfe7f059718c2ea7eaf7ea9e570cd` | batch 9 | in batch 9 |
+| Law, house and hall by role; friends; and all older X branches | `-roles7`, `-friends5`, `-join6` and before | | taken long ago |
+
+**(b) What is proved**
+- **On 8e0d610c3 itself:** test_bank_and_collector (8 rows), test_w_no_money_loop. **On 862fada25, or with the one small edit after it:** every script, test_guild_live, test_pledge_live, test_town_life_journey, test_w_collector_live, data_tools_ci 112 of 112.
+- **Before the merge with batch 10's candidate:** n_city_e2e, n_roles_e2e, town_every_house, town_kinds1 to 3, town_model, w_duties_live, save_released_formats, n_family_unit (the heir finds the account).
+- **Red, known:** `test_inn_town` IT2 on batch 10 (PR's finding, 20:40 UTC): in eight rounds nobody in the Flagon says the town's name. **Mine to cure, not begun.**
+- **Never run or seen:** anything in a window, on a real card or on Windows. No picture of X's is GPU-verified. The money loop's test does not know the guild's badge.
+
+**(c) Next, in this order**
+1. The one line for the Flagon: a row in `topic.self` or `topic.town` of `data/themes/fantasy/dialogue/smalltalk.json` that names `{town.settlement}`, not bound to a siege, a hunger or a greeting. Then `test_inn_town`.
+2. `cloud-x-guild` into batch 11.
+3. A theft from a stall in the square does not reach the guild yet, only one in a house (`TownGuild.after_act`; the stall's is `ValleyLawTowns.steal_from_stall`).
+4. Parts 4 to 6 of `docs/cloud/x/QUARTERS_TRADE.md` (the hall of its quarter, a pitch on market day, a masterpiece that is a piece): **only when worldgen's quarters stand, and ask the lead again.** N's and PR's conditions are written there.
+5. The ten views (`photo-list-x` below) wait for a machine with a card.
+
+**Decisions that hold:** repair before adding; nothing new without the lead's word; the lead alone bakes; AUDIT_11 rows 1 to 3 are N's and MQ's; no line promises what a price does not do; nobody comes for a debt who was not told first; no second head of the guilds beside PR's `trade_master`.
+
+**(d) Traps**
+- **No bank stands in the near country on seeds 1 to 6.** `test_bank_and_collector` therefore runs in the older wide country (seed 5). CT's market quarter brings the exchange.
+- A new `class_name` needs an import before anything runs, or hundreds of files fail with "Failed to compile depended scripts" and "Cannot call method 'lock' on a null value".
+- Lines on the screen push each other off when hours are passed over. What he must not miss goes into the journal too (`TownBank.write_down`); a test should read it there.
+- A card may have more than twelve rows; press them through `LJ.press_card`, which counts them now. A house may be shut for its day of rest: a driver tries the next day.
+- Two games at once fill 15 GB; a third is killed.
+- `data/world` is the key of the shipped caches: new data goes under `data/themes/...`. A new save field needs its row in `docs/SAVES.md`, a new test its line in `run_godot_headless_ci.ps1`.
+- Stage files by name: an import leaves about a hundred `.uid` files behind.
+- My queue for tests: `docs/cloud/x/tools/` (`run.py` starts what memory allows; `jobs/`, `logs/` and a file `max` beside it; the worktrees one folder up). `count_banks.gd` counts houses by kind without booting a world.
+
+**(e) What others wait for from X:** PR: the Flagon's line. Z: nothing, `cloud-x-guild` is named for batch 11. W, N, CT: told what changed in their files, no answer is needed; CT may look over which kinds belong to which trade.
+
+---
+
 **2026-12-23 10:00 UTC: new session started** (fourth X session). It goes on from `cloud-x-rank` b102a0b00 and `cloud-x-silence` 835d08556; first a joined, tested branch of both.
 
 **2026-12-24 00:56 UTC: new session started (fresh account, fifth X session).** Carrying on from HANDOFF 23 Dec: `cloud-x-join3` ffca538dc first (with `claude/one` 37ceeb025 taken in), then friends, then roles. No other X is alive.
