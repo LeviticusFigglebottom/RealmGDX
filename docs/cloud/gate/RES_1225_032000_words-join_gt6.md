@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_config_menu_offer, test_data_packs, test_text_fit_largest, test_lands_asked, test_owned_places, 03:24 UTC. **What is not named here is free.**
 
+**test_data_packs, 572 of 573; the one red is a missing bake, no fault seen in the words.** `cache.no_pack_still_hits_the_shipped_files` finds no shipped file for the inn under this tree's key (0ad191ea). The last bake in this tree is ec723966 (24 December); the candidate's newer one, c41e50f6, is not in it. The same row was red on other unbaked trees yesterday. By reading, not by a trial bake: only the lead bakes.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_data_packs | 01b56312 | **FAIL** rc=1 | 141 | 3.2 | 0 |
