@@ -48,6 +48,8 @@ const RIM_Y := 230.0                  # ... and is this high at least (`sample_v
 const RIM_PEAK_M := 110.0             # ... with peaks up to this much higher,
 const RIM_OVER_M := 12.0              # ... and at least this much over the highest ground inside the unseen wall (`rim_y`)
 const HIGHROAD_GRADE := 0.145         # a highroad's bed between its points (see `_setup_roads`)
+const REACH_EVEN := 14                 # stations (0.5 m) to each side its drawn fall is evened over
+const REACH_JOIN_M := 8.0              # to each side of Belorgard's border the drawn fall sets in over this
 const REACH_DEPTH_M := 0.95           # water over the highest bed downstream, in Belorgard's own upper channel
 const MIN_GRADE := 0.002              # the river above Belorgard falls at least this much (1 m in 500)
 const LIFT_NEAR_M := 120.0            # the valley floor is lifted with the river this far from it in full,
@@ -657,14 +659,30 @@ func _setup_bel_reach() -> void:
 	var r := Rect2(sx[0], sz[0], 0.0, 0.0)
 	for k in sx.size():
 		r = r.expand(Vector2(sx[k], sz[k]))
-	bel_reach = {"x": sx, "z": sz, "level": level, "top": level[0], "rect": r.grow(16.0).intersection(Rect2(-HALF_B, -HALF_B, HALF_B * 2.0, HALF_B * 2.0))}
+	# The same fall without its steps, for the water that is drawn and swum in (river_fall): each station the mean of its
+	# neighbours, fewer of them toward the ends, which keep their own level: the border's and the lip's.
+	var fall := PackedFloat64Array()
+	fall.resize(sx.size())
+	for k in sx.size():
+		var m := mini(REACH_EVEN, mini(k, sx.size() - 1 - k))
+		var sum := 0.0
+		for q in range(k - m, k + m + 1):
+			sum += level[q]
+		fall[k] = sum / float(2 * m + 1)
+	bel_reach = {"x": sx, "z": sz, "level": level, "fall": fall, "top": level[0], "rect": r.grow(16.0).intersection(Rect2(-HALF_B, -HALF_B, HALF_B * 2.0, HALF_B * 2.0))}
 
 
 ## The level of the region's water in Belorgard's upper channel over a point inside Belorgard's square (the nearest
 ## station's), or NO_WATER away from that reach. Whether a cell is wet is the mesher's question (RegionWater.reach).
 func bel_reach_level(x: float, z: float) -> float:
+	var at := _reach_station(x, z)
+	return (bel_reach["level"] as PackedFloat64Array)[at] if at >= 0 else NO_WATER
+
+
+## The station of that reach nearest to a point, or -1 away from it.
+func _reach_station(x: float, z: float) -> int:
 	if bel_reach.is_empty() or not (bel_reach["rect"] as Rect2).has_point(Vector2(x, z)):
-		return NO_WATER
+		return -1
 	var sx: PackedFloat64Array = bel_reach["x"]
 	var sz: PackedFloat64Array = bel_reach["z"]
 	# The nearest station: every eighth first (4 m apart, the course bends slowly), then the ones round the best.
@@ -682,11 +700,53 @@ func bel_reach_level(x: float, z: float) -> float:
 			best = d2b
 			at = k
 	if best >= 144.0:
-		return NO_WATER
+		return -1
 	var last := sx.size() - 1
 	if at == last and (x - sx[last]) * (sx[last] - sx[last - 1]) + (z - sz[last]) * (sz[last] - sz[last - 1]) > 0.125:
-		return NO_WATER                    # past the reach's foot: Belorgard's own water
-	return (bel_reach["level"] as PackedFloat64Array)[at]
+		return -1                          # past the reach's foot: Belorgard's own water
+	return at
+
+
+## The river's surface without its steps: where `w`, the level its cells are cut to (water_at, bel_reach_level), goes down by
+## a quarter of a metre at a time, this goes down evenly between. Never more than an eighth off `w` in the open country, and
+## nothing but `w` in a lake, a pool or a falls' foot. The one height of the river for whoever draws it, swims, wades, floats
+## or freezes it (RegionWater.level); the ground knows only `w`.
+func river_fall(x: float, z: float, w: float) -> float:
+	if w <= NO_WATER:
+		return w
+	var inside := HALF_B - maxf(absf(x), absf(z))
+	if inside > 0.0:
+		var at := _reach_station(x, z)
+		if at < 0:
+			return w
+		# Between the two stations it lies between. At the border it is the open country's level, wherever the course is crossed.
+		var sx: PackedFloat64Array = bel_reach["x"]
+		var sz: PackedFloat64Array = bel_reach["z"]
+		var fall: PackedFloat64Array = bel_reach["fall"]
+		var a := maxi(at - 1, 0)
+		var b := mini(at + 1, sx.size() - 1)
+		var bx := sx[b] - sx[a]
+		var bz := sz[b] - sz[a]
+		var t := clampf(((x - sx[a]) * bx + (z - sz[a]) * bz) / maxf(bx * bx + bz * bz, 0.000001), 0.0, 1.0)
+		return lerpf(_up_base, lerpf(fall[a], fall[b], t), _ss(0.0, REACH_JOIN_M, inside))
+	var o := PackedFloat64Array()
+	o.resize(O_N)
+	_river(x, z, o)
+	if o[O_EDGE] >= 12.0:
+		return w
+	var s := o[O_S]
+	var y := (_up_base + s - _s_in) if s >= _s_mid else (_dn_base + s - _s_out)
+	for k in range(0, _falls_s.size(), 2):
+		var lip: float = _falls_s[k]
+		var top := _level(lip)
+		if s < lip:
+			y = minf(y, top - _falls_s[k + 1])
+		elif s < lip + 1.0:                    # it comes to the lip at the height the falls pour from
+			y += (top - ((_up_base + lip - _s_in) if lip >= _s_mid else (_dn_base + lip - _s_out))) * (1.0 - _ss(0.0, 1.0, s - lip))
+	y = lerpf(_up_base if s >= _s_mid else _dn_base, y, _ss(0.0, REACH_JOIN_M, -inside))      # Belorgard's level all along its border
+	if absf(y - w) > 0.2:
+		return w
+	return lerpf(y, w, _ss(5.0, 11.0, o[O_EDGE]))       # beside the river its level is a lake's, or nobody's
 
 
 ## Lifts the plan's elevation lattice with the river above Belorgard: by what the river's surface was raised at the

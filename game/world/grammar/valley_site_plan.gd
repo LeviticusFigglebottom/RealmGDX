@@ -334,11 +334,6 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	_boundaries()
 	_bridge_verge(landscape)
 	sites.assign(sites.filter(func(st: Dictionary) -> bool: return not CLEARED_FOR_WALKING.has(String(st["id"]))))
-	if landscape.land_rev < F.SLOPES_REV:
-		# An old journey's bed is not cut anew: by the jetty, where the newer ground has its shelf, a flat stone lies in the river.
-		_prop("sunk_stone", "sunk_stone", Vector2(-64.25, 31.75), 0, 9, 0.0)
-		sites[-1]["y"] = wl - 2.9
-		sites[-1]["over_road"] = true
 	var homes := HomeDwellers.all()
 	for st: Dictionary in sites:
 		if homes.get(String(st["id"])) is Dictionary and String(st["kind"]) == "structure":

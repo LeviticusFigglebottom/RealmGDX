@@ -578,7 +578,10 @@ func _move(dt: float) -> void:
 		knock = Vector3.ZERO                   # (a blow does not push him about up there, nor all at once when he gets down)
 		return
 	var on_floor := is_on_floor()
-	_crouch(want_crouch and not is_down() and not is_swimming)
+	# Bed under his feet and a roof on his head (a jetty's boards where the river shoals): he stoops by himself, or no step and no
+	# stroke moves him. He stands up again where there is room (_crouch).
+	var wedged := in_water and on_floor and is_on_ceiling() and move_dir.length_squared() > 0.01
+	_crouch((wedged or (want_crouch and not is_swimming)) and not is_down())
 	var sm := CombatRules.stance_mods(stance)
 	var fwd := global_transform.basis.z
 	var md := move_dir.normalized() if move_dir.length_squared() > 0.0001 else Vector3.ZERO

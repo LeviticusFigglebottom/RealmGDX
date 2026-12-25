@@ -22,6 +22,8 @@ const WALL_UP := 1.3                   # ground this far over the water beside i
 const STEEP_UP := 3.7                  # ... but a bank the caller calls steep is skinned up to this far over the water
 const NEAR := 8.0                      # cells from the waterline that are looked at for the skin
 const NONE := -1.0e6
+const STEP_M := 0.2                    # of an evenly falling surface: neighbours farther apart than this are a fall
+const RIFFLE := Vector2(0.012, 0.055)  # the fall (m a metre) from which such a surface breaks, and where it breaks most
 const BUILT: Array[int] = [VoxelTerrainField.Mat.FLAG, VoxelTerrainField.Mat.KERB, VoxelTerrainField.Mat.COBBLE, VoxelTerrainField.Mat.COBBLE_Z]
 
 
@@ -196,9 +198,11 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 ## `rises`: Callable(x, z) -> float, the share of the river's rise the water takes there; `brim`, laid out as `tops`: the level of the
 ## cells that are dry as drawn and stand in water when it is up. They are made too, inside the bank, where nobody sees them until
 ## the material's `rise` lifts the whole sheet out: the river rises without a new mesh and without a gap at its banks.
+## `level_at`: Callable(x, z, top) -> float, the height of a surface that is no flat sheet a cell, near the cell's own top. Cells
+## that meet at a corner share its height there, so nothing stands up between them unless one is STEP_M and more over the other.
 static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: int, lw: int, lh: int, flow: WaterFlow,
 		churn_at := Callable(), skip := Callable(), bare := Callable(), steep := Callable(), worn := Callable(), bears := Callable(),
-		rises := Callable(), brim := PackedFloat32Array()) -> Array:
+		rises := Callable(), brim := PackedFloat32Array(), level_at := Callable()) -> Array:
 	var side := lw + G * 2
 	var rows := lh + G * 2
 	var cw := side + 1
@@ -226,6 +230,10 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 		if not shares.has(at):                 # asked by every quad that meets there
 			shares[at] = float(rises.call(x, z))
 		return shares[at]
+	var even := level_at.is_valid()
+	var eps := STEP_M if even else 0.01
+	var y_at := func(ci: int, cj: int, w: float) -> float:
+		return level_at.call(float(li0 + ci) * 0.5 + f.x0, float(lj0 + cj) * 0.5 + f.z0, w) if even else w
 	var whole_w := tops                    # the water as it stands when it is up
 	if not brim.is_empty():
 		whole_w = tops.duplicate()
@@ -282,7 +290,7 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 				fls.append(flow.at(x, z) if flows else Vector2.ZERO)
 				sand.append(Color(flow.beach_at(x, z) if flows else 1.0, float(worn.call(x, z)) if worn.is_valid() else 0.0, up_at.call(x, z), 0.0))
 			quad.call(ps, ns, sand, uvs, fls)
-	# Corner values, made when first asked: [depth, bank, flow x, flow z, wake, share of the rise].
+	# Corner values, made when first asked: [depth, bank, flow x, flow z, wake, share of the rise, how it bears, height].
 	var memo := {}
 	var corner := func(ci: int, cj: int, w: float) -> Array:
 		var key := ci + cj * 4096
@@ -305,13 +313,24 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 		if m == 0:                             # inside the bank: so far under it
 			dep = minf(under * 0.25, 0.0)
 		var kc := (cj + G) * cw + ci + G
+		var y: float = y_at.call(ci, cj, w)
 		if sy[kc] > -999.0:
-			dep = minf(dep, w - sy[kc] - 0.03)
+			dep = minf(dep, y - sy[kc] - 0.03)
 		var x := float(li0 + ci) * 0.5 + f.x0
 		var z := float(lj0 + cj) * 0.5 + f.z0
 		var fl := flow.at(x, z) if flows else Vector2.ZERO
 		var out := [clampf((dep + DRY_M) / (DEPTH_M + DRY_M), 0.0, 1.0), minf(sh * 0.125, SHORE_M), fl.x, fl.y, flow.wake_at(x, z, fl) if flows else 0.0, up_at.call(x, z),
-				float(bears.call(x, z)) if bears.is_valid() else 0.0]
+				float(bears.call(x, z)) if bears.is_valid() else 0.0, y]
+		if even:                               # it breaks where it is steep: read over two metres, as the ring lets every tile
+			var gr := Vector2.ZERO
+			for ax in 2:
+				var o := 1 if ax == 0 else side
+				var kq := (cj + G) * side + ci + G - (0 if ax == 0 else 1)
+				var hi: float = whole_w[kq + o]
+				var lo: float = whole_w[kq - o * 2]
+				if hi > -999.0 and lo > -999.0 and absf(hi - lo) < STEP_M * 2.0:
+					gr[ax] = (hi - lo) / 1.5
+			out[4] = maxf(float(out[4]), 0.62 * smoothstep(RIFFLE.x, RIFFLE.y, gr.length()))
 		memo[key] = out
 		return out
 	var ups := [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]
@@ -335,9 +354,9 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 			for d in range(1, 5):
 				for o: int in [-d, d, -d * side, d * side]:
 					var w2: float = whole_w[k + o]
-					if w2 > w + 0.01:
+					if w2 > w + eps:
 						step_churn = maxf(step_churn, 0.62 - 0.12 * float(d))
-					if w2 > -999.0 and absf(w2 - w) > 0.01:
+					if w2 > -999.0 and absf(w2 - w) > eps:
 						near = true
 			var run := 1
 			if not hid and not near and shore[k] > NEAR:       # by the bank every cell keeps its corners: the waterline is drawn off them
@@ -357,6 +376,7 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 			var cols: Array = []
 			var uvs: Array = []
 			var fls: Array = []
+			var ys: Array[float] = []
 			var drowned := false
 			for q: Vector2i in [Vector2i(i, j), Vector2i(i + run, j), Vector2i(i + run, j + 1), Vector2i(i, j + 1)]:
 				var a: Array = corner.call(q.x, q.y, w)
@@ -366,11 +386,12 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 				cols.append(Color(a[0], minf(ch, 0.98), a[5], 1.0))
 				uvs.append(Vector2(a[1], a[6]))
 				fls.append(Vector2(a[2], a[3]))
+				ys.append(y_at.call(q.x, q.y, w) if near else float(a[7]))      # by a fall a corner has two heights: this cell's own
 				drowned = drowned or float(a[0]) > (DRY_M - 0.08 - (RISE_M * float(a[5]) if not brim.is_empty() else 0.0)) / (DEPTH_M + DRY_M)          # a lap runs a little up it
 			if drowned:                        # else the shore's skin lies over all of it
-				quad.call([Vector3(x0, w, z0), Vector3(x1, w, z0), Vector3(x1, w, z0 + 0.5), Vector3(x0, w, z0 + 0.5)], ups, cols, uvs, fls)
+				quad.call([Vector3(x0, ys[0], z0), Vector3(x1, ys[1], z0), Vector3(x1, ys[2], z0 + 0.5), Vector3(x0, ys[3], z0 + 0.5)], ups, cols, uvs, fls)
 			if near:
-				_faces(f, whole_w, k, side, li0 + i, lj0 + j, w, (cols[0] as Color).r, (cols[0] as Color).b, quad, none)
+				_faces(f, whole_w, k, side, li0 + i, lj0 + j, w, (cols[0] as Color).r, (cols[0] as Color).b, quad, none, eps)
 			i += run
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -384,7 +405,7 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 
 
 ## Faces down to lower water (a riffle's face), and to lower dry ground beside a step.
-static func _faces(f: VoxelTerrainField, tops: PackedFloat32Array, k: int, side: int, li: int, lj: int, w: float, depth: float, rise: float, quad: Callable, none: Array) -> void:
+static func _faces(f: VoxelTerrainField, tops: PackedFloat32Array, k: int, side: int, li: int, lj: int, w: float, depth: float, rise: float, quad: Callable, none: Array, eps := 0.01) -> void:
 	var x0 := float(li) * 0.5 + f.x0
 	var z0 := float(lj) * 0.5 + f.z0
 	var x1 := x0 + 0.5
@@ -397,7 +418,7 @@ static func _faces(f: VoxelTerrainField, tops: PackedFloat32Array, k: int, side:
 			for q in 4:
 				gh = maxi(gh, f.cell_h((li + d.x) * 2 + (q & 1), (lj + d.y) * 2 + (q >> 1)))
 			nw = float(gh) * 0.25
-		if nw >= w - 0.001:
+		if nw >= w - (eps * 0.95 if eps > 0.01 else 0.001):
 			continue
 		var p: Array
 		if d.y == 1:

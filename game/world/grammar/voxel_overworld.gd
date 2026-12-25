@@ -3220,11 +3220,8 @@ func _water_task(t: int, out: Array) -> void:
 	var any := false
 	for j in L + W * 2:
 		for i in L + W * 2:
-			var li := ti * L + i - W
-			var lj := tj * L + j - W
-			var w := -1000.0
-			if li >= 0 and lj >= 0 and li < 1024 and lj < 1024:
-				w = _water_top(li, lj)
+			# Past the valley's border the river runs on: its last cells stand for it, or the border would be a bank, dark and foaming.
+			var w := _water_top(clampi(ti * L + i - W, 0, 1023), clampi(tj * L + j - W, 0, 1023))
 			tops[j * (L + W * 2) + i] = w
 			if w > -999.0:
 				any = true

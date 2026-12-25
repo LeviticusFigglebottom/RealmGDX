@@ -886,7 +886,6 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 		"barrow_arch": out = _barrow_arch(seed_v)
 		"jetty": out = _jetty(seed_v)
 		"stone_bridge": out = _bridge(seed_v)
-		"sunk_stone": out = _sunk_stone(seed_v)
 		"tavern_hall": out = _tavern_hall(seed_v)
 		"washing_line": out = _washing_line(seed_v)
 		"hay_wagon": out = _hay_wagon(seed_v)
@@ -2660,21 +2659,6 @@ func _orthostat(p: Pen, x: int, z: int, hw: int, hd: int, h: int, k: int) -> voi
 
 ## The fishing jetty: a plank walk from the east bank (+X) to a broad head over the pond, on oak piles, with mooring
 ## posts, a lantern, a net rack and a skiff tied alongside. The origin is the deck top.
-## A flat stone lying in the river, 2.25 x 2.5 m and a metre high: what a swimmer finds under his feet by the jetty of an old
-## journey, whose bed is not made anew (ValleySitePlan).
-func _sunk_stone(sd: int) -> Dictionary:
-	var p := Pen.new(pal, 48, 32, 48, sd)
-	p.gy = 8
-	for y in 16:
-		for z in range(-20, 20):
-			for x in range(-18, 18):
-				var edge := mini(mini(x + 18, 17 - x), mini(z + 20, 19 - z))      # its foot spreads, its corners are worn
-				if float(edge) < p.r((x + z * 40) * 3 + y / 4) * 2.4 or mini(x + 18, 17 - x) + mini(z + 20, 19 - z) < 4:
-					continue
-				p.set_v(&"dstone" if y < 12 else &"stone", x, y, z)
-	return _finish(p)
-
-
 func _jetty(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 208, 104, 120, sd)
 	p.gy = 56
