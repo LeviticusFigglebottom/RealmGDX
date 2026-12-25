@@ -11,6 +11,7 @@ extends SceneTree
 ##   HH7  on a working day somebody walks to the next place and back, for a reason he can say, and is missed at home and met there
 ##   HH9  where the place has a bench, the old sit on it before noon, two to a bench and nobody in another's lap (planted: "standing")
 ##   HH10 a day laid out twice before anybody is looked at again: each of them still knows which of his places he is at
+##   HH11 whom a matter has called is drawn at 90 m, however many stand nearer (planted: "crowded")
 ##   HH8  whoever comes into view while he walks stands where the clock has him, not somewhere behind (planted: "twice")
 ##   godot --headless --path game --script res://world/region/tests/test_hamlet_hours.gd [-- seeds=1,2,3] [table=1] [plant=still]
 ## Planted: VillageDay.planted "still" (the village's day without its beasts, its trade's hands, its rest and its walkers): HH3 to HH7 red.
@@ -74,7 +75,7 @@ func _run() -> void:
 	VillageDay.planted = String(args.get("plant", ""))
 	SettlementCrowd.planted = String(args.get("plant", ""))
 	var bad := {}
-	for k in range(1, 11):
+	for k in range(1, 12):
 		bad[k] = PackedStringArray()
 	var places := 0
 	for sv: int in Array(String(args.get("seeds", "1,2,3")).split(",")).map(func(x: String) -> int: return int(x)):
@@ -108,6 +109,7 @@ func _run() -> void:
 	_ok(bad[8].is_empty(), "HH8 whoever comes into view on his way is where the clock has him", bad[8])
 	_ok(bad[9].is_empty(), "HH9 a bench has people on it before noon", bad[9])
 	_ok(bad[10].is_empty(), "HH10 a day laid out twice in a row leaves everybody at a place of his", bad[10])
+	_ok(bad[11].is_empty(), "HH11 whom a matter has called is among the drawn", bad[11])
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -165,6 +167,23 @@ func _place(tw: SettlementCrowd.Town, who: String, sv: int, bad: Dictionary, tab
 	var gathered := sc.roster_at(11 * 60.0 + 30.0).filter(func(x: Dictionary) -> bool: return x["phase"] == "at" and x["kind"] in ["centre", "rite"]).size()
 	if gathered * 3 < own.size():
 		bad[4].append("%s: %d of %d together at half past eleven" % [who, gathered, own.size()])
+	# ---- a feast's green, and one called to stand at its far side
+	var most := (tw.rec["buildings"] as Array).duplicate()
+	var c0: Vector2 = tw.rec["pos"]
+	most.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return (p["door"] as Vector2).distance_to(c0) > (q["door"] as Vector2).distance_to(c0))
+	var one: Dictionary = own.filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) == "adult")[0]
+	_give(tw, "feast")
+	sc.call_out(int(tw.rec["settlement_id"]), {String(one["id"]): [[0, 24, "queue", String(most[0]["id"])]]})
+	clock.set_minute(16 * 60.0 + 30.0)
+	sc.roster_at(16 * 60.0 + 30.0)
+	sc._rebuild_all([])
+	for _i in 60:
+		clock.set_minute(16 * 60.0 + 30.0)
+		sc.tick(0.001, [Vector3(c0.x, 0.0, c0.y)])
+	var him := sc.agent(String(one["id"]))
+	if him != null and him.dist < 110.0 and not him.drawn:
+		bad[11].append("%s: %s, %.0f m off, is not drawn, %d are" % [who, him.name, him.dist, sc.drawn_agents().size()])
+	sc.call_out(int(tw.rec["settlement_id"]), {})
 	# ---- a short day after a long one, for somebody at the last of his places
 	_give(tw, "plain")
 	clock.set_minute(17 * 60.0 + 40.0)

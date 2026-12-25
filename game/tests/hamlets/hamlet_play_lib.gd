@@ -147,7 +147,7 @@ func talk_with(aid: String) -> bool:
 	for _try in 14:
 		var a := ValleyHamlets.agent(v, aid)
 		if a == null or a.phase == SettlementCrowd.PH_INDOORS or not a.drawn:
-			why = "nobody of that name" if a == null else "%s, %s, drawn %s, %.0f m off, called %s" % [a.phase, a.place_kind, a.drawn, a.pos.distance_to(pos()), str(a.town.called.get(aid))]
+			why = "nobody of that name" if a == null else "%s, %s, drawn %s (%d are, tier %d), %.0f m off by the body and %.0f by the crowd, called %s" % [a.phase, a.place_kind, a.drawn, SettlementTalk.crowd_of(v).drawn_agents().size(), a.tier, a.pos.distance_to(pos()), a.dist, str(a.town.called.get(aid))]
 			await idle(1.0)
 			continue
 		await _leg(a.pos, 1.4, Time.get_ticks_msec(), 25.0)
