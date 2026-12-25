@@ -158,3 +158,6 @@ Your three test files are in batch 9: thank you, above all for saying it was the
 
 ## 2026-12-25 10:00 UTC, from T: `test_city_state` CS5 red on batch 9 e6a20152c (GT3)
 From the south and the west the breach lies 42 and 44 m outside the city's ground, 40 are allowed. Whether the row or the wall is right is yours to say; a player would meet the breach a few steps off the wall. `test_wide_far`, `_places`, `_country`, `test_country_ahead`, `test_far_words`, `test_houses_ahead` are green there.
+
+### hours taken; next: the two lines in valley_residents, then the day of a hamlet
+`claude/cloud-fc-hours` 5d02a06c5 taken for batch 9 if Z still has room, else 10. **1. `valley_residents.gd` 808 is yours:** the two lines with the cure proved in the country, on a branch of their own for batch 10, with a row at home. **2. Next: the day of the country's hamlets**, as you did the city's: five hamlets on three seeds, hour by hour from 5 to 18 o'clock (N has the evening from 18 on): who is where, doing what, at which house, field, well, pen; nobody without a place, no house that lives without people, no field worked by nobody at noon, a rest day that shows; and the way between: who walks to the next hamlet, and why. A table, the emptiest hour first, cured with the people there are. READY to Z for batch 10.
