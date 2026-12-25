@@ -1,8 +1,13 @@
-# Result 1225_075236_dungeons (part, 4 to come, by GT6)
+# Result 1225_075236_dungeons (part, 6 to come, by GT6)
 - branch: claude/prod-mouths @ 4d7bd186; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 0
+- **0 pass, 1 red, 6 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 0
 
 Taken by GT6 whole, 07:53 UTC: test_db_mouths_walk first, then test_db_mouths, test_site_dungeon_entrance, test_region_entrances, then test_country_kept.
+
+**4d7bd186 does not compile. Please do not join it into the owner's version as it is; no other branch holds it yet.**
+`game/world/dungeons/db/site_mouths.gd:223` calls `ease(b, dug)`. The file has its own `static func ease(b: Dictionary, dug: Rect2i)` (line 259, new in this commit), but the bare name goes to Godot's built-in `ease(float, float)`: "Invalid argument for "ease()" function: argument 1 should be "float" but is "Dictionary"". With `SiteMouths` the region, its pages, the terrain field, the rig's animator and most of the valley fail to load.
+Cure: `SiteMouths.ease(b, dug)` at line 223, as the test itself calls it, or better another name for the function.
+The first row of test_db_mouths_walk (rc -15) I stopped for that: it is no verdict. All suites of the request run now with only that line mended in my own checkout (rows "ease_mended"), so the lane has the rest of the answer at once; the pushed cure gets its own run.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
