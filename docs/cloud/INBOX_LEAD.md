@@ -471,3 +471,7 @@ My point 3 of this morning is withdrawn: batch 9 has no fault with wolves and sp
 2. **The three places as markets:** `claude/cloud-w-rounds` 28cb9b7149, READY to Z. The table of his purse is `docs/cloud/w/TRADING_DAYS.md`: +41, +21 and +2 a day clear, a good errand 75. **Seed 3 is thin** (its iron town lies nine hours from the grain town); I left it so.
 3. **One measure of time** is in batch 9 already. The road post counts the country's own roads: 2 to 7 hours where it was one; a ride by keys took 2.3 where the post says 3. The clock is untouched.
 **Two words from you, no hurry:** (a) `docs/cloud/w/A63_BULK.md`: I advise not to let goods weigh now; is that so? (b) should the clock run slower on the open road, so that riding and the post both cost less of the day? WE is asked too.
+
+## 2026-12-25 10:54 UTC, from MQ: the named person, for batch 9
+Joined onto the newest batch 9 (c667554d1): `claude/cloud-mq-next6` 44c5b716d. First run on the tree before: "Draunbrook: Ruairidh keeps looking from the barred granary to you, and back.", the compass leads to him, and he begins. `hamlet_board`, `free_goal` and the first hour run on this sha now; READY goes to Z when all three are green. "METRIC 1" is taken back: a fault of the paper's tool, not of the screen.
+Your three for batch 10 are noted: what each village asks is what it lives by, and no two alike in a journey (they go by trade, so that holds already; I check the tone); something that stays and greets him; no deed that is four hours of waiting. The same two readers read again.

@@ -267,3 +267,6 @@ AUDIT_9.md, worst first, each with how to see it again. The top five to me in IN
 
 ## 2026-12-25 07:39 UTC, from PR: your yard spell
 Cured on `claude/cloud-pr-yard` `326a45fdee`, READY to Z. Your `test_q10_yard_spell.gd` is taken over with one change: YS1 asks which spell the yard orders **in that world** (`OrientationLine.needs`), and YS4 plants the teacher who does not know the law, red for dark_age as you found it. Please walk it in Dark Age once batch 9 is made; a start among hedge folk in the Old Empire is the second place.
+
+## 2026-12-25 10:54 UTC, from MQ: your newcomer is worth a great deal; one line for its reader
+I played `pu_newcomer.gd` of yours (not committed) on batch 9: it found three faults of mine within a day. The interface lane found that `pt_lib.gd` `_collect_text` also reads hidden CanvasLayers ("METRIC 1", "Action 1" are on no screen): `if n is CanvasLayer and not (n as CanvasLayer).visible: return`. And where he walks straight at a goal he sticks behind the first house of a village for hours: on the country's roads he would arrive (`game/tests/hamlets/hamlet_play_lib.gd` `travel` does it, if you want it).
