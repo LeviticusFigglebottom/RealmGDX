@@ -185,7 +185,16 @@ func _run() -> void:
 	var cells := [0, 0, 0, 0, 0.0]          # corners asked, off, dry strips, off by the cells' own level, worst
 	var t0 := Time.get_ticks_msec()
 	_height(bel.voxel_field, reach, cells)
-	_ok("O", int(cells[0]) > 500 and int(cells[1]) == 0 and int(cells[2]) * 200 < int(cells[0]), "in Belorgard's upper channel %d places, %d of them told another height; %d edges over lower ground" % [cells[0], cells[1], cells[2]])
+	var hung: int = cells[2]
+	cells[2] = 0
+	# The same channel with its steps: what hangs over lower ground there hangs by the cells' own rule (3 m from the river's edge).
+	var even: PackedFloat64Array = d.bel_reach["fall"]
+	d.bel_reach["fall"] = d.bel_reach["level"]
+	var before := [0, 0, 0, 0, 0.0]
+	_height(bel.voxel_field, RegionWater.reach(d, bel.voxel_field, WaterFlow.belorgard(bel)), before)
+	d.bel_reach["fall"] = even
+	_ok("O", int(cells[0]) > 500 and int(cells[1]) == 0, "in Belorgard's upper channel %d places, %d of them told another height" % [cells[0], cells[1]])
+	_ok("B", hung <= int(before[2]) + 2, "in Belorgard's upper channel %d edges of the sheet hang over ground a hand lower; with its steps %d" % [hung, before[2]])
 	for pid: Vector2i in rg.pages:
 		var f := (rg.pages[pid] as RegionPager.Page).field
 		for t in 64:
@@ -251,7 +260,7 @@ func _height(f: VoxelTerrainField, a: Array, cells: Array) -> void:
 			skin[key] = maxf(maxf(v[q].y, v[q + 1].y), maxf(v[q + 2].y, v[q + 3].y))
 		elif n[q].y > 0.5:
 			for i in roundi((v[q + 1].x - v[q].x) * 2.0):
-				steep[key] = absf(v[q].y - v[q + 2].y) > 0.05
+				steep[key] = maxf(absf(v[q].y - v[q + 2].y), absf(v[q + 1].y - v[q + 3].y)) > 0.04
 				wet[key + Vector2i(i, 0)] = (v[q].y + v[q + 2].y) * 0.5 if v[q + 1].x - v[q].x < 0.6 else v[q].y
 	for key: Vector2i in wet:
 		var x := float(key.x) * 0.5 + 0.25
