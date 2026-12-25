@@ -1,4 +1,4 @@
-# Result 1225_125342_weapons-slopesT1_gt8 (part, 2 to come, 13:39 UTC, by GT8)
+# Result 1225_125342_weapons-slopesT1_gt8 (part, 1 to come, 16:00 UTC, by GT8)
 - branch: claude/prod-living-waters@efe32363; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -66,4 +66,6 @@ SUMMARY 19/19
 
 **test_region_pages: the one red is known** (Belorgard's shipped field cache is not in the tree; the same row at GT4 1225_084239 and GT9 1225_093000).
 **test_settlement_dress and test_every_script_loads run again on 9b89f5b9 (1225_133221) at GT8.**
+
+**test_settlement_doors is not run here:** its one row stands on the base 992b54be too (1225_152237).
 
