@@ -1,7 +1,9 @@
-# Result 1225_114100_motion-water10c_gt3 (final, 12:23 UTC, by GT3)
+# Result 1225_114100_motion-water10c_gt3 (final, 12:27 UTC, by GT3)
 - branch: claude/prod-motion-water @ 82c0bee85; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-All 65 rows pass, the two of SWIM too that were red on c2766f794. The seconds are too small, the runner's clock stood for a long suite beside it.
+**test_n_water_e2e: all 65 rows pass, the two of SWIM too that were red on c2766f794.** Its seconds are too small, the runner's clock stood for a long suite beside it.
+
+**data_tools: 111 of 112; the red one is not motion's.** mod_lint `test_spec_covers_every_open_data_file`: `themes/fantasy/hamlets/matters.json` has no line in the mod kit's spec. The file came with batch 9; today's claude/cloud-z-batch9 (82690425f) has the mend already, 3f4e51b54.
 
 1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_n_water_e2e
 
