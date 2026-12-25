@@ -92,6 +92,7 @@ $godotSuites = @(
     @{ Name = "test_shots_and_shrubs"; Script = "res://combat/tests/test_shots_and_shrubs.gd" },
     @{ Name = "test_shots_fly_through"; Script = "res://world/foliage/tests/test_shots_fly_through.gd" },
     @{ Name = "test_plant_bodies"; Script = "res://world/nature/tests/test_plant_bodies.gd" },
+    @{ Name = "test_slip_out"; Script = "res://actors/player/tests/test_slip_out.gd" },
     @{ Name = "test_snow_rule"; Script = "res://world/nature/tests/test_snow_rule.gd" },
     @{ Name = "test_boles"; Script = "res://world/nature/tests/test_boles.gd" },
     @{ Name = "test_overhaul_p4_valley_world"; Script = "res://scenes/valley/tests/test_overhaul_p4_valley_world.gd" },
@@ -338,6 +339,7 @@ $godotSuites = @(
     @{ Name = "test_we_water_e2e"; Script = "res://tests/we/test_we_water_e2e.gd" },
     @{ Name = "test_we_country_e2e"; Script = "res://tests/we/test_we_country_e2e.gd" },
     @{ Name = "test_we_ice_e2e"; Script = "res://tests/we/test_we_ice_e2e.gd" },
+    @{ Name = "test_we_ice_lands"; Script = "res://tests/we/test_we_ice_lands.gd" },
     @{ Name = "test_w_feared_roads"; Script = "res://tests/w_travel/test_w_feared_roads.gd" },
     # Cloud WE: the open country's sky by the player's keys, F5 and F9 (REALM_REGION set in the test).
     @{ Name = "test_we_open_sky_journey"; Script = "res://tests/we/test_we_open_sky_journey.gd" },
@@ -946,6 +948,7 @@ $godotSuites = @(
     @{ Name = "test_z_stations_kept"; Script = "res://tests/z/test_z_stations_kept.gd" },
     # The guided first day by the clock: the kept stall, rooms from dusk, no side button in a lesson, the straw men (1 min); QA's own row for the stall.
     @{ Name = "test_first_morning"; Script = "res://tests/ui/test_first_morning.gd" },
+    @{ Name = "test_card_keeps_keys"; Script = "res://tests/ui/test_card_keeps_keys.gd" },
     @{ Name = "test_q6_morning_errand"; Script = "res://tests/qa/pt6/test_q6_morning_errand.gd" },
     @{ Name = "test_q6_lent_arms"; Script = "res://tests/qa/pt6/test_q6_lent_arms.gd" },
     # The main thread alone runs above other programs; the process and its loading workers do not (seconds, Windows only).

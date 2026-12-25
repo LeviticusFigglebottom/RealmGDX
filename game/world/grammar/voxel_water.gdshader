@@ -16,6 +16,7 @@ render_mode blend_mix, depth_draw_always, cull_disabled, shadows_disabled, specu
 global uniform vec3 sky_zenith;
 global uniform vec3 sky_horizon;
 global uniform vec4 sky_sun;
+global uniform vec3 sun_dir;          // toward the sun
 
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 
@@ -174,12 +175,16 @@ void fragment() {
 		vec3 stone = shore_stone;
 		vec3 mud = shore_mud;
 		vec3 turf = shore_turf;
+		float white = 0.0;                   // the snow on that turf
 		if (region_look) {
 			vec3 up1 = vec3(0.0, 1.0, 0.0);
 			sand = look_recolour(lk_pal(look_def_row, 41).rgb, 41, wpos, up1, 6.0);
 			stone = look_recolour(lk_pal(look_def_row, 37).rgb, 37, wpos, up1, 2.0);
 			mud = look_recolour(lk_pal(look_def_row, 45).rgb, 45, wpos, up1, 6.0);
-			turf = look_recolour(lk_pal(look_def_row, 1).rgb, 1, wpos, up1, 10.0);
+			turf = look_ground(lk_pal(look_def_row, 1).rgb, 1, wpos, wnrm.y > 0.3 ? wnrm : up1, 10.0, 0.05, lk_trodden(0), white);     // as steep as it is: like the ground beside it
+			// Snow that faces a high sun is held back as voxel_terrain.gdshader holds it.
+			float over_sun = max(dot(wnrm, sun_dir), 0.0) / max(sun_dir.y, 0.2) - 1.0;
+			turf *= 1.0 - white * smoothstep(0.3, 0.6, sun_dir.y) * (1.0 - 1.0 / (1.0 + 0.9 * max(over_sun, 0.0)));
 		}
 		sand = mix(sand, stone * 0.92 + mud * 0.10, 0.38 + 0.3 * n1);          // river sand: grey grit in it
 		// A beach (COLOR.r: a lake's shore, the inside of a bend) is sand with a drift of pebbles along the wash. Any other bank
@@ -243,7 +248,10 @@ void fragment() {
 		// Ragged where the turf takes over.
 		alpha = smoothstep(0.32, 0.62, UV.y + (n2 - 0.5) * 0.5 + (h21(floor(wpos.xz * 14.0)) - 0.5) * 0.16);
 		if (icy > 0.0) {
-			col = mix(col, vec3(0.78, 0.84, 0.88), icy * smoothstep(0.02, 0.22, over + (n1 - 0.5) * 0.2) * 0.8);
+			// Rime where the ice meets the bank, a hand or two high; above it lies what snow the land has. (It went up the whole bank,
+			// white in a land without snow, and `icy` is 2 in deep winter: mixed past white it burnt out.)
+			float up_bank = over + (n1 - 0.5) * 0.2 + (n2 - 0.5) * 0.08;
+			col = mix(col, vec3(0.78, 0.84, 0.88), min(icy, 1.0) * smoothstep(0.02, 0.14, up_bank) * (1.0 - smoothstep(0.16, 0.50, up_bank)) * 0.8);
 		}
 		if (alpha < 0.02) {
 			discard;
