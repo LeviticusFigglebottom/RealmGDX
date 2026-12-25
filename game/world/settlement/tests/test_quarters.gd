@@ -103,6 +103,12 @@ func _plants(rec: Dictionary, d: RegionDesign) -> void:
 			var short: Dictionary = own.duplicate(true)
 			short["space"]["jetty"]["pos"] = (jt["pos"] as Vector2) - (jt["dir"] as Vector2) * 5.0
 			_ok(_says(short, d, "does not reach its water") and not _says(own, d, "does not reach its water"), "planted: a jetty five metres short is seen")
+	for still: Dictionary in d.settlement_recs:
+		if not Quarter.turns(VillageShape.lie(d, still["pos"])):
+			var mill: Dictionary = still.duplicate(true)
+			mill["quarters"][0]["kind"] = "mill_yard"
+			_ok(_says(mill, d, "nothing turns the mill") and not _says(still, d, "nothing turns the mill"), "planted: a mill far from water and wind is seen")
+			break
 	var wet := Vector2.INF
 	for i in 4000:                                 # any water of this country
 		var p := Vector2(float(i % 64) * 30.0 - 960.0, float(i / 64) * 30.0 - 960.0)

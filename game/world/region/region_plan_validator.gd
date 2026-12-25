@@ -12,6 +12,7 @@ const TOP_KEYS := {
 	"river": TYPE_DICTIONARY, "hamlets": TYPE_ARRAY, "nodes": TYPE_ARRAY, "roads": TYPE_ARRAY,
 	"bridges": TYPE_ARRAY, "sites": TYPE_ARRAY, "stats": TYPE_DICTIONARY, "digest": TYPE_STRING,
 }
+const PARISH_M := 260.0               # so far from its village an outlying hamlet may lie
 const HAMLET_KEYS := {
 	"id": TYPE_STRING, "kind": TYPE_STRING, "hub": TYPE_BOOL, "settlement_id": TYPE_INT, "name": TYPE_STRING,
 	"synthetic": TYPE_BOOL, "pos": TYPE_VECTOR2, "radius_m": TYPE_FLOAT, "ground_y": TYPE_FLOAT,
@@ -298,7 +299,13 @@ func _check_hamlets(minimal: bool, rules: Dictionary) -> void:
 			if idx != 0 or pos != Vector2.ZERO:
 				_err("%s: the hub must be first and at the origin" % where)
 			continue
-		outlying += 1
+		outlying += 0 if h.has("of") else 1       # (a village's own hamlets are not counted: a parish is one settlement)
+		if h.has("of"):
+			var home := hamlets.filter(func(o: Variant) -> bool: return o is Dictionary and String((o as Dictionary).get("id", "")) == String(h["of"]))
+			if home.is_empty() or (home[0] as Dictionary).has("of") or bool((home[0] as Dictionary)["hub"]) or int((home[0] as Dictionary)["settlement_id"]) != int(h["settlement_id"]):
+				_err("%s: its village '%s' is none, or another settlement" % [where, String(h["of"])])
+			elif (home[0]["pos"] as Vector2).distance_to(pos) < radius + float(home[0]["radius_m"]) or (home[0]["pos"] as Vector2).distance_to(pos) > PARISH_M:
+				_err("%s: %.0f m from its village" % [where, (home[0]["pos"] as Vector2).distance_to(pos)])
 		if bool(h["synthetic"]) != (int(h["settlement_id"]) == 0):
 			_err("%s: synthetic must be true exactly when settlement_id is 0" % where)
 		if _cheb(pos) - radius < _basin_half:
@@ -319,7 +326,7 @@ func _check_hamlets(minimal: bool, rules: Dictionary) -> void:
 			var min_sp := float(hr["min_spacing_m"]) * minf(1.0, _half / 1000.0) * 0.75
 			for jdx in range(1, idx):
 				var o: Dictionary = hamlets[jdx]
-				if (o["pos"] as Vector2).distance_to(pos) < min_sp:
+				if not h.has("of") and not o.has("of") and (o["pos"] as Vector2).distance_to(pos) < min_sp:
 					_err("%s: %.0f m from '%s', under %.0f m" % [where, (o["pos"] as Vector2).distance_to(pos), String(o["id"]), min_sp])
 	if hubs != 1:
 		_err("hamlets: %d hubs, wants 1" % hubs)

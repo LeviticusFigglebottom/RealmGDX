@@ -3,12 +3,13 @@ extends SceneTree
 ## its things by kind; with `before=1` the same places with the squares of an older country beside them. Headless:
 ##   godot --headless --path game --script res://world/settlement/tools/square_plans.gd -- out=/abs/dir [seeds=1,2,3,4] [tiers=0,1,2,3] [span=76] [before=1] [folk=hearthfolk,clanfolk]
 ## With `journey=1` (REALM_REGION=1) the country of a journey begun with that seed: its people, trades and names, as he who plays it meets them.
+## `parish=1`: a village with its outlying hamlets in one picture, half a metre to the pixel; its core close beside it.
 ## `flat=1`: no pictures. Prints a line for each: SQUARE seed place tier people form, how much of its rim is fronted, its things, its faults.
 
 const D := preload("res://world/region/region_design.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
-const M := 0.125
+static var M := 0.125                              # metres of a pixel
 const THINGS := {"market_stall": Color(0.85, 0.2, 0.15), "village_well": Color(0.1, 0.4, 0.95), "roadside_well": Color(0.1, 0.4, 0.95), "market_fountain": Color(0.1, 0.4, 0.95),
 	"water_trough": Color(0.35, 0.7, 1.0), "bench": Color(0.45, 0.2, 0.05), "notice_board": Color(1.0, 0.9, 0.1), "tree_ring": Color(0.05, 0.35, 0.05),
 	"market_cross": Color(0.55, 0.1, 0.6), "roadside_campfire": Color(1.0, 0.5, 0.0)}
@@ -65,16 +66,29 @@ func _run() -> void:
 						print("   lie: water %.0f slope %.3f knoll %.1f" % [li["water"], li["slope"], li["knoll"]])
 				if args.has("flat"):
 					continue
+				if args.has("parish"):
+					if String(rec.get("of", "")) != "":
+						continue                                 # drawn with its village
+					var parts: Array = d.settlement_recs.filter(func(o1: Dictionary) -> bool: return o1 == rec or String(o1.get("of", "")) == String(rec["hamlet_id"]))
+					var box := Rect2(rec["pos"], Vector2.ZERO)
+					for o2: Dictionary in parts:
+						box = box.expand(o2["pos"])
+						print("PART %s %s '%s' %s, %d houses, %.0f m off" % [sv, o2["hamlet_id"], o2.get("name", ""), (o2.get("quarters", [{}]) as Array)[0].get("kind", ""), (o2["buildings"] as Array).size(), (o2["pos"] as Vector2).distance_to(rec["pos"])])
+					M = 0.5
+					_picture(d, rec, out.path_join("parish_s%s_%s.png" % [sv, rec["hamlet_id"]]), maxf(box.size.x, box.size.y) + 130.0, parts, box.get_center())
+					M = 0.125
 				_picture(d, rec, out.path_join("sq_s%s_%s_%s_%s.png" % [sv, rec["hamlet_id"], rec["tier"], "before" if old else "after"]), String(args.get("span", "76")).to_float())
 	print("KINDS %s: %s" % [args.get("preset", "old_empire") if args.has("journey") else "demo", kinds])
 	print("SQUARE_PLANS: done")
 	quit()
 
 
-func _picture(d: RegionDesign, rec: Dictionary, path: String, span: float) -> void:
+func _picture(d: RegionDesign, rec: Dictionary, path: String, span: float, parts: Array = [], mid := Vector2.INF) -> void:
 	var c: Vector2 = rec["pos"]
 	if not (rec.get("quarters", []) as Array).is_empty():
 		c = SettlementCity.poly_mid(rec["quarters"][0]["edge"])
+	if mid.is_finite():
+		c = mid
 	var o0 := c - Vector2(span, span) * 0.5
 	var n := int(span / M)
 	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
@@ -110,6 +124,13 @@ func _picture(d: RegionDesign, rec: Dictionary, path: String, span: float) -> vo
 			for i2 in range(maxi(int((at.x - h.x - o0.x) / M), 0), mini(int((at.x + h.x - o0.x) / M), n - 1) + 1):
 				if pads[q + 5] > 0.0 or (o0 + Vector2(i2, j2) * M).distance_to(at) <= pads[q + 2]:
 					img.set_pixel(i2, j2, col2)
+	for one: Dictionary in ([rec] if parts.is_empty() else parts):
+		_place(img, d, one, o0)
+	img.save_png(path)
+
+
+## One place upon the picture.
+func _place(img: Image, d: RegionDesign, rec: Dictionary, o0: Vector2) -> void:
 	for qr: Dictionary in rec.get("quarters", []):          # a quarter's plots, and the line round it
 		var lines: Array = (qr["plots"] as Array).map(func(pl: Dictionary) -> PackedVector2Array: return pl["poly"])
 		for q3: PackedVector2Array in lines + [qr["edge"]]:
@@ -150,7 +171,6 @@ func _picture(d: RegionDesign, rec: Dictionary, path: String, span: float) -> vo
 			var e := poly[(k + 1) % poly.size()]
 			for s in int(a.distance_to(e) * 2.0):
 				_box(img, o0, a.lerp(e, float(s) / (a.distance_to(e) * 2.0)), Vector2(0, 1), Vector2(0.1, 0.1), Color(1, 0, 1))
-	img.save_png(path)
 
 
 func _box(img: Image, o0: Vector2, at: Vector2, f: Vector2, h: Vector2, col: Color) -> void:

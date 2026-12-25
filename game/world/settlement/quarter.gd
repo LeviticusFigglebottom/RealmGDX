@@ -130,13 +130,13 @@ static func kind_of(r: Dictionary, kind: String, culture: String) -> Dictionary:
 
 ## What a hamlet is: the work quarter of its niche (until the niche is known, of its trade). The first of the row unless the
 ## seed takes another; never one whose house by the water has no water.
-static func hamlet_kind(r: Dictionary, pf: Dictionary, culture: String, water: float, s: int, ent: int) -> Dictionary:
+static func hamlet_kind(r: Dictionary, pf: Dictionary, culture: String, lie: Dictionary, s: int, ent: int) -> Dictionary:
 	var row: Array = (r["quarters"]["niches"] as Dictionary).get(String(pf.get("niche", pf["trade"])), ["farmyard"])
 	var at := 0
 	if row.size() > 1 and RealmRng.draw_f01(s, ent, K_KIND, 0) < 0.4:
 		at = 1
 	var out := kind_of(r, String(row[at]), culture)
-	if out["kind"] == "landing" and water > 60.0:
+	if out["kind"] == "landing" and float(lie["water"]) > 60.0 or out["kind"] == "mill_yard" and not turns(lie):
 		out = kind_of(r, "farmyard", culture)
 	return out
 
@@ -175,6 +175,15 @@ static func name_it(r: Dictionary, rec: Dictionary, hm: Dictionary, before: Arra
 	rec["name"] = names[-1]
 
 
+const WHEEL_M := 40.0                 # so near the water a mill has a wheel
+const SAILS_M := 1.5                  # ... and on so high a knoll it has sails
+
+
+## Does anything turn a mill here: running water by it, or the wind of a height?
+static func turns(lie: Dictionary) -> bool:
+	return float(lie["water"]) <= WHEEL_M or float(lie["knoll"]) >= SAILS_M
+
+
 ## [fewest, most] houses of it: what its kind may have, within what the size of place allows; a rich one may have one more.
 static func span(ru: Dictionary, q: Dictionary, wealth: int) -> Array:
 	var n: Array = q["houses"]
@@ -208,8 +217,12 @@ static func houses(r: Dictionary, ru: Dictionary, q: Dictionary, asked: int, pf:
 	for row: Array in q["must"]:
 		if row.any(func(x: String) -> bool: return has.has(x)):
 			continue
-		for type: String in row:
-			if feet.has(type) and not (type == "watermill" and water > 40.0):  # theme-lint: ok (a building type id)
+		var by: Array = row.duplicate()
+		if by.has("watermill") and water <= WHEEL_M:       # theme-lint: ok (a building type id)
+			by.erase("watermill")                           # theme-lint: ok (a building type id)
+			by.push_front("watermill")                      # theme-lint: ok (a building type id)
+		for type: String in by:
+			if feet.has(type) and not (type == "watermill" and water > WHEEL_M):  # theme-lint: ok (a building type id)
 				add.call(type, "work")
 				break
 	if all >= int(ru["landmark_from"]) and not of_village:
@@ -587,6 +600,7 @@ static func build(b: SettlementCity.Build, place: Dictionary, kind: Dictionary, 
 	var on_row := fronts.filter(func(f: Array) -> bool: return bool(f[4]))
 	var on_ground := fronts.filter(func(f: Array) -> bool: return not bool(f[4]))
 	var on_road := _along(b, place, 95.0 if bool(kind.get("core", false)) else 62.0)       # where the ground is too narrow, as in a fork, the rest stand on the road
+	var this_bank := on_road.filter(func(f: Array) -> bool: return not bool(f[5]))
 	var small := _homes(b)
 	var mid := SettlementCity.poly_mid(poly)
 	var road := mid + first * 30.0
@@ -614,7 +628,7 @@ static func build(b: SettlementCity.Build, place: Dictionary, kind: Dictionary, 
 		if role == "inn" and not bool(place["alehouse"]):      # six houses do not carry an inn: somebody has a bed to let # theme-lint: ok (a role id of the record)
 			model0 = String(small[small.size() / 2])
 			extra["let"] = true
-		if not _put(b, on_ground, place, type, role, model0, cost, extra) and not _put(b, on_road, place, type, role, model0, cost, extra):
+		if not _put(b, on_ground, place, type, role, model0, cost, extra) and not _put(b, this_bank, place, type, role, model0, cost, extra):
 			cx.miss("quarter_%s" % type)
 			w["out"] = true
 	var made := 0
@@ -681,7 +695,19 @@ static func _halves(pts: PackedVector2Array, mid: Vector2) -> Array:
 	return [pts.slice(at), back].filter(func(h: PackedVector2Array) -> bool: return h.size() > 3)
 
 
-## Both sides of its road from the ground outwards, but not the open side before it: [street, metres along, side, edge, true].
+## Does the river run between the two? A home may stand beyond the bridge; its works and its inn keep to the bank of their ground.
+static func _over_water(design: RegionDesign, a: Vector2, c: Vector2) -> bool:
+	var L := a.distance_to(c)
+	var k := 0.0
+	while k < L:
+		var w := VillageShape.water_m(design, a.lerp(c, k / L))
+		if w < 0.0:
+			return true
+		k += maxf(w, 1.0)
+	return false
+
+
+## Both sides of its road from the ground outwards, but not the open side before it: [street, metres along, side, edge, true, beyond the river].
 static func _along(b: SettlementCity.Build, place: Dictionary, reach: float) -> Array:
 	var out: Array = []
 	var mid := SettlementCity.poly_mid(place["poly"])
@@ -698,13 +724,14 @@ static func _along(b: SettlementCity.Build, place: Dictionary, reach: float) -> 
 			if (pa[0] as Vector2).distance_to(mid) > reach:
 				k += 1.0
 				continue
+			var beyond := _over_water(b.g.cx.design, mid, pa[0])
 			for side: float in [1.0, -1.0]:
 				var nrm := Vector2(-(pa[1] as Vector2).y, (pa[1] as Vector2).x) * side
 				var edge: Vector2 = (pa[0] as Vector2) + nrm * float(st["half_width"])
 				var off := edge - mid
 				if Geometry2D.is_point_in_polygon(edge + nrm, place["poly"]) or o != Vector2.ZERO and nrm.dot(o) > 0.3 and absf(off.dot(Vector2(-o.y, o.x))) < 20.0:
 					continue
-				out.append([si, k, side, edge, true])
+				out.append([si, k, side, edge, true, beyond])
 			k += 1.0
 	return out
 
@@ -1049,9 +1076,13 @@ static func record(b: SettlementCity.Build, place: Dictionary, pieces: Array, q:
 	for pc2: Dictionary in pieces:
 		if common.is_empty() and MarketPlace.WELLS.has(String(pc2["type"])):
 			common = {"type": pc2["type"], "pos": pc2["pos"], "rot": int(pc2["rot"]), "dir": pc2["dir"], "first": false}
-	return {"id": "q0", "kind": q["kind"], "niche": String(pf.get("niche", pf["trade"])), "people": String(pf["culture"]), "wealth": int(pf["wealth"]),
+	var out := {"id": "q0", "kind": q["kind"], "niche": String(pf.get("niche", pf["trade"])), "people": String(pf["culture"]), "wealth": int(pf["wealth"]),
 		"common": common, "form": place["form"], "lies": String(place["lies"]), "open": place["open"], "poly": place["poly"], "ways": ways, "way_streets": way_streets, "edge": edge, "plots": plots,
 		"space": {"acres": place["acres"], "edge_at": place.get("edge_at", []), "edge_half": SettlementCity._square_half(String((q["common"] as Array)[0]), 0), "watering": place.get("watering", PackedVector2Array()), "jetty": place.get("jetty", {})}}
+	if bool(q.get("core", false)):
+		out["core"] = true
+		out["asks"] = {"houses": q["houses"], "must": q["must"], "common": q["common"]}
+	return out
 
 
 ## What a check can measure of it (SettlementAudit).
@@ -1060,7 +1091,7 @@ static func faults(rec: Dictionary, design: RegionDesign = null) -> Array:
 	var r := SettlementPlanner.quartered_rules()
 	for q: Dictionary in rec["quarters"]:
 		var tag := "quarter %s %s:" % [q["id"], q["kind"]]
-		var of := kind_of(r, String(q["kind"]), String(q["people"]))
+		var of := kind_of(r, String(q["kind"]), String(q["people"])).merged(q["asks"] if q.has("asks") else {}, true)      # (a village's core asks for more: village_kind)
 		if (q["common"] as Dictionary).is_empty():
 			out.append("%s nothing common in its middle" % tag)
 		elif not bool(q["common"]["first"]):
@@ -1098,6 +1129,12 @@ static func faults(rec: Dictionary, design: RegionDesign = null) -> Array:
 				said[w8[0]] = true
 				out.append("quarter: %s lies in the water at %s" % [w8[0], w8[1]])
 	for qj: Dictionary in rec["quarters"]:
+		if design != null:
+			for bw: Dictionary in all:
+				if ["work", "inn", "landmark"].has(String(bw["role"])) and _over_water(design, SettlementCity.poly_mid(qj["poly"]), bw["door"]):  # theme-lint: ok (role ids of the record)
+					out.append("quarter: the %s %s stands beyond the river" % [bw["type"], bw["id"]])
+		if String(qj["kind"]) == "mill_yard" and design != null and not turns(VillageShape.lie(design, rec["pos"])):
+			out.append("quarter: nothing turns the mill, neither water nor wind")
 		if String(qj["kind"]) == "farmyard" and ((rec.get("space", {}) as Dictionary).get("acres", []) as Array).is_empty():
 			out.append("quarter: a farm without a field")
 		if String(qj["lies"]) != "bank" or design == null:

@@ -1361,7 +1361,7 @@ static func apply_marks(design: RegionDesign, rec: Dictionary, variant_of: Calla
 static func homes_of(design: RegionDesign, settlement_id: int) -> Array:
 	var out: Array = []
 	for rec: Dictionary in design.settlement_recs:
-		if int(rec.get("settlement_id", 0)) == settlement_id:
+		if int(rec.get("settlement_id", 0)) == settlement_id and not rec.has("of"):
 			for b: Dictionary in rec["buildings"]:
 				if String(b["role"]) == "home" or String(b.get("was", "")) == "home":
 					out.append(String(b["id"]))
@@ -1561,7 +1561,7 @@ static func record_at(recs: Array, pos: Vector2) -> Dictionary:
 ## The settlement a journey starts at (start.place): "" or "hub" none (Belorgard), "hamlet_N" that plan hamlet's,
 ## "any" one chosen by the seed. {} when there is none such.
 static func start_record(design: RegionDesign, want: String) -> Dictionary:
-	var recs := design.settlement_recs
+	var recs := design.settlement_recs.filter(func(r: Dictionary) -> bool: return not r.has("of") or String(r["hamlet_id"]) == want or String(r["id"]) == want)
 	if want == "" or want == "hub" or recs.is_empty():
 		return {}
 	if want == "any":

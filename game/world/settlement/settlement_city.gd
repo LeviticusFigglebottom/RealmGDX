@@ -742,8 +742,9 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var qr := Quarter.rule(r, tier)              # a place that is one quarter: few houses, all round one common thing
 	var qk := {}
 	if not qr.is_empty():
-		var wet_m := float(VillageShape.lie(design, c)["water"])
-		qk = Quarter.hamlet_kind(r, pf, culture, wet_m, s, ent)
+		var lie0 := VillageShape.lie(design, c)
+		var wet_m := float(lie0["water"])
+		qk = Quarter.hamlet_kind(r, pf, culture, lie0, s, ent)
 		if tier == "village":
 			qk = Quarter.village_kind(r, qr, qk, culture, s, ent)
 		var own := Quarter.houses(r, qr, qk, homes_n, pf, work, wet_m, s, ent)
@@ -2991,7 +2992,8 @@ class Build:
 				var tg: Vector2 = pa[1]
 				var p := SettlementPlanner._snap((pa[0] as Vector2) + Vector2(-tg.y, tg.x) * alt * (float(st["half_width"]) + 0.9))
 				var rc := Rect2(p - Vector2(0.5, 0.5), Vector2(1, 1))
-				if g.is_free(rc) and not g.street_hit(rc, 0.1) and cx.dry(rc) and not buildings.any(func(b0: Dictionary) -> bool: return (b0["door"] as Vector2).distance_to(p) < 1.7):
+				if g.is_free(rc) and not g.street_hit(rc, 0.1) and cx.dry(rc) and not buildings.any(func(b0: Dictionary) -> bool: return (b0["door"] as Vector2).distance_to(p) < 1.7 \
+						or VillageShape.on(cx.r) and SettlementCity.rect_seg_dist(rc, b0["door"], (b0["door"] as Vector2) + SettlementPlanner.in_world(b0, Vector2(0, 1)) * 1.2) < 0.4):
 					var ly: Variant = cx.level(rc)
 					if ly != null:
 						var grp := SettlementPlanner._group(cx, p, si, k)
