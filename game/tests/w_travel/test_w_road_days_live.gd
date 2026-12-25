@@ -51,7 +51,7 @@ func _far() -> void:
 		await _pass_to(int(visit["day"]) - 2, 9.0)
 	var place := s.settlement_name(int(visit["sid"]))
 	var said := await _post_text()
-	var wants: Array = (visit["buys"] as Array).map(func(g: String) -> String: return ValleySurfaces.display_name(StringName(g)).to_lower())
+	var wants: Array = (visit["buys"] as Array).map(func(g: String) -> String: return ValleySurfaces.display_name(StringName(g)).to_lower().replace("&", "and"))
 	# (Today's visit, if there is one, is the one named: the next stands on the post the day after.)
 	if not said.contains(place):
 		await _pass_to(LandWorth.day_of(s) + 1, 9.0)
@@ -129,7 +129,7 @@ func _far() -> void:
 	await _shut()
 	_gate("RL4", asks > 0 and asks < int(ValleySurfaces.BASE_PRICES[bring]) and s.purse.coin(slot) < c2 and left2 == left, "what they bring is cheap, and is unloaded once", "%s for %d (usual %d), %d left, %d after a load" % [bring, asks, ValleySurfaces.BASE_PRICES[bring], left, left2])
 	await _pass_to(int(visit["day"]), 18.5)
-	var gone := _carts().is_empty() and (here.is_empty() or SettlementServices.of(v).point_near(here[0]["pos"]).get("id", "") != "visit")
+	var gone: bool = _carts().is_empty() and (here.is_empty() or SettlementServices.of(v).point_near(here[0]["pos"]).get("id", "") != "visit")
 	var next := RoadDays.next(int(visit["day"]) + 1)
 	var said2 := await _post_text()
 	_gate("RL5", gone and said2.contains(s.settlement_name(int(next["sid"]))) and int(next["day"]) == int(visit["day"]) + int(RoadDays.doc()["every"]), "after dusk they are gone, and the next place is named", said2.left(300).replace("\n", " / "))
