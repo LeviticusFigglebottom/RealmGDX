@@ -1,0 +1,10 @@
+# Result 1225_190317_perf-frame2_gt10 (part, 6 to come, by GT10)
+- branch: claude/prod-perf-frame2 @ 5d57ba60; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+**Taken by GT10, 19:20 UTC: test_every_script_loads, test_town_nav, test_frame_asks (and -- --planted), test_walk_round_live, test_wayside_journey.** Free: test_dg_alive_walls_e2e, test_n_mixed_week_e2e, test_road_breaks, test_hand_bars and whatever stands after them; I take them when these are done.
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+
