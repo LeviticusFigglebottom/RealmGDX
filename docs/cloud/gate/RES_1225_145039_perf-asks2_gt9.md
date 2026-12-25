@@ -8,6 +8,8 @@
 
 test_wayside is no name of this tree; test_wayside_model and test_wayside_journey are asked for in 1225_145439_perf-asks4.
 
+**test_key_as_told_country, 5 of 6, KC2, a count and no fault:** no spot is bad (0), but the row wants more than 60 spots where the HUD is empty and there are 35 (50 on batch 9, GT4, red as well). The country has more to say at every step now; ask for fewer spots or look at more places. The other suites are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_carters | 51728cf7 | pass | 106 | 4.4 | 0 |
