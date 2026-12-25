@@ -54,7 +54,16 @@ func _run() -> void:
 		quit(0)
 		return
 	await travel(inn["pos"], 1.6, 120.0)
-	await face_words(String(inn["name"]))
+	if OS.get_cmdline_user_args().has("bed=ask"):        # AUDIT_10: the keeper's own words, a step to the side of the door's
+		for r: float in [0.0, 1.5, 3.0, 4.5]:
+			for k in 8:
+				if p.hud_prompt().contains("for a bed"):
+					break
+				var q0: Vector3 = (inn["pos"] as Vector3) + Vector3(sin(k * TAU / 8.0), 0, cos(k * TAU / 8.0)) * r
+				await p.walk_keys(q0, 0.4, 3.0)
+				await face_words("for a bed")
+		out("found: '%s' %.1f m from the door" % [p.hud_prompt(), p.v.player_actor.global_position.distance_to(inn["pos"])])
+	await face_words("for a bed" if OS.get_cmdline_user_args().has("bed=ask") else String(inn["name"]))
 	await p.key("E")
 	await p.idle(1.2)
 	out("E at the inn: %s || %s" % [p.card_text(), str(p.card_ids())])
