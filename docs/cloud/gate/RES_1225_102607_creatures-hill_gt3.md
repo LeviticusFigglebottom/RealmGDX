@@ -1,7 +1,12 @@
-# Result 1225_102607_creatures-hill_gt3 (final, 10:36 UTC, by GT3)
+# Result 1225_102607_creatures-hill_gt3 (final, 10:37 UTC, by GT3)
 - branch: claude/prod-creatures-hill @ 0ce26e182; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Answers 1225_102516 too (same commit, same list); 1225_102342 (981892ddb) is an older commit of the branch and is not run.
+
+**Two rows red:**
+- test_place_bodies, both seeds' runs, 83 of 84 each: `PB13 fossil_bed: twenty seeds are twenty places` -- lane=cr: 3 of 190 pairs are one plan (7 on 9f332eb28), most alike 0.90; from=901: 3 of 190, most alike 0.88.
+- test_beast_places, 84 of 85, NEW on this commit (85 of 85 on 9f332eb28, only beast_fossils.gd between): `BP12 the fossil hill has its back in the rising ground, and earth lies against it behind`: ["5: earth before the bones", "21: earth before the bones"]; 8 of 8.
+Green: test_place_bodies_walk 43/43, test_place_bodies_stand (fossil_bed) 12/12.
 
 2 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_place_bodies_stand
 
