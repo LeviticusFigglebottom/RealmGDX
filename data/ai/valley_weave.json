@@ -162,6 +162,8 @@
     "bed": {
       "body": "There is a bench by the fire, and nobody minds who sits on it.",
       "sleep": "Sleep here until {wake} ({rate} copper)",
+      "favour": "Split the evening's wood for it: an hour, then sleep until {wake}",
+      "favour_hint": "No coin needed. {keeper} shows you the axe and the pile.",
       "short": "Your purse is too light for that",
       "wait_hour": "Sit an hour",
       "wait_midday": "Sit until midday ({until})",

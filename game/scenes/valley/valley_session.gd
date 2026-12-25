@@ -65,6 +65,7 @@ var theme_id: String = ThemeData.DEFAULT_ID
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
 var pack_preset: Dictionary = {}        # V173: a mod's world preset, whole, so that the journey lasts without the mod (saved)
+var place_lands: Dictionary = {}        # cloud CT: the open country's places by settlement id, for their prices (LandWorth.bind; not saved)
 var own_rules: Dictionary = {}          # the rows the player changed in New Journey (saved; the world's own come from preset_name)
 var site_plans_rev := 2                 # which published build's planner made the dungeons of a save that has no plans (SiteKept)
 var rules_kept := true                  # false: loaded from a save older than the rules field; it plays on by the rules it had
@@ -2641,7 +2642,7 @@ func price_board(settlement_id: int = 0) -> Dictionary:
 		var gd: Dictionary = g
 		var tid := String(gd.get("theme_id", gd.get("core_token", "good")))
 		var gsn := StringName(tid)
-		var ratio := clampf(float(gd.get("index_ratio", 1.0)), 0.25, 4.0)
+		var ratio := LandWorth.place_ratio(self, sid, tid, float(gd.get("index_ratio", 1.0)))   # cloud CT: a country place by its land
 		var base_cp := int(ValleySurfaces.BASE_PRICES.get(gsn, 12))
 		var mult_bp := clampi(int(round(ratio * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
 		var shop_buy := maxi(1, (base_cp * mult_bp) / ValleySurfaces.BP)
@@ -2652,7 +2653,7 @@ func price_board(settlement_id: int = 0) -> Dictionary:
 			"price": float(gd.get("price", 1.0)),
 			"base": float(gd.get("base", 1.0)),
 			"index_ratio": ratio,
-			"band": String(gd.get("band", "fair")),
+			"band": LandWorth.band(ratio) if place_lands.has(sid) else String(gd.get("band", "fair")),
 			"stock": float(gd.get("stock", 0.0)),
 			"demand": float(gd.get("demand", 0.0)),
 			"shop_buy_cp": shop_buy,

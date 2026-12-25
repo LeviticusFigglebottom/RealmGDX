@@ -398,7 +398,8 @@ static func board_ratios(rec: Dictionary, chronicle: Object) -> Dictionary:
 		return out
 	for gv: Variant in ((v as Object).call(&"prices", int(rec["settlement_id"])) as Dictionary).get("goods", []):
 		if gv is Dictionary:
-			out[String((gv as Dictionary).get("theme_id", (gv as Dictionary).get("core_token", "")))] = clampf(float((gv as Dictionary).get("index_ratio", 1.0)), 0.25, 4.0)
+			var good := String((gv as Dictionary).get("theme_id", (gv as Dictionary).get("core_token", "")))
+			out[good] = LandWorth.ratio(rec, good, float((gv as Dictionary).get("index_ratio", 1.0)))
 	return out
 
 
@@ -414,6 +415,8 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 	for g: StringName in ValleySurfaces.BASE_PRICES:
 		mult[g] = int(round(float(board.get(String(g), pr.get(String(g), 1.0))) * ValleyWeSeasons.worth(sky, String(g)) * float(ValleySurfaces.BP)))
 		stock[g] = int(cf.get("stock_own", 30)) if String(g) in own else int(cf.get("stock_other", 4))
+		if String(g) == String(LandWorth.cfg().get("luxury", "")):      # cloud CT: fine things come a few at a time, wherever they are cheap
+			stock[g] = mini(int(stock[g]), int(cf.get("stock_luxury", 3)))
 	var coins: Array = cf.get("merchant_coin_by_wealth", [300, 600, 1200, 2400])
 	var mid := market_id(rec)
 	var mk := surfaces.open_market(mid, place_name(rec), mult, stock, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]))

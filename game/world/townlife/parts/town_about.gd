@@ -27,7 +27,8 @@ func choose(tl: Object, lv: Node, biz: Dictionary, _id: String) -> Dictionary:
 	var v := {"town": String(town.get("name", ""))}
 	t.show_page(lv, PART, {"title": TownIdentity.fill(String(ad.get("title", "")), v), "subtitle": String(biz.get("keeper", "")),
 		"body": "\n\n".join(PackedStringArray(lines)), "facts": [],
-		"choices": [{"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""}], "show_hints": false})
+		"choices": [TownBoard._choice(TownBoard.PART + ":find", TownBoard.word("find"), TownBoard.word("find_hint", v)), TownBoard._choice(TownBoard.PART + ":trade", TownBoard.word("trade"), TownBoard.word("trade_hint")),
+			{"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""}], "show_hints": true})
 	return {"ok": true, "text": "\n".join(PackedStringArray(lines)), "lines": lines}
 
 

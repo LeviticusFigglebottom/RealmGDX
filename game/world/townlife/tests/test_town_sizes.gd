@@ -43,8 +43,30 @@ func _run() -> void:
 	print("kinds with files: %d %s" % [ids.size(), ids])
 	_sizes(ids)
 	_facts()
+	_folk()
 	_coast(ids)
 	_rhythm()
+
+
+## Who keeps a house: whoever works there, else whoever lives there without a trade, else the first who lives there; never a child, a
+## lodger or a watchman, and an empty house nobody.
+func _folk() -> void:
+	var one := func(n: String, home: String, work := "", more := {}) -> Dictionary:
+		return {"name": n, "home": home, "work": work, "age_band": "adult"}.merged(more, true)
+	var by := TownSizes.people_of({"residents": [one.call("Smith", "a", "forge"), one.call("Wife", "a"), one.call("Miller", "b", "mill"), one.call("Carter", "b", "mill"),
+		one.call("Child", "c", "", {"age_band": "child"}), one.call("Guest", "d", "mill", {"lodger": true})]})
+	_check(by.get("forge") == ["Smith"] and by.get("a") == ["Wife"], "a forge has its smith, his house who is at home there")
+	_check(by.get("b") == ["Miller"], "a house whose people all work elsewhere is kept by the first of them: %s" % str(by.get("b")))
+	var rec := {"settlement_id": 9, "name": "X", "tier": "hamlet", "culture": "hearthfolk", "buildings": [{"id": "s", "type": "shop_house", "role": "work", "door": Vector2(1, 1)}, {"id": "h", "type": "cottage", "role": "home", "door": Vector2(9, 9)}]}
+	var where := func(r: Dictionary) -> Array:
+		var t := TownSizes.from_record(r)
+		t["own_people"] = true
+		return TownModel.plan_town(SEED, t).filter(func(b: Dictionary) -> bool: return b["kind"] == "general_shop").map(func(b: Dictionary) -> Array: return [b["bid"], b["building_id"]])
+	var before: Array = where.call(rec)
+	rec["buildings"][0]["role"] = "ruin"
+	var after: Array = where.call(rec)
+	_check(before == [["s9:general_shop", "s"]] and after == [["s9:general_shop", "h"]], "a burnt shop has no card; the same business opens in another house: %s, then %s" % [str(before), str(after)])
+	_check(not by.has("c") and not by.has("d"), "neither a child nor a lodger keeps a shop")
 
 
 # ------------------------------------------------------------------ by size
@@ -55,8 +77,15 @@ func _sizes(ids: Array) -> void:
 	for k: String in ids:
 		if TownCatalog.tier_index(String(TownCatalog.kind(k).get("tier_min", "hamlet"))) <= city_ti:
 			n_city_kinds += 1
-	var always: Array = TownSizes.doc().get("always", []) as Array
+	# Since batch 9 a settlement has duties by its tier (town_life.json `duties`, the lead's order of 24 December: every village has its
+	# smith, healer, temple, watch and stable, a town its court and gaol too): those stand everywhere on purpose; no other kind may.
+	var caps: Array = (TownCatalog.top()["tiers"] as Dictionary)["kinds_max"]
+	var duties: Dictionary = TownCatalog.top().get("duties", {})
 	for tier: String in ["hamlet", "village", "town", "city"]:
+		var ti := TownCatalog.tier_index(tier)
+		var always: Array = (TownSizes.doc().get("always", []) as Array).duplicate()
+		for row: Variant in duties.get(tier if duties.has(tier) else "town", []):
+			always.append_array(row as Array)
 		var seen: Dictionary = {}
 		var counts: Array = []
 		var ok_size := true
@@ -73,13 +102,13 @@ func _sizes(ids: Array) -> void:
 					possible += 1
 			match tier:
 				"hamlet":
-					ok_size = ok_size and plan.size() <= 3
+					ok_size = ok_size and plan.size() <= int(caps[ti])
 				"village":
-					ok_size = ok_size and plan.size() <= 8 and plan.size() >= mini(2, possible)
+					ok_size = ok_size and plan.size() <= int(caps[ti]) and plan.size() >= mini(2, possible)
 				"town":
 					if plan.size() < mini(5, possible):
 						print("  town %d: %d businesses (may have %d); missing: %s" % [i, plan.size(), possible, _missing(town, plan, ids)])
-					ok_size = ok_size and plan.size() <= 18 and plan.size() >= mini(5, possible)
+					ok_size = ok_size and plan.size() <= int(caps[ti]) and plan.size() >= mini(5, possible)
 				"city":
 					var want := mini(30, mini(n_city_kinds, possible))
 					if plan.size() < want:
@@ -87,9 +116,9 @@ func _sizes(ids: Array) -> void:
 					ok_size = ok_size and plan.size() >= want
 		print("%s: businesses per town %s" % [tier, counts])
 		match tier:
-			"hamlet": _check(ok_size, "a hamlet keeps at most 3 businesses")
-			"village": _check(ok_size, "a village keeps a handful (2..8 when it may)")
-			"town": _check(ok_size, "a town keeps up to 18")
+			"hamlet": _check(ok_size, "a hamlet keeps at most %d businesses" % int(caps[ti]))
+			"village": _check(ok_size, "a village keeps a handful (2..%d when it may)" % int(caps[ti]))
+			"town": _check(ok_size, "a town keeps up to %d" % int(caps[ti]))
 			"city": _check(ok_size, "a city keeps >= min(30, %d kinds up to city tier, what it may have)" % n_city_kinds)
 		var everywhere: Array = []
 		for k: String in seen.keys():

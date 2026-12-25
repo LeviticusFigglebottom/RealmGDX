@@ -4867,6 +4867,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.board",
+   "match": "themes/*/towns/board.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.horses",
    "match": "themes/*/towns/horses.json",
    "collections": []
