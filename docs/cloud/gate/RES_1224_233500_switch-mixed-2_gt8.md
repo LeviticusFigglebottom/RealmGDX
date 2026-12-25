@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-2_gt8 (part, 7 to come, 02:22 UTC, by GT8)
+# Result 1224_233500_switch-mixed-2_gt8 (part, 7 to come, 02:26 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -16,6 +16,7 @@
 | test_story_play_crown | **FAIL** | 3 | 836 | 0 | 1 |
 | test_story_play_faith | no verdict (killed) | 137 | 181 | 0 | 0 |
 | test_story_play_guilds | no verdict (killed) | 137 | 181 | 0 | 0 |
+| test_story_play_past | **FAIL** | 1 | 368 | 0 | 1 |
 
 **test_story_anchor_reach (REALM_REGION=0)** (rc=1, 286 s)
 ```
@@ -121,6 +122,21 @@ region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrin
 PASS P0 New Journey by its buttons reaches the valley
 Dungeon: loaded from cache
 ./g.sh: line 8:  6654 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
+```
+
+**test_story_play_past** (rc=1, 368 s)
+```
+FAIL PP4 every meeting found from the screen (a pin and a person's word)  [[{ "due": true, "step": 24, "stage": "iter 5", "goal": "What You Left Behind: Knuckles Darrow, the stone bridge. Knuckles Darrow waits on the stone bri…", "prompt": "", "pins": ["The Road In: Down the Meadow Road", "The burnt farm", "Knuckles Darrow (What You Left Behind)"], "compass_goal": false, "missing": "at the pin \'Knuckles Darrow (What You Left Behind)\' nobody is there and the goal line does not say when", "times": 7 }, { "due": true, "step": 37, "stage": "pin only", "goal": "What You Left Behind: Knuckles Darrow, the stone bridge. Knuckles Darrow waits on the stone bri…", "prompt": "[@interact] Rest at the tavern", "pins": ["The Road In: Down the Meadow Road", "The burnt farm", "The Road In: A Cup at the Sunken Flagon", "The Road In: A Night Under the Flagon\'s Roof", "The Road In: Bread, Nails and Notices", "The Lamp on the Hill", "Jory of Alilstead asks for you (The Crown)", ]
+PASS PP6 0 SCRIPT ERROR  [[]]
+(tail)
+PASS PP3 the line ends in one of its endings and the journal settles it  [ending=answered journal=completed]
+FAIL PP4 every meeting found from the screen (a pin and a person's word)  [[{ "due": true, "step": 24, "stage": "iter 5", "goal": "What You Left Behind: Knuckles Darrow, the stone bridge. Knuckles Darrow waits on the stone bri…", "prompt": "", "pins": ["The Road In: Down the Meadow Road", "The burnt
+PASS PP5 a quick save and load (F5, F9) in the middle of the line, and the line went on  [{ "ending": "completed", "iterations": 41, "walks": 13, "sleeps": 7, "asks": 0, "meetings": 6, "days": 5, "saved": true }]
+PASS PP6 0 SCRIPT ERROR  [[]]
+  PLAYED past: ending answered; { "ending": "completed", "iterations": 41, "walks": 13, "sleeps": 7, "asks": 0, "meetings": 6, "days": 5, "saved": true }; steps 41; in-game days 5; keys { "E": 16, "click": 22, "F5": 1, "F9": 1, "Escape": 7, "N": 2 }; wall 332 s
+STORY PLAY PAST: 7 checks, 1 failed
+WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **GT3 has this list and 36 suites still to go; GT8 takes the lower eighteen from the bottom up, 01:48 UTC, on claude/pc-country-on 4d04747b, REALM_REGION unset: test_z_one_on_the_way, test_q6_lent_arms, test_q6_morning_errand, test_z_one_teacher, test_z_view_kept, test_rumours_journey, test_wayside_journey, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_anchor_reach, test_story_play_past, test_story_play_war, test_story_bots, test_story_hours, test_story_engine, test_story_fight.** GT3 keeps the upper part.
