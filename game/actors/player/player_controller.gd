@@ -1245,15 +1245,25 @@ func swing_view(yaw: float) -> void:
 		_swing_t = _swing_s
 
 
+var _bench_seen: BenchSeat = null
+
+
 func swinging() -> bool:
 	return _swing_t < _swing_s
+
+
+## In his own view his eyes go toward the table as he sits down.
+func _look_from_seat() -> void:
+	if actor.on_seat() and _bench_seen != actor.bench and first_person_picture():      # his eyes sit down with him, toward the table
+		swing_view(actor.bench.yaw)
+	_bench_seen = actor.bench if actor.on_seat() else null
 
 
 func _swing(dt: float) -> void:
 	var hit := actor.anim.hit if actor.anim != null else Vector3.ZERO
 	var struck := hit.length() > _swing_hit.length() + 0.01 or (actor.fsm != null and actor.fsm.is_attack())
 	_swing_hit = hit
-	if struck or not actor.is_riding() or is_locked() or not input_enabled or camera_override or _swing_hand > SWING_HAND:
+	if struck or not (actor.is_riding() or actor.on_seat()) or is_locked() or not input_enabled or camera_override or _swing_hand > SWING_HAND:
 		_swing_t = _swing_s
 		return
 	var was := smoothstep(0.0, _swing_s, _swing_t)
@@ -1264,6 +1274,7 @@ func _swing(dt: float) -> void:
 func _process(delta: float) -> void:
 	if actor == null or not is_instance_valid(actor):
 		return
+	_look_from_seat()
 	if swinging():
 		_swing(delta)
 	update_camera(delta)
