@@ -7,6 +7,8 @@ test_stand_tick with --planted too.
 
 **test_sellsword_muster_journey: the MUSTER rows are the known red** (exit 7 on 9ea60e94 and 3f3eb7d2 without this change: no war comes in that world within 240 days, so no host and no banner). Only a count other than seven would be this branch's; see the table.
 
+test_stand_tick --planted is red in ST2 (twice) and ST3: that is the planted fault being caught, as it should; the plain run is in the table.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 97e3b906 | pass | 116 | 3.1 | 0 |
