@@ -77,7 +77,7 @@ const SINCE_RACE: Array = [
 ## With F.HORSE_REV the way to the watering place is one horses and carts have trodden: along under the road and down, 1 m in 3.5, wide
 ## enough for two. The old path fell 3 m in 5, in steps of half a metre: a horse went down it and could not come up
 ## (tests/world/test_horse_comes_back.gd). [x, metres over the water, z, half its width], from the road down.
-const HORSE_WAY: PackedVector4Array = [Vector4(-84.6, 3.2, 10.4, 1.1), Vector4(-82.4, 2.6, 11.6, 1.15), Vector4(-80.2, 1.95, 12.4, 1.2), Vector4(-78.2, 1.35, 12.7, 1.25), Vector4(-76.4, 0.75, 12.3, 1.4), Vector4(-75.2, 0.35, 11.2, 1.4)]
+const HORSE_WAY: PackedVector4Array = [Vector4(-84.8, 3.35, 9.6, 1.6), Vector4(-83.0, 2.9, 10.9, 1.8), Vector4(-81.0, 2.25, 11.7, 1.6), Vector4(-79.0, 1.6, 12.2, 1.4), Vector4(-76.4, 0.75, 12.3, 1.4), Vector4(-75.2, 0.35, 11.2, 1.4)]
 const HORSE_WAY_M := 1.1             # so wide it runs out into the bank
 ## The steps of the old path, which it takes the place of.
 const TILL_HORSE: Array[Vector2] = [Vector2(-79.3, 10.9), Vector2(-78.2, 11.5), Vector2(-77.4, 11.9), Vector2(-76.7, 11.9), Vector2(-76.1, 11.5)]

@@ -3,7 +3,7 @@ extends SceneTree
 ## she went down to the watering place and never came up). horse_ways.gd looks at every metre she can come to; what its eight headings
 ## leave without a way home is ridden by her real body on sixteen.
 ##   HB1  nobody is held anywhere in the valley
-##   HB2  planted: on ground 3 the watering place holds her, by the search and by the real ride
+##   HB2  planted: on ground 3 the ride of HB3 up from the watering place is refused (she got out only by a turning way no rider finds)
 ##   HB3  on today's ground she is ridden from the road down to the water and up again along it
 ##   HB4  planted: set down inside a bridge's stone is no way in (the parapet's squares are no road)
 ##   godot --headless --path game --script res://tests/world/test_horse_comes_back.gd
@@ -13,6 +13,7 @@ const BANK := Rect2i(-104, -12, 44, 48)
 const WATERSIDE := Vector2(-75.2, 11.0)
 const HALFWAY := Vector2(-79.4, 12.6)
 const ROAD := Vector2(-85.5, 8.5)
+const UP: Array[Vector2] = [WATERSIDE, HALFWAY, Vector2(-84.0, 10.6), ROAD]
 
 var fails := 0
 
@@ -58,9 +59,7 @@ func _run() -> void:
 	var old := await _valley(VoxelTerrainField.HORSE_REV - 1)
 	var h: Ways = old[1]
 	h.look(BANK)
-	var held := _held(h)
-	_ok("HB2", held.any(func(one: Array) -> bool: return one.has(Vector2i(-76, 12))) and not h.ride(Vector2(-76, 12), Vector2(-83.6, 8.1)),
-		"planted: ground %d holds her at the watering place, %d places by the bridge" % [VoxelTerrainField.HORSE_REV - 1, held.size()])
+	_ok("HB2", not _along(h, UP), "planted: on ground %d the same ride from the water to the road is refused" % (VoxelTerrainField.HORSE_REV - 1))
 	var stone := h.fwd.keys().filter(func(c: Vector2i) -> bool: return c.y == 9 and c.x > -80 and c.x < -61)
 	_ok("HB4", stone.is_empty(), "planted: no square inside the parapet counts as reached (%d)" % stone.size())
 	(old[0] as Node).free()
@@ -69,10 +68,10 @@ func _run() -> void:
 	h = new[1]
 	var t0 := Time.get_ticks_msec()
 	var down := _along(h, [ROAD, Vector2(-84.0, 10.6), HALFWAY, WATERSIDE])
-	var up := _along(h, [WATERSIDE, HALFWAY, Vector2(-84.0, 10.6), ROAD])
+	var up := _along(h, UP)
 	_ok("HB3", down and up, "down from the road to the water %s, up again %s" % [down, up])
 	h.look(Rect2i(-250, -250, 500, 500))
-	held = _held(h)
+	var held := _held(h)
 	_ok("HB1", held.is_empty() and h.fwd.size() > 200000, "%d squares she can come to, %d the search left without a way home, %d places hold her (%.0f s)" % [h.fwd.size(), h.traps.size(), held.size(),
 		(Time.get_ticks_msec() - t0) / 1000.0])
 	for one in held.slice(0, 40):

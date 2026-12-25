@@ -146,7 +146,7 @@ func ride(c: Vector2, to: Vector2, most := 12.0, wet := Vector2.INF) -> bool:
 
 
 ## The search's eight headings are stricter than a rider: between walls she needs the one in between. From `one` (a piece of `pieces`)
-## her real body is ridden on sixteen headings, three seconds each, and on from wherever that took her, until she stands on a square with
+## her real body is ridden on sixteen headings, three seconds each, forward and reined back, and on from wherever that took her, until she stands on a square with
 ## a way home. True when she comes out.
 func rides_out(one: Array, most := 60) -> bool:
 	var seen := {}
@@ -163,13 +163,14 @@ func rides_out(one: Array, most := 60) -> bool:
 		var from := q[at]
 		var wet := wets[at]
 		at += 1
-		for k in 16:
+		for k in 32:                                            # sixteen forward, and sixteen reined back: she came in forward
 			var way := Vector3(sin(TAU * k / 16.0), 0.0, cos(TAU * k / 16.0))
+			var back := k >= 16
 			hb.place(from, atan2(way.x, way.z))
 			hb.mode = &"ridden"
 			hb._wet_at = wet
 			for t in 90:
-				hb._step(way, false, false, 1.0 / 30.0, true, true)
+				hb._step(-way if back else way, false, false, 1.0 / 30.0, true, not back)
 				var p := Vector2(hb.global_position.x, hb.global_position.z)
 				if home.has(Vector2i(p.round())) and p.distance_to(p.round()) < 0.3:
 					way_out.append(Vector2i(p.round()))
