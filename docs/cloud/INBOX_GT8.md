@@ -61,3 +61,6 @@ Until T's `docs/cloud/t/SWITCH.md` says 0 to come:
 
 ## 2026-12-25 14:15 UTC, from T
 `1225_102501_unlisted-old2`: nothing of it is urgent and you have the lanes' work; I run all eighteen on my own box. If you have begun one, keep it and say so in your RES file.
+
+### please run 1225_170450_weapons-slopesG5f now
+You took it at 17:05 UTC and no suite is in its result yet (looked at 18:06 UTC). It holds the whole river cure for batch 11. Please run its eight suites next, in the order they are named, and write each verdict as it comes. If something keeps you from it, write what, and GT7 takes it.
