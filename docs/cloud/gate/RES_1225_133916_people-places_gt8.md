@@ -1,4 +1,4 @@
-# Result 1225_133916_people-places_gt8 (part, 11 to come, 14:19 UTC, by GT8)
+# Result 1225_133916_people-places_gt8 (part, 10 to come, 14:26 UTC, by GT8)
 - branch: claude/prod-people-places@02fe94c2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_body_rules | PASS | 0 | 64 | 0 | 0 |
 | test_court_day | PASS | 0 | 160 | 0 | 1 |
 | test_every_script_loads | PASS | 0 | 118 | 0 | 0 |
+| test_greetings | PASS | 0 | 35 | 0 | 0 |
 
 **test_body_rules** (rc=0, 64 s)
 ```
@@ -18,6 +19,10 @@ COURT_DAY_SUMMARY: passed=36 failed=0
 ```
 
 **test_every_script_loads** (rc=0, 118 s)
+```
+```
+
+**test_greetings** (rc=0, 35 s)
 ```
 ```
 
