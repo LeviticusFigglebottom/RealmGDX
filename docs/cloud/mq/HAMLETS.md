@@ -51,13 +51,16 @@ neighbour); one played by keys as a newcomer, saved in the middle, F9, and the w
 - in the village the line names one person and what they are doing (`arrive`), the compass leads to them, and **they speak first**;
 - whoever a matter needs comes before the shop's door they stand at; the counters say whom to ask (`TownHamlet.about_more`).
 
-**For batch 10, on `claude/cloud-mq-hamlets10`** (by the book green, 25 December 13:05 UTC; the plays by keys run):
+**For batch 10, on `claude/cloud-mq-hamlets10`** (READY, 25 December; STATUS_MQ says on what it is green):
 - **One deed of every matter is done with his own hands** (`hands` on a way): he says so, they answer, and pieces lie there, each one press of the key and one line. Black rye: four sacks to the fire. Fish: the drowned boy's boat hauled out at the neighbours'. Timber: spikes drawn, out by the trees. Stone: stones lifted up to the quarrier on the gable. Iron: the last blades struck while the smith holds. Cloth: the flock shorn. Trade: the crates loaded. No two villages have the same (a rule of the data's check, with a planted fault). The hours after it are told in one breath on the card.
 - **Something stays there** (`keep`, 24 ends): the first thing before the workhouse can be looked at for good, and it has his part in it.
 - **The same evening** (`eve`, from an hour after): the first he speaks with, and the counters, say what it is like now; the next day `folk` as before. Nobody speaks of themselves by name.
 - **They think of him** (`regard`): every house there by one step or two, up or down.
 - **The seed picks the first village that calls** among those up to 1.6 times as far as the nearest (`_calling`: road, goal line, compass, board).
 - **The one the goal names comes before the door** they stand at (90 against 40 for the others of the matter). Nobody says the same piece twice: the row to ask is there only when they have something new.
+- **The card of a house whose keeper has a part in it** has a row to speak with them of it (`TownHamlet.extra_choices`).
+- **Two fresh readers** (`B`/`A-` at the first reading, `A-` and `B+`/`A-` after the mending): the goal line must name the decision; what a speech promises (barley, ears, money) must still be true an hour later; read each new village to somebody who does not know it.
+- **The War leads out:** the levy's farm lies by the village nearest home (`ValleyStories.out_village`), and it remembers (`ValleyHamlets.mind`).
 - **They greet him** by day whenever he comes, once it is over (`greet`, 31 ends).
 
 **Who reads these words elsewhere:** N's evening at the inn (`hint`, `breath`), CT's prides (`HamletBook.runs`, `open`), U's road talk (`road`), the interface's goal line (`free_goal`, `free_point`). Do not rename them without telling these four. The work, the evening and what stays are read by nobody else.
