@@ -1,10 +1,12 @@
-# Result 1225_100221_motion-join9b_gt6 (complete, by GT6)
+# Result 1225_100221_motion-join9b_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-motion-ride @ 43c53166; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6, 10:03 UTC: test_place_bodies_stand on every sixth kind (13 of 77), so that all sorts of ground are ridden to: hot_spring, standing_stones, spore_shrine, mirage_shrine, fishing_weir, waterhole, witch_hut, plague_village, pirate_gibbets, mausoleum_row, bandit_camp, dragon_skeleton, bone_pit. The other kinds are free: `REALM_REGION=1 Y_BODIES=fairy_ring,wayshrine,ice_shrine,wishing_well,waterfall_grotto,giant_tree,natural_arch,tor,slot_canyon,chalk_figure,glass_garden,resonance_spire,skyshard_isle,inverted_waterfall,mirage_pool,sulfur_vent,windmill,caravanserai,floodgate,salt_pans,charcoal_burners_clearing,woodcutters_camp,beehive_garden,peat_cuttings,obsidian_quarry,toll_bridge,troll_bridge,lighthouse,shepherd_hut,hermit_cottage,hunting_lodge,nomad_camp,mushroom_hollow,oracle_cave,leper_colony,haunted_manor,gallows_hill,gibbet_cage,hanging_tree,execution_block,kurgan,hillfort,ruined_tower,battlefield,plague_pit,giant_grave,bog_body_site,cliff_dwellings,shipwreck,drowned_village,frozen_ship,stilt_village_ruin,sand_swallowed_caravan,smugglers_cove,wreckers_light,termite_cathedral,wolf_den,mammoth_graveyard,fossil_bed,monster_lair,war_camp,siege_lines,border_post,site:camp_ground`
 
-**test_place_bodies_stand, the 13 kinds: RED with 4 rows, none of them a mounted one.** BS9 13 of 13 and BS11 13 of 13 green; 113 rows pass in all. The four reds are BS3 (an act on foot at its own thing): fishing_weir help, waterhole help, plague_village take and lay. In each the figure stops 1.9 to 11.1 m short of the thing, so the key there says the place's own words or nothing. The same three kinds run on c667554d now, to say whose these are.
+**test_place_bodies_stand, the 13 kinds: RED with 4 rows, none of them a mounted one.** BS9 13 of 13 and BS11 13 of 13 green; 113 rows pass in all. The four reds are BS3 (an act on foot at its own thing): fishing_weir help, waterhole help, plague_village take and lay. In each the figure stops 1.9 to 11.1 m short of the thing, so the key there says the place's own words or nothing.
+
+**On c667554d, the three kinds alone (566 s): fishing_weir help is red there too (2.3 m short, no words on the key), so that one is not motion's. waterhole help and plague_village take and lay are GREEN there.** That does not yet make them motion's: the branch played them as three of thirteen kinds, on another day of the journey, the base as three alone. The same three alone run on 43c53166 now; only that compares like with like.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
