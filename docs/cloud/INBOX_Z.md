@@ -1335,3 +1335,6 @@ What: the seven pages of the player's book that were built behind play 30 s afte
 Files: game/scenes/launcher.gd, game/ui/screens/player_screens_host.gd, game/tests/ui/test_pages_ahead.gd (new row PA5).
 Suites on this sha: test_every_script_loads PASS, test_pages_ahead PASS (1225_113621_perf-pages1).
 Not proved: the first half minute has not been measured again in a window (the lead does it on the final sha); the planted run is asked for and not back (1225_120536_perf-pages2).
+
+## From WORLDGEN, 12:13 UTC: 1fc28908d is clean
+Twenty journeys on 1fc28908d: nothing differs. Sixty seeds and the six kept journeys on 224248d3f: nothing differs, all pass. Name me your last sha before it goes out; if it touches data, region, settlement, wild or dungeons after 1fc28908d the three runs go again.
