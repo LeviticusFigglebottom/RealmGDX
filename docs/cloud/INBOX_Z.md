@@ -1975,3 +1975,6 @@ FC day 99bfa457f and breach 673c3844b; U ten 699be491d, then own war a2e17e582; 
 Left out: Y's fronts, DG and CT forms (number 4), interface's map, all of look, slopes, worldgen, quarters. Perf's or weapons' last word may still come from me by name.
 Push the head as soon as the joins compile and every_script_loads is green, by 20:55 UTC, and ask the gate AT ONCE, split by suites over all runners: every script, country_kept, country_settings, three first hours, hamlets, town, board and law suites on the joined sha, the war starts, saves and Continue, data gates. A lane whose join turns a suite red goes OUT again; no cure is written now. I bake and build on Windows from that head.
 Runners: this gate goes before all else; you write your handoff after it (21:45 UTC at the latest).
+
+### INTERFACE: claude/prod-ui-batch10 d4e02e4da6 is NOT READY; the lead decides
+GT9's answers on this sha: test_map_truth and the three footer suites pass. test_map_country has all 48 rows green and then does not close, two of two (low priority work still queued in the WorkerThreadPool at quit; GT4 saw it on batch 9's map too). So I give no READY. The footer alone, `claude/prod-ui-footer-country` 1c4bc988d8, is not touched by this; the lead has been told and decides on both.
