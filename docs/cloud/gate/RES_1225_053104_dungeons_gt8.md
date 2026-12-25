@@ -1,4 +1,4 @@
-# Result 1225_053104_dungeons_gt8 (part, 4 to come, 06:04 UTC, by GT8)
+# Result 1225_053104_dungeons_gt8 (part, 3 to come, 06:07 UTC, by GT8)
 - branch: claude/prod-places@3a3adedd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | build_2 | PASS | 0 | 702 | 0 | 0 |
 | build_3 | PASS | 0 | 859 | 0 | 0 |
 | build_4 | no verdict (killed) | 137 | 748 | 0 | 0 |
+| build_5 | no verdict (killed) | 137 | 408 | 0 | 0 |
 | test_db_site_after | PASS | 0 | 93 | 0 | 0 |
 
 **build_1** (rc=1, 927 s)
@@ -45,6 +46,19 @@ SUMMARY: 24/24 PASS, 0 FAIL
   [PASS] [D:ice_cavern] same plan same voxel_hash, next seed differs -- f7c953a0ebf8 / 9deb34c784fd
   [PASS] [X:ice_cavern] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 20393 ms (144111 cells) vs fast 5223 ms (144098 stands)
 /home/user/gt8/g.sh: line 8: 18980 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
+```
+
+**build_5** (rc=137, 408 s)
+```
+(tail)
+  [PASS] [W:delve_hold] 4 seeds, 10 levels walk clean (styles { "great_halls": 9, "organic": 1 }) -- build mean 11103 ms max 35556, walk mean 6046 ms max 7866, 74.9 s wall
+  [PASS] [O:delve_hold] every pack placed reachable in its room (or the nearest standable one), deterministic -- 109 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 3807 ms
+  [PASS] [D:delve_hold] same plan same voxel_hash, next seed differs -- bf9f09a5f4de / 7db1d304bfd7
+  [PASS] [X:delve_hold] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 9405 ms (252388 cells) vs fast 3061 ms (252388 stands)
+  [PASS] [W:fey_hollow] 4 seeds, 10 levels walk clean (styles { "organic": 9, "terraced": 1 }) -- build mean 24016 ms max 35343, walk mean 4464 ms max 7170, 93.6 s wall
+  [PASS] [O:fey_hollow] every pack placed reachable in its room (or the nearest standable one), deterministic -- 121 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 2293 ms
+  [PASS] [D:fey_hollow] same plan same voxel_hash, next seed differs -- fec2d1b394cf / 07360b30a164
+/home/user/gt8/g.sh: line 8:   495 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
 ```
 
 **test_db_site_after** (rc=0, 93 s)

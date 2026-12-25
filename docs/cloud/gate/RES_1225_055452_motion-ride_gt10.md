@@ -1,8 +1,16 @@
-# Result 1225_055452_motion-ride_gt10 (complete, by GT10)
+# Result 1225_055452_motion-ride_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-motion-ride @ 676d4ca4; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT10, 05:55 UTC: test_valley_mounts, test_horse_river_country.** What is not named here is free.
+
+**test_horse_river_country is green. test_valley_mounts 105 of 112, and the four RIDE rows are the test's clock once more; the new track shows it word for word:**
+```
+ride  60: (-78.1, 106.4) 10.8 m/s gallop, 0 degrees off his way
+ride 120: (-103.7, 121.2) 10.8 m/s gallop, 0 degrees off his way
+ride 150: (-107.1, 123.2) 0.0 m/s halt, 0 degrees off his way water
+```
+She trots, canters and gallops at 10.8 m/s, never off his way, and stands before the river at the end of the measured stretch well before frame 240, when the rows look. The two SWING rows (0.157 and 0.163 rad in a frame, 0.15 allowed) and PERF (271.9 us beside other games) go by the length of a frame too. The suite runs again with --fixed-fps 60 (row `fixed_fps_60`); on c735d44e that gave 111 of 112, with only PERF red (GT3).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
