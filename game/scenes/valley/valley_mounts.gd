@@ -773,11 +773,12 @@ func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 		r = -r
 	var side := MountData.rf("dismount_side_m", 1.2)
 	var cands: Array[Vector3] = [c - r * side, c + r * side, c - r * (side + 0.6), c + r * (side + 0.6),
-		c - f * (HorseBody.BODY_HALF + 1.0), c + f * (HorseBody.BODY_HALF + 1.0)]
+		c - f * (HorseBody.BODY_HALF + 1.0), c + f * (HorseBody.BODY_HALF + 1.0),
+		c - (r + f).normalized() * (side + 0.9), c + (r - f).normalized() * (side + 0.9), c + (f - r).normalized() * (side + 0.9), c + (f + r).normalized() * (side + 0.9)]
 	for p: Vector3 in cands:
-		var gy := terrain.ground_y(p.x, p.z)
+		var gy := _floor_at(p, c.y)
 		var q := Vector3(p.x, gy, p.z)
-		if absf(gy - terrain.ground_y(c.x, c.z)) > 0.6:
+		if absf(gy - c.y) > 0.7 and absf(gy - terrain.ground_y(c.x, c.z)) > 0.6:
 			continue
 		if world != null and not world.is_walkable(q):
 			continue
@@ -788,6 +789,18 @@ func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 			continue
 		return q + Vector3(0.0, 0.02, 0.0)
 	return Vector3.INF
+
+
+## What he would stand on at `p`: the floor or the bank a place has laid over the land there, else the land (at the places of the open
+## country the land alone was asked, a body stuck in the bank, and "There is no room to dismount here").
+func _floor_at(p: Vector3, near_y: float) -> float:
+	var gy := terrain.ground_y(p.x, p.z)
+	var space := get_world_3d().direct_space_state if is_inside_tree() else null
+	if space == null or near_y + 1.0 <= gy:
+		return gy
+	var rq := PhysicsRayQueryParameters3D.create(Vector3(p.x, near_y + 1.0, p.z), Vector3(p.x, gy - 0.05, p.z), 1)
+	var hit := space.intersect_ray(rq)
+	return maxf(gy, float((hit["position"] as Vector3).y)) if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.6 else gy
 
 
 func _room_at(q: Vector3, hb: HorseBody) -> bool:
