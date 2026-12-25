@@ -244,3 +244,4 @@
 - heartbeat 2026-12-25 09:51 UTC. 1225_093002_unlisted-wide_gt7: 0 green, 1 red, 5 to go; 1225_081526_z-b9-late_gt7: 0 green, 4 red, 3 to go; one-b7_core: 60 green, 29 red, 221 to go
 - heartbeat 2026-12-25 10:07 UTC. 1225_093002_unlisted-wide_gt7: 3 green, 2 red, 1 to go; 1225_081526_z-b9-late_gt7: 0 green, 4 red, 3 to go; one-b7_core: 60 green, 29 red, 221 to go
 - heartbeat 2026-12-25 10:23 UTC. 1225_081526_z-b9-late_gt7: 0 green, 5 red, 2 to go; one-b7_core: 60 green, 29 red, 221 to go
+- 2026-12-25 10:24 UTC: **Batch 9 6535d6f39, place_bodies_stand: all 75 kinds walked; nine have red rows: slot_canyon (storm), fishing_weir, plague_village, hillfort, battlefield, drowned_village, stilt_village_ruin, troll_bridge, site:camp_ground; details in RES_1225_081526_z-b9-late_gt7.** z_long_play (30 days): only S16, 362 KB a day. Taken: 1225_102115_perf-horse1 whole, 085224_w-markets' five that nobody has, 102500_unlisted-old1 whole.

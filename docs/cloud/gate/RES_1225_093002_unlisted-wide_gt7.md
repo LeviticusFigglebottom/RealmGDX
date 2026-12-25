@@ -1,7 +1,11 @@
 # RES 1225_093002_unlisted-wide_gt7
-- **FINAL**, GT7, 2026-12-25 10:24 UTC. claude/cloud-z-batch9 e6a20152c. **Taken by GT7, 09:27 UTC: test_dress_countries, test_settlement_tiers, test_settlement_planner, test_poi_setpieces, test_first_look, test_z_long_play.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 10:25 UTC. claude/cloud-z-batch9 e6a20152c. **Taken by GT7, 09:27 UTC: test_dress_countries, test_settlement_tiers, test_settlement_planner, test_poi_setpieces, test_first_look, test_z_long_play.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
+
+- `test_z_long_play` LP4: of 14 bands over 30 days only S16: static memory grows by 362 KB a day late in the run (128 allowed; 147 on next5 in Z's notes of 23 December).
+- `test_dress_countries`: two breaches, both in a frozen country (seed 1: the inn of hamlet_1 has no hitching rail; seed 5: a bare plot in hamlet_2).
+- `test_poi_setpieces`: a letter at the roadside_shrine reads "since its desecration at the wayside shrine" (the row wants something else of it, whole line below); the border post at (805, -186) floats at 5 columns by up to 0.49 m.
 
 ## Red
 - `test_dress_countries` rc 1, 145 s, 0 SCRIPT ERROR, peak 3025 MB, 2 beside at start
