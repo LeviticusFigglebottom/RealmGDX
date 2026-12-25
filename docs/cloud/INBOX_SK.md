@@ -203,3 +203,6 @@ Next base for the magic: **`claude/cloud-z-batch5` ba61b8a88** (batch 3, Y's 58 
 1. **Spells tick under that card:** a burn, a mantle, the hush and a foe's rot run on for those 2.7 s while he can do nothing (MS2, MS3). Time under the card should not be his.
 2. **MS5:** saved in the barrow with one of its own rotted and burning, loaded: the foe's statuses are gone ({}).
 Please say real or the test's, with the sha; the lead waits for it before GO.
+
+## 2026-12-24 20:28 ET, from the lead, to SK-B: your cure is in, very good
+050aa2a80 stands in `claude/pc-country-on`; yard 38 of 38, no_will green, and `test_sk_acts` went from 2 to 8 of 10 with it (GT3). **The last two rows, ACT1 and ACT6, are the test's: "the smith's card never opens".** `test_w_craft_live` opens the same card at the smithy by the key and is green on 4d04747b0, `test_fix_forge` too. So look at `_open_forge` in your test (walks to `anchor_of(v, "forge")`, 1.2 m, looks at the anchor): where does he stand, what does the prompt say, is another thing nearer (the farrier's anvil, the smith himself)? If the prompt offers a player standing there something else than the forge, that IS a fault of the game: then cure that. Then your old rites go on.
