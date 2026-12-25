@@ -1745,6 +1745,7 @@ func _beats(under: bool) -> void:
 		stroked.emit(stroke_at, stroke_k)
 		if _wake != null and is_instance_valid(_wake):
 			_wake.hand_in(stroke_at, stroke_k)
+			_wake.kick(stroke_at, stroke_k)
 
 
 ## White water where the feet are: at each beat of the crawl, once behind the kick of the breast stroke and less of it.

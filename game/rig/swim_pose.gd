@@ -87,9 +87,9 @@ static func limp(t: float, lies: float) -> Dictionary:
 ## the trunk thrown from side to side, the legs running on nothing. `beat` the arms' clock (a turn is one blow of each), `fade` 0 at
 ## first .. 1 at the end of his strength, `gone` nothing is left: the arms float up over him, the head falls. `deep` 0 his face
 ## is up .. 1 he is a head under: then he reaches for the light.
-const BEAT_HITS := 0.45                              # of its turn: the left hand strikes the water; the right half a turn later
-const BEAT: Array[Vector4] = [Vector4(0.0, 8.4, 19.0, 6.4), Vector4(0.24, 10.4, 16.0, 9.6), Vector4(0.45, 11.4, 8.6, 9.8),
-	Vector4(0.62, 10.2, 4.4, 7.2), Vector4(0.80, 8.6, 10.6, 4.8)]
+const BEAT_HITS := 0.34                              # of its turn: the left hand strikes the water; the right half a turn later
+const BEAT: Array[Vector4] = [Vector4(0.0, 9.0, 19.0, 6.2), Vector4(0.18, 11.2, 14.4, 9.8), Vector4(0.34, 12.0, 7.4, 10.0),
+	Vector4(0.54, 11.4, 4.0, 7.0), Vector4(0.74, 9.6, 7.4, 4.4), Vector4(0.89, 8.6, 15.2, 4.8)]
 
 
 static func beating(beat: float, t: float, fade: float, gone: float, deep: float) -> Dictionary:
@@ -102,7 +102,7 @@ static func beating(beat: float, t: float, fade: float, gone: float, deep: float
 		var m := Vector3(side, 1.0, 1.0)
 		var wrist := ring(BEAT, u)
 		wrist = Vector3(10.2, 9.0, 7.6).lerp(wrist, hard)
-		wrist = wrist.lerp(Vector3(6.6, 19.6, 5.6) + Vector3(1.6, 1.8, 1.4) * sin(u * TAU), deep * 0.75)
+		wrist = wrist.lerp(Vector3(6.6, 19.6, 5.6) + Vector3(1.6, 1.8, 1.4) * sin(u * TAU), deep * lerpf(0.2, 0.8, fade))
 		var w := sin(t * 0.8 + side)
 		wrist = wrist.lerp(Vector3(8.4 + 0.8 * w, 17.4 + 0.9 * w, 5.4), gone)
 		var palm := Vector3(0.15, 1.0, 0.25).lerp(Vector3(0.0, 0.3, -1.0), deep).lerp(Vector3(0.3, 0.6, -0.7), gone).normalized()
