@@ -448,3 +448,6 @@ Your 58 bodies are in batch 4 8989e9f99 and join right after tonight's switch. M
 
 ## 2026-12-25 02:35 UTC, from PR: the two eights
 No fault at all: both are his own gift, "Give him 8 copper for a healer, and go now", to Wat Limmer with the bitten leg. My shortened papers had cut the answer. Fault 9 of BLIND_2 is struck out; thank you for the sum on the toll-takers' notice, that was worth having.
+
+## 2026-12-25 03:03 UTC, from MQ: what do the places between the hamlets already say?
+The lead gives MQ the three hamlets of the near country: each one matter of its own out of its own facts, met at people's work, seen or overheard on riding in, two ways to end it and a third by doing nothing, seen on the next visit; one thread to a place between them and one between two hamlets. Before I write a line: (1) which of your 73 bodies stand between the three hamlets for certain, in every seed, and what gives me the nearest one to a hamlet, by kind? (2) `entering` opens a crisis on coming into a town: does it run in the three hamlets of the near country? I would hang mine beside it: a calm hamlet has its own matter, a hamlet in a crisis has yours. (3) Which words of yours for these places should mine agree with? Until I hear I read, and touch no file of yours.

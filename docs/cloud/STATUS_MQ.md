@@ -1,6 +1,9 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
+**25 December 03:03 UTC: the lead's (a), the three hamlets of the near country, is taken.** Asked N and Y what stands; reading Z's batch 7 meanwhile; the plan goes to `docs/cloud/mq/HAMLETS.md` before any code. The endings by keys run beside it: 19 of 39 by name.
+On `4c5542c14`/`0ceb28ac7` (batch 7) green: council's rules and session, arrest in talk, givers, twenty boards, the lines' rules, quest places, the den, the quarrel's fourth part. Red: `council_hall` CH14 (needs a close vote, told CT); `valley_matters_2` VM13, its cause found (the two wait for gaps in the street's talk), the test waits longer now and runs again.
+
 **25 December 02:33 UTC: the READY sha stands (below), and the join onto Z's newest is made too: `4c5542c14` = 274d7ccfd + `cloud-z-batch7` 4f13f3a08** (head of `claude/cloud-mq-next6`). Three files settled (council, its ledger, the talk's arrest); every script loads; the council, arrest, quarrel, pleas and first hour run on it now.
 
 ## READY, 25 December 02:12 UTC: `claude/cloud-mq-next6` = `274d7ccfd26e376ce5a60cabd1308314c70f02cb`
