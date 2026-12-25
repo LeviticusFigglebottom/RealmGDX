@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_country_settings (and with -- plant=unmarked), test_wild_country_nests, test_wild_country_places, test_region_lay, 10:12 UTC. **What is not named here is free.**
 
+**test_country_settings: green, all six presets (223 s). With `plant=unmarked`: RED, as it must be (227 s), and for the right reason:** the journeys of `daggerfall_classic` (birch_hills, 6 dungeons) and `dark_age` (deepwood, 2 dungeons) open with other dungeons behind the same mouths, for instance site_5: `sunken_temple` / `temple_steps` now, `sink_pit` when it was begun. In the four other presets the plant changes nothing, so those four could not have told; two are enough for the row to bite.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_country_settings | 29f563fe | pass | 223 | 3.4 | 0 |
