@@ -296,6 +296,16 @@ static func sits(a: Agent) -> bool:
 	return a.phase == PH_AT and not a.held and bool((a.spots[a.entry] as Dictionary).get("sit", false))
 
 
+## Whether he sits on the bare ground, at his meal by the field.
+static func on_ground(a: Agent) -> bool:
+	return a.place_kind == "meal" and a.phase == PH_AT and is_nan(a.talk_look) and not a.held
+
+
+## How much higher than the ground under him the body of one who sits is drawn: the sitting poses were made for other seats.
+static func lift(a: Agent) -> float:
+	return BENCH_UP if sits(a) else GROUND_UP if on_ground(a) else 0.0
+
+
 ## Whether the stall at centre piece `piece` of settlement `rec_id` is kept now, and by whom and when today it is:
 ## {known, kept, name, from, until}; from -1: not today. {known: false} while the place is not alive.
 func stall_now(rec_id: String, piece: int) -> Dictionary:
@@ -918,7 +928,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 			return
 	a.rig.come_or_go(true, dt)
 	_take_tool(a)
-	a.rig.position = a.pos + Vector3.UP * (BENCH_UP if sits(a) else GROUND_UP if a.anim.sit == &"sit_ground" else 0.0)
+	a.rig.position = a.pos + Vector3.UP * lift(a)
 	a.rig.rotation.y = a.yaw
 	a.pose_accum += dt
 	var wait := ValleyResidents.pose_step_gliding(a.dist, a.speed_now > 0.0) if a.rig.glides else ValleyResidents.pose_step(a.dist, a.speed_now > 0.0)
@@ -934,7 +944,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	a.pose_accum = 0.0
 	a.anim.speed = a.speed_now
 	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw)
-	a.anim.sit = &"sit_ground" if a.place_kind == "meal" and a.phase == PH_AT and is_nan(a.talk_look) and not a.held else &"sit" if sits(a) else &""
+	a.anim.sit = &"sit_ground" if on_ground(a) else &"sit" if sits(a) else &""
 	var pose := a.anim.evaluate(pdt)
 	pose = NpcAssembler.apply_posture(pose, a.look, a.anim.sit == &"sit", 7.0, a.rig.bearing_of(a.look))
 	var loop := _busy_with(a)
@@ -959,6 +969,8 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 
 ## Lane N: what his hands do where he stands: the land's work, a cry over the counter, a bowed head. &"": nothing of its own.
 func _busy_with(a: Agent) -> StringName:
+	if a.tool_held == &"lantern" and not a.ill:
+		return &"lantern"                     # held up before him, walking and standing
 	if a.phase == PH_WALK and a.tool_held != &"":
 		return &"shoulder"
 	if a.phase != PH_AT or a.held or a.ill or a.speed_now > 0.05 or not is_nan(a.talk_look):
@@ -977,10 +989,33 @@ func _take_tool(a: Agent) -> void:
 		var tools: Array = VillageDay._r("field").get("tools", [])
 		var si := VillageDay._season(a.town.day)
 		want = StringName(String(tools[si])) if si < tools.size() else &""
+	elif has_lantern(a):
+		want = StringName(String(VillageDay._r("round")["tool"]))
 	if want == a.tool_held:
 		return
+	if a.tool_held != &"":
+		a.rig.hold(&"weapon_l" if a.tool_held == &"lantern" else &"weapon_r", null)
 	a.tool_held = want
-	a.rig.hold(&"weapon_r", AiProps.make_prop(want) if want != &"" else null)
+	if want == &"":
+		return
+	a.rig.hold(&"weapon_l" if want == &"lantern" else &"weapon_r", AiProps.make_prop(want))
+	if want == &"lantern" and a.rig.held(&"weapon_l") != null:
+		var glow := OmniLight3D.new()                                # as Belorgard's people carry theirs (ValleyResidents._sync_props)
+		glow.name = "LanternLight"
+		var li: Dictionary = VillageDay._r("round")["light"]
+		glow.light_color = Color(float(li["rgb"][0]), float(li["rgb"][1]), float(li["rgb"][2]))
+		glow.light_energy = float(li["energy"])
+		glow.omni_range = float(li["range_m"])
+		glow.shadow_enabled = false
+		glow.position = Vector3(0.0, -5.5 / 16.0, 1.0 / 16.0)
+		a.rig.held(&"weapon_l").add_child(glow)
+
+
+## Whether `a` is out with the village's lantern now: on his round, and on the way home from it.
+func has_lantern(a: Agent) -> bool:
+	if String(a.town.ctx.get("lantern", "")) != a.key or a.phase == PH_INDOORS or a.held and a.place_kind != "post":
+		return false
+	return a.place_kind == "post" or clock.minute_f() / 60.0 < float(VillageDay._r("round")["until"]) + 1.0
 
 
 ## Moves a drawn resident's own place (`base`) on by `dt`: along the route the clock has them on, at their walk speed,
@@ -1072,6 +1107,8 @@ func sky(asks: StringName, minute: float, first := false) -> void:
 ## under their own roof (or the inn's) instead.
 func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 	var out := a.by_hour.duplicate()
+	if a.town.called.has(a.key):               # somebody waits for them (call_out): to the door, ill or not, in any weather
+		return out
 	if a.under_roof >= 0 and not a.on_duty and (a.ill or (a.town.plague and a.idle)):
 		for h in 24:            # the sick show themselves for an hour or two at noon, the children are kept in
 			if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and not (a.ill and asks == &"" and h >= ILL_OUT_H[0] and h < ILL_OUT_H[1]):

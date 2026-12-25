@@ -11,7 +11,7 @@ extends SceneTree
 ##   WD08 "Are there old places under these hills?" gives the second way down; two ways known, both on the map
 ##   WD09 the Sunken Vault by the signpost's road and home: the seller of maps has the account
 ##   WD10 the same rules set by hand in The Old Empire do the same; that empire untouched, thin lands and old saves have none
-##        of it; half the rule, one job
+##        of it; half the rule, no lamp (the widow asks in a land thick with holes, and nowhere else)
 ##   WD11 the data is sound; the names are the world's own and the same each time
 ##   WD12 0 SCRIPT ERROR
 ##   godot --headless --path game --script res://tests/pr/test_wide_country_down.gd   (exit = failures)
@@ -365,7 +365,7 @@ func _rules() -> void:
 	old.journey.erase(WaysDown.KEY)            # a journey saved before there was any of this
 	var wo := TownWorld.of_session(oe)
 	var n := [rows.call(oe), rows.call(own), rows.call(half), rows.call(thin), had, rows.call(old)]
-	u.check(n == [0, 2, 1, 0, 2, 0] and int(wo["deep"]) == 0 and not TownWorld.arrival_key(wo).begins_with("deep") and TownWorld.arrival_key(TownWorld.of_session(own)).begins_with("deep")
+	u.check(n == [0, 2, 0, 0, 2, 0] and int(wo["deep"]) == 0 and not TownWorld.arrival_key(wo).begins_with("deep") and TownWorld.arrival_key(TownWorld.of_session(own)).begins_with("deep")
 		and not TownWorld.arrival_key(TownWorld.of_session(thin)).begins_with("deep"), "WD10 by the rules, never by a name", [n, wo])
 	var a := WaysDown.args_of(own, "lamp")
 	var names := {}

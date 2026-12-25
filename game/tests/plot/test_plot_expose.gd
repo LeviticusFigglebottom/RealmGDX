@@ -1,6 +1,6 @@
 extends "res://tests/plot/test_plot_join.gd"
 ## Cloud U plot (docs/cloud/u/PLOT.md): a player gives a plot up, and another stays silent; from New Journey, by keys, without the plots page.
-## "The Open World", The Old Empire, seed 4 (its realm has a plot of the Chronicle's own).
+## "The Open World", The Old Empire, a world whose realm has a plot of the Chronicle's own.
 ##   OFFER   a plotter comes and is heard
 ##   TIME    "give me time": he goes, F5/F9, and he is back the next day; there is no third time
 ##   EXPOSE  "Call the watch": the Chronicle judges the leader; F5/F9; the next day somebody brings the purse and the ruler's thanks
@@ -9,9 +9,9 @@ extends "res://tests/plot/test_plot_join.gd"
 
 func _run() -> void:
 	print("== a plot given up, and one kept quiet ==")
-	await _expose(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 4)
+	await _expose(plot_world())
 	print("plot_expose: %d/%d checks pass" % [_checks - _fails, _checks])
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 func _expose(seed_val: int) -> void:
@@ -28,7 +28,7 @@ func _expose(seed_val: int) -> void:
 	var leader := int(st.leader)
 	var purse := p.purse()
 	var reward := int(st.reward) * int(st.cp_per_unit)
-	_ok("OFFER", "what the ruler pays for it is on the card", String(r.text).contains(VoiceWords.money(reward)), str(reward))
+	_ok("OFFER", "what the ruler pays for it is on the card", String(r.text).contains(VoiceWords.money(reward).replace("coppers", "coin")), str(reward))
 	await _take_time()
 	purse = p.purse()                             # a day at the inn has its price
 	await _click("expose")

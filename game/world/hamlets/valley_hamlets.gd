@@ -245,7 +245,8 @@ static func goal_pos(lv: Node, run: Dictionary) -> Vector3:
 static func person_pos(lv: Node, run: Dictionary, role: String) -> Vector3:
 	var p: Dictionary = run["people"][role]
 	var a := agent(lv, String(p["key"]))
-	if a != null and a.drawn and a.phase != SettlementCrowd.PH_INDOORS:      # (one not in view has no place of his own yet)
+	if a != null and (a.drawn or a.town.live) and a.phase != SettlementCrowd.PH_INDOORS:
+		SettlementTalk.crowd_of(lv).stand(a)      # (one not drawn has his day's place, but his body is where it was last seen)
 		return a.pos
 	var t := town(lv, String(run["other"] if int(p["far"]) == 1 else run["id"]))
 	if t == null:
@@ -413,6 +414,15 @@ static func free_point(lv: Node, goal: String) -> Vector3:
 
 
 const HOME_M := 170.0
+const CALLED_REACH := 1.5      # so far out, in lengths of its own way from home, a village that called is still where he is bound
+
+
+## The village that has called him and that he has not been to, or the one whose matter he has taken up; the nearest to home first. null: none.
+static func _called(lv: Node) -> SettlementCrowd.Town:
+	for t: SettlementCrowd.Town in _by_nearness(lv, HOME):
+		if not HamletBook.matter_of_trade(String(t.rec["trade"])).is_empty() and String(book(lv).run_of(_slot(lv), String(t.rec["hamlet_id"])).get("state", "posted")) in ["posted", "asked"]:
+			return t
+	return null
 
 
 ## The goal line of one who has nothing in hand, by where he stands: a village and what is on everybody's mind there; the road and
@@ -430,6 +440,9 @@ static func free_goal(lv: Node) -> String:
 				return HamletBook.fill(run, String(HamletBook.def(run)["arrive"])) if HamletBook.open(run) else ""      # over: its houses that have work (free_goal.gd)
 	if at.distance_to(HOME) < HOME_M:
 		return _words_of_nearest(lv, "free_home")
+	var called := _called(lv)
+	if called != null and at.distance_to(HOME) < (called.rec["pos"] as Vector2).distance_to(HOME) * CALLED_REACH:      # who has set out for one is not turned to another on the way
+		return HamletBook.word("free_called", {"village": called.rec["name"], "dir": _dir(lv, at, called.rec["pos"]), "breath": HamletBook.matter_of_trade(String(called.rec["trade"]))["breath"]})
 	var near := _by_nearness(lv, at)
 	if near.is_empty() or (near[0].rec["pos"] as Vector2).distance_to(at) > at.distance_to(HOME) * 3.0:
 		return ""

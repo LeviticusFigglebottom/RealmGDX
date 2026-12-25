@@ -15,7 +15,7 @@ func _run() -> void:
 	print("== a sentence served ==")
 	await _cell(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 1)
 	print("plot_cell: %d/%d checks pass" % [_checks - _fails, _checks])
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 func _cell(seed_val: int) -> void:
@@ -114,7 +114,7 @@ func _ways_out(_was: int) -> void:
 	await _frames(30)
 	await _cell_card()
 	var st := _plot()
-	_ok("WAYS", "the guard's card has the ransom with its price, a friend or none, and the bars with the odds and the cost", _card_ids().has("plot_ransom") and _card_ids().has("plot_escape") and _card_text().contains(VoiceWords.money(int(st.ransom_cp)))
+	_ok("WAYS", "the guard's card has the ransom with its price, a friend or none, and the bars with the odds and the cost", _card_ids().has("plot_ransom") and _card_ids().has("plot_escape") and _card_text().contains(VoiceWords.money(int(st.ransom_cp)).replace("coppers", "coin"))
 		and _card_text().contains("%s of a hundred. Out, you are banished" % PlotLife.pct(float(st.escape))) and _card_text().contains("speak"), _card_text())
 	_ok("WAYS", "with %d in the purse the ransom is shut" % p.purse(), await _click("plot_ransom") == "")
 	await _close_cards()

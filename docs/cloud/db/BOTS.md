@@ -215,6 +215,45 @@ What was mended: a lord's stroke weighs two plain blows at the most, whatever el
 - **Where a place's time goes** (seconds, mean): walking 393, riddles 186, fighting 177, looking 163, waiting 57, mending 31, using 29.
 - **Not measured:** the hero five levels on (the bots know gear and Vigor by tier, not levels; two tiers better dressed is to be run), and dull stretches, which a bot does not feel.
 
+## Holds on 25 December 2026: every kind, one place each
+
+Tree: `claude/cloud-db-two6` 9bd35ba31 (geode and blight in it). Seed 11, tier 1, the bots with weapon and armour, a sim clock. **One seed a kind: a row says how this place went, not what the kind is worth.** The bots know the keys and solve at the bot's pace; no person has been timed.
+
+- **The looker (he looks round, reads and tries everything): 7.7 minutes in the mean, 4.6 to 10.7; the band asks for 10 to 30, 12 are meant.** 2 of 27 are in the band. All 27 cleared, 3 falls.
+- The steady player: 5.3 minutes, 26 of 27 cleared, 4 falls.
+- Where the looker's time goes, seconds a hold: walk 124, look 108, solve 107, fight 69, wait 34, mend 12, use 10.
+- Places where he solved one riddle: 6.2 minutes (10 places); two: 8.5 (16). The larger ones also have more rooms, so not all of the difference is the riddle's.
+
+| Kind | Looker, min | Steady, min | Rooms seen | Riddles | Falls (looker) |
+|---|---|---|---|---|---|
+| ice_cavern | 4.6 | 3.8 | 6 of 8 | 1 | 0 |
+| siege_tunnel | 5.2 | 4.9 | 10 of 11 | 1 | 0 |
+| barrow | 5.8 | 4.7 | 9 of 10 | 1 | 1 |
+| cave | 5.9 | 4.5 | 10 of 11 | 1 | 0 |
+| dragon_roost | 5.9 | 4.1 | 6 of 8 | 1 | 0 |
+| lair | 6.1 | 2.8 | 7 of 8 | 2 | 0 |
+| beast_nest | 6.3 | 3.9 | 7 of 7 | 2 | 0 |
+| fey_hollow | 6.4 | 4.1 | 6 of 9 | 1 | 0 |
+| smugglers_cove | 6.4 | 4.7 | 9 of 10 | 1 | 0 |
+| blight | 6.7 | 8.0 (gave_up) | 10 of 12 | 1 | 0 |
+| catacomb | 6.7 | 3.9 | 8 of 8 | 2 | 0 |
+| ruin_hideout | 7.1 | 5.3 | 8 of 9 | 1 | 1 |
+| warren | 7.3 | 5.0 | 9 of 9 | 2 | 0 |
+| sunken_temple | 7.7 | 5.1 | 10 of 10 | 2 | 0 |
+| spire | 8.0 | 5.5 | 10 of 10 | 1 | 0 |
+| oubliette | 8.2 | 5.2 | 8 of 8 | 2 | 0 |
+| mine | 8.3 | 5.6 | 10 of 11 | 2 | 0 |
+| delve_hold | 8.9 | 6.1 | 10 of 10 | 2 | 0 |
+| insect_hive | 8.9 | 5.4 | 13 of 13 | 2 | 1 |
+| cult_shrine | 9.0 | 6.1 | 12 of 12 | 2 | 0 |
+| geode | 9.2 | 9.6 | 10 of 10 | 2 | 0 |
+| lava_depth | 9.5 | 6.2 | 10 of 10 | 2 | 0 |
+| sewer | 9.8 | 5.9 | 12 of 12 | 0 | 0 |
+| vault_library | 9.8 | 5.3 | 7 of 8 | 2 | 0 |
+| flooded_depth | 9.9 | 6.0 | 12 of 12 | 2 | 0 |
+| crypt | 10.2 | 5.5 | 10 of 11 | 2 | 0 |
+| haunted_manor | 10.7 | 5.9 | 13 of 13 | 2 | 0 |
+
 <!-- bots:results -->
 Run: mode `full`, 150 runs, delve setting `wayfarer`, 25 kinds, sizes den, hold, delve, deep_delve.
 

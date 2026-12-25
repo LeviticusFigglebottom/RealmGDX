@@ -34,7 +34,7 @@ var _session_ref: WeakRef = null
 ## walked town's -> [tags].
 var pins: Dictionary = {}
 
-var cried: Dictionary = {}          # saved: {realm, ruler, tags, names {tag: name}} the book last cried in the town
+var cried: Dictionary = {}          # saved: {realm, town (the one he stood in), ruler, tags, names {tag: name}} the book last cried in the town
 var slots: Dictionary = {}          # saved per slot: {cast_until, hunt_until, alms_day, cast_hour, game, curfew: {...}}
 var proclaimed: Array = []          # every change told, newest last (tests)
 var last_tick := -1
@@ -249,15 +249,17 @@ func check(now: int) -> Dictionary:
 	for l: Dictionary in here():
 		names[String(l.tag)] = String(l.name)
 	var before := cried
-	if before.is_empty():
-		cried = {"realm": rid, "ruler": int(row.ruler_id), "tags": tags, "names": names}
+	var town := int(session.get(&"active_settlement_id")) if session != null else 0
+	if before.is_empty() or (int(before.get("realm", 0)) != rid and int(before.get("town", -1)) != town):      # walked over a border, or a save that kept no town: nobody took anything
+		cried = {"realm": rid, "town": town, "ruler": int(row.ruler_id), "tags": tags, "names": names}
 		return {"changed": false, "first": true}
 	var ch := RealmLaws.change(before.get("tags", []), tags)
 	var same_realm := int(before.get("realm", 0)) == rid
 	if same_realm and (ch["in"] as Array).is_empty() and (ch["out"] as Array).is_empty():
 		before["ruler"] = int(row.ruler_id)
+		before["town"] = town
 		return {"changed": false}
-	cried = {"realm": rid, "ruler": int(row.ruler_id), "tags": tags, "names": names}
+	cried = {"realm": rid, "town": town, "ruler": int(row.ruler_id), "tags": tags, "names": names}
 	var parts: Array = []
 	if not same_realm:
 		parts.append(line("change_new_realm", String(tags[0]) if not tags.is_empty() else ""))
@@ -490,7 +492,7 @@ func on_leave_slot(slot: int) -> void:
 
 
 func save_shared_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "cried": {} if cried.is_empty() else {"realm": str(int(cried.realm)), "ruler": str(int(cried.ruler)),
+	return {"schema_version": SCHEMA_VERSION, "cried": {} if cried.is_empty() else {"realm": str(int(cried.realm)), "town": str(int(cried.get("town", -1))), "ruler": str(int(cried.ruler)),
 		"tags": (cried.tags as Array).duplicate(), "names": (cried.names as Dictionary).duplicate()}}
 
 
@@ -509,7 +511,7 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		var names := {}
 		for t: String in tags:
 			names[t] = String(((c as Dictionary).get("names", {}) as Dictionary).get(t, ""))
-		cried = {"realm": String((c as Dictionary).get("realm", "0")).to_int(), "ruler": String((c as Dictionary).get("ruler", "0")).to_int(), "tags": tags, "names": names}
+		cried = {"realm": String((c as Dictionary).get("realm", "0")).to_int(), "town": String((c as Dictionary).get("town", "-1")).to_int(), "ruler": String((c as Dictionary).get("ruler", "0")).to_int(), "tags": tags, "names": names}
 	return {"ok": true, "error": ""}
 
 

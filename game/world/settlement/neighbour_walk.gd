@@ -80,7 +80,7 @@ static func _has(rec: Dictionary, cast: Dictionary, kinds: Array) -> String:
 	return ""
 
 
-## Who can be spared: grown, without a trade or an office, not the one who fetches the water nor the first on the land; the least needed there first.
+## Who can be spared: grown, without a trade or an office, not the one who fetches the water nor the first on the land nor him with the lantern; the least needed there first.
 static func can_go(cast: Dictionary, ctx: Dictionary) -> Array:
 	var out: Array = []
 	var folk: Array = cast["residents"]
@@ -88,12 +88,14 @@ static func can_go(cast: Dictionary, ctx: Dictionary) -> Array:
 		var r: Dictionary = folk[ri]
 		var id := String(r["id"])
 		if String(r.get("work", "")) != "" or String(r.get("age_band", "")) == "child" or r.has("visitor") or r.has("watch") or int(r.get("person", 0)) != 0 \
-				or (ctx["sellers"] as Dictionary).has(id) or (ctx["water"] as Dictionary).has(id) or String(ctx["first"]) == id:
+				or (ctx["sellers"] as Dictionary).has(id) or (ctx["water"] as Dictionary).has(id) or String(ctx["first"]) == id or String(ctx["lantern"]) == id:
 			continue
 		var lot := float((ctx["land"] as Dictionary).get(id, 0.5))
 		out.append([-lot, id])
 	if out.is_empty():                        # so small a place: whoever keeps a house goes, and it is shut that day
 		for id2: String in (ctx["water"] as Dictionary):
+			if String(ctx["lantern"]) == id2:
+				continue
 			out.append([0.0, id2])
 	out.sort()
 	return out.map(func(x: Array) -> String: return String(x[1]))

@@ -6,6 +6,9 @@ extends SceneTree
 ##               nobody stands on the green for it. Planted "green" (as it was): found
 ##   ER3 DICE    One and Out over 4000 rounds: sums add up, a one is out, the best has the pot, nobody is far from fair; the same round twice is the same;
 ##               a round through JSON goes on. Planted "loaded": the player wins far too much
+##   ER5 QUARTER in a town each inn and tavern is the common room of its quarter: at half past eight at least three sit in each, everybody in one of
+##               them only; of those in a tavern most work or live nearer to it than to the inn, and each has a quarter with words. On a market day, a
+##               day of rest and a feast somebody sits in each too. Planted "one_room": the whole town in one
 ##   ER4 WORDS   every line of the file fills all its names
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_evening.gd [-- seeds=1,2 report=1]
 
@@ -41,6 +44,7 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	await _rooms(args.has("report"), String(args.get("seeds", "1,2")))
+	await _towns(String(args.get("towns", "3")))
 	_dice()
 	_words()
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
@@ -147,6 +151,102 @@ func _rooms(report: bool, seeds: String) -> void:
 	_ok(late.is_empty(), "ER2 somebody has the last table at half past ten", "; ".join(late))
 
 
+func _towns(seeds: String) -> void:
+	var bad := PackedStringArray()
+	var n := 0
+	var one := 0
+	for sv: String in seeds.split(","):
+		var dz: RegionDesign = (Cost.lay("old_empire", int(sv), 0) as Dictionary)["design"]
+		var w := FakeWorld.new()
+		var rg := FakeRegion.new()
+		rg.design = dz
+		w.region = rg
+		root.add_child(w)
+		var clock := ValleyClock.new()
+		var sc := SettlementCrowd.new()
+		root.add_child(sc)
+		sc.setup(w, clock, dz, {"visuals": false, "world_seed": int(sv)})
+		for tw: SettlementCrowd.Town in sc.towns:
+			if not CityDay.has_day(tw.rec):
+				continue
+			var town := TownSizes.from_record(tw.rec, {})
+			town["own_people"] = true
+			town["people"] = TownSizes.people_of(tw.cast)
+			var shops := {}
+			var names := {}
+			for bz: Dictionary in TownModel.plan_town(int(sv), town):
+				shops[String(bz["building_id"])] = String(bz["kind"])
+				names[String(bz["building_id"])] = String(bz["name"])
+			for plant: String in ["", "one_room"]:
+				CityDay.planted = plant
+				var ctx := CityDay.context(tw.rec, tw.cast, shops, sc.seed_val)
+				if not tw.live:
+					sc.day_of_town(tw.idx, {}, ctx)
+					sc._wake(tw)
+				for day: Dictionary in ([{}, {"market": true}, {"rest": true}, {"feast": true}] if plant == "" else [{}]):
+					sc.day_of_town(tw.idx, {"market": false, "rest": false, "feast": false, "crises": [], "curfew_from": -1}.merged(day, true), ctx)
+					clock.set_minute(20.5 * 60.0)
+					sc.roster_at(20.5 * 60.0)
+					for a: SettlementCrowd.Agent in tw.agents:
+						sc._eval(a, 20.5 * 60.0, false)
+					var houses := TownEvening.taps_of(tw)
+					var seen := {}
+					var line := PackedStringArray()
+					for h: String in houses:
+						var who := TownEvening.sitters(tw, h)
+						var guests := who.filter(func(s: Dictionary) -> bool: return not bool(s["keeper"]))
+						var by := {}
+						var nearer := 0
+						for s: Dictionary in guests:
+							if seen.has(s["key"]):
+								bad.append("%s sits in two houses" % s["name"])
+							seen[s["key"]] = true
+							by[s["quarter"]] = int(by.get(s["quarter"], 0)) + 1
+							if not (TavernEvening.doc()["quarters"] as Dictionary).has(s["quarter"]):
+								bad.append("no words for the quarter \"%s\"" % s["quarter"])
+							var r: Dictionary = tw.cast["residents"][int(s["ri"])]
+							var from := TownEvening._building(tw, CityDay.work_of(r, tw.ctx) if CityDay.work_of(r, tw.ctx) != "" else String(r["home"]))
+							var hrs := CityDay.hours_of_day(r, int(s["ri"]), tw.ctx, tw.day)
+							if String(s["why"]) == "work" and not TavernEvening.did(hrs, "work") and not TavernEvening.did(hrs, "inside"):
+								bad.append("%s says he worked, and did not" % s["name"])
+							nearer += int((from["pos"] as Vector2).distance_to(TownEvening._building(tw, h)["pos"]) <= (from["pos"] as Vector2).distance_to(TownEvening._building(tw, String(houses[0]))["pos"]) + 45.0)
+						line.append("%s %d %s" % [names.get(h, h), guests.size(), str(by).replace(" ", "").replace("\"", "")])
+						if plant == "" and guests.size() < 3:
+							bad.append("%s %s, %s: %d there" % [tw.rec["name"], names.get(h, h), str(day), guests.size()])
+						if plant == "" and h != houses[0] and nearer * 10 < guests.size() * 7:
+							bad.append("%s %s: %d of %d are at home nearer the inn" % [tw.rec["name"], names.get(h, h), guests.size() - nearer, guests.size()])
+						if plant != "" and h != houses[0]:
+							one += int(guests.size() < 3)
+						if plant == "" and day.is_empty():
+							print("NOTE     \"%s\"" % " / ".join(PackedStringArray(TownEvening.quarters(tw, who, 4))))
+					if plant == "" and day.is_empty():      # not the same people on two nights, and more of the market's on its day
+						var nights := {}
+						for lot: int in [901, 902, 903]:
+							for mk: bool in [false, true]:
+								sc.day_of_town(tw.idx, {"market": mk, "rest": false, "feast": false, "crises": [], "curfew_from": -1, "lot": lot}, ctx)
+								sc.roster_at(20.5 * 60.0)              # (everybody takes up the day)
+								for a3: SettlementCrowd.Agent in tw.agents:
+									sc._eval(a3, 20.5 * 60.0, false)
+								var there: Array = []
+								for h3: String in houses:
+									there.append_array(TownEvening.sitters(tw, h3))
+								nights["%d%s" % [lot, mk]] = [there.map(func(s3: Dictionary) -> String: return String(s3["key"])), there.filter(func(s4: Dictionary) -> bool: return String(s4["quarter"]) == "market").size()]
+						var same := (nights["901false"][0] as Array).filter(func(k3: String) -> bool: return k3 in (nights["902false"][0] as Array)).size()
+						print("NOTE     two nights: %d and %d there, %d on both; from the market %d, on its day %d" % [nights["901false"][0].size(), nights["902false"][0].size(), same, nights["901false"][1], nights["901true"][1]])
+						if same > nights["901false"][0].size() * 9 / 10 or int(nights["901true"][1]) <= int(nights["901false"][1]) or nights["901false"][0].size() < 20:
+							bad.append("%s: %d of %d the same on two nights, from the market %d and on its day %d" % [tw.rec["name"], same, nights["901false"][0].size(), nights["901false"][1], nights["901true"][1]])
+						sc.day_of_town(tw.idx, {"market": false, "rest": false, "feast": false, "crises": [], "curfew_from": -1}, ctx)
+					print("NOTE   %s %s, %s %s: %s" % [sv, tw.rec["name"], plant, str(day), "; ".join(line)])
+				if plant == "":
+					n += 1
+			CityDay.planted = ""
+			sc._sleep(tw)
+		sc.free()
+		w.free()
+		await process_frame
+	_ok(n >= 1 and bad.is_empty() and one >= 1, "ER5 in %d towns each inn and tavern has the people of its quarter; planted: found in %d" % [n, one], "%d: %s" % [bad.size(), "; ".join(bad.slice(0, 6))])
+
+
 func _play(n: int) -> Dictionary:
 	var res := {"net": 0, "wins": 0, "wrong": 0, "twice": 0, "torn": 0, "them": 0}
 	var them: Array = [{"key": "a", "name": "A", "bold": 0.1}, {"key": "b", "name": "B", "bold": 0.5}, {"key": "c", "name": "C", "bold": 0.95}]
@@ -202,7 +302,7 @@ func _words() -> void:
 	var bad := PackedStringArray()
 	var full := {}
 	for k: String in ["who", "keeper", "town", "house", "clock", "n", "min", "stake", "money", "cost", "place", "from", "until", "item", "price", "sum", "throws", "pot", "way", "dir", "days", "text", "feast",
-			"when", "other", "good", "fetch", "hint", "village", "breath", "line", "enemy", "years", "ruler"]:
+			"when", "other", "good", "fetch", "hint", "village", "breath", "line", "enemy", "years", "ruler", "names", "quarter"]:
 		full[k] = "x"
 	var walk := func(self_f: Callable, v: Variant, at: String) -> void:
 		if v is Dictionary:
@@ -217,7 +317,19 @@ func _words() -> void:
 	for w: String in TavernEvening.SEASONS:
 		if TavernEvening.line("why", "field_" + w, 0) == "" or TavernEvening.line("day", "field_" + w, 0) == "":
 			bad.append("no words for the fields in " + w)
-	for y: String in ["mourn", "stall", "work", "fair", "water", "old", "young", "idle", "keeper"]:
+	for y: String in ["mourn", "stall", "work", "rest", "fair", "water", "old", "young", "idle", "keeper"]:
 		if TavernEvening.line("why", y, 0) == "":
 			bad.append("no words for " + y)
+	# Every quarter a plan can have (CT's lands/quarters.json, once it is in the tree) has its words, and two for a day like any other.
+	var plan: Variant = ThemeData.load_json("lands/quarters.json") if FileAccess.file_exists(DataRoot.path(ThemeData.rel("lands/quarters.json"))) else {}
+	for q: String in (plan as Dictionary).get("quarters", {}) if plan is Dictionary else {}:
+		if not (TavernEvening.doc()["quarters"] as Dictionary).has(q):
+			bad.append("no words for the quarter " + q)
+	for q2: String in TavernEvening.doc()["quarters"] as Dictionary:
+		var row: Dictionary = TavernEvening.doc()["quarters"][q2]
+		if String(row["name"]) == "" or TavernEvening.today_of(row, [], 0) == "" or TavernEvening.today_of(row, [], 0) == TavernEvening.today_of(row, [], 1) and q2 != "palace":
+			bad.append("too few words for the quarter " + q2)
+		for t: Dictionary in row["today"]:
+			if not String(t["if"]) in ["", "market", "rest", "feast", "fire", "curfew", "crisis_famine", "crisis_war", "crisis_siege", "crisis_plague", "crisis_unrest"]:
+				bad.append("%s waits for \"%s\", which never is" % [q2, t["if"]])
 	_ok(bad.is_empty(), "ER4 every line fills its names", ", ".join(bad))
