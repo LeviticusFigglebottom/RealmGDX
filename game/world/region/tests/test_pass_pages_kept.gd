@@ -37,7 +37,7 @@ func _design(sv: int, rev: int) -> RegionDesign:
 	var land := ValleyLandscapeBuilder.new()
 	land.prepare(sv, &"temperate_meadow", false, rev)
 	var d := RegionDesign.new()
-	d.setup(land, sv, RegionDesign.make_plan(sv, [], 0, {}, "?", rev))
+	d.setup(land, sv)                    # (its plan by the land's own ground number)
 	return d
 
 
