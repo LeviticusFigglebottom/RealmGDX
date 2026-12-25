@@ -1,0 +1,9 @@
+"""nofunc.py BASE: bare _calls() in changed scripts whose function exists nowhere in game/"""
+import re,subprocess,os,sys
+fs=subprocess.check_output(['git','diff','--name-only',sys.argv[1],'HEAD','--','*.gd'],text=True).split()
+alln=set(re.findall(r'func\s+(\w+)',subprocess.run("grep -rhoE 'func +\\w+' game --include=*.gd",shell=True,capture_output=True,text=True).stdout))
+for f in fs:
+    if not os.path.exists(f): continue
+    s=open(f,encoding='utf-8').read(); c=re.sub(r'#.*|"(?:[^"\\]|\\.)*"','',s)
+    for n in set(re.findall(r'(?<![\w.])(_\w+)\(',c)):
+        if n not in alln and not re.search(r'var\s+'+n+r'\b',s): print(f,n)

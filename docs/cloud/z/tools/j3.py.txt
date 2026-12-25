@@ -1,0 +1,40 @@
+"""j3.py FILE BASE THEIRS: three-way join of a json (ours=HEAD); dict by key, list by item; keeps ours' order, adds theirs'."""
+import json,sys,subprocess
+f,b,t=sys.argv[1:4]
+g=lambda r:json.loads(subprocess.check_output(['git','show',f'{r}:{f}']))
+raw=subprocess.check_output(['git','show',f'HEAD:{f}']).decode()
+O,B,T=g('HEAD'),g(b),g(t); clash=[]
+def m(o,b,t,p):
+    if o==t or t==b: return o
+    if o==b: return t
+    if all(isinstance(x,dict) for x in (o,t)) and (isinstance(b,dict) or b is None):
+        b=b or {}; r={}
+        for k in list(o)+[k for k in t if k not in o]:
+            if k in o and k in t: r[k]=m(o[k],b.get(k),t[k],p+'/'+k)
+            elif k in o:
+                if k in b and o[k]==b[k]: continue
+                if k in b: clash.append(p+'/'+k+' gone in theirs, changed in ours')
+                r[k]=o[k]
+            else:
+                if k in b and t[k]==b[k]: continue
+                if k in b: clash.append(p+'/'+k+' gone in ours, changed in theirs')
+                r[k]=t[k]
+        return r
+    if isinstance(o,list) and isinstance(t,list):
+        b=b or []
+        ids=lambda l: all(isinstance(x,dict) and 'id' in x for x in l) and l
+        if ids(o) and ids(t) and (not b or ids(b)):
+            d=lambda l:{x['id']:x for x in l}
+            return list(m(d(o),d(b),d(t),p).values())
+        gone=[x for x in b if x not in t]
+        r=[x for x in o if x not in gone]
+        return r+[x for x in t if x not in b and x not in r]
+    clash.append(f'{p}: {str(o)[:200]} || {str(t)[:200]}'); return o
+r=m(O,B,T,'')
+ok=False
+for ind in (1,2,'\t',4):
+    for nl in ('\n',''):
+        if json.dumps(O,indent=ind,ensure_ascii=False)+nl==raw:
+            open(f,'w',encoding='utf-8',newline='').write(json.dumps(r,indent=ind,ensure_ascii=False)+nl); ok=True;break
+    if ok: break
+print(f,'written' if ok else 'FORMAT DIFFERS', 'clashes:',clash)
