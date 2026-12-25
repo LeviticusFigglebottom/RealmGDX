@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 11:34 UTC, renewed by a script every quarter of an hour)
+(state of 11:49 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,9 +39,11 @@
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
+| 1225_102226_worldgen_gt3 | claude/prod-worldgen-places 20e5aa621 | 0 green, 0 not | - | test_country_settings, test_dungeon_roster, test_every_script_loads, test_place_bodies_stand, test_place_ground, test_place_room, test_places_apart, test_wild_country_nests |
 | 1225_103351_dungeons_gt3 | claude/prod-places f35150f82 | 5 green, 0 not | test_site_puzzles_by_hand | - |
-| 1225_105101_perf-quick5_gt3 | claude/prod-perf-quicksave 4211cbef2 | 0 green, 0 not | - | test_quick_save_behind_play, test_valley_save_behind_play |
-| 1225_112500_creatures-hill_gt3 | claude/prod-creatures-hill 947e173b2 | 1 green, 0 not | test_place_bodies_lane_cr_from_901, test_beast_places | test_place_bodies_stand, test_place_bodies_walk_lane_cr |
+| 1225_105101_perf-quick5_gt3 | claude/prod-perf-quicksave 4211cbef2 | 1 green, 0 not | - | test_valley_save_behind_play |
+| 1225_112500_creatures-hill_gt3 | claude/prod-creatures-hill 947e173b2 | 3 green, 1 not | - | test_place_bodies_stand |
+| 1225_114100_motion-water10c_gt3 | claude/prod-motion-water 82c0bee85 | 0 green, 0 not | test_n_water_e2e, data_tools | - |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
