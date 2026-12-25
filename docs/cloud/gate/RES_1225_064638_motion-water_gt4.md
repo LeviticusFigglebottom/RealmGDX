@@ -1,12 +1,13 @@
-# Result 1225_064638_motion-water_gt4 (part, 07:29 UTC, 1 to come)
+# Result 1225_064638_motion-water_gt4 (final)
 - branch: claude/prod-motion-water; run on 932b1774; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 2 pass, 1 not green; SCRIPT ERROR 8
+- 2 pass, 2 not green; SCRIPT ERROR 8
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_dodge_feet | - | PASS | 79 | 3.0 | 0 | - | 932b1774 |
 | test_n_water_rules | - | PASS | 210 | 4.1 | 0 | 1414 | 932b1774 |
 | test_n_water_e2e | - | RED (exit 1) | 469 | 4.9 | 8 | 2828 | 932b1774 |
+| test_out_of_the_water | - | RED (exit -15) | 3193 | 4.4 | 0 | - | 932b1774 |
 
 test_n_water_e2e, the failing lines:
 ```
@@ -32,4 +33,10 @@ SCRIPT ERROR: Invalid call. Nonexistent function 'is_open' in base 'Nil'.
 N_WATER_E2E_SUMMARY: passed=36 failed=11
 ```
 
-To come: test_out_of_the_water
+test_out_of_the_water, the failing lines:
+```
+  [FAIL] OW8 :: steered as a player does, 0 kg: 3 of 54 places keep him over 10 s, the longest 33.4 s
+  [FAIL] OW8 :: steered as a player does, 45 kg: 1 of 54 places keep him over 10 s, the longest 28.8 s
+  [FAIL] OW5 :: in cloth the shore before him refuses him for ten seconds at 6 places, 4 at most
+  [FAIL] OW6 :: in cloth he comes to stand dry on a low ledge and no further at 3 places, 0 at most
+```
