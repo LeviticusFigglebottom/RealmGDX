@@ -21,11 +21,14 @@ const OVER_S := 1.05              # longer, over the bench
 ## Over the bench from behind it, 0 (stands behind it) .. 1 (sits): the seat comes nearly to the top of his legs, so the one
 ## goes over it, he stands astride, and the other follows. Getting up is the same backwards. Rows [when, value]; of a leg
 ## [when, thigh, knee] in degrees, and it is his own pose before the first row and the seat's after the last.
-const OVER_GO: Array[Vector2] = [Vector2(0, 0), Vector2(0.12, 0.1), Vector2(0.22, 0.35), Vector2(0.42, 0.85), Vector2(0.66, 0.9), Vector2(1, 1)]
-const OVER_LIFT: Array[Vector2] = [Vector2(0, 0), Vector2(0.12, 0.02), Vector2(0.22, 0.04), Vector2(0.42, 0), Vector2(0.5, 0.04), Vector2(0.58, 0.12),
-	Vector2(0.66, 0.08), Vector2(0.8, 0.02), Vector2(1, 0)]
-const FIRST_LEG: Array[Vector3] = [Vector3(0.12, -60, 140), Vector3(0.22, -135, 137), Vector3(0.42, -135, 137), Vector3(0.55, -30, 10), Vector3(0.66, -30, 10)]
-const OTHER_LEG: Array[Vector3] = [Vector3(0.22, 6, 4), Vector3(0.42, 28, 8), Vector3(0.5, 15, 130), Vector3(0.58, -60, 150), Vector3(0.66, -135, 137), Vector3(0.8, -85, 80)]
+## No thigh goes higher than level: that is as far as a skirt lies over it (FigureCloth).
+const OVER_GO: Array[Vector2] = [Vector2(0, 0), Vector2(0.12, 0.1), Vector2(0.22, 0.35), Vector2(0.42, 0.88), Vector2(0.52, 0.96), Vector2(0.66, 0.97), Vector2(1, 1)]
+const OVER_LIFT: Array[Vector2] = [Vector2(0, 0), Vector2(0.12, 0.03), Vector2(0.22, 0.07), Vector2(0.4, 0.075), Vector2(0.46, 0.075), Vector2(0.5, 0.05),
+	Vector2(0.58, 0.13), Vector2(0.66, 0.1), Vector2(0.73, 0.09), Vector2(0.82, 0.02), Vector2(1, 0)]
+const FIRST_LEG: Array[Vector3] = [Vector3(0.12, -60, 145), Vector3(0.22, -95, 150), Vector3(0.4, -95, 150), Vector3(0.48, -97, 84),
+	Vector3(0.56, -34, 14), Vector3(0.7, -34, 14)]
+const OTHER_LEG: Array[Vector3] = [Vector3(0.22, 7, 3), Vector3(0.42, 26, 6), Vector3(0.5, 24, 130), Vector3(0.58, -55, 150), Vector3(0.66, -95, 150),
+	Vector3(0.73, -95, 108), Vector3(0.82, -86, 82)]
 const UP_STRUCK_S := 0.4
 const TAKEN := 0.8                # m in a tick that were not his: something else has set him down elsewhere
 const SEAT_VOX := 7.0             # the seat's height (SCALE.md), as the people's
@@ -106,7 +109,7 @@ func step(a: RigActor, dt: float) -> bool:
 	match phase:
 		DOWN:
 			_x = u
-			k = lerpf(_from_k, 1.0, smoothstep(0.66 if _over else 0.2, 1.0, u))
+			k = lerpf(_from_k, 1.0, smoothstep(0.72 if _over else 0.2, 1.0, u))
 			_hold(a, _from.lerp(at, _along(OVER_GO, u)) + Vector3(0.0, _along(OVER_LIFT, u), 0.0) if _over else _from.lerp(at, smoothstep(0.0, 0.8, u)),
 				_turned(yaw, smoothstep(0.0, 0.15 if _over else 0.75, u)), dt)
 			if u >= 1.0:
@@ -116,7 +119,7 @@ func step(a: RigActor, dt: float) -> bool:
 			_hold(a, at, yaw, dt)
 		UP:
 			_x = _from_x * (1.0 - u)
-			k = smoothstep(0.66, 1.0, _x) if _over else _from_k * (1.0 - smoothstep(0.0, 0.8, u))
+			k = smoothstep(0.72, 1.0, _x) if _over else _from_k * (1.0 - smoothstep(0.0, 0.8, u))
 			var w := smoothstep(0.15, 1.0, u)
 			if _over:
 				_hold(a, spot.lerp(_from, _along(OVER_GO, _x)) + Vector3(0.0, _along(OVER_LIFT, _x), 0.0), _from_yaw, dt)      # (he turns when he stands)
