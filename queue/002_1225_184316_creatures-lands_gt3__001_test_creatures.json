@@ -1,1 +1,0 @@
-{"req": "1225_184316_creatures-lands_gt3", "name": "test_creatures", "wt": "/home/user/w/quick", "cmd": "exec $G --headless --path game --script res://creatures/tests/test_creatures.gd", "guard": 2700, "mem": 3.5}
