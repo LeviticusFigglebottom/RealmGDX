@@ -790,8 +790,9 @@ func river_fall(x: float, z: float, w: float) -> float:
 			y = minf(y, top - _falls_s[k + 1])
 		elif s < lip + 1.0:                    # it comes to the lip at the height the falls pour from
 			y += (top - ((_up_base + lip - _s_in) if lip >= _s_mid else (_dn_base + lip - _s_out))) * (1.0 - _ss(0.0, 1.0, s - lip))
+	var own := y                               # what the cells were cut by: by the border the drawn river may lie further off them than elsewhere
 	y = lerpf(_up_base if s >= _s_mid else _dn_base, y, _ss(0.0, REACH_JOIN_M, -inside))      # Belorgard's level all along its border
-	if absf(y - w) > 0.2:
+	if minf(absf(y - w), absf(own - w)) > 0.2:
 		return w
 	return lerpf(y, w, _ss(5.0, 11.0, o[O_EDGE]))       # beside the river its level is a lake's, or nobody's
 
