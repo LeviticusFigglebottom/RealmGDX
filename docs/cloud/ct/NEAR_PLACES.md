@@ -24,7 +24,7 @@ houses with a purpose. A hamlet has a tavern with a bench, a shop, sometimes a s
   are in the two cities (temples, libraries, barracks, a guildhall, a court, a noble's house, a gaming house, one shop, one apothecary).
 - **X:** the watch and the court of a country town come with `cloud-x-roles7`; here the law is the house, its keeper and its acts.
 - **W:** Belorgard's own board still goes by the Chronicle alone and stands at its bounds for some goods, so luxury goods to it still pay well (bought for 46, sold for 182 the first). CT's bound: a country stall has three of them at most, however cheap, and gets one back a day.
-- The lead's 13, 141 and 248 houses were not met on these four worlds: they hold 23 to 31 buildings in a village, 139 and 157 in the two cities.
+- The lead's 13, 141 and 248 houses were not met on these five worlds: they hold 10 buildings in the one hamlet, 19 to 31 in a village, 49 in the one town, 139 and 157 in the two cities.
 
 ## Prices, the rule
 ratio = (the Chronicle's ratio) ^ 0.35 x (what the biome yields of it) ^ -0.6, the second part held between 0.55 and 1.7; what a place lives by at
@@ -34,6 +34,75 @@ the counters, the waystone and the map read one function. Test: `test_land_worth
 ## The table
 "Keeper within 9 m of the door at": 9, 13, 17 and 21 o'clock by the people's own day; in brackets, only a hand of the house. Walked on the merge with batch 9. "shut": closed at the
 hour he came (most doors were tried between eleven and two).
+
+### Frontier Colonies, seed 1: Corarmere, a hamlet of the clanfolk, blossom vale, lives by grain, 10 houses
+
+**What he needs:** bed: The Drowned Rat; meal: The Drowned Rat; smith: The Wide Shelf; market: The Wide Shelf; healer: The Drowned Rat; law: none, nearest Belabrook; temple: none, nearest Belabrook; stable: none, nearest Belabrook.
+
+| House | Kind | Keeper | Open | Keeper within 9 m of the door at | Done there | Things to do |
+| --- | --- | --- | --- | --- | --- | --- |
+| The Drowned Rat | tavern | Brannan Glengowan | 12:00 to 01:00 | 9/13/17/21 | shut | 0 |
+| The Wide Shelf | general_shop | Dagna of Galeford | 07:00 to 18:00 | 13/21 | haggle | 14 |
+| The Yew Gate | churchyard | Maira Dunruadh | 06:00 to 20:00 | 9/17 | buys grave candle | 5 |
+| Maud and Daughters, Brewers | brewery | Maud of Ulaemere | 07:00 to 19:00 | 9/17/21 | barrel roll | 10 |
+
+**What sells where:** Cheap here: grain, luxury goods. Dear here: meat & fish, tools & weapons, iron. Worth carrying off: luxury goods. It is 43 coppers here, and the stalls in Fenothas give 101 for the first, less for each after. Worth bringing: meat & fish. It is 13 coppers in Belabrook, and the stalls here give 23 for the first, less for each after.
+
+### Frontier Colonies, seed 1: Belabrook, a village of the clanfolk, highland moor, lives by fish, 19 houses
+
+**What he needs:** bed: The Crossed Keys; meal: The Crossed Keys; smith: The Bellows and Tongs; market: Odo's Sundries; healer: The Willow Leaf; law: The Brazier Tower; temple: The Chapel of Belabrook; stable: Briag's Stables.
+
+| House | Kind | Keeper | Open | Keeper within 9 m of the door at | Done there | Things to do |
+| --- | --- | --- | --- | --- | --- | --- |
+| The Bellows and Tongs | smith | Katla of Corilfell | 06:00 to 18:00 | 9/17 | horseshoe toss | 8 |
+| The Chapel of Belabrook | temple | Briag Strathruadh | 06:00 to 20:00 | 9/17 | cast lots | 8 |
+| The Brazier Tower | guard_tower | Angus Ardbane | day and night | (9)/(17)/21 | climb view | 7 |
+| The Crossed Keys | inn | Isbead Kingowan | day and night | 9/13/17/21 | buys hot supper | 9 |
+| Briag's Stables | stable | Briag Torbane | 05:00 to 22:00 | 9/17/21 | race bet | 8 |
+| Odo's Sundries | general_shop | Odo of Osargard | 07:00 to 18:00 | 13 | haggle | 12 |
+| The Willow Leaf | apothecary | Brana of Gwynuholt | 08:00 to 19:00 | (9)/13/(17)/21 | guess the jar | 9 |
+| The Salt Landing | wharf | Odo of Osargard | 05:00 to 20:00 | 9/17 | local net mending | 9 |
+| The Bent Nail | tavern | Rannan Kineck | 12:00 to 01:00 | (9)/13/17/21 | knucklebones | 9 |
+
+**What sells where:** Cheap here: cloth, stone, meat & fish. Dear here: timber, iron, tools & weapons. Worth carrying off: meat & fish. It is 13 coppers here, and the stalls in Belorgard give 42 for the first, less for each after. Worth bringing: timber. It is 6 coppers in Belorgard, and the stalls here give 13 for the first, less for each after.
+
+### Frontier Colonies, seed 1: Fenothas, a town of the clanfolk, pine upland, lives by timber, 49 houses
+
+**What he needs:** bed: The Crossed Keys; meal: The Crossed Keys; smith: Brodan and Sons, Ironworkers; market: The Butter Cross Hall; healer: The Sign of the Unicorn's Horn; law: Yvain's Bench; temple: The Chapel of Fenothas; stable: Fionnan's Stables.
+
+| House | Kind | Keeper | Open | Keeper within 9 m of the door at | Done there | Things to do |
+| --- | --- | --- | --- | --- | --- | --- |
+| Brodan and Sons, Ironworkers | smith | Brodan Inverbane | 06:00 to 18:00 | elsewhere | horseshoe toss | 8 |
+| The Sign of the Unicorn's Horn | apothecary | Briga Balbane | 08:00 to 19:00 | 9/13/17 | guess the jar | 9 |
+| The Crow's Perch | guard_tower | Murchan Achdhu | day and night | 9/13/17 | climb view | 7 |
+| The Fenothas Clink | gaol | Sorcha Inverbrae | day and night | 9/13/17/(21) | prisoner secret | 6 |
+| Edda's Goods | general_shop | Edda of Dunowyn | 07:00 to 18:00 | elsewhere | haggle | 11 |
+| The Crossed Keys | inn | Niallie Craiglie | day and night | 9/13 | buys hot supper | 8 |
+| The Chapel of Fenothas | temple | Diarmric Lochangowan | 06:00 to 20:00 | 9/13/17/21 | cast lots | 8 |
+| Fionnan's Stables | stable | Fionnan Balbane | 05:00 to 22:00 | 9/13/17/21 | race bet | 8 |
+| Yvain's Bench | courthouse | Yvain of Feniafell | 09:00 to 16:00 | elsewhere | buys sealed copy | 7 |
+| The Sign of the Peel | bakery | Lachain Lochanmore | 04:00 to 14:00 | (9) | coin in cake | 8 |
+| The Hall of the Worshipful Company | guildhall | Petra of Caeliafell | 08:00 to 18:00 | 9/(13)/17 | join | 11 |
+| The Long Store | warehouse | Sorchie Torbrae | 06:00 to 19:00 | elsewhere | rent corner | 7 |
+| The Butter Cross Hall | market_hall | Isolde of Norimar | 06:00 to 17:00 | 9/13/17/21 | weigh contest | 10 |
+| The Fenothas Moot Hall | town_hall | Edda of Dunowyn | 09:00 to 17:00 | elsewhere | pay taxes | 10 |
+| The Foaming Jug | tavern | Godric of Bramaewyn | 12:00 to 01:00 | elsewhere | shut | 0 |
+| The Hot Spring Rooms | bathhouse | Dagna of Zaniaholt | 06:00 to 14:00 | 9/13 | cold plunge | 10 |
+| The Ladle | cookshop | Yvain of Feniafell | 06:00 to 21:00 | elsewhere | mystery stew | 10 |
+| The Lucky Bones | gaming_house | Odo of Halenbrook | 18:00 to 03:00 | 9/13/21 | shut | 0 |
+| The Pit of Fenothas | arena | Sorcha Inverbrae | 13:00 to 23:00 | elsewhere | shut | 0 |
+| The Three Balls | pawnbroker | Petra of Caeliafell | 09:00 to 20:00 | elsewhere | mystery box | 7 |
+| The Barley Mow | brewery | Unina Stratheck | 07:00 to 19:00 | 9/13/17/21 | barrel roll | 10 |
+| The Long Blade | sawmill | Lileag Drumruadh | 06:00 to 18:00 | 9/13/17 | log roll | 7 |
+| The Smoking Clamps | charcoal_burner | Padruig Drumruadh | day and night | 9/13/17/(21) | ember walk | 6 |
+| The Golden Crust | bakery | Dearean Ardeck | 04:00 to 14:00 | 9 | coin in cake | 7 |
+| The Bright Shaving | goldsmith | Sina Lochanbrae | 09:00 to 17:00 | 9/13/17 | true or gilt | 7 |
+| The Sign of the Shears | tailor | Sinean Craigbane | 08:00 to 18:00 | 9/13/17 | dress for the hall | 8 |
+| Saint Caitie's | temple | Caitie Kinbeg | 06:00 to 20:00 | 9/(13)/17/21 | cast lots | 8 |
+
+**The board says:** ["Market: in 2 days", "The law: Yvain\'s Bench, 09:00 to 16:00"]
+
+**What sells where:** Cheap here: timber, stone. Dear here: luxury goods, tools & weapons, cloth. Worth carrying off: timber. It is 6 coppers here, and the stalls in Belabrook give 13 for the first, less for each after. Worth bringing: luxury goods. It is 43 coppers in Corarmere, and the stalls here give 100 for the first, less for each after.
 
 ### The Old Empire, seed 1: Draunbrook, a village of the clanfolk, mixed forest, lives by grain, 25 houses
 
