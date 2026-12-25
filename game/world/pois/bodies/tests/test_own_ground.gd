@@ -50,6 +50,7 @@ static func laid(kind: String, sd: int, slope: float) -> Array:
 ##        On land that falls 1 in 4 the steepness is only told: worldgen lays no place there (place_ground.json: relief 2.75 m at most)
 ##   OG5  a ray from above, what goes without physics (OwnGround.y_at) and the drawn triangles meet at one height
 ##   OG6  the hooks stand on it or on their floor: as high as they stood, but for the thickness of the earth they stood on
+##   OG9  a hearth's ash, a burnt spot, a stain, moss on what is built stay where they lie; the same on bare earth are ground
 ##   OG7  how far the new ground lies over the old heap (told)
 func _skin(kind: String) -> int:
 	var bad := 0
@@ -182,6 +183,32 @@ static func _seen(g: OwnGround, at: int) -> float:
 	return maxf(g.h[at], g.under[at])
 
 
+static func _marks() -> int:
+	var spec := PoiBody.spec_of("shepherd_hut", 501, LANDS[0][0], LANDS[0][1], {"only_canvas": true})
+	var bad: Array[String] = []
+	for role: String in OwnGround.MARKS:
+		var c: PoiCanvas = PoiBody.make(spec, false)["canvas"]
+		c.vol.fill_box(Vector3i.ZERO, Vector3i(c.sx - 1, c.sy - 1, c.sz - 1), 0)
+		var i := c.cx
+		var k := c.cz
+		c.fill("stone", i - 12, c.gy - 2, k - 6, i - 1, c.gy - 1, k + 5)      # a floor, and beside it earth
+		c.fill("soil", i, c.gy - 2, k - 6, i + 11, c.gy - 1, k + 5)
+		c.fill(role, i - 8, c.gy, k - 3, i - 5, c.gy, k + 2)
+		c.fill(role, i + 4, c.gy, k - 3, i + 7, c.gy, k + 2)
+		if c.vol.get_voxel(i - 7, c.gy, k) == 0 or c.vol.get_voxel(i + 5, c.gy, k) == 0:
+			bad.append("%s was not laid" % role)
+			continue
+		var g := OwnGround.take(c, PackedInt32Array(), spec, false)
+		if c.vol.get_voxel(i - 7, c.gy, k) == 0:
+			bad.append("%s on a floor became ground" % role)
+		if g == null or c.vol.get_voxel(i + 5, c.gy, k) != 0:
+			bad.append("%s on earth stayed a block" % role)
+	var unknown := OwnGround.STEPS.filter(func(s: String) -> bool: return PoiBody.row(s).is_empty())
+	print("%s OG9 %d roles laid on a floor and on earth: %s" % ["FAIL" if not bad.is_empty() else "PASS", OwnGround.MARKS.size(), bad])
+	print("     kinds that keep their steps and have no body yet: ", unknown)
+	return int(not bad.is_empty())
+
+
 func _run() -> void:
 	var only: PackedStringArray = []
 	for a: String in OS.get_cmdline_user_args():
@@ -215,6 +242,7 @@ func _run() -> void:
 	for kind: String in OwnGround.KINDS:
 		if only.is_empty() or kind in only:
 			skins.append(kind)
+	fails += _marks()
 	for kind: String in skins:
 		fails += await _skin(kind)
 	print("%s OG in all %d kinds: %d lay earth in voxels, %d water, %d a bank" % ["FAIL" if fails > 0 else "PASS", n[0], n[1], n[2], n[3]])

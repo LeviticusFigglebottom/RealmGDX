@@ -24,6 +24,11 @@ const MAT := {"ground": -1, "moss": -1, "accent": -1, "snow": -1, "soil": F.Mat.
 const NONE := 255
 ## The kinds whose own ground is a skin so far; `all` for the rest as well.
 const KINDS: Array[String] = ["shepherd_hut", "waterhole", "windmill"]
+## Whose steps are the form itself, cut by hand or standing rock (the lead with the bodies' lanes, 25 December): they stay.
+const STEPS: Array[String] = ["tor", "natural_arch", "slot_canyon", "cliff_dwellings", "chalk_figure", "termite_cathedral", "peat_cuttings",
+	"obsidian_quarry", "waterfall_grotto", "hot_spring", "plague_pit", "salt_pans", "bog_body_site"]
+## Roles that also lie as marks on what is built (a hearth's ash on a floor, a stain on a scaffold, moss on a wall): there they are no ground.
+const MARKS: Array[String] = ["ash", "char", "snow", "moss", "stain", "accent"]
 static var all := false
 static var off := false                  # tests only: as it was, in blocks
 
@@ -44,7 +49,7 @@ var old_top := PackedFloat32Array()      # a cell: how high its voxels stood (th
 
 
 static func of(kind: String) -> bool:
-	return not off and (all or kind in KINDS) and not bool(PoiBody.row(kind).get("ground_steps", false))
+	return not off and (all or kind in KINDS) and kind not in STEPS and not bool(PoiBody.row(kind).get("ground_steps", false))
 
 
 ## Takes the earth out of a finished canvas. `land`: the land's top voxel a column. {} where there is none to take.
@@ -55,6 +60,10 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 		for id_v: int in c.ids(EARTH[q]):
 			if id_v < 256:
 				what[id_v] = q + 1
+	var mark := PackedByteArray()        # index into `what`: 1 for a mark
+	mark.resize(EARTH.size() + 2)
+	for q in EARTH.size():
+		mark[q + 1] = 1 if EARTH[q] in MARKS else 0
 	var wet_id := EARTH.size() + 1       # a hoof's print that holds water, one voxel deep on the floor: damp earth
 	for id_w: int in c.ids("water"):
 		if id_w < 256 and what[id_w] == 0:
@@ -104,8 +113,12 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 							break
 						if w > 0 and (y == t or what[data[(y + 1) * lay + at]] == 0):
 							var b := y
+							var marks := mark[w] == 1
 							while b > 1 and what[data[(b - 1) * lay + at]] > 0:
 								b -= 1
+								marks = marks and mark[what[data[b * lay + at]]] == 1
+							if marks and data[(b - 1) * lay + at] != 0:      # it lies on what is built
+								break
 							if b <= maxi(l, c.gy - 1) + 1:
 								e = y
 								cut.append(b * lay + at)
