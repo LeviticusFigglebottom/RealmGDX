@@ -158,6 +158,7 @@ func clear() -> void:
 		ad.capture_shared = Callable()
 		ad.capture_slot = Callable()
 	if is_instance_valid(_root):
+		_root.name = "EarthBefore"          # it goes at the end of the frame: the next one takes the name now
 		_root.queue_free()
 	_root = null
 	if is_instance_valid(world) and world.earth == self:
