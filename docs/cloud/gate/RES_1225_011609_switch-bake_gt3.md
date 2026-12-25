@@ -1,4 +1,4 @@
-# Result 1225_011609_switch-bake_gt3 (part, 2 to come, 01:28 UTC, by GT3)
+# Result 1225_011609_switch-bake_gt3 (part, 2 to come, 01:29 UTC, by GT3)
 - branch: claude/pc-country-on @ f3bd0f7e9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **In one sentence: the shipped terrain mesh is that of the old valley; with the country on the game makes another one, under the same file name. Not rounding, not the machine.**
@@ -20,7 +20,9 @@ So the ground itself (the field), the craft files and the dungeon are the same w
 
 **What to mind when mending it.** A rebake alone turns the fault round: the name (voxel_overworld.gd `_start_terrain_read`, kind "terrain", the field's `ship_identity`) does not say whether the country is on, so an old save, which stays in the old valley, would then be given the country's mesh. The same holds for the player's own cache (`terrain_cache_path`: version, engine, `source_key`, the mesher's source; nothing about the country). Both names need the country in them, and the shipped set then two terrain files; or the country's journeys skip the file and mesh anew (the code's own comment says about 1.8 s of worker time). core/shipped_cache.gd line 25 foresaw it ("if it is ever on there, take its folder out and rebake"): DATA_SKIP still leaves `themes/fantasy/lands` out of the key.
 
-A2 (4d04747b0), B, C and D follow.
+**A2, the same check on 4d04747b0 (switch on, without look-ground2 21dcf4ec6): RED just the same,** `16412565 bytes, 137.8 s`, `terrain_c2a361a87bab899d4d1e163f.bin differs`. So the cliffs' merge has no part in it.
+
+B, C and D follow.
 
 1 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
