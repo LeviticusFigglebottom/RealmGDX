@@ -6,16 +6,23 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **25 Dec 04:15 UTC, new session, started.** The lead's order of 04:06 UTC (shelter, the road in the weather, the hamlets' answer, ten rides). Base: `cloud-z-batch8` 1c814e3ba, WE's night is in it. Branch: `claude/cloud-we-shelter`.
 
-**25 Dec 07:20 UTC. READY for Z, batch 9: `claude/cloud-we-small` `0693d442fd8ba675c0cc22e1f2d77783f37985f3`** (the lead's order "before all else"; what ran stands in INBOX_Z). The larger work is NOT ready yet:
-| Point | Branch | State |
+## HANDOFF 25 Dec, evening (the newest; 10:45 UTC)
+**READY for Z, batch 10: `claude/cloud-we-join9` `552a1bc80b9584b8d957c0be4d4593a80cde8d44`**, on `claude/cloud-z-batch9` e6a20152c9. (The small sha `0693d442f` is in batch 9.) The code is that of b310f6699; only the rides' page came after.
+| Order of 04:06 UTC | What it is now | Proof (Linux headless, NOT GPU-verified) |
 |---|---|---|
-| 1. shelter | `claude/cloud-we-shelter` | `test_we_shelter` green over all 74 kinds with a body, `test_we_shelter_journey` 16/16 by keys with F5 and F9, `test_n_cold_e2e` 8/8; "wait until it has gone by" is true in 45 of 45 |
-| 2. the road | `claude/cloud-we-road-sky` f034de735 | its journey green, neighbours running; no road of four countries crosses water but on a bridge: no ford |
-| 3. the hamlets | `claude/cloud-we-hamlet-sky` a4569f293 | its journey 12/12, neighbours running |
-| repaired on the way, on the shelter branch | | **poaching:** since the hunt is walked and shot, a deer of the kept herd fell without the law hearing of it. `test_we_poaching_e2e` 44/44, `test_we_horse_keys` 30/30 (W's and motion's HOLLOW rows), `test_we_horse_e2e` 65/65; `test_we_places_journey` 14/14 (it looked for a kind without a body, there is none left) |
-Then: the three joined on batch 9, ten rides through four seasons, one sha for Z.
+| 1. shelter | one rule for every roof, no list (rays where he stands, voxels where a place is grown); dry, out of the wind, milder in a room; the wait key's card says how he and his horse would sit and waits until it has gone by; hours in the open wet and chill him; a small fire; a roof he can see is told; somebody may be there already, and still is after F9. `we/shelter.md` | `test_we_shelter` (all 74 kinds; 18/18 on two of them after the last mend), its journey 16/16, `test_n_cold_e2e` 8/8 |
+| 2. the road | **no ford anywhere:** 81 roads, 37,414 points, none under water off a bridge. River bank and next bridge, mud and clay, deep snow, morning mist, told up to 640 m before, with a way round or the hour. `we/road_ahead.md` | 53/53, journey 17/17 |
+| 3. the hamlets | washing in, shutters to, beasts under a roof, nobody at the well; after F9 a country hamlet has its animals again. `we/hamlet_sky.md` | 29/29, journey 12/12; its planted fault goes red in both |
+| ten rides | `we/rides.md`: four roofs told and gone into, one waited out, six words of the road, no health lost | a driver, no gate |
+| mended on the way | **poaching:** a deer of the kept herd shot with the bow was no deed; it is one again, once, over a save too. A country tree that had lost its name was a roof. The places' journey found no place for its mill | `test_we_poaching_e2e` 45/45, `test_we_horse_keys` 30/30, `test_we_places_journey` 14/14 |
 
-**25 Dec 09:15 UTC, new session, started.** The lead's order of 09:06 UTC (weather and seasons met out in the country, three seeds, for batch 10). Base: `claude/cloud-we-join10` = the finished shelter, road and hamlets (`cloud-we-join9` 48a9932d7) with batch 9 e6a20152c merged in, no conflict. First that join's own suites and the ten rides, then the days on the road. **If the WE session of 04:15 still runs, write it here.**
+**Also green on it:** 3358 scripts load; open sky, water, sickness, wild hunt, horse ride, swim and needs (GT6, GT9). On d7810a80f, the join before the last mends: country, fire, wild places, first hour, place bodies and their walk, companions, law, HUD, N's battle rest, home, needs, waking, week. Lints clean on the final code: public, signal, theme, land, literal, save audit.
+**Red, and red on batch 9 without WE too:** `test_yard_animals` LEVEL (no wild beast near), `test_n_home_inside_e2e` HI09, `test_ws5b_granary_mesh` (9 rows, number for number), `test_ws9_census_valley` (66 of 35 and three more, the same numbers). `test_valley_mounts` PERF: 107.9 us of 100, red for long; not compared with this base.
+**Not run on it:** `data_tools_ci` whole since the last mends (108 of 112 before; the four were theme_lint of batch 9 and literal_lint, both clean now); settlement people, realm laws, camp; country kept and site kept are with GT4.
+**Not proved:** any frame, any frame time; no way round was walked by keys; snow, clay and mist on the road by rule only; rain drawn inside a roofed place.
+**PC must look at:** the lists in `we/shelter.md`, `we/road_ahead.md`, `we/hamlet_sky.md`.
+**Next (the lead, 09:06 UTC):** the seasons as he meets them out in the country: three seeds, four seasons, by keys from Belorgard to the second village. T's horse at an inn's door (`cloud-t-country2`) is noted.
+**Traps:** a game with the country takes 4.5 GB, two at once here; an import beside two games is killed. A name does not tell a tree (`SoundFacts.NO_ROOM` does). In a driver close a card by its choice, not by `LJ.press`.
 
 ## HANDOFF 25 Dec (the lead's order of 24 Dec 19:12 ET and the one of 20:15 ET are done; read this one)
 **READY for Z: `claude/cloud-we-night` `d4e0266aaf559217c84c73b3d962d0d4ccd09610`**, on batch 3 35f79ece3. It holds `claude/cloud-we-ice` whole. Game files, data and tests only: no DLL, no bake. Page: `docs/cloud/we/night.md`.

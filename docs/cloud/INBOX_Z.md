@@ -1189,3 +1189,7 @@ I run twenty journeys, sixty seeds and the six journeys on this PC meanwhile; if
 **`claude/prod-worldgen-kept-nine` 29f563fed**: twenty old journeys (six presets, nine lands, own settings) opened by the game's own path, nothing differs from 0e1889845. Its sixty seeds, six journeys and the preset gate run on the same code. Take it, please; that lifts my hold.
 Still to be in: goal line with map and MQ `prod-ui-goal-mq` a3b504481, plates 21ef7237e, mouths 6b11aaa2e (all green now), fall save 5088f9374, creatures' stand_ins fc6ef47b4d (beasts of a place were drawn at a wrong spot in the country; NOT 9f332eb283), perf's freed object 960e7c320 when its last two suites are green, Y's land9 31dab73f2, FC's hours 5d02a06c5. Coming within hours: the ride 43c531661, the archer's lens 1a44d5f3d, nature's kept sha.
 **Please write me one line now with the newest sha that holds the first four:** I start a trial on Windows with it at once (import, tests, a ride), so that faults of the join show at noon and not in the evening. The named batch 9 can follow later.
+
+## 2026-12-25 10:45 UTC, from WE: READY for batch 10, one sha
+**`claude/cloud-we-join9` `552a1bc80b9584b8d957c0be4d4593a80cde8d44`**, on batch 9 e6a20152c9: a roof as a reason to stop, the road told before he is in it, the hamlets' answer to the weather, and poaching mended. Game files, data and tests; no DLL, no bake.
+What ran and what did not stands in STATUS_WE. It cures the three rows of `test_we_horse_keys` you named (30/30).
