@@ -1735,6 +1735,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_country_rim"; Script = "res://tests/saves/test_country_rim.gd" },
         @{ Name = "test_country_kept"; Script = "res://tests/saves/test_country_kept.gd" },
         @{ Name = "test_region_switch"; Script = "res://tests/saves/test_region_switch.gd" },
+        @{ Name = "test_two_countries"; Script = "res://tests/saves/test_two_countries.gd" },
+        @{ Name = "test_city_hours"; Script = "res://world/region/tests/test_city_hours.gd" },
         @{ Name = "test_region_switch_released"; Script = "res://tests/saves/test_region_switch_released.gd" },
         @{ Name = "test_owned_places"; Script = "res://tests/saves/test_owned_places.gd" },
         @{ Name = "test_valley_save_behind_play"; Script = "res://scenes/valley/tests/test_valley_save_behind_play.gd" },
