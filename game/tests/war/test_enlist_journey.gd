@@ -132,7 +132,7 @@ func _card_text() -> String:
 		return ""
 	var out: Array = []
 	_texts(c, out)
-	return " / ".join(out)
+	return " / ".join(out).replace("coppers", "copper")      # the cards count "1 copper, 15 coppers"; the rows below ask for the numbers
 
 
 func _texts(n: Node, out: Array) -> void:
