@@ -182,11 +182,16 @@ func bare(r: Rect2) -> Array:
 	return out
 
 
+const TUFTS := 0.46
+
+
 static func in_bare(list: Array, x: float, z: float) -> bool:
 	for b: Array in list:
 		var q := Vector3(x - (b[0] as Vector2).x, 0.0, z - (b[0] as Vector2).y).rotated(Vector3.UP, -float(b[1]))
 		var h: Vector2 = b[2]
 		if absf(q.x) < h.x and absf(q.z) < h.y:
+			if b.size() > 3 and bool(b[3]) and VoxelVolume.value_noise(x / 2.6, z / 2.6, 611) > TUFTS:      # an old field: tufts between the trodden earth
+				continue
 			return true
 	return false
 
