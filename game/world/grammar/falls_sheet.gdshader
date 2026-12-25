@@ -43,6 +43,11 @@ void fragment() {
 	// The boil keeps its lumps: lit crowns over blue-grey hollows, never one white sheet.
 	col = mix(col, foam_color * mix(0.66, 1.04, smoothstep(0.30, 0.75, boil)), foam * 0.92);
 	white = max(white, foam);
+	// Before the lip it is still the river, dark and smooth, a few pale lines drawn toward the fall; it breaks into white as it bends.
+	float still = 1.0 - smoothstep(0.10, 0.75, fall + (strand - 0.5) * 0.5);
+	still *= 1.0 - smoothstep(4.0, 5.2, UV.y);
+	col = mix(col, mix(vec3(0.040, 0.105, 0.100), body_color * 0.6, smoothstep(0.62, 0.9, fine) * 0.35) * (0.72 + 0.56 * boil), still);
+	white *= 1.0 - still;
 	float edge = cover * 1.5 - (1.0 - strand) * 0.9;
 	float alpha = smoothstep(0.0, 0.18, edge);
 	if (veil > 0.5) {
@@ -54,6 +59,6 @@ void fragment() {
 	ALBEDO = col * gain;
 	ALPHA = alpha;
 	ROUGHNESS = mix(0.35, 0.8, white);
-	SPECULAR = 0.35;
-	BACKLIGHT = vec3(0.10, 0.14, 0.15);
+	SPECULAR = mix(0.35, 0.15, still);
+	BACKLIGHT = vec3(0.10, 0.14, 0.15) * (1.0 - still);
 }

@@ -2094,6 +2094,7 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 					else:
 						at = w.settled(at)
 				hb.place(at, ValleyMountSave.horse_yaw(h))
+				hb._down_at = Vector2(at.x, at.z)      # she may have been saved under a ledge she had just gone down
 				if String(h["state"]) == "ridden":
 					ride_id = hid
 	if _dealings() != null:

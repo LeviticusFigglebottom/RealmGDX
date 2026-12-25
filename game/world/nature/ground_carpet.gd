@@ -869,7 +869,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var hab := habitat(mat, river)
 			if hab == "":
 				continue
-			if home and fld.height_at(x, z) < fld.water_level + 0.04:
+			if home and (fld.height_at(x, z) < fld.water_level + 0.04 or (river < 0.0 and z < ValleyLandscapeBuilder.FALLS_LIP_Z)):      # (above the falls the open country's river runs in its bed)
 				continue
 			var sub: Array = subs[mini(int((z - oz) * 0.5), 3) * 4 + mini(int((x - ox) * 0.5), 3)]
 			if float(sub[8]) < 1.0 and hab != "shore" and NatureDesign.h2(gi, gj, sal + 9) > float(sub[8]):

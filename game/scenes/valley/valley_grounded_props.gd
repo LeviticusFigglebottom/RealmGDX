@@ -302,6 +302,10 @@ func _gather_keepouts() -> void:
 				_keep.append(Vector3(p.x, p.y, maxf(float(st.get("radius", 0.0)), 1.5) + 0.5))
 		for ep: Array in ls.site_plan.extra_pads:
 			var c: Vector2 = ep[0]
+			if ep.size() > 8:                     # a trodden way: kept free along it
+				for w4: Vector4 in ep[8]:
+					_keep.append(Vector3(w4.x, w4.z, w4.w + 0.5))
+				continue
 			var h: Vector2 = ep[4] if ep.size() > 4 else Vector2.ZERO
 			if h != Vector2.ZERO:
 				_keep_rects.append(Rect2(c - h, h * 2.0))

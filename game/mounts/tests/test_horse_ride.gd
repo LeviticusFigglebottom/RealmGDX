@@ -12,6 +12,8 @@ extends SceneTree
 ##            carries momentum (a released gallop runs on; the travel direction lags the heading in a bend)
 ##   SLOPE    she climbs a 20 degree hill, refuses a 50 degree face and a 2 m drop, and never ends up above the foot
 ##            of the face
+##   LEDGE    what she goes down she comes up again (90 cm of bare ground), and by herself where the key is held for home; a face of
+##            1.3 m stays shut, a fence at the ledge's foot or on it too, and a hollow she did not go down into. Planted: without the rule she stays in it
 ##   WATER    shallow water slows her to a wade; deep water is refused
 ##   ROAD     a road bed adds the road bonus
 ##   CALL     called from 60 m over rolling ground she comes within call_arrive_m in under 15 s, round a cliff in the way
@@ -43,6 +45,8 @@ class Ground extends HorseTerrain:
 				return -maxf(0.0, absf(x) - 0.7) * tan(deg_to_rad(50.0))
 			"cliff50":
 				return maxf(0.0, (x - 10.0) * tan(deg_to_rad(50.0)))
+			"hollow", "hollow_deep":            # 90 cm down at x 4; at x 10 up again, 90 cm or 1.3 m
+				return -0.9 if x > 4.0 and x < 10.0 else (0.4 if kind == "hollow_deep" and x >= 10.0 else 0.0)
 			"drop":
 				return 0.0 if x < 10.0 else -2.0
 			"rolling":
@@ -456,10 +460,49 @@ func _gate_wall() -> void:
 	side.free()
 
 
+func _gate_ledge() -> void:
+	const X := Vector3(1, 0, 0)
+	for row: Array in [["comes up again the way she went down", "hollow", 0.0, true, -1.0, true], ["planted: without the rule she stays below", "hollow", 0.0, false, -1.0, false],
+			["and up the other side, if it is no higher", "hollow", 0.0, true, 1.0, true], ["a face of 1.3 m stays shut", "hollow_deep", 0.0, true, 1.0, false],
+			["a fence on the ledge stays shut", "hollow", 3.6, true, -1.0, false], ["a fence at its foot stays shut", "hollow", 4.5, true, -1.0, false]]:
+		var hb := _horse(row[1])
+		HorseBody.up_again = row[3]
+		for _i in 600:
+			hb._step(X, false, false, DT, true, true)
+			if hb.global_position.x > 7.0:
+				break
+		var below := hb.global_position.y < -0.8
+		var fence: StaticBody3D = null
+		if float(row[2]) > 0.0:
+			fence = _wall(Vector3(row[2], (0.0 if float(row[2]) < 4.0 else -0.9) + 0.6, 0.0), Vector3(0.12, 1.2, 60.0))
+			await physics_frame
+			await physics_frame
+		var high := -9.0
+		for _i in 900:
+			hb._step(X * float(row[4]), false, false, DT, true, true)
+			high = maxf(high, hb.global_position.y)
+			if absf(hb.global_position.x - 7.0) > 6.0:
+				break
+		_ok("LEDGE", row[0], below and (high > -0.1) == bool(row[5]), "below %s, highest %.2f, at x %.1f" % [below, high, hb.global_position.x])
+		HorseBody.up_again = true
+		hb.free()
+		if fence != null:
+			fence.free()
+	var set_down := _horse("hollow")
+	set_down.place(Vector3(7.0, 0.0, 0.0), -PI * 0.5)
+	_drive(set_down, 8.0, -X)
+	_ok("LEDGE", "a hollow she never went down into is no way up", set_down.global_position.y < -0.8, "y %.2f" % set_down.global_position.y)
+	set_down.free()
+
+
 func _run() -> void:
 	print("== prod-mount: the horse's ride ==")
 	if OS.has_environment("COME_ONLY"):
 		await _gate_come()
+		quit(_failed)
+		return
+	await _gate_ledge()
+	if OS.has_environment("LEDGE_ONLY"):
 		quit(_failed)
 		return
 	await _gate_wall()

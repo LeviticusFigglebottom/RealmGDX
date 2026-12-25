@@ -300,7 +300,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Belorgard's ground, plots and growth are the journey's home land, whatever the switches say today: the houses, chests and
 	# heroes of its saves stand on it. (A country of another seed does not yet join its rim: owed before the country is on.)
 	var ground_seed := world_seed_val
-	var land_rev := ValleySession.GROUND_REV
+	var land_rev := int(opts.get("land_rev", ValleySession.GROUND_REV))
 	if session != null:
 		land_rev = session.home_land_rev        # the other hamlets' own basins as well: all are cut from one field
 		if hamlet_idx == 0:
@@ -423,6 +423,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		overworld.built_ground = built
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
+		overworld.built_waters.session_fn = get.bind(&"session")
 		if region != null:
 			region.focus_fn = _region_focus_points
 			region.priority_fn = held_points
@@ -1952,6 +1953,10 @@ func query_water_y(w_pos: Vector3) -> float:
 func natural_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite():
 		return -INF
+	if overworld != null and overworld.built_waters != null and not in_dungeon(w_pos):
+		var basin := overworld.built_waters.level_at(w_pos)
+		if basin > -INF:
+			return basin
 	if in_dungeon(w_pos):
 		var dslot := dungeon_slot_at(w_pos)
 		if site_dungeons != null and site_dungeons.has_site(dslot):

@@ -74,6 +74,13 @@ const SINCE_SLOPES: Array[Vector2] = [Vector2(-76.5, 2.1), Vector2(-87.4, 11.6),
 const SINCE_RACE: Array = [
 	[Vector2(-74.9, 3.5), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 4.3), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 5.1), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 5.9), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 6.7), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 7.5), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 8.3), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 8.9), 0.4, F.Mat.MUD, 0.35, 0.5],
 	[Vector2(-85.0, 16.8), 0.7, F.Mat.GRAVEL, -0.9, 0.8], [Vector2(-84.2, 17.5), 0.7, F.Mat.GRAVEL, -1.4, 0.9]]
+## With F.HORSE_REV the way to the watering place is one horses and carts have trodden: along under the road and down, 1 m in 3.5, wide
+## enough for two. The old path fell 3 m in 5, in steps of half a metre: a horse went down it and could not come up
+## (tests/world/test_horse_comes_back.gd). [x, metres over the water, z, half its width], from the road down.
+const HORSE_WAY: PackedVector4Array = [Vector4(-84.8, 3.35, 9.6, 1.6), Vector4(-83.0, 2.9, 10.9, 1.8), Vector4(-81.0, 2.25, 11.7, 1.6), Vector4(-79.0, 1.6, 12.2, 1.4), Vector4(-76.4, 0.75, 12.3, 1.4), Vector4(-75.2, 0.35, 11.2, 1.4)]
+const HORSE_WAY_M := 1.1             # so wide it runs out into the bank
+## The steps of the old path, which it takes the place of.
+const TILL_HORSE: Array[Vector2] = [Vector2(-79.3, 10.9), Vector2(-78.2, 11.5), Vector2(-77.4, 11.9), Vector2(-76.7, 11.9), Vector2(-76.1, 11.5)]
 ## The washing stones an older ground has as steps up the bank south of the bridge: that bank is laid as a slope now, and walked.
 const TILL_RACE: Array[Vector2] = [Vector2(-76.9, 1.9), Vector2(-76.5, 2.1), Vector2(-76.1, 2.3)]
 ## Levelled standing places on the natural slopes for things that must stand near a certain spot (ValleyGroundedProps): the bank is
@@ -266,6 +273,16 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 		extra_pads.append([Vector2(-78.6, 2.0), 0.3, -1, wl + 2.9, Vector2.ZERO, 5.0, false, 0.75])
 	for wp: Array in watering(landscape.land_rev):
 		extra_pads.append([wp[0], wp[1], wp[2], wl + float(wp[3]), Vector2.ZERO, wp[4], true])
+	if landscape.land_rev >= F.HORSE_REV:
+		var way := HORSE_WAY.duplicate()
+		var mid := Vector2.ZERO
+		for k in way.size():
+			way[k].y += wl
+			mid += Vector2(way[k].x, way[k].z) / way.size()
+		var far := 0.0
+		for w4 in way:
+			far = maxf(far, mid.distance_to(Vector2(w4.x, w4.z)) + w4.w)
+		extra_pads.append([mid, far, -1, wl, Vector2.ZERO, HORSE_WAY_M, true, 0.0, way])
 	if newest:                                             # under the arch the path runs along one straight cut in the bank: the round pads bit a saw's edge into it
 		extra_pads.append([Vector2(-75.375, 6.0), 0.0, F.Mat.MUD, wl + 0.35, Vector2(0.625, 3.25), 0.001, true])
 	for k in RACE.size() - 1:
@@ -440,8 +457,23 @@ func _on_road_bank(p: Vector2) -> bool:
 ## WATERING as a ground of that number has it.
 static func watering(land_rev: int) -> Array:
 	if land_rev >= F.RACE_REV:
-		return WATERING.filter(func(w: Array) -> bool: return not TILL_RACE.has(w[0])) + SINCE_RACE
+		return WATERING.filter(func(w: Array) -> bool: return not TILL_RACE.has(w[0]) and not (land_rev >= F.HORSE_REV and TILL_HORSE.has(w[0]))) + SINCE_RACE
 	return WATERING if land_rev >= F.SLOPES_REV else WATERING.filter(func(w: Array) -> bool: return not SINCE_SLOPES.has(w[0]))
+
+
+## Where feet and hooves have worn the bank bare, [place, radius]: the pads of `watering`, and the horses' way.
+static func worn_places(land_rev: int) -> Array:
+	var out := watering(land_rev)
+	if land_rev >= F.HORSE_REV:
+		for k in HORSE_WAY.size() - 1:
+			for q in 3:
+				var w4 := HORSE_WAY[k].lerp(HORSE_WAY[k + 1], q / 3.0)
+				out.append([Vector2(w4.x, w4.z), w4.w])
+	return out
+
+
+static func on_horse_way(p: Vector2, r: float) -> bool:
+	return F._trodden_at(HORSE_WAY, p.x, p.y).y < r
 
 
 ## The ground of the stair in the barrow's mouth, a pad a step. A journey begun before there was a stair gets it too: it is
@@ -470,6 +502,7 @@ const MOVED_GROUND: Dictionary[int, Dictionary] = {
 	},
 	2: {},                               # the natural slopes: a journey begun before them keeps its cells (ValleySession.home_land_rev)
 	3: {},                               # the mill race no longer cut into the pond's own bed, the bank and the path by the stone bridge: the same
+	4: {},                               # how far the falls' spray blackens the rock (heights as they were): the same
 }
 const BARROW_STAIR_REV := 1            # the number the stair in the barrow's mouth came with
 
@@ -578,7 +611,7 @@ func _bridge_verge(landscape: ValleyLandscapeBuilder) -> void:
 
 
 ## Field boundaries along the roads outside the town: drystone walls in farmland, hedges on the lanes, post-and-rail
-## by the woods. Runs break for gates every 30 to 45 m and wherever a site or another road is in the way.
+## by the trails where the ground falls away beside them. Runs break for gates every 30 to 45 m and wherever a site or another road is in the way.
 func _boundaries() -> void:
 	for rid in grammar.road_ids():
 		var cls := grammar.road_class(rid)
@@ -599,10 +632,8 @@ func _boundaries() -> void:
 				var tg: Vector2 = smp["tangent"]
 				var q := p + Vector2(-tg.y, tg.x) * float(side) * off
 				var ok := p.length() > 78.0 and absf(q.x) < 250.0 and absf(q.y) < 250.0 and _clear_of_sites(q, 1.5)
-				# Trails only get fences in stretches (every other 60 m), so the woods stay open.
-				if cls == "trail" and (int(s / 60.0) + (0 if side > 0 else 1)) % 2 == 0:
-					ok = false
-				if ok and since > gate_at:
+				# (a trail's rail stands only before a drop, VoxelOverworld.fences_of: it has no gates to break for)
+				if ok and since > gate_at and cls != "trail":
 					ok = false
 					if since > gate_at + 3.0:
 						since = 0.0
@@ -616,14 +647,3 @@ func _boundaries() -> void:
 				s += 1.0
 			if cur.size() >= 6:
 				runs.append({"type": type, "pts": cur, "road": rid})
-	# Yard fences between the cottages on the town's outer ring (pieces on a road are left out, so gates open
-	# where the roads pass).
-	for fr: Array in [[Vector2(-36.5, -7.0), Vector2(-36.5, 8.0)], [Vector2(-5.0, -36.5), Vector2(5.5, -36.5)], [Vector2(37.75, -6.5), Vector2(37.75, 9.5)],
-			[Vector2(-27.5, 20.0), Vector2(-22.0, 26.5)], [Vector2(15.5, -34.5), Vector2(27.5, -27.0)]]:
-		var fa: Vector2 = fr[0]
-		var fb: Vector2 = fr[1]
-		var fp := PackedVector2Array()
-		var fn := int(ceil(fa.distance_to(fb)))
-		for k in fn + 1:
-			fp.append(fa.lerp(fb, float(k) / float(fn)))
-		runs.append({"type": "fence", "pts": fp, "road": "town"})
