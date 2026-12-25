@@ -65,7 +65,7 @@ func _service() -> Object:
 	d.ensure()
 	# Where the town is drawn, a word or a purse is seen by those who can see it, not by all the Flagon's folk.
 	if _residents() != null:
-		d.dialogue.witness_fn = _who_sees
+		d.dialogue.witness_fn = _who_sees if d._look(player_slot).is_empty() else d.talk_witnesses      # one rule: ValleyDeeds.TALK_SEEN_M
 	var we := WeWeatherLife.on(host)                 # one mapping of this sky (WE); without it, the weather sim's word
 	var sky := we.talk_weather() if we != null else String(WEATHER_WORDS.get(_weather_state(), _weather_state()))
 	d.dialogue.overrides["weather"] = sky          # what they say of the weather is about this sky
@@ -74,14 +74,17 @@ func _service() -> Object:
 	return d.dialogue
 
 
-## Who sees what is done to `target` in talk: the drawn residents, by the rule of every deed here (CrimeWitness).
+## Who sees what is done to `target` in talk where ValleyDeeds has no eyes of its own yet: the drawn residents within TALK_SEEN_M, by the
+## rule of every deed here (CrimeWitness). A quiet word is not seen from across the square.
 func _who_sees(agent: int, target: int) -> Array:
 	var me := _player_body()
 	if me == null:
 		return []
 	var los := Callable(host.call(&"_deeds_presenter") as Object, &"_los") if host.has_method(&"_deeds_presenter") else Callable()
-	return CrimeWitness.witnesses(_store(), agent, target, me.global_position + Vector3.UP,
-		ValleyPeople.observers_from_residents(_store(), _residents()), los)
+	var at := me.global_position
+	var near := ValleyPeople.observers_from_residents(_store(), _residents()).filter(func(o: Dictionary) -> bool:
+		return Vector2(o.pos.x - at.x, o.pos.z - at.z).length() <= ValleyDeeds.TALK_SEEN_M)
+	return CrimeWitness.witnesses(_store(), agent, target, at + Vector3.UP, near, los)
 
 
 ## The weather sim's states in the dialogue grammar's words (the rest are the same).

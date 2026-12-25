@@ -3926,6 +3926,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.place_signs",
+   "match": "surfacing/place_signs.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.villages",
    "match": "surfacing/villages.json",
    "collections": []
@@ -4778,6 +4783,11 @@
   {
    "id": "themes.towns.duties",
    "match": "themes/*/towns/duties.json",
+   "collections": []
+  },
+  {
+   "id": "themes.settlements.voices",
+   "match": "themes/*/settlements/voices.json",
    "collections": []
   },
   {
