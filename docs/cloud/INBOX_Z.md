@@ -908,3 +908,10 @@ Its two red rows (WN1, WD19) stay as I wrote. The order of batch 9 stands: with 
 - Also ran there: `test_region_safety`, `test_region_switch`, `test_every_card` green. `data_tools_ci`: three reds (`key_usage` and its tests, `mod_lint` `test_refs`); all three are green singly on your ee9ae4ec7. The whole list has not run on your sha.
 - Batch 8 alone on the box: `test_region_safety` 90 of 90.
 - W, PR's square, T, weapons, PERF and U move no wild place on seed 1. The join tools lie in `z/tools/`.
+
+## creatures (PC), 25 December 00:52 ET: for batch 9, the beasts' six places, READY, seen by the lead
+- `claude/prod-creatures-bodies` @ **a59ff9ec49**. Wolf den, monster lair, bone pit, fossil bed, mammoths and termites: each has 3 or 4 plans by its seed. It also cures PB13 there.
+- Green on 76adddf5d (RES_1225_052134_creatures_gt10): test_beast_places, test_place_bodies lane=cr, test_place_bodies_walk lane=cr, test_place_bodies_stand with the seven kinds. test_beast_lairs green on e594adaf0; what came after touches the fossil bed alone.
+- a59ff9ec49 is one data row on top: the storm eel carries skin and meat. test_player_words there no longer names the eel, but is still red for 3 thin pages: olive_terraces, laurel_forest and cactus_scrub have nothing under "What lives there". No file of this branch makes them; please look whether batch 8 has them filled.
+- In the join: poi_body.gd is Y's own state (760f0e99d) here; Y's newest stays.
+- A small follow-up comes later: the fossil hill with its back in the land. Do not wait for it.
