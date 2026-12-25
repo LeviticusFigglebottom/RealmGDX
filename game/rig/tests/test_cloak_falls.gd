@@ -51,24 +51,31 @@ func _run() -> void:
 		a.queue_free()
 	for below: float in [FigureBody.CLOAK_BELOW, 0.0]:
 		FigureBody.CLOAK_BELOW = below
-		var b := await _person(["cloak"])
+		var b := await _person(["cloak"], true)
 		for way: String in WAYS:
 			var t := _boots(b, WAYS[way])
-			_ok("CF5", t.deep <= BOOT_CM, "hem %.1f under the knee, %s: a boot %.1f cm through the cloth at %s, frame %d, in %d of %d looks; the hem %.0f mm out, wanted %.0f" % [below, way, t.deep, t.at, t.f, t.looks, t.of, t.hem, t.want])
+			_ok("CF5", t.deep <= BOOT_CM and t.seen > 0, "hem %.1f under the knee, %s: a boot %.1f cm through the cloth at %s, frame %d, in %d of %d looks; the hem %.0f mm out, wanted %.0f; %d corners of the boots seen under the cloth" % [below, way, t.deep, t.at, t.f, t.looks, t.of, t.hem, t.want, t.seen])
 		VoxelRig.cloak_by_ankle = true
-		var p := _boots(b, WAYS["left"])
+		var worst := 0.0
+		var each := []
+		for way: String in WAYS:
+			var p := _boots(b, WAYS[way])
+			each.append("%s %.1f (%d)" % [way, p.deep, p.seen])
+			worst = maxf(worst, p.deep)
 		VoxelRig.cloak_by_ankle = false
-		_ok("CF6", p.deep > BOOT_CM, "hem %.1f, planted, only the ankle looked at: %.1f cm" % [below, p.deep])
+		_ok("CF6", worst > BOOT_CM, "hem %.1f, planted, only the ankle looked at: %s cm (corners seen)" % [below, ", ".join(each)])
 		b.queue_free()
 	print("CLOAK FALLS: %d of %d" % [_n - _bad, _n])
 	quit(1 if _bad > 0 else 0)
 
 
-func _person(worn: Array) -> RigActor:
+func _person(worn: Array, armed := false) -> RigActor:
 	var w: Dictionary = (Sheet.PEOPLE["owner"] as Dictionary).duplicate()
 	w.merge({"shield": "", "worn": worn, "dress": "plain"}, true)
+	if armed:
+		w.merge({"arch": "arming_sword", "shield": "heater"}, true)
 	var a := Sheet.dressed(root, w)
-	a.anim.ready = false
+	a.anim.ready = armed
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 60000 and not a.rig._full:
 		await process_frame
@@ -84,7 +91,7 @@ func _person(worn: Array) -> RigActor:
 const WAYS := {"walks": Vector3(0, 0, 1.5), "trots": Vector3(0, 0, 2.6), "runs": Vector3(0, 0, 4.7), "back": Vector3(0, 0, -2.6), "left": Vector3(2.6, 0, 0), "right": Vector3(-2.6, 0, 0)}
 const BOOT_CM := 1.0
 func _boots(a: RigActor, way: Vector3) -> Dictionary:
-	var r := {deep = 0.0, at = Vector3.ZERO, f = 0, looks = 0, of = 0, hem = 0.0, want = 0.0}
+	var r := {deep = 0.0, at = Vector3.ZERO, f = 0, looks = 0, of = 0, seen = 0, hem = 0.0, want = 0.0}
 	var skin := _corners(a.rig)
 	var v := Vector3.ZERO
 	for f in 330:
@@ -112,7 +119,11 @@ func _boots(a: RigActor, way: Vector3) -> Dictionary:
 		var deep := 0.0
 		for c: Array in skin[1]:
 			var at := _skinned(c, xf)
-			var out := (float(back.get(Vector2i(floori(at.x / 0.03), floori(at.y / 0.03)), -INF)) - at.z) * 100.0
+			var cell := Vector2i(floori(at.x / 0.03), floori(at.y / 0.03))
+			if not back.has(cell):
+				continue
+			r.seen += 1
+			var out := (float(back[cell]) - at.z) * 100.0
 			if out > deep:
 				deep = out
 				if deep > r.deep:
