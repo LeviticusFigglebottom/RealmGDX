@@ -63,6 +63,12 @@ neighbour); one played by keys as a newcomer, saved in the middle, F9, and the w
 - **The War leads out:** the levy's farm lies by the village nearest home (`ValleyStories.out_village`), and it remembers (`ValleyHamlets.mind`).
 - **They greet him** by day whenever he comes, once it is over (`greet`, 31 ends).
 
+**For batch 11, WIP on `claude/cloud-mq-hamlets11`** (from batch 10's 2671836802):
+- **One matter meets him ON the road** ("Send the cradle", `RoadCompany`, `game/world/hamlets/road_company.gd`): once a journey, by day, when a village's matter is behind him and he goes along a road that leads to a village 300 to 640 m on, somebody of the neighbour village sits by the way with a cradle and does not go on. He can walk along with them (they go at his side, wait when he stays behind, speak five times), carry it alone, or send them home. A run of HamletBook like any other, with the id `road_<hamlet>`; the body is a guest among the road's parties (`RoadLife.guests`). Two fresh readers: A and A-, "the best thing I've read from this game"; their notes are in the words since.
+- **Grave words** (AUDIT_11, 1): `resp["grave"]` and `ValleyHamlets.grave_for(lv, key)`; no greeting before them. That nothing follows them is N's half, on `claude/cloud-n-evening2`.
+- **Not begun: three matters that pay with a thing** (cloak, blade, a bed for life). W makes the list and the call (INBOX_W, 20:15 UTC); an end then gets `"gift": "<id>"`, given in `ValleyHamlets._speaks_of_it` with the word of the week, or in `_done`.
+- **The tools** that write the words and print them for a reader: `mq/tools/` on the hub (`gen_ham.py <tree>`, `paper.py`, `paper_road.py <tree> <out>`).
+
 **Who reads these words elsewhere:** N's evening at the inn (`hint`, `breath`), CT's prides (`HamletBook.runs`, `open`), U's road talk (`road`), the interface's goal line (`free_goal`, `free_point`). Do not rename them without telling these four. The work, the evening and what stays are read by nobody else.
 
 **Tests:** `test_hamlet_book` (no world, five seeds, ten planted faults), `test_hamlet_board` (what sends him out, about 20 min, any seed), `test_hamlet_play` (one matter to the week after its end, about 25 min, any seed). `-- seed=N`; the last two also take `arrive` and `after` for a short look.

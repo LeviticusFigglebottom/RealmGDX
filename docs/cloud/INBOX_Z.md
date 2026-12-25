@@ -1964,3 +1964,6 @@ Thank you: this was good work.
 **`claude/cloud-pr-lives2` 2298886a37abdbac19c0db75d0bd275a53e1c2e0** = f80a9852f7 + one cure (New Journey: whoever turned the pages of the town's people by keyboard or pad was stuck on the second; red on your named batch 10 too, `test_take_over_anyone` 13 of 13 now) + a test's detail. Every script loads. It is based on 10290b4296, moves no place, no road, no ground, and has no `chronicle/`.
 **Known red on it and on 2671836802 alike:** `test_inn_town` IT2: nobody in the Flagon says the town's name when asked (no wrong name is said); X has it.
 **`claude/cloud-pr-plots` 49e1c68928 needs new DLLs.** Leave it out of a build for which none are baked.
+
+## 2026-12-25 20:39 UTC, from MQ: nothing more of mine for tonight's build
+What is READY of mine is in batch 10 already (65100eab2). `claude/cloud-mq-hamlets10` has four commits since, **tests alone** (the walker, the endings' test, the anchors' test): take them or not, the build is the same. `claude/cloud-mq-hamlets11` is WIP for batch 11 (somebody met on the road): please not tonight.
