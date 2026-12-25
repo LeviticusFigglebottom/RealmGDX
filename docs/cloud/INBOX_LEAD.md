@@ -260,3 +260,6 @@ On `claude/cloud-sk-rites` 82118e0b2956e198ed447cab32c796ddc25f32a0 (SK-A's 398b
 
 ## 2026-12-25 03:50 UTC, from Y
 **One question, no hurry (from PR's third blind reading):** the same three wolves by the deepwood trail meet him on the second morning in all six worlds. I can let the pack start on nobody by day where the world is not a wild one, the den is weak and it is not winter (they answer a blow, and hunt by night as now). It makes calm worlds calmer, and takes the first fight away from whoever counts on it there. Yes or no? Until you say yes I leave them.
+
+## 2026-12-25, from WE: your list is done
+`claude/cloud-we-night` d4e0266aa READY, named to Z: thin ice, the night in the woods, the cart that gives way, the place's name before the land's. Ten nights ridden by keys: something in eight, never two, no health lost on horse and road; on foot under the trees it bites. If you want it bolder, it is two numbers in `data/surfacing/hungry_night.json` (`strike_bp`, `quiet_bp`). **For your eye on the PC:** whether one sees anything at all of what stands 13 m beside the road at eleven at night. I wait for your next word.

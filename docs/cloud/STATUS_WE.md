@@ -4,17 +4,25 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **25 Dec 00:15 UTC, new session, started.** Order of 24 Dec 19:12 ET. Working on Z's `cloud-z-batch3` 35f79ece3 (it holds pt3 ec5216f17, WE's ice, PR's hungry night, U's next6). First IL3 (`claude/cloud-we-ice`), beside it the night of the open country (`claude/cloud-we-night`), then the meeting on the road.
 
-## HANDOFF 25 Dec (01:50 UTC; read this one)
-| Branch | Commit | What | State |
-|---|---|---|---|
-| `claude/cloud-we-ice` | `07927f1d01989bc6d31a4053dd130c33f909a7e8` | IL3 (thin ice at a bank that dips under the water), SJ9 (a tree's crown is no roof), three tests | **READY** for Z, on batch 3 35f79ece3, game files only |
-| `claude/cloud-we-night` | `758c36ace` | the wood by night, the cart that gives way, lights after dark; `cloud-we-ice` in it | neighbours still running, then READY |
+## HANDOFF 25 Dec (the lead's order of 24 Dec 19:12 ET and the one of 20:15 ET are done; read this one)
+**READY for Z: `claude/cloud-we-night` `d4e0266aaf559217c84c73b3d962d0d4ccd09610`**, on batch 3 35f79ece3. It holds `claude/cloud-we-ice` whole. Game files, data and tests only: no DLL, no bake. Page: `docs/cloud/we/night.md`.
 
-**Ran on `cloud-we-ice`:** `test_we_ice_lands` 13/13, `test_we_ice_e2e` 22/22, `test_we_sickness_journey` 30/30 with the country on, `test_we_open_sky_journey` 18/18; `test_we_settlement_sky`: its SS11 rows green, no row red.
-**Ran on `cloud-we-night`:** `test_we_wood_night` 12/12 (by keys; F5/F9; road, wood, light, gallop; the old silence planted), `test_road_meet` 13/13, `test_we_road_meet_e2e` 4/4 (on foot and in the saddle), `test_hungry_night` 13/13 (HN11 asks of the hungry night alone now), `test_valley_life` 17/17, first_evening, z_first_hour green. `data_tools_ci` 105 of 109: three were mine (the traffic's old 30 % by night, mod_lint's fixture twice) and are mended and green by themselves; the fourth, **op_lint, `settlement_dress.gd::_bytes`, is not WE's** (the file came with 85cb80fd4).
-**Causes, for whoever meets them again:** a cart and a rider stood nose to nose because a cart stops for anybody within 2.4 m of its line and never leaves the line. Under every tree there was no snow, no mud and no lightning, because a ray upward took the crown for a roof.
-**Next:** (1) the ten nights by keys (`tests/we/we_ten_nights.gd`) counted and written here; (2) the neighbours; (3) when look draws from `lk_pal(slot, 155)`: a walk through a winter's coming; nothing new without the lead's word.
-**PC must look at:** the list in `docs/cloud/we/night.md`. No frame was drawn here.
+| Order | What it is now | Proof (Linux headless, NOT GPU-verified) |
+|---|---|---|
+| 1. IL3 | the bank dips under the water before the ice; wet feet for one frame were taken for a swimmer's | `test_we_ice_lands` 13/13, `test_we_ice_e2e` 22/22 |
+| 2. the night | one thing awake in a wood, on PR's hungry night: told, heard, seen, then let by or not; light, fire, horse, lamps, doors. Families: U did them, farmers and lights as well at my asking; the valley's own walkers are half as many by night, with lanterns | `test_we_wood_night` 12/12 by keys; `test_hungry_night` 13/13; **ten nights ridden by keys, 29 km: something in 8, two in none, no health lost** |
+| 3. head on | a cart turns out to its right, slows, does not stop, says a word; it goes round one who stands there | `test_road_meet` 13/13, `test_we_road_meet_e2e` 4/4 on foot and mounted, nose to nose planted |
+| two greetings | the place first and whole, the land's word after it | `test_region_entrances` 49/49, `test_we_open_sky_journey` 20/20 |
+| T's SJ9, N's SS11 | a tree's crown was a roof: no snow, mud or lightning under a tree; SS11's draw | `test_we_sickness_journey` 30/30 with the country on; the SS11 rows green |
+
+**Also green:** 3044 scripts load, valley_life 17/17, first_evening, z_first_hour, wild_evenings_journey, wild_encounter_save, item_loop, sk_might, road_breaks, voice_lines, realm_watch_valley, we_roads_e2e, hud_layout 136, p1_ui_detox 20.
+**Which sha:** the wood, the scripts and `data_tools_ci` ran on the last code; the others on commits of this branch before it. Only the wood's two numbers (how often) and the HUD's keeping of a place's name came after most of them.
+**Red, and not this branch's:** `data_tools_ci` 108 of 109, op_lint on `settlement_dress.gd::_bytes`, the same on batch 3 without WE; `test_ai_round_three` PERF-02, the same numbers on batch 3 side by side.
+**Not settled:** `test_n_fights_e2e` (N's). Its row "PARLEY, the camp's men see him" was red in both whole runs here and green in the one on batch 3; its part alone, side by side, is green on both. In the whole run it is dark by then and he passes them at 14.9 m. I hold it for the dark and not for this branch, and have not proved it. "CAMP, planted" is red now and then on both.
+**Not run:** the core list as a whole; `test_z_long_play`; a second seed of the ten nights; ten nights on foot.
+**Next:** (1) when look draws from `lk_pal(slot, 155)`: a walk through a winter's coming, card, ground and feet saying the same; (2) nothing new without the lead's word.
+**PC must look at:** the list in `we/night.md` (eyes beside the road at 13 m, beasts among trunks, the cart turning out).
+**Traps:** a country journey takes 4 to 5 GB, two at once are safe on 15 GB, three were killed three times tonight. A test that empties `config_overrides` gets the wood's night now: `HungryNight.wood_on = false`.
 
 ## HANDOFF 24 Dec, older (22:50 UTC; the tables below it are older)
 | Branch | Commit | What | State |
