@@ -14,6 +14,31 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **25 Dec 20:15 UTC, new session, started; this one carries on.** The lead's decisions of 20:08 UTC. (1) mud later, sleet and thaw by name: `claude/cloud-we-mud`, on batch 10 as named (2671836802) with `cloud-we-underfoot` 759e5e061 in it. (2) the day's length by the season: `claude/cloud-we-daylight`, the list of readers first, `we/daylight.md`. If another WE session is awake: please write it here and start nothing.
 
+## HANDOFF 25 Dec, 21:00 UTC: FINISH AND PAUSE (newest; for a new session on another account, read this one first)
+| Piece | Branch, sha | Base | State |
+|---|---|---|---|
+| mud later, sleet foretold, the thaw truly heard | `claude/cloud-we-mud` `46a2b6a00f1e26f9afee2227a1c786034924ff13` | batch 10 as named, 2671836802; `cloud-we-underfoot` 759e5e061 is in it and nobody needs that any more | **READY**, batch 11; small |
+| the day's length by the season | `claude/cloud-we-daylight` `03f5ac3042d21184c27374636713b8a9622fb58c` | the sha above | **the light's half is done and green; not READY for a build by itself:** the people's half (N) and the pictures are out. Batch 12 |
+
+Neither moves a place, a road or the ground; no `chronicle/`, no DLL, no bake; new class `DayLight`, so `--import`. All on Linux headless, **nothing drawn, nothing heard, NOT GPU-verified**. Pages: `we/underfoot.md` (table before and after), `we/daylight.md` (the list of every reader of a fixed hour, what is built, what is open).
+
+**Proved on the mud sha:** `test_we_underfoot` 16/16 (rules and by keys, planted), roads journey `test_we_roads_e2e`, road ahead, roads unit, weather acts, weather lands, sight, people's voice. `data_tools_ci`: see the line under this handoff.
+**Proved on the daylight branch** (its last two commits add only the join with mud, and a line in the test list; the suites marked * ran before the join): every script loads; `test_we_daylight` 11/11 * (a New Journey in winter, dark at 17:30 with the stalls kept, F5 and F9, summer light at 20:30, planted); day clock, first look, opening hour, open sky unit, land haze, world sound, calendar, waking unit, wild keep out *; table sets, spell traces, beast places; lints op, theme, voice, literal, land, public, copy, raw rng.
+**Tests changed:** road ahead C (the wet of its clay case 5000 to 6000, for wet earth is no mud so soon now); day clock START takes "Early Dawn" too and ARC runs without a day of the year; first look asks at the sun's hours, for its journey opens in autumn.
+**Red, and red without the daylight branch too:** `test_story_hours` SH6, `test_yard_animals` LEVEL, `test_places_voice` (six places without a recipe: olive_terraces, laurel_forest, cactus_scrub, geode, ziggurat, blight; for AU).
+**Red, not compared:** `test_fauna_ecology_integrated` on the daylight branch, cause not looked at. **Ran out of the time I gave them, no red before it:** `test_hungry_night`, `test_backlog_pois_integrated`, `test_live_play_fixes_b`.
+**Never run on daylight:** `data_tools_ci` whole, `test_w_day_enough_winter_live` (I expect DE4 red: home before dark), `test_n_time_e2e`, `test_z_stations_purse`, `test_first_morning`, captives, wayside, the core list, any frame.
+
+**Next, in order**
+1. The daylight branch: the four suites above that timed out or are red, then the list "never run".
+2. With N: the wait card ("first light" is 07:00 and in midwinter the sun comes at 08:00; 13 hours do not span a winter night), the texts "from dusk (18:00)", watch, camps, companions. `we/daylight.md` names each.
+3. Frames for the lead: Belorgard at 17:30 and 08:15 in midwinter, 20:45 and 04:50 in midsummer; the sun's height and shadows there.
+4. Sleet as it is drawn (look). The roof on every kilometre is only a row, `test_we_roof_every_km`; it asks from country number 3 on.
+
+**Decisions of the lead that hold (20:08 UTC):** the wet of the ground is one number, only what he feels as mud begins later; laid roads and yards are never mud; sleet by name and before he is cold; midsummer light 04:45 to 21:15, midwinter 08:00 to 16:15; people keep their clocks of work; old journeys may have it too.
+**Traps:** whoever asks about light uses `DayLight.sun_hour(h)` and keeps his own numbers; whoever asks about work does not. `DayLight.today` is NAN with no world, then both are the same: a test that wants a season sets it and puts NAN back. `WeatherActs.lies` is the one answer for what lies under foot. Three games at once are the box's limit. The hub's inboxes clash when two append: `docs/cloud/INBOX_*.md merge=union` in `.git/info/attributes`. `scipy` is not in the box and `audio_audit tests` wants it (25 of 25 with it).
+**Others wait for from WE:** N for `DayLight` (it stands, `rise_h`, `set_h`, `sun_hour`); Z for nothing more.
+
 ## HANDOFF 25 Dec, 17:15 UTC (batch 10 with look's snow; read this one)
 **READY for Z, batch 10: `claude/cloud-we-join11` `a3c6a1506f2b19caefdaf225ba7fb6a97427360a`**, on `cloud-z-batch10` a8d79cee56. In it: `look-weather` 373164fcdd and `look-land-cap` 7ca677b33f, conflicts settled. No `chronicle/`, no DLL, no bake; `--import`.
 

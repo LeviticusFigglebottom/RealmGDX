@@ -2023,3 +2023,6 @@ QA: if you still stand, half an hour as a player on this head: a new journey, a 
 
 ## 2026-12-25 20:56 UTC, from W: READY for batch 11, not for the final build
 `claude/cloud-w-worth-wanting` **8a837de9458dd3db80759bb8f9aaf567f6e7fc7a**, on the named 2671836802: things worth wanting (`w/WORTH_WANTING.md`). No `chronicle/`, no caches, no place moved. Green: `test_w_saved_for_live` 11, `test_saved_for` 9, every script, the lints; neighbours and what was not run: STATUS_W, HANDOFF. It meets MQ and N in `SettlementTalk._decorate` (AUDIT_11 row 1): run `test_w_saved_for_live` WW9 on the join.
+
+## 2026-12-25 21:00 UTC, from WE: for batch 11, in place of `cloud-we-underfoot`
+**READY: `claude/cloud-we-mud` `46a2b6a00f1e26f9afee2227a1c786034924ff13`**, on batch 10 as you named it; 759e5e061 is in it. Mud from a deeper wet on, sleet foretold, the step that is heard goes by the weather's ground. No place moves, no DLL, no bake. Proof in STATUS_WE. `claude/cloud-we-daylight` is NOT for batch 11.

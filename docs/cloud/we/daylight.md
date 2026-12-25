@@ -1,8 +1,20 @@
 # WE: the length of the day by the season (25 December). The list first, for N and everybody
 
-The lead's word of 20:08 UTC: midsummer light from about 04:45 to 21:15, midwinter from about 08:00 to 16:15, even between, dusk and dawn longer in summer, the sun's arc with it; people keep their clocks of work, so lamps are lit at work in winter. Branch: `claude/cloud-we-daylight` (batch 12). Nothing is changed yet; what stands below is what reads a fixed hour today, by reading and grep, not by running.
+The lead's word of 20:08 UTC: midsummer light from about 04:45 to 21:15, midwinter from about 08:00 to 16:15, even between, dusk and dawn longer in summer, the sun's arc with it; people keep their clocks of work, so lamps are lit at work in winter. Branch: `claude/cloud-we-daylight`.
 
-## How I will build it
+## Where it stands (25 December, 21:00 UTC): list B and the sound are built, list C is untouched
+| of the clock | midsummer | first of autumn | midwinter | first of spring |
+|---|---|---|---|---|
+| sunrise | 04:45 | 05:14 | 08:00 | 07:31 |
+| sunset | 21:15 | 20:31 | 16:15 | 16:59 |
+
+- A New Journey opens in early autumn (old_empire: sunset near 20:00, by reckoning).
+- `DayLight.today` is set by the sky from the weather's snapshot (`year01`). **With no world standing it is NAN and the sun's hours are the clock's,** so bare unit tests keep today's numbers.
+- Built: the sky's eight curves, sun and shade, heat, dawn mist, lamps, lanterns, sight, stealth, goals and places by night, hungry night, wolves and lairs, encounters, herds, yard beasts, fauna, dens, wayside, birds over places, mirages, captives, digging, hiding, fishing and hunting, table candles, beacons, the opening card's words, the post's "after dark", every bird and insect call (a new number `sun` beside `hour` in `data/audio/places.json`).
+- **List B, not built:** the self-contained sims (`astronomy_omens_sim`, `underworld_heist_sim`, `boss_encounter_sim`, `fauna_ecology_sim`, `maritime_shipping_sim`, `optics_sim`), plotters' dark hours (`plot_thread`, 21 to 04), `spatial_acoustics_director`'s dawn chorus, `valley_open_sky`'s two evening signs.
+- **For N or for the lead, open:** the wait card's "until dusk" (18:00) and "until first light" (07:00) are the clock's yet, and in midwinter 07:00 is dark (sun at 08:00); `MAX_WAIT_MIN` of 13 hours does not span a winter night; the texts with "from dusk (18:00)"; the gaols', watch's and companions' nights; the journey that opens at 15:00 has an hour and a quarter of light in midwinter. For W: `test_w_day_enough_winter_live` DE4 (home before dark) will want another hour of leaving; not run.
+
+## How it is built
 1. **One source, `DayLight`** (`game/world/weather/day_light.gd`): sunrise and sunset by the day of the year, and `sun_hour(hour, day)`: which hour of TODAY'S sky (sunrise 05:30, sunset 19:00) this hour of that day looks like. Every curve that is about light keeps its own numbers and is only asked with `sun_hour(h)` in place of `h`. So nobody's tuning is lost, and the sky and the rules cannot drift apart.
 2. **Light follows the sun (list B, and E where it says light):** the sky, lamps, lanterns, sight, wolves and the hungry night, night encounters, beasts, birds, mist, places "by night".
 3. **Work stays on the clock (list C):** shops, inns, court, council, ferry, watch shifts, bells, curfews, meals, sleep. No number there is touched by WE.
@@ -12,7 +24,7 @@ The lead's word of 20:08 UTC: midsummer light from about 04:45 to 21:15, midwint
 ## For N: the people's half is yours
 List C, and these on the line between: town bells and field work (already by season, but in whole hours: winter dusk bell 17, the sun goes at 16:15), companions' and road camps (18:00, 21:00: do they stop when it is dark?), candles on tables, who carries a lantern to work in the morning. `DayLight` gives you `rise_h(day)`, `set_h(day)` and `is_dark(hour, day)`: please take the light from there and keep no hour of your own. I touch none of your files but where list B names a lantern that asks `is_night()`; that goes through `ValleyClock` and changes in one place.
 
-## The list
+## The list (as it was before this branch, by reading and grep)
 READERS OF FIXED DAY HOURS: the tree (HEAD e6e752ae90). Read only; nothing was run.
 Paths: `W/` = game/world/, `V/` = game/scenes/valley/, `G/` = game/, `D/` = data/.
 Marks: [o] = I read the code round it. [g] = I saw only the grep line. [d] = data value seen.
