@@ -3,6 +3,8 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **9 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
 
+- `test_player_words` PW1: one thin page of 926: `bestiary:storm_eel`, its "Carries" has no text. It is the bestiary's (an entry of the storm eel without loot words), not the map's; no row of a tree without this branch was run.
+
 ## Red
 - `test_player_words` rc 1, 129 s, 0 SCRIPT ERROR, peak 3688 MB, 2 beside at start
     - [FAIL] [PW1] every page of the codex in plain words -- 926 entries, 12 about the program left out, 0 words, 1 thin

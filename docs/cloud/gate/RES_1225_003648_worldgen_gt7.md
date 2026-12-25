@@ -3,6 +3,8 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
+- `test_every_place_stands_b` was killed for memory at 99 s, no verdict; it runs again. `_c` green in 334 s.
+
 ## Red
 - `test_every_place_stands_b` rc -9 (killed, memory?), 99 s, 0 SCRIPT ERROR, peak 3699 MB, 2 beside at start
     - no FAIL line; last lines:
