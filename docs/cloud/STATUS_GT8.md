@@ -144,3 +144,4 @@
 - heartbeat 2026-12-25 03:51 UTC: running v5.test_barrow_ways_round v5.test_db_judge v5.test_site_dungeon_plan v5.test_wide_bodies; 7 parts waiting
 - heartbeat 2026-12-25 04:06 UTC: running nc.test_n_roles_e2e v5.test_dungeon_space v5.test_site_closed; 13 parts waiting
 - heartbeat 2026-12-25 04:22 UTC: running v5.test_dungeon_space v5.test_site_closed v5.test_site_kept wq.test_owned_places; 13 parts waiting
+- heartbeat 2026-12-25 04:37 UTC: running v5.test_dungeon_space v5.test_site_kept wq.test_region_switch_released; 10 parts waiting
