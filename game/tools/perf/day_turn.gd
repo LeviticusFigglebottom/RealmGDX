@@ -32,6 +32,7 @@ func _run() -> void:
 	var at := Vector2(opt["x"], opt["z"])
 	lv.world.teleport_player(lv.player_actor, Vector3(at.x, float(lv.world.ground_y_at(at.x, at.y)) + 0.1, at.y))
 	await _until(func() -> bool: return lv.world.held_points().is_empty() and rg.collision_live(at.x, at.y), 120.0)
+	ValleyMounts.of(lv).grant_horse(lv.local_slot, "bramble", "earned")
 	var ck := lv.living_clock as LivingClock
 	var gap := posmod(roundi(opt["from"] * 60.0) - ck._tick(), 1440)
 	print("DAY TURN from minute %d, %d on" % [posmod(ck._tick(), 1440), gap])

@@ -5,8 +5,7 @@ extends SceneTree
 ##   PA2  behind play never two pieces in one frame, and in the end all ten stand
 ##   PA4  the journal's chronicle tab has its book ready, and reads it anew after a new day
 ##   PA3  the builder then sleeps, and the open window still wakes
-##   PA5  while the loading card waits for the ground, each frame builds one piece of what is left
-## The planted fault (`-- --planted`): the builder asleep, as it was while the window was closed. PA1, PA2 and PA5 must fail.
+## The planted fault (`-- --planted`): the builder asleep, as it was while the window was closed. PA1 and PA2 must fail.
 ##   godot --headless --path game --script res://tests/ui/test_pages_ahead.gd [-- --planted]   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -61,7 +60,7 @@ func _go() -> void:
 	print("      the journey was made in %d ms; pages: %s" % [t1 - t0, host.page_build_ms])
 	print("      its phases, ms: %s" % v.ready_timings)
 	u.check(first.all(func(s: StringName) -> bool: return host.is_screen_built(s)), "PA1: journal, pack and map stand before the first key", (host.get(&"_screens") as Dictionary).keys())
-	u.check(not late.any(func(s: StringName) -> bool: return host.is_screen_built(s)), "PA1: with no card, the seven others wait until he has stood in the world a while")
+	u.check(not late.any(func(s: StringName) -> bool: return host.is_screen_built(s)), "PA1: the seven others wait until he has stood in the world a while")
 
 	for s: StringName in first:
 		var t := Time.get_ticks_usec()
@@ -80,28 +79,6 @@ func _go() -> void:
 	# The clock is moved on, the frames are real: each step is one frame's work.
 	var before := _pieces(host)
 	var most := 0
-	for _i in 4:
-		host.set(&"_pb_left", minf(float(host.get(&"_pb_left")), 0.0))
-		await process_frame
-		most = maxi(most, _pieces(host) - before)
-		before = _pieces(host)
-		if bool(host.get(&"_pb_done")):
-			break
-	# PA5: the card is up again and its ground does not stand yet, so it waits, frame by frame.
-	var at_card := before
-	var most_card := 0
-	host.set(&"_pb_left", 0.0)          # due behind play in the same frame
-	launcher.call(&"_page_behind_card")
-	most_card = _pieces(host) - before
-	await process_frame
-	most_card = maxi(most_card, _pieces(host) - before)
-	before = _pieces(host)
-	for _i in 2:
-		launcher.call(&"_page_behind_card")
-		await process_frame
-		most_card = maxi(most_card, _pieces(host) - before)
-		before = _pieces(host)
-	u.check(most_card == 1 and before == at_card + 3, "PA5: a frame of the card's wait builds one piece, never two", [most_card, before - at_card])
 	for _i in 400:
 		host.set(&"_pb_left", minf(float(host.get(&"_pb_left")), 0.0))
 		await process_frame

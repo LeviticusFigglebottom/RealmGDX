@@ -1422,15 +1422,19 @@ func _player_atlas_grid_coords() -> Vector2i:
 
 
 func _build_valley_music_context() -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var in_combat := player_actor != null and is_instance_valid(player_actor) \
 		and player_actor.fsm != null and player_actor.fsm.is_attack()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _build_valley_music_context:1404")
 	var in_settlement := false
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _build_valley_music_context:1405")
 	if not _in_dungeon:
 		if player_actor != null and is_instance_valid(player_actor) and world != null and world.anchors.has("green_centre"):
 			var centre_w := world.world_pos(Vector3(world.anchors.green_centre))
 			in_settlement = Vector2(player_actor.global_position.x - centre_w.x, player_actor.global_position.z - centre_w.z).length() <= 55.0
 		else:
 			in_settlement = true
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _build_valley_music_context:1411")
 	return {
 		"in_combat": in_combat,
 		"threat": 0.85 if in_combat else (0.45 if _in_dungeon else 0.05),
@@ -3669,10 +3673,14 @@ static func _flat_at(at: Variant, pos: Vector3) -> Vector3:
 
 ## What the interact key would use now ({} when nothing is in reach); the prompt asks the same.
 func interact_target() -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var cands := interact_candidates()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_target:3627")
 	if ValleyKeyGate.fight_on(self) != &"":      # in a fight only what belongs to it is there to be picked (ValleyKeyGate)
 		cands = cands.filter(func(t: Dictionary) -> bool: return ValleyKeyGate.fight_keeps(self, t))
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_target:3629")
 	last_interact_target = {} if player_actor == null else ValleyFirstHour.of(self).pick(_interact_pick, cands, player_actor.global_position, interact_forward())
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_target:3630")
 	return last_interact_target
 
 
@@ -3718,6 +3726,7 @@ func key_use() -> Dictionary:
 
 ## The words for the pick `t` ("" when it has none, and then the key does not use it).
 func pick_words(t: Dictionary) -> String:
+	var zzt := Time.get_ticks_usec()
 	match String(t.get("kind", "")):
 		"combat":
 			return String(t.get("prompt", ""))
@@ -3783,6 +3792,7 @@ func pick_words(t: Dictionary) -> String:
 			return tsp.prompt_for(t) if tsp != null else ""
 		"poi_hook":
 			return String({"loot": ScreenWords.raw("valley.living.open_the_chest"), "person": ScreenWords.raw("valley.living.talk")}.get(String(t.get("hook", "")), ScreenWords.raw("valley.living.look_closer")))
+	zzt = LoadTrace.zz(zzt, "living_valley.gd pick_words:3732")
 	return ""
 
 
@@ -3995,6 +4005,7 @@ func legacy_use(pos: Vector3) -> Dictionary:
 ## What the interact key does at `pos` when nothing with words is picked: the act of legacy_use (&"" for nothing).
 ## With planted_old_reach the old wider reach comes back, acting where no words are shown (the planted fault).
 func legacy_key_action(pos: Vector3) -> StringName:
+	var zzt := Time.get_ticks_usec()
 	if planted_old_reach and world != null:
 		var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))
 		var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
@@ -4009,7 +4020,9 @@ func legacy_key_action(pos: Vector3) -> StringName:
 		if smithy_d < ValleyHUD.SMITHY_REACH_M + 0.5:
 			return &"forge"
 		return &""
+	zzt = LoadTrace.zz(zzt, "living_valley.gd legacy_key_action:3958")
 	var lu := legacy_use(pos)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd legacy_key_action:3959")
 	return lu["act"] if not lu.is_empty() else &""
 
 
@@ -6110,14 +6123,20 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 
 
 func _sync_district_banner(force: bool = false) -> bool:
+	var zzt := Time.get_ticks_usec()
 	if world == null or hud == null or player_actor == null or not is_instance_valid(player_actor):
 		return false
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _sync_district_banner:6061")
 	var dist_name := dungeon_place_name() if _in_dungeon else world.get_district_at(player_actor.global_position, _last_district_name)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _sync_district_banner:6062")
 	if AwayTown.is_away(session):   # cloud Y: the same ground, another town's name on it
 		dist_name = dist_name.replace(ValleyMap.HOME_NAME, session.settlement_name())
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _sync_district_banner:6064")
 	if not force and dist_name == _last_district_name:
 		return false
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _sync_district_banner:6066")
 	_last_district_name = dist_name
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _sync_district_banner:6067")
 	return hud.notify_district_change(dist_name, session.chronicle if session != null else null, _in_dungeon)
 
 

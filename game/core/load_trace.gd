@@ -68,3 +68,10 @@ static func snapshot() -> Dictionary:
 	for k: String in spans:
 		out[k] = snappedf(float(spans[k]), 0.1)
 	return out
+
+
+static func zz(t: int, what: String) -> int:
+	var n := Time.get_ticks_usec()
+	if n - t > 12000:
+		print("ZZ %d ms ends before %s frame %d" % [(n - t) / 1000, what, Engine.get_process_frames()])
+	return Time.get_ticks_usec()

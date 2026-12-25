@@ -144,6 +144,7 @@ func _exit_tree() -> void:
 
 
 func _poll_prewarm() -> void:
+	var zzt := Time.get_ticks_usec()
 	if _prewarm == null:
 		if not soundscape_director_getter.is_valid():
 			return
@@ -290,19 +291,25 @@ static var planted_sky_jumps := false     # a planted fault for test_living_cloc
 ## order followed by a change of weather moved the sky by the order's minutes and owed them as well (test_war_march, five
 ## minutes apart after the terms).
 func take_external() -> void:
+	var zzt := Time.get_ticks_usec()
 	var now_t := _tick()
+	zzt = LoadTrace.zz(zzt, "living_clock.gd take_external:284")
 	if passing() or _known_tick < 0 or now_t == _known_tick:
 		return
 	# Their news is theirs to surface.
+	zzt = LoadTrace.zz(zzt, "living_clock.gd take_external:287")
 	_external_jumps += 1
 	# An order or a deed runs the Chronicle on to the minute that takes it, an hour at most. The sky has still to live
 	# those minutes: the next step waits for it. Without this every order set the two further apart (QA ROWS_1: 40
 	# minutes after the terms). Whole days (a deed's own) are the caller's to show.
+	zzt = LoadTrace.zz(zzt, "living_clock.gd take_external:291")
 	if enabled and now_t > _known_tick and now_t - _known_tick <= step_minutes:
 		_pending_minutes = maxf(_pending_minutes - float(now_t - _known_tick), -float(step_minutes))
 		if rig != null and is_instance_valid(rig) and not planted_sky_jumps:
 			rig.acknowledge_tick(now_t)
+	zzt = LoadTrace.zz(zzt, "living_clock.gd take_external:295")
 	_known_tick = now_t
+	zzt = LoadTrace.zz(zzt, "living_clock.gd take_external:296")
 	_event_cursor = _event_count()
 
 

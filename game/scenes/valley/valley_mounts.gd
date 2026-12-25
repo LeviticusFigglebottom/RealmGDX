@@ -1660,7 +1660,9 @@ func _hang_lantern(xf: Transform3D) -> void:
 
 
 func _burn_lantern() -> void:
+	var zzt := Time.get_ticks_usec()
 	var rig: Variant = host.get(&"atmosphere_rig") if _lantern != null and is_instance_valid(_lantern) and host != null else null
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _burn_lantern:1637")
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		_lantern.burn(WeatherActs.lamp_hour(host, (rig as AtmosphereRig).get_hour()))
 
@@ -1852,10 +1854,15 @@ func _tick_keep() -> void:
 
 
 func _keep_days(slot: int, hid: String, hb: HorseBody, rec: Dictionary, today: int) -> void:
+	var zzt := Time.get_ticks_usec()
 	var sess := _session()
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _keep_days:1816")
 	var has := sess != null and sess.surfaces != null and sess.surfaces.has_player(slot)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _keep_days:1817")
 	var paid := 0
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _keep_days:1818")
 	var said := ""
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _keep_days:1819")
 	for d in range(maxi(int(rec["day"]) + 1, today - 59), today + 1):
 		var r := ValleyHorseKeep.turn(rec, d, pasture(hb), _winter(), sess.surfaces.goods_of(slot, &"grain") if has else 0, sess.surfaces.coin_of(slot) if has else 0)
 		last_keep = r
@@ -1872,8 +1879,10 @@ func _keep_days(slot: int, hid: String, hb: HorseBody, rec: Dictionary, today: i
 				said = "hungry"
 			else:
 				_stall(hb)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _keep_days:1835")
 	if has and sess.purse != null:
 		sess.purse.reconcile(slot)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _keep_days:1837")
 	if said != "":
 		_keep_tell(slot, hid, ValleyHorseKeep.word(said))
 	elif paid > 0:
@@ -1882,9 +1891,12 @@ func _keep_days(slot: int, hid: String, hb: HorseBody, rec: Dictionary, today: i
 
 ## A word about her, in the journal and to the local player.
 func _keep_tell(slot: int, hid: String, text: String) -> void:
+	var zzt := Time.get_ticks_usec()
 	if slot == _slot():
 		_toast(text)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _keep_tell:1847")
 	var s := _session()
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _keep_tell:1848")
 	if s != null and s.surfaces != null and s.surfaces.has_player(slot):
 		s.surfaces.submit(slot, &"add_journal", {"kind": "horse", "title": String(MountData.horse(hid).get("name", "")), "body": text})
 		s.surfaces.flush()
