@@ -8,7 +8,7 @@ extends RefCounted
 
 const ROOF_M := 9.0                  # a roof higher than this keeps nothing off
 const WALL_M := 4.0                  # a wall farther than this keeps no wind off
-const HEAD_M := 1.85
+const HEAD_M := 1.72                 # just over his head (RigActor.HEIGHT)
 const CHEST_M := 1.1
 const RIM_M := 0.35                  # a roof covers his shoulders too: a beam or a branch over his head is none
 const ROOM_WALLS := 6                # of the eight ways round him so many walled: he is in a room
@@ -103,6 +103,10 @@ static func cover(c: PoiCanvas, land: PackedInt32Array) -> Array:
 	var soft := {}                               # what grows is a crown
 	for v: int in c.ids("leaf"):
 		soft[v] = true
+	var bough := {}                              # ... and a bough is a roof only where the trunk stands round him, in a hollow tree
+	for role: String in ["bark", "deadwood"]:
+		for v: int in c.ids(role):
+			bough[v] = true
 	var seen := {}
 	var line: Array[Vector3i] = []
 	var last := Vector2i((c.sx - 5) / STEP, (c.sz - 5) / STEP)       # his shoulders stay on the canvas
@@ -119,7 +123,8 @@ static func cover(c: PoiCanvas, land: PackedInt32Array) -> Array:
 	while at < line.size():
 		var q := line[at]
 		at += 1
-		if c.vol.get_column_top(q.x * STEP, q.y * STEP) >= q.z + TALL and _roofed(c, q.x * STEP, q.y * STEP, q.z, soft):
+		var over := _roofed(c, q.x * STEP, q.y * STEP, q.z, soft, bough) if c.vol.get_column_top(q.x * STEP, q.y * STEP) >= q.z + TALL else -1
+		if over == 1 or over == 0 and count(_walls(c, q.x * STEP, q.y * STEP, q.z)) >= ROOM_WALLS:
 			out.append({"pos": Vector3(float(q.x * STEP - c.cx), float(q.z - c.gy), float(q.y * STEP - c.cz)) * PoiCanvas.S, "bits": _walls(c, q.x * STEP, q.y * STEP, q.z)})
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var n := Vector2i(q.x + d.x, q.y + d.y)
@@ -161,6 +166,9 @@ static func _ground(c: PoiCanvas, land: PackedInt32Array, i: int, k: int) -> int
 static func _free(c: PoiCanvas, i: int, k: int, y: int) -> bool:
 	if y < 1 or y + 1 >= c.sy:
 		return false
+	if c.vol.get_column_top(i, k) < y + 2 and c.vol.get_column_top(i + SIDE, k) < y + 2 and c.vol.get_column_top(i - SIDE, k) < y + 2 \
+			and c.vol.get_column_top(i, k + SIDE) < y + 2 and c.vol.get_column_top(i, k - SIDE) < y + 2:
+		return true                              # open ground: nothing stands there at all
 	for t: int in [2, 5, 8, 11, TALL - 1]:
 		if y + t >= c.sy:
 			break
@@ -188,8 +196,9 @@ static func _walk(c: PoiCanvas, land: PackedInt32Array, q: Vector3i, d: Vector2i
 	return y
 
 
-static func _roofed(c: PoiCanvas, i: int, k: int, y: int, soft: Dictionary) -> bool:
-	var n := 0
+## What lies over his head and shoulders: 1 a roof, 0 only boughs, -1 nothing, or not all over him.
+static func _roofed(c: PoiCanvas, i: int, k: int, y: int, soft: Dictionary, bough: Dictionary) -> int:
+	var out := 0
 	for o: Vector2i in [Vector2i.ZERO, Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3)]:
 		var hit := false
 		var x := clampi(i + o.x, 0, c.sx - 1)
@@ -198,12 +207,12 @@ static func _roofed(c: PoiCanvas, i: int, k: int, y: int, soft: Dictionary) -> b
 			var v := c.vol.get_voxel(x, t, z)
 			if v != 0 and not soft.has(v):
 				hit = true
+				if not bough.has(v):
+					out = 1
 				break
-		if hit:
-			n += 1
-		else:
-			return false
-	return n == 5                                # a hand's breadth within the eaves: he is dry there for certain
+		if not hit:
+			return -1                              # a hand's breadth within the eaves: he is dry there for certain
+	return out
 
 
 static func _walls(c: PoiCanvas, i: int, k: int, y: int) -> int:

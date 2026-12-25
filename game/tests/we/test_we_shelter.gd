@@ -180,9 +180,12 @@ func _bodies(root: Node3D) -> void:
 func _cost(kind: String, seed_v: int) -> float:
 	var spec := PoiBody.spec_of(kind, seed_v, "temperate_meadow", "hearthfolk", {})      # land: ok, a hand-made spec
 	spec["only_canvas"] = true
+	var t1 := Time.get_ticks_usec()
 	var c: PoiCanvas = PoiBody.make(spec, false)["canvas"]
 	var t0 := Time.get_ticks_usec()
 	WeShelter.cover(c, PackedInt32Array())
+	if opt.has("table"):
+		print("    %s: drawn in %.0f ms, its dry spots in %.0f" % [kind, float(t0 - t1) / 1000.0, float(Time.get_ticks_usec() - t0) / 1000.0])
 	return float(Time.get_ticks_usec() - t0) / 1000.0
 
 

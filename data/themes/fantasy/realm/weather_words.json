@@ -149,7 +149,7 @@
     "sign_room": "There is a roof to the {dir}, some {m} metres off, with walls round it. It would keep this off you.",
     "sign_roof": "There is a roof to the {dir}, some {m} metres off. It would keep the wet off you.",
     "sign_name": "That is {title}.",
-    "prompt": "[E] Speak to the {who}",
+    "prompt": "[@interact] Speak to the {who}",
     "company_sub": "In here out of the weather",
     "ask_weather": "\"How long will it last?\"",
     "ask_road": "\"Where do you come from? How is the way?\"",
