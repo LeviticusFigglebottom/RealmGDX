@@ -1,12 +1,14 @@
-# Result 1224_233500_switch-ui_gt10 (part, 15 to come, by GT10)
+# Result 1224_233500_switch-ui_gt10 (part, 16 to come, by GT10)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **17 pass, 3 red, 15 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 14
+- **17 pass, 3 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 14
 
 **Taken by GT10, 00:15 UTC, on claude/pc-country-on 4d04747b: test_first_rules, test_ui_skin, test_ui_safe_zone, test_panel_models, test_production_slice_models, test_extended_panel_models, test_full_production_slice_skeleton_e2e, test_all_31_models_multi_theme_and_l10n, test_realm_ledger, test_ledger_pursuits_and_mods, test_pad_reach_all_screens, test_accessibility_live_reach.** What is not named here is free. REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
 **00:30 UTC, the rest of the list too, so all of it is GT10's:** test_pad_reach_in_world, test_world_key_receivers, test_world_key_receivers_below, test_input_prompt_words, test_text_fit_largest, test_ui_scale_limit, test_text_fit_in_world, test_text_fit_world_cards, test_every_card, test_every_place_page, test_every_place_page_hamlet, test_every_place_page_vault, test_pad_creator, test_journey_rules_page, test_journey_forecast, test_journey_clash, test_esc_takes_the_top, test_leaving_asks, test_press_every_button, test_m6_integrated.
 
 **test_every_card, 4006 of 4007, and the one row does not come again:** at text 1.75 on 914x514 the focused choice of the fairy ring's card (Choice_ritual) was not in view at the moment it was asked. Walked alone (CARD_ONLY=fairy) with the country on, the same card is green on all three screens. So no fault of the switch; most likely the page had not scrolled yet on a full box.
+
+**test_world_key_receivers (on foot), KR1 to KR3: the tree's own, not the switch's.** The same three rows are red with REALM_REGION=0, only at other keys. In both runs a card opens again and again by itself for a stretch of the sweep (with the country from swap_weapon to toggle_view), so what is pressed in between does nothing or seems to open a card; before and after it every key is right. A copy that prints the card's title runs next.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
