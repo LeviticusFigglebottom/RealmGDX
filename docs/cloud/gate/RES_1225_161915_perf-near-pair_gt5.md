@@ -1,4 +1,4 @@
-# Result 1225_161915_perf-near-pair_gt5 (final, 18:51 UTC, by GT5; 2 of 2)
+# Result 1225_161915_perf-near-pair_gt5 (partial, 18:51 UTC, by GT5; 2 of 4)
 - taken by GT5, 2026-12-25 18:19 UTC, whole; base first, then near, each with nothing beside it (so the load is the same)
 - claude/cloud-z-batch9 @ 8858bd92; claude/prod-perf-near @ 7c43889a; Godot 4.8-beta5 Linux headless (no GPU)
 
@@ -8,6 +8,8 @@
 | test_key_as_told_country_near | **red** (exit 1) | 337 | 5.0 | 0 | 1 |
 
 
+
+Still to come: test_key_as_told_country_base_again, test_key_as_told_country_near_again
 
 ### test_key_as_told_country_base: 1 lines
 ```
