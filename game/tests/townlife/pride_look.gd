@@ -47,10 +47,13 @@ func _run() -> void:
 		var rec: Dictionary = recs[i]
 		var t := tl.town_of(c.v, "s%d" % int(rec["settlement_id"]))
 		var s: Dictionary = (tl.handlers[TownPrides.PART] as TownPrides).spot_of(c.v, t)
-		await c.into(rec)
+		root.scaling_3d_scale = 0.25                              # small until the picture is taken: a software frame costs a second
+		c.LJ.stand(c.v, Vector3(rec["pos"].x, 0.0, rec["pos"].y), Vector3(s["pos"].x, 0.0, s["pos"].y))      # set down there, not walked
+		await process_frame
+		await c.D.wait_ground()
 		if c.v.atmosphere_rig != null:
 			c.v.atmosphere_rig.set_hour(float(opt.hour), true)
-		var end := Time.get_ticks_msec() + 30000                 # the ground, the houses and the crowd are built a piece a frame
+		var end := Time.get_ticks_msec() + 60000                 # the ground, the houses and the crowd are built a piece a frame
 		while Time.get_ticks_msec() < end:
 			await process_frame
 		var at: Vector2 = s["pos"]
@@ -58,13 +61,14 @@ func _run() -> void:
 		var edge: Vector2 = rec.get("arrival", rec["pos"])
 		var id := String(t["identity"]["pride"])
 		var shots := {"near": [at + front.rotated(0.45) * 5.0, 1.7], "square": [at + front.rotated(-0.3) * 15.0, 2.4], "in": [at + (edge - at).normalized() * 32.0, 2.4], "above": [at + front * 20.0, 15.0]}
+		root.scaling_3d_scale = 1.0
 		for n: String in shots:
 			var from: Vector2 = shots[n][0]
 			cam.global_position = Vector3(from.x, c.v.world.ground_y_at(from.x, from.y) + float(shots[n][1]), from.y)
 			cam.look_at(Vector3(at.x, c.v.world.ground_y_at(at.x, at.y) + 1.0, at.y))
 			if not RenderingServer.frame_pre_draw.is_connected(cam.make_current):
 				RenderingServer.frame_pre_draw.connect(cam.make_current)      # the player's own camera takes the picture back each frame
-			for _i in 10:
+			for _i in 4:
 				await process_frame
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(String(opt.out).path_join("s%s_%s_%s.png" % [opt.seed, id, n]))

@@ -117,7 +117,8 @@
     "poi": [
      "giant_tree",
      "woodcutters_camp",
-     "witch_hut"
+     "witch_hut",
+     "standing_stones"
     ],
     "t": "The tree stood by {wild}, they say. The stump would seat a wedding."
    }
@@ -302,7 +303,8 @@
     "poi": [
      "battlefield",
      "abandoned_mine",
-     "hillfort"
+     "hillfort",
+     "tor"
     ],
     "t": "The oldest links are made from what was picked up at {wild}."
    }
@@ -388,7 +390,8 @@
     "poi": [
      "fairy_ring",
      "peat_cuttings",
-     "oracle_cave"
+     "oracle_cave",
+     "waterfall_grotto"
     ],
     "t": "Somebody goes out to {wild} for it by night, with a basket. Nobody says for what."
    }
@@ -649,7 +652,8 @@
     "poi": [
      "windmill",
      "wayshrine",
-     "shepherd_hut"
+     "shepherd_hut",
+     "hermit_cottage"
     ],
     "t": "The first one was baked with flour from {wild}, and carried here on a door."
    }
@@ -999,7 +1003,8 @@
     "poi": [
      "battlefield",
      "gallows_hill",
-     "mausoleum_row"
+     "mausoleum_row",
+     "hillfort"
     ],
     "t": "It was rung for the peace after {wild}. Look at the place, and you'll know why they rang so hard."
    }
@@ -2041,7 +2046,8 @@
      "gallows_hill",
      "hanging_tree",
      "ruined_tower",
-     "battlefield"
+     "battlefield",
+     "giant_tree"
     ],
     "t": "It sleeps out by {wild}. If you go, look under the tree and not up."
    }
@@ -2302,7 +2308,8 @@
      "gallows_hill",
      "battlefield",
      "bog_body_site",
-     "peat_cuttings"
+     "peat_cuttings",
+     "tor"
     ],
     "t": "The man was last seen near {wild}. The dog doesn't go there. He was told to stay."
    }

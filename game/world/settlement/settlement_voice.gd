@@ -116,7 +116,7 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 			k -= 0.6 if row.has("job") or row.has("when") else 0.0
 			k += 0.9 if heard.has(int(i)) and i < n_all else 0.0
 			k -= 3.0 if i >= n_all else 0.0         # first of all, but for the town's trouble; and their own before the neighbours'
-			k -= 2.0 if bool(row.get("own", false)) and not said.has("proud") else 0.0
+			k -= 2.0 if bool(row.get("own", false)) and int(said.get("proud", 0)) < 2 else 0.0
 			k += 16.0 * float(int(said.get("r:%d" % i, 0))) + (8.0 if int(said.get("l:" + String(r["id"]), -1)) == i else 0.0)
 			rows.append([k, i])
 	rows.sort()
@@ -132,7 +132,7 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 		heard[int(q[1]) if int(q[1]) < n_all else String(row2["t"])] = true
 		said["pride"] = int(said.get("pride", 0)) + int(int(q[1]) >= n_all)
 		if bool(row2.get("own", false)):
-			said["proud"] = true
+			said["proud"] = int(said.get("proud", 0)) + 1
 		said["asked"] = int(asked) + 1
 		said["see"] = int(said.get("see", 0)) + int(_sees(row2))
 		said["matter"] = int(said.get("matter", 0)) + int(row2.has("matter"))

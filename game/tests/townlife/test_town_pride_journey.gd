@@ -133,6 +133,9 @@ func _place(tag: String, rec: Dictionary, sid: String) -> String:
 	await c.into(rec)
 	var way := edge.distance_to(s.get("pos", Vector2.INF))
 	var op: Array = await _open(t)
+	var t0 := Time.get_ticks_usec()              # done once for each place, on the frame he comes near
+	TownPride.spot(rec, float(r["thing"]["half"]), TownPride.solids_of(SettlementServices.design_of(c.v), rec))
+	print("  COST %.1f ms to find the spot among %d houses" % [(Time.get_ticks_usec() - t0) / 1000.0, (rec["buildings"] as Array).size()])
 	print("PRIDE %s | %s of the %s | %s | %s | %s | %.0f m from the middle" % [t["name"], rec.get("tier", ""), rec["culture"], t["trades"], r["id"], r["sort"], (s["pos"] as Vector2).distance_to(rec["pos"])])
 	c.gate("PJ%s1" % tag, op[0] and way / RUN_MPS < 60.0 and String(op[1]).contains(String(r["thing"]["prompt"]).get_slice("] ", 1)),
 		"%s: '%s', %.0f s from the edge" % [t["name"], op[1], way / RUN_MPS], str(tl.last_card.get("title", "")))
