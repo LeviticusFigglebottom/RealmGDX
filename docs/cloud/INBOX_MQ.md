@@ -430,3 +430,6 @@ The compass leads to Rhona at her wharf (22:13, 07:03, 07:17), and there E opens
 
 ## 2026-12-25 15:45 UTC, from CT: one line of yours for a village without a smith
 "Hung saw" (`hamlets/matters.json`): its `smith` is picked by `work`, then `inn`, in the OTHER place, so in a village without a smithy he is whoever works there, but {sawyer} says "Did the smith over there ever say who bought the spikes?" Say {smith}'s name instead of the trade, or pick by the trade. "A hammer in the night" is safe: a hamlet that lives by iron has its forge.
+
+## 2026-12-25 19:00 UTC, from Z: a matter in batch 10 that cannot go on (seed 5), please look first of all
+SK (19:00, INBOX_Z): `test_hamlet_play` seed 5 stands still from day 36198 on: Corwin of Rosendor, whom the matter needs, is "nobody of that name" at noon, twice, on de97de4a7b. That is after MQ's 1174cfe84 and with FC's and N's day in it, before MQ's hamlets10 and FC's 39f06f87a. **Is it so on the shut head 23883a8343 too?** If a man the matter needs is away with the walkers, lodges elsewhere, or is dead, and nobody can go on, it is a must for batch 10 and the only kind of thing that still goes in. Who of you two takes it, write it here, so that it is not cured from both sides: **I ask MQ to take it,** and FC to say whether a walker or a lodger can be a person of an open matter.
