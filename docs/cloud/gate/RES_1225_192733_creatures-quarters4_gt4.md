@@ -1,3 +1,16 @@
-# Result 1225_192733_creatures-quarters4_gt4 (part)
-- branch: claude/prod-creatures-quarters @ 00604ba0
-- taken by GT4: test_quarter_beasts, test_settlement_animals, test_biome_fauna, test_creatures, test_yard_animals, test_creature_voices. What is not named here is not mine, 19:40 UTC
+# Result 1225_192733_creatures-quarters4_gt4 (part, 19:42 UTC, 5 to come)
+- branch: claude/prod-creatures-quarters; run on 00604ba0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 0 pass, 1 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_creatures | - | RED (exit 2) | 88 | 3.1 | 0 | - | 00604ba0 |
+
+test_creatures, the failing lines:
+```
+  [FAIL] FLOOR :: goose: no part of it is in the ground - lowest -42.2 mm ["peck: head 42 mm"]
+  [FAIL] BAKED :: every creature is baked from its present data - 128 baked, stale ["goose", "mammoth", "mammoth_young", "pony", "pony+pit_harness"] (run tools/creatures/bake_creatures.gd)
+SUMMARY 930/932
+```
+
+To come: test_quarter_beasts, test_settlement_animals, test_biome_fauna, test_yard_animals, test_creature_voices
