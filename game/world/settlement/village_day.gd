@@ -6,8 +6,8 @@ extends RefCounted
 ##
 ##   context(rec, cast, seed)        what does not change: who works the land, who fetches the water, where the place mourns
 ##   hours_of_day(r, ri, ctx, st)    24 places [kind, id]. Kinds beside the schedule's: "field" (id: which of rec.fields), "mourn" (id: the
-##                                   house it stands before, "" the green), "meal" (id: the field by whose edge it is eaten), "beasts" (id: which
-##                                   of ctx.herds), "rite" (as "mourn", on the day of rest),
+##                                   house it stands before, "" the green), "meal" (id: the field by whose edge it is eaten), "beasts", "yard" (id: which
+##                                   of ctx.herds, of ctx.yards), "rite" (as "mourn", on the day of rest),
 ##                                   "abroad" (id: SettlementCrowd.abroad's key: standing in the next place, NeighbourWalk),
 ##                                   "lodging" (the same: in bed in the inn there)
 ## `st`: {season (0..3), feast, sorrow, rest, market (bools), crises, absent}. Pure, as CityDay is. Numbers: data/world/village_day.json.
@@ -86,6 +86,22 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 		if String(r2.get("work", "")) == "" and not (ctx["water"] as Dictionary).has(String(r2["id"])) and not (ctx["sellers"] as Dictionary).has(String(r2["id"])) and String(r2.get("age_band", "")) in (_r("field")["ages"] as Array):
 			rank.append([_f(ctx, ri2, 2), String(r2["id"])])
 	rank.sort()
+	ctx["sits"] = []                   # the old who are always to be found on the green, however few there are
+	var old: Array = []
+	for ri5 in residents.size():
+		var r5: Dictionary = residents[ri5]
+		if String(r5.get("age_band", "")) == "elder" and String(r5.get("work", "")) == "" and String(r5.get("role", "")) != "innkeep" and not r5.has("visitor") and not (ctx["sellers"] as Dictionary).has(String(r5["id"])):
+			old.append([_f(ctx, ri5, 7), String(r5["id"])])
+	old.sort()
+	for o: Array in old.slice(0, int(_r("elders")["always"])):
+		ctx["sits"].append(String(o[1]))
+	if rank.is_empty() and int(ctx["fields"]) > 0 and planted != "still":      # nobody young is free: one of the old works the field, else who keeps a house
+		if old.is_empty():
+			for w5: String in (ctx["water"] as Dictionary):
+				rank.append([0.0, w5])
+				break
+		else:
+			rank.append(old.back())
 	# However small the place, a few are always to be found in its inn of an evening, and one of them late: those with the lowest lots.
 	var sits: Array = []
 	for ri3 in residents.size():
@@ -125,6 +141,7 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 					best = id4
 		if best != "":
 			ctx["tends"][best] = k3
+	ctx["yards"] = yards_of(rec) if planted != "still" else []
 	ctx["trade"] = String(rec.get("trade", ""))
 	ctx["works"] = []                  # where those without land lend a hand: the houses of the place's own trade
 	for b2: Dictionary in rec.get("buildings", []):
@@ -206,7 +223,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			out[h1] = home
 	# ---- the land
 	var ages: Array = fi["reap_ages"] if si == 2 else fi["ages"]
-	if not job and not seller and int(ctx["fields"]) > 0 and band in ages and planted != "idle" and float((ctx["land"] as Dictionary).get(id, 2.0 if band != "elder" else _f(ctx, ri, 2))) < float((fi["p"] as Array)[si]):
+	if not job and not seller and int(ctx["fields"]) > 0 and (band in ages or (share < 1.0 and not band in (fi["ages"] as Array))) and planted != "idle" and float((ctx["land"] as Dictionary).get(id, 2.0 if band != "elder" else _f(ctx, ri, 2))) < float((fi["p"] as Array)[si]):
 		var plot: Array = ["field", str(_i(ctx, ri, 3, 0, int(ctx["fields"]) - 1))]
 		for h2 in range(int((fi["from"] as Array)[si]), int((fi["until"] as Array)[si])):
 			if h2 < int(fi["noon"][0]) or h2 >= int(fi["noon"][1]):
@@ -218,9 +235,16 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	var works: Array = ctx["works"]
 	if not still and not job and not seller and int(ctx["fields"]) == 0 and not works.is_empty() and share < float(((ha["p"] as Dictionary).get(ctx["trade"], ha["p"][""]) as Array)[si]):
 		var at: Array = ["work", String(works[_i(ctx, ri, 40, 0, works.size() - 1)])]
+		if not (ctx["yards"] as Array).is_empty() and _f(ctx, ri, 47) < float(_r("yard")["p"]):
+			at = ["yard", str(_i(ctx, ri, 48, 0, (ctx["yards"] as Array).size() - 1))]
 		for h12 in range(int(ha["from"]), int(ha["until"])):
 			if h12 < int(fi["noon"][0]) or h12 >= int(fi["noon"][1]):
 				out[h12] = at
+	# ---- who has a trade in a quarter works some of the morning at its landing, its camp, its shed
+	for yk in (ctx["yards"] as Array).size():
+		if job and not keeper and not seller and (ctx["yards"][yk]["works"] as Array).has(String(r["work"])):
+			for h20 in range(int(_r("yard")["trade"][0]), int(_r("yard")["trade"][1])):
+				out[h20] = ["yard", str(yk)]
 	# ---- the well
 	var we := _r("well")
 	if (ctx["water"] as Dictionary).has(id) and String(ctx["well"]) != "" and not seller:
@@ -231,9 +255,17 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	var be := _r("beasts")
 	if (ctx["tends"] as Dictionary).has(id) and not still:
 		var mine: Array = ["beasts", str(int(ctx["tends"][id]))]
-		var mh := int(be["morning"][0]) if String((out[int(be["morning"][0])] as Array)[0]) == "home" else int(be["morning"][1])
-		out[mh] = mine
-		out[int(be["evening"][int(mine[1]) % (be["evening"] as Array).size()])] = mine
+		var m0 := int(be["morning"][0])
+		var m1 := int(be["morning"][1])
+		if String((out[m0] as Array)[0]) == "centre":      # the water first; two hours for the beasts, for the way there may take most of one
+			m0 += 1
+			m1 += 1
+		elif String((out[m1] as Array)[0]) == "centre":
+			out[m1 + 1] = out[m1]
+		out[m0] = mine
+		out[m1] = mine
+		for h21 in range(int(be["evening"][int(mine[1]) % (be["evening"] as Array).size()]), int(be["evening"][1]) + 1):      # (his way there may take most of an hour)
+			out[h21] = mine
 	if band == "child" and not (ctx["herds"] as Array).is_empty() and not still and _f(ctx, ri, 41) < float(be["child_p"]):
 		var small := range((ctx["herds"] as Array).size()).filter(func(k: int) -> bool: return String(ctx["herds"][k]["species"]) in (be["child_with"] as Array))
 		if not small.is_empty():
@@ -241,14 +273,14 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 				out[h13] = ["beasts", str(int(small[_i(ctx, ri, 42, 0, small.size() - 1)]))]
 	# ---- market day: whoever is free goes to the stalls
 	var ma := _r("market")
-	if bool(st.get("market", false)) and not still and not hard and not job and not seller and SettlementStall.TYPE in (ctx["pieces"] as Array) and _f(ctx, ri, 43) < float(ma["p"]):
+	if bool(st.get("market", false)) and not still and not hard and not job and not seller and SettlementStall.TYPE in (ctx["pieces"] as Array) and String(ctx["first"]) != id and _f(ctx, ri, 43) < float(ma["p"]):
 		var mf := _i(ctx, ri, 44, int(ma["from"][0]), int(ma["from"][1]))
 		for h14 in range(mf, mf + int(ma["stay_h"])):
 			if String((out[h14] as Array)[0]) in ["home", "field", "work", "centre"]:
 				out[h14] = ["centre", SettlementStall.TYPE]
 	# ---- the children and the old
 	var some := _r("children" if band == "child" else "elders")
-	if band in ["child", "elder"] and not job and not seller and not green.is_empty() and _f(ctx, ri, 7) < float(some["p"]):
+	if band in ["child", "elder"] and not job and not seller and not green.is_empty() and (_f(ctx, ri, 7) < float(some["p"]) or (ctx["sits"] as Array).has(id)):
 		for h3 in range(int(some["from"]), int(some["until"])):
 			if String((out[h3] as Array)[0]) == "home":
 				out[h3] = green
@@ -283,7 +315,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	if rest:
 		var re := _r("rest")
 		for h15 in range(6, 18):
-			if String((out[h15] as Array)[0]) in ["field", "meal"] or (String((out[h15] as Array)[0]) == "work" and (not job or (ctx["rests"] as Dictionary).has(String((out[h15] as Array)[1])))):
+			if String((out[h15] as Array)[0]) in ["field", "meal", "yard"] or (String((out[h15] as Array)[0]) == "work" and (not job or (ctx["rests"] as Dictionary).has(String((out[h15] as Array)[1])))):
 				out[h15] = home
 		if _f(ctx, ri, 45) < float(re["p"]) and not seller and (not keeper or String(ctx["tap"]) == ""):
 			for h16 in range(int(re["from"]), int(re["until"])):
@@ -329,7 +361,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			out[h19] = home if String(trip["leg"]) != "out" else ["lodging", String(trip["key"])]
 	if hard:
 		for h9 in 24:
-			if String((out[h9] as Array)[0]) in ["field", "meal", "centre", CityDay.INN, "mourn", "rite", "post"] and not (h9 == 10 and (ctx["water"] as Dictionary).has(id)):
+			if String((out[h9] as Array)[0]) in ["field", "meal", "yard", "centre", CityDay.INN, "mourn", "rite", "post"] and not (h9 == 10 and (ctx["water"] as Dictionary).has(id)):
 				out[h9] = home
 	return out
 
@@ -337,6 +369,31 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 static func _green(ctx: Dictionary, ri: int) -> Array:
 	var ps: Array = (ctx["pieces"] as Array).filter(func(p: String) -> bool: return p != SettlementStall.TYPE)
 	return ["centre", String(ps[_i(ctx, ri, 12, 0, ps.size() - 1)])] if not ps.is_empty() else []
+
+
+## The working things of the place's quarters (docs/cloud/QUARTERS.md): [{at, face, works: [the houses of that quarter in which people work]}];
+## [] where the place is not laid by quarters.
+static func yards_of(rec: Dictionary) -> Array:
+	var out: Array = []
+	var qs: Array = rec.get("quarters", [])
+	var sp: Dictionary = rec.get("space", {})
+	for q: Dictionary in qs:
+		var at: Vector2 = q["common"]["pos"]
+		var face: Vector2 = q["common"]["dir"]
+		var jet: Dictionary = sp.get("jetty", {})
+		var edge: Array = sp.get("edge_at", []) if sp.get("edge_at", []) is Array else []
+		if qs.size() == 1 and not jet.is_empty():                       # at the landward end of the boards
+			at = (jet["pos"] as Vector2) - (jet["dir"] as Vector2) * (float(jet["half_len"]) + 1.5)
+			face = jet["dir"]
+		elif qs.size() == 1 and edge.size() == 2:
+			at = edge[0]
+			face = edge[1]
+		var works: Array = []
+		for b: Dictionary in rec["buildings"]:
+			if String(b.get("quarter", "")) == String(q["id"]) and String(b.get("role", "")) == "work" and not (_r("rest")["works_on"] as Array).has(String(b["type"])):
+				works.append(String(b["id"]))
+		out.append({"at": at, "face": face, "works": works, "water": not jet.is_empty() and qs.size() == 1})
+	return out
 
 
 ## Whether he with the lot `u` eats by the field at noon: so many do, and one always.
@@ -350,4 +407,4 @@ static func stays_out(kind: String, asks: StringName, r: Dictionary, ctx: Dictio
 		return false
 	if kind == "beasts" or kind == "abroad":      # (on the road there is no roof)
 		return true
-	return (asks == &"wet" or asks == &"pour") and kind in ["field", "meal", "work"] and _eats_out(ctx, String(r["id"]), float((ctx["land"] as Dictionary).get(String(r["id"]), 2.0)), float(_r("field")["wet_p"]))
+	return (asks == &"wet" or asks == &"pour") and kind in ["field", "meal", "work", "yard"] and _eats_out(ctx, String(r["id"]), float((ctx["land"] as Dictionary).get(String(r["id"]), 2.0)), float(_r("field")["wet_p"]))
