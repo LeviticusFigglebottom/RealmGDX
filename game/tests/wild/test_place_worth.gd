@@ -246,7 +246,7 @@ func _worth(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	await p.frames(60)
 	var after := await _card_at(p, id, wear)
 	await p.close_all()
-	_gate("WO4 " + kind, again != "" and after.contains(again), "after a week it shows what became of it, and after a load the same", "%s | to look at: %s after the act, %s a week later" % [again if again != "" else "its card: " + text.left(300).replace("\n", " "), "changed" if look1 != look0 else "the same", "changed" if look2 != look0 else "as at first"])
+	_gate("WO4 " + kind, again != "" and after.contains(again), "after a week it shows what became of it, and after a load the same", ("" if after.contains(again) else "AFTER THE LOAD ITS CARD: " + after.left(300).replace("\n", " ") + " || ") + "%s | to look at: %s after the act, %s a week later" % [again if again != "" else "its card: " + text.left(300).replace("\n", " ") + " | after the load: " + after.left(300).replace("\n", " "), "changed" if look1 != look0 else "the same", "changed" if look2 != look0 else "as at first"])
 	print("ROW|%s|%s|%s|%s|%s|%s" % [kind, ", ".join(draws), ", ".join(hands) + ("; asks: " + ", ".join(asks) if not asks.is_empty() else ""), ", ".join(carries) + ("; he is told: " + knows.left(110) if knows != "" else ""),
 		again + (" (and looks other than at first)" if look2 != look0 else ""), said])
 
