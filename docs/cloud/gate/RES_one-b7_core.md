@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 222 to go**, GT7, 2026-12-25 08:36 UTC. claude/cloud-z-batch9 **6535d6f39** since 08:33 UTC, 63154ca6c since 06:33, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 221 to go**, GT7, 2026-12-25 08:38 UTC. claude/cloud-z-batch9 **6535d6f39** since 08:33 UTC, 63154ca6c since 06:33, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **60 green, 28 red.** SCRIPT ERROR lines: 27. Orphan or leak lines: 51 suites.
+- **60 green, 29 red.** SCRIPT ERROR lines: 27. Orphan or leak lines: 52 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` was red once on batch 7 (the first house at (258, 30, -376) did not go up whole, all else followed) and green the second time: 1 of 2, not a steady fault. `test_dg_hold_e2e` is red on batch 7, green on DG's own trees;** hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). It runs again alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -225,6 +225,8 @@
 - `test_news_has_words` [63154ca6] rc 1, 60 s, 0 SCRIPT ERROR, peak 3066 MB, 2 beside at start
     - CHECK FAIL NW2 a caravan lost is told as one ["There\'s a line of wheel marks on Belorgard that goes off into the trees and doesn\'t come out. Mark my words, there\'s more to it.", "Someone says the wagons never came through at Belorgard. The men on the crag had them, everybody says so."]
     - TEST news_has_words FAIL (5 checks, 1 failed)
+- `test_n_city_e2e` [63154ca6] rc 1, 1123 s, 0 SCRIPT ERROR, peak 4929 MB, 2 beside at start
+    - [FAIL] CE6 :: saved and loaded in the city at eight in the evening: the same day for everybody; a week on it is awake -- same false, day 2002 and 2002, 240 out of doors a week later at eleven
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
