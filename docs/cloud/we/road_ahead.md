@@ -30,9 +30,9 @@ Nobody told him of the road itself, and nobody told him what to do about it.
 
 ## Tests
 `tests/we/test_we_road_ahead.gd` (four countries: the net, the forecast hour by hour against the clock run on, every way round, words), `tests/we/test_we_road_ahead_e2e.gd` (New Journey, keys, F5 and F9). Each has its planted faults.
-On the last code of the rules: 52/52 and 17/17.
+53/53 and 17/17.
 
 ## Not proved
-No frame was drawn on a GPU. The longest look took 15 ms on this busy box, before its forecast was kept for the hour; it is not measured on the PC.
+No frame was drawn on a GPU. The longest look took 9 ms on this busy box (once an hour of the clock, on the main thread); it is not measured on the PC.
 No way round was walked by keys: it is proved dry and passable on the design, not among trees and bushes.
 Snow, clay and mist were not met in the journey (it found mud); they are proved by rule.
