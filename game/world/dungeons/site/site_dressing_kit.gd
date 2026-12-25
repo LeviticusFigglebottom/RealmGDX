@@ -780,7 +780,7 @@ static func sick_heart(b: RefCounted, rm: Dictionary) -> void:
 	for k in 7:                                             # it holds the wall and the roof
 		var ang := TAU * float(k) / 7.0 + float(b.R.f())
 		var top := ceiling(b, int(c.x), int(c.z), p.y + 34)
-		b.vol.fill_taper(c + Vector3(cos(ang) * 6.0, 12.0, sin(ang) * 5.0), Vector3(c.x + cos(ang) * 16.0, float(maxi(top, p.y + 50)) + 1.0, c.z + sin(ang) * 14.0), 2.6, 1.6, b.ids(&"dtimber"), k, true)
+		b.vol.fill_taper(c + Vector3(cos(ang) * 6.0, 12.0, sin(ang) * 5.0), Vector3(clampf(c.x + cos(ang) * 16.0, p.x + 3.0, p.x + 25.0), float(maxi(top, p.y + 50)) + 1.0, clampf(c.z + sin(ang) * 14.0, p.z + 3.0, p.z + 21.0)), 2.6, 1.6, b.ids(&"dtimber"), k, true)      # over its own plot: beside it the lord walks
 	anchor(b, "fungus", c + Vector3(0, 0, 13))
 	anchor(b, "fungus", c + Vector3(0, 14, 0))
 

@@ -795,7 +795,6 @@ class _B extends RefCounted:
 	const ROUGH_ROCK := 6
 	const ROUGH_FAR := 72
 	const KEPT := 250                                  # so far behind the face that nothing is taken
-	const ROUGH_LOOK: Array[int] = [2, 8, 14, 22, 30, 38, 46]
 
 	## A cave's wall is no drum. Over a foot of uneven height it goes back into the rock, here a hand's breadth and there a
 	## man's length, in slanting beds with ledges and overhangs, bays and buttresses. Rock is only taken away, and only
@@ -911,9 +910,13 @@ class _B extends RefCounted:
 				var near := minf(behind, maxf(beside, clampf(float(h - gate) / 9.0, 0.0, 1.0) if gate > 0 else 0.0))
 				g *= near * clampf((top - float(h)) / 7.0, 0.0, 1.0) * clampf((float(h) - foot + 2.0) / 5.0, 0.3, 1.0)
 				back[k * tall + h] = clampi(int(g), 0, ROUGH)
-		# Outward from the foot, ring by ring. Over a low foot of rock the room may stand open further back (_lord_dome): that is
-		# still its own air, and the wall there is broken from where it stands.
-		var own := PackedByteArray()
+		# Outward from the foot, ring by ring. Over a low foot of rock, or higher up under its dome, the room may stand open
+		# further back (_lord_dome): that is still its own air, and the wall there is broken from where it stands.
+		var airs := PackedInt64Array()                     # by place: the bands of height with air in them; -1 not looked at yet
+		airs.resize(w * n)
+		airs.fill(-1)
+		var high := mini(tall + 8, size.y - 2 - fy)
+		var own := PackedInt64Array()                      # by place: those of them that are this room's
 		own.resize(w * n)
 		var way_of := PackedByteArray()
 		way_of.resize(w * n)
@@ -922,6 +925,9 @@ class _B extends RefCounted:
 				for x in range(maxi(q.position.x - 1, x0), mini(q.end.x + 1, x0 + w)):
 					way_of[x - x0 + w * (z - z0)] = 1
 		var flood := at.duplicate()
+		for i in at:
+			airs[i] = _air_bands(d, lay * fy + x0 + i % w + sx * (z0 + i / w), lay, high)
+			own[i] = _joined(1, airs[i])
 		var fi := 0
 		while fi < flood.size():
 			var i := flood[fi]
@@ -930,14 +936,14 @@ class _B extends RefCounted:
 				var nx: int = i % w + ROUGH_DX[k]
 				var nz: int = i / w + ROUGH_DZ[k]
 				var j := nx + w * nz
-				if nx < 1 or nz < 1 or nx >= w - 1 or nz >= n - 1 or far[j] == 0 or own[j] == 1 or way_of[j] == 1:
+				if nx < 1 or nz < 1 or nx >= w - 1 or nz >= n - 1 or far[j] == 0 or way_of[j] == 1:
 					continue
-				var c := x0 + nx + sx * (z0 + nz)
-				for h: int in ROUGH_LOOK:
-					if d[lay * mini(fy + h, size.y - 2) + c] == 0:
-						own[j] = 1
-						flood.append(j)
-						break
+				if airs[j] < 0:
+					airs[j] = _air_bands(d, lay * fy + x0 + nx + sx * (z0 + nz), lay, high)
+				var more := _joined(own[j] | (own[i] & airs[j]), airs[j])
+				if more != own[j]:
+					own[j] = more
+					flood.append(j)
 		var most := PackedInt32Array()                   # by foot: the last ring that is still open over it
 		most.resize(ns)
 		var from := PackedInt32Array()                   # the place one ring further in
@@ -962,7 +968,7 @@ class _B extends RefCounted:
 					src[j] = k0
 					from[j] = i
 					next.append(j)
-					if own[j] == 1:
+					if own[j] != 0:
 						most[k0] = deep
 			rings.append(next)
 			at = next
@@ -972,9 +978,6 @@ class _B extends RefCounted:
 		whole.resize(w * n)
 		var bare := PackedByteArray()
 		bare.resize(tall)
-		var airs := PackedInt64Array()                     # by place: the bands of height with air in them; -1 not looked at yet
-		airs.resize(w * n)
-		airs.fill(-1)
 		var in_rock := {}                                  # by place, for the last ring: how far behind the wall's face, at each height
 		for ring in rings:
 			var now := {}
@@ -1001,15 +1004,11 @@ class _B extends RefCounted:
 							clear = false
 							break
 						var mi := bx - x0 + w * (bz - z0)
-						if far[mi] == 0 or own[mi] == 1 or way_of[mi] == 1:
+						if far[mi] == 0 or way_of[mi] == 1:
 							continue
 						if airs[mi] < 0:
-							var has := 0
-							for h in range(0, mini(tall + 8, size.y - 2 - fy), 4):
-								if d[lay * (fy + h) + bx + sx * bz] == 0:
-									has |= 1 << (h >> 3)
-							airs[mi] = has
-						var seen := airs[mi]
+							airs[mi] = _air_bands(d, lay * fy + bx + sx * bz, lay, high)
+						var seen := airs[mi] & ~own[mi]
 						held |= seen | (seen << 1) | (seen >> 1)
 				if not clear:
 					whole[i] = 1
@@ -1023,7 +1022,7 @@ class _B extends RefCounted:
 				var c := x + sx * z
 				for h in range(2, top):
 					var solid_here := d[lay * (fy + h) + c] != 0
-					var in_by := 0 if not solid_here and own[i] == 1 else mini(int(was[h]) + 1, KEPT)
+					var in_by := 0 if not solid_here and (own[i] >> (h >> 3)) & 1 == 1 else mini(int(was[h]) + 1, KEPT)
 					if h < low or (held >> (h >> 3)) & 1 == 1:
 						in_by = KEPT
 					here[h] = in_by
@@ -1042,6 +1041,24 @@ class _B extends RefCounted:
 					vol.fill_column(x, z, fy + run, fy + top, 0)
 				now[i] = here
 			in_rock = now
+
+	## The bands of height (8 voxels, a bit to each) in which the column up from `c` has air.
+	static func _air_bands(d: PackedByteArray, c: int, lay: int, high: int) -> int:
+		var has := 0
+		for h in range(0, high, 4):
+			if d[c + lay * h] == 0:
+				has |= 1 << (h >> 3)
+		return has
+
+	## All of `all` that hangs together, band to band, with `some` of it.
+	static func _joined(some: int, all: int) -> int:
+		var now := some & all
+		while true:
+			var more := (now | (now << 1) | (now >> 1)) & all
+			if more == now:
+				return now
+			now = more
+		return now
 
 	## Voxels between a place and a rectangle, the longer way round a corner; 0 inside it.
 	static func _gap(q: Rect2i, x: int, z: int) -> int:
