@@ -324,6 +324,68 @@ func _rank_refusal(slot: int, fid: String, verb_id: String, key: String) -> Stri
 	return word(key, {"need": rank_label(need), "realm": realm_name(fid), "have": rank_label(int(r.get("rank_index", 0)))})
 
 
+## Why the council would not take `kind` from the slot now: {ok false, error, text}; {} when it would. This, and the two
+## below, are the one rule for the deed and for its button in the hall (S12); the ledger is their gate.
+func propose_refusal(slot: int, kind: String) -> Dictionary:
+	var fl := ledger()
+	var fid := home(slot)
+	if fl == null or fid == "" or not wired_motions().has(kind):
+		return {"ok": false, "error": "not_offered", "text": word("refused_off")}
+	var no := fl.motion_refusal(slot, fid, kind)
+	if no.is_empty():
+		return {}
+	var err := String(no.get("error", ""))
+	var text := ""
+	match err:
+		"rank_too_low", "standing_too_low":
+			text = _rank_refusal(slot, fid, "sponsor_decree", "motion_refused")
+		"duplicate_open_motion":
+			text = word("motion_duplicate")
+		"policy_already_enacted":
+			text = word("motion_enacted")
+		_:
+			text = word("refused_off")
+	return {"ok": false, "error": err, "text": text}
+
+
+## Why the slot may put no motion at all: the first one's refusal when every one is refused; {} when one may be put.
+func any_motion_refusal(slot: int) -> Dictionary:
+	var first := {}
+	for k: String in wired_motions():
+		var no := propose_refusal(slot, k)
+		if no.is_empty():
+			return {}
+		if first.is_empty():
+			first = no
+	return first
+
+
+func lobby_refusal(slot: int, motion_id: String) -> Dictionary:
+	var fl := ledger()
+	var fid := home(slot)
+	if fl == null or fid == "":
+		return {"ok": false, "error": "no_realm", "text": word("refused_off")}
+	var no := fl.lobby_refusal(slot, fid, motion_id)
+	if no.is_empty():
+		return {}
+	var err := String(no.get("error", ""))
+	return {"ok": false, "error": err, "text": _rank_refusal(slot, fid, "petition_council", "lobby_refused") if err in ["rank_too_low", "standing_too_low"] else word("lobby_none")}
+
+
+func vote_refusal(slot: int, motion_id: String) -> Dictionary:
+	var fl := ledger()
+	var fid := home(slot)
+	if fl == null or fid == "":
+		return {"ok": false, "error": "no_realm", "text": word("refused_off")}
+	var no := fl.vote_refusal(slot, fid, motion_id)
+	if no.is_empty():
+		return {}
+	var err := String(no.get("error", ""))
+	if err.begins_with("unauthorized"):
+		return {"ok": false, "error": err, "text": _rank_refusal(slot, fid, "cast_council_vote", "vote_refused")}
+	return {"ok": false, "error": err, "text": word("vote_again" if err == "duplicate_vote" else "lobby_none")}
+
+
 ## Puts `kind` before the council of the slot's realm (FactionLedger.propose_motion gates it: an Elder's verb).
 func propose(slot: int, kind: String) -> Dictionary:
 	var fl := ledger()
@@ -332,20 +394,10 @@ func propose(slot: int, kind: String) -> Dictionary:
 		return {"ok": false, "error": "no_realm", "text": word("refused_off")}
 	if not wired_motions().has(kind):
 		return {"ok": false, "error": "not_offered", "text": word("refused_off")}
+	var no := propose_refusal(slot, kind)
+	if not no.is_empty():
+		return no
 	var r := fl.propose_motion(slot, fid, kind)
-	if not bool(r.get("ok", false)):
-		var err := String(r.get("error", ""))
-		var text := ""
-		match err:
-			"rank_too_low", "standing_too_low":
-				text = _rank_refusal(slot, fid, "sponsor_decree", "motion_refused")
-			"duplicate_open_motion":
-				text = word("motion_duplicate")
-			"policy_already_enacted":
-				text = word("motion_enacted")
-			_:
-				text = word("refused_off")
-		return {"ok": false, "error": err, "text": text}
 	var title := String((r["motion"] as Dictionary).get("title", kind))
 	return {"ok": true, "motion_id": String(r["motion_id"]), "text": word("motion_put", {"title": title, "when": sits_when()})}
 
@@ -394,11 +446,12 @@ func lobby(slot: int, motion_id: String, councillor_id: int) -> Dictionary:
 	var done: Dictionary = _st(slot)["lobbied"]
 	if (done.get(motion_id, []) as Array).has(councillor_id):
 		return {"ok": false, "error": "already_lobbied", "text": word("lobby_again", {"name": name})}
+	var no := lobby_refusal(slot, motion_id)
+	if not no.is_empty():
+		return no
 	var r := fl.lobby_councillor(slot, fid, motion_id, councillor_id, "persuade")
 	if not bool(r.get("ok", false)):
-		var err := String(r.get("error", ""))
-		var text := _rank_refusal(slot, fid, "petition_council", "lobby_refused") if err in ["rank_too_low", "standing_too_low"] else word("lobby_none")
-		return {"ok": false, "error": err, "text": text}
+		return {"ok": false, "error": String(r.get("error", "")), "text": word("lobby_none")}
 	if not done.has(motion_id):
 		done[motion_id] = []
 	(done[motion_id] as Array).append(councillor_id)
@@ -413,12 +466,12 @@ func vote(slot: int, motion_id: String, choice: String) -> Dictionary:
 	var fid := home(slot)
 	if fl == null or fid == "":
 		return {"ok": false, "error": "no_realm", "text": word("refused_off")}
+	var no := vote_refusal(slot, motion_id)
+	if not no.is_empty():
+		return no
 	var r := fl.cast_player_vote(slot, fid, motion_id, choice)
 	if not bool(r.get("ok", false)):
-		var err := String(r.get("error", ""))
-		if err.begins_with("unauthorized"):
-			return {"ok": false, "error": err, "text": _rank_refusal(slot, fid, "cast_council_vote", "vote_refused")}
-		return {"ok": false, "error": err, "text": word("lobby_none")}
+		return {"ok": false, "error": String(r.get("error", "")), "text": word("lobby_none")}
 	return {"ok": true, "text": word("vote_done", {"vote": word("vote_" + choice)})}
 
 
