@@ -518,7 +518,7 @@ const CLOAK_GOES := 0.62
 static var CLOAK_BELOW := 1.6
 ## ... and from where it goes over to its hem's bone, and where it has: the two share a corner by weight, and so much of it gives the
 ## lower one all but a fortieth.
-const CLOAK_BENDS := Vector2(0.64, 0.86)
+const CLOAK_BENDS := Vector2(0.57, 0.80)
 const CLOAK_HEM_HAS := 40.0
 ## Goes on before the trunk: the cloak is hollowed out, and then the body fills it.
 func _cloak() -> void:
