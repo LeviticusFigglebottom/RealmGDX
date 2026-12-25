@@ -1,6 +1,6 @@
-# Result 1225_081412_perf-freed1_gt10 (part, 7 to come, by GT10)
+# Result 1225_081412_perf-freed1_gt10 (part, 6 to come, by GT10)
 - branch: claude/prod-perf-freed @ 960e7c32; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 08:20 UTC: test_region_far, test_region_stream_cost, test_ways_ridden.** What is not named here is free.
 
@@ -10,4 +10,5 @@ test_ways_ridden: the whole run was killed for memory after 17 minutes, by this 
 |---|---|---|---|---|---|
 | test_region_far | 960e7c32 | pass | 297 | 5.8 | 0 |
 | test_region_stream_cost | 960e7c32 | pass | 416 | 5.9 | 0 |
+| test_ways_ridden -- set=0 | 960e7c32 | pass | 381 | 4.8 | 0 |
 
