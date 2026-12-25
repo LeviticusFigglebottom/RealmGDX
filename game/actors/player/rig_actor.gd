@@ -858,6 +858,15 @@ func climbing() -> bool:
 	return not climb.is_empty() or on_line != null
 
 
+## Somebody set him down elsewhere while he climbed (a wake, a load, a journey, a rescue): he is there, and has let go. The
+## edge or the ladder he was at used to draw him back to it, however far that was.
+const TAKEN_AWAY := 0.8              # m, more than a climb moves him in a tick
+var _climb_at := Vector3.INF         # where his last tick of climbing left him
+
+func _taken_away() -> bool:
+	return _climb_at.is_finite() and global_position.distance_to(_climb_at) > TAKEN_AWAY
+
+
 var on_line: LineClimb = null           # the ladder or the rope he is on
 var _line_wait := 0.0
 var _line_was: LineClimb = null
@@ -880,11 +889,16 @@ func _seek_line() -> void:
 	velocity = Vector3.ZERO
 	knock = Vector3.ZERO
 	noise.emit(&"land", global_position)
+	_climb_at = global_position
 	l.line.taken.emit(self)
 
 
 func _line_step(dt: float) -> void:
 	var l := on_line
+	if _taken_away():
+		_leave_line(&"fell")
+		_line_fade = 0.0
+		return
 	var jumps := want_jump
 	want_jump = false
 	jump_buffer_t = 0.0
@@ -922,6 +936,7 @@ func _line_step(dt: float) -> void:
 	_yaw_rate = 0.0
 	step_smooth *= exp(-14.0 * dt)
 	rig.position.y = step_smooth
+	_climb_at = global_position
 	if ended == &"top":
 		var e := SwimController.edge_over(self, -out, -INF, RADIUS)
 		if e.is_empty():
@@ -1019,6 +1034,7 @@ func _begin_climb(e: Dictionary, wall: Vector3) -> void:
 	var kg := swim_controller.armour_of(SwimController.actor_key(slot, actor_id)) if swim_controller != null else 0.0
 	climb = e
 	climb.from = global_position
+	_climb_at = global_position
 	climb.dir = wall
 	climb.t = 0.0
 	climb.held = 0.0
@@ -1068,6 +1084,10 @@ func _seek_ledge(want: Vector3, jumps: bool) -> void:
 ## Up along the wall first, over the edge when his feet are clear of it.
 func _climb_step(dt: float) -> void:
 	velocity = Vector3.ZERO
+	if _taken_away():
+		climb = {}
+		_peak_fall_speed = 0.0
+		return
 	var state := {}
 	if swim_controller != null:
 		state = swim_controller.step_actor(SwimController.actor_key(slot, actor_id), self, Vector3.ZERO, 0.0, false, dt)
@@ -1087,6 +1107,7 @@ func _climb_step(dt: float) -> void:
 	if over <= 0.0:
 		to += ((climb.aside as Vector3) - (climb.dir as Vector3) * float(climb.lean)) * smoothstep(0.0, 0.12, u)
 	move_and_collide(to - global_position)
+	_climb_at = global_position
 	climb.held = float(climb.held) + dt if global_position.distance_to(to) > 0.12 else 0.0
 	rotation.y = lerp_angle(rotation.y, atan2((climb.dir as Vector3).x, (climb.dir as Vector3).z), 1.0 - exp(-12.0 * dt))
 	turn_velocity = 0.0
@@ -1692,6 +1713,16 @@ const CRAWL_LEAVES := 0.25
 var _wake: SwimWake = null
 
 
+## With little wind left in the water he is heard to fight for air, the less he has the faster.
+var _pant_t := 0.0
+
+func _pants(dt: float, spent: float) -> void:
+	_pant_t = maxf(0.0, _pant_t - dt)
+	if spent > 0.35 and _pant_t <= 0.0:
+		_pant_t = lerpf(3.4, 1.2, spent)
+		noise.emit(&"panting", global_position)
+
+
 func _stroke(dt: float) -> float:
 	var under := bool(_swim_info.get("head_under", false))
 	var going := smoothstep(0.3, 1.2, Vector3(velocity.x, velocity.y if under else 0.0, velocity.z).length())
@@ -1783,6 +1814,7 @@ func _swim_look(dt: float) -> void:
 	var air := float(_swim_info.get("breath", 100.0)) / maxf(float(_swim_info.get("max_breath", 100.0)), 1.0)
 	anim.swim_spent = maxf(1.0 if vitals.is_winded() else smoothstep(0.35, 0.05, vitals.stamina / maxf(vitals.max_stamina, 1.0)), smoothstep(0.5, 0.15, air))
 	var fight := float(_swim_info.get("fight", 0.0))
+	_pants(dt, anim.swim_spent if is_swimming and not is_down() and not bool(_swim_info.get("head_under", false)) else 0.0)
 	anim.swim_drown = maxf(smoothstep(0.12, 0.0, air), smoothstep(0.0, 0.08, fight))
 	anim.swim_fade = fight
 	anim.swim_gone = move_toward(anim.swim_gone, 1.0 if fight >= 1.0 else 0.0, dt / 1.6)

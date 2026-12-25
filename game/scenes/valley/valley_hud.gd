@@ -788,6 +788,16 @@ static func corner_ground(box: Container) -> void:
 			wash.draw(box.get_canvas_item(), r.grow_individual(12, 5, 14, 5)))
 
 
+## The same shade held as long as something holds it, 0 to 1: the water closing over him (ValleyWater).
+const EDGE_S := 0.7                  # from nothing to all of it, and back
+var _edge := 0.0
+var _edge_want := 0.0
+var _edge_ph := 0.0
+
+func hold_edge(k: float) -> void:
+	_edge_want = clampf(k, 0.0, 1.0)
+
+
 func is_stamina_vignette_on() -> bool:
 	return _stamina_vignette != null and _stamina_vignette.visible and _stamina_vignette.modulate.a > 0.01
 
@@ -801,8 +811,11 @@ func _tick_stamina_vignette(step: float) -> void:
 	var k := _stamina_vignette_t / VIGNETTE_S
 	# Quick in (the first fifth), slow out.
 	var a := (1.0 - k) / 0.2 if k > 0.8 else k / 0.8
-	_stamina_vignette.modulate.a = clampf(a, 0.0, 1.0) * VIGNETTE_PEAK
-	_stamina_vignette.visible = _stamina_vignette_t > 0.0
+	_edge = move_toward(_edge, _edge_want, step / EDGE_S)
+	_edge_ph = fposmod(_edge_ph + step * lerpf(1.1, 1.9, _edge), 1.0)
+	var held := _edge * (1.0 if steady_cues else 0.86 + 0.14 * cos(TAU * _edge_ph))      # it beats, as his blood does
+	_stamina_vignette.modulate.a = maxf(clampf(a, 0.0, 1.0) * VIGNETTE_PEAK, held)
+	_stamina_vignette.visible = _stamina_vignette_t > 0.0 or _edge > 0.0
 
 
 ## The hero's stamina, 0..1, every frame (RigActor vitals; P3: swings, guards and dodges spend it). The groove

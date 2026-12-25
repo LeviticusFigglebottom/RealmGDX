@@ -182,6 +182,27 @@ func _run() -> void:
 	var rj := await _go(j, 5.0, true)
 	_ok("CO3", _stands(j, WATER + 0.7) and float(rj.began) >= 0.0 and (float(rj.touched) < 0.0 or float(rj.began) - float(rj.touched) < 0.1), "begins at %.2f s, the wall at %.2f" % [rj.began, rj.touched])
 
+	for planted: bool in [false, true]:                 # set down elsewhere as he pulls himself out: he is there
+		x += 20.0
+		_pond(x, 0.7)
+		await physics_frame
+		var gone := _man(x, 0.0)
+		for i in 300:
+			if gone.climbing() and float(gone.climb.t) > 0.3:
+				break
+			await _go(gone, DT)
+		var was_at := gone.climbing()
+		gone.global_position = Vector3(x + 4.5, WATER + 0.72, 0)
+		if planted:
+			gone._climb_at = gone.global_position
+		await _go_on(gone, 2.0)
+		var off := Vector2(gone.global_position.x - (x + 4.5), gone.global_position.z).length()
+		if planted:
+			_ok("CO16", was_at and off > 2.0, "planted, not knowing it, he is drawn back to the edge: %.2f m" % off)
+		else:
+			_ok("CO16", was_at and off < 0.2 and not gone.climbing(), "taken away in the middle of it he stays where he was set down (%.2f m)" % off)
+		gone.queue_free()
+
 	for name: String in ["a metre and a half over the water", "a grating over the edge", "a rail on the edge", "somebody stands there", "under a jetty", "diving"]:
 		x += 20.0
 		_pond(x, 1.5 if name.begins_with("a metre") else (4.0 if name == "under a jetty" else 0.5))

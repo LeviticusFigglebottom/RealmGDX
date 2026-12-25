@@ -144,6 +144,9 @@ func _run() -> void:
 	b.global_position = Vector3(_at - 0.42, 2.0, 0)
 	await _go(b, 0.3, Vector3.ZERO)
 	_ok("LC8", b.on_line != null and b.global_position.y > 1.5, "set down beside it in the air he has it (%.2f)" % b.global_position.y)
+	b.global_position = Vector3(_at - 6.0, 0.02, 0)
+	await _go(b, 0.5, Vector3.ZERO)
+	_ok("LC11", b.on_line == null and b.global_position.x < _at - 5.5, "set down elsewhere off the ladder he is there, %.2f m from it" % (_at - b.global_position.x))
 	b.queue_free()
 
 	var rope := _yard(6.0, &"rope")

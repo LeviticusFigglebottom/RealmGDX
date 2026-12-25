@@ -181,12 +181,16 @@ func _drown(lv: LivingValley, vw: ValleyWater, slot: int) -> void:
 	while t < 30.0 and (a.is_down() or String(lv.last_defeat.get("victor", "")) != "water"):
 		await _seconds(0.25)
 		t += 0.25
-	var price := ValleyWater.rescue_price(coin0)
+	# what any other fall of this journey would have cost him here
+	var plan: Dictionary = preload("res://scenes/valley/valley_defeat.gd").resolve(&"environment", {}, _JourneyKnobs.overrides_of(lv.session), coin0, hash([lv.valley_seed, slot, lv._defeat_seq]))
+	var told := String(lv.last_defeat.get("text", ""))
+	var paid := coin0 - lv.session.surfaces.coin_of(slot)
+	var robbed := int(plan["coin_taken"]) > 0
 	var took := ValleyOrientation.visible_minute(lv) - min0
-	_ok("DROWN", "Osric Wade had him out: he wakes by the post, three hours on, for the price it says", not a.is_down() and a.vitals.hp > 0.0 and String(lv.last_defeat.get("text", "")).contains("Osric Wade")
-		and String(lv.last_defeat["text"]).contains(VoiceWords.money(price)) and coin0 - lv.session.surfaces.coin_of(slot) == price and price == 32 + int((coin0 - 400) * 0.05) and a.global_position.distance_to(vw.post_pos) < 4.0 and took >= 180 and took < 260,
-		"%s | %d of %d, %d min, %s" % [String(lv.last_defeat.get("text", "")), coin0 - lv.session.surfaces.coin_of(slot), coin0, took, str(a.global_position)])
-	_ok("DROWN", "a purse with nothing in it pays nothing, a full one never more than the most", ValleyWater.rescue_price(0) == 0 and ValleyWater.rescue_price(5) == 5 and ValleyWater.rescue_price(100000) == 60)
+	_ok("DROWN", "he wakes as after any other fall: its hours, its health, its wound, its price", not a.is_down() and lv.last_defeat.get("outcome") == plan["outcome"] and paid == int(plan["coin_taken"]) and lv.last_defeat.get("wound") == plan["wound"]
+		and absf(a.vitals.hp - a.vitals.max_hp * float(plan["hp"])) < 6.0 and took >= int(plan["hours"]) * 60 and took < int(plan["hours"]) * 60 + 80, "%s | %d of %d, %d min, hp %.0f, %s" % [str(plan), paid, coin0, took, a.vitals.hp, str(a.global_position)])
+	_ok("DROWN", "told in the water's words, and he is on dry land, by Wade's post if it was Wade", (told.contains(VoiceWords.money(paid)) if robbed else (told.contains("Osric Wade") and a.global_position.distance_to(vw.post_pos) < 4.0) or plan["outcome"] != &"rescued")
+		and told != String(plan["text"]) and not bool(lv.session.swim.state_of(slot).get("in_water", false)), told)
 
 
 func _save_and_continue() -> LivingValley:

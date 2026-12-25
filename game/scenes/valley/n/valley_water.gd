@@ -55,7 +55,6 @@ var _accum := 0.0
 var _prompt_owned := false
 var _seen_load := 0
 var _saved_layers: Dictionary = {}   # actor instance id -> [layer, mask]
-var _warned: Dictionary = {}         # "slot:kind" -> true while the warning stands
 var drowned: Dictionary = {}         # slot -> where the water beat him, until he is told what came of it
 var _gasp_lock: Dictionary = {}      # slot -> true until breath is back
 var _post_node: Node3D = null
@@ -741,25 +740,16 @@ func _tick_swim(slot: int, dt: float) -> void:
 			_warn(slot, "load", prompt("load"))
 		if sess.swim.fight_of(slot) > 0.0:
 			_warn(slot, "fight", prompt("fight"))
-		else:
-			_warned.erase("%d:fight" % slot)
 		if a.vitals.stamina <= 30.0:
 			_warn(slot, "tired", prompt("tired"))
-		elif a.vitals.stamina > 50.0:
-			_warned.erase("%d:tired" % slot)
 	var breath := float(sst.get("breath", 100.0))
 	var under := bool(sst.get("head_under", false))
+	if slot == _slot():
+		_edge(slot, swimming, under, breath, a, sess.swim.fight_of(slot))
 	if under and breath < rf("swim", "warn_breath", 35.0):
 		_warn(slot, "breath", prompt("breath"))
-	elif breath > rf("swim", "warn_breath", 35.0):
-		_warned.erase("%d:breath" % slot)
 	if under and float(sst.get("armour_mass_kg", 0.0)) > SwimController.HEAVY_ARMOUR_KG:
 		_warn(slot, "armour", prompt("armour"))
-	elif not under:
-		_warned.erase("%d:armour" % slot)
-	if not swimming:
-		_warned.erase("%d:load" % slot)
-		_warned.erase("%d:fight" % slot)
 	if sess.swim.fight_of(slot) >= 1.0 and swimming and a.vitals != null and not a.is_down():
 		_choke(slot, a, dt, a.vitals.max_hp / maxf(rf("swim", "gone_s", 3.0), 0.1))
 	elif breath <= 0.0 and under and a.vitals != null and not a.is_down():
@@ -768,7 +758,7 @@ func _tick_swim(slot: int, dt: float) -> void:
 		_gasp_lock.erase(slot)
 		if not a.is_down():
 			gasps += 1
-			_toast(prompt("gasp"))
+			_warn(slot, "gasp", prompt("gasp"))
 			gasped.emit(slot)
 
 
@@ -777,7 +767,7 @@ func _tick_swim(slot: int, dt: float) -> void:
 func _choke(slot: int, a: RigActor, dt: float, hp_s: float) -> void:
 	if not _gasp_lock.has(slot):
 		_gasp_lock[slot] = true
-		_toast(prompt("choke"))
+		_warn(slot, "choke", prompt("choke"))
 	a.vitals.hp -= hp_s * dt
 	if a.vitals.hp > 0.0:
 		return
@@ -785,8 +775,8 @@ func _choke(slot: int, a: RigActor, dt: float, hp_s: float) -> void:
 	a._fall({"attacker": null, "family": &"water", "kind": &"environment", "dtype": "crush", "zone": &"torso"}, Vector3.ZERO, 0)
 
 
-## The plan for a defeat by the water (LivingValley._wake_from_defeat): who pulled him out, where he wakes and what it
-## cost him; `plan` itself for any other defeat.
+## The plan for a defeat by the water (LivingValley._wake_from_defeat): what it costs him is what any other fall costs
+## (`plan`: hours, health, wound, purse), told in the water's words, and he wakes on dry land; `plan` itself for any other defeat.
 static func rescue(p_host: Node, plan: Dictionary) -> Dictionary:
 	var w := p_host.get_node_or_null(NODE_NAME) as ValleyWater
 	var slot := w._slot() if w != null else -1
@@ -794,28 +784,70 @@ static func rescue(p_host: Node, plan: Dictionary) -> Dictionary:
 		return plan
 	var at: Vector3 = w.drowned[slot]
 	w.drowned.erase(slot)
-	var s := w._session()
-	var have := s.surfaces.coin_of(slot) if s != null and s.surfaces != null else 0
-	var cost := rescue_price(have)
-	var wade := w.post_pos.is_finite() and at.distance_to(w.post_pos) <= w.rf("swim", "rescue_reach_m", 160.0)
-	var out := {"outcome": &"rescued", "victor": &"water", "hours": int(w.rf("swim", "rescue_hours", 3.0)), "hp": w.rf("swim", "rescue_hp", 0.3), "coin_taken": cost,
-		"wound": &"", "wound_chance": 0.0, "wound_text": "", "text": prompt("rescue_poor") if cost <= 0 else VoiceWords.fill(prompt("rescue_wade" if wade else "rescue_far"), {"paid": VoiceWords.money(cost)})}
-	if wade:
+	var out := plan.duplicate()
+	out["victor"] = &"water"
+	var taken := int(out.get("coin_taken", 0))
+	var how := StringName(out.get("outcome", &"rescued"))
+	if how in [&"left", &"none"]:
+		out["text"] = prompt("rescue_alone")
+	elif taken > 0 or how == &"robbed":
+		out["text"] = VoiceWords.fill(prompt("rescue_robbed"), {"paid": VoiceWords.money(taken)}) if taken > 0 else prompt("rescue_alone")
+	elif w.post_pos.is_finite() and at.distance_to(w.post_pos) <= w.rf("swim", "rescue_reach_m", 160.0):
+		out["text"] = prompt("rescue_wade")
 		out["wake_at"] = w.post_pos
+	else:
+		out["text"] = prompt("rescue_far")
+	if String(out.get("wound_text", "")) != "":
+		out["wound_text"] = prompt("rescue_wound")
+	if not out.has("wake_at") and how != &"rescued":
+		out["wake_at"] = w._bank_near(at)
 	return out
 
 
-static func rescue_price(purse: int) -> int:
-	var c: Dictionary = data().get("swim", {})
-	return clampi(int(c.get("rescue_cp", 12)) + int(float(maxi(0, purse)) * float(c.get("rescue_share", 0.05))), 0, mini(maxi(0, purse), int(c.get("rescue_max_cp", 60))))
+## The nearest dry ground to a place in the water, level enough to lie on; the post when there is none near.
+func _bank_near(at: Vector3) -> Vector3:
+	for r: float in [2.0, 4.0, 6.0, 9.0, 12.0, 16.0, 22.0, 30.0, 40.0, 60.0, 90.0]:
+		for i in 24:
+			var a := TAU * float(i) / 24.0
+			var p := Vector3(at.x + cos(a) * r, 0.0, at.z + sin(a) * r)
+			p.y = float(world.ground_y_at(p.x, p.z))
+			if world.query_water_y(p) > p.y - 0.3 or world.query_water_y(p + Vector3(cos(a), 0.0, sin(a)) * 1.5) > p.y - 0.3:
+				continue
+			if absf(float(world.ground_y_at(p.x + 1.0, p.z)) - p.y) < 0.6 and absf(float(world.ground_y_at(p.x, p.z + 1.0)) - p.y) < 0.6:
+				return p
+	return post_pos if post_pos.is_finite() else at
 
 
+## A line the first time in his journey (journey.water_told), and never again: from then on he knows what the sound of his
+## breath and the dark at the edge of the picture mean.
 func _warn(slot: int, kind: String, text: String) -> void:
-	var k := "%d:%s" % [slot, kind]
-	if _warned.has(k):
+	var s := _session()
+	if s == null:
 		return
-	_warned[k] = true
+	var told: Dictionary = s.journey.get("water_told", {})
+	var k := "%d:%s" % [slot, kind]
+	if told.has(k):
+		return
+	told[k] = true
+	s.journey["water_told"] = told
 	_toast(text)
+
+
+## How far the dark has come in from the edge of the picture: a little as his wind runs out, much as his air does, and from
+## the moment he goes under for good it closes until he is gone.
+static func edge_of(swimming: bool, under: bool, breath: float, wind: float, fight: float) -> float:
+	var k := 0.4 * smoothstep(0.35, 0.0, wind) if swimming else 0.0
+	if under:
+		k = maxf(k, 0.7 * smoothstep(50.0, 0.0, breath))
+	return maxf(k, 0.55 + 0.45 * fight) if fight > 0.0 else k
+
+
+func _edge(slot: int, swimming: bool, under: bool, breath: float, a: RigActor, fight: float) -> void:
+	var h: Variant = host.get("hud") if host != null else null
+	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"hold_edge"):
+		return
+	var wind := a.vitals.stamina / maxf(a.vitals.max_stamina, 1.0) if a.vitals != null else 1.0
+	(h as Object).call(&"hold_edge", 1.0 if a.is_down() and drowned.has(slot) else edge_of(swimming, under, breath, wind, fight))
 
 
 # ------------------------------------------------------------------ interact, prompts
