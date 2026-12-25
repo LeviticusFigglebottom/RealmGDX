@@ -1,6 +1,6 @@
-# Result 1225_005923_cloud-mq-next6_gt4 (part, 04:01 UTC, 5 to come)
+# Result 1225_005923_cloud-mq-next6_gt4 (part, 04:01 UTC, 4 to come)
 - branch: claude/cloud-mq-next6; run on 093efc5f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 4 pass, 2 not green; SCRIPT ERROR 0
+- 5 pass, 2 not green; SCRIPT ERROR 0
 
 **test_carters, 7 of 8: CA1 asks for the closed valley.** Its line 93 begins with `bd.roads_shut`, which is true only when no way leads to another town (`ValleyRoadTravel.roads_shut`: the country off), and wants the carters named in the notice's words. With the open country on by default the roads are open: everything else that the row prints is right (one notice, "A Hungry Season", for one town in want). Sending the grain by cart, the raiders, the save on the way, the arrival and the word of it (CA2 to CA8) are all green with the country. So for MQ to decide: the test sets the country off for CA1, or the row learns what the notice says when he can also ride there himself.
 
@@ -14,6 +14,7 @@
 | test_key_as_told | - | RED (exit 1) | 318 | 4.0 | 0 | 1414 | 093efc5f |
 | test_z_one_on_the_way | - | PASS | 218 | 4.2 | 0 | 1414 | 093efc5f |
 | test_save_released_formats | - | PASS | 49 | 3.0 | 0 | - | 093efc5f |
+| test_m6_integrated | - | PASS | 40 | 2.9 | 0 | - | 093efc5f |
 
 test_carters, the failing lines:
 ```
@@ -26,4 +27,4 @@ test_key_as_told, the failing lines:
   [FAIL] [KT6] at "Work at the smithy" E works a paid shift  [1040100 min, 108 copper, 1 nights, window true, talk false, mounted false, below false]
 ```
 
-To come: test_story_play_war_2, test_first_ten_minutes, test_war_brought, test_life_law, test_m6_integrated
+To come: test_story_play_war_2, test_first_ten_minutes, test_war_brought, test_life_law
