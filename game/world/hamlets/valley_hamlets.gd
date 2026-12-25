@@ -245,7 +245,8 @@ static func goal_pos(lv: Node, run: Dictionary) -> Vector3:
 static func person_pos(lv: Node, run: Dictionary, role: String) -> Vector3:
 	var p: Dictionary = run["people"][role]
 	var a := agent(lv, String(p["key"]))
-	if a != null and a.drawn and a.phase != SettlementCrowd.PH_INDOORS:      # (one not in view has no place of his own yet)
+	if a != null and (a.drawn or a.town.live) and a.phase != SettlementCrowd.PH_INDOORS:
+		SettlementTalk.crowd_of(lv).stand(a)      # (one not drawn has his day's place, but his body is where it was last seen)
 		return a.pos
 	var t := town(lv, String(run["other"] if int(p["far"]) == 1 else run["id"]))
 	if t == null:
