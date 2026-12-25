@@ -964,7 +964,7 @@ const BOOT := [Vector3(-1.1, 0.5, -1.4), Vector3(1.1, 0.5, -1.4), Vector3(-1.1, 
 const BOOT_CLEAR := 0.5
 const CANTLE := Vector3(3.2, -2.2, -6.0)    # ... from a rider's hips: the upper edge of the saddle behind him
 const CLOAK_HEM := 11.0                    # ... no further out than this at its hem
-const CLOAK_PINNED := 2.0
+const CLOAK_PINNED := 2.6                  # ... with a board or a long weapon strapped over it, which lies on it (_lay_on_cloak)
 const CLOAK_OUT := 18.0                    # ... and its lower bone no further than this
 var astride := false                       # he sits a horse (RigAnimator)
 var _blow := 0.0                           # 0..1: he strikes, and his hips and legs go every way under the cloth (RigAnimator)
@@ -982,6 +982,7 @@ var _mounts := false
 static var cloak_by_ankle := false         # planted faults (test_cloak_falls): only the ankle is looked at, not the boot ...
 static var cloak_jerks := false            # ... it is wherever it has to be in one frame
 static var cloak_flies := false            # ... the leg that goes over the saddle throws it up
+static var board_stays := false            # ... what is strapped over it does not go with it: the cloth comes through the board
 var _cloak_had := 0.0
 static var cloak_flaps := false            # a planted fault: it follows every step at once (test_cloak_falls)
 var _cloak_want := Vector2.ZERO            # how far it has to stand off now ...
@@ -1042,9 +1043,39 @@ func _cloak_hangs(dt: float) -> void:
 		var hangs := hung.basis * rest_d
 		var turn_in := Basis(Quaternion(hangs.normalized(), (hangs + (s.free as Vector3) * (hem - out)).normalized()))
 		var set_out := Transform3D(turn_in, at - turn_in * at) * hung
-		now = trunk * Transform3D(set_out.basis, set_out.origin + (s.free as Vector3) * out)
+		set_out.origin += (s.free as Vector3) * out
+		now = trunk * set_out
+		if _pinned and not board_stays:
+			_lay_on_cloak(set_out, s)
 	_cloak_now = now
 	RenderingServer.skeleton_bone_set_transform(_skeleton, CLOAK_LOW, now)
+
+
+## What is strapped over the cloak lies on the cloth: where that is carried out, its lower end goes with it, its upper end stays.
+## `cloth`: the cloak's lower bone in the trunk's space, as it is drawn.
+func _lay_on_cloak(cloth: Transform3D, s: Dictionary) -> void:
+	var top := (s.at as Vector3).y - 2.0 * S
+	var long := maxf(top - (s.tip as Vector3).y, 0.01)
+	for name in OVER_CLOAK:
+		var at := sockets.get(name) as Node3D
+		if at == null or at.get_child_count() == 0 or not at.has_meta(&"lies"):
+			continue
+		var lies: Transform3D = at.get_meta(&"lies")
+		var corners := _corners_of(at)
+		var high := -INF
+		for p in corners:
+			high = maxf(high, (lies * p).y)
+		var by := 0.0
+		for c in corners:
+			var p := lies * c
+			var down := clampf((top - p.y) / long, 0.0, 1.0)
+			var under := Vector3(p.x, p.y, -lerpf(CLOAK_CLEAR.x, CLOAK_CLEAR.y, down) * S)
+			var goes := (under.z - (cloth * under).z) * smoothstep(0.0, FigureBody.CLOAK_GOES, down)
+			if goes > 0.0 and high - p.y > 0.15:
+				by = maxf(by, atan(goes / (high - p.y)))
+		var turn := Basis(Vector3.RIGHT, minf(by, 0.6))
+		var pivot := Vector3(0.0, high, lies.origin.z)
+		at.transform = Transform3D(turn, pivot - turn * pivot) * lies
 
 
 ## (x = how far its hem hangs out, y = how far its lower bone is carried out; m)
@@ -1738,6 +1769,7 @@ func _swing_hung() -> void:
 			continue
 		if name == &"stow_back" and _shares(&"arms_back"):
 			at.transform = (sockets[&"arms_back"] as Node3D).transform
+			at.set_meta(&"lies", at.transform)
 			continue
 		var turned := Basis(Vector3.UP, PI) if name == &"shield_back" else Basis.IDENTITY
 		at.set_meta(&"turned", turned)
@@ -1759,6 +1791,7 @@ func _swing_hung() -> void:
 		at.transform = Transform3D(Basis(Vector3.RIGHT, -atan(line.y)) * base.basis, base.origin + Vector3.FORWARD * line.x)
 		if up > 0.0:
 			_off_ground(at, t)
+		at.set_meta(&"lies", at.transform)
 		if line.x + 0.3 * absf(line.y) > beneath.x + 0.3 * absf(beneath.y):
 			beneath = line
 
