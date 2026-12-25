@@ -1,7 +1,7 @@
 # RES 1224_233500_switch-first-a_gt7
-- **in work, 5 to go**, GT7, 2026-12-25 00:03 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 23:28 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2026-12-25 00:05 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 23:28 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **8 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 9 suites.
+- **8 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 10 suites.
 
 - **`test_we_horse_e2e`: the switch's.** Country on: AWAY, BUY, BAGS, SAVE red (4); the same sha with REALM_REGION=0: green. In another town horses of home stand at a rail ([3, 1]), beside her the prompt is "Harrow's Stable" and not her name, and after the load he is not in the saddle.
 - `test_esc_hamlet_inn` is green but reaches 8.1 GB with the country on.
@@ -14,6 +14,12 @@
     - [FAIL] BAGS :: at the shoulder the key mounts, as ever
     - [FAIL] SAVE :: he is in the saddle of the horse he took -- {  }
     - the same sha with REALM_REGION=0 (green there = it is the switch, red there = it is the tree): green 169 s
+- `test_ws9_census_inn` rc 1, 64 s, 0 SCRIPT ERROR, peak 4224 MB, 1 beside at start
+    - [FAIL][estimate_in_play] estimate_in_play = 176 (budget 170)
+    - [FAIL][estimate_in_play] estimate_in_play = 176 (budget 170)
+    - [FAIL][materials] materials = 17 (budget 15)
+    - [FAIL][materials] materials = 17 (budget 15)
+    - the same sha with REALM_REGION=0 (green there = it is the switch, red there = it is the tree): RED too (rc 1): [FAIL][estimate_in_play] estimate_in_play = 176 (budget 170) // [FAIL][estimate_in_play] estimate_in_play = 176 (budget 170) // [FAIL][materials] materials = 17 (budget 15) // [FAIL][materials] materials = 17 (budget 15) 68 s
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
