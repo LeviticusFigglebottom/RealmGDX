@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 17:07 UTC, renewed by a script every quarter of an hour)
+(state of 17:22 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,7 +39,8 @@
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1225_164015_worldgen_gt3 | claude/prod-worldgen-horse bad9e4fc6 | 1 green, 0 not | test_horse_comes_back, test_kept_ground, test_every_script_loads | test_horse_river_country, test_kept_ground_newer, test_valley_mounts |
+| 1225_164015_worldgen_gt3 | claude/prod-worldgen-horse bad9e4fc6 | 7 green, 4 not | test_whistle_town, test_dg_hold_e2e | test_country_kept |
+| 1225_171451_motion-mount2_gt3 | claude/prod-motion-mount 3c6699978 | 1 green, 1 not | test_getting_on.with_set_renamed | test_valley_mounts, test_valley_saddle |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
