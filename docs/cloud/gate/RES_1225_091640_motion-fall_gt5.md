@@ -1,4 +1,4 @@
-# Result 1225_091640_motion-fall_gt5 (partial, 09:33 UTC, by GT5; 2 of 4)
+# Result 1225_091640_motion-fall_gt5 (partial, 09:33 UTC, by GT5; 3 of 4)
 - taken by GT5, 2026-12-25 09:18 UTC
 - branch: claude/prod-motion-fall-save @ 5088f937; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,10 +6,29 @@
 |---|---|---|---|---|---|
 | test_every_script_loads | PASS | 194 | 2.9 | 0 | 0 |
 | test_defeat_frame | **red** (exit 1) | 486 | 4.4 | 0 | 2 |
+| test_health_and_minute | **red** (exit 1) | 594 | 4.6 | 2 | 1 |
 
-Still to come: test_health_and_minute_the_plant_on_53c19c05, test_health_and_minute
+Still to come: test_health_and_minute_the_plant_on_53c19c05
 
 ### test_defeat_frame: failing lines
 ```
 FAIL DF3 no frame of the defeat or the wake over 100 ms  [longest, best of up to 3: cpu 136 ms, clock 295 ms, an hour's step 0.1 ms]
+```
+
+### test_health_and_minute: 6 lines
+```
+  PASS HM1 F9 gives back the health, the stamina and the minute of the save  [23.0, 40.0, 1121.0, 1121.0]
+  PASS HM2 the Chronicle's next hour comes at 19:00  [1080, 1080, 1140, 1141.0]
+  FAIL HM3 beaten before the load: the save's health; saved beaten: up as after a fall  [23.0, 25.0]
+  PASS HM6 saved in the tick he falls: the fall is paid and in the save  [true, true, 1, 2, 50.0]
+  PASS HM4 an old save wakes him whole, as before  [100.0, 0.0, 0]
+  PASS HM5 Continue from the title gives the same  [true, 31.0, 7.0, 7.00333333333333]
+```
+
+### test_health_and_minute: failing lines
+```
+  FAIL HM3 beaten before the load: the save's health; saved beaten: up as after a fall  [23.0, 25.0]
+SCRIPT ERROR: Invalid access to property or key 'design' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'landscape' on a base object of type 'previously freed'.
+HEALTH AND MINUTE: FAIL (6 checks, 1 failed)
 ```
