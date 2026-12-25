@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-life_gt8 (part, 22 to come, 00:38 UTC, by GT8)
+# Result 1224_233500_switch-life_gt8 (part, 21 to come, 00:42 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_fix_companions | **FAIL** | 1 | 285 | 0 | 2 |
 | test_fix_crime | PASS | 0 | 321 | 0 | 2 |
 | test_fix_forge | PASS | 0 | 187 | 0 | 1 |
+| test_fix_lessons | PASS | 0 | 312 | 0 | 1 |
 | test_groom_bound | PASS | 0 | 149 | 0 | 1 |
 
 **test_fix_companions (REALM_REGION=0)** (rc=1, 234 s)
@@ -53,6 +54,11 @@ FIX CRIME: 14/14 passed
 **test_fix_forge** (rc=0, 187 s)
 ```
 PASS FF8 0 SCRIPT ERRORs
+```
+
+**test_fix_lessons** (rc=0, 312 s)
+```
+PASS LS8 0 SCRIPT ERRORs
 ```
 
 **test_groom_bound** (rc=0, 149 s)
