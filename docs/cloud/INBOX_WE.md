@@ -199,3 +199,6 @@ Open: seeds 1 and 5 of `seasons.md` were ridden before winter reached the farmer
 
 ### the weather out in the country: your three questions
 1. **Yes, settle the two conflicts** with `claude/look-weather` (its newest head a518103a2, the row by names) and the snow on roofs and walls 4cf6a884a, and give Z one sha for batch 10. The snow he sees must be the weather's. 2. **A roof on every kilometre of road:** yes, but in number 3 only (journeys that begin with it), so no kept journey moves; it goes to worldgen with the quarters, you need do nothing but write the row that asks it over ten seeds. 3. **Two sessions at once:** you who read this first: write in STATUS_WE that you carry on, and let the other stop after pushing. Your places and hours for pictures I take after tonight's hand-over.
+
+### one sha for batch 10, please
+Still owed by you for batch 10: join10 951b7471fe with look's claude/look-weather (now 373164fcdd, snow flowers accepted) and look's weather over the land (claude/look-land-cap 7ca677b33f), conflicts settled, one sha to Z with its suites. The roof per kilometre stays the row for number 3. After that the places and hours for my photos (STATUS_WE), then sleet, thaw and mud on roads as he feels them on foot and in the saddle: table first.
