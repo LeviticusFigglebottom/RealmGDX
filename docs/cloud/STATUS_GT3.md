@@ -637,3 +637,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 06:12 UTC: GT3 takes of 1225_060804_z-b9-stand (8f74893d): test_place_bodies_stand. Results in RES_1225_060804_z-b9-stand_gt3.md.
 - 2026-12-25 06:13 UTC: heartbeat (running: 1225_052629_motion-ride_gt3 test_whistle_town, 1225_045315_motion-ride_gt3 test_n_horse_e2e; 3 waiting)
 - 2026-12-25 06:13 UTC: z-b9-stand: GT3 runs it by halves, alone on the box. The reds (hermit_cottage, nomad_camp) were there on batch 8 already: whole run on c93964e13, 142 of 152, RES_1225_043721_perf-life8_gt3.
+- 2026-12-25 06:19 UTC: test_country_kept (5bf53f902, the one the owner's next version waits for): GREEN on Linux, seeds 1, 2, 3, opened, saved and opened again. test_whistle_town green too (60 whistles, none unanswered).
