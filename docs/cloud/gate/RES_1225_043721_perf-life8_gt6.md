@@ -1,6 +1,6 @@
-# Result 1225_043721_perf-life8_gt6 (part, 1 to come, by GT6)
+# Result 1225_043721_perf-life8_gt6 (complete, by GT6)
 - branch: claude/prod-perf-life8 @ c93964e1; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **3 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_every_script_loads, test_wild_country_places, test_wild_country_nests, test_places_apart, test_wild_places_data, 04:39 UTC. **What is not named here is free.**
 
@@ -14,6 +14,7 @@ taken by GT6: suites test_every_script_loads, test_wild_country_places, test_wil
 | test_wild_country_nests | c93964e1 | **FAIL** rc=1 | 411 | 4.9 | 0 |
 | test_places_apart | c93964e1 | pass | 143 | 3.2 | 0 |
 | test_wild_places_data | c93964e1 | **FAIL** rc=1 | 32 | 3.1 | 0 |
+| test_wild_country_nests (traced_to_WN1) | c93964e1 | **FAIL** rc=1 | 108 | 4.1 | 0 |
 
 **test_wild_country_nests** @ c93964e1 (rc=1, 411 s)
 ```
@@ -24,4 +25,18 @@ PASS WN6 no SCRIPT ERROR; walked by keys (no teleport); never fell through the w
 **test_wild_places_data** @ c93964e1 (rc=1, 32 s)
 ```
 FAIL WD19 whoever takes his money on the road names the sum (planted: a line that does not)  [14 takings, silent ["talk lose: He shows you all of them, one by one, slowly. Every one is good. You pay the duty and have lost the time."]]
+```
+
+**test_wild_country_nests (traced_to_WN1)** @ c93964e1 (rc=1, 108 s)
+```
+FAIL WN1 they keep their rules on the real country  [live lairs known true, faults ["country_saiga_flats: place"]]
+```
+
+test_wild_country_nests (traced_to_WN1) @ c93964e1, lines asked for:
+```
+  COUNTRY ground country_elk_shallows at (516, -886) biome pine_upland, 43 m off the road, n 6.0
+  COUNTRY nest country_bear_scree at (-754, -544) biome pine_upland, 42 m off the road, n 3.0
+  COUNTRY ground country_saiga_flats at (-103, -388) biome steppe, 44 m off the road, n 13.0
+  GT6 near country_saiga_flats wc:nomad_camp:-401_75:ground:1 site:camp_ground now (-145.5005, 22.82977, -487.0899) base none 107.5 m season autumn
+FAIL WN1 they keep their rules on the real country  [live lairs known true, faults ["country_saiga_flats: place"]]
 ```
