@@ -1033,7 +1033,7 @@ func update_state(state: Dictionary) -> void:
 ## Cloud Z: toasts shown, and toasts that replaced another before it had been up TOAST_READ_S (a line nobody could
 ## read: two systems speaking at once, as a night's rest and the morning's notices did; test_z_long_play LP5). A
 ## toast that arrives while the last one is still unread is stacked above it (newest first, at most TOAST_STACK of them
-## and TOAST_LINES written lines: the oldest waits its turn, whole; no notice is cut in its middle), and the panel stays up for
+## and TOAST_LINES written lines: the oldest goes, whole, and waits; no notice is cut in its middle), and the panel stays up for
 ## the longer of the two.
 const TOAST_READ_S := 1.0
 var _toast_keep_s := 0.0
@@ -1049,9 +1049,10 @@ var toasts_cut := 0
 var toasts_stacked := 0
 var toasts_cut_lines: Array[String] = []
 var _toast_dur := 0.0
-## A notice there is no room for beside a newer one waits here and comes when what stands there has been read. (test_toast_whole)
+## A line that newer ones have pushed off the panel is not gone: it waits here and comes when what stands there has been
+## read. (test_toast_whole; one long line stands whole by itself, test_whole_notices)
 const TOAST_WAITING := 4
-static var planted_cut := false      # tests only: the one there is no room for is gone, as before
+static var planted_cut := false      # tests only: what is pushed off the panel is gone
 var _toasts_waiting: Array[String] = []
 
 
@@ -1075,12 +1076,12 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 			toasts_stacked += 1
 			var lines := Array(_status_toast_lbl.text.split("\n"))
 			lines.push_front(text)
-			lines = lines.slice(0, TOAST_STACK)
-			while lines.size() > 1 and _toast_rows("\n".join(PackedStringArray(lines))) > TOAST_LINES:
-				var over := String(lines.pop_back())
+			var top := lines.slice(0, TOAST_STACK)
+			while top.size() > 1 and _toast_rows("\n".join(PackedStringArray(top))) > TOAST_LINES:
+				var off := String(top.pop_back())
 				if not planted_cut:
-					_toast_waits(over, true)
-			text = "\n".join(PackedStringArray(lines))
+					_toast_waits(off, true)
+			text = "\n".join(PackedStringArray(top))
 			duration = maxf(duration, _status_toast_timer)
 	elif unread and text != "" and _status_toast_lbl.text.split("\n").has(text):
 		return                                   # the same line again while it is still up
