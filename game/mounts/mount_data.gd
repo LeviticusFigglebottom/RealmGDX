@@ -20,6 +20,28 @@ static var _speed := PackedFloat64Array()          # by GAITS
 static var _turn := PackedFloat64Array()
 static var _from := PackedFloat64Array()
 static var _taking := Mutex.new()
+## The numbers of "ride" that a horse reads at every step, by their own names. Whoever reads them calls fresh() first, once a tick.
+static var accel := 2.6
+static var blown_until := 35.0
+static var brake := 5.5
+static var coast := 2.4
+static var deep_m := 1.1
+static var fresh_at := 50.0
+static var gallop_after_s := 1.2
+static var max_climb_deg := 36.0
+static var max_drop_m := 1.1
+static var plunge_m := 0.7
+static var rein_back := 0.8
+static var road_bonus := 1.15
+static var slide := 5.0
+static var stamina_max := 100.0
+static var swim_draft_m := 1.15
+static var swim_drain := 4.0
+static var swim_speed := 1.4
+static var turn_accel := 4.0
+static var wade_m := 0.35
+static var wade_speed := 1.6
+static var winded_at := 30.0
 
 
 static func _take() -> void:
@@ -43,8 +65,35 @@ static func _take() -> void:
 		_speed = speeds
 		_turn = turns
 		_from = from
+		accel = float(_ride.get("accel", 2.6))
+		blown_until = float(_ride.get("blown_until", 35.0))
+		brake = float(_ride.get("brake", 5.5))
+		coast = float(_ride.get("coast", 2.4))
+		deep_m = float(_ride.get("deep_m", 1.1))
+		fresh_at = float(_ride.get("fresh_at", 50.0))
+		gallop_after_s = float(_ride.get("gallop_after_s", 1.2))
+		max_climb_deg = float(_ride.get("max_climb_deg", 36.0))
+		max_drop_m = float(_ride.get("max_drop_m", 1.1))
+		plunge_m = float(_ride.get("plunge_m", 0.7))
+		rein_back = float(_ride.get("rein_back", 0.8))
+		road_bonus = float(_ride.get("road_bonus", 1.15))
+		slide = float(_ride.get("slide", 5.0))
+		stamina_max = float(_ride.get("stamina_max", 100.0))
+		swim_draft_m = float(_ride.get("swim_draft_m", 1.15))
+		swim_drain = float(_ride.get("swim_drain", 4.0))
+		swim_speed = float(_ride.get("swim_speed", 1.4))
+		turn_accel = float(_ride.get("turn_accel", 4.0))
+		wade_m = float(_ride.get("wade_m", 0.35))
+		wade_speed = float(_ride.get("wade_speed", 1.6))
+		winded_at = float(_ride.get("winded_at", 30.0))
 		_of = v
 	_taking.unlock()
+
+
+## Takes the numbers anew when the data has changed (a mod, a tool).
+static func fresh() -> void:
+	if _of != AiData.version:
+		_take()
 
 
 static func ride(key: String, fallback: Variant = 0.0) -> Variant:
