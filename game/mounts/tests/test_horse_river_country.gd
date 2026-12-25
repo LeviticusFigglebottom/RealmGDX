@@ -6,10 +6,17 @@ extends SceneTree
 ##   CR2  out of the water he can get down: beside her on the bank there is a place; where no man can stand
 ##        there, he is told which way such a place lies, and riding that way he comes to it
 ##   CR3  PLANTED: with the old rule (HorseBody.scramble off) she is caught at one spot or more
+##   CR4  up the steepest straight stretch of the country's roads, and up a steep hillside off them, she gallops as straight and as
+##        fast as if she looked for no wall at all (its half-metre steps are none); PLANTED: looking level she does not
+##   CR5  galloped at water no horse swims she stops on the bank; through a shallow she wades and comes out on the other side
+##   only=hills  leaves CR1 to CR3 out
 ##   godot --headless --path game --script res://mounts/tests/test_horse_river_country.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const River := preload("res://mounts/tests/test_horse_river.gd")
+const RR := preload("res://tests/roadlife/test_region_ride.gd")
+const DT := 1.0 / 60.0
+const CLIMB_M := 36.0
 const GRID_M := 8.0
 const APART_M := 70.0
 const SPOTS := 16
@@ -164,6 +171,205 @@ func _nearest(asks: Object, hb: HorseBody, p: Vector2) -> String:
 	return "dry ground %.0f m off at %.0f degrees" % [best, rad_to_deg(atan2(at.x - p.x, at.y - p.y))]
 
 
+## Straight stretches of CLIMB_M that climb, the steepest first: [rise, from, to]. `roads`: along the country's roads, else across country
+## where nothing on the way is steeper than she climbs, wet, or near a road.
+func _climbs(dz: RegionDesign, b: Rect2, roads: bool) -> Array:
+	var all: Array = []
+	if roads:
+		for rd: Dictionary in (dz.plan["roads"] as Array):
+			if bool(rd["basin"]) or not dz.road_splines.has(String(rd["id"])):
+				continue
+			var pts: PackedVector2Array = RR._points(dz, [[String(rd["id"]), true]])
+			for i in pts.size():
+				var run := 0.0
+				var k := i
+				while k + 1 < pts.size() and run < CLIMB_M:
+					run += pts[k].distance_to(pts[k + 1])
+					k += 1
+				var aside := 0.0
+				for m in range(i, k + 1):
+					aside = maxf(aside, Geometry2D.get_closest_point_to_segment(pts[m], pts[i], pts[k]).distance_to(pts[m]))
+				if run >= CLIMB_M and aside < 0.8:
+					var rise := dz.sample_height(pts[k].x, pts[k].y) - dz.sample_height(pts[i].x, pts[i].y)
+					all.append([absf(rise), pts[i] if rise > 0.0 else pts[k], pts[k] if rise > 0.0 else pts[i]])
+	else:
+		var x := b.position.x + 60.0
+		while x < b.end.x - 60.0:
+			var z := b.position.y + 60.0
+			while z < b.end.y - 60.0:
+				if maxf(absf(x), absf(z)) > 290.0:
+					for n in 8:
+						var d := Vector2.from_angle(TAU * n / 8.0)
+						var was := dz.sample_height(x, z)
+						var y0 := was
+						var fits := true
+						for s in range(1, int(CLIMB_M / 3.0) + 1):
+							var q := Vector2(x, z) + d * 3.0 * s
+							var y := dz.sample_height(q.x, q.y)
+							if y < was or (y - was) / 3.0 > 0.5 or dz.water_at(q.x, q.y) > y:
+								fits = false
+								break
+							was = y
+						if fits:
+							all.append([was - y0, Vector2(x, z), Vector2(x, z) + d * CLIMB_M])
+				z += 24.0
+			x += 24.0
+	all.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) > float(q[0]))
+	return all
+
+
+## Galloped from `a` toward `b`: {s, aside, there, why, wet (deepest water she stood in), afloat, m (from `a`)}.
+func _gallop(hb: HorseBody, a: Vector2, b: Vector2, most_s: float) -> Dictionary:
+	var d := (b - a).normalized()
+	hb.global_position = Vector3(a.x, hb.terrain.ground_y(a.x, a.y), a.y)
+	hb.heading = atan2(d.x, d.y)
+	hb.travel = hb.forward()
+	hb.speed = 0.0
+	hb.yaw_rate = 0.0
+	hb.stamina = MountData.rf("stamina_max", 100.0)
+	hb.winded = false
+	hb.blown = false
+	hb._wet_at = Vector2.INF
+	hb._passing = false
+	hb.reset_physics_interpolation()
+	var out := {"s": 0.0, "aside": 0.0, "there": false, "why": "", "wet": 0.0, "afloat": false, "m": 0.0}
+	var stood := 0.0
+	while float(out["s"]) < most_s and stood < 1.5:
+		hb._step(Vector3(d.x, 0.0, d.y), true, false, DT, true)
+		var at := Vector2(hb.global_position.x, hb.global_position.z)
+		out["s"] = float(out["s"]) + DT
+		out["m"] = (at - a).dot(d)
+		out["aside"] = maxf(float(out["aside"]), absf((at - a).cross(d)))
+		out["wet"] = maxf(float(out["wet"]), hb.water_depth)
+		out["afloat"] = bool(out["afloat"]) or hb.afloat()
+		stood = stood + DT if hb.speed == 0.0 and hb.refusal != &"" else 0.0
+		if float(out["m"]) >= a.distance_to(b):
+			out["there"] = true
+			break
+	out["why"] = String(hb.refusal)
+	return out
+
+
+func _hills(v: LivingValley, hb: HorseBody) -> void:
+	var worse := 0
+	for roads: bool in [true, false]:
+		var where := "the steepest road" if roads else "a hillside off the roads"
+		var tried := 0
+		var done := false
+		for c: Array in _climbs(v.world.region.design, v.world.world_bounds, roads):
+			if tried >= 6:
+				break
+			tried += 1
+			if not await _come(v, (c[1] as Vector2).lerp(c[2], 0.5)):
+				continue
+			hb.sees_walls = false                             # what the hill itself lets her do
+			var bare := _gallop(hb, c[1], c[2], 20.0)
+			hb.sees_walls = true
+			if not bool(bare["there"]):                       # (a tree or a ledge stands in it: no ground for this row)
+				print("  %s, %s to %s, %.1f m up: shut after %.0f m, %s" % [where, c[1], c[2], c[0], bare["m"], bare["why"]])
+				continue
+			var now := _gallop(hb, c[1], c[2], 20.0)
+			hb.along_ground = false
+			var level := _gallop(hb, c[1], c[2], 20.0)
+			hb.along_ground = true
+			var said := "%s to %s, %.1f m up in %.0f: %.1f s and %.2f m aside, without the look %.1f s; looking level %.1f s, %.2f m aside, there %s" % [
+				c[1], c[2], c[0], CLIMB_M, now["s"], now["aside"], bare["s"], level["s"], level["aside"], level["there"]]
+			_gate("CR4", bool(now["there"]) and float(now["s"]) < float(bare["s"]) * 1.05 + 0.1 and float(now["aside"]) < float(bare["aside"]) + 0.3,
+				"up %s she gallops straight on" % where, said)
+			worse += int(not bool(level["there"]) or float(level["s"]) > float(bare["s"]) * 1.05 + 0.1 or float(level["aside"]) > float(bare["aside"]) + 0.3)
+			done = true
+			break
+		if not done:
+			_gate("CR4", false, "there is ground for %s" % where, "%d tried" % tried)
+	_gate("CR4", worse > 0, "planted: looking level she takes a hill's steps for walls", "%d of 2" % worse)
+
+
+## Lines from dry land into water, by the design: [from, to]. `deep`: water over her head 14 m on; else a shallow with land behind it.
+func _lines(dz: RegionDesign, b: Rect2, deep: bool) -> Array:
+	var out: Array = []
+	var wade := MountData.rf("wade_m", 0.35)
+	var x := b.position.x + 60.0
+	while x < b.end.x - 60.0:
+		var z := b.position.y + 60.0
+		while z < b.end.y - 60.0:
+			var here := dz.water_at(x, z) - dz.sample_height(x, z)
+			if maxf(absf(x), absf(z)) > 290.0 and (here > 2.0 if deep else here > wade + 0.1 and here < 0.8):
+				for n in 8:
+					var d := Vector2.from_angle(TAU * n / 8.0)
+					var from := Vector2.INF
+					var to := Vector2.INF
+					var fits := true
+					var was := dz.sample_height(x, z)
+					for s in range(1, 25):                       # back to the land she comes from
+						var q := Vector2(x, z) - d * float(s)
+						var y := dz.sample_height(q.x, q.y)
+						if absf(y - was) > 0.4 or not deep and dz.water_at(q.x, q.y) - y > 0.8:
+							fits = false
+							break
+						was = y
+						if dz.water_at(q.x, q.y) <= y and from == Vector2.INF:
+							from = q
+						elif from != Vector2.INF and q.distance_to(from) >= 12.0:
+							from = q
+							break
+					was = dz.sample_height(x, z)
+					for s in range(1, 25):
+						if deep or not fits:
+							break
+						var q := Vector2(x, z) + d * float(s)
+						var y := dz.sample_height(q.x, q.y)
+						if absf(y - was) > 0.4 or dz.water_at(q.x, q.y) - y > 0.8:
+							fits = false
+							break
+						was = y
+						if dz.water_at(q.x, q.y) <= y and to == Vector2.INF:
+							to = q + d * 4.0
+							break
+					if fits and from != Vector2.INF and (deep or to != Vector2.INF):
+						out.append([from, Vector2(x, z) if deep else to])
+						break
+			z += 16.0
+		x += 16.0
+	return out
+
+
+func _waters_ridden(v: LivingValley, hb: HorseBody) -> void:
+	for deep: bool in [true, false]:
+		var lines := _lines(v.world.region.design, v.world.world_bounds, deep)
+		var asked := 0
+		var bad: Array[String] = []
+		var said: Array[String] = []
+		var last := Vector2.INF
+		var tried := 0
+		for c: Array in lines:
+			if asked >= 3 or tried >= 14:
+				break
+			var a: Vector2 = c[0]
+			var b: Vector2 = c[1]
+			if last.is_finite() and last.distance_to(a) < 60.0:
+				continue
+			last = a
+			tried += 1
+			if not await _come(v, a.lerp(b, 0.5)):
+				continue
+			var q := Vector3(b.x, hb.terrain.ground_y(b.x, b.y), b.y)
+			if deep and hb.terrain.swims(q) == &"":
+				continue                                       # (a river she swims when she is asked to)
+			var got := _gallop(hb, a, b, 40.0)
+			var word := "%s to %s: %.1f m of %.1f, %s, %.2f m of water" % [a, b, got["m"], a.distance_to(b), got["why"] if not bool(got["there"]) else "there", got["wet"]]
+			if String(got["why"]) in ["wall", "slope", "drop"] and not bool(got["there"]):
+				print("  the way to the water is shut: " + word)
+				continue
+			if not deep and float(got["wet"]) <= MountData.rf("wade_m", 0.35) and bool(got["there"]):
+				continue                                       # (built, there is no water to speak of)
+			asked += 1
+			said.append(word)
+			if bool(got["afloat"]) or bool(got["there"]) == deep:
+				bad.append(word)
+		_gate("CR5", asked > 0 and bad.is_empty(), "galloped at water no horse swims she stops before it" if deep else "through a shallow she wades and comes out beyond it",
+			"%d lines, %d ridden; bad %s; all %s" % [lines.size(), asked, str(bad), str(said)])
+
+
 func _run() -> void:
 	var j := await LJ.begin(self, "horse_river_country")
 	var v := j.get("v") as LivingValley
@@ -176,6 +382,15 @@ func _run() -> void:
 	var hb := mo.body(0)
 	hb.set_physics_process(false)
 	hb.mode = &"stabled"
+	hb.mode = &"ridden"
+	await _hills(v, hb)
+	await _waters_ridden(v, hb)
+	hb.mode = &"stabled"
+	if "only=hills" in OS.get_cmdline_user_args():
+		OS.set_environment("REALM_REGION", "")
+		await LJ.finish(self, j)
+		quit(1 if fails > 0 else 0)
+		return
 	var asks: Object = River.new()                       # (for its questions; it never runs)
 	var spots := _waters(v)
 	for s: String in OS.get_cmdline_user_args():
