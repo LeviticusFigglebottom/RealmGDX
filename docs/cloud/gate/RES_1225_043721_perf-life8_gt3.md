@@ -1,7 +1,5 @@
-# Result 1225_043721_perf-life8_gt3 (part, 1 to come, 05:26 UTC, by GT3)
+# Result 1225_043721_perf-life8_gt3 (final, 05:50 UTC, by GT3)
 - branch: claude/prod-perf-life8 @ c93964e13; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_life_births_deaths.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_dg_works_e2e: green.**
 
@@ -10,11 +8,12 @@
 - **He stands there with the right words and it is not done, or not seen:** nomad_camp herd ("Not in the dark. Come back by day."), site:camp_ground track and rest.
 The three of battlefield come as a set: his key still offers "Walk the old battlefield", the place's own card, at each of the three things.
 
-1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_dg_works_e2e, test_place_bodies_stand
+2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_dg_works_e2e, test_life_births_deaths, test_place_bodies_stand
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_dg_works_e2e | PASS | 458 | 5.4 | 1 |
+| test_life_births_deaths | PASS | 644 | 4.4 | 2 |
 | test_place_bodies_stand | **red** | 2564 | 5.2 | 1 |
 
 test_place_bodies_stand:
