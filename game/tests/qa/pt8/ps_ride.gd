@@ -13,6 +13,7 @@ var hour := -1.0
 var ends: Array = []
 var slow: Array = []           # [ms, metre, where]
 var held_ms := 0
+var holds: Array = []           # each time the world held him for missing ground: [metre, ms, where]
 var stucks: Array = []
 var met := {}
 var passed := {}
@@ -189,6 +190,10 @@ func go_along(pts: PackedVector2Array, m: ValleyMounts) -> void:
 			slow.append([roundi(ms), roundi(ridden), "(%d,%d)" % [at.x, at.y]])
 		if p.v.world.is_held(a):
 			held_ms += int(ms)
+			if holds.is_empty() or Time.get_ticks_msec() - int(holds[-1][3]) > 400:
+				holds.append([roundi(ridden), 0, "(%d,%d)" % [a.global_position.x, a.global_position.z], 0])
+			holds[-1][1] += int(ms)
+			holds[-1][3] = Time.get_ticks_msec()
 		ridden += Vector2(a.global_position.x - last.x, a.global_position.z - last.z).length()
 		last = a.global_position
 		var hp := p.hud_prompt()
@@ -278,6 +283,7 @@ func report(what: String) -> void:
 	print("[ride] stopped %d times: %s" % [stucks.size(), JSON.stringify(stucks)])
 	slow.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
 	print("[ride] frames over 100 ms: %d, the worst %s; held by the world %d ms in all" % [slow.size(), JSON.stringify(slow.slice(0, 12)), held_ms])
+	print("[ride] held %d times: %s" % [holds.size(), JSON.stringify(holds.map(func(h: Array) -> Array: return h.slice(0, 3)))])
 	print("[ride] UNSEEN WALLS within 12 m before him %d: %s" % [walls.size(), JSON.stringify(walls)])
 	print("[ride] foes seen %d: %s; his health at the lowest %.0f" % [foes_seen.size(), JSON.stringify(foes_seen.values()), hp_low])
 	print("[ride] met on the road %d: %s" % [met.size(), JSON.stringify(met.values())])
