@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 14 to come, 03:45 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 12 to come, 03:48 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,10 @@
 | build_4 | PASS | 0 | 742 | 0 | 0 |
 | build_5 | **FAIL** | 1 | 734 | 0 | 0 |
 | test_lord_halls | **FAIL** | 1 | 679 | 0 | 0 |
+| test_site_content | PASS | 0 | 521 | 0 | 0 |
+| test_site_presets | **FAIL** | 1 | 344 | 0 | 0 |
+
+All 29 rows whole: `RES_1225_015909_dungeons_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
 **test_site_puzzles [alone]** (rc=0, 228 s)
 ```
@@ -79,6 +83,27 @@ HALL vault_library 5: 0 of 28664 floor low, least 70 of 68 at (211, 94, 511) (hm
 SUMMARY: 4 passed, 1 failed
 ```
 
+**test_site_content** (rc=0, 521 s)
+```
+SUMMARY test_site_content: 3 passed, 0 failed
+29 rows
+```
+
+**test_site_presets** (rc=1, 344 s)
+```
+  [FAIL] [P2b:tower_downward] room to fight, clear height, ways wide enough, after dressing -- ["L0 WAY_NARROW:L0E01:40<48@(256, 132, 214)"]
+SUMMARY: 90/91 PASS, 1 FAIL, 307.7 s
+(tail)
+  [PASS] [F7] a puzzle that cannot be solved is caught
+  [PASS] [F8] a hidden door with no clue is caught
+  [PASS] [F9] one plan twice reads as alike
+  [PASS] [F10] a mouth of the wrong kind or depth never takes it
+  [PASS] [F13] two notes on one spot are caught
+  [PASS] [F11] a secret nobody can find is caught by the play
+  [PASS] [F12] a view walled up is caught
+SUMMARY: 90/91 PASS, 1 FAIL, 307.7 s
+```
+
 **Taken by GT8, 02:42 UTC: test_lord_halls, test_wide_bodies, test_site_dungeon_build, test_site_presets, test_site_dungeon_plan, test_site_content, test_site_puzzles, test_room_blueprints, test_site_kept, test_site_closed, test_barrow_ways_round, test_db_kinds, test_db_judge, test_db_bosses_unit, test_db_loot_rules, test_db_site_after, test_dungeon_space.** What is not named here is not mine.
 test_site_dungeon_build runs in five parts by --kinds, all 27 kinds. test_site_puzzles runs with every other game on the box suspended.
 
@@ -87,4 +112,6 @@ test_site_dungeon_build runs in five parts by --kinds, all 27 kinds. test_site_p
 All five build parts are in: a fourth kind has it too, lair seed 16838 tier 3 level 2 at (384, 40, 246), 29 of 32. **beast_nest is mended** (seed 8919, the stair out of reach). The other 23 kinds walk clean.
 
 **test_site_puzzles is green, alone:** T1 counts the riddles by themselves now, 53420 ms of 90 s; the plans take 124966 ms beside that (16029 ms on claude/prod-words-whole 5f76546d, also alone). If that is not meant, the planning has become about eight times as slow on this tree.
+
+**test_lord_halls LH1:** of 52 halls one has something lower than its lord needs, blight 2. It fits the headroom found in the build.
 
