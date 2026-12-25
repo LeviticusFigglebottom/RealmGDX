@@ -16,7 +16,7 @@ func _run() -> void:
 	print("== from a noble to the crown ==")
 	await _crown(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 8)
 	print("plot_crown: %d/%d checks pass" % [_checks - _fails, _checks])
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 ## New Journey's wizard as a noble or official of the realm with the fewest towns, or the most (test_n_rv_plots_e2e's calls).

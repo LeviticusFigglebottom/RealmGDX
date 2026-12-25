@@ -72,7 +72,7 @@ static func spot(e: Dictionary, pos: Vector3) -> Vector3:
 static func exit_point(e: Dictionary, world: Object = null) -> Vector3:
 	var m: Vector2 = e["mouth"]
 	var c: Vector2 = e["pos"]
-	var out := m + (m - c).normalized() * STEP_OUT_M
+	var out := m + (e["out"] as Vector2 if e.has("out") else (m - c).normalized()) * STEP_OUT_M      # (a mouth in a body's back wall lies behind its middle)
 	var y := float(e["y"])
 	if world != null and world.has_method(&"ground_y_at"):
 		y = float(world.call(&"ground_y_at", out.x, out.y))
@@ -219,7 +219,7 @@ static func enter_line(valley: Node, fallback: String) -> String:
 	if not (n is SettlementEntrances) or not (n as SettlementEntrances).back.has(_slot(valley)):
 		return fallback
 	var b: Dictionary = (n as SettlementEntrances).back[_slot(valley)]
-	return _line("You go into %s.", "You go into %s near %s.", said_name(valley, int(b.get("slot", 0)), String(b.get("site", ""))), String(b.get("near", "")), fallback)
+	return (_line("You go into %s.", "You go into %s near %s.", said_name(valley, int(b.get("slot", 0)), String(b.get("site", ""))), String(b.get("near", "")), fallback) + " " + PlaceWord.mouth_again(valley, int(b.get("slot", 0)))).strip_edges()      # cloud Y: what shows there of his last time
 
 
 ## The toast on coming out: "You come out at <the site> near <settlement>." when the last way out (way_back) used a plan

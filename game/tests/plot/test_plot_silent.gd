@@ -1,5 +1,5 @@
 extends "res://tests/plot/test_plot_join.gd"
-## Cloud U plot (docs/cloud/u/PLOT.md): the ways to have nothing to do with it; from New Journey, by keys (The Old Empire, seed 4).
+## Cloud U plot (docs/cloud/u/PLOT.md): the ways to have nothing to do with it; from New Journey, by keys (The Old Empire).
 ##   LATE    a plotter who finds the player and is not heard for three hours goes, and comes again another day
 ##   SILENT  "I heard nothing": the plot goes on, the player is not in it, and nobody comes again
 ## Run: godot --headless --path game --script res://tests/plot/test_plot_silent.gd
@@ -9,11 +9,11 @@ func _run() -> void:
 	print("== a plot kept quiet ==")
 	await _silent()
 	print("plot_silent: %d/%d checks pass" % [_checks - _fails, _checks])
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 func _silent() -> void:
-	if not await _open_world("silent", 4):
+	if not await _open_world("silent", plot_world()):
 		_ok("BOOT", "New Journey boots the valley", false)
 		return
 	var L := _life()

@@ -30,6 +30,11 @@ const ID_PREFIX := "roadlife:"
 const TICK_S := 0.25
 ## How often the world's facts and the Chronicle's parties are read again (real seconds).
 const FACTS_S := 8.0
+## Who set out hangs on the world's facts: when one turns (dusk, a storm, a war), every road near him draws its people anew. The facts are
+## looked at this much ahead of that, and the drawing done road by road in the frames between; so are the roads he comes near.
+const AHEAD_S := 1.0
+const AHEAD_M := 60.0
+const AHEAD_US := 1000
 ## Roads further than this beyond the draw ring are not worked out at all.
 const ROAD_MARGIN_M := 40.0
 ## A party that was threatened by the player runs from him on sight within this many metres.
@@ -50,6 +55,12 @@ var _t_acc := TICK_S
 var _real_t := 0.0
 var _facts: Dictionary = {}
 var _facts_t := -INF
+var _facts_ahead: Dictionary = {}    # the facts as they were AHEAD_S before the next reading ({}: not looked at yet)
+var _to_draw: Array = []             # [road id, direction, facts] still to be drawn ahead
+var _drawn: Dictionary = {}          # "road|direction|facts" drawn already
+var draws_ahead := true              # false: a test's plant
+var _doc_of: Dictionary = {}         # the document whose hash is `_doc_hash`
+var _doc_hash := 0
 var _chron: Dictionary = {}          # road id -> [chronicle party records]
 var _pauses: Array = []              # rain spells [[t0, t1]] seen this run (valley minutes)
 var _rain_open := -1.0
@@ -149,16 +160,24 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		else:
 			_halts.erase(sid + ":now")
 	_t_acc += dt
-	if _t_acc >= TICK_S:
+	if _t_acc < TICK_S:
+		_draw_ahead(lv, dt)
+	else:
 		_t_acc = 0.0
 		if _real_t - _facts_t >= FACTS_S:
 			_facts_t = _real_t
 			_read_world(lv, pos, T)
+			_facts_ahead = {}
+			_drawn.clear()
 		_hear_t -= TICK_S
 		if _hear_t <= 0.0:
 			_hear_t = 1.0
 			_hear(lv, pos, T)
-		_near = parties_near(lv, pos, float(_view_doc().get("drop_ring_m", 190.0)) + 10.0)
+		var reach := float(_view_doc().get("drop_ring_m", 190.0)) + 10.0
+		_near = parties_near(lv, pos, reach)
+		_look_ahead(lv, pos, T, reach)
+		if dt >= TICK_S:                               # frames so long that each of them is a tick: between them there is none to draw in
+			_draw_ahead(lv, dt)
 		_dangers(lv, pos, T)
 	_ensure_view(lv)
 	if view != null:
@@ -195,6 +214,62 @@ func parties_near(lv: Node, pos: Vector3, radius_m: float, at := -INF) -> Array:
 	return out
 
 
+## What the next looks will ask for the first time: the roads he comes near, and near him all of them when the facts have turned.
+func _look_ahead(lv: Node, pos: Vector3, T: float, radius_m: float) -> void:
+	_to_draw.clear()
+	if not draws_ahead:
+		return
+	if _facts_ahead.is_empty() and _real_t - _facts_t >= FACTS_S - AHEAD_S:
+		_facts_ahead = _world_read(lv, T)["facts"]
+	var key := RoadParties.facts_key(RoadLifeMix.doc(), _hash_of_doc(), _facts)
+	var turned := RoadParties.facts_key(RoadLifeMix.doc(), _hash_of_doc(), _facts_ahead) if not _facts_ahead.is_empty() else key
+	var p2 := Vector2(pos.x, pos.z)
+	for id: String in _roads:
+		var bb: Rect2 = (_roads[id] as Dictionary)["bbox"]
+		if not bb.grow(radius_m + AHEAD_M).has_point(p2):
+			continue
+		var is_near := bb.grow(radius_m).has_point(p2)
+		for dir in 2:
+			if not is_near:
+				_ask_ahead(id, dir, key, _facts)
+			if turned != key:
+				_ask_ahead(id, dir, turned, _facts_ahead)
+
+
+func _ask_ahead(id: String, dir: int, key: int, facts: Dictionary) -> void:
+	var k := "%s|%d|%d" % [id, dir, key]
+	if not _drawn.has(k):
+		_to_draw.append([id, dir, facts, k])
+
+
+## AHEAD_US a frame; and when the facts are about to turn, never fewer than each frame left must take to be done by then: a machine
+## whose seconds hold few frames has the same share in each, not all of it in the one that turns.
+func _draw_ahead(lv: Node, dt: float) -> void:
+	var least := 0
+	if not _facts_ahead.is_empty():
+		least = ceili(_to_draw.size() * dt / maxf(FACTS_S - (_real_t - _facts_t), dt))
+	var until := Time.get_ticks_usec() + AHEAD_US
+	while not _to_draw.is_empty() and (least > 0 or Time.get_ticks_usec() < until):
+		least -= 1
+		var e: Array = _to_draw.pop_back()
+		if not _roads.has(e[0]):
+			continue
+		_drawn[e[3]] = true
+		var r: Dictionary = _roads[e[0]]
+		var ctx := ctx_for(lv, r)
+		ctx["facts"] = e[2]
+		RoadParties.came_on(RoadLifeMix.doc(), r, ctx, int(e[1]))
+
+
+## The mix's document is read once a run; its hash goes into every road's key at every look.
+func _hash_of_doc() -> int:
+	var d := RoadLifeMix.doc()
+	if not is_same(d, _doc_of):
+		_doc_of = d
+		_doc_hash = d.hash()
+	return _doc_hash
+
+
 ## Danger on the road nearest `pos` (0..1) from what travellers fled there lately.
 func danger_on_road(lv: Node, pos: Vector3) -> float:
 	_ensure_roads(lv)
@@ -226,7 +301,7 @@ func ctx_for(lv: Node, r: Dictionary, at := -INF) -> Dictionary:
 	if _rain_open >= 0.0:
 		pauses.append([_rain_open, INF, _hard_now])
 	var clk := _clock(lv)
-	return {"seed": _seed(s), "T": T, "knob": knob_of(s), "facts": _facts, "market_every": clk.market_day_every if clk != null else 7,
+	return {"doc_hash": _hash_of_doc(), "seed": _seed(s), "T": T, "knob": knob_of(s), "facts": _facts, "market_every": clk.market_day_every if clk != null else 7,
 		"market_offset": clk.market_day_offset if clk != null else 6, "danger": log.danger_reports(slot, String(r["id"])),
 		"pauses": pauses, "rain_now": _rain_now, "hard_now": _hard_now, "halts": _halts, "fled": fled, "chronicle": _chron.get(String(r["id"]), [])}
 
@@ -276,10 +351,13 @@ func set_rain(on: bool, t: float) -> void:
 
 # ------------------------------------------------------------------ the world
 
+func _world_read(lv: Node, T: float) -> Dictionary:
+	return WildWorldRead.read(lv.get(&"session"), _slot(lv), {"on_road": true, "klass": "arterial"}, {"hour": hour_of(lv), "now_min": T}, {}, WildEncounterDirector.doc())
+
+
 func _read_world(lv: Node, pos: Vector3, T: float) -> void:
 	var s: Object = lv.get(&"session")
-	var slot := _slot(lv)
-	var read := WildWorldRead.read(s, slot, {"on_road": true, "klass": "arterial"}, {"hour": hour_of(lv), "now_min": T}, {}, WildEncounterDirector.doc())
+	var read := _world_read(lv, T)
 	_facts = (read.get("facts", {}) as Dictionary).duplicate()
 	_world_names = ((read.get("ctx", {}) as Dictionary).get("names", {}) as Dictionary).duplicate()
 	set_sky(WeatherActs.shelter(s), T)
@@ -1141,6 +1219,9 @@ func _news(lv: Node, p: Dictionary, v: Dictionary) -> String:
 	var hm := ValleyHamlets.road_line(lv, String(p["sid"]))      # cloud MQ: what came of a hamlet's matter
 	if hm != "":
 		return hm
+	var th := TownMemory.of(lv.get(&"session")).on_the_road(_slot(lv), String(p["sid"]), TownMemory.tick_of(lv.get(&"session")))      # cloud X: a theft in a town he comes from
+	if not th.is_empty() and SettlementVoice.road_line(th) != "":
+		return SettlementVoice.road_line(th)
 	var rum: Object = vl.provider("rumours") if vl != null else null
 	if rum != null and rum.has_method(&"tell"):
 		var teller := {"kind": String(p.get("teller", "traveller")), "id": PROVIDER + ":" + String(p["sid"]), "pos": p.get("pos", Vector3.ZERO),

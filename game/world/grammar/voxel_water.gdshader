@@ -146,7 +146,7 @@ void fragment() {
 	vec3 dc_ = deep_color;
 	float clear = clarity;
 	float icy = 0.0;
-	if (region_look) {
+	if (region_look && !(look_home_only && look_home_row < 0)) {
 		vec2 more = look_water(wpos, sc_, dc_);   // region water only (RegionBiomeLook)
 		clear = more.x;
 		icy = more.y;
@@ -419,10 +419,11 @@ void fragment() {
 			float seen_m = max(dv, (length(bp.xyz) - dist) * 0.35) * mix(3.2, 1.0, smoothstep(0.2, 0.65, clear));
 			float thing = smoothstep(0.45, 0.85, metres - dv) * (1.0 - smoothstep(30.0, 45.0, dist)) * (1.0 - foam);
 			// A quarter of the river's colour at once, half of it half a metre down, gone by two and a half: a man treading water
-			// stands in it and not on it. Where it cuts him runs a thin pale line.
+			// stands in it and not on it. Where it cuts him foam laps, broken and never at rest.
 			float over_it = 0.26 * smoothstep(0.0, 0.05, seen_m) + 0.50 * (1.0 - exp(-seen_m * 3.0)) + 0.21 * smoothstep(1.4, 2.6, seen_m);
 			alpha = mix(alpha, min(alpha, max(over_it, fres * 0.85) * smoothstep(0.0, 0.05, brim)), thing);
-			float cut = thing * near * smoothstep(0.0, 0.006, dv) * (1.0 - smoothstep(0.012, 0.035, dv)) * 0.45;
+			float lace = tnoise(wpos.xz * 13.0 + vec2(TIME * 0.5, -TIME * 0.3)) * 0.6 + vnoise(wpos.xz * 37.0 - vec2(TIME * 0.8, TIME * 0.4)) * 0.4;
+			float cut = thing * near * smoothstep(0.0, 0.006, dv) * (1.0 - smoothstep(0.008, mix(0.012, 0.11, lace * lace), dv)) * smoothstep(0.40, 0.62, lace) * 0.6;
 			col = mix(col, foam_color, cut);
 			alpha = max(alpha, cut);
 		}

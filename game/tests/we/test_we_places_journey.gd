@@ -98,7 +98,10 @@ func _run() -> void:
 	pl.ensure_plan(v)
 	var own: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == KIND)
 	if own.is_empty():
-		own = pl.country_list.filter(func(r: Dictionary) -> bool: return not String(r["poi"]).contains(":") and not PoiBody.has_body(String(r["poi"])))
+		var on := String(PoiBody.row(KIND).get("ground", "level"))      # every kind has a body by now: the place of one that stands on such ground as a mill does
+		own = pl.country_list.filter(func(r: Dictionary) -> bool: return not String(r["poi"]).contains(":") and String(PoiBody.row(String(r["poi"])).get("ground", "level")) == on and PoiBody.half_of(String(r["poi"])).x >= PoiBody.half_of(KIND).x)
+		if own.is_empty():
+			own = pl.country_list.filter(func(r: Dictionary) -> bool: return not String(r["poi"]).contains(":") and String(r["poi"]) in ["hermit_cottage", "shepherd_hut", "hunting_lodge", "beehive_garden", "witch_hut", "wishing_well", "wayshrine"])
 		print("  no %s in this country; the place of the %s wears it" % [KIND, own[0]["poi"]])
 		_wear[String(own[0]["id"])] = KIND
 	_id = String(own[0]["id"])

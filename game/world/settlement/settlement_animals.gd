@@ -177,6 +177,8 @@ func _wake(h: Herd) -> void:
 	if not h.planned:
 		h.flocks = plan(h.rec, seed_val)
 		h.planned = true
+	if not _ground_there(h):                # after a load the pages come later than the wish: every beast would be put down nowhere
+		return
 	var ctx := clear_of(h.rec)
 	for f: Dictionary in h.flocks:
 		(ctx["avoid"] as Array).append_array(f.get("avoid", []))
@@ -184,8 +186,21 @@ func _wake(h: Herd) -> void:
 	y.name = "Animals_%s" % String(h.rec["id"])
 	add_child(y)
 	y.setup(world, clock, null, {"world_seed": seed_val, "visuals": visuals, "settlement": String(h.rec["id"]), "flocks": h.flocks, "habits": _habits,
-		"keep_out": func(p: Vector2) -> bool: return SettlementAnimals.blocked(ctx, p, [], false), "trunks": _trunks_round(h.rec)})
+		"keep_out": func(p: Vector2) -> bool: return SettlementAnimals.blocked(ctx, p, [], false), "trunks": _trunks_round(h.rec),
+		"byre_free": func(p: Vector2) -> bool: return not SettlementAnimals.blocked(ctx, p), "houses": (ctx["walls"] as Array)})
 	h.yard = y
+
+
+## Whether the country's ground is open under every pen (Belorgard's builder and the tests' worlds have it always).
+func _ground_there(h: Herd) -> bool:
+	var reg: Variant = world.get(&"region") if world != null else null
+	if not (reg is Object) or not is_instance_valid(reg) or not (reg as Object).has_method(&"page_field"):
+		return true
+	for f: Dictionary in h.flocks:
+		var at: Vector2 = f["at"]
+		if RegionGrid.page_at(at.x, at.y) != RegionGrid.page_at(0.0, 0.0) and (reg as Object).call(&"page_field", at.x, at.y) == null:
+			return false
+	return true
 
 
 func _sleep(h: Herd) -> void:
@@ -286,7 +301,7 @@ static func plan(rec: Dictionary, seed_v: int) -> Array:
 				break
 			var sd: Dictionary = spots[ti]
 			var at: Variant = _fit(ctx, sd, float(pen.get("radius_m", 3.0)), bool(pen.get("streets_ok", false)))
-			if at == null:
+			if typeof(at) == TYPE_NIL:
 				continue
 			var a: Array = at
 			var coats: Array = (rule.get("coats", []) as Array).duplicate()

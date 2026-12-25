@@ -129,6 +129,14 @@
   "shrine": {"wild_template": "shrine"},
   "alley": {"law_place": "fence", "offset": [-2.6, -0.8], "reach_m": 1.4}
  },
+ "traces": {
+  "doc": "What a spell leaves in the country (game/magic/spell_traces.gd). Each kind: keep, how many rows the world holds (the oldest goes); days, how long one lasts; found_min, minutes of the game until somebody has come by and speaks of it. scorch.shapes, metres: r a disc, long x wide a strip, reach and half_deg a fan; low_m, how near the ground a bolt must end; frost_dc, no grass burns in air as cold (tenths of a degree); it greens from its edge after green_from_days; together_m, patches this near are one thing to speak of, at the levels by their number. ford.from_cells: square metres of one cast; same_m, another cast this near is the same ford, and counts again after again_min. beacon.kinds: the high places and the hook of their body that is their top; near_m, level_m: how far about it, across and in height, a Flame may come down and still light one; lit after dusk_h it burns until dawn_h, by day for day_h hours; warm_m, how near it warms; seen_m, how far it is drawn.",
+  "scorch": {"keep": 24, "days": 6.0, "green_from_days": 1.5, "found_min": 120, "low_m": 1.2, "same_m": 0.7, "frost_dc": 0, "together_m": 25.0, "levels": [1, 4, 8],
+   "shapes": {"touch": {"r": 0.8}, "bolt": {"r": 1.1}, "cone": {"reach": 4.5, "half_deg": 35.0}, "wave": {"long": 8.0, "wide": 1.6}}},
+  "ford": {"keep": 8, "days": 4.0, "found_min": 60, "from_cells": 8, "same_m": 40.0, "again_min": 30},
+  "beacon": {"keep": 8, "days": 4.0, "found_min": 60, "dusk_h": 18.0, "dawn_h": 6.0, "day_h": 3.0, "near_m": 6.0, "level_m": 1.2, "warm_m": 4.5, "light_m": 26.0, "seen_m": 900.0,
+   "kinds": {"tor": "act:ritual", "chalk_figure": "act:ritual", "hillfort": "act:view", "ruined_tower": "act:view"}}
+ },
  "ice": {
   "doc": "What cold does to open water in the valley and heat to the ice (game/magic/river_ice.gd). shapes: metres of the water's face a cast takes, by its shape (long_m x wide_m along the way it goes, or reach_m about the place). lasts_s in mild air, up to cold_mult times as long when the air is cold_dc (tenths of a degree) or below, from mild_dc down. keep: patches of one caster at once, the oldest goes first; max_cells: square metres of one patch. crack_s: from then on it shows and is heard. dunk: what a fall through it costs (a player's limp and wind; foes take the statuses wet and chilled). wade_m: water a foe will walk through; swim_mps, how fast one who is in it makes for the bank; give_up_s: he stands at the bank so long before he turns for home; round_m: the longest way round by a bridge he takes.",
   "lasts_s": 60.0, "cold_mult": 2.0, "mild_dc": 100, "cold_dc": 0, "crack_s": 12.0, "keep": 5, "max_cells": 90, "clear_m": 0.9, "boat_m": 2.4,

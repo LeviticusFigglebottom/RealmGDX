@@ -161,9 +161,19 @@ func _as_lived(pt: Dictionary) -> Dictionary:
 
 ## Lane N: what is said at a stall of the square that nobody stands behind now ("" where it is kept, for a shop's door, and where
 ## the place is not alive: the tools and the tests of the pure parts).
+## Cloud X: nor is there one at a shop's door by night with its keeper gone to bed: he bought there from nobody, and lifted 20 coppers of every one.
+const NIGHT := [20.0, 6.0]
+
+
 func shut_line(pt: Dictionary) -> String:
 	var st: Dictionary = pt.get("stall", {})
 	var crowd := SettlementTalk.crowd_of(host)
+	if st.has("building") and crowd != null and crowd.clock != null:
+		var h := crowd.clock.minute_f() / 60.0
+		if h >= float(NIGHT[0]) or h < float(NIGHT[1]):
+			var at := crowd.whereabouts(int((pt["rec"] as Dictionary).get("settlement_id", 0)), String(pt["seller"]))
+			if not at.is_empty() and (bool(at.get("asleep", false)) or String(at.get("building", "")) != String(st["building"])):
+				return word("stall_night") % String(pt["seller"]).get_slice(" ", 0)
 	if not st.has("piece_index") or crowd == null:
 		return ""
 	var now := crowd.stall_now(String(pt["settlement"]), int(st["piece_index"]))
@@ -636,7 +646,7 @@ func open_inn_card(pt: Dictionary) -> Dictionary:
 	var res := _card.present(_with_material({"title": word("bed_title"), "subtitle": place_name(rec),
 		"body": (word("bed_body") % keeper) if keeper != "" else word("bed_body_anon"),
 		"facts": [{"k": word("fact_night"), "v": word("money") % rate}, {"k": word("fact_purse"), "v": word("money") % sf.coin_of(_slot())}],
-		"choices": [
+		"choices": TownEvening.door_rows(host, String((pt["service"] as Dictionary).get("building", ""))) + [      # lane N: who sits there, and the house's own counter
 			{"id": "sleep", "text": word("sleep"), "enabled": sf.coin_of(_slot()) >= rate,
 				"hint": word("sleep_hint")},
 			{"id": "chest", "text": word("chest"), "enabled": host != null and host.get(&"valley_gear") is ValleyGear, "hint": word("chest_hint")},
@@ -684,6 +694,10 @@ func _on_choice(id: String) -> void:
 	if id == "sleep":
 		close_card()
 		rest_here(pt)
+		return
+	if id.begins_with(TownEvening.PART + ":"):
+		close_card()
+		TownEvening.from_door(host, String((pt["service"] as Dictionary).get("building", "")), id)
 		return
 	var op := id.get_slice(":", 0)
 	var good := id.get_slice(":", 1)

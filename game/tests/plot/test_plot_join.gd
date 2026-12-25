@@ -11,16 +11,21 @@ extends "res://tests/war/test_war_campaign_journey.gd"
 ## Run: godot --headless --path game --script res://tests/plot/test_plot_join.gd
 ## Planted faults (by hand, reverted): docs/cloud/u/PLOT.md, "Faults".
 
-const JOIN_SEED := 4
+
+## The world these journeys need: a newcomer whose realm has a plot that lasts (WarWorlds.plotted); U_PLOT_SEED names another.
+static func plot_world() -> int:
+	var e := OS.get_environment("U_PLOT_SEED")
+	return int(e) if e != "" else WW.town_where("", "sandbox", WW.plotted, 23)
+
 
 var _way_it_went := ""             # won | lost | told on
 
 
 func _run() -> void:
 	print("== a player in the realm's plot ==")
-	await _journey(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else JOIN_SEED)
+	await _journey(plot_world())
 	print("plot_join: %d/%d checks pass" % [_checks - _fails, _checks])
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 func _open_world(tag: String, seed_val: int, way := "sandbox", preset := "old_empire") -> bool:

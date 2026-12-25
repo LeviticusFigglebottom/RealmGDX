@@ -8,6 +8,8 @@ extends SceneTree
 ##        for it, no name missing; a week after, not before, somebody who has not gone away has a word; whoever has gone is not to be met
 ##   HB5  a notice a day hangs at home from one of the villages: which, whose, where to and what for
 ##   HB6  let be, it ends without him: after ten days, after sixteen when he has asked
+##   HB7  the work of his own hands: every matter has some, no two the same; begun, half done and saved, done to the last piece, it comes to
+##        the same end as the way it belongs to; the village speaks of it from an hour after, and one it is about does not say it
 ##   HB8  saved and read back it is the same; one of a matter that is no more is let go
 ##   HB9  planted: a run whose marks are taken away has no way to that end
 ## godot --headless --path game --script res://tests/hamlets/test_hamlet_book.gd
@@ -151,6 +153,7 @@ func _run() -> void:
 			_after_all(ends[e], b, wrong)
 	_gate("HB4", wrong.is_empty(), "all %d matters: every end by word is reached, and every end has its look, its words here, next door and on the road, and a word a week later; the journal alone leads by way of the neighbours to one" % trades.size(), str(wrong))
 	_board(ds2, casts2)
+	_work(ds2, casts2)
 	_left(all.values()[0])
 	_saved(all)
 	print("HAMLET BOOK: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
@@ -213,6 +216,58 @@ func _after_all(run: Dictionary, b: HamletBook, wrong: Array) -> void:
 			wrong.append("%s: %s gone %s" % [at, role, gone])
 		if role == String(HamletBook.after(run, int(run["end_day"]) + 7)["role"]) and (not hours.has(key) or HamletBook.away(hours[key])):
 			wrong.append("%s: %s has a word and is not to be met" % [at, role])
+
+
+func _work(d: RegionDesign, casts: Dictionary) -> void:
+	var bad: Array = []
+	var done := 0
+	for m: Dictionary in HamletBook.data()["matters"]:
+		var rec: Dictionary = (d.settlement_recs[0] as Dictionary).duplicate()
+		rec["trade"] = m["trade"]
+		var ctx := _ctx(d, casts, d.settlement_recs[0], 2)
+		ctx["rec"] = rec
+		for w: Dictionary in m["ways"]:
+			if not w.has("hands"):
+				continue
+			var run := HamletBook.new().begin(0, ctx)
+			run["marks"] = (w.get("if", []) as Array).duplicate()
+			for role: String in run["people"]:
+				if not HamletBook.has(run, "met_" + role):
+					HamletBook.mark(run, "met_" + role)
+			var plain: Dictionary = run.duplicate(true)
+			var words := HamletBook.take(plain, String(w["at"]), String(w["id"]), 5)
+			var said := [HamletBook.set_to(run, String(w["at"]), String(w["id"]))]
+			var n := int(w["hands"]["n"])
+			var over := ""
+			for i in n:
+				said.append(HamletBook.objective(run))
+				if not HamletBook.objective(run).contains("(%d of %d)" % [i, n]):
+					bad.append(HamletBook.objective(run))
+				if String(HamletBook.goal(run)["who"]) != HamletBook.HANDS or over != "" or HamletBook.ways(run, String(w["at"])).any(func(x: Dictionary) -> bool: return x["id"] == w["id"]):
+					bad.append("%s: not in hand at piece %d" % [m["id"], i])
+				if i == 1:
+					run = PleaBook._whole(JSON.parse_string(JSON.stringify(run)))
+				var got := HamletBook.lend_a_hand(run, 5)
+				said.append(got["say"])
+				over = String(got["over"])
+			if over != words or String(run["end"]) != String(plain["end"]) or run["marks"] != plain["marks"] or run.has("hands") or not HamletBook.lend_a_hand(run, 5).is_empty() or said.any(func(t: String) -> bool: return t == "" or t.contains("{")):
+				bad.append("%s/%s: %s" % [m["id"], w["id"], str(said)])
+			done += 1
+		for e: String in m["ends"]:
+			var run := HamletBook.new().begin(0, ctx)
+			HamletBook.close(run, e, 5)
+			run["end_tick"] = 5 * 1440 + 960
+			var eve := HamletBook.says_of_it(run, String(run["id"]), 5 * 1440 + 1020)
+			var kept := HamletBook.keep(run)
+			if HamletBook.says_of_it(run, String(run["id"]), 5 * 1440 + 1000) != "" or HamletBook.says_of_it(run, String(run["id"]), 6 * 1440) != HamletBook.folk(run, String(run["id"])) \
+					or (e != HamletBook.LEFT and (eve == "" or eve == HamletBook.folk(run, String(run["id"])) or kept.is_empty())) or (eve + str(kept)).contains("{who") or eve.contains("{"):
+				bad.append("%s/%s of an evening: %s %s" % [m["id"], e, eve, kept])
+	var about := HamletBook.new().begin(0, _ctx(d, casts, d.settlement_recs[0], 2))
+	var one: Dictionary = (about["people"] as Dictionary).values()[0]
+	var nm := String(HamletBook.args(about)[(about["people"] as Dictionary).keys()[0]])
+	if not HamletBook.names_them(about, String(one["key"]), nm + " did it.") or HamletBook.names_them(about, "somebody", nm + " did it."):
+		bad.append("who speaks of themselves as of another is not found")
+	_gate("HB7", bad.is_empty() and done >= 7, "%d ways are done by his own hands, piece by piece, saved half way, to the same end; the village speaks of every end the same evening" % done, str(bad))
 
 
 ## Thirty days at home of one who never rides out, and of one who takes what hangs there.
@@ -292,6 +347,14 @@ func _planted(d: Dictionary, props: Array) -> void:
 		"nobody next door": func(m: Dictionary) -> void:
 			for p: Dictionary in (m["people"] as Dictionary).values():
 				p.erase("in"),
+		"nothing to do by hand": func(m: Dictionary) -> void:
+			for w: Dictionary in m["ways"]:
+				w.erase("hands"),
+		"the work of the next village": func(m: Dictionary) -> void:
+			for w: Dictionary in m["ways"]:
+				if w.has("hands"):
+					w["hands"]["prompt"] = "[@interact] Load a crate",
+		"nothing that stays": func(m: Dictionary) -> void: (m["ends"].values()[0] as Dictionary).erase("keep"),
 		"no end for doing nothing": func(m: Dictionary) -> void: (m["ends"] as Dictionary).erase("left"),
 		"one end only": func(m: Dictionary) -> void: m["ways"] = (m["ways"] as Array).filter(func(w: Dictionary) -> bool: return not w.has("end")).slice(0, 1) + [(m["ways"] as Array).filter(func(w: Dictionary) -> bool: return w.has("end"))[0]],
 		"no step next door": func(m: Dictionary) -> void: m["goal"] = (m["goal"] as Array).filter(func(r: Dictionary) -> bool: return String((m["people"].get(String(r["who"]), {}) as Dictionary).get("in", "")) != "other"),

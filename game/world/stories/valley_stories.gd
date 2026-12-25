@@ -123,6 +123,8 @@ func sync(lv: Node) -> int:
 	var slot := int(lv.get(&"local_slot"))
 	e.join(slot)
 	_door = FlagonDoor.of(lv).entry() if lv is LivingValley and (lv as LivingValley).world != null else {}
+	_out = out_village(lv)
+	StoryEngine.village = String(_out.get("name", ""))
 	var snap := snapshot(lv.get(&"session"))
 	if snap.is_empty():
 		return 0
@@ -151,7 +153,26 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		sync(lv)
 		_sync_bodies(lv)
 		_call_out(lv)
+		_tell_him(lv)
 	_watch_fight(lv)
+
+
+## A thing he had taken up and then let run out is told to him once, on a card, when nothing else asks for him: who said "the
+## wall" and slept through the night read of it on the notice board or not at all.
+func _tell_him(lv: Node) -> void:
+	var e := _engine(lv)
+	if e == null or planted_no_way or bool(lv.get(&"_in_dungeon")) or (_card != null and is_instance_valid(_card) and not _ctx.is_empty()) \
+			or (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))):
+		return
+	var slot := int(lv.get(&"local_slot"))
+	var run := e.untold(slot)
+	var ce: Variant = lv.get(&"combat_encounters")
+	if run.is_empty() or (ce is Object and is_instance_valid(ce) and bool((ce as Object).call(&"is_player_in_combat", slot))):
+		return
+	run["untold"] = 0
+	_ctx = {"line": String(run["line"])}
+	last_result = {"line": String(run["line"]), "text": StoryEngine.last_note(run)}
+	_present(lv)
 
 
 ## The one who asks for him calls out the first time he comes by, in the bark strip's own rules (never over another's words, not
@@ -164,7 +185,7 @@ func _call_out(lv: Node) -> void:
 		return
 	var slot := int(lv.get(&"local_slot"))
 	for s: Dictionary in spots(lv):
-		if not bool(s.get("lead", false)):
+		if not bool(s.get("lead", false)) or StoryEngine.beside(String(s["line"])):
 			continue
 		var lid := String(s["line"])
 		var text := e.call_line(slot, lid)
@@ -280,6 +301,8 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 			continue
 		if state == "lead" and e.quiet(slot) and not bool((StoryEngine.line(line_id).get("lead", {}) as Dictionary).get("first_hour", false)):
 			continue                    # the first hour's quiet (MQ night): this lead is not offered yet
+		if state == "lead" and StoryEngine.beside(line_id):
+			continue                    # it hangs on the board, and nobody runs after him with it
 		var at := String(e.stage_of(e.run_of(slot, line_id)).get("at", ""))
 		var where := anchor_pos(at)
 		# play: the pin says when, too; while the guided road holds the goal line nothing else on screen does (PLAY.md G12)
@@ -341,7 +364,7 @@ func _wayfind_after(lv: Node, e: StoryEngine, slot: int, line_id: String, title:
 	var tkey := "after:" + line_id
 	if not _told.has(tkey):
 		_told[tkey] = true
-		ValleyFirstHour.tell(lv, StoryEngine.word("after.told", {"who": who, "where": StoryEngine.word("anchors.%s.name" % String(af.get("at", "")))}), "story")
+		ValleyFirstHour.tell(lv, StoryEngine.word("after.told", {"who": who, "where": StoryEngine.where_name(String(af.get("at", "")))}), "story")
 
 
 ## The goal line's words for the local slot when a great line it has taken up has its meeting now, "" when none has: the
@@ -424,6 +447,37 @@ static func next_meeting_in(lv: Node) -> Dictionary:
 ## An anchor with "door" [aside, out] stands that many metres from the Flagon's own door, wherever this town has it
 ## (_door, read off FlagonDoor at every sync); "at" is for a world without one.
 static var _door: Dictionary = {}
+## An anchor with "village" stands where the road comes into the village nearest home, beside it, and looks along to its middle
+## (_out, read off the country at every sync: {pos, face, name, rec, hid}); "at" is for a world without a country.
+static var _out: Dictionary = {}
+const OUT_ASIDE_M := 3.6
+
+
+## The village a line's people go out to: the nearest to the town, whatever is going on there. {} without a country.
+static func out_village(lv: Node) -> Dictionary:
+	var sc := SettlementTalk.crowd_of(lv)
+	var best: Dictionary = {}
+	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
+		if best.is_empty() or (t.rec["pos"] as Vector2).length_squared() < (best["pos"] as Vector2).length_squared():
+			best = t.rec
+	if best.is_empty():
+		return {}
+	var c: Vector2 = best["pos"]
+	var gate: Vector2 = best["arrival"]
+	var back := (gate - c).normalized()
+	var at := gate + back * 2.0 + back.orthogonal() * OUT_ASIDE_M
+	return {"pos": Vector3(at.x, 0.0, at.y), "face": Vector3(c.x, 0.0, c.y), "name": String(best["name"]), "rec": String(best["id"]), "hid": String(best["hamlet_id"])}
+
+
+## Where the one who stands at an anchor looks.
+static func anchor_face(anchor_id: String) -> Vector3:
+	var a: Dictionary = StoryEngine.anchors().get(anchor_id, {})
+	if a.has("village") and not _out.is_empty():
+		return _out["face"]
+	if a.has("door") and _door.has("door"):
+		return _door["door"]
+	var f: Array = a.get("face", [0, 0])
+	return Vector3(float(f[0]), 0.0, float(f[1]))
 
 
 static func anchor_pos(anchor_id: String) -> Vector3:
@@ -433,6 +487,8 @@ static func anchor_pos(anchor_id: String) -> Vector3:
 		var by: Array = a["door"]
 		var at: Vector3 = (_door["door"] as Vector3) + od.cross(Vector3.UP).normalized() * float(by[0]) + od * float(by[1])
 		return Vector3(at.x, 0.0, at.z)
+	if a.has("village") and not _out.is_empty():
+		return _out["pos"]
 	var p: Array = a.get("at", [0, 0])
 	return Vector3(float(p[0]), 0.0, float(p[1]))
 
@@ -455,6 +511,19 @@ func spots(lv: Node) -> Array:
 	if not e.songs.is_empty() or _sings_tonight(lv, e):
 		out.append({"line": "", "singer": true, "at": "singer", "pos": anchor_pos("singer"), "who": {"name": StoryEngine.word("singer.name")}})
 	return out
+
+
+## Who waits for him tonight at an hour when nobody else is about: their name, "" for nobody. (The curfew's "reason", RealmLawLife:
+## no story sends a man out after dark to be fined for going.)
+static func night_call(lv: Node) -> String:
+	var e := _engine(lv)
+	if e == null or AwayTown.is_away(lv):
+		return ""
+	var slot := int(lv.get(&"local_slot"))
+	for m: Dictionary in e.meetings(slot):
+		if not bool(m.get("lead", false)) and not bool(m.get("after", false)) and String(e.stage_of(e.run_of(slot, String(m["line"]))).get("hours", "")) == "night":
+			return String((m.get("who", {}) as Dictionary).get("name", ""))
+	return ""
 
 
 const SEASON_DAYS := 28
@@ -636,7 +705,7 @@ func card_spec(lv: Node) -> Dictionary:
 	var st := e.stage_of(run)
 	var who: Dictionary = (run["cast"] as Dictionary).get(String(st.get("who", "")), {})
 	var facts: Array = [{"k": StoryEngine.word("facts.who"), "v": String(who.get("name", ""))},
-		{"k": StoryEngine.word("facts.where"), "v": StoryEngine.word("anchors.%s.name" % String(st.get("at", "")))},
+		{"k": StoryEngine.word("facts.where"), "v": StoryEngine.where_name(String(st.get("at", "")))},
 		{"k": StoryEngine.word("facts.purse"), "v": "%d" % _purse(lv)}]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 	var due := int(run.get("clock_due", -1))
 	if due >= 0:
@@ -785,10 +854,8 @@ func _arrive_along(lv: Node, line_id: String, stage: String) -> void:
 	var run := _engine(lv).run_of(slot, line_id)
 	if String(run.get("state", "")) != "active" or String(run.get("stage", "")) != stage:
 		return                                       # the world moved the line on meanwhile: he is where he was
-	var a: Dictionary = StoryEngine.anchors().get(String(_engine(lv).stage_of(run).get("at", "")), {})
 	var at := anchor_pos(String(_engine(lv).stage_of(run).get("at", "")))
-	var face: Array = a.get("face", [at.x, at.z + 1.0])
-	var out := (Vector3(float(face[0]), 0.0, float(face[1])) - at).normalized()     # on the side the other one looks to
+	var out := (anchor_face(String(_engine(lv).stage_of(run).get("at", ""))) - at).normalized()     # on the side the other one looks to
 	var stand := StandIns.low_ground(lv.get(&"world"), at + out * 1.8)
 	(lv.get(&"world") as Object).call(&"teleport_player", lv.get(&"player_actor"), stand + Vector3(0.0, 0.1, 0.0))
 	(lv.get(&"player_actor") as Node3D).set(&"velocity", Vector3.ZERO)
@@ -958,6 +1025,8 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 	match String(ef.get("do", "")):
 		"purse":  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 			return _purse_move(lv, int(ef.get("by", 0)))
+		"village":                           # the village the line went out to (anchor "village") thinks so much better or worse of him, and has a word for it
+			return not _out.is_empty() and ValleyHamlets.mind(lv, _out, int(ef.get("by", 0)), String(ef.get("text", "")))
 		"standing":                          # the realm that holds the town hears of it (the road's own path to it)
 			return not WildEncounters.new()._standing(s, slot, String(ef.get("deed", "civic_service")), float(ef.get("by", 1.0))).is_empty()
 		"expose":                            # a villain's false names are read out: the watch and the halls are after him
@@ -1186,9 +1255,7 @@ func _sync_bodies(lv: Node) -> void:
 	var e := _engine(lv)
 	for s: Dictionary in sp:
 		var at := StandIns.low_ground(world, s["pos"])
-		var a: Dictionary = StoryEngine.anchors().get(String(s["at"]), {})
-		var face_v: Array = a.get("face", [0, 0])
-		var yaw := StandIns.yaw_to(at, _door["door"] if a.has("door") and _door.has("door") else Vector3(float(face_v[0]), 0.0, float(face_v[1])))
+		var yaw := StandIns.yaw_to(at, anchor_face(String(s["at"])))
 		var who: Dictionary = s.get("who", {})
 		var look := {"role": &"commoner", "person_seed": maxi(1, int(who.get("ref", 0)) % 1000003)}
 		if String(s["line"]) != "":

@@ -1,5 +1,5 @@
 extends "res://tests/plot/test_plot_join.gd"
-## Cloud U plot (docs/cloud/u/PLOT.md): the gallows and the ways out of it. "The Open World", The Old Empire, seed 4.
+## Cloud U plot (docs/cloud/u/PLOT.md): the gallows and the ways out of it. "The Open World", The Old Empire.
 ##   [SETUP] he has joined the realm's plot and it is found out (test_plot_join plays that by keys)
 ##   TOLD    before he joins, the card says what is left him if it comes out
 ##   PLEAD   from the cell, F5; everything he owns, at the odds on the card: prison instead, or not; F9 until both were seen
@@ -13,7 +13,7 @@ func _run() -> void:
 	print("== under the rope ==")
 	await _rope()
 	print("plot_rope: %d/%d checks pass" % [_checks - _fails, _checks])
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 func _cell_card() -> void:
@@ -40,7 +40,7 @@ func _again(h: int) -> void:
 
 
 func _rope() -> void:
-	if not await _open_world("rope", 4):
+	if not await _open_world("rope", plot_world()):
 		_ok("BOOT", "New Journey boots the valley", false)
 		return
 	var desk := v.session.plot_desk()
@@ -55,8 +55,22 @@ func _rope() -> void:
 		if bool(_plot().dares) or not bool(_plot().get("in_plot", false)):
 			break
 		desk.issue(0, "win_persuade:%d" % int(t.person), {"quiet": true})
-	desk.issue(0, "strike", {"quiet": true})
-	print("     %s" % str(desk.last_result(0).get("outcome", desk.last_result(0).get("reason", ""))))
+	await _press(&"quick_save")
+	await _frames(4)
+	for k in 6:                              # the blow may fall well: then F9, and it is struck an hour later
+		if k > 0:
+			await _close_cards()
+			await _press(&"quick_load")
+			await _frames(30)
+			for _h in k:
+				await _flagon("wait_hour")
+				await _step_out()
+			desk = v.session.plot_desk()
+		desk.issue(0, "strike", {"quiet": true})
+		var came := str(desk.last_result(0).get("outcome", desk.last_result(0).get("reason", "")))
+		print("     %s" % came)
+		if came != "coup":
+			break
 	await _step_out()
 	await _wait(func() -> bool: return _life().card_kind() == "fate", 30.0)
 	_ok("TOLD", "the watch comes: the gallows, and a day", _card_text().contains("The sentence is the gallows"), _card_text())

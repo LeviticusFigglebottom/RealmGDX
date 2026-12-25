@@ -61,6 +61,11 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 		now[id] = {"id": id, "kind": kind, "pos": at, "lie": lie, "seed": seed_of(key, id), "row": r,
 			"biome": String(biome_at.call(at.x, at.z)) if biome_at.is_valid() else "temperate_meadow",      # land: ok, only where nobody can be asked (a stand set up alone)
 			"culture": String(culture_at.call(at.x, at.z)) if culture_at.is_valid() else "hearthfolk"}
+		var other: String = {CampRounds.OLD: CampRounds.KIND, CampRounds.KIND: CampRounds.OLD}.get(kind, "") if r.has("camp") or (r.get("rounds", []) as Array).size() > 1 else ""
+		if other != "":                                  # a camp comes back to this ground, and lies on it otherwise than its cold hearths do
+			var q := r.duplicate()
+			q["poi"] = other
+			now[id]["also"] = {"kind": other, "lie": lie_of(terrain, q)}
 	for id: String in _up.keys():
 		if not now.has(id) or now[id] != rows.get(id):
 			_drop(id)
@@ -69,6 +74,16 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 
 static func seed_of(world_key: int, id: String) -> int:
 	return (hash(id) ^ world_key) & 0xFFFFF
+
+
+## The circles (x, z, radius) of ground the place `r` of `rows` holds, in every season: nobody builds there.
+static func held(r: Dictionary) -> Array[Vector3]:
+	var at := Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
+	var out: Array[Vector3] = []
+	for b: Dictionary in ([r, r["also"]] if r.has("also") else [r]):
+		if (b.get("lie", {}) as Dictionary).has("mid"):
+			out.append_array(PoiBody.keep_of(String(b["kind"]), b["lie"], at)["keep_clear"])
+	return out
 
 
 static func lie_of(t: WildPlaces.Terrain, r: Dictionary) -> Dictionary:
@@ -99,6 +114,11 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 
 func is_up(id: String) -> bool:
 	return _up.has(id)
+
+
+## Does it stand as it will stay: grown on the ground itself, not on the plan of a page still to come, and not being grown anew?
+func is_settled(id: String) -> bool:
+	return _up.has(id) and not _busy.has(id) and bool((rows[id] as Dictionary).get("settled", false))
 
 
 func node_of(id: String) -> Node3D:
@@ -309,6 +329,7 @@ func _tints(r: Dictionary) -> PackedColorArray:
 
 
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
+	spec["cover"] = true
 	var made := PoiBody.make(spec, p_visuals)
 	made["shape"] = shape_of(made["faces"])
 	for p: Dictionary in made["parts"]:
@@ -373,7 +394,7 @@ func _mats() -> Array:
 ## The node of a grown body: near and far mesh, walls, parts, lamps. The studio builds with it too.
 static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float, fine: Material = null) -> Dictionary:
 	var node := Node3D.new()
-	var out := {"node": node, "parts": [], "lights": [], "body": null}
+	var out := {"node": node, "parts": [], "lights": [], "flames": [], "body": null}
 	var body := StaticBody3D.new()
 	body.name = "Walls"
 	node.add_child(body)
@@ -394,6 +415,7 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 			fl.position = f["pos"]
 			fl.visibility_range_end = FLAME_M
 			node.add_child(fl)
+			(out["flames"] as Array).append(fl)
 		for l: Dictionary in made["lights"]:
 			var om := OmniLight3D.new()
 			om.light_color = l["color"]
@@ -507,11 +529,35 @@ func _tend_one(id: String, d: float) -> void:
 	var body: StaticBody3D = u["body"]
 	if (body.collision_layer != 0) != on:
 		body.collision_layer = 1 if on else 0
+	var dead := _tend_flames(id, u) if on else []
 	for l: Dictionary in u["lights"]:
 		var om: OmniLight3D = l["light"]
-		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0
+		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0 and not _out_of_fire(om, dead)
 		om.light_energy = float(l["energy"]) * _night
 	_tend_people(id, u, d)
+
+
+## Cloud WE: an open fire of the place goes down while rain or snow falls on it, and burns again after it. One under a roof burns on, and so does
+## one that is somebody's duty (a lighthouse: the row's `stays`). Returns those that are out: their light goes with them (_out_of_fire).
+func _tend_flames(id: String, u: Dictionary) -> Array:
+	var out: Array = []
+	var sky := sky_at(id)
+	var burns := not bool(sky["acts"]) or bool(PoiSky.row(String(rows[id]["kind"])).get("stays", false)) or WeShelter.fire_burns(String(sky["state"]))
+	u["stood"] = int(u.get("stood", 0)) + 1              # its walls are in the physics a look or two after they are set down: asked at once, every roof was none
+	for fl: Node3D in u["flames"]:
+		if not burns and not fl.has_meta(&"dry"):
+			if not fl.is_inside_tree() or int(u["stood"]) < 4:
+				continue
+			fl.set_meta(&"dry", WeShelter.over(fl.get_world_3d().direct_space_state, fl.global_position + Vector3(0.0, 0.1 - WeShelter.HEAD_M + 0.6, 0.0)))
+		fl.visible = burns or bool(fl.get_meta(&"dry"))
+		if not fl.visible:
+			out.append(fl)
+	return out
+
+
+## Whether light `om` is the light of one of these fires.
+static func _out_of_fire(om: OmniLight3D, dead: Array) -> bool:
+	return dead.any(func(f: Node3D) -> bool: return f.position.distance_to(om.position) < 1.6)
 
 
 ## Somebody is at work there: an hour of its people's, and it is no ruin.
