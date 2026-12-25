@@ -298,7 +298,7 @@ func _held_in(v: Dictionary) -> bool:
 func _open_soon() -> void:
 	WorkerThreadPool.add_task(func() -> void:
 		OS.delay_msec(150)
-		shut = false)
+		shut = false, true)                     # (a high task: on four cores the low ones share one thread, and the held writer may have it)
 
 
 ## What tells one moment of these from another: his coin.

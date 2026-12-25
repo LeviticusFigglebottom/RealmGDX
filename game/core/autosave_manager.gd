@@ -747,7 +747,7 @@ func _next_waiting() -> void:
 	_in_flight = true
 	if not _at_work.has(self):
 		_at_work.append(self)
-	_task = WorkerThreadPool.add_task(_write_quick.bind(_job), false, "quick save")
+	_task = WorkerThreadPool.add_task(_write_quick.bind(_job), true, "quick save")      # before the scenery: F9 and quitting wait for it
 
 
 func _write_quick(job: Dictionary) -> void:
