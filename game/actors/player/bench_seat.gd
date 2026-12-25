@@ -214,7 +214,7 @@ func _spots(a: RigActor, toward: Vector3) -> Array[Vector3]:
 func lay(pose: Dictionary, rig: VoxelRig) -> void:
 	if k <= 0.0:
 		return
-	var hip := float((rig.rest[&"upper_leg_l"] as Vector3).y) if rig.rest.has(&"upper_leg_l") else 0.6
+	var hip := (rig.rest[&"hips"] as Vector3).y + (rig.rest[&"upper_leg_l"] as Vector3).y      # (the thigh hangs on the hips)
 	var ho: Vector3 = pose.get(&"hips_offset", Vector3.ZERO)
 	pose[&"hips_offset"] = ho.lerp(Vector3(0.0, ((SEAT_VOX + 0.6) * RigActor.S / maxf(rig.scale.y, 0.01) - hip) / maxf(rig.leg_k, 0.01), -2.0 * RigActor.S / maxf(rig.leg_k, 0.01)), k)
 	var lean := deg_to_rad(24.0) * sin(PI * k)
