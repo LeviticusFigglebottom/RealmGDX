@@ -227,6 +227,12 @@ func _bouts() -> void:
 	_ok("BT3", not bool(_aldric()["spar_active"]) and t < 60 * 30, "he walked thirty metres off: over after %.0f s, with Ser Aldric %.0f m behind him (measured from him, nobody ever left)" % [t / 60.0, nearest])
 	await _phys(5)
 	_ok("BT3", ValleyKeyGate.fight_on(lv) != &"bout" and ValleyKeyGate.fight_keeps(lv, {"kind": "talk"}), "and the town's keys are his again")
+	var off := (_aldric()["pos"] as Vector3).distance_to(_aldric()["home_pos"])
+	for _k in 60 * 40:
+		if (_aldric()["pos"] as Vector3).distance_to(_aldric()["home_pos"]) < 1.5:
+			break
+		await physics_frame
+	_ok("BT3", off > 5.0 and (_aldric()["pos"] as Vector3).distance_to(_aldric()["home_pos"]) < 1.5, "and Ser Aldric walks back to his post (%.0f m off when it ended, %.1f m now)" % [off, (_aldric()["pos"] as Vector3).distance_to(_aldric()["home_pos"])])
 
 
 ## BLOWS of BLOW on the raised guard, one at a time with the wind back: {lost, stamina, results}.

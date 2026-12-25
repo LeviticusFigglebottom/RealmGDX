@@ -423,7 +423,7 @@ GUIDE_KEY_ROWS = [
     (QUICK, "{0} to {6}", "Use what you put there"),
     (["use_quick_item"], "{0}", "Eat, drink or bind a wound"),
     (["cast_bolt"], "{0}", "Cast (staff in hand; a touch up close)"),
-    (["spell_slot_1", "spell_slot_2", "spell_slot_3"], "{0} {1} {2}", "Flame, Tide, Storm (in the Sunken Flagon)"),
+    (["spell_slot_1", "spell_slot_2", "spell_slot_3"], "{0} {1} {2}", "Flame, Tide, Storm, once you have a staff"),
     (["spell_radial"], "{0}", "Next spell"),
     (["interact"], "{0}", "Use, talk, open, take"),
     (["steal"], "{0}", "Take what is not yours (in the Sunken Flagon)"),

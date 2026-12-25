@@ -216,16 +216,21 @@ func _tide() -> bool:
 
 
 func _open_forge() -> bool:
+	print("INFO to the forge: bout %s, he at %s, Aldric %s at %s, home %s" % [_aldric().get("spar_active"), v.player_actor.global_position.round(), _aldric().get("state"), _aldric()["pos"], _aldric().get("home_pos")])
 	var at: Variant = ValleyCraftStations.anchor_of(v, "forge")
 	if not at is Vector3:
 		return false
 	for _i in 4:
 		await LJ.walk_to(self, v, at, 1.2)
 		await _look(at)
+		var told := "'%s', bout %s, Aldric %.1f m off (%s)" % [LJ.prompt(v), _aldric().get("spar_active"), (_aldric()["pos"] as Vector3).distance_to(v.player_actor.global_position), "%s at %s" % [_aldric().get("state"), _aldric()["pos"]]]
 		await _press(&"interact")
 		await _frames(6)
 		if ValleyCraftStations.of(v).is_open():
 			return true
+		print("INFO before the key: %s" % told)
+		print("INFO the forge's card is shut: he at %s, the forge %s, prompt '%s', in a bout %s, talk %s" % [v.player_actor.global_position, at, LJ.prompt(v), _aldric().get("spar_active"),
+			v.hud_orchestrator.is_dialogue_open()])
 	return false
 
 
@@ -240,9 +245,11 @@ func _at_the_wall() -> float:
 		for _i in 25:
 			await physics_frame
 		await _press(&"jump")
-	for _i in 30:
+	var y := v.player_actor.global_position.y - 1.0      # the highest place he comes to stand on, not where one frame finds him
+	for _i in 60:
 		await physics_frame
-	var y := v.player_actor.global_position.y
+		if v.player_actor.is_on_floor():
+			y = maxf(y, v.player_actor.global_position.y)
 	_key(&"move_forward", false)
 	await _frames(10)
 	return y - top

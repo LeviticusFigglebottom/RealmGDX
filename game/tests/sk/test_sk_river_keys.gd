@@ -11,13 +11,14 @@ extends SceneTree
 ##   RK6  heat takes the patch it touches, whole, and leaves the other; whoever stood on it is wet, chilled and in the water
 ##   RK7  a foe who hunts stops at the bank; over ice he comes across; round by the bridge where that is near
 ##   RK8  thawed under him: he strikes at nobody, swims back to the bank he came from, stands there, and gives up
+##   RK8b a blow throws him over the ice's edge: he is as wet and as chilled as one it went from under
 ##   RK9  one who only goes home swims it at half his pace, and nobody walks on the bed
 ##   RK10 ice through the bridge's save and back, with the time it had left; a save without it is open water
 ##   RK11 the guard's hours: the same again for the same hour, all three by night, never dozing by day, at the rail when set to
 ##   RK12 the breakout in ValleyLaw: the rest and the watch's hold are owed, survive a save, and are served with the next time
 ## Planted faults: SK_MAGIC_FAULT=<path in walked.json>[=<json>] (sk_magic_journey.gd plant); the gate named must fail:
 ##   ice.shapes.bolt RK1, ice.shapes.wave RK2, ice.keep=9 RK3, ice.clear_m=0 RK4, ice.cold_mult=1 RK5, ice.melt.bolt=0 RK6,
-##   ice.foes.wade_m=9 RK7, ice.foes.give_up_s RK8, bars.night.doze=0 or bars.back_pct=0 RK11. SK_RIVER_FAULT=save RK10 and RK12, =bed RK9
+##   ice.foes.wade_m=9 RK7, ice.foes.give_up_s RK8, bars.night.doze=0 or bars.back_pct=0 RK11. SK_RIVER_FAULT=save RK10 and RK12, =bed RK9, =edge RK8b
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_river_keys.gd
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
@@ -185,6 +186,7 @@ func _run() -> void:
 	_heat()
 	_hunted()
 	_dunked()
+	_thrown()
 	_home()
 	_saved()
 	_guard()
@@ -193,7 +195,7 @@ func _run() -> void:
 	lv.world.free()
 	lv.queue_free()
 	await process_frame
-	quit(1 if fails > 0 or checks < 12 else 0)
+	quit(1 if fails > 0 or checks < 13 else 0)
 
 
 func _laid() -> void:
@@ -343,6 +345,29 @@ func _dunked() -> void:
 	_hunt(f, goal, 9.0)
 	_gate("RK8", on and swam[0] and swam[1] and not bool(f.get("in_water", false)) and back.x < 1.1 and not before and enc.water().gives_up(f), "thawed under him he swims back, stands and gives up",
 		"at %.1f on ice %s, swam %s; back at %.1f; cut off %.1f s" % [mid.x, on, swam, back.x, float(f.get("fw_cut", 0.0))])
+
+
+func _thrown() -> void:
+	_clean()
+	if OS.get_environment("SK_RIVER_FAULT") == "edge":
+		for c: Dictionary in ice.went_in.get_connections():
+			ice.went_in.disconnect(c.callable)
+	var goal := Vector3(16.0, 0.3, 0.5)
+	var f := _foe(Vector3(-3.0, 0.3, 0.5))
+	for x: float in [3.0, 8.5, 12.5]:
+		_dart(x)
+	for _i in 60:
+		_hunt(f, goal, 0.05)
+		if (f.pos as Vector3).x > 7.0:
+			break
+	var dry := field.statuses(String(f.id)).duplicate()
+	enc.nudge_target(String(f.id), Vector3(0.0, 0.0, 3.0))
+	_hunt(f, goal, 0.1)
+	var st := field.statuses(String(f.id))
+	var swims := bool(f.get("in_water", false))
+	_hunt(f, goal, 9.0)
+	_gate("RK8b", dry.is_empty() and swims and st.has("wet") and st.has("chilled") and not bool(f.get("in_water", false)) and ice.patches.size() == 3, "thrown over the edge he is in the water, wet and chilled, and swims out",
+		"before %s, then %s, swims %s, out at %s, %d patches" % [dry.keys(), st.keys(), swims, f.pos, ice.patches.size()])
 
 
 func _home() -> void:

@@ -20,6 +20,7 @@ extends SceneTree
 ##   BK15 an aura pulses about its caster and ends
 ##   BK16 a known bolt lays its school's status and deals nothing twice
 ##   BK18 iron draws the storm: ten Storm bolts at a man in mail and at one in leather, the known and a written one
+##   BK22 one of two players under the loading card holds nobody else's spells; both of them: all stand still
 ##   BK17 two players of two slots in one field: each one's spell leaves his own body, bites him, mends him, is told as
 ##        his, and his ward turns an arrow at the other's body too (the walked valley seats one: test_sk_magic_seat)
 ##   BK19 rain is water: under the open sky fire takes no hold, cold freezes and charge leaps far with nobody soaked by a
@@ -53,6 +54,14 @@ class FakeSession:
 	var m9_world: RefCounted = null
 
 
+class CardWorld:
+	extends RefCounted
+	var held: Array = []
+
+	func is_held(a: Node3D) -> bool:
+		return a in held
+
+
 class FakeLv:
 	extends Node3D
 	var session: FakeSession = null
@@ -64,6 +73,7 @@ class FakeLv:
 	var below: DungeonBestiary = null
 
 	var seats: Dictionary = {}           # slot -> RigActor, when more than one sits here
+	var world: Object = null             # who is held under the loading card (BK22)
 
 	func _dungeon_foes() -> DungeonBestiary:
 		return below
@@ -221,7 +231,7 @@ func _run() -> void:
 	_on_him(sess)
 	print("sk_magic_bodies_keys: %d checks, %d failed" % [checks, fails])
 	lv.free()
-	quit(1 if fails > 0 or checks < 21 else 0)
+	quit(1 if fails > 0 or checks < 22 else 0)
 
 
 func _fan() -> void:
@@ -720,6 +730,21 @@ func _two() -> void:
 	_gate("BK17", bite[0] == 0.0 and float(bite[1]) > 1.0 and struck[0] == 0.0 and float(struck[1]) > 0.0 and owner == [1] and both == 2 and mend[0] == 0.0 and float(mend[1]) >= 10.0
 		and float(burnt[0]) > 5.0 and not burnt[1] and bare > 10.0 and turned < bare * 0.6, "two seats in one field: each spell is its caster's own, a wall is anybody's",
 		"rot by 1 bit %s and struck %s (owner %s); mended %s; by 0's flame %s; arrow at 1: %.1f bare, %.1f behind 0's wall" % [bite, struck, owner, mend, burnt, bare, turned])
+	# one of the two under the loading card: the other's time runs, and with it all of it; both of them: it stands
+	var card := CardWorld.new()
+	lv.world = card
+	var ran: Array = []
+	for who: Array in [[], [hero], [two], [hero, two]]:
+		field._auras.clear()
+		cast.call(1, "sanctity", "aura")
+		card.held = who
+		var left := float(field._auras[1].left)
+		_time(1.0)
+		ran.append(snappedf(left - float((field._auras.get(1, {"left": 0.0}) as Dictionary).left), 0.1))
+	lv.world = null
+	field._auras.clear()
+	field.tick(0.05)
+	_gate("BK22", ran == [1.0, 1.0, 1.0, 0.0], "spells stand still only while everybody here is under the loading card", "a mantle's seconds gone in one: nobody held, slot 0, slot 1, both: %s" % [ran])
 	lv.seats = {}
 	lv.session.game_session.slots.leave(1)
 	two.free()

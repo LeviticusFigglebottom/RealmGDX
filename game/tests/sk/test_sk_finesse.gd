@@ -167,6 +167,9 @@ func _buy_bow_at_market(v: LivingValley) -> Dictionary:
 		await _frames(5)
 		print("  stall %d at %s: minute %d prompt '%s' card %s" % [i, str(front), ValleyLawLife.of(v).minute_of_day(v), v.interact_prompt(), str(LJ.card_ids(v))])
 		if not LJ.card_ids(v).has("wares"):
+			if ValleyTalk.of(v).is_open():           # somebody stands before the stall and has the key: their talk is closed again
+				ValleyTalk.of(v).close()
+				await _frames(3)
 			if not LJ.card_ids(v).is_empty():
 				dp.close_card()
 				await _frames(3)
