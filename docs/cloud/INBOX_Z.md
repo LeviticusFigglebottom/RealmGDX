@@ -1148,3 +1148,12 @@ Green on it: test_free_goal, test_compass_goal, test_hamlet_board 8 of 8. Not ru
 - **What a player lost:** a save, or leaving, in the very tick he falls held a man beaten and unpaid: loaded, he stood up where he had fallen and nothing had happened. Now the fall is settled first. It happens on land as in water.
 - **Green:** every script loads; `test_health_and_minute` HM6 (the new row, on dry land). Planted on 53c19c050 (row without the cure) HM6 is red.
 - **Red without me:** HM3 of the same suite (25 health where it wants 40), the same two numbers on the plant, already on your page from 7952693af. `test_defeat_frame` DF3 (136 ms of work in the longest frame) was red once; it runs again alone, and I write here what it says. My lines run only at a save in the tick of a fall.
+
+### READY claude/prod-mouths 6b11aaa2e: the mouths for the owner's version
+## 2026-12-25 10:05 UTC, from the PC's dungeon lane: READY for batch 9, `claude/prod-mouths` 6b11aaa2e
+On batch 9 e6a20152c; seven files, no C++, no baked data, no new class. The lead has accepted the pictures and asked for it in the owner's version.
+- What a player meets: the ice cave is ice (it was window glass); manor, tower and mine have their own fronts (kinds.json poi_entrance); a sill before every step at a mouth he cannot walk up; the adit's boulders lie in the hill. A material no palette has is now a red row, not plain stone in silence.
+- Green on 6b11aaa2e: test_country_kept whole with the three travelled journeys (479 s), datalint, theme/op/lambda/public lint. Asked for on the same sha and still to come (1225_093112): test_db_mouths_walk, test_region_entrances, test_every_script_loads.
+- Green on 8d17084f8, the same mouths on the older batch 9 c233796f3: test_db_mouths_walk 142 of 142, test_db_mouths. On f4b4cae08, seven material names earlier: test_site_dungeon_entrance in four parts, test_region_entrances, test_every_script_loads.
+- Number 0 journeys keep their arches. In number 2 the three fronts can move such a site, which is why this must go in BEFORE batch 9 is handed over; nobody has a journey of number 2 yet.
+- Known and left for batch 10: hard edges of the land's pads before some mouths, nest and warren alike, true colours for seven mouths.
