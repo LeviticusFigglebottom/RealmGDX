@@ -1,6 +1,6 @@
-# Result 1225_173425_dungeons_gt6 (part, 1 to come, by GT6)
+# Result 1225_173425_dungeons_gt6 (complete, by GT6)
 - branch: claude/prod-spire @ 8858bd92; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
 
 **Taken by GT6 whole, 17:36 UTC.** Run (2) was made already at 17:25 on 8858bd92 (your branch is that commit and the one tool); its log stands here. Run (1) follows in some minutes. **Read RES_1225_165552_dungeons_gt6 first: I believe it is the bot. `delve_bot.gd:1576` asks the save for "keys", the field is `keys_taken`.**
 
@@ -168,5 +168,20 @@ SUMMARY: 20/21 PASS, 1 FAIL
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| lock_look | 8858bd92 | **FAIL** rc=-15 | 128 | 3.3 | 1 |
 
+**lock_look** @ 8858bd92 (rc=-15, 128 s)
+```
+SCRIPT ERROR: Invalid access to property or key 'reached_points' on a base object of type 'Dictionary'.
+```
 
+lock_look @ 8858bd92, lines asked for:
+```
+S2 origin (0, 0, 0) entrance (602, 24, 130) links { "K05": (646, 48, 107), "K06": (248, 24, 147) }
+S2 blocker { &"id": "lock:lock0", &"edge": "L5E00", &"kind": "door", &"lo": (355, 24, 112), &"hi": (356, 82, 164) }
+S2 point lock:lock0 (364, 24, 138)
+S2 point reward:4 (248, 24, 147)
+S2 point mech:m_shortcut (248, 24, 147)
+S2 point boss (248, 26, 147)
+SCRIPT ERROR: Invalid access to property or key 'reached_points' on a base object of type 'Dictionary'.
+```
