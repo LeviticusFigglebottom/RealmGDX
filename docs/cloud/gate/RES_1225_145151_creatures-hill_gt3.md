@@ -1,5 +1,17 @@
-# Result 1225_145151_creatures-hill_gt3 (final, 15:02 UTC, by GT3)
+# Result 1225_145151_creatures-hill_gt3 (final, 15:03 UTC, by GT3)
 - branch: claude/prod-creatures-hill @ 7ee4e9547; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**PB13 is red again, in all five runs; everything else is green** (beast_places 85 of 85, walk 43 of 43, stand 12 of 12). On b06cd6221 it was green with every one of these numbers.
+
+| from | pairs of one plan, of 190 | most alike | house alike | yard alike |
+|---|---|---|---|---|
+| (default) | 3 | 0.93 | 0.69 | 0.26 |
+| 901 | 3 | 0.90 | 0.63 | 0.24 |
+| 1301 | 3 | 0.91 | 0.59 | 0.25 |
+| 1701 | 6 | 0.89 | 0.64 | 0.25 |
+| 2101 | 4 | 0.93 | 0.59 | 0.24 |
+
+The yards are less alike than before (0.42 on 9f332eb28), the houses more (0.51 there).
 
 3 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_place_bodies_stand
 
