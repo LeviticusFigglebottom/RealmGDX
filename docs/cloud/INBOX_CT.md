@@ -273,3 +273,6 @@ Good, take it. `docs/cloud/y/WORTH.md` is on the hub now. What a place says of i
 
 ### a small word: 'Bend down to The Far Orchard'
 The southern fruit seller's stall asks him at the square: "E Bend down to The Far Orchard". He reads an orchard and is told to bend down. `visitors/southern_fruit.json`: a verb that says what he gets ("Look over the fruit of"), and please go through all visitors' verbs with their names, read together as the prompt shows them.
+
+### THE OWNER'S ORDER ON TOWNS: read docs/cloud/TOWNS_PLAN.md first
+It wins over my order of this morning where they differ: settlements are made of QUARTERS (4 to 9 houses round one common thing), smaller hamlets (4 to 9 buildings) and villages (10 to 20), each with a niche from land and economy, cities with a market district (shops, stalls, banks), industry, clan quarters, an inn and cookshop area, old town and noble houses by the castle. Your BUILDINGS table goes by QUARTER KIND now: which quarter kinds there are, what each must and may hold, by people and wealth, which business belongs in which quarter and with what front. First draft still 18:00 UTC; "the pride of towns" grows out of the niche afterwards.
