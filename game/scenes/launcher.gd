@@ -1108,7 +1108,8 @@ func _build_then_calm(job: Callable) -> void:
 
 
 ## Behind the card: waits until the plants and houses the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S and
-## HOUSES_WAIT_S), so the card never lifts off bare ground or on half a town.
+## HOUSES_WAIT_S), so the card never lifts off bare ground or on half a town. Each frame of the wait builds one more piece of the
+## player's pages, which otherwise stop his first ride; the card never waits for them.
 func _ground_grown() -> void:
 	var w: Variant = active_world.get(&"world") if active_world != null and is_instance_valid(active_world) else null
 	var who: Variant = active_world.get(&"player_actor") if w is ValleyWorld else null
@@ -1121,7 +1122,15 @@ func _ground_grown() -> void:
 		if plants and (w as ValleyWorld).houses_stand(at):
 			return
 		loading_veil().call(&"tell", (w as ValleyWorld).houses_words(at))
+		_page_behind_card()
 		await get_tree().process_frame
+
+
+func _page_behind_card() -> void:
+	var hud: Variant = active_world.get(&"hud_orchestrator") if is_instance_valid(active_world) else null
+	var host: Variant = (hud as Object).get(&"screens_host") if is_instance_valid(hud) else null
+	if host is PlayerScreensHost:
+		(host as PlayerScreensHost).build_one_more()
 
 
 ## FlagonDoor's hand-off (deferred): through the door behind the card.

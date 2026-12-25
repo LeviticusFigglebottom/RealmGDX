@@ -441,6 +441,7 @@ $godotSuites = @(
     @{ Name = "test_db_mouths"; Script = "res://world/dungeons/db/tests/test_db_mouths.gd" },
     # and walked down to its door and out again by the hero's own body.
     @{ Name = "test_db_mouths_walk"; Script = "res://world/dungeons/db/tests/test_db_mouths_walk.gd" },
+    @{ Name = "test_mouths_walked"; Script = "res://world/region/tests/test_mouths_walked.gd" },
     # Nobody stands with his nose to a shut door, as he is set down or when the hero tries the lock.
     @{ Name = "test_db_by_the_door"; Script = "res://world/dungeons/db/tests/test_db_by_the_door.gd" },
     # Cloud DB: every thing of a riddle within his reach, and none of them shuts a way (every kind, every level; ~40 min whole, kinds= and seeds= narrow it).
