@@ -293,3 +293,9 @@ All six on the untouched tree. Not kept: Free Cities, Shattered Provinces, Dark 
 ## Not proved
 - No frame seen. **For lane DB:** `test_ws8_dungeon_occupants` fails W3 (the giant spider spins no web: 0 cells, 0 events) on `claude/one` with the rules batch only, twice the same with my barrow change.
 - **For lane Y:** `test_wild_road_party` fails RP4 (a walk-in is drawn but not seen within 1,637 m) on `claude/one` with the rules batch only, and in the same way with my road changes.
+
+## 25 Dec, 07:39 UTC
+- **Dark Age's yard: done, READY to Z** (`claude/cloud-pr-yard` `326a45fdee`). Aldric teaches the javelin where the realm forbids the spell and says why in one sentence. Cast there all the same: one warning; he never hands a pupil over, others who see the second may.
+- **All worlds and laws gone over** (`docs/cloud/pr/ROAD_LAWS.md`, `test_guided_road_laws`: six worlds x eleven peoples x four hands). Magic was the only law that caught anybody, **in four more worlds too**, for a start among hedge, fen or canopy folk. A law against weapons carried in town does not exist in the game.
+- The square: in batch 9, 12 of 12 blind (`BLIND_3.md`). The caller from his past could not be answered since batch 2: cured, on the same sha.
+- **Next: three days with a public end** (`claude/cloud-pr-lives`): Old Empire and Frontier Colonies are written and play to their ends; three blind plays of six are done, the others run now, then two fresh readers asked "how many lives".
