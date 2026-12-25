@@ -16,6 +16,7 @@ const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const Water := preload("res://world/region/region_water.gd")
+const RockBody := preload("res://world/nature/rock_body.gd")
 
 var load_m := 416.0                 # a block is wanted inside this distance (the player camera's far plane is 400 m)
 var unload_m := 480.0               # ... and let go beyond this
@@ -34,6 +35,7 @@ const HOUSES_WHOLE_M := 140.0        # houses_stand: nearer than this a place st
 var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
 const SHAPES_PER_BODY := 32         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
 const JOBS := 2                     # block tasks in flight
+const ROCKS_PER_BODY := 12          # a stone's shape is a hull the physics server works out for itself
 const SHAPES_PER_STEP := 32
 const PIECE_US := 400               # a step that adds or frees a block's nodes stops after this, the rest in the next
 const FLORA_BODY_M := 32.0           # one static body of tree boxes per cell: a body enters the physics space in one step
@@ -1295,11 +1297,15 @@ func _block_task(b: Block) -> void:
 		_bridge_decks(b, root)
 		mark["water"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
-	b.out["col_q"] = _quarters(_collision_heights(f, b.at))
+	var heights := _collision_heights(f, b.at)
+	b.out["col_q"] = _quarters(heights)
 	mark["heights"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
 	_flora(b, gen, root, ups)
 	mark["flora"] = (Time.get_ticks_usec() - t) / 1000.0
+	t = Time.get_ticks_usec()
+	_rock(b, gen, heights, root, ups)
+	mark["rock"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
 	if visuals:
 		_cover(gen, tiles, root, b, ups)
@@ -3526,6 +3532,34 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 ## tree is built where the physics server runs, the main thread), then the body; its flora boxes SHAPES_PER_STEP a
 ## step on bodies of at most SHAPES_PER_BODY boxes, each body added in a step of its own; its decks; its meshes'
 ## buffers, one mesh or MultiMesh a step within the frame's upload budget; then the root shown in one step.
+## The body of the rock on the block's steep ground (RockBody): one mesh in the ground's own material, convex shapes for what holds a
+## man. A journey begun before ground 4 keeps its bare slopes.
+func _rock(b: Block, gen: VoxelOverworld, heights: PackedFloat32Array, root: Node3D, ups: Array) -> void:
+	if not design.broken_sides or not RockBody.on:
+		return
+	var clear: Array = gen.keep_clear.duplicate()
+	for w: Dictionary in design.falls:
+		clear.append(Vector3((w["pos"] as Vector2).x, (w["pos"] as Vector2).y, 14.0))
+	var near: Array = clear.filter(func(c: Vector3) -> bool: return b.rect.grow(c.z + 2.0).has_point(Vector2(c.x, c.y)))
+	var got := RockBody.build(b.page.field, b.rect, heights, NODES, gen.keep_rects, near, seed_val)
+	if got.is_empty():
+		return
+	b.out["rock"] = got["shapes"]
+	b.out["rock_told"] = [got["ledges"], got["stones"], got["outcrops"]]
+	if not visuals:
+		return
+	var mi := _mesh_node(got["arrays"] as Array, _page_mat if is_instance_valid(_page_mat) else overworld.terrain_material(), "Rock", Vector3.ZERO, ups)
+	root.add_child(mi)
+	b.relief.append({"mi": mi, "half": RegionGrid.BLOCK_M * 0.5, "centre": Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)})
+
+
+func _step_rock_shapes(body: StaticBody3D, list: Array) -> void:
+	for rec: Array in list:
+		var o := body.create_shape_owner(body)
+		body.shape_owner_add_shape(o, VoxelOverworld.Bank.shape_of(rec[0], true, rec[2]))
+		body.shape_owner_set_transform(o, rec[1])
+
+
 func _plan_commit(b: Block) -> void:
 	var ground := StaticBody3D.new()
 	ground.name = "Ground_%d_%d_%d_%d" % [b.page.id.x, b.page.id.y, b.at.x, b.at.y]
@@ -3561,6 +3595,15 @@ func _plan_commit(b: Block) -> void:
 				for k in range(0, part.size(), SHAPES_PER_STEP):
 					b.steps.append(_step_flora_shapes.bind(body, part, k))
 				b.steps.append(_step_add_body.bind(b, body))
+	var rock: Array = b.out.get("rock", [])
+	for c0 in range(0, rock.size(), ROCKS_PER_BODY):
+		var stone := StaticBody3D.new()
+		stone.name = "Rock_%d" % c0
+		stone.set_meta(SoundFacts.NO_ROOM, true)
+		stone.collision_mask = 0
+		made.append(stone)
+		b.steps.append(_step_rock_shapes.bind(stone, rock.slice(c0, c0 + ROCKS_PER_BODY)))
+		b.steps.append(_step_add_body.bind(b, stone))
 	if b.out.get("roadside_body") is StaticBody3D:     # cloud L roadside: its props' body, as a flora body
 		var rb: StaticBody3D = b.out["roadside_body"]
 		made.append(rb)
