@@ -438,8 +438,8 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 	ahead = {}
 	if over != "":
 		ahead = next
-		ahead["state"] = over
-		_sign(lv, "ahead:%s:%s" % [ahead["land"], over], turn, String(_row("ahead").get(over, "")).format([land_name(ws, String(ahead["land"]))]))
+		ahead["state"] = over                        # (once a turn for each kind of weather: where four lands meet, one fog was told four times)
+		_sign(lv, "ahead:" + over, turn, String(_row("ahead").get(over, "")).format([land_name(ws, String(ahead["land"]))]))
 	_show_cap(lv, ahead)
 	road.look(lv, self, p, way)                      # how the road lies there, and the river
 	# What is coming here, as the land shows it.

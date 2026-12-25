@@ -7,6 +7,7 @@ extends SceneTree
 ##   CK5  it passes: back to where they grazed, the wayfarers go on from where they stood
 ##   CK6  a camp's fire by the road and a place's fire under the open sky go out in the rain and burn again after; one under a roof burns on;
 ##        the camp's card says so
+##   CK8  a roof between the fields of home is told in the rain, and a small fire is allowed there; between the houses neither
 ##   CK7  (fault) weather.consequences 0: nothing of it, CK2 would fail
 ## WE_COUNTRY_PLANT=deaf  PLANTED: the beasts and the roads hear nothing of the weather; CK2 and CK3 must fail
 ## Run: godot --headless --path game --script res://tests/we/test_we_country_sky.gd
@@ -57,6 +58,7 @@ func _run() -> void:
 		await _frames(20)
 		await _story()
 		await _fires()
+		await _home_fields()
 	await LJ.finish(self, j)
 	print("WE COUNTRY SKY: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
@@ -218,6 +220,47 @@ func _story() -> void:
 	v.session.weather_sim.knob_consequences = 1.0
 	_sky("clear")
 	await _frames(30)
+
+
+func _home_fields() -> void:
+	ValleyOrientation.pass_minutes(v, posmod(11 * 60 - posmod(ValleyOrientation.visible_minute(v), 1440), 1440))
+	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
+	var sh := ValleyShelter.of(v)
+	var tried: Array = []
+	var told := false
+	for id: String in pl.bodies.rows:
+		var p: Vector3 = pl.bodies.rows[id]["pos"]
+		if not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(Vector2(p.x, p.z)) or Vector2(p.x, p.z).length() < 130.0 or not ValleyShelter._asked_in(pl, id):
+			continue
+		if tried.size() >= 4:
+			break
+		for k in 6:
+			var from := p + Vector3(sin(TAU * k / 6.0), 0.0, cos(TAU * k / 6.0)) * 45.0
+			if not ValleyLandscapeBuilder.WORLD_BOUNDS.grow(-10.0).has_point(Vector2(from.x, from.z)) or Vector2(from.x, from.z).length() < 95.0:
+				continue
+			_sky("clear")
+			LJ.stand(v, from, p)
+			await _until(func() -> bool: return not v.world.is_held(v.player_actor) and pl.bodies.is_up(id), 40.0)
+			LJ.face(v, p)
+			v.player_ctrl.cam_yaw = atan2(from.x - p.x, from.z - p.z)
+			await _frames(60)
+			if ValleyShelter.dry_spots(pl.bodies, id).is_empty():
+				break
+			sh.said.clear()
+			sh._told.clear()
+			_sky("rain")
+			told = await _until(func() -> bool: return not sh.said.is_empty(), 25.0)
+			tried.append([String(pl.bodies.rows[id]["kind"]), told])
+			if told:
+				break
+		if told:
+			break
+	_gate("CK8", told, "a roof between the fields of home is told in the rain", "%s %s" % [tried, sh.said])
+	var out_here := ValleyShelter._in_town(v)
+	_sky("clear")
+	LJ.stand(v, v.world.player_spawn)
+	await _until(func() -> bool: return not v.world.is_held(v.player_actor), 40.0)
+	_gate("CK8", told and not out_here and ValleyShelter._in_town(v), "out there is no town, home's square is one", [out_here, ValleyShelter._in_town(v)])
 
 
 func _text(n: Node) -> String:
