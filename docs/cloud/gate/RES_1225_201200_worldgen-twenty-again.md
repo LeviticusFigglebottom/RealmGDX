@@ -2,17 +2,41 @@
 - branch: claude/cloud-z-batch10 @ 9a202aef; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **4 pass, 0 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
+**THE WORD, 20:29 UTC: 20 COUNTRIES OF NUMBER 2, NOTHING DIFFERS.** Begun and saved on OLD 9a202aef1b, read by OLD and by NEW 2671836802: 9,388 things laid side by side. No SCRIPT ERROR in either run.
+```
+journeys on both sides: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
+20 countries {'bridge': 15, 'dungeon': 324, 'ground': 1707, 'hamlet': 87, 'house': 2558, 'journey': 20, 'nest': 68, 'place': 750, 'river': 20, 'road': 851, 'site': 2081, 'wayside': 907}
+differ: {}
+```
+compare_countries.py ended with 0, for each strand of five and for all twenty together.
+
+**The proof of the number: every row "journey" of old.json (and of new.json) ends in 2.** The script got it by itself (`RegionSwitch.for_new()`), no line was changed for it:
+```
+0 ["old_empire", 104729, "", 2]
+1 ["dark_age", 110880, "deepwood", 2]
+2 ["free_cities", 117031, "highland_moor", 2]
+3 ["frontier_colonies", 123182, "steppe", 2]
+4 ["shattered_provinces", 129333, "taiga", 2]
+5 ["daggerfall_classic", 135484, "birch_hills", 2]
+6 ["old_empire", 141635, "olive_terraces", 2]
+7 ["dark_age", 147786, "laurel_forest", 2]
+8 ["free_cities", 153937, "savanna", 2]
+9 ["frontier_colonies", 160088, "cactus_scrub", 2]
+10 ["shattered_provinces", 166239, "", 2]
+11 ["daggerfall_classic", 172390, "deepwood", 2]
+12 ["old_empire", 178541, "highland_moor", 2]
+13 ["dark_age", 184692, "steppe", 2]
+14 ["free_cities", 190843, "taiga", 2]
+15 ["frontier_colonies", 196994, "birch_hills", 2]
+16 ["shattered_provinces", 203145, "olive_terraces", 2]
+17 ["daggerfall_classic", 209296, "laurel_forest", 2]
+18 ["old_empire", 215447, "savanna", 2]
+19 ["dark_age", 221598, "cactus_scrub", 2]
+```
+
 **Taken by GT6, 20:14 UTC, before all else, by the lead's word in the INBOX ("twenty once more"): begun and saved on OLD = 9a202aef1b (the owner's build of this afternoon), read by OLD and by NEW = 2671836802.** Four strands of five, as before; of your country_by_setting.gd only the loop's bounds come from outside, no other line is changed. The proof of the number stands below: each row "journey" has to end in 2.
 
 (In the first twenty, 1225_193804, every row ends in 0: that comparison holds for countries of number 0 only.)
-
-**INTERIM WORD, 20:25 UTC: number 2 in every row, and of the journeys told on both sides nothing differs.**
-```
-journeys on both sides: 0, 1, 2, 3, 5, 6
-6 countries {'bridge': 6, 'dungeon': 100, 'ground': 513, 'hamlet': 26, 'house': 717, 'journey': 6, 'nest': 23, 'place': 222, 'river': 6, 'road': 262, 'site': 626, 'wayside': 269}
-differ: {}
-```
-The others follow.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
