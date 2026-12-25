@@ -1,4 +1,4 @@
-# Result 1225_081425_perf-quick1_gt3 (final, 09:57 UTC, by GT3)
+# Result 1225_081425_perf-quick1_gt3 (final, 09:58 UTC, by GT3)
 - branch: claude/prod-perf-quicksave @ e233425bc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_quick_save_behind_play: the save is right in all that was asked; the TEST needs two mends.**
@@ -11,7 +11,9 @@ These three save suites start a second game from inside: about 8 GB each.
 **test_owned_places: red by ONE row of 24 or so, the new one, and only on land 55120011** (land 7 has it green): "his people's talk is whole, asks the journey's own skill book, and is written without the copy of it the old save had". Everything about where his things stand is ok, on both lands and all three ways. The row holds seven conditions in one and does not say which failed; it is not a file read too early, action_quick_save writes before it returns. The lane's ac9583f1d makes the row say it: answered in RES_1225_090533_perf-quick2_gt3: one memory more after the journey ran, nothing lost; the row is too strict.
 
 
-**test_valley_save_behind_play: 3 of 4, and the red is an old one, not this branch's.** `FAIL V1 two days pass while it is written ...: the file holds the moment it was asked for ["ECON"]` is letter for letter the row GT4 had on 4d04747b0 (RES_1224_233500_switch-first-a_gt4: only the valley's market differs; its cause was left open there). The new test_quick_save_behind_play says in a comment what may be the cause: the land writes its day's stock on the board each half second AND with every save, so a reading made before its first tick lacks it. GT3 asks a copy that waits ValleyLand.TICK_S + 0.2 s before the first reading: row `after_the_lands_tick`.
+**test_valley_save_behind_play: 3 of 4, and the red is an old one, not this branch's.** `FAIL V1 two days pass while it is written ...: the file holds the moment it was asked for ["ECON"]` is letter for letter the row GT4 had on 4d04747b0 (RES_1224_233500_switch-first-a_gt4: only the valley's market differs; its cause was left open there). The new test_quick_save_behind_play says in a comment what may be the cause: the land writes its day's stock on the board each half second AND with every save, so a reading made before its first tick lacks it. PROVED: a copy that waits ValleyLand.TICK_S + 0.2 s before the first reading has 4 of 4 (row `after_the_lands_tick`). So the save is right, a loaded game has the market he saved in, and GT4's open question is answered; the test wants that one line.
+
+**test_playable_world_wiring: 23 of 24**, `[FAIL] HamletDemo mounts WorldHudOrchestrator (10 screens + CalendarHud + DevConsole) + HamletPauseMenu place='Halungard' tabs=10`. No green run of it is known on any commit here, and none of the branch's files is in what the row asks: an old red. GT3 is asking which of the row's parts it is.
 
 7 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_failed_quick_load_keeps_band, test_leaving_asks, test_owned_places, test_playable_world_wiring, test_quick_save_behind_play.gate_opened_by_a_high_task, test_valley_save_behind_play, test_valley_save_behind_play.after_the_lands_tick
 
