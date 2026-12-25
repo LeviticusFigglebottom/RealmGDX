@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-config_gt6 (part, 6 to come, by GT6)
+# Result 1224_233500_switch-config_gt6 (part, 5 to come, by GT6)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 6 to come**; SCRIPT ERROR lines: 13; leak or orphan lines: 0
+- **1 pass, 2 red, 5 to come**; SCRIPT ERROR lines: 13; leak or orphan lines: 0
 
 Taken by GT6, 25 December 01:59 UTC: test_config_live_people, test_config_live_quests, test_config_live_magic, test_config_live_camera, test_config_live_road_sims, test_config_live_wilds, which stood in nobody's RES file any more. claude/pc-country-on 4d04747b, REALM_REGION unset. A row marked (country_off) is the same suite with REALM_REGION=0.
 
@@ -8,6 +8,7 @@ Taken by GT6, 25 December 01:59 UTC: test_config_live_people, test_config_live_q
 |---|---|---|---|---|---|
 | test_config_live_people | 4d04747b | **FAIL** rc=1 | 38 | 2.7 | 13 |
 | test_config_live_quests | 4d04747b | **FAIL** rc=1 | 34 | 2.6 | 0 |
+| test_config_live_magic | 4d04747b | pass | 74 | 2.9 | 0 |
 
 **test_config_live_people** @ 4d04747b (rc=1, 38 s)
 ```
