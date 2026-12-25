@@ -1,4 +1,4 @@
-# Result 1225_015054_perf-ground_gt5 (partial, 03:12 UTC, by GT5; 5 of 6)
+# Result 1225_015054_perf-ground_gt5 (final, 03:19 UTC, by GT5; 6 of 6)
 - taken by GT5, 2026-12-25 02:31 UTC
 - branch: claude/prod-perf-ground @ 2d21b355; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,8 +9,9 @@
 | test_region_places | PASS | 505 | 4.1 | 0 | 1 |
 | test_region_safety | **red** (exit 1) | 772 | 4.5 | 0 | 1 |
 | test_region_entrances | **red** (exit 1) | 785 | 4.7 | 0 | 1 |
+| test_region_safety_alone | **red** (exit 1) | 445 | 4.7 | 0 | 1 |
 
-Still to come: test_region_safety_alone
+
 
 ### test_region_safety: failing lines
 ```
@@ -22,6 +23,12 @@ REGION SAFETY: FAILED (89 passed, 1 failed)
 ```
 FAIL N1 entrance_site_2: the way out names the place, 'the Tangled Bower of Evilmund' (toast 'Your scouting improves: level 5.')
 REGION ENTRANCES: FAILED (48 passed, 1 failed)
+```
+
+### test_region_safety_alone: failing lines
+```
+FAIL R1 the loading card came up 778 ms into the 14313 ms hold and is gone once he is set down
+REGION SAFETY: FAILED (89 passed, 1 failed)
 ```
 
 ## Notes
