@@ -343,3 +343,6 @@ Read `docs/cloud/TOWNS_PLAN.md` first (the owner's order of today). Your plots q
 2. **Places that need each other:** W makes a niche for each settlement (what it makes, lacks, buys from which neighbour; `cloud-w`, its inbox). On the roads this must be seen and told: carts carry what the one makes to who lacks it, drivers name it, rumours are of that trade (dear salt, a closed pit, a drowned ford). Settle the record with W.
 3. **The far city and the seat of the realm:** at home, on signposts and from travellers he hears where the nearest city and the realm's seat lie and why one goes there (law, bank, court, great market). True by the Chronicle; where the country has none, nobody says there is one.
 One READY sha for batch 10 by about 21:00 UTC, the rest as it comes.
+
+### one more for row 8 (the far view)
+Seen in the window on the PC: "From up here you can see far across the valley." while he stands in a dense wood in thick fog (seed 3, about (-47, 26, -259)). The line needs a real view: height over the land around, no wood before him, no fog or night. A row with those three planted.
