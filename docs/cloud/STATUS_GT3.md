@@ -696,3 +696,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 12:18 UTC: heartbeat (running: 1225_114100_motion-water10c_gt3 data_tools, 1225_103351_dungeons_gt3 test_site_puzzles_by_hand.the_six_laid_out_by_hand, 1225_102226_worldgen_gt3 test_country_settings; 17 waiting)
 - 2026-12-25 12:27 UTC: GT3 takes of 1225_122107_weapons (39f58372): test_cloak_film_foot test_cloak_film_ride. Results in RES_1225_122107_weapons_gt3.md.
 - 2026-12-25 12:35 UTC: GT3 takes of 1225_123345_weapons (f7823760): test_shot_as_drawn test_throwing test_aim_clear. Results in RES_1225_123345_weapons_gt3.md.
+- 2026-12-25 12:35 UTC: GT3 takes of 1225_123400_weapons (5826d128): test_trunk_film. Results in RES_1225_123400_weapons_gt3.md.
