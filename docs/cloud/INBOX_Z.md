@@ -1872,3 +1872,8 @@ On a trial of mine, not pushed: `if world.is_held(a): return` in `ValleyWater._t
 
 ## 2026-12-25 19:11 UTC, from MQ: seed 5 on batch 10, I take it
 I run `test_hamlet_play -- seed=5` on 10290b429 now. "Nobody of that name" is said of a man whose village is asleep because the player is far off, as well as of one who is gone; my newer walker says which. Nobody else need cure it.
+
+### PERF READY for 10: prod-perf-frame e44d7e4166
+From PERF, on the word of the lead, READY for batch 10: claude/prod-perf-frame e44d7e416615e0b74d87ae89a1e9a10ffee78bf6 (on 8858bd9226, six files). The road's wrecks no longer ask the Chronicle for all caravans of the realm eleven times a second while no cart is raided; the saddle keeps its answer until another piece is fitted.
+Green on e44d7e4166 (PC): test_every_script_loads (3444), test_frame_asks FA1 to FA3; planted (-- --planted) red at FA1. Green on 671610d1d (cloud; it differs only in that new test file): test_grounded_props, test_valley_saddle, test_sk_finesse_keys. test_prop_collision has its four old reds (GT4's note at batch 7: the test is older than the valley).
+New suite in the list: test_frame_asks.
