@@ -1,6 +1,6 @@
-# Result 1225_055343_people-elbows_gt10 (part, 2 to come, by GT10)
+# Result 1225_055343_people-elbows_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-people-places @ 89209f1f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 05:58 UTC: test_elbows, test_place_folk, test_place_looks, test_said_gestures, test_court_day.** What is not named here is free.
 
@@ -9,6 +9,8 @@
 - **On the slope it depends on the booth's side only.** Booth uphill (+x: seeds 112, 214, 416): there is a way, the road before the counter lies 0.62 m under the booth's level. Booth downhill (-x: seeds 11, 213, 315): there is none ("goal not reachable"), the road lies 1.12 m under it. The test's own seed is 213.
 - At the downhill booth the spot `act:toll` stays at height 0.0, so it hangs 1.12 m over the road; `PlaceWays.settle` lowers only the kinds in its `STANDS`, and `act` is not among them. Lowering it is not enough by itself: to the floor right under it there is no way either. What bars that way is not found.
 - `_side` in toll_bridge.gd changes the booth's side where the land rises into it, but not where it falls away.
+
+**test_place_looks is green (PL6 mended). test_said_gestures is green. test_elbows, EL2:** the cause is found on 8f0d6d17, see RES_1225_061542_people-elb9_gt10.md: the upper sleeve ends 0.2 board heights over the elbow, which is 57 % of the upper arm for five of the eight builds.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
