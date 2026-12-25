@@ -629,3 +629,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 05:11 UTC: GT3 takes of 1225_050938_motion-ride (14820ab3): test_horse_ride test_whistle_town. Results in RES_1225_050938_motion-ride_gt3.md.
 - 2026-12-25 05:18 UTC: heartbeat (running: 1225_043721_perf-life8_gt3 test_place_bodies_stand, 1225_050938_motion-ride_gt3 test_whistle_town; 9 waiting)
 - 2026-12-25 05:27 UTC: GT3 takes of 1225_052629_motion-ride (2860be85): test_horse_ride test_valley_mounts test_ride_beats_running test_whistle_town test_horse_river_country test_saddle_pass test_valley_saddle. Results in RES_1225_052629_motion-ride_gt3.md.
+- 2026-12-25 05:33 UTC: GT3 takes of 1225_052821_z-b9-lands (dca0b2f0): test_near_miss test_throwing test_shot_as_drawn test_we_wind_shot test_we_fire_journey. Results in RES_1225_052821_z-b9-lands_gt3.md.
