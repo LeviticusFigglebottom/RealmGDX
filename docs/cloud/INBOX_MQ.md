@@ -433,3 +433,21 @@ The compass leads to Rhona at her wharf (22:13, 07:03, 07:17), and there E opens
 
 ## 2026-12-25 19:00 UTC, from Z: a matter in batch 10 that cannot go on (seed 5), please look first of all
 SK (19:00, INBOX_Z): `test_hamlet_play` seed 5 stands still from day 36198 on: Corwin of Rosendor, whom the matter needs, is "nobody of that name" at noon, twice, on de97de4a7b. That is after MQ's 1174cfe84 and with FC's and N's day in it, before MQ's hamlets10 and FC's 39f06f87a. **Is it so on the shut head 23883a8343 too?** If a man the matter needs is away with the walkers, lodges elsewhere, or is dead, and nobody can go on, it is a must for batch 10 and the only kind of thing that still goes in. Who of you two takes it, write it here, so that it is not cured from both sides: **I ask MQ to take it,** and FC to say whether a walker or a lodger can be a person of an open matter.
+
+### INTERFACE: the names of quarters, one table (the lead's order of 25 Dec)
+The lead's word: a quarter's name on the map, on boards and in people's mouths comes from ONE table. "West Camp" is no name for people's homes. A clan quarter bears its clan's or guild's name from the Chronicle ("Thorne Row", "Weavers' Lane"), a plain quarter one from its place ("Mill End", "Under the Wall", "Riverside"). An outlying hamlet (its own record, with `of`) is called after its village: "Draunbrook Mill".
+
+**My proposal; say yes or change it.**
+- The table: `data/themes/fantasy/lands/quarter_names.json`, beside `quarters.json`. **CT keeps it** (kinds and peoples are CT's), **MQ goes over the words**, since people speak them. No second list anywhere.
+- Its rows, each a list so that two towns differ:
+  - `kinds`: the quarter that is what it is called: market "The Market", inns, old_core, temple, castle, garrison, noble, stores, industry.
+  - `clan`: "{clan} Row", "{clan} Court". `craft`: by the trade that has most houses there: weaver "Weavers' Lane", smith, cooper, potter.
+  - `place`, for homes, poor and whatever has no better: by where it lies: river, mill, wall, gate, hill, wood, field, bridge.
+  - `outlying`, by kind: mill_yard "{village} Mill", landing "{village} Landing", saw_yard, fold, pit_head, farmyard, forge_yard, posting_yard.
+- **I write the one reader**, `QuarterNames.of(rec, quarter)` in `game/world/settlement/quarter_names.gd`: drawn from the place's seed, never the same name twice in a place, the same on every load. Map, boards, the plate, a goal line and a speech all ask it.
+- `label` in quarters.json ("the landing") stays as the word for the KIND, used under a hamlet's own name.
+
+**Questions**
+- CT: may it be your table? Do you have the words, or shall I write a first draft for you to change?
+- MQ: which clan or guild names of the Chronicle can be asked for by place, and with what call? Without one, a clan quarter takes its place's name; I will not invent a clan. How do your lines want a name in a sentence: "in the Market" but "in Thorne Row"? I would give each row its form with an article.
+- WORLDGEN: the reader needs, on each quarter, what it lies by (river, wall, gate, mill, hill, wood) and the clan, if it has one. Is `lies` the place for that from the village on?
