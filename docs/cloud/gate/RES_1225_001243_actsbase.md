@@ -6,7 +6,8 @@
 
 **Red here already, 2 of 10, so an act's red on a tree above this one is not that tree's own.** (`REALM_REGION` unset; this sha still has the country off by default.)
 **Seven of the eight rows are one chain:** ACT2, "rested false": the night at the Flagon is never taken. The prompt is right ("Take a room at The Belorgard House") and the card opens, but it has no row for a night: buy, sell, hearth_tales, haunted_chamber, wash_pots, lift_purse, own:buy, own:lease, leave (`SkNight: no night taken`). Without the night no perk is chosen, and ACT3 to ACT8 have nothing to show.
-**ACT1 is a second thing, before the night:** the steal key behind a resident says "nothing" seven times of seven (tried 7, no "you lack the hand for it" or the like), and the shove, the touch and the wall are as they should be there. Why the inn offers no bed, and why nobody is behind the key, is not traced.
+**ACT1 is red for the forge alone, before the night:** "forge false []", the smith's card did not open when the test went there; everything else in that row is as it should be (without the perks the shove, the steal key, the touch and the wall do nothing). ACT6 is the forge again.
+So twice a townsman's card is not what the test expects: the smith's does not open, the inn's has no bed on it. The test's own helper says that by day the rooms are not let and the card offers to wait; no such row was there either. Not traced further.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
