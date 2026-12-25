@@ -4,6 +4,8 @@
 
 **Taken by GT9, 04:04 UTC: test_we_places, test_hamlet_people_names, test_data_packs.** GT6 named the other five at the same minute; they are GT6's.
 
+**test_data_packs, 571 of 572, the shipped cache alone:** "no_pack_still_hits_the_shipped_files", the inn's key is f99a4584 and no shipped file has it. The caches want baking on this tree; it is not the people's change. The same row was red on 092281ee and on others before a bake.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_we_places | 6c50e647 | pass | 142 | 2.7 | 0 |
