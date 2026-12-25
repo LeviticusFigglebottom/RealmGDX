@@ -29,7 +29,7 @@ const STAND_APART_M := 0.8
 const TABLE_CLEAR_M := 0.55
 const DOOR_CLEAR_M := 1.5         # nobody sits or stands in the way in
 
-## Planted fault for the tests: "blind" (no bench is seen).
+## Planted faults for the tests: "blind" (no bench is seen), "roofed" (a yard has no floor, as it was).
 static var planted := ""
 
 
@@ -49,8 +49,17 @@ static func measure(col: PackedVector3Array, door: Vector3, n: Vector3, people :
 	var tops: Array = _tops(col, lo, w, d, door.y)
 	var top: PackedFloat32Array = tops[0]
 	var under: PackedFloat32Array = tops[1]
-	# The floor inside: the commonest top a little way in from the door.
 	var inward := -Vector2(n.x, n.z).normalized()
+	# An inn round a yard under the open sky (the wellfolk's): the yard has no floor of the house's, it is the ground the house stands on.
+	var bare := 0
+	for k0 in range(4, 20):
+		var i0 := _cell(Vector2(door.x, door.z) + inward * (k0 * CELL_M), lo, w, d)
+		bare += int(i0 >= 0 and top[i0] == -INF)
+	if bare >= 8 and planted != "roofed":
+		for i00 in w * d:
+			if top[i00] == -INF:
+				top[i00] = door.y
+	# The floor inside: the commonest top a little way in from the door.
 	var tally := {}
 	for k in range(4, 22):
 		for s in range(-3, 4):
@@ -89,7 +98,7 @@ static func measure(col: PackedVector3Array, door: Vector3, n: Vector3, people :
 		return out
 	var way := func(p: Vector2) -> bool:           # the way in from the door
 		var r := p - Vector2(door.x, door.z)
-		return r.dot(inward) < DOOR_CLEAR_M and absf(r.dot(Vector2(-inward.y, inward.x))) < 0.75
+		return r.dot(inward) < 0.6 or r.dot(inward) < DOOR_CLEAR_M and absf(r.dot(Vector2(-inward.y, inward.x))) < 0.75
 	var got: Array = []
 	if planted != "blind":
 		got = _seats(top, under, seen, w, d, lo, fy, way)
@@ -103,7 +112,7 @@ static func measure(col: PackedVector3Array, door: Vector3, n: Vector3, people :
 	var stands: Array = []
 	for i4: int in keys:
 		var p2 := _at(i4, lo, w)
-		if (p2 - Vector2(door.x, door.z)).dot(inward) < 0.6 or way.call(p2):
+		if way.call(p2):
 			continue
 		if got.any(func(s2: Dictionary) -> bool: return Vector2(s2["at"].x, s2["at"].z).distance_to(p2) < STAND_APART_M) \
 				or stands.any(func(s3: Dictionary) -> bool: return Vector2(s3["at"].x, s3["at"].z).distance_to(p2) < STAND_APART_M):
