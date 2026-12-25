@@ -177,7 +177,7 @@ Tree `claude/cloud-qa-country4` (ec5216f17 + drivers). Seed 1, country on. The s
 | frames over 100 ms | 480 | 596 / 429 | **18, the worst 0.6 s at (-348, -351)** |
 | unseen walls on the road | some | none / none | none |
 | health at the lowest | 100 | 100 / 100 | 100 |
-| people met | 13 | 20 / 12 | not counted here |
+| people met | 13 | 20 / 12 | 20 |
 
 **Better.** The lady in lace, the stump with its white threads, the bells on their line, the chamois' cliff, the house that has moved: each is what its card says, seen from thirty steps. Belabrook's road is clear, by rays at four heights, day and night.
 
@@ -185,8 +185,8 @@ Tree `claude/cloud-qa-country4` (ec5216f17 + drivers). Seed 1, country on. The s
 1. **Y's bodies for the ordinary places are not in this tree.** The barrow, the body in the bog and the giant's grave are one and the same mossy boulder; the charcoal burners, the woodcutters, the hunting lodge and the oracle's "cave" are the same hut; the farmstead is still a path with nobody and nothing; at the altar and the tor nothing can be made out. `cloud-y-bodies-country` is what this row waits for. (Y, lead)
 2. **Who arrives where the ground is not ready is set down elsewhere after 60 s, up to 500 m away.** Twice of 35 jumps here: bound for (-257, -737), set down at (-252, -252). This machine draws by software and is far slower than any player's, so it may never happen to one; but a save opened out there on a slow disk goes the same way, and he would not know where he is. Please look at the time a load takes in the country on the PC, and say it on the screen when it happens. (perf)
 3. **The horse is still no faster than the man:** 5.3 m/s over the round, he runs 5.0. (motion)
-4. **"A missing person troubles Selomar"** is the news at all of the places that have news, eight of them; this afternoon it was Galormar's shortage. One line for the whole country at any hour. (Y, U)
-5. **"hunting and fighting beasts go better"** is what eleven differently named blessings do. (Y, SK)
+4. **"A missing person troubles Selomar"** is the news at all six places that have news; this afternoon it was Galormar's shortage. One line for the whole country at any hour. (Y, U)
+5. **"hunting and fighting beasts go better"** is what 9 differently named blessings do, 16 times in this round. (Y, SK)
 6. **"Only wind, and the creak of rope"** is now what the sacrificial altar says as well; there is no rope. (Y)
 7. **At night a family still travels** after nine, and nothing in the dark comes for him: two wolves stood within reach of the road and let him pass. (WE, U)
 
