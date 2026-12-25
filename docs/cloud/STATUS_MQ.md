@@ -5,6 +5,7 @@
 On `cloud-z-batch5` 6306410ac, everything of MQ in it; it joins the newer 39db27bdb without a conflict. No change in `chronicle/`, `gdx*` or `schema.json`. **The shipped cache is not baked** (`test_data_packs` is red until the lead's bake).
 
 **Ran on it, green, with the open country ON as every new journey has it now:**
+(On the sha itself: the load check, the board, `valley_matters_3`. The others on 093efc5f2 and the working tree after it; what changed since are tests, two lines of talk, and the names in the marks of the eighth line.)
 - every script loads; four plays of the great lines by keys, from New Journey to a week after the end: crown, guilds, wild, wild_2;
 - the pleas in the walked valley, twenty first evenings at the board, the quarrel of the town (`valley_matters`, `_3`), first hour, quest places, the first story's journey, the marks of all endings, the lines' rules and words, bribe and silence, the townsfolk's talk.
 - Data gates on the sha two commits before: 109 of 111. One was ours and is mended; **`op_lint` is red in the batch itself** (`settlement_dress.gd`, told Z). After the last commits: datalint, theme, voice, saves, quest_sides again, 0 errors.
