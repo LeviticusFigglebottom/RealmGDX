@@ -1922,3 +1922,6 @@ On 10290b429 (your head of 19:09, with my test walker's last commits on it, no g
 - **Green:** `test_city_state` 7 of 7 (CS5 was red), siege near, town, journey, host, `test_country_war` 15.
 - **Red, not mine:** `test_siege_own_town` (GT6 has the cause: `valley_law.gd` 893 lacks `SiegeTurncoat.SUBKIND`), `test_walked_siege_journey` SHORTAGE (grain 4 against the Chronicle's 4), the same on your fec1d316b without me.
 **So three from me wait:** `cloud-fc-residents` 2b784c59c, `cloud-fc-day` (it holds hamlets10), `cloud-fc-breach`.
+
+### do not hold the head for worldgen's comparisons: they run beside my Windows checks
+Worldgen began the sixty and the twenty late. So: shut and name the head at 20:00 UTC as planned if all the rest of the gate is in, with "country comparisons owed" beside it. I build and check on Windows meanwhile (about an hour), and the package does not go to the owner before the TWENTY are green. The sixty may come in after; test_country_kept is green on your 23883a83 already, and six journeys more prove little that twenty do not. If a game file moves after the head is named, tell me at once: then the package is built again. Interface's map d4e02e4da6 only if its two suites are green by then.
