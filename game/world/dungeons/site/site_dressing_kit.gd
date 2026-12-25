@@ -988,6 +988,33 @@ static func guardian(b: RefCounted, rm: Dictionary) -> void:
 	wbox(b, W, 5, fy + 18, 7, 13, fy + 20, 10, &"cstone")
 
 
+## A great cat in stone, lying with its paws before it on a plinth against the wall, its head up and its eyes set with something
+## that takes the light.
+static func stone_cat(b: RefCounted, rm: Dictionary) -> void:
+	var W: Dictionary = b.wall_piece(rm, 12, 24, 24, 20)
+	if W.is_empty():
+		return
+	var fy := int(rm.fy)
+	wbox(b, W, 0, fy, 0, 12, fy + 4, 24, b.trim_g)
+	wbox(b, W, 2, fy + 4, 1, 10, fy + 12, 17, &"cstone")          # the body, higher at the haunch
+	wbox(b, W, 1, fy + 4, 1, 11, fy + 11, 7, &"cstone")
+	wbox(b, W, 3, fy + 12, 2, 9, fy + 13, 16, &"cstone")
+	for s: int in [1, 8]:                                          # the paws
+		wbox(b, W, s, fy + 4, 12, s + 3, fy + 7, 23, &"cstone")
+	wbox(b, W, 3, fy + 9, 14, 9, fy + 16, 19, &"cstone")          # neck and head
+	wbox(b, W, 2, fy + 13, 15, 10, fy + 20, 21, &"cstone")
+	wbox(b, W, 4, fy + 13, 21, 8, fy + 17, 23, &"cstone")
+	wbox(b, W, 4, fy + 14, 22, 8, fy + 15, 23, &"dmortar")        # the mouth, a little open
+	for s: int in [2, 8]:
+		wbox(b, W, s, fy + 20, 16, s + 2, fy + 22, 18, &"cstone")
+	for s: int in [3, 8]:
+		wbox(b, W, s, fy + 17, 21, s + 1, fy + 18, 22, &"ember", 2)
+	for v in range(2, 16, 3):                                      # its spots
+		for u: int in [2, 9]:
+			if VoxelVolume.hash3(u, v, fy) < 0.7:
+				wput(b, W, u, fy + 7 + (v * 5) % 4, v, &"dmortar")
+
+
 ## A brass star let into the floor under the room's middle.
 static func star_floor(b: RefCounted, rm: Dictionary) -> void:
 	var c: Vector2i = rm.c

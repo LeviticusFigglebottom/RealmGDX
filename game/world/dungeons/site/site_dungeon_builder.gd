@@ -1019,7 +1019,7 @@ class _B extends RefCounted:
 			row += 1
 
 	func _coursed(pat: String) -> bool:
-		return pat == "ashlar" and style in ["great_halls", "concentric"]
+		return pat == "ashlar" and style in ["great_halls", "concentric", "stepped_mount"]
 
 	func _stone_len(row: int) -> int:
 		return 11 + int(VoxelVolume.hash3(row, 3, 23) * 9.99)
@@ -1995,6 +1995,7 @@ class _B extends RefCounted:
 			"compound": _style_compound()
 			"concentric": _style_concentric()
 			"great_halls": _style_great_halls()
+			"stepped_mount": _style_mount()
 			"stack": _style_stack()
 			"channel_grid": _style_channel()
 			"burrow", "rootwork": _style_burrow()
@@ -2382,6 +2383,15 @@ class _B extends RefCounted:
 			var rm: Dictionary = rooms[id]
 			if String(rm.shape) in ["hall", "rect", "chasm"] and (int(rm.hx) >= 22 or int(rm.hz) >= 22):
 				_pillar_rows(rm)
+
+	## Stepped mount: square piers down the long halls and a painted course round every wall.
+	func _style_mount() -> void:
+		for id: String in room_ids:
+			var rm: Dictionary = rooms[id]
+			if String(rm.role) == "hall" and (int(rm.hx) >= 22 or int(rm.hz) >= 22) and not (rm.feats as Dictionary).has("pillar_rows"):
+				_pillar_rows(rm)
+			if not bool(rm.blobby):
+				_band(rm, int(rm.fy) + 18, &"rug", 2)
 
 	func _pillar_rows(rm: Dictionary) -> void:
 		var along_x := int(rm.hx) >= int(rm.hz)

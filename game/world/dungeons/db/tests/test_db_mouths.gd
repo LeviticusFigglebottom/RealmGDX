@@ -99,7 +99,7 @@ func _table() -> void:
 ## The fifteen kinds of place whose bodies and dungeons are DB's (docs/cloud/PLACE_BODIES.md), and what lies below each most
 ## often: said here a second time, so that a wrong row in kinds.json cannot vouch for itself.
 const FIFTEEN := {"abandoned_mine": "mine", "cave_mouth": "cave", "ice_cave": "ice_cavern", "lava_tube": "lava_depth", "sinkhole": "flooded_depth",
-	"buried_city": "sewer", "sunken_temple": "sunken_temple", "overgrown_ziggurat": "sunken_temple", "geode_grotto": "geode", "crypt": "crypt",
+	"buried_city": "sewer", "sunken_temple": "sunken_temple", "overgrown_ziggurat": "ziggurat", "geode_grotto": "geode", "crypt": "crypt",
 	"ossuary": "catacomb", "barrow": "barrow", "necromancer_tower": "spire", "sacrificial_altar": "cult_shrine", "blight_heart": "blight"}
 
 
