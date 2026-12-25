@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 303 to go**, GT7, 2026-12-25 04:35 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 301 to go**, GT7, 2026-12-25 04:37 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **9 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
+- **11 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
 
 ## Red
 - `test_camp_mod_e2e` rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
@@ -18,6 +18,9 @@
     - CHECK FAIL P6: of 679 lines that may be called across the camp none names coin, drawn or not { "A copper says that crow goes first.": "copper" }
     - CHECK FAIL planted: one coin word put back among them is found
     - TEST camp_pay_e2e FAIL (57 checks, 5 failed)
+- `test_db_barrow_e2e` rc 1, 304 s, 0 SCRIPT ERROR, peak 4488 MB, 2 beside at start
+    - [FAIL] BE1 at the barrow's mouth the HUD says what the key does -- [@interact] Go down into Hollowbone Barrow, by keys+step(stuck 73m short), keys
+    - SUMMARY: 10/11 PASS, 1 FAIL
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
@@ -31,3 +34,5 @@
 | test_days_pass | b94740585 | pass | 44 | 3.0 | 0 |
 | test_db_archer | b94740585 | pass | 103 | 3.4 | 0 |
 | test_db_by_the_door | b94740585 | pass | 183 | 4.0 | 0 |
+| test_db_history | b94740585 | pass | 62 | 2.9 | 0 |
+| test_db_pool_exit | b94740585 | pass | 48 | 3.0 | 0 |
