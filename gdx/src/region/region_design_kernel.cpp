@@ -38,7 +38,8 @@ inline double hash2(int64_t ix, int64_t iz, int64_t s) {
 	return h01(wrap((uint64_t)ix * 374761393ull + (uint64_t)iz * 668265263ull + (uint64_t)s * 1442695041ull));
 }
 
-constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0, COVER_NEAR_M = 36.0, COVER_FAR_M = 150.0, SCARP_M = 18.0, SCARP_W_M = 46.0;
+constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0, COVER_NEAR_M = 36.0, COVER_FAR_M = 150.0, SCARP_M = 18.0, SCARP_W_M = 46.0,
+		WALL_M = 72.0, CRAG_ALONG0 = 90.0, CRAG_ALONG1 = 220.0, CRAG_M = 55.0, BENCH_M = 27.0;
 constexpr int NC = 9, NL = 14, NP = NC + NL * 2, LAKE_N = 5;
 // RegionDesign's LF_* and K_*.
 enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_POOL, LF_CONE, LF_LAVA, LF_TERRACE, LF_CLIFF, LF_BENCH, LF_MIRE };
@@ -270,7 +271,7 @@ double RegionDesignKernel::rise(double x, double z) const {
 	double wander = (fb(x * 0.0061 + 9.3, z * 0.0061 - 4.1, 2, 331) - 0.5) * 140.0;
 	double o2 = out + 30.0 + wander + ft;
 	if (o2 <= 0.0 && out <= SCARP_M - 10.0) return 0.0;
-	double gap = 0.0, open = 0.0;
+	double gap = 0.0, open = 0.0, crag = 0.0;
 	const double *G = gaps.ptr();
 	const double *T = gtab.ptr();
 	int gi = 0;
@@ -290,9 +291,19 @@ double RegionDesignKernel::rise(double x, double z) const {
 		double outer = T[b0 + 2] + (T[b1 + 2] - T[b0 + 2]) * f;
 		double strength = T[b0 + 3] + (T[b1 + 3] - T[b0 + 3]) * f;
 		double lat = std::fabs(rx_ * G[g + 3] - rz_ * G[g + 2] - off);
+		double amp = (outer - inner) * 0.5;
+		if (amp > CRAG_M) amp = CRAG_M;
+		double rough = ss(CRAG_ALONG0, CRAG_ALONG1, along) * ss(WALL_M, WALL_M + 80.0, out);
+		if (rough > 0.0 && lat > inner && lat < outer + amp * 1.3) {
+			// One smooth sheet with a ruled upper edge, a kilometre long, is no mountain's side.
+			lat += (fb(x * 0.0115 + 3.3, z * 0.0115 - 7.1, 3, 397) - 0.5) * 2.6 * amp * rough * ss(inner, inner + (outer - inner) * 0.3, lat);
+		}
 		double wide = (1.0 - ss(inner, outer, lat)) * ss(-140.0, -60.0, along);
 		double v = wide * strength;
-		if (v > gap) gap = v;
+		if (v > gap) {
+			gap = v;
+			crag = rough;
+		}
 		if (G[g + 6] > 0.0 && wide > open) open = wide;
 	}
 	double n1 = fb(x * 0.0045, z * 0.0045, 3, 73);
@@ -308,7 +319,15 @@ double RegionDesignKernel::rise(double x, double z) const {
 	double alpine = ss(110.0, 720.0, o2 - 260.0 * ss(0.52, 0.8, bay)) * (58.0 + ridged) * (0.45 + 1.25 * ss(0.3, 0.72, crest));
 	double sc0 = SCARP_M + wander * 0.1;
 	double scarp = ss(sc0, sc0 + SCARP_W_M, out) * (22.0 + n1 * 6.0) * (1.0 - open);
-	return (first + alpine) * (1.0 - gap) + scarp;
+	double up = (first + alpine) * (1.0 - gap);
+	double side = crag * ss(0.02, 0.18, gap) * (1.0 - ss(0.82, 0.98, gap));
+	if (side > 0.0) {
+		double bn = (up + (vnoise(x * 0.0061 + 2.9, z * 0.0061 - 3.7, seed + 409) - 0.5) * 34.0) / BENCH_M;
+		double bf = bn - std::floor(bn);
+		up += (ss(0.30, 0.95, bf) - bf) * BENCH_M * 0.75 * side;
+		if (up < 0.0) up = 0.0;
+	}
+	return up + scarp;
 }
 
 double RegionDesignKernel::lf_shape(int q, double x, double z, double a, double sc) const {
