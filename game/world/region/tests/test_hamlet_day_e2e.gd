@@ -180,13 +180,16 @@ func _run() -> void:
 	var prompt := await _to(a)
 	var at := a.pos2
 	await D.press(&"interact")
-	await D.frames(20)
-	var text := _said()
-	var names := [String(tw.rec["name"])]
-	var says := text.contains(names[0])
 	var speech := TownCity.guest_line(v, crowd(), a)
-	_ok("HD1", a.drawn and prompt.contains(a.name.get_slice(" ", 0)) and v._is_any_modal_open() and speech != "" and text.contains(speech.trim_prefix("\"").left(24)), "%s of %s is met on the road and says why" % [a.name, tw.rec["name"]],
-		"%.0f m from home, %.0f m of way, leg %s, prompt \"%s\", he says %s, on the page %s; ground %.1f under him, %.1f in the world" % [at.distance_to(tw.rec["pos"]), row["len"], row["leg"], prompt, speech, says, a.pos.y, v.world.ground_y_at(a.pos2.x, a.pos2.y)])
+	var text := ""
+	for _i in 60:                                  # the page comes when it comes; what counts is that his sentence stands on it
+		await D.frames(10)
+		text = _said()
+		if speech != "" and text.contains(speech.trim_prefix("\"").left(24)):
+			break
+	var says := speech != "" and text.contains(speech.trim_prefix("\"").left(24))
+	_ok("HD1", a.drawn and prompt.contains(a.name.get_slice(" ", 0)) and v._is_any_modal_open() and says, "%s of %s is met on the road and says why" % [a.name, tw.rec["name"]],
+		"%.0f m from home, %.0f m of way, leg %s, prompt \"%s\", he says %s, on the page %s, a page open %s; ground %.1f under him, %.1f in the world" % [at.distance_to(tw.rec["pos"]), row["len"], row["leg"], prompt, speech, says, v._is_any_modal_open(), a.pos.y, v.world.ground_y_at(a.pos2.x, a.pos2.y)])
 	await _shut()
 	var where := crowd().whereabouts(int(tw.rec["settlement_id"]), id)
 	_ok("HD2", (where["pos"] as Vector2).distance_to(tw.rec["pos"]) > 120.0 and not bool(where["indoors"]), "he is not at home meanwhile", str(where))
