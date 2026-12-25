@@ -192,6 +192,7 @@ func _all() -> void:
 	_gate("PM4", not ("pm:cut" in noon) and foes.size() >= 2 and chase == foes.size() and not early and c.has_mark(slot, "debt") and not ("pm:cut" in empty) and bool(pl.body_state(tree, v)["marks"]["laid"]),
 		"by night only: cut down, his hangmen come; beaten, the debt is his and the tree is empty", "%d men, %d after him" % [foes.size(), chase])
 
+	await _set_down()
 	await J.press(self, &"quick_save")
 	await J.frames(self, 30)
 	var marks: Dictionary = (c._st(slot)["marks"] as Dictionary).duplicate(true)
@@ -205,8 +206,14 @@ func _all() -> void:
 	_gate("PM5", lives and v.player_actor.is_down(), "the blow that would fell him does not; planted fault: with the debt paid the next one does",
 		"hp %.1f" % v.player_actor.vitals.hp)
 
+	await _set_down()
+	var old := v.player_actor.get_instance_id()
 	await J.press(self, &"quick_load")
-	await J.frames(self, 60)
+	var t0 := Time.get_ticks_msec()
+	while (not is_instance_valid(v.player_actor) or v.player_actor.get_instance_id() == old) and Time.get_ticks_msec() - t0 < 90000:
+		await J.frames(self, 1)                      # (in the open country a load goes behind the card)
+	var loaded := v.player_actor.get_instance_id() != old
+	await _set_down()
 	_again()
 	_lay()
 	var kept := true
@@ -215,7 +222,14 @@ func _all() -> void:
 	for id: String in done:
 		for k: String in ["broken", "thanked", "cut", "laid_until"]:
 			kept = kept and pl.store(v).place(id).get(k, -1) == (done[id] as Dictionary).get(k, -1)
-	_gate("PM6", kept and not v.player_actor.is_down(), "a quick save and load keep every mark and what was done to each place", "%s | %s" % [c._st(slot).get("marks", {}), done])
+	_gate("PM6", loaded and kept and not v.player_actor.is_down(), "a quick save and load keep every mark and what was done to each place", "loaded %s, %s | %s" % [loaded, c._st(slot).get("marks", {}), done])
+
+
+## Till the ground under him is live (the open country, after a long way or a load).
+func _set_down() -> void:
+	var t0 := Time.get_ticks_msec()
+	while v.world.is_held(v.player_actor) and Time.get_ticks_msec() - t0 < 90000:
+		await J.frames(self, 1)
 
 
 ## A blow far beyond his health, through the body's own door for blows.
