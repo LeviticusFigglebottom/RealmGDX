@@ -161,7 +161,9 @@ func _land() -> void:
 		_gate("SN3", false, "a land of the country to stand in")
 		return
 	v.session.set_weather_mode("auto")                      # weather set by hand goes with him over a border as a front does: the land's own first
+	v.apply_live_weather_to_scene()                        # the look before and the look after: on a slow box fourteen seconds between them make it a ride, and no arrival (RegionWeatherCarry.set_down)
 	LJ.stand(v, to, to + Vector3.FORWARD)
+	v.apply_live_weather_to_scene()
 	await _settle(9.0)
 	v.session.set_weather_mode("snow")
 	await _hours(16)
