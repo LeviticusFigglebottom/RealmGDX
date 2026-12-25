@@ -767,3 +767,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 18:27 UTC: heartbeat (running: 1225_180156_creatures-quarters_gt3 test_creature_voices; 1 waiting)
 - 2026-12-25 18:33 UTC: GT3 takes of 1225_183159_motion-strap1 (9d35530e): test_ride_pose test_saddle_fight test_horse_ride. Results in RES_1225_183159_motion-strap1_gt3.md.
 - 2026-12-25 18:33 UTC: GT3 takes of 1225_182500_weapons-slopesG5g (1d908828): test_region_callers. Results in RES_1225_182500_weapons-slopesG5g_gt3.md.
+- 2026-12-25 18:33 UTC: GT3 takes of 1225_182618_creatures-hill-a (fbdee0fb): test_beast_places test_place_bodies:kinds=fossil_bed lane=cr test_place_bodies:kinds=fossil_bed lane=cr layouts=1 from=901 test_place_bodies:kinds=fossil_bed lane=cr layouts=1 from=1301. Results in RES_1225_182618_creatures-hill-a_gt3.md.
