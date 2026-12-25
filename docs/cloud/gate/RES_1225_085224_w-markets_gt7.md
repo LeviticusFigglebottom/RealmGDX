@@ -1,5 +1,5 @@
 # RES 1225_085224_w-markets_gt7
-- **in work, 1 to go**, GT7, 2026-12-25 11:27 UTC. claude/cloud-w-markets 06ec5fee5. **Taken by GT7, 10:23 UTC: test_w_country_run_live, test_w_far_haggle_live, test_w_grain_run_live, test_w_place_trade_live, test_n_away_markets.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 11:29 UTC. claude/cloud-w-markets 06ec5fee5. **Taken by GT7, 10:23 UTC: test_w_country_run_live, test_w_far_haggle_live, test_w_grain_run_live, test_w_place_trade_live, test_n_away_markets.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **4 green, 1 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 4 suites.
 
@@ -11,7 +11,7 @@
     - [FAIL] [FH2] the price struck stands on his card and is what he pays -- : -1, then -1, paid 0
     - [FAIL] [FH4] he does not bargain twice a day
     - SCRIPT ERROR: Out of bounds get index '0' (on base: 'Dictionary')
-    - claude/cloud-z-batch9 e6a20152c: still to run
+    - claude/cloud-z-batch9 e6a20152c: green 192 s
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
