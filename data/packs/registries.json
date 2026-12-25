@@ -3926,6 +3926,17 @@
    "collections": []
   },
   {
+   "id": "surfacing.place_word",
+   "match": "surfacing/place_word.json",
+   "collections": [
+    {
+     "path": "places",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "surfacing.place_signs",
    "match": "surfacing/place_signs.json",
    "collections": []

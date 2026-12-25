@@ -1615,7 +1615,7 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
 	choices = PlaceMagic.rows(lv, id, poi, choices)        # cloud SK magic: what is done at this place and nowhere else
 	var card := {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
-		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
+		"body": (String(e.get("line", "")) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, poi, int(ctx["day"]))).strip_edges(), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	OldRites.on_card(lv, self, id, card)                  # cloud SK magic: the one thing done here and nowhere else
 	return card
 
@@ -1771,6 +1771,7 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var told_now := String(((ctx["facts"] as Dictionary).get("rumour", {}) as Dictionary).get("told", ""))
 	if told_now != "" and String(r.get("text", "")).contains(told_now):
 		hear(st.slot(slot)["used"], told_now, day)
+	PlaceWord.note(st.slot(slot)["used"], wp, id, poi, choice_id, day)      # the next town speaks of it, and the place itself says later what became of it
 	var pst := st.place(id)
 	if PoiBody.has_body(poi) and is_instance_valid(bodies) and bodies.rows.has(id):      # its body shows it
 		pst[DID + choice_id] = day

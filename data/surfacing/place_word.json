@@ -266,6 +266,48 @@
     "heard": "You cut peat all day with that lot. They say that you stack like a drunk and don't stop to talk. They want to know when you are coming back.",
     "again": "Your row has dried. It leans, and somebody has propped it with a stick instead of doing it again."
    }
+  },
+  "wayshrine": {
+   "stars": {
+    "heard": "You were at the shrine half the night with your head back. Somebody thought that you had died standing. They went round you.",
+    "again": "The sky has moved on a little since. The shrine has not, and it looks as if that were your fault."
+   }
+  },
+  "shepherd_hut": {
+   "fold": {
+    "heard": "You folded the sheep with him up there? He says that the dog took to you. He says it as if he had lost something.",
+    "again": "The last ewe knows you. She stops and thinks it over again, for old times' sake."
+   }
+  },
+  "lighthouse": {
+   "oil": {
+    "heard": "The light burned till morning. Three boats came in by it, and one of them was my husband's. He says it was you who carried the oil. Here, sit.",
+    "again": "The cans stand in a row, checked for water. One has your initials on it, spelt wrong."
+   }
+  },
+  "nomad_camp": {
+   "herd": {
+    "heard": "You watered the oldest mare first. They ride past us here twice a year and say good day to nobody, and yesterday one of them asked after you.",
+    "again": "The oldest mare lifts her head before the dogs do."
+   }
+  },
+  "mushroom_hollow": {
+   "caps": {
+    "heard": "You twisted, she says. You did not pull. From her that is a proposal of marriage.",
+    "again": "Where you took the caps there is a ring of new ones, no bigger than buttons. She has not let anybody else near."
+   }
+  },
+  "leper_colony": {
+   "water": {
+    "heard": "You carried their water round. Door by door, my niece says. She lives there now. We don't say so, here. I am saying so.",
+    "again": "The bucket stands by the well with the handle turned toward you. A window is open that was shut."
+   }
+  },
+  "hunting_lodge": {
+   "hounds": {
+    "heard": "They say that the hounds went quiet for you. They bit the bailiff in the spring, and he had brought them meat as well.",
+    "again": "The hounds do not bark. One of them brings you half a boot."
+   }
   }
  }
 }
