@@ -1,7 +1,13 @@
-# Result 1225_125231_motion-water12c_gt3 (final, 13:22 UTC, by GT3)
+# Result 1225_125231_motion-water12c_gt3 (part, 1 to come, 13:27 UTC, by GT3)
 - branch: claude/prod-motion-water @ 00f623297; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**test_n_water_e2e: 67 of 68, the red one is the second new DROWN row, and it is not the machine:** GT8 has the same (after 5.2 s there, 5.5 s here). The time is as wanted and the line is there; so what fails must be the row's other half, the goal panel, which is not visible at that moment though there is a goal. GT3 asks a copy why. SWIM, DROWN and SAVE lines whole:
+**Still GT3's, running or waiting: test_defeat_frame.alone.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+**test_n_water_e2e: 67 of 68, the red one is the second new DROWN row, and it is not the machine:** GT8 has the same (after 5.2 s there, 5.5 s here). The time is as wanted and the line is there; so what fails must be the row's other half, the goal panel, which is not visible at that moment though there is a goal. **A copy that prints it says why: the game is right, the row too strict.** At that moment and for ten seconds after: goal text "Reach the door of the Sunken Flagon before full dark.", `_goal_on_card` TRUE, alone 0.00, no overlay, no dialogue, nothing suppressed. The guided road's card is open and says the same step, so the panel is put away on purpose (`_sync_ambient_visibility`). The row should take `_goal_on_card` as well as `goal.visible`.
+
+**test_defeat_frame: 18 of 19**, `DF3 no frame of the defeat or the wake over 100 ms [longest, best of up to 3: cpu 148 ms, clock 150 ms ...]`: a measure of time, taken beside another game; it runs once more alone, as `alone`.
+
+SWIM, DROWN and SAVE lines whole:
     [PASS] SWIM :: walking into the pond, the player swims -- (-78.55898, -2.6725, 34.42669)
     [PASS] SWIM :: swimming costs stamina -- 100.0 -> 85.0
     [PASS] SWIM :: held under, the swimmer is warned, chokes while his head is down, and coughs when it is up -- gasps=1 toasts=["There\'s your skiff, tied at the jetty head. Bring her back to the jetty and you\'ll have your deposit again.", "Your lungs burn. Swim up!", "Water is in your lungs. Up, up!", "Your head breaks the surface and you cough up half the pond."]
