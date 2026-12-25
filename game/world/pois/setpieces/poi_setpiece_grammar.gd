@@ -143,7 +143,7 @@ static func grow(spec: Dictionary) -> Dictionary:
 	c.footing()
 	c.clear_border()
 	c.sweep_floaters()
-	return {"canvas": c, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "ms": (Time.get_ticks_usec() - t0) / 1000.0,
+	return {"canvas": c, "lost": c.lost, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "ms": (Time.get_ticks_usec() - t0) / 1000.0,
 		"floaters": c.removed_floaters, "layout": String(lay.get("id", ""))}
 
 

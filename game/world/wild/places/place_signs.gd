@@ -212,7 +212,7 @@ func _earth(p: Vector2) -> Color:
 	var region: Variant = world.get(&"region")
 	var look: RegionBiomeLook = (region as Object).get(&"look") if is_instance_valid(region) else null
 	if not is_instance_valid(look):
-		return Color(0.12, 0.085, 0.055)
+		return Color.html(String(part("way").get("earth", "#000000"))).srgb_to_linear()
 	var c := look.ground_colour(p.x, float(world.call(&"ground_y_at", p.x, p.y)), p.y, VoxelTerrainField.Mat.DIRT * 4 + 1, false)
 	return Color(c.r, c.g, c.b)
 
