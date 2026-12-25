@@ -241,7 +241,7 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 	var rh := rhythm_on(tl, lv, sid, day, crises)
 	var ctx := {}
 	if tw.ctx.is_empty():
-		ctx = VillageDay.context(tw.rec, tw.cast, crowd.seed_val)
+		ctx = VillageDay.context(tw.rec, tw.cast, crowd.seed_val, crowd.day_opts(tw))
 	crowd.day_of_town(tw.idx, {"absent": absent, "season": maxi(0, SEASONS.find(String(rh.get("season", "summer")))), "feast": String(rh.get("feast", "")) != "",
 		"feast_name": String(rh.get("feast_name", "")), "sorrow": not dead.is_empty(), "dead": dead, "lot": day,
 		"walkers": crowd.walkers_of(tw.idx, day) if ready else {}, "rest": bool(rh.get("rest_day", false)), "market": bool(rh.get("market_day", false)), "crises": crises.duplicate(), "lost": lost}, ctx)

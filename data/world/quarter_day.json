@@ -1,0 +1,67 @@
+{
+ "format": "realm-quarter-day",
+ "schema_version": 1,
+ "doc": "Lane N, who of a hamlet is where at which hour in each kind of quarter (docs/cloud/n/QUARTER_HOURS.md). Read by game/world/settlement/quarter_day.gd (QuarterDay) for a record with quarters (docs/cloud/QUARTERS.md) or with `of`, the village it belongs to; every other place keeps village_day.json alone. The kinds are those of themes/*/lands/quarters.json. A part of `parts`: `who` does it (hand: grown, without a trade; trade: whoever works in a house of `by`; elder), `n` people at most, the first parts of a kind first; `hours`: spans [from, until], one list for the year or, as `seasons`, four of them (spring, summer, autumn, winter; an empty one: not then); `at`: the first of these places the quarter has: jetty (its head), bank (the landward end of it), edge (the thing at the open rim), common (the common thing), bar (beside the way in), water (the end of the trodden way), flock (with it where it grazes, to the water and home), beasts:<species> (their pen), in:<building type> (within it), door:<building type> (before it); `pair`: all n or nobody; `sky`: in (goes in for plain rain or snow), wet (goes on in it), any (goes on in hard weather too); `rest`: done on a day of rest as well; `feast`: until the feast begins, unless true: then also through it; `does`: what his hands do (ResidentPoses), `tool`: with what (AiProps).",
+ "parts": {
+  "farmyard": [
+   {"id": "flock", "who": "hand", "n": 1, "hours": [[6, 18]], "at": ["flock"], "sky": "wet", "rest": true, "feast": true, "does": "staff", "tool": "staff"},
+   {"id": "thresh", "who": "hand", "n": 2, "pair": true, "seasons": [[], [], [], [[8, 12], [13, 15]]], "at": ["in:barn", "in:stabbur", "in:granary"], "sky": "any"},
+   {"id": "muck", "who": "hand", "n": 1, "seasons": [[[7, 9]], [], [], [[8, 10]]], "at": ["beasts:cow", "beasts:pig"], "sky": "wet", "does": "hoe", "tool": "hoe"},
+   {"id": "mend", "who": "elder", "n": 1, "hours": [[14, 16]], "at": ["common"], "sky": "in", "does": "tend"}
+  ],
+  "mill_yard": [
+   {"id": "miller", "who": "trade", "by": ["windmill", "watermill"], "n": 1, "hours": [[6, 12], [13, 18]], "at": ["in:windmill", "in:watermill"], "sky": "any"},
+   {"id": "sacks", "who": "hand", "n": 2, "pair": true, "hours": [[8, 12], [13, 16]], "at": ["door:granary", "door:corn_kiln", "door:stabbur", "common"], "sky": "in", "does": "sack", "tool": "sack"},
+   {"id": "tally", "who": "elder", "n": 1, "hours": [[9, 11]], "at": ["door:windmill", "door:watermill"], "sky": "in", "does": "tally", "tool": "ledger"}
+  ],
+  "landing": [
+   {"id": "ferry", "who": "hand", "n": 1, "hours": [[6, 19]], "at": ["jetty"], "sky": "any", "rest": true, "feast": true, "does": "lean_rest"},
+   {"id": "boats", "who": "hand", "n": 3, "hours": [[5, 8]], "at": ["bank"], "sky": "wet", "does": "pack"},
+   {"id": "nets", "who": "hand", "n": 3, "hours": [[9, 12], [13, 16]], "at": ["common", "bank"], "sky": "in", "does": "tend"},
+   {"id": "catch", "who": "trade", "by": ["fishery", "wharf"], "n": 2, "hours": [[6, 8]], "at": ["bank"], "sky": "wet", "does": "pack"}
+  ],
+  "saw_yard": [
+   {"id": "saw", "who": "hand", "n": 2, "pair": true, "hours": [[7, 12], [13, 17]], "at": ["edge", "common"], "sky": "wet", "does": "stoke"},
+   {"id": "oxen", "who": "hand", "n": 1, "hours": [[8, 11], [14, 16]], "at": ["beasts:cow"], "sky": "wet", "does": "staff", "tool": "staff"},
+   {"id": "stack", "who": "hand", "n": 2, "hours": [[8, 12], [13, 16]], "at": ["door:sawmill"], "sky": "in", "does": "pack"},
+   {"id": "sawyer", "who": "trade", "by": ["sawmill"], "n": 1, "hours": [[7, 12], [13, 17]], "at": ["in:sawmill"], "sky": "any"}
+  ],
+  "pit_head": [
+   {"id": "down", "who": "trade", "by": ["mine_head", "quarry"], "n": 4, "hours": [[6, 12], [13, 17]], "at": ["in:mine_head", "door:quarry"], "sky": "any"},
+   {"id": "shift", "who": "hand", "n": 3, "hours": [[6, 12], [13, 17]], "at": ["in:mine_head", "door:quarry"], "sky": "any"},
+   {"id": "ponies", "who": "hand", "n": 1, "hours": [[6, 9], [15, 18]], "at": ["beasts:pony"], "sky": "wet", "rest": true, "does": "sit_give"},
+   {"id": "sort", "who": "hand", "n": 2, "hours": [[8, 12], [13, 16]], "at": ["common", "edge"], "sky": "in", "does": "stoke"}
+  ],
+  "forge_yard": [
+   {"id": "coals", "who": "hand", "n": 1, "hours": [[7, 12], [13, 17]], "at": ["edge", "common"], "sky": "any", "does": "stoke"},
+   {"id": "smith", "who": "trade", "by": ["smithy", "armourer"], "n": 1, "hours": [[7, 12], [13, 18]], "at": ["door:smithy", "door:armourer"], "sky": "any", "does": "hammer", "tool": "hammer"},
+   {"id": "holds", "who": "hand", "n": 1, "hours": [[9, 11], [15, 16]], "at": ["beasts:horse"], "sky": "in", "does": "sit_give"},
+   {"id": "carry", "who": "hand", "n": 1, "hours": [[8, 12], [13, 16]], "at": ["door:charcoal_camp", "door:bellows_house", "common"], "sky": "wet", "does": "sack", "tool": "sack"}
+  ],
+  "fold": [
+   {"id": "flock", "who": "hand", "n": 1, "hours": [[6, 18]], "at": ["flock", "edge", "common"], "sky": "wet", "rest": true, "feast": true, "does": "staff", "tool": "staff"},
+   {"id": "shear", "who": "hand", "n": 2, "pair": true, "seasons": [[[9, 12]], [[8, 12], [13, 16]], [], []], "at": ["edge", "common"], "sky": "in", "does": "kneel"},
+   {"id": "loom", "who": "trade", "by": ["weaver", "dyeworks"], "n": 2, "hours": [[7, 12], [13, 17]], "at": ["in:weaver", "in:dyeworks"], "sky": "any"},
+   {"id": "cloth", "who": "hand", "n": 1, "hours": [[10, 11], [15, 17]], "at": ["door:dyeworks", "common"], "sky": "in", "does": "tend"}
+  ],
+  "posting_yard": [
+   {"id": "bar", "who": "hand", "n": 1, "hours": [[6, 14]], "at": ["bar"], "sky": "any", "rest": true, "feast": true, "does": "lean_rest"},
+   {"id": "bar_late", "who": "hand", "n": 1, "hours": [[14, 22]], "at": ["bar"], "sky": "any", "rest": true, "feast": true, "does": "lean_rest"},
+   {"id": "ostler", "who": "hand", "n": 1, "hours": [[6, 9], [16, 19]], "at": ["beasts:horse", "beasts:wild_camel", "beasts:mule"], "sky": "wet", "rest": true, "does": "sit_give"},
+   {"id": "load", "who": "hand", "n": 2, "hours": [[8, 11], [14, 16]], "at": ["door:warehouse", "door:trading_post", "common"], "sky": "wet", "does": "sack", "tool": "sack"}
+  ]
+ },
+ "dusk": {"doc": "the day's end: p of all who are free then stand together about the common thing for the one hour in which the fields are left (by season); in rain and snow they do not", "hour": [17, 18, 18, 15], "p": 0.9, "sky": "in", "does": "talk"},
+ "ring": {"doc": "metres from the middle of a thing at which those stand who have to do with it, and how far apart", "from_m": 2.2, "step_m": 1.1, "rings": 5, "apart_m": 0.95, "wall_m": 0.45, "piece_m": 1.1},
+ "bar": {"doc": "beside the way in: metres off its middle, and how far within", "off_m": 2.6, "in_m": 1.5},
+ "stay": {"doc": "kinds of quarter in which somebody is always at home, day and night, wherever the others go", "kinds": ["fold", "farmyard"]},
+ "parish": {
+  "doc": "what an outlying hamlet (rec.of) does in its village, whose people it belongs to. evening: p of the grown go to its inn, those of `always` with a trade on `trade_p` of the nights, from until until (hours there). market: on market day p of those without a trade, for stay_h hours. rest: before noon, where the hamlet has no holy house of its own. play: its children on the green, where it is no farther than most_m. feast: p of all. far_m: nobody goes farther than that. The hours are those there; each sets out as much sooner as the way asks",
+  "far_m": 420,
+  "evening": {"p": 0.22, "always": ["windmill", "watermill", "smithy", "sawmill", "mine_head", "fishery"], "trade_p": 0.75, "from": 19, "until": 21, "late_until": 23, "late_p": 0.3, "spared": ["plague", "unrest", "siege", "war"]},
+  "market": {"p": 0.5, "from": [9, 10], "stay_h": 2},
+  "rest": {"p": 0.7, "from": 10, "until": 12},
+  "play": {"p": 0.7, "from": 14, "until": 16, "most_m": 170},
+  "feast": {"p": 0.85, "from": 13, "until": 21}
+ }
+}

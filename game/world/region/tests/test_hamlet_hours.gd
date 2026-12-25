@@ -54,7 +54,7 @@ func _initialize() -> void:
 func _give(tw: SettlementCrowd.Town, day: String, d := 3) -> void:
 	var st := {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": [], "rest": false, "market": false, "walkers": sc.walkers_of(tw.idx, d)}
 	st.merge(DAYS[day] as Dictionary, true)
-	sc.day_of_town(tw.idx, st, VillageDay.context(tw.rec, tw.cast, sc.seed_val))
+	sc.day_of_town(tw.idx, st, VillageDay.context(tw.rec, tw.cast, sc.seed_val, sc.day_opts(tw)))
 	sc.sky(SKY.get(day, &""), 0.0, true)
 
 
