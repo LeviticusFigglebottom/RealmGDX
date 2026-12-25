@@ -1,10 +1,10 @@
-# Result 1225_164618_people-walk_gt9 (part, 10 to come, by GT9)
+# Result 1225_164618_people-walk_gt9 (part, 9 to come, by GT9)
 - branch: claude/prod-people-walk @ 27f16da9; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 9 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 17:07 UTC: test_place_herd, test_place_beasts, test_shoulder_cloth, test_body_rules, test_figure_sculpt, test_arm_clear, test_arms_worn, test_figures, test_npc_kits, test_headgear.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
-
+| test_figure_sculpt | 27f16da9 | pass | 48 | 3.2 | 0 |
 
