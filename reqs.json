@@ -299,5 +299,13 @@
  "1225_034815_motion-ride_gt3": {
   "branch": "claude/prod-motion-ride",
   "commit": "9eb311342"
+ },
+ "1225_040651_motion-ride_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "fa1a0af87"
+ },
+ "1225_041217_creatures_gt3": {
+  "branch": "claude/prod-creatures-bodies",
+  "commit": "f36351e50"
  }
 }

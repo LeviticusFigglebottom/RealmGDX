@@ -400,3 +400,13 @@
 03:56:54 1225_023946_look_gt3 {'name': 'test_region_far', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 108, 'peak': 5.4, 'se': 0, 'leak': False, 'beside': 1, 'end': '03:56'}
 03:57:38 1225_034815_motion-ride_gt3 {'name': 'test_horse_ride', 'verdict': 'red', 'rc': 2, 'sec': 43, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:57'}
 03:58:20 1225_034815_motion-ride_gt3 {'name': 'test_ride_pose', 'verdict': 'red', 'rc': 2, 'sec': 40, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:58'}
+04:00:08 1225_005743_dungeons-db-two6_gt3 {'name': 'test_db_boss_duels', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 980, 'peak': 4.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:00'}
+04:01:17 1225_034815_motion-ride_gt3 {'name': 'test_saddle_pass', 'verdict': 'PASS', 'rc': 0, 'sec': 177, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:01'}
+04:05:31 1225_034815_motion-ride_gt3 {'name': 'test_valley_saddle', 'verdict': 'PASS', 'rc': 0, 'sec': 253, 'peak': 4.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '04:05'}
+04:06:08 1225_034815_motion-ride_gt3 {'name': 'test_we_horse_keys', 'verdict': 'red', 'rc': 2, 'sec': 347, 'peak': 4.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '04:06'}
+04:08:00 1225_034815_motion-ride_gt3 {'name': 'test_whistle_town', 'verdict': 'red', 'rc': -15, 'sec': 764, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:08'}
+04:08:06 1225_034815_motion-ride_gt3 {'name': 'test_horse_river_country', 'verdict': 'PASS', 'rc': 0, 'sec': 117, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 1, 'end': '04:08'}
+04:08:52 1225_040651_motion-ride_gt3 {'name': 'test_horse_ride', 'verdict': 'PASS', 'rc': 0, 'sec': 43, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 1, 'end': '04:08'}
+04:09:33 1225_040651_motion-ride_gt3 {'name': 'test_ride_pose', 'verdict': 'red', 'rc': 1, 'sec': 39, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 1, 'end': '04:09'}
+04:12:50 1225_023946_look_gt3 {'name': 'test_region_far', 'verdict': 'PASS', 'rc': 0, 'sec': 284, 'peak': 5.4, 'se': 0, 'leak': False, 'beside': 0, 'end': '04:12'}
+04:13:30 1225_040651_motion-ride_gt3 {'name': 'test_ride_pose.run2_traced', 'verdict': 'red', 'rc': 1, 'sec': 39, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '04:13'}
