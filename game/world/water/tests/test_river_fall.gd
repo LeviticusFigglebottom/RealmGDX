@@ -71,8 +71,11 @@ func _seam(sheets: Array, axis: int, line: float, at: Vector2) -> Dictionary:
 	return out
 
 
-## [upright faces lower than half a metre, corners of flat water, the steepest fall over one cell]
-func _bars(sheets: Array) -> Array:
+var said := 0
+
+
+## [upright faces lower than half a metre, corners of flat water, the steepest fall over one cell]. `tell`: where they stand.
+func _bars(sheets: Array, tell := false) -> Array:
 	var out: Array = [0, 0, 0.0]
 	for a: Array in sheets:
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
@@ -82,7 +85,16 @@ func _bars(sheets: Array) -> Array:
 			if c[q].a < 0.5:
 				continue
 			if n[q].y < 0.5:
-				out[0] += 1 if absf(v[q].y - v[q + 2].y) < 0.5 else 0
+				if absf(v[q].y - v[q + 2].y) < 0.5:
+					out[0] += 1
+					if said < 16 and tell:
+						said += 1
+						var p := (v[q] + v[q + 2]) * 0.5
+						var o := PackedFloat64Array()
+						o.resize(RegionDesign.O_N)
+						d._river(p.x, p.z, o)
+						print("       a low face at %s, %.2f m: %.1f m from the river's edge, its cells there %.2f, the nearest fall %.0f m off" % [p.snappedf(0.01), absf(v[q].y - v[q + 2].y), o[RegionDesign.O_EDGE],
+							d.water_at(p.x, p.z), d.falls.reduce(func(m: float, fl: Dictionary) -> float: return minf(m, (fl["pos"] as Vector2).distance_to(Vector2(p.x, p.z))), 9999.0)])
 			else:
 				out[1] += 4
 				out[2] = maxf(out[2], absf(v[q].y - v[q + 2].y))
@@ -182,7 +194,7 @@ func _run() -> void:
 			_height(f, a, cells)
 	var ms := Time.get_ticks_msec() - t0
 	var falls := 0
-	var bars := _bars(all)
+	var bars := _bars(all, true)
 	for pid: Vector2i in rg.pages:
 		for fl: Dictionary in d.falls:
 			falls += 1 if RegionGrid.page_rect(pid).has_point(fl["pos"]) else 0

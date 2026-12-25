@@ -141,6 +141,7 @@ var _leap_from := Vector3.ZERO
 
 # ---- state ----
 var crouched := false
+var stoops := true                      # under a roof too low for him in the water he stoops by himself (_move); a test plants the fault here
 var step_smooth := 0.0        # visual offset (m) that eases the body over steps
 var knock := Vector3.ZERO
 var last_hit := {}            # the last hit this actor took
@@ -580,7 +581,7 @@ func _move(dt: float) -> void:
 	var on_floor := is_on_floor()
 	# Bed under his feet and a roof on his head (a jetty's boards where the river shoals): he stoops by himself, or no step and no
 	# stroke moves him. He stands up again where there is room (_crouch).
-	var wedged := in_water and on_floor and is_on_ceiling() and move_dir.length_squared() > 0.01
+	var wedged := stoops and in_water and on_floor and is_on_ceiling() and move_dir.length_squared() > 0.01
 	_crouch((wedged or (want_crouch and not is_swimming)) and not is_down())
 	var sm := CombatRules.stance_mods(stance)
 	var fwd := global_transform.basis.z
