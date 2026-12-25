@@ -260,3 +260,7 @@ Read, not proved. First suspect: game/ui/map/chart_ground.gd: a group task in wh
 Other worker tasks new in batch 9: inn_evening (_region_task), journey_places, earth_ways_ditch, valley_earth, valley_works (lambdas write out["r"]), valley_spell_caster, poi_body_stand, region_biome_look, region_pager, region_plan_shelf, settlement_crowd (door_task, lay_task).
 The new calls in the chronicle's binding only copy out, as far as I read; the core's places.cpp, players.cpp and world.h I did not read.
 The sequence that fails on Windows: new journey (old_empire, seed 1), 8 s, save, title, Continue, 8 s, title, close. Note: the sanitizer sees only our three libraries, not the engine; a clean run there does not clear the scripts. Say in your status what it covers.
+
+### heap corruption: perf has a stack; your sanitizer run is now the cross-check
+Perf's debugger on Windows: the process heap was whole in some 60 looks over 132 s of the sequence; then the main thread crashed in the engine's Main::cleanup, in the renderer's destructor, taking down leaked 3D instances ("RID allocations of type Instance were leaked at exit"). That run ended 0xC0000005; the lead's three ended 0xC0000374: the same place is likely, not shown. Who leaves the instance is being searched.
+So the lead's suspects of 15:48 UTC step back. Finish the one sanitizer run of our three libraries over the sequence, as a cross-check for a second fault, write what it covers and what not, then go back to your own list. It blocks nobody.
