@@ -30,6 +30,7 @@ var rain := 0.0                       # 0..1 falling now, snow as well
 var wind := 0.2                       # 0..1 (1 at 35 knots)
 var lightning := 0.0                  # 0..1
 var temp_c := 12.0
+var lies := &"?"                      # what the weather has left on bare ground (WeatherActs.lies); "?": nobody knows, the season's guess stands
 var roof := 0.0                       # 0 open sky .. 1 closed over
 var walls := 0.0                      # 0..1 of the horizon stands within RAY_M
 var mouth := 0.0                      # 1 in the way down to the barrow .. 0 out of its breath: stone round him, no timber
@@ -148,6 +149,7 @@ func _read_time_and_sky(lv: Node, below: bool) -> void:
 	wind = 0.0 if below else clampf(ws.wind_speed_dkts / 350.0, 0.0, 1.0)
 	lightning = 0.0 if below else clampf(ws.lightning_risk_bps / 10000.0, 0.0, 1.0)
 	temp_c = ws.ambient_temp_dc / 10.0
+	lies = &"" if below else WeatherActs.lies(ws)
 
 
 ## One ray against the world's bodies (layer 1): the way that is free in that direction.

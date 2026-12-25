@@ -225,6 +225,31 @@ static func mud01(from: Variant) -> float:
 	return clampf((float(ws.ground_soak_bps) / 10000.0 - lo) / maxf(0.01, 1.0 - lo), 0.0, 1.0)
 
 
+## Mud as a foot and a hoof have it, 0..1: wet ground is only damp earth to them (no cost, no word) until it is as deep as `mire_from`; from there on
+## it is the whole of `mud01`. Soil that clings (`clings`) is there sooner. Wheels, hosts, fields and prices go by `mud01` (docs/cloud/we/underfoot.md).
+static func mire01(from: Variant) -> float:
+	return mire_of(mud01(from), clings(land(from)))
+
+
+static func mire_of(mud: float, clinging := 1.0) -> float:
+	return mud if mud * clinging >= float(rules().get("mire_from", 0.7)) else 0.0
+
+
+## What the weather has left on bare ground, as a foot finds and hears it: SNOW, SLUSH (snow that thaws), MUD (`mire01`), DAMP (wet and no mud yet, or
+## a rain that falls now) or &"". The one answer for the step's sound, a hoof's and the screen's.
+const SNOW_FELT := 0.2                  # from this much lying snow a foot and a hoof are heard in it
+const LIES_SNOW := &"snow"
+const LIES_SLUSH := &"slush"
+const LIES_MUD := &"mud"
+const LIES_DAMP := &"damp"
+static func lies(from: Variant) -> StringName:
+	if snow01(from) >= SNOW_FELT:
+		return LIES_SLUSH if thaws(from) else LIES_SNOW
+	if mire01(from) > 0.0:
+		return LIES_MUD
+	return LIES_DAMP if mud01(from) >= float(rules().get("damp_from", 0.15)) or rain01(from) >= float(rules().get("damp_rain", 0.5)) else &""
+
+
 ## Lying snow, 0..1.
 static func snow01(from: Variant) -> float:
 	var ws := sim_of(from)
@@ -236,6 +261,28 @@ static func sleet(from: Variant) -> bool:
 	var ws := sim_of(from)
 	return ws != null and ws.systems_weather_enabled and not ws.surface_precipitation_blocked and ws.weather_state in ["rain", "storm"] \
 		and float(ws.ambient_temp_dc) < float(rules().get("sleet_c", 3.0)) * 10.0
+
+
+## In how many hours sleet begins, looked for within `hours`: 0 when it falls now, -1 when none is to be seen coming.
+static func sleet_in_h(from: Variant, hours := 6) -> float:
+	var ws := sim_of(from)
+	if ws == null or not ws.systems_weather_enabled or ws.surface_precipitation_blocked:
+		return -1.0
+	if sleet(ws):
+		return 0.0
+	var turns := ws.peek_turns(ceili(float(hours) / 6.0) + 1)
+	var under := float(rules().get("sleet_c", 3.0)) * 10.0
+	var first := WeatherClimateSim.TICKS_PER_HOUR - posmod(ws.current_tick, WeatherClimateSim.TICKS_PER_HOUR)      # the air turns by the full hour
+	var at := first
+	while at <= hours * WeatherClimateSim.TICKS_PER_HOUR:
+		var st := ws.weather_state
+		for t: Dictionary in turns:
+			if int(t["in_ticks"]) <= at:
+				st = String(t["state"])
+		if st in ["rain", "storm"] and float(ws.warmth_ahead_dc(at, st)) < under:
+			return float(at) / 60.0
+		at += WeatherClimateSim.TICKS_PER_HOUR
+	return -1.0
 
 
 ## Lying snow that goes to water now: the air is over freezing and no new snow falls.
@@ -262,21 +309,29 @@ static func pace(from: Variant, who: StringName = FOOT, paved := false) -> float
 	var k := strength(from)
 	if k <= 0.0:
 		return 1.0
+	var l := losses(mud01(from), snow01(from), who, clings(land(from)))
+	var share := float((rules().get("pace", {}) as Dictionary).get("paved_share", 0.2))
+	if paved:                                       # nobody walks or rides in mud on what is laid; wheels bring it there
+		l = Vector2(0.0 if who == FOOT or who == MOUNT else l.x * share, l.y * share)
+	return maxf(float((rules().get("pace", {}) as Dictionary).get("floor", 0.4)), _keep(maxf(l.x, l.y), k))
+
+
+## What so much mud (x) and so much snow (y) take of the pace of `who` on unpaved ground whose soil clings so much.
+static func losses(mud: float, snow: float, who: StringName, clinging := 1.0) -> Vector2:
 	var p: Dictionary = rules().get("pace", {})
-	var loss := maxf(minf(1.0, mud01(from) * float((p.get("mud", {}) as Dictionary).get(String(who), 0.0)) * clings(land(from))),
-		snow01(from) * float((p.get("snow", {}) as Dictionary).get(String(who), 0.0)))
-	if paved:
-		loss *= float(p.get("paved_share", 0.2))
-	return maxf(float(p.get("floor", 0.4)), _keep(loss, k))
+	var m := mire_of(mud, clinging) if who == FOOT or who == MOUNT else mud
+	return Vector2(minf(1.0, m * float((p.get("mud", {}) as Dictionary).get(String(who), 0.0)) * clinging),
+		snow * float((p.get("snow", {}) as Dictionary).get(String(who), 0.0)))
 
 
 ## What slows him most: "mud", "snow" or "".
 static func pace_why(from: Variant, who: StringName = FOOT) -> StringName:
+	var l := losses(mud01(from), snow01(from), who, clings(land(from)))
+	if (who == FOOT or who == MOUNT) and l.x > 0.0 and l.x >= l.y:
+		return &"mud"                               # what he hears and feels as mud has its word
 	if pace(from, who) > 0.95:
 		return &""
-	var p: Dictionary = rules().get("pace", {})
-	return &"mud" if mud01(from) * float((p["mud"] as Dictionary).get(String(who), 0.0)) * clings(land(from)) \
-		>= snow01(from) * float((p["snow"] as Dictionary).get(String(who), 0.0)) else &"snow"
+	return &"mud" if l.x >= l.y else &"snow"
 
 
 ## The way over a mountain pass now: "open", "hard" or "shut".

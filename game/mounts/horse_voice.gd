@@ -82,7 +82,7 @@ func hoof_pos(beat: int, gait: StringName) -> Vector3:
 	return p
 
 
-## The ground under `p` as a hoof hears it: turf, dirt, stone, wood or water.
+## The ground under `p` as a hoof hears it: turf, dirt, mud, stone, wood or water.
 func ground_kind(p: Vector3) -> StringName:
 	if body.water_depth > 0.05:
 		return &"water"
@@ -118,7 +118,9 @@ func _on_footfall(beat: int, gait: StringName) -> void:
 	hoofbeats += 1
 	var cue := StringName("hoof_%s_%d" % [kind, 1 + hoofbeats % 3])
 	var db := float(HOOF_DB.get(gait, -6.0)) + (-2.5 if kind == &"turf" else 0.0)
-	_play(cue, p, db, HOOF_REACH_M)
+	if kind == &"mud":                       # cloud WE: a hoof that sinks in and is drawn out: the heavy step in mud, deeper
+		cue = StringName("pe_step_mud_heavy_%d" % (1 + hoofbeats % 3))
+	_play(cue, p, db, HOOF_REACH_M, 0.82 if kind == &"mud" else 1.0)
 	var puffed := 0
 	var fast := gait == &"canter" or gait == &"gallop"
 	if fast and not wet and (beat == 0 or beat == 2) and kind in [&"dirt", &"stone", &"turf"]:

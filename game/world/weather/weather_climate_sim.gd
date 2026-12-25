@@ -1548,6 +1548,21 @@ func peek_turns(turns: int = 1) -> Array[Dictionary]:
 	return out
 
 
+## The air's warmth (deci-degrees) in `in_ticks` under state `st` where he is now, by the season and the hour: what an hour's own chance adds (a
+## degree or so) nobody can foretell. Nothing is moved.
+@warning_ignore("integer_division")
+func warmth_ahead_dc(in_ticks: int, st: String) -> int:
+	var at := current_tick + in_ticks
+	var base_s := (posmod(at / TICKS_PER_DAY, DAYS_PER_YEAR) / season_days) % 4
+	var s_i := posmod(base_s + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
+	var prof := get_biome_seasonal_profile(biome_id, s_i)
+	var day_dc := int(prof["mean_day_temp_dc"])
+	var night_dc := int(prof["mean_night_temp_dc"])
+	var dc := (day_dc + night_dc) / 2 + ((day_dc - night_dc) / 2 * cos_milli(posmod((posmod(at / TICKS_PER_HOUR, 24) - 15) * 15, 360))) / 1000 \
+		+ int((_STATE_TELEMETRY.get(st, _STATE_TELEMETRY["clear"]) as Dictionary)["temp_dc"])
+	return maxi(dc, RAIN_NO_COLDER_DC) if st in ["rain", "storm"] else dc
+
+
 ## Deterministic state override for controlled testing, seasonal showcase captures, and scripted weather events.
 ## Note: Subterranean biomes STILL strictly forbid open-sky precipitation states unless `bypass_subterranean=true`.
 func set_weather_override(

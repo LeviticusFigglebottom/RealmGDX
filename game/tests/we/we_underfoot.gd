@@ -7,13 +7,14 @@ extends SceneTree
 ##   deep snow    snow of 0.35 and more, frozen
 ##   thin snow    snow from 0.12 on, frozen
 ##   frozen ruts  no snow, the ground wet and frozen hard
-##   mud          mud from 0.15 on
+##   mud          as a foot has it (WeatherActs.mire01)
+##   damp earth   wetter than mud01 0.15 and no mud yet
 ## and for each what it does today: the pace of foot and horse, on earth and on stone, the word he is given, the sound of the step, how the
 ## soaked traveller is chilled.
 ## godot --headless --path game --script res://tests/we/we_underfoot.gd [-- seeds=1,5,15 lands=taiga,fen]
 
 const LANDS := ["temperate_meadow", "highland_moor", "taiga", "fen", "badlands"]
-const KINDS := ["sleet", "slush", "thaw", "deep snow", "thin snow", "frozen ruts", "mud", "good"]
+const KINDS := ["sleet", "slush", "thaw", "deep snow", "thin snow", "frozen ruts", "mud", "damp earth", "good"]
 
 
 static func kind_of(ws: WeatherClimateSim) -> String:
@@ -30,7 +31,9 @@ static func kind_of(ws: WeatherClimateSim) -> String:
 		return "thin snow"
 	if ws.ground_ice_bps > 4000 and ws.ground_soak_bps > 2500:
 		return "frozen ruts"
-	return "mud" if mud >= 0.15 else "good"
+	if WeatherActs.mire01(ws) > 0.0:
+		return "mud"
+	return "damp earth" if mud >= float(WeatherActs.rules().get("damp_from", 0.15)) else "good"
 
 
 func _initialize() -> void:
@@ -60,7 +63,7 @@ func _initialize() -> void:
 				r[4] += WeatherActs.pace_him(ws, WeatherActs.MOUNT, true)
 				var why := String(WeatherActs.pace_why(ws, WeatherActs.MOUNT))
 				r[5][why] = int(r[5].get(why, 0)) + 1
-				var snd := "snow" if WeatherActs.snow01(ws) >= ValleyWeRoads.SNOW_FELT else ("mud" if WeatherActs.mud01(ws) >= ValleyWeRoads.MUD_FELT else "earth")
+				var snd := String(WeatherActs.lies(ws)) if WeatherActs.lies(ws) != &"" else "earth"
 				r[6][snd] = int(r[6].get(snd, 0)) + 1
 				r[7] += WeatherActs.air_c(ws)
 				r[8] += NeedsSim.chill_level(100.0, WeatherActs.air_c(ws), 0.0, 0.3)

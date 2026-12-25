@@ -11,9 +11,7 @@ extends Node
 
 const NODE_NAME := "ValleyWeRoads"
 const TICK_S := 0.25
-## From this much lying snow a foot and a hoof are heard in it.
-const SNOW_FELT := 0.2
-const MUD_FELT := 0.15
+const SNOW_FELT := WeatherActs.SNOW_FELT
 const ROOF_M := 9.0
 
 var planted_crowns := false         # tests: true = a crown is a roof, as it was
