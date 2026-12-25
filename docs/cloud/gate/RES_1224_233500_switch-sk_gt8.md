@@ -1,15 +1,17 @@
-# Result 1224_233500_switch-sk_gt8 (part, 22 to come, 01:25 UTC, by GT8)
+# Result 1224_233500_switch-sk_gt8 (part, 20 to come, 01:28 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_sk_balance (REALM_REGION=0) | **FAIL** | 1 | 140 | 0 | 0 |
+| test_sk_finesse (REALM_REGION=0) | **FAIL** | 1 | 232 | 0 | 2 |
 | test_sk_acts_keys | PASS | 0 | 73 | 0 | 0 |
 | test_sk_acts_rules | PASS | 0 | 35 | 0 | 1 |
 | test_sk_balance | **FAIL** | 1 | 154 | 0 | 0 |
 | test_sk_bars | PASS | 0 | 145 | 0 | 1 |
 | test_sk_finesse | **FAIL** | 1 | 263 | 0 | 2 |
 | test_sk_grit | PASS | 0 | 160 | 0 | 2 |
+| test_sk_lore | PASS | 0 | 229 | 0 | 2 |
 | test_sk_lore_keys | PASS | 0 | 31 | 0 | 0 |
 
 **test_sk_balance (REALM_REGION=0)** (rc=1, 140 s)
@@ -17,6 +19,20 @@
 FAIL BL4 three at once, and a day of fights, are the fighter's ground  [three: 13 s against 29 s, the casters' Will at the end -0.44 of the pool; a day: blood 38 against 31]
 FAIL BL5 neither is better over the same fights  [blood lost a fight: fighters 26, casters 12; won 100% and 100%]
 FAIL BL6 no school is always right and none is useless  [first at each: { "one": "stone", "mail": "tide", "bones": "flame", "three": "storm" }; too slow: ["storm one 20 s"]]
+```
+
+**test_sk_finesse (REALM_REGION=0)** (rc=1, 232 s)
+```
+FAIL FIN2 an arrow loosed with the attack key strikes the post and raises the bow (weapon_hit:ranged)  [xp 0.0 -> 0.0 use short shot none]
+FAIL FIN3 mounted with the interact key, forward and sprint held: the metres ridden raise riding (riding:ride)  [saddled=true mounted=false ridden 0.0 -> 0.0 m, top 0.00 m/s, xp 449.00 -> 449.00]
+FAIL FIN4 planted fault (no riding perk): from 232 m the whistle is not heard; ridden, she ran at x1.00  [mode idle toast '']
+FAIL FIN6 E at the Flagon (where its prompt says Rest) and a night: the choice card opens; its buttons choose ten finesse perks; 'decide later' closes it  [rested=false opened=false card { "pressed": [], "others": [], "missed": ["short_1b", "short_2b", "short_3b", "short_4b", "ranged_1b", "ranged_2b", "ranged_3b", "ranged_4a", "riding_1a", "riding_2a"] } chosen=["blade_1a", "smithing_1a"]]
+FAIL FIN5 planted fault (no perk): a dagger stab 75 degrees off the post's back is a plain blow; the arrow's speed, damage at its draw and head shot are the table's  [front 14.6 side 15.4 backstab=false; arrow draw 1.00 speed 0.00 dmg 0.0 ap 0.00 head x0.00]
+FAIL FIN8 Flat Shot, Snap Shot, War Bow, Eye for the Head: the arrow is faster, bites at a short draw, carries the bow's pierce and lands a x1.875 head shot  [bow base 0.0 -> 0.0; draw 1.00 speed 0.00 dmg 0.0 ap 0.00 -> 0.00 (felt +0.00) head x0.000 head dmg 0.0]
+FAIL FIN7 Light Hands, From the Flank, Deep Cut: the dagger costs 15% less; 75 degrees off his back is now a stab in the back at x2.6  [stamina mult 0.999 -> 1.000 (want 0.850) spent 9.98 -> 0.00; front 14.6 -> 15.4; 75 deg 15.4 -> 15.4 (x0.95 against the front) backstab=false]
+FAIL FIN9 Far Whistle: from 232 m she hears and sets off toward him; Long Stride: ridden she runs at x1.12; Easy on Her (1b, not chosen) leaves her wind x1.0; off the saddle x1.0  [called=false arrived=false in 0.0 s; rider_speed 1.00 drain 1.00; top 0.00 -> 0.00 m/s]
+FAIL FIN10 quick save and quick load keep every finesse choice and its numbers  [{ "short.backstab_arc_deg": 0.0, "ranged.arrow_speed_mult": 1.0, "riding.call_radius_mult": 1.0 } -> { "short.backstab_arc_deg": 0.0, "ranged.arrow_speed_mult": 1.0, "riding.call_radius_mult": 1.0 }]
+SK FINESSE: 3/12 passed
 ```
 
 **test_sk_acts_keys** (rc=0, 73 s)
@@ -59,6 +75,11 @@ SK FINESSE: 3/12 passed
 SK GRIT: 12/12 passed
 ```
 
+**test_sk_lore** (rc=0, 229 s)
+```
+SK LORE: 13/13 passed
+```
+
 **test_sk_lore_keys** (rc=0, 31 s)
 ```
 SK lore keys: 16/16 checks passed
@@ -74,4 +95,5 @@ test_sk_acts: not run here, GT3 has it on the same commit (1225_002007_actson).
 | red suite | whose | rows |
 |---|---|---|
 | test_sk_balance | the tree's own: the same rows red with REALM_REGION=0 | FAIL BL4 three at once, and a day of fights, are the fighter's ground  [three: 13 s against 29 s, the casters' Will at the end -0.44 of the pool; a day: blood 38 against 31]<br>FAIL BL5 neither is better over the same fights  [blood lost a fight: fighters 26, casters 12; won 100% and 100%]<br>FAIL BL6 no school is always right and none is useless  [first at each: { "one": "stone", "mail": "tide", "bones": "flame", "three": "storm" }; too slow: ["storm one 20 s"]] |
+| test_sk_finesse | the tree's own: the same rows red with REALM_REGION=0 | FAIL FIN2 an arrow loosed with the attack key strikes the post and raises the bow (weapon_hit:ranged)  [xp 0.0 -> 0.0 use short shot none]<br>FAIL FIN3 mounted with the interact key, forward and sprint held: the metres ridden raise riding (riding:ride)  [saddled=true mounted=false ridden 0.0 -> 0.0 m, top 0.00 m/s, xp 449.00 -> 449.00]<br>FAIL FIN4 planted fault (no riding perk): from 232 m the whistle is not heard; ridden, she ran at x1.00  [mode idle toast '']<br>FAIL FIN6 E at the Flagon (where its prompt says Rest) and a night: the choice card opens; its buttons choose ten finesse perks; 'decide later' closes it  [rested=false opened=false card { "pressed": [], "others": [], "missed": ["<br>FAIL FIN5 planted fault (no perk): a dagger stab 75 degrees off the post's back is a plain blow; the arrow's speed, damage at its draw and head shot are the table's  [front 14.6 side 15.4 backstab=false; arrow draw 1.00 speed 0.00<br>FAIL FIN8 Flat Shot, Snap Shot, War Bow, Eye for the Head: the arrow is faster, bites at a short draw, carries the bow's pierce and lands a x1.875 head shot  [bow base 0.0 -> 0.0; draw 1.00 speed 0.00 dmg 0.0 ap 0.00 -> 0.00 (felt |
 
