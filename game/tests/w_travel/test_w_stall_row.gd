@@ -3,7 +3,7 @@ extends SceneTree
 ##   SR1  every good of the table is one the market knows, and no list is empty
 ##   SR2  a timber town's twenty stalls sell four kinds or more, none on more than half of the stalls
 ##   SR3  the place's own good comes first; a keeper with a trade sells what his work makes; a workshop's door too
-##   SR4  a hamlet of three stalls keeps the place's own goods, and even its temple's door sells; a town's temple does not
+##   SR4  a hamlet's one stall keeps the place's own goods, a second lays out others, and even its temple's door sells; a town's temple does not
 ##   SR5  the same town lays out the same row twice; two peoples differ
 ##   SR7  what the road brings: the neighbours' goods, the nearest first, not what the place or its workshops make; those are the
 ##        first of the rounds, and the same row without neighbours is another
@@ -33,6 +33,8 @@ func _initialize() -> void:
 	_ok("SR3", row[0] == ["timber"] and row[3] == cf["by_work"]["smithy"] and row[20] == cf["by_work"]["granary"], "his own trade, and the workshop's door", "%s, %s, %s" % [row[0], row[3], row[20]])
 	var small := SettlementServices.wares_of(rec, _cast(1))
 	_ok("SR4", small == [["timber"], ["grain"], ["timber"]] and row[21] == [], "a hamlet's stall sells what the place brings forth, and so does its temple's door; a town's temple does not trade", str(small))
+	var two := SettlementServices.wares_of(rec, _cast(2), ["stone"])
+	_ok("SR4", two[0] == ["timber"] and two[1] == ["stone", "grain"], "a small place's second stall lays out something else, first what the road brings", str(two))
 	_ok("SR5", row == SettlementServices.wares_of(rec, c) and row != SettlementServices.wares_of(_rec("imperial"), c), "the same row twice, another among another people")
 	var before: Array = (c["stalls"] as Array).slice(0, 20).map(func(s: Dictionary) -> Array: return s["goods"])
 	_ok("SR6", not _varied(before), "planted: twenty times the place's own goods is caught")

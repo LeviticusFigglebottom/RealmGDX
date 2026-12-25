@@ -271,9 +271,9 @@ static func wares_of(rec: Dictionary, c: Dictionary, road: Array = []) -> Array:
 			out.append([])
 			continue
 		var own: Variant = by_work.get(String(types.get(String(s["building"]), "")) if s.has("building") else String(work.get(String(s["seller"]), "")))
-		if own is Array and (s.has("building") or (a_row and at > 0 and not laid.has_all(own as Array))):
+		if own is Array and (s.has("building") or (at > 0 and not laid.has_all(own as Array))):
 			goods = own
-		elif a_row:
+		elif a_row or s.has("piece_index"):       # a small place's second stall has wares of its own too; its doors sell as they did
 			if at == 0:
 				goods = rec.get("goods", goods)
 			else:
