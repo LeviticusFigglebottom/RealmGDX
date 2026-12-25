@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 00:24 UTC, by GT5; 25 of 35)
+# Result 1224_233500_switch-valley_gt5 (partial, 00:29 UTC, by GT5; 26 of 35)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -29,8 +29,9 @@
 | test_walked_siege_journey_REGION_0 | PASS | 261 | 4.1 | 0 | 1 |
 | test_grounded_props | PASS | 188 | 3.7 | 0 | 2 |
 | test_ws7_economy | PASS | 301 | 3.9 | 0 | 2 |
+| test_ws5b_granary_mesh | **red** (exit 1) | 268 | 5.3 | 0 | 0 |
 
-Still to come: test_war_band_journey_REGION_0, test_sellsword_muster_journey, test_ws5b_granary_mesh, test_ws5b_watch_pursuit, test_ws5b_market_price, test_ws5c_one_purse, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
+Still to come: test_war_band_journey_REGION_0, test_sellsword_muster_journey, test_ws5b_watch_pursuit, test_ws5b_market_price, test_ws5c_one_purse, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
@@ -75,6 +76,11 @@ TEST valley_deeds_live FAIL (18 checks, 2 failed)
   [FAIL] BATTLE :: the slot marches with the host — {  }
   [FAIL] BATTLE :: a battle of the realm's real hosts is on the field around the player (dev entry fallback)
   [FAIL] BATTLE :: a battle of the realm's real hosts is on the field around the player (dev entry fallback)
+```
+
+### test_ws5b_granary_mesh: failing lines
+```
+  [FAIL] ARSON: no main-thread slice of the patch is over 33 ms — longest slice 34.08 ms
 ```
 
 ## Notes
