@@ -736,12 +736,13 @@ func _look(kind: String, row: Dictionary, at: Vector2, yaw_in: float, extra: Dic
 			return _no(g + ":front")
 		var fx := PackedFloat64Array()
 		var fz := PackedFloat64Array()
-		for q0 in 8:
-			var fp := fq + Poi.turn_yaw(yaw, Vector2(0.0, 0.5 * q0))
+		var near := 0 if not pads.is_empty() else ceili(float(cl["apron_m"]) * 2.0)      # nothing is levelled there: from its very foot on
+		for q0 in 8 + near:
+			var fp := fq + Poi.turn_yaw(yaw, Vector2(0.0, 0.5 * (q0 - near)))
 			fx.append(fp.x)
 			fz.append(fp.y)
 		var fh := design.design_heights(fx, fz)
-		for q1 in range(1, 8):
+		for q1 in range(1, fh.size()):
 			if absf(fh[q1] - fh[q1 - 1]) > FRONT_STEP:
 				return _no(g + ":front")
 	x["road"] = String(road[1])
