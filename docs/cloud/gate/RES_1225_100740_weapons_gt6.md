@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_aim_clear, 10:09 UTC. **What is not named here is free.**
 
+**41 of 43, and the two red rows are those of e1582b82 to the digit:** both at 5 m. 20 degrees down the arrow is down after 3 looks and the row wants more than 3; 15 degrees up, what he holds is before the line in 1 of 50. Causes in RES_1225_091335_weapons_gt6.md.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_aim_clear [--fixed-fps 60] | 50e7773f | **FAIL** rc=1 | 335 | 4.7 | 0 |
