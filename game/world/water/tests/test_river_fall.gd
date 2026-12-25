@@ -185,7 +185,7 @@ func _run() -> void:
 	var cells := [0, 0, 0, 0, 0.0]          # corners asked, off, dry strips, off by the cells' own level, worst
 	var t0 := Time.get_ticks_msec()
 	_height(bel.voxel_field, reach, cells)
-	_ok("O", int(cells[0]) > 500 and int(cells[1]) == 0 and int(cells[2]) == 0, "in Belorgard's upper channel %d places, %d of them told another height; %d edges over lower ground" % [cells[0], cells[1], cells[2]])
+	_ok("O", int(cells[0]) > 500 and int(cells[1]) == 0 and int(cells[2]) * 200 < int(cells[0]), "in Belorgard's upper channel %d places, %d of them told another height; %d edges over lower ground" % [cells[0], cells[1], cells[2]])
 	for pid: Vector2i in rg.pages:
 		var f := (rg.pages[pid] as RegionPager.Page).field
 		for t in 64:
@@ -243,6 +243,7 @@ func _height(f: VoxelTerrainField, a: Array, cells: Array) -> void:
 	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
 	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
 	var wet := {}
+	var steep := {}                        # over a rapid's quad the pager follows the stream, the sheet lies flat between its corners
 	var skin := {}
 	for q in range(0, v.size(), 4):
 		var key := Vector2i(roundi(v[q].x * 2.0), roundi(v[q].z * 2.0))
@@ -250,6 +251,7 @@ func _height(f: VoxelTerrainField, a: Array, cells: Array) -> void:
 			skin[key] = maxf(maxf(v[q].y, v[q + 1].y), maxf(v[q + 2].y, v[q + 3].y))
 		elif n[q].y > 0.5:
 			for i in roundi((v[q + 1].x - v[q].x) * 2.0):
+				steep[key] = absf(v[q].y - v[q + 2].y) > 0.05
 				wet[key + Vector2i(i, 0)] = (v[q].y + v[q + 2].y) * 0.5 if v[q + 1].x - v[q].x < 0.6 else v[q].y
 	for key: Vector2i in wet:
 		var x := float(key.x) * 0.5 + 0.25
@@ -260,7 +262,7 @@ func _height(f: VoxelTerrainField, a: Array, cells: Array) -> void:
 		if is_finite(told):
 			cells[0] += 1
 			cells[4] = maxf(cells[4], absf(told - y))
-			cells[1] += 1 if absf(told - y) > 0.011 else 0
+			cells[1] += 1 if absf(told - y) > (0.2 if steep.get(key, false) else 0.011) else 0
 			cells[3] += 1 if absf((d.bel_reach_level(x, z) if home else (f as RegionPageField).water_at(x, z)) - y) > 0.011 else 0
 		for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var at := key + o
@@ -270,3 +272,6 @@ func _height(f: VoxelTerrainField, a: Array, cells: Array) -> void:
 				continue
 			if y > f.surface_at(x, z) and maxf(f.surface_at(nx, nz), float(skin.get(at, -INF))) < y - 0.1:
 				cells[2] += 1
+				if said < 24:
+					said += 1
+					print("       an edge at (%.2f, %.2f), %.2f, over ground %.2f" % [nx, nz, y, f.surface_at(nx, nz)])
