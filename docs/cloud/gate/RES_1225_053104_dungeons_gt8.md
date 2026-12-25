@@ -1,4 +1,4 @@
-# Result 1225_053104_dungeons_gt8 (part, 5 to come, 06:01 UTC, by GT8)
+# Result 1225_053104_dungeons_gt8 (part, 4 to come, 06:04 UTC, by GT8)
 - branch: claude/prod-places@3a3adedd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | build_1 | **FAIL** | 1 | 927 | 0 | 0 |
 | build_2 | PASS | 0 | 702 | 0 | 0 |
 | build_3 | PASS | 0 | 859 | 0 | 0 |
+| build_4 | no verdict (killed) | 137 | 748 | 0 | 0 |
 | test_db_site_after | PASS | 0 | 93 | 0 | 0 |
 
 **build_1** (rc=1, 927 s)
@@ -31,6 +32,19 @@ SUMMARY: 24/24 PASS, 0 FAIL
 **build_3** (rc=0, 859 s)
 ```
 SUMMARY: 24/24 PASS, 0 FAIL
+```
+
+**build_4** (rc=137, 748 s)
+```
+(tail)
+  [PASS] [O:flooded_depth] every pack placed reachable in its room (or the nearest standable one), deterministic -- 113 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 2836 ms
+  [PASS] [D:flooded_depth] same plan same voxel_hash, next seed differs -- 0006294c7e19 / 7efdc3332890
+  [PASS] [X:flooded_depth] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 32968 ms (191430 cells) vs fast 4693 ms (191430 stands)
+  [PASS] [W:ice_cavern] 4 seeds, 10 levels walk clean (styles { "den": 1, "terraced": 7, "organic": 2 }) -- build mean 32507 ms max 38779, walk mean 4996 ms max 8018, 115.0 s wall
+  [PASS] [O:ice_cavern] every pack placed reachable in its room (or the nearest standable one), deterministic -- 112 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 2145 ms
+  [PASS] [D:ice_cavern] same plan same voxel_hash, next seed differs -- f7c953a0ebf8 / 9deb34c784fd
+  [PASS] [X:ice_cavern] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 20393 ms (144111 cells) vs fast 5223 ms (144098 stands)
+/home/user/gt8/g.sh: line 8: 18980 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
 ```
 
 **test_db_site_after** (rc=0, 93 s)
