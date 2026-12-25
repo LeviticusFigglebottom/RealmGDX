@@ -1717,7 +1717,7 @@ func board(s: int) -> Array:
 		var by := int(run.get("started", day)) + int((lead.get("settles", {}) as Dictionary).get("days", 0))
 		if not _untouched(run):
 			by = int(run.get("clock_due", -1)) if int(run.get("clock_due", -1)) >= 0 else day
-		out.append({"line": lid, "title": fmt(s, run, String(nt["title"])), "offer": fmt(s, run, String(nt["text"])), "objective": fmt(s, run, String(nt["objective"])),
+		out.append({"line": lid, "title": fmt(s, run, String(nt["title"])), "offer": fmt(s, run, String(nt["text"] if _untouched(run) else stage_of(run).get("journal", nt["text"]))), "objective": fmt(s, run, String(nt["objective"])),
 			"days": maxi(0, by - day), "taken": String(run["state"]) == "active"})
 	return out
 

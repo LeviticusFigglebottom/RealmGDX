@@ -1,7 +1,7 @@
 {
  "format": "realm-town-kin",
  "schema_version": 1,
- "doc": "Cloud PR part `kin` (game/world/townlife/parts/town_kin.gd, TownKin; the body is parts/kin_caller.gd): somebody of the past the player chose comes to them on the first evening, says their name, says what is between them and wants one thing. `kinds` goes by the kind of the opening tie (JourneyStart.resolve_opening_tie: debt_owed, kin, mentor, rival, heirloom, counsel); one who took over a life and answers to a lord (liege) is met by whoever they are wed to (wed; wed_high for those of high_roles), else by the one their household owes (tally). A kind: `tie` (the card's second line), `op` (what the caller thinks of the player at first, -100..100), `greets` (one is chosen by the world and the person; each says {name} and the tie), `ask` (the want), then either `pay` (coppers; `pay_word`, `later_word`, `later_said`) or `step` (a place of data/ai/belorgard_places.json: zone, anchor, index; `how` key by the interact key, pass by going there) with `accept`, `report` and `gift` (coppers given back); `item` is a thing handed over. `refuse`, `refused`, `thanks`, `after_done`, `after_refused` are the rest of the talk; `fame_done`, `fame_refused` move the name the player has in the town. `townsmen`: keys of data/ai/belorgard_residents.json, who stands in where the history knows nobody living there. Tokens: {name} the player's first name, {full} the whole of it, {caller} the caller's name, {who} the name and trade, {sum}, {gift}. A goal is at most 96 letters.",
+ "doc": "Cloud PR part `kin` (game/world/townlife/parts/town_kin.gd, TownKin; the body is parts/kin_caller.gd): somebody of the past the player chose comes to them on the first evening, says their name, says what is between them and wants one thing. `kinds` goes by the kind of the opening tie (JourneyStart.resolve_opening_tie: debt_owed, kin, mentor, rival, heirloom, counsel); one who took over a life and answers to a lord (liege) is met by whoever they are wed to (wed; wed_high for those of high_roles), else by the one their household owes (tally). A kind: `tie` (the card's second line), `op` (what the caller thinks of the player at first, -100..100), `by_world` (the same errand in the words of the land: the first entry whose `need` the world's facts meet, as in sights.json, lays its words over the kind's), `greets` (one is chosen by the world and the person; each says {name} and the tie), `ask` (the want), then either `pay` (coppers; `pay_word`, `later_word`, `later_said`) or `step` (a place of data/ai/belorgard_places.json: zone, anchor, index; `how` key by the interact key, pass by going there) with `accept`, `report` and `gift` (coppers given back); `item` is a thing handed over. `refuse`, `refused`, `thanks`, `after_done`, `after_refused` are the rest of the talk; `fame_done`, `fame_refused` move the name the player has in the town. `townsmen`: keys of data/ai/belorgard_residents.json, who stands in where the history knows nobody living there. Tokens: {name} the player's first name, {full} the whole of it, {caller} the caller's name, {who} the name and trade, {sum}, {gift}. A goal is at most 96 letters.",
  "from_hour": 17,
  "until_hour": 22,
  "day_from_hour": 8,
@@ -66,6 +66,95 @@
    "fame_refused": -2
   },
   "mentor": {
+   "by_world": [
+    {
+     "id": "hungry",
+     "need": {
+      "hungry": true
+     },
+     "ask": "My eyes are not what they were. They mark on the board at the granary who has come in at dusk. See whether there's a stroke against my name for last night, or whether I only dreamt that I went.",
+     "step": {
+      "goal": "Look for {caller}'s stroke on the board at the granary.",
+      "said": "There are eleven strokes against the name of {caller}. The last is for tonight, and it isn't noon."
+     },
+     "remind": "The board at the granary. My name, and the strokes after it. You could count to twenty when I had done with you.",
+     "report": "You came in. There's a stroke for tonight already",
+     "thanks": "For tonight? Then somebody means to see to it that I'm not missed. Take {gift}. I shall come in twice.",
+     "after_done": "It was the woman at the fire who put it in. She says that she likes to have one she can be sure of.",
+     "after_refused": "I went and felt for it with my thumb. I came in, {name}. It would have been good to hear it from somebody."
+    },
+    {
+     "id": "vast",
+     "need": {
+      "rule": [
+       "vast"
+      ]
+     },
+     "ask": "My eyes are not what they were. The capital has counted us, and the list hangs on the board at the granary. Read me what it says that I am. All of it, if you please, and don't be kind.",
+     "step": {
+      "goal": "Read what the capital's list on the granary board says of {caller}.",
+      "said": "{caller}: deceased, nine years ago. Two sacks owing."
+     },
+     "remind": "The list on the granary board. It's in the capital's hand, so take a deep breath before each line.",
+     "report": "You died nine years ago. You owe two sacks",
+     "thanks": "Dead! And still owing. That is the capital all over. Take {gift}, before my heirs hear of it.",
+     "after_done": "I went to pay the two sacks. They can't take them, {name}. Not from a dead hand. It's a great saving.",
+     "after_refused": "The clerk read it to me. He was so sorry for my loss."
+    },
+    {
+     "id": "young",
+     "need": {
+      "rule": [
+       "none",
+       "colony"
+      ]
+     },
+     "ask": "My eyes are not what they were. When we came, somebody wrote on the board at the granary what each of us had brought. I should like to hear what it was. I tell it larger every year.",
+     "step": {
+      "goal": "Read on the granary board what {caller} brought here.",
+      "said": "{caller}: one goose, one spade, and a chair with three legs."
+     },
+     "remind": "The board at the granary, right at the top. They wrote small, that year. There was only the one bit of chalk.",
+     "report": "A goose, a spade, and a chair with three legs",
+     "thanks": "Three! I've been saying four. Take {gift}. That goose bit the first governor, you know.",
+     "after_done": "I've found the chair. I sat on it, the way one used to. It's a thing you have to do with the knees.",
+     "after_refused": "I've told them it was two geese, now, {name}. There was nobody to tell me that it wasn't."
+    },
+    {
+     "id": "lords",
+     "need": {
+      "borders": true
+     },
+     "ask": "My eyes are not what they were. My sacks at the granary have a lord's mark on them, and I've paid two lords this year. Read the board and tell me whose I am.",
+     "step": {
+      "goal": "Read on the granary board whose mark stands against {caller}.",
+      "said": "Two marks stand against the name of {caller}. One has been crossed out. The other is still wet."
+     },
+     "remind": "The board at the granary. My name, and the mark after it. If it has a bird on it, don't tell me until I'm sitting down.",
+     "report": "Two marks. One is crossed out, and the other's still wet",
+     "thanks": "Still wet! Then I shall wait until it's dry before I bow to it. Take {gift}. It has one of their heads on it, I forget which.",
+     "after_done": "It's dry, {name}, and it's the other one again. I've learnt to bow in the middle, so that it does for both.",
+     "after_refused": "I bowed to the wrong one. It was taken very well. They bow to the wrong ones themselves."
+    },
+    {
+     "id": "holes",
+     "need": {
+      "deep": {
+       "min": 3
+      }
+     },
+     "ask": "My eyes are not what they were. I scratched a map on the board at the granary, when I was your age, of a door I'd found under the hills. Go and see whether it's still there. The map, I mean. I know that the door is.",
+     "step": {
+      "goal": "Look for {caller}'s map on the board at the granary.",
+      "said": "The map is still there: a hill, a tree, a door. In another hand somebody has scratched a second door beside it."
+     },
+     "remind": "On the board at the granary, low down, at the back. A hill, a tree and a door. I couldn't draw trees.",
+     "report": "It's there. Somebody has added a second door",
+     "thanks": "A second? No. I looked for that one for eleven years. Take {gift}, and buy yourself a rope, not ink.",
+     "after_done": "I've been to look at it myself, with my nose up against it. It's a good hand. It's a very old hand, {name}. It's older than mine.",
+     "after_refused": "I sent the baker's boy. He said that there were two doors. He's nine; I told him one doesn't make up doors."
+    }
+   ],
    "tie": "{caller} taught you once",
    "op": 35,
    "gift": 15,

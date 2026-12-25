@@ -57,6 +57,12 @@
     "hungry": true
    },
    "history": true,
+   "fall": {
+    "title": "One short at {town}",
+    "text": [
+     "They counted at {town} last night, and were one short. It was you."
+    ]
+   },
    "things": [
     {
      "id": "fire",
@@ -117,6 +123,10 @@
        ]
       }
      },
+     "fell": [
+      "At the end there's a new one, and it isn't finished. It has your name on it, as far as the third letter.",
+      "Whoever was cutting it has stopped in the middle of a stroke. The knife is still lying there."
+     ],
      "title": "The boards",
      "body": [
       "There is no body under any of these. A board goes up when they stop looking.",
@@ -148,6 +158,10 @@
       -115
      ],
      "prompt": "[@interact] Speak with the woman at the fire",
+     "fell": [
+      "\"We were one short last night,\" she says, and looks at you for some time. \"I said your name. One says it three times. After the second I had to stop and see to the fire.\"",
+      "\"It didn't need seeing to,\" she says. \"Lay your log. Lay it early.\""
+     ],
      "title": "The woman at the fire",
      "body": [
       "\"One log each. Whoever sleeps here tonight lays one, lord or beggar. That's the only tax we have that nobody grumbles at.\"",
