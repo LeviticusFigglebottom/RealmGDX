@@ -23,3 +23,5 @@ SUMMARY: 23/24 PASS, 1 FAIL
 **Taken by GT8, 02:42 UTC: test_lord_halls, test_wide_bodies, test_site_dungeon_build, test_site_presets, test_site_dungeon_plan, test_site_content, test_site_puzzles, test_room_blueprints, test_site_kept, test_site_closed, test_barrow_ways_round, test_db_kinds, test_db_judge, test_db_bosses_unit, test_db_loot_rules, test_db_site_after, test_dungeon_space.** What is not named here is not mine.
 test_site_dungeon_build runs in five parts by --kinds, all 27 kinds. test_site_puzzles runs with every other game on the box suspended.
 
+**test_site_dungeon_build, geode seed 16838 tier 3, level 0: headroom 30 where 32 are asked, at (34, 40, 369).** The whole suite was green on claude/prod-geode-blight a30b3cc9 (GT7), so it came with the join or the cave walls after it.
+
