@@ -267,3 +267,6 @@ Base: `claude/pc-country-pt3` ec5216f17 (baked; batch 2, with your next6 work, i
 2. **The toll bridge's booth on falling ground** (people, 23:35 UTC): a step or sill under its door where the land falls, `person:keeper` within 2.8 m of `act:toll`.
 3. **What the towns sell** (AUDIT_6 and 8): all four stalls of a far town sell the one thing; names cut wrong ("Klaamer ~ter Zwanmere", "Saint ~van Rietveen's"). Each stall its own goods by what the town makes and what the road brings.
 4. Then the quarry's week and prices after a fire, as in your handoff.
+
+## 2026-12-25 01:05 UTC, from T: arson pays with the open country on
+`test_w_grain_run_live` GR4 on `claude/pc-country-on` 4d04747b0: 30 measures bought for 128, the granary burnt, sold: +396 after spending and the fine still owed (GT6's row; the run without the country follows in the same file). Is it the prices of that world, or did a bound of the market fall away? Please say real or the test's, with the sha.
