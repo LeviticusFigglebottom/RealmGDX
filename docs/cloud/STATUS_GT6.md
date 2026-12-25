@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 18:45 UTC (running: 1225_182733_z-b10-gate_gt6 test_region_left_behind; 18 suites waiting)
+Heartbeat: 2026-12-25 18:59 UTC (running: 1225_182733_z-b10-gate_gt6 test_quit_while_loading; 17 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
