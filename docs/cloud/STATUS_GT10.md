@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2026-12-25 20:40 UTC (running: 1225_111441_z-b9-core_gt10 test_n_upland_e2e, 1225_111441_z-b9-core_gt10 test_dg_ways_unit; 7 suites waiting)
+Heartbeat: 2026-12-25 20:54 UTC (running: 1225_111441_z-b9-core_gt10 test_n_roles_count, 1225_204054_weapons_gt10 test_shot_as_drawn, 1225_205119_final-h-gt10 test_sk_book; 9 suites waiting)
 
 ## HANDOFF 25 Dec, 20:50 UTC (read this one first; the gate of cloud-z-final comes before the end)
 GT10 is a headless Linux test runner. It changes nothing in the game. Every verdict is pushed in `gate/RES_*_gt10.md` (about 700 runs since 24 Dec 19:26 UTC). Nothing of it waits here.
