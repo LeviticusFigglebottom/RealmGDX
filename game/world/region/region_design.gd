@@ -54,6 +54,7 @@ const RIM_OVER_M := 12.0              # ... and at least this much over the high
 const HIGHROAD_GRADE := 0.145         # a highroad's bed between its points (see `_setup_roads`)
 const REACH_EVEN := 14                 # stations (0.5 m) to each side its drawn fall is evened over
 const REACH_OFF_M := 0.15              # the drawn fall keeps so near the level the cells are asked for
+const REACH_FOOT_M := 3.0              # and so long before its foot it comes to the level of Belorgard's own water (ground 4)
 const REACH_JOIN_M := 8.0              # to each side of Belorgard's border the drawn fall sets in over this
 const REACH_DEPTH_M := 0.95           # water over the highest bed downstream, in Belorgard's own upper channel
 const MIN_GRADE := 0.002              # the river above Belorgard falls at least this much (1 m in 500)
@@ -644,7 +645,8 @@ func _setup_bel_reach() -> void:
 				var ch := f.cell_h(int(floor((c.x - f.x0) * 4.0)), int(floor((c.y - f.z0) * 4.0)))
 				hi = maxi(hi, ch)
 				lo = mini(lo, ch)
-			if float(lo) * 0.25 < _up_base - 0.1 or p.y >= ValleyLandscapeBuilder.FALLS_LIP_Z:
+			var own := p.y >= VoxelOverworld.UPPER_FOOT_Z if bel.land_rev >= VoxelTerrainField.SPRAY_REV else float(lo) * 0.25 < _up_base - 0.1
+			if own or p.y >= ValleyLandscapeBuilder.FALLS_LIP_Z:
 				done = true                 # Belorgard's own water from here on
 				break
 			sx.append(p.x)
@@ -661,6 +663,16 @@ func _setup_bel_reach() -> void:
 	for k in range(sx.size() - 1, -1, -1):
 		run = maxi(run, bed[k])
 		level[k] = float(run) * 0.25 + REACH_DEPTH_M
+	var least := PackedFloat64Array()       # the least level at each station where the riffles wander: over its own bed
+	if bel.land_rev >= VoxelTerrainField.SPRAY_REV:
+		for k in sx.size():
+			least.append(float(bed[k]) * 0.25 + 0.55)
+		# It comes down to Belorgard's own water by low riffles, one every three metres, not over one straight step before the falls.
+		for k in range(sx.size() - 1, -1, -1):
+			var eased := _up_base + 0.04 + 0.25 * ceilf(float(sx.size() - 1 - k) / 6.0)
+			level[k] = maxf(minf(level[k], eased), least[k])
+			if k + 1 < sx.size():
+				level[k] = maxf(level[k], level[k + 1])
 	var r := Rect2(sx[0], sz[0], 0.0, 0.0)
 	for k in sx.size():
 		r = r.expand(Vector2(sx[k], sz[k]))
@@ -675,14 +687,20 @@ func _setup_bel_reach() -> void:
 		for q in range(k - m, k + m + 1):
 			sum += level[q]
 		fall[k] = clampf(sum / float(2 * m + 1), level[k] - REACH_OFF_M, level[k] + REACH_OFF_M)
-	bel_reach = {"x": sx, "z": sz, "level": level, "fall": fall, "top": level[0], "rect": r.grow(16.0).intersection(Rect2(-HALF_B, -HALF_B, HALF_B * 2.0, HALF_B * 2.0))}
+	bel_reach = {"x": sx, "z": sz, "level": level, "fall": fall, "least": least, "top": level[0], "rect": r.grow(16.0).intersection(Rect2(-HALF_B, -HALF_B, HALF_B * 2.0, HALF_B * 2.0))}
 
 
 ## The level of the region's water in Belorgard's upper channel over a point inside Belorgard's square (the nearest
 ## station's), or NO_WATER away from that reach. Whether a cell is wet is the mesher's question (RegionWater.reach).
 func bel_reach_level(x: float, z: float) -> float:
 	var at := _reach_station(x, z)
-	return (bel_reach["level"] as PackedFloat64Array)[at] if at >= 0 else NO_WATER
+	if at < 0:
+		return NO_WATER
+	var level: PackedFloat64Array = bel_reach["level"]
+	var least: PackedFloat64Array = bel_reach["least"]
+	if least.is_empty():
+		return level[at]
+	return maxf(level[clampi(at + roundi(_riffled(at, x, z)), 0, level.size() - 1)], least[at] - 0.25)
 
 
 ## The station of that reach nearest to a point, or -1 away from it.
@@ -708,9 +726,22 @@ func _reach_station(x: float, z: float) -> int:
 	if best >= 144.0:
 		return -1
 	var last := sx.size() - 1
-	if at == last and (x - sx[last]) * (sx[last] - sx[last - 1]) + (z - sz[last]) * (sz[last] - sz[last - 1]) > 0.125:
+	var least: PackedFloat64Array = bel_reach["least"]
+	if not least.is_empty() and z >= VoxelOverworld.UPPER_FOOT_Z:
+		return -1
+	if least.is_empty() and at == last and (x - sx[last]) * (sx[last] - sx[last - 1]) + (z - sz[last]) * (sz[last] - sz[last - 1]) > 0.125:
 		return -1                          # past the reach's foot: Belorgard's own water
 	return at
+
+
+## A riffle is no stair: beside the middle of the stream it lies up to two metres higher up or lower down, tongue by tongue: so many
+## stations of the reach (ground 4; none before).
+func _riffled(at: int, x: float, z: float) -> float:
+	if (bel_reach["least"] as PackedFloat64Array).is_empty():
+		return 0.0
+	var dx: float = x - (bel_reach["x"] as PackedFloat64Array)[at]
+	var dz: float = z - (bel_reach["z"] as PackedFloat64Array)[at]
+	return VoxelTerrainField.riffle(x, z) * 2.0 * smoothstep(0.4, 1.2, sqrt(dx * dx + dz * dz))
 
 
 ## The river's surface without its steps: where `w`, the level its cells are cut to (water_at, bel_reach_level), goes down by
@@ -734,7 +765,15 @@ func river_fall(x: float, z: float, w: float) -> float:
 		var bx := sx[b] - sx[a]
 		var bz := sz[b] - sz[a]
 		var t := clampf(((x - sx[a]) * bx + (z - sz[a]) * bz) / maxf(bx * bx + bz * bz, 0.000001), 0.0, 1.0)
-		return lerpf(_up_base, lerpf(fall[a], fall[b], t), _ss(0.0, REACH_JOIN_M, inside))
+		var y0 := lerpf(fall[a], fall[b], t)
+		var least: PackedFloat64Array = bel_reach["least"]
+		if not least.is_empty():
+			# As far up or down the stream as the riffle lies here, and over the bed it was cut for. It meets Belorgard's own water at its foot.
+			var q := clampf(lerpf(float(a), float(b), t) + _riffled(at, x, z), 0.0, float(fall.size() - 1))
+			var k0 := mini(int(q), fall.size() - 2)
+			y0 = maxf(lerpf(fall[k0], fall[k0 + 1], q - float(k0)), lerpf(least[a], least[b], t) - 0.25)
+			y0 = lerpf(VoxelOverworld.UPPER_WATER_Y, y0, _ss(0.0, REACH_FOOT_M, VoxelOverworld.UPPER_FOOT_Z - z))
+		return lerpf(_up_base, y0, _ss(0.0, REACH_JOIN_M, inside))
 	var o := PackedFloat64Array()
 	o.resize(O_N)
 	_river(x, z, o)

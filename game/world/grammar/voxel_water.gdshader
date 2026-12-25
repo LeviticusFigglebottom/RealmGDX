@@ -114,6 +114,16 @@ float lace(vec2 p, float amount) {
 	return net * smoothstep(0.02, 0.12, k);
 }
 
+// Foam along a slow bank: soft scraps and beads of it where it gathers, none for long stretches. A net there read as cracks in glass.
+float scraps(vec2 p, float amount) {
+	vec2 w = p + (vec2(tnoise(p * 1.1), tnoise(p * 1.1 + 9.0)) - 0.5) * 0.6;
+	float where = smoothstep(0.50, 0.72, tnoise(p * 0.45 + 21.0));
+	float body = tnoise(w * 3.1) * 0.6 + vnoise(w * 8.7 + 5.0) * 0.4;
+	float bead = smoothstep(0.02, 0.10, cell_edge(w * 9.0, 0.0));      // bubbles, close together
+	float t = 0.80 - amount * 0.36;
+	return smoothstep(t, t + 0.16, body) * where * mix(0.55, 0.95, bead);
+}
+
 // Foam on a run of fast water: threads and patches drawn out down the stream, never a net (a net there is cracked ice).
 float threads(vec2 p, vec2 dir, float amount) {
 	vec2 d = dir * 0.20;
@@ -354,7 +364,10 @@ void fragment() {
 		if (want > 0.02) {
 			float fast = smoothstep(0.35, 0.95, run);
 			if (fast < 0.99) {
-				foam = mix(lace(a0, want), lace(a1, want), w1) * (1.0 - fast);
+				float much = smoothstep(0.55, 0.95, want);          // only where the water boils is there enough of it for a sheet with holes
+				foam = much > 0.0 ? mix(lace(a0, want), lace(a1, want), w1) * much : 0.0;
+				foam += much < 1.0 ? mix(scraps(a0, want), scraps(a1, want), w1) * (1.0 - much) : 0.0;
+				foam *= 1.0 - fast;
 			}
 			if (fast > 0.01) {
 				foam += mix(threads(a0, dir, want), threads(a1, dir, want), w1) * fast;
