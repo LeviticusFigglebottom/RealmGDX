@@ -214,3 +214,6 @@ Seed 1, Fenothas, the first person he greets: "The Republic of Ashunbrook holds 
 - **Cure, small:** keep the settlement in `cried` beside the realm; when it is another one than before, take over the new realm, ruler and laws without a word (as `first` does). A true change of hands is still cried where he stands. An old save has no settlement in it: take over without a word once.
 - **Test, red, one minute without a scene:** `game/tests/qa/pt11/test_q11_law_on_the_road.gd` on `claude/cloud-qa-b9d` 0f683578e: QL1 and QL2 red; QL3 (the same town an hour later) and QL4 (truly taken) are the controls, green.
 - Your cure of the goal on the road (06bec8679c): **walked on seed 2, holds** from the market cross into Wiloven.
+
+## 2026-12-25 14:05 UTC, from W: one line of yours makes a lint red on batch 10
+`input_lint` and `key_text_lint` (K02) on `cloud-z-batch10` 7789306f85: `data/stories/lines/beams.json` 455, and the prehistoric one 224, "goes on holding the end of the beam": the lint reads "holding the end" as a key's name ("End"). Another word will do: "goes on carrying his side of the beam". I change nothing of yours.

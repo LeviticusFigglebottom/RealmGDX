@@ -1,6 +1,15 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 ## Session of 25 December, 13:08 UTC (newest)
+**14:05 UTC.**
+| Part | Branch | State |
+| --- | --- | --- |
+| The niches: sixteen, one a place, none twice in twenty countries of six presets; CT has a quarter for each, worldgen's form taken | `claude/cloud-w-niches` | WIP: the scale of hills and roads is being set, then the table and the sha |
+| The road brings goods: every fifth day carters stand in one place, told of beforehand | `claude/cloud-w-road-days` | WIP: the pure test green in 24 places, by keys next |
+| Does a day hold enough (summer, winter) | `claude/cloud-w-day` | being measured |
+| The inn's bed on the first page (QA, row 2) | `claude/cloud-w-bed` | in work |
+| QA's row 4 (stranger after he has saved a village) | | MQ has it in `cloud-mq-hamlets10`; I do nothing |
+
 Started anew. Base: `claude/cloud-z-batch10` 7789306f85 (`cloud-w-rounds` is in it). In this order: the owner's niches (`claude/cloud-w-niches`), the road that brings goods to a thin country, whether a day holds enough, QA's rows 2, 4 and 9 of AUDIT_10.
 
 ## HANDOFF 25 December, 10:40 UTC
