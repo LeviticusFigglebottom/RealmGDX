@@ -3157,7 +3157,7 @@
     "screen.map.sky_stars": "Overhead: {stars}.",
     "screen.map.tide.high": "The tide is in.",
     "screen.map.tide.low": "The tide is out.",
-    "screen.map.souls": "{n} souls, its farmers counted",
+    "screen.map.souls": "{n} souls",
     "screen.map.stand": "Where you stand",
     "screen.map.stand_below": "Underground, below {place}.",
     "screen.map.stand_by": "By {place}.",
