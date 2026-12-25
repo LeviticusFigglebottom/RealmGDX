@@ -402,3 +402,4 @@
 - 2026-12-25 00:17 UTC: **for Z and T, claude/pc-country-on 4d04747b (country on and off alike): a save written behind play holds another moment's market: grain 212 at 2658 when it was asked for, 20 at 2977 in the file (test_valley_save_behind_play V1, ECON valley_surfaces.market); all else is right.** Rows of the switch so far here: 20 green, none red by the switch. RES_1224_233500_switch-first-a_gt4.
 - heartbeat 2026-12-25 00:22 UTC (running: 1224_233500_switch-first-b_gt4 test_site_puzzles_by_hand,1224_233500_switch-mixed-3_gt4 test_talk_face_valley; 5 waiting)
 - 2026-12-25 00:31 UTC: lead's word of 19:32 ET read. **GT4 has switch-mixed-3 whole (45 suites), then switch-mixed-1 unless somebody claims it first.** First-b's puzzles by hand still run here.
+- heartbeat 2026-12-25 00:40 UTC (running: 1224_233500_switch-first-b_gt4 test_site_puzzles_by_hand,1224_233500_switch-mixed-3_gt4 test_arrival_view; 37 waiting)
