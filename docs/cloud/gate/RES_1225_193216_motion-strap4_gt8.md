@@ -1,4 +1,4 @@
-# Result 1225_193216_motion-strap4_gt8 (part, 1 to come, 19:49 UTC, by GT8)
+# Result 1225_193216_motion-strap4_gt8 (final, 19:52 UTC, by GT8)
 - branch: claude/prod-motion-mount@70b9dff0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,7 @@
 | test_ride_pose | **FAIL** | 1 | 41 | 0 | 1 |
 | test_saddle_pass | PASS | 0 | 190 | 0 | 0 |
 | test_valley_mounts | **FAIL** | 2 | 255 | 0 | 2 |
+| test_valley_saddle | PASS | 0 | 383 | 0 | 2 |
 
 **test_every_script_loads** (rc=0, 144 s)
 ```
@@ -47,6 +48,11 @@ SUMMARY 60/61
   [FAIL] SWING :: forward held meanwhile rides her on the way she faces — she turned 0.00 rad at most and went 0.05 m
   [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 119.7 us, idle 4.1 us, live average 214.3 us
 SUMMARY 110/112
+```
+
+**test_valley_saddle** (rc=0, 383 s)
+```
+VALLEY_SADDLE_SUMMARY: passed=55 failed=0
 ```
 
 **Taken by GT8, 19:36 UTC: test_ride_pose, test_getting_on, test_every_script_loads, test_valley_mounts, test_n_horse_e2e, test_valley_saddle, test_saddle_pass.** What is not named here is not mine.
@@ -178,4 +184,6 @@ GETTING ON: 13 checks, 0 failed
   [PASS] SWING :: Reduce Camera Motion: the view is on her heading at once
   [PASS] SWING :: planted: a view that jumps is over the measure — 3.14 rad
 ```
+
+**The SWING row is not chance:** 0.05 m is to the centimetre what GT3 has on mount2 (1225_171451); on the swing commits of noon (GT3, GT5) she went 3.15 to 3.88 m. So with forward held while he gets on, she no longer starts, on this branch.
 
