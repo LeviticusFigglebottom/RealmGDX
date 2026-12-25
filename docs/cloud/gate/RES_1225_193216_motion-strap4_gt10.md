@@ -6,6 +6,8 @@
 
 **test_ride_pose: the one MOUNT row red still: the left hand is 0.364 m off at 0.38 of the way (0.294 at 0.82 on a9ca0dd7).** The trace lines stand below. STRAP, HELD and DISMOUNT are green.
 
+**test_getting_on, test_every_script_loads, test_saddle_pass, test_valley_saddle, test_n_horse_e2e: see the table. test_valley_mounts, three rows red:** SWING "forward held meanwhile rides her on the way she faces": she went 0.06 m (the same row is red three times on the hub today with 0.05 m, so not by chance); MAUD, "beside her the prompt is to talk with her"; PERF 131.4 us for 100, a clock with two games beside.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_ride_pose (MOUNT_TRACE_1) | 70b9dff0 | **FAIL** rc=1 | 50 | 3.3 | 0 |
