@@ -4,6 +4,24 @@
 
 taken by GT6: suites test_elbows, test_worn_tools, test_headgear, test_body_rules, test_prop_solids, and test_place_bodies_stand parts 1 (lighthouse to wayshrine) and 2 (shepherd_hut to peat_cuttings), 06:05 UTC. **What is not named here is free.**
 
+**test_elbows, EL2 red (native and script alike, the same as GT10's row on 89209f1f): the gap is real, and it is on more people than the row names.** Measured along the arm, on the test's own eight, standing (walking is the same within 1 cm; right and left too), in cm from the joint towards the shoulder. A centimetre counts as open when no face of the upper arm or the forearm crosses it:
+
+| who | forearm's skin goes up to | upper arm's skin begins at | open between |
+|---|---|---|---|
+| hearthfolk, girl | 1.1 | 10.6 | **8 to 9 cm** of an upper arm of 22 |
+| hearthfolk, woman | 3.0 | 9.4 | **5 to 6 cm** |
+| hearthfolk, boy | 2.3 | 8.7 | **5 cm** |
+| hearthfolk, man | 4.3 | 8.2 | **3 cm** |
+| fjordfolk, man | 3.5 | 6.2 | **2 cm** |
+| fjordfolk elder woman, wellfolk woman, clanfolk elder man | 2.4 to 4.2 | 1.7 to 3.2 | closed |
+
+- The bones are right (EL1 green, 1.1 cm at most): it is the upper arm's skin that stops short, not a joint pulled apart.
+- Nothing is overlooked: each of them is one mesh with one surface, and counting shared corners changes no number.
+- `SKIN_M` = 0.075 lets the fjordfolk man through (0.064) though 2 cm are open on him. The row could ask for the open stretch itself instead of the nearest corner.
+- What stops it I have not found. By reading, `figure_body.gd:450` lays the upper arm down to 0.2 over the elbow for everybody, and the rolled sleeve (lines 470 to 478) paints its lower 55 % as skin; the open stretch lies within that part. Whether all five wear rolled sleeves I did not check; that is where I would look first.
+
+test_worn_tools, test_body_rules, test_headgear and test_prop_solids are answered in the table.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_elbows | 9e03991f | **FAIL** rc=2 | 50 | 3.2 | 0 |
