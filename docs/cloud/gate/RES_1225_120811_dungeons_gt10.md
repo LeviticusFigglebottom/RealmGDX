@@ -1,6 +1,6 @@
-# Result 1225_120811_dungeons_gt10 (part, 2 to come, by GT10)
+# Result 1225_120811_dungeons_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-mouths @ 0325cc40; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT10, 12:08 UTC, whole, first on this box: test_mouths_walked with SEED=1, SEED=2 and SEED=3 (one run each).**
 
@@ -10,6 +10,7 @@
 |---|---|---|---|---|---|
 | test_mouths_walked (SEED_1) | 0325cc40 | pass | 586 | 5.7 | 0 |
 | test_mouths_walked (SEED_2) | 0325cc40 | **FAIL** rc=1 | 594 | 5.7 | 0 |
+| test_mouths_walked (SEED_3) | 0325cc40 | **FAIL** rc=1 | 572 | 5.6 | 0 |
 
 test_mouths_walked (SEED_1) @ 0325cc40, lines asked for:
 ```
@@ -63,6 +64,45 @@ FAIL W1 never held up more than 3.02 s
 FAIL W2 W4 at the foot of 11 of 12 there is a prompt, the key takes him into that dungeon and out before the same mouth
 ok   W3 the plant: a wall across the way is told
 MOUTHS WALKED: FAILED (4 checks, 3 failed)
+WARNING: 1415 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_mouths_walked (SEED_3)** @ 0325cc40 (rc=1, 572 s)
+```
+FAIL W1 never held up more than 0.58 s
+MOUTHS WALKED: FAILED (4 checks, 1 failed)
+```
+
+test_mouths_walked (SEED_3) @ 0325cc40, lines asked for:
+```
+WARNING: roadside: no verge for the fingerpost at junction_14
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] _signposts (res://world/roadside/region_roadside.gd:644)
+         [1] setup (res://world/roadside/region_roadside.gd:68)
+         [2] prepare (res://world/region/region_pager.gd:361)
+         [3] build_valley (res://scenes/valley/valley_world.gd:357)
+         [4] _ready (res://scenes/valley/living_valley.gd:636)
+         [5] _run (res://world/region/tests/test_mouths_walked.gd:193)
+--- seed 3, the country of number 2, 12 mouths
+     barrow entrance_site_1: walked; longest held up 0.07 s
+     abandoned_mine entrance_site_2: walked; longest held up 0.07 s
+     cave_mouth entrance_site_3: walked; longest held up 0.07 s
+     sinkhole entrance_site_4: walked; longest held up 0.07 s
+     ice_cave entrance_site_5: walked; longest held up 0.17 s
+     ruined_tower entrance_site_6: walked; longest held up 0.15 s
+     crypt entrance_site_7: walked; longest held up 0.12 s
+     monster_lair entrance_site_8: walked; longest held up 0.07 s
+     sinkhole entrance_site_9: walked; longest held up 0.07 s
+     sinkhole entrance_site_10: walked; longest held up 0.07 s
+     cave_mouth entrance_site_11: walked; longest held up 0.18 s
+     abandoned_mine entrance_site_12: walked; longest held up 0.58 s at (852.91, 76.25999, -356.66)
+ok   W1 12 of 12 mouths walked in and out by the forward key
+FAIL W1 never held up more than 0.58 s
+ok   W2 W4 at the foot of 12 of 12 there is a prompt, the key takes him into that dungeon and out before the same mouth
+ok   W3 the plant: a wall across the way is told
+MOUTHS WALKED: FAILED (4 checks, 1 failed)
 WARNING: 1415 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```
