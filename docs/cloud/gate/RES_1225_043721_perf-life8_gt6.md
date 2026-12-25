@@ -4,6 +4,9 @@
 
 taken by GT6: suites test_every_script_loads, test_wild_country_places, test_wild_country_nests, test_places_apart, test_wild_places_data, 04:39 UTC. **What is not named here is free.**
 
+**test_wild_places_data, 18 of 19, a line of text and not perf's:** WD19 (new in batch 8, 3a3140e7) wants every loss of money on the road to name the sum. One of 14 does not: `data/surfacing/wild_encounters.json:107`, "talk", `lose`, `"money": "-duty"`: "He shows you all of them, one by one, slowly. Every one is good. You pay the duty and have lost the time." It came with the Free Cities' guild quarrel (0f81cdc8, 23 December). "You pay {duty}, ..." cures it. For Z, whose batch joins the two.
+**test_wild_country_nests, 7 of 8, new on this tree:** WN1, `country_saiga_flats` at (-103, -388) stands nearer to one of the country's places than its own rule allows (80 m, `place_clear_m`). Green on 0e188984, 5ab585d8, 0b59c99d, dd142609 and 8f9e60ba; the dens lie elsewhere on this tree. A trace that names the place is under way.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | c93964e1 | pass | 114 | 3.0 | 0 |
