@@ -46,6 +46,7 @@
   "find_row": "{label}: {house}",
   "find_open": "{keeper}, {hours}. Open now.",
   "find_shut": "{keeper}, {hours}. Shut now.",
+  "find_shut_why": "{keeper}, {hours}. Shut now: {why}.",
   "find_none": "{label}: none here",
   "find_other": "The nearest is in {other}.",
   "find_nowhere": "None in this country, that anybody knows of.",

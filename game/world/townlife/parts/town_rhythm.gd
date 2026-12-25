@@ -353,6 +353,14 @@ func rhythm_at(tl: Object, lv: Node, sid: String) -> Dictionary:
 	return _cache
 
 
+## Whether he is where Belorgard's bells carry (rhythm.json bells.heard_m from its market cross). In the wide country the other places
+## have their own (TownCity._bell); without it whoever is walked is the one town there is.
+static func heard(lv: Node) -> bool:
+	if TownLife.planted == "home_bell" or not WildEncounters.is_country(lv):
+		return true
+	return TownCity._where(lv).length() <= float((doc().get("bells", {}) as Dictionary).get("heard_m", 250))
+
+
 ## The bells on the HUD: when the valley clock crosses a bell's hour in the town the player walks (Belorgard), its
 ## words once per bell per day; after a jump (a night's sleep) only the latest bell crossed.
 func tick(tl: Object, lv: Node, _dt: float) -> void:
@@ -381,7 +389,7 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	for k: String in _rung.keys():
 		if int(k.get_slice(":", 0)) < today - 1:
 			_rung.erase(k)
-	if ring.is_empty():
+	if ring.is_empty() or not heard(lv):
 		return
 	# The first hour's notice budget (docs/cloud/AUDIT1_ORDERS.md item 7): the bells are this system's words, so they
 	# stay silent until the player has first used one of the town's businesses.

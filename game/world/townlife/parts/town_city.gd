@@ -470,6 +470,11 @@ static func guest_line(lv: Node, crowd: SettlementCrowd, a: SettlementCrowd.Agen
 
 # ------------------------------------------------------------------ the bells
 
+## A village has a bell of its own as a city has (rhythm.json bells.tier_min); a hamlet has none.
+static func _has_bell(rec: Dictionary) -> bool:
+	return CityDay.has_day(rec) or TownCatalog.tier_index(String(rec.get("tier", ""))) >= TownCatalog.tier_index(String((TownRhythm.doc()["bells"] as Dictionary).get("tier_min", "village")))
+
+
 ## The town's bell in words, where he stands within its walls: as the home valley's (TownRhythm.tick), and like it silent until he
 ## has used one of the world's houses. The dusk bell speaks of tomorrow's market.
 func _bell(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> void:
@@ -480,7 +485,7 @@ func _bell(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> void:
 		return
 	var here: SettlementCrowd.Town = null
 	for tw: SettlementCrowd.Town in crowd.towns:
-		if at.distance_to(tw.rec["pos"]) <= maxf(float(tw.rec.get("radius", 0.0)), 40.0) + 20.0 and CityDay.has_day(tw.rec):
+		if at.distance_to(tw.rec["pos"]) <= maxf(float(tw.rec.get("radius", 0.0)), 40.0) + 20.0 and _has_bell(tw.rec):
 			here = tw
 	var s: Object = lv.get(&"session")
 	if here == null or s == null or (TownLifeLog.of(s).slot(TownLife._slot(lv))["biz"] as Dictionary).is_empty():
@@ -496,7 +501,7 @@ func _bell(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> void:
 	if ring.is_empty():
 		return
 	var line := String(ring.get("words", ""))
-	if String(ring["id"]) == "dusk" and market_held(tl, lv, sid, floori(now / 1440.0) + 1):
+	if String(ring["id"]) == "dusk" and CityDay.has_day(here.rec) and market_held(tl, lv, sid, floori(now / 1440.0) + 1):
 		var from := villages_words(crowd, sid)
 		if from != "":
 			line = TownModel.fill(String((doc()["market"] as Dictionary)["eve"]), {"town": String(town.get("name", "")), "villages": from})

@@ -32,6 +32,8 @@ var _card: InteractionCardPresenter = null
 var _talk: Dictionary = {}         # the business whose card is open
 var _page := "main"
 var _lv: Node = null
+var _night := {}                   # the night in a bed of a house's shelf, while it lasts: {b, row, slept, over} (take_bed)
+static var planted := ""           # tests: "shelf" (no bed on the first page, he wakes on the price list), "home_bell", "no_why": as it was
 
 
 func _init() -> void:
@@ -274,6 +276,18 @@ func is_open_now(lv: Node, biz: Dictionary) -> bool:
 	return TownModel.is_open(biz, hour_of(lv), crises_at(lv, String(biz["sid"])), rhythm_at(lv, String(biz["sid"])))
 
 
+## Why a house is shut at an hour it else keeps: "rest" (the town's day of rest), "curfew"; "" when it is open or its own hours say it
+## already. In words: town_life.json `why_*`, `closed_*`.
+func shut_why(lv: Node, b: Dictionary) -> String:
+	if is_open_now(lv, b) or planted == "no_why":
+		return ""
+	var rh := rhythm_at(lv, String(b["sid"]))
+	var h: Dictionary = (rh.get("hours", {}) as Dictionary).get(String(b["kind"]), {})
+	if bool(h.get("shut", false)) and bool(rh.get("rest_day", false)) and String(b["kind"]) in ((TownRhythm.doc().get("rest", {}) as Dictionary).get("shut", []) as Array):
+		return "rest"
+	return "curfew" if bool(rh.get("curfew", false)) and TownModel.is_open(b, hour_of(lv), crises_at(lv, String(b["sid"]))) else ""
+
+
 ## The town's rhythm today (market day, feast, curfew: TownRhythm when the part is in), {} without it.
 func rhythm_at(lv: Node, sid: String) -> Dictionary:
 	var h: Object = handlers.get("rhythm", null)
@@ -353,7 +367,9 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	if b.is_empty():
 		return ""
 	var v := vars_of(lv, b)
-	return TownModel.fill(TownCatalog.word("prompt_open" if is_open_now(lv, b) else "prompt_closed"), v)
+	var why := shut_why(lv, b)
+	v["why"] = TownCatalog.word("why_" + why)
+	return TownModel.fill(TownCatalog.word("prompt_open" if is_open_now(lv, b) else ("prompt_closed" if why == "" else "prompt_closed_why")), v)
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
@@ -427,7 +443,8 @@ func present_main(lv: Node, extra: String) -> Dictionary:
 	return _present_main(lv, extra)
 
 
-func _present_main(lv: Node, extra: String) -> Dictionary:
+## `woke`: it is the morning after a night in this house, and nobody greets him as if he came in at the door.
+func _present_main(lv: Node, extra: String, woke := false) -> Dictionary:
 	var b := _talk
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
@@ -440,19 +457,25 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 	if banned(st):
 		body = TownModel.fill(TownCatalog.word("banned_body"), v)
 	elif not open:
-		body = TownModel.fill(TownCatalog.word("closed_body"), v)
+		var why := shut_why(lv, b)
+		body = TownModel.fill(TownCatalog.word("closed_body" if why == "" else "closed_" + why), v)
+	elif woke:
+		body = TownModel.fill(_one_of("woke_keeper", today(lv) + int(b.get("index", 0))), {"keeper": String(b["keeper"]).get_slice(" ", 0)}) if String(b["keeper"]) != "" else ""
 	else:
 		body = TownModel.greeting(b, crises, today(lv))
 	for hb: String in handlers.keys():
 		if (handlers[hb] as Object).has_method(&"extra_body"):
 			var line := String((handlers[hb] as Object).call(&"extra_body", self, lv, b, st))
 			if line != "":
-				body = line + ("\n\n" + body if body != "" else "")
+				body = line + ("\n\n" + body if body != "" and not woke else "")
 	if extra != "":
 		body = extra + ("\n\n" + body if body != "" else "")
 	var money := money_of(s, slot)
 	var refuses := manner_of(lv, b) == "refuse"           # cloud X roles: he serves nobody the watch is asking for (his line: TownDuties)
 	if open and not banned(st) and not refuses:
+		var bed := bed_offer(lv, b) if lets_beds(b) and planted != "shelf" else {}
+		if not bed.is_empty():
+			choices.append({"id": "bed", "text": bed["text"], "enabled": bed["enabled"], "hint": bed["hint"]})
 		if not TownModel.rows_of(b, crises).is_empty():
 			choices.append({"id": "buy", "text": TownCatalog.word("buy"), "enabled": true, "hint": TownCatalog.word("buy_hint")})
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
@@ -578,6 +601,11 @@ func choose(lv: Node, id: String) -> Dictionary:
 		_present_buy(lv, "")
 	elif id == "sell":
 		_present_sell(lv, "")
+	elif id == "bed":
+		var bed := bed_offer(lv, _talk)
+		out = take_bed(lv, _talk, String(bed["id"])) if bool(bed.get("enabled", false)) else {"ok": false, "text": String(bed.get("hint", ""))}
+	elif id.begins_with("buy:") and planted != "shelf" and TownModel.sleeps(TownModel.row_of(_talk, id.substr(4), crises_at(lv, String(_talk["sid"]))).get("use", {})):
+		out = take_bed(lv, _talk, id.substr(4))
 	elif id.begins_with("buy:"):
 		out = buy(lv, _talk, id.substr(4))
 		_present_buy(lv, String(out.get("text", "")))
@@ -654,6 +682,99 @@ func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 	_minded(lv, b, "slept" if TownModel.sleeps(r.get("use", {})) else "bought", TownMemory.thing(String(r["words"])))
 	var text := TownModel.fill(TownCatalog.word("bought"), {"item": String(r["words"]), "price": price, "money": mw})
 	return {"ok": true, "text": text, "price": price, "row": row_id, "applied": applied}
+
+
+## Whether the house's own trade is beds (duties.json `bed`, `own`), so that its first page offers one.
+static func lets_beds(b: Dictionary) -> bool:
+	return String(b["kind"]) in (TownDuties.row_of("bed").get("own", []) as Array)
+
+
+## The bed a house offers him now, {} where none is on its shelf: the cheapest that is left, {id, item, price, text, enabled, hint}. The
+## hint names the dearest room that is left; or why he gets no bed now, and what he can do about it. It is a ware like the others
+## (`take_bed` buys it): its price and its night are the shelf's.
+func bed_offer(lv: Node, b: Dictionary) -> Dictionary:
+	var slot := _slot(lv)
+	var st := state_of(lv, b)
+	var crises := crises_at(lv, String(b["sid"]))
+	var buffs := TownLifeLog.of(lv.get(&"session")).buffs_at(slot, now_min(lv))
+	var mw := String(TownCatalog.top().get("money_word", ""))
+	var beds: Array = []
+	var left := 0
+	for r: Dictionary in TownModel.rows_of(b, crises):
+		if TownModel.sleeps(r.get("use", {})):
+			var n := int((st["stock"] as Dictionary).get(String(r["id"]), 0))
+			left += n
+			beds.append({"id": String(r["id"]), "item": String(r["words"]), "price": row_price(lv, b, r, crises, int(st.get("friend", 0)), buffs), "left": n})
+	if beds.is_empty():
+		return {}
+	if left > 0:
+		beds = beds.filter(func(x: Dictionary) -> bool: return int(x["left"]) > 0)
+	beds.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["price"]) < int(y["price"]))
+	var out: Dictionary = beds[0]
+	var best: Dictionary = beds[-1]
+	var money := money_of(lv.get(&"session"), slot)
+	var v := {"item": out["item"], "price": out["price"], "money": mw, "have": money, "better": best["item"], "better_price": best["price"], "buy": TownCatalog.word("buy")}
+	var no := TownCatalog.word("hint_shut") if not is_open_now(lv, b) else (TownModel.fill(TownCatalog.word("banned_body"), vars_of(lv, b)) if banned(st) else no_bed(lv))
+	if no == "" and left <= 0:
+		no = TownCatalog.word("bed_none")
+	if no == "" and money < int(out["price"]):
+		v["work"] = _paid_work(b, st, today(lv))
+		no = TownModel.fill(TownCatalog.word("bed_poor" if v["work"] == "" else "bed_poor_work"), v)
+	if no != "" and ValleyRest.fight_refusal(lv, slot) == "" and is_open_now(lv, b) and String(b["sid"]) != VALLEY_SID \
+			and String(TownDuties.house_of(self, lv, String(b["sid"]), "bed").get("bid", "")) == String(b["bid"]):
+		no += " " + TownCatalog.word("bed_bench")          # the row of the seat by the fire is on this card (TownDuties)
+	out["text"] = TownModel.fill(TownCatalog.word("bed_row"), v)
+	out["enabled"] = no == ""
+	out["hint"] = no if no != "" else TownModel.fill(TownCatalog.word("bed_hint" if int(best["price"]) == int(out["price"]) else "bed_hint_better"), v)
+	return out
+
+
+## What the house itself pays an honest hand for today, by its row's name; "" when there is nothing.
+static func _paid_work(b: Dictionary, st: Dictionary, day: int) -> String:
+	for a: Dictionary in (TownCatalog.kind(String(b["kind"])).get("acts", []) as Array):
+		if int((st.get("done", {}) as Dictionary).get(String(a["id"]), -1)) != day and (a.get("effects", []) as Array).any(func(e: Dictionary) -> bool: return int(e.get("coin", 0)) > 0):  # theme-lint: ok (the effect schema key)
+			return String(a["label"])
+	return ""
+
+
+## A night in a bed of the shelf: bought as any ware (`buy`), the card down while he sleeps, and in the morning the house's first page
+## with a word of the night. The hours may pass behind the loading card: then the page comes when they are over (_night_over).
+func take_bed(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
+	put_down()
+	_night = {"b": b, "row": TownModel.row_of(b, row_id, crises_at(lv, String(b["sid"])))}
+	var out := buy(lv, b, row_id)
+	if not (out.get("applied", []) as Array).any(func(a: Dictionary) -> bool: return String(a["key"]) == "sleep" and bool(a["ok"])):
+		_night = {}
+		_lv = lv
+		_talk = b
+		_present_main(lv, String(out["text"]))
+	elif bool(_night.get("over", false)):
+		_morning(lv)
+	else:
+		_night["slept"] = true
+	return out
+
+
+func _night_over(lv: Node) -> void:
+	if bool(_night.get("slept", false)):
+		_morning(lv)
+	elif not _night.is_empty():             # `buy` is not done with its books yet
+		_night["over"] = true
+
+
+func _morning(lv: Node) -> void:
+	_lv = lv
+	_talk = _night["b"]
+	var good: bool = ((_night["row"] as Dictionary).get("use", {}) as Dictionary).has("buff")
+	_night = {}
+	var n := today(lv) + int(_talk.get("index", 0))
+	var sky := String((TownCatalog.top().get("woke_sky", {}) as Dictionary).get(WeatherActs.state(lv.get(&"session")), ""))
+	_present_main(lv, TownModel.fill(TownCatalog.word("woke"), {"slept": _one_of("woke_good" if good else "woke_plain", n), "clock": ValleyRest.clock_text(_minute(lv)), "sky": sky}).strip_edges(), true)
+
+
+static func _one_of(key: String, n: int) -> String:
+	var a: Array = TownCatalog.top().get(key, [])
+	return String(a[posmod(n, a.size())]) if not a.is_empty() else ""
 
 
 ## Cloud X: the keeper of `b` keeps him in mind for it (TownMemory), in the country's towns.
@@ -931,7 +1052,10 @@ func _sleep(lv: Node, slot: int, b: Dictionary) -> bool:
 	var after := int((sf.call(&"player_state", slot) as Dictionary).get("rest_count", 0))
 	if after <= before:
 		return false
-	ValleyOrientation.after_rest(lv, before, _woken.bind(lv, slot, before, String(b.get("name", ""))))
+	var place := String(b.get("name", ""))
+	ValleyOrientation.after_rest(lv, before, func() -> void:
+		_woken(lv, slot, before, place)
+		_night_over(lv))
 	return true
 
 

@@ -1795,6 +1795,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_town_home_country"; Script = "res://tests/townlife/test_town_home_country.gd" },
         @{ Name = "test_town_every_house"; Script = "res://tests/townlife/test_town_every_house.gd" },
         @{ Name = "test_town_near_places"; Script = "res://tests/townlife/test_town_near_places.gd" },
+        # Cloud W: the bed on the first page of a country inn, the morning after, the bell of the town he lies in, a shut shop's why (about 5 min).
+        @{ Name = "test_town_inn_bed"; Script = "res://tests/townlife/test_town_inn_bed.gd" },
         # Cloud CT days: a stranger lives three days in a country town by player commands; day 3 has what day 1 had not (about 15 to 25 minutes: run it with --timeout 2400).
         @{ Name = "test_town_three_days"; Script = "res://tests/townlife/test_town_three_days.gd" },
         # Cloud CT: two crisis matters lived over three days (unrest the Chronicle has by itself, a fire lit in it), and one whose crisis ends half way.

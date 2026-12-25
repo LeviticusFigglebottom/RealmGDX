@@ -629,16 +629,17 @@ func open_inn_card(pt: Dictionary) -> Dictionary:
 	var s := _session()
 	var sf: ValleySurfaces = s.get(&"surfaces")
 	var rec: Dictionary = pt["rec"]
-	var rate := bed_rate(rec, pt["service"], _chronicle())
+	var bed := TownEvening.door_bed(host, String((pt["service"] as Dictionary).get("building", "")))      # the house's own shelf has the price, where it has one
+	var rate := int(bed.get("price", 0)) if not bed.is_empty() else bed_rate(rec, pt["service"], _chronicle())
 	var keeper := String(pt.get("seller", ""))
-	_card_ctx = {"kind": "bed", "pt": pt}
+	_card_ctx = {"kind": "bed", "pt": pt, "bed": String(bed.get("id", ""))}
 	_ensure_card()
 	var res := _card.present(_with_material({"title": word("bed_title"), "subtitle": place_name(rec),
 		"body": (word("bed_body") % keeper) if keeper != "" else word("bed_body_anon"),
 		"facts": [{"k": word("fact_night"), "v": word("money") % rate}, {"k": word("fact_purse"), "v": word("money") % sf.coin_of(_slot())}],
 		"choices": TownEvening.door_rows(host, String((pt["service"] as Dictionary).get("building", ""))) + [      # lane N: who sits there, and the house's own counter
-			{"id": "sleep", "text": word("sleep"), "enabled": sf.coin_of(_slot()) >= rate,
-				"hint": word("sleep_hint")},
+			{"id": "sleep", "text": bed.get("text", word("sleep")), "enabled": bed.get("enabled", sf.coin_of(_slot()) >= rate),
+				"hint": bed.get("hint", word("sleep_hint"))},
 			{"id": "chest", "text": word("chest"), "enabled": host != null and host.get(&"valley_gear") is ValleyGear, "hint": word("chest_hint")},
 			{"id": "leave", "text": word("not_tonight"), "enabled": true, "hint": ""},
 		], "show_hints": true}))
@@ -682,7 +683,11 @@ func _on_choice(id: String) -> void:
 			vg.open_shop(ItemSources.keeper_for(sold))
 		return
 	if id == "sleep":
+		var bed := String(_card_ctx.get("bed", ""))
 		close_card()
+		if bed != "":
+			TownEvening.bed_from_door(host, String((pt["service"] as Dictionary).get("building", "")), bed)
+			return
 		rest_here(pt)
 		return
 	if id.begins_with(TownEvening.PART + ":"):

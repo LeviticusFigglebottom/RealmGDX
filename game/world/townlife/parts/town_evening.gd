@@ -297,6 +297,18 @@ static func door_rows(host: Node, building: String) -> Array:
 	return out + [_choice("counter", TavernEvening.word("counter", {"house": biz["name"]}), TavernEvening.word("counter_hint"))]
 
 
+## The bed of the house behind that door, as its own card offers it (TownLife.bed_offer), {} where it has none on its shelf.
+static func door_bed(host: Node, building: String) -> Dictionary:
+	var tl := _life(host)
+	var biz := _business(tl, host, building)
+	return tl.bed_offer(host, biz) if not biz.is_empty() else {}
+
+
+static func bed_from_door(host: Node, building: String, id: String) -> void:
+	var tl := _life(host)
+	tl.take_bed(host, _business(tl, host, building), id)
+
+
 static func from_door(host: Node, building: String, id: String) -> void:
 	var tl := _life(host)
 	var biz := _business(tl, host, building)
@@ -336,13 +348,6 @@ func extra_body(_tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> Stri
 
 static func _choice(id: String, text: String, hint := "", on := true) -> Dictionary:
 	return {"id": PART + ":" + id, "text": text, "enabled": on, "hint": hint}
-
-
-static func _bed_row(tl: TownLife, lv: Node, biz: Dictionary) -> Dictionary:
-	for r: Dictionary in TownModel.rows_of(biz, tl.crises_at(lv, String(biz["sid"]))):
-		if TownModel.sleeps(r.get("use", {})):
-			return r
-	return {}
 
 
 func _stake(biz: Dictionary) -> int:
@@ -396,13 +401,12 @@ func _page(tl: TownLife, lv: Node, biz: Dictionary, said: String) -> void:
 	if not who.is_empty():
 		var cost := mini(who.size() + 1, int(TavernEvening.num("drink_most"))) * int(TavernEvening.num("drink_cost"))
 		choices.append(_choice("drinks", TavernEvening.word("drinks", {"cost": cost, "money": money}), TavernEvening.word("drinks_done" if bool(rec["drinks"]) else "drinks_hint"), not bool(rec["drinks"]) and purse >= cost))
-	var bed := _bed_row(tl, lv, biz)
+	var bed := tl.bed_offer(lv, biz)                       # the house's own, as at its counter
 	var no := tl.no_bed(lv)
 	if bed.is_empty():
 		choices.append(_choice("bed", TavernEvening.word("bed_other", {"keeper": keeper}), no, no == ""))
 	else:
-		var price := tl.row_price(lv, biz, bed, tl.crises_at(lv, String(biz["sid"])), int(tl.state_of(lv, biz).get("friend", 0)), [])
-		choices.append(_choice("bed", TavernEvening.word("bed"), no if no != "" else TavernEvening.word("bed_hint", {"item": bed["words"], "price": price, "money": money}), no == "" and purse >= price))
+		choices.append(_choice("bed", TavernEvening.word("bed"), TavernEvening.word("bed_hint", {"item": bed["item"], "price": bed["price"], "money": money}) if bool(bed["enabled"]) else String(bed["hint"]), bool(bed["enabled"])))
 	choices.append({"id": "back", "text": TavernEvening.word("house"), "enabled": true, "hint": TavernEvening.word("house_hint", {"keeper": keeper})})
 	choices.append({"id": "leave", "text": TavernEvening.word("leave"), "enabled": true, "hint": ""})
 	tl.open_part_page(lv, biz, PART, {"title": TavernEvening.word("title", {"house": biz["name"]}), "subtitle": TavernEvening.word("sub", {"town": tw.rec.get("name", "") if tw != null else "", "clock": ValleyRest.clock_text(ValleyOrientation.visible_minute(lv))}),
@@ -474,11 +478,10 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 				t._pass_time(lv, int(TavernEvening.num("tale_min")))
 			_page(t, lv, biz, String(out["text"]))
 		"bed":
-			var bed := _bed_row(t, lv, biz)
+			var bed := t.bed_offer(lv, biz)
 			if bed.is_empty():
 				return ValleyTownHouse.open(t, lv, TownDuties.row_of("bed"), biz, "")
-			t.put_down()
-			out.merge(t.buy(lv, biz, String(bed["id"])), true)
+			out.merge(t.take_bed(lv, biz, String(bed["id"])), true)
 		"play", "throw", "hold":
 			out["ok"] = _play(t, lv, biz, who, rec, String(out["what"]))
 	return out

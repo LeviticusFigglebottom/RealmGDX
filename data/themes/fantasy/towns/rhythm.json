@@ -118,7 +118,9 @@
   "dawn": [6, 5, 6, 7],
   "noon": 12,
   "dusk": [19, 20, 18, 17],
-  "doc": "Bell hours: dawn and dusk by season (spring, summer, autumn, winter), noon fixed; the curfew bell at curfew.from when a curfew is on.",
+  "tier_min": "village",
+  "heard_m": 250,
+  "doc": "A place of tier_min and up rings its own bell, heard within its walls; Belorgard's is heard heard_m metres from its cross. Bell hours: dawn and dusk by season (spring, summer, autumn, winter), noon fixed; the curfew bell at curfew.from when a curfew is on.",
   "words": {
    "dawn": "The dawn bell rings over {town}. Shutters come down; the day's work begins.",
    "noon": "The noon bell rings over {town}.",
