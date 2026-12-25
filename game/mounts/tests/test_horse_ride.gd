@@ -3,8 +3,9 @@ extends SceneTree
 ##   GAIT     forward trots, sprint canters and breaks into a gallop when held, crouch collects her to a walk, back
 ##            reins her in; each settles at its data speed
 ##   STAMINA  the gallop and canter drain at their rates, the walk and the halt recover; winded she falls from the gallop to
-##            the canter by herself; at 0 she is blown and keeps to a trot until stamina is back to blown_until
-##   FOLK     sprint held, she comes down from the gallop to a short trot by herself before somebody on foot in her way
+##            the canter by herself; that canter she holds for as long as sprint is held; pressed afresh it spurs her,
+##            and only then is she blown at 0 and keeps to a trot until stamina is back to blown_until
+##   FOLK     sprint held, she comes down from the gallop to a walk by herself before somebody on foot in her way, and never stands
 ##   TURN     the turn rate she reaches falls with speed (walk > trot > canter > gallop) and the turn is wider; she
 ##            carries momentum (a released gallop runs on; the travel direction lags the heading in a bend)
 ##   SLOPE    she climbs a 20 degree hill, refuses a 50 degree face and a 2 m drop, and never ends up above the foot
@@ -322,12 +323,19 @@ func _run() -> void:
 	for i in 3000:
 		hb._step(X, true, false, DT, true)
 	_ok("STAMINA", "galloped out she canters on by herself, at the wind the data keeps for it", hb.winded and not hb.blown and hb.gait == &"canter" and absf(hb.stamina - MountData.rf("winded_at", 30.0)) < 12.0, "%s, stamina %.1f" % [hb.gait, hb.stamina])
-	for i in 12000:
+	var wind := hb.stamina
+	_drive(hb, 600.0, X, true)
+	_ok("STAMINA", "sprint held, she holds that canter: ten minutes on she is not blown and no slower", not hb.blown and hb.gait == &"canter" and hb.speed > MountData.gait_speed(&"canter") - 0.05 and hb.stamina >= wind - 0.1,
+		"%s %.2f m/s, stamina %.1f" % [hb.gait, hb.speed, hb.stamina])
+	hb._step(X, false, false, DT, true)
+	for i in 3000:
 		if hb.blown:
 			break
 		blown_at = float(i) * DT
 		hb._step(X, true, false, DT, true)
-	_ok("STAMINA", "cantered out she is blown at 0", hb.blown and hb.stamina <= 0.0, "after %.1f s more, stamina %.1f" % [blown_at, hb.stamina])
+		if i == 120:
+			_ok("STAMINA", "pressed afresh at that canter it spurs her into a gallop", hb.gait == &"gallop", "%s %.2f m/s" % [hb.gait, hb.speed])
+	_ok("STAMINA", "and spurred out she is blown at 0", hb.blown and hb.stamina <= 0.0 and blown_at > 8.0, "after %.1f s, stamina %.1f" % [blown_at, hb.stamina])
 	_drive(hb, 4.0, X, true)
 	_ok("STAMINA", "blown, sprint gives only a trot", hb.gait == &"trot" and hb.speed <= MountData.gait_speed(&"trot") + 0.01, "%s %.2f m/s" % [hb.gait, hb.speed])
 	_drive(hb, 6.0, X, false, true)
@@ -354,18 +362,20 @@ func _run() -> void:
 	hb.winded = false
 	_drive(hb, 8.0, X, true)
 	var full := hb.speed
-	var man := hb.global_position.x + 18.0
+	var man := hb.global_position.x + 24.0
 	var at_him := 99.0
 	for _i in 600:
-		hb.folk_ahead = man - hb.global_position.x
-		if hb.folk_ahead <= HorseBody.FOLK_NEAR:
+		hb.folk_pace = HorseBody.pace_for(man - hb.global_position.x, 0.0, 1.4)
+		if man - hb.global_position.x <= HorseBody.FOLK_NEAR:
 			at_him = hb.speed
 			break
 		hb._step(X, true, false, DT, true)
-	hb.folk_ahead = INF
+	_drive(hb, 1.0, X, true)
+	var behind := hb.speed
+	hb.folk_pace = INF
 	_drive(hb, 5.0, X, true)
-	_ok("FOLK", "she comes down to a short trot before somebody in her way, and goes on once he is past", full > 10.0 and at_him < HorseBody.FOLK_PACE + 0.6 and hb.speed > 10.0,
-		"%.1f, %.1f before him, %.1f after" % [full, at_him, hb.speed])
+	_ok("FOLK", "she comes down to a walk before somebody in her way, walks on behind him, and goes on once he is past", full > 10.0 and at_him < 2.3 and behind > 1.2 and hb.speed > 10.0,
+		"%.1f, %.1f before him, %.1f behind him, %.1f after" % [full, at_him, behind, hb.speed])
 	hb.queue_free()
 
 	# ---- TURN (how she turns; that she slows for a bend is test_horse_gaits' BEND)

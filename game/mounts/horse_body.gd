@@ -47,6 +47,7 @@ const BEND_PACE := 3.9               # m/s, a short trot: her circle is two and 
 const BEND_BRAKE := 6.0              # m/s per second while she does: a turn of 120 degrees where two roads meet, at the full gallop
 static var hill := true              # tests: false = her height eased onto the ground alone
 const FOLK_PACE := 3.9               # m/s, a short trot: past people on foot, whatever her rider asks ...
+const FOLK_WALK := 1.7               # ... and a walk behind those who are right before her: she never stands still for them
 const FOLK_BRAKE := 5.0              # ... and she takes that long a way to come down to it, m/s per second
 const FOLK_NEAR := 3.0               # m before them she is down to it
 static var gathers := true           # tests: false = as it was, she slows for a bend only past 74 degrees
@@ -98,8 +99,10 @@ var uneasy := false                  # lane N: hungry: she paws more than she re
 var breed_speed := 1.0               # cloud WE: her breed (HorseStock.breed; 1.0 for the plain riding horse)
 var breed_drain := 1.0
 var breed_turn := 1.0
-var folk_ahead := INF                # m to the nearest person in her way (ValleyMounts sets it while she is ridden)
-var winded := false                  # the gallop is out of her until she has her wind back: sprint is a canter
+var folk_pace := INF                 # m/s, the most the people in her way let her go (pace_for; ValleyMounts sets it while she is ridden)
+var winded := false                  # the gallop is out of her until she has her wind back: sprint is a canter, and that she holds
+var spurred := false                 # sprint pressed afresh at that canter: the last of her wind, and only this can leave her blown
+var _asked := false                  # sprint, as it was held last tick
 var pace := 1.0                      # what road, gear, breed and rider make of her gaits' speeds, eased (her gait is judged without it)
 var laden := 0.0                     # cloud WE: how full her saddlebags are, 0..1 (ValleyHorseDealings)
 var gait := &"halt"
@@ -385,7 +388,9 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				sprint_t = 0.0
 			elif sprint and not blown:
 				sprint_t += dt
-				g = &"gallop" if sprint_t >= MountData.rf("gallop_after_s", 1.2) and not winded else &"canter"
+				if winded and not _asked and gait == &"canter" and stamina > 0.0:
+					spurred = true
+				g = &"gallop" if spurred or not winded and sprint_t >= MountData.rf("gallop_after_s", 1.2) else &"canter"
 			else:
 				sprint_t = 0.0
 			want = MountData.gait_speed(g) * gear_speed * rider_speed * breed_speed * keep_speed
@@ -396,11 +401,9 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				bending = true
 			elif absf(err) > 1.3:
 				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
-			if ridden and comes == null and is_finite(folk_ahead):
-				var past := sqrt(FOLK_PACE * FOLK_PACE + 2.0 * FOLK_BRAKE * maxf(0.0, folk_ahead - FOLK_NEAR))
-				if past < want:
-					want = past
-					bending = true
+			if ridden and comes == null and folk_pace < want:
+				want = folk_pace
+				bending = true
 			want_rate = clampf(err * 2.5, -max_turn, max_turn)
 			if comes != null:
 				want = minf(comes.speed, MountData.gait_speed(&"trot")) if blown or absf(err) > 1.3 else comes.speed
@@ -472,6 +475,9 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	y = ny if absf(ny - y) > 1.5 else lerpf(y, ny, 1.0 - exp(-16.0 * dt))
 	global_position = Vector3(np.x, y, np.z)
 	_settled = absf(speed) < 0.001 and absf(y - ny) < 0.002 and absf(yaw_rate) < 0.001
+	_asked = sprint
+	if not sprint:
+		spurred = false
 	gait = MountData.band_of(speed / maxf(pace, 0.1), gait)
 	_stamina(dt)
 	idle_t = idle_t + dt if (absf(speed) < 0.05 and mode == &"idle") else 0.0
@@ -524,6 +530,14 @@ func _ashore() -> Vector3:
 	return forward()
 
 
+## The most she goes with somebody on foot `along` m before her middle and `side` m off her line (INF: he is not in her way).
+static func pace_for(along: float, side: float, half: float) -> float:
+	if along <= 0.0 or absf(side) >= half:
+		return INF
+	var low := FOLK_WALK if absf(side) < 0.8 else FOLK_PACE
+	return sqrt(low * low + 2.0 * FOLK_BRAKE * maxf(0.0, along - FOLK_NEAR))
+
+
 func _stamina(dt: float) -> void:
 	var g := MountData.gait(gait)
 	var drain := float(g.get("drain", 0.0))
@@ -534,12 +548,13 @@ func _stamina(dt: float) -> void:
 		if breed_drain != 1.0 or laden > 0.0:
 			drain *= breed_drain * (1.0 + HorseStock.rule("bags", "laden_drain", 0.25) * laden)
 	stamina = clampf(stamina - drain * dt, 0.0, MountData.rf("stamina_max", 100.0))
-	if gait == &"gallop" and stamina <= MountData.rf("winded_at", 30.0):
+	if stamina <= MountData.rf("winded_at", 30.0):
 		winded = true
 	elif winded and stamina >= MountData.rf("fresh_at", 50.0):
 		winded = false
 	if stamina <= 0.0:
 		blown = true
+		spurred = false
 	elif blown and stamina >= MountData.rf("blown_until", 35.0):
 		blown = false
 

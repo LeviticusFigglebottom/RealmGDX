@@ -3,7 +3,7 @@ extends SceneTree
 ## on the ground; the legs go at a horse's beat; and the pace is worth the horse.
 ##   HOOF   slide and height of a planted hoof, strides a second, each gait, slow and fast end, level, up and down 15 degrees
 ##   HILL   ridden up and down a hill at the gallop she runs on it, not in it or over it
-##   PACE   the trot outruns a man who runs his best; a gallop has wind for half a minute, a canter for minutes, and the wind
+##   PACE   the trot outruns a man who runs his best; a gallop has wind for half a minute, a canter for as long as it is asked, and the wind
 ##          comes back at the trot; a better horse is better in just that
 ##   ROAD   2 km with sprint held, as a newcomer rides, against the same 2 km run: she wins clearly
 ##   BEND   a road with bends of 60 degrees every 40 m, sprint held, the rider looking as far ahead as he goes in 0.8 s: she gathers
@@ -178,7 +178,7 @@ func _pace() -> void:
 	var w := _wind("bramble")
 	_ok("PACE", "her trot outruns a man who runs his best", float(w.trot) >= man * 1.2, "%.1f m/s, he %.1f" % [w.trot, man])
 	_ok("PACE", "she gallops for half a minute and more", float(w.gallop) >= 30.0, "%.0f s" % w.gallop)
-	_ok("PACE", "winded, she canters on, for more than a minute and a half", float(w.canter) >= 90.0, "%.0f s" % w.canter)
+	_ok("PACE", "winded, she holds the canter for as long as sprint is held (twenty minutes)", float(w.canter) >= 1199.0, "%.0f s" % w.canter)
 	_ok("PACE", "her wind comes back at the trot", float(w.back) >= 1.0, "%.1f a second" % w.back)
 	var r := _wind("sale_runner")
 	_ok("PACE", "the runner trots faster and lasts longer", float(r.trot) > float(w.trot) and float(r.gallop) > float(w.gallop) * 1.1, "%.1f m/s, %.0f s" % [r.trot, r.gallop])

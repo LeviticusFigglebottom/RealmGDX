@@ -1547,7 +1547,7 @@ func _physics_process(dt: float) -> void:
 			_restore_camera(slot)
 		else:
 			_react_residents(hb)
-			hb.folk_ahead = _folk_ahead(hb, a)
+			hb.folk_pace = _folk_pace(hb, a)
 			_ridden(slot, String(riding[slot]), hb, dt)
 	_accum += dt
 	if _accum >= TICK_S:
@@ -1618,11 +1618,11 @@ func _react_residents(hb: HorseBody) -> void:
 				_remark(res, a, hb)
 
 
-const FOLK_SEEN_M := 18.0            # from the full gallop to a short trot takes her fourteen
+const FOLK_SEEN_M := 24.0            # from the full gallop to a walk takes her eighteen
 
 
-## How far before her the nearest person on foot is in her way (INF: nobody). With a weapon in his hand he drives her on.
-func _folk_ahead(hb: HorseBody, a: RigActor) -> float:
+## The most that people on foot in her way let her go, m/s (INF: nobody is). With a weapon in his hand he drives her on.
+func _folk_pace(hb: HorseBody, a: RigActor) -> float:
 	if hb.speed < 1.0 or a.weapon != null and a.rig != null and not a.rig.stowed:
 		return INF
 	var hp := Vector2(hb.global_position.x, hb.global_position.z)
@@ -1644,7 +1644,7 @@ func _folk_ahead(hb: HorseBody, a: RigActor) -> float:
 
 static func _in_way(to: Vector2, fwd: Vector2, half: float) -> float:
 	var along := to.dot(fwd)
-	return along if along > 0.0 and along < FOLK_SEEN_M and absf(to.cross(fwd)) < half else INF
+	return HorseBody.pace_for(along, to.cross(fwd), half) if along < FOLK_SEEN_M else INF
 
 
 func _remark(res: ValleyResidents, a: ValleyResidents.Agent, hb: HorseBody) -> void:
