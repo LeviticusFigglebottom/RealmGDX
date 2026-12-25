@@ -9,6 +9,7 @@ extends RefCounted
 
 const OPENS := ["healer", "bed", "table", "barrel", "orders"]
 const EDGE_M := 45.0
+const FAVOUR_MIN := 60
 
 ## Planted fault for the tests: the rule as it was, one healer in the world and one table.
 static var planted_home_only := false
@@ -99,6 +100,12 @@ static func _bed(tl: TownLife, lv: Node, r: Dictionary, biz: Dictionary, here: D
 		tl.put_down()
 		tl.pay(lv, -rate)
 		return {"ok": tl._sleep(lv, int(lv.get(&"local_slot")), biz), "text": "", "paid": rate}
+	if sub == "favour":                        # cloud CT: a bed for an hour's work, where the house keeps no inn
+		if why != "" or String(biz["kind"]) in (r.get("own", []) as Array):
+			return {"ok": false, "text": why}
+		tl.put_down()
+		tl._pass_time(lv, FAVOUR_MIN)
+		return {"ok": tl._sleep(lv, int(lv.get(&"local_slot")), biz), "text": "", "paid": 0}
 	for o: Dictionary in ValleyRest.wait_options(now):
 		if String(o["id"]) == sub:
 			tl.put_down()
@@ -108,6 +115,8 @@ static func _bed(tl: TownLife, lv: Node, r: Dictionary, biz: Dictionary, here: D
 		var have := TownLife.money_of(lv.get(&"session"), int(lv.get(&"local_slot")))
 		choices.append({"id": TownDuties.PART + ":bed:sleep", "text": word("bed", "sleep", here).replace("{rate}", str(rate)).replace("{wake}", ValleyRest.clock_text(ValleyOrientation.WAKE_HOUR * 60)),
 			"enabled": why == "" and have >= rate, "hint": why if why != "" else ("" if have >= rate else word("bed", "short", here))})
+		choices.append({"id": TownDuties.PART + ":bed:favour", "text": word("bed", "favour", here).replace("{wake}", ValleyRest.clock_text(ValleyOrientation.WAKE_HOUR * 60)),
+			"enabled": why == "", "hint": why if why != "" else word("bed", "favour_hint", here)})
 	for o2: Dictionary in ValleyRest.wait_options(now):
 		choices.append({"id": TownDuties.PART + ":bed:" + String(o2["id"]), "text": word("bed", String(o2["id"]), here).replace("{until}", String(o2["until"])), "enabled": true, "hint": ""})
 	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})

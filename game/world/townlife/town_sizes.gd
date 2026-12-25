@@ -126,7 +126,8 @@ static func wealth_of(rec: Dictionary, chron: Dictionary = {}) -> int:
 
 
 ## The people of a settlement by building, from its cast (SettlementPeople.cast: the folk the crowd walks): {building id:
-## [names]}, those who work there first, then the grown members of the household that lives there. A business in that
+## [names]}, those who work there first, then the grown members of the household that lives there without work of their own, and where all
+## have some, the first of them. A business in that
 ## building is kept by them (TownModel._make with `own_people`).
 static func people_of(cast: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
@@ -138,6 +139,12 @@ static func people_of(cast: Dictionary) -> Dictionary:
 		var r2: Dictionary = r_v2
 		if String(r2.get("work", "")) == "" and String(r2.get("age_band", "")) in ["adult", "elder"] and not bool(r2.get("lodger", false)) and not r2.has("watch"):
 			(out.get_or_add(String(r2.get("home", "")), []) as Array).append(String(r2.get("name", "")))
+	# A shop in a house whose grown people all have work elsewhere (lane N): the first of them, somebody who lives there, and not a
+	# name nobody of the place bears.
+	for r_v3: Variant in (cast.get("residents", []) as Array):
+		var r3: Dictionary = r_v3
+		if String(r3.get("home", "")) != "" and not out.has(String(r3["home"])) and String(r3.get("age_band", "")) in ["adult", "elder"] and not bool(r3.get("lodger", false)) and not r3.has("watch"):
+			out[String(r3["home"])] = [String(r3.get("name", ""))]
 	return out
 
 
@@ -166,6 +173,8 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 		if not (b_v is Dictionary):
 			continue
 		var b: Dictionary = b_v
+		if String(b.get("role", "")) == "ruin":      # burnt out (lane N): no card there; its trade takes the next free house, and is the same business
+			continue
 		var pos: Variant = b.get("door", b.get("pos", Vector3.ZERO))
 		if pos is Vector2:
 			pos = Vector3((pos as Vector2).x, float(b.get("y", rec.get("ground_y", 0.0))), (pos as Vector2).y)
