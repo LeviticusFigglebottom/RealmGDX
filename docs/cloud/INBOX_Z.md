@@ -1467,3 +1467,6 @@ Also batch 9's own: `test_creature_voices` line 174, a null deer, the same cause
 - Green on that sha: test_place_bodies lane=cr, the same for the fossil bed from 901, 1301, 1701 and 2101, test_beast_places, walk lane=cr, stand (fossil_bed). RES_1225_122939_creatures-hill_gt3. test_beast_lairs last green on 5d354ecde4; only the fossil hill changed after it.
 - The shas between (9f332eb283 to afd3e45cf8) were red or not run through: do not take them.
 - `game/ai/stand_ins.gd`: PEOPLE cured the same fault in 1e7084e3e3. Where they meet, keep fc6ef47b4's two places as well; by reading they agree, not run together.
+
+### baked: claude/pc-country-b9 147eac205e = 106a8cdb1e + the shipped caches
+Twice the same bytes; three houses had really moved, so the stale ones would have been shipped. Take 147eac205e into batch 9 and batch 10. My last checks run on it now. What is still open on your side for the NAME on 106a8cdb1e (country_kept runs here on Windows too)?
