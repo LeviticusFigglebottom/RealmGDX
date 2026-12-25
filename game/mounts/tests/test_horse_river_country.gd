@@ -7,7 +7,7 @@ extends SceneTree
 ##        there, he is told which way such a place lies, and riding that way he comes to it
 ##   CR3  PLANTED: with the old rule (HorseBody.scramble off) she is caught at one spot or more
 ##   CR4  up the steepest straight stretch of the country's roads, and up a steep hillside off them, she gallops as straight and as
-##        fast as if she looked for no wall at all (its half-metre steps are none); PLANTED: looking level she does not
+##        fast as if she looked for no wall at all (what a hill of steps does to a level look: test_horse_ride WALL)
 ##   CR5  galloped at water no horse swims she stops on the bank; through a shallow she wades and comes out on the other side
 ##   only=hills  leaves CR1 to CR3 out
 ##   godot --headless --path game --script res://mounts/tests/test_horse_river_country.gd
@@ -251,7 +251,6 @@ func _gallop(hb: HorseBody, a: Vector2, b: Vector2, most_s: float) -> Dictionary
 
 
 func _hills(v: LivingValley, hb: HorseBody) -> void:
-	var worse := 0
 	for roads: bool in [true, false]:
 		var where := "the steepest road" if roads else "a hillside off the roads"
 		var tried := 0
@@ -276,18 +275,17 @@ func _hills(v: LivingValley, hb: HorseBody) -> void:
 				c[1], c[2], c[0], CLIMB_M, now["s"], now["aside"], bare["s"], level["s"], level["aside"], level["there"]]
 			_gate("CR4", bool(now["there"]) and float(now["s"]) < float(bare["s"]) * 1.05 + 0.1 and float(now["aside"]) < float(bare["aside"]) + 0.3,
 				"up %s she gallops straight on" % where, said)
-			worse += int(not bool(level["there"]) or float(level["s"]) > float(bare["s"]) * 1.05 + 0.1 or float(level["aside"]) > float(bare["aside"]) + 0.3)
 			done = true
 			break
 		if not done:
 			_gate("CR4", false, "there is ground for %s" % where, "%d tried" % tried)
-	_gate("CR4", worse > 0, "planted: looking level she takes a hill's steps for walls", "%d of 2" % worse)
 
 
 ## Lines from dry land into water, by the design: [from, to]. `deep`: water over her head 14 m on; else a shallow with land behind it.
 func _lines(dz: RegionDesign, b: Rect2, deep: bool) -> Array:
 	var out: Array = []
 	var wade := MountData.rf("wade_m", 0.35)
+	var grid := 16.0 if deep else 5.0                    # (a brook is narrow)
 	var x := b.position.x + 60.0
 	while x < b.end.x - 60.0:
 		var z := b.position.y + 60.0
@@ -303,7 +301,7 @@ func _lines(dz: RegionDesign, b: Rect2, deep: bool) -> Array:
 					for s in range(1, 25):                       # back to the land she comes from
 						var q := Vector2(x, z) - d * float(s)
 						var y := dz.sample_height(q.x, q.y)
-						if absf(y - was) > 0.4 or not deep and dz.water_at(q.x, q.y) - y > 0.8:
+						if absf(y - was) > 0.6 or not deep and dz.water_at(q.x, q.y) - y > 0.8:
 							fits = false
 							break
 						was = y
@@ -318,7 +316,7 @@ func _lines(dz: RegionDesign, b: Rect2, deep: bool) -> Array:
 							break
 						var q := Vector2(x, z) + d * float(s)
 						var y := dz.sample_height(q.x, q.y)
-						if absf(y - was) > 0.4 or dz.water_at(q.x, q.y) - y > 0.8:
+						if absf(y - was) > 0.6 or dz.water_at(q.x, q.y) - y > 0.8:
 							fits = false
 							break
 						was = y
@@ -328,8 +326,8 @@ func _lines(dz: RegionDesign, b: Rect2, deep: bool) -> Array:
 					if fits and from != Vector2.INF and (deep or to != Vector2.INF):
 						out.append([from, Vector2(x, z) if deep else to])
 						break
-			z += 16.0
-		x += 16.0
+			z += grid
+		x += grid
 	return out
 
 

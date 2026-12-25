@@ -56,6 +56,15 @@ func _ok(gate: String, label: String, cond: bool, detail: String = "") -> void:
 		printerr("  [FAIL] %s :: %s%s" % [gate, label, (" — " + detail) if detail != "" else ""])
 
 
+## n frames in the saddle, and where she goes meanwhile, twice a second.
+func _ridden(hb: HorseBody, way: float, n: int) -> void:
+	for i in n:
+		await _frames(1)
+		if i % 30 == 0:
+			var p := hb.global_position
+			print("    ride %3d: (%.1f, %.1f) %.1f m/s %s, %.0f degrees off his way%s %s" % [i, p.x, p.z, hb.speed, hb.gait, rad_to_deg(angle_difference(way, hb.heading)), ", passing" if hb._passing else "", hb.refusal])
+
+
 func _frames(n: int) -> void:
 	for _i in n:
 		await physics_frame
@@ -308,7 +317,8 @@ func _gate_mount_ride(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	var start := vm.stable_anchor() + Vector3(-6.0, 0.0, 12.0)
 	hb.place(start, PI)
 	await physics_frame
-	hb.place(start, _open_heading(hb, start))
+	var way := _open_heading(hb, start)
+	hb.place(start, way)
 	_stand(sc, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
 	await _frames(2)
 	_ok("MOUNT", "beside her the prompt says Mount", vm.prompt_for(slot).contains(MountData.prompt("mount")), vm.prompt_for(slot))
@@ -323,18 +333,17 @@ func _gate_mount_ride(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 		and hips.global_position.y - seat.y > -0.05 and hips.global_position.y - seat.y < 0.22, "hips %s seat %s" % [hips.global_position, seat])
 	_ok("MOUNT", "the rider is out of the collision layers while carried", a.collision_layer == 0)
 	sc.player_ctrl.set_view(&"tp")
-	sc.player_ctrl.cam_yaw = hb.heading + PI
+	sc.player_ctrl.cam_yaw = way + PI
 	await _frames(30)
 	_ok("RIDE", "the camera pulls back in the saddle", sc.player_ctrl.tp_distance > cam_d0 + 0.5, "%.2f -> %.2f m" % [cam_d0, sc.player_ctrl.tp_distance])
 	Input.action_press(&"move_forward")
-	await _frames(240)
+	await _ridden(hb, way, 240)
 	var trot := hb.speed
 	_ok("RIDE", "the real forward key trots her", hb.gait == &"trot" and trot > 3.5, "%.2f m/s %s on_road=%s" % [trot, hb.gait, hb.on_road])
 	var d_trot := sc.player_ctrl.tp_distance
 	var st0 := hb.stamina
 	Input.action_press(&"sprint")
-	sc.player_ctrl.cam_yaw = hb.heading + PI
-	await _frames(240)
+	await _ridden(hb, way, 240)               # (his view stays as it is: taken from her heading as she goes round a tree, it led into the water)
 	_ok("RIDE", "sprint held gallops", hb.gait == &"gallop" or hb.speed > 8.0, "%.2f m/s %s refusal %s" % [hb.speed, hb.gait, hb.refusals])
 	# (Four seconds of sprint: the first is canter, which costs nothing.)
 	_ok("RIDE", "the gallop drains her stamina", hb.stamina < st0 - 2.0 * float(MountData.gait(&"gallop")["drain"]), "%.1f -> %.1f" % [st0, hb.stamina])
