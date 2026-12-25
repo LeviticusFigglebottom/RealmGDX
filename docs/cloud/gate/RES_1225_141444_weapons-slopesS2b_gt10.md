@@ -1,6 +1,6 @@
-# Result 1225_141444_weapons-slopesS2b_gt10 (part, 4 to come, by GT10)
+# Result 1225_141444_weapons-slopesS2b_gt10 (part, 3 to come, by GT10)
 - branch: claude/prod-living-waters @ 9a2d7579; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **5 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT10, 14:36 UTC, whole, nine suites.** No import is needed.
 
@@ -11,6 +11,7 @@
 | test_shot_as_drawn | 9a2d7579 | pass | 317 | 4.4 | 0 |
 | test_house_back [--fixed-fps 60] | 9a2d7579 | pass | 44 | 3.1 | 0 |
 | test_shut_leaf | 9a2d7579 | **FAIL** rc=1 | 148 | 3.5 | 0 |
+| test_pressed_home | 9a2d7579 | pass | 40 | 3.1 | 0 |
 
 **test_shut_leaf** @ 9a2d7579 (rc=1, 148 s)
 ```
