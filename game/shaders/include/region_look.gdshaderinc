@@ -12,6 +12,7 @@ uniform sampler2D look_pal : filter_nearest, repeat_disable;
 uniform vec4 look_rect = vec4(0.0, 0.0, 4.0, 1.0);   // origin x, origin z, metres per texel, texels a side
 uniform int look_def_row = 0;                         // Belorgard's own tables: what every baked colour is measured by
 uniform int look_home_row = -1;                       // the row Belorgard's basin is drawn in where the world's climate is not its own; -1 = look_def_row's, as baked
+uniform int look_base_row = -1;                       // Belorgard in its own climate: it keeps its own colours, and only its snow is read, from this row; -1 = none
 uniform bool look_home_only = false;                  // Belorgard's own chunks: no map is read, all of it lies in look_home_row
 uniform float look_dither = 0.55;
 uniform float look_grain = 1.5;
@@ -55,7 +56,7 @@ bool lk_snow_stays(int s) {
 // How far the weather's snow `r` (0..1, WeatherActs.snow01: feet feel it from 0.12, at 0.75 it is deep) covers the ground at height
 // y, 0..1: the heights under the land's true line get theirs first and lose it last (RegionBiomeLook.snow_laid).
 float lk_snow_laid(float r, float y, float line) {
-	return smoothstep(0.05, 0.75, r + 0.3 * smoothstep(line - 160.0, line, y) * smoothstep(0.0, 0.15, r));
+	return pow(clamp((r - 0.03 + 0.3 * smoothstep(line - 160.0, line, y) * smoothstep(0.0, 0.15, r)) / 0.72, 0.0, 1.0), 0.7);
 }
 
 // Whether slot s's snow lies anywhere now: the land has a line of its own, or the weather has laid some.
@@ -94,8 +95,9 @@ float lk_snow_edge(float much, vec2 xz, float fray, float rim) {
 // `more` = how much more of it stays there than on the ground (a roof: no one treads it, nothing thaws it from below).
 float look_snow_on(vec3 wp, float more) {
 	float home = 0.0;
-	if (look_home_row >= 0 && lk_pal(look_home_row, 1).a > 1.5 && lk_snowed(look_home_row)) {
-		home = lk_snow_on(look_home_row, wp.y, more);
+	int hr = look_home_row >= 0 ? look_home_row : look_base_row;
+	if (hr >= 0 && lk_pal(hr, 1).a > 1.5 && lk_snowed(hr)) {
+		home = lk_snow_on(hr, wp.y, more);
 	}
 	if (look_home_only) {
 		return lk_snow_edge(home, wp.xz, 0.0, 0.05);
@@ -289,6 +291,9 @@ vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, float px, flo
 	if (look_home_row >= 0) {
 		base = shade_k * lk_slot(look_home_row, ms, face, wp, steep, px, trodden, home_much);
 		home_snow = lk_pal(look_home_row, 145).rgb;
+	} else if (look_base_row >= 0 && lk_snowed(look_base_row)) {
+		lk_slot(look_base_row, ms, face, wp, steep, px, trodden, home_much);
+		home_snow = lk_pal(look_base_row, 145).rgb;
 	}
 	// Snow takes how dark the mesher's corner shade is, not its hue: over a turf lip it came out pink.
 	vec3 snow_k = face == 0 ? shade_k : vec3(clamp(dot(shade_k, vec3(0.2126, 0.7152, 0.0722)), 0.55, 1.0));
@@ -375,7 +380,7 @@ float lk_ice(int s, float y) {
 // The snow's own colour there.
 vec3 lk_snow_at(vec2 xz) {
 	vec4 tx = lk_texel(ivec2(floor((xz - look_rect.xy) / look_rect.z)));
-	int s = look_home_only || tx.a > 0.5 ? max(look_home_row, 0) : int((tx.b > 0.5 ? tx.g : tx.r) * 255.0 + 0.5);
+	int s = look_home_only || tx.a > 0.5 ? max(look_home_row, max(look_base_row, 0)) : int((tx.b > 0.5 ? tx.g : tx.r) * 255.0 + 0.5);
 	return lk_pal(s, 145).rgb;
 }
 

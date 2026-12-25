@@ -7,11 +7,13 @@ extends SceneTree
 ##   SW5  a land of ice and a home in deep winter keep their own through any summer; untold, each look stands as it was
 ##   SW6  the shader and its mirror reckon by the same line
 ##   SW7  what stands on the ground is told when the first snow falls
+##   SW9  a light snow shows and is no full winter; and Belorgard in its own climate has its snow from the default row, and its ground
+##        is drawn by the looks only while it lies there
 ##   SW8  planted: a look that hears nothing (green under the snow, white in summer) is caught
 ## Pure: no world, no picture. godot --headless --path game --script res://world/region/tests/test_snow_weather.gd
 
 const Mat := VoxelTerrainField.Mat
-const LAW := "smoothstep(0.05, 0.75, r + 0.3 * smoothstep(line - 160.0, line, y) * smoothstep(0.0, 0.15, r))"
+const LAW := "((r - 0.03 + 0.3 * smoothstep(line - 160.0, line, y) * smoothstep(0.0, 0.15, r)) / 0.72, 0.0, 1.0), 0.7)"
 
 var fails := 0
 var checks := 0
@@ -89,6 +91,25 @@ func _run() -> void:
 	_tell(glacier, 0.0)
 	_tell(frozen, 0.0)
 	_ok("SW5", is_equal_approx(_white(glacier, 2.0), own["glacier"]) and is_equal_approx(_white(frozen, 2.0), own["frozen"]), "ice and deep winter keep their own", [_white(glacier, 2.0), _white(frozen, 2.0)])
+	_tell(meadow, 0.25)
+	var light := _white(meadow, 2.0)
+	_tell(meadow, 0.5)
+	_ok("SW9", light > 0.2 and light < 0.6 and _white(meadow, 2.0) > light + 0.15, "a light snow lies in drifts", [light, _white(meadow, 2.0)])
+	var bel := RegionBiomeLook.of_home("temperate_meadow", 9.0, 5)
+	bel.worn = ""
+	bel._map_bytes = PackedByteArray([0, 0, 0, 255])
+	var ground := ShaderMaterial.new()
+	ground.shader = load("res://world/grammar/voxel_terrain.gdshader")
+	bel.dress_base(ground)
+	_ok("SW9", ground.get_shader_parameter(&"region_look") == false and _white(bel, 2.0) == 0.0, "Belorgard without snow is drawn as ever")
+	bel.set_weather({1: Color(1.0, 0.0, 0.0, 1.0)}, -1)
+	_ok("SW9", ground.get_shader_parameter(&"region_look") == true and _white(bel, 2.0) > 0.9 and bel.snow_from == -INF, "a hard winter whitens it", _white(bel, 2.0))
+	bel.set_weather({1: Color(0.0, 0.0, 0.0, 1.0)}, -1)
+	_ok("SW9", ground.get_shader_parameter(&"region_look") == false and _white(bel, 2.0) == 0.0, "and it thaws", _white(bel, 2.0))
+	var twin := RegionBiomeLook.of_home("highland_moor", 9.0, 5)
+	fen.home_twin = twin
+	fen.set_weather({0: Color(1.0, 0.0, 0.0, 1.0)}, 0)
+	_ok("SW9", _white(twin, 2.0) > 0.9, "a home that wears another land is told with it", _white(twin, 2.0))
 	var shader := FileAccess.get_file_as_string("res://shaders/include/region_look.gdshaderinc")
 	var mirror := FileAccess.get_file_as_string("res://world/region/region_biome_look.gd")
 	_ok("SW6", shader.contains(LAW) and mirror.contains(LAW) and RegionBiomeLook.C_WEATHER == 155 and shader.contains("lk_pal(s, 155)"), "one law in both")

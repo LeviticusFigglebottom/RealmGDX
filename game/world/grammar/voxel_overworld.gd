@@ -104,6 +104,20 @@ func home_look() -> RegionBiomeLook:
 	return _home_look
 
 
+var _home_water: ShaderMaterial = null
+var _snow_look: RegionBiomeLook = null
+
+## The country's looks know the weather of every land: Belorgard's own ground and water take their snow from them too (the pager's start).
+func snow_by(look: RegionBiomeLook) -> void:
+	_snow_look = look
+	if home_look() != null:
+		look.home_twin = home_look()
+		return
+	look.dress_base(terrain_material())
+	if _home_water != null:
+		look.dress_base(_home_water)
+
+
 ## What Belorgard's own ground is drawn with: terrain_material(), in another climate with that land's colours.
 func home_ground_material() -> ShaderMaterial:
 	if home_look() == null:
@@ -2598,6 +2612,9 @@ func _build_water() -> void:
 	var wm := water_material(field.water_level)
 	if home_look() != null:
 		wm = home_look().water_material(wm)
+	_home_water = wm
+	if is_instance_valid(_snow_look):
+		snow_by(_snow_look)
 	var mi := MeshInstance3D.new()
 	mi.name = "VoxelWater"
 	mi.mesh = batch.commit(wm, wm)

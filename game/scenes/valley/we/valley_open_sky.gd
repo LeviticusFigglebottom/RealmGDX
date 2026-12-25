@@ -140,7 +140,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		return
 	var w := lv.get(&"world") as ValleyWorld
 	if w.region != null and w.region.look != null:             # what lies on the lands, to whoever draws them
-		_land_snow.tend(w.region.look, s.weather_sim, w.region.look.slot_ids.find(s.home_biome()), READ_S)
+		_land_snow.tend(w.region.look, s.weather_sim, w.region.look.slot_ids.find(s.home_biome()), READ_S, s.home_biome())
 	var open := w.hamlet_containing(a.global_position) < 0
 	if _slow >= SLOW_S:
 		_slow = 0.0

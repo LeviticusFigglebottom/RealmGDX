@@ -67,7 +67,7 @@ var weather := {}                      # slot -> what C_WEATHER holds (main thre
 
 ## Whether snow lies on any land now: where there is none, plants and roofs need not ask.
 func _snow_about() -> bool:
-	for s in slot_ids.size():
+	for s in slot_ids.size() + 1:
 		var now := _pc(s, C_WEATHER)
 		if _pc(s, C_PARAM_B).a > 0.5 or (now.a > 0.5 and now.r > 0.04):
 			return true
@@ -75,7 +75,8 @@ func _snow_about() -> bool:
 
 
 ## Cloud WE (WeLandSnow): what lies on the lands now, {slot: Color(snow, wet, river, 1)}. One small texture is sent once, and every
-## material that has the looks reads it: lk_pal(slot, 155). Belorgard's default row takes the home land's (`home` slot, -1 none).
+## material that has the looks reads it: lk_pal(slot, 155). Belorgard's default row takes the home land's (`home` slot; -1: it is told by
+## itself, as slot slot_ids.size(), where the home land is none of the lands about).
 func set_weather(rows: Dictionary, home := -1) -> void:
 	if pal == null or pal.get_width() <= C_WEATHER:
 		return
@@ -88,6 +89,8 @@ func set_weather(rows: Dictionary, home := -1) -> void:
 			pal.set_pixel(C_WEATHER, pal.get_height() - 1, rows[s])
 			if not _pal_f.is_empty():
 				_pal_f[(pal.get_height() - 1) * PAL_W + C_WEATHER] = rows[s]
+			if is_instance_valid(home_twin):
+				home_twin.set_weather({0: rows[s]}, 0)
 	snow_from = _snow_from
 	for w: Color in weather.values():
 		if w.a > 0.5 and w.r > 0.04:
@@ -96,12 +99,19 @@ func set_weather(rows: Dictionary, home := -1) -> void:
 		_pal_tex.update(pal)
 	if _pal_f.is_empty():
 		return
+	var base := base_snowed()
+	for w3: WeakRef in _based:
+		var bm := w3.get_ref() as ShaderMaterial
+		if bm != null and bm.get_shader_parameter(&"region_look") != base:
+			bm.set_shader_parameter(&"region_look", base)
 	var about := _snow_about()
 	for w2: WeakRef in _dressed:
 		var m := w2.get_ref() as ShaderMaterial
 		if m != null and m.get_shader_parameter(&"snowy") != about:
 			m.set_shader_parameter(&"snowy", about)
 var _map_tex: ImageTexture = null
+var home_twin: RegionBiomeLook = null  # what Belorgard's own ground is drawn with where it wears another land (VoxelOverworld.home_look): told the same weather
+var _based: Array[WeakRef] = []        # Belorgard's own materials in its own climate (dress_base)
 var blend := {}
 var _snow_from := INF                    # ... by the lands' own lines alone, whatever the weather
 var snow_from := INF                     # no snow lies on the ground lower than this (m), whichever the biome
@@ -213,6 +223,13 @@ func _build_palette() -> void:
 	# Belorgard's tables: the default row, and the fallback of any class or biome the data does not give.
 	for ms in 88:
 		pal.set_pixel(ms, def_row, M._top[ms])
+	for cls: String in SNOW_ON + ["soil", "stubble"]:      # what a hard winter covers at home in its own climate, plough and stubble too
+		for m: int in CLASS_MATS.get(cls, []):
+			for sh in 4:
+				var own: Color = M._top[m * 4 + sh]
+				pal.set_pixel(m * 4 + sh, def_row, Color(own.r, own.g, own.b, 2.0))
+	pal.set_pixel(C_SNOW, def_row, _lin("#eef0f4", M.TONE))
+	pal.set_pixel(C_SNOW_HOW, def_row, Color(0.0, 1.0, 0.0, 0.0))
 	var smean := Color(0, 0, 0)
 	for c: Color in M._strata:
 		smean += c
@@ -418,9 +435,25 @@ func _set_common(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"look_def_row", slot_ids.size())
 	m.set_shader_parameter(&"look_dither", float(blend.get("shader_dither", 0.55)))
 	m.set_shader_parameter(&"look_grain", float(blend.get("shader_grain_m", 1.5)))
+	m.set_shader_parameter(&"look_base_row", slot_ids.size() if worn == "" else -1)
 	if not is_instance_valid(design):      # one land and no map: the shader reads its row at once
 		m.set_shader_parameter(&"look_home_row", 0)
 		m.set_shader_parameter(&"look_home_only", true)
+
+
+## Belorgard's own ground or water material in its own climate: it is drawn as ever, and by the looks only while snow lies there.
+func dress_base(m: ShaderMaterial) -> void:
+	_set_common(m)
+	m.set_shader_parameter(&"look_home_row", -1)
+	m.set_shader_parameter(&"look_home_only", true)
+	m.set_shader_parameter(&"region_look", base_snowed())
+	_based.append(weakref(m))
+
+
+## Whether snow lies in Belorgard now, in its own climate.
+func base_snowed() -> bool:
+	var now := _pc(slot_ids.size(), C_WEATHER)
+	return worn == "" and now.a > 0.5 and now.r > 0.04
 
 
 ## The region pages' ground material: `base` (the overworld's terrain material) duplicated, its look path on.
@@ -566,7 +599,7 @@ func _snow_much(s: int, y: float, ms: int) -> float:
 ## How far the weather's snow `r` covers the ground at height y, 0..1 (lk_snow_laid in the shader): the heights under the land's own
 ## line `line` get theirs first and lose it last.
 static func snow_laid(r: float, y: float, line: float) -> float:
-	return smoothstep(0.05, 0.75, r + 0.3 * smoothstep(line - 160.0, line, y) * smoothstep(0.0, 0.15, r))
+	return pow(clamp((r - 0.03 + 0.3 * smoothstep(line - 160.0, line, y) * smoothstep(0.0, 0.15, r)) / 0.72, 0.0, 1.0), 0.7)
 
 
 ## How much snow lies on a top cell of `ms` (material * 4 + shade) at a point, 0..1, as the ground draws it: for whoever
@@ -581,7 +614,10 @@ func snow_at(x: float, y: float, z: float, ms: int) -> float:
 	var out := 0.0
 	for c4 in 4:
 		var tx := _texel(i0 + (c4 & 1), j0 + (c4 >> 1))
-		var wgt := (fx if (c4 & 1) else 1.0 - fx) * (fz if (c4 >> 1) else 1.0 - fz) * (1.0 - float(tx[3]))
+		var wgt := (fx if (c4 & 1) else 1.0 - fx) * (fz if (c4 >> 1) else 1.0 - fz)
+		if worn == "" and float(tx[3]) > 0.0:
+			out += wgt * float(tx[3]) * _snow_much(slot_ids.size(), y, ms)      # Belorgard's own
+		wgt *= 1.0 - float(tx[3])
 		for side in 2:
 			var share := wgt * (float(tx[2]) if side == 1 else 1.0 - float(tx[2]))
 			if share > 0.0:
@@ -618,6 +654,10 @@ func ground_colour(x: float, y: float, z: float, ms: int, grain := true, mottle 
 		var tx := _texel(i0 + (c4 & 1), j0 + (c4 >> 1))
 		var wgt := (fx if (c4 & 1) else 1.0 - fx) * (fz if (c4 >> 1) else 1.0 - fz)
 		var t: float = tx[2]
+		var home := wgt * float(tx[3]) * _snow_much(def_row, y, ms) if worn == "" and float(tx[3]) > 0.0 else 0.0
+		if home > 0.0:
+			much += home
+			snow += _pc(def_row, C_SNOW) * home
 		for side in 2:
 			var share := wgt * (t if side == 1 else 1.0 - t) * (1.0 - float(tx[3]))
 			var deep := share * _snow_much(int(tx[side]), y, ms) if share > 0.0 else 0.0
