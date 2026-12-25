@@ -1,10 +1,16 @@
-# Result 1225_063239_country-map9_gt4 (part, 07:18 UTC, 7 to come)
+# Result 1225_063239_country-map9_gt4 (part, 07:19 UTC, 7 to come)
 - branch: claude/prod-ui-country-map; run on d49463a6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 2 pass, 3 not green; SCRIPT ERROR 0
 
 GT9 has test_quest_where to test_story_play_past; all the others run here.
 
 **test_map_old_save, 18 of 19: the test's own reading, not the map. Proven.** MO4 reads the save with `bytes.get_string_from_ascii()`, and that ends at the first zero byte: the header `RLMSAVE\0` has one at place 7, so of 3,444,851 bytes seven letters are left and `"map_knowledge":` is never found. Cut out first (`bytes.slice(1718381, 1721516)`) the same text parses, 757 cells seen, no `fog_window`: the old save does hold a map of the first grid. Cure: put another byte for each zero before the reading, or find the place in the bytes. MO1 to MO3 are green for all three saves. A copy with that cure runs now, for the rows of MO4 behind it.
+
+**test_map_truth, 40 of 42. The Flagon's row (MT3, red on b29f773c and 1a506f24, where the suite ended there) is green now; the two reds stand behind it and nobody has seen them on the country's map before.** By reading, not traced:
+- **MT11, the share he has seen:** 1 of the hundred, right for one look about him in the open country. `map_screen.gd:1355` says the words `seen_little` (no number) when it is 1 or less; the test asks for "1%" in the label. The test's: for 1 expect `seen_little`.
+- **MT4, lines from a sign to its name:** in small sheets only (560x380, 420x640, 842x540) Belorgard's line runs over other signs (among them "Down the Meadow Road"), and once that road's own line runs through the name Gwyniford. That is `chart_canvas.gd`'s own last resort: for a name that must stand (`must`: town, goal, dungeon) it takes `second`, a free spot whose line does cross something, when all others are full. The test allows none. So either the row lets `must` names have it, or the canvas looks farther, or drops a lesser sign there. 89 names lie over nothing and are cut nowhere.
+
+**test_place_book, 25 of 26: PB5, the pin came back, only the ground under it was not finished yet.** Before and after the quick load all is alike but the pin's height: 24.736 before, 24.251 after, at the same (463, 11). A pin is kept with no height (`mk.pin(slot, Vector3(x, 0, z))`); `Goal.pin` asks the ground for it each time, and 60 frames after a load the page there is, by all signs, not built, so the rougher number of the country's plan answers. In the two rows after it (the journey by card, the defeat) the height is 24.73569 again, the same as at first, and both are green. Nothing is lost for the player. The test's: compare the pin's x and z, or wait until the ground there is live. Green on 0acb6255.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
