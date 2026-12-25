@@ -4,6 +4,8 @@
 
 **Taken by GT10, 16:27 UTC, whole.** An import comes first.
 
+**test_we_ice_lands: green. The bank at (-88, 24) is open: IL2, he comes out by his own strokes at (-88.48, -1.56, 24.46).** All IL rows stand below.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_we_ice_lands | 2ef4cbf0 | pass | 130 | 4.5 | 0 |
