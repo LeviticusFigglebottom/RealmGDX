@@ -72,6 +72,11 @@ func _go() -> void:
 	quit(u.finish())
 
 
+## Is a {word} left unfilled in it?
+static func _bare(t: String) -> bool:
+	return RegEx.create_from_string("\\{[a-z]").search(t) != null
+
+
 func _job() -> Dictionary:
 	return WaysDown.job("lamp")
 
@@ -121,7 +126,7 @@ func _waits() -> void:
 		_at(s, d, 11)
 		var n: Array = WaysDown.notices(s, 0).filter(func(x: Dictionary) -> bool: return String(x["quest_id"]) == "below:lamp")
 		said.append([n[0]["offer"], n[0]["clock"]] if not n.is_empty() else [])
-	var near: Array = said.map(func(x: Array) -> bool: return not x.is_empty() and not str(x).contains("{"))
+	var near: Array = said.map(func(x: Array) -> bool: return not x.is_empty() and not _bare(str(x)))
 	u.check(near == [true, true, true] and str(said[0]).contains("the day after tomorrow") and str(said[1]).contains("noon tomorrow") and str(said[2]).contains("noon today"),
 		"FD01 the notice says until when, and it comes nearer", said)
 	for was: String in ["", "heard", "taken", "refused"]:
@@ -133,7 +138,7 @@ func _waits() -> void:
 		var twice := WaysDown.overdue(s, 0, deep)
 		var words := str(due)
 		u.check(early.is_empty() and due.size() == 1 and twice.is_empty() and WaysDown.job_state(s, 0, "lamp") == "done" and String(WaysDown.run_of(s, 0, "lamp")["end"]) == "alone"
-			and words.contains(String(WaysDown.args_of(s, "lamp")["who"])) and not words.contains("{") and "her_alone" in _ids(s) and not "lamp" in WaysDown.out(s, 0, deep),
+			and words.contains(String(WaysDown.args_of(s, "lamp")["who"])) and not _bare(words) and "her_alone" in _ids(s) and not "lamp" in WaysDown.out(s, 0, deep),
 			"FD01 at noon of the third day she goes herself (he: '%s')" % was, [early, due, twice])
 	var bodies := {}
 	for was: String in ["", "taken", "refused"]:
@@ -183,7 +188,7 @@ func _ends() -> void:
 		var words := str([r, next]) + "".join(PackedStringArray((_job()["folk"] as Array).map(func(f: Dictionary) -> String: return WaysDown.folk_body(s, 0, "lamp", String(f["id"])))))
 		_at(s, 9, 12)
 		u.check(bool(r["ok"]) and int(r["pay"]) == 24 and evening == [c[2]] and same.is_empty() and before == [c[2]] and next.size() == 1 and String(next[0]["toast"]) != "" and after == [c[2], c[3]]
-			and again.is_empty() and night == [c[2]] and _ids(s) == [c[2]] and not words.contains("{"), "FD04 the end '%s' is there that evening and goes on the next day" % c[1], [evening, same, before, next, after, _ids(s)])
+			and again.is_empty() and night == [c[2]] and _ids(s) == [c[2]] and not _bare(words), "FD04 the end '%s' is there that evening and goes on the next day" % c[1], [evening, same, before, next, after, _ids(s)])
 	u.check(_ids(_to(_fresh(), "heard")).is_empty() and _ids(_to(_fresh(), "taken")) == ["mate"], "FD04 the man sits at the arch for him who goes there", _ids(_to(_fresh(), "taken")))
 
 
@@ -241,7 +246,7 @@ func _rail() -> void:
 	var bad: Array = []
 	for k: String in states:
 		var w := TownSights.below_words(states[k], 0, row["below"])
-		if WaysDown.seen_state(states[k], 0, "lamp") != k or w == "" or w.contains("{") or said.has(w):
+		if WaysDown.seen_state(states[k], 0, "lamp") != k or w == "" or _bare(w) or said.has(w):
 			bad.append([k, w])
 		said[w] = true
 	u.check(bad.is_empty() and said.size() == 6, "FD07 the rail has a word for every state", [bad, said.keys()])

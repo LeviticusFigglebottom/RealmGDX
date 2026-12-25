@@ -73,6 +73,8 @@ static func state(session: Object, slot: int) -> Dictionary:
 	var k := str(slot)
 	if not (all as Dictionary).has(k):
 		(all as Dictionary)[k] = {"first_day": today(session), "jobs": {}, "been": {}, "known": [], "told_day": -1}
+		for j: Dictionary in jobs():
+			due_tick(session, slot, String(j["id"]))
 	return (all as Dictionary)[k]
 
 
