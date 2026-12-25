@@ -582,6 +582,11 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 				rows.append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))})
 		elif opening and HamletBook.over(run):
 			vh._speaks_of_it(lv, run, rec_id, key, day, lines, int(resp.get("npc", 0)))
+	var kept: Dictionary = (b.posts(slot).get("minds", {}) as Dictionary).get(rec_id, {})
+	if opening and not kept.is_empty() and int(kept["said"]) != day and day - int(kept["day"]) <= int(HamletBook.rule("minds_days")):
+		kept["said"] = day
+		lines.append({"who": int(resp.get("npc", 0)), "text": kept["text"], "kind": "place"})
+		vh.log.append({"day": day, "hid": "", "what": "mind", "text": kept["text"], "at": rec_id})
 	for e: Dictionary in b.errands(slot):
 		if String(e["state"]) == "taken" and String(e["key"]) == key:
 			rows.append({"id": ERRAND + String(e["id"]), "label": HamletBook.errand_text(e, "label")})
@@ -689,18 +694,32 @@ func _done(lv: Node, run: Dictionary, hours: int) -> void:
 
 ## Every house of the village thinks better or worse of him for the end (TownLifeLog: "They think of you").
 func _regard(lv: Node, run: Dictionary) -> void:
+	think(lv, "s" + String(run["sid"]), int(HamletBook.end_of(run).get("regard", 0)))
+
+
+static func think(lv: Node, sid: String, n: int) -> void:
 	var tl := ValleyLife.of(lv).provider("townlife") as TownLife
-	var n := int(HamletBook.end_of(run).get("regard", 0))
 	if tl == null or n == 0:
 		return
 	var book_of := TownLifeLog.of(_session(lv))
-	var sid := "s" + String(run["sid"])
 	book_of.add_fame(_slot(lv), sid, n / 2)
 	for e: Dictionary in tl.towns(lv):
 		for b: Dictionary in (e["businesses"] as Array if String((e["town"] as Dictionary).get("sid", "")) == sid else []):
 			var st := tl.state_of(lv, b)
 			tl._friend(st, n)
 			book_of.set_biz(_slot(lv), String(b["bid"]), st)
+
+
+## Something he did there for others (a great line's people, ValleyStories effect "village"): its houses think so of him, and the first
+## he speaks with on a day has `text` for him, some days long. `at`: {rec, ...} of ValleyStories.out_village.
+static func mind(lv: Node, at: Dictionary, n: int, text: String) -> bool:
+	var t := town(lv, String(at.get("rec", "")))
+	if t == null or book(lv) == null:
+		return false
+	think(lv, "s" + str(int(t.rec.get("settlement_id", 0))), n)
+	if text != "":
+		(book(lv).posts(_slot(lv)).get_or_add("minds", {}) as Dictionary)[String(t.rec["id"])] = {"text": text, "day": today(lv), "said": -1}
+	return true
 
 
 ## Whoever has asked has it in the journal, and the goal line leads to the next of them.

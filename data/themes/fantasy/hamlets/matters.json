@@ -9,6 +9,7 @@
   "after_for": 30,
   "in_m": 14,
   "out_m": 45,
+  "minds_days": 12,
   "road_days": 20,
   "trace_off_m": 7,
   "not_by": [
@@ -41,7 +42,7 @@
  "words": {
   "person_prompt": "[@interact] Speak with {who}",
   "posted": "From {village}",
-  "out_there": "In {village}, {dir} of here, {breath}. Their notice hangs on the board.",
+  "out_there": "Ask about {village}, {dir} of here: {breath}. Their notice hangs on the board.",
   "free_home": "{village}, {dir} of here: {breath}. Ask on the board, or go and see.",
   "free_called": "{village}, {dir} by the road: {breath}.",
   "objective_hands": "{place}: {why} ({done} of {all}).",

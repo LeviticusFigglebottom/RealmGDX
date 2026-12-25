@@ -84,7 +84,10 @@ func travel(to: Vector3, stop := 3.0, max_s := 420.0) -> float:
 			pts.pop_front()
 	for q: Vector2 in pts:
 		await _leg(Vector3(q.x, 0.0, q.y), 4.0, t0, max_s)
-	return await _leg(to, stop, t0, max_s)
+	var left := await _leg(to, stop, t0, max_s)
+	if left > stop + 20.0:
+		print("  the way to %s ended %.0f m short, at %s, after %d s, '%s'" % [str(to.round()), left, str(pos().round()), (Time.get_ticks_msec() - t0) / 1000, prompt()])
+	return left
 
 
 func _leg(to: Vector3, stop: float, t0: int, max_s: float) -> float:
@@ -147,7 +150,7 @@ func talk_with(aid: String) -> bool:
 	for _try in 14:
 		var a := ValleyHamlets.agent(v, aid)
 		if a == null or a.phase == SettlementCrowd.PH_INDOORS or not a.drawn:
-			why = "nobody of that name" if a == null else "%s, %s, drawn %s, %.0f m off, called %s" % [a.phase, a.place_kind, a.drawn, a.pos.distance_to(pos()), str(a.town.called.get(aid))]
+			why = "nobody of that name, he is at %s, in '%s'" % [str(pos().round()), hamlets()._in] if a == null else "%s, %s, drawn %s, %.0f m off, called %s" % [a.phase, a.place_kind, a.drawn, a.pos.distance_to(pos()), str(a.town.called.get(aid))]
 			if a != null and a.phase != SettlementCrowd.PH_INDOORS:      # on their way, out of his sight: he goes to meet them
 				await _leg(Vector3(a.pos2.x, 0.0, a.pos2.y), 6.0, Time.get_ticks_msec(), 15.0)
 			else:
