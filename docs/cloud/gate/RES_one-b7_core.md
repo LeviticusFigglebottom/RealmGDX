@@ -1,5 +1,5 @@
 # RES one-b7_core
-- **in work, 240 to go**, GT7, 2026-12-25 08:00 UTC. claude/cloud-z-batch9 **63154ca6c** since 06:33 UTC, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 240 to go**, GT7, 2026-12-25 08:01 UTC. claude/cloud-z-batch9 **63154ca6c** since 06:33 UTC, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **43 green, 27 red.** SCRIPT ERROR lines: 27. Orphan or leak lines: 47 suites.
 
@@ -14,6 +14,7 @@
 - `test_envoys` EMBASSY: in 614 days no neighbour's court turned to him (wanted within two and a half years); red on the switch's list too.
 - `test_enlist_frontier`, `test_key_as_told_country` were killed for memory and run again.
 - **For PR and Z: `test_kin_greets`, its parts 2 to 5, `_refused`, `_ruler` and `_servant`, all eight red alike on dca0b2f01 and 63154ca6c.** Whoever knows him from his past comes on the first evening and stands there, but at 1.6 m, looked at, **no prompt comes up** ("not heard: caller (3.28, 3.25, 9.97), prompt '', player (3.28, 3.25, 8.37)"), so nobody can be heard: KG02 and KG03 fail in every origin tried. The SCRIPT ERROR is the test's (`_card_text`, line 88, reads a card that never opened). The test itself is of 23 December. Whether the prompt is withheld by one of the batch's joins, or its place is taken, was not looked at.
+- For X (63154ca6c): **`test_life_house_inside` HI0:** three houses, one in each hamlet (b24 of Halafell, b12 of Belunford, b9 of Beliawyn), have no inside with bed, chest and hearth. **`test_life_lines` LN1:** 105 of 856 sentences come from two or more mouths in one afternoon, under one in ten wanted.
 
 ## Red
 - `test_camp_mod_e2e` [b9474058] rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
