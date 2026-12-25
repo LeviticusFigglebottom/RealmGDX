@@ -2642,6 +2642,9 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			var make := func() -> Dictionary: return make_plan(seed_v, rows, settlement_id, over, String(worn) if worn is String else "?", rev)
 			var p: Dictionary = lay.plan(RegionLay.key_of(seed_v, settlement_id), make) if lay != null else make.call()
 			if not p.has("error"):
+				if RegionSwitch.first(rev):                    # what lies behind its mouths is drawn as it was then (SiteDungeonRoster.rows_of)
+					for site: Dictionary in p.get("sites", []):
+						site["first"] = true
 				return p
 			push_warning("region plan from the journey failed (%s); planning from the seed alone" % str(p["error"]))
 	return make_plan(seed_v)
