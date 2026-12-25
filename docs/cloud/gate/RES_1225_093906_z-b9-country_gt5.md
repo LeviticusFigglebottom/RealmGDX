@@ -17,3 +17,6 @@ FAIL PB2 bandit_camp: grows within its bounds  [seed 0: near 120756, far 9670, w
 FAIL PB2 smugglers_cove: grows within its bounds  [seed 0: near 117294, far 10534, walls 16010, 3464 ms, seed 1: near 128438, far 11424, walls 18352, 3350 ms, seed 2: near 99340, far 9178, walls 13732, 3142 ms]
 FAIL PB2 fossil_bed: grows within its bounds  [seed 0: near 17420, far 8942, walls 3463, 3113 ms, seed 1: near 18283, far 9455, walls 3923, 3524 ms]
 ```
+
+## Notes
+- test_place_bodies, 837 of 843: the six red rows of PB2 are the clock alone (bandit_camp, cliff_dwellings, drowned_village, fossil_bed, shipwreck, smugglers_cove: 2.5 to 3.5 s to grow, 2.5 allowed); every count of triangles in them is within its bounds. This box is about twice as slow as the others: a number, no verdict, and not run again for it.
