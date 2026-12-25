@@ -84,7 +84,7 @@ static func _free(rec: Dictionary, own: Dictionary, p: Vector2, r: float, taken:
 		if p.distance_to(Vector2(v.x, v.y)) < r + v.z * 0.8:
 			return false
 	for st: Dictionary in rec.get("streets", []):
-		if SettlementPlanner.poly_dist(p, st["points"]) < minf(float(st.get("half_width", 1.5)) - 0.4, 1.4):
+		if SettlementPlanner.poly_dist(p, st["points"]) < clampf(float(st.get("half_width", 1.5)) - 0.4, 1.0, 1.4):
 			return false
 	return true
 

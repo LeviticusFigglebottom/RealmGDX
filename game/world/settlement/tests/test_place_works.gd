@@ -9,7 +9,8 @@ extends SceneTree
 ##        fourteen public houses, and homes for four in ten of its houses (they give way to its own houses: no place grows)
 ##   PW6  every type the lists may ask for is one a builder raises
 ##   PW7  a journey begun before (RegionSwitch.MOUTHS) has its towns to the last house as without these rules
-##   PW8  a place has as many houses with these lists as without (one in ten more or less: a home does not always find its plot, a public house does)
+##   PW8  a place has as many houses with these lists as without: one in ten less at the most, and one in ten more only up to what the town
+##        was meant to have without them (a home does not always find its plot: the wellfolk's town of 25 December found 63 of its 80)
 ##   PW9  a village laid in quarters (record key `quarters`) has bed, shop, healer and shrine whatever stands there, and smith, watch and stable only
 ##        where a house of theirs does; laid as before it has all seven
 ##   PW10 a people's own forms stand (DG's stores, halls, banks, stables): its store in every village and one form more in the country (not
@@ -185,7 +186,12 @@ func _old(bel: ValleyLandscapeBuilder, a: String, b: String) -> void:
 	var without := laid(bel, 1, a, [1, 2], RegionSwitch.GROUNDED)
 	SettlementPlanner.shaped_rules()["place_works"] = bare
 	for i in 2:
-		if absi((now[i]["rec"]["buildings"] as Array).size() - (without[i]["rec"]["buildings"] as Array).size()) * 10 > (without[i]["rec"]["buildings"] as Array).size():
-			grown.append([(now[i]["rec"]["buildings"] as Array).size(), (without[i]["rec"]["buildings"] as Array).size()])
+		var n := (now[i]["rec"]["buildings"] as Array).size()
+		var m := (without[i]["rec"]["buildings"] as Array).size()
+		var hr: Array = SettlementPlanner.PLAN_HOMES[String(without[i]["rec"]["tier"])]
+		var meant := roundi((float(hr[0]) + float(hr[1])) * 0.5) + (without[i]["list"] as Array).size()
+		if n * 10 < m * 9 or (n * 10 > m * 11 and n > meant):
+			grown.append([n, m, meant])
+		print("  PW8: %d houses, %d without the lists, meant to have %d" % [n, m, meant])
 	_ok("PW8", grown.is_empty(), "no place grows by its own houses: they take the place of homes", str(grown))
 	_ok("PW7", not marks and same and not home.is_empty(), "a journey begun before keeps the old lists (planted: with them two peoples are the same, and public things live in homes)", str(home))
