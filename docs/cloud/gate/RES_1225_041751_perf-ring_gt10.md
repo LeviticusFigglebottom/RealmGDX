@@ -4,6 +4,12 @@
 
 **Taken by GT10, 04:31 UTC: test_region_far, test_region_safety.** What is not named here is free.
 
+**test_region_far, 33 of 35. The two red rows ("the card stays", "in the frame the card lifts") come from the place the test puts the player, not shown to be the launcher.**
+- The test stands the player at (1000000, 5, 0). `ValleyWorld.in_dungeon(at)` says yes to that place (traced: `in dungeon true`), and the launcher's `_grown_round` has `var land := ValleyWorld.in_dungeon(at) or far_land_stands()`. So the card lifts at once with 0 of 24 pages up (`far_land_stands false`, `land_ms 0`).
+- What the test needs: a place outside the dungeon range with no plants or houses still to come. In the same trace the launcher was not in the tree; once the wait really runs, its loop needs `get_tree()`, so add it to the tree too.
+- Whether the new wait itself holds the card in a game is **not proved either way** by this run.
+- test_region_safety is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_region_far | a753bf80 | **FAIL** rc=1 | 263 | 5.4 | 0 |
