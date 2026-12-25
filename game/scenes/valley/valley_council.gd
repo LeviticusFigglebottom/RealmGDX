@@ -434,7 +434,7 @@ func lobbied(slot: int, motion_id: String) -> Array:
 
 
 ## Lobbies one councillor on an open motion (once a councillor a motion; FactionLedger gates it: Sworn and up).
-func lobby(slot: int, motion_id: String, councillor_id: int) -> Dictionary:
+func lobby(slot: int, motion_id: String, councillor_id: int, against := false) -> Dictionary:
 	var fl := ledger()
 	var fid := home(slot)
 	if fl == null or fid == "":
@@ -449,7 +449,7 @@ func lobby(slot: int, motion_id: String, councillor_id: int) -> Dictionary:
 	var no := lobby_refusal(slot, motion_id)
 	if not no.is_empty():
 		return no
-	var r := fl.lobby_councillor(slot, fid, motion_id, councillor_id, "persuade")
+	var r := fl.lobby_councillor(slot, fid, motion_id, councillor_id, "persuade", against)
 	if not bool(r.get("ok", false)):
 		return {"ok": false, "error": String(r.get("error", "")), "text": word("lobby_none")}
 	if not done.has(motion_id):

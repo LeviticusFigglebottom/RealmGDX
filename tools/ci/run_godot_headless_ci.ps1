@@ -933,13 +933,45 @@ $godotSuites = @(
     # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 9 planted faults (seconds).
     @{ Name = "test_story_fight_fall"; Script = "res://tests/stories/test_story_fight_fall.gd" },
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
+    # Cloud MQ: every ending of the great lines has a way by choices or is the world's own (seconds; one played by keys with line= end=).
+    @{ Name = "test_story_ends_by_keys"; Script = "res://tests/stories/test_story_ends_by_keys.gd" },
+    # Cloud MQ: with the country closed the board posts only what can be done; grain goes to the hungry on a real cart: the rules (seconds), then
+    # by the board's card, the granary's key, a save on the way, an ambush, the arrival and the word brought back (about 2.5 min).
+    @{ Name = "test_grain_carts"; Script = "res://tests/world/test_grain_carts.gd" },
+    @{ Name = "test_carters"; Script = "res://tests/world/test_carters.gd" },
+    # Cloud MQ, the generated quests (docs/cloud/mq/GENERATED.md): the rules and words (seconds); every way out in the walked valley; the
+    # Chronicle's own; two kinds played by keys from New Journey; what he left, told by a townsman.
+    @{ Name = "test_plea_book"; Script = "res://tests/pleas/test_plea_book.gd" },
+    @{ Name = "test_pleas_live"; Script = "res://tests/pleas/test_pleas_live.gd" },
+    @{ Name = "test_pleas_chronicle"; Script = "res://tests/pleas/test_pleas_chronicle.gd" },
+    @{ Name = "test_pleas_play"; Script = "res://tests/pleas/test_pleas_play.gd" },
+    @{ Name = "test_pleas_play_2"; Script = "res://tests/pleas/test_pleas_play_2.gd" },
+    @{ Name = "test_pleas_left"; Script = "res://tests/pleas/test_pleas_left.gd" },
+    # The same, and the town's own work: ten seeds, two presets, no notice without an end, no empty board (about 2 min).
+    @{ Name = "test_pleas_board"; Script = "res://tests/pleas/test_pleas_board.gd" },
+    # Cloud MQ: the residents' ten errands: both ends of each, what comes of them days later, three planted faults (about half a minute).
+    @{ Name = "test_errands"; Script = "res://tests/world/test_errands.gd" },
+    # Cloud MQ: three different errands reached by keys in three days, one ended, named days later (about 5 min).
+    @{ Name = "test_errands_walked"; Script = "res://tests/world/test_errands_walked.gd" },
+    # Cloud MQ: what an ended line leaves in the town (words, a thing to see), one strong voice a day, the goal line's due meeting (about 15 s); every mark on open ground, read with E (about 2 min).
+    @{ Name = "test_story_town"; Script = "res://tests/stories/test_story_town.gd" },
+    @{ Name = "test_story_marks"; Script = "res://tests/stories/test_story_marks.gd" },
+    # Cloud MQ: the meeting at the standing stones, twenty metres from the wolves' den: the pack leaves him alone till it is held (planted: it does not; about 3 min).
+    @{ Name = "test_story_den"; Script = "res://tests/stories/test_story_den.gd" },
     # Cloud MQ: a theme's words for the lines (data/themes/<theme>/stories): real keys, valid placeholders, full coverage, no fantasy words, 6 planted faults (seconds).
     @{ Name = "test_story_theme_words"; Script = "res://tests/stories/test_story_theme_words.gd" },
     # Cloud MQ, "the world draws him in": the rules of the town's quarrels (about 5 s), then in the walked valley: overheard, joined, saved, ended, a
     # runner with the outcome; and a week later, the paper for names, the hearing at the hall and the council's vote (about 2 min each).
     @{ Name = "test_town_matters"; Script = "res://tests/matters/test_town_matters.gd" },
+    # Cloud MQ: what the town says of itself: news and ties with their names, the errand he left, the season's song (about 1 min each); his deed, named the next day (3 min).
+    @{ Name = "test_town_talk_names"; Script = "res://tests/matters/test_town_talk_names.gd" },
+    @{ Name = "test_town_remembers"; Script = "res://tests/matters/test_town_remembers.gd" },
+    @{ Name = "test_valley_named"; Script = "res://tests/matters/test_valley_named.gd" },
+    @{ Name = "test_valley_habits"; Script = "res://tests/matters/test_valley_habits.gd" },
     @{ Name = "test_valley_matters"; Script = "res://tests/matters/test_valley_matters.gd" },
     @{ Name = "test_valley_matters_2"; Script = "res://tests/matters/test_valley_matters_2.gd" },
+    @{ Name = "test_valley_matters_3"; Script = "res://tests/matters/test_valley_matters_3.gd" },
+    @{ Name = "test_valley_matters_4"; Script = "res://tests/matters/test_valley_matters_4.gd" },
     # Cloud MQ: the story engine on a real Chronicle: casting, one lead at a time, clocks, the world's answers, save (about 15 s).
     # Cloud MQ: a fight in a great story can be fought and won, by blows (about 1 min).
     @{ Name = "test_story_fight"; Script = "res://tests/stories/test_story_fight.gd" },
@@ -964,6 +996,14 @@ $godotSuites = @(
     @{ Name = "test_story_play_faith"; Script = "res://tests/stories/test_story_play_faith.gd" },
     @{ Name = "test_story_play_guilds"; Script = "res://tests/stories/test_story_play_guilds.gd" },
     @{ Name = "test_story_play_wild"; Script = "res://tests/stories/test_story_play_wild.gd" },
+    # Cloud MQ play: the second way through each line, to its most different ending, and a week and more lived on after it (each 15 to 30 minutes, 4 GB).
+    @{ Name = "test_story_play_past_2"; Script = "res://tests/stories/test_story_play_past_2.gd" },
+    @{ Name = "test_story_play_war_2"; Script = "res://tests/stories/test_story_play_war_2.gd" },
+    @{ Name = "test_story_play_crown_2"; Script = "res://tests/stories/test_story_play_crown_2.gd" },
+    @{ Name = "test_story_play_below_2"; Script = "res://tests/stories/test_story_play_below_2.gd" },
+    @{ Name = "test_story_play_faith_2"; Script = "res://tests/stories/test_story_play_faith_2.gd" },
+    @{ Name = "test_story_play_guilds_2"; Script = "res://tests/stories/test_story_play_guilds_2.gd" },
+    @{ Name = "test_story_play_wild_2"; Script = "res://tests/stories/test_story_play_wild_2.gd" },
     # Cloud U parts 2/3: life beside the road and animals crossing it, pure model (mean, hour, season, war, fair, bounds; seconds).
     @{ Name = "test_wayside_model"; Script = "res://tests/wayside/test_wayside_model.gd" },
     # Cloud U parts 2/3: from New Journey, walk every road, ask, rest, a hanging, war, animals crossing and fleeing, save (about 3 min).
@@ -974,6 +1014,10 @@ $godotSuites = @(
     @{ Name = "test_rumours_journey"; Script = "res://tests/rumours/test_rumours_journey.gd" },
     # Cloud U: the valley's map on a market stall's card: one price, the same knowledge, once a slot (about 4 min).
     @{ Name = "test_map_stall"; Script = "res://tests/rumours/test_map_stall.gd" },
+    # Cloud MQ G025: who writes the F11 book; two writers of two sides agree on every fact, planted lies caught (three Chronicles, about 3 min).
+    @{ Name = "test_chroniclers"; Script = "res://tests/chroniclers/test_chroniclers.gd" },
+    # Cloud MQ G025: from New Journey by keys: F11, ask why, the other side's book from a market stall, both read, F5/F9 (about 4 min).
+    @{ Name = "test_chroniclers_play"; Script = "res://tests/chroniclers/test_chroniclers_play.gd" },
     # Cloud U: the drawn map as a model: blank unseen land, roads by class and word, a shape a state, toggles, planted faults (pure, seconds).
     @{ Name = "test_known_land"; Script = "res://tests/rumours/test_known_land.gd" },
     # Cloud U: from New Journey, the map key: hearsay pinned in doubt, walked to, settled on the sheet; toggles by mouse, keys and pad; own marks; save/load (about 4 min).
@@ -991,6 +1035,7 @@ $godotSuites = @(
     @{ Name = "test_z_opening_hour"; Script = "res://tests/z/test_z_opening_hour.gd" },
     # The owner's playtest of 23 December: the followed quest is always on the compass; whoever stands about stands at ease, arms put away.
     @{ Name = "test_compass_goal"; Script = "res://tests/ui/test_compass_goal.gd" },
+    @{ Name = "test_quest_where"; Script = "res://tests/ui/test_quest_where.gd" },
     @{ Name = "test_map_truth"; Script = "res://tests/ui/test_map_truth.gd" },
     @{ Name = "test_at_ease"; Script = "res://rig/tests/test_at_ease.gd" },
     # Cloud Z, AUDIT_6 no. 5: "A Land at War" names its war: the goal, a notice, and people of the town in their talk (4 min).
@@ -1017,6 +1062,9 @@ $godotSuites = @(
     # line with its source, the hamlet's own people; E with nothing in reach does nothing; the S09 measures.
     @{ Name = "test_ws3_talk"; Script = "res://tests/slice_ws3/test_ws3_talk.gd" },
     @{ Name = "test_ws3_dialogue_s09"; Script = "res://tests/slice_ws3/test_ws3_dialogue_s09.gd" },
+    @{ Name = "test_ws3_bribe_kept"; Script = "res://tests/slice_ws3/test_ws3_bribe_kept.gd" },
+    # Cloud MQ: a fine paid, or a quiet going, in the talk panel counts as on the card (about 1.5 min).
+    @{ Name = "test_ws3_arrest_in_talk"; Script = "res://tests/slice_ws3/test_ws3_arrest_in_talk.gd" },
     @{ Name = "test_ws3_valley_talk_live"; Script = "res://tests/slice_ws3/test_ws3_valley_talk_live.gd" },
     @{ Name = "test_ws3_hamlet_talk_live"; Script = "res://tests/slice_ws3/test_ws3_hamlet_talk_live.gd" },
     # prod-quest: the orientation questline "The Road In" (docs/slice/prod-quest/README.md): the line's rules, journal,

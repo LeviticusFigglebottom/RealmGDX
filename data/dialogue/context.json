@@ -99,6 +99,7 @@
       "rank_title": "that rank as said to his face (Warden), empty for none",
       "local": "bool: the journey took up the life of somebody of this place (ValleyRegard.station_of): nobody here meets him for the first time",
       "bounty": "coin on the player's head in this realm (0 if none)",
+      "charge": "what the watch wants the player for, in words ('bribing the watch'); set in the arrest talk only",
       "background": "background tag",
       "morph.soot": "bool: fire-casting soot on hands (player.morphology)",
       "morph.rot": "bool: a hand greyed by rot magic, no glove over it (player.morphology)",
@@ -245,7 +246,7 @@
       "owes_speaker": "bool (debt bond direction)",
       "home": "building role of residence",
       "death_ago": "days_ago phrase if dead",
-      "grievance": "the item/post/person of the speaker's top negative memory about subject",
+      "grievance": "the item/post/person of the speaker's top negative memory about subject, with its own article (\"the money\")",
       "pole": "subject's most extreme trait pole with |t|>=50 (people.trait_gossip)"
     },
     "route": {

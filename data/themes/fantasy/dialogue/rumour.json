@@ -11,7 +11,7 @@
       {"t": "the wagons that were lost on {fact.place} had my flour in.", "w": 3, "when": ["speaker.job == baker"]},
       {"t": "I prayed for the drivers on {fact.place}, and they came home. The wagons didn't, but I hadn't mentioned the wagons.", "w": 3, "when": ["speaker.role == role.priest"]},
       {"t": "I've two pages of claims for the wagons lost on {fact.place}. One of them's for a parrot.", "w": 3, "when": ["speaker.job == clerk"]},
-      {"t": "something bad happened at {fact.place}, and I'd sooner not say it twice.", "tags": ["nervous"]}
+      {"t": "they lost the wagons on {fact.place}. I knew one of the drivers, and I'd sooner not say it twice.", "tags": ["nervous"]}
     ],
     "rumour.intro": [
       {"t": "Rumours? Pull up a stool.", "tags": ["chatty", "gossip"]},
@@ -101,6 +101,11 @@
       {"t": "someone broke into the crypt at {fact.place}. Scattered bones like kindling.", "when": ["fact.kind in [deed.Desecrate, event.Desecration]"], "tags": ["dark"]},
       {"t": "{fact.agent} saved {fact.victim} from {fact.place}. Brave as a badger.", "when": ["fact.kind in [deed.Rescue, event.Rescue]"], "tags": ["warm", "whimsy"]},
       {"t": "there was trouble with {fact.agent} at {fact.place}. Fists and furniture.", "when": ["fact.kind in [deed.Assault, deed.Wound]"], "tags": ["crude"]},
+      {"t": "{fact.news}.", "when": ["fact.kind == event.News"], "w": 80},
+      {"t": "{fact.news}. The carters brought it.", "when": ["fact.kind == event.News"], "w": 40},
+      {"t": "the wagons never came through at {fact.place}. The men on the crag had them, everybody says so.", "w": 30, "when": ["fact.kind == situation.caravan_missing"]},
+      {"t": "Gorm Ironhand's lot took the wagons at {fact.place}. That's what I heard, and I believe it.", "w": 30, "when": ["fact.kind == situation.caravan_missing"]},
+      {"t": "three nights they waited for the wagons from {fact.place}. The crag had them by then.", "w": 30, "when": ["fact.kind == situation.caravan_missing"]},
       {"t": "the wagons never came in from {fact.place}. Three days we kept the lamp lit for them.", "w": 30, "when": ["fact.kind == situation.caravan_missing"], "tags": ["warm"]},
       {"t": "somebody took the wagons on {fact.place}, and the mules, and the drivers' boots.", "w": 30, "when": ["fact.kind == situation.caravan_missing"], "tags": ["whimsy"]},
       {"t": "there's a line of wheel marks on {fact.place} that goes off into the trees and doesn't come out.", "w": 30, "when": ["fact.kind == situation.caravan_missing"], "tags": ["nervous"]},
@@ -296,6 +301,7 @@
     "people.rival": [
       {"t": "{subject.first}? A snake in a good coat.", "tags": ["sneer"]},
       {"t": "That one? I'd not cross the road to piss on them if they were on fire.", "tags": ["crude", "menacing"]},
+      {"t": "{subject.first} and I go back. Back to the day they took {subject.grievance}.", "tags": ["gossip"]},
       {"t": "Don't trust {subject.first}. Don't trust anything they say about me either.", "tags": ["scheming"]},
       "We don't get on, {subject.first} and I.",
       {"t": "{subject.first} was there first and I was there cheaper. We've not agreed on it since.", "w": 3, "when": ["speaker.role == role.merchant", "subject.role == role.merchant"], "tags": ["sly"]},

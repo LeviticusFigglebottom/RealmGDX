@@ -721,7 +721,7 @@ func charge_words(slot: int, charges: Array = []) -> String:
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.bounty) > int(b.bounty) or (int(a.bounty) == int(b.bounty) and int(a.crime_id) < int(b.crime_id)))
 	var words: Array = []
 	for ch: Dictionary in rows:
-		var w := _crime_word(String(ch.kind), String(ch.get("subtype", "")))
+		var w := charge_word(ch)
 		if not (w in words):
 			words.append(w)
 	if words.is_empty():
@@ -731,7 +731,21 @@ func charge_words(slot: int, charges: Array = []) -> String:
 	return ", ".join(words.slice(0, words.size() - 1)) + " and " + String(words[-1])
 
 
-static func _crime_word(kind: String, subtype: String = "") -> String:
+## One charge of the sheet (an open_charges row) in words; the deed itself says more than its kind (whom you bribed).
+func charge_word(ch: Dictionary) -> String:
+	if String(ch.get("subtype", "")) == RESIST_SUBKIND:
+		return "resisting the watch"
+	var subtype := String(ch.get("subtype", ""))
+	var kind := String(ch.kind)
+	if not (subtype in [ESCAPE_SUBKIND, ValleyService.DEED_SUBKIND, "horse"]) and kind != "IllegalCasting":
+		var s: Object = store()
+		if s != null and s.events.has(int(ch.get("ev", 0))):
+			return Judge.charge_word(s, s.events[int(ch.ev)])
+	return _crime_word(kind, subtype)
+
+
+## A crime of the sheet by its kind alone.
+static func _crime_word(kind: String, subtype := "") -> String:
 	if subtype == RESIST_SUBKIND:
 		return "resisting the watch"
 	if subtype == BREAK_SUBKIND:
@@ -746,34 +760,7 @@ static func _crime_word(kind: String, subtype: String = "") -> String:
 		return SiegeTurncoat.text("charge")
 	if subtype == "horse":
 		return "horse theft"                     # cloud WE
-	match kind:
-		"IllegalCasting":
-			return "casting without a licence"
-		"Poach":
-			return "poaching"
-		"Theft", "Pickpocket":
-			return "theft"
-		"Arson":
-			return "arson"
-		"Assault", "Wound":
-			return "assault"
-		"Kill":
-			return "murder"
-		"Vandalism":
-			return "damage to property"
-		"Poach":
-			return "poaching"                         # cloud WE
-		"Fine":
-			return "an unpaid fine"
-		"Bribe":
-			return "offering a bribe"
-		"Threaten":
-			return "making threats"
-		"Poach":
-			return "poaching"
-		"LockPicked":
-			return "picking a lock"
-	return kind.to_lower()
+	return Judge.crime_word(kind)
 
 
 ## What the watch asks to settle the charges on the sheet: their bounties, never above the caps (cap_of).
@@ -1873,7 +1860,7 @@ func silence_stake(slot: int, npc: int) -> Dictionary:
 	for r: Dictionary in s.info_of(npc):
 		var ev := int(r.event)
 		var e: Dictionary = s.events.get(ev, {})
-		if not PeopleSim._is_crime_event(e, s) or PeopleSim._actor(e, E.R_AGENT) != pid or PeopleSim.is_bought(e, npc):
+		if not PeopleSim._is_crime_event(e, s) or PeopleSim._actor(e, E.R_AGENT) != pid or Judge.took_bribe(s, npc, e):
 			continue
 		var until := int(s.silenced.get("%d:%d" % [npc, ev], -1))
 		if until == 0 or settled(slot, ev) or not knows_of_witness(slot, npc, ev):
