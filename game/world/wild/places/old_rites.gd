@@ -315,13 +315,13 @@ static func _do(lv: Node, pl: ValleyPlaces, id: String, r: Dictionary) -> Dictio
 	var pst := pl.store(lv).place(id)
 	pst[KEY + String(r["id"])] = ValleyPlaces.today(lv)
 	# the price
-	pl._pay(lv, int(win.get("coin_cp", 0)) - int(price.get("cost_cp", 0)))
-	var hurt := float(price.get("hurt", 0.0)) * (float(price.get("iron", 1.0)) if SpellField.wears_iron(lv, slot) else 1.0)
+	pl._pay(lv, int(win.get("pay_cp", 0)) - int(price.get("cost_cp", 0)))
+	var hurt := float(price.get("hurt", 0.0)) * (float(price.get("conducts", 1.0)) if SpellField.wears_iron(lv, slot) else 1.0)
 	pl._heal(lv, float(win.get("heal", 0.0)) - hurt)
 	if int(price.get("minutes", 0)) > 0 and int(ValleyPlaces._session(lv).surfaces.slots.count()) <= 1:      # ValleyPlaces' own rule: one player's hours are not the other's
 		ValleyLawLife.pass_minutes(lv, int(price["minutes"]))
 	# the win
-	var fill := {"coin": int(win.get("coin_cp", 0)), "boon_text": "", "item_name": pl.wp.item_name(String(win.get("item", "")))}
+	var fill := {"pay": int(win.get("pay_cp", 0)), "boon_text": "", "item_name": pl.wp.item_name(String(win.get("item", "")))}
 	for b: Dictionary in [price, win]:
 		if b.has("boon"):
 			var held: Dictionary = pl.store(lv).slot(slot)["boons"]

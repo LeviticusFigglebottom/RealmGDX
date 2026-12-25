@@ -136,7 +136,7 @@ func _owed(r: Dictionary, was: Dictionary, now: Dictionary) -> Array[String]:
 		out.append("hurt (%.2f)" % float(now["hp"]))
 	if int(price.get("minutes", 0)) > 0 and absi(int(now["min"]) - int(was["min"]) - int(price["minutes"])) > 10:
 		out.append("minutes (%d)" % (int(now["min"]) - int(was["min"])))
-	if int(now["coin"]) - int(was["coin"]) != int(win.get("coin_cp", 0)) - int(price.get("cost_cp", 0)):
+	if int(now["coin"]) - int(was["coin"]) != int(win.get("pay_cp", 0)) - int(price.get("cost_cp", 0)):
 		out.append("coin (%d)" % (int(now["coin"]) - int(was["coin"])))
 	for b: Dictionary in [price, win]:
 		if b.has("boon") and int((now["boons"] as Dictionary).get(b["boon"], -1)) < ValleyPlaces.today(v) + int(b["boon_days"]) - 1:

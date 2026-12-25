@@ -28,7 +28,7 @@ static func lay(c: PoiCanvas, spec: Dictionary) -> void:
 			"mirage_shrine.stay": _jar(c)
 			"spore_shrine.sleep": _cap(c)
 			"sulfur_vent.burst": _dye(c, "act:ritual", 1.4, 2.6, ["sulfur", "crust"], "char", 0.9)
-			"haunted_manor.rest": _dark(c)
+			"haunted_manor.rest": _dark(c)  # theme-lint: ok (its own kind id)
 
 
 ## A hook of the finished body: [its place (metres), the way one looks from it], [] when it has none of this name.

@@ -1,7 +1,7 @@
 {
  "format": "realm-old-rites",
  "schema_version": 1,
- "doc": "Cloud SK (docs/cloud/sk/MAGIC_PLACES.md): the one thing that can be done at a kind of place and nowhere else. `kinds` by the place's id in wild_places.json. said: what people tell of it, on the card while a rite is open. thing_home: [x, z, r] metres from the place's point to the thing itself, and how wide it is (a ring: any stone of it), where the valley's own landmark stands and no body has hooks. rites: each done once and for good, kept in the place's shared state (rite_<id>: the day). `cast`: the schools that do it, laid on the thing with the cast key; without it the rite is a choice on the card (`text`, `hint`). at: the body's hook where one stands to do it, at_m: how far before it the thing is (0: round about him), tall_m: how high it goes, low: true: it is ground or water, not a thing that stands. hours: night | day | dusk | dawn. sky: what the weather over it must be (a word of PoiSky: storm). band: true: only while its body is in one of its hours. needs: a rite that must be done first. closes: rites this one shuts. shuts: choices of the card it ends. price: hurt (share of his health, never the last of it; in iron times `iron`), minutes, cost_cp, boon + boon_days (an ill omen). win: learn [schools | forms, id] (or, where he has it, practice), practice {skill, xp}, coin_cp, item + count, boon + boon_days, heal, reveal (so many places he has not found), pouch (a school whose reagents fill his pouch). result: what is told then; known: told instead of the learning when he had it already; after: what the card says of the place from then on; rumour: what goes round. deaf: a spell that is not the one, once a day; early: the right one at the wrong hour. All words of this file are the player's.",
+ "doc": "Cloud SK (docs/cloud/sk/MAGIC_PLACES.md): the one thing that can be done at a kind of place and nowhere else. `kinds` by the place's id in wild_places.json. said: what people tell of it, on the card while a rite is open. thing_home: [x, z, r] metres from the place's point to the thing itself, and how wide it is (a ring: any stone of it), where the valley's own landmark stands and no body has hooks. rites: each done once and for good, kept in the place's shared state (rite_<id>: the day). `cast`: the schools that do it, laid on the thing with the cast key; without it the rite is a choice on the card (`text`, `hint`). at: the body's hook where one stands to do it, at_m: how far before it the thing is (0: round about him), tall_m: how high it goes, low: true: it is ground or water, not a thing that stands. hours: night | day | dusk | dawn. sky: what the weather over it must be (a word of PoiSky: storm). band: true: only while its body is in one of its hours. needs: a rite that must be done first. closes: rites this one shuts. shuts: choices of the card it ends. price: hurt (share of his health, never the last of it; in armour that draws a stroke times `conducts`), minutes, cost_cp, boon + boon_days (an ill omen). win: learn [schools | forms, id] (or, where he has it, practice), practice {skill, xp}, pay_cp, item + count, boon + boon_days, heal, reveal (so many places he has not found), pouch (a school whose reagents fill his pouch). result: what is told then; known: told instead of the learning when he had it already; after: what the card says of the place from then on; rumour: what goes round. deaf: a spell that is not the one, once a day; early: the right one at the wrong hour. All words of this file are the player's.",
  "words": {
   "said": "People say",
   "learned": "You know the {name} now.",
@@ -24,7 +24,7 @@
      "at_m": 1.2,
      "tall_m": 4.0,
      "hours": "dusk",
-     "price": {"hurt": 0.35, "iron": 1.5},
+     "price": {"hurt": 0.35, "conducts": 1.5},
      "win": {"learn": ["forms", "rune"], "practice": {"skill": "elements", "xp": 60}},
      "result": "The stroke goes in, round the ring from stone to stone, and comes back out through you. When you can see again there is a sign burning on every stone, and it is the same sign.",
      "known": "You could draw it already. Now you know who drew it first.",
@@ -56,8 +56,8 @@
      "text": "Take the coins out",
      "hint": "Thirty coppers or so. They were not given to you.",
      "price": {"boon": "ill_omen", "boon_days": 3},
-     "win": {"coin_cp": 30},
-     "result": "You fill your fist twice. The water goes down as you do it, and goes on going down after you have stopped. {coin} coppers. You do not hear it reach the bottom.",
+     "win": {"pay_cp": 30},
+     "result": "You fill your fist twice. The water goes down as you do it, and goes on going down after you have stopped. {pay} coppers. You do not hear it reach the bottom.",
      "after": "The well is dry. Nobody has a wish to give it.",
      "rumour": "The wishing well has gone dry, and there is not one copper left at the bottom."
     },
@@ -163,7 +163,7 @@
      "at_m": 1.4,
      "tall_m": 5.0,
      "sky": "storm",
-     "price": {"hurt": 0.35, "iron": 1.5},
+     "price": {"hurt": 0.35, "conducts": 1.5},
      "win": {"learn": ["forms", "wave"], "practice": {"skill": "elements", "xp": 60}},
      "result": "The sky answers before you have finished. It comes down the spire and out along the ground, and the sand jumps up in one long line, there and back, through the soles of your feet. The sixth note goes on sounding when it is over.",
      "known": "You knew the line. You had not heard it sung.",
