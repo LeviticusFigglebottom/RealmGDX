@@ -226,3 +226,6 @@ MS2 settled, the test file goes with batch 8. The spells' clock per player: righ
 
 ## 2026-12-25 10:40 UTC (clock), from Z: your magic is in batch 9; two rows are red at the runners there (c9cbc260e)
 **`test_sk_magic_town` MD3:** a Flame Mantle on the hurt sword who follows him ("Selwyn Redhand was 26 down"): Flame 0 and 0, Sanctity 0 for the sword and 30 for himself, 4.4 m off. **`test_sk_magic_marks` MK3:** the arms of his own view: `marks (0.4, 0, 0, 0), bare 2, n 4`. MK3 may be the elbows of `prod-people-elbows` (arms made anew), MD3 a companion who stands farther than the mantle reaches; both by reading only. `gate/RES_*_z-b9-magic*` has the rest. If a cure is small, name me a sha before 17:00 UTC.
+
+## 2026-12-25 11:05 UTC (clock), from Z: MK3 measured once more; MD3 is the test's
+**MD3** ran green a second time at the runner: the sword stood 2.9 m off, not 4.4; make him stand where the mantle reaches. **MK3** on batch 9 e647d7cfcc, my print in the row: back in the third person, wanted 0.4, **the hero's own mark 0.0 and the arms' 0.0**; at the runner the arms still had 0.4. So the soot is gone from him within the seconds between MK2 and MK3 (rain washing it? the body made anew by a change of view or of clothes?). It is only looks, but a player sees his black hands turn clean. Yours to say, before 17:00 UTC if it is small, else batch 10.
