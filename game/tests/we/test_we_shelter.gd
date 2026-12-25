@@ -6,6 +6,8 @@ extends SceneTree
 ##   SH3  what the grown body promises the world keeps: at each dry spot the rays find a roof, and the walls it names; over the open ground round it none
 ##   SH4  the same seed the same spots; what it costs on the worker
 ##   SH5  what it does to a body: an hour of a storm in the open, under a roof, in a room, by the sim's own steps
+##   SH7  "wait until it has gone by": over forty seeds and four seasons it has gone by when he has waited so long, and not half an hour before; where
+##        the card does not offer it, it holds as long as he can wait
 ##   SH6  planted: a body with its roof taken off has no dry spot; rays that take a crown for a roof are caught
 ## godot --headless --path game --script res://tests/we/test_we_shelter.gd [-- kinds=windmill,witch_hut table=1]
 
@@ -52,6 +54,7 @@ func _run() -> void:
 	await _boxes(root)
 	await _bodies(root)
 	_on_a_body()
+	_truth()
 	print("RESULT test_we_shelter: %d of %d passed" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)
 
@@ -204,3 +207,36 @@ func _on_a_body() -> void:
 	_ok("SH5", float(out["open"][0]) > 90.0 and float(out["room"][0]) < 1.0 and float(out["open"][1]) > float(out["roof"][1]) + 5.0 and float(out["roof"][1]) > float(out["room"][1]),
 		"wet and cold in the open, less under a roof, dry in a room", out)
 	_ok("SH5", float(out["room"][1]) < 35.0 and float(out["open"][1]) >= 50.0, "in a room he does not shiver, outside he does", out)
+
+
+func _truth() -> void:
+	var offered := 0
+	var wrong: Array[String] = []
+	var early := 0
+	var held := 0
+	for seed_v in 40:
+		for season in 4:
+			var at := (season * 91 + 20 + seed_v) * 1440 + 480
+			var ws := WeatherClimateSim.new(seed_v + 1, ["temperate_meadow", "highland_moor", "taiga", "fen"][seed_v % 4], at, true)
+			ws.advance_ticks(1441)
+			if WeatherActs.shelter(ws) == &"":
+				continue
+			var m := ValleyShelter.fair_in(ws, ValleyRest.MAX_WAIT_MIN)
+			if m < 0:
+				ws.advance_ticks(ValleyRest.MAX_WAIT_MIN - 10)
+				held += 1
+				if WeatherActs.shelter(ws) == &"":
+					wrong.append("seed %d season %d: not offered, and fair" % [seed_v + 1, season])
+				continue
+			offered += 1
+			if m > 40:
+				ws.advance_ticks(m - 35)
+				early += 1 if WeatherActs.shelter(ws) != &"" else 0
+				ws.advance_ticks(35)
+			else:
+				early += 1
+				ws.advance_ticks(m)
+			if WeatherActs.shelter(ws) != &"":
+				wrong.append("seed %d season %d: %s after %d min" % [seed_v + 1, season, WeatherActs.state(ws), m])
+	_ok("SH7", offered >= 8 and wrong.is_empty(), "when he has waited until it has gone by, it has", "%d waits, %d that hold; wrong: %s" % [offered, held, wrong])
+	_ok("SH7", early == offered, "and he does not wait half an hour too long", "%d of %d" % [early, offered])

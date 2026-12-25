@@ -129,7 +129,7 @@ static func asks(host: Node) -> StringName:
 
 
 ## Hours (game minutes) until it has gone by, -1 when it holds past `most`.
-static func fair_in(host: Node, most: int) -> int:
+static func fair_in(host: Variant, most: int) -> int:
 	if WeatherActs.shelter(host) == &"":
 		return 0
 	var h := WeatherActs.fair_in_h(host, ceili(float(most) / 60.0))

@@ -117,7 +117,8 @@ func _go_in(pl: ValleyPlaces, id: String, m: ValleyMounts) -> Dictionary:
 	if "wait_fair" in Array(rest.choice_ids()):
 		var t0 := ValleyOrientation.visible_minute(v)
 		rest._on_choice("wait_fair")
-		await _frames(200)
+		await _frames(400)
+		v.apply_live_weather_to_scene()
 		out["waited"] = ValleyOrientation.visible_minute(v) - t0
 		out["then"] = WeatherActs.state(v)
 	else:
