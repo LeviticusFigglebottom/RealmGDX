@@ -248,8 +248,36 @@ func subjects(lv: Node) -> Array:
 	for tr: Dictionary in SpellTraces.of(lv).subjects():      # cloud SK magic: what a spell left lying
 		tr["road"] = nearest_road(rds, tr["pos"], near)
 		out.append(tr)
+	out.append_array(_trade_subjects(lv))
 	_place_in_country(lv, out, near)
 	subject_count = out.size()
+	return out
+
+
+## Cloud U trade (RoadLife.trade_rows): a load that no longer leaves the place that makes it, and one that is dear where it is lacked. Each
+## leads to that town's middle, and what he finds there is what its board says that hour.
+func _trade_subjects(lv: Node) -> Array:
+	var out: Array = []
+	var rl := _provider(lv, "roadlife") as RoadLife
+	var names: Dictionary = _words("topics").get("trade", {})
+	var rows: Array = rl.trade_rows(lv).duplicate() if rl != null and not names.is_empty() else []
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:          # the loudest first: a load that has stopped, then the dearest
+		var la := 9 if String(a["why"]) != "" else int(a["level"])
+		var lb := 9 if String(b["why"]) != "" else int(b["level"])
+		return la > lb or (la == lb and int(a["pair"]["i"]) < int(b["pair"]["i"])))
+	for r: Dictionary in rows:
+		if out.size() >= int(_words("topics").get("trade_most", 3)):
+			break
+		var pr: Dictionary = r["pair"]
+		var shut := String(r["why"]) != ""
+		var kind := "shut" if shut else "dear"
+		var town: Dictionary = rl.place_named(String(pr["from_name" if shut else "to_name"]))
+		if town.is_empty():
+			continue                             # the journey's home: he is told no way to where he lives
+		var at: Vector2 = town["pos"]
+		out.append({"id": "trade:%s:%d:%s" % [kind, int(pr["to"]), String(pr["good"])], "topic": "trade_" + kind, "level": 2 if shut else int(r["level"]),
+			"name": RumourMill.fill(String(names.get(kind, "")), {"ware": String(pr["ware"]), "from": String(pr["from_name"]), "to": String(pr["to_name"])}),
+			"pos": Vector3(at.x, 0.0, at.y), "road": "", "source": "trade"})
 	return out
 
 

@@ -3931,6 +3931,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.road_trade",
+   "match": "surfacing/road_trade.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.wild_evenings",
    "match": "surfacing/wild_evenings.json",
    "collections": [
