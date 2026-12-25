@@ -1,13 +1,15 @@
-# Result 1225_040241_people-joined_gt6 (part, 1 to come, by GT6)
+# Result 1225_040241_people-joined_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-people-places @ 6c50e647; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **7 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_every_script_loads, test_place_folk, test_place_folk_walk, test_land_dress, test_in_stocks, test_skirts, test_finished_houses, test_figures, test_cover, 04:04 UTC. **What is not named here is free.**
 
 **test_skirts, 112 of 113; the cloth is better, the planted fault has gone too small.** Red is only "planted, thighs a fifth wider are caught": 5 mm, more than 6 wanted (test_skirts.gd:137); it was 14 mm on 5c76c3f2. The seven real rows beside it gained the same 7 to 11 mm: the thighs are now 14 to 21 mm inside the dress, 7 to 13 before. By reading that is 04205ae3 ("Under a skirt the thigh's head keeps within the cloth", figure_body.gd), not tried by taking it out. The plant wants more width (say 1.3), not the body a change.
 
 **test_place_folk_walk, 19 of 23; no script error.** People and lands are green otherwise (FW1, FW2, the storm at two of three).
-- **FW3 at all three places, and not yesterday's red:** now each does have a next spot and ends on it (0.00 m off), but he is there between two looks three frames apart: longest step 5.63 m of 5.6 (`spore_shrine`), 1.88 of 1.9 (`sulfur_vent`), 5.53 of 5.5 (`windmill`). So he is set there, not walked. I trace why (row "traced").
+- **FW3 at all three places, and not yesterday's red:** now each does have a next spot and ends on it (0.00 m off), but he is there between two looks three frames apart: longest step 5.63 m of 5.6 (`spore_shrine`), 1.88 of 1.9 (`sulfur_vent`), 5.53 of 5.5 (`windmill`). So he is set there, not walked. Why:
+  **The game never lets them walk; it is not the test.** The Chronicle's own tick stands on whole hours only (`chronicle.cpp`, `run_until`: "jump to the next hour"), and `ValleyPlaces.hour()` is that tick. So `PoiBodyStand.tend` sees 11.0, then 12.0 (traced: every step of the clock in two places was a whole hour or more), and `_leapt` is `> LEAP_H` = 0.4 h. Every change of hour is a leap, so `_tend_folk` goes the `straight` way: he is dropped and set down at the next spot, also while the player looks on. Two cures by reading: `LEAP_H` a little over 1 (I try 1.05, row "leap_from_1.05_h"), or `tend` gets the hour of the sky clock, which has the minutes.
+- **FW8 `sulfur_vent`:** the sky at that place gave only rain to the asked storm; by `PoiSky.gone_in` rain sends nobody in, and he stayed, which is right. The row asks `and left` whatever the sky. On another spot of the same kind (traced) it was a storm, and he went and came back.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
