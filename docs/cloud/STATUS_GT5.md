@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-25 06:57 UTC; running: test_key_as_told_on_dca0b2f0; 1 jobs queued or running
+Heartbeat: 2026-12-25 07:03 UTC; running: nothing; 0 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -190,3 +190,4 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-25 05:42 UTC: 1225_053148_weapons_gt5: test_cloak_falls, 33 of 40, and nowhere does a boot come through the cloth (0.0 cm in all seven rows). **CF5 is red five times for having seen nothing: with the hem at the knee (0.0) no corner of a boot is ever under the cloth when he walks, trots, steps back, left or right, only when he runs (19,904 corners), so these rows cannot be judged as they are written.** CF6 is the plant: looking only at the ankle finds no boot through the cloth either, at hem 0.0 and at 1.6, so there the plant does not bite.
 - 2026-12-25 06:53 UTC: 1225_060804_z-b9-new_gt5: test_n_city_e2e, 8 of 10. CE6 is the known one (after a load in the far city many people have another day; N has the rest of the cure on its way). **CE9 is a second one: the watch tells him of the curfew once, and an hour later takes no fine; he has 0 coppers in his purse at that moment, which may be all there is to it.** test_key_as_told: KT6, at 'Work at the smithy' the key works no paid shift (113 copper before and after, window open); it runs on dca0b2f0 next, to say whether N's keepers brought it. No SCRIPT ERROR line in any of the seven.
 - 2026-12-25 06:54 UTC: 1225_064304_look_gt5: test_weather_climate_integrated: 1119 of 1120; the red row counts biomes, 37 wanted, 40 there: the three lands the open country adds now that it is on by default. The test's number, not the fog's.
+- 2026-12-25 07:03 UTC: 1225_060804_z-b9-new_gt5: **test_key_as_told: KT6 is red on dca0b2f0 too, in the same words and numbers, so none of what joined since brought it.** It was green on 41a963b4.
