@@ -1,7 +1,9 @@
 # RES 1225_205119_final-e-gt7_gt7
-- **in work, 2 to go**, GT7, 2026-12-25 21:45 UTC. claude/cloud-z-final **4efd5919d9** (the last merge), GT7's part of its gate, whole, taken 20:56 UTC, before everything else; the shortest first; a red row once on plain 2671836802 too.
+- **in work, 1 to go**, GT7, 2026-12-25 21:47 UTC. claude/cloud-z-final **4efd5919d9** (the last merge), GT7's part of its gate, whole, taken 20:56 UTC, before everything else; the shortest first; a red row once on plain 2671836802 too.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **10 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
+- **11 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 9 suites.
+
+- **`test_laws_journey`, five FORBID rows: not the join's.** GT10 has the same five on d2183722, GT6 had them on batch 10 before it (23883a83, 2c7b60bb), four word for word, and names the cause in its file.
 
 ## Red
 - `test_laws_journey` rc 1, 512 s, 0 SCRIPT ERROR, peak 5019 MB, 1 beside at start
@@ -25,3 +27,4 @@
 | test_first_descent | 4efd5919d | pass | 50 | 3.2 | 0 |
 | test_own_story_provinces | 4efd5919d | pass | 581 | 5.0 | yes |
 | test_story_marks | 4efd5919d | pass | 282 | 4.7 | yes |
+| test_wide_country_down | 4efd5919d | pass | 613 | 6.4 | yes |
