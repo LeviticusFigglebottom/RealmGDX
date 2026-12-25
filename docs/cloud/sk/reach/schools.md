@@ -11,13 +11,13 @@ Path from the title: Title -> New Journey -> Begin -> any hamlet, village, town 
 | ask | the card of the house they keep ("Ask Wynn to teach you"), or their own talk in the street ("I hear you know something worth learning.") | E |
 | be taken on, once | coin; some hours' work; herbs; or a proof done before their eyes (three heavy blows, three shots at full draw) | the card's one row; for a proof his own weapon keys, within 30 m of the house |
 | a lesson | coin and one and a half to two hours; the card names the price, the hours and the level it brings him to | "A lesson: Blades" |
-| the step | after two lessons in one skill: "Show me." He does a drill by his own keys, and from the last repetition on the step is his for good | the drill's own keys |
+| the step | after two lessons in one skill, or at once where he knows as much as they do: "Show me." He does a drill by his own keys, and from the last repetition on the step is his for good | the drill's own keys |
 | a school of magic | the temple (Sanctity), a city's mages (Cold, Earth), the back room (Rot): the practice and the price of `data/magic/walked.json` at this place's price | "Learn Sanctity" |
 | no | wanted here, ill thought of, had his lesson of them today or two in all (Belorgard's count too), no coin, the house shut | their words on the card |
 
 ## Who, by size
 `TownSchools.plan_all`, one plan for the whole country: small places first, and each takes what no other place teaches yet, so two villages are not the same school. One person keeps one school, no place
-teaches a skill twice, a town and a city always have their yard and their temple.
+teaches a skill twice, whoever has taken him on teaches on whatever burns or opens elsewhere, and a town and a city always have their yard and their temple.
 
 | Place | Teachers | To level | Price | Examples (New Journey, seed 1, Old Empire) |
 | --- | --- | --- | --- | --- |
@@ -65,10 +65,11 @@ Linux, headless, `godot --headless --path game --script res://tests/sk/<name>.gd
 | `test_sk_schools_live -- part=yard` | New Journey seed 1 by its buttons: the yard's card by E; light blows and blows 60 m off do not count, three heavy ones do; a lesson; the next day the step, after which a blow costs his arm 0.82 where it cost 0.91; F5, F9; they know their pupil |
 | `... part=hamlet` | Frontier Colonies seed 1: the hamlet's one person met in the street by E, paid, a lesson |
 | `... part=night` | the back room by day, then by night; the temple: three hours' work, then Sanctity |
+| `... part=drills` | the bow (a shot let go too soon does not count), twenty metres crouched beside somebody (upright does not count), a run, three spells by the cast key out of town: each time the step's number is his afterwards |
 | `probe_sk_schools -- seeds=1,2` | prints who teaches where, without building the valley |
 
 Set, not played: the purse, the hours (the wait's own rule), running in a straight line, being set down at the town, practice before Sanctity; the theft nobody saw is told to the skill book as the theft itself tells it.
-**Not proved:** a drill by saddle, bow, spell, crouching or trade played by keys (one drill, the blows, is); a city's mages (no journey met had an academy in its city); a full game on the prehistoric theme; the look of anything (no graphics card here).
+**Not proved:** the drills by saddle, forge, forage, bargain, charm and new ground (they count the same doings the skills learn by, whose own tests play them); a city's mages (no journey met had an academy in its city); a full game on the prehistoric theme; the look of anything (no graphics card here).
 
 ## Photo list (PC)
 1. Fenothas, seed 1, the watch tower's card by day with "Ask Wynn of Torormere to teach you", then the teacher's card before and after he is taken on, 100 % and the largest text: with three skills, a step and "leave" it has five rows.
