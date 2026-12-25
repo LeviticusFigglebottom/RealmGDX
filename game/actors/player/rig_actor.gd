@@ -241,6 +241,12 @@ var _beat_idle_clock := -1.0     # clock of the last RECOVER -> IDLE (a chained 
 
 
 func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, weapon_family := &"blade", id := 0) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q2(rig_desc, s, mat, glow, weapon_family, id)
+	ValleyLife.QE("rig_actor.setup", _qt)
+
+
+func setup_q2(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, weapon_family := &"blade", id := 0) -> void:
 	style = s
 	_mat = mat
 	_glow = glow
@@ -302,6 +308,12 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 
 
 func set_family(f: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	set_family_q2(f)
+	ValleyLife.QE("rig_actor.set_family", _qt)
+
+
+func set_family_q2(f: StringName) -> void:
 	family = f
 	fsm.family = f if f != &"" else &"blade"
 	anim.family = f
@@ -316,11 +328,23 @@ func set_family(f: StringName) -> void:
 
 ## Sets an explicit 3rd-person upper-body weapon-family stance on RigAnimator (Phase 5/6 hook).
 func set_weapon_stance(st: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	set_weapon_stance_q2(st)
+	ValleyLife.QE("rig_actor.set_weapon_stance", _qt)
+
+
+func set_weapon_stance_q2(st: StringName) -> void:
 	if anim != null:
 		anim.set_weapon_stance(st)
 
 
 func set_swim_controller(sc: SwimController) -> void:
+	var _qt := ValleyLife.QB()
+	set_swim_controller_q2(sc)
+	ValleyLife.QE("rig_actor.set_swim_controller", _qt)
+
+
+func set_swim_controller_q2(sc: SwimController) -> void:
 	swim_controller = sc
 	if sc == null:
 		is_swimming = false
@@ -331,14 +355,34 @@ func set_swim_controller(sc: SwimController) -> void:
 
 
 func is_player() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_player_q2()
+	ValleyLife.QE("rig_actor.is_player", _qt)
+	return _qr
+
+
+func is_player_q2() -> bool:
 	return slot >= 0
 
 
 func is_down() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_down_q2()
+	ValleyLife.QE("rig_actor.is_down", _qt)
+	return _qr
+
+
+func is_down_q2() -> bool:
 	return dead or downed_t >= 0.0
 
 
 func _build_hurtboxes() -> void:
+	var _qt := ValleyLife.QB()
+	_build_hurtboxes_q2()
+	ValleyLife.QE("rig_actor._build_hurtboxes", _qt)
+
+
+func _build_hurtboxes_q2() -> void:
 	var zones := {&"head": &"head", &"torso": &"torso", &"hips": &"torso",
 		&"upper_arm_r": &"arm", &"lower_arm_r": &"arm", &"upper_arm_l": &"arm", &"lower_arm_l": &"arm",
 		&"upper_leg_r": &"leg", &"lower_leg_r": &"leg", &"upper_leg_l": &"leg", &"lower_leg_l": &"leg"}
@@ -354,11 +398,23 @@ func _build_hurtboxes() -> void:
 
 
 func _enter_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_enter_tree_q2()
+	ValleyLife.QE("rig_actor._enter_tree", _qt)
+
+
+func _enter_tree_q2() -> void:
 	if between_ticks:
 		TickSmooth.ask(self)
 
 
 func _physics_process(delta: float) -> void:
+	var _qt := ValleyLife.QB()
+	_physics_process_q2(delta)
+	ValleyLife.QE("rig_actor._physics_process", _qt)
+
+
+func _physics_process_q2(delta: float) -> void:
 	if fsm == null or not standalone:
 		return
 	tick(delta)
@@ -368,6 +424,12 @@ func _physics_process(delta: float) -> void:
 
 ## Executes one command addressed to this actor (the bus already validated slot ownership and seq).
 func execute(cmd: GameCommand) -> void:
+	var _qt := ValleyLife.QB()
+	execute_q2(cmd)
+	ValleyLife.QE("rig_actor.execute", _qt)
+
+
+func execute_q2(cmd: GameCommand) -> void:
 	var a := cmd.args
 	match cmd.op:
 		&"move":
@@ -429,10 +491,22 @@ func execute(cmd: GameCommand) -> void:
 
 ## Convenience for tools and tests that drive an actor without a bus: executes a local command.
 func command(op: StringName, args := {}) -> void:
+	var _qt := ValleyLife.QB()
+	command_q2(op, args)
+	ValleyLife.QE("rig_actor.command", _qt)
+
+
+func command_q2(op: StringName, args := {}) -> void:
 	execute(GameCommand.make(actor_id, op, args))
 
 
 func _press_attack(d: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	_press_attack_q2(d)
+	ValleyLife.QE("rig_actor._press_attack", _qt)
+
+
+func _press_attack_q2(d: StringName) -> void:
 	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded():
 		return
 	var throws := throw_judge.is_valid() and Throwing.model(weapon) != "" and bool(throw_judge.call())
@@ -469,6 +543,13 @@ func _press_attack(d: StringName) -> void:
 ## Whose chain of simple blows the weapon in hand follows: a spear leads with the thrust (movesets.json, polearm), in
 ## both views; its timing, cost and reach stay those of the family it is armed as.
 func _chain_family() -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = _chain_family_q2()
+	ValleyLife.QE("rig_actor._chain_family", _qt)
+	return _qr
+
+
+func _chain_family_q2() -> StringName:
 	if weapon != null and is_instance_valid(weapon) and (String(weapon.get_meta(&"archetype", "")) == "ash_spear" or GearHolds.model(weapon) in ["javelin", "rapier", "stiletto"]):
 		return &"polearm"
 	return family
@@ -477,6 +558,12 @@ func _chain_family() -> StringName:
 ## `kept`: the button was down all along and the guard comes up again after a blow, a roll or a stagger: it guards, and is
 ## no parry (that is a guard raised to meet a blow).
 func _set_block(on: bool, d: StringName, kept := false) -> void:
+	var _qt := ValleyLife.QB()
+	_set_block_q2(on, d, kept)
+	ValleyLife.QE("rig_actor._set_block", _qt)
+
+
+func _set_block_q2(on: bool, d: StringName, kept := false) -> void:
 	if is_down() or yielded:
 		return
 	if on and saddle != null and not saddle.has_board():
@@ -493,6 +580,12 @@ func _set_block(on: bool, d: StringName, kept := false) -> void:
 
 
 func _set_stance(s: StringName, instant := false) -> void:
+	var _qt := ValleyLife.QB()
+	_set_stance_q2(s, instant)
+	ValleyLife.QE("rig_actor._set_stance", _qt)
+
+
+func _set_stance_q2(s: StringName, instant := false) -> void:
 	if not s in CombatData.stance_ids():
 		return
 	if s != stance and not instant:
@@ -504,6 +597,12 @@ func _set_stance(s: StringName, instant := false) -> void:
 
 
 func _shove() -> void:
+	var _qt := ValleyLife.QB()
+	_shove_q2()
+	ValleyLife.QE("rig_actor._shove", _qt)
+
+
+func _shove_q2() -> void:
 	if is_down() or yielded or vitals.is_winded() or saddle != null:
 		return
 	if fsm.shove():
@@ -512,6 +611,13 @@ func _shove() -> void:
 
 ## Start a dodge toward a world direction (defaults to backwards).
 func dodge(dir: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = dodge_q2(dir)
+	ValleyLife.QE("rig_actor.dodge", _qt)
+	return _qr
+
+
+func dodge_q2(dir: Vector3) -> bool:
 	if is_down() or yielded or vitals.is_winded() or saddle != null:
 		return false
 	var dodge_cost := float(CombatData.dodge().get("stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
@@ -541,6 +647,12 @@ func dodge(dir: Vector3) -> bool:
 
 ## One simulation step (public so hosts and tests can step deterministically).
 func tick(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q2(dt)
+	ValleyLife.QE("rig_actor.tick", _qt)
+
+
+func tick_q2(dt: float) -> void:
 	_clock += dt
 	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)) * float(skill_mods.get("stamina_regen_mult", 1.0)) * heat_wind)  # cloud SK; X: Maren's bond; WE: heat
 	_stance_switch = maxf(0.0, _stance_switch - dt)
@@ -578,6 +690,12 @@ func tick(dt: float) -> void:
 # ---------- movement ----------
 
 func _move(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_move_q2(dt)
+	ValleyLife.QE("rig_actor._move", _qt)
+
+
+func _move_q2(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"carry", self, dt)      # lane prod-mount: in the saddle the horse moves the body
 		knock = Vector3.ZERO                   # (a blow does not push him about up there, nor all at once when he gets down)
@@ -793,6 +911,12 @@ func _move(dt: float) -> void:
 ## walkable world surface straight below the body (a vertical ray from last tick's waist height to the
 ## new feet hits an upward face above the feet), the capsule went through it: put the feet back on top.
 func _fall_guard(before: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_fall_guard_q2(before)
+	ValleyLife.QE("rig_actor._fall_guard", _qt)
+
+
+func _fall_guard_q2(before: Vector3) -> void:
 	if is_on_floor() or global_position.y > before.y - 0.02:
 		return
 	var from := Vector3(global_position.x, before.y + HEIGHT * 0.5, global_position.z)
@@ -809,6 +933,13 @@ func _fall_guard(before: Vector3) -> void:
 ## Out of the water with the ordinary jump: with the stick at an edge he cannot walk up, and jump pressed or held, it carries until
 ## his feet are over the edge, never faster than JUMP_V. True while it lasts.
 func _leap(dir: Vector3, asked: bool, water_y: float, dt: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _leap_q2(dir, asked, water_y, dt)
+	ValleyLife.QE("rig_actor._leap", _qt)
+	return _qr
+
+
+func _leap_q2(dir: Vector3, asked: bool, water_y: float, dt: float) -> bool:
 	if _leap_left <= 0.0:
 		_leap_wait = maxf(0.0, _leap_wait - dt)
 		if not leap_out or not asked or not in_water or _leap_wait > 0.0 or dir == Vector3.ZERO or crouched or yielded or is_down() or sitting != &"":
@@ -847,6 +978,12 @@ func _leap(dir: Vector3, asked: bool, water_y: float, dt: float) -> bool:
 ## Under water a bank is no wall. One he could walk on land he walks (in plate his weight drove him into it, and 45 degrees held him
 ## fast); a steeper one, up to about 78 degrees, he goes up with hands and feet while jump is held, until a jump takes him out or it lies dry.
 func _scramble(dir: Vector3, asked: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_scramble_q2(dir, asked)
+	ValleyLife.QE("rig_actor._scramble", _qt)
+
+
+func _scramble_q2(dir: Vector3, asked: bool) -> void:
 	if not leap_out or not (asked or is_on_floor()) or not in_water or dir == Vector3.ZERO or crouched or yielded or is_down() or sitting != &"":
 		return
 	var kc := KinematicCollision3D.new()
@@ -858,12 +995,26 @@ func _scramble(dir: Vector3, asked: bool) -> void:
 
 
 func leaping() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = leaping_q2()
+	ValleyLife.QE("rig_actor.leaping", _qt)
+	return _qr
+
+
+func leaping_q2() -> bool:
 	return _leap_left > 0.0
 
 
 ## The height of the lowest floor he can stand on just beyond what stops him, or INF: nothing stops him, nothing within reach, no room.
 ## Under a landing's lip it is looked for from a little further back (_leap_back).
 func _edge_over(dir: Vector3, water_y: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _edge_over_q2(dir, water_y)
+	ValleyLife.QE("rig_actor._edge_over", _qt)
+	return _qr
+
+
+func _edge_over_q2(dir: Vector3, water_y: float) -> float:
 	var kc := KinematicCollision3D.new()
 	var steep := cos(deg_to_rad(SLOPE_MAX_ANGLE_DEG))
 	var here := global_transform
@@ -903,6 +1054,12 @@ func _edge_over(dir: Vector3, water_y: float) -> float:
 ## move_and_slide() keeps: it cannot give both their due, and each of its moves ends where it began, whichever way he turns, for good.
 ## If he got nowhere although the way is free to a finer margin, he goes that way (test_plant_bodies PB6, PB7).
 func _slip_out(before: Vector3, want: Vector3, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_slip_out_q2(before, want, dt)
+	ValleyLife.QE("rig_actor._slip_out", _qt)
+
+
+func _slip_out_q2(before: Vector3, want: Vector3, dt: float) -> void:
 	var flat := Vector3(want.x, 0, want.z)
 	var step := flat * dt
 	if slip_look_m <= 0.0 or flat.length() < 0.05 or Vector2(global_position.x - before.x, global_position.z - before.z).length() > step.length() * 0.1:
@@ -920,6 +1077,12 @@ func _slip_out(before: Vector3, want: Vector3, dt: float) -> void:
 
 
 func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_step_up_q2(before, want, dt, was_floor)
+	ValleyLife.QE("rig_actor._step_up", _qt)
+
+
+func _step_up_q2(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> void:
 	var flat := Vector3(want.x, 0, want.z)
 	if flat.length() < 0.05 or not is_on_wall():
 		return
@@ -998,6 +1161,13 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 ## caller keeps a slid or short step only if it lands on something higher with floor under the body (a
 ## short step that lands on nothing would let a body pressed to a wall levitate up it, a mantle a frame).
 func _step_over(from: Transform3D, flat: Vector3, dt: float, slide_ok: bool) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _step_over_q2(from, flat, dt, slide_ok)
+	ValleyLife.QE("rig_actor._step_over", _qt)
+	return _qr
+
+
+func _step_over_q2(from: Transform3D, flat: Vector3, dt: float, slide_ok: bool) -> Vector3:
 	var dir := flat.normalized()
 	var kc := KinematicCollision3D.new()
 	_slid = false
@@ -1025,6 +1195,13 @@ func _step_over(from: Transform3D, flat: Vector3, dt: float, slide_ok: bool) -> 
 ## Whether the ground a step came down on is no steeper than he can stand on. The touch itself does not tell: on a stair's edge
 ## the round foot meets it as steeply as on a hillside. The face just past it does: a tread is level, a hillside is not.
 func _could_stand(kc: KinematicCollision3D, dir: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _could_stand_q2(kc, dir)
+	ValleyLife.QE("rig_actor._could_stand", _qt)
+	return _qr
+
+
+func _could_stand_q2(kc: KinematicCollision3D, dir: Vector3) -> bool:
 	var least := cos(floor_max_angle + 0.01)
 	if kc.get_normal().y >= least:
 		return true
@@ -1037,6 +1214,13 @@ func _could_stand(kc: KinematicCollision3D, dir: Vector3) -> bool:
 ## A walkable surface under the capsule's centre within a step and a bit below the feet (a stair tread
 ## or the tread just below it), not only under the rim (a wall's proud brace or a balustrade rail).
 func _floor_under_centre() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _floor_under_centre_q2()
+	ValleyLife.QE("rig_actor._floor_under_centre", _qt)
+	return _qr
+
+
+func _floor_under_centre_q2() -> bool:
 	var from := global_position + Vector3(0, S, 0)
 	var to := global_position - Vector3(0, (MAX_STEP + 1.5) * S, 0)
 	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
@@ -1044,6 +1228,12 @@ func _floor_under_centre() -> bool:
 
 
 func _crouch(want: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_crouch_q2(want)
+	ValleyLife.QE("rig_actor._crouch", _qt)
+
+
+func _crouch_q2(want: bool) -> void:
 	if want and not crouched:
 		crouched = true
 		_capsule.height = CROUCH_HEIGHT
@@ -1061,6 +1251,12 @@ func _crouch(want: bool) -> void:
 ## Emits one anim_event with the common fields filled in (see the signal). Hosts that resolve a blow outside
 ## the rig (the valley's player melee against encounter fighters) call notify_contact() instead.
 func emit_anim_event(kind: StringName, extra := {}) -> void:
+	var _qt := ValleyLife.QB()
+	emit_anim_event_q2(kind, extra)
+	ValleyLife.QE("rig_actor.emit_anim_event", _qt)
+
+
+func emit_anim_event_q2(kind: StringName, extra := {}) -> void:
 	var info := {actor = self, actor_id = actor_id, slot = slot, family = family,
 		stance = anim.get_effective_weapon_stance() if anim else &"", dir = fsm.dir if fsm else &"",
 		heavy = fsm.heavy if fsm else false, swing_id = fsm.swing_id if fsm else 0, clock = _clock,
@@ -1072,12 +1268,26 @@ func emit_anim_event(kind: StringName, extra := {}) -> void:
 ## A host resolved this actor's blow itself (valley melee vs encounter fighters): the contact beat.
 ## How often his guard has been beaten down running (see _pressed_home).
 func guard_broken_row() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = guard_broken_row_q2()
+	ValleyLife.QE("rig_actor.guard_broken_row", _qt)
+	return _qr
+
+
+func guard_broken_row_q2() -> int:
 	return _guard_broken_row
 
 
 ## His guard is beaten down once more. True when that is once too often: the player's own guard, `in_row` times with no
 ## blow blocked, parried, rolled from or landed between, none longer than `forget_s` after the last.
 func _pressed_home() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _pressed_home_q2()
+	ValleyLife.QE("rig_actor._pressed_home", _qt)
+	return _qr
+
+
+func _pressed_home_q2() -> bool:
 	if not is_player():
 		return false
 	var ph: Dictionary = (CombatData.vitals().get("guard", {}) as Dictionary).get("press_home", {})
@@ -1090,11 +1300,23 @@ func _pressed_home() -> bool:
 
 
 func notify_contact(result: StringName, point: Vector3, target_id: Variant = 0) -> void:
+	var _qt := ValleyLife.QB()
+	notify_contact_q2(result, point, target_id)
+	ValleyLife.QE("rig_actor.notify_contact", _qt)
+
+
+func notify_contact_q2(result: StringName, point: Vector3, target_id: Variant = 0) -> void:
 	_guard_broken_row = 0
 	emit_anim_event(&"contact", {result = result, point = point, target_id = target_id})
 
 
 func _on_fsm_state(from: ActionFSM.State, to: ActionFSM.State) -> void:
+	var _qt := ValleyLife.QB()
+	_on_fsm_state_q2(from, to)
+	ValleyLife.QE("rig_actor._on_fsm_state", _qt)
+
+
+func _on_fsm_state_q2(from: ActionFSM.State, to: ActionFSM.State) -> void:
 	var S_ := ActionFSM.State
 	var ranged := anim != null and anim.get_effective_weapon_stance() in [&"bow_draw", &"staff_channel"]
 	if to == S_.WINDUP:
@@ -1129,12 +1351,24 @@ func _on_fsm_state(from: ActionFSM.State, to: ActionFSM.State) -> void:
 
 ## Beats only the animator knows (the coil reached, full draw, full charge, the body hitting the ground).
 func _on_anim_beat(kind: StringName, extra: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_anim_beat_q2(kind, extra)
+	ValleyLife.QE("rig_actor._on_anim_beat", _qt)
+
+
+func _on_anim_beat_q2(kind: StringName, extra: Dictionary) -> void:
 	emit_anim_event(kind, extra)
 
 
 # ---------- animation ----------
 
 func _animate(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_animate_q2(dt)
+	ValleyLife.QE("rig_actor._animate", _qt)
+
+
+func _animate_q2(dt: float) -> void:
 	if fsm.hitstop > 0.0:
 		return
 	var hv := Vector3(velocity.x, 0, velocity.z)
@@ -1176,6 +1410,12 @@ var _ill_k := 0.0
 
 
 func _ill_pose(pose: Dictionary, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_ill_pose_q2(pose, dt)
+	ValleyLife.QE("rig_actor._ill_pose", _qt)
+
+
+func _ill_pose_q2(pose: Dictionary, dt: float) -> void:
 	rig.set_pallor(ResidentPoses.ILL_PALLOR * illness)
 	if illness <= 0.0 and _ill_k <= 0.0:
 		return
@@ -1197,6 +1437,12 @@ var _aim_yaw := 0.0
 
 
 func _aim_along(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_aim_along_q2(dt)
+	ValleyLife.QE("rig_actor._aim_along", _qt)
+
+
+func _aim_along_q2(dt: float) -> void:
 	var w := shot_way.call() as Vector3 if shot_way.is_valid() and (anim.aim_w > 0.0 or fsm.is_attack()) else shot_dir
 	var yaw := face_yaw if saddle == null else saddle.look_yaw
 	var up := aim_pitch
@@ -1214,6 +1460,12 @@ func _aim_along(dt: float) -> void:
 ## so the drawn hips stop short of a wall or a foe in front (the lead, 12-17). One ray at the waist while attacking.
 const STEP_CAST := 0.45
 func _step_room() -> void:
+	var _qt := ValleyLife.QB()
+	_step_room_q2()
+	ValleyLife.QE("rig_actor._step_room", _qt)
+
+
+func _step_room_q2() -> void:
 	if rig == null:
 		return
 	if fsm == null or not fsm.is_attack() or not is_inside_tree():
@@ -1234,6 +1486,13 @@ func _step_room() -> void:
 ## Astride a mount (lane prod-mount's carrier). Not `sitting`: a rider claims no bench and is posed by the
 ## animator's ride layer (combat-anim round two).
 func is_riding() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_riding_q2()
+	ValleyLife.QE("rig_actor.is_riding", _qt)
+	return _qr
+
+
+func is_riding_q2() -> bool:
 	return carrier != null and is_instance_valid(carrier)
 
 
@@ -1251,6 +1510,13 @@ var _armed_with: Node3D
 
 
 func _sheathes() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _sheathes_q2()
+	ValleyLife.QE("rig_actor._sheathes", _qt)
+	return _qr
+
+
+func _sheathes_q2() -> bool:
 	if dead or is_down():
 		return false
 	if weapon != null and is_instance_valid(weapon):
@@ -1261,10 +1527,23 @@ func _sheathes() -> bool:
 
 ## Does he carry it in the hand when he is at peace?
 static func carried_in_hand(item: Node3D) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = carried_in_hand_q2(item)
+	ValleyLife.QE("rig_actor.carried_in_hand", _qt)
+	return _qr
+
+
+static func carried_in_hand_q2(item: Node3D) -> bool:
 	return String(item.get_meta(&"archetype", "")) in CombatReadiness.UPRIGHT or item.get_meta(&"archetype", "") == "spell_staff"
 
 
 func _put_away(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_put_away_q2(dt)
+	ValleyLife.QE("rig_actor._put_away", _qt)
+
+
+func _put_away_q2(dt: float) -> void:
 	if dead or is_down():                # what he falls with stays where it was
 		return
 	var fighting := fsm != null and (fsm.is_attack() or fsm.state == ActionFSM.State.BLOCK) or saddle != null and saddle.wants_weapon()
@@ -1300,6 +1579,12 @@ func _put_away(dt: float) -> void:
 ## start from `hips_world` (where they stood beside her, or sat in the saddle) and travel to their new place.
 ## `looked`: the way he faced (a body's yaw) until now; he turns with the clip, not in one frame.
 func begin_mount_clip(kind: StringName, hips_world: Vector3, looked := NAN) -> void:
+	var _qt := ValleyLife.QB()
+	begin_mount_clip_q2(kind, hips_world, looked)
+	ValleyLife.QE("rig_actor.begin_mount_clip", _qt)
+
+
+func begin_mount_clip_q2(kind: StringName, hips_world: Vector3, looked := NAN) -> void:
 	if rig == null or anim == null:
 		return
 	var hips := rig.bones[&"hips"] as Node3D
@@ -1313,11 +1598,23 @@ func begin_mount_clip(kind: StringName, hips_world: Vector3, looked := NAN) -> v
 
 ## A one-off gesture on the body (`whistle`), relayed as the anim_event of the same name.
 func play_gesture(kind: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	play_gesture_q2(kind)
+	ValleyLife.QE("rig_actor.play_gesture", _qt)
+
+
+func play_gesture_q2(kind: StringName) -> void:
 	if anim != null and not is_down() and not dead:
 		anim.play_gesture(kind)
 
 
 func _pose(pose: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_pose_q2(pose)
+	ValleyLife.QE("rig_actor._pose", _qt)
+
+
+func _pose_q2(pose: Dictionary) -> void:
 	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
 	anim.shooter = StringName(GearHolds.model(weapon)) if weapon != null and GearHolds.model(weapon) in ["crossbow", "sling"] else &""
 	rig.fists = anim.weapon_stance == &"fists" and maxf(anim.ready_w, maxf(anim.block_w, anim.attack_w)) > 0.5
@@ -1340,6 +1637,12 @@ var ground_up := Vector3.UP
 
 
 func _point_off_ground() -> void:
+	var _qt := ValleyLife.QB()
+	_point_off_ground_q2()
+	ValleyLife.QE("rig_actor._point_off_ground", _qt)
+
+
+func _point_off_ground_q2() -> void:
 	if weapon == null or not is_instance_valid(weapon) or weapon.has_meta(&"in_hand") or anim.ready_w > 0.99 or anim.attack_w > 0.01:
 		return
 	if is_inside_tree() and is_on_floor():
@@ -1368,6 +1671,12 @@ const FACE_TURN_S := 0.3
 ## war hammer's haft is rolled half round in the hands as a heavy blow is wound up, and back as it is recovered: the hands
 ## stay as they are (no wrist turns), the head comes round. Against clip time, as the edge roll.
 func _face_turn() -> void:
+	var _qt := ValleyLife.QB()
+	_face_turn_q2()
+	ValleyLife.QE("rig_actor._face_turn", _qt)
+
+
+func _face_turn_q2() -> void:
 	if anim != null and anim.shooter == &"sling" and weapon != null:
 		# The cords hang from the hand at rest and stream round it as it is whirled: they turn, the hand does not.
 		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.whirl)
@@ -1406,6 +1715,12 @@ func _face_turn() -> void:
 ## about the grip's axis, so the blade's line and its tip (and so every contact) are unchanged. The travel is
 ## taken against clip time, so a sub-stepped or re-posed tick reads the same direction as the frame.
 func _edge_roll() -> void:
+	var _qt := ValleyLife.QB()
+	_edge_roll_q2()
+	ValleyLife.QE("rig_actor._edge_roll", _qt)
+
+
+func _edge_roll_q2() -> void:
 	if _edge_planning:
 		return
 	if weapon == null or fsm == null or not fsm.is_attack() or fsm.dir == &"thrust" or fsm.clip == &"":
@@ -1514,6 +1829,13 @@ const PLAN_DT := 0.004
 
 
 func _plan_edge(ct: float, a0: float, a1: float) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _plan_edge_q2(ct, a0, a1)
+	ValleyLife.QE("rig_actor._plan_edge", _qt)
+	return _qr
+
+
+func _plan_edge_q2(ct: float, a0: float, a1: float) -> int:
 	_edge_planning = true
 	var cost := [0.0, 0.0]   # [+Z edge, -Z edge]
 	var tip_n := weapon.get_node("Tip") as Node3D
@@ -1552,6 +1874,12 @@ var _haft_plan := PackedFloat32Array()
 
 
 func _haft_roll() -> void:
+	var _qt := ValleyLife.QB()
+	_haft_roll_q2()
+	ValleyLife.QE("rig_actor._haft_roll", _qt)
+
+
+func _haft_roll_q2() -> void:
 	var c := style.clip(fsm.clip)
 	var a0 := float(c.active[0])
 	var a1 := float(c.active[1])
@@ -1577,6 +1905,13 @@ func _haft_roll() -> void:
 
 
 func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedFloat32Array = _plan_haft_q2(a0, a1)
+	ValleyLife.QE("rig_actor._plan_haft", _qt)
+	return _qr
+
+
+func _plan_haft_q2(a0: float, a1: float) -> PackedFloat32Array:
 	_edge_planning = true
 	var was := fsm.state
 	fsm.state = ActionFSM.State.ACTIVE             # (a held or telegraphed wind-up is posed by its own clock)
@@ -1624,6 +1959,13 @@ const FIST_WRIST_DEG := 78.0        # as the arm is drawn, after it has followed
 
 
 func _wrist_kept(hand: Node3D, axis: Vector3, roll: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _wrist_kept_q2(hand, axis, roll)
+	ValleyLife.QE("rig_actor._wrist_kept", _qt)
+	return _qr
+
+
+func _wrist_kept_q2(hand: Node3D, axis: Vector3, roll: float) -> float:
 	var fore := (rig.bones[&"lower_arm_r"] as Node3D).global_basis.y.normalized()
 	var hy := hand.global_basis.y.normalized()
 	var fp := fore - axis * fore.dot(axis)
@@ -1649,6 +1991,12 @@ func _wrist_kept(hand: Node3D, axis: Vector3, roll: float) -> float:
 ## Poses the body at clip time `ct` of the current clip without advancing anything (dt = 0), for the
 ## swing sub-steps and the contact freeze.
 func _pose_at(ct: float) -> void:
+	var _qt := ValleyLife.QB()
+	_pose_at_q2(ct)
+	ValleyLife.QE("rig_actor._pose_at", _qt)
+
+
+func _pose_at_q2(ct: float) -> void:
 	fsm.clip_t = ct
 	_pose(anim.evaluate(0.0))
 
@@ -1656,6 +2004,13 @@ func _pose_at(ct: float) -> void:
 # ---------- combat ----------
 
 func _segment() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _segment_q2()
+	ValleyLife.QE("rig_actor._segment", _qt)
+	return _qr
+
+
+func _segment_q2() -> Array:
 	if family == &"" or weapon == null:
 		# (the hook is the left hand's: RigStances fist_left_*)
 		var hook := anim != null and anim.weapon_stance == &"fists" and fsm != null and fsm.is_attack() and fsm.dir == &"left"
@@ -1665,6 +2020,13 @@ func _segment() -> Array:
 
 
 func _is_rival(info: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_rival_q2(info)
+	ValleyLife.QE("rig_actor._is_rival", _qt)
+	return _qr
+
+
+func _is_rival_q2(info: Dictionary) -> bool:
 	if rival_at.is_finite():
 		var by: Variant = info.get("attacker")
 		var from: Vector3 = (by as Node3D).global_position if by is Node3D else info.get("from", Vector3.INF)
@@ -1679,14 +2041,34 @@ func _is_rival(info: Dictionary) -> bool:
 
 ## The weapon's hitting segment (world) right now: [base, tip].
 func weapon_segment() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = weapon_segment_q2()
+	ValleyLife.QE("rig_actor.weapon_segment", _qt)
+	return _qr
+
+
+func weapon_segment_q2() -> Array:
 	return _segment()
 
 
 func _fam_geom() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _fam_geom_q2()
+	ValleyLife.QE("rig_actor._fam_geom", _qt)
+	return _qr
+
+
+func _fam_geom_q2() -> Dictionary:
 	return WeaponKit.FAMILY.get(family if family != &"" else &"fist")
 
 
 func _combat(_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_combat_q2(_dt)
+	ValleyLife.QE("rig_actor._combat", _qt)
+
+
+func _combat_q2(_dt: float) -> void:
 	var space := get_world_3d().direct_space_state
 	if fsm.is_attack() and fsm.clip != &"" and fsm.hitstop <= 0.0:
 		var c := style.clip(fsm.clip)
@@ -1714,6 +2096,12 @@ func _combat(_dt: float) -> void:
 
 ## Legacy single-tick sweep without sub-stepping or contact-pose rewind (negative control for tests).
 func _sweep_legacy_tick(space: PhysicsDirectSpaceState3D) -> void:
+	var _qt := ValleyLife.QB()
+	_sweep_legacy_tick_q2(space)
+	ValleyLife.QE("rig_actor._sweep_legacy_tick", _qt)
+
+
+func _sweep_legacy_tick_q2(space: PhysicsDirectSpaceState3D) -> void:
 	var fam := _fam_geom()
 	var radius := float(fam.radius)
 	var seg := _segment()
@@ -1740,6 +2128,13 @@ func _sweep_legacy_tick(space: PhysicsDirectSpaceState3D) -> void:
 
 ## Closest point on a weapon segment [base, tip] to `hb`, returning [signed_distance, point].
 static func _seg_hb_dist(seg: Array, hb: Hurtbox) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _seg_hb_dist_q2(seg, hb)
+	ValleyLife.QE("rig_actor._seg_hb_dist", _qt)
+	return _qr
+
+
+static func _seg_hb_dist_q2(seg: Array, hb: Hurtbox) -> Array:
 	var a: Vector3 = seg[0]
 	var b: Vector3 = seg[1]
 	var best_d := 999.0
@@ -1757,6 +2152,13 @@ static func _seg_hb_dist(seg: Array, hb: Hurtbox) -> Array:
 ## hitstop freezes the blade right on the struck hurtbox (<= 0.05 m, typically ~0.000 m) instead of at
 ## the outer sweep radius shell or past the body.
 func _refine_contact_pose(hb: Hurtbox, ct_prev: float, t_init: float, tb: float, a1: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _refine_contact_pose_q2(hb, ct_prev, t_init, tb, a1)
+	ValleyLife.QE("rig_actor._refine_contact_pose", _qt)
+	return _qr
+
+
+func _refine_contact_pose_q2(hb: Hurtbox, ct_prev: float, t_init: float, tb: float, a1: float) -> float:
 	_pose_at(t_init)
 	var d0 := float(_seg_hb_dist(_segment(), hb)[0])
 	if d0 < 0.0:
@@ -1810,6 +2212,13 @@ func _refine_contact_pose(hb: Hurtbox, ct_prev: float, t_init: float, tb: float,
 ## contact distance <= 5 mm, earliest clip time); if the blade only grazes them all with its radius
 ## shell, the box it passes closest to. Returns [hurtbox, clip time of the contact pose].
 func _blade_contact(boxes: Array, ct_prev: float, t_init: float, tb: float, a1: float, sub_dt: float) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _blade_contact_q2(boxes, ct_prev, t_init, tb, a1, sub_dt)
+	ValleyLife.QE("rig_actor._blade_contact", _qt)
+	return _qr
+
+
+func _blade_contact_q2(boxes: Array, ct_prev: float, t_init: float, tb: float, a1: float, sub_dt: float) -> Array:
 	var touch_hb: Hurtbox = null
 	var touch_t := INF
 	var graze_hb: Hurtbox = null
@@ -1870,6 +2279,13 @@ func _blade_contact(boxes: Array, ct_prev: float, t_init: float, tb: float, a1: 
 ## ~4 cm per step (a one-tick overhead can sweep > 1 m), so the swept volume follows the real arc. On
 ## contact the body is refined and re-posed to the actual hurtbox contact time and hit-stop freezes it there.
 func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1: float = -1.0) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _sweep_substeps_q2(space, ta, tb, a1)
+	ValleyLife.QE("rig_actor._sweep_substeps", _qt)
+	return _qr
+
+
+func _sweep_substeps_q2(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1: float = -1.0) -> bool:
 	var fam := _fam_geom()
 	var radius := float(fam.radius)
 	var t_end := fsm.clip_t
@@ -1938,6 +2354,13 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 
 
 func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSpaceState3D, prev_seg: Array = []) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _try_hit_q2(r, fam, seg, space, prev_seg)
+	ValleyLife.QE("rig_actor._try_hit", _qt)
+	return _qr
+
+
+func _try_hit_q2(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSpaceState3D, prev_seg: Array = []) -> bool:
 	var hb: Hurtbox = r.hurtbox
 	var target := hb.actor as RigActor
 	if target == null or target == self or target.is_down():
@@ -1993,6 +2416,13 @@ func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSp
 
 
 func _hitstop_for(result: StringName, heavy: bool) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _hitstop_for_q2(result, heavy)
+	ValleyLife.QE("rig_actor._hitstop_for", _qt)
+	return _qr
+
+
+func _hitstop_for_q2(result: StringName, heavy: bool) -> float:
 	var hs: Dictionary = CombatData.combat("feedback").get("hit_stop_ms", {})
 	var ms := float(hs.get("heavy" if heavy else "light", 85 if heavy else 45))
 	match result:
@@ -2008,11 +2438,24 @@ func _hitstop_for(result: StringName, heavy: bool) -> float:
 
 
 func stagger_for(t: float) -> void:
+	var _qt := ValleyLife.QB()
+	stagger_for_q2(t)
+	ValleyLife.QE("rig_actor.stagger_for", _qt)
+
+
+func stagger_for_q2(t: float) -> void:
 	fsm.stagger(t)
 
 
 ## The row (shields.json) of the shield on his arm, {} with none: what a raised guard meets the blow with.
 func arm_shield() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = arm_shield_q2()
+	ValleyLife.QE("rig_actor.arm_shield", _qt)
+	return _qr
+
+
+func arm_shield_q2() -> Dictionary:
 	var off: Node3D = rig.held(&"weapon_l") if rig != null else null
 	if off == null or String(off.get_meta(&"shield_kind", "")) == "":
 		return {}
@@ -2025,6 +2468,13 @@ func arm_shield() -> Dictionary:
 ## What his raised guard catches a blow on: the shield, else the weapon in his hand by its own row; {} lets the family stand
 ## for it.
 func caught_on() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = caught_on_q2()
+	ValleyLife.QE("rig_actor.caught_on", _qt)
+	return _qr
+
+
+func caught_on_q2() -> Dictionary:
 	var sh := arm_shield()
 	if not sh.is_empty() or weapon == null or not is_instance_valid(weapon):
 		return sh
@@ -2035,6 +2485,13 @@ func caught_on() -> Dictionary:
 ## Resolves a blow against this actor. Returns &"hit", &"blocked", &"guard_break", &"parried", &"dodged",
 ## &"downed", &"killed", or &"dead" (already down).
 func receive_hit(info: Dictionary) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = receive_hit_q2(info)
+	ValleyLife.QE("rig_actor.receive_hit", _qt)
+	return _qr
+
+
+func receive_hit_q2(info: Dictionary) -> StringName:
 	if is_down():
 		return &"dead"
 	if fsm.invulnerable():
@@ -2150,6 +2607,12 @@ func receive_hit(info: Dictionary) -> StringName:
 
 ## Hit-zone side effects (data/combat/hit_zones.json): limp, daze, disarm (combat.local draws).
 func _zone_effects(info: Dictionary, dmg: float) -> void:
+	var _qt := ValleyLife.QB()
+	_zone_effects_q2(info, dmg)
+	ValleyLife.QE("rig_actor._zone_effects", _qt)
+
+
+func _zone_effects_q2(info: Dictionary, dmg: float) -> void:
 	match info.zone:
 		&"leg":
 			if dmg >= 12.0:
@@ -2170,6 +2633,13 @@ func _zone_effects(info: Dictionary, dmg: float) -> void:
 ## 0 hp: a player is downed (unless combat.permadeath), an NPC dies only on a lethal killing blow
 ## (defeat.json), otherwise it is knocked out. Emits the Deeds the sim needs for the defeat situation.
 func _fall(info: Dictionary, push: Vector3, flags: int) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = _fall_q2(info, push, flags)
+	ValleyLife.QE("rig_actor._fall", _qt)
+	return _qr
+
+
+func _fall_q2(info: Dictionary, push: Vector3, flags: int) -> StringName:
 	if spared.is_valid() and is_player() and bool(spared.call(info)):
 		return &"hit"
 	var overkill := maxf(0.0, -vitals.hp)
@@ -2204,6 +2674,13 @@ func _fall(info: Dictionary, push: Vector3, flags: int) -> StringName:
 
 ## Attackers other than the killer with >= 30 % of the damage in the last 60 s (SIM_CONTRACT §10.2).
 func _damage_share(killer: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _damage_share_q2(killer)
+	ValleyLife.QE("rig_actor._damage_share", _qt)
+	return _qr
+
+
+func _damage_share_q2(killer: int) -> Array:
 	var total := 0.0
 	var per := {}
 	for a: int in _damage_by:
@@ -2221,6 +2698,13 @@ func _damage_share(killer: int) -> Array:
 
 ## Actors within CombatDeeds.WITNESS_RANGE that are up (excluding `skip` ids and this actor).
 func _witnesses(skip: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _witnesses_q2(skip)
+	ValleyLife.QE("rig_actor._witnesses", _qt)
+	return _qr
+
+
+func _witnesses_q2(skip: Array) -> Array:
 	var out: Array = []
 	if not is_inside_tree():
 		return out
@@ -2236,6 +2720,13 @@ func _witnesses(skip: Array) -> Array:
 
 ## Looks an actor up by id among the rig actors in the tree.
 func find_actor(id: int) -> RigActor:
+	var _qt := ValleyLife.QB()
+	var _qr: RigActor = find_actor_q2(id)
+	ValleyLife.QE("rig_actor.find_actor", _qt)
+	return _qr
+
+
+func find_actor_q2(id: int) -> RigActor:
 	if not is_inside_tree():
 		return null
 	for n in get_tree().get_nodes_in_group(&"rig_actors"):
@@ -2248,6 +2739,12 @@ func find_actor(id: int) -> RigActor:
 
 ## Asks for quarter (defeat.json yield_rules): kneel, weapon lowered; a Yield deed to `to` (the foe).
 func yield_to(to: int) -> void:
+	var _qt := ValleyLife.QB()
+	yield_to_q2(to)
+	ValleyLife.QE("rig_actor.yield_to", _qt)
+
+
+func yield_to_q2(to: int) -> void:
 	if is_down() or yielded:
 		return
 	if fsm.yield_():
@@ -2258,6 +2755,12 @@ func yield_to(to: int) -> void:
 
 ## Spares a downed or yielded actor: a Spared deed; a yielded one gets back up.
 func spare(target_id: int) -> void:
+	var _qt := ValleyLife.QB()
+	spare_q2(target_id)
+	ValleyLife.QE("rig_actor.spare", _qt)
+
+
+func spare_q2(target_id: int) -> void:
 	var t := find_actor(target_id)
 	if t == null or not (t.yielded or t.downed_t >= 0.0) or t.dead:
 		return
@@ -2270,6 +2773,12 @@ func spare(target_id: int) -> void:
 
 ## Finishes a downed or yielded actor: a Kill deed flagged dishonour (they were helpless).
 func finish(target_id: int) -> void:
+	var _qt := ValleyLife.QB()
+	finish_q2(target_id)
+	ValleyLife.QE("rig_actor.finish", _qt)
+
+
+func finish_q2(target_id: int) -> void:
 	var t := find_actor(target_id)
 	if t == null or t.dead or not (t.yielded or t.downed_t >= 0.0):
 		return
@@ -2279,6 +2788,12 @@ func finish(target_id: int) -> void:
 
 
 func _down(push := Vector3.ZERO) -> void:
+	var _qt := ValleyLife.QB()
+	_down_q2(push)
+	ValleyLife.QE("rig_actor._down", _qt)
+
+
+func _down_q2(push := Vector3.ZERO) -> void:
 	if is_down():
 		return
 	downed_t = 0.0
@@ -2288,6 +2803,12 @@ func _down(push := Vector3.ZERO) -> void:
 
 
 func die(push := Vector3.ZERO) -> void:
+	var _qt := ValleyLife.QB()
+	die_q2(push)
+	ValleyLife.QE("rig_actor.die", _qt)
+
+
+func die_q2(push := Vector3.ZERO) -> void:
 	if dead:
 		return
 	dead = true
@@ -2300,6 +2821,12 @@ func die(push := Vector3.ZERO) -> void:
 
 
 func _topple(push: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_topple_q2(push)
+	ValleyLife.QE("rig_actor._topple", _qt)
+
+
+func _topple_q2(push: Vector3) -> void:
 	var local := global_transform.basis.inverse() * push
 	# The weight of the blow that felled the body picks the fall (RigCombatMotion: a light blow crumples it at
 	# the knees, a heavy one throws it back off its feet).
@@ -2314,11 +2841,23 @@ func _topple(push: Vector3) -> void:
 
 ## Back on the feet after being downed (the host / sim decides when: rescued, woke up, recovered).
 func get_up(hp_frac := 0.1) -> void:
+	var _qt := ValleyLife.QB()
+	get_up_q2(hp_frac)
+	ValleyLife.QE("rig_actor.get_up", _qt)
+
+
+func get_up_q2(hp_frac := 0.1) -> void:
 	revive(global_position, rotation.y)
 	vitals.hp = vitals.max_hp * hp_frac
 
 
 func revive(at: Vector3, yaw: float) -> void:
+	var _qt := ValleyLife.QB()
+	revive_q2(at, yaw)
+	ValleyLife.QE("rig_actor.revive", _qt)
+
+
+func revive_q2(at: Vector3, yaw: float) -> void:
 	dead = false
 	downed_t = -1.0
 	yielded = false
@@ -2357,6 +2896,13 @@ func revive(at: Vector3, yaw: float) -> void:
 
 
 func _hurt_areas() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _hurt_areas_q2()
+	ValleyLife.QE("rig_actor._hurt_areas", _qt)
+	return _qr
+
+
+func _hurt_areas_q2() -> Array:
 	var out := []
 	for b in rig.bones.values():
 		for c in (b as Node3D).get_children():
@@ -2368,6 +2914,12 @@ func _hurt_areas() -> Array:
 ## A small puff where a blow lands: a dark puff for flesh at gore=low (STYLE_RULES: nothing persists),
 ## pale sparks for a block.
 func _puff(at: Vector3, result: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	_puff_q2(at, result)
+	ValleyLife.QE("rig_actor._puff", _qt)
+
+
+func _puff_q2(at: Vector3, result: StringName) -> void:
 	if not is_inside_tree() or DisplayServer.get_name() == "headless":
 		return
 	var p := CPUParticles3D.new()
@@ -2400,6 +2952,13 @@ func _puff(at: Vector3, result: StringName) -> void:
 
 ## Everything about this actor that changes at runtime, as plain data (version STATE_VERSION).
 func snapshot() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = snapshot_q2()
+	ValleyLife.QE("rig_actor.snapshot", _qt)
+	return _qr
+
+
+func snapshot_q2() -> Dictionary:
 	var f := fsm.snapshot()
 	return {v = STATE_VERSION, id = actor_id, pos = global_position, yaw = rotation.y, vel = velocity,
 		hp = vitals.hp, stamina = vitals.stamina, poise = vitals.poise, state = f.state, clip = f.clip,
@@ -2413,6 +2972,13 @@ const _FIELDS := ["pos", "yaw", "vel", "hp", "stamina", "poise", "state", "clip"
 
 ## Delta against a previous snapshot: {v, id, mask, values} with one mask bit per changed field.
 static func encode_delta(prev: Dictionary, cur: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = encode_delta_q2(prev, cur)
+	ValleyLife.QE("rig_actor.encode_delta", _qt)
+	return _qr
+
+
+static func encode_delta_q2(prev: Dictionary, cur: Dictionary) -> Dictionary:
 	var mask := 0
 	var vals := []
 	for i in _FIELDS.size():
@@ -2424,6 +2990,13 @@ static func encode_delta(prev: Dictionary, cur: Dictionary) -> Dictionary:
 
 
 static func apply_delta(prev: Dictionary, delta: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = apply_delta_q2(prev, delta)
+	ValleyLife.QE("rig_actor.apply_delta", _qt)
+	return _qr
+
+
+static func apply_delta_q2(prev: Dictionary, delta: Dictionary) -> Dictionary:
 	var out := prev.duplicate()
 	var j := 0
 	for i in _FIELDS.size():
@@ -2437,6 +3010,13 @@ static func apply_delta(prev: Dictionary, delta: Dictionary) -> Dictionary:
 
 ## A hash of the snapshot quantised to 1 mm / 1 mrad (determinism checks).
 func state_hash() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = state_hash_q2()
+	ValleyLife.QE("rig_actor.state_hash", _qt)
+	return _qr
+
+
+func state_hash_q2() -> int:
 	var s := snapshot()
 	var q := []
 	for k: String in _FIELDS:

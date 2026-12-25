@@ -24,19 +24,46 @@ var _sig := ""
 
 
 static func of(lv: Node) -> ValleyTownSights:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyTownSights = of_q139(lv)
+	ValleyLife.QE("valley_town_sights.of", _qt)
+	return _qr
+
+
+static func of_q139(lv: Node) -> ValleyTownSights:
 	return ValleyLife.of(lv).provider(NAME) as ValleyTownSights if lv != null else null
 
 
 static func _session(lv: Node) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q139(lv)
+	ValleyLife.QE("valley_town_sights._session", _qt)
+	return _qr
+
+
+static func _session_q139(lv: Node) -> Object:
 	return lv.get(&"session") as Object if lv != null else null
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q139(lv)
+	ValleyLife.QE("valley_town_sights._slot", _qt)
+	return _qr
+
+
+static func _slot_q139(lv: Node) -> int:
 	return int(lv.get(&"local_slot"))
 
 
 ## Behind the veil: the history is read here, once in a journey, and not on his first step.
 func on_loaded(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	on_loaded_q139(lv)
+	ValleyLife.QE("valley_town_sights.on_loaded", _qt)
+
+
+func on_loaded_q139(lv: Node) -> void:
 	_sig = ""
 	_after = ""
 	if _session(lv) != null:
@@ -44,6 +71,12 @@ func on_loaded(lv: Node) -> void:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q139(lv, dt)
+	ValleyLife.QE("valley_town_sights.on_valley_tick", _qt)
+
+
+func on_valley_tick_q139(lv: Node, dt: float) -> void:
 	_lv_ref = weakref(lv)
 	_t -= dt
 	if _t > 0.0:
@@ -53,6 +86,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 
 func sync(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	sync_q139(lv)
+	ValleyLife.QE("valley_town_sights.sync", _qt)
+
+
+func sync_q139(lv: Node) -> void:
 	var s := _session(lv)
 	var rec := TownSights.record(s, _slot(lv)) if s != null else {}
 	if rec.is_empty():
@@ -69,6 +108,13 @@ func sync(lv: Node) -> void:
 
 ## Everything of the kit that can be spoken with or read: [{id, pos, reach, row}].
 static func things(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = things_q139(lv)
+	ValleyLife.QE("valley_town_sights.things", _qt)
+	return _qr
+
+
+static func things_q139(lv: Node) -> Array:
 	var rec := TownSights.record(_session(lv), _slot(lv)) if _session(lv) != null else {}
 	var kit := TownSights.kit_row(String(rec.get("kit", "")))
 	var out: Array = []
@@ -79,11 +125,24 @@ static func things(lv: Node) -> Array:
 
 
 static func _in_hours(lv: Node, h: Array) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _in_hours_q139(lv, h)
+	ValleyLife.QE("valley_town_sights._in_hours", _qt)
+	return _qr
+
+
+static func _in_hours_q139(lv: Node, h: Array) -> bool:
 	var now := WildEncounters.hour_of(lv)
 	return now >= float(h[0]) and now < float(h[1])
 
 
 func _stand(lv: Node, rec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_stand_q139(lv, rec)
+	ValleyLife.QE("valley_town_sights._stand", _qt)
+
+
+func _stand_q139(lv: Node, rec: Dictionary) -> void:
 	if not StandIns.shown():
 		return
 	var kit := TownSights.kit_row(String(rec["kit"]))
@@ -120,11 +179,25 @@ func _stand(lv: Node, rec: Dictionary) -> void:
 
 ## A model by its name, or several as one: [[name, [x, y, z] in metres, turn], ...].
 static func _model(m: Variant) -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = _model_q139(m)
+	ValleyLife.QE("valley_town_sights._model", _qt)
+	return _qr
+
+
+static func _model_q139(m: Variant) -> Variant:
 	return (m as Array).map(func(p: Array) -> Array: return [String(p[0]), Vector3(float(p[1][0]), float(p[1][1]), float(p[1][2])), float(p[2])]) if m is Array else m
 
 
 ## Flames (a few glowing cubes that rise and die, as everything here is made of cubes) and their light.
 static func _light(on: Node3D) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _light_q139(on)
+	ValleyLife.QE("valley_town_sights._light", _qt)
+	return _qr
+
+
+static func _light_q139(on: Node3D) -> Node3D:
 	var col: Dictionary = TownSights.doc()["fire"]
 	var root := Node3D.new()
 	root.name = "Fire"
@@ -171,6 +244,13 @@ static func _light(on: Node3D) -> Node3D:
 # ------------------------------------------------------------------ the interact key
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q139(lv, pos, _fwd)
+	ValleyLife.QE("valley_town_sights.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q139(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	if bool(lv.get(&"_in_dungeon")):
 		return out
@@ -182,10 +262,24 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q139(lv, t)
+	ValleyLife.QE("valley_town_sights.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q139(lv: Node, t: Dictionary) -> String:
 	return TownSights.say(String(_row(lv, String(t.get("thing", ""))).get("prompt", "")), TownSights.args_of(_session(lv), _slot(lv)))
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q139(lv, t)
+	ValleyLife.QE("valley_town_sights.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q139(lv: Node, t: Dictionary) -> bool:
 	_lv_ref = weakref(lv)
 	_at = String(t.get("thing", ""))
 	_after = ""
@@ -200,10 +294,24 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 static func _first_hour(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _first_hour_q139(lv)
+	ValleyLife.QE("valley_town_sights._first_hour", _qt)
+	return _qr
+
+
+static func _first_hour_q139(lv: Node) -> bool:
 	return lv is LivingValley and ValleyFirstHour.of(lv).played_min() < int(ValleyFirstHour.rules().get("first_hour_min", 60))
 
 
 static func _row(lv: Node, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _row_q139(lv, id)
+	ValleyLife.QE("valley_town_sights._row", _qt)
+	return _qr
+
+
+static func _row_q139(lv: Node, id: String) -> Dictionary:
 	for t: Dictionary in things(lv):
 		if String(t["id"]) == id:
 			return t["row"]
@@ -213,6 +321,13 @@ static func _row(lv: Node, id: String) -> Dictionary:
 # ------------------------------------------------------------------ the card
 
 func card_spec(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = card_spec_q139(lv)
+	ValleyLife.QE("valley_town_sights.card_spec", _qt)
+	return _qr
+
+
+func card_spec_q139(lv: Node) -> Dictionary:
 	var s := _session(lv)
 	var rec := TownSights.record(s, _slot(lv))
 	var args := TownSights.args_of(s, _slot(lv))
@@ -244,6 +359,12 @@ func card_spec(lv: Node) -> Dictionary:
 
 
 func _present(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q139(lv)
+	ValleyLife.QE("valley_town_sights._present", _qt)
+
+
+func _present_q139(lv: Node) -> void:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "TownSightsCard"
@@ -259,6 +380,12 @@ func _present(lv: Node) -> void:
 
 
 func _on_choice(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q139(id)
+	ValleyLife.QE("valley_town_sights._on_choice", _qt)
+
+
+func _on_choice_q139(id: String) -> void:
 	var lv: Node = _lv_ref.get_ref() as Node if _lv_ref != null else null
 	if lv != null:
 		choose(lv, id)
@@ -266,6 +393,13 @@ func _on_choice(id: String) -> void:
 
 ## One choice of the open card for the local slot.
 func choose(lv: Node, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q139(lv, id)
+	ValleyLife.QE("valley_town_sights.choose", _qt)
+	return _qr
+
+
+func choose_q139(lv: Node, id: String) -> Dictionary:
 	var s := _session(lv)
 	var slot := _slot(lv)
 	if id == "close":
@@ -292,6 +426,12 @@ func choose(lv: Node, id: String) -> Dictionary:
 
 
 static func _journal(s: Object, slot: int, title: String, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_journal_q139(s, slot, title, text)
+	ValleyLife.QE("valley_town_sights._journal", _qt)
+
+
+static func _journal_q139(s: Object, slot: int, title: String, text: String) -> void:
 	var sf: Variant = s.get(&"surfaces")
 	if sf is Object and sf != null and bool((sf as Object).call(&"has_player", slot)):
 		(sf as Object).call(&"submit", slot, &"add_journal", {"kind": &"road", "title": title, "body": text})

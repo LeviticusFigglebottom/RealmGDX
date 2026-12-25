@@ -38,6 +38,13 @@ var _motion := 0
 
 
 static func cfg() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cfg_q134()
+	ValleyLife.QE("council_hall.cfg", _qt)
+	return _qr
+
+
+static func cfg_q134() -> Dictionary:
 	if _doc.is_empty():
 		var raw: Variant = _ThemeData.load_json("towns/council_hall.json")
 		_doc = (raw as Dictionary) if raw is Dictionary else {}
@@ -45,26 +52,61 @@ static func cfg() -> Dictionary:
 
 
 static func W(key: String, v: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = W_q134(key, v)
+	ValleyLife.QE("council_hall.W", _qt)
+	return _qr
+
+
+static func W_q134(key: String, v: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((cfg().get("words", {}) as Dictionary).get(key, "")), v)
 
 
 static func room(lv: Node) -> CouncilRoom:
+	var _qt := ValleyLife.QB()
+	var _qr: CouncilRoom = room_q134(lv)
+	ValleyLife.QE("council_hall.room", _qt)
+	return _qr
+
+
+static func room_q134(lv: Node) -> CouncilRoom:
 	return CouncilRoom.of(lv.get(&"world") as Node) if lv != null else null
 
 
 static func is_inside(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_inside_q134(lv)
+	ValleyLife.QE("council_hall.is_inside", _qt)
+	return _qr
+
+
+static func is_inside_q134(lv: Node) -> bool:
 	var pc := lv.get(&"player_actor") as Node3D if lv != null else null
 	var r := room(lv)
 	return pc != null and r != null and r.holds(pc.global_position)
 
 
 static func council(lv: Node) -> ValleyCouncil:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyCouncil = council_q134(lv)
+	ValleyLife.QE("council_hall.council", _qt)
+	return _qr
+
+
+static func council_q134(lv: Node) -> ValleyCouncil:
 	var s := lv.get(&"session") as Object if lv != null else null
 	return ValleyCouncil.of(s) if s != null else null
 
 
 ## "sitting" (the evening it sits, until it has voted), "risen" (that evening, after the vote), "open" or "shut".
 static func state_of(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = state_of_q134(lv)
+	ValleyLife.QE("council_hall.state_of", _qt)
+	return _qr
+
+
+static func state_of_q134(lv: Node) -> String:
 	var c := council(lv)
 	if c == null or room(lv) == null:
 		return "shut"
@@ -80,6 +122,13 @@ static func state_of(lv: Node) -> String:
 
 ## The hall card's choice that leads down to the chamber.
 static func way_in(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = way_in_q134(lv)
+	ValleyLife.QE("council_hall.way_in", _qt)
+	return _qr
+
+
+static func way_in_q134(lv: Node) -> Dictionary:
 	var st := state_of(lv)
 	var hint := W("way_in_sits") if st == "sitting" else (W("way_in_shut", {"hour": int((cfg().get("open", [8, 22]) as Array)[0])}) if st == "shut" else W("way_in_open", {"when": council(lv).sits_when()}))
 	return {"id": WAY_IN, "text": W("way_in"), "hint": hint, "enabled": st != "shut"}
@@ -87,6 +136,12 @@ static func way_in(lv: Node) -> Dictionary:
 
 ## Down the stairs into the chamber, facing its head, or up again before the hall's door.
 static func step(lv: Node, inward: bool) -> void:
+	var _qt := ValleyLife.QB()
+	step_q134(lv, inward)
+	ValleyLife.QE("council_hall.step", _qt)
+
+
+static func step_q134(lv: Node, inward: bool) -> void:
 	var r := room(lv)
 	var w := lv.get(&"world") as ValleyWorld
 	var pc := lv.get(&"player_actor") as RigActor
@@ -112,11 +167,25 @@ static func step(lv: Node, inward: bool) -> void:
 
 ## While the player is in the chamber nothing of the street above it answers the key (ValleyLife.room_of).
 func holds_player(lv: Node, pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = holds_player_q134(lv, pos)
+	ValleyLife.QE("council_hall.holds_player", _qt)
+	return _qr
+
+
+func holds_player_q134(lv: Node, pos: Vector3) -> bool:
 	var r := room(lv)
 	return r != null and r.holds(pos)
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q134(lv, pos, _fwd)
+	ValleyLife.QE("council_hall.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q134(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	if not holds_player(lv, pos):
 		return out
@@ -134,10 +203,24 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 static func _spot(id: String, at: Vector3, reach: float, pos: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _spot_q134(id, at, reach, pos)
+	ValleyLife.QE("council_hall._spot", _qt)
+	return _qr
+
+
+static func _spot_q134(id: String, at: Vector3, reach: float, pos: Vector3) -> Dictionary:
 	return {"id": "council:" + id, "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true}
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q134(lv, t)
+	ValleyLife.QE("council_hall.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q134(lv: Node, t: Dictionary) -> String:
 	match String(t.get("id", "")).trim_prefix("council:"):
 		"out": return W("prompt_out")
 		KEEPER_ID: return W("prompt_keeper")
@@ -147,6 +230,13 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q134(lv, t)
+	ValleyLife.QE("council_hall.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q134(lv: Node, t: Dictionary) -> bool:
 	_lv = lv
 	match String(t.get("id", "")).trim_prefix("council:"):
 		"out": step(lv, false)
@@ -160,6 +250,12 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q134(lv, dt)
+	ValleyLife.QE("council_hall.on_valley_tick", _qt)
+
+
+func on_valley_tick_q134(lv: Node, dt: float) -> void:
 	_lv = lv
 	_move(dt)
 	_acc += dt
@@ -184,16 +280,37 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 # ------------------------------------------------------------------ the people in the room
 
 func _motions(lv: Node) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = _motions_q134(lv)
+	ValleyLife.QE("council_hall._motions", _qt)
+	return _qr
+
+
+func _motions_q134(lv: Node) -> Array[Dictionary]:
 	var c := council(lv)
 	return c.open_motions(c.town_faction()) if c.town_faction() != "" else ([] as Array[Dictionary])
 
 
 func _motion_now(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _motion_now_q134(lv)
+	ValleyLife.QE("council_hall._motion_now", _qt)
+	return _qr
+
+
+func _motion_now_q134(lv: Node) -> Dictionary:
 	var ms := _motions(lv)
 	return ms[posmod(_motion, ms.size())] if not ms.is_empty() else {}
 
 
 func _councillors(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _councillors_q134(lv)
+	ValleyLife.QE("council_hall._councillors", _qt)
+	return _qr
+
+
+func _councillors_q134(lv: Node) -> Array:
 	var c := council(lv)
 	var fid := c.town_faction()
 	return (c.ledger().factions[fid] as Dictionary).get("councillors", []) as Array if fid != "" else []
@@ -201,6 +318,13 @@ func _councillors(lv: Node) -> Array:
 
 ## councillor id -> how he votes on what the room is about now (the open motion, or what was decided); {} for nothing.
 func _minds(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _minds_q134(lv)
+	ValleyLife.QE("council_hall._minds", _qt)
+	return _qr
+
+
+func _minds_q134(lv: Node) -> Dictionary:
 	var c := council(lv)
 	var out: Dictionary = {}
 	var m := _motion_now(lv)
@@ -215,6 +339,13 @@ func _minds(lv: Node) -> Dictionary:
 
 ## Who has which place now: AssemblyFloor's, the councillors on the side of what they think.
 func plan(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = plan_q134(lv)
+	ValleyLife.QE("council_hall.plan", _qt)
+	return _qr
+
+
+func plan_q134(lv: Node) -> Dictionary:
 	var st := state_of(lv)
 	var out: Dictionary = {}
 	if st == "shut":
@@ -252,11 +383,25 @@ func plan(lv: Node) -> Dictionary:
 
 ## The resident of the town who sits as councillor `cd` ("" for the realm's own people).
 static func _resident(cd: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _resident_q134(cd)
+	ValleyLife.QE("council_hall._resident", _qt)
+	return _qr
+
+
+static func _resident_q134(cd: Dictionary) -> String:
 	return TownElection.resident_of(int(cd["id"])) if int(cd.get("town", 0)) != 0 else ""
 
 
 ## The resident who is in the chamber this evening as the town's chosen councillor ("" on any other), so that he is not at his bench as well.
 static func seated_resident(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = seated_resident_q134(lv)
+	ValleyLife.QE("council_hall.seated_resident", _qt)
+	return _qr
+
+
+static func seated_resident_q134(lv: Node) -> String:
 	if not (state_of(lv) in ["sitting", "risen"]):
 		return ""
 	var c := council(lv)
@@ -268,6 +413,13 @@ static func seated_resident(lv: Node) -> String:
 
 ## How a person of the room looks: the town's resident as he is in the street, anybody else by his role.
 func _looks(lv: Node, s: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _looks_q134(lv, s)
+	ValleyLife.QE("council_hall._looks", _qt)
+	return _qr
+
+
+func _looks_q134(lv: Node, s: Dictionary) -> Dictionary:
 	var d := lv.get(&"ai_director") as Object
 	var rs := d.get(&"residents") as ValleyResidents if d != null else null
 	if String(s.get("resident", "")) != "" and rs != null:
@@ -278,11 +430,24 @@ func _looks(lv: Node, s: Dictionary) -> Dictionary:
 
 
 func _folk(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _folk_q134(lv)
+	ValleyLife.QE("council_hall._folk", _qt)
+	return _qr
+
+
+func _folk_q134(lv: Node) -> String:
 	return String((lv.get(&"world") as Object).get(&"culture_id"))
 
 
 ## Sets the room's people where `plan` has them; whoever has changed his mind walks over (`_move`).
 func fill(lv: Node, on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	fill_q134(lv, on)
+	ValleyLife.QE("council_hall.fill", _qt)
+
+
+func fill_q134(lv: Node, on: bool) -> void:
 	var want := plan(lv) if on else {}
 	if want.is_empty() and seats.is_empty():
 		return
@@ -313,6 +478,12 @@ func fill(lv: Node, on: bool) -> void:
 
 ## Walks whoever is not at his place to it, across the floor, and seats him there.
 func _move(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_move_q134(dt)
+	ValleyLife.QE("council_hall._move", _qt)
+
+
+func _move_q134(dt: float) -> void:
 	if _people == null or not is_instance_valid(_people) or seats.is_empty():
 		return
 	var r := room(_lv)
@@ -341,10 +512,23 @@ func _move(dt: float) -> void:
 # ------------------------------------------------------------------ the cards
 
 func card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = card_open_q134()
+	ValleyLife.QE("council_hall.card_open", _qt)
+	return _qr
+
+
+func card_open_q134() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
 func _present(lv: Node, spec: Dictionary, notice := "") -> void:
+	var _qt := ValleyLife.QB()
+	_present_q134(lv, spec, notice)
+	ValleyLife.QE("council_hall._present", _qt)
+
+
+func _present_q134(lv: Node, spec: Dictionary, notice := "") -> void:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "CouncilHallCard"
@@ -364,6 +548,12 @@ func _present(lv: Node, spec: Dictionary, notice := "") -> void:
 
 
 func ask_keeper(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	ask_keeper_q134(lv)
+	ValleyLife.QE("council_hall.ask_keeper", _qt)
+
+
+func ask_keeper_q134(lv: Node) -> void:
 	var c := council(lv)
 	var ms := _motions(lv)
 	var item := c.next_item()
@@ -385,14 +575,35 @@ func ask_keeper(lv: Node) -> void:
 
 
 static func _title(kind: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _title_q134(kind)
+	ValleyLife.QE("council_hall._title", _qt)
+	return _qr
+
+
+static func _title_q134(kind: String) -> String:
 	return String((FactionLedger.MOTION_CATALOG.get(kind, {}) as Dictionary).get("title", kind))
 
 
 static func names(rows: Array) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = names_q134(rows)
+	ValleyLife.QE("council_hall.names", _qt)
+	return _qr
+
+
+static func names_q134(rows: Array) -> String:
 	return ", ".join(PackedStringArray(rows.map(func(b: Variant) -> String: return String((b as Dictionary)["name"]) if b is Dictionary else String(b)))) if not rows.is_empty() else W("nobody")
 
 
 func _sides(lv: Node, m: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _sides_q134(lv, m)
+	ValleyLife.QE("council_hall._sides", _qt)
+	return _qr
+
+
+func _sides_q134(lv: Node, m: Dictionary) -> Array:
 	var c := council(lv)
 	var v := c.standing_vote(c.town_faction(), String(m["motion_id"]))
 	for sd: String in SIDE:
@@ -409,6 +620,12 @@ func _sides(lv: Node, m: Dictionary) -> Array:
 
 ## The listening place: what is being decided, who is for it and who against, and one of them speaking.
 func listen(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	listen_q134(lv)
+	ValleyLife.QE("council_hall.listen", _qt)
+
+
+func listen_q134(lv: Node) -> void:
 	if state_of(lv) != "sitting":
 		result(lv)
 		return
@@ -430,6 +647,13 @@ func listen(lv: Node) -> void:
 
 ## The words of the speaker whose turn it is: by his side, and no two of one side with the same line.
 func _speech(c: ValleyCouncil, m: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _speech_q134(c, m)
+	ValleyLife.QE("council_hall._speech", _qt)
+	return _qr
+
+
+func _speech_q134(c: ValleyCouncil, m: Dictionary) -> String:
 	var bs: Array = c.ledger().council_ballots(c.town_faction(), String(m["motion_id"]))["ballots"]
 	if bs.is_empty():
 		return ""
@@ -442,6 +666,12 @@ func _speech(c: ValleyCouncil, m: Dictionary) -> String:
 
 ## The step in: a word for or against, once a motion, whom it would win said on the button; a seated member's ballot.
 func floor_card(lv: Node, notice := "") -> void:
+	var _qt := ValleyLife.QB()
+	floor_card_q134(lv, notice)
+	ValleyLife.QE("council_hall.floor_card", _qt)
+
+
+func floor_card_q134(lv: Node, notice := "") -> void:
 	var c := council(lv)
 	var m := _motion_now(lv)
 	if m.is_empty():
@@ -465,6 +695,12 @@ func floor_card(lv: Node, notice := "") -> void:
 
 ## What was decided, said by the head of the council, and what the player's word did.
 func result(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	result_q134(lv)
+	ValleyLife.QE("council_hall.result", _qt)
+
+
+func result_q134(lv: Node) -> void:
 	var c := council(lv)
 	var outs := c.last_outcomes() if c.sits_in_days() != 1 else []
 	if outs.is_empty() or int(outs[0]["day"]) != c.today():
@@ -493,6 +729,12 @@ func result(lv: Node) -> void:
 
 
 func choose(lv: Node, id: String) -> void:
+	var _qt := ValleyLife.QB()
+	choose_q134(lv, id)
+	ValleyLife.QE("council_hall.choose", _qt)
+
+
+func choose_q134(lv: Node, id: String) -> void:
 	var c := council(lv)
 	var slot := int(lv.get(&"local_slot"))
 	var m := _motion_now(lv)

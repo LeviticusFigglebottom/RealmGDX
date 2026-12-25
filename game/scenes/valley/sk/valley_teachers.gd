@@ -18,20 +18,48 @@ var _book := ""
 
 
 static func of(lv: Node) -> ValleyTeachers:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyTeachers = of_q66(lv)
+	ValleyLife.QE("valley_teachers.of", _qt)
+	return _qr
+
+
+static func of_q66(lv: Node) -> ValleyTeachers:
 	var vl := ValleyLife.of(lv)
 	return vl.provider(PROVIDER) as ValleyTeachers if vl != null else null
 
 
 static func _session(lv: Node) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q66(lv)
+	ValleyLife.QE("valley_teachers._session", _qt)
+	return _qr
+
+
+static func _session_q66(lv: Node) -> Object:
 	return lv.get(&"session") as Object if lv != null else null
 
 
 static func _book_of(lv: Node) -> SkillBook:
+	var _qt := ValleyLife.QB()
+	var _qr: SkillBook = _book_of_q66(lv)
+	ValleyLife.QE("valley_teachers._book_of", _qt)
+	return _qr
+
+
+static func _book_of_q66(lv: Node) -> SkillBook:
 	var b := LoreSk.book(_session(lv))
 	return b if b != null and b.has_slot(int(lv.get(&"local_slot"))) else null
 
 
 static func _store(lv: Node) -> PersonStore:
+	var _qt := ValleyLife.QB()
+	var _qr: PersonStore = _store_q66(lv)
+	ValleyLife.QE("valley_teachers._store", _qt)
+	return _qr
+
+
+static func _store_q66(lv: Node) -> PersonStore:
 	var d: ValleyDeeds = _session(lv).get(&"deeds") as ValleyDeeds
 	return d.ensure() as PersonStore if d != null else null
 
@@ -40,6 +68,13 @@ static func _store(lv: Node) -> PersonStore:
 
 ## Alive, and not gone to the war with the levy (RealmWatch writes `away` on the person).
 static func _here(st: PersonStore, key: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _here_q66(st, key)
+	ValleyLife.QE("valley_teachers._here", _qt)
+	return _qr
+
+
+static func _here_q66(st: PersonStore, key: String) -> bool:
 	var id := int(st.person_by_key(StringName(key)))
 	var p: Dictionary = st.persons.get(id, {})
 	return not p.is_empty() and (int(p["flags"]) & PersonStore.E.P_ALIVE) != 0 and not (st.extra.get(id, {}) as Dictionary).has("away")
@@ -47,6 +82,13 @@ static func _here(st: PersonStore, key: String) -> bool:
 
 ## How `key` stands to this player for a lesson out of `row`, as SkillTeachers.check asks it.
 static func _terms(lv: Node, key: String, row: Dictionary, level: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _terms_q66(lv, key, row, level)
+	ValleyLife.QE("valley_teachers._terms", _qt)
+	return _qr
+
+
+static func _terms_q66(lv: Node, key: String, row: Dictionary, level: int) -> Dictionary:
 	var s := _session(lv)
 	var slot := int(lv.get(&"local_slot"))
 	var st := _store(lv)
@@ -59,11 +101,25 @@ static func _terms(lv: Node, key: String, row: Dictionary, level: int) -> Dictio
 
 
 static func _coin(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _coin_q66(lv)
+	ValleyLife.QE("valley_teachers._coin", _qt)
+	return _qr
+
+
+static func _coin_q66(lv: Node) -> int:
 	return int((_session(lv).get(&"surfaces") as Object).call(&"coin_of", int(lv.get(&"local_slot"))))
 
 
 ## The rows of a menu for what `key` can still teach him: [{id, text}].
 static func _asks(lv: Node, key: String) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = _asks_q66(lv, key)
+	ValleyLife.QE("valley_teachers._asks", _qt)
+	return _qr
+
+
+static func _asks_q66(lv: Node, key: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var b := _book_of(lv)
 	var st := _store(lv) if b != null else null
@@ -81,6 +137,13 @@ static func _asks(lv: Node, key: String) -> Array[Dictionary]:
 
 ## ValleyTalk._decorate's hook: before the farewell, what this person can still teach him.
 static func talk_decorate(talk: ValleyTalk, out: Dictionary, npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_decorate_q66(talk, out, npc)
+	ValleyLife.QE("valley_teachers.talk_decorate", _qt)
+	return _qr
+
+
+static func talk_decorate_q66(talk: ValleyTalk, out: Dictionary, npc: int) -> Dictionary:
 	if npc == 0 or bool(out.get("closed", false)):
 		return out
 	var menu: Array = (out.get("menu", []) as Array).duplicate()
@@ -100,6 +163,13 @@ static func talk_decorate(talk: ValleyTalk, out: Dictionary, npc: int) -> Dictio
 
 ## ValleyTalk._scene_choice's hook: the talk closes and the lesson's card opens in its place.
 static func talk_choice(talk: ValleyTalk, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_choice_q66(talk, choice)
+	ValleyLife.QE("valley_teachers.talk_choice", _qt)
+	return _qr
+
+
+static func talk_choice_q66(talk: ValleyTalk, choice: String) -> Dictionary:
 	var key := talk._resident_key(talk.talking)
 	(func() -> void:
 		talk.close()
@@ -110,6 +180,13 @@ static func talk_choice(talk: ValleyTalk, choice: String) -> Dictionary:
 ## The healer's own card (ValleyNeeds) has the interact key as often as her talk: the same rows there while she stands
 ## before him (her door's card opens without her too).
 static func healer_rows(lv: Node, key: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = healer_rows_q66(lv, key)
+	ValleyLife.QE("valley_teachers.healer_rows", _qt)
+	return _qr
+
+
+static func healer_rows_q66(lv: Node, key: String) -> Array:
 	var ai: Variant = lv.get(&"ai_director") if lv != null else null
 	var res: ValleyResidents = (ai as Object).get(&"residents") as ValleyResidents if ai != null and is_instance_valid(ai) else null
 	var a := res.agent(key) if res != null else null
@@ -122,6 +199,12 @@ static func healer_rows(lv: Node, key: String) -> Array:
 # ------------------------------------------------------------------ the lesson's card
 
 static func open_lesson(lv: Node, key: String, skill: String) -> void:
+	var _qt := ValleyLife.QB()
+	open_lesson_q66(lv, key, skill)
+	ValleyLife.QE("valley_teachers.open_lesson", _qt)
+
+
+static func open_lesson_q66(lv: Node, key: String, skill: String) -> void:
 	var me := of(lv)
 	if me == null or _book_of(lv) == null:
 		return
@@ -132,6 +215,13 @@ static func open_lesson(lv: Node, key: String, skill: String) -> void:
 
 ## {row, level, terms, check} of the lesson the card is about; {} when nobody gives it (any more).
 func _offer(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _offer_q66(lv)
+	ValleyLife.QE("valley_teachers._offer", _qt)
+	return _qr
+
+
+func _offer_q66(lv: Node) -> Dictionary:
 	var st := _store(lv)
 	for t: Dictionary in SkillTeachers.taught_by(_key, func(k: String) -> bool: return _here(st, k)):
 		var row: Dictionary = t["row"]
@@ -142,6 +232,12 @@ func _offer(lv: Node) -> Dictionary:
 
 
 func _show_lesson(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_show_lesson_q66(lv)
+	ValleyLife.QE("valley_teachers._show_lesson", _qt)
+
+
+func _show_lesson_q66(lv: Node) -> void:
 	var o := _offer(lv)
 	if o.is_empty():
 		return
@@ -176,12 +272,25 @@ func _show_lesson(lv: Node) -> void:
 
 
 func _name_of(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _name_of_q66(lv)
+	ValleyLife.QE("valley_teachers._name_of", _qt)
+	return _qr
+
+
+func _name_of_q66(lv: Node) -> String:
 	var st := _store(lv)
 	return String(st.display_name(int(st.person_by_key(StringName(_key)))))
 
 
 ## Paid, taught, and the hours gone. The offer is asked for again: a card stands open while the day moves.
 func _learn(lv: Node, in_kind: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_learn_q66(lv, in_kind)
+	ValleyLife.QE("valley_teachers._learn", _qt)
+
+
+func _learn_q66(lv: Node, in_kind: bool) -> void:
 	var o := _offer(lv)
 	if o.is_empty() or not bool((o["check"] as Dictionary)["in_kind" if in_kind else "ok"]):
 		_show_lesson(lv)
@@ -204,6 +313,13 @@ func _learn(lv: Node, in_kind: bool) -> void:
 ## The page of a book that teaches a skill, out of the pack, off a quick key or (`on_shelf`) where it stands. False when
 ## `book_id` is none.
 static func open_book(lv: Node, book_id: String, on_shelf := false) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = open_book_q66(lv, book_id, on_shelf)
+	ValleyLife.QE("valley_teachers.open_book", _qt)
+	return _qr
+
+
+static func open_book_q66(lv: Node, book_id: String, on_shelf := false) -> bool:
 	var me := of(lv)
 	if me == null or book_id == "" or _book_of(lv) == null:
 		return false
@@ -215,11 +331,25 @@ static func open_book(lv: Node, book_id: String, on_shelf := false) -> bool:
 
 
 static func shelf_prompt(book_id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = shelf_prompt_q66(book_id)
+	ValleyLife.QE("valley_teachers.shelf_prompt", _qt)
+	return _qr
+
+
+static func shelf_prompt_q66(book_id: String) -> String:
 	return SkillTeachers.word("book.prompt", {"title": SkillTeachers.word("book.names." + book_id)})
 
 
 ## The first book on `shelf` ("<home>:<piece>", HomeVisits asks) that he has not read, "" when there is none.
 static func shelf_book(lv: Node, shelf: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = shelf_book_q66(lv, shelf)
+	ValleyLife.QE("valley_teachers.shelf_book", _qt)
+	return _qr
+
+
+static func shelf_book_q66(lv: Node, shelf: String) -> String:
 	var b := _book_of(lv)
 	if b != null and not AwayTown.is_away(lv):
 		for id: String in SkillTeachers.shelf(shelf):
@@ -229,6 +359,12 @@ static func shelf_book(lv: Node, shelf: String) -> String:
 
 
 func _show_book(lv: Node, book_id: String, on_shelf: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_show_book_q66(lv, book_id, on_shelf)
+	ValleyLife.QE("valley_teachers._show_book", _qt)
+
+
+func _show_book_q66(lv: Node, book_id: String, on_shelf: bool) -> void:
 	var b := _book_of(lv)
 	var r := b.check_book(int(lv.get(&"local_slot")), book_id)
 	if String(r["reason"]) == "unknown":
@@ -245,6 +381,12 @@ func _show_book(lv: Node, book_id: String, on_shelf: bool) -> void:
 
 
 func _read(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_read_q66(lv)
+	ValleyLife.QE("valley_teachers._read", _qt)
+
+
+func _read_q66(lv: Node) -> void:
 	var b := _book_of(lv)
 	if ValleyMagicLife._no_reading(lv) != "":
 		return
@@ -259,6 +401,12 @@ func _read(lv: Node) -> void:
 # ------------------------------------------------------------------ the card
 
 func _present(lv: Node, step: String, spec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q66(lv, step, spec)
+	ValleyLife.QE("valley_teachers._present", _qt)
+
+
+func _present_q66(lv: Node, step: String, spec: Dictionary) -> void:
 	_step = step
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -274,20 +422,46 @@ func _present(lv: Node, step: String, spec: Dictionary) -> void:
 
 
 func close_card() -> void:
+	var _qt := ValleyLife.QB()
+	close_card_q66()
+	ValleyLife.QE("valley_teachers.close_card", _qt)
+
+
+func close_card_q66() -> void:
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 	_step = ""
 
 
 func card() -> InteractionCardPresenter:
+	var _qt := ValleyLife.QB()
+	var _qr: InteractionCardPresenter = card_q66()
+	ValleyLife.QE("valley_teachers.card", _qt)
+	return _qr
+
+
+func card_q66() -> InteractionCardPresenter:
 	return _card if _card != null and is_instance_valid(_card) and _card.is_open() else null
 
 
 func step() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = step_q66()
+	ValleyLife.QE("valley_teachers.step", _qt)
+	return _qr
+
+
+func step_q66() -> String:
 	return _step
 
 
 func _on_choice(id: String, lv_ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q66(id, lv_ref)
+	ValleyLife.QE("valley_teachers._on_choice", _qt)
+
+
+func _on_choice_q66(id: String, lv_ref: WeakRef) -> void:
 	var lv: Node = lv_ref.get_ref() as Node
 	if lv == null or not is_instance_valid(lv):
 		return
@@ -300,6 +474,12 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 
 
 func _say(lv: Node, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q66(lv, line)
+	ValleyLife.QE("valley_teachers._say", _qt)
+
+
+func _say_q66(lv: Node, line: String) -> void:
 	last_line = line
 	var hud: Variant = lv.get(&"hud")
 	if line != "" and hud != null and is_instance_valid(hud) and hud.has_method(&"show_toast"):

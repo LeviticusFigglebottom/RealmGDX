@@ -60,6 +60,13 @@ static var _marks_script: Script = null
 # ------------------------------------------------------------------ what the town is (static: deeds, presenter, valley)
 
 static func of(p_host: Node) -> ValleySiegeLook:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySiegeLook = of_q90(p_host)
+	ValleyLife.QE("valley_siege_look.of", _qt)
+	return _qr
+
+
+static func of_q90(p_host: Node) -> ValleySiegeLook:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleySiegeLook:
 		return n as ValleySiegeLook
@@ -71,12 +78,26 @@ static func of(p_host: Node) -> ValleySiegeLook:
 
 
 static func _sid(session: Object) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _sid_q90(session)
+	ValleyLife.QE("valley_siege_look._sid", _qt)
+	return _qr
+
+
+static func _sid_q90(session: Object) -> int:
 	var v: Variant = session.get(&"active_settlement_id") if session != null else null
 	return int(v) if v != null else 0
 
 
 ## ValleySiege's own siege of the town the player is in.
 static func _own(session: Object) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _own_q90(session)
+	ValleyLife.QE("valley_siege_look._own", _qt)
+	return _qr
+
+
+static func _own_q90(session: Object) -> bool:
 	if session == null:
 		return false
 	var st := ValleySiege.state_of(session)
@@ -85,6 +106,13 @@ static func _own(session: Object) -> bool:
 
 ## The walked town is besieged: ValleySiege says so, or another lane marked it so in TownMarks.
 static func besieged(session: Object) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = besieged_q90(session)
+	ValleyLife.QE("valley_siege_look.besieged", _qt)
+	return _qr
+
+
+static func besieged_q90(session: Object) -> bool:
 	if _own(session):
 		return true
 	var m := marks(session)
@@ -96,6 +124,13 @@ static func besieged(session: Object) -> bool:
 
 ## The square's stalls are shut: besieged and no truce (ValleySiege.market_shut) or another lane's siege.
 static func stalls_shut(session: Object) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = stalls_shut_q90(session)
+	ValleyLife.QE("valley_siege_look.stalls_shut", _qt)
+	return _qr
+
+
+static func stalls_shut_q90(session: Object) -> bool:
 	if not besieged(session):
 		return false
 	return ValleySiege.market_shut(session) if _own(session) else true
@@ -103,6 +138,13 @@ static func stalls_shut(session: Object) -> bool:
 
 ## The stalls this town has given up (cloud PR), [] in every other.
 static func bare_stalls(session: Object) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = bare_stalls_q90(session)
+	ValleyLife.QE("valley_siege_look.bare_stalls", _qt)
+	return _qr
+
+
+static func bare_stalls_q90(session: Object) -> Array:
 	if session == null or HungryNight.kinds_for(HungryNight.JK.overrides_of(session)).is_empty():
 		return []
 	var ch: Variant = session.get(&"chronicle")
@@ -116,6 +158,13 @@ static func bare_stalls(session: Object) -> Array:
 
 ## Whether the stall whose front is `at` stands bare.
 static func bare_at(p_host: Node, at: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = bare_at_q90(p_host, at)
+	ValleyLife.QE("valley_siege_look.bare_at", _qt)
+	return _qr
+
+
+static func bare_at_q90(p_host: Node, at: Vector3) -> bool:
 	var l := p_host.get_node_or_null(NODE_NAME) as ValleySiegeLook if p_host != null else null
 	if l == null or l.bare.is_empty():
 		return false
@@ -125,6 +174,13 @@ static func bare_at(p_host: Node, at: Vector3) -> bool:
 
 ## ValleyDeeds.update_town_pressure: the Chronicle's row as the town feels it (a forced siege is a siege too).
 static func row_for(session: Object, row: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = row_for_q90(session, row)
+	ValleyLife.QE("valley_siege_look.row_for", _qt)
+	return _qr
+
+
+static func row_for_q90(session: Object, row: Dictionary) -> Dictionary:
 	if bool(row.get("besieged", false)) or not besieged(session):
 		return row
 	var r := row.duplicate()
@@ -134,6 +190,13 @@ static func row_for(session: Object, row: Dictionary) -> Dictionary:
 
 ## ValleyDeeds.update_town_pressure: the reason tokens the people act on (a shut market keeps its keepers in).
 static func reasons_for(session: Object, reasons: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = reasons_for_q90(session, reasons)
+	ValleyLife.QE("valley_siege_look.reasons_for", _qt)
+	return _qr
+
+
+static func reasons_for_q90(session: Object, reasons: Array) -> Array:
 	if not stalls_shut(session) or SHUT_TOKEN in reasons:
 		return reasons
 	var out := reasons.duplicate()
@@ -143,6 +206,13 @@ static func reasons_for(session: Object, reasons: Array) -> Array:
 
 ## The PC lane's TownMarks for this session, when that class exists in this build and is registered; else null.
 static func marks(session: Object) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = marks_q90(session)
+	ValleyLife.QE("valley_siege_look.marks", _qt)
+	return _qr
+
+
+static func marks_q90(session: Object) -> Object:
 	if not _marks_looked:
 		_marks_looked = true
 		for c: Dictionary in ProjectSettings.get_global_class_list():
@@ -156,17 +226,38 @@ static func marks(session: Object) -> Object:
 
 
 static func word(key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q90(key)
+	ValleyLife.QE("valley_siege_look.word", _qt)
+	return _qr
+
+
+static func word_q90(key: String) -> String:
 	return String(((ValleySiege.doc().get("look", {}) as Dictionary).get("words", {}) as Dictionary).get(key, ""))
 
 
 # ------------------------------------------------------------------ the node
 
 func _session() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q90()
+	ValleyLife.QE("valley_siege_look._session", _qt)
+	return _qr
+
+
+func _session_q90() -> Object:
 	var s: Variant = host.get(&"session") if host != null else null
 	return s as Object if s != null and is_instance_valid(s) else null
 
 
 func _overworld() -> Node:
+	var _qt := ValleyLife.QB()
+	var _qr: Node = _overworld_q90()
+	ValleyLife.QE("valley_siege_look._overworld", _qt)
+	return _qr
+
+
+func _overworld_q90() -> Node:
 	var w: Variant = host.get(&"world") if host != null else null
 	if w == null or not is_instance_valid(w):
 		return null
@@ -176,10 +267,23 @@ func _overworld() -> Node:
 
 ## The town chunk's patches in flight move on each frame (worker threads; a short swap on the main thread).
 func _process(_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q90(_dt)
+	ValleyLife.QE("valley_siege_look._process", _qt)
+
+
+func _process_q90(_dt: float) -> void:
 	_poll_patches()
 
 
 func _poll_patches() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _poll_patches_q90()
+	ValleyLife.QE("valley_siege_look._poll_patches", _qt)
+	return _qr
+
+
+func _poll_patches_q90() -> bool:
 	var busy := false
 	for p: CraftCellPatch in patches:
 		if not p.poll():
@@ -191,6 +295,12 @@ func _poll_patches() -> bool:
 
 ## ValleySiege.tick (every 0.2 s): checks the town against the siege and starts what must change.
 func step() -> void:
+	var _qt := ValleyLife.QB()
+	step_q90()
+	ValleyLife.QE("valley_siege_look.step", _qt)
+
+
+func step_q90() -> void:
 	_register_console()
 	var busy := _poll_patches()
 	var s := _session()
@@ -220,6 +330,12 @@ func step() -> void:
 
 ## The craft sites drawn as the siege wants them (again after a load or a rebuilt valley).
 func _sync_sites() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_sites_q90()
+	ValleyLife.QE("valley_siege_look._sync_sites", _qt)
+
+
+func _sync_sites_q90() -> void:
 	var ow := _overworld()
 	if ow == null or not (ow.get(&"dress") is Dictionary):
 		return
@@ -242,12 +358,24 @@ func _sync_sites() -> void:
 
 ## The people are told at once (not only at the next Chronicle hour): moods, the town's story, who stays in.
 func _tell_people(s: Object) -> void:
+	var _qt := ValleyLife.QB()
+	_tell_people_q90(s)
+	ValleyLife.QE("valley_siege_look._tell_people", _qt)
+
+
+func _tell_people_q90(s: Object) -> void:
 	var dd: Variant = s.get(&"deeds")
 	if dd != null and is_instance_valid(dd) and (dd as Object).get(&"store") != null:
 		(dd as Object).call(&"update_town_pressure")
 
 
 func _mark(s: Object) -> void:
+	var _qt := ValleyLife.QB()
+	_mark_q90(s)
+	ValleyLife.QE("valley_siege_look._mark", _qt)
+
+
+func _mark_q90(s: Object) -> void:
 	var m := marks(s)
 	if m == null:
 		return
@@ -263,17 +391,37 @@ func _mark(s: Object) -> void:
 
 
 func _holder() -> StandIns:
+	var _qt := ValleyLife.QB()
+	var _qr: StandIns = _holder_q90()
+	ValleyLife.QE("valley_siege_look._holder", _qt)
+	return _qr
+
+
+func _holder_q90() -> StandIns:
 	if _people == null or not is_instance_valid(_people):
 		_people = StandIns.make(host, "SiegeLookPeople")
 	return _people
 
 
 func _ground(p: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _ground_q90(p)
+	ValleyLife.QE("valley_siege_look._ground", _qt)
+	return _qr
+
+
+func _ground_q90(p: Vector3) -> Vector3:
 	return StandIns.low_ground(host.get(&"world") if host != null else null, p)
 
 
 ## The watch at the town's edge on the road toward the camp: two spearmen facing it and a barrier.
 func _place_watch() -> void:
+	var _qt := ValleyLife.QB()
+	_place_watch_q90()
+	ValleyLife.QE("valley_siege_look._place_watch", _qt)
+
+
+func _place_watch_q90() -> void:
 	var h := _holder()
 	for i in 2:
 		h.drop_person("watch_%d" % i)
@@ -311,6 +459,12 @@ func _place_watch() -> void:
 
 ## A packed-away stall: a bare table where the counter stood and its stock crated beside it.
 func _place_shutters() -> void:
+	var _qt := ValleyLife.QB()
+	_place_shutters_q90()
+	ValleyLife.QE("valley_siege_look._place_shutters", _qt)
+
+
+func _place_shutters_q90() -> void:
 	var h := _holder()
 	for c: Node in h.get_children():
 		if c.has_meta(&"siege_shutter"):
@@ -340,6 +494,12 @@ func _place_shutters() -> void:
 # ------------------------------------------------------------------ the dev console (debug builds)
 
 func _register_console() -> void:
+	var _qt := ValleyLife.QB()
+	_register_console_q90()
+	ValleyLife.QE("valley_siege_look._register_console", _qt)
+
+
+func _register_console_q90() -> void:
 	if _console:
 		return
 	var o: Variant = host.get(&"hud_orchestrator") if host != null else null
@@ -353,6 +513,13 @@ func _register_console() -> void:
 
 
 func _console_siege(args: Array[String], _c: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _console_siege_q90(args, _c)
+	ValleyLife.QE("valley_siege_look._console_siege", _qt)
+	return _qr
+
+
+func _console_siege_q90(args: Array[String], _c: Object) -> Dictionary:
 	var vs := ValleySiege.of(host)
 	var s := _session()
 	if s == null:
@@ -377,6 +544,13 @@ func _console_siege(args: Array[String], _c: Object) -> Dictionary:
 ## The console's fallback when the town's realm has no enemy in the field: the nearest host of any other realm lays
 ## siege (as ValleySiege.force, forced; the Chronicle is not told). Returns {ok, army}.
 func _force_any(vs: ValleySiege, s: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _force_any_q90(vs, s)
+	ValleyLife.QE("valley_siege_look._force_any", _qt)
+	return _qr
+
+
+func _force_any_q90(vs: ValleySiege, s: Object) -> Dictionary:
 	var sid := _sid(s)
 	var me: Dictionary = {}
 	for st_v: Variant in s.chronicle.call(&"get_settlements"):

@@ -22,6 +22,12 @@ func _init() -> void:
 
 ## `world` is the ValleyWorld (or null in a pure test: data positions and flat ground are used).
 func setup(world: Object = null) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q10(world)
+	ValleyLife.QE("belorgard_places.setup", _qt)
+
+
+func setup_q10(world: Object = null) -> void:
 	_world = world if (world != null and is_instance_valid(world)) else null
 	zones.clear()
 	seats.clear()
@@ -89,6 +95,13 @@ func setup(world: Object = null) -> void:
 
 
 static func _to_world(origin: Vector2, yaw: float, local: Vector2) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _to_world_q10(origin, yaw, local)
+	ValleyLife.QE("belorgard_places._to_world", _qt)
+	return _qr
+
+
+static func _to_world_q10(origin: Vector2, yaw: float, local: Vector2) -> Vector2:
 	# Same turn as Basis(Vector3.UP, yaw) applied to (local.x, 0, local.y).
 	var c := cos(yaw)
 	var s := sin(yaw)
@@ -96,6 +109,12 @@ static func _to_world(origin: Vector2, yaw: float, local: Vector2) -> Vector2:
 
 
 func _setup_homes(hdoc: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_setup_homes_q10(hdoc)
+	ValleyLife.QE("belorgard_places._setup_homes", _qt)
+
+
+func _setup_homes_q10(hdoc: Dictionary) -> void:
 	var door_by_name: Dictionary = {}
 	var centre_by_name: Dictionary = {}
 	if _world != null:
@@ -133,20 +152,48 @@ func _setup_homes(hdoc: Dictionary) -> void:
 
 
 func ground_y(p: Vector2) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = ground_y_q10(p)
+	ValleyLife.QE("belorgard_places.ground_y", _qt)
+	return _qr
+
+
+func ground_y_q10(p: Vector2) -> float:
 	if _world != null and _world.has_method(&"ground_y_at"):
 		return float(_world.call(&"stand_y_at" if _world.has_method(&"stand_y_at") else &"ground_y_at", p.x, p.y))
 	return 0.0
 
 
 func ground(p: Vector2) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = ground_q10(p)
+	ValleyLife.QE("belorgard_places.ground", _qt)
+	return _qr
+
+
+func ground_q10(p: Vector2) -> Vector3:
 	return Vector3(p.x, ground_y(p), p.y)
 
 
 func has_anchor(zone: String, anchor: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_anchor_q10(zone, anchor)
+	ValleyLife.QE("belorgard_places.has_anchor", _qt)
+	return _qr
+
+
+func has_anchor_q10(zone: String, anchor: String) -> bool:
 	return zones.has(zone) and ((zones[zone] as Dictionary)["anchors"] as Dictionary).has(anchor)
 
 
 func anchor_count(zone: String, anchor: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = anchor_count_q10(zone, anchor)
+	ValleyLife.QE("belorgard_places.anchor_count", _qt)
+	return _qr
+
+
+func anchor_count_q10(zone: String, anchor: String) -> int:
 	if not has_anchor(zone, anchor):
 		return 0
 	return (((zones[zone] as Dictionary)["anchors"] as Dictionary)[anchor] as Array).size()
@@ -154,6 +201,13 @@ func anchor_count(zone: String, anchor: String) -> int:
 
 ## The idx-th point of an anchor list (wrapping); the zone's origin if the anchor does not exist.
 func anchor(zone: String, name: String, idx: int = 0) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = anchor_q10(zone, name, idx)
+	ValleyLife.QE("belorgard_places.anchor", _qt)
+	return _qr
+
+
+func anchor_q10(zone: String, name: String, idx: int = 0) -> Vector2:
 	if not zones.has(zone):
 		return Vector2.ZERO
 	var z: Dictionary = zones[zone]
@@ -168,6 +222,13 @@ func anchor(zone: String, name: String, idx: int = 0) -> Vector2:
 
 ## A two-point anchor (a field row): [start, end].
 func anchor_pair(zone: String, name: String, idx: int = 0) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = anchor_pair_q10(zone, name, idx)
+	ValleyLife.QE("belorgard_places.anchor_pair", _qt)
+	return _qr
+
+
+func anchor_pair_q10(zone: String, name: String, idx: int = 0) -> Array:
 	if not has_anchor(zone, name):
 		return []
 	var list: Array = ((zones[zone] as Dictionary)["anchors"] as Dictionary)[name] as Array
@@ -176,12 +237,26 @@ func anchor_pair(zone: String, name: String, idx: int = 0) -> Array:
 
 
 func zone_origin(zone: String) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = zone_origin_q10(zone)
+	ValleyLife.QE("belorgard_places.zone_origin", _qt)
+	return _qr
+
+
+func zone_origin_q10(zone: String) -> Vector2:
 	if zones.has(zone):
 		return (zones[zone] as Dictionary)["origin"] as Vector2
 	return Vector2.ZERO
 
 
 func home(lot: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = home_q10(lot)
+	ValleyLife.QE("belorgard_places.home", _qt)
+	return _qr
+
+
+func home_q10(lot: String) -> Dictionary:
 	if homes.has(lot):
 		return homes[lot] as Dictionary
 	if not homes.is_empty():
@@ -190,12 +265,26 @@ func home(lot: String) -> Dictionary:
 
 
 func loop_posts(loop: String) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = loop_posts_q10(loop)
+	ValleyLife.QE("belorgard_places.loop_posts", _qt)
+	return _qr
+
+
+func loop_posts_q10(loop: String) -> PackedVector2Array:
 	return loops.get(loop, PackedVector2Array()) as PackedVector2Array
 
 
 # ------------------------------------------------------------------ seats (one person each, first to claim)
 
 func seat_of(who: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = seat_of_q10(who)
+	ValleyLife.QE("belorgard_places.seat_of", _qt)
+	return _qr
+
+
+func seat_of_q10(who: String) -> Dictionary:
 	if _holder_seat.has(who):
 		return seats[_holder_seat[who]] as Dictionary
 	return {}
@@ -203,6 +292,13 @@ func seat_of(who: String) -> Dictionary:
 
 ## Claims a free seat of `zone` for `who` (their current seat if they already hold one there). {} when all are taken.
 func claim_seat(zone: String, who: String, near: Vector2 = Vector2.INF) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = claim_seat_q10(zone, who, near)
+	ValleyLife.QE("belorgard_places.claim_seat", _qt)
+	return _qr
+
+
+func claim_seat_q10(zone: String, who: String, near: Vector2 = Vector2.INF) -> Dictionary:
 	var held := seat_of(who)
 	if not held.is_empty():
 		if String(held["zone"]) == zone:
@@ -229,6 +325,13 @@ func claim_seat(zone: String, who: String, near: Vector2 = Vector2.INF) -> Dicti
 
 ## Gives one named seat to `who` if nobody holds it (a player sitting down on it). False when it is held.
 func take_seat(seat_id: String, who: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = take_seat_q10(seat_id, who)
+	ValleyLife.QE("belorgard_places.take_seat", _qt)
+	return _qr
+
+
+func take_seat_q10(seat_id: String, who: String) -> bool:
 	if not seats.has(seat_id) or String((seats[seat_id] as Dictionary)["holder"]) != "":
 		return false
 	release_seat(who)
@@ -238,6 +341,12 @@ func take_seat(seat_id: String, who: String) -> bool:
 
 
 func release_seat(who: String) -> void:
+	var _qt := ValleyLife.QB()
+	release_seat_q10(who)
+	ValleyLife.QE("belorgard_places.release_seat", _qt)
+
+
+func release_seat_q10(who: String) -> void:
 	if _holder_seat.has(who):
 		(seats[_holder_seat[who]] as Dictionary)["holder"] = ""
 		_holder_seat.erase(who)
@@ -245,10 +354,24 @@ func release_seat(who: String) -> void:
 
 ## A seat the player has taken is held under the name "player:<slot>" so residents route to another (spec 2.6).
 func seats_held() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = seats_held_q10()
+	ValleyLife.QE("belorgard_places.seats_held", _qt)
+	return _qr
+
+
+func seats_held_q10() -> int:
 	return _holder_seat.size()
 
 
 func double_booked() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = double_booked_q10()
+	ValleyLife.QE("belorgard_places.double_booked", _qt)
+	return _qr
+
+
+func double_booked_q10() -> int:
 	var seen: Dictionary = {}
 	var bad := 0
 	for who: String in _holder_seat.keys():

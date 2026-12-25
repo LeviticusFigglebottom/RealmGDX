@@ -4,6 +4,12 @@ extends Node3D
 
 
 func _process(_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q17(_dt)
+	ValleyLife.QE("hanging_prop._process", _qt)
+
+
+func _process_q17(_dt: float) -> void:
 	var hand := get_parent() as Node3D
 	if hand == null:
 		return

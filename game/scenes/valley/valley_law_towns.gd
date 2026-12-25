@@ -34,14 +34,35 @@ func _init(lv: Node) -> void:
 
 
 func _valley() -> Node:
+	var _qt := ValleyLife.QB()
+	var _qr: Node = _valley_q80()
+	ValleyLife.QE("valley_law_towns._valley", _qt)
+	return _qr
+
+
+func _valley_q80() -> Node:
 	return _lv.get_ref() as Node
 
 
 func _crowd() -> SettlementCrowd:
+	var _qt := ValleyLife.QB()
+	var _qr: SettlementCrowd = _crowd_q80()
+	ValleyLife.QE("valley_law_towns._crowd", _qt)
+	return _qr
+
+
+func _crowd_q80() -> SettlementCrowd:
 	return SettlementTalk.crowd_of(_valley())
 
 
 func _townlife() -> TownLife:
+	var _qt := ValleyLife.QB()
+	var _qr: TownLife = _townlife_q80()
+	ValleyLife.QE("valley_law_towns._townlife", _qt)
+	return _qr
+
+
+func _townlife_q80() -> TownLife:
 	var vl := ValleyLife.of(_valley())
 	return vl.provider("townlife") as TownLife if vl != null else null
 
@@ -50,6 +71,13 @@ func _townlife() -> TownLife:
 
 ## The country town with settlement id `sid` (null: none).
 func town(sid: int) -> SettlementCrowd.Town:
+	var _qt := ValleyLife.QB()
+	var _qr: SettlementCrowd.Town = town_q80(sid)
+	ValleyLife.QE("valley_law_towns.town", _qt)
+	return _qr
+
+
+func town_q80(sid: int) -> SettlementCrowd.Town:
 	var sc := _crowd()
 	if sc == null or sid == 0:
 		return null
@@ -61,6 +89,13 @@ func town(sid: int) -> SettlementCrowd.Town:
 
 ## Where the local player stands: {sid, name}; sid 0 and "" in the home valley and out in the open.
 func here() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = here_q80()
+	ValleyLife.QE("valley_law_towns.here", _qt)
+	return _qr
+
+
+func here_q80() -> Dictionary:
 	var now := Time.get_ticks_msec()
 	if now - _here_ms < 250 and not _here.is_empty():
 		return _here
@@ -83,12 +118,26 @@ func here() -> Dictionary:
 # ------------------------------------------------------------------ its people in the one store
 
 func _seed() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _seed_q80()
+	ValleyLife.QE("valley_law_towns._seed", _qt)
+	return _qr
+
+
+func _seed_q80() -> int:
 	var sc := _crowd()
 	return sc.seed_val * 7919 + 0x7A11 if sc != null else 1
 
 
 ## The Person ids of residents already entered, by key.
 func _known(store: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _known_q80(store)
+	ValleyLife.QE("valley_law_towns._known", _qt)
+	return _qr
+
+
+func _known_q80(store: Object) -> Dictionary:
 	var ex: Dictionary = store.get(&"extra")
 	if _ids_of != store.get_instance_id() or _ids_n != ex.size():
 		_ids.clear()
@@ -102,6 +151,13 @@ func _known(store: Object) -> Dictionary:
 
 ## The store's place of town `tw`, made on first need.
 func place_of(store: Object, tw: SettlementCrowd.Town) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = place_of_q80(store, tw)
+	ValleyLife.QE("valley_law_towns.place_of", _qt)
+	return _qr
+
+
+func place_of_q80(store: Object, tw: SettlementCrowd.Town) -> int:
 	var key := StringName(PLACE_KEY + str(int(tw.rec["settlement_id"])))
 	var id := int(store.call(&"place_by_key", key))
 	return id if id != 0 else int(store.call(&"add_place", ValleyDeeds.E.T_SETTLEMENT, &"settlement", SettlementServices.place_name(tw.rec), 0, key))
@@ -109,6 +165,13 @@ func place_of(store: Object, tw: SettlementCrowd.Town) -> int:
 
 ## Resident `r` of `tw` (a row of its cast) as a Person of the store, entered on first need. `role` "" takes his own trade.
 func enrol(store: Object, tw: SettlementCrowd.Town, r: Dictionary, role := "") -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = enrol_q80(store, tw, r, role)
+	ValleyLife.QE("valley_law_towns.enrol", _qt)
+	return _qr
+
+
+func enrol_q80(store: Object, tw: SettlementCrowd.Town, r: Dictionary, role := "") -> int:
 	var key := String(r["id"])
 	var known := _known(store)
 	if known.has(key):
@@ -134,6 +197,12 @@ func enrol(store: Object, tw: SettlementCrowd.Town, r: Dictionary, role := "") -
 ## Before one more is entered: past GUESTS_MAX whoever holds no warrant and knows of no open charge goes, the longest
 ## without news first.
 func _make_room(store: Object) -> void:
+	var _qt := ValleyLife.QB()
+	_make_room_q80(store)
+	ValleyLife.QE("valley_law_towns._make_room", _qt)
+
+
+func _make_room_q80(store: Object) -> void:
 	var known := _known(store)
 	if known.size() < GUESTS_MAX:
 		return
@@ -161,6 +230,13 @@ func _make_room(store: Object) -> void:
 ## Observer rows of the town's people out of doors near the player (ValleyPeople.observers_from_residents' shape). Whoever is
 ## not in the store yet has an id below 0 and `enrol`, which ValleyDeeds.record calls for those who saw.
 func observers(store: Object) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = observers_q80(store)
+	ValleyLife.QE("valley_law_towns.observers", _qt)
+	return _qr
+
+
+func observers_q80(store: Object) -> Array:
 	var out: Array = []
 	var sid := int(here().sid)
 	var tw := town(sid)
@@ -186,6 +262,13 @@ func observers(store: Object) -> Array:
 
 ## Where `duty` is done in town `sid` (TownDuties.at).
 func duty(sid: int, what: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = duty_q80(sid, what)
+	ValleyLife.QE("valley_law_towns.duty", _qt)
+	return _qr
+
+
+func duty_q80(sid: int, what: String) -> Dictionary:
 	var tl := _townlife()
 	return TownDuties.at(tl, _valley(), sid, what) if tl != null else {"ok": false}
 
@@ -194,6 +277,13 @@ func duty(sid: int, what: String) -> Dictionary:
 ## nobody of the town works in): the watch comes from the next house of the duty's list that has some, and the court has
 ## the keeper its card names, who is never met in the street.
 func duty_people(tw: SettlementCrowd.Town, what: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = duty_people_q80(tw, what)
+	ValleyLife.QE("valley_law_towns.duty_people", _qt)
+	return _qr
+
+
+func duty_people_q80(tw: SettlementCrowd.Town, what: String) -> Array:
 	var d := duty(int(tw.rec["settlement_id"]), what)
 	if not bool(d.get("ok", false)):
 		return []
@@ -217,6 +307,13 @@ var _watch: Dictionary = {}         # settlement id -> {resident key: true}
 
 
 func is_watch(tw: SettlementCrowd.Town, r: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_watch_q80(tw, r)
+	ValleyLife.QE("valley_law_towns.is_watch", _qt)
+	return _qr
+
+
+func is_watch_q80(tw: SettlementCrowd.Town, r: Dictionary) -> bool:
 	var sid := int(tw.rec["settlement_id"])
 	if not _watch.has(sid):
 		var ks := {}
@@ -228,6 +325,13 @@ func is_watch(tw: SettlementCrowd.Town, r: Dictionary) -> bool:
 
 ## The resident behind a business of `tw`: by the keeper's name, among those of its house first ({} when nobody).
 static func keeper_of(tw: SettlementCrowd.Town, building_id: String, keeper: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = keeper_of_q80(tw, building_id, keeper)
+	ValleyLife.QE("valley_law_towns.keeper_of", _qt)
+	return _qr
+
+
+static func keeper_of_q80(tw: SettlementCrowd.Town, building_id: String, keeper: String) -> Dictionary:
 	var by_name: Dictionary = {}
 	for r: Dictionary in tw.cast["residents"]:
 		if String(r["name"]).replace("~", "").replace("  ", " ").strip_edges() != keeper.replace("~", "").strip_edges():
@@ -241,6 +345,13 @@ static func keeper_of(tw: SettlementCrowd.Town, building_id: String, keeper: Str
 
 ## The watchman of town `sid` who is told of a crime: the one nearest the player, entered in the store. "" without one.
 func watch_key(sid: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = watch_key_q80(sid)
+	ValleyLife.QE("valley_law_towns.watch_key", _qt)
+	return _qr
+
+
+func watch_key_q80(sid: int) -> String:
 	var tw := town(sid)
 	var store: Object = _store()
 	if tw == null or store == null:
@@ -263,6 +374,13 @@ func watch_key(sid: int) -> String:
 
 ## Who hears cases in town `sid`: the keeper of its court (a Person id, 0 without one).
 func judge(sid: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = judge_q80(sid)
+	ValleyLife.QE("valley_law_towns.judge", _qt)
+	return _qr
+
+
+func judge_q80(sid: int) -> int:
 	var tw := town(sid)
 	var store: Object = _store()
 	var who := duty_people(tw, "court") if tw != null and store != null else []
@@ -272,6 +390,13 @@ func judge(sid: int) -> int:
 ## What resident `key` of the country says of a crime of the player's he saw himself ("" when he saw none, or was paid or
 ## frightened out of saying it): the newest, in the words of settlement_talk.json `witness`.
 func what_saw(key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = what_saw_q80(key)
+	ValleyLife.QE("valley_law_towns.what_saw", _qt)
+	return _qr
+
+
+func what_saw_q80(key: String) -> String:
 	var store := _store()
 	var id := int(_known(store).get(key, 0)) if store != null else 0
 	if id == 0:
@@ -295,6 +420,13 @@ func what_saw(key: String) -> String:
 
 
 func _store() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _store_q80()
+	ValleyLife.QE("valley_law_towns._store", _qt)
+	return _qr
+
+
+func _store_q80() -> Object:
 	var d: Variant = (_valley().get(&"session") as Object).get(&"deeds")
 	return (d as Object).call(&"ensure") if d is Object else null
 
@@ -304,6 +436,13 @@ func _store() -> Object:
 ## Town `sid`'s {cell, cell_door, court, fence, drop} on the ground, with the names of the houses they belong to ({cell_house,
 ## court_house, fence_house}); {} when there is no such town.
 func places(sid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = places_q80(sid)
+	ValleyLife.QE("valley_law_towns.places", _qt)
+	return _qr
+
+
+func places_q80(sid: int) -> Dictionary:
 	var tw := town(sid)
 	if tw == null:
 		return {}
@@ -340,10 +479,24 @@ func places(sid: int) -> Dictionary:
 
 
 func _on_ground(p: Vector2) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _on_ground_q80(p)
+	ValleyLife.QE("valley_law_towns._on_ground", _qt)
+	return _qr
+
+
+func _on_ground_q80(p: Vector2) -> Vector3:
 	return Vector3(p.x, float((_valley().get(&"world") as Object).call(&"ground_y_at", p.x, p.y)), p.y)
 
 
 static func _building(tw: SettlementCrowd.Town, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _building_q80(tw, id)
+	ValleyLife.QE("valley_law_towns._building", _qt)
+	return _qr
+
+
+static func _building_q80(tw: SettlementCrowd.Town, id: String) -> Dictionary:
 	for b: Dictionary in tw.rec["buildings"]:
 		if String(b["id"]) == id:
 			return b
@@ -353,6 +506,13 @@ static func _building(tw: SettlementCrowd.Town, id: String) -> Dictionary:
 ## The nearest free round of `r` metres to `from`, at least `least` metres off: clear of every house, the square's pieces,
 ## `taken` and, where that can be had, of the streets.
 static func free_spot(rec: Dictionary, from: Vector2, taken: Array, least := 3.0, r := PEN_R) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = free_spot_q80(rec, from, taken, least, r)
+	ValleyLife.QE("valley_law_towns.free_spot", _qt)
+	return _qr
+
+
+static func free_spot_q80(rec: Dictionary, from: Vector2, taken: Array, least := 3.0, r := PEN_R) -> Vector2:
 	var dirs := SettlementPlanner.dodecagon()
 	var in_street := Vector2.INF
 	for ring in 24:
@@ -371,6 +531,13 @@ static func free_spot(rec: Dictionary, from: Vector2, taken: Array, least := 3.0
 
 
 static func _clear_of(rec: Dictionary, p: Vector2, r: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _clear_of_q80(rec, p, r)
+	ValleyLife.QE("valley_law_towns._clear_of", _qt)
+	return _qr
+
+
+static func _clear_of_q80(rec: Dictionary, p: Vector2, r: float) -> bool:
 	for b: Dictionary in rec["buildings"]:
 		var half := SettlementPlanner.own_half(b)
 		var to := p - Vector2(b["pos"])
@@ -390,6 +557,13 @@ static func _clear_of(rec: Dictionary, p: Vector2, r: float) -> bool:
 ## (ValleyRegard.keeper_manner, the one rule, by his nature): {manner: "refuse" | "dear" | "warn" | "", line}. `who`: his row
 ## in the cast. The watch, the court and the lock-up serve everybody.
 func manner(tw: SettlementCrowd.Town, who: Dictionary, smith := false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = manner_q80(tw, who, smith)
+	ValleyLife.QE("valley_law_towns.manner", _qt)
+	return _qr
+
+
+func manner_q80(tw: SettlementCrowd.Town, who: Dictionary, smith := false) -> Dictionary:
 	var s: Object = _valley().get(&"session")
 	var slot := int(_valley().get(&"local_slot"))
 	if tw == null or who.is_empty() or not ValleyLaw.of(s).wanted_here(slot) or is_watch(tw, who):
@@ -401,6 +575,13 @@ func manner(tw: SettlementCrowd.Town, who: Dictionary, smith := false) -> Dictio
 
 
 func seller_manner(pt: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = seller_manner_q80(pt)
+	ValleyLife.QE("valley_law_towns.seller_manner", _qt)
+	return _qr
+
+
+func seller_manner_q80(pt: Dictionary) -> Dictionary:
 	var tw := town(int((pt["rec"] as Dictionary).get("settlement_id", 0)))
 	var key := String((pt["stall"] as Dictionary).get("seller", ""))
 	for r: Dictionary in (tw.cast["residents"] if tw != null else []):
@@ -411,6 +592,13 @@ func seller_manner(pt: Dictionary) -> Dictionary:
 
 ## The same at a business's card; "" in the home valley, whose own keepers and smith see to it.
 func shop_manner(b: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = shop_manner_q80(b)
+	ValleyLife.QE("valley_law_towns.shop_manner", _qt)
+	return _qr
+
+
+func shop_manner_q80(b: Dictionary) -> Dictionary:
 	var sid := String(b["sid"])
 	var tw := town(sid.trim_prefix("s").to_int()) if sid.begins_with("s") else null
 	if tw == null or String(b["kind"]) in ["courthouse", "gaol"]:
@@ -421,12 +609,26 @@ func shop_manner(b: Dictionary) -> Dictionary:
 # ------------------------------------------------------------------ the deeds done there
 
 func _presenter() -> ValleyDeedsPresenter:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyDeedsPresenter = _presenter_q80()
+	ValleyLife.QE("valley_law_towns._presenter", _qt)
+	return _qr
+
+
+func _presenter_q80() -> ValleyDeedsPresenter:
 	return _valley().call(&"_deeds_presenter") as ValleyDeedsPresenter
 
 
 ## A crime at a business's door card (TownLife's thief acts): `caught`, its keeper cries out and knows the face; else he was
 ## none the wiser, and it is for the street to have seen it. False when it is no crime.
 func business_deed(b: Dictionary, kind: String, caught: bool) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = business_deed_q80(b, kind, caught)
+	ValleyLife.QE("valley_law_towns.business_deed", _qt)
+	return _qr
+
+
+func business_deed_q80(b: Dictionary, kind: String, caught: bool) -> bool:
 	var tw := town(int(here().sid))
 	var store := _store()
 	var pr := _presenter()
@@ -443,6 +645,13 @@ func business_deed(b: Dictionary, kind: String, caught: bool) -> bool:
 ## Lifting something from a stall of the country (SettlementServices' card), by the same hand as at Belorgard's stalls: a
 ## share of what the seller holds and one ware. A seller who is not by his stall sees nothing.
 func steal_from_stall(pt: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = steal_from_stall_q80(pt)
+	ValleyLife.QE("valley_law_towns.steal_from_stall", _qt)
+	return _qr
+
+
+func steal_from_stall_q80(pt: Dictionary) -> Dictionary:
 	var tw := town(int((pt["rec"] as Dictionary).get("settlement_id", 0)))
 	var pr := _presenter()
 	var store := _store()

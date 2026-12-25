@@ -32,6 +32,13 @@ func _init() -> void:
 
 
 func begin(p_spec: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = begin_q9(p_spec)
+	ValleyLife.QE("beast_striker.begin", _qt)
+	return _qr
+
+
+func begin_q9(p_spec: Dictionary) -> bool:
 	if not (fsm.state in [ActionFSM.State.IDLE]):
 		return false
 	var floor_s := CombatProfiles.telegraph_min_sec()
@@ -62,15 +69,34 @@ func begin(p_spec: Dictionary) -> bool:
 
 
 func state() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = state_q9()
+	ValleyLife.QE("beast_striker.state", _qt)
+	return _qr
+
+
+func state_q9() -> int:
 	return fsm.state
 
 
 func stagger(t: float) -> void:
+	var _qt := ValleyLife.QB()
+	stagger_q9(t)
+	ValleyLife.QE("beast_striker.stagger", _qt)
+
+
+func stagger_q9(t: float) -> void:
 	fsm.stagger(t)
 	_prev = []
 
 
 func reset() -> void:
+	var _qt := ValleyLife.QB()
+	reset_q9()
+	ValleyLife.QE("beast_striker.reset", _qt)
+
+
+func reset_q9() -> void:
 	fsm.revive()
 	fsm.hitstop = 0.0
 	_prev = []
@@ -79,12 +105,25 @@ func reset() -> void:
 
 ## The jaw: from the back of the skull to past the nose, at head height.
 static func jaw(pos: Vector3, yaw: float) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = jaw_q9(pos, yaw)
+	ValleyLife.QE("beast_striker.jaw", _qt)
+	return _qr
+
+
+static func jaw_q9(pos: Vector3, yaw: float) -> Array:
 	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
 	return [pos + Vector3(0.0, 0.62, 0.0) + fwd * 0.42, pos + Vector3(0.0, 0.58, 0.0) + fwd * 0.92]
 
 
 ## Advances the FSM (call before moving the wolf for this tick).
 func tick(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q9(dt)
+	ValleyLife.QE("beast_striker.tick", _qt)
+
+
+func tick_q9(dt: float) -> void:
 	var was := fsm.state
 	fsm.tick(dt)
 	if fsm.state == ActionFSM.State.WINDUP or (was == ActionFSM.State.WINDUP and fsm.state == ActionFSM.State.ACTIVE):
@@ -97,6 +136,13 @@ func tick(dt: float) -> void:
 ## Sweeps the jaw from where it was at the last call to where it is now. Returns one info dictionary per body bitten
 ## (already resolved by receive_hit; info.result and info.hp_lost are set). `untouchable`: RigActor -> true.
 func sweep(pos: Vector3, yaw: float, targets: Array, untouchable: Dictionary, attacker_name: String, space: PhysicsDirectSpaceState3D) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = sweep_q9(pos, yaw, targets, untouchable, attacker_name, space)
+	ValleyLife.QE("beast_striker.sweep", _qt)
+	return _qr
+
+
+func sweep_q9(pos: Vector3, yaw: float, targets: Array, untouchable: Dictionary, attacker_name: String, space: PhysicsDirectSpaceState3D) -> Array:
 	var out: Array = []
 	if fsm.state != ActionFSM.State.ACTIVE or fsm.hitstop > 0.0:
 		if fsm.state != ActionFSM.State.ACTIVE:

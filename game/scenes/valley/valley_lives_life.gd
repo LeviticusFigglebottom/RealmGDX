@@ -33,26 +33,60 @@ var _props: StandIns = null
 
 
 static func _deeds(lv: Node) -> ValleyDeeds:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyDeeds = _deeds_q81(lv)
+	ValleyLife.QE("valley_lives_life._deeds", _qt)
+	return _qr
+
+
+static func _deeds_q81(lv: Node) -> ValleyDeeds:
 	var s: Variant = lv.get(&"session") if lv != null and is_instance_valid(lv) else null
 	return (s as Object).get(&"deeds") as ValleyDeeds if s is Object and is_instance_valid(s) else null
 
 
 static func lives(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = lives_q81(lv)
+	ValleyLife.QE("valley_lives_life.lives", _qt)
+	return _qr
+
+
+static func lives_q81(lv: Node) -> Dictionary:
 	var dl := _deeds(lv)
 	return dl.store.lives if dl != null and dl.store != null else {}
 
 
 static func _residents(lv: Node) -> ValleyResidents:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyResidents = _residents_q81(lv)
+	ValleyLife.QE("valley_lives_life._residents", _qt)
+	return _qr
+
+
+static func _residents_q81(lv: Node) -> ValleyResidents:
 	var ai: Variant = lv.get(&"ai_director")
 	return (ai as AiDirector).residents if ai is AiDirector and is_instance_valid((ai as AiDirector).residents) else null
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q81(lv)
+	ValleyLife.QE("valley_lives_life._slot", _qt)
+	return _qr
+
+
+static func _slot_q81(lv: Node) -> int:
 	return int(lv.get(&"local_slot"))
 
 
 ## Before the residents are drawn: the town's lives begin, and every heir stands at the post they took.
 static func open_town(lv: Node, table: ResidentScheduleTable) -> void:
+	var _qt := ValleyLife.QB()
+	open_town_q81(lv, table)
+	ValleyLife.QE("valley_lives_life.open_town", _qt)
+
+
+static func open_town_q81(lv: Node, table: ResidentScheduleTable) -> void:
 	var dl := _deeds(lv)
 	if dl == null or AwayTown.is_away(lv):
 		return
@@ -63,12 +97,26 @@ static func open_town(lv: Node, table: ResidentScheduleTable) -> void:
 
 
 static func today(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = today_q81(lv)
+	ValleyLife.QE("valley_lives_life.today", _qt)
+	return _qr
+
+
+static func today_q81(lv: Node) -> int:
 	var dl := _deeds(lv)
 	return dl.chronicle_tick() / 1440 if dl != null else 0
 
 
 ## The hour the people keep (ValleyClock), so that the graveside and the key agree.
 static func minute(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = minute_q81(lv)
+	ValleyLife.QE("valley_lives_life.minute", _qt)
+	return _qr
+
+
+static func minute_q81(lv: Node) -> int:
 	var r := _residents(lv)
 	return r.clock.minute_of_day() if r != null and r.clock != null else FlagonDoor.valley_minute_of_day(lv)
 
@@ -76,12 +124,26 @@ static func minute(lv: Node) -> int:
 # ------------------------------------------------------------------ where
 
 static func grave_at(lv: Node, at: int) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = grave_at_q81(lv, at)
+	ValleyLife.QE("valley_lives_life.grave_at", _qt)
+	return _qr
+
+
+static func grave_at_q81(lv: Node, at: int) -> Vector3:
 	var r := _residents(lv)
 	return r.places.ground(r.places.anchor("burying", "grave", at)) if r != null else Vector3.INF
 
 
 ## The cradle stands beside the stool at the parent's door.
 static func cradle_at(lv: Node, b: Dictionary) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = cradle_at_q81(lv, b)
+	ValleyLife.QE("valley_lives_life.cradle_at", _qt)
+	return _qr
+
+
+static func cradle_at_q81(lv: Node, b: Dictionary) -> Vector3:
 	var r := _residents(lv)
 	if r == null:
 		return Vector3.INF
@@ -91,6 +153,13 @@ static func cradle_at(lv: Node, b: Dictionary) -> Vector3:
 
 ## Whether grave `n` is being filled now, and `slot` has not stood there yet.
 static func burying(lv: Node, st: Dictionary, n: int, slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = burying_q81(lv, st, n, slot)
+	ValleyLife.QE("valley_lives_life.burying", _qt)
+	return _qr
+
+
+static func burying_q81(lv: Node, st: Dictionary, n: int, slot: int) -> bool:
 	var hrs: Array = TownLives.rule("burial")
 	var f := TownLives.funeral(st, n)
 	return not f.is_empty() and int(f["day"]) == today(lv) and not (slot in (f["came"] as Array)) \
@@ -98,6 +167,13 @@ static func burying(lv: Node, st: Dictionary, n: int, slot: int) -> bool:
 
 
 static func _by_day(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _by_day_q81(lv)
+	ValleyLife.QE("valley_lives_life._by_day", _qt)
+	return _qr
+
+
+static func _by_day_q81(lv: Node) -> bool:
 	var h: Array = TownLives.rule("home_hours")
 	return AiData.in_window(minute(lv), AiData.parse_hm(String(h[0])), AiData.parse_hm(String(h[1])))
 
@@ -105,6 +181,13 @@ static func _by_day(lv: Node) -> bool:
 # ------------------------------------------------------------------ the interact key
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q81(lv, pos, _fwd)
+	ValleyLife.QE("valley_lives_life.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q81(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	var st := lives(lv)
 	if st.is_empty() or AwayTown.is_away(lv) or _residents(lv) == null:
@@ -127,6 +210,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 static func _grave(st: Dictionary, n: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _grave_q81(st, n)
+	ValleyLife.QE("valley_lives_life._grave", _qt)
+	return _qr
+
+
+static func _grave_q81(st: Dictionary, n: int) -> Dictionary:
 	for g: Dictionary in st.get("graves", []):
 		if int(g["n"]) == n:
 			return g
@@ -134,6 +224,13 @@ static func _grave(st: Dictionary, n: int) -> Dictionary:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q81(lv, t)
+	ValleyLife.QE("valley_lives_life.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q81(lv: Node, t: Dictionary) -> String:
 	var st := lives(lv)
 	var n := int(t.get("n", 0))
 	match String(t.get("what", "")):
@@ -149,6 +246,13 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q81(lv, t)
+	ValleyLife.QE("valley_lives_life.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q81(lv: Node, t: Dictionary) -> bool:
 	var st := lives(lv)
 	var n := int(t.get("n", 0))
 	match String(t.get("what", "")):
@@ -164,6 +268,13 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 static func stone_words(g: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = stone_words_q81(g)
+	ValleyLife.QE("valley_lives_life.stone_words", _qt)
+	return _qr
+
+
+static func stone_words_q81(g: Dictionary) -> String:
 	var rel := String(g.get("rel", ""))
 	return TownLives.word("stone_kin" if rel != "" else "stone").format({"name": String(g["name"]), "trade": TownLives.trade(String(g["key"])), "rel": rel,
 		"kin": String(g.get("kin", "")), "age": int(g["age"]), "date": day_words(int(g["day"]))})
@@ -171,6 +282,13 @@ static func stone_words(g: Dictionary) -> String:
 
 ## "the 13th of Frostcome, Year 6".
 static func day_words(day: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = day_words_q81(day)
+	ValleyLife.QE("valley_lives_life.day_words", _qt)
+	return _qr
+
+
+static func day_words_q81(day: int) -> String:
 	var t := PlayerWords.date_words(_ChronicleFormat.format_calendar_tick(day * 1440))
 	if not t.begins_with("Day "):
 		return t
@@ -179,6 +297,12 @@ static func day_words(day: int) -> String:
 
 ## Standing with the bereaved, once: whoever stood there thinks a little better of him, the kin most.
 func attend(lv: Node, f: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	attend_q81(lv, f)
+	ValleyLife.QE("valley_lives_life.attend", _qt)
+
+
+func attend_q81(lv: Node, f: Dictionary) -> void:
 	var slot := _slot(lv)
 	if f.is_empty() or slot in (f["came"] as Array):
 		return
@@ -198,6 +322,12 @@ func attend(lv: Node, f: Dictionary) -> void:
 
 ## The cradle: the first time a few coppers are left for the child, after that he only looks in.
 func visit(lv: Node, b: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	visit_q81(lv, b)
+	ValleyLife.QE("valley_lives_life.visit", _qt)
+
+
+func visit_q81(lv: Node, b: Dictionary) -> void:
 	if b.is_empty():
 		return
 	var slot := _slot(lv)
@@ -225,6 +355,12 @@ func visit(lv: Node, b: Dictionary) -> void:
 # ------------------------------------------------------------------ every half second
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q81(lv, dt)
+	ValleyLife.QE("valley_lives_life.on_valley_tick", _qt)
+
+
+func on_valley_tick_q81(lv: Node, dt: float) -> void:
 	_acc += dt
 	if _acc < TICK_S:
 		return
@@ -253,6 +389,13 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## Whom only the scene knows to be bound to a player: the tie he came with, those he courts or wed, his open order.
 static func _spare(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _spare_q81(lv)
+	ValleyLife.QE("valley_lives_life._spare", _qt)
+	return _qr
+
+
+static func _spare_q81(lv: Node) -> Array:
 	var out: Array = []
 	var slot := _slot(lv)
 	var op := lv.get_node_or_null(^"ValleyOpening") as ValleyOpening
@@ -274,6 +417,12 @@ static func _spare(lv: Node) -> Array:
 # ------------------------------------------------------------------ what stands there
 
 func _draw(lv: Node, st: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_draw_q81(lv, st)
+	ValleyLife.QE("valley_lives_life._draw", _qt)
+
+
+func _draw_q81(lv: Node, st: Dictionary) -> void:
 	var day_now := _by_day(lv)
 	var sig := "%d:%s:%s" % [_rev, day_now, _res_id]
 	if sig == _shown or not StandIns.shown():
@@ -301,6 +450,12 @@ func _draw(lv: Node, st: Dictionary) -> void:
 # ------------------------------------------------------------------ told
 
 func _say(lv: Node, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q81(lv, text)
+	ValleyLife.QE("valley_lives_life._say", _qt)
+
+
+func _say_q81(lv: Node, text: String) -> void:
 	if text == "":
 		return
 	last_text = text
@@ -311,6 +466,12 @@ func _say(lv: Node, text: String) -> void:
 
 ## The news this slot has not had: the day's own, one a beat; older than a day, all in one line.
 func _tell(lv: Node, st: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_tell_q81(lv, st)
+	ValleyLife.QE("valley_lives_life._tell", _qt)
+
+
+func _tell_q81(lv: Node, st: Dictionary) -> void:
 	var slot := str(_slot(lv))
 	var seen := int((st["seen"] as Dictionary).get(slot, 0))
 	var fresh := (st["news"] as Array).filter(func(x: Dictionary) -> bool: return int(x["id"]) > seen)
@@ -341,6 +502,12 @@ func _tell(lv: Node, st: Dictionary) -> void:
 
 
 static func _journal(lv: Node, x: Dictionary, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_journal_q81(lv, x, text)
+	ValleyLife.QE("valley_lives_life._journal", _qt)
+
+
+static func _journal_q81(lv: Node, x: Dictionary, text: String) -> void:
 	var title := TownLives.word("journal_" + String(x["kind"]))
 	var s: Variant = lv.get(&"session")
 	if title == "" or text == "" or s == null or (s as Object).get(&"surfaces") == null:
@@ -351,6 +518,13 @@ static func _journal(lv: Node, x: Dictionary, text: String) -> void:
 
 ## One piece of news in words: in full, or in a few for the line that sums up an absence. "" when it is stale.
 static func news_words(st: Dictionary, x: Dictionary, brief: bool) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = news_words_q81(st, x, brief)
+	ValleyLife.QE("valley_lives_life.news_words", _qt)
+	return _qr
+
+
+static func news_words_q81(st: Dictionary, x: Dictionary, brief: bool) -> String:
 	match String(x["kind"]):
 		"death", "burial":
 			var f := TownLives.funeral(st, int(x["n"]))
@@ -380,10 +554,24 @@ static func news_words(st: Dictionary, x: Dictionary, brief: bool) -> String:
 
 
 static func cause(f: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = cause_q81(f)
+	ValleyLife.QE("valley_lives_life.cause", _qt)
+	return _qr
+
+
+static func cause_q81(f: Dictionary) -> String:
 	return String((TownLives.cfg()["causes"] as Dictionary).get(String(f["cause"]), "")).replace("their", "her" if String(f["sex"]) == "f" else "his")
 
 
 static func _birth_words(b: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _birth_words_q81(b)
+	ValleyLife.QE("valley_lives_life._birth_words", _qt)
+	return _qr
+
+
+static func _birth_words_q81(b: Dictionary) -> Dictionary:
 	return {"first": String(b.get("first", "")), "parent": String(b["parent"]), "pfirst": String(b["parent"]).get_slice(" ", 0),
 		"child": "daughter" if String(b.get("sex", "")) == "f" else "son"}
 
@@ -392,6 +580,13 @@ static func _birth_words(b: Dictionary) -> Dictionary:
 
 ## ValleyTalk._decorate's hook: one line of the town's lives as a talk opens, each matter once a speaker.
 static func talk_decorate(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_decorate_q81(talk, resp, npc, opening)
+	ValleyLife.QE("valley_lives_life.talk_decorate", _qt)
+	return _qr
+
+
+static func talk_decorate_q81(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool) -> Dictionary:
 	if not opening or bool(resp.get("closed", false)):
 		return resp
 	var lv := talk.host_node()
@@ -408,6 +603,13 @@ static func talk_decorate(talk: ResidentTalk, resp: Dictionary, npc: int, openin
 
 
 static func line_for(lv: Node, st: Dictionary, slot: int, npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = line_for_q81(lv, st, slot, npc)
+	ValleyLife.QE("valley_lives_life.line_for", _qt)
+	return _qr
+
+
+static func line_for_q81(lv: Node, st: Dictionary, slot: int, npc: int) -> String:
 	var dl := _deeds(lv)
 	var who: Dictionary = (dl.store.extra as Dictionary).get(npc, {})
 	var key := String(who.get("key", ""))
@@ -447,6 +649,13 @@ static func line_for(lv: Node, st: Dictionary, slot: int, npc: int) -> String:
 
 
 static func _once(said: Dictionary, n: int, slot: int, npc: int, what: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _once_q81(said, n, slot, npc, what)
+	ValleyLife.QE("valley_lives_life._once", _qt)
+	return _qr
+
+
+static func _once_q81(said: Dictionary, n: int, slot: int, npc: int, what: String) -> bool:
 	var k := "%d:%d:%d:%s" % [n, slot, npc, what]
 	if said.has(k):
 		return false
@@ -455,5 +664,12 @@ static func _once(said: Dictionary, n: int, slot: int, npc: int, what: String) -
 
 
 static func _spoken(lv: Node, slot: int, npc: int, pool: String, words: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _spoken_q81(lv, slot, npc, pool, words)
+	ValleyLife.QE("valley_lives_life._spoken", _qt)
+	return _qr
+
+
+static func _spoken_q81(lv: Node, slot: int, npc: int, pool: String, words: Dictionary) -> String:
 	var lines: Array = (TownLives.cfg()["talk"] as Dictionary)[pool]
 	return String(LineMemory.of(lv.get(&"session") as Object).pick(slot, "lives_" + pool, lines, {"speaker": npc}).get("text", "")).format(words)

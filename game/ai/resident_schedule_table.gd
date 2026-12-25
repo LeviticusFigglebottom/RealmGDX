@@ -112,17 +112,37 @@ func _init(p_world_seed: int = 1, with_jitter: bool = true) -> void:
 
 ## The weather turned at `minute` of the day: `reasons` hold from now. `at_once`: as if it had long been so.
 func sky_turned(reasons: Array, minute: int, at_once := false) -> void:
+	var _qt := ValleyLife.QB()
+	sky_turned_q23(reasons, minute, at_once)
+	ValleyLife.QE("resident_schedule_table.sky_turned", _qt)
+
+
+func sky_turned_q23(reasons: Array, minute: int, at_once := false) -> void:
 	_sky_was = reasons if at_once else _sky
 	_sky = reasons
 	_sky_at = -1 if at_once else minute
 
 
 func sky_hard() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = sky_hard_q23()
+	ValleyLife.QE("resident_schedule_table.sky_hard", _qt)
+	return _qr
+
+
+func sky_hard_q23() -> bool:
 	return "weather_hard" in _sky
 
 
 ## What the weather asks of this person now: the last weather's until they have taken in the turn.
 func _sky_for(person: Dictionary, minute: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _sky_for_q23(person, minute)
+	ValleyLife.QE("resident_schedule_table._sky_for", _qt)
+	return _qr
+
+
+func _sky_for_q23(person: Dictionary, minute: int) -> Array:
 	if _sky_at < 0:
 		return _sky
 	var since := posmod(minute - _sky_at, 1440)
@@ -133,14 +153,35 @@ func _sky_for(person: Dictionary, minute: int) -> Array:
 
 
 func row_keys() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = row_keys_q23()
+	ValleyLife.QE("resident_schedule_table.row_keys", _qt)
+	return _qr
+
+
+func row_keys_q23() -> Array:
 	return _rows.keys()
 
 
 func is_seated_activity(activity: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_seated_activity_q23(activity)
+	ValleyLife.QE("resident_schedule_table.is_seated_activity", _qt)
+	return _qr
+
+
+func is_seated_activity_q23(activity: String) -> bool:
 	return activity in _seated
 
 
 func _map_zone(state: String, brain_zone: String, role: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _map_zone_q23(state, brain_zone, role)
+	ValleyLife.QE("resident_schedule_table._map_zone", _qt)
+	return _qr
+
+
+func _map_zone_q23(state: String, brain_zone: String, role: String) -> Array:
 	for rule_v: Variant in _zone_map:
 		var rule := rule_v as Dictionary
 		if rule.has("role") and String(rule["role"]) != role:
@@ -156,6 +197,13 @@ func _map_zone(state: String, brain_zone: String, role: String) -> Array:
 ## Zone and activity of a data row at a minute of the day. `shift_min` moves the whole day LATER by that many minutes
 ## (a resident with shift 12 does at 06:12 what the table says for 06:00), so people do not move in lockstep.
 func at(row_key: String, minute: int, market_day: bool = false, shift_min: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = at_q23(row_key, minute, market_day, shift_min)
+	ValleyLife.QE("resident_schedule_table.at", _qt)
+	return _qr
+
+
+func at_q23(row_key: String, minute: int, market_day: bool = false, shift_min: int = 0) -> Dictionary:
 	var r: Dictionary = _rows.get(row_key, {}) as Dictionary
 	if r.is_empty():
 		return {}
@@ -189,6 +237,13 @@ func at(row_key: String, minute: int, market_day: bool = false, shift_min: int =
 
 ## The same for one person (their own jitter applied).
 func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = at_person_q23(person, minute, market_day)
+	ValleyLife.QE("resident_schedule_table.at_person", _qt)
+	return _qr
+
+
+func at_person_q23(person: Dictionary, minute: int, market_day: bool = false) -> Dictionary:
 	if not hidden.is_empty() and hidden.has(String(person.get("key", ""))):
 		return {"zone": "homes", "activity": "asleep", "source": "hidden", "brain_state": "", "brain_zone": ""}
 	if not absent.is_empty() and absent.has(String(person.get("key", ""))):
@@ -220,6 +275,13 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 ## The town's births and deaths (TownLives.plan): a post whose keeper died stands empty, the bereaved stand at the
 ## graveside, a new parent keeps to the house and somebody minds the post. {} on any other day.
 func _lives_plan(person: Dictionary, minute: int, market_day: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _lives_plan_q23(person, minute, market_day)
+	ValleyLife.QE("resident_schedule_table._lives_plan", _qt)
+	return _qr
+
+
+func _lives_plan_q23(person: Dictionary, minute: int, market_day: bool) -> Dictionary:
 	var st := _town_store()
 	if st == null or (st.get(&"lives") as Dictionary).is_empty():
 		return {}
@@ -238,6 +300,13 @@ func _lives_plan(person: Dictionary, minute: int, market_day: bool) -> Dictionar
 
 ## The people's store of the bound town (AiDirector), null when none is bound or it is not built yet.
 func _town_store() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _town_store_q23()
+	ValleyLife.QE("resident_schedule_table._town_store", _qt)
+	return _qr
+
+
+func _town_store_q23() -> Object:
 	var src: Variant = town_source.get_ref() if town_source != null else null
 	if src is Object and is_instance_valid(src):
 		var dd: Variant = (src as Object).get(&"deeds")      # a ValleySession: its ValleyDeeds
@@ -251,6 +320,13 @@ func _town_store() -> Object:
 
 ## The town's reason tokens now: the bound source's store if there is one, else `town_reasons`.
 func current_town_reasons() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = current_town_reasons_q23()
+	ValleyLife.QE("resident_schedule_table.current_town_reasons", _qt)
+	return _qr
+
+
+func current_town_reasons_q23() -> Array:
 	if town_source != null:
 		var st := _town_store()
 		return st.get(&"town_reasons") as Array if st != null else []
@@ -263,6 +339,13 @@ func current_town_reasons() -> Array:
 ## zone and activity; a rule's `not_roles` (the watch, children) and `not_keys` (one stall keeper) are never taken. The ruin rules (`at_ruin`) carry
 ## `lot`, the burned home they gather at. Away residents (the levy) never reach here.
 func _town_act(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _town_act_q23(person, res, reasons, m)
+	ValleyLife.QE("resident_schedule_table._town_act", _qt)
+	return _qr
+
+
+func _town_act_q23(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> Dictionary:
 	var act := String(res.get("activity", ""))
 	for r_v: Variant in reasons:
 		var reason := String(r_v)

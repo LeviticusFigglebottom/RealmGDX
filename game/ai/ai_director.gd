@@ -58,6 +58,12 @@ var perf_cpu_clock := false
 
 
 func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q4(p_valley, p_world, opts)
+	ValleyLife.QE("ai_director.setup", _qt)
+
+
+func setup_q4(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	valley = p_valley
 	world = p_world
 	world_seed = int(opts.get("world_seed", 1))
@@ -208,6 +214,13 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 
 ## The weather the region fauna shows in: the live sim's state and wind (one sim per world today).
 func _fauna_weather() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _fauna_weather_q4()
+	ValleyLife.QE("ai_director._fauna_weather", _qt)
+	return _qr
+
+
+func _fauna_weather_q4() -> Dictionary:
 	var ses: Variant = valley.get(&"session") if valley != null and is_instance_valid(valley) else null
 	var ws: Variant = (ses as Object).get(&"weather_sim") if ses is Object and is_instance_valid(ses) else null
 	if not (ws is Object and is_instance_valid(ws)):
@@ -219,6 +232,13 @@ func _fauna_weather() -> Dictionary:
 
 ## The barrow's beasts (the valley world's DungeonBestiary, when it has one), for their fight calls.
 func _barrow_fighters() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _barrow_fighters_q4()
+	ValleyLife.QE("ai_director._barrow_fighters", _qt)
+	return _qr
+
+
+func _barrow_fighters_q4() -> Array:
 	var wm: Variant = wild if wild != null else world.get(&"wild_monsters") if world != null and is_instance_valid(world) else null
 	if wm != null and is_instance_valid(wm) and not (wm as WildMonsters).all().is_empty():
 		var rows: Array = []
@@ -234,6 +254,12 @@ func _barrow_fighters() -> Array:
 ## The soundscape's diurnal layers and their captions ("[Crickets chirp...]") follow this clock, which follows the
 ## sky, instead of the weather sim's snapshot hour (round three, item 5).
 func _bind_sound_clock(on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_bind_sound_clock_q4(on)
+	ValleyLife.QE("ai_director._bind_sound_clock", _qt)
+
+
+func _bind_sound_clock_q4(on: bool) -> void:
 	var ac := _acoustics()
 	if ac == null:
 		return
@@ -245,6 +271,13 @@ func _bind_sound_clock(on: bool) -> void:
 
 
 func _acoustics() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _acoustics_q4()
+	ValleyLife.QE("ai_director._acoustics", _qt)
+	return _qr
+
+
+func _acoustics_q4() -> Object:
 	if valley == null or not is_instance_valid(valley):
 		return null
 	var hud: Variant = valley.get(&"hud_orchestrator")
@@ -255,10 +288,23 @@ func _acoustics() -> Object:
 
 
 func _sound_hour() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _sound_hour_q4()
+	ValleyLife.QE("ai_director._sound_hour", _qt)
+	return _qr
+
+
+func _sound_hour_q4() -> float:
 	return clock.hour_f() if clock != null else -1.0
 
 
 func _add_furniture_obstacles() -> void:
+	var _qt := ValleyLife.QB()
+	_add_furniture_obstacles_q4()
+	ValleyLife.QE("ai_director._add_furniture_obstacles", _qt)
+
+
+func _add_furniture_obstacles_q4() -> void:
 	# People walk round the trestle tables, the well and the market cross.
 	for zk: String in places.zones.keys():
 		for t_v: Variant in ((places.zones[zk] as Dictionary).get("tables", []) as Array):
@@ -276,6 +322,13 @@ func _add_furniture_obstacles() -> void:
 ## the schedule follows the AtmosphereRig: its running clock (get_hour, World track) when present, otherwise the hour
 ## it last drew. People and sky can then never disagree.
 func _read_sky_clock() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _read_sky_clock_q4()
+	ValleyLife.QE("ai_director._read_sky_clock", _qt)
+	return _qr
+
+
+func _read_sky_clock_q4() -> Dictionary:
 	if valley == null or not is_instance_valid(valley):
 		return {}
 	var hour := -1.0
@@ -313,6 +366,13 @@ func _read_sky_clock() -> Dictionary:
 
 
 func _mood_of(key: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _mood_of_q4(key)
+	ValleyLife.QE("ai_director._mood_of", _qt)
+	return _qr
+
+
+func _mood_of_q4(key: String) -> int:
 	var ses: Variant = valley.get(&"session") if valley != null and is_instance_valid(valley) else null
 	var deeds: Variant = (ses as Object).get(&"deeds") if ses is Object and is_instance_valid(ses) else null
 	var store: Variant = (deeds as Object).get(&"store") if deeds is Object and is_instance_valid(deeds) else null
@@ -323,6 +383,12 @@ func _mood_of(key: String) -> int:
 
 
 func teardown() -> void:
+	var _qt := ValleyLife.QB()
+	teardown_q4()
+	ValleyLife.QE("ai_director.teardown", _qt)
+
+
+func teardown_q4() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
@@ -366,10 +432,23 @@ func teardown() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q4()
+	ValleyLife.QE("ai_director._exit_tree", _qt)
+
+
+func _exit_tree_q4() -> void:
 	teardown()
 
 
 func _players() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _players_q4()
+	ValleyLife.QE("ai_director._players", _qt)
+	return _qr
+
+
+func _players_q4() -> Array:
 	var out: Array = []
 	if world != null and is_instance_valid(world):
 		var ps: Variant = world.get(&"players")
@@ -381,10 +460,23 @@ func _players() -> Array:
 
 
 func _sound_bank() -> SoundBank:
+	var _qt := ValleyLife.QB()
+	var _qr: SoundBank = _sound_bank_q4()
+	ValleyLife.QE("ai_director._sound_bank", _qt)
+	return _qr
+
+
+func _sound_bank_q4() -> SoundBank:
 	return valley.get(&"sound_bank") as SoundBank if is_instance_valid(valley) else null
 
 
 func tick(dt: float, in_dungeon: bool = false) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q4(dt, in_dungeon)
+	ValleyLife.QE("ai_director.tick", _qt)
+
+
+func tick_q4(dt: float, in_dungeon: bool = false) -> void:
 	if _torn_down or clock == null:
 		return
 	if _perf.is_empty():
@@ -485,6 +577,13 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 
 ## Every yard of tame animals that is awake: Belorgard's, and those of the settlements near enough to have theirs.
 func _yards() -> Array[YardAnimals]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[YardAnimals] = _yards_q4()
+	ValleyLife.QE("ai_director._yards", _qt)
+	return _qr
+
+
+func _yards_q4() -> Array[YardAnimals]:
 	var out: Array[YardAnimals] = []
 	if yard != null:
 		out.append(yard)
@@ -494,18 +593,38 @@ func _yards() -> Array[YardAnimals]:
 
 
 func _animal_sound(cue: StringName, p: Vector3, db: float, reach: float, pitch: float, caption: String) -> void:
+	var _qt := ValleyLife.QB()
+	_animal_sound_q4(cue, p, db, reach, pitch, caption)
+	ValleyLife.QE("ai_director._animal_sound", _qt)
+
+
+func _animal_sound_q4(cue: StringName, p: Vector3, db: float, reach: float, pitch: float, caption: String) -> void:
 	var br: Variant = valley.get(&"audio_bridge") if valley != null and is_instance_valid(valley) else null
 	if br is WorldAudioBridge and is_instance_valid(br):
 		(br as WorldAudioBridge).on_animal_sound(cue, p, local_slot, db, reach, pitch, caption)
 
 
 func _part(parts: Dictionary, k: String, since: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _part_q4(parts, k, since)
+	ValleyLife.QE("ai_director._part", _qt)
+	return _qr
+
+
+func _part_q4(parts: Dictionary, k: String, since: int) -> int:
 	var now := _now_us()
 	parts[k] = now - since
 	return now
 
 
 func _now_us() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _now_us_q4()
+	ValleyLife.QE("ai_director._now_us", _qt)
+	return _qr
+
+
+func _now_us_q4() -> int:
 	if perf_cpu_clock:
 		var c := thread_busy_usec()
 		if c >= 0:
@@ -518,6 +637,13 @@ func _now_us() -> int:
 ## to date each time the thread gets a core back). -1 where the system does not give it. The on-CPU field 1 is not
 ## used: for a running thread it only moves on the scheduler tick (4 ms steps).
 static func thread_busy_usec() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = thread_busy_usec_q4()
+	ValleyLife.QE("ai_director.thread_busy_usec", _qt)
+	return _qr
+
+
+static func thread_busy_usec_q4() -> int:
 	var f := FileAccess.open("/proc/thread-self/schedstat", FileAccess.READ)
 	if f == null:
 		return -1
@@ -529,15 +655,34 @@ static func thread_busy_usec() -> int:
 
 ## Forget the worst frames so far (route_perf.gd calls it at the start of each path).
 func perf_reset() -> void:
+	var _qt := ValleyLife.QB()
+	perf_reset_q4()
+	ValleyLife.QE("ai_director.perf_reset", _qt)
+
+
+func perf_reset_q4() -> void:
 	_perf = {"ticks": 0, "max_ms": 0.0, "max_at": 0, "max_parts": {}, "max_note": "", "over_8ms": 0, "over_16ms": 0, "over_33ms": 0, "slow": []}
 
 
 ## {ticks, max_ms, max_parts {part: ms}, over_8ms, over_16ms, over_33ms, slow: ["<ms> at tick <n>: part ms ..."]}.
 func perf_summary() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = perf_summary_q4()
+	ValleyLife.QE("ai_director.perf_summary", _qt)
+	return _qr
+
+
+func perf_summary_q4() -> Dictionary:
 	return _perf.duplicate(true)
 
 
 func _perf_record(parts: Dictionary, total_us: int) -> void:
+	var _qt := ValleyLife.QB()
+	_perf_record_q4(parts, total_us)
+	ValleyLife.QE("ai_director._perf_record", _qt)
+
+
+func _perf_record_q4(parts: Dictionary, total_us: int) -> void:
 	last_parts = parts
 	var ms := float(total_us) / 1000.0
 	_perf["ticks"] = int(_perf["ticks"]) + 1
@@ -569,6 +714,13 @@ func _perf_record(parts: Dictionary, total_us: int) -> void:
 
 
 func _listener() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _listener_q4()
+	ValleyLife.QE("ai_director._listener", _qt)
+	return _qr
+
+
+func _listener_q4() -> Dictionary:
 	for a_v: Variant in _players():
 		var a := a_v as Node3D
 		var slot: Variant = a.get(&"slot")
@@ -581,6 +733,12 @@ func _listener() -> Dictionary:
 
 ## Ser Aldric is one man: the combat duelist stands in the yard only while his schedule has him drilling there.
 func _sync_duelist() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_duelist_q4()
+	ValleyLife.QE("ai_director._sync_duelist", _qt)
+
+
+func _sync_duelist_q4() -> void:
 	if residents == null or combat == null or not is_instance_valid(combat):
 		return
 	if not combat.has_method(&"set_duelist_present"):
@@ -591,6 +749,12 @@ func _sync_duelist() -> void:
 
 ## Pins the AI clock (captures and tests). People are put where the schedule has them at once.
 func set_hour(hour: float, day: int = -1) -> void:
+	var _qt := ValleyLife.QB()
+	set_hour_q4(hour, day)
+	ValleyLife.QE("ai_director.set_hour", _qt)
+
+
+func set_hour_q4(hour: float, day: int = -1) -> void:
 	clock.set_minute(hour * 60.0, day)
 	if residents != null:
 		residents.tick(0.0, [])
@@ -600,12 +764,25 @@ func set_hour(hour: float, day: int = -1) -> void:
 
 ## Shows or hides every AI-drawn character (for measuring their draw calls against the same frame without them).
 func set_characters_visible(on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	set_characters_visible_q4(on)
+	ValleyLife.QE("ai_director.set_characters_visible", _qt)
+
+
+func set_characters_visible_q4(on: bool) -> void:
 	for n: Node3D in [wild, residents, traffic, wildlife, yard, settlements, settlement_animals, region_fauna]:
 		if n != null and is_instance_valid(n):
 			n.visible = on
 
 
 func drawn_mesh_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = drawn_mesh_count_q4()
+	ValleyLife.QE("ai_director.drawn_mesh_count", _qt)
+	return _qr
+
+
+func drawn_mesh_count_q4() -> int:
 	var n := 0
 	if residents != null:
 		n += residents.drawn_mesh_count()
@@ -627,6 +804,13 @@ func drawn_mesh_count() -> int:
 
 
 func telemetry() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = telemetry_q4()
+	ValleyLife.QE("ai_director.telemetry", _qt)
+	return _qr
+
+
+func telemetry_q4() -> Dictionary:
 	return {
 		"clock": clock.hhmm() if clock != null else "", "clock_mode": String(clock.mode) if clock != null else "",
 		"day": clock.day() if clock != null else 0, "market_day": clock.is_market_day() if clock != null else false,

@@ -45,6 +45,13 @@ var _host: WildMonsters = null   # the valley without its country has no WildMon
 
 
 static func doc() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = doc_q147()
+	ValleyLife.QE("hungry_night.doc", _qt)
+	return _qr
+
+
+static func doc_q147() -> Dictionary:
 	if _doc.is_empty():
 		var d: Variant = DataRoot.load_json(DOC)
 		_doc = d if d is Dictionary else {}
@@ -52,17 +59,38 @@ static func doc() -> Dictionary:
 
 
 static func pacing(key: String, dflt: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = pacing_q147(key, dflt)
+	ValleyLife.QE("hungry_night.pacing", _qt)
+	return _qr
+
+
+static func pacing_q147(key: String, dflt: float) -> float:
 	return float((doc().get("pacing", {}) as Dictionary).get(key, dflt))
 
 
 ## One idea of dark: 20:30 to 05:00.
 static func is_dark(hour: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_dark_q147(hour)
+	ValleyLife.QE("hungry_night.is_dark", _qt)
+	return _qr
+
+
+static func is_dark_q147(hour: float) -> bool:
 	var d: Dictionary = doc().get("dark", {})
 	return hour >= float(d.get("from_h", 20.5)) or hour < float(d.get("to_h", 5.0))
 
 
 ## What walks at night under these rules: the kinds of the data whose need is met, sorted.
 static func kinds_for(ov: Dictionary, wood := false) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = kinds_for_q147(ov, wood)
+	ValleyLife.QE("hungry_night.kinds_for", _qt)
+	return _qr
+
+
+static func kinds_for_q147(ov: Dictionary, wood := false) -> Array[String]:
 	var out: Array[String] = []
 	if float(ov.get("monsters.night_bonus", 1.0)) <= 0.0:
 		return out
@@ -85,6 +113,13 @@ static func kinds_for(ov: Dictionary, wood := false) -> Array[String]:
 
 ## What is awake in the woods of a land where the night is not hungry: its own kinds, or those that belong to no land.
 static func wood_kinds(ov: Dictionary, biome := "") -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = wood_kinds_q147(ov, biome)
+	ValleyLife.QE("hungry_night.wood_kinds", _qt)
+	return _qr
+
+
+static func wood_kinds_q147(ov: Dictionary, biome := "") -> Array[String]:
 	if not kinds_for(ov).is_empty():
 		return []
 	var all := kinds_for(ov, true)
@@ -96,16 +131,37 @@ static func wood_kinds(ov: Dictionary, biome := "") -> Array[String]:
 
 
 static func wood(key: String, dflt: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = wood_q147(key, dflt)
+	ValleyLife.QE("hungry_night.wood", _qt)
+	return _qr
+
+
+static func wood_q147(key: String, dflt: float) -> float:
 	return float((doc().get("wood", {}) as Dictionary).get(key, dflt))
 
 
 static func of(lv: Node) -> HungryNight:
+	var _qt := ValleyLife.QB()
+	var _qr: HungryNight = of_q147(lv)
+	ValleyLife.QE("hungry_night.of", _qt)
+	return _qr
+
+
+static func of_q147(lv: Node) -> HungryNight:
 	var vl := ValleyLife.of(lv)
 	return vl.provider("hungry_night") as HungryNight if vl != null else null
 
 
 ## The night's record of the slot; made on first use, only in a world that has such nights.
 static func record(session: Object, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = record_q147(session, slot)
+	ValleyLife.QE("hungry_night.record", _qt)
+	return _qr
+
+
+static func record_q147(session: Object, slot: int) -> Dictionary:
 	var st := WildEncounterLog.of(session).slot(slot)
 	if not (st.get("night") is Dictionary) or (st["night"] as Dictionary).is_empty():
 		st["night"] = {"told": -1, "night": -1, "walked_mm": 0, "next_mm": 0, "n": 0, "out": false}
@@ -115,6 +171,13 @@ static func record(session: Object, slot: int) -> Dictionary:
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q147(lv, pos, fwd)
+	ValleyLife.QE("hungry_night.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q147(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 	var slot := WildEncounters._slot(lv)
 	if not _packs.has(slot) or WeHandLight.burning(lv) or _light_item(lv) == null:
 		return []
@@ -122,11 +185,25 @@ func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, _t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q147(lv, _t)
+	ValleyLife.QE("hungry_night.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q147(lv: Node, _t: Dictionary) -> String:
 	var it := _light_item(lv)
 	return _w("prompt").replace("{light}", GearCatalog.title(it).to_lower()) if it != null else ""
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q147(lv, t)
+	ValleyLife.QE("hungry_night.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q147(lv: Node, t: Dictionary) -> bool:
 	var it := _light_item(lv)
 	if String(t.get("id", "")) != LIGHT_ID or it == null:
 		return false
@@ -135,6 +212,12 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q147(lv, dt)
+	ValleyLife.QE("hungry_night.on_valley_tick", _qt)
+
+
+func on_valley_tick_q147(lv: Node, dt: float) -> void:
 	_wait -= dt
 	if _wait > 0.0:
 		return
@@ -196,6 +279,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 # ------------------------------------------------------------------ the wood by night (cloud WE)
 
 func _tick_wood(lv: Node, slot: int, n: Dictionary, pa: RigActor, ov: Dictionary, now: int, dark: bool, safe: bool, step: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_wood_q147(lv, slot, n, pa, ov, now, dark, safe, step)
+	ValleyLife.QE("hungry_night._tick_wood", _qt)
+
+
+func _tick_wood_q147(lv: Node, slot: int, n: Dictionary, pa: RigActor, ov: Dictionary, now: int, dark: bool, safe: bool, step: float) -> void:
 	if not wood_on or not dark or safe:
 		return
 	if int(n["told"]) < 0:
@@ -220,11 +309,25 @@ func _tick_wood(lv: Node, slot: int, n: Dictionary, pa: RigActor, ov: Dictionary
 
 ## Some nights are only dark (the seed's and the evening's own).
 static func quiet_night(s: Object, slot: int, night: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = quiet_night_q147(s, slot, night)
+	ValleyLife.QE("hungry_night.quiet_night", _qt)
+	return _qr
+
+
+static func quiet_night_q147(s: Object, slot: int, night: int) -> bool:
 	return RealmRng.draw_int_range(WildEncounters._seed(s), SALT ^ slot, STREAM, night, 40, 0, 9999) < int(wood("quiet_bp", 2000.0))
 
 
 ## How wooded it is at `p`, 0..1: the country's plan, or the old valley's own ground.
 static func woods_at(lv: Node, p: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = woods_at_q147(lv, p)
+	ValleyLife.QE("hungry_night.woods_at", _qt)
+	return _qr
+
+
+static func woods_at_q147(lv: Node, p: Vector3) -> float:
 	var dz := WildEncounters.design_of(lv)
 	if dz != null:
 		return float(dz.call(&"woods", p.x, p.z))
@@ -234,12 +337,26 @@ static func woods_at(lv: Node, p: Vector3) -> float:
 
 ## Metres from `p` to the middle of the nearest road (INF: none near).
 func _off_road_m(lv: Node, p: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _off_road_m_q147(lv, p)
+	ValleyLife.QE("hungry_night._off_road_m", _qt)
+	return _qr
+
+
+func _off_road_m_q147(lv: Node, p: Vector3) -> float:
 	var at := (ValleyLife.of(lv).provider("wild") as WildEncounters).place_info(lv, p)
 	return float(at["dist"]) if bool(at.get("on_road", false)) else INF
 
 
 ## Beside his road ahead, where the trees are thickest; off it, ahead of him.
 func _wood_spots(lv: Node, pos: Vector3, road: Dictionary, here: Dictionary, sgn: float, ahead: Vector2, ms: Array) -> Array[Vector2]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Vector2] = _wood_spots_q147(lv, pos, road, here, sgn, ahead, ms)
+	ValleyLife.QE("hungry_night._wood_spots", _qt)
+	return _qr
+
+
+func _wood_spots_q147(lv: Node, pos: Vector3, road: Dictionary, here: Dictionary, sgn: float, ahead: Vector2, ms: Array) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	if not road.is_empty():
 		var side: Array[Vector2] = []
@@ -261,6 +378,13 @@ func _wood_spots(lv: Node, pos: Vector3, road: Dictionary, here: Dictionary, sgn
 
 ## A burning light in his hand of a kind that holds these, or a fire he stands at.
 func _held_off(lv: Node, slot: int, n: Dictionary, kind: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _held_off_q147(lv, slot, n, kind)
+	ValleyLife.QE("hungry_night._held_off", _qt)
+	return _qr
+
+
+func _held_off_q147(lv: Node, slot: int, n: Dictionary, kind: String) -> bool:
 	var by: Array = doc()["kinds"][kind]["held_by"]
 	if _is_lit(lv, slot) and String(n["lit"]["base"]) in by:
 		return true
@@ -271,11 +395,25 @@ func _held_off(lv: Node, slot: int, n: Dictionary, kind: String) -> bool:
 
 ## Safe: the town's lamps (WildEncounters.town_at), or any place that is not the open country.
 static func in_the_lamps(lv: Node, pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = in_the_lamps_q147(lv, pos)
+	ValleyLife.QE("hungry_night.in_the_lamps", _qt)
+	return _qr
+
+
+static func in_the_lamps_q147(lv: Node, pos: Vector3) -> bool:
 	return bool(lv.get(&"_in_dungeon")) or bool(WildEncounters.town_at(lv, pos)["in_town"])
 
 
 ## Something else has him: a card or a page, a fight, the road's own encounter near him, or he is down.
 static func _busy(lv: Node, slot: int, pa: RigActor) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _busy_q147(lv, slot, pa)
+	ValleyLife.QE("hungry_night._busy", _qt)
+	return _qr
+
+
+static func _busy_q147(lv: Node, slot: int, pa: RigActor) -> bool:
 	if pa.is_down() or (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))):
 		return true
 	var ce: Variant = lv.get(&"combat_encounters")
@@ -289,6 +427,12 @@ static func _busy(lv: Node, slot: int, pa: RigActor) -> bool:
 
 
 func _tell(lv: Node, n: Dictionary, now: int, dark: bool, safe: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_tell_q147(lv, n, now, dark, safe)
+	ValleyLife.QE("hungry_night._tell", _qt)
+
+
+func _tell_q147(lv: Node, n: Dictionary, now: int, dark: bool, safe: bool) -> void:
 	if int(n["told"]) >= 0:
 		return
 	var h := WildEncounters.hour_of(lv)
@@ -300,6 +444,13 @@ func _tell(lv: Node, n: Dictionary, now: int, dark: bool, safe: bool) -> void:
 
 ## Metres of dark road until the next of them (drawn from the seed, the night and how many it has been).
 static func _gap(s: Object, slot: int, n: Dictionary, ov: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _gap_q147(s, slot, n, ov)
+	ValleyLife.QE("hungry_night._gap", _qt)
+	return _qr
+
+
+static func _gap_q147(s: Object, slot: int, n: Dictionary, ov: Dictionary) -> int:
 	var band: Array = (doc().get("wood" if kinds_for(ov).is_empty() else "pacing", {}) as Dictionary).get("first_m" if int(n["n"]) == 0 else "again_m", [60, 140])
 	var m := RealmRng.draw_int_range(WildEncounters._seed(s), SALT ^ slot, STREAM, int(n["night"]), 10 + int(n["n"]), int(band[0]), int(band[1]))
 	return int(n["walked_mm"]) + roundi(float(m) * 1000.0 / clampf(float(ov.get("monsters.night_bonus", 1.0)), 0.25, 3.0))
@@ -308,6 +459,13 @@ static func _gap(s: Object, slot: int, n: Dictionary, ov: Dictionary) -> int:
 ## Where they are set down: on his road ahead, or somewhere round him, on ground they can stand on, outside every town, and
 ## not where he is looking unless it is too far to see by night. INF when there is no such place now.
 func _place(lv: Node, pos: Vector3, in_wood := false) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _place_q147(lv, pos, in_wood)
+	ValleyLife.QE("hungry_night._place", _qt)
+	return _qr
+
+
+func _place_q147(lv: Node, pos: Vector3, in_wood := false) -> Vector3:
 	var w := lv.get(&"world") as ValleyWorld
 	var pa := lv.get(&"player_actor") as RigActor
 	if w == null:
@@ -350,6 +508,12 @@ func _place(lv: Node, pos: Vector3, in_wood := false) -> Vector3:
 # ------------------------------------------------------------------ they come
 
 func _bring(lv: Node, slot: int, n: Dictionary, kinds: Array[String], pos: Vector3, now: int) -> void:
+	var _qt := ValleyLife.QB()
+	_bring_q147(lv, slot, n, kinds, pos, now)
+	ValleyLife.QE("hungry_night._bring", _qt)
+
+
+func _bring_q147(lv: Node, slot: int, n: Dictionary, kinds: Array[String], pos: Vector3, now: int) -> void:
 	var in_wood := String(doc()["kinds"][kinds[0]].get("in", "")) == "wood"
 	var at := _place(lv, pos, in_wood)
 	if not at.is_finite():
@@ -384,6 +548,12 @@ func _bring(lv: Node, slot: int, n: Dictionary, kinds: Array[String], pos: Vecto
 
 
 func _set_down_again(lv: Node, slot: int, n: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_set_down_again_q147(lv, slot, n)
+	ValleyLife.QE("hungry_night._set_down_again", _qt)
+
+
+func _set_down_again_q147(lv: Node, slot: int, n: Dictionary) -> void:
 	var b := _raise(lv, slot, n["live"])
 	if b == null:
 		n.erase("live")
@@ -393,6 +563,13 @@ func _set_down_again(lv: Node, slot: int, n: Dictionary) -> void:
 
 ## The bodies of a record, on the world's ground, among the lairs the hero fights (WildMonsters.visitors).
 func _raise(lv: Node, slot: int, live: Dictionary) -> Pack:
+	var _qt := ValleyLife.QB()
+	var _qr: Pack = _raise_q147(lv, slot, live)
+	ValleyLife.QE("hungry_night._raise", _qt)
+	return _qr
+
+
+func _raise_q147(lv: Node, slot: int, live: Dictionary) -> Pack:
 	var row: Dictionary = (doc().get("kinds", {}) as Dictionary).get(String(live.get("kind", "")), {})
 	var wm := _wilds(lv)
 	if row.is_empty() or wm == null:
@@ -416,6 +593,12 @@ func _raise(lv: Node, slot: int, live: Dictionary) -> Pack:
 
 
 func _tick_live(lv: Node, slot: int, n: Dictionary, pa: RigActor, now: int, dark: bool, safe: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_live_q147(lv, slot, n, pa, now, dark, safe)
+	ValleyLife.QE("hungry_night._tick_live", _qt)
+
+
+func _tick_live_q147(lv: Node, slot: int, n: Dictionary, pa: RigActor, now: int, dark: bool, safe: bool) -> void:
 	var live: Dictionary = n["live"]
 	var b := _packs.get(slot) as Pack
 	if b == null or not is_instance_valid(b):            # the valley was built anew under them (a trip): they are behind him
@@ -480,6 +663,12 @@ func _tick_live(lv: Node, slot: int, n: Dictionary, pa: RigActor, now: int, dark
 
 ## How it ended: the words, the journal, the town's talk and the watch's count (as any meeting on the road), and the next.
 func _over(lv: Node, slot: int, n: Dictionary, how: String, now: int, told := true) -> void:
+	var _qt := ValleyLife.QB()
+	_over_q147(lv, slot, n, how, now, told)
+	ValleyLife.QE("hungry_night._over", _qt)
+
+
+func _over_q147(lv: Node, slot: int, n: Dictionary, how: String, now: int, told := true) -> void:
 	var s: Object = lv.get(&"session")
 	var live: Dictionary = n["live"]
 	var kind := String(live["kind"])
@@ -504,6 +693,12 @@ func _over(lv: Node, slot: int, n: Dictionary, how: String, now: int, told := tr
 
 ## Their bodies go (a load, another journey, the end of it).
 func _drop(lv: Node, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_drop_q147(lv, slot)
+	ValleyLife.QE("hungry_night._drop", _qt)
+
+
+func _drop_q147(lv: Node, slot: int) -> void:
 	var b: Variant = _packs.get(slot)
 	_packs.erase(slot)
 	var w := lv.get(&"world") as ValleyWorld if lv != null else null
@@ -518,6 +713,13 @@ func _drop(lv: Node, slot: int) -> void:
 
 ## The monsters of the open country, whose bodies the hero's hands, his lock and the combat frame already know.
 func _wilds(lv: Node) -> WildMonsters:
+	var _qt := ValleyLife.QB()
+	var _qr: WildMonsters = _wilds_q147(lv)
+	ValleyLife.QE("hungry_night._wilds", _qt)
+	return _qr
+
+
+func _wilds_q147(lv: Node) -> WildMonsters:
 	var w := lv.get(&"world") as ValleyWorld
 	if w == null or not is_instance_valid(w):
 		return null
@@ -534,6 +736,13 @@ func _wilds(lv: Node) -> WildMonsters:
 # ------------------------------------------------------------------ a light in the hand
 
 static func _is_lit(lv: Node, slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_lit_q147(lv, slot)
+	ValleyLife.QE("hungry_night._is_lit", _qt)
+	return _qr
+
+
+static func _is_lit_q147(lv: Node, slot: int) -> bool:
 	var lit: Variant = record(lv.get(&"session"), slot).get("lit")
 	return lit is Dictionary
 
@@ -541,6 +750,13 @@ static func _is_lit(lv: Node, slot: int) -> bool:
 ## What he would light: of all he carries the one that is not used up, the lantern before a torch,
 ## and nothing that the rain would put out at once.
 static func _light_item(lv: Node) -> ItemModel:
+	var _qt := ValleyLife.QB()
+	var _qr: ItemModel = _light_item_q147(lv)
+	ValleyLife.QE("hungry_night._light_item", _qt)
+	return _qr
+
+
+static func _light_item_q147(lv: Node) -> ItemModel:
 	var vg: Variant = lv.get(&"valley_gear")
 	if not (vg is ValleyGear) or not is_instance_valid(vg) or (vg as ValleyGear).gear == null or not (vg as ValleyGear).gear.active():
 		return null
@@ -557,6 +773,12 @@ static func _light_item(lv: Node) -> ItemModel:
 ## the night's record and so in the save: which thing burns and until when. A torch is used up; what is left of one that was
 ## put out is left when it is lit again; a light that burned when he saved burns when he comes back.
 func _tick_light(lv: Node, slot: int, n: Dictionary, now: int, loaded: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_light_q147(lv, slot, n, now, loaded)
+	ValleyLife.QE("hungry_night._tick_light", _qt)
+
+
+func _tick_light_q147(lv: Node, slot: int, n: Dictionary, now: int, loaded: bool) -> void:
 	var vg := lv.get(&"valley_gear") as ValleyGear
 	if vg == null or not is_instance_valid(vg) or vg.gear == null or not vg.gear.active():
 		return
@@ -591,32 +813,80 @@ func _tick_light(lv: Node, slot: int, n: Dictionary, now: int, loaded: bool) -> 
 
 
 static func _light_row(base: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _light_row_q147(base)
+	ValleyLife.QE("hungry_night._light_row", _qt)
+	return _qr
+
+
+static func _light_row_q147(base: String) -> Dictionary:
 	return (doc().get("lights", {}) as Dictionary).get(base, {})
 
 
 # ------------------------------------------------------------------ small things
 
 static func _w(key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _w_q147(key)
+	ValleyLife.QE("hungry_night._w", _qt)
+	return _qr
+
+
+static func _w_q147(key: String) -> String:
 	return String((doc().get("words", {}) as Dictionary).get(key, ""))
 
 
 static func _kw(kind: String, key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _kw_q147(kind, key)
+	ValleyLife.QE("hungry_night._kw", _qt)
+	return _qr
+
+
+static func _kw_q147(kind: String, key: String) -> String:
 	return String((((doc().get("kinds", {}) as Dictionary).get(kind, {}) as Dictionary).get("words", {}) as Dictionary).get(key, ""))
 
 
 static func _mm(p: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _mm_q147(p)
+	ValleyLife.QE("hungry_night._mm", _qt)
+	return _qr
+
+
+static func _mm_q147(p: Vector3) -> Array:
 	return [roundi(p.x * 1000.0), roundi(p.y * 1000.0), roundi(p.z * 1000.0)]
 
 
 static func _at(a: Array) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _at_q147(a)
+	ValleyLife.QE("hungry_night._at", _qt)
+	return _qr
+
+
+static func _at_q147(a: Array) -> Vector3:
 	return Vector3(float(a[0]), float(a[1]), float(a[2])) / 1000.0
 
 
 static func _foot(lv: Node, p: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _foot_q147(lv, p)
+	ValleyLife.QE("hungry_night._foot", _qt)
+	return _qr
+
+
+static func _foot_q147(lv: Node, p: Vector3) -> Vector3:
 	return Vector3(p.x, WildEncounters._ground(lv, p.x, p.z, p.y), p.z)
 
 
 static func _cry(lv: Node, species: String, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_cry_q147(lv, species, at)
+	ValleyLife.QE("hungry_night._cry", _qt)
+
+
+static func _cry_q147(lv: Node, species: String, at: Vector3) -> void:
 	var ad: Variant = lv.get(&"ai_director")
 	if ad is Object and is_instance_valid(ad) and (ad as Object).get(&"voices") is CreatureVoices:
 		((ad as Object).get(&"voices") as CreatureVoices).cry(species, "notice", at)

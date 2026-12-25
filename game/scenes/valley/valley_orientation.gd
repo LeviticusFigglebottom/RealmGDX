@@ -56,6 +56,13 @@ var _road_applied := false              # VISION P2: the journey's way to begin 
 
 
 static func of(valley: Node) -> ValleyOrientation:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyOrientation = of_q85(valley)
+	ValleyLife.QE("valley_orientation.of", _qt)
+	return _qr
+
+
+static func of_q85(valley: Node) -> ValleyOrientation:
 	var n := valley.get_node_or_null(NODE_NAME)
 	if n is ValleyOrientation:
 		return n as ValleyOrientation
@@ -72,6 +79,12 @@ static func of(valley: Node) -> ValleyOrientation:
 ## (RealmLauncher.park_valley_at_door) so walking back out of the Sunken Flagon always counts Marta's welcome and any
 ## full night slept inside.
 static func on_flagon_return(valley: Node, elapsed_min: int) -> void:
+	var _qt := ValleyLife.QB()
+	on_flagon_return_q85(valley, elapsed_min)
+	ValleyLife.QE("valley_orientation.on_flagon_return", _qt)
+
+
+static func on_flagon_return_q85(valley: Node, elapsed_min: int) -> void:
 	if valley == null or not is_instance_valid(valley):
 		return
 	var s: Object = valley.get(&"session") as Object
@@ -97,6 +110,13 @@ static func on_flagon_return(valley: Node, elapsed_min: int) -> void:
 ## passed behind the card (`pass_then`). Returns the clock move. `at_flagon`: the bed was Marta's: he has reached her door
 ## and been taken in, so the night counts for the whole of the first evening (QA, 2026-12-22). A bed elsewhere is only a night.
 static func after_rest(valley: Node, rest_count_before: int, then := Callable(), at_flagon := false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = after_rest_q85(valley, rest_count_before, then, at_flagon)
+	ValleyLife.QE("valley_orientation.after_rest", _qt)
+	return _qr
+
+
+static func after_rest_q85(valley: Node, rest_count_before: int, then := Callable(), at_flagon := false) -> Dictionary:
 	var s: Object = valley.get(&"session") as Object
 	if s == null or s.get(&"chronicle") == null:
 		return {}
@@ -114,6 +134,12 @@ static func after_rest(valley: Node, rest_count_before: int, then := Callable(),
 
 
 static func _woken(valley: Node, then: Callable) -> void:
+	var _qt := ValleyLife.QB()
+	_woken_q85(valley, then)
+	ValleyLife.QE("valley_orientation._woken", _qt)
+
+
+static func _woken_q85(valley: Node, then: Callable) -> void:
 	# Lane N (QA audit 1 round 2): a night in a bed mends the body, not only the purse's record of it (ValleySurfaces
 	# set its hp to the maximum; the fighter woke at hp 31 of 100 after three paid nights).
 	var pa: Variant = valley.get(&"player_actor")
@@ -132,6 +158,13 @@ static func _woken(valley: Node, then: Callable) -> void:
 ## whom she has spoken with where these people do not remember it (a load builds the village's anew; the Flagon keeps its own), she
 ## does not speak as to a new face, nor find his face out a second time.
 static func marta_opens(valley: Node, resp: Dictionary, store: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = marta_opens_q85(valley, resp, store)
+	ValleyLife.QE("valley_orientation.marta_opens", _qt)
+	return _qr
+
+
+static func marta_opens_q85(valley: Node, resp: Dictionary, store: Object) -> Dictionary:
 	var o := of(valley)
 	var l := o.line()
 	var lines: Array = resp.get("lines", [])
@@ -159,6 +192,13 @@ var _marta_heard: Dictionary = {}        # the people (a store's instance id) in
 ## day start; the Chronicle steps in whole hours and may already stand in the next day while the sky reads 23:54, so a
 ## sleep just before midnight woke a day late (+1866 min).
 static func sleep_until_morning(valley: Node, then := Callable()) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sleep_until_morning_q85(valley, then)
+	ValleyLife.QE("valley_orientation.sleep_until_morning", _qt)
+	return _qr
+
+
+static func sleep_until_morning_q85(valley: Node, then := Callable()) -> Dictionary:
 	return pass_then(valley, sleep_minutes(posmod(visible_minute(valley), 1440)), SLEEP_TITLE, ScreenWords.w(SLEEP_LINE), then)
 
 
@@ -175,6 +215,13 @@ const CARD_FROM_MIN := 120
 
 
 static func behind_card(valley: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = behind_card_q85(valley)
+	ValleyLife.QE("valley_orientation.behind_card", _qt)
+	return _qr
+
+
+static func behind_card_q85(valley: Node) -> bool:
 	return valley != null and valley.get(&"hours_behind_card") == true and valley.is_inside_tree()
 
 
@@ -182,6 +229,13 @@ static func behind_card(valley: Node) -> bool:
 ## the answer says so ({passing: true}): what belongs after them goes into `then`, never after this call. A valley with
 ## `hours_behind_card` off (headless runs: their checks read the hour the moment the call returns) does both now.
 static func pass_then(valley: Node, minutes: int, title: String, line: String, then := Callable()) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pass_then_q85(valley, minutes, title, line, then)
+	ValleyLife.QE("valley_orientation.pass_then", _qt)
+	return _qr
+
+
+static func pass_then_q85(valley: Node, minutes: int, title: String, line: String, then := Callable()) -> Dictionary:
 	if behind_card(valley) and (minutes >= CARD_FROM_MIN or posmod(visible_minute(valley), 1440) + minutes >= 1440):
 		var t0 := int(((valley.get(&"session") as Object).get(&"chronicle") as Object).call(&"get_tick"))
 		var target := visible_minute(valley) + minutes
@@ -195,6 +249,13 @@ static func pass_then(valley: Node, minutes: int, title: String, line: String, t
 
 ## How long a sleep begun at `minute` of the day lasts: to the next WAKE_HOUR when that is at most 14 hours off, else 8.
 static func sleep_minutes(minute: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = sleep_minutes_q85(minute)
+	ValleyLife.QE("valley_orientation.sleep_minutes", _qt)
+	return _qr
+
+
+static func sleep_minutes_q85(minute: int) -> int:
 	var to_wake := posmod(WAKE_HOUR * 60 - minute, 1440)
 	return 8 * 60 if to_wake == 0 or to_wake > 14 * 60 else to_wake
 
@@ -207,16 +268,37 @@ const SLEEP_UNTIL_HOUR := 6
 
 
 static func may_sleep(valley: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = may_sleep_q85(valley)
+	ValleyLife.QE("valley_orientation.may_sleep", _qt)
+	return _qr
+
+
+static func may_sleep_q85(valley: Node) -> bool:
 	return may_sleep_at(posmod(visible_minute(valley), 1440))
 
 
 static func may_sleep_at(minute: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = may_sleep_at_q85(minute)
+	ValleyLife.QE("valley_orientation.may_sleep_at", _qt)
+	return _qr
+
+
+static func may_sleep_at_q85(minute: int) -> bool:
 	return minute >= SLEEP_FROM_HOUR * 60 or minute < SLEEP_UNTIL_HOUR * 60
 
 
 ## The absolute game minute the player sees: the Chronicle's tick (it moves in whole steps) set to the sky's minute of
 ## the day, the nearer way round (the sky runs up to a step ahead; something that moved the Chronicle alone, behind).
 static func visible_minute(valley: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = visible_minute_q85(valley)
+	ValleyLife.QE("valley_orientation.visible_minute", _qt)
+	return _qr
+
+
+static func visible_minute_q85(valley: Node) -> int:
 	var s: Object = valley.get(&"session") as Object if valley != null else null
 	var ch: Object = s.get(&"chronicle") as Object if s != null else null
 	if ch == null:
@@ -239,6 +321,12 @@ static func visible_minute(valley: Node) -> int:
 ## moment F9 was pressed, so the sky and the Chronicle stood hours apart and the next sleep counted from the wrong
 ## hour); nothing is owed on the living clock any more.
 static func sky_to_chronicle(valley: Node) -> void:
+	var _qt := ValleyLife.QB()
+	sky_to_chronicle_q85(valley)
+	ValleyLife.QE("valley_orientation.sky_to_chronicle", _qt)
+
+
+static func sky_to_chronicle_q85(valley: Node) -> void:
 	var s: Object = valley.get(&"session") as Object if valley != null else null
 	var ch: Object = s.get(&"chronicle") as Object if s != null else null
 	if ch == null:
@@ -259,6 +347,13 @@ static func sky_to_chronicle(valley: Node) -> void:
 ## clock (its refresh jobs and signals), the sky is set to the same minute, and what the Chronicle's whole steps do not
 ## take stays owed on the clock. Returns {ok, from_tick, to_tick, target_tick, advanced_min}.
 static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pass_minutes_q85(valley, minutes)
+	ValleyLife.QE("valley_orientation.pass_minutes", _qt)
+	return _qr
+
+
+static func pass_minutes_q85(valley: Node, minutes: int) -> Dictionary:
 	var s: Object = valley.get(&"session") as Object if valley != null else null
 	var ch: Object = s.get(&"chronicle") as Object if s != null else null
 	if ch == null:
@@ -286,6 +381,13 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 ## pass_minutes in two halves, for ValleyPassage, which runs LivingClock.step_passage between them: the same target is
 ## read here, the same sky and carry are set by `end_minutes`. {} when there is nothing to step (no living clock).
 static func begin_minutes(valley: Node, minutes: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = begin_minutes_q85(valley, minutes)
+	ValleyLife.QE("valley_orientation.begin_minutes", _qt)
+	return _qr
+
+
+static func begin_minutes_q85(valley: Node, minutes: int) -> Dictionary:
 	var clock: Variant = valley.get(&"living_clock")
 	if minutes <= 0 or not (clock is LivingClock and is_instance_valid(clock)) or (clock as LivingClock).session == null \
 			or (clock as LivingClock).session.chronicle == null:
@@ -298,6 +400,12 @@ static func begin_minutes(valley: Node, minutes: int) -> Dictionary:
 
 
 static func end_minutes(valley: Node, move: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	end_minutes_q85(valley, move)
+	ValleyLife.QE("valley_orientation.end_minutes", _qt)
+
+
+static func end_minutes_q85(valley: Node, move: Dictionary) -> void:
 	_set_sky(valley, int(move["target_tick"]), int(move.get("day", -1)))
 
 
@@ -308,6 +416,13 @@ static var planted_day_stands := false     # a planted fault for test_n_waking_e
 ## the hour alone left it where it was (lane N waking): after a night slept the roads had yesterday's people on them again,
 ## each in yesterday's place, and no market day ever came to one who slept (ValleyClock follows this day). -1 without a sky.
 static func _sky_day_at(valley: Node, now: int, target: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _sky_day_at_q85(valley, now, target)
+	ValleyLife.QE("valley_orientation._sky_day_at", _qt)
+	return _qr
+
+
+static func _sky_day_at_q85(valley: Node, now: int, target: int) -> int:
 	var rig: Variant = valley.get(&"atmosphere_rig")
 	if not (rig is AtmosphereRig and is_instance_valid(rig)) or planted_day_stands or planted_no_days:
 		return -1
@@ -318,12 +433,25 @@ static func _sky_day_at(valley: Node, now: int, target: int) -> int:
 ## absolute minute `now`. Read before time passes and kept to the end, for `set_day_for` (cloud U: the Flagon's door, whose
 ## hours pass in more than one piece).
 static func day_base(valley: Node, now: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = day_base_q85(valley, now)
+	ValleyLife.QE("valley_orientation.day_base", _qt)
+	return _qr
+
+
+static func day_base_q85(valley: Node, now: int) -> int:
 	var rig: Variant = valley.get(&"atmosphere_rig") if valley != null else null
 	return (rig as AtmosphereRig).get_day() - floori(float(now) / 1440.0) if rig is AtmosphereRig and is_instance_valid(rig) else 0
 
 
 ## The sky stands at minute `target` with a count begun at `base`: its day goes with it.
 static func set_day_for(r: AtmosphereRig, target: int, base: int) -> void:
+	var _qt := ValleyLife.QB()
+	set_day_for_q85(r, target, base)
+	ValleyLife.QE("valley_orientation.set_day_for", _qt)
+
+
+static func set_day_for_q85(r: AtmosphereRig, target: int, base: int) -> void:
 	if not planted_no_days:
 		r.set_day(base + floori(float(target) / 1440.0))
 
@@ -334,6 +462,13 @@ static var planted_no_days := false            # cloud U's planted fault (test_d
 ## The sky shows the minute `target` of its day `day`; what the Chronicle's whole steps did not take is owed on the clock. Returns the
 ## Chronicle's tick.
 static func _set_sky(valley: Node, target: int, day := -1) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _set_sky_q85(valley, target, day)
+	ValleyLife.QE("valley_orientation._set_sky", _qt)
+	return _qr
+
+
+static func _set_sky_q85(valley: Node, target: int, day := -1) -> int:
 	var t1 := int(((valley.get(&"session") as Object).get(&"chronicle") as Object).call(&"get_tick"))
 	var clock: Variant = valley.get(&"living_clock")
 	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
@@ -351,6 +486,12 @@ static func _set_sky(valley: Node, target: int, day := -1) -> int:
 
 ## The one-line hook in LivingValley._process.
 func tick(_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q85(_dt)
+	ValleyLife.QE("valley_orientation.tick", _qt)
+
+
+func tick_q85(_dt: float) -> void:
 	if host == null or not bool(host.get(&"_ready_done")):
 		return
 	var s := _session()
@@ -382,6 +523,12 @@ func tick(_dt: float) -> void:
 ## VISION P2: a journey begun with a way to begin (New Journey's "How you want to begin") has already answered the
 ## start choice: "guided" begins The Road In, "sandbox" sets it aside. Once per session; older journeys still ask.
 func _apply_journey_road(l: OrientationLine) -> void:
+	var _qt := ValleyLife.QB()
+	_apply_journey_road_q85(l)
+	ValleyLife.QE("valley_orientation._apply_journey_road", _qt)
+
+
+func _apply_journey_road_q85(l: OrientationLine) -> void:
 	if _road_applied or not l.offer_pending(slot):
 		return
 	var s := _session()
@@ -401,6 +548,13 @@ func _apply_journey_road(l: OrientationLine) -> void:
 ## VISION P4(d): who the journey took over, when it took over someone who already lives here ({} otherwise):
 ## {person, name, role, group (experiences.json takeover_groups: rule | serve | trade | ""), summary}.
 func takeover_info() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = takeover_info_q85()
+	ValleyLife.QE("valley_orientation.takeover_info", _qt)
+	return _qr
+
+
+func takeover_info_q85() -> Dictionary:
 	var s := _session()
 	var j: Variant = s.get(&"journey") if s != null else null
 	if not (j is Dictionary):
@@ -433,6 +587,13 @@ func takeover_info() -> Dictionary:
 ## `t` with the start settlement's recorded (Chronicle) name replaced by the name the walked town goes by, so the
 ## player meets one name for the town (test_first_look FL14).
 func _walked_names(t: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _walked_names_q85(t)
+	ValleyLife.QE("valley_orientation._walked_names", _qt)
+	return _qr
+
+
+func _walked_names_q85(t: String) -> String:
 	var s := _session()
 	if s == null or not s.has_method(&"recorded_name") or not s.has_method(&"settlement_name"):
 		return t
@@ -444,6 +605,13 @@ func _walked_names(t: String) -> String:
 ## True when this person has a horse from the first day (orientation.json `horse`): their place keeps one, or the life
 ## they were given taught them to ride. Everyone else earns or buys Bramble at Harrow's Stable.
 func horse_is_theirs() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = horse_is_theirs_q85()
+	ValleyLife.QE("valley_orientation.horse_is_theirs", _qt)
+	return _qr
+
+
+func horse_is_theirs_q85() -> bool:
 	var h: Dictionary = LineT.data().get("horse", {}) as Dictionary
 	var place := takeover_info()
 	if not place.is_empty():
@@ -458,6 +626,13 @@ func horse_is_theirs() -> bool:
 
 ## What the player's place lets them do, in their words (orientation.json offer_takeover.skip_hint by group).
 func place_duty(place: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = place_duty_q85(place)
+	ValleyLife.QE("valley_orientation.place_duty", _qt)
+	return _qr
+
+
+func place_duty_q85(place: Dictionary) -> String:
 	var hints: Dictionary = (LineT.data().get("offer_takeover", {}) as Dictionary).get("skip_hint", {}) as Dictionary
 	var vl := ValleyLife.of(host) if host != null else null
 	var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}      # a merchant's own (cloud PR)
@@ -472,11 +647,25 @@ func place_duty(place: Dictionary) -> String:
 ## why you are here and where to go first, with one plaque ("told" answers nothing: the road is already chosen). {} when
 ## no way was chosen, or once it has been told.
 func way_offer() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = way_offer_q85()
+	ValleyLife.QE("valley_orientation.way_offer", _qt)
+	return _qr
+
+
+func way_offer_q85() -> Dictionary:
 	return {} if _way_told else way_words()
 
 
 ## The same words, for as long as the journey lasts: the journal shows them while it has nothing else to say.
 func way_words() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = way_words_q85()
+	ValleyLife.QE("valley_orientation.way_words", _qt)
+	return _qr
+
+
+func way_words_q85() -> Dictionary:
 	var s := _session()
 	if not ThemeTown.runs("road"):
 		return ThemeLife.arrival(host)      # B5: the theme's own first words
@@ -506,11 +695,25 @@ func way_words() -> Dictionary:
 
 ## "You answer to Njal. Njal the ruler expects..." names one lord twice: "You answer to Njal, who expects...".
 static func _one_lord(t: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _one_lord_q85(t)
+	ValleyLife.QE("valley_orientation._one_lord", _qt)
+	return _qr
+
+
+static func _one_lord_q85(t: String) -> String:
 	return RegEx.create_from_string("You answer to ([^.]+)\\. \\1(?: the [a-z]+)? ").sub(t, ScreenWords.w("valley.orientation.you_answer_to_1_who"))
 
 
 ## One thing he saw on the way in, by the world he picked (cloud PR; "" where nothing marks it).
 func world_seen() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = world_seen_q85()
+	ValleyLife.QE("valley_orientation.world_seen", _qt)
+	return _qr
+
+
+func world_seen_q85() -> String:
 	var k := TownWorld.arrival_key(TownWorld.of_session(_session())) if _session() != null else ""
 	return String((LineT.data().get("world_arrival", {}) as Dictionary).get(k, "")) if k != "" else ""
 
@@ -518,6 +721,13 @@ func world_seen() -> String:
 ## The start choice's words: the stranger's road, or for a take-over, "Your Place" with who you are and what your
 ## place lets you do (VISION P4(d)).
 func road_offer() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = road_offer_q85()
+	ValleyLife.QE("valley_orientation.road_offer", _qt)
+	return _qr
+
+
+func road_offer_q85() -> Dictionary:
 	var base: Dictionary = (LineT.data().get("offer", {}) as Dictionary).duplicate(true)
 	base["skip_hint"] = _resolve_tokens(String(base.get("skip_hint", "")))
 	var place := takeover_info()
@@ -546,20 +756,48 @@ func road_offer() -> Dictionary:
 # ------------------------------------------------------------------ the line and its places
 
 func _session() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q85()
+	ValleyLife.QE("valley_orientation._session", _qt)
+	return _qr
+
+
+func _session_q85() -> Object:
 	return host.get(&"session") as Object if host != null else null
 
 
 func line() -> OrientationLine:
+	var _qt := ValleyLife.QB()
+	var _qr: OrientationLine = line_q85()
+	ValleyLife.QE("valley_orientation.line", _qt)
+	return _qr
+
+
+func line_q85() -> OrientationLine:
 	return LineT.of(_session()) if _session() != null else null
 
 
 func current_step_id(p_slot: int = -1) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = current_step_id_q85(p_slot)
+	ValleyLife.QE("valley_orientation.current_step_id", _qt)
+	return _qr
+
+
+func current_step_id_q85(p_slot: int = -1) -> String:
 	var l := line()
 	return l.current_step_id(slot if p_slot < 0 else p_slot) if l != null else ""
 
 
 ## For prod-mount: whether this slot has earned Bramble (the crag cleared on the line) and Maud's reason.
 func stable_terms(p_slot: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = stable_terms_q85(p_slot)
+	ValleyLife.QE("valley_orientation.stable_terms", _qt)
+	return _qr
+
+
+func stable_terms_q85(p_slot: int = -1) -> Dictionary:
 	var l := line()
 	var sl := slot if p_slot < 0 else p_slot
 	var earned := l != null and ("road" in (l.state(sl).get("done", []) as Array) or "road" in (l.state(sl).get("set_aside", []) as Array))
@@ -567,6 +805,12 @@ func stable_terms(p_slot: int = -1) -> Dictionary:
 
 
 func _boot() -> void:
+	var _qt := ValleyLife.QB()
+	_boot_q85()
+	ValleyLife.QE("valley_orientation._boot", _qt)
+
+
+func _boot_q85() -> void:
 	_booted = true
 	slot = int(host.get(&"local_slot"))
 	var s := _session()
@@ -602,6 +846,13 @@ func _boot() -> void:
 
 
 func _should_offer(cfg: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _should_offer_q85(cfg)
+	ValleyLife.QE("valley_orientation._should_offer", _qt)
+	return _qr
+
+
+func _should_offer_q85(cfg: Dictionary) -> bool:
 	var mode := String(cfg.get("orientation", "")).to_lower()
 	if mode == "off" or not ThemeTown.runs("road"):      # B5: the guided road is the default town's; a theme writes its own days
 		return false
@@ -616,6 +867,13 @@ func _should_offer(cfg: Dictionary) -> bool:
 ## the journey's creator chunk (CreatorJourney.creator_from: the session's journey, else the launch config), else
 ## the OPENING preset, else blade.
 func resolve_flavour() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = resolve_flavour_q85()
+	ValleyLife.QE("valley_orientation.resolve_flavour", _qt)
+	return _qr
+
+
+func resolve_flavour_q85() -> String:
 	var s := _session()
 	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
 	var c := CreatorJourney.creator_from(cfg, s)
@@ -629,6 +887,13 @@ func resolve_flavour() -> String:
 
 ## The creator's lifepath drive (why the character came), "" without a creator.
 func resolve_drive() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = resolve_drive_q85()
+	ValleyLife.QE("valley_orientation.resolve_drive", _qt)
+	return _qr
+
+
+func resolve_drive_q85() -> String:
 	if not takeover_info().is_empty():
 		return "resident"
 	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
@@ -638,6 +903,13 @@ func resolve_drive() -> String:
 
 
 func _places() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _places_q85()
+	ValleyLife.QE("valley_orientation._places", _qt)
+	return _qr
+
+
+func _places_q85() -> Dictionary:
 	var out := {}
 	var w: Variant = host.get(&"world")
 	var door := FlagonDoor.of(host).entry()
@@ -663,6 +935,13 @@ func _places() -> Dictionary:
 # ------------------------------------------------------------------ prod-mount
 
 func mounts() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = mounts_q85()
+	ValleyLife.QE("valley_orientation.mounts", _qt)
+	return _qr
+
+
+func mounts_q85() -> Object:
 	if _mounts != null and is_instance_valid(_mounts):
 		return _mounts
 	_mounts = null
@@ -678,6 +957,13 @@ func mounts() -> Object:
 
 
 func _grant_horse_for_line(p_slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _grant_horse_for_line_q85(p_slot)
+	ValleyLife.QE("valley_orientation._grant_horse_for_line", _qt)
+	return _qr
+
+
+func _grant_horse_for_line_q85(p_slot: int) -> bool:
 	var m := mounts()
 	if m == null:
 		return false
@@ -689,23 +975,47 @@ func _grant_horse_for_line(p_slot: int) -> bool:
 
 
 func _offer_stable(on: bool, p_slot: int = -1) -> void:
+	var _qt := ValleyLife.QB()
+	_offer_stable_q85(on, p_slot)
+	ValleyLife.QE("valley_orientation._offer_stable", _qt)
+
+
+func _offer_stable_q85(on: bool, p_slot: int = -1) -> void:
 	var m := mounts()
 	if m != null and m.has_method(&"set_quest_offer"):
 		m.call(&"set_quest_offer", slot if p_slot < 0 else p_slot, on, ScreenWords.w("valley.orientation.ask_maud_how_a_stranger_might"))
 
 
 func _on_mount_acquired(p_slot: int, _horse_id: String, _how: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_mount_acquired_q85(p_slot, _horse_id, _how)
+	ValleyLife.QE("valley_orientation._on_mount_acquired", _qt)
+
+
+func _on_mount_acquired_q85(p_slot: int, _horse_id: String, _how: String) -> void:
 	if p_slot == slot:
 		_fact("horse", 1)
 
 
 func _on_quest_offer_taken(p_slot: int, horse_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_quest_offer_taken_q85(p_slot, horse_id)
+	ValleyLife.QE("valley_orientation._on_quest_offer_taken", _qt)
+
+
+func _on_quest_offer_taken_q85(p_slot: int, horse_id: String) -> void:
 	# The crag came first in the line: whoever stands at Maud's door on this step has earned her.
 	if p_slot == slot and current_step_id() == "stable" and bool(stable_terms().get("earned", false)):
 		mounts().call(&"grant_horse", p_slot, horse_id, "earned")
 
 
 func _on_mounted(p_slot: int, _horse_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_mounted_q85(p_slot, _horse_id)
+	ValleyLife.QE("valley_orientation._on_mounted", _qt)
+
+
+func _on_mounted_q85(p_slot: int, _horse_id: String) -> void:
 	if p_slot == slot:
 		_poll_facts()
 
@@ -713,6 +1023,13 @@ func _on_mounted(p_slot: int, _horse_id: String) -> void:
 # ------------------------------------------------------------------ events
 
 func _event(counter: String, amount: int = 1) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = _event_q85(counter, amount)
+	ValleyLife.QE("valley_orientation._event", _qt)
+	return _qr
+
+
+func _event_q85(counter: String, amount: int = 1) -> Array[String]:
 	var l := line()
 	if l == null or not l.is_active(slot):
 		return []
@@ -723,6 +1040,13 @@ func _event(counter: String, amount: int = 1) -> Array[String]:
 
 
 func _fact(counter: String, value: int) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = _fact_q85(counter, value)
+	ValleyLife.QE("valley_orientation._fact", _qt)
+	return _qr
+
+
+func _fact_q85(counter: String, value: int) -> Array[String]:
 	var l := line()
 	if l == null or not l.wants(slot, counter):
 		return []
@@ -731,6 +1055,12 @@ func _fact(counter: String, value: int) -> Array[String]:
 
 
 func _log(step: String, counter: String) -> void:
+	var _qt := ValleyLife.QB()
+	_log_q85(step, counter)
+	ValleyLife.QE("valley_orientation._log", _qt)
+
+
+func _log_q85(step: String, counter: String) -> void:
 	var s := _session()
 	last_events.append({"tick": int(s.get(&"chronicle").call(&"get_tick")) if s != null and s.get(&"chronicle") != null else 0,
 		"step": step, "counter": counter})
@@ -739,6 +1069,12 @@ func _log(step: String, counter: String) -> void:
 
 
 func _poll_facts() -> void:
+	var _qt := ValleyLife.QB()
+	_poll_facts_q85()
+	ValleyLife.QE("valley_orientation._poll_facts", _qt)
+
+
+func _poll_facts_q85() -> void:
 	var l := line()
 	if l == null or not l.is_active(slot):
 		return
@@ -759,6 +1095,12 @@ var _poll_n := 0
 ## A night slept anywhere is a night slept, and the evening does not come back: read from what the save knows (nights slept,
 ## the calendar), so that a journey saved with its card stuck goes on after loading.
 func _poll_evening(l: OrientationLine) -> void:
+	var _qt := ValleyLife.QB()
+	_poll_evening_q85(l)
+	ValleyLife.QE("valley_orientation._poll_evening", _qt)
+
+
+func _poll_evening_q85(l: OrientationLine) -> void:
 	if not l.is_open(slot, "rest"):
 		return
 	var st := l.state(slot)
@@ -772,6 +1114,13 @@ func _poll_evening(l: OrientationLine) -> void:
 
 
 func _rest_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _rest_count_q85()
+	ValleyLife.QE("valley_orientation._rest_count", _qt)
+	return _qr
+
+
+func _rest_count_q85() -> int:
 	var s := _session()
 	if s == null or s.get(&"surfaces") == null or not bool((s.get(&"surfaces") as Object).call(&"has_player", slot)):
 		return 0
@@ -779,6 +1128,12 @@ func _rest_count() -> int:
 
 
 func _poll_step(l: OrientationLine, step: String) -> void:
+	var _qt := ValleyLife.QB()
+	_poll_step_q85(l, step)
+	ValleyLife.QE("valley_orientation._poll_step", _qt)
+
+
+func _poll_step_q85(l: OrientationLine, step: String) -> void:
 	var pa: Variant = host.get(&"player_actor")
 	var pos: Vector3 = (pa as Node3D).global_position if pa != null and is_instance_valid(pa) else Vector3.INF
 	match step:
@@ -836,6 +1191,13 @@ func _poll_step(l: OrientationLine, step: String) -> void:
 
 
 func _bought_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _bought_count_q85()
+	ValleyLife.QE("valley_orientation._bought_count", _qt)
+	return _qr
+
+
+func _bought_count_q85() -> int:
 	var s := _session()
 	if s == null or s.get(&"surfaces") == null or not bool((s.get(&"surfaces") as Object).call(&"has_player", slot)):
 		return 0
@@ -849,11 +1211,24 @@ func _bought_count() -> int:
 # ------------------------------------------------------------------ combat (Ser Aldric's yard)
 
 func _encounters() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _encounters_q85()
+	ValleyLife.QE("valley_orientation._encounters", _qt)
+	return _qr
+
+
+func _encounters_q85() -> Object:
 	var ce: Variant = host.get(&"combat_encounters")
 	return ce as Object if ce != null and is_instance_valid(ce) else null
 
 
 func _wire_signals() -> void:
+	var _qt := ValleyLife.QB()
+	_wire_signals_q85()
+	ValleyLife.QE("valley_orientation._wire_signals", _qt)
+
+
+func _wire_signals_q85() -> void:
 	var ce := _encounters()
 	if ce != null and (_encounters_ref == null or _encounters_ref.get_ref() != ce):
 		_encounters_ref = weakref(ce)
@@ -878,6 +1253,12 @@ func _wire_signals() -> void:
 
 
 func _on_combat_hit(h: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_combat_hit_q85(h)
+	ValleyLife.QE("valley_orientation._on_combat_hit", _qt)
+
+
+func _on_combat_hit_q85(h: Dictionary) -> void:
 	if not _yard_open() or not (String(h.get("target_kind", "")) in YARD_KINDS) or not bool(h.get("hit", true)):
 		return
 	var src := String(h.get("source", "melee"))
@@ -894,27 +1275,59 @@ func _on_combat_hit(h: Dictionary) -> void:
 
 
 func _on_parry(p: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_parry_q85(p)
+	ValleyLife.QE("valley_orientation._on_parry", _qt)
+
+
+func _on_parry_q85(p: Dictionary) -> void:
 	if _yard_open() and String(p.get("attacker_id", "")) == DUELIST_ID and _for_me(p):
 		_lesson("parry")
 
 
 func _on_enemy_attack(ev: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_enemy_attack_q85(ev)
+	ValleyLife.QE("valley_orientation._on_enemy_attack", _qt)
+
+
+func _on_enemy_attack_q85(ev: Dictionary) -> void:
 	if _yard_open() and String(ev.get("attacker_id", "")) == DUELIST_ID and String(ev.get("result", "")) == "blocked" and _for_me(ev):
 		_lesson("guard")
 
 
 ## Ser Aldric's lessons count from the first day on, whatever the card is at.
 func _yard_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _yard_open_q85()
+	ValleyLife.QE("valley_orientation._yard_open", _qt)
+	return _qr
+
+
+func _yard_open_q85() -> bool:
 	var l := line()
 	return l != null and l.is_open(slot, "yard")
 
 
 func _for_me(ev: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _for_me_q85(ev)
+	ValleyLife.QE("valley_orientation._for_me", _qt)
+	return _qr
+
+
+func _for_me_q85(ev: Dictionary) -> bool:
 	var ts := int(ev.get("target_slot", -1))
 	return ts < 0 or ts == slot
 
 
 func _lesson(lesson: String) -> void:
+	var _qt := ValleyLife.QB()
+	_lesson_q85(lesson)
+	ValleyLife.QE("valley_orientation._lesson", _qt)
+
+
+func _lesson_q85(lesson: String) -> void:
 	var l := line()
 	if l == null or not l.wants(slot, lesson):
 		return
@@ -931,6 +1344,13 @@ func _lesson(lesson: String) -> void:
 ## The orientation's lines for a conversation with `speaker_key` (a resident key), as dialogue lines
 ## [{who, text, kind: "orientation"}]; the dialogue lane may append them in ValleyTalk._decorate.
 func talk_lines(speaker_key: String, npc: int = 0) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = talk_lines_q85(speaker_key, npc)
+	ValleyLife.QE("valley_orientation.talk_lines", _qt)
+	return _qr
+
+
+func talk_lines_q85(speaker_key: String, npc: int = 0) -> Array:
 	if not ThemeTown.runs("road"):
 		return []
 	var l := line()
@@ -944,6 +1364,13 @@ func talk_lines(speaker_key: String, npc: int = 0) -> Array:
 
 ## The player stands under the Flagon's roof (the valley's own taproom; the inn scene counts as he walks back out).
 func _in_the_flagon() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _in_the_flagon_q85()
+	ValleyLife.QE("valley_orientation._in_the_flagon", _qt)
+	return _qr
+
+
+func _in_the_flagon_q85() -> bool:
 	var pa: Variant = host.get(&"player_actor")
 	var w: Variant = host.get(&"world")
 	var ls: Variant = (w as Object).get(&"landscape") if w is Object and is_instance_valid(w) else null
@@ -952,6 +1379,12 @@ func _in_the_flagon() -> bool:
 
 
 func _on_talk_responded(resp: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_talk_responded_q85(resp)
+	ValleyLife.QE("valley_orientation._on_talk_responded", _qt)
+
+
+func _on_talk_responded_q85(resp: Dictionary) -> void:
 	var talk: Object = _talk_ref.get_ref() if _talk_ref != null else null
 	if talk == null:
 		return
@@ -977,6 +1410,13 @@ func _on_talk_responded(resp: Dictionary) -> void:
 # ------------------------------------------------------------------ the card, the journal, toasts
 
 func _resolve_tokens(t: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _resolve_tokens_q85(t)
+	ValleyLife.QE("valley_orientation._resolve_tokens", _qt)
+	return _qr
+
+
+func _resolve_tokens_q85(t: String) -> String:
 	var binder: Variant = host.get(&"input_binder")
 	var map := {"{move}": InputPrompt.move_keys(slot), "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
 		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
@@ -1000,6 +1440,13 @@ func _resolve_tokens(t: String) -> String:
 ## What the player presses for `act` on the device in hand: the pad's button when a pad is connected, else the keys. A
 ## mouse's side buttons are named only when there is nothing else to press.
 func _bound_name(binder: InputBinder, act: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _bound_name_q85(binder, act)
+	ValleyLife.QE("valley_orientation._bound_name", _qt)
+	return _qr
+
+
+func _bound_name_q85(binder: InputBinder, act: String) -> String:
 	var eff := binder.get_effective_binding(slot, act)
 	if eff.is_empty():
 		return ""
@@ -1024,6 +1471,13 @@ func _bound_name(binder: InputBinder, act: String) -> String:
 
 
 func card_beat() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = card_beat_q85()
+	ValleyLife.QE("valley_orientation.card_beat", _qt)
+	return _qr
+
+
+func card_beat_q85() -> Dictionary:
 	var l := line()
 	if l == null or not l.has_slot(slot):
 		return {}
@@ -1038,6 +1492,13 @@ func card_beat() -> Dictionary:
 ##           "_read" when the board has been read already
 ##   yard    "straw" while the lesson is one for the straw men
 func step_now() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = step_now_q85()
+	ValleyLife.QE("valley_orientation.step_now", _qt)
+	return _qr
+
+
+func step_now_q85() -> String:
 	var l := line()
 	if l == null or not l.has_slot(slot) or not l.is_active(slot) or planted_old_words:
 		return ""
@@ -1058,6 +1519,13 @@ func step_now() -> String:
 ## Cloud Z first hour: the current step's objective, one line for the HUD's goal line (ValleyFirstHour); "" when the
 ## road is not being walked (set aside, finished, or the start choice not answered yet).
 func goal_line() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = goal_line_q85()
+	ValleyLife.QE("valley_orientation.goal_line", _qt)
+	return _qr
+
+
+func goal_line_q85() -> String:
 	var l := line()
 	if l == null or not l.has_slot(slot) or not l.is_active(slot) or l.offer_pending(slot):
 		return ""
@@ -1066,6 +1534,13 @@ func goal_line() -> String:
 
 
 func _overlay() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _overlay_q85()
+	ValleyLife.QE("valley_orientation._overlay", _qt)
+	return _qr
+
+
+func _overlay_q85() -> Object:
 	var orch: Variant = host.get(&"hud_orchestrator")
 	if orch == null or not is_instance_valid(orch):
 		return null
@@ -1074,6 +1549,12 @@ func _overlay() -> Object:
 
 
 func _sync_card() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_card_q85()
+	ValleyLife.QE("valley_orientation._sync_card", _qt)
+
+
+func _sync_card_q85() -> void:
 	var ov := _overlay()
 	if ov == null or not ov.has_method(&"set_quest_beat"):
 		return
@@ -1095,6 +1576,12 @@ func _sync_card() -> void:
 
 
 func _wire_ui() -> void:
+	var _qt := ValleyLife.QB()
+	_wire_ui_q85()
+	ValleyLife.QE("valley_orientation._wire_ui", _qt)
+
+
+func _wire_ui_q85() -> void:
 	var ov := _overlay()
 	if ov != null and (_overlay_wired == null or _overlay_wired.get_ref() != ov) and ov.has_signal(&"quest_beat_action"):
 		_overlay_wired = weakref(ov)
@@ -1114,11 +1601,25 @@ func _wire_ui() -> void:
 
 ## True for a step of the guided road that was set aside and never walked: the journal does not call it settled.
 func journal_unlived(entry: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = journal_unlived_q85(entry)
+	ValleyLife.QE("valley_orientation.journal_unlived", _qt)
+	return _qr
+
+
+func journal_unlived_q85(entry: Dictionary) -> bool:
 	return String(entry.get("quest_kind", "")) == LineT.QUEST_KIND and String(entry.get("outcome_note", "")) == String(LineT.data().get("skip_outcome", ""))
 
 
 ## JournalScreen.quest_actions_provider: the orientation's own entries offer the skip while the line runs.
 func journal_actions(p_slot: int, entry: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = journal_actions_q85(p_slot, entry)
+	ValleyLife.QE("valley_orientation.journal_actions", _qt)
+	return _qr
+
+
+func journal_actions_q85(p_slot: int, entry: Dictionary) -> Array:
 	var l := line()
 	if l == null or p_slot != slot or String(entry.get("quest_kind", "")) != LineT.QUEST_KIND or not l.is_active(slot):
 		return []
@@ -1126,11 +1627,23 @@ func journal_actions(p_slot: int, entry: Dictionary) -> Array:
 
 
 func _on_journal_action(p_slot: int, _quest_id: String, action_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_journal_action_q85(p_slot, _quest_id, action_id)
+	ValleyLife.QE("valley_orientation._on_journal_action", _qt)
+
+
+func _on_journal_action_q85(p_slot: int, _quest_id: String, action_id: String) -> void:
 	if p_slot == slot and action_id == "orientation:skip":
 		choose("skip")
 
 
 func _on_card_action(p_slot: int, action_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_action_q85(p_slot, action_id)
+	ValleyLife.QE("valley_orientation._on_card_action", _qt)
+
+
+func _on_card_action_q85(p_slot: int, action_id: String) -> void:
 	if p_slot == slot:
 		choose(action_id)
 
@@ -1138,6 +1651,13 @@ func _on_card_action(p_slot: int, action_id: String) -> void:
 ## The player's choices on the card and in the journal: "begin" (Show me the valley), "skip" (I know these roads /
 ## Set the guided road aside), "hide" (the card steps aside until the next step), "journal" (opens it).
 func choose(action_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = choose_q85(action_id)
+	ValleyLife.QE("valley_orientation.choose", _qt)
+	return _qr
+
+
+func choose_q85(action_id: String) -> bool:
 	var l := line()
 	if l == null:
 		return false
@@ -1159,6 +1679,13 @@ func choose(action_id: String) -> bool:
 
 ## Whether the arrival still has something to say: the start choice, or the card of a chosen way not read yet.
 func has_question() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_question_q85()
+	ValleyLife.QE("valley_orientation.has_question", _qt)
+	return _qr
+
+
+func has_question_q85() -> bool:
 	var l := line()
 	return l != null and not is_asking(host) and (l.offer_pending(slot) or not way_offer().is_empty())
 
@@ -1166,6 +1693,13 @@ func has_question() -> bool:
 ## Asks the start choice on its own panel (prod-first-look: it was two small buttons on the corner card, out of reach of
 ## a captured cursor). Nothing to ask once it is answered; the card and the journal keep it if the player puts it off.
 func ask_road_choice() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = ask_road_choice_q85()
+	ValleyLife.QE("valley_orientation.ask_road_choice", _qt)
+	return _qr
+
+
+func ask_road_choice_q85() -> bool:
 	var l := line()
 	if l != null:
 		_apply_journey_road(l)   # a journey begun with a way to begin has answered it already
@@ -1189,11 +1723,24 @@ func ask_road_choice() -> bool:
 
 ## True while the start choice is on the screen (a modal: LivingValley frees the cursor and holds the hero still).
 static func is_asking(valley: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_asking_q85(valley)
+	ValleyLife.QE("valley_orientation.is_asking", _qt)
+	return _qr
+
+
+static func is_asking_q85(valley: Node) -> bool:
 	var o := valley.get_node_or_null(NODE_NAME) as ValleyOrientation
 	return o != null and o._choice != null and is_instance_valid(o._choice) and not o._choice.is_queued_for_deletion()
 
 
 func _on_road_choice(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_road_choice_q85(id)
+	ValleyLife.QE("valley_orientation._on_road_choice", _qt)
+
+
+func _on_road_choice_q85(id: String) -> void:
 	_close_road_choice()
 	if id == "told":
 		_way_told = true
@@ -1202,6 +1749,12 @@ func _on_road_choice(id: String) -> void:
 
 
 func _close_road_choice() -> void:
+	var _qt := ValleyLife.QB()
+	_close_road_choice_q85()
+	ValleyLife.QE("valley_orientation._close_road_choice", _qt)
+
+
+func _close_road_choice_q85() -> void:
 	if _choice == null or not is_instance_valid(_choice):
 		return
 	_choice.get_parent().queue_free()
@@ -1210,12 +1763,24 @@ func _close_road_choice() -> void:
 
 
 func _toast(msg: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q85(msg)
+	ValleyLife.QE("valley_orientation._toast", _qt)
+
+
+func _toast_q85(msg: String) -> void:
 	var hud: Variant = host.get(&"hud")
 	if msg.strip_edges() != "" and hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
 		(hud as Object).call(&"show_toast", msg, 5.0)
 
 
 func _on_step_completed(p_slot: int, step_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_step_completed_q85(p_slot, step_id)
+	ValleyLife.QE("valley_orientation._on_step_completed", _qt)
+
+
+func _on_step_completed_q85(p_slot: int, step_id: String) -> void:
 	if p_slot != slot:
 		return
 	var l := line()
@@ -1227,6 +1792,12 @@ func _on_step_completed(p_slot: int, step_id: String) -> void:
 
 
 func _on_step_started(p_slot: int, step_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_step_started_q85(p_slot, step_id)
+	ValleyLife.QE("valley_orientation._on_step_started", _qt)
+
+
+func _on_step_started_q85(p_slot: int, step_id: String) -> void:
 	if p_slot != slot:
 		return
 	_offer_stable(step_id == "stable")          # also off again when a step was passed over (OrientationLine._pass_step)
@@ -1237,6 +1808,12 @@ func _on_step_started(p_slot: int, step_id: String) -> void:
 ## Ser Aldric teaches with his own practice arms: a pupil who owns no blade, bow or staff is lent one for the lesson and
 ## hands it back when it is done (owner, 2026-12-21: nobody is given a weapon that is not theirs).
 func _yard_arms(lend: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_yard_arms_q85(lend)
+	ValleyLife.QE("valley_orientation._yard_arms", _qt)
+
+
+func _yard_arms_q85(lend: bool) -> void:
 	var vg: Variant = host.get(&"valley_gear")
 	if vg is ValleyGear and is_instance_valid(vg):
 		if lend:
@@ -1247,6 +1824,12 @@ func _yard_arms(lend: bool) -> void:
 
 
 func _on_line_finished(p_slot: int, how: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_line_finished_q85(p_slot, how)
+	ValleyLife.QE("valley_orientation._on_line_finished", _qt)
+
+
+func _on_line_finished_q85(p_slot: int, how: String) -> void:
 	if p_slot != slot:
 		return
 	_offer_stable(false)

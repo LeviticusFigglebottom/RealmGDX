@@ -36,6 +36,13 @@ static var planted_fight_talks := false
 
 ## The fight he is in: &"bout", &"boss", &"foes" or &"" (none). Worked out once a frame.
 static func fight_on(host: Object) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = fight_on_q78(host)
+	ValleyLife.QE("valley_key_gate.fight_on", _qt)
+	return _qr
+
+
+static func fight_on_q78(host: Object) -> StringName:
 	if planted_fight_talks or host == null or not is_instance_valid(host):
 		return &""
 	var frame := Engine.get_process_frames()
@@ -48,6 +55,13 @@ static func fight_on(host: Object) -> StringName:
 
 
 static func _fight_now(host: Object) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = _fight_now_q78(host)
+	ValleyLife.QE("valley_key_gate._fight_now", _qt)
+	return _qr
+
+
+static func _fight_now_q78(host: Object) -> StringName:
 	var ce := host.get(&"combat_encounters") as ValleyCombatEncounters
 	if ce != null and is_instance_valid(ce) and ce.bout_on():
 		return &"bout"
@@ -72,6 +86,13 @@ static func _fight_now(host: Object) -> StringName:
 
 ## A wall stands between them: someone awake in the next room is no fight yet, and the player could not know why the key is dead.
 static func _walled_off(a: Node3D, p: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _walled_off_q78(a, p)
+	ValleyLife.QE("valley_key_gate._walled_off", _qt)
+	return _qr
+
+
+static func _walled_off_q78(a: Node3D, p: Vector3) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(a.global_position + Vector3.UP * 1.4, p, 1)
 	if a is CollisionObject3D:
 		q.exclude = [(a as CollisionObject3D).get_rid()]
@@ -81,6 +102,13 @@ static func _walled_off(a: Node3D, p: Vector3) -> bool:
 
 ## May `t` (an InteractPick candidate) be used in the fight he is in?
 static func fight_keeps(host: Object, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = fight_keeps_q78(host, t)
+	ValleyLife.QE("valley_key_gate.fight_keeps", _qt)
+	return _qr
+
+
+static func fight_keeps_q78(host: Object, t: Dictionary) -> bool:
 	var f := fight_on(host)
 	var kind := String(t.get("kind", ""))
 	return f == &"" or kind == FIGHT_FEET or (f != &"bout" and bool(t.get("in_fight", false))) or (f != &"bout" and kind in FIGHT_WAYS)
@@ -88,12 +116,26 @@ static func fight_keeps(host: Object, t: Dictionary) -> bool:
 
 ## Below ground: may mission point `id` ({kind, ..}) be used in a fight? Doors and their locks, and what works a gate.
 static func fight_keeps_point(id: String, mp: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = fight_keeps_point_q78(id, mp)
+	ValleyLife.QE("valley_key_gate.fight_keeps_point", _qt)
+	return _qr
+
+
+static func fight_keeps_point_q78(id: String, mp: Dictionary) -> bool:
 	var what := id.get_slice(":", 0)
 	return what in ["lock", "oneway"] or what == "key" and String(mp.get("kind", "key")) != "key"
 
 
 ## The valley's pick this frame ({} when nothing), cached on the host for the frame.
 static func valley_pick(host: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = valley_pick_q78(host)
+	ValleyLife.QE("valley_key_gate.valley_pick", _qt)
+	return _qr
+
+
+static func valley_pick_q78(host: Object) -> Dictionary:
 	if host == null or not is_instance_valid(host) or not host.has_method(&"interact_target"):
 		return {}
 	var frame := Engine.get_process_frames()
@@ -110,6 +152,13 @@ static func valley_pick(host: Object) -> Dictionary:
 
 ## The flat distance from the host's player to the valley's pick (INF when there is none).
 static func pick_distance(host: Object) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = pick_distance_q78(host)
+	ValleyLife.QE("valley_key_gate.pick_distance", _qt)
+	return _qr
+
+
+static func pick_distance_q78(host: Object) -> float:
 	var t := valley_pick(host)
 	if t.is_empty() or float(t.get("bias_deg", 0.0)) <= -InteractPick.PRIORITY_DEG:
 		return INF     # nothing, or a last resort (a drink where one wades, a shut stall): whatever else answers goes first
@@ -125,6 +174,13 @@ static func pick_distance(host: Object) -> float:
 ## up yet it yields too. Ask only when the player is in reach of it: not yielding is what counts as having met it.
 ## `of_the_fight`: this thing belongs to a fight (the siege lines, with foes about by their nature): only a bout silences it.
 static func yields(host: Object, my_distance_m: float, system := "", of_the_fight := false) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = yields_q78(host, my_distance_m, system, of_the_fight)
+	ValleyLife.QE("valley_key_gate.yields", _qt)
+	return _qr
+
+
+static func yields_q78(host: Object, my_distance_m: float, system := "", of_the_fight := false) -> bool:
 	if planted_off:
 		return false
 	if not ThemeTown.offers("key:" + system):
@@ -151,6 +207,13 @@ static func yields(host: Object, my_distance_m: float, system := "", of_the_figh
 ## `owned` whether they are still its own. Returns the new `owned`. Words another system has put up meanwhile are left
 ## alone, and nothing is drawn again while nothing changed.
 static func put_words(host: Object, txt: String, last: String, owned: bool) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = put_words_q78(host, txt, last, owned)
+	ValleyLife.QE("valley_key_gate.put_words", _qt)
+	return _qr
+
+
+static func put_words_q78(host: Object, txt: String, last: String, owned: bool) -> bool:
 	var h: Variant = host.get(&"hud") if host != null else null
 	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
 		return owned

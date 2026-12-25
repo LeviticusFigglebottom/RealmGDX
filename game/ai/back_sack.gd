@@ -20,10 +20,23 @@ var _last := Vector3.ZERO
 
 
 func _enter_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_enter_tree_q8()
+	ValleyLife.QE("back_sack._enter_tree", _qt)
+
+
+func _enter_tree_q8() -> void:
 	_torso = null
 
 
 func _find() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _find_q8()
+	ValleyLife.QE("back_sack._find", _qt)
+	return _qr
+
+
+func _find_q8() -> bool:
 	var n := get_parent() as Node3D
 	_chain.clear()
 	while n != null:
@@ -48,6 +61,12 @@ func _find() -> bool:
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q8(dt)
+	ValleyLife.QE("back_sack._process", _qt)
+
+
+func _process_q8(dt: float) -> void:
 	if (_torso == null or not is_instance_valid(_torso)) and not _find():
 		return
 	var hand := Transform3D.IDENTITY              # this node in the torso's frame
@@ -74,6 +93,13 @@ func _process(dt: float) -> void:
 
 
 static func _cloth(a: Vector3, b: Vector3) -> Transform3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Transform3D = _cloth_q8(a, b)
+	ValleyLife.QE("back_sack._cloth", _qt)
+	return _qr
+
+
+static func _cloth_q8(a: Vector3, b: Vector3) -> Transform3D:
 	var d := b - a
 	var len := maxf(d.length(), 0.01)
 	var y := d / len

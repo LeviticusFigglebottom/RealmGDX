@@ -169,6 +169,13 @@ var _fs := {}
 
 func setup(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_nav: TownNav, p_table: ResidentScheduleTable,
 		p_gate: AmbientBarkGate, opts: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q31(p_world, p_clock, p_places, p_nav, p_table, p_gate, opts)
+	ValleyLife.QE("valley_residents.setup", _qt)
+
+
+func setup_q31(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_nav: TownNav, p_table: ResidentScheduleTable,
+		p_gate: AmbientBarkGate, opts: Dictionary = {}) -> void:
 	world = p_world if (p_world != null and is_instance_valid(p_world)) else null
 	clock = p_clock
 	places = p_places
@@ -215,6 +222,12 @@ func setup(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_n
 ## Somebody else holds a post now, or its keeper has grown old (TownLives.dress has changed the table's row): the name
 ## they are called by, their age and a body of their own.
 func recast(a: Agent) -> void:
+	var _qt := ValleyLife.QB()
+	recast_q31(a)
+	ValleyLife.QE("valley_residents.recast", _qt)
+
+
+func recast_q31(a: Agent) -> void:
 	a.speaker = String(a.person["speaker"])
 	a.age = String((a.person.get("look", {}) as Dictionary).get("age_band", "adult"))
 	if a.rig != null:
@@ -231,6 +244,12 @@ func recast(a: Agent) -> void:
 
 
 func teardown() -> void:
+	var _qt := ValleyLife.QB()
+	teardown_q31()
+	ValleyLife.QE("valley_residents.teardown", _qt)
+
+
+func teardown_q31() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
@@ -257,16 +276,35 @@ func teardown() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q31()
+	ValleyLife.QE("valley_residents._exit_tree", _qt)
+
+
+func _exit_tree_q31() -> void:
 	teardown()
 
 
 ## True when the world's craft furnishes `zone` (belorgard_places.json `"furniture": "world"`, e.g. the Flagon's
 ## inn_bar and inn_tables inside the walkable hall): no AI seats, tables, serving board or casks there.
 func _world_furnished(zone: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _world_furnished_q31(zone)
+	ValleyLife.QE("valley_residents._world_furnished", _qt)
+	return _qr
+
+
+func _world_furnished_q31(zone: String) -> bool:
 	return places != null and places.zones.has(zone) and String((places.zones[zone] as Dictionary).get("furniture", "")) == "world"
 
 
 func _build_furniture() -> void:
+	var _qt := ValleyLife.QB()
+	_build_furniture_q31()
+	ValleyLife.QE("valley_residents._build_furniture", _qt)
+
+
+func _build_furniture_q31() -> void:
 	var seat_list: Array = []
 	for sid: String in places.seats.keys():
 		var s: Dictionary = places.seats[sid]
@@ -301,6 +339,13 @@ func _build_furniture() -> void:
 ## Standing goods where people work: casks by Marta's serving board, crates and a barrel at the granary bay. Each is
 ## set to one side of the worker and is in the same merged mesh as the seats, so they cost no draw call.
 func _goods_list() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _goods_list_q31()
+	ValleyLife.QE("valley_residents._goods_list", _qt)
+	return _qr
+
+
+func _goods_list_q31() -> Array:
 	var out: Array = []
 	# The market stalls are World's (voxel_craft.gd _stall): each carries its own crates, sacks and barrel at the
 	# ends, so nothing is added beside the keepers behind the counter.
@@ -322,6 +367,12 @@ func _goods_list() -> Array:
 
 ## Puts everybody where the schedule has them NOW (new journey, a pinned or jumped clock). No walking.
 func settle() -> void:
+	var _qt := ValleyLife.QB()
+	settle_q31()
+	ValleyLife.QE("valley_residents.settle", _qt)
+
+
+func settle_q31() -> void:
 	_slots.clear()
 	for a: Agent in agents:
 		if a.summoned:
@@ -343,6 +394,13 @@ func settle() -> void:
 
 
 func _slot_claim(a: Agent, zone: String, anchor: String, count: int, start_at: int = -1) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_claim_q31(a, zone, anchor, count, start_at)
+	ValleyLife.QE("valley_residents._slot_claim", _qt)
+	return _qr
+
+
+func _slot_claim_q31(a: Agent, zone: String, anchor: String, count: int, start_at: int = -1) -> int:
 	var old := a.slot_key
 	_slot_release(a)
 	if count <= 0:
@@ -359,12 +417,24 @@ func _slot_claim(a: Agent, zone: String, anchor: String, count: int, start_at: i
 
 
 func _slot_release(a: Agent) -> void:
+	var _qt := ValleyLife.QB()
+	_slot_release_q31(a)
+	ValleyLife.QE("valley_residents._slot_release", _qt)
+
+
+func _slot_release_q31(a: Agent) -> void:
 	if a.slot_key != "" and String(_slots.get(a.slot_key, "")) == a.key:
 		_slots.erase(a.slot_key)
 	a.slot_key = ""
 
 
 func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_begin_q31(a, plan, snap)
+	ValleyLife.QE("valley_residents._begin", _qt)
+
+
+func _begin_q31(a: Agent, plan: Dictionary, snap: bool) -> void:
 	var zone := String(plan.get("zone", "homes"))
 	var activity := String(plan.get("activity", "asleep"))
 	var was_indoors := a.phase == PH_INDOORS or a.phase == PH_AWAY
@@ -497,6 +567,12 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 
 
 func _route(a: Agent, target: Vector2) -> void:
+	var _qt := ValleyLife.QB()
+	_route_q31(a, target)
+	ValleyLife.QE("valley_residents._route", _qt)
+
+
+func _route_q31(a: Agent, target: Vector2) -> void:
 	a.target = target
 	var from := Vector2(a.pos.x, a.pos.z)
 	var tp := Time.get_ticks_usec()
@@ -515,6 +591,13 @@ func _route(a: Agent, target: Vector2) -> void:
 
 
 func _dwell(a: Agent) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _dwell_q31(a)
+	ValleyLife.QE("valley_residents._dwell", _qt)
+	return _qr
+
+
+func _dwell_q31(a: Agent) -> float:
 	var d: Variant = a.act.get("dwell_s", [])
 	if d is Array and (d as Array).size() == 2:
 		return RealmRng.draw_float_range(world_seed, a.eid, RealmRng.STREAM_PPL_SCHEDULE, clock.minute_of_day(), int(a.t * 10.0) & 0xFFFF,
@@ -528,6 +611,12 @@ func _dwell(a: Agent) -> float:
 ## holds it: the resident who had it (seated, or on the way) takes another free seat in the same zone, or stands by
 ## when there is none. The seat is free again when the player gets up.
 func set_player_sitters(sitters: Array) -> void:
+	var _qt := ValleyLife.QB()
+	set_player_sitters_q31(sitters)
+	ValleyLife.QE("valley_residents.set_player_sitters", _qt)
+
+
+func set_player_sitters_q31(sitters: Array) -> void:
 	var now: Dictionary = {}
 	for s_v: Variant in sitters:
 		var s := s_v as Dictionary
@@ -565,6 +654,12 @@ func set_player_sitters(sitters: Array) -> void:
 
 ## Sends a resident whose seat was taken to the nearest free one in the zone, or to stand by.
 func _reseat(a: Agent) -> void:
+	var _qt := ValleyLife.QB()
+	_reseat_q31(a)
+	ValleyLife.QE("valley_residents._reseat", _qt)
+
+
+func _reseat_q31(a: Agent) -> void:
 	reseats += 1
 	a.seat_id = ""
 	a.seated = false
@@ -591,6 +686,13 @@ func _reseat(a: Agent) -> void:
 # ------------------------------------------------------------------ tick
 
 func _player_points() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _player_points_q31()
+	ValleyLife.QE("valley_residents._player_points", _qt)
+	return _qr
+
+
+func _player_points_q31() -> Array:
 	var out: Array = []
 	if world != null:
 		var ps: Variant = world.get(&"players")
@@ -608,6 +710,12 @@ var _plan_at := -1                       # who is looked at next in the round un
 
 
 func _plan_round(minute: int, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_plan_round_q31(minute, dt)
+	ValleyLife.QE("valley_residents._plan_round", _qt)
+
+
+func _plan_round_q31(minute: int, dt: float) -> void:
 	var most := maxi(1, ceili(agents.size() * dt / SET_OUT_S))
 	var market := clock.is_market_day()
 	var gone := 0
@@ -629,6 +737,12 @@ func _plan_round(minute: int, dt: float) -> void:
 
 ## `players`: Array of Vector3 (every player slot's position). Empty: read them from the world.
 func tick(dt: float, players: Array = []) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q31(dt, players)
+	ValleyLife.QE("valley_residents.tick", _qt)
+
+
+func tick_q31(dt: float, players: Array = []) -> void:
 	if _torn_down or clock == null:
 		return
 	if _own_rigs:
@@ -695,6 +809,13 @@ func tick(dt: float, players: Array = []) -> void:
 ## Every local eye: each player slot's body and every current camera (the root viewport's and each viewport's
 ## that a player lives in), so split screen measures from the nearest of them, never from one camera.
 func _eye_points(pts: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _eye_points_q31(pts)
+	ValleyLife.QE("valley_residents._eye_points", _qt)
+	return _qr
+
+
+func _eye_points_q31(pts: Array) -> Array:
 	var out: Array = pts.duplicate()
 	var seen := {}
 	var vps: Array = []
@@ -720,6 +841,12 @@ func _eye_points(pts: Array) -> Array:
 
 ## How often a drawn resident's limbs are posed: every frame when held (talk, fire crew) or near, else by distance.
 func _pose_rate(a: Agent, eyes: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_pose_rate_q31(a, eyes)
+	ValleyLife.QE("valley_residents._pose_rate", _qt)
+
+
+func _pose_rate_q31(a: Agent, eyes: Array) -> void:
 	a.pose_every = 1
 	a.pose_wait = 0.0
 	if not pose_stagger or external_hold.has(a.eid) or eyes.is_empty():
@@ -741,6 +868,13 @@ const LEGS_BEYOND_S := 0.09         # somebody posed more seldom than this has n
 ## Seconds between two poses of somebody `dist` metres off (0: every frame). A walker's legs are seen to stutter
 ## sooner than a stander's arms; between poses their legs walk on alone (RigAnimator.legs_on). A little under the round figures, so 30, 20, 15 and 10 a second come out even at 60 fps.
 static func pose_step(dist: float, walking: bool) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = pose_step_q31(dist, walking)
+	ValleyLife.QE("valley_residents.pose_step", _qt)
+	return _qr
+
+
+static func pose_step_q31(dist: float, walking: bool) -> float:
 	if dist <= POSE_FULL_M:
 		return 0.0
 	if dist <= POSE_THIRD_M:
@@ -757,6 +891,13 @@ const GLIDE_LEGS_S := 0.14           # gliding walkers have their feet set down 
 const OVERLOOKED_S := 0.4            # nobody sees them (CrowdRig): the walk's clock goes on, no more
 
 static func pose_step_gliding(dist: float, walking: bool) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = pose_step_gliding_q31(dist, walking)
+	ValleyLife.QE("valley_residents.pose_step_gliding", _qt)
+	return _qr
+
+
+static func pose_step_gliding_q31(dist: float, walking: bool) -> float:
 	if dist <= GLIDE_FULL_M:
 		return 0.0
 	if dist <= POSE_THIRD_M:
@@ -766,6 +907,12 @@ static func pose_step_gliding(dist: float, walking: bool) -> float:
 
 ## The players as StepAside's movers, with their pace.
 func _see_players(dt: float, pts: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_see_players_q31(dt, pts)
+	ValleyLife.QE("valley_residents._see_players", _qt)
+
+
+func _see_players_q31(dt: float, pts: Array) -> void:
 	_moves.clear()
 	for i in pts.size():
 		var p := Vector2((pts[i] as Vector3).x, (pts[i] as Vector3).z)
@@ -778,6 +925,12 @@ func _see_players(dt: float, pts: Array) -> void:
 
 
 func _tick_agent(a: Agent, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_agent_q31(a, dt)
+	ValleyLife.QE("valley_residents._tick_agent", _qt)
+
+
+func _tick_agent_q31(a: Agent, dt: float) -> void:
 	a.t += dt
 	if external_hold.has(a.eid):
 		_glide(a, dt)
@@ -828,12 +981,24 @@ func _tick_agent(a: Agent, dt: float) -> void:
 
 ## A holder (the bucket crew) walks a held resident by saying where to be and how fast; the body goes there smoothly.
 func glide(a: Agent, to: Vector3, pace: float, yaw := NAN) -> void:
+	var _qt := ValleyLife.QB()
+	glide_q31(a, to, pace, yaw)
+	ValleyLife.QE("valley_residents.glide", _qt)
+
+
+func glide_q31(a: Agent, to: Vector3, pace: float, yaw := NAN) -> void:
 	a.glide_to = to
 	a.glide_v = pace
 	a.glide_yaw = yaw
 
 
 func _glide(a: Agent, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_glide_q31(a, dt)
+	ValleyLife.QE("valley_residents._glide", _qt)
+
+
+func _glide_q31(a: Agent, dt: float) -> void:
 	if a.glide_to == Vector3.INF or dt <= 0.0:
 		a.vel = Vector2.ZERO                  # the holder writes pos and speed_now itself (watch), or they stand (talk)
 		return
@@ -850,6 +1015,12 @@ func _glide(a: Agent, dt: float) -> void:
 
 ## Who is near enough to be given room.
 func _look_round(a: Agent) -> void:
+	var _qt := ValleyLife.QB()
+	_look_round_q31(a)
+	ValleyLife.QE("valley_residents._look_round", _qt)
+
+
+func _look_round_q31(a: Agent) -> void:
 	var movers: Array = _moves.duplicate()
 	for o: Agent in agents:
 		if o != a and o.tier == TIER_A and o.phase != PH_INDOORS and o.phase != PH_AWAY and o.pos.distance_squared_to(a.pos) < 9.0:
@@ -862,6 +1033,12 @@ func _look_round(a: Agent) -> void:
 
 ## Their day: moves `base` (their own place) and does what the hour asks.
 func _live(a: Agent, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_live_q31(a, dt)
+	ValleyLife.QE("valley_residents._live", _qt)
+
+
+func _live_q31(a: Agent, dt: float) -> void:
 	if a.phase == PH_WALK:
 		if a.walk == null or a.path_i >= a.path.size() and a.walk.done():
 			_arrive(a)
@@ -942,6 +1119,12 @@ func _live(a: Agent, dt: float) -> void:
 
 
 func _arrive(a: Agent) -> void:
+	var _qt := ValleyLife.QB()
+	_arrive_q31(a)
+	ValleyLife.QE("valley_residents._arrive", _qt)
+
+
+func _arrive_q31(a: Agent) -> void:
 	a.short_v = HandBars.version if a.base.distance_to(a.target) > 0.6 else -1
 	a.path = PackedVector2Array()
 	a.path_i = 0
@@ -968,6 +1151,13 @@ func _arrive(a: Agent) -> void:
 
 
 static func _turn(from: float, to: float, max_step: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _turn_q31(from, to, max_step)
+	ValleyLife.QE("valley_residents._turn", _qt)
+	return _qr
+
+
+static func _turn_q31(from: float, to: float, max_step: float) -> float:
 	var d := wrapf(to - from, -PI, PI)
 	return from + clampf(d, -max_step, max_step)
 
@@ -975,6 +1165,12 @@ static func _turn(from: float, to: float, max_step: float) -> float:
 # ------------------------------------------------------------------ tiers
 
 func _assign_tiers(pts: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_assign_tiers_q31(pts)
+	ValleyLife.QE("valley_residents._assign_tiers", _qt)
+
+
+func _assign_tiers_q31(pts: Array) -> void:
 	var order: Array = []
 	for a: Agent in agents:
 		var d := INF
@@ -1038,11 +1234,25 @@ func _assign_tiers(pts: Array) -> void:
 # ------------------------------------------------------------------ bodies
 
 func _rig_id(a: Agent) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _rig_id_q31(a)
+	ValleyLife.QE("valley_residents._rig_id", _qt)
+	return _qr
+
+
+func _rig_id_q31(a: Agent) -> String:
 	var gen := int(a.person.get("gen", 0))
 	return "resident:" + a.key + ("#%d" % gen if gen != 0 else "")
 
 
 func _look_person(a: Agent) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _look_person_q31(a)
+	ValleyLife.QE("valley_residents._look_person", _qt)
+	return _qr
+
+
+func _look_person_q31(a: Agent) -> Dictionary:
 	var lk: Dictionary = a.person.get("look", {}) as Dictionary
 	var gen := int(a.person.get("gen", 0))
 	return {
@@ -1058,12 +1268,25 @@ func _look_person(a: Agent) -> Dictionary:
 
 
 func _look_ctx(a: Agent) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _look_ctx_q31(a)
+	ValleyLife.QE("valley_residents._look_ctx", _qt)
+	return _qr
+
+
+func _look_ctx_q31(a: Agent) -> Dictionary:
 	var lk: Dictionary = a.person.get("look", {}) as Dictionary
 	return {culture = culture, wealth = StringName(String(lk.get("wealth", "common"))), variety = 1.0, gore = "off"}
 
 
 ## Takes the resident's figure from the rig factory once it is described and this frame's build budget allows.
 func _build_rig(a: Agent) -> void:
+	var _qt := ValleyLife.QB()
+	_build_rig_q31(a)
+	ValleyLife.QE("valley_residents._build_rig", _qt)
+
+
+func _build_rig_q31(a: Agent) -> void:
 	if not _rigs.is_requested(_rig_id(a)):
 		_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
 	if _mat == null:
@@ -1101,6 +1324,12 @@ func _build_rig(a: Agent) -> void:
 
 ## How they go: their age, trade and dress, and how they feel today (`mood_of`), taken up again when that changes.
 func _gait(a: Agent) -> void:
+	var _qt := ValleyLife.QB()
+	_gait_q31(a)
+	ValleyLife.QE("valley_residents._gait", _qt)
+
+
+func _gait_q31(a: Agent) -> void:
 	var mood := int(mood_of.call(a.key)) if mood_of.is_valid() else 0
 	if a.mood_now != -1000 and absi(mood - a.mood_now) < 8:
 		return
@@ -1109,6 +1338,12 @@ func _gait(a: Agent) -> void:
 
 
 func _sync_props(a: Agent, night: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_props_q31(a, night)
+	ValleyLife.QE("valley_residents._sync_props", _qt)
+
+
+func _sync_props_q31(a: Agent, night: bool) -> void:
 	var want_r := a.prop
 	var want_l := a.prop_l
 	if bool(a.act.get("patrol", false)) and night:
@@ -1144,6 +1379,12 @@ func _sync_props(a: Agent, night: bool) -> void:
 
 
 func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_pose_agent_q31(a, dt, pts, night)
+	ValleyLife.QE("valley_residents._pose_agent", _qt)
+
+
+func _pose_agent_q31(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	a.rig.position = a.pos
 	a.rig.rotation.y = a.yaw
 	a.pose_accum += dt
@@ -1192,6 +1433,12 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 
 ## Head only, not the body (spec 2.7): a player within 6 m and inside the front 120 degrees is looked at for a moment.
 func _head_look(a: Agent, pose: Dictionary, dt: float, pts: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_head_look_q31(a, pose, dt, pts)
+	ValleyLife.QE("valley_residents._head_look", _qt)
+
+
+func _head_look_q31(a: Agent, pose: Dictionary, dt: float, pts: Array) -> void:
 	a.look_cool = maxf(0.0, a.look_cool - dt)
 	var want := 0.0
 	var found := false
@@ -1226,6 +1473,13 @@ func _head_look(a: Agent, pose: Dictionary, dt: float, pts: Array) -> void:
 
 ## lane DG: whoever is walled in with no door calls to be let out (words: data/progression/works.json). True while they are.
 func _calls_out(a: Agent, dt: float, d: float, listener_pos: Vector3, listener_forward: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _calls_out_q31(a, dt, d, listener_pos, listener_forward)
+	ValleyLife.QE("valley_residents._calls_out", _qt)
+	return _qr
+
+
+func _calls_out_q31(a: Agent, dt: float, d: float, listener_pos: Vector3, listener_forward: Vector3) -> bool:
 	if a.shut_v != HandBars.version:
 		if a.phase == PH_WALK and a.tier == TIER_A and HandBars.about(a.base) and not a.shut_in:
 			return false                      # on their way: asked when they stand
@@ -1248,6 +1502,12 @@ func _calls_out(a: Agent, dt: float, d: float, listener_pos: Vector3, listener_f
 ## Lets nearby people speak through the gate: a greeting when a player comes within 3 m (chance 0.30), a hawker's
 ## call, a watch line. `listener` is one player slot's position and facing.
 func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	tick_barks_q31(dt, listener_pos, listener_forward)
+	ValleyLife.QE("valley_residents.tick_barks", _qt)
+
+
+func tick_barks_q31(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> void:
 	if gate == null:
 		return
 	var rules := gate.rules()
@@ -1300,6 +1560,13 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 
 ## The last tick's work, for AiDirector's slow-frame notes.
 func frame_note() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = frame_note_q31()
+	ValleyLife.QE("valley_residents.frame_note", _qt)
+	return _qr
+
+
+func frame_note_q31() -> String:
 	var bits: Array[String] = []
 	for k: String in _fs.keys():
 		if int(_fs[k]) != 0:
@@ -1309,14 +1576,35 @@ func frame_note() -> String:
 
 ## Whether somebody holds the `i`th `anchor` of `zone` now (a keeper at their stall, or on the way to it).
 func keeps_slot(zone: String, anchor: String, i: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = keeps_slot_q31(zone, anchor, i)
+	ValleyLife.QE("valley_residents.keeps_slot", _qt)
+	return _qr
+
+
+func keeps_slot_q31(zone: String, anchor: String, i: int) -> bool:
 	return _slots.has("%s:%s:%d" % [zone, anchor, i])
 
 
 func agent(key: String) -> Agent:
+	var _qt := ValleyLife.QB()
+	var _qr: Agent = agent_q31(key)
+	ValleyLife.QE("valley_residents.agent", _qt)
+	return _qr
+
+
+func agent_q31(key: String) -> Agent:
 	return by_key.get(key, null) as Agent
 
 
 func is_duelist_on_post() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_duelist_on_post_q31()
+	ValleyLife.QE("valley_residents.is_duelist_on_post", _qt)
+	return _qr
+
+
+func is_duelist_on_post_q31() -> bool:
 	for a: Agent in agents:
 		if bool(a.act.get("duelist", false)) and a.phase == PH_AT:
 			return true
@@ -1325,6 +1613,13 @@ func is_duelist_on_post() -> bool:
 
 ## The vendor a shop bark should be credited to: a resident working a stall, nearest to `at`.
 func nearest_working_name(at: Vector3, activities: Array = ["stall_front", "closing_stall"]) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = nearest_working_name_q31(at, activities)
+	ValleyLife.QE("valley_residents.nearest_working_name", _qt)
+	return _qr
+
+
+func nearest_working_name_q31(at: Vector3, activities: Array = ["stall_front", "closing_stall"]) -> String:
 	var best := ""
 	var best_d := INF
 	for a: Agent in agents:
@@ -1337,6 +1632,13 @@ func nearest_working_name(at: Vector3, activities: Array = ["stall_front", "clos
 
 
 func roster() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = roster_q31()
+	ValleyLife.QE("valley_residents.roster", _qt)
+	return _qr
+
+
+func roster_q31() -> Array:
 	var out: Array = []
 	for a: Agent in agents:
 		out.append({
@@ -1348,6 +1650,13 @@ func roster() -> Array:
 
 
 func drawn_mesh_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = drawn_mesh_count_q31()
+	ValleyLife.QE("valley_residents.drawn_mesh_count", _qt)
+	return _qr
+
+
+func drawn_mesh_count_q31() -> int:
 	var n := 0
 	for a: Agent in agents:
 		if a.rig != null and a.rig.visible:

@@ -12,6 +12,13 @@ static var _lock := Mutex.new()
 
 
 static func load_doc(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = load_doc_q3(id)
+	ValleyLife.QE("ai_data.load_doc", _qt)
+	return _qr
+
+
+static func load_doc_q3(id: String) -> Dictionary:
 	_lock.lock()
 	var d := _load_locked(id)
 	_lock.unlock()
@@ -19,6 +26,13 @@ static func load_doc(id: String) -> Dictionary:
 
 
 static func _load_locked(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _load_locked_q3(id)
+	ValleyLife.QE("ai_data._load_locked", _qt)
+	return _qr
+
+
+static func _load_locked_q3(id: String) -> Dictionary:
 	if _cache.has(id):
 		return _cache[id] as Dictionary
 	var path := DataRoot.dir().path_join("ai").path_join(id + ".json")
@@ -43,6 +57,12 @@ static func _load_locked(id: String) -> Dictionary:
 
 
 static func clear_cache() -> void:
+	var _qt := ValleyLife.QB()
+	clear_cache_q3()
+	ValleyLife.QE("ai_data.clear_cache", _qt)
+
+
+static func clear_cache_q3() -> void:
 	_lock.lock()
 	_cache.clear()
 	version += 1
@@ -51,6 +71,13 @@ static func clear_cache() -> void:
 
 ## "HH:MM" -> minute of day.
 static func parse_hm(s: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = parse_hm_q3(s)
+	ValleyLife.QE("ai_data.parse_hm", _qt)
+	return _qr
+
+
+static func parse_hm_q3(s: String) -> int:
 	var p := s.split(":")
 	if p.size() != 2:
 		return 0
@@ -59,12 +86,26 @@ static func parse_hm(s: String) -> int:
 
 ## [start, end) on a 24-hour clock; a window may wrap past midnight.
 static func in_window(minute: int, start: int, end: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = in_window_q3(minute, start, end)
+	ValleyLife.QE("ai_data.in_window", _qt)
+	return _qr
+
+
+static func in_window_q3(minute: int, start: int, end: int) -> bool:
 	if start <= end:
 		return minute >= start and minute < end
 	return minute >= start or minute < end
 
 
 static func v2(a: Variant, fallback := Vector2.ZERO) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = v2_q3(a, fallback)
+	ValleyLife.QE("ai_data.v2", _qt)
+	return _qr
+
+
+static func v2_q3(a: Variant, fallback := Vector2.ZERO) -> Vector2:
 	if a is Array and (a as Array).size() >= 2:
 		return Vector2(float(a[0]), float(a[1]))
 	return fallback
@@ -72,4 +113,11 @@ static func v2(a: Variant, fallback := Vector2.ZERO) -> Vector2:
 
 ## A stable 63-bit id for a string key (RealmRng entity ids).
 static func key_id(key: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = key_id_q3(key)
+	ValleyLife.QE("ai_data.key_id", _qt)
+	return _qr
+
+
+static func key_id_q3(key: String) -> int:
 	return RealmRng.hash_string(key) & 0x7FFFFFFFFFFFFFFF

@@ -48,12 +48,26 @@ var _slot := 0
 
 
 static func of(lv: Node) -> PlotLife:
+	var _qt := ValleyLife.QB()
+	var _qr: PlotLife = of_q116(lv)
+	ValleyLife.QE("plot_life.of", _qt)
+	return _qr
+
+
+static func of_q116(lv: Node) -> PlotLife:
 	var vl := ValleyLife.of(lv)
 	return vl.provider(NAME) as PlotLife if vl != null else null
 
 
 ## Somebody of the plot is on his way to the player, or speaks with him: no other messenger sets out (WarMessenger.afoot, _next).
 static func afoot(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = afoot_q116(lv)
+	ValleyLife.QE("plot_life.afoot", _qt)
+	return _qr
+
+
+static func afoot_q116(lv: Node) -> bool:
 	if lv == null or not lv.has_meta(ValleyLife.META):
 		return false
 	var L := of(lv)
@@ -61,34 +75,83 @@ static func afoot(lv: Node) -> bool:
 
 
 static func thread(lv: Node) -> PlotThread:
+	var _qt := ValleyLife.QB()
+	var _qr: PlotThread = thread_q116(lv)
+	ValleyLife.QE("plot_life.thread", _qt)
+	return _qr
+
+
+static func thread_q116(lv: Node) -> PlotThread:
 	return PlotThread.of(lv.get(&"session"))
 
 
 static func _desk(lv: Node) -> PlotDesk:
+	var _qt := ValleyLife.QB()
+	var _qr: PlotDesk = _desk_q116(lv)
+	ValleyLife.QE("plot_life._desk", _qt)
+	return _qr
+
+
+static func _desk_q116(lv: Node) -> PlotDesk:
 	var s: Object = lv.get(&"session")
 	return s.call(&"plot_desk") as PlotDesk if s != null and s.get(&"chronicle") != null else null
 
 
 static func _ch(lv: Node) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _ch_q116(lv)
+	ValleyLife.QE("plot_life._ch", _qt)
+	return _qr
+
+
+static func _ch_q116(lv: Node) -> Object:
 	return (lv.get(&"session") as Object).get(&"chronicle") as Object
 
 
 static func _now(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _now_q116(lv)
+	ValleyLife.QE("plot_life._now", _qt)
+	return _qr
+
+
+static func _now_q116(lv: Node) -> int:
 	return int(_ch(lv).call(&"get_tick"))
 
 
 static func W(key: String, v: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = W_q116(key, v)
+	ValleyLife.QE("plot_life.W", _qt)
+	return _qr
+
+
+static func W_q116(key: String, v: Dictionary = {}) -> String:
 	var d: Dictionary = ThemeData.cached_json("realm/plot_words.json")
 	return VoiceWords.fill(String((d.get("words", {}) as Dictionary).get(key, key)), v)
 
 
 ## A chance as people say it: "35 of a hundred", "none of a hundred".
 static func pct(x: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = pct_q116(x)
+	ValleyLife.QE("plot_life.pct", _qt)
+	return _qr
+
+
+static func pct_q116(x: float) -> String:
 	var n := int(round(clampf(x, 0.0, 1.0) * 100.0))
 	return str(n) if n > 0 else "none"
 
 
 static func role_words(role: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = role_words_q116(role)
+	ValleyLife.QE("plot_life.role_words", _qt)
+	return _qr
+
+
+static func role_words_q116(role: String) -> String:
 	var k := "role." + role
 	var t := W(k)
 	return t if t != k else W("role.none")
@@ -97,6 +160,12 @@ static func role_words(role: String) -> String:
 # ------------------------------------------------------------------ the frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q116(lv, dt)
+	ValleyLife.QE("plot_life.on_valley_tick", _qt)
+
+
+func on_valley_tick_q116(lv: Node, dt: float) -> void:
 	var desk := _desk(lv)
 	if desk == null or not _ch(lv).has_method(&"plot_people"):
 		return
@@ -126,10 +195,23 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 
 static func _local(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _local_q116(lv)
+	ValleyLife.QE("plot_life._local", _qt)
+	return _qr
+
+
+static func _local_q116(lv: Node) -> int:
 	return int(lv.get(&"local_slot"))
 
 
 func _after_load(lv: Node, th: PlotThread) -> void:
+	var _qt := ValleyLife.QB()
+	_after_load_q116(lv, th)
+	ValleyLife.QE("plot_life._after_load", _qt)
+
+
+func _after_load_q116(lv: Node, th: PlotThread) -> void:
 	_loads = th.loads
 	bodies.clear()
 	_tick = -1
@@ -142,6 +224,13 @@ func _after_load(lv: Node, th: PlotThread) -> void:
 
 ## Whether somebody may walk up and speak now.
 func quiet(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = quiet_q116(lv)
+	ValleyLife.QE("plot_life.quiet", _qt)
+	return _qr
+
+
+func quiet_q116(lv: Node) -> bool:
 	if card_kind() != "" or bool(lv.get(&"_in_dungeon")) or (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))):
 		return false
 	var a := lv.get(&"player_actor") as RigActor
@@ -164,6 +253,12 @@ func quiet(lv: Node) -> bool:
 
 ## Once a Chronicle step: what has become of the plot, and what comes next.
 func look(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	look_q116(lv)
+	ValleyLife.QE("plot_life.look", _qt)
+
+
+func look_q116(lv: Node) -> void:
 	var s := _local(lv)
 	var th := thread(lv)
 	var t := th.slot(s)
@@ -209,6 +304,12 @@ func look(lv: Node) -> void:
 
 ## Who comes: the plot's own man to a subject, a warning to a ruler (nobody, when nobody would warn him).
 func _someone(lv: Node, s: int, th: PlotThread, now: int) -> void:
+	var _qt := ValleyLife.QB()
+	_someone_q116(lv, s, th, now)
+	ValleyLife.QE("plot_life._someone", _qt)
+
+
+func _someone_q116(lv: Node, s: int, th: PlotThread, now: int) -> void:
 	var plot := int(_st.plot)
 	var who := {}
 	var there := LostPeople.without(_ch(lv), _people, "person")
@@ -225,6 +326,12 @@ func _someone(lv: Node, s: int, th: PlotThread, now: int) -> void:
 
 ## A sentence that runs: out of the cell the Chronicle lets him go too; hanged there, he is told; banished no longer, the price is lifted.
 func _doom(lv: Node, s: int, t: Dictionary, before: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_doom_q116(lv, s, t, before)
+	ValleyLife.QE("plot_life._doom", _qt)
+
+
+func _doom_q116(lv: Node, s: int, t: Dictionary, before: Dictionary) -> void:
 	if String(t.stage) == "news":
 		return
 	var lw := ValleyLaw.of(lv.get(&"session"))
@@ -248,6 +355,12 @@ func _doom(lv: Node, s: int, t: Dictionary, before: Dictionary) -> void:
 
 
 func _blow(lv: Node, s: int, t: Dictionary, now: int) -> void:
+	var _qt := ValleyLife.QB()
+	_blow_q116(lv, s, t, now)
+	ValleyLife.QE("plot_life._blow", _qt)
+
+
+func _blow_q116(lv: Node, s: int, t: Dictionary, now: int) -> void:
 	var r := _desk(lv).issue(s, "strike", {"quiet": true})
 	_tick = _now(lv)
 	if not bool(r.get("ok", false)):                 # its leader thinks better of it
@@ -258,6 +371,12 @@ func _blow(lv: Node, s: int, t: Dictionary, now: int) -> void:
 
 ## The plot is over: how, and what of the slot. Read from the Chronicle's events since it was last seen open.
 func _plot_over(lv: Node, s: int, t: Dictionary, before: Dictionary, now: int) -> void:
+	var _qt := ValleyLife.QB()
+	_plot_over_q116(lv, s, t, before, now)
+	ValleyLife.QE("plot_life._plot_over", _qt)
+
+
+func _plot_over_q116(lv: Node, s: int, t: Dictionary, before: Dictionary, now: int) -> void:
 	var me := _desk(lv).person_of(s)
 	var realm := int(t.realm)
 	var leader := int(before.get("leader", 0))
@@ -331,6 +450,13 @@ func _plot_over(lv: Node, s: int, t: Dictionary, before: Dictionary, now: int) -
 
 ## Half of what he carries goes to the realm with the rest (sentence_plotter): copper pennies.
 func _half(lv: Node, s: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _half_q116(lv, s)
+	ValleyLife.QE("plot_life._half", _qt)
+	return _qr
+
+
+func _half_q116(lv: Node, s: int) -> int:
 	var mn := ValleyManor.of(lv.get(&"session"))
 	var cp := mn.purse_of(s) / 2 if mn != null else 0
 	return cp if cp > 0 and mn.purse_move(s, -cp) else 0
@@ -338,6 +464,12 @@ func _half(lv: Node, s: int) -> int:
 
 ## What the town says afterwards: the notice board, and the talk the journal keeps.
 func _town_talk(lv: Node, s: int, text: String, now: int) -> void:
+	var _qt := ValleyLife.QB()
+	_town_talk_q116(lv, s, text, now)
+	ValleyLife.QE("plot_life._town_talk", _qt)
+
+
+func _town_talk_q116(lv: Node, s: int, text: String, now: int) -> void:
 	var rw := (lv.get(&"session") as Object).get(&"realm_watch") as RealmWatch
 	if rw == null:
 		return
@@ -348,6 +480,12 @@ func _town_talk(lv: Node, s: int, text: String, now: int) -> void:
 
 ## What the plot asks next of the slot.
 func _next(lv: Node, s: int, now: int, first := false) -> void:
+	var _qt := ValleyLife.QB()
+	_next_q116(lv, s, now, first)
+	ValleyLife.QE("plot_life._next", _qt)
+
+
+func _next_q116(lv: Node, s: int, now: int, first := false) -> void:
 	var th := thread(lv)
 	var t := th.slot(s)
 	_st = _desk(lv).state(s)
@@ -370,14 +508,35 @@ func _next(lv: Node, s: int, now: int, first := false) -> void:
 # ------------------------------------------------------------------ names and words
 
 func _name(lv: Node, pid: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _name_q116(lv, pid)
+	ValleyLife.QE("plot_life._name", _qt)
+	return _qr
+
+
+func _name_q116(lv: Node, pid: int) -> String:
 	return String(_row(lv, pid).get("name", W("role.none")))
 
 
 func _role(lv: Node, pid: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _role_q116(lv, pid)
+	ValleyLife.QE("plot_life._role", _qt)
+	return _qr
+
+
+func _role_q116(lv: Node, pid: int) -> String:
 	return String(_row(lv, pid).get("role", "none"))
 
 
 func _row(lv: Node, pid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _row_q116(lv, pid)
+	ValleyLife.QE("plot_life._row", _qt)
+	return _qr
+
+
+func _row_q116(lv: Node, pid: int) -> Dictionary:
 	for p: Dictionary in _people:
 		if int(p.person) == pid:
 			return p
@@ -389,6 +548,13 @@ func _row(lv: Node, pid: int) -> Dictionary:
 
 
 func _vars(extra: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _vars_q116(extra)
+	ValleyLife.QE("plot_life._vars", _qt)
+	return _qr
+
+
+func _vars_q116(extra: Dictionary = {}) -> Dictionary:
 	var v := {"leader": String(_st.get("leader_name", "")), "ruler": String(_st.get("ruler_name", "")), "realm": String(_st.get("realm_name", "")),
 		"count": str(int(_st.get("members", 0))), "odds": pct(float(_st.get("strike", 0.0))), "leak": pct(float(_st.get("leak", 0.0))),
 		"sum": VoiceWords.money(int(_st.get("reward", 0)) * int(_st.get("cp_per_unit", 10)))}
@@ -399,6 +565,13 @@ func _vars(extra: Dictionary = {}) -> Dictionary:
 ## Why its leader wants the ruler gone: the two heaviest things the Chronicle has them hold against the ruler, what kind of person they are,
 ## and what is rotten in the realm. Never a guess.
 static func reasons(leader: Dictionary, st: Dictionary) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = reasons_q116(leader, st)
+	ValleyLife.QE("plot_life.reasons", _qt)
+	return _qr
+
+
+static func reasons_q116(leader: Dictionary, st: Dictionary) -> Array[String]:
 	var v := {"leader": String(st.get("leader_name", "")), "ruler": String(st.get("ruler_name", "")), "realm": String(st.get("realm_name", ""))}
 	var out: Array[String] = []
 	for e: Dictionary in leader.get("why", []) as Array:
@@ -427,14 +600,35 @@ static func reasons(leader: Dictionary, st: Dictionary) -> Array[String]:
 
 
 func _leader_row() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _leader_row_q116()
+	ValleyLife.QE("plot_life._leader_row", _qt)
+	return _qr
+
+
+func _leader_row_q116() -> Dictionary:
 	return _people[0] if not _people.is_empty() else {}
 
 
 static func _fact(k: String, text: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _fact_q116(k, text)
+	ValleyLife.QE("plot_life._fact", _qt)
+	return _qr
+
+
+static func _fact_q116(k: String, text: String) -> Dictionary:
 	return {"k": W("fact." + k), "v": text}
 
 
 static func _choice(id: String, text: String, hint: String, on := true) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _choice_q116(id, text, hint, on)
+	ValleyLife.QE("plot_life._choice", _qt)
+	return _qr
+
+
+static func _choice_q116(id: String, text: String, hint: String, on := true) -> Dictionary:
 	return {"id": id, "text": text, "hint": hint, "enabled": on}
 
 
@@ -442,6 +636,13 @@ static func _choice(id: String, text: String, hint: String, on := true) -> Dicti
 
 ## The card of `kind` as it would be shown now, {} when there is nothing to say.
 func spec(lv: Node, kind: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = spec_q116(lv, kind)
+	ValleyLife.QE("plot_life.spec", _qt)
+	return _qr
+
+
+func spec_q116(lv: Node, kind: String) -> Dictionary:
 	var s := _local(lv)
 	var t := thread(lv).slot(s)
 	if kind == "border":
@@ -484,6 +685,12 @@ func spec(lv: Node, kind: String) -> Dictionary:
 
 
 func _task_card(lv: Node, s: int, t: Dictionary, out: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_task_card_q116(lv, s, t, out)
+	ValleyLife.QE("plot_life._task_card", _qt)
+
+
+func _task_card_q116(lv: Node, s: int, t: Dictionary, out: Dictionary) -> void:
 	var pid := int(t.target)
 	var gift := gift_of(lv, s)
 	var plain := _odds_of(lv, s, pid, 4, 0)
@@ -503,12 +710,26 @@ func _task_card(lv: Node, s: int, t: Dictionary, out: Dictionary) -> void:
 
 ## What he can put in a hand: half his purse in tens, PlotDesk.GIFT_CP at most, nothing under GIFT_LEAST.
 static func gift_of(lv: Node, s: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = gift_of_q116(lv, s)
+	ValleyLife.QE("plot_life.gift_of", _qt)
+	return _qr
+
+
+static func gift_of_q116(lv: Node, s: int) -> int:
 	var mn := ValleyManor.of(lv.get(&"session"))
 	var half := (mn.purse_of(s) / 20) * 10 if mn != null else 0
 	return mini(half, PlotDesk.GIFT_CP) if half >= GIFT_LEAST else 0
 
 
 func _odds_of(lv: Node, s: int, pid: int, action: int, amount: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _odds_of_q116(lv, s, pid, action, amount)
+	ValleyLife.QE("plot_life._odds_of", _qt)
+	return _qr
+
+
+func _odds_of_q116(lv: Node, s: int, pid: int, action: int, amount: int) -> Dictionary:
 	for r: Dictionary in _ch(lv).call(&"plot_targets", _desk(lv).person_of(s), action, amount):
 		if int(r.person) == pid:
 			return r
@@ -516,6 +737,12 @@ func _odds_of(lv: Node, s: int, pid: int, action: int, amount: int) -> Dictionar
 
 
 func _news_card(n: Dictionary, kind: String, out: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_news_card_q116(n, kind, out)
+	ValleyLife.QE("plot_life._news_card", _qt)
+
+
+func _news_card_q116(n: Dictionary, kind: String, out: Dictionary) -> void:
 	var o := String(n.get("outcome", ""))
 	var v: Dictionary = (n.get("vars", {}) as Dictionary).duplicate()
 	v.merge({"sum": VoiceWords.money(int(n.get("paid", 0))), "price": VoiceWords.money(int(n.get("price", 0)) * 10), "place": String(n.get("place", "")), "name": String(n.get("by", "")),
@@ -542,6 +769,12 @@ func _news_card(n: Dictionary, kind: String, out: Dictionary) -> void:
 
 
 func open(lv: Node, kind: String) -> void:
+	var _qt := ValleyLife.QB()
+	open_q116(lv, kind)
+	ValleyLife.QE("plot_life.open", _qt)
+
+
+func open_q116(lv: Node, kind: String) -> void:
 	_st = _desk(lv).state(_local(lv))
 	var sp := spec(lv, kind)
 	if _card == null or not is_instance_valid(_card):
@@ -562,10 +795,23 @@ func open(lv: Node, kind: String) -> void:
 
 
 func card_kind() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = card_kind_q116()
+	ValleyLife.QE("plot_life.card_kind", _qt)
+	return _qr
+
+
+func card_kind_q116() -> String:
 	return _kind if _card != null and is_instance_valid(_card) and _card.is_open() else ""
 
 
 func _close(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_close_q116(lv)
+	ValleyLife.QE("plot_life._close", _qt)
+
+
+func _close_q116(lv: Node) -> void:
 	_kind = ""
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
@@ -574,6 +820,12 @@ func _close(lv: Node) -> void:
 
 
 func _on_choice(id: String, ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q116(id, ref)
+	ValleyLife.QE("plot_life._on_choice", _qt)
+
+
+func _on_choice_q116(id: String, ref: WeakRef) -> void:
 	var lv: Node = ref.get_ref() as Node
 	var kind := _kind
 	if lv == null or kind == "":
@@ -584,6 +836,12 @@ func _on_choice(id: String, ref: WeakRef) -> void:
 
 ## A card closed without a word: to an offer that is "give me time", then "no"; to a warning, "not yet"; news is news either way.
 func _on_dismissed(ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_dismissed_q116(ref)
+	ValleyLife.QE("plot_life._on_dismissed", _qt)
+
+
+func _on_dismissed_q116(ref: WeakRef) -> void:
 	var lv: Node = ref.get_ref() as Node
 	var kind := _kind
 	_kind = ""
@@ -601,6 +859,12 @@ func _on_dismissed(ref: WeakRef) -> void:
 
 ## The player's answer. Every act on the plot is PlotDesk's command to the Chronicle.
 func answer(lv: Node, s: int, kind: String, id: String) -> void:
+	var _qt := ValleyLife.QB()
+	answer_q116(lv, s, kind, id)
+	ValleyLife.QE("plot_life.answer", _qt)
+
+
+func answer_q116(lv: Node, s: int, kind: String, id: String) -> void:
 	var th := thread(lv)
 	var t := th.slot(s)
 	var desk := _desk(lv)
@@ -694,6 +958,12 @@ func answer(lv: Node, s: int, kind: String, id: String) -> void:
 
 ## "Let me win one more": whoever is left, whether the leader would dare tonight or not.
 func _next_target(lv: Node, s: int, now: int) -> void:
+	var _qt := ValleyLife.QB()
+	_next_target_q116(lv, s, now)
+	ValleyLife.QE("plot_life._next_target", _qt)
+
+
+func _next_target_q116(lv: Node, s: int, now: int) -> void:
 	var t := thread(lv).slot(s)
 	var rows: Array = _ch(lv).call(&"plot_targets", _desk(lv).person_of(s), 4, 0)
 	var who := PlotThread.pick_target(rows, t.get("asked_of", []))
@@ -715,6 +985,12 @@ const OUT_OF_TOWN_M := 45.0
 ## guard, card and release (ValleyLawLife), and the Chronicle frees him when the guard does (look); the banished is walked out onto the
 ## road, with the price on the one wanted record; the hanged lives on as nobody.
 func _serve(lv: Node, s: int, fate: String, v: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_serve_q116(lv, s, fate, v)
+	ValleyLife.QE("plot_life._serve", _qt)
+
+
+func _serve_q116(lv: Node, s: int, fate: String, v: Dictionary) -> void:
 	match fate:
 		"prison", "gallows":
 			var life := ValleyLawLife.of(lv)
@@ -735,6 +1011,12 @@ const TAKES_MIN := {"plead": 120, "friend": 360, "escape": 60}
 ## The guard's card of the lock-up (ValleyLawLife.open_cell) for one who sits there as a plotter: the sentence, and its ways out with the
 ## Chronicle's odds and prices.
 static func on_cell_card(lv: Node, s: int, spec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	on_cell_card_q116(lv, s, spec)
+	ValleyLife.QE("plot_life.on_cell_card", _qt)
+
+
+static func on_cell_card_q116(lv: Node, s: int, spec: Dictionary) -> void:
 	var desk := _desk(lv)
 	if desk == null or not _ch(lv).has_method(&"plot_friends"):
 		return
@@ -769,12 +1051,25 @@ static func on_cell_card(lv: Node, s: int, spec: Dictionary) -> void:
 
 
 static func _purse_of(lv: Node, s: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _purse_of_q116(lv, s)
+	ValleyLife.QE("plot_life._purse_of", _qt)
+	return _qr
+
+
+static func _purse_of_q116(lv: Node, s: int) -> int:
 	var mn := ValleyManor.of(lv.get(&"session"))
 	return mn.purse_of(s) if mn != null else 0
 
 
 ## A way out taken from the guard's card.
 func cell_answer(lv: Node, s: int, id: String) -> void:
+	var _qt := ValleyLife.QB()
+	cell_answer_q116(lv, s, id)
+	ValleyLife.QE("plot_life.cell_answer", _qt)
+
+
+func cell_answer_q116(lv: Node, s: int, id: String) -> void:
 	var desk := _desk(lv)
 	var life := ValleyLawLife.of(lv)
 	var lw := ValleyLaw.of(lv.get(&"session"))
@@ -834,6 +1129,12 @@ var _border_told := false
 var _guard := ""
 
 func _watch_border(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_watch_border_q116(lv)
+	ValleyLife.QE("plot_life._watch_border", _qt)
+
+
+func _watch_border_q116(lv: Node) -> void:
 	if String(_st.get("sentence", "")) != "exile" or bool(lv.get(&"_in_dungeon")):
 		_border_told = false
 		return
@@ -855,6 +1156,13 @@ func _watch_border(lv: Node) -> void:
 
 ## A guard has a banished man by the collar: the border's card, not the arrest's. False when he is not banished.
 static func stopped(lv: Node, guard: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = stopped_q116(lv, guard)
+	ValleyLife.QE("plot_life.stopped", _qt)
+	return _qr
+
+
+static func stopped_q116(lv: Node, guard: String) -> bool:
 	var me := of(lv)
 	if me == null or String(me._st.get("sentence", "")) != "exile":
 		return false
@@ -865,12 +1173,25 @@ static func stopped(lv: Node, guard: String) -> bool:
 
 
 func _border_vars(st: Dictionary, now: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _border_vars_q116(st, now)
+	ValleyLife.QE("plot_life._border_vars", _qt)
+	return _qr
+
+
+func _border_vars_q116(st: Dictionary, now: int) -> Dictionary:
 	return {"guard": _guard, "ruler": String(st.get("sentence_ruler_name", "")), "realm": String(st.get("sentence_realm_name", "")), "sum": VoiceWords.money(int(st.get("pardon_cp", 0))),
 		"days": VoiceWords.count(maxi(1, ceili(float(int(st.get("sentence_due", 0)) - now) / float(PlotThread.DAY))), "day")}
 
 
 ## The price is off his head: every charge is answered; what he broke out of is forgiven, and the watch gives back what it kept.
 static func _lift(lv: Node, s: int) -> void:
+	var _qt := ValleyLife.QB()
+	_lift_q116(lv, s)
+	ValleyLife.QE("plot_life._lift", _qt)
+
+
+static func _lift_q116(lv: Node, s: int) -> void:
 	var lw := ValleyLaw.of(lv.get(&"session"))
 	lw.answer_all(s)
 	if lw.owed_hours(s) > 0:
@@ -879,6 +1200,12 @@ static func _lift(lv: Node, s: int) -> void:
 
 
 func _border_card(lv: Node, s: int, out: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_border_card_q116(lv, s, out)
+	ValleyLife.QE("plot_life._border_card", _qt)
+
+
+func _border_card_q116(lv: Node, s: int, out: Dictionary) -> void:
 	var v := _border_vars(_st, _now(lv))
 	var rich := _purse_of(lv, s) >= int(_st.get("pardon_cp", 0))
 	out["title"] = W("border.title")
@@ -889,6 +1216,12 @@ func _border_card(lv: Node, s: int, out: Dictionary) -> void:
 
 
 func _put_out(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_put_out_q116(lv)
+	ValleyLife.QE("plot_life._put_out", _qt)
+
+
+func _put_out_q116(lv: Node) -> void:
 	var a := lv.get(&"player_actor") as Node3D
 	var m := ValleyWarCampaign.of(lv).messenger
 	if a == null or m == null:
@@ -905,6 +1238,12 @@ func _put_out(lv: Node) -> void:
 ## Hanged in the Chronicle, alive in the ditch: the slot takes up a new life there with no name, no friends and no office. (Defeat is never
 ## death here: ValleyDefeat; with an heir, "Ironman saves" hands the road on instead, as any death does.)
 func nameless(lv: Node, s: int) -> void:
+	var _qt := ValleyLife.QB()
+	nameless_q116(lv, s)
+	ValleyLife.QE("plot_life.nameless", _qt)
+
+
+func nameless_q116(lv: Node, s: int) -> void:
 	var fam := ValleyFamily.of(lv)
 	var gs: Object = (lv.get(&"session") as Object).get(&"game_session")
 	if bool(gs.get(&"ironman")) and not fam.heir_of(s).is_empty():
@@ -929,6 +1268,12 @@ func nameless(lv: Node, s: int) -> void:
 # ------------------------------------------------------------------ the journal
 
 func _journal(lv: Node, s: int, t: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_journal_q116(lv, s, t)
+	ValleyLife.QE("plot_life._journal", _qt)
+
+
+func _journal_q116(lv: Node, s: int, t: Dictionary) -> void:
 	var ql: Object = (lv.get(&"session") as Object).get(&"quest_log")
 	if ql == null or int(t.plot) == 0:
 		return
@@ -953,6 +1298,12 @@ func _journal(lv: Node, s: int, t: Dictionary) -> void:
 
 
 func _journal_over(lv: Node, s: int, plot: int, now: int) -> void:
+	var _qt := ValleyLife.QB()
+	_journal_over_q116(lv, s, plot, now)
+	ValleyLife.QE("plot_life._journal_over", _qt)
+
+
+func _journal_over_q116(lv: Node, s: int, plot: int, now: int) -> void:
 	var ql: Object = (lv.get(&"session") as Object).get(&"quest_log")
 	var qid := "plot:%d" % (plot & 0xFFFFFF)
 	if ql != null and ((ql.call(&"ensure_slot", s) as Dictionary).get("accepted", {}) as Dictionary).has(qid):
@@ -960,6 +1311,12 @@ func _journal_over(lv: Node, s: int, plot: int, now: int) -> void:
 
 
 func _say(lv: Node, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q116(lv, text)
+	ValleyLife.QE("plot_life._say", _qt)
+
+
+func _say_q116(lv: Node, text: String) -> void:
 	if text == "":
 		return
 	said.append({"tick": _now(lv), "kind": "line", "text": text})
@@ -973,6 +1330,13 @@ func _say(lv: Node, text: String) -> void:
 # ------------------------------------------------------------------ the bodies
 
 func _body(kind: String) -> WarMessenger.Person:
+	var _qt := ValleyLife.QB()
+	var _qr: WarMessenger.Person = _body_q116(kind)
+	ValleyLife.QE("plot_life._body", _qt)
+	return _qr
+
+
+func _body_q116(kind: String) -> WarMessenger.Person:
 	for p: WarMessenger.Person in bodies:
 		if p.kind == kind and p.state != "leaving":
 			return p
@@ -981,12 +1345,25 @@ func _body(kind: String) -> WarMessenger.Person:
 
 ## Whoever of `kind` ("" for all) spoke goes home.
 func _done_speaking(kind: String) -> void:
+	var _qt := ValleyLife.QB()
+	_done_speaking_q116(kind)
+	ValleyLife.QE("plot_life._done_speaking", _qt)
+
+
+func _done_speaking_q116(kind: String) -> void:
 	for p: WarMessenger.Person in bodies:
 		if kind == "" or p.kind == kind:
 			p.turn_to("leaving")
 
 
 func _new_body(kind: String, pid: int, at: Vector3, state: String) -> WarMessenger.Person:
+	var _qt := ValleyLife.QB()
+	var _qr: WarMessenger.Person = _new_body_q116(kind, pid, at, state)
+	ValleyLife.QE("plot_life._new_body", _qt)
+	return _qr
+
+
+func _new_body_q116(kind: String, pid: int, at: Vector3, state: String) -> WarMessenger.Person:
 	var p := WarMessenger.Person.new()
 	_ids += 1
 	p.id = _ids
@@ -1000,6 +1377,12 @@ func _new_body(kind: String, pid: int, at: Vector3, state: String) -> WarMesseng
 
 ## Who should be in the town now, twice a second.
 func _sync_bodies(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_bodies_q116(lv)
+	ValleyLife.QE("plot_life._sync_bodies", _qt)
+
+
+func _sync_bodies_q116(lv: Node) -> void:
 	var s := _local(lv)
 	var th := thread(lv)
 	var t := th.slot(s)
@@ -1053,6 +1436,12 @@ func _sync_bodies(lv: Node) -> void:
 
 
 func _stand(lv: Node, kind: String, pid: int, at: Vector3, face: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_stand_q116(lv, kind, pid, at, face)
+	ValleyLife.QE("plot_life._stand", _qt)
+
+
+func _stand_q116(lv: Node, kind: String, pid: int, at: Vector3, face: Vector3) -> void:
 	var m := ValleyWarCampaign.of(lv).messenger
 	var taken: Array[Vector2] = []
 	for p: WarMessenger.Person in bodies:
@@ -1063,6 +1452,12 @@ func _stand(lv: Node, kind: String, pid: int, at: Vector3, face: Vector3) -> voi
 
 
 func _walk(lv: Node, p: WarMessenger.Person, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_walk_q116(lv, p, dt)
+	ValleyLife.QE("plot_life._walk", _qt)
+
+
+func _walk_q116(lv: Node, p: WarMessenger.Person, dt: float) -> void:
 	var a := lv.get(&"player_actor") as Node3D
 	var m := ValleyWarCampaign.of(lv).messenger
 	if a == null or m == null or p.state == "waiting" or card_kind() != "":
@@ -1101,6 +1496,12 @@ func _walk(lv: Node, p: WarMessenger.Person, dt: float) -> void:
 
 ## Their bodies: parties of one, by the road's own view, as WarMessenger's are.
 func _draw(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_draw_q116(lv, dt)
+	ValleyLife.QE("plot_life._draw", _qt)
+
+
+func _draw_q116(lv: Node, dt: float) -> void:
 	if not StandIns.shown():
 		return
 	var m := ValleyWarCampaign.of(lv).messenger
@@ -1125,6 +1526,13 @@ func _draw(lv: Node, dt: float) -> void:
 # ------------------------------------------------------------------ the interact key
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q116(lv, pos, _fwd)
+	ValleyLife.QE("plot_life.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q116(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	if card_kind() != "":
 		return out
@@ -1135,10 +1543,24 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q116(lv, t)
+	ValleyLife.QE("plot_life.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q116(lv: Node, t: Dictionary) -> String:
 	return "[@interact] " + W("prompt." + String(t.get("plot_kind", "")), {"name": _name(lv, int(t.get("person", 0)))})
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q116(lv, t)
+	ValleyLife.QE("plot_life.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q116(lv: Node, t: Dictionary) -> bool:
 	var kind := String(t.get("plot_kind", ""))
 	if kind == "" or _body(kind) == null:
 		return false

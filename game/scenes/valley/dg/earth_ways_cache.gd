@@ -17,10 +17,24 @@ var _hole_seen := Vector3.INF
 
 
 static func num(key: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = num_q47(key)
+	ValleyLife.QE("earth_ways_cache.num", _qt)
+	return _qr
+
+
+static func num_q47(key: String) -> float:
 	return EarthWays.num("cache", key)
 
 
 func hoard_pos(lv: Node) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = hoard_pos_q47(lv)
+	ValleyLife.QE("earth_ways_cache.hoard_pos", _qt)
+	return _qr
+
+
+func hoard_pos_q47(lv: Node) -> Vector3:
 	var w: Object = lv.get(&"world")
 	if _world != w.get_instance_id():
 		_world = w.get_instance_id()
@@ -32,16 +46,37 @@ func hoard_pos(lv: Node) -> Vector3:
 
 
 func _pit(lv: Node, at: Vector3, half: float, deep: float) -> Array[Vector3i]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Vector3i] = _pit_q47(lv, at, half, deep)
+	ValleyLife.QE("earth_ways_cache._pit", _qt)
+	return _qr
+
+
+func _pit_q47(lv: Node, at: Vector3, half: float, deep: float) -> Array[Vector3i]:
 	var p := Vector3(at.x, EarthWaysEarth.base_y(lv, at.x, at.z), at.z)
 	return EarthWaysEarth.in_ground(lv, EarthWaysEarth.slab(p, Vector3(1.0, 0.0, 0.0), -half, half, half, p.y + 0.5, p.y - deep))
 
 
 ## The chest lies a step beside the cairn.
 func hoard_pit(lv: Node) -> Array[Vector3i]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Vector3i] = hoard_pit_q47(lv)
+	ValleyLife.QE("earth_ways_cache.hoard_pit", _qt)
+	return _qr
+
+
+func hoard_pit_q47(lv: Node) -> Array[Vector3i]:
 	return _pit(lv, hoard_pos(lv) + Vector3(1.4, 0.0, 0.0), num("half_m"), num("deep_m"))
 
 
 func _caches(lv: Node, slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _caches_q47(lv, slot)
+	ValleyLife.QE("earth_ways_cache._caches", _qt)
+	return _qr
+
+
+func _caches_q47(lv: Node, slot: int) -> Array:
 	var ss := EarthWays.state(lv).of_slot(slot)
 	if not (ss.get("caches") is Array):
 		ss["caches"] = []
@@ -49,15 +84,36 @@ func _caches(lv: Node, slot: int) -> Array:
 
 
 func _cache_pos(c: Dictionary) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _cache_pos_q47(c)
+	ValleyLife.QE("earth_ways_cache._cache_pos", _qt)
+	return _qr
+
+
+func _cache_pos_q47(c: Dictionary) -> Vector3:
 	return EarthWaysEarth.centre_of(Vector3i(int(c.x), int(c.y), int(c.z)))
 
 
 func ew_changes(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = ew_changes_q47(lv)
+	ValleyLife.QE("earth_ways_cache.ew_changes", _qt)
+	return _qr
+
+
+func ew_changes_q47(lv: Node) -> int:
 	return EarthWays.of(lv).ditch.changes() + EarthWays.state(lv).load_seq * 1000000
 
 
 ## The hole the player stands at (before him, or at his feet): its deepest point near by, or INF.
 func hole_at(lv: Node, pos: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = hole_at_q47(lv, pos)
+	ValleyLife.QE("earth_ways_cache.hole_at", _qt)
+	return _qr
+
+
+func hole_at_q47(lv: Node, pos: Vector3) -> Vector3:
 	if EarthWaysEarth.node(lv) == null:
 		return Vector3.INF
 	var best := Vector3.INF
@@ -79,6 +135,13 @@ func hole_at(lv: Node, pos: Vector3) -> Vector3:
 # ------------------------------------------------------------------ the key and the cards
 
 func candidates(lv: Node, pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = candidates_q47(lv, pos)
+	ValleyLife.QE("earth_ways_cache.candidates", _qt)
+	return _qr
+
+
+func candidates_q47(lv: Node, pos: Vector3) -> Array:
 	var slot := EarthWays.slot_of(lv)
 	var out: Array = []
 	for c: Dictionary in _caches(lv, slot):
@@ -103,6 +166,13 @@ func candidates(lv: Node, pos: Vector3) -> Array:
 
 ## The holes the other ways speak for: the burying ground, the lock-up, the sap.
 func _others_ground(lv: Node, pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _others_ground_q47(lv, pos)
+	ValleyLife.QE("earth_ways_cache._others_ground", _qt)
+	return _qr
+
+
+func _others_ground_q47(lv: Node, pos: Vector3) -> bool:
 	var ew := EarthWays.of(lv)
 	var pts: Array = []
 	var g := ew.grave.places(lv)
@@ -120,6 +190,13 @@ func _others_ground(lv: Node, pos: Vector3) -> bool:
 
 
 func _goods(lv: Node, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _goods_q47(lv, slot)
+	ValleyLife.QE("earth_ways_cache._goods", _qt)
+	return _qr
+
+
+func _goods_q47(lv: Node, slot: int) -> Dictionary:
 	var out := {}
 	var surf: ValleySurfaces = (lv.get(&"session") as Object).get(&"surfaces")
 	var inv: Dictionary = surf.player_state(slot).get("inventory", {})
@@ -130,6 +207,13 @@ func _goods(lv: Node, slot: int) -> Dictionary:
 
 
 static func _count(d: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _count_q47(d)
+	ValleyLife.QE("earth_ways_cache._count", _qt)
+	return _qr
+
+
+static func _count_q47(d: Dictionary) -> int:
 	var n := 0
 	for k: Variant in d:
 		n += int(d[k])
@@ -137,6 +221,13 @@ static func _count(d: Dictionary) -> int:
 
 
 func card(lv: Node, slot: int, ref: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = card_q47(lv, slot, ref)
+	ValleyLife.QE("earth_ways_cache.card", _qt)
+	return _qr
+
+
+func card_q47(lv: Node, slot: int, ref: Dictionary) -> Dictionary:
 	var id := String(ref.get("ref", ""))
 	var t := EarthWays.best_tool(lv, slot)
 	var leave := {"id": "leave", "text": EarthWays.word("mound_leave"), "enabled": true, "hint": ""}
@@ -173,6 +264,13 @@ func card(lv: Node, slot: int, ref: Dictionary) -> Dictionary:
 
 
 func choose(lv: Node, slot: int, ref: Dictionary, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q47(lv, slot, ref, id)
+	ValleyLife.QE("earth_ways_cache.choose", _qt)
+	return _qr
+
+
+func choose_q47(lv: Node, slot: int, ref: Dictionary, id: String) -> Dictionary:
 	if id == "dig":
 		return {"line": dig_spell(lv, slot)}
 	if id == "open":
@@ -187,6 +285,13 @@ func choose(lv: Node, slot: int, ref: Dictionary, id: String) -> Dictionary:
 # ------------------------------------------------------------------ the buried chest
 
 func dig_spell(lv: Node, slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = dig_spell_q47(lv, slot)
+	ValleyLife.QE("earth_ways_cache.dig_spell", _qt)
+	return _qr
+
+
+func dig_spell_q47(lv: Node, slot: int) -> String:
 	var t := EarthWays.best_tool(lv, slot)
 	if t == "":
 		return EarthWays.word("hoard_need")
@@ -203,6 +308,13 @@ func dig_spell(lv: Node, slot: int) -> String:
 
 
 func open_hoard(lv: Node, slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = open_hoard_q47(lv, slot)
+	ValleyLife.QE("earth_ways_cache.open_hoard", _qt)
+	return _qr
+
+
+func open_hoard_q47(lv: Node, slot: int) -> String:
 	var h := EarthWays.state(lv).part("hoard")
 	if int(h.get("taken", 0)) == 1 or EarthWaysEarth.gone(lv, hoard_pit(lv)) < 0.95:
 		return ""
@@ -220,6 +332,13 @@ func open_hoard(lv: Node, slot: int) -> String:
 # ------------------------------------------------------------------ his own
 
 func _own(lv: Node, slot: int, id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _own_q47(lv, slot, id)
+	ValleyLife.QE("earth_ways_cache._own", _qt)
+	return _qr
+
+
+func _own_q47(lv: Node, slot: int, id: int) -> Dictionary:
 	for c: Dictionary in _caches(lv, slot):
 		if int(c.id) == id:
 			return c
@@ -228,12 +347,26 @@ func _own(lv: Node, slot: int, id: int) -> Dictionary:
 
 ## The earth over a cache, half a metre round it.
 func _own_pit(lv: Node, c: Dictionary) -> Array[Vector3i]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Vector3i] = _own_pit_q47(lv, c)
+	ValleyLife.QE("earth_ways_cache._own_pit", _qt)
+	return _qr
+
+
+func _own_pit_q47(lv: Node, c: Dictionary) -> Array[Vector3i]:
 	var p := _cache_pos(c)
 	return EarthWaysEarth.in_ground(lv, EarthWaysEarth.slab(p, Vector3(1.0, 0.0, 0.0), -0.4, 0.4, 0.4, EarthWaysEarth.base_y(lv, p.x, p.z) + 0.25, p.y - 0.1))
 
 
 ## Coin and goods go into the hole at `at` and the earth over them. Whoever stands in it is set beside it first.
 func bury(lv: Node, slot: int, at: Vector3, cp: int, goods: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = bury_q47(lv, slot, at, cp, goods)
+	ValleyLife.QE("earth_ways_cache.bury", _qt)
+	return _qr
+
+
+func bury_q47(lv: Node, slot: int, at: Vector3, cp: int, goods: Dictionary) -> String:
 	var list := _caches(lv, slot)
 	if not at.is_finite() or list.size() >= int(num("own_max")) or (cp <= 0 and goods.is_empty()) \
 			or EarthWaysEarth.dug_depth(lv, at.x, at.z) < num("own_depth_m") - 0.01:
@@ -251,6 +384,13 @@ func bury(lv: Node, slot: int, at: Vector3, cp: int, goods: Dictionary) -> Strin
 
 ## Coin and goods leave the pack for the place `cell`. `room` 1: it is a cellar, and nothing is put over them.
 func _lay_down(lv: Node, slot: int, cell: Vector3i, cp: int, goods: Dictionary, room: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _lay_down_q47(lv, slot, cell, cp, goods, room)
+	ValleyLife.QE("earth_ways_cache._lay_down", _qt)
+	return _qr
+
+
+func _lay_down_q47(lv: Node, slot: int, cell: Vector3i, cp: int, goods: Dictionary, room: int) -> bool:
 	if cp > 0 and not EarthWays.pay(lv, slot, -cp):
 		return false
 	var fish := mini(ValleyLand.of(lv)._unsalted(slot), int(goods.get(FISH, 0)))
@@ -271,6 +411,13 @@ func _lay_down(lv: Node, slot: int, cell: Vector3i, cp: int, goods: Dictionary, 
 
 ## Puts coin and goods by in the cellar he stands in.
 func put_by(lv: Node, slot: int, at: Vector3, cp: int, goods: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = put_by_q47(lv, slot, at, cp, goods)
+	ValleyLife.QE("earth_ways_cache.put_by", _qt)
+	return _qr
+
+
+func put_by_q47(lv: Node, slot: int, at: Vector3, cp: int, goods: Dictionary) -> String:
 	if _caches(lv, slot).size() >= int(num("own_max")) or (cp <= 0 and goods.is_empty()) or EarthWays.of(lv).cellar.room_at(lv, at).is_empty():
 		return ""
 	if not _lay_down(lv, slot, EarthWaysEarth.cell_of(at + Vector3(0.0, 0.05, 0.0)), cp, goods, 1):
@@ -280,12 +427,26 @@ func put_by(lv: Node, slot: int, at: Vector3, cp: int, goods: Dictionary) -> Str
 
 ## Has the food in it gone bad? In a cellar it keeps; in a hole in the ground it has some days.
 func spoilt(lv: Node, c: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = spoilt_q47(lv, c)
+	ValleyLife.QE("earth_ways_cache.spoilt", _qt)
+	return _qr
+
+
+func spoilt_q47(lv: Node, c: Dictionary) -> bool:
 	if int((c.goods as Dictionary).get(FISH, 0)) <= 0 or EarthWays.tick_of(lv) - int(c.tick) < int(num("hole_days") * 1440.0):
 		return false
 	return int(c.get("room", 0)) != 1 or not EarthWays.of(lv).cellar.stands(lv, c)
 
 
 func what_words(c: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = what_words_q47(c)
+	ValleyLife.QE("earth_ways_cache.what_words", _qt)
+	return _qr
+
+
+func what_words_q47(c: Dictionary) -> String:
 	var parts: Array[String] = []
 	if int(c.cp) > 0:
 		parts.append(VoiceWords.money(int(c.cp)))
@@ -295,6 +456,13 @@ func what_words(c: Dictionary) -> String:
 
 
 func take(lv: Node, slot: int, id: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = take_q47(lv, slot, id)
+	ValleyLife.QE("earth_ways_cache.take", _qt)
+	return _qr
+
+
+func take_q47(lv: Node, slot: int, id: int) -> String:
 	var c := _own(lv, slot, id)
 	if c.is_empty():
 		return ""
@@ -325,6 +493,12 @@ func take(lv: Node, slot: int, id: int) -> String:
 
 
 func _beside(lv: Node, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_beside_q47(lv, at)
+	ValleyLife.QE("earth_ways_cache._beside", _qt)
+
+
+func _beside_q47(lv: Node, at: Vector3) -> void:
 	var a := lv.get(&"player_actor") as Node3D
 	if a == null or EarthWaysEarth.dug_depth(lv, a.global_position.x, a.global_position.z) < 0.2:
 		return
@@ -337,6 +511,12 @@ func _beside(lv: Node, at: Vector3) -> void:
 
 
 func tick(lv: Node, _slot: int, _ew: EarthWays) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q47(lv, _slot, _ew)
+	ValleyLife.QE("earth_ways_cache.tick", _qt)
+
+
+func tick_q47(lv: Node, _slot: int, _ew: EarthWays) -> void:
 	if DisplayServer.get_name() == "headless" or (_props != null and is_instance_valid(_props)):
 		return
 	var h := hoard_pos(lv)

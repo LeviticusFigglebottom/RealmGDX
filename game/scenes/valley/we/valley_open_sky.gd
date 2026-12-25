@@ -45,24 +45,52 @@ var _over_turn := -1
 # ------------------------------------------------------------------ what others ask
 
 static func of(host: Object) -> ValleyOpenSky:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyOpenSky = of_q95(host)
+	ValleyLife.QE("valley_open_sky.of", _qt)
+	return _qr
+
+
+static func of_q95(host: Object) -> ValleyOpenSky:
 	var vl := ValleyLife.of(host as Node) if host is Node and is_instance_valid(host) else null
 	return vl.provider(NAME) as ValleyOpenSky if vl != null else null
 
 
 ## NeedsSim's heat_load for the player now.
 static func load_of(host: Object) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = load_of_q95(host)
+	ValleyLife.QE("valley_open_sky.load_of", _qt)
+	return _qr
+
+
+static func load_of_q95(host: Object) -> float:
 	var o := of(host)
 	return o.heat_load if o != null else 0.0
 
 
 ## The air (C) as his thirst has it.
 static func thirst_c(host: Object, air: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = thirst_c_q95(host, air)
+	ValleyLife.QE("valley_open_sky.thirst_c", _qt)
+	return _qr
+
+
+static func thirst_c_q95(host: Object, air: float) -> float:
 	var o := of(host)
 	return WeOpenSky.thirst_c(air, o.shade, o.heat_load) if o != null else air
 
 
 ## The share of his pace a gale leaves somebody going `way` (1.0 where the country is off).
 static func gale_of(host: Object, way: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = gale_of_q95(host, way)
+	ValleyLife.QE("valley_open_sky.gale_of", _qt)
+	return _qr
+
+
+static func gale_of_q95(host: Object, way: Vector3) -> float:
 	if _design(host) == null:
 		return 1.0
 	return WeOpenSky.gale_pace(host, way)
@@ -71,33 +99,74 @@ static func gale_of(host: Object, way: Vector3) -> float:
 ## What the gale leaves of HIS pace now (the sign goes by it): on his own feet or by the horse under him, not by one that
 ## stands in the stable.
 static func felt(host: Object, share: float) -> void:
+	var _qt := ValleyLife.QB()
+	felt_q95(host, share)
+	ValleyLife.QE("valley_open_sky.felt", _qt)
+
+
+static func felt_q95(host: Object, share: float) -> void:
 	var o := of(host) if _design(host) != null else null
 	if o != null:
 		o._against = share
 
 
 static func _design(host: Object) -> RegionDesign:
+	var _qt := ValleyLife.QB()
+	var _qr: RegionDesign = _design_q95(host)
+	ValleyLife.QE("valley_open_sky._design", _qt)
+	return _qr
+
+
+static func _design_q95(host: Object) -> RegionDesign:
 	var w: Variant = host.get(&"world") if host != null and is_instance_valid(host) else null
 	var r: Variant = (w as Object).get(&"region") if w is Object and is_instance_valid(w) else null
 	return (r as Object).get(&"design") as RegionDesign if r is Object and is_instance_valid(r) else null
 
 
 static func word(key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q95(key)
+	ValleyLife.QE("valley_open_sky.word", _qt)
+	return _qr
+
+
+static func word_q95(key: String) -> String:
 	return String((WeWeatherLife.doc().get("country", {}) as Dictionary).get(key, ""))
 
 
 static func _row(key: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _row_q95(key)
+	ValleyLife.QE("valley_open_sky._row", _qt)
+	return _qr
+
+
+static func _row_q95(key: String) -> Dictionary:
 	return (WeWeatherLife.doc().get("country", {}) as Dictionary).get(key, {})
 
 
 ## A land's own name, as said in a sentence ("the highland moor").
 static func land_name(ws: WeatherClimateSim, bid: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = land_name_q95(ws, bid)
+	ValleyLife.QE("valley_open_sky.land_name", _qt)
+	return _qr
+
+
+static func land_name_q95(ws: WeatherClimateSim, bid: String) -> String:
 	return String(ws.get_biome_meta(bid).get("name", bid.replace("_", " "))).to_lower()
 
 
 ## What a traveller says who is asked about the weather: what truly comes here, and what lies over the land ahead of him
 ## or, when it is the same there, nothing more.
 static func traveller_says(host: Object, who: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = traveller_says_q95(host, who)
+	ValleyLife.QE("valley_open_sky.traveller_says", _qt)
+	return _qr
+
+
+static func traveller_says_q95(host: Object, who: int) -> String:
 	var we := WeWeatherLife.on(host)
 	if we == null:
 		return ""
@@ -117,6 +186,12 @@ static func traveller_says(host: Object, who: int) -> String:
 # ------------------------------------------------------------------ the valley's tick
 
 func on_loaded(_lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	on_loaded_q95(_lv)
+	ValleyLife.QE("valley_open_sky.on_loaded", _qt)
+
+
+func on_loaded_q95(_lv: Node) -> void:
 	pending = {}
 	_done = -1
 	_land = ""
@@ -128,6 +203,12 @@ func on_loaded(_lv: Node) -> void:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q95(lv, dt)
+	ValleyLife.QE("valley_open_sky.on_valley_tick", _qt)
+
+
+func on_valley_tick_q95(lv: Node, dt: float) -> void:
 	_quiet = maxf(0.0, _quiet - dt)
 	if not pending.is_empty() and bool(pending["warned"]):
 		pending["left"] = float(pending["left"]) - dt
@@ -160,6 +241,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 
 func _rest(a: RigActor) -> void:
+	var _qt := ValleyLife.QB()
+	_rest_q95(a)
+	ValleyLife.QE("valley_open_sky._rest", _qt)
+
+
+func _rest_q95(a: RigActor) -> void:
 	heat_load = 0.0
 	pending = {}
 	danger = &""
@@ -168,11 +255,24 @@ func _rest(a: RigActor) -> void:
 
 
 func _hour(lv: Node) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _hour_q95(lv)
+	ValleyLife.QE("valley_open_sky._hour", _qt)
+	return _qr
+
+
+func _hour_q95(lv: Node) -> float:
 	return float(posmod(ValleyOrientation.visible_minute(lv), 1440)) / 60.0
 
 
 ## The trees by him, the ground round him, and whether anything stands between him and the sun.
 func _look_round(lv: Node, w: ValleyWorld, a: RigActor) -> void:
+	var _qt := ValleyLife.QB()
+	_look_round_q95(lv, w, a)
+	ValleyLife.QE("valley_open_sky._look_round", _qt)
+
+
+func _look_round_q95(lv: Node, w: ValleyWorld, a: RigActor) -> void:
 	var p := a.global_position
 	trees = trees_near(w, p, 20.0)
 	stand = WeOpenSky.standing(Callable(w, &"terrain_y_at"), p)
@@ -183,6 +283,13 @@ func _look_round(lv: Node, w: ValleyWorld, a: RigActor) -> void:
 
 ## How far (m) each tree within `reach` stands, nearest first.
 static func trees_near(w: ValleyWorld, p: Vector3, reach: float) -> PackedFloat32Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedFloat32Array = trees_near_q95(w, p, reach)
+	ValleyLife.QE("valley_open_sky.trees_near", _qt)
+	return _qr
+
+
+static func trees_near_q95(w: ValleyWorld, p: Vector3, reach: float) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	var v := w.overworld as VoxelOverworld if w != null and is_instance_valid(w.overworld) else null
 	if v == null:
@@ -201,6 +308,12 @@ static func trees_near(w: ValleyWorld, p: Vector3, reach: float) -> PackedFloat3
 
 
 func _hud_say(lv: Node, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_hud_say_q95(lv, text)
+	ValleyLife.QE("valley_open_sky._hud_say", _qt)
+
+
+func _hud_say_q95(lv: Node, text: String) -> void:
 	if text == "":
 		return
 	said.append(text)
@@ -214,6 +327,13 @@ func _hud_say(lv: Node, text: String) -> void:
 ## Whether something else is up to be read: the place he has just left or reached, a found thing, whatever was said to him. The sky
 ## can wait for it: its word comes when that one is gone, and is not lost.
 func _others_speak(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _others_speak_q95(lv)
+	ValleyLife.QE("valley_open_sky._others_speak", _qt)
+	return _qr
+
+
+func _others_speak_q95(lv: Node) -> bool:
 	if planted_over:
 		return false
 	var h: Variant = lv.get(&"hud")
@@ -222,6 +342,13 @@ func _others_speak(lv: Node) -> bool:
 
 ## A sign, once for each `when` (a day, a turn of the weather); none on the heels of another, nor over anybody else's word. True when it was told.
 func _sign(lv: Node, key: String, when: int, text: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _sign_q95(lv, key, when, text)
+	ValleyLife.QE("valley_open_sky._sign", _qt)
+	return _qr
+
+
+func _sign_q95(lv: Node, key: String, when: int, text: String) -> bool:
 	if text == "" or _quiet > 0.0 or int(_told.get(key, -1)) == when or _others_speak(lv):
 		return false
 	_told[key] = when
@@ -233,6 +360,12 @@ func _sign(lv: Node, key: String, when: int, text: String) -> bool:
 # ------------------------------------------------------------------ heat
 
 func _heat(lv: Node, s: ValleySession, a: RigActor) -> void:
+	var _qt := ValleyLife.QB()
+	_heat_q95(lv, s, a)
+	ValleyLife.QE("valley_open_sky._heat", _qt)
+
+
+func _heat_q95(lv: Node, s: ValleySession, a: RigActor) -> void:
 	var slot := int(lv.get(&"local_slot"))
 	var hb := a.carrier as HorseBody
 	var way := hb.velocity() if hb != null else a.velocity
@@ -263,6 +396,13 @@ func _heat(lv: Node, s: ValleySession, a: RigActor) -> void:
 
 ## The word beside his bars while the heat is on him ("" when it is not).
 static func hud_word(needs_state: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = hud_word_q95(needs_state)
+	ValleyLife.QE("valley_open_sky.hud_word", _qt)
+	return _qr
+
+
+static func hud_word_q95(needs_state: Dictionary) -> String:
 	var heat := float(needs_state.get("heat", 0.0))
 	var h := WeOpenSky.rules("heat")
 	if heat < float(h.get("felt", 35.0)):
@@ -273,6 +413,12 @@ static func hud_word(needs_state: Dictionary) -> String:
 # ------------------------------------------------------------------ lightning
 
 func _storm(lv: Node, s: ValleySession, w: ValleyWorld, a: RigActor, open: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_storm_q95(lv, s, w, a, open)
+	ValleyLife.QE("valley_open_sky._storm", _qt)
+
+
+func _storm_q95(lv: Node, s: ValleySession, w: ValleyWorld, a: RigActor, open: bool) -> void:
 	var chance := WeOpenSky.strike_chance(s)
 	var now := ValleyOrientation.visible_minute(lv)
 	if chance <= 0.0:
@@ -312,6 +458,12 @@ func _storm(lv: Node, s: ValleySession, w: ValleyWorld, a: RigActor, open: bool)
 
 
 func _warn(lv: Node, a: RigActor, hb: HorseBody) -> void:
+	var _qt := ValleyLife.QB()
+	_warn_q95(lv, a, hb)
+	ValleyLife.QE("valley_open_sky._warn", _qt)
+
+
+func _warn_q95(lv: Node, a: RigActor, hb: HorseBody) -> void:
 	_hud_say(lv, word(("hum_tree" if danger == &"tree" else "hum") + ("_ride" if hb != null else "")))
 	var ab: Variant = lv.get(&"audio_bridge")
 	if ab is WorldAudioBridge and is_instance_valid(ab):
@@ -322,6 +474,12 @@ func _warn(lv: Node, a: RigActor, hb: HorseBody) -> void:
 
 ## The horse shies: a swerve from where it comes from and, at the hum, her own cry.
 func _shy(hb: HorseBody, cry: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_shy_q95(hb, cry)
+	ValleyLife.QE("valley_open_sky._shy", _qt)
+
+
+func _shy_q95(hb: HorseBody, cry: bool) -> void:
 	hb.shy(1.0 if (int(pending.get("at", 0)) & 1) == 0 else -1.0)
 	var voice := hb.get_node_or_null(^"Voice") as HorseVoice
 	if cry and voice != null:
@@ -329,6 +487,12 @@ func _shy(hb: HorseBody, cry: bool) -> void:
 
 
 func _fall(lv: Node, w: ValleyWorld, a: RigActor, hb: HorseBody) -> void:
+	var _qt := ValleyLife.QB()
+	_fall_q95(lv, w, a, hb)
+	ValleyLife.QE("valley_open_sky._fall", _qt)
+
+
+func _fall_q95(lv: Node, w: ValleyWorld, a: RigActor, hb: HorseBody) -> void:
 	var at := int(pending["at"])
 	var hit := danger != &""
 	var spot: Vector3 = a.global_position if hit else _beside(w, a.global_position, pending["spot"], bool(pending["warned"]), at)
@@ -354,6 +518,13 @@ func _fall(lv: Node, w: ValleyWorld, a: RigActor, hb: HorseBody) -> void:
 
 ## Where the bolt goes that does not find him: the height he left when he is well off it, else the highest ground about.
 func _beside(w: ValleyWorld, me: Vector3, left: Vector3, warned: bool, at: int) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _beside_q95(w, me, left, warned, at)
+	ValleyLife.QE("valley_open_sky._beside", _qt)
+	return _qr
+
+
+func _beside_q95(w: ValleyWorld, me: Vector3, left: Vector3, warned: bool, at: int) -> Vector3:
 	var near: Array = WeOpenSky.rules("storm").get("near_m", [18.0, 60.0])
 	if warned and Vector2(left.x - me.x, left.z - me.z).length() >= float(near[0]) * 0.6:
 		return left
@@ -374,6 +545,12 @@ func _beside(w: ValleyWorld, me: Vector3, left: Vector3, warned: bool, at: int) 
 
 @warning_ignore("integer_division")
 func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: RegionDesign, open: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_signs_q95(lv, s, _w, a, design, open)
+	ValleyLife.QE("valley_open_sky._signs", _qt)
+
+
+func _signs_q95(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: RegionDesign, open: bool) -> void:
 	var ws := s.weather_sim
 	var now := ValleyOrientation.visible_minute(lv)
 	if _against < 0.88:                              # between the houses too: it slows him there as well
@@ -429,12 +606,25 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 
 ## The warmth (C) the middle of this day has in this land under this sky.
 static func noon_heat(ws: WeatherClimateSim) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = noon_heat_q95(ws)
+	ValleyLife.QE("valley_open_sky.noon_heat", _qt)
+	return _qr
+
+
+static func noon_heat_q95(ws: WeatherClimateSim) -> float:
 	var t := float(ws.get_biome_seasonal_profile(ws.surface_land(), ws.season_index)["mean_day_temp_dc"]) / 10.0
 	return maxf(t, 36.0) if ws.weather_state == "heatwave" else t
 
 
 ## The cloud, mist or dark line over the land ahead, drawn far off (none headless).
 func _show_cap(lv: Node, row: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_show_cap_q95(lv, row)
+	ValleyLife.QE("valley_open_sky._show_cap", _qt)
+
+
+func _show_cap_q95(lv: Node, row: Dictionary) -> void:
 	if row.is_empty():
 		if cap != null and is_instance_valid(cap):
 			cap.put(Vector3.ZERO, "")

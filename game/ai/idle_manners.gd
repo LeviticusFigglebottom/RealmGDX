@@ -87,6 +87,13 @@ const SAID := {
 ## `t` the person's own seconds; `right`, `left`: that hand is free. Changes `p` in place. `rig`: whose body it is; while a
 ## line of his says what he does, he does that and nothing of his own.
 static func apply(p: Dictionary, look: NpcLook, t: float, right := true, left := true, rig: VoxelRig = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = apply_q18(p, look, t, right, left, rig)
+	ValleyLife.QE("idle_manners.apply", _qt)
+	return _qr
+
+
+static func apply_q18(p: Dictionary, look: NpcLook, t: float, right := true, left := true, rig: VoxelRig = null) -> Dictionary:
 	if look == null or float((p.get(&"plant", Vector3.ZERO) as Vector3).x) < 0.5:
 		return p                                # he walks, sits or fights
 	if rig != null:
@@ -119,6 +126,12 @@ static func apply(p: Dictionary, look: NpcLook, t: float, right := true, left :=
 
 ## One habit over a pose, `u` seconds into it, by the share `w`.
 static func lay(p: Dictionary, h: Dictionary, look: NpcLook, u := 0.0, w := 1.0, right := true, left := true, nod := 1.0) -> void:
+	var _qt := ValleyLife.QB()
+	lay_q18(p, h, look, u, w, right, left, nod)
+	ValleyLife.QE("idle_manners.lay", _qt)
+
+
+static func lay_q18(p: Dictionary, h: Dictionary, look: NpcLook, u := 0.0, w := 1.0, right := true, left := true, nod := 1.0) -> void:
 	_plus(p, &"torso", (h.get("trunk", Vector3.ZERO) as Vector3) * w)
 	_plus(p, &"head", (h.get("head", Vector3.ZERO) as Vector3) * w * nod)
 	if h.get("soft", false) and w > 0.5:
@@ -146,6 +159,12 @@ static func lay(p: Dictionary, h: Dictionary, look: NpcLook, u := 0.0, w := 1.0,
 
 ## Only what his line or a sentence about him says he does, over a pose of its own (an inn regular on his bench).
 static func gesture(p: Dictionary, look: NpcLook, rig: VoxelRig) -> void:
+	var _qt := ValleyLife.QB()
+	gesture_q18(p, look, rig)
+	ValleyLife.QE("idle_manners.gesture", _qt)
+
+
+static func gesture_q18(p: Dictionary, look: NpcLook, rig: VoxelRig) -> void:
 	var said := rig.said_now()
 	if not said.is_empty():
 		_said(p, look, rig, said[0], said[1])
@@ -153,6 +172,12 @@ static func gesture(p: Dictionary, look: NpcLook, rig: VoxelRig) -> void:
 
 ## The gesture on the panel, `u` seconds in.
 static func _said(p: Dictionary, look: NpcLook, rig: VoxelRig, habit: StringName, u: float) -> void:
+	var _qt := ValleyLife.QB()
+	_said_q18(p, look, rig, habit, u)
+	ValleyLife.QE("idle_manners._said", _qt)
+
+
+static func _said_q18(p: Dictionary, look: NpcLook, rig: VoxelRig, habit: StringName, u: float) -> void:
 	var h: Dictionary = SAID.get(habit, {})
 	rig.take_out(h.get("things", {}) as Dictionary)
 	var w := smoothstep(0.0, EASE_S, u)
@@ -187,6 +212,12 @@ static func _said(p: Dictionary, look: NpcLook, rig: VoxelRig, habit: StringName
 
 
 static func _plus(p: Dictionary, bone: StringName, deg: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_plus_q18(p, bone, deg)
+	ValleyLife.QE("idle_manners._plus", _qt)
+
+
+static func _plus_q18(p: Dictionary, bone: StringName, deg: Vector3) -> void:
 	p[bone] = (p.get(bone, Vector3.ZERO) as Vector3) + deg * D
 
 
@@ -196,6 +227,12 @@ static var _solved := {}
 
 
 static func _arm(p: Dictionary, side: int, wrist: Vector3, pole: Vector3, w: float) -> void:
+	var _qt := ValleyLife.QB()
+	_arm_q18(p, side, wrist, pole, w)
+	ValleyLife.QE("idle_manners._arm", _qt)
+
+
+static func _arm_q18(p: Dictionary, side: int, wrist: Vector3, pole: Vector3, w: float) -> void:
 	var at := wrist.snapped(Vector3.ONE * 0.02)              # a millimetre and a quarter
 	var key := [side, at, pole]
 	var a: Dictionary = _solved.get(key, {})

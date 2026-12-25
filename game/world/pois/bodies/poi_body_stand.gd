@@ -37,6 +37,12 @@ var _t := 0.0
 
 
 func setup(p_world: Object, p_terrain: WildPlaces.Terrain, p_key: int, p_visuals: bool) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q113(p_world, p_terrain, p_key, p_visuals)
+	ValleyLife.QE("poi_body_stand.setup", _qt)
+
+
+func setup_q113(p_world: Object, p_terrain: WildPlaces.Terrain, p_key: int, p_visuals: bool) -> void:
 	world = p_world
 	terrain = p_terrain
 	key = p_key
@@ -46,6 +52,12 @@ func setup(p_world: Object, p_terrain: WildPlaces.Terrain, p_key: int, p_visuals
 
 ## `list`: rows of ValleyPlaces.plan_list ({id, poi, pos, ...}). Those whose kind has a body are kept; what is no longer planned goes.
 func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> void:
+	var _qt := ValleyLife.QB()
+	set_rows_q113(list, culture_at, biome_at)
+	ValleyLife.QE("poi_body_stand.set_rows", _qt)
+
+
+func set_rows_q113(list: Array, culture_at := Callable(), biome_at := Callable()) -> void:
 	var now := {}
 	for r: Dictionary in list:
 		var kind := String(r["poi"])
@@ -68,15 +80,36 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 
 
 static func seed_of(world_key: int, id: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = seed_of_q113(world_key, id)
+	ValleyLife.QE("poi_body_stand.seed_of", _qt)
+	return _qr
+
+
+static func seed_of_q113(world_key: int, id: String) -> int:
 	return (hash(id) ^ world_key) & 0xFFFFF
 
 
 static func lie_of(t: WildPlaces.Terrain, r: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = lie_of_q113(t, r)
+	ValleyLife.QE("poi_body_stand.lie_of", _qt)
+	return _qr
+
+
+static func lie_of_q113(t: WildPlaces.Terrain, r: Dictionary) -> Dictionary:
 	return PoiBody.site(t, String(r["poi"]), r)
 
 
 ## The ground bodies stand on, for the woods to keep out of: [circles (x, z, radius), floors [centre, yaw, half extents]].
 static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = ground_held_q113(t, list)
+	ValleyLife.QE("poi_body_stand.ground_held", _qt)
+	return _qr
+
+
+static func ground_held_q113(t: WildPlaces.Terrain, list: Array) -> Array:
 	var circles: Array[Vector3] = []
 	var floors: Array = []
 	for r: Dictionary in list:
@@ -98,19 +131,47 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 
 
 func is_up(id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_up_q113(id)
+	ValleyLife.QE("poi_body_stand.is_up", _qt)
+	return _qr
+
+
+func is_up_q113(id: String) -> bool:
 	return _up.has(id)
 
 
 func node_of(id: String) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = node_of_q113(id)
+	ValleyLife.QE("poi_body_stand.node_of", _qt)
+	return _qr
+
+
+func node_of_q113(id: String) -> Node3D:
 	return (_up[id] as Dictionary)["node"] as Node3D if _up.has(id) else null
 
 
 func made_of(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = made_of_q113(id)
+	ValleyLife.QE("poi_body_stand.made_of", _qt)
+	return _qr
+
+
+func made_of_q113(id: String) -> Dictionary:
 	return (_up[id] as Dictionary)["made"] if _up.has(id) else {}
 
 
 ## The hooks of a standing body of one kind ("" all): [{kind, pos (world), yaw (world)}]. "act" finds "act:help" as well.
 func hooks_of(id: String, kind := "") -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = hooks_of_q113(id, kind)
+	ValleyLife.QE("poi_body_stand.hooks_of", _qt)
+	return _qr
+
+
+func hooks_of_q113(id: String, kind := "") -> Array:
 	var out: Array = []
 	if not _up.has(id):
 		return out
@@ -124,6 +185,13 @@ func hooks_of(id: String, kind := "") -> Array:
 
 ## The acts of its card that can be done at the thing itself, near `pos`: [{id, choice, pos}].
 func acts_near(pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = acts_near_q113(pos)
+	ValleyLife.QE("poi_body_stand.acts_near", _qt)
+	return _qr
+
+
+func acts_near_q113(pos: Vector3) -> Array:
 	var out: Array = []
 	for id: String in _up:
 		if Vector2(pos.x, pos.z).distance_to((rows[id]["lie"] as Dictionary)["mid"]) > PoiBody.half_of(String(rows[id]["kind"])).length() + ACT_M:
@@ -136,6 +204,12 @@ func acts_near(pos: Vector3) -> Array:
 
 
 func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
+	var _qt := ValleyLife.QB()
+	tend_q113(eyes, hour, night)
+	ValleyLife.QE("poi_body_stand.tend", _qt)
+
+
+func tend_q113(eyes: Array[Vector3], hour: float, night: float) -> void:
 	_night = night
 	_hour = hour
 	_wind = wind_now()
@@ -170,6 +244,13 @@ func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
 ## A body that comes and goes with the hour (row `bands`) is not exchanged round somebody who stands in it: its walls would close on him.
 ## (What an act changes is exchanged under his eyes: it is drawn so that he has room at the thing, PB4.)
 func _would_shut_in(id: String, made: Dictionary, eyes: Array[Vector3]) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _would_shut_in_q113(id, made, eyes)
+	ValleyLife.QE("poi_body_stand._would_shut_in", _qt)
+	return _qr
+
+
+func _would_shut_in_q113(id: String, made: Dictionary, eyes: Array[Vector3]) -> bool:
 	if not _up.has(id) or int((_up[id]["made"] as Dictionary).get("band", -1)) == int(made.get("band", -1)):
 		return false
 	var lie: Dictionary = rows[id]["lie"]
@@ -182,6 +263,13 @@ func _would_shut_in(id: String, made: Dictionary, eyes: Array[Vector3]) -> bool:
 
 
 static func _far_from(eyes: Array[Vector3], at: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _far_from_q113(eyes, at)
+	ValleyLife.QE("poi_body_stand._far_from", _qt)
+	return _qr
+
+
+static func _far_from_q113(eyes: Array[Vector3], at: Vector3) -> float:
 	var d := INF
 	for e in eyes:
 		d = minf(d, Vector2(e.x - at.x, e.z - at.z).length())
@@ -190,16 +278,37 @@ static func _far_from(eyes: Array[Vector3], at: Vector3) -> float:
 
 ## How the wind blows, 0 to 2.8 (AtmosphereRig tells the shaders; it leaves the number here as well).
 static func wind_now() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = wind_now_q113()
+	ValleyLife.QE("poi_body_stand.wind_now", _qt)
+	return _qr
+
+
+static func wind_now_q113() -> float:
 	return float(Engine.get_meta(&"wind_strength", WIND_CALM))
 
 
 ## The weather over a place at the last look.
 func sky_at(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sky_at_q113(id)
+	ValleyLife.QE("poi_body_stand.sky_at", _qt)
+	return _qr
+
+
+func sky_at_q113(id: String) -> Dictionary:
 	return _skies.get(id, PoiSky.MILD)
 
 
 ## What the body of a place is grown from as things stand (without its ground, which `_start` reads).
 func spec_for(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = spec_for_q113(id)
+	ValleyLife.QE("poi_body_stand.spec_for", _qt)
+	return _qr
+
+
+func spec_for_q113(id: String) -> Dictionary:
 	var r: Dictionary = rows[id]
 	var more: Dictionary = state_of.call(id) if state_of.is_valid() else {}
 	more["band"] = PoiBody.band_at(String(r["kind"]), _hour)
@@ -211,12 +320,26 @@ func spec_for(id: String) -> Dictionary:
 
 
 static func _sig(spec: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _sig_q113(spec)
+	ValleyLife.QE("poi_body_stand._sig", _qt)
+	return _qr
+
+
+static func _sig_q113(spec: Dictionary) -> int:
 	var m: Dictionary = (spec["marks"] as Dictionary).duplicate()
 	m["did"] = (m["did"] as Dictionary).keys()                    # that it was done, not how long ago
 	return hash([spec["state"], m, spec["facts"], spec["cause"], spec["band"], PoiSky.sig(String(spec["kind"]), spec["sky"])])
 
 
 func _y(x: float, z: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _y_q113(x, z)
+	ValleyLife.QE("poi_body_stand._y", _qt)
+	return _qr
+
+
+func _y_q113(x: float, z: float) -> float:
 	if is_instance_valid(world) and world.has_method(&"natural_y_at"):       # DG: as the land was made: a body does not sink into the hole somebody dug beside it
 		return float(world.call(&"natural_y_at", x, z))
 	return float(world.call(&"ground_y_at", x, z)) if is_instance_valid(world) and world.has_method(&"ground_y_at") else terrain.height(x, z)
@@ -224,6 +347,13 @@ func _y(x: float, z: float) -> float:
 
 ## Its floor, on the ground as it lies now: worldgen's own where it planned one, else PoiBody.floor_of (level) or the land at its middle (open).
 func _floor(r: Dictionary) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _floor_q113(r)
+	ValleyLife.QE("poi_body_stand._floor", _qt)
+	return _qr
+
+
+func _floor_q113(r: Dictionary) -> float:
 	var lie: Dictionary = r["lie"]
 	var row: Dictionary = r["row"]
 	if not PoiBody.planned(row).is_empty():
@@ -241,6 +371,13 @@ func _floor(r: Dictionary) -> float:
 
 
 func _ground_moved(r: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _ground_moved_q113(r)
+	ValleyLife.QE("poi_body_stand._ground_moved", _qt)
+	return _qr
+
+
+func _ground_moved_q113(r: Dictionary) -> bool:
 	if absf(_floor(r) - float(r.get("floor", INF))) > MOVED_M:
 		return true
 	# ... and the land round it: grown from afar its rim lay on a page still to come, read from the plan. Once all of it is there it is read
@@ -260,6 +397,13 @@ func _ground_moved(r: Dictionary) -> bool:
 
 ## Is the land of another colour than the body was grown with? A shade's difference is not worth growing it again.
 static func _other_land(a: PackedColorArray, b: PackedColorArray) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _other_land_q113(a, b)
+	ValleyLife.QE("poi_body_stand._other_land", _qt)
+	return _qr
+
+
+static func _other_land_q113(a: PackedColorArray, b: PackedColorArray) -> bool:
 	if a.size() != b.size():
 		return true
 	var d := 0.0
@@ -270,6 +414,13 @@ static func _other_land(a: PackedColorArray, b: PackedColorArray) -> bool:
 
 ## Is the ground itself there under all of a body and its bank, not only its plan?
 func _all_live(r: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _all_live_q113(r)
+	ValleyLife.QE("poi_body_stand._all_live", _qt)
+	return _qr
+
+
+func _all_live_q113(r: Dictionary) -> bool:
 	if not is_instance_valid(world) or not world.has_method(&"ground_live_at"):
 		return true
 	var lie: Dictionary = r["lie"]
@@ -282,6 +433,12 @@ func _all_live(r: Dictionary) -> bool:
 
 
 func _start(id: String, spec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_start_q113(id, spec)
+	ValleyLife.QE("poi_body_stand._start", _qt)
+
+
+func _start_q113(id: String, spec: Dictionary) -> void:
 	var r: Dictionary = rows[id]
 	var lie: Dictionary = r["lie"]
 	r["floor"] = _floor(r)
@@ -298,6 +455,13 @@ func _start(id: String, spec: Dictionary) -> void:
 
 ## The colours the country draws its ground in there (none where the world has no such look: Belorgard, a stage).
 func _tints(r: Dictionary) -> PackedColorArray:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedColorArray = _tints_q113(r)
+	ValleyLife.QE("poi_body_stand._tints", _qt)
+	return _qr
+
+
+func _tints_q113(r: Dictionary) -> PackedColorArray:
 	if not is_instance_valid(world) or not world.has_method(&"ground_mat_at"):
 		return PackedColorArray()
 	var region: Variant = world.get(&"region")
@@ -309,6 +473,12 @@ func _tints(r: Dictionary) -> PackedColorArray:
 
 
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_grow_q113(spec, p_visuals, out)
+	ValleyLife.QE("poi_body_stand._grow", _qt)
+
+
+static func _grow_q113(spec: Dictionary, p_visuals: bool, out: Array) -> void:
 	var made := PoiBody.make(spec, p_visuals)
 	made["shape"] = shape_of(made["faces"])
 	for p: Dictionary in made["parts"]:
@@ -317,6 +487,13 @@ static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
 
 
 static func shape_of(faces: PackedVector3Array) -> ConcavePolygonShape3D:
+	var _qt := ValleyLife.QB()
+	var _qr: ConcavePolygonShape3D = shape_of_q113(faces)
+	ValleyLife.QE("poi_body_stand.shape_of", _qt)
+	return _qr
+
+
+static func shape_of_q113(faces: PackedVector3Array) -> ConcavePolygonShape3D:
 	if faces.is_empty():
 		return null
 	var s := ConcavePolygonShape3D.new()
@@ -326,6 +503,12 @@ static func shape_of(faces: PackedVector3Array) -> ConcavePolygonShape3D:
 
 
 func _set_down(id: String, made: Dictionary, sig: int) -> void:
+	var _qt := ValleyLife.QB()
+	_set_down_q113(id, made, sig)
+	ValleyLife.QE("poi_body_stand._set_down", _qt)
+
+
+func _set_down_q113(id: String, made: Dictionary, sig: int) -> void:
 	var t0 := Time.get_ticks_usec()
 	var turned := {}
 	if _up.has(id):
@@ -364,6 +547,13 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 
 
 func _mats() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _mats_q113()
+	ValleyLife.QE("poi_body_stand._mats", _qt)
+	return _qr
+
+
+func _mats_q113() -> Array:
 	var ow: Variant = world.get(&"overworld") if is_instance_valid(world) else null
 	if visuals and ow is Object and is_instance_valid(ow):
 		return [(ow as Object).call(&"material"), (ow as Object).call(&"glow_material"), (ow as Object).call(&"tree_material")]
@@ -372,6 +562,13 @@ func _mats() -> Array:
 
 ## The node of a grown body: near and far mesh, walls, parts, lamps. The studio builds with it too.
 static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float, fine: Material = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = build_q113(made, p_visuals, mat, glow, seen, fine)
+	ValleyLife.QE("poi_body_stand.build", _qt)
+	return _qr
+
+
+static func build_q113(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float, fine: Material = null) -> Dictionary:
 	var node := Node3D.new()
 	var out := {"node": node, "parts": [], "lights": [], "body": null}
 	var body := StaticBody3D.new()
@@ -431,6 +628,13 @@ const PUFFS := 22
 
 ## The game's own chimney smoke (voxel_smoke.gdshader: it leans with the wind, opens and thins) for all of one body's fires or vents.
 static func air(what: String, at: PackedVector3Array, seen: float) -> MultiMeshInstance3D:
+	var _qt := ValleyLife.QB()
+	var _qr: MultiMeshInstance3D = air_q113(what, at, seen)
+	ValleyLife.QE("poi_body_stand.air", _qt)
+	return _qr
+
+
+static func air_q113(what: String, at: PackedVector3Array, seen: float) -> MultiMeshInstance3D:
 	var quad := QuadMesh.new()
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://world/grammar/voxel_smoke.gdshader")
@@ -458,14 +662,34 @@ static func air(what: String, at: PackedVector3Array, seen: float) -> MultiMeshI
 
 ## How far off a lamp still lights what is round it: a candle LIGHT_M, a lighthouse's fire as far as its body is drawn near.
 static func light_seen(reach: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = light_seen_q113(reach)
+	ValleyLife.QE("poi_body_stand.light_seen", _qt)
+	return _qr
+
+
+static func light_seen_q113(reach: float) -> float:
 	return clampf(reach * 9.0, LIGHT_M, 420.0)
 
 
 static func part_rest(p: Dictionary) -> Transform3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Transform3D = part_rest_q113(p)
+	ValleyLife.QE("poi_body_stand.part_rest", _qt)
+	return _qr
+
+
+static func part_rest_q113(p: Dictionary) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, float(p.get("yaw", 0.0))), p["at"])
 
 
 static func _wall(body: StaticBody3D, made: Dictionary, x: Transform3D) -> void:
+	var _qt := ValleyLife.QB()
+	_wall_q113(body, made, x)
+	ValleyLife.QE("poi_body_stand._wall", _qt)
+
+
+static func _wall_q113(body: StaticBody3D, made: Dictionary, x: Transform3D) -> void:
 	var sh: Shape3D = made.get("shape", null)
 	if sh == null and not (made["faces"] as PackedVector3Array).is_empty():
 		sh = shape_of(made["faces"])
@@ -477,6 +701,12 @@ static func _wall(body: StaticBody3D, made: Dictionary, x: Transform3D) -> void:
 
 
 static func _meshes(node: Node3D, made: Dictionary, mat: Material, glow: Material, seen: float) -> void:
+	var _qt := ValleyLife.QB()
+	_meshes_q113(node, made, mat, glow, seen)
+	ValleyLife.QE("poi_body_stand._meshes", _qt)
+
+
+static func _meshes_q113(node: Node3D, made: Dictionary, mat: Material, glow: Material, seen: float) -> void:
 	for w: String in ["mesh", "far"]:
 		var m: ArrayMesh = made[w]
 		if m == null or m.get_surface_count() == 0:
@@ -502,6 +732,12 @@ static func _meshes(node: Node3D, made: Dictionary, mat: Material, glow: Materia
 # ------------------------------------------------------------------ what lives there
 
 func _tend_one(id: String, d: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tend_one_q113(id, d)
+	ValleyLife.QE("poi_body_stand._tend_one", _qt)
+
+
+func _tend_one_q113(id: String, d: float) -> void:
 	var u: Dictionary = _up[id]
 	var on := d < SOLID_M
 	var body: StaticBody3D = u["body"]
@@ -516,10 +752,23 @@ func _tend_one(id: String, d: float) -> void:
 
 ## Somebody is at work there: an hour of its people's, and it is no ruin.
 func working(id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = working_q113(id)
+	ValleyLife.QE("poi_body_stand.working", _qt)
+	return _qr
+
+
+func working_q113(id: String) -> bool:
 	return _hour >= 6.0 and _hour < 19.5 and String((_up[id]["made"] as Dictionary).get("state", "intact")) not in ["ruined", "abandoned"]
 
 
 func _tend_people(id: String, u: Dictionary, d: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tend_people_q113(id, u, d)
+	ValleyLife.QE("poi_body_stand._tend_people", _qt)
+
+
+func _tend_people_q113(id: String, u: Dictionary, d: float) -> void:
 	var r: Dictionary = rows[id]
 	var made: Dictionary = u["made"]
 	for w: Dictionary in PoiBody.row(String(r["kind"])).get("people", []):
@@ -543,15 +792,35 @@ func _tend_people(id: String, u: Dictionary, d: float) -> void:
 
 ## Is `h` in the hours from `a` to `b` (past midnight when b is less)?
 static func hour_in(h: float, a: float, b: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = hour_in_q113(h, a, b)
+	ValleyLife.QE("poi_body_stand.hour_in", _qt)
+	return _qr
+
+
+static func hour_in_q113(h: float, a: float, b: float) -> bool:
 	return h >= a and h < b if a <= b else h >= a or h < b
 
 
 ## Who stands there now: the ids of its people (tests).
 func people_of(id: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = people_of_q113(id)
+	ValleyLife.QE("poi_body_stand.people_of", _qt)
+	return _qr
+
+
+func people_of_q113(id: String) -> Array:
 	return (_up[id]["people"] as Array) if _up.has(id) else []
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q113(dt)
+	ValleyLife.QE("poi_body_stand._process", _qt)
+
+
+func _process_q113(dt: float) -> void:
 	_t += dt
 	for id: String in _up:
 		var parts: Array = _up[id]["parts"]
@@ -562,12 +831,24 @@ func _process(dt: float) -> void:
 ## An act was just done at `id`: what is to answer it does (a bell tolls and dies away; a gate goes to its new place when the body is
 ## grown again with the act in its spec).
 func answer(id: String, choice: String) -> void:
+	var _qt := ValleyLife.QB()
+	answer_q113(id, choice)
+	ValleyLife.QE("poi_body_stand.answer", _qt)
+
+
+func answer_q113(id: String, choice: String) -> void:
 	for q: Dictionary in (_up[id]["parts"] as Array) if _up.has(id) else []:
 		if String((q["p"] as Dictionary).get("on", "")) == choice and String((q["p"] as Dictionary).get("motion", "")) == "toll":
 			q["toll"] = 1.0
 
 
 static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: float, at_work: bool, held := false) -> void:
+	var _qt := ValleyLife.QB()
+	move_parts_q113(parts, dt, t, wind, hour, at_work, held)
+	ValleyLife.QE("poi_body_stand.move_parts", _qt)
+
+
+static func move_parts_q113(parts: Array, dt: float, t: float, wind: float, hour: float, at_work: bool, held := false) -> void:
 	for q: Dictionary in parts:
 		var p: Dictionary = q["p"]
 		var day := hour_in(hour, 6.0, 19.5)
@@ -605,6 +886,12 @@ static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: flo
 
 
 func _drop(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_drop_q113(id)
+	ValleyLife.QE("poi_body_stand._drop", _qt)
+
+
+func _drop_q113(id: String) -> void:
 	var u: Dictionary = _up[id]
 	for pid: String in u["people"]:
 		_people.drop_person(pid)
@@ -614,6 +901,12 @@ func _drop(id: String) -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q113()
+	ValleyLife.QE("poi_body_stand._exit_tree", _qt)
+
+
+func _exit_tree_q113() -> void:
 	for id: String in _busy:
 		if not bool((_busy[id] as Dictionary).get("done", false)):
 			WorkerThreadPool.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))

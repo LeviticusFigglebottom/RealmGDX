@@ -37,41 +37,104 @@ var steal_chance := -1.0             # tests: >= 0 takes the place of the rule's
 
 
 static func of(lv: Node) -> ValleyHorseDealings:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyHorseDealings = of_q93(lv)
+	ValleyLife.QE("valley_horse_dealings.of", _qt)
+	return _qr
+
+
+static func of_q93(lv: Node) -> ValleyHorseDealings:
 	var vl := ValleyLife.of(lv)
 	return vl.provider("horses") as ValleyHorseDealings if vl != null else null
 
 
 func book(lv: Node) -> HorseBook:
+	var _qt := ValleyLife.QB()
+	var _qr: HorseBook = book_q93(lv)
+	ValleyLife.QE("valley_horse_dealings.book", _qt)
+	return _qr
+
+
+func book_q93(lv: Node) -> HorseBook:
 	return HorseBook.of(lv.get(&"session") as Object)
 
 
 static func mounts(lv: Node) -> ValleyMounts:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyMounts = mounts_q93(lv)
+	ValleyLife.QE("valley_horse_dealings.mounts", _qt)
+	return _qr
+
+
+static func mounts_q93(lv: Node) -> ValleyMounts:
 	return lv.get_node_or_null(NodePath(ValleyMounts.NODE_NAME)) as ValleyMounts
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q93(lv)
+	ValleyLife.QE("valley_horse_dealings._slot", _qt)
+	return _qr
+
+
+static func _slot_q93(lv: Node) -> int:
 	return int(lv.get(&"local_slot"))
 
 
 static func _law(lv: Node) -> ValleyLaw:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyLaw = _law_q93(lv)
+	ValleyLife.QE("valley_horse_dealings._law", _qt)
+	return _qr
+
+
+static func _law_q93(lv: Node) -> ValleyLaw:
 	return ValleyLaw.of(lv.get(&"session") as Object)
 
 
 static func _now(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _now_q93(lv)
+	ValleyLife.QE("valley_horse_dealings._now", _qt)
+	return _qr
+
+
+static func _now_q93(lv: Node) -> int:
 	var lw := _law(lv)
 	return lw.now_tick() if lw != null else 0
 
 
 static func _deeds(lv: Node) -> ValleyDeeds:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyDeeds = _deeds_q93(lv)
+	ValleyLife.QE("valley_horse_dealings._deeds", _qt)
+	return _qr
+
+
+static func _deeds_q93(lv: Node) -> ValleyDeeds:
 	var s: Object = lv.get(&"session")
 	return s.get(&"deeds") as ValleyDeeds if s != null else null
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _flat_q93(a, b)
+	ValleyLife.QE("valley_horse_dealings._flat", _qt)
+	return _qr
+
+
+static func _flat_q93(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 static func _residents(lv: Node) -> ValleyResidents:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyResidents = _residents_q93(lv)
+	ValleyLife.QE("valley_horse_dealings._residents", _qt)
+	return _qr
+
+
+static func _residents_q93(lv: Node) -> ValleyResidents:
 	var ai: Variant = lv.get(&"ai_director")
 	if ai == null or not is_instance_valid(ai):
 		return null
@@ -79,12 +142,26 @@ static func _residents(lv: Node) -> ValleyResidents:
 
 
 static func _minute(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _minute_q93(lv)
+	ValleyLife.QE("valley_horse_dealings._minute", _qt)
+	return _qr
+
+
+static func _minute_q93(lv: Node) -> int:
 	var r := _residents(lv)
 	return r.clock.minute_of_day() if r != null and r.clock != null else posmod(_now(lv), 1440)
 
 
 ## The owner's name as the town says it ("" when nobody of that key lives here).
 func owner_name(lv: Node, hid: String, first := false) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = owner_name_q93(lv, hid, first)
+	ValleyLife.QE("valley_horse_dealings.owner_name", _qt)
+	return _qr
+
+
+func owner_name_q93(lv: Node, hid: String, first := false) -> String:
 	var d := _deeds(lv)
 	var key := String(HorseStock.horse(hid).get("owner", ""))
 	if d == null or key == "":
@@ -94,6 +171,13 @@ func owner_name(lv: Node, hid: String, first := false) -> String:
 
 
 func vars(lv: Node, hid: String, more: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = vars_q93(lv, hid, more)
+	ValleyLife.QE("valley_horse_dealings.vars", _qt)
+	return _qr
+
+
+func vars_q93(lv: Node, hid: String, more: Dictionary = {}) -> Dictionary:
 	var v := HorseStock.vars_of(hid)
 	v["owner"] = owner_name(lv, hid)
 	v["first"] = owner_name(lv, hid, true)
@@ -102,6 +186,12 @@ func vars(lv: Node, hid: String, more: Dictionary = {}) -> Dictionary:
 
 
 func _say(lv: Node, line: String, long := false) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q93(lv, line, long)
+	ValleyLife.QE("valley_horse_dealings._say", _qt)
+
+
+func _say_q93(lv: Node, line: String, long := false) -> void:
 	if line == "":
 		return
 	last_line = line
@@ -111,6 +201,12 @@ func _say(lv: Node, line: String, long := false) -> void:
 
 
 static func _journal(lv: Node, title: String, body: String) -> void:
+	var _qt := ValleyLife.QB()
+	_journal_q93(lv, title, body)
+	ValleyLife.QE("valley_horse_dealings._journal", _qt)
+
+
+static func _journal_q93(lv: Node, title: String, body: String) -> void:
 	var s: Object = lv.get(&"session")
 	var surf: ValleySurfaces = s.get(&"surfaces") as ValleySurfaces if s != null else null
 	var slot := _slot(lv)
@@ -123,6 +219,12 @@ static func _journal(lv: Node, title: String, body: String) -> void:
 
 ## Sets each owned horse at a rail of her own on the ground of this world, once per world.
 func build(lv: Node, vm: ValleyMounts) -> void:
+	var _qt := ValleyLife.QB()
+	build_q93(lv, vm)
+	ValleyLife.QE("valley_horse_dealings.build", _qt)
+
+
+func build_q93(lv: Node, vm: ValleyMounts) -> void:
 	_den = null
 	_den_key = ""
 	_fight = ""
@@ -165,6 +267,12 @@ func build(lv: Node, vm: ValleyMounts) -> void:
 ## Puts every horse of the book where the book says she is: home at her rail, sold away, or held by the man who took her. After a
 ## load as after a deed.
 func settle(lv: Node, vm: ValleyMounts, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	settle_q93(lv, vm, slot)
+	ValleyLife.QE("valley_horse_dealings.settle", _qt)
+
+
+func settle_q93(lv: Node, vm: ValleyMounts, slot: int) -> void:
 	var b := book(lv)
 	if b == null or vm.terrain == null:
 		return
@@ -189,6 +297,12 @@ func settle(lv: Node, vm: ValleyMounts, slot: int) -> void:
 
 
 func _at_rail(vm: ValleyMounts, hid: String, hb: HorseBody) -> void:
+	var _qt := ValleyLife.QB()
+	_at_rail_q93(vm, hid, hb)
+	ValleyLife.QE("valley_horse_dealings._at_rail", _qt)
+
+
+func _at_rail_q93(vm: ValleyMounts, hid: String, hb: HorseBody) -> void:
 	hb.owner_slot = -1
 	hb.mode = &"idle"
 	hb.stamina = MountData.rf("stamina_max", 100.0)
@@ -196,6 +310,12 @@ func _at_rail(vm: ValleyMounts, hid: String, hb: HorseBody) -> void:
 
 
 func _at_den(vm: ValleyMounts, slot: int, t: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_at_den_q93(vm, slot, t)
+	ValleyLife.QE("valley_horse_dealings._at_den", _qt)
+
+
+func _at_den_q93(vm: ValleyMounts, slot: int, t: Dictionary) -> void:
 	var hb := vm.body(slot, String(t["horse"]))
 	var d: Array = t["den"]
 	vm.show_horse(hb, true)
@@ -206,6 +326,13 @@ func _at_den(vm: ValleyMounts, slot: int, t: Dictionary) -> void:
 # ------------------------------------------------------------------ the interact key
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q93(lv, pos, _fwd)
+	ValleyLife.QE("valley_horse_dealings.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q93(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var vm := mounts(lv)
 	var b := book(lv)
 	if vm == null or b == null or vm.terrain == null or AwayTown.is_away(lv):      # the home town's horses stand there, not on another town's ground
@@ -243,10 +370,24 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q93(lv, t)
+	ValleyLife.QE("valley_horse_dealings.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q93(lv: Node, t: Dictionary) -> String:
 	return "[@interact] " + HorseStock.word("horse", String(t.get("what", "")), vars(lv, String(t.get("horse", ""))))
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q93(lv, t)
+	ValleyLife.QE("valley_horse_dealings.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q93(lv: Node, t: Dictionary) -> bool:
 	var hid := String(t.get("horse", ""))
 	match String(t.get("what", "")):
 		"untie":
@@ -265,6 +406,13 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 # ------------------------------------------------------------------ cards
 
 func _present(lv: Node, kind: String, hid: String, spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _present_q93(lv, kind, hid, spec)
+	ValleyLife.QE("valley_horse_dealings._present", _qt)
+	return _qr
+
+
+func _present_q93(lv: Node, kind: String, hid: String, spec: Dictionary) -> Dictionary:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "HorseCardPresenter"
@@ -284,22 +432,47 @@ func _present(lv: Node, kind: String, hid: String, spec: Dictionary) -> Dictiona
 
 
 func _on_dismissed(lv_ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_dismissed_q93(lv_ref)
+	ValleyLife.QE("valley_horse_dealings._on_dismissed", _qt)
+
+
+func _on_dismissed_q93(lv_ref: WeakRef) -> void:
 	var lv: Node = lv_ref.get_ref() as Node
 	if lv != null and is_instance_valid(lv) and lv.has_method(&"sync_modal_input_state"):
 		lv.call(&"sync_modal_input_state", true)
 
 
 func close_card() -> void:
+	var _qt := ValleyLife.QB()
+	close_card_q93()
+	ValleyLife.QE("valley_horse_dealings.close_card", _qt)
+
+
+func close_card_q93() -> void:
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 	_kind = ""
 
 
 func card_kind() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = card_kind_q93()
+	ValleyLife.QE("valley_horse_dealings.card_kind", _qt)
+	return _qr
+
+
+func card_kind_q93() -> String:
 	return _kind if _card != null and is_instance_valid(_card) and _card.is_open() else ""
 
 
 func _on_choice(id: String, lv_ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q93(id, lv_ref)
+	ValleyLife.QE("valley_horse_dealings._on_choice", _qt)
+
+
+func _on_choice_q93(id: String, lv_ref: WeakRef) -> void:
 	var lv: Node = lv_ref.get_ref() as Node
 	if lv != null and is_instance_valid(lv):
 		choose(lv, id)
@@ -307,6 +480,13 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 
 ## What the open card's button does (the buttons call this).
 func choose(lv: Node, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q93(lv, id)
+	ValleyLife.QE("valley_horse_dealings.choose", _qt)
+	return _qr
+
+
+func choose_q93(lv: Node, id: String) -> Dictionary:
 	var kind := _kind
 	var hid := _hid
 	var slot := _slot(lv)
@@ -338,6 +518,13 @@ func choose(lv: Node, id: String) -> Dictionary:
 ## How many people out of doors stand where the deed could be seen: within the witness rule's reach (CrimeWitness), as
 ## far as this light and weather let anyone see, with a clear line.
 func eyes_on(lv: Node, at: Vector3) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = eyes_on_q93(lv, at)
+	ValleyLife.QE("valley_horse_dealings.eyes_on", _qt)
+	return _qr
+
+
+func eyes_on_q93(lv: Node, at: Vector3) -> int:
 	var pr: Object = lv.call(&"_deeds_presenter") if lv.has_method(&"_deeds_presenter") else null
 	if pr == null:
 		return 0
@@ -351,6 +538,13 @@ func eyes_on(lv: Node, at: Vector3) -> int:
 
 
 func open_take(lv: Node, hid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_take_q93(lv, hid)
+	ValleyLife.QE("valley_horse_dealings.open_take", _qt)
+	return _qr
+
+
+func open_take_q93(lv: Node, hid: String) -> Dictionary:
 	var v := vars(lv, hid, {"price": VoiceWords.money(int(HorseStock.horse(hid).get("price_cp", 0)))})
 	var n := eyes_on(lv, mounts(lv).body(_slot(lv), hid).global_position)
 	var facts: Array = [{"k": HorseStock.word("take", "whose"), "v": v["owner"]}, {"k": HorseStock.word("take", "worth"), "v": v["price"]}]
@@ -365,12 +559,25 @@ func open_take(lv: Node, hid: String) -> Dictionary:
 
 ## One of the rails' horses that he has paid for: nobody can steal her from himself.
 static func _his_own(vm: ValleyMounts, slot: int, hid: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _his_own_q93(vm, slot, hid)
+	ValleyLife.QE("valley_horse_dealings._his_own", _qt)
+	return _qr
+
+
+static func _his_own_q93(vm: ValleyMounts, slot: int, hid: String) -> bool:
 	var mine: Dictionary = vm.owned.get(slot, {})
 	return mine.has(hid) and String(mine[hid]) != ValleyMounts.TAKEN
 
 
 ## A journey was opened in the same valley: what was cried out in the one before counts for nothing.
 func on_loaded(_lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	on_loaded_q93(_lv)
+	ValleyLife.QE("valley_horse_dealings.on_loaded", _qt)
+
+
+func on_loaded_q93(_lv: Node) -> void:
 	_said.clear()
 	_known.clear()
 	_fight = ""
@@ -378,6 +585,13 @@ func on_loaded(_lv: Node) -> void:
 
 ## The deed: Theft from her owner, before whoever sees it; then he is up and away on her.
 func take(lv: Node, slot: int, hid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = take_q93(lv, slot, hid)
+	ValleyLife.QE("valley_horse_dealings.take", _qt)
+	return _qr
+
+
+func take_q93(lv: Node, slot: int, hid: String) -> Dictionary:
 	var vm := mounts(lv)
 	var b := book(lv)
 	var d := _deeds(lv)
@@ -404,6 +618,13 @@ func take(lv: Node, slot: int, hid: String) -> Dictionary:
 
 ## One Theft of `hid` on the town's own law, by whoever sees it now. An owner who does not see it has no name for the watch.
 func _deed(lv: Node, slot: int, hid: String, at: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _deed_q93(lv, slot, hid, at)
+	ValleyLife.QE("valley_horse_dealings._deed", _qt)
+	return _qr
+
+
+func _deed_q93(lv: Node, slot: int, hid: String, at: Vector3) -> Dictionary:
 	var d := _deeds(lv)
 	var pr: Object = lv.call(&"_deeds_presenter")
 	var ow := d.person_by_key(String(HorseStock.horse(hid)["owner"]))
@@ -418,6 +639,13 @@ func _deed(lv: Node, slot: int, hid: String, at: Vector3) -> Dictionary:
 
 ## She goes home. how: tied (at her rail), given (into her owner's hand), kept (paid for), watch, led (found alone).
 func give_back(lv: Node, slot: int, hid: String, how: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = give_back_q93(lv, slot, hid, how)
+	ValleyLife.QE("valley_horse_dealings.give_back", _qt)
+	return _qr
+
+
+func give_back_q93(lv: Node, slot: int, hid: String, how: String) -> Dictionary:
 	var vm := mounts(lv)
 	var b := book(lv)
 	var o := b.other(slot, hid).duplicate()
@@ -448,6 +676,13 @@ func give_back(lv: Node, slot: int, hid: String, how: String) -> Dictionary:
 # ------------------------------------------------------------------ the owner's talk (ValleyTalk)
 
 func _taken_from(lv: Node, slot: int, key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _taken_from_q93(lv, slot, key)
+	ValleyLife.QE("valley_horse_dealings._taken_from", _qt)
+	return _qr
+
+
+func _taken_from_q93(lv: Node, slot: int, key: String) -> String:
 	for hid: String in HorseStock.ids("owned"):
 		if String(HorseStock.horse(hid)["owner"]) == key and String(book(lv).other(slot, hid)["st"]) == "taken":
 			return hid
@@ -456,6 +691,13 @@ func _taken_from(lv: Node, slot: int, key: String) -> String:
 
 ## The owner's rows when one is spoken to, and what is asked of the inn and the market when his own horse is gone.
 func decorate_talk(lv: Node, slot: int, key: String, npc: int, resp: Dictionary, opening: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = decorate_talk_q93(lv, slot, key, npc, resp, opening)
+	ValleyLife.QE("valley_horse_dealings.decorate_talk", _qt)
+	return _qr
+
+
+func decorate_talk_q93(lv: Node, slot: int, key: String, npc: int, resp: Dictionary, opening: bool) -> Dictionary:
 	if npc == 0 or bool(resp.get("closed", false)) or book(lv) == null:
 		return resp
 	for r: Variant in (resp.get("menu", []) as Array):
@@ -495,25 +737,60 @@ func decorate_talk(lv: Node, slot: int, key: String, npc: int, resp: Dictionary,
 
 ## Who hears of a stolen horse, by trade: the inn, or the market ("" for anybody else).
 func _hears(lv: Node, npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _hears_q93(lv, npc)
+	ValleyLife.QE("valley_horse_dealings._hears", _qt)
+	return _qr
+
+
+func _hears_q93(lv: Node, npc: int) -> String:
 	var job := String((_deeds(lv).store.extra as Dictionary).get(npc, {}).get("job", ""))
 	return "inn" if job == "innkeeper" else ("market" if job in ["merchant", "broker", "caravaner", "weaver"] else "")
 
 
 static func reward(hid: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = reward_q93(hid)
+	ValleyLife.QE("valley_horse_dealings.reward", _qt)
+	return _qr
+
+
+static func reward_q93(hid: String) -> int:
 	return roundi(float(HorseStock.horse(hid).get("price_cp", 0)) * HorseStock.rule("taking", "reward_share", 0.12))
 
 
 static func keep_price(hid: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = keep_price_q93(hid)
+	ValleyLife.QE("valley_horse_dealings.keep_price", _qt)
+	return _qr
+
+
+static func keep_price_q93(hid: String) -> int:
 	return roundi(float(HorseStock.horse(hid).get("price_cp", 0)) * HorseStock.rule("taking", "buy_share", 1.2))
 
 
 func _is_near(lv: Node, slot: int, hid: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_near_q93(lv, slot, hid)
+	ValleyLife.QE("valley_horse_dealings._is_near", _qt)
+	return _qr
+
+
+func _is_near_q93(lv: Node, slot: int, hid: String) -> bool:
 	var a := lv.get(&"player_actor") as Node3D
 	return a != null and _flat(a.global_position, mounts(lv).body(slot, hid).global_position) <= HorseStock.rule("taking", "lead_m", 30.0)
 
 
 ## The answer to a "horse:" row: {line, back: bool} (`back`: the matter is over).
 func talk_answer(lv: Node, slot: int, key: String, npc: int, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_answer_q93(lv, slot, key, npc, choice)
+	ValleyLife.QE("valley_horse_dealings.talk_answer", _qt)
+	return _qr
+
+
+func talk_answer_q93(lv: Node, slot: int, key: String, npc: int, choice: String) -> Dictionary:
 	if choice == "horse:word":
 		return {"line": word_of(lv, slot, _hears(lv, npc))}
 	var hid := _taken_from(lv, slot, key)
@@ -553,6 +830,13 @@ func talk_answer(lv: Node, slot: int, key: String, npc: int, choice: String) -> 
 # ------------------------------------------------------------------ the hooded man (ValleyLawLife's card)
 
 func fence_rows(lv: Node, slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = fence_rows_q93(lv, slot)
+	ValleyLife.QE("valley_horse_dealings.fence_rows", _qt)
+	return _qr
+
+
+func fence_rows_q93(lv: Node, slot: int) -> Array:
 	var out: Array = []
 	var vm := mounts(lv)
 	if vm == null or book(lv) == null:
@@ -566,11 +850,25 @@ func fence_rows(lv: Node, slot: int) -> Array:
 
 
 static func _as_goods(hid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _as_goods_q93(hid)
+	ValleyLife.QE("valley_horse_dealings._as_goods", _qt)
+	return _qr
+
+
+static func _as_goods_q93(hid: String) -> Dictionary:
 	return {"item_id": hid, "name": String(HorseStock.horse(hid).get("name", hid)), "base_value_cp": int(HorseStock.horse(hid).get("price_cp", 0)),
 		"stolen": true, "notoriety": HorseStock.rule("taking", "fence_notoriety", 0.6)}
 
 
 func fence_quote(lv: Node, slot: int, hid: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = fence_quote_q93(lv, slot, hid)
+	ValleyLife.QE("valley_horse_dealings.fence_quote", _qt)
+	return _qr
+
+
+func fence_quote_q93(lv: Node, slot: int, hid: String) -> int:
 	var lw := _law(lv)
 	var c := lw.cc(slot)
 	var g := _as_goods(hid)
@@ -579,6 +877,13 @@ func fence_quote(lv: Node, slot: int, hid: String) -> int:
 
 ## He buys her as he buys any stolen goods (UnderworldSim.fence_goods: his cut, his heat, his lockdown).
 func fence_sell(lv: Node, slot: int, hid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = fence_sell_q93(lv, slot, hid)
+	ValleyLife.QE("valley_horse_dealings.fence_sell", _qt)
+	return _qr
+
+
+func fence_sell_q93(lv: Node, slot: int, hid: String) -> Dictionary:
 	var vm := mounts(lv)
 	if String((vm.owned.get(slot, {}) as Dictionary).get(hid, "")) != ValleyMounts.TAKEN or not _is_near(lv, slot, hid):
 		return {"ok": false, "line": HorseStock.word("fence", "far")}
@@ -598,6 +903,13 @@ func fence_sell(lv: Node, slot: int, hid: String) -> Dictionary:
 # ------------------------------------------------------------------ the stablemaster
 
 func maud_topics(lv: Node, slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = maud_topics_q93(lv, slot)
+	ValleyLife.QE("valley_horse_dealings.maud_topics", _qt)
+	return _qr
+
+
+func maud_topics_q93(lv: Node, slot: int) -> Array:
 	var out: Array = [{"id": "maud:breeds", "label": HorseStock.word("maud", "topic_breeds")}, {"id": "maud:rails", "label": HorseStock.word("maud", "topic_rails")}]
 	var b := book(lv)
 	var t := b.theft(slot) if b != null else {}
@@ -608,6 +920,13 @@ func maud_topics(lv: Node, slot: int) -> Array:
 
 ## Her answer to one of the topics above ({} for any other): {lines, trade}. `asked` counts how often it was asked.
 func maud_answer(lv: Node, slot: int, topic: String, asked: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = maud_answer_q93(lv, slot, topic, asked)
+	ValleyLife.QE("valley_horse_dealings.maud_answer", _qt)
+	return _qr
+
+
+func maud_answer_q93(lv: Node, slot: int, topic: String, asked: int) -> Dictionary:
 	var lines: Array = []
 	match topic:
 		"breeds":
@@ -628,6 +947,13 @@ func maud_answer(lv: Node, slot: int, topic: String, asked: int) -> Dictionary:
 
 ## What she adds to the stable's greeting while somebody has an eye on his horse.
 func maud_warning(lv: Node, slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = maud_warning_q93(lv, slot)
+	ValleyLife.QE("valley_horse_dealings.maud_warning", _qt)
+	return _qr
+
+
+func maud_warning_q93(lv: Node, slot: int) -> String:
 	var b := book(lv)
 	if b == null or b.is_gone(slot, String(b.st(slot)["sign_horse"])):
 		return ""
@@ -638,6 +964,13 @@ func maud_warning(lv: Node, slot: int) -> String:
 ## The rows about horses on the stable's card (ValleyMounts.card_choices): the others for sale, saddlebags for each
 ## of his own, the one Maud bought back.
 func stable_rows(lv: Node, slot: int, awake: bool, shut: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = stable_rows_q93(lv, slot, awake, shut)
+	ValleyLife.QE("valley_horse_dealings.stable_rows", _qt)
+	return _qr
+
+
+func stable_rows_q93(lv: Node, slot: int, awake: bool, shut: String) -> Array:
 	var out: Array = []
 	var lw := _law(lv)
 	var b := book(lv)
@@ -662,6 +995,13 @@ func stable_rows(lv: Node, slot: int, awake: bool, shut: String) -> Array:
 
 ## One of those rows was pressed: {ok, line, card} (`card`: another card has opened in its place).
 func stable_choice(lv: Node, slot: int, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = stable_choice_q93(lv, slot, id)
+	ValleyLife.QE("valley_horse_dealings.stable_choice", _qt)
+	return _qr
+
+
+func stable_choice_q93(lv: Node, slot: int, id: String) -> Dictionary:
 	if id == "horse_sale":
 		open_sale(lv, slot)
 		return {"ok": true, "line": "", "card": true}
@@ -681,10 +1021,24 @@ func stable_choice(lv: Node, slot: int, id: String) -> Dictionary:
 
 
 static func found_price(hid: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = found_price_q93(hid)
+	ValleyLife.QE("valley_horse_dealings.found_price", _qt)
+	return _qr
+
+
+static func found_price_q93(hid: String) -> int:
 	return roundi(float(MountData.horse(hid).get("price_cp", 0)) * HorseStock.rule("stolen", "found_share", 0.25))
 
 
 func open_sale(lv: Node, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_sale_q93(lv, slot)
+	ValleyLife.QE("valley_horse_dealings.open_sale", _qt)
+	return _qr
+
+
+func open_sale_q93(lv: Node, slot: int) -> Dictionary:
 	var lw := _law(lv)
 	var choices: Array = []
 	var facts: Array = []
@@ -705,6 +1059,13 @@ func open_sale(lv: Node, slot: int) -> Dictionary:
 
 
 func buy(lv: Node, slot: int, hid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = buy_q93(lv, slot, hid)
+	ValleyLife.QE("valley_horse_dealings.buy", _qt)
+	return _qr
+
+
+func buy_q93(lv: Node, slot: int, hid: String) -> Dictionary:
 	if not bool(HorseStock.horse(hid).get("for_sale", false)) or not mounts(lv).master_awake():
 		return {"ok": false, "error": "not_for_sale", "line": MountData.line("asleep")}
 	var r := mounts(lv).buy_horse(slot, hid)
@@ -720,6 +1081,12 @@ func buy(lv: Node, slot: int, hid: String) -> Dictionary:
 # ------------------------------------------------------------------ the frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q93(lv, dt)
+	ValleyLife.QE("valley_horse_dealings.on_valley_tick", _qt)
+
+
+func on_valley_tick_q93(lv: Node, dt: float) -> void:
 	_acc += dt
 	if _acc < TICK_S:
 		return
@@ -738,6 +1105,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 ## The home people's horses stand where their people do: with the wide country off every town is walked on this same ground, and their
 ## owners stay at home when he is in another (AwayTown).
 func _with_their_owners(lv: Node, vm: ValleyMounts, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_with_their_owners_q93(lv, vm, slot)
+	ValleyLife.QE("valley_horse_dealings._with_their_owners", _qt)
+
+
+func _with_their_owners_q93(lv: Node, vm: ValleyMounts, slot: int) -> void:
 	var away := AwayTown.is_away(lv)
 	if away == _away:
 		return
@@ -752,6 +1125,12 @@ func _with_their_owners(lv: Node, vm: ValleyMounts, slot: int) -> void:
 
 
 func _tick_others(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_others_q93(lv, vm, slot, a)
+	ValleyLife.QE("valley_horse_dealings._tick_others", _qt)
+
+
+func _tick_others_q93(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
 	var b := book(lv)
 	var now := _now(lv)
 	for hid: Variant in (b.st(slot)["others"] as Dictionary).keys():
@@ -767,6 +1146,12 @@ func _tick_others(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
 
 
 func _tick_taken(lv: Node, vm: ValleyMounts, slot: int, a: RigActor, hid: String, o: Dictionary, now: int) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_taken_q93(lv, vm, slot, a, hid, o, now)
+	ValleyLife.QE("valley_horse_dealings._tick_taken", _qt)
+
+
+func _tick_taken_q93(lv: Node, vm: ValleyMounts, slot: int, a: RigActor, hid: String, o: Dictionary, now: int) -> void:
 	var lw := _law(lv)
 	if lw != null and lw.was_answered(slot, int(o["ev"])):
 		give_back(lv, slot, hid, "watch")           # he has paid the watch or sat for her: she goes home with them
@@ -794,6 +1179,12 @@ func _tick_taken(lv: Node, vm: ValleyMounts, slot: int, a: RigActor, hid: String
 ## Her owner has her in sight. With her rider by, the face under the deed is known now (or, under a hood, only the horse is); left
 ## standing, she is led home.
 func _owner_sees(lv: Node, slot: int, hid: String, o: Dictionary, who: ValleyResidents.Agent, res: ValleyResidents, by: bool, now: int) -> void:
+	var _qt := ValleyLife.QB()
+	_owner_sees_q93(lv, slot, hid, o, who, res, by, now)
+	ValleyLife.QE("valley_horse_dealings._owner_sees", _qt)
+
+
+func _owner_sees_q93(lv: Node, slot: int, hid: String, o: Dictionary, who: ValleyResidents.Agent, res: ValleyResidents, by: bool, now: int) -> void:
 	var a := lv.get(&"player_actor") as RigActor
 	if not by:
 		_cry(lv, res, who, a, HorseStock.word("owner", "know_loose", vars(lv, hid)))
@@ -821,6 +1212,12 @@ func _owner_sees(lv: Node, slot: int, hid: String, o: Dictionary, who: ValleyRes
 
 
 func _cry(_lv: Node, res: ValleyResidents, who: ValleyResidents.Agent, a: RigActor, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_cry_q93(_lv, res, who, a, line)
+	ValleyLife.QE("valley_horse_dealings._cry", _qt)
+
+
+func _cry_q93(_lv: Node, res: ValleyResidents, who: ValleyResidents.Agent, a: RigActor, line: String) -> void:
 	last_line = line
 	if res.gate != null:
 		res.gate.say(who.speaker, line, {"speaker_pos": who.pos, "listener_pos": a.global_position, "listener_forward": Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw)),
@@ -831,6 +1228,13 @@ func _cry(_lv: Node, res: ValleyResidents, who: ValleyResidents.Agent, a: RigAct
 
 ## A lawless time: the crag's captain still has the road, or the town is under arms.
 func lawless(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = lawless_q93(lv)
+	ValleyLife.QE("valley_horse_dealings.lawless", _qt)
+	return _qr
+
+
+func lawless_q93(lv: Node) -> bool:
 	var d := _deeds(lv)
 	return d != null and (d.captain_alive() or ValleySiegeLook.stalls_shut(lv.get(&"session")))
 
@@ -838,10 +1242,23 @@ func lawless(lv: Node) -> bool:
 ## How far out of town `p` is, as the rule `stolen.town_m` counts it: from Belorgard's middle, or past the last houses of the nearest
 ## other town of the country. (A horse left at an inn's door out there stood in the wild.)
 static func town_m(world: ValleyWorld, p: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = town_m_q93(world, p)
+	ValleyLife.QE("valley_horse_dealings.town_m", _qt)
+	return _qr
+
+
+static func town_m_q93(world: ValleyWorld, p: Vector3) -> float:
 	return minf(Vector2(p.x, p.z).length(), world.past_towns(p) if world != null else INF)
 
 
 func _tick_own(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_own_q93(lv, vm, slot, a)
+	ValleyLife.QE("valley_horse_dealings._tick_own", _qt)
+
+
+func _tick_own_q93(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
 	var b := book(lv)
 	var s := b.st(slot)
 	var now := _now(lv)
@@ -885,6 +1302,13 @@ func _tick_own(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
 
 ## Somebody has led her off: she stands with him, some way out, until she is had back.
 func steal(lv: Node, slot: int, hid: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = steal_q93(lv, slot, hid)
+	ValleyLife.QE("valley_horse_dealings.steal", _qt)
+	return _qr
+
+
+func steal_q93(lv: Node, slot: int, hid: String) -> bool:
 	var vm := mounts(lv)
 	var hb := vm.body(slot, hid)
 	var den := den_for(lv, slot, hid, hb.global_position)
@@ -904,6 +1328,13 @@ func steal(lv: Node, slot: int, hid: String) -> bool:
 ## Dry, level, open ground off the road, some way from where she stood and from the town: the first such place on a
 ## round that starts where the seed says. INF when this land has none.
 func den_for(lv: Node, slot: int, hid: String, from: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = den_for_q93(lv, slot, hid, from)
+	ValleyLife.QE("valley_horse_dealings.den_for", _qt)
+	return _qr
+
+
+func den_for_q93(lv: Node, slot: int, hid: String, from: Vector3) -> Vector3:
 	var vm := mounts(lv)
 	var gp := ValleyGroundedProps.of(lv)
 	var hb := vm.body(slot, hid)
@@ -923,6 +1354,13 @@ func den_for(lv: Node, slot: int, hid: String, from: Vector3) -> Vector3:
 
 
 func _where(t: Dictionary, from: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _where_q93(t, from)
+	ValleyLife.QE("valley_horse_dealings._where", _qt)
+	return _qr
+
+
+func _where_q93(t: Dictionary, from: Vector3) -> Dictionary:
 	var den: Array = t["den"]
 	var dp := Vector3(float(den[0]), 0.0, float(den[1]))
 	var d := _flat(from, dp)
@@ -932,6 +1370,13 @@ func _where(t: Dictionary, from: Vector3) -> Dictionary:
 
 ## What the stable, the inn or the market knows of her, from where the speaker stands. Asking Maud also makes her swear.
 func word_of(lv: Node, slot: int, who: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_of_q93(lv, slot, who)
+	ValleyLife.QE("valley_horse_dealings.word_of", _qt)
+	return _qr
+
+
+func word_of_q93(lv: Node, slot: int, who: String) -> String:
 	var t := book(lv).theft(slot)
 	if t.is_empty():
 		return ""
@@ -944,6 +1389,12 @@ func word_of(lv: Node, slot: int, who: String) -> String:
 
 
 func _tell_gone(lv: Node, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_tell_gone_q93(lv, slot)
+	ValleyLife.QE("valley_horse_dealings._tell_gone", _qt)
+
+
+func _tell_gone_q93(lv: Node, slot: int) -> void:
 	var t := book(lv).theft(slot)
 	if bool(t["told"]):
 		return
@@ -955,6 +1406,13 @@ func _tell_gone(lv: Node, slot: int) -> void:
 
 ## The whistle for a horse somebody has: near enough she answers, and he hears where from.
 func whistle(lv: Node, slot: int, hid: String, reach: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = whistle_q93(lv, slot, hid, reach)
+	ValleyLife.QE("valley_horse_dealings.whistle", _qt)
+	return _qr
+
+
+func whistle_q93(lv: Node, slot: int, hid: String, reach: float) -> Dictionary:
 	var vm := mounts(lv)
 	var a := lv.get(&"player_actor") as RigActor
 	var hb := vm.body(slot, hid)
@@ -976,6 +1434,12 @@ func whistle(lv: Node, slot: int, hid: String, reach: float) -> Dictionary:
 
 
 func _tick_theft(lv: Node, vm: ValleyMounts, slot: int, a: RigActor, now: int) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_theft_q93(lv, vm, slot, a, now)
+	ValleyLife.QE("valley_horse_dealings._tick_theft", _qt)
+
+
+func _tick_theft_q93(lv: Node, vm: ValleyMounts, slot: int, a: RigActor, now: int) -> void:
 	var t := book(lv).theft(slot)
 	if bool(t["found"]):
 		return
@@ -992,6 +1456,13 @@ func _tick_theft(lv: Node, vm: ValleyMounts, slot: int, a: RigActor, now: int) -
 
 
 func open_tracks(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_tracks_q93(lv)
+	ValleyLife.QE("valley_horse_dealings.open_tracks", _qt)
+	return _qr
+
+
+func open_tracks_q93(lv: Node) -> Dictionary:
 	var t := book(lv).theft(_slot(lv))
 	var at: Array = t["at"]
 	var v := vars(lv, String(t["horse"]), _where(t, Vector3(float(at[0]), 0.0, float(at[1]))))
@@ -1000,16 +1471,37 @@ func open_tracks(lv: Node) -> Dictionary:
 
 
 func asleep(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = asleep_q93(lv)
+	ValleyLife.QE("valley_horse_dealings.asleep", _qt)
+	return _qr
+
+
+func asleep_q93(lv: Node) -> bool:
 	var w: Array = HorseStock.rule_v("stolen", "asleep", [23, 4])
 	var h := _minute(lv) / 60
 	return h >= int(w[0]) or h < int(w[1])
 
 
 static func den_price(hid: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = den_price_q93(hid)
+	ValleyLife.QE("valley_horse_dealings.den_price", _qt)
+	return _qr
+
+
+static func den_price_q93(hid: String) -> int:
 	return roundi(float(MountData.horse(hid).get("price_cp", 0)) * HorseStock.rule("stolen", "buy_share", 0.4))
 
 
 func open_den(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_den_q93(lv)
+	ValleyLife.QE("valley_horse_dealings.open_den", _qt)
+	return _qr
+
+
+func open_den_q93(lv: Node) -> Dictionary:
 	var t := book(lv).theft(_slot(lv))
 	var hid := String(t["horse"])
 	var v := vars(lv, hid, {"n": VoiceWords.money(den_price(hid))})
@@ -1028,6 +1520,13 @@ func open_den(lv: Node) -> Dictionary:
 
 
 func _den_choice(lv: Node, slot: int, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _den_choice_q93(lv, slot, id)
+	ValleyLife.QE("valley_horse_dealings._den_choice", _qt)
+	return _qr
+
+
+func _den_choice_q93(lv: Node, slot: int, id: String) -> Dictionary:
 	var t := book(lv).theft(slot)
 	if t.is_empty():
 		return {"ok": false}
@@ -1051,6 +1550,13 @@ func _den_choice(lv: Node, slot: int, id: String) -> Dictionary:
 
 ## She is his again, standing where she was kept, with whatever is in her bags.
 func recover(lv: Node, slot: int, how: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = recover_q93(lv, slot, how)
+	ValleyLife.QE("valley_horse_dealings.recover", _qt)
+	return _qr
+
+
+func recover_q93(lv: Node, slot: int, how: String) -> Dictionary:
 	var vm := mounts(lv)
 	var t := book(lv).theft(slot)
 	if t.is_empty():
@@ -1066,6 +1572,13 @@ func recover(lv: Node, slot: int, how: String) -> Dictionary:
 
 ## He will not let go kindly: a real fighter, on the valley's own spawn and brain (ValleyCombatEncounters).
 func _draw_steel(lv: Node, slot: int, t: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _draw_steel_q93(lv, slot, t)
+	ValleyLife.QE("valley_horse_dealings._draw_steel", _qt)
+	return _qr
+
+
+func _draw_steel_q93(lv: Node, slot: int, t: Dictionary) -> Dictionary:
 	var ce: ValleyCombatEncounters = lv.get(&"combat_encounters") as ValleyCombatEncounters
 	if ce == null or not is_instance_valid(ce):
 		return {"ok": false, "error": "nobody"}
@@ -1090,6 +1603,12 @@ func _draw_steel(lv: Node, slot: int, t: Dictionary) -> Dictionary:
 
 
 func _tick_den(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_den_q93(lv, vm, slot, a)
+	ValleyLife.QE("valley_horse_dealings._tick_den", _qt)
+
+
+func _tick_den_q93(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
 	var t := book(lv).theft(slot)
 	if _fight != "":
 		var ce: ValleyCombatEncounters = lv.get(&"combat_encounters") as ValleyCombatEncounters
@@ -1125,11 +1644,25 @@ func _tick_den(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
 # ------------------------------------------------------------------ saddlebags
 
 func _ledger(lv: Node, slot: int) -> ItemLedger:
+	var _qt := ValleyLife.QB()
+	var _qr: ItemLedger = _ledger_q93(lv, slot)
+	ValleyLife.QE("valley_horse_dealings._ledger", _qt)
+	return _qr
+
+
+func _ledger_q93(lv: Node, slot: int) -> ItemLedger:
 	var lw := _law(lv)
 	return lw.ledger(slot) if lw != null else null
 
 
 func fit_bags(lv: Node, slot: int, hid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = fit_bags_q93(lv, slot, hid)
+	ValleyLife.QE("valley_horse_dealings.fit_bags", _qt)
+	return _qr
+
+
+func fit_bags_q93(lv: Node, slot: int, hid: String) -> Dictionary:
 	var vm := mounts(lv)
 	var lw := _law(lv)
 	var cp := int(HorseStock.rule("bags", "price_cp", 35))
@@ -1150,6 +1683,13 @@ func fit_bags(lv: Node, slot: int, hid: String) -> Dictionary:
 
 ## What her bags weigh (kg).
 func bag_kg(lv: Node, slot: int, hid: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = bag_kg_q93(lv, slot, hid)
+	ValleyLife.QE("valley_horse_dealings.bag_kg", _qt)
+	return _qr
+
+
+func bag_kg_q93(lv: Node, slot: int, hid: String) -> float:
 	var led := _ledger(lv, slot)
 	var kg := 0.0
 	if led == null or not book(lv).has_bags(slot, hid):
@@ -1163,12 +1703,25 @@ func bag_kg(lv: Node, slot: int, hid: String) -> float:
 
 ## Full bags tire her sooner (HorseBody.laden).
 func _weigh(lv: Node, slot: int, hid: String) -> void:
+	var _qt := ValleyLife.QB()
+	_weigh_q93(lv, slot, hid)
+	ValleyLife.QE("valley_horse_dealings._weigh", _qt)
+
+
+func _weigh_q93(lv: Node, slot: int, hid: String) -> void:
 	var hb := mounts(lv).body(slot, hid)
 	if hb != null:
 		hb.laden = clampf(bag_kg(lv, slot, hid) / maxf(1.0, HorseStock.load_kg(hid)), 0.0, 1.0)
 
 
 func _bag_rows(lv: Node, slot: int, hid: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _bag_rows_q93(lv, slot, hid)
+	ValleyLife.QE("valley_horse_dealings._bag_rows", _qt)
+	return _qr
+
+
+func _bag_rows_q93(lv: Node, slot: int, hid: String) -> Array:
 	var led := _ledger(lv, slot)
 	var out: Array = []
 	var cid := HorseBook.bag_id(hid)
@@ -1191,6 +1744,13 @@ func _bag_rows(lv: Node, slot: int, hid: String) -> Array:
 
 
 func open_bags(lv: Node, slot: int, hid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_bags_q93(lv, slot, hid)
+	ValleyLife.QE("valley_horse_dealings.open_bags", _qt)
+	return _qr
+
+
+func open_bags_q93(lv: Node, slot: int, hid: String) -> Dictionary:
 	var led := _ledger(lv, slot)
 	if led == null or not book(lv).has_bags(slot, hid) or book(lv).is_gone(slot, hid):
 		return {}
@@ -1211,6 +1771,12 @@ func open_bags(lv: Node, slot: int, hid: String) -> Dictionary:
 
 ## The purse's goods are mirrored in the pack (ValleyPurse): in step before and after a move, as the house chest does.
 static func _reconcile(lv: Node, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_reconcile_q93(lv, slot)
+	ValleyLife.QE("valley_horse_dealings._reconcile", _qt)
+
+
+static func _reconcile_q93(lv: Node, slot: int) -> void:
 	var p: Variant = (lv.get(&"session") as Object).get(&"purse")
 	if p is ValleyPurse:
 		(p as ValleyPurse).reconcile(slot)
@@ -1218,6 +1784,13 @@ static func _reconcile(lv: Node, slot: int) -> void:
 
 ## One row of the bags: as much of a good as fits, or all of it out; one thing in or out. A move in the one ledger, its marks kept.
 func _bag_choice(lv: Node, slot: int, hid: String, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _bag_choice_q93(lv, slot, hid, id)
+	ValleyLife.QE("valley_horse_dealings._bag_choice", _qt)
+	return _qr
+
+
+func _bag_choice_q93(lv: Node, slot: int, hid: String, id: String) -> Dictionary:
 	var led := _ledger(lv, slot)
 	var cid := HorseBook.bag_id(hid)
 	if id == "more":

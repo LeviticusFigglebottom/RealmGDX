@@ -48,6 +48,12 @@ var _root: Node3D = null
 
 
 func setup(rigs: CrowdRigFactory, opts: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q120(rigs, opts)
+	ValleyLife.QE("road_life_view.setup", _qt)
+
+
+func setup_q120(rigs: CrowdRigFactory, opts: Dictionary) -> void:
 	name = "RoadLifeView"
 	_rigs = rigs
 	_v = (RoadLifeMix.doc().get("view", {}) as Dictionary)
@@ -64,6 +70,13 @@ func setup(rigs: CrowdRigFactory, opts: Dictionary) -> void:
 
 ## Whether `p` is where the player would see a body appear or vanish (close, and inside the view cone).
 static func in_sight(v: Dictionary, eye: Vector3, fwd: Vector3, p: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = in_sight_q120(v, eye, fwd, p)
+	ValleyLife.QE("road_life_view.in_sight", _qt)
+	return _qr
+
+
+static func in_sight_q120(v: Dictionary, eye: Vector3, fwd: Vector3, p: Vector3) -> bool:
 	var to := Vector2(p.x - eye.x, p.z - eye.z)
 	var dist := to.length()
 	if dist > float(v.get("hide_m", 95.0)):
@@ -76,6 +89,13 @@ static func in_sight(v: Dictionary, eye: Vector3, fwd: Vector3, p: Vector3) -> b
 
 ## Which parties get bodies this frame, by distance, under the caps: [sid, ...]. Pure (tests call it).
 static func choose(v: Dictionary, parties: Array, eye: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = choose_q120(v, parties, eye)
+	ValleyLife.QE("road_life_view.choose", _qt)
+	return _qr
+
+
+static func choose_q120(v: Dictionary, parties: Array, eye: Vector3) -> Array:
 	var near: Array = []
 	for p_v: Variant in parties:
 		var p: Dictionary = p_v
@@ -106,6 +126,12 @@ static func choose(v: Dictionary, parties: Array, eye: Vector3) -> Array:
 ## One frame: `parties` carry pos (Vector3, where the head of the party stands), yaw, state, and the RoadParties
 ## fields. `eye`/`fwd`: where the player is and looks.
 func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	update_q120(dt, parties, eye, fwd)
+	ValleyLife.QE("road_life_view.update", _qt)
+
+
+func update_q120(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
 	var by_sid: Dictionary = {}
 	for p_v: Variant in parties:
 		by_sid[String((p_v as Dictionary)["sid"])] = p_v
@@ -176,18 +202,45 @@ func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
 
 
 func body_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = body_count_q120()
+	ValleyLife.QE("road_life_view.body_count", _qt)
+	return _qr
+
+
+func body_count_q120() -> int:
 	return _bodies.size()
 
 
 func has_body(sid: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_body_q120(sid)
+	ValleyLife.QE("road_life_view.has_body", _qt)
+	return _qr
+
+
+func has_body_q120(sid: String) -> bool:
 	return _bodies.has(sid) and (_bodies[sid] as Body).rigs.size() > 0
 
 
 func body_pos(sid: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = body_pos_q120(sid)
+	ValleyLife.QE("road_life_view.body_pos", _qt)
+	return _qr
+
+
+func body_pos_q120(sid: String) -> Vector3:
 	return (_bodies[sid] as Body).pos if _bodies.has(sid) else Vector3.INF
 
 
 func teardown() -> void:
+	var _qt := ValleyLife.QB()
+	teardown_q120()
+	ValleyLife.QE("road_life_view.teardown", _qt)
+
+
+func teardown_q120() -> void:
 	for sid: String in _bodies.keys():
 		_free(_bodies[sid])
 	_bodies.clear()
@@ -199,10 +252,22 @@ func teardown() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q120()
+	ValleyLife.QE("road_life_view._exit_tree", _qt)
+
+
+func _exit_tree_q120() -> void:
 	teardown()
 
 
 func _free(b: Body) -> void:
+	var _qt := ValleyLife.QB()
+	_free_q120(b)
+	ValleyLife.QE("road_life_view._free", _qt)
+
+
+func _free_q120(b: Body) -> void:
 	for i in b.rigs.size():
 		if is_instance_valid(b.rigs[i]):
 			b.rigs[i].queue_free()
@@ -215,10 +280,24 @@ func _free(b: Body) -> void:
 
 
 func _rig_id(b: Body, i: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _rig_id_q120(b, i)
+	ValleyLife.QE("road_life_view._rig_id", _qt)
+	return _qr
+
+
+func _rig_id_q120(b: Body, i: int) -> String:
 	return "life:%s:%d" % [b.sid, i]
 
 
 func _look_person(b: Body, i: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _look_person_q120(b, i)
+	ValleyLife.QE("road_life_view._look_person", _qt)
+	return _qr
+
+
+func _look_person_q120(b: Body, i: int) -> Dictionary:
 	var pid := absi(int(b.party.get("id", 0))) * 8 + i
 	return {
 		person_seed = world_seed * 7919 + pid,
@@ -232,6 +311,12 @@ func _look_person(b: Body, i: int) -> Dictionary:
 
 
 func _ensure_people(b: Body) -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_people_q120(b)
+	ValleyLife.QE("road_life_view._ensure_people", _qt)
+
+
+func _ensure_people_q120(b: Body) -> void:
 	if _rigs == null:
 		return
 	var n := int(b.party.get("people", 1))
@@ -265,6 +350,13 @@ func _ensure_people(b: Body) -> void:
 
 
 func _gy(x: float, z: float, fallback: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _gy_q120(x, z, fallback)
+	ValleyLife.QE("road_life_view._gy", _qt)
+	return _qr
+
+
+func _gy_q120(x: float, z: float, fallback: float) -> float:
 	return float(ground.call(x, z)) if ground.is_valid() else fallback
 
 
@@ -277,6 +369,12 @@ const STAND_POSE_M := 0.35         # somebody nearer their stand than this takes
 
 
 func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_place_q120(b, dt, eye, shadow)
+	ValleyLife.QE("road_life_view._place", _qt)
+
+
+func _place_q120(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 	var p := b.party
 	var target: Vector3 = p["pos"]
 	var state := String(p.get("state", "moving"))
@@ -389,6 +487,13 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 
 
 func _crowd(species: String, outfit: String) -> CreatureCrowd:
+	var _qt := ValleyLife.QB()
+	var _qr: CreatureCrowd = _crowd_q120(species, outfit)
+	ValleyLife.QE("road_life_view._crowd", _qt)
+	return _qr
+
+
+func _crowd_q120(species: String, outfit: String) -> CreatureCrowd:
 	var k := species + "|" + outfit
 	if not _crowds.has(k):
 		var cr := CreatureCrowd.make("Life_" + species + "_" + outfit, species, [outfit] if outfit != "" else [], 32, false)
@@ -398,6 +503,13 @@ func _crowd(species: String, outfit: String) -> CreatureCrowd:
 
 
 func _draw_animals(b: Body, dt: float) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _draw_animals_q120(b, dt)
+	ValleyLife.QE("road_life_view._draw_animals", _qt)
+	return _qr
+
+
+func _draw_animals_q120(b: Body, dt: float) -> int:
 	var p := b.party
 	var n := 0
 	var fwd := Vector3(sin(b.yaw), 0.0, cos(b.yaw))
@@ -450,17 +562,38 @@ func _draw_animals(b: Body, dt: float) -> int:
 
 
 static func _gait_of(v: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _gait_of_q120(v)
+	ValleyLife.QE("road_life_view._gait_of", _qt)
+	return _qr
+
+
+static func _gait_of_q120(v: float) -> String:
 	return "canter" if v > 4.6 else ("trot" if v > 1.9 else ("walk" if v > 0.08 else "halt"))
 
 
 ## How a beast is pitched by the ground under it, facing `yaw`.
 func _climb(at: Vector3, yaw: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _climb_q120(at, yaw)
+	ValleyLife.QE("road_life_view._climb", _qt)
+	return _qr
+
+
+func _climb_q120(at: Vector3, yaw: float) -> float:
 	var ahead := Vector3(sin(yaw), 0.0, cos(yaw)) * 0.6
 	return clampf(-atan2(_gy(at.x + ahead.x, at.z + ahead.z, at.y) - _gy(at.x - ahead.x, at.z - ahead.z, at.y), 1.2), -0.35, 0.35)
 
 
 ## The gait a beast goes at this pace, as far as its kind has one.
 static func _going(cr: CreatureCrowd, v: float, state: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _going_q120(cr, v, state)
+	ValleyLife.QE("road_life_view._going", _qt)
+	return _qr
+
+
+static func _going_q120(cr: CreatureCrowd, v: float, state: String) -> String:
 	var g := _gait_of(v)
 	if g != "halt":
 		return g if cr.has_clip(g) else "walk"

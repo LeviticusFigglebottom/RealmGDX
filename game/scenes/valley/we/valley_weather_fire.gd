@@ -30,6 +30,13 @@ var _burnt: Array[Dictionary] = []       # deeds' fires whose sparks have found 
 
 
 static func of(p_host: Node) -> ValleyWeatherFire:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyWeatherFire = of_q97(p_host)
+	ValleyLife.QE("valley_weather_fire.of", _qt)
+	return _qr
+
+
+static func of_q97(p_host: Node) -> ValleyWeatherFire:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleyWeatherFire:
 		return n as ValleyWeatherFire
@@ -41,21 +48,48 @@ static func of(p_host: Node) -> ValleyWeatherFire:
 
 
 func _session() -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q97()
+	ValleyLife.QE("valley_weather_fire._session", _qt)
+	return _qr
+
+
+func _session_q97() -> ValleySession:
 	return host.get(&"session") as ValleySession if host != null else null
 
 
 func _player_at() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _player_at_q97()
+	ValleyLife.QE("valley_weather_fire._player_at", _qt)
+	return _qr
+
+
+func _player_at_q97() -> Vector3:
 	var pa: Variant = host.get(&"player_actor") if host != null else null
 	return (pa as Node3D).global_position if pa is Node3D and is_instance_valid(pa) and (pa as Node3D).is_inside_tree() else Vector3.INF
 
 
 func _say(text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q97(text)
+	ValleyLife.QE("valley_weather_fire._say", _qt)
+
+
+func _say_q97(text: String) -> void:
 	var h: Variant = host.get(&"hud") if host != null else null
 	if h is Object and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
 		(h as Object).call(&"show_toast", text)
 
 
 func _plan() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _plan_q97()
+	ValleyLife.QE("valley_weather_fire._plan", _qt)
+	return _qr
+
+
+func _plan_q97() -> Array:
 	var w: Variant = host.get(&"world") if host != null else null
 	if w is Object and is_instance_valid(w):
 		var ls: Variant = (w as Object).get(&"landscape")
@@ -67,12 +101,25 @@ func _plan() -> Array:
 # ------------------------------------------------------------------ sparks on the wind
 
 func bind_caster(c: ValleySpellCaster) -> void:
+	var _qt := ValleyLife.QB()
+	bind_caster_q97(c)
+	ValleyLife.QE("valley_weather_fire.bind_caster", _qt)
+
+
+func bind_caster_q97(c: ValleySpellCaster) -> void:
 	c.fire_wind.warned.connect(_on_warned)
 	c.fire_wind.caught.connect(_on_caught)
 
 
 ## How many roofs lie where the wind would carry sparks from building `id` now.
 func lee_roofs(id: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = lee_roofs_q97(id)
+	ValleyLife.QE("valley_weather_fire.lee_roofs", _qt)
+	return _qr
+
+
+func lee_roofs_q97(id: String) -> int:
 	if WeatherActs.thatch_refuses(_session()) != &"":
 		return 0
 	return ValleyFireWind.lee_of(_plan(), id, WeatherActs.ember_reach(_session())).size()
@@ -80,10 +127,22 @@ func lee_roofs(id: String) -> int:
 
 ## The town's own deed burnt building `id` (the granary's card): there is no matter in that fire, but its sparks fly.
 func building_burnt(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	building_burnt_q97(id)
+	ValleyLife.QE("valley_weather_fire.building_burnt", _qt)
+
+
+func building_burnt_q97(id: String) -> void:
 	_burnt.append({"id": id, "left": ValleyFireWind.BLAZE_S})
 
 
 func _tick_burnt(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_burnt_q97(dt)
+	ValleyLife.QE("valley_weather_fire._tick_burnt", _qt)
+
+
+func _tick_burnt_q97(dt: float) -> void:
 	for i in range(_burnt.size() - 1, -1, -1):
 		var b: Dictionary = _burnt[i]
 		b["left"] = float(b["left"]) - dt
@@ -100,17 +159,35 @@ func _tick_burnt(dt: float) -> void:
 
 
 func _on_warned(row: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_warned_q97(row)
+	ValleyLife.QE("valley_weather_fire._on_warned", _qt)
+
+
+func _on_warned_q97(row: Dictionary) -> void:
 	_spark_rows[String(row["id"])] = {"from": row["source"], "to": row["at"], "left": 60.0}
 	_say(ThemeData.word("fire.sparks", ScreenWords.w("valley.weather_fire.the_wind_is_carrying_sparks")))
 
 
 func _on_caught(row: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_caught_q97(row)
+	ValleyLife.QE("valley_weather_fire._on_caught", _qt)
+
+
+func _on_caught_q97(row: Dictionary) -> void:
 	_spark_rows.erase(String(row["id"]))
 	_say(ThemeData.word("fire.spread", ScreenWords.w("valley.weather_fire.the_next_roof_has_caught")))
 	_sound(&"spread", row["at"])
 
 
 func _sound(kind: StringName, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_sound_q97(kind, at)
+	ValleyLife.QE("valley_weather_fire._sound", _qt)
+
+
+func _sound_q97(kind: StringName, at: Vector3) -> void:
 	var ab: Variant = host.get(&"audio_bridge")
 	if ab is WorldAudioBridge and is_instance_valid(ab):
 		(ab as WorldAudioBridge).on_fire_event(kind, at, int(host.get(&"local_slot")))
@@ -119,6 +196,12 @@ func _sound(kind: StringName, at: Vector3) -> void:
 # ------------------------------------------------------------------ every frame
 
 func tick(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q97(dt)
+	ValleyLife.QE("valley_weather_fire.tick", _qt)
+
+
+func tick_q97(dt: float) -> void:
 	_tick_trees(dt)
 	_tick_sparks(dt)
 	_acc += dt
@@ -134,6 +217,12 @@ func tick(dt: float) -> void:
 
 
 func _tick_sparks(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_sparks_q97(dt)
+	ValleyLife.QE("valley_weather_fire._tick_sparks", _qt)
+
+
+func _tick_sparks_q97(dt: float) -> void:
 	if _spark_rows.is_empty():
 		if _sparks != null:
 			_sparks.visible = false
@@ -158,6 +247,13 @@ func _tick_sparks(dt: float) -> void:
 
 ## The minute (0..59) of hour `hour` at which something near is struck, or -1. `chance` in the hour.
 static func strike_minute(world_seed: int, hour: int, chance: float) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = strike_minute_q97(world_seed, hour, chance)
+	ValleyLife.QE("valley_weather_fire.strike_minute", _qt)
+	return _qr
+
+
+static func strike_minute_q97(world_seed: int, hour: int, chance: float) -> int:
 	if chance <= 0.0:
 		return -1
 	var eid := RealmRng.hash_string("lightning")
@@ -168,6 +264,12 @@ static func strike_minute(world_seed: int, hour: int, chance: float) -> int:
 
 @warning_ignore("integer_division")
 func _tick_sky(s: ValleySession) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_sky_q97(s)
+	ValleyLife.QE("valley_weather_fire._tick_sky", _qt)
+
+
+func _tick_sky_q97(s: ValleySession) -> void:
 	var now := int(s.chronicle.call(&"get_tick"))
 	var prev := _prev_tick
 	_prev_tick = now
@@ -187,6 +289,13 @@ func _tick_sky(s: ValleySession) -> void:
 
 ## A bolt comes down near the player, on a thatch or a tree. `hour` picks which. {} when nothing stands in reach.
 func strike(hour: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = strike_q97(hour)
+	ValleyLife.QE("valley_weather_fire.strike", _qt)
+	return _qr
+
+
+func strike_q97(hour: int) -> Dictionary:
 	var s := _session()
 	var me := _player_at()
 	if s == null or me == Vector3.INF:
@@ -209,6 +318,13 @@ func strike(hour: int) -> Dictionary:
 
 
 static func pick(world_seed: int, hour: int, roofs: Array[Dictionary], woods: Array[Dictionary]) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pick_q97(world_seed, hour, roofs, woods)
+	ValleyLife.QE("valley_weather_fire.pick", _qt)
+	return _qr
+
+
+static func pick_q97(world_seed: int, hour: int, roofs: Array[Dictionary], woods: Array[Dictionary]) -> Dictionary:
 	var eid := RealmRng.hash_string("lightning")
 	var from := woods
 	if not roofs.is_empty() and (woods.is_empty() or RealmRng.draw_f01(world_seed, eid, RealmRng.STREAM_FIRE_IGNITE, hour, 2) < THATCH_SHARE):
@@ -220,6 +336,13 @@ static func pick(world_seed: int, hour: int, roofs: Array[Dictionary], woods: Ar
 
 ## Where the drawn residents out of doors stand (world x, z).
 func _people() -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = _people_q97()
+	ValleyLife.QE("valley_weather_fire._people", _qt)
+	return _qr
+
+
+func _people_q97() -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var ai: Variant = host.get(&"ai_director")
 	var res: Variant = (ai as Object).get(&"residents") if ai is Object and is_instance_valid(ai) else null
@@ -231,6 +354,13 @@ func _people() -> PackedVector2Array:
 
 
 static func _clear_of(people: PackedVector2Array, at: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _clear_of_q97(people, at)
+	ValleyLife.QE("valley_weather_fire._clear_of", _qt)
+	return _qr
+
+
+static func _clear_of_q97(people: PackedVector2Array, at: Vector2) -> bool:
 	for p in people:
 		if p.distance_squared_to(at) < SAFE_M * SAFE_M:
 			return false
@@ -240,6 +370,13 @@ static func _clear_of(people: PackedVector2Array, at: Vector2) -> bool:
 ## The thatched buildings a bolt could fire near `me`: those matter can wake for (ValleySpellCaster.SITE_TYPES), not
 ## burnt already, while the caster has room for one.
 func thatches(me: Vector3) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = thatches_q97(me)
+	ValleyLife.QE("valley_weather_fire.thatches", _qt)
+	return _qr
+
+
+func thatches_q97(me: Vector3) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var s := _session()
 	var c: Variant = host.get(&"_spells")
@@ -263,6 +400,13 @@ func thatches(me: Vector3) -> Array[Dictionary]:
 
 ## The trees near `me`: {kind, id (species), at (the crown's top), tall}.
 func trees(me: Vector3) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = trees_q97(me)
+	ValleyLife.QE("valley_weather_fire.trees", _qt)
+	return _qr
+
+
+func trees_q97(me: Vector3) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var w: Variant = host.get(&"world")
 	var ow: Variant = (w as Object).get(&"overworld") if w is Object and is_instance_valid(w) else null
@@ -292,6 +436,12 @@ func trees(me: Vector3) -> Array[Dictionary]:
 
 ## The bolt's own nodes, made when a storm begins, so that the strike itself costs no frame.
 func _ready_bolt() -> void:
+	var _qt := ValleyLife.QB()
+	_ready_bolt_q97()
+	ValleyLife.QE("valley_weather_fire._ready_bolt", _qt)
+
+
+func _ready_bolt_q97() -> void:
 	if fx == null:
 		fx = LightningFX.new()
 		fx.name = "Lightning"
@@ -299,6 +449,12 @@ func _ready_bolt() -> void:
 
 
 func _bolt(at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_bolt_q97(at)
+	ValleyLife.QE("valley_weather_fire._bolt", _qt)
+
+
+func _bolt_q97(at: Vector3) -> void:
 	_ready_bolt()
 	fx.strike_at(at)
 	var ab: Variant = host.get(&"audio_bridge")
@@ -311,6 +467,12 @@ func _bolt(at: Vector3) -> void:
 
 ## The struck building wakes on a worker thread (some seconds); then its roof is afire under the thatch.
 func _tick_waiting(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_waiting_q97(dt)
+	ValleyLife.QE("valley_weather_fire._tick_waiting", _qt)
+
+
+func _tick_waiting_q97(dt: float) -> void:
 	if _waiting.is_empty():
 		return
 	_waiting["left"] = float(_waiting["left"]) - dt
@@ -329,6 +491,12 @@ func _tick_waiting(dt: float) -> void:
 
 
 func _burn_tree(top: Vector3, tall: float) -> void:
+	var _qt := ValleyLife.QB()
+	_burn_tree_q97(top, tall)
+	ValleyLife.QE("valley_weather_fire._burn_tree", _qt)
+
+
+func _burn_tree_q97(top: Vector3, tall: float) -> void:
 	var n := Node3D.new()
 	n.name = "StruckTree"
 	add_child(n)
@@ -352,6 +520,12 @@ func _burn_tree(top: Vector3, tall: float) -> void:
 
 ## The rain beats a struck tree's fire down, and it goes out.
 func _tick_trees(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_trees_q97(dt)
+	ValleyLife.QE("valley_weather_fire._tick_trees", _qt)
+
+
+func _tick_trees_q97(dt: float) -> void:
 	for i in range(struck_trees.size() - 1, -1, -1):
 		var t: Dictionary = struck_trees[i]
 		t["left"] = float(t["left"]) - dt

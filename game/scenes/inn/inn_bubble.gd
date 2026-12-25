@@ -148,6 +148,12 @@ var deck_y := INF                        # world y of the balcony floor
 
 
 func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, knob_overrides := {}) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q45(p_scene, p_region, p_registry, knob_overrides)
+	ValleyLife.QE("inn_bubble.setup", _qt)
+
+
+func setup_q45(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, knob_overrides := {}) -> void:
 	scene = p_scene
 	region = p_region
 	registry = p_registry
@@ -221,6 +227,12 @@ func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, 
 
 ## Spawns every inn regular as a RigActor (hidden when the schedule says they are away).
 func spawn_npcs(mat: Material, glow: Material) -> void:
+	var _qt := ValleyLife.QB()
+	spawn_npcs_q45(mat, glow)
+	ValleyLife.QE("inn_bubble.spawn_npcs", _qt)
+
+
+func spawn_npcs_q45(mat: Material, glow: Material) -> void:
 	for id: int in npc_ids():
 		spawn_npc(id, mat, glow)
 	refresh_schedule(true)
@@ -228,6 +240,13 @@ func spawn_npcs(mat: Material, glow: Material) -> void:
 
 ## P1 perf: the regulars one at a time (the launcher's staged inn build spawns one a frame; then refresh_schedule).
 func npc_ids() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = npc_ids_q45()
+	ValleyLife.QE("inn_bubble.npc_ids", _qt)
+	return _qr
+
+
+func npc_ids_q45() -> Array:
 	var ids: Array = []
 	for id: int in store.persons.keys():
 		if not store.is_player(id):
@@ -237,6 +256,12 @@ func npc_ids() -> Array:
 
 
 func spawn_npc(id: int, mat: Material, glow: Material) -> void:
+	var _qt := ValleyLife.QB()
+	spawn_npc_q45(id, mat, glow)
+	ValleyLife.QE("inn_bubble.spawn_npc", _qt)
+
+
+func spawn_npc_q45(id: int, mat: Material, glow: Material) -> void:
 	var seats := Layout.seats()
 	if true:
 		var ex: Dictionary = store.extra.get(id, {})
@@ -269,6 +294,13 @@ func spawn_npc(id: int, mat: Material, glow: Material) -> void:
 
 
 func _key_of(id: int) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = _key_of_q45(id)
+	ValleyLife.QE("inn_bubble._key_of", _qt)
+	return _qr
+
+
+func _key_of_q45(id: int) -> StringName:
 	for k in ["marta", "brannoc", "odile", "wendel", "pip", "harl", "mags", "tobble", "rusk"]:
 		if store.person_by_key(StringName(k)) == id:
 			return StringName(k)
@@ -276,6 +308,13 @@ func _key_of(id: int) -> StringName:
 
 
 func _figure_for(look: StringName) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _figure_for_q45(look)
+	ValleyLife.QE("inn_bubble._figure_for", _qt)
+	return _qr
+
+
+func _figure_for_q45(look: StringName) -> Dictionary:
 	if look == &"innkeeper":
 		return RigParts.innkeeper()
 	var r := NpcLook.patron_recipe(look)
@@ -290,6 +329,13 @@ func _figure_for(look: StringName) -> Dictionary:
 ## Joins a player: a Person in the store, a PlayerSlot on the host bus, a body at the inn door, the opening tie.
 ## Returns {person, actor, source, opening}.
 func join_player(slot: int, display_name: String, look_phrase: String, mat: Material, glow: Material, at := Vector3.INF, preset := "", journey := {}, tie_partner := "*") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = join_player_q45(slot, display_name, look_phrase, mat, glow, at, preset, journey, tie_partner)
+	ValleyLife.QE("inn_bubble.join_player", _qt)
+	return _qr
+
+
+func join_player_q45(slot: int, display_name: String, look_phrase: String, mat: Material, glow: Material, at := Vector3.INF, preset := "", journey := {}, tie_partner := "*") -> Dictionary:
 	if players.is_empty():
 		# the session starts with its first player: arrival stamps (and the journal) count from here, so a
 		# replay does not depend on how many frames the load took
@@ -328,6 +374,13 @@ func join_player(slot: int, display_name: String, look_phrase: String, mat: Mate
 
 ## Where slot N arrives: side by side in the tunnel before the inn door (two bodies never share a spot).
 static func spawn_offset(slot: int) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = spawn_offset_q45(slot)
+	ValleyLife.QE("inn_bubble.spawn_offset", _qt)
+	return _qr
+
+
+static func spawn_offset_q45(slot: int) -> Vector3:
 	if slot <= 0:
 		return Vector3.ZERO
 	var k := (slot + 1) / 2
@@ -336,10 +389,22 @@ static func spawn_offset(slot: int) -> Vector3:
 
 ## A script or test moved a body: forget its old safe spots (the safety net would otherwise respawn it there).
 func teleported(a: RigActor) -> void:
+	var _qt := ValleyLife.QB()
+	teleported_q45(a)
+	ValleyLife.QE("inn_bubble.teleported", _qt)
+
+
+func teleported_q45(a: RigActor) -> void:
 	net.teleported(a, a.global_position)
 
 
 func _bind_actor(a: RigActor) -> void:
+	var _qt := ValleyLife.QB()
+	_bind_actor_q45(a)
+	ValleyLife.QE("inn_bubble._bind_actor", _qt)
+
+
+func _bind_actor_q45(a: RigActor) -> void:
 	a.handlers[&"cast"] = func(actor: RigActor, cmd: GameCommand) -> void:
 		if actor.is_down() or actor.yielded:
 			return
@@ -355,6 +420,12 @@ func _bind_actor(a: RigActor) -> void:
 # ------------------------------------------------------------------ the clock and the schedule
 
 func _physics_process(delta: float) -> void:
+	var _qt := ValleyLife.QB()
+	_physics_process_q45(delta)
+	ValleyLife.QE("inn_bubble._physics_process", _qt)
+
+
+func _physics_process_q45(delta: float) -> void:
 	if store == null or region == null:
 		return
 	# Actors first (controllers -> bus -> actors in id order; the host's own _physics_process is paused so the
@@ -375,6 +446,12 @@ func _physics_process(delta: float) -> void:
 
 ## ActorHost.step, inlined so the Bubble can time each actor (same order: controllers, scripted, bus, actors).
 func _host_step(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_host_step_q45(dt)
+	ValleyLife.QE("inn_bubble._host_step", _qt)
+
+
+func _host_step_q45(dt: float) -> void:
 	host.frame += 1
 	for pc in host.controllers:
 		if is_instance_valid(pc) and is_instance_valid(pc.actor):
@@ -408,6 +485,12 @@ var head_slides := 0
 
 
 func _slide_off_heads() -> void:
+	var _qt := ValleyLife.QB()
+	_slide_off_heads_q45()
+	ValleyLife.QE("inn_bubble._slide_off_heads", _qt)
+
+
+func _slide_off_heads_q45() -> void:
 	if bool(scene.get("control_noheadslide")):
 		return
 	for a in host.actors:
@@ -451,11 +534,25 @@ func _slide_off_heads() -> void:
 
 
 func _stream() -> CollisionStreamT:
+	var _qt := ValleyLife.QB()
+	var _qr: CollisionStreamT = _stream_q45()
+	ValleyLife.QE("inn_bubble._stream", _qt)
+	return _qr
+
+
+func _stream_q45() -> CollisionStreamT:
 	var mv = scene.get("mview") if scene != null else null
 	return mv.stream if mv != null else null
 
 
 func _slot_of(a: RigActor) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_of_q45(a)
+	ValleyLife.QE("inn_bubble._slot_of", _qt)
+	return _qr
+
+
+func _slot_of_q45(a: RigActor) -> int:
 	for s: int in players:
 		if players[s].actor == a:
 			return s
@@ -463,6 +560,13 @@ func _slot_of(a: RigActor) -> int:
 
 
 func player_positions() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = player_positions_q45()
+	ValleyLife.QE("inn_bubble.player_positions", _qt)
+	return _qr
+
+
+func player_positions_q45() -> Array:
 	var out := []
 	var slots := players.keys()
 	slots.sort()
@@ -474,6 +578,12 @@ func player_positions() -> Array:
 ## Before the actors move: the region collision streams in nearest the players and dirty (burned) chunks are rebuilt;
 ## new bodies are stood on the floor once the collision under them is in the physics space.
 func _collision_step(delta: float) -> void:
+	var _qt := ValleyLife.QB()
+	_collision_step_q45(delta)
+	ValleyLife.QE("inn_bubble._collision_step", _qt)
+
+
+func _collision_step_q45(delta: float) -> void:
 	var mv = scene.get("mview") if scene != null else null
 	var focus := player_positions()
 	if mv != null:
@@ -498,6 +608,13 @@ func _collision_step(delta: float) -> void:
 ## Stands a body on the floor under it (a downward ray, then lifted up to 8 voxels until the standing capsule is
 ## clear: uneven voxel ground blocks a capsule placed exactly on the hit). False if no floor yet.
 func place_on_floor(a: RigActor) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = place_on_floor_q45(a)
+	ValleyLife.QE("inn_bubble.place_on_floor", _qt)
+	return _qr
+
+
+func place_on_floor_q45(a: RigActor) -> bool:
 	var space := get_world_3d().direct_space_state
 	var at := a.global_position
 	for r: Vector3 in [Vector3.ZERO, Vector3(0.25, 0, 0), Vector3(-0.25, 0, 0), Vector3(0, 0, 0.25), Vector3(0, 0, -0.25), Vector3(0.5, 0, 0), Vector3(-0.5, 0, 0)]:
@@ -527,6 +644,12 @@ func place_on_floor(a: RigActor) -> bool:
 ## After the actors moved: the fence turns back a player that outran the collision build, and the safety net
 ## catches any body out of the world (every player slot; regulars under the kill plane go back to the door).
 func _guard_bodies() -> void:
+	var _qt := ValleyLife.QB()
+	_guard_bodies_q45()
+	ValleyLife.QE("inn_bubble._guard_bodies", _qt)
+
+
+func _guard_bodies_q45() -> void:
 	var stream: CollisionStreamT = _stream()
 	var slots := players.keys()
 	slots.sort()
@@ -551,6 +674,12 @@ func _guard_bodies() -> void:
 ## them would put the first-person camera inside the body. Keep every player's body a step away (host side, in
 ## slot order, so it is the same on every replay).
 func _keep_players_off_seated() -> void:
+	var _qt := ValleyLife.QB()
+	_keep_players_off_seated_q45()
+	ValleyLife.QE("inn_bubble._keep_players_off_seated", _qt)
+
+
+func _keep_players_off_seated_q45() -> void:
 	var slots := players.keys()
 	slots.sort()
 	for s: int in slots:
@@ -569,6 +698,12 @@ func _keep_players_off_seated() -> void:
 
 
 func matter_tick() -> void:
+	var _qt := ValleyLife.QB()
+	matter_tick_q45()
+	ValleyLife.QE("inn_bubble.matter_tick", _qt)
+
+
+func matter_tick_q45() -> void:
 	var focus := []
 	for s: int in players:
 		focus.append((players[s].actor as RigActor).global_position)
@@ -617,6 +752,12 @@ func matter_tick() -> void:
 ## then queued work within SETTLE_BUDGET_WORK. A spot lives 30 s after its fire was last seen there (and until its
 ## queue is empty).
 func _settle_tick() -> void:
+	var _qt := ValleyLife.QB()
+	_settle_tick_q45()
+	ValleyLife.QE("inn_bubble._settle_tick", _qt)
+
+
+func _settle_tick_q45() -> void:
 	if settle_q == null:
 		settle_q = SettleQueueT.new().setup(region)
 		settle_q.half = SETTLE_BOX
@@ -677,6 +818,12 @@ func _settle_tick() -> void:
 
 
 func _settle_round_fires() -> void:
+	var _qt := ValleyLife.QB()
+	_settle_round_fires_q45()
+	ValleyLife.QE("inn_bubble._settle_round_fires", _qt)
+
+
+func _settle_round_fires_q45() -> void:
 	# every burning brick, not the watch's merged fire centres: a fire spreads metres from its centre, and what
 	# it leaves hanging at the far end must fall too (the sweep found two charred stud ends 23 voxels out)
 	for sp: Dictionary in region.hot_spots(64):
@@ -748,6 +895,13 @@ func _settle_round_fires() -> void:
 ## other floor. Until there is a navmesh, send them by the stair: foot -> top going up, top -> foot going down.
 ## The returned intent's target is the waypoint, with `via = true`.
 func _route(n: RigActor, it: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _route_q45(n, it)
+	ValleyLife.QE("inn_bubble._route", _qt)
+	return _qr
+
+
+func _route_q45(n: RigActor, it: Dictionary) -> Dictionary:
 	if stair_foot == Vector3.INF or deck_y == INF:
 		return it
 	var tgt: Vector3 = it.target
@@ -767,6 +921,12 @@ func _route(n: RigActor, it: Dictionary) -> Dictionary:
 
 
 func _people_tick(delta: float) -> void:
+	var _qt := ValleyLife.QB()
+	_people_tick_q45(delta)
+	ValleyLife.QE("inn_bubble._people_tick", _qt)
+
+
+func _people_tick_q45(delta: float) -> void:
 	if people_hold:
 		var st: CollisionStreamT = _stream()
 		if st != null and not st.complete():
@@ -817,6 +977,12 @@ func _people_tick(delta: float) -> void:
 
 
 func advance_minutes(n: int) -> void:
+	var _qt := ValleyLife.QB()
+	advance_minutes_q45(n)
+	ValleyLife.QE("inn_bubble.advance_minutes", _qt)
+
+
+func advance_minutes_q45(n: int) -> void:
 	store.advance_ticks(n)
 	var h: int = store.hour_of(store.tick)
 	if h != _last_hour:
@@ -825,6 +991,13 @@ func advance_minutes(n: int) -> void:
 
 
 func speakers() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = speakers_q45()
+	ValleyLife.QE("inn_bubble.speakers", _qt)
+	return _qr
+
+
+func speakers_q45() -> Dictionary:
 	var out := {}
 	for id: int in npcs:
 		var n = npcs[id]
@@ -835,6 +1008,12 @@ func speakers() -> Dictionary:
 
 ## Applies the store's schedule to the bodies: who is here, on which seat, doing what.
 func refresh_schedule(instant: bool) -> void:
+	var _qt := ValleyLife.QB()
+	refresh_schedule_q45(instant)
+	ValleyLife.QE("inn_bubble.refresh_schedule", _qt)
+
+
+func refresh_schedule_q45(instant: bool) -> void:
 	var rows: Array = Presenter.patrons(store)
 	var here := {}
 	for r: Dictionary in rows:
@@ -879,11 +1058,24 @@ func refresh_schedule(instant: bool) -> void:
 # ------------------------------------------------------------------ commands (host side)
 
 func source_of(slot: int) -> CommandSource:
+	var _qt := ValleyLife.QB()
+	var _qr: CommandSource = source_of_q45(slot)
+	ValleyLife.QE("inn_bubble.source_of", _qt)
+	return _qr
+
+
+func source_of_q45(slot: int) -> CommandSource:
 	return players[slot].source
 
 
 ## SIM-routed commands (journaled): dialogue first, then the Bubble-resolved ones, else the store.
 func _sim_command(cmd: GameCommand) -> void:
+	var _qt := ValleyLife.QB()
+	_sim_command_q45(cmd)
+	ValleyLife.QE("inn_bubble._sim_command", _qt)
+
+
+func _sim_command_q45(cmd: GameCommand) -> void:
 	if dialogue.handle_command(cmd):
 		var npc: RigActor = npcs.get(int(cmd.args.get("npc", 0)))
 		var me: RigActor = actors_by_id.get(cmd.actor_id)
@@ -909,6 +1101,12 @@ func _sim_command(cmd: GameCommand) -> void:
 
 ## Doors and props: `use {target: "door:<i>"}` or `use {target: "prop:<hearth|well|thatch>"}`.
 func _use(a: RigActor, cmd: GameCommand) -> void:
+	var _qt := ValleyLife.QB()
+	_use_q45(a, cmd)
+	ValleyLife.QE("inn_bubble._use", _qt)
+
+
+func _use_q45(a: RigActor, cmd: GameCommand) -> void:
 	var t := String(cmd.args.get("target", ""))
 	if t.begins_with("door:"):
 		var i := int(t.get_slice(":", 1))
@@ -932,6 +1130,12 @@ func _use(a: RigActor, cmd: GameCommand) -> void:
 ## Pickpocketing and lifting: the host checks reach and the purse, resolves witnesses by sight line, and the
 ## Theft becomes a Deed (journaled through the store like every other).
 func _take_item(cmd: GameCommand) -> void:
+	var _qt := ValleyLife.QB()
+	_take_item_q45(cmd)
+	ValleyLife.QE("inn_bubble._take_item", _qt)
+
+
+func _take_item_q45(cmd: GameCommand) -> void:
 	var a: RigActor = actors_by_id.get(cmd.actor_id)
 	var from := int(cmd.args.get("from", 0))
 	var item := String(cmd.args.get("item", "purse"))
@@ -975,6 +1179,12 @@ func _take_item(cmd: GameCommand) -> void:
 ## faster (default 120x: a whole day in about 15 s at day_length_min 30) and the schedule plays out on the way;
 ## `_finish_rest` puts everyone back on their evening spots. `instant` jumps at once (tools).
 func rest_until_evening(instant := false) -> void:
+	var _qt := ValleyLife.QB()
+	rest_until_evening_q45(instant)
+	ValleyLife.QE("inn_bubble.rest_until_evening", _qt)
+
+
+func rest_until_evening_q45(instant := false) -> void:
 	var day: int = store.day_of(store.tick)
 	var target: int = (day + 1) * 1440 + EVENING_HOUR * 60
 	if store.hour_of(store.tick) < EVENING_HOUR - 6:
@@ -990,6 +1200,12 @@ func rest_until_evening(instant := false) -> void:
 
 
 func _finish_rest() -> void:
+	var _qt := ValleyLife.QB()
+	_finish_rest_q45()
+	ValleyLife.QE("inn_bubble._finish_rest", _qt)
+
+
+func _finish_rest_q45() -> void:
 	resting = false
 	_rest_target = -1
 	_clock_acc = 0.0
@@ -1024,6 +1240,12 @@ func _finish_rest() -> void:
 ## Every Bubble deed (combat, matter, theft) -> one contract-shaped record -> the store; witnesses re-resolved by
 ## sight line (CrimeWitness: facing cones, hearing, a physics ray, the PPL_Witness notice roll).
 func _deed(d: Dictionary, source: String) -> void:
+	var _qt := ValleyLife.QB()
+	_deed_q45(d, source)
+	ValleyLife.QE("inn_bubble._deed", _qt)
+
+
+func _deed_q45(d: Dictionary, source: String) -> void:
 	var kind := int(d.get("kind", 0))
 	var agent := int(d.get("agent", 0))
 	var targets: Array = []
@@ -1064,11 +1286,25 @@ func _deed(d: Dictionary, source: String) -> void:
 
 ## Who saw it: present, awake NPCs by facing cone, hearing and a clear physics line.
 func witnesses_of(agent: int, victim: int, act_pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = witnesses_of_q45(agent, victim, act_pos)
+	ValleyLife.QE("inn_bubble.witnesses_of", _qt)
+	return _qr
+
+
+func witnesses_of_q45(agent: int, victim: int, act_pos: Vector3) -> Array:
 	return Witness.witnesses(store, agent, victim, act_pos, observers(), _los)
 
 
 ## The room's eyes, as CrimeWitness reads them (also the awareness eye's: InnHud).
 func observers() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = observers_q45()
+	ValleyLife.QE("inn_bubble.observers", _qt)
+	return _qr
+
+
+func observers_q45() -> Array:
 	var obs := []
 	for id: int in npcs:
 		var n = npcs[id]
@@ -1081,6 +1317,13 @@ func observers() -> Array:
 
 
 func _los(from: Vector3, to: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _los_q45(from, to)
+	ValleyLife.QE("inn_bubble._los", _qt)
+	return _qr
+
+
+func _los_q45(from: Vector3, to: Vector3) -> bool:
 	if not is_inside_tree():
 		return true
 	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
@@ -1091,6 +1334,12 @@ func _los(from: Vector3, to: Vector3) -> bool:
 # ------------------------------------------------------------------ hits, matter harm, defeat
 
 func _on_npc_hit(npc: RigActor, info: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_npc_hit_q45(npc, info)
+	ValleyLife.QE("inn_bubble._on_npc_hit", _qt)
+
+
+func _on_npc_hit_q45(npc: RigActor, info: Dictionary) -> void:
 	var a: RigActor = info.get("attacker")
 	if a == null:
 		return
@@ -1109,6 +1358,12 @@ func _on_npc_hit(npc: RigActor, info: Dictionary) -> void:
 ## Hot / the watch) or back away, and friends and the watch nearby join in (the same rules as a melee hit,
 ## _on_npc_hit). A benign one (a splash of Tide) is not an attack, so soak-then-shock can be set up; the shock is.
 func _on_spell_impact(caster: int, spell: String, _point: Vector3, hit_actor: int, substance: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_spell_impact_q45(caster, spell, _point, hit_actor, substance)
+	ValleyLife.QE("inn_bubble._on_spell_impact", _qt)
+
+
+func _on_spell_impact_q45(caster: int, spell: String, _point: Vector3, hit_actor: int, substance: String) -> void:
 	if hit_actor == 0 or hit_actor == caster:
 		return
 	if store.is_player(caster) and store.persons.has(hit_actor):
@@ -1128,6 +1383,12 @@ func _on_spell_impact(caster: int, spell: String, _point: Vector3, hit_actor: in
 
 
 func _provoke(victim: int, agent: int, delay := 0.0) -> void:
+	var _qt := ValleyLife.QB()
+	_provoke_q45(victim, agent, delay)
+	ValleyLife.QE("inn_bubble._provoke", _qt)
+
+
+func _provoke_q45(victim: int, agent: int, delay := 0.0) -> void:
 	var n = npcs.get(victim)
 	var a: RigActor = actors_by_id.get(agent)
 	if n == null or a == null or not n.is_present() or n.is_down() or not store.is_player(agent):
@@ -1140,6 +1401,12 @@ func _provoke(victim: int, agent: int, delay := 0.0) -> void:
 
 ## Matter harm (fire, heat, shock) lands on the actor's own vitals; 0 hp goes through the actor's defeat rules.
 func _matter_damage(id: int, amount: float, kind: StringName, cause: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_matter_damage_q45(id, amount, kind, cause)
+	ValleyLife.QE("inn_bubble._matter_damage", _qt)
+
+
+func _matter_damage_q45(id: int, amount: float, kind: StringName, cause: Dictionary) -> void:
 	var a: RigActor = actors_by_id.get(id)
 	if a == null or a.is_down():
 		return
@@ -1160,6 +1427,12 @@ func _matter_damage(id: int, amount: float, kind: StringName, cause: Dictionary)
 
 
 func _on_player_downed(slot: int, info: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_player_downed_q45(slot, info)
+	ValleyLife.QE("inn_bubble._on_player_downed", _qt)
+
+
+func _on_player_downed_q45(slot: int, info: Dictionary) -> void:
 	down_t[slot] = 0.0
 	var pv: Dictionary = info.get("preview", {})
 	player_downed.emit(slot, info)
@@ -1167,6 +1440,12 @@ func _on_player_downed(slot: int, info: Dictionary) -> void:
 
 
 func _on_dialogue_outcome(pid: int, npc_id: int, what: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_dialogue_outcome_q45(pid, npc_id, what)
+	ValleyLife.QE("inn_bubble._on_dialogue_outcome", _qt)
+
+
+func _on_dialogue_outcome_q45(pid: int, npc_id: int, what: String) -> void:
 	var npc = npcs.get(npc_id)
 	var me: RigActor = actors_by_id.get(pid)
 	if npc != null:
@@ -1184,6 +1463,12 @@ func _on_dialogue_outcome(pid: int, npc_id: int, what: String) -> void:
 
 ## The watch acts on an arrest goal: walks up to the wanted player and opens the arrest conversation.
 func _guard_duty(_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_guard_duty_q45(_dt)
+	ValleyLife.QE("inn_bubble._guard_duty", _qt)
+
+
+func _guard_duty_q45(_dt: float) -> void:
 	for id: int in npcs:
 		var n = npcs[id]
 		if not n.guard or not n.is_present() or n.is_down() or n.mode == &"fight":
@@ -1222,6 +1507,12 @@ func _guard_duty(_dt: float) -> void:
 # ------------------------------------------------------------------ presentation hooks
 
 func _on_dialogue_response(pid: int, resp: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_dialogue_response_q45(pid, resp)
+	ValleyLife.QE("inn_bubble._on_dialogue_response", _qt)
+
+
+func _on_dialogue_response_q45(pid: int, resp: Dictionary) -> void:
 	var enriched := resp
 	if arrival_director != null:
 		var sl := int(store.slot_of(pid))
@@ -1242,6 +1533,12 @@ var _tells: Array = []
 
 
 func _do_tells(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_do_tells_q45(dt)
+	ValleyLife.QE("inn_bubble._do_tells", _qt)
+
+
+func _do_tells_q45(dt: float) -> void:
 	for i in range(_tells.size() - 1, -1, -1):
 		var e: Array = _tells[i]
 		var n: RigActor = npcs.get(int(e[0]))
@@ -1257,6 +1554,12 @@ func _do_tells(dt: float) -> void:
 
 
 func _on_bark(sid: int, text: String, priority: int, kind: String, duration: float) -> void:
+	var _qt := ValleyLife.QB()
+	_on_bark_q45(sid, text, priority, kind, duration)
+	ValleyLife.QE("inn_bubble._on_bark", _qt)
+
+
+func _on_bark_q45(sid: int, text: String, priority: int, kind: String, duration: float) -> void:
 	var n = npcs.get(sid)
 	if n != null and text.contains("*"):
 		match SaidGestures.at_table(SaidGestures.of(text), n):
@@ -1275,14 +1578,35 @@ func _on_bark(sid: int, text: String, priority: int, kind: String, duration: flo
 
 
 func _opening_name(n: StringName) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _opening_name_q45(n)
+	ValleyLife.QE("inn_bubble._opening_name", _qt)
+	return _qr
+
+
+func _opening_name_q45(n: StringName) -> String:
 	return String(props.get(String(n), {}).get("label", String(n).replace("_", " ")))
 
 
 # ------------------------------------------------------------------ replication / determinism
 
 func state_hash() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = state_hash_q45()
+	ValleyLife.QE("inn_bubble.state_hash", _qt)
+	return _qr
+
+
+func state_hash_q45() -> int:
 	return hash([store.state_hash(), host.bus.journal_hash()])
 
 
 func full_hash() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = full_hash_q45()
+	ValleyLife.QE("inn_bubble.full_hash", _qt)
+	return _qr
+
+
+func full_hash_q45() -> int:
 	return hash([store.state_hash(), host.bus.journal_hash(), host.state_hash()])

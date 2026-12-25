@@ -32,16 +32,37 @@ var _blade_t := 0.0                # seconds until the town next looks at the bl
 
 
 static func of(lv: Node) -> ValleyMagicLife:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyMagicLife = of_q64(lv)
+	ValleyLife.QE("valley_magic_life.of", _qt)
+	return _qr
+
+
+static func of_q64(lv: Node) -> ValleyMagicLife:
 	var vl := ValleyLife.of(lv)
 	return vl.provider(PROVIDER) as ValleyMagicLife if vl != null else null
 
 
 static func craft(lv: Node) -> SpellCraft:
+	var _qt := ValleyLife.QB()
+	var _qr: SpellCraft = craft_q64(lv)
+	ValleyLife.QE("valley_magic_life.craft", _qt)
+	return _qr
+
+
+static func craft_q64(lv: Node) -> SpellCraft:
 	return SpellCraft.of(lv.get(&"session") as Object) if lv != null and lv.get(&"session") != null else null
 
 
 ## place id -> where it stands (ground). Read again for each world the valley builds.
 func places(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = places_q64(lv)
+	ValleyLife.QE("valley_magic_life.places", _qt)
+	return _qr
+
+
+func places_q64(lv: Node) -> Dictionary:
 	var world: Variant = lv.get(&"world")
 	if world == null or not is_instance_valid(world) or (world as Object).get(&"landscape") == null:
 		return {}
@@ -67,6 +88,13 @@ func places(lv: Node) -> Dictionary:
 
 
 func open_now(lv: Node, place: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = open_now_q64(lv, place)
+	ValleyLife.QE("valley_magic_life.open_now", _qt)
+	return _qr
+
+
+func open_now_q64(lv: Node, place: String) -> bool:
 	if place != "alley":
 		return true
 	if not craft(lv).teaches(place):
@@ -78,6 +106,13 @@ func open_now(lv: Node, place: String) -> bool:
 # ------------------------------------------------------------------ the interact key
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q64(lv, pos, _fwd)
+	ValleyLife.QE("valley_magic_life.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q64(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	if not _magic_on(lv):
 		return out
@@ -91,21 +126,49 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 static func _magic_on(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _magic_on_q64(lv)
+	ValleyLife.QE("valley_magic_life._magic_on", _qt)
+	return _qr
+
+
+static func _magic_on_q64(lv: Node) -> bool:
 	var c := craft(lv)
 	return c != null and not SpellCraft.silent(c.session) and c.bridge() != null and c.bridge().systems_magic_enabled and c.bridge().composer.spellmaking_mode != "off"
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q64(lv, t)
+	ValleyLife.QE("valley_magic_life.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q64(lv: Node, t: Dictionary) -> String:
 	return "[@interact] " + _place_word(craft(lv), String(t.get("place", "")), "prompt")
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q64(lv, t)
+	ValleyLife.QE("valley_magic_life.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q64(lv: Node, t: Dictionary) -> bool:
 	_place = String(t.get("place", ""))
 	open_place(lv)
 	return true
 
 
 static func _place_word(c: SpellCraft, place: String, field: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _place_word_q64(c, place, field)
+	ValleyLife.QE("valley_magic_life._place_word", _qt)
+	return _qr
+
+
+static func _place_word_q64(c: SpellCraft, place: String, field: String) -> String:
 	return String(((c.words().get("places", {}) as Dictionary).get(place, {}) as Dictionary).get(field, ""))
 
 
@@ -116,6 +179,12 @@ static func _place_word(c: SpellCraft, place: String, field: String) -> String:
 ## recipe: {substance, form, modifiers, will_cost, legality_class, plain}; `plain` = one of the known staff spells, whose
 ## hit the projectile or touch path already deals.
 static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to: Vector3, res: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	left_hand_q64(lv, slot, recipe, from, to, res)
+	ValleyLife.QE("valley_magic_life.left_hand", _qt)
+
+
+static func left_hand_q64(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to: Vector3, res: Dictionary) -> void:
 	var c := craft(lv)
 	if c == null:
 		return
@@ -138,6 +207,12 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 
 ## The valley's frame (ValleyLife; underground LivingValley calls it itself): what spells left on bodies and on the ground.
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q64(lv, dt)
+	ValleyLife.QE("valley_magic_life.on_valley_tick", _qt)
+
+
+func on_valley_tick_q64(lv: Node, dt: float) -> void:
 	SpellField.of(lv).tick(dt)
 	MagicLaw.tick(lv, dt)
 	_blade_t -= dt
@@ -154,19 +229,47 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## A written spell as it leaves the hand: with what the reagent pouch adds (SpellCraft.fed).
 static func feed(lv: Node, slot: int, recipe: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = feed_q64(lv, slot, recipe)
+	ValleyLife.QE("valley_magic_life.feed", _qt)
+	return _qr
+
+
+static func feed_q64(lv: Node, slot: int, recipe: Dictionary) -> Dictionary:
 	var c := craft(lv)
 	return c.fed(slot, recipe) if c != null else recipe
 
 
 static func _pw(c: SpellCraft, id: String, fill: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _pw_q64(c, id, fill)
+	ValleyLife.QE("valley_magic_life._pw", _qt)
+	return _qr
+
+
+static func _pw_q64(c: SpellCraft, id: String, fill: Dictionary = {}) -> String:
 	return c.word("pouch", id, fill)
 
 
 static func pouch_stuff_name(c: SpellCraft, school: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = pouch_stuff_name_q64(c, school)
+	ValleyLife.QE("valley_magic_life.pouch_stuff_name", _qt)
+	return _qr
+
+
+static func pouch_stuff_name_q64(c: SpellCraft, school: String) -> String:
 	return String(((c.words().get("pouch", {}) as Dictionary).get("stuff", {}) as Dictionary).get(school, ""))
 
 
 static func _pouch_line(c: SpellCraft, slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _pouch_line_q64(c, slot)
+	ValleyLife.QE("valley_magic_life._pouch_line", _qt)
+	return _qr
+
+
+static func _pouch_line_q64(c: SpellCraft, slot: int) -> String:
 	var out := PackedStringArray()
 	for id: String in c.known(slot, "schools"):
 		if c.pouch(slot, id) > 0:
@@ -176,6 +279,12 @@ static func _pouch_line(c: SpellCraft, slot: int) -> String:
 
 ## The pouch's card: each school he knows, its stuff, how much he carries and what the pouch holds of it.
 func _open_pouch(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_open_pouch_q64(lv)
+	ValleyLife.QE("valley_magic_life._open_pouch", _qt)
+
+
+func _open_pouch_q64(lv: Node) -> void:
 	var c := craft(lv)
 	var slot := int(lv.get(&"local_slot"))
 	var b := LoreSk.book(c.session)
@@ -194,6 +303,13 @@ func _open_pouch(lv: Node) -> void:
 
 
 static func plain_recipe(school: String, form: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = plain_recipe_q64(school, form)
+	ValleyLife.QE("valley_magic_life.plain_recipe", _qt)
+	return _qr
+
+
+static func plain_recipe_q64(school: String, form: String) -> Dictionary:
 	return {"ok": true, "substance": school, "form": form, "modifiers": [], "plain": true,
 		"legality_class": "harmful" if form == "bolt" and school != "water" else "benign"}
 
@@ -204,6 +320,13 @@ const VIGIL := "magic_vigil:"
 
 ## What a wayside shrine teaches, as choices for its card: [{id, text, hint, enabled}]; [] once it is known.
 static func shrine_choices(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = shrine_choices_q64(lv)
+	ValleyLife.QE("valley_magic_life.shrine_choices", _qt)
+	return _qr
+
+
+static func shrine_choices_q64(lv: Node) -> Array:
 	var out: Array = []
 	var c := craft(lv)
 	if c == null or not _magic_on(lv):
@@ -221,6 +344,13 @@ static func shrine_choices(lv: Node) -> Array:
 
 ## Takes a vigil: pays, learns, lets the hours pass. {ok, title, text} as ValleyPlaces' own outcomes are.
 static func keep_vigil(lv: Node, choice_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = keep_vigil_q64(lv, choice_id)
+	ValleyLife.QE("valley_magic_life.keep_vigil", _qt)
+	return _qr
+
+
+static func keep_vigil_q64(lv: Node, choice_id: String) -> Dictionary:
 	var c := craft(lv)
 	var id := choice_id.trim_prefix(VIGIL)
 	if id == PlaceMagic.ACT + "wash":
@@ -239,6 +369,13 @@ const ASK := "tutor:ask"
 
 ## Who teaches the schools here now: {key, id, name}; the first of tutor.people who is alive, {} when none is.
 static func tutor_of(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = tutor_of_q64(lv)
+	ValleyLife.QE("valley_magic_life.tutor_of", _qt)
+	return _qr
+
+
+static func tutor_of_q64(lv: Node) -> Dictionary:
 	var s: Object = lv.get(&"session") as Object if lv != null else null
 	var deeds: ValleyDeeds = s.get(&"deeds") as ValleyDeeds if s != null else null
 	var st: Object = deeds.ensure() if deeds != null else null
@@ -254,6 +391,13 @@ static func tutor_of(lv: Node) -> Dictionary:
 
 ## How that person stands to this slot's player (SpellCraft.tutor_terms).
 static func terms_of(lv: Node, tutor: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = terms_of_q64(lv, tutor)
+	ValleyLife.QE("valley_magic_life.terms_of", _qt)
+	return _qr
+
+
+static func terms_of_q64(lv: Node, tutor: Dictionary) -> Dictionary:
 	var c := craft(lv)
 	var st: Object = (c.session.get(&"deeds") as ValleyDeeds).ensure()
 	var slot := int(lv.get(&"local_slot"))
@@ -262,6 +406,13 @@ static func terms_of(lv: Node, tutor: Dictionary) -> Dictionary:
 
 ## "Matron ..., by the well": who teaches and where the day has them.
 static func tutor_line(lv: Node, c: SpellCraft) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = tutor_line_q64(lv, c)
+	ValleyLife.QE("valley_magic_life.tutor_line", _qt)
+	return _qr
+
+
+static func tutor_line_q64(lv: Node, c: SpellCraft) -> String:
 	var t := tutor_of(lv)
 	if t.is_empty():
 		return _tw(c, "none")
@@ -278,16 +429,37 @@ static func tutor_line(lv: Node, c: SpellCraft) -> String:
 
 
 static func _tw(c: SpellCraft, id: String, fill: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _tw_q64(c, id, fill)
+	ValleyLife.QE("valley_magic_life._tw", _qt)
+	return _qr
+
+
+static func _tw_q64(c: SpellCraft, id: String, fill: Dictionary = {}) -> String:
 	return c.word("tutor", id, fill)
 
 
 static func _more_to_teach(c: SpellCraft, slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _more_to_teach_q64(c, slot)
+	ValleyLife.QE("valley_magic_life._more_to_teach", _qt)
+	return _qr
+
+
+static func _more_to_teach_q64(c: SpellCraft, slot: int) -> bool:
 	return c.by_tutor_only() or c.taught_at("tutor").any(func(t: Dictionary) -> bool: return not c.knows(slot, String(t["kind"]), String(t["id"])))
 
 
 ## The healer's own card (ValleyNeeds) has the interact key as often as her talk: the same row there, while `key` is the
 ## one who teaches and stands before him (her door's card opens without her too).
 static func healer_rows(lv: Node, key: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = healer_rows_q64(lv, key)
+	ValleyLife.QE("valley_magic_life.healer_rows", _qt)
+	return _qr
+
+
+static func healer_rows_q64(lv: Node, key: String) -> Array:
 	var c := craft(lv)
 	if c == null or not _magic_on(lv) or String(tutor_of(lv).get("key", "")) != key or not _more_to_teach(c, int(lv.get(&"local_slot"))):
 		return []
@@ -301,6 +473,12 @@ static func healer_rows(lv: Node, key: String) -> Array:
 
 
 static func open_tutor(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	open_tutor_q64(lv)
+	ValleyLife.QE("valley_magic_life.open_tutor", _qt)
+
+
+static func open_tutor_q64(lv: Node) -> void:
 	var ml := of(lv)
 	if ml != null:
 		ml._place = "tutor"
@@ -309,6 +487,13 @@ static func open_tutor(lv: Node) -> void:
 
 ## ValleyTalk._decorate's hook: the tutor's menu offers the lesson while there is a school of theirs left to learn.
 static func talk_decorate(talk: ValleyTalk, out: Dictionary, npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_decorate_q64(talk, out, npc)
+	ValleyLife.QE("valley_magic_life.talk_decorate", _qt)
+	return _qr
+
+
+static func talk_decorate_q64(talk: ValleyTalk, out: Dictionary, npc: int) -> Dictionary:
 	var lv: Node = talk.host
 	if npc == 0 or bool(out.get("closed", false)) or not _magic_on(lv) or int(tutor_of(lv).get("id", 0)) != npc:
 		return out
@@ -328,6 +513,13 @@ static func talk_decorate(talk: ValleyTalk, out: Dictionary, npc: int) -> Dictio
 
 ## ValleyTalk._scene_choice's hook: the talk closes and the lesson's card opens in its place.
 static func talk_choice(talk: ValleyTalk, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_choice_q64(talk, choice)
+	ValleyLife.QE("valley_magic_life.talk_choice", _qt)
+	return _qr
+
+
+static func talk_choice_q64(talk: ValleyTalk, choice: String) -> Dictionary:
 	if choice != ASK:
 		return {}
 	(func() -> void:
@@ -338,6 +530,12 @@ static func talk_choice(talk: ValleyTalk, choice: String) -> Dictionary:
 
 ## The tutor's card: what they say to one they regard so, each school with its price or their reason, a favour.
 func _open_tutor(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_open_tutor_q64(lv)
+	ValleyLife.QE("valley_magic_life._open_tutor", _qt)
+
+
+func _open_tutor_q64(lv: Node) -> void:
 	var c := craft(lv)
 	var slot := int(lv.get(&"local_slot"))
 	var t := tutor_of(lv)
@@ -374,12 +572,25 @@ func _open_tutor(lv: Node) -> void:
 
 
 static func _tutor_refusal(c: SpellCraft, r: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _tutor_refusal_q64(c, r)
+	ValleyLife.QE("valley_magic_life._tutor_refusal", _qt)
+	return _qr
+
+
+static func _tutor_refusal_q64(c: SpellCraft, r: Dictionary) -> String:
 	var own := String(((c.words().get("tutor", {}) as Dictionary).get("refuse", {}) as Dictionary).get(String(r["reason"]), ""))
 	return own if own != "" else refusal(c, r)
 
 
 ## Hands over the favour: the goods go, the regard warms, a lesson is owed.
 func _favour(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_favour_q64(lv)
+	ValleyLife.QE("valley_magic_life._favour", _qt)
+
+
+func _favour_q64(lv: Node) -> void:
 	var c := craft(lv)
 	var slot := int(lv.get(&"local_slot"))
 	var t := tutor_of(lv)
@@ -397,6 +608,12 @@ func _favour(lv: Node) -> void:
 
 ## The page of a book of magic, opened from the pack or the quick bar: what it teaches, what it asks, and the reading.
 static func open_tome(lv: Node, tome_id: String, title: String) -> void:
+	var _qt := ValleyLife.QB()
+	open_tome_q64(lv, tome_id, title)
+	ValleyLife.QE("valley_magic_life.open_tome", _qt)
+
+
+static func open_tome_q64(lv: Node, tome_id: String, title: String) -> void:
 	var ml := of(lv)
 	if ml == null or SpellCraft.tome(tome_id).is_empty():
 		return
@@ -410,6 +627,13 @@ static func open_tome(lv: Node, tome_id: String, title: String) -> void:
 
 ## Why this is no place to read ("" when it is): a fight, the dark of a barrow.
 static func _no_reading(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _no_reading_q64(lv)
+	ValleyLife.QE("valley_magic_life._no_reading", _qt)
+	return _qr
+
+
+static func _no_reading_q64(lv: Node) -> String:
 	if bool(lv.get(&"_in_dungeon")):
 		return "below"
 	var foes: Variant = lv.call(&"_melee_foes") if lv.has_method(&"_melee_foes") else null
@@ -417,6 +641,12 @@ static func _no_reading(lv: Node) -> String:
 
 
 func _show_tome(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_show_tome_q64(lv)
+	ValleyLife.QE("valley_magic_life._show_tome", _qt)
+
+
+func _show_tome_q64(lv: Node) -> void:
 	var c := craft(lv)
 	var r := c.check_tome(int(lv.get(&"local_slot")), _tome)
 	var schools := String(r["kind"]) == "schools"
@@ -433,6 +663,12 @@ func _show_tome(lv: Node) -> void:
 
 
 func _read(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_read_q64(lv)
+	ValleyLife.QE("valley_magic_life._read", _qt)
+
+
+func _read_q64(lv: Node) -> void:
 	var c := craft(lv)
 	if _no_reading(lv) != "":
 		return
@@ -446,21 +682,49 @@ func _read(lv: Node) -> void:
 # ------------------------------------------------------------------ names
 
 static func _names(section: String, id: String, field: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _names_q64(section, id, field)
+	ValleyLife.QE("valley_magic_life._names", _qt)
+	return _qr
+
+
+static func _names_q64(section: String, id: String, field: String) -> String:
 	var d: Variant = DataPacks.theme_json("magic/schools.json")
 	var r: Dictionary = ((d as Dictionary).get(section, {}) as Dictionary).get(id, {}) if d is Dictionary else {}
 	return String(r.get(field, id.capitalize()))
 
 
 static func school_name(id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = school_name_q64(id)
+	ValleyLife.QE("valley_magic_life.school_name", _qt)
+	return _qr
+
+
+static func school_name_q64(id: String) -> String:
 	return _names("schools", id, "substance")
 
 
 static func form_name(id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = form_name_q64(id)
+	ValleyLife.QE("valley_magic_life.form_name", _qt)
+	return _qr
+
+
+static func form_name_q64(id: String) -> String:
 	return _names("forms", id, "name")
 
 
 ## A written spell's name as the HUD and the cards say it: "Frost Fan", "Hush Rot Dart".
 static func spell_name(recipe: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = spell_name_q64(recipe)
+	ValleyLife.QE("valley_magic_life.spell_name", _qt)
+	return _qr
+
+
+static func spell_name_q64(recipe: Dictionary) -> String:
 	var parts := PackedStringArray()
 	for m: Variant in recipe.get("modifiers", []):
 		parts.append(_names("modifiers", String(m), "name"))
@@ -470,12 +734,26 @@ static func spell_name(recipe: Dictionary) -> String:
 
 
 static func _time_words(m: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _time_words_q64(m)
+	ValleyLife.QE("valley_magic_life._time_words", _qt)
+	return _qr
+
+
+static func _time_words_q64(m: int) -> String:
 	if m < 60:
 		return ScreenWords.w("valley.magic_life.minutes", {"n": m})
 	return ScreenWords.w("valley.craft_stations.an_hour") if m == 60 else ScreenWords.w("valley.magic_life.hours", {"n": int(round(m / 60.0))})
 
 
 static func refusal(c: SpellCraft, r: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = refusal_q64(c, r)
+	ValleyLife.QE("valley_magic_life.refusal", _qt)
+	return _qr
+
+
+static func refusal_q64(c: SpellCraft, r: Dictionary) -> String:
 	var why := String(r.get("reason", ""))
 	var b := LoreSk.book(c.session)
 	var sk := String(r.get("skill", ""))
@@ -488,6 +766,12 @@ static func refusal(c: SpellCraft, r: Dictionary) -> String:
 # ------------------------------------------------------------------ the cards
 
 func _present(lv: Node, step: String, spec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q64(lv, step, spec)
+	ValleyLife.QE("valley_magic_life._present", _qt)
+
+
+func _present_q64(lv: Node, step: String, spec: Dictionary) -> void:
 	_step = step
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -503,20 +787,47 @@ func _present(lv: Node, step: String, spec: Dictionary) -> void:
 
 
 func close_card() -> void:
+	var _qt := ValleyLife.QB()
+	close_card_q64()
+	ValleyLife.QE("valley_magic_life.close_card", _qt)
+
+
+func close_card_q64() -> void:
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 	_step = ""
 
 
 func card() -> InteractionCardPresenter:
+	var _qt := ValleyLife.QB()
+	var _qr: InteractionCardPresenter = card_q64()
+	ValleyLife.QE("valley_magic_life.card", _qt)
+	return _qr
+
+
+func card_q64() -> InteractionCardPresenter:
 	return _card if _card != null and is_instance_valid(_card) and _card.is_open() else null
 
 
 func step() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = step_q64()
+	ValleyLife.QE("valley_magic_life.step", _qt)
+	return _qr
+
+
+func step_q64() -> String:
 	return _step
 
 
 func _names_line(c: SpellCraft, slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _names_line_q64(c, slot)
+	ValleyLife.QE("valley_magic_life._names_line", _qt)
+	return _qr
+
+
+func _names_line_q64(c: SpellCraft, slot: int) -> String:
 	var out := PackedStringArray()
 	for id: String in c.known(slot, "schools"):
 		out.append(school_name(id))
@@ -526,6 +837,13 @@ func _names_line(c: SpellCraft, slot: int) -> String:
 
 
 func _book_line(c: SpellCraft, slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _book_line_q64(c, slot)
+	ValleyLife.QE("valley_magic_life._book_line", _qt)
+	return _qr
+
+
+func _book_line_q64(c: SpellCraft, slot: int) -> String:
 	var out := PackedStringArray()
 	for r: Dictionary in c.bridge().spellbook_of(slot):
 		out.append(spell_name(r))
@@ -533,6 +851,12 @@ func _book_line(c: SpellCraft, slot: int) -> String:
 
 
 func open_place(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	open_place_q64(lv)
+	ValleyLife.QE("valley_magic_life.open_place", _qt)
+
+
+func open_place_q64(lv: Node) -> void:
 	if _place == "tutor":
 		_open_tutor(lv)
 		return
@@ -574,16 +898,36 @@ func open_place(lv: Node) -> void:
 
 
 static func _gear(lv: Node) -> PlayerGear:
+	var _qt := ValleyLife.QB()
+	var _qr: PlayerGear = _gear_q64(lv)
+	ValleyLife.QE("valley_magic_life._gear", _qt)
+	return _qr
+
+
+static func _gear_q64(lv: Node) -> PlayerGear:
 	var g: Variant = lv.get(&"valley_gear")
 	return (g as ValleyGear).gear if g is ValleyGear and is_instance_valid(g) else null
 
 
 static func _cost(c: SpellCraft, r: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _cost_q64(c, r)
+	ValleyLife.QE("valley_magic_life._cost", _qt)
+	return _qr
+
+
+static func _cost_q64(c: SpellCraft, r: Dictionary) -> String:
 	return c.word("cost", "", {"price": int(r.get("price_cp", 0)), "coin": c.word("coin", ""), "time": _time_words(int(r.get("minutes", 0)))}) + "."
 
 
 ## The town's rule on magic, school by school, before anyone breaks it (MagicLaw).
 func _open_law(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_open_law_q64(lv)
+	ValleyLife.QE("valley_magic_life._open_law", _qt)
+
+
+func _open_law_q64(lv: Node) -> void:
 	var c := craft(lv)
 	var facts := MagicLaw.table_facts(c)
 	facts.append({"k": c.word("law", "licence"), "v": MagicLaw.licence_line(c, int(lv.get(&"local_slot")))})
@@ -593,6 +937,12 @@ func _open_law(lv: Node) -> void:
 
 ## The writing steps: a school, a shape, plain or a flourish.
 func _open_step(lv: Node, which: String) -> void:
+	var _qt := ValleyLife.QB()
+	_open_step_q64(lv, which)
+	ValleyLife.QE("valley_magic_life._open_step", _qt)
+
+
+func _open_step_q64(lv: Node, which: String) -> void:
 	var c := craft(lv)
 	var slot := int(lv.get(&"local_slot"))
 	var choices: Array = []
@@ -624,6 +974,12 @@ func _open_step(lv: Node, which: String) -> void:
 
 
 func _on_choice(id: String, lv_ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q64(id, lv_ref)
+	ValleyLife.QE("valley_magic_life._on_choice", _qt)
+
+
+func _on_choice_q64(id: String, lv_ref: WeakRef) -> void:
 	var lv: Node = lv_ref.get_ref() as Node
 	if lv == null or not is_instance_valid(lv):
 		return
@@ -688,6 +1044,12 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 
 
 func _write(lv: Node, c: SpellCraft, slot: int, mods: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_write_q64(lv, c, slot, mods)
+	ValleyLife.QE("valley_magic_life._write", _qt)
+
+
+func _write_q64(lv: Node, c: SpellCraft, slot: int, mods: Array) -> void:
 	var r := c.write(slot, _school, _form, mods)
 	if not bool(r["ok"]):
 		_say(lv, refusal(c, r))
@@ -698,12 +1060,24 @@ func _write(lv: Node, c: SpellCraft, slot: int, mods: Array) -> void:
 
 ## The hand's choice counts written spells after the known ones: a spell struck out may have been in it.
 func _reselect(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_reselect_q64(lv)
+	ValleyLife.QE("valley_magic_life._reselect", _qt)
+
+
+func _reselect_q64(lv: Node) -> void:
 	var sp: Variant = lv.get(&"_spells")
 	if sp is ValleySpellCaster and is_instance_valid(sp):
 		(sp as ValleySpellCaster).selection[int(lv.get(&"local_slot"))] = 0
 
 
 func _say(lv: Node, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q64(lv, line)
+	ValleyLife.QE("valley_magic_life._say", _qt)
+
+
+func _say_q64(lv: Node, line: String) -> void:
 	if line == "":
 		return
 	for m: RegExMatch in RegEx.create_from_string("\\[@(\\w+)\\]").search_all(line):

@@ -109,6 +109,12 @@ var _twilight: Array = [[4.5, 7.5], [18.0, 21.5]]
 
 
 func setup(p_world: Object, opts: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q34(p_world, opts)
+	ValleyLife.QE("wildlife_herds.setup", _qt)
+
+
+func setup_q34(p_world: Object, opts: Dictionary = {}) -> void:
 	world = p_world if (p_world != null and is_instance_valid(p_world)) else null
 	world_seed = int(opts.get("world_seed", 1))
 	visuals = bool(opts.get("visuals", true))
@@ -123,6 +129,12 @@ func setup(p_world: Object, opts: Dictionary = {}) -> void:
 
 
 func teardown() -> void:
+	var _qt := ValleyLife.QB()
+	teardown_q34()
+	ValleyLife.QE("wildlife_herds.teardown", _qt)
+
+
+func teardown_q34() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
@@ -135,11 +147,24 @@ func teardown() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q34()
+	ValleyLife.QE("wildlife_herds._exit_tree", _qt)
+
+
+func _exit_tree_q34() -> void:
 	teardown()
 
 
 ## The crowd one species is drawn by, made the first time one is near enough to see.
 func _crowd(species: String) -> CreatureCrowd:
+	var _qt := ValleyLife.QB()
+	var _qr: CreatureCrowd = _crowd_q34(species)
+	ValleyLife.QE("wildlife_herds._crowd", _qt)
+	return _qr
+
+
+func _crowd_q34(species: String) -> CreatureCrowd:
 	if not _crowds.has(species):
 		var c := CreatureCrowd.make("Wild_" + species, String(CREATURE[species]), [], int(MM_CAP[species]), bool(CASTS.get(species, false)))
 		add_child(c)
@@ -151,12 +176,26 @@ func _crowd(species: String) -> CreatureCrowd:
 
 ## How far under its own place a beast is drawn: where the country about it is only far ground, that lies lower (RegionPager.FAR_SINK).
 func _sunk(a: Animal) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _sunk_q34(a)
+	ValleyLife.QE("wildlife_herds._sunk", _qt)
+	return _qr
+
+
+func _sunk_q34(a: Animal) -> float:
 	if not streamed or a.lift > 0.0 or maxf(absf(a.pos.x), absf(a.pos.y)) < RegionDesign.HALF_B:
 		return 0.0
 	return 0.0 if bool((world.get(&"region") as Object).call(&"ground_live", a.pos.x, a.pos.y)) else RegionPager.FAR_SINK
 
 
 func _ground(x: float, z: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _ground_q34(x, z)
+	ValleyLife.QE("wildlife_herds._ground", _qt)
+	return _qr
+
+
+func _ground_q34(x: float, z: float) -> float:
 	if world != null and world.has_method(&"ground_y_at"):
 		return float(world.call(&"ground_y_at", x, z))
 	return 0.0
@@ -164,6 +203,13 @@ func _ground(x: float, z: float) -> float:
 
 ## `species` "" is any animal; `edges`: a shy one may stand in a settlement's edge ring (at placement, and at twilight).
 func _place_ok(p: Vector2, species := "", edges := true) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _place_ok_q34(p, species, edges)
+	ValleyLife.QE("wildlife_herds._place_ok", _qt)
+	return _qr
+
+
+func _place_ok_q34(p: Vector2, species := "", edges := true) -> bool:
 	for t: Dictionary in towns:
 		var dt := p.distance_to(t["c"] as Vector2)
 		if dt < float(t["r"]) and not (species in ["birds", "crow"]):
@@ -193,6 +239,12 @@ func _place_ok(p: Vector2, species := "", edges := true) -> bool:
 
 
 func _place_all(landmarks: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_place_all_q34(landmarks)
+	ValleyLife.QE("wildlife_herds._place_all", _qt)
+
+
+func _place_all_q34(landmarks: Dictionary) -> void:
 	var pl: Dictionary = _doc.get("placement", {}) as Dictionary
 	_bounds = float(pl.get("bounds_m", 225.0))
 	var cell := float(pl.get("cell_m", 64.0))
@@ -236,6 +288,13 @@ func _place_all(landmarks: Dictionary) -> void:
 ## The settlement record the region planned at `c` ({} when it has none).
 ## The outlying settlements' rings (`town_ring`): what lives in the wild keeps out of them.
 static func country_rings(p_world: Object, placement: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = country_rings_q34(p_world, placement)
+	ValleyLife.QE("wildlife_herds.country_rings", _qt)
+	return _qr
+
+
+static func country_rings_q34(p_world: Object, placement: Dictionary) -> Array:
 	var out: Array = []
 	var hp: Variant = p_world.get(&"hamlet_places")
 	for h_v: Variant in (hp as Array if hp is Array else []):
@@ -249,6 +308,13 @@ static func country_rings(p_world: Object, placement: Dictionary) -> Array:
 
 
 static func _settlement_rec(world: Object, c: Vector2) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _settlement_rec_q34(world, c)
+	ValleyLife.QE("wildlife_herds._settlement_rec", _qt)
+	return _qr
+
+
+static func _settlement_rec_q34(world: Object, c: Vector2) -> Dictionary:
 	var rg: Variant = world.get(&"region") if world != null else null
 	var ds: Variant = (rg as Object).get(&"design") if rg is Object else null
 	if not (ds is Object) or not (&"settlement_recs" in (ds as Object)):
@@ -259,6 +325,13 @@ static func _settlement_rec(world: Object, c: Vector2) -> Dictionary:
 ## A settlement's rings: `r` reaches past its farthest house, street and centre piece by `margin_m` (never less than the
 ## hamlet's own radius), `e` a further `edge_m`. Without a plan, the hamlet's radius and 20 m as before.
 static func town_ring(rec: Dictionary, c: Vector2, radius_m: float, knobs: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = town_ring_q34(rec, c, radius_m, knobs)
+	ValleyLife.QE("wildlife_herds.town_ring", _qt)
+	return _qr
+
+
+static func town_ring_q34(rec: Dictionary, c: Vector2, radius_m: float, knobs: Dictionary) -> Dictionary:
 	var margin := float(knobs.get("margin_m", 8.0))
 	var edge := float(knobs.get("edge_m", 20.0))
 	if rec.is_empty():
@@ -277,6 +350,13 @@ static func town_ring(rec: Dictionary, c: Vector2, radius_m: float, knobs: Dicti
 
 ## Dawn or dusk by the AI clock (wildlife.json placement.settlements.twilight_h).
 func twilight() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = twilight_q34()
+	ValleyLife.QE("wildlife_herds.twilight", _qt)
+	return _qr
+
+
+func twilight_q34() -> bool:
 	for w: Variant in _twilight:
 		if hour >= float((w as Array)[0]) and hour < float((w as Array)[1]):
 			return true
@@ -285,6 +365,13 @@ func twilight() -> bool:
 
 ## The settlement whose edge ring (or nearer) `p` is in; {} when none.
 func in_town_edge(p: Vector2) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = in_town_edge_q34(p)
+	ValleyLife.QE("wildlife_herds.in_town_edge", _qt)
+	return _qr
+
+
+func in_town_edge_q34(p: Vector2) -> Dictionary:
 	for t: Dictionary in towns:
 		if p.distance_to(t["c"] as Vector2) < float(t["e"]):
 			return t
@@ -293,6 +380,12 @@ func in_town_edge(p: Vector2) -> Dictionary:
 
 ## Places one 64 m cell's herd (or none) from the world seed: the same animals whenever it is placed.
 func _place_cell(cx: int, cz: int) -> void:
+	var _qt := ValleyLife.QB()
+	_place_cell_q34(cx, cz)
+	ValleyLife.QE("wildlife_herds._place_cell", _qt)
+
+
+func _place_cell_q34(cx: int, cz: int) -> void:
 	var cell := _cell_m
 	var eid := ((cx + 64) << 8) | (cz + 64)
 	_live_cells[eid] = true
@@ -358,6 +451,12 @@ func _place_cell(cx: int, cz: int) -> void:
 ## Region on: places the cells within STREAM_R_M of a player (nearest first, a few a tick) and lets go of the herds
 ## of cells no player is within STREAM_R_M + one cell of. Every player counts the same (`threats`: one per slot).
 func _stream_cells(threats: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_stream_cells_q34(threats)
+	ValleyLife.QE("wildlife_herds._stream_cells", _qt)
+
+
+func _stream_cells_q34(threats: Array) -> void:
 	var pts: Array[Vector2] = []
 	for th_v: Variant in threats:
 		var tp: Vector3 = (th_v as Dictionary)["pos"]
@@ -420,11 +519,25 @@ func _stream_cells(threats: Array) -> void:
 
 
 func _cell_centre(eid: int) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _cell_centre_q34(eid)
+	ValleyLife.QE("wildlife_herds._cell_centre", _qt)
+	return _qr
+
+
+func _cell_centre_q34(eid: int) -> Vector2:
 	return Vector2((float((eid >> 8) - 64) + 0.5) * _cell_m, (float((eid & 0xff) - 64) + 0.5) * _cell_m)
 
 
 ## Where near `p` this animal can stand with level feet: [place, heading], or empty.
 func _level(a: Animal, p: Vector2, yaw: float) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _level_q34(a, p, yaw)
+	ValleyLife.QE("wildlife_herds._level", _qt)
+	return _qr
+
+
+func _level_q34(a: Animal, p: Vector2, yaw: float) -> Array:
 	return CreatureGround.settle(String(CREATURE[a.species]), _ground, p, yaw, _place_ok)
 
 
@@ -432,12 +545,26 @@ func _level(a: Animal, p: Vector2, yaw: float) -> Array:
 
 ## How close a player moving at `gait` may come before `species` bolts (spec 4.2).
 func flee_radius(species: String, gait: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = flee_radius_q34(species, gait)
+	ValleyLife.QE("wildlife_herds.flee_radius", _qt)
+	return _qr
+
+
+func flee_radius_q34(species: String, gait: String) -> float:
 	var f: Dictionary = _flee.get(species, _flee.get("deer", {})) as Dictionary
 	return float(f.get(gait, f.get("run", 13.0)))
 
 
 ## The gait of a player slot's actor: sneak (crouched), walk, run or sprint.
 static func gait_of(actor: Object) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = gait_of_q34(actor)
+	ValleyLife.QE("wildlife_herds.gait_of", _qt)
+	return _qr
+
+
+static func gait_of_q34(actor: Object) -> String:
 	if actor == null or not is_instance_valid(actor):
 		return "run"
 	if bool(actor.get(&"crouched")):
@@ -453,18 +580,36 @@ static func gait_of(actor: Object) -> String:
 
 ## A fight within 30 m scatters everything (spec 4.3).
 func notify_combat(at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	notify_combat_q34(at)
+	ValleyLife.QE("wildlife_herds.notify_combat", _qt)
+
+
+func notify_combat_q34(at: Vector3) -> void:
 	_combat_at = at
 
 
 ## An arrow (or bolt) landed at `at`: everything within wildlife.json triggers.arrow_impact_flee_m bolts away from it
 ## on the next tick (spec 4.3), however quietly the archer stands.
 func notify_arrow_impact(at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	notify_arrow_impact_q34(at)
+	ValleyLife.QE("wildlife_herds.notify_arrow_impact", _qt)
+
+
+func notify_arrow_impact_q34(at: Vector3) -> void:
 	var r := float((_doc.get("triggers", {}) as Dictionary).get("arrow_impact_flee_m", 8.0))
 	_noises.append([at, r])
 
 
 ## A noise at `at` (a rider at the gallop, a shout, a fight's clatter): everything within `radius` bolts on the next tick.
 func notify_noise(at: Vector3, radius: float) -> void:
+	var _qt := ValleyLife.QB()
+	notify_noise_q34(at, radius)
+	ValleyLife.QE("wildlife_herds.notify_noise", _qt)
+
+
+func notify_noise_q34(at: Vector3, radius: float) -> void:
 	_noises.append([at, clampf(radius, 0.0, 40.0)])
 
 
@@ -472,6 +617,13 @@ func notify_noise(at: Vector3, radius: float) -> void:
 ## then grazes there like any herd (wary, flees from players, riders, carts, noise and arrows). Returns its herd id
 ## (remove_herd lets it go). `n` is clamped to 1..16; ids are kept clear of the placed cells' (cell -1: never streamed out).
 func add_crossing(species: String, n: int, from: Vector2, to: Vector2, speed: float) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = add_crossing_q34(species, n, from, to, speed)
+	ValleyLife.QE("wildlife_herds.add_crossing", _qt)
+	return _qr
+
+
+func add_crossing_q34(species: String, n: int, from: Vector2, to: Vector2, speed: float) -> int:
 	if _torn_down or not (species in SPECIES):
 		return -1
 	_herd_n += 1
@@ -504,6 +656,12 @@ func add_crossing(species: String, n: int, from: Vector2, to: Vector2, speed: fl
 
 ## Lets a crossing herd go (out of sight behind the player).
 func remove_herd(herd: int) -> void:
+	var _qt := ValleyLife.QB()
+	remove_herd_q34(herd)
+	ValleyLife.QE("wildlife_herds.remove_herd", _qt)
+
+
+func remove_herd_q34(herd: int) -> void:
 	var kept: Array[Animal] = []
 	for a: Animal in animals:
 		if a.herd == herd and a.cell == -1:
@@ -515,6 +673,13 @@ func remove_herd(herd: int) -> void:
 
 ## The animals of one herd: [{pos: Vector3, state, species}] (tests, the wayside's animals_near).
 func herd_members(herd: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = herd_members_q34(herd)
+	ValleyLife.QE("wildlife_herds.herd_members", _qt)
+	return _qr
+
+
+func herd_members_q34(herd: int) -> Array:
 	var out: Array = []
 	for a: Animal in animals:
 		if a.herd == herd:
@@ -524,12 +689,24 @@ func herd_members(herd: int) -> Array:
 
 ## Where the road carts are now (Vector3 each): deer within triggers.cart_wary_m lift their heads and watch one pass.
 func set_carts(points: Array) -> void:
+	var _qt := ValleyLife.QB()
+	set_carts_q34(points)
+	ValleyLife.QE("wildlife_herds.set_carts", _qt)
+
+
+func set_carts_q34(points: Array) -> void:
 	_carts = points
 
 
 ## `threats`: [{pos: Vector3, gait: String, scent (optional): how well a beast finds him in this weather, 0..1}] one
 ## per player slot.
 func tick(p_dt: float, threats: Array) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q34(p_dt, threats)
+	ValleyLife.QE("wildlife_herds.tick", _qt)
+
+
+func tick_q34(p_dt: float, threats: Array) -> void:
 	if _torn_down:
 		return
 	var tr: Dictionary = _doc.get("triggers", {}) as Dictionary
@@ -689,6 +866,13 @@ func tick(p_dt: float, threats: Array) -> void:
 
 ## A boar sometimes turns and faces what frightened it (wildlife.json stand_and_face_chance), once per scare.
 func _stands_ground(a: Animal) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _stands_ground_q34(a)
+	ValleyLife.QE("wildlife_herds._stands_ground", _qt)
+	return _qr
+
+
+func _stands_ground_q34(a: Animal) -> bool:
 	if a.species != "boar" or a.stood:
 		return false
 	var chance := 0.25
@@ -699,6 +883,12 @@ func _stands_ground(a: Animal) -> bool:
 
 
 func _graze(a: Animal, dt: float, re: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_graze_q34(a, dt, re)
+	ValleyLife.QE("wildlife_herds._graze", _qt)
+
+
+func _graze_q34(a: Animal, dt: float, re: Dictionary) -> void:
 	if a.stand_yaw != INF:
 		a.yaw = lerp_angle(a.yaw, a.stand_yaw, clampf(dt * 2.5, 0.0, 1.0))
 		if absf(wrapf(a.yaw - a.stand_yaw, -PI, PI)) < 0.02:
@@ -737,6 +927,12 @@ func _graze(a: Animal, dt: float, re: Dictionary) -> void:
 ## Day has come and a shy animal is in a settlement's edge ring: it walks out, away from the middle, to a level place
 ## past the ring, and grazes there (its home now).
 func _leave_town(a: Animal) -> void:
+	var _qt := ValleyLife.QB()
+	_leave_town_q34(a)
+	ValleyLife.QE("wildlife_herds._leave_town", _qt)
+
+
+func _leave_town_q34(a: Animal) -> void:
 	var t := in_town_edge(a.pos)
 	if t.is_empty():
 		return
@@ -762,6 +958,13 @@ func _leave_town(a: Animal) -> void:
 ## One step to `to` on the way to `goal`, round the walls and pits hands have made (lane DG). False once it has come no
 ## further for a second.
 func _go(a: Animal, to: Vector2, goal: Vector2, dt: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _go_q34(a, to, goal, dt)
+	ValleyLife.QE("wildlife_herds._go", _qt)
+	return _qr
+
+
+func _go_q34(a: Animal, to: Vector2, goal: Vector2, dt: float) -> bool:
 	if a.lift > 1.5 or a.species in ["birds", "crow"] and a.state == FLEE or not HandBars.about(a.pos):
 		a.pos = to
 		return true
@@ -777,6 +980,12 @@ func _go(a: Animal, to: Vector2, goal: Vector2, dt: float) -> bool:
 
 ## One step of an amble: turn, walk, arrive and put the head back down.
 func _amble(a: Animal, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_amble_q34(a, dt)
+	ValleyLife.QE("wildlife_herds._amble", _qt)
+
+
+func _amble_q34(a: Animal, dt: float) -> void:
 	var amb: Array = AMBLE[a.species]
 	var to := a.walk_to - a.pos
 	var dist := to.length()
@@ -794,6 +1003,12 @@ func _amble(a: Animal, dt: float) -> void:
 
 
 func _bolt(a: Animal, from: Vector2, delay: float, re: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_bolt_q34(a, from, delay, re)
+	ValleyLife.QE("wildlife_herds._bolt", _qt)
+
+
+func _bolt_q34(a: Animal, from: Vector2, delay: float, re: Dictionary) -> void:
 	var key := "flee_rabbit" if a.species == "rabbit" else ("flee_birds" if a.species in ["birds", "crow"] else "flee_deer")
 	var r: Dictionary = re.get(key, {}) as Dictionary
 	var dr: Array = r.get("distance_m", [20, 40]) as Array
@@ -835,6 +1050,13 @@ func _bolt(a: Animal, from: Vector2, delay: float, re: Dictionary) -> void:
 
 ## The pose frame an animal shows now.
 static func frame_of(a: Animal) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = frame_of_q34(a)
+	ValleyLife.QE("wildlife_herds.frame_of", _qt)
+	return _qr
+
+
+static func frame_of_q34(a: Animal) -> String:
 	var moving := a.state == FLEE and a.delay <= 0.0
 	var ambling := a.state == GRAZE and a.walk_to != Vector2.INF
 	var pair: Array = AMBLE.get(a.species, [0.0, 1.0, 1.0]) as Array
@@ -876,6 +1098,13 @@ static func frame_of(a: Animal) -> String:
 
 ## The clip an animal shows now, and how long it takes to settle into it.
 static func clip_of(a: Animal) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = clip_of_q34(a)
+	ValleyLife.QE("wildlife_herds.clip_of", _qt)
+	return _qr
+
+
+static func clip_of_q34(a: Animal) -> String:
 	var moving := a.state == FLEE and a.delay <= 0.0
 	var ambling := a.state == GRAZE and a.walk_to != Vector2.INF
 	match a.species:
@@ -897,6 +1126,12 @@ static func clip_of(a: Animal) -> String:
 
 
 func _draw(threats: Array, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_draw_q34(threats, dt)
+	ValleyLife.QE("wildlife_herds._draw", _qt)
+
+
+func _draw_q34(threats: Array, dt: float) -> void:
 	for c: CreatureCrowd in _crowds.values():
 		c.begin()
 	for a: Animal in animals:
@@ -931,6 +1166,13 @@ func _draw(threats: Array, dt: float) -> void:
 
 
 func nearest(species: String, to: Vector3) -> Animal:
+	var _qt := ValleyLife.QB()
+	var _qr: Animal = nearest_q34(species, to)
+	ValleyLife.QE("wildlife_herds.nearest", _qt)
+	return _qr
+
+
+func nearest_q34(species: String, to: Vector3) -> Animal:
 	var best: Animal = null
 	var bd := INF
 	for a: Animal in animals:
@@ -943,6 +1185,13 @@ func nearest(species: String, to: Vector3) -> Animal:
 
 
 func drawn_mesh_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = drawn_mesh_count_q34()
+	ValleyLife.QE("wildlife_herds.drawn_mesh_count", _qt)
+	return _qr
+
+
+func drawn_mesh_count_q34() -> int:
 	var n := 0
 	for sp: String in _crowds:
 		if (_crowds[sp] as CreatureCrowd).visible:

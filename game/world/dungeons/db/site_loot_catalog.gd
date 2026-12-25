@@ -21,6 +21,13 @@ static var _cache_theme := ""
 
 ## The shared catalogue for the active theme (loaded once per theme).
 static func get_default() -> SiteLootCatalog:
+	var _qt := ValleyLife.QB()
+	var _qr: SiteLootCatalog = get_default_q102()
+	ValleyLife.QE("site_loot_catalog.get_default", _qt)
+	return _qr
+
+
+static func get_default_q102() -> SiteLootCatalog:
 	if _cache == null or _cache_theme != ThemeData.active_id():
 		var r: Variant = DataRoot.load_json(RULES_REL)
 		var c: Variant = ThemeData.load_json(THEME_REL)
@@ -30,6 +37,13 @@ static func get_default() -> SiteLootCatalog:
 
 
 static func from_dicts(p_rules: Dictionary, p_cat: Dictionary) -> SiteLootCatalog:
+	var _qt := ValleyLife.QB()
+	var _qr: SiteLootCatalog = from_dicts_q102(p_rules, p_cat)
+	ValleyLife.QE("site_loot_catalog.from_dicts", _qt)
+	return _qr
+
+
+static func from_dicts_q102(p_rules: Dictionary, p_cat: Dictionary) -> SiteLootCatalog:
 	var c := SiteLootCatalog.new()
 	c.rules = p_rules
 	c.cat = p_cat
@@ -37,21 +51,49 @@ static func from_dicts(p_rules: Dictionary, p_cat: Dictionary) -> SiteLootCatalo
 
 
 func ok() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = ok_q102()
+	ValleyLife.QE("site_loot_catalog.ok", _qt)
+	return _qr
+
+
+func ok_q102() -> bool:
 	return not rules.is_empty() and not cat.is_empty()
 
 
 # ------------------------------------------------------------------ reading
 
 func caps() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = caps_q102()
+	ValleyLife.QE("site_loot_catalog.caps", _qt)
+	return _qr
+
+
+func caps_q102() -> Dictionary:
 	return rules.get("caps", {})
 
 
 func cap(key: String, dflt: int = 0) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = cap_q102(key, dflt)
+	ValleyLife.QE("site_loot_catalog.cap", _qt)
+	return _qr
+
+
+func cap_q102(key: String, dflt: int = 0) -> int:
 	return int(caps().get(key, dflt))
 
 
 ## A tier array of `caps` (tier 1..6) at `tier`.
 func cap_at(key: String, tier: int) -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = cap_at_q102(key, tier)
+	ValleyLife.QE("site_loot_catalog.cap_at", _qt)
+	return _qr
+
+
+func cap_at_q102(key: String, tier: int) -> Variant:
 	var a: Variant = caps().get(key, [])
 	if not (a is Array) or (a as Array).is_empty():
 		return null
@@ -59,21 +101,49 @@ func cap_at(key: String, tier: int) -> Variant:
 
 
 func section(key: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = section_q102(key)
+	ValleyLife.QE("site_loot_catalog.section", _qt)
+	return _qr
+
+
+func section_q102(key: String) -> Dictionary:
 	var v: Variant = cat.get(key, {})
 	return v if v is Dictionary else {}
 
 
 func row(section_key: String, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = row_q102(section_key, id)
+	ValleyLife.QE("site_loot_catalog.row", _qt)
+	return _qr
+
+
+func row_q102(section_key: String, id: String) -> Dictionary:
 	var v: Variant = section(section_key).get(id, {})
 	return v if v is Dictionary else {}
 
 
 func text(key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = text_q102(key)
+	ValleyLife.QE("site_loot_catalog.text", _qt)
+	return _qr
+
+
+func text_q102(key: String) -> String:
 	return String(section("text").get(key, ""))
 
 
 ## Who lives there now: the plan's faction, else the kind's builders, else the theme's default.
 func occupants(kind: String, faction: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = occupants_q102(kind, faction)
+	ValleyLife.QE("site_loot_catalog.occupants", _qt)
+	return _qr
+
+
+func occupants_q102(kind: String, faction: String) -> String:
 	var dw := section("dwellers")
 	var bf: Dictionary = dw.get("by_faction", {})
 	if faction != "" and bf.has(faction):
@@ -83,29 +153,64 @@ func occupants(kind: String, faction: String) -> String:
 
 ## Who built or kept the place (by kind), else the theme's default.
 func builders(kind: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = builders_q102(kind)
+	ValleyLife.QE("site_loot_catalog.builders", _qt)
+	return _qr
+
+
+func builders_q102(kind: String) -> String:
 	var dw := section("dwellers")
 	var bk: Dictionary = dw.get("by_kind", {})
 	return String(bk.get(kind, dw.get("default", "")))
 
 
 func goods_row(dwellers: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = goods_row_q102(dwellers)
+	ValleyLife.QE("site_loot_catalog.goods_row", _qt)
+	return _qr
+
+
+func goods_row_q102(dwellers: String) -> Dictionary:
 	var g := section("goods")
 	var v: Variant = g.get(dwellers, g.get(String(section("dwellers").get("default", "")), {}))
 	return v if v is Dictionary else {}
 
 
 func boss_row(kind: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = boss_row_q102(kind)
+	ValleyLife.QE("site_loot_catalog.boss_row", _qt)
+	return _qr
+
+
+func boss_row_q102(kind: String) -> Dictionary:
 	var b := section("boss_hoards")
 	var v: Variant = b.get(kind, b.get("_default", {}))
 	return v if v is Dictionary else {}
 
 
 static func fits(row_d: Dictionary, kind: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = fits_q102(row_d, kind)
+	ValleyLife.QE("site_loot_catalog.fits", _qt)
+	return _qr
+
+
+static func fits_q102(row_d: Dictionary, kind: String) -> bool:
 	var ks: Variant = row_d.get("kinds", [])
 	return ks is Array and ((ks as Array).has(kind) or (ks as Array).has(ANY_KIND))
 
 
 static func _ids(d: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _ids_q102(d)
+	ValleyLife.QE("site_loot_catalog._ids", _qt)
+	return _qr
+
+
+static func _ids_q102(d: Dictionary) -> Array:
 	var out: Array = []
 	for k: Variant in d.keys():
 		if not String(k).begins_with("_"):
@@ -117,6 +222,13 @@ static func _ids(d: Dictionary) -> Array:
 ## Candidate catalogue ids of class `cls` for a site of `kind` at `tier` with these dwellers, in id order.
 ## Set pieces are "<set>:<piece>". Boss-only uniques only when `boss`.
 func candidates(cls: String, kind: String, tier: int, occ: String, bld: String, boss := false) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = candidates_q102(cls, kind, tier, occ, bld, boss)
+	ValleyLife.QE("site_loot_catalog.candidates", _qt)
+	return _qr
+
+
+func candidates_q102(cls: String, kind: String, tier: int, occ: String, bld: String, boss := false) -> Array:
 	var out: Array = []
 	match cls:
 		"unique":
@@ -158,6 +270,13 @@ func candidates(cls: String, kind: String, tier: int, occ: String, bld: String, 
 
 ## The boss-only uniques of `kind` first, then the kind's other uniques (the order a boss hoard tries them in).
 func boss_uniques(kind: String, tier: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = boss_uniques_q102(kind, tier)
+	ValleyLife.QE("site_loot_catalog.boss_uniques", _qt)
+	return _qr
+
+
+func boss_uniques_q102(kind: String, tier: int) -> Array:
 	var first: Array = []
 	var rest: Array = []
 	var u := section("uniques")
@@ -175,6 +294,13 @@ func boss_uniques(kind: String, tier: int) -> Array:
 
 ## The relic made for the dungeon laid out by hand `preset` (its row's `laid_in`), "" for a generated one.
 func relic_of(preset: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = relic_of_q102(preset)
+	ValleyLife.QE("site_loot_catalog.relic_of", _qt)
+	return _qr
+
+
+func relic_of_q102(preset: String) -> String:
 	if preset == "":
 		return ""
 	var u := section("uniques")
@@ -186,6 +312,13 @@ func relic_of(preset: String) -> String:
 
 ## The catalogue row behind a find {cls, id}: for a set piece the piece row merged with its set's.
 func find_row(cls: String, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = find_row_q102(cls, id)
+	ValleyLife.QE("site_loot_catalog.find_row", _qt)
+	return _qr
+
+
+func find_row_q102(cls: String, id: String) -> Dictionary:
 	match cls:
 		"unique": return row("uniques", id)
 		"tool": return row("tools", id)
@@ -215,6 +348,13 @@ func find_row(cls: String, id: String) -> Dictionary:
 ## Errors in the rules and the catalogue (empty when sound). `kinds`: kind ids that must each have a boss hoard, at
 ## least one unique and one book. Every check here has a planted fault in tests/test_db_loot_rules.gd.
 func check(kinds: Array = []) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = check_q102(kinds)
+	ValleyLife.QE("site_loot_catalog.check", _qt)
+	return _qr
+
+
+func check_q102(kinds: Array = []) -> Array[String]:
 	var e: Array[String] = []
 	if rules.is_empty() or cat.is_empty():
 		e.append("rules or catalogue missing")
@@ -342,6 +482,13 @@ func check(kinds: Array = []) -> Array[String]:
 
 ## The biggest coin multiplier of a kind of reward room.
 func room_cp_mult() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = room_cp_mult_q102()
+	ValleyLife.QE("site_loot_catalog.room_cp_mult", _qt)
+	return _qr
+
+
+func room_cp_mult_q102() -> float:
 	var mx := 0.0
 	for rk: Variant in (rules.get("rooms", {}) as Dictionary).values():
 		if rk is Dictionary:

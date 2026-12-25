@@ -241,6 +241,12 @@ var _block_stun_prev := 0.0
 ## Binds this controller to an actor: `bus` = null executes commands directly on the actor (single
 ## player tools); otherwise commands go through the bus, validated against `p_slot`.
 func attach(a: RigActor, bus: CommandBus = null, p_slot := 0, prefs := {}) -> void:
+	var _qt := ValleyLife.QB()
+	attach_q1(a, bus, p_slot, prefs)
+	ValleyLife.QE("player_controller.attach", _qt)
+
+
+func attach_q1(a: RigActor, bus: CommandBus = null, p_slot := 0, prefs := {}) -> void:
 	actor = a
 	readiness.watch(a)
 	a.rests_arms = true
@@ -274,6 +280,12 @@ func attach(a: RigActor, bus: CommandBus = null, p_slot := 0, prefs := {}) -> vo
 
 ## Attaches external per-slot ClientPrefsStore and/or InputBinder instances and applies them live.
 func bind_prefs(p_store: ClientPrefsStore, p_binder: InputBinder = null, sync_input_map: bool = false) -> void:
+	var _qt := ValleyLife.QB()
+	bind_prefs_q1(p_store, p_binder, sync_input_map)
+	ValleyLife.QE("player_controller.bind_prefs", _qt)
+
+
+func bind_prefs_q1(p_store: ClientPrefsStore, p_binder: InputBinder = null, sync_input_map: bool = false) -> void:
 	if p_store != null:
 		prefs_store = p_store
 	if p_binder != null:
@@ -283,6 +295,13 @@ func bind_prefs(p_store: ClientPrefsStore, p_binder: InputBinder = null, sync_in
 
 ## Effective 1st-person stride head-bob intensity (forced to 0.0 whenever motion_reduction is enabled).
 func effective_head_bob() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = effective_head_bob_q1()
+	ValleyLife.QE("player_controller.effective_head_bob", _qt)
+	return _qr
+
+
+func effective_head_bob_q1() -> float:
 	if prefs_store != null:
 		return prefs_store.effective_head_bob(slot)
 	return 0.0 if motion_reduction else clampf(head_bob, 0.0, 1.0)
@@ -291,6 +310,12 @@ func effective_head_bob() -> float:
 ## Pulls live per-slot client preferences (sensitivity, invert Y, FOV, head bob, motion reduction,
 ## hold-vs-toggle modes, and optionally InputMap deadzone/bindings) into this controller.
 func apply_client_prefs(sync_input_map: bool = false) -> void:
+	var _qt := ValleyLife.QB()
+	apply_client_prefs_q1(sync_input_map)
+	ValleyLife.QE("player_controller.apply_client_prefs", _qt)
+
+
+func apply_client_prefs_q1(sync_input_map: bool = false) -> void:
 	if prefs_store == null:
 		return
 	mouse_sensitivity = clampf(float(prefs_store.get_pref(slot, "input.mouse_sensitivity")), 0.2, 4.0)
@@ -348,6 +373,13 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 
 
 func _effective_cam_fov() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _effective_cam_fov_q1()
+	ValleyLife.QE("player_controller._effective_cam_fov", _qt)
+	return _qr
+
+
+func _effective_cam_fov_q1() -> float:
 	var base := (fov_deg + _fp_aim_zoom_cur) if view == &"fp" else (tp_fov_deg + tp_fov_offset + _tp_fov_add_cur)
 	return clampf(base + current_fov_offset, 30.0, 120.0)
 
@@ -355,12 +387,24 @@ func _effective_cam_fov() -> float:
 ## Sets the third-person shoulder offset (metres to the right, -0.40 to 0.40) and stores it when the prefs
 ## store has the row.
 func set_shoulder_offset(metres: float) -> void:
+	var _qt := ValleyLife.QB()
+	set_shoulder_offset_q1(metres)
+	ValleyLife.QE("player_controller.set_shoulder_offset", _qt)
+
+
+func set_shoulder_offset_q1(metres: float) -> void:
 	tp_shoulder = clampf(metres, -0.40, 0.40)
 	if prefs_store != null and prefs_store.has_pref("camera.tp_shoulder_offset_m"):
 		prefs_store.set_pref(slot, "camera.tp_shoulder_offset_m", tp_shoulder)
 
 
 func _setup_cameras() -> void:
+	var _qt := ValleyLife.QB()
+	_setup_cameras_q1()
+	ValleyLife.QE("player_controller._setup_cameras", _qt)
+
+
+func _setup_cameras_q1() -> void:
 	vm = ViewModel.new(actor, actor.rig.desc, actor._mat, actor._glow)
 	add_child(vm)
 	vm.set_family(actor.family)
@@ -386,6 +430,12 @@ func _setup_cameras() -> void:
 ## Ensures all 133 canonical actions from data/input/actions.json exist in Godot's InputMap (idempotent, fast).
 ## Does not clobber already-registered custom bindings unless `force_apply` is true.
 static func _ensure_actions(binder: InputBinder = null, p_slot: int = -1, force_apply: bool = false) -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_actions_q1(binder, p_slot, force_apply)
+	ValleyLife.QE("player_controller._ensure_actions", _qt)
+
+
+static func _ensure_actions_q1(binder: InputBinder = null, p_slot: int = -1, force_apply: bool = false) -> void:
 	if not force_apply:
 		if (InputMap.has_action(&"move_forward") and InputMap.has_action(&"camera_zoom_in")
 				and InputMap.has_action(&"pause") and InputMap.has_action(&"menu_back")
@@ -437,6 +487,12 @@ static func _ensure_actions(binder: InputBinder = null, p_slot: int = -1, force_
 
 
 func _send(op: StringName, args := {}) -> void:
+	var _qt := ValleyLife.QB()
+	_send_q1(op, args)
+	ValleyLife.QE("player_controller._send", _qt)
+
+
+func _send_q1(op: StringName, args := {}) -> void:
 	if actor == null:
 		return
 	if source != null:
@@ -451,6 +507,12 @@ var _was_free := true
 
 
 func _state(op: StringName, args: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_state_q1(op, args)
+	ValleyLife.QE("player_controller._state", _qt)
+
+
+func _state_q1(op: StringName, args: Dictionary) -> void:
 	if _sent.get(op, null) == args:
 		return
 	_sent[op] = args
@@ -458,6 +520,12 @@ func _state(op: StringName, args: Dictionary) -> void:
 
 
 func set_view(v: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	set_view_q1(v)
+	ValleyLife.QE("player_controller.set_view", _qt)
+
+
+func set_view_q1(v: StringName) -> void:
 	view = v
 	if cam == null:
 		return
@@ -483,10 +551,23 @@ func set_view(v: StringName) -> void:
 
 ## What the player sees is the first-person picture: the mode itself, or his own view indoors (`view` is still tp).
 func first_person_picture() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = first_person_picture_q1()
+	ValleyLife.QE("player_controller.first_person_picture", _qt)
+	return _qr
+
+
+func first_person_picture_q1() -> bool:
 	return view == &"fp" or own_view_t > 0.5
 
 
 func toggle_view() -> void:
+	var _qt := ValleyLife.QB()
+	toggle_view_q1()
+	ValleyLife.QE("player_controller.toggle_view", _qt)
+
+
+func toggle_view_q1() -> void:
 	set_view(&"tp" if view == &"fp" else &"fp")
 	if view_chosen.is_valid():
 		view_chosen.call(view)
@@ -497,6 +578,12 @@ var view_chosen := Callable()
 
 
 func _ensure_probe() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_probe_q1()
+	ValleyLife.QE("player_controller._ensure_probe", _qt)
+
+
+func _ensure_probe_q1() -> void:
 	if _tp_probe_shape == null:
 		_tp_probe_shape = SphereShape3D.new()
 		_tp_probe_shape.radius = TP_PROBE_RADIUS
@@ -514,6 +601,12 @@ func _ensure_probe() -> void:
 
 
 func _reset_tp_blend() -> void:
+	var _qt := ValleyLife.QB()
+	_reset_tp_blend_q1()
+	ValleyLife.QE("player_controller._reset_tp_blend", _qt)
+
+
+func _reset_tp_blend_q1() -> void:
 	_tp_pivot_init = false
 	_tp_smooth_dist = tp_distance
 	tp_target_distance = tp_distance
@@ -533,6 +626,13 @@ func _reset_tp_blend() -> void:
 ## While the view alone is turned (a foe on him indoors, or the walk round to where there is room) the lens looks another
 ## way than he does: the ray is then his own, from his eyes along cam_yaw, or a spell would fly 17 degrees wide.
 func aim_ray() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = aim_ray_q1()
+	ValleyLife.QE("player_controller.aim_ray", _qt)
+	return _qr
+
+
+func aim_ray_q1() -> Dictionary:
 	var turned := view == &"tp" and tp_profile != &"aim" and absf(_int_walk_off + _fight_turn) > 0.02
 	if not turned and cam != null and is_instance_valid(cam) and cam.is_inside_tree():
 		return {"origin": cam.global_position, "forward": (-cam.global_basis.z).normalized(), "from_camera": true}
@@ -544,6 +644,12 @@ func aim_ray() -> Dictionary:
 ## A short camera kick for a hit taken or a guard break (feedback.json camera_shake). Nothing under motion
 ## reduction.
 func add_shake(strength: float) -> void:
+	var _qt := ValleyLife.QB()
+	add_shake_q1(strength)
+	ValleyLife.QE("player_controller.add_shake", _qt)
+
+
+func add_shake_q1(strength: float) -> void:
 	if motion_reduction:
 		return
 	_shake = clampf(maxf(_shake, strength), 0.0, 1.0)
@@ -552,6 +658,12 @@ func add_shake(strength: float) -> void:
 ## P3: a rotational kick of the lens, `pitch_deg` up (negative rocks it back) and `yaw_deg` to the right. Its
 ## peak is about the angle asked for; it springs back by itself. Nothing under motion reduction.
 func add_kick(pitch_deg: float, yaw_deg := 0.0) -> void:
+	var _qt := ValleyLife.QB()
+	add_kick_q1(pitch_deg, yaw_deg)
+	ValleyLife.QE("player_controller.add_kick", _qt)
+
+
+func add_kick_q1(pitch_deg: float, yaw_deg := 0.0) -> void:
 	last_kick_deg = Vector2(pitch_deg, yaw_deg)
 	if motion_reduction:
 		return
@@ -562,17 +674,37 @@ func add_kick(pitch_deg: float, yaw_deg := 0.0) -> void:
 
 ## P3: narrows the field of view by `deg` for a moment (a parry, a riposte).
 func add_fov_punch(deg: float) -> void:
+	var _qt := ValleyLife.QB()
+	add_fov_punch_q1(deg)
+	ValleyLife.QE("player_controller.add_fov_punch", _qt)
+
+
+func add_fov_punch_q1(deg: float) -> void:
 	if motion_reduction:
 		return
 	_fov_punch = maxf(_fov_punch, deg)
 
 
 func kick_now_deg() -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = kick_now_deg_q1()
+	ValleyLife.QE("player_controller.kick_now_deg", _qt)
+	return _qr
+
+
+func kick_now_deg_q1() -> Vector2:
 	return Vector2(rad_to_deg(_kick.x), rad_to_deg(_kick.y))
 
 
 ## The lens's rotation offset this frame: the kick's spring plus the rotational part of the shake.
 func _kick_rot(eff_dt: float, trauma: float) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _kick_rot_q1(eff_dt, trauma)
+	ValleyLife.QE("player_controller._kick_rot", _qt)
+	return _qr
+
+
+func _kick_rot_q1(eff_dt: float, trauma: float) -> Vector3:
 	if motion_reduction:
 		_kick = Vector2.ZERO
 		_kick_vel = Vector2.ZERO
@@ -595,6 +727,12 @@ func _kick_rot(eff_dt: float, trauma: float) -> Vector3:
 
 
 func _bind_mouse_owner() -> void:
+	var _qt := ValleyLife.QB()
+	_bind_mouse_owner_q1()
+	ValleyLife.QE("player_controller._bind_mouse_owner", _qt)
+
+
+func _bind_mouse_owner_q1() -> void:
 	if _mouse_bound or not is_inside_tree():
 		return
 	_mouse_bound = true
@@ -609,6 +747,12 @@ func _bind_mouse_owner() -> void:
 ## The lock-on button: drop the lock, take the best target, or (nothing to take) swing the camera behind
 ## the hero.
 func press_lock_on() -> void:
+	var _qt := ValleyLife.QB()
+	press_lock_on_q1()
+	ValleyLife.QE("player_controller.press_lock_on", _qt)
+
+
+func press_lock_on_q1() -> void:
 	if lock == null or actor == null:
 		return
 	if lock.has_target():
@@ -626,6 +770,12 @@ func press_lock_on() -> void:
 
 
 func _switch_lock(dir_sign: float) -> void:
+	var _qt := ValleyLife.QB()
+	_switch_lock_q1(dir_sign)
+	ValleyLife.QE("player_controller._switch_lock", _qt)
+
+
+func _switch_lock_q1(dir_sign: float) -> void:
 	if lock == null or not lock.has_target() or actor == null or not actor.is_inside_tree():
 		return
 	var cam_pos := _lock_eye()
@@ -635,6 +785,13 @@ func _switch_lock(dir_sign: float) -> void:
 ## Where the lock looks from: the lens; in an interior the hero's own eyes, for there the lens stands outside walls
 ## that are only cut from view and would lose every foe behind them.
 func _lock_eye() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _lock_eye_q1()
+	ValleyLife.QE("player_controller._lock_eye", _qt)
+	return _qr
+
+
+func _lock_eye_q1() -> Vector3:
 	if cam != null and cam.is_inside_tree() and not in_interior_view():
 		return cam.global_position
 	return actor.global_position + Vector3(0.0, 1.4, 0.0)
@@ -642,16 +799,36 @@ func _lock_eye() -> Vector3:
 
 ## Bodies a line of sight passes through: the hero and whatever the host listed in `probe_exclude`.
 func _sight_exclude() -> Array[RID]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[RID] = _sight_exclude_q1()
+	ValleyLife.QE("player_controller._sight_exclude", _qt)
+	return _qr
+
+
+func _sight_exclude_q1() -> Array[RID]:
 	var out: Array[RID] = [actor.get_rid()]
 	out.append_array(probe_exclude)
 	return out
 
 
 func is_locked() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_locked_q1()
+	ValleyLife.QE("player_controller.is_locked", _qt)
+	return _qr
+
+
+func is_locked_q1() -> bool:
 	return lock != null and lock.has_target()
 
 
 static func _layer_all(n: Node, layers: int) -> void:
+	var _qt := ValleyLife.QB()
+	_layer_all_q1(n, layers)
+	ValleyLife.QE("player_controller._layer_all", _qt)
+
+
+static func _layer_all_q1(n: Node, layers: int) -> void:
 	for c in n.get_children():
 		if c is GeometryInstance3D:
 			(c as GeometryInstance3D).layers = layers
@@ -663,6 +840,12 @@ var _helm: HelmView = null
 
 ## The sight slit of a closed helm (combat.helmet_vision), while this player's own eyes are the camera.
 func _update_helm() -> void:
+	var _qt := ValleyLife.QB()
+	_update_helm_q1()
+	ValleyLife.QE("player_controller._update_helm", _qt)
+
+
+func _update_helm_q1() -> void:
 	var on := view == &"fp" and cam.is_current() and not actor.is_down() and bool(actor.config.get("combat.helmet_vision", true)) \
 		and actor.rig != null and HelmView.closed(actor.rig.desc)
 	if on and _helm == null:
@@ -673,6 +856,12 @@ func _update_helm() -> void:
 
 
 func _update_vm(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_update_vm_q1(dt)
+	ValleyLife.QE("player_controller._update_vm", _qt)
+
+
+func _update_vm_q1(dt: float) -> void:
 	if vm == null or cam == null:
 		return
 	_update_helm()
@@ -702,18 +891,39 @@ func _update_vm(dt: float) -> void:
 ## back to over the shoulder first (on the frame he is told to sit) and stays there until he is half way up: getting up
 ## with his back to a wall, the lens a hand off his helmet, waiting until he was fully up showed the helmet whole.
 func _own_view_barred() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _own_view_barred_q1()
+	ValleyLife.QE("player_controller._own_view_barred", _qt)
+	return _qr
+
+
+func _own_view_barred_q1() -> bool:
 	return actor.sitting != &"" or actor.anim.sit_w > 0.5 or actor.is_down() or actor.yielded or actor.is_riding() \
 		or actor.anim.mount_active()
 
 
 ## Round ten: sitting (told to, or half way down or up): the rest's own camera, before him.
 func _seated_rest() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _seated_rest_q1()
+	ValleyLife.QE("player_controller._seated_rest", _qt)
+	return _qr
+
+
+func _seated_rest_q1() -> bool:
 	return actor.sitting != &"" or actor.anim.sit_w > 0.5
 
 
 ## Before him at SEAT_CAM_M, turned SEAT_CAM_TURN to the side with more room (kept for the whole rest), at his head's
 ## height, looking at his face; pulled in (not below 0.7 m) by what stands there.
 func _seat_camera(space: PhysicsDirectSpaceState3D, excl: Array[RID]) -> Transform3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Transform3D = _seat_camera_q1(space, excl)
+	ValleyLife.QE("player_controller._seat_camera", _qt)
+	return _qr
+
+
+func _seat_camera_q1(space: PhysicsDirectSpaceState3D, excl: Array[RID]) -> Transform3D:
 	var head: Vector3 = (actor.rig.bones[&"head"] as Node3D).global_position if actor.rig != null and actor.rig.bones.has(&"head") \
 		else actor.global_position + Vector3(0.0, 1.0, 0.0)
 	var foes := _seat_foes(head)
@@ -745,6 +955,13 @@ func _seat_camera(space: PhysicsDirectSpaceState3D, excl: Array[RID]) -> Transfo
 
 ## Round eleven: the live foes within SEAT_FOE_M of a rest that he can see (on his floor), the nearest first.
 func _seat_foes(head: Vector3) -> Array[Vector3]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Vector3] = _seat_foes_q1(head)
+	ValleyLife.QE("player_controller._seat_foes", _qt)
+	return _qr
+
+
+func _seat_foes_q1(head: Vector3) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	_seat_foe_h.clear()
 	if lock == null:
@@ -771,6 +988,13 @@ func _seat_foes(head: Vector3) -> Array[Vector3]:
 ## face and the foe are inside the frame's middle 80% and the foe is not behind his body, the room clear to it; his
 ## front preferred, then the nearest. Its origin is INF when no place will do (the plain rest camera then).
 func _seat_camera_foe(space: PhysicsDirectSpaceState3D, excl: Array[RID], head: Vector3, foes: Array[Vector3]) -> Transform3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Transform3D = _seat_camera_foe_q1(space, excl, head, foes)
+	ValleyLife.QE("player_controller._seat_camera_foe", _qt)
+	return _qr
+
+
+func _seat_camera_foe_q1(space: PhysicsDirectSpaceState3D, excl: Array[RID], head: Vector3, foes: Array[Vector3]) -> Transform3D:
 	var foe: Vector3 = foes[0]
 	var fwd := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw))
 	var half_v := deg_to_rad(cam.fov) * 0.5
@@ -832,6 +1056,12 @@ func _seat_camera_foe(space: PhysicsDirectSpaceState3D, excl: Array[RID], head: 
 
 ## The host's word that the hero went into (null: out of) an interior with its own third-person view.
 func enter_interior(v: InteriorView) -> void:
+	var _qt := ValleyLife.QB()
+	enter_interior_q1(v)
+	ValleyLife.QE("player_controller.enter_interior", _qt)
+
+
+func enter_interior_q1(v: InteriorView) -> void:
 	if interior != null and interior != v:
 		interior.follow(actor.global_position if actor != null and actor.is_inside_tree() else Vector3.ZERO, false, -1.0)
 	if actor != null and v == null:
@@ -843,18 +1073,45 @@ func enter_interior(v: InteriorView) -> void:
 
 ## True while the lens uses the interior's view: third person, not aiming a bow or a staff.
 func in_interior_view() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = in_interior_view_q1()
+	ValleyLife.QE("player_controller.in_interior_view", _qt)
+	return _qr
+
+
+func in_interior_view_q1() -> bool:
 	return interior != null and view == &"tp" and tp_profile != &"aim"
 
 
 func _pitch_min() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _pitch_min_q1()
+	ValleyLife.QE("player_controller._pitch_min", _qt)
+	return _qr
+
+
+func _pitch_min_q1() -> float:
 	return TP_PITCH_MIN if view == &"tp" else -1.45
 
 
 func _pitch_max() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _pitch_max_q1()
+	ValleyLife.QE("player_controller._pitch_max", _qt)
+	return _qr
+
+
+func _pitch_max_q1() -> float:
 	return TP_PITCH_MAX if view == &"tp" else 1.45
 
 
 func _apply_mouse_motion(motion: InputEventMouseMotion) -> void:
+	var _qt := ValleyLife.QB()
+	_apply_mouse_motion_q1(motion)
+	ValleyLife.QE("player_controller._apply_mouse_motion", _qt)
+
+
+func _apply_mouse_motion_q1(motion: InputEventMouseMotion) -> void:
 	var rel: Vector2 = motion.relative
 	if view == &"tp" and is_locked():
 		# Locked: the camera follows the target; the mouse only flicks between targets (spec 2.5).
@@ -880,16 +1137,35 @@ func _apply_mouse_motion(motion: InputEventMouseMotion) -> void:
 
 
 func _is_mouse_captured() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_mouse_captured_q1()
+	ValleyLife.QE("player_controller._is_mouse_captured", _qt)
+	return _qr
+
+
+func _is_mouse_captured_q1() -> bool:
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or force_captured_input_for_test
 
 
 func _zoom(factor: float) -> void:
+	var _qt := ValleyLife.QB()
+	_zoom_q1(factor)
+	ValleyLife.QE("player_controller._zoom", _qt)
+
+
+func _zoom_q1(factor: float) -> void:
 	tp_distance = clampf(tp_distance * factor, TP_ZOOM_MIN, TP_ZOOM_MAX)
 	if prefs_store != null and prefs_store.has_pref("camera.tp_distance_m"):
 		prefs_store.set_pref(slot, "camera.tp_distance_m", tp_distance)
 
 
 func _input(event: InputEvent) -> void:
+	var _qt := ValleyLife.QB()
+	_input_q1(event)
+	ValleyLife.QE("player_controller._input", _qt)
+
+
+func _input_q1(event: InputEvent) -> void:
 	_bind_mouse_owner()
 	if not input_enabled or camera_override:
 		return
@@ -914,6 +1190,12 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var _qt := ValleyLife.QB()
+	_unhandled_input_q1(event)
+	ValleyLife.QE("player_controller._unhandled_input", _qt)
+
+
+func _unhandled_input_q1(event: InputEvent) -> void:
 	if not input_enabled or camera_override:
 		return
 	if event is InputEventMouseMotion:
@@ -933,10 +1215,24 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _pressed(a: StringName) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _pressed_q1(a)
+	ValleyLife.QE("player_controller._pressed", _qt)
+	return _qr
+
+
+func _pressed_q1(a: StringName) -> bool:
 	return input_enabled and InputMap.has_action(a) and not muted_actions.has(a) and Input.is_action_pressed(a)
 
 
 func _strength(a: StringName) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _strength_q1(a)
+	ValleyLife.QE("player_controller._strength", _qt)
+	return _qr
+
+
+func _strength_q1(a: StringName) -> float:
 	if not input_enabled or not InputMap.has_action(a):
 		return 0.0
 	return Input.get_action_strength(a)
@@ -944,6 +1240,13 @@ func _strength(a: StringName) -> float:
 
 ## True on the tick an action goes down.
 func _edge(a: StringName) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _edge_q1(a)
+	ValleyLife.QE("player_controller._edge", _qt)
+	return _qr
+
+
+func _edge_q1(a: StringName) -> bool:
 	var now := _pressed(a)
 	var was: bool = _prev.get(a, false)
 	_prev[a] = now
@@ -953,6 +1256,13 @@ func _edge(a: StringName) -> bool:
 ## Evaluates a toggleable hold action (sprint, crouch, attack, block, yield, spell_radial) via InputBinder
 ## strictly keyed by this controller's `slot`.
 func _hold_action_active(action: StringName) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _hold_action_active_q1(action)
+	ValleyLife.QE("player_controller._hold_action_active", _qt)
+	return _qr
+
+
+func _hold_action_active_q1(action: StringName) -> bool:
 	var raw_now := _pressed(action)
 	var raw_was := bool(_raw_hold_prev.get(action, false))
 	_raw_hold_prev[action] = raw_now
@@ -971,12 +1281,24 @@ func _hold_action_active(action: StringName) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	var _qt := ValleyLife.QB()
+	_physics_process_q1(delta)
+	ValleyLife.QE("player_controller._physics_process", _qt)
+
+
+func _physics_process_q1(delta: float) -> void:
 	if actor == null or hosted or not is_instance_valid(actor):
 		return
 	poll(delta)
 
 
 func _update_camera_feel(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_update_camera_feel_q1(dt)
+	ValleyLife.QE("player_controller._update_camera_feel", _qt)
+
+
+func _update_camera_feel_q1(dt: float) -> void:
 	if actor == null:
 		return
 	var eff := effective_head_bob()
@@ -1044,6 +1366,12 @@ func _update_camera_feel(dt: float) -> void:
 
 ## Reads this frame's input and sends the commands (hosts call this before flushing the bus).
 func poll(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	poll_q1(dt)
+	ValleyLife.QE("player_controller.poll", _qt)
+
+
+func poll_q1(dt: float) -> void:
 	if actor == null:
 		return
 	# Analog/keyboard look axes (gamepad right stick or remapped look_* actions)
@@ -1215,6 +1543,12 @@ func poll(dt: float) -> void:
 ## the player turns the view himself, at a blow, out of the saddle, and when a page takes the keys. With "Reduce Camera
 ## Motion" the view is there at once.
 func swing_view(yaw: float) -> void:
+	var _qt := ValleyLife.QB()
+	swing_view_q1(yaw)
+	ValleyLife.QE("player_controller.swing_view", _qt)
+
+
+func swing_view_q1(yaw: float) -> void:
 	_swing_by = 0.0 if is_locked() else angle_difference(cam_yaw, yaw + PI)
 	_swing_s = 0.45 + 0.35 * absf(_swing_by)
 	_swing_t = 0.0
@@ -1226,10 +1560,23 @@ func swing_view(yaw: float) -> void:
 
 
 func swinging() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = swinging_q1()
+	ValleyLife.QE("player_controller.swinging", _qt)
+	return _qr
+
+
+func swinging_q1() -> bool:
 	return _swing_t < _swing_s
 
 
 func _swing(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_swing_q1(dt)
+	ValleyLife.QE("player_controller._swing", _qt)
+
+
+func _swing_q1(dt: float) -> void:
 	var hit := actor.anim.hit if actor.anim != null else Vector3.ZERO
 	var struck := hit.length() > _swing_hit.length() + 0.01 or (actor.fsm != null and actor.fsm.is_attack())
 	_swing_hit = hit
@@ -1242,6 +1589,12 @@ func _swing(dt: float) -> void:
 
 
 func _process(delta: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q1(delta)
+	ValleyLife.QE("player_controller._process", _qt)
+
+
+func _process_q1(delta: float) -> void:
 	if actor == null or not is_instance_valid(actor):
 		return
 	if swinging():
@@ -1254,6 +1607,12 @@ func _process(delta: float) -> void:
 ## Third person only: figures in front of the lens go to a dither ghost (ActorFader). First person, or a
 ## tool holding the camera, lets them all come back.
 func _update_actor_fade(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_update_actor_fade_q1(dt)
+	ValleyLife.QE("player_controller._update_actor_fade", _qt)
+
+
+func _update_actor_fade_q1(dt: float) -> void:
 	if cam == null or actor.rig == null or not is_inside_tree():
 		return
 	if fader == null:
@@ -1269,6 +1628,12 @@ func _update_actor_fade(dt: float) -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q1()
+	ValleyLife.QE("player_controller._exit_tree", _qt)
+
+
+func _exit_tree_q1() -> void:
 	if fader != null:
 		fader.release()
 
@@ -1278,6 +1643,13 @@ var _tp_blocked := false
 
 
 func _shake_offset(eff_dt: float) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _shake_offset_q1(eff_dt)
+	ValleyLife.QE("player_controller._shake_offset", _qt)
+	return _qr
+
+
+func _shake_offset_q1(eff_dt: float) -> Vector3:
 	if _shake <= 0.0005 or motion_reduction:
 		_shake = 0.0
 		return Vector3.ZERO
@@ -1291,6 +1663,13 @@ func _shake_offset(eff_dt: float) -> Vector3:
 
 ## Which third-person sub-profile the camera should be blending toward (spec 2.2).
 func _pick_tp_profile(eff_dt: float) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = _pick_tp_profile_q1(eff_dt)
+	ValleyLife.QE("player_controller._pick_tp_profile", _qt)
+	return _qr
+
+
+func _pick_tp_profile_q1(eff_dt: float) -> StringName:
 	_tp_aim_t = _tp_aim_t + eff_dt if ranged_aiming else 0.0
 	if _tp_aim_t >= TP_AIM_HOLD_SEC:
 		_tp_aim_stays = TP_AIM_STAYS_SEC
@@ -1316,6 +1695,12 @@ func _pick_tp_profile(eff_dt: float) -> StringName:
 ## Locked: swing the camera to sit a little to one side of the hero-target line, looking past the hero at
 ## the target, pitched down enough that the target stands clear above the hero's shoulders.
 func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_drive_locked_camera_q1(body_origin, eff_dt)
+	ValleyLife.QE("player_controller._drive_locked_camera", _qt)
+
+
+func _drive_locked_camera_q1(body_origin: Vector3, eff_dt: float) -> void:
 	# Round eleven (lead, Dark Souls): a dodge ends in a short recentre: the room is looked for again at once (the kept
 	# view's hold let go) and for a moment the view turns at the open-air rate even in a room.
 	var dodging := actor.get(&"_dodge_v") != null and (actor.get(&"_dodge_v") as Vector3).length_squared() > 0.01
@@ -1417,6 +1802,12 @@ var _int_walk_t := 0.0
 
 
 func _track_interior(feet: Vector3, eff_dt: float, inside: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_track_interior_q1(feet, eff_dt, inside)
+	ValleyLife.QE("player_controller._track_interior", _qt)
+
+
+func _track_interior_q1(feet: Vector3, eff_dt: float, inside: bool) -> void:
 	_body_light_t -= eff_dt
 	if _body_light_t <= 0.0:                     # new armour and weapons are lit as well
 		_body_light_t = 0.5
@@ -1431,6 +1822,12 @@ func _track_interior(feet: Vector3, eff_dt: float, inside: bool) -> void:
 
 ## Outdoors: only the foe before him counts, and only while he is on his guard (a neighbour he talks to moves no lens).
 func _track_open(feet: Vector3, eff_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_track_open_q1(feet, eff_dt)
+	ValleyLife.QE("player_controller._track_open", _qt)
+
+
+func _track_open_q1(feet: Vector3, eff_dt: float) -> void:
 	_open_hold = maxf(0.0, _open_hold - eff_dt)
 	_group_t -= eff_dt
 	if _group_t > 0.0:
@@ -1448,6 +1845,13 @@ func _track_open(feet: Vector3, eff_dt: float) -> void:
 
 ## The side of him with the more room for the lens (his own shoulder when both have it).
 func _roomier_side(feet: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _roomier_side_q1(feet)
+	ValleyLife.QE("player_controller._roomier_side", _qt)
+	return _qr
+
+
+func _roomier_side_q1(feet: Vector3) -> float:
 	var own := -1.0 if tp_shoulder < -0.01 else 1.0
 	var space := cam.get_world_3d().direct_space_state if cam != null and cam.is_inside_tree() else null
 	if space == null or _tp_probe_query == null:
@@ -1464,6 +1868,12 @@ func _roomier_side(feet: Vector3) -> float:
 
 
 func _walk_to_room(feet: Vector3, eff_dt: float, snap: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_walk_to_room_q1(feet, eff_dt, snap)
+	ValleyLife.QE("player_controller._walk_to_room", _qt)
+
+
+func _walk_to_room_q1(feet: Vector3, eff_dt: float, snap: bool) -> void:
 	var by_hand := _int_hand_t > 0.0
 	_int_hand_t = maxf(0.0, _int_hand_t - eff_dt)
 	if snap or by_hand or _recentre_t > 0.0 or is_locked():
@@ -1495,6 +1905,13 @@ func _walk_to_room(feet: Vector3, eff_dt: float, snap: bool) -> void:
 ## The boom's way back (`want` from `from`, blocked at `frac` of it) is crossed by something thin, and beyond it the lens
 ## would stand in the open in the room the hero is in: see past it.
 func _only_a_post(space: PhysicsDirectSpaceState3D, feet: Vector3, from: Vector3, want: Vector3, frac: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _only_a_post_q1(space, feet, from, want, frac)
+	ValleyLife.QE("player_controller._only_a_post", _qt)
+	return _qr
+
+
+func _only_a_post_q1(space: PhysicsDirectSpaceState3D, feet: Vector3, from: Vector3, want: Vector3, frac: float) -> bool:
 	var lens := from + want
 	if not interior.same_room(feet, lens):
 		return false
@@ -1514,6 +1931,12 @@ func _only_a_post(space: PhysicsDirectSpaceState3D, feet: Vector3, from: Vector3
 
 ## P3: how much room there is behind each angle of the locked camera, and the best of them when the usual one has none.
 func _find_lock_room(body_origin: Vector3, to_foe: Vector3, dist: float, eff_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_find_lock_room_q1(body_origin, to_foe, dist, eff_dt)
+	ValleyLife.QE("player_controller._find_lock_room", _qt)
+
+
+func _find_lock_room_q1(body_origin: Vector3, to_foe: Vector3, dist: float, eff_dt: float) -> void:
 	_lock_room_t -= eff_dt
 	if _lock_room_t > 0.0 and eff_dt > 0.0:
 		return
@@ -1555,6 +1978,13 @@ func _find_lock_room(body_origin: Vector3, to_foe: Vector3, dist: float, eff_dt:
 ## hero first, then the foe clear of the hero's own body, a frame that is not half wall (a lens down a passage),
 ## and last the usual angle, a level look and as little turning of the view as will do.
 func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _lock_view_score_q1(body_origin, to_foe, dist, v)
+	ValleyLife.QE("player_controller._lock_view_score", _qt)
+	return _qr
+
+
+func _lock_view_score_q1(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vector3) -> float:
 	var room := minf(_lock_room(body_origin, to_foe, v.x, v.y), v.z)
 	var look := to_foe.rotated(Vector3.UP, v.x)
 	var turn := absf(angle_difference(cam_yaw, atan2(-look.x, -look.z)))
@@ -1584,10 +2014,24 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 
 ## Half the width of the locked view (rad).
 func _lock_half_h() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _lock_half_h_q1()
+	ValleyLife.QE("player_controller._lock_half_h", _qt)
+	return _qr
+
+
+func _lock_half_h_q1() -> float:
 	return atan(tan(deg_to_rad(_effective_cam_fov() + LOCK_ROOM_FOV_ADD) * 0.5) * _lock_aspect())
 
 
 func _lock_aspect() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _lock_aspect_q1()
+	ValleyLife.QE("player_controller._lock_aspect", _qt)
+	return _qr
+
+
+func _lock_aspect_q1() -> float:
 	var vp := get_viewport() if is_inside_tree() else null
 	if vp != null and vp.get_visible_rect().size.y > 0.0:
 		return vp.get_visible_rect().size.x / vp.get_visible_rect().size.y
@@ -1596,6 +2040,13 @@ func _lock_aspect() -> float:
 
 ## Metres the lens can stand behind the hero when it looks along the hero-foe line turned by `ang`, at `pitch`.
 func _lock_room(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _lock_room_q1(body_origin, to_foe, ang, pitch)
+	ValleyLife.QE("player_controller._lock_room", _qt)
+	return _qr
+
+
+func _lock_room_q1(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float) -> float:
 	_ensure_probe()
 	var look := to_foe.rotated(Vector3.UP, ang)
 	var back := Basis.from_euler(Vector3(pitch, atan2(-look.x, -look.z), 0.0)).z
@@ -1623,6 +2074,13 @@ func _lock_room(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float)
 ## Round ten: how far along `want` from `from` the lens may go and still be inside the room the hero at `feet` stands in
 ## (0.25 m in from its walls, level only). INF when he is in no room (a passage) or the view knows no rooms.
 func _room_cap(feet: Vector3, from: Vector3, want: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _room_cap_q1(feet, from, want)
+	ValleyLife.QE("player_controller._room_cap", _qt)
+	return _qr
+
+
+func _room_cap_q1(feet: Vector3, from: Vector3, want: Vector3) -> float:
 	if interior == null or interior.rooms.is_empty():
 		return INF
 	var p := feet + Vector3(0.0, 0.5, 0.0)
@@ -1654,6 +2112,12 @@ func _room_cap(feet: Vector3, from: Vector3, want: Vector3) -> float:
 ## pivot, sub-profile blend, probe pull-in on world collision, delayed recovery, and a last check that the
 ## lens itself is clear.
 func update_camera(dt: float = -1.0) -> void:
+	var _qt := ValleyLife.QB()
+	update_camera_q1(dt)
+	ValleyLife.QE("player_controller.update_camera", _qt)
+
+
+func update_camera_q1(dt: float = -1.0) -> void:
 	if cam == null or not actor.is_inside_tree() or camera_override:
 		return
 	var eff_dt := dt if dt >= 0.0 else (get_process_delta_time() if is_inside_tree() else (1.0 / 60.0))

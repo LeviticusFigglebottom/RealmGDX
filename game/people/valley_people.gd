@@ -20,6 +20,13 @@ const SEATED_EYE_M := 1.1
 
 ## A PersonStore for Belorgard at `start_tick` (a Chronicle tick: 1 tick = 1 minute). Deterministic per seed.
 static func build(seed: int, start_tick: int, knob_overrides: Dictionary = {}) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = build_q42(seed, start_tick, knob_overrides)
+	ValleyLife.QE("valley_people.build", _qt)
+	return _qr
+
+
+static func build_q42(seed: int, start_tick: int, knob_overrides: Dictionary = {}) -> Object:
 	var s: Object = Store.new(seed, knob_overrides)
 	var c: Dictionary = themed_cast(D.local(CAST))
 	s.set_tick(start_tick)
@@ -69,6 +76,13 @@ static func build(seed: int, start_tick: int, knob_overrides: Dictionary = {}) -
 ## The cast as the active theme names it (B5; generic): the theme's `people/names.json` `cast` renames people (name,
 ## first) and places (name) by key; keys it leaves out, and every theme without the file, keep the cast as it is.
 static func themed_cast(cast: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = themed_cast_q42(cast)
+	ValleyLife.QE("valley_people.themed_cast", _qt)
+	return _qr
+
+
+static func themed_cast_q42(cast: Dictionary) -> Dictionary:
 	var sub := "people/names.json"
 	if not FileAccess.file_exists(DataRoot.path(ThemeData.resolve_rel(sub))):
 		return cast
@@ -97,6 +111,13 @@ const MANNED_ACTIVITIES := ["stall_front", "closing_stall"]
 ## Observer rows from the drawn residents (the scene): {id, key, pos (eye), facing, awake, activity, phase}. Indoor
 ## and away residents are not there to see anything.
 static func observers_from_residents(store: Object, residents: Object) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = observers_from_residents_q42(store, residents)
+	ValleyLife.QE("valley_people.observers_from_residents", _qt)
+	return _qr
+
+
+static func observers_from_residents_q42(store: Object, residents: Object) -> Array:
 	var out: Array = []
 	if residents == null or not is_instance_valid(residents):
 		return out
@@ -119,6 +140,14 @@ static func observers_from_residents(store: Object, residents: Object) -> Array:
 ## The same from the schedule alone (headless): each resident stands at their activity's anchor and faces its face
 ## anchor (or their zone's middle). `places` is a BelorgardPlaces set up with no world (flat ground, y = 0).
 static func observers_from_schedule(store: Object, table: Object, places: Object, minute: int,
+		market_day: bool = false) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = observers_from_schedule_q42(store, table, places, minute, market_day)
+	ValleyLife.QE("valley_people.observers_from_schedule", _qt)
+	return _qr
+
+
+static func observers_from_schedule_q42(store: Object, table: Object, places: Object, minute: int,
 		market_day: bool = false) -> Array:
 	var out: Array = []
 	var taken: Dictionary = {}          # "zone:anchor" -> how many already stand there (the next takes the next point)
@@ -156,6 +185,13 @@ static func observers_from_schedule(store: Object, table: Object, places: Object
 
 ## True when an observer row stands at their stall, keeping it.
 static func is_manning(o: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_manning_q42(o)
+	ValleyLife.QE("valley_people.is_manning", _qt)
+	return _qr
+
+
+static func is_manning_q42(o: Dictionary) -> bool:
 	return String(o.get("activity", "")) in MANNED_ACTIVITIES and String(o.get("phase", "at")) == "at"
 
 
@@ -163,6 +199,13 @@ static func is_manning(o: Dictionary) -> bool:
 ## by either `observers_*`; 0 when nobody keeps a stall within `reach` metres. A row that says what its person is doing
 ## counts only when they stand at their stall (MANNED_ACTIVITIES, phase "at"); hand-made rows without it still count.
 static func stall_keeper_near(store: Object, observers: Array, at: Vector3, reach: float = 8.0) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = stall_keeper_near_q42(store, observers, at, reach)
+	ValleyLife.QE("valley_people.stall_keeper_near", _qt)
+	return _qr
+
+
+static func stall_keeper_near_q42(store: Object, observers: Array, at: Vector3, reach: float = 8.0) -> int:
 	var best := 0
 	var best_d := reach
 	for o: Dictionary in observers:

@@ -20,10 +20,24 @@ var _lv: WeakRef = null
 
 
 static func num(key: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = num_q49(key)
+	ValleyLife.QE("earth_ways_grave.num", _qt)
+	return _qr
+
+
+static func num_q49(key: String) -> float:
 	return EarthWays.num("grave", key)
 
 
 func places(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = places_q49(lv)
+	ValleyLife.QE("earth_ways_grave.places", _qt)
+	return _qr
+
+
+func places_q49(lv: Node) -> Dictionary:
 	var w: Object = lv.get(&"world")
 	if _world == w.get_instance_id() and not _at.is_empty():
 		return _at
@@ -42,15 +56,36 @@ func places(lv: Node) -> Dictionary:
 
 
 func _on(lv: Node, p: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _on_q49(lv, p)
+	ValleyLife.QE("earth_ways_grave._on", _qt)
+	return _qr
+
+
+func _on_q49(lv: Node, p: Vector3) -> Vector3:
 	return Vector3(p.x, EarthWaysEarth.base_y(lv, p.x, p.z), p.z)
 
 
 ## The new grave lies beside the body.
 func new_grave(lv: Node) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = new_grave_q49(lv)
+	ValleyLife.QE("earth_ways_grave.new_grave", _qt)
+	return _qr
+
+
+func new_grave_q49(lv: Node) -> Vector3:
 	return _on(lv, (places(lv).dead as Vector3) + Vector3(1.6, 0.0, 0.0))
 
 
 func hole(lv: Node, at: Vector3) -> Array[Vector3i]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Vector3i] = hole_q49(lv, at)
+	ValleyLife.QE("earth_ways_grave.hole", _qt)
+	return _qr
+
+
+func hole_q49(lv: Node, at: Vector3) -> Array[Vector3i]:
 	return EarthWaysEarth.in_ground(lv, EarthWaysEarth.slab(at, Vector3(0.0, 0.0, 1.0), -num("long_m") * 0.5, num("long_m") * 0.5, num("wide_m") * 0.5, at.y + 0.5, at.y - num("deep_m")))
 
 
@@ -58,6 +93,13 @@ func hole(lv: Node, at: Vector3) -> Array[Vector3i]:
 
 ## His kin in the town: a grown resident, the same one for a seed. 0 before the town has people.
 func kin(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = kin_q49(lv)
+	ValleyLife.QE("earth_ways_grave.kin", _qt)
+	return _qr
+
+
+func kin_q49(lv: Node) -> int:
 	var d := EarthWays.deeds(lv)
 	if d == null:
 		return 0
@@ -77,6 +119,13 @@ func kin(lv: Node) -> int:
 
 
 func dead_name(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = dead_name_q49(lv)
+	ValleyLife.QE("earth_ways_grave.dead_name", _qt)
+	return _qr
+
+
+func dead_name_q49(lv: Node) -> String:
 	var given: Array = EarthWays.cfg("names").get("given", ["Wat"])  # l10n: ok (a name, when the list is empty)
 	var g := String(given[RealmRng.draw_int_range(EarthWays._seed(lv), EarthWays.DRAW_ENTITY + 900, EarthWays.STREAM, KIN, 1, 0, given.size() - 1)])
 	var k := kin(lv)
@@ -85,6 +134,13 @@ func dead_name(lv: Node) -> String:
 
 
 func _mound(lv: Node, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _mound_q49(lv, id)
+	ValleyLife.QE("earth_ways_grave._mound", _qt)
+	return _qr
+
+
+func _mound_q49(lv: Node, id: String) -> Dictionary:
 	var m := EarthWays.state(lv).part("mounds")
 	if not (m.get(id) is Dictionary):
 		m[id] = {"state": "whole", "by": -1, "cp": 0}
@@ -92,6 +148,13 @@ func _mound(lv: Node, id: String) -> Dictionary:
 
 
 func _dead(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _dead_q49(lv)
+	ValleyLife.QE("earth_ways_grave._dead", _qt)
+	return _qr
+
+
+func _dead_q49(lv: Node) -> Dictionary:
 	var d := EarthWays.state(lv).part("dead")
 	if d.is_empty():
 		d.merge({"state": "lying", "by": -1, "tick": 0, "told": 0})
@@ -99,12 +162,26 @@ func _dead(lv: Node) -> Dictionary:
 
 
 func _mound_at(lv: Node, id: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _mound_at_q49(lv, id)
+	ValleyLife.QE("earth_ways_grave._mound_at", _qt)
+	return _qr
+
+
+func _mound_at_q49(lv: Node, id: String) -> Vector3:
 	return new_grave(lv) if id == "new" else ((places(lv).mounds as Array)[int(id)] as Vector3)
 
 
 # ------------------------------------------------------------------ the key and the cards
 
 func candidates(lv: Node, pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = candidates_q49(lv, pos)
+	ValleyLife.QE("earth_ways_grave.candidates", _qt)
+	return _qr
+
+
+func candidates_q49(lv: Node, pos: Vector3) -> Array:
 	var pl := places(lv)
 	if pl.is_empty() or Vector2((pl.spade as Vector3).x - pos.x, (pl.spade as Vector3).z - pos.z).length() > 14.0:
 		return []
@@ -126,6 +203,13 @@ func candidates(lv: Node, pos: Vector3) -> Array:
 
 
 func card(lv: Node, slot: int, ref: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = card_q49(lv, slot, ref)
+	ValleyLife.QE("earth_ways_grave.card", _qt)
+	return _qr
+
+
+func card_q49(lv: Node, slot: int, ref: Dictionary) -> Dictionary:
 	var id := String(ref.get("ref", ""))
 	var t := EarthWays.best_tool(lv, slot)
 	var leave := {"id": "leave", "text": EarthWays.word("mound_leave"), "enabled": true, "hint": ""}
@@ -163,6 +247,13 @@ func card(lv: Node, slot: int, ref: Dictionary) -> Dictionary:
 
 
 func choose(lv: Node, slot: int, ref: Dictionary, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q49(lv, slot, ref, id)
+	ValleyLife.QE("earth_ways_grave.choose", _qt)
+	return _qr
+
+
+func choose_q49(lv: Node, slot: int, ref: Dictionary, id: String) -> Dictionary:
 	var what := String(ref.get("ref", ""))
 	match id:
 		"buy":
@@ -194,6 +285,13 @@ func choose(lv: Node, slot: int, ref: Dictionary, id: String) -> Dictionary:
 
 ## `at`: another grave than the wayside's (ValleyHamletFallen).
 func dig_spell(lv: Node, slot: int, at := Vector3.INF) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = dig_spell_q49(lv, slot, at)
+	ValleyLife.QE("earth_ways_grave.dig_spell", _qt)
+	return _qr
+
+
+func dig_spell_q49(lv: Node, slot: int, at := Vector3.INF) -> String:
 	var t := EarthWays.best_tool(lv, slot)
 	if t == "":
 		return EarthWays.word("dead_need")
@@ -208,6 +306,13 @@ func dig_spell(lv: Node, slot: int, at := Vector3.INF) -> String:
 
 
 func lay(lv: Node, slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = lay_q49(lv, slot)
+	ValleyLife.QE("earth_ways_grave.lay", _qt)
+	return _qr
+
+
+func lay_q49(lv: Node, slot: int) -> String:
 	var d := _dead(lv)
 	var at := new_grave(lv)
 	if String(d.state) != "lying" or EarthWaysEarth.gone(lv, hole(lv, at)) < DEEP:
@@ -222,6 +327,12 @@ func lay(lv: Node, slot: int) -> String:
 
 ## The earth goes back over whoever lies in it; `slot` is who did it, -1 others than a player.
 func close_grave(lv: Node, slot: int, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	close_grave_q49(lv, slot, at)
+	ValleyLife.QE("earth_ways_grave.close_grave", _qt)
+
+
+func close_grave_q49(lv: Node, slot: int, at: Vector3) -> void:
 	_step_back(lv, at)
 	EarthWays.of(lv).close_ground(lv, hole(lv, at), EarthWaysEarth.MAT_EARTH)
 	if slot >= 0:
@@ -230,6 +341,13 @@ func close_grave(lv: Node, slot: int, at: Vector3) -> void:
 
 ## A crime, and what lay with the dead. `id`: a mound, or "new" (the man the player buried: his kin's to forgive).
 func rob(lv: Node, slot: int, id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = rob_q49(lv, slot, id)
+	ValleyLife.QE("earth_ways_grave.rob", _qt)
+	return _qr
+
+
+func rob_q49(lv: Node, slot: int, id: String) -> String:
 	var t := EarthWays.best_tool(lv, slot)
 	var m := _mound(lv, id)
 	if t == "" or String(m.state) != "whole":
@@ -252,6 +370,13 @@ func rob(lv: Node, slot: int, id: String) -> String:
 
 ## What was taken goes back, and the talk with it.
 func mend(lv: Node, slot: int, id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = mend_q49(lv, slot, id)
+	ValleyLife.QE("earth_ways_grave.mend", _qt)
+	return _qr
+
+
+func mend_q49(lv: Node, slot: int, id: String) -> String:
 	var m := _mound(lv, id)
 	if String(m.state) != "open" or EarthWays.best_tool(lv, slot) == "":
 		return ""
@@ -272,6 +397,12 @@ func mend(lv: Node, slot: int, id: String) -> String:
 
 ## Nobody is closed into a grave: whoever stands over it is set beside it first.
 func _step_back(lv: Node, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_step_back_q49(lv, at)
+	ValleyLife.QE("earth_ways_grave._step_back", _qt)
+
+
+func _step_back_q49(lv: Node, at: Vector3) -> void:
 	var a := lv.get(&"player_actor") as Node3D
 	if a == null or Vector2(a.global_position.x - at.x, a.global_position.z - at.z).length() > num("long_m") * 0.5 + 0.5:
 		return
@@ -282,6 +413,12 @@ func _step_back(lv: Node, at: Vector3) -> void:
 # ------------------------------------------------------------------ the days after
 
 func tick(lv: Node, slot: int, ew: EarthWays) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q49(lv, slot, ew)
+	ValleyLife.QE("earth_ways_grave.tick", _qt)
+
+
+func tick_q49(lv: Node, slot: int, ew: EarthWays) -> void:
 	_draw_props(lv)
 	var e := EarthWaysEarth.node(lv)
 	if e != null and (_guarded == null or _guarded.get_ref() != e):
@@ -308,6 +445,13 @@ func tick(lv: Node, slot: int, ew: EarthWays) -> void:
 
 ## ValleyEarth's guard: a stray stroke opens no grave. Whoever means to, does it by the card, and answers for it.
 func guard(slot: int, c: Vector3i) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = guard_q49(slot, c)
+	ValleyLife.QE("earth_ways_grave.guard", _qt)
+	return _qr
+
+
+func guard_q49(slot: int, c: Vector3i) -> Dictionary:
 	var lv := _lv.get_ref() as Node if _lv != null else null
 	if slot < 0 or lv == null or not is_instance_valid(lv) or places(lv).is_empty():
 		return {}
@@ -325,6 +469,12 @@ func guard(slot: int, c: Vector3i) -> Dictionary:
 
 
 func _tell_kin(lv: Node, by: int, ew: EarthWays) -> void:
+	var _qt := ValleyLife.QB()
+	_tell_kin_q49(lv, by, ew)
+	ValleyLife.QE("earth_ways_grave._tell_kin", _qt)
+
+
+func _tell_kin_q49(lv: Node, by: int, ew: EarthWays) -> void:
 	var dd := EarthWays.deeds(lv)
 	var k := kin(lv)
 	var pid := dd.person_of(by)
@@ -339,6 +489,13 @@ func _tell_kin(lv: Node, by: int, ew: EarthWays) -> void:
 
 ## The curse of tongues: more people have heard, by the town's own rumours and judged as each judges.
 func spread(lv: Node, slot: int, ev: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = spread_q49(lv, slot, ev)
+	ValleyLife.QE("earth_ways_grave.spread", _qt)
+	return _qr
+
+
+func spread_q49(lv: Node, slot: int, ev: int) -> int:
 	var s: Object = EarthWays.deeds(lv).ensure()
 	if ev == 0 or not s.events.has(ev):
 		return 0
@@ -361,6 +518,12 @@ func spread(lv: Node, slot: int, ev: int) -> int:
 # ------------------------------------------------------------------ what is drawn (with a display only)
 
 func _draw_props(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_draw_props_q49(lv)
+	ValleyLife.QE("earth_ways_grave._draw_props", _qt)
+
+
+func _draw_props_q49(lv: Node) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var pl := places(lv)
@@ -380,6 +543,12 @@ func _draw_props(lv: Node) -> void:
 
 
 func _model(model: String, at: Vector3, scale_v: float, nm: String, yaw: float) -> void:
+	var _qt := ValleyLife.QB()
+	_model_q49(model, at, scale_v, nm, yaw)
+	ValleyLife.QE("earth_ways_grave._model", _qt)
+
+
+func _model_q49(model: String, at: Vector3, scale_v: float, nm: String, yaw: float) -> void:
 	var mi := AiVoxelModels.make(model, true)
 	if mi == null:
 		return

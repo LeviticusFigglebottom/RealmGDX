@@ -30,10 +30,24 @@ func _init(p_hamlet: ValleyHamlet) -> void:
 
 
 static func num(key: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = num_q53(key)
+	ValleyLife.QE("valley_hamlet_fallen.num", _qt)
+	return _qr
+
+
+static func num_q53(key: String) -> float:
 	return float((ValleyHamlet.data().get("fallen", {}) as Dictionary).get(key, 0.0))
 
 
 func of_slot(slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = of_slot_q53(slot)
+	ValleyLife.QE("valley_hamlet_fallen.of_slot", _qt)
+	return _qr
+
+
+func of_slot_q53(slot: int) -> Array:
 	return (hamlet.state.get(slot, {}) as Dictionary).get("fallen", [])
 
 
@@ -41,11 +55,23 @@ func of_slot(slot: int) -> Array:
 
 ## The households as they are now, to be compared with when the next raid has its dead.
 func keep(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	keep_q53(slot)
+	ValleyLife.QE("valley_hamlet_fallen.keep", _qt)
+
+
+func keep_q53(slot: int) -> void:
 	_rows[slot] = (hamlet.place(slot).get("people", []) as Array).duplicate(true)
 
 
 ## A raid with a dead (ValleyHamlet.tell_news).
 func told(slot: int, ev: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	told_q53(slot, ev)
+	ValleyLife.QE("valley_hamlet_fallen.told", _qt)
+
+
+func told_q53(slot: int, ev: Dictionary) -> void:
 	var who := missing(_rows.get(slot, []), hamlet.place(slot).get("people", []))
 	var rec: Dictionary = hamlet.state[slot]
 	if not rec.has("fallen"):
@@ -64,6 +90,13 @@ func told(slot: int, ev: Dictionary) -> void:
 
 ## Who of `was` is not in `now`: the first grown member whose household is one smaller, {hid, mi, sex, age}; {} for none.
 static func missing(was: Array, now: Array) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = missing_q53(was, now)
+	ValleyLife.QE("valley_hamlet_fallen.missing", _qt)
+	return _qr
+
+
+static func missing_q53(was: Array, now: Array) -> Dictionary:
 	for h: Dictionary in was:
 		for g: Dictionary in now:
 			if int(g["id"]) != int(h["id"]):
@@ -83,6 +116,13 @@ static func missing(was: Array, now: Array) -> Dictionary:
 ## Settlers' names go by their place in the household. Those after a dead one move up in the Chronicle's list; here they
 ## keep the place, and so the name, they had: the place that `mi` of today had at first.
 func first_place(slot: int, hid: int, mi: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = first_place_q53(slot, hid, mi)
+	ValleyLife.QE("valley_hamlet_fallen.first_place", _qt)
+	return _qr
+
+
+func first_place_q53(slot: int, hid: int, mi: int) -> int:
 	var gone: Array[int] = []
 	for r: Dictionary in of_slot(slot):
 		if int(r["hid"]) == hid & 0xFFFFFFFF:
@@ -95,6 +135,13 @@ func first_place(slot: int, hid: int, mi: int) -> int:
 
 
 func name_of(r: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = name_of_q53(r)
+	ValleyLife.QE("valley_hamlet_fallen.name_of", _qt)
+	return _qr
+
+
+func name_of_q53(r: Dictionary) -> String:
 	return hamlet.people.full_name(int(r["hid"]), int(r["mi"]), "f" if int(r["sex"]) == 1 else "m")
 
 
@@ -102,12 +149,26 @@ func name_of(r: Dictionary) -> String:
 
 ## Where they lie now: where they fell while the raid is on, else on the burying ground. INF when it is not to be had.
 func at(slot: int, r: Dictionary) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = at_q53(slot, r)
+	ValleyLife.QE("valley_hamlet_fallen.at", _qt)
+	return _qr
+
+
+func at_q53(slot: int, r: Dictionary) -> Vector3:
 	if int(hamlet.raid.open_for(slot).get("event", 0)) == int(r["event"]) or hamlet.raid.on_now(slot):
 		return _door(slot, r)
 	return _ground(slot, r)
 
 
 func _door(slot: int, r: Dictionary) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _door_q53(slot, r)
+	ValleyLife.QE("valley_hamlet_fallen._door", _qt)
+	return _qr
+
+
+func _door_q53(slot: int, r: Dictionary) -> Vector3:
 	var home := {}
 	for f: ValleyHamletPeople.Folk in hamlet.people.folk:
 		if f.hid & 0xFFFFFFFF == int(r["hid"]):
@@ -128,6 +189,13 @@ func _door(slot: int, r: Dictionary) -> Vector3:
 
 ## The burying ground: open, level, behind the houses and off the road, a row of its own beside the graves already there.
 func _ground(slot: int, r: Dictionary) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _ground_q53(slot, r)
+	ValleyLife.QE("valley_hamlet_fallen._ground", _qt)
+	return _qr
+
+
+func _ground_q53(slot: int, r: Dictionary) -> Vector3:
 	if int(r["x_cm"]) == 0 and int(r["z_cm"]) == 0:
 		var q := _find(slot)
 		if not q.is_finite():
@@ -138,10 +206,24 @@ func _ground(slot: int, r: Dictionary) -> Vector3:
 
 
 func _still(q: Vector2) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _still_q53(q)
+	ValleyLife.QE("valley_hamlet_fallen._still", _qt)
+	return _qr
+
+
+func _still_q53(q: Vector2) -> Vector3:
 	return Vector3(q.x, EarthWaysEarth.base_y(hamlet.host, q.x, q.y), q.y)
 
 
 func _find(slot: int) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _find_q53(slot)
+	ValleyLife.QE("valley_hamlet_fallen._find", _qt)
+	return _qr
+
+
+func _find_q53(slot: int) -> Vector2:
 	var fire := hamlet._hearth_of(slot)
 	var others: Array[Vector2] = []
 	for r: Dictionary in of_slot(slot):
@@ -166,6 +248,13 @@ func _find(slot: int) -> Vector2:
 
 
 func _good(q: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _good_q53(q)
+	ValleyLife.QE("valley_hamlet_fallen._good", _qt)
+	return _qr
+
+
+func _good_q53(q: Vector2) -> bool:
 	for o: Vector2 in [Vector2.ZERO, Vector2(1.6, 0.0), Vector2(1.6, 1.2), Vector2(1.6, -1.2)]:
 		if not hamlet.people.spot_ok(q + o) or hamlet.people.inside_house(q + o, 2.5) or hamlet.world.road_edge_at(q.x + o.x, q.y + o.y) < 2.5:
 			return false
@@ -175,12 +264,26 @@ func _good(q: Vector2) -> bool:
 
 ## The grave lies beside the body, as by the wayside.
 func grave_at(p: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = grave_at_q53(p)
+	ValleyLife.QE("valley_hamlet_fallen.grave_at", _qt)
+	return _qr
+
+
+func grave_at_q53(p: Vector3) -> Vector3:
 	return _still(Vector2(p.x + 1.6, p.z))
 
 
 # ------------------------------------------------------------------ the key and the card (a part of EarthWays)
 
 func candidates(_lv: Node, pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = candidates_q53(_lv, pos)
+	ValleyLife.QE("valley_hamlet_fallen.candidates", _qt)
+	return _qr
+
+
+func candidates_q53(_lv: Node, pos: Vector3) -> Array:
 	var slot := hamlet._slot()
 	var out: Array = []
 	if not hamlet._in_this_valley(slot) or hamlet.raid.on_now(slot):
@@ -197,12 +300,26 @@ func candidates(_lv: Node, pos: Vector3) -> Array:
 
 
 func _row(slot: int, ref: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _row_q53(slot, ref)
+	ValleyLife.QE("valley_hamlet_fallen._row", _qt)
+	return _qr
+
+
+func _row_q53(slot: int, ref: Dictionary) -> Dictionary:
 	var rows := of_slot(slot)
 	var i := int(String(ref.get("ref", "")).trim_prefix("fallen:"))
 	return rows[i] if i < rows.size() and int((rows[i] as Dictionary)["state"]) == LYING else {}
 
 
 func card(lv: Node, slot: int, ref: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = card_q53(lv, slot, ref)
+	ValleyLife.QE("valley_hamlet_fallen.card", _qt)
+	return _qr
+
+
+func card_q53(lv: Node, slot: int, ref: Dictionary) -> Dictionary:
 	var r := _row(slot, ref)
 	if r.is_empty():
 		return {}
@@ -217,6 +334,13 @@ func card(lv: Node, slot: int, ref: Dictionary) -> Dictionary:
 
 
 func choose(lv: Node, slot: int, ref: Dictionary, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q53(lv, slot, ref, id)
+	ValleyLife.QE("valley_hamlet_fallen.choose", _qt)
+	return _qr
+
+
+func choose_q53(lv: Node, slot: int, ref: Dictionary, id: String) -> Dictionary:
 	var r := _row(slot, ref)
 	if r.is_empty():
 		return {"line": "", "close": true}
@@ -229,10 +353,24 @@ func choose(lv: Node, slot: int, ref: Dictionary, id: String) -> Dictionary:
 
 
 func _depth(lv: Node, slot: int, r: Dictionary) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _depth_q53(lv, slot, r)
+	ValleyLife.QE("valley_hamlet_fallen._depth", _qt)
+	return _qr
+
+
+func _depth_q53(lv: Node, slot: int, r: Dictionary) -> float:
 	return EarthWaysEarth.gone(lv, EarthWays.of(lv).grave.hole(lv, grave_at(_ground(slot, r))))
 
 
 func lay(lv: Node, slot: int, r: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = lay_q53(lv, slot, r)
+	ValleyLife.QE("valley_hamlet_fallen.lay", _qt)
+	return _qr
+
+
+func lay_q53(lv: Node, slot: int, r: Dictionary) -> String:
 	if _depth(lv, slot, r) < EarthWaysGrave.DEEP:
 		return EarthWays.word("dead_lay_shallow")
 	EarthWays.of(lv).grave.close_grave(lv, slot, grave_at(_ground(slot, r)))
@@ -245,6 +383,12 @@ func lay(lv: Node, slot: int, r: Dictionary) -> String:
 # ------------------------------------------------------------------ the days after
 
 func tick(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q53(dt)
+	ValleyLife.QE("valley_hamlet_fallen.tick", _qt)
+
+
+func tick_q53(dt: float) -> void:
 	_t -= dt
 	if _t > 0.0 or hamlet.world == null or hamlet.people == null:
 		return
@@ -257,6 +401,12 @@ func tick(dt: float) -> void:
 
 
 func _after(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_after_q53(slot)
+	ValleyLife.QE("valley_hamlet_fallen._after", _qt)
+
+
+func _after_q53(slot: int) -> void:
 	for r: Dictionary in of_slot(slot):
 		if int(r["state"]) != LYING or not hamlet.raid.open_for(slot).is_empty() or hamlet.raid.on_now(slot):
 			continue
@@ -277,6 +427,13 @@ func _after(slot: int) -> void:
 
 ## A household remembers who buried theirs: the line one of `hid` greets him with, "" for none.
 func thanks(slot: int, hid: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = thanks_q53(slot, hid)
+	ValleyLife.QE("valley_hamlet_fallen.thanks", _qt)
+	return _qr
+
+
+func thanks_q53(slot: int, hid: int) -> String:
 	for r: Dictionary in of_slot(slot):
 		if int(r["hid"]) == hid & 0xFFFFFFFF and int(r["state"]) == BY_HIM and hamlet._now() - int(r["tick"]) < int(num("thanks_min")):
 			return ValleyHamlet.word("fallen_thanks", {"name": name_of(r).get_slice(" ", 0)})
@@ -285,6 +442,12 @@ func thanks(slot: int, hid: int) -> String:
 
 ## No stray stroke opens a grave of the place, whoever closed it.
 func _guard_ground() -> void:
+	var _qt := ValleyLife.QB()
+	_guard_ground_q53()
+	ValleyLife.QE("valley_hamlet_fallen._guard_ground", _qt)
+
+
+func _guard_ground_q53() -> void:
 	var e := EarthWaysEarth.node(hamlet.host)
 	if e != null and (_guarded == null or _guarded.get_ref() != e):
 		_guarded = weakref(e)
@@ -292,6 +455,13 @@ func _guard_ground() -> void:
 
 
 func guard(digger: int, c: Vector3i) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = guard_q53(digger, c)
+	ValleyLife.QE("valley_hamlet_fallen.guard", _qt)
+	return _qr
+
+
+func guard_q53(digger: int, c: Vector3i) -> Dictionary:
 	if digger < 0 or hamlet.world == null:
 		return {}
 	var p := EarthWaysEarth.centre_of(c)
@@ -309,6 +479,12 @@ func guard(digger: int, c: Vector3i) -> Dictionary:
 # ------------------------------------------------------------------ what is drawn (with a display only)
 
 func _draw_all() -> void:
+	var _qt := ValleyLife.QB()
+	_draw_all_q53()
+	ValleyLife.QE("valley_hamlet_fallen._draw_all", _qt)
+
+
+func _draw_all_q53() -> void:
 	if not hamlet.people.visuals:
 		return
 	var slot := hamlet._slot()
@@ -340,6 +516,12 @@ func _draw_all() -> void:
 
 
 func clear() -> void:
+	var _qt := ValleyLife.QB()
+	clear_q53()
+	ValleyLife.QE("valley_hamlet_fallen.clear", _qt)
+
+
+func clear_q53() -> void:
 	_rows.clear()
 	_sig = ""
 
@@ -347,6 +529,13 @@ func clear() -> void:
 # ------------------------------------------------------------------ saving
 
 static func to_save(rows: Variant) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = to_save_q53(rows)
+	ValleyLife.QE("valley_hamlet_fallen.to_save", _qt)
+	return _qr
+
+
+static func to_save_q53(rows: Variant) -> Array:
 	var out: Array = []
 	for r_v: Variant in (rows as Array if rows is Array else []):
 		var r := {}
@@ -357,6 +546,13 @@ static func to_save(rows: Variant) -> Array:
 
 
 static func bad(rows: Variant) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = bad_q53(rows)
+	ValleyLife.QE("valley_hamlet_fallen.bad", _qt)
+	return _qr
+
+
+static func bad_q53(rows: Variant) -> String:
 	if not (rows is Array) or (rows as Array).size() > KEEP:
 		return "fallen must be a short list"  # l10n: ok (a save's fault, for the log)
 	for r_v: Variant in rows:

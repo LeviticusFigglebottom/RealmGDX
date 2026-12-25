@@ -40,6 +40,13 @@ var _open_s := 0.0
 
 
 static func of(p_host: Node) -> ValleyWeIce:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyWeIce = of_q96(p_host)
+	ValleyLife.QE("valley_we_ice.of", _qt)
+	return _qr
+
+
+static func of_q96(p_host: Node) -> ValleyWeIce:
 	var n := p_host.get_node_or_null(NODE_NAME) as ValleyWeIce if p_host != null else null
 	if n != null:
 		return n
@@ -52,27 +59,69 @@ static func of(p_host: Node) -> ValleyWeIce:
 
 
 static func centre() -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = centre_q96()
+	ValleyLife.QE("valley_we_ice.centre", _qt)
+	return _qr
+
+
+static func centre_q96() -> Vector2:
 	return ValleyLandscapeBuilder.MILLPOND_CENTER
 
 
 static func over_pond(p: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = over_pond_q96(p)
+	ValleyLife.QE("valley_we_ice.over_pond", _qt)
+	return _qr
+
+
+static func over_pond_q96(p: Vector3) -> bool:
 	return Vector2(p.x, p.z).distance_to(centre()) <= RADIUS
 
 
 func _session() -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q96()
+	ValleyLife.QE("valley_we_ice._session", _qt)
+	return _qr
+
+
+func _session_q96() -> ValleySession:
 	return host.get(&"session") as ValleySession if host != null and is_instance_valid(host) else null
 
 
 func _world() -> ValleyWorld:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyWorld = _world_q96()
+	ValleyLife.QE("valley_we_ice._world", _qt)
+	return _qr
+
+
+func _world_q96() -> ValleyWorld:
 	return host.get(&"world") as ValleyWorld if host != null and is_instance_valid(host) else null
 
 
 static func _num(key: String, d: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _num_q96(key, d)
+	ValleyLife.QE("valley_we_ice._num", _qt)
+	return _qr
+
+
+static func _num_q96(key: String, d: float) -> float:
 	return float((WeatherActs.rules().get("ice", {}) as Dictionary).get(key, d))
 
 
 ## The land's own ice at `p`, off the weather's pond: "sound", "thin" or "" (open water, or none of it drawn).
 func kind_at(p: Vector3) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = kind_at_q96(p)
+	ValleyLife.QE("valley_we_ice.kind_at", _qt)
+	return _qr
+
+
+func kind_at_q96(p: Vector3) -> String:
 	var w := _world()
 	if w == null or not lands_ice or w.in_dungeon(p):
 		return ""
@@ -90,11 +139,25 @@ func kind_at(p: Vector3) -> String:
 
 ## Water worth falling into: at the very rim he goes through to the bed, and nobody need tell him to swim.
 func _deep(p: Vector3, top: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _deep_q96(p, top)
+	ValleyLife.QE("valley_we_ice._deep", _qt)
+	return _qr
+
+
+func _deep_q96(p: Vector3, top: float) -> bool:
 	return top - _world().ground_y_at(p.x, p.z) >= SHALLOW_M
 
 
 ## The top of the water at `p`, as a foot on its ice has it.
 func _top_at(p: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _top_at_q96(p)
+	ValleyLife.QE("valley_we_ice._top_at", _qt)
+	return _qr
+
+
+func _top_at_q96(p: Vector3) -> float:
 	var w := _world()
 	if ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(Vector2(p.x, p.z)) or w.region == null:
 		return w.water_level + 0.02
@@ -103,12 +166,26 @@ func _top_at(p: Vector3) -> float:
 
 ## In a land of deep winter the mill's bay has the land's own slab: the weather lays no second one over it.
 func _slab_there() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _slab_there_q96()
+	ValleyLife.QE("valley_we_ice._slab_there", _qt)
+	return _qr
+
+
+func _slab_there_q96() -> bool:
 	var w := _world()
 	return lands_ice and w != null and w.overworld != null and int(w.overworld.stats.get("ice_boxes", 0)) > 0
 
 
 ## "" no ice, "thin", or "sound" (it bears a man).
 static func state(from: Variant) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = state_q96(from)
+	ValleyLife.QE("valley_we_ice.state", _qt)
+	return _qr
+
+
+static func state_q96(from: Variant) -> String:
 	if WeatherActs.ice_bears(from, &"man"):
 		return "sound"
 	var ws := WeatherActs.sim_of(from)
@@ -119,6 +196,13 @@ static func state(from: Variant) -> String:
 
 ## Whether he stands on the ice at `p` (his feet at its top), whosever it is.
 func carries(p: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = carries_q96(p)
+	ValleyLife.QE("valley_we_ice.carries", _qt)
+	return _qr
+
+
+func carries_q96(p: Vector3) -> bool:
 	if _on_land_ice(p) != "":
 		return true
 	return is_whole() and over_pond(p) and p.y > _top() - 0.12 and p.y < _top() + 0.5 and _world() != null \
@@ -126,6 +210,13 @@ func carries(p: Vector3) -> bool:
 
 
 func _on_land_ice(p: Vector3) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _on_land_ice_q96(p)
+	ValleyLife.QE("valley_we_ice._on_land_ice", _qt)
+	return _qr
+
+
+func _on_land_ice_q96(p: Vector3) -> String:
 	var k := kind_at(p)
 	if k == "" or absf(p.y - _top_at(p)) > 0.3 or k == "thin" and (raft == null or raft.collision_layer == 0):
 		return ""
@@ -133,15 +224,35 @@ func _on_land_ice(p: Vector3) -> String:
 
 
 func is_whole() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_whole_q96()
+	ValleyLife.QE("valley_we_ice.is_whole", _qt)
+	return _qr
+
+
+func is_whole_q96() -> bool:
 	return floor_body != null and floor_body.collision_layer != 0
 
 
 func _top() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _top_q96()
+	ValleyLife.QE("valley_we_ice._top", _qt)
+	return _qr
+
+
+func _top_q96() -> float:
 	var w := _world()
 	return (w.water_level if w != null else 0.0) + 0.03
 
 
 func _physics_process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_physics_process_q96(dt)
+	ValleyLife.QE("valley_we_ice._physics_process", _qt)
+
+
+func _physics_process_q96(dt: float) -> void:
 	if host == null or not bool(host.get(&"_ready_done")):
 		return
 	settle()
@@ -156,6 +267,13 @@ func _physics_process(dt: float) -> void:
 
 ## The lands' own ice under him: true when it is that he has to do with, and not the pond.
 func _lands(a: RigActor, dt: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _lands_q96(a, dt)
+	ValleyLife.QE("valley_we_ice._lands", _qt)
+	return _qr
+
+
+func _lands_q96(a: RigActor, dt: float) -> bool:
 	var s := _session()
 	var now := s.weather_sim.current_tick
 	holes = holes.filter(func(h: Array) -> bool: return int(h[1]) > now)
@@ -200,6 +318,12 @@ func _lands(a: RigActor, dt: float) -> bool:
 
 
 func _lay(on: bool, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_lay_q96(on, at)
+	ValleyLife.QE("valley_we_ice._lay", _qt)
+
+
+func _lay_q96(on: bool, at: Vector3) -> void:
 	if raft == null:
 		if not on:
 			return
@@ -219,6 +343,12 @@ func _lay(on: bool, at: Vector3) -> void:
 
 ## The ice as the weather has it now: there, gone, or the hole he made. `at_once`: a journey just opened.
 func settle(at_once := false) -> void:
+	var _qt := ValleyLife.QB()
+	settle_q96(at_once)
+	ValleyLife.QE("valley_we_ice.settle", _qt)
+
+
+func settle_q96(at_once := false) -> void:
 	var s := _session()
 	var w := _world()
 	if s == null or w == null or w.landscape == null:
@@ -255,6 +385,12 @@ func settle(at_once := false) -> void:
 
 ## A journey was opened in the same valley: the hole he made in the one before is not in this one.
 func on_loaded() -> void:
+	var _qt := ValleyLife.QB()
+	on_loaded_q96()
+	ValleyLife.QE("valley_we_ice.on_loaded", _qt)
+
+
+func on_loaded_q96() -> void:
 	broken_until = -1
 	cracked = 0.0
 	holes = []
@@ -265,15 +401,34 @@ func on_loaded() -> void:
 
 ## The first moments after the valley stands (a load puts him where he was).
 func _opened() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _opened_q96()
+	ValleyLife.QE("valley_we_ice._opened", _qt)
+	return _qr
+
+
+func _opened_q96() -> bool:
 	return _open_s < 3.0
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q96(dt)
+	ValleyLife.QE("valley_we_ice._process", _qt)
+
+
+func _process_q96(dt: float) -> void:
 	if host != null and bool(host.get(&"_ready_done")):
 		_open_s += dt
 
 
 func _under(a: RigActor, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_under_q96(a, dt)
+	ValleyLife.QE("valley_we_ice._under", _qt)
+
+
+func _under_q96(a: RigActor, dt: float) -> void:
 	var s := _session()
 	var thick := float(s.weather_sim.ground_ice_bps) / 10000.0
 	var bears := WeatherActs.ice_bears(s, &"man")
@@ -293,6 +448,12 @@ func _under(a: RigActor, dt: float) -> void:
 
 
 func _cracks(a: RigActor, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_cracks_q96(a, dt)
+	ValleyLife.QE("valley_we_ice._cracks", _qt)
+
+
+func _cracks_q96(a: RigActor, dt: float) -> void:
 	cracked += dt
 	if _creak_in <= 0.0:
 		_creak(a, -2.0 + cracked * 2.0, 1.0 + cracked * 0.1)
@@ -301,12 +462,24 @@ func _cracks(a: RigActor, dt: float) -> void:
 
 ## It goes under him: cold water, never a silent end. The hole stays open for some hours.
 func _break(a: RigActor, s: ValleySession) -> void:
+	var _qt := ValleyLife.QB()
+	_break_q96(a, s)
+	ValleyLife.QE("valley_we_ice._break", _qt)
+
+
+func _break_q96(a: RigActor, s: ValleySession) -> void:
 	broken_until = s.weather_sim.current_tick + int(_num("hole_min", 180.0))
 	floor_body.collision_layer = 0
 	_goes(a, s)
 
 
 func _goes(a: RigActor, s: ValleySession) -> void:
+	var _qt := ValleyLife.QB()
+	_goes_q96(a, s)
+	ValleyLife.QE("valley_we_ice._goes", _qt)
+
+
+func _goes_q96(a: RigActor, s: ValleySession) -> void:
 	breaks += 1
 	cracked = 0.0
 	_sound(&"splash", a.global_position, 0.0, 1.0)
@@ -316,18 +489,36 @@ func _goes(a: RigActor, s: ValleySession) -> void:
 
 
 func _creak(a: RigActor, db: float, pitch: float) -> void:
+	var _qt := ValleyLife.QB()
+	_creak_q96(a, db, pitch)
+	ValleyLife.QE("valley_we_ice._creak", _qt)
+
+
+func _creak_q96(a: RigActor, db: float, pitch: float) -> void:
 	creaks += 1
 	_sound(&"clink_glass", a.global_position, db, 0.42 * pitch)
 	_sound(&"impact_wood", a.global_position, db - 6.0, 0.55 * pitch)
 
 
 func _sound(cue: StringName, p: Vector3, db: float, pitch: float) -> void:
+	var _qt := ValleyLife.QB()
+	_sound_q96(cue, p, db, pitch)
+	ValleyLife.QE("valley_we_ice._sound", _qt)
+
+
+func _sound_q96(cue: StringName, p: Vector3, db: float, pitch: float) -> void:
 	var br: Variant = host.get(&"audio_bridge")
 	if br is WorldAudioBridge and is_instance_valid(br):
 		(br as WorldAudioBridge).on_mount_sound(cue, p, int(host.get(&"local_slot")), db, 30.0, pitch)
 
 
 func _say(key: String, s: ValleySession, always := false) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q96(key, s, always)
+	ValleyLife.QE("valley_we_ice._say", _qt)
+
+
+func _say_q96(key: String, s: ValleySession, always := false) -> void:
 	if not always and s.weather_sim.current_tick - _said < 1440 and s.weather_sim.current_tick >= _said:
 		return
 	_said = s.weather_sim.current_tick
@@ -336,6 +527,12 @@ func _say(key: String, s: ValleySession, always := false) -> void:
 
 
 func _make() -> void:
+	var _qt := ValleyLife.QB()
+	_make_q96()
+	ValleyLife.QE("valley_we_ice._make", _qt)
+
+
+func _make_q96() -> void:
 	var t0 := Time.get_ticks_usec()
 	var w := _world()
 	var c := centre()

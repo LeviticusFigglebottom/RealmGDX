@@ -20,6 +20,13 @@ static var _shapes: Dictionary = {}       # op_lint: static ok, "model@scale" ->
 
 ## The boxes of `model` drawn at `scale` (1 = its own size), in the model's own frame, metres as drawn.
 static func boxes(model: String, scale := 1.0) -> Array[AABB]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[AABB] = boxes_q21(model, scale)
+	ValleyLife.QE("prop_solids.boxes", _qt)
+	return _qr
+
+
+static func boxes_q21(model: String, scale := 1.0) -> Array[AABB]:
 	var key := "%s@%.2f" % [model, scale]
 	if not _boxes.has(key):
 		var out: Array[AABB] = []
@@ -33,6 +40,13 @@ static func boxes(model: String, scale := 1.0) -> Array[AABB]:
 
 ## A static body on the world layer with the boxes of every part: [{model, xf}], as AiVoxelModels.merged takes them.
 static func body(parts: Array, scale := 1.0, body_name := "Solid") -> StaticBody3D:
+	var _qt := ValleyLife.QB()
+	var _qr: StaticBody3D = body_q21(parts, scale, body_name)
+	ValleyLife.QE("prop_solids.body", _qt)
+	return _qr
+
+
+static func body_q21(parts: Array, scale := 1.0, body_name := "Solid") -> StaticBody3D:
 	var b := StaticBody3D.new()
 	b.name = body_name
 	b.collision_layer = 1
@@ -72,6 +86,13 @@ static func body(parts: Array, scale := 1.0, body_name := "Solid") -> StaticBody
 
 ## The body of one model standing at `at`, a child of the node that draws it (which may be drawn at a scale).
 static func on(node: Node3D, model: String, scale := 1.0) -> StaticBody3D:
+	var _qt := ValleyLife.QB()
+	var _qr: StaticBody3D = on_q21(node, model, scale)
+	ValleyLife.QE("prop_solids.on", _qt)
+	return _qr
+
+
+static func on_q21(node: Node3D, model: String, scale := 1.0) -> StaticBody3D:
 	var b := body([{"model": model, "xf": Transform3D.IDENTITY}], scale)
 	if scale != 1.0:
 		b.scale = Vector3.ONE / scale
@@ -81,6 +102,13 @@ static func on(node: Node3D, model: String, scale := 1.0) -> StaticBody3D:
 
 ## The model's rope materials: a tent's guys give way to whoever brushes them.
 static func rope_of(m: Dictionary) -> Array[int]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[int] = rope_of_q21(m)
+	ValleyLife.QE("prop_solids.rope_of", _qt)
+	return _qr
+
+
+static func rope_of_q21(m: Dictionary) -> Array[int]:
 	var out: Array[int] = []
 	var mats: Array = m.get("materials", [])
 	for i in mats.size():
@@ -90,6 +118,13 @@ static func rope_of(m: Dictionary) -> Array[int]:
 
 
 static func _work(model: String, scale: float, col: int, terrace: int) -> Array[AABB]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[AABB] = _work_q21(model, scale, col, terrace)
+	ValleyLife.QE("prop_solids._work", _qt)
+	return _qr
+
+
+static func _work_q21(model: String, scale: float, col: int, terrace: int) -> Array[AABB]:
 	var m := AiVoxelModels.model(model)
 	var out: Array[AABB] = []
 	if m.is_empty():
@@ -160,6 +195,13 @@ static func _work(model: String, scale: float, col: int, terrace: int) -> Array[
 
 ## How far a strip `across` columns wide goes on from `k` along `way` with every column there.
 static func _grow(left: Dictionary, k: Vector2i, way: Vector2i, across: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _grow_q21(left, k, way, across)
+	ValleyLife.QE("prop_solids._grow", _qt)
+	return _qr
+
+
+static func _grow_q21(left: Dictionary, k: Vector2i, way: Vector2i, across: int) -> int:
 	var side := Vector2i(way.y, way.x)
 	var n := 0
 	while true:

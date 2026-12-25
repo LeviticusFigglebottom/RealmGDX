@@ -30,26 +30,61 @@ var _box: Node3D = null
 
 
 static func of(lv: Node) -> ValleyThiefLife:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyThiefLife = of_q99(lv)
+	ValleyLife.QE("valley_thief_life.of", _qt)
+	return _qr
+
+
+static func of_q99(lv: Node) -> ValleyThiefLife:
 	var vl := ValleyLife.of(lv)
 	return vl.provider("thief") as ValleyThiefLife if vl != null else null
 
 
 static func _law(lv: Node) -> ValleyLaw:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyLaw = _law_q99(lv)
+	ValleyLife.QE("valley_thief_life._law", _qt)
+	return _qr
+
+
+static func _law_q99(lv: Node) -> ValleyLaw:
 	return ValleyLaw.of(lv.get(&"session")) if lv.get(&"session") != null else null
 
 
 static func _dl(lv: Node) -> ValleyDeeds:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyDeeds = _dl_q99(lv)
+	ValleyLife.QE("valley_thief_life._dl", _qt)
+	return _qr
+
+
+static func _dl_q99(lv: Node) -> ValleyDeeds:
 	var s: Object = lv.get(&"session")
 	return s.get(&"deeds") as ValleyDeeds if s != null else null
 
 
 static func _residents(lv: Node) -> ValleyResidents:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyResidents = _residents_q99(lv)
+	ValleyLife.QE("valley_thief_life._residents", _qt)
+	return _qr
+
+
+static func _residents_q99(lv: Node) -> ValleyResidents:
 	var d: Variant = lv.get(&"ai_director")
 	return (d as AiDirector).residents if d is AiDirector and is_instance_valid(d) else null
 
 
 ## {name, value} of stolen goods `id` as a fence knows them: a belonging (stealth.json) or a market good; {} for neither.
 static func kind_of(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = kind_of_q99(id)
+	ValleyLife.QE("valley_thief_life.kind_of", _qt)
+	return _qr
+
+
+static func kind_of_q99(id: String) -> Dictionary:
 	if _kinds.is_empty():
 		for role: Variant in (ValleyStealth.doc().get("pockets", {}) as Dictionary).values():
 			for it: Dictionary in (role as Array):
@@ -60,12 +95,26 @@ static func kind_of(id: String) -> Dictionary:
 
 
 static func _list(parts: Array) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _list_q99(parts)
+	ValleyLife.QE("valley_thief_life._list", _qt)
+	return _qr
+
+
+static func _list_q99(parts: Array) -> String:
 	if parts.size() < 2:
 		return String(parts[0]) if not parts.is_empty() else ""
 	return ", ".join(PackedStringArray(parts.slice(0, parts.size() - 1))) + " and " + String(parts[parts.size() - 1])
 
 
 static func _their(store: Object, pid: int, form: int) -> String:      # 0 her, 1 them
+	var _qt := ValleyLife.QB()
+	var _qr: String = _their_q99(store, pid, form)
+	ValleyLife.QE("valley_thief_life._their", _qt)
+	return _qr
+
+
+static func _their_q99(store: Object, pid: int, form: int) -> String:      # 0 her, 1 them
 	var sex := clampi(int(store.persons[pid].sex), 0, 2)
 	return (["her", "his", "their"] if form == 0 else ["her", "him", "them"])[sex]
 
@@ -74,6 +123,13 @@ static func _their(store: Object, pid: int, form: int) -> String:      # 0 her, 
 
 ## The person close by whom he could reach now: {agent, pid, ok, why}. `ok`: crouched and behind them. {} with nobody.
 static func mark(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = mark_q99(lv)
+	ValleyLife.QE("valley_thief_life.mark", _qt)
+	return _qr
+
+
+static func mark_q99(lv: Node) -> Dictionary:
 	var a := ValleyStealth.body_of(lv)
 	var r := _residents(lv)
 	var dl := _dl(lv)
@@ -104,6 +160,13 @@ static func mark(lv: Node) -> Dictionary:
 
 ## The words of the interact key with the steal key's beside them, when crouched behind somebody.
 static func with_steal(lv: Node, use_words: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = with_steal_q99(lv, use_words)
+	ValleyLife.QE("valley_thief_life.with_steal", _qt)
+	return _qr
+
+
+static func with_steal_q99(lv: Node, use_words: String) -> String:
 	var a := ValleyStealth.body_of(lv)
 	if a == null or not a.crouched:
 		return use_words
@@ -116,6 +179,12 @@ static func with_steal(lv: Node, use_words: String) -> String:
 
 ## The steal key in the walked valley.
 func steal_key(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	steal_key_q99(lv)
+	ValleyLife.QE("valley_thief_life.steal_key", _qt)
+
+
+func steal_key_q99(lv: Node) -> void:
 	var law := _law(lv)
 	if law == null or ValleyTalk.of(lv).is_open() or law.serving(_slot(lv)):
 		return
@@ -133,11 +202,25 @@ func steal_key(lv: Node) -> void:
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q99(lv)
+	ValleyLife.QE("valley_thief_life._slot", _qt)
+	return _qr
+
+
+static func _slot_q99(lv: Node) -> int:
 	return int(lv.get(&"local_slot"))
 
 
 ## What `pid` has about him today: his purse (a share of his real coin) and two belongings, as PickpocketSim keeps them.
 static func pockets(lv: Node, pid: int) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = pockets_q99(lv, pid)
+	ValleyLife.QE("valley_thief_life.pockets", _qt)
+	return _qr
+
+
+static func pockets_q99(lv: Node, pid: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var st: Object = _dl(lv).store
 	var p: Dictionary = ValleyStealth.doc().get("purse", {})
@@ -157,6 +240,13 @@ static func pockets(lv: Node, pid: int) -> Array[Dictionary]:
 ## PickpocketSim's own odds for `item_id` out of the pockets of `m`, from where he stands and in this light.
 ## A purse is never felt by whoever has the perk (cloud SK, roguery.act_purse): only eyes can give him away then.
 func odds(lv: Node, m: Dictionary, items: Array[Dictionary], item_id: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = odds_q99(lv, m, items, item_id)
+	ValleyLife.QE("valley_thief_life.odds", _qt)
+	return _qr
+
+
+func odds_q99(lv: Node, m: Dictionary, items: Array[Dictionary], item_id: String) -> float:
 	if item_id == "purse" and SkActs.has_act(lv.get(&"session"), _slot(lv), "roguery.act_purse"):      # theme-lint: ok (a perk's effect key)
 		return 1.0
 	var a := ValleyStealth.body_of(lv)
@@ -173,6 +263,13 @@ func odds(lv: Node, m: Dictionary, items: Array[Dictionary], item_id: String) ->
 
 
 func open_pockets(lv: Node, m: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_pockets_q99(lv, m)
+	ValleyLife.QE("valley_thief_life.open_pockets", _qt)
+	return _qr
+
+
+func open_pockets_q99(lv: Node, m: Dictionary) -> Dictionary:
 	var st: Object = _dl(lv).store
 	var pid := int(m["pid"])
 	var who := String(st.first_name(pid))
@@ -199,6 +296,13 @@ func open_pockets(lv: Node, m: Dictionary) -> Dictionary:
 
 ## The hand goes in. Who notices is the witness rule's to say; the owner also feels a clumsy finger (the sim's odds).
 func lift(lv: Node, item_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = lift_q99(lv, item_id)
+	ValleyLife.QE("valley_thief_life.lift", _qt)
+	return _qr
+
+
+func lift_q99(lv: Node, item_id: String) -> Dictionary:
 	var dl := _dl(lv)
 	var st: Object = dl.store
 	var law := _law(lv)
@@ -249,6 +353,12 @@ func lift(lv: Node, item_id: String) -> Dictionary:
 
 ## Nobody saw it: its owner notices some hours later that it is gone (told then, _missed).
 func _will_miss(lv: Node, rec: Dictionary, what: String) -> void:
+	var _qt := ValleyLife.QB()
+	_will_miss_q99(lv, rec, what)
+	ValleyLife.QE("valley_thief_life._will_miss", _qt)
+
+
+func _will_miss_q99(lv: Node, rec: Dictionary, what: String) -> void:
 	if bool(rec.get("identified", true)) or int(rec.get("event", 0)) == 0:
 		return
 	var h: Array = (ValleyStealth.doc().get("purse", {}) as Dictionary).get("miss_h", [1, 3])
@@ -258,6 +368,12 @@ func _will_miss(lv: Node, rec: Dictionary, what: String) -> void:
 
 
 func _missed(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_missed_q99(lv)
+	ValleyLife.QE("valley_thief_life._missed", _qt)
+
+
+func _missed_q99(lv: Node) -> void:
 	var law := _law(lv)
 	var dl := _dl(lv)
 	if law == null or dl == null or dl.store == null:
@@ -281,15 +397,36 @@ func _missed(lv: Node) -> void:
 # ------------------------------------------------------------------ the strongbox
 
 static func _bnum(key: String, fallback: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _bnum_q99(key, fallback)
+	ValleyLife.QE("valley_thief_life._bnum", _qt)
+	return _qr
+
+
+static func _bnum_q99(key: String, fallback: float) -> float:
 	return ValleyStealth.num("box", key, fallback)
 
 
 static func _bcfg() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _bcfg_q99()
+	ValleyLife.QE("valley_thief_life._bcfg", _qt)
+	return _qr
+
+
+static func _bcfg_q99() -> Dictionary:
 	return ValleyStealth.doc().get("box", {})
 
 
 ## Whose box it is: the first of its owners alive (0: nobody's, no box).
 static func box_owner(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = box_owner_q99(lv)
+	ValleyLife.QE("valley_thief_life.box_owner", _qt)
+	return _qr
+
+
+static func box_owner_q99(lv: Node) -> int:
 	var dl := _dl(lv)
 	if dl == null or dl.store == null:
 		return 0
@@ -302,6 +439,13 @@ static func box_owner(lv: Node) -> int:
 
 ## Where it stands: behind its stall, a step past the keeper's place. INF when there is none here.
 static func box_at(lv: Node) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = box_at_q99(lv)
+	ValleyLife.QE("valley_thief_life.box_at", _qt)
+	return _qr
+
+
+static func box_at_q99(lv: Node) -> Vector3:
 	var r := _residents(lv)
 	var w: Variant = lv.get(&"world")
 	var i := int(_bnum("stall", 0.0))
@@ -314,6 +458,13 @@ static func box_at(lv: Node) -> Vector3:
 
 
 static func at_box(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = at_box_q99(lv)
+	ValleyLife.QE("valley_thief_life.at_box", _qt)
+	return _qr
+
+
+static func at_box_q99(lv: Node) -> bool:
 	var a := ValleyStealth.body_of(lv)
 	var b := box_at(lv)
 	return a != null and b != Vector3.INF and Vector2(a.global_position.x - b.x, a.global_position.z - b.z).length() <= BOX_REACH_M \
@@ -321,16 +472,37 @@ static func at_box(lv: Node) -> bool:
 
 
 static func _state(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _state_q99(lv)
+	ValleyLife.QE("valley_thief_life._state", _qt)
+	return _qr
+
+
+static func _state_q99(lv: Node) -> Dictionary:
 	var law := _law(lv)
 	return law.thief(_slot(lv)) if law != null else {}
 
 
 static func _heist(lv: Node) -> LockpickTrapStealthSim:
+	var _qt := ValleyLife.QB()
+	var _qr: LockpickTrapStealthSim = _heist_q99(lv)
+	ValleyLife.QE("valley_thief_life._heist", _qt)
+	return _qr
+
+
+static func _heist_q99(lv: Node) -> LockpickTrapStealthSim:
 	return (lv.get(&"session") as ValleySession).ensure_heist_sim(_slot(lv))
 
 
 ## The lock it wears now (a new one each time it is filled again).
 static func _lock(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _lock_q99(lv)
+	ValleyLife.QE("valley_thief_life._lock", _qt)
+	return _qr
+
+
+static func _lock_q99(lv: Node) -> String:
 	var id := BOX_ID % int(_state(lv)["box_n"])
 	var h := _heist(lv)
 	if h.get_lock_state(id).is_empty():
@@ -341,6 +513,13 @@ static func _lock(lv: Node) -> String:
 
 ## What lies in it: the stall's own goods, as many as the market really has, and a share of its owner's coin.
 static func box_holds(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = box_holds_q99(lv)
+	ValleyLife.QE("valley_thief_life.box_holds", _qt)
+	return _qr
+
+
+static func box_holds_q99(lv: Node) -> Dictionary:
 	var out := {"goods": {}, "coin": 0}
 	var sf := (lv.get(&"session") as ValleySession).surfaces
 	var lines: Array = (lv.call(&"_deeds_presenter") as ValleyDeedsPresenter).stall_cfg().get("lines", [])
@@ -355,6 +534,13 @@ static func box_holds(lv: Node) -> Dictionary:
 
 
 static func _holds_words(h: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _holds_words_q99(h)
+	ValleyLife.QE("valley_thief_life._holds_words", _qt)
+	return _qr
+
+
+static func _holds_words_q99(h: Dictionary) -> String:
 	var parts: Array = []
 	for g: String in (h["goods"] as Dictionary):
 		var n := int(h["goods"][g])
@@ -365,11 +551,25 @@ static func _holds_words(h: Dictionary) -> String:
 
 
 static func picks_left(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = picks_left_q99(lv)
+	ValleyLife.QE("valley_thief_life.picks_left", _qt)
+	return _qr
+
+
+static func picks_left_q99(lv: Node) -> int:
 	var sd := _heist(lv).get_slot_state(_slot(lv))
 	return int((sd.get("pick_inventory", {}) as Dictionary).get(String(sd.get("active_pick_tier", "")), 0))
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q99(lv, pos, _fwd)
+	ValleyLife.QE("valley_thief_life.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q99(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var b := box_at(lv)
 	if b == Vector3.INF or Vector2(pos.x - b.x, pos.z - b.z).length() > 4.0 or box_owner(lv) == 0:
 		return []
@@ -377,18 +577,39 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, _t2: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q99(lv, _t2)
+	ValleyLife.QE("valley_thief_life.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q99(lv: Node, _t2: Dictionary) -> String:
 	var th := _state(lv)
 	var key := "box_prompt_empty" if bool(th["box_empty"]) else ("box_prompt_open" if bool(th["box_open"]) else "box_prompt")
 	return ValleyStealth.word(key, {"who": _dl(lv).store.first_name(box_owner(lv))})
 
 
 func use_interact_target(lv: Node, _t2: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q99(lv, _t2)
+	ValleyLife.QE("valley_thief_life.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q99(lv: Node, _t2: Dictionary) -> bool:
 	open_box(lv)
 	return true
 
 
 ## The box's card: its lock (where to try the pick, or break it), or what lies in it. `line`: what the last try told.
 func open_box(lv: Node, line := "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_box_q99(lv, line)
+	ValleyLife.QE("valley_thief_life.open_box", _qt)
+	return _qr
+
+
+func open_box_q99(lv: Node, line := "") -> Dictionary:
 	var th := _state(lv)
 	var who := String(_dl(lv).store.first_name(box_owner(lv)))
 	var v := {"who": who}
@@ -419,6 +640,13 @@ func open_box(lv: Node, line := "") -> Dictionary:
 
 ## One try of the pick at place `i`. What it tells is the sim's own answer; each try is heard as far as the sim's noise.
 func try_lock(lv: Node, i: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = try_lock_q99(lv, i)
+	ValleyLife.QE("valley_thief_life.try_lock", _qt)
+	return _qr
+
+
+func try_lock_q99(lv: Node, i: int) -> Dictionary:
 	var h := _heist(lv)
 	var id := _lock(lv)
 	var before := h.get_lock_state(id)
@@ -455,6 +683,13 @@ func try_lock(lv: Node, i: int) -> Dictionary:
 
 ## One blow: open at once, and everybody within earshot looks round.
 func break_box(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = break_box_q99(lv)
+	ValleyLife.QE("valley_thief_life.break_box", _qt)
+	return _qr
+
+
+func break_box_q99(lv: Node) -> Dictionary:
 	_opened(lv)
 	var orch: Variant = lv.get(&"hud_orchestrator")
 	if orch != null and is_instance_valid(orch):
@@ -469,6 +704,12 @@ func break_box(lv: Node) -> Dictionary:
 
 
 func _opened(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_opened_q99(lv)
+	ValleyLife.QE("valley_thief_life._opened", _qt)
+
+
+func _opened_q99(lv: Node) -> void:
 	var th := _state(lv)
 	th["box_open"] = true
 	th["box_day"] = _law(lv).today()
@@ -476,6 +717,13 @@ func _opened(lv: Node) -> void:
 
 ## A deed at the box that only counts when somebody saw it ({} when nobody did): those within `noise_m` look round first.
 func _seen_at(lv: Node, kind: StringName, noise_m: float, upright: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _seen_at_q99(lv, kind, noise_m, upright)
+	ValleyLife.QE("valley_thief_life._seen_at", _qt)
+	return _qr
+
+
+func _seen_at_q99(lv: Node, kind: StringName, noise_m: float, upright: bool) -> Dictionary:
 	var dl := _dl(lv)
 	var pr: ValleyDeedsPresenter = lv.call(&"_deeds_presenter")
 	var at := ValleyStealth.body_of(lv).global_position
@@ -488,6 +736,13 @@ func _seen_at(lv: Node, kind: StringName, noise_m: float, upright: bool) -> Dict
 
 ## Everything in it: one Theft from its owner. The goods leave the market's stock and go in the pack, marked.
 func take_all(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = take_all_q99(lv)
+	ValleyLife.QE("valley_thief_life.take_all", _qt)
+	return _qr
+
+
+func take_all_q99(lv: Node) -> Dictionary:
 	var dl := _dl(lv)
 	var law := _law(lv)
 	var pr: ValleyDeedsPresenter = lv.call(&"_deeds_presenter")
@@ -516,6 +771,12 @@ func take_all(lv: Node) -> Dictionary:
 
 ## Some days after it was opened it is mended, filled and locked again (a new lock).
 func _refill(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_refill_q99(lv)
+	ValleyLife.QE("valley_thief_life._refill", _qt)
+
+
+func _refill_q99(lv: Node) -> void:
 	var law := _law(lv)
 	if law == null:
 		return
@@ -531,6 +792,13 @@ func _refill(lv: Node) -> void:
 # ------------------------------------------------------------------ the hooded man's picks
 
 static func pick_offer(lv: Node, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pick_offer_q99(lv, slot)
+	ValleyLife.QE("valley_thief_life.pick_offer", _qt)
+	return _qr
+
+
+static func pick_offer_q99(lv: Node, slot: int) -> Dictionary:
 	var p: Dictionary = ValleyStealth.doc().get("picks", {})
 	var have := picks_left(lv)
 	if have >= int(p.get("enough", 4)):
@@ -541,6 +809,13 @@ static func pick_offer(lv: Node, slot: int) -> Dictionary:
 
 
 static func buy_picks(lv: Node, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = buy_picks_q99(lv, slot)
+	ValleyLife.QE("valley_thief_life.buy_picks", _qt)
+	return _qr
+
+
+static func buy_picks_q99(lv: Node, slot: int) -> Dictionary:
 	var p: Dictionary = ValleyStealth.doc().get("picks", {})
 	var price := int(p.get("price", 12))
 	var sum := VoiceWords.money(price)
@@ -554,6 +829,13 @@ static func buy_picks(lv: Node, slot: int) -> Dictionary:
 # ------------------------------------------------------------------ the card and the words
 
 func _present(lv: Node, kind: String, spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _present_q99(lv, kind, spec)
+	ValleyLife.QE("valley_thief_life._present", _qt)
+	return _qr
+
+
+func _present_q99(lv: Node, kind: String, spec: Dictionary) -> Dictionary:
 	var orch: Variant = lv.get(&"hud_orchestrator")
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -573,6 +855,13 @@ func _present(lv: Node, kind: String, spec: Dictionary) -> Dictionary:
 ## For the HUD's eye (ValleyAwareness): {victim: who is no witness of it} while his hand is at somebody's pocket or the
 ## box, else {}.
 static func wrong_card(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = wrong_card_q99(lv)
+	ValleyLife.QE("valley_thief_life.wrong_card", _qt)
+	return _qr
+
+
+static func wrong_card_q99(lv: Node) -> Dictionary:
 	var me := of(lv)
 	if me != null and me.is_open() and me._kind == "pockets":
 		return {"victim": int(_dl(lv).store.person_by_key(StringName(me._mark)))}
@@ -580,10 +869,23 @@ static func wrong_card(lv: Node) -> Dictionary:
 
 
 func is_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_open_q99()
+	ValleyLife.QE("valley_thief_life.is_open", _qt)
+	return _qr
+
+
+func is_open_q99() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open() and _kind != ""
 
 
 func _on_choice(id: String, lv_ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q99(id, lv_ref)
+	ValleyLife.QE("valley_thief_life._on_choice", _qt)
+
+
+func _on_choice_q99(id: String, lv_ref: WeakRef) -> void:
 	var lv := lv_ref.get_ref() as Node
 	if lv == null or not is_instance_valid(lv):
 		return
@@ -605,6 +907,12 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 
 
 func _say(lv: Node, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q99(lv, line)
+	ValleyLife.QE("valley_thief_life._say", _qt)
+
+
+func _say_q99(lv: Node, line: String) -> void:
 	last_line = line
 	var hud: Variant = lv.get(&"hud")
 	if line != "" and hud != null and is_instance_valid(hud) and hud.has_method(&"show_toast"):
@@ -613,12 +921,24 @@ func _say(lv: Node, line: String) -> void:
 
 ## What he did, and where he stands for it (ValleyDeedsPresenter's own words: who saw, whether the watch comes).
 func _tell(lv: Node, rec: Dictionary, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_tell_q99(lv, rec, line)
+	ValleyLife.QE("valley_thief_life._tell", _qt)
+
+
+func _tell_q99(lv: Node, rec: Dictionary, line: String) -> void:
 	var pr: ValleyDeedsPresenter = lv.call(&"_deeds_presenter")
 	_say(lv, (line + " " + pr.where_you_stand(rec)).strip_edges())
 	pr.deed_done.emit(rec)
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q99(lv, dt)
+	ValleyLife.QE("valley_thief_life.on_valley_tick", _qt)
+
+
+func on_valley_tick_q99(lv: Node, dt: float) -> void:
 	_hold_low(lv)
 	_t += dt
 	if _t < TICK_S:
@@ -632,6 +952,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 ## The keys are the card's while it is up, so the crouch he holds is let go: he stays down till it closes, and then his
 ## own key says again how he stands.
 func _hold_low(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_hold_low_q99(lv)
+	ValleyLife.QE("valley_thief_life._hold_low", _qt)
+
+
+func _hold_low_q99(lv: Node) -> void:
 	if not _low:
 		return
 	var a := ValleyStealth.body_of(lv)
@@ -649,6 +975,12 @@ func _hold_low(lv: Node) -> void:
 
 
 func _draw(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_draw_q99(lv)
+	ValleyLife.QE("valley_thief_life._draw", _qt)
+
+
+func _draw_q99(lv: Node) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var b := box_at(lv)
