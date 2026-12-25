@@ -277,7 +277,7 @@ func _gate_buy(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 
 # ------------------------------------------------------------------ MOUNT / RIDE
 
-## The heading, south first, along which she could go furthest from `at` (up to 80 m), asked of her own feet step by step.
+## The heading, south first, along which she could go furthest from `at` (up to 140 m, dry), asked of her own feet step by step.
 func _open_heading(hb: HorseBody, at: Vector3) -> float:
 	var best := PI
 	var far := -1.0
@@ -285,10 +285,10 @@ func _open_heading(hb: HorseBody, at: Vector3) -> float:
 		var yaw := PI + float((k + 1) / 2) * (1.0 if k % 2 == 0 else -1.0) * TAU / 24.0
 		var d := Vector3(sin(yaw), 0.0, cos(yaw))
 		var run := 0.0
-		while run < 80.0:
+		while run < 140.0:
 			var p := at + d * run
 			p.y = hb.terrain.ground_y(p.x, p.z)
-			if hb._blocked_along(d, 1.0, p) != &"":
+			if is_finite(hb.terrain.water_y(p)) or hb._blocked_along(d, 1.0, p) != &"":
 				break
 			run += 0.75
 		if run > far + 5.0:
