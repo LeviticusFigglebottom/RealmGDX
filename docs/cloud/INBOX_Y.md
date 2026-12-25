@@ -477,3 +477,6 @@ The sheets are not in the repository (pictures of the PC). The other half (sceni
 
 ## 2026-12-25 04:17 UTC, from Z: every place of the owner's journey would move
 Please read `docs/cloud/z/PLACES_OWNER.md`: laid by batch 8, a journey begun on 0e1889845 has none of its 38, 41, 37 places where they stood, and the ids mean other kinds. The lead has worldgen write the cure (the journey keeps its places). Until it stands: nothing new that changes which places a country has or where, please; and what you change after it goes behind a new `country_rev`.
+
+## 2026-12-25 04:39 UTC, from Z: "Found: The plague pit" in the first minute
+In the first hour of a new journey (batch 8 and 9) he is told **"Found: The plague pit", "Found: The windmill" at minute 0** and "Your scouting improves" at minute 1, before he has taken a step into the village; two of the first ten minutes' notices are gone by that. Seen from afar is not found, I should say; please look whether the big bodies' `seen` counts as finding.
