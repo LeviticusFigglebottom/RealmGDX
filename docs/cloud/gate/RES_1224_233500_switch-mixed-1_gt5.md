@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:38 UTC, by GT5; 29 of 49)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:39 UTC, by GT5; 30 of 49)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -33,8 +33,9 @@
 | test_living_den | **red** (exit 1) | 482 | 4.0 | 0 | 1 |
 | test_heard_gauge | PASS | 64 | 2.7 | 0 | 0 |
 | test_fallen_ruler_told | PASS | 397 | 4.2 | 0 | 1 |
+| test_places_voice | **red** (exit 1) | 88 | 2.8 | 0 | 1 |
 
-Still to come: test_living_den_REGION_0, test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_living_den_REGION_0, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
@@ -97,6 +98,11 @@ TEST pack_refs FAIL (14 checks, 2 failed)
 CHECK FAIL LD06 with no dens in the Chronicle the wolves live as before { "n": 17.3807, "cleared_day": 10, "resettle_day": -1, "paused_until": -1, "hunted": 0, "day": 400 }
 CHECK FAIL LD10 no dead shock is offered ["plague", "drought", "ore_strike"]
 TEST living_den FAIL (13 checks, 2 failed)
+```
+
+### test_places_voice: failing lines
+```
+FAIL every place has its recipe and every cue its file: ["biomes/olive_terraces", "biomes/laurel_forest", "biomes/cactus_scrub"]
 ```
 
 ## Notes
