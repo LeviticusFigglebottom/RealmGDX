@@ -11,9 +11,14 @@
 
 Still to come: test_key_as_told_country_base_again, test_key_as_told_country_near_again
 
-### test_key_as_told_country_base: 1 lines
+### test_key_as_told_country_base: every row
 ```
+  [PASS] [KC0] the valley stands with the country on
+  [PASS] [KC1] 52 places, nests and lookouts have words  [without: []]
   [FAIL] [KC2] where the HUD is empty E changes nothing (55 such spots)  [0 bad: ]
+  [PASS] [KC3] at the words E does something, for each kind  [{ "stall": true, "bed": true, "resident": true, "mouth": true, "wild": true } | { "Speak with Yvain of Wilorias": true, "Speak with Emeric of Zanormere": true, "Speak with Groa Leifung": true, "Talk to Thora of Ulenbrook": true, "Talk to Tora Asking": true, "Take a room at The Evunric House": true, "Go down into Cuthwin\'s Hall\nFresh claw marks gouged in the arch, tracks in the dirt going in, none coming out: a haunted manor; a hold, two levels down: under the half hour; a stern test for you": true, "Enter The Old Shrine of Belorgard": true, "Walk among the standing stones": true }]
+  [PASS] [KC3b] in a site's level the HUD names the way out and E takes it  [Climb back up]
+  [PASS] [KC4] PLANTED FAULT: a card with no words, and a place without any, are caught  [1039140 min, 120 copper, 0 nights, window false, talk false, mounted false, below false -> 1039140 min, 120 copper, 0 nights, window true, talk false, mounted false, below false]
 ```
 
 ### test_key_as_told_country_base: failing lines
@@ -21,9 +26,14 @@ Still to come: test_key_as_told_country_base_again, test_key_as_told_country_nea
   [FAIL] [KC2] where the HUD is empty E changes nothing (55 such spots)  [0 bad: ]
 ```
 
-### test_key_as_told_country_near: 1 lines
+### test_key_as_told_country_near: every row
 ```
+  [PASS] [KC0] the valley stands with the country on
+  [PASS] [KC1] 52 places, nests and lookouts have words  [without: []]
   [FAIL] [KC2] where the HUD is empty E changes nothing (44 such spots)  [0 bad: ]
+  [PASS] [KC3] at the words E does something, for each kind  [{ "stall": true, "bed": true, "resident": true, "mouth": true, "wild": true } | { "Speak with Yvain of Wilorias": true, "Speak with Emeric of Zanormere": true, "Speak with Groa Leifung": true, "Talk to Thora of Ulenbrook": true, "Talk to Tora Asking": true, "Take a room at The Evunric House": true, "Go down into Cuthwin\'s Hall\nFresh claw marks gouged in the arch, tracks in the dirt going in, none coming out: a haunted manor; a hold, two levels down: under the half hour; a stern test for you": true, "Enter The Old Shrine of Belorgard": true, "Walk among the standing stones": true }]
+  [PASS] [KC3b] in a site's level the HUD names the way out and E takes it  [Climb back up]
+  [PASS] [KC4] PLANTED FAULT: a card with no words, and a place without any, are caught  [1039140 min, 120 copper, 0 nights, window false, talk false, mounted false, below false -> 1039140 min, 120 copper, 0 nights, window true, talk false, mounted false, below false]
 ```
 
 ### test_key_as_told_country_near: failing lines
