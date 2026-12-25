@@ -489,6 +489,9 @@ func waystone_card(slot: int) -> Dictionary:
 	var great := great_place(slot)
 	if great != "":
 		facts.append({"k": word("great_k"), "v": great})
+	var carts := TownRoad.word_of(host as Node, "s%d" % _here(slot)) if host is Node else ""      # cloud W: where the long carts stand next (RoadDays)
+	if carts != "":
+		facts.append({"k": RoadDays.word("fact"), "v": carts})
 	var busy := _busy(slot)
 	for d: Dictionary in dests:
 		var plan: Dictionary = d["plan"]
@@ -549,7 +552,8 @@ func _shut_choices(slot: int, d: Dictionary, busy: bool) -> Array[Dictionary]:
 		out.append({"id": TRIP_PREFIX + str(int(d["idx"])) + GUIDE_SUFFIX,
 			"text": word("guide_offer", {"to": String(d["name"]), "price": price, "hours": snappedf(float(g["travel_hours"]), 0.5)}),
 			"hint": word("trip_busy") if busy else word("guide_poor", {"price": price}) if poor
-				else word("guide_hint", {"n": roundi(1.0 / maxf(0.01, _pass_num("guide_lost", 0.15))), "risk": roundi(float(g.get("encounter_chance", 0.0)) * 100.0)}),
+				else word("guide_hint", {"n": roundi(1.0 / maxf(0.01, _pass_num("guide_lost", 0.15))), "risk": roundi(float(g.get("encounter_chance", 0.0)) * 100.0)})
+					+ arrive_word(float(g["travel_hours"])),
 			"enabled": not busy and not poor})
 	return out
 
@@ -586,11 +590,21 @@ func great_place(slot: int) -> String:
 	return word(key, {"city": String(road["far_city"]), "way": String(road["far_way"])})
 
 
-## Cloud W (AUDIT_2, trader): the hour a trip of `hours` begun now ends, and whether the stalls are shut then.
+## Cloud W (AUDIT_2, trader): the hour a trip of `hours` begun now ends, and whether the stalls are shut or the sun is down then.
 func arrive_word(hours: float, pace := 1.0) -> String:
 	var at := posmod(ValleyOrientation.visible_minute(host) + _trip_minutes(hours, pace), 1440)
-	var shut: bool = not ValleyDeedsPresenter.stalls_kept_at(at)
-	return word("trip_arrive_shut" if shut else "trip_arrive", {"clock": "%02d:%02d" % [at / 60, at % 60]})
+	return word(arrive_key(at), {"clock": "%02d:%02d" % [at / 60, at % 60]})
+
+
+## Tests only: true is the post as it was, which named the hour and never the dark.
+static var planted_no_dark := false
+
+
+## Which of the words an arrival at minute `at` of the day gets. The sun is the sky's own (AtmosphereRig), the same all the year.
+static func arrive_key(at: int) -> String:
+	if AtmosphereRig.sun_altitude_deg_for(at / 60.0) < 0.5 and not planted_no_dark:
+		return "trip_arrive_dark"
+	return "trip_arrive" if ValleyDeedsPresenter.stalls_kept_at(at) else "trip_arrive_shut"
 
 
 ## The minutes a trip of `hours` takes on the clock (the card's hours, never less than min_minutes).

@@ -4963,6 +4963,11 @@
    ]
   },
   {
+   "id": "themes.towns.road_days",
+   "match": "themes/*/towns/road_days.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.horses",
    "match": "themes/*/towns/horses.json",
    "collections": []

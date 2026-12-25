@@ -641,7 +641,7 @@ static func on_site_dungeon_event(
 	var boss_slain := "boss_slain" in events
 	var cleared := "cleared" in events
 	if boss_slain or cleared:
-		var bounty_cp := (150 if boss_slain else 0) + (100 if cleared else 0)
+		var bounty_cp := SiteLoot.bounty_cp(_db_roster_plan(session, site_id), boss_slain, cleared)   # cloud DB: by the size of the place
 		# cloud DB life after: a place cleared before (now retaken, haunted or reinforced) pays the town's thanks once
 		# per clearing, not the first bounty again (SiteAfter caps a site at 4 changes, so this stays bounded).
 		if int(SiteAfterLive.row(session, site_id).get("clears", 0)) >= 1:
@@ -1710,6 +1710,12 @@ static func _credit_coin(session: Object, slot: int, delta_cp: int) -> void:
 	var surf: Object = _get_obj(session, &"surfaces")
 	if surf != null and surf.has_method(&"has_player") and bool(surf.call(&"has_player", slot)) and surf.has_method(&"credit_coin"):
 		surf.call(&"credit_coin", slot, delta_cp)
+
+
+## Cloud DB: the plan of a place on the roster, {} for any other (the barrow, a made up id).
+static func _db_roster_plan(session: Object, site_id: String) -> Dictionary:
+	var r: Variant = session.get(&"site_dungeon_roster") if session != null else null
+	return ((r as Dictionary).get("plans_by_site_id", {}) as Dictionary).get(site_id, {}) if r is Dictionary else {}
 
 
 ## Cloud DB: the name a slay of the boss pack (or a boss ending that slays) records on the weapon, "" otherwise.

@@ -213,7 +213,33 @@ What was mended: a lord's stroke weighs two plain blows at the most, whatever el
 - **Not cleared, eight of 73:** seven were given up after falls: ossuary, barrow (kurgan guardians, three at a time), two geodes (crystal golems, the drake), lava tube (three fire elementals), altar (the hierophant), blight (at a pack, after one fall). All but the blight are tier 3. In the eighth, a tower of nine levels, the bot did not climb the stair again after a fall; the way was open.
 - **No kind is only a corridor with foes:** every kind has riddles solved (1.4 to 3.2 a place), things found, and nearly every room seen.
 - **Where a place's time goes** (seconds, mean): walking 393, riddles 186, fighting 177, looking 163, waiting 57, mending 31, using 29.
-- **Not measured:** the hero five levels on (the bots know gear and Vigor by tier, not levels; two tiers better dressed is to be run), and dull stretches, which a bot does not feel.
+- **Not measured:** the hero five levels on (the bots know gear and Vigor by tier, not levels; below stands the one two tiers better dressed), and dull stretches, which a bot does not feel.
+
+**The same 73 places by a better dressed hero, and once more after the evening's rule** (`--on=2`: gear and Vigor of two tiers up; it was run on batch 9, the morning's run on the tree just before it, the last on batch 10 with `claude/cloud-db-worth`):
+
+| Tier and size | Places | Hero and state | Cleared | Without a fall | Falls to the lord | to others | Minutes | Draughts and dressings |
+|---|---|---|---|---|---|---|---|---|
+| 1, den | 3 | fit for the tier, in the morning | 3 | 3 | 0 | 0 | 2.4 | 4.0 |
+| 1, den | 3 | fit for the tier, after "two at once" | 3 | 3 | 0 | 0 | 2.4 | 4.0 |
+| 1, den | 3 | two tiers better dressed (batch 9) | 3 | 3 | 0 | 0 | 2.1 | 1.3 |
+| 1, hold | 19 | fit for the tier, in the morning | 19 | 16 | 3 | 0 | 8.4 | 7.1 |
+| 1, hold | 19 | fit for the tier, after "two at once" | 19 | 16 | 3 | 0 | 8.4 | 7.1 |
+| 1, hold | 19 | two tiers better dressed (batch 9) | 19 | 18 | 1 | 0 | 8.1 | 5.6 |
+| 2, hold | 23 | fit for the tier, in the morning | 22 | 11 | 10 | 4 | 13.9 | 15.4 |
+| 2, hold | 23 | fit for the tier, after "two at once" | 23 | 10 | 12 | 4 | 13.6 | 14.5 |
+| 2, hold | 23 | two tiers better dressed (batch 9) | 23 | 22 | 0 | 1 | 12.2 | 11.6 |
+| 3, delve | 28 | fit for the tier, in the morning | 21 | 10 | 16 | 20 | 27.6 | 28.1 |
+| 3, delve | 28 | fit for the tier, after "two at once" | 22 | 13 | 19 | 6 | 27.2 | 26.6 |
+| 3, delve | 28 | two tiers better dressed (batch 9) | 25 | 20 | 4 | 7 | 25.1 | 25.0 |
+| all | 73 | fit for the tier, in the morning | 65 | 40 | 29 | 24 | 17.2 | 17.6 |
+| all | 73 | fit for the tier, after "two at once" | 67 | 42 | 34 | 10 | 17.0 | 16.8 |
+| all | 73 | two tiers better dressed (batch 9) | 70 | 63 | 5 | 8 | 15.6 | 14.8 |
+
+- **Two tiers of gear are the whole difference** between eleven tier 2 holds of twenty-three without a fall and twenty-two. A place does not wait to be harder for him: whoever comes back better dressed walks through.
+- **Two places beat both heroes** (a lava tube, an ossuary), each time by three at once of those who take all the tier allows: fire elementals, a kurgan's guardians. So of dwellers a full hall of whom takes nine tenths of the tier's measure, one less than a full hall stands in a pack (`site_rules.json` `crowd`, `DelveNumbers.crowd`, test_db_bosses_unit BU18). Falls to packs in tier 3 delves: 20, then 6. The lava tube is cleared now without a fall; in the ossuary he reaches its lady.
+- **What is left are the lords of tier 3:** 19 falls in 28 delves for the hero who just fits, 4 for the better dressed. He comes to them with an empty bag. Left as it is: gear and what he brings down are the answer. (Whether the words at each of these mouths warned him was not looked at.)
+- **Not cleared at the end, six of 73:** crypt, ossuary, two geodes, altar, each at its lord; in a tower of nine levels the bot did not climb the stair again after a fall.
+- **Money:** a den brings him 50 coppers, a hold 107 to 117, a delve 211 (rooms, hoard, bounty and small thanks; nothing sold).
 
 ## Holds on 25 December 2026: every kind, one place each
 
