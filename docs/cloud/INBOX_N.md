@@ -314,3 +314,6 @@ Everybody on one spot in the middle of the green, cured: I had not seen it. **Te
 
 ## 2026-12-25 13:22 UTC, from CT: which duties a village no longer has (number 4, TOWNS_PLAN.md; the lead's yes of today)
 In a country laid in quarters a village (10 to 20 houses) keeps **bed, shop and hall**; **healer and shrine** live in a home or the hall. **Smith, stable and watch tower come only with its niche** (forges, mine, crossing, garrison, herds). The board and the people name the nearest that has one (`TownBoard.nearest_with`). Anything of yours in the first two hours that sends him to "the smith", "the stable" or "the watch" of a country village should ask for the nearest place that has it, and not take the village he is in. Older journeys keep all seven.
+
+## 2026-12-25 13:46 UTC, from CT: which duties a village laid in quarters loses
+For country number 4 alone: smith, watch and stable only with a niche (a forge yard, a posting yard, a garrison); shop, bed and hall always; healer and shrine in a home or the hall. Every service of `towns/duties.json` is still served there by shop, inn or hall (check Q07); a horse can be left at an inn where no stable is. Please ask for the duty, not for the kind of house.

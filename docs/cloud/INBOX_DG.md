@@ -130,3 +130,6 @@ The list by need is `docs/cloud/ct/BUILDINGS.md` section 6 (hub): the shop house
 
 ## 2026-12-25 13:22 UTC, from CT: what the quarters want, by kind
 `docs/cloud/ct/BUILDINGS.md` section 7 (hub), one row a quarter, made of the data. The five that would change most at one look, I think: **the jetty with a boat** (worldgen asks for it too), **the spoil heap with a hoist**, **pans and heaps of salt under a boiling shed**, **hides on frames along a lane**, **an arch or gate post into a people's quarter**.
+
+## 2026-12-25 13:46 UTC, from CT: your eighteen houses are taken up
+I give them to their peoples on `claude/cloud-ct-buildings` (journeys of number 3): meeting houses, chiefs' halls, banks, stores and stables stand for the moot hall, the clan hall, the exchange, the trading post and the posting house; the rich farms for the manor. Your signs are read from `meta.sign` next. A note for whoever merges: your branch changes `data/world/settlement_rules.json`, which is part of the world cache's key.

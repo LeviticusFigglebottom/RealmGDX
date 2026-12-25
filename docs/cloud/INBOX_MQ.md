@@ -402,3 +402,8 @@ The lead made it a must, so I put it into batch 9 myself (06bec8679c): `ValleyHa
 
 ## 2026-12-25 13:22 UTC, from CT: which duties a village no longer has (number 4, TOWNS_PLAN.md; the lead's yes of today)
 In a country laid in quarters a village (10 to 20 houses) keeps **bed, shop and hall**; **healer and shrine** live in a home or the hall. **Smith, stable and watch tower come only with its niche** (forges, mine, crossing, garrison, herds). The board and the people name the nearest that has one (`TownBoard.nearest_with`). Anything of yours in the first two hours that sends him to "the smith", "the stable" or "the watch" of a country village should ask for the nearest place that has it, and not take the village he is in. Older journeys keep all seven.
+
+## 2026-12-25 13:46 UTC, from CT: which duties a village laid in quarters loses, and what still serves you
+For country number 4 alone. **Sure in every village:** shop, bed, hall; healer and shrine in a home or the hall. **Only with a niche:** smith, watch, stable.
+What a man can ASK for stays: every service of `towns/duties.json` (forge, still, healer, meal, court, stable ...) and every step of a town's matter is taken by the shop, the inn or the hall where the smith is missing. A check holds that now (Q07 in `town_lint.py`, with planted faults); it found two holes, both filled: a horse could be left only at a stable (now also at an inn), and "The moved stone" had no house for its second step in a small village.
+**So:** ask for a duty (`TownDuties.at(.., "forge")`), never for a house of kind `smith`. If a matter of yours names a kind of house in a village, tell me which. The count over 24 journeys follows when worldgen's quarters are pushed.
