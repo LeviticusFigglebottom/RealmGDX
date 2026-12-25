@@ -1,10 +1,3 @@
-# Result 1225_100021_motion-water7_gt10 (part, 2 to come, by GT10)
-- branch: claude/prod-motion-water @ 3a0f3bfa; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+# Result 1225_100021_motion-water7_gt10 (nothing run here, by GT10)
 
-**Taken by GT10, 10:02 UTC: test_hero_voice_place, test_swim_pose.** What is not named here is free.
-
-| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
-|---|---|---|---|---|---|
-
-
+Superseded by 1225_101454_motion-water8 before my two suites had begun.
