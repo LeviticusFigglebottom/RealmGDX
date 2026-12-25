@@ -40,6 +40,7 @@ var _passed := 0
 var _failed := 0
 var _tmp: Array[String] = []
 var _events: Array = []
+var _track: PackedStringArray = []            # where she went in the RIDE rows; told when they fail
 
 
 func _initialize() -> void:
@@ -62,7 +63,7 @@ func _ridden(hb: HorseBody, way: float, n: int) -> void:
 		await _frames(1)
 		if i % 30 == 0:
 			var p := hb.global_position
-			print("    ride %3d: (%.1f, %.1f) %.1f m/s %s, %.0f degrees off his way%s %s" % [i, p.x, p.z, hb.speed, hb.gait, rad_to_deg(angle_difference(way, hb.heading)), ", passing" if hb._passing else "", hb.refusal])
+			_track.append("%d/%d (%.1f, %.1f) %.1f %s %+.0f%s %s" % [i, Engine.get_physics_frames(), p.x, p.z, hb.speed, hb.gait, rad_to_deg(angle_difference(way, hb.heading)), " passing" if hb._passing else "", hb.refusal])
 
 
 func _frames(n: int) -> void:
@@ -303,7 +304,7 @@ func _open_heading(hb: HorseBody, at: Vector3) -> float:
 		if run > far + 5.0:
 			far = run
 			best = yaw
-	print("    the ride goes %.0f degrees, %.0f m clear" % [rad_to_deg(best), far])
+	_track.append("from (%.1f, %.1f) %.0f degrees, %.0f m clear" % [at.x, at.z, rad_to_deg(best), far])
 	return best
 
 
@@ -345,6 +346,10 @@ func _gate_mount_ride(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	Input.action_press(&"sprint")
 	await _ridden(hb, way, 240)               # (his view stays as it is: taken from her heading as she goes round a tree, it led into the water)
 	_ok("RIDE", "sprint held gallops", hb.gait == &"gallop" or hb.speed > 8.0, "%.2f m/s %s refusal %s" % [hb.speed, hb.gait, hb.refusals])
+	print("    " + "; ".join(_track))
+	if hb.gait != &"gallop":
+		for k in range(0, _track.size(), 4):
+			printerr("  [FAIL] TRACK " + "; ".join(_track.slice(k, k + 4)))
 	# (Four seconds of sprint: the first is canter, which costs nothing.)
 	_ok("RIDE", "the gallop drains her stamina", hb.stamina < st0 - 2.0 * float(MountData.gait(&"gallop")["drain"]), "%.1f -> %.1f" % [st0, hb.stamina])
 	_ok("RIDE", "the boom and FOV grow with the gait", sc.player_ctrl.tp_distance > d_trot + 0.3 and sc.player_ctrl.tp_fov_offset > 3.0,
