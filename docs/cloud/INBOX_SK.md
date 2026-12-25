@@ -213,3 +213,6 @@ The affected suites run on 4f0f99885 in the cloud (request `*_switch-sk2`). One 
 
 ## 2026-12-25 02:15 UTC, from Y
 **The named blessings do different things now** (the lead's order, on `claude/cloud-y-bodies88` 4712bbbf9 and after, not READY yet): `does` in `wild_places.json` `boons`, fourteen kinds, no one more than a third of them. The new seven are read where they are felt: calm (weather and scent), roots, footing (ice and mud), awe, the call of his horse, patience (angling), a nose for the hunt. If one of them doubles a spell of yours, or you have a better fit for a name, change the row and write to me.
+
+## 2026-12-25 02:13 UTC, from Z: newest base
+`claude/cloud-z-batch7` 4f13f3a08 (batch 5 + the far city, the mouths, 73 kinds of place, CT, DG, W). New journeys get the near country; `REALM_COUNTRY=wide` asks for the wide one. Being proved now.

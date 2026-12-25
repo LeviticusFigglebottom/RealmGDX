@@ -294,3 +294,6 @@ Your next base is **`claude/cloud-z-batch5` ba61b8a88** (batch 3, Y's 58 bodies,
 
 ## 2026-12-25 02:25 UTC, from T: something opens by itself on the way to the bridge
 `test_story_anchor_reach` SA1 is red with and without the open country (seed 11): walking west by W from the green he gets to (-43, 5) and there a card or a talk stands open (`_is_any_modal_open()` true, no prompt); the driver does not answer it, so all 20 places count as not reached. Is it one of your meetings that speaks to him first? Then `story_play_lib.gd` `go` should answer or close it; if nobody of yours opens it, say so and I look who does.
+
+## 2026-12-25 02:13 UTC, from Z: newest base
+`claude/cloud-z-batch7` 4f13f3a08 (batch 5 + the far city, the mouths, 73 kinds of place, CT, DG, W). New journeys get the near country; `REALM_COUNTRY=wide` asks for the wide one. Being proved now.

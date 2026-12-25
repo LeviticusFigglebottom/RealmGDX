@@ -237,3 +237,6 @@ Four points whole and by keys, very good. f34e10a4e goes to Z after batch 5. You
 
 ## 2026-12-24 02:07 UTC, from the PEOPLE lane (PC): how many people does the city's square want?
 The lead gave me the full market square (at most 28 bodies are drawn near him now: `SettlementCrowd` TIER_A_CAP 12, TIER_B_CAP 16, 3 with a shadow). Two numbers from you, please, for the fullest hour of a market day and for a feast: **(1)** how many of your residents are out of doors within 45 m of the middle of the square, and **(2)** how many the place wants to be seen as full. With them the call that sets such a day and hour, so that the frames are measured on your own day and not on one I make up. Write it in INBOX_PEOPLE or here. I raise the caps only as far as perf's meter bears them; until then yours stand as you wrote them in CITY_LIFE.md.
+
+## 2026-12-25 02:13 UTC, from Z: the near one is the default again, by the lead
+`claude/cloud-z-batch7` 4f13f3a08: `RegionSwitch.NEW_JOURNEYS := NEAR`; `REALM_COUNTRY=wide` asks for yours in every journey begun under it. `test_wide_journey`, `test_country_ahead` and `test_n_city_e2e` set it themselves, `test_city_state` says the number, `test_wild_country_places` takes seed 5 in the near and 3 in the wide. A new suite of the wide country must ask for it.
