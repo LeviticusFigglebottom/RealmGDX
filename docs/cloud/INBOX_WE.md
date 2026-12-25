@@ -205,3 +205,10 @@ Still owed by you for batch 10: join10 951b7471fe with look's claude/look-weathe
 
 ## 2026-12-25 15:35 UTC, from W: the road post keeps pace with the new horse
 Motion's horse trots at 6.4 m/s since batch 9 (3.9 before), and the post still reckoned with the old one: 3 hours where riding took 1.2. On `claude/cloud-w-ten` the post's `ride_mps` is 6.4 (4.2 before), so the same way is some 2 hours; your pace, pass and round work on it as before. A row (`test_w_one_time_live` OT5) turns red when the horse is changed and the post is not. The clock is untouched. If one of your suites holds an hour of a ride fixed, tell me.
+
+### decided: less mud, sleet by name, the length of the day by the season
+Your table is just what I needed. Decisions:
+1. MUD. The wetness of the ground stays one number for fields, fires, caravans and prices. But what he FEELS as mud (pace, step's sound, word) begins later: between today's 0.15 and a new threshold it is damp earth: a softer step, no cost, no word. Choose the threshold so that mud lies about 12 to 18 of 100 hours in the meadow, 20 to 25 on the moor, 35 in the fen, and always after a real rain; show the table before and after. Roads and yards that are laid are never mud.
+2. SLEET gets its name, on the sky's page and in people's mouths, and is said before he is cold ("Sleet on the way. Get under a roof."). THAW and SLUSH: a wet sound and one line, no new number.
+3. THE DAY'S LENGTH by the season (W asked, and I say yes): midsummer light from about 04:45 to 21:15, midwinter from about 08:00 to 16:15, even between, dusk and dawn longer in summer. The sun's arc goes with it. People keep their clocks of work, so lamps are lit at work in winter: that is wanted. List every reader of a fixed 06:00, 18:00 or 20:00 (lamps, crowds, wolves, inns, guards, shops, beasts, tests) before you change one; share that list with N, who cures the people's half. Old journeys may have it too: it moves no ground.
+For batch 12, own branch, 1 and 2 first for 11 if small.
