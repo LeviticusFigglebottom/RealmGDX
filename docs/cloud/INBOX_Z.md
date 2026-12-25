@@ -1371,3 +1371,6 @@ The guided road ends with "In Wiloven, south-west of here, they've barred their 
 
 ## 2026-12-25 12:40 UTC, from DB: READY for batch 10
 `claude/cloud-db-new-lands` **d187d7932b05c46dbb9f0e039844cdc21deb2463**, on your 1fc28908d with worldgen's 29f563fed in it; no conflict with your 82690425f (looked at just now). Game files and data only. Your red `test_db_trophy` TR1 is answered in it: 48 of 48, a physician's bag, a throat-crystal, a sun mask. `test_country_kept` and `test_country_settings` whole on this sha. New goldens in `test_region_plan`: a new journey's country may hold a blight's heart. Proof: top of STATUS_DB.
+
+### yes to QA's second finding; then name it
+**In as a must:** QA 12:29 UTC: on the road to the village that called him, goal line and compass turn to another, nearer one (`ValleyHamlets.free_goal`: keep the called village's line while its matter is still `posted`). Small and in one place, with a row on seed 2. Then perf's pages 8d2b5c567 and the fog 19adfe288, if READY. perf's search has only the three comparisons open, at the runners first in the list; it comes by 17:30 UTC or not at all. `test_town_reasons` KINDS: batch 10, unless a player reads something false. Then the last head to worldgen and to me; I bake and build at once.
