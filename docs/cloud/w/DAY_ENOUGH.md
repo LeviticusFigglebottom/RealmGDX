@@ -23,7 +23,7 @@ matters (three hours): the last column is the hour he is home after that instead
 
 **How the numbers came.** `game/tests/w_travel/probe_w_day_enough.gd`: New Journey, Quick Begin, its own session and country with no valley drawn; the plan the
 road post itself asks (`ValleySession.plan_settlement_travel`), on all 360 days of that journey's weather. A second five countries (the wizard's
-own pages, `way=wizard`) say the same: the errand fits on every day; the work fits on 0 to 30 winter days of 90 where the village lies 1.2 km off or more.
+own pages, `way=wizard`) say the same: the errand fits on every day (on the worst, 1.4 km off, he is home at 19:00 sharp); the work fits on 0 to 30 winter days of 90 where the village lies 1.2 km off or more.
 - **Waking:** the order says 6; every bed in the game wakes him at **7** (`WAKE_HOUR`). The table uses 7. At 6 he would be home an hour sooner.
 - **Dawn and dusk are the same all the year:** the sky's sun is up from 5:30 to 19:00 in every season, only lower in winter; the last light
   goes at 20:36. What makes winter longer is snow on the road (half an hour to an hour each way), not the dark.
@@ -43,7 +43,7 @@ was not out in the snow that morning, or the test's walker could not get to that
 half a day and not an hour, and on seed 3 he would then be home near 21:00.
 
 ## What is good
-- A day holds an errand with four hours or more to spare in four countries of five, and work besides in most.
+- A day holds an errand with three hours or more to spare in four countries of five, and work besides in most.
 - Who stays loses nothing by it. At eight in the evening in Draunbrook, a village, twenty people sat at the inn's table. He could ask how the day went, ask about
   the road, throw dice for 6, call for a song, stand them a drink for 16; later comes the old story (N's `VILLAGE_EVENING.md`). He woke at 7.
 
