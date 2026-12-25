@@ -1015,6 +1015,7 @@ $godotSuites = @(
     @{ Name = "test_dg_bodies_a"; Script = "res://world/pois/bodies/dg/tests/test_dg_bodies_a.gd" },
     @{ Name = "test_region_site_out"; Script = "res://world/region/tests/test_region_site_out.gd" },
     @{ Name = "test_region_left_behind"; Script = "res://world/region/tests/test_region_left_behind.gd" },
+    @{ Name = "test_closed_in_the_valley"; Script = "res://world/region/tests/test_closed_in_the_valley.gd" },
     @{ Name = "test_dg_bodies_b"; Script = "res://world/pois/bodies/dg/tests/test_dg_bodies_b.gd" },
     # cloud Y: each land's two scenic places stand wherever the land lies, near enough to a road to be met (six real countries, ~2 min).
     @{ Name = "test_wild_scenic_lands"; Script = "res://tests/wild/test_wild_scenic_lands.gd" },
