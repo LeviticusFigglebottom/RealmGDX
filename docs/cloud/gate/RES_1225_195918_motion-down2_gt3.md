@@ -1,7 +1,7 @@
-# Result 1225_195918_motion-down2_gt3 (part, 4 to come, 20:17 UTC, by GT3)
+# Result 1225_195918_motion-down2_gt3 (part, 3 to come, 20:18 UTC, by GT3)
 - branch: claude/prod-motion-getting-down @ dfeb680b1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_getting_on, test_horse_river, test_n_horse_e2e, test_valley_saddle.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_horse_river, test_n_horse_e2e, test_valley_saddle.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **So far:** test_ride_pose 63 of 63 (no MOUNT row red, so no TR lines), dismount_hillside, saddle_fight green. Red:
 - **test_getting_down, 3 rows:** `CLOTH :: three bodies lie under him and behind him -- 3, 0.16 m from his seat, 1.72 m from her feet at most`; `FEET :: a step is asked for: the far foot is on the floor before the near one leaves the iron -- the far one lands at tick 36, the near one leaves at 3`; `STILL :: he stays by her until both feet are down, and then he walks -- 0.020 m before, 0.02 m after` (he does stay, but then he does not walk).
@@ -50,13 +50,14 @@ test_mount_saved_e2e:
     [PASS] SAVE :: down: and goes where he wants -- 4.01 m
     [PASS] ORPHANS :: teardown leaves no orphan nodes -- orphans=0
 
-4 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_getting_down, test_mount_saved_e2e, test_valley_mounts
+5 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_getting_down, test_getting_on, test_mount_saved_e2e, test_valley_mounts
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_dismount_hillside | PASS | 37 | 2.9 | 2 |
 | test_every_script_loads | PASS | 128 | 3.0 | 1 |
 | test_getting_down | **red** | 195 | 4.2 | 2 |
+| test_getting_on | PASS | 158 | 4.2 | 1 |
 | test_mount_saved_e2e | **red** | 323 | 4.7 | 2 |
 | test_ride_pose | PASS | 44 | 3.1 | 1 |
 | test_saddle_fight | PASS | 78 | 3.1 | 2 |
