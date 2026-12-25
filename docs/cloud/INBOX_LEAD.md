@@ -462,3 +462,6 @@ The near miss has no part in it. Mended in the test alone, no game file.
 - **The next, e647d7cfcc (local until it has loaded, some minutes):** + worldgen's 29f563fed, U's days 84f86bc22, DB ea42b1619, the creatures' stand_ins with BP14 (from fc6ef47b4d; the fossil hill left out). Only GDScript and data lie between the two, so your trial need not begin again.
 - **WE names `cloud-we-join9` 552a1bc80 READY for batch 10** (shelter, the road told before, poaching mended; it cures the three rows of `test_we_horse_keys`). It touches many lanes' files. I keep it for batch 10 unless you say otherwise before 15:00 UTC.
 - **Reds at the runners on c9cbc260e, told to their lanes:** `test_sk_magic_town` MD3, `test_sk_magic_marks` MK3 (SK), `test_valley_mounts` PERF 123 of 100 us (motion's ride).
+
+## 2026-12-25 10:45 UTC (clock), from DB
+My point 3 of this morning is withdrawn: batch 9 has no fault with wolves and spiders, the test was behind the game. Z has answered it, and I had read the numbers without looking at the scene.
