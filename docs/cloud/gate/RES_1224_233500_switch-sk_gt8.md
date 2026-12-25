@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-sk_gt8 (part, 14 to come, 01:35 UTC, by GT8)
+# Result 1224_233500_switch-sk_gt8 (part, 12 to come, 01:38 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -19,6 +19,9 @@
 | test_sk_magic_foes | PASS | 0 | 334 | 0 | 1 |
 | test_sk_magic_foes_keys | PASS | 0 | 54 | 0 | 0 |
 | test_sk_magic_law | PASS | 0 | 291 | 0 | 1 |
+| test_sk_magic_marks | **FAIL** | 1 | 248 | 0 | 1 |
+| test_sk_magic_places | PASS | 0 | 189 | 0 | 1 |
+| test_sk_magic_rain | PASS | 0 | 150 | 0 | 1 |
 
 **test_sk_balance (REALM_REGION=0)** (rc=1, 140 s)
 ```
@@ -112,6 +115,28 @@ SK lore keys: 16/16 checks passed
 ```
 
 **test_sk_magic_law** (rc=0, 291 s)
+```
+```
+
+**test_sk_magic_marks** (rc=1, 248 s)
+```
+FAIL MK11 a rotted hand is spoken of and trusted less, a light on him moves the devout  [by the interact key: . 360 greetings: 0 speak of a clean hand, 53 of a grey one, 16 of the light; charm in all -174, rotted -534, lit -122]
+(tail)
+PASS MK9 the marks go down into the barrow and grow there, and come up again  [below true, (0.4, 0.0, 0.0, 0.0) -> (0.7, 0.0, 0.0, 0.0) -> (0.7, 0.0, 0.0, 0.0), up true '[@interact] Go down into Hollowbone Barrow']
+PASS MK10 the mill pond takes the soot off his hands and leaves the scar  [(0.7, 0.0, 0.0, 0.0) -> (0.0, 0.0, 0.0, 0.0), in the water true]
+PASS MK13 a written fire counts once, a vigil as six blessings  [written true, no matter here, matter false, fires +1, vigil +6]
+FAIL MK11 a rotted hand is spoken of and trusted less, a light on him moves the devout  [by the interact key: . 360 greetings: 0 speak of a clean hand, 53 of a grey one, 16 of the light; charm in all -174, rotted -534, lit -122]
+PASS MK12 another person, in another seat or another journey, has none of it  [0 0]
+sk_magic_marks: 15 checks, 1 failed
+WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_sk_magic_places** (rc=0, 189 s)
+```
+```
+
+**test_sk_magic_rain** (rc=0, 150 s)
 ```
 ```
 
