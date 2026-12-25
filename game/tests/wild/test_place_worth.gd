@@ -524,6 +524,10 @@ func _town_talk(p: Variant, pl: ValleyPlaces, town: Dictionary, words: Array[Str
 	var home := int(town["sid"]) == ValleyPlaces.home_sid(v.session)
 	var c: Vector2 = town["pos"]
 	LJ.stand(v, Vector3(c.x, v.world.ground_y_at(c.x, c.y), c.y))
+	for _w in 60:                                                # the land under him may still be being laid: till then E is nobody's
+		await p.frames(20)
+		if not v.world.is_held(v.player_actor):
+			break
 	var asked := {}
 	var heard: Array[String] = []
 	for _try in 40:
