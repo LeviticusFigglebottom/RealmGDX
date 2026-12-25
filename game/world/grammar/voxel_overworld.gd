@@ -143,7 +143,7 @@ func terrain_material() -> ShaderMaterial:
 ## The cover of every cell of the valley as one sheet of bytes (material * 4 + shade, 4 MB): the snow on a way is worn by what lies round a
 ## place, not cell by cell. None without a screen.
 func _lay_home_cover(m: ShaderMaterial) -> void:
-	if field == null or field.tiles_m.size() != F.TILES * F.TILES or DisplayServer.get_name() == "headless":
+	if not is_instance_valid(field) or field.tiles_m.size() != F.TILES * F.TILES or DisplayServer.get_name() == "headless":
 		return
 	var img := Image.create_empty(F.N, F.N, false, Image.FORMAT_R8)
 	for t in F.TILES * F.TILES:

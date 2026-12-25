@@ -228,8 +228,10 @@ func _build_palette() -> void:
 			for sh in 4:
 				var own: Color = M._top[m * 4 + sh]
 				pal.set_pixel(m * 4 + sh, def_row, Color(own.r, own.g, own.b, 2.0))
-	pal.set_pixel(C_SNOW, def_row, _lin("#eef0f4", M.TONE))
-	pal.set_pixel(C_SNOW_HOW, def_row, Color(0.0, 1.0, 0.0, 0.0))
+	var plain: Dictionary = looks.get("home_snow", {})
+	var white := String(plain.get("hex", "#eef0f4"))
+	pal.set_pixel(C_SNOW, def_row, _lin(white, M.TONE))
+	pal.set_pixel(C_SNOW_HOW, def_row, Color(float(plain.get("least", 0.0)), float(plain.get("most", 1.0)), 0.0, 0.0))
 	var smean := Color(0, 0, 0)
 	for c: Color in M._strata:
 		smean += c
@@ -298,7 +300,7 @@ func _build_palette() -> void:
 		var dp_c := Color(String(wt.get("deep", "#16343a"))).srgb_to_linear()
 		pal.set_pixel(C_WATER, s, Color(sh_c.r, sh_c.g, sh_c.b, 1.0))
 		pal.set_pixel(C_WATER + 1, s, Color(dp_c.r, dp_c.g, dp_c.b, float(wsrc.get("clarity", 0.7))))
-		var sn: Array = snow.get("hex", ["#eef0f4"])
+		var sn: Array = snow.get("hex", [white])
 		pal.set_pixel(C_SNOW, s, _lin(String(sn[0]), tone))
 		var sk: Dictionary = e.get("skin", {})
 		var fall := snow_of(snow, worn != "" and id == worn, climate_c, bool(wear.get("winter", false)))
