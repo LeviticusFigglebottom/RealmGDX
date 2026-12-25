@@ -102,7 +102,7 @@ func _sleep(inn: Dictionary) -> bool:
 	var t0 := TownLife.now_min(v)
 	if not await _open(inn):
 		return false
-	await D.click("buy")
+	await D.click("beds")
 	for id: String in D.card_ids():
 		if id.begins_with("buy:") and (TownModel.row_of(inn, id.substr(4)).get("use", {}) as Dictionary).has("sleep") and await D.click(id):
 			break

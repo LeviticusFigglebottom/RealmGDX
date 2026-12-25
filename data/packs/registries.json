@@ -3962,6 +3962,17 @@
    "collections": []
   },
   {
+   "id": "surfacing.place_word",
+   "match": "surfacing/place_word.json",
+   "collections": [
+    {
+     "path": "places",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "surfacing.place_signs",
    "match": "surfacing/place_signs.json",
    "collections": []
@@ -4949,6 +4960,11 @@
   {
    "id": "themes.towns.horses",
    "match": "themes/*/towns/horses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.evening",
+   "match": "themes/*/towns/evening.json",
    "collections": []
   },
   {

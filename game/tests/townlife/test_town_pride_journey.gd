@@ -1,13 +1,13 @@
 extends SceneTree
 ## Cloud CT (lead, 25 December): the country's towns as different places to a man with ears and a purse. New Journey as it stands on
-## one seed; he rides into each place by its road, at half past ten, and prints the rows docs/cloud/ct/PRIDES.md is made of.
+## one seed; he rides into each place by its road, waits for half past ten, and prints the rows docs/cloud/ct/PRIDES.md is made of.
 ##   PJ0  New Journey boots the near country, and every place in it has a pride of its own
 ##   PJ1  Belorgard's shopkeeper says what the places round about are known for, and marks one on his map
 ##   per place (a, b, c):
 ##   PJx1 from the edge of the place to where the thing stands is less than a minute at a run; the key opens its page by its own words
 ##   PJx2 done there: the first act works, takes its price, and is done for today, there and at the card of the house that looks after it
 ##        (of two sides, the other is shut as well)
-##   PJx3 heard there: of the first eight people he speaks with at least two speak of a pride, and one of the first four of their own town's, no line twice;
+##   PJx3 heard there: of the first eight people he speaks with at least two speak of a pride (one, where fewer than six are out of doors), and one of the first four of their own town's, no line twice;
 ##   PJx4 the keeper asked about the town says it first, and what the neighbour is like
 ##   PJ5  the place it is tied to is marked on his map from the page, where the country has one, and has a word of the town itself (TownPrides.told_at)
 ##   PJ6  after F5 and F9 every place is proud of the same, and the thing remembers what he did; the next day it can be done again
@@ -53,7 +53,6 @@ func _run() -> void:
 	var marks := 0
 	var tied := 0
 	for i in recs.size():
-		await c.pass_to_hour(10.5)
 		var rec: Dictionary = recs[i]
 		var sid := "s%d" % int(rec["settlement_id"])
 		did[sid] = await _place(tags[i], rec, sid)
@@ -132,12 +131,23 @@ func _place(tag: String, rec: Dictionary, sid: String) -> String:
 	var edge: Vector2 = rec.get("arrival", (rec["pos"] as Vector2) + Vector2(float(rec["radius"]), 0.0))
 	await c.go(edge)
 	await c.into(rec)
+	await c.pass_to_hour(10.5)                  # once he is there: the ride takes hours
+	await c.into(rec)
+	var host := tl.business(c.v, String(t["identity"]["host"]))
+	if bool(TownBoard._hours(tl, c.v, host).get("shut", false)):          # the day of rest: he reads that, and comes the day after
+		await _open(t)
+		print("  REST %s" % String(tl.last_card.get("body", "")).get_slice("\n\n", 2))
+		await c.D.click("leave")
+		await c.pass_to_hour(9.0)
+		await c.pass_to_hour(10.5)
+		await c.into(rec)
 	var way := edge.distance_to(s.get("pos", Vector2.INF))
 	var op: Array = await _open(t)
 	var t0 := Time.get_ticks_usec()              # done once for each place, on the frame he comes near
 	TownPride.spot(rec, float(r["thing"]["half"]), TownPride.solids_of(SettlementServices.design_of(c.v), rec), float(r["thing"].get("deep", 0.0)))
 	print("  COST %.1f ms to find the spot among %d houses" % [(Time.get_ticks_usec() - t0) / 1000.0, (rec["buildings"] as Array).size()])
 	print("PRIDE %s | %s of the %s | %s | %s | %s | %.0f m from the middle" % [t["name"], rec.get("tier", ""), rec["culture"], t["trades"], r["id"], r["sort"], (s["pos"] as Vector2).distance_to(rec["pos"])])
+	print("  HOUR %.1f, day %d, %s" % [c.hour(), TownLife.today(c.v), tl.rhythm_at(c.v, sid).get("market_day", false)])
 	c.gate("PJ%s1" % tag, op[0] and way / RUN_MPS < 60.0 and String(op[1]).contains(String(r["thing"]["prompt"]).get_slice("] ", 1)),
 		"%s: '%s', %.0f s from the edge" % [t["name"], op[1], way / RUN_MPS], str(tl.last_card.get("title", "")))
 	print("  PAGE %s" % String(tl.last_card.get("body", "")).replace("\n\n", " / "))
@@ -200,7 +210,7 @@ func _heard(tag: String, rec: Dictionary, t: Dictionary) -> void:
 				near += 1
 				print("  OF ANOTHER %s (%s): %s" % [a.name, a.age, l["text"]])
 		talk.close()
-	c.gate("PJ%s3" % tag, first and told.size() + near >= 2 and _uniq(told) == told.size(), "%s: of %d people %d speak of it, %d of a neighbour's" % [t["name"], n, told.size(), near])
+	c.gate("PJ%s3" % tag, first and told.size() + near >= (2 if n >= 6 else 1) and _uniq(told) == told.size(), "%s: of %d people %d speak of it, %d of a neighbour's" % [t["name"], n, told.size(), near])
 
 
 func _of_neighbour(text: String) -> bool:
@@ -216,9 +226,10 @@ func _after(recs: Array, ids: Dictionary, did: Dictionary) -> void:
 	tl = c.tl()
 	var same := _prides() == ids
 	var kept := TownPrides.kept(c.v.session)
+	var rec: Dictionary = recs.back()
+	await c.into(rec)
 	await c.pass_to_hour(9.0)                                  # a night goes by
 	await c.pass_to_hour(10.5)
-	var rec: Dictionary = recs.back()
 	var sid := "s%d" % int(rec["settlement_id"])
 	var t := tl.town_of(c.v, sid)
 	await c.into(rec)

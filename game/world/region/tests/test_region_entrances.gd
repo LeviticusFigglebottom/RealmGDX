@@ -131,8 +131,8 @@ func _plan(sd: int) -> void:
 		var allowed := not pads.is_empty()
 		for k in range(0, pads.size(), 8):
 			allowed = allowed and RegionSites.pad_allowed(d, pads, k)
-		var piece := RegionSites.entrance_piece(sp, heads.get(String(sp.id), {}))
-		var part: Dictionary = (st.get("parts", [{}]) as Array)[0]
+		var piece := RegionSites.entrance_piece(sp.merged({"in_body": mine[0].has("body")}), heads.get(String(sp.id), {}))
+		var part: Dictionary = (st.get("parts", [{}]) as Array)[0] if not e.has("body") else {"type": "body/" + String(e["body"])}      # (its own body, not a piece)
 		var ok := int(e["slot"]) == int(sp.slot) and String(st.get("kind", "")) == "entrance" and allowed \
 			and _pad_holding(pads, e["mouth"]) >= 0 and _pad_holding(pads, e["pos"]) >= 0 \
 			and String(part.get("type", "")) == String(piece["type"]) and String(e["piece"]) == String(piece["type"]) \
@@ -188,7 +188,7 @@ func _region_on() -> void:
 		_ok(rel and vw.region.collision_live(m.x, m.y) and absf(vw.ground_y_at(m.x, m.y) - float(e["y"])) < 0.6 and Vector2(here.x, here.z).distance_to(m) < 1.5
 				and absf(here.y - float(e["y"])) < 1.5,
 			"N1 %s: the mouth is on live ground, level with its pad (%.2f against %.2f)" % [e["id"], vw.ground_y_at(m.x, m.y), float(e["y"])])
-		_ok(not vw.find_children("SiteCollision_%s" % String(e["id"]), "", true, false).is_empty(), "N1 %s: its piece stands (built with its block)" % e["id"])
+		_ok(e.has("body") or not vw.find_children("SiteCollision_%s" % String(e["id"]), "", true, false).is_empty(), "N1 %s: its piece stands (built with its block)" % e["id"])
 		var t := lv.interact_target()
 		# cloud DB: one place, one name: the prompt names the site by its dungeon's title (as the banner does), the
 		# POI's place name only when the slot has no plan

@@ -1,0 +1,855 @@
+{
+ "format": "realm-place-word/1",
+ "schema_version": 1,
+ "doc": "Cloud Y (the lead, 25 December: what each kind of place gives him; docs/cloud/y/WORTH.md): what comes of what he did at a wild place. `heard`: a day or more later, a person of the town nearest to the place speaks of it in an ordinary talk (one line a day, each deed once in a town; other towns within far_m hear of it far_days later). `again`: on the place's card, when he comes back after again_days or more. By the kind and the act (`places`), else by the kind of place and the act (`templates`; one of the lines, by the place). {title}: the place's title.",
+ "rules": {
+  "heard_from_days": 1,
+  "heard_to_days": 16,
+  "far_days": 4,
+  "far_m": 1500.0,
+  "again_days": 6
+ },
+ "templates": {
+  "shrine": {
+   "offer": {
+    "heard": [
+     "You left something at {title}, I hear. The wreath has been changed. Nobody will say by whom, and everybody is walking a little straighter past it.",
+     "Somebody has swept at {title}. My aunt says that it was you. My aunt says that about everything, but this time she had a witness."
+    ],
+    "again": "What you left is gone, and somebody has put a pebble in its place, with care."
+   }
+  },
+  "wonder": {
+   "ritual": {
+    "heard": [
+     "They saw you out at {title}, doing the old thing. My grandmother did it every year. It worked, she said. She never said at what.",
+     "You were at {title}, weren't you? You have the look. It goes off after a week."
+    ],
+    "again": "It takes no notice that you have come again. That is part of it, they say."
+   },
+   "rest": {
+    "heard": [
+     "A carter saw somebody asleep at {title}, flat out, with their mouth open. We have decided that it was you."
+    ],
+    "again": "The grass where you lay has got up again."
+   }
+  },
+  "spring": {
+   "bathe": {
+    "heard": [
+     "You have been in the water at {title}. No, you smell of nothing at all. That is how one knows."
+    ],
+    "again": "The stones are still wet from somebody. They always are."
+   }
+  },
+  "dweller": {
+   "gift": {
+    "heard": [
+     "You took something out to {title}. They won't thank you for it in words. They told the carter, though, and he told everybody."
+    ],
+    "again": "They know your step now. The door is not quite shut."
+   }
+  },
+  "work": {
+   "help": {
+    "heard": [
+     "You did a day at {title}. They say that you were slow and that you did not stop. That is praise, out there.",
+     "I hear that you can work. They were short of hands at {title}, and now they talk of little else."
+    ],
+    "again": "Your work has been built on. One would have to know which part was yours, and you do."
+   }
+  },
+  "bridge": {
+   "toll": {
+    "heard": [
+     "You paid at {title}, and you did not argue. He is telling people. He thinks that it might catch on."
+    ],
+    "again": "He knows you. He holds out his hand all the same."
+   }
+  },
+  "ruin": {
+   "search": {
+    "heard": [
+     "You have been turning over stones at {title}. Find anything? No, don't tell me. I'll only wish that I had gone."
+    ],
+    "again": "Somebody has been here since, with a spade, and has dug exactly where you did."
+   },
+   "view": {
+    "heard": [
+     "That was you up on {title}. We could see you from the well. We waved."
+    ],
+    "again": "From here the same country, a week older. Somebody has cut a field."
+   }
+  },
+  "entrance": {
+   "mark": {
+    "heard": [
+     "You put {title} on your map. The boy who saw you draw it has drawn it too. Now I have to mind the boy."
+    ],
+    "again": "Your mark is where you made it. There are fresh prints at the edge, going one way."
+   },
+   "peer": {
+    "heard": [
+     "You looked in at {title}, and you came away again. That's two more sensible things than most do."
+    ],
+    "again": "It breathes as it did."
+   }
+  },
+  "camp": {
+   "raid": {
+    "heard": [
+     "Somebody has been through {title} like a dog through washing. The road is quiet. I am not asking who. I am standing you a drink."
+    ],
+    "again": "Cold ash, and a tent peg nobody came back for."
+   },
+   "pay": {
+    "heard": [
+     "You paid them, at {title}. Well. One does, with children in the cart. You hadn't any children in the cart."
+    ],
+    "again": "They nod to you. You wish that they would not."
+   },
+   "scout": {
+    "heard": [
+     "You counted them at {title}? How many? No. Tell the sergeant. Tell him sitting down."
+    ],
+    "again": "The grass where you lay and counted has not got up yet."
+   }
+  },
+  "battle": {
+   "bury": {
+    "heard": [
+     "You put some of them under the ground at {title}. My brother was there. I don't know that you did him. I am going to think that you did."
+    ],
+    "again": "Grass has started on the ones you covered. It begins at the feet."
+   },
+   "drive": {
+    "heard": [
+     "You ran the looters off {title}. They came through here with nothing but their boots. One had not even those."
+    ],
+    "again": "Nobody has been at them since."
+   },
+   "search": {
+    "heard": [
+     "There's one says that you went through the pockets at {title}. I said that you'd have your reasons. I said it twice, and I still don't know them."
+    ],
+    "again": "The crows have gone over it after you."
+   }
+  },
+  "grave": {
+   "respects": {
+    "heard": [
+     "You stood a while at {title}. Someone always sees. It does you no harm here."
+    ],
+    "again": "It is as you left it, and a little quieter."
+   },
+   "rob": {
+    "heard": [
+     "Somebody has been into {title}. The dogs won't go by it now. If I knew who it was, I would tell them to put it back."
+    ],
+    "again": "The place where you dug has sunk. It has left a shape."
+   }
+  },
+  "haunt": {
+   "lay": {
+    "heard": [
+     "It's been still at {title} since you went. Still like a house after a birth. We don't trust it yet, but thank you."
+    ],
+    "again": "The stub of your candle is there. Something has turned it to the wall, neatly."
+   },
+   "take": {
+    "heard": [
+     "You brought something away from {title}. Don't show it to me. Don't leave it here, either."
+    ],
+    "again": "You feel counted."
+   },
+   "listen": {
+    "heard": [
+     "You went and listened at {title}, by night, on purpose. What did it say? No."
+    ],
+    "again": "It does not begin again from the start. It goes on from where you left."
+   }
+  },
+  "war_camp": {
+   "help": {
+    "heard": "You carried for their cooks? Then you have eaten better this week than we have. They paid us for the flour with a paper.",
+    "again": "The cook knows your arms. He points at the buckets with his ladle, and then at the pot."
+   }
+  },
+  "siege_lines": {
+   "help": {
+    "heard": "You dug in their ditch, for money. My sister is behind that wall. I am not saying anything. I am only telling you where she is.",
+    "again": "Your stretch of the ditch has held. Somebody has given it a name, and it is not a nice one."
+   }
+  }
+ },
+ "places": {
+  "hermit_cottage": {
+   "split": {
+    "heard": "The hermit came in for salt. First time in two years. He said that somebody had split his kindling too thick, and he said it nearly smiling.",
+    "again": "Your stack is down to its last row. He has kept the crooked ones apart, and will not say what for."
+   },
+   "gift": {
+    "heard": "That was your bread the hermit had. He asked the baker who makes it. He has not asked anybody anything since the old king.",
+    "again": "There is a second stool by the door. It was not there before."
+   }
+  },
+  "oracle_cave": {
+   "name": {
+    "heard": "You wrote your name up at the oracle's cave. My cousin's is there, too. She was told that she would marry a tall man, and she won't sit down with a short one now.",
+    "again": "Below your name somebody has scratched a line, and the word: Yes."
+   },
+   "gift": {
+    "heard": "The one in the cave has been asked about you by three people since. She told all three the same thing. None of them will tell me what.",
+    "again": "She says your question back to you before you have your breath. It is not quite the one you asked."
+   }
+  },
+  "waterfall_grotto": {
+   "ledge": {
+    "heard": "You had your arm behind the falls, up to the shoulder. The mussels there are older than the mill. My uncle lost a ring to them, and he says they looked pleased.",
+    "again": "The shells on the ledge have closed up since, and shifted one hand further in."
+   },
+   "ritual": {
+    "heard": "You went under at the falls. I can see that you slept after it. Nobody does until they have been cold enough.",
+    "again": "The spray has washed your footprints off the ledge, and nobody else's are there."
+   }
+  },
+  "hillfort": {
+   "search": {
+    "heard": "You were in the ditch at the hillfort. My father ploughed up a helmet by there, and he ploughed it straight back in. With a word, he said. He never told us the word.",
+    "again": "Rain has opened the ditch a little where you dug. Another edge of rust shows, and it is only a nail."
+   },
+   "view": {
+    "heard": "You stood up on the hillfort against the sky, and old Garth thought that they had come back. He got his spear down. It took three of us to get it off him.",
+    "again": "From the bank you can see the way you came, trodden a little. That is you. You have made that."
+   }
+  },
+  "tor": {
+   "ritual": {
+    "heard": "You sat on top of the tor until the wind dropped. It was a Tuesday, wasn't it? The washing stopped. We all looked up.",
+    "again": "The top block has a lap worn in it. It fits better than it did."
+   },
+   "rest": {
+    "heard": "You lay behind the tor out of the wind. The sheep go there. They came home looking put out.",
+    "again": "Sheep have had your place since, and have left it warm."
+   }
+  },
+  "standing_stones": {
+   "ritual": {
+    "heard": "You touched the tall one at sundown. With which hand? No, it matters. Well, it's done now.",
+    "again": "Your hand has left no mark on the stone. There is one, all the same, and it is smaller than yours."
+   },
+   "rest": {
+    "heard": "You sat down inside the ring. My lot always walked round it. We have never known why, and it has cost us an hour a year since my great-grandfather.",
+    "again": "You count the stones. You had counted them before. You do not count them again."
+   }
+  },
+  "gallows_hill": {
+   "lay": {
+    "heard": "There was a light on gallows hill, and the crows were down in our elms all night, complaining. It was my boy they hanged there last. So that was you. Sit down.",
+    "again": "Your candle has burnt out without falling over. There is a second one beside it, and it is not yours."
+   },
+   "take": {
+    "heard": "The crows have been following you since the hill. Look. No, over there. They only do that when they have been owed something.",
+    "again": "The clay under the trap has been smoothed, as one smooths a bed."
+   }
+  },
+  "fairy_ring": {
+   "ritual": {
+    "heard": "You left bread in the ring and you didn't look back. How long did it take you, not to look back? My sister did, and she has had wet feet for nine years.",
+    "again": "The crust is gone. In its place lies one white button, and it is off your own coat."
+   },
+   "rest": {
+    "heard": "You slept by the ring! On the outside of it? Good. You'd know, if it had been the inside. Or we should.",
+    "again": "One of the pale caps stands where your head lay. It leans a little, as you do."
+   }
+  },
+  "witch_hut": {
+   "pick": {
+    "heard": "She let you pick for her? She let you go home again after, with both your eyes? Then she likes you. I should be careful.",
+    "again": "The bed you picked from has grown shut. She has put a red thread round one stalk, for you, or against you."
+   },
+   "gift": {
+    "heard": "The old one up at the crooked hut says that you have manners. She has not said that of anybody since the bishop, and he was a toad.",
+    "again": "\"You again,\" she says, and the kettle is on already."
+   }
+  },
+  "peat_cuttings": {
+   "help": {
+    "heard": "You cut peat all day with that lot. They say that you stack like a drunk and don't stop to talk. They want to know when you are coming back.",
+    "again": "Your row has dried. It leans, and somebody has propped it with a stick instead of doing it again."
+   }
+  },
+  "wayshrine": {
+   "stars": {
+    "heard": "You were at the shrine half the night with your head back. Somebody thought that you had died standing. They went round you.",
+    "again": "The sky has moved on a little since. The shrine has not, and it looks as if that were your fault."
+   },
+   "offer": {
+    "heard": "The lamp at the shrine was burning when the carter came by at four in the morning. He took his hat off to it. He has not told his wife.",
+    "again": "Your copper is gone and the wick is new. That is what the coppers are for."
+   }
+  },
+  "shepherd_hut": {
+   "fold": {
+    "heard": "You folded the sheep with him up there? He says that the dog took to you. He says it as if he had lost something.",
+    "again": "The last ewe knows you. She stops and thinks it over again, for old times' sake."
+   },
+   "gift": {
+    "heard": "You climbed up to the shepherd with something in your hand. He told it to the dog, the dog's owner told me, and that is him again.",
+    "again": "He lifts his stick when you are still three fields off. From him that is a speech."
+   }
+  },
+  "lighthouse": {
+   "oil": {
+    "heard": "The light burned till morning. Three boats came in by it, and one of them was my husband's. He says it was you who carried the oil. Here, sit.",
+    "again": "The cans stand in a row, checked for water. One has your initials on it, spelt wrong."
+   },
+   "gift": {
+    "heard": "The keeper had company, they say, and the lamp was four minutes late. In thirty years it has never been late. Everybody was very moved.",
+    "again": "There are two cups on the shelf by the lamp. One of them has been washed, and waits."
+   }
+  },
+  "nomad_camp": {
+   "herd": {
+    "heard": "You watered the oldest mare first. They ride past us here twice a year and say good day to nobody, and yesterday one of them asked after you.",
+    "again": "The oldest mare lifts her head before the dogs do."
+   },
+   "gift": {
+    "heard": "You sat in the felt tent and drank what you were given. All of it? Then you are married, or you own a horse. Do ask.",
+    "again": "A child counts your buttons and calls something into the tent. The cushions have been put out before you are off your horse."
+   }
+  },
+  "mushroom_hollow": {
+   "caps": {
+    "heard": "You twisted, she says. You did not pull. From her that is a proposal of marriage.",
+    "again": "Where you took the caps there is a ring of new ones, no bigger than buttons. She has not let anybody else near."
+   },
+   "gift": {
+    "heard": "A small person came to market and asked the price of whatever it was you gave him. He wrote it down. He thanked the scales.",
+    "again": "There is a mat in front of the door. It says something, in very small letters, about you."
+   }
+  },
+  "leper_colony": {
+   "water": {
+    "heard": "You carried their water round. Door by door, my niece says. She lives there now. We don't say so, here. I am saying so.",
+    "again": "The bucket stands by the well with the handle turned toward you. A window is open that was shut."
+   },
+   "gift": {
+    "heard": "You ate at their table. Don't look at me like that, I am not moving away. I'm fetching a chair.",
+    "again": "The bell is rung for you, the short ring. That is for one of their own coming home."
+   }
+  },
+  "hunting_lodge": {
+   "hounds": {
+    "heard": "They say that the hounds went quiet for you. They bit the bailiff in the spring, and he had brought them meat as well.",
+    "again": "The hounds do not bark. One of them brings you half a boot."
+   },
+   "gift": {
+    "heard": "The foresters have you down as somebody who brings a bottle. There's no higher rank up there. The king came once and brought a painting.",
+    "again": "The antler by the door has your name under it, in chalk. You are to hang your hat there. It is the one that everybody pokes themselves on."
+   }
+  },
+  "windmill": {
+   "help": {
+    "heard": "You carried sacks for the miller. He came in white, you came in white, and my little one hid from both of you.",
+    "again": "He has chalked your day up on the doorpost, under his father's marks. You are the short one."
+   }
+  },
+  "giant_tree": {
+   "ritual": {
+    "heard": "You had your hand on the elder tree. What did it do? It did nothing for me either. I felt better all week.",
+    "again": "There is a new thing in the roots, a wooden spoon. Somebody wants something very badly."
+   }
+  },
+  "wishing_well": {
+   "ritual": {
+    "heard": "You threw money down that well. My cousin fishes it out on Fridays. Don't stop, he has a family.",
+    "again": "Your coin is down there with the others, or one very like it."
+   }
+  },
+  "beehive_garden": {
+   "help": {
+    "heard": "You worked the skeps and were stung twice, and said nothing either time. The bee wife is telling it as if she had raised you.",
+    "again": "The bees go round you, not at you. That is the whole of the honour, and it is a real one."
+   }
+  },
+  "toll_bridge": {
+   "toll": {
+    "heard": "The toll keeper gave you a receipt? He can't write. Show me. That's a drawing of a duck.",
+    "again": "He has raised the rate and lowered it again, and the old numbers show through."
+   }
+  },
+  "troll_bridge": {
+   "toll": {
+    "heard": "You paid the one under the bridge, and you still have both hands. It must have liked your answer, or your boots.",
+    "again": "Something under the arch says your price before you have said good day."
+   }
+  },
+  "ruined_tower": {
+   "search": {
+    "heard": "You went up in the old tower. The third floor holds, then. Good. We have been betting on that since my father's time.",
+    "again": "The birds have filled the hole you made with straw. They did not ask either."
+   }
+  },
+  "abandoned_mine": {
+   "mark": {
+    "heard": "You went as far as the old adit? The knocking is only the props. That's what we say here. It is only the props.",
+    "again": "One prop leans more than it did. Somebody has scratched a line beside it, to see."
+   },
+   "down": {
+    "heard": "You were down the old mine. The knocking stopped, the days you were in there. It has begun again since. We were almost pleased.",
+    "again": "Your own bootprints go in ahead of you, a little filled with grey."
+   }
+  },
+  "cave_mouth": {
+   "mark": {
+    "heard": "You found the hole on the hill. We lost a goat to it, and a week later we got the goat back, and it won't look at anybody.",
+    "again": "The worn path to it is a little more worn. The prints go in, and some come out."
+   },
+   "down": {
+    "heard": "You went into the hole on the hill, right in. The goat that came back from there followed you down the street. It has never followed anybody.",
+    "again": "The path in is worn on the left side now, where you kept to the wall."
+   }
+  },
+  "bandit_camp": {
+   "raid": {
+    "heard": "So the crag is empty. I sent my eggs by the short road today, for the first time since spring. All of them came. I counted.",
+    "again": "A lean-to has fallen in. On the lookout's stone there is a game of knuckles, left at your turn."
+   }
+  },
+  "woodcutters_camp": {
+   "help": {
+    "heard": "You were on the other end of old Bram's saw. Nobody lasts a day there. He says you push. Everybody pushes, to Bram.",
+    "again": "The trunk you sawed is boards now, stacked with sticks between. The next is on the pit, waiting for somebody's back."
+   }
+  },
+  "charcoal_burners_clearing": {
+   "help": {
+    "heard": "You have been with the burners. It's in your ears. No, leave it, it comes out by midsummer.",
+    "again": "Your clamp has been opened. It burned true, all but one side, and they have put that side where you can see it."
+   }
+  },
+  "hot_spring": {
+   "bathe": {
+    "heard": "You've been in the green pool. Your collar is clean and nothing else is. We can always tell.",
+    "again": "Somebody has left a comb on your stone, and a towel folded by a person who knows how."
+   }
+  },
+  "smugglers_cove": {
+   "raid": {
+    "heard": "There's no brandy at the inn this week, and the landlord sighs whenever your name comes up. Take it as thanks from the rest of us.",
+    "again": "The tide has been in and tidied up. One crate is left, and a very small crab is living in it like a lord."
+   }
+  },
+  "shipwreck": {
+   "search": {
+    "heard": "You were out on the wreck. My uncle was mate on her. If you found a tin whistle, you needn't say so. Only play it somewhere.",
+    "again": "She has settled a hand deeper. The hole you climbed in by is under water now, and there is another."
+   }
+  },
+  "fishing_weir": {
+   "help": {
+    "heard": "You stood in the weir to the waist, in this month. The fish came in on the cart, and the lad said: those four are the stranger's.",
+    "again": "The hurdle you mended has held. One can see which it is: there is a frog on it, looking pleased."
+   }
+  },
+  "salt_pans": {
+   "help": {
+    "heard": "You raked salt. Give me your hand. Yes. Lard, and don't touch your eyes till Sunday.",
+    "again": "Your row has dried whiter than the rest. She says that it is the wind. She has raked the next one your way."
+   }
+  },
+  "chalk_figure": {
+   "ritual": {
+    "heard": "The horse on the hill has one clean leg. One can see it from here. The other three look dreadful now, thank you.",
+    "again": "Rain has been over it. Your stretch is still the whitest, and somebody has begun on the next."
+   }
+  },
+  "mammoth_graveyard": {
+   "respects": {
+    "heard": "You went out to the tusks and came back without one. The ivory man was watching you. He says he couldn't sleep.",
+    "again": "The thaw has let another one go. It lies as if it had only turned over."
+   }
+  },
+  "ice_shrine": {
+   "offer": {
+    "heard": "A candle at the saint's feet. In my mother's day they said that he looks at the flame. She was a truthful woman, except about that.",
+    "again": "Your candle has burned a small round hole down into the blue. It is full of light at noon."
+   }
+  },
+  "frozen_ship": {
+   "search": {
+    "heard": "You were aboard her, among the rowers. My grandfather went once. He said good day to each of them, all the way down. Did you?",
+    "again": "New ice has closed where you broke in. One of them has his head a little to the side now. It was the thaw, surely."
+   }
+  },
+  "ice_cave": {
+   "mark": {
+    "heard": "You've seen the blue cave. The sound in there is water. It is always water. My husband says it is always water, at night, when I haven't asked.",
+    "again": "The drip has moved a hand to the left, and has begun a new cup in the floor."
+   },
+   "down": {
+    "heard": "You've been in the blue cave past where one can still see out. Your eyelashes were white, the carter said, and you asked him what day it was.",
+    "again": "New ice has grown over the step where you slipped. It has kept the mark, underneath."
+   }
+  },
+  "cliff_dwellings": {
+   "search": {
+    "heard": "You went up the ladders. The new ones as well? Then you were looked at the whole time. They must have thought that you were funny.",
+    "again": "The ladder that you used has been drawn up. Another has been let down, a little farther on."
+   }
+  },
+  "natural_arch": {
+   "ritual": {
+    "heard": "Somebody said a name under the arch, out loud. The shepherd heard which. He won't tell. He has been unbearable all week.",
+    "again": "There are two names scratched in the foot of it that were not there. Neither is the one you said."
+   }
+  },
+  "slot_canyon": {
+   "ritual": {
+    "heard": "You walked the slot, and it hadn't rained. People who come in here and tell me about it always did it when it hadn't rained.",
+    "again": "The sand is smooth again from wall to wall, and the line of the water is over your head."
+   }
+  },
+  "fossil_bed": {
+   "respects": {
+    "heard": "You looked at the bones in the clay and left them lying. The scholar was here. He bought me a beer, he was so relieved.",
+    "again": "The rain has washed a whole row of teeth out. They grin at the place where you stood."
+   }
+  },
+  "dragon_skeleton": {
+   "respects": {
+    "heard": "You stood inside the dragon. One feels small, doesn't one? My wife came home from there and forgave her sister.",
+    "again": "A bird has built in the eye. It comes out when you come, and has a good deal to say."
+   }
+  },
+  "kurgan": {
+   "respects": {
+    "heard": "You got off your horse for the stone man. They noticed, out on the grass. Somebody rode in to ask me what you are called.",
+    "again": "A blue rag is tied round the stone's neck. It wasn't you, and it is for you, a little."
+   }
+  },
+  "waterhole": {
+   "help": {
+    "heard": "You dug out the waterhole. The bittern is back, the boy says. The boy also says that it bowed.",
+    "again": "The bank you cut is all prints: fox, deer, something with a bad foot. They have been coming one after another, like people."
+   }
+  },
+  "buried_city": {
+   "mark": {
+    "heard": "You were out where the roofs are. My father walked down a street there once and bought a jug, he said. We have the jug.",
+    "again": "The street you saw is gone. There is a square in its stead, with a fountain, and sand in the fountain."
+   },
+   "down": {
+    "heard": "You walked down under the sand, along the streets. My father always said that there were lamps. Were there lamps? Don't tell me.",
+    "again": "The wind has been working at the way in. The top step you came up by is the second step now."
+   }
+  },
+  "mirage_pool": {
+   "ritual": {
+    "heard": "You sat down and waited for the lake. Did it come? Mine got as far as my knees. I have never told anybody that.",
+    "again": "It is where it always is. It might be a little nearer. You would not swear to it."
+   }
+  },
+  "mirage_shrine": {
+   "ritual": {
+    "heard": "We heard the bell. At dusk, once, very clear. The whole street stopped, and then everybody pretended to have been looking for something.",
+    "again": "The rope of the bell still swings, and there is no wind to speak of."
+   }
+  },
+  "caravanserai": {
+   "gift": {
+    "heard": "You stood them a round at the caravanserai. By now that story is over two seas, and in it you are taller.",
+    "again": "Somebody calls your name across the yard, nearly right. A camel has your place, and is asked to move."
+   }
+  },
+  "sulfur_vent": {
+   "ritual": {
+    "heard": "You scraped the crust for the healer. She said: a stranger did it, and didn't faint. Then she opened all her windows.",
+    "again": "The crust has closed over your scrape, yellow and quite new. It hisses there in another key."
+   }
+  },
+  "lava_tube": {
+   "mark": {
+    "heard": "You looked down the long cave. It glows, yes. We don't look at it for long. One begins to think that it is looking for the way.",
+    "again": "The breath out of it is a little warmer. Your bootprint in the ash has been baked hard."
+   },
+   "down": {
+    "heard": "You came out of the long cave with your coat smoking. The smith asked what you had seen. He has wanted to go since he was six.",
+    "again": "It breathes out as you come, warm, like an animal that knows a coat."
+   }
+  },
+  "obsidian_quarry": {
+   "help": {
+    "heard": "You knapped glass all day and kept your fingers. Let me see. Nine and a bit. That counts.",
+    "again": "The blade you spoiled is on the shelf, among the good ones. They use it for cheese."
+   }
+  },
+  "glass_garden": {
+   "ritual": {
+    "heard": "It sang for you, then. The potter goes up there with a tuning fork, poor man. For him it only clinks.",
+    "again": "One of the tall ones has cracked across. It has two notes now, and it has not decided."
+   }
+  },
+  "spore_shrine": {
+   "offer": {
+    "heard": "You breathed it in, didn't you. Your eyes are still arriving. Sit down. What did you see? No, eat first.",
+    "again": "It has grown a little toward the side where you knelt."
+   }
+  },
+  "geode_grotto": {
+   "mark": {
+    "heard": "You've been in the stone egg. I took a lamp in there once and saw a hundred of me, and one of them had a better hat.",
+    "again": "One wall has let go of a handful of its stars. They lie in the dust and still do it."
+   },
+   "down": {
+    "heard": "They saw your light go about in the stone egg for hours, a hundred of it. The children counted. They got to a hundred and one.",
+    "again": "It shows you a hundred of yourself again. All of them look rested."
+   }
+  },
+  "resonance_spire": {
+   "ritual": {
+    "heard": "That was you humming at the spire. The dogs all sat down. I have been trying to find that note since, with a bucket.",
+    "again": "The hum has a second voice in it, very low down. You know it. It is flat, as you were."
+   }
+  },
+  "skyshard_isle": {
+   "ritual": {
+    "heard": "You hung on the chain of the isle. The whole market went out to look. The baker lost six loaves and says that it was worth five.",
+    "again": "The lowest chain hangs a hand lower. One link is bright, where you held on."
+   }
+  },
+  "inverted_waterfall": {
+   "ritual": {
+    "heard": "You were rained on from below. It gets in the sleeves. My mother washed my hair there once, and it has never lain flat since.",
+    "again": "The pool is lower and the rope of water thinner. Drops touch your chin before you have quite looked up."
+   }
+  },
+  "sinkhole": {
+   "mark": {
+    "heard": "You leaned over the pit. We had a barn there. It was a Thursday. I had just painted the door.",
+    "again": "The edge has moved a step. The post where you leaned leans now itself, inwards."
+   },
+   "down": {
+    "heard": "You climbed down where our barn went. Was there any of it? There was a door. I had only just painted it.",
+    "again": "The rope has cut a groove in the edge. It is yours, that one: the others are older."
+   }
+  },
+  "sunken_temple": {
+   "mark": {
+    "heard": "You looked in at the drowned steps. My girl dives there for a dare. She says that on the ninth step it is dry. There are eight.",
+    "again": "The water has gone down by one step. There is something cut in it, worn, like a row of feet."
+   },
+   "down": {
+    "heard": "You went under at the drowned steps and were gone so long that my girl held her breath for you. She was blue. She's very proud.",
+    "again": "Wet prints go up the steps as far as the altar. They are the size of yours, and they have not dried."
+   }
+  },
+  "overgrown_ziggurat": {
+   "mark": {
+    "heard": "You climbed the green steps to the door. And it breathed on you. Yes. We hang the washing where it doesn't reach.",
+    "again": "A root has come down across the doorway. It looks tidy, as if it had been asked to."
+   },
+   "down": {
+    "heard": "You went in at the green door, and it let you out again. My washing smelled of flowers for two days. I hung it nearer.",
+    "again": "The roots have been pushed aside on one side only, at the height of your shoulder."
+   }
+  },
+  "drowned_village": {
+   "search": {
+    "heard": "You were on the roofs. Number four was ours. There was a blue jug on the sill. It's a stupid thing to ask.",
+    "again": "The water has dropped a little and shows a lintel. Somebody rowed out and has wiped it clean."
+   }
+  },
+  "stilt_village_ruin": {
+   "search": {
+    "heard": "You walked the boards out there. They hold in dry weather. My aunt still pays the ground rent. For what, one asks. For the ground.",
+    "again": "A walkway has gone in where you went. Somebody has laid a plank over the gap, new wood, for whoever comes."
+   }
+  },
+  "floodgate": {
+   "toll": {
+    "heard": "The gate man said that you put money in the box, and there was only his button in it before. He wants it known that the button was his.",
+    "again": "The water stands two fingers under the mark. He shows you, with his two fingers."
+   }
+  },
+  "haunted_manor": {
+   "lay": {
+    "heard": "There was no light on the gallery last night. We all stood out in the lane to see that there wasn't. It was quite cold. We'll do it again tomorrow.",
+    "again": "A shutter has been closed from within, and gently. The dust on the stair has only your own steps in it."
+   }
+  },
+  "gibbet_cage": {
+   "lay": {
+    "heard": "You did something kind at the cage. The hangman's man was furious, and then he sat down and was not. It was his cousin, you know.",
+    "again": "The door of the cage hangs open. Whoever it was has let him down, and there is a mound under the hedge."
+   }
+  },
+  "hanging_tree": {
+   "lay": {
+    "heard": "My gran sleeps with the window open again, on the side of the tree. Forty years it was shut. She says you've lovely manners.",
+    "again": "One of the ropes has come down by itself and lies in a ring. Nobody has touched it. There are daisies in it."
+   }
+  },
+  "plague_pit": {
+   "bury": {
+    "heard": "You put lime and earth on the old pit. They said a name there last night, for the first time. Then people went on. It took till morning.",
+    "again": "Names have been scratched into the warning post, small, all the way round. Whoever came last had to kneel."
+   }
+  },
+  "crypt": {
+   "respects": {
+    "heard": "You were at the crypt with the scratched-out name. I could tell you the name. My mother made us all promise. It is a very ordinary name.",
+    "again": "The first letter of the name has been cut again, freshly. Only the first."
+   },
+   "down": {
+    "heard": "You were down with the scratched-out family. They had been so long without a visitor that we thought of sending somebody. And then nobody would.",
+    "again": "Your candle stub stands in the first niche. Dust has not settled on it. It has on everything else."
+   }
+  },
+  "barrow": {
+   "respects": {
+    "heard": "You stood by the long barrow. The grass is greenest there, and no cow will have it. We asked one.",
+    "again": "The grass lies flat before the stones, in a round, as if several had sat there."
+   },
+   "down": {
+    "heard": "You were inside the long barrow, under the green. One comes out of there a bit slower, they say. Take your time. I've poured it.",
+    "again": "The grass has closed over where you knelt to go in. It is greener there."
+   }
+  },
+  "battlefield": {
+   "bury": {
+    "heard": "You buried some of them on the old field. Which side? No. That was the right answer. My father would have asked you twice.",
+    "again": "The mounds that you made have sunk level. A plough has gone round them, and it is the first time that one has gone round."
+   }
+  },
+  "execution_block": {
+   "lay": {
+    "heard": "They have scrubbed the block again, but it was clean, they say. For the first time. They scrubbed it anyway. They didn't know what else to do.",
+    "again": "Somebody has put a pot of beans on the scaffold, for the sun. They are coming up."
+   }
+  },
+  "ossuary": {
+   "respects": {
+    "heard": "The monks say that you waited while they counted. Most people cough. They've put you in the prayers, between the bishop and the rain.",
+    "again": "The count is one more than it was. Nobody has come in. They are very calm about it."
+   },
+   "down": {
+    "heard": "You were all the way down with the bones. The monks heard you say excuse me to them. They have talked of nothing else at supper, and they are not allowed to talk at supper.",
+    "again": "One skull looks the other way. It looked at the stair before."
+   }
+  },
+  "mausoleum_row": {
+   "respects": {
+    "heard": "You walked down the row and read them all. The gates were closed after you, the sexton says. He thought that it was you. Was it you?",
+    "again": "A gate that stood open is shut, and one that was shut stands open. They have the look of a street in the evening."
+   }
+  },
+  "necromancer_tower": {
+   "lay": {
+    "heard": "The lantern on the black tower has gone out. It's been a week and nobody has said it aloud. There. I've said it.",
+    "again": "The lamp at the top is cold. A spider has started on it, a brave one."
+   },
+   "down": {
+    "heard": "There was a second light in the black tower, and it went from window to window, and it was you. We didn't know that. We had the children under the table.",
+    "again": "The door gives before you have quite touched it, as if it had thought about you."
+   }
+  },
+  "sacrificial_altar": {
+   "lay": {
+    "heard": "You were at the stone in the trees. The flowers are my neighbour's. She'll tell you that they're for somebody. She will not tell you what for.",
+    "again": "The bowl is full of rain, clean to the bottom. The flowers are this morning's."
+   },
+   "down": {
+    "heard": "You went down under the stone in the trees. My neighbour says nobody goes there. She says it with her basket on her arm.",
+    "again": "The flowers by the way in are fresh, and one of them has been laid a little apart."
+   }
+  },
+  "bog_body_site": {
+   "respects": {
+    "heard": "You covered him up again, the old one in the bog. The cutters were ashamed, and they've moved their line over. Three yards, for a dead man. It's a lot of peat.",
+    "again": "The cord has been taken off him. It lies beside him, coiled, as one puts a thing away."
+   }
+  },
+  "wreckers_light": {
+   "raid": {
+    "heard": "The false light is out. Two boats lay off till daylight and came in at the pier. The women went down in their good shawls.",
+    "again": "The pole has been sawn through. A child has made a flag of the rest."
+   }
+  },
+  "pirate_gibbets": {
+   "lay": {
+    "heard": "You did right by the ones in the chains. Harbour people don't say thank you for that. There would be a fish on your doorstep, if you had one.",
+    "again": "One of the chains hangs empty, and it swings with the others. Gulls sit on it in a row."
+   }
+  },
+  "plague_village": {
+   "lay": {
+    "heard": "The bucket at the plague well was up this morning, and full. My uncle was the last one born there. He drank from it before anybody could stop him. He's well.",
+    "again": "Someone has washed a cross off a door. Behind it a floor has been swept."
+   }
+  },
+  "blight_heart": {
+   "lay": {
+    "heard": "Something's come up at the edge of the bad ground. It's a nettle. You never saw people so pleased with a nettle.",
+    "again": "The rim has drawn in by a step. On the step is grass, thin, like the hair of a very small child."
+   },
+   "down": {
+    "heard": "You have been down in the bad ground. No, come in, come in. Only leave your boots out there. We'll burn a bit of juniper, and it is not about you.",
+    "again": "Nothing grows on the way in still. But your prints from last time have each a little moss in them."
+   }
+  },
+  "giant_grave": {
+   "respects": {
+    "heard": "You walked the giant's grave from end to end. Thirty paces. My husband makes it twenty-eight. He was a big man, my husband, and he liked it to be known.",
+    "again": "There are stones on it that you did not see. Everyone who comes brings one, it seems, and nobody says so."
+   }
+  },
+  "sand_swallowed_caravan": {
+   "search": {
+    "heard": "You were at the wagons. That was the spring caravan of my grandmother's year. She had ordered blue thread. She talked of it to the end.",
+    "again": "The wind has taken a wheel and given back a lamp. The sand lies smooth where you dug."
+   }
+  },
+  "wolf_den": {
+   "clear": {
+    "heard": "The den is empty. We slept, all of us, the whole street, and the baker too, so there is no bread. Nobody minds.",
+    "again": "Snow or leaves or dust, something has blown in and lain down where they lay. A fox has looked at it, and has not decided."
+   },
+   "drive": {
+    "heard": "The wolves went by at first light, in a line, looking put upon. That was you? They will be back. But they walked.",
+    "again": "They have been back to look. The prints go once round the den, and round the place where you stood."
+   }
+  },
+  "monster_lair": {
+   "clear": {
+    "heard": "Whatever it was that lived out there, it doesn't. The hens found out before we did. They have gone back to being fools.",
+    "again": "The bark is growing over where it rubbed itself. The stink holds on, for company."
+   },
+   "drive": {
+    "heard": "You turned it out of its lair. It came through the lower field and took the gate with it. We've asked for the gate back.",
+    "again": "It has made its bed again, a little to one side, facing the way that you come from."
+   }
+  },
+  "bone_pit": {
+   "clear": {
+    "heard": "No new bones in the pit, the shepherd says, and he counts them. He has to find something else to count now.",
+    "again": "The newest bones have gone grey like the rest. A thistle stands up in the middle, very straight."
+   },
+   "drive": {
+    "heard": "They were out of the pit last night and howling two hills over. It's somebody else's two hills. I shouldn't be glad.",
+    "again": "The bones have been turned over and laid as they were. They know each one."
+   }
+  },
+  "termite_cathedral": {
+   "clear": {
+    "heard": "It has stopped ticking, the clay one. The boy put his ear to it and cried. One gets used to things.",
+    "again": "The spire has lost its point in the rain. Swallows are at the holes, bargaining."
+   },
+   "drive": {
+    "heard": "They came past in a stream, a hand wide, for an hour, each carrying something. We stood on chairs and waved them on.",
+    "again": "New clay shows on it, darker, in the places that you hurt. It is neater than before."
+   }
+  }
+ }
+}

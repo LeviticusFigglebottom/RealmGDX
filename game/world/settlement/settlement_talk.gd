@@ -208,6 +208,9 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	if opening and ag != null:
 		lines = _greeting(npc, ag, b, lines)
 		resp["lines"] = lines
+	if opening and ag != null and not child:
+		resp = PlaceWord.say(host, resp, _here_sid(), true)      # cloud Y: what he did at a place near by is spoken of
+		lines = resp.get("lines", lines)
 	if opening and child:                 # prices, harvests and proclamations are their elders' talk
 		lines = lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) != "town")
 		resp["lines"] = lines
@@ -294,7 +297,7 @@ func _greeting(npc: int, a: SettlementCrowd.Agent, b: Dictionary, lines: Array) 
 			mem.tell(player_slot, sid, a.name, row, _tick())
 			if greeted:
 				out.pop_front()
-			out.push_front({"who": npc, "text": text, "kind": "remember", "place": _cur, "feel": "stern" if String(row["kind"]) == "caught" else "pleased"})
+			out.push_front({"who": npc, "text": text, "kind": "remember", "place": _cur, "feel": {"caught": "stern", "robbed": "stern", "loss": "weary", "afar": "curious"}.get(String(row["kind"]), "pleased")})
 			greeted = false
 			break
 	if greeted:
@@ -361,6 +364,12 @@ func _news(npc: int, b: Dictionary) -> Array:
 				tw = t
 	if not (sess is Object) or tw == null:
 		return out
+	var eng := StoryEngine.of(sess as Object)                          # cloud PR: how his town's own matter ended, heard here once
+	var here := int(tw.rec.get("settlement_id", 0))
+	var far := eng.abroad_line(player_slot, str(here)) if eng != null and here != int((sess as Object).get(&"active_settlement_id")) else ""
+	if far != "":
+		out.append({"who": npc, "text": far, "kind": "news", "place": _cur, "feel": "pleased"})
+		return out
 	if not b.has("news_said"):
 		b["news_said"] = {}
 	DelveLive.seed_rumours(sess as Object, player_slot, int(tw.rec.get("settlement_id", 0)))   # cloud DB: how dangerous its dungeon is
@@ -368,7 +377,12 @@ func _news(npc: int, b: Dictionary) -> Array:
 		if not (b["news_said"] as Dictionary).has(line):
 			(b["news_said"] as Dictionary)[line] = true
 			out.append({"who": npc, "text": line, "kind": "news", "place": _cur, "feel": "pleased"})
-			break
+			return out
+	var laws := RealmLawBook.of(sess as Object)      # cloud X: one law a person, as it touches them, and each told once
+	var say := laws.folk_say(int(tw.rec.get("settlement_id", 0)), talking_key) if laws != null else {}
+	if not say.is_empty() and not (b["news_said"] as Dictionary).has(say["id"]):
+		(b["news_said"] as Dictionary)[say["id"]] = true
+		out.append({"who": npc, "text": String(say["text"]), "kind": "news", "place": _cur})
 	return out
 
 
