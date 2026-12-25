@@ -194,3 +194,4 @@
 - heartbeat 2026-12-25 16:49 UTC: running z3b.test_region_close; 33 parts waiting
 - heartbeat 2026-12-25 17:05 UTC: running ov.byhand_s10_ ov.byhand_s8_ zc.toolchain; 36 parts waiting
 - heartbeat 2026-12-25 17:20 UTC: running ov.byhand_s10_ ov.byhand_s8_ ov.byhand_s9_; 42 parts waiting
+- heartbeat 2026-12-25 17:36 UTC: running ov.byhand_s11_ ov.byhand_s12_ z3b.test_country_kept; 34 parts waiting
