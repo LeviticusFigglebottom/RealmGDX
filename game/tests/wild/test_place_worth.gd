@@ -74,8 +74,15 @@ func _told(p: Variant) -> void:
 
 func _has(p: Variant, pl: ValleyPlaces) -> Dictionary:
 	var v: LivingValley = p.v
-	var slot: Dictionary = pl.store(v).slot(int(v.local_slot))
-	return {"items": p.items(), "purse": p.purse(), "hp": v.player_actor.vitals.hp / v.player_actor.vitals.max_hp, "boons": (slot["boons"] as Dictionary).duplicate(), "map": (slot["discovered"] as Dictionary).size()}
+	var slot_n := int(v.local_slot)
+	var slot: Dictionary = pl.store(v).slot(slot_n)
+	var items: Dictionary = p.items()
+	var led: ItemLedger = v.session.m9_world.item_ledger                       # the pack's goods are kept beside its things
+	for c: Variant in (led.slot_state(slot_n).get("commodities", {}) as Dictionary).values():
+		if c is Dictionary:
+			var nm := pl.wp.item_name(String((c as Dictionary).get("id", "")))
+			items[nm] = int(items.get(nm, 0)) + int((c as Dictionary).get("count", 0))
+	return {"items": items, "purse": p.purse(), "hp": v.player_actor.vitals.hp / v.player_actor.vitals.max_hp, "boons": (slot["boons"] as Dictionary).duplicate(), "map": (slot["discovered"] as Dictionary).size()}
 
 
 func _gained(a: Dictionary, b: Dictionary) -> Array[String]:
@@ -83,7 +90,7 @@ func _gained(a: Dictionary, b: Dictionary) -> Array[String]:
 	for k: String in b["items"]:
 		var n := int(b["items"][k]) - int((a["items"] as Dictionary).get(k, 0))
 		if n > 0:
-			out.append("%s%s" % [k.trim_prefix("goods:"), " x%d" % n if n > 1 else ""])
+			out.append("%s%s" % [k, " x%d" % n if n > 1 else ""])
 	if int(b["purse"]) > int(a["purse"]):
 		out.append("%d copper" % (int(b["purse"]) - int(a["purse"])))
 	if float(b["hp"]) > float(a["hp"]) + 0.02:
@@ -161,6 +168,7 @@ func _worth(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var asks: Array[String] = []
 	var carries: Array[String] = []
 	var late: Array[String] = []
+	var knows := ""
 	for round in 2:
 		if round == 1:
 			if late.is_empty():
@@ -194,6 +202,8 @@ func _worth(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 					print("    %s: %s" % [act, String(out.get("text", "nothing came of it")).left(120)])
 				continue
 			(asks if act in WORDS else hands).append(act)
+			if act in WORDS and knows == "":
+				knows = String(out.get("text", "")).replace("\n", " ").replace("|", "/")
 			for g in got:
 				if not g in carries:
 					carries.append(g)
@@ -232,7 +242,7 @@ func _worth(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var after := await _card_at(p, id, wear)
 	await p.close_all()
 	_gate("WO4 " + kind, again != "" and after.contains(again), "after a week it shows what became of it, and after a load the same", "%s | to look at: %s after the act, %s a week later" % [again, "changed" if look1 != look0 else "the same", "changed" if look2 != look0 else "as at first"])
-	print("ROW|%s|%s|%s|%s|%s|%s" % [kind, ", ".join(draws), ", ".join(hands) + ("; asks: " + ", ".join(asks) if not asks.is_empty() else ""), ", ".join(carries),
+	print("ROW|%s|%s|%s|%s|%s|%s" % [kind, ", ".join(draws), ", ".join(hands) + ("; asks: " + ", ".join(asks) if not asks.is_empty() else ""), ", ".join(carries) + ("; he is told: " + knows.left(110) if knows != "" else ""),
 		again + (" (and looks other than at first)" if look2 != look0 else ""), said])
 
 
