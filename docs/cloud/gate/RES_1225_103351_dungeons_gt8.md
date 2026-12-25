@@ -1,4 +1,4 @@
-# Result 1225_103351_dungeons_gt8 (part, 8 to come, 12:50 UTC, by GT8)
+# Result 1225_103351_dungeons_gt8 (part, 2 to come, 12:51 UTC, by GT8)
 - branch: claude/prod-places@f35150f8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -172,4 +172,8 @@ SUMMARY: 6 passed, 0 failed
 **One red, in the riddles: byhand_pure PH1,** of 9801 tangles one is refused: `s3_site_12 pz1 pressure_plates: ["plate4", (0.0, 0.0)] refused`. **A player is not held up by it:** byhand_s3_ (REALM_PZ_ONLY=s3_, 34/35, only this PH1 red) plays every place of seed 3 through with the keys, s3_site_12 too (barrow, 2 puzzles, 12 rooms, 5 min). So the red is the solver's own list, one plate it is refused.
 
 **Taken by GT8 whole, 10:36 UTC, on claude/prod-places f35150f8.** test_site_dungeon_build runs in five parts by --kinds; test_site_puzzles_by_hand as byhand_pure (REALM_PZ_PURE=1) and a part for each seed and each place by name (REALM_PZ_ONLY with REALM_PZ_QUICK=1: the named place is played whole).
+
+**Second red, by hand: s1_site_12 spire** (GT3 has the same red on its machine). Played to its end he is stuck: `L3 reward:2` and `L4 key:lock0` are refused, both `the_mechanism_holds_it` (from L3R01 and L4R01), so lock0 never opens and the boss room L5R01 is never seen. **This one does hold a player up.** Two things of 3 riddles and 14 rooms stay behind the mechanism; seeds 3, 10, 11, 12 are green.
+
+Seeds 6 to 9, tower_downward and widows_light are not run here: GT3 names them in RES_1225_103351_dungeons_gt3. Seeds 2, 4 and 5 stay with GT8.
 
