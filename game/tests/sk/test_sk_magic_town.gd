@@ -285,6 +285,8 @@ func _defence(wild: WildEncounters, road: String, law: ValleyLaw) -> void:
 	var turned := 0
 	var t0 := v.combat_encounters.sim_time
 	while v.combat_encounters.sim_time - t0 < 120.0 and (got.size() < 2 or saw == 0) and not toll().is_empty():
+		for t: Dictionary in toll():               # (the test keeps them on their feet until the law has had its say)
+			t["hp"] = t["max_hp"]
 		var f := nearest(toll())
 		var d := (f.pos as Vector3).distance_to(here())
 		if d > 14.0:
@@ -298,8 +300,11 @@ func _defence(wild: WildEncounters, road: String, law: ValleyLaw) -> void:
 			waits += 1
 			if q != Vector3.INF:
 				await LJ.walk_to(self, v, q, 0.0)
-			await _secs(0.5)
-			continue
+				await _secs(0.5)
+				continue
+			if got.size() >= 2:                    # both are cast; one of them has to be seen, so a third waits for eyes
+				await _secs(0.5)
+				continue
 		if d < 3.4:                                # a bolt, not a touch (a touch of flame is no crime at all)
 			var away := (here() - (f.pos as Vector3))
 			away.y = 0.0
