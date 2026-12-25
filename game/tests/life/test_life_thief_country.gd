@@ -88,9 +88,12 @@ func spoke_of(kind: String, word: String) -> bool:
 func road() -> String:
 	var rl := ValleyLife.of(c.v).provider("roadlife") as RoadLife
 	var near: Array = rl.parties_near(c.v, c.v.player_actor.global_position, 2000.0) if rl != null else []
-	var said: String = rl._news(c.v, near[0], rl.vars_of(near[0])) if not near.is_empty() else "-"
-	say("on the road (%d parties): %s" % [near.size(), said])
-	return said
+	# The eight nearest, not the one: since the villages have matters of their own (batch 9) the first he meets may well tell of those.
+	var said := PackedStringArray()
+	for p: Dictionary in near.slice(0, 8):
+		said.append(rl._news(c.v, p, rl.vars_of(p)))
+	say("on the road (%d parties): %s" % [near.size(), " | ".join(said)])
+	return " | ".join(said)
 
 
 ## One theft at a stall of `rec`: the one with most (or, `quiet`, fewest) people about.

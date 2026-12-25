@@ -37,7 +37,7 @@ the words in `voices.json` (`remember`, `sore`, `unanswered`) and `night_live.js
 
 ## With it: four rows of QA's AUDIT_10
 
-- **Row 2:** an inn's first page has "A bed for the night" (`TownLife._beds`): how many and from what price, shut by day with the hour, "Every bed is taken tonight"; behind it the beds and nothing else.
-- **Row 3:** after the night the card is gone and he wakes with a line of the house and the sky over it. The bells are those of the place he is in or just outside (`TownRhythm.in_earshot`, 250 m); out in the country none.
+- **Row 2:** a night is no ware behind "Buy" any more; an inn's first page has "A bed for the night" (`TownLife._beds`): how many and from what price, shut by day with the hour, "Every bed is taken tonight"; behind it the beds and nothing else.
+- **Row 3:** after the night the card is gone and he wakes with a line of the house and the sky over it. The bells are those of the place he is in or just outside (`TownRhythm.in_earshot`, 250 m); out in the country none, and none that rang more than two and a half hours ago.
 - **Row 5:** a change of the laws is told one law a person, in their own words, each once in the place, for twelve days (`RealmLawBook.folk_say`, `folk_says` in `law_words.json`). What pops up is its first sentence; the whole list hangs on the board and stands in the journal.
 - **Row 7:** when a keeper stands at their own door the house's card begins with "A word with ..." (`TownLife.keeper_by`).

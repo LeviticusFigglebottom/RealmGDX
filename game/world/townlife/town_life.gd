@@ -461,7 +461,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		var beds := _beds(lv, b, st, crises)
 		if not beds.is_empty():               # cloud X (QA AUDIT_10): who comes in for a room finds it on the first page
 			choices.append(beds)
-		if not TownModel.rows_of(b, crises).is_empty():
+		if TownModel.rows_of(b, crises).any(func(r: Dictionary) -> bool: return not TownModel.sleeps(r.get("use", {}))):
 			choices.append({"id": "buy", "text": TownCatalog.word("buy"), "enabled": true, "hint": TownCatalog.word("buy_hint")})
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
@@ -553,7 +553,7 @@ func _present_buy(lv: Node, extra: String, beds_only := false) -> Dictionary:
 	var bed := no_bed(lv)
 	var choices: Array = []
 	for r: Dictionary in TownModel.rows_of(b, crises):
-		if beds_only and not TownModel.sleeps(r.get("use", {})):
+		if beds_only != TownModel.sleeps(r.get("use", {})):       # a night is no ware: it has its own page
 			continue
 		var left := int((st["stock"] as Dictionary).get(String(r["id"]), 0))
 		var price := row_price(lv, b, r, crises, int(st.get("friend", 0)), buffs)
@@ -636,7 +636,7 @@ func choose(lv: Node, id: String) -> Dictionary:
 		if bool(out.get("slept", false)):      # the night is over: he wakes in his bed, not on the price list
 			put_down()
 		else:
-			_present_buy(lv, String(out.get("text", "")))
+			_present_buy(lv, String(out.get("text", "")), TownModel.sleeps(TownModel.row_of(_talk, id.substr(4)).get("use", {})))
 	elif id.begins_with("sell:"):
 		out = sell(lv, _talk, id.substr(5))
 		_present_sell(lv, String(out.get("text", "")))

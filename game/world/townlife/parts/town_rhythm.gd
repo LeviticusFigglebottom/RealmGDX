@@ -20,6 +20,7 @@ const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const HOLIDAYS := "culture.holiday_density"
 const OBSERVANCES := "culture.minor_observances"
 const N_RHYTHM := 0x31
+const BELL_LATE_MIN := 150.0     # a bell that rang longer ago than this, while he slept or waited, is not told any more
 const BELL_M := 250.0            # so far past a town's edge its bell carries
 const FX_PAY := "coin"  # theme-lint: ok (TownLife effect key, TownCatalog.EFFECT_KEYS)
 
@@ -398,7 +399,7 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	for k: String in _rung.keys():
 		if int(k.get_slice(":", 0)) < today - 1:
 			_rung.erase(k)
-	if ring.is_empty():
+	if ring.is_empty() or now - float(ring["_m"]) > BELL_LATE_MIN:
 		return
 	# The first hour's notice budget (docs/cloud/AUDIT1_ORDERS.md item 7): the bells are this system's words, so they
 	# stay silent until the player has first used one of the town's businesses.

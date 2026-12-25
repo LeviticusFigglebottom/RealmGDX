@@ -91,8 +91,9 @@ func _run() -> void:
 			LJ.press_card(v, "buy")
 			await process_frame
 			var beds: Array = (tl.last_card["choices"] as Array).filter(func(c: Dictionary) -> bool: return (TownModel.row_of(inn, String(c["id"]).trim_prefix("buy:")).get("use", {}) as Dictionary).has("sleep"))
-			_gate("TJ5d", not beds.is_empty() and beds.all(func(c: Dictionary) -> bool: return not bool(c["enabled"]) and String(c["hint"]).contains("dusk")),
-				"by day (%.1f h) every bed at the inn is shut and says when" % TownLife.hour_of(v), str(beds))
+			_gate("TJ5d", beds.is_empty(), "no bed stands among the wares", str(beds))
+			var by_day := tl.buy(v, inn, "common_bed")
+			_gate("TJ5e", not bool(by_day["ok"]) and String(by_day["text"]).contains("dusk"), "and by day (%.1f h) none is let by any way" % TownLife.hour_of(v), str(by_day))
 			LJ.press_card(v, "back")
 			await process_frame
 			LJ.press_card(v, "leave")

@@ -113,7 +113,7 @@ func _bed(inn: Dictionary) -> void:
 	for _i in 4:
 		if inn.is_empty() or await _open(inn) != "":
 			return
-		await D.click("buy")
+		await D.click("beds")
 		for cid: String in D.card_ids():
 			if cid.begins_with("buy:") and (TownModel.row_of(inn, cid.substr(4)).get("use", {}) as Dictionary).has("sleep") and await D.click(cid):
 				break
