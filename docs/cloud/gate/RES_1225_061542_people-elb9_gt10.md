@@ -4,6 +4,24 @@
 
 **Taken by GT10, 06:19 UTC: test_elbows.** What is not named here is free.
 
+**test_elbows: EL2 is red as before (0.110 m, hearthfolk f child, native bones and script alike), and the trace tells why. It is a real gap, and it comes from one number in figure_body.gd `_arms`:**
+```
+o.cone(up, sleeve, sh + ..., 1.0 * r, el + Vector3(0, 0.2, 0), 0.77 * r, op)
+```
+- The 0.2 is a height on the drawing board, and the board stretches the upper arm very differently from one build to the next. The arm's third and fourth knots are the elbow and the shoulder: for five of the eight people they lie only **0.35** apart on the board, for the other three 1.35.
+- So the sleeve ends 0.2 / 0.35 = **57 %** of the upper arm above the elbow for those five, and 0.2 / 1.35 = 15 % for the three. Worked out from the knots this gives the very ends the trace prints: 17.77, 13.18, 16.80 and 15.95 for the four I put in.
+
+| who | knots apart | elbow | sleeve's lowest | short by |
+|---|---|---|---|---|
+| hearthfolk f adult | 0.35 | -0.273 | -0.184 | 8.9 cm |
+| hearthfolk m adult | 0.35 | -0.268 | -0.191 | 7.7 cm |
+| hearthfolk f child | 0.35 | -0.216 | -0.146 | 7.0 cm |
+| hearthfolk m child | 0.35 | -0.227 | -0.160 | 6.7 cm |
+| fjordfolk m adult | 0.35 | -0.288 | -0.196 (under his cloak -0.227) | 6.1 cm |
+| fjordfolk f elder, wellfolk f, clanfolk m elder | 1.35 | | | 0.2 cm at most |
+
+- The rolled sleeve a few lines below already counts "as shares of the upper arm" for this reason (`seg`); the 0.2 here, and the +0.05 to +0.95 of the two `_fold` calls in the crook, are board heights still. A share of `seg` should cure it; not tried here.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_elbows | 8f0d6d17 | **FAIL** rc=2 | 58 | 3.2 | 0 |
