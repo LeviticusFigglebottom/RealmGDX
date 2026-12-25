@@ -286,6 +286,33 @@ func _drive(hb: HorseBody, secs: float, dir: Vector3, sprint := false, collect :
 		hb._step(dir, sprint, collect, DT, true)
 
 
+## A hill in steps of half a metre, as the country's ground is: she gallops up it as straight and as fast as if it were smooth.
+func _gate_steps() -> void:
+	var X := Vector3(1, 0, 0)
+	var got: Array[Vector2] = []                # how far she comes in six seconds, and how far aside
+	for how: String in ["smooth", "stepped", "level"]:
+		var steps: Array[StaticBody3D] = []
+		if how != "smooth":
+			var run := 0.5 / tan(deg_to_rad(20.0))
+			for i in 60:                          # (its top is where the ground is at the middle of the step)
+				var top := 0.5 * float(i) + 0.25
+				steps.append(_wall(Vector3(10.0 + run * (float(i) + 0.5), top - 1.0, 0.0), Vector3(run, 2.0, 60.0)))
+		var hb := _horse("hill20")
+		hb.along_ground = how != "level"
+		await physics_frame
+		await physics_frame
+		var aside := 0.0
+		for i in roundi(6.0 / DT):
+			hb._step(X, true, false, DT, true)
+			aside = maxf(aside, absf(hb.global_position.z))
+		got.append(Vector2(hb.global_position.x, aside))
+		hb.free()
+		for s: StaticBody3D in steps:
+			s.free()
+	_ok("WALL", "up a hill of half-metre steps she gallops as up a smooth one, straight on", absf(got[1].x - got[0].x) < 1.0 and got[1].y < 0.1, "%.1f m and %.1f m, %.2f m aside" % [got[1].x, got[0].x, got[1].y])
+	_ok("WALL", "planted: looking level she takes the steps for walls", got[2].x < got[0].x - 3.0 or got[2].y > 0.5, "%.1f m, %.2f m aside" % [got[2].x, got[2].y])
+
+
 ## A yard open toward her, him behind its far wall: she runs in and has to come out again to get to him.
 func _gate_dead_end() -> void:
 	var walls: Array[StaticBody3D] = [_wall(Vector3(20.0, 1.0, 0.0), Vector3(0.4, 2.0, 20.0)), _wall(Vector3(12.0, 1.0, 10.0), Vector3(16.0, 2.0, 0.4)),
@@ -407,6 +434,7 @@ func _run() -> void:
 		return
 	await _gate_wall()
 	await _gate_dead_end()
+	await _gate_steps()
 	if OS.has_environment("WALL_ONLY"):
 		quit(_failed)
 		return

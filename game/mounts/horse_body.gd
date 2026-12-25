@@ -160,6 +160,7 @@ var _fan_dir := Vector3.ZERO
 var _detour_t := 0.0
 var _past_side := 1.0
 var _passing := false
+var along_ground := true            # test_horse_ride plants false: she looks far ahead level
 var sees_walls := true              # test_horse_ride plants false: she looks no farther than her chest
 var _detour_clear := 0.0
 
@@ -666,7 +667,8 @@ func _wall_along(p: Vector3, d: Vector3, up: float) -> bool:
 	return is_finite(_wall_at(p, d, up, BODY_HALF + 0.6))
 
 
-## How far along `d` a wall stands, looking `reach` metres (INF: none).
+## How far along `d` a wall stands, looking `reach` metres (INF: none). Farther than her chest she looks along the ground, and the
+## ground itself is none: it climbs in steps of half a metre, and looked at level a hill was a wall to brake and turn aside for.
 func _wall_at(p: Vector3, d: Vector3, up: float, reach: float) -> float:
 	if not is_inside_tree():
 		return INF
@@ -674,10 +676,17 @@ func _wall_at(p: Vector3, d: Vector3, up: float, reach: float) -> float:
 	if space == null:
 		return INF
 	var from := p + Vector3(0.0, WALL_RAY_Y + up, 0.0)
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + d * reach, 1, exclude))
+	var to := from + d * reach
+	var long := reach > BODY_HALF + 0.65 and along_ground
+	if long:
+		to.y = terrain.ground_y(to.x, to.z) + WALL_RAY_Y + up
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1, exclude))
 	if hit.is_empty() or (hit["normal"] as Vector3).y >= 0.6:
 		return INF
-	return from.distance_to(hit["position"] as Vector3)
+	var at := hit["position"] as Vector3
+	if long and maxf(terrain.ground_y(at.x + d.x * 0.3, at.z + d.z * 0.3), terrain.ground_y(at.x, at.z)) > at.y - 0.15:
+		return INF
+	return Vector2(at.x - from.x, at.z - from.z).length()
 
 
 ## The way she takes when `dir` is asked of her and something no wider than herself stands in it: past it, on the side she began, and
