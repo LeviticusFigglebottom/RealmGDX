@@ -38,3 +38,6 @@ WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for d
 --- Leaked instance, sorted: 1414 in all
    1414 Leaked instance: RefCounted - Reference count: 0
 ```
+
+## Notes
+- A: what stays grows evenly: 17903, 23098, 28270, 33441 objects at the four titles, so about 5180 objects and 9 MB more for each world left; nodes (2108) and resources (3973) do not grow and no orphan node is counted. At exit 5656 bare RefCounted leak, exactly 4 times the 1414 that B leaves after its one valley: 1414 a world, whether it is closed early or left for the title. All of them print as plain 'RefCounted - Reference count: 0', so the list names no class. (Nothing ran beside A. Beside B only the building of a checkout.)
