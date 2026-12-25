@@ -119,12 +119,13 @@ func _colours(who: String, f: FigureSculpt) -> void:
 		check(same_ramp(wear.ramp, skin), "%s: bare hands in another skin than the face" % who)
 		var fm := FigureModel.new()
 		fm.sculpt = f
-		var face := mean_colour(fm.bone_mesh(&"head"), VoxelPalette.Surface.SKIN)
+		var face := bare_face(fm)
 		var own := HandMesh.shade(wear.ramp, HandMesh.FACE_TONE)
 		var hand := mean_colour(fm.hand_mesh(&"open", false))
 		faces.append(face.g / own.g)
 		(hands[bool(f.spec.soft_hands)] as Array).append(Vector2(hand.g / face.g, off_hue(hand, face)))
-		check(absf(hand.g / own.g - float(wear.keep)) < 0.02 and off_hue(hand, own) < 0.02, "%s: a hand of %.2f of the face's own skin, its hue %.2f off" % [who, hand.g / own.g, off_hue(hand, own)])
+		var due := own * float(wear.keep)             # a mesh keeps its colours in steps of 1/255: on dark skin that is a tenth of its blue
+		check(maxf(absf(hand.r - due.r), maxf(absf(hand.g - due.g), absf(hand.b - due.b))) < 0.006, "%s: a hand of %s where %s is due" % [who, hand, due])
 	else:
 		check(f.spec.mats.has(&"glove"), "%s: gloved hands without a glove" % who)
 	var m := FigureModel.new()
@@ -133,6 +134,12 @@ func _colours(who: String, f: FigureSculpt) -> void:
 		var r := mean_colour(m.bone_mesh(StringName(part + "_r")))
 		var l := mean_colour(m.bone_mesh(StringName(part + "_l")))
 		check(alike(r, l), "%s: %s right %s, left %s" % [who, part, r, l])
+
+
+## The skin of the head as it was carved: without the eyes, lids and lips laid on it, whose whites made a dark face paler and bluer.
+static func bare_face(fm: FigureModel) -> Color:
+	var a: Array = fm._grids(true).call(&"bake", PackedInt32Array([FigureOps.bone_index(&"head")]), 1, FigureSculpt.folded(), false)
+	return mean_colour(FigureModel._plain(a), VoxelPalette.Surface.SKIN)
 
 
 ## The face's own colour a little darker, never lighter: a lady's, a child's, a scholar's hands hardly; who works outdoors, more.
