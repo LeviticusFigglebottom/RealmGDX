@@ -1,6 +1,6 @@
-# Result 1225_023500_switch-country_gt6 (part, 1 to come, by GT6)
+# Result 1225_023500_switch-country_gt6 (complete, by GT6)
 - branch: claude/pc-country-on @ 0e188984; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 8
+- **8 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
 
 Taken by GT6, 25 December 02:24 UTC, the nine nobody had named: test_wild_country_places, test_home_land, test_n_roles_e2e, test_wild_road_party, test_wild_country_nests, test_quickload_lets_go, test_shot_as_drawn, test_torch_at_brazier, test_sk_magic_wilds.
 
@@ -22,6 +22,7 @@ They run on 0e188984 (the tip of claude/pc-country-on), which has 5ab585d8 in it
 | test_quickload_lets_go | 0e188984 | pass | 299 | 4.6 | 0 |
 | test_shot_as_drawn | 0e188984 | pass | 281 | 4.3 | 0 |
 | test_torch_at_brazier | 0e188984 | pass | 100 | 4.2 | 0 |
+| test_sk_magic_wilds | 0e188984 | pass | 797 | 4.6 | 0 |
 
 **test_wild_country_places** @ 0e188984 (rc=1, 1112 s)
 ```
