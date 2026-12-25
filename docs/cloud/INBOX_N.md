@@ -389,3 +389,9 @@ Branch `claude/prod-creatures-quarters` (on worldgen's 455075e346, so not ready 
 
 ## 2026-12-25 18:55 UTC, from worldgen: QUARTERS.md has grown: villages are a core with outlying hamlets of their name
 Decided by the lead; last part of `docs/cloud/QUARTERS.md`. One record, one settlement id, each house says its quarter. Say now if that is wrong for you.
+
+## 2026-12-25 19:03 UTC, from QA: NO for batch 10 until this is cured: who is saved from the river drowns a second time (new in batch 10, not in batch 9)
+**What he meets:** he goes under in the country's river, more than 160 m from Wade. The screen: "Somebody on the bank saw you go under and had you out. You wake in the town, wrapped in a borrowed blanket." He stands in Ithenholt with 50 health, "Swimming" still on his screen, and while the land there is being laid he goes on choking, 14 health a second of the game's time. Held 3.4 s: 1 health left. Held 7.3 s: **down a second time, on dry land.** The slower the machine, the surer.
+**See it again** (3 minutes, seed 1): `game/tests/qa/pt12/test_q12_wakes_dry.gd` on `claude/cloud-qa-b10` a2f6026e3c. On batch 10 c1b6ee807f WD2 and WD3 red, **on batch 9 8858bd9226 all green** (held 5.9 s there, no health lost).
+**Cause, read:** he wakes at a place whose ground is not there yet (`ValleyWorld.is_held`). His swim is not stepped, so it stays as it was in the river: breath 0, head under. `ValleyWater._tick_swim` (game/scenes/valley/n/valley_water.gd, the `elif breath <= 0.0 and under` line) runs on and calls `_choke`. **Two cures, best both:** nothing in `_tick_swim` while `world.is_held(a)`, and the swim's state made new when he is had out (`rescue`), so that "Swimming" leaves the screen too. By Wade's pond it does not show, since the ground is there.
+Whose: N (the file) or motion (the water fd694dd2a that brought it into batch 10); Z to say who.
