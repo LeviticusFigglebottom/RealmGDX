@@ -1,5 +1,42 @@
 # STATUS PR
 
+## HANDOFF 25 December, 20:45 UTC (the owner's word: finish and pause; this section wins over all below)
+
+**(a) Branches.** Nothing of this lane lives only in a container.
+| Work | Branch, full sha | Base | State |
+|---|---|---|---|
+| The other three lives | `claude/cloud-pr-lives2` `2298886a37abdbac19c0db75d0bd275a53e1c2e0` | batch 10 10290b4296 | **READY**, named to Z for batch 11 (item 4), in place of f80a9852f |
+| The Old Empire's plots by causes | `claude/cloud-pr-plots` `49e1c689286728d8201d2f4c224ca04e7613ff0f` | the same + lives2 | **needs new Windows DLLs**; its gates: see (b) |
+| The first descent alone | `claude/cloud-pr-below` 4ba65ac8a4 | | inside lives2, nothing to do |
+| Everything older (`-lives`, `-yard`, `-halls`, `-square`, `-true`, `-six` ...) | | | in batches 3 to 10 |
+
+**(b) Proved.**
+- *lives2, on 2298886a37:* every script loads, take over anyone 13. *On f80a9852f7 (one cure earlier):* data tools 112 of 112, story lines 17, theme words 12, hours 8, town 17, town sights 41, own story Dark Age 8, first descent 28, Z's first hour 5. *On 92cdbfdb28 (before the last join of batch 10):* own story Provinces 8 and Frontier 9, Free Cities 13, first evening 11, any sword 11, kin greets 1 and 2, hungry night 13. *On earlier commits of the day:* Wide Country down 16, story marks 4, anchors 3 (two new places), story fight 6, fall in a fight 3, stories journey 18, bots (every choice and ending of both new lines, and of beams and halls after their mends).
+- *Two fresh blind readers:* 5 lives of 6 both, 12 of 12 matched. `docs/cloud/pr/BLIND_5.md`; papers and key beside it.
+- *plots:* a lasting plot against a newcomer's ruler in **11 of 60** Old Empire worlds (3 before), 39 of 240 (13 before), by five wrongs the history does, no new dice (SIM_CONTRACT 20.22). Soak: 5 of 6 within every band; The Wide Country misses three (fire's and player's shift, opening prices), and its histories to year 100 are the same with and without the change. Goldens unchanged. All ten plot suites green on b6c57b962c. On the join: first seeds 9, town sights 41, own story Empire 8, first evening 11, first hour, plot join 27, fallen ruler 7, every script. `data_tools_ci` and `chronicle_ci` on the join are running at this moment; their verdict follows here.
+- **Red:** `test_inn_town` IT2 on lives2, plots and Z's named batch 10 alike: nobody in the Flagon says the town's name (no wrong one either). X has it in its inbox.
+- **Never run or seen:** the core list on any of it; a window, a GPU, a picture (nothing of today has been seen by anybody's eyes); kin greets 3 to 5 and the other lives' kin suites after the teacher's new words; the new stories by keys in the prehistoric theme; the scripted player going below in other worlds; other lanes' suites with a pinned Old Empire seed on the plots' histories.
+
+**(c) Next, in this order**
+1. lives2 in the build; look at it on the PC: the one at the watch fire (Dark Age), at the stakes and on the bridge (Provinces), the man at the arch and the blue cord (Wide Country).
+2. plots: bake both DLLs from its `chronicle/`, then the core list; suites pinned to an Old Empire seed may want another (`world, wild, war, n, w_travel, region, we, life, stories, config_live`). The list is a guess from what moved, not from runs.
+3. A question waits in INBOX_LEAD (19:50): shall being beaten down after dark cost something in a hungry land? Proposed: a log owed at the fire for three evenings.
+4. What both readers want most: **the days round the stories are one and the same day** (arrival, stall, the same three wolves, bed). That is the next piece of this lane, with Y and WE.
+5. Small: two Hamons in one intrigue (`StoryCast` does not look at first names); the man at the rail says "Going under? Then tie one" just after the knot is undone; the walked times of the stories are not measured by foot.
+*The lead's decisions that hold:* no new great line for the Wide Country, only the way down; a town's story is chosen by the world's rules, never by a preset's name; `chronicle/` changes on their own branch; the squares stay open in the middle (`TOWNS_PLAN.md`).
+
+**(d) Traps**
+- Two valley games are the most this kind of box bears (15 GB); a third is killed with rc 137 and proves nothing. Give each a lock.
+- `run.sh`-like wrappers that end in `grep -c` return 1 on success: read the verdict line, not the exit code.
+- A story's stage with `hours` and a clock of one day is lost when he comes to it after that hour: give it two days.
+- Whoever changes `chronicle/` asks `test_first_seeds` again: New Journey's first seeds are found, not chosen.
+- `StoryEngine._rule_of` needs the world's rules in the snapshot (`rules`, `hungry`); without them a wide land passes for a feuding one (TS09 holds it).
+- The scripted player takes the first answer: what stands first on a card is what the blind papers show.
+- The theme files of a line are generated words over structure: a new choice wants its prehistoric words, or TW3 is red.
+
+**(e) Others wait for:** Z for nothing; U may read `PlotLife._put_out` (seeds 6, 7 and 10 of the plots' histories: a banished man is set down 56 m out, inside the town's 75); X for nothing; the lead for (c) 2 and 3.
+
+
 ## 25 December, 19:50 UTC: `claude/cloud-pr-lives2` READY for batch 10
 **`f80a9852f7dcd0740959d9e0840ca749aa6d411e`** = batch 10 10290b4296 + the other three lives. Nothing in `chronicle/`, `gdx/` or the layout of any place.
 - **Dark Age: One Short. Shattered Provinces: Nine to a File. The Wide Country: the first descent happens**, with a man at the arch, three answers at the telling and a next day for each; if he does nothing, she goes herself at noon of the third day.
