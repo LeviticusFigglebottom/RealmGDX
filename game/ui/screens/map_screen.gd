@@ -34,7 +34,7 @@ const GoalMark := preload("res://ui/kit/goal_mark.gd")
 const MARK_KINDS: Array[String] = ["danger", "harvest", "shelter", "cache", "errand"]      # chart_source.gd's
 const ZOOM_LOCAL := &"local"
 const ZOOM_WORLD := &"world"
-const COLUMN_DU := 225.0                 # the column beside the chart, no wider than its words need
+const COLUMN_DU := 264.0                 # the column beside the chart: its words and buttons go on to a second line, they never widen it
 const TOWN_M := 85.0                     # within so much of its green he is in the town
 
 const STRINGS := {
@@ -366,6 +366,7 @@ func select_site(site_id: int) -> bool:
 			clear_error()
 			_render_all()
 			_bring(site_id)
+			_turn_to_chosen()
 			site_selected.emit(player_slot, site_id)
 			return true
 	for p: Dictionary in _chart.get("places", []):
@@ -374,9 +375,20 @@ func select_site(site_id: int) -> bool:
 			clear_error()
 			_render_all()
 			_bring(site_id)
+			_turn_to_chosen()
 			return true
 	set_error("Site %d is not charted on this map." % site_id)
 	return false
+
+
+## The column turns to what is known of the place he has just chosen: where he stands and his marks fill most of it.
+func _turn_to_chosen() -> void:
+	if not is_visible_in_tree():
+		return
+	await get_tree().process_frame                # the words are laid out first
+	var rule := _inspector_box.get_node_or_null("ChosenRule") as Control
+	if rule != null:
+		_inspector_scroll.scroll_vertical = int(rule.position.y)
 
 
 ## The chosen place comes onto the chart when it lies beyond its edge.
@@ -998,7 +1010,7 @@ func _sync_canvas() -> void:
 	_map_canvas.pins = pins
 	_map_canvas.selected_id = _selected_site_id
 	_map_canvas.text_scale = text_scale
-	_map_canvas.words = {"scale": _words("scale"), "you": _words("legend.hero")}
+	_map_canvas.words = {"scale": _words("scale"), "you": _words("legend.hero"), "drawing": _words("drawing")}
 	_map_canvas.name_font = th.get_font("font", "HeadingLabel") if th != null else null
 	_map_canvas.small_font = th.get_font("font", "Label") if th != null else null
 	_map_canvas.set_fog(_chart.get("fog", null))
@@ -1061,12 +1073,14 @@ func _render_inspector() -> void:
 
 
 func _write_inspector() -> void:
-	_inspector_panel.custom_minimum_size.x = COLUMN_DU * lerpf(1.0, text_scale, 0.6)
+	_inspector_panel.custom_minimum_size.x = COLUMN_DU * lerpf(1.0, text_scale, 0.22)
 	_say_where()
 	_offer_survey()
 
 	if _inspector_box.get_child_count() > 0:
-		_inspector_box.add_child(HSeparator.new())
+		var rule := HSeparator.new()
+		rule.name = "ChosenRule"
+		_inspector_box.add_child(rule)
 
 	var site: Dictionary = get_selected_site()
 	if site.is_empty():
@@ -1108,7 +1122,7 @@ func _write_inspector() -> void:
 	var meta_parts: Array[String] = [biome_s, cult_s]
 	if pop_v > 0:
 		meta_parts.append(_words("souls").format({"n": FormatLib.format_int_commas(pop_v)}))
-	if bool(site.get("is_current", false)) or int(site.get("id", 0)) == _current_site_id:
+	if _stands_in(site):
 		meta_parts.append("you are here")
 	var sub := Label.new()
 	sub.theme_type_variation = "SubtitleLabel"
@@ -1251,6 +1265,7 @@ func _offer_survey() -> void:
 		_said("SightWords")
 		var look := Button.new()
 		look.name = "SurveyButton"
+		look.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		look.pressed.connect(func() -> void:
 			land_surveyed.emit(player_slot)
 			_read_chart())
@@ -1358,6 +1373,15 @@ static func where_of(chart: Dictionary) -> String:
 	return _words("stand_in").format({"town": town, "where": said}) if town != "" and not bool(hero.get("below", false)) else said
 
 
+## Is he in this town now? By where he stands, when the chart knows it; else by the realm's own word.
+func _stands_in(site: Dictionary) -> bool:
+	var id := int(site.get("id", 0))
+	var hero: Dictionary = _chart.get("hero", {})
+	if hero.has("at"):
+		return (_chart.get("places", []) as Array).any(func(p: Dictionary) -> bool: return int(p["id"]) == id and (p["at"] as Vector2).distance_to(hero["at"]) < TOWN_M)
+	return bool(site.get("is_current", false)) or id == _current_site_id
+
+
 func _render_local_place(site: Dictionary) -> void:
 	var title := Label.new()
 	title.name = "SelectedSiteTitle"
@@ -1403,6 +1427,7 @@ func _pin_button(at: Vector2, label: String) -> Button:
 		on = on or (p["at"] as Vector2).distance_to(at) < 2.0
 	var btn := Button.new()
 	btn.name = "PinButton"
+	btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	btn.text = _words("btn_del_pin" if on else "btn_add_pin")
 	btn.pressed.connect(func() -> void:
 		if on:

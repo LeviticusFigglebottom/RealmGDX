@@ -39,7 +39,11 @@ var near := false:
 			_free_span = 0.0                     # the two buttons lead back from wherever he has moved the sheet
 		near = v
 		_rows_ok = false
-var ground: RefCounted = null
+var ground: RefCounted = null:           # one that is still being drawn calls when it is there
+	set(g):
+		ground = g
+		if g != null and not g.get(&"ready") and not g.is_connected(&"drawn", _ground_drawn):
+			g.connect(&"drawn", _ground_drawn, CONNECT_ONE_SHOT)
 var finer := Callable()                # (view: Rect2) -> the finer sheets that lie there (chart_ground.gd finer())
 ## {id, name, at, kind (town | dungeon | landmark), rank (0 first), known, crisis}
 var places: Array[Dictionary] = []
@@ -192,6 +196,16 @@ func ask_finer() -> void:
 	_sheet.queue_redraw()
 
 
+func _ground_drawn() -> void:
+	redraw()
+	ask_finer()
+
+
+## The chart is opened before its broad sheet is drawn: what is there of home stands on the paper, and a line says the rest comes.
+func waits() -> bool:
+	return ground != null and not ground.get(&"ready")
+
+
 ## Closer or farther by a step, about the middle of what he sees (keys and controller; the wheel goes by the pointer).
 func zoom_step(by: float) -> void:
 	zoom_at(size * 0.5, by)
@@ -323,7 +337,7 @@ func _lay_out() -> Array[Dictionary]:
 		var to_him := to_canvas(hero["at"]) - size * 0.5
 		var room := (size * 0.5 - Vector2.ONE * 26.0 * k)
 		var edge_at := size * 0.5 + to_him * minf(room.x / maxf(absf(to_him.x), 0.001), room.y / maxf(absf(to_him.y), 0.001))
-		want.append({"what": "hero_off", "at": _beside(edge_at, 17.0 * k, taken), "h": 17.0 * k,
+		want.append({"what": "hero_off", "at": _clear_of(edge_at, 17.0 * k, taken), "h": 17.0 * k,
 			"text": String(words.get("you", "")), "id": 0, "rank": -3, "dir": to_him.normalized()})
 	if not goal.is_empty():
 		var g := to_canvas(goal["at"])
@@ -333,7 +347,7 @@ func _lay_out() -> Array[Dictionary]:
 			var by: Array[Rect2] = taken.duplicate()
 			if not want.is_empty():
 				by.append(Rect2((want[0]["at"] as Vector2) - Vector2.ONE * 19.0 * k, Vector2.ONE * 38.0 * k))
-			pin_at = _beside(pin_at - Vector2(0, 14) * k, 16.0 * k, by) + Vector2(0, 14) * k
+			pin_at = _clear_of(pin_at - Vector2(0, 13) * k, 18.0 * k, by) + Vector2(0, 13) * k
 		want.append({"what": "goal", "at": pin_at, "h": 27.0 * k,
 			"text": String(goal.get("title", "")), "id": 0, "rank": -2, "off": not inside.has_point(g), "dir": (g - inside.get_center()).normalized()})
 	for p: Dictionary in pins:
@@ -615,7 +629,7 @@ func _lay_over(g: RefCounted, alpha: float) -> void:
 	var soft := 0.06
 	var o: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 	var i: Array[Vector2] = [Vector2(soft, soft), Vector2(1.0 - soft, soft), Vector2(1.0 - soft, 1.0 - soft), Vector2(soft, 1.0 - soft)]
-	var on := Color(1, 1, 1, alpha)
+	var on := Color(1, 1, 1, alpha)      # theme-lint: ok (no colour: how far it has faded in)
 	var off := Color(1, 1, 1, 0)
 	_piece(tex, r, i, [on, on, on, on])
 	for k in 4:
@@ -631,7 +645,7 @@ func _piece(tex: Texture2D, r: Rect2, uv: Array[Vector2], col: Array[Color]) -> 
 
 
 ## An arrow at the edge stands off the rose, the scale and whatever else is `taken`: over it, where the edge runs on.
-static func _beside(at: Vector2, h: float, taken: Array[Rect2]) -> Vector2:
+static func _clear_of(at: Vector2, h: float, taken: Array[Rect2]) -> Vector2:
 	for r: Rect2 in taken:
 		if r.intersects(Rect2(at - Vector2.ONE * h, Vector2.ONE * h * 2.0)):
 			at.y = r.position.y - h - 1.0
@@ -757,6 +771,10 @@ func _draw_pen() -> void:
 		for k: Array in [[HALO, 5.0], [INK, 2.0]]:
 			for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 				_pen.draw_line(mid + d * 6.0, mid + d * 17.0, k[0], k[1], true)
+	if waits() and small_font != null:
+		var says := String(words.get("drawing", ""))
+		var px := _px(17.0)
+		_write(_pen, small_font, Vector2((size.x - small_font.get_string_size(says, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x) * 0.5, 22.0 + small_font.get_ascent(px)), says, px, INK)
 	_draw_rose()
 	var sr := _scale_rect()
 	var len_px := _scale_m() / view().size.x * size.x

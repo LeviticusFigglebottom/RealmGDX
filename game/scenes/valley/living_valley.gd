@@ -1614,8 +1614,13 @@ func _fill_map_page() -> void:
 	hud_orchestrator.chart_says = _chart_says
 	var wpins := _map_world_pins()      # PLACES.md: the journey's pins and the waypoint (cloud U part 5: and the map's knowledge, region on or off)
 	host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins), "pins")
-	ChartSource.Ground.of(world, "valley")
-	ChartSource.Ground.of(world, "country")      # null with the region off; its drawing begins now, long before he opens the page
+	var home := ChartSource.Ground.of(world, "valley")      # home first: the page opens on it
+	var country := func() -> void: ChartSource.Ground.of(world, "country")      # null with the region off; begun long before he opens the page
+	if home == null or home.get(&"ready"):
+		country.call()
+	elif not home.has_meta(&"then_country"):
+		home.set_meta(&"then_country", true)
+		home.connect(&"drawn", country, CONNECT_ONE_SHOT)
 	host.with_screen(&"map", func(s: Control) -> void: _bind_chart(s as MapScreen), "chart")
 
 

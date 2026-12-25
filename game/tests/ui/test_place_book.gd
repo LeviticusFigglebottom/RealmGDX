@@ -106,6 +106,17 @@ func _go() -> void:
 	var told := _page_words(page)
 	u.check(told.contains(words) and told.contains(Source.words("legend.heard")) and not told.contains(line), "PB2: the page tells what Marta said and nothing of the place's own", told)
 
+	var scroll := page.find_child("InspectorScroll", true, false) as ScrollContainer
+	var last := (page.find_child("InspectorBody", true, false) as Control).get_child(-1) as Control
+	var head := page.find_child("SelectedSiteTitle", true, false) as Control
+	var shown := func() -> bool:
+		var frame := scroll.get_global_rect()
+		return frame.encloses(head.get_global_rect()) and (head.get_global_rect().position.y < frame.position.y + 60.0 or frame.encloses(last.get_global_rect()))
+	u.check(shown.call(), "PB2: the column has turned to it, so that what was said is read without scrolling", [scroll.scroll_vertical, head.get_global_rect(), scroll.get_global_rect()])
+	scroll.scroll_vertical = 0
+	await _frames(2)
+	u.check(not shown.call(), "PB2 planted: a column left at its top is caught", [head.get_global_rect(), scroll.get_global_rect()])
+
 	# PB6
 	(page.find_child("PinButton", true, false) as Button).pressed.emit()
 	await _frames(3)
@@ -113,7 +124,14 @@ func _go() -> void:
 	u.check(not pin.is_empty() and Vector2(pin["pos"].x, pin["pos"].z).distance_to(h["at"]) < 2.0 and Vector2(pin["pos"].x, pin["pos"].z).distance_to(at[0]) > 3.0, "PB6: his pin stands in the middle of the round, not on the place", [pin, at[0]])
 
 	# PB3
+	var by_ear := func() -> int:
+		page.call(&"_read_chart")
+		return int((page.get(&"_chart") as Dictionary)["hearsay"])
+	var ear0: int = by_ear.call()
+	_tell(id[1], at[1], "that")
+	var ear1: int = by_ear.call()
 	pl.discover(v, id[1], true)
+	u.check(ear1 == ear0 + 1 and int(by_ear.call()) == ear0, "PB3: told of, it is one more by hearsay; seen, it is hearsay no longer", [ear0, ear1, by_ear.call()])
 	var s := _row(id[1])
 	u.check(String(s.get("state", "")) == "seen" and float(s["area"]) == 0.0 and (s["at"] as Vector2).distance_to(at[1]) < 1.0, "PB3: seen, it is on its spot", s)
 	page.call(&"_read_chart")

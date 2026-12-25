@@ -58,7 +58,7 @@ static func read(lv: Node, slot: int, sites: Array) -> Dictionary:
 	if not (out["hero"] as Dictionary).is_empty() and not bool(out["hero"]["below"]):
 		out["sight"] = sight(lv, mk, slot, out["hero"]["at"])
 	out["seen_pct"] = seen_pct(mk, slot, out["ground"].get(&"rect"))
-	out["hearsay"] = mk.open_marks(slot)
+	out["hearsay"] = (out["places"] as Array).filter(func(p: Dictionary) -> bool: return String(p.get("state", "")) == "heard").size()      # what he has only heard of: the pale signs
 	out["sky"] = sky_words(lv, w)
 	return out
 

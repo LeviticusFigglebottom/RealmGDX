@@ -115,7 +115,7 @@ static func finer(world: ValleyWorld, view: Rect2) -> Array[RefCounted]:
 	for g: RefCounted in kept:                        # one beside the wanted one serves until that is drawn
 		if g.rect.intersects(view) and view.size.x < g.rect.size.x * 1.4:
 			out.append(g)
-	if home.rect.intersects(view) and view.size.x < home.rect.size.x * 2.2:
+	if home.rect.intersects(view) and (view.size.x < home.rect.size.x * 2.2 or not whole.ready):
 		out.append(home)
 	out.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.rect.size.x > b.rect.size.x)
 	return out
