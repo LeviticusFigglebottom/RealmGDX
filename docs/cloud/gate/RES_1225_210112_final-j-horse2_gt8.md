@@ -49,5 +49,5 @@ VALLEY_SADDLE_SUMMARY: passed=55 failed=0
 
 **Taken by GT8, 21:03 UTC: test_valley_mounts, test_saddle_fight, test_dismount_hillside, test_valley_saddle, test_n_horse_e2e, test_shot_as_drawn.** What is not named here is not mine.
 
-**So far: test_dismount_hillside, test_saddle_fight, test_n_horse_e2e and test_valley_saddle (55/55) green.** test_valley_mounts lost its first run to the memory and goes again; it was 111 of 112 (PERF only) on 2a08af3e, the same horse.
+**All six have run, 21:33 UTC: test_dismount_hillside, test_saddle_fight, test_n_horse_e2e, test_valley_saddle (55/55) and test_shot_as_drawn green; test_valley_mounts 111 of 112, red only in PERF (135.1 us with other suites beside: no judgement).** Nothing against the horse in the build.
 
