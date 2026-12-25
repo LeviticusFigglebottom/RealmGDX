@@ -3,10 +3,11 @@ extends SceneTree
 ## the way by horse from Belorgard to the second nearest place of the country and back, by the road post's own plan (ValleyRoadTravel.destinations asks
 ## the same ValleySession.plan_settlement_travel), on every day of a year of this journey's weather. He sets out at the hour the game wakes him.
 ## One row a season for its middle day, and what the other days of the season are like. docs/cloud/w/DAY_ENOUGH.md is written from it.
-##   godot --headless --path game --script res://tests/w_travel/probe_w_day_enough.gd -- [seeds=1,2,3,4,5]
+##   godot --headless --path game --script res://tests/w_travel/probe_w_day_enough.gd -- [seeds=1,2,3,4,5] [way=wizard]
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const LETTER_H := 1.0          # a letter brought: from the road in to the one it is for, a talk, and back (measured live)
 const WORK_H := 3.0            # a village's own matter: the middle of what its ways take (data/themes/fantasy/hamlets/matters.json: 2 to 12)
+var wizard := false            # way=wizard: the country the wizard's own pages grow (another five), not Quick Begin's
 const RIDDEN := 0.77           # who rides himself is there in this share of the post's hours (test_w_one_time_live: 2.3 for 3)
 
 
@@ -54,6 +55,7 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):
 			seeds = PackedInt32Array(Array(a.get_slice("=", 1).split(",")).map(func(x: String) -> int: return int(x)))
+		wizard = wizard or a == "way=wizard"
 	for se: String in ["Spring", "Summer", "Autumn", "Winter"]:
 		var l := light(se)
 		print("LIGHT %s: the sun up %s, down %s; the last light gone %s" % [se, clock(l[0]), clock(l[1]), clock(20.6)])
@@ -61,6 +63,28 @@ func _run() -> void:
 	for sd: int in seeds:
 		await _seed(sd)
 	quit(0)
+
+
+## New Journey, the first way to begin, Begin Journey, by their buttons (as town_drive.gd, which the live test uses).
+func _quick(menu: Node, sd: int) -> Dictionary:
+	var got: Array = []
+	menu.connect(&"start_world", func(c: Dictionary) -> void: got.append(c))
+	(menu.find_child("NewGameButton", true, false) as Button).pressed.emit()
+	for _i in 3:
+		await process_frame
+	(menu.find_child("SeedSpin", true, false) as SpinBox).value = sd
+	await process_frame
+	for b: Node in menu.find_child("ExperienceRow", true, false).get_children():
+		if b is Button:
+			(b as Button).pressed.emit()
+			break
+	await process_frame
+	(menu.find_child("WizardQuickBeginButton", true, false) as Button).pressed.emit()
+	for _i in 600:
+		if not got.is_empty():
+			return {"ok": true, "cfg": got[0]}
+		await process_frame
+	return {"ok": false, "error": "Begin Journey began nothing"}
 
 
 func _seed(sd: int) -> void:
@@ -71,14 +95,18 @@ func _seed(sd: int) -> void:
 		await process_frame
 	for c: Dictionary in launcher.menu_node.start_world.get_connections():      # the journey's papers, and no valley behind them
 		launcher.menu_node.start_world.disconnect(c["callable"])
-	var j: Dictionary = FD.wizard_journey(launcher, "old_empire", sd, 0, "market_craft")
+	var j := {}
+	if wizard:
+		j = FD.wizard_journey(launcher, "old_empire", sd, 0, "market_craft")
+	else:
+		j = await _quick(launcher.menu_node, sd)
 	if not bool(j.get("ok", false)):
 		print("SEED %d: %s" % [sd, j.get("error", "")])
 		return
 	var lv := LivingValley.new()
 	lv.session_config = j["cfg"]
 	var s := ValleySession.new()
-	var bt := s.boot(lv._journey_boot_opts({"preset": "old_empire", "seed": sd, "jump_in_year": 0, "config_overrides": (j["cfg"]["overrides"] as Dictionary).duplicate(true), "player_slots": [0]}))
+	var bt := s.boot(lv._journey_boot_opts({"preset": String(j["cfg"]["preset"]), "seed": sd, "jump_in_year": 0, "config_overrides": (j["cfg"]["overrides"] as Dictionary).duplicate(true), "player_slots": [0]}))
 	lv.free()
 	var plan := RegionDesign.plan_for(s, s.active_settlement_id, s.world_seed, {})
 	s.valley_map.adopt_plan(plan["hamlets"], s.chronicle)
