@@ -6,6 +6,7 @@ extends SceneTree
 ##        whose first person works in its trade; every end that a word brings about is reached by asking and by the rows that are open
 ##   HB4  the same for all seven, and every end leaves the village other than it was; its people, the neighbours and the road have words
 ##        for it, no name missing; a week after, not before, somebody who has not gone away has a word; whoever has gone is not to be met
+##   HB5  a notice a day hangs at home from one of the villages: which, whose, where to and what for
 ##   HB6  let be, it ends without him: after ten days, after sixteen when he has asked
 ##   HB8  saved and read back it is the same; one of a matter that is no more is let go
 ##   HB9  planted: a run whose marks are taken away has no way to that end
@@ -149,6 +150,7 @@ func _run() -> void:
 		for e: String in ends:
 			_after_all(ends[e], b, wrong)
 	_gate("HB4", wrong.is_empty(), "all %d matters: every end by word is reached, and every end has its look, its words here, next door and on the road, and a word a week later; the journal alone leads by way of the neighbours to one" % trades.size(), str(wrong))
+	_board(ds2, casts2)
 	_left(all.values()[0])
 	_saved(all)
 	print("HAMLET BOOK: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
@@ -211,6 +213,43 @@ func _after_all(run: Dictionary, b: HamletBook, wrong: Array) -> void:
 			wrong.append("%s: %s gone %s" % [at, role, gone])
 		if role == String(HamletBook.after(run, int(run["end_day"]) + 7)["role"]) and (not hours.has(key) or HamletBook.away(hours[key])):
 			wrong.append("%s: %s has a word and is not to be met" % [at, role])
+
+
+## Thirty days at home of one who never rides out, and of one who takes what hangs there.
+func _board(d: RegionDesign, casts: Dictionary) -> void:
+	var near: Array = d.settlement_recs.map(func(r: Dictionary) -> Dictionary: return _ctx(d, casts, r, 2))
+	var dirs := {}
+	for r: Dictionary in d.settlement_recs:
+		dirs[String(r["hamlet_id"])] = "north"
+	var b := HamletBook.new()
+	var bad: Array = []
+	var kinds: Array = []
+	var most := 0
+	var seen := {}
+	for day in range(3, 33):
+		var got := b.post(0, near, dirs, day, 2)
+		if got.is_empty() or not b.post(0, near, dirs, day, 2).is_empty():
+			bad.append("day %d: %s" % [day, got])
+		kinds.append(got.get("kind", ""))
+		var rows := b.board_rows(0)
+		most = maxi(most, rows.size())
+		for row: Dictionary in rows:
+			seen[row["title"]] = true
+			if str(row).contains("{who") or str(row).contains("{vill") or str(row).contains("{dir") or str(row).contains("{pay") or not String(row["offer"]).contains(String(row["settlement_name"])) or String(row["quest_id"]) == "":
+				bad.append(str(row))
+	var a: Dictionary = b.errands(0).back()
+	a["state"] = "taken"
+	var hours := b.bidden_errands(0, b.bidden(0, 33))
+	var c := HamletBook.new()
+	c.from_dict(0, JSON.parse_string(JSON.stringify(b.to_dict(0))))
+	if not hours.has(a["key"]) or JSON.stringify(c.to_dict(0), "", true) != JSON.stringify(b.to_dict(0), "", true) or not c.post(0, near, dirs, 32, 2).is_empty():
+		bad.append("the one of the errand is not to be met, or the board is not saved as it was")
+	for w: String in ["title", "offer", "why", "label", "say"]:
+		for e: Dictionary in HamletBook.data()["errands"]:
+			a["kind"] = e["id"]
+			if HamletBook.errand_text(a, w).contains("{") or HamletBook.errand_text(a, w) == "":
+				bad.append("%s %s" % [e["id"], w])
+	_gate("HB5", bad.is_empty() and kinds.slice(0, 4) == ["matter", "matter", "errand", "matter"] and seen.size() >= 8, "a notice a day from the villages, the first of them a village's own matter; %d different in 30 days, at most %d at once; saved" % [seen.size(), most], str(bad) + str(kinds))
 
 
 func _left(some: Dictionary) -> void:

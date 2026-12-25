@@ -1447,6 +1447,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_town_crisis_unrest"; Script = "res://tests/townlife/test_town_crisis_unrest.gd" },
         # Cloud Y (G128): the same unrest, found on walking into the town: opened once, told by the first townsman, lived to its end (~20 min).
         @{ Name = "test_place_troubles_journey"; Script = "res://tests/wild/test_place_troubles_journey.gd" },
+        # Cloud MQ (QA AUDIT_9): what sends a newcomer out: the road's last word, the board, the goal line, a small errand (about 15 min).
+        @{ Name = "test_hamlet_board"; Script = "res://tests/hamlets/test_hamlet_board.gd" },
         # Cloud MQ: one hamlet's matter lived by keys from New Journey to a week after its end (about 20 min).
         @{ Name = "test_hamlet_play"; Script = "res://tests/hamlets/test_hamlet_play.gd" },
         @{ Name = "test_place_troubles_journey_2"; Script = "res://tests/wild/test_place_troubles_journey_2.gd" },

@@ -581,9 +581,27 @@ func goal() -> String:
 		# A merchant has work of his own (cloud PR): his shop, not the notice board.
 		var vl := ValleyLife.of(host)
 		var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}
-		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else UiPanelModel.shared_strings().tr_key("hud.goal.free")
-	var cap := int((_r("goal", {}) as Dictionary).get("max_chars", 96))
-	return g if g.length() <= cap else g.left(cap - 1).strip_edges() + "…"
+		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else ValleyHamlets.free_goal(host)      # cloud MQ: by where he stands
+		if g == "":
+			g = UiPanelModel.shared_strings().tr_key("hud.goal.free")
+	return whole(g, int((_r("goal", {}) as Dictionary).get("max_chars", 96)))
+
+
+## As much of `t` as goes into `cap` letters without breaking off: whole sentences, else up to the last comma or word (QA AUDIT_9
+## no. 4: six of six steps of the first story stopped in the middle of one).
+static func whole(t: String, cap: int) -> String:
+	if t.length() <= cap:
+		return t
+	for ends: Array in [[". ", "? ", "! ", ".\" "], ["; ", ": ", ", "]]:
+		var at := -1
+		for e: String in ends:
+			var k := t.rfind(e, cap - e.length() + 1)
+			if k >= 0:
+				at = maxi(at, k + (e.length() - 1 if ends.size() == 4 else 0))
+		if at >= cap / 3:
+			return t.left(at).strip_edges() + ("" if ends.size() == 4 else ".")
+	var w := t.rfind(" ", cap - 1)
+	return t.left(w if w > 0 else cap - 1).strip_edges() + "…"
 
 
 ## "A Land at War" (experiences.json `begins`: at_war): until he has put his hand to a roll the goal is the man who calls for hands

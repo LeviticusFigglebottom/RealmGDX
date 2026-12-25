@@ -25,6 +25,7 @@ static var _data_theme := ""
 static var planted_nothing := false
 
 var _slots: Dictionary = {}       # slot -> {hamlet id -> run}
+var _posts: Dictionary = {}       # slot -> {day (of the last notice), n (how many), errands}
 
 
 # ------------------------------------------------------------------ the data
@@ -198,7 +199,7 @@ func begin(slot: int, ctx: Dictionary) -> Dictionary:
 	var key := RealmRng.hash_string("hamlet:" + hid) & 0x7fffffff
 	var run := {"hid": hid, "id": String(rec["id"]), "matter": String(m["id"]), "state": "seen", "day": int(ctx["day"]), "marks": [], "people": {}, "money": {},
 		"other": String((other["rec"] as Dictionary)["id"]), "sid": str(int(rec.get("settlement_id", 0))), "other_sid": str(int((other["rec"] as Dictionary).get("settlement_id", 0))),
-		"v": {"village": String(rec["name"]), "other": String((other["rec"] as Dictionary)["name"]), "place": String(place["title"]), "head": String(ctx.get("head", ""))},
+		"v": {"village": String(rec["name"]), "other": String((other["rec"] as Dictionary)["name"]), "place": String(place["title"]), "head": String(ctx.get("head", "")), "dir": ""},
 		"place": {"id": String(place["id"]), "cm": [roundi((place["pos"] as Vector3).x * 100.0), roundi((place["pos"] as Vector3).z * 100.0)]},
 		"heard": 0, "end": "", "end_day": -1, "sum": "", "folk_day": -1, "other_day": -1, "road": []}
 	var used: Array = []
@@ -253,6 +254,11 @@ static func fits(run: Dictionary, row: Dictionary) -> bool:
 
 static func open(run: Dictionary) -> bool:
 	return String(run.get("state", "")) in ["seen", "asked"]
+
+
+## Over, by his word or without him. (One whose notice only hangs at home, "posted", is neither open nor over.)
+static func over(run: Dictionary) -> bool:
+	return String(run.get("state", "")) in ["ended", "said"]
 
 
 ## The names, the places and the sums of a run's words. Two of one first name are called by both.
@@ -389,6 +395,115 @@ static func objective(run: Dictionary) -> String:
 	return word("objective", a)
 
 
+# ------------------------------------------------------------------ what hangs on the board at home
+
+## The small errands of the slot, the newest last: [{id, kind, hid, rec, key, name, hours, pay, state (posted, taken, done, lapsed), day, v}].
+func errands(slot: int) -> Array:
+	return _posts.get_or_add(slot, {"day": -1, "n": 0, "errands": []})["errands"]
+
+
+func posts(slot: int) -> Dictionary:
+	errands(slot)
+	return _posts[slot]
+
+
+static func errand_def(kind: String) -> Dictionary:
+	for e: Dictionary in data().get("errands", []):
+		if String(e["id"]) == kind:
+			return e
+	return {}
+
+
+## One notice of today from the country, once a day: a village's own matter while there are any he has not been to, else a small
+## errand to somebody there. `near`: the villages' contexts (as `begin` wants them), the nearest first; `dirs`: hamlet id -> the
+## way there in a word. {kind: "matter" | "errand", hid} of what was posted, {} for none.
+func post(slot: int, near: Array, dirs: Dictionary, day: int, sd: int) -> Dictionary:
+	var p := posts(slot)
+	var rule_n: Dictionary = data().get("notices", {})
+	if near.is_empty() or rule_n.is_empty() or int(p["day"]) >= day or planted_nothing:
+		return {}
+	var first := int(p["day"]) < 0
+	p["day"] = day
+	for e: Dictionary in errands(slot):
+		if String(e["state"]) == "posted" and day - int(e["day"]) >= int(rule_n["stays_days"]):
+			e["state"] = "lapsed"
+	p["errands"] = errands(slot).filter(func(e: Dictionary) -> bool: return String(e["state"]) in ["posted", "taken"] or day - int(e["day"]) < 30)
+	var n := int(p["n"])
+	p["n"] = n + 1
+	var plan: Array = rule_n["first"]
+	var want := String(plan[n]) if n < plan.size() else ("errand" if n % 2 == 0 else "matter")
+	if want == "matter" or first:
+		for ctx: Dictionary in near:
+			if not run_of(slot, String(ctx["rec"]["hamlet_id"])).is_empty():
+				continue
+			var run := begin(slot, ctx)
+			if not run.is_empty():
+				run["state"] = "posted"
+				run["v"]["dir"] = dirs[run["hid"]]
+				return {"kind": "matter", "hid": run["hid"]}
+	return _post_errand(slot, near, dirs, day, sd, n)
+
+
+func _post_errand(slot: int, near: Array, dirs: Dictionary, day: int, sd: int, n: int) -> Dictionary:
+	var kinds: Array = data().get("errands", [])
+	var ctx: Dictionary = near[n % near.size()]
+	var rec: Dictionary = ctx["rec"]
+	var key := RealmRng.hash_string("hamlet_errand:%d" % n) & 0x7fffffff
+	var busy: Array = errands(slot).map(func(e: Dictionary) -> String: return String(e["key"]))
+	for r: Dictionary in runs(slot).values():
+		busy.append_array((r["people"] as Dictionary).values().map(func(x: Dictionary) -> String: return String(x["key"])))
+		busy.append_array((r["talkers"] as Array).map(func(x: Dictionary) -> String: return String(x["key"])))
+	if kinds.is_empty():
+		return {}
+	var start := RealmRng.draw_int_range(sd, 7, RealmRng.STREAM_QST_TWIST, 60, 0, 0, kinds.size() - 1)
+	var d: Dictionary = kinds[(start + n) % kinds.size()]
+	var who := pick(ctx["cast"], d["pick"], [], busy, workhouses(rec), sd, key)
+	if who.is_empty():
+		return {}
+	var span: Array = data()["money"]["errand"]
+	var e := {"id": "e%d" % n, "kind": String(d["id"]), "hid": String(rec["hamlet_id"]), "rec": String(rec["id"]), "sid": str(int(rec.get("settlement_id", 0))), "key": String(who["id"]),
+		"name": String(who["name"]), "hours": hours_of(who, rec), "pay": RealmRng.draw_int_range(sd, key, RealmRng.STREAM_QST_TWIST, 61, 0, int(span[0]), int(span[1])), "state": "posted", "day": day,
+		"v": {"village": String(rec["name"]), "dir": dirs[rec["hamlet_id"]]}}
+	errands(slot).append(e)
+	return {"kind": "errand", "hid": e["hid"]}
+
+
+static func errand_text(e: Dictionary, key: String) -> String:
+	var a: Dictionary = (e["v"] as Dictionary).duplicate()
+	a["who"] = String(e["name"]).get_slice(" ", 0)
+	a["pay"] = VoiceWords.money(int(e["pay"]))
+	a["Dir"] = String(a["dir"]).left(1).to_upper() + String(a["dir"]).substr(1)
+	var t := String(errand_def(String(e["kind"])).get(key, "")).format(a)
+	return t.left(1).to_upper() + t.substr(1) if key == "offer" else t
+
+
+static func errand_objective(e: Dictionary) -> String:
+	return word("errand_objective", {"who": e["name"], "village": e["v"]["village"], "why": errand_text(e, "why")})
+
+
+func errand_by_quest(slot: int, qid: String) -> Dictionary:
+	for e: Dictionary in errands(slot):
+		if qid == QUEST + String(e["id"]):
+			return e
+	return {}
+
+
+## The rows of the notice board (ValleyQuestBoard.notices): a village's matter until he rides there, an errand for its few days.
+func board_rows(slot: int) -> Array:
+	var out: Array = []
+	for run: Dictionary in runs(slot).values():
+		if String(run["state"]) == "posted" or (String(run["state"]) == "asked" and has(run, "notice")):
+			var n: Dictionary = def(run)["notice"]
+			out.append({"quest_id": QUEST + String(run["hid"]), "title": fill(run, String(n["title"])), "offer": fill(run, String(n["offer"])), "objective": objective(run) if open(run) else "",
+				"settlement_id": String(run["sid"]).to_int(), "settlement_name": run["v"]["village"], "accepted": open(run)})
+	for e: Dictionary in errands(slot):
+		if String(e["state"]) in ["posted", "taken"]:
+			out.append({"quest_id": QUEST + String(e["id"]), "title": errand_text(e, "title"), "offer": errand_text(e, "offer"), "objective": errand_objective(e),
+				"settlement_id": String(e["sid"]).to_int(), "settlement_name": e["v"]["village"], "accepted": String(e["state"]) == "taken"})
+	out.reverse()                                   # the newest first
+	return out
+
+
 # ------------------------------------------------------------------ what is left of it
 
 ## Who has a word for him from a week after the end: {role, say, give}; {} before, long after, and once it is said.
@@ -403,13 +518,13 @@ static func after(run: Dictionary, day: int) -> Dictionary:
 ## The props before the workhouse of the hamlet `rec_id`, as the data has them.
 static func look(run: Dictionary, rec_id: String) -> Array:
 	if String(run["id"]) == rec_id:
-		return def(run)["sight"] if open(run) else end_of(run).get("look", [])
-	return end_of(run).get("other_look", []) if String(run["other"]) == rec_id and not open(run) else []
+		return end_of(run).get("look", []) if over(run) else def(run)["sight"]
+	return end_of(run).get("other_look", []) if String(run["other"]) == rec_id and over(run) else []
 
 
 ## What anybody of the hamlet `rec_id` says of it when it is over, "" when it is no business of theirs.
 static func folk(run: Dictionary, rec_id: String) -> String:
-	if open(run):
+	if not over(run):
 		return ""
 	var e := end_of(run)
 	return text_of(run, e.get("folk", "")) if String(run["id"]) == rec_id else (text_of(run, e.get("other", "")) if String(run["other"]) == rec_id else "")
@@ -417,7 +532,7 @@ static func folk(run: Dictionary, rec_id: String) -> String:
 
 ## What its businesses ask more or less for now, in basis points.
 static func price_bp(run: Dictionary, day: int) -> int:
-	return int(end_of(run).get("price_bp", 0)) if not open(run) and day - int(run["end_day"]) <= int(rule("after_days") + rule("after_for")) else 0
+	return int(end_of(run).get("price_bp", 0)) if over(run) and day - int(run["end_day"]) <= int(rule("after_days") + rule("after_for")) else 0
 
 
 ## The hours of a day for those a matter concerns: {resident id: [[from, to, kind, place id], ...]}, at home day and night (`away`)
@@ -425,17 +540,25 @@ static func price_bp(run: Dictionary, day: int) -> int:
 func bidden(slot: int, day: int) -> Dictionary:
 	var out := {}
 	for run: Dictionary in runs(slot).values():
-		var gone: Array = end_of(run).get("gone", []) if not open(run) and day > int(run["end_day"]) else []
+		var gone: Array = end_of(run).get("gone", []) if over(run) and day > int(run["end_day"]) else []
 		var has_word := String(after(run, day).get("role", ""))
-		if open(run) or day - int(run["end_day"]) <= int(rule("after_days") + rule("after_for")):
+		if not over(run) or day - int(run["end_day"]) <= int(rule("after_days") + rule("after_for")):
 			for t: Dictionary in run["talkers"]:
 				out.get_or_add(String(t["key"]), t["hours"])
 		for role: String in (run["people"] as Dictionary):
 			var p: Dictionary = run["people"][role]
 			if role in gone:
 				out[String(p["key"])] = [[0, 24, "home", String(p["home"])]]
-			elif (open(run) or role == has_word) and not (out.has(String(p["key"])) and away(out[String(p["key"])])):
+			elif (not over(run) or role == has_word) and not (out.has(String(p["key"])) and away(out[String(p["key"])])):
 				out[String(p["key"])] = p["hours"]
+	return out
+
+
+## (A person of a small errand keeps hours for it too.)
+func bidden_errands(slot: int, out: Dictionary) -> Dictionary:
+	for e: Dictionary in errands(slot):
+		if String(e["state"]) in ["posted", "taken"]:
+			out.get_or_add(String(e["key"]), e["hours"])
 	return out
 
 
@@ -526,6 +649,17 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 			for l: String in pair:
 				if l.length() > 30:
 					errs.append("%s: too long to be called: %s" % [id, l])
+		for k: String in ["title", "offer"]:
+			if String((m.get("notice", {}) as Dictionary).get(k, "")) == "":
+				errs.append("%s: no notice of it" % id)
+		if not String((m.get("notice", {}) as Dictionary).get("offer", "")).contains("{village}") or not String((m.get("notice", {}) as Dictionary).get("offer", "")).contains("{dir}"):
+			errs.append("%s: its notice does not say where" % id)
+	for e: Dictionary in d.get("errands", []):
+		for k: String in ["pick", "title", "offer", "why", "label", "say"]:
+			if not e.has(k):
+				errs.append("errand %s: no %s" % [e.get("id", "?"), k])
+		if not String(e.get("offer", "")).containsn("{dir}") or not String(e.get("offer", "")).contains("{pay}"):
+			errs.append("errand %s: it does not say where or what for" % e.get("id", "?"))
 	return errs
 
 
@@ -545,6 +679,7 @@ func on_join_slot(_s: int, _person_id: int = 0, _tick: int = 0) -> void:
 
 func on_leave_slot(s: int) -> void:
 	_slots.erase(s)
+	_posts.erase(s)
 
 
 ## Before a load (ValleySession.load_valley): a save from before this must not keep the journey being left.
@@ -552,12 +687,13 @@ static func begin_load(session: Object) -> void:
 	var b := HamletBook.of(session)
 	if b != null:
 		b._slots.clear()
+		b._posts.clear()
 
 
 func to_dict(s: int = -1) -> Dictionary:
-	if s < 0 or not _slots.has(s) or (_slots[s] as Dictionary).is_empty():
+	if s < 0 or ((_slots.get(s, {}) as Dictionary).is_empty() and not _posts.has(s)):
 		return {}
-	return {"schema_version": SCHEMA_VERSION, "runs": (_slots[s] as Dictionary).duplicate(true)}
+	return {"schema_version": SCHEMA_VERSION, "runs": runs(s).duplicate(true), "posts": posts(s).duplicate(true)}
 
 
 func from_dict(s: Variant, d: Variant = null) -> Dictionary:
@@ -566,6 +702,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	if not (d is Dictionary):
 		return {"ok": false, "error": "PLYR[%d].hamlets is not a Dictionary" % int(s)}
 	_slots.erase(int(s))
+	_posts.erase(int(s))
 	var dd: Dictionary = d
 	if dd.is_empty():
 		return {"ok": true, "error": ""}
@@ -577,6 +714,10 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 		if r is Dictionary and _sound(r):                     # a matter this version no longer has is let go
 			rs[String(h)] = r
 	_slots[int(s)] = rs
+	var ps: Variant = PleaBook._whole(dd.get("posts", {}))
+	if ps is Dictionary and (ps as Dictionary).get("errands") is Array and (ps as Dictionary).has_all(["day", "n"]):
+		ps["errands"] = (ps["errands"] as Array).filter(func(e: Variant) -> bool: return e is Dictionary and not errand_def(String((e as Dictionary).get("kind", ""))).is_empty() and (e as Dictionary).has_all(["id", "hid", "rec", "sid", "key", "name", "hours", "pay", "state", "day", "v"]))
+		_posts[int(s)] = ps
 	return {"ok": true, "error": ""}
 
 

@@ -3,6 +3,7 @@ extends "res://tests/stories/story_play_lib.gd"
 ## He follows the roads by held W, asks with E, answers with the number keys, and goes where the journal's goal sends him.
 
 var roads: AStar2D = null
+var road_n := 0                       # the points before this are roads, those after it village streets
 var walked_m := 0.0
 var stopped := 0                      # how often somebody or something on the way had to be answered
 var heard: Array[String] = []         # every line a resident of a hamlet said to him
@@ -34,6 +35,9 @@ func _lay_roads() -> void:
 	for rec: Dictionary in recs():               # and the streets of the villages
 		for st: Dictionary in rec["streets"]:
 			ways.append(st["points"])
+	road_n = 0
+	for poly: PackedVector2Array in d.road_splines.values():
+		road_n += poly.size()
 	for poly: PackedVector2Array in ways:
 		for i in poly.size():
 			roads.add_point(n, poly[i])
@@ -46,11 +50,11 @@ func _lay_roads() -> void:
 		var pa := roads.get_point_position(a)
 		roads.set_point_disabled(a, true)
 		for b: int in ends:
-			if b != a and roads.get_point_position(b).distance_to(pa) < 9.0:
+			if b != a and roads.get_point_position(b).distance_to(pa) < 14.0:
 				roads.connect_points(a, b)
 		var c := roads.get_closest_point(pa)
 		roads.set_point_disabled(a, false)
-		if c >= 0 and roads.get_point_position(c).distance_to(pa) < 9.0:
+		if c >= 0 and roads.get_point_position(c).distance_to(pa) < 25.0:
 			roads.connect_points(a, c)
 
 
@@ -66,6 +70,11 @@ func travel(to: Vector3, stop := 3.0, max_s := 420.0) -> float:
 		var a := roads.get_closest_point(me)
 		var b := roads.get_closest_point(goal2)
 		var path := roads.get_point_path(a, b)
+		if path.is_empty():                   # a lane that meets no road: the roads alone
+			for i in range(road_n, roads.get_point_count()):
+				roads.set_point_disabled(i, true)
+			path = roads.get_point_path(roads.get_closest_point(me), roads.get_closest_point(goal2))
+			print("  no way by the lanes from %s to %s, by the roads %d points" % [str(me.round()), str(goal2.round()), path.size()])
 		var last := Vector2.INF
 		for q: Vector2 in path:
 			if last == Vector2.INF or q.distance_to(last) >= 12.0:

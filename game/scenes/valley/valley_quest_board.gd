@@ -287,6 +287,11 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		if int(a.days_remaining) != int(b.days_remaining):
 			return int(a.days_remaining) < int(b.days_remaining)
 		return String(a.quest_id) < String(b.quest_id))
+	if sid == AwayTown.home_of(session):                 # cloud MQ: a word from the villages, right below the first (the card shows five)
+		var i := mini(1, out.size())
+		for row: Dictionary in ValleyHamlets.notices(session, slot).slice(0, 2):
+			out.insert(i, row)
+			i += 1
 	return out
 
 
@@ -342,6 +347,8 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 		return r3
 	if quest_id.begins_with(STORY_PREFIX):               # the one who posted it tells the rest: the journal and the map say where
 		return {"ok": StoryEngine.of(session).take_up(slot, quest_id.trim_prefix(STORY_PREFIX)), "quest_id": quest_id, "source": "story"}
+	if quest_id.begins_with(HamletBook.QUEST):           # cloud MQ: a village's own notice, met there
+		return ValleyHamlets.accept(session, slot, quest_id)
 	if quest_id.begins_with(WaysDown.PREFIX):            # cloud PR: the journal says whom to hear out
 		var heard := WaysDown.hear(session, slot, quest_id.trim_prefix(WaysDown.PREFIX)) and WaysDown.write_journal(session, slot)
 		return {"ok": heard, "quest_id": quest_id, "source": "below", "error": "" if heard else "no such notice"}

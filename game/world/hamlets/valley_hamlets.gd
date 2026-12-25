@@ -13,6 +13,7 @@ const NAME := "hamlets"
 const ID := "hamlets:"
 const ASK := "hamlet:ask:"
 const DO := "hamlet:do:"
+const ERRAND := "hamlet:errand:"
 const POLL_S := 1.0
 const REACH_M := 2.6
 const CALL_M := 11.0
@@ -109,6 +110,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_in = _hamlet_at(lv, at)
 	if _in != was and _in != "":
 		enter(lv, _in)
+	_post(lv)
 	sync(lv)
 	_call(lv)
 	_overheard(lv, body)
@@ -128,6 +130,10 @@ func _hamlet_at(lv: Node, at: Vector2) -> String:
 func enter(lv: Node, hid: String) -> Dictionary:
 	var b := book(lv)
 	var have := b.run_of(_slot(lv), hid)
+	if String(have.get("state", "")) == "posted":          # he comes of himself, or took the notice for hearsay
+		have["state"] = "seen"
+		have["day"] = today(lv)
+		log.append({"day": have["day"], "hid": hid, "what": "seen", "matter": have["matter"]})
 	if not have.is_empty():
 		return have
 	var ctx := context(lv, hid)
@@ -270,6 +276,12 @@ static func _ground(lv: Node, p: Vector2) -> Vector3:
 ## QuestWhere: {"at": {pos, person, tall}} of the journal entry `qid`, {} when it is none of these.
 static func quest_at(lv: Node, slot: int, qid: String) -> Dictionary:
 	var b := book(lv)
+	var e := b.errand_by_quest(slot, qid) if b != null else {}
+	if not e.is_empty():
+		var as_run := {"id": e["rec"], "other": e["rec"], "people": {"who": {"key": e["key"], "far": 0, "hours": e["hours"]}}}
+		var x := agent(lv, String(e["key"]))
+		var seen := x != null and x.phase != SettlementCrowd.PH_INDOORS
+		return {"at": {"pos": person_pos(lv, as_run, "who"), "person": seen, "tall": 1.7 if seen else 0.0}} if String(e["state"]) == "taken" else {}
 	var run := b.run_by_quest(slot, qid) if b != null else {}
 	if run.is_empty() or String(run["state"]) != "asked" or of(lv) == null:
 		return {}
@@ -277,6 +289,146 @@ static func quest_at(lv: Node, slot: int, qid: String) -> Dictionary:
 	var a: SettlementCrowd.Agent = null if String(g["who"]) == HamletBook.TRACE else agent(lv, String(run["people"][String(g["who"])]["key"]))
 	var there := a != null and a.phase != SettlementCrowd.PH_INDOORS
 	return {"at": {"pos": goal_pos(lv, run), "person": there, "tall": 1.7 if there else 0.0}}
+
+
+# ------------------------------------------------------------------ what hangs on the board at home, and the way out
+
+## Once a day, when nobody guides him any more and he is at home: a notice from one of the villages (HamletBook.post), the nearest first.
+func _post(lv: Node) -> void:
+	var b := book(lv)
+	var slot := _slot(lv)
+	if _in != "" or today(lv) <= int(b.posts(slot)["day"]) or guided(lv):
+		return
+	var near: Array = []
+	var dirs := {}
+	for t: SettlementCrowd.Town in _by_nearness(lv, HOME):
+		var ctx := context(lv, String(t.rec["hamlet_id"]))
+		if not ctx.is_empty():
+			near.append(ctx)
+			dirs[String(t.rec["hamlet_id"])] = _dir(lv, HOME, t.rec["pos"])
+	var got := b.post(slot, near, dirs, today(lv), _session(lv).world_seed)
+	if not got.is_empty():
+		log.append({"day": today(lv), "hid": got["hid"], "what": "posted", "kind": got["kind"]})
+
+
+const HOME := Vector2.ZERO
+
+
+static func guided(lv: Node) -> bool:
+	var o := lv.get_node_or_null("ValleyOrientation") as ValleyOrientation
+	if o == null or o.line() == null:
+		return false
+	return not o.line().has_slot(_slot(lv)) or o.line().is_active(_slot(lv)) or o.line().offer_pending(_slot(lv))      # (no slot: it has not begun to ask)
+
+
+static func _by_nearness(lv: Node, at: Vector2) -> Array:
+	var sc := SettlementTalk.crowd_of(lv)
+	var out: Array = sc.towns.duplicate() if sc != null else []
+	out.sort_custom(func(a: SettlementCrowd.Town, b: SettlementCrowd.Town) -> bool: return (a.rec["pos"] as Vector2).distance_to(at) < (b.rec["pos"] as Vector2).distance_to(at))
+	return out
+
+
+## "north-west": the way from one place to another in a word.
+static func _dir(lv: Node, from: Vector2, to: Vector2) -> String:
+	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	return vp._dir_word(Vector3(from.x, 0.0, from.y), Vector3(to.x, 0.0, to.y)) if vp != null else ""
+
+
+## ValleyQuestBoard.notices: the rows that hang there for `slot`.
+static func notices(session: Object, slot: int) -> Array:
+	var b := HamletBook.of(session)
+	return (b.board_rows(slot) if b != null else []).map(func(r: Dictionary) -> Dictionary:
+		return r.merged({"source": NAME, "clock": HamletBook.word("posted", {"village": r["settlement_name"]}), "days_remaining": 3, "stage": "simmer", "local": true}))
+
+
+## ValleyQuestBoard.accept: taken from the board, the journal says whom to see there.
+static func accept(session: Object, slot: int, qid: String) -> Dictionary:
+	var b := HamletBook.of(session)
+	var run := b.run_by_quest(slot, qid)
+	var tick := int(session.get(&"chronicle").call(&"get_tick"))
+	if not run.is_empty() and String(run["state"]) in ["posted", "seen"]:
+		run["state"] = "asked"
+		run["day"] = tick / 1440
+		HamletBook.mark(run, "notice")
+		_enter_journal(session, slot, run, tick)
+		return {"ok": true, "quest_id": qid, "source": NAME}
+	var e := b.errand_by_quest(slot, qid)
+	if e.is_empty() or String(e["state"]) != "posted":
+		return {"ok": false, "error": "no such notice", "quest_id": qid}
+	e["state"] = "taken"
+	var ql: PlayerQuestLog = session.get(&"quest_log")
+	ql.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "errand", "settlement_id": String(e["sid"]).to_int(), "settlement_name": e["v"]["village"], "player_linked": true,
+		"surfaces": {"title": HamletBook.errand_text(e, "title"), "objective": HamletBook.errand_objective(e), "journal_full": HamletBook.errand_text(e, "offer")}, "clock": {"days_remaining": 14}}, tick)
+	ql.pin_quest(slot, qid)
+	return {"ok": true, "quest_id": qid, "source": NAME}
+
+
+func _errand_done(lv: Node, slot: int, key: String, id: String, resp: Dictionary) -> Dictionary:
+	var s := _session(lv)
+	var e := book(lv).errand_by_quest(slot, HamletBook.QUEST + id)
+	if e.is_empty() or String(e["state"]) != "taken" or String(e["key"]) != key:
+		return {}
+	e["state"] = "done"
+	ValleyManor.of(s).purse_move(slot, int(e["pay"]))
+	var paid := HamletBook.word("errand_paid", {"title": HamletBook.errand_text(e, "title"), "pay": VoiceWords.money(int(e["pay"]))})
+	s.quest_log.complete_quest(slot, HamletBook.QUEST + id, _tick(s), paid, [], true, slot)
+	ValleyFirstHour.tell(lv, paid, "story")
+	log.append({"day": today(lv), "hid": e["hid"], "what": "errand", "kind": e["kind"]})
+	var out := resp.duplicate(true)
+	out["lines"] = [{"who": int(resp.get("npc", 0)), "text": HamletBook.errand_text(e, "say"), "kind": "deed"}]
+	out["menu"] = (resp.get("menu", []) as Array).filter(func(m: Dictionary) -> bool: return String(m.get("id", "")) != ERRAND + id)
+	return out
+
+
+## The last word of the guided road: a village, the way there, and why anybody would go. "" where the country is closed.
+static func way_out(lv: Node) -> String:
+	return _words_of_nearest(lv, "out_there")
+
+
+static func _words_of_nearest(lv: Node, key: String) -> String:
+	if SettlementTalk.crowd_of(lv) == null or book(lv) == null:
+		return ""
+	for t: SettlementCrowd.Town in _by_nearness(lv, HOME):
+		var m := HamletBook.matter_of_trade(String(t.rec["trade"]))
+		if not m.is_empty() and String(book(lv).run_of(_slot(lv), String(t.rec["hamlet_id"])).get("state", "posted")) == "posted":
+			return HamletBook.word(key, {"village": t.rec["name"], "dir": _dir(lv, HOME, t.rec["pos"]), "breath": m["breath"]})
+	return ""
+
+
+## The edge of the village the free goal line names, INF when it names none of them (ValleyStories._wayfind: the compass).
+static func free_point(lv: Node, goal: String) -> Vector3:
+	var words := free_goal(lv)
+	if words == "" or of(lv)._in != "" or not words.begins_with(goal.trim_suffix("…").trim_suffix(".")):
+		return Vector3.INF
+	for t: SettlementCrowd.Town in SettlementTalk.crowd_of(lv).towns:
+		if words.contains(String(t.rec["name"])):
+			return _ground(lv, t.rec["arrival"])
+	return Vector3.INF
+
+
+const HOME_M := 170.0
+
+
+## The goal line of one who has nothing in hand, by where he stands: a village and what is on everybody's mind there; the road and
+## where it goes; at home the village he has not been to, and why he would go. "" when nothing is known (the line's old words).
+static func free_goal(lv: Node) -> String:
+	var hero := _hero(lv)
+	var vh := of(lv)
+	if hero == null or vh == null or book(lv) == null or SettlementTalk.crowd_of(lv) == null or guided(lv):
+		return ""
+	var at := _flat(hero.global_position)
+	if vh._in != "":
+		var run := book(lv).run_of(_slot(lv), vh._in)
+		for t: SettlementCrowd.Town in SettlementTalk.crowd_of(lv).towns:
+			if String(t.rec["hamlet_id"]) == vh._in:
+				return HamletBook.word("free_here" if HamletBook.open(run) else "free_here_done", {"village": t.rec["name"], "about": HamletBook.def(run).get("about", "")})
+	if at.distance_to(HOME) < HOME_M:
+		return _words_of_nearest(lv, "free_home")
+	var near := _by_nearness(lv, at)
+	if near.is_empty() or (near[0].rec["pos"] as Vector2).distance_to(at) > at.distance_to(HOME) * 3.0:
+		return ""
+	var d := (near[0].rec["pos"] as Vector2).distance_to(at)
+	return HamletBook.word("free_road", {"village": near[0].rec["name"], "dir": _dir(lv, at, near[0].rec["pos"]), "dist": roundi(d / 0.7 / 100.0) * 100})
 
 
 # ------------------------------------------------------------------ what he overhears
@@ -372,8 +524,11 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 				rows.append_array(_way_rows(run, role))
 			if (role != "" and (int(run["people"][role]["far"]) == 0 or String(run["state"]) == "asked")) or (role == "" and String(run["id"]) == rec_id):
 				rows.append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))})
-		elif opening:
+		elif opening and HamletBook.over(run):
 			vh._speaks_of_it(lv, run, rec_id, role, day, lines, int(resp.get("npc", 0)))
+	for e: Dictionary in b.errands(slot):
+		if String(e["state"]) == "taken" and String(e["key"]) == key:
+			rows.append({"id": ERRAND + String(e["id"]), "label": HamletBook.errand_text(e, "label")})
 	resp["lines"] = lines
 	if rows.is_empty() or narrow:                         # a narrower talk (who they know, an arrest) has no room for a row of ours
 		return resp
@@ -407,6 +562,8 @@ func _speaks_of_it(lv: Node, run: Dictionary, rec_id: String, role: String, day:
 ## One of the rows above chosen: the talk's next response, {} when it is not ours.
 static func answer(lv: Node, slot: int, rec_id: String, key: String, choice: String, resp: Dictionary) -> Dictionary:
 	var vh := of(lv)
+	if vh != null and choice.begins_with(ERRAND):
+		return vh._errand_done(lv, slot, key, choice.trim_prefix(ERRAND), resp)
 	if vh == null or not (choice.begins_with(ASK) or choice.begins_with(DO)):
 		return {}
 	var run := book(lv).run_of(slot, choice.trim_prefix(ASK).trim_prefix(DO).get_slice(":", 0))
@@ -463,14 +620,19 @@ func act(lv: Node, run: Dictionary, role: String, id: String) -> String:
 func _journal(lv: Node, run: Dictionary) -> void:
 	var s := _session(lv)
 	var slot := _slot(lv)
-	var qid := HamletBook.QUEST + String(run["hid"])
-	if s.quest_log.accepted_entry(slot, qid).is_empty():
-		s.quest_log.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": String(run["sid"]).to_int(),
-			"settlement_name": run["v"]["village"], "player_linked": true, "surfaces": {"title": HamletBook.word("journal", HamletBook.args(run)), "objective": HamletBook.objective(run),
-			"journal_full": HamletBook.word("seen", HamletBook.args(run))}, "clock": {"days_remaining": int(HamletBook.rule("asked_days"))}}, _tick(s))
-		s.quest_log.pin_quest(slot, qid)
+	if s.quest_log.accepted_entry(slot, HamletBook.QUEST + String(run["hid"])).is_empty():
+		_enter_journal(s, slot, run, _tick(s))
 	elif HamletBook.open(run):
-		s.quest_log.set_objective(slot, qid, HamletBook.objective(run))
+		s.quest_log.set_objective(slot, HamletBook.QUEST + String(run["hid"]), HamletBook.objective(run))
+
+
+static func _enter_journal(session: Object, slot: int, run: Dictionary, tick: int) -> void:
+	var qid := HamletBook.QUEST + String(run["hid"])
+	var ql: PlayerQuestLog = session.get(&"quest_log")
+	ql.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": String(run["sid"]).to_int(),
+		"settlement_name": run["v"]["village"], "player_linked": true, "surfaces": {"title": HamletBook.word("journal", HamletBook.args(run)), "objective": HamletBook.objective(run),
+		"journal_full": HamletBook.word("seen", HamletBook.args(run))}, "clock": {"days_remaining": int(HamletBook.rule("asked_days"))}}, tick)
+	ql.pin_quest(slot, qid)
 
 
 # ------------------------------------------------------------------ what lies outside (the interact key)
@@ -581,7 +743,7 @@ func _on_card_choice(id: String) -> void:
 ## to a house nobody sees them leave. Called again whenever it is another list: another day, an end, a load.
 func _call(lv: Node) -> void:
 	var sc := SettlementTalk.crowd_of(lv)
-	var all := book(lv).bidden(_slot(lv), today(lv))
+	var all := book(lv).bidden_errands(_slot(lv), book(lv).bidden(_slot(lv), today(lv)))
 	for t: SettlementCrowd.Town in sc.towns:
 		var pre := String(t.rec["id"]) + "_p"
 		var here := {}
@@ -600,7 +762,7 @@ static func road_line(lv: Node, teller: String) -> String:
 	var day := today(lv)
 	for run: Dictionary in b.runs(_slot(lv)).values():
 		var told: Array = run["road"]
-		if HamletBook.open(run) or day <= int(run["end_day"]) or day - int(run["end_day"]) > int(HamletBook.rule("road_days")) or told.size() >= 2 or told.has(teller):
+		if not HamletBook.over(run) or day <= int(run["end_day"]) or day - int(run["end_day"]) > int(HamletBook.rule("road_days")) or told.size() >= 2 or told.has(teller):
 			continue
 		told.append(teller)
 		var text := HamletBook.text_of(run, HamletBook.end_of(run)["road"])

@@ -32,9 +32,21 @@
   "debt": [
    40,
    70
+  ],
+  "errand": [
+   20,
+   35
   ]
  },
  "words": {
+  "posted": "From {village}",
+  "out_there": "In {village}, {dir} of here, {breath}. Their notice hangs on the board.",
+  "free_home": "{village}, {dir} of here: {breath}. Ask on the board, or go and see.",
+  "free_here": "{village}: {about} is on everybody's mind. Ask anybody.",
+  "free_here_done": "{village}: talk to people, or go through the doors that stand open.",
+  "free_road": "The road to {village}: {dist} paces {dir}.",
+  "errand_objective": "{who}, in {village}: {why}.",
+  "errand_paid": "{title}: done, and {pay} for it.",
   "ask": "Ask about {about}",
   "hint_head": "Even {head} has asked, and got no further.",
   "trace_prompt": "[@interact] Look at {thing}",
@@ -51,6 +63,112 @@
   "called": "{who} would like a word with you.",
   "done": "{title}: settled."
  },
+ "notices": {
+  "first": [
+   "matter",
+   "matter",
+   "errand",
+   "matter"
+  ],
+  "stays_days": 3,
+  "at_most": 2
+ },
+ "errands": [
+  {
+   "id": "letter",
+   "pick": [
+    "home"
+   ],
+   "title": "A letter nobody will carry",
+   "offer": "It has lain at the Flagon for nine days, and it's for {who} in {village}, {dir} of here. {pay} on delivery. It isn't heavy. It only looks at you.",
+   "why": "a letter from the Flagon is for {who}",
+   "label": "There's a letter for you.",
+   "say": "{who} reads it standing. \"It's from my brother. He says I mustn't open the other letter.\" A long look at you, and at your pockets. \"What other letter?\""
+  },
+  {
+   "id": "scythe",
+   "pick": [
+    "home",
+    "elder"
+   ],
+   "title": "One whetstone, borrowed",
+   "offer": "From {who} of {village}, two years ago. We're ashamed to bring it back ourselves. Whoever goes {dir} anyway: {pay}, and not a word about who it was.",
+   "why": "somebody's ashamed to bring back {who}'s whetstone",
+   "label": "I've brought your whetstone back.",
+   "say": "\"Two years!\" {who} weighs it in one hand. \"I bought another.\" The thumb goes along the edge of it. \"This was the better one. Who had it? No. Don't tell me, or I'll have to stop liking them.\""
+  },
+  {
+   "id": "alive",
+   "pick": [
+    "elder",
+    "home"
+   ],
+   "title": "Is {who} still alive?",
+   "offer": "My aunt in {village} writes every month. This month nothing came. {Dir} of here, half a day there and back. {pay} for a true answer.",
+   "why": "somebody here wants to know whether {who} is alive",
+   "label": "They want to know whether you're alive.",
+   "say": "\"I'd nothing to say this month,\" says {who}. \"Is that forbidden?\" You both think about it. \"Tell them I'm dead. No, don't. They'd come.\""
+  },
+  {
+   "id": "bet",
+   "pick": [
+    "inn",
+    "home"
+   ],
+   "title": "To settle a bet",
+   "offer": "Does the innkeeper of {village} water the beer, or is that the river? Two of us have stopped speaking over it. Ask {who}, {dir} of here, to the face. {pay} from the loser.",
+   "why": "two people here have a bet about {who}'s beer",
+   "label": "Do you water the beer?",
+   "say": "{who} puts the jug down, very gently. \"Who's asking? The fat one or the one with the ear?\" You say that you can't tell. \"Then you may tell them this: yes. But only for the two of them.\""
+  },
+  {
+   "id": "hat",
+   "pick": [
+    "home"
+   ],
+   "title": "The wrong hat",
+   "offer": "After the last market I went home to Belorgard with somebody else's hat. Mine is green. This one belongs to {who} of {village}, {dir} of here: it's in the lining. {pay}, and bring me word how mine is.",
+   "why": "{who}'s hat has been hanging in the wrong town",
+   "label": "Is this your hat?",
+   "say": "\"So that's where it was.\" {who} is wearing a green one and makes no move to take it off. \"Tell him his fits me better. He can keep mine. Tell him we've both improved.\""
+  },
+  {
+   "id": "tooth",
+   "pick": [
+    "work",
+    "home"
+   ],
+   "title": "A warning for {who}",
+   "offer": "The tooth-puller sets out for {village} tomorrow, and {who} is on his list. We think it only fair that somebody should walk {dir} and say so. {pay}. The tooth-puller mustn't hear of this.",
+   "why": "the tooth-puller has {who} on his list",
+   "label": "The tooth-puller's coming. Tomorrow.",
+   "say": "{who} shuts the mouth at once and doesn't open it again. There's some pointing: at you, at the heart, at a purse. Then {who} goes in, and you hear a bolt."
+  },
+  {
+   "id": "wedding",
+   "pick": [
+    "home",
+    "inn"
+   ],
+   "title": "A wedding, and no answer",
+   "offer": "We invited the whole of {village}. Nobody has answered. Are we to bake for forty or for four? {who} would know, {dir} of here. {pay}, and a place at the table.",
+   "why": "a wedding here still waits for {village}'s answer",
+   "label": "Are you coming to the wedding or not?",
+   "say": "\"But we answered!\" says {who}. \"We told your cousin.\" Whose cousin? {who} thinks, and goes rather pale. \"Somebody's cousin. He ate with us. He stayed for four days. Forty, tell them. Say forty.\""
+  },
+  {
+   "id": "recipe",
+   "pick": [
+    "elder",
+    "home"
+   ],
+   "title": "Wanted: a secret",
+   "offer": "The cheese from {village} is better than ours, and it's the same cow. Whoever gets it out of {who}, {dir} of here, how it's done, has {pay} from me and may name the first wheel.",
+   "why": "somebody here would give a lot for {who}'s secret",
+   "label": "How do you make that cheese?",
+   "say": "{who} looks up the street and down it. \"We forget it,\" whispers {who}. \"In the cellar. That's all. My mother forgot one, and hers did. You have to really forget it, mind. It can tell.\""
+  }
+ ],
  "matters": [
   {
    "id": "black_rye",
@@ -471,7 +589,12 @@
       "give": 0
      }
     }
-   }
+   },
+   "notice": {
+    "title": "Who can open a barred door?",
+    "offer": "The granary of {village} is barred, the harvest was good, and nobody will say why. We ask for somebody with two legs and no cousins here. {mother}, {village}, {dir} of Belorgard."
+   },
+   "breath": "they've barred their granary, and nobody says why"
   },
   {
    "id": "cut_nets",
@@ -877,7 +1000,12 @@
       "give": 0
      }
     }
-   }
+   },
+   "notice": {
+    "title": "Three nets in three nights",
+    "offer": "Cut, not torn. Everybody in {village} knows who did it, and everybody knows somebody different. We ask for a stranger. {fisher}, {village}, {dir} of Belorgard."
+   },
+   "breath": "somebody cuts the nets there, every night"
   },
   {
    "id": "hung_saw",
@@ -1282,7 +1410,12 @@
       "give": 0
      }
     }
-   }
+   },
+   "notice": {
+    "title": "The saw of {village} hangs still",
+    "offer": "There's iron in our trees, and it didn't grow there. It has had two blades and three fingers. Whoever isn't afraid of a wood: {sawyer}, {village}, {dir} of Belorgard."
+   },
+   "breath": "there's iron in the trees there, and it didn't grow"
   },
   {
    "id": "sent_back",
@@ -1727,7 +1860,12 @@
       "give": 0
      }
     }
-   }
+   },
+   "notice": {
+    "title": "A load of stone, returned",
+    "offer": "Whoever knows something about stone, or about people: come to {village}, {dir} of Belorgard, and have a look at what stands before our door. Nobody here will touch it. {hewer}."
+   },
+   "breath": "a load of stone came back there, and nobody will touch it"
   },
   {
    "id": "night_hammer",
@@ -2165,7 +2303,12 @@
       "give": 0
      }
     }
-   }
+   },
+   "notice": {
+    "title": "For the love of sleep",
+    "offer": "In {village} a hammer goes all night. We've asked. We were told horseshoes. We've counted our horses. Somebody should come and ask better: {neighbour}, {village}, {dir} of Belorgard."
+   },
+   "breath": "a hammer goes there all night, and nobody knows at what"
   },
   {
    "id": "eleven_sheep",
@@ -2549,7 +2692,12 @@
       "give": 0
      }
     }
-   }
+   },
+   "notice": {
+    "title": "Found: eleven sheep",
+    "offer": "Come in with the fog, it's said, and with their ears cut fresh. {village}, {dir} of Belorgard. Whoever has lost them, or can count, may ask {lender}."
+   },
+   "breath": "eleven sheep came in there with the fog, and nobody has lost any"
   },
   {
    "id": "no_driver",
@@ -3018,7 +3166,12 @@
       "give": 0
      }
     }
-   }
+   },
+   "notice": {
+    "title": "One cart, one mule, no driver",
+    "offer": "It came into {village} by itself. Does nobody miss him? Whoever knows the roads {dir} of Belorgard is asked to come and look. {porter}, {village}."
+   },
+   "breath": "a cart came in there by itself, and nobody asks after the driver"
   }
  ]
 }
