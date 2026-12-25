@@ -145,7 +145,26 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		sync(lv)
 		_sync_bodies(lv)
 		_call_out(lv)
+		_tell_him(lv)
 	_watch_fight(lv)
+
+
+## A thing he had taken up and then let run out is told to him once, on a card, when nothing else asks for him: who said "the
+## wall" and slept through the night read of it on the notice board or not at all.
+func _tell_him(lv: Node) -> void:
+	var e := _engine(lv)
+	if e == null or planted_no_way or bool(lv.get(&"_in_dungeon")) or (_card != null and is_instance_valid(_card) and not _ctx.is_empty()) \
+			or (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))):
+		return
+	var slot := int(lv.get(&"local_slot"))
+	var run := e.untold(slot)
+	var ce: Variant = lv.get(&"combat_encounters")
+	if run.is_empty() or (ce is Object and is_instance_valid(ce) and bool((ce as Object).call(&"is_player_in_combat", slot))):
+		return
+	run["untold"] = 0
+	_ctx = {"line": String(run["line"])}
+	last_result = {"line": String(run["line"]), "text": StoryEngine.last_note(run)}
+	_present(lv)
 
 
 ## The one who asks for him calls out the first time he comes by, in the bark strip's own rules (never over another's words, not

@@ -1233,7 +1233,24 @@ func _tick_clock(s: int, run: Dictionary, d: int) -> void:
 	_note(s, run, d, fmt(s, run, String(clock.get("text", ""))))
 	_queue(s, run, clock.get("effects", []), d)
 	_hist(run, d, String(run["stage"]), "clock")
+	var his := String(run.get("state", "")) == "active"
 	_go(s, run, String(clock["next"]), d)
+	if his and String(run["state"]) == "done":
+		run["untold"] = 1                        # it ended without him: he hears of it once (ValleyStories._tell_him)
+
+
+## A line he had taken up that ended while he was elsewhere, not yet told to him: {} or its run.
+func untold(s: int) -> Dictionary:
+	for run: Dictionary in ((slots.get(s, {}) as Dictionary).get("runs", {}) as Dictionary).values():
+		if int(run.get("untold", 0)) != 0:
+			return run
+	return {}
+
+
+## What the clock's own words were as it ran out (the last thing noted of it).
+static func last_note(run: Dictionary) -> String:
+	var n: Array = run.get("notes", [])
+	return String((n.back() as Dictionary).get("text", "")) if not n.is_empty() else ""
 
 
 ## A line of the town that hangs on the board beside whatever lead a person has for him ("lead": "beside", cloud PR): it takes
@@ -1811,7 +1828,7 @@ func to_dict(slot_i: int = -1) -> Dictionary:
 		"quiet_until": int(sl.get("quiet_until", -1)), "asked": bool(sl.get("asked", false))}, false)
 
 
-const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen", "town_n", "town_day", "hook_n", "set"]
+const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen", "town_n", "town_day", "hook_n", "set", "untold"]
 
 
 func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:

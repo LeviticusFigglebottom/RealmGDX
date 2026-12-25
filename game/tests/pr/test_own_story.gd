@@ -9,14 +9,15 @@ extends SceneTree
 ##   OS05 left alone it ends without him on the third day; refused it is not offered again
 ##   OS06 PLANTED: the same world under another rule does not have it
 ##   OS07 0 SCRIPT ERROR
+##   OS08 a last meeting he let go by: its end is told to him once on a card, also after a save
 ##   godot --headless --path game --script res://tests/pr/test_own_story.gd [-- --preset=frontier_colonies]   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
 const SP := preload("res://tests/stories/story_play_lib.gd")
 const OF := {
-	"old_empire": {"line": "petition", "title": "In Answer to Yours", "want": ["clerk", "stone", "rub", "ask", "count"],
+	"old_empire": {"line": "petition", "last": "a8", "title": "In Answer to Yours", "want": ["clerk", "stone", "rub", "ask", "count"],
 		"avoid": ["home", "later", "no", "say", "sheet", "hide", "carts", "leave", "purse", "carry", "go", "give", "silent"], "thing": "column"},
-	"frontier_colonies": {"line": "beams", "title": "Twelve Beams", "want": ["wall", "hear", "more", "crooked", "both", "supper", "lift_both", "bent", "stand"],
+	"frontier_colonies": {"line": "beams", "last": "b9", "title": "Twelve Beams", "want": ["wall", "hear", "more", "crooked", "both", "supper", "lift_both", "bent", "stand"],
 		"avoid": ["later", "no", "side", "cut", "pay", "leave", "roof", "house", "stop", "bed", "wake", "lie", "show"], "thing": "post"}}
 
 var u: Object
@@ -57,9 +58,29 @@ func _go() -> void:
 		"OS02 played by keys to a public end", [hist, end, r["days"], r["saved"], p.lost])
 	await _left(line, end, String(row["thing"]))
 	_spoken(line, run)
+	await _slept(e.run_of(v.local_slot, line), String(row["last"]))      # (a load has laid the run anew)
 	u.check(p.trap.count == 0, "OS07 0 SCRIPT ERROR", p.trap.lines)
 	await p.finish()
 	quit(u.finish())
+
+
+## A last meeting he let go by: its end is told to him once, on a card, and never again.
+func _slept(run: Dictionary, last: String) -> void:
+	var v: LivingValley = p.v
+	var e := StoryEngine.of(v.session)
+	await p.close_all()
+	run["state"] = "active"
+	run["stage"] = last
+	run["clock_due"] = e.day
+	e._tick_clock(v.local_slot, run, e.day)
+	var clock := e.fmt(v.local_slot, run, String(e.stage_of(run)["clock"]["text"]))
+	var kept := int(((JSON.parse_string(JSON.stringify(e.to_dict(v.local_slot))) as Dictionary)["runs"][String(run["line"])] as Dictionary).get("untold", 0))
+	await p.idle(3.0)
+	var up: bool = not p.card_ids().is_empty()
+	var words: String = p.card_line()
+	await p.close_all()
+	await p.idle(3.0)
+	u.check(kept == 1 and words.contains(clock.left(30)) and up and p.card_ids().is_empty(), "OS08 what ended without him is told to him once", [clock, words.left(300), up, p.card_ids()])
 
 
 func _board(line: String) -> void:

@@ -813,6 +813,11 @@ func bed() -> void:
 			break
 	day += 1
 	talked.clear()
+	await p.frames(180)
+	var up := card_words()
+	if not up.is_empty():                   # something was waiting to be told to him as he woke
+		show("As I got up", up)
+		await close()
 	state()
 
 
@@ -945,6 +950,9 @@ func _run() -> void:
 	await try_errand()
 	await road_walk(0, road_s)
 	await wait_until(20.0)
+	var due := StoryEngine.of(v.session)
+	if took_line != "" and String(due.stage_of(due.run_of(v.local_slot, took_line)).get("hours", "")) == "night":
+		await wait_until(21.3)
 	await follow_errand()                  # who is told that somebody waits for him after dark goes there before he walks out
 	note("act", "", "I went out again after dark, at %s." % _clock())
 	await road_walk(0, road_s * 1.4, p.tick() - posmod(p.tick(), 1440) + 23 * 60)
