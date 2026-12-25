@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 18:07 UTC, renewed by a script every quarter of an hour)
+(state of 18:23 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,10 +39,10 @@
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1225_164015_worldgen_gt3 | claude/prod-worldgen-horse bad9e4fc6 | 7 green, 7 not | - | test_dg_hold_e2e.alone |
-| 1225_173252_z-b10-fourth_gt3 | claude/cloud-z-batch10 2c7b60bbf | 7 green, 1 not | test_quit_while_loading | - |
-| 1225_180156_creatures-quarters_gt3 | claude/prod-creatures-quarters e6f3c75fa | 0 green, 0 not | - | test_creature_voices, test_creatures, test_quarter_beasts, test_settlement_animals |
-| 1225_180247_weapons_gt3 | claude/prod-weapons-trunk 29286e951 | 1 green, 0 not | - | test_we_fire_journey |
+| 1225_173252_z-b10-fourth_gt3 | claude/cloud-z-batch10 2c7b60bbf | 8 green, 0 not | - | test_region_close |
+| 1225_180156_creatures-quarters_gt3 | claude/prod-creatures-quarters e6f3c75fa | 1 green, 1 not | - | test_creature_voices, test_creatures |
+| 1225_180247_weapons_gt3 | claude/prod-weapons-trunk 29286e951 | 1 green, 0 not | test_we_fire_journey | - |
+| 1225_181207_motion-mount7_gt3 | claude/prod-motion-mount 84babe9a5 | 2 green, 0 not | test_getting_on | test_every_script_loads, test_saddle_fight |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
