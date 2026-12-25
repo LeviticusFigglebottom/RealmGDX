@@ -528,6 +528,10 @@ func _town_talk(p: Variant, pl: ValleyPlaces, town: Dictionary, words: Array[Str
 		await p.frames(20)
 		if not v.world.is_held(v.player_actor):
 			break
+	for _w in 120:                                               # nor has the town its people at once; none after this long is a red of its own
+		if home or not SettlementTalk.crowd_of(v).drawn_agents().is_empty():
+			break
+		await p.frames(30)
 	var asked := {}
 	var heard: Array[String] = []
 	for _try in 40:
