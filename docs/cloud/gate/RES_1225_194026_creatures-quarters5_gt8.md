@@ -36,3 +36,5 @@ SUMMARY 19/19
 
 **test_biome_fauna and test_creature_voices ran out of memory here and are FREE:** 0b8d2f59 (1225_195328) asks them on a newer commit.
 
+**test_quarter_beasts: red QB4 and QB5; test_creatures 930 of 932: FLOOR goose, and BAKED (goose, mammoth, mammoth_young, pony, pony+pit_harness are older than their data).** test_settlement_animals 41/41, test_yard_animals 19/19. A newer commit runs under 1225_201030 at GT9.
+
