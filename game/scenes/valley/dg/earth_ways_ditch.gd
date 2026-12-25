@@ -58,6 +58,7 @@ static func _hand_over(world: Object, cols: Dictionary) -> void:
 	_stands.clear()                      # one walked world at a time
 	if not cols.is_empty():
 		_stands[world.get_instance_id()] = cols
+		world.set(&"wet_ditches", true)      # (before anybody can miss it; it stays: a ditch that ran dry is asked and says so)
 	_lock.unlock()
 
 

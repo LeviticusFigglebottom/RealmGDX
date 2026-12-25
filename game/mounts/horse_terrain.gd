@@ -4,14 +4,18 @@ extends RefCounted
 ## road bed. The valley's version reads ValleyWorld (bridge decks included); tests subclass it with made-up ground.
 
 var world: Object = null
+var _vw: ValleyWorld = null           # `world`, when it is the valley: asked directly
 
 
 func _init(p_world: Object = null) -> void:
 	world = p_world
+	_vw = p_world as ValleyWorld
 
 
 ## Walkable ground height at (x, z) in metres.
 func ground_y(x: float, z: float) -> float:
+	if _vw != null:
+		return _vw.stand_y_at(x, z)
 	if world != null and world.has_method(&"stand_y_at"):
 		return float(world.call(&"stand_y_at", x, z))          # (ice bears her too: cloud SK magic)
 	if world != null and world.has_method(&"ground_y_at"):
@@ -21,6 +25,8 @@ func ground_y(x: float, z: float) -> float:
 
 ## The water surface over `p`, or -INF where there is none.
 func water_y(p: Vector3) -> float:
+	if _vw != null:
+		return _vw.query_water_y(p)
 	if world != null and world.has_method(&"query_water_y"):
 		return float(world.call(&"query_water_y", p))
 	return -INF
@@ -47,6 +53,8 @@ func dug(x: float, z: float) -> bool:
 func on_road(x: float, z: float) -> bool:
 	if world == null:
 		return false
+	if _vw != null:
+		return _vw.road_edge_at(x, z) <= 0.0
 	if world.has_method(&"road_edge_at"):            # ValleyWorld: the field of the page under (x, z)
 		return float(world.call(&"road_edge_at", x, z)) <= 0.0
 	var ls: Variant = world.get(&"landscape")

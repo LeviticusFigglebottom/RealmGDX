@@ -139,6 +139,7 @@ var kill_y := -18.0
 
 var stream_col: RefCounted = null
 var fall_net: _FallNetT
+var wet_ditches := false             # a dug ditch has held water in this world (EarthWaysDitch._hand_over): until then nobody asks for one
 var earth: ValleyEarth = null          # lane DG: the ground hands have changed (it sets this while it lives)
 var nav: VoxelNav = null
 var water_field: SwimController.WaterField = null
@@ -1901,7 +1902,7 @@ func _physics_process(dt: float) -> void:
 func query_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite() or (ice != null and ice.covers(w_pos)):
 		return -INF
-	var dw := EarthWaysDitch.water_y(self, w_pos.x, w_pos.z)   # lane DG ways: a ditch the river has found
+	var dw := EarthWaysDitch.water_y(self, w_pos.x, w_pos.z) if wet_ditches else -INF   # lane DG ways: a ditch the river has found
 	return dw if dw > -INF and not in_dungeon(w_pos) else natural_water_y(w_pos)
 
 
