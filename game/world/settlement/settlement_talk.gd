@@ -208,6 +208,9 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	if opening and ag != null:
 		lines = _greeting(npc, ag, b, lines)
 		resp["lines"] = lines
+	if opening and ag != null and not child:
+		resp = PlaceWord.say(host, resp, _here_sid(), true)      # cloud Y: what he did at a place near by is spoken of
+		lines = resp.get("lines", lines)
 	if opening and child:                 # prices, harvests and proclamations are their elders' talk
 		lines = lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) != "town")
 		resp["lines"] = lines

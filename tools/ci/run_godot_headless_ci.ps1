@@ -1025,6 +1025,8 @@ $godotSuites = @(
     @{ Name = "test_country_spell"; Script = "res://tests/country/test_country_spell.gd" },
     @{ Name = "test_place_signs"; Script = "res://tests/wild/test_place_signs.gd" },
     @{ Name = "test_place_materials"; Script = "res://tests/wild/test_place_materials.gd" },
+    @{ Name = "test_place_word"; Script = "res://tests/wild/test_place_word.gd" },
+    @{ Name = "test_place_worth"; Script = "res://tests/wild/test_place_worth.gd" },
     @{ Name = "test_home_town"; Script = "res://tests/wild/test_home_town.gd" },
     @{ Name = "test_wolves_wary"; Script = "res://tests/wild/test_wolves_wary.gd" },
     @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
@@ -1442,6 +1444,8 @@ $godotSuites = @(
     @{ Name = "test_climb_out"; Script = "res://surfaces/tests/test_climb_out.gd" },
     @{ Name = "test_line_climb"; Script = "res://actors/player/tests/test_line_climb.gd" },
     @{ Name = "test_ledge"; Script = "res://actors/player/tests/test_ledge.gd" },
+    @{ Name = "test_take_seat"; Script = "res://actors/player/tests/test_take_seat.gd" },
+    @{ Name = "test_take_seat_e2e"; Script = "res://scenes/valley/tests/test_take_seat_e2e.gd" },
     @{ Name = "test_dodge_feet"; Script = "res://actors/player/tests/test_dodge_feet.gd" },
     @{ Name = "test_hero_way"; Script = "res://actors/player/tests/test_hero_way.gd" },
     # lane N family: courtship, the wedding, children, the heir, pets, dice and the barrel (e2e from New Journey ~8 min).
