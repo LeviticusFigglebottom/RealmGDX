@@ -385,32 +385,51 @@ func _sound_bank() -> SoundBank:
 
 
 func tick(dt: float, in_dungeon: bool = false) -> void:
+	var zz_t := Time.get_ticks_usec()
 	if _torn_down or clock == null:
 		return
+	zz_t = Lap.at("ai_director.tick | if _torn_down or clock == null:", zz_t)
 	if _perf.is_empty():
 		perf_reset()
+	zz_t = Lap.at("ai_director.tick | if _perf.is_empty():", zz_t)
 	var t0 := _now_us()
+	zz_t = Lap.at("ai_director.tick | var t0 := _now_us()", zz_t)
 	var tp := t0
+	zz_t = Lap.at("ai_director.tick | var tp := t0", zz_t)
 	var parts := {}
+	zz_t = Lap.at("ai_director.tick | var parts := {}", zz_t)
 	script_ticks += 1
+	zz_t = Lap.at("ai_director.tick | script_ticks += 1", zz_t)
 	if not _sound_bound and script_ticks % 30 == 1:
 		_bind_sound_clock(true)        # the HUD builds its soundscape lazily
+	zz_t = Lap.at("ai_director.tick | if not _sound_bound and script_ticks % 30 == 1:", zz_t)
 	if rigs != null:
 		rigs.begin_frame()
+	zz_t = Lap.at("ai_director.tick | if rigs != null:", zz_t)
 	clock.advance(dt)
+	zz_t = Lap.at("ai_director.tick | clock.advance(dt)", zz_t)
 	gate.tick(dt)
+	zz_t = Lap.at("ai_director.tick | gate.tick(dt)", zz_t)
 	if nav != null and WalkRound.sync(nav):
 		_nav_warm = false
+	zz_t = Lap.at("ai_director.tick | if nav != null and WalkRound.sync(nav):", zz_t)
 	if nav != null and not _nav_warm:
 		_nav_warm = not nav.warm(NAV_WARM_US)
+	zz_t = Lap.at("ai_director.tick | if nav != null and not _nav_warm:", zz_t)
 	if in_dungeon:
 		return
+	zz_t = Lap.at("ai_director.tick | if in_dungeon:", zz_t)
 	if weather_life != null:
 		weather_life.tick(dt)
+	zz_t = Lap.at("ai_director.tick | if weather_life != null:", zz_t)
 	var actors := _players()
+	zz_t = Lap.at("ai_director.tick | var actors := _players()", zz_t)
 	var pts: Array = []
+	zz_t = Lap.at("ai_director.tick | var pts: Array = []", zz_t)
 	var threats: Array = []
+	zz_t = Lap.at("ai_director.tick | var threats: Array = []", zz_t)
 	var sitters: Array = []
+	zz_t = Lap.at("ai_director.tick | var sitters: Array = []", zz_t)
 	for a_v: Variant in actors:
 		var a := a_v as Node3D
 		pts.append(a.global_position)
@@ -421,27 +440,41 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 			sitters.append({"slot": int(slot_v) if (slot_v is int) else sitters.size(), "pos": a.global_position})
 	# The red stags of the combat encounters read each slot's own gait from the target rows the valley hands the
 	# encounter; this is the fallback for a caller that hands it none.
+	zz_t = Lap.at("ai_director.tick | for a_v: Variant in actors:", zz_t)
 	if combat != null and is_instance_valid(combat) and not threats.is_empty() and &"player_gait" in combat:
 		combat.set(&"player_gait", String((threats[0] as Dictionary)["gait"]))
+	zz_t = Lap.at("ai_director.tick | if combat != null and is_instance_valid(combat) and not threats.is_emp", zz_t)
 	var tr := tp                       # "residents" is the sum of the four below it
+	zz_t = Lap.at("ai_director.tick | var tr := tp                       # 'residents' is the sum of the fou", zz_t)
 	if residents != null:
 		_sync_duelist()
 		residents.set_player_sitters(sitters)
 		residents.tick(dt, pts)
+	zz_t = Lap.at("ai_director.tick | if residents != null:", zz_t)
 	tr = _part(parts, "residents.valley", tr)
+	zz_t = Lap.at("ai_director.tick | tr = _part(parts, 'residents.valley', tr)", zz_t)
 	if settlements != null:
 		settlements.tick(dt, pts)
+	zz_t = Lap.at("ai_director.tick | if settlements != null:", zz_t)
 	tr = _part(parts, "residents.settlements", tr)
+	zz_t = Lap.at("ai_director.tick | tr = _part(parts, 'residents.settlements', tr)", zz_t)
 	if roadside_travellers != null:
 		roadside_travellers.tick(dt, pts)
+	zz_t = Lap.at("ai_director.tick | if roadside_travellers != null:", zz_t)
 	tr = _part(parts, "residents.roadside", tr)
+	zz_t = Lap.at("ai_director.tick | tr = _part(parts, 'residents.roadside', tr)", zz_t)
 	if poi_people != null:
 		poi_people.tick(dt, pts)
+	zz_t = Lap.at("ai_director.tick | if poi_people != null:", zz_t)
 	_part(parts, "residents.places", tr)
+	zz_t = Lap.at("ai_director.tick | _part(parts, 'residents.places', tr)", zz_t)
 	tp = _part(parts, "residents", tp)
+	zz_t = Lap.at("ai_director.tick | tp = _part(parts, 'residents', tp)", zz_t)
 	if traffic != null:
 		traffic.tick(dt, pts)
+	zz_t = Lap.at("ai_director.tick | if traffic != null:", zz_t)
 	tp = _part(parts, "traffic", tp)
+	zz_t = Lap.at("ai_director.tick | tp = _part(parts, 'traffic', tp)", zz_t)
 	if wildlife != null:
 		var fighting := combat != null and is_instance_valid(combat) and combat.has_method(&"is_player_in_combat") \
 			and bool(combat.call(&"is_player_in_combat"))
@@ -455,35 +488,49 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		wildlife.set_carts(traffic.vehicle_points() if traffic != null else [])
 		wildlife.hour = clock.hour_f() if clock != null else 12.0     # shy animals keep to a settlement's edge only at dawn and dusk
 		wildlife.tick(dt, threats)
+	zz_t = Lap.at("ai_director.tick | if wildlife != null:", zz_t)
 	if wild != null:
 		wild.hour = clock.hour_f() if clock != null else 12.0
 		wild.tick(dt, pts)
+	zz_t = Lap.at("ai_director.tick | if wild != null:", zz_t)
 	if yard != null:
 		yard.tick(dt, threats)
+	zz_t = Lap.at("ai_director.tick | if yard != null:", zz_t)
 	if settlement_animals != null:
 		settlement_animals.tick(dt, threats)
+	zz_t = Lap.at("ai_director.tick | if settlement_animals != null:", zz_t)
 	if region_fauna != null:
 		region_fauna.tick(dt, threats)
+	zz_t = Lap.at("ai_director.tick | if region_fauna != null:", zz_t)
 	tp = _part(parts, "wildlife", tp)
+	zz_t = Lap.at("ai_director.tick | tp = _part(parts, 'wildlife', tp)", zz_t)
 	if voices != null:
 		for i in actors.size():
 			var sl: Variant = (actors[i] as Node3D).get(&"slot")
 			if sl == null or int(sl) < 0 or int(sl) == local_slot:      # heard from where this screen's player stands
 				voices.tick(dt, pts[i] as Vector3, String((threats[i] as Dictionary)["gait"]), yard != null and yard._is_night(), _yards(), wildlife, traffic, combat)
 				break
+	zz_t = Lap.at("ai_director.tick | if voices != null:", zz_t)
 	tp = _part(parts, "voices", tp)
 	# Ambient lines go to the caption strip of the local slot, heard from where that player stands.
+	zz_t = Lap.at("ai_director.tick | tp = _part(parts, 'voices', tp)", zz_t)
 	var listener := _listener()
+	zz_t = Lap.at("ai_director.tick | var listener := _listener()", zz_t)
 	if not listener.is_empty():
 		if residents != null:
 			residents.tick_barks(dt, listener["pos"] as Vector3, listener["fwd"] as Vector3)
 		if traffic != null:
 			traffic.tick_barks(listener["pos"] as Vector3, listener["fwd"] as Vector3)
+	zz_t = Lap.at("ai_director.tick | if not listener.is_empty():", zz_t)
 	tp = _part(parts, "barks", tp)
+	zz_t = Lap.at("ai_director.tick | tp = _part(parts, 'barks', tp)", zz_t)
 	_perf_record(parts, tp - t0)
 
 
 ## Every yard of tame animals that is awake: Belorgard's, and those of the settlements near enough to have theirs.
+	zz_t = Lap.at("ai_director.tick | _perf_record(parts, tp - t0)", zz_t)
+
+
 func _yards() -> Array[YardAnimals]:
 	var out: Array[YardAnimals] = []
 	if yard != null:
