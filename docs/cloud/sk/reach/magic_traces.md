@@ -7,7 +7,7 @@ Code: `game/magic/spell_traces.gd` (SpellTraces). Numbers: `data/magic/walked.js
 | --- | --- | --- | --- |
 | burnt grass | Flame (staff in hand, Tab, the cast key) or any written heat spell into growing ground | the plants there go and the ground is black, in the spell's own shape. Not in rain, not in frost, not on roads, yards or rock | black for a day and a half, then it greens from the edge inward; gone after six days |
 | a ford | Frost on open water, eight square metres or more in one cast | the ice bears him as before (`magic_river.md`), in the country's rivers too | the ice about a minute; people speak of it for four days |
-| a watch-fire | Flame that comes down on the top of a high place, within six metres of its outlook: a tor, a chalk hill, a hillfort, a ruined tower. The place's card says it could be seen from every road | a fire drawn up to 900 m off; it warms who stands by it, and the wolves of the night keep off as from any fire | lit after 18:00 it burns until 6:00, by day three hours; rain keeps it from taking |
+| a watch-fire | Flame that comes down on the top of a high place, within six metres of its outlook: a tor, a chalk hill, a hillfort, a ruined tower. The place's card says it would be seen from every road below | a fire drawn up to 900 m off; it warms who stands by it, and the wolves of the night keep off as from any fire | lit after 18:00 it burns until 6:00, by day three hours; rain keeps it from taking |
 
 **Who speaks of it.** One or two hours of the game later somebody has come by. From then on each trace is a subject of `ValleyRumours` like a
 nest or a ruin: innkeepers, travellers, guards, pedlars, couriers, children and townsfolk tell of it, more or less truly, with the way there and a mark
@@ -19,9 +19,11 @@ on the map. When he goes to look, it is there, or it has grown over and the tale
 ## Proof (Linux, headless)
 
 - `test_sk_traces` 6/6: the shapes, the greening (planted fault), the thinned plants, the hours of a fire, the save (an older one has none), words and claims in both themes.
-- `test_sk_traces_country` 7/7 in the open country (seed 5), by his own staff, spell and cast keys: grass burnt in a meadow at (386, 104) and not in the rain; ice on the
+- `test_sk_traces_country` 8/8 in the open country (seed 5), by his own staff, spell and cast keys: grass burnt in a meadow at (386, 104) and not in the rain; ice on the
   country's river that bears him over deep water; a watch-fire on a hillfort by night, which Tide does not light, and he is warm by it; an innkeeper tells of the burnt grass and where it
   lies; quick save and quick load keep all three; after seven days nothing is left and nobody speaks of it. No SCRIPT ERROR.
+- Cost: two dozen long patches at once are worked out one a step; the dearest step 7 to 15 ms on a busy cloud machine (once a new patch, and four times a day as it greens), a patch's drawing 1 to 14 ms. Not
+  measured on the PC.
 - Set, not walked: he is set down at each place, the weather and the hour are set, Frost is given him.
 - **The plants themselves are not in a headless world**, so that they go is proved on the carpet's own rule (`GroundCarpet.thin`) only.
 
