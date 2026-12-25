@@ -978,6 +978,13 @@ $godotSuites = @(
     @{ Name = "test_beast_lairs"; Script = "res://world/wild/beasts/tests/test_beast_lairs.gd" },
     @{ Name = "test_places_apart"; Script = "res://tests/wild/test_places_apart.gd" },
     @{ Name = "test_country_elders"; Script = "res://tests/wild/test_country_elders.gd" },
+    # Cloud T, 25 December 2026: the country's own rows beside suites that never leave Belorgard (docs/cloud/t/COUNTRY_LIST.md on the hub).
+    @{ Name = "test_country_companion"; Script = "res://tests/country/test_country_companion.gd" },
+    @{ Name = "test_country_night"; Script = "res://tests/country/test_country_night.gd" },
+    @{ Name = "test_country_fight"; Script = "res://tests/country/test_country_fight.gd" },
+    @{ Name = "test_country_horse"; Script = "res://tests/country/test_country_horse.gd" },
+    @{ Name = "test_country_errand"; Script = "res://tests/country/test_country_errand.gd" },
+    @{ Name = "test_country_spell"; Script = "res://tests/country/test_country_spell.gd" },
     @{ Name = "test_place_signs"; Script = "res://tests/wild/test_place_signs.gd" },
     @{ Name = "test_place_materials"; Script = "res://tests/wild/test_place_materials.gd" },
     @{ Name = "test_wolves_wary"; Script = "res://tests/wild/test_wolves_wary.gd" },
@@ -1793,7 +1800,33 @@ if ($Profile -eq "full") {
         # Cloud SP: the depth gauge's planted faults in the walked valley (one boot, two weeks lived; about 5 minutes).
         @{ Name = "test_gauge_depth"; Script = "res://tests/gauges/test_gauge_depth.gd" },
         # valley-crash: 10 valley loads/frees, 3 craft jobs, 100 adversarial craft rounds, 3000 race rounds (~15 min).
-        @{ Name = "test_valley_load_stress_long"; Script = "res://tests/world/test_valley_load_stress_long.gd" }
+        @{ Name = "test_valley_load_stress_long"; Script = "res://tests/world/test_valley_load_stress_long.gd" },
+        @{ Name = "test_country_year"; Script = "res://tests/country/test_country_year.gd" },
+        @{ Name = "test_biome_fauna"; Script = "res://world/region/tests/test_biome_fauna.gd" },
+        @{ Name = "test_biome_looks"; Script = "res://world/region/tests/test_biome_looks.gd" },
+        @{ Name = "test_country_ahead"; Script = "res://world/region/tests/test_country_ahead.gd" },
+        @{ Name = "test_far_water"; Script = "res://world/region/tests/test_far_water.gd" },
+        @{ Name = "test_far_words"; Script = "res://world/region/tests/test_far_words.gd" },
+        @{ Name = "test_finished_houses"; Script = "res://world/region/tests/test_finished_houses.gd" },
+        @{ Name = "test_first_look"; Script = "res://tests/world/test_first_look.gd" },
+        @{ Name = "test_gate_roads_clear"; Script = "res://world/region/tests/test_gate_roads_clear.gd" },
+        @{ Name = "test_home_roads_ridden"; Script = "res://tests/world/test_home_roads_ridden.gd" },
+        @{ Name = "test_houses_ahead"; Script = "res://world/region/tests/test_houses_ahead.gd" },
+        @{ Name = "test_land_of"; Script = "res://world/region/tests/test_land_of.gd" },
+        @{ Name = "test_region_callers"; Script = "res://world/region/tests/test_region_callers.gd" },
+        @{ Name = "test_region_far"; Script = "res://world/region/tests/test_region_far.gd" },
+        @{ Name = "test_region_landforms"; Script = "res://world/region/tests/test_region_landforms.gd" },
+        @{ Name = "test_region_lay"; Script = "res://world/region/tests/test_region_lay.gd" },
+        @{ Name = "test_region_places"; Script = "res://world/region/tests/test_region_places.gd" },
+        @{ Name = "test_region_readers"; Script = "res://world/region/tests/test_region_readers.gd" },
+        @{ Name = "test_region_sites"; Script = "res://world/region/tests/test_region_sites.gd" },
+        @{ Name = "test_settlement_planner"; Script = "res://world/settlement/tests/test_settlement_planner.gd" },
+        @{ Name = "test_settlement_tiers"; Script = "res://world/settlement/tests/test_settlement_tiers.gd" },
+        @{ Name = "test_town_variants"; Script = "res://world/region/tests/test_town_variants.gd" },
+        @{ Name = "test_wide_country"; Script = "res://world/region/tests/test_wide_country.gd" },
+        @{ Name = "test_wide_far"; Script = "res://world/region/tests/test_wide_far.gd" },
+        @{ Name = "test_wide_journey"; Script = "res://world/region/tests/test_wide_journey.gd" },
+        @{ Name = "test_wide_places"; Script = "res://world/region/tests/test_wide_places.gd" }
     )
 }
 
