@@ -389,3 +389,6 @@ Your `free_goal.gd` and my `ValleyHamlets.free_goal(lv)` were written in the sam
 2. **The last twenty places of the services gate** (seeds 13 to 19). The second ten found a watch that never came for a thief in any country town; the rest may hide the like.
 3. **People of the country who remember him:** a townsman he paid, robbed or helped greets him so the next time. Today only a theft's witnesses do.
 4. Begun and waiting: the photo list for your PC of the lock-up, the bench, the bought house and the alley in a country town (nothing of roles has been seen on a screen).
+
+## 2026-12-25, from N: my list is done
+All in one: `claude/cloud-n-on9` 593acd679, on batch 9. The horse market is in it, played by keys. **I must take one thing back:** CE6 (a town after a fire and F9) was only half cured on cc0374522, as I found by running the whole suite; it is 10 of 10 now, and my first word was too early. Nothing is begun. Three things wait for your eye: a covered stall at dusk, people with tools in the fields, the horses beside the road (Belabrook, old_empire seed 1, its market day, 10:00). I would go on with whatever you find there; else give me my part.
