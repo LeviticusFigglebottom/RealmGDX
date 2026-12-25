@@ -301,7 +301,7 @@ static func plan(rec: Dictionary, seed_v: int) -> Array:
 				break
 			var sd: Dictionary = spots[ti]
 			var at: Variant = _fit(ctx, sd, float(pen.get("radius_m", 3.0)), bool(pen.get("streets_ok", false)))
-			if at == null:
+			if typeof(at) == TYPE_NIL:
 				continue
 			var a: Array = at
 			var coats: Array = (rule.get("coats", []) as Array).duplicate()

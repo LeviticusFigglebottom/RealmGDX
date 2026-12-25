@@ -42,6 +42,12 @@
   "weather": "weather"
  },
  "fallback": "default",
+ "home_snow": {
+  "doc": "The snow of a land that names none of its own, and of Belorgard in its own climate: its colour, the least and the most of the ground it covers when the weather lays it.",
+  "hex": "#eef0f4",
+  "least": 0.0,
+  "most": 1.0
+ },
  "biomes": {
   "temperate_meadow": {
    "doc": "Meadow and farmland: warm yellow-green turf with buttercup drifts, brown loam lanes, golden stubble.",

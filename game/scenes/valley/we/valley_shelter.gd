@@ -422,6 +422,9 @@ func _tend_company(lv: Node, pl: ValleyPlaces, me: Vector3) -> void:
 		var d := _off(pl.bodies.rows[id]["pos"], me)
 		if d > PoiBodyStand.PEOPLE_M or d < WeShelter.num("unseen_m", 30.0) and _fresh <= 0.0 or not _asked_in(pl, id) or not _comes(lv, id, turn) and _kept(lv, pl, id, turn) < 0:
 			continue
+		if not pl.bodies.is_settled(id):              # its walls may still move: whoever sat down now would be found two metres off after a load
+			_fresh = maxf(_fresh, 3.0) if _fresh > 0.0 else 0.0
+			continue
 		var spot := _seat(pl, id)
 		if spot.is_empty():
 			continue

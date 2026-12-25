@@ -69,6 +69,10 @@ static func clear_cache() -> void:
 
 
 ## The model's mesh: one surface, RigBake.material(). Null for an unknown name.
+static func is_made(model_name: String) -> bool:
+	return _meshes.has(model_name)
+
+
 static func mesh(model_name: String) -> ArrayMesh:
 	if _meshes.has(model_name):
 		return _meshes[model_name] as ArrayMesh
