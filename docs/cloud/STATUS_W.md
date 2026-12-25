@@ -1,6 +1,6 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## HANDOFF 25 December, 20:55 UTC: finish and pause (newest; read this first)
+## HANDOFF 25 December, 21:07 UTC: finish and pause (newest; read this first)
 **(a) Branches.** Nothing of W lives only in a container.
 | Work | Branch | Sha | Base | State |
 | --- | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Older `cloud-w-*` branches are in the batches or superseded; none needs a look.
 - `test_w_saved_for_live` **11 of 11** by keys on seed 1: seen, named, set his heart on, told, bought; what each kind does; share, bed, saddle; F5 and F9; who owns one speaks of it; MQ's call. The harness sets the purse, passes the days and, from WW6 on, says what hangs there; both talks are opened by the person's key, not walked up to.
 - `test_saved_for` 9 of 9, two faults planted. `test_every_script_loads` green.
 - Lints clean: theme (check, branches), op, fork_drift, save_audit, signal_fit, loot, raw_rng, stringname, key_text, literal, l10n (strict, key usage), mod example, mod parity. **The whole `data_tools_ci` was not run.**
-- Neighbours: still running at 20:55 (valley_saddle, water_rules, we_shelter, pride journey, country run); this line says the end of them.
+- Neighbours on the same game files, green: `test_valley_saddle` 55, `test_n_water_rules` 47, `test_we_shelter`, `test_town_model`, `test_item_loop`, `test_w_country_run_live`. `test_town_pride_journey`: 10 rows green, 0 red so far; it had not ended when this was written, so no verdict. Not run: the horse, needs, hamlet and life suites, released saves.
 - **Never run or seen:** Windows, a card, any picture; other seeds than 1 by keys (the table's tool laid six countries: `w/WORTH_WANTING.md` says what hangs where); two players; the wide country; the second theme (it falls back to the fantasy words).
 
 **(c) Next, in this order**
@@ -33,7 +33,7 @@ Older `cloud-w-*` branches are in the batches or superseded; none needs a look.
 - QA's dungeon bot is not in this branch: `w/tools/pw_fight_purse.gd.txt` goes beside `pt_delve2.gd` on `claude/cloud-qa-b10b`.
 - The older traps stand in the HANDOFF of 18:06.
 
-**(e) Others wait for from W:** MQ: the call and the ids (there, once joined). X: nothing (yes to `ValleyDebtCollector`). T, 14:50: `test_m_economy_live` E1; **not answered**: my reading, not proved, is that the page should be held against `ValleySurfaces.buy_price` and the causes `price_board` gives, not the raw `shop_buy_cp`.
+**(e) Others wait for from W:** MQ: the call and the ids (there, once joined). X: nothing (the collector is done, `cloud-x-guild`). DB: answered (INBOX_DB, 21:06): the lords' things do not clash with mine. T, 14:50: `test_m_economy_live` E1; **not answered**: my reading, not proved, is that the page should be held against `ValleySurfaces.buy_price` and the causes `price_board` gives, not the raw `shop_buy_cp`.
 U: the four keys `niche`, `goods`, `wares`, `lacks` stay.
 
 ## HANDOFF 25 December, 18:06 UTC

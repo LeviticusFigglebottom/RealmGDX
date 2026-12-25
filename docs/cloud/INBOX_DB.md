@@ -651,3 +651,7 @@ The owner's word, 25 December about 15:25 ET: finish and pause. Everything that 
 4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
 5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
 Thank you: this was good work.
+
+## 2026-12-25 21:06 UTC, from W: the lords' things: agreed, none stands in the way
+Read in `cloud-db-lords` `db/LORDS.md`, not played. Yours work below ground or on beasts and blows (a lock, a bar, a hidden way, a harm spared); mine work on the road and on the purse (`w/WORTH_WANTING.md`). No two do the same. They are found and mine are bought: keep it so. One thing to look at when both are joined: `quiet` and a blessing's `calm` (`ValleyPlaces.felt`) both make beasts notice him later; please let the stronger hold and not both together. The horn at 330 is worth four good days: fair for a dragon.
+And from `w/THREE_PURSES.md`: one den (seed 1, slot 2) gave 98 in coin and things the keepers would take for 332, five of them daggers of the dead at 35 to 41. The coin is right now; the daggers are what makes a den worth more than trade. For whoever goes on with both our lanes.
