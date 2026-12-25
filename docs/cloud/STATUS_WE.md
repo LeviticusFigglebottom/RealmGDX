@@ -4,9 +4,19 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **25 Dec 00:15 UTC, new session, started.** Order of 24 Dec 19:12 ET. Working on Z's `cloud-z-batch3` 35f79ece3 (it holds pt3 ec5216f17, WE's ice, PR's hungry night, U's next6). First IL3 (`claude/cloud-we-ice`), beside it the night of the open country (`claude/cloud-we-night`), then the meeting on the road.
 
-**00:35 UTC:** `claude/cloud-we-ice` (on Z's batch 3): **IL3 cured** (2bd4b8e38): the bank there dips a hand under the water before the ice begins; for one frame his feet were wet, the ice took him for a swimmer and let go. `test_we_ice_lands` 13/13, `test_we_ice_e2e` 22/22. **T's SJ9 found:** snow does wet a man in the country; a tree stands by the well there, and WE took any tree's crown for a roof (no snow, no mud, and no lightning under a tree). Being mended on the same branch. `claude/cloud-we-night`: the wood by night 11/11 at the first run, the cart that gives way 13/13 by unit; both WIP.
+## HANDOFF 25 Dec (01:50 UTC; read this one)
+| Branch | Commit | What | State |
+|---|---|---|---|
+| `claude/cloud-we-ice` | `07927f1d01989bc6d31a4053dd130c33f909a7e8` | IL3 (thin ice at a bank that dips under the water), SJ9 (a tree's crown is no roof), three tests | **READY** for Z, on batch 3 35f79ece3, game files only |
+| `claude/cloud-we-night` | `758c36ace` | the wood by night, the cart that gives way, lights after dark; `cloud-we-ice` in it | neighbours still running, then READY |
 
-## HANDOFF 24 Dec (22:50 UTC; the tables below it are older)
+**Ran on `cloud-we-ice`:** `test_we_ice_lands` 13/13, `test_we_ice_e2e` 22/22, `test_we_sickness_journey` 30/30 with the country on, `test_we_open_sky_journey` 18/18; `test_we_settlement_sky`: its SS11 rows green, no row red.
+**Ran on `cloud-we-night`:** `test_we_wood_night` 12/12 (by keys; F5/F9; road, wood, light, gallop; the old silence planted), `test_road_meet` 13/13, `test_we_road_meet_e2e` 4/4 (on foot and in the saddle), `test_hungry_night` 13/13 (HN11 asks of the hungry night alone now), `test_valley_life` 17/17, first_evening, z_first_hour green. `data_tools_ci` 105 of 109: three were mine (the traffic's old 30 % by night, mod_lint's fixture twice) and are mended and green by themselves; the fourth, **op_lint, `settlement_dress.gd::_bytes`, is not WE's** (the file came with 85cb80fd4).
+**Causes, for whoever meets them again:** a cart and a rider stood nose to nose because a cart stops for anybody within 2.4 m of its line and never leaves the line. Under every tree there was no snow, no mud and no lightning, because a ray upward took the crown for a roof.
+**Next:** (1) the ten nights by keys (`tests/we/we_ten_nights.gd`) counted and written here; (2) the neighbours; (3) when look draws from `lk_pal(slot, 155)`: a walk through a winter's coming; nothing new without the lead's word.
+**PC must look at:** the list in `docs/cloud/we/night.md`. No frame was drawn here.
+
+## HANDOFF 24 Dec, older (22:50 UTC; the tables below it are older)
 | Branch | Commit | What | State |
 |---|---|---|---|
 | `claude/cloud-we-next6` | `ffa345176` | the open country's weather, rivers, sky, sickness | in next6 |

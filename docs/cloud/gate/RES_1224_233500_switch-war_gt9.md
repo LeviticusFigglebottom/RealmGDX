@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-war_gt9 (part, 6 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (part, 4 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **13 pass, 20 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 33
+- **15 pass, 22 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 36
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
@@ -16,6 +16,8 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 
 **test_siege_host, 14 of 21: THE SWITCH'S, and it matters to a player who rules.** On the same sha 4d04747b it is red twice with the country on (rows "" and "again", the same first row both times) and green with REALM_REGION=0. A ruler who rides to the town his host besieges does not arrive there: asked for settlement 216172782113783818 (Halidor) the session says 216172782113783835. The other six red rows follow from it: no climb, the town is not taken, no ruins and no burnt houses after.
 **Likely cause, read from the code and not proved by a cure:** `ValleyEconomyBinding.follow_place` (scenes/valley/valley_economy_binding.gd, about line 431) does nothing without the region. `ValleyWarCampaign.ride` travels to a town that is no hamlet of this country, sets `active_settlement_id` to it and builds it with `_rebuild_world_for_hamlet(0)`, on Belorgard's page. `hamlet_containing` then finds him on that page and writes Belorgard's id back over the besieged town's. A town outside the roster that he rode to would have to be left alone there. Anything else that uses the `travel_settlement` command to a town abroad may show the same. test_siege_town is green with the country on.
+
+**test_enlist_serve does not end with the country on; with REALM_REGION=0 it ends in 369 s: probably THE SWITCH'S.** After his first battle and the serjeant's roll he is to wait for the next drum at the inn, and can neither sleep nor wait there: "no time passed at the inn (d1080 21:51)", and nothing more for 33 minutes, until I stopped it (that is the rc=-15 row, no crash). With the country off the same wait goes on and the second drum comes. So either he does not get to the Flagon's door after the battle, or its card does not open for him. One more run with the country on follows (row "mended").
 
 **One word is behind test_war_march, test_envoys and every red row of the enlist suites (TERMS, DRUM, AMEND, ROLL, DISCHARGE, WALK): not the switch.** The cards say "coppers" now where the tests want "copper" or "coin" ("10 coppers a day", "asks 400 coppers", "Pay the deserter's fine (70 coppers)"). The numbers are all there. **Mended on `claude/cloud-gt9-coppers` f0e7823e** (4d04747b and nothing but the wording in test_enlist_journey.gd, test_war_campaign_journey.gd line 507 and test_envoys.gd line 133); the rows "mended" below run on it.
 
@@ -38,6 +40,7 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 | test_siege_host | 4d04747b | **FAIL** rc=1 | 456 | 4.4 | 0 |
 | test_siege_town | 4d04747b | pass | 636 | 4.3 | 0 |
 | test_three_crowns | 4d04747b | pass | 295 | 4.3 | 0 |
+| test_enlist_serve | 4d04747b | **FAIL** rc=-15 | 2189 | 4.1 | 0 |
 | test_enlist_field | 4d04747b | **FAIL** rc=1 | 259 | 4.3 | 0 |
 | test_enlist_miss | 4d04747b | **FAIL** rc=1 | 231 | 3.9 | 0 |
 | test_enlist_fell | 4d04747b | **FAIL** rc=1 | 255 | 3.9 | 0 |
@@ -54,6 +57,9 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 | test_siege_host (REALM_REGION=0) | 4d04747b | pass | 335 | 4.3 | 0 |
 | test_enlist_field (REALM_REGION=0) | 4d04747b | **FAIL** rc=1 | 217 | 3.8 | 0 |
 | test_siege_host (again) | 4d04747b | **FAIL** rc=1 | 369 | 4.3 | 0 |
+| test_enlist_peace (mended) | f0e7823e | pass | 271 | 4.1 | 0 |
+| test_enlist_field (mended) | f0e7823e | pass | 259 | 4.1 | 0 |
+| test_enlist_serve (REALM_REGION=0) | 4d04747b | **FAIL** rc=1 | 369 | 4.2 | 0 |
 
 **test_war_march** @ d7bfed25 (rc=1, 444 s)
 ```
@@ -89,6 +95,13 @@ FAIL [HOST] the town is taken  (after 1 days: {  })
 FAIL [HOST] AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)  (grain 6, Chronicle 3, shortage 0.00)
 FAIL [HOST] AFTER: the works lie in ruins, the camp is gone
 FAIL [HOST] AFTER: houses stand burnt when the town is next built  ([])
+```
+
+**test_enlist_serve** @ 4d04747b (rc=-15, 2189 s)
+```
+FAIL [SERVE] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Kingdom of Zanaeholt / Serjeant Tilda Crane, for the Kingdom of Zanaeholt / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. At war with the Kingdom of Haledor. Its host, 64 strong, lies before Zanuthas, 1.6 km from here; the drum calls companies to the lines. By the Burning B
+FAIL [DRUM] the card names both hosts, what is asked, and what staying away costs  (The drum beats: fall in / the Kingdom of Zanaeholt against the Kingdom of Haledor / Leave /  / Your company goes to relieve the men in the siege lines. You fall in now and walk out by the road; the garrison comes out at the trenches most nights. You stand in the line until it is thrown back or you are. Leaving it while it fights is desertion. / Our host / 64 men / Before / Zanuthas, 1.6 km /  /  / Fall in and march / Some hours on the road / Do not answer / 20 coppers from your pay and a mark against you / )
+FAIL [RISE] the serjeant's roll has him so  (The Recruiting Serjeant / Serjeant Tilda Crane, for the Kingdom of Zanaeholt / Leave /  / "File-leader in the host of the Kingdom of Zanaeholt, until day 1087," Serjeant Tilda Crane reads from the roll. At war with the Kingdom of Haledor. Its host, 64 strong, lies before Zanuthas, 1.6 km from here; the drum calls companies to the lines. / Your rank / File-leader / The wage / 15 coppers a day / Next roll / by day 1083 (today is day 1080) / In the line / battles 1, marks 4; serjeant at 9 marks and 2 battles /  /  / Answer the roll / Nothing is due bef
 ```
 
 **test_enlist_field** @ 4d04747b (rc=1, 259 s)
@@ -172,4 +185,11 @@ FAIL [HOST] the town is taken  (after 1 days: {  })
 FAIL [HOST] AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)  (grain 6, Chronicle 3, shortage 0.00)
 FAIL [HOST] AFTER: the works lie in ruins, the camp is gone
 FAIL [HOST] AFTER: houses stand burnt when the town is next built  ([])
+```
+
+**test_enlist_serve (REALM_REGION=0)** @ 4d04747b (rc=1, 369 s)
+```
+FAIL [SERVE] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Kingdom of Zanaeholt / Serjeant Tilda Crane, for the Kingdom of Zanaeholt / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. At war with the Kingdom of Haledor. Its host, 64 strong, lies before Zanuthas, 1.6 km from here; the drum calls companies to the lines. By the Burning B
+FAIL [DRUM] the card names both hosts, what is asked, and what staying away costs  (The drum beats: fall in / the Kingdom of Zanaeholt against the Kingdom of Haledor / Leave /  / Your company goes to relieve the men in the siege lines. You fall in now and walk out by the road; the garrison comes out at the trenches most nights. You stand in the line until it is thrown back or you are. Leaving it while it fights is desertion. / Our host / 64 men / Before / Zanuthas, 1.6 km /  /  / Fall in and march / Some hours on the road / Do not answer / 20 coppers from your pay and a mark against you / )
+FAIL [RISE] the serjeant's roll has him so  (The Recruiting Serjeant / Serjeant Tilda Crane, for the Kingdom of Zanaeholt / Leave /  / "File-leader in the host of the Kingdom of Zanaeholt, until day 1087," Serjeant Tilda Crane reads from the roll. At war with the Kingdom of Haledor. Its host, 64 strong, lies before Zanuthas, 1.6 km from here; the drum calls companies to the lines. / Your rank / File-leader / The wage / 15 coppers a day / Next roll / by day 1087 (today is day 1084) / In the line / battles 2, marks 6; serjeant at 9 marks and 2 battles /  /  / Answer the roll / Nothing is due bef
 ```

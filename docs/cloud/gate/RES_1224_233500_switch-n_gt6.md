@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-n_gt6 (part, 5 to come, by GT6)
+# Result 1224_233500_switch-n_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **32 pass, 5 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 42
+- **35 pass, 6 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 45
 
 taken by GT6, 23:30 UTC, begun at once: the first twelve, test_n_land_e2e to test_n_tavern_e2e. The rest follows here by dozens; **whoever is free may take from the bottom, test_n_month_e2e upward: name them in your RES.**
 
@@ -55,9 +55,13 @@ From 00:08 UTC on what had not begun runs on claude/pc-country-on 4d04747b (the 
 | test_n_away_markets | 4d04747b | pass | 38 | 2.6 | 0 |
 | test_n_share_unit | 4d04747b | pass | 54 | 2.6 | 0 |
 | test_n_share_e2e | 4d04747b | pass | 373 | 4.3 | 0 |
+| test_n_mixed_week_e2e [--fixed-fps 60] | 4d04747b | pass | 2012 | 4.6 | 0 |
 | test_n_orders_e2e [--fixed-fps 60] | 4d04747b | pass | 161 | 4.2 | 0 |
 | test_n_bread_eases_e2e [--fixed-fps 60] | 4d04747b | pass | 155 | 4.1 | 0 |
 | test_n_hands_e2e [--fixed-fps 60] | 4d04747b | pass | 217 | 4.2 | 0 |
+| test_n_upland_unit | 4d04747b | **FAIL** rc=1 | 86 | 2.8 | 0 |
+| test_n_upland_e2e [--fixed-fps 60] | 4d04747b | pass | 587 | 7.7 | 0 |
+| test_n_fights_e2e (only_crag) | 4d04747b | pass | 203 | 4.1 | 0 |
 
 **test_n_hunt_e2e [--fixed-fps 60]** @ d7bfed25 (rc=3, 197 s)
 ```
@@ -97,4 +101,9 @@ From 00:08 UTC on what had not begun runs on claude/pc-country-on 4d04747b (the 
     TOAST [1710.0] White fog lies over the temperate meadow ahead.
     TOAST [1720.6] The wind has dropped and the far hills are going grey. Fog soon.
     TOAST [1740.2] Swallows hunt low over the grass. Rain by evening.
+```
+
+**test_n_upland_unit** @ 4d04747b (rc=1, 86 s)
+```
+  [FAIL] NAME :: the carts' town and the signpost's bear it in a real roster, and the Chronicle's own words are told so -- Uloholt is Uloholt
 ```

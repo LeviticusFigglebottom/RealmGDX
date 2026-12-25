@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 01:00 UTC, by GT5; 39 of 40)
+# Result 1224_233500_switch-valley_gt5 (final, 01:09 UTC, by GT5; 40 of 40)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -43,8 +43,9 @@
 | test_we_poaching_e2e_REGION_0 | **red** (exit 8) | 157 | 3.7 | 4 | 2 |
 | test_living_valley_integrated | **red** (exit 1) | 641 | 4.5 | 0 | 1 |
 | test_ws5b_granary_mesh_alone | PASS | 197 | 5.4 | 0 | 0 |
+| test_living_valley_integrated_REGION_0 | PASS | 571 | 4.1 | 0 | 1 |
 
-Still to come: test_living_valley_integrated_REGION_0
+
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
@@ -190,3 +191,4 @@ LIVING_VALLEY_INTEGRATED FAIL passed=28 failed=1 total=29
 - test_we_poaching_e2e: eight rows (and four SCRIPT ERRORs in the test, for want of the deed): the card at Stag Hollow names the deer Ser Aldric's but does not say it is poaching, and a kill before his forester makes no Poach deed. With REALM_REGION=0 next.
 - **test_we_poaching_e2e is not the switch's: the same eight rows with REALM_REGION=0.** test_living_valley_integrated: 28 of 29. In the red row V5 every printed term is true; what it asks and does not print is that the F6 journey ends in another settlement (travelled_sid differs from the saved one) with one player in it. That fits 88c75b1bf, 'in the open country another town is a place, not a world'. With REALM_REGION=0 next.
 - test_ws5b_granary_mesh alone on the box: green, the longest slice 2.1 ms. The 34 ms were load.
+- **test_living_valley_integrated is the switch's: green with REALM_REGION=0.**  With the country on, the F6 journey of row V5 no longer ends in another world, which looks like the design and not like a fault.

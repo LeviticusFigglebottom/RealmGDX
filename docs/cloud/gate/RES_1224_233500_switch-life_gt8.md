@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-life_gt8 (part, 11 to come, 01:07 UTC, by GT8)
+# Result 1224_233500_switch-life_gt8 (final, 01:19 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -18,8 +18,19 @@
 | test_life_inheritance | PASS | 0 | 536 | 0 | 2 |
 | test_life_law | PASS | 0 | 486 | 0 | 2 |
 | test_life_property | PASS | 0 | 155 | 0 | 2 |
+| test_life_regard | PASS | 0 | 1068 | 0 | 2 |
 | test_life_regard_station | PASS | 0 | 335 | 0 | 2 |
+| test_life_silence | PASS | 0 | 240 | 0 | 2 |
 | test_life_skills | PASS | 0 | 194 | 0 | 2 |
+| test_realm_law_book | PASS | 0 | 37 | 0 | 0 |
+| test_silence_rules | PASS | 0 | 37 | 0 | 0 |
+| test_sleep_frame | PASS | 0 | 227 | 0 | 2 |
+| test_stop_and_ask_tithe | PASS | 0 | 668 | 0 | 1 |
+| test_stop_and_ask_toll | PASS | 0 | 198 | 0 | 1 |
+| test_valley_life_hook | PASS | 0 | 95 | 0 | 1 |
+| test_w_dear_morning | PASS | 0 | 91 | 0 | 1 |
+| test_w_watch_comes | PASS | 0 | 107 | 0 | 1 |
+| test_we_house_e2e | PASS | 0 | 160 | 0 | 2 |
 
 **test_fix_companions (REALM_REGION=0)** (rc=1, 234 s)
 ```
@@ -117,13 +128,63 @@ LIFE LAW: 22/22 passed
 LIFE PROPERTY: 15/15 passed
 ```
 
+**test_life_regard** (rc=0, 1068 s)
+```
+PASS RG15 planted fault: the memory passed by, and RG12 is red  [{ "known": 12, "repeats": 11, "grammar": 0 }]
+```
+
 **test_life_regard_station** (rc=0, 335 s)
 ```
+```
+
+**test_life_silence** (rc=0, 240 s)
+```
+LIFE SILENCE: 8/8 passed
 ```
 
 **test_life_skills** (rc=0, 194 s)
 ```
 LIFE SKILLS: 13/13 passed
+```
+
+**test_realm_law_book** (rc=0, 37 s)
+```
+```
+
+**test_silence_rules** (rc=0, 37 s)
+```
+SILENCE RULES: 18/18 passed
+```
+
+**test_sleep_frame** (rc=0, 227 s)
+```
+SLEEP FRAME: 15/15 passed
+```
+
+**test_stop_and_ask_tithe** (rc=0, 668 s)
+```
+```
+
+**test_stop_and_ask_toll** (rc=0, 198 s)
+```
+```
+
+**test_valley_life_hook** (rc=0, 95 s)
+```
+LIFE HOOK: 5/5 passed
+```
+
+**test_w_dear_morning** (rc=0, 91 s)
+```
+```
+
+**test_w_watch_comes** (rc=0, 107 s)
+```
+WATCH COMES: 9 passed, 0 failed
+```
+
+**test_we_house_e2e** (rc=0, 160 s)
+```
 ```
 
 **Taken by GT8 on claude/pc-country-on 4d04747b: test_crime_seen, test_fix_companions, test_fix_crime, test_fix_forge, test_fix_lessons, test_groom_bound, test_laws_journey, test_life_bond, test_life_companions, test_life_factions, test_life_family_home, test_life_inheritance.** What is not named here is not mine.

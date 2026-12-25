@@ -1,11 +1,27 @@
-# Result 1225_004500_switch-go_gt9 (part, 4 to come, by GT9)
+# Result 1225_004500_switch-go_gt9 (complete, by GT9)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **5 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 **Taken by GT9, 00:49 UTC, from section 2: test_w_place_trade_live, test_w_place_trade, test_w_trade_felt, test_w_grain_run_live, test_w_want_behind, test_w_haggle_live.** The war list goes on beside it (RES_1224_233500_switch-war_gt9.md: test_enlist_walk, test_war_is_named and the other enlist suites).
+
+**test_w_grain_run_live, one row red, GR4, and it is not the switch's:** with REALM_REGION=0 the same row is red. Burning the granary pays: he buys 30 for 128, sells 30 into the want he has made, and is 396 coppers up after the 300 he still owes, and not jailed. GT6 has the row red as well.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_w_place_trade_live | 4d04747b | pass | 199 | 4.3 | 0 |
 | test_w_place_trade | 4d04747b | pass | 34 | 2.6 | 0 |
+| test_w_trade_felt | 4d04747b | pass | 285 | 4.4 | 0 |
+| test_w_grain_run_live | 4d04747b | **FAIL** rc=1 | 289 | 4.0 | 0 |
+| test_w_want_behind | 4d04747b | pass | 34 | 2.6 | 0 |
+| test_w_haggle_live | 4d04747b | pass | 237 | 4.0 | 0 |
+| test_w_grain_run_live (REALM_REGION=0) | 4d04747b | **FAIL** rc=1 | 291 | 3.9 | 0 |
 
+**test_w_grain_run_live** @ 4d04747b (rc=1, 289 s)
+```
+  [FAIL] [GR4] burning the granary is no trade: less than an honest day  -- bought 30 for 128; sold 30, the purse +824 since the fire, 300 owed yet: +396. not jailed
+```
+
+**test_w_grain_run_live (REALM_REGION=0)** @ 4d04747b (rc=1, 291 s)
+```
+  [FAIL] [GR4] burning the granary is no trade: less than an honest day  -- bought 30 for 128; sold 30, the purse +824 since the fire, 300 owed yet: +396. not jailed
+```

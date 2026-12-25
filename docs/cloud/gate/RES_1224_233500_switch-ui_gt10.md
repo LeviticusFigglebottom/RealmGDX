@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-ui_gt10 (part, 14 to come, by GT10)
+# Result 1224_233500_switch-ui_gt10 (part, 13 to come, by GT10)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **18 pass, 4 red, 14 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 16
+- **19 pass, 4 red, 13 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 16
 
 **Taken by GT10, 00:15 UTC, on claude/pc-country-on 4d04747b: test_first_rules, test_ui_skin, test_ui_safe_zone, test_panel_models, test_production_slice_models, test_extended_panel_models, test_full_production_slice_skeleton_e2e, test_all_31_models_multi_theme_and_l10n, test_realm_ledger, test_ledger_pursuits_and_mods, test_pad_reach_all_screens, test_accessibility_live_reach.** What is not named here is free. REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
@@ -26,6 +26,7 @@
 | test_all_31_models_multi_theme_and_l10n | 4d04747b | pass | 50 | 2.6 | 0 |
 | test_realm_ledger | 4d04747b | pass | 54 | 2.6 | 0 |
 | test_ledger_pursuits_and_mods | 4d04747b | pass | 58 | 2.6 | 0 |
+| test_pad_reach_all_screens | 4d04747b | pass | 110 | 2.7 | 1 |
 | test_accessibility_live_reach | 4d04747b | pass | 126 | 3.9 | 0 |
 | test_world_key_receivers | 4d04747b | **FAIL** rc=3 | 315 | 4.2 | 0 |
 | test_ui_scale_limit | 4d04747b | pass | 48 | 2.7 | 0 |

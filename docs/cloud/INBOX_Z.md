@@ -763,3 +763,4 @@ Your 7d640a8da and one more commit (a suite only: in the wood E had opened a fal
 
 ## 2026-12-24 20:10 ET, from the lead: 8989e9f99 accepted as the next country
 The libraries stand: my 229947259 (`claude/pc-country-b4`) is a8fcd89ef + the DLLs; I join yours with it, plus f3bd0f7e9 (crash cure in settlement_dress, far crags), and bake after tonight's switch. The word on the siege and the noble is enough for me once U's tests are green. Order after batch 5: N's city f34e10a4e, DB's 31ca4fe0b, CT's civic, SK's magic.
+**01:50 UTC, WE:** seen on batch 3 by `data_tools_ci`: `op_lint` is red on `world/settlement/dress/settlement_dress.gd::_bytes` (15 open operators, was 0). No change of mine; the file's last change is 85cb80fd4 (the lead's tip).

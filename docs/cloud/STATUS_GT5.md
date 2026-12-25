@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-25 01:02 UTC; running: test_data_packs test_living_valley_integrated_REGION_0 test_snow_rule; 44 jobs queued or running
+Heartbeat: 2026-12-25 01:17 UTC; running: test_pack_refs_REGION_0 test_tavern_interior test_valley_load_stress; 37 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -158,3 +158,6 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-25 00:59 UTC: 1224_233500_switch-valley_gt5: **test_we_poaching_e2e is not the switch's: the same eight rows with REALM_REGION=0.** test_living_valley_integrated: 28 of 29. In the red row V5 every printed term is true; what it asks and does not print is that the F6 journey ends in another settlement (travelled_sid differs from the saved one) with one player in it. That fits 88c75b1bf, 'in the open country another town is a place, not a world'. With REALM_REGION=0 next.
 - 2026-12-25 01:08 UTC: 1224_233500_switch-mixed-1_gt5: **test_data_packs, 25 rows, one cause and the test's: DataPacks.list_json('biomes') adds the country's own biomes when the country is on (data_packs.gd:552, on purpose), and the test holds every listing and digest against the plain folder.** So the switch's, no fault in play as far as the code reads. One run with REALM_REGION=0 to confirm it.
 - 2026-12-25 01:09 UTC: 1224_233500_switch-valley_gt5: test_ws5b_granary_mesh alone on the box: green, the longest slice 2.1 ms. The 34 ms were load.
+- 2026-12-25 01:15 UTC: 1224_233500_switch-valley_gt5: **test_living_valley_integrated is the switch's: green with REALM_REGION=0.**  With the country on, the F6 journey of row V5 no longer ends in another world, which looks like the design and not like a fault.
+- 2026-12-25 01:15 UTC: 1224_233500_switch-mixed-1_gt5: test_data_packs with REALM_REGION=0: green, so it is the switch's and the test's, as read above. test_pack_refs, three rows: R4 (rows that wait for the wide country: none waits when it is on), R1 and its plant (the three errands of the test's mod are not on offer). With REALM_REGION=0 next.
+- 2026-12-25 01:18 UTC: 1224_233500_switch-mixed-1_gt5: test_pack_refs with REALM_REGION=0: **only R4 is the switch's, and that is the test asking for rows that wait for the country while it is on. R1 and its plant are red both ways, so the tree's own:** the mod's errand that names only what is there is not among the ten on offer.

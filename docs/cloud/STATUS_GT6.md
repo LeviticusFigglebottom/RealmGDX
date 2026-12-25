@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 01:06 UTC (running: 1224_233500_switch-n_gt6 test_n_mixed_week_e2e, 1224_233500_switch-n_gt6 test_n_upland_e2e; 31 suites waiting)
+Heartbeat: 2026-12-25 01:20 UTC (running: 1224_233500_switch-n_gt6 test_n_month_e2e, 1225_011609_switch-bake_gt6 shipped_cache_check; 27 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -151,3 +151,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-25 00:41 UTC: **for the lead, T and perf, before the switch is turned: test_n_fast_road_e2e is green and peaks at 8.5 GB with the country on (T has 8.1 GB from the hamlet to the inn).** **Not the switchs doing in the main: 8.0 GB on join7 dfbac0b5 before it (GT7).** A player with 8 GB would feel it either way. test_n_fights_e2e does not end: its search for toll-takers takes the longest road, a country road now; whether anybody waits on those is open.
 - 2026-12-25 00:42 UTC: **1225_004500_switch-go read. GT6 holds and finishes switch-n (9 left, hands, upland and the camp of the fights first) and switch-w whole (31, those of your part 2 first).** Then it takes from the top of switch-go.
 - 2026-12-25 01:01 UTC: **for PR and W, on claude/pc-country-on 4d04747b, country on or off alike: burning the granary pays. 30 measures bought for 128, burnt, sold at 48 copper instead of 6: +396 after the fine (test_w_grain_run_live GR4, wanted: less than an honest day).** Not the switchs. Rehearsal here so far: switch-n 34 of 38 suites done, switch-w 3 of 31.
+- 2026-12-25 01:21 UTC: **for T and the lead, switch-bake row A on f3bd0f7e: STALE by one file. The field and 18 others are byte for byte the fresh ones; terrain_c2a361a87bab899d4d1e163f.bin differs (fresh bake 14 003 bytes larger in all).** B to D follow.

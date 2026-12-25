@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 00:58 UTC, renewed by a script every quarter of an hour)
+(state of 01:13 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -42,7 +42,8 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | 1224_000708_worldgen_gt3 | claude/prod-worldgen-country 85cb80fd4 | 3 green, 0 not | - | test_biome_flora.980789b18_then_ec723966e |
 | 1224_231224_look_gt3 | claude/look-weather 5eadbf686 | 2 green, 0 not | - | test_snow_rule, test_we_land_snow |
 | 1224_233500_switch-config_gt3 | claude/pc-country-on 4d04747b0 | 4 green, 0 not | - | test_config_live_camera, test_config_live_magic, test_config_live_people, test_config_live_phase_b_reach, test_config_live_quests, test_config_live_road_sims, test_config_live_wave12_rng_salts, test_config_live_wave6_reach, test_config_live_wave7b_gameplay_rules, test_config_live_wave8a_magic_history, test_config_live_wave9_society_factions, test_config_live_wilds, test_config_seed_worlds, test_preset_rules_by_rule, test_world_living_economy, test_world_living_politics |
-| 1224_233500_switch-mixed-2_gt3 | claude/pc-country-on 4d04747b0 | 1 green, 0 not | test_first_ten_minutes, test_z_belorgard_fit | test_core_init_counts, test_door_parking, test_first_ten_minutes_stress, test_ledger_as_player, test_m_valley_homes_rules, test_old_deeds_live, test_play_log, test_plot_live, test_q6_lent_arms, test_q6_morning_errand, test_quest_old_history, test_road_life_journey, test_ruler_war, test_rumours_journey, test_stories_journey, test_story_anchor_reach, test_story_bots, test_story_engine, test_story_fight, test_story_fight_fall, test_story_hours, test_story_play_below, test_story_play_crown, test_story_play_faith, test_story_play_guilds, test_story_play_past, test_story_play_war, test_story_play_wild, test_takeover_anyone, test_valley_matters, test_valley_matters_2, test_voice_lines, test_voice_names, test_voice_slips, test_walked_valley_soak, test_wayside_journey, test_your_place, test_z_e_rule, test_z_one_on_the_way, test_z_one_teacher, test_z_view_kept |
+| 1224_233500_switch-first-a_gt3 | claude/cloud-t-switch d7bfed25c | 16 green, 10 not | - | test_valley_mounts.run2.alone |
+| 1224_233500_switch-mixed-2_gt3 | claude/pc-country-on 4d04747b0 | 5 green, 1 not | test_wayside_journey, test_z_belorgard_fit.region_0 | test_core_init_counts, test_door_parking, test_first_ten_minutes_stress, test_ledger_as_player, test_m_valley_homes_rules, test_play_log, test_plot_live, test_q6_lent_arms, test_q6_morning_errand, test_quest_old_history, test_ruler_war, test_rumours_journey, test_stories_journey, test_story_anchor_reach, test_story_bots, test_story_engine, test_story_fight, test_story_fight_fall, test_story_hours, test_story_play_below, test_story_play_crown, test_story_play_faith, test_story_play_guilds, test_story_play_past, test_story_play_war, test_story_play_wild, test_takeover_anyone, test_valley_matters, test_valley_matters_2, test_voice_lines, test_voice_names, test_voice_slips, test_walked_valley_soak, test_your_place, test_z_one_on_the_way, test_z_one_teacher, test_z_view_kept |
 | 1224_235524_joinec5_gt3 | claude/pc-country-pt3 ec5216f17 | 0 green, 0 not | data_tools | test_card_keeps_keys, test_journey_card, test_owned_places |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
@@ -585,3 +586,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 00:31 UTC: heartbeat (running: 1224_233500_switch-first-a_gt3 test_site_kept, 1225_002007_actson_gt3 test_sk_acts, 1225_002007_actson_gt3 test_sk_no_will; 76 waiting)
 - 2026-12-25 00:49 UTC: heartbeat (running: 1224_233500_switch-config_gt3 test_config_region_reach, 1224_233500_switch-first-a_gt3 test_valley_site_draw, 1224_233500_switch-first-a_gt3 test_valley_spell_barrow; 68 waiting)
 - 2026-12-25 01:08 UTC: heartbeat (running: 1224_233500_switch-mixed-2_gt3 test_z_belorgard_fit, 1224_235524_joinec5_gt3 data_tools, 1224_233500_switch-mixed-2_gt3 test_road_life_journey; 61 waiting)
+- 2026-12-25 01:17 UTC: GT3 takes 1225_011609_switch-bake (A to E) at once, before everything else.
