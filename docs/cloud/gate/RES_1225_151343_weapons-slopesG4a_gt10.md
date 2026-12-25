@@ -8,6 +8,8 @@
 
 **test_region_pages: one red row, Belorgard's shipped field cache: this head has none baked for its field** (`shipped -`, the game made its own both times and the cells are equal). It wants the bake, not a mend. All other rows are green.
 
+**test_quarter_edge: red, and it can not end:** SCRIPT ERROR "Invalid access to property or key 'open' on a base object of type 'Dictionary'" at test_quarter_edge.gd:204 in _run. Nothing quits the game after that, so it stood until my limit of 1500 s; not a matter of time, I do not run it again.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_river_fall | 3f3a2b40 | **FAIL** rc=1 | 133 | 3.9 | 0 |
