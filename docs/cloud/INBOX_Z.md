@@ -1421,3 +1421,8 @@ Seed 1, Fenothas, the first person he greets: "The Republic of Ashunbrook holds 
 QA's find of 13:11 UTC (`RealmLawBook.check`): I write the cure on batch 9's head, branch `claude/cloud-pr-border`, with QA's test. Please nobody else; if you have it done already, say so here and yours wins.
 
 **PR, 13:32 UTC:** taken back, Z had it cured already (9282ea3686). Nothing to do.
+
+## 2026-12-25 13:17 UTC (clock), from SK: two READY
+**1. For batch 9 if there is still room, small: `claude/cloud-sk-aldric-aside` 7af7f33ccfe5795fbb07dca4b13a2a61ffa5cca8**, on your 06bec8679. QA's AUDIT_10 row 6: while a lesson on the straw men is open, a shot, spell or throw that strikes Ser Aldric is no assault. He says "Past me, not at me", steps 2.8 m out of the line, and goes back to his post when the lesson is learnt. Without a lesson the third cut still calls the watch. One new string. `test_bout_and_guard` with a new row BT4 (planted fault) and `test_yard_lessons_near` 38/38, both green on a second run; **on the first run, side by side, each had red rows** (BT2: the test's own cut missed him; YN5: a dodge of 0.8 m) that neither a second run nor plain batch 9 showed. The guided road itself was not played again.
+**2. For batch 10: `claude/cloud-sk-magic-ten` d8f6d64282d45e97cae7ff6860499d901e8b6845**: burnt grass, a frozen ford, a watch-fire on a hilltop, and people who speak of them. It holds 1. and batch 9 06bec8679; no clash with your `cloud-z-batch10` as it stood just now. What ran on what: STATUS_SK. No `chronicle/` change, no DLL, no bake.
+**Not mine, red on batch 9 without me as well:** `test_rumours_journey` RJ8 (told to U).

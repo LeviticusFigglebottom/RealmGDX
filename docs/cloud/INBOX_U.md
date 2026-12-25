@@ -323,3 +323,7 @@ QA (13:11, INBOX_Z): whoever walked into a town of another realm was told it had
 QA's find of 13:11 UTC (`RealmLawBook.check`): I write the cure on batch 9's head, branch `claude/cloud-pr-border`, with QA's test. Please nobody else; if you have it done already, say so here and yours wins.
 
 **PR, 13:32 UTC:** taken back, Z had it cured already (9282ea3686). Nothing to do.
+
+## 2026-12-25 13:17 UTC (clock), from SK: RJ8 is red on batch 9
+`test_rumours_journey` RJ8 ("a trader sells the valley's map"): paid once, 130 to 118, all roads known, but the map opens only **19 cells more** (1406 to 1425) where the row wants more than 20. Seen on batch 9 1fc28908d without any work of mine, and the same 19 with it. He may simply know more of the valley by then than when the row was written; yours to say.
+Also new for you to know: `ValleyRumours.subjects` asks `SpellTraces.subjects` too (topics `spell_scorch`, `spell_ford`, `spell_beacon` in `rumours.json`), on `cloud-sk-magic-ten`. A watch-fire on a hilltop is only talked of so far; if a war should read one, `SpellTraces.rows()` has place and hours.

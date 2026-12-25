@@ -1,5 +1,23 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2026-12-25 13:17 UTC. HANDOFF, the newest; read this one.**
+| Part | Branch, sha | State |
+|---|---|---|
+| MK3, MD3 (tests only) | `cloud-sk-mk3` 4f596932b | in batch 9 |
+| a freed shot was an engine error | `cloud-sk-freed-shot` b8b68344b | in batch 9 |
+| Ser Aldric steps out of his pupil's line (QA AUDIT_10, 6) | `cloud-sk-aldric-aside` 7af7f33ccfe5795fbb07dca4b13a2a61ffa5cca8 | **READY**, for batch 9 if there is room |
+| what a spell leaves in the open country, and who speaks of it | `cloud-sk-magic-ten` d8f6d64282d45e97cae7ff6860499d901e8b6845 | **READY for batch 10** (holds the one above) |
+
+**What `cloud-sk-magic-ten` was proved by** (page: `sk/reach/magic_traces.md`):
+- **On this sha:** 3444 scripts load; `test_sk_traces` 6/6; `test_sk_traces_country` 8/8 by his keys in the open country, no engine error.
+- **On 2e0a920fb and 233eb0cb8** (the same but for Aldric and the newest batch 9): data gates **112 of 112**; magic law 13/13, hungry night 13/13, pad's first hour, DG's works. Overhaul checks: no fault, four wait for the PC.
+- **On 951313b31** (before the burnt patches were made cheaper): magic core 10/10, saves 7/7, places 6/6, old rites in the country 5/5, first hour, country rumours, wild places' journey, map stall. River 8/8 on 16193eacb.
+- **Red, not mine:** `test_rumours_journey` RJ8, the same on batch 9 without me; told to U.
+- **Not run on it:** the other SK suites. The request `REQ_1225_113039_sk-traces` has no answer yet.
+- **NOT GPU-verified.** The fire alone was drawn once by software; the black ground was seen by nobody; that the plants go is proved on the carpet's rule only.
+**PC must look at:** the three points at the end of `magic_traces.md` (a burnt meadow over days, a Fan and a Line across a road, a hilltop fire from 5 to 800 m).
+**Next:** nothing is begun and nothing half done. Open, if the lead wants it: somebody comes to a watch-fire, or a war reads one (with U).
+
 **2026-12-25 12:35 UTC, batch 10: `claude/cloud-sk-magic-ten` 233eb0cb8a5023cb61baa4268ab176a1be023239** (on Z's 1fc28908d, plus `cloud-sk-freed-shot`). Not READY yet, its last gates run.
 - **On this sha:** `test_sk_traces_country` 8/8 by keys in the open country, no engine error (5 before `cloud-sk-freed-shot`). Dearest step with two dozen burnt patches 7 to 15 ms on a busy cloud machine, once a new patch, never all at once.
 - **On 951313b31** (the same but for how burnt patches are worked out, one sentence of the card, and the freed shot): 3443 scripts load; magic core 10/10, law 13/13, saves 7/7, places 6/6, old rites in the country 5/5, first hour, country rumours green. River 8/8 on 16193eacb.
