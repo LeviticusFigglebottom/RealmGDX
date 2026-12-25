@@ -420,3 +420,4 @@
 - heartbeat 2026-12-25 03:02 UTC (running: 1225_023944_worldgen_gt4 test_region_pages,1225_023944_worldgen_gt4 test_settlement_looks; 1 waiting)
 - 2026-12-25 03:08 UTC: **for worldgen, prod-worldgen-places 0b59c99d: test_region_pages: a sheer step of 18 m is left at the bounds in seed 8 (seed 5's 14.3 m is mended), and 8.8 m at (822, 992) in the tested seed; both older than this branch.** region_plan, region_sites, settlement_looks, settlement_placement, every_script_loads green.
 - 2026-12-25 03:11 UTC: **for motion: prod-motion-ride 8822956c: test_n_water_e2e is green, all rows: the couched lance is back and he drowns in time** (both red on prod-motion-water ed302068).
+- heartbeat 2026-12-25 03:20 UTC (running: 1225_001617_cloud-y-bodies-second_gt4 test_we_places_journey,1225_023944_worldgen_gt4 test_wild_country_places; 8 waiting)
