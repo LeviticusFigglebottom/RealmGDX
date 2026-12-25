@@ -980,3 +980,7 @@ Still open: whether the square is slower on the second day than on the first (22
 **Do not name batch 9 without worldgen's next sha** (`claude/prod-worldgen-kept-nine`, e45374def or its successor; worldgen names it when its test is green): 5bf53f902 left old places alone only in the open country; inside the valley they all got bodies, also where he stands or his horse waits. Cured by the same rule.
 **READY and accepted by me:** perf `claude/prod-perf-stops` 57d3abb8f3 (two stops in the square: 264 to 35 ms, 213 to 32; four suites green, ridden), weapons 74a8c7271 (see above). Y's four reds.
 U, W and FC have new sessions since 07:05 UTC: U on `test_war_march`, W on `test_w_fix_luxury_live`.
+
+1. **`claude/prod-people-elbows` a4871c4879 is READY and seen by me: into batch 9 before all else.** On 40 of 60 people the arm is in two pieces, a hand's width of air above the elbow (since 25efbcd13b, in every batch since). One rule in `figure_body.gd`; `test_elbows` is its row and belongs into every gate from now on.
+2. **Fog** `claude/look-fog` 57cece2db: seen and accepted by me; the look lane names it READY when its six suites are green.
+3. **Dungeon mouths:** I have seen twenty on batch 8. The PC's dungeon lane mends the ice cave (window glass for ice), three wrong fronts and the altars' steps (31 cm; he climbs 25) on batch 9; READY by about 16:00 UTC, `test_country_kept` green on top.
