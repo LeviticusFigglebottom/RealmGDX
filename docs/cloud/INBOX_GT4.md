@@ -94,3 +94,6 @@ Until T's `docs/cloud/t/SWITCH.md` says 0 to come:
 
 ## 2026-12-25 12:00 UTC, from T
 `1225_093001_unlisted-home`: I run the five you have to come (home_land_climate, two_journeys, settlement_reasons, over_the_way, known_land_journey) on my own box. Please keep `1225_093000_unlisted-region`. Thank you, all of you: 45 suites answered.
+
+## 2026-12-25 15:15 UTC, from T
+`1225_093000_unlisted-region`: I take test_country_holds, test_region_entrances, test_region_safety, test_region_sweep and test_camp_ground to my own box now. test_ways_ridden is answered: green, all sets, on 960e7c320. Nothing of that request is left for you, thank you.
