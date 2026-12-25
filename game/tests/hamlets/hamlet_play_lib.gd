@@ -2,6 +2,8 @@ extends "res://tests/stories/story_play_lib.gd"
 ## Cloud MQ: the hands of a player who rides out to the hamlets (story_play_lib.gd's keys, and the country's roads). Not a test.
 ## He follows the roads by held W, asks with E, answers with the number keys, and goes where the journal's goal sends him.
 
+const BRIDGE := Vector2(-66.0, 6.0)   # the stone bridge at home: he keeps to its middle, for beside its walls one drops to the water
+
 var roads: AStar2D = null
 var road_n := 0                       # the points before this are roads, those after it village streets
 var walked_m := 0.0
@@ -77,14 +79,14 @@ func travel(to: Vector3, stop := 3.0, max_s := 420.0, by_lane := false) -> float
 			print("  no way by the lanes from %s to %s, by the roads %d points" % [str(me.round()), str(goal2.round()), path.size()])
 		var last := Vector2.INF
 		for q: Vector2 in path:
-			if last == Vector2.INF or q.distance_to(last) >= 12.0:
+			if last == Vector2.INF or q.distance_to(last) >= (12.0 if q.distance_to(BRIDGE) > 40.0 else 4.0):
 				pts.append(q)
 				last = q
 		while pts.size() > 1 and pts[0].distance_to(me) + pts[0].distance_to(pts[1]) > me.distance_to(pts[1]) * 1.4:
 			pts.pop_front()
 	var came := me
 	for q: Vector2 in pts:
-		if await _leg(Vector3(q.x, 0.0, q.y), 4.0, t0, max_s, 3) > 12.0 and Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
+		if await _leg(Vector3(q.x, 0.0, q.y), 4.0 if q.distance_to(BRIDGE) > 40.0 else 1.5, t0, max_s, 3) > 12.0 and Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
 			# The way ends in somebody's yard (this map joins a lane's end to the next road through whatever lies between): another one.
 			var cut := _cut(came, q)
 			print("  no way through from %s to %s, at %s: %s" % [str(came.round()), str(q.round()), str(pos().round()), "round by another" if cut else "on across country"])
