@@ -4,6 +4,8 @@
 
 **Taken by GT10, 19:09 UTC, whole.** An import comes first.
 
+**test_ride_pose: one row red, MOUNT: "both hands are on the saddle until he is over it": 0.294 m off at the worst, the left hand, at 0.82 of the way; the STRAP rows are green. test_getting_on: green, every row below.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_ride_pose | a9ca0dd7 | **FAIL** rc=1 | 58 | 3.3 | 0 |
