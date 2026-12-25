@@ -519,22 +519,23 @@ func _trunks() -> void:
 	await _go(30)
 
 
-## Past them after a turn: he draws looking away, turns with the string drawn the way that leads over the north, and only then walks.
+## Past them after a turn: with the string drawn he looks once all the way round, so that he crosses the north, and only then walks.
 func _round(home: Vector3) -> Dictionary:
 	lv.world.teleport_player(a, home + Vector3.UP * 0.05)
 	var lane := yaw
-	var way := wrapf(lane + PI, -PI, PI)                   # the way he shoots, as RigActor counts it
-	yaw = lane - signf(-way) * (PI - absf(way) + 0.6)
 	await _go(40)
-	counts_from = 110
+	counts_from = 210
 	var furthest := [0.0]
 	var walks := func() -> void:
+		for i in 120:
+			yaw = lane + TAU * (i + 1) / 120.0
+			await physics_frame
 		yaw = lane
-		for i in 60:
+		for i in 40:
 			await physics_frame
 		furthest[0] = absf(a._aim_yaw)
 		Input.action_press(&"move_right")
-	var r := await _shoot(270, walks)
+	var r := await _shoot(330, walks)
 	Input.action_release(&"move_right")
 	counts_from = 0
 	yaw = lane
