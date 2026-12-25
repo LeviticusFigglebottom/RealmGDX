@@ -498,7 +498,7 @@ func _trunks() -> void:
 		stood.append(trunk)
 	for hold: int in [100, 118, 136, 154, 172]:
 		var r := await _past(home, hold)
-		_ok("AS9", float(r.get("leap", 0.0)) > OFF and float(r.get("step", 99.0)) <= TRUNK_STEP and float(r.loose) >= 0.0 and float(r.loose) <= OFF + 0.5,
+		_ok("ASE", float(r.get("leap", 0.0)) > OFF and float(r.get("step", 99.0)) <= TRUNK_STEP and float(r.loose) >= 0.0 and float(r.loose) <= OFF + 0.5,
 			"past three trunks, let go after %d ticks: the mark leaps by %.1f degrees, the arrow turns by at most %.1f in a frame, %.1f off at the loose" % [hold, r.get("leap", 0.0), r.get("step", 99.0), r.loose])
 	RigActor.aim_leaps = true
 	var old := await _past(home, 172)

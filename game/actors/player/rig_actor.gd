@@ -1204,8 +1204,8 @@ func _aim_along(dt: float) -> void:
 		_aim_owed += Vector2(absf(angle_difference(_aim_look.x, look.x)), absf(look.y - _aim_look.y))
 		var left := Vector2(absf(angle_difference(_aim_yaw, yaw)), absf(up - _aim_up))
 		var drawn := smoothstep(AIM_DRAWN.x, AIM_DRAWN.y, anim.bow_draw_weight) if fsm.is_ranged_draw() else 0.0
-		var ease := lerpf(1.0, AIM_EASE, drawn)
-		var slide := Vector2(maxf(AIM_SLIDE * dt, left.x * ease), maxf(AIM_SLIDE * dt, left.y * ease))
+		var share := lerpf(1.0, AIM_EASE, drawn)
+		var slide := Vector2(maxf(AIM_SLIDE * dt, left.x * share), maxf(AIM_SLIDE * dt, left.y * share))
 		var was := _aim_yaw
 		_aim_yaw = rotate_toward(_aim_yaw, yaw, minf(absf(angle_difference(_aim_yaw, turn)), _aim_owed.x + slide.x))
 		_aim_up = move_toward(_aim_up, up, _aim_owed.y + slide.y)
