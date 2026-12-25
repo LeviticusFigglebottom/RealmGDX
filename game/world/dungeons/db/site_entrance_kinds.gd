@@ -144,7 +144,7 @@ static func _nest_burrow(b: Object) -> void:
 		_box(b, int(sp[0]) - 2, int(sp[1]), int(sp[2]) - 1, int(sp[0]) + 2, int(sp[1]), int(sp[2]) + 1, fur)
 
 
-## A pack's den: the hole is dug out under an old tree on its bank, whose roots come down on both sides of it like fingers and run
+## A pack's den: the hole is dug out under an old tree on its bank, whose roots grip down over the brow on both sides of it and run
 ## out over the scratched earth; bones and tufts of fur lie where they were dropped. No stake and no rag: nobody here has hands.
 static func _root_den(b: Object) -> void:
 	b.burrow(true)
@@ -154,50 +154,80 @@ static func _root_den(b: Object) -> void:
 	var ids: PackedInt32Array = b.ids(root)
 	var cx := int(b.cx)
 	var hw := int(b.hw)
-	var z_bank := int(b.Dz) - 60
-	var lean := 1 if R.chance(0.5) else -1
-	var z_t := z_bank - 16
-	var x_t := cx + lean * 5
-	var y_t := V.get_column_top(x_t, z_t)
-	var foot := Vector3(x_t, y_t + 3, z_t)
+	var G := int(b.G)
+	var wh := int(b.wh)
+	var W := int(b.W)
+	var Dz := int(b.Dz)
+	var z_bank := Dz - 60
 	var salt := int(b.salt) % 97
-	# the trunk: short, thick, twisted, leaning back from the hole
-	var knee := foot + Vector3(-lean * 3, 18, -4)
-	var fork := knee + Vector3(lean * 6, 16, -5)
-	V.fill_taper(foot + Vector3(0, -8, 0), knee, 11.0, 7.5, ids, salt)
-	V.fill_taper(knee, fork, 7.5, 5.5, ids, salt)
-	var top_y := int(b.H) - 4
+	# the brow: a thick back of earth over the hole, its face steep, its shoulders running out into the bank
+	for z in range(int((b.way_rows as Array)[0]), z_bank + 18):
+		for x in range(4, W - 4):
+			var off := absf(x + 0.5 - cx) + (float(b.nz(x, z, 14.0, 3)) - 0.5) * 12.0
+			var side := 1.0 - smoothstep(float(hw + 9), float(hw + 36), off)
+			var face := 1.0 - smoothstep(0.0, 13.0, z - z_bank - 2.0 + (float(b.nz(x, 7, 11.0, 6)) - 0.5) * 9.0)
+			var h := int((wh + 17) * side * face + (float(b.nz(x, z, 7.0, 1)) - 0.5) * 6.0 * side * face)
+			if h > 1 and V.get_column_top(x, z) < G + h:
+				b.hcol(x, z, h, b.m("bank"), b.gnd())
+	# the ground as it lies now: the roots follow it
+	var lie := PackedInt32Array()
+	lie.resize(W * Dz)
+	for z in Dz:
+		for x in W:
+			lie[z * W + x] = V.get_column_top(x, z)
+	# the tree stands on the brow: short, thick and twisted, with a crown as broad as the bank
+	var lean := 1 if R.chance(0.5) else -1
+	var x_t := cx + lean * 7
+	var z_t := z_bank - 12
+	var foot := Vector3(x_t, lie[z_t * W + x_t], z_t)
+	var knee := foot + Vector3(-lean * 4, 17, -3)
+	var fork := knee + Vector3(lean * 6, 15, -3)
+	V.fill_taper(foot + Vector3(0, -5, 0), foot + Vector3(-lean, 7, 0), 12.5, 8.5, ids, salt)
+	V.fill_taper(foot + Vector3(-lean, 6, 0), knee, 8.5, 7.0, ids, salt)
+	V.fill_taper(knee, fork, 7.0, 6.0, ids, salt)
 	var leafy := String((b.fam as Dictionary).get("tree", "")) in ["oak", "pine"]
-	for k in 5:
-		var a := TAU * k / 5.0 + R.f() * 0.7
-		var e := fork + Vector3(cos(a) * R.i(14, 22), R.i(8, 16), sin(a) * R.i(10, 16))
-		e.y = minf(e.y, top_y - 12)
-		V.fill_taper(fork, e, 3.6, 1.6, ids, salt)
-		var tw := e + Vector3(cos(a + 0.7) * 8.0, 6, sin(a + 0.7) * 8.0)
-		V.fill_taper(e, tw, 1.5, 0.6, ids, salt)
+	var room := float(int(b.H) - 5)
+	for k in 6:
+		var a := TAU * k / 6.0 + R.f() * 0.6
+		var e := fork + Vector3(cos(a) * R.i(14, 20), R.i(6, 14), sin(a) * R.i(12, 17))
+		V.fill_taper(fork + Vector3(0, -2, 0), e, 4.0, 1.8, ids, salt)
+		var tw := e + Vector3(cos(a + 0.6) * 9.0, 7, sin(a + 0.6) * 9.0)
+		V.fill_taper(e, tw, 1.8, 0.7, ids, salt)
 		if leafy:
-			b.blob(e + Vector3(0, 3, 0), Vector3(R.i(9, 13), R.i(6, 9), R.i(9, 12)), &"leaf", 0.45, true)
-	# the roots: out of the trunk's foot, over the lip on both sides of the hole and along the ground
+			b.blob(e + Vector3(cos(a) * 2.0, 4, sin(a) * 2.0), Vector3(R.i(13, 17), minf(R.i(9, 12), room - e.y - 5.0), R.i(12, 16)), &"leaf", 0.4, true)
+	if leafy:
+		b.blob(fork + Vector3(0, 17, 0), Vector3(17, minf(12.0, room - fork.y - 18.0), 16), &"leaf", 0.4, true)
+	# the roots: from the trunk over the brow, down its face on both sides of the hole and out along the earth
 	for side: int in [-1, 1]:
-		for k in 3:
-			var out := hw + 11 + k * 11
-			var z_lip := z_bank + 10 - k * 7
-			var a := Vector3(cx + side * (out - 4), 0, z_lip)
-			a.y = maxf(V.get_column_top(int(a.x), int(a.z)) + 1, int(b.G) + (int(b.wh) + 4 if k == 0 else 6))
-			var c := Vector3(cx + side * (out + 2), 0, z_lip + 14)
-			c.y = V.get_column_top(int(c.x), int(c.z)) + 2
-			var d := Vector3(cx + side * (out + R.i(5, 11)), 0, z_lip + 14 + R.i(12, 20))
-			d.x = clampf(d.x, 5, int(b.W) - 6)
-			d.z = minf(d.z, int(b.Dz) - 6)
-			d.y = V.get_column_top(int(d.x), int(d.z)) - 1
-			var r := 4.6 - k * 0.8
-			V.fill_taper(foot, a, r + 1.6, r, ids, salt)
-			V.fill_taper(a, c, r, r * 0.75, ids, salt)
-			V.fill_taper(c, d, r * 0.75, 1.0, ids, salt)
+		for t: Array in [[hw + 9, 28, 0.35], [hw + 21, 32, 0.5], [hw + 32, 13, 0.7], [hw + 25, -24, 1.0]]:
+			var to := Vector2(clampf(cx + side * (int(t[0]) + R.i(-2, 3)), 5.0, W - 6.0), minf(z_bank + int(t[1]) + R.i(-3, 4), Dz - 6.0))
+			var bow := R.f() * TAU
+			var last := foot + Vector3(side * 5, 1, 2)
+			for k in range(1, 31):
+				var u := k / 30.0
+				var x := lerpf(last.x if k == 1 else float(x_t), to.x, pow(u, float(t[2]))) + sin(u * 9.0 + bow) * 2.2 * u
+				var z := lerpf(float(z_t), to.y, pow(u, 1.25)) + sin(u * 7.0 + bow) * 1.6 * u
+				x = clampf(x, 4.0, W - 5.0)
+				var r := lerpf(5.2, 1.3, pow(u, 0.8))
+				var p := Vector3(x, float(lie[int(z) * W + int(x)]) + r * 0.25, z)
+				V.fill_taper(last, p, r + 0.2, r, ids, salt)
+				last = p
 	b.clear_way()
-	b.bones(int(14 * float(b.s)), 8, z_bank + 22, int(b.W) - 9, int(b.Dz) - 8)
+	# thin roots hang in the mouth
+	for k in 16:
+		var x := cx + R.i(-hw, hw - 1)
+		var z := z_bank + R.i(-6, 10)
+		var y := G + int(SiteDungeonEntrance.CLEAR_H) + 3
+		while y < G + wh + 8 and V.get_voxel(x, y, z) == 0:
+			y += 1
+		if y < G + wh + 8:
+			V.fill_column(x, z, maxi(y - R.i(3, 10), G + int(SiteDungeonEntrance.CLEAR_H) + 2), y - 1, b.pal.pick(root, x, y, z))
+	# what they scratched out: low, uneven, on both sides of the way
+	for side: int in [-1, 1]:
+		b.blob(Vector3(cx + side * (hw + 22), G - 1, z_bank + 33), Vector3(R.i(12, 16), 5, R.i(8, 11)), StringName(String((b.fam as Dictionary).get("soil", "dirt"))), 0.55, true)
+	b.bones(int(8 * float(b.s)), 8, z_bank + 24, W - 9, Dz - 8)
 	var fur := _g(b, "fur", "dirt")
-	for sp: Array in _spots(b, 3, int(b.Dz) - 12, 12, 8):
+	for sp: Array in _spots(b, 3, Dz - 12, 12, 8):
 		_box(b, int(sp[0]) - 2, int(sp[1]), int(sp[2]) - 1, int(sp[0]) + 2, int(sp[1]), int(sp[2]) + 1, fur)
 
 

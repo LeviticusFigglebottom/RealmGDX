@@ -552,7 +552,13 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 		hi = maxf(hi, h)
 	var y := (lo + hi) * 0.5
 	var mouth := c + front * (float(piece["mouth_m"]) if piece.has("mouth_m") else half.y + fm * 0.5)
-	var near := _road_point(roads, mouth)
+	# From MOUTHS_LIE on the walk comes straight out of the piece before it turns to the road: slanting across its front it ran
+	# into what stands there (a mine's spoil), for the piece keeps only the way before its door free.
+	var lie := design.country_rev >= MOUTHS_LIE
+	var turn := mouth
+	if lie:
+		turn = c + front * maxf(hp.y + TRACK_R * 0.5, (mouth - c).dot(front))
+	var near := _road_point(roads, turn)
 	var walk: Array = []
 	var cost := hi - lo + maxf(hi - lo - MOUTH_RELIEF_M, 0.0) * 10.0 + (1.0 - front.dot(look)) * 8.0
 	var bed := 0.0
@@ -569,16 +575,20 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 	var pads := PackedFloat64Array()
 	# From MOUTHS_LIE on the walk and the forecourt are a path trodden into the land: graded, and neither ends in a block. (The
 	# forecourt soft alone sank with the land round it, by up to 0.2 m, and the sill behind it was a step too high for him.)
-	var lie := design.country_rev >= MOUTHS_LIE
 	var way := float(F.Mat.DIRT) + (RegionPageField.WAY + RegionPageField.SOFT if lie else 0.0)
 	if not near.is_empty():
 		cost += absf(float(near[1]) - MOUTH_WALK_M) * 0.8 + maxf(absf(y - bed) - gap * TRACK_GRADE, 0.0) * 8.0
 		var steps := int(ceil(gap))
 		for k in range(steps, 0, -1):                       # the walk: an even slope from the road to the forecourt
 			var t := float(k) / float(steps)
-			var q := mouth + ((near[0] as Vector2) - mouth).normalized() * (gap * t)
+			var q := turn + ((near[0] as Vector2) - turn).normalized() * (gap * t)
 			walk.append(q)
 			pads.append_array(PackedFloat64Array([q.x, q.y, TRACK_R, lerpf(y, bed, t) if lie else snappedf(lerpf(y, bed, t), 0.25), way, 0.0, 0.0, TRACK_APRON]))
+	var straight := turn.distance_to(mouth)
+	for k in (int(ceil(straight)) if lie else 0):
+		var q := turn.lerp(mouth, float(k) / ceil(straight))
+		walk.append(q)
+		pads.append_array(PackedFloat64Array([q.x, q.y, TRACK_R, y, way, 0.0, 0.0, TRACK_APRON]))
 	pads.append_array(PackedFloat64Array([c.x, c.y, 0.0, y, -1.0, half.x, half.y, apron,
 		mouth.x, mouth.y, fm * 0.6, y, way, 0.0, 0.0, maxf(2.0, apron * 0.75)]))
 	if (piece.get("dug", Rect2()) as Rect2).has_area():       # under its stair the land is cut away: the piece brings its own earth

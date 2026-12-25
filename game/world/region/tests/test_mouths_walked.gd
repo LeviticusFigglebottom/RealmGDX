@@ -322,8 +322,8 @@ func _run() -> void:
 		for st: Dictionary in d.sites:
 			if String(st["id"]) == String(e["id"]):
 				var pads: PackedFloat64Array = st["pads"]
-				for p in range(0, pads.size(), 8):               # the walk's discs, from the road on; every third is enough
-					if is_equal_approx(pads[p + 2], RegionSites.TRACK_R) and (p / 8) % 3 == 0:
+				for p in range(0, pads.size(), 8):               # the walk's discs, from the road on; every third is enough, or every one where it turns
+					if is_equal_approx(pads[p + 2], RegionSites.TRACK_R) and (d.country_rev >= RegionSites.MOUTHS_LIE or (p / 8) % 3 == 0):
 						way.append(Vector2(pads[p], pads[p + 1]))
 		var m: Vector2 = e["mouth"]
 		if way.is_empty():

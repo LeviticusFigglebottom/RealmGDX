@@ -1601,7 +1601,7 @@ class _B:
 			if vol.get_voxel(x, y + 1, zz) != 0 and y > G + CLEAR_H + 2:
 				vol.fill_column(x, zz, maxi(y - R.i(3, 9), G + CLEAR_H + 2), y, pal.pick(roots, x, y, zz))
 		# spill heaps
-		for side: int in [-1, 1]:
+		for side: int in ([] if bare else [-1, 1]):
 			vol.fill_cone(Vector3(cx + side * (hw + 28), G - 2, z_m + 10), 9.0 * s, 20.0, 3.0, ids(StringName(String(fam.get("soil", "dirt")))), 0.35, salt % 53)
 		if not bare:
 			_camp_before(z_m)
@@ -1609,7 +1609,8 @@ class _B:
 		cover_tops(0, 0, W - 1, Dz - 1, StringName(String(fam.get("cover", "moss"))), 0.1, G + 6)
 		path_strip(z_m - 2, floor)
 		scatter(int(60 * s), 4, 4, W - 5, Dz - 5)
-		trees(4, 4, W - 5, z_bank - 30)
+		if not bare:
+			trees(4, 4, W - 5, z_bank - 30)
 
 	var way_rows: Array[int] = []              # burrow: first and last row of the way in, the stair's head and foot, a step's tread
 
