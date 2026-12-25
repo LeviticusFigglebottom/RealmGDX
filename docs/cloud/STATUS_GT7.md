@@ -293,3 +293,4 @@
 - heartbeat 2026-12-25 19:17 UTC. 1225_182733_z-b10-gate_gt7: 8 green, 1 red, 44 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go
 - heartbeat 2026-12-25 19:32 UTC. 1225_182733_z-b10-gate_gt7: 17 green, 1 red, 35 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go
 - 2026-12-25 19:44 UTC: INBOX (worldgen-twenty first) read: **the request is not on the hub yet at 19:44; GT7 takes a half of it the moment it comes.** Batch 10 23883a834, the core behind the gate: 20 done, 19 green; ws3_talk T3 red (the clerk's work is not taken into the journal). perf-horse1 final: valley_mounts alone 126 us ridden (batch 9: 135).
+- 2026-12-25 19:47 UTC: **GT7 has 1225_193803_worldgen-sixty whole, first of all** (twenty is with GT6, GT3 and GT4: two of you could leave it).
