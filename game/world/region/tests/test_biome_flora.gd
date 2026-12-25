@@ -445,14 +445,14 @@ func _gathers(design: RegionDesign, ch: RefCounted) -> void:
 					var z2 := at.y + float(k / 8) * 2.0
 					var f := float(fd[1])
 					if not (fd[5] as Array).is_empty():     # a field of stone: in it is within its radius, outside is where none reaches
-						var near: Array = ch.call(&"fields_near", fd, 0, Vector2(x2, z2), 77 + 251 + b2 * 13)
+						var near: Array = ch.call(&"fields_near", fd, 0, Vector2(x2, z2), design.seed_val + 251 + b2 * 13)
 						if near.is_empty() or near.any(func(fld: Array) -> bool: return Vector2(x2, z2).distance_to(fld[0]) <= float(fld[1])):
 							var in_it := 0 if near.is_empty() else 1
 							var lies: Array = ch.call(&"choose", x2, z2, int(floor(x2 / 2.0)), int(floor(z2 / 2.0)), 77, sb, 30.0, 0.5, 0.5)
 							cells[in_it] += 1
 							n[in_it] += 1 if not lies.is_empty() and lies[0] in kinds else 0
 						continue
-					var side := 1 if ValleyLandscapeBuilder._vnoise(x2 * f + 11.0, z2 * f - 3.0, 77 + 251 + b2 * 13) > float(fd[2]) + 0.04 else 0
+					var side := 1 if ValleyLandscapeBuilder._vnoise(x2 * f + 11.0, z2 * f - 3.0, design.seed_val + 251 + b2 * 13) > float(fd[2]) + 0.04 else 0
 					var got: Array = ch.call(&"choose", x2, z2, int(floor(x2 / 2.0)), int(floor(z2 / 2.0)), 77, sb, 30.0, 0.5, 0.5)
 					cells[side] += 1
 					n[side] += 1 if not got.is_empty() and got[0] in kinds else 0
