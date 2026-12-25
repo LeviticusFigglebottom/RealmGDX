@@ -76,8 +76,7 @@ static func env(host: Node, slot: int, e: Dictionary) -> Dictionary:
 		return e
 	var h := o.read(host)
 	var gale := float(WeatherActs.loads(host)[&"gale"])
-	if bool(h["roof"]):
-		e["rain"] = 0.0
+	e["rain"] = 0.0 if bool(h["roof"]) else float(e.get("rain", 0.0)) * ValleyPlaces.felt(host, slot, "dry")      # cloud W: a cloak that sheds it
 	if h["kind"] == &"room":
 		var air := float(e.get("ambient_temp_c", 12.0))
 		e["ambient_temp_c"] = maxf(air, minf(air + WeShelter.num("room_c", 6.0), WeShelter.num("room_most_c", 13.0)))
@@ -271,7 +270,7 @@ func before_hours(host: Node, minutes: int) -> Dictionary:
 	var clears := fair_in(host, minutes)
 	var hb := _horse(host)
 	var s := host.get(&"session") as ValleySession
-	return {"here": h, "asks": by, "foul": 0 if by == &"" else (clears if clears > 0 else minutes), "minutes": minutes, "damp": WeatherActs.damp01(host),
+	return {"here": h, "asks": by, "foul": 0 if by == &"" else (clears if clears > 0 else minutes), "minutes": minutes, "damp": WeatherActs.damp01(host) * ValleyPlaces.felt(host, int(host.get(&"local_slot")), "dry"),
 		"air": WeatherActs.air_c(host), "gale": float(WeatherActs.loads(host)[&"gale"]) * WeatherActs.bears(host, &"gale"), "horse": hb, "horse_dry": hb == null or horse_dry(hb),
 		"insulation": ValleyWeRoads.insulation_of(host, int(host.get(&"local_slot"))), "wet": float(s.needs.state_of(int(host.get(&"local_slot")))["wetness"])}
 

@@ -1719,16 +1719,17 @@ func has_boon_kind(lv: Node, what: String) -> bool:
 ## clothes'), a keeper's price (basis points). Without one: nothing changed. Bounded: two of a kind are one.
 ## Since 25 Dec (QA: nine names, one effect): calm (how well beasts find him), roots (what a rest mends), footing (the share of mud's and
 ## snow's hold he is spared), awe (a den's bite), call (how far his whistle carries), patience (how long a fish lets him wait), nose (how far
-## off a den or a ground is found).
+## off a den or a ground is found). Cloud W: a thing he saved for (TownSavedFor) does the same by the same numbers, and beside a blessing no
+## more than one of them; dry (the share of the rain that wets him) is so far a cloak's alone.
 const FELT := {"wind": [1.0, 1.25], "mount": [1.0, 0.8], "warmth": [0.0, 0.3], "price": [0.0, -500.0], "calm": [1.0, 0.7], "roots": [1.0, 1.5],
-	"footing": [0.0, 0.5], "awe": [1.0, 0.7], "call": [1.0, 2.0], "patience": [1.0, 0.6], "nose": [1.0, 1.6]}
+	"footing": [0.0, 0.5], "awe": [1.0, 0.7], "call": [1.0, 2.0], "patience": [1.0, 0.6], "nose": [1.0, 1.6], "dry": [1.0, 0.4]}
 
 static func felt(lv: Node, slot: int, what: String) -> float:
 	var f: Array = FELT[what]
 	if not lv is LivingValley or slot != _slot(lv):
 		return f[0]
 	var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces
-	return f[1] if pl != null and pl.has_boon_kind(lv, "wind" if what == "mount" else what) else f[0]
+	return f[1] if pl != null and pl.has_boon_kind(lv, "wind" if what == "mount" else what) or TownSavedFor.felt(lv, slot, what) else f[0]
 
 
 func _unfound_left(lv: Node) -> bool:

@@ -643,7 +643,7 @@ func _part_choice(choice: String) -> Dictionary:
 func _scene_choice(choice: String) -> Dictionary:
 	if choice.begins_with("arrest:"):
 		return _arrest_answer(choice.trim_prefix("arrest:"))
-	if choice.begins_with(TownDuty.PREFIX) or choice.begins_with(TownPenance.PREFIX): return _part_choice(choice)  # cloud PR: the day's work of one who serves; cloud CT: a word owed
+	if choice.begins_with(TownDuty.PREFIX) or choice.begins_with(TownPenance.PREFIX) or choice.begins_with(TownSavedFor.PREFIX): return _part_choice(choice)  # cloud PR: the day's work of one who serves; cloud CT: a word owed; cloud W: where one gets a thing
 	if choice.begins_with(ThemeLife.TALK_PREFIX):       # B5: a question the active theme wrote for this person
 		return {"npc": talking, "player": _player_person(), "speaker": _giver_name(talking), "closed": false, "outcome": "",
 			"lines": ThemeLife.answer(_session(), player_slot, _resident_key(talking), choice, talking), "menu": last_response.get("menu", [])}

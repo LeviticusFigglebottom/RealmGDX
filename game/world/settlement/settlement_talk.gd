@@ -192,6 +192,7 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 		return resp
 	resp = ValleyHamlets.decorate(host, player_slot, _cur, talking_key, resp, opening)   # cloud MQ: what is going on here
 	resp = WeWeatherLife.talk_row(host, resp)          # cloud WE: they can be asked what the weather will do
+	resp = TownSavedFor.ask_row(host, resp, talking_key)      # cloud W: who owns a thing worth having is asked where one gets it
 	var want := 1 if opening else (RUMOUR_LINES if _last_choice == "topic:rumours" else 0)
 	var pool: Array = b["lines"]
 	if want == 0 or pool.is_empty():
@@ -223,7 +224,9 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 		if saw != "":
 			lines.append({"who": npc, "text": saw, "kind": "witness", "place": _cur, "feel": "stern"})
 	if opening and ag != null:
-		var own := _voice(ag, b)
+		var own := TownSavedFor.speaks(host, talking_key)      # cloud W: once, in the place of their small word
+		if own == "":
+			own = _voice(ag, b)
 		if own != "":
 			lines.append({"who": npc, "text": own, "kind": "place", "place": _cur})
 			resp["lines"] = lines
@@ -339,6 +342,8 @@ func _scene_choice(choice: String) -> Dictionary:
 	if choice == WeWeatherLife.ASK_ID:
 		var a := crowd().agent(talking_key) if crowd() != null else null
 		return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
+	if choice.begins_with(TownSavedFor.PREFIX):      # cloud W
+		return last_response.duplicate(true).merged({"lines": TownSavedFor.told(host, talking_key).map(func(t: String) -> Dictionary: return {"who": talking, "text": t, "kind": "topic"})}, true)
 	var hm := ValleyHamlets.answer(host, player_slot, _cur, talking_key, choice, last_response)   # cloud MQ
 	if not hm.is_empty():
 		return hm
