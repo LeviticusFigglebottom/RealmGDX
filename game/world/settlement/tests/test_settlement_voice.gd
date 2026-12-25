@@ -7,6 +7,9 @@ extends SceneTree
 ##   VO4  a dearth is spoken of, by those it touches in their own words; without it nobody speaks of it
 ##   VO7  what happened in the place is told by those who were old enough then as their own, by the others as hearsay
 ##   VO5  every row can be said: no {token} left, each age has enough for a day's talk
+##   VO8  who has had to do with him says so once a day, three times at most, newest deal first; it holds through a save; the place's own
+##        knowledge is told by several, each in their turn; the cap forgets passers-by before customers
+##   VO9  every line of "remember" and "greet" can be said, and no greeting comes twice in a day
 ##   VO6  PLANTED: the old talk of the place, four to eight sentences for everybody, fails VO1 by the same measure
 ##   godot --headless --path game --script res://world/settlement/tests/test_settlement_voice.gd [-- show]
 
@@ -100,16 +103,81 @@ func _run() -> void:
 	u.check(wrong.is_empty(), "VO3 a child speaks as a child, a smith as a smith", wrong.slice(0, 5))
 	u.check(dearth.is_empty() and quiet.is_empty(), "VO4 a dearth is told by those it touches, and only then", [dearth.slice(0, 5), quiet.slice(0, 5)])
 	_past()
+	_memory()
 	u.check(broken.is_empty() and _ages_have_enough(), "VO5 every row can be said (%d of %d heard)" % [used.size(), (doc["rows"] as Array).size()], broken.slice(0, 5))
 	u.check(planted == places, "VO6 planted: the old talk of the place has too few sentences for twenty people", planted)
 	quit(u.finish())
+
+
+class Session extends RefCounted:
+	var chronicle := History.new()
+	var game_session: Object = null
+
+
+func _memory() -> void:
+	var s := Session.new()
+	s.chronicle.at = 100 * 1440
+	var m := TownMemory.of(s)
+	TownMemory.note(s, 0, 7, "Ada Reed", "met")
+	TownMemory.note(s, 0, 7, "Ada Reed", "bought", TownMemory.thing("a loaf of rye, still warm"))
+	TownMemory.note(s, 0, 7, TownMemory.ALL, "helped")
+	TownMemory.note(s, 0, 0, "Marta", "bought", "the ale")
+	var said_order: Array = []
+	var told := {}
+	for day in range(101, 107):
+		var now := day * 1440
+		var rows := m.to_tell(0, 7, "Ada Reed", now)
+		if not rows.is_empty():
+			said_order.append(rows[0]["kind"])
+			m.tell(0, 7, "Ada Reed", rows[0], now)
+			for x: Dictionary in m.to_tell(0, 7, "Ada Reed", now):
+				if x["kind"] == rows[0]["kind"]:
+					told["again"] = true
+		if day == 102:                      # saved and opened again in the middle of it
+			var text := JSON.stringify(m.to_dict(0))
+			var m2 := TownMemory.new()
+			told["loaded"] = bool(m2.from_dict(0, JSON.parse_string(text))["ok"]) and JSON.stringify(m2.to_dict(0)) == text
+			m = m2
+	var other := m.to_tell(0, 7, "Bo Reed", 106 * 1440)
+	var m3 := TownMemory.of(s)
+	for i in 60:
+		TownMemory.note(s, 0, 7, "Passer %d" % i, "met")
+	var kept := m3.town(0, 7).has("Ada Reed") and m3.town(0, 7).has(TownMemory.ALL) and m3.town(0, 7).size() <= TownMemory.FOLK
+	u.check(said_order == ["helped", "helped", "helped", "bought", "bought", "bought"] and not told.has("again") and bool(told["loaded"]) and other.size() == 1 and other[0]["all"] and kept and m3.town(0, 0).is_empty(),
+		"VO8 they remember him, once a day and not for ever, through a save", [said_order, told, other, kept])
+	# every line of both lists
+	var rec := {"id": "t", "name": "Testham", "pos": Vector2.ZERO, "buildings": [], "tier": "village", "trade": "grain"}
+	var folk: Array = []
+	for band: String in ["child", "youth", "adult", "elder"]:
+		folk.append({"id": band, "name": "%s Reed" % band.capitalize(), "age": 40, "age_band": band, "role": "commoner", "work": "", "home": "", "household": "h"})
+	var facts := SettlementVoice.town_facts(rec, {"residents": folk}, [rec], [], [], [])
+	var dumb: Array = []
+	var seen := {}
+	for r: Dictionary in folk:
+		for kind: String in TownMemory.KINDS:
+			for n: int in [1, 4]:
+				if String(r["age_band"]) != "child" or kind in ["helped", "mount", "house", "met"]:
+					var line := SettlementVoice.recall(facts, r, {"kind": kind, "n": n, "days": 5, "what": "the loaf"}, 5, {}, 3)
+					if line == "" or line.contains("{"):
+						dumb.append([r["age_band"], kind, n, line])
+					seen[line] = true
+	var greets := {}
+	var twice := 0
+	for r2: Dictionary in folk:
+		for i in 12:
+			var g := SettlementVoice.greet(facts, r2, {"hour": 12.0, "wet": false}, 5, greets, 3)
+			twice += int(g.contains("{"))
+	var n_greets := greets.keys().filter(func(k: String) -> bool: return k.begins_with("t:")).size()
+	u.check(dumb.is_empty() and twice == 0 and n_greets >= 36 and SettlementVoice._since(0) == "earlier today" and SettlementVoice._since(1) == "yesterday",
+		"VO9 each age has words for it, and good days enough", [dumb.slice(0, 4), n_greets, seen.keys().slice(0, 3)])
 
 
 class History extends RefCounted:
 	var evs: Array = []
 	func event_count() -> int: return evs.size()
 	func events_since(i: int, _imp: float, _secret: bool) -> Array: return evs.slice(i)
-	func get_tick() -> int: return 100 * 360 * 1440
+	var at := 100 * 360 * 1440
+	func get_tick() -> int: return at
 
 
 ## A flood twenty years ago in town 7, an older one, a fire elsewhere; and one more event while the journey runs.

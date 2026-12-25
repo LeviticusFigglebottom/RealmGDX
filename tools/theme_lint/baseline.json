@@ -180,7 +180,6 @@
       "rule": 10
     },
     "game/ui/screens_m7/character_screen.gd": {
-      "noun": 1,
       "rule": 1
     },
     "game/ui/screens_m7/crime_status_screen.gd": {
@@ -1048,7 +1047,7 @@
     "game/ui/screens/onboarding_overlay.gd": {"noun:inn": 1, "palette:color(0.8, 0.86, 1.0, 1.0)": 1, "rule:forge": 1, "rule:iron": 7},
     "game/ui/screens/player_screens_host.gd": {"rule:forge": 6, "rule:guild": 1, "rule:iron": 5},
     "game/ui/screens_m7/banking_council_screen.gd": {"rule:coin": 5, "rule:counting_house": 2, "rule:loan": 2, "rule:noble": 1},
-    "game/ui/screens_m7/character_screen.gd": {"noun:armour": 1, "rule:iron": 1},
+    "game/ui/screens_m7/character_screen.gd": {"rule:iron": 1},
     "game/ui/screens_m7/crime_status_screen.gd": {"noun:bailiff": 1, "noun:goblin": 5, "noun:magistrate": 2, "rule:coin": 4, "rule:crown": 1},
     "game/ui/ui_materials.gd": {"palette:#4a4a4c": 1, "palette:#6a6458": 1, "palette:#6e4426": 1, "palette:#6f8a54": 1, "palette:#7a7a7e": 1, "palette:#8c4428": 1, "palette:#8f9aa6": 1, "palette:#a8763a": 1, "palette:#b09a68": 1, "palette:#c49c4a": 1, "palette:#c9a24a": 1, "palette:color(1, 1, 1, 0.5 if is_dark else 0.55)": 1, "rule:iron": 4},
     "game/ui/ui_skin.gd": {"noun:crypt": 1, "noun:goblin": 7, "palette:#141a36": 1, "palette:#16110c": 3, "palette:#171412": 3, "palette:#1a2a28": 1, "palette:#1e264c": 1, "palette:#221e1a": 3, "palette:#24201d": 1, "palette:#24221a": 1, "palette:#242c18": 1, "palette:#28446c": 1, "palette:#2a1430": 2, "palette:#2a1828": 1, "palette:#343b58": 1, "palette:#3a3632": 1, "palette:#3a5680": 1, "palette:#463a2e": 1, "palette:#463c34": 1, "palette:#4a3826": 1, "palette:#4a4a4c": 1, "palette:#66365a": 1, "palette:#6e261e": 1, "palette:#74281c": 1, "palette:#7a2a22": 3, "palette:#7a4a6e": 1, "palette:#842632": 1, "palette:#8a3224": 1, "palette:#9a7632": 3, "palette:#9e7a47": 2, "palette:#9fb4ac": 1, "palette:#a03844": 1, "palette:#a8402e": 2, "palette:#a85e32": 1, "palette:#a87a24": 1, "palette:#b08a22": 4, "palette:#bfb090": 1, "palette:#bfb094": 1, "palette:#c27840": 2, "palette:#c49c4a": 1, "palette:#c4b69e": 2, "palette:#c6ba9c": 1, "palette:#c8bc9c": 1, "palette:#c8f0dc": 2, "palette:#cbbba0": 1, "palette:#cbc0a6": 1, "palette:#d4b06a": 1, "palette:#d4c8aa": 2, "palette:#d8b048": 1, "palette:#d8d4c8": 1, "palette:#dbb448": 1, "palette:#ded0b4": 1, "palette:#ded2b6": 1, "palette:#df9054": 1, "palette:#df9a62": 1, "palette:#e0b840": 3, "palette:#e2d6ba": 1, "palette:#e2d9c2": 1, "palette:#e6dcc2": 1, "palette:#e8b440": 1, "palette:#e8dcc2": 1, "palette:#ebe2ca": 1, "palette:#ece4d2": 1, "palette:#ede6d6": 2, "palette:#f0c254": 1, "palette:#f2e8d4": 1, "palette:#f8e08a": 1, "rule:book": 1, "rule:brass": 5, "rule:copper": 3, "rule:counting_house": 1, "rule:gold": 7, "rule:iron": 9, "rule:letter": 1},

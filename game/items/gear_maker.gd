@@ -173,4 +173,5 @@ static func context(session: Object, person: int, wealth := "middling", salt := 
 		"wealth": wealth, "salt": salt, "culture": String(session.call(&"settlement_culture")) if session != null and session.has_method(&"settlement_culture") else "hearthfolk",
 		"year": int(ch.call(&"get_year")) if ch != null and ch.has_method(&"get_year") else 100,
 		"tick": int(ch.call(&"get_tick")) if ch != null and ch.has_method(&"get_tick") else 0,
+		"lore": SpellCraft.lore_of(session),
 	}

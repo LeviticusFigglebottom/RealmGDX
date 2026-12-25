@@ -129,7 +129,7 @@ func _run() -> void:
 	)
 
 	# --------------------------------------------------------------------------
-	# G03: `open_map` opens the one drawn map; the sheet of survey and sky is reached from its own button there
+	# G03: `open_map` opens the one drawn map; the atlas is the builders' console's alone
 	# --------------------------------------------------------------------------
 	print("== 2. Fog-of-War AtlasCompassOverlay, Survey & Astronomy Compass Strip")
 	var open_ev := InputEventAction.new()
@@ -138,12 +138,14 @@ func _run() -> void:
 	var handled_open := orch.dispatch_input_event(open_ev)
 	await _render_frames(2)
 	var one_map := orch.screens_host.is_open() and orch.screens_host.map_screen.is_visible_in_tree() and not orch.is_atlas_open()
-	(orch.screens_host.map_screen.find_child("AtlasButton", true, false) as Button).pressed.emit()
+	one_map = one_map and orch.screens_host.map_screen.find_child("AtlasButton", true, false) == null
+	orch.close_screens()
+	dc.run_command("atlas open")
 	await _render_frames(3)
 	_ok(
 		handled_open and one_map and not orch.screens_host.is_open() and orch.is_atlas_open() and orch.atlas_overlay != null and orch.atlas_overlay.visible
 		and (not pill.visible) and orch.is_all_upright(),
-		"G03 Canonical `open_map` opens the drawn map, its button the AtlasCompassOverlay, which hides the HUD Pill",
+		"G03 Canonical `open_map` opens the one drawn map, the console the AtlasCompassOverlay, which hides the HUD Pill",
 		"open=%s upright=%s" % [str(orch.is_atlas_open()), str(orch.is_all_upright())]
 	)
 

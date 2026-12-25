@@ -20,6 +20,7 @@ var last_outcome: Dictionary = {}
 var name_clashes: PackedStringArray = []      # names two parts asked for (must stay empty: test_w_duties_live TD0)
 var handlers: Dictionary = {}      # handler name -> Object with handle(tl, lv, biz, act, ctx) -> Dictionary, card_rows(...)
 var _towns: Array = []             # [{town, businesses}]
+var _lands_key := ""
 var _towns_key := ""
 var _region_rows: Array = []       # the region's own rows of `_towns`, kept while the records they were planned from are the same
 var _region_recs: Array = []       # those records, as they were before TownIdentity wrote on them
@@ -131,7 +132,8 @@ func valley_town(lv: Node) -> Dictionary:
 		var pos := (at as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))
 		places.append({"kind": String(p["kind"]), "pos": pos, "building_id": "valley:" + String(p.get("landmark", ""))})
 	var s: Object = lv.get(&"session")
-	var name := String(s.call(&"settlement_name")) if s != null and s.has_method(&"settlement_name") else ""
+	# In the open country the walked place is another town and this one stays home by its own name (`settlement_name()` is where he stands).
+	var name := String(s.call(&"settlement_name", AwayTown.sid_of(lv) if AwayTown.is_away(lv) else AwayTown.home_of(lv))) if s != null and s.has_method(&"settlement_name") else ""
 	# Cloud Y: down the road (region off) the same doors are another town's, with its own keepers, shelves and friends.
 	var away := AwayTown.sid_of(lv) & 0xFFFFFF if AwayTown.is_away(lv) else 0
 	return {"sid": VALLEY_SID if away == 0 else "%s_%d" % [VALLEY_SID, away], "entity": 1 + away, "name": name, "tier": String(vd.get("tier", "village")), "wealth": int(vd.get("wealth", 1)),
@@ -326,10 +328,21 @@ func open_part_page(lv: Node, who: Dictionary, page: String, spec: Dictionary) -
 
 ## Each part's handler that lives on the frame (bells, a bank's due loans, a business's takings) has `tick(tl, lv, dt)`.
 func on_valley_tick(lv: Node, dt: float) -> void:
+	_bind_lands(lv)
 	for hn: String in handlers.keys():
 		var h: Object = handlers[hn]
 		if h.has_method(&"tick"):
 			h.call(&"tick", self, lv, dt)
+
+
+## The session knows each country place by its land, for the prices told of it from afar (LandWorth), as soon as the country lies.
+func _bind_lands(lv: Node) -> void:
+	var s: Object = lv.get(&"session")
+	var d := SettlementServices.design_of(lv)
+	var key := "%d:%d:%d" % [s.get_instance_id(), (s.get(&"valley_map") as Object).get_instance_id() if s.get(&"valley_map") is Object else 0, d.get_instance_id() if d != null else 0] if s != null else ""
+	if s != null and key != _lands_key:
+		_lands_key = key
+		LandWorth.bind(s, d)
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
@@ -638,8 +651,14 @@ func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 	_friend(st, int(fr.get("per_buy", 1)))
 	var applied := apply_effects(lv, b, st, _use_effects(r.get("use", {})))
 	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
+	_minded(lv, b, "slept" if TownModel.sleeps(r.get("use", {})) else "bought", TownMemory.thing(String(r["words"])))
 	var text := TownModel.fill(TownCatalog.word("bought"), {"item": String(r["words"]), "price": price, "money": mw})
 	return {"ok": true, "text": text, "price": price, "row": row_id, "applied": applied}
+
+
+## Cloud X: the keeper of `b` keeps him in mind for it (TownMemory), in the country's towns.
+func _minded(lv: Node, b: Dictionary, kind: String, what := "") -> void:
+	TownMemory.note(lv.get(&"session"), _slot(lv), int(town_of(lv, String(b["sid"])).get("settlement_id", 0)), String(b.get("keeper", "")), kind, what)
 
 
 ## What the parts add to a business's prices now, in basis points (a town's matter that came out well or badly).
@@ -666,7 +685,7 @@ static func _use_effects(use_v: Variant) -> Array:
 func market_of(lv: Node, b: Dictionary) -> StringName:
 	var s := lv.get(&"session") as ValleySession
 	var rec := ValleyTownHouse.record(lv, int(town_of(lv, String(b["sid"])).get("settlement_id", 0))) if s != null and s.surfaces != null else {}
-	return SettlementServices.open_market(s.surfaces, rec, s.chronicle) if not rec.is_empty() else &""
+	return SettlementServices.open_market(s.surfaces, rec, s.chronicle, s) if not rec.is_empty() else &""
 
 
 func sell_price(lv: Node, b: Dictionary, good: String) -> int:
@@ -757,6 +776,10 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 			text = (text + " " + String(a["value"])).strip_edges()
 	if role == "thief" and res.get("won", null) == true and int(town_of(lv, String(b["sid"])).get("settlement_id", 0)) != 0:
 		_unnoticed(lv, b, act)      # cloud X roles: the keeper was none the wiser; the street may have been
+	if role == "thief" and res.get("won", null) == false:
+		_minded(lv, b, "caught")
+	elif went and role == "acts" and int(act.get("cost", 0)) > 0:
+		_minded(lv, b, "paid")
 	if role == "thief" and res.get("won", null) == false:
 		text = TownModel.fill(TownCatalog.word("caught"), vars_of(lv, b)) + " " + text
 	return {"ok": bool(res.get("ok", true)), "text": text, "won": res.get("won", null), "role": role, "applied": applied}
