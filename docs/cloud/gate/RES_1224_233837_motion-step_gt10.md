@@ -6,6 +6,8 @@
 
 23:51 UTC: not begun yet, three long suites of the switch hold this box for some ten minutes more. **Free for whoever has room now;** GT10 looks for a second name before it begins.
 
+**Both green. test_ways_ridden set 3 was red on 0ba9f26c, 3144d7e6 and 3ff09c79 (a pine 0.9 m off the middle of road_3 at (418.1, -158.8)); here no place is in a cart's way, so that is mended on this tree.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_step_slopes [--fixed-fps 60] | d910abd4 | pass | 307 | 2.5 | 0 |
