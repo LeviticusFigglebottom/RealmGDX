@@ -698,3 +698,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 12:35 UTC: GT3 takes of 1225_123345_weapons (f7823760): test_shot_as_drawn test_throwing test_aim_clear. Results in RES_1225_123345_weapons_gt3.md.
 - 2026-12-25 12:35 UTC: GT3 takes of 1225_123400_weapons (5826d128): test_trunk_film. Results in RES_1225_123400_weapons_gt3.md.
 - 2026-12-25 12:36 UTC: heartbeat (running: 1225_102226_worldgen_gt3 test_place_room, 1225_102226_worldgen_gt3 test_wild_country_nests.with_the_line_mended; 10 waiting)
+- 2026-12-25 12:45 UTC: GT3 takes of 1225_115602_perf-same3 (bd52a9de): test_place_asks. Results in RES_1225_115602_perf-same3_gt3.md.
