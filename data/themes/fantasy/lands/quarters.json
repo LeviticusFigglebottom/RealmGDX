@@ -1,7 +1,7 @@
 {
  "format": "realm-town-quarters",
  "schema_version": 1,
- "doc": "Cloud CT for worldgen (docs/cloud/TOWNS_PLAN.md, docs/cloud/ct/BUILDINGS.md, which is made of this file by tools/town_life/quarters_page.py): what a quarter is made of. A quarter is 4 to 9 houses round one common thing. quarters: `common` pieces of its middle, the first the thing itself; `must` rows of building types of which one stands there, the first unless another does; `may` types, by the seed; `wealth` more of them from that wealth on ('0': only the poor); `homes` the share of its houses that are plain homes (must-houses take their place, they are not added); `kinds` the businesses that belong there (towns/kinds), each with its front (towns/fronts.json); `where`, `seen`, `purpose` for people who read; `never` what does not belong; `jetty` (landing): what stands at its head, along one side of it and where it meets the land, the first first; free_m of its boards stay free to walk and to land a boat. `across`: what bars the road at its way in. `gate`: its way in goes through this gate, or where it is true the people's gate (`gates`, DG's forms). `wants` ground and things nobody has made yet. niches: the work quarters of a niche (cloud W, lands/niches.json) and, where it has no row, of a trade, the first first. sizes: how many, which always, how many by the niche, and which others (first those of by_wealth). peoples: what a people has in place of it: must and common replace, `may+` is added.",
+ "doc": "Cloud CT for worldgen (docs/cloud/TOWNS_PLAN.md, docs/cloud/ct/BUILDINGS.md, which is made of this file by tools/town_life/quarters_page.py): what a quarter is made of. A quarter is 4 to 9 houses round one common thing. quarters: `common` pieces of its middle, the first the thing itself; `must` rows of building types of which one stands there, the first unless another does; `may` types, by the seed; `wealth` more of them from that wealth on ('0': only the poor); `homes` the share of its houses that are plain homes (must-houses take their place, they are not added); `kinds` the businesses that belong there (towns/kinds), each with its front (towns/fronts.json); `where`, `seen`, `purpose` for people who read; `never` what does not belong; `jetty` (landing): what stands at its head, along one side of it and where it meets the land, the first first; free_m of its boards stay free to walk and to land a boat. `across`: what bars the road at its way in. `gate`: its way in goes through this gate, or where it is true the people's gate (`gates`, DG's forms). `wants` ground and things nobody has made yet. niches: the work quarters of a niche (cloud W, lands/niches.json) and, where it has no row, of a trade, the first first. sizes: `houses` of its core, how many quarters, which always, `must` rows that stand in the core whatever its people's own (a village), `outlying` small ones round it on their own path, bearing its name, taken `outlying_from` its niche or these kinds; how many by the niche, and which others (first those of by_wealth). peoples: what a people has in place of it: must and common replace, `may+` is added.",
  "quarters": {
   "heart": {
    "label": "the heart",
@@ -296,6 +296,47 @@
    ],
    "where": "at the wood's edge, by the way out",
    "seen": "stacks of boards, blue smoke behind",
+   "ground": "DIRT",
+   "never": []
+  },
+  "burners": {
+   "label": "the burners",
+   "purpose": "black hands, white smoke, and nobody who sleeps a night through",
+   "sizes": [
+    "hamlet",
+    "village"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "log_pile",
+    "woodpile",
+    "handcart"
+   ],
+   "must": [
+    [
+     "charcoal_camp"
+    ]
+   ],
+   "may": [
+    "hunting_lodge",
+    "barn",
+    "shanty"
+   ],
+   "wealth": {},
+   "wants": [
+    "a clamp of its own for the middle, turfed and smoking"
+   ],
+   "homes": 0.65,
+   "kinds": [
+    "charcoal_burner",
+    "bowyer",
+    "slum_lodging"
+   ],
+   "where": "deep in the wood, a long path from anybody",
+   "seen": "blue smoke over the trees, black ground, a watchman's bench",
    "ground": "DIRT",
    "never": []
   },
@@ -1659,7 +1700,8 @@
    "landing"
   ],
   "timber": [
-   "saw_yard"
+   "saw_yard",
+   "burners"
   ],
   "stone": [
    "pit_head"
@@ -1673,7 +1715,8 @@
    "farmyard"
   ],
   "trade": [
-   "posting_yard"
+   "posting_yard",
+   "forge_yard"
   ],
   "farms": [
    "farmyard",
@@ -1692,7 +1735,8 @@
    "salt_pans"
   ],
   "wood": [
-   "saw_yard"
+   "saw_yard",
+   "burners"
   ],
   "trappers": [
    "hide_yard"
@@ -1718,7 +1762,8 @@
    "posting_yard"
   ],
   "crossing": [
-   "posting_yard"
+   "posting_yard",
+   "forge_yard"
   ],
   "pilgrims": [
    "pilgrims_close"
@@ -1740,27 +1785,64 @@
   },
   "village": {
    "houses": [
-    10,
-    20
+    14,
+    24
    ],
    "quarters": [
-    2,
-    3
+    1,
+    2
    ],
    "always": [
     "heart"
    ],
    "niche": 1,
    "some": [
-    "farmyard",
-    "clan",
-    "homes"
+    "homes",
+    "clan"
+   ],
+   "must": [
+    [
+     "chapel",
+     "holy_well",
+     "stone_circle"
+    ],
+    [
+     "smithy"
+    ],
+    [
+     "trading_post",
+     "shop_house"
+    ]
+   ],
+   "outlying": [
+    1,
+    3
+   ],
+   "outlying_houses": [
+    4,
+    8
+   ],
+   "outlying_from": [
+    "niche",
+    "farmyard"
    ]
   },
   "town": {
    "houses": [
     45,
     90
+   ],
+   "outlying": [
+    1,
+    2
+   ],
+   "outlying_houses": [
+    4,
+    8
+   ],
+   "outlying_from": [
+    "farmyard",
+    "niche"
    ],
    "quarters": [
     5,

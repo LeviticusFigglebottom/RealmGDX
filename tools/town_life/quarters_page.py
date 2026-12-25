@@ -32,11 +32,11 @@ def tables() -> dict[str, str]:
         out.append(f"| **{q['label']}** (`{qid}`; {', '.join(q['sizes'])}) | {q['purpose']} | {', '.join(dict.fromkeys(w(c) for c in q['common']))} | {must(q['must'])} | {', '.join(w(t) for t in q['may'])}"
                    + (f". {rich}" if rich else "") + f" | {round(q['homes'] * 100)} % | {q['where']} | {q['seen']} |")
     t = {"quarters": "\n".join(out)}
-    out = ["| Size | Quarters | Always | By its niche | Also, by wealth and seed |", "| --- | --- | --- | --- | --- |"]
+    out = ["| Size | Quarters | Always | By its niche | Also, by wealth and seed | Its core has besides | Outlying hamlets |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for s in ("hamlet", "village", "town", "city", "seat"):
         r = d["sizes"][s]
         n = r["quarters"] if isinstance(r["quarters"], int) else f"{r['quarters'][0]} to {r['quarters'][1]}"
-        out.append(f"| {s}{', %d to %d houses' % tuple(r['houses']) if 'houses' in r else ''} | {n} | {', '.join(w(x) for x in r['always']) or '-'} | {r['niche']} work quarter | {', '.join(w(x) for x in r['some']) or '-'} |")
+        out.append(f"| {s}{', %d to %d houses' % tuple(r['houses']) if 'houses' in r else ''} | {n} | {', '.join(w(x) for x in r['always']) or '-'} | {r['niche']} work quarter | {', '.join(w(x) for x in r['some']) or '-'} | {must(r['must']) if r.get('must') else '-'} | {'%d to %d, of %d to %d houses' % (*r['outlying'], *r['outlying_houses']) if r.get('outlying') else '-'} |")
     t["sizes"] = "\n".join(out)
     out = ["| People | Its own quarter | Its must-houses | Elsewhere otherwise |", "| --- | --- | --- | --- |"]
     for p, r in d["peoples"].items():

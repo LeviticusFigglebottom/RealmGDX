@@ -17,6 +17,7 @@ kinds of building can be raised today; the planner never asked for them.
 | **the mill** (`mill_yard`; hamlet, village, town) | where the corn of the land becomes bread and beer | mill stones, sack hoist, flail floor, handcart, water trough | windmill or watermill; granary or corn kiln | bakery, brewery, barn, cooperage | 45 % | on the wind's hill or at the water | sails or a wheel, white doorsteps |
 | **the landing** (`landing`; hamlet, village, town, city) | boats, nets and what comes in them | jetty, smokehouse, net poles, boat, drying rack, fish barrels | fishery or wharf | wharf, shambles, cooperage, warehouse, salt works, shipyard, lighthouse, tavern. poor: tenement | 45 % | on the bank | masts, nets on poles, gulls, smoke of the smokehouse |
 | **the saw yard** (`saw_yard`; hamlet, village, town) | trees go in and beams come out | log pile, saw pit, board shed, plank stack, woodpile | sawmill | charcoal camp, cooperage, bowyer, hunting lodge, warehouse | 50 % | at the wood's edge, by the way out | stacks of boards, blue smoke behind |
+| **the burners** (`burners`; hamlet, village) | black hands, white smoke, and nobody who sleeps a night through | log pile, woodpile, handcart | charcoal camp | hunting lodge, barn, shanty | 65 % | deep in the wood, a long path from anybody | blue smoke over the trees, black ground, a watchman's bench |
 | **the pit head** (`pit_head`; hamlet, village, town) | stone and ore, and the men who bring them up | spoil heap, handcart, crates | mine head or quarry | kiln works, smithy, bellows house, tavern, lockup, warehouse. poor: tenement | 50 % | at the foot of the hill | the spoil heap, a hoist, red puddles |
 | **the forges** (`forge_yard`; hamlet, village, town, city) | where ore, wood and water meet | forge yard, slag heap, shoeing frame, smith stock, water trough | smithy or bellows house | bellows house, charcoal camp, armourer, warehouse, goldsmith | 45 % | at the edge, away from the homes' wind | glow at night, hammering by day |
 | **the fold and the looms** (`fold`; hamlet, village, town) | sheep on the one side, cloth on the other | shepherd fold, shearing floor, dye vats, washing line | weaver or dyeworks | dyeworks, barn, warehouse, shambles. wealth 2: guildhall | 55 % | on the pasture's side | coloured cloth on lines, bleating |
@@ -48,16 +49,17 @@ Reading it: "or" means one of them stands there, the first unless the place has 
 
 ## 2. A place of each size
 <!-- quarters:sizes -->
-| Size | Quarters | Always | By its niche | Also, by wealth and seed |
-| --- | --- | --- | --- | --- |
-| hamlet, 4 to 9 houses | 1 | - | 1 work quarter | - |
-| village, 10 to 20 houses | 2 to 3 | heart | 1 work quarter | farmyard, clan, homes |
-| town, 45 to 90 houses | 5 to 8 | market, inns, old core, homes | 1 work quarter | craft, temple, clan, stores, garrison, industry, noble, poor |
-| city | 10 to 18 | market, inns, old core, craft, temple, industry, stores, garrison, homes, homes, noble | 1 work quarter | clan, foreign, poor, games, castle |
-| seat | 12 to 20 | castle, noble, old core, market, inns, craft, temple, industry, stores, garrison, clan, foreign, homes, homes | 1 work quarter | poor, games |
+| Size | Quarters | Always | By its niche | Also, by wealth and seed | Its core has besides | Outlying hamlets |
+| --- | --- | --- | --- | --- | --- | --- |
+| hamlet, 4 to 9 houses | 1 | - | 1 work quarter | - | - | - |
+| village, 14 to 24 houses | 1 to 2 | heart | 1 work quarter | homes, clan | chapel or holy well or stone circle; smithy; trading post or shop house | 1 to 3, of 4 to 8 houses |
+| town, 45 to 90 houses | 5 to 8 | market, inns, old core, homes | 1 work quarter | craft, temple, clan, stores, garrison, industry, noble, poor | - | 1 to 2, of 4 to 8 houses |
+| city | 10 to 18 | market, inns, old core, craft, temple, industry, stores, garrison, homes, homes, noble | 1 work quarter | clan, foreign, poor, games, castle | - | - |
+| seat | 12 to 20 | castle, noble, old core, market, inns, craft, temple, industry, stores, garrison, clan, foreign, homes, homes | 1 work quarter | poor, games | - | - |
 <!-- /quarters -->
-- **A village** of 10 to 20 houses: the heart (6 to 8), its niche (4 to 7), and perhaps a farmyard, its people's own quarter or homes. **Its duties are bed, shop and hall** (lead, 25 December); healer and shrine live in a home or the hall; smith, stable and watch
-  come with a niche or not at all, and the board and the people name the nearest. A hamlet keeps a bed for the night.
+- **A village** is a core and one to three outlying hamlets that bear its name (lead and worldgen, 25 December, evening). The core has 14 to 24 houses: the heart, often its niche beside it, and
+  whatever its people: a shrine, a smith, a shop. The outlying ones have 4 to 8 houses each, on a path of their own: its niche where the ground is (the mill at the water, the burners in the wood), else a farm.
+  What it is sure to serve is still counted for the poorest case, bed, shop and hall (`test_small_village`). A hamlet keeps a bed for the night.
 
 **The niches** (cloud W's sixteen, `lands/niches.json`; the seven trades under them are the way back):
 <!-- quarters:niches -->
@@ -65,17 +67,17 @@ Reading it: "or" means one of them stands there, the first unless the place has 
 | --- | --- |
 | grain | the mill, the farmyard |
 | fish | the landing |
-| timber | the saw yard |
+| timber | the saw yard, the burners |
 | stone | the pit head |
 | iron | the forges, the pit head |
 | cloth | the fold and the looms, the farmyard |
-| trade | the posting yard |
+| trade | the posting yard, the forges |
 | farms | the farmyard, the mill |
 | mill | the mill |
 | orchard | the orchard |
 | fishing | the landing |
 | salt | the pans |
-| wood | the saw yard |
+| wood | the saw yard, the burners |
 | trappers | the frames |
 | quarry | the pit head |
 | mine | the pit head, the forges |
@@ -83,7 +85,7 @@ Reading it: "or" means one of them stands there, the first unless the place has 
 | sheep | the fold and the looms |
 | herds | the great pens |
 | market | the market green, the posting yard |
-| crossing | the posting yard |
+| crossing | the posting yard, the forges |
 | pilgrims | the pilgrims' close |
 | garrison | the post |
 <!-- /quarters -->
@@ -118,7 +120,7 @@ A post with the trade's own thing stands by the door, its arm over the street, i
 | apothecary | apothecary, alchemist (its own, else a home with its front) | heart, market, temple, homes | apothecary | herbs |
 | alchemist | alchemist, apothecary, mystery sanctum (its own, else a home with its front) | old core | alchemist | glass |
 | armourer | armourer, smithy house, bellows house (its own, else a home with its front) | forge yard, craft, garrison, castle | armourer | arms |
-| bowyer | bowyer, hunting lodge (its own, else a home with its front) | saw yard, hide yard, craft | bowyer | bows |
+| bowyer | bowyer, hunting lodge (its own, else a home with its front) | saw yard, burners, hide yard, craft | bowyer | bows |
 | tailor | weaver, dyeworks, shop house (its own, else a home with its front) | fold, pens, hide yard, market green, market, craft, industry, clan | tailor | cloth |
 | brewery | brewery, granary (its own, else a home with its front) | mill yard, orchard yard, pilgrims close, industry | brewery | barrels |
 | bank | exchange (only its own) | market green, market | bank | - |
@@ -145,10 +147,10 @@ A post with the trade's own thing stands by the door, its arm over the street, i
 | wharf | wharf, fishery, sea wall (its own, else a home with its front) | landing | itself | nets |
 | shipyard | shipyard (only its own) | landing | itself | - |
 | noble house | noble mansion, manor house, tower house (its own, else a home with its front) | farmyard, orchard yard, pens, noble, castle | itself | - |
-| slum lodging | tenement, shanty (its own, else a home with its front) | pit head, salt pans, industry, poor | inn | - |
+| slum lodging | tenement, shanty (its own, else a home with its front) | burners, pit head, salt pans, industry, poor | inn | - |
 | mill | watermill, windmill, corn kiln (only its own) | farmyard, mill yard | itself | - |
 | sawmill | sawmill (only its own) | saw yard | itself | - |
-| charcoal burner | charcoal camp (only its own) | saw yard, forge yard | itself | - |
+| charcoal burner | charcoal camp (only its own) | saw yard, burners, forge yard | itself | - |
 | quarry | quarry, mine head (only its own) | pit head | itself | - |
 | saltworks | salt works (only its own) | landing, salt pans | itself | - |
 | tannery | tannery (only its own) | pens, hide yard, industry | tannery | hides |
@@ -186,6 +188,7 @@ What each quarter wants beside the houses, so that one sees from the way in what
 | Quarter | Wanted |
 | --- | --- |
 | the mill | white dust on the ground |
+| the burners | a clamp of its own for the middle, turfed and smoking |
 | the orchard | trees in rows |
 | the lanes of the crafts | chips, shavings and offcuts by trade |
 | the homes | drying greens; a woodstack at each door |

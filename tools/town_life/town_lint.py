@@ -751,6 +751,11 @@ def validate_quarters(d: dict, kinds: dict, types: set[str]) -> list[str]:
     out += [f"Q03 {k} is in no quarter" for k in sorted(set(kinds) - {k for q in qs.values() for k in q.get("kinds", [])})]
     for size in QUARTER_SIZES - set(d.get("sizes", {})):
         out.append(f"Q05 no size {size}")
+    for size, r in d.get("sizes", {}).items():
+        out += [f"Q01 {size}: {t}" for row in r.get("must", []) for t in row if t not in raised]
+        out += [f"Q05 {size}: outlying {k}" for k in r.get("outlying_from", []) if k != "niche" and k not in qs]
+        if ("outlying" in r) != ("outlying_houses" in r) or ("outlying" in r and not 0 <= r["outlying"][0] <= r["outlying"][1]):
+            out.append(f"Q05 {size}: its outlying hamlets")
     named = [x for s in d.get("sizes", {}).values() for x in s.get("always", []) + s.get("some", [])] + [x for v in d.get("niches", {}).values() for x in v] + [x for p in d.get("peoples", {}).values() for x in p]
     out += [f"Q05 {x}" for x in sorted(set(named) - set(qs))]
     for pid, p in d.get("peoples", {}).items():
