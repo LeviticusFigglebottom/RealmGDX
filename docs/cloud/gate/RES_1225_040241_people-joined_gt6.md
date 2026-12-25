@@ -1,1 +1,10 @@
-taken by GT6, 2026-12-25 04:04 UTC
+# Result 1225_040241_people-joined_gt6 (part, 9 to come, by GT6)
+- branch: claude/prod-people-places @ 6c50e647; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 0 red, 9 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+taken by GT6: suites test_every_script_loads, test_place_folk, test_place_folk_walk, test_land_dress, test_in_stocks, test_skirts, test_finished_houses, test_figures, test_cover, 04:04 UTC. **What is not named here is free.**
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+
