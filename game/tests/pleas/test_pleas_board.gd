@@ -16,6 +16,7 @@ extends SceneTree
 const SEEDS := [1, 2, 3, 7, 11, 13, 21, 34, 42, 55]
 const PRESETS := ["old_empire", "shattered_provinces"]
 const FIRST_EVENING := 17 * 60
+const WORLDS: Array[String] = ["chronicle", "m5"]        # the world's own troubles: ours (ValleyPleas) to lead to an end
 
 ## The planted fault of PN5: a town that asks for nothing.
 class AsksNothing extends ValleyErrands:
@@ -96,6 +97,8 @@ func _no_end(s: ValleySession, bd: ValleyQuestBoard, n: Dictionary) -> String:
 		return "" if sold and int(s.surfaces.market.stock.get(StringName(String(g["good"])), 0)) >= int(g["count"]) else "no stall sells %s" % g["good"]
 	if String(n["source"]) == "story":                   # a matter of the town itself (cloud PR, lines/halls.json): taken here, met at its first place
 		return "" if String(StoryEngine.of(s).run_of(0, qid.trim_prefix(ValleyQuestBoard.STORY_PREFIX)).get("state", "")) == "active" else "the story was not taken up"
+	if not (String(n["source"]) in WORLDS):              # the levy's notice, work below (cloud PR, DB): their ends are their own suites'; here: taken, it is his
+		return "" if String(s.quest_log.get_entry(0, qid).get("status", "")) == "active" else "taken, and not in his journal"
 	var q := ValleyPleas.quest(s, qid)
 	if String(q.get("situation_kind", "")) == "shortage":
 		if not q.has("subject_ids"):
@@ -159,7 +162,7 @@ func _first_evenings() -> void:
 			var tag := "%s %d: " % [preset, seed_v]
 			var own := rows.filter(func(n: Dictionary) -> bool: return String(n["source"]) == "errand").size()
 			own_most = maxi(own_most, own)
-			if own > 0 and rows.size() > 3:
+			if own > 0 and rows.filter(func(n: Dictionary) -> bool: return String(n["source"]) in WORLDS + ["errand"]).size() > 3:
 				bad.append(tag + "the town asks beside three of the world's own")
 			for giver: String in ["", "Ser Aldric of Belorgard", "Captain Torwald Reed"]:
 				var h := bd.hook_quest(0, 0, giver)
@@ -169,7 +172,7 @@ func _first_evenings() -> void:
 			for f: String in _faults(s, bd, rows):
 				bad.append(tag + f)
 			for n: Dictionary in rows:
-				var k := "the town's work" if String(n["source"]) == "errand" else ("a story" if String(n["source"]) == "story" else String(ValleyPleas.quest(s, String(n["quest_id"])).get("situation_kind", "?")))
+				var k := "the town's work" if String(n["source"]) == "errand" else (String(n["source"]) if not (String(n["source"]) in WORLDS) else String(ValleyPleas.quest(s, String(n["quest_id"])).get("situation_kind", "?")))
 				kinds[k] = int(kinds.get(k, 0)) + 1
 			counts[rows.size()] = int(counts.get(rows.size(), 0)) + 1
 			if seed_v == 21 and preset == "old_empire":

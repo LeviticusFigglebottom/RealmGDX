@@ -18,11 +18,12 @@ by name and is not used here: this list names what ran, on `claude/cloud-mq-next
 | past.betrayed | listen, time, scrub, lie, thank, hand_over, through | `test_story_play_past_2` |
 | war.turncoat | sign, drill, strip, hold, obey, sell | `test_story_play_war` |
 | war.endless | sign, letter, half, hold, spare, terms, copy, truth (the dice lost; won, it is peace_made) | `test_story_play_war_2` |
+| wild.plough | talk, eat, coin, pay, plough, cut | `test_story_play_wild_2`, with the country ON |
 | wild.covenant | talk, show, follow, spare, pay, terms, covenant, rules | `test_story_play_wild`, with the country ON |
 
 **The world's own (no choice leads there):** crown.passed (the ruler changes), faith.martyred (the zealot dies), past.unsaid (the friend
 dies), war.paper_peace (peace comes), wild.reclaimed (the town falls). The bots reach them by the engine (`BOTS.md`).
 
-**The other 26** have a way by choices (`test_story_ends_by_keys`, SE1) and no named run yet. One of them:
+**The other 25** have a way by choices (`test_story_ends_by_keys`, SE1) and no named run yet. One of them:
 `godot --headless --path game --script res://tests/stories/test_story_ends_by_keys.gd -- line=crown end=council seed=11`
 (about eight minutes). Add a row here with every green run.
