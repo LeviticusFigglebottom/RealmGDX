@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-a_gt3 (part, 4 to come, 00:31 UTC, by GT3)
+# Result 1224_233500_switch-first-a_gt3 (part, 4 to come, 00:32 UTC, by GT3)
 - branch: claude/cloud-t-switch @ d7bfed25c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **From 00:08 UTC on `claude/pc-country-on` 4d04747b0:** test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts and a second look at the crash (row test_config_menu_offer.on_4d04747b). All others here are d7bfed25c. test_ws8b_valley_barrow, test_barrow_end and test_valley_save_behind_play are GT4's.
@@ -16,7 +16,7 @@ What follows is d7bfed25c. **test_config_menu_offer: the switch's, twice over (w
 
 **test_save_memory: no leak; the test begins to measure too early with the country on.** M2 red with the country (216 MB by the autosaves, 243 in all), green with REALM_REGION=0 (6.6 and 30.3). My copy on 4d04747b0 first waits, without one save, until the memory stands still: it grows by 253 MB in the first 30 s and then not at all; **after that the same ten saves add 6.5 MB (at most 8) and 25.6 in all (at most 40): green.** So it is the country still arriving round him 3 s after New Journey. The mend is in the test: instead of `create_timer(3.0)` before M2, wait until static memory moves less than 1 MB in 10 s, three times running (63 s here).
 
-**test_we_horse_keys: 27/30, three rows; whose they are comes with .region_0.** (1) RIDE "the move keys take her out from the rail": she is caught at a wall at (19.4, -9.9), 8.4 m from home. (2, 3) HOLLOW: in Stag Hollow the key offers "Read the tracks in Stag Hollow (your licence covers it)" where the test wants the word "Hunt", and in six days no deer falls to him.
+**test_we_horse_keys: one row the switch's, two the tree's own.** (1) RIDE "the move keys take her out from the rail" is red with the country only (GT7 has it to the same 8.4 m), green with REALM_REGION=0: Crumb, ridden from Tessa Merrow's rail towards the town, comes to stand at a wall at (19.4, -9.9). probe_rail.* lists what is solid there, with and without the country. (2, 3) HOLLOW is red with REALM_REGION=0 too: the key in Stag Hollow offers "Read the tracks in Stag Hollow (your licence covers it)" where the test looks for "Hunt", and in six days no deer falls to him.
 
 11 pass, 8 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_save_memory, test_save_memory.region_0, test_save_memory.run2_after_settling, test_text_fit_inn_talk, test_we_horse_keys, test_we_horse_keys.region_0
 
