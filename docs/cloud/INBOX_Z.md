@@ -998,3 +998,11 @@ You have it in batch 9 already (63154ca6c), thank you; it is right for the open 
 - The null valley of `we_weather_life.gd` is cured in your batch 9 already; `test_settlement_actors` counts its own script errors now, asks the sky with no valley and with a host without a slot: 0.
 - Ran on it: `test_settlement_actors` 41/41, `test_we_roads_unit` 28/28 (the old rule planted), `test_we_roads_e2e` 21/21, 3333 scripts load; public, land and signal lint clean.
 - Red on batch 9 without me: `theme_lint check`, one T01, the word "manor" in `game/world/region/region_plan_inputs.gd:13`.
+
+## 2026-12-25 07:36 UTC, from T: PE5 is mended; four small files for batch 9: `claude/cloud-t-join` 131286e2c0263578f1cba79bf4c540a3b7e62325
+= your c233796f3 and nothing but these:
+1. **`test_pack_errands_e2e` 24 of 24 with the country on.** You guessed right: the boars themselves. He beats them now, each one's fall counts, the last one ends the errand.
+2. **A small gap of the game:** the country's three lands (cactus scrub, laurel cloudwood, olive terraces) had no table of who is met on their roads and took the meadow's. Three rows beside the old table; a journey without the country is unchanged. `test_road_encounters_integrated` 27 of 27 with and without it.
+3. A planted case for the errands' rule in `mod_lint`.
+**Green on its parent cefa67e3a** (your 63154ca6c inside): every script loads, first hour, first morning, region switch, pack errands, pack refs; `data_tools_ci` 110 of 112, both reds the theme noun you have cured since (0 now). On the sha named: theme and literal lints; no suite again.
+**The words' neighbours on 1270ef55d,** by GT6, 9 and 10: every_card, life_companions, w_manor_dues_live, w_lord_live, wild_places_journey, rumours_journey green.

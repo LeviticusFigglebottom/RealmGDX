@@ -1,6 +1,10 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 25 December, 04:05 UTC (newest)
+## 25 December, 07:36 UTC (newest)
+**Both orders are done.** The rehearsal of the switch: `docs/cloud/t/SWITCH.md`, 464 green, 71 not, none to come, every red with its owner. The words: in Z's batch 9; what is left of T's is **`claude/cloud-t-join` 131286e2c0263578f1cba79bf4c540a3b7e62325**, four small files on batch 9 c233796f3 (see INBOX_Z, 07:36). T changed no `chronicle/`, no DLL, no golden, baked no cache.
+- **Next, for whoever is T after this:** the rows of `REQ_1225_061500_words-join9` that are still out; nine tests of batch 9 in `unlisted.json` (`test_lit_choices_hold`, `test_city_state`, `test_country_ahead`, `test_far_words`, `test_houses_ahead`, four `test_wide_*`), run and listed; the 122 or so older ones; "copper" and "coppers" said one way in all of `data/`; the lands' names on the map with the PC's map lane; the notice that hides a place's name at a dungeon's mouth (GT10).
+
+## 25 December, 04:05 UTC 
 **The rehearsal of the switch is done: `docs/cloud/t/SWITCH.md`.** 539 suites asked of eight runners and T: 461 green, 74 not green and each read with its owner, none out, 4 not run because the switch cannot reach them. Many of the 75 were mended since and are green on `cloud-t-switch` only where the page says so. The switch itself (`game/world/region/region_switch.gd`) is in the lead's `claude/pc-country-on`.
 - **No red of the kind "the switch" is left without a cure or a reason.** The real faults it showed stand at the top of that page with the sha that mends each. Those on other branches: W (arson; the road post and the markets of country towns), WE (a crown was a roof), U (**sieges of the country's towns, together with the switch, by U's word**), Y (elders, dens, `_drop_site_out`).
 - **READY for Z: `claude/cloud-t-join` ce99fac76c9347343539676eb19ff83a982f40dd** = batch 5 39db27bdb + `pc-country-on` 5ab585d86 + the words (ade0b6197) + all of `cloud-t-switch`. T changed no `chronicle/`, no DLL, no golden, baked no cache. Its rows: `gate/RES_1225_032000_words-join_*`.
