@@ -1,13 +1,14 @@
-# Result 1225_093002_unlisted-wide_gt3 (part, 2 to come, 09:35 UTC, by GT3)
+# Result 1225_093002_unlisted-wide_gt3 (part, 1 to come, 09:37 UTC, by GT3)
 - branch: claude/cloud-z-batch9 @ e6a20152c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_country_ahead, test_wide_journey.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_wide_journey.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-5 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_city_state
+6 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_city_state
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_city_state | **red** | 72 | 3.0 | 1 |
+| test_country_ahead | PASS | 121 | 3.1 | 1 |
 | test_far_words | PASS | 125 | 3.1 | 1 |
 | test_houses_ahead | PASS | 421 | 4.2 | 1 |
 | test_wide_country | PASS | 178 | 3.0 | 1 |
