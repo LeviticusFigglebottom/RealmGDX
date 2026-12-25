@@ -77,5 +77,9 @@ SUMMARY: 91/91 PASS, 0 FAIL, 256.6 s
 SUMMARY: 6 passed, 0 failed
 ```
 
+**The building is green in all of it, for the first time: test_site_dungeon_build with all 27 kinds, test_lord_halls (blight 2: 0 cells low, least 73 of 72), test_wide_bodies, test_site_presets, test_db_site_after.**
+
+**One red, in the riddles: byhand_pure PH1,** of 9801 tangles one is refused: `s3_site_12 pz1 pressure_plates: ["plate4", (0.0, 0.0)] refused`. Whether a player with keys is held up by it, byhand_s3_ shows; it runs next.
+
 **Taken by GT8 whole, 10:36 UTC, on claude/prod-places f35150f8.** test_site_dungeon_build runs in five parts by --kinds; test_site_puzzles_by_hand as byhand_pure (REALM_PZ_PURE=1) and a part for each seed and each place by name (REALM_PZ_ONLY with REALM_PZ_QUICK=1: the named place is played whole).
 
