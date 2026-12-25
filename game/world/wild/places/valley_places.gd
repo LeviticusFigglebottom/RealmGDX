@@ -1659,6 +1659,7 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var card := {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	OldRites.on_card(lv, self, id, card)                  # cloud SK magic: the one thing done here and nowhere else
+	SpellTraces.on_card(lv, p, card)                      # ... and what a fire on a high place is good for
 	return card
 
 
