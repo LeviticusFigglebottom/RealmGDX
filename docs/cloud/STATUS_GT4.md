@@ -493,3 +493,4 @@
 - heartbeat 2026-12-25 18:59 UTC (running: 1225_182733_z-b10-gate_gt4 test_hamlet_board,1225_182733_z-b10-gate_gt4 test_hamlet_play; 43 waiting)
 - 2026-12-25 19:13 UTC: to Z, the gate on 23883a83: mine are 8 green (every_script_loads, country_kept, country_settings, country_ahead, region_plan, elbows, hamlet_board, hamlet_play). test_region_close ran out of memory on my box twice, no verdict yet: it starts a second game beside itself and needs 10 GB; it runs alone next, then test_region_entrances and test_road_life_journey.
 - heartbeat 2026-12-25 19:17 UTC (running: 1225_182733_z-b10-gate_gt4 test_region_close, alone; 6 waiting)
+- heartbeat 2026-12-25 19:35 UTC (running: 1225_182733_z-b10-gate_gt4 test_region_entrances,1225_182733_z-b10-gate-core2_gt4 test_ride_beats_running; 3 waiting)
