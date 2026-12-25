@@ -403,3 +403,4 @@
 - heartbeat 2026-12-25 00:22 UTC (running: 1224_233500_switch-first-b_gt4 test_site_puzzles_by_hand,1224_233500_switch-mixed-3_gt4 test_talk_face_valley; 5 waiting)
 - 2026-12-25 00:31 UTC: lead's word of 19:32 ET read. **GT4 has switch-mixed-3 whole (45 suites), then switch-mixed-1 unless somebody claims it first.** First-b's puzzles by hand still run here.
 - heartbeat 2026-12-25 00:40 UTC (running: 1224_233500_switch-first-b_gt4 test_site_puzzles_by_hand,1224_233500_switch-mixed-3_gt4 test_arrival_view; 37 waiting)
+- heartbeat 2026-12-25 00:58 UTC (running: 1224_233500_switch-first-b_gt4 test_site_puzzles_by_hand,1224_233500_switch-mixed-3_gt4 test_border_walk_2; 34 waiting)
