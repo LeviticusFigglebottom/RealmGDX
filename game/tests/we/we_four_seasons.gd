@@ -37,7 +37,7 @@ func _flat(a: Vector3) -> Vector2:
 	return Vector2(a.x, a.z)
 
 
-## The way by road from `a` to `b`: every road's points, joined where two roads come within 14 m.
+## The way by road from `a` to `b`: every road's points, joined where two roads come within 16 m.
 func _way(roads: Dictionary, a: Vector2, b: Vector2) -> PackedVector2Array:
 	var g := AStar2D.new()
 	var cells := {}
@@ -46,24 +46,46 @@ func _way(roads: Dictionary, a: Vector2, b: Vector2) -> PackedVector2Array:
 		var r: Dictionary = roads[id]
 		var s := float(r["s0"])
 		var last := -1
-		while s <= float(r["s1"]):
+		var end := float(r["s1"])
+		while s <= end:
 			var p: Vector2 = WildEncounters._road_xz(r, s)
 			g.add_point(n, p)
 			if last >= 0:
 				g.connect_points(last, n)
-			var c := Vector2i((p / 14.0).floor())
+			var c := Vector2i((p / 16.0).floor())
 			for dx in [-1, 0, 1]:
 				for dz in [-1, 0, 1]:
 					for o: int in cells.get(c + Vector2i(dx, dz), []):
-						if g.get_point_position(o).distance_to(p) < 14.0:
+						if g.get_point_position(o).distance_to(p) < 16.0:
 							g.connect_points(o, n)
 			if not cells.has(c):
 				cells[c] = []
 			(cells[c] as Array).append(n)
 			last = n
 			n += 1
-			s += 7.0
-	return g.get_point_path(g.get_closest_point(a), g.get_closest_point(b), true)
+			s = end if s < end and s + 7.0 > end else s + 7.0      # its very end too: there the next one begins
+	# From wherever near `a` one gets nearest to `b`: of the points within 260 m of it those whose road really leads there.
+	var to := g.get_closest_point(b)
+	var best := PackedVector2Array()
+	var least := INF
+	for pid in g.get_point_ids():
+		if g.get_point_position(pid).distance_to(a) > 260.0 or pid % 5 != 0:
+			continue
+		var w := g.get_point_path(pid, to, false)
+		if w.is_empty():
+			continue
+		var long := 0.0
+		for i in range(1, w.size()):
+			long += w[i].distance_to(w[i - 1])
+		long += g.get_point_position(pid).distance_to(a)
+		if long < least:
+			least = long
+			best = w
+	if best.is_empty():
+		print("  no road from the first to the second: %d points, nearest to it %s" % [n, g.get_point_position(to).round()])
+		for id: String in roads:
+			print("    %s %s %.0f to %.0f: %s .. %s" % [id, roads[id].get("klass", ""), float(roads[id]["s0"]), float(roads[id]["s1"]), WildEncounters._road_xz(roads[id], float(roads[id]["s0"])).round(), WildEncounters._road_xz(roads[id], float(roads[id]["s1"])).round()])
+	return best
 
 
 func _yard(id: String) -> YardAnimals:
@@ -159,6 +181,10 @@ func _run() -> void:
 	for i in range(1, way.size()):
 		long += way[i].distance_to(way[i - 1])
 	print("WAY seed %s: to %s at %s, %.0f m by road, it ends %.0f m from its middle" % [opt["seed"], rec["id"], (rec["pos"] as Vector2).round(), long, way[-1].distance_to(rec["pos"]) if not way.is_empty() else -1.0])
+	if way.size() < 10 or opt.has("way"):
+		await LJ.finish(self, j)
+		quit(1)
+		return
 	for season: String in String(opt["seasons"]).split(","):
 		await _season(season, way, rec, pl, m)
 	await LJ.finish(self, j)
@@ -174,6 +200,8 @@ func _to_hour(h: float) -> void:
 func _season(season: String, way: PackedVector2Array, rec: Dictionary, pl: ValleyPlaces, m: ValleyMounts) -> void:
 	var ws := v.session.weather_sim
 	var a := v.player_actor
+	m = ValleyMounts.of(v)
+	pl = ValleyLife.of(v).provider("places") as ValleyPlaces
 	v.set_live_weather("auto")
 	if m.is_mounted(v.local_slot):
 		m.dismount(v.local_slot, true)
@@ -227,6 +255,9 @@ func _season(season: String, way: PackedVector2Array, rec: Dictionary, pl: Valle
 				Input.action_release(&"move_forward")
 				Input.action_release(&"sprint")
 				saved = await _over_a_load(m)
+				a = v.player_actor                                        # the journey that was loaded has its own of everything
+				m = ValleyMounts.of(v)
+				pl = ValleyLife.of(v).provider("places") as ValleyPlaces
 				last = a.global_position
 				Input.action_press(&"move_forward")
 				Input.action_press(&"sprint")
