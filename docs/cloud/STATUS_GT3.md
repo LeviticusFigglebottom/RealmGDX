@@ -661,3 +661,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 08:39 UTC: heartbeat (running: 1225_080434_worldgen_gt3 test_site_kept, 1225_081425_perf-quick1_gt3 test_save_behind_play; 8 waiting)
 - 2026-12-25 08:50 UTC: GT3 takes of 1225_084846_weapons (63b78054): test_cloak_falls. Results in RES_1225_084846_weapons_gt3.md.
 - 2026-12-25 08:58 UTC: heartbeat (running: 1225_080434_worldgen_gt3 test_site_kept, 1225_081425_perf-quick1_gt3 test_quick_save_behind_play; 5 waiting)
+- 2026-12-25 09:07 UTC: GT3 takes of 1225_090533_perf-quick2 (ac9583f1): test_owned_places. Results in RES_1225_090533_perf-quick2_gt3.md.
