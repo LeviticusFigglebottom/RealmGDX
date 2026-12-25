@@ -4,6 +4,8 @@
 
 **Taken by GT10, 15:40 UTC, whole, five runs.** An import comes first.
 
+**test_list_guard: pass** (it is Python, tools/ci/test_list_guard/test_list_guard.py: 868 rows, 0 findings; not in the table).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 
