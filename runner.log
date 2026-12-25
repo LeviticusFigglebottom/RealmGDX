@@ -488,3 +488,6 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 07:11:41 1225_065505_worldgen_gt3 {'name': 'test_region_switch_released', 'verdict': 'PASS', 'rc': 0, 'sec': 432, 'peak': 4.8, 'se': 0, 'leak': True, 'beside': 1, 'end': '07:11'}
 07:14:25 1225_060804_z-b9-stand_gt3 {'name': 'probe_hermit_nomad_hillfort_battlefield.run2', 'verdict': 'red', 'rc': -15, 'sec': 1037, 'peak': 5.0, 'se': 0, 'leak': False, 'beside': 0, 'end': '07:14'}
 07:18:25 1225_065505_worldgen_gt3 {'name': 'test_owned_places', 'verdict': 'PASS', 'rc': 0, 'sec': 403, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 1, 'end': '07:18'}
+07:24:33 1225_063702_motion-fps15-after_gt3 {'name': 'test_valley_mounts.fixed_fps_15', 'verdict': 'red', 'rc': 1, 'sec': 367, 'peak': 4.5, 'se': 0, 'leak': True, 'beside': 1, 'end': '07:24'}
+07:30:15 1225_065505_worldgen_gt3 {'name': 'test_home_land', 'verdict': 'PASS', 'rc': 0, 'sec': 949, 'peak': 4.9, 'se': 0, 'leak': True, 'beside': 1, 'end': '07:30'}
+07:30:31 1225_064122_motion-final_gt3 {'name': 'test_valley_mounts', 'verdict': 'red', 'rc': 1, 'sec': 357, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 1, 'end': '07:30'}
