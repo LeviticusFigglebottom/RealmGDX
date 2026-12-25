@@ -121,7 +121,8 @@ func _spot() -> Vector2:
 	return Vector2.INF
 
 
-## Whether a hearth can stand at `c` with three houses round it; `houses` are their corners from it.
+## Whether a hearth can stand at `c` with three houses round it; `houses` are their corners from it. Six metres apart at
+## least: nearer than snap_m the works set two houses on one level.
 func _houses_round(c: Vector2) -> bool:
 	houses.clear()
 	if ValleyLandscapeBuilder.WORLD_BOUNDS.grow(30.0).has_point(c) or not lv.world.ground_live_at(c.x, c.y) or lv.world.road_edge_at(c.x, c.y) > ROAD:
@@ -134,7 +135,7 @@ func _houses_round(c: Vector2) -> bool:
 		for z in range(-16, 13, 4):
 			var o := Vector2(x, z)
 			var box := Rect2(o, Vector2(4, 4))
-			if box.grow(3.0).has_point(Vector2.ZERO) or houses.any(func(h: Vector2) -> bool: return Rect2(h, Vector2(4, 4)).grow(1.5).intersects(box)):
+			if box.grow(3.0).has_point(Vector2.ZERO) or houses.any(func(h: Vector2) -> bool: return Rect2(h, Vector2(4, 4)).grow(6.0).intersects(box)):
 				continue
 			if lv.world.ground_live_at(c.x + o.x, c.y + o.y) and _free(c + o, 4.0) and stands_level(c + o):
 				houses.append(o)

@@ -522,8 +522,16 @@ func _play(lv: LivingValley) -> void:
 	# BLOCK
 	await _wait_until(func() -> bool: return not lv.player_actor.fsm.is_busy(), 5.0)
 	var spoil0 := h.spoil
+	for k4 in 6:                            # on the hole's floor before him; the wall at his elbow would set it where he stands
+		await _look(lv, Vector3(qs.x + (float(k4 % 3) - 1.0) * 0.25, e.ground_y(qs.x, qs.y), qs.y - 0.25 * float(k4 / 3)))
+		if not h.target.is_empty() and (h.target["normal"] as Vector3).y > 0.5:
+			break
+	h.last_line = ""
 	await _tap(&"block")
-	_ok("BLOCK", "block puts a clod down before him", h.spoil == spoil0 - 1, "%d -> %d %s" % [spoil0, h.spoil, str(h.target)])
+	_ok("BLOCK", "block puts a clod down before him", h.spoil == spoil0 - 1, "%d -> %d %s '%s'" % [spoil0, h.spoil, str(h.target), h.last_line])
+	var fc: Vector3 = lv.player_actor.global_position
+	var his := e.set_block(lv.local_slot, Vector3i(floori(fc.x * 4.0), e.ledger.top(floori(fc.x * 4.0), floori(fc.z * 4.0)), floori(fc.z * 4.0)), EarthStrata.SET_EARTH)
+	_ok("BLOCK", "none where he stands himself, and he is told why", not bool(his["ok"]) and String(his["reason"]) == ValleyEarth.word("in_the_way"), str(his))
 	await _tap(&"dig_tool")
 	_ok("TOOL", "and once more puts it away", h.held == &"")
 	# The line that says what the tool would bite goes with the tool; left standing it would hold the interact key back.

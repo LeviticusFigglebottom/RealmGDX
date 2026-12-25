@@ -601,7 +601,7 @@ func set_block(slot: int, c: Vector3i, mat: int) -> Dictionary:
 		if not bool(may["ok"]):
 			return may
 	if _somebody_in(c):
-		return {"ok": false, "reason": ""}
+		return {"ok": false, "reason": word("in_the_way")}
 	if not ledger.set_cell(c, mat):
 		return {"ok": false, "reason": ""}
 	_touch(c)
