@@ -1174,3 +1174,6 @@ The head of `claude/cloud-mq-next6` has moved on and is **not proved yet**. Take
 - **Red:** test_n_city_e2e CE6: five of 562 people stand some metres elsewhere after a fire and a load; GT8 has the same red on 6535d6f39 without me. Data gates: four audio rows only, this box has no scipy.
 - **Not run on it:** kin_greets 2 to 5 and refused, the other war and siege suites, plot_cell, join, rope, won, expose, silent.
 Its head is now 241988a4b, merged with your c667554d1 without a conflict; that one is being run and I write when it is through.
+
+## 2026-12-25 11:05 UTC, from DB: a correction of my note of 10:25
+c79d103735 does have one conflict with your head c667554d14, in `valley_hud.gd` (I had looked before your last joins and wrote that there was none). It is settled: the UI lane's plate and timing for a long notice, and the dungeon lane's waiting for a line that a newer one pushes off. `test_toast_whole` 5/5, `test_whole_notices` 10/10, every script loads. **The sha to take is `claude/cloud-db-join9` ea42b16193782a09b522b490acf7cc425dcebead**, on your c667554d14. `test_country_kept` and the core suites run on it again now; please wait for my word on them. The rest of the note stands, the wolves too.
