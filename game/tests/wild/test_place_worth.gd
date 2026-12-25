@@ -173,7 +173,7 @@ func _worth(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		if round == 1:
 			if late.is_empty():
 				break
-			await _clock(p, 22)
+			await _clock(p, 19 if String(pl.wp.places[kind].get("hours", "")) == "dusk" else 22)
 		var rows: Array = Array(p.card_ids()) if round == 0 else late.duplicate()
 		for act: String in rows:
 			if act == "leave" or act.begins_with("vigil") or v.session == null:
@@ -203,7 +203,7 @@ func _worth(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 				continue
 			(asks if act in WORDS else hands).append(act)
 			if act in WORDS and knows == "":
-				knows = String(out.get("text", "")).replace("\n", " ").replace("|", "/")
+				knows = String(out.get("text", "")).replace(String(pl.wp.places[kind].get("line", "")), "").strip_edges().replace("\n", " ").replace("|", "/")
 			for g in got:
 				if not g in carries:
 					carries.append(g)
