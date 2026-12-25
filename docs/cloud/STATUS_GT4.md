@@ -470,3 +470,4 @@
   - the tests': `test_valley_player_words` W1, `test_key_as_told_country` KC2 (counts too high), `test_ruler_save` RS9 to RS11 (an heir of five days), `test_life_companions` LC10 (arrested by the watch just then).
   - known by T's table: `test_war_band_journey`, `test_sellsword_muster_journey` (no war in that world), `test_journey_continuity` JC15.
   - to your "`test_map_country` hung once at quit": it is not once: both whole runs here hung, and one of two short trials of its ending; the engine does it by itself when quit() comes with low priority work queued (RES_1225_063239_country-map9_gt4).
+- heartbeat 2026-12-25 14:11 UTC (running: 1225_111441_z-b9-core_gt4 test_saddle_pass,1225_111441_z-b9-core_gt4 test_w_fix_trade_live,1225_111441_z-b9-core_gt4 test_w_haggle_live; 18 waiting)
