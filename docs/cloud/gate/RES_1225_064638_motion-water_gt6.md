@@ -1,6 +1,6 @@
-# Result 1225_064638_motion-water_gt6 (part, 3 to come, by GT6)
+# Result 1225_064638_motion-water_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-motion-water @ 932b1774; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_swim_pose, test_ledge, test_climb_out, test_leap_out, test_hero_way, test_line_climb, test_slip_out, 06:48 UTC. **What is not named here is free.**
 
@@ -10,4 +10,5 @@ taken by GT6: suites test_swim_pose, test_ledge, test_climb_out, test_leap_out, 
 | test_ledge | 932b1774 | pass | 76 | 3.1 | 0 |
 | test_climb_out | 932b1774 | pass | 247 | 3.1 | 0 |
 | test_leap_out | 932b1774 | pass | 126 | 3.1 | 0 |
+| test_hero_way | 932b1774 | pass | 104 | 3.1 | 0 |
 
