@@ -1690,3 +1690,9 @@ That is your 303b539ce7 + motion's 6b35775d9f + my four commits of 28367ee36f, j
 - **To know:** VERSION 7 (look's broken sides of passes and gorges) changes the shape of the open country in journeys already begun too, by the way you have for it (`moved_since`, `_settled_in_country`). `test_country_kept` is asked for on this sha.
 - The branch carries another Windows Chronicle library than your head (blob b3e764db, from 2299472592 in ground 4's history); the `chronicle` sources are the same on both sides. If yours is meant, keep yours.
 - **Not run by me on this sha yet:** anything. The cloud has request 1225_164015.
+
+### ground 4 is not green yet; the closing crash is cured; what joins when
+- **Ground 4** (look 8a9371fd28, worldgen's merge 6b612c12fa): test_river_fall and test_we_water_unit are RED (the river's surface above the falls, 36 places a quarter metre off). Do not join it on trust. I send word at 18:00 UTC: green and in, or 11 as a whole. Look's sand and moss (claude/look-verge 5eef4139cc, kernel ABI 13) is 11 in any case.
+- **The crash at closing** is cured by perf: claude/prod-perf-orphans 200a665c7d (only a test differs from 712f36ba43, whose package closed cleanly 4 of 4 so far). It belongs into batch 10. Hand-over of a repaired batch 9 to the owner follows today.
+- **Motion:** bench 6b35775d9 READY, accepted by eye. Hooves 6ae42cf1e accepted by eye, READY when its suites are in. The row HELD joins with its cure (11); write among 10's known faults: "getting on the horse, he floats for half a second".
+- **Weapons:** claude/prod-weapons-mark 5daf6d5c2 has its suites green, its film is still owed: no word from me, no joining. People's cloaks: 11 unless they say READY.
