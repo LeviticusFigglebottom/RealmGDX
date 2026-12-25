@@ -183,6 +183,7 @@ $godotSuites = @(
     @{ Name = "test_town_feast"; Script = "res://tests/pr/test_town_feast.gd" },
     @{ Name = "test_household_service"; Script = "res://tests/pr/test_household_service.gd" },
     @{ Name = "test_q10_yard_spell"; Script = "res://tests/qa/pt10/test_q10_yard_spell.gd" },
+    @{ Name = "test_q11_law_on_the_road"; Script = "res://tests/qa/pt11/test_q11_law_on_the_road.gd" },
     @{ Name = "test_guided_road_laws"; Script = "res://tests/pr/test_guided_road_laws.gd" },
     @{ Name = "test_yard_dark_age"; Script = "res://tests/pr/test_yard_dark_age.gd" },
     @{ Name = "test_kin_greets"; Script = "res://tests/pr/test_kin_greets.gd" },
