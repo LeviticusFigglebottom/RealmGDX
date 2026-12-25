@@ -11,7 +11,7 @@ extends "res://world/nature/fine_mesh.gd"
 const Small := preload("res://world/nature/plant_meshes.gd")
 const FINE := ["round", "birch", "spire", "windbent", "snag", "twisted", "weeping", "bearded", "knees", "stilts", "flat_crown", "palm", "tree_fern", "buttress", "cap",  # theme-lint: ok (a tree's crown)
 	"mound", "clump", "tangle", "bigleaf", "rounded", "tor", "shards", "oak", "pine", "thicket", "rocks", "deadfall",
-	"column", "paddles", "rosette", "whips", "ferns", "ice", "bedded"]
+	"column", "paddles", "rosette", "whips", "ferns", "ice", "bedded", "hoodoo"]
 ## How each kind of broadleaf holds itself. `wide` the crown's half width against the tree's height, `stem` how much of the height the
 ## bole keeps to itself, `up` how steeply its limbs rise, `lean` and `kink` of the bole; `rings`: storeys of leaf from the
 ## lowest up, each [height, how far out (of the half width), masses, their size (of the half width), how tall for their width].
@@ -163,7 +163,7 @@ static func _heart(vv: PackedVector3Array) -> Array:
 	return [[Vector3(0, high * 0.5, 0), Vector3(half * 2.0, high, half * 2.0), null, Basis.IDENTITY, true, PackedVector3Array()]]
 
 
-## The same for what is built of voxels (graves, columns, hoodoos), whose pieces share no corners and are full of clefts: one body made
+## The same for what is built of voxels (graves, columns), whose pieces share no corners and are full of clefts: one body made
 ## of the drawn sides themselves (Bank.shape_of).
 static func sides(arr: Array) -> Array:
 	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -474,6 +474,7 @@ func grow(form: String) -> void:
 		"shards": _shards()
 		"ice": _ice()
 		"bedded": _bedded()
+		"hoodoo": _hoodoo()
 		"deadfall": _deadfall()
 		"column": _column()
 		"paddles": _paddles()
@@ -1847,6 +1848,136 @@ func _bed_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: floa
 		u = u if u.dot(lean) > 0.0 else -u
 		var w := col("cap", r(), 1.0) if has("cap") else col("stone", tones[-1].x, 1.10 * rr(0.98, 1.02))
 		tri(top[q], top[posmod(q + 1, n)], mid, u, w, w, w, Vector3.ZERO, STONE, Vector2.ZERO)
+
+
+## A hoodoo: a column of soft beds, each worn round between its joints, waisted under the hard flat stone that has kept the rain off
+## it; a lower one beside it that has lost its cap, and what fell from both about the foot. Column, cap and stump are pieces of their
+## own, so that each has its own body: nothing stops a man in the air under the cap.
+func _hoodoo() -> void:
+	stream(200)
+	var rad := num("r", 9.5) / 16.0
+	var high := num("height", 88.0) / 16.0 * rr(0.92, 1.05)
+	var beds := r()
+	var top := _drums(Vector3.ZERO, rad, high, beds, true)
+	var yaw := r() * TAU
+	_cap_stone(top + Vector3(0, -0.05, 0), rad * 1.55, 0.30, yaw)
+	if lod != FAR:
+		_cap_stone(top + Vector3(cos(yaw), 0, sin(yaw)) * rad * 0.22 + Vector3(0, 0.20, 0), rad * 1.02, 0.24, yaw + 0.9)
+	stream(300)
+	_drums(Vector3(rad * 1.9, 0, -rad * 1.1), rad * 0.74, high * rr(0.36, 0.46), beds, false)
+	if lod == FAR:
+		return
+	stream(400)
+	for i in 7:
+		var a := TAU * (float(i) + r()) / 7.0
+		var q := rad * rr(0.16, 0.42)
+		_bed_block(Vector3(cos(a), 0, sin(a)) * rad * rr(1.35, 2.3), r() * TAU, q * rr(0.9, 1.4), q * rr(0.7, 1.0), q * rr(0.5, 0.9), Vector3(rr(-0.3, 0.3), 1.0, rr(-0.3, 0.3)).normalized(), beds, q * 1.6 + 0.08)
+
+
+## A column of worn beds from a metre under the ground to `high`; returns the middle of its top.
+func _drums(foot: Vector3, rad: float, high: float, beds: float, waist: bool) -> Vector3:
+	var n := 6 if lod == FAR else 9
+	var plan := PackedFloat32Array()                       # how far out each corner stands: no lathe made it
+	var turn := r() * TAU
+	for q in n:
+		plan.append(rr(0.86, 1.12))
+	var rings: Array[PackedVector3Array] = []
+	var tones := PackedVector2Array()                      # x hue, y light, of each ring
+	var at := foot + Vector3(0, -1.0, 0)
+	var y := -1.0
+	var k := 0
+	while y < high - 0.01:
+		var next := rr(0.0, 0.25) if k == 0 else minf(y + rr(0.34, 0.80), high)
+		if high - next < 0.22:
+			next = high
+		var up := clampf((y + next) * 0.5 / high, 0.0, 1.0)
+		var hard := rr(0.90, 1.06) * (1.16 - 0.30 * up)
+		if waist and up > 0.74:
+			hard *= 0.86                                   # the softest bed, under the cap
+		var hue := fposmod(beds + 0.37 * float(k), 1.0)
+		var light := rr(0.92, 1.06)
+		var drift := Vector3(rr(-0.05, 0.05), 0, rr(-0.05, 0.05)) * rad * 1.6
+		var parts: Array[Vector2] = [Vector2(0.0, 0.90), Vector2(0.24, 1.0), Vector2(0.76, 0.99), Vector2(1.0, 0.89)]      # x of its height, y girth
+		if lod == FAR:
+			parts = [Vector2(0.0, 0.97), Vector2(1.0, 0.95)]
+		for part in parts:
+			var ring := PackedVector3Array()
+			for q in n:
+				var a := turn + TAU * float(q) / float(n)
+				var out := rad * hard * part.y * plan[q] * (1.0 if lod == FAR else rr(0.97, 1.03))
+				ring.append(Vector3(at.x + cos(a) * out, foot.y + lerpf(y, next, part.x), at.z + sin(a) * out))
+			rings.append(ring)
+			tones.append(Vector2(hue, light * (1.0 if part.x > 0.1 and part.x < 0.9 or lod == FAR else 0.74)))
+		at += drift
+		y = next
+		k += 1
+	for i in rings.size() - 1:
+		for q in n:
+			var q2 := posmod(q + 1, n)
+			var a := rings[i][q]
+			var b := rings[i][q2]
+			var e := rings[i + 1][q]
+			var f := rings[i + 1][q2]
+			var side := (a + b) * 0.5 - Vector3(at.x, a.y, at.z)
+			for half: Array in [[a, e, b, 0, 1, 0], [b, e, f, 0, 1, 1]]:
+				var nm := ((half[1] as Vector3) - (half[0] as Vector3)).cross((half[2] as Vector3) - (half[0] as Vector3))
+				if nm.length_squared() < 0.0000001:
+					continue
+				nm = nm.normalized()
+				nm = nm if nm.dot(side) > 0.0 else -nm
+				var c0 := col("stone", tones[i].x, tones[i].y)
+				var c1 := col("stone", tones[i + 1].x, tones[i + 1].y)
+				tri(half[0], half[1], half[2], nm, c0, c1, c0 if int(half[5]) == 0 else c1, Vector3.ZERO, STONE, Vector2.ZERO)
+	var last := rings[-1]
+	var mid := Vector3.ZERO
+	for p in last:
+		mid += p / float(n)
+	mid.y += 0.0 if waist else rad * 0.22                  # the bare stump is worn to a dome
+	for q in n:
+		var u := (last[posmod(q + 1, n)] - last[q]).cross(mid - last[q]).normalized()
+		u = u if u.y > 0.0 else -u
+		var w := col("stone", tones[-1].x, 1.06)
+		tri(last[q], last[posmod(q + 1, n)], mid, u, w, w, w, Vector3.ZERO, STONE, Vector2.ZERO)
+	return mid
+
+
+## A flat hard stone, closed on every side: he who stands under it sees its underside.
+func _cap_stone(at: Vector3, rad: float, thick: float, yaw: float) -> void:
+	var n := 6 if lod == FAR else 9
+	var tilt := Vector3(rr(-0.07, 0.07), 1.0, rr(-0.07, 0.07)).normalized()
+	var rings: Array[PackedVector3Array] = []
+	var outs := PackedFloat32Array()
+	for q in n:
+		outs.append(rr(0.78, 1.14))
+	for part: Vector2 in [Vector2(0.0, 0.80), Vector2(0.35, 1.0), Vector2(0.80, 0.97), Vector2(1.0, 0.84)]:
+		var ring := PackedVector3Array()
+		for q in n:
+			var a := yaw + TAU * float(q) / float(n)
+			var p := Vector3(cos(a), 0, sin(a) * 0.86) * rad * part.y * outs[q]
+			ring.append(at + p + Vector3(0, thick * part.x - (p.x * tilt.x + p.z * tilt.z) / tilt.y, 0))
+		rings.append(ring)
+	var hue := r()
+	for i in rings.size() - 1:
+		for q in n:
+			var q2 := posmod(q + 1, n)
+			var side := (rings[i][q] + rings[i][q2]) * 0.5 - at
+			side.y = 0.0
+			for half: Array in [[rings[i][q], rings[i + 1][q], rings[i][q2]], [rings[i][q2], rings[i + 1][q], rings[i + 1][q2]]]:
+				var nm := ((half[1] as Vector3) - (half[0] as Vector3)).cross((half[2] as Vector3) - (half[0] as Vector3)).normalized()
+				nm = nm if nm.dot(side) > 0.0 else -nm
+				var c := col("cap", hue, 0.86 if i == 0 else 1.0)
+				tri(half[0], half[1], half[2], nm, c, c, c, Vector3.ZERO, STONE, Vector2.ZERO)
+	for over: bool in [false, true]:
+		var ring := rings[-1] if over else rings[0]
+		var mid := Vector3.ZERO
+		for p in ring:
+			mid += p / float(n)
+		mid.y += 0.05 if over else 0.0
+		for q in n:
+			var u := (ring[posmod(q + 1, n)] - ring[q]).cross(mid - ring[q]).normalized()
+			u = u if (u.y > 0.0) == over else -u
+			var w := col("cap", hue, 1.10 if over else 0.70)
+			tri(ring[q], ring[posmod(q + 1, n)], mid, u, w, w, w, Vector3.ZERO, STONE, Vector2.ZERO)
 
 
 ## Crystals and glass: leaning six-sided prisms with cut points.

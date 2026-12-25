@@ -351,7 +351,7 @@ func build_variant(v: String, keep := false) -> Dictionary:
 			out["glow"] = garr
 	var arr: Array = Kit.greedy(dm, size, entries, down, pivot, false)
 	if not tree and not arr.is_empty():
-		Bank._strip_bottoms(arr)
+		Bank._strip_bottoms(arr, 0.01 if bool(spec.get("solid", false)) else INF)
 	out["arrays"] = arr
 	if tree:
 		var fd := d.duplicate()

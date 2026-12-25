@@ -139,7 +139,7 @@
   "dryleaf": {"hex": ["#7a7a3a", "#8a8442", "#6a6a32"], "sway": 0.4, "surface": "LEAF"},
   "snagwood": {"hex": ["#8a8478", "#a09a8c", "#747066", "#b4ae9e"], "sway": 0.0, "surface": "WOOD"},
   "hoodoorock": {"hex": ["#a86a50", "#ae7259", "#a0644b"], "sway": 0.0, "surface": "STONE"},
-  "redrock": {"hex": ["#a2482a", "#b85a32", "#8c3c24", "#c8764a", "#d89a6a"], "sway": 0.0, "surface": "STONE"},
+  "redrock": {"hex": ["#a2482a", "#b85a32", "#8c3c24", "#c8764a", "#cd8a5a"], "sway": 0.0, "surface": "STONE"},
   "caprock": {"hex": ["#6e5a4a", "#62503f", "#786452"], "sway": 0.0, "surface": "STONE"},
   "sandstone": {"hex": ["#c8a874", "#b89864", "#d6b884", "#a88a58"], "sway": 0.0, "surface": "STONE"},
   "char": {"hex": ["#1c1612", "#2a201a", "#120e0b", "#3a3028"], "sway": 0.0, "surface": "WOOD"},

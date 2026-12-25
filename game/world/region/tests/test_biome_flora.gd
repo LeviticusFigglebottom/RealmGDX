@@ -231,6 +231,28 @@ static func silhouette(d: PackedByteArray, size: Vector3i) -> Dictionary:
 
 
 # ---------------------------------------------------------------- B variants
+## Square metres of sky seen from below through a stone built of voxels: what faces up above the ground, less what faces down, less what
+## stands on the ground, which its grid tells. `planted`: without its undersides, as grass is meshed.
+static func _through(a: Dictionary, planted: bool) -> float:
+	var arr: Array = a["arrays"]
+	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var nr: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var out := 0.0
+	for t in range(0, ix.size(), 3):
+		if absf(nr[ix[t]].y) < 0.5 or vv[ix[t]].y < 0.01 or (planted and nr[ix[t]].y < 0.0):
+			continue
+		out += (vv[ix[t + 1]] - vv[ix[t]]).cross(vv[ix[t + 2]] - vv[ix[t]]).length() * 0.5 * signf(nr[ix[t]].y)
+	var down := int(a["down"])
+	var size: Vector3i = a["size"]
+	var cells := FloraSet.cells_of(a["data"], size, a["entries"], down)
+	var per := (size.x / down) * (size.z / down)
+	var low := (FloraSet.GY + 1) / down
+	for i in range(low * per, (low + 1) * per):
+		out -= pow(float(down) / 16.0, 2.0) if cells[i] != 0 else 0.0
+	return out
+
+
 func _variants() -> void:
 	var fs := FloraSet.new()
 	_ok(not fs.variants.is_empty(), "B the data names %d variants" % fs.variants.size())
@@ -241,6 +263,9 @@ func _variants() -> void:
 	var empty: Array = []
 	var sil := {}
 	var glow_of := {}
+	var open: Array = []
+	var closed := 0
+	var caught := 0
 	var t0 := Time.get_ticks_msec()
 	var names: Array = fs.variants.keys()
 	names.sort()
@@ -262,11 +287,18 @@ func _variants() -> void:
 			bad_missing.append("%s %s" % [v, inf["missing"]])
 		if (a["arrays"] as Array).is_empty():
 			empty.append(v)
+		if fs.is_solid(v) and not fs.is_tree(v) and not a.has("glow") and not FloraSet.Fine.knows(String(fs.variants[v]["form"])):
+			closed += 1
+			if absf(_through(a, false)) > 0.004:
+				open.append("%s %.3f m2" % [v, _through(a, false)])
+			caught += 1 if absf(_through(a, true)) > 0.004 else 0
 		if fs.is_tree(v):
 			sil[v] = silhouette(a["data"], a["size"])
 		print("     %-16s %-10s %6d tris  far %5d  ids %3d  grown-loose vox %5d cells %3d  %6.0f ms" % [v, String(fs.variants[v]["form"]), int(inf["tris"]),
 			0 if not a.has("far") or (a["far"] as Array).is_empty() else ((a["far"] as Array)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3,
 			int(inf["ids"]), int(inf["floating_vox"]), int(inf["floating_cells"]), float(inf["ms"])])
+	_ok(closed > 0 and open.is_empty(), "K %d kinds of stone built of voxels are closed where they overhang: %s" % [closed, open])
+	_ok(caught > 0, "K planted, without their undersides: %d of them let the sky through" % caught)
 	_ok(bad_det.is_empty(), "B every variant builds twice the same (%d variants, %d ms): %s" % [names.size(), Time.get_ticks_msec() - t0, bad_det])
 	_ok(bad_float.is_empty(), "B no floating voxel (1/16 m) and no floating mesh cell in any variant: %s" % [bad_float])
 	_ok(bad_ids.is_empty() and bad_missing.is_empty(), "B every variant's palette is under 255 ids and every group it names exists: %s %s" % [bad_ids, bad_missing])
