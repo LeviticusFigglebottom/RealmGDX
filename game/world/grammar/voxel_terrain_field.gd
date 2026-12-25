@@ -1116,6 +1116,8 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 	rr.resize(nw * nh)
 	var s := seed_val
 	var slopes := land_rev >= SLOPES_REV
+	var blocks := PackedByteArray()          # (ground 4) cells of the falls' rock and stones, margin and all
+	blocks.resize(w * wh)
 	for lj in wh:
 		var cj := cj0 + lj - MARGIN
 		var z := (float(cj) + 0.5) * CELL + z0
@@ -1229,11 +1231,30 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 				elif bool(pd[8]) and dd < pr + 1.0 and Vector2(x - float(pd[0]), z - float(pd[1])).length() <= pr - 0.55 + 0.75 * (ValleyLandscapeBuilder._vnoise(x * 1.7, z * 1.7, s + 623) - 0.35):
 					worn = true                               # a path trodden through the road's grass verge: its ground, at the road's own height
 					pad_mat = int(pd[4])
-			var q := int(round(h * INV_CELL / float(unit))) * unit
+			var rock := Vector2i(-1, -1)      # a block of the falls' cliff: its height in units, its material and shade
+			var by_cliff := land_rev >= SPRAY_REV and not on_road and not padded and absf(x - CLIFF_C.x) < CLIFF_HALF.x and absf(z - CLIFF_C.y) < CLIFF_HALF.y
+			var stone := stone_at(x, z) if land_rev >= SPRAY_REV and not on_road else -1000
+			if stone > -1000:
+				rock = Vector2i(stone, Mat.WET * 4 + (1 if _h2(int(x * 2.0), int(z * 2.0), 113) > 0.3 else 2))
+			elif by_cliff:
+				rock = _cliff_cell(x, z, h, river, s)
+				if rock.y < 0 and river > 1.0:
+					unit = mini(unit, 2)
+			# The stream above the falls and its banks lie in one slope, bed and turf: they stood in steps of clay along the foot of both hills.
+			var by_stream := land_rev >= SPRAY_REV and rock.y < 0 and not on_road and not padded and river < 14.0 and absf(x - RIFFLE_C.x) < RIFFLE_HALF.x and absf(z - RIFFLE_C.y) < RIFFLE_HALF.y
+			var rough := unit                 # how steep the ground is, to the materials
+			if by_stream:
+				unit = 1
+			if by_stream and river < 0.5:
+				# The bed comes down to the lip in tongues, not in bars across the stream.
+				h = design(d_h, x, z + riffle(x, z) + (ValleyLandscapeBuilder._vnoise(x * 1.3, z * 0.7, 6317) - 0.5) * 2.4)
+			var q := int(round(h * INV_CELL / float(unit))) * unit if rock.y < 0 else rock.x
 			hq[lj * w + li] = q
+			if rock.y >= 0:
+				blocks[lj * w + li] = 1
 			if inner_j and li >= MARGIN and li < MARGIN + nw:
 				var nr := r + (dg if tz > 0.5 else 0) + (1 if tx > 0.5 else 0)
-				var mb := _material(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[nr], d_hw[nr], d_dir[nr]) if slopes else _material_stepped(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[nr], d_hw[nr], d_dir[nr])
+				var mb := _material(ci, cj, x, z, h, road, river, slope, rough, s, d_kind[nr], d_hw[nr], d_dir[nr]) if slopes else _material_stepped(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[nr], d_hw[nr], d_dir[nr])
 				if pad_mat >= 0 and (road > 0.4 or worn):
 					var paved := pad_mat == Mat.COBBLE or pad_mat == Mat.COBBLE_Z or pad_mat == Mat.FLAG or pad_mat == Mat.KERB
 					if not ((mb >> 2) == Mat.COBBLE or (mb >> 2) == Mat.COBBLE_Z or (mb >> 2) == Mat.FLAG or (mb >> 2) == Mat.KERB):
@@ -1242,12 +1263,20 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					mb = Mat.MUD * 4 + (mb & 3)      # one ground from the path to the turf, not a patchwork
 				if slopes and _pool_shore(x, z) and h > water_level + 0.1 and h < water_level + 1.5:
 					mb = _shelf_material(x, z, h, _pool_bank(x, z, h, mb, river, s), s)
+				if by_cliff and rock.y < 0 and river > 2.5 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL]:
+					mb = (Mat.FOREST if _forest_floor(x, z) > 0.5 else Mat.LUSH) * 4 + (mb & 3)      # turf runs up to the blocks: no bare strip between them
 				if not _retold.is_empty() and _retold.has(mb >> 2):
 					mb = int(_retold[mb >> 2]) * 4 + (mb & 3)
+				if rock.y >= 0:
+					mm[(lj - MARGIN) * nw + (li - MARGIN)] = rock.y      # a block keeps its steps
+					continue
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
 				if not slopes:
 					if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
 						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
+					continue
+				if by_stream and z < -181.0:
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = maxi(bend_flag(mb >> 2), LIES_BENT)
 					continue
 				if behind:
 					continue
@@ -1262,6 +1291,16 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = bend_flag(mb >> 2)
 				elif _pool_shore(x, z) and h > water_level + 0.1:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_BENT      # the rock shelf before the falls and the pool's banks: worn by the water, in no steps
+	# Beside a stone that stands the stream's ground keeps its own height: a bent cell draws the wall up to its neighbour in its own stuff,
+	# and the rocks in the water wore skirts of clay.
+	if land_rev >= SPRAY_REV and blocks.has(1):
+		for j in nh:
+			for i in nw:
+				if rr[j * nw + i] < LIES_BENT or z0 + (float(cj0 + j) + 0.5) * CELL > -181.0:
+					continue
+				var k := (j + MARGIN) * w + i + MARGIN
+				if blocks[k - 1] + blocks[k + 1] + blocks[k - w] + blocks[k + w] > 0 and design(d_river, x0 + (float(ci0 + i) + 0.5) * CELL, z0 + (float(cj0 + j) + 0.5) * CELL) < 2.5:
+					rr[j * nw + i] = LIES_STEPPED
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:
 		var src := hq.duplicate()
@@ -1298,6 +1337,135 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 		for i in nw:
 			out[drow + i] = hq[srow + i]
 	return [out, mm, rr]
+
+
+## The cliff the falls come over (ground 4): blocks a stride and more wide in beds of uneven thickness, broad enough to read as rock from
+## the pool. Rounded cell by cell its face was a comb of ribs a hand wide wherever it does not run along the axes. Toward the slopes beside
+## it the blocks stand singly, as shoulders out of the turf and rubble at the foot, some with turf on them.
+const CLIFF_C := Vector2(-82.0, -173.0)
+const CLIFF_HALF := Vector2(34.0, 14.0)
+const RIFFLE_C := Vector2(-84.0, -215.0)      # the stream above the falls, from near the border to the lip's water
+const RIFFLE_HALF := Vector2(60.0, 35.0)
+const CLIFF_BEDS: Array[int] = [6, 4, 7, 5, 3, 8]      # units; the beds run true across the whole face
+## Stones that stand in the stream on the lip: [x, z, half x, half z, top (m)].
+const LIP_STONES: Array = [[-89.4, -175.6, 0.45, 0.6, 11.5], [-85.9, -175.1, 0.8, 0.55, 11.25], [-85.2, -175.7, 0.4, 0.4, 11.75], [-79.7, -175.4, 0.55, 0.5, 11.5],
+	# Two heaps in the stream above, low and broad.
+	[-86.4, -183.2, 0.7, 0.55, 11.5], [-85.6, -183.6, 0.5, 0.4, 11.25], [-86.6, -182.5, 0.45, 0.35, 11.25],
+	[-79.0, -182.2, 0.75, 0.5, 11.25], [-78.3, -181.8, 0.55, 0.6, 11.5], [-79.5, -181.7, 0.35, 0.35, 11.25],
+	# Rubble at the foot of the wall right of the falls.
+	[-75.6, -165.2, 0.9, 0.7, -0.25], [-74.6, -164.7, 0.5, 0.5, -1.0], [-73.2, -165.4, 0.7, 0.9, 0.5], [-72.6, -164.6, 0.8, 0.5, -0.75], [-71.6, -165.2, 0.6, 0.6, 0.0],
+	# Stones along the edge of the bank before it.
+	[-78.2, -154.1, 0.6, 0.5, -0.75], [-76.5, -153.1, 0.55, 0.5, -0.5], [-75.6, -152.6, 0.8, 0.6, -1.0], [-73.0, -152.8, 0.9, 0.6, -0.75], [-72.0, -152.4, 0.5, 0.5, -1.25],
+	[-69.7, -152.5, 0.6, 0.6, -0.5], [-70.6, -152.2, 0.4, 0.4, -1.25]]
+
+
+## How far (m) down the stream the step that belongs here lies, tongue by tongue: for its bed and for its water (RegionDesign.bel_reach_level).
+static func riffle(x: float, z: float) -> float:
+	return (ValleyLandscapeBuilder._vnoise(x * 0.55 + 2.0, z * 0.13 - 6.0, 6313) - 0.5) * 5.5 * _sstep(0.0, 4.0, RIFFLE_HALF.y - absf(z - RIFFLE_C.y))
+
+
+## The middle of the uneven block that holds (x, z).
+static func cliff_block(x: float, z: float) -> Vector2:
+	var lane := int(floor(x / 3.5))
+	var k := int(floor(z / 1.75))
+	var z0k := float(k) * 1.75 + floorf(_h2(k, lane, 71) * 6.0) * 0.25 - 0.25
+	var z1k := float(k + 1) * 1.75 + floorf(_h2(k + 1, lane, 71) * 6.0) * 0.25 - 0.25
+	if z < z0k:
+		k -= 1
+		z1k = z0k
+		z0k = float(k) * 1.75 + floorf(_h2(k, lane, 71) * 6.0) * 0.25 - 0.25
+	elif z >= z1k:
+		k += 1
+		z0k = z1k
+		z1k = float(k + 1) * 1.75 + floorf(_h2(k + 1, lane, 71) * 6.0) * 0.25 - 0.25
+	var off := floorf(_h2(k, 5, 73) * 8.0) * 0.25
+	var i := int(floor((x - off) / 2.0))
+	var x0i := off + float(i) * 2.0 + floorf(_h2(i, k, 79) * 5.0) * 0.25 - 0.5
+	var x1i := off + float(i + 1) * 2.0 + floorf(_h2(i + 1, k, 79) * 5.0) * 0.25 - 0.5
+	if x < x0i:
+		i -= 1
+		x1i = x0i
+		x0i = off + float(i) * 2.0 + floorf(_h2(i, k, 79) * 5.0) * 0.25 - 0.5
+	elif x >= x1i:
+		i += 1
+		x0i = x1i
+		x1i = off + float(i + 1) * 2.0 + floorf(_h2(i + 1, k, 79) * 5.0) * 0.25 - 0.5
+	return Vector2((x0i + x1i) * 0.5, (z0k + z1k) * 0.5)
+
+
+## The top of the bed that height u (units) lies in.
+static func cliff_bed(u: float) -> int:
+	var all := 33
+	var n := int(floor(u / float(all)))
+	var left := u - float(n * all)
+	var top := n * all
+	for b: int in CLIFF_BEDS:
+		if left < float(b) * 0.6:
+			return top
+		left -= float(b)
+		top += b
+	return top
+
+
+## The height (units) of the stone of LIP_STONES that covers (x, z), or -1000. `round_it`: so far (m) beside one counts too.
+static func stone_at(x: float, z: float, round_it := 0.0) -> int:
+	if absf(x - CLIFF_C.x) > 16.0 or z < -188.0 or z > -150.0:
+		return -1000
+	for st: Array in LIP_STONES:
+		if absf(x - float(st[0])) < float(st[2]) + round_it and absf(z - float(st[1])) < float(st[3]) + round_it:
+			return roundi(float(st[4]) * INV_CELL)
+	return -1000
+
+
+func _cliff_cell(x: float, z: float, h: float, river: float, s: int) -> Vector2i:
+	# The stream's bed keeps its heights: under the falling sheet, and above it as far as the water covers it.
+	if river < 0.5 and ((z > -178.4 and z < -165.5 and x > -91.0 and x < -78.5) or (z < -175.6 and h < 10.95)):
+		return Vector2i(-1, -1)
+	var c := cliff_block(x, z)
+	var i := int(floor(c.x * 4.0))
+	var j := int(floor(c.y * 4.0))
+	var hc := design(d_h, c.x, c.y)
+	# The face of the falls beside the sheet, ledges and all, is blocks to the last corner; one that reaches out over the pool stands
+	# as a low step at its foot.
+	var slope_here := design(d_slope, x, z) if river >= 0.5 else 1.0
+	var face := z > ValleyLandscapeBuilder.FALLS_LIP_Z + 0.6 and river < 4.5 and slope_here > 0.6 and h > water_level + 0.4
+	if hc < water_level + 0.4:
+		if (not face and slope_here < 1.0) or h < water_level + 0.4:
+			return Vector2i(-1, -1)
+		face = true
+		hc = water_level + 0.9 + 2.2 * _h2(i, j, 91)
+	var rc := design(d_river, c.x, c.y)
+	var sc := design(d_slope, c.x, c.y)
+	# How far out of the cliff's middle, its edge wandering: no arch and no straight seam.
+	var out := maxf(absf(c.x - CLIFF_C.x) / CLIFF_HALF.x, absf(c.y - CLIFF_C.y) / CLIFF_HALF.y)
+	# (A sheer face is blocks as far as it goes: left to the slope's own steps it stood in ribs.)
+	var whole := _sstep(0.45, 1.0, sc) * (1.0 - (1.0 - _sstep(1.1, 1.6, sc)) * _sstep(0.62, 0.98, out + (ValleyLandscapeBuilder._vnoise(c.x * 0.19 + 3.0, c.y * 0.19 - 8.0, s + 653) - 0.5) * 0.5))
+	var by_lip := rc < 3.5 and c.y > -184.5 and c.y < ValleyLandscapeBuilder.FALLS_LIP_Z + 1.0
+	if by_lip or face:
+		whole = 1.0
+	if _h2(i, j, s + 657) > whole:
+		return Vector2i(-1, -1)
+	var u := hc * INV_CELL + (_h2(i, j, 83) - 0.4) * (9.0 if face and rc < 0.5 else 3.5)
+	var top := cliff_bed(u)
+	if by_lip and not face:
+		top = maxi(top, 45 + int(_h2(i, j, 89) * 4.0))      # over the water: it ends between rock
+	elif river < 2.5 and not face:
+		top = maxi(top, int(round(h * INV_CELL)) + 1)
+	if face:
+		# Deep joints down the face, broken off from bed to bed.
+		var lane := floorf((x + 1.2) / 3.5)
+		if x + 1.2 - lane * 3.5 < 0.3 + 0.25 * _h2(int(lane), 3, 107) and _h2(int(lane), int(floor(float(top) / 9.0)), 109) > 0.3:
+			top -= 7
+		if top > int(water_level * INV_CELL) + 6 and _h2(i, j, 97) > 0.62:
+			return Vector2i(top, Mat.MOSS * 4 + int(_h2(i, j, 101) * 4.0))      # a ledge with moss on it
+	if whole < 0.75:
+		top = maxi(top, int(round(h * INV_CELL)) + 1)       # a shoulder stands out of the slope, never in a hole of it
+	var turf := rc > 4.0 and _h2(i, j, 97) > 0.35 + 0.4 * whole
+	if turf:
+		return Vector2i(top, Mat.LUSH * 4 + int(_h2(i, j, 101) * 4.0))
+	if rc < _spray_reach(c.x, c.y, s):
+		return Vector2i(top, Mat.WET * 4 + int(_h2(i, j, 103) * 3.0))
+	return Vector2i(top, Mat.ROCK * 4 + int(_h2(i, j, 103) * 4.0))
 
 
 static func _under_deck(x: float, z: float) -> bool:
@@ -1501,7 +1669,7 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 		# their rim. (It lay in squares of four metres, rock and moss by turns, a quilt on every bank.)
 		var rib := ValleyLandscapeBuilder._vnoise(x * 0.17 - 8.0, z * 0.17 + 3.0, s + 11) * 0.7 + ValleyLandscapeBuilder._vnoise(x * 0.8 + z * 0.6, z * 0.8 - x * 0.6, s + 12) * 0.3
 		mat = Mat.ROCK if slope > 1.1 or rib > 0.43 else (Mat.SCREE if rib > 0.38 else Mat.MOSS)
-	elif road < 0.9 and river > 0.5:
+	elif river > 0.5 and road < (0.9 if land_rev < SPRAY_REV else 0.3 + 1.1 * ValleyLandscapeBuilder._vnoise(x * 0.33 + 2.0, z * 0.33 - 9.0, s + 61) + 0.5 * (ValleyLandscapeBuilder._vnoise(x * 1.3 + 4.0, z * 1.3 - 7.0, s + 911) - 0.5)):      # (it ran along the road in a ruled band)
 		mat = Mat.VERGE
 	else:
 		var q_d := Vector2(x - 12.0, z + 148.0).length()

@@ -226,7 +226,7 @@ func _compare(rg: RegionPager, f: RegionPageField, t: int, a: Array, lift: float
 			continue
 		if absf(n[q].y) < 0.5:
 			continue
-		var y := v[q].y + lift * c[q].b
+		var y := (v[q].y + v[q + 2].y) * 0.5 + lift * c[q].b      # at its middle: the river goes down over it
 		for i in range(roundi((v[q].x - x0) * 2.0), roundi((v[q + 1].x - x0) * 2.0)):
 			drawn[roundi((v[q].z - z0) * 2.0) * L + i] = y
 	var where := ""

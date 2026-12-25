@@ -1,7 +1,8 @@
 extends RefCounted
-## The river on a region page: a stepped surface on the 0.5 m lattice, as Belorgard's water is, but with the level
-## read from the page (RegionPageField.d_water): the river comes down in 0.25 m steps, each a low riffle with a white
-## foot (voxel_water.gdshader's falling face); the mesh itself is WaterSurface's. Water is drawn only where the ground lies under the local level, so it
+## The river on a region page, on the 0.5 m lattice as Belorgard's water is, its level read from the page
+## (RegionPageField.d_water). That level goes down in steps of 0.25 m, which the bed and the banks are cut to; the surface goes
+## down evenly between them (RegionDesign.river_fall) and breaks where it is steep: each step used to stand in the river as a
+## pale bar from bank to bank. A fall is still a fall. The mesh itself is WaterSurface's. Water is drawn only where the ground lies under the local level, so it
 ## never stands above its banks; its bed is carved 2 m and more below it, so it never floats.
 ## Use: const RegionWater := preload("res://world/region/region_water.gd").
 
@@ -26,11 +27,17 @@ static func share(x: float, z: float, d: RegionDesign) -> float:
 	return smoothstep(0.0, EVEN_M, out) if o[RegionDesign.O_EDGE] < RISES_IN else 0.0
 
 
+## The height of the water at (x, z) whose cells are cut to the level `w` (DRY stays DRY): the one answer for the mesh's
+## corners and for whoever swims, wades, floats, drinks or freezes there (RegionPager.water_y, reach_water_y).
+static func level(d: RegionDesign, x: float, z: float, w: float) -> float:
+	return d.river_fall(x, z, w) if w > -999.0 and is_instance_valid(d) else w
+
+
 ## Water top (m) of lattice cell (li, lj) of the page (terrain cells 2li..2li+1), or DRY.
 static func top(f: RegionPageField, li: int, lj: int) -> float:
 	var x := (float(li) + 0.5) * 0.5 + f.x0
 	var z := (float(lj) + 0.5) * 0.5 + f.z0
-	var w := f.water_at(x, z)
+	var w := level(f.landscape as RegionDesign, x, z, f.water_at(x, z))
 	if w < -999.0:
 		return DRY
 	var lo := 1 << 30
@@ -44,7 +51,7 @@ static func top(f: RegionPageField, li: int, lj: int) -> float:
 static func brim(f: RegionPageField, li: int, lj: int, d: RegionDesign) -> float:
 	var x := (float(li) + 0.5) * 0.5 + f.x0
 	var z := (float(lj) + 0.5) * 0.5 + f.z0
-	var w := f.water_at(x, z)
+	var w := level(d, x, z, f.water_at(x, z))
 	if w < -999.0:
 		return DRY
 	var lo := 1 << 30
@@ -93,7 +100,7 @@ static func tile(f: RegionPageField, t: int, flow: WaterFlow = null) -> Array:
 	for j in side:
 		for i in side:
 			up[j * side + i] = brim(f, ti * L + i - G, tj * L + j - G, d) if tops[j * side + i] < -999.0 else DRY
-	return WaterSurface.mesh(f, tops, ti * L, tj * L, L, L, flow, Callable(), Callable(), Callable(), Callable(), Callable(), Callable(), share.bind(d), up)
+	return WaterSurface.mesh(f, tops, ti * L, tj * L, L, L, flow, Callable(), Callable(), Callable(), Callable(), Callable(), Callable(), share.bind(d), up, func(x: float, z: float, w: float) -> float: return level(d, x, z, w))
 
 
 ## The region's water in Belorgard's own upper channel (RegionDesign.bel_reach: from its border down to where its
@@ -114,23 +121,29 @@ static func reach(d: RegionDesign, f: VoxelTerrainField, flow: WaterFlow = null)
 	var any := false
 	for j in lh + G * 2:
 		for i in side:
-			tops[j * side + i] = reach_top(d, f, li0 + i - G, lj0 + j - G)
+			# Past Belorgard's border the river runs on: its last cells stand for it, or the border would be a bank, dark and foaming.
+			tops[j * side + i] = reach_top(d, f, clampi(li0 + i - G, 0, F.N / 2 - 1), clampi(lj0 + j - G, 0, F.N / 2 - 1), true)
 			if tops[j * side + i] > -999.0:
 				any = true
 	if not any:
 		return []
-	return WaterSurface.mesh(f, tops, li0, lj0, lw, lh, flow)
+	# Belorgard's own water goes on below it (VoxelOverworld._water_task): known here, drawn there.
+	var skip := func(z: float, _w: float) -> bool: return f.land_rev >= F.SPRAY_REV and z >= VoxelOverworld.UPPER_FOOT_Z
+	var bare := func(x: float, z: float) -> bool: return VoxelOverworld.cliff_bare(f, x, z)
+	return WaterSurface.mesh(f, tops, li0, lj0, lw, lh, flow, Callable(), skip, bare, Callable(), Callable(), Callable(), Callable(), PackedFloat32Array(),
+			func(x: float, z: float, w: float) -> float: return level(d, x, z, w))
 
 
-## Water top (m) of lattice cell (li, lj) of Belorgard's field in the reach, or DRY.
-static func reach_top(d: RegionDesign, f: VoxelTerrainField, li: int, lj: int) -> float:
+## Water top (m) of lattice cell (li, lj) of Belorgard's field in the reach, or DRY. `beyond`: past its foot the level of the water it runs into.
+static func reach_top(d: RegionDesign, f: VoxelTerrainField, li: int, lj: int, beyond := false) -> float:
 	if li < 0 or lj < 0 or li >= F.N / 2 or lj >= F.N / 2:
 		return DRY
 	var x := (float(li) + 0.5) * 0.5 + f.x0
 	var z := (float(lj) + 0.5) * 0.5 + f.z0
-	if f.river_edge_at(x, z) >= 3.0:
+	if f.river_edge_at(x, z) >= 3.0 or VoxelOverworld.lip_rock(x, z):
 		return DRY
-	var w := d.bel_reach_level(x, z)
+	var past := beyond and f.land_rev >= F.SPRAY_REV and z >= VoxelOverworld.UPPER_FOOT_Z and z < VoxelOverworld.FALLS_TOP_Z
+	var w := VoxelOverworld.UPPER_WATER_Y if past else level(d, x, z, d.bel_reach_level(x, z))
 	if w < -999.0:
 		return DRY
 	var lo := 1 << 30

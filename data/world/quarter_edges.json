@@ -1,0 +1,38 @@
+{
+  "format": "realm-quarter-edges",
+  "schema_version": 1,
+  "doc": "Tunables of game/world/settlement/dress/quarter_edge.gd: the edge one sees round a quarter of a settlement (rec.quarters, kinds of themes/fantasy/lands/quarters.json) and the form of its way in. A kind not named here has no line. `line`: court (2 m wall), wall (drystone, to the chest), hedge, wattle, fence, or none; `gate`: arch, portal, posts, or none; `out_m`: how far outside its houses the line runs (0: from house to house, their backs are part of it). `people` over `kinds`; `lies` (rec.quarters[i].lies) changes the line of the kinds that have one of `instead_of`.",
+  "none": {"line": "none", "gate": "none", "out_m": 0.0},
+  "kinds": {
+    "temple": {"line": "court", "gate": "arch", "out_m": 2.5},
+    "noble": {"line": "court", "gate": "arch", "out_m": 3.0},
+    "garrison": {"line": "court", "gate": "arch", "out_m": 0.0},
+    "pilgrims_close": {"line": "wall", "gate": "arch", "out_m": 1.5},
+    "old_core": {"line": "wall", "gate": "posts", "out_m": 0.0},
+    "clan": {"line": "hedge", "gate": "portal", "out_m": 1.5},
+    "orchard_yard": {"line": "hedge", "gate": "posts", "out_m": 3.0},
+    "mill_yard": {"line": "wattle", "gate": "posts", "out_m": 1.5},
+    "fold": {"line": "wattle", "gate": "posts", "out_m": 2.0},
+    "farmyard": {"line": "fence", "gate": "posts", "out_m": 2.0},
+    "pens": {"line": "fence", "gate": "posts", "out_m": 2.5},
+    "posting_yard": {"line": "fence", "gate": "posts", "out_m": 1.5},
+    "saw_yard": {"line": "fence", "gate": "posts", "out_m": 2.0},
+    "market": {"line": "none", "gate": "portal", "out_m": 0.0},
+    "inns": {"line": "none", "gate": "portal", "out_m": 0.0},
+    "foreign": {"line": "none", "gate": "portal", "out_m": 0.0},
+    "games": {"line": "none", "gate": "portal", "out_m": 0.0},
+    "craft": {"line": "none", "gate": "posts", "out_m": 0.0}
+  },
+  "lies": {
+    "clearing": {"line": "wattle", "instead_of": ["wall", "hedge", "fence"]}
+  },
+  "people": {
+    "clanfolk": {"clan": {"line": "wall", "gate": "posts", "out_m": 0.5}},
+    "imperial": {"clan": {"line": "court", "gate": "arch", "out_m": 0.0}},
+    "wellfolk": {"clan": {"line": "court", "gate": "arch", "out_m": 0.0}},
+    "forgefolk": {"clan": {"line": "court", "gate": "posts", "out_m": 0.0}},
+    "fjordfolk": {"clan": {"line": "wattle", "gate": "portal", "out_m": 1.0}},
+    "fenfolk": {"clan": {"line": "wattle", "gate": "posts", "out_m": 1.0}},
+    "steppe_riders": {"clan": {"line": "fence", "gate": "portal", "out_m": 2.0}}
+  }
+}
