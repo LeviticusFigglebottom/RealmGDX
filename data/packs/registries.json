@@ -3897,6 +3897,17 @@
    ]
   },
   {
+   "id": "surfacing.beast_places_life",
+   "match": "surfacing/beast_places_life.json",
+   "collections": [
+    {
+     "path": "places",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "surfacing.bodies",
    "match": "surfacing/bodies/*.json",
    "collections": [
