@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 00:03 UTC, by GT5; 16 of 33)
+# Result 1224_233500_switch-valley_gt5 (partial, 00:05 UTC, by GT5; 17 of 33)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -20,8 +20,9 @@
 | test_valley_spell_deed | PASS | 82 | 2.8 | 0 | 0 |
 | test_we_fire_journey | PASS | 424 | 3.8 | 0 | 1 |
 | test_valley_spell_granary | PASS | 402 | 2.8 | 0 | 0 |
+| test_valley_deeds_live_REGION_0 | **red** (exit 1) | 128 | 3.6 | 0 | 2 |
 
-Still to come: test_walked_siege_journey, test_sellsword_muster_journey, test_valley_town_crisis, test_valley_town_voices, test_ws7_economy, test_grounded_props, test_ws5b_granary_mesh, test_ws5b_watch_pursuit, test_ws5b_market_price, test_ws5c_one_purse, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones, test_valley_deeds_live_REGION_0, test_we_sickness_journey_REGION_0, test_war_band_journey
+Still to come: test_walked_siege_journey, test_sellsword_muster_journey, test_valley_town_crisis, test_valley_town_voices, test_ws7_economy, test_grounded_props, test_ws5b_granary_mesh, test_ws5b_watch_pursuit, test_ws5b_market_price, test_ws5c_one_purse, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones, test_we_sickness_journey_REGION_0, test_war_band_journey
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
@@ -37,6 +38,13 @@ FAIL SJ9 and it does come to a man who stays out in it  []
 ```
 
 ### test_valley_deeds_live: failing lines
+```
+CHECK FAIL the granary burns (the Chronicle took the deed) { "granary_burned": false, "granary_condition": 100, "granary_resupplied": false, "bandits_cleared": false, "caravan_raided": false, "caravan_escorted": false, "burn_tick": -1 }
+CHECK FAIL an Arson deed in Belorgard's store, witnesses from the drawn residents -1
+TEST valley_deeds_live FAIL (18 checks, 2 failed)
+```
+
+### test_valley_deeds_live_REGION_0: failing lines
 ```
 CHECK FAIL the granary burns (the Chronicle took the deed) { "granary_burned": false, "granary_condition": 100, "granary_resupplied": false, "bandits_cleared": false, "caravan_raided": false, "caravan_escorted": false, "burn_tick": -1 }
 CHECK FAIL an Arson deed in Belorgard's store, witnesses from the drawn residents -1
