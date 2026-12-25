@@ -277,7 +277,7 @@ func face_items() -> void:
 			"pipe":
 				# a long pale stem and the bowl well out before him: short and brown at the lips it read as a hole in the face
 				var y0 := my - h
-				o.tube(HEAD, _ramp(&"g_stem", ["#cdb58a", "#a98f66", "#7c6647"]), [[0.45, my, 1.9, 0.18], [0.8, my - 0.15, 3.5, 0.18], [1.2, my - 0.65, 5.0, 0.2], [1.4, my - 0.95, 5.6, 0.22]])
+				o.tube(HEAD, _ramp(&"g_stem", ["#c4ac82", "#b9a17a", "#ad9570"]), [[0.45, my, 1.9, 0.22], [0.8, my - 0.15, 3.5, 0.22], [1.2, my - 0.65, 5.0, 0.22], [1.4, my - 0.95, 5.6, 0.22]])
 				o.cone(HEAD, wood(), v(1.42, y0 - 1.05, 5.75), 0.28, v(1.46, y0 - 0.15, 5.95), 0.38)
 				o.ell(HEAD, o.mat(&"ember", [Color("#e8793a"), Color("#8a3018")], VoxelPalette.Surface.MATTE, true), v(1.46, y0 - 0.1, 5.95), Vector3(0.24, 0.12, 0.24))
 			"straw":
