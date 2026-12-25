@@ -594,3 +594,12 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 12:29:10 1225_121106_weapons_gt3 {'name': 'test_shot_as_drawn', 'verdict': 'PASS', 'rc': 0, 'sec': 349, 'peak': 4.5, 'se': 0, 'leak': True, 'beside': 2, 'end': '12:29'}
 12:29:18 1225_120723_weapons_gt3 {'name': 'test_shoulder_closed', 'verdict': 'PASS', 'rc': 0, 'sec': 426, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '12:29'}
 12:32:52 1225_122107_weapons_gt3 {'name': 'test_cloak_film_foot', 'verdict': 'PASS', 'rc': 0, 'sec': 168, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '12:32'}
+12:35:15 1225_122107_weapons_gt3 {'name': 'test_cloak_film_ride', 'verdict': 'PASS', 'rc': 0, 'sec': 142, 'peak': 3.8, 'se': 9, 'leak': True, 'beside': 2, 'end': '12:35'}
+12:35:48 1225_102226_worldgen_gt3 {'name': 'test_wild_country_nests', 'verdict': 'red', 'rc': -15, 'sec': 389, 'peak': 4.4, 'se': 1, 'leak': False, 'beside': 1, 'end': '12:35'}
+12:36:04 1225_102226_worldgen_gt3 {'name': 'test_dungeon_roster', 'verdict': 'PASS', 'rc': 0, 'sec': 546, 'peak': 3.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '12:36'}
+12:40:17 1225_123400_weapons_gt3 {'name': 'test_trunk_film', 'verdict': 'PASS', 'rc': 0, 'sec': 171, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '12:40'}
+12:42:54 1225_102226_worldgen_gt3 {'name': 'test_wild_country_nests.with_the_line_mended', 'verdict': 'PASS', 'rc': 0, 'sec': 409, 'peak': 4.7, 'se': 1, 'leak': True, 'beside': 1, 'end': '12:42'}
+12:44:57 1225_102226_worldgen_gt3 {'name': 'test_places_apart', 'verdict': 'red', 'rc': 1, 'sec': 158, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '12:44'}
+12:45:00 1225_102226_worldgen_gt3 {'name': 'test_place_room', 'verdict': 'PASS', 'rc': 0, 'sec': 584, 'peak': 3.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '12:45'}
+12:48:02 1225_123345_weapons_gt3 {'name': 'test_throwing', 'verdict': 'PASS', 'rc': 0, 'sec': 181, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '12:48'}
+12:48:51 1225_123345_weapons_gt3 {'name': 'test_shot_as_drawn', 'verdict': 'PASS', 'rc': 0, 'sec': 357, 'peak': 4.4, 'se': 0, 'leak': True, 'beside': 2, 'end': '12:48'}

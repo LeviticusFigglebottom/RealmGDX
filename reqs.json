@@ -471,5 +471,17 @@
  "1225_122107_weapons_gt3": {
   "branch": "claude/prod-weapons-probe",
   "commit": "39f583727"
+ },
+ "1225_123345_weapons_gt3": {
+  "branch": "claude/prod-weapons-mark",
+  "commit": "f78237608"
+ },
+ "1225_123400_weapons_gt3": {
+  "branch": "claude/prod-weapons-probe",
+  "commit": "5826d1282"
+ },
+ "1225_115602_perf-same3_gt3": {
+  "branch": "claude/prod-perf-plan-cmp",
+  "commit": "bd52a9de5"
  }
 }
