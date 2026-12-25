@@ -1,8 +1,42 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-**2026-12-25 20:25 UTC: new session started.** On the lead's last order (things worth wanting; a list with values for MQ; the purse of ten days for a trader, a fighter and a man of errands). Base: batch 10 as named, 2671836802. Branch: `claude/cloud-w-worth-wanting`. No sha is READY until this page says so.
+## HANDOFF 25 December, 20:55 UTC: finish and pause (newest; read this first)
+**(a) Branches.** Nothing of W lives only in a container.
+| Work | Branch | Sha | Base | State |
+| --- | --- | --- | --- | --- |
+| All of W up to batch 10 | in `claude/cloud-z-batch10` | 2671836802 | | **in**, by Z |
+| Things worth wanting; MQ's gifts | `claude/cloud-w-worth-wanting` | 8a837de9458dd3db80759bb8f9aaf567f6e7fc7a | batch 10 as named, 2671836802 | **READY for batch 11.** Finished after Z's last hour, so not for the final build. No `chronicle/`, no caches; moves no place, road or ground |
 
-## HANDOFF 25 December, 18:06 UTC (newest; read this first)
+Older `cloud-w-*` branches are in the batches or superseded; none needs a look.
+
+**(b) Proved** (35d10eb3f8; 8a837de945 adds two tools and no game file)
+- `test_w_saved_for_live` **11 of 11** by keys on seed 1: seen, named, set his heart on, told, bought; what each kind does; share, bed, saddle; F5 and F9; who owns one speaks of it; MQ's call. The harness sets the purse, passes the days and, from WW6 on, says what hangs there; both talks are opened by the person's key, not walked up to.
+- `test_saved_for` 9 of 9, two faults planted. `test_every_script_loads` green.
+- Lints clean: theme (check, branches), op, fork_drift, save_audit, signal_fit, loot, raw_rng, stringname, key_text, literal, l10n (strict, key usage), mod example, mod parity. **The whole `data_tools_ci` was not run.**
+- Neighbours: still running at 20:55 (valley_saddle, water_rules, we_shelter, pride journey, country run); this line says the end of them.
+- **Never run or seen:** Windows, a card, any picture; other seeds than 1 by keys (the table's tool laid six countries: `w/WORTH_WANTING.md` says what hangs where); two players; the wide country; the second theme (it falls back to the fantasy words).
+
+**(c) Next, in this order**
+1. Join `cloud-w-worth-wanting` into batch 11. It touches `SettlementTalk._decorate` in two places, where MQ and N cure AUDIT_11 row 1: keep the owner's word in the place of `_voice`, and let it be silent when a matter has spoken.
+2. MQ's three ends use `TownSavedFor.give` (INBOX_MQ, 20:50).
+3. `w/THREE_PURSES.md`: trader and errand man reach a thing by the third evening; so does a fighter who sells his finds (one den: 98 in coin, 332 in things). **For the lead to decide:** letters to the villages at 35 to 60 instead of 20 to 35, since an errand pays 12 to 33 and not 75; what the dead carried at half its price. Not
+   played: ten days of a fighter, the errand man on seed 3.
+4. The bodies: wishes for weapons, people and CT stand in `w/WORTH_WANTING.md`.
+5. The niches in signpost, talk and map once country number 4 lies; `test_town_niches` TN4 once on Windows.
+
+**Decisions of the lead that hold:** goods do not weigh (A63 not built); the clock on the open road stays; dusk comes earlier in winter (WE writes it, N the people's half); the niches wait for number 4; a trader's day may not pass a good errand's 75.
+
+**(d) Traps**
+- Two games at a time on this machine, never three: one was killed for memory again today.
+- `str()` of a dictionary writes `Isbead\'s`: a test that looks for a name in it finds none.
+- A small village has three or four houses of business: what needs a shop hangs at its inn (`houses` in `saved_for.json`).
+- QA's dungeon bot is not in this branch: `w/tools/pw_fight_purse.gd.txt` goes beside `pt_delve2.gd` on `claude/cloud-qa-b10b`.
+- The older traps stand in the HANDOFF of 18:06.
+
+**(e) Others wait for from W:** MQ: the call and the ids (there, once joined). X: nothing (yes to `ValleyDebtCollector`). T, 14:50: `test_m_economy_live` E1; **not answered**: my reading, not proved, is that the page should be held against `ValleySurfaces.buy_price` and the causes `price_board` gives, not the raw `shop_buy_cp`.
+U: the four keys `niche`, `goods`, `wares`, `lacks` stay.
+
+## HANDOFF 25 December, 18:06 UTC
 **READY to Z: `claude/cloud-w-join10` 74b05a8e3e29b57962b6375f56b875e018afb8c0**, all of W on batch 10 a8b75694c8. What is green, red and not run stands in INBOX_Z of this hour.
 | Order | Page | Result |
 | --- | --- | --- |

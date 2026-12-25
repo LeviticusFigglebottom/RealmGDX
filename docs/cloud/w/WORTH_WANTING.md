@@ -32,6 +32,19 @@ The price in honest days of 75 copper (a good errand, a day at the forge). All n
 **No way to get rich.** No keeper gives as much for one as it cost, in the dearest market (row SV6). A share is back in 75 days at the earliest, and one must go and fetch it. What a thing does is what a blessing of the wild does already, by the same numbers, and never both on top
 of each other (`ValleyPlaces.felt`), so nothing new has to be balanced.
 
+## Where they hang
+`saved_for_table.gd`, six countries, before bow, cloak, furs, boots, saddle and team were let hang at an inn too (so a hamlet without a shop has its own thing now, where the table says a bed). A player's own journey may lay other places than this tool.
+
+| Seed | What one can save for |
+| --- | --- |
+| 1 | Wilaemere (wood): a heartwood bow. Belorgard (farms): half a plough team, a drover's saddle. Uliias (fishing): a share in a boat, an oiled coat |
+| 2 | Zanomar (fishing): a share in a boat, an oiled coat. Bramunstead (wood): a heartwood bow. Halarven (quarry): a pair of nailed boots |
+| 3 | Ulormund (farms): half a plough team. Zanodor (herds): a drover's saddle, a fold's cloak. Eliford (wood): a bed for life |
+| 4 | Drailbrook (wood): a heartwood bow, a bed for life. Ashebrook (fishing): a share in a boat, an oiled coat. Halilbrook (sheep): a fold's cloak |
+| 5 | Caeloford (wood): a heartwood bow, a bed for life. Morowyn (herds): a drover's saddle. Wiliaven (fishing): a share in a boat, an oiled coat |
+| 6 | Elunstead (wood): a bed for life. Variagard (mill): a share in the millstone. Belunric (trappers): a wolfskin coat |
+| 1, by keys | Fenothas (wood): bow. Ithenholt (fishing): boat, oiled coat. Draunbrook (mill): millstone, bed |
+
 ## For MQ: what one village matter in three may pay with
 Ten gifts, by the village's niche, with their worth in copper; all under two honest days. The niche is `rec["niche"]` of the settlement's record.
 - What there is: `SavedFor.gifts_of(niche)` -> [{id, worth, a ("a {town} knife"), ...}].
