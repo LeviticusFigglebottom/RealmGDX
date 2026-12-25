@@ -405,6 +405,8 @@ func _pick_hidden(pl: ValleyPlaces) -> Array:
 	for p: Dictionary in pl.plan_list:
 		if bool(p.get("anchor", false)) or pl.is_discovered(v, String(p["id"])):
 			continue
+		if pl.sight_m_of(String(p["id"])) > 16.5 or PoiBody.stands(p) or ScenicStand.tall_m(String(p["poi"])) > 0.0 or ValleyMemory.tall_m(p) > 0.0:
+			continue                  # a tall one shows over the wall put up below, and from farther off
 		var at: Vector3 = p["pos"]
 		at.y = float(v.world.ground_y_at(at.x, at.z))
 		var dir := Vector3(me.x - at.x, 0.0, me.z - at.z).normalized()
