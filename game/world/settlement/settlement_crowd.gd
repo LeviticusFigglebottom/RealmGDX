@@ -59,6 +59,9 @@ const STALL_ASIDE_M := 0.4
 ## The bench of a square seats two (VoxelCraft._bench: two metres long, its front to local +z).
 const BENCH := "bench"
 const BENCH_X: Array[float] = [-0.48, 0.48]
+const BENCH_Z := 0.14                   # his hips over the seat's front half
+const GROUND_UP := 0.14                 # who sits on the bare ground: his calves lie on it, not in it
+const BENCH_UP := 0.2                   # its seat is so much higher than the sitting pose was made for (SCALE.md: 0.44 m)
 const SKY_WALK_MIN := 120.0
 ## Who keeps their post in any weather.
 const ON_DUTY: Array[String] = ["guard", "watch", "soldier"]
@@ -915,7 +918,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 			return
 	a.rig.come_or_go(true, dt)
 	_take_tool(a)
-	a.rig.position = a.pos
+	a.rig.position = a.pos + Vector3.UP * (BENCH_UP if sits(a) else GROUND_UP if a.anim.sit == &"sit_ground" else 0.0)
 	a.rig.rotation.y = a.yaw
 	a.pose_accum += dt
 	var wait := ValleyResidents.pose_step_gliding(a.dist, a.speed_now > 0.0) if a.rig.glides else ValleyResidents.pose_step(a.dist, a.speed_now > 0.0)
@@ -1449,7 +1452,7 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			var bt := float(int(pieces[pi0].get("rot", 0))) * PI * 0.5
 			for bx: float in BENCH_X:
 				var bp0: Vector2 = pieces[pi0]["pos"]
-				var sit3 := Basis(Vector3.UP, bt) * Vector3(bx, 0.0, 0.0)
+				var sit3 := Basis(Vector3.UP, bt) * Vector3(bx, 0.0, BENCH_Z)
 				var in3 := Basis(Vector3.UP, bt) * Vector3(bx, 0.0, 0.9)
 				var sp0 := bp0 + Vector2(sit3.x, sit3.z)
 				if _room(tw, "bench:%d" % pi0, sp0):
