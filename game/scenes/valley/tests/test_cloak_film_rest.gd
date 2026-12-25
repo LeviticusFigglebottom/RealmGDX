@@ -98,7 +98,7 @@ func _run() -> void:
 		print("FILM CLOAK DONE")
 		quit()
 		return
-	var eyes := [["behind", Vector3(0.0, 0.45, -3.3)], ["side45", Vector3(-2.35, 0.35, -2.35)], ["side", Vector3(-3.3, 0.3, -0.2)]]
+	var eyes := [["behind", Vector3(0.0, 0.45, -3.3)], ["side45", Vector3(-2.35, 0.35, -2.35)], ["side", Vector3(-3.3, 0.3, -0.2)], ["front", Vector3(0.6, 0.35, 3.3)]]
 	for eye: Array in eyes:
 		lens = (eye[1] as Vector3) * (1.35 if ride else 1.0)
 		var goes := [["trot", [&"move_forward"], 0.0, 110, false], ["canter", [&"move_forward", &"sprint"], 0.0, 90, false], ["gallop", [&"move_forward", &"sprint"], 0.0, 240, false]] if ride \
@@ -148,14 +148,14 @@ func _take(a: RigActor, what: String, keys: Array, turn: float, from: int, about
 			strip.blit_rect(im, Rect2i(0, 0, 300, 420), Vector2i((f - from) / 3 * 300, 0))
 	for k: StringName in keys:
 		Input.action_release(k)
-	print("FILM CLOAK %s: %.1f m/s, %s, stowed %s, the board tipped %.1f degrees at most" % [what, (horse.velocity if ride else a.velocity).length(), horse.gait if ride else &"on foot", a.rig.stowed, tipped])
+	print("FILM CLOAK %s: %.1f m/s, %s, stowed %s, the board tipped %.1f degrees at most" % [what, (horse.velocity() if ride else a.velocity).length(), horse.gait if ride else &"on foot", a.rig.stowed, tipped])
 	if DisplayServer.get_name() != "headless":
 		strip.save_jpg("%s/%s_%s.jpg" % [out_dir, "short" if FigureBody.CLOAK_BELOW < 0.5 else "long", what], 0.92)
 
 
 ## Crouched and still, crouched and going, on his way onto a bench of the inn, and on it: two frames of each, from three sides.
 func _rests(a: RigActor) -> void:
-	var eyes := {"behind": Vector3(0.0, 0.45, -2.6), "side45": Vector3(-1.85, 0.5, -1.85), "side": Vector3(-2.6, 0.35, -0.2)}
+	var eyes := {"behind": Vector3(0.0, 0.45, -2.6), "side45": Vector3(-1.85, 0.5, -1.85), "side": Vector3(-2.6, 0.35, -0.2), "front": Vector3(0.5, 0.4, 2.6)}
 	var home := a.global_position
 	var pick := {}
 	var places: BelorgardPlaces = (lv.ai_director as AiDirector).places
