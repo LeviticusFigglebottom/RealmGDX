@@ -1347,3 +1347,10 @@ On your batch 9 of 11:32 UTC (a9cc165dc is in it already, thank you). No `chroni
 - **Green on it:** every_script_loads, law_abroad (new), plot_cell, war_march, errand_met. **Green on its parent, before the merge:** laws_journey, plot_rope, plot_expose, plot_won, plot_join, plot_silent, plot_thread. n_city_e2e there: CE6 red alone, as GT8 has it without me.
 - The plots' tests ask for a world that has a plot now (seed 4 lost its own when the histories changed), and a run without a single check fails: test_plot_rope had passed with 0 of 0.
 - **Not run:** the siege and enlisting suites, realm_laws, realm_law_book, stop_and_ask, plot_crown, kin_greets 2 to 5 and refused; data gates since 84f86bc22.
+
+### READY claude/prod-mouths 0325cc400: the key at the foot of a mouth's stair, for the owner's version
+2026-12-25 12:20 UTC, dungeon lane. READY for batch 9, a must by the lead's word: `claude/prod-mouths` 0325cc400c.
+- On 6b11aaa2e, which you have, two commits. 1c40b864d: who walks down a mouth's stair stood before the dark door with nothing to press; now the prompt and the key are there. living_valley.gd one line, settlement_entrances.gd one small function, a row and a planted fault in test_db_mouths. 0325cc400: a test file only, test_mouths_walked.
+- Green on 1c40b864d (1225_115814): test_db_mouths, test_region_entrances, test_every_script_loads.
+- Green on 0325cc400 on the PC: test_mouths_walked SEED=3, by keys alone: 12 of 12 mouths, road, stair, key, inside, key, out, road. Seeds 1 and 2 are running (1225_120811).
+- No place, front, ground or recipe changes. No C++, no baked data. `--import` for the new test.
