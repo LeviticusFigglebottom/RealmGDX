@@ -312,9 +312,12 @@ func open_granary() -> Dictionary:
 	var choices: Array = [
 		{"id": "deliver", "text": ThemeData.word("granary.deliver", "Give your grain to the granary"), "enabled": grain > 0,
 			"hint": ("You carry %s of grain." % VoiceWords.count(grain, "measure") if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
+	]
+	choices.append_array(ValleyCarters.choices(valley, player_slot))          # grain another town wants: the carters take it
+	choices.append_array([
 		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned, "harm": true,
 			"hint": burn_hint() + WeWeatherLife.cover_hint(valley, true)},
-	]
+	])
 	_card_kind = "granary"
 	_ensure_card()
 	return _card.present({"title": String(mark.get("title", ThemeData.word("granary.title", "The Tithe Granary"))), "subtitle": s.settlement_name(),
@@ -341,6 +344,7 @@ func open_board() -> Dictionary:
 	var s := _session()
 	var bd := _board()
 	var rows: Array = bd.notices(player_slot)
+	ValleyPleas.saw(s, player_slot, rows.slice(0, 5))    # cloud MQ: what he read here and leaves, somebody tells him the end of
 	var choices: Array = []
 	var facts: Array = []
 	for n: Dictionary in rows.slice(0, 5):
@@ -434,6 +438,9 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		var sp := sf.sell_price_for(player_slot, gk)
 		choices.append({"id": "sell:" + String(gk), "text": SettlementServices.word("sell") % [ValleySurfaces.display_name(gk), sp],
 			"enabled": barter or int(sf.market.merchant_coin) >= sp, "hint": SettlementServices.word("sell_hint") % sf.goods_of(player_slot, gk)})
+	var word_row := ValleyMatters.stall_row(valley, String((dl.store.extra.get(keeper, {}) as Dictionary).get("key", "")))   # cloud MQ: a side of the town's quarrel can be spoken to
+	if not word_row.is_empty():
+		choices.push_front(word_row)
 	if not barter:
 		choices.append(_haggle_row(keeper))
 	choices.append({"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true, "harm": true,
@@ -443,6 +450,10 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	if not hush.is_empty():
 		choices.append({"id": "word", "text": "Have a quiet word with %s about %s" % [dl.store.first_name(keeper), String((hush.values()[0] as Dictionary).what)],
 			"enabled": true, "hint": "Coin or fear may keep a mouth shut. An honest one goes to the watch."})
+	# Cloud CT penance (A48): who still owes this one a word can say it here; behind a counter the key only trades.
+	var owes := TownPenance.owed(valley)
+	if hush.is_empty() and not owes.is_empty() and int(dl.person_by_key(String(owes["who"]))) == keeper:
+		choices.append({"id": "word", "text": TownPenance.word("say"), "enabled": true, "hint": TownPenance.word("say_hint", {"name": String(owes["name"])})})
 	choices.append({"id": "wares", "text": "Look over the wares", "enabled": true, "hint": "Clothes, food, a knife or a bow: bought and sold."})
 	# Cloud X B2 law: goods in the pack can be offered; an honest stall will not buy what is marked stolen.
 	var law: ValleyLaw = ValleyLaw.of(_session())
@@ -629,6 +640,10 @@ func _on_choice(id: String) -> void:
 			elif id == "deliver":
 				close_card()
 				_done(dl.deliver_grain(player_slot, pos, observers()))
+			elif id.begins_with("send:"):
+				close_card()
+				var sent := ValleyCarters.send(valley, player_slot, int(id.trim_prefix("send:")))
+				_toast(String(sent.get("text", sent.get("error", ""))))
 		"board":
 			if id == "laws":
 				close_card()
@@ -642,7 +657,13 @@ func _on_choice(id: String) -> void:
 				_toast(String(tr.get("line", "")) if bool(tr.get("ok", false)) and String(tr.get("line", "")) != "" else "Done." if bool(tr.get("ok", false)) else "Not yet.")
 				open_board()
 		"stall":
-			if id == "steal":
+			if id == "talk":
+				var who := int(_card_ctx.get("keeper", 0))
+				close_card()
+				var talk := ValleyTalk.of(valley)
+				talk.talking_key = String((dl.store.extra.get(who, {}) as Dictionary).get("key", ""))
+				talk.talk_to(who)
+			elif id == "steal":
 				close_card()
 				_done(dl.steal_from_stall(player_slot, pos, observers(), _los))
 			elif id == "word":
@@ -683,19 +704,12 @@ func _on_choice(id: String) -> void:
 			ValleyLaw.of(s).give_word(player_slot)
 			_toast(SkActs.words(s, "act.charm.word.done"))
 		"arrest":
-			var r: Dictionary = dl.arrest_choice(player_slot, id.trim_prefix("arrest:"))
 			close_card()
-			var law: ValleyLaw = ValleyLaw.of(s)
-			if law != null and bool(r.get("ok", false)):
-				law.on_arrest(player_slot, r)        # cloud X B2: a fine answers the bounty; going quietly is a cell and time
+			var r := arrest_act(id.trim_prefix("arrest:"))
 			if bool(r.get("ok", false)) and not (r.lines as Array).is_empty():
 				_toast(String(r.lines[0]))
-			if law != null and bool(r.get("ok", false)) and String(r.get("outcome", "")) == "combat":
-				# Resisting costs (AUDIT_1 item 9): a charge of its own and a higher bounty, the guard's blow, and he
-				# keeps after you (the card comes back once you have had RESIST_GRACE_S to run).
-				var rs := law.resist(player_slot, int((r.get("guard", {}) as Dictionary).get("guard", 0)), pos, observers())
-				_toast(String(rs.get("line", "")))
-				_resist_grace = RESIST_GRACE_S
+			if String(r.get("resisted", "")) != "":
+				_toast(String(r["resisted"]))
 			if bool(r.get("paid", false)):
 				_toast("You count %s into the guard's hand. Your purse holds %d." % [VoiceWords.money(int(r.fine)), int(r.purse)])
 
@@ -704,6 +718,23 @@ func _on_choice(id: String) -> void:
 func grain_offer() -> String:
 	var s := _session()
 	return ThemeData.word("stall.buy_offer", "%s at today's price. Your purse holds %d.") % [VoiceWords.money(s.surfaces.buy_price_for(player_slot, &"grain")), int(s.surfaces.coin_of(player_slot))]
+
+
+## The answer to an arrest and all that follows from it, whether he gave it on the card or in the talk (ValleyTalk): a fine
+## answers the bounty, going quietly is a cell and time, resisting a charge of its own.
+func arrest_act(choice: String) -> Dictionary:
+	var r: Dictionary = _deeds().arrest_choice(player_slot, choice)
+	var law: ValleyLaw = ValleyLaw.of(_session())
+	if law == null or not bool(r.get("ok", false)):
+		return r
+	law.on_arrest(player_slot, r)
+	if String(r.get("outcome", "")) == "combat":
+		# Resisting costs (AUDIT_1 item 9): a charge of its own and a higher bounty, the guard's blow, and he
+		# keeps after you (the card comes back once you have had RESIST_GRACE_S to run).
+		var rs := law.resist(player_slot, int((r.get("guard", {}) as Dictionary).get("guard", 0)), _player_pos(), observers())
+		r["resisted"] = String(rs.get("line", ""))
+		_resist_grace = RESIST_GRACE_S
+	return r
 
 
 ## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors
@@ -1094,6 +1125,9 @@ func tick(dt: float) -> void:
 	var dl := _deeds()
 	if dl == null or dl.store == null:
 		return
+	var work := _board() as ValleyQuestBoard
+	if work != null:
+		work.roads_shut = ValleyRoadTravel.of(valley).roads_shut() != ""
 	var pos := _player_pos()
 	dl.eyes[player_slot] = _look_round
 	var pid: int = dl.person_of(player_slot)

@@ -177,7 +177,7 @@
         "You spared me at the camp. I've not forgotten. Neither has my wife."
       ],
       "relapse": [
-        "Your bandit's back on the north road. Folk remember who let him go."
+        "Your bandit's back on the road. Folk remember who let him go."
       ],
       "vengeance": [
         "You killed my brothers and let me live. That was your mistake."
@@ -221,12 +221,12 @@
     },
     "siege_supply": {
       "routes": [
-        "The drain under the east wall. You'll smell like it for a week."
+        "The drain under the wall. You'll smell like it for a week."
       ]
     },
     "relic_chain": {
       "first_holder": [
-        "Sold it to a pedlar going south. He gave me a good price, mind."
+        "Sold it to a pedlar passing through. He gave me a good price, mind."
       ],
       "history_reveal": [
         "Another line in its history: 'pawned at #place# for a winter's firewood'."

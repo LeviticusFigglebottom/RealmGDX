@@ -229,7 +229,7 @@ static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, worl
 		var dens := n.plan(world_seed, t, list)              # where the dens would lie if no beast had its lair yet: they keep their room
 		c.add_scenic(world_seed, t, list, dens, float(n.rules.get("place_clear_m", 260.0)))
 		CampRounds.plan(world_seed, t, c, list)
-		_country_kept = {"design": id, "seed": world_seed, "list": list, "dens": nest_bodies(null, dens), "ms": float(Time.get_ticks_usec() - t0) / 1000.0}
+		_country_kept = {"design": id, "seed": world_seed, "list": list, "dens": nest_bodies(null, dens), "nests": dens.map(func(n: Dictionary) -> Vector3: return n["pos"]), "ms": float(Time.get_ticks_usec() - t0) / 1000.0}
 	return (_country_kept["list"] as Array).duplicate(true)
 
 
@@ -274,6 +274,8 @@ static func hold_country(landscape: Object, region: Object, hamlets: Array, s: V
 	var bh := PoiBodyStand.ground_held(WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), CampRounds.all_grounds(list) + (_country_kept["dens"] as Array))
 	(held[0] as Array).append_array(bh[0])
 	(held[1] as Array).append_array(bh[1])
+	for at: Vector3 in _country_kept.get("nests", []):       # a den or a ground without a body of its own is found in the open too, not in a thicket (T)
+		(held[0] as Array).append(Vector3(at.x, at.z, NEST_CLEAR_M))
 	woods.call(&"hold", held[0], held[1])
 
 
@@ -757,6 +759,7 @@ func place_beside(lv: Node, pos: Vector3) -> String:
 
 const ACT := "#act:"
 const AT_THING_M := 1.0
+const NEST_CLEAR_M := 6.5
 const OWN_WALLS_M := 30.0          # the far wall of the largest body lies this far from its spot
 const LandOf := preload("res://world/region/land_of.gd")
 
@@ -897,7 +900,7 @@ func _discover(lv: Node) -> void:
 		elif not found.has(String(p["id"])) and bool(sees(lv, p["pos"], (sight_m_of(String(p["id"])) + keen) * air, maxf(maxf(ScenicStand.tall_m(String(p["poi"])), PoiBody.tall_m(String(p["poi"])) * 0.8 if PoiBody.has_body(String(p["poi"])) else 0.0), ValleyMemory.tall_m(p)))["seen"]):
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
-		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], maxf(sight_m_of(String(n["id"])) * air, reach_of(String(n["id"])) + 2.0))["seen"]):   # bit first)
+		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], maxf(sight_m_of(String(n["id"])) * air * felt(lv, _slot(lv), "nose"), reach_of(String(n["id"])) + 2.0))["seen"]):   # bit first)
 			discover(lv, String(n["id"]))
 
 
@@ -1156,26 +1159,78 @@ func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
 		var pick: Dictionary = evs[posmod(RealmRng.hash_string(String(p.get("id", ""))), evs.size())]
 		out["history"] = {"event": event_words(pick)}
 		out["death"] = {"event": event_words(pick)}
-		var news := fresh_news(evs, store(lv).slot(_slot(lv))["used"], today(lv))
-		if news != "":
-			out["rumour"] = {"event": news}
+	var n := news_at(_news_events(s), _news_towns(lv), Vector2((p.get("pos", Vector3.ZERO) as Vector3).x, (p.get("pos", Vector3.ZERO) as Vector3).z), String(p.get("id", "")),
+		store(lv).slot(_slot(lv))["used"], today(lv), int(ch.call(&"get_tick")) if ch.has_method(&"get_tick") else 0)
+	if not n.is_empty():
+		out["rumour"] = {"event": news_words(n), "told": String(n["line"])}
 	if not site.is_empty() and String(site.get("story", "")) != "":
 		out["story"] = {"line": String(site.get("story", ""))}
 	return out
 
 
-## The newest thing of the town that nobody has told him in NEWS_DAYS days ("" when he has heard it all: then the roads are quiet).
-## Six places with one and the same news were QA's AUDIT_8.
+## What they tell at a place (QA AUDIT_8: six places, one piece of news): what happened near it before what happened far off, the new before
+## the old, each place with a leaning of its own, and nothing he has heard in NEWS_DAYS days. `towns`: [{sid, pos (x, z), name}].
+## {line, near, days, m, dir (0 north .. 7), town}, {} when he has heard it all.
+const NEWS_NEAR_M := 900.0
+const NEWS_FAR_M := 6000.0           # how far off a town counts that is not in this country
+const DAY_TICKS := 1440
+
+static func news_at(evs: Array, towns: Array, at: Vector2, place_id: String, used: Dictionary, day: int, tick: int) -> Dictionary:
+	var by := {}
+	for t: Dictionary in towns:
+		by[int(t["sid"])] = t
+	var best := {}
+	var best_s := INF
+	for e: Dictionary in evs:
+		var line := event_words(e)
+		if line == "" or day - int(used.get(news_key(line), -99)) < NEWS_DAYS:
+			continue
+		var days := maxi(0, tick - int(e.get("tick", tick))) / DAY_TICKS
+		var t: Dictionary = by.get(int(e.get("place", 0)), {})
+		var m := at.distance_to(t["pos"]) if not t.is_empty() else NEWS_FAR_M
+		var s := float(days) + m / 120.0 + float(RealmRng.hash_string(place_id + "|" + str(int(e.get("id", 0)))) & 0xFF) / 255.0 * 10.0 - float(e.get("importance", 0.0)) * 4.0
+		if s < best_s:
+			best_s = s
+			var to := (t["pos"] as Vector2) - at if not t.is_empty() else Vector2.ZERO
+			best = {"line": line, "near": m <= NEWS_NEAR_M, "days": days, "m": m, "dir": posmod(roundi(atan2(to.x, -to.y) / (TAU / 8.0)), 8), "town": String(t.get("name", ""))}
+	return best
+
+
+## ... in words: near by they know when, and which way it lies; from far off it comes thin.
+func news_words(n: Dictionary) -> String:
+	var w: Dictionary = wp.data.get("words", {})
+	var when: Array = w["news_when"]
+	var d := int(n["days"])
+	var said := String(when[0 if d <= 0 else 1 if d == 1 else 2 if d <= 6 else 3 if d <= 40 else 4 if d <= 400 else 5])
+	if not bool(n["near"]):
+		return WildPlaces.fill(String(w["news_far"]), {"event": n["line"], "when": said})
+	return WildPlaces.fill(String(w["news_near" if float(n["m"]) > 250.0 and String(n["town"]) != "" else "news_here"]), {"event": n["line"], "when": said, "in": "" if String(n["line"]).contains(String(n["town"])) else WildPlaces.fill(String(w["news_in"]), {"town": n["town"]}), "dir": String((w["dirs"] as Array)[int(n["dir"])])})
+
+
+## The towns news comes from: this country's, the home town at its middle, each with its Chronicle's id.
+func _news_towns(lv: Node) -> Array:
+	var s := _session(lv)
+	var out: Array = []
+	var names := {}
+	for r_v: Variant in s.chronicle.call(&"get_settlements"):
+		names[int((r_v as Dictionary).get("id", 0))] = String((r_v as Dictionary).get("name", ""))
+	out.append({"sid": int(s.active_settlement_id), "pos": Vector2.ZERO, "name": names.get(int(s.active_settlement_id), "")})
+	for t: Dictionary in WildEncounters.towns(lv):
+		var sid := int(t.get("settlement_id", 0))
+		if sid != 0 and sid != int(s.active_settlement_id):
+			var q: Variant = t["pos"]
+			out.append({"sid": sid, "pos": q if q is Vector2 else Vector2((q as Vector3).x, (q as Vector3).z), "name": names.get(sid, "")})
+	return out
+
+
+func _news_events(s: ValleySession) -> Array:
+	var ch: Object = s.chronicle
+	var n := int(ch.call(&"event_count")) if ch.has_method(&"event_count") else 0
+	return (ch.call(&"events_since", maxi(0, n - 600), 0.2, false) as Array).filter(func(e: Dictionary) -> bool: return not bool(e.get("secret", false)) and String(e.get("text", "")) != "" and int(e.get("place", 0)) != 0)
+
+
 const NEWS := "news|"
 const NEWS_DAYS := 7
-
-static func fresh_news(evs: Array, used: Dictionary, day: int) -> String:
-	for i in range(evs.size() - 1, maxi(-1, evs.size() - 13), -1):
-		var line := event_words(evs[i] as Dictionary)
-		if line != "" and day - int(used.get(news_key(line), -99)) >= NEWS_DAYS:
-			return line
-	return ""
-
 
 static func news_key(line: String) -> String:
 	return NEWS + str(hash(line) & 0xFFFFFF)
@@ -1346,8 +1401,10 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 			hint = (hint + " " + String(w.get("reveal_hint", ""))).strip_edges()
 		if String((c.get("effect", {}) as Dictionary).get("bless", "")) != "" and TownBlessing.had_now(lv):
 			hint = TownBlessing.word("refused")
+		var no: Array = wp.refusal(poi, c, ctx, states)       # cloud CT, S12: what would be refused is shut, and says why
 		var barred := PoiSky.shut(poi, String(c["id"]), sky)
-		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint if barred == "" else barred, "enabled": barred == ""})
+		var why := String(no[1]) if String(no[1]) != "" else barred
+		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint if why == "" else why, "enabled": String(no[0]) == "" and barred == ""})
 	if String(e.get("template", "")) == "shrine":          # cloud SK magic: a vigil teaches one school
 		choices = choices.slice(0, choices.size() - 1) + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
 	var trade := PlaceTrade.choices(lv, _slot(lv), p)      # cloud W: a load of what is made here, for the market
@@ -1393,7 +1450,11 @@ func has_boon_kind(lv: Node, what: String) -> bool:
 
 ## What a blessing of the wild is worth where it is felt: his wind (a factor), his horse's (what she spends), his warmth (added to his
 ## clothes'), a keeper's price (basis points). Without one: nothing changed. Bounded: two of a kind are one.
-const FELT := {"wind": [1.0, 1.25], "mount": [1.0, 0.8], "warmth": [0.0, 0.3], "price": [0.0, -500.0]}
+## Since 25 Dec (QA: nine names, one effect): calm (how well beasts find him), roots (what a rest mends), footing (the share of mud's and
+## snow's hold he is spared), awe (a den's bite), call (how far his whistle carries), patience (how long a fish lets him wait), nose (how far
+## off a den or a ground is found).
+const FELT := {"wind": [1.0, 1.25], "mount": [1.0, 0.8], "warmth": [0.0, 0.3], "price": [0.0, -500.0], "calm": [1.0, 0.7], "roots": [1.0, 1.5],
+	"footing": [0.0, 0.5], "awe": [1.0, 0.7], "call": [1.0, 2.0], "patience": [1.0, 0.6], "nose": [1.0, 1.6]}
 
 static func felt(lv: Node, slot: int, what: String) -> float:
 	var f: Array = FELT[what]
@@ -1496,7 +1557,7 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 		b[String(r["boon"])] = maxi(int(b.get(String(r["boon"]), -1)), day + int(r.get("boon_days", 1)) - 1)
 	if String(r.get("used_key", "")) != "":
 		(st.slot(slot)["used"] as Dictionary)[String(r["used_key"])] = day
-	var told_now := String(((ctx["facts"] as Dictionary).get("rumour", {}) as Dictionary).get("event", ""))
+	var told_now := String(((ctx["facts"] as Dictionary).get("rumour", {}) as Dictionary).get("told", ""))
 	if told_now != "" and String(r.get("text", "")).contains(told_now):
 		hear(st.slot(slot)["used"], told_now, day)
 	var pst := st.place(id)
@@ -1678,7 +1739,7 @@ func _heal(lv: Node, share: float) -> void:
 	if actor == null or not is_instance_valid(actor) or actor.vitals == null:
 		return
 	var v := actor.vitals
-	v.hp = clampf(v.hp + share * v.max_hp, 1.0, v.max_hp)
+	v.hp = clampf(v.hp + share * (felt(lv, _slot(lv), "roots") if share > 0.0 else 1.0) * v.max_hp, 1.0, v.max_hp)
 
 
 func _toast(lv: Node, text: String) -> void:
@@ -1915,7 +1976,7 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 				if killed == 0:                                # less than one whole beast on the books is still the last one
 					killed = 1
 					ns["n"] = 0.0
-				_heal(lv, -(0.15 + 0.25 * frac) * (SCOUTED_HURT if ready or has_boon_kind(lv, "luck") else 1.0))
+				_heal(lv, -(0.15 + 0.25 * frac) * (SCOUTED_HURT if ready else 1.0) * felt(lv, _slot(lv), "awe"))
 				out["killed"] = killed
 				var goods: Array = []
 				for g: Dictionary in (r.get("loot", []) as Array):
@@ -1967,14 +2028,15 @@ func _leave_goods(lv: Node, rec: Dictionary, out: Dictionary) -> void:
 
 
 ## A driven-off pack lies low: the valley's own wolves break off and do not start on anyone who walks by until the
-## pause is over (they still answer a blow). Read from the den's state every tick, so a save and a load keep it.
+## pause is over (they still answer a blow); nor while a great story's meeting stands open beside the den (ValleyStories.keeps_peace). Read from the den's state every tick, so a save and a load keep it.
 func _calm_pack(lv: Node) -> void:
 	var ce: Object = lv.get(&"combat_encounters")
 	if ce == null or not ce.has_method(&"set_wolves_lie_low"):
 		return
 	for id: String in wn.ids:
 		if String(wn.rec(id).get("fight", "")) == "live_pack":
-			ce.call(&"set_wolves_lie_low", int(nest_state(lv, id).get("paused_until", -1)) > today(lv) or is_zero_approx(wn.rule("keep")))
+			ce.call(&"set_wolves_lie_low", int(nest_state(lv, id).get("paused_until", -1)) > today(lv) or is_zero_approx(wn.rule("keep"))
+				or ValleyStories.keeps_peace(lv, pos_of(lv, id)))
 
 
 ## Clears a nest: its beasts gone, its raids stopped, and LairSim's lair of the same den cleared too. The nest that is the

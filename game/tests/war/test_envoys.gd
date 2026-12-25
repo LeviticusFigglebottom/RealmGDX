@@ -130,7 +130,7 @@ func _journey_embassy() -> void:
 	_ok("EMBASSY", "the envoy walks in and is heard by the interact key; no card opens before that", bool(came.ok), String(came.detail))
 	var text := String(came.text)
 	_ok("EMBASSY", "the card says who asks what, both hosts, and until when", text.contains(String(k.ruler_name)) and text.contains("%d men" % int(k.men)) and text.contains("days from now")
-		and (text.contains("%d coin" % int(k.coin)) if bool(k.demand) else text.contains("pact")), text.left(700))
+		and (text.contains("%d copper" % int(k.coin)) if bool(k.demand) else text.contains("pact")), text.left(700))
 	await _click("embassy_later")
 	await _press(&"quick_save")
 	await _frames(4)

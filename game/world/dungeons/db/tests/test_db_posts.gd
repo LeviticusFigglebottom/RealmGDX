@@ -200,12 +200,22 @@ func _places(plans: Array) -> void:
 		if String(p.size) == "delve" and not pts.has("rest") and (posts.rests as Array).any(func(r: Dictionary) -> bool: return int(r.level) == lv):
 			bad.append("%s: no fire" % p.site_id)
 		for x: Dictionary in posts.price:
+			if not SitePostsLive.asks_price(p, x):           # a riddle holds this one: no price, no second lid
+				if int(x.level) == lv and pts.values().any(func(q: Dictionary) -> bool: return q.kind == "prize" and q.room == x.room):
+					bad.append("%s: %s has a riddle and a price" % [p.site_id, x.room])
+				continue
 			if int(x.level) == lv and not pts.values().any(func(q: Dictionary) -> bool: return q.kind == "prize" and q.room == x.room):
 				bad.append("%s: no prize in %s" % [p.site_id, x.room])
 			if int(x.level) == lv and x.kind != "sleeper" and not pts.has("%s:%s" % [x.kind, x.room]):
 				bad.append("%s: nothing to pay %s with in %s" % [p.site_id, x.kind, x.room])
 		if one.is_empty() and String(p.size) == "hold":
 			one = {prep = prep, posts = posts}
+	var held := [0, 0]
+	for p2: Dictionary in plans:
+		for x2: Dictionary in SitePosts.of(p2).price:
+			held[0] += 1
+			held[1] += int(not SitePostsLive.asks_price(p2, x2))
+	print("    side rooms with a price: %d, of which %d have a riddle instead" % held)
 	_ok(bad.is_empty(), "PO4 on %d built levels everything stands where it can be used" % levels, "%d %s" % [bad.size(), str(bad.slice(0, 12))])
 	var id: String = (one.prep.posts.points as Dictionary).keys().filter(func(k: String) -> bool: return not k.begins_with("reward:"))[0]
 	(one.prep.posts.points[id] as Dictionary).cell = Vector3i(1, 1, 1)

@@ -1,0 +1,165 @@
+extends SceneTree
+## The mouths of the dungeons (SiteMouths) walked by the hero's own body, by his keys and in the real physics, each on a flat land
+## with the cut the region makes under its stair (the voxels of a stair may look right and hold him all the same).
+##   MW1  from four metres before the mouth to the foot of the way in, on its floor
+##   MW2  and up again to the mouth
+##   MW3  planted: land left uncut over a stair, and a wall across the way, are told
+## godot --headless --fixed-fps 60 --path game --script res://world/dungeons/db/tests/test_db_mouths_walk.gd [-- ids=mine_adit,... n=2 say=1]
+## (After Y's test_place_bodies_walk.)
+
+const CASES := [["hold", 1], ["delve", 3], ["den", 1], ["deep_delve", 6]]
+
+var checks := 0
+var fails := 0
+var P: PlayerController
+var A: RigActor
+var say := false
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _ok(ok: bool, label: String, detail := "") -> void:
+	checks += 1
+	fails += int(not ok)
+	print("  [%s] %s%s" % ["PASS" if ok else "FAIL", label, "" if detail == "" or ok else " -- " + detail])
+
+
+func _run() -> void:
+	AudioServer.set_bus_mute(0, true)
+	PlayerController._ensure_actions()
+	var a := {}
+	for s: String in OS.get_cmdline_user_args():
+		a[s.get_slice("=", 0)] = s.get_slice("=", 1)
+	say = a.has("say")
+	var only := String(a.get("ids", "")).split(",", false)
+	var n := int(a.get("n", 2))
+	var land := Node3D.new()
+	root.add_child(land)
+	var mat := StandardMaterial3D.new()
+	P = RigWorld.spawn_player(land, Vector3(0, 0.3, 60), PI, mat, mat)
+	A = P.actor
+	var eids: Array = (SiteDungeonEntrance.data().entrances as Dictionary).keys()
+	eids.sort()
+	var kept := {}
+	for i in eids.size():
+		var eid := String(eids[i])
+		if not only.is_empty() and not only.has(eid):
+			continue
+		for j in n:
+			var c: Array = CASES[(i + j) % CASES.size()]
+			var piece := _piece(eid, String(c[0]), int(c[1]), j)
+			var stood := await _stand(piece)
+			var why := await _walk(piece)
+			_ok(why == "", "MW %s %s %d: down to its door and out again" % [eid, c[0], c[1]], why)
+			if kept.is_empty() and float((piece.door as Vector3).y) < -1.5 and why == "":
+				kept = piece
+			stood.queue_free()
+			await physics_frame
+	if not kept.is_empty():
+		var bare := await _stand(kept, true)
+		_ok(await _walk(kept) != "", "MW3 planted: land left uncut over the stair of %s is told" % String(kept.type).get_slice("/", 0))
+		bare.queue_free()
+		var shut := await _stand(kept)
+		_box(shut, Vector3(0, 1.0, float(kept.mouth_m) + 1.0), Vector3(14, 4, 0.3))
+		_ok(await _walk(kept) != "", "MW3 planted: a wall across the way is told")
+		shut.queue_free()
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [checks - fails, checks, fails])
+	quit(0 if fails == 0 else 1)
+
+
+static func _piece(eid: String, band: String, tier: int, j: int) -> Dictionary:
+	# the site's seed that gives variant j: the table's own rule
+	for s in range(1, 200):
+		var p := SiteMouths.piece({"seed": s}, {"entrance": eid, "size": band, "tier": tier, "family": ["temperate", "cold", "arid"][j % 3], "culture": ["", "imperial"][j % 2]})
+		if not p.is_empty() and int(p.seed) == SiteMouths.seed_of(eid, band, tier, j % SiteMouths.KS):
+			return p
+	return {}
+
+
+static func _box(body: Node, at: Vector3, size: Vector3) -> void:
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = size
+	cs.shape = bx
+	body.add_child(cs)
+	cs.position = at
+
+
+## The piece on its land: the ground a plain with the cut in it, as the region's pads lay it (the cut's edge half a metre out).
+func _stand(piece: Dictionary, uncut := false) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	var col: PackedVector3Array = SiteMouths.prefab(piece)["col"]
+	var sh := ConcavePolygonShape3D.new()
+	sh.set_faces(col)
+	sh.backface_collision = true
+	var cs := CollisionShape3D.new()
+	cs.shape = sh
+	body.add_child(cs)
+	var g: Rect2 = piece.dug
+	if g.has_area() and not uncut:
+		g = g.grow(0.5)
+		var far := 40.0
+		_box(body, Vector3((g.position.x - far) * 0.5, -1.0, 0), Vector3(far + g.position.x, 2, far * 2.0))
+		_box(body, Vector3((g.end.x + far) * 0.5, -1.0, 0), Vector3(far - g.end.x, 2, far * 2.0))
+		_box(body, Vector3(g.get_center().x, -1.0, (g.position.y - far) * 0.5), Vector3(g.size.x, 2, far + g.position.y))
+		_box(body, Vector3(g.get_center().x, -1.0, (g.end.y + far) * 0.5), Vector3(g.size.x, 2, far - g.end.y))
+		_box(body, Vector3(g.get_center().x, -float(piece.depth_m) - 1.0, g.get_center().y), Vector3(g.size.x, 2, g.size.y))
+	else:
+		_box(body, Vector3(0, -1, 0), Vector3(80, 2, 80))
+	root.add_child(body)
+	for _i in 3:
+		await physics_frame
+	return body
+
+
+func _put(at: Vector3) -> void:
+	A.global_position = at
+	A.velocity = Vector3.ZERO
+	A.reset_physics_interpolation()
+	for i in 10:
+		await physics_frame
+
+
+## By the forward key toward (x, z) until within `stop` or he comes no nearer; how far he is from it then.
+func _go(to: Vector3, stop: float, secs := 14.0) -> float:
+	Input.action_press(&"move_forward")
+	var best := INF
+	var since := 0
+	var left := INF
+	for f in int(secs * 60.0):
+		var p := A.global_position
+		left = Vector2(to.x - p.x, to.z - p.z).length()
+		if left <= stop:
+			break
+		if left < best - 0.05:
+			best = left
+			since = 0
+		else:
+			since += 1
+		if since > 90:
+			break
+		P.cam_yaw = atan2(-(to.x - p.x), -(to.z - p.z))
+		await physics_frame
+	Input.action_release(&"move_forward")
+	for i in 8:
+		await physics_frame
+	if say:
+		print("    to %s: %.2f left, at %s" % [to.snappedf(0.01), left, A.global_position.snappedf(0.01)])
+	return left
+
+
+func _walk(piece: Dictionary) -> String:
+	var door: Vector3 = piece.door
+	var m := Vector3(0, 0, float(piece.mouth_m))
+	await _put(m + Vector3(0, 0.3, 4.0))
+	var left := await _go(door, 0.5)
+	if left > 0.6:
+		return "in: %.2f m short, at %s (the door %s)" % [left, A.global_position.snappedf(0.01), door.snappedf(0.01)]
+	if absf(A.global_position.y - door.y) > 0.5:
+		return "in: he stands at %.2f, its floor is at %.2f" % [A.global_position.y, door.y]
+	left = await _go(m, 0.5)
+	if left > 0.6 or absf(A.global_position.y) > 0.4:
+		return "out: %.2f m short, at %s" % [left, A.global_position.snappedf(0.01)]
+	return ""
