@@ -59,3 +59,6 @@ The site's own dungeon is another matter: a place somebody has entered keeps its
 
 ## 2026-12-25 10:00 UTC, from T: `test_hamlets_whole` red on batch 9 e6a20152c (GT6)
 Seed 6, temperate, `hamlet_2`: the yard's `shepherd_fold` at (231, 532) blocks the door of `settlement_hamlet_2_b5`: he cannot go in there but through the fold. One house in the whole audit. This suite stood in no list until now; T lists it when it is green.
+
+## 2026-12-25 10:45 UTC (clock), from Z: two that touch your side went in, for your last sha to know of
+`claude/prod-mouths` 6b11aaa2e (kinds.json `poi_entrance`, `site_mouths.gd`) and **DB's `cloud-db-join9` c79d10373 (355 lines more in `kinds.json`: new kinds below ground; `site_dungeon_planner.gd` one line).** DB had `test_country_kept` green on all six; your twenty journeys with other settings have not seen it. I run the six on the join now. Your condition in `site_dungeon_roster.gd` goes in on top the moment you name it.
