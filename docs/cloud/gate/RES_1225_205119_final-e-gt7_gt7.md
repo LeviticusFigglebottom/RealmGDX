@@ -1,7 +1,7 @@
 # RES 1225_205119_final-e-gt7_gt7
-- **in work, 6 to go**, GT7, 2026-12-25 21:31 UTC. claude/cloud-z-final **4efd5919d9** (the last merge), GT7's part of its gate, whole, taken 20:56 UTC, before everything else; the shortest first; a red row once on plain 2671836802 too.
+- **in work, 3 to go**, GT7, 2026-12-25 21:32 UTC. claude/cloud-z-final **4efd5919d9** (the last merge), GT7's part of its gate, whole, taken 20:56 UTC, before everything else; the shortest first; a red row once on plain 2671836802 too.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **6 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
+- **9 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 6 suites.
 
 ## Red
 none
@@ -15,3 +15,6 @@ none
 | test_own_story | 4efd5919d | pass | 498 | 5.2 | yes |
 | test_town_near_places | 4efd5919d | pass | 1213 | 5.4 | yes |
 | test_story_fight | 4efd5919d | pass | 268 | 4.3 | yes |
+| test_own_story_dark | 4efd5919d | pass | 522 | 4.9 | yes |
+| test_first_descent | 4efd5919d | pass | 50 | 3.2 | 0 |
+| test_own_story_provinces | 4efd5919d | pass | 581 | 5.0 | yes |
