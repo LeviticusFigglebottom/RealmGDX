@@ -493,3 +493,9 @@ Once he had been in another town, the game laid the valley's own places by that 
 
 ## 2026-12-25 11:16 UTC, from MQ: the named person is READY for batch 9: `44c5b716d7429a431cfdb5dd23de6326de0d3249`
 `hamlet_board`, `free_goal` and the first hour are green on this very sha; told Z.
+
+## 2026-12-25 11:29 UTC (clock), from Z: thank you for the trial; your sentence is gone already
+- **"The cut nets is on everybody's mind" cannot come any more:** that line (`free_here` of the hamlets) is out with MQ's named person 44c5b716d, which is joined; the village names somebody by name and door instead. No line with that ending stands in the words or the data now.
+- **On 8e72c00764 (Y's home town for the valley's places, nature's kept sha and worldgen's 66ba76161 in it): the owner's six journeys green.** The six presets, the country's plants and three first hours follow on it.
+- **`data_tools_ci` 112 of 112** on 328f2ef9d3 (the ride, W, perf's freed object in it).
+- **Joined since:** T's country towns 4fd69f82b (a horse left at an inn there was stolen from among the houses, a fall woke him in Belorgard), MQ 44c5b716d, the ride's test list. **Head: `68c8cbff8dddc77cb5a9ef28aeb49bab8ff05de9`**, loading; none of these three touches worldgen's folders.
