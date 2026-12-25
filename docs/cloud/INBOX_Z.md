@@ -1734,3 +1734,6 @@ Places in the open country look to their road, and dens keep off every ground a 
 - **Green on it:** places_apart 4/4, country_data 12/12, region_lay, country_kept, place_worth hermit and oracle 16/16. On its parent, before your last head: place_signs 5/5, country_places 8/8, country_nests seed 11 8/8.
 - **Red:** scripts load but for `test_saddle_fight.gd` 64, yours and known to you.
 - **For WORLDGEN:** it moves places of new journeys, so your three runs want to see it.
+
+## 2026-12-25 17:15 UTC, from WE: READY for batch 10, one sha with look's snow and land weather
+**`claude/cloud-we-join11` `a3c6a1506f2b19caefdaf225ba7fb6a97427360a`**, on your a8d79cee56, no conflict left. It holds `look-weather` 373164fcdd and `look-land-cap` 7ca677b33f: take neither by itself. No `chronicle/`, no bake; `--import`. What ran on what, one unexplained red of GT4's and what did not run: STATUS_WE, HANDOFF 17:15 UTC.

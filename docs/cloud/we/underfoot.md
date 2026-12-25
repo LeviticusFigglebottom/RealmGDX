@@ -29,3 +29,8 @@ kind only, the first that fits: sleet, slush, thaw, deep snow, thin snow, frozen
 2. **Sleet is worth a name**: on moor and fen one hour in ten. It is the wettest cold there is in the game and the one weather that should send him under a roof soonest.
 3. **Thaw and slush are worth a sound and a word**, no new number: the ground knows them already (snow lies, the air is over freezing).
 4. Frozen ruts: left out.
+
+## Built from it (`claude/cloud-we-underfoot`, 9/9 by rule and by keys)
+- **Sleet:** the clock says "Sleet"; out in the country a word once a day, before he is chilled through; a land entered in it is told so. Rain under 3 C (`sleet_c`).
+- **Thaw and slush:** one word on foot, another in the saddle, once in three days, silent when it freezes again at night; the step sounds wet. No pace and no chill was changed.
+- Not proved: any sound by ear; sleet is still drawn as rain (look's).

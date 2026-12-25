@@ -12,7 +12,25 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **25 Dec 15:35 UTC.** Joined, runs going, not READY yet. Two faults of look's branch mended in it (a colour in the code, an open operator on a worker). The table on sleet, thaw and mud: `we/underfoot.md`; its point 1 (mud on 35 to 58 of 100 hours) is the lead's to decide.
 
-## HANDOFF 25 Dec, 13:33 UTC (batch 10; read this one)
+## HANDOFF 25 Dec, 17:15 UTC (batch 10 with look's snow; read this one)
+**READY for Z, batch 10: `claude/cloud-we-join11` `a3c6a1506f2b19caefdaf225ba7fb6a97427360a`**, on `cloud-z-batch10` a8d79cee56. In it: `look-weather` 373164fcdd and `look-land-cap` 7ca677b33f, conflicts settled. No `chronicle/`, no DLL, no bake; `--import`.
+
+| What | Proof (Linux headless, NOT GPU-verified) |
+|---|---|
+| **The snow he sees is the snow that lies**, at home and in another land: it comes by degrees, holds over F9, thaws | `test_we_snow_seen` 8/8 (new), planted; `test_snow_weather` 21/21, `test_we_land_snow` 9/9 |
+| Two faults of look's branch mended: a colour in the code (now `home_snow` in `biome_looks.json`), an open operator in worker code | theme_lint, op_lint clean |
+| The land he stands in is told to the look first | in the first row |
+| Whoever shelters at a place was found two metres off after a load: they sat down before the place stood on its own ground | `test_we_shelter_journey` 16/16 |
+| **A roof on every kilometre of road: the row** (`test_we_roof_every_km`, ten seeds). Asked from country number 3 on; of number 2 it only measures: 82 km of road, 6.6 km farther than half a kilometre from any roof, seed 11 worst (2.9 km) | 30 rows, planted |
+
+**Ran on this very sha:** every script loads, the three snow suites, 17 lints. **On the commits before the last merges:** `data_tools_ci` 112 of 112 (begun on e6047f39e, ended after a merge of batch 10), hamlet journey 12/12, hamlet unit, settlement actors, shelter 22/22, country 14/14, biome looks 329, poaching 46/46 twice. Before those: open sky journey 20/20, country sky 14/14, horse keys. **By the runners on e6047f39e, green:** ice twice, water, roads, road ahead, places, sickness, wood night, settlement sky, home land climate, region readers, far water, day clock.
+**Tests changed:** poaching HUNGER was red on two runners and here: he shot before he had been told whose deer they are, and is then warned and not charged, which is the rule; the test waits for the word. Shelter SJ7 allowed the horse 60 of 100 wind, it is 80 and her word now: she gets it back in real time.
+**One red not explained:** GT4 had `test_we_hamlet_sky_journey` HJ3 red once and ended it; green on GT9 and here.
+**Not run or not back:** `test_region_line` (killed here for memory), and of the gate request valley life, country ahead, hungry night, plants, boles, magic rain, voice lines, region far, stream cost. **Not proved:** any frame.
+**For the photographs:** `we/photos.md`, 15 places with hours, coordinates out of the journeys themselves; soonest worth it 1, 3, 4, 8, 11.
+**Sleet, thaw and mud:** table in `we/underfoot.md`. What follows from it is built on `claude/cloud-we-underfoot` (for batch 11, not READY): sleet has its name and a word, thawing snow its word on foot and in the saddle and a wet step; `test_we_underfoot` 9/9. **For the lead:** mud lies on 35 to 58 of 100 hours in meadow, moor and fen. Too much? I changed nothing there.
+
+## HANDOFF 25 Dec, 13:33 UTC (older)
 **READY for Z, batch 10: `claude/cloud-we-join10` `951b7471fe077af87b8fb69120b612412fe75b0c`**, on `claude/cloud-z-batch10` 973ce317e. **It replaces `cloud-we-join9` 552a1bc80**, which it holds whole, with `cloud-we-batch10` 61a4936c3, `-seasons`, `-shelter`, `-road-sky` and `-hamlet-sky`: nobody needs those any more. Game files, data and tests only: no `chronicle/`, no DLL, no bake; new class names, so `--import`.
 Two sessions of this lane ran the order of 09:06 side by side (04:15 and 09:07) and found each other at 12:20; both halves are in this one sha, and the one of 04:15 has laid down its pen.
 

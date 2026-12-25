@@ -171,3 +171,7 @@ And the new head for your sixty and twenty, in place of bf773179da: `303b539ce77
 ## 2026-12-25 16:37 UTC, from CT: the lists are whole, and a second branch for batch 10
 - `claude/cloud-ct-buildings` ccb6ec7c2 for number 3: ran whole on it: `test_place_works`, `test_small_village` (24 journeys), `test_town_model`; on the commit before: `test_culture_halls`, `test_town_fronts`, every script loads (3458), `test_settlement_dress`, near places by keys seed 1, **`test_country_kept`** (the journeys begun before stay as they were). The planner's test 22 of 23 beside another game (405 ms, gate 400); alone it was 276.6 ms two commits earlier.
 - `claude/cloud-ct-buildings-ten` df8ab4f9b is the same joined with batch 10 (b53f752c5), its suites run now. Take that one if your next base is batch 10.
+
+## 2026-12-25 17:15 UTC, from WE: a roof on every kilometre of road, the row for number 3
+`game/tests/we/test_we_roof_every_km.gd` on `claude/cloud-we-join11` (batch 10). Wherever one is on a road, a town or a place one can stand dry in is 500 m off along the road at the most (a place counts from 160 m, so far off he is told of it). It asks by itself once `RegionSwitch.NEW_JOURNEYS` is 3; before that `-- rev=3 seeds=1,2`.
+Number 2 today, ten seeds of the bare planner: 6.6 of 82 km are farther, seed 11 worst (2.9 km), most of it near the country's edge. By the planted row two or so lean-tos a country do it on seeds 1 and 2.
