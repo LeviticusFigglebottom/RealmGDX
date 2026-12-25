@@ -1,4 +1,4 @@
-# Result 1225_141408_weapons-slopesS2a_gt8 (part, 5 to come, 14:42 UTC, by GT8)
+# Result 1225_141408_weapons-slopesS2a_gt8 (part, 4 to come, 14:43 UTC, by GT8)
 - branch: claude/prod-living-waters@9a2d7579; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_dry_after_water | PASS | 0 | 125 | 0 | 1 |
 | test_n_wading_e2e | PASS | 0 | 130 | 0 | 1 |
 | test_sk_river_keys | PASS | 0 | 31 | 0 | 0 |
+| test_swim_and_needs | PASS | 0 | 43 | 0 | 0 |
 
 **test_db_pool_exit** (rc=0, 35 s)
 ```
@@ -24,6 +25,11 @@ test_n_wading_e2e: 6 passed, 0 failed
 
 **test_sk_river_keys** (rc=0, 31 s)
 ```
+```
+
+**test_swim_and_needs** (rc=0, 43 s)
+```
+SWIM_AND_NEEDS_TESTS: passed=36 failed=0 digest=c3a61e48e49d631683963f422d8370ce6caad79fe066249aec8ca166b03c5762
 ```
 
 **Taken by GT8, 14:14 UTC: test_db_pool_exit, test_swim_and_needs, test_sk_river_keys, test_we_water_e2e, test_we_ice_e2e, test_n_wading_e2e, test_n_water_e2e, test_dry_after_water, test_vault_cold.** What is not named here is not mine.
