@@ -24,3 +24,6 @@ Still to come: test_take_seat_e2e
 ```
   [FAIL] TS11 :: over the bench and back: a foot 0.000 m under its top at most
 ```
+
+## Notes
+- test_take_seat: the one red row of TS11 (over the bench and back: 0.000 m) is the row 0e8a6ed3 changes (motion-bench12b), which runs here next.
