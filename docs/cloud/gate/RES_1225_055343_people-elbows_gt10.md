@@ -4,6 +4,12 @@
 
 **Taken by GT10, 05:58 UTC: test_elbows, test_place_folk, test_place_looks, test_said_gestures, test_court_day.** What is not named here is free.
 
+**test_place_folk, 144 of 145: PF3 (the nine kinds) is mended; PF8 toll_bridge on falling ground stays red.** Traced on this commit with six seeds, each level and on the test's own slope (the land falls towards -x, 0.1 a metre):
+- Level: there is a way at all six.
+- **On the slope it depends on the booth's side only.** Booth uphill (+x: seeds 112, 214, 416): there is a way, the road before the counter lies 0.62 m under the booth's level. Booth downhill (-x: seeds 11, 213, 315): there is none ("goal not reachable"), the road lies 1.12 m under it. The test's own seed is 213.
+- At the downhill booth the spot `act:toll` stays at height 0.0, so it hangs 1.12 m over the road; `PlaceWays.settle` lowers only the kinds in its `STANDS`, and `act` is not among them. Lowering it is not enough by itself: to the floor right under it there is no way either. What bars that way is not found.
+- `_side` in toll_bridge.gd changes the booth's side where the land rises into it, but not where it falls away.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_place_folk | 89209f1f | **FAIL** rc=1 | 123 | 3.2 | 0 |
