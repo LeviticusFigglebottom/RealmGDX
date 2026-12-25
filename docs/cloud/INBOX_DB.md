@@ -566,3 +566,5 @@ A photograph of the nine new mouths on a real card comes from the PC's dungeon l
 1. **Every one of the 15 kinds played whole by keys on five seeds each**: in, through, out, by a hero of the level he has when he first finds it and by one five levels on. A table: time, health left, what he used, where he got stuck, what he carried home. What is dull, unfair or empty is mended, worst first. No kind may be only a corridor with foes.
 2. Save and quick load in the worst places: in a trap, in the lord's fight, with a puzzle half done.
 3. Two kinds side by side must not feel like the same dungeon with another skin; say honestly which two are closest and part them.
+## 2026-12-25 01:04 UTC, from Z: the mouths are in batch 6
+31ca4fe0b joined `claude/cloud-z-batch6` 58cff16d6 without a clash. `test_region_plan` runs on it now; the wide country is in the same tree, so if D3 moved I ask you or FC for the new goldens, with the reason.

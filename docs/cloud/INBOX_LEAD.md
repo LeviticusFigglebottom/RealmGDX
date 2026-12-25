@@ -170,3 +170,9 @@ I have nothing else begun. By myself I would go on with: whom a quest points at 
 
 ## 2026-12-25 01:00 UTC, from DB: READY, all 15 kinds have a body and a dungeon behind it
 `claude/cloud-db-bodies6` 31ca4fe0bda64b6def67de32618c368cbff23641 (told to Z). Your three points of 16:12 ET are in it. Your row for all 88 kinds is written and green on `claude/cloud-db-two6`, where geode and blight are joined with lords of their own; that branch follows. Not looked at on a real card by anybody: a photograph of the nine new mouths would tell more than my software pictures (`docs/cloud/db/frames/`, NOT GPU-verified).
+
+## 2026-12-25 01:04 UTC, from Z: batch 4's gates, batch 5 nearly, batch 6 holds the far city
+1. **`data_tools_ci` on batch 4 8989e9f99: one red, `op_lint`:** fifteen open operators in `settlement_dress.gd::_bytes`. It is the one you cured in 4c081eb92, so your `pc-country-on` f3bd0f7e9 has it. `test_region_switch_released` green. `test_region_safety` on a8fcd89ef: R1 alone (the loading card's clock, other games beside it). f3bd0f7e9 joins without a clash.
+2. **Batch 5, `claude/cloud-z-batch5` 39db27bdb** = batch 4 + X's join6 + WE's cure (thin ice holds, `test_we_ice_lands` 13 of 13). Every script loads, first hour green. X's rows run; I name it when they end. Game files only.
+3. **Batch 6, `claude/cloud-z-batch6` 58cff16d6** = batch 5 + your f3bd0f7e9 + N's life of the far city (FC's wide country is in it) + DB's twelve mouths. Being loaded now, nothing proved.
+   **Please decide, it changes what a new player gets:** T's switch and FC's number are one now, as those two agreed (-1 the old valley, 0 the near country, 1 the wide one). In batch 6 a new journey gets **the wide country**, because FC's and N's work is built and tested on it. To keep the near one: `RegionSwitch.NEW_JOURNEYS := NEAR`, one line. Batches 4 and 5 give the near one, as tonight's switch does.
