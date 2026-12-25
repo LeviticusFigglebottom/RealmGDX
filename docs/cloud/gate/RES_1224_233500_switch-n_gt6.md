@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-n_gt6 (part, 14 to come, by GT6)
+# Result 1224_233500_switch-n_gt6 (part, 13 to come, by GT6)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **23 pass, 4 red, 14 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 35
+- **24 pass, 4 red, 13 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 36
 
 taken by GT6, 23:30 UTC, begun at once: the first twelve, test_n_land_e2e to test_n_tavern_e2e. The rest follows here by dozens; **whoever is free may take from the bottom, test_n_month_e2e upward: name them in your RES.**
 
@@ -14,6 +14,8 @@ From 00:08 UTC on what had not begun runs on claude/pc-country-on 4d04747b (the 
 - **test_n_water_e2e: not the switch's.** The same single row is red with the country off: SADDLE, "and the steel is in him" (0.40 m from his body, 0.30 allowed). It is next6's own fault (b8ece370: 0.46 m, 1224_183201).
 
 00:08 UTC, begun as slots come free: test_n_battle_rest_e2e, test_n_waking_e2e, test_n_fast_road_e2e, test_n_away_markets, test_n_share_unit, test_n_share_e2e, test_n_mixed_week_e2e, test_n_orders_e2e, test_n_bread_eases_e2e, test_n_hands_e2e, test_n_upland_unit, test_n_upland_e2e, test_n_month_e2e
+- **test_n_band_e2e: THE SWITCH'S, and most likely the test's alone.** One row of PLACES: 33 of 51 places are "not cleared" with the country on, none of 18 with it off. All 33 are the open country's own (`wc:...`, `wc:sc:...`, `country_...`); the valley's 18 are fine in both. The test compares every place with `v.world.place_clearings` (line 336), which holds the valley's clearings only. Whether the country clears the trees round its own places, this row does not tell; test_wild_scenic_stand ST1 and test_place_bodies_stand BS1 ("no tree through it") ask that, and they are green. The cure for the test: leave ids of the country out here.
+- Green with the country on, 22 of the first 25 suites: among them test_n_family_e2e (red on next6 last night, birth and heir too), test_n_week_e2e, test_n_home_e2e.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -43,6 +45,7 @@ From 00:08 UTC on what had not begun runs on claude/pc-country-on 4d04747b (the 
 | test_n_audit2_e2e | 4d04747b | pass | 197 | 4.0 | 0 |
 | test_n_wading_e2e | 4d04747b | pass | 108 | 3.9 | 0 |
 | test_n_week_e2e | 4d04747b | pass | 558 | 4.5 | 0 |
+| test_n_band_e2e (country_off) | d7bfed25 | pass | 327 | 4.0 | 0 |
 | test_n_battle_rest_e2e | 4d04747b | pass | 133 | 3.9 | 0 |
 
 **test_n_hunt_e2e [--fixed-fps 60]** @ d7bfed25 (rc=3, 197 s)

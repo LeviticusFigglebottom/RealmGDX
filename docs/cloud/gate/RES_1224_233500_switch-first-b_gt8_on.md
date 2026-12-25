@@ -1,9 +1,10 @@
-# Result 1224_233500_switch-first-b_gt8_on (part, 1 to come, 00:24 UTC, by GT8)
+# Result 1224_233500_switch-first-b_gt8_on (part, 1 to come, 00:27 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_valley_saddle (REALM_REGION=0) | **FAIL** | 1 | 262 | 0 | 2 |
+| test_sk_magic_saves | **FAIL** | 1 | 551 | 0 | 1 |
 | test_valley_extended_wiring_save | PASS | 0 | 46 | 0 | 1 |
 | test_valley_saddle | **FAIL** | 1 | 336 | 0 | 2 |
 | test_world_key_receivers_saddle | PASS | 0 | 294 | 0 | 1 |
@@ -25,6 +26,13 @@ VALLEY_SADDLE_SUMMARY: passed=54 failed=1
 VALLEY_SADDLE_SUMMARY: passed=54 failed=1
 WARNING: 4242 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_sk_magic_saves** (rc=1, 551 s)
+```
+FAIL MS1 a load leaves nothing of the other journey's spells  [had { "rotted": 180.0, "wet": 18.0, "off_balance": 5.0 }, planted { "rotted": 179.873204333333, "wet": 17.8732043333333, "off_balance": 4.87320433333333 }, after { "rotted": 179.346224, "wet": 17.346224, "off_balance": 4.346224 }, Will 74, his 32]
+FAIL MS2 rot, water and earth on a toll-taker, the caster's Will: as they were  [{ "rotted": 179.386246666667, "wet": 17.3862466666667, "off_balance": 4.38624666666667 } -> {  }, armour less 0.00 -> 0.00, his Will 6.2 -> 6.2 of 32]
+FAIL MS5 one of the barrow's own, burning and rotted: as he was  [site_0/hero_room/draugr#0 in the barrow: { "rotted": 179.884645333333, "burning": 4.88464533333333 } -> {  }]
 ```
 
 **test_valley_extended_wiring_save** (rc=0, 46 s)
@@ -72,6 +80,7 @@ SUMMARY: 11/11 PASS, 0 FAIL (242471 ms)
 ```
 
 **GT8's suites of first-b that had not begun on d7bfed25, now on claude/pc-country-on 4d04747b (INBOX, T): test_valley_extended_wiring_save test_valley_saddle test_world_key_receivers_saddle test_world_opening test_ws5b_people_save test_ws8_dungeon_occupants test_ws8c_barrow_fire_save.** The rows on d7bfed25 stand in RES_1224_233500_switch-first-b_gt8.md.
+**test_sk_magic_saves MS1 and MS2:** red with the country on in both runs (d7bfed25 and 4d04747b), green with REALM_REGION=0. T has the cause (t/SWITCH.md): the test presses the second F9 while the loading card of the first still holds him, and it is not taken then; the longer load of the country shows it. The test waits now and has to run again on a sha that holds the mend. MS5 (one of the barrow's own) is red both ways and is not explained by that.
 <!-- whose -->
 
 | red suite | whose | rows |

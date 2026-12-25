@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-ui_gt10 (part, 6 to come, by GT10)
+# Result 1224_233500_switch-ui_gt10 (part, 5 to come, by GT10)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **7 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **Taken by GT10, 00:15 UTC, on claude/pc-country-on 4d04747b: test_first_rules, test_ui_skin, test_ui_safe_zone, test_panel_models, test_production_slice_models, test_extended_panel_models, test_full_production_slice_skeleton_e2e, test_all_31_models_multi_theme_and_l10n, test_realm_ledger, test_ledger_pursuits_and_mods, test_pad_reach_all_screens, test_accessibility_live_reach.** What is not named here is free. REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
@@ -12,4 +12,5 @@
 | test_panel_models | 4d04747b | pass | 48 | 2.7 | 0 |
 | test_production_slice_models | 4d04747b | pass | 44 | 2.6 | 0 |
 | test_extended_panel_models | 4d04747b | pass | 42 | 2.6 | 0 |
+| test_all_31_models_multi_theme_and_l10n | 4d04747b | pass | 50 | 2.6 | 0 |
 
