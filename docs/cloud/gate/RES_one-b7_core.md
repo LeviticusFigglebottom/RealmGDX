@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 297 to go**, GT7, 2026-12-25 04:49 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 296 to go**, GT7, 2026-12-25 04:51 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **15 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
+- **15 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
 
 ## Red
 - `test_camp_mod_e2e` rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
@@ -21,6 +21,8 @@
 - `test_db_barrow_e2e` rc 1, 304 s, 0 SCRIPT ERROR, peak 4488 MB, 2 beside at start
     - [FAIL] BE1 at the barrow's mouth the HUD says what the key does -- [@interact] Go down into Hollowbone Barrow, by keys+step(stuck 73m short), keys
     - SUMMARY: 10/11 PASS, 1 FAIL
+- `test_dg_alive_fire_e2e` rc 1, 760 s, 0 SCRIPT ERROR, peak 5283 MB, 2 beside at start
+    - [FAIL] COST :: looking after the pieces costs the main thread under 2 ms a step, the step in which one goes under 4, and letting the cold house go, once, under 8 (holds false, with the fault false) -- 4183 us, 3416 us, 2750 us
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
