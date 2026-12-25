@@ -78,7 +78,7 @@ fx seat_lure(const World& w, const Person& p, fx coh) {
 bool may_plot(const World& w, const Person& p) { return p.office || ((p.role == ROLE_NOBLE || p.role == ROLE_OFFICIAL) && w.P.politics_living && p.liege &&
                                                                           (one_town(w, p.liege) || w.faction(p.liege).succession_law == SUCC_ELECTIVE)); }
 // §20.22. How much of a grudge turns to plotting: a wrong of full weight, fresh, outweighs a content realm and a ruler well thought of.
-constexpr fx kGrudgePlots = FXR(14, 10);
+constexpr fx kGrudgePlots = FXR(18, 10);
 fx grudge_push(const Person& p, const GrudgeView& g, fx coh) {
     if (!g.kind) return 0;
     const fx x = fx_mul(kGrudgePlots, g.weight);
@@ -87,6 +87,9 @@ fx grudge_push(const Person& p, const GrudgeView& g, fx coh) {
 }
 // Whoever has a wrong of his own to right may plot without an office: the late ruler's blood, a house put out of its lands.
 bool may_avenge(const Person& p, const GrudgeView& g) { return g.kind && p.role != ROLE_CHILD && p.role != ROLE_RULER && !(p.flags & PF_PLAYER); }
+// A plot begun for a wrong has a cause that others can take up (its kind stands on the event it began with).
+constexpr fx kRally = FXR(3, 10);
+fx rally(const World& w, const Situation& s) { return s.event && w.event(s.event).kind == EK_PLOT_FORMED && w.event(s.event).payload[0] && !w.is_player(s.wanting[0]) ? kRally : 0; }
 fx plot_share(const World& w, const Situation& s) {
     EntityId f = s.subjects[0];
     u32 total = w.realm_population(f), held = 0;
@@ -493,7 +496,7 @@ void run_notable_chunk(World& w, const World::NotableSlotEntry* entries, size_t 
                     for (auto& re : p.rels) if (re.opinion > 200) { const Person* q = living_row(w, re.to); if (q && q->plot == s.id) ++friends; }
                     if (lr || friends || p.office) {
                         fx ol = FXR(lr ? lr->opinion : 0, 1000);
-                        fx u = fx_add(gr, fx_mul(-FX_ONE, o_fx));
+                        fx u = fx_add(fx_add(gr, rally(w, s)), fx_mul(-FX_ONE, o_fx));
                         u = fx_add(u, fx_mul(F(1, 2), ol));
                         u = fx_sub(u, fx_mul(F(1, 2), tr(p, T_LOYAL)));
                         u = fx_add(u, fx_mul(F(3, 10), tr(p, T_AMBITIOUS)));
@@ -519,7 +522,7 @@ void run_notable_chunk(World& w, const World::NotableSlotEntry* entries, size_t 
                         if (u < F(-45, 100)) c.emit(OP_LEAVE_PLOT, s.id);
                     }
                 } else {
-                    fx u = fx_add(gr, fx_mul(-FX_ONE, o_fx));
+                    fx u = fx_add(fx_add(gr, rally(w, s)), fx_mul(-FX_ONE, o_fx));
                     u = fx_sub(u, fx_mul(F(1, 2), tr(p, T_LOYAL)));
                     u = fx_add(u, fx_mul(F(3, 10), tr(p, T_AMBITIOUS)));
                     u = fx_add(fx_sub(u, fx_mul(F(6, 10), coh)), noise());
@@ -649,7 +652,7 @@ void intent_notable(Ctx& c) {
             for (auto& e : p.rels) if (e.opinion > 200) { const Person* q = living_row(w, e.to); if (q && q->plot == s.id) ++friends; }
             if (!lr && !friends && !p.office) return;                  // office holders are reached by letter at court
             fx ol = FXR(lr ? lr->opinion : 0, 1000);
-            fx u = fx_add(gr, fx_mul(-FX_ONE, o));
+            fx u = fx_add(fx_add(gr, rally(w, s)), fx_mul(-FX_ONE, o));
             u = fx_add(u, fx_mul(F(1, 2), ol));
             u = fx_sub(u, fx_mul(F(1, 2), tr(p, T_LOYAL)));
             u = fx_add(u, fx_mul(F(3, 10), tr(p, T_AMBITIOUS)));
@@ -673,7 +676,7 @@ void intent_notable(Ctx& c) {
         u = fx_add(fx_add(fx_sub(u, fx_mul(F(8, 10), coh)), seat_lure(w, p, coh)), noise());
         if (u < F(-45, 100)) c.emit(OP_LEAVE_PLOT, s.id);
     } else {
-        fx u = fx_add(gr, fx_mul(-FX_ONE, o));
+        fx u = fx_add(fx_add(gr, rally(w, s)), fx_mul(-FX_ONE, o));
         u = fx_sub(u, fx_mul(F(1, 2), tr(p, T_LOYAL)));
         u = fx_add(u, fx_mul(F(3, 10), tr(p, T_AMBITIOUS)));
         u = fx_add(fx_sub(u, fx_mul(F(6, 10), coh)), noise());

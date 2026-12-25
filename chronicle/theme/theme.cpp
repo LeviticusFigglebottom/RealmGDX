@@ -173,7 +173,11 @@ std::string describe(const World& w, const Event& e) {
     case EK_PLOT_FORMED:
         if (A(2)) std::snprintf(b, sizeof b, "PLOT      %s begins to plot against %s for %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(),
                                 person_name(w, A(2)).c_str());
-        else std::snprintf(b, sizeof b, "PLOT      %s begins to plot against %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str());
+        else {
+            static const char* why[] = {"", ", passed over for the seat", ", whose house was put out of its lands", " over the levy", ", whose kin was hanged", ", whose town was left to its fate"};
+            std::snprintf(b, sizeof b, "PLOT      %s%s begins to plot against %s", person_name(w, A(0)).c_str(), e.payload[0] > 0 && e.payload[0] < GR_COUNT ? why[e.payload[0]] : "",
+                          realm_name(w, A(1)).c_str());
+        }
         break;
     case EK_PLOT_JOINED:
         if (A(2)) std::snprintf(b, sizeof b, "PLOT      %s is won to the plot of %s by %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str(),
@@ -397,6 +401,9 @@ std::string describe(const World& w, const Event& e) {
         if (e.subkind == RELIEF_CAME) std::snprintf(b, sizeof b, "RELIEF    wagons from %s bring %lld measures of grain to %s", town(w, A(1)).c_str(), (long long)e.payload[0], town(w, e.place).c_str());
         else std::snprintf(b, sizeof b, "RELIEF    %s sends grain from %s to hungry %s: %lld measures, %lld day%s on the road", person_name(w, A(2)).c_str(), town(w, A(1)).c_str(),
                            town(w, e.place).c_str(), (long long)e.payload[0], (long long)e.payload[1], e.payload[1] == 1 ? "" : "s");
+        break;
+    case EK_HEAVY_TAXES:
+        std::snprintf(b, sizeof b, "TAXES     %s asks more of %s than it bears, and %s answers for it", person_name(w, A(1)).c_str(), town(w, e.place).c_str(), person_name(w, A(0)).c_str());
         break;
     case EK_SIEGE_LAID:
         std::snprintf(b, sizeof b, "SIEGE     %s lays siege to %s of %s with %lld men", realm_name(w, A(0)).c_str(), town(w, e.place).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
