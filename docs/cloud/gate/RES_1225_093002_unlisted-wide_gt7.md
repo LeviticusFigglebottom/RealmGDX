@@ -1,5 +1,5 @@
 # RES 1225_093002_unlisted-wide_gt7
-- **FINAL**, GT7, 2026-12-25 20:47 UTC. claude/cloud-z-batch9 e6a20152c. **Taken by GT7, 09:27 UTC: test_dress_countries, test_settlement_tiers, test_settlement_planner, test_poi_setpieces, test_first_look, test_z_long_play.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 20:49 UTC. claude/cloud-z-batch9 e6a20152c. **Taken by GT7, 09:27 UTC: test_dress_countries, test_settlement_tiers, test_settlement_planner, test_poi_setpieces, test_first_look, test_z_long_play.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
