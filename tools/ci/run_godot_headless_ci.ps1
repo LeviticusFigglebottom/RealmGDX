@@ -341,6 +341,8 @@ $godotSuites = @(
     @{ Name = "test_built_waters_weather"; Script = "res://world/water/tests/test_built_waters_weather.gd" },
     @{ Name = "test_river_fall"; Script = "res://world/water/tests/test_river_fall.gd" },
     @{ Name = "test_post_rail"; Script = "res://world/grammar/tests/test_post_rail.gd" },
+    # Out of every water: every reachable bank by a man in cloth and in plate, as a player steers him (planted: walls, a pier, no jump; about 28 min on a shared box: give --timeout 2400).
+    @{ Name = "test_out_of_the_water"; Script = "res://tests/world/test_out_of_the_water.gd" },
     @{ Name = "test_old_jetty"; Script = "res://tests/world/test_old_jetty.gd" },
     @{ Name = "test_we_ice_lands"; Script = "res://tests/we/test_we_ice_lands.gd" },
     @{ Name = "test_w_feared_roads"; Script = "res://tests/w_travel/test_w_feared_roads.gd" },
