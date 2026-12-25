@@ -1,6 +1,6 @@
-# Result 1225_200704_worldgen-parish_gt4 (part, 20:45 UTC, 1 to come)
+# Result 1225_200704_worldgen-parish_gt4 (final)
 - branch: claude/prod-worldgen-shapes-ten; run on a1620d62; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 9 pass, 6 not green; SCRIPT ERROR 3
+- 10 pass, 6 not green; SCRIPT ERROR 3
 
 **GT6 was first with test_parish (both), test_every_script_loads and test_quarters seeds=8,6** (RES_1225_200704_worldgen-parish_gt6: the line of test_parish that does not load, its cure, and the rows of a mended copy). They ran here too before I saw it, and say the same. Mine is the rest: test_quarters seeds=9,2, settlement_doors, hamlets_whole, settlement_planner, square_plans, house_overlaps, parish_cost.
 The 30 pictures of square_plans (15 `parish_*`, 15 `sq_*`) lie on the branch **claude/cloud-gt4-parish-plans** (f98d013387), docs/cloud/worldgen_plans/parish_a1620d62/; not on the hub, where I may push only results and my status: `git checkout origin/claude/cloud-gt4-parish-plans -- docs/cloud/worldgen_plans/parish_a1620d62` brings them over.
@@ -25,6 +25,7 @@ The 30 pictures of square_plans (15 `parish_*`, 15 `sq_*`) lie on the branch **c
 | house_overlaps dark_age | seeds=1,2,3,4,5,6 revs=2,3 preset=dark_age | PASS | 913 | 3.2 | 0 | - | a1620d62 |
 | house_overlaps shattered_provinces | seeds=1,2,3,4,5,6 revs=2,3 preset=shattered_provinces | PASS | 686 | 3.2 | 0 | - | a1620d62 |
 | house_overlaps daggerfall_classic | seeds=1,2,3,4,5,6 revs=2,3 preset=daggerfall_classic | PASS | 617 | 3.5 | 0 | - | a1620d62 |
+| parish_cost | - | PASS | 283 | 3.1 | 0 | - | a1620d62 |
 
 test_parish seeds=1,3, the failing lines:
 ```
@@ -303,4 +304,73 @@ PLACES rev 3 seed 6: hamlet_1 village 28, hamlet_2 city 123, hamlet_3 city 118, 
 OVERLAPS daggerfall_classic rev 3: 0 pairs among 1360 houses
 ```
 
-To come: parish_cost
+parish_cost, the lines asked for:
+```
+PARISH 1: plan 726 ms alone, 3 ms with; sites 12 -> 12, 1 moved, lost []; stats { "lands_fit": 13, "biomes_patched": 1, "hamlets": 4, "roads": 37, "bridges": 3, "sites": 12, "biomes": 9 }
+  hub t3 souls 4619 temperate_meadow r54, roads ["highroad hub-gate_west 265m", "highroad hub-gate_east 255m", "highroad hub- 210m", "lane hub- 228m"]
+  hamlet_1 t1 souls 400 mixed_forest r30, roads ["lane hamlet_1-junction_1 45m"]
+  hamlet_2 t1 souls 265 witchwood r20, roads ["lane junction_8-hamlet_2 636m", "lane junction_12-hamlet_2 28m"]
+  hamlet_3 t3 souls 2028 mixed_forest r30, roads ["lane junction_8-hamlet_3 213m"]
+PARISH 1 laid alone: 36324 ms, 3 records, 158 houses, 96 sites
+  REC settlement_hamlet_1 'Draunbrook' of '' village grain souls, 18 houses, ["farmyard"]
+  REC settlement_hamlet_2 'Ithenholt' of '' village trade souls, 18 houses, ["posting_yard"]
+  REC settlement_hamlet_3 'Fenothas' of '' city timber souls, 135 houses, []
+  REC settlement_hamlet_4 'Draunbrook Landing' of 'hamlet_1' hamlet fish souls, 5 houses, ["landing"]
+  REC settlement_hamlet_5 'Draunbrook Grange' of 'hamlet_1' hamlet cloth souls, 7 houses, ["farmyard"]
+  REC settlement_hamlet_6 'Draunbrook Mill' of 'hamlet_1' hamlet grain souls, 5 houses, ["mill_yard"]
+  REC settlement_hamlet_7 'Ithenholt Grange' of 'hamlet_2' hamlet cloth souls, 6 houses, ["farmyard"]
+  REC settlement_hamlet_8 'Fenothas Landing' of 'hamlet_3' hamlet fish souls, 7 houses, ["landing"]
+  REC settlement_hamlet_9 'Fenothas Wood' of 'hamlet_3' hamlet timber souls, 7 houses, ["saw_yard"]
+PARISH 1 laid with: 23606 ms, 9 records, 208 houses, 137 sites
+PARISH 2: plan 657 ms alone, 3 ms with; sites 12 -> 12, 3 moved, lost []; stats { "lands_fit": 12, "hamlets": 4, "roads": 44, "bridges": 3, "sites": 12, "biomes": 9 }
+  hub t3 souls 2232 temperate_meadow r54, roads ["highroad hub-gate_west 265m", "highroad hub-gate_east 255m", "highroad hub- 210m", "lane hub- 228m"]
+  hamlet_1 t1 souls 357 mixed_forest r30, roads ["lane hamlet_1-junction_6 28m", "lane hamlet_1-junction_5 45m"]
+  hamlet_2 t1 souls 372 karst r20, roads ["lane junction_17-hamlet_2 28m", "lane junction_18-hamlet_2 195m"]
+  hamlet_3 t1 souls 312 fen r30, roads ["lane hamlet_3-junction_3 57m"]
+PARISH 2 laid alone: 32838 ms, 3 records, 60 houses, 56 sites
+  REC settlement_hamlet_1 'Keluthas' of '' village timber souls, 19 houses, ["saw_yard"]
+  REC settlement_hamlet_2 'Yrorwick' of '' village trade souls, 18 houses, ["posting_yard"]
+  REC settlement_hamlet_3 'Draarwyn' of '' village grain souls, 18 houses, ["mill_yard"]
+  REC settlement_hamlet_4 'Keluthas Fold' of 'hamlet_1' hamlet cloth souls, 7 houses, ["fold"]
+  REC settlement_hamlet_5 'Keluthas Cross' of 'hamlet_1' hamlet trade souls, 5 houses, ["posting_yard"]
+  REC settlement_hamlet_6 'Yrorwick Forge' of 'hamlet_2' hamlet iron souls, 4 houses, ["forge_yard"]
+  REC settlement_hamlet_7 'Yrorwick Grange' of 'hamlet_2' hamlet cloth souls, 5 houses, ["farmyard"]
+  REC settlement_hamlet_8 'Yrorwick Pit' of 'hamlet_2' hamlet stone souls, 5 houses, ["pit_head"]
+  REC settlement_hamlet_9 'Draarwyn Landing' of 'hamlet_3' hamlet fish souls, 5 houses, ["landing"]
+  REC settlement_hamlet_10 'Draarwyn Mill' of 'hamlet_3' hamlet grain souls, 5 houses, ["mill_yard"]
+PARISH 2 laid with: 17724 ms, 10 records, 91 houses, 80 sites
+PARISH 3: plan 665 ms alone, 4 ms with; sites 12 -> 12, 4 moved, lost []; stats { "lands_fit": 15, "biomes_patched": 1, "hamlets": 4, "roads": 40, "bridges": 2, "sites": 12, "biomes": 8 }
+  hub t3 souls 2363 temperate_meadow r54, roads ["highroad hub-gate_west 265m", "highroad hub-gate_east 255m", "highroad hub- 210m", "lane hub- 228m"]
+  hamlet_1 t1 souls 308 temperate_meadow r22, roads ["lane junction_15-hamlet_1 339m", "trail hamlet_1-site_3 289m"]
+  hamlet_2 t1 souls 407 mixed_forest r30, roads ["lane hamlet_2-junction_2 28m", "lane hamlet_2-junction_3 45m"]
+  hamlet_3 t1 souls 282 steppe r20, roads ["trail site_10-hamlet_3 285m", "lane junction_3-hamlet_3 427m", "lane hamlet_3-junction_5 103m"]
+PARISH 3 laid alone: 33043 ms, 3 records, 56 houses, 58 sites
+  REC settlement_hamlet_1 'Rosenfell' of '' village grain souls, 13 houses, ["mill_yard"]
+  REC settlement_hamlet_2 'Evilfell' of '' village timber souls, 20 houses, ["saw_yard"]
+  REC settlement_hamlet_3 'Draagard' of '' village cloth souls, 16 houses, ["fold"]
+  REC settlement_hamlet_4 'Rosenfell Mill' of 'hamlet_1' hamlet grain souls, 5 houses, ["mill_yard"]
+  REC settlement_hamlet_5 'Rosenfell Pit' of 'hamlet_1' hamlet stone souls, 5 houses, ["pit_head"]
+  REC settlement_hamlet_6 'Rosenfell Delf' of 'hamlet_1' hamlet stone souls, 5 houses, ["pit_head"]
+  REC settlement_hamlet_7 'Evilfell Landing' of 'hamlet_2' hamlet fish souls, 5 houses, ["landing"]
+  REC settlement_hamlet_8 'Evilfell Forge' of 'hamlet_2' hamlet iron souls, 6 houses, ["forge_yard"]
+  REC settlement_hamlet_9 'Draagard Grange' of 'hamlet_3' hamlet cloth souls, 6 houses, ["farmyard"]
+  REC settlement_hamlet_10 'Draagard Cross' of 'hamlet_3' hamlet trade souls, 5 houses, ["posting_yard"]
+  REC settlement_hamlet_11 'Draagard Mill' of 'hamlet_3' hamlet grain souls, 5 houses, ["mill_yard"]
+PARISH 3 laid with: 20143 ms, 11 records, 91 houses, 85 sites
+PARISH 4: plan 687 ms alone, 2 ms with; sites 12 -> 12, 4 moved, lost []; stats { "lands_fit": 13, "hamlets": 4, "roads": 39, "bridges": 2, "sites": 12, "biomes": 7 }
+  hub t3 souls 4956 temperate_meadow r54, roads ["highroad hub-gate_west 265m", "highroad hub-gate_east 255m", "highroad hub- 210m", "lane hub- 228m"]
+  hamlet_1 t1 souls 256 karst r30, roads ["lane junction_13-hamlet_1 40m"]
+  hamlet_2 t1 souls 250 fen r20, roads ["trail site_1-hamlet_2 217m", "lane hamlet_2-junction_6 170m", "lane hamlet_2-junction_9 373m"]
+  hamlet_3 t2 souls 558 pine_upland r30, roads ["lane junction_1-hamlet_3 40m", "lane junction_3-hamlet_3 149m"]
+PARISH 5: plan 738 ms alone, 3 ms with; sites 12 -> 12, 3 moved, lost []; stats { "lands_fit": 12, "lands_alone": { "necropolis_plain": 0.0 }, "lands_worn": 2, "hamlets": 4, "roads": 42, "bridges": 2, "sites": 12, "biomes": 9 }
+  hub t3 souls 3408 temperate_meadow r54, roads ["highroad hub-gate_west 265m", "highroad hub-gate_east 255m", "highroad hub- 210m", "lane hub- 228m"]
+  hamlet_1 t1 souls 216 steppe r22, roads ["trail site_8-hamlet_1 388m", "lane hamlet_1-junction_1 141m"]
+  hamlet_2 t1 souls 402 chalk_downs r30, roads ["lane junction_14-hamlet_2 60m", "lane hamlet_2-junction_15 40m"]
+  hamlet_3 t2 souls 682 blossom_vale r30, roads ["lane junction_9-hamlet_3 57m", "lane hamlet_3-junction_12 154m"]
+PARISH 6: plan 686 ms alone, 2 ms with; sites 12 -> 12, 3 moved, lost []; stats { "lands_fit": 14, "hamlets": 4, "roads": 37, "bridges": 3, "sites": 12, "biomes": 8 }
+  hub t3 souls 7083 temperate_meadow r54, roads ["highroad hub-gate_west 265m", "highroad hub-gate_east 255m", "highroad hub- 210m", "lane hub- 228m"]
+  hamlet_1 t0 souls 131 temperate_meadow r20, roads ["lane junction_13-hamlet_1 617m"]
+  hamlet_2 t1 souls 190 mixed_forest r22, roads ["lane junction_1-hamlet_2 28m", "lane hamlet_2-junction_6 471m"]
+  hamlet_3 t2 souls 665 birch_hills r30, roads ["lane hamlet_3-junction_2 63m"]
+PARISH done
+```
