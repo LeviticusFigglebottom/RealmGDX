@@ -4,6 +4,8 @@
 
 **Taken by GT9, 08:16 UTC: test_n_water_e2e with DROWN_TRACE=1.** A first start without the variable was stopped by me at once and is not in the table.
 
+**The drowning itself is right:** held under he has lost his air after 7 s, is down after 12.2 s, and wakes by the post for 38 coppers (all three DROWN rows green, trace below, uncut). **What is red begins after the load:** first SAVE "a save made as he goes down has the fall in it"; from there he cannot board the boat from the bank, and no card can be built any more (`present` and `dismiss` on Nil in valley_water.gd:454, valley_mounts.gd:1361 and 1411, valley_saddle.gd:243). That looks like one state: after the load the key and the cards do not belong to a standing hero. Not looked into further.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_water_e2e (DROWN_TRACE=1) | 0534d195 | **FAIL** rc=1 | 429 | 5.1 | 8 |
