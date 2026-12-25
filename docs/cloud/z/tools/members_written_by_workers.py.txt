@@ -1,7 +1,7 @@
-"""One-off: writes to member containers in functions that workers reach, in classes whose objects are shared. No lock on the lines above."""
+"""Run from the root of a clone. One-off: writes to member containers in functions that workers reach, in classes whose objects are shared. No lock on the lines above."""
 import sys,re,os
 from collections import defaultdict
-R='.'      # the root of a clone, run from there; sys.path.insert(0,R+'/tools/op_lint'); sys.argv=['x']
+R='.'; sys.path.insert(0,R+'/tools/op_lint'); sys.argv=['x']
 import op_lint
 old=set(open(sys.argv[1]).read().split()) if len(sys.argv)>1 else set()
 w,hits,reached,n,blind=op_lint.scan(R+'/game',R+'/gdx/extension_api.json')
