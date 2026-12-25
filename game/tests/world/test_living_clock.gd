@@ -332,7 +332,12 @@ func _order_and_weather(clock_first: bool, planted: bool) -> float:
 	var clock: LivingClock = j["clock"]
 	var rig: AtmosphereRig = j["rig"]
 	_walk(j, 5.0, FPS60)
-	s.chronicle.call(&"run_to_tick", int(s.chronicle.call(&"get_tick")) + 5)
+	var t0 := int(s.chronicle.call(&"get_tick"))
+	for i in range(1, 62):                        # as DirectiveDesk runs it on: to the first minute the Chronicle takes a step at
+		s.chronicle.call(&"run_to_tick", t0 + i)
+		if int(s.chronicle.call(&"get_tick")) > t0:
+			break
+	_order_moved = int(s.chronicle.call(&"get_tick")) - t0
 	if clock_first:
 		clock.pump()
 	else:
@@ -345,12 +350,14 @@ func _order_and_weather(clock_first: bool, planted: bool) -> float:
 	return apart
 
 
+var _order_moved := 0
+
 func _test_order_and_weather() -> void:
 	for first: bool in [true, false]:
 		var a := _order_and_weather(first, false)
-		_ok("G7", absf(a) < 0.01, "an order's five minutes are owed once, the %s read first (%.2f min apart)" % ["clock" if first else "weather", a])
+		_ok("G7", _order_moved > 0 and absf(a) < 0.01, "an order's %d minutes are owed once, the %s read first (%.2f min apart)" % [_order_moved, "clock" if first else "weather", a])
 	var p := _order_and_weather(true, true)
-	_ok("G7", absf(p - 5.0) < 0.01, "planted: the sky takes them too, and the row sees it (%.2f min apart)" % p)
+	_ok("G7", _order_moved > 0 and absf(p - _order_moved) < 0.01, "planted: the sky takes them too, and the row sees it (%.2f min apart)" % p)
 
 
 func _test_worldline_page() -> void:

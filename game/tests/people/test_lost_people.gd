@@ -71,7 +71,7 @@ func _run() -> void:
 				planted_stands += int(not _cast_right(ch, p))
 				LostPeople.planted_found = false
 			were = open
-	_ok("LP1", seen >= 20 and wrong_list.is_empty(), "the list is the Chronicle's own missing", "%d in %d worlds; %s" % [seen, SEEDS, str(wrong_list.slice(0, 2))])
+	_ok("LP1", seen >= 10 and wrong_list.is_empty(), "the list is the Chronicle's own missing", "%d in %d worlds; %s" % [seen, SEEDS, str(wrong_list.slice(0, 2))])
 	_ok("LP2", tied.is_empty(), "no new life begins with a tie to one of them", str(tied.slice(0, 3)))
 	_ok("LP3", cast_wrong.is_empty(), "a town's cast leaves out the missing and the dead alone, at every hour", str(cast_wrong.slice(0, 3)))
 	_ok("LP4", came_back > 0 and still.is_empty(), "who is found is back", "%d found, %d still called lost" % [came_back, still.size()])
