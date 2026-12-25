@@ -1,4 +1,4 @@
-# Result 1224_181952_dungeons (final, 10:19 UTC, by GT8)
+# Result 1224_181952_dungeons (part, 1 to come, 15:25 UTC, by GT8)
 - branch: claude/prod-hands-torch@a7a073fd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,7 +9,6 @@
 | test_every_script_loads | PASS | 0 | 219 | 0 | 0 |
 | test_site_puzzles | **FAIL** | 1 | 194 | 0 | 0 |
 | test_torch_at_brazier | PASS | 0 | 218 | 0 | 1 |
-| toolchain | PASS | 0 | 64 | 0 | 0 |
 
 **again_quiet_test_site_puzzles** (rc=0, 127 s)
 ```
@@ -64,10 +63,6 @@ region settlement hamlet_3 "Belofell" at (100, -720): fish, cross round well_squ
 SUMMARY: 5/5 PASS, 0 FAIL
 WARNING: 300 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
-```
-
-**toolchain** (rc=0, 64 s)
-```
 ```
 
 test_site_puzzles: the one red row of the first run is T1, its own runtime limit (97951 ms against 90000) with three other suites beside it on 4 cores. **Nearly alone (again_quiet) it is green, 64628 ms: load, not the branch.** So all of the request is green.
