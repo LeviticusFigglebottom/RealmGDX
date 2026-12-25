@@ -609,7 +609,7 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 				if float(fit.get(k2, 0.0)) < float(needs[k2]):
 					gain = 0.0
 			var jitter := 1.0 + (RealmRng.draw_f01(s, ent, S_PROFILE, scores.size()) - 0.5) * 2.0 * float(r["fit"].get("draw", 0.12)) * chaos
-			scores.append(sc * gain * jitter)
+			scores.append(sc * gain * jitter * (Quarter.digs(r, bs, String(t["id"])) if r.has("quarters") else 1.0))
 		out.append({"index": i, "hamlet": hm, "entity": ent, "fit": fit, "wealth": w, "scores": scores,
 			"culture": culture_of(hm, fx, s, ent), "layout_bias": String(bs.get("layout_bias", "")), "facts": fx})
 	# Trades: the best (hamlet, trade) pair first, each trade once while trades last.
@@ -624,8 +624,11 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			for t in sc.size():
 				if taken_t.has(t) and taken_t.size() < trades.size():
 					continue
-				if float(sc[t]) > best:
-					best = float(sc[t])
+				var worth := float(sc[t])
+				if r.has("quarters"):
+					worth *= Quarter.beside(r, out, i, String(trades[t]["id"]))
+				if worth > best:
+					best = worth
 					bi = i
 					bt = t
 		out[bi]["trade"] = String(trades[bt]["id"])
@@ -858,6 +861,12 @@ static func _cut(poly: PackedVector2Array, length: float) -> PackedVector2Array:
 
 class _Ctx:
 	extends RefCounted
+	static var on_lap := Callable()        # told the name of each step as it ends: only tools/plan_times.gd sets it (a planner reads no clock)
+
+	static func lap(what: String) -> void:
+		if on_lap.is_valid():
+			on_lap.call(what)
+
 	var design: RegionDesign
 	var hm: Dictionary
 	var r: Dictionary
@@ -1268,7 +1277,7 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		# every frontage taken) is planned again reaching farther (x1.25, x1.5, then x2, its tier's reach_m stretched alike).
 		# Deterministic: the same draws, a longer reach. The fuller plan is kept.
 		for rk: float in [1.15, 1.35, 1.7]:
-			if not bool(out.get("town", false)) or int(out["built"]) * 4 >= int(out["target"]) * 3:
+			if not bool(out.get("town", false)) or int(out["built"]) * 4 >= int(out["target"]) * 3 or (out["record"] as Dictionary).has("quarters"):      # (a quarter is as large as its common ground)
 				break
 			var k2 := knobs.duplicate()
 			k2["_town_reach_k"] = rk
@@ -1276,6 +1285,9 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			if int(out2["built"]) > int(out["built"]):
 				out = out2
 		recs.append(out["record"])
+		var jt: Dictionary = ((out["record"] as Dictionary).get("space", {}) as Dictionary).get("jetty", {})
+		if not jt.is_empty():
+			design.jetties.append(jt)
 		for st: Dictionary in out["sites"]:
 			design.sites.append(st)
 			design.site_pads.append_array(st["pads"])

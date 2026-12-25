@@ -260,6 +260,18 @@ class _Cx:
 				return true
 		return false
 
+	## Does a circle touch the place's own open ground (rec.space)? Its paving and its green take no worn spots.
+	func on_space(p: Vector2, r: float) -> bool:
+		var poly: PackedVector2Array = (rec.get("space", {}) as Dictionary).get("poly", PackedVector2Array())
+		if poly.size() < 3:
+			return false
+		if Geometry2D.is_point_in_polygon(p, poly):
+			return true
+		for q in poly.size():
+			if Geometry2D.get_closest_point_to_segment(p, poly[q], poly[(q + 1) % poly.size()]).distance_to(p) < r:
+				return true
+		return false
+
 	func pad(p: Vector2, r: float, y: float, mat: int, apron: float) -> bool:
 		var pd := PackedFloat64Array([snappedf(p.x, 0.25), snappedf(p.y, 0.25), r, y, float(mat), 0.0, 0.0, apron])
 		if not pcx.pads_ok(pd):
@@ -481,6 +493,9 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 				cx.add_solid(Rect2((p["pos"] as Vector2) - ph, ph * 2.0).grow(0.25), pid.get_slice("_yard", 0).get_slice("_field", 0) + "_own" if (pid.ends_with("_yard") or pid.ends_with("_field")) else "piece")
 	for fr: Rect2 in rec.get("fields", []):
 		cx.add_solid(fr, "field")
+	for ac: Dictionary in (rec.get("space", {}) as Dictionary).get("acres", []):      # a farm quarter's own strips, laid already (Quarter.acres)
+		for fr9: Rect2 in SettlementCity.foot_rects(ac["pos"], ac["half"], ac["dir"]):
+			cx.add_solid(fr9, "field")
 	for w: Dictionary in rec.get("walls", []):     # a town's wall runs, towers and gates (cloud F, SettlementTown)
 		cx.add_solid(Rect2((w["pos"] as Vector2) - (w["half"] as Vector2), (w["half"] as Vector2) * 2.0).grow(0.5), "wall")
 	var pens: Array = []
@@ -1038,6 +1053,8 @@ static func _worn(cx: _Cx) -> void:
 						foreign = true
 				if foreign:
 					continue
+			if cx.on_space(p, r):
+				continue
 			cx.pad(p, r, float(b["y"]), F.Mat.DIRT if (home or cx.f() < 0.35) else F.Mat.YARD, 1.0)
 	var step := float(wd.get("verge_step_m", 3.0))
 	for st: Dictionary in cx.rec["streets"]:
@@ -1061,7 +1078,7 @@ static func _worn(cx: _Cx) -> void:
 			for so2: Array in cx.solids_near(Rect2(p2 - Vector2(r2, r2), Vector2(r2, r2) * 2.0)):
 				if String(so2[1]) != "ring" and String(so2[1]) != "dress" and not String(so2[1]).ends_with("_keep") and (so2[0] as Rect2).intersects(Rect2(p2 - Vector2(r2, r2), Vector2(r2, r2) * 2.0)):
 					hit = true
-			if not hit:
+			if not hit and not cx.on_space(p2, r2):
 				cx.pad(p2, r2, cx.gy, F.Mat.DIRT, 0.5)
 
 
@@ -1119,6 +1136,8 @@ static func _outskirts(cx: _Cx) -> void:
 		var type := String(row[0])
 		var want := int(row[1])
 		var got := 0
+		if type == "strips" and (cx.rec.get("space", {}) as Dictionary).has("acres"):
+			continue
 		if type == "strips":
 			# The planner's own fields become ploughed strips where they lie even; more strips beyond the houses.
 			for fr: Rect2 in cx.rec.get("fields", []):

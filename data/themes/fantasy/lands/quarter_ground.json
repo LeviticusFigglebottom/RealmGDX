@@ -1,21 +1,269 @@
 {
-	"format": "realm-quarter-ground",
-	"schema_version": 1,
-	"doc": "How a quarter lies on its ground (Quarter); WHAT it is made of stands in quarters.json beside this. tiers: the sizes of place laid out as quarters so far; asked: the homes the records' rules would give, least and most, read as the span of `houses` there; wide, long: metres of the common ground for the fewest and the most houses; garden_m behind each house; front_m: metres of the common ground's rim for each house. forms: by kind of quarter, what its ground may be (MarketPlace.space): a yard stands beside the road with one way in, a widening, a wedge and a corner lie on it. free_m: a cart's way round the common thing.",
-	"tiers": {
-		"hamlet": {"asked": [6, 15], "wide": [14, 19], "long": [18, 27], "garden_m": 9.0, "front_m": 12.5, "free_m": 3.0, "landmark_from": 7}
-	},
-	"forms": {
-		"default": ["widening", "wedge", "corner", "yard"],
-		"farmyard": ["yard", "yard", "widening"],
-		"mill_yard": ["yard", "widening"],
-		"landing": ["widening", "corner"],
-		"saw_yard": ["yard", "corner", "widening"],
-		"pit_head": ["corner", "widening"],
-		"forge_yard": ["corner", "yard"],
-		"fold": ["wedge", "yard", "widening"],
-		"posting_yard": ["widening", "wedge", "corner"],
-		"clan": ["yard", "wedge"],
-		"homes": ["yard", "wedge"]
-	}
+ "format": "realm-quarter-ground",
+ "schema_version": 1,
+ "doc": "How a quarter lies on its ground (Quarter); WHAT it is made of stands in quarters.json beside this. tiers: the sizes of place laid out as quarters so far; asked: the homes the records' rules would give, least and most, read as the span of `houses` there; wide, long: metres of the common ground for the fewest and the most houses; garden_m behind each house; front_m: metres of the common ground's rim for each house; free_m: a cart's way round the common thing. reasons: by kind of quarter, what makes its form, the first whose lie is there (a third of them the next). lays: each reason. when: spans of the lie (VillageShape.lie: water metres, slope, knoll; ways: how many roads go out). open: the side where no house stands, towards the water, the hill, the fields across the way or the wood. long, wide: times the ground's own. back, gap: metres a house stands back, and from its neighbour, least and most. row: metres of the lane up the hill on which the homes stand. alehouse: only there an inn has a house of its own; elsewhere the bed is in one of the homes. region: laid over the region's rules in such a country: hamlets are founded on a bank, a slope and under a hill as villages are, with less of the land levelled, and through_share of home's own lie on a road that goes on. acres: fields of a kind of quarter, laid from its open side in long strips. beside: what else lies about on its ground. trades: digging trades belong to land whose economy has at least ore_from of stone or iron; elsewhere they are worth so much of it, and one place in the country has one; neighbour_m: how near two places of one trade are too many.",
+ "tiers": {
+  "hamlet": {
+   "asked": [
+    6,
+    15
+   ],
+   "wide": [
+    14,
+    19
+   ],
+   "long": [
+    18,
+    27
+   ],
+   "garden_m": 9.0,
+   "front_m": 12.5,
+   "free_m": 3.0,
+   "landmark_from": 7
+  }
+ },
+ "reasons": {
+  "default": [
+   "through",
+   "round"
+  ],
+  "landing": [
+   "bank"
+  ],
+  "mill_yard": [
+   "stream",
+   "knoll",
+   "fields"
+  ],
+  "saw_yard": [
+   "clearing"
+  ],
+  "pit_head": [
+   "climb",
+   "clearing"
+  ],
+  "forge_yard": [
+   "climb",
+   "stream",
+   "fields"
+  ],
+  "farmyard": [
+   "fields"
+  ],
+  "fold": [
+   "goose",
+   "fields"
+  ],
+  "posting_yard": [
+   "through",
+   "fields"
+  ]
+ },
+ "lays": {
+  "bank": {
+   "when": {
+    "water": [
+     0,
+     60
+    ]
+   },
+   "open": "water",
+   "long": 1.6,
+   "wide": 0.85,
+   "back": [
+    0.7,
+    2.0
+   ],
+   "gap": [
+    0.5,
+    1.8
+   ]
+  },
+  "stream": {
+   "when": {
+    "water": [
+     0,
+     60
+    ]
+   },
+   "open": "water",
+   "long": 1.15,
+   "wide": 0.95,
+   "back": [
+    0.7,
+    3.0
+   ],
+   "gap": [
+    0.6,
+    3.0
+   ]
+  },
+  "knoll": {
+   "when": {
+    "knoll": [
+     1.5,
+     99
+    ]
+   },
+   "open": "",
+   "long": 1.0,
+   "wide": 1.0,
+   "back": [
+    0.7,
+    2.3
+   ],
+   "gap": [
+    0.5,
+    1.6
+   ]
+  },
+  "round": {
+   "when": {},
+   "open": "",
+   "long": 1.0,
+   "wide": 1.0,
+   "back": [
+    0.7,
+    2.3
+   ],
+   "gap": [
+    0.5,
+    1.6
+   ]
+  },
+  "climb": {
+   "when": {
+    "slope": [
+     0.045,
+     9
+    ]
+   },
+   "open": "",
+   "long": 0.9,
+   "wide": 0.9,
+   "row": 46,
+   "back": [
+    0.7,
+    1.6
+   ],
+   "gap": [
+    0.6,
+    2.2
+   ]
+  },
+  "clearing": {
+   "when": {},
+   "open": "wood",
+   "long": 1.25,
+   "wide": 1.1,
+   "back": [
+    0.7,
+    6.5
+   ],
+   "gap": [
+    1.5,
+    6.0
+   ]
+  },
+  "fields": {
+   "when": {
+    "ways": [
+     1,
+     9
+    ]
+   },
+   "open": "across",
+   "long": 1.5,
+   "wide": 0.8,
+   "back": [
+    0.7,
+    2.6
+   ],
+   "gap": [
+    0.6,
+    3.5
+   ]
+  },
+  "goose": {
+   "when": {},
+   "open": "side",
+   "long": 1.2,
+   "wide": 1.1,
+   "back": [
+    0.7,
+    2.6
+   ],
+   "gap": [
+    0.6,
+    2.4
+   ]
+  },
+  "through": {
+   "when": {
+    "ways": [
+     2,
+     9
+    ]
+   },
+   "open": "",
+   "long": 1.0,
+   "wide": 1.0,
+   "alehouse": true,
+   "back": [
+    0.7,
+    1.8
+   ],
+   "gap": [
+    0.5,
+    1.4
+   ]
+  }
+ },
+ "empty_plot": 0.5,
+ "region": {
+  "hamlets": {
+   "seat_tiers": [
+    0,
+    1
+   ],
+   "seats": {
+    "level": {
+     "weight": 4.0,
+     "level_m": 30.0
+    },
+    "bank": {
+     "weight": 2.6
+    },
+    "slope": {
+     "weight": 2.0
+    },
+    "hill": {
+     "weight": 1.6
+    }
+   }
+  },
+  "roads": {
+   "through_share": 0.34
+  }
+ },
+ "acres": {
+  "farmyard": 3,
+  "mill_yard": 2
+ },
+ "beside": {
+  "saw_yard": [
+   "log_pile",
+   "log_pile",
+   "plank_stack"
+  ]
+ },
+ "trades": {
+  "digging": [
+   "stone",
+   "iron"
+  ],
+  "ore_from": 1.4,
+  "elsewhere": 0.45,
+  "neighbour_m": 1200.0
+ }
 }

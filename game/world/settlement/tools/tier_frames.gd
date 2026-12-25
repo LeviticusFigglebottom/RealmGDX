@@ -6,7 +6,7 @@ extends "res://tools/visual_audit/route_perf.gd"
 ##       --prefs-dir=<dir> places=town:hearthfolk,city:imperial,capital:fjordfolk [only=1,2] [hour=12,19] [eye=1.7] [shapes=green,quay] [views=road,gate,square,street,above]
 ##
 ## Views (tier_<n>_<culture>_<tier>_<view>.png): road 95 m out along the arrival road, gate before the first gate, square
-## across the market, street down a side street, quarter another, compound the castle or the close, wall along the outside, above from 75 m up,
+## across the market, wayin a quarter from just outside its edge, across the same from its open side, enter where the road comes onto it, inn from the inn's door, street down a side street, quarter another, compound the castle or the close, wall along the outside, above from 75 m up,
 ## slope and slope2 the steepest great street up and down, mouth the nearest dungeon's mouth from its road.
 
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
@@ -25,6 +25,11 @@ func _run() -> void:
 	var places: PackedStringArray = String(args.get("places", "town:hearthfolk,city:imperial,capital:fjordfolk")).split(",", false)
 	for p: String in places:
 		facts.append(Lab.facts_of(p))
+	if args.has("tiers"):                      # tiers=0,1,2 [seed=1]: that journey's own places at these sizes, as square_plans.gd draws them
+		facts = []
+		places = String(args["tiers"]).split(",", false)
+		SettlementPlanner.tool_tiers = Array(places).map(func(x: String) -> int: return x.to_int())
+	Quarter.tool_on = args.has("quarters")     # quarters=1: laid as quarters, as square_plans.gd has them
 	SettlementPlanner.tool_facts = facts
 	SettlementPlanner.tool_shapes = Array(String(args.get("shapes", "")).split(",", false))      # shapes=green,quay: asked of hamlet_1, hamlet_2 ...
 	preload("res://world/region/region_planner.gd").tool_villages = range(SettlementPlanner.tool_shapes.size())
@@ -151,7 +156,9 @@ func _run() -> void:
 		var crowd: Array = lv.find_children("*", "SettlementCrowd", true, false)
 		var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", String(world.biome_id), -1, true) as Dictionary).duplicate(true)
 		snap["minute"] = 0
-		for v: Array in views_of(rg.design, rec):
+		var views := views_of(rg.design, rec)
+		print("tier_frames: %s has the views %s; its square %s" % [tag, str(views.map(func(v0: Array) -> String: return "%s %s to %s" % [v0[0], v0[1], v0[2]])), (rec.get("space", {}) as Dictionary).get("form", "of the old kind")])
+		for v: Array in views:
 			if not vw.has(String(v[0])):
 				continue
 			var at: Vector2 = v[1]
@@ -174,6 +181,9 @@ func _run() -> void:
 				cam.make_current()
 				rider.visible = up > 5.0
 				await _seconds(3.0)                       # the crowd finds who is near
+				if DisplayServer.get_name() == "headless":      # a trial of the way there: nothing is drawn
+					print("tier_frames: would save %s_%s" % [tag, v[0]])
+					continue
 				await _save("%s_%s%s" % [tag, v[0], "" if hours.size() == 1 else "_h" + hr])
 				if not crowd.is_empty():
 					print("tier_frames: %d townsfolk drawn" % int(crowd[0].call("drawn_mesh_count")))
@@ -218,6 +228,41 @@ static func views_of(design: RegionDesign, rec: Dictionary) -> Array:
 		out.append(["wall", (gate["pos"] as Vector2) + gd * 16.0 + tw * 34.0, (gate["pos"] as Vector2) - tw * 6.0, EYE_M, 3.0])
 	var sq: Rect2 = rec.get("square", Rect2(c - Vector2(10, 10), Vector2(20, 20)))
 	out.append(["square", sq.position + Vector2(1.0, 1.0), sq.get_center() + sq.size * 0.12, EYE_M, 2.4])
+	var spc: PackedVector2Array = (rec.get("space", {}) as Dictionary).get("poly", PackedVector2Array())
+	if not arms.is_empty() and spc.size() > 2:
+		var way: PackedVector2Array = arms[0]["points"]
+		var ke := minf(SettlementPlanner.poly_len(way), 80.0)
+		while ke > 0.0 and not Geometry2D.is_point_in_polygon(SettlementPlanner.poly_at(way, ke)[0], spc):
+			ke -= 0.5
+		var mid := Vector2.ZERO
+		for q3: Vector2 in spc:
+			mid += q3 / float(spc.size())
+		out.append(["enter", SettlementPlanner.poly_at(way, ke + 2.0)[0], mid, EYE_M, 1.6])
+		for ib: Dictionary in rec["buildings"]:
+			if String(ib["role"]) == "inn":
+				var od := ((ib["door"] as Vector2) - (ib["pos"] as Vector2)).normalized()
+				out.append(["inn", (ib["door"] as Vector2) + od * 1.2, mid, EYE_M, 1.6])
+				break
+	for qr: Dictionary in rec.get("quarters", []):          # a quarter from outside its way in, and from the fields
+		var ed: PackedVector2Array = qr["edge"]
+		var in_at := SettlementCity.poly_mid(qr["poly"])
+		if not arms.is_empty():
+			var wy: PackedVector2Array = arms[0]["points"]
+			var kw := minf(SettlementPlanner.poly_len(wy), 110.0)
+			while kw > 0.0 and not Geometry2D.is_point_in_polygon(SettlementPlanner.poly_at(wy, kw)[0], ed):
+				kw -= 0.5
+			out.append(["wayin", SettlementPlanner.poly_at(wy, kw + 7.0)[0], in_at, EYE_M, 2.0])
+		if (qr["open"] as Vector2) != Vector2.ZERO:
+			var op: Vector2 = qr["open"]
+			var from2 := in_at + op * 34.0
+			if String(qr["lies"]) == "bank" or String(qr["lies"]) == "stream":      # along the bank, not out of the water
+				var al := Vector2(-op.y, op.x)
+				var far2 := 0.0
+				for pq: Vector2 in qr["poly"]:
+					far2 = maxf(far2, (pq - in_at).dot(al))
+				from2 = in_at + al * (far2 + 9.0)
+			out.append(["across", from2, in_at, EYE_M, 2.0])
+		break
 	# the side street with the most houses, and one in another district
 	var count := {}
 	for b2: Dictionary in rec["buildings"]:

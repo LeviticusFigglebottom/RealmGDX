@@ -1542,7 +1542,7 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 		var shaped := hr.has("seats")                          # a country with the villages' own shapes (village_shapes.json, RegionSwitch.GROUNDED)
 		var ring := float(hr["ring_frac"]) * near_half * (1.0 + float(hr["ring_jitter_frac"]) * (_f01(RealmRng.STREAM_WG_SITE_FOUNDING, hk + 1, 3) * 2.0 - 1.0))
 		# Where such a place is founded: on level land, on a bank, on a slope, under a hill. Not two running alike while others wait.
-		# Only a village lays itself out by such ground (VillageShape): a hamlet has no streets for it, a town needs the level.
+		# Only a village lays itself out by such ground (VillageShape), and a hamlet that is a quarter (Quarter.lay); a town needs the level.
 		var seat := _draw_seat(hk, seats_used) if shaped and (tool_villages.has(hk) or (hr["seat_tiers"] as Array).has(float(int(rec.get("tier", 0))))) else "level"
 		var best := -1
 		var best_s := -1.0e30
@@ -2404,7 +2404,58 @@ func _build_roads(hamlets: Array) -> Dictionary:
 		links += 1
 	if rules.has("far"):
 		_second_way(hamlets)
+	if rr.has("through_share"):
+		_go_on(hamlets, float(rr["through_share"]))
 	return net
+
+
+## A country of quarters: of its hamlets and villages so many lie on a road that goes on, not at its end. One that has too few such leads a lane
+## out of a hamlet on the far side from where its road comes in, to the next road it meets there.
+func _go_on(hamlets: Array, share: float) -> void:
+	var ends: Array = []
+	var own := 0
+	for hi in range(1, hamlets.size()):
+		if ["town", "city"].has(String((hamlets[hi] as Dictionary).get("part", ""))) or hamlet_nodes[hi - 1] < 0:
+			continue                             # (these have the highroads)
+		own += 1
+		if (adj.get(hamlet_nodes[hi - 1], []) as Array).size() == 1:
+			ends.append(hi)
+	var want := int(ceilf(float(own) * share)) - (own - ends.size())
+	var from := int(_f01(RealmRng.STREAM_WG_SITE_FOUNDING, 7, 6) * float(maxi(ends.size(), 1)))
+	for k in ends.size():
+		if want <= 0:
+			return
+		var node := hamlet_nodes[int(ends[(from + k) % ends.size()]) - 1]
+		var at := _node_pos(node)
+		var arm := PackedInt32Array([node])       # its road, as far as it comes in
+		while arm.size() < 14 and arm[arm.size() - 1] < n * n:
+			var next := -1
+			for o: int in adj[arm[arm.size() - 1]]:
+				if not arm.has(o):
+					next = o
+					break
+			if next < 0 or next >= n * n:
+				break
+			arm.append(next)
+		if arm.size() < 3:
+			continue
+		var back := (_node_pos(arm[mini(4, arm.size() - 1)]) - at).normalized()
+		var targets := PackedByteArray()
+		targets.resize(n * n)
+		for o2 in n * n:
+			if g_net[o2] != 0:
+				var off := _node_pos(o2) - at
+				if off.length() > 140.0 and off.normalized().dot(back) < 0.5:
+					targets[o2] = 1
+		var was := g_block.duplicate()
+		for a in range(1, arm.size()):
+			g_block[arm[a]] = 1
+		var path := _route(node, targets, true, false, false, 2600.0)
+		g_block = was
+		if path.size() < 4 or (_node_pos(path[mini(4, path.size() - 1)]) - at).normalized().dot(back) > 0.3:
+			continue
+		_add_path(path, RANK_LINK)
+		want -= 1
 
 
 ## The way back that is not the way there: lanes from the city to the town where each has a highroad of its own, else from the farther

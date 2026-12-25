@@ -253,6 +253,8 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 		if not (wide is Dictionary) or not ((wide as Dictionary).get("rules") is Dictionary):
 			return {"error": "missing %s" % WIDE_REL}
 		rules = laid_over(rules as Dictionary, (wide as Dictionary)["rules"])
+	if country_rev >= RegionSwitch.QUARTERED or Quarter.tool_on and country_rev >= RegionSwitch.GROUNDED:
+		rules = laid_over(rules as Dictionary, Quarter.region())
 	var basin: Variant = DataRoot.load_json(BASIN_REL)
 	if not (basin is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(BASIN_REL)}

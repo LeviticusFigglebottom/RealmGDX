@@ -562,7 +562,7 @@ func collision_live(x: float, z: float) -> bool:
 		if run.state != LIVE and run.rect.has_point(Vector2(x, z)):
 			return false
 	# A bridge's deck comes with the block its middle stands in: over the water of the next one there is nothing to stand on till then.
-	for bg: Dictionary in design.bridges:
+	for bg: Dictionary in design.decks():
 		var rel := Vector2(x, z) - (bg["pos"] as Vector2)
 		var bd: Vector2 = bg["dir"]
 		if absf(rel.dot(bd)) <= float(bg["half_len"]) + 0.5 and absf(rel.cross(bd)) <= float(bg["half_width"]):
@@ -2469,7 +2469,7 @@ func _bridge_decks(b: Block, root: Node3D) -> void:
 		var node := Node3D.new()
 		node.name = "Bridge_%s" % String(bg["id"])
 		node.transform = Transform3D(Basis(Vector3(d.x, 0.0, d.y), Vector3.UP, Vector3(-d.y, 0.0, d.x)), Vector3(p.x, top + 0.03, p.y))            # over the road's cells, which run on under the planks
-		var parts := RegionBridge.parts(String(bg["id"]), hl, hw, top - float(bg["water_y"]) + 2.5)
+		var parts := RegionBridge.jetty(String(bg["id"]), hl, hw, top - float(bg["water_y"]) + 2.5) if bg.has("jetty") else RegionBridge.parts(String(bg["id"]), hl, hw, top - float(bg["water_y"]) + 2.5)
 		if merge_bridges:
 			var mi2 := MeshInstance3D.new()
 			mi2.name = "Deck"
@@ -2570,7 +2570,7 @@ func _caster_shadows(focus: Array[Vector3]) -> void:
 
 func _decks_of(b: Block) -> Array:
 	var out: Array = []
-	for bg: Dictionary in design.bridges:
+	for bg: Dictionary in design.decks():
 		if b.rect.has_point(bg["pos"] as Vector2):
 			out.append(bg)
 	return out
@@ -4000,7 +4000,7 @@ func _step_deck_body(b: Block, bg: Dictionary) -> void:
 	var body := _box(Vector3(p.x, float(bg["deck_y"]) - 0.25, p.y), Vector3(float(bg["half_len"]) * 2.0, 0.5, float(bg["half_width"]) * 2.0), "Deck_%s" % String(bg["id"]))
 	body.basis = Basis(Vector3(d.x, 0.0, d.y), Vector3.UP, Vector3(-d.y, 0.0, d.x))
 	b.bodies.append(body)
-	for side: float in [-1.0, 1.0]:                      # its rails hold a rider and a horse
+	for side: float in ([] if bg.has("jetty") else [-1.0, 1.0]):                      # its rails hold a rider and a horse
 		var at := p + Vector2(-d.y, d.x) * side * (float(bg["half_width"]) - 0.06)
 		var rail := _box(Vector3(at.x, float(bg["deck_y"]) + 0.55, at.y), Vector3(float(bg["half_len"]) * 2.0, 1.1, 0.16), "Rail_%s_%d" % [String(bg["id"]), int(side)])
 		rail.basis = body.basis

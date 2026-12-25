@@ -44,6 +44,12 @@ func _run() -> void:
 				var faults: Array = SettlementAudit.faults(d, rec).filter(func(f: String) -> bool: return f.contains("square") or f.contains("quarter") or f.contains("door"))
 				print("SQUARE %s %s %-7s %-11s %-9s %s fronted %.2f | %s | misses %s | %s" % [sv, rec["hamlet_id"], rec["tier"], rec["culture"], (rec["space"]["form"] if rec.has("space") else "before"),
 					(rec["square"] as Rect2).size.snappedf(1.0), MarketPlace.fronted(rec) if rec.has("space") else 0.0, pcs.map(func(p: Dictionary) -> String: return "%s:%s" % [p["type"], p.get("by", "")]), rec["misses"], faults])
+				for q0: Dictionary in rec.get("quarters", []):
+					print("QUARTER %s %s %s lies %s, trade %s, %d roads, %s; houses %s" % [sv, rec["hamlet_id"], q0["kind"], q0["lies"], rec["trade"], SettlementPlanner.road_arms(d, {"id": rec["hamlet_id"], "node": rec["hamlet_id"]}).size(),
+						"open" if q0["open"] != Vector2.ZERO else "closed", (rec["buildings"] as Array).map(func(b0: Dictionary) -> String: return "%s>%s" % [b0["type"], b0["model"]])])
+					if q0["open"] != Vector2.ZERO or q0["lies"] == "climb":
+						var li := VillageShape.lie(d, rec["pos"])
+						print("   lie: water %.0f slope %.3f knoll %.1f" % [li["water"], li["slope"], li["knoll"]])
 				_picture(d, rec, out.path_join("sq_s%s_%s_%s_%s.png" % [sv, rec["hamlet_id"], rec["tier"], "before" if old else "after"]), String(args.get("span", "76")).to_float())
 	print("SQUARE_PLANS: done")
 	quit()
@@ -51,6 +57,8 @@ func _run() -> void:
 
 func _picture(d: RegionDesign, rec: Dictionary, path: String, span: float) -> void:
 	var c: Vector2 = rec["pos"]
+	if not (rec.get("quarters", []) as Array).is_empty():
+		c = SettlementCity.poly_mid(rec["quarters"][0]["edge"])
 	var o0 := c - Vector2(span, span) * 0.5
 	var n := int(span / M)
 	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
@@ -65,6 +73,8 @@ func _picture(d: RegionDesign, rec: Dictionary, path: String, span: float) -> vo
 				d._road(p.x, p.y, o)
 				if o[RegionDesign.O_ROAD] < 0.0:
 					col = Color(0.45, 0.34, 0.24)
+				elif VillageShape.water_m(d, p) < 0.0 or d.water_at(p.x, p.y) > d.sample_height(p.x, p.y):
+					col = Color(0.25, 0.45, 0.75)
 			elif i > 0 and j > 0:
 				img.set_pixel(i, j, img.get_pixel(i & ~1, j & ~1))
 				continue
@@ -93,12 +103,17 @@ func _picture(d: RegionDesign, rec: Dictionary, path: String, span: float) -> vo
 				var e3 := q3[(k3 + 1) % q3.size()]
 				for s3 in int(a3.distance_to(e3) * 4.0):
 					_box(img, o0, a3.lerp(e3, float(s3) / (a3.distance_to(e3) * 4.0)), Vector2(0, 1), Vector2(0.2, 0.2) if hedge else Vector2(0.08, 0.08), Color(0.1, 0.3, 0.1) if hedge else Color(0.3, 0.45, 0.22))
+	var jt: Dictionary = (rec.get("space", {}) as Dictionary).get("jetty", {})
+	if not jt.is_empty():
+		_box(img, o0, jt["pos"], jt["dir"], Vector2(jt["half_width"], jt["half_len"]), Color(0.55, 0.42, 0.28))
+		var tip: Vector2 = (jt["pos"] as Vector2) + (jt["dir"] as Vector2) * float(jt["half_len"])
+		print("   jetty %.1f m long, head %.1f m past the water's edge, %.2f m deep there, boards %.2f m over the water, way %d m" % [float(jt["half_len"]) * 2.0, -VillageShape.water_m(d, tip), jt["deep"], float(jt["deck_y"]) - float(jt["water_y"]), (jt["way"] as PackedVector2Array).size()])
 	for b: Dictionary in rec["buildings"]:
 		var f := SettlementPlanner.in_world(b, Vector2(0, 1))
 		var col3 := Color(0.93, 0.87, 0.74)
 		match String(b["role"]):
 			"work", "landmark": col3 = Color(0.93, 0.55, 0.25)
-			"inn": col3 = Color(0.8, 0.25, 0.3)
+			"inn": col3 = Color(0.8, 0.25, 0.3) if not b.has("let") else Color(0.95, 0.72, 0.66)      # a bed to let in somebody's house
 		_box(img, o0, b["pos"], f, SettlementPlanner.own_half(b), col3)
 		_box(img, o0, (b["door"] as Vector2) - f * 0.3, f, Vector2(0.6, 0.3), Color(0, 0, 0))
 	for st: Dictionary in d.sites:
