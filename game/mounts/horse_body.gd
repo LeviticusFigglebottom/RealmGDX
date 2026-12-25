@@ -45,6 +45,9 @@ const BEND_FROM := 0.30              # rad between her way and the way asked: fr
 const BEND_FULL := 0.90              # ... and here she is down to BEND_PACE
 const BEND_PACE := 3.9               # m/s, a short trot: her circle is two and a half metres then, and she can turn in a yard
 const BEND_BRAKE := 6.0              # m/s per second while she does: a turn of 120 degrees where two roads meet, at the full gallop
+const ABOUT_FROM := 1.9              # rad: at more than a short trot asked to go back the way she came (at the end of a lane, or the view turned round) she is pulled up first ...
+const ABOUT_DONE := 0.6              # ... comes round at a walk, and strides out again when she looks that way
+const ABOUT_BRAKE := 8.0             # m/s per second; and she hardly turns before she is down to it: at a trot her half turn was five and a half metres wide
 static var hill := true              # tests: false = her height eased onto the ground alone
 const FOLK_PACE := 3.9               # m/s, a short trot: past people on foot, whatever her rider asks ...
 const FOLK_WALK := 1.7               # ... and a walk behind those who are right before her: she never stands still for them
@@ -102,6 +105,7 @@ var breed_turn := 1.0
 var folk_pace := INF                 # m/s, the most the people in her way let her go (pace_for; ValleyMounts sets it while she is ridden)
 var winded := false                  # the gallop is out of her until she has her wind back: sprint is a canter, and that she holds
 var spurred := false                 # sprint pressed afresh at that canter: the last of her wind, and only this can leave her blown
+var _about := false                  # she is coming right about
 var _asked := false                  # sprint, as it was held last tick
 var pace := 1.0                      # what road, gear, breed and rider make of her gaits' speeds, eased (her gait is judged without it)
 var laden := 0.0                     # cloud WE: how full her saddlebags are, 0..1 (ValleyHorseDealings)
@@ -399,12 +403,16 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				# and at the trot wider than a lane.
 				want = lerpf(want, minf(want, BEND_PACE), smoothstep(BEND_FROM, BEND_FULL, absf(err)))
 				bending = true
+				_about = absf(err) > ABOUT_FROM and speed > BEND_PACE or _about and absf(err) > ABOUT_DONE
+				if _about:
+					want = minf(want, MountData.gait_speed(&"walk"))
 			elif absf(err) > 1.3:
+				_about = false
 				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
 			if ridden and comes == null and folk_pace < want:
 				want = folk_pace
 				bending = true
-			want_rate = clampf(err * 2.5, -max_turn, max_turn)
+			want_rate = clampf(err * 2.5, -max_turn, max_turn) * (1.0 - 0.8 * smoothstep(2.0, 4.0, speed) if _about else 1.0)
 			if comes != null:
 				want = minf(comes.speed, MountData.gait_speed(&"trot")) if blown or absf(err) > 1.3 else comes.speed
 				if is_finite(comes.rate):
@@ -452,7 +460,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	if want > speed:
 		speed = minf(want, speed + MountData.rf("accel", 2.6) * dt)
 	else:
-		var dec := MountData.rf("brake", 5.5) if reining else comes.brake if comes != null else BEND_BRAKE if bending else MountData.rf("coast", 2.4)
+		var dec := MountData.rf("brake", 5.5) if reining else comes.brake if comes != null else (ABOUT_BRAKE if _about else BEND_BRAKE) if bending else MountData.rf("coast", 2.4)
 		speed = maxf(want, speed - dec * dt)
 	# Weighty turning: the turn rate itself eases toward what is asked, inside what this speed allows.
 	var ta := MountData.rf("turn_accel", 4.0) * dt
@@ -475,6 +483,8 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	y = ny if absf(ny - y) > 1.5 else lerpf(y, ny, 1.0 - exp(-16.0 * dt))
 	global_position = Vector3(np.x, y, np.z)
 	_settled = absf(speed) < 0.001 and absf(y - ny) < 0.002 and absf(yaw_rate) < 0.001
+	if not bending:
+		_about = false
 	_asked = sprint
 	if not sprint:
 		spurred = false

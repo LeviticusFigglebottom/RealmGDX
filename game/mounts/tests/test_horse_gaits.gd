@@ -238,9 +238,29 @@ func _bends() -> void:
 		var hb := _horse(0.0, "bramble", false)
 		hb.speed = from
 		var out := 0.0
+		var wide := 0.0
+		HorseBody.gathers = not _plant
 		for i in 360:
 			hb._step(Vector3.LEFT, false, false, DT, true, true)
 			out = maxf(out, hb.global_position.x)
+			wide = maxf(wide, absf(hb.global_position.z))
 		_ok("BEND", "asked right round at %.1f m/s she comes about in a lane's room" % from, out < 3.0 + from * from / 8.0 and hb.forward().dot(Vector3.LEFT) > 0.98, "%.1f m on before she turned" % out)
+		_ok("BEND", "and beside the line she came by no more than 4 m, at %.1f m/s" % from, wide < 4.0, "%.1f m" % wide)
+		HorseBody.gathers = true
 		hb.queue_free()
+	# From a stand and at a walk she turns as she did, without a wait.
+	for from: float in [0.0, MountData.gait_speed(&"walk")]:
+		var took: Array[float] = []
+		for g: bool in [true, false]:
+			HorseBody.gathers = g
+			var hb := _horse(0.0, "bramble", false)
+			hb.speed = from
+			var s := 0.0
+			while hb.forward().dot(Vector3.LEFT) < 0.98 and s < 20.0:
+				hb._step(Vector3.LEFT, false, false, DT, true, true)
+				s += DT
+			took.append(s)
+			hb.queue_free()
+		HorseBody.gathers = true
+		_ok("BEND", "from %.1f m/s she turns about no slower than ever" % from, took[0] < took[1] + 0.3, "%.1f s, as it was %.1f s" % [took[0], took[1]])
 	_ok("BEND", "in a road's bends with sprint held she keeps within 4 m of it", float(now[0]) < 4.0, "%.1f m in %.0f s; as it was %.1f m in %.0f s" % [now[0], now[1], was[0], was[1]])

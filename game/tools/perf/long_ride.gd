@@ -188,7 +188,8 @@ func _run() -> void:
 		print("TOUR %s, %.0f m" % [tl["to"], SettlementPlanner.poly_len(tl["way"])])
 	var from: Vector2 = way[0]
 	lv.world.teleport_player(lv.player_actor, Vector3(from.x, float(lv.world.ground_y_at(from.x, from.y)) + 0.1, from.y))
-	await _until(func() -> bool: return lv.world.held_points().is_empty() and rg.collision_live(from.x, from.y), 180.0)
+	# The tour starts in Belorgard's square: the home basin is not the pager's, and it never calls that ground its own.
+	await _until(func() -> bool: return lv.world.held_points().is_empty() and (not tour.is_empty() or rg.collision_live(from.x, from.y)), 180.0)
 	await _seconds(2.0)
 	_saddle(lv, vm, hb, slot, from, way[1])
 	await _seconds(2.0)
