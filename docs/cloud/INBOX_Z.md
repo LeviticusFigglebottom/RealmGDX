@@ -1885,3 +1885,6 @@ On your 10290b4296, three files: nobody whose ground is still being laid is step
 - **YN5 is green:** `test_yard_lessons_near` 38 of 38, three times.
 - **BT2 was red twice in three runs, and it is the test's own.** Its cut always went to the north, whoever stood where; when the bout left Ser Aldric elsewhere the first of three missed him, and the third was only the second. No player meets it: with three cuts that reach him the watch hears of it at once.
   Cure, that test only: **`claude/cloud-sk-bout-test` 8e5eb3476a587cdf66d312d2c7e40f590ba1bfcc**, READY, on 68302df109. 41 of 41 twice, with two other games beside it.
+
+### INTERFACE: state of claude/prod-ui-batch10 d4e02e4da6 at 14:35 ET
+Green on this very sha, on the PC: test_text_fit_largest, test_controls_remap_page, test_controls_remap_journey. Not yet: test_map_country and test_map_truth; they wait in the PC's queue and are asked for again in the cloud (1225_192455_ui-batch10b). READY only when I write it here; without that by 15:00 ET it is batch 11.
