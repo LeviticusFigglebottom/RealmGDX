@@ -11,7 +11,7 @@ Where the world's rules make the night hungry (Dark Age), all is as PR built it,
 | | |
 | --- | --- |
 | who | wolves, a boar, a bear, a black dog: by the land (`lands`), and only where wild beasts are allowed (`monsters.pressure`) |
-| how often | one a night at most; in three nights of ten nothing at all; only metres walked in the dark **under trees** count, one off the road as three |
+| how often | one a night at most; in two nights of ten nothing at all, and where the ride has little wood; only metres walked in the dark **under trees** count, one off the road as three |
 | before it | the first night somebody tells him through a barred door; each time it is heard while it is still some 60 m off, out of his sight |
 | he keeps to the road | it stands beside it among the trees and watches; in 3 of 10 times (winter 5.5) it goes for him, else he hears it go back |
 | he leaves the road | it hunts him |

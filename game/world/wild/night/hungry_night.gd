@@ -220,7 +220,7 @@ func _tick_wood(lv: Node, slot: int, n: Dictionary, pa: RigActor, ov: Dictionary
 
 ## Some nights are only dark (the seed's and the evening's own).
 static func quiet_night(s: Object, slot: int, night: int) -> bool:
-	return RealmRng.draw_int_range(WildEncounters._seed(s), SALT ^ slot, STREAM, night, 40, 0, 9999) < int(wood("quiet_bp", 3000.0))
+	return RealmRng.draw_int_range(WildEncounters._seed(s), SALT ^ slot, STREAM, night, 40, 0, 9999) < int(wood("quiet_bp", 2000.0))
 
 
 ## How wooded it is at `p`, 0..1: the country's plan, or the old valley's own ground.

@@ -10,7 +10,7 @@
   },
   "wood": {
     "doc": "Cloud WE (AUDIT_8, the country by night): in every other world the dark is not hungry, but a wood is not empty either. A kind with `in`: wood walks there, by the land (`lands`; [] = any land no other kind names) and as soon as wild (monsters.pressure) reaches its `need`. At most night_max a night, and none at all in quiet_bp of the nights. Only metres walked in the dark under trees (woods_from, 0..1) count: one on the road as one, one off it as off_road. Whoever keeps to the road is watched from beside it (watch_off_m from the road, stand_m from him) and in strike_bp of the times gone for; whoever leaves the road by more than road_m is hunted. All the rest is the hungry night's own: told first, heard before it is seen, a light or a fire holds it off, a good horse leaves it behind, lamps and doors end it.",
-    "night_max": 1, "quiet_bp": 3000, "first_m": [260, 900], "again_m": [900, 1500], "off_road": 3.0, "woods_from": 0.35, "road_m": 9.0, "watch_off_m": [15, 19, 12], "stand_m": 13.0, "strike_bp": 3000, "winter_bp": 5500
+    "night_max": 1, "quiet_bp": 2000, "first_m": [160, 650], "again_m": [900, 1500], "off_road": 3.0, "woods_from": 0.35, "road_m": 9.0, "watch_off_m": [15, 19, 12], "stand_m": 13.0, "strike_bp": 3000, "winter_bp": 5500
   },
   "lights": {
     "doc": "Things a hand lights (game/items/data/items.json `use`: light; WeHandLight holds them): how many game minutes one lasts where the nights are hungry before it is used up, 0 is as long as he likes. out: when it is used up.",
