@@ -133,7 +133,23 @@ func terrain_material() -> ShaderMaterial:
 		_terrain_mat = ShaderMaterial.new()
 		_terrain_mat.shader = load("res://world/grammar/voxel_terrain.gdshader")
 		_terrain_mat.set_shader_parameter(&"albedo_gain", ALBEDO_GAIN)
+		_lay_home_cover(_terrain_mat)
 	return _terrain_mat
+
+
+## The cover of every cell of the valley as one sheet of bytes (material * 4 + shade, 4 MB): the snow on a way is worn by what lies round a
+## place, not cell by cell. None without a screen.
+func _lay_home_cover(m: ShaderMaterial) -> void:
+	if field == null or field.tiles_m.size() != F.TILES * F.TILES or DisplayServer.get_name() == "headless":
+		return
+	var img := Image.create_empty(F.N, F.N, false, Image.FORMAT_R8)
+	for t in F.TILES * F.TILES:
+		if (field.tiles_m[t] as PackedByteArray).size() != F.TILE * F.TILE:
+			return
+		var one := Image.create_from_data(F.TILE, F.TILE, false, Image.FORMAT_R8, field.tiles_m[t] as PackedByteArray)
+		img.blit_rect(one, Rect2i(0, 0, F.TILE, F.TILE), Vector2i(t % F.TILES, t / F.TILES) * F.TILE)
+	m.set_shader_parameter(&"home_cover", ImageTexture.create_from_image(img))
+	m.set_shader_parameter(&"home_cover_on", true)
 
 
 func glow_material() -> ShaderMaterial:

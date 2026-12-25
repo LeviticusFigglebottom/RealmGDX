@@ -133,7 +133,7 @@ float look_snow(vec3 wp) {
 
 // Snow on a tree, 0..1: what fell there, whether a drift or bare turf is at its foot. By the drift one tree stood white and the next green.
 float look_snow_crown(vec3 wp) {
-	return clamp(look_snow_much(wp, 0.0) * 1.15, 0.0, 1.0);
+	return clamp(pow(max(look_snow_much(wp, 0.0), 0.0), 1.35) * 1.15, 0.0, 1.0);      // the crown whitens with the depth, not at the first fall
 }
 
 // The colour of the rock's bed at p: beds dip, bend, swell and pinch out, and no run of eight comes twice in the same order.

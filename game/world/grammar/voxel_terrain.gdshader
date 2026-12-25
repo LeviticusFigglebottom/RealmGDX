@@ -141,6 +141,19 @@ int cover_at(vec2 xz) {
 	return int(texelFetch(cover_map, ivec3(ivec2((xz - shown_rect.xy - bl * shown_rect.z) * 4.0), lay), 0).r * 255.0 + 0.5);
 }
 
+// The same for Belorgard, whose cells are one sheet (VoxelOverworld.home_cover): only where feet and wheels have worn the snow asks it.
+uniform sampler2D home_cover : filter_nearest, repeat_disable;
+uniform bool home_cover_on = false;
+
+int cover_near(vec2 xz) {
+	int c = cover_at(xz);
+	if (c < 0 && home_cover_on && max(abs(xz.x), abs(xz.y)) < 256.0) {
+		c = int(texelFetch(home_cover, ivec2((xz + 256.0) * 4.0), 0).r * 255.0 + 0.5);
+		c = c / 4 == M_VERGE ? c - M_VERGE * 4 : c;      // the verge of a paved way is lawn, nobody walks on it: worn, it lay between the two as a ruled strip
+	}
+	return c;
+}
+
 bool grown(int m) {      // covers that end in frays; built and tilled ground keeps its lines
 	return m < 7 || (m >= M_GRAVEL && m <= M_SCREE) || m == M_MOSS;
 }
@@ -169,7 +182,7 @@ float paved_worn_about(vec2 xz, int own, float px) {
 	float of = 0.0;
 	for (int k = 0; k < 13; k++) {
 		vec2 o = k == 0 ? vec2(0.0) : (k < 5 ? 0.32 : 0.72) * vec2(cos(float(k) * (k < 5 ? 1.5708 : 0.7854) + 0.4), sin(float(k) * (k < 5 ? 1.5708 : 0.7854) + 0.4));
-		int m = cover_at(xz + o);
+		int m = cover_near(xz + o);
 		float w = k == 0 ? 1.0 : (k < 5 ? 0.9 : 0.55);
 		sum += (m < 0 ? here : paved_worn(m)) * w;
 		of += w;
@@ -194,15 +207,15 @@ vec2 paved_snow(vec3 wp, int ms, float px, float joint) {
 // How far feet and wheels have worn the snow at xz, 0..1, soft over two or three cells: the covers' own quarter metres would
 // cut the drift off along every rut like a plank. `own` = the cover here, for where the block has no layer.
 float worn(vec2 xz, int own, float px) {
-	float here = lk_trodden(own);
+	float here = lk_trodden(own == M_VERGE && home_cover_on && cover_at(xz) < 0 ? 0 : own);
 	if (px > 0.5 || !lk_cold(xz)) {
 		return here;
 	}
 	float most = here;
 	for (int k = 0; k < 4; k++) {
-		int m = cover_at(xz + (vec2(float(k & 1), float(k >> 1)) - 0.5) * 0.9);
+		int m = cover_near(xz + (vec2(float(k & 1), float(k >> 1)) - 0.5) * 0.9);
 		if (m < 0) {
-			return here < 0.4 ? here * 0.3 : here;      // no neighbours to be seen: a verge worn by itself ended on a ruler
+			return here;
 		}
 		most = max(most, lk_trodden(m / 4));
 	}
@@ -217,7 +230,7 @@ float worn(vec2 xz, int own, float px) {
 	vec4 wz = vec4((1.0 - f.y) * (1.0 - f.y) * (1.0 - f.y), 4.0 - 6.0 * f.y * f.y + 3.0 * f.y * f.y * f.y, 1.0 + 3.0 * f.y + 3.0 * f.y * f.y - 3.0 * f.y * f.y * f.y, f.y * f.y * f.y) / 6.0;
 	float sum = 0.0;
 	for (int k = 0; k < 16; k++) {
-		int m = cover_at((i + vec2(float(k & 3), float(k >> 2)) - 0.5) * 0.25);
+		int m = cover_near((i + vec2(float(k & 3), float(k >> 2)) - 0.5) * 0.25);
 		sum += (m < 0 ? here : lk_trodden(m / 4)) * wx[k & 3] * wz[k >> 2];
 	}
 	return sum;
@@ -801,11 +814,11 @@ void fragment() {
 			if (ps.y > 0.0) {
 				// Moss lies brown under frost: no joint is green where the turf beside the way is white.
 				alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.59, 0.11))) * vec3(1.02, 0.98, 0.90), smoothstep(0.25, 0.85, ps.y) * smoothstep(0.0, 0.03, alb.g - max(alb.r, alb.b)));
-				alb = mix(alb, lk_snow_at(world_pos.xz) * (0.95 - 0.05 * stone_joint), ps.x);
+				alb = mix(alb, lk_snow_at(world_pos.xz) * (0.97 - 0.05 * stone_joint), ps.x);      // the meadow's snow, and its hollows below
 				white = ps.x;
 			}
 		}
-		if (region_look && (mat < 7 || mat == M_SAND || mat == M_GRAVEL || mat == M_SCREE || mat == M_MOSS || (mat == M_YARD && white > 0.02))) {
+		if (region_look && (mat < 7 || mat == M_SAND || mat == M_GRAVEL || mat == M_SCREE || mat == M_MOSS || (mat == M_YARD && white > 0.02) || (paved(mat) && white > 0.5))) {
 			if (mat == 3) {
 				// The floor of a wood is no one brown: dark humus, rust where the needles lie thick, single straws on top.
 				float bare = (1.0 - white) * (1.0 - smoothstep(0.15, 0.7, px));
