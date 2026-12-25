@@ -1,4 +1,4 @@
-# Result 1225_150532_dungeons_gt8 (part, 2 to come, 16:01 UTC, by GT8)
+# Result 1225_150532_dungeons_gt8 (final, 17:51 UTC, by GT8)
 - branch: claude/prod-mouths-ten@591202b6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -449,4 +449,6 @@ test_mouth_pads:
   ok   W3 the plant: a wall across the way is told
   MOUTHS WALKED: PASS (4 checks, 0 failed)
 ```
+
+**The walks of SEED=2 and SEED=3 had not begun on 591202b6 and are not run here: free.** (cf2d79b1 is newer, 1225_174242.)
 
