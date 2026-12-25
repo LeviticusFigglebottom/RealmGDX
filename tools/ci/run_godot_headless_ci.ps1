@@ -997,6 +997,7 @@ $godotSuites = @(
     @{ Name = "test_beast_places"; Script = "res://world/wild/beasts/tests/test_beast_places.gd" },
     @{ Name = "test_beast_lairs"; Script = "res://world/wild/beasts/tests/test_beast_lairs.gd" },
     @{ Name = "test_places_apart"; Script = "res://tests/wild/test_places_apart.gd" },
+    @{ Name = "test_place_asks"; Script = "res://tests/wild/test_place_asks.gd" },
     @{ Name = "test_country_elders"; Script = "res://tests/wild/test_country_elders.gd" },
     # Cloud T, 25 December 2026: the country's own rows beside suites that never leave Belorgard (docs/cloud/t/COUNTRY_LIST.md on the hub).
     @{ Name = "test_country_companion"; Script = "res://tests/country/test_country_companion.gd" },
