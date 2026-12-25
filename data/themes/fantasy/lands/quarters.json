@@ -141,6 +141,8 @@
     9
    ],
    "common": [
+    "mill_stones",
+    "flail_floor",
     "handcart",
     "water_trough"
    ],
