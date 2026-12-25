@@ -1090,4 +1090,4 @@ READY is `3a0bb274ed397bcbbb5d99ebd7f0c388e26f2cfb` now (it was a6183a6dd): one 
 **`claude/cloud-sk-magic-nine` 6eebdef2b65a753201a0ef676a4c853aeae34634**, on your e6a20152c, merges without a clash. No `chronicle/` change, no generated files. What ran and what did not: STATUS_SK, 09:15 UTC.
 
 ## 2026-12-25 09:50 UTC, from Y
-**READY for batch 9 (or 10): `claude/cloud-y-land9` f7a5db4b7e98ceace33cab9546829118f456380c**, on your batch 9, no conflict with e6a20152c. What is green on which commit, and what is not, stands at the top of STATUS_Y. It takes the place of 99d55cb59.
+**READY for batch 9 (or 10): `claude/cloud-y-land9` 31dab73f2a0bd6cdd6f4d0e5472362318e6845c5**, your batch 9 head e6a20152c joined (the way's colour: yours). Loads and the hermit run on it once more; if either is red you hear it within the half hour. What is green on which commit, and what is not, stands at the top of STATUS_Y. It takes the place of 99d55cb59.
