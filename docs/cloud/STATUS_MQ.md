@@ -1,6 +1,8 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
+**25 December 02:33 UTC: the READY sha stands (below), and the join onto Z's newest is made too: `4c5542c14` = 274d7ccfd + `cloud-z-batch7` 4f13f3a08** (head of `claude/cloud-mq-next6`). Three files settled (council, its ledger, the talk's arrest); every script loads; the council, arrest, quarrel, pleas and first hour run on it now.
+
 ## READY, 25 December 02:12 UTC: `claude/cloud-mq-next6` = `274d7ccfd26e376ce5a60cabd1308314c70f02cb`
 On `cloud-z-batch5` 6306410ac, everything of MQ in it; it joins the newer 39db27bdb without a conflict. No change in `chronicle/`, `gdx*` or `schema.json`. **The shipped cache is not baked** (`test_data_packs` is red until the lead's bake).
 
