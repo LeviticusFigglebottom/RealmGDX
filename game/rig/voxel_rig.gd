@@ -1042,15 +1042,16 @@ func _cloak_hangs(dt: float) -> void:
 		_cloak_turn += 1
 		if _eye_m < CLOAK_EACH_M or _blow > 0.001 or _aim.z > 0.001 or _cloak_turn % CLOAK_TURNS == 0 or _cloak_off.x < 0.0:
 			_cloak_want = _cloak_stands(_cloak_needs(trunk.affine_inverse(), hung, s, maxf(w, room)))
-			if not cloak_in_one and up.y > 0.3:                # he leans back: from the bend down it hangs plumb, not along his back
+			if not cloak_in_one and up.y > 0.3:                # he leans back: it hangs plumb, not along his back
 				var free: Vector3 = s.free
-				var long := (at.y - 2.0 * S - (s.tip as Vector3).y) * (1.0 - CLOAK_BEND)
+				var long := at.y - 2.0 * S - (s.tip as Vector3).y
 				var plumb := minf(long * (-up.dot(free) / up.y - (rest_d.dot(free)) / maxf(-rest_d.y, 0.01)), CLOAK_HEM * S)
-				_cloak_want.x = maxf(_cloak_want.x, (minf(_cloak_want.z, _strap_at.y) if _strap_at.x > 0.0 else _cloak_want.z) + plumb)
+				_cloak_want.z = maxf(_cloak_want.z, plumb * CLOAK_BEND)
+				_cloak_want.x = maxf(_cloak_want.x, plumb if _strap_at.x <= 0.0 else minf(_cloak_want.z, _strap_at.y) + plumb * (1.0 - CLOAK_BEND))
 		# Who gets going has it open before his heel is at it, or the first long step kicks it out in one frame.
 		if dt > 0.0 and is_inside_tree():
 			var gone := global_position.distance_to(_cloak_at)
-			_cloak_goes = lerpf(_cloak_goes, gone / dt if gone < 1.0 else 0.0, minf(dt * 8.0, 1.0))
+			_cloak_goes = lerpf(_cloak_goes, gone / dt if gone < 1.0 else 0.0, minf(dt * 14.0, 1.0))
 			_cloak_at = global_position
 		var opens := 0.0 if astride or cloak_flaps else CLOAK_GOING.x * minf(_cloak_goes / CLOAK_GOING.y, 1.0)
 		# Pushed out at once, it falls back in its own time: with every step it swung out and in by a foot, like a door.
@@ -1060,7 +1061,8 @@ func _cloak_hangs(dt: float) -> void:
 				to += Vector3.ONE * maxf(0.0, _cloak_want.x - _cloak_had) / dt * CLOAK_AHEAD_S
 				to = to.min(_cloak_off + Vector3.ONE * CLOAK_RISE * dt)
 			var falls := _cloak_off.lerp(_cloak_want, 1.0 - exp(-dt / (MOUNT_FALLS_S if _mounts and not cloak_flies else CLOAK_FALLS_S)))
-			_cloak_off = to.max(Vector3(opens * (CLOAK_HELD_OPENS if _strap_at.x > 0.0 else 1.0), opens, opens)).max(falls)
+			var goes := Vector3(opens * (CLOAK_HELD_OPENS if _strap_at.x > 0.0 else 1.0), opens, opens)
+			_cloak_off = to.max(goes if cloak_jerks else goes.min(_cloak_off + Vector3.ONE * CLOAK_RISE * dt)).max(falls)
 		else:
 			_cloak_off = _cloak_want
 		_cloak_had = _cloak_want.x
@@ -1171,14 +1173,15 @@ func _cloak_stands(needs: PackedVector2Array) -> Vector3:
 	if _strap_at.x <= 0.0:
 		for n in needs:
 			if n.x > CLOAK_BEND + 0.02:
-				mid = maxf(mid, n.y * lerpf(1.0, 0.8, (n.x - CLOAK_BEND) / (1.0 - CLOAK_BEND)))
+				mid = maxf(mid, n.y * lerpf(1.0, 0.9, (n.x - CLOAK_BEND) / (1.0 - CLOAK_BEND)))
 		mid = minf(mid, CLOAK_HEM * S)
 		out = maxf(out, mid)
 	var from := minf(mid, _strap_at.y) if _strap_at.x > 0.0 else mid
 	var hem := from
 	for n in needs:
 		if n.x > CLOAK_BEND + 0.02 and n.y > from:
-			hem = maxf(hem, from + (n.y - from) * (1.0 - CLOAK_BEND) / maxf(n.x - CLOAK_BEND, 0.08))
+			var has := FigureBody.CLOAK_HEM_HAS * smoothstep(FigureBody.CLOAK_BENDS.x, FigureBody.CLOAK_BENDS.y, n.x)
+			hem = maxf(hem, from + (n.y - from) * (1.0 - CLOAK_BEND) / maxf(n.x - CLOAK_BEND, 0.08) * (1.0 + has) / maxf(has, 1.0))      # (so much of it goes with the hem there)
 	return Vector3(minf(hem, CLOAK_HEM * S), out, mid)
 
 
