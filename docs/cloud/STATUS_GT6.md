@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 19:56 UTC (running: 1225_193804_worldgen-twenty ways_10_14, 1225_193804_worldgen-twenty ways_15_19, 1225_193804_worldgen-twenty ways_0_4; 1 suites waiting)
+Heartbeat: 2026-12-25 20:10 UTC (running: 1225_195803_weapons_gt6 test_shot_as_drawn, 1225_200704_worldgen-parish_gt6 test_every_script_loads; 4 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
