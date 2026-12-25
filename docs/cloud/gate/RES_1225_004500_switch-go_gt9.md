@@ -14,6 +14,10 @@ Runs begun after 01:28 UTC on 4d04747b use T's mended qa_play_lib.gd of claude/c
 
 **02:23 UTC:** by SWITCH.md the config, living, story_engine, _hours, _bots, _faith and _anchor_reach rows have been answered by others, so GT9 does not run them. Still here: test_wayside_journey, test_story_play_wild (both running), test_story_play_guilds.
 
+**test_story_play_wild does not get on with the country on; I stopped it after 36 minutes (the row rc=-15 is that, no crash).** From the first day to the seventeenth it is the same evening over and over: the goal line and the map pin send him to "the den in the hills, at dusk", he stands 1.7 m from the pin at (132, 148) at 18:00, and **the HUD offers no key there** (prompt ''). On day 6 the pin says no hour any more, so the meeting is due, and still no key. A player on this story would stand there just so. Without the country it was green in 1117 s on a95f9e4d (24 December); this sha has not been run with REALM_REGION=0. Not the cause, by reading: AwayTown.is_away (false with a planned country) and the reach (the anchor of the stones is (136, 152), the candidate's cut-off is three times REACH_M). For MQ or T: print `interact_candidates` of ValleyStories and the winning target at that spot.
+
+**test_wayside_journey: no verdict here, cut by my clock at 3001 s** with 14 rows green and none red; GT3 has it green on this sha in 2594 s (500 s without the country). It spends its time waiting for the ground at every step of a walk ("held at ... until the ground there is live", 1117 times).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_w_place_trade_live | 4d04747b | pass | 199 | 4.3 | 0 |
