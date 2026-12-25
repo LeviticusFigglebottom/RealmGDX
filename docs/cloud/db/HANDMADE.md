@@ -81,7 +81,7 @@ earlier dungeons stay put. The region plan is not touched: its digest is the sam
 | `house_that_counts` | haunted manor, crypt, mausoleum row, ossuary, buried city | 1-3 |
 | `last_shift` | abandoned mine, tor, hillfort, cliff dwellings, obsidian quarry | 2 and deeper |
 | `tower_downward` | ruined tower, necromancer tower, resonance spire | 2 and deeper |
-| `drowned_choir` | sunken temple, overgrown ziggurat, drowned village, oracle cave, sinkhole, buried city | 2 and deeper |
+| `drowned_choir` | sunken temple, drowned village, oracle cave, sinkhole, buried city | 2 and deeper |
 
 The preset brings its own tier. A region only draws depths 1 to 3, so the tier 4 and 5 dungeons stand at its deepest
 mouths. The town and the mouth say how dangerous that is, as they do for any place (`DelveDanger`).
@@ -94,7 +94,7 @@ atlas count, and no chart points at it (`SitePreset.known`). What he has heard i
 Counts Its Dead; `test_db_kinds_e2e` goes in by the mouth's key and reads its name in the prompt. The other two mouths of
 that valley are generated. Over eight made regions of the test (24 mouths) 8 dungeons were hand-made: the House three times,
 Karrow three, the Tower two. The Supper and the Widow's Light need a cave mouth or a sinkhole, the Choir a sunken temple,
-a ziggurat, a sinkhole or a buried city; those stand in other lands than the ones round these towns.
+a sinkhole or a buried city; those stand in other lands than the ones round these towns.
 
 ## The six
 

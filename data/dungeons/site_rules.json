@@ -328,6 +328,30 @@
   }
  },
  "styles": {
+  "hollow_stone": {
+      "doc": "A great geode: dull rock outside, light within. Variants: shell (the hollow in the middle, the way going round it and in at the far side), split (a rift across it, pockets on both sides, the hollow at the back), druse (hollow within hollow, joined by necks).",
+      "variants": {
+        "shell": 3,
+        "split": 2,
+        "druse": 2
+      }
+    },
+  "stepped_mount": {
+      "doc": "A stepped mount seen from within: terraces, each a small step above or below the next. Variants: processional (one great stair up the middle, the terraces opening off it to both sides, the shrine at its head), switchback (each terrace walked to its end before the flight to the next), well (a terrace round a terrace, stepping down to the floor under the light shaft).",
+      "variants": {
+        "processional": 3,
+        "switchback": 2,
+        "well": 2
+      }
+    },
+  "rootwork": {
+      "doc": "Where a blight sits. Variants: heart (its chamber in the middle, a ring about it, roots running out to dead ends), taproot (one great root winding down, lesser ones off it), rot (small holes run together, more crawls than ways).",
+      "variants": {
+        "heart": 3,
+        "taproot": 2,
+        "rot": 2
+      }
+    },
   "axial": {
    "doc": "Processional: a way from the forecourt to the end chamber, chambers off its flanks, few loops. Variants: long_barrow (straight spine, transepts at uneven spacing and length), dog_leg (the way bends twice), one_flank (chambers on one side only), twin_passage (two passages from one forecourt), ring_mound (a ring passage round the central mound chamber), court_cairn (a wide forecourt with flanking cists, a gallery of chambers in series).",
    "variants": {
@@ -427,9 +451,9 @@
   "hard_floor": 1,
   "hard_ceiling": 6,
   "dweller_band": {
-   "doc": "What an ordinary dweller may bring to a site of tier 1..6, whatever its body is worth in the open country: health and the weight of a plain blow at most this (the boss has his own band, bosses.json body_band). The proof bots fell four times in fifty seconds to tier-1 guards with 620 health. A delve setting's damage comes on top.",
-   "health": [80, 125, 160, 210, 280, 370],
-   "damage": [11, 15, 18, 21, 25, 29]
+   "doc": "What an ordinary dweller may bring to a site of tier 1..6, whatever its body is worth in the open country: health and the weight of a plain blow at most this (the boss has his own band, bosses.json body_band). The proof bots fell four times in fifty seconds to tier-1 guards with 620 health. A delve setting's damage comes on top. From tier to tier it is a slope and no cliff (at most half as much health again, a third more damage: test_db_bosses_unit BU17): with 125 health and blows of 15 at tier 2 the same fresh hero who cleared nineteen holds of nineteen at tier 1 cleared fourteen of twenty-three, two of them without a fall.",
+   "health": [80, 100, 130, 180, 260, 370],
+   "damage": [11, 13, 16, 20, 24, 29]
   },
   "weapon_floor": 0.5,
   "weapon_floor_doc": "Below ground no dweller is past all steel: what a cut, a thrust or a crushing blow does to a body that would shrug it off (a haunting) is never less than this share, so a hero without a blessing can still win slowly (ValleySiteDungeons._as_occupants, DelveNumbers.weapon_floor).",

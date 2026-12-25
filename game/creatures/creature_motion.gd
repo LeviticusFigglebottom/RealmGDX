@@ -206,8 +206,9 @@ func begin() -> void:
 
 
 ## Adds a clip at `phase` (0..1 of its cycle, or of its length when it plays once). `sweep` is how far (voxels) the
-## ground passes under a foot in one stance (INF: the clip's own stride), `turn` how far it turns (radians).
-func add(c: Clip, phase: float, w := 1.0, sweep := INF, turn := 0.0) -> void:
+## ground passes under a foot in one stance (INF: the clip's own stride), `turn` how far it turns (radians), `down` the share
+## of the cycle a foot is down (below 0: the clip's own).
+func add(c: Clip, phase: float, w := 1.0, sweep := INF, turn := 0.0, down := -1.0) -> void:
 	if w <= 0.0005:
 		return
 	for e: Array in c.pose:
@@ -228,19 +229,20 @@ func add(c: Clip, phase: float, w := 1.0, sweep := INF, turn := 0.0) -> void:
 		for i in legs.size():
 			foot[i] += c.feet[i] * w
 		return
-	var len := c.stride / (S * size) * c.duty if sweep == INF else sweep
+	var duty := c.duty if down <= 0.0 else down
+	var len := c.stride / (S * size) * duty if sweep == INF else sweep
 	for i in legs.size():
 		var s := fposmod(phase - c.contact[i], 1.0)
 		var at := 0.0                        # +0.5 at landing .. -0.5 at leaving
 		var up := 0.0
 		var pt := 0.0
-		if s < c.duty:
-			var u := s / c.duty
+		if s < duty:
+			var u := s / duty
 			at = 0.5 - u
 			pt = c.tuck * 0.35 * pow(maxf(0.0, (u - 0.72) / 0.28), 2.0)     # rolling over the toe
 		else:
-			var u := (s - c.duty) / (1.0 - c.duty)
-			var m := -0.55 * (1.0 - c.duty) / c.duty
+			var u := (s - duty) / (1.0 - duty)
+			var m := -0.55 * (1.0 - duty) / duty
 			var u2 := u * u
 			var u3 := u2 * u
 			at = (2.0 * u3 - 3.0 * u2 + 1.0) * -0.5 + (u3 - 2.0 * u2 + u) * m + (-2.0 * u3 + 3.0 * u2) * 0.5 + (u3 - u2) * m

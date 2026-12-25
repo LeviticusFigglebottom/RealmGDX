@@ -769,11 +769,13 @@ func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 	var hb := body(slot, hid)
 	if hb == null:
 		return Vector3.INF
-	var c := hb.global_position
 	var f := hb.forward()
 	var r := Vector3(f.z, 0.0, -f.x)
-	if toward.dot(r) > 0.0:
-		r = -r
+	return _spot_by(hb, hb.global_position, f, -r if toward.dot(r) > 0.0 else r)
+
+
+## The same, were she at `c` with her head toward `f`.
+func _spot_by(hb: HorseBody, c: Vector3, f: Vector3, r: Vector3) -> Vector3:
 	var side := MountData.rf("dismount_side_m", 1.2)
 	var cands: Array[Vector3] = [c - r * side, c + r * side, c - r * (side + 0.6), c + r * (side + 0.6),
 		c - f * (HorseBody.BODY_HALF + 1.0), c + f * (HorseBody.BODY_HALF + 1.0),
@@ -808,6 +810,39 @@ func _floor_at(p: Vector3, near_y: float) -> float:
 	return maxf(gy, float((hit["position"] as Vector3).y)) if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.6 else gy
 
 
+const PLACE_M := 12
+const PLACE_WAYS := 16
+
+
+## Where she stands he cannot get down: the nearest place where he could that she can walk straight to. {way: &"ahead" | &"left" |
+## &"right" | &"behind", dir: Vector3, dist: m}, or {} when there is none within PLACE_M.
+func place_near(hb: HorseBody) -> Dictionary:
+	var best := {}
+	var kept := [hb._wet_at, hb.balked, hb._last_grade, hb._last_front]
+	for k in PLACE_WAYS:
+		var a := TAU * float(k) / PLACE_WAYS
+		var d := Vector3(sin(hb.heading + a), 0.0, cos(hb.heading + a))
+		var r := Vector3(d.z, 0.0, -d.x)
+		var p := hb.global_position
+		for m in range(1, PLACE_M + 1):
+			if m >= int(best.get("dist", PLACE_M + 1)) or hb._blocked_along(d, 1.0, p) != &"":
+				break
+			p += d
+			p.y = terrain.ground_y(p.x, p.z)
+			if _spot_by(hb, p, d, r) != Vector3.INF:
+				var off := wrapf(a, -PI, PI)
+				best = {"way": &"ahead" if absf(off) < 0.8 else &"behind" if absf(off) > 2.35 else &"left" if off > 0.0 else &"right", "dir": d, "dist": m}
+				break
+	hb._wet_at = kept[0]
+	hb.balked = kept[1]
+	hb._last_grade = kept[2]
+	hb._last_front = kept[3]
+	return best
+
+
+static var hillside := true           # (a test sets it to false to show what it was: the hill itself took the room)
+
+
 func _room_at(q: Vector3, hb: HorseBody) -> bool:
 	if not is_inside_tree():
 		return true
@@ -815,7 +850,8 @@ func _room_at(q: Vector3, hb: HorseBody) -> bool:
 	if space == null:
 		return true
 	# From the knee up: on a bank of single voxels the next step touched a body that stood right on this one, and there was never room.
-	var knee := 0.35
+	# On a hill of 35 degrees the whole body from the ground up had room nowhere: the slope itself took it.
+	var knee := 0.35 if hillside else 0.0
 	var cap := CapsuleShape3D.new()
 	cap.radius = RigActor.RADIUS
 	cap.height = RigActor.HEIGHT - knee
@@ -837,7 +873,8 @@ func dismount(slot: int, force := false) -> Dictionary:
 	var at := dismount_spot(slot, a.last_hit.get("push", Vector3.ZERO) as Vector3 if struck else Vector3.ZERO)
 	if at == Vector3.INF:
 		if not force:
-			_toast(MountData.prompt("no_room"))
+			var there := place_near(hb)
+			_toast(MountData.prompt("no_room" if there.is_empty() else "no_room_%s" % there["way"]))
 			return {"ok": false, "error": "no_room"}
 		at = hb.global_position + Vector3(0.0, 0.1, 0.0)
 	var hips_before := _hips_world(a) if a != null else Vector3.ZERO
@@ -1614,6 +1651,7 @@ func _physics_process(dt: float) -> void:
 			_restore_camera(slot)
 		else:
 			_react_residents(hb)
+			hb.folk_pace = _folk_pace(hb, a)
 			_ridden(slot, String(riding[slot]), hb, dt)
 	_accum += dt
 	if _accum >= TICK_S:
@@ -1682,6 +1720,35 @@ func _react_residents(hb: HorseBody) -> void:
 			var minute := res.clock.minute_of_day() if res.clock != null else 0
 			if RealmRng.draw_chance(res.world_seed, a.eid, RealmRng.STREAM_CNT_TEXT, minute, 0x4D0 + (int(a.t) & 0xFF), MountData.rf("remark_chance", 0.45)):
 				_remark(res, a, hb)
+
+
+const FOLK_SEEN_M := 24.0            # from the full gallop to a walk takes her eighteen
+
+
+## The most that people on foot in her way let her go, m/s (INF: nobody is). With a weapon in his hand he drives her on.
+func _folk_pace(hb: HorseBody, a: RigActor) -> float:
+	if hb.speed < 1.0 or a.weapon != null and a.rig != null and not a.rig.stowed:
+		return INF
+	var hp := Vector2(hb.global_position.x, hb.global_position.z)
+	var fwd := Vector2(hb.forward().x, hb.forward().z)
+	var best := INF
+	var res := _residents()
+	if res != null:
+		for g: ValleyResidents.Agent in res.agents:
+			if (g.phase == ValleyResidents.PH_AT or g.phase == ValleyResidents.PH_WALK) and g.seat_id == "":
+				best = minf(best, _in_way(Vector2(g.pos.x, g.pos.z) - hp, fwd, 1.4))
+	var life := ValleyLife.of(host) if host != null and host.has_meta(ValleyLife.META) else null
+	var rl: RoadLife = life.provider("roadlife") as RoadLife if life != null else null
+	if rl != null:
+		for p: Dictionary in rl.near():
+			if p.has("pos"):
+				best = minf(best, _in_way(Vector2((p["pos"] as Vector3).x, (p["pos"] as Vector3).z) - hp, fwd, 2.4))      # a party walks abreast
+	return best
+
+
+static func _in_way(to: Vector2, fwd: Vector2, half: float) -> float:
+	var along := to.dot(fwd)
+	return HorseBody.pace_for(along, to.cross(fwd), half) if along < FOLK_SEEN_M else INF
 
 
 func _remark(res: ValleyResidents, a: ValleyResidents.Agent, hb: HorseBody) -> void:
@@ -2004,6 +2071,7 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		if h.get("keep") is Dictionary:         # a save from before her keep: she starts fed and shod today
 			_keep["%d:%s" % [slot, hid]] = ValleyHorseKeep.read(h["keep"])
 		hb.stamina = ValleyMountSave.horse_stamina(h)
+		hb.winded = hb.stamina <= MountData.rf("winded_at", 30.0)
 		hb.blown = hb.stamina < MountData.rf("blown_until", 35.0) and hb.stamina <= 0.0
 		match String(h["state"]):
 			"stabled":
