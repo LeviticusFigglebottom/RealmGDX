@@ -4,6 +4,8 @@
 
 **Taken by GT9, 11:55 UTC: test_shot_as_drawn, test_every_script_loads.** What is not named here is free.
 
+**test_shot_as_drawn is red in 16 rows, two patterns:** AS1, standing and looking down (6.4 degrees off its way at the most) and as low as the lens goes (13.1), each 0.0 at the loose; the "why" lines say the mark lies on the ground 1.5 to 3.4 m before him there. AS9, past three trunks: the mark leaps by 13 degrees while the arrow turns by under 2 in a frame, and at some of the looses it is still 1.3 to 3.3 off. AS1 at the lowest has gone red by chance on older trees too (GT9, 1224_213831); AS1 "down" and AS9 have not that I know. The failing lines whole are below. test_every_script_loads is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_shot_as_drawn [--fixed-fps 60] | e736eda8 | **FAIL** rc=16 | 376 | 4.6 | 0 |
