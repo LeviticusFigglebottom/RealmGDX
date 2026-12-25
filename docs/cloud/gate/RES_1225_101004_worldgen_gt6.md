@@ -1,12 +1,14 @@
-# Result 1225_101004_worldgen_gt6 (part, 3 to come, by GT6)
+# Result 1225_101004_worldgen_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-worldgen-kept-nine @ 29f563fe; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_country_settings (and with -- plant=unmarked), test_wild_country_nests, test_wild_country_places, test_region_lay, 10:12 UTC. **What is not named here is free.**
 
 **test_country_settings: green, all six presets (223 s). With `plant=unmarked`: RED, as it must be (227 s), and for the right reason:** the journeys of `daggerfall_classic` (birch_hills, 6 dungeons) and `dark_age` (deepwood, 2 dungeons) open with other dungeons behind the same mouths, for instance site_5: `sunken_temple` / `temple_steps` now, `sink_pit` when it was begun. In the four other presets the plant changes nothing, so those four could not have told; two are enough for the row to bite.
 
 Also taken, 11:07 UTC: test_dungeon_roster.
+
+**Free for all again, 11:16 UTC (not begun here):** test_wild_country_places; test_dungeon_roster
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
