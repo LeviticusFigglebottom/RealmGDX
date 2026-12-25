@@ -73,7 +73,10 @@ func _run() -> void:
 					var box := Rect2(rec["pos"], Vector2.ZERO)
 					for o2: Dictionary in parts:
 						box = box.expand(o2["pos"])
-						print("PART %s %s '%s' %s, %d houses, %.0f m off" % [sv, o2["hamlet_id"], o2.get("name", ""), (o2.get("quarters", [{}]) as Array)[0].get("kind", ""), (o2["buildings"] as Array).size(), (o2["pos"] as Vector2).distance_to(rec["pos"])])
+						var hq: Dictionary = (o2.get("quarters", [{}]) as Array)[0] if not (o2.get("quarters", []) as Array).is_empty() else {}
+						var hm2: Dictionary = (d.plan["hamlets"] as Array).filter(func(h2: Dictionary) -> bool: return String(h2["id"]) == String(o2["hamlet_id"]))[0]
+						print("PART %s %s '%s' of %s|%s|%s|%d souls|%d houses|lives by %s|lies %s|common %s|%.0f m off" % [sv, o2["hamlet_id"], o2.get("name", ""), o2.get("of", "-"), o2["tier"], hq.get("kind", "no quarter"), int(hm2["population"]),
+							(o2["buildings"] as Array).size(), o2["trade"], hq.get("lies", ""), (hq.get("common", {}) as Dictionary).get("type", ""), (o2["pos"] as Vector2).distance_to(rec["pos"])])
 					M = 0.5
 					_picture(d, rec, out.path_join("parish_s%s_%s.png" % [sv, rec["hamlet_id"]]), maxf(box.size.x, box.size.y) + 130.0, parts, box.get_center())
 					M = 0.125

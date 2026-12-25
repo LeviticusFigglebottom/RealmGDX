@@ -290,7 +290,7 @@ static func ground(b: SettlementCity.Build, sp: Dictionary, tier: String, wealth
 	if (rule(b.r, tier) as Dictionary).has("forms") and not paving.is_empty():      # the ways through it are of the same stone
 		mat = String(paving[clampi(wealth + 1, 0, paving.size() - 1)])
 	if sp.has("ground") and (wealth < 3 or tier == "hamlet"):      # a quarter's own (lands/quarters.json); nobody paves a log yard, however rich
-		mat = String(sp["ground"]) if sp["ground"] == "" or F.Mat.has(String(sp["ground"])) else "GRAVEL"
+		mat = String(sp["ground"]) if sp["ground"] == "" or F.Mat.has(String(sp["ground"])) else "DIRT"
 	sp["mat"] = mat
 	var m := float(int(F.Mat.get(mat, -1))) if mat != "" else -1.0
 	var big := (sp["rect"] as Rect2).size.length() > 45.0
@@ -552,7 +552,9 @@ static func furnish(b: SettlementCity.Build, sp: Dictionary, tier: String, pf: D
 	cx.lap("square: paths, beside")
 	# ---- what its trade leaves there: by its own workplace, or at the end of the row, never in the open
 	for want: String in folk.get("things", []):
-		var stands := false
+		var stands := _by_shore(st, want)
+		if stands:
+			continue
 		for bd3: Dictionary in _by_name(fronts, folk.get("at", [])):
 			stands = _by_door(st, bd3, want)
 			if stands:
@@ -583,6 +585,23 @@ static func furnish(b: SettlementCity.Build, sp: Dictionary, tier: String, pf: D
 							st.put(lamp, lp, -out, "way")
 							break
 	return st.pieces
+
+
+## At a landing: beside the way to the jetty, where its boards begin.
+static func _by_shore(st: Stand, type: String) -> bool:
+	if not st.sp.has("shore"):
+		return false
+	var at: Vector2 = st.sp["shore"][0]
+	var d: Vector2 = st.sp["shore"][1]
+	var x := Vector2(-d.y, d.x)
+	var h := st.half(type)
+	for back in 10:
+		for side: float in [1.0, -1.0]:
+			var p := at + x * side * (1.7 + h.x) - d * (h.y + 0.4 + float(back) * 0.75)
+			if st.can(type, p, d, 0.5, 0.3, true):
+				st.put(type, p, d, "shore")
+				return true
+	return false
 
 
 ## The well where the ways meet, its trough beside it, both on wet stones with a path to the road.
@@ -691,13 +710,14 @@ static func _open_middle(st: Stand, type: String, dir: Vector2) -> Vector2:
 			for s: Array in st.stood:
 				d = minf(d, (s[0] as Vector2).distance_to(p) - (s[2] as Vector2).y - 1.0)
 			d -= p.distance_to(rc.get_center()) * 0.04
-			if d > maxf(h.x, h.y) + 0.6:
+			if d > maxf(h.x, h.y) + (0.2 if st.sp.has("common") else 0.6):
 				all.append([d, p])
 		x += 1.0
 	all.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else (a[1] as Vector2) < (b[1] as Vector2))
-	for q: Array in all:
-		if st.can(type, q[1], dir, 0.6, 0.5):
-			return q[1]
+	for roomy: Vector2 in ([Vector2(0.6, 0.5), Vector2(0.3, 0.3)] if st.sp.has("common") else [Vector2(0.6, 0.5)]):      # (a quarter's own thing stands, if a little closer)
+		for q: Array in all:
+			if st.can(type, q[1], dir, roomy.x, roomy.y):
+				return q[1]
 	return Vector2.INF
 
 

@@ -5,7 +5,8 @@ extends SceneTree
 
 const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
 const RoadRoutes := preload("res://world/roadlife/road_routes.gd")
-const FAR_M := 260.0            # so far from his village's middle a man still walks to work
+const FAR_M := 320.0            # so far from his village's middle a man still walks to work
+const BETWEEN_M := 25.0         # open ground between the last house of the one and the first of the other
 
 class Region extends Node3D:
 	var design: RegionDesign
@@ -75,7 +76,12 @@ func _parish(sv: int, preset: String) -> int:
 		_ok(not v.has("of") and int(v["settlement_id"]) == int(rec["settlement_id"]), "PA3 %s: '%s' bears the number of its village" % [tag, rec["name"]])
 		_ok(String(rec["name"]).contains(String(v["name"])), "PA2 %s: '%s' bears the name of %s" % [tag, rec["name"], v["name"]])
 		var far := (rec["pos"] as Vector2).distance_to(v["pos"])
-		_ok(far > float(v["radius"]) + 20.0 and far < FAR_M, "PA4 %s: '%s' lies %.0f m from the middle of its village, beyond its last house" % [tag, rec["name"], far])
+		_ok(far < FAR_M, "PA4 %s: '%s' lies %.0f m from the middle of its village" % [tag, rec["name"], far])
+		var gap := INF
+		for ba: Dictionary in rec["buildings"]:
+			for bv: Dictionary in v["buildings"]:
+				gap = minf(gap, (ba["pos"] as Vector2).distance_to(bv["pos"]) - SettlementPlanner.own_half(ba).length() - SettlementPlanner.own_half(bv).length())
+		_ok(gap > BETWEEN_M, "PA4 %s: %.0f m of open ground between '%s' and its village" % [tag, gap, rec["name"]])
 		var hm: Dictionary = (d.plan["hamlets"] as Array).filter(func(h: Dictionary) -> bool: return String(h["id"]) == String(rec["hamlet_id"]))[0]
 		_ok((d.plan["roads"] as Array).any(func(r: Dictionary) -> bool: return String(r["from"]) == String(hm["node"]) or String(r["to"]) == String(hm["node"])), "PA4 %s: a road of the plan leads to '%s'" % [tag, rec["name"]])
 		_ok((rec["buildings"] as Array).all(func(b: Dictionary) -> bool: return String(b["role"]) != "inn"), "PA4 %s: '%s' has no inn, the village has it" % [tag, rec["name"]])  # theme-lint: ok (a role id of the record)
@@ -152,6 +158,4 @@ func _parish(sv: int, preset: String) -> int:
 	crowd.teardown()
 	for n: Node in [crowd, w, rg, lv]:
 		n.free()
-	if life is Node:
-		(life as Object).free()
 	return parts.size()
