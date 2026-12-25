@@ -1,1 +1,0 @@
-{"req": "1225_095649_people-walk_gt3", "name": "test_land_dress", "wt": "/home/user/w/zb9", "cmd": "exec $G --headless --path game --script res://people/tests/test_land_dress.gd", "guard": 2700, "mem": 3.3}

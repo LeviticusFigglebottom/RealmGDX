@@ -415,5 +415,9 @@
  "1225_101701_weapons_gt3": {
   "branch": "claude/prod-weapons-probe",
   "commit": "e0d308f2b"
+ },
+ "1225_102607_creatures-hill_gt3": {
+  "branch": "claude/prod-creatures-hill",
+  "commit": "0ce26e182"
  }
 }

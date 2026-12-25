@@ -1,1 +1,0 @@
-{"req": "zz_gt3_probe", "name": "wiring", "wt": "/home/user/w/quick", "cmd": "exec $G --headless --path game --script res://scenes/tests/zz_gt3_playable_world_wiring.gd", "guard": 900, "mem": 5.3}
