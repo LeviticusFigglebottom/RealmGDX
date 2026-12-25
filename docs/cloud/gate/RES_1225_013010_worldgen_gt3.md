@@ -1,0 +1,1 @@
+# Result 1225_013010_worldgen_gt3 (final, GT3): answered in RES_1224_000708_worldgen_gt3.md. 6f49b6927 "Join batch 2" moved the two trees: 48dea1b85 holds both pins, 6f49b6927 and 800d2654b have e49e11a9e773e9be/11126 and 958a15b216946b3b/6196.
