@@ -137,3 +137,4 @@
 - heartbeat 2026-12-25 02:16 UTC: running sf.BASE_REGION_0_test_story_play_crown sf.again_test_story_play_faith; 8 parts waiting
 - heartbeat 2026-12-25 02:32 UTC: running y2.test_db_posts_e2e y2.test_delve_e2e y2.test_door_in_a_fight; 8 parts waiting
 - heartbeat 2026-12-25 02:48 UTC: running sf.again_test_story_play_war sf.test_story_play_wild; 25 parts waiting
+- heartbeat 2026-12-25 03:04 UTC: running sf.again_test_story_play_wild v5.build_1; 20 parts waiting
