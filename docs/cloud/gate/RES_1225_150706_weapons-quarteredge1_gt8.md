@@ -1,10 +1,11 @@
-# Result 1225_150706_weapons-quarteredge1_gt8 (part, 2 to come, 15:20 UTC, by GT8)
+# Result 1225_150706_weapons-quarteredge1_gt8 (part, 1 to come, 15:23 UTC, by GT8)
 - branch: claude/prod-slopes-edges@da9ace18; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_every_script_loads | PASS | 0 | 105 | 0 | 0 |
 | test_post_rail | PASS | 0 | 68 | 0 | 0 |
+| test_quarter_edge_places | PASS | 0 | 279 | 0 | 0 |
 | test_settlement_doors | **FAIL** | 1 | 194 | 0 | 0 |
 | test_settlement_dress | **FAIL** | 1 | 128 | 0 | 0 |
 
@@ -15,6 +16,11 @@
 **test_post_rail** (rc=0, 68 s)
 ```
 SUMMARY test_post_rail: 14 checks, 0 failed
+```
+
+**test_quarter_edge_places** (rc=0, 279 s)
+```
+SUMMARY test_quarter_edge_places: 0 failed
 ```
 
 **test_settlement_doors** (rc=1, 194 s)
