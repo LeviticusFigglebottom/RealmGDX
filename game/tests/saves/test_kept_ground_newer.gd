@@ -121,7 +121,17 @@ func _run() -> void:
 	_ok(lost.is_empty(), "the three things on the ground where they lay %s" % str(lost))
 	var camp_now := ValleySellswords.of(back).camp_pos()
 	_ok(camp_now.distance_to(camp) < NEAR_M and _firm(back, camp_now), "the sellswords' camp where it was (%s, was %s)" % [camp_now, camp])
-	_ok(Kept.places(back) == places, "%d houses, landmarks and things of the valley where they were" % places.size())
+	for _i in 90:      # the lord's bench, his stocks, the tax notice and the rampart are stood a few ticks after the valley opens
+		await physics_frame
+	var places_now := Kept.places(back)
+	var moved: Array[String] = []
+	for k: Variant in places:
+		if places_now.get(k) != places[k]:
+			moved.append("%s: %s, was %s" % [k, places_now.get(k), places[k]])
+	for k: Variant in places_now:
+		if not places.has(k):
+			moved.append("%s: new" % k)
+	_ok(moved.is_empty(), "%d houses, landmarks and things of the valley where they were %s" % [places.size(), str(moved.slice(0, 6))])
 	await Lib.close(self, back)
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
