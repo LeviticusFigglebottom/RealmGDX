@@ -619,3 +619,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 04:41 UTC: heartbeat (running: 1225_041217_creatures_gt3 probe_fossil_in_the_snows.run2, 1225_043721_perf-life8_gt3 test_place_bodies_stand; 2 waiting)
 - 2026-12-25 04:44 UTC: GT3 takes of 1225_044127_motion-ride (35658503): test_saddle_fight test_valley_saddle test_valley_mounts. Results in RES_1225_044127_motion-ride_gt3.md.
 - 2026-12-25 04:44 UTC: GT3 takes of 1225_044127_motion-ride (35658503): test_saddle_fight test_valley_saddle test_valley_mounts test_dismount_hillside test_ride_beats_running test_we_horse_unit test_we_horse_keys test_n_horse_e2e. Results in RES_1225_044127_motion-ride_gt3.md.
+- 2026-12-25 04:44 UTC: GT3 takes of 1225_044249_creatures (e594adaf): test_beast_places test_place_bodies:lane=cr test_beast_lairs test_place_bodies_walk:lane=cr test_place_bodies_stand. Results in RES_1225_044249_creatures_gt3.md.
