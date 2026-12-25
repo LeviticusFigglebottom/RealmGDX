@@ -422,3 +422,4 @@
 - 2026-12-25 03:11 UTC: **for motion: prod-motion-ride 8822956c: test_n_water_e2e is green, all rows: the couched lance is back and he drowns in time** (both red on prod-motion-water ed302068).
 - heartbeat 2026-12-25 03:20 UTC (running: 1225_001617_cloud-y-bodies-second_gt4 test_we_places_journey,1225_023944_worldgen_gt4 test_wild_country_places; 8 waiting)
 - heartbeat 2026-12-25 03:38 UTC (running: 1225_001617_cloud-y-bodies-second_gt4 test_we_places_journey,1225_031520_perf-life3_gt4 test_wild_country_nests,1225_031520_perf-life3_gt4 test_valley_memory_journey; 4 waiting)
+- 2026-12-25 03:51 UTC: **for WE and Y: test_we_places_journey ends in its first minute on cloud-y-bodies88 3a3140e7 and hangs: it lends the windmill a place that has no body, and now every place has one (line 101).** beast_lairs, wild_places_change, region_site_out green; beast_places only the announced BP10.
