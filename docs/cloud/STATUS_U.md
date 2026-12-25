@@ -1,5 +1,57 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
+## HANDOFF 25 Dec, 21:08 UTC: finished and paused on the owner's word (this one counts; what stands below it is older)
+
+**(a) Branches, newest first**
+| Branch | Full sha | On what | State |
+| --- | --- | --- | --- |
+| `claude/cloud-u-eleven` | `02d743e6b38bb6df7861a50dbfd68ae969421a5f` | batch 10 `2671836802` + `cloud-u-ten` + `cloud-u-own-war`, joined without a conflict | **WIP**, for batch 11. **`chronicle/` changed: rebuild the DLLs first** |
+| `claude/cloud-u-forbid` | `e48b868dd31116369ebe58e01518f3082a3bab66` | batch 10 `2671836802` | one test file, for the last build (told to Z 20:43 UTC) |
+| `claude/cloud-u-own-war` | `a2e17e5828a4c5a4d91aa6f277ac6cd862b0db66` | batch 10 | READY: A Land at War begins in his own realm's war |
+| `claude/cloud-u-ten` | `699be491d3ce050734a49e228e47ca60fa02e573` | batch 10 | READY: trade roads, city and seat, small words, war seeds, W's join10 |
+
+All older `cloud-u-*` branches are inside these or in batch 9/10. Nothing lives only in a container.
+
+**What `cloud-u-eleven` adds**
+1. **The collector (AUDIT_11 row 7).** Who never met him owes nothing for that visit; the next one asks anew, once. Who saw the roll and gave no answer has it written down, as before. The last row is "Walk off", "... will take it as a refusal"; closing the card by Esc says the same. A refusal costs by its sum: the whole (80 of regard, five points of unrest) from 50 copper on, a tenth for 5 copper, more for who refused before (`refuse_whole_cp` in `realm_collectors.json`). For that `OP_P_TAX` takes a share in `a0` of a refusal (0 = the whole, as in old journals; SIM_CONTRACT 20.10). **With old DLLs a refusal is turned away as `bad_amount` and never reaches the realm.**
+2. **The fair (row 6).** No clock was off: the fair stood on the market day nearest the feast, under the feast's name. It stands on the feast's own first day now and the traders come for it. Where the town votes on that day or the next, it is the nearest market day under the season's own name. In a begun journey a fair can move by up to three days.
+3. **The goal line of A Land at War** lost the serjeant where names are long; the war and the man stand in one sentence now.
+4. `test_laws_journey` FORBID: he casts where nobody is within reach.
+
+**(b) Proved, on what**
+| Suite | Result | On |
+| --- | --- | --- |
+| `test_every_script_loads` | green | 6e52220751 |
+| `test_town_fair_day` 14/14 (played by keys to a fair and past it) | green | 6e52220751 |
+| `test_town_fair` 17/17, `test_laws_journey` whole | green | the tree just before 6e52220751 |
+| `test_m_collectors_live` whole, with planted faults | green | the tree before that; the collector's code has not changed since |
+| `chronicle_ci`: all portable gates, goldens and goldens-long 18/18 unchanged | green | 6e52220751 |
+| theme, voice, public, op, signal_fit, l10n (strict, keys, literals), save_audit, fork_drift, raw_rng | green | 6e52220751 |
+| datalint | 0 errors | dcb40e1a36 |
+| `test_stop_and_ask_tithe` | 11/11 green | 6e52220751 |
+| `test_war_first_minutes` (new) | seed 19: FM1, FM2, FM3, FM5 green; FM4 (its control at peace) still running as I write | 02d743e6b3 |
+
+- **Seen red once, and why:** `test_stop_and_ask_tithe` waited in vain for the collector while four heavy processes shared this machine (its wait is 240 s of the wall clock, and the start alone took 252 s). Run with less beside it, the same row passed.
+- **Test rows I changed, to be judged:** FA1 (a feast's fair on the feast's day, no longer always on a market day), FA9 (many fairs, no longer every one, share the council's evening), FD10 (the next market day, not seven nights on), C6/C6T (absence owes nothing; the price by the sum), TITHE ("worse of you" instead of "Unrest").
+- **Never run on `cloud-u-eleven`:** every siege, enlisting, town, board and rumour row, the six war presets, `test_stop_and_ask_toll`, `test_every_card` and `test_text_fit_world_cards` (the collector's card has longer words now), `data_tools_ci` as a whole, Windows, a card. Nothing was looked at in a picture.
+
+**(c) Next, in this order**
+1. Rebuild the DLLs, then the rows of "never run" on `cloud-u-eleven`; first `test_every_card`, `test_text_fit_world_cards`, `test_stop_and_ask_toll`, `test_town_feast`, `test_town_market_day`. Then READY for batch 11.
+2. T's list of 25 Dec 14:05 UTC: war presets CITIES, OLD and DARK were red on batch 9. Not looked at since; they may want other worlds.
+3. For the PC's eye: a mule train at ten in the morning; every load looks like the same pack.
+
+**Decisions of the lead that hold:** own-war goes into batch 11; the absent owe nothing; 5 coppers never cost 80; the fair belongs to the feast's day; the law's change is told once by one person, the rest on the board.
+**For the lead to decide:** whoever keeps out of the collector's way pays no tax at all now. That is the rule as ordered; a long-lived journey may want a letter after the third missed visit.
+
+**(d) Traps of this lane**
+- A country game takes 3 to 3.7 GB. Two at once fit in 16 GB, a third with a compiler beside it is killed (exit 137 is that, not a red row).
+- `data_tools_ci` wants scipy and about 30 minutes. `SCRIPT ERROR`s are in the log, not in the exit code: a suite can end 0 of 0 with exit 0.
+- The hub branch moves every few seconds: pull with rebase and push again in a loop.
+- Do not edit the tree a queue of tests is reading.
+- `ValleyFirstHour.whole` keeps only whole sentences up to 96 letters: put what he can do into the first.
+
+**(e) Who waits for U:** Z for nothing more in the last build but `cloud-u-forbid`; batch 11 waits for (c) 1. W, X, QA: nothing open that I know of.
+
 ## HANDOFF 23 Dec (written 20:05 UTC; kept true from here on)
 **25 Dec 20:11 UTC: new U session started.** `claude/cloud-u-eleven` = `cloud-u-ten` + `cloud-u-own-war` + batch 10 2671836802, joined without a conflict; toolchain is being built. In order: AUDIT_11 row 7 (the collector) and row 6 (the fair before its feast), `test_laws_journey` FORBID, the first ten minutes of A Land at War in a small town, then the town, board, law and siege rows that never ran on the join.
 **25 Dec 20:42 UTC: `claude/cloud-u-eleven`, WIP, written and first runs green; about 35 rows run now.** (1) AUDIT_11 row 7: who never met the collector owes nothing; the row is "Walk off: he will take it as a refusal", and closing the card says so; a refusal costs by its sum (the whole from 50 copper on, five copper a tenth: 8 of regard, not 80). **`chronicle/` changed** (`OP_P_TAX`: the share of a refusal): the PC rebuilds the DLLs; with the old ones a refusal does not reach the realm. (2) Row 6: no clock was off, the fair stood on the market day nearest the feast; it stands on the feast's own day now, and the traders come for it. (3) `test_laws_journey` FORBID green, the whole journey with it. (4) A Land at War in a town of 899 (seed 19): refugee, serjeant and levy are there, but the goal line had lost the serjeant where the names are long ("Belilgard is at war with Torilwick." and no more); he comes first now.
