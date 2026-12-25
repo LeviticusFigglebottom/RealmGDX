@@ -48,15 +48,33 @@ static func list_words(ids: Array) -> String:
 
 # ------------------------------------------------------------------ who teaches in a place
 
-## Every teacher of `town` (TownLife.towns: the town, its businesses), its people in `residents` (a cast's). The same on every run of this world.
-static func plan(seed: int, town: Dictionary, businesses: Array, residents: Array) -> Array[Dictionary]:
+## The teachers of a whole country, by place: {sid: plan}. `places`: [{town, businesses, residents}]. The small places first, and each takes
+## before all what no other place has yet: the next village teaches something else.
+static func plan_all(seed: int, places: Array) -> Dictionary:
+	var order := places.map(func(e: Dictionary) -> Array: return [TownCatalog.tier_index(String(e["town"]["tier"])), int(e["town"].get("entity", 0)), e])
+	order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
+	var out := {}
+	var near := {}
+	for row: Array in order:
+		var e: Dictionary = row[2]
+		var p := plan(seed, e["town"], e["businesses"], e["residents"], near)
+		out[String(e["town"]["sid"])] = p
+		for t: Dictionary in p:
+			for s: String in t["skills"]:
+				near[s] = true
+	return out
+
+
+## Every teacher of `town` (TownLife.towns: the town, its businesses), its people in `residents` (a cast's); `near`: {skill: true} taught in
+## another place already. The same on every run of this world.
+static func plan(seed: int, town: Dictionary, businesses: Array, residents: Array, near: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var tier := String(town.get("tier", ""))
 	var t: Dictionary = (rules().get("tiers", {}) as Dictionary).get(tier, {})
 	if t.is_empty() or not bool(town.get("own_people", false)):
 		return out
 	if tier == "hamlet":
-		var one := _one_of(seed, town, residents, t)
+		var one := _one_of(seed, town, residents, t, near)
 		if not one.is_empty():
 			out.append(one)
 		return out
@@ -73,13 +91,25 @@ static func plan(seed: int, town: Dictionary, businesses: Array, residents: Arra
 		if b.is_empty():
 			continue
 		used[String(b["bid"])] = true
-		(dark if bool(s.get("dark", false)) else lots).append([RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_LIFE, SALT + i, 0), i, s, b])
+		var lot := RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_LIFE, SALT + i, 0)
+		if (t.get("always", []) as Array).has(String(s["id"])):
+			lot -= 2.0
+		elif (s["skills"] as Array).all(func(k: String) -> bool: return near.has(k)):
+			lot += 1.0
+		(dark if bool(s.get("dark", false)) else lots).append([lot, i, s, b])
 	lots.sort()
 	dark.sort()
 	var taught := {}
-	for row: Array in lots.slice(0, int(t["most"])) + dark.slice(0, int(rules().get("most_dark", 1))):
+	var busy := {}                       # one person, one school
+	var left := {false: int(t["most"]), true: int(rules().get("most_dark", 1))}
+	for row: Array in lots + dark:
 		var s2: Dictionary = row[2]
 		var b2: Dictionary = row[3]
+		var night := bool(s2.get("dark", false))
+		if int(left[night]) <= 0 or busy.has(String(b2["keeper"])):
+			continue
+		left[night] = int(left[night]) - 1
+		busy[String(b2["keeper"])] = true
 		var skills: Array = (s2["skills"] as Array).filter(func(k: String) -> bool: return not taught.has(k))
 		for k2: String in skills:
 			taught[k2] = true
@@ -98,7 +128,7 @@ static func _house_of(s: Dictionary, businesses: Array, used: Dictionary) -> Dic
 
 
 ## The one person of a hamlet: an elder before a grown one, none who keeps a house open; and what they know, by what the place lives by.
-static func _one_of(seed: int, town: Dictionary, residents: Array, t: Dictionary) -> Dictionary:
+static func _one_of(seed: int, town: Dictionary, residents: Array, t: Dictionary, near: Dictionary) -> Dictionary:
 	var folk := residents.filter(func(r: Dictionary) -> bool:
 		return String(r.get("age_band", "")) in ["adult", "elder"] and String(r.get("role", "")) != "innkeep" and int(r.get("person", 0)) == 0 and not r.has("visitor") and not r.has("watch"))
 	var old := folk.filter(func(r: Dictionary) -> bool: return String(r["age_band"]) == "elder")
@@ -108,6 +138,8 @@ static func _one_of(seed: int, town: Dictionary, residents: Array, t: Dictionary
 		return not h.has("trades") or (h["trades"] as Array).any(func(x: String) -> bool: return x in trades))
 	if folk.is_empty() or rows.is_empty():
 		return {}
+	var fresh := rows.filter(func(h: Dictionary) -> bool: return not (h["skills"] as Array).any(func(s: String) -> bool: return near.has(s)))
+	rows = fresh if not fresh.is_empty() else rows
 	var ent := int(town.get("entity", 0))
 	var h: Dictionary = rows[RealmRng.draw_int_range(seed, ent, RealmRng.STREAM_TWN_LIFE, SALT + 90, 0, 0, rows.size() - 1)]
 	var r: Dictionary = folk[RealmRng.draw_int_range(seed, ent, RealmRng.STREAM_TWN_LIFE, SALT + 91, 0, 0, folk.size() - 1)]

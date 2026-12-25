@@ -1,6 +1,6 @@
 {
  "schema": "realm-town-schools/1",
- "doc": "Cloud SK: who teaches what in the country's places (game/progression/town_schools.gd, game/scenes/valley/sk/valley_schools.gd; docs/cloud/sk/reach/schools.md). Belorgard's own teachers are skill_teachers.json's. tiers: by size of place, most teachers at once, the level they know a skill to and price x100. schools: at: kinds of business (towns/kinds), the first the place has keeps it; from: the least size; skills, magic (schools of data/magic/walked.json); ask: what he does once to be taken on: coin {cp}, work {minutes, tire}, flora {flora, count} or a proof {drill}; dark: by night only, unseen, apart from the count (most_dark). hamlet: the one person of a hamlet who knows one thing well; trades: only where the place lives by one of them. lessons: price, minutes and practice of the skills skill_teachers.json has no row for (xp: at most 0.6 of an hour of doing the thing). steps: what a teacher shows after lessons_for_step lessons: one value on an effect key of the skill trees, for good; drill: how it is shown. drills: by swing (heavy blows before them), loose (shots at draw or more), cast, creep (metres crouched near somebody), use (sources of the skill trees), work (hours). watch_m: a drill before their eyes is done no farther from them.",
+ "doc": "Cloud SK: who teaches what in the country's places (game/progression/town_schools.gd, game/scenes/valley/sk/valley_schools.gd; docs/cloud/sk/reach/schools.md). Belorgard's own teachers are skill_teachers.json's. tiers: by size of place, most teachers at once, the level they know a skill to, price x100, and the schools no such place is without where their house stands (always). schools: at: kinds of business (towns/kinds), the first the place has keeps it; from: the least size; skills, magic (schools of data/magic/walked.json); ask: what he does once to be taken on: coin {cp}, work {minutes, tire}, flora {flora, count} or a proof {drill}; dark: by night only, unseen, apart from the count (most_dark). hamlet: the one person of a hamlet who knows one thing well; trades: only where the place lives by one of them. lessons: price, minutes and practice of the skills skill_teachers.json has no row for (xp: at most 0.6 of an hour of doing the thing). steps: what a teacher shows after lessons_for_step lessons: one value on an effect key of the skill trees, for good; drill: how it is shown. drills: by swing (heavy blows before them), loose (shots at draw or more), cast, creep (metres crouched near somebody), use (sources of the skill trees), work (hours). watch_m: a drill before their eyes is done no farther from them.",
  "lessons_for_step": 2,
  "watch_m": 30.0,
  "tiers": {
@@ -16,21 +16,40 @@
   },
   "town": {
    "most": 7,
+   "always": [
+    "yard",
+    "temple"
+   ],
    "level": 90,
    "price": 110
   },
   "city": {
    "most": 12,
+   "always": [
+    "yard",
+    "temple",
+    "mages"
+   ],
    "level": 130,
    "price": 140
   },
   "metropolis": {
    "most": 12,
+   "always": [
+    "yard",
+    "temple",
+    "mages"
+   ],
    "level": 140,
    "price": 150
   },
   "capital": {
    "most": 12,
+   "always": [
+    "yard",
+    "temple",
+    "mages"
+   ],
    "level": 150,
    "price": 150
   }
@@ -46,7 +65,8 @@
   {
    "id": "yard",
    "at": [
-    "barracks"
+    "barracks",
+    "guard_tower"
    ],
    "from": "town",
    "skills": [
@@ -200,6 +220,22 @@
    }
   },
   {
+   "id": "ring",
+   "at": [
+    "bathhouse",
+    "arena"
+   ],
+   "from": "town",
+   "skills": [
+    "unarmed",
+    "athletics"
+   ],
+   "ask": {
+    "kind": "coin",
+    "cp": 15
+   }
+  },
+  {
    "id": "mages",
    "at": [
     "academy"
@@ -339,12 +375,6 @@
    "id": "wrestler",
    "skills": [
     "unarmed"
-   ],
-   "trades": [
-    "stone",
-    "iron",
-    "fish",
-    "grain"
    ],
    "ask": {
     "kind": "work",

@@ -99,7 +99,7 @@
  ],
  "what": {
   "blade": "the sword",
-  "heavy": "the axe and the mace",
+  "heavy": "the axe",
   "polearm": "the spear",
   "short": "the knife",
   "ranged": "the bow",
@@ -275,6 +275,13 @@
    "says": "\"Everybody has one thing they want to be asked. Find it. Then be quiet.\"",
    "pupil": "\"Two people asked after you. I told them different things.\"",
    "master": "\"I watched you work that table. I nearly gave you my own purse.\""
+  },
+  "ring": {
+   "name": "The sand floor",
+   "first": "\"Coin for the towel, and for the sand you'll take home in your ears. Then we'll see how you fall.\"",
+   "says": "\"You fall well. I mean it, it's half of the thing. Now do it on purpose.\"",
+   "pupil": "\"Three times round the yard first. I'll know if it was two.\"",
+   "master": "\"I went down, and I hadn't meant to. That's you finished here.\""
   },
   "mages": {
    "name": "The mages' house",

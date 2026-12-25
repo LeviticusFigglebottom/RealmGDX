@@ -276,6 +276,13 @@
    "pupil": "\"Two asked for you. I told them different things.\"",
    "master": "\"I nearly gave you my own meat.\""
   },
+  "ring": {
+   "name": "The sand floor",
+   "first": "\"Give for the oil. Then we see how you fall.\"",
+   "says": "\"You fall well. Now do it on purpose.\"",
+   "pupil": "\"Three times round the camp first. I will know if it was two.\"",
+   "master": "\"I went down and did not mean to. You are done here.\""
+  },
   "mages": {
    "name": "The sky-callers' ring",
    "first": "\"Give for the roof. The roof burns every other winter.\"",

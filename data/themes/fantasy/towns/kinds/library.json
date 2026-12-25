@@ -101,7 +101,7 @@
    "cost": 24,
    "once_per_day": true,
    "chance": {"p": 0.65, "friend_bp": 20,
-    "win": [{"keep": "illuminated_copy"}, {"buff": {"id": "lesson_illuminated", "label": "Lesson: a fair copy, read slowly and remembered", "hours": 240}}, {"fame": 1}, {"tire": 120.0}],
+    "win": [{"skill": ["mysteries", 500]}, {"keep": "illuminated_copy"}, {"buff": {"id": "lesson_illuminated", "label": "Lesson: a fair copy, read slowly and remembered", "hours": 240}}, {"fame": 1}, {"tire": 120.0}],
     "lose": [{"keep": "spoiled_folio"}, {"friend": -1}, {"tire": 120.0}],
     "win_text": "Two days' work in an afternoon. The gold takes, the binding holds, and the librarian turns the pages with a clean cloth and says nothing, which is high praise.",
     "lose_text": "A breath at the wrong moment and the gold leaf lifts and folds. The capital looks like a squashed wasp. You keep the folio; nobody else would."}

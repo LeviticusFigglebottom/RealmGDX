@@ -11,11 +11,12 @@ const ASK := "school:ask"
 const FAR_SAY_S := 6.0
 const STEP_JUMP_M := 1.0             # a creeping step longer than this is a load or a fall
 
-var last_line := ""                  # tests: the last thing said to the player
+var last_line := ""                  # tests: the last thing said to the player,
+var last_spec: Dictionary = {}       # and the card shown last
 var _card: InteractionCardPresenter = null
 var _teacher: Dictionary = {}
 var _lv: WeakRef = null
-var _plans: Dictionary = {}          # town sid -> its teachers
+var _plans: Dictionary = {}          # town sid -> its teachers, the whole country's at once
 var _plans_of := ""
 var _actor: Object = null            # the signals' owners now
 var _book: Object = null
@@ -59,19 +60,20 @@ func teachers(lv: Node, sid: String) -> Array:
 	if key != _plans_of:
 		_plans.clear()
 		_plans_of = key
-	if not _plans.has(sid):
-		var out: Array = []
+	if _plans.is_empty():
 		var crowd := SettlementTalk.crowd_of(lv)
-		if crowd == null:                    # not yet: the place's people are asked for again
-			return out
+		if crowd == null or crowd.towns.is_empty():      # not yet: the places' people are asked for again
+			return []
+		var folk := {}
+		for tw: SettlementCrowd.Town in crowd.towns:
+			folk["s%d" % int(tw.rec.get("settlement_id", 0))] = tw.cast["residents"]
+		var places: Array = []
 		for e: Dictionary in rows:
-			if String((e["town"] as Dictionary)["sid"]) != sid:
-				continue
-			for tw: SettlementCrowd.Town in crowd.towns:
-				if "s%d" % int(tw.rec.get("settlement_id", 0)) == sid:
-					out = TownSchools.plan(int(_session(lv).get(&"world_seed")), e["town"], e["businesses"], tw.cast["residents"])
-		_plans[sid] = out
-	return _plans[sid]
+			var k := String((e["town"] as Dictionary)["sid"])
+			if folk.has(k):
+				places.append({"town": e["town"], "businesses": e["businesses"], "residents": folk[k]})
+		_plans = TownSchools.plan_all(int(_session(lv).get(&"world_seed")), places)
+	return _plans.get(sid, [])
 
 
 func teacher(lv: Node, id: String) -> Dictionary:
@@ -346,6 +348,7 @@ func _present(lv: Node, spec: Dictionary) -> void:
 	_card.bind(orch if orch != null and is_instance_valid(orch) else null, _slot(lv))
 	spec["show_hints"] = true
 	spec["realm_material"] = "manuscript"
+	last_spec = spec
 	_card.present(spec)
 
 
@@ -543,7 +546,7 @@ func _on_beat(kind: StringName, info: Dictionary) -> void:
 
 
 static func family_in_hand(lv: Node) -> String:
-	return String(((lv.get(&"player_actor") as RigActor).skill_mods as Dictionary).get("family", ""))
+	return SkWeaponFx.family_in_hand(lv, _slot(lv))
 
 
 func _on_used(slot: int, source: String) -> void:
