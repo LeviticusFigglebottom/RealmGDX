@@ -744,7 +744,7 @@ func ground_y_at(x: float, z: float) -> float:
 		var ey := earth.changed_y(x, z)
 		if not is_nan(ey):
 			return ey
-	return natural_y_at(x, z)
+	return maxf(natural_y_at(x, z), OwnGround.y_at(x, z))      # (the smooth ground a place has of its own)
 
 
 ## `ground_y_at` as the world was made, whatever has been dug since.
@@ -821,6 +821,12 @@ func height_range_at(x: float, z: float, hx: float, hz: float) -> Vector2:
 ## The ground's material (VoxelTerrainField.Mat) at (x, z). Without a field a coarse guess from the design: a site's pad
 ## material on its pad, gravel under water, dirt on a road bed, meadow elsewhere.
 func ground_mat_at(x: float, z: float) -> int:
+	var own := OwnGround.mat_at(x, z)      # a place's own ground
+	return own if own >= 0 else natural_mat_at(x, z)
+
+
+## `ground_mat_at` as the world was made, whatever stands there.
+func natural_mat_at(x: float, z: float) -> int:
 	var f := terrain_field_at(x, z)
 	if f != null:
 		return f.mat_at(x, z)

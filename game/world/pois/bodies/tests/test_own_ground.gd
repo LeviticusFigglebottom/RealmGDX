@@ -43,6 +43,100 @@ static func laid(kind: String, sd: int, slope: float) -> Array:
 	return out
 
 
+## The smooth skin of a kind, on level land, on land that falls 1 in 8 and 1 in 4:
+##   OG4  no cell of it is steeper than a man walks (45 degrees), and every rim corner lies in the turf
+##   OG5  a ray from above, what goes without physics (OwnGround.y_at) and the drawn triangles meet at one height
+##   OG6  the hooks stand on it or on their floor: as high as they stood, but for the thickness of the earth they stood on
+##   OG7  nobody who stood on the old heap finds himself deeper in the new ground than a step
+func _skin(kind: String) -> int:
+	var bad := 0
+	for slope: float in [0.0, 0.125, 0.25]:
+		var half := PoiBody.half_of(kind)
+		var spec := PoiBody.spec_of(kind, 503, LANDS[0][0], LANDS[0][1], {"keep_canvas": true})
+		spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, _z: float) -> float: return minf(0.0, (x - half.x) * slope))
+		var m := PoiBody.make(spec)
+		OwnGround.off = true
+		var was := PoiBody.make(spec, false)
+		OwnGround.off = false
+		var g: OwnGround = m["own"]
+		if g == null:
+			bad += int(slope > 0.0)
+			print("%s OG4 %s at 1:%.0f has no ground of its own" % ["FAIL" if slope > 0.0 else "PASS", kind, 1.0 / maxf(slope, 0.001)])
+			continue
+		var w := g.nx + 1
+		var steep := 0
+		var worst := 0.0
+		var rims := 0
+		var proud := 0
+		for b in g.nz:
+			for a in g.nx:
+				if g.m[b * g.nx + a] == OwnGround.NONE:
+					continue
+				var at := b * w + a
+				var fall := maxf(absf(g.h[at] - g.h[at + 1]), absf(g.h[at] - g.h[at + w])) / OwnGround.CELL
+				worst = maxf(worst, fall)
+				steep += int(fall > 1.0)
+		for j in range(1, g.nz):
+			for i in range(1, g.nx):
+				var on := 0
+				var by_body := false
+				for q: int in [(j - 1) * g.nx + i - 1, (j - 1) * g.nx + i, j * g.nx + i - 1, j * g.nx + i]:
+					on += int(g.m[q] != OwnGround.NONE)
+					by_body = by_body or g.held[q] == 1
+				if on > 0 and on < 4 and not by_body:
+					rims += 1
+					var land := PoiBody.land_at(spec, g.x0 + i * OwnGround.CELL, g.z0 + j * OwnGround.CELL)
+					proud += int(g.h[j * w + i] > land + 0.07)
+		var ok4 := steep <= 0.01 * g.area * 16.0 and proud == 0 and rims > 20
+		print("%s OG4 %s, land falling %.3f: %.0f m2 of skin, %d cells steeper than 45 degrees (worst %.2f), %d of %d rim corners stand proud of the turf" % ["PASS" if ok4 else "FAIL", kind, slope, g.area, steep, worst, proud, rims])
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		cs.shape = PoiBodyStand.shape_of(m["faces"])
+		body.add_child(cs)
+		root.add_child(body)
+		OwnGround.lay("test", g)
+		await physics_frame
+		await physics_frame
+		var space := root.get_world_3d().direct_space_state
+		var asked := 0
+		var off := 0
+		var most := 0.0
+		for b in range(0, g.nz, 3):
+			for a in range(0, g.nx, 3):
+				if g.m[b * g.nx + a] == OwnGround.NONE or g.held[b * g.nx + a] == 1:
+					continue
+				var p := Vector2(g.x0 + (a + 0.4) * OwnGround.CELL, g.z0 + (b + 0.4) * OwnGround.CELL)
+				var y := OwnGround.y_at(p.x, p.y)
+				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 0.3, p.y), Vector3(p.x, y - 0.5, p.y)))
+				if hit.is_empty() or absf((hit["position"] as Vector3).y - y) > 0.03 and (hit["position"] as Vector3).y < y:
+					off += 1
+				elif (hit["position"] as Vector3).y < y + 0.05:
+					most = maxf(most, absf((hit["position"] as Vector3).y - y))
+				asked += 1
+		OwnGround.lift("test")
+		body.free()
+		var ok5 := asked > 30 and off == 0 and OwnGround.y_at(0.0, 0.0) <= OwnGround.GONE
+		print("%s OG5 %s, land falling %.3f: at %d of %d points a ray finds another ground than who goes without physics (within %.3f m elsewhere)" % ["PASS" if ok5 else "FAIL", kind, slope, off, asked, most])
+		var moved := 0.0
+		for i in (m["hooks"] as Array).size():
+			moved = maxf(moved, absf((m["hooks"][i]["pos"] as Vector3).y - (was["hooks"][i]["pos"] as Vector3).y))
+		print("%s OG6 %s: of %d hooks none stands more than %.2f m from where it stood" % ["PASS" if moved <= 0.2 else "FAIL", kind, (m["hooks"] as Array).size(), moved])
+		var c: PoiCanvas = was["canvas"]
+		var deep := 0.0
+		for b in g.nz:
+			for a in g.nx:
+				if g.m[b * g.nx + a] == OwnGround.NONE or g.held[b * g.nx + a] == 1:
+					continue
+				var x := g.x0 + (a + 0.5) * OwnGround.CELL
+				var z := g.z0 + (b + 0.5) * OwnGround.CELL
+				var t := c.vol.get_column_top(c.vi(x), c.vk(z))
+				if t >= 0:
+					deep = maxf(deep, g.local_y(x, z) - float(t + 1 - c.gy) * OwnGround.S)
+		print("%s OG7 %s, land falling %.3f: the new ground lies at most %.2f m over the old heap" % ["PASS" if deep <= 0.5 else "FAIL", kind, slope, deep])
+		bad += int(not ok4) + int(not ok5) + int(moved > 0.2) + int(deep > 0.5)
+	return bad
+
+
 func _run() -> void:
 	var only: PackedStringArray = []
 	for a: String in OS.get_cmdline_user_args():
@@ -72,6 +166,12 @@ func _run() -> void:
 		fails += int(bad)
 		var h := PoiBody.half_of(kind)
 		print("%s OG %s %s, %s on %s, %.0f m2: earth %.0f, of it heaped %.0f; water %.0f; bank on falling land %.0f" % ["FAIL" if bad else "PASS", r["lane"], kind, r.get("lay", "level"), r.get("ground", "level"), h.x * h.y * 4.0, flat[0], flat[1], flat[2], bank])
+	var skins: Array[String] = []
+	for kind: String in OwnGround.KINDS:
+		if only.is_empty() or kind in only:
+			skins.append(kind)
+	for kind: String in skins:
+		fails += await _skin(kind)
 	print("%s OG in all %d kinds: %d lay earth in voxels, %d water, %d a bank" % ["FAIL" if fails > 0 else "PASS", n[0], n[1], n[2], n[3]])
 	print("SUMMARY test_own_ground: %d failed" % fails)
 	quit(0 if fails == 0 else 1)
