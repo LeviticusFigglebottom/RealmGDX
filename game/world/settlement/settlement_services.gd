@@ -21,6 +21,9 @@ var host: Node = null
 var _points: Array = []
 var _points_design: Object = null
 var _points_ms := 0
+var _points_at := Vector2.INF           # where they were asked for: those about there only (NEAR_M)
+const NEAR_M := 80.0                    # a stall or bed whose house stands further off than this is not asked for its doorway
+const NEAR_MOVED_M := 25.0              # and all are asked again once he has gone this far
 var _card: InteractionCardPresenter = null
 var _card_ctx: Dictionary = {}
 
@@ -131,8 +134,11 @@ func point_near(pos: Vector3) -> Dictionary:
 	if d == null or s == null or s.get(&"surfaces") == null:
 		return {}
 	# Again every few seconds: a building's door moves from the plan's to its grown prefab's doorway once it has grown.
-	if _points_design != d or Time.get_ticks_msec() - _points_ms > 3000:
-		_points = points_of(d, kit_of(host))
+	# Only of the houses about him: the doorways of every town at once, each found in the whole region's plan, were 30 to 270 ms.
+	var here := Vector2(pos.x, pos.z)
+	if _points_design != d or Time.get_ticks_msec() - _points_ms > 3000 or _points_at.distance_squared_to(here) > NEAR_MOVED_M * NEAR_MOVED_M:
+		_points = points_of(d, kit_of(host), here)
+		_points_at = here
 		_points_design = d
 		_points_ms = Time.get_ticks_msec()
 	return _as_lived(nearest(_points, pos, float(cfg().get("reach_m", 3.0))))
@@ -185,11 +191,14 @@ func use_point(pt: Dictionary) -> bool:
 ## Every stall and bed of the design's settlements: [{kind: "stall"|"bed", settlement (rec id), pos: Vector3, rec,
 ## stall | service, seller (name), id}]. Stalls at a market piece stand at the piece, others a step outside their
 ## building's door (SettlementDoors: the grown prefab's doorway when `kit` has grown it, else the planner's door).
-static func points_of(design: RegionDesign, kit: Object = null) -> Array:
+## With `near`, only those whose piece or house stands within NEAR_M of it, in the same order.
+static func points_of(design: RegionDesign, kit: Object = null, near := Vector2.INF) -> Array:
 	var out: Array = []
 	if design == null:
 		return out
 	for rec: Dictionary in design.settlement_recs:
+		if near.is_finite() and not (rec["buildings"] as Array).any(_about.bind(near)) and not (rec.get("centre_pieces", []) as Array).any(_about.bind(near)):
+			continue
 		var c := cast_of(rec, design.seed_val)
 		var names := {}
 		for r: Dictionary in c["residents"]:
@@ -213,10 +222,14 @@ static func points_of(design: RegionDesign, kit: Object = null) -> Array:
 			var at := Vector3.INF
 			if st.has("piece_index"):
 				var pc: Dictionary = rec["centre_pieces"][int(st["piece_index"])]
+				if not _about(pc, near):
+					continue
 				at = Vector3((pc["pos"] as Vector2).x, gy, (pc["pos"] as Vector2).y)
 			else:
 				var b := _building(rec, String(st.get("building", "")))
 				if not b.is_empty():
+					if not _about(b, near):
+						continue
 					at = SettlementDoors.door_of(rec, b, SettlementDoors.part_of(design, b), kit)["outside"]
 			if at.is_finite() and not tradable(st.get("goods", []), rec).is_empty():
 				out.append({"kind": "stall", "id": String(st["id"]), "settlement": String(rec["id"]), "pos": at, "rec": rec,
@@ -225,12 +238,16 @@ static func points_of(design: RegionDesign, kit: Object = null) -> Array:
 			if String(sv.get("kind", "")) != "bed":
 				continue
 			var ib := _building(rec, String(sv["building"]))
-			if ib.is_empty():
+			if ib.is_empty() or not _about(ib, near):
 				continue
 			out.append({"kind": "bed", "id": String(sv["building"]), "settlement": String(rec["id"]),
 				"pos": SettlementDoors.door_of(rec, ib, SettlementDoors.part_of(design, ib), kit)["outside"], "rec": rec,
 				"service": sv, "seller": String(names.get(String(sv.get("keeper", "")), ""))})
 	return out
+
+
+static func _about(thing: Dictionary, near: Vector2) -> bool:
+	return not near.is_finite() or (thing["pos"] as Vector2).distance_squared_to(near) <= NEAR_M * NEAR_M
 
 
 static var _cast_cache := {}

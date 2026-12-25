@@ -8,6 +8,7 @@ extends SceneTree
 ##      a season a thing never sells for more than it cost
 ##   I  the ice: none, thin, sound; it never bears a horse when it only bears a man
 ##   G  the guide's price and his luck are the same for the same day
+##   M  whose feet the word of mud and snow is for: his, the horse's, nobody's
 ##   N  the news calls each weather by its name
 ## Checks marked (fault) plant one. godot --headless --path game --script res://tests/we/test_we_roads_unit.gd
 
@@ -127,6 +128,13 @@ func _run() -> void:
 	_ok("D", ValleyWeRoads.drought_word(true, false, false) == "drought_here" and ValleyWeRoads.drought_word(false, false, false) == "drought_over"
 		and ValleyWeRoads.drought_word(true, true, false) == "drought_here" and ValleyWeRoads.drought_word(false, true, false) == "", "a drought that comes or breaks where he is, is told")
 	_ok("D", ValleyWeRoads.drought_word(false, false, true) == "" and ValleyWeRoads.drought_word(true, false, true) == "", "he who walks into another town's country breaks none and begins none")
+	var horse := HorseBody.new()
+	var pin := Node.new()
+	_ok("M", ValleyWeRoads.goes_by(horse, 0.0, false) == WeatherActs.MOUNT and ValleyWeRoads.goes_by(null, 2.0, false) == WeatherActs.FOOT, "in the saddle the mud is hers, on foot his own")
+	_ok("M", ValleyWeRoads.goes_by(pin, 0.0, false) == &"" and ValleyWeRoads.goes_by(null, 2.0, true) == &"" and ValleyWeRoads.goes_by(null, 0.0, false) == &"", "held after a load, swimming or standing he hears no word of the ground")
+	_ok("M", (WeatherActs.MOUNT if pin != null else WeatherActs.FOOT) == WeatherActs.MOUNT, "(fault) whatever carries him taken for a horse, as it was: the row above fails")
+	horse.free()
+	pin.free()
 	_ok("N", words == (["mud on the road", "snow on the road", "a storm", "snow on the pass"] as Array[String]), str(words))
 	s.valley_map = null
 	s.chronicle = null

@@ -96,6 +96,8 @@ func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 		if Vector2(pos.x - at.x, pos.z - at.z).length() > NEAR_M:
 			continue
 		var bid := int(hs["bid"])
+		if h.is_ruin_for_nobody(bid):
+			continue
 		var f := room.frame(lv, site)
 		if ValleyHouseRoom.in_house(f, pos):
 			return _inside_candidates(lv, h, site, bid, f, pos, fwd)

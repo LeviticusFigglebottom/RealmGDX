@@ -232,6 +232,11 @@ func _run() -> void:
 			unsaid.append_array(silent.call(c, enc["kinds"][k].get("amounts", {})))
 	var fault: Array = silent.call({"id": "talk", "label": "Talk your way past", "lose": {"money": "-toll", "outcome": "They take the toll anyway."}}, {"toll": {"min": 6, "max": 60}})
 	_gate("WD19", unsaid.is_empty() and int(takes[0]) >= 9 and fault.size() == 1, "whoever takes his money on the road names the sum (planted: a line that does not)", "%d takings, silent %s" % [takes[0], unsaid])
+	# WD20: the wood's pack rests by day in a calm world, and in no other
+	var rests := [[12.0, 1, 4, 10, "summer", true], [7.0, 0, 4, 10, "autumn", true], [21.0, 1, 4, 10, "summer", false], [4.0, 1, 4, 10, "summer", false],
+		[12.0, 2, 4, 10, "summer", false], [12.0, 1, 12, 10, "summer", false], [12.0, 1, 4, 10, "winter", false]]
+	var wrong20 := rests.filter(func(q: Array) -> bool: return ValleyPlaces.pack_rests(q[0], q[1], q[2], q[3], q[4]) != q[5])
+	_gate("WD20", wrong20.is_empty(), "wolves lie low by day where the land is not wild, the den not strong, and it is not winter", str(wrong20))
 	# WD15: what an act brings is told in the place's own words, never another's (QA audit 8: rope in the manor, sand on the moor).
 	var shared := _shared_words(wp)
 	var plant := WildPlaces.new(wp.data.duplicate(true))
