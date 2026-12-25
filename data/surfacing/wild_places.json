@@ -239,12 +239,17 @@
   },
   "reveal_line": "You learn of {title}, about {dist} m {dir} of here. It is on your map now.",
   "reveal_hint": "And maybe a place you have not found.",
+  "news_when": ["today", "yesterday", "some days ago", "some weeks ago", "last year", "years ago"],
+  "news_here": "{event} It was {when}, and here. We saw it.",
+  "news_in": "in {town}, ",
+  "news_near": "{event} It was {when}, {in}{dir} of here. A man who was there told us.",
+  "news_far": "From far off, and so perhaps half true: {event}",
   "dirs": ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"],
   "vantage_line": "From up here you make out {list}. All of it is on your map now.",
   "vantage_none": "From up here you see the roads, the smoke of the town, the dark of the woods, and nothing you have not found already.",
   "vantage_once": "You have looked out from here today.",
   "boon_reveal": "From what you learnt you mark {list} on your map.",
-  "does": {"reveal": "you know where to look: places near are on your map", "ward": "trouble on the road is less likely to find you", "luck": "hunting and fighting beasts go better", "wind": "your breath comes back faster today, and your horse's", "warmth": "the cold and the wet bite less today", "price": "keepers ask you a little less today", "omen": "trouble on the road is more likely to find you", "": ""},
+  "does": {"reveal": "you know where to look: places near are on your map", "ward": "trouble on the road is less likely to find you", "luck": "small risks go your way, and the hunt with them", "calm": "beasts notice you later today", "roots": "rest out here mends you half as much again", "footing": "mud and snow hold you half as much", "awe": "you go up against a den with a steadier hand, and are hurt less", "call": "your horse hears your whistle from twice as far", "patience": "fish bite sooner today", "nose": "you find dens and hunting grounds from farther off", "wind": "your breath comes back faster today, and your horse's", "warmth": "the cold and the wet bite less today", "price": "keepers ask you a little less today", "omen": "trouble on the road is more likely to find you", "": ""},
   "nobody": "nobody",
   "leave_title": "On your way"
  },
@@ -290,7 +295,7 @@
   },
   "stone_calm": {
    "name": "Stone calm",
-   "does": "luck",
+   "does": "calm",
    "text": "A stillness settles in you, cold and steady as the stones."
   },
   "fey_luck": {
@@ -300,7 +305,7 @@
   },
   "deep_roots": {
    "name": "Deep roots",
-   "does": "luck",
+   "does": "roots",
    "text": "You stand steadier, as if the ground holds on to you."
   },
   "small_wish": {
@@ -350,17 +355,17 @@
   },
   "careful_step": {
    "name": "Careful step",
-   "does": "luck",
+   "does": "footing",
    "text": "You learn where the sand is firm."
   },
   "dragon_awe": {
    "name": "Dragon awe",
-   "does": "luck",
+   "does": "awe",
    "text": "Standing in the ribs you feel very small, and very alive."
   },
   "glass_chime": {
    "name": "Glass chime",
-   "does": "luck",
+   "does": "call",
    "text": "The fronds ring a long, high chord."
   },
   "storm_sense": {
@@ -375,12 +380,12 @@
   },
   "patience": {
    "name": "Patience",
-   "does": "luck",
+   "does": "patience",
    "text": "It does not come. You learn something anyway."
   },
   "sharp_nose": {
    "name": "Sharp nose",
-   "does": "luck",
+   "does": "nose",
    "text": "Your eyes water and your nose will never forget it."
   },
   "hermit_advice": {
@@ -1020,7 +1025,7 @@
       "reveal": true
      },
      "result": "{lore_text}",
-     "refused_hours": "Only wind, and the creak of rope. Come back at night."
+     "refused_hours": "Only wind. Come back at night."
     },
     {
      "id": "lay",

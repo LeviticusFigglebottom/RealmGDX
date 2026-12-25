@@ -67,7 +67,8 @@ func tick() -> void:
 	if a != null and is_instance_valid(a):
 		firm = under or _roofed(a)
 		var paved := firm or _paved(a.global_position)
-		a.ground_pace = 1.0 if firm else WeatherActs.pace_him(s, WeatherActs.FOOT, paved) * ValleyOpenSky.gale_of(host, a.velocity)
+		var held := 1.0 - WeatherActs.pace_him(s, WeatherActs.FOOT, paved)
+		a.ground_pace = 1.0 if firm else (1.0 - held * (1.0 - ValleyPlaces.felt(host, slot, "footing"))) * ValleyOpenSky.gale_of(host, a.velocity)
 		if a.carrier == null:
 			ValleyOpenSky.felt(host, 1.0 if firm else WeOpenSky.gale_pace(host, a.velocity))
 		_say(s, slot, a, firm or paved)

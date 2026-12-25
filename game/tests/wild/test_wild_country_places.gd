@@ -506,6 +506,18 @@ func _run() -> void:
 				farm_res = res
 			else:
 				acts.append(res)
+		# ... and the mouths of what lies below (DB): a place met as well, by its own words at its own door; nobody goes down here
+		for e: Dictionary in v.world.region.design.entrances:
+			var mp: Vector2 = e.get("mouth", e["pos"])
+			var mid := "mouth:%s" % str(mp.round())
+			if visited.has(mid) or mp.distance_to(Vector2(at.x, at.z)) > DETOUR_M or acts.size() >= MAX_ACTS:
+				continue
+			visited[mid] = true
+			var mdist := await approach(p, Vector3(mp.x, w.ground_y_at(mp.x, mp.y), mp.y), 5.0)
+			var tg: Dictionary = v.interact_target()
+			var way_down := String(tg.get("kind", "")) == "dungeon_mouth" and String(p.hud_prompt()).begins_with("[@interact]")
+			print("  MOUTH %s: %.1f m, '%s', %s" % [mid, mdist, p.hud_prompt(), tg.get("kind", "")])
+			acts.append({"id": mid, "prompt": p.hud_prompt(), "card": "card: a way down" if way_down else "", "pressed": "", "changed": ["a way down"] if way_down else []})
 		# WC6: a set piece of the ten kinds near the road
 		if nat_api != null and nature_res.is_empty():
 			var items: Array = nat_api.call(&"items_in", Rect2(at.x - 60, at.z - 60, 120, 120))
