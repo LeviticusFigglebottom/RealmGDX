@@ -10,6 +10,10 @@ taken by GT6: suites test_shot_as_drawn, test_camera_lock_mouse, test_open_shoul
 **test_shot_as_drawn is green on the second run (101 of 101), same sha:** the 8.3 degrees at the loose, walking to his right, come and go. test_open_shoulder is green.
 On the parent 74a8c727 that row is green too (0.0 at the loose). A guess from the numbers: on this walk the mark leaps 6 to 8 times (something comes between him and it); the draw lets those ticks off, the loose does not, so a leap in the very tick of the loose shows as 8 degrees. The new lens need not be the cause.
 
+**On e1582b82 every script loads. test_aim_clear, its first run anywhere here, 41 of 43. Who shoots sees his arrow arrive, near and far, up and down; both red rows are at 5 m:**
+- longbow, 5 m off, 20 degrees down: nothing of him is before it, but the row wants more than 3 looks and the arrow is down after 3 (`r.looks > 3`; at 15 m and further it is 4). The row's own count, no fault seen.
+- longbow, 5 m off, 15 degrees up: what he holds is before the line in 1 of 50 looks. All the other distances have 0 of 50.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_shot_as_drawn | 1a44d5f3 | **FAIL** rc=1 | 297 | 4.6 | 0 |
