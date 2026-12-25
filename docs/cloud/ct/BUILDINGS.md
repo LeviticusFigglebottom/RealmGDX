@@ -14,7 +14,7 @@ kinds of building can be raised today; the planner never asked for them.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **the heart** (`heart`; village) | where everybody meets, eats and is judged | village well, bench, notice board | inn or caravanserai; moot hall or council hall or clan hall or courthouse or chapel | chapel, trading post, lockup, watchtower, apothecary, bakery. wealth 3: bathhouse | 45 % | where the ways meet | the inn's lantern, the hall's roof over the others |
 | **the farmyard** (`farmyard`; hamlet, village, town) | one farm, or the big one the others work for | shepherd fold, water trough, hay rick and wain | farmstead or cottage; barn or stabbur | granary, corn kiln, smithy. wealth 2: manor house; wealth 3: manor house, granary | 60 % | on the fields' side | ricks, a dovecote, dung and hens |
-| **the mill** (`mill_yard`; hamlet, village, town) | where the corn of the land becomes bread and beer | handcart, water trough | windmill or watermill; granary or corn kiln | bakery, brewery, barn, cooperage | 45 % | on the wind's hill or at the water | sails or a wheel, white doorsteps |
+| **the mill** (`mill_yard`; hamlet, village, town) | where the corn of the land becomes bread and beer | mill stones, flail floor, handcart, water trough | windmill or watermill; granary or corn kiln | bakery, brewery, barn, cooperage | 45 % | on the wind's hill or at the water | sails or a wheel, white doorsteps |
 | **the landing** (`landing`; hamlet, village, town, city) | boats, nets and what comes in them | net poles, boat, drying rack, fish barrels | fishery or wharf | wharf, shambles, cooperage, warehouse, salt works, shipyard, lighthouse, tavern. poor: tenement | 45 % | on the bank | masts, nets on poles, gulls, smoke of the smokehouse |
 | **the saw yard** (`saw_yard`; hamlet, village, town) | trees go in and beams come out | log pile, plank stack, woodpile | sawmill | charcoal camp, cooperage, bowyer, hunting lodge, warehouse | 50 % | at the wood's edge, by the way out | stacks of boards, blue smoke behind |
 | **the pit head** (`pit_head`; hamlet, village, town) | stone and ore, and the men who bring them up | handcart, crates | mine head or quarry | kiln works, smithy, bellows house, tavern, lockup, warehouse. poor: tenement | 50 % | at the foot of the hill | the spoil heap, a hoist, red puddles |
@@ -37,7 +37,7 @@ kinds of building can be raised today; the planner never asked for them.
 | **the works** (`industry`; town, city, seat) | what stinks, burns or thunders | woodpile, barrels, crates | tannery or dyeworks or kiln works or shambles | tannery, dyeworks, shambles, kiln works, glassworks, brewery, bellows house, tenement | 35 % | downstream and downwind, never above a well | smoke, vats, coloured water |
 | **the stores** (`stores`; town, city, seat) | what the town eats next winter | crates, handcart | warehouse; granary or stabbur | warehouse, trading post, toll house, watch house | 25 % | by the gate or the quay | hoists, broad doors, cats |
 | **a people's own quarter** (`clan`; village, town, city, seat) | one people, its hall, its court, its houses | roadside campfire, bench | clan hall or moot hall or council hall or ancestor hall | chapel, weaver, smithy, ancestor hall | 75 % | with its own way in, an arch or a gate post | its own roofs, its own sign over the way in |
-| **the homes** (`homes`; village, town, city, seat) | where people live, and lend each other salt | village well, washing line, bench | homes alone | bakery, chapel, apothecary, tavern | 85 % | behind all the others | a well, washing, children |
+| **the homes** (`homes`; village, town, city, seat) | where people live, and lend each other salt | village well, washing line, bench | homes alone | common oven, wash house, bakery, chapel, apothecary, tavern | 85 % | behind all the others | a well, washing, children |
 | **the foreigners' quarter** (`foreign`; city, seat) | who came with the caravans and stayed | market fountain, market stall | caravanserai or trading post | temple, covered bazaar, warehouse, merchant house | 55 % | by the trade gate | another people's roofs, another food's smell |
 | **the low quarter** (`poor`; town, city, seat) | who has nothing, and who lives off them | roadside well, washing line | tenement or shanty | tenement, shanty, gaming house, almshouse, tavern, plague house | 60 % | on the low ground and outside the wall | leaning roofs, one lamp, mud |
 | **the garrison** (`garrison`; town, city, seat) | drill, watch and the town's locked doors | training yard, roadside well | barracks or watch house; gaol or lockup | watchtower, armourer, courthouse, gatehouse, barn | 20 % | by the main gate and the castle | a yard of posts and straw men, spears in a rack |
@@ -170,24 +170,22 @@ A public thing ("only its own") has a house of its own or is not in the place.
 | 3 | a second great roof (bath, chapel, stone mill), glass, flower tubs | signs gilt, lanterns | setts |
 
 ## 6. The bodies that matter most (DG)
-Chief's hall, meeting hall, bank, general store, stable and manor farm are with DG by the plan. Then, in this order:
-1. **The shop house of each people:** its own home with the street side open on a counter (blackhouse, boat house, insula, stilt house, court house, great yurt, tree house, burrow, hold house). One stroke set, nine forms.
-2. **The common oven and the wash house:** small, open; for `heart` and `homes`, where people stand and talk.
-3. **The way into a quarter:** an arch, a gate post, a hedge with a gap, by people; without it a quarter has no edge.
-4. **The basilica on its forum** (imperial, `old_core`): two aisles, steps, a judge's niche.
-5. **The longhouse of the council** (canopy kin, `clan`): on posts, open sides, forty can sit, horned gables.
-6. **The court with a water garden** (wellfolk): blind walls outside, arcade and basin within.
-7. **The polder hall on its mound** (fenfolk): a bell, the flood marks of three hundred years on the door post.
-8. **The ziggurat court** (canopy kin's seat).
-9. **The smokehouse** (`landing`) and **the row of vats** (`industry`): today a shambles and a dyeworks stand for them.
-10. **The weigh house** (`market`): the scales everybody trusts, on four posts.
+**Made by DG (`claude/cloud-dg-houses` 586a92337a, 29 forms), and laid by these lists in a country of number 3:** the store of each of the ten peoples, in every village and town;
+the meeting hall (three peoples), the chief's hall (three), the bank (three), the stable (three), the rich farm (three); from a city on the basilica (imperial, for the court) and the
+ziggurat court (canopy kin, for the council). For quarters: the common oven and the wash house, among the homes.
+
+Still wanted, in this order:
+1. **The way into a quarter:** an arch, a gate post, a hedge with a gap, by people; without it a quarter has no edge.
+2. **The smokehouse** (`landing`) and **the row of vats** (`industry`): today a shambles and a dyeworks stand for them.
+3. **The weigh house** (`market`): the scales everybody trusts, on four posts.
+4. **Meeting halls for the other peoples:** steppe riders, hedgefolk and forgefolk still meet in an older form.
 
 ## 7. Ground and things that nobody has made yet
 What each quarter wants beside the houses, so that one sees from the way in what it is (for the lead and DG; the first of each row matters most):
 <!-- quarters:wants -->
 | Quarter | Wanted |
 | --- | --- |
-| the heart | common oven |
+| the heart | stools and a long table outdoors |
 | the farmyard | a dung heap; a yard wall with a gate |
 | the mill | a sack hoist; white dust on the ground |
 | the landing | a jetty; a smokehouse |
@@ -212,7 +210,7 @@ What each quarter wants beside the houses, so that one sees from the way in what
 | the works | a row of vats; a drain that shows its colour |
 | the stores | a loading beam |
 | a people's own quarter | an arch or gate post by people |
-| the homes | a wash house |
+| the homes | drying greens; a woodstack at each door |
 | the foreigners' quarter | a string of lanterns by people |
 | the low quarter | a lean-to of rags and boards |
 | the garrison | straw men; a rack of spears |
