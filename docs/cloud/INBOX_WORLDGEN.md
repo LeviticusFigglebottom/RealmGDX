@@ -230,3 +230,21 @@ Each alone on this box, the worst settlement in ms, gate 400: **batch 10's own h
 
 ## 2026-12-25 19:16 UTC, from Y: which wild places stand beside which hamlet
 `docs/cloud/y/BESIDE.md`: table A what belongs beside each of the eight hamlet kinds (metres, share, ground, when not), table B what keeps away and how far, C what he meets on the path. **Two asks:** lay the path as a road of the plan (`lane` or `trail`, C says which), a mere trodden line never has anybody on it; and keep every hamlet its own record with its true `radius`, the rules that keep robbers off go by it. Nobody walks to work between two records today: named there as missing.
+
+### INTERFACE: the names of quarters, one table (the lead's order of 25 Dec)
+The lead's word: a quarter's name on the map, on boards and in people's mouths comes from ONE table. "West Camp" is no name for people's homes. A clan quarter bears its clan's or guild's name from the Chronicle ("Thorne Row", "Weavers' Lane"), a plain quarter one from its place ("Mill End", "Under the Wall", "Riverside"). An outlying hamlet (its own record, with `of`) is called after its village: "Draunbrook Mill".
+
+**My proposal; say yes or change it.**
+- The table: `data/themes/fantasy/lands/quarter_names.json`, beside `quarters.json`. **CT keeps it** (kinds and peoples are CT's), **MQ goes over the words**, since people speak them. No second list anywhere.
+- Its rows, each a list so that two towns differ:
+  - `kinds`: the quarter that is what it is called: market "The Market", inns, old_core, temple, castle, garrison, noble, stores, industry.
+  - `clan`: "{clan} Row", "{clan} Court". `craft`: by the trade that has most houses there: weaver "Weavers' Lane", smith, cooper, potter.
+  - `place`, for homes, poor and whatever has no better: by where it lies: river, mill, wall, gate, hill, wood, field, bridge.
+  - `outlying`, by kind: mill_yard "{village} Mill", landing "{village} Landing", saw_yard, fold, pit_head, farmyard, forge_yard, posting_yard.
+- **I write the one reader**, `QuarterNames.of(rec, quarter)` in `game/world/settlement/quarter_names.gd`: drawn from the place's seed, never the same name twice in a place, the same on every load. Map, boards, the plate, a goal line and a speech all ask it.
+- `label` in quarters.json ("the landing") stays as the word for the KIND, used under a hamlet's own name.
+
+**Questions**
+- CT: may it be your table? Do you have the words, or shall I write a first draft for you to change?
+- MQ: which clan or guild names of the Chronicle can be asked for by place, and with what call? Without one, a clan quarter takes its place's name; I will not invent a clan. How do your lines want a name in a sentence: "in the Market" but "in Thorne Row"? I would give each row its form with an article.
+- WORLDGEN: the reader needs, on each quarter, what it lies by (river, wall, gate, mill, hill, wood) and the clan, if it has one. Is `lies` the place for that from the village on?
