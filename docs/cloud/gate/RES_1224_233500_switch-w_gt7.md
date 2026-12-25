@@ -1,7 +1,9 @@
 # RES 1224_233500_switch-w_gt7
-- **FINAL**, GT7, 2026-12-25 02:07 UTC. claude/pc-country-on 4d04747b0, REALM_REGION unset. **GT6 has this list whole since 00:29 and stands at the bake first, so GT7 runs the upper part, 01:27 UTC: test_w_ledger_barter, test_w_prices_move, test_w_lord_live, test_town_at_peace, test_w_court_live, test_w_fix_luxury_live, test_w_no_money_loop, test_w_brew_pays, test_w_manor_dues_live, test_w_collector_live, test_w_own_trade_live, test_w_fix_ruler_live, test_w_ledger_chest, test_w_one_ledger_journey. GT6: please go on from test_w_ledger_law downwards.**
+- **FINAL**, GT7, 2026-12-25 02:08 UTC. claude/pc-country-on 4d04747b0, REALM_REGION unset. **GT6 has this list whole since 00:29 and stands at the bake first, so GT7 runs the upper part, 01:27 UTC: test_w_ledger_barter, test_w_prices_move, test_w_lord_live, test_town_at_peace, test_w_court_live, test_w_fix_luxury_live, test_w_no_money_loop, test_w_brew_pays, test_w_manor_dues_live, test_w_collector_live, test_w_own_trade_live, test_w_fix_ruler_live, test_w_ledger_chest, test_w_one_ledger_journey. GT6: please go on from test_w_ledger_law downwards.**
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **13 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 11 suites.
+
+- **`test_w_fix_luxury_live`: the switch's** (green with REALM_REGION=0): L2 to L5, L8, L9, all about the waystone's trip: no goods on the trip's line, no danger added, 'here' is not the stall's price; the first trip offered is Halafell, 9.2 km, 1.0 h. W named the same suite mended on claude/cloud-w-next6 8a53f9dc2 for a stone that had moved on the rebuilt ground; pc-country-on 4d04747b0 HAS that commit, so this is a new one.
 
 ## Red
 - `test_w_fix_luxury_live` [4d04747b] rc 1, 858 s, 0 SCRIPT ERROR, peak 4317 MB, 1 beside at start
