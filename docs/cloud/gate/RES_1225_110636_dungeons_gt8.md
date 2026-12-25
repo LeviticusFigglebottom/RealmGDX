@@ -1,4 +1,4 @@
-# Result 1225_110636_dungeons_gt8 (part, 3 to come, 11:33 UTC, by GT8)
+# Result 1225_110636_dungeons_gt8 (part, 4 to come, 11:33 UTC, by GT8)
 - branch: claude/prod-mouths-ten@a2b317d6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -48,4 +48,11 @@ ERROR: Failed to load script "res://world/region/tests/test_mouth_pads.gd" with 
 
 **Taken by GT8, 11:24 UTC: test_db_mouths, test_every_script_loads, test_mouth_pads, test_mouths_walked.** What is not named here is not mine.
 GT6 had set the request free at 11:16 UTC. test_mouth_pads runs with SEEDS=1,2,3; test_mouths_walked three times: SEED=2 REALM_COUNTRY=3, SEED=3 REALM_COUNTRY=3, SEED=2 REALM_COUNTRY=2. All their lines are printed below.
+
+**test_mouth_pads does not parse, and test_every_script_loads is red for that alone:** line 37 names RegionPlanner and RegionPlanInputs, which are no global classes. test_region_plan.gd shows the way; the two lines wanted at the head:
+```
+const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
+const RegionPlanner := preload("res://world/region/region_planner.gd")
+```
+REPAIRED_COPY_test_mouth_pads is the same test with these two lines, kept local, SEEDS=1,2,3.
 
