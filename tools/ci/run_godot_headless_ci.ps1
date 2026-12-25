@@ -895,6 +895,8 @@ $godotSuites = @(
     @{ Name = "test_realm_law_book"; Script = "res://tests/laws/test_realm_law_book.gd" },
     @{ Name = "test_laws_journey"; Script = "res://tests/laws/test_laws_journey.gd" },
     @{ Name = "test_law_abroad"; Script = "res://tests/laws/test_law_abroad.gd" },
+    # QA AUDIT_10 row 8: the far view is said where one sees far; home's election stays at home.
+    @{ Name = "test_far_view_and_vote"; Script = "res://tests/rumours/test_far_view_and_vote.gd" },
     # G075: the bridge-warden and the collector stop the player, name the law, wait for yes or no; walking on is a refusal.
     @{ Name = "test_stop_and_ask_toll"; Script = "res://tests/laws/test_stop_and_ask_toll.gd" },
     @{ Name = "test_stop_and_ask_tithe"; Script = "res://tests/laws/test_stop_and_ask_tithe.gd" },
