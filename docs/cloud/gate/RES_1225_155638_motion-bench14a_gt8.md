@@ -1,9 +1,10 @@
-# Result 1225_155638_motion-bench14a_gt8 (part, 1 to come, 16:21 UTC, by GT8)
+# Result 1225_155638_motion-bench14a_gt8 (final, 16:24 UTC, by GT8)
 - branch: claude/prod-motion-bench@1ca68b53; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_take_seat | **FAIL** | 1 | 177 | 0 | 0 |
+| test_take_seat_e2e | PASS | 0 | 253 | 0 | 2 |
 
 **test_take_seat** (rc=1, 177 s)
 ```
@@ -18,6 +19,11 @@
   [PASS] TS9 :: in a blow he takes no seat (1)
   [PASS] TS10 :: without it he does not stay there: (0.0, 0.005547, 0.344859)
 test_take_seat: 33 checks, 2 failed
+```
+
+**test_take_seat_e2e** (rc=0, 253 s)
+```
+N_WATER_E2E_SUMMARY: passed=10 failed=0
 ```
 
 **Taken by GT8, 16:00 UTC: test_take_seat, test_take_seat_e2e.** What is not named here is not mine.
