@@ -1,1 +1,1 @@
-# Result 1225_153927_weapons-slopesG4b_gt3 (taken by GT3, 15:40 UTC: test_river_fall)
+# Result 1225_153927_weapons-slopesG4b_gt3: withdrawn, final. test_river_fall on 2b7f5ffae was not begun here; the branch has moved on to 4b859b796 and GT10 has the suite there (1225_155624_weapons-slopesG5a).
