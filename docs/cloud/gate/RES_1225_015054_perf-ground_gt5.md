@@ -16,3 +16,6 @@ Still to come: test_region_safety_alone, test_region_entrances
 FAIL R1 the loading card came up 1269 ms into the 58203 ms hold and is gone once he is set down
 REGION SAFETY: FAILED (89 passed, 1 failed)
 ```
+
+## Notes
+- test_region_safety: 89 of 90; the red row is a time, the loading card after 1269 ms (380 to 700 allowed). **More telling is the hold itself, 58 s until he is set down after the teleport; GT5 read 2.9 s for it on 23 Dec.** Two games ran beside on a slow box, so it runs once more alone.
