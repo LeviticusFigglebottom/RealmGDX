@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-war_gt9 (part, 12 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (part, 11 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **9 pass, 10 red, 12 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 19
+- **9 pass, 11 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 20
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
@@ -34,6 +34,7 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 | test_war_preset_wide | d7bfed25 | **FAIL** rc=1 | 536 | 4.5 | 0 |
 | test_war_preset_bound | d7bfed25 | **FAIL** rc=1 | 293 | 4.1 | 0 |
 | test_war_preset_old | 4d04747b | pass | 317 | 4.1 | 0 |
+| test_siege_host | 4d04747b | **FAIL** rc=1 | 456 | 4.4 | 0 |
 | test_war_march (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 291 | 4.2 | 0 |
 | test_envoys (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 453 | 4.5 | 0 |
 | test_war_preset_frontier (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 207 | 4.0 | 0 |
@@ -63,6 +64,17 @@ FAIL [CALL] the league was called by the click
 **test_war_preset_bound** @ d7bfed25 (rc=1, 293 s)
 ```
 FAIL [BOUND] the card says before the start that no war can be declared  (A Great Crown / The Chiefdom of Norothas, under Katla of Lorarbrook / 12 towns, 8,518 people, 278,819 in the treasury. / Your strongest neighbour, the Kingdom of Varenmar, can call out 120 men to your 212. The wars here are yours to begin, and yours to pay for.)
+```
+
+**test_siege_host** @ 4d04747b (rc=1, 456 s)
+```
+FAIL [HOST] the ride takes the player to the besieged town  (ride:216172782113783818; at 216172782113783835)
+FAIL [HOST] what the player does at the walls moves the Chronicle's own siege  ({ "storm": 1 })
+FAIL [HOST] the climb: up the ladder or through the breach by the interact key, and the fight goes on inside  (0 climbs in 1 storms)
+FAIL [HOST] the town is taken  (after 1 days: {  })
+FAIL [HOST] AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)  (grain 6, Chronicle 3, shortage 0.00)
+FAIL [HOST] AFTER: the works lie in ruins, the camp is gone
+FAIL [HOST] AFTER: houses stand burnt when the town is next built  ([])
 ```
 
 **test_war_march (REALM_REGION=0)** @ d7bfed25 (rc=1, 291 s)
