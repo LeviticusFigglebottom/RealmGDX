@@ -161,7 +161,7 @@ func _free(tr: Node3D, id: String, a: float, b: float, side: float, run: float) 
 		if k > 0.05:
 			for u: float in [-half, -half * 0.5, 0.0, half * 0.5, half]:
 				var q := c + right * u
-				if _bad(q) or WalkRound.nav().box_index_at(q, 0.2) >= 0 or absf(float(tr.call(&"_ground", q.x, q.y)) - y) > 0.8:
+				if _bad(q) or WalkRound.nav(q).box_index_at(q, 0.2) >= 0 or absf(float(tr.call(&"_ground", q.x, q.y)) - y) > 0.8:
 					return false
 				if world != null and world.has_method(&"is_walkable") and not bool(world.call(&"is_walkable", Vector3(q.x, y, q.y))):
 					return false
