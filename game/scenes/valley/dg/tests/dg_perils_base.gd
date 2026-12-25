@@ -108,6 +108,27 @@ func _day() -> String:
 	return "day %d, minute %d" % [t / 1440, t % 1440]
 
 
+var _still: StaticBody3D = null
+
+
+## The engine's own arrears, outside the clock. A raid runs here frame after frame with no physics frame between, which no
+## game does, and the first thing that touches a body's layer then pays for all that waited (42 ms at a wolf's death; with
+## frames between 0.02 to 0.07 ms).
+func _settle() -> void:
+	if not is_instance_valid(_still):
+		_still = StaticBody3D.new()
+		var c := CollisionShape3D.new()
+		c.shape = BoxShape3D.new()
+		_still.add_child(c)
+		_still.position = Vector3(0.0, -400.0, 0.0)
+		lv.add_child(_still)
+	var t := Clock.usec()
+	_still.collision_layer = 2 if _still.collision_layer == 1 else 1
+	t = Clock.usec() - t
+	if t > 2000:
+		print("  (info) the engine's bodies settled in %d us" % t)
+
+
 ## One frame of the raid's own, and what it costs.
 func raid_tick(dt: float) -> void:
 	var had := hm.raid.live.is_empty()
@@ -115,6 +136,7 @@ func raid_tick(dt: float) -> void:
 	var day0 := _day()
 	var kept0 := str(hm.raid.live.get("kept", "-"))
 	HandBars.stats = {"ways": 0, "way_us_max": 0, "grids": 0, "grid_us_max": 0}
+	_settle()
 	WalkRound.own_frame = maxi(WalkRound.own_frame, 0) + 1
 	var t := Clock.usec()
 	hm.raid.tick(dt)
