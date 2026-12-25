@@ -1,11 +1,17 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
 ## HANDOFF 25 Dec
-(GT8, written 20:42 UTC, for a session on another account. The box goes with the session; what counts stands in `docs/cloud/gate/RES_*_gt8.md` and on the two branches below. This part replaces the handoff of 23 Dec further down.)
+(GT8, written 20:42 UTC, brought up to date 22:05 UTC, for a session on another account. The box goes with the session; what counts stands in `docs/cloud/gate/RES_*_gt8.md` and on the two branches below. This part replaces the handoff of 23 Dec further down.)
 
 **(a) Branches.** GT8 has no game code and nothing for Z to take.
 - `claude/cloud-gt8-tools` 27c29d58a0be95d0d9ce901c70960cc253c1143d: the runner's scripts; the newest are in `docs/cloud/gt8/dec25/`, with a README on how to use them. READY.
 - `claude/cloud-gt8-mouth-pieces` 34177d4cf69d72114b4e713a324217c91fb378c6: the dungeons lane's 81b27633 and one file on top, `data/themes/fantasy/dungeons/mouth_pieces.json`, as bake_mouths.gd wrote it (1225_201536). It is the lane's to take; WIP with their mouths.
+
+**(b0) The last merge, claude/cloud-z-final: GT8's parts are answered whole, nothing against the build.**
+- 1225_205117_final-f (4efd5919): ten suites green; test_bout_and_guard's row BT2 `and is on his guard for it` was red once with others beside, green in GT5's five runs alone and in one of mine on 2671836802.
+- 1225_210112_final-j, the horse (d2183722): all six green but PERF of test_valley_mounts on a full box.
+- Of 1225_205117_final-a (86ae5988): test_country_settings and test_quit_while_loading green; test_closed_in_the_valley red only at its own plant CV3.
+- Motion's getting down 2a08af3e (1225_203928): all six green, and the horse starts again with forward held.
 
 **(b) What was proved today, the newest of each lane** (request, commit; the whole list is in the RES files):
 - Batch 10, 23883a83 (1225_182733): test_we_horse_e2e, test_quick_save_behind_play, test_we_snow_seen green; test_plant_bodies red only at its own plant PB6 (green on nature's 3618d396).
@@ -17,18 +23,18 @@
 - River 2569310a (1225_170450): test_we_water_unit green again; test_region_callers was red, 285 of 340 points. The lane's 8f9047e5 (1225_183853) means to cure it: not run by GT8.
 - Towns 34aef738 (1225_192158): a bench 0.4 m into the way of settlement_hamlet_2_b1, seed 1; wells in the way of stalls in three hamlets (seed 5); seed 9 hamlet_2, a lamp in a doorway. No overlapping houses in the three presets that ran.
 
-**(c) What is left, in this order:** 1225_195109 (cave walls cut anew, 8bb2d443): part 1 of the build is green; parts 2 to 5 are running as I write, the RES file says how far they came; test_lord_halls and test_wide_bodies free. Every list of mine that says FREE: 1225_184102, 184316, 183853, 183119, 161918, 133916, and three presets of 192158. Look first whether the lane has a newer commit.
+**(c) What is left, in this order:** 1225_195109 (cave walls cut anew, 8bb2d443): parts 1 to 3 of the build are green, 18 of 27 kinds, a level takes about a fifth longer to build than on f35150f8; free are the kinds barrow, sunken_temple, flooded_depth, beast_nest, ice_cavern and fey_hollow, insect_hive, catacomb, lava_depth (parts 4 and 5), test_lord_halls and test_wide_bodies. Then every list of mine that says FREE: 1225_184102, 184316, 183853 (asked again as 203822), 183119 (as 203845), 161918, 133916, 204139 (four suites) and three presets of 192158. Look first whether the lane has a newer commit.
 
 **Decisions of the lead that hold:** claim only what begins within ten minutes; a claim without a verdict after 40 minutes is free; a newer request of a lane for the same branch replaces the older; what a change cannot reach is not run again (`docs/cloud/gate/seen.py`).
 
 **(d) Traps.**
-- 15 GB: a valley suite takes 3.5 to 5.5 GB, a city 6.5, the new cave walls 4.3. rc 137 is no verdict. Three beside each other is the most that holds.
+- 15 GB: a valley suite takes 3.5 to 5.5 GB, a city 6.5, the new cave walls 4.3. rc 137 is no verdict. Three beside each other is the most that holds; late in the day two. test_closed_in_the_valley (7.5 GB) and test_quit_while_loading start games of their own: alone on the box, or their children are killed and it looks like a red.
 - One worktree, one commit: check out another only when no job of the old one waits. One label, one request: today a label used twice mixed eight result pages for some hours (mended 15:27 UTC).
 - Known reds, not to be chased: test_region_pages (Belorgard's shipped field cache is not in the tree), LB2 `something was tested`, PH1 `s3_site_12 plate4` on commits before 9c8ba4b5, PERF in test_valley_mounts beside other jobs, OW8 (1 to 4 of 54 places).
 - The film suites (test_*_film) print numbers as FAIL lines; without a window they make no picture.
 - test_settlement_doors prints only its first six lines, and shut doorways fill them: the one that matters may not show (mended on 34aef738).
 
-**(e) Waits for GT8:** the dungeons lane, for parts 2 to 5 of 1225_195109. Nobody else.
+**(e) Waits for GT8:** the dungeons lane, for parts 4 and 5 of 1225_195109, the lord's halls and the wide bodies. Nobody else.
 
 ## HANDOFF 23 Dec
 (GT8, written 19:28 UTC. The box and everything on it goes with the session; what counts stands in the RES files.)
