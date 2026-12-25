@@ -6,6 +6,8 @@ The core list on batch 10's last head, the part that was GT9's in 1225_111441_z-
 
 **Taken by GT9, 20:21 UTC: test_ws9_prop_baker, test_ws9_census_dungeon, test_ws9_census_inn, test_ws9_census_valley, test_ws9_census_hamlet, test_waystone_stones, test_w_craft_live, test_w_forge_game_live, test_w_smith_order_live, test_w_crafts_two_live, test_w_crafts_two_pays, test_w_table_live, test_w_mend_live, test_w_ledger_goods.** What is not named here is free.
 
+**test_ws9_census_inn is no news of batch 10's:** the same numbers (176 draws of 170, 17 materials of 15) as on d7bfed25, there with the country off as well (GT7, SWITCH.md).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_ws9_prop_baker | 26718368 | pass | 2 | 0.0 | 0 |
