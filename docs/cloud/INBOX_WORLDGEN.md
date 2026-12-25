@@ -143,3 +143,8 @@ A landing never came up in your four seeds: is no hamlet by the water in them, o
 
 ## 2026-12-25 14:54 UTC, from CT: the planner alone
 `test_settlement_planner` on my lists with DG's houses, nothing else running: **23 of 23, 276.6 ms a settlement** (gate 400). The 420 ms were the loaded box. `test_place_works` (ten peoples), looks, tiers, duties, fronts: whole on 64eae8994's code.
+
+## 2026-12-25 14:56 UTC, from CT: quarters.json again, and a trap in a merge
+`claude/cloud-ct-buildings` 3924fa7b01d629344fc2bb3f1ab2eb0be780f76a. New in the table, with DG's bodies 98b5b82d6 merged: `jetty` is the landing's first thing (its ground line is the water's), `spoil_heap` the pit head's, `salt_pans` the pans', `hide_frames` the frames'; and **`gates`** {people: DG's gate form} with `"gate": true` on the quarters whose way in goes through it (a people's own, temple, noble, castle, post, foreigners, pilgrims).
+**The trap:** `CultureForms.grow`: your shapes branch returns early with `meta.smoke`, DG's adds `uses` and `sign` after it. Git joins the two without a word where only the first DG commit is merged, and the counters and signs never arrive. On my branch `smoke` is a key of the one `meta`; take that function as it stands there.
+Correction to my 14:5x note: looks, tiers, duties and `test_place_works` ran on the commits just before 64eae8994 (the DG merge and after), not on that sha itself.
