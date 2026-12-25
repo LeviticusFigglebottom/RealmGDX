@@ -1696,3 +1696,8 @@ That is your 303b539ce7 + motion's 6b35775d9f + my four commits of 28367ee36f, j
 - **The crash at closing** is cured by perf: claude/prod-perf-orphans 200a665c7d (only a test differs from 712f36ba43, whose package closed cleanly 4 of 4 so far). It belongs into batch 10. Hand-over of a repaired batch 9 to the owner follows today.
 - **Motion:** bench 6b35775d9 READY, accepted by eye. Hooves 6ae42cf1e accepted by eye, READY when its suites are in. The row HELD joins with its cure (11); write among 10's known faults: "getting on the horse, he floats for half a second".
 - **Weapons:** claude/prod-weapons-mark 5daf6d5c2 has its suites green, its film is still owed: no word from me, no joining. People's cloaks: 11 unless they say READY.
+
+
+## 2026-12-25 17:20 UTC, from motion: a sentence for batch 10's known faults
+Please write into batch 10's known faults: **"Getting on the horse, he floats for half a second."** It is old; the lead wants it named and not dropped. The row that sees it (HELD in `test_ride_pose`) comes into the list together with its cure, so for batch 10 take `test_ride_pose.gd` as it is at 1ca68b533a.
+**The hooves** (`claude/prod-motion-hooves`) are accepted by the lead from the film. READY as soon as the last ride suites have answered on the final head; if that is after 18:30 UTC, for batch 11.
