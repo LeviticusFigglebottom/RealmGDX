@@ -1,4 +1,4 @@
-# Result 1225_150706_weapons-quarteredge1_gt8 (part, 3 to come, 15:19 UTC, by GT8)
+# Result 1225_150706_weapons-quarteredge1_gt8 (part, 2 to come, 15:20 UTC, by GT8)
 - branch: claude/prod-slopes-edges@da9ace18; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_every_script_loads | PASS | 0 | 105 | 0 | 0 |
 | test_post_rail | PASS | 0 | 68 | 0 | 0 |
 | test_settlement_doors | **FAIL** | 1 | 194 | 0 | 0 |
+| test_settlement_dress | **FAIL** | 1 | 128 | 0 | 0 |
 
 **test_every_script_loads** (rc=0, 105 s)
 ```
@@ -29,6 +30,20 @@ ok   region off: no doors
 ok   region off: no settlement crowd
 SETTLEMENT DOORS: 1 FAILED
 SUMMARY 29/30
+```
+
+**test_settlement_dress** (rc=1, 128 s)
+```
+FAIL planted: a prop on a door path is named
+(tail)
+ok   planted: a board with another name is named
+ok   the wattle hurdle stands 1.12 m, a rail fence post 1.12 m
+ok   planted: a plot stripped of its dressing is named
+ok   planted: a settlement without its name board is named
+ok   planted: an inn without its rail is named
+ok   the planner's streets and door paths keep their level and ground under the dressing (526 points, 0 changed)
+     design setup with the dressing 3038 ms
+SETTLEMENT DRESS: 1 FAILED
 ```
 
 **Taken by GT8, 15:10 UTC: test_every_script_loads, test_quarter_edge_places, test_quarter_edge, test_settlement_dress, test_post_rail, test_settlement_doors, test_square_ground.** What is not named here is not mine.
